@@ -36,9 +36,9 @@ xbox::services::marketplace::catalog_service::catalog_service(catalog_service *t
 
 catalog_service * __thiscall
 xbox::services::marketplace::catalog_service::catalog_service
-          (catalog_service *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3)
+          (catalog_service *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig)
 
 {
   longlong *plVar1;
@@ -49,23 +49,24 @@ xbox::services::marketplace::catalog_service::catalog_service
   
   *(undefined8 *)&this->m_userContext = 0;
   *(undefined8 *)&(this->m_userContext).field_0x8 = 0;
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)userContext;
+  *(undefined8 *)&(this->m_userContext).field_0x8 = *(undefined8 *)&userContext->field_0x8;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = 0;
-  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  *(undefined8 *)&this->m_xboxLiveContextSettings = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 =
+       *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = 0;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = 0;
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)param_3;
-  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&param_3->field_0x8;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)appConfig;
+  *(undefined8 *)&(this->m_appConfig).field_0x8 = *(undefined8 *)&appConfig->field_0x8;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -84,7 +85,7 @@ xbox::services::marketplace::catalog_service::catalog_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -103,7 +104,7 @@ xbox::services::marketplace::catalog_service::catalog_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -135,35 +136,35 @@ __cdecl xbox::services::marketplace::catalog_service::convert_sort_order_to_stri
 
 {
   error_category *peVar1;
-  wchar_t *pwVar2;
-  ulong64 uVar3;
+  wchar_t *_Ptr;
+  ulong64 _Count;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> local_50;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_30;
   
   switch(param_1) {
   case free_and_paid_count_daily:
-    uVar3 = 0x15;
-    pwVar2 = L"FreeAndPaidCountDaily";
+    _Count = 0x15;
+    _Ptr = L"FreeAndPaidCountDaily";
     break;
   case paid_count_all_time:
-    uVar3 = 0x10;
-    pwVar2 = L"PaidCountAllTime";
+    _Count = 0x10;
+    _Ptr = L"PaidCountAllTime";
     break;
   case paid_count_daily:
-    uVar3 = 0xe;
-    pwVar2 = L"PaidCountDaily";
+    _Count = 0xe;
+    _Ptr = L"PaidCountDaily";
     break;
   case digital_release_date:
-    uVar3 = 0x12;
-    pwVar2 = L"DigitalReleaseDate";
+    _Count = 0x12;
+    _Ptr = L"DigitalReleaseDate";
     break;
   case release_date:
-    uVar3 = 0xb;
-    pwVar2 = L"ReleaseDate";
+    _Count = 0xb;
+    _Ptr = L"ReleaseDate";
     break;
   case user_ratings:
-    uVar3 = 0xb;
-    pwVar2 = L"UserRatings";
+    _Count = 0xb;
+    _Ptr = L"UserRatings";
     break;
   default:
     local_30._16_8_ = 0;
@@ -187,7 +188,7 @@ __cdecl xbox::services::marketplace::catalog_service::convert_sort_order_to_stri
   local_50._24_8_ = 7;
   local_50._16_8_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_50,pwVar2,uVar3);
+            (&local_50,_Ptr,_Count);
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>::
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             (__return_storage_ptr__,&local_50);
@@ -305,7 +306,7 @@ xbox::services::marketplace::catalog_service::_Convert_media_item_type_to_string
 
 media_item_type __cdecl
 xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *itemType)
 
 {
   void *pvVar1;
@@ -319,7 +320,7 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if (*(longlong *)&param_1->field_0x10 != 0) {
+  if (*(longlong *)&itemType->field_0x10 != 0) {
     local_38._0_2_ = 0;
     local_38._16_8_ = 0;
     local_38._24_8_ = 7;
@@ -330,10 +331,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -363,10 +364,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -396,10 +397,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -429,10 +430,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -462,10 +463,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -495,10 +496,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -528,10 +529,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -561,10 +562,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -594,10 +595,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -627,10 +628,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -660,10 +661,10 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    pbVar3 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+    pbVar3 = itemType;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                itemType;
     }
     iVar2 = _wcsicmp((wchar_t *)pbVar3,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
@@ -693,11 +694,11 @@ xbox::services::marketplace::catalog_service::_Convert_string_to_media_item_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+    if (7 < *(ulonglong *)&itemType->field_0x18) {
+      itemType = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                  itemType;
     }
-    iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)pbVar6);
+    iVar2 = _wcsicmp((wchar_t *)itemType,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
       pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
       uVar5 = local_38._24_8_ * 2 + 2;
@@ -811,13 +812,13 @@ xbox::services::marketplace::catalog_service::convert_bundle_relationship_type_t
            *__return_storage_ptr__,bundle_relationship_type param_1)
 
 {
-  wchar_t *pwVar1;
-  ulong64 uVar2;
+  wchar_t *_Ptr;
+  ulong64 _Count;
   invalid_argument local_28 [2];
   
   if (param_1 == bundles_with_product) {
-    uVar2 = 0xb;
-    pwVar1 = L"bundledWith";
+    _Count = 0xb;
+    _Ptr = L"bundledWith";
   }
   else {
     if (param_1 != products_in_bundle) {
@@ -825,14 +826,14 @@ xbox::services::marketplace::catalog_service::convert_bundle_relationship_type_t
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(local_28,(ThrowInfo *)&_TI3_AVinvalid_argument_std__);
     }
-    uVar2 = 0xf;
-    pwVar1 = L"bundledProducts";
+    _Count = 0xf;
+    _Ptr = L"bundledProducts";
   }
   *(undefined8 *)&__return_storage_ptr__->field_0x10 = 0;
   *(undefined8 *)&__return_storage_ptr__->field_0x18 = 7;
   *(undefined2 *)__return_storage_ptr__ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (__return_storage_ptr__,pwVar1,uVar2);
+            (__return_storage_ptr__,_Ptr,_Count);
   return __return_storage_ptr__;
 }
 
@@ -842,70 +843,70 @@ xbox::services::marketplace::catalog_service::convert_bundle_relationship_type_t
 catalog_item_availability * __cdecl
 std::
 _Uninitialized_copy_al_unchecked<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-          (catalog_item_availability *param_1,catalog_item_availability *param_2,
-          catalog_item_availability *param_3,
-          allocator<xbox::services::marketplace::catalog_item_availability> *param_4,
-          _General_ptr_iterator_tag param_5,_Unused_parameter param_6)
+          (catalog_item_availability *_First,catalog_item_availability *_Last,
+          catalog_item_availability *_Dest,
+          allocator<xbox::services::marketplace::catalog_item_availability> *_Al,
+          _General_ptr_iterator_tag __formal,_Unused_parameter __formal_2)
 
 {
   catalog_item_availability *pcVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right;
   
-  if (param_1 != param_2) {
-    pbVar2 = &param_1->m_availabilityTitle;
+  if (_First != _Last) {
+    _Right = &_First->m_availabilityTitle;
     do {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_contentId,
+                (&_Dest->m_contentId,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar2[-2].field_0x8);
+                 &_Right[-2].field_0x8);
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
       ::
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                (&param_3->m_acceptablePaymentInstrumentTypes,
+                (&_Dest->m_acceptablePaymentInstrumentTypes,
                  (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                  *)&pbVar2[-1].field_0x8);
+                  *)&_Right[-1].field_0x8);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_availabilityTitle,pbVar2);
+                (&_Dest->m_availabilityTitle,_Right);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_availabilityDescription,pbVar2 + 1);
+                (&_Dest->m_availabilityDescription,_Right + 1);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_currencyCode,pbVar2 + 2);
+                (&_Dest->m_currencyCode,_Right + 2);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_displayPrice,pbVar2 + 3);
+                (&_Dest->m_displayPrice,_Right + 3);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_displayListPrice,pbVar2 + 4);
+                (&_Dest->m_displayListPrice,_Right + 4);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_distributionType,pbVar2 + 5);
-      param_3->m_isPurchasable = *(bool *)(pbVar2 + 6);
-      param_3->m_listPrice = *(double *)&pbVar2[6].field_0x8;
-      param_3->m_price = *(double *)&pbVar2[6].field_0x10;
-      param_3->m_consumableQuantity = *(uint *)&pbVar2[6].field_0x18;
+                (&_Dest->m_distributionType,_Right + 5);
+      _Dest->m_isPurchasable = *(bool *)(_Right + 6);
+      _Dest->m_listPrice = *(double *)&_Right[6].field_0x8;
+      _Dest->m_price = *(double *)&_Right[6].field_0x10;
+      _Dest->m_consumableQuantity = *(uint *)&_Right[6].field_0x18;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_promotionalText,pbVar2 + 7);
+                (&_Dest->m_promotionalText,_Right + 7);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_signedOffer,pbVar2 + 8);
+                (&_Dest->m_signedOffer,_Right + 8);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_offerId,pbVar2 + 9);
+                (&_Dest->m_offerId,_Right + 9);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_offerDisplayDataJson,pbVar2 + 10);
-      param_3 = param_3 + 1;
-      pcVar1 = (catalog_item_availability *)(pbVar2 + 0xb);
-      pbVar2 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               &pbVar2[0xc].field_0x18;
-    } while (pcVar1 != param_2);
+                (&_Dest->m_offerDisplayDataJson,_Right + 10);
+      _Dest = _Dest + 1;
+      pcVar1 = (catalog_item_availability *)(_Right + 0xb);
+      _Right = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               &_Right[0xc].field_0x18;
+    } while (pcVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -1226,9 +1227,9 @@ __thiscall
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar13;
   void *pvVar14;
   ulonglong uVar15;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar16;
-  ulong64 uVar17;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar18;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_First;
+  ulong64 uVar16;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar17;
   undefined1 auStackY_338 [32];
   String *local_2d8;
   forward_iterator_tag local_2d0;
@@ -1335,12 +1336,12 @@ __thiscall
   local_1c8._16_8_ = 0;
   local_1c8._24_8_ = 7;
   local_1c8._0_2_ = 0;
-  uVar17 = 0xffffffffffffffff;
+  uVar16 = 0xffffffffffffffff;
   do {
-    uVar17 = uVar17 + 1;
-  } while (pwVar10[uVar17] != L'\0');
+    uVar16 = uVar16 + 1;
+  } while (pwVar10[uVar16] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_1c8,pwVar10,uVar17);
+            (&local_1c8,pwVar10,uVar16);
   vVar7 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      &local_1f0);
@@ -1404,12 +1405,12 @@ __thiscall
       local_1a8._16_8_ = 0;
       local_1a8._24_8_ = 7;
       local_1a8._0_2_ = 0;
-      uVar17 = 0xffffffffffffffff;
+      uVar16 = 0xffffffffffffffff;
       do {
-        uVar17 = uVar17 + 1;
-      } while (pwVar10[uVar17] != L'\0');
+        uVar16 = uVar16 + 1;
+      } while (pwVar10[uVar16] != L'\0');
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&local_1a8,pwVar10,uVar17);
+                (&local_1a8,pwVar10,uVar16);
       vVar7 = web::json::value::string
                         ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
                          )&local_220);
@@ -1472,12 +1473,12 @@ __thiscall
         local_188._16_8_ = 0;
         local_188._24_8_ = 7;
         local_188._0_2_ = 0;
-        uVar17 = 0xffffffffffffffff;
+        uVar16 = 0xffffffffffffffff;
         do {
-          uVar17 = uVar17 + 1;
-        } while (pwVar10[uVar17] != L'\0');
+          uVar16 = uVar16 + 1;
+        } while (pwVar10[uVar16] != L'\0');
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&local_188,pwVar10,uVar17);
+                  (&local_188,pwVar10,uVar16);
         vVar7 = web::json::value::string
                           ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                             *)&local_2d8);
@@ -1547,23 +1548,23 @@ __thiscall
     local_68._16_8_ = 0;
     local_68._24_8_ = 7;
     local_68._0_2_ = 0;
-    pbVar18 = &local_148;
+    pbVar17 = &local_148;
     if (0xf < (ulonglong)local_148._24_8_) {
-      pbVar18 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+      pbVar17 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                 CONCAT71(local_148._1_7_,local_148._0_1_);
     }
-    pbVar16 = &local_148;
+    _First = &local_148;
     if (0xf < (ulonglong)local_148._24_8_) {
-      pbVar16 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                CONCAT71(local_148._1_7_,local_148._0_1_);
+      _First = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+               CONCAT71(local_148._1_7_,local_148._0_1_);
     }
     local_268 = (void *)0x0;
     uStack_260 = 0;
     lStack_258 = 0;
     std::vector<unsigned_char,std::allocator<unsigned_char>_>::
     _Range_construct_or_tidy<char_const_*>
-              ((vector<unsigned_char,std::allocator<unsigned_char>_> *)&local_268,(char *)pbVar16,
-               &pbVar18->field_0x0 + local_148._16_8_,local_2d0);
+              ((vector<unsigned_char,std::allocator<unsigned_char>_> *)&local_268,(char *)_First,
+               &pbVar17->field_0x0 + local_148._16_8_,local_2d0);
     utility::conversions::to_base64
               (&local_128,(vector<unsigned_char,std::allocator<unsigned_char>_> *)&local_268);
     local_208 = (String *)&local_250;
@@ -1649,34 +1650,34 @@ __thiscall
     local_128._24_8_ = 7;
     local_128._0_2_ = 0;
     if (local_268 != (void *)0x0) {
-      uVar17 = lStack_258 - (longlong)local_268;
+      uVar16 = lStack_258 - (longlong)local_268;
       pvVar14 = local_268;
-      if (0xfff < uVar17) {
-        uVar17 = uVar17 + 0x27;
+      if (0xfff < uVar16) {
+        uVar16 = uVar16 + 0x27;
         pvVar14 = *(void **)((longlong)local_268 + -8);
         if (0x1f < (ulonglong)((longlong)local_268 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar14,uVar17);
+      ::operator_delete(pvVar14,uVar16);
       local_268 = (void *)0x0;
       uStack_260 = 0;
       lStack_258 = 0;
     }
     if (0xf < (ulonglong)local_148._24_8_) {
-      uVar17 = local_148._24_8_ + 1;
+      uVar16 = local_148._24_8_ + 1;
       pvVar5 = (void *)CONCAT71(local_148._1_7_,local_148._0_1_);
       pvVar14 = pvVar5;
-      if (0xfff < uVar17) {
-        uVar17 = local_148._24_8_ + 0x28;
+      if (0xfff < uVar16) {
+        uVar16 = local_148._24_8_ + 0x28;
         pvVar14 = *(void **)((longlong)pvVar5 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar14,uVar17);
+      ::operator_delete(pvVar14,uVar16);
     }
     local_148._16_8_ = 0;
     local_148._24_8_ = 0xf;
@@ -1723,7 +1724,7 @@ __thiscall
 _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_0bb15f15225b130b3cc61d27d0c2118d>_const_&>
-                    (<lambda_0bb15f15225b130b3cc61d27d0c2118d> *param_1)
+                    (<lambda_0bb15f15225b130b3cc61d27d0c2118d> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1735,7 +1736,7 @@ _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_0bb15f15225b130b3cc61d27d0c2118d>::<lambda_0bb15f15225b130b3cc61d27d0c2118d>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -1745,7 +1746,7 @@ _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_0bb15f15225b130b3cc61d27d0c2118d>_>
-                    (<lambda_0bb15f15225b130b3cc61d27d0c2118d> *param_1)
+                    (<lambda_0bb15f15225b130b3cc61d27d0c2118d> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1755,7 +1756,7 @@ _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xb
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
   ::
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_0bb15f15225b130b3cc61d27d0c2118d>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -1765,7 +1766,7 @@ _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>,<lambda_10b898559a91057ac16db16a53d01701>_const_&>
-                    (<lambda_10b898559a91057ac16db16a53d01701> *param_1)
+                    (<lambda_10b898559a91057ac16db16a53d01701> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
@@ -1777,7 +1778,7 @@ _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^___ptr64>_>
        ::vftable;
   <lambda_10b898559a91057ac16db16a53d01701>::<lambda_10b898559a91057ac16db16a53d01701>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -1787,7 +1788,7 @@ _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>,<lambda_10b898559a91057ac16db16a53d01701>_>
-                    (<lambda_10b898559a91057ac16db16a53d01701> *param_1)
+                    (<lambda_10b898559a91057ac16db16a53d01701> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
@@ -1797,7 +1798,7 @@ _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
   ::
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_><<lambda_10b898559a91057ac16db16a53d01701>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -1807,7 +1808,7 @@ _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,<lambda_344ce82dce7dcb6a3f5377953576160b>_const_&>
-                    (<lambda_344ce82dce7dcb6a3f5377953576160b> *param_1)
+                    (<lambda_344ce82dce7dcb6a3f5377953576160b> *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1824,7 +1825,7 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(param_1->_Func).field_0x38;
+  puVar1 = *(undefined8 **)&(<_Args_0>->_Func).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1838,7 +1839,7 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,<lambda_344ce82dce7dcb6a3f5377953576160b>_>
-                    (<lambda_344ce82dce7dcb6a3f5377953576160b> *param_1)
+                    (<lambda_344ce82dce7dcb6a3f5377953576160b> *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1855,7 +1856,7 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(param_1->_Func).field_0x38;
+  puVar1 = *(undefined8 **)&(<_Args_0>->_Func).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1869,7 +1870,7 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>,<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>_const_&>
-                    (<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *param_1)
+                    (<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
@@ -1881,7 +1882,7 @@ _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^___ptr64>_>
        ::vftable;
   <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -1891,7 +1892,7 @@ _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>,<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>_>
-                    (<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *param_1)
+                    (<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
@@ -1901,7 +1902,7 @@ _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
   ::
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_><<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -1911,7 +1912,7 @@ _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_5a44245e357fb7293e2d0fc7f1f9803b>_const_&>
-                    (<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *param_1)
+                    (<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1923,7 +1924,7 @@ _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xb
        _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
        ::vftable;
   <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::<lambda_5a44245e357fb7293e2d0fc7f1f9803b>
-            (&p_Var1->_Callee,param_1);
+            (&p_Var1->_Callee,<_Args_0>);
   return p_Var1;
 }
 
@@ -1933,7 +1934,7 @@ _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xb
 _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_5a44245e357fb7293e2d0fc7f1f9803b>_>
-                    (<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *param_1)
+                    (<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *<_Args_0>)
 
 {
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -1943,7 +1944,7 @@ _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xb
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
   ::
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,void>
-            (this,param_1);
+            (this,<_Args_0>);
   return this;
 }
 
@@ -2083,8 +2084,8 @@ void `std::
 catalog_item_details * __cdecl
 std::
 _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::services::marketplace::catalog_item_details_*,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-          (catalog_item_details *param_1,catalog_item_details *param_2,catalog_item_details *param_3
-          ,allocator<xbox::services::marketplace::catalog_item_details> *param_4)
+          (catalog_item_details *_First,catalog_item_details *_Last,catalog_item_details *_Dest,
+          allocator<xbox::services::marketplace::catalog_item_details> *_Al)
 
 {
   catalog_item_details *pcVar1;
@@ -2096,12 +2097,12 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
   undefined8 *puVar7;
   catalog_item_details *pcVar8;
   
-  pcVar8 = param_3;
-  if (param_1 != param_2) {
-    puVar7 = (undefined8 *)&(param_1->m_name).field_0x18;
+  pcVar8 = _Dest;
+  if (_First != _Last) {
+    puVar7 = (undefined8 *)&(_First->m_name).field_0x18;
     do {
-      *(undefined8 *)((longlong)param_3 + (-0x28 - (longlong)param_1) + (longlong)puVar7) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x20 - (longlong)param_1) + (longlong)puVar7) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x28 - (longlong)_First) + (longlong)puVar7) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x20 - (longlong)_First) + (longlong)puVar7) = 0;
       uVar4 = puVar7[-6];
       uVar5 = puVar7[-5];
       uVar6 = puVar7[-4];
@@ -2114,12 +2115,12 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
       pcVar8 = pcVar8 + 1;
       puVar7[-4] = 7;
       *(undefined2 *)(puVar7 + -7) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x118 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x110 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x118 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x110 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[-2];
       uVar5 = puVar7[-1];
       uVar6 = *puVar7;
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x128 - (longlong)param_1) + (longlong)puVar2);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x128 - (longlong)_First) + (longlong)puVar2);
       *puVar3 = puVar7[-3];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -2127,12 +2128,12 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
       puVar7[-1] = 0;
       *puVar7 = 7;
       *(undefined2 *)(puVar7 + -3) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xf8 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xf0 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xf8 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xf0 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[2];
       uVar5 = puVar7[3];
       uVar6 = puVar7[4];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x108 - (longlong)param_1) + (longlong)puVar2);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x108 - (longlong)_First) + (longlong)puVar2);
       *puVar3 = puVar7[1];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -2140,12 +2141,12 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
       puVar7[3] = 0;
       puVar7[4] = 7;
       *(undefined2 *)(puVar7 + 1) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xd8 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xd0 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xd8 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xd0 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[6];
       uVar5 = puVar7[7];
       uVar6 = puVar7[8];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0xe8 - (longlong)param_1) + (longlong)puVar2);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0xe8 - (longlong)_First) + (longlong)puVar2);
       *puVar3 = puVar7[5];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -2153,16 +2154,15 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
       puVar7[7] = 0;
       puVar7[8] = 7;
       *(undefined2 *)(puVar7 + 5) = 0;
-      *(undefined4 *)((longlong)param_3 + (-200 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined4 *)((longlong)_Dest + (-200 - (longlong)_First) + (longlong)puVar2) =
            *(undefined4 *)(puVar7 + 9);
-      *(undefined8 *)((longlong)param_3 + (-0xc0 - (longlong)param_1) + (longlong)puVar2) =
-           puVar7[10];
-      *(undefined8 *)((longlong)param_3 + (-0xa8 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0xa0 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xc0 - (longlong)_First) + (longlong)puVar2) = puVar7[10];
+      *(undefined8 *)((longlong)_Dest + (-0xa8 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0xa0 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[0xc];
       uVar5 = puVar7[0xd];
       uVar6 = puVar7[0xe];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0xb8 - (longlong)param_1) + (longlong)puVar2);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0xb8 - (longlong)_First) + (longlong)puVar2);
       *puVar3 = puVar7[0xb];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -2170,12 +2170,12 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
       puVar7[0xd] = 0;
       puVar7[0xe] = 7;
       *(undefined2 *)(puVar7 + 0xb) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x88 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x80 - (longlong)param_1) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x88 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x80 - (longlong)_First) + (longlong)puVar2) = 0;
       uVar4 = puVar7[0x10];
       uVar5 = puVar7[0x11];
       uVar6 = puVar7[0x12];
-      puVar3 = (undefined8 *)((longlong)param_3 + (-0x98 - (longlong)param_1) + (longlong)puVar2);
+      puVar3 = (undefined8 *)((longlong)_Dest + (-0x98 - (longlong)_First) + (longlong)puVar2);
       *puVar3 = puVar7[0xf];
       puVar3[1] = uVar4;
       puVar3[2] = uVar5;
@@ -2183,39 +2183,39 @@ _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::se
       puVar7[0x11] = 0;
       puVar7[0x12] = 7;
       *(undefined2 *)(puVar7 + 0xf) = 0;
-      *(undefined1 *)((longlong)param_3 + (-0x78 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined1 *)((longlong)_Dest + (-0x78 - (longlong)_First) + (longlong)puVar2) =
            *(undefined1 *)(puVar7 + 0x13);
-      *(undefined1 *)((longlong)param_3 + (-0x77 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined1 *)((longlong)_Dest + (-0x77 - (longlong)_First) + (longlong)puVar2) =
            *(undefined1 *)((longlong)puVar7 + 0x99);
-      *(undefined8 *)((longlong)param_3 + (-0x70 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x68 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x60 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x70 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined8 *)((longlong)_Dest + (-0x70 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x68 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x60 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x70 - (longlong)_First) + (longlong)puVar2) =
            puVar7[0x14];
-      *(undefined8 *)((longlong)param_3 + (-0x68 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined8 *)((longlong)_Dest + (-0x68 - (longlong)_First) + (longlong)puVar2) =
            puVar7[0x15];
-      *(undefined8 *)((longlong)param_3 + (-0x60 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined8 *)((longlong)_Dest + (-0x60 - (longlong)_First) + (longlong)puVar2) =
            puVar7[0x16];
       puVar7[0x14] = 0;
       puVar7[0x15] = 0;
       puVar7[0x16] = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x58 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar2) = 0;
-      *(undefined8 *)((longlong)param_3 + (-0x58 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined8 *)((longlong)_Dest + (-0x58 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar2) = 0;
+      *(undefined8 *)((longlong)_Dest + (-0x58 - (longlong)_First) + (longlong)puVar2) =
            puVar7[0x17];
-      *(undefined8 *)((longlong)param_3 + (-0x50 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined8 *)((longlong)_Dest + (-0x50 - (longlong)_First) + (longlong)puVar2) =
            puVar7[0x18];
-      *(undefined8 *)((longlong)param_3 + (-0x48 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined8 *)((longlong)_Dest + (-0x48 - (longlong)_First) + (longlong)puVar2) =
            puVar7[0x19];
       puVar7[0x17] = 0;
       puVar7[0x18] = 0;
       puVar7[0x19] = 0;
-      *(undefined4 *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)puVar2) =
+      *(undefined4 *)((longlong)_Dest + (-0x40 - (longlong)_First) + (longlong)puVar2) =
            *(undefined4 *)(puVar7 + 0x1a);
       pcVar1 = (catalog_item_details *)(puVar7 + 0x1b);
       puVar7 = puVar2;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
   return pcVar8;
 }
@@ -2592,9 +2592,9 @@ __thiscall
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar13;
   void *pvVar14;
   ulonglong uVar15;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar16;
-  ulong64 uVar17;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar18;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_First;
+  ulong64 uVar16;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar17;
   undefined1 auStackY_338 [32];
   String *local_2d8;
   forward_iterator_tag local_2d0;
@@ -2701,12 +2701,12 @@ __thiscall
   local_1c8._16_8_ = 0;
   local_1c8._24_8_ = 7;
   local_1c8._0_2_ = 0;
-  uVar17 = 0xffffffffffffffff;
+  uVar16 = 0xffffffffffffffff;
   do {
-    uVar17 = uVar17 + 1;
-  } while (pwVar10[uVar17] != L'\0');
+    uVar16 = uVar16 + 1;
+  } while (pwVar10[uVar16] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_1c8,pwVar10,uVar17);
+            (&local_1c8,pwVar10,uVar16);
   vVar7 = web::json::value::string
                     ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      &local_1f0);
@@ -2770,12 +2770,12 @@ __thiscall
       local_1a8._16_8_ = 0;
       local_1a8._24_8_ = 7;
       local_1a8._0_2_ = 0;
-      uVar17 = 0xffffffffffffffff;
+      uVar16 = 0xffffffffffffffff;
       do {
-        uVar17 = uVar17 + 1;
-      } while (pwVar10[uVar17] != L'\0');
+        uVar16 = uVar16 + 1;
+      } while (pwVar10[uVar16] != L'\0');
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                (&local_1a8,pwVar10,uVar17);
+                (&local_1a8,pwVar10,uVar16);
       vVar7 = web::json::value::string
                         ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *
                          )&local_220);
@@ -2838,12 +2838,12 @@ __thiscall
         local_188._16_8_ = 0;
         local_188._24_8_ = 7;
         local_188._0_2_ = 0;
-        uVar17 = 0xffffffffffffffff;
+        uVar16 = 0xffffffffffffffff;
         do {
-          uVar17 = uVar17 + 1;
-        } while (pwVar10[uVar17] != L'\0');
+          uVar16 = uVar16 + 1;
+        } while (pwVar10[uVar16] != L'\0');
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&local_188,pwVar10,uVar17);
+                  (&local_188,pwVar10,uVar16);
         vVar7 = web::json::value::string
                           ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                             *)&local_2d8);
@@ -2913,23 +2913,23 @@ __thiscall
     local_68._16_8_ = 0;
     local_68._24_8_ = 7;
     local_68._0_2_ = 0;
-    pbVar18 = &local_148;
+    pbVar17 = &local_148;
     if (0xf < (ulonglong)local_148._24_8_) {
-      pbVar18 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+      pbVar17 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
                 CONCAT71(local_148._1_7_,local_148._0_1_);
     }
-    pbVar16 = &local_148;
+    _First = &local_148;
     if (0xf < (ulonglong)local_148._24_8_) {
-      pbVar16 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                CONCAT71(local_148._1_7_,local_148._0_1_);
+      _First = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+               CONCAT71(local_148._1_7_,local_148._0_1_);
     }
     local_268 = (void *)0x0;
     uStack_260 = 0;
     lStack_258 = 0;
     std::vector<unsigned_char,std::allocator<unsigned_char>_>::
     _Range_construct_or_tidy<char_const_*>
-              ((vector<unsigned_char,std::allocator<unsigned_char>_> *)&local_268,(char *)pbVar16,
-               &pbVar18->field_0x0 + local_148._16_8_,local_2d0);
+              ((vector<unsigned_char,std::allocator<unsigned_char>_> *)&local_268,(char *)_First,
+               &pbVar17->field_0x0 + local_148._16_8_,local_2d0);
     utility::conversions::to_base64
               (&local_128,(vector<unsigned_char,std::allocator<unsigned_char>_> *)&local_268);
     local_208 = (String *)&local_250;
@@ -3015,34 +3015,34 @@ __thiscall
     local_128._24_8_ = 7;
     local_128._0_2_ = 0;
     if (local_268 != (void *)0x0) {
-      uVar17 = lStack_258 - (longlong)local_268;
+      uVar16 = lStack_258 - (longlong)local_268;
       pvVar14 = local_268;
-      if (0xfff < uVar17) {
-        uVar17 = uVar17 + 0x27;
+      if (0xfff < uVar16) {
+        uVar16 = uVar16 + 0x27;
         pvVar14 = *(void **)((longlong)local_268 + -8);
         if (0x1f < (ulonglong)((longlong)local_268 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar14,uVar17);
+      ::operator_delete(pvVar14,uVar16);
       local_268 = (void *)0x0;
       uStack_260 = 0;
       lStack_258 = 0;
     }
     if (0xf < (ulonglong)local_148._24_8_) {
-      uVar17 = local_148._24_8_ + 1;
+      uVar16 = local_148._24_8_ + 1;
       pvVar5 = (void *)CONCAT71(local_148._1_7_,local_148._0_1_);
       pvVar14 = pvVar5;
-      if (0xfff < uVar17) {
-        uVar17 = local_148._24_8_ + 0x28;
+      if (0xfff < uVar16) {
+        uVar16 = local_148._24_8_ + 0x28;
         pvVar14 = *(void **)((longlong)pvVar5 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar14))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar14,uVar17);
+      ::operator_delete(pvVar14,uVar16);
     }
     local_148._16_8_ = 0;
     local_148._24_8_ = 0xf;
@@ -3224,7 +3224,7 @@ xbox::services::marketplace::catalog_service::get_catalog_item_details
     local_2f0._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_2f0,L"GET",3);
-    psVar7 = system::xbox_system_factory::get_factory
+    psVar7 = services::system::xbox_system_factory::get_factory
                        ((shared_ptr<xbox::services::system::xbox_system_factory> *)local_3f0);
     plVar3 = *(longlong **)psVar7;
     local_428 = utils::create_xboxlive_endpoint(&local_170,&local_2d0,&this->m_appConfig,&local_2b0)
@@ -3611,10 +3611,10 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
   *pxVar7;
   void *pvVar8;
-  ulonglong uVar9;
-  ulong64 uVar10;
-  undefined8 uVar11;
-  _Align_type<double,16> *p_Var12;
+  ulonglong size;
+  ulong64 uVar9;
+  undefined8 uVar10;
+  _Align_type<double,16> *p_Var11;
   undefined1 auStackY_1b8 [32];
   undefined1 local_188;
   undefined7 uStack_187;
@@ -3665,28 +3665,28 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
             (&local_138,xbox::services::marketplace::catalog_item_details::_Deserialize,
              (value *)(*(longlong *)param_1 + 0x40),&local_b0,&local_158,true);
   if (7 < (ulonglong)local_b0._24_8_) {
-    uVar9 = local_b0._24_8_ * 2 + 2;
+    size = local_b0._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_b0._2_6_,local_b0._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar9) {
-      uVar9 = local_b0._24_8_ * 2 + 0x29;
+    if (0xfff < size) {
+      size = local_b0._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(pvVar8,size);
   }
   local_140 = &local_188;
   uStack_178 = 0;
   uStack_170 = 0xf;
   local_188 = 0;
-  uVar11._4_4_ = local_158._4_4_;
-  uVar11._0_4_ = local_158._Myval;
+  uVar10._4_4_ = local_158._4_4_;
+  uVar10._0_4_ = local_158._Myval;
   local_108._Mycat = local_158._Mycat;
-  p_Var12 = (_Align_type<double,16> *)local_158._Mycat;
-  local_108._0_8_ = uVar11;
+  p_Var11 = (_Align_type<double,16> *)local_158._Mycat;
+  local_108._0_8_ = uVar10;
   this_00 = std::
             vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
             ::
@@ -3705,24 +3705,24 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   uStack_178 = 0;
   uStack_170 = 0xf;
   local_188 = 0;
-  local_88._24_8_ = uVar11;
-  local_88._32_8_ = p_Var12;
+  local_88._24_8_ = uVar10;
+  local_88._32_8_ = p_Var11;
   std::
   vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
   ::_Tidy(this_00);
   if (0xf < uStack_170) {
-    uVar10 = uStack_170 + 1;
+    uVar9 = uStack_170 + 1;
     pvVar4 = (void *)CONCAT71(uStack_187,local_188);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = uStack_170 + 0x28;
+    if (0xfff < uVar9) {
+      uVar9 = uStack_170 + 0x28;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   uStack_178 = 0;
   uStack_170 = 0xf;
@@ -3738,17 +3738,17 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   generate_xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
             (__return_storage_ptr__,pxVar7,param_1);
   if (0xf < uStack_48) {
-    uVar10 = uStack_48 + 1;
+    uVar9 = uStack_48 + 1;
     pvVar8 = (void *)local_88._40_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uStack_48 + 0x28;
+    if (0xfff < uVar9) {
+      uVar9 = uStack_48 + 0x28;
       pvVar8 = *(void **)(local_88._40_8_ + -8);
       if (0x1f < (ulonglong)(local_88._40_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   uStack_50 = 0;
   uStack_48 = 0xf;
@@ -4700,15 +4700,15 @@ LAB_1433a525f:
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
           (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000143391648. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -4733,15 +4733,15 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
   String *pSVar3;
   wchar_t *pwVar4;
   wchar_t *pwVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  void *pvVar7;
-  undefined1 auVar8 [8];
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Data;
+  void *pvVar6;
+  undefined1 ptr [8];
+  ulonglong uVar7;
+  wchar_t *_Data_00;
+  ulonglong uVar8;
   ulonglong uVar9;
-  wchar_t *pwVar10;
-  ulonglong uVar11;
-  ulonglong uVar12;
-  ulong64 uVar13;
-  longlong lVar14;
+  ulong64 size;
+  longlong lVar10;
   undefined1 auStack_2c8 [32];
   undefined1 local_2a8 [8];
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbStack_2a0;
@@ -4812,7 +4812,7 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
   local_68._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_68,L"fields=all",10);
-  uVar12 = 7;
+  uVar9 = 7;
   if (pbStack_298 == pbStack_2a0) {
     std::
     vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
@@ -4820,7 +4820,7 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
     _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                 *)local_2a8,pbStack_2a0,&local_68);
-    uVar11 = local_68._24_8_;
+    uVar8 = local_68._24_8_;
   }
   else {
     *(ulonglong *)pbStack_2a0 = CONCAT62(local_68._2_6_,local_68._0_2_);
@@ -4829,21 +4829,21 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
     *(undefined8 *)&pbStack_2a0->field_0x18 = local_68._24_8_;
     local_68._0_2_ = 0;
     pbStack_2a0 = pbStack_2a0 + 1;
-    uVar11 = uVar12;
+    uVar8 = uVar9;
   }
-  if (7 < uVar11) {
-    uVar9 = uVar11 * 2 + 2;
+  if (7 < uVar8) {
+    uVar7 = uVar8 * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-    pvVar7 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar11 * 2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+    pvVar6 = pvVar2;
+    if (0xfff < uVar7) {
+      uVar7 = uVar8 * 2 + 0x29;
+      pvVar6 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   local_68._16_8_ = 0;
   local_68._24_8_ = 7;
@@ -4858,7 +4858,7 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
     _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                 *)local_2a8,pbStack_2a0,&local_68);
-    uVar11 = local_68._24_8_;
+    uVar8 = local_68._24_8_;
   }
   else {
     *(ulonglong *)pbStack_2a0 = CONCAT62(local_68._2_6_,local_68._0_2_);
@@ -4867,21 +4867,21 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
     *(undefined8 *)&pbStack_2a0->field_0x18 = local_68._24_8_;
     local_68._0_2_ = 0;
     pbStack_2a0 = pbStack_2a0 + 1;
-    uVar11 = uVar12;
+    uVar8 = uVar9;
   }
-  if (7 < uVar11) {
-    uVar9 = uVar11 * 2 + 2;
+  if (7 < uVar8) {
+    uVar7 = uVar8 * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-    pvVar7 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar11 * 2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+    pvVar6 = pvVar2;
+    if (0xfff < uVar7) {
+      uVar7 = uVar8 * 2 + 0x29;
+      pvVar6 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   local_278._0_8_ =
        &std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
@@ -4911,12 +4911,12 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
             ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_268,L"ids=");
   pwVar4 = *(wchar_t **)&param_1->field_0x8;
   for (pwVar5 = *(wchar_t **)param_1; pwVar5 != pwVar4; pwVar5 = pwVar5 + 0x10) {
-    pwVar10 = pwVar5;
+    _Data_00 = pwVar5;
     if (7 < *(ulonglong *)(pwVar5 + 0xc)) {
-      pwVar10 = *(wchar_t **)pwVar5;
+      _Data_00 = *(wchar_t **)pwVar5;
     }
     std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
-              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_268,pwVar10,
+              ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_268,_Data_00,
                *(ulong64 *)(pwVar5 + 8));
     if (pwVar5 != pwVar4 + -0x10) {
       std::operator<<<wchar_t,std::char_traits<wchar_t>_>
@@ -4938,7 +4938,7 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
     if (pwVar5 < local_1f8) {
       pwVar5 = local_1f8;
     }
-    lVar14 = (longlong)pwVar5 - (longlong)pwVar4;
+    lVar10 = (longlong)pwVar5 - (longlong)pwVar4;
   }
   else {
     if (((local_1f0 & 4) != 0) ||
@@ -4949,10 +4949,10 @@ xbox::services::marketplace::catalog_service::marketplace_catalog_details_subpat
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_260);
     pwVar5 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::egptr
                        ((basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)local_260);
-    lVar14 = (longlong)pwVar5 - (longlong)pwVar4;
+    lVar10 = (longlong)pwVar5 - (longlong)pwVar4;
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_68,pwVar4,lVar14 >> 1);
+            (&local_68,pwVar4,lVar10 >> 1);
 LAB_1433a5dfb:
   if (pbStack_298 == pbStack_2a0) {
     std::
@@ -4961,7 +4961,7 @@ LAB_1433a5dfb:
     _Emplace_reallocate<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
               ((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                 *)local_2a8,pbStack_2a0,&local_68);
-    uVar12 = local_68._24_8_;
+    uVar9 = local_68._24_8_;
   }
   else {
     *(ulonglong *)pbStack_2a0 = CONCAT62(local_68._2_6_,local_68._0_2_);
@@ -4971,19 +4971,19 @@ LAB_1433a5dfb:
     local_68._0_2_ = 0;
     pbStack_2a0 = pbStack_2a0 + 1;
   }
-  if (7 < uVar12) {
-    uVar11 = uVar12 * 2 + 2;
+  if (7 < uVar9) {
+    uVar8 = uVar9 * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-    pvVar7 = pvVar2;
-    if (0xfff < uVar11) {
-      uVar11 = uVar12 * 2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+    pvVar6 = pvVar2;
+    if (0xfff < uVar8) {
+      uVar8 = uVar9 * 2 + 0x29;
+      pvVar6 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar11);
+    ::operator_delete(pvVar6,uVar8);
   }
   *(undefined ***)(local_278 + *(int *)(local_278._0_8_ + 4)) =
        std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::vftable;
@@ -4998,30 +4998,30 @@ LAB_1433a5dfb:
             ((basic_iostream<wchar_t,std::char_traits<wchar_t>_> *)(local_260 + 8));
   std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::~basic_ios<wchar_t,std::char_traits<wchar_t>_>
             (&local_1e0);
-  pbVar6 = utils::get_query_from_params
-                     (&local_68,
-                      (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                       *)local_2a8);
-  puVar1 = &pbVar6->field_0x10;
-  if (7 < *(ulonglong *)&pbVar6->field_0x18) {
-    pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar6;
+  _Data = utils::get_query_from_params
+                    (&local_68,
+                     (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
+                      *)local_2a8);
+  puVar1 = &_Data->field_0x10;
+  if (7 < *(ulonglong *)&_Data->field_0x18) {
+    _Data = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Data;
   }
   std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
-            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_158,(wchar_t *)pbVar6,
+            ((basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)local_158,(wchar_t *)_Data,
              *(ulong64 *)puVar1);
   if (7 < (ulonglong)local_68._24_8_) {
-    uVar12 = local_68._24_8_ * 2 + 2;
+    uVar9 = local_68._24_8_ * 2 + 2;
     pvVar2 = (void *)CONCAT62(local_68._2_6_,local_68._0_2_);
-    pvVar7 = pvVar2;
-    if (0xfff < uVar12) {
-      uVar12 = local_68._24_8_ * 2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar7))) {
+    pvVar6 = pvVar2;
+    if (0xfff < uVar9) {
+      uVar9 = local_68._24_8_ * 2 + 0x29;
+      pvVar6 = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar12);
+    ::operator_delete(pvVar6,uVar9);
   }
   std::basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::str
             ((basic_stringstream<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
@@ -5033,19 +5033,19 @@ LAB_1433a5dfb:
                ,pbStack_2a0,
                (allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
                 *)local_2a8);
-    uVar13 = (longlong)pbStack_298 - (longlong)local_2a8 & 0xffffffffffffffe0;
-    auVar8 = local_2a8;
-    if (0xfff < uVar13) {
-      uVar13 = uVar13 + 0x27;
-      auVar8 = *(undefined1 (*) [8])
-                &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 ((longlong)local_2a8 + -0x20))->field_0x18;
-      if (0x1f < (ulonglong)((longlong)local_2a8 + (-8 - (longlong)auVar8))) {
+    size = (longlong)pbStack_298 - (longlong)local_2a8 & 0xffffffffffffffe0;
+    ptr = local_2a8;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(undefined1 (*) [8])
+             &((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+              ((longlong)local_2a8 + -0x20))->field_0x18;
+      if (0x1f < (ulonglong)((longlong)local_2a8 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete((void *)auVar8,uVar13);
+    ::operator_delete((void *)ptr,size);
     local_2a8 = (undefined1  [8])0x0;
     pbStack_2a0 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0;
     pbStack_298 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)0x0;
@@ -5087,13 +5087,13 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
   value_type vVar2;
   int iVar3;
   array *paVar4;
-  xbox_live_result<xbox::services::marketplace::catalog_item_details> *pxVar5;
-  void *pvVar6;
-  ulong64 uVar7;
-  value *pvVar8;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar9;
-  catalog_item_details *pcVar10;
-  catalog_item_details *this;
+  xbox_live_result<xbox::services::marketplace::catalog_item_details> *__that;
+  void *pvVar5;
+  ulong64 uVar6;
+  value *pvVar7;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar8;
+  catalog_item_details *pcVar9;
+  catalog_item_details *_Whereptr;
   undefined1 auStack_348 [32];
   bool local_328;
   value local_318;
@@ -5119,16 +5119,16 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
                      (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                      param_2,(error_code *)param_3,SUB81(param_4,0));
   local_310 = (undefined1  [16])0x0;
-  pcVar10 = (catalog_item_details *)0x0;
+  pcVar9 = (catalog_item_details *)0x0;
   local_300 = (catalog_item_details *)0x0;
   vVar2 = web::json::value::type(&local_318);
   if ((vVar2 == Array) && (param_4->_Myval == 0)) {
     paVar4 = web::json::value::as_array(&local_318);
-    pvVar8 = *(value **)&paVar4->m_elements;
-    this = (catalog_item_details *)local_310._8_8_;
-    if (pvVar8 != *(value **)&(paVar4->m_elements).field_0x8) {
+    pvVar7 = *(value **)&paVar4->m_elements;
+    _Whereptr = (catalog_item_details *)local_310._8_8_;
+    if (pvVar7 != *(value **)&(paVar4->m_elements).field_0x8) {
       do {
-        pxVar5 = (*param_1)(&local_198,pvVar8);
+        __that = (*param_1)(&local_198,pvVar7);
         marketplace::catalog_item_details::catalog_item_details((catalog_item_details *)local_2d8);
         local_2d8._272_8_ = local_2d8._272_8_ & 0xffffffff00000000;
         iVar3 = std::_Execute_once((once_flag *)
@@ -5148,37 +5148,37 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
         local_1b8._24_8_ = 0xf;
         local_1b8._0_8_ = local_1b8._0_8_ & 0xffffffffffffff00;
         if ((xbox_live_result<xbox::services::marketplace::catalog_item_details> *)local_2d8 !=
-            pxVar5) {
+            __that) {
           marketplace::catalog_item_details::operator=
-                    ((catalog_item_details *)local_2d8,&pxVar5->m_payload);
-          local_2d8._272_8_ = *(undefined8 *)&pxVar5->m_errorCode;
-          local_2d8._280_8_ = (pxVar5->m_errorCode)._Mycat;
-          pbVar9 = &pxVar5->m_errorMessage;
-          if (&local_1b8 != pbVar9) {
+                    ((catalog_item_details *)local_2d8,&__that->m_payload);
+          local_2d8._272_8_ = *(undefined8 *)&__that->m_errorCode;
+          local_2d8._280_8_ = (__that->m_errorCode)._Mycat;
+          pbVar8 = &__that->m_errorMessage;
+          if (&local_1b8 != pbVar8) {
             std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                       (&local_1b8);
-            local_1b8._0_8_ = *(undefined8 *)pbVar9;
-            local_1b8._8_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x8;
-            local_1b8._16_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x10;
-            local_1b8._24_8_ = *(undefined8 *)&(pxVar5->m_errorMessage).field_0x18;
-            *(undefined8 *)&(pxVar5->m_errorMessage).field_0x10 = 0;
-            *(undefined8 *)&(pxVar5->m_errorMessage).field_0x18 = 0xf;
-            *(undefined1 *)pbVar9 = 0;
+            local_1b8._0_8_ = *(undefined8 *)pbVar8;
+            local_1b8._8_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x8;
+            local_1b8._16_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x10;
+            local_1b8._24_8_ = *(undefined8 *)&(__that->m_errorMessage).field_0x18;
+            *(undefined8 *)&(__that->m_errorMessage).field_0x10 = 0;
+            *(undefined8 *)&(__that->m_errorMessage).field_0x18 = 0xf;
+            *(undefined1 *)pbVar8 = 0;
           }
         }
         if (0xf < (ulonglong)local_198.m_errorMessage._24_8_) {
-          uVar7 = local_198.m_errorMessage._24_8_ + 1;
+          uVar6 = local_198.m_errorMessage._24_8_ + 1;
           pvVar1 = (void *)CONCAT71(local_198.m_errorMessage._1_7_,local_198.m_errorMessage._0_1_);
-          pvVar6 = pvVar1;
-          if (0xfff < uVar7) {
-            uVar7 = local_198.m_errorMessage._24_8_ + 0x28;
-            pvVar6 = *(void **)((longlong)pvVar1 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+          pvVar5 = pvVar1;
+          if (0xfff < uVar6) {
+            uVar6 = local_198.m_errorMessage._24_8_ + 0x28;
+            pvVar5 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar6,uVar7);
+          ::operator_delete(pvVar5,uVar6);
         }
         local_198.m_errorMessage._16_8_ = 0;
         local_198.m_errorMessage._24_8_ = 0xf;
@@ -5188,45 +5188,45 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
           *(undefined8 *)param_4 = local_2d8._272_8_;
           param_4->_Mycat = (error_category *)local_2d8._280_8_;
         }
-        if (pcVar10 == this) {
+        if (pcVar9 == _Whereptr) {
           std::
           vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
           ::_Emplace_reallocate<xbox::services::marketplace::catalog_item_details_const_&>
                     ((vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-                      *)local_310,this,(catalog_item_details *)local_2d8);
-          this = (catalog_item_details *)local_310._8_8_;
-          pcVar10 = local_300;
+                      *)local_310,_Whereptr,(catalog_item_details *)local_2d8);
+          _Whereptr = (catalog_item_details *)local_310._8_8_;
+          pcVar9 = local_300;
         }
         else {
           marketplace::catalog_item_details::catalog_item_details
-                    (this,(catalog_item_details *)local_2d8);
-          local_310._8_8_ = this + 1;
-          this = this + 1;
+                    (_Whereptr,(catalog_item_details *)local_2d8);
+          local_310._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_1b8._24_8_) {
-          uVar7 = local_1b8._24_8_ + 1;
-          pvVar6 = (void *)local_1b8._0_8_;
-          if (0xfff < uVar7) {
-            uVar7 = local_1b8._24_8_ + 0x28;
-            pvVar6 = *(void **)(local_1b8._0_8_ + -8);
-            if (0x1f < (ulonglong)(local_1b8._0_8_ + (-8 - (longlong)pvVar6))) {
+          uVar6 = local_1b8._24_8_ + 1;
+          pvVar5 = (void *)local_1b8._0_8_;
+          if (0xfff < uVar6) {
+            uVar6 = local_1b8._24_8_ + 0x28;
+            pvVar5 = *(void **)(local_1b8._0_8_ + -8);
+            if (0x1f < (ulonglong)(local_1b8._0_8_ + (-8 - (longlong)pvVar5))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar6,uVar7);
+          ::operator_delete(pvVar5,uVar6);
         }
         local_1b8._16_8_ = 0;
         local_1b8._24_8_ = 0xf;
         local_1b8._0_8_ = local_1b8._0_8_ & 0xffffffffffffff00;
         marketplace::catalog_item_details::~catalog_item_details((catalog_item_details *)local_2d8);
-        pvVar8 = pvVar8 + 1;
+        pvVar7 = pvVar7 + 1;
         param_1 = local_2f8;
-      } while (pvVar8 != *(value **)&(paVar4->m_elements).field_0x8);
+      } while (pvVar7 != *(value **)&(paVar4->m_elements).field_0x8);
     }
     *(undefined8 *)__return_storage_ptr__ = local_310._0_8_;
-    *(catalog_item_details **)&__return_storage_ptr__->field_0x8 = this;
-    *(catalog_item_details **)&__return_storage_ptr__->field_0x10 = pcVar10;
+    *(catalog_item_details **)&__return_storage_ptr__->field_0x8 = _Whereptr;
+    *(catalog_item_details **)&__return_storage_ptr__->field_0x10 = pcVar9;
     local_310 = (undefined1  [16])0x0;
     local_300 = (catalog_item_details *)0x0;
     std::
@@ -5295,9 +5295,9 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
   shared_ptr<xbox::services::system::xbox_system_factory> *psVar7;
   task<std::shared_ptr<xbox::services::http_call_response>_> *this;
   void *pvVar8;
-  wchar_t *pwVar9;
-  ulonglong uVar10;
-  ulong64 uVar11;
+  wchar_t *_Ptr;
+  ulonglong uVar9;
+  ulong64 _Count;
   undefined1 auStackY_538 [32];
   longlong *local_4f0;
   _Ref_count_base *local_4e8;
@@ -5361,8 +5361,8 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
   xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             (&local_198,&local_4b8);
   if (param_4 == bundles_with_product) {
-    uVar11 = 0xb;
-    pwVar9 = L"bundledWith";
+    _Count = 0xb;
+    _Ptr = L"bundledWith";
   }
   else {
     if (param_4 != products_in_bundle) {
@@ -5371,48 +5371,48 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
                     /* WARNING: Subroutine does not return */
       _CxxThrowException(&local_468,(ThrowInfo *)&_TI3_AVinvalid_argument_std__);
     }
-    uVar11 = 0xf;
-    pwVar9 = L"bundledProducts";
+    _Count = 0xf;
+    _Ptr = L"bundledProducts";
   }
   local_448._16_8_ = 0;
   local_448._24_8_ = 7;
   local_448._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (&local_448,pwVar9,uVar11);
+            (&local_448,_Ptr,_Count);
   pbVar6 = _Convert_media_item_type_to_string(&local_248,param_2);
   marketplace_browse_catalog_subpath
             (&local_328,local_4d8,pbVar6,&local_348,&local_448,&local_198.m_payload,param_5,param_6)
   ;
   if (7 < (ulonglong)local_248._24_8_) {
-    uVar10 = local_248._24_8_ * 2 + 2;
+    uVar9 = local_248._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_248._2_6_,local_248._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_248._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_248._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_248._16_8_ = 0;
   local_248._24_8_ = 7;
   local_248._0_2_ = 0;
   if (7 < (ulonglong)local_448._24_8_) {
-    uVar10 = local_448._24_8_ * 2 + 2;
+    uVar9 = local_448._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_448._2_6_,local_448._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_448._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_448._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_448._16_8_ = 0;
   local_448._24_8_ = 7;
@@ -5421,18 +5421,18 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
   ~xbox_live_result<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
             (&local_198);
   if (7 < (ulonglong)local_348._24_8_) {
-    uVar10 = local_348._24_8_ * 2 + 2;
+    uVar9 = local_348._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_348._2_6_,local_348._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_348._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_348._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_348._16_8_ = 0;
   local_348._24_8_ = 7;
@@ -5453,24 +5453,24 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
   local_428._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_428,L"GET",3);
-  psVar7 = system::xbox_system_factory::get_factory
+  psVar7 = services::system::xbox_system_factory::get_factory
                      ((shared_ptr<xbox::services::system::xbox_system_factory> *)local_4c8);
   plVar3 = *(longlong **)psVar7;
   utils::create_xboxlive_endpoint(&local_228,&local_408,param_10,&local_3e8);
   (**(code **)(*plVar3 + 0x10))(plVar3,&local_4f0,param_9,&local_428);
   if (7 < (ulonglong)local_228._24_8_) {
-    uVar10 = local_228._24_8_ * 2 + 2;
+    uVar9 = local_228._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_228._2_6_,local_228._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_228._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_228._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_228._16_8_ = 0;
   local_228._24_8_ = 7;
@@ -5494,70 +5494,70 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
     }
   }
   if (7 < (ulonglong)local_428._24_8_) {
-    uVar10 = local_428._24_8_ * 2 + 2;
+    uVar9 = local_428._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_428._2_6_,local_428._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_428._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_428._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_428._16_8_ = 0;
   local_428._24_8_ = 7;
   local_428._0_2_ = 0;
   if (7 < (ulonglong)local_408._24_8_) {
-    uVar10 = local_408._24_8_ * 2 + 2;
+    uVar9 = local_408._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_408._2_6_,local_408._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_408._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_408._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_408._16_8_ = 0;
   local_408._24_8_ = 7;
   local_408._0_2_ = 0;
   if (7 < (ulonglong)local_3e8._24_8_) {
-    uVar10 = local_3e8._24_8_ * 2 + 2;
+    uVar9 = local_3e8._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_3e8._2_6_,local_3e8._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_3e8._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_3e8._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_3e8._16_8_ = 0;
   local_3e8._24_8_ = 7;
   local_3e8._0_2_ = 0;
   web::details::uri_components::~uri_components(&local_148.m_components);
   if (7 < (ulonglong)local_148.m_uri._24_8_) {
-    uVar10 = local_148.m_uri._24_8_ * 2 + 2;
+    uVar9 = local_148.m_uri._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_148.m_uri._2_6_,local_148.m_uri._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_148.m_uri._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_148.m_uri._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_148.m_uri._16_8_ = 0;
   local_148.m_uri._24_8_ = 7;
@@ -5575,35 +5575,35 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
             (&local_3c8,L"Accept",6);
   (**(code **)(*local_4f0 + 0x38))(local_4f0,&local_3c8,&local_308);
   if (7 < (ulonglong)local_3c8._24_8_) {
-    uVar10 = local_3c8._24_8_ * 2 + 2;
+    uVar9 = local_3c8._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_3c8._2_6_,local_3c8._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_3c8._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_3c8._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_3c8._16_8_ = 0;
   local_3c8._24_8_ = 7;
   local_3c8._0_2_ = 0;
   if (7 < (ulonglong)local_308._24_8_) {
-    uVar10 = local_308._24_8_ * 2 + 2;
+    uVar9 = local_308._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_308._2_6_,local_308._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_308._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_308._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_2e8._16_8_ = 0;
   local_2e8._24_8_ = 7;
@@ -5617,35 +5617,35 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
             (&local_3a8,L"x-xbl-client-type",0x11);
   (**(code **)(*local_4f0 + 0x38))(local_4f0,&local_3a8,&local_2e8);
   if (7 < (ulonglong)local_3a8._24_8_) {
-    uVar10 = local_3a8._24_8_ * 2 + 2;
+    uVar9 = local_3a8._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_3a8._2_6_,local_3a8._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_3a8._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_3a8._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_3a8._16_8_ = 0;
   local_3a8._24_8_ = 7;
   local_3a8._0_2_ = 0;
   if (7 < (ulonglong)local_2e8._24_8_) {
-    uVar10 = local_2e8._24_8_ * 2 + 2;
+    uVar9 = local_2e8._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_2e8._2_6_,local_2e8._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_2e8._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_2e8._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_2c8._16_8_ = 0;
   local_2c8._24_8_ = 7;
@@ -5659,35 +5659,35 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
             (&local_388,L"x-xbl-client-version",0x14);
   (**(code **)(*local_4f0 + 0x38))(local_4f0,&local_388,&local_2c8);
   if (7 < (ulonglong)local_388._24_8_) {
-    uVar10 = local_388._24_8_ * 2 + 2;
+    uVar9 = local_388._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_388._2_6_,local_388._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_388._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_388._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_388._16_8_ = 0;
   local_388._24_8_ = 7;
   local_388._0_2_ = 0;
   if (7 < (ulonglong)local_2c8._24_8_) {
-    uVar10 = local_2c8._24_8_ * 2 + 2;
+    uVar9 = local_2c8._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_2c8._2_6_,local_2c8._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_2c8._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_2c8._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_2a8._16_8_ = 0;
   local_2a8._24_8_ = 7;
@@ -5701,35 +5701,35 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
             (&local_368,L"x-xbl-device-type",0x11);
   (**(code **)(*local_4f0 + 0x38))(local_4f0,&local_368);
   if (7 < (ulonglong)local_368._24_8_) {
-    uVar10 = local_368._24_8_ * 2 + 2;
+    uVar9 = local_368._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_368._2_6_,local_368._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_368._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_368._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_368._16_8_ = 0;
   local_368._24_8_ = 7;
   local_368._0_2_ = 0;
   if (7 < (ulonglong)local_2a8._24_8_) {
-    uVar10 = local_2a8._24_8_ * 2 + 2;
+    uVar9 = local_2a8._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_2a8._2_6_,local_2a8._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_2a8._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_2a8._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   local_288._16_8_ = 0;
   local_288._24_8_ = 7;
@@ -5738,18 +5738,18 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
             (&local_288,L"",0);
   (**(code **)(*local_4f0 + 0x60))(local_4f0,&local_288);
   if (7 < (ulonglong)local_288._24_8_) {
-    uVar10 = local_288._24_8_ * 2 + 2;
+    uVar9 = local_288._24_8_ * 2 + 2;
     pvVar4 = (void *)CONCAT62(local_288._2_6_,local_288._0_2_);
     pvVar8 = pvVar4;
-    if (0xfff < uVar10) {
-      uVar10 = local_288._24_8_ * 2 + 0x29;
+    if (0xfff < uVar9) {
+      uVar9 = local_288._24_8_ * 2 + 0x29;
       pvVar8 = *(void **)((longlong)pvVar4 + -8);
       if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar10);
+    ::operator_delete(pvVar8,uVar9);
   }
   if (*(longlong *)&param_7->field_0x10 != 0) {
     local_268._16_8_ = 0;
@@ -5759,18 +5759,18 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
               (&local_268,L"x-xbl-contentRestrictions",0x19);
     (**(code **)(*local_4f0 + 0x38))(local_4f0,&local_268,param_7);
     if (7 < (ulonglong)local_268._24_8_) {
-      uVar10 = local_268._24_8_ * 2 + 2;
+      uVar9 = local_268._24_8_ * 2 + 2;
       pvVar4 = (void *)CONCAT62(local_268._2_6_,local_268._0_2_);
       pvVar8 = pvVar4;
-      if (0xfff < uVar10) {
-        uVar10 = local_268._24_8_ * 2 + 0x29;
+      if (0xfff < uVar9) {
+        uVar9 = local_268._24_8_ * 2 + 0x29;
         pvVar8 = *(void **)((longlong)pvVar4 + -8);
         if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar10);
+      ::operator_delete(pvVar8,uVar9);
     }
   }
   local_208.userContext._8_8_ = 0;
@@ -5837,7 +5837,7 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_bundles_hel
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -5863,14 +5863,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -5946,9 +5946,9 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   xbox_live_result<xbox::services::marketplace::browse_catalog_result> *pxVar8;
   longlong lVar9;
-  void *pvVar10;
-  int iVar11;
-  ulong64 uVar12;
+  void *ptr;
+  int iVar10;
+  ulong64 size;
   undefined1 auStackY_2f8 [32];
   shared_ptr<xbox::services::xbox_live_context_settings> local_2b0;
   shared_ptr<xbox::services::user_context> local_2a0;
@@ -5968,8 +5968,8 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   pvVar6 = xbox::services::marketplace::browse_catalog_result::items(&local_138.m_payload);
   lVar9 = *(longlong *)&pvVar6->field_0x8 - *(longlong *)pvVar6;
   lVar9 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar9),8) + lVar9;
-  iVar11 = (int)(lVar9 >> 7) - (int)(lVar9 >> 0x3f);
-  if (iVar11 != 0) {
+  iVar10 = (int)(lVar9 >> 7) - (int)(lVar9 >> 0x3f);
+  if (iVar10 != 0) {
     uVar3 = this->skipItems;
     pbVar7 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
              basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
@@ -5996,7 +5996,7 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
     local_2a0._0_8_ = *(undefined8 *)&this->userContext;
     xbox::services::marketplace::browse_catalog_result::_Initialize
               (&local_138.m_payload,&local_2a0,&local_2b0,pbVar7,this->parentMediaType,unknown,
-               release_date,uVar3 + iVar11);
+               release_date,uVar3 + iVar10);
     pbVar7 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
              basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                        (&local_260,&this->productId);
@@ -6010,18 +6010,18 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   generate_xbox_live_result<xbox::services::marketplace::browse_catalog_result>
             (__return_storage_ptr__,pxVar8,param_1);
   if (0xf < (ulonglong)local_138.m_errorMessage._24_8_) {
-    uVar12 = local_138.m_errorMessage._24_8_ + 1;
+    size = local_138.m_errorMessage._24_8_ + 1;
     pvVar5 = (void *)CONCAT71(local_138.m_errorMessage._1_7_,local_138.m_errorMessage._0_1_);
-    pvVar10 = pvVar5;
-    if (0xfff < uVar12) {
-      uVar12 = local_138.m_errorMessage._24_8_ + 0x28;
-      pvVar10 = *(void **)((longlong)pvVar5 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar10))) {
+    ptr = pvVar5;
+    if (0xfff < size) {
+      size = local_138.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar12);
+    ::operator_delete(ptr,size);
   }
   local_138.m_errorMessage._16_8_ = 0;
   local_138.m_errorMessage._24_8_ = 0xf;
@@ -6038,10 +6038,10 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
       (**(code **)*plVar4)(plVar4);
       LOCK();
       piVar1 = (int *)((longlong)plVar4 + 0xc);
-      iVar11 = *piVar1;
+      iVar10 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if (iVar11 == 1) {
+      if (iVar10 == 1) {
         (**(code **)(*plVar4 + 8))(plVar4);
       }
     }
@@ -6202,7 +6202,7 @@ __cdecl xbox::services::marketplace::catalog_service::browse_catalog_helper
   local_430._0_2_ = 0;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
             (&local_430,L"GET",3);
-  psVar8 = system::xbox_system_factory::get_factory
+  psVar8 = services::system::xbox_system_factory::get_factory
                      ((shared_ptr<xbox::services::system::xbox_system_factory> *)local_458);
   plVar4 = *(longlong **)psVar8;
   utils::create_xboxlive_endpoint(&local_210,&local_410,local_480,&local_3f0);
@@ -6706,12 +6706,12 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   void *pvVar5;
   vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
   *pvVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  xbox_live_result<xbox::services::marketplace::browse_catalog_result> *pxVar8;
-  longlong lVar9;
-  void *pvVar10;
-  int iVar11;
-  ulong64 uVar12;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *parentId;
+  xbox_live_result<xbox::services::marketplace::browse_catalog_result> *pxVar7;
+  longlong lVar8;
+  void *ptr;
+  int iVar9;
+  ulong64 size;
   undefined1 auStackY_2d8 [32];
   shared_ptr<xbox::services::xbox_live_context_settings> local_290;
   shared_ptr<xbox::services::user_context> local_280;
@@ -6728,57 +6728,57 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   xbox::services::marketplace::browse_catalog_result::_Deserialize
             (&local_138,(value *)(*(longlong *)param_1 + 0x40));
   pvVar6 = xbox::services::marketplace::browse_catalog_result::items(&local_138.m_payload);
-  lVar9 = *(longlong *)&pvVar6->field_0x8 - *(longlong *)pvVar6;
-  lVar9 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar9),8) + lVar9;
-  iVar11 = (int)(lVar9 >> 7) - (int)(lVar9 >> 0x3f);
-  if (iVar11 != 0) {
+  lVar8 = *(longlong *)&pvVar6->field_0x8 - *(longlong *)pvVar6;
+  lVar8 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar8),8) + lVar8;
+  iVar9 = (int)(lVar8 >> 7) - (int)(lVar8 >> 0x3f);
+  if (iVar9 != 0) {
     uVar3 = this->skipItems;
-    pbVar7 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
-             basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                       (&local_260,&this->parentId);
-    lVar9 = *(longlong *)&(this->xboxLiveContextSettings).field_0x8;
+    parentId = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
+               basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+                         (&local_260,&this->parentId);
+    lVar8 = *(longlong *)&(this->xboxLiveContextSettings).field_0x8;
     local_290._8_8_ = 0;
-    if (lVar9 != 0) {
+    if (lVar8 != 0) {
       LOCK();
-      piVar1 = (int *)(lVar9 + 8);
+      piVar1 = (int *)(lVar8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
       local_290._8_8_ = *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8;
     }
     local_290._0_8_ = *(undefined8 *)&this->xboxLiveContextSettings;
-    lVar9 = *(longlong *)&(this->userContext).field_0x8;
+    lVar8 = *(longlong *)&(this->userContext).field_0x8;
     local_280._8_8_ = 0;
-    if (lVar9 != 0) {
+    if (lVar8 != 0) {
       LOCK();
-      piVar1 = (int *)(lVar9 + 8);
+      piVar1 = (int *)(lVar8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
       local_280._8_8_ = *(undefined8 *)&(this->userContext).field_0x8;
     }
     local_280._0_8_ = *(undefined8 *)&this->userContext;
     xbox::services::marketplace::browse_catalog_result::_Initialize
-              (&local_138.m_payload,&local_280,&local_290,pbVar7,this->parentMediaType,
-               this->childMediaType,this->orderBy,uVar3 + iVar11);
+              (&local_138.m_payload,&local_280,&local_290,parentId,this->parentMediaType,
+               this->childMediaType,this->orderBy,uVar3 + iVar9);
   }
-  pxVar8 = xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
+  pxVar7 = xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
            xbox_live_result<xbox::services::marketplace::browse_catalog_result>
                      (&local_240,&local_138);
   xbox::services::utils::
   generate_xbox_live_result<xbox::services::marketplace::browse_catalog_result>
-            (__return_storage_ptr__,pxVar8,param_1);
+            (__return_storage_ptr__,pxVar7,param_1);
   if (0xf < (ulonglong)local_138.m_errorMessage._24_8_) {
-    uVar12 = local_138.m_errorMessage._24_8_ + 1;
+    size = local_138.m_errorMessage._24_8_ + 1;
     pvVar5 = (void *)CONCAT71(local_138.m_errorMessage._1_7_,local_138.m_errorMessage._0_1_);
-    pvVar10 = pvVar5;
-    if (0xfff < uVar12) {
-      uVar12 = local_138.m_errorMessage._24_8_ + 0x28;
-      pvVar10 = *(void **)((longlong)pvVar5 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar10))) {
+    ptr = pvVar5;
+    if (0xfff < size) {
+      size = local_138.m_errorMessage._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar10,uVar12);
+    ::operator_delete(ptr,size);
   }
   local_138.m_errorMessage._16_8_ = 0;
   local_138.m_errorMessage._24_8_ = 0xf;
@@ -6788,17 +6788,17 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar4 + 1;
-    lVar9 = *plVar2;
+    lVar8 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    if ((int)lVar9 == 1) {
+    if ((int)lVar8 == 1) {
       (**(code **)*plVar4)(plVar4);
       LOCK();
       piVar1 = (int *)((longlong)plVar4 + 0xc);
-      iVar11 = *piVar1;
+      iVar9 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if (iVar11 == 1) {
+      if (iVar9 == 1) {
         (**(code **)(*plVar4 + 8))(plVar4);
       }
     }
@@ -6812,7 +6812,7 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 <lambda_0bb15f15225b130b3cc61d27d0c2118d> * __thiscall
 <lambda_0bb15f15225b130b3cc61d27d0c2118d>::<lambda_0bb15f15225b130b3cc61d27d0c2118d>
           (<lambda_0bb15f15225b130b3cc61d27d0c2118d> *this,
-          <lambda_0bb15f15225b130b3cc61d27d0c2118d> *param_1)
+          <lambda_0bb15f15225b130b3cc61d27d0c2118d> *__that)
 
 {
   int *piVar1;
@@ -6820,36 +6820,36 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   
   *(undefined8 *)&this->userContext = 0;
   *(undefined8 *)&(this->userContext).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->userContext).field_0x8;
+  lVar2 = *(longlong *)&(__that->userContext).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->userContext = *(undefined8 *)&param_1->userContext;
-  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(param_1->userContext).field_0x8;
+  *(undefined8 *)&this->userContext = *(undefined8 *)&__that->userContext;
+  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(__that->userContext).field_0x8;
   *(undefined8 *)&this->xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->xboxLiveContextSettings).field_0x8;
+  lVar2 = *(longlong *)&(__that->xboxLiveContextSettings).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&param_1->xboxLiveContextSettings;
+  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&__that->xboxLiveContextSettings;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
+       *(undefined8 *)&(__that->xboxLiveContextSettings).field_0x8;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->parentId,&param_1->parentId);
-  this->parentMediaType = param_1->parentMediaType;
+            (&this->parentId,&__that->parentId);
+  this->parentMediaType = __that->parentMediaType;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->productId,&param_1->productId);
-  this->relationship = param_1->relationship;
-  this->skipItems = param_1->skipItems;
+            (&this->productId,&__that->productId);
+  this->relationship = __that->relationship;
+  this->skipItems = __that->skipItems;
   return this;
 }
 
@@ -6859,7 +6859,7 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 <lambda_10b898559a91057ac16db16a53d01701> * __thiscall
 <lambda_10b898559a91057ac16db16a53d01701>::<lambda_10b898559a91057ac16db16a53d01701>
           (<lambda_10b898559a91057ac16db16a53d01701> *this,
-          <lambda_10b898559a91057ac16db16a53d01701> *param_1)
+          <lambda_10b898559a91057ac16db16a53d01701> *__that)
 
 {
   int *piVar1;
@@ -6867,48 +6867,48 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->parentId,&param_1->parentId);
-  this->parentMediaType = param_1->parentMediaType;
+            (&this->parentId,&__that->parentId);
+  this->parentMediaType = __that->parentMediaType;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->productId,&param_1->productId);
-  this->relationship = param_1->relationship;
-  this->skipItems = param_1->skipItems;
-  this->maxItems = param_1->maxItems;
+            (&this->productId,&__that->productId);
+  this->relationship = __that->relationship;
+  this->skipItems = __that->skipItems;
+  this->maxItems = __that->maxItems;
   *(undefined8 *)&this->userContext = 0;
   *(undefined8 *)&(this->userContext).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->userContext).field_0x8;
+  lVar2 = *(longlong *)&(__that->userContext).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->userContext = *(undefined8 *)&param_1->userContext;
-  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(param_1->userContext).field_0x8;
+  *(undefined8 *)&this->userContext = *(undefined8 *)&__that->userContext;
+  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(__that->userContext).field_0x8;
   *(undefined8 *)&this->xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->xboxLiveContextSettings).field_0x8;
+  lVar2 = *(longlong *)&(__that->xboxLiveContextSettings).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&param_1->xboxLiveContextSettings;
+  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&__that->xboxLiveContextSettings;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
+       *(undefined8 *)&(__that->xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&this->appConfig = 0;
   *(undefined8 *)&(this->appConfig).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->appConfig).field_0x8;
+  lVar2 = *(longlong *)&(__that->appConfig).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->appConfig = *(undefined8 *)&param_1->appConfig;
-  *(undefined8 *)&(this->appConfig).field_0x8 = *(undefined8 *)&(param_1->appConfig).field_0x8;
+  *(undefined8 *)&this->appConfig = *(undefined8 *)&__that->appConfig;
+  *(undefined8 *)&(this->appConfig).field_0x8 = *(undefined8 *)&(__that->appConfig).field_0x8;
   return this;
 }
 
@@ -6918,7 +6918,7 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> * __thiscall
 <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>
           (<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *this,
-          <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *param_1)
+          <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *__that)
 
 {
   int *piVar1;
@@ -6926,48 +6926,48 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   
   *(undefined8 *)&this->userContextShared = 0;
   *(undefined8 *)&(this->userContextShared).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->userContextShared).field_0x8;
+  lVar2 = *(longlong *)&(__that->userContextShared).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->userContextShared = *(undefined8 *)&param_1->userContextShared;
+  *(undefined8 *)&this->userContextShared = *(undefined8 *)&__that->userContextShared;
   *(undefined8 *)&(this->userContextShared).field_0x8 =
-       *(undefined8 *)&(param_1->userContextShared).field_0x8;
+       *(undefined8 *)&(__that->userContextShared).field_0x8;
   *(undefined8 *)&this->httpContextShared = 0;
   *(undefined8 *)&(this->httpContextShared).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->httpContextShared).field_0x8;
+  lVar2 = *(longlong *)&(__that->httpContextShared).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->httpContextShared = *(undefined8 *)&param_1->httpContextShared;
+  *(undefined8 *)&this->httpContextShared = *(undefined8 *)&__that->httpContextShared;
   *(undefined8 *)&(this->httpContextShared).field_0x8 =
-       *(undefined8 *)&(param_1->httpContextShared).field_0x8;
+       *(undefined8 *)&(__that->httpContextShared).field_0x8;
   *(undefined8 *)&this->appConfigShared = 0;
   *(undefined8 *)&(this->appConfigShared).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->appConfigShared).field_0x8;
+  lVar2 = *(longlong *)&(__that->appConfigShared).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->appConfigShared = *(undefined8 *)&param_1->appConfigShared;
+  *(undefined8 *)&this->appConfigShared = *(undefined8 *)&__that->appConfigShared;
   *(undefined8 *)&(this->appConfigShared).field_0x8 =
-       *(undefined8 *)&(param_1->appConfigShared).field_0x8;
+       *(undefined8 *)&(__that->appConfigShared).field_0x8;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->parentId,&param_1->parentId);
-  this->parentMediaType = param_1->parentMediaType;
-  this->childMediaType = param_1->childMediaType;
-  this->orderBy = param_1->orderBy;
-  this->skipItems = param_1->skipItems;
-  this->maxItems = param_1->maxItems;
+            (&this->parentId,&__that->parentId);
+  this->parentMediaType = __that->parentMediaType;
+  this->childMediaType = __that->childMediaType;
+  this->orderBy = __that->orderBy;
+  this->skipItems = __that->skipItems;
+  this->maxItems = __that->maxItems;
   return this;
 }
 
@@ -6977,7 +6977,7 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 <lambda_5a44245e357fb7293e2d0fc7f1f9803b> * __thiscall
 <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::<lambda_5a44245e357fb7293e2d0fc7f1f9803b>
           (<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *this,
-          <lambda_5a44245e357fb7293e2d0fc7f1f9803b> *param_1)
+          <lambda_5a44245e357fb7293e2d0fc7f1f9803b> *__that)
 
 {
   int *piVar1;
@@ -6985,34 +6985,34 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
   
   *(undefined8 *)&this->userContext = 0;
   *(undefined8 *)&(this->userContext).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->userContext).field_0x8;
+  lVar2 = *(longlong *)&(__that->userContext).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->userContext = *(undefined8 *)&param_1->userContext;
-  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(param_1->userContext).field_0x8;
+  *(undefined8 *)&this->userContext = *(undefined8 *)&__that->userContext;
+  *(undefined8 *)&(this->userContext).field_0x8 = *(undefined8 *)&(__that->userContext).field_0x8;
   *(undefined8 *)&this->xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 = 0;
-  lVar2 = *(longlong *)&(param_1->xboxLiveContextSettings).field_0x8;
+  lVar2 = *(longlong *)&(__that->xboxLiveContextSettings).field_0x8;
   if (lVar2 != 0) {
     LOCK();
     piVar1 = (int *)(lVar2 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&param_1->xboxLiveContextSettings;
+  *(undefined8 *)&this->xboxLiveContextSettings = *(undefined8 *)&__that->xboxLiveContextSettings;
   *(undefined8 *)&(this->xboxLiveContextSettings).field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
+       *(undefined8 *)&(__that->xboxLiveContextSettings).field_0x8;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->parentId,&param_1->parentId);
-  this->parentMediaType = param_1->parentMediaType;
-  this->childMediaType = param_1->childMediaType;
-  this->orderBy = param_1->orderBy;
-  this->skipItems = param_1->skipItems;
+            (&this->parentId,&__that->parentId);
+  this->parentMediaType = __that->parentMediaType;
+  this->childMediaType = __that->childMediaType;
+  this->orderBy = __that->orderBy;
+  this->skipItems = __that->skipItems;
   return this;
 }
 
@@ -7083,36 +7083,36 @@ Concurrency::details::
 _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
 ::Set(_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-            *param_1)
+            *_type)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (&this->_Result != param_1) {
+  if (&this->_Result != _type) {
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Assign_range<xbox::services::marketplace::catalog_item_details_*>
               ((vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-                *)this,*(catalog_item_details **)&param_1->m_payload,
-               *(catalog_item_details **)&(param_1->m_payload).field_0x8,local_res8);
+                *)this,*(catalog_item_details **)&_type->m_payload,
+               *(catalog_item_details **)&(_type->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
+  uVar2 = *(undefined4 *)&(_type->m_errorCode).field_0x4;
+  peVar1 = (_type->m_errorCode)._Mycat;
+  _Ptr = &_type->m_errorMessage;
   this_00 = &(this->_Result).m_errorMessage;
-  (this->_Result).m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  (this->_Result).m_errorCode._Myval = (_type->m_errorCode)._Myval;
   *(undefined4 *)&(this->_Result).m_errorCode.field_0x4 = uVar2;
   (this->_Result).m_errorCode._Mycat = peVar1;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_type->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_type->m_errorMessage).field_0x10);
   }
   return;
 }
@@ -7124,29 +7124,29 @@ void __thiscall
 Concurrency::details::
 _ResultHolder<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
 ::Set(_ResultHolder<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-      *this,xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+      *this,xbox_live_result<xbox::services::marketplace::browse_catalog_result> *_type)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   xbox::services::marketplace::browse_catalog_result::operator=
-            ((browse_catalog_result *)this,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
+            ((browse_catalog_result *)this,&_type->m_payload);
+  uVar2 = *(undefined4 *)&(_type->m_errorCode).field_0x4;
+  peVar1 = (_type->m_errorCode)._Mycat;
+  _Ptr = &_type->m_errorMessage;
   this_00 = &(this->_Result).m_errorMessage;
-  (this->_Result).m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  (this->_Result).m_errorCode._Myval = (_type->m_errorCode)._Myval;
   *(undefined4 *)&(this->_Result).m_errorCode.field_0x4 = uVar2;
   (this->_Result).m_errorCode._Mycat = peVar1;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_type->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_type->m_errorMessage).field_0x10);
   }
   return;
 }
@@ -7162,7 +7162,7 @@ vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbo
 vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
           (vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
            *this,vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-                 *param_1)
+                 *_Right)
 
 {
   bool bVar1;
@@ -7173,14 +7173,14 @@ vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbo
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  lVar3 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1;
+  lVar3 = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right;
   lVar3 = SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar3),8) + lVar3;
   bVar1 = _Buy(this,(lVar3 >> 8) - (lVar3 >> 0x3f));
   if (bVar1) {
     local_res8 = SUB81(this,0);
     pcVar2 = _Uninitialized_copy_al_unchecked<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-                       (*(catalog_item_availability **)param_1,
-                        *(catalog_item_availability **)&param_1->field_0x8,
+                       (*(catalog_item_availability **)_Right,
+                        *(catalog_item_availability **)&_Right->field_0x8,
                         *(catalog_item_availability **)this,
                         (allocator<xbox::services::marketplace::catalog_item_availability> *)this,
                         (_General_ptr_iterator_tag)0x0,local_res8);
@@ -7200,31 +7200,32 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
 vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
           (vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
            *this,vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-                 *param_1)
+                 *_Right)
 
 {
-  ulonglong uVar1;
-  catalog_item_details *pcVar2;
+  ulonglong _Count;
+  catalog_item_details *pcVar1;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  uVar1 = (*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0x110;
-  if (uVar1 != 0) {
-    if (0xf0f0f0f0f0f0f0 < uVar1) {
+  _Count = (*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0x110;
+  if (_Count != 0) {
+    if (0xf0f0f0f0f0f0f0 < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    pcVar2 = allocator<xbox::services::marketplace::catalog_item_details>::allocate
-                       ((allocator<xbox::services::marketplace::catalog_item_details> *)this,uVar1);
-    *(catalog_item_details **)this = pcVar2;
-    *(catalog_item_details **)&this->field_0x8 = pcVar2;
-    *(ulonglong *)&this->field_0x10 = uVar1 * 0x110 + *(longlong *)this;
-    pcVar2 = _Ucopy<xbox::services::marketplace::catalog_item_details_*>
-                       (this,*(catalog_item_details **)param_1,
-                        *(catalog_item_details **)&param_1->field_0x8,*(catalog_item_details **)this
-                       );
-    *(catalog_item_details **)&this->field_0x8 = pcVar2;
+    pcVar1 = allocator<xbox::services::marketplace::catalog_item_details>::allocate
+                       ((allocator<xbox::services::marketplace::catalog_item_details> *)this,_Count)
+    ;
+    *(catalog_item_details **)this = pcVar1;
+    *(catalog_item_details **)&this->field_0x8 = pcVar1;
+    *(ulonglong *)&this->field_0x10 = _Count * 0x110 + *(longlong *)this;
+    pcVar1 = _Ucopy<xbox::services::marketplace::catalog_item_details_*>
+                       (this,*(catalog_item_details **)_Right,
+                        *(catalog_item_details **)&_Right->field_0x8,*(catalog_item_details **)this)
+    ;
+    *(catalog_item_details **)&this->field_0x8 = pcVar1;
   }
   return this;
 }
@@ -7240,7 +7241,7 @@ vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::serv
 vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
           (vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
            *this,vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-                 *param_1)
+                 *_Right)
 
 {
   bool bVar1;
@@ -7249,11 +7250,11 @@ vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::serv
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  bVar1 = _Buy(this,(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1) / 0x148);
+  bVar1 = _Buy(this,(*(longlong *)&_Right->field_0x8 - *(longlong *)_Right) / 0x148);
   if (bVar1) {
     pcVar2 = _Ucopy<xbox::services::marketplace::catalog_item_image_*>
-                       (this,*(catalog_item_image **)param_1,
-                        *(catalog_item_image **)&param_1->field_0x8,*(catalog_item_image **)this);
+                       (this,*(catalog_item_image **)_Right,
+                        *(catalog_item_image **)&_Right->field_0x8,*(catalog_item_image **)this);
     *(catalog_item_image **)&this->field_0x8 = pcVar2;
   }
   return this;
@@ -7340,8 +7341,8 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   int iVar10;
   xbox_services_error_code_category_impl *pxVar11;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  void *pvVar13;
-  ulong64 uVar14;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_88 [40];
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_60;
   error_category *local_40;
@@ -7400,17 +7401,17 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
     uVar3 = *(ulonglong *)&pbVar12->field_0x18;
     if (0xf < uVar3) {
       pvVar4 = *(void **)pbVar12;
-      uVar14 = uVar3 + 1;
-      pvVar13 = pvVar4;
-      if (0xfff < uVar14) {
-        uVar14 = uVar3 + 0x28;
-        pvVar13 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar13))) {
+      size = uVar3 + 1;
+      ptr = pvVar4;
+      if (0xfff < size) {
+        size = uVar3 + 0x28;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar13,uVar14);
+      ::operator_delete(ptr,size);
     }
     *(undefined8 *)&pbVar12->field_0x10 = 0;
     *(undefined8 *)&pbVar12->field_0x18 = 0xf;
@@ -7501,11 +7502,11 @@ xbox::services::utils::generate_xbox_live_result<xbox::services::marketplace::br
   undefined8 uVar8;
   undefined4 uVar9;
   int iVar10;
-  browse_catalog_result *this;
+  browse_catalog_result *__that;
   xbox_services_error_code_category_impl *pxVar11;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar12;
-  void *pvVar13;
-  ulong64 uVar14;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_158 [40];
   undefined8 local_130;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> local_128;
@@ -7517,9 +7518,9 @@ xbox::services::utils::generate_xbox_live_result<xbox::services::marketplace::br
   local_30 = __security_cookie ^ (ulonglong)auStack_158;
   local_38 = param_1;
   if ((param_1->m_errorCode)._Myval != 0) {
-    this = marketplace::browse_catalog_result::browse_catalog_result(&local_108);
-    marketplace::browse_catalog_result::operator=(&param_1->m_payload,this);
-    marketplace::browse_catalog_result::~browse_catalog_result(this);
+    __that = marketplace::browse_catalog_result::browse_catalog_result(&local_108);
+    marketplace::browse_catalog_result::operator=(&param_1->m_payload,__that);
+    marketplace::browse_catalog_result::~browse_catalog_result(__that);
   }
   lVar2 = *(longlong *)param_2;
   pxVar11 = xbox_services_error_code_category();
@@ -7551,17 +7552,17 @@ xbox::services::utils::generate_xbox_live_result<xbox::services::marketplace::br
     uVar3 = *(ulonglong *)&pbVar12->field_0x18;
     if (0xf < uVar3) {
       pvVar4 = *(void **)pbVar12;
-      uVar14 = uVar3 + 1;
-      pvVar13 = pvVar4;
-      if (0xfff < uVar14) {
-        uVar14 = uVar3 + 0x28;
-        pvVar13 = *(void **)((longlong)pvVar4 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar13))) {
+      size = uVar3 + 1;
+      ptr = pvVar4;
+      if (0xfff < size) {
+        size = uVar3 + 0x28;
+        ptr = *(void **)((longlong)pvVar4 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar13,uVar14);
+      ::operator_delete(ptr,size);
     }
     *(undefined8 *)&pbVar12->field_0x10 = 0;
     *(undefined8 *)&pbVar12->field_0x18 = 0xf;
@@ -7623,11 +7624,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_4252909e5d040425e0b78e7c67180eec>,void,Windows::Foundation::IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_4252909e5d040425e0b78e7c67180eec>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -7644,8 +7645,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
         **)this !=
@@ -7659,17 +7660,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -7690,8 +7691,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
         **)this !=
@@ -7705,17 +7706,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -7735,31 +7736,31 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
            *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   catalog_item_details *this_00;
-  catalog_item_details *pcVar2;
+  catalog_item_details *pcVar1;
   
   this_00 = *(catalog_item_details **)this;
   if (this_00 != (catalog_item_details *)0x0) {
-    pcVar2 = *(catalog_item_details **)&this->field_0x8;
-    if (this_00 != pcVar2) {
+    pcVar1 = *(catalog_item_details **)&this->field_0x8;
+    if (this_00 != pcVar1) {
       do {
         xbox::services::marketplace::catalog_item_details::~catalog_item_details(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar2);
+      } while (this_00 != pcVar1);
       this_00 = *(catalog_item_details **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x110) * 0x110;
-    pcVar2 = this_00;
-    if (0xfff < uVar1) {
-      pcVar2 = *(catalog_item_details **)&this_00[-1].m_mediaItemType;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x110) * 0x110;
+    pcVar1 = this_00;
+    if (0xfff < size) {
+      pcVar1 = *(catalog_item_details **)&this_00[-1].m_mediaItemType;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar2,uVar1);
+    ::operator_delete(pcVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -7780,25 +7781,25 @@ vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::serv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(catalog_item_image **)this != (catalog_item_image *)0x0) {
     _Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_image>_>
               (*(catalog_item_image **)this,*(catalog_item_image **)&this->field_0x8,
                (allocator<xbox::services::marketplace::catalog_item_image> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x148) * 0x148;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x148) * 0x148;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -7817,9 +7818,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -7835,22 +7836,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -7860,11 +7861,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_14338f075;
     }
@@ -7881,56 +7882,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_14338f075:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
               (psVar10,psVar10,
@@ -7938,28 +7939,28 @@ LAB_14338f075:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
@@ -7975,23 +7976,23 @@ LAB_14338f075:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -8007,9 +8008,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -8025,22 +8026,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -8050,11 +8051,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_14338f3d5;
     }
@@ -8071,56 +8072,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_14338f3d5:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
               (psVar10,psVar10,
@@ -8128,28 +8129,28 @@ LAB_14338f3d5:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
@@ -8165,23 +8166,23 @@ LAB_14338f3d5:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -8194,7 +8195,7 @@ std::
 vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
 ::_Emplace_reallocate<xbox::services::marketplace::catalog_item_details_const_&>
           (vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-           *this,catalog_item_details *param_1,catalog_item_details *param_2)
+           *this,catalog_item_details *_Whereptr,catalog_item_details *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -8202,15 +8203,15 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
   longlong lVar3;
   ulonglong uVar4;
   longlong lVar5;
+  catalog_item_details *_Dest;
   catalog_item_details *pcVar6;
   catalog_item_details *pcVar7;
-  catalog_item_details *pcVar8;
-  ulong64 uVar9;
-  ulonglong uVar10;
-  catalog_item_details *pcVar11;
+  ulong64 size;
+  ulonglong _Count;
+  catalog_item_details *_Dest_00;
   
   lVar2 = *(longlong *)this;
-  lVar5 = ((longlong)param_1 - lVar2) / 0x110;
+  lVar5 = ((longlong)_Whereptr - lVar2) / 0x110;
   lVar3 = (*(longlong *)&this->field_0x8 - lVar2) / 0x110;
   if (lVar3 == 0xf0f0f0f0f0f0f0) {
                     /* WARNING: Subroutine does not return */
@@ -8218,53 +8219,53 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
   }
   uVar1 = lVar3 + 1;
   uVar4 = (*(longlong *)&this->field_0x10 - lVar2) / 0x110;
-  uVar10 = uVar1;
-  if ((uVar4 <= 0xf0f0f0f0f0f0f0 - (uVar4 >> 1)) && (uVar10 = (uVar4 >> 1) + uVar4, uVar10 < uVar1))
+  _Count = uVar1;
+  if ((uVar4 <= 0xf0f0f0f0f0f0f0 - (uVar4 >> 1)) && (_Count = (uVar4 >> 1) + uVar4, _Count < uVar1))
   {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
-  pcVar6 = allocator<xbox::services::marketplace::catalog_item_details>::allocate
-                     ((allocator<xbox::services::marketplace::catalog_item_details> *)this,uVar10);
-  xbox::services::marketplace::catalog_item_details::catalog_item_details(pcVar6 + lVar5,param_2);
-  pcVar8 = *(catalog_item_details **)&this->field_0x8;
-  pcVar7 = *(catalog_item_details **)this;
-  pcVar11 = pcVar6;
-  if (param_1 != pcVar8) {
+  _Dest = allocator<xbox::services::marketplace::catalog_item_details>::allocate
+                    ((allocator<xbox::services::marketplace::catalog_item_details> *)this,_Count);
+  xbox::services::marketplace::catalog_item_details::catalog_item_details(_Dest + lVar5,<_Val_0>);
+  pcVar7 = *(catalog_item_details **)&this->field_0x8;
+  pcVar6 = *(catalog_item_details **)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != pcVar7) {
     _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::services::marketplace::catalog_item_details_*,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-              (*(catalog_item_details **)this,param_1,pcVar6,
+              (*(catalog_item_details **)this,_Whereptr,_Dest,
                (allocator<xbox::services::marketplace::catalog_item_details> *)this);
-    pcVar8 = *(catalog_item_details **)&this->field_0x8;
-    pcVar7 = param_1;
-    pcVar11 = pcVar6 + lVar5 + 1;
+    pcVar7 = *(catalog_item_details **)&this->field_0x8;
+    pcVar6 = _Whereptr;
+    _Dest_00 = _Dest + lVar5 + 1;
   }
   _Uninitialized_move<xbox::services::marketplace::catalog_item_details_*,xbox::services::marketplace::catalog_item_details_*,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-            (pcVar7,pcVar8,pcVar11,
+            (pcVar6,pcVar7,_Dest_00,
              (allocator<xbox::services::marketplace::catalog_item_details> *)this);
-  pcVar8 = *(catalog_item_details **)this;
-  if (pcVar8 != (catalog_item_details *)0x0) {
-    pcVar7 = *(catalog_item_details **)&this->field_0x8;
-    if (pcVar8 != pcVar7) {
+  pcVar7 = *(catalog_item_details **)this;
+  if (pcVar7 != (catalog_item_details *)0x0) {
+    pcVar6 = *(catalog_item_details **)&this->field_0x8;
+    if (pcVar7 != pcVar6) {
       do {
-        xbox::services::marketplace::catalog_item_details::~catalog_item_details(pcVar8);
-        pcVar8 = pcVar8 + 1;
-      } while (pcVar8 != pcVar7);
-      pcVar8 = *(catalog_item_details **)this;
+        xbox::services::marketplace::catalog_item_details::~catalog_item_details(pcVar7);
+        pcVar7 = pcVar7 + 1;
+      } while (pcVar7 != pcVar6);
+      pcVar7 = *(catalog_item_details **)this;
     }
-    uVar9 = ((*(longlong *)&this->field_0x10 - (longlong)pcVar8) / 0x110) * 0x110;
-    pcVar7 = pcVar8;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pcVar7 = *(catalog_item_details **)&pcVar8[-1].m_mediaItemType;
-      if (0x1f < (ulonglong)((longlong)pcVar8 + (-8 - (longlong)pcVar7))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pcVar7) / 0x110) * 0x110;
+    pcVar6 = pcVar7;
+    if (0xfff < size) {
+      size = size + 0x27;
+      pcVar6 = *(catalog_item_details **)&pcVar7[-1].m_mediaItemType;
+      if (0x1f < (ulonglong)((longlong)pcVar7 + (-8 - (longlong)pcVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar7,uVar9);
+    ::operator_delete(pcVar6,size);
   }
-  *(catalog_item_details **)this = pcVar6;
-  *(catalog_item_details **)&this->field_0x8 = pcVar6 + uVar1;
-  *(catalog_item_details **)&this->field_0x10 = pcVar6 + uVar10;
+  *(catalog_item_details **)this = _Dest;
+  *(catalog_item_details **)&this->field_0x8 = _Dest + uVar1;
+  *(catalog_item_details **)&this->field_0x10 = _Dest + _Count;
   return (catalog_item_details *)(*(longlong *)this + lVar5 * 0x110);
 }
 
@@ -8353,25 +8354,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -8383,25 +8384,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -8410,24 +8411,24 @@ allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_
 
 void __thiscall
 std::allocator<xbox::services::marketplace::catalog_item>::deallocate
-          (allocator<xbox::services::marketplace::catalog_item> *this,catalog_item *param_1,
-          ulong64 param_2)
+          (allocator<xbox::services::marketplace::catalog_item> *this,catalog_item *_Ptr,
+          ulong64 _Count)
 
 {
-  catalog_item *pcVar1;
-  ulong64 uVar2;
+  catalog_item *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0xf0;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(catalog_item **)&param_1[-1].m_mediaItemType;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0xf0;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(catalog_item **)&_Ptr[-1].m_mediaItemType;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -8437,23 +8438,23 @@ std::allocator<xbox::services::marketplace::catalog_item>::deallocate
 void __thiscall
 std::allocator<xbox::services::marketplace::catalog_item_availability>::deallocate
           (allocator<xbox::services::marketplace::catalog_item_availability> *this,
-          catalog_item_availability *param_1,ulong64 param_2)
+          catalog_item_availability *_Ptr,ulong64 _Count)
 
 {
-  catalog_item_availability *pcVar1;
-  ulong64 uVar2;
+  catalog_item_availability *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x198;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(catalog_item_availability **)&param_1[-1].m_offerDisplayDataJson.field_0x18;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0x198;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(catalog_item_availability **)&_Ptr[-1].m_offerDisplayDataJson.field_0x18;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -8463,23 +8464,23 @@ std::allocator<xbox::services::marketplace::catalog_item_availability>::dealloca
 void __thiscall
 std::allocator<xbox::services::marketplace::catalog_item_details>::deallocate
           (allocator<xbox::services::marketplace::catalog_item_details> *this,
-          catalog_item_details *param_1,ulong64 param_2)
+          catalog_item_details *_Ptr,ulong64 _Count)
 
 {
-  catalog_item_details *pcVar1;
-  ulong64 uVar2;
+  catalog_item_details *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x110;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(catalog_item_details **)&param_1[-1].m_mediaItemType;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0x110;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(catalog_item_details **)&_Ptr[-1].m_mediaItemType;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -8488,24 +8489,24 @@ std::allocator<xbox::services::marketplace::catalog_item_details>::deallocate
 
 void __thiscall
 std::allocator<xbox::services::marketplace::catalog_item_image>::deallocate
-          (allocator<xbox::services::marketplace::catalog_item_image> *this,
-          catalog_item_image *param_1,ulong64 param_2)
+          (allocator<xbox::services::marketplace::catalog_item_image> *this,catalog_item_image *_Ptr
+          ,ulong64 _Count)
 
 {
-  catalog_item_image *pcVar1;
-  ulong64 uVar2;
+  catalog_item_image *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x148;
-  pcVar1 = param_1;
-  if (0xfff < uVar2) {
-    pcVar1 = *(catalog_item_image **)&param_1[-1].m_height;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pcVar1))) {
+  size = _Count * 0x148;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(catalog_item_image **)&_Ptr[-1].m_height;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pcVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -8514,36 +8515,36 @@ std::allocator<xbox::services::marketplace::catalog_item_image>::deallocate
 
 catalog_item_details * __thiscall
 std::allocator<xbox::services::marketplace::catalog_item_details>::allocate
-          (allocator<xbox::services::marketplace::catalog_item_details> *this,ulong64 param_1)
+          (allocator<xbox::services::marketplace::catalog_item_details> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  catalog_item_details *pcVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  catalog_item_details *pcVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x110;
-  if (param_1 < 0xf0f0f0f0f0f0f1) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        pcVar3 = ::operator_new(uVar1);
-        return pcVar3;
+  size = _Count * 0x110;
+  if (_Count < 0xf0f0f0f0f0f0f1) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        pcVar2 = ::operator_new(size);
+        return pcVar2;
       }
       return (catalog_item_details *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    pcVar3 = (catalog_item_details *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&pcVar3[-1].m_mediaItemType = pvVar2;
-    return pcVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    pcVar2 = (catalog_item_details *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&pcVar2[-1].m_mediaItemType = pvVar1;
+    return pcVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -8556,9 +8557,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -8571,9 +8572,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -8586,9 +8587,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>,Concurrency::details::_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-           *param_1,
+           *__formal,
           _Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -8601,9 +8602,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -8616,9 +8617,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -8631,9 +8632,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -8646,9 +8646,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -8661,9 +8660,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>,Concurrency::details::_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-           *param_1,
-          _Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_2)
+           *_This,_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
+                  *_Ptr)
 
 {
   return;
@@ -8676,9 +8674,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
+                  *_Ptr)
 
 {
   return;
@@ -8691,9 +8688,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -8706,10 +8702,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -8718,8 +8714,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -8749,10 +8745,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -8761,8 +8757,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -8790,8 +8786,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
 
 void __cdecl
 std::_Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_image>_>
-          (catalog_item_image *param_1,catalog_item_image *param_2,
-          allocator<xbox::services::marketplace::catalog_item_image> *param_3)
+          (catalog_item_image *_First,catalog_item_image *_Last,
+          allocator<xbox::services::marketplace::catalog_item_image> *_Al)
 
 {
   catalog_item_image *pcVar1;
@@ -8801,8 +8797,8 @@ std::_Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_ima
   ulonglong uVar5;
   ulonglong *puVar6;
   
-  if (param_1 != param_2) {
-    puVar6 = (ulonglong *)&(param_1->m_purpose).field_0x18;
+  if (_First != _Last) {
+    puVar6 = (ulonglong *)&(_First->m_purpose).field_0x18;
     do {
       if (7 < *puVar6) {
         pvVar2 = (void *)puVar6[-3];
@@ -8844,7 +8840,7 @@ LAB_14338ef23:
       *(undefined2 *)(puVar6 + -0x27) = 0;
       pcVar1 = (catalog_item_image *)(puVar6 + 2);
       puVar6 = puVar6 + 0x29;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
   return;
 }
@@ -8859,34 +8855,34 @@ _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xb
 ::
 _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_0bb15f15225b130b3cc61d27d0c2118d>,void>
           (_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-           *this,<lambda_0bb15f15225b130b3cc61d27d0c2118d> *param_1)
+           *this,<lambda_0bb15f15225b130b3cc61d27d0c2118d> *_Val)
 
 {
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&(this->_Callee).userContext = 0;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).userContext = *(undefined8 *)&param_1->userContext;
+  *(undefined8 *)&(this->_Callee).userContext = *(undefined8 *)&_Val->userContext;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 =
-       *(undefined8 *)&(param_1->userContext).field_0x8;
-  *(undefined8 *)&param_1->userContext = 0;
-  *(undefined8 *)&(param_1->userContext).field_0x8 = 0;
+       *(undefined8 *)&(_Val->userContext).field_0x8;
+  *(undefined8 *)&_Val->userContext = 0;
+  *(undefined8 *)&(_Val->userContext).field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings =
-       *(undefined8 *)&param_1->xboxLiveContextSettings;
+       *(undefined8 *)&_Val->xboxLiveContextSettings;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(_Val->xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&_Val->xboxLiveContextSettings = 0;
+  *(undefined8 *)&(_Val->xboxLiveContextSettings).field_0x8 = 0;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).parentId,&param_1->parentId);
-  (this->_Callee).parentMediaType = param_1->parentMediaType;
+            (&(this->_Callee).parentId,&_Val->parentId);
+  (this->_Callee).parentMediaType = _Val->parentMediaType;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).productId,&param_1->productId);
-  (this->_Callee).relationship = param_1->relationship;
-  (this->_Callee).skipItems = param_1->skipItems;
+            (&(this->_Callee).productId,&_Val->productId);
+  (this->_Callee).relationship = _Val->relationship;
+  (this->_Callee).skipItems = _Val->skipItems;
   return this;
 }
 
@@ -8900,7 +8896,7 @@ _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<
 ::
 _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_><<lambda_10b898559a91057ac16db16a53d01701>,void>
           (_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-           *this,<lambda_10b898559a91057ac16db16a53d01701> *param_1)
+           *this,<lambda_10b898559a91057ac16db16a53d01701> *_Val)
 
 {
   this->_padding_ =
@@ -8909,36 +8905,35 @@ _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<
        ::vftable;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).parentId,&param_1->parentId);
-  (this->_Callee).parentMediaType = param_1->parentMediaType;
+            (&(this->_Callee).parentId,&_Val->parentId);
+  (this->_Callee).parentMediaType = _Val->parentMediaType;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).productId,&param_1->productId);
-  (this->_Callee).relationship = param_1->relationship;
-  (this->_Callee).skipItems = param_1->skipItems;
-  (this->_Callee).maxItems = param_1->maxItems;
+            (&(this->_Callee).productId,&_Val->productId);
+  (this->_Callee).relationship = _Val->relationship;
+  (this->_Callee).skipItems = _Val->skipItems;
+  (this->_Callee).maxItems = _Val->maxItems;
   *(undefined8 *)&(this->_Callee).userContext = 0;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).userContext = *(undefined8 *)&param_1->userContext;
+  *(undefined8 *)&(this->_Callee).userContext = *(undefined8 *)&_Val->userContext;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 =
-       *(undefined8 *)&(param_1->userContext).field_0x8;
-  *(undefined8 *)&param_1->userContext = 0;
-  *(undefined8 *)&(param_1->userContext).field_0x8 = 0;
+       *(undefined8 *)&(_Val->userContext).field_0x8;
+  *(undefined8 *)&_Val->userContext = 0;
+  *(undefined8 *)&(_Val->userContext).field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings =
-       *(undefined8 *)&param_1->xboxLiveContextSettings;
+       *(undefined8 *)&_Val->xboxLiveContextSettings;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(_Val->xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&_Val->xboxLiveContextSettings = 0;
+  *(undefined8 *)&(_Val->xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).appConfig = 0;
   *(undefined8 *)&(this->_Callee).appConfig.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).appConfig = *(undefined8 *)&param_1->appConfig;
-  *(undefined8 *)&(this->_Callee).appConfig.field_0x8 =
-       *(undefined8 *)&(param_1->appConfig).field_0x8;
-  *(undefined8 *)&param_1->appConfig = 0;
-  *(undefined8 *)&(param_1->appConfig).field_0x8 = 0;
+  *(undefined8 *)&(this->_Callee).appConfig = *(undefined8 *)&_Val->appConfig;
+  *(undefined8 *)&(this->_Callee).appConfig.field_0x8 = *(undefined8 *)&(_Val->appConfig).field_0x8;
+  *(undefined8 *)&_Val->appConfig = 0;
+  *(undefined8 *)&(_Val->appConfig).field_0x8 = 0;
   return this;
 }
 
@@ -8952,7 +8947,7 @@ _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<
 ::
 _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_><<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,void>
           (_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-           *this,<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *param_1)
+           *this,<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *_Val)
 
 {
   this->_padding_ =
@@ -8961,33 +8956,33 @@ _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<
        ::vftable;
   *(undefined8 *)&(this->_Callee).userContextShared = 0;
   *(undefined8 *)&(this->_Callee).userContextShared.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).userContextShared = *(undefined8 *)&param_1->userContextShared;
+  *(undefined8 *)&(this->_Callee).userContextShared = *(undefined8 *)&_Val->userContextShared;
   *(undefined8 *)&(this->_Callee).userContextShared.field_0x8 =
-       *(undefined8 *)&(param_1->userContextShared).field_0x8;
-  *(undefined8 *)&param_1->userContextShared = 0;
-  *(undefined8 *)&(param_1->userContextShared).field_0x8 = 0;
+       *(undefined8 *)&(_Val->userContextShared).field_0x8;
+  *(undefined8 *)&_Val->userContextShared = 0;
+  *(undefined8 *)&(_Val->userContextShared).field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).httpContextShared = 0;
   *(undefined8 *)&(this->_Callee).httpContextShared.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).httpContextShared = *(undefined8 *)&param_1->httpContextShared;
+  *(undefined8 *)&(this->_Callee).httpContextShared = *(undefined8 *)&_Val->httpContextShared;
   *(undefined8 *)&(this->_Callee).httpContextShared.field_0x8 =
-       *(undefined8 *)&(param_1->httpContextShared).field_0x8;
-  *(undefined8 *)&param_1->httpContextShared = 0;
-  *(undefined8 *)&(param_1->httpContextShared).field_0x8 = 0;
+       *(undefined8 *)&(_Val->httpContextShared).field_0x8;
+  *(undefined8 *)&_Val->httpContextShared = 0;
+  *(undefined8 *)&(_Val->httpContextShared).field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).appConfigShared = 0;
   *(undefined8 *)&(this->_Callee).appConfigShared.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).appConfigShared = *(undefined8 *)&param_1->appConfigShared;
+  *(undefined8 *)&(this->_Callee).appConfigShared = *(undefined8 *)&_Val->appConfigShared;
   *(undefined8 *)&(this->_Callee).appConfigShared.field_0x8 =
-       *(undefined8 *)&(param_1->appConfigShared).field_0x8;
-  *(undefined8 *)&param_1->appConfigShared = 0;
-  *(undefined8 *)&(param_1->appConfigShared).field_0x8 = 0;
+       *(undefined8 *)&(_Val->appConfigShared).field_0x8;
+  *(undefined8 *)&_Val->appConfigShared = 0;
+  *(undefined8 *)&(_Val->appConfigShared).field_0x8 = 0;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).parentId,&param_1->parentId);
-  (this->_Callee).parentMediaType = param_1->parentMediaType;
-  (this->_Callee).childMediaType = param_1->childMediaType;
-  (this->_Callee).orderBy = param_1->orderBy;
-  (this->_Callee).skipItems = param_1->skipItems;
-  (this->_Callee).maxItems = param_1->maxItems;
+            (&(this->_Callee).parentId,&_Val->parentId);
+  (this->_Callee).parentMediaType = _Val->parentMediaType;
+  (this->_Callee).childMediaType = _Val->childMediaType;
+  (this->_Callee).orderBy = _Val->orderBy;
+  (this->_Callee).skipItems = _Val->skipItems;
+  (this->_Callee).maxItems = _Val->maxItems;
   return this;
 }
 
@@ -9001,32 +8996,32 @@ _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xb
 ::
 _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,void>
           (_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-           *this,<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *param_1)
+           *this,<lambda_5a44245e357fb7293e2d0fc7f1f9803b> *_Val)
 
 {
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&(this->_Callee).userContext = 0;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->_Callee).userContext = *(undefined8 *)&param_1->userContext;
+  *(undefined8 *)&(this->_Callee).userContext = *(undefined8 *)&_Val->userContext;
   *(undefined8 *)&(this->_Callee).userContext.field_0x8 =
-       *(undefined8 *)&(param_1->userContext).field_0x8;
-  *(undefined8 *)&param_1->userContext = 0;
-  *(undefined8 *)&(param_1->userContext).field_0x8 = 0;
+       *(undefined8 *)&(_Val->userContext).field_0x8;
+  *(undefined8 *)&_Val->userContext = 0;
+  *(undefined8 *)&(_Val->userContext).field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings =
-       *(undefined8 *)&param_1->xboxLiveContextSettings;
+       *(undefined8 *)&_Val->xboxLiveContextSettings;
   *(undefined8 *)&(this->_Callee).xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(_Val->xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&_Val->xboxLiveContextSettings = 0;
+  *(undefined8 *)&(_Val->xboxLiveContextSettings).field_0x8 = 0;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->_Callee).parentId,&param_1->parentId);
-  (this->_Callee).parentMediaType = param_1->parentMediaType;
-  (this->_Callee).childMediaType = param_1->childMediaType;
-  (this->_Callee).orderBy = param_1->orderBy;
-  (this->_Callee).skipItems = param_1->skipItems;
+            (&(this->_Callee).parentId,&_Val->parentId);
+  (this->_Callee).parentMediaType = _Val->parentMediaType;
+  (this->_Callee).childMediaType = _Val->childMediaType;
+  (this->_Callee).orderBy = _Val->orderBy;
+  (this->_Callee).skipItems = _Val->skipItems;
   return this;
 }
 
@@ -9038,7 +9033,7 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::marketplace::browse_
 std::
 _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -9058,7 +9053,7 @@ _Func_base<Concurrency::task<xbox::services::xbox_live_result<xbox::services::ma
 std::
 _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
@@ -9078,23 +9073,23 @@ _Func_base<void,Concurrency::task<xbox::services::xbox_live_result<xbox::service
 std::
 _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -9105,7 +9100,7 @@ _Func_base<unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox
 std::
 _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
@@ -9125,7 +9120,7 @@ _Func_base<Concurrency::task<xbox::services::xbox_live_result<xbox::services::ma
 std::
 _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
@@ -9145,7 +9140,7 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::marketplace::browse_
 std::
 _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
@@ -9165,11 +9160,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::marketpl
 std::
 _Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -9177,13 +9172,13 @@ _Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -9191,13 +9186,13 @@ std::_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -9205,13 +9200,13 @@ std::_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -9219,20 +9214,20 @@ std::_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *pIVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -9243,14 +9238,14 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::marketplace::browse_
 std::
 _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_0bb15f15225b130b3cc61d27d0c2118d>,void>
-                     (param_1,&this->_Callee);
+                     (_Where,&this->_Callee);
   return (_Func_base<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
           *)p_Var1;
 }
@@ -9263,14 +9258,14 @@ _Func_base<Concurrency::task<xbox::services::xbox_live_result<xbox::services::ma
 std::
 _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_><<lambda_10b898559a91057ac16db16a53d01701>,void>
-                     (param_1,&this->_Callee);
+                     (_Where,&this->_Callee);
   return (_Func_base<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
           *)p_Var1;
 }
@@ -9283,23 +9278,23 @@ _Func_base<void,Concurrency::task<xbox::services::xbox_live_result<xbox::service
 std::
 _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   int *piVar1;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 8) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
   if (*(longlong *)&this->field_0x10 != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)&this->field_0x10 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&this->field_0x10;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&this->field_0x10;
+  return _Where;
 }
 
 
@@ -9310,7 +9305,7 @@ _Func_base<unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox
 std::
 _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Move(_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -9318,14 +9313,14 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -9336,14 +9331,14 @@ _Func_base<Concurrency::task<xbox::services::xbox_live_result<xbox::services::ma
 std::
 _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_><<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,void>
-                     (param_1,&this->_Callee);
+                     (_Where,&this->_Callee);
   return (_Func_base<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
           *)p_Var1;
 }
@@ -9356,14 +9351,14 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::marketplace::browse_
 std::
 _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var1;
   
   p_Var1 = _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_><<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,void>
-                     (param_1,&this->_Callee);
+                     (_Where,&this->_Callee);
   return (_Func_base<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
           *)p_Var1;
 }
@@ -9376,11 +9371,11 @@ _Func_base<xbox::services::xbox_live_result<std::vector<xbox::services::marketpl
 std::
 _Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Move(_Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  return _Where;
 }
 
 
@@ -9388,13 +9383,13 @@ _Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -9402,13 +9397,13 @@ std::_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -9416,13 +9411,13 @@ std::_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-    **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+    **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -9430,20 +9425,20 @@ std::_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *pIVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -9723,12 +9718,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_0bb15f15225b130b3cc61d27d0c2118d>::~<lambda_0bb15f15225b130b3cc61d27d0c2118d>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x78);
   }
   return;
@@ -9741,12 +9736,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_10b898559a91057ac16db16a53d01701>::~<lambda_10b898559a91057ac16db16a53d01701>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x90);
   }
   return;
@@ -9759,7 +9754,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -9787,7 +9782,7 @@ _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x18);
@@ -9801,7 +9796,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -9815,7 +9810,7 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -9828,12 +9823,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::~<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x70);
   }
   return;
@@ -9846,12 +9841,12 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::~<lambda_5a44245e357fb7293e2d0fc7f1f9803b>
             (&this->_Callee);
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x58);
   }
   return;
@@ -9864,10 +9859,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::shared_ptr<xbox::services::http_call_response>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -9879,10 +9874,10 @@ _Func_impl_no_alloc<<lambda_5ddaf689ff87e414a5d4ab21283ebf37>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -9894,10 +9889,10 @@ std::_Func_impl_no_alloc<<lambda_6bd9d81ce6f2ee05c87139cd8f32f0c0>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -9909,10 +9904,10 @@ std::_Func_impl_no_alloc<<lambda_8b1a3c7f380204a6297b07c87c886a72>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -9924,7 +9919,7 @@ std::_Func_impl_no_alloc<<lambda_958f8b12fd6066e8070f916463f2d1c6>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *pIVar1;
@@ -9934,7 +9929,7 @@ std::_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void>::_Delet
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -10290,51 +10285,51 @@ std::
 vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
 ::_Assign_range<xbox::services::marketplace::catalog_item_*>
           (vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
-           *this,catalog_item *param_1,catalog_item *param_2,forward_iterator_tag param_3)
+           *this,catalog_item *_First,catalog_item *_Last,forward_iterator_tag __formal)
 
 {
   void *pvVar1;
   void *pvVar2;
   catalog_item *pcVar3;
   longlong lVar4;
+  catalog_item *_Dest;
   catalog_item *this_00;
-  catalog_item *this_01;
   ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
+  ulonglong _Count;
   
   pcVar3 = *(catalog_item **)&this->field_0x8;
-  this_00 = *(catalog_item **)this;
-  lVar4 = ((longlong)param_2 - (longlong)param_1) +
-          SUB168(SEXT816(-0x7777777777777777) * SEXT816((longlong)param_2 - (longlong)param_1),8);
+  _Dest = *(catalog_item **)this;
+  lVar4 = ((longlong)_Last - (longlong)_First) +
+          SUB168(SEXT816(-0x7777777777777777) * SEXT816((longlong)_Last - (longlong)_First),8);
   uVar5 = (lVar4 >> 7) - (lVar4 >> 0x3f);
-  lVar4 = ((longlong)pcVar3 - (longlong)this_00) +
-          SUB168(SEXT816(-0x7777777777777777) * SEXT816((longlong)pcVar3 - (longlong)this_00),8);
+  lVar4 = ((longlong)pcVar3 - (longlong)_Dest) +
+          SUB168(SEXT816(-0x7777777777777777) * SEXT816((longlong)pcVar3 - (longlong)_Dest),8);
   uVar6 = (lVar4 >> 7) - (lVar4 >> 0x3f);
-  lVar4 = *(longlong *)&this->field_0x10 - (longlong)this_00;
+  lVar4 = *(longlong *)&this->field_0x10 - (longlong)_Dest;
   lVar4 = lVar4 + SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar4),8);
-  uVar7 = (lVar4 >> 7) - (lVar4 >> 0x3f);
-  if (uVar7 < uVar5) {
+  _Count = (lVar4 >> 7) - (lVar4 >> 0x3f);
+  if (_Count < uVar5) {
     if (0x111111111111111 < uVar5) {
 LAB_14338df0b:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     uVar6 = uVar5;
-    if ((uVar7 <= 0x111111111111111 - (uVar7 >> 1)) && (uVar6 = (uVar7 >> 1) + uVar7, uVar6 < uVar5)
-       ) {
+    if ((_Count <= 0x111111111111111 - (_Count >> 1)) &&
+       (uVar6 = (_Count >> 1) + _Count, uVar6 < uVar5)) {
       uVar6 = uVar5;
     }
-    if (this_00 != (catalog_item *)0x0) {
-      if (this_00 != pcVar3) {
+    if (_Dest != (catalog_item *)0x0) {
+      if (_Dest != pcVar3) {
         do {
-          xbox::services::marketplace::catalog_item::~catalog_item(this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar3);
-        this_00 = *(catalog_item **)this;
+          xbox::services::marketplace::catalog_item::~catalog_item(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar3);
+        _Dest = *(catalog_item **)this;
       }
       allocator<xbox::services::marketplace::catalog_item>::deallocate
-                ((allocator<xbox::services::marketplace::catalog_item> *)this,this_00,uVar7);
+                ((allocator<xbox::services::marketplace::catalog_item> *)this,_Dest,_Count);
     }
     pvVar2 = (void *)0x0;
     *(undefined8 *)this = 0;
@@ -10366,24 +10361,24 @@ LAB_14338df0b:
       *(ulonglong *)&this->field_0x10 = *(longlong *)this + uVar6;
     }
     pcVar3 = _Ucopy<xbox::services::marketplace::catalog_item_*>
-                       (this,param_1,param_2,*(catalog_item **)this);
+                       (this,_First,_Last,*(catalog_item **)this);
     *(catalog_item **)&this->field_0x8 = pcVar3;
   }
   else if (uVar6 < uVar5) {
     _Copy_unchecked<xbox::services::marketplace::catalog_item_*,xbox::services::marketplace::catalog_item_*>
-              (param_1,param_1 + uVar6,this_00);
+              (_First,_First + uVar6,_Dest);
     pcVar3 = _Ucopy<xbox::services::marketplace::catalog_item_*>
-                       (this,param_1 + uVar6,param_2,*(catalog_item **)&this->field_0x8);
+                       (this,_First + uVar6,_Last,*(catalog_item **)&this->field_0x8);
     *(catalog_item **)&this->field_0x8 = pcVar3;
   }
   else {
     _Copy_unchecked<xbox::services::marketplace::catalog_item_*,xbox::services::marketplace::catalog_item_*>
-              (param_1,param_2,this_00);
+              (_First,_Last,_Dest);
     pcVar3 = *(catalog_item **)&this->field_0x8;
-    for (this_01 = this_00 + uVar5; this_01 != pcVar3; this_01 = this_01 + 1) {
-      xbox::services::marketplace::catalog_item::~catalog_item(this_01);
+    for (this_00 = _Dest + uVar5; this_00 != pcVar3; this_00 = this_00 + 1) {
+      xbox::services::marketplace::catalog_item::~catalog_item(this_00);
     }
-    *(catalog_item **)&this->field_0x8 = this_00 + uVar5;
+    *(catalog_item **)&this->field_0x8 = _Dest + uVar5;
   }
   return;
 }
@@ -10396,77 +10391,76 @@ std::
 vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
 ::_Assign_range<xbox::services::marketplace::catalog_item_availability_*>
           (vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-           *this,catalog_item_availability *param_1,catalog_item_availability *param_2,
-          forward_iterator_tag param_3)
+           *this,catalog_item_availability *_First,catalog_item_availability *_Last,
+          forward_iterator_tag __formal)
 
 {
   catalog_item_availability *pcVar1;
   longlong lVar2;
+  catalog_item_availability *_Dest;
   catalog_item_availability *this_00;
-  catalog_item_availability *this_01;
   ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
+  ulonglong _Count;
   _Unused_parameter local_res8;
   
   pcVar1 = *(catalog_item_availability **)&this->field_0x8;
-  this_00 = *(catalog_item_availability **)this;
-  lVar2 = ((longlong)param_2 - (longlong)param_1) +
-          SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816((longlong)param_2 - (longlong)param_1),8);
+  _Dest = *(catalog_item_availability **)this;
+  lVar2 = ((longlong)_Last - (longlong)_First) +
+          SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816((longlong)_Last - (longlong)_First),8);
   uVar3 = (lVar2 >> 8) - (lVar2 >> 0x3f);
-  lVar2 = ((longlong)pcVar1 - (longlong)this_00) +
-          SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816((longlong)pcVar1 - (longlong)this_00),8);
+  lVar2 = ((longlong)pcVar1 - (longlong)_Dest) +
+          SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816((longlong)pcVar1 - (longlong)_Dest),8);
   uVar4 = (lVar2 >> 8) - (lVar2 >> 0x3f);
-  lVar2 = *(longlong *)&this->field_0x10 - (longlong)this_00;
+  lVar2 = *(longlong *)&this->field_0x10 - (longlong)_Dest;
   lVar2 = lVar2 + SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar2),8);
-  uVar5 = (lVar2 >> 8) - (lVar2 >> 0x3f);
-  if (uVar5 < uVar3) {
+  _Count = (lVar2 >> 8) - (lVar2 >> 0x3f);
+  if (_Count < uVar3) {
     if (0xa0a0a0a0a0a0a0 < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     uVar4 = uVar3;
-    if ((uVar5 <= 0xa0a0a0a0a0a0a0 - (uVar5 >> 1)) && (uVar4 = (uVar5 >> 1) + uVar5, uVar4 < uVar3))
-    {
+    if ((_Count <= 0xa0a0a0a0a0a0a0 - (_Count >> 1)) &&
+       (uVar4 = (_Count >> 1) + _Count, uVar4 < uVar3)) {
       uVar4 = uVar3;
     }
-    if (this_00 != (catalog_item_availability *)0x0) {
-      if (this_00 != pcVar1) {
+    if (_Dest != (catalog_item_availability *)0x0) {
+      if (_Dest != pcVar1) {
         do {
-          xbox::services::marketplace::catalog_item_availability::~catalog_item_availability
-                    (this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar1);
-        this_00 = *(catalog_item_availability **)this;
+          xbox::services::marketplace::catalog_item_availability::~catalog_item_availability(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar1);
+        _Dest = *(catalog_item_availability **)this;
       }
       allocator<xbox::services::marketplace::catalog_item_availability>::deallocate
-                ((allocator<xbox::services::marketplace::catalog_item_availability> *)this,this_00,
-                 uVar5);
+                ((allocator<xbox::services::marketplace::catalog_item_availability> *)this,_Dest,
+                 _Count);
     }
     _Buy(this,uVar4);
     pcVar1 = _Uninitialized_copy_al_unchecked<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-                       (param_1,param_2,*(catalog_item_availability **)this,
+                       (_First,_Last,*(catalog_item_availability **)this,
                         (allocator<xbox::services::marketplace::catalog_item_availability> *)this,
                         (_General_ptr_iterator_tag)0x0,local_res8);
     *(catalog_item_availability **)&this->field_0x8 = pcVar1;
   }
   else if (uVar4 < uVar3) {
     _Copy_unchecked1<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*>
-              (param_1,param_1 + uVar4,this_00,(_General_ptr_iterator_tag)0x0);
+              (_First,_First + uVar4,_Dest,(_General_ptr_iterator_tag)0x0);
     pcVar1 = _Uninitialized_copy_al_unchecked<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-                       (param_1 + uVar4,param_2,*(catalog_item_availability **)&this->field_0x8,
+                       (_First + uVar4,_Last,*(catalog_item_availability **)&this->field_0x8,
                         (allocator<xbox::services::marketplace::catalog_item_availability> *)this,
                         (_General_ptr_iterator_tag)0x0,local_res8);
     *(catalog_item_availability **)&this->field_0x8 = pcVar1;
   }
   else {
     _Copy_unchecked1<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*>
-              (param_1,param_2,this_00,(_General_ptr_iterator_tag)0x0);
+              (_First,_Last,_Dest,(_General_ptr_iterator_tag)0x0);
     pcVar1 = *(catalog_item_availability **)&this->field_0x8;
-    for (this_01 = this_00 + uVar3; this_01 != pcVar1; this_01 = this_01 + 1) {
-      xbox::services::marketplace::catalog_item_availability::~catalog_item_availability(this_01);
+    for (this_00 = _Dest + uVar3; this_00 != pcVar1; this_00 = this_00 + 1) {
+      xbox::services::marketplace::catalog_item_availability::~catalog_item_availability(this_00);
     }
-    *(catalog_item_availability **)&this->field_0x8 = this_00 + uVar3;
+    *(catalog_item_availability **)&this->field_0x8 = _Dest + uVar3;
   }
   return;
 }
@@ -10479,76 +10473,75 @@ std::
 vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
 ::_Assign_range<xbox::services::marketplace::catalog_item_details_*>
           (vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-           *this,catalog_item_details *param_1,catalog_item_details *param_2,
-          forward_iterator_tag param_3)
+           *this,catalog_item_details *_First,catalog_item_details *_Last,
+          forward_iterator_tag __formal)
 
 {
   ulonglong uVar1;
-  ulonglong uVar2;
-  catalog_item_details *pcVar3;
+  ulonglong _Count;
+  catalog_item_details *pcVar2;
+  catalog_item_details *_Dest;
   catalog_item_details *this_00;
-  catalog_item_details *this_01;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
-  pcVar3 = *(catalog_item_details **)&this->field_0x8;
-  this_00 = *(catalog_item_details **)this;
-  uVar1 = ((longlong)param_2 - (longlong)param_1) / 0x110;
-  uVar4 = ((longlong)pcVar3 - (longlong)this_00) / 0x110;
-  uVar2 = (*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x110;
-  if (uVar2 < uVar1) {
+  pcVar2 = *(catalog_item_details **)&this->field_0x8;
+  _Dest = *(catalog_item_details **)this;
+  uVar1 = ((longlong)_Last - (longlong)_First) / 0x110;
+  uVar3 = ((longlong)pcVar2 - (longlong)_Dest) / 0x110;
+  _Count = (*(longlong *)&this->field_0x10 - (longlong)_Dest) / 0x110;
+  if (_Count < uVar1) {
     if (0xf0f0f0f0f0f0f0 < uVar1) {
 LAB_14338e3a9:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = uVar1;
-    if ((uVar2 <= 0xf0f0f0f0f0f0f0 - (uVar2 >> 1)) && (uVar4 = (uVar2 >> 1) + uVar2, uVar4 < uVar1))
-    {
-      uVar4 = uVar1;
+    uVar3 = uVar1;
+    if ((_Count <= 0xf0f0f0f0f0f0f0 - (_Count >> 1)) &&
+       (uVar3 = (_Count >> 1) + _Count, uVar3 < uVar1)) {
+      uVar3 = uVar1;
     }
-    if (this_00 != (catalog_item_details *)0x0) {
-      if (this_00 != pcVar3) {
+    if (_Dest != (catalog_item_details *)0x0) {
+      if (_Dest != pcVar2) {
         do {
-          xbox::services::marketplace::catalog_item_details::~catalog_item_details(this_00);
-          this_00 = this_00 + 1;
-        } while (this_00 != pcVar3);
-        this_00 = *(catalog_item_details **)this;
+          xbox::services::marketplace::catalog_item_details::~catalog_item_details(_Dest);
+          _Dest = _Dest + 1;
+        } while (_Dest != pcVar2);
+        _Dest = *(catalog_item_details **)this;
       }
       allocator<xbox::services::marketplace::catalog_item_details>::deallocate
-                ((allocator<xbox::services::marketplace::catalog_item_details> *)this,this_00,uVar2)
-      ;
+                ((allocator<xbox::services::marketplace::catalog_item_details> *)this,_Dest,_Count);
     }
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
-    if (uVar4 != 0) {
-      if (0xf0f0f0f0f0f0f0 < uVar4) goto LAB_14338e3a9;
-      pcVar3 = allocator<xbox::services::marketplace::catalog_item_details>::allocate
-                         ((allocator<xbox::services::marketplace::catalog_item_details> *)this,uVar4
+    if (uVar3 != 0) {
+      if (0xf0f0f0f0f0f0f0 < uVar3) goto LAB_14338e3a9;
+      pcVar2 = allocator<xbox::services::marketplace::catalog_item_details>::allocate
+                         ((allocator<xbox::services::marketplace::catalog_item_details> *)this,uVar3
                          );
-      *(catalog_item_details **)this = pcVar3;
-      *(catalog_item_details **)&this->field_0x8 = pcVar3;
-      *(ulonglong *)&this->field_0x10 = uVar4 * 0x110 + *(longlong *)this;
+      *(catalog_item_details **)this = pcVar2;
+      *(catalog_item_details **)&this->field_0x8 = pcVar2;
+      *(ulonglong *)&this->field_0x10 = uVar3 * 0x110 + *(longlong *)this;
     }
-    pcVar3 = _Ucopy<xbox::services::marketplace::catalog_item_details_*>
-                       (this,param_1,param_2,*(catalog_item_details **)this);
-    *(catalog_item_details **)&this->field_0x8 = pcVar3;
+    pcVar2 = _Ucopy<xbox::services::marketplace::catalog_item_details_*>
+                       (this,_First,_Last,*(catalog_item_details **)this);
+    *(catalog_item_details **)&this->field_0x8 = pcVar2;
   }
-  else if (uVar4 < uVar1) {
+  else if (uVar3 < uVar1) {
     _Copy_unchecked1<xbox::services::marketplace::catalog_item_details_*,xbox::services::marketplace::catalog_item_details_*>
-              (param_1,param_1 + uVar4,this_00,(_General_ptr_iterator_tag)0x0);
-    pcVar3 = _Ucopy<xbox::services::marketplace::catalog_item_details_*>
-                       (this,param_1 + uVar4,param_2,*(catalog_item_details **)&this->field_0x8);
-    *(catalog_item_details **)&this->field_0x8 = pcVar3;
+              (_First,_First + uVar3,_Dest,(_General_ptr_iterator_tag)0x0);
+    pcVar2 = _Ucopy<xbox::services::marketplace::catalog_item_details_*>
+                       (this,_First + uVar3,_Last,*(catalog_item_details **)&this->field_0x8);
+    *(catalog_item_details **)&this->field_0x8 = pcVar2;
   }
   else {
     _Copy_unchecked1<xbox::services::marketplace::catalog_item_details_*,xbox::services::marketplace::catalog_item_details_*>
-              (param_1,param_2,this_00,(_General_ptr_iterator_tag)0x0);
-    pcVar3 = *(catalog_item_details **)&this->field_0x8;
-    for (this_01 = this_00 + uVar1; this_01 != pcVar3; this_01 = this_01 + 1) {
-      xbox::services::marketplace::catalog_item_details::~catalog_item_details(this_01);
+              (_First,_Last,_Dest,(_General_ptr_iterator_tag)0x0);
+    pcVar2 = *(catalog_item_details **)&this->field_0x8;
+    for (this_00 = _Dest + uVar1; this_00 != pcVar2; this_00 = this_00 + 1) {
+      xbox::services::marketplace::catalog_item_details::~catalog_item_details(this_00);
     }
-    *(catalog_item_details **)&this->field_0x8 = this_00 + uVar1;
+    *(catalog_item_details **)&this->field_0x8 = _Dest + uVar1;
   }
   return;
 }
@@ -10562,60 +10555,60 @@ std::
 vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
 ::operator=(vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
             *this,vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-                  *param_1)
+                  *_Right)
 
 {
-  catalog_item_image *pcVar1;
+  catalog_item_image *_Last;
+  catalog_item_image *_First;
+  ulonglong uVar1;
+  ulonglong _Count;
   catalog_item_image *pcVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
-  catalog_item_image *pcVar5;
-  ulonglong uVar6;
   
-  if (this != param_1) {
-    pcVar5 = *(catalog_item_image **)this;
-    pcVar1 = *(catalog_item_image **)&param_1->field_0x8;
-    pcVar2 = *(catalog_item_image **)param_1;
-    uVar3 = ((longlong)pcVar1 - (longlong)pcVar2) / 0x148;
-    uVar6 = ((longlong)*(catalog_item_image **)&this->field_0x8 - (longlong)pcVar5) / 0x148;
-    uVar4 = (*(longlong *)&this->field_0x10 - (longlong)pcVar5) / 0x148;
-    if (uVar4 < uVar3) {
-      if (0xc7ce0c7ce0c7ce < uVar3) {
+  if (this != _Right) {
+    pcVar2 = *(catalog_item_image **)this;
+    _Last = *(catalog_item_image **)&_Right->field_0x8;
+    _First = *(catalog_item_image **)_Right;
+    uVar1 = ((longlong)_Last - (longlong)_First) / 0x148;
+    uVar3 = ((longlong)*(catalog_item_image **)&this->field_0x8 - (longlong)pcVar2) / 0x148;
+    _Count = (*(longlong *)&this->field_0x10 - (longlong)pcVar2) / 0x148;
+    if (_Count < uVar1) {
+      if (0xc7ce0c7ce0c7ce < uVar1) {
                     /* WARNING: Subroutine does not return */
         _Xlength();
       }
-      uVar6 = uVar3;
-      if ((uVar4 <= 0xc7ce0c7ce0c7ce - (uVar4 >> 1)) &&
-         (uVar6 = (uVar4 >> 1) + uVar4, uVar6 < uVar3)) {
-        uVar6 = uVar3;
+      uVar3 = uVar1;
+      if ((_Count <= 0xc7ce0c7ce0c7ce - (_Count >> 1)) &&
+         (uVar3 = (_Count >> 1) + _Count, uVar3 < uVar1)) {
+        uVar3 = uVar1;
       }
-      if (pcVar5 != (catalog_item_image *)0x0) {
+      if (pcVar2 != (catalog_item_image *)0x0) {
         _Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_image>_>
-                  (pcVar5,*(catalog_item_image **)&this->field_0x8,
+                  (pcVar2,*(catalog_item_image **)&this->field_0x8,
                    (allocator<xbox::services::marketplace::catalog_item_image> *)this);
         allocator<xbox::services::marketplace::catalog_item_image>::deallocate
                   ((allocator<xbox::services::marketplace::catalog_item_image> *)this,
-                   *(catalog_item_image **)this,uVar4);
+                   *(catalog_item_image **)this,_Count);
       }
-      _Buy(this,uVar6);
-      pcVar5 = _Ucopy<xbox::services::marketplace::catalog_item_image_*>
-                         (this,pcVar2,pcVar1,*(catalog_item_image **)this);
-      *(catalog_item_image **)&this->field_0x8 = pcVar5;
+      _Buy(this,uVar3);
+      pcVar2 = _Ucopy<xbox::services::marketplace::catalog_item_image_*>
+                         (this,_First,_Last,*(catalog_item_image **)this);
+      *(catalog_item_image **)&this->field_0x8 = pcVar2;
     }
-    else if (uVar6 < uVar3) {
+    else if (uVar3 < uVar1) {
       _Copy_unchecked<xbox::services::marketplace::catalog_item_image_*,xbox::services::marketplace::catalog_item_image_*>
-                (pcVar2,pcVar2 + uVar6,pcVar5);
-      pcVar5 = _Ucopy<xbox::services::marketplace::catalog_item_image_*>
-                         (this,pcVar2 + uVar6,pcVar1,*(catalog_item_image **)&this->field_0x8);
-      *(catalog_item_image **)&this->field_0x8 = pcVar5;
+                (_First,_First + uVar3,pcVar2);
+      pcVar2 = _Ucopy<xbox::services::marketplace::catalog_item_image_*>
+                         (this,_First + uVar3,_Last,*(catalog_item_image **)&this->field_0x8);
+      *(catalog_item_image **)&this->field_0x8 = pcVar2;
     }
     else {
       _Copy_unchecked<xbox::services::marketplace::catalog_item_image_*,xbox::services::marketplace::catalog_item_image_*>
-                (pcVar2,pcVar1,pcVar5);
+                (_First,_Last,pcVar2);
       _Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_image>_>
-                (pcVar5 + uVar3,*(catalog_item_image **)&this->field_0x8,
+                (pcVar2 + uVar1,*(catalog_item_image **)&this->field_0x8,
                  (allocator<xbox::services::marketplace::catalog_item_image> *)this);
-      *(catalog_item_image **)&this->field_0x8 = pcVar5 + uVar3;
+      *(catalog_item_image **)&this->field_0x8 = pcVar2 + uVar1;
     }
   }
   return this;
@@ -10805,8 +10798,8 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 ::
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
           (xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-           *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+           *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -10817,12 +10810,12 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_1->_Myval;
-  uVar8 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
@@ -10831,34 +10824,34 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_2;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -10872,8 +10865,8 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
 xbox_live_result<xbox::services::marketplace::browse_catalog_result>
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -10883,8 +10876,8 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_20;
@@ -10892,43 +10885,43 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result>
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_2;
+  local_20 = errorMessage;
   marketplace::browse_catalog_result::browse_catalog_result(&this->m_payload);
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    uVar9 = uVar1 + 1;
-    pvVar2 = *(void **)param_2;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar1 + 0x28;
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    size = uVar1 + 1;
+    pvVar2 = *(void **)errorMessage;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -10943,8 +10936,8 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
           (xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
            *this,vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-                 *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+                 *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -10955,57 +10948,57 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&this->m_payload = 0;
   *(undefined8 *)&(this->m_payload).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).field_0x10 = 0;
-  *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+  *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+  *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+  *(undefined8 *)payload = 0;
+  *(undefined8 *)&payload->field_0x8 = 0;
+  *(undefined8 *)&payload->field_0x10 = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   std::
   vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-  ::_Tidy(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  ::_Tidy(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -11228,24 +11221,24 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
 ::set_payload(xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
               *this,vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-                    *param_1)
+                    *payload)
 
 {
   if (this != (xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-               *)param_1) {
+               *)payload) {
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)param_1;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&payload->field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&payload->field_0x10;
+    *(undefined8 *)payload = 0;
+    *(undefined8 *)&payload->field_0x8 = 0;
+    *(undefined8 *)&payload->field_0x10 = 0;
   }
   std::
   vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-  ::_Tidy(param_1);
+  ::_Tidy(payload);
   return;
 }
 
@@ -11255,11 +11248,11 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::set_payload
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          browse_catalog_result *param_1)
+          browse_catalog_result *payload)
 
 {
-  marketplace::browse_catalog_result::operator=(&this->m_payload,param_1);
-  marketplace::browse_catalog_result::~browse_catalog_result(param_1);
+  marketplace::browse_catalog_result::operator=(&this->m_payload,payload);
+  marketplace::browse_catalog_result::~browse_catalog_result(payload);
   return;
 }
 
@@ -11470,15 +11463,15 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
 ::_Set_err(xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-           *this,error_code *param_1)
+           *this,error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -11490,15 +11483,15 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::_Set_err
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          error_code *param_1)
+          error_code *errCode)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
   
-  uVar2 = *(undefined4 *)&param_1->field_0x4;
-  peVar1 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar2 = *(undefined4 *)&errCode->field_0x4;
+  peVar1 = errCode->_Mycat;
+  (this->m_errorCode)._Myval = errCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
   return;
@@ -11711,7 +11704,7 @@ void __thiscall
 xbox::services::
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
 ::_Set_err_message(xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                   *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11720,41 +11713,41 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -11764,7 +11757,7 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 void __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
 _Set_err_message(xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-                basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+                basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMsg)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -11773,41 +11766,41 @@ _Set_err_message(xbox_live_result<xbox::services::marketplace::browse_catalog_re
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulong64 uVar7;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_errorMessage;
-  if (this_00 != param_1) {
+  if (this_00 != errorMsg) {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate(this_00);
-    uVar3 = *(undefined8 *)&param_1->field_0x8;
-    uVar4 = *(undefined8 *)&param_1->field_0x10;
-    uVar5 = *(undefined8 *)&param_1->field_0x18;
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
+    uVar3 = *(undefined8 *)&errorMsg->field_0x8;
+    uVar4 = *(undefined8 *)&errorMsg->field_0x10;
+    uVar5 = *(undefined8 *)&errorMsg->field_0x18;
+    *(undefined8 *)this_00 = *(undefined8 *)errorMsg;
     *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar3;
     *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar4;
     *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar5;
-    *(undefined8 *)&param_1->field_0x10 = 0;
-    *(undefined8 *)&param_1->field_0x18 = 0xf;
-    *(undefined1 *)param_1 = 0;
+    *(undefined8 *)&errorMsg->field_0x10 = 0;
+    *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+    *(undefined1 *)errorMsg = 0;
   }
-  uVar1 = *(ulonglong *)&param_1->field_0x18;
+  uVar1 = *(ulonglong *)&errorMsg->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_1;
-    uVar7 = uVar1 + 1;
-    pvVar6 = pvVar2;
-    if (0xfff < uVar7) {
-      pvVar6 = *(void **)((longlong)pvVar2 + -8);
-      uVar7 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar6))) {
+    pvVar2 = *(void **)errorMsg;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 0xf;
-  *(undefined1 *)param_1 = 0;
+  *(undefined8 *)&errorMsg->field_0x10 = 0;
+  *(undefined8 *)&errorMsg->field_0x18 = 0xf;
+  *(undefined1 *)errorMsg = 0;
   return;
 }
 
@@ -11942,14 +11935,14 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
           (xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
            *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
   *(undefined8 *)&this->m_payload = 0;
@@ -11973,26 +11966,26 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     local_res8 = SUB81(this,0);
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Assign_range<xbox::services::marketplace::catalog_item_details_*>
-              (&this->m_payload,*(catalog_item_details **)&param_1->m_payload,
-               *(catalog_item_details **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(catalog_item_details **)&other->m_payload,
+               *(catalog_item_details **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -12004,14 +11997,14 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
 xbox_live_result<xbox::services::marketplace::browse_catalog_result>
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   marketplace::browse_catalog_result::browse_catalog_result(&this->m_payload);
   (this->m_errorCode)._Myval = 0;
@@ -12032,19 +12025,19 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  marketplace::browse_catalog_result::operator=(&this->m_payload,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  marketplace::browse_catalog_result::operator=(&this->m_payload,&other->m_payload);
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  _Ptr = &other->m_errorMessage;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -12058,34 +12051,33 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
             *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                  *param_1)
+                  *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Assign_range<xbox::services::marketplace::catalog_item_details_*>
-              (&this->m_payload,*(catalog_item_details **)&param_1->m_payload,
-               *(catalog_item_details **)&(param_1->m_payload).field_0x8,local_res8);
+              (&this->m_payload,*(catalog_item_details **)&other->m_payload,
+               *(catalog_item_details **)&(other->m_payload).field_0x8,local_res8);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -12096,27 +12088,26 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::operator=
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *other)
 
 {
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
-  marketplace::browse_catalog_result::operator=(&this->m_payload,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  marketplace::browse_catalog_result::operator=(&this->m_payload,&other->m_payload);
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (&this->m_errorMessage != _Ptr) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar3,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr,*(ulong64 *)&(other->m_errorMessage).field_0x10);
   }
   return this;
 }
@@ -12132,7 +12123,7 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
           (xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
            *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                 *param_1)
+                 *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -12165,34 +12156,34 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Tidy(&this->m_payload);
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -12206,7 +12197,7 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscal
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
 xbox_live_result<xbox::services::marketplace::browse_catalog_result>
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -12237,26 +12228,26 @@ xbox_live_result<xbox::services::marketplace::browse_catalog_result>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    marketplace::browse_catalog_result::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  if (this != other) {
+    marketplace::browse_catalog_result::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -12270,7 +12261,7 @@ xbox_live_result<xbox::services::marketplace::catalog_item_details> * __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::catalog_item_details>::
 xbox_live_result<xbox::services::marketplace::catalog_item_details>
           (xbox_live_result<xbox::services::marketplace::catalog_item_details> *this,
-          xbox_live_result<xbox::services::marketplace::catalog_item_details> *param_1)
+          xbox_live_result<xbox::services::marketplace::catalog_item_details> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -12301,26 +12292,26 @@ xbox_live_result<xbox::services::marketplace::catalog_item_details>
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)this_00 = 0;
-  if (this != param_1) {
-    marketplace::catalog_item_details::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar7 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  if (this != other) {
+    marketplace::catalog_item_details::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar7 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar7) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar7;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar7 = 0;
     }
   }
@@ -12336,7 +12327,7 @@ xbox::services::
 xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
 ::operator=(xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
             *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                  *param_1)
+                  *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -12347,35 +12338,35 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
+  if (this != other) {
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Tidy(&this->m_payload);
     this_00 = &this->m_errorMessage;
-    *(undefined8 *)&this->m_payload = *(undefined8 *)&param_1->m_payload;
-    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(param_1->m_payload).field_0x8;
-    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(param_1->m_payload).field_0x10;
-    *(undefined8 *)&param_1->m_payload = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_payload).field_0x10 = 0;
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    *(undefined8 *)&this->m_payload = *(undefined8 *)&other->m_payload;
+    *(undefined8 *)&(this->m_payload).field_0x8 = *(undefined8 *)&(other->m_payload).field_0x8;
+    *(undefined8 *)&(this->m_payload).field_0x10 = *(undefined8 *)&(other->m_payload).field_0x10;
+    *(undefined8 *)&other->m_payload = 0;
+    *(undefined8 *)&(other->m_payload).field_0x8 = 0;
+    *(undefined8 *)&(other->m_payload).field_0x10 = 0;
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -12389,7 +12380,7 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 xbox_live_result<xbox::services::marketplace::browse_catalog_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::operator=
           (xbox_live_result<xbox::services::marketplace::browse_catalog_result> *this,
-          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+          xbox_live_result<xbox::services::marketplace::browse_catalog_result> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -12400,27 +12391,27 @@ xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_res
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
-    marketplace::browse_catalog_result::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
+  if (this != other) {
+    marketplace::browse_catalog_result::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
     this_00 = &this->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -12434,7 +12425,7 @@ xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_res
 xbox_live_result<xbox::services::marketplace::catalog_item_details> * __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::catalog_item_details>::operator=
           (xbox_live_result<xbox::services::marketplace::catalog_item_details> *this,
-          xbox_live_result<xbox::services::marketplace::catalog_item_details> *param_1)
+          xbox_live_result<xbox::services::marketplace::catalog_item_details> *other)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
@@ -12445,27 +12436,27 @@ xbox::services::xbox_live_result<xbox::services::marketplace::catalog_item_detai
   undefined4 uVar5;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
   
-  if (this != param_1) {
-    marketplace::catalog_item_details::operator=(&this->m_payload,&param_1->m_payload);
-    uVar5 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-    peVar1 = (param_1->m_errorCode)._Mycat;
-    pbVar6 = &param_1->m_errorMessage;
+  if (this != other) {
+    marketplace::catalog_item_details::operator=(&this->m_payload,&other->m_payload);
+    uVar5 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+    peVar1 = (other->m_errorCode)._Mycat;
+    pbVar6 = &other->m_errorMessage;
     this_00 = &this->m_errorMessage;
-    (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+    (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
     *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar5;
     (this->m_errorCode)._Mycat = peVar1;
     if (this_00 != pbVar6) {
       std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::_Tidy_deallocate
                 (this_00);
-      uVar2 = *(undefined8 *)&(param_1->m_errorMessage).field_0x8;
-      uVar3 = *(undefined8 *)&(param_1->m_errorMessage).field_0x10;
-      uVar4 = *(undefined8 *)&(param_1->m_errorMessage).field_0x18;
+      uVar2 = *(undefined8 *)&(other->m_errorMessage).field_0x8;
+      uVar3 = *(undefined8 *)&(other->m_errorMessage).field_0x10;
+      uVar4 = *(undefined8 *)&(other->m_errorMessage).field_0x18;
       *(undefined8 *)this_00 = *(undefined8 *)pbVar6;
       *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar2;
       *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar3;
       *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar4;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x10 = 0;
-      *(undefined8 *)&(param_1->m_errorMessage).field_0x18 = 0xf;
+      *(undefined8 *)&(other->m_errorMessage).field_0x10 = 0;
+      *(undefined8 *)&(other->m_errorMessage).field_0x18 = 0xf;
       *(undefined1 *)pbVar6 = 0;
     }
     return this;
@@ -12743,58 +12734,58 @@ std::
 vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
 ::_Ucopy<xbox::services::marketplace::catalog_item_*>
           (vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
-           *this,catalog_item *param_1,catalog_item *param_2,catalog_item *param_3)
+           *this,catalog_item *_First,catalog_item *_Last,catalog_item *_Dest)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right;
   
-  if (param_1 != param_2) {
-    pbVar2 = &param_1->m_reducedName;
+  if (_First != _Last) {
+    _Right = &_First->m_reducedName;
     do {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_id,pbVar2 + -2);
+                (&_Dest->m_id,_Right + -2);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_name,pbVar2 + -1);
+                (&_Dest->m_name,_Right + -1);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_reducedName,pbVar2);
-      param_3->m_titleId = *(uint *)(pbVar2 + 1);
-      (param_3->m_releaseDate).m_interval = *(ulong64 *)&pbVar2[1].field_0x8;
+                (&_Dest->m_reducedName,_Right);
+      _Dest->m_titleId = *(uint *)(_Right + 1);
+      (_Dest->m_releaseDate).m_interval = *(ulong64 *)&_Right[1].field_0x8;
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_productId,
+                (&_Dest->m_productId,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar2[1].field_0x10);
+                 &_Right[1].field_0x10);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_sandboxId,
+                (&_Dest->m_sandboxId,
                  (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar2[2].field_0x10);
-      param_3->m_isBundle = (bool)pbVar2[3].field_0x10;
-      param_3->m_isPartOfAnyBundle = (bool)pbVar2[3].field_0x11;
+                 &_Right[2].field_0x10);
+      _Dest->m_isBundle = (bool)_Right[3].field_0x10;
+      _Dest->m_isPartOfAnyBundle = (bool)_Right[3].field_0x11;
       vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
       ::
       vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-                (&param_3->m_images,
+                (&_Dest->m_images,
                  (vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-                  *)&pbVar2[3].field_0x18);
+                  *)&_Right[3].field_0x18);
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
       ::
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                (&param_3->m_availabilityContentIds,
+                (&_Dest->m_availabilityContentIds,
                  (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                  *)&pbVar2[4].field_0x10);
-      param_3->m_mediaItemType = *(media_item_type *)&pbVar2[5].field_0x8;
-      param_3 = param_3 + 1;
-      pbVar1 = pbVar2 + 5;
-      pbVar2 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               &pbVar2[7].field_0x10;
-    } while ((catalog_item *)&pbVar1->field_0x10 != param_2);
+                  *)&_Right[4].field_0x10);
+      _Dest->m_mediaItemType = *(media_item_type *)&_Right[5].field_0x8;
+      _Dest = _Dest + 1;
+      pbVar1 = _Right + 5;
+      _Right = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               &_Right[7].field_0x10;
+    } while ((catalog_item *)&pbVar1->field_0x10 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12805,15 +12796,15 @@ std::
 vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
 ::_Ucopy<xbox::services::marketplace::catalog_item_details_*>
           (vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-           *this,catalog_item_details *param_1,catalog_item_details *param_2,
-          catalog_item_details *param_3)
+           *this,catalog_item_details *_First,catalog_item_details *_Last,
+          catalog_item_details *_Dest)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::marketplace::catalog_item_details::catalog_item_details(param_3,param_1);
-    param_3 = param_3 + 1;
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::marketplace::catalog_item_details::catalog_item_details(_Dest,_First);
+    _Dest = _Dest + 1;
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -12824,61 +12815,60 @@ std::
 vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
 ::_Ucopy<xbox::services::marketplace::catalog_item_image_*>
           (vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-           *this,catalog_item_image *param_1,catalog_item_image *param_2,catalog_item_image *param_3
-          )
+           *this,catalog_item_image *_First,catalog_item_image *_Last,catalog_item_image *_Dest)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Right;
   
-  if (param_1 != param_2) {
-    pbVar2 = &(param_1->m_resizeUrl).m_components.m_user_info;
+  if (_First != _Last) {
+    _Right = &(_First->m_resizeUrl).m_components.m_user_info;
     do {
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_id,pbVar2 + -4);
+                (&_Dest->m_id,_Right + -4);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_uri,pbVar2 + -3);
+                (&(_Dest->m_resizeUrl).m_uri,_Right + -3);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_components.m_scheme,pbVar2 + -2);
+                (&(_Dest->m_resizeUrl).m_components.m_scheme,_Right + -2);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_components.m_host,pbVar2 + -1);
+                (&(_Dest->m_resizeUrl).m_components.m_host,_Right + -1);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_components.m_user_info,pbVar2);
+                (&(_Dest->m_resizeUrl).m_components.m_user_info,_Right);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_components.m_path,pbVar2 + 1);
+                (&(_Dest->m_resizeUrl).m_components.m_path,_Right + 1);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_components.m_query,pbVar2 + 2);
+                (&(_Dest->m_resizeUrl).m_components.m_query,_Right + 2);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&(param_3->m_resizeUrl).m_components.m_fragment,pbVar2 + 3);
-      (param_3->m_resizeUrl).m_components.m_port = *(int *)(pbVar2 + 4);
+                (&(_Dest->m_resizeUrl).m_components.m_fragment,_Right + 3);
+      (_Dest->m_resizeUrl).m_components.m_port = *(int *)(_Right + 4);
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
       ::
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                (&param_3->m_purposes,
+                (&_Dest->m_purposes,
                  (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                  *)&pbVar2[4].field_0x8);
+                  *)&_Right[4].field_0x8);
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
       basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-                (&param_3->m_purpose,pbVar2 + 5);
-      param_3->m_height = *(uint *)(pbVar2 + 6);
-      param_3->m_width = *(uint *)&pbVar2[6].field_0x4;
-      param_3 = param_3 + 1;
-      pbVar1 = pbVar2 + 6;
-      pbVar2 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               &pbVar2[10].field_0x8;
-    } while ((catalog_item_image *)&pbVar1->field_0x8 != param_2);
+                (&_Dest->m_purpose,_Right + 5);
+      _Dest->m_height = *(uint *)(_Right + 6);
+      _Dest->m_width = *(uint *)&_Right[6].field_0x4;
+      _Dest = _Dest + 1;
+      pbVar1 = _Right + 6;
+      _Right = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               &_Right[10].field_0x8;
+    } while ((catalog_item_image *)&pbVar1->field_0x8 != _Last);
   }
   _Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_image>_>
-            (param_3,param_3,(allocator<xbox::services::marketplace::catalog_item_image> *)this);
-  return param_3;
+            (_Dest,_Dest,(allocator<xbox::services::marketplace::catalog_item_image> *)this);
+  return _Dest;
 }
 
 
@@ -12889,13 +12879,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
               *)this);
   return;
@@ -12909,13 +12899,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
               *)this);
   return;
@@ -12928,11 +12918,11 @@ void __thiscall
 std::
 vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
 ::_Destroy(vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-           *this,catalog_item_details *param_1,catalog_item_details *param_2)
+           *this,catalog_item_details *_First,catalog_item_details *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::marketplace::catalog_item_details::~catalog_item_details(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::marketplace::catalog_item_details::~catalog_item_details(_First);
   }
   return;
 }
@@ -12944,35 +12934,35 @@ bool __thiscall
 std::
 vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
 ::_Buy(vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0xa0a0a0a0a0a0a0 < param_1) {
+  if (_Newcapacity != 0) {
+    if (0xa0a0a0a0a0a0a0 < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0x198;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0x198;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -12982,7 +12972,7 @@ vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbo
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -12995,35 +12985,35 @@ bool __thiscall
 std::
 vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
 ::_Buy(vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-       *this,ulong64 param_1)
+       *this,ulong64 _Newcapacity)
 
 {
   void *pvVar1;
   void *pvVar2;
-  ulonglong uVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  ulonglong size_00;
   
   pvVar2 = (void *)0x0;
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  if (param_1 != 0) {
-    if (0xc7ce0c7ce0c7ce < param_1) {
+  if (_Newcapacity != 0) {
+    if (0xc7ce0c7ce0c7ce < _Newcapacity) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
-    uVar4 = param_1 * 0x148;
-    if (uVar4 < 0x1000) {
-      if (uVar4 != 0) {
-        pvVar2 = ::operator_new(uVar4);
+    size_00 = _Newcapacity * 0x148;
+    if (size_00 < 0x1000) {
+      if (size_00 != 0) {
+        pvVar2 = ::operator_new(size_00);
       }
     }
     else {
-      uVar3 = uVar4 + 0x27;
-      if (uVar3 <= uVar4) {
-        uVar3 = 0xffffffffffffffff;
+      size = size_00 + 0x27;
+      if (size <= size_00) {
+        size = 0xffffffffffffffff;
       }
-      pvVar1 = ::operator_new(uVar3);
+      pvVar1 = ::operator_new(size);
       if (pvVar1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
@@ -13033,7 +13023,7 @@ vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::serv
     }
     *(void **)this = pvVar2;
     *(void **)&this->field_0x8 = pvVar2;
-    *(ulonglong *)&this->field_0x10 = uVar4 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = size_00 + *(longlong *)this;
     pvVar2 = (void *)0x1;
   }
   return SUB81(pvVar2,0);
@@ -13050,33 +13040,33 @@ vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 size;
   catalog_item *this_00;
-  catalog_item *pcVar3;
+  catalog_item *pcVar2;
   
   this_00 = *(catalog_item **)this;
   if (this_00 != (catalog_item *)0x0) {
-    pcVar3 = *(catalog_item **)&this->field_0x8;
-    if (this_00 != pcVar3) {
+    pcVar2 = *(catalog_item **)&this->field_0x8;
+    if (this_00 != pcVar2) {
       do {
         xbox::services::marketplace::catalog_item::~catalog_item(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar3);
+      } while (this_00 != pcVar2);
       this_00 = *(catalog_item **)this;
     }
     lVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00;
     lVar1 = SUB168(SEXT816(-0x7777777777777777) * SEXT816(lVar1),8) + lVar1;
-    uVar2 = ((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0xf0;
-    pcVar3 = this_00;
-    if (0xfff < uVar2) {
-      pcVar3 = *(catalog_item **)&this_00[-1].m_mediaItemType;
-      uVar2 = uVar2 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar3))) {
+    size = ((lVar1 >> 7) - (lVar1 >> 0x3f)) * 0xf0;
+    pcVar2 = this_00;
+    if (0xfff < size) {
+      pcVar2 = *(catalog_item **)&this_00[-1].m_mediaItemType;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar3,uVar2);
+    ::operator_delete(pcVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -13095,33 +13085,33 @@ vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbo
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 size;
   catalog_item_availability *this_00;
-  catalog_item_availability *pcVar3;
+  catalog_item_availability *pcVar2;
   
   this_00 = *(catalog_item_availability **)this;
   if (this_00 != (catalog_item_availability *)0x0) {
-    pcVar3 = *(catalog_item_availability **)&this->field_0x8;
-    if (this_00 != pcVar3) {
+    pcVar2 = *(catalog_item_availability **)&this->field_0x8;
+    if (this_00 != pcVar2) {
       do {
         xbox::services::marketplace::catalog_item_availability::~catalog_item_availability(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar3);
+      } while (this_00 != pcVar2);
       this_00 = *(catalog_item_availability **)this;
     }
     lVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00;
     lVar1 = SUB168(SEXT816(-0x5f5f5f5f5f5f5f5f) * SEXT816(lVar1),8) + lVar1;
-    uVar2 = ((lVar1 >> 8) - (lVar1 >> 0x3f)) * 0x198;
-    pcVar3 = this_00;
-    if (0xfff < uVar2) {
-      pcVar3 = *(catalog_item_availability **)&this_00[-1].m_offerDisplayDataJson.field_0x18;
-      uVar2 = uVar2 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar3))) {
+    size = ((lVar1 >> 8) - (lVar1 >> 0x3f)) * 0x198;
+    pcVar2 = this_00;
+    if (0xfff < size) {
+      pcVar2 = *(catalog_item_availability **)&this_00[-1].m_offerDisplayDataJson.field_0x18;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar3,uVar2);
+    ::operator_delete(pcVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -13139,31 +13129,31 @@ vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::se
         *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   catalog_item_details *this_00;
-  catalog_item_details *pcVar2;
+  catalog_item_details *pcVar1;
   
   this_00 = *(catalog_item_details **)this;
   if (this_00 != (catalog_item_details *)0x0) {
-    pcVar2 = *(catalog_item_details **)&this->field_0x8;
-    if (this_00 != pcVar2) {
+    pcVar1 = *(catalog_item_details **)&this->field_0x8;
+    if (this_00 != pcVar1) {
       do {
         xbox::services::marketplace::catalog_item_details::~catalog_item_details(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != pcVar2);
+      } while (this_00 != pcVar1);
       this_00 = *(catalog_item_details **)this;
     }
-    uVar1 = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x110) * 0x110;
-    pcVar2 = this_00;
-    if (0xfff < uVar1) {
-      pcVar2 = *(catalog_item_details **)&this_00[-1].m_mediaItemType;
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)this_00) / 0x110) * 0x110;
+    pcVar1 = this_00;
+    if (0xfff < size) {
+      pcVar1 = *(catalog_item_details **)&this_00[-1].m_mediaItemType;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)pcVar1))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pcVar2,uVar1);
+    ::operator_delete(pcVar1,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -13182,25 +13172,25 @@ vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::serv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(catalog_item_image **)this != (catalog_item_image *)0x0) {
     _Destroy_range<std::allocator<xbox::services::marketplace::catalog_item_image>_>
               (*(catalog_item_image **)this,*(catalog_item_image **)&this->field_0x8,
                (allocator<xbox::services::marketplace::catalog_item_image> *)this);
     pvVar1 = *(void **)this;
-    uVar3 = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x148) * 0x148;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = ((*(longlong *)&this->field_0x10 - (longlong)pvVar1) / 0x148) * 0x148;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -13293,7 +13283,7 @@ void __thiscall
 <lambda_4252909e5d040425e0b78e7c67180eec>::operator()
           (void *this,
           IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_1,AsyncStatus param_2)
+          *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -13316,17 +13306,17 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     local_78 = (Exception *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)
-         0x0) && (iVar6 = (*(code *)**(undefined8 **)param_1)
-                                    (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78)
-                 , iVar6 < 0)) {
+         0x0) && (iVar6 = (*(code *)**(undefined8 **)_Operation)
+                                    (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,
+                                     &local_78), iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
     }
@@ -13361,7 +13351,7 @@ void __thiscall
   }
   else {
     local_res20 = (Exception *)0x0;
-    iVar6 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar6 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar5 = local_res20;
     if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -13627,8 +13617,8 @@ Concurrency::details::
 _Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>::
 _CancelAndRunContinuations
           (_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *this,
-          bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13649,7 +13639,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14339b641:
       iVar2 = _Mtx_unlock(local_78);
@@ -13659,9 +13649,10 @@ LAB_14339b641:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14339b614:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13674,7 +13665,7 @@ LAB_14339b614:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14339b641;
     if ((int)this->_padding_ != 2) goto LAB_14339b614;
-    if (!param_1) goto LAB_14339b641;
+    if (!_SynchronousCancel) goto LAB_14339b641;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13719,8 +13710,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
 ::_CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13741,7 +13732,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketpl
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14339b841:
       iVar2 = _Mtx_unlock(local_78);
@@ -13751,9 +13742,10 @@ LAB_14339b841:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14339b814:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13766,7 +13758,7 @@ LAB_14339b814:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14339b841;
     if ((int)this->_padding_ != 2) goto LAB_14339b814;
-    if (!param_1) goto LAB_14339b841;
+    if (!_SynchronousCancel) goto LAB_14339b841;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13811,8 +13803,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>::
 _CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -13833,7 +13825,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14339ba41:
       iVar2 = _Mtx_unlock(local_78);
@@ -13843,9 +13835,10 @@ LAB_14339ba41:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14339ba14:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -13858,7 +13851,7 @@ LAB_14339ba14:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14339ba41;
     if ((int)this->_padding_ != 2) goto LAB_14339ba14;
-    if (!param_1) goto LAB_14339ba41;
+    if (!_SynchronousCancel) goto LAB_14339ba41;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -13904,14 +13897,14 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketpl
 ::_FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
            *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                 *param_1)
+                 *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   forward_iterator_tag local_28;
   undefined8 local_20;
@@ -13921,28 +13914,28 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketpl
   
   local_20 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  local_18 = param_1;
-  if (&(this->_M_Result)._Result != param_1) {
+  local_18 = _Result;
+  if (&(this->_M_Result)._Result != _Result) {
     std::
     vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
     ::_Assign_range<xbox::services::marketplace::catalog_item_details_*>
               ((vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>
-                *)&this->_M_Result,*(catalog_item_details **)&param_1->m_payload,
-               *(catalog_item_details **)&(param_1->m_payload).field_0x8,local_28);
+                *)&this->_M_Result,*(catalog_item_details **)&_Result->m_payload,
+               *(catalog_item_details **)&(_Result->m_payload).field_0x8,local_28);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -13967,7 +13960,7 @@ _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketpl
   xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-            (param_1);
+            (_Result);
   return;
 }
 
@@ -13982,14 +13975,14 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>::
 _FinalizeAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-           *this,xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+           *this,xbox_live_result<xbox::services::marketplace::browse_catalog_result> *_Result)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
   int iVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   xbox_live_result<xbox::services::marketplace::browse_catalog_result> *local_20;
@@ -13997,22 +13990,22 @@ _FinalizeAndRunContinuations
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
+  local_20 = _Result;
   xbox::services::marketplace::browse_catalog_result::operator=
-            ((browse_catalog_result *)&this->_M_Result,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  (this->_M_Result)._Result.m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+            ((browse_catalog_result *)&this->_M_Result,&_Result->m_payload);
+  uVar2 = *(undefined4 *)&(_Result->m_errorCode).field_0x4;
+  peVar1 = (_Result->m_errorCode)._Mycat;
+  (this->_M_Result)._Result.m_errorCode._Myval = (_Result->m_errorCode)._Myval;
   *(undefined4 *)&(this->_M_Result)._Result.m_errorCode.field_0x4 = uVar2;
   (this->_M_Result)._Result.m_errorCode._Mycat = peVar1;
-  pbVar4 = &param_1->m_errorMessage;
+  _Ptr = &_Result->m_errorMessage;
   this_00 = &(this->_M_Result)._Result.m_errorMessage;
-  if (this_00 != pbVar4) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar4;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_Result->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar4,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_Result->m_errorMessage).field_0x10);
   }
   iVar3 = _Mtx_lock(&this->_padding_);
   if (iVar3 != 0) {
@@ -14034,7 +14027,7 @@ _FinalizeAndRunContinuations
     _Task_impl_base::_RunTaskContinuations((_Task_impl_base *)this);
   }
   xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
-  ~xbox_live_result<xbox::services::marketplace::browse_catalog_result>(param_1);
+  ~xbox_live_result<xbox::services::marketplace::browse_catalog_result>(_Result);
   return;
 }
 
@@ -14079,11 +14072,11 @@ _Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_
 _SetUnwrappedAsyncOp
           (_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *this,
           IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_1)
+          *_AsyncOp)
 
 {
   _Func_base<void> *p_Var1;
-  function<void___cdecl(void)> *this_00;
+  function<void___cdecl(void)> *_Right;
   bool bVar2;
   longlong *plVar3;
   undefined8 uVar4;
@@ -14100,15 +14093,15 @@ _SetUnwrappedAsyncOp
   
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
      ) {
-    local_c8 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_c8 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar2 = false;
   local_c0 = &this->_padding_;
-  local_c8 = param_1;
+  local_c8 = _AsyncOp;
   iVar5 = _Mtx_lock();
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
@@ -14119,30 +14112,30 @@ _SetUnwrappedAsyncOp
   }
   if (((int)this->_padding_ == 4) || ((int)this->_padding_ == 3)) goto LAB_14339f530;
   *(undefined4 *)&this->_padding_ = 1;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
      ) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
-  this_00 = &this->_M_InternalCancellation;
+  _Right = &this->_M_InternalCancellation;
   local_a8._Mystorage._Dummy1 =
        (double)std::_Func_impl_no_alloc<<lambda_f62ebdad0b61223383c7b18fe03b4d44>,void>::vftable;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
      ) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
-  local_a8._Mystorage._Ptrs[1] = (_Func_base<void> *)param_1;
+  local_a8._Mystorage._Ptrs[1] = (_Func_base<void> *)_AsyncOp;
   local_a8._Mystorage._Ptrs[7] = (_Func_base<void> *)&local_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
      ) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   if ((local_a8._Mystorage._Ptrs[7] == (_Func_base<void> *)&local_a8) ||
      (p_Var1 = *(_Func_base<void> **)&(this->_M_InternalCancellation).field_0x38,
-     (function<void___cdecl(void)> *)p_Var1 == this_00)) {
+     (function<void___cdecl(void)> *)p_Var1 == _Right)) {
     local_68._Mystorage._Ptrs[7] = (_Func_base<void> *)0x0;
     if (local_a8._Mystorage._Ptrs[7] != (_Func_base<void> *)0x0) {
       uVar4 = local_a8._Mystorage._Ptrs[7];
@@ -14162,8 +14155,8 @@ _SetUnwrappedAsyncOp
       local_a8._Mystorage._Ptrs[7] = (_Func_base<void> *)0x0;
     }
 LAB_14339f4d3:
-    std::_Func_class<void>::_Reset_move(&local_a8,(_Func_class<void> *)this_00);
-    std::_Func_class<void>::_Reset_move((_Func_class<void> *)this_00,&local_68);
+    std::_Func_class<void>::_Reset_move(&local_a8,(_Func_class<void> *)_Right);
+    std::_Func_class<void>::_Reset_move((_Func_class<void> *)_Right,&local_68);
     if (local_68._Mystorage._Ptrs[7] != (_Func_base<void> *)0x0) {
       (**(code **)((longlong)*local_68._Mystorage._Ptrs[7] + 0x20))
                 (local_68._Mystorage._Ptrs[7],
@@ -14181,10 +14174,10 @@ LAB_14339f4d3:
               (local_a8._Mystorage._Ptrs[7],
                local_a8._Mystorage._Ptrs[7] != (_Func_base<void> *)&local_a8);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
      ) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
 LAB_14339f530:
   iVar5 = _Mtx_unlock(local_c0);
@@ -14193,11 +14186,11 @@ LAB_14339f530:
   }
   if (bVar2) {
     local_d8 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)
-         0x0) && (iVar5 = (*(code *)**(undefined8 **)param_1)
-                                    (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_d8)
-                 , iVar5 < 0)) {
+         0x0) && (iVar5 = (*(code *)**(undefined8 **)_AsyncOp)
+                                    (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_d8
+                                    ), iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar5);
     }
@@ -14210,10 +14203,10 @@ LAB_14339f530:
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
      ) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -14263,8 +14256,8 @@ function<unsigned_char___cdecl(Concurrency::task<xbox::services::xbox_live_resul
 catalog_item_availability * __cdecl
 std::
 _Copy_unchecked1<xbox::services::marketplace::catalog_item_availability_*,xbox::services::marketplace::catalog_item_availability_*>
-          (catalog_item_availability *param_1,catalog_item_availability *param_2,
-          catalog_item_availability *param_3,_General_ptr_iterator_tag param_4)
+          (catalog_item_availability *_First,catalog_item_availability *_Last,
+          catalog_item_availability *_Dest,_General_ptr_iterator_tag __formal)
 
 {
   catalog_item_availability *pcVar1;
@@ -14272,17 +14265,17 @@ _Copy_unchecked1<xbox::services::marketplace::catalog_item_availability_*,xbox::
   ulong64 *puVar3;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this;
   
-  if (param_1 != param_2) {
-    this = &param_3->m_availabilityTitle;
-    puVar3 = (ulong64 *)&(param_1->m_availabilityTitle).field_0x10;
+  if (_First != _Last) {
+    this = &_Dest->m_availabilityTitle;
+    puVar3 = (ulong64 *)&(_First->m_availabilityTitle).field_0x10;
     do {
       pcVar1 = (catalog_item_availability *)(puVar3 + -9);
-      if (param_3 != pcVar1) {
+      if (_Dest != pcVar1) {
         if (7 < puVar3[-6]) {
           pcVar1 = *(catalog_item_availability **)&pcVar1->m_contentId;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_contentId,(wchar_t *)pcVar1,puVar3[-7]);
+                  (&_Dest->m_contentId,(wchar_t *)pcVar1,puVar3[-7]);
       }
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
       ::operator=((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
@@ -14393,14 +14386,14 @@ _Copy_unchecked1<xbox::services::marketplace::catalog_item_availability_*,xbox::
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (this + 10,(wchar_t *)pbVar2,puVar3[0x28]);
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       this = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              &this[0xc].field_0x18;
       pcVar1 = (catalog_item_availability *)(puVar3 + 0x2a);
       puVar3 = puVar3 + 0x33;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14409,8 +14402,8 @@ _Copy_unchecked1<xbox::services::marketplace::catalog_item_availability_*,xbox::
 catalog_item_details * __cdecl
 std::
 _Copy_unchecked1<xbox::services::marketplace::catalog_item_details_*,xbox::services::marketplace::catalog_item_details_*>
-          (catalog_item_details *param_1,catalog_item_details *param_2,catalog_item_details *param_3
-          ,_General_ptr_iterator_tag param_4)
+          (catalog_item_details *_First,catalog_item_details *_Last,catalog_item_details *_Dest,
+          _General_ptr_iterator_tag __formal)
 
 {
   catalog_item_details *pcVar1;
@@ -14420,17 +14413,17 @@ _Copy_unchecked1<xbox::services::marketplace::catalog_item_details_*,xbox::servi
   ulong64 *puVar4;
   forward_iterator_tag local_res8;
   
-  if (param_1 != param_2) {
-    this = &param_3->m_reducedName;
-    puVar4 = (ulong64 *)&(param_1->m_name).field_0x10;
+  if (_First != _Last) {
+    this = &_Dest->m_reducedName;
+    puVar4 = (ulong64 *)&(_First->m_name).field_0x10;
     do {
       pcVar1 = (catalog_item_details *)(puVar4 + -6);
-      if (param_3 != pcVar1) {
+      if (_Dest != pcVar1) {
         if (7 < puVar4[-3]) {
           pcVar1 = *(catalog_item_details **)&pcVar1->m_id;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_id,(wchar_t *)pcVar1,puVar4[-4]);
+                  (&_Dest->m_id,(wchar_t *)pcVar1,puVar4[-4]);
       }
       pbVar2 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                (puVar4 + -2);
@@ -14496,15 +14489,15 @@ _Copy_unchecked1<xbox::services::marketplace::catalog_item_details_*,xbox::servi
                     *)&this[5].field_0x10,(catalog_item_availability *)puVar4[0x18],
                    (catalog_item_availability *)puVar4[0x19],local_res8);
       }
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       *(int *)&this[6].field_0x8 = (int)puVar4[0x1b];
       this = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              &this[8].field_0x10;
       pcVar1 = (catalog_item_details *)(puVar4 + 0x1c);
       puVar4 = puVar4 + 0x22;
-    } while (pcVar1 != param_2);
+    } while (pcVar1 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -14518,7 +14511,7 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
       *this,xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-            *param_1)
+            *_Result)
 
 {
   longlong lVar1;
@@ -14531,11 +14524,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_e8 [32];
   longlong *local_c8;
   undefined1 local_b8 [16];
@@ -14552,11 +14545,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_48 = param_1;
+  local_48 = _Result;
   if ((*(char *)(lVar6 + 0xc0) == '\0') && (*(char *)(lVar6 + 0xc1) == '\0')) {
     local_b8 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
               *)0x0;
     local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
@@ -14573,49 +14566,49 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
       Concurrency::details::
       _ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
       ::Set((_ResultHolder<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-             *)(lVar1 + 0x68),param_1);
+             *)(lVar1 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc0) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_b8 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                   *)local_b8._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                  *)local_b8._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_b8._8_8_ = puVar2[1];
-        local_b8._0_8_ = psVar10;
+        local_b8._0_8_ = psVar9;
         puVar2[1] = 0;
         local_a8 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
                     *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                *)local_b8._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                 *)local_b8._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+               *)local_b8._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                *)local_b8._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_c8 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -14631,61 +14624,58 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
             _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-                         **)psVar10,&local_90);
+                         **)psVar9,&local_90);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                  *)local_b8._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                            *)local_b8._8_8_);
         psVar7 = local_a8;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                  *)local_b8._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                   *)local_b8._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                 *)local_b8._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                  *)local_b8._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
                     *)local_b8);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::
       xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
       ::
       ~xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                (param_1);
+                (_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>
                   *)local_b8);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -14697,7 +14687,7 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
   xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
   ::
   ~xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-            (param_1);
+            (_Result);
   return false;
 }
 
@@ -14711,7 +14701,7 @@ bool __thiscall
 Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-      *this,xbox_live_result<xbox::services::marketplace::browse_catalog_result> *param_1)
+      *this,xbox_live_result<xbox::services::marketplace::browse_catalog_result> *_Result)
 
 {
   longlong lVar1;
@@ -14724,11 +14714,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_1a8 [32];
   longlong *local_188;
   undefined1 local_178 [16];
@@ -14743,11 +14733,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
   local_158 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1a8;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_50 = param_1;
+  local_50 = _Result;
   if ((*(char *)(lVar6 + 0x178) == '\0') && (*(char *)(lVar6 + 0x179) == '\0')) {
     local_178 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
               *)0x0;
     local_168 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
@@ -14764,49 +14754,49 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
       Concurrency::details::
       _ResultHolder<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
       ::Set((_ResultHolder<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-             *)(lVar1 + 0x68),param_1);
+             *)(lVar1 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x178) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_178 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                  *)local_178._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                   *)local_178._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                 *)local_178._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                  *)local_178._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_178._8_8_ = puVar2[1];
-        local_178._0_8_ = psVar10;
+        local_178._0_8_ = psVar9;
         puVar2[1] = 0;
         local_168 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                      *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_168;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                  *)local_178._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                 *)local_178._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                *)local_178._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                 *)local_178._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+               *)local_178._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                *)local_178._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_188 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -14820,58 +14810,55 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
             _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-                         **)psVar10,&local_150);
+                         **)psVar9,&local_150);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                  *)local_178._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                            *)local_178._8_8_);
         psVar7 = local_168;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                  *)local_178._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                   *)local_178._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                 *)local_178._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                  *)local_178._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
                     *)local_178);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
-      ~xbox_live_result<xbox::services::marketplace::browse_catalog_result>(param_1);
+      ~xbox_live_result<xbox::services::marketplace::browse_catalog_result>(_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>
                   *)local_178);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -14880,7 +14867,7 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
     }
   }
   xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
-  ~xbox_live_result<xbox::services::marketplace::browse_catalog_result>(param_1);
+  ~xbox_live_result<xbox::services::marketplace::browse_catalog_result>(_Result);
   return false;
 }
 
@@ -14890,7 +14877,7 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
 catalog_item * __cdecl
 std::
 _Copy_unchecked<xbox::services::marketplace::catalog_item_*,xbox::services::marketplace::catalog_item_*>
-          (catalog_item *param_1,catalog_item *param_2,catalog_item *param_3)
+          (catalog_item *_First,catalog_item *_Last,catalog_item *_Dest)
 
 {
   longlong lVar1;
@@ -14909,27 +14896,27 @@ _Copy_unchecked<xbox::services::marketplace::catalog_item_*,xbox::services::mark
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar14;
   ulong64 *puVar15;
   
-  if (param_1 != param_2) {
-    lVar1 = (longlong)param_3 + (0x40 - (longlong)param_1);
-    lVar2 = (longlong)param_3 + (-0x10 - (longlong)param_1);
-    lVar7 = (longlong)param_3 + (0x80 - (longlong)param_1);
-    lVar3 = (longlong)param_3 + (0x10 - (longlong)param_1);
-    lVar8 = (longlong)param_3 + (0x81 - (longlong)param_1);
-    lVar4 = (longlong)param_3 + (0x30 - (longlong)param_1);
-    lVar9 = (longlong)param_3 + (0x88 - (longlong)param_1);
-    lVar5 = (longlong)param_3 + (0x38 - (longlong)param_1);
-    lVar10 = (longlong)param_3 + (0xa0 - (longlong)param_1);
-    lVar6 = (longlong)param_3 + (0x60 - (longlong)param_1);
-    lVar11 = (longlong)param_3 + (0xb8 - (longlong)param_1);
-    puVar15 = (ulong64 *)&(param_1->m_name).field_0x10;
+  if (_First != _Last) {
+    lVar1 = (longlong)_Dest + (0x40 - (longlong)_First);
+    lVar2 = (longlong)_Dest + (-0x10 - (longlong)_First);
+    lVar7 = (longlong)_Dest + (0x80 - (longlong)_First);
+    lVar3 = (longlong)_Dest + (0x10 - (longlong)_First);
+    lVar8 = (longlong)_Dest + (0x81 - (longlong)_First);
+    lVar4 = (longlong)_Dest + (0x30 - (longlong)_First);
+    lVar9 = (longlong)_Dest + (0x88 - (longlong)_First);
+    lVar5 = (longlong)_Dest + (0x38 - (longlong)_First);
+    lVar10 = (longlong)_Dest + (0xa0 - (longlong)_First);
+    lVar6 = (longlong)_Dest + (0x60 - (longlong)_First);
+    lVar11 = (longlong)_Dest + (0xb8 - (longlong)_First);
+    puVar15 = (ulong64 *)&(_First->m_name).field_0x10;
     do {
       pcVar13 = (catalog_item *)(puVar15 + -6);
-      if (param_3 != pcVar13) {
+      if (_Dest != pcVar13) {
         if (7 < puVar15[-3]) {
           pcVar13 = *(catalog_item **)&pcVar13->m_id;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_id,(wchar_t *)pcVar13,puVar15[-4]);
+                  (&_Dest->m_id,(wchar_t *)pcVar13,puVar15[-4]);
       }
       pbVar14 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 (puVar15 + -2);
@@ -14993,13 +14980,13 @@ _Copy_unchecked<xbox::services::marketplace::catalog_item_*,xbox::services::mark
                    *)(lVar10 + (longlong)puVar15),
                   (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
                    *)(puVar15 + 0x14));
-      param_3 = param_3 + 1;
+      _Dest = _Dest + 1;
       *(int *)(lVar11 + (longlong)puVar15) = (int)puVar15[0x17];
       pcVar13 = (catalog_item *)(puVar15 + 0x18);
       puVar15 = puVar15 + 0x1e;
-    } while (pcVar13 != param_2);
+    } while (pcVar13 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -15008,7 +14995,7 @@ _Copy_unchecked<xbox::services::marketplace::catalog_item_*,xbox::services::mark
 catalog_item_image * __cdecl
 std::
 _Copy_unchecked<xbox::services::marketplace::catalog_item_image_*,xbox::services::marketplace::catalog_item_image_*>
-          (catalog_item_image *param_1,catalog_item_image *param_2,catalog_item_image *param_3)
+          (catalog_item_image *_First,catalog_item_image *_Last,catalog_item_image *_Dest)
 
 {
   longlong lVar1;
@@ -15018,51 +15005,50 @@ _Copy_unchecked<xbox::services::marketplace::catalog_item_image_*,xbox::services
   longlong lVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this;
   catalog_item_image *pcVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
-  ulong64 *puVar8;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
+  ulong64 *puVar7;
   
-  if (param_1 != param_2) {
-    lVar5 = (longlong)param_3 + (-0x110 - (longlong)param_1);
-    lVar1 = (longlong)param_3 + (-0x28 - (longlong)param_1);
-    lVar2 = (longlong)param_3 + (0x14 - (longlong)param_1);
-    lVar3 = (longlong)param_3 + (-0x10 - (longlong)param_1);
-    lVar4 = (longlong)param_3 + (0x10 - (longlong)param_1);
-    puVar8 = (ulong64 *)&(param_1->m_purpose).field_0x10;
+  if (_First != _Last) {
+    lVar5 = (longlong)_Dest + (-0x110 - (longlong)_First);
+    lVar1 = (longlong)_Dest + (-0x28 - (longlong)_First);
+    lVar2 = (longlong)_Dest + (0x14 - (longlong)_First);
+    lVar3 = (longlong)_Dest + (-0x10 - (longlong)_First);
+    lVar4 = (longlong)_Dest + (0x10 - (longlong)_First);
+    puVar7 = (ulong64 *)&(_First->m_purpose).field_0x10;
     do {
-      pcVar6 = (catalog_item_image *)(puVar8 + -0x26);
-      if (param_3 != pcVar6) {
-        if (7 < puVar8[-0x23]) {
+      pcVar6 = (catalog_item_image *)(puVar7 + -0x26);
+      if (_Dest != pcVar6) {
+        if (7 < puVar7[-0x23]) {
           pcVar6 = *(catalog_item_image **)&pcVar6->m_id;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (&param_3->m_id,(wchar_t *)pcVar6,puVar8[-0x24]);
+                  (&_Dest->m_id,(wchar_t *)pcVar6,puVar7[-0x24]);
       }
-      web::uri::operator=((uri *)(lVar5 + (longlong)puVar8),(uri *)(puVar8 + -0x22));
+      web::uri::operator=((uri *)(lVar5 + (longlong)puVar7),(uri *)(puVar7 + -0x22));
       vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
       ::operator=((vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                   *)((longlong)puVar8 + lVar1),
+                   *)((longlong)puVar7 + lVar1),
                   (vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-                   *)(puVar8 + -5));
-      pbVar7 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (puVar8 + -2);
+                   *)(puVar7 + -5));
+      _Ptr = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+             (puVar7 + -2);
       this = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)puVar8 + lVar3);
-      if (this != pbVar7) {
-        if (7 < puVar8[1]) {
-          pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                    pbVar7;
+             ((longlong)puVar7 + lVar3);
+      if (this != _Ptr) {
+        if (7 < puVar7[1]) {
+          _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr;
         }
         basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-                  (this,(wchar_t *)pbVar7,*puVar8);
+                  (this,(wchar_t *)_Ptr,*puVar7);
       }
-      param_3 = param_3 + 1;
-      *(int *)(lVar4 + (longlong)puVar8) = (int)puVar8[2];
-      *(undefined4 *)(lVar2 + (longlong)puVar8) = *(undefined4 *)((longlong)puVar8 + 0x14);
-      pcVar6 = (catalog_item_image *)(puVar8 + 3);
-      puVar8 = puVar8 + 0x29;
-    } while (pcVar6 != param_2);
+      _Dest = _Dest + 1;
+      *(int *)(lVar4 + (longlong)puVar7) = (int)puVar7[2];
+      *(undefined4 *)(lVar2 + (longlong)puVar7) = *(undefined4 *)((longlong)puVar7 + 0x14);
+      pcVar6 = (catalog_item_image *)(puVar7 + 3);
+      puVar7 = puVar7 + 0x29;
+    } while (pcVar6 != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -15073,66 +15059,66 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
   local_50;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[7].field_0x8 == 0) {
     if (*(char *)(this_00 + 8) == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::
     xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
     ::
@@ -15144,11 +15130,11 @@ task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::service
     _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-                 **)param_1,&local_50);
+                 **)_TaskParam,&local_50);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0xb0);
   }
   return;
 }
@@ -15161,65 +15147,65 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<xbox::services::marketplace::browse_catalog_result> local_110;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)(this_00 + 0xf) == 0) {
     if (this_00[0xf].field_0x10 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
     xbox_live_result<xbox::services::marketplace::browse_catalog_result>
               (&local_110,
@@ -15229,11 +15215,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::marketpla
     _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-                 **)param_1,&local_110);
+                 **)_TaskParam,&local_110);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0x168);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0x168);
   }
   return;
 }
@@ -15245,7 +15231,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__,Windows::Foundation::IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>__>
           (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-           **param_1)
+           **_Param)
 
 {
   return;
@@ -15258,7 +15244,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -15271,7 +15257,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           (task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -15285,21 +15271,21 @@ Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowse
 task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><Windows::Foundation::IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>__>
           (task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *this,
           IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_1,task_options *param_2)
+          *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
   longlong *plVar2;
   longlong lVar3;
   _CancellationTokenState *p_Var4;
-  int iVar5;
+  int __hrArg;
   AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-  *pAVar6;
-  void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  *pAVar5;
+  void *pvVar6;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  bool bVar8;
   undefined8 local_b8;
   undefined8 uStack_b0;
   scheduler_ptr local_a8;
@@ -15313,14 +15299,13 @@ task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><Win
   *local_48;
   
   local_50 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)0x0
-     ) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
+                 *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -15328,21 +15313,22 @@ task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><Win
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var8,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -15353,46 +15339,47 @@ task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><Win
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar8 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar8) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_90;
+    __that = (_TaskCreationCallstack *)local_90;
   }
   else {
     local_70 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_68,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_70;
+              (&local_68,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_70;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar10 = (local_78 - local_88._0_8_ >> 3) * 8;
-    pvVar7 = (void *)local_88._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
-      pvVar7 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar7))) {
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar8) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar7 = (local_78 - local_88._0_8_ >> 3) * 8;
+    pvVar6 = (void *)local_88._0_8_;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
+      pvVar6 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar6,uVar7);
   }
-  if ((!bVar11) && ((void *)local_68._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_68._16_8_ - local_68._0_8_) >> 3) * 8;
-    pvVar7 = (void *)local_68._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
-      pvVar7 = *(void **)(local_68._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)pvVar7))) {
+  if ((!bVar8) && ((void *)local_68._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_68._16_8_ - local_68._0_8_) >> 3) * 8;
+    pvVar6 = (void *)local_68._0_8_;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
+      pvVar6 = *(void **)(local_68._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_68._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_48 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -15406,26 +15393,26 @@ task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><Win
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar6 = Windows::Foundation::
+  pAVar5 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>
            ::
            AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><<lambda_4252909e5d040425e0b78e7c67180eec>_>
                      (local_48,&local_b8,2,0);
-  iVar5 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar6);
-  if (iVar5 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar5);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar5);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar6 != (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
+  if (pAVar5 != (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
                  *)0x0) {
-    (**(code **)(pAVar6->_padding_ + 0x10))(pAVar6);
+    (**(code **)(pAVar5->_padding_ + 0x10))(pAVar5);
   }
   Concurrency::details::
   _Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>::
   _SetUnwrappedAsyncOp
             (*(_Task_impl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> **
-              )&this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+              )&this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -15440,7 +15427,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
 task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
           (task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
            *this,task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -15450,10 +15437,10 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -15463,7 +15450,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -15471,21 +15458,22 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -15496,50 +15484,51 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -15571,7 +15560,7 @@ task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalo
 task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
           (task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
            *this,task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -15581,10 +15570,10 @@ task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalo
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -15594,7 +15583,7 @@ task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalo
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -15602,21 +15591,22 @@ task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalo
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -15627,50 +15617,51 @@ task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalo
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -15713,7 +15704,7 @@ then<<lambda_0bb15f15225b130b3cc61d27d0c2118d>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_0bb15f15225b130b3cc61d27d0c2118d> *this_00;
+  <lambda_0bb15f15225b130b3cc61d27d0c2118d> *<_Args_0>;
   _Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -15822,16 +15813,17 @@ then<<lambda_0bb15f15225b130b3cc61d27d0c2118d>_>
         }
       }
     }
-    this_00 = <lambda_0bb15f15225b130b3cc61d27d0c2118d>::<lambda_0bb15f15225b130b3cc61d27d0c2118d>
-                        (&local_f8,param_1);
+    <_Args_0> = <lambda_0bb15f15225b130b3cc61d27d0c2118d>::<lambda_0bb15f15225b130b3cc61d27d0c2118d>
+                          (&local_f8,param_1);
     local_50 = (_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
                 *)0x0;
-    local_218 = this_00;
+    local_218 = <_Args_0>;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_0bb15f15225b130b3cc61d27d0c2118d>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_0bb15f15225b130b3cc61d27d0c2118d>_>
-                       (this_00);
+                       (<_Args_0>);
     local_50 = p_Var7;
-    <lambda_0bb15f15225b130b3cc61d27d0c2118d>::~<lambda_0bb15f15225b130b3cc61d27d0c2118d>(this_00);
+    <lambda_0bb15f15225b130b3cc61d27d0c2118d>::~<lambda_0bb15f15225b130b3cc61d27d0c2118d>(<_Args_0>)
+    ;
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -15904,7 +15896,7 @@ then<<lambda_10b898559a91057ac16db16a53d01701>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_10b898559a91057ac16db16a53d01701> *this_00;
+  <lambda_10b898559a91057ac16db16a53d01701> *<_Args_0>;
   _Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
   *p_Var7;
   void *pvVar8;
@@ -16013,16 +16005,17 @@ then<<lambda_10b898559a91057ac16db16a53d01701>_>
         }
       }
     }
-    this_00 = <lambda_10b898559a91057ac16db16a53d01701>::<lambda_10b898559a91057ac16db16a53d01701>
-                        (&local_118,param_1);
+    <_Args_0> = <lambda_10b898559a91057ac16db16a53d01701>::<lambda_10b898559a91057ac16db16a53d01701>
+                          (&local_118,param_1);
     local_50 = (_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
                 *)0x0;
-    local_238 = this_00;
+    local_238 = <_Args_0>;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_10b898559a91057ac16db16a53d01701>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>,<lambda_10b898559a91057ac16db16a53d01701>_>
-                       (this_00);
+                       (<_Args_0>);
     local_50 = p_Var7;
-    <lambda_10b898559a91057ac16db16a53d01701>::~<lambda_10b898559a91057ac16db16a53d01701>(this_00);
+    <lambda_10b898559a91057ac16db16a53d01701>::~<lambda_10b898559a91057ac16db16a53d01701>(<_Args_0>)
+    ;
     _ThenImpl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__,std::function<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>___cdecl(Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>)>_>
               (this,__return_storage_ptr__,
                (function<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>___cdecl(Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>)>
@@ -16095,7 +16088,7 @@ then<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *this_00;
+  <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a> *<_Args_0>;
   _Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
   *p_Var7;
   void *pvVar8;
@@ -16204,16 +16197,17 @@ then<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>_>
         }
       }
     }
-    this_00 = <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>
-                        (&local_f8,param_1);
+    <_Args_0> = <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>
+                          (&local_f8,param_1);
     local_50 = (_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>
                 *)0x0;
-    local_218 = this_00;
+    local_218 = <_Args_0>;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>,Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>_>,<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>_>
-                       (this_00);
+                       (<_Args_0>);
     local_50 = p_Var7;
-    <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::~<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>(this_00);
+    <lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>::~<lambda_3f9ee42dafda3c92bae9fe2c8da7c96a>(<_Args_0>)
+    ;
     _ThenImpl<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__,std::function<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>___cdecl(Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>)>_>
               (this,__return_storage_ptr__,
                (function<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>___cdecl(Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>)>
@@ -16286,7 +16280,7 @@ then<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  <lambda_5a44245e357fb7293e2d0fc7f1f9803b> *this_00;
+  <lambda_5a44245e357fb7293e2d0fc7f1f9803b> *<_Args_0>;
   _Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
   *p_Var7;
   void *pvVar8;
@@ -16395,16 +16389,17 @@ then<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>_>
         }
       }
     }
-    this_00 = <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::<lambda_5a44245e357fb7293e2d0fc7f1f9803b>
-                        (&local_d8,param_1);
+    <_Args_0> = <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::<lambda_5a44245e357fb7293e2d0fc7f1f9803b>
+                          (&local_d8,param_1);
     local_50 = (_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>
                 *)0x0;
-    local_1f8 = this_00;
+    local_1f8 = <_Args_0>;
     p_Var7 = std::
              _Global_new<std::_Func_impl_no_alloc<<lambda_5a44245e357fb7293e2d0fc7f1f9803b>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::shared_ptr<xbox::services::http_call_response>_>,<lambda_5a44245e357fb7293e2d0fc7f1f9803b>_>
-                       (this_00);
+                       (<_Args_0>);
     local_50 = p_Var7;
-    <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::~<lambda_5a44245e357fb7293e2d0fc7f1f9803b>(this_00);
+    <lambda_5a44245e357fb7293e2d0fc7f1f9803b>::~<lambda_5a44245e357fb7293e2d0fc7f1f9803b>(<_Args_0>)
+    ;
     _ThenImpl<std::shared_ptr<xbox::services::http_call_response>,std::function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>_>
               (this,__return_storage_ptr__,
                (function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
@@ -16678,7 +16673,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
 ::_CreateImpl(task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-              *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+              *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -16695,21 +16690,21 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -16753,7 +16748,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -16768,7 +16763,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -16797,7 +16792,7 @@ void __thiscall
 Concurrency::
 task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>::
 _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-            *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+            *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -16814,21 +16809,21 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::marketplace::b
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::
            _Task_ptr<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
            ::_Make((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-                    *)local_50,param_1,&local_40);
+                    *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -16872,7 +16867,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::marketplace::b
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -16887,7 +16882,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::marketplace::b
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -16929,10 +16924,10 @@ _Then<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>_>
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  longlong *plVar8;
+  void *ptr;
+  ulonglong size;
+  longlong *plVar5;
+  longlong *plVar6;
   undefined1 auStackY_188 [32];
   <unnamed_type__M_context> local_150;
   undefined1 local_148;
@@ -16956,13 +16951,13 @@ _Then<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>_>
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
   lVar4 = *(longlong *)&this->_M_Impl;
-  plVar8 = (longlong *)0x0;
+  plVar6 = (longlong *)0x0;
   if (*(longlong *)(lVar4 + 0x128) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(lVar4 + 0x128) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar8 = *(longlong **)(lVar4 + 0x128);
+    plVar6 = *(longlong **)(lVar4 + 0x128);
   }
   local_128 = *(undefined8 *)(lVar4 + 0x120);
   local_130 = *(scheduler_interface **)(lVar4 + 0x130);
@@ -16970,51 +16965,51 @@ _Then<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>_>
   local_148 = 0;
   local_110._8_16_ = (undefined1  [16])0x0;
   local_f8 = 0;
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar8 + 1) = (int)plVar8[1] + 1;
+    *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
     UNLOCK();
   }
-  local_140._8_8_ = plVar8;
+  local_140._8_8_ = plVar6;
   local_140._0_8_ = local_128;
-  local_120 = plVar8;
+  local_120 = plVar6;
   local_118 = local_130;
   Concurrency::details::_ThenImplOptions::_ThenImplOptions
             ((_ThenImplOptions *)local_e8,param_2,(task_continuation_context *)&local_150,
              (scheduler_ptr *)local_140,(_TaskCreationCallstack *)local_110,param_3);
-  plVar7 = (longlong *)0x0;
+  plVar5 = (longlong *)0x0;
   if (*(longlong *)(param_1 + 8) != 0) {
     LOCK();
     piVar1 = (int *)(*(longlong *)(param_1 + 8) + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)(param_1 + 8);
+    plVar5 = *(longlong **)(param_1 + 8);
   }
   local_88[1] = *(undefined ***)param_1;
   local_88[0] = std::
                 _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                 ::vftable;
-  local_78 = plVar7;
+  local_78 = plVar5;
   local_50 = (function<void___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>)>
               *)local_88;
-  if (plVar7 != (longlong *)0x0) {
+  if (plVar5 != (longlong *)0x0) {
     LOCK();
-    *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+    *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
     LOCK();
-    plVar2 = plVar7 + 1;
+    plVar2 = plVar5 + 1;
     lVar4 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar7)(plVar7);
+      (**(code **)*plVar5)(plVar5);
       LOCK();
-      piVar1 = (int *)((longlong)plVar7 + 0xc);
+      piVar1 = (int *)((longlong)plVar5 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar7 + 8))(plVar7);
+        (**(code **)(*plVar5 + 8))(plVar5);
       }
     }
   }
@@ -17034,25 +17029,25 @@ _Then<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>_>
                 *)0x0;
   }
   if (local_c0 != (void *)0x0) {
-    uVar6 = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
-    pvVar5 = local_c0;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      pvVar5 = *(void **)((longlong)local_c0 + -8);
-      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)pvVar5))) {
+    size = (local_b8._8_8_ - (longlong)local_c0 >> 3) * 8;
+    ptr = local_c0;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)local_c0 + -8);
+      if (0x1f < (ulonglong)((longlong)local_c0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar5,uVar6);
+    ::operator_delete(ptr,size);
     local_c0 = (void *)0x0;
     local_b8 = (undefined1  [16])0x0;
   }
   if ((longlong *)local_e8._16_8_ != (longlong *)0x0) {
     LOCK();
-    plVar7 = (longlong *)(local_e8._16_8_ + 8);
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = (longlong *)(local_e8._16_8_ + 8);
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
       (*(code *)**(undefined8 **)local_e8._16_8_)(local_e8._16_8_);
@@ -17067,21 +17062,21 @@ _Then<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>_>
     }
   }
   Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)&local_150);
-  if (plVar8 != (longlong *)0x0) {
+  if (plVar6 != (longlong *)0x0) {
     LOCK();
-    plVar7 = plVar8 + 1;
-    lVar4 = *plVar7;
-    *(int *)plVar7 = (int)*plVar7 + -1;
+    plVar5 = plVar6 + 1;
+    lVar4 = *plVar5;
+    *(int *)plVar5 = (int)*plVar5 + -1;
     UNLOCK();
     if ((int)lVar4 == 1) {
-      (**(code **)*plVar8)(plVar8);
+      (**(code **)*plVar6)(plVar6);
       LOCK();
-      piVar1 = (int *)((longlong)plVar8 + 0xc);
+      piVar1 = (int *)((longlong)plVar6 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        (**(code **)(*plVar8 + 8))(plVar8);
+        (**(code **)(*plVar6 + 8))(plVar6);
       }
     }
   }
@@ -17447,7 +17442,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>,std::function<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17457,7 +17452,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 uVar5;
   longlong *plVar6;
   xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-  *pxVar7;
+  *_Result;
   undefined1 auStack_128 [32];
   longlong *local_108;
   undefined1 local_100 [16];
@@ -17508,15 +17503,15 @@ LAB_14339bed5:
               (local_b8,CONCAT71((int7)((ulonglong)local_f0 >> 8),local_b8 != local_f0));
     local_b8 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_a8,
-                      (function<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_a8,
+                       (function<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_100);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -17555,7 +17550,7 @@ void __thiscall
 Concurrency::task<std::shared_ptr<xbox::services::http_call_response>_>::
 _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::integral_constant<bool,0>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,0> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,0> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17564,7 +17559,7 @@ _ContinuationTaskHandle<std::shared_ptr<xbox::services::http_call_response>,xbox
   undefined8 *puVar4;
   undefined8 uVar5;
   longlong *plVar6;
-  xbox_live_result<xbox::services::marketplace::browse_catalog_result> *pxVar7;
+  xbox_live_result<xbox::services::marketplace::browse_catalog_result> *_Result;
   undefined1 auStack_1d8 [32];
   longlong *local_1b8;
   undefined1 local_1b0 [16];
@@ -17614,15 +17609,15 @@ LAB_14339c0f7:
               (local_168,CONCAT71((int7)((ulonglong)local_1a0 >> 8),local_168 != local_1a0));
     local_168 = (longlong *)0x0;
   }
-  pxVar7 = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
-                     (this,&local_158,
-                      (function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
-                       *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_1b0);
+  _Result = _LogWorkItemAndInvokeUserLambda<std::function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>,std::shared_ptr<xbox::services::http_call_response>_>
+                      (this,&local_158,
+                       (function<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>___cdecl(std::shared_ptr<xbox::services::http_call_response>)>
+                        *)local_58,(shared_ptr<xbox::services::http_call_response> *)local_1b0);
   Concurrency::details::
   _Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
   ::_FinalizeAndRunContinuations
             ((_Task_impl<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-              *)this->_padding_,pxVar7);
+              *)this->_padding_,_Result);
   if (local_20 != (longlong *)0x0) {
     (**(code **)(*local_20 + 0x20))
               (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58))
@@ -17662,7 +17657,7 @@ Concurrency::
 task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>::
 _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,void,std::function<void___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,void,std::function<void___cdecl(Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -17671,11 +17666,11 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketp
   longlong lVar4;
   undefined8 uVar5;
   undefined8 *puVar6;
-  uchar uVar7;
+  uchar _Result;
   _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
-  *p_Var8;
+  *p_Var7;
   _TaskEventLogger *this_00;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_148 [32];
   _TaskEventLogger *local_128;
   undefined8 *local_120;
@@ -17695,16 +17690,16 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketp
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
   lVar4 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar5 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_108._8_8_ = plVar9;
+  local_108._8_8_ = plVar8;
   local_108._0_8_ = uVar5;
   local_128 = (_TaskEventLogger *)local_a8;
   local_70 = (longlong *)0x0;
@@ -17722,10 +17717,10 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketp
   local_120 = (undefined8 *)local_f8;
   local_30 = (_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
               *)0x0;
-  p_Var8 = std::
+  p_Var7 = std::
            _Global_new<std::_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>,<lambda_344ce82dce7dcb6a3f5377953576160b>_>
                      ((<lambda_344ce82dce7dcb6a3f5377953576160b> *)local_f8);
-  local_30 = p_Var8;
+  local_30 = p_Var7;
   if (local_c0 != (longlong *)0x0) {
     (**(code **)(*local_c0 + 0x20))(local_c0,local_c0 != (longlong *)local_f8);
     local_c0 = (longlong *)0x0;
@@ -17741,14 +17736,14 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketp
   local_108 = (undefined1  [16])0x0;
   local_120 = &local_118;
   local_118 = uVar5;
-  local_110 = plVar9;
-  if (p_Var8 == (_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+  local_110 = plVar8;
+  if (p_Var7 == (_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                  *)0x0) {
     std::_Xbad_function_call();
     return;
   }
-  uVar7 = (**(code **)(p_Var8->_padding_ + 0x10))(p_Var8,&local_118);
-  plVar9 = local_110;
+  _Result = (**(code **)(p_Var7->_padding_ + 0x10))(p_Var7,&local_118);
+  plVar8 = local_110;
   if (local_110 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_110 + 1;
@@ -17759,22 +17754,22 @@ _ContinuationTaskHandle<xbox::services::xbox_live_result<xbox::services::marketp
     if ((int)lVar4 == 1) {
       (**(code **)*local_110)(local_110);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_00 = local_128;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_00 = local_128;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
   Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-            ((_Task_impl<unsigned_char> *)this->_padding_,uVar7);
-  (**(code **)(p_Var8->_padding_ + 0x20))
-            (p_Var8,p_Var8 != (_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
+            ((_Task_impl<unsigned_char> *)this->_padding_,_Result);
+  (**(code **)(p_Var7->_padding_ + 0x20))
+            (p_Var7,p_Var7 != (_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
                                *)local_68);
   return;
 }
@@ -17786,7 +17781,7 @@ void __thiscall
 Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>::
 _ContinuationTaskHandle<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::function<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>___cdecl(Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
 ::_Continue(_ContinuationTaskHandle<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__,xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>,std::function<Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>___cdecl(Concurrency::task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorAsyncTask>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorAsyncOperationOrTask param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorAsyncOperationOrTask __formal_2)
 
 {
   int *piVar1;
@@ -18428,8 +18423,8 @@ create_task<Windows::Foundation::IAsyncOperation<Windows::Media::ContentRestrict
           *param_1,task_options *param_2)
 
 {
-  void *pvVar1;
-  ulonglong uVar2;
+  void *ptr;
+  ulonglong size;
   undefined1 local_30 [8];
   undefined1 local_28 [16];
   longlong local_18;
@@ -18441,17 +18436,17 @@ create_task<Windows::Foundation::IAsyncOperation<Windows::Media::ContentRestrict
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_30);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar2 = (local_18 - local_28._0_8_ >> 3) * 8;
-    pvVar1 = (void *)local_28._0_8_;
-    if (0xfff < uVar2) {
-      uVar2 = uVar2 + 0x27;
-      pvVar1 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar1))) {
+    size = (local_18 - local_28._0_8_ >> 3) * 8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar1,uVar2);
+    ::operator_delete(ptr,size);
   }
   task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>::
   task<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__><Windows::Foundation::IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>__>
@@ -18477,8 +18472,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
   local_50;
   undefined1 local_40 [8];
@@ -18492,17 +18487,17 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -18558,8 +18553,8 @@ __cdecl Concurrency::
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
   local_50;
   undefined1 local_40 [8];
@@ -18573,17 +18568,17 @@ __cdecl Concurrency::
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -18642,8 +18637,8 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
   longlong *plVar4;
   longlong *plVar5;
   xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-  *pxVar6;
-  task_options *ptVar7;
+  *_Result;
+  task_options *ptVar6;
   undefined1 auStack_128 [32];
   longlong *local_108;
   longlong *plStack_100;
@@ -18687,15 +18682,15 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
     plStack_100 = plVar5;
   }
   local_108 = plStack_100 + 2;
-  pxVar6 = xbox::services::
-           xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-           ::
-           xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
-                     (&local_e0,param_1);
+  _Result = xbox::services::
+            xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
+            ::
+            xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>
+                      (&local_e0,param_1);
   task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-         *)&local_108,pxVar6);
-  ptVar7 = task_options::task_options(&local_98,param_2);
+         *)&local_108,_Result);
+  ptVar6 = task_options::task_options(&local_98,param_2);
   plVar5 = plStack_100;
   if (plStack_100 != (longlong *)0x0) {
     LOCK();
@@ -18707,7 +18702,7 @@ task<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::c
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,std::allocator<xbox::services::marketplace::catalog_item_details>_>_>_>
-              *)&local_f8,ptVar7);
+              *)&local_f8,ptVar6);
   plVar4 = plStack_100;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -18755,8 +18750,8 @@ __cdecl Concurrency::
   longlong lVar3;
   longlong *plVar4;
   longlong *plVar5;
-  xbox_live_result<xbox::services::marketplace::browse_catalog_result> *pxVar6;
-  task_options *ptVar7;
+  xbox_live_result<xbox::services::marketplace::browse_catalog_result> *_Result;
+  task_options *ptVar6;
   undefined1 auStack_1e8 [32];
   longlong *local_1c8;
   longlong *plStack_1c0;
@@ -18798,12 +18793,13 @@ __cdecl Concurrency::
     plStack_1c0 = plVar5;
   }
   local_1c8 = plStack_1c0 + 2;
-  pxVar6 = xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
-           xbox_live_result<xbox::services::marketplace::browse_catalog_result>(&local_140,param_1);
+  _Result = xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
+            xbox_live_result<xbox::services::marketplace::browse_catalog_result>(&local_140,param_1)
+  ;
   task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-         *)&local_1c8,pxVar6);
-  ptVar7 = task_options::task_options(&local_1a0,param_2);
+         *)&local_1c8,_Result);
+  ptVar6 = task_options::task_options(&local_1a0,param_2);
   plVar5 = plStack_1c0;
   if (plStack_1c0 != (longlong *)0x0) {
     LOCK();
@@ -18815,7 +18811,7 @@ __cdecl Concurrency::
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-              *)&local_1b8,ptVar7);
+              *)&local_1b8,ptVar6);
   plVar4 = plStack_1c0;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -18955,9 +18951,9 @@ Windows::Media::ContentRestrictions::RatedContentRestrictions::RatedContentRestr
 
 {
   longlong *plVar1;
-  long lVar2;
-  int iVar3;
-  RatedContentRestrictions *pRVar4;
+  long __hrArg;
+  int iVar2;
+  RatedContentRestrictions *pRVar3;
   longlong *local_res10;
   longlong *local_res18;
   RatedContentRestrictions *local_res20;
@@ -18975,17 +18971,17 @@ Windows::Media::ContentRestrictions::RatedContentRestrictions::RatedContentRestr
   local_30.__j = '\0';
   local_30.__k = 'F';
   local_res18 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Media.ContentRestrictions.RatedContentRestrictions",&local_30,
-                     &local_res18);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Media.ContentRestrictions.RatedContentRestrictions",&local_30,
+                       &local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (longlong *)0x0;
-  iVar3 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
+  iVar2 = (**(code **)(*local_res18 + 0x30))(local_res18,&local_res10);
   plVar1 = local_res10;
-  if (-1 < iVar3) {
+  if (-1 < iVar2) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 8))();
     }
@@ -18993,32 +18989,32 @@ Windows::Media::ContentRestrictions::RatedContentRestrictions::RatedContentRestr
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res20 = (RatedContentRestrictions *)0x0;
-    pRVar4 = (RatedContentRestrictions *)0x0;
+    pRVar3 = (RatedContentRestrictions *)0x0;
     if ((plVar1 != (longlong *)0x0) &&
-       (iVar3 = (**(code **)*plVar1)
+       (iVar2 = (**(code **)*plVar1)
                           (plVar1,&
                                   __uuidof__AVRatedContentRestrictions_ContentRestrictions_Media_Windows__
-                           ,&local_res20), iVar3 == 0)) {
-      pRVar4 = local_res20;
+                           ,&local_res20), iVar2 == 0)) {
+      pRVar3 = local_res20;
     }
-    if (pRVar4 != (RatedContentRestrictions *)0x0) {
-      (**(code **)(*(longlong *)pRVar4 + 8))(pRVar4);
-      (**(code **)(*(longlong *)pRVar4 + 0x10))(pRVar4);
+    if (pRVar3 != (RatedContentRestrictions *)0x0) {
+      (**(code **)(*(longlong *)pRVar3 + 8))(pRVar3);
+      (**(code **)(*(longlong *)pRVar3 + 0x10))(pRVar3);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    if (pRVar4 != (RatedContentRestrictions *)0x0) {
-      (**(code **)(*(longlong *)pRVar4 + 8))(pRVar4);
-      (**(code **)(*(longlong *)pRVar4 + 0x10))(pRVar4);
+    if (pRVar3 != (RatedContentRestrictions *)0x0) {
+      (**(code **)(*(longlong *)pRVar3 + 8))(pRVar3);
+      (**(code **)(*(longlong *)pRVar3 + 0x10))(pRVar3);
     }
     if (local_res18 != (longlong *)0x0) {
       (**(code **)(*local_res18 + 0x10))();
     }
-    return pRVar4;
+    return pRVar3;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(iVar2);
 }
 
 
@@ -19026,42 +19022,42 @@ Windows::Media::ContentRestrictions::RatedContentRestrictions::RatedContentRestr
 
 catalog_item_details * __thiscall
 xbox::services::marketplace::catalog_item_details::catalog_item_details
-          (catalog_item_details *this,catalog_item_details *param_1)
+          (catalog_item_details *this,catalog_item_details *__that)
 
 {
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_id,&param_1->m_id);
+            (&this->m_id,&__that->m_id);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_name,&param_1->m_name);
+            (&this->m_name,&__that->m_name);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_reducedName,&param_1->m_reducedName);
+            (&this->m_reducedName,&__that->m_reducedName);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_description,&param_1->m_description);
-  this->m_titleId = param_1->m_titleId;
-  (this->m_releaseDate).m_interval = (param_1->m_releaseDate).m_interval;
+            (&this->m_description,&__that->m_description);
+  this->m_titleId = __that->m_titleId;
+  (this->m_releaseDate).m_interval = (__that->m_releaseDate).m_interval;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_productId,&param_1->m_productId);
+            (&this->m_productId,&__that->m_productId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_sandboxId,&param_1->m_sandboxId);
-  this->m_isBundle = param_1->m_isBundle;
-  this->m_isPartOfAnyBundle = param_1->m_isPartOfAnyBundle;
+            (&this->m_sandboxId,&__that->m_sandboxId);
+  this->m_isBundle = __that->m_isBundle;
+  this->m_isPartOfAnyBundle = __that->m_isPartOfAnyBundle;
   std::
   vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
   ::
   vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
-            (&this->m_images,&param_1->m_images);
+            (&this->m_images,&__that->m_images);
   std::
   vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
   ::
   vector<xbox::services::marketplace::catalog_item_availability,std::allocator<xbox::services::marketplace::catalog_item_availability>_>
-            (&this->m_availabilities,&param_1->m_availabilities);
-  this->m_mediaItemType = param_1->m_mediaItemType;
+            (&this->m_availabilities,&__that->m_availabilities);
+  this->m_mediaItemType = __that->m_mediaItemType;
   return this;
 }
 
@@ -19340,24 +19336,24 @@ void __thiscall
   void *pvVar4;
   longlong *plVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
-  uVar8 = *(ulonglong *)&(this->parentId).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->parentId).field_0x18;
+  if (7 < uVar7) {
     pvVar4 = *(void **)&this->parentId;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar4;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar4 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar4;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->parentId).field_0x18 = 7;
   *(undefined8 *)&(this->parentId).field_0x10 = 0;
@@ -19471,24 +19467,24 @@ void __thiscall
   void *pvVar4;
   longlong *plVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong uVar7;
   
-  uVar8 = *(ulonglong *)&(this->parentId).field_0x18;
-  if (7 < uVar8) {
+  uVar7 = *(ulonglong *)&(this->parentId).field_0x18;
+  if (7 < uVar7) {
     pvVar4 = *(void **)&this->parentId;
-    lVar6 = uVar8 * 2;
-    uVar8 = lVar6 + 2;
-    pvVar7 = pvVar4;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar4 + -8);
-      uVar8 = lVar6 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar7))) {
+    lVar6 = uVar7 * 2;
+    uVar7 = lVar6 + 2;
+    ptr = pvVar4;
+    if (0xfff < uVar7) {
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      uVar7 = lVar6 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,uVar7);
   }
   *(undefined8 *)&(this->parentId).field_0x18 = 7;
   *(undefined8 *)&(this->parentId).field_0x10 = 0;
@@ -19869,23 +19865,23 @@ xbox_live_result<std::vector<xbox::services::marketplace::catalog_item_details,s
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -19907,23 +19903,23 @@ xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_res
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -19943,23 +19939,23 @@ xbox::services::xbox_live_result<xbox::services::marketplace::catalog_item_detai
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -20529,7 +20525,7 @@ LAB_143397314:
 
 browse_catalog_result * __thiscall
 xbox::services::marketplace::browse_catalog_result::operator=
-          (browse_catalog_result *this,browse_catalog_result *param_1)
+          (browse_catalog_result *this,browse_catalog_result *__that)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -20547,45 +20543,45 @@ xbox::services::marketplace::browse_catalog_result::operator=
   undefined8 uVar10;
   longlong lVar11;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (&this->m_parentId);
-    uVar7 = *(undefined8 *)&(param_1->m_parentId).field_0x8;
-    uVar8 = *(undefined8 *)&(param_1->m_parentId).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_parentId).field_0x18;
-    *(undefined8 *)&this->m_parentId = *(undefined8 *)&param_1->m_parentId;
+    uVar7 = *(undefined8 *)&(__that->m_parentId).field_0x8;
+    uVar8 = *(undefined8 *)&(__that->m_parentId).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_parentId).field_0x18;
+    *(undefined8 *)&this->m_parentId = *(undefined8 *)&__that->m_parentId;
     *(undefined8 *)&(this->m_parentId).field_0x8 = uVar7;
     *(undefined8 *)&(this->m_parentId).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_parentId).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_parentId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_parentId).field_0x18 = 7;
-    *(undefined2 *)&param_1->m_parentId = 0;
+    *(undefined8 *)&(__that->m_parentId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_parentId).field_0x18 = 7;
+    *(undefined2 *)&__that->m_parentId = 0;
   }
-  pbVar1 = &param_1->m_productId;
-  this->m_parentMediaItemType = param_1->m_parentMediaItemType;
+  pbVar1 = &__that->m_productId;
+  this->m_parentMediaItemType = __that->m_parentMediaItemType;
   pbVar2 = &this->m_productId;
-  this->m_childMediaItemType = param_1->m_childMediaItemType;
-  this->m_orderBy = param_1->m_orderBy;
-  this->m_skipItems = param_1->m_skipItems;
+  this->m_childMediaItemType = __that->m_childMediaItemType;
+  this->m_orderBy = __that->m_orderBy;
+  this->m_skipItems = __that->m_skipItems;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar7 = *(undefined8 *)&(param_1->m_productId).field_0x8;
-    uVar8 = *(undefined8 *)&(param_1->m_productId).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_productId).field_0x18;
+    uVar7 = *(undefined8 *)&(__that->m_productId).field_0x8;
+    uVar8 = *(undefined8 *)&(__that->m_productId).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_productId).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_productId).field_0x8 = uVar7;
     *(undefined8 *)&(this->m_productId).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_productId).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_productId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_productId).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_productId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_productId).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  this->m_bundleRelationship = param_1->m_bundleRelationship;
-  uVar7 = *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  uVar8 = *(undefined8 *)&param_1->m_userContext;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+  this->m_bundleRelationship = __that->m_bundleRelationship;
+  uVar7 = *(undefined8 *)&(__that->m_userContext).field_0x8;
+  uVar8 = *(undefined8 *)&__that->m_userContext;
+  *(undefined8 *)&__that->m_userContext = 0;
+  *(undefined8 *)&(__that->m_userContext).field_0x8 = 0;
   *(undefined8 *)&this->m_userContext = uVar8;
   plVar9 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar7;
@@ -20607,10 +20603,10 @@ xbox::services::marketplace::browse_catalog_result::operator=
       }
     }
   }
-  uVar7 = *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  uVar8 = *(undefined8 *)&param_1->m_xboxLiveContextSettings;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+  uVar7 = *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
+  uVar8 = *(undefined8 *)&__that->m_xboxLiveContextSettings;
+  *(undefined8 *)&__that->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = uVar8;
   plVar9 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar7;
@@ -20632,10 +20628,10 @@ xbox::services::marketplace::browse_catalog_result::operator=
       }
     }
   }
-  uVar7 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  uVar8 = *(undefined8 *)&param_1->m_appConfig;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
+  uVar7 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
+  uVar8 = *(undefined8 *)&__that->m_appConfig;
+  *(undefined8 *)&__that->m_appConfig = 0;
+  *(undefined8 *)&(__that->m_appConfig).field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = uVar8;
   plVar9 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar7;
@@ -20657,37 +20653,37 @@ xbox::services::marketplace::browse_catalog_result::operator=
       }
     }
   }
-  pvVar5 = &param_1->m_items;
+  pvVar5 = &__that->m_items;
   this_00 = &this->m_items;
   if (this_00 != pvVar5) {
     std::
     vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
     ::_Tidy(this_00);
     *(undefined8 *)this_00 = *(undefined8 *)pvVar5;
-    *(undefined8 *)&(this->m_items).field_0x8 = *(undefined8 *)&(param_1->m_items).field_0x8;
-    *(undefined8 *)&(this->m_items).field_0x10 = *(undefined8 *)&(param_1->m_items).field_0x10;
+    *(undefined8 *)&(this->m_items).field_0x8 = *(undefined8 *)&(__that->m_items).field_0x8;
+    *(undefined8 *)&(this->m_items).field_0x10 = *(undefined8 *)&(__that->m_items).field_0x10;
     *(undefined8 *)pvVar5 = 0;
-    *(undefined8 *)&(param_1->m_items).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_items).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_items).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_items).field_0x10 = 0;
   }
-  pbVar1 = &param_1->m_continuationToken;
+  pbVar1 = &__that->m_continuationToken;
   pbVar2 = &this->m_continuationToken;
-  this->m_totalCount = param_1->m_totalCount;
+  this->m_totalCount = __that->m_totalCount;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar7 = *(undefined8 *)&(param_1->m_continuationToken).field_0x8;
-    uVar8 = *(undefined8 *)&(param_1->m_continuationToken).field_0x10;
-    uVar10 = *(undefined8 *)&(param_1->m_continuationToken).field_0x18;
+    uVar7 = *(undefined8 *)&(__that->m_continuationToken).field_0x8;
+    uVar8 = *(undefined8 *)&(__that->m_continuationToken).field_0x10;
+    uVar10 = *(undefined8 *)&(__that->m_continuationToken).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_continuationToken).field_0x8 = uVar7;
     *(undefined8 *)&(this->m_continuationToken).field_0x10 = uVar8;
     *(undefined8 *)&(this->m_continuationToken).field_0x18 = uVar10;
-    *(undefined8 *)&(param_1->m_continuationToken).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_continuationToken).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_continuationToken).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_continuationToken).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  this->m_isBundleRelated = param_1->m_isBundleRelated;
+  this->m_isBundleRelated = __that->m_isBundleRelated;
   return this;
 }
 
@@ -20696,7 +20692,7 @@ xbox::services::marketplace::browse_catalog_result::operator=
 
 browse_catalog_result * __thiscall
 xbox::services::marketplace::browse_catalog_result::operator=
-          (browse_catalog_result *this,browse_catalog_result *param_1)
+          (browse_catalog_result *this,browse_catalog_result *__that)
 
 {
   int *piVar1;
@@ -20705,41 +20701,41 @@ xbox::services::marketplace::browse_catalog_result::operator=
   longlong lVar4;
   longlong *plVar5;
   undefined8 uVar6;
-  browse_catalog_result *pbVar7;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
+  browse_catalog_result *_Ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
   forward_iterator_tag local_res8;
   
-  if (this != param_1) {
-    pbVar7 = param_1;
-    if (7 < *(ulonglong *)&(param_1->m_parentId).field_0x18) {
-      pbVar7 = *(browse_catalog_result **)&param_1->m_parentId;
+  if (this != __that) {
+    _Ptr = __that;
+    if (7 < *(ulonglong *)&(__that->m_parentId).field_0x18) {
+      _Ptr = *(browse_catalog_result **)&__that->m_parentId;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_parentId,(wchar_t *)pbVar7,*(ulong64 *)&(param_1->m_parentId).field_0x10);
+              (&this->m_parentId,(wchar_t *)_Ptr,*(ulong64 *)&(__that->m_parentId).field_0x10);
   }
-  pbVar8 = &param_1->m_productId;
-  this->m_parentMediaItemType = param_1->m_parentMediaItemType;
-  this->m_childMediaItemType = param_1->m_childMediaItemType;
-  this->m_orderBy = param_1->m_orderBy;
-  this->m_skipItems = param_1->m_skipItems;
-  if (&this->m_productId != pbVar8) {
-    if (7 < *(ulonglong *)&(param_1->m_productId).field_0x18) {
-      pbVar8 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar8;
+  pbVar7 = &__that->m_productId;
+  this->m_parentMediaItemType = __that->m_parentMediaItemType;
+  this->m_childMediaItemType = __that->m_childMediaItemType;
+  this->m_orderBy = __that->m_orderBy;
+  this->m_skipItems = __that->m_skipItems;
+  if (&this->m_productId != pbVar7) {
+    if (7 < *(ulonglong *)&(__that->m_productId).field_0x18) {
+      pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar7;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_productId,(wchar_t *)pbVar8,*(ulong64 *)&(param_1->m_productId).field_0x10);
+              (&this->m_productId,(wchar_t *)pbVar7,*(ulong64 *)&(__that->m_productId).field_0x10);
   }
-  this->m_bundleRelationship = param_1->m_bundleRelationship;
-  lVar4 = *(longlong *)&(param_1->m_userContext).field_0x8;
+  this->m_bundleRelationship = __that->m_bundleRelationship;
+  lVar4 = *(longlong *)&(__that->m_userContext).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_userContext).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_userContext).field_0x8;
   }
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)&__that->m_userContext;
   plVar5 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -20760,17 +20756,17 @@ xbox::services::marketplace::browse_catalog_result::operator=
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_xboxLiveContextSettings).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
   }
   *(undefined8 *)&this->m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&__that->m_xboxLiveContextSettings;
   plVar5 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -20791,16 +20787,16 @@ xbox::services::marketplace::browse_catalog_result::operator=
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_appConfig).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_appConfig).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
   }
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&__that->m_appConfig;
   plVar5 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -20821,24 +20817,24 @@ xbox::services::marketplace::browse_catalog_result::operator=
       }
     }
   }
-  if (&this->m_items != &param_1->m_items) {
+  if (&this->m_items != &__that->m_items) {
     std::
     vector<xbox::services::marketplace::catalog_item,std::allocator<xbox::services::marketplace::catalog_item>_>
     ::_Assign_range<xbox::services::marketplace::catalog_item_*>
-              (&this->m_items,*(catalog_item **)&param_1->m_items,
-               *(catalog_item **)&(param_1->m_items).field_0x8,local_res8);
+              (&this->m_items,*(catalog_item **)&__that->m_items,
+               *(catalog_item **)&(__that->m_items).field_0x8,local_res8);
   }
-  pbVar8 = &param_1->m_continuationToken;
-  this->m_totalCount = param_1->m_totalCount;
-  if (&this->m_continuationToken != pbVar8) {
-    if (7 < *(ulonglong *)&(param_1->m_continuationToken).field_0x18) {
-      pbVar8 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar8;
+  pbVar7 = &__that->m_continuationToken;
+  this->m_totalCount = __that->m_totalCount;
+  if (&this->m_continuationToken != pbVar7) {
+    if (7 < *(ulonglong *)&(__that->m_continuationToken).field_0x18) {
+      pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar7;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_continuationToken,(wchar_t *)pbVar8,
-               *(ulong64 *)&(param_1->m_continuationToken).field_0x10);
+              (&this->m_continuationToken,(wchar_t *)pbVar7,
+               *(ulong64 *)&(__that->m_continuationToken).field_0x10);
   }
-  this->m_isBundleRelated = param_1->m_isBundleRelated;
+  this->m_isBundleRelated = __that->m_isBundleRelated;
   return this;
 }
 
@@ -20847,7 +20843,7 @@ xbox::services::marketplace::browse_catalog_result::operator=
 
 catalog_item_details * __thiscall
 xbox::services::marketplace::catalog_item_details::operator=
-          (catalog_item_details *this,catalog_item_details *param_1)
+          (catalog_item_details *this,catalog_item_details *__that)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
@@ -20864,118 +20860,118 @@ xbox::services::marketplace::catalog_item_details::operator=
   undefined8 uVar6;
   undefined8 uVar7;
   
-  if (this != param_1) {
+  if (this != __that) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (&this->m_id);
-    uVar5 = *(undefined8 *)&(param_1->m_id).field_0x8;
-    uVar6 = *(undefined8 *)&(param_1->m_id).field_0x10;
-    uVar7 = *(undefined8 *)&(param_1->m_id).field_0x18;
-    *(undefined8 *)&this->m_id = *(undefined8 *)&param_1->m_id;
+    uVar5 = *(undefined8 *)&(__that->m_id).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_id).field_0x10;
+    uVar7 = *(undefined8 *)&(__that->m_id).field_0x18;
+    *(undefined8 *)&this->m_id = *(undefined8 *)&__that->m_id;
     *(undefined8 *)&(this->m_id).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_id).field_0x10 = uVar6;
     *(undefined8 *)&(this->m_id).field_0x18 = uVar7;
-    *(undefined8 *)&(param_1->m_id).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_id).field_0x18 = 7;
-    *(undefined2 *)&param_1->m_id = 0;
+    *(undefined8 *)&(__that->m_id).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_id).field_0x18 = 7;
+    *(undefined2 *)&__that->m_id = 0;
   }
-  pbVar1 = &param_1->m_name;
+  pbVar1 = &__that->m_name;
   pbVar2 = &this->m_name;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar5 = *(undefined8 *)&(param_1->m_name).field_0x8;
-    uVar6 = *(undefined8 *)&(param_1->m_name).field_0x10;
-    uVar7 = *(undefined8 *)&(param_1->m_name).field_0x18;
+    uVar5 = *(undefined8 *)&(__that->m_name).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_name).field_0x10;
+    uVar7 = *(undefined8 *)&(__that->m_name).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_name).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_name).field_0x10 = uVar6;
     *(undefined8 *)&(this->m_name).field_0x18 = uVar7;
-    *(undefined8 *)&(param_1->m_name).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_name).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_name).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_name).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_reducedName;
+  pbVar1 = &__that->m_reducedName;
   pbVar2 = &this->m_reducedName;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar5 = *(undefined8 *)&(param_1->m_reducedName).field_0x8;
-    uVar6 = *(undefined8 *)&(param_1->m_reducedName).field_0x10;
-    uVar7 = *(undefined8 *)&(param_1->m_reducedName).field_0x18;
+    uVar5 = *(undefined8 *)&(__that->m_reducedName).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_reducedName).field_0x10;
+    uVar7 = *(undefined8 *)&(__that->m_reducedName).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_reducedName).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_reducedName).field_0x10 = uVar6;
     *(undefined8 *)&(this->m_reducedName).field_0x18 = uVar7;
-    *(undefined8 *)&(param_1->m_reducedName).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_reducedName).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_reducedName).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_reducedName).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_description;
+  pbVar1 = &__that->m_description;
   pbVar2 = &this->m_description;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar5 = *(undefined8 *)&(param_1->m_description).field_0x8;
-    uVar6 = *(undefined8 *)&(param_1->m_description).field_0x10;
-    uVar7 = *(undefined8 *)&(param_1->m_description).field_0x18;
+    uVar5 = *(undefined8 *)&(__that->m_description).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_description).field_0x10;
+    uVar7 = *(undefined8 *)&(__that->m_description).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_description).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_description).field_0x10 = uVar6;
     *(undefined8 *)&(this->m_description).field_0x18 = uVar7;
-    *(undefined8 *)&(param_1->m_description).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_description).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_description).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_description).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_productId;
-  this->m_titleId = param_1->m_titleId;
+  pbVar1 = &__that->m_productId;
+  this->m_titleId = __that->m_titleId;
   pbVar2 = &this->m_productId;
-  (this->m_releaseDate).m_interval = (param_1->m_releaseDate).m_interval;
+  (this->m_releaseDate).m_interval = (__that->m_releaseDate).m_interval;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar5 = *(undefined8 *)&(param_1->m_productId).field_0x8;
-    uVar6 = *(undefined8 *)&(param_1->m_productId).field_0x10;
-    uVar7 = *(undefined8 *)&(param_1->m_productId).field_0x18;
+    uVar5 = *(undefined8 *)&(__that->m_productId).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_productId).field_0x10;
+    uVar7 = *(undefined8 *)&(__that->m_productId).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_productId).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_productId).field_0x10 = uVar6;
     *(undefined8 *)&(this->m_productId).field_0x18 = uVar7;
-    *(undefined8 *)&(param_1->m_productId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_productId).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_productId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_productId).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_sandboxId;
+  pbVar1 = &__that->m_sandboxId;
   pbVar2 = &this->m_sandboxId;
   if (pbVar2 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar2);
-    uVar5 = *(undefined8 *)&(param_1->m_sandboxId).field_0x8;
-    uVar6 = *(undefined8 *)&(param_1->m_sandboxId).field_0x10;
-    uVar7 = *(undefined8 *)&(param_1->m_sandboxId).field_0x18;
+    uVar5 = *(undefined8 *)&(__that->m_sandboxId).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_sandboxId).field_0x10;
+    uVar7 = *(undefined8 *)&(__that->m_sandboxId).field_0x18;
     *(undefined8 *)pbVar2 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_sandboxId).field_0x8 = uVar5;
     *(undefined8 *)&(this->m_sandboxId).field_0x10 = uVar6;
     *(undefined8 *)&(this->m_sandboxId).field_0x18 = uVar7;
-    *(undefined8 *)&(param_1->m_sandboxId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_sandboxId).field_0x18 = 7;
+    *(undefined8 *)&(__that->m_sandboxId).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_sandboxId).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pvVar3 = &param_1->m_images;
-  this->m_isBundle = param_1->m_isBundle;
+  pvVar3 = &__that->m_images;
+  this->m_isBundle = __that->m_isBundle;
   this_00 = &this->m_images;
-  this->m_isPartOfAnyBundle = param_1->m_isPartOfAnyBundle;
+  this->m_isPartOfAnyBundle = __that->m_isPartOfAnyBundle;
   if (this_00 != pvVar3) {
     std::
     vector<xbox::services::marketplace::catalog_item_image,std::allocator<xbox::services::marketplace::catalog_item_image>_>
     ::_Tidy(this_00);
     *(undefined8 *)this_00 = *(undefined8 *)pvVar3;
-    *(undefined8 *)&(this->m_images).field_0x8 = *(undefined8 *)&(param_1->m_images).field_0x8;
-    *(undefined8 *)&(this->m_images).field_0x10 = *(undefined8 *)&(param_1->m_images).field_0x10;
+    *(undefined8 *)&(this->m_images).field_0x8 = *(undefined8 *)&(__that->m_images).field_0x8;
+    *(undefined8 *)&(this->m_images).field_0x10 = *(undefined8 *)&(__that->m_images).field_0x10;
     *(undefined8 *)pvVar3 = 0;
-    *(undefined8 *)&(param_1->m_images).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_images).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_images).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_images).field_0x10 = 0;
   }
-  pvVar4 = &param_1->m_availabilities;
+  pvVar4 = &__that->m_availabilities;
   this_01 = &this->m_availabilities;
   if (this_01 != pvVar4) {
     std::
@@ -20983,14 +20979,14 @@ xbox::services::marketplace::catalog_item_details::operator=
     ::_Tidy(this_01);
     *(undefined8 *)this_01 = *(undefined8 *)pvVar4;
     *(undefined8 *)&(this->m_availabilities).field_0x8 =
-         *(undefined8 *)&(param_1->m_availabilities).field_0x8;
+         *(undefined8 *)&(__that->m_availabilities).field_0x8;
     *(undefined8 *)&(this->m_availabilities).field_0x10 =
-         *(undefined8 *)&(param_1->m_availabilities).field_0x10;
+         *(undefined8 *)&(__that->m_availabilities).field_0x10;
     *(undefined8 *)pvVar4 = 0;
-    *(undefined8 *)&(param_1->m_availabilities).field_0x8 = 0;
-    *(undefined8 *)&(param_1->m_availabilities).field_0x10 = 0;
+    *(undefined8 *)&(__that->m_availabilities).field_0x8 = 0;
+    *(undefined8 *)&(__that->m_availabilities).field_0x10 = 0;
   }
-  this->m_mediaItemType = param_1->m_mediaItemType;
+  this->m_mediaItemType = __that->m_mediaItemType;
   return this;
 }
 
@@ -21611,7 +21607,7 @@ Windows::Media::ContentRestrictions::IRatedContentRestrictions::GetBrowsePolicyA
 
 {
   IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
@@ -21620,9 +21616,9 @@ Windows::Media::ContentRestrictions::IRatedContentRestrictions::GetBrowsePolicyA
   local_res8[0] =
        (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)
        0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__> *)
         0x0) {
@@ -21636,7 +21632,7 @@ Windows::Media::ContentRestrictions::IRatedContentRestrictions::GetBrowsePolicyA
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -21650,15 +21646,15 @@ IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePo
 
 {
   ContentRestrictionsBrowsePolicy *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   ContentRestrictionsBrowsePolicy *local_res8 [4];
   
   local_res8[0] = (ContentRestrictionsBrowsePolicy *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ContentRestrictionsBrowsePolicy *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -21668,7 +21664,7 @@ IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePo
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -21679,10 +21675,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
          *this,IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^___ptr64>
@@ -21692,10 +21688,10 @@ AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestr
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -21709,17 +21705,17 @@ AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestr
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -21776,7 +21772,7 @@ std::
 _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
            *this,task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   int *piVar1;
@@ -21787,10 +21783,10 @@ _Func_impl_no_alloc<<lambda_2d516b83e52bc3dd0cf2a2bea79511c6>,void,Concurrency::
   longlong *plVar6;
   xbox_live_result<xbox::services::marketplace::browse_catalog_result> local_110;
   
-  lVar3 = *(longlong *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  lVar3 = *(longlong *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (*(int *)(lVar3 + 8) == 3) {
     xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>::
     xbox_live_result<xbox::services::marketplace::browse_catalog_result>
@@ -21842,7 +21838,7 @@ std::
 _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Concurrency::task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>_>
            *this,task<xbox::services::xbox_live_result<xbox::services::marketplace::browse_catalog_result>_>
-                 *param_1)
+                 *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -21856,10 +21852,10 @@ _Func_impl_no_alloc<<lambda_344ce82dce7dcb6a3f5377953576160b>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -22141,7 +22137,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -22161,7 +22157,7 @@ AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestr
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -22221,14 +22217,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Media.ContentRestrictions.ContentRestrictionsBrowsePolicy>"
-                     ,0x76,param_1);
+                     ,0x76,__param0);
   return lVar1;
 }
 
@@ -22290,10 +22286,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -22353,7 +22349,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -22372,32 +22368,32 @@ AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestr
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x72ae1a16 &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x54e7c705)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == 0x5fcc4b1 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == 0x777ae0a0)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x72ae1a16 &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x54e7c705)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == 0x5fcc4b1 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == 0x777ae0a0)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -22413,7 +22409,7 @@ AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestr
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -22571,10 +22567,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVContentRestrictionsBrowsePolicy_ContentRestrictions_Media_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAVContentRestrictionsBrowsePolicy_ContentRestrictions_Media_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAVContentRestrictionsBrowsePolicy_ContentRestrictions_Media_Windows___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       Windows::Foundation::
@@ -22583,10 +22579,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAVContentRestrict
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -22630,9 +22626,9 @@ Windows::Media::ContentRestrictions::IContentRestrictionsBrowsePolicy::Geographi
 String * __cdecl Windows::Xbox::ApplicationModel::Store::Configuration::MarketplaceId::get(void)
 
 {
-  long lVar1;
-  int iVar2;
-  String *pSVar3;
+  long __hrArg;
+  int iVar1;
+  String *pSVar2;
   longlong local_res8;
   longlong *local_res10;
   String *local_res18;
@@ -22651,24 +22647,24 @@ String * __cdecl Windows::Xbox::ApplicationModel::Store::Configuration::Marketpl
   local_30.__j = '\x1e';
   local_30.__k = '\x0f';
   local_res10 = (longlong *)0x0;
-  lVar1 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.ApplicationModel.Store.Configuration",&local_30,&local_res10);
-  if (lVar1 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.ApplicationModel.Store.Configuration",&local_30,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = 0;
-  iVar2 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
-  if (iVar2 < 0) {
+  iVar1 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
+  if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(iVar1);
   }
-  pSVar3 = (String *)0x0;
+  pSVar2 = (String *)0x0;
   if ((local_res8 != 0) &&
-     (iVar2 = __Platform_WindowsDuplicateString(local_res8,&local_res18), pSVar3 = local_res18,
-     iVar2 < 0)) {
+     (iVar1 = __Platform_WindowsDuplicateString(local_res8,&local_res18), pSVar2 = local_res18,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_res8);
   local_res20 = 0;
@@ -22678,7 +22674,7 @@ String * __cdecl Windows::Xbox::ApplicationModel::Store::Configuration::Marketpl
   if (local_res10 != (longlong *)0x0) {
     (**(code **)(*local_res10 + 0x10))();
   }
-  return pSVar3;
+  return pSVar2;
 }
 
 
@@ -22721,15 +22717,15 @@ Windows::Media::ContentRestrictions::IContentRestrictionsBrowsePolicy::MaxBrowsa
 
 {
   IBox<unsigned_int> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IBox<unsigned_int> *local_res8 [4];
   
   local_res8[0] = (IBox<unsigned_int> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IBox<unsigned_int> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22739,7 +22735,7 @@ Windows::Media::ContentRestrictions::IContentRestrictionsBrowsePolicy::MaxBrowsa
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22751,15 +22747,15 @@ Windows::Media::ContentRestrictions::IContentRestrictionsBrowsePolicy::Preferred
 
 {
   IBox<unsigned_int> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IBox<unsigned_int> *local_res8 [4];
   
   local_res8[0] = (IBox<unsigned_int> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IBox<unsigned_int> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -22769,7 +22765,7 @@ Windows::Media::ContentRestrictions::IContentRestrictionsBrowsePolicy::Preferred
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22778,15 +22774,15 @@ Windows::Media::ContentRestrictions::IContentRestrictionsBrowsePolicy::Preferred
 uint __thiscall Platform::IBox<unsigned_int>::Value::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -22797,17 +22793,17 @@ Windows::Foundation::
 IAsyncOperation<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy_^>::Completed::
 set(void *this,
    AsyncOperationCompletedHandler<Windows::Media::ContentRestrictions::ContentRestrictionsBrowsePolicy__>
-   *param_1)
+   *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -29867,8 +29863,8 @@ BROWSE_CATALOG_CONTRACT_HEADER_VALUE__(void)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   
   if (7 < (ulonglong)
           xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE._24_8_)
@@ -29877,19 +29873,19 @@ BROWSE_CATALOG_CONTRACT_HEADER_VALUE__(void)
                               BROWSE_CATALOG_CONTRACT_HEADER_VALUE._2_6_,
                               xbox::services::marketplace::catalog_service::
                               BROWSE_CATALOG_CONTRACT_HEADER_VALUE._0_2_);
-    uVar3 = xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE.
-            _24_8_ * 2 + 2;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE.
-              _24_8_ * 2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE._24_8_
+           * 2 + 2;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE.
+             _24_8_ * 2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
   xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE._16_8_ = 0;
   xbox::services::marketplace::catalog_service::BROWSE_CATALOG_CONTRACT_HEADER_VALUE._24_8_ = 7;

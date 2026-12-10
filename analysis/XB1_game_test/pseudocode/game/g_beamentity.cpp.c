@@ -17,20 +17,20 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl G_BeamEntity_GetLinkedBeamEntity(gentity_s *param_1)
+gentity_s * __cdecl G_BeamEntity_GetLinkedBeamEntity(gentity_s *owner)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(owner)","%s");
   }
-  iVar1 = EntHandle::isDefined(&param_1->linkedBeamEnt);
+  iVar1 = EntHandle::isDefined(&owner->linkedBeamEnt);
   if (iVar1 != 0) {
-    pgVar2 = EntHandle::ent(&param_1->linkedBeamEnt);
+    pgVar2 = EntHandle::ent(&owner->linkedBeamEnt);
     if ((pgVar2->s).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x14,
@@ -73,37 +73,36 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl G_BeamEntity_ScriptSpawn(gentity_s *param_1,scr_string_t param_2,int param_3)
+gentity_s * __cdecl G_BeamEntity_ScriptSpawn(gentity_s *owner,scr_string_t ownerTag,int fxId)
 
 {
   bool bVar1;
   short sVar2;
-  char *pcVar3;
-  gentity_s *pgVar4;
+  char *clientTagName;
+  gentity_s *gEnt;
   uint local_res20 [2];
   
   local_res20[0] = 0;
-  pcVar3 = SL_ConvertToString(param_2);
-  bVar1 = NetConstStrings_GetClientTagIndex(pcVar3,local_res20);
+  clientTagName = SL_ConvertToString(ownerTag);
+  bVar1 = NetConstStrings_GetClientTagIndex(clientTagName,local_res20);
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e1b250);
   }
-  pgVar4 = G_Utils_SpawnEntity();
-  *(undefined4 *)&(pgVar4->s).lerp.pos = 0;
-  (pgVar4->s).eType = ET_BEAM;
-  (pgVar4->s).lerp.pos.trTime = 0;
-  (pgVar4->s).lerp.pos.trDuration = 0;
-  *(undefined8 *)&(pgVar4->s).lerp.pos.trDelta = 0;
-  (pgVar4->s).lerp.pos.trDelta.v[2] = 0.0;
-  Trajectory_SetTrBase(&(pgVar4->s).lerp.pos,&vec3_origin);
-  SV_LinkEntity(pgVar4);
-  (pgVar4->s).lerp.u.anonymous.data[0] = 1;
-  sVar2 = G_GetEntityIndex(param_1);
-  (pgVar4->s).otherEntityNum = sVar2;
-  LerpEntityStateBeamScript::SetEntityClientTagIndex(&(pgVar4->s).lerp.u.beam.script,local_res20[0])
-  ;
-  LerpEntityStateBeamScript::SetFXId(&(pgVar4->s).lerp.u.beam.script,param_3);
-  return pgVar4;
+  gEnt = G_Utils_SpawnEntity();
+  *(undefined4 *)&(gEnt->s).lerp.pos = 0;
+  (gEnt->s).eType = ET_BEAM;
+  (gEnt->s).lerp.pos.trTime = 0;
+  (gEnt->s).lerp.pos.trDuration = 0;
+  *(undefined8 *)&(gEnt->s).lerp.pos.trDelta = 0;
+  (gEnt->s).lerp.pos.trDelta.v[2] = 0.0;
+  Trajectory_SetTrBase(&(gEnt->s).lerp.pos,&vec3_origin);
+  SV_LinkEntity(gEnt);
+  (gEnt->s).lerp.u.anonymous.data[0] = 1;
+  sVar2 = G_GetEntityIndex(owner);
+  (gEnt->s).otherEntityNum = sVar2;
+  LerpEntityStateBeamScript::SetEntityClientTagIndex(&(gEnt->s).lerp.u.beam.script,local_res20[0]);
+  LerpEntityStateBeamScript::SetFXId(&(gEnt->s).lerp.u.beam.script,fxId);
+  return gEnt;
 }
 
 
@@ -124,7 +123,7 @@ gentity_s * __cdecl G_BeamEntity_ScriptSpawn(gentity_s *param_1,scr_string_t par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-gentity_s * __cdecl G_BeamEntity_WeaponSpawn(gentity_s *param_1,Weapon *param_2)
+gentity_s * __cdecl G_BeamEntity_WeaponSpawn(gentity_s *owner,Weapon *weapon)
 
 {
   short sVar1;
@@ -132,17 +131,17 @@ gentity_s * __cdecl G_BeamEntity_WeaponSpawn(gentity_s *param_1,Weapon *param_2)
   gentity_s *pgVar3;
   GWeaponMap *pGVar4;
   
-  if (param_2->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(weapon.weaponIdx != 0)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(owner)","%s");
   }
-  iVar2 = EntHandle::isDefined(&param_1->linkedBeamEnt);
+  iVar2 = EntHandle::isDefined(&owner->linkedBeamEnt);
   if (iVar2 == 0) {
     pgVar3 = G_Utils_SpawnEntity();
     *(undefined4 *)&(pgVar3->s).lerp.pos = 1;
@@ -160,14 +159,14 @@ gentity_s * __cdecl G_BeamEntity_WeaponSpawn(gentity_s *param_1,Weapon *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1bf,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    (**(code **)(pGVar4->_padding_ + 0x10))(pGVar4,&(pgVar3->s).weaponHandle,param_2);
-    EntHandle::setEnt(&pgVar3->parent,param_1);
-    sVar1 = G_GetEntityIndex(param_1);
+    (**(code **)(pGVar4->_padding_ + 0x10))(pGVar4,&(pgVar3->s).weaponHandle,weapon);
+    EntHandle::setEnt(&pgVar3->parent,owner);
+    sVar1 = G_GetEntityIndex(owner);
     (pgVar3->s).otherEntityNum = sVar1;
-    EntHandle::setEnt(&param_1->linkedBeamEnt,pgVar3);
+    EntHandle::setEnt(&owner->linkedBeamEnt,pgVar3);
     return pgVar3;
   }
-  pgVar3 = EntHandle::ent(&param_1->linkedBeamEnt);
+  pgVar3 = EntHandle::ent(&owner->linkedBeamEnt);
   if ((pgVar3->s).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x14,
@@ -199,7 +198,7 @@ gentity_s * __cdecl G_BeamEntity_WeaponSpawn(gentity_s *param_1,Weapon *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_BeamEntity_Destroy(gentity_s *param_1)
+void __cdecl G_BeamEntity_Destroy(gentity_s *beamEnt)
 
 {
   bool bVar1;
@@ -208,27 +207,27 @@ void __cdecl G_BeamEntity_Destroy(gentity_s *param_1)
   longlong lVar4;
   float *pfVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (beamEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  if ((param_1->s).eType != ET_BEAM) {
+  if ((beamEnt->s).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(beamEnt->s.eType == ET_BEAM)","%s");
   }
-  iVar2 = EntHandle::isDefined(&param_1->parent);
+  iVar2 = EntHandle::isDefined(&beamEnt->parent);
   if (iVar2 != 0) {
-    pgVar3 = EntHandle::ent(&param_1->parent);
+    pgVar3 = EntHandle::ent(&beamEnt->parent);
     EntHandle::setEnt(&pgVar3->linkedBeamEnt,(gentity_s *)0x0);
   }
-  if ((param_1->s).eType != ET_BEAM) {
+  if ((beamEnt->s).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"(beamEnt->s.eType == ET_BEAM)","%s");
   }
-  pfVar5 = (float *)&(param_1->s).lerp.u.primaryLight.packedColorB_Fov;
+  pfVar5 = (float *)&(beamEnt->s).lerp.u.primaryLight.packedColorB_Fov;
   lVar4 = 7;
   do {
     *pfVar5 = (float)((uint)*pfVar5 | 0x7ff);
@@ -262,7 +261,7 @@ void __cdecl G_BeamEntity_Destroy(gentity_s *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000140cb8318. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,param_1);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,beamEnt);
   return;
 }
 
@@ -296,35 +295,35 @@ void __cdecl G_BeamEntity_Destroy(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_BeamEntity_Update(gentity_s *param_1)
+void __cdecl G_BeamEntity_Update(gentity_s *beamEnt)
 
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  scrContext_t *psVar4;
-  Weapon *pWVar5;
-  playerState_s *ppVar6;
-  GWeaponMap *pGVar7;
-  float *pfVar8;
-  longlong lVar9;
-  uint uVar10;
+  gentity_s *entity;
+  scrContext_t *scrContext;
+  Weapon *pWVar3;
+  playerState_s *ppVar4;
+  GWeaponMap *pGVar5;
+  float *pfVar6;
+  longlong lVar7;
+  uint uVar8;
   undefined1 auStackY_a8 [32];
   Weapon local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (beamEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  if ((param_1->s).eType != ET_BEAM) {
+  if ((beamEnt->s).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(beamEnt->s.eType == ET_BEAM)","%s");
   }
-  if ((param_1->s).lerp.u.anonymous.data[0] == 0) {
+  if ((beamEnt->s).lerp.u.anonymous.data[0] == 0) {
     local_78.weaponIdx = 0;
     local_78.stickerIndices[0] = 0;
     local_78.stickerIndices[1] = 0;
@@ -378,105 +377,105 @@ void __cdecl G_BeamEntity_Update(gentity_s *param_1)
     local_78.weaponLootId = '\0';
     local_78.scopeVariation = '\0';
     local_78.visualAttachmentHighAddr = '\0';
-    iVar2 = EntHandle::isDefined(&param_1->parent);
-    if (((iVar2 != 0) && (pgVar3 = EntHandle::ent(&param_1->parent), pgVar3 != (gentity_s *)0x0)) &&
-       ((pgVar3->s).eType != ET_ACTOR_CORPSE)) {
-      if (pgVar3->actor == (actor_s *)0x0) {
-        if ((pgVar3->client == (gclient_s *)0x0) && (pgVar3->agent == (gagent_s *)0x0))
+    iVar2 = EntHandle::isDefined(&beamEnt->parent);
+    if (((iVar2 != 0) && (entity = EntHandle::ent(&beamEnt->parent), entity != (gentity_s *)0x0)) &&
+       ((entity->s).eType != ET_ACTOR_CORPSE)) {
+      if (entity->actor == (actor_s *)0x0) {
+        if ((entity->client == (gclient_s *)0x0) && (entity->agent == (gagent_s *)0x0))
         goto LAB_140cb8919;
-        ppVar6 = G_GetEntityPlayerStateConst(pgVar3);
-        if (ppVar6 == (playerState_s *)0x0) {
+        ppVar4 = G_GetEntityPlayerStateConst(entity);
+        if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x83,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        pGVar7 = GWeaponMap::GetInstance();
-        if (pGVar7 == (GWeaponMap *)0x0) {
+        pGVar5 = GWeaponMap::GetInstance();
+        if (pGVar5 == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (ppVar6 == (playerState_s *)0x0) {
+        if (ppVar4 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        pWVar5 = BgWeaponMap::GetWeapon
-                           ((BgWeaponMap *)pGVar7,
-                            (BgWeaponHandle)(ppVar6->weapCommon).weaponHandle.m_mapEntryId);
+        pWVar3 = BgWeaponMap::GetWeapon
+                           ((BgWeaponMap *)pGVar5,
+                            (BgWeaponHandle)(ppVar4->weapCommon).weaponHandle.m_mapEntryId);
       }
       else {
-        psVar4 = ScriptContext_Server();
-        pWVar5 = GScr_Weapon_GetWeapon(psVar4,(scr_weapon_t)pgVar3->actor->_padding_);
+        scrContext = ScriptContext_Server();
+        pWVar3 = GScr_Weapon_GetWeapon(scrContext,(scr_weapon_t)entity->actor->_padding_);
       }
-      local_78.weaponIdx = pWVar5->weaponIdx;
-      local_78.stickerIndices[0] = pWVar5->stickerIndices[0];
-      local_78.stickerIndices[1] = pWVar5->stickerIndices[1];
-      local_78.stickerIndices[2] = pWVar5->stickerIndices[2];
-      local_78._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-      local_78.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-      local_78._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+      local_78.weaponIdx = pWVar3->weaponIdx;
+      local_78.stickerIndices[0] = pWVar3->stickerIndices[0];
+      local_78.stickerIndices[1] = pWVar3->stickerIndices[1];
+      local_78.stickerIndices[2] = pWVar3->stickerIndices[2];
+      local_78._8_8_ = *(undefined8 *)(pWVar3->stickerIndices + 3);
+      local_78.weaponAttachments._2_8_ = *(undefined8 *)(pWVar3->weaponAttachments + 2);
+      local_78._24_8_ = *(undefined8 *)(pWVar3->weaponAttachments + 10);
       local_78.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar3->attachmentVariationIndices + 5);
       local_78.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar3->attachmentVariationIndices + 0xd);
       local_78.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-      local_78.weaponCamo = pWVar5->weaponCamo;
-      local_78.weaponLootId = pWVar5->weaponLootId;
-      local_78.scopeVariation = pWVar5->scopeVariation;
-      local_78.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
+           *(undefined8 *)(pWVar3->attachmentVariationIndices + 0x15);
+      local_78.weaponCamo = pWVar3->weaponCamo;
+      local_78.weaponLootId = pWVar3->weaponLootId;
+      local_78.scopeVariation = pWVar3->scopeVariation;
+      local_78.visualAttachmentHighAddr = pWVar3->visualAttachmentHighAddr;
       if (local_78.weaponIdx != 0) {
-        pGVar7 = GWeaponMap::GetInstance();
-        if (pGVar7 == (GWeaponMap *)0x0) {
+        pGVar5 = GWeaponMap::GetInstance();
+        if (pGVar5 == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        pWVar5 = BgWeaponMap::GetWeapon
-                           ((BgWeaponMap *)pGVar7,
-                            (BgWeaponHandle)(param_1->s).weaponHandle.m_mapEntryId);
-        iVar2 = memcmp(&local_78,pWVar5,0x3c);
+        pWVar3 = BgWeaponMap::GetWeapon
+                           ((BgWeaponMap *)pGVar5,
+                            (BgWeaponHandle)(beamEnt->s).weaponHandle.m_mapEntryId);
+        iVar2 = memcmp(&local_78,pWVar3,0x3c);
         if (iVar2 == 0) goto LAB_140cb8919;
       }
     }
-    G_BeamEntity_Destroy(param_1);
+    G_BeamEntity_Destroy(beamEnt);
   }
   else {
 LAB_140cb8919:
-    pfVar8 = (float *)&(param_1->s).lerp.u.primaryLight.packedColorB_Fov;
-    lVar9 = 7;
+    pfVar6 = (float *)&(beamEnt->s).lerp.u.primaryLight.packedColorB_Fov;
+    lVar7 = 7;
     do {
-      uVar10 = (uint)*pfVar8 & 0x7ff;
+      uVar8 = (uint)*pfVar6 & 0x7ff;
       if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if (g_entities[uVar10].r.isInUse != g_entityIsInUse[uVar10]) {
+      if (g_entities[uVar8].r.isInUse != g_entityIsInUse[uVar8]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[uVar10] == '\0') {
+      if (g_entityIsInUse[uVar8] == '\0') {
 LAB_140cb8a28:
-        *pfVar8 = (float)((uint)*pfVar8 | 0x7ff);
+        *pfVar6 = (float)((uint)*pfVar6 | 0x7ff);
       }
       else {
-        if (g_entities + uVar10 == (gentity_s *)0x0) {
+        if (g_entities + uVar8 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7d4,
                              ASSERT_TYPE_ASSERT,"(es)","%s");
         }
         bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&g_entities[uVar10].s.lerp,ACTIVE,0x11);
+                ::TestFlagInternal(&g_entities[uVar8].s.lerp,ACTIVE,0x11);
         if (bVar1) goto LAB_140cb8a28;
       }
-      pfVar8 = pfVar8 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      pfVar6 = pfVar6 + 1;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
   return;
 }
@@ -500,7 +499,7 @@ LAB_140cb8a28:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_BeamEntity_ClearTargets(gentity_s *param_1)
+void __cdecl G_BeamEntity_ClearTargets(gentity_s *beamEnt)
 
 {
   bool bVar1;
@@ -508,17 +507,17 @@ void __cdecl G_BeamEntity_ClearTargets(gentity_s *param_1)
   longlong lVar3;
   float *pfVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (beamEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  if ((param_1->s).eType != ET_BEAM) {
+  if ((beamEnt->s).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"(beamEnt->s.eType == ET_BEAM)","%s");
   }
-  pfVar4 = (float *)&(param_1->s).lerp.u.primaryLight.packedColorB_Fov;
+  pfVar4 = (float *)&(beamEnt->s).lerp.u.primaryLight.packedColorB_Fov;
   lVar3 = 7;
   do {
     *pfVar4 = (float)((uint)*pfVar4 | 0x7ff);
@@ -578,29 +577,29 @@ void __cdecl G_BeamEntity_ClearTargets(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_BeamEntity_SetPos(gentity_s *param_1,vec3_t *param_2)
+void __cdecl G_BeamEntity_SetPos(gentity_s *beamEnt,vec3_t *pos)
 
 {
   LerpEntityState *pLVar1;
   int iVar2;
   int iVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (beamEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  iVar3 = level.time - (param_1->c).item[0].ammoCount;
+  iVar3 = level.time - (beamEnt->c).item[0].ammoCount;
   iVar2 = 0;
   if (0 < iVar3) {
     iVar2 = iVar3;
   }
   if (100 < iVar2) {
-    pLVar1 = &(param_1->s).lerp;
+    pLVar1 = &(beamEnt->s).lerp;
     (pLVar1->eFlags).m_flags[0] = (pLVar1->eFlags).m_flags[0] ^ 4;
   }
-  Trajectory_SetTrBase(&(param_1->s).lerp.pos,param_2);
-  (param_1->c).item[0].ammoCount = level.time;
+  Trajectory_SetTrBase(&(beamEnt->s).lerp.pos,pos);
+  (beamEnt->c).item[0].ammoCount = level.time;
   return;
 }
 
@@ -625,36 +624,37 @@ void __cdecl G_BeamEntity_SetPos(gentity_s *param_1,vec3_t *param_2)
 
 void __cdecl
 G_BeamEntity_AddTargetEnt
-          (gentity_s *param_1,gentity_s *param_2,scr_string_t param_3,ConeTargetInfo *param_4)
+          (gentity_s *beamEnt,gentity_s *targetEnt,scr_string_t targetEntTag,
+          ConeTargetInfo *coneTargetInfo)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *clientTagName;
   ConeTargetHitResults *this;
-  vec3_t *pvVar3;
+  vec3_t *pos;
   LerpEntityStateBeamEntBonePair *this_00;
-  int iVar4;
-  longlong lVar5;
+  int iVar2;
+  longlong lVar3;
   uint local_res8 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (beamEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  if ((param_1->s).eType == ET_BEAM) {
-    if (param_2 == (gentity_s *)0x0) {
+  if ((beamEnt->s).eType == ET_BEAM) {
+    if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",200,
                          ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
     }
-    this_00 = (param_1->s).lerp.u.beam.entBonePairs;
-    iVar4 = 0;
-    lVar5 = 0;
+    this_00 = (beamEnt->s).lerp.u.beam.entBonePairs;
+    iVar2 = 0;
+    lVar3 = 0;
     while( true ) {
       local_res8[0] = 0;
-      pcVar2 = SL_ConvertToString(param_3);
-      bVar1 = NetConstStrings_GetClientTagIndex(pcVar2,local_res8);
+      clientTagName = SL_ConvertToString(targetEntTag);
+      bVar1 = NetConstStrings_GetClientTagIndex(clientTagName,local_res8);
       if (!bVar1) {
         Com_PrintError(1,
                        "G_BeamEntity_AddTargetEnt given a client tag that is not in ncsclienttags.txt"
@@ -662,23 +662,23 @@ G_BeamEntity_AddTargetEnt
         return;
       }
       if ((this_00->m_data & 0x7ff) == 0x7ff) break;
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 1;
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 1;
       this_00 = this_00 + 1;
-      if (6 < lVar5) {
+      if (6 < lVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xea,
                            ASSERT_TYPE_ASSERT,"(0)","%s");
       }
     }
-    if ((iVar4 == 0) && (param_4 != (ConeTargetInfo *)0x0)) {
-      this = ConeTargetInfo::GetHitResults(param_4);
-      pvVar3 = &ConeTargetHitResults::GetFirstVisibleHit(this)->tagWorldPos;
-      if (pvVar3 != (vec3_t *)0x0) {
-        G_BeamEntity_SetPos(param_1,pvVar3);
+    if ((iVar2 == 0) && (coneTargetInfo != (ConeTargetInfo *)0x0)) {
+      this = ConeTargetInfo::GetHitResults(coneTargetInfo);
+      pos = &ConeTargetHitResults::GetFirstVisibleHit(this)->tagWorldPos;
+      if (pos != (vec3_t *)0x0) {
+        G_BeamEntity_SetPos(beamEnt,pos);
       }
     }
-    LerpEntityStateBeamEntBonePair::SetEntityNum(this_00,(int)(param_2->s).number);
+    LerpEntityStateBeamEntBonePair::SetEntityNum(this_00,(int)(targetEnt->s).number);
     LerpEntityStateBeamEntBonePair::SetEntityClientTagIndex(this_00,local_res8[0]);
     return;
   }
@@ -707,32 +707,32 @@ G_BeamEntity_AddTargetEnt
 
 void __cdecl
 G_BeamEntity_AddTargetEntForSpaceship
-          (gentity_s *param_1,gentity_s *param_2,scr_string_t param_3,vec3_t *param_4)
+          (gentity_s *beamEnt,gentity_s *targetEnt,scr_string_t targetEntTag,vec3_t *worldPos)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *clientTagName;
   LerpEntityStateBeamEntBonePair *this;
-  longlong lVar3;
+  longlong lVar2;
   uint local_res8 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (beamEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  if ((param_1->s).eType == ET_BEAM) {
-    if (param_2 == (gentity_s *)0x0) {
+  if ((beamEnt->s).eType == ET_BEAM) {
+    if (targetEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0xf2,
                          ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
     }
-    lVar3 = 0;
-    this = (param_1->s).lerp.u.beam.entBonePairs;
+    lVar2 = 0;
+    this = (beamEnt->s).lerp.u.beam.entBonePairs;
     while( true ) {
       local_res8[0] = 0;
-      pcVar2 = SL_ConvertToString(param_3);
-      bVar1 = NetConstStrings_GetClientTagIndex(pcVar2,local_res8);
+      clientTagName = SL_ConvertToString(targetEntTag);
+      bVar1 = NetConstStrings_GetClientTagIndex(clientTagName,local_res8);
       if (!bVar1) {
         Com_PrintError(1,
                        "G_BeamEntity_AddTargetEnt given a client tag that is not in ncsclienttags.txt"
@@ -740,16 +740,16 @@ G_BeamEntity_AddTargetEntForSpaceship
         return;
       }
       if ((this->m_data & 0x7ff) == 0x7ff) break;
-      lVar3 = lVar3 + 1;
+      lVar2 = lVar2 + 1;
       this = this + 1;
-      if (6 < lVar3) {
+      if (6 < lVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_beamentity.cpp",0x10b,
                            ASSERT_TYPE_ASSERT,"(0)","%s");
       }
     }
-    G_BeamEntity_SetPos(param_1,param_4);
-    LerpEntityStateBeamEntBonePair::SetEntityNum(this,(int)(param_2->s).number);
+    G_BeamEntity_SetPos(beamEnt,worldPos);
+    LerpEntityStateBeamEntBonePair::SetEntityNum(this,(int)(targetEnt->s).number);
     LerpEntityStateBeamEntBonePair::SetEntityClientTagIndex(this,local_res8[0]);
     return;
   }
@@ -762,16 +762,16 @@ G_BeamEntity_AddTargetEntForSpaceship
 // 140CB8F90  SetEntityNum  (bgame/bg_entitystate.h:519)
 
 void __thiscall
-LerpEntityStateBeamEntBonePair::SetEntityNum(LerpEntityStateBeamEntBonePair *this,int param_1)
+LerpEntityStateBeamEntBonePair::SetEntityNum(LerpEntityStateBeamEntBonePair *this,int entNum)
 
 {
-  if (0x7ff < param_1) {
+  if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.h",0x208,
                        ASSERT_TYPE_ASSERT,"(entNum < ( 1 << ( 11 ) ))","%s");
   }
   this->m_data = this->m_data & 0xfffff800;
-  this->m_data = this->m_data | param_1 & 0x7ffU;
+  this->m_data = this->m_data | entNum & 0x7ffU;
   return;
 }
 
@@ -781,7 +781,7 @@ LerpEntityStateBeamEntBonePair::SetEntityNum(LerpEntityStateBeamEntBonePair *thi
 
 void __thiscall
 LerpEntityStateBeamEntBonePair::SetEntityClientTagIndex
-          (LerpEntityStateBeamEntBonePair *this,uint param_1)
+          (LerpEntityStateBeamEntBonePair *this,uint clientTagIndex)
 
 {
   bool bVar1;
@@ -800,14 +800,14 @@ LerpEntityStateBeamEntBonePair::SetEntityClientTagIndex
                        ASSERT_TYPE_ASSERT,"(ms_data.m_clientTagBits > 0)","%s");
   }
   uVar2 = 1 << ((byte)BgDynamicLimits::ms_data.m_clientTagBits & 0x1f);
-  if (uVar2 <= param_1) {
+  if (uVar2 <= clientTagIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_entitystate.h",0x21c,
                        ASSERT_TYPE_ASSERT,"( clientTagIndex ) < ( ( 1u << attachBits ) )",
                        "%s < %s\n\t%i, %i");
   }
   uVar2 = uVar2 - 1;
-  this->m_data = ~(uVar2 * 0x800) & this->m_data | (uVar2 & param_1) << 0xb;
+  this->m_data = ~(uVar2 * 0x800) & this->m_data | (uVar2 & clientTagIndex) << 0xb;
   return;
 }
 

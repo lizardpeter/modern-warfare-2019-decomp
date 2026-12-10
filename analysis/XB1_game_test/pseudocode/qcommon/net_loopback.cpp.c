@@ -5,24 +5,24 @@
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __thiscall
-NetLoopback::SendTo(NetLoopback *this,netsrc_t param_1,void *param_2,int param_3,
-                   bdReference<bdAddrHandle> *param_4,NetPingInfo *param_5)
+NetLoopback::SendTo(NetLoopback *this,netsrc_t netId,void *data,int length,
+                   bdReference<bdAddrHandle> *addrHandle,NetPingInfo *info)
 
 {
   bool bVar1;
   PacketStream<NetPacket,1288,32768,0> *this_00;
   ulong64 uVar2;
   
-  this_00 = &GetBuffer(this,param_1)->m_stream;
-  bVar1 = PacketStream<NetPacket,1288,32768,0>::WriteableAt(this_00,this_00->m_writeOffset,param_3);
+  this_00 = &GetBuffer(this,netId)->m_stream;
+  bVar1 = PacketStream<NetPacket,1288,32768,0>::WriteableAt(this_00,this_00->m_writeOffset,length);
   if (!bVar1) {
     Com_PrintError(0x20019,"[NET] Failed to write %d bytes to loopback buffer - free %d/%d\n");
     return -2;
   }
   uVar2 = NetPing::Timestamp();
-  param_5->sockTicks = uVar2;
-  NetBuffer<32768,0>::Write((NetBuffer<32768,0> *)this_00,param_4,(void *)0x0,param_2,param_3);
-  return param_3;
+  info->sockTicks = uVar2;
+  NetBuffer<32768,0>::Write((NetBuffer<32768,0> *)this_00,addrHandle,(void *)0x0,data,length);
+  return length;
 }
 
 
@@ -32,56 +32,56 @@ NetLoopback::SendTo(NetLoopback *this,netsrc_t param_1,void *param_2,int param_3
 
 int __thiscall
 NetLoopback::RecvFrom
-          (NetLoopback *this,netsrc_t param_1,void *param_2,int param_3,
-          bdReference<bdAddrHandle> *param_4,NetPingInfo *param_5)
+          (NetLoopback *this,netsrc_t netId,void *buffer,int size,bdReference<bdAddrHandle> *outFrom
+          ,NetPingInfo *info)
 
 {
   longlong *plVar1;
-  NetPacket *pNVar2;
-  bool bVar3;
-  int iVar4;
+  NetPacket *packet;
+  bool bVar2;
+  int iVar3;
   PacketStream<NetPacket,1288,32768,0> *this_00;
-  ulong64 uVar5;
+  ulong64 uVar4;
   int local_28 [2];
   NetPacket *local_20;
   
-  bVar3 = Sys_IsMainThread();
-  if ((!bVar3) && (bVar3 = Sys_IsServerThread(), !bVar3)) {
+  bVar2 = Sys_IsMainThread();
+  if ((!bVar2) && (bVar2 = Sys_IsServerThread(), !bVar2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_loopback.cpp",0x1f,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread() || Sys_IsServerThread())",
                        "%s\n\tLoopback recv should be called only from client or server thread");
   }
-  this_00 = &GetBuffer(this,param_1)->m_stream;
-  iVar4 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex
+  this_00 = &GetBuffer(this,netId)->m_stream;
+  iVar3 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex
                     (this_00,(NetPacket *)
                              ((this_00->m_buffer).m_data + (this_00->m_readOffset & 0x7fff)));
-  if (this_00->m_readable[iVar4] == '\0') {
+  if (this_00->m_readable[iVar3] == '\0') {
     local_28[0] = -2;
   }
   else {
-    uVar5 = NetPing::Timestamp();
-    param_5->sockTicks = uVar5;
-    pNVar2 = (NetPacket *)((this_00->m_buffer).m_data + (this_00->m_readOffset & 0x7fff));
-    iVar4 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(this_00,pNVar2);
-    if (this_00->m_readable[iVar4] == '\0') {
+    uVar4 = NetPing::Timestamp();
+    info->sockTicks = uVar4;
+    packet = (NetPacket *)((this_00->m_buffer).m_data + (this_00->m_readOffset & 0x7fff));
+    iVar3 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(this_00,packet);
+    if (this_00->m_readable[iVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x95,
                          ASSERT_TYPE_ASSERT,"(IsReadable( packet ))","%s");
     }
-    local_28[0] = pNVar2->size;
-    local_20 = pNVar2;
-    if (param_3 < local_28[0]) {
-      local_28[0] = param_3;
+    local_28[0] = packet->size;
+    local_20 = packet;
+    if (size < local_28[0]) {
+      local_28[0] = size;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_buffer.h",0x5a,
                          ASSERT_TYPE_ASSERT,"(size >= packet->size)","%s");
     }
-    memcpy(param_2,pNVar2 + 1,(longlong)local_28[0]);
-    bdReference<bdAddrHandle>::operator=(param_4,(bdReference<bdAddrHandle> *)pNVar2);
+    memcpy(buffer,packet + 1,(longlong)local_28[0]);
+    bdReference<bdAddrHandle>::operator=(outFrom,(bdReference<bdAddrHandle> *)packet);
     PacketStream<NetPacket,1288,32768,0>::Release(this_00,&local_20,1,local_28);
     LOCK();
-    plVar1 = &param_4->m_ptr->_padding_;
+    plVar1 = &outFrom->m_ptr->_padding_;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
   }
@@ -139,45 +139,45 @@ void __thiscall NetBuffer<32768,0>::Clear(NetBuffer<32768,0> *this)
 
 // 1413E8610  Reserve  (qcommon/net_buffer.h:47)
 
-NetPacket * __thiscall NetBuffer<32768,0>::Reserve(NetBuffer<32768,0> *this,int param_1)
+NetPacket * __thiscall NetBuffer<32768,0>::Reserve(NetBuffer<32768,0> *this,int size)
 
 {
-  uint uVar1;
-  bool bVar2;
-  int iVar3;
-  NetPacket *pNVar4;
+  uint writeOffset;
+  bool bVar1;
+  int iVar2;
+  NetPacket *packet;
   
-  if (param_1 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  uVar1 = (this->m_stream).m_writeOffset;
-  bVar2 = PacketStream<NetPacket,1288,32768,0>::WriteableAt(&this->m_stream,uVar1,param_1);
-  if (!bVar2) {
-    PacketStream<NetPacket,1288,32768,0>::WaitAt(&this->m_stream,uVar1,param_1);
+  writeOffset = (this->m_stream).m_writeOffset;
+  bVar1 = PacketStream<NetPacket,1288,32768,0>::WriteableAt(&this->m_stream,writeOffset,size);
+  if (!bVar1) {
+    PacketStream<NetPacket,1288,32768,0>::WaitAt(&this->m_stream,writeOffset,size);
   }
-  if (0x520 < param_1) {
+  if (0x520 < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_buffer.h",0x4b,
                        ASSERT_TYPE_ASSERT,"(length <= PACKET_SIZE)","%s");
   }
-  pNVar4 = (NetPacket *)((this->m_stream).m_buffer.m_data + (uVar1 & 0x7fff));
-  iVar3 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,pNVar4);
-  if ((this->m_stream).m_readable[iVar3] != '\0') {
-    PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,pNVar4);
+  packet = (NetPacket *)((this->m_stream).m_buffer.m_data + (writeOffset & 0x7fff));
+  iVar2 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
+  if ((this->m_stream).m_readable[iVar2] != '\0') {
+    PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x68,
                        ASSERT_TYPE_ASSERT,"(!IsReadable( packet ))",
                        "%s\n\tExpected not-readable at %u");
   }
-  if (pNVar4 != (NetPacket *)0x0) {
-    (pNVar4->addr).m_ptr = (bdAddrHandle *)0x0;
+  if (packet != (NetPacket *)0x0) {
+    (packet->addr).m_ptr = (bdAddrHandle *)0x0;
   }
-  pNVar4->context = (void *)0x0;
-  pNVar4->length = 0;
-  pNVar4->size = param_1;
-  return pNVar4;
+  packet->context = (void *)0x0;
+  packet->length = 0;
+  packet->size = size;
+  return packet;
 }
 
 
@@ -185,13 +185,13 @@ NetPacket * __thiscall NetBuffer<32768,0>::Reserve(NetBuffer<32768,0> *this,int 
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetBuffer<32768,0> * __thiscall NetLoopback::GetBuffer(NetLoopback *this,netsrc_t param_1)
+NetBuffer<32768,0> * __thiscall NetLoopback::GetBuffer(NetLoopback *this,netsrc_t netId)
 
 {
   int iVar1;
   undefined7 in_register_00000011;
   
-  iVar1 = (int)CONCAT71(in_register_00000011,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000011,netId);
   if (iVar1 == 2) {
     return &this->m_serverBuffer;
   }
@@ -206,21 +206,21 @@ NetBuffer<32768,0> * __thiscall NetLoopback::GetBuffer(NetLoopback *this,netsrc_
 
 // 1413E74E0  Commit  (qcommon/net_buffer.h:60)
 
-bool __thiscall NetBuffer<32768,0>::Commit(NetBuffer<32768,0> *this,NetPacket *param_1,int param_2)
+bool __thiscall NetBuffer<32768,0>::Commit(NetBuffer<32768,0> *this,NetPacket *packet,int length)
 
 {
   char *pcVar1;
   int iVar2;
   
-  param_1->length = param_2;
-  param_1->size = param_2;
-  if (param_2 < 1) {
+  packet->length = length;
+  packet->size = length;
+  if (length < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  (this->m_stream).m_writeOffset = (param_2 + 0x97U & 0xffffff80) + (this->m_stream).m_writeOffset;
-  iVar2 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,param_1);
+  (this->m_stream).m_writeOffset = (length + 0x97U & 0xffffff80) + (this->m_stream).m_writeOffset;
+  iVar2 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
   pcVar1 = (this->m_stream).m_readable + iVar2;
   if ((int)((this->m_stream).m_writeOffset - (this->m_stream).m_readOffset) < 1) {
                     /* WARNING: Subroutine does not return */
@@ -235,7 +235,7 @@ bool __thiscall NetBuffer<32768,0>::Commit(NetBuffer<32768,0> *this,NetPacket *p
   LOCK();
   *pcVar1 = '\x01';
   UNLOCK();
-  return (longlong)param_1 + (-0x108 - (longlong)this) ==
+  return (longlong)packet + (-0x108 - (longlong)this) ==
          (ulonglong)((this->m_stream).m_readOffset & 0x7fff);
 }
 
@@ -346,30 +346,30 @@ PacketStream<NetPacket,1288,32768,0>::Flush(PacketStream<NetPacket,1288,32768,0>
 // 1413E77E0  DataAt  (universal/packet_buffer.h:68)
 
 uchar * __thiscall
-PacketBuffer<32768,1312,8>::DataAt(PacketBuffer<32768,1312,8> *this,int param_1,uint param_2)
+PacketBuffer<32768,1312,8>::DataAt(PacketBuffer<32768,1312,8> *this,int length,uint offset)
 
 {
-  if (0x520 < param_1) {
+  if (0x520 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_buffer.h",0x4b,
                        ASSERT_TYPE_ASSERT,"(length <= PACKET_SIZE)","%s");
   }
-  return this->m_data + (param_2 & 0x7fff);
+  return this->m_data + (offset & 0x7fff);
 }
 
 
 // 1413E7360  BufferAt  (universal/packet_buffer.h:74)
 
 uchar * __thiscall
-PacketBuffer<32768,1312,8>::BufferAt(PacketBuffer<32768,1312,8> *this,int param_1,uint param_2)
+PacketBuffer<32768,1312,8>::BufferAt(PacketBuffer<32768,1312,8> *this,int length,uint offset)
 
 {
-  if (0x520 < param_1) {
+  if (0x520 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_buffer.h",0x4b,
                        ASSERT_TYPE_ASSERT,"(length <= PACKET_SIZE)","%s");
   }
-  return this->m_data + (param_2 & 0x7fff);
+  return this->m_data + (offset & 0x7fff);
 }
 
 
@@ -377,12 +377,12 @@ PacketBuffer<32768,1312,8>::BufferAt(PacketBuffer<32768,1312,8> *this,int param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetLoopback::Flush(NetLoopback *this,netsrc_t param_1)
+void __thiscall NetLoopback::Flush(NetLoopback *this,netsrc_t netId)
 
 {
   NetBuffer<32768,0> *this_00;
   
-  this_00 = GetBuffer(this,param_1);
+  this_00 = GetBuffer(this,netId);
   NetBuffer<32768,0>::Clear(this_00);
   return;
 }
@@ -392,59 +392,59 @@ void __thiscall NetLoopback::Flush(NetLoopback *this,netsrc_t param_1)
 
 void __thiscall
 NetBuffer<32768,0>::Write
-          (NetBuffer<32768,0> *this,bdReference<bdAddrHandle> *param_1,void *param_2,void *param_3,
-          int param_4)
+          (NetBuffer<32768,0> *this,bdReference<bdAddrHandle> *addrHandle,void *context,void *data,
+          int length)
 
 {
   char *pcVar1;
-  uint uVar2;
-  bool bVar3;
-  int iVar4;
-  NetPacket *this_00;
+  uint writeOffset;
+  bool bVar2;
+  int iVar3;
+  NetPacket *packet;
   
-  if (param_4 < 1) {
+  if (length < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  uVar2 = (this->m_stream).m_writeOffset;
-  bVar3 = PacketStream<NetPacket,1288,32768,0>::WriteableAt(&this->m_stream,uVar2,param_4);
-  if (!bVar3) {
-    PacketStream<NetPacket,1288,32768,0>::WaitAt(&this->m_stream,uVar2,param_4);
+  writeOffset = (this->m_stream).m_writeOffset;
+  bVar2 = PacketStream<NetPacket,1288,32768,0>::WriteableAt(&this->m_stream,writeOffset,length);
+  if (!bVar2) {
+    PacketStream<NetPacket,1288,32768,0>::WaitAt(&this->m_stream,writeOffset,length);
   }
-  if (0x520 < param_4) {
+  if (0x520 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_buffer.h",0x4b,
                        ASSERT_TYPE_ASSERT,"(length <= PACKET_SIZE)","%s");
   }
-  this_00 = (NetPacket *)((this->m_stream).m_buffer.m_data + (uVar2 & 0x7fff));
-  iVar4 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,this_00);
-  if ((this->m_stream).m_readable[iVar4] != '\0') {
-    PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,this_00);
+  packet = (NetPacket *)((this->m_stream).m_buffer.m_data + (writeOffset & 0x7fff));
+  iVar3 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
+  if ((this->m_stream).m_readable[iVar3] != '\0') {
+    PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x68,
                        ASSERT_TYPE_ASSERT,"(!IsReadable( packet ))",
                        "%s\n\tExpected not-readable at %u");
   }
-  if (this_00 != (NetPacket *)0x0) {
-    (this_00->addr).m_ptr = (bdAddrHandle *)0x0;
+  if (packet != (NetPacket *)0x0) {
+    (packet->addr).m_ptr = (bdAddrHandle *)0x0;
   }
-  this_00->context = (void *)0x0;
-  this_00->length = 0;
-  this_00->size = param_4;
-  bdReference<bdAddrHandle>::operator=((bdReference<bdAddrHandle> *)this_00,param_1);
-  this_00->context = param_2;
-  memcpy(this_00 + 1,param_3,(longlong)param_4);
-  this_00->length = param_4;
-  this_00->size = param_4;
-  if (param_4 < 1) {
+  packet->context = (void *)0x0;
+  packet->length = 0;
+  packet->size = length;
+  bdReference<bdAddrHandle>::operator=((bdReference<bdAddrHandle> *)packet,addrHandle);
+  packet->context = context;
+  memcpy(packet + 1,data,(longlong)length);
+  packet->length = length;
+  packet->size = length;
+  if (length < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  (this->m_stream).m_writeOffset = (param_4 + 0x97U & 0xffffff80) + (this->m_stream).m_writeOffset;
-  iVar4 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,this_00);
-  pcVar1 = (this->m_stream).m_readable + iVar4;
+  (this->m_stream).m_writeOffset = (length + 0x97U & 0xffffff80) + (this->m_stream).m_writeOffset;
+  iVar3 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
+  pcVar1 = (this->m_stream).m_readable + iVar3;
   if ((int)((this->m_stream).m_writeOffset - (this->m_stream).m_readOffset) < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x78,
@@ -475,38 +475,38 @@ uchar * __thiscall PacketBuffer<32768,1312,8>::Data(PacketBuffer<32768,1312,8> *
 
 int __thiscall
 NetBuffer<32768,0>::Read
-          (NetBuffer<32768,0> *this,bdReference<bdAddrHandle> *param_1,void **param_2,void *param_3,
-          int param_4)
+          (NetBuffer<32768,0> *this,bdReference<bdAddrHandle> *outAddrHandle,void **outContext,
+          void *buffer,int size)
 
 {
   longlong *plVar1;
   int iVar2;
-  NetPacket *pNVar3;
+  NetPacket *packet;
   int local_res8 [2];
   NetPacket *local_res10;
   
-  pNVar3 = (NetPacket *)
+  packet = (NetPacket *)
            ((this->m_stream).m_buffer.m_data + ((this->m_stream).m_readOffset & 0x7fff));
-  iVar2 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,pNVar3);
+  iVar2 = PacketStream<NetPacket,1288,32768,0>::GetWordIndex(&this->m_stream,packet);
   if ((this->m_stream).m_readable[iVar2] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x95,
                        ASSERT_TYPE_ASSERT,"(IsReadable( packet ))","%s");
   }
-  local_res8[0] = pNVar3->size;
-  local_res10 = pNVar3;
-  if (local_res8[0] <= param_4) {
-    memcpy(param_3,pNVar3 + 1,(longlong)local_res8[0]);
-    bdReference<bdAddrHandle>::operator=(param_1,(bdReference<bdAddrHandle> *)pNVar3);
-    *param_2 = pNVar3->context;
+  local_res8[0] = packet->size;
+  local_res10 = packet;
+  if (local_res8[0] <= size) {
+    memcpy(buffer,packet + 1,(longlong)local_res8[0]);
+    bdReference<bdAddrHandle>::operator=(outAddrHandle,(bdReference<bdAddrHandle> *)packet);
+    *outContext = packet->context;
     PacketStream<NetPacket,1288,32768,0>::Release(&this->m_stream,&local_res10,1,local_res8);
     LOCK();
-    plVar1 = &param_1->m_ptr->_padding_;
+    plVar1 = &outAddrHandle->m_ptr->_padding_;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     return local_res8[0];
   }
-  local_res8[0] = param_4;
+  local_res8[0] = size;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_buffer.h",0x5a,
                      ASSERT_TYPE_ASSERT,"(size >= packet->size)","%s");
@@ -516,40 +516,39 @@ NetBuffer<32768,0>::Read
 // 1413E87B0  Reserve  (universal/packet_stream.h:92)
 
 NetPacket * __thiscall
-PacketStream<NetPacket,1288,32768,0>::Reserve
-          (PacketStream<NetPacket,1288,32768,0> *this,int param_1)
+PacketStream<NetPacket,1288,32768,0>::Reserve(PacketStream<NetPacket,1288,32768,0> *this,int size)
 
 {
-  uint uVar1;
-  bool bVar2;
-  int iVar3;
-  NetPacket *pNVar4;
+  uint writeOffset;
+  bool bVar1;
+  int iVar2;
+  NetPacket *packet;
   
-  if (param_1 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  uVar1 = this->m_writeOffset;
-  bVar2 = WriteableAt(this,uVar1,param_1);
-  if (!bVar2) {
-    WaitAt(this,uVar1,param_1);
+  writeOffset = this->m_writeOffset;
+  bVar1 = WriteableAt(this,writeOffset,size);
+  if (!bVar1) {
+    WaitAt(this,writeOffset,size);
   }
-  if (0x520 < param_1) {
+  if (0x520 < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_buffer.h",0x4b,
                        ASSERT_TYPE_ASSERT,"(length <= PACKET_SIZE)","%s");
   }
-  pNVar4 = (NetPacket *)((this->m_buffer).m_data + (uVar1 & 0x7fff));
-  iVar3 = GetWordIndex(this,pNVar4);
-  if (this->m_readable[iVar3] != '\0') {
-    GetWordIndex(this,pNVar4);
+  packet = (NetPacket *)((this->m_buffer).m_data + (writeOffset & 0x7fff));
+  iVar2 = GetWordIndex(this,packet);
+  if (this->m_readable[iVar2] != '\0') {
+    GetWordIndex(this,packet);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x68,
                        ASSERT_TYPE_ASSERT,"(!IsReadable( packet ))",
                        "%s\n\tExpected not-readable at %u");
   }
-  return pNVar4;
+  return packet;
 }
 
 
@@ -557,18 +556,18 @@ PacketStream<NetPacket,1288,32768,0>::Reserve
 
 bool __thiscall
 PacketStream<NetPacket,1288,32768,0>::Commit
-          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *param_1,int param_2)
+          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *packet,int length)
 
 {
   int iVar1;
   
-  if (param_2 < 1) {
+  if (length < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  this->m_writeOffset = (param_2 + 0x97U & 0xffffff80) + this->m_writeOffset;
-  iVar1 = GetWordIndex(this,param_1);
+  this->m_writeOffset = (length + 0x97U & 0xffffff80) + this->m_writeOffset;
+  iVar1 = GetWordIndex(this,packet);
   if ((int)(this->m_writeOffset - this->m_readOffset) < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x78,
@@ -582,32 +581,32 @@ PacketStream<NetPacket,1288,32768,0>::Commit
   LOCK();
   this->m_readable[iVar1] = '\x01';
   UNLOCK();
-  return (longlong)param_1 + (-0x108 - (longlong)this) == (ulonglong)(this->m_readOffset & 0x7fff);
+  return (longlong)packet + (-0x108 - (longlong)this) == (ulonglong)(this->m_readOffset & 0x7fff);
 }
 
 
 // 1413E7D10  Peek  (universal/packet_stream.h:144)
 
 NetPacket * __thiscall
-PacketStream<NetPacket,1288,32768,0>::Peek(PacketStream<NetPacket,1288,32768,0> *this,int param_1)
+PacketStream<NetPacket,1288,32768,0>::Peek(PacketStream<NetPacket,1288,32768,0> *this,int offset)
 
 {
   int iVar1;
-  NetPacket *pNVar2;
+  NetPacket *packet;
   
-  if ((param_1 & 0x7fU) != 0) {
+  if ((offset & 0x7fU) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x91,
                        ASSERT_TYPE_ASSERT,"(IsAligned( offset, WORD_SIZE ))","%s");
   }
-  pNVar2 = (NetPacket *)((this->m_buffer).m_data + (param_1 + this->m_readOffset & 0x7fff));
-  iVar1 = GetWordIndex(this,pNVar2);
+  packet = (NetPacket *)((this->m_buffer).m_data + (offset + this->m_readOffset & 0x7fff));
+  iVar1 = GetWordIndex(this,packet);
   if (this->m_readable[iVar1] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x95,
                        ASSERT_TYPE_ASSERT,"(IsReadable( packet ))","%s");
   }
-  return pNVar2;
+  return packet;
 }
 
 
@@ -639,7 +638,8 @@ bool __thiscall NetBuffer<32768,0>::Readable(NetBuffer<32768,0> *this)
 
 void __thiscall
 PacketStream<NetPacket,1288,32768,0>::Release
-          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket **param_1,int param_2,int *param_3)
+          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket **packets,int packetCount,int *sizes
+          )
 
 {
   int iVar1;
@@ -650,8 +650,8 @@ PacketStream<NetPacket,1288,32768,0>::Release
   
   uVar4 = 0;
   uVar3 = 0;
-  if (param_2 != 0) {
-    if ((longlong)*param_1 + (-0x108 - (longlong)this) != (ulonglong)(this->m_readOffset & 0x7fff))
+  if (packetCount != 0) {
+    if ((longlong)*packets + (-0x108 - (longlong)this) != (ulonglong)(this->m_readOffset & 0x7fff))
     {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xa0,
@@ -661,7 +661,7 @@ PacketStream<NetPacket,1288,32768,0>::Release
     }
     if ((longlong)(ulonglong)(this->m_writeOffset - this->m_readOffset) <=
         (longlong)
-        ((longlong)param_1[(longlong)param_2 + -1] +
+        ((longlong)packets[(longlong)packetCount + -1] +
         (-(longlong)this - (ulonglong)(this->m_readOffset & 0x7fff)) + -0x108)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xa1,
@@ -671,15 +671,15 @@ PacketStream<NetPacket,1288,32768,0>::Release
     }
   }
   uVar5 = uVar4;
-  if (0 < param_2) {
+  if (0 < packetCount) {
     do {
-      iVar2 = GetWordIndex(this,param_1[uVar5]);
+      iVar2 = GetWordIndex(this,packets[uVar5]);
       if (this->m_readable[iVar2] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xa9,
                            ASSERT_TYPE_ASSERT,"(readable)","%s");
       }
-      iVar1 = param_3[uVar5];
+      iVar1 = sizes[uVar5];
       if (0x520 < iVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xac,
@@ -699,7 +699,7 @@ PacketStream<NetPacket,1288,32768,0>::Release
       }
       uVar5 = uVar5 + 1;
       this->m_readable[iVar2] = '\0';
-    } while ((longlong)uVar5 < (longlong)param_2);
+    } while ((longlong)uVar5 < (longlong)packetCount);
   }
   if (((ulonglong)&this->m_readOffset & 3) == 0) {
     LOCK();
@@ -716,13 +716,13 @@ PacketStream<NetPacket,1288,32768,0>::Release
 
 // 1413E90E0  Writeable  (qcommon/net_buffer.h:160)
 
-bool __thiscall NetBuffer<32768,0>::Writeable(NetBuffer<32768,0> *this,int param_1)
+bool __thiscall NetBuffer<32768,0>::Writeable(NetBuffer<32768,0> *this,int size)
 
 {
   bool bVar1;
   
   bVar1 = PacketStream<NetPacket,1288,32768,0>::WriteableAt
-                    (&this->m_stream,(this->m_stream).m_writeOffset,param_1);
+                    (&this->m_stream,(this->m_stream).m_writeOffset,size);
   return bVar1;
 }
 
@@ -744,14 +744,14 @@ PacketStream<NetPacket,1288,32768,0>::Readable(PacketStream<NetPacket,1288,32768
 
 bool __thiscall
 PacketStream<NetPacket,1288,32768,0>::ReadableAt
-          (PacketStream<NetPacket,1288,32768,0> *this,uint param_1)
+          (PacketStream<NetPacket,1288,32768,0> *this,uint readOffset)
 
 {
   int iVar1;
   
   iVar1 = GetWordIndex(this,(NetPacket *)
-                            ((this->m_buffer).m_data + (this->m_readOffset + param_1 & 0x7fff)));
-  if ((this->m_readable[iVar1] != '\0') && (param_1 < 0x8000)) {
+                            ((this->m_buffer).m_data + (this->m_readOffset + readOffset & 0x7fff)));
+  if ((this->m_readable[iVar1] != '\0') && (readOffset < 0x8000)) {
     return true;
   }
   return false;
@@ -761,13 +761,12 @@ PacketStream<NetPacket,1288,32768,0>::ReadableAt
 // 1413E90F0  Writeable  (universal/packet_stream.h:218)
 
 bool __thiscall
-PacketStream<NetPacket,1288,32768,0>::Writeable
-          (PacketStream<NetPacket,1288,32768,0> *this,int param_1)
+PacketStream<NetPacket,1288,32768,0>::Writeable(PacketStream<NetPacket,1288,32768,0> *this,int size)
 
 {
   bool bVar1;
   
-  bVar1 = WriteableAt(this,this->m_writeOffset,param_1);
+  bVar1 = WriteableAt(this,this->m_writeOffset,size);
   return bVar1;
 }
 
@@ -776,21 +775,21 @@ PacketStream<NetPacket,1288,32768,0>::Writeable
 
 bool __thiscall
 PacketStream<NetPacket,1288,32768,0>::WriteableAt
-          (PacketStream<NetPacket,1288,32768,0> *this,uint param_1,int param_2)
+          (PacketStream<NetPacket,1288,32768,0> *this,uint writeOffset,int size)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar2 = param_2 + 0x18;
+  iVar2 = size + 0x18;
   if (0x520 < iVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xe3,
                        ASSERT_TYPE_ASSERT,"(packetSize <= PACKET_SIZE)",
                        "%s\n\tPacket size too large at %d bytes - largest supported is %zu bytes");
   }
-  iVar1 = this->m_readOffset + (0x8000 - param_1);
-  if ((iVar2 <= iVar1) && (iVar1 < (int)(param_2 + 0x97U & 0xffffff80))) {
+  iVar1 = this->m_readOffset + (0x8000 - writeOffset);
+  if ((iVar2 <= iVar1) && (iVar1 < (int)(size + 0x97U & 0xffffff80))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xe6,
                        ASSERT_TYPE_ASSERT,
@@ -815,15 +814,15 @@ PacketStream<NetPacket,1288,32768,0>::Size(PacketStream<NetPacket,1288,32768,0> 
 
 int __thiscall
 PacketStream<NetPacket,1288,32768,0>::PacketSize
-          (PacketStream<NetPacket,1288,32768,0> *this,int param_1)
+          (PacketStream<NetPacket,1288,32768,0> *this,int size)
 
 {
-  if (param_1 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0xf6,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  return param_1 + 0x97U & 0xffffff80;
+  return size + 0x97U & 0xffffff80;
 }
 
 
@@ -831,12 +830,12 @@ PacketStream<NetPacket,1288,32768,0>::PacketSize
 
 int __thiscall
 PacketStream<NetPacket,1288,32768,0>::GetWordIndex
-          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *param_1)
+          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *packet)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (longlong)param_1 + (-0x108 - (longlong)this);
+  uVar1 = (longlong)packet + (-0x108 - (longlong)this);
   if ((uVar1 & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\packet_stream.h",0x100,
@@ -855,12 +854,12 @@ PacketStream<NetPacket,1288,32768,0>::GetWordIndex
 
 char * __thiscall
 PacketStream<NetPacket,1288,32768,0>::GetReadable
-          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *param_1)
+          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *packet)
 
 {
   int iVar1;
   
-  iVar1 = GetWordIndex(this,param_1);
+  iVar1 = GetWordIndex(this,packet);
   return this->m_readable + iVar1;
 }
 
@@ -869,12 +868,12 @@ PacketStream<NetPacket,1288,32768,0>::GetReadable
 
 bool __thiscall
 PacketStream<NetPacket,1288,32768,0>::IsReadable
-          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *param_1)
+          (PacketStream<NetPacket,1288,32768,0> *this,NetPacket *packet)
 
 {
   int iVar1;
   
-  iVar1 = GetWordIndex(this,param_1);
+  iVar1 = GetWordIndex(this,packet);
   return this->m_readable[iVar1] != '\0';
 }
 
@@ -886,7 +885,7 @@ PacketStream<NetPacket,1288,32768,0>::IsReadable
 
 void __thiscall
 PacketStream<NetPacket,1288,32768,0>::WaitAt
-          (PacketStream<NetPacket,1288,32768,0> *this,uint param_1,int param_2)
+          (PacketStream<NetPacket,1288,32768,0> *this,uint writeOffset,int size)
 
 {
   uint *puVar1;
@@ -895,16 +894,16 @@ PacketStream<NetPacket,1288,32768,0>::WaitAt
   ulonglong uVar4;
   ulonglong uVar5;
   bool bVar6;
-  ThreadContext TVar7;
-  void *pvVar8;
+  ThreadContext threadContext;
+  void *pvVar7;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  longlong lVar9;
-  double dVar10;
-  float fVar11;
+  longlong lVar8;
+  double dVar9;
+  float fVar10;
   
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0x4610);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x4610);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -924,8 +923,8 @@ PacketStream<NetPacket,1288,32768,0>::WaitAt
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -934,35 +933,35 @@ PacketStream<NetPacket,1288,32768,0>::WaitAt
   *puVar2 = *puVar2 + 8;
   if ((ulonglong *)*puVar2 < puVar2) {
     *(uint **)*puVar2 = puVar1;
-    if ((longlong)pvVar8 + 0x28U < *puVar2) {
+    if ((longlong)pvVar7 + 0x28U < *puVar2) {
       uVar3 = rdtsc();
-      *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x4618) = (int)uVar3;
+      *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x4618) = (int)uVar3;
       bVar6 = Sys_HasValidCurrentThreadContext();
       if (bVar6) {
-        TVar7 = Sys_GetCurrentThreadContext();
+        threadContext = Sys_GetCurrentThreadContext();
       }
       else {
-        TVar7 = THREAD_CONTEXT_COUNT;
+        threadContext = THREAD_CONTEXT_COUNT;
       }
-      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x18c,(char *)0x0,0);
+      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x18c,(char *)0x0,0);
       uVar4 = rdtsc();
-      fVar11 = 0.0;
+      fVar10 = 0.0;
       rdtsc();
       Com_Printf(0x20000,"[NET] Started wait\n");
-      bVar6 = WriteableAt(this,param_1,param_2);
+      bVar6 = WriteableAt(this,writeOffset,size);
       while (!bVar6) {
-        bVar6 = WriteableAt(this,param_1,param_2);
+        bVar6 = WriteableAt(this,writeOffset,size);
       }
       rdtsc();
       Com_Printf(0x20000,"[NET] Stopped wait after %.3fms\n");
       uVar5 = rdtsc();
-      lVar9 = (CONCAT44(extraout_var_00,(int)uVar5) | uVar5 & 0xffffffff00000000) -
+      lVar8 = (CONCAT44(extraout_var_00,(int)uVar5) | uVar5 & 0xffffffff00000000) -
               (CONCAT44(extraout_var,(int)uVar4) | uVar4 & 0xffffffff00000000);
-      dVar10 = (double)lVar9;
-      if (lVar9 < 0) {
-        dVar10 = dVar10 + 1.8446744073709552e+19;
+      dVar9 = (double)lVar8;
+      if (lVar8 < 0) {
+        dVar9 = dVar9 + 1.8446744073709552e+19;
       }
-      if (fVar11 < (float)(dVar10 * usecPerRawTimerTick) * 0.001) {
+      if (fVar10 < (float)(dVar9 * usecPerRawTimerTick) * 0.001) {
         Com_Printf(0xc,"[PROFILE] %s took %.3fms\n");
       }
       Profile_EndInternal((double *)0x0);

@@ -34,33 +34,33 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14137A8B0  G_SaveMemoryMP_FinalizeLoad  (game_mp/savememory_mp.cpp:37)
 
-void __cdecl G_SaveMemoryMP_FinalizeLoad(SaveGame *param_1)
+void __cdecl G_SaveMemoryMP_FinalizeLoad(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_1->saveState != LOADING) {
+  if (save->saveState != LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"( save->saveState == LOADING )","%s");
   }
-  param_1->saveState = COMMITTED;
+  save->saveState = COMMITTED;
   return;
 }
 
 
 // 14137A970  G_SaveMemoryMP_GetBuffer  (game_mp/savememory_mp.cpp:45)
 
-uchar * __cdecl G_SaveMemoryMP_GetBuffer(GSaveMPHandleType param_1)
+uchar * __cdecl G_SaveMemoryMP_GetBuffer(GSaveMPHandleType type)
 
 {
   GSaveMemoryMP *pGVar1;
   
   pGVar1 = GSaveMemoryMP::GetSaveMemoryMP();
-  if (param_1 != SAVE_DEMO_HANDLE) {
+  if (type != SAVE_DEMO_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x3b,
                        ASSERT_TYPE_ASSERT,"","Unsupported handle");
@@ -92,10 +92,10 @@ GSaveMemoryMP * __cdecl GSaveMemoryMP::GetSaveMemoryMP(void)
 
 // 14137A9E0  G_SaveMemoryMP_GetBufferSize  (game_mp/savememory_mp.cpp:65)
 
-uint __cdecl G_SaveMemoryMP_GetBufferSize(GSaveMPHandleType param_1)
+uint __cdecl G_SaveMemoryMP_GetBufferSize(GSaveMPHandleType type)
 
 {
-  if (param_1 != SAVE_DEMO_HANDLE) {
+  if (type != SAVE_DEMO_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"","Unsupported handle");
@@ -106,15 +106,15 @@ uint __cdecl G_SaveMemoryMP_GetBufferSize(GSaveMPHandleType param_1)
 
 // 14137AAA0  G_SaveMemoryMP_GetSaveHandle  (game_mp/savememory_mp.cpp:82)
 
-SaveGame * __cdecl G_SaveMemoryMP_GetSaveHandle(GSaveMPHandleType param_1)
+SaveGame * __cdecl G_SaveMemoryMP_GetSaveHandle(GSaveMPHandleType type)
 
 {
   GSaveMemoryMP *pGVar1;
   
-  if (param_1 == SAVE_MIGRATION_HANDLE) {
+  if (type == SAVE_MIGRATION_HANDLE) {
     return &s_migrationSave;
   }
-  if (param_1 != SAVE_DEMO_HANDLE) {
+  if (type != SAVE_DEMO_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"","Unsupported handle");
@@ -126,15 +126,15 @@ SaveGame * __cdecl G_SaveMemoryMP_GetSaveHandle(GSaveMPHandleType param_1)
 
 // 14137AA40  G_SaveMemoryMP_GetHeader  (game_mp/savememory_mp.cpp:107)
 
-SaveHeader * __cdecl G_SaveMemoryMP_GetHeader(SaveGame *param_1)
+SaveHeader * __cdecl G_SaveMemoryMP_GetHeader(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  return &param_1->header;
+  return &save->header;
 }
 
 
@@ -171,40 +171,41 @@ SaveHeader * __cdecl G_SaveMemoryMP_GetHeader(SaveGame *param_1)
 
 void __cdecl
 G_SaveMemoryMP_CreateHeaderInternal
-          (char *param_1,char *param_2,char *param_3,int param_4,bool param_5,SaveType param_6,
-          int param_7,SaveHeader *param_8,MemoryFile *param_9)
+          (char *cleanUserName,char *description,char *screenshot,int checksum,bool demoPlayback,
+          SaveType saveType,int saveId,SaveHeader *header,MemoryFile *memFile)
 
 {
   bool bVar1;
   uchar uVar2;
   ushort uVar3;
   uint uVar4;
-  int iVar5;
-  char *pcVar6;
+  int val;
+  char *src;
   
-  if (param_8 == (SaveHeader *)0x0) {
+  if (header == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"( header )","%s");
   }
-  if (param_9 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   G_SaveMemory_CreateHeaderCommon
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
+            (cleanUserName,description,screenshot,checksum,demoPlayback,saveType,saveId,header,
+             memFile);
   uVar4 = BG_Omnvar_PerClientCount();
   uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-  (param_8->field15_0x290).mp.omnvarPerClientCount = uVar3;
+  (header->field15_0x290).mp.omnvarPerClientCount = uVar3;
   uVar4 = BG_Omnvar_PerGameCount();
   uVar3 = truncate_cast<unsigned_short,unsigned_int>(uVar4);
-  (param_8->field15_0x290).mp.omnvarPerGameCount = uVar3;
-  pcVar6 = SV_GameMP_GetGameType();
-  Core_strcpy((param_8->field15_0x290).mp.gametype,0x80,pcVar6);
+  (header->field15_0x290).mp.omnvarPerGameCount = uVar3;
+  src = SV_GameMP_GetGameType();
+  Core_strcpy((header->field15_0x290).mp.gametype,0x80,src);
   bVar1 = SV_GameMP_IsHardcoreMode();
-  (param_8->field15_0x290).mp.hardcoreMode = bVar1;
-  Core_strcpy((param_8->field15_0x290).mp.buildVersionSuffix,0x10,"_DEV");
+  (header->field15_0x290).mp.hardcoreMode = bVar1;
+  Core_strcpy((header->field15_0x290).mp.buildVersionSuffix,0x10,"_DEV");
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
@@ -212,27 +213,27 @@ G_SaveMemoryMP_CreateHeaderInternal
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
   uVar2 = truncate_cast<unsigned_char,int>(level.frameDuration);
-  (param_8->field15_0x290).mp.frameDuration = uVar2;
-  iVar5 = SV_Game_GetClientCount();
-  uVar2 = truncate_cast<unsigned_char,int>(iVar5);
-  (param_8->field15_0x290).mp.clientCount = uVar2;
+  (header->field15_0x290).mp.frameDuration = uVar2;
+  val = SV_Game_GetClientCount();
+  uVar2 = truncate_cast<unsigned_char,int>(val);
+  (header->field15_0x290).mp.clientCount = uVar2;
   uVar4 = SV_GameMP_GetAgentCount();
   if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  (param_8->field15_0x290).mp.agentCount = (uchar)uVar4;
+  (header->field15_0x290).mp.agentCount = (uchar)uVar4;
   uVar4 = Sys_GetSaveProtocolVersion();
-  (param_8->field15_0x290).mp.networkProtocol = uVar4;
+  (header->field15_0x290).mp.networkProtocol = uVar4;
   uVar4 = ScriptableSv_GetLootSeed();
-  (param_8->field15_0x290).mp.scriptableLootSeed = uVar4;
+  (header->field15_0x290).mp.scriptableLootSeed = uVar4;
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  (param_8->mpExtra).weaponMapMaxCount = BgWeaponMap::ms_runtimeSize;
+  (header->mpExtra).weaponMapMaxCount = BgWeaponMap::ms_runtimeSize;
   return;
 }
 
@@ -241,18 +242,18 @@ G_SaveMemoryMP_CreateHeaderInternal
 
 void __cdecl
 G_SaveMemoryMP_CreateHeader
-          (char *param_1,char *param_2,char *param_3,int param_4,bool param_5,SaveType param_6,
-          int param_7,SaveGame *param_8)
+          (char *cleanUserName,char *description,char *screenshot,int checksum,bool demoPlayback,
+          SaveType saveType,int saveId,SaveGame *save)
 
 {
-  if (param_8 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
   G_SaveMemoryMP_CreateHeaderInternal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,&param_8->header,
-             &param_8->memFile);
+            (cleanUserName,description,screenshot,checksum,demoPlayback,saveType,saveId,
+             &save->header,&save->memFile);
   return;
 }
 
@@ -261,21 +262,21 @@ G_SaveMemoryMP_CreateHeader
 
 MemCardFileHandle __cdecl
 G_SaveMemoryMP_ReadLoadFromDevice
-          (char *param_1,int param_2,uchar *param_3,int param_4,SaveHeader *param_5)
+          (char *filename,int checksum,uchar *buffer,int bufferSize,SaveHeader *header)
 
 {
   uint uVar1;
-  MemCardFileHandle MVar2;
+  MemCardFileHandle fileHandle;
   
-  if (param_5 == (SaveHeader *)0x0) {
+  if (header == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"( header )","%s");
   }
-  MVar2 = G_SaveMemory_ReadLoadFromDeviceCommon(param_1,param_2,param_3,param_5,param_4);
+  fileHandle = G_SaveMemory_ReadLoadFromDeviceCommon(filename,checksum,buffer,header,bufferSize);
   uVar1 = Sys_GetSaveProtocolVersion();
-  if ((param_5->field15_0x290).sp.health != uVar1) {
-    CloseDevice(MVar2);
+  if ((header->field15_0x290).sp.health != uVar1) {
+    CloseDevice(fileHandle);
     MemCard_PopUseDevDrive();
     Sys_GetSaveProtocolVersion();
     Sys_GetSaveProtocolVersion();
@@ -284,13 +285,13 @@ G_SaveMemoryMP_ReadLoadFromDevice
                );
   }
   Com_Printf(10,"Save game build suffix: %s\n");
-  return (MemCardFileHandle)MVar2.handle;
+  return (MemCardFileHandle)fileHandle.handle;
 }
 
 
 // 14137AB20  G_SaveMemoryMP_ReadHeader  (game_mp/savememory_mp.cpp:180)
 
-bool __cdecl G_SaveMemoryMP_ReadHeader(char *param_1,SaveHeader *param_2)
+bool __cdecl G_SaveMemoryMP_ReadHeader(char *filename,SaveHeader *header)
 
 {
   char cVar1;
@@ -299,25 +300,25 @@ bool __cdecl G_SaveMemoryMP_ReadHeader(char *param_1,SaveHeader *param_2)
   char *pcVar4;
   longlong lVar5;
   
-  if (param_2 == (SaveHeader *)0x0) {
+  if (header == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\savememory_mp.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"( header )","%s");
   }
-  bVar3 = SaveDevice_ReadSaveHeader(param_1,param_2);
-  if ((!bVar3) || (bVar3 = G_SaveMemory_ValidateHeaderCommon(param_2), !bVar3)) {
+  bVar3 = SaveDevice_ReadSaveHeader(filename,header);
+  if ((!bVar3) || (bVar3 = G_SaveMemory_ValidateHeaderCommon(header), !bVar3)) {
     return false;
   }
-  if (param_2->demoPlayback != false) {
+  if (header->demoPlayback != false) {
     pcVar4 = "_DEV";
-    if (param_2 == (SaveHeader *)0xfffffffffffffce1) {
+    if (header == (SaveHeader *)0xfffffffffffffce1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     lVar5 = 0x7fffffff;
     do {
-      cVar1 = (param_2[-0x5c9200].field15_0x290.mp.gametype + 0x30)[(longlong)pcVar4];
+      cVar1 = (header[-0x5c9200].field15_0x290.mp.gametype + 0x30)[(longlong)pcVar4];
       cVar2 = *pcVar4;
       pcVar4 = pcVar4 + 1;
       if (lVar5 == 0) {

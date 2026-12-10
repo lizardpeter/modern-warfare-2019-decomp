@@ -105,7 +105,7 @@ void __cdecl Com_FrontEnd_FreeZonesOnLevelLoad(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_Frontend_LoadFastfile_Load(char *param_1)
+void __cdecl Com_Frontend_LoadFastfile_Load(char *mapname)
 
 {
   dvar_t *pdVar1;

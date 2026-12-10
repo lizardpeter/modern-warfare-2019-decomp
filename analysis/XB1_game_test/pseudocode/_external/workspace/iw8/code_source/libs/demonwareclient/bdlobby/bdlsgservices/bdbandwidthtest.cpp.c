@@ -66,7 +66,8 @@ void __thiscall bdBandwidthTestClient::~bdBandwidthTestClient(bdBandwidthTestCli
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdBandwidthTestClient::init(bdBandwidthTestClient *this,bdLobbyService *param_1)
+bool __thiscall
+bdBandwidthTestClient::init(bdBandwidthTestClient *this,bdLobbyService *lobbyService)
 
 {
   char cVar1;
@@ -82,7 +83,7 @@ bool __thiscall bdBandwidthTestClient::init(bdBandwidthTestClient *this,bdLobbyS
   if (cVar1 != '\0') {
     this->m_error = BD_NO_ERROR;
     this->m_initStatus = BD_BANDWIDTH_TEST_INITIALIZED;
-    this->m_lobbyService = param_1;
+    this->m_lobbyService = lobbyService;
     bdLogMessage(BD_LOG_INFO,"info/","bdBandwidthTestClient",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                  ,"bdBandwidthTestClient::init",0x41,"Initialised client.");
@@ -104,12 +105,12 @@ void __thiscall bdBandwidthTestClient::quit(bdBandwidthTestClient *this)
 
 {
   char cVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   if (this->m_initStatus == BD_BANDWIDTH_TEST_UNINITIALIZED) {
-    uVar2 = 0x50;
-    pcVar3 = "quit called on uninitialized bdBandwidthTestClient instance.";
+    line = 0x50;
+    format = "quit called on uninitialized bdBandwidthTestClient instance.";
   }
   else {
     cVar1 = (**(code **)((this->m_socket)._padding_ + 0x58))();
@@ -120,12 +121,12 @@ void __thiscall bdBandwidthTestClient::quit(bdBandwidthTestClient *this)
                    "bdBandwidthTestClient failed to close UDP socket.");
     }
     this->m_initStatus = BD_BANDWIDTH_TEST_UNINITIALIZED;
-    pcVar3 = "Quit client.";
-    uVar2 = 0x5b;
+    format = "Quit client.";
+    line = 0x5b;
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdBandwidthTestClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
-               ,"bdBandwidthTestClient::quit",uVar2,pcVar3);
+               ,"bdBandwidthTestClient::quit",line,format);
   return;
 }
 
@@ -136,15 +137,14 @@ void __thiscall bdBandwidthTestClient::quit(bdBandwidthTestClient *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall
-bdBandwidthTestClient::start(bdBandwidthTestClient *this,bdBandwidthTestType param_1)
+void __thiscall bdBandwidthTestClient::start(bdBandwidthTestClient *this,bdBandwidthTestType type)
 
 {
   bdLobbyErrorCode bVar1;
   bdRemoteTaskManager *this_00;
   undefined1 auStackY_78 [32];
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   undefined1 local_38;
   undefined1 local_37;
   ulonglong local_28;
@@ -152,8 +152,8 @@ bdBandwidthTestClient::start(bdBandwidthTestClient *this,bdBandwidthTestType par
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
   this->m_error = BD_START_TASK_FAILED;
   if (this->m_initStatus == BD_BANDWIDTH_TEST_UNINITIALIZED) {
-    pcVar3 = "bdBandwidthTestClient not initialized.";
-    uVar2 = 0x66;
+    format = "bdBandwidthTestClient not initialized.";
+    line = 0x66;
   }
   else if ((this->m_testStatus == BD_BANDWIDTH_TEST_IDLE) ||
           (this->m_testStatus == BD_BANDWIDTH_TEST_DONE)) {
@@ -175,13 +175,13 @@ bdBandwidthTestClient::start(bdBandwidthTestClient *this,bdBandwidthTestType par
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::appendBasicType",0x37,
                        "Not enough room left to write %u bytes.");
-        local_37 = (undefined1)param_1;
+        local_37 = (undefined1)type;
         bVar1 = bdRemoteTaskManager::startLSGTask
                           (this_00,&this->m_remoteTask,'\x12','\x01',&local_38,0x10);
         this->m_error = bVar1;
         if (bVar1 == BD_NO_ERROR) {
           this->m_testStatus = BD_BANDWIDTH_TEST_REQUESTING_TEST;
-          this->m_type = param_1;
+          this->m_type = type;
           bdBandwidthTestResults::clear(&this->m_uploadResults);
           bdBandwidthTestResults::clear(&this->m_downloadResults);
           bdLogMessage(BD_LOG_INFO,"info/","bdBandwidthTestClient",
@@ -197,16 +197,16 @@ bdBandwidthTestClient::start(bdBandwidthTestClient *this,bdBandwidthTestType par
       }
       goto LAB_14366c27d;
     }
-    pcVar3 = "Cannot start test as lobby service pointer is invalid.";
-    uVar2 = 0x6e;
+    format = "Cannot start test as lobby service pointer is invalid.";
+    line = 0x6e;
   }
   else {
-    pcVar3 = "bdBandwidthTestClient already in use.";
-    uVar2 = 0x6a;
+    format = "bdBandwidthTestClient already in use.";
+    line = 0x6a;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdBandwidthTestClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
-               ,"bdBandwidthTestClient::start",uVar2,pcVar3);
+               ,"bdBandwidthTestClient::start",line,format);
 LAB_14366c27d:
   if (this->m_error == BD_START_TASK_FAILED) {
     stop(this);
@@ -379,12 +379,12 @@ void __thiscall bdBandwidthTestClient::pumpRequest(bdBandwidthTestClient *this)
   bdRemoteTask *pbVar3;
   longlong lVar4;
   int iVar5;
-  bdLogMessageType bVar6;
-  char *pcVar7;
+  bdLogMessageType type;
+  char *baseChannel;
   undefined8 *local_res8;
   undefined1 local_res10 [8];
-  uint uVar8;
-  char *pcVar9;
+  uint line;
+  char *format;
   
   bdHandleAssert((this->m_remoteTask).m_ptr != (bdRemoteTask *)0x0,"m_remoteTask != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
@@ -405,10 +405,10 @@ void __thiscall bdBandwidthTestClient::pumpRequest(bdBandwidthTestClient *this)
   }
   iVar5 = (**(code **)(pbVar3->_padding_ + 8))();
   if (iVar5 == 0) {
-    pcVar9 = 
+    format = 
     "bdBandwidthTestClient status is BD_BANDWIDTH_TEST_REQUESTING_TEST but task is bdRemoteTask::BD_EMPTY."
     ;
-    uVar8 = 0x116;
+    line = 0x116;
   }
   else {
     if (iVar5 == 1) {
@@ -455,25 +455,25 @@ void __thiscall bdBandwidthTestClient::pumpRequest(bdBandwidthTestClient *this)
       return;
     }
     if (iVar5 == 4) {
-      pcVar9 = "bdBandwidthTestClient test request timed out.";
-      uVar8 = 299;
-      pcVar7 = "warn/";
-      bVar6 = BD_LOG_WARNING;
+      format = "bdBandwidthTestClient test request timed out.";
+      line = 299;
+      baseChannel = "warn/";
+      type = BD_LOG_WARNING;
       goto LAB_14366b916;
     }
     if (iVar5 != 6) {
       return;
     }
-    pcVar9 = 
+    format = 
     "bdBandwidthTestClient test request invalid remote task state (bdRemoteTask::BD_MAX_STATUS).";
-    uVar8 = 0x130;
+    line = 0x130;
   }
-  pcVar7 = "err/";
-  bVar6 = BD_LOG_ERROR;
+  baseChannel = "err/";
+  type = BD_LOG_ERROR;
 LAB_14366b916:
-  bdLogMessage(bVar6,pcVar7,"bdBandwidthTestClient",
+  bdLogMessage(type,baseChannel,"bdBandwidthTestClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
-               ,"bdBandwidthTestClient::pumpRequest",uVar8,pcVar9);
+               ,"bdBandwidthTestClient::pumpRequest",line,format);
   return;
 }
 
@@ -484,7 +484,7 @@ LAB_14366b916:
 
 void __thiscall
 bdBandwidthTestClient::handleRequestReply
-          (bdBandwidthTestClient *this,bdReference<bdByteBuffer> param_1)
+          (bdBandwidthTestClient *this,bdReference<bdByteBuffer> replyBuffer)
 
 {
   int *piVar1;
@@ -511,12 +511,12 @@ bdBandwidthTestClient::handleRequestReply
   
   local_40 = 0xfffffffffffffffe;
   this->m_error = BD_HANDLE_TASK_FAILED;
-  local_res10 = param_1.m_ptr;
-  if ((bdByteBuffer *)(param_1.m_ptr)->_padding_ == (bdByteBuffer *)0x0) goto LAB_14366a98f;
-  bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8,1);
+  local_res10 = replyBuffer.m_ptr;
+  if ((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_ == (bdByteBuffer *)0x0) goto LAB_14366a98f;
+  bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_res8,1);
   if (!bVar4) goto LAB_14366a98f;
   if (local_res8[0] == '\x01') {
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res20,2);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_res20,2);
     if (bVar4) {
       this->m_error = (uint)local_res20[0];
     }
@@ -533,31 +533,31 @@ bdBandwidthTestClient::handleRequestReply
   }
   if (local_res8[0] != '\0') goto LAB_14366a98f;
   uVar6 = 0;
-  bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_64,4);
+  bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_64,4);
   if (bVar4) {
     this->m_packetSize = local_64;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_60,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_60,4);
     if (!bVar4) goto LAB_14366a85b;
     this->m_numPackets = local_60;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_5c,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_5c,4);
     if (!bVar4) goto LAB_14366a85b;
     this->m_senderInitialWait = local_5c;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_58,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_58,4);
     if (!bVar4) goto LAB_14366a85b;
     this->m_sendDuration = local_58;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_54,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_54,4);
     if (!bVar4) goto LAB_14366a85b;
     this->m_receiverInitialWait = local_54;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_50,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_50,4);
     if (!bVar4) goto LAB_14366a85b;
     this->m_receiveDuration = local_50;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,&local_4c,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,&local_4c,4);
     if (!bVar4) goto LAB_14366a85b;
     this->m_lingerDuration = local_4c;
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68,2);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_68,2);
     if (!bVar4) goto LAB_14366a85b;
     this->m_lsgPort = local_68[0];
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_48,4);
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_48,4);
     if (!bVar4) goto LAB_14366a85b;
     bVar4 = true;
     uVar6 = local_48[0];
@@ -579,7 +579,7 @@ LAB_14366a85b:
   if (bVar4 != false) {
     do {
       if (7 < (uint)uVar7) break;
-      bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18,1);
+      bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_res18,1);
       if (bVar4) {
         this->m_cookie[uVar7] = local_res18[0];
       }
@@ -605,18 +605,18 @@ LAB_14366a85b:
     this->m_testStatus = BD_BANDWIDTH_TEST_UPLOAD_WAITING;
   }
 LAB_14366a98f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((replyBuffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((replyBuffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(replyBuffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (replyBuffer.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -669,16 +669,16 @@ void __thiscall bdBandwidthTestClient::pumpUploadWait(bdBandwidthTestClient *thi
 void __thiscall bdBandwidthTestClient::pumpUploadSend(bdBandwidthTestClient *this)
 
 {
-  ushort uVar1;
-  uint uVar2;
-  uint *puVar3;
-  bool bVar4;
-  uint uVar5;
-  bdBandwidthTestType bVar6;
-  uint uVar7;
+  ushort port;
+  uint uVar1;
+  uint *puVar2;
+  bool bVar3;
+  uint uVar4;
+  bdBandwidthTestType bVar5;
+  uint uVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
   undefined1 auStackY_218 [32];
   uint local_198;
   bdRandom local_194;
@@ -686,45 +686,45 @@ void __thiscall bdBandwidthTestClient::pumpUploadSend(bdBandwidthTestClient *thi
   bdSockAddr local_188;
   bdAddr local_108;
   ulonglong local_68;
-  undefined1 auVar11 [64];
+  undefined1 auVar10 [64];
   
   local_190 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_218;
-  fVar9 = 1000.0 / (float)this->m_sendDuration;
-  fVar8 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
-  auVar10._0_12_ = ZEXT812(0);
-  auVar10._12_4_ = 0;
-  auVar11 = ZEXT1664(auVar10);
-  auVar10 = vmaxss_avx(ZEXT416((uint)(fVar8 * fVar9)),auVar10);
-  auVar10 = vminss_avx(auVar10,ZEXT416(0x3f800000));
-  fVar8 = (float)this->m_numPackets * auVar10._0_4_;
-  uVar2 = this->m_nextPacketNum;
-  uVar5 = uVar2;
+  fVar8 = 1000.0 / (float)this->m_sendDuration;
+  fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar10 = ZEXT1664(auVar9);
+  auVar9 = vmaxss_avx(ZEXT416((uint)(fVar7 * fVar8)),auVar9);
+  auVar9 = vminss_avx(auVar9,ZEXT416(0x3f800000));
+  fVar7 = (float)this->m_numPackets * auVar9._0_4_;
+  uVar1 = this->m_nextPacketNum;
+  uVar4 = uVar1;
   do {
-    if (fVar8 <= (float)uVar5) {
+    if (fVar7 <= (float)uVar4) {
 LAB_14366bc0d:
-      fVar8 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
-      auVar10 = vmaxss_avx(ZEXT416((uint)(fVar8 * fVar9)),auVar11._0_16_);
-      auVar10 = vminss_avx(auVar10,ZEXT416(0x3f800000));
-      uVar5 = this->m_nextPacketNum;
-      if ((uVar5 != uVar2) &&
-         ((uVar7 = (uint)(longlong)((float)this->m_numPackets * auVar10._0_4_), uVar5 < uVar7 &&
-          (uVar5 - uVar2 < uVar7 - uVar5)))) {
-        this->m_nextPacketNum = uVar7;
-        uVar5 = uVar7;
+      fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
+      auVar9 = vmaxss_avx(ZEXT416((uint)(fVar7 * fVar8)),auVar10._0_16_);
+      auVar9 = vminss_avx(auVar9,ZEXT416(0x3f800000));
+      uVar4 = this->m_nextPacketNum;
+      if ((uVar4 != uVar1) &&
+         ((uVar6 = (uint)(longlong)((float)this->m_numPackets * auVar9._0_4_), uVar4 < uVar6 &&
+          (uVar4 - uVar1 < uVar6 - uVar4)))) {
+        this->m_nextPacketNum = uVar6;
+        uVar4 = uVar6;
       }
-      if (uVar5 == this->m_numPackets) {
+      if (uVar4 == this->m_numPackets) {
         bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
         bdLogMessage(BD_LOG_INFO,"info/","bdBandwidthTestClient",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                      ,"bdBandwidthTestClient::pumpUploadSend",0x1d1,
                      "Upload bandwidth test took %.2fs to send %u/%u packets of %u bytes each.");
-        bVar6 = this->m_type;
-        if (bVar6 == BD_UPLOAD_TEST) {
+        bVar5 = this->m_type;
+        if (bVar5 == BD_UPLOAD_TEST) {
           finalizeTest(this);
-          bVar6 = this->m_type;
+          bVar5 = this->m_type;
         }
-        if (bVar6 == BD_UPLOAD_DOWNLOAD_TEST) {
+        if (bVar5 == BD_UPLOAD_DOWNLOAD_TEST) {
           bdLogMessage(BD_LOG_INFO,"info/","bdBandwidthTestClient",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                        ,"bdBandwidthTestClient::startDownloadTest",0x1e6,
@@ -737,25 +737,25 @@ LAB_14366bc0d:
       }
       return;
     }
-    uVar5 = this->m_packetSize;
-    puVar3 = (uint *)this->m_packetBuffer;
+    uVar4 = this->m_packetSize;
+    puVar2 = (uint *)this->m_packetBuffer;
     local_198 = 4;
-    if ((uVar5 < 4) && (puVar3 != (uint *)0x0)) {
-      bVar4 = false;
+    if ((uVar4 < 4) && (puVar2 != (uint *)0x0)) {
+      bVar3 = false;
     }
     else {
-      bVar4 = true;
+      bVar3 = true;
     }
-    bdHandleAssert(bVar4,"ok || (buffer == BD_NULL)",
+    bdHandleAssert(bVar3,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (puVar3 != (uint *)0x0) {
-      if (3 < uVar5) {
-        *puVar3 = this->m_nextPacketNum;
+    if (puVar2 != (uint *)0x0) {
+      if (3 < uVar4) {
+        *puVar2 = this->m_nextPacketNum;
         goto LAB_14366baec;
       }
 LAB_14366baf1:
-      if (puVar3 == (uint *)0x0) goto LAB_14366bafa;
+      if (puVar2 == (uint *)0x0) goto LAB_14366bafa;
 LAB_14366bbd5:
       bdLogMessage(BD_LOG_ERROR,"err/","bdBandwidthTestClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
@@ -763,26 +763,26 @@ LAB_14366bbd5:
       goto LAB_14366bc0d;
     }
 LAB_14366baec:
-    if (uVar5 < 4) goto LAB_14366baf1;
+    if (uVar4 < 4) goto LAB_14366baf1;
 LAB_14366bafa:
-    bVar4 = bdBytePacker::appendBuffer
+    bVar3 = bdBytePacker::appendBuffer
                       (this->m_packetBuffer,this->m_packetSize,local_198,&local_198,this->m_cookie,8
                       );
-    if (!bVar4) goto LAB_14366bbd5;
+    if (!bVar3) goto LAB_14366bbd5;
     if (local_198 < this->m_packetSize) {
       bdRandom::bdRandom(&local_194);
       bdRandom::nextUBytes
                 (&local_194,this->m_packetBuffer + local_198,this->m_packetSize - local_198);
       bdRandom::~bdRandom(&local_194);
     }
-    uVar1 = this->m_lsgPort;
+    port = this->m_lsgPort;
     bdSockAddr::bdSockAddr(&local_188,this->m_lsgAddr);
-    bdAddr::bdAddr(&local_108,&local_188,uVar1);
-    uVar5 = (**(code **)((this->m_socket)._padding_ + 0x38))
+    bdAddr::bdAddr(&local_108,&local_188,port);
+    uVar4 = (**(code **)((this->m_socket)._padding_ + 0x38))
                       (this,&local_108,this->m_packetBuffer,this->m_packetSize);
-    if (((int)uVar5 < 1) || (this->m_packetSize != uVar5)) goto LAB_14366bc0d;
+    if (((int)uVar4 < 1) || (this->m_packetSize != uVar4)) goto LAB_14366bc0d;
     this->m_nextPacketNum = this->m_nextPacketNum + 1;
-    uVar5 = this->m_nextPacketNum;
+    uVar4 = this->m_nextPacketNum;
     this->m_actualNumSent = this->m_actualNumSent + 1;
   } while( true );
 }
@@ -816,20 +816,20 @@ void __thiscall bdBandwidthTestClient::startDownloadTest(bdBandwidthTestClient *
 void __thiscall bdBandwidthTestClient::pumpDownloadReceive(bdBandwidthTestClient *this)
 
 {
-  ushort uVar1;
-  uint *puVar2;
-  uchar *puVar3;
-  bool bVar4;
-  uint uVar5;
-  int iVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  uchar uVar11;
+  ushort port;
+  uint *puVar1;
+  uchar *puVar2;
+  bool bVar3;
+  uint uVar4;
+  int iVar5;
+  ulonglong uVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  uchar uVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
   undefined1 auStackY_268 [32];
   bdAddr local_218;
   bdSockAddr local_178;
@@ -837,22 +837,22 @@ void __thiscall bdBandwidthTestClient::pumpDownloadReceive(bdBandwidthTestClient
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_268;
-  fVar14 = 1000.0;
+  fVar13 = 1000.0;
   do {
     while( true ) {
       bdAddr::bdAddr(&local_218);
-      uVar5 = (**(code **)((this->m_socket)._padding_ + 0x50))
+      uVar4 = (**(code **)((this->m_socket)._padding_ + 0x50))
                         (this,&local_218,this->m_packetBuffer,this->m_packetSize);
-      if ((int)uVar5 < 1) {
-        fVar14 = 0.001;
+      if ((int)uVar4 < 1) {
+        fVar13 = 0.001;
         if (this->m_testStatus == BD_BANDWIDTH_TEST_DOWNLOAD_WAITING) {
-          iVar6 = this->m_receiveDuration - this->m_sendDuration;
+          iVar5 = this->m_receiveDuration - this->m_sendDuration;
           if (this->m_receiveDuration <= this->m_sendDuration) {
-            iVar6 = 0;
+            iVar5 = 0;
           }
-          fVar12 = (float)(iVar6 + this->m_receiverInitialWait) * 0.001;
-          fVar13 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
-          if (fVar12 <= fVar13) {
+          fVar11 = (float)(iVar5 + this->m_receiverInitialWait) * 0.001;
+          fVar12 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
+          if (fVar11 <= fVar12) {
             bdLogMessage(BD_LOG_WARNING,"warn/","bdBandwidthTestClient",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                          ,"bdBandwidthTestClient::pumpDownloadReceive",0x250,
@@ -862,11 +862,11 @@ void __thiscall bdBandwidthTestClient::pumpDownloadReceive(bdBandwidthTestClient
           }
         }
         if (((this->m_testStatus == BD_BANDWIDTH_TEST_DOWNLOAD_RECEIVING) &&
-            (fVar12 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer),
-            (float)this->m_receiveDuration * fVar14 <= fVar12)) &&
-           (uVar5 = (this->m_downloadResults).m_receivePeriodMs,
-           fVar12 = bdStopwatch::getElapsedTimeInSeconds(&this->m_recvTimeoutTimer),
-           (float)(this->m_lingerDuration + uVar5) * fVar14 <= fVar12)) {
+            (fVar11 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer),
+            (float)this->m_receiveDuration * fVar13 <= fVar11)) &&
+           (uVar4 = (this->m_downloadResults).m_receivePeriodMs,
+           fVar11 = bdStopwatch::getElapsedTimeInSeconds(&this->m_recvTimeoutTimer),
+           (float)(this->m_lingerDuration + uVar4) * fVar13 <= fVar11)) {
           bdLogMessage(BD_LOG_INFO,"info/","bdBandwidthTestClient",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                        ,"bdBandwidthTestClient::pumpDownloadReceive",0x25b,
@@ -875,53 +875,53 @@ void __thiscall bdBandwidthTestClient::pumpDownloadReceive(bdBandwidthTestClient
         }
         return;
       }
-      uVar1 = this->m_lsgPort;
+      port = this->m_lsgPort;
       bdSockAddr::bdSockAddr(&local_178,this->m_lsgAddr);
-      bdAddr::bdAddr(&local_f8,&local_178,uVar1);
-      if ((uVar5 == this->m_packetSize) &&
-         (bVar4 = bdSockAddr::compare(&local_218.m_address,&local_f8.m_address,true), bVar4)) {
-        bVar4 = true;
+      bdAddr::bdAddr(&local_f8,&local_178,port);
+      if ((uVar4 == this->m_packetSize) &&
+         (bVar3 = bdSockAddr::compare(&local_218.m_address,&local_f8.m_address,true), bVar3)) {
+        bVar3 = true;
       }
       else {
-        bVar4 = false;
+        bVar3 = false;
       }
-      uVar10 = this->m_numPackets;
-      if (bVar4) break;
+      uVar9 = this->m_numPackets;
+      if (bVar3) break;
 LAB_14366b137:
       bdLogMessage(BD_LOG_WARNING,"warn/","bdBandwidthTestClient",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                    ,"bdBandwidthTestClient::pumpDownloadReceive",0x23c,
                    "Received malformed bandwidth test packet.");
     }
-    puVar2 = (uint *)this->m_packetBuffer;
-    if (puVar2 == (uint *)0x0) {
+    puVar1 = (uint *)this->m_packetBuffer;
+    if (puVar1 == (uint *)0x0) {
 LAB_14366aef2:
-      if (3 >= uVar5) goto LAB_14366aef6;
+      if (3 >= uVar4) goto LAB_14366aef6;
     }
     else {
-      if (3 < uVar5) {
-        uVar10 = *puVar2;
+      if (3 < uVar4) {
+        uVar9 = *puVar1;
         goto LAB_14366aef2;
       }
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
 LAB_14366aef6:
-      if (puVar2 != (uint *)0x0) goto LAB_14366b137;
+      if (puVar1 != (uint *)0x0) goto LAB_14366b137;
     }
-    if (this->m_numPackets <= uVar10) goto LAB_14366b137;
-    uVar9 = 4;
-    for (uVar7 = 0; (uint)uVar7 < 8; uVar7 = (ulonglong)((uint)uVar7 + 1)) {
-      puVar3 = this->m_packetBuffer;
-      uVar11 = '\0';
-      uVar8 = (int)uVar9 + 1;
-      if (puVar3 == (uchar *)0x0) {
+    if (this->m_numPackets <= uVar9) goto LAB_14366b137;
+    uVar8 = 4;
+    for (uVar6 = 0; (uint)uVar6 < 8; uVar6 = (ulonglong)((uint)uVar6 + 1)) {
+      puVar2 = this->m_packetBuffer;
+      uVar10 = '\0';
+      uVar7 = (int)uVar8 + 1;
+      if (puVar2 == (uchar *)0x0) {
 LAB_14366af33:
-        if (uVar8 > uVar5) goto LAB_14366af37;
+        if (uVar7 > uVar4) goto LAB_14366af37;
       }
       else {
-        if (uVar8 <= uVar5) {
-          uVar11 = puVar3[uVar9];
+        if (uVar7 <= uVar4) {
+          uVar10 = puVar2[uVar8];
           goto LAB_14366af33;
         }
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
@@ -929,13 +929,13 @@ LAB_14366af33:
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
 LAB_14366af37:
-        if (puVar3 != (uchar *)0x0) goto LAB_14366b137;
+        if (puVar2 != (uchar *)0x0) goto LAB_14366b137;
       }
-      if (uVar11 != this->m_cookie[uVar7]) goto LAB_14366b137;
-      uVar9 = (ulonglong)uVar8;
+      if (uVar10 != this->m_cookie[uVar6]) goto LAB_14366b137;
+      uVar8 = (ulonglong)uVar7;
     }
-    uVar8 = (this->m_downloadResults).m_bytesReceived;
-    if (uVar8 == 0) {
+    uVar7 = (this->m_downloadResults).m_bytesReceived;
+    if (uVar7 == 0) {
       this->m_testStatus = BD_BANDWIDTH_TEST_DOWNLOAD_RECEIVING;
       bdStopwatch::start(&this->m_timer);
       bdHandleAssert((this->m_downloadResults).m_bytesReceived == 0,
@@ -952,29 +952,29 @@ LAB_14366af37:
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
                      ,"bdBandwidthTestClient::pumpDownloadReceive",0x224,
                      "Bandwidth test download results not cleared.");
-      uVar8 = (this->m_downloadResults).m_bytesReceived;
-      (this->m_downloadResults).m_avgSeqNumber = uVar10;
-      (this->m_downloadResults).m_minSeqNumber = uVar10;
-      (this->m_downloadResults).m_maxSeqNumber = uVar10;
+      uVar7 = (this->m_downloadResults).m_bytesReceived;
+      (this->m_downloadResults).m_avgSeqNumber = uVar9;
+      (this->m_downloadResults).m_minSeqNumber = uVar9;
+      (this->m_downloadResults).m_maxSeqNumber = uVar9;
     }
-    (this->m_downloadResults).m_bytesReceived = uVar8 + 8 + uVar5;
-    fVar12 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
-    uVar5 = this->m_packetSize;
-    (this->m_downloadResults).m_receivePeriodMs = (uint)(longlong)(fVar12 * fVar14);
-    uVar8 = (this->m_downloadResults).m_minSeqNumber;
-    if (uVar10 <= uVar8) {
-      uVar8 = uVar10;
+    (this->m_downloadResults).m_bytesReceived = uVar7 + 8 + uVar4;
+    fVar11 = bdStopwatch::getElapsedTimeInSeconds(&this->m_timer);
+    uVar4 = this->m_packetSize;
+    (this->m_downloadResults).m_receivePeriodMs = (uint)(longlong)(fVar11 * fVar13);
+    uVar7 = (this->m_downloadResults).m_minSeqNumber;
+    if (uVar9 <= uVar7) {
+      uVar7 = uVar9;
     }
-    (this->m_downloadResults).m_minSeqNumber = uVar8;
-    uVar8 = (this->m_downloadResults).m_maxSeqNumber;
-    if (uVar8 <= uVar10) {
-      uVar8 = uVar10;
+    (this->m_downloadResults).m_minSeqNumber = uVar7;
+    uVar7 = (this->m_downloadResults).m_maxSeqNumber;
+    if (uVar7 <= uVar9) {
+      uVar7 = uVar9;
     }
-    this->m_seqNumberTotal = this->m_seqNumberTotal + uVar10;
-    (this->m_downloadResults).m_maxSeqNumber = uVar8;
+    this->m_seqNumberTotal = this->m_seqNumberTotal + uVar9;
+    (this->m_downloadResults).m_maxSeqNumber = uVar7;
     (this->m_downloadResults).m_avgSeqNumber =
          (uint)((ulonglong)this->m_seqNumberTotal /
-               ((ulonglong)(this->m_downloadResults).m_bytesReceived / (ulonglong)(uVar5 + 8)));
+               ((ulonglong)(this->m_downloadResults).m_bytesReceived / (ulonglong)(uVar4 + 8)));
     bdStopwatch::start(&this->m_recvTimeoutTimer);
   } while( true );
 }
@@ -993,8 +993,8 @@ void __thiscall bdBandwidthTestClient::finalizeTest(bdBandwidthTestClient *this)
   bdLobbyErrorCode bVar2;
   bdRemoteTaskManager *this_00;
   undefined1 auStackY_68 [32];
-  uint uVar3;
-  char *pcVar4;
+  uint line;
+  char *format;
   undefined1 local_28;
   uchar local_27 [23];
   ulonglong local_10;
@@ -1011,8 +1011,8 @@ void __thiscall bdBandwidthTestClient::finalizeTest(bdBandwidthTestClient *this)
   }
   this_00 = bdLobbyService::getTaskManager(this->m_lobbyService);
   if (this_00 == (bdRemoteTaskManager *)0x0) {
-    pcVar4 = "Failed to retreive task manager from lobby service.";
-    uVar3 = 0x28f;
+    format = "Failed to retreive task manager from lobby service.";
+    line = 0x28f;
   }
   else {
     bdHandleAssert(true,"ok || (buffer == BD_NULL)",
@@ -1031,17 +1031,17 @@ void __thiscall bdBandwidthTestClient::finalizeTest(bdBandwidthTestClient *this)
                      "Finalize bandwidth test task started.");
         return;
       }
-      pcVar4 = "Failed to start task for finalize bandwidth test.";
-      uVar3 = 0x285;
+      format = "Failed to start task for finalize bandwidth test.";
+      line = 0x285;
     }
     else {
-      pcVar4 = "Failed to pack request buffer for finalize bandwidth test.";
-      uVar3 = 0x28a;
+      format = "Failed to pack request buffer for finalize bandwidth test.";
+      line = 0x28a;
     }
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdBandwidthTestClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
-               ,"bdBandwidthTestClient::finalizeTest",uVar3,pcVar4);
+               ,"bdBandwidthTestClient::finalizeTest",line,format);
   return;
 }
 
@@ -1058,12 +1058,12 @@ void __thiscall bdBandwidthTestClient::pumpFinalize(bdBandwidthTestClient *this)
   bdRemoteTask *pbVar3;
   longlong lVar4;
   int iVar5;
-  bdLogMessageType bVar6;
-  char *pcVar7;
+  bdLogMessageType type;
+  char *baseChannel;
   undefined8 *local_res8;
   undefined1 local_res10 [8];
-  uint uVar8;
-  char *pcVar9;
+  uint line;
+  char *format;
   
   bdHandleAssert((this->m_remoteTask).m_ptr != (bdRemoteTask *)0x0,"m_remoteTask != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
@@ -1085,10 +1085,10 @@ void __thiscall bdBandwidthTestClient::pumpFinalize(bdBandwidthTestClient *this)
   }
   iVar5 = (**(code **)(pbVar3->_padding_ + 8))();
   if (iVar5 == 0) {
-    pcVar9 = 
+    format = 
     "bdBandwidthTestClient status is BD_BANDWIDTH_TEST_FINALIZING but task is bdRemoteTask::BD_EMPTY."
     ;
-    uVar8 = 0x2a3;
+    line = 0x2a3;
   }
   else {
     if (iVar5 == 1) {
@@ -1135,26 +1135,26 @@ void __thiscall bdBandwidthTestClient::pumpFinalize(bdBandwidthTestClient *this)
       return;
     }
     if (iVar5 == 4) {
-      pcVar9 = "bdBandwidthTestClient finalize request timed out.";
-      uVar8 = 0x2b8;
-      pcVar7 = "warn/";
-      bVar6 = BD_LOG_WARNING;
+      format = "bdBandwidthTestClient finalize request timed out.";
+      line = 0x2b8;
+      baseChannel = "warn/";
+      type = BD_LOG_WARNING;
       goto LAB_14366b666;
     }
     if (iVar5 != 6) {
       return;
     }
-    pcVar9 = 
+    format = 
     "bdBandwidthTestClient finalize request invalid remote task state (bdRemoteTask::BD_MAX_STATUS)."
     ;
-    uVar8 = 0x2bd;
+    line = 0x2bd;
   }
-  pcVar7 = "err/";
-  bVar6 = BD_LOG_ERROR;
+  baseChannel = "err/";
+  type = BD_LOG_ERROR;
 LAB_14366b666:
-  bdLogMessage(bVar6,pcVar7,"bdBandwidthTestClient",
+  bdLogMessage(type,baseChannel,"bdBandwidthTestClient",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlsgservices\\bdbandwidthtest.cpp"
-               ,"bdBandwidthTestClient::pumpFinalize",uVar8,pcVar9);
+               ,"bdBandwidthTestClient::pumpFinalize",line,format);
   return;
 }
 
@@ -1165,7 +1165,7 @@ LAB_14366b666:
 
 void __thiscall
 bdBandwidthTestClient::handleFinalizeReply
-          (bdBandwidthTestClient *this,bdReference<bdByteBuffer> param_1)
+          (bdBandwidthTestClient *this,bdReference<bdByteBuffer> replyBuffer)
 
 {
   int *piVar1;
@@ -1178,12 +1178,12 @@ bdBandwidthTestClient::handleFinalizeReply
   longlong local_res20;
   
   this->m_error = BD_HANDLE_TASK_FAILED;
-  local_res10 = param_1.m_ptr;
-  if ((bdByteBuffer *)(param_1.m_ptr)->_padding_ != (bdByteBuffer *)0x0) {
-    bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8,1);
+  local_res10 = replyBuffer.m_ptr;
+  if ((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_ != (bdByteBuffer *)0x0) {
+    bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_res8,1);
     if (bVar4) {
       if (local_res8[0] == '\x01') {
-        bVar4 = bdByteBuffer::read((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res18,2);
+        bVar4 = bdByteBuffer::read((bdByteBuffer *)(replyBuffer.m_ptr)->_padding_,local_res18,2);
         if (bVar4) {
           this->m_error = (uint)local_res18[0];
         }
@@ -1199,7 +1199,7 @@ bdBandwidthTestClient::handleFinalizeReply
                      "Request for bandwidth finalize rejected (%u).");
       }
       if (local_res8[0] == '\0') {
-        local_res20 = (param_1.m_ptr)->_padding_;
+        local_res20 = (replyBuffer.m_ptr)->_padding_;
         if (local_res20 != 0) {
           LOCK();
           *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
@@ -1218,18 +1218,18 @@ bdBandwidthTestClient::handleFinalizeReply
       }
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((replyBuffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((replyBuffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(replyBuffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (replyBuffer.m_ptr)->_padding_ = 0;
     }
   }
   return;

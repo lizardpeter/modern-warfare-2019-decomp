@@ -63,13 +63,13 @@ contextual_search_configured_stat * __thiscall
 xbox::services::contextual_search::contextual_search_configured_stat::
 contextual_search_configured_stat
           (contextual_search_configured_stat *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          contextual_search_stat_visibility param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4,
-          bool param_5,bool param_6,contextual_search_stat_display_type param_7,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *dataType,
+          contextual_search_stat_visibility visibility,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *displayName,
+          bool canBeFiltered,bool canBeSorted,contextual_search_stat_display_type displayType,
           unordered_map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-          *param_8,ulong64 param_9,ulong64 param_10)
+          *valueToDisplayNameMap,ulong64 rangeMin,ulong64 rangeMax)
 
 {
   undefined1 *this_00;
@@ -95,56 +95,56 @@ contextual_search_configured_stat
   
   local_70 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_98;
-  local_48 = param_4;
-  local_60 = param_8;
+  local_48 = displayName;
+  local_60 = valueToDisplayNameMap;
   *(undefined8 *)&(this->m_name).field_0x10 = 0;
   *(undefined8 *)&(this->m_name).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_name = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)&name->field_0x8;
+  uVar4 = *(undefined8 *)&name->field_0x10;
+  uVar5 = *(undefined8 *)&name->field_0x18;
+  *(undefined8 *)&this->m_name = *(undefined8 *)name;
   *(undefined8 *)&(this->m_name).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_name).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_name).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
   *(undefined8 *)&(this->m_dataType).field_0x10 = 0;
   *(undefined8 *)&(this->m_dataType).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_dataType = *(undefined8 *)param_2;
+  uVar1 = *(undefined8 *)&dataType->field_0x8;
+  uVar4 = *(undefined8 *)&dataType->field_0x10;
+  uVar5 = *(undefined8 *)&dataType->field_0x18;
+  *(undefined8 *)&this->m_dataType = *(undefined8 *)dataType;
   *(undefined8 *)&(this->m_dataType).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_dataType).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_dataType).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  this->m_visibility = param_3;
+  *(undefined8 *)&dataType->field_0x10 = 0;
+  *(undefined8 *)&dataType->field_0x18 = 7;
+  *(undefined2 *)dataType = 0;
+  this->m_visibility = visibility;
   *(undefined8 *)&(this->m_displayName).field_0x10 = 0;
   *(undefined8 *)&(this->m_displayName).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_displayName = *(undefined8 *)param_4;
+  uVar1 = *(undefined8 *)&displayName->field_0x8;
+  uVar4 = *(undefined8 *)&displayName->field_0x10;
+  uVar5 = *(undefined8 *)&displayName->field_0x18;
+  *(undefined8 *)&this->m_displayName = *(undefined8 *)displayName;
   *(undefined8 *)&(this->m_displayName).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_displayName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_displayName).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  this->m_canBeFiltered = param_5;
-  this->m_canBeSorted = param_6;
-  this->m_displayType = param_7;
-  *(undefined4 *)&this->m_valueToDisplayNameMap = *(undefined4 *)param_8;
+  *(undefined8 *)&displayName->field_0x10 = 0;
+  *(undefined8 *)&displayName->field_0x18 = 7;
+  *(undefined2 *)displayName = 0;
+  this->m_canBeFiltered = canBeFiltered;
+  this->m_canBeSorted = canBeSorted;
+  this->m_displayType = displayType;
+  *(undefined4 *)&this->m_valueToDisplayNameMap = *(undefined4 *)valueToDisplayNameMap;
   this_00 = &(this->m_valueToDisplayNameMap).field_0x8;
   *(undefined8 *)this_00 = 0;
   *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x10 = 0;
   local_78 = this_00;
   local_68 = this;
-  local_58 = param_1;
-  local_50 = param_2;
+  local_58 = name;
+  local_50 = dataType;
   p_Var6 = std::
            _List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
            ::_Buynode0((_List_alloc<std::_List_base_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
@@ -154,36 +154,42 @@ contextual_search_configured_stat
                                *)0x0);
   *(_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
     **)this_00 = p_Var6;
-  *(undefined8 *)this_00 = *(undefined8 *)&param_8->field_0x8;
+  *(undefined8 *)this_00 = *(undefined8 *)&valueToDisplayNameMap->field_0x8;
   *(_List_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-    **)&param_8->field_0x8 = p_Var6;
+    **)&valueToDisplayNameMap->field_0x8 = p_Var6;
   uVar1 = *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x10;
-  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x10 = *(undefined8 *)&param_8->field_0x10;
-  *(undefined8 *)&param_8->field_0x10 = uVar1;
+  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x10 =
+       *(undefined8 *)&valueToDisplayNameMap->field_0x10;
+  *(undefined8 *)&valueToDisplayNameMap->field_0x10 = uVar1;
   *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x18 = 0;
   *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x20 = 0;
   *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x28 = 0;
-  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x18 = *(undefined8 *)&param_8->field_0x18;
-  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x20 = *(undefined8 *)&param_8->field_0x20;
-  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x28 = *(undefined8 *)&param_8->field_0x28;
-  *(undefined8 *)&param_8->field_0x18 = 0;
-  *(undefined8 *)&param_8->field_0x20 = 0;
-  *(undefined8 *)&param_8->field_0x28 = 0;
-  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x30 = *(undefined8 *)&param_8->field_0x30;
-  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x38 = *(undefined8 *)&param_8->field_0x38;
+  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x18 =
+       *(undefined8 *)&valueToDisplayNameMap->field_0x18;
+  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x20 =
+       *(undefined8 *)&valueToDisplayNameMap->field_0x20;
+  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x28 =
+       *(undefined8 *)&valueToDisplayNameMap->field_0x28;
+  *(undefined8 *)&valueToDisplayNameMap->field_0x18 = 0;
+  *(undefined8 *)&valueToDisplayNameMap->field_0x20 = 0;
+  *(undefined8 *)&valueToDisplayNameMap->field_0x28 = 0;
+  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x30 =
+       *(undefined8 *)&valueToDisplayNameMap->field_0x30;
+  *(undefined8 *)&(this->m_valueToDisplayNameMap).field_0x38 =
+       *(undefined8 *)&valueToDisplayNameMap->field_0x38;
   std::
   list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
   ::clear((list<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-           *)&param_8->field_0x8);
+           *)&valueToDisplayNameMap->field_0x8);
   std::
   _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
   ::_Init((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-           *)param_8,8);
-  this->m_rangeMin = param_9;
-  this->m_rangeMax = param_10;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar2 = *(void **)param_1;
-    lVar3 = *(ulonglong *)&param_1->field_0x18 * 2;
+           *)valueToDisplayNameMap,8);
+  this->m_rangeMin = rangeMin;
+  this->m_rangeMax = rangeMax;
+  if (7 < *(ulonglong *)&name->field_0x18) {
+    pvVar2 = *(void **)name;
+    lVar3 = *(ulonglong *)&name->field_0x18 * 2;
     uVar8 = lVar3 + 2;
     pvVar7 = pvVar2;
     if (0xfff < uVar8) {
@@ -196,12 +202,12 @@ contextual_search_configured_stat
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar2 = *(void **)param_2;
-    lVar3 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
+  if (7 < *(ulonglong *)&dataType->field_0x18) {
+    pvVar2 = *(void **)dataType;
+    lVar3 = *(ulonglong *)&dataType->field_0x18 * 2;
     uVar8 = lVar3 + 2;
     pvVar7 = pvVar2;
     if (0xfff < uVar8) {
@@ -214,12 +220,12 @@ contextual_search_configured_stat
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar2 = *(void **)param_4;
-    lVar3 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&dataType->field_0x10 = 0;
+  *(undefined8 *)&dataType->field_0x18 = 7;
+  *(undefined2 *)dataType = 0;
+  if (7 < *(ulonglong *)&displayName->field_0x18) {
+    pvVar2 = *(void **)displayName;
+    lVar3 = *(ulonglong *)&displayName->field_0x18 * 2;
     uVar8 = lVar3 + 2;
     pvVar7 = pvVar2;
     if (0xfff < uVar8) {
@@ -232,15 +238,15 @@ contextual_search_configured_stat
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
+  *(undefined8 *)&displayName->field_0x10 = 0;
+  *(undefined8 *)&displayName->field_0x18 = 7;
+  *(undefined2 *)displayName = 0;
   std::
   _Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
   ::
   ~_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
             ((_Hash<std::_Umap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::_Uhash_compare<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::hash<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::equal_to<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-              *)param_8);
+              *)valueToDisplayNameMap);
   return this;
 }
 

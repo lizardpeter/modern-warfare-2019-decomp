@@ -4,18 +4,18 @@
 // global ltc_malloc 148741540 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl hash_memory(int param_1,uchar *param_2,ulong param_3,uchar *param_4,ulong *param_5)
+int __cdecl hash_memory(int hash,uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   int iVar1;
   void *pvVar2;
   longlong lVar3;
   
-  iVar1 = hash_is_valid(param_1);
+  iVar1 = hash_is_valid(hash);
   if (iVar1 == 0) {
-    lVar3 = (longlong)param_1 * 0x80;
-    if (*param_5 < *(uint *)(&DAT_15667482c + lVar3)) {
-      *param_5 = *(uint *)(&DAT_15667482c + lVar3);
+    lVar3 = (longlong)hash * 0x80;
+    if (*outlen < *(uint *)(&DAT_15667482c + lVar3)) {
+      *outlen = *(uint *)(&DAT_15667482c + lVar3);
       iVar1 = 6;
     }
     else {
@@ -26,9 +26,9 @@ int __cdecl hash_memory(int param_1,uchar *param_2,ulong param_3,uchar *param_4,
       else {
         iVar1 = (**(code **)(&DAT_156674878 + lVar3))(pvVar2);
         if ((iVar1 == 0) &&
-           (iVar1 = (**(code **)(&DAT_156674880 + lVar3))(pvVar2,param_2,param_3), iVar1 == 0)) {
-          iVar1 = (**(code **)(lVar3 + 0x156674888))(pvVar2,param_4);
-          *param_5 = *(ulong *)(&DAT_15667482c + lVar3);
+           (iVar1 = (**(code **)(&DAT_156674880 + lVar3))(pvVar2,in,inlen), iVar1 == 0)) {
+          iVar1 = (**(code **)(lVar3 + 0x156674888))(pvVar2,out);
+          *outlen = *(ulong *)(&DAT_15667482c + lVar3);
         }
         (*ltc_free)(pvVar2);
       }

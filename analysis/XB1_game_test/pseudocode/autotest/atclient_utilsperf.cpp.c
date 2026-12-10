@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl ATClient_PerfGetAreaName(LocalClientNum_t param_1)
+char * __cdecl ATClient_PerfGetAreaName(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -13,7 +13,7 @@ char * __cdecl ATClient_PerfGetAreaName(LocalClientNum_t param_1)
   StringTable *local_res18 [2];
   
   local_res10[0] = -1;
-  bVar1 = ATClient_GetOmnvarValueInt32(param_1,"ui_callout_area_id",-1,local_res10);
+  bVar1 = ATClient_GetOmnvarValueInt32(localClientNum,"ui_callout_area_id",-1,local_res10);
   if ((bVar1) && (local_res10[0] != -1)) {
     local_res18[0] = (StringTable *)0x0;
     ATClient_GetMapName();
@@ -51,7 +51,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_PerfGetStats(LocalClientNum_t param_1,ATClientPerfStats *param_2)
+bool __cdecl ATClient_PerfGetStats(LocalClientNum_t localClientNum,ATClientPerfStats *stats)
 
 {
   bool bVar1;
@@ -61,20 +61,20 @@ bool __cdecl ATClient_PerfGetStats(LocalClientNum_t param_1,ATClientPerfStats *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (ATClientPerfStats *)0x0) {
+  if (stats == (ATClientPerfStats *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0x3b
                        ,ASSERT_TYPE_ASSERT,"(stats)","%s");
   }
-  param_2->renderFramerate = 0.0;
+  stats->renderFramerate = 0.0;
   Stream_GetMemoryStats(&local_88);
-  param_2->streamImageMemoryWanted = local_88.wantedImageMemory;
-  param_2->streamImageMemorySurplus = local_88.surplusImageMemory;
+  stats->streamImageMemoryWanted = local_88.wantedImageMemory;
+  stats->streamImageMemorySurplus = local_88.surplusImageMemory;
   fVar2 = Stream_LoadQuality_Image();
-  param_2->streamImageStreamingQuality = fVar2;
-  Stream_Debug_GetStreamKeyCountersFromDB(4,param_2->memory,param_2->counts);
+  stats->streamImageStreamingQuality = fVar2;
+  Stream_Debug_GetStreamKeyCountersFromDB(4,stats->memory,stats->counts);
   bVar1 = Stream_CanStreamMore();
-  param_2->canStreamMore = bVar1;
+  stats->canStreamMore = bVar1;
   return true;
 }
 
@@ -83,16 +83,16 @@ bool __cdecl ATClient_PerfGetStats(LocalClientNum_t param_1,ATClientPerfStats *p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_PerfTestReady(LocalClientNum_t param_1)
+bool __cdecl ATClient_PerfTestReady(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   
-  iVar3 = ATCliet_NavIsClientOnGround(param_1);
-  bVar1 = ATClient_NavIsClientOutOfBounds(param_1);
-  bVar2 = ATCliet_NavIsClientAtRest(param_1);
+  iVar3 = ATCliet_NavIsClientOnGround(localClientNum);
+  bVar1 = ATClient_NavIsClientOutOfBounds(localClientNum);
+  bVar2 = ATCliet_NavIsClientAtRest(localClientNum);
   if (((iVar3 != 0x7ff) && (!bVar1)) && (bVar2)) {
     return true;
   }
@@ -107,7 +107,7 @@ bool __cdecl ATClient_PerfTestReady(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl ATClient_SetPerfTestSafeties(LocalClientNum_t param_1,bool param_2)
+bool __cdecl ATClient_SetPerfTestSafeties(LocalClientNum_t localClientNum,bool safetiesOn)
 
 {
   int iVar1;
@@ -121,12 +121,12 @@ bool __cdecl ATClient_SetPerfTestSafeties(LocalClientNum_t param_1,bool param_2)
   ulong64 uVar5;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0x6a
                        ,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0x6b
                        ,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
@@ -141,22 +141,24 @@ bool __cdecl ATClient_SetPerfTestSafeties(LocalClientNum_t param_1,bool param_2)
   } while (local_68[lVar6] != '\0');
   iVar3 = truncate_cast<int,unsigned___int64>(uVar4);
   iVar1 = iVar3 + 1;
-  if (s_cmd_textArray[(int)param_1].maxsize < s_cmd_textArray[(int)param_1].cmdsize + iVar1) {
+  if (s_cmd_textArray[(int)localClientNum].maxsize <
+      s_cmd_textArray[(int)localClientNum].cmdsize + iVar1) {
     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
   }
   else {
-    iVar2 = s_cmd_textArray[(int)param_1].cmdsize + -1;
+    iVar2 = s_cmd_textArray[(int)localClientNum].cmdsize + -1;
     lVar6 = (longlong)iVar2;
     if (-1 < iVar2) {
       do {
-        s_cmd_textArray[(int)param_1].data[lVar6 + iVar1] =
-             s_cmd_textArray[(int)param_1].data[lVar6];
+        s_cmd_textArray[(int)localClientNum].data[lVar6 + iVar1] =
+             s_cmd_textArray[(int)localClientNum].data[lVar6];
         lVar6 = lVar6 + -1;
       } while (-1 < lVar6);
     }
-    memcpy(s_cmd_textArray[(int)param_1].data,local_68,(longlong)iVar3);
-    s_cmd_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-    s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar1;
+    memcpy(s_cmd_textArray[(int)localClientNum].data,local_68,(longlong)iVar3);
+    s_cmd_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+    s_cmd_textArray[(int)localClientNum].cmdsize =
+         s_cmd_textArray[(int)localClientNum].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
   Com_sprintf(local_68,0x40,"god %d");
@@ -169,25 +171,27 @@ bool __cdecl ATClient_SetPerfTestSafeties(LocalClientNum_t param_1,bool param_2)
   } while (local_68[lVar6] != '\0');
   iVar3 = truncate_cast<int,unsigned___int64>(uVar4);
   iVar1 = iVar3 + 1;
-  if (s_cmd_textArray[(int)param_1].maxsize < s_cmd_textArray[(int)param_1].cmdsize + iVar1) {
+  if (s_cmd_textArray[(int)localClientNum].maxsize <
+      s_cmd_textArray[(int)localClientNum].cmdsize + iVar1) {
     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
   }
   else {
-    iVar2 = s_cmd_textArray[(int)param_1].cmdsize + -1;
+    iVar2 = s_cmd_textArray[(int)localClientNum].cmdsize + -1;
     lVar6 = (longlong)iVar2;
     if (-1 < iVar2) {
       do {
-        s_cmd_textArray[(int)param_1].data[lVar6 + iVar1] =
-             s_cmd_textArray[(int)param_1].data[lVar6];
+        s_cmd_textArray[(int)localClientNum].data[lVar6 + iVar1] =
+             s_cmd_textArray[(int)localClientNum].data[lVar6];
         lVar6 = lVar6 + -1;
       } while (-1 < lVar6);
     }
-    memcpy(s_cmd_textArray[(int)param_1].data,local_68,(longlong)iVar3);
-    s_cmd_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-    s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar1;
+    memcpy(s_cmd_textArray[(int)localClientNum].data,local_68,(longlong)iVar3);
+    s_cmd_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+    s_cmd_textArray[(int)localClientNum].cmdsize =
+         s_cmd_textArray[(int)localClientNum].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
-  return param_2;
+  return safetiesOn;
 }
 
 
@@ -195,25 +199,25 @@ bool __cdecl ATClient_SetPerfTestSafeties(LocalClientNum_t param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl ATClient_CsvFileName(LocalClientNum_t param_1,int param_2)
+char * __cdecl ATClient_CsvFileName(LocalClientNum_t localClientNum,int batchNum)
 
 {
   char *pcVar1;
   
-  if ((int)param_1 < 0) {
+  if ((int)localClientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0x89
                        ,ASSERT_TYPE_ASSERT,"(localClientNum >= 0)","%s");
   }
-  if (1 < (int)param_1) {
+  if (1 < (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0x8a
                        ,ASSERT_TYPE_ASSERT,"(localClientNum < LOCAL_CLIENT_COUNT)","%s");
   }
-  pcVar1 = ATClient_NavGetClientID(param_1);
+  pcVar1 = ATClient_NavGetClientID(localClientNum);
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
-    sprintf(s_csvFileName[(int)param_1],"%s-cl%d-%d.csv");
-    return s_csvFileName[(int)param_1];
+    sprintf(s_csvFileName[(int)localClientNum],"%s-cl%d-%d.csv");
+    return s_csvFileName[(int)localClientNum];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0x8d,
@@ -245,15 +249,15 @@ void __cdecl ATClient_CsvFlush(void)
 // 140229EC0  ATClient_CsvInit  (autotest/atclient_utilsperf.cpp:161)
 // global s_csvFile 145033ed8 HighGlobal fileHandle_t (8)
 
-void __cdecl ATClient_CsvInit(char *param_1)
+void __cdecl ATClient_CsvInit(char *csvFileName)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (csvFileName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0xa2
                        ,ASSERT_TYPE_ASSERT,"(csvFileName)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*csvFileName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0xa3
                        ,ASSERT_TYPE_ASSERT,"(csvFileName[0])","%s");
@@ -263,7 +267,7 @@ void __cdecl ATClient_CsvInit(char *param_1)
     FS_FCloseFile(s_csvFile);
     s_csvFile.handle.handle = (sysFileHandle_t)-1;
   }
-  s_csvFile = FS_FOpenTextFileWrite(param_1);
+  s_csvFile = FS_FOpenTextFileWrite(csvFileName);
   Com_Printf(0xe,"PERFILE: \"%s\" %s");
   return;
 }
@@ -275,7 +279,7 @@ void __cdecl ATClient_CsvInit(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ATClient_CsvLine(char *param_1)
+void __cdecl ATClient_CsvLine(char *msg)
 
 {
   longlong lVar1;
@@ -288,13 +292,13 @@ void __cdecl ATClient_CsvLine(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_848;
   memset(acStack_819 + 1,0,0x800);
-  if (param_1 == (char *)0x0) {
+  if (msg == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_utilsperf.cpp",0xb8
                        ,ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
   iVar2 = Com_sprintf_truncate(acStack_819 + 1,0x800,"");
-  Com_vsprintf(acStack_819 + (longlong)iVar2 + 1,0x7fe - (longlong)iVar2,param_1,local_res10);
+  Com_vsprintf(acStack_819 + (longlong)iVar2 + 1,0x7fe - (longlong)iVar2,msg,local_res10);
   lVar1 = -1;
   do {
     lVar3 = lVar1;

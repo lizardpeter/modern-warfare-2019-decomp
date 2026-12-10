@@ -20,20 +20,20 @@ hkRefCountedProperties::hkRefCountedProperties(hkRefCountedProperties *this)
 
 hkRefCountedProperties * __thiscall
 hkRefCountedProperties::hkRefCountedProperties
-          (hkRefCountedProperties *this,hkRefCountedProperties *param_1)
+          (hkRefCountedProperties *this,hkRefCountedProperties *other)
 
 {
   int iVar1;
   hkReferencedObject *this_00;
-  uint uVar2;
-  hkMemoryAllocator *phVar3;
-  longlong lVar4;
-  int iVar5;
-  uint uVar6;
-  longlong lVar7;
-  undefined2 *puVar8;
-  uint uVar9;
-  longlong lVar10;
+  uint numElem;
+  hkMemoryAllocator *mem;
+  longlong lVar2;
+  int iVar3;
+  uint uVar4;
+  longlong lVar5;
+  undefined2 *puVar6;
+  uint uVar7;
+  longlong lVar8;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -41,44 +41,44 @@ hkRefCountedProperties::hkRefCountedProperties
   *(undefined8 *)&this->m_entries = 0;
   *(undefined4 *)&(this->m_entries).field_0x8 = 0;
   *(undefined4 *)&(this->m_entries).field_0xc = 0x80000000;
-  iVar1 = *(int *)&(param_1->m_entries).field_0x8;
-  lVar7 = (longlong)iVar1;
-  lVar10 = *(longlong *)&param_1->m_entries;
-  phVar3 = hkMemHeapAllocator();
-  iVar5 = *(int *)&(this->m_entries).field_0x8;
-  uVar6 = *(uint *)&(this->m_entries).field_0xc & 0x3fffffff;
-  uVar9 = iVar5 + iVar1;
-  if ((int)uVar6 < (int)uVar9) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  iVar1 = *(int *)&(other->m_entries).field_0x8;
+  lVar5 = (longlong)iVar1;
+  lVar8 = *(longlong *)&other->m_entries;
+  mem = hkMemHeapAllocator();
+  iVar3 = *(int *)&(this->m_entries).field_0x8;
+  uVar4 = *(uint *)&(this->m_entries).field_0xc & 0x3fffffff;
+  uVar7 = iVar3 + iVar1;
+  if ((int)uVar4 < (int)uVar7) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar2 = uVar9;
-    if ((int)uVar9 < (int)uVar6) {
-      uVar2 = uVar6;
+    numElem = uVar7;
+    if ((int)uVar7 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_entries,uVar2,0x10);
-    iVar5 = *(int *)&(this->m_entries).field_0x8;
+    hkArrayUtil::_reserve(mem,&this->m_entries,numElem,0x10);
+    iVar3 = *(int *)&(this->m_entries).field_0x8;
   }
-  lVar4 = (longlong)iVar5 * 0x10 + *(longlong *)&this->m_entries;
+  lVar2 = (longlong)iVar3 * 0x10 + *(longlong *)&this->m_entries;
   if (0 < iVar1) {
-    puVar8 = (undefined2 *)(lVar4 + 8);
-    lVar10 = lVar10 - lVar4;
+    puVar6 = (undefined2 *)(lVar2 + 8);
+    lVar8 = lVar8 - lVar2;
     do {
-      if ((undefined8 *)(puVar8 + -4) != (undefined8 *)0x0) {
-        this_00 = *(hkReferencedObject **)(lVar10 + -8 + (longlong)puVar8);
-        *(hkReferencedObject **)(puVar8 + -4) = this_00;
+      if ((undefined8 *)(puVar6 + -4) != (undefined8 *)0x0) {
+        this_00 = *(hkReferencedObject **)(lVar8 + -8 + (longlong)puVar6);
+        *(hkReferencedObject **)(puVar6 + -4) = this_00;
         if (this_00 != (hkReferencedObject *)0x0) {
           hkReferencedObject::addReference(this_00);
         }
-        *puVar8 = *(undefined2 *)(lVar10 + (longlong)puVar8);
-        puVar8[1] = *(undefined2 *)(lVar10 + 2 + (longlong)puVar8);
+        *puVar6 = *(undefined2 *)(lVar8 + (longlong)puVar6);
+        puVar6[1] = *(undefined2 *)(lVar8 + 2 + (longlong)puVar6);
       }
-      puVar8 = puVar8 + 8;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      puVar6 = puVar6 + 8;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  *(uint *)&(this->m_entries).field_0x8 = uVar9;
+  *(uint *)&(this->m_entries).field_0x8 = uVar7;
   return this;
 }
 
@@ -124,75 +124,75 @@ void __thiscall hkRefCountedProperties::~hkRefCountedProperties(hkRefCountedProp
 
 void __thiscall
 hkRefCountedProperties::addPropertyInternal
-          (hkRefCountedProperties *this,ushort param_1,hkReferencedObject *param_2,
-          ReferenceCountHandling param_3)
+          (hkRefCountedProperties *this,ushort propertyKey,hkReferencedObject *propertyObject,
+          ReferenceCountHandling referenceHandling)
 
 {
-  hkArray<hkRefCountedProperties::Entry,hkContainerHeapAllocator> *phVar1;
-  int iVar2;
-  longlong lVar3;
-  hkMemoryAllocator *phVar4;
-  undefined8 *puVar5;
+  hkArray<hkRefCountedProperties::Entry,hkContainerHeapAllocator> *array;
+  int iVar1;
+  longlong lVar2;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar3;
   hkReferencedObject *this_00;
-  uint uVar6;
-  longlong *plVar7;
+  uint uVar4;
+  longlong *plVar5;
   
-  iVar2 = *(int *)&(this->m_entries).field_0x8 + -1;
-  if (-1 < iVar2) {
-    lVar3 = (longlong)iVar2;
-    plVar7 = (longlong *)(lVar3 * 0x10 + *(longlong *)&this->m_entries);
+  iVar1 = *(int *)&(this->m_entries).field_0x8 + -1;
+  if (-1 < iVar1) {
+    lVar2 = (longlong)iVar1;
+    plVar5 = (longlong *)(lVar2 * 0x10 + *(longlong *)&this->m_entries);
     do {
-      if (*(ushort *)(plVar7 + 1) == param_1) {
-        if (param_3 == REFERENCE_COUNT_INCREMENT) {
-          if (param_2 != (hkReferencedObject *)0x0) {
-            hkReferencedObject::addReference(param_2);
+      if (*(ushort *)(plVar5 + 1) == propertyKey) {
+        if (referenceHandling == REFERENCE_COUNT_INCREMENT) {
+          if (propertyObject != (hkReferencedObject *)0x0) {
+            hkReferencedObject::addReference(propertyObject);
           }
           goto LAB_142b17a52;
         }
-        if ((hkReferencedObject *)*plVar7 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::removeReference((hkReferencedObject *)*plVar7);
+        if ((hkReferencedObject *)*plVar5 != (hkReferencedObject *)0x0) {
+          hkReferencedObject::removeReference((hkReferencedObject *)*plVar5);
         }
-        *plVar7 = 0;
-        if (param_2 == (hkReferencedObject *)0x0) {
+        *plVar5 = 0;
+        if (propertyObject == (hkReferencedObject *)0x0) {
           return;
         }
         goto LAB_142b17a82;
       }
-      plVar7 = plVar7 + -2;
-      lVar3 = lVar3 + -1;
-    } while (-1 < lVar3);
+      plVar5 = plVar5 + -2;
+      lVar2 = lVar2 + -1;
+    } while (-1 < lVar2);
   }
-  phVar1 = &this->m_entries;
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_entries).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_entries).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,phVar1,0x10);
-    uVar6 = *(uint *)&(this->m_entries).field_0x8;
+  array = &this->m_entries;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_entries).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_entries).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,0x10);
+    uVar4 = *(uint *)&(this->m_entries).field_0x8;
   }
-  lVar3 = *(longlong *)phVar1;
-  puVar5 = (undefined8 *)((longlong)(int)uVar6 * 0x10 + lVar3);
-  if (puVar5 != (undefined8 *)0x0) {
-    *puVar5 = 0;
-    *(undefined4 *)(puVar5 + 1) = 0xffff;
-    uVar6 = *(uint *)&(this->m_entries).field_0x8;
-    lVar3 = *(longlong *)phVar1;
+  lVar2 = *(longlong *)array;
+  puVar3 = (undefined8 *)((longlong)(int)uVar4 * 0x10 + lVar2);
+  if (puVar3 != (undefined8 *)0x0) {
+    *puVar3 = 0;
+    *(undefined4 *)(puVar3 + 1) = 0xffff;
+    uVar4 = *(uint *)&(this->m_entries).field_0x8;
+    lVar2 = *(longlong *)array;
   }
-  plVar7 = (longlong *)((longlong)(int)uVar6 * 0x10 + lVar3);
-  *(uint *)&(this->m_entries).field_0x8 = uVar6 + 1;
-  *(ushort *)(plVar7 + 1) = param_1;
-  if (param_3 == REFERENCE_COUNT_INCREMENT) {
-    if (param_2 == (hkReferencedObject *)0x0) {
+  plVar5 = (longlong *)((longlong)(int)uVar4 * 0x10 + lVar2);
+  *(uint *)&(this->m_entries).field_0x8 = uVar4 + 1;
+  *(ushort *)(plVar5 + 1) = propertyKey;
+  if (referenceHandling == REFERENCE_COUNT_INCREMENT) {
+    if (propertyObject == (hkReferencedObject *)0x0) {
 LAB_142b17a52:
-      this_00 = (hkReferencedObject *)*plVar7;
+      this_00 = (hkReferencedObject *)*plVar5;
     }
     else {
-      hkReferencedObject::addReference(param_2);
-      this_00 = (hkReferencedObject *)*plVar7;
+      hkReferencedObject::addReference(propertyObject);
+      this_00 = (hkReferencedObject *)*plVar5;
     }
   }
   else {
-    this_00 = (hkReferencedObject *)*plVar7;
-    if (param_2 == this_00) {
+    this_00 = (hkReferencedObject *)*plVar5;
+    if (propertyObject == this_00) {
       return;
     }
   }
@@ -200,14 +200,15 @@ LAB_142b17a52:
     hkReferencedObject::removeReference(this_00);
   }
 LAB_142b17a82:
-  *plVar7 = (longlong)param_2;
+  *plVar5 = (longlong)propertyObject;
   return;
 }
 
 
 // 142B17B00  removeProperty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkrefcountedproperties.cpp:75)
 
-void __thiscall hkRefCountedProperties::removeProperty(hkRefCountedProperties *this,ushort param_1)
+void __thiscall
+hkRefCountedProperties::removeProperty(hkRefCountedProperties *this,ushort propertyKey)
 
 {
   int iVar1;
@@ -223,7 +224,7 @@ void __thiscall hkRefCountedProperties::removeProperty(hkRefCountedProperties *t
   if (-1 < iVar4) {
     lVar5 = (longlong)iVar4;
     puVar7 = (ushort *)(*(longlong *)&this->m_entries + 8 + lVar5 * 0x10);
-    while (*puVar7 != param_1) {
+    while (*puVar7 != propertyKey) {
       iVar4 = iVar4 + -1;
       puVar7 = puVar7 + -8;
       lVar5 = lVar5 + -1;
@@ -260,7 +261,7 @@ void __thiscall hkRefCountedProperties::removeProperty(hkRefCountedProperties *t
 
 void __thiscall
 hkRefCountedProperties::replaceProperty
-          (hkRefCountedProperties *this,ushort param_1,hkReferencedObject *param_2)
+          (hkRefCountedProperties *this,ushort propertyKey,hkReferencedObject *newPropertyObject)
 
 {
   longlong lVar1;
@@ -280,14 +281,14 @@ hkRefCountedProperties::replaceProperty
     lVar5 = lVar4 << 4;
     do {
       lVar1 = *(longlong *)&this->m_entries;
-      if (*(ushort *)(lVar1 + 8 + lVar5) == param_1) {
-        if (param_2 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::addReference(param_2);
+      if (*(ushort *)(lVar1 + 8 + lVar5) == propertyKey) {
+        if (newPropertyObject != (hkReferencedObject *)0x0) {
+          hkReferencedObject::addReference(newPropertyObject);
         }
         if (*(hkReferencedObject **)(lVar1 + lVar5) != (hkReferencedObject *)0x0) {
           hkReferencedObject::removeReference(*(hkReferencedObject **)(lVar1 + lVar5));
         }
-        *(hkReferencedObject **)(lVar1 + lVar5) = param_2;
+        *(hkReferencedObject **)(lVar1 + lVar5) = newPropertyObject;
       }
       lVar5 = lVar5 + -0x10;
       lVar4 = lVar4 + -1;
@@ -295,7 +296,7 @@ hkRefCountedProperties::replaceProperty
   }
   hkErrStream::hkErrStream((hkErrStream *)&local_258,local_238,0x200);
   phVar3 = hkOstream::operator<<(&local_258,"Failed to locate key ");
-  phVar3 = hkOstream::operator<<(phVar3,param_1);
+  phVar3 = hkOstream::operator<<(phVar3,propertyKey);
   hkOstream::operator<<(phVar3," among the existing properties!");
   hkErrorFwd::messageWarning
             (0x1d11daed,local_238,"Types\\Properties\\hkRefCountedProperties.cpp",100);
@@ -307,7 +308,7 @@ hkRefCountedProperties::replaceProperty
 // 142B17900  accessProperty  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/properties/hkrefcountedproperties.cpp:108)
 
 hkReferencedObject * __thiscall
-hkRefCountedProperties::accessProperty(hkRefCountedProperties *this,ushort param_1)
+hkRefCountedProperties::accessProperty(hkRefCountedProperties *this,ushort propertyKey)
 
 {
   longlong lVar1;
@@ -319,7 +320,7 @@ hkRefCountedProperties::accessProperty(hkRefCountedProperties *this,ushort param
   if (-1 < iVar3) {
     puVar2 = (ushort *)(*(longlong *)&this->m_entries + 8 + lVar1 * 0x10);
     do {
-      if (*puVar2 == param_1) {
+      if (*puVar2 == propertyKey) {
         return *(hkReferencedObject **)(*(longlong *)&this->m_entries + (longlong)iVar3 * 0x10);
       }
       iVar3 = iVar3 + -1;

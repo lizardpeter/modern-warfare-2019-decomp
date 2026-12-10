@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdFinishedTask * __thiscall bdFinishedTask::bdFinishedTask(bdFinishedTask *this,bdStatus param_1)
+bdFinishedTask * __thiscall bdFinishedTask::bdFinishedTask(bdFinishedTask *this,bdStatus status)
 
 {
-  bdRemoteTask::bdRemoteTask((bdRemoteTask *)this,param_1);
+  bdRemoteTask::bdRemoteTask((bdRemoteTask *)this,status);
   *(undefined ***)this = &_vftable_;
   return this;
 }

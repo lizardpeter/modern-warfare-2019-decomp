@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_stereo_decode_pred(ec_ctx *param_1,int *param_2)
+void __cdecl silk_stereo_decode_pred(ec_ctx *psRangeDec,int *pred_Q13)
 
 {
   int iVar1;
@@ -22,15 +22,15 @@ void __cdecl silk_stereo_decode_pred(ec_ctx *param_1,int *param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  local_24 = ec_dec_icdf(param_1,silk_stereo_pred_joint_iCDF,8);
+  local_24 = ec_dec_icdf(psRangeDec,silk_stereo_pred_joint_iCDF,8);
   piVar2 = (int *)local_34;
   lVar3 = 2;
   local_30 = local_24 / 5;
   local_24 = local_24 % 5;
   do {
-    iVar1 = ec_dec_icdf(param_1,silk_uniform3_iCDF,8);
+    iVar1 = ec_dec_icdf(psRangeDec,silk_uniform3_iCDF,8);
     piVar2[-1] = iVar1;
-    iVar1 = ec_dec_icdf(param_1,silk_uniform5_iCDF,8);
+    iVar1 = ec_dec_icdf(psRangeDec,silk_uniform5_iCDF,8);
     *piVar2 = iVar1;
     piVar2 = piVar2 + 3;
     lVar3 = lVar3 + -1;
@@ -40,28 +40,28 @@ void __cdecl silk_stereo_decode_pred(ec_ctx *param_1,int *param_2)
                        (uint)((int)silk_stereo_pred_quant_Q13[lVar3 + 1] -
                              (int)silk_stereo_pred_quant_Q13[lVar3]) * 0x199a >> 0x10) *
           (int)(short)(local_34[0] * 2 + 1) + (int)silk_stereo_pred_quant_Q13[lVar3];
-  *param_2 = iVar4;
+  *pred_Q13 = iVar4;
   lVar3 = (longlong)(local_2c + local_24 * 3);
   iVar1 = (int)(short)(local_28 * 2 + 1) *
           (int)(short)((ulonglong)
                        (uint)((int)silk_stereo_pred_quant_Q13[lVar3 + 1] -
                              (int)silk_stereo_pred_quant_Q13[lVar3]) * 0x199a >> 0x10) +
           (int)silk_stereo_pred_quant_Q13[lVar3];
-  param_2[1] = iVar1;
-  *param_2 = iVar4 - iVar1;
+  pred_Q13[1] = iVar1;
+  *pred_Q13 = iVar4 - iVar1;
   return;
 }
 
 
 // 14351FC70  silk_stereo_decode_mid_only  (<external>/trees/iw8/code_source/external/opus/1.3/silk/stereo_decode_pred.c:70)
 
-void __cdecl silk_stereo_decode_mid_only(ec_ctx *param_1,int *param_2)
+void __cdecl silk_stereo_decode_mid_only(ec_ctx *psRangeDec,int *decode_only_mid)
 
 {
   int iVar1;
   
-  iVar1 = ec_dec_icdf(param_1,"@",8);
-  *param_2 = iVar1;
+  iVar1 = ec_dec_icdf(psRangeDec,"@",8);
+  *decode_only_mid = iVar1;
   return;
 }
 

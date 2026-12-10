@@ -4,7 +4,7 @@
 // global hkThreadNumber 1564ad1e4 HighGlobal hkThreadLocalData<int> (4)
 
 hkWorkerThreadContext * __thiscall
-hkWorkerThreadContext::hkWorkerThreadContext(hkWorkerThreadContext *this,int param_1)
+hkWorkerThreadContext::hkWorkerThreadContext(hkWorkerThreadContext *this,int threadId)
 
 {
   hkMemorySystem *phVar1;
@@ -14,7 +14,7 @@ hkWorkerThreadContext::hkWorkerThreadContext(hkWorkerThreadContext *this,int par
   phVar1 = hkMemorySystem::getInstance();
   (**(code **)((longlong)*phVar1 + 0x18))(phVar1,this,"hkWorkerThreadContext",3);
   hkBaseSystem::initThread(&this->m_memoryRouter);
-  TlsSetValue(hkThreadNumber.m_slotID,(LPVOID)(longlong)param_1);
+  TlsSetValue(hkThreadNumber.m_slotID,(LPVOID)(longlong)threadId);
   return this;
 }
 

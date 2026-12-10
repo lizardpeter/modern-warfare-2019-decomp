@@ -2,7 +2,7 @@
 
 // 1437BE210  mp_prime_miller_rabin  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_prime_miller_rabin.c:26)
 
-int __cdecl mp_prime_miller_rabin(mp_int *param_1,mp_int *param_2,int *param_3)
+int __cdecl mp_prime_miller_rabin(mp_int *a,mp_int *b,int *result)
 
 {
   int iVar1;
@@ -13,12 +13,12 @@ int __cdecl mp_prime_miller_rabin(mp_int *param_1,mp_int *param_2,int *param_3)
   mp_int local_50;
   mp_int local_38;
   
-  *param_3 = 0;
-  iVar1 = mp_cmp_d(param_2,1);
+  *result = 0;
+  iVar1 = mp_cmp_d(b,1);
   if (iVar1 != 1) {
     return -3;
   }
-  iVar1 = mp_init_copy(&local_50,param_1);
+  iVar1 = mp_init_copy(&local_50,a);
   if (iVar1 != 0) {
     return iVar1;
   }
@@ -27,7 +27,7 @@ int __cdecl mp_prime_miller_rabin(mp_int *param_1,mp_int *param_2,int *param_3)
   iVar2 = mp_cnt_lsb(&local_38);
   iVar1 = mp_div_2d(&local_38,iVar2,&local_38,(mp_int *)0x0);
   if ((iVar1 == 0) && (iVar1 = mp_init(&local_68), iVar1 == 0)) {
-    iVar1 = mp_exptmod(param_2,&local_38,param_1,&local_68);
+    iVar1 = mp_exptmod(b,&local_38,a,&local_68);
     if (iVar1 == 0) {
       iVar3 = mp_cmp_d(&local_68,1);
       if ((iVar3 != 0) && (iVar3 = mp_cmp(&local_68,&local_50), iVar3 != 0)) {
@@ -36,7 +36,7 @@ int __cdecl mp_prime_miller_rabin(mp_int *param_1,mp_int *param_2,int *param_3)
           do {
             iVar4 = mp_cmp(&local_68,&local_50);
             if (iVar4 == 0) break;
-            iVar1 = mp_sqrmod(&local_68,param_1,&local_68);
+            iVar1 = mp_sqrmod(&local_68,a,&local_68);
             if ((iVar1 != 0) || (iVar4 = mp_cmp_d(&local_68,1), iVar4 == 0)) goto LAB_1437be387;
             iVar3 = iVar3 + 1;
           } while (iVar3 <= iVar2 + -1);
@@ -44,7 +44,7 @@ int __cdecl mp_prime_miller_rabin(mp_int *param_1,mp_int *param_2,int *param_3)
         iVar2 = mp_cmp(&local_68,&local_50);
         if (iVar2 != 0) goto LAB_1437be387;
       }
-      *param_3 = 1;
+      *result = 1;
     }
 LAB_1437be387:
     mp_clear(&local_68);

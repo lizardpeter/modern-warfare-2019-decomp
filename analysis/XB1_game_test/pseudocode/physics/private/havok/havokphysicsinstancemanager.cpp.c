@@ -35,7 +35,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl HavokPhysicsInstanceManager_Init(HavokPhysicsInstanceManager *param_1,uint param_2)
+void __cdecl HavokPhysicsInstanceManager_Init(HavokPhysicsInstanceManager *manager,uint capacity)
 
 {
   hkMemoryRouter *phVar1;
@@ -45,56 +45,56 @@ void __cdecl HavokPhysicsInstanceManager_Init(HavokPhysicsInstanceManager *param
   ulonglong uVar5;
   
   uVar4 = 0;
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x30,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 != 0) {
+  if (capacity != 0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     pHVar2 = (HavokPhysicsInstance *)
-             (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_2 * 0x50);
-    param_1->buffer = pHVar2;
-    param_1->capacity = param_2;
-    param_1->destroyedInstances = 0xffffffff;
-    param_1->freeInstances = 0;
-    param_1->numFreeInstances = param_2;
-    param_1->numAllocatedInstances = 0;
-    param_1->numDestroyedInstances = 0;
-    param_1->peakInstanceId = 0xffffffff;
+             (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,capacity * 0x50);
+    manager->buffer = pHVar2;
+    manager->capacity = capacity;
+    manager->destroyedInstances = 0xffffffff;
+    manager->freeInstances = 0;
+    manager->numFreeInstances = capacity;
+    manager->numAllocatedInstances = 0;
+    manager->numDestroyedInstances = 0;
+    manager->peakInstanceId = 0xffffffff;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     piVar3 = (int *)(**(code **)((longlong)*phVar1->m_heap + 8))();
-    param_1->addToWorldPendingList = piVar3;
-    param_1->numAddToWorldPendingEntries = 0;
-    memset(param_1->buffer,0,(ulonglong)param_2 * 0x50);
+    manager->addToWorldPendingList = piVar3;
+    manager->numAddToWorldPendingEntries = 0;
+    memset(manager->buffer,0,(ulonglong)capacity * 0x50);
     uVar5 = 0;
-    if (param_1->capacity != 0) {
+    if (manager->capacity != 0) {
       do {
-        pHVar2 = param_1->buffer;
+        pHVar2 = manager->buffer;
         hkMemHeapAllocator();
         *(undefined4 *)&pHVar2[uVar5].bodies.field_0x8 = 0;
-        pHVar2 = param_1->buffer;
+        pHVar2 = manager->buffer;
         hkMemHeapAllocator();
         *(undefined4 *)&pHVar2[uVar5].constraints.field_0x8 = 0;
         uVar4 = (int)uVar5 + 1;
-        param_1->buffer[uVar5].nextInstanceId = uVar4;
-        param_1->buffer[uVar5].physicsAsset = (PhysicsAsset *)0x0;
-        param_1->buffer[uVar5].physicsAssetAddendum = (PhysicsAsset *)0x0;
-        param_1->buffer[uVar5].detailModel = (XModel *)0x0;
-        param_1->buffer[uVar5].xModel = (XModel *)0x0;
-        param_1->buffer[uVar5].addedToWorld = false;
-        param_1->buffer[uVar5].addToWorldPending = false;
+        manager->buffer[uVar5].nextInstanceId = uVar4;
+        manager->buffer[uVar5].physicsAsset = (PhysicsAsset *)0x0;
+        manager->buffer[uVar5].physicsAssetAddendum = (PhysicsAsset *)0x0;
+        manager->buffer[uVar5].detailModel = (XModel *)0x0;
+        manager->buffer[uVar5].xModel = (XModel *)0x0;
+        manager->buffer[uVar5].addedToWorld = false;
+        manager->buffer[uVar5].addToWorldPending = false;
         uVar5 = (ulonglong)uVar4;
-      } while (uVar4 < param_1->capacity);
+      } while (uVar4 < manager->capacity);
     }
-    param_1->buffer[uVar4 - 1].nextInstanceId = 0xffffffff;
-    param_1->debugEditOwnership = 0;
+    manager->buffer[uVar4 - 1].nextInstanceId = 0xffffffff;
+    manager->debugEditOwnership = 0;
     hkMemHeapAllocator();
     hkMemHeapAllocator();
     return;
@@ -124,7 +124,7 @@ void __cdecl HavokPhysicsInstanceManager_Init(HavokPhysicsInstanceManager *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *param_1)
+void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *manager)
 
 {
   int iVar1;
@@ -134,19 +134,19 @@ void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *p
   undefined8 *puVar5;
   longlong lVar6;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x66,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer != (HavokPhysicsInstance *)0x0) {
-    if (param_1->numAllocatedInstances == 0) {
-      iVar1 = param_1->capacity - 1;
+  if (manager->buffer != (HavokPhysicsInstance *)0x0) {
+    if (manager->numAllocatedInstances == 0) {
+      iVar1 = manager->capacity - 1;
       lVar6 = (longlong)iVar1;
       if (-1 < iVar1) {
         lVar4 = lVar6 * 0x50;
         do {
-          puVar5 = (undefined8 *)(&(param_1->buffer->constraints).field_0x0 + lVar4);
+          puVar5 = (undefined8 *)(&(manager->buffer->constraints).field_0x0 + lVar4);
           phVar2 = hkMemHeapAllocator();
           *(undefined4 *)(puVar5 + 1) = 0;
           if (-1 < (int)*(uint *)((longlong)puVar5 + 0xc)) {
@@ -155,7 +155,7 @@ void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *p
           }
           *puVar5 = 0;
           *(undefined4 *)((longlong)puVar5 + 0xc) = 0x80000000;
-          puVar5 = (undefined8 *)(&(param_1->buffer->bodies).field_0x0 + lVar4);
+          puVar5 = (undefined8 *)(&(manager->buffer->bodies).field_0x0 + lVar4);
           phVar2 = hkMemHeapAllocator();
           *(undefined4 *)(puVar5 + 1) = 0;
           if (-1 < (int)*(uint *)((longlong)puVar5 + 0xc)) {
@@ -164,10 +164,10 @@ void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *p
           }
           *puVar5 = 0;
           *(undefined4 *)((longlong)puVar5 + 0xc) = 0x80000000;
-          *(undefined8 *)((longlong)&param_1->buffer->physicsAsset + lVar4) = 0;
-          *(undefined8 *)((longlong)&param_1->buffer->physicsAssetAddendum + lVar4) = 0;
-          *(undefined8 *)((longlong)&param_1->buffer->detailModel + lVar4) = 0;
-          *(undefined8 *)((longlong)&param_1->buffer->xModel + lVar4) = 0;
+          *(undefined8 *)((longlong)&manager->buffer->physicsAsset + lVar4) = 0;
+          *(undefined8 *)((longlong)&manager->buffer->physicsAssetAddendum + lVar4) = 0;
+          *(undefined8 *)((longlong)&manager->buffer->detailModel + lVar4) = 0;
+          *(undefined8 *)((longlong)&manager->buffer->xModel + lVar4) = 0;
           lVar4 = lVar4 + -0x50;
           lVar6 = lVar6 + -1;
         } while (-1 < lVar6);
@@ -177,24 +177,24 @@ void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *p
         phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
       (**(code **)((longlong)*phVar3->m_heap + 0x10))
-                (phVar3->m_heap,param_1->addToWorldPendingList,param_1->capacity << 2);
+                (phVar3->m_heap,manager->addToWorldPendingList,manager->capacity << 2);
       phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar3 == (hkMemoryRouter *)0x0) {
         phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
       (**(code **)((longlong)*phVar3->m_heap + 0x10))
-                (phVar3->m_heap,param_1->buffer,param_1->capacity * 0x50);
-      param_1->buffer = (HavokPhysicsInstance *)0x0;
-      param_1->capacity = 0;
-      param_1->destroyedInstances = 0;
-      param_1->freeInstances = 0;
-      param_1->numFreeInstances = 0;
-      param_1->numAllocatedInstances = 0;
-      param_1->numDestroyedInstances = 0;
-      *(undefined8 *)&param_1->peakInstanceId = 0;
-      param_1->addToWorldPendingList = (int *)0x0;
-      param_1->numAddToWorldPendingEntries = 0;
-      param_1->debugEditOwnership = 0;
+                (phVar3->m_heap,manager->buffer,manager->capacity * 0x50);
+      manager->buffer = (HavokPhysicsInstance *)0x0;
+      manager->capacity = 0;
+      manager->destroyedInstances = 0;
+      manager->freeInstances = 0;
+      manager->numFreeInstances = 0;
+      manager->numAllocatedInstances = 0;
+      manager->numDestroyedInstances = 0;
+      *(undefined8 *)&manager->peakInstanceId = 0;
+      manager->addToWorldPendingList = (int *)0x0;
+      manager->numAddToWorldPendingEntries = 0;
+      manager->debugEditOwnership = 0;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -224,7 +224,7 @@ void __cdecl HavokPhysicsInstanceManager_Shutdown(HavokPhysicsInstanceManager *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl HavokPhysicsInstanceManager_Clear(HavokPhysicsInstanceManager *param_1)
+void __cdecl HavokPhysicsInstanceManager_Clear(HavokPhysicsInstanceManager *manager)
 
 {
   hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
@@ -234,25 +234,25 @@ void __cdecl HavokPhysicsInstanceManager_Clear(HavokPhysicsInstanceManager *para
   ulonglong uVar4;
   HavokPhysicsInstance *pHVar5;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x85,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer != (HavokPhysicsInstance *)0x0) {
-    if (param_1->capacity != 0) {
+  if (manager->buffer != (HavokPhysicsInstance *)0x0) {
+    if (manager->capacity != 0) {
       uVar4 = 0;
-      param_1->destroyedInstances = 0xffffffff;
+      manager->destroyedInstances = 0xffffffff;
       uVar3 = 0;
-      param_1->freeInstances = 0;
-      param_1->numFreeInstances = param_1->capacity;
-      param_1->numAllocatedInstances = 0;
-      param_1->numDestroyedInstances = 0;
-      param_1->peakInstanceId = 0xffffffff;
-      memset(param_1->buffer,0,(ulonglong)param_1->capacity * 0x50);
-      if (param_1->capacity != 0) {
+      manager->freeInstances = 0;
+      manager->numFreeInstances = manager->capacity;
+      manager->numAllocatedInstances = 0;
+      manager->numDestroyedInstances = 0;
+      manager->peakInstanceId = 0xffffffff;
+      memset(manager->buffer,0,(ulonglong)manager->capacity * 0x50);
+      if (manager->capacity != 0) {
         do {
-          phVar1 = &param_1->buffer[uVar4].constraints;
+          phVar1 = &manager->buffer[uVar4].constraints;
           phVar2 = hkMemHeapAllocator();
           *(undefined4 *)&phVar1->field_0x8 = 0;
           if (-1 < (int)*(uint *)&phVar1->field_0xc) {
@@ -261,7 +261,7 @@ void __cdecl HavokPhysicsInstanceManager_Clear(HavokPhysicsInstanceManager *para
           }
           *(undefined8 *)phVar1 = 0;
           *(undefined4 *)&phVar1->field_0xc = 0x80000000;
-          pHVar5 = param_1->buffer + uVar4;
+          pHVar5 = manager->buffer + uVar4;
           phVar2 = hkMemHeapAllocator();
           uVar3 = *(uint *)&(pHVar5->bodies).field_0xc;
           *(undefined4 *)&(pHVar5->bodies).field_0x8 = 0;
@@ -271,17 +271,17 @@ void __cdecl HavokPhysicsInstanceManager_Clear(HavokPhysicsInstanceManager *para
           *(undefined8 *)&pHVar5->bodies = 0;
           uVar3 = (int)uVar4 + 1;
           *(undefined4 *)&(pHVar5->bodies).field_0xc = 0x80000000;
-          param_1->buffer[uVar4].nextInstanceId = uVar3;
-          param_1->buffer[uVar4].physicsAsset = (PhysicsAsset *)0x0;
-          param_1->buffer[uVar4].physicsAssetAddendum = (PhysicsAsset *)0x0;
-          param_1->buffer[uVar4].detailModel = (XModel *)0x0;
-          param_1->buffer[uVar4].xModel = (XModel *)0x0;
-          param_1->buffer[uVar4].addedToWorld = false;
-          param_1->buffer[uVar4].addToWorldPending = false;
+          manager->buffer[uVar4].nextInstanceId = uVar3;
+          manager->buffer[uVar4].physicsAsset = (PhysicsAsset *)0x0;
+          manager->buffer[uVar4].physicsAssetAddendum = (PhysicsAsset *)0x0;
+          manager->buffer[uVar4].detailModel = (XModel *)0x0;
+          manager->buffer[uVar4].xModel = (XModel *)0x0;
+          manager->buffer[uVar4].addedToWorld = false;
+          manager->buffer[uVar4].addToWorldPending = false;
           uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < param_1->capacity);
+        } while (uVar3 < manager->capacity);
       }
-      param_1->buffer[uVar3 - 1].nextInstanceId = 0xffffffff;
+      manager->buffer[uVar3 - 1].nextInstanceId = 0xffffffff;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -299,19 +299,19 @@ void __cdecl HavokPhysicsInstanceManager_Clear(HavokPhysicsInstanceManager *para
 void __cdecl
 hkArrayBase<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
 copy<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-          (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *param_1,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *param_2,int param_3)
+          (hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *dst,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      param_1->m_value = *(uint *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      dst->m_value = *(uint *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -321,19 +321,18 @@ copy<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
 
 // 141B98180  copy<hknpBodyId>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
-void __cdecl
-hkArrayBase<hknpBodyId>::copy<hknpBodyId>(hknpBodyId *param_1,hknpBodyId *param_2,int param_3)
+void __cdecl hkArrayBase<hknpBodyId>::copy<hknpBodyId>(hknpBodyId *dst,hknpBodyId *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      param_1->m_serialAndIndex = *(uint *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      dst->m_serialAndIndex = *(uint *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -362,34 +361,34 @@ hkArrayBase<hknpBodyId>::copy<hknpBodyId>(hknpBodyId *param_1,hknpBodyId *param_
 
 void __cdecl
 HavokPhysicsInstanceManager_CheckEmpty
-          (char *param_1,Physics_WorldId param_2,HavokPhysicsInstanceManager *param_3)
+          (char *worldName,Physics_WorldId worldId,HavokPhysicsInstanceManager *manager)
 
 {
   ushort uVar1;
-  int iVar2;
-  Physics_RefSystem PVar3;
-  LocalClientNum_t LVar4;
-  XModel *pXVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  int ref;
+  Physics_RefSystem PVar2;
+  LocalClientNum_t LVar3;
+  XModel *pXVar4;
+  uint uVar5;
+  ulonglong uVar6;
   DynEntityBasis aDStackX_18 [8];
   uint auStackX_20 [2];
   
-  uVar7 = 0;
-  if (param_3->capacity != 0) {
+  uVar6 = 0;
+  if (manager->capacity != 0) {
     do {
-      if (*(int *)&param_3->buffer[uVar7].bodies.field_0x8 != 0) {
-        iVar2 = HavokPhysics_GetRef(param_2,(hknpBodyId)**(uint **)&param_3->buffer[uVar7].bodies);
-        PVar3 = Physics_GetRefSystem(iVar2);
-        Physics_GetRefSubSystem(iVar2);
-        uVar1 = Physics_GetRefId(iVar2);
-        switch(PVar3) {
+      if (*(int *)&manager->buffer[uVar6].bodies.field_0x8 != 0) {
+        ref = HavokPhysics_GetRef(worldId,(hknpBodyId)**(uint **)&manager->buffer[uVar6].bodies);
+        PVar2 = Physics_GetRefSystem(ref);
+        Physics_GetRefSubSystem(ref);
+        uVar1 = Physics_GetRefId(ref);
+        switch(PVar2) {
         case Physics_RefSystem_WorldGeo:
           Com_Printf(0x14,"Physics world geo instance still remains in world %s.\n");
           break;
         case Physics_RefSystem_DynEnts:
-          LVar4 = Physics_GetLocalClientForWorld(param_2);
-          DynEnt_GetBasisAndDynEntId(iVar2,LVar4,aDStackX_18,auStackX_20);
+          LVar3 = Physics_GetLocalClientForWorld(worldId);
+          DynEnt_GetBasisAndDynEntId(ref,LVar3,aDStackX_18,auStackX_20);
           Com_Printf(0x14,"Physics dynent %s:%u still remains in world %s.\n");
           break;
         case Physics_RefSystem_GEntities:
@@ -419,15 +418,15 @@ HavokPhysicsInstanceManager_CheckEmpty
           Com_Printf(0x14,"Physics scriptable %u still remains in world %s.\n");
           break;
         case Physics_RefSystem_CModels:
-          LVar4 = Physics_GetLocalClientForWorld(param_2);
-          if (LVar4 == LOCAL_CLIENT_INVALID) {
+          LVar3 = Physics_GetLocalClientForWorld(worldId);
+          if (LVar3 == LOCAL_CLIENT_INVALID) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                                ,0x100,ASSERT_TYPE_ASSERT,"(localClientNum != LOCAL_CLIENT_INVALID)",
                                "%s\n\tInvalid local client for CG physics query");
           }
-          pXVar5 = CG_ClientModel_GetModel(LVar4,(uint)uVar1,0);
-          if (pXVar5 == (XModel *)0x0) {
+          pXVar4 = CG_ClientModel_GetModel(LVar3,(uint)uVar1,0);
+          if (pXVar4 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                                ,0x103,ASSERT_TYPE_ASSERT,"(model)","%s");
@@ -445,9 +444,9 @@ HavokPhysicsInstanceManager_CheckEmpty
           Com_Printf(0x14,"Unknown physics body %i:%u:%u still remains in world %s.\n");
         }
       }
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < param_3->capacity);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < manager->capacity);
   }
   return;
 }
@@ -471,7 +470,7 @@ HavokPhysicsInstanceManager_CheckEmpty
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsInstanceManager_Write(MemoryFile *param_1,HavokPhysicsInstanceManager *param_2)
+HavokPhysicsInstanceManager_Write(MemoryFile *memFile,HavokPhysicsInstanceManager *manager)
 
 {
   uint uVar1;
@@ -480,47 +479,47 @@ HavokPhysicsInstanceManager_Write(MemoryFile *param_1,HavokPhysicsInstanceManage
   undefined1 local_res10 [8];
   undefined1 local_res18 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x12d,ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x12e,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2->buffer == (HavokPhysicsInstance *)0x0) {
+  if (manager->buffer == (HavokPhysicsInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x12f,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
   uVar2 = 0;
-  if (param_2->capacity != 0) {
+  if (manager->capacity != 0) {
     do {
-      MemFile_WriteData(param_1,4,&param_2->buffer[uVar2].nextInstanceId);
-      local_res8[0] = CONCAT31(local_res8[0]._1_3_,param_2->buffer[uVar2].addedToWorld);
-      MemFile_WriteData(param_1,1,local_res8);
-      local_res10[0] = param_2->buffer[uVar2].addToWorldPending;
-      MemFile_WriteData(param_1,1,local_res10);
-      local_res18[0] = param_2->buffer[uVar2].inUse;
-      MemFile_WriteData(param_1,1,local_res18);
+      MemFile_WriteData(memFile,4,&manager->buffer[uVar2].nextInstanceId);
+      local_res8[0] = CONCAT31(local_res8[0]._1_3_,manager->buffer[uVar2].addedToWorld);
+      MemFile_WriteData(memFile,1,local_res8);
+      local_res10[0] = manager->buffer[uVar2].addToWorldPending;
+      MemFile_WriteData(memFile,1,local_res10);
+      local_res18[0] = manager->buffer[uVar2].inUse;
+      MemFile_WriteData(memFile,1,local_res18);
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_2->capacity);
+    } while (uVar1 < manager->capacity);
   }
-  local_res8[0] = param_2->destroyedInstances;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->freeInstances;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->numFreeInstances;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->numAllocatedInstances;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->numDestroyedInstances;
-  MemFile_WriteData(param_1,4,local_res8);
-  local_res8[0] = param_2->peakInstanceId;
-  MemFile_WriteData(param_1,4,local_res8);
+  local_res8[0] = manager->destroyedInstances;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = manager->freeInstances;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = manager->numFreeInstances;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = manager->numAllocatedInstances;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = manager->numDestroyedInstances;
+  MemFile_WriteData(memFile,4,local_res8);
+  local_res8[0] = manager->peakInstanceId;
+  MemFile_WriteData(memFile,4,local_res8);
   return;
 }
 
@@ -542,69 +541,68 @@ HavokPhysicsInstanceManager_Write(MemoryFile *param_1,HavokPhysicsInstanceManage
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl
-HavokPhysicsInstanceManager_Load(SaveGame *param_1,HavokPhysicsInstanceManager *param_2)
+void __cdecl HavokPhysicsInstanceManager_Load(SaveGame *save,HavokPhysicsInstanceManager *manager)
 
 {
-  MemoryFile *pMVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  MemoryFile *memFile;
+  uint uVar1;
+  ulonglong uVar2;
   uint local_res8 [2];
   bool local_res10 [8];
   bool local_res18 [8];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x148,ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_2 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x149,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2->buffer == (HavokPhysicsInstance *)0x0) {
+  if (manager->buffer == (HavokPhysicsInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x14a,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_2->numAllocatedInstances != 0) {
+  if (manager->numAllocatedInstances != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x14d,ASSERT_TYPE_ASSERT,"(manager->numAllocatedInstances == 0)","%s");
   }
-  uVar3 = 0;
-  pMVar1 = &param_1->memFile;
-  param_2->numAddToWorldPendingEntries = 0;
-  if (param_2->capacity != 0) {
+  uVar2 = 0;
+  memFile = &save->memFile;
+  manager->numAddToWorldPendingEntries = 0;
+  if (manager->capacity != 0) {
     do {
-      MemFile_ReadData(pMVar1,4,&param_2->buffer[uVar3].nextInstanceId);
-      MemFile_ReadData(pMVar1,1,local_res8);
-      param_2->buffer[uVar3].addedToWorld = local_res8[0]._0_1_;
-      MemFile_ReadData(pMVar1,1,local_res10);
-      param_2->buffer[uVar3].addToWorldPending = local_res10[0];
-      MemFile_ReadData(pMVar1,1,local_res18);
-      param_2->buffer[uVar3].inUse = local_res18[0];
-      if (param_2->buffer[uVar3].addToWorldPending != false) {
-        param_2->addToWorldPendingList[param_2->numAddToWorldPendingEntries] = (int)uVar3;
-        param_2->numAddToWorldPendingEntries = param_2->numAddToWorldPendingEntries + 1;
+      MemFile_ReadData(memFile,4,&manager->buffer[uVar2].nextInstanceId);
+      MemFile_ReadData(memFile,1,local_res8);
+      manager->buffer[uVar2].addedToWorld = local_res8[0]._0_1_;
+      MemFile_ReadData(memFile,1,local_res10);
+      manager->buffer[uVar2].addToWorldPending = local_res10[0];
+      MemFile_ReadData(memFile,1,local_res18);
+      manager->buffer[uVar2].inUse = local_res18[0];
+      if (manager->buffer[uVar2].addToWorldPending != false) {
+        manager->addToWorldPendingList[manager->numAddToWorldPendingEntries] = (int)uVar2;
+        manager->numAddToWorldPendingEntries = manager->numAddToWorldPendingEntries + 1;
       }
-      uVar2 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_2->capacity);
+      uVar1 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+    } while (uVar1 < manager->capacity);
   }
-  MemFile_ReadData(pMVar1,4,local_res8);
-  param_2->destroyedInstances = local_res8[0];
-  MemFile_ReadData(pMVar1,4,local_res8);
-  param_2->freeInstances = local_res8[0];
-  MemFile_ReadData(pMVar1,4,local_res8);
-  param_2->numFreeInstances = local_res8[0];
-  MemFile_ReadData(pMVar1,4,local_res8);
-  param_2->numAllocatedInstances = local_res8[0];
-  MemFile_ReadData(pMVar1,4,local_res8);
-  param_2->numDestroyedInstances = local_res8[0];
-  MemFile_ReadData(pMVar1,4,local_res8);
-  param_2->peakInstanceId = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  manager->destroyedInstances = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  manager->freeInstances = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  manager->numFreeInstances = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  manager->numAllocatedInstances = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  manager->numDestroyedInstances = local_res8[0];
+  MemFile_ReadData(memFile,4,local_res8);
+  manager->peakInstanceId = local_res8[0];
   return;
 }
 
@@ -628,7 +626,7 @@ HavokPhysicsInstanceManager_Load(SaveGame *param_1,HavokPhysicsInstanceManager *
 
 void __cdecl
 HavokPhysicsInstanceManager_Write
-          (MemoryFile *param_1,HavokPhysicsInstanceManager *param_2,uint param_3)
+          (MemoryFile *memFile,HavokPhysicsInstanceManager *manager,uint instanceId)
 
 {
   return;
@@ -654,41 +652,42 @@ HavokPhysicsInstanceManager_Write
 
 void __cdecl
 HavokPhysicsInstanceManager_Load
-          (SaveGame *param_1,HavokPhysicsInstanceManager *param_2,uint param_3,PhysicsAsset *param_4
-          ,PhysicsAsset *param_5,XModel *param_6,XModel *param_7)
+          (SaveGame *save,HavokPhysicsInstanceManager *manager,uint instanceId,
+          PhysicsAsset *physicsAsset,PhysicsAsset *physicsAssetAddendum,XModel *detailModel,
+          XModel *xModel)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x176,ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_2 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x177,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2->buffer == (HavokPhysicsInstance *)0x0) {
+  if (manager->buffer == (HavokPhysicsInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x178,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_3 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x179,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_2->capacity <= param_3) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x17a,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  param_2->buffer[param_3].physicsAsset = param_4;
-  param_2->buffer[param_3].physicsAssetAddendum = param_5;
-  param_2->buffer[param_3].detailModel = param_6;
-  param_2->buffer[param_3].xModel = param_7;
+  manager->buffer[instanceId].physicsAsset = physicsAsset;
+  manager->buffer[instanceId].physicsAssetAddendum = physicsAssetAddendum;
+  manager->buffer[instanceId].detailModel = detailModel;
+  manager->buffer[instanceId].xModel = xModel;
   return;
 }
 
@@ -710,7 +709,7 @@ HavokPhysicsInstanceManager_Load
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl HavokPhysicsInstanceManager_AllocateInstance(HavokPhysicsInstanceManager *param_1)
+uint __cdecl HavokPhysicsInstanceManager_AllocateInstance(HavokPhysicsInstanceManager *manager)
 
 {
   long *plVar1;
@@ -719,20 +718,20 @@ uint __cdecl HavokPhysicsInstanceManager_AllocateInstance(HavokPhysicsInstanceMa
   undefined1 auVar4 [16];
   uint uVar5;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x19a,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokPhysicsInstance *)0x0) {
+  if (manager->buffer == (HavokPhysicsInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x19b,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_1->freeInstances == 0xffffffff) {
-    HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(param_1);
+  if (manager->freeInstances == 0xffffffff) {
+    HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(manager);
   }
-  plVar1 = &param_1->debugEditOwnership;
+  plVar1 = &manager->debugEditOwnership;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -752,35 +751,35 @@ uint __cdecl HavokPhysicsInstanceManager_AllocateInstance(HavokPhysicsInstanceMa
                        "(Sys_InterlockedCompareExchange( &manager->debugEditOwnership, 1, 0 ) == 0)"
                        ,"%s");
   }
-  uVar3 = param_1->freeInstances;
+  uVar3 = manager->freeInstances;
   if (uVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1be,ASSERT_TYPE_ASSERT,"","Havok Physics - Not enough instances");
   }
-  param_1->freeInstances = param_1->buffer[uVar3].nextInstanceId;
-  param_1->buffer[uVar3].nextInstanceId = 0xffffffff;
-  param_1->buffer[uVar3].inUse = true;
-  if (param_1->buffer[uVar3].addedToWorld != false) {
+  manager->freeInstances = manager->buffer[uVar3].nextInstanceId;
+  manager->buffer[uVar3].nextInstanceId = 0xffffffff;
+  manager->buffer[uVar3].inUse = true;
+  if (manager->buffer[uVar3].addedToWorld != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1ae,ASSERT_TYPE_ASSERT,"(!manager->buffer[id].addedToWorld)","%s");
   }
-  if (param_1->buffer[uVar3].addToWorldPending != false) {
+  if (manager->buffer[uVar3].addToWorldPending != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1af,ASSERT_TYPE_ASSERT,"(!manager->buffer[id].addToWorldPending)","%s");
   }
-  param_1->numAllocatedInstances = param_1->numAllocatedInstances + 1;
-  param_1->numFreeInstances = param_1->numFreeInstances - 1;
-  if (param_1->numDestroyedInstances + param_1->numAllocatedInstances + param_1->numFreeInstances ==
-      param_1->capacity) {
+  manager->numAllocatedInstances = manager->numAllocatedInstances + 1;
+  manager->numFreeInstances = manager->numFreeInstances - 1;
+  if (manager->numDestroyedInstances + manager->numAllocatedInstances + manager->numFreeInstances ==
+      manager->capacity) {
     uVar5 = uVar3;
-    if (param_1->peakInstanceId != 0xffffffff) {
-      auVar4 = vpmaxud_avx(ZEXT416(param_1->peakInstanceId),ZEXT416(uVar3));
+    if (manager->peakInstanceId != 0xffffffff) {
+      auVar4 = vpmaxud_avx(ZEXT416(manager->peakInstanceId),ZEXT416(uVar3));
       uVar5 = auVar4._0_4_;
     }
-    param_1->peakInstanceId = uVar5;
+    manager->peakInstanceId = uVar5;
     if (((ulonglong)plVar1 & 3) == 0) {
       LOCK();
       iVar2 = *plVar1;
@@ -828,13 +827,13 @@ uint __cdecl HavokPhysicsInstanceManager_AllocateInstance(HavokPhysicsInstanceMa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsInstanceManager_DestroyInstance(HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_DestroyInstance(HavokPhysicsInstanceManager *manager,uint id)
 
 {
   long *plVar1;
   int iVar2;
   
-  plVar1 = &param_1->debugEditOwnership;
+  plVar1 = &manager->debugEditOwnership;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -854,54 +853,54 @@ HavokPhysicsInstanceManager_DestroyInstance(HavokPhysicsInstanceManager *param_1
                        "(Sys_InterlockedCompareExchange( &manager->debugEditOwnership, 1, 0 ) == 0)"
                        ,"%s");
   }
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1cb,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokPhysicsInstance *)0x0) {
+  if (manager->buffer == (HavokPhysicsInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1cc,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1cd,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  if (*(int *)&param_1->buffer[param_2].bodies.field_0x8 != 0) {
+  if (*(int *)&manager->buffer[id].bodies.field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1d0,ASSERT_TYPE_ASSERT,"(manager->buffer[id].bodies.getSize() == 0)","%s")
     ;
   }
-  if (*(int *)&param_1->buffer[param_2].constraints.field_0x8 != 0) {
+  if (*(int *)&manager->buffer[id].constraints.field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x1d1,ASSERT_TYPE_ASSERT,"(manager->buffer[id].constraints.getSize() == 0)",
                        "%s");
   }
-  if (param_1->buffer[param_2].inUse != false) {
-    param_1->buffer[param_2].physicsAsset = (PhysicsAsset *)0x0;
-    param_1->buffer[param_2].physicsAssetAddendum = (PhysicsAsset *)0x0;
-    param_1->buffer[param_2].detailModel = (XModel *)0x0;
-    param_1->buffer[param_2].xModel = (XModel *)0x0;
-    param_1->buffer[param_2].inUse = false;
-    param_1->buffer[param_2].addedToWorld = false;
-    param_1->buffer[param_2].addToWorldPending = false;
-    if (param_1->destroyedInstances == param_2) {
+  if (manager->buffer[id].inUse != false) {
+    manager->buffer[id].physicsAsset = (PhysicsAsset *)0x0;
+    manager->buffer[id].physicsAssetAddendum = (PhysicsAsset *)0x0;
+    manager->buffer[id].detailModel = (XModel *)0x0;
+    manager->buffer[id].xModel = (XModel *)0x0;
+    manager->buffer[id].inUse = false;
+    manager->buffer[id].addedToWorld = false;
+    manager->buffer[id].addToWorldPending = false;
+    if (manager->destroyedInstances == id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                          ,0x1e0,ASSERT_TYPE_ASSERT,"(manager->destroyedInstances != id)","%s");
     }
-    param_1->buffer[param_2].nextInstanceId = param_1->destroyedInstances;
-    param_1->numAllocatedInstances = param_1->numAllocatedInstances - 1;
-    param_1->numDestroyedInstances = param_1->numDestroyedInstances + 1;
-    param_1->destroyedInstances = param_2;
-    if (param_1->numFreeInstances + param_1->numAllocatedInstances + param_1->numDestroyedInstances
-        != param_1->capacity) {
+    manager->buffer[id].nextInstanceId = manager->destroyedInstances;
+    manager->numAllocatedInstances = manager->numAllocatedInstances - 1;
+    manager->numDestroyedInstances = manager->numDestroyedInstances + 1;
+    manager->destroyedInstances = id;
+    if (manager->numFreeInstances + manager->numAllocatedInstances + manager->numDestroyedInstances
+        != manager->capacity) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                          ,0x1e7,ASSERT_TYPE_ASSERT,
@@ -953,7 +952,7 @@ HavokPhysicsInstanceManager_DestroyInstance(HavokPhysicsInstanceManager *param_1
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager *param_1)
+HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager *manager)
 
 {
   long *plVar1;
@@ -963,7 +962,7 @@ HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager
   ulonglong uVar5;
   bool bVar6;
   
-  plVar1 = &param_1->debugEditOwnership;
+  plVar1 = &manager->debugEditOwnership;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -983,18 +982,18 @@ HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager
                        "(Sys_InterlockedCompareExchange( &manager->debugEditOwnership, 1, 0 ) == 0)"
                        ,"%s");
   }
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,499,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->buffer == (HavokPhysicsInstance *)0x0) {
+  if (manager->buffer == (HavokPhysicsInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,500,ASSERT_TYPE_ASSERT,"(manager->buffer)","%s");
   }
-  uVar5 = (ulonglong)param_1->destroyedInstances;
-  if (param_1->destroyedInstances == 0xffffffff) {
+  uVar5 = (ulonglong)manager->destroyedInstances;
+  if (manager->destroyedInstances == 0xffffffff) {
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1017,7 +1016,7 @@ HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager
     bVar6 = false;
   }
   else {
-    pHVar4 = param_1->buffer;
+    pHVar4 = manager->buffer;
     uVar3 = pHVar4[uVar5].nextInstanceId;
     while (uVar3 != 0xffffffff) {
       if ((uint)uVar5 == pHVar4[uVar5].nextInstanceId) {
@@ -1026,22 +1025,22 @@ HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager
                            ,0x1ff,ASSERT_TYPE_ASSERT,"(id != manager->buffer[id].nextInstanceId)",
                            "%s");
       }
-      pHVar4 = param_1->buffer;
+      pHVar4 = manager->buffer;
       uVar5 = (ulonglong)pHVar4[uVar5].nextInstanceId;
       uVar3 = pHVar4[uVar5].nextInstanceId;
     }
-    if ((uint)uVar5 == param_1->freeInstances) {
+    if ((uint)uVar5 == manager->freeInstances) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                          ,0x204,ASSERT_TYPE_ASSERT,"(id != manager->freeInstances)","%s");
     }
-    param_1->buffer[uVar5].nextInstanceId = param_1->freeInstances;
-    param_1->buffer[uVar5].inUse = false;
-    param_1->freeInstances = param_1->destroyedInstances;
-    param_1->numFreeInstances = param_1->numFreeInstances + param_1->numDestroyedInstances;
-    param_1->destroyedInstances = 0xffffffff;
-    param_1->numDestroyedInstances = 0;
-    if (param_1->numFreeInstances + param_1->numAllocatedInstances != param_1->capacity) {
+    manager->buffer[uVar5].nextInstanceId = manager->freeInstances;
+    manager->buffer[uVar5].inUse = false;
+    manager->freeInstances = manager->destroyedInstances;
+    manager->numFreeInstances = manager->numFreeInstances + manager->numDestroyedInstances;
+    manager->destroyedInstances = 0xffffffff;
+    manager->numDestroyedInstances = 0;
+    if (manager->numFreeInstances + manager->numAllocatedInstances != manager->capacity) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                          ,0x20d,ASSERT_TYPE_ASSERT,
@@ -1092,32 +1091,32 @@ HavokPhysicsInstanceManager_FreeDestroyedInstanceIds(HavokPhysicsInstanceManager
 
 void __cdecl
 HavokPhysicsInstanceManager_SetPhysicsAsset
-          (HavokPhysicsInstanceManager *param_1,uint param_2,PhysicsAsset *param_3)
+          (HavokPhysicsInstanceManager *manager,uint id,PhysicsAsset *physicsAsset)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x21e,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x21f,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x220,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  if (param_3 == (PhysicsAsset *)0x0) {
+  if (physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x221,ASSERT_TYPE_ASSERT,"(physicsAsset)","%s");
   }
-  param_1->buffer[param_2].physicsAsset = param_3;
+  manager->buffer[id].physicsAsset = physicsAsset;
   return;
 }
 
@@ -1140,27 +1139,27 @@ HavokPhysicsInstanceManager_SetPhysicsAsset
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 PhysicsAsset * __cdecl
-HavokPhysicsInstanceManager_GetPhysicsAsset(HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_GetPhysicsAsset(HavokPhysicsInstanceManager *manager,uint id)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x22c,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x22d,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  return param_1->buffer[param_2].physicsAsset;
+  return manager->buffer[id].physicsAsset;
 }
 
 
@@ -1183,27 +1182,27 @@ HavokPhysicsInstanceManager_GetPhysicsAsset(HavokPhysicsInstanceManager *param_1
 
 void __cdecl
 HavokPhysicsInstanceManager_SetPhysicsAssetAddendum
-          (HavokPhysicsInstanceManager *param_1,uint param_2,PhysicsAsset *param_3)
+          (HavokPhysicsInstanceManager *manager,uint id,PhysicsAsset *physicsAsset)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x239,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x23a,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x23b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  param_1->buffer[param_2].physicsAssetAddendum = param_3;
+  manager->buffer[id].physicsAssetAddendum = physicsAsset;
   return;
 }
 
@@ -1226,28 +1225,27 @@ HavokPhysicsInstanceManager_SetPhysicsAssetAddendum
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 PhysicsAsset * __cdecl
-HavokPhysicsInstanceManager_GetPhysicsAssetAddendum
-          (HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_GetPhysicsAssetAddendum(HavokPhysicsInstanceManager *manager,uint id)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x246,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x247,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x248,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  return param_1->buffer[param_2].physicsAssetAddendum;
+  return manager->buffer[id].physicsAssetAddendum;
 }
 
 
@@ -1270,32 +1268,32 @@ HavokPhysicsInstanceManager_GetPhysicsAssetAddendum
 
 void __cdecl
 HavokPhysicsInstanceManager_SetDetailModel
-          (HavokPhysicsInstanceManager *param_1,uint param_2,XModel *param_3)
+          (HavokPhysicsInstanceManager *manager,uint id,XModel *detailModel)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x253,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x254,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x255,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  if (param_3 == (XModel *)0x0) {
+  if (detailModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x256,ASSERT_TYPE_ASSERT,"(detailModel)","%s");
   }
-  param_1->buffer[param_2].detailModel = param_3;
+  manager->buffer[id].detailModel = detailModel;
   return;
 }
 
@@ -1318,27 +1316,27 @@ HavokPhysicsInstanceManager_SetDetailModel
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 XModel * __cdecl
-HavokPhysicsInstanceManager_GetDetailModel(HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_GetDetailModel(HavokPhysicsInstanceManager *manager,uint id)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x261,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x262,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x263,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  return param_1->buffer[param_2].detailModel;
+  return manager->buffer[id].detailModel;
 }
 
 
@@ -1360,28 +1358,27 @@ HavokPhysicsInstanceManager_GetDetailModel(HavokPhysicsInstanceManager *param_1,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsInstanceManager_SetXModel
-          (HavokPhysicsInstanceManager *param_1,uint param_2,XModel *param_3)
+HavokPhysicsInstanceManager_SetXModel(HavokPhysicsInstanceManager *manager,uint id,XModel *xModel)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x26e,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x26f,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x270,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  param_1->buffer[param_2].xModel = param_3;
+  manager->buffer[id].xModel = xModel;
   return;
 }
 
@@ -1403,28 +1400,27 @@ HavokPhysicsInstanceManager_SetXModel
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __cdecl
-HavokPhysicsInstanceManager_GetXModel(HavokPhysicsInstanceManager *param_1,uint param_2)
+XModel * __cdecl HavokPhysicsInstanceManager_GetXModel(HavokPhysicsInstanceManager *manager,uint id)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x27b,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (id == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x27c,ASSERT_TYPE_ASSERT,"(id != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x27d,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  return param_1->buffer[param_2].xModel;
+  return manager->buffer[id].xModel;
 }
 
 
@@ -1445,15 +1441,15 @@ HavokPhysicsInstanceManager_GetXModel(HavokPhysicsInstanceManager *param_1,uint 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl HavokPhysicsInstanceManager_GetCapacity(HavokPhysicsInstanceManager *param_1)
+uint __cdecl HavokPhysicsInstanceManager_GetCapacity(HavokPhysicsInstanceManager *manager)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x288,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  return param_1->capacity;
+  return manager->capacity;
 }
 
 
@@ -1474,15 +1470,15 @@ uint __cdecl HavokPhysicsInstanceManager_GetCapacity(HavokPhysicsInstanceManager
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl HavokPhysicsInstanceManager_IsFull(HavokPhysicsInstanceManager *param_1)
+bool __cdecl HavokPhysicsInstanceManager_IsFull(HavokPhysicsInstanceManager *manager)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x292,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  return param_1->freeInstances == 0xffffffff;
+  return manager->freeInstances == 0xffffffff;
 }
 
 
@@ -1503,15 +1499,15 @@ bool __cdecl HavokPhysicsInstanceManager_IsFull(HavokPhysicsInstanceManager *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl HavokPhysicsInstanceManager_GetPeakInstanceId(HavokPhysicsInstanceManager *param_1)
+uint __cdecl HavokPhysicsInstanceManager_GetPeakInstanceId(HavokPhysicsInstanceManager *manager)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x29c,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  return param_1->peakInstanceId;
+  return manager->peakInstanceId;
 }
 
 
@@ -1533,22 +1529,22 @@ uint __cdecl HavokPhysicsInstanceManager_GetPeakInstanceId(HavokPhysicsInstanceM
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-HavokPhysicsInstanceManager_IsInstanceInUse(HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_IsInstanceInUse(HavokPhysicsInstanceManager *manager,uint id)
 
 {
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2a4,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2a5,ASSERT_TYPE_ASSERT,
                        "(unsigned)( id ) < (unsigned)( manager->capacity )",
                        "id doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  return param_1->buffer[param_2].inUse;
+  return manager->buffer[id].inUse;
 }
 
 
@@ -1571,45 +1567,45 @@ HavokPhysicsInstanceManager_IsInstanceInUse(HavokPhysicsInstanceManager *param_1
 
 void __cdecl
 HavokPhysicsInstanceManager_AddBody
-          (HavokPhysicsInstanceManager *param_1,uint param_2,hknpBodyId param_3)
+          (HavokPhysicsInstanceManager *manager,uint instanceId,hknpBodyId bodyId)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
-  HavokPhysicsInstance *pHVar4;
+  hkMemoryAllocator *mem;
+  uint uVar2;
+  HavokPhysicsInstance *array;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2ae,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2af,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2b0,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  if ((param_3.m_serialAndIndex & 0xffffff) == 0xffffff) {
+  if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2b1,ASSERT_TYPE_ASSERT,"(bodyId.isValid())","%s");
   }
-  pHVar4 = param_1->buffer + param_2;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(pHVar4->bodies).field_0x8;
-  if (uVar3 == (*(uint *)&(pHVar4->bodies).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,pHVar4,4);
-    uVar3 = *(uint *)&(pHVar4->bodies).field_0x8;
+  array = manager->buffer + instanceId;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(array->bodies).field_0x8;
+  if (uVar2 == (*(uint *)&(array->bodies).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,4);
+    uVar2 = *(uint *)&(array->bodies).field_0x8;
   }
-  *(uint *)(*(longlong *)&pHVar4->bodies + (longlong)(int)uVar3 * 4) = param_3.m_serialAndIndex;
-  puVar1 = &(pHVar4->bodies).field_0x8;
+  *(uint *)(*(longlong *)&array->bodies + (longlong)(int)uVar2 * 4) = bodyId.m_serialAndIndex;
+  puVar1 = &(array->bodies).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
 }
@@ -1634,46 +1630,46 @@ HavokPhysicsInstanceManager_AddBody
 
 void __cdecl
 HavokPhysicsInstanceManager_AddConstraint
-          (HavokPhysicsInstanceManager *param_1,uint param_2,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_3)
+          (HavokPhysicsInstanceManager *manager,uint instanceId,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId)
 
 {
   hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
-  *phVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  *array;
+  hkMemoryAllocator *mem;
+  uint uVar1;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,700,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2bd,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2be,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  if (param_3.m_value == 0x7fffffff) {
+  if (constraintId.m_value == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2bf,ASSERT_TYPE_ASSERT,"(constraintId.isValid())","%s");
   }
-  phVar1 = &param_1->buffer[param_2].constraints;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&phVar1->field_0x8;
-  if (uVar3 == (*(uint *)&phVar1->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,phVar1,4);
-    uVar3 = *(uint *)&phVar1->field_0x8;
+  array = &manager->buffer[instanceId].constraints;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&array->field_0x8;
+  if (uVar1 == (*(uint *)&array->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,4);
+    uVar1 = *(uint *)&array->field_0x8;
   }
-  *(uint *)(*(longlong *)phVar1 + (longlong)(int)uVar3 * 4) = param_3.m_value;
-  *(int *)&phVar1->field_0x8 = *(int *)&phVar1->field_0x8 + 1;
+  *(uint *)(*(longlong *)array + (longlong)(int)uVar1 * 4) = constraintId.m_value;
+  *(int *)&array->field_0x8 = *(int *)&array->field_0x8 + 1;
   return;
 }
 
@@ -1696,31 +1692,31 @@ HavokPhysicsInstanceManager_AddConstraint
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsInstanceManager_ClearBodies(HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_ClearBodies(HavokPhysicsInstanceManager *manager,uint instanceId)
 
 {
   uint uVar1;
   hkMemoryAllocator *this;
   HavokPhysicsInstance *pHVar2;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2ca,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2cb,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2cc,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  pHVar2 = param_1->buffer + param_2;
+  pHVar2 = manager->buffer + instanceId;
   this = hkMemHeapAllocator();
   uVar1 = *(uint *)&(pHVar2->bodies).field_0xc;
   *(undefined4 *)&(pHVar2->bodies).field_0x8 = 0;
@@ -1751,31 +1747,31 @@ HavokPhysicsInstanceManager_ClearBodies(HavokPhysicsInstanceManager *param_1,uin
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsInstanceManager_ClearConstraints(HavokPhysicsInstanceManager *param_1,uint param_2)
+HavokPhysicsInstanceManager_ClearConstraints(HavokPhysicsInstanceManager *manager,uint instanceId)
 
 {
   hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
   *phVar1;
   hkMemoryAllocator *this;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2d7,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2d8,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2d9,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  phVar1 = &param_1->buffer[param_2].constraints;
+  phVar1 = &manager->buffer[instanceId].constraints;
   this = hkMemHeapAllocator();
   *(undefined4 *)&phVar1->field_0x8 = 0;
   if (-1 < (int)*(uint *)&phVar1->field_0xc) {
@@ -1806,7 +1802,7 @@ HavokPhysicsInstanceManager_ClearConstraints(HavokPhysicsInstanceManager *param_
 
 void __cdecl
 HavokPhysicsInstanceManager_RemoveConstraint
-          (HavokPhysicsInstanceManager *param_1,uint param_2,int param_3)
+          (HavokPhysicsInstanceManager *manager,uint instanceId,int index)
 
 {
   undefined1 *puVar1;
@@ -1815,30 +1811,30 @@ HavokPhysicsInstanceManager_RemoveConstraint
   undefined4 *puVar4;
   longlong lVar5;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2e4,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2e5,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2e6,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  if (param_3 < *(int *)&param_1->buffer[param_2].constraints.field_0x8) {
-    pHVar2 = param_1->buffer;
+  if (index < *(int *)&manager->buffer[instanceId].constraints.field_0x8) {
+    pHVar2 = manager->buffer;
     iVar3 = 0;
-    puVar1 = &pHVar2[param_2].constraints.field_0x8;
+    puVar1 = &pHVar2[instanceId].constraints.field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + -1;
-    lVar5 = (longlong)(*(int *)&pHVar2[param_2].constraints.field_0x8 - param_3) * 4;
-    puVar4 = (undefined4 *)(*(longlong *)&pHVar2[param_2].constraints + (longlong)param_3 * 4);
+    lVar5 = (longlong)(*(int *)&pHVar2[instanceId].constraints.field_0x8 - index) * 4;
+    puVar4 = (undefined4 *)(*(longlong *)&pHVar2[instanceId].constraints + (longlong)index * 4);
     if (0 < lVar5) {
       do {
         iVar3 = iVar3 + 4;
@@ -1875,60 +1871,60 @@ HavokPhysicsInstanceManager_RemoveConstraint
 
 void __cdecl
 HavokPhysicsInstanceManager_SetAddedToWorld
-          (Physics_WorldId param_1,HavokPhysicsInstanceManager *param_2,uint param_3,bool param_4,
-          bool param_5)
+          (Physics_WorldId worldId,HavokPhysicsInstanceManager *manager,uint instanceId,bool added,
+          bool pending)
 
 {
   int iVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_2 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2f2,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_3 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2f3,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_2->capacity <= param_3) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x2f4,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  param_2->buffer[param_3].addedToWorld = param_4;
-  param_2->buffer[param_3].addToWorldPending = param_5;
-  if (param_5) {
-    if (param_2->capacity <= param_2->numAddToWorldPendingEntries) {
-      Physics_LockWorld(param_1);
-      Physics_AddPendingBodies(param_1);
+  manager->buffer[instanceId].addedToWorld = added;
+  manager->buffer[instanceId].addToWorldPending = pending;
+  if (pending) {
+    if (manager->capacity <= manager->numAddToWorldPendingEntries) {
+      Physics_LockWorld(worldId);
+      Physics_AddPendingBodies(worldId);
       uVar3 = 0;
-      if (param_2->numAddToWorldPendingEntries != 0) {
+      if (manager->numAddToWorldPendingEntries != 0) {
         do {
-          iVar1 = param_2->addToWorldPendingList[uVar3];
-          if (param_2->buffer[iVar1].addToWorldPending != false) {
-            param_2->buffer[iVar1].addedToWorld = true;
-            param_2->buffer[iVar1].addToWorldPending = false;
+          iVar1 = manager->addToWorldPendingList[uVar3];
+          if (manager->buffer[iVar1].addToWorldPending != false) {
+            manager->buffer[iVar1].addedToWorld = true;
+            manager->buffer[iVar1].addToWorldPending = false;
           }
           uVar2 = (int)uVar3 + 1;
           uVar3 = (ulonglong)uVar2;
-        } while (uVar2 < param_2->numAddToWorldPendingEntries);
+        } while (uVar2 < manager->numAddToWorldPendingEntries);
       }
-      param_2->numAddToWorldPendingEntries = 0;
-      Physics_UnlockWorld(param_1);
-      if (param_2->capacity <= param_2->numAddToWorldPendingEntries) {
+      manager->numAddToWorldPendingEntries = 0;
+      Physics_UnlockWorld(worldId);
+      if (manager->capacity <= manager->numAddToWorldPendingEntries) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                            ,0x303,ASSERT_TYPE_ASSERT,
                            "(manager->numAddToWorldPendingEntries < manager->capacity)","%s");
       }
     }
-    param_2->addToWorldPendingList[param_2->numAddToWorldPendingEntries] = param_3;
-    param_2->numAddToWorldPendingEntries = param_2->numAddToWorldPendingEntries + 1;
+    manager->addToWorldPendingList[manager->numAddToWorldPendingEntries] = instanceId;
+    manager->numAddToWorldPendingEntries = manager->numAddToWorldPendingEntries + 1;
   }
   return;
 }
@@ -1951,29 +1947,29 @@ HavokPhysicsInstanceManager_SetAddedToWorld
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl HavokPhysicsInstanceManager_PropagateAddedFlags(HavokPhysicsInstanceManager *param_1)
+void __cdecl HavokPhysicsInstanceManager_PropagateAddedFlags(HavokPhysicsInstanceManager *manager)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x30e,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
   uVar2 = 0;
-  if (param_1->numAddToWorldPendingEntries != 0) {
+  if (manager->numAddToWorldPendingEntries != 0) {
     do {
-      iVar1 = param_1->addToWorldPendingList[uVar2];
-      if (param_1->buffer[iVar1].addToWorldPending != false) {
-        param_1->buffer[iVar1].addedToWorld = true;
-        param_1->buffer[iVar1].addToWorldPending = false;
+      iVar1 = manager->addToWorldPendingList[uVar2];
+      if (manager->buffer[iVar1].addToWorldPending != false) {
+        manager->buffer[iVar1].addedToWorld = true;
+        manager->buffer[iVar1].addToWorldPending = false;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->numAddToWorldPendingEntries);
+    } while (uVar2 < manager->numAddToWorldPendingEntries);
   }
-  param_1->numAddToWorldPendingEntries = 0;
+  manager->numAddToWorldPendingEntries = 0;
   return;
 }
 
@@ -1997,31 +1993,31 @@ void __cdecl HavokPhysicsInstanceManager_PropagateAddedFlags(HavokPhysicsInstanc
 
 bool __cdecl
 HavokPhysicsInstanceManager_IsAddedToWorld
-          (HavokPhysicsInstanceManager *param_1,uint param_2,bool param_3)
+          (HavokPhysicsInstanceManager *manager,uint instanceId,bool checkPending)
 
 {
   char cVar1;
   
-  if (param_1 == (HavokPhysicsInstanceManager *)0x0) {
+  if (manager == (HavokPhysicsInstanceManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x326,ASSERT_TYPE_ASSERT,"(manager)","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x327,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  if (param_1->capacity <= param_2) {
+  if (manager->capacity <= instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsinstancemanager.cpp"
                        ,0x328,ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceId ) < (unsigned)( manager->capacity )",
                        "instanceId doesn\'t index manager->capacity\n\t%i not in [0, %i)");
   }
-  cVar1 = param_1->buffer[param_2].addedToWorld;
-  if ((param_3) && (((bool)cVar1 != false || (param_1->buffer[param_2].addToWorldPending != false)))
-     ) {
+  cVar1 = manager->buffer[instanceId].addedToWorld;
+  if ((checkPending) &&
+     (((bool)cVar1 != false || (manager->buffer[instanceId].addToWorldPending != false)))) {
     cVar1 = '\x01';
   }
   return (bool)cVar1;

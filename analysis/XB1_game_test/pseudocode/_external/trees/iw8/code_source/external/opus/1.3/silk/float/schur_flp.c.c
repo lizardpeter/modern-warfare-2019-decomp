@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl silk_schur_FLP(float *param_1,float *param_2,int param_3)
+float __cdecl silk_schur_FLP(float *refl_coef,float *auto_corr,int order)
 
 {
   float fVar1;
@@ -29,16 +29,16 @@ float __cdecl silk_schur_FLP(float *param_1,float *param_2,int param_3)
   
   pdVar7 = local_1c8;
   local_38 = __security_cookie ^ (ulonglong)local_1c8;
-  uVar10 = (ulonglong)param_3;
+  uVar10 = (ulonglong)order;
   lVar6 = 0;
   do {
-    fVar1 = param_2[lVar6];
+    fVar1 = auto_corr[lVar6];
     lVar6 = lVar6 + 1;
     *pdVar7 = (double)fVar1;
     pdVar7[1] = (double)fVar1;
     pdVar7 = pdVar7 + 2;
   } while (lVar6 <= (longlong)uVar10);
-  if (0 < param_3) {
+  if (0 < order) {
     lVar14 = 0;
     lVar12 = 8;
     lVar6 = -8;
@@ -50,7 +50,7 @@ float __cdecl silk_schur_FLP(float *param_1,float *param_2,int param_3)
       dVar5 = (-1.0 / auVar15._0_8_) * *(double *)((longlong)local_1c8 + lVar12 + 8);
       lVar9 = (longlong)(int)uVar11;
       lVar13 = 0;
-      param_1[lVar14] = (float)dVar5;
+      refl_coef[lVar14] = (float)dVar5;
       if (3 < lVar9) {
         lVar8 = (lVar9 - 4U >> 2) + 1;
         lVar13 = lVar8 * 4;

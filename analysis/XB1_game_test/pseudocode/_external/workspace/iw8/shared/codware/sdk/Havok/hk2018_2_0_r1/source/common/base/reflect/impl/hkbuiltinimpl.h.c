@@ -2,7 +2,7 @@
 
 // 141BC1760  operator_delete  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/container/hash/hkhashmap.h:18)
 
-void __cdecl hkHashMap<unsigned___int64,int>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkHashMap<unsigned___int64,int>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -13,7 +13,7 @@ void __cdecl hkHashMap<unsigned___int64,int>::operator_delete(void *param_1,void
 
 void __cdecl
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::operator_delete
-          (void *param_1,void *param_2)
+          (void *__formal,void *__formal_2)
 
 {
   return;
@@ -22,7 +22,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::operator_delete
 
 // 141BC1770  operator_delete  (<external>/workspace/iw8/shared/codware/iwhavokphysics/havokphysicsasset.h:23)
 
-void __cdecl HavokPhysicsAsset::operator_delete(void *param_1,void *param_2)
+void __cdecl HavokPhysicsAsset::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -31,20 +31,20 @@ void __cdecl HavokPhysicsAsset::operator_delete(void *param_1,void *param_2)
 
 // 141BC0030  isValid_m_materials  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmateriallist_types.cxx:44)
 
-bool __cdecl HavokPhysicsMaterialList::_Auto::isValid_m_materials(void *param_1)
+bool __cdecl HavokPhysicsMaterialList::_Auto::isValid_m_materials(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -56,20 +56,20 @@ bool __cdecl HavokPhysicsMaterialList::_Auto::isValid_m_materials(void *param_1)
 
 // 141BC0110  isValid_m_motionProperties  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmotionpropertieslist_types.cxx:44)
 
-bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionProperties(void *param_1)
+bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionProperties(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -81,20 +81,20 @@ bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionProperties
 
 // 141BC0230  isValid_m_shapes  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:44)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapes(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapes(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -106,34 +106,34 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapes(void *param_1)
 
 // 141BC0560  isValid_m_atoms  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsvehicletypes_types.cxx:44)
 
-bool __cdecl HavokPhysicsVehiclePathConstraintData::_Auto::isValid_m_atoms(void *param_1)
+bool __cdecl HavokPhysicsVehiclePathConstraintData::_Auto::isValid_m_atoms(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hkReflect::Detail::isValidForPresets
                     (&hkReflect::Detail::PresetsOf<enum_hkpConstraintAtom::AtomType>::presets,
-                     (uint)*(ushort *)param_1);
+                     (uint)*(ushort *)valuePtr);
   return bVar1;
 }
 
 
 // 141BC0FD0  isValid_m_shapes  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsxmodellod_types.cxx:44)
 
-bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_shapes(void *param_1)
+bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_shapes(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -145,20 +145,20 @@ bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_shapes(void *param_1)
 
 // 141BC13B0  isValid_m_bodyQualitys  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsbodyqualitylist_types.cxx:44)
 
-bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualitys(void *param_1)
+bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualitys(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -227,20 +227,20 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::afterReflectNew
 
 // 141BC0080  isValid_m_materialsNameCRC32s  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmateriallist_types.cxx:46)
 
-bool __cdecl HavokPhysicsMaterialList::_Auto::isValid_m_materialsNameCRC32s(void *param_1)
+bool __cdecl HavokPhysicsMaterialList::_Auto::isValid_m_materialsNameCRC32s(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -252,20 +252,21 @@ bool __cdecl HavokPhysicsMaterialList::_Auto::isValid_m_materialsNameCRC32s(void
 
 // 141BC0160  isValid_m_motionPropertiesNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmotionpropertieslist_types.cxx:46)
 
-bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionPropertiesNames(void *param_1)
+bool __cdecl
+HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionPropertiesNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -277,20 +278,20 @@ bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionProperties
 
 // 141BC0280  isValid_m_shapeIndices  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:46)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeIndices(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeIndices(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -302,20 +303,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeIndices(void *param_1)
 
 // 141BC0930  isValid_m_bodyQualityNameCRCLookup  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:46)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyQualityNameCRCLookup(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyQualityNameCRCLookup(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -327,20 +328,20 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyQualityNameCRCLookup(void *
 
 // 141BC1020  isValid_m_bodyNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsxmodellod_types.cxx:46)
 
-bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_bodyNames(void *param_1)
+bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_bodyNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -352,20 +353,20 @@ bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_bodyNames(void *param_1)
 
 // 141BC1400  isValid_m_bodyQualityNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsbodyqualitylist_types.cxx:46)
 
-bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualityNames(void *param_1)
+bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualityNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -378,20 +379,20 @@ bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualityNames(void
 // 141BC01B0  isValid_m_motionPropertiesNameCRC32s  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmotionpropertieslist_types.cxx:48)
 
 bool __cdecl
-HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionPropertiesNameCRC32s(void *param_1)
+HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionPropertiesNameCRC32s(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -403,20 +404,20 @@ HavokPhysicsMotionPropertiesList::_Auto::isValid_m_motionPropertiesNameCRC32s(vo
 
 // 141BC02D0  isValid_m_shapeNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:48)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeNames(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -428,20 +429,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeNames(void *param_1)
 
 // 141BC0980  isValid_m_materialNameCRCLookup  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:48)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_materialNameCRCLookup(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_materialNameCRCLookup(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -453,20 +454,20 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_materialNameCRCLookup(void *par
 
 // 141BC1070  isValid_m_bodyBindPoses  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsxmodellod_types.cxx:48)
 
-bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_bodyBindPoses(void *param_1)
+bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_bodyBindPoses(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -478,20 +479,20 @@ bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_bodyBindPoses(void *param_1
 
 // 141BC1450  isValid_m_bodyQualityNameCRC32s  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsbodyqualitylist_types.cxx:48)
 
-bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualityNameCRC32s(void *param_1)
+bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualityNameCRC32s(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -503,43 +504,43 @@ bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid_m_bodyQualityNameCRC32s
 
 // 141BC0570  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsvehicletypes_types.cxx:49)
 
-bool __cdecl HavokPhysicsVehiclePathConstraintData::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsVehiclePathConstraintData::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hkpSetLocalTransformsConstraintAtom::reflectValidate
-                    ((hkpSetLocalTransformsConstraintAtom *)((longlong)param_1 + 0x20));
+                    ((hkpSetLocalTransformsConstraintAtom *)((longlong)valuePtr + 0x20));
   return bVar1;
 }
 
 
 // 141BC1E10  isValid  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmateriallist_types.cxx:49)
 
-bool __cdecl HavokPhysicsMaterialList::_Auto::isValid(HavokPhysicsMaterialList *param_1)
+bool __cdecl HavokPhysicsMaterialList::_Auto::isValid(HavokPhysicsMaterialList *value)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = *(int *)&(param_1->m_materials).field_0x8;
+  iVar1 = *(int *)&(value->m_materials).field_0x8;
   if ((-1 < iVar1) &&
-     (uVar2 = *(uint *)&(param_1->m_materials).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+     (uVar2 = *(uint *)&(value->m_materials).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
     if (uVar2 == 0) {
-      bVar3 = *(longlong *)&param_1->m_materials == 0;
+      bVar3 = *(longlong *)&value->m_materials == 0;
     }
     else {
-      bVar3 = *(longlong *)&param_1->m_materials != 0;
+      bVar3 = *(longlong *)&value->m_materials != 0;
     }
-    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_materialsNameCRC32s).field_0x8, -1 < iVar1)) &&
-       (uVar2 = *(uint *)&(param_1->m_materialsNameCRC32s).field_0xc & 0x3fffffff,
-       iVar1 <= (int)uVar2)) {
+    if (((bVar3) && (iVar1 = *(int *)&(value->m_materialsNameCRC32s).field_0x8, -1 < iVar1)) &&
+       (uVar2 = *(uint *)&(value->m_materialsNameCRC32s).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2
+       )) {
       if (uVar2 == 0) {
-        bVar3 = *(longlong *)&param_1->m_materialsNameCRC32s == 0;
+        bVar3 = *(longlong *)&value->m_materialsNameCRC32s == 0;
       }
       else {
-        bVar3 = *(longlong *)&param_1->m_materialsNameCRC32s != 0;
+        bVar3 = *(longlong *)&value->m_materialsNameCRC32s != 0;
       }
       if (bVar3) {
         return true;
@@ -552,29 +553,29 @@ bool __cdecl HavokPhysicsMaterialList::_Auto::isValid(HavokPhysicsMaterialList *
 
 // 141BC00D0  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmateriallist_types.cxx:50)
 
-bool __cdecl HavokPhysicsMaterialList::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsMaterialList::_Auto::isValidPtr(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
-    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x18))) &&
-       (uVar1 = *(uint *)((longlong)param_1 + 0x1c) & 0x3fffffff,
-       *(int *)((longlong)param_1 + 0x18) <= (int)uVar1)) {
+    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x18))) &&
+       (uVar1 = *(uint *)((longlong)valuePtr + 0x1c) & 0x3fffffff,
+       *(int *)((longlong)valuePtr + 0x18) <= (int)uVar1)) {
       if (uVar1 == 0) {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) == 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) == 0;
       }
       else {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) != 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) != 0;
       }
       if (bVar2) {
         return true;
@@ -587,20 +588,20 @@ bool __cdecl HavokPhysicsMaterialList::_Auto::isValidPtr(void *param_1)
 
 // 141BC0320  isValid_m_vertCounts  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:50)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_vertCounts(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_vertCounts(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -612,20 +613,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_vertCounts(void *param_1)
 
 // 141BC09D0  isValid_m_motionPropertiesNameCRCLookup  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:50)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_motionPropertiesNameCRCLookup(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_motionPropertiesNameCRCLookup(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -637,20 +638,20 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_motionPropertiesNameCRCLookup(v
 
 // 141BC10C0  isValid_m_shapeTagData  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsxmodellod_types.cxx:50)
 
-bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_shapeTagData(void *param_1)
+bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_shapeTagData(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -662,39 +663,39 @@ bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid_m_shapeTagData(void *param_1)
 
 // 141BC1D40  isValid  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsbodyqualitylist_types.cxx:51)
 
-bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid(HavokPhysicsBodyQualityList *param_1)
+bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid(HavokPhysicsBodyQualityList *value)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = *(int *)&(param_1->m_bodyQualitys).field_0x8;
+  iVar1 = *(int *)&(value->m_bodyQualitys).field_0x8;
   if ((-1 < iVar1) &&
-     (uVar2 = *(uint *)&(param_1->m_bodyQualitys).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+     (uVar2 = *(uint *)&(value->m_bodyQualitys).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
     if (uVar2 == 0) {
-      bVar3 = *(longlong *)&param_1->m_bodyQualitys == 0;
+      bVar3 = *(longlong *)&value->m_bodyQualitys == 0;
     }
     else {
-      bVar3 = *(longlong *)&param_1->m_bodyQualitys != 0;
+      bVar3 = *(longlong *)&value->m_bodyQualitys != 0;
     }
-    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyQualityNames).field_0x8, -1 < iVar1)) &&
-       (uVar2 = *(uint *)&(param_1->m_bodyQualityNames).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)
-       ) {
+    if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyQualityNames).field_0x8, -1 < iVar1)) &&
+       (uVar2 = *(uint *)&(value->m_bodyQualityNames).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
+    {
       if (uVar2 == 0) {
-        bVar3 = *(longlong *)&param_1->m_bodyQualityNames == 0;
+        bVar3 = *(longlong *)&value->m_bodyQualityNames == 0;
       }
       else {
-        bVar3 = *(longlong *)&param_1->m_bodyQualityNames != 0;
+        bVar3 = *(longlong *)&value->m_bodyQualityNames != 0;
       }
-      if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyQualityNameCRC32s).field_0x8, -1 < iVar1))
-         && (uVar2 = *(uint *)&(param_1->m_bodyQualityNameCRC32s).field_0xc & 0x3fffffff,
-            iVar1 <= (int)uVar2)) {
+      if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyQualityNameCRC32s).field_0x8, -1 < iVar1)) &&
+         (uVar2 = *(uint *)&(value->m_bodyQualityNameCRC32s).field_0xc & 0x3fffffff,
+         iVar1 <= (int)uVar2)) {
         if (uVar2 == 0) {
-          bVar3 = *(longlong *)&param_1->m_bodyQualityNameCRC32s == 0;
+          bVar3 = *(longlong *)&value->m_bodyQualityNameCRC32s == 0;
         }
         else {
-          bVar3 = *(longlong *)&param_1->m_bodyQualityNameCRC32s != 0;
+          bVar3 = *(longlong *)&value->m_bodyQualityNameCRC32s != 0;
         }
         if (bVar3) {
           return true;
@@ -709,41 +710,39 @@ bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValid(HavokPhysicsBodyQuality
 // 141BC1EA0  isValid  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmotionpropertieslist_types.cxx:51)
 
 bool __cdecl
-HavokPhysicsMotionPropertiesList::_Auto::isValid(HavokPhysicsMotionPropertiesList *param_1)
+HavokPhysicsMotionPropertiesList::_Auto::isValid(HavokPhysicsMotionPropertiesList *value)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = *(int *)&(param_1->m_motionProperties).field_0x8;
+  iVar1 = *(int *)&(value->m_motionProperties).field_0x8;
   if ((-1 < iVar1) &&
-     (uVar2 = *(uint *)&(param_1->m_motionProperties).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
-  {
+     (uVar2 = *(uint *)&(value->m_motionProperties).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
     if (uVar2 == 0) {
-      bVar3 = *(longlong *)&param_1->m_motionProperties == 0;
+      bVar3 = *(longlong *)&value->m_motionProperties == 0;
     }
     else {
-      bVar3 = *(longlong *)&param_1->m_motionProperties != 0;
+      bVar3 = *(longlong *)&value->m_motionProperties != 0;
     }
-    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_motionPropertiesNames).field_0x8, -1 < iVar1)) &&
-       (uVar2 = *(uint *)&(param_1->m_motionPropertiesNames).field_0xc & 0x3fffffff,
+    if (((bVar3) && (iVar1 = *(int *)&(value->m_motionPropertiesNames).field_0x8, -1 < iVar1)) &&
+       (uVar2 = *(uint *)&(value->m_motionPropertiesNames).field_0xc & 0x3fffffff,
        iVar1 <= (int)uVar2)) {
       if (uVar2 == 0) {
-        bVar3 = *(longlong *)&param_1->m_motionPropertiesNames == 0;
+        bVar3 = *(longlong *)&value->m_motionPropertiesNames == 0;
       }
       else {
-        bVar3 = *(longlong *)&param_1->m_motionPropertiesNames != 0;
+        bVar3 = *(longlong *)&value->m_motionPropertiesNames != 0;
       }
-      if (((bVar3) &&
-          (iVar1 = *(int *)&(param_1->m_motionPropertiesNameCRC32s).field_0x8, -1 < iVar1)) &&
-         (uVar2 = *(uint *)&(param_1->m_motionPropertiesNameCRC32s).field_0xc & 0x3fffffff,
-         iVar1 <= (int)uVar2)) {
+      if (((bVar3) && (iVar1 = *(int *)&(value->m_motionPropertiesNameCRC32s).field_0x8, -1 < iVar1)
+          ) && (uVar2 = *(uint *)&(value->m_motionPropertiesNameCRC32s).field_0xc & 0x3fffffff,
+               iVar1 <= (int)uVar2)) {
         if (uVar2 == 0) {
-          bVar3 = *(longlong *)&param_1->m_motionPropertiesNameCRC32s == 0;
+          bVar3 = *(longlong *)&value->m_motionPropertiesNameCRC32s == 0;
         }
         else {
-          bVar3 = *(longlong *)&param_1->m_motionPropertiesNameCRC32s != 0;
+          bVar3 = *(longlong *)&value->m_motionPropertiesNameCRC32s != 0;
         }
         if (bVar3) {
           return true;
@@ -757,38 +756,38 @@ HavokPhysicsMotionPropertiesList::_Auto::isValid(HavokPhysicsMotionPropertiesLis
 
 // 141BC0200  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsmotionpropertieslist_types.cxx:52)
 
-bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValidPtr(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
-    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x18))) &&
-       (uVar1 = *(uint *)((longlong)param_1 + 0x1c) & 0x3fffffff,
-       *(int *)((longlong)param_1 + 0x18) <= (int)uVar1)) {
+    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x18))) &&
+       (uVar1 = *(uint *)((longlong)valuePtr + 0x1c) & 0x3fffffff,
+       *(int *)((longlong)valuePtr + 0x18) <= (int)uVar1)) {
       if (uVar1 == 0) {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) == 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) == 0;
       }
       else {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) != 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) != 0;
       }
-      if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x28))) &&
-         (uVar1 = *(uint *)((longlong)param_1 + 0x2c) & 0x3fffffff,
-         *(int *)((longlong)param_1 + 0x28) <= (int)uVar1)) {
+      if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x28))) &&
+         (uVar1 = *(uint *)((longlong)valuePtr + 0x2c) & 0x3fffffff,
+         *(int *)((longlong)valuePtr + 0x28) <= (int)uVar1)) {
         if (uVar1 == 0) {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) == 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) == 0;
         }
         else {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) != 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) != 0;
         }
         if (bVar2) {
           return true;
@@ -802,20 +801,20 @@ bool __cdecl HavokPhysicsMotionPropertiesList::_Auto::isValidPtr(void *param_1)
 
 // 141BC0370  isValid_m_triCounts  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:52)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_triCounts(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_triCounts(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -827,20 +826,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_triCounts(void *param_1)
 
 // 141BC0A20  isValid_m_bodySFXAssetNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:52)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodySFXAssetNames(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodySFXAssetNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -852,38 +851,38 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodySFXAssetNames(void *param_1
 
 // 141BC14B0  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsbodyqualitylist_types.cxx:52)
 
-bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValidPtr(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
-    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x18))) &&
-       (uVar1 = *(uint *)((longlong)param_1 + 0x1c) & 0x3fffffff,
-       *(int *)((longlong)param_1 + 0x18) <= (int)uVar1)) {
+    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x18))) &&
+       (uVar1 = *(uint *)((longlong)valuePtr + 0x1c) & 0x3fffffff,
+       *(int *)((longlong)valuePtr + 0x18) <= (int)uVar1)) {
       if (uVar1 == 0) {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) == 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) == 0;
       }
       else {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) != 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) != 0;
       }
-      if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x28))) &&
-         (uVar1 = *(uint *)((longlong)param_1 + 0x2c) & 0x3fffffff,
-         *(int *)((longlong)param_1 + 0x28) <= (int)uVar1)) {
+      if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x28))) &&
+         (uVar1 = *(uint *)((longlong)valuePtr + 0x2c) & 0x3fffffff,
+         *(int *)((longlong)valuePtr + 0x28) <= (int)uVar1)) {
         if (uVar1 == 0) {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) == 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) == 0;
         }
         else {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) != 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) != 0;
         }
         if (bVar2) {
           return true;
@@ -897,47 +896,46 @@ bool __cdecl HavokPhysicsBodyQualityList::_Auto::isValidPtr(void *param_1)
 
 // 141BC2230  isValid  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsxmodellod_types.cxx:53)
 
-bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid(HavokPhysicsXModelLOD *param_1)
+bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid(HavokPhysicsXModelLOD *value)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = *(int *)&(param_1->m_shapes).field_0x8;
+  iVar1 = *(int *)&(value->m_shapes).field_0x8;
   if ((-1 < iVar1) &&
-     (uVar2 = *(uint *)&(param_1->m_shapes).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+     (uVar2 = *(uint *)&(value->m_shapes).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
     if (uVar2 == 0) {
-      bVar3 = *(longlong *)&param_1->m_shapes == 0;
+      bVar3 = *(longlong *)&value->m_shapes == 0;
     }
     else {
-      bVar3 = *(longlong *)&param_1->m_shapes != 0;
+      bVar3 = *(longlong *)&value->m_shapes != 0;
     }
-    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyNames).field_0x8, -1 < iVar1)) &&
-       (uVar2 = *(uint *)&(param_1->m_bodyNames).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+    if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyNames).field_0x8, -1 < iVar1)) &&
+       (uVar2 = *(uint *)&(value->m_bodyNames).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
       if (uVar2 == 0) {
-        bVar3 = *(longlong *)&param_1->m_bodyNames == 0;
+        bVar3 = *(longlong *)&value->m_bodyNames == 0;
       }
       else {
-        bVar3 = *(longlong *)&param_1->m_bodyNames != 0;
+        bVar3 = *(longlong *)&value->m_bodyNames != 0;
       }
-      if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyBindPoses).field_0x8, -1 < iVar1)) &&
-         (uVar2 = *(uint *)&(param_1->m_bodyBindPoses).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
-      {
+      if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyBindPoses).field_0x8, -1 < iVar1)) &&
+         (uVar2 = *(uint *)&(value->m_bodyBindPoses).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
         if (uVar2 == 0) {
-          bVar3 = *(longlong *)&param_1->m_bodyBindPoses == 0;
+          bVar3 = *(longlong *)&value->m_bodyBindPoses == 0;
         }
         else {
-          bVar3 = *(longlong *)&param_1->m_bodyBindPoses != 0;
+          bVar3 = *(longlong *)&value->m_bodyBindPoses != 0;
         }
-        if (((bVar3) && (iVar1 = *(int *)&(param_1->m_shapeTagData).field_0x8, -1 < iVar1)) &&
-           (uVar2 = *(uint *)&(param_1->m_shapeTagData).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)
-           ) {
+        if (((bVar3) && (iVar1 = *(int *)&(value->m_shapeTagData).field_0x8, -1 < iVar1)) &&
+           (uVar2 = *(uint *)&(value->m_shapeTagData).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
+        {
           if (uVar2 == 0) {
-            bVar3 = *(longlong *)&param_1->m_shapeTagData == 0;
+            bVar3 = *(longlong *)&value->m_shapeTagData == 0;
           }
           else {
-            bVar3 = *(longlong *)&param_1->m_shapeTagData != 0;
+            bVar3 = *(longlong *)&value->m_shapeTagData != 0;
           }
           if (bVar3) {
             return true;
@@ -952,20 +950,20 @@ bool __cdecl HavokPhysicsXModelLOD::_Auto::isValid(HavokPhysicsXModelLOD *param_
 
 // 141BC03C0  isValid_m_minMaxes  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:54)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_minMaxes(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_minMaxes(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -977,20 +975,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_minMaxes(void *param_1)
 
 // 141BC0A70  isValid_m_bodyVFXAssetNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:54)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyVFXAssetNames(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyVFXAssetNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1002,47 +1000,47 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyVFXAssetNames(void *param_1
 
 // 141BC11A0  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsxmodellod_types.cxx:54)
 
-bool __cdecl HavokPhysicsXModelLOD::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsXModelLOD::_Auto::isValidPtr(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
-    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x18))) &&
-       (uVar1 = *(uint *)((longlong)param_1 + 0x1c) & 0x3fffffff,
-       *(int *)((longlong)param_1 + 0x18) <= (int)uVar1)) {
+    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x18))) &&
+       (uVar1 = *(uint *)((longlong)valuePtr + 0x1c) & 0x3fffffff,
+       *(int *)((longlong)valuePtr + 0x18) <= (int)uVar1)) {
       if (uVar1 == 0) {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) == 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) == 0;
       }
       else {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) != 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) != 0;
       }
-      if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x28))) &&
-         (uVar1 = *(uint *)((longlong)param_1 + 0x2c) & 0x3fffffff,
-         *(int *)((longlong)param_1 + 0x28) <= (int)uVar1)) {
+      if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x28))) &&
+         (uVar1 = *(uint *)((longlong)valuePtr + 0x2c) & 0x3fffffff,
+         *(int *)((longlong)valuePtr + 0x28) <= (int)uVar1)) {
         if (uVar1 == 0) {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) == 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) == 0;
         }
         else {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) != 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) != 0;
         }
-        if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x38))) &&
-           (uVar1 = *(uint *)((longlong)param_1 + 0x3c) & 0x3fffffff,
-           *(int *)((longlong)param_1 + 0x38) <= (int)uVar1)) {
+        if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x38))) &&
+           (uVar1 = *(uint *)((longlong)valuePtr + 0x3c) & 0x3fffffff,
+           *(int *)((longlong)valuePtr + 0x38) <= (int)uVar1)) {
           if (uVar1 == 0) {
-            bVar2 = *(longlong *)((longlong)param_1 + 0x30) == 0;
+            bVar2 = *(longlong *)((longlong)valuePtr + 0x30) == 0;
           }
           else {
-            bVar2 = *(longlong *)((longlong)param_1 + 0x30) != 0;
+            bVar2 = *(longlong *)((longlong)valuePtr + 0x30) != 0;
           }
           if (bVar2) {
             return true;
@@ -1058,34 +1056,34 @@ bool __cdecl HavokPhysicsXModelLOD::_Auto::isValidPtr(void *param_1)
 // 141BC0580  isValid_m_transforms  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsvehicletypes_types.cxx:55)
 
 bool __cdecl
-HavokPhysicsVehiclePathConstraintData::Atoms::_Auto::isValid_m_transforms(void *param_1)
+HavokPhysicsVehiclePathConstraintData::Atoms::_Auto::isValid_m_transforms(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hkReflect::Detail::isValidForPresets
                     (&hkReflect::Detail::PresetsOf<enum_hkpConstraintAtom::AtomType>::presets,
-                     (uint)*(ushort *)param_1);
+                     (uint)*(ushort *)valuePtr);
   return bVar1;
 }
 
 
 // 141BC0BA0  isValid_m_bodyServerUsage  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:56)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyServerUsage(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyServerUsage(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1097,20 +1095,20 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyServerUsage(void *param_1)
 
 // 141BC0410  isValid_m_shapeTagData  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:57)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeTagData(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeTagData(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1122,20 +1120,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeTagData(void *param_1)
 
 // 141BC0BF0  isValid_m_constraintServerUsage  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:58)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_constraintServerUsage(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_constraintServerUsage(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1147,20 +1145,20 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_constraintServerUsage(void *par
 
 // 141BC0460  isValid_m_shapeContents  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:59)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeContents(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeContents(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1172,20 +1170,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_shapeContents(void *param_1
 
 // 141BC0C40  isValid_m_bodyDrivers  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:60)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyDrivers(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyDrivers(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1197,20 +1195,20 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_bodyDrivers(void *param_1)
 
 // 141BC04B0  isValid_m_convexCounts  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:61)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_convexCounts(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid_m_convexCounts(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1233,20 +1231,20 @@ void __cdecl _dynamic_initializer_for__HavokPhysicsMaterialList_typeRegNode__(vo
 
 // 141BC0C90  isValid_m_simulationCategories  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:62)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_simulationCategories(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_simulationCategories(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1259,7 +1257,7 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_simulationCategories(void *para
 // 141BC0E20  afterReflectNew  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/_auto/templatetypes/hkhashbase_types.inl:62)
 
 void __cdecl
-hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::_Auto::afterReflectNew(void *param_1)
+hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::_Auto::afterReflectNew(void *thisPtr)
 
 {
   longlong lVar1;
@@ -1272,30 +1270,30 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::_Auto::afterReflec
   uint uVar8;
   longlong lVar9;
   
-  hkHashMapDetail::Index::clearAndDeallocate((Index *)((longlong)param_1 + 0x10));
-  iVar4 = *(int *)((longlong)param_1 + 8);
-  if (*(int *)((longlong)param_1 + 0x18) * 2 < iVar4 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)((longlong)param_1 + 0x10),iVar4);
-    iVar4 = *(int *)((longlong)param_1 + 8);
+  hkHashMapDetail::Index::clearAndDeallocate((Index *)((longlong)thisPtr + 0x10));
+  iVar4 = *(int *)((longlong)thisPtr + 8);
+  if (*(int *)((longlong)thisPtr + 0x18) * 2 < iVar4 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)((longlong)thisPtr + 0x10),iVar4);
+    iVar4 = *(int *)((longlong)thisPtr + 8);
   }
   uVar8 = 0;
   if (0 < iVar4) {
     lVar9 = 0;
     do {
-      iVar4 = (int)*(undefined8 *)(lVar9 + *(longlong *)param_1);
+      iVar4 = (int)*(undefined8 *)(lVar9 + *(longlong *)thisPtr);
       uVar7 = iVar4 * -0x61c8864f;
-      iVar5 = (int)((ulonglong)*(undefined8 *)(lVar9 + *(longlong *)param_1) >> 0x20);
+      iVar5 = (int)((ulonglong)*(undefined8 *)(lVar9 + *(longlong *)thisPtr) >> 0x20);
       uVar6 = iVar5 * -0x61c8864f;
       uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | iVar4 * -0x4f000000;
       uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | iVar5 * -0x4f000000;
-      lVar1 = *(longlong *)((longlong)param_1 + 0x10);
+      lVar1 = *(longlong *)((longlong)thisPtr + 0x10);
       uVar6 = (uVar7 >> 2) + 0x9e3779b9 + uVar6 * 0x40 + uVar7 ^ uVar6;
-      uVar2 = (ulonglong)(uVar6 & *(uint *)((longlong)param_1 + 0x18));
+      uVar2 = (ulonglong)(uVar6 & *(uint *)((longlong)thisPtr + 0x18));
       puVar3 = (uint *)(lVar1 + uVar2 * 8);
       if (-1 < *(int *)(lVar1 + 4 + uVar2 * 8)) {
         do {
           uVar2 = ((longlong)puVar3 - lVar1 >> 3) + 1U &
-                  (longlong)(int)*(uint *)((longlong)param_1 + 0x18);
+                  (longlong)(int)*(uint *)((longlong)thisPtr + 0x18);
           puVar3 = (uint *)(lVar1 + uVar2 * 8);
         } while (-1 < *(int *)(lVar1 + 4 + uVar2 * 8));
       }
@@ -1303,7 +1301,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::_Auto::afterReflec
       lVar9 = lVar9 + 0x10;
       uVar8 = uVar8 + 1;
       *puVar3 = uVar6;
-    } while ((int)uVar8 < *(int *)((longlong)param_1 + 8));
+    } while ((int)uVar8 < *(int *)((longlong)thisPtr + 8));
   }
   return;
 }
@@ -1311,14 +1309,14 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::_Auto::afterReflec
 
 // 141BC0590  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsvehicletypes_types.cxx:63)
 
-bool __cdecl HavokPhysicsVehiclePathConstraintData::Atoms::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsVehiclePathConstraintData::Atoms::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hkReflect::Detail::isValidForPresets
                     (&hkReflect::Detail::PresetsOf<enum_hkpConstraintAtom::AtomType>::presets,
-                     (uint)*(ushort *)param_1);
+                     (uint)*(ushort *)valuePtr);
   return bVar1;
 }
 
@@ -1349,20 +1347,20 @@ void __cdecl _dynamic_initializer_for__HavokPhysicsMotionPropertiesList_typeRegN
 
 // 141BC0CE0  isValid_m_mutable  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:64)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_mutable(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_mutable(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1374,91 +1372,89 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_mutable(void *param_1)
 
 // 141BC1F70  isValid  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:64)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValid(HavokPhysicsShapeList *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValid(HavokPhysicsShapeList *value)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = *(int *)&(param_1->m_shapes).field_0x8;
+  iVar1 = *(int *)&(value->m_shapes).field_0x8;
   if ((-1 < iVar1) &&
-     (uVar2 = *(uint *)&(param_1->m_shapes).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+     (uVar2 = *(uint *)&(value->m_shapes).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
     if (uVar2 == 0) {
-      bVar3 = *(longlong *)&param_1->m_shapes == 0;
+      bVar3 = *(longlong *)&value->m_shapes == 0;
     }
     else {
-      bVar3 = *(longlong *)&param_1->m_shapes != 0;
+      bVar3 = *(longlong *)&value->m_shapes != 0;
     }
-    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_shapeIndices).field_0x8, -1 < iVar1)) &&
-       (uVar2 = *(uint *)&(param_1->m_shapeIndices).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+    if (((bVar3) && (iVar1 = *(int *)&(value->m_shapeIndices).field_0x8, -1 < iVar1)) &&
+       (uVar2 = *(uint *)&(value->m_shapeIndices).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
       if (uVar2 == 0) {
-        bVar3 = *(longlong *)&param_1->m_shapeIndices == 0;
+        bVar3 = *(longlong *)&value->m_shapeIndices == 0;
       }
       else {
-        bVar3 = *(longlong *)&param_1->m_shapeIndices != 0;
+        bVar3 = *(longlong *)&value->m_shapeIndices != 0;
       }
-      if (((bVar3) && (iVar1 = *(int *)&(param_1->m_shapeNames).field_0x8, -1 < iVar1)) &&
-         (uVar2 = *(uint *)&(param_1->m_shapeNames).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
+      if (((bVar3) && (iVar1 = *(int *)&(value->m_shapeNames).field_0x8, -1 < iVar1)) &&
+         (uVar2 = *(uint *)&(value->m_shapeNames).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
         if (uVar2 == 0) {
-          bVar3 = *(longlong *)&param_1->m_shapeNames == 0;
+          bVar3 = *(longlong *)&value->m_shapeNames == 0;
         }
         else {
-          bVar3 = *(longlong *)&param_1->m_shapeNames != 0;
+          bVar3 = *(longlong *)&value->m_shapeNames != 0;
         }
-        if (((bVar3) && (iVar1 = *(int *)&(param_1->m_vertCounts).field_0x8, -1 < iVar1)) &&
-           (uVar2 = *(uint *)&(param_1->m_vertCounts).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
-        {
+        if (((bVar3) && (iVar1 = *(int *)&(value->m_vertCounts).field_0x8, -1 < iVar1)) &&
+           (uVar2 = *(uint *)&(value->m_vertCounts).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
           if (uVar2 == 0) {
-            bVar3 = *(longlong *)&param_1->m_vertCounts == 0;
+            bVar3 = *(longlong *)&value->m_vertCounts == 0;
           }
           else {
-            bVar3 = *(longlong *)&param_1->m_vertCounts != 0;
+            bVar3 = *(longlong *)&value->m_vertCounts != 0;
           }
-          if (((bVar3) && (iVar1 = *(int *)&(param_1->m_triCounts).field_0x8, -1 < iVar1)) &&
-             (uVar2 = *(uint *)&(param_1->m_triCounts).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
-          {
+          if (((bVar3) && (iVar1 = *(int *)&(value->m_triCounts).field_0x8, -1 < iVar1)) &&
+             (uVar2 = *(uint *)&(value->m_triCounts).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)) {
             if (uVar2 == 0) {
-              bVar3 = *(longlong *)&param_1->m_triCounts == 0;
+              bVar3 = *(longlong *)&value->m_triCounts == 0;
             }
             else {
-              bVar3 = *(longlong *)&param_1->m_triCounts != 0;
+              bVar3 = *(longlong *)&value->m_triCounts != 0;
             }
-            if (((bVar3) && (iVar1 = *(int *)&(param_1->m_minMaxes).field_0x8, -1 < iVar1)) &&
-               (uVar2 = *(uint *)&(param_1->m_minMaxes).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2)
-               ) {
+            if (((bVar3) && (iVar1 = *(int *)&(value->m_minMaxes).field_0x8, -1 < iVar1)) &&
+               (uVar2 = *(uint *)&(value->m_minMaxes).field_0xc & 0x3fffffff, iVar1 <= (int)uVar2))
+            {
               if (uVar2 == 0) {
-                bVar3 = *(longlong *)&param_1->m_minMaxes == 0;
+                bVar3 = *(longlong *)&value->m_minMaxes == 0;
               }
               else {
-                bVar3 = *(longlong *)&param_1->m_minMaxes != 0;
+                bVar3 = *(longlong *)&value->m_minMaxes != 0;
               }
-              if (((bVar3) && (iVar1 = *(int *)&(param_1->m_shapeTagData).field_0x8, -1 < iVar1)) &&
-                 (uVar2 = *(uint *)&(param_1->m_shapeTagData).field_0xc & 0x3fffffff,
+              if (((bVar3) && (iVar1 = *(int *)&(value->m_shapeTagData).field_0x8, -1 < iVar1)) &&
+                 (uVar2 = *(uint *)&(value->m_shapeTagData).field_0xc & 0x3fffffff,
                  iVar1 <= (int)uVar2)) {
                 if (uVar2 == 0) {
-                  bVar3 = *(longlong *)&param_1->m_shapeTagData == 0;
+                  bVar3 = *(longlong *)&value->m_shapeTagData == 0;
                 }
                 else {
-                  bVar3 = *(longlong *)&param_1->m_shapeTagData != 0;
+                  bVar3 = *(longlong *)&value->m_shapeTagData != 0;
                 }
-                if (((bVar3) && (iVar1 = *(int *)&(param_1->m_shapeContents).field_0x8, -1 < iVar1))
-                   && (uVar2 = *(uint *)&(param_1->m_shapeContents).field_0xc & 0x3fffffff,
+                if (((bVar3) && (iVar1 = *(int *)&(value->m_shapeContents).field_0x8, -1 < iVar1))
+                   && (uVar2 = *(uint *)&(value->m_shapeContents).field_0xc & 0x3fffffff,
                       iVar1 <= (int)uVar2)) {
                   if (uVar2 == 0) {
-                    bVar3 = *(longlong *)&param_1->m_shapeContents == 0;
+                    bVar3 = *(longlong *)&value->m_shapeContents == 0;
                   }
                   else {
-                    bVar3 = *(longlong *)&param_1->m_shapeContents != 0;
+                    bVar3 = *(longlong *)&value->m_shapeContents != 0;
                   }
-                  if (((bVar3) && (iVar1 = *(int *)&(param_1->m_convexCounts).field_0x8, -1 < iVar1)
-                      ) && (uVar2 = *(uint *)&(param_1->m_convexCounts).field_0xc & 0x3fffffff,
-                           iVar1 <= (int)uVar2)) {
+                  if (((bVar3) && (iVar1 = *(int *)&(value->m_convexCounts).field_0x8, -1 < iVar1))
+                     && (uVar2 = *(uint *)&(value->m_convexCounts).field_0xc & 0x3fffffff,
+                        iVar1 <= (int)uVar2)) {
                     if (uVar2 == 0) {
-                      bVar3 = *(longlong *)&param_1->m_convexCounts == 0;
+                      bVar3 = *(longlong *)&value->m_convexCounts == 0;
                     }
                     else {
-                      bVar3 = *(longlong *)&param_1->m_convexCounts != 0;
+                      bVar3 = *(longlong *)&value->m_convexCounts != 0;
                     }
                     if (bVar3) {
                       return true;
@@ -1478,92 +1474,92 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValid(HavokPhysicsShapeList *param_
 
 // 141BC0500  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsshapelist_types.cxx:65)
 
-bool __cdecl HavokPhysicsShapeList::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsShapeList::_Auto::isValidPtr(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
-    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x18))) &&
-       (uVar1 = *(uint *)((longlong)param_1 + 0x1c) & 0x3fffffff,
-       *(int *)((longlong)param_1 + 0x18) <= (int)uVar1)) {
+    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x18))) &&
+       (uVar1 = *(uint *)((longlong)valuePtr + 0x1c) & 0x3fffffff,
+       *(int *)((longlong)valuePtr + 0x18) <= (int)uVar1)) {
       if (uVar1 == 0) {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) == 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) == 0;
       }
       else {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x10) != 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x10) != 0;
       }
-      if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x28))) &&
-         (uVar1 = *(uint *)((longlong)param_1 + 0x2c) & 0x3fffffff,
-         *(int *)((longlong)param_1 + 0x28) <= (int)uVar1)) {
+      if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x28))) &&
+         (uVar1 = *(uint *)((longlong)valuePtr + 0x2c) & 0x3fffffff,
+         *(int *)((longlong)valuePtr + 0x28) <= (int)uVar1)) {
         if (uVar1 == 0) {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) == 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) == 0;
         }
         else {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x20) != 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x20) != 0;
         }
-        if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x38))) &&
-           (uVar1 = *(uint *)((longlong)param_1 + 0x3c) & 0x3fffffff,
-           *(int *)((longlong)param_1 + 0x38) <= (int)uVar1)) {
+        if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x38))) &&
+           (uVar1 = *(uint *)((longlong)valuePtr + 0x3c) & 0x3fffffff,
+           *(int *)((longlong)valuePtr + 0x38) <= (int)uVar1)) {
           if (uVar1 == 0) {
-            bVar2 = *(longlong *)((longlong)param_1 + 0x30) == 0;
+            bVar2 = *(longlong *)((longlong)valuePtr + 0x30) == 0;
           }
           else {
-            bVar2 = *(longlong *)((longlong)param_1 + 0x30) != 0;
+            bVar2 = *(longlong *)((longlong)valuePtr + 0x30) != 0;
           }
-          if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x48))) &&
-             (uVar1 = *(uint *)((longlong)param_1 + 0x4c) & 0x3fffffff,
-             *(int *)((longlong)param_1 + 0x48) <= (int)uVar1)) {
+          if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x48))) &&
+             (uVar1 = *(uint *)((longlong)valuePtr + 0x4c) & 0x3fffffff,
+             *(int *)((longlong)valuePtr + 0x48) <= (int)uVar1)) {
             if (uVar1 == 0) {
-              bVar2 = *(longlong *)((longlong)param_1 + 0x40) == 0;
+              bVar2 = *(longlong *)((longlong)valuePtr + 0x40) == 0;
             }
             else {
-              bVar2 = *(longlong *)((longlong)param_1 + 0x40) != 0;
+              bVar2 = *(longlong *)((longlong)valuePtr + 0x40) != 0;
             }
-            if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x58))) &&
-               (uVar1 = *(uint *)((longlong)param_1 + 0x5c) & 0x3fffffff,
-               *(int *)((longlong)param_1 + 0x58) <= (int)uVar1)) {
+            if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x58))) &&
+               (uVar1 = *(uint *)((longlong)valuePtr + 0x5c) & 0x3fffffff,
+               *(int *)((longlong)valuePtr + 0x58) <= (int)uVar1)) {
               if (uVar1 == 0) {
-                bVar2 = *(longlong *)((longlong)param_1 + 0x50) == 0;
+                bVar2 = *(longlong *)((longlong)valuePtr + 0x50) == 0;
               }
               else {
-                bVar2 = *(longlong *)((longlong)param_1 + 0x50) != 0;
+                bVar2 = *(longlong *)((longlong)valuePtr + 0x50) != 0;
               }
-              if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x70))) &&
-                 (uVar1 = *(uint *)((longlong)param_1 + 0x74) & 0x3fffffff,
-                 *(int *)((longlong)param_1 + 0x70) <= (int)uVar1)) {
+              if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x70))) &&
+                 (uVar1 = *(uint *)((longlong)valuePtr + 0x74) & 0x3fffffff,
+                 *(int *)((longlong)valuePtr + 0x70) <= (int)uVar1)) {
                 if (uVar1 == 0) {
-                  bVar2 = *(longlong *)((longlong)param_1 + 0x68) == 0;
+                  bVar2 = *(longlong *)((longlong)valuePtr + 0x68) == 0;
                 }
                 else {
-                  bVar2 = *(longlong *)((longlong)param_1 + 0x68) != 0;
+                  bVar2 = *(longlong *)((longlong)valuePtr + 0x68) != 0;
                 }
-                if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x80))) &&
-                   (uVar1 = *(uint *)((longlong)param_1 + 0x84) & 0x3fffffff,
-                   *(int *)((longlong)param_1 + 0x80) <= (int)uVar1)) {
+                if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x80))) &&
+                   (uVar1 = *(uint *)((longlong)valuePtr + 0x84) & 0x3fffffff,
+                   *(int *)((longlong)valuePtr + 0x80) <= (int)uVar1)) {
                   if (uVar1 == 0) {
-                    bVar2 = *(longlong *)((longlong)param_1 + 0x78) == 0;
+                    bVar2 = *(longlong *)((longlong)valuePtr + 0x78) == 0;
                   }
                   else {
-                    bVar2 = *(longlong *)((longlong)param_1 + 0x78) != 0;
+                    bVar2 = *(longlong *)((longlong)valuePtr + 0x78) != 0;
                   }
-                  if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x90))) &&
-                     (uVar1 = *(uint *)((longlong)param_1 + 0x94) & 0x3fffffff,
-                     *(int *)((longlong)param_1 + 0x90) <= (int)uVar1)) {
+                  if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x90))) &&
+                     (uVar1 = *(uint *)((longlong)valuePtr + 0x94) & 0x3fffffff,
+                     *(int *)((longlong)valuePtr + 0x90) <= (int)uVar1)) {
                     if (uVar1 == 0) {
-                      bVar2 = *(longlong *)((longlong)param_1 + 0x88) == 0;
+                      bVar2 = *(longlong *)((longlong)valuePtr + 0x88) == 0;
                     }
                     else {
-                      bVar2 = *(longlong *)((longlong)param_1 + 0x88) != 0;
+                      bVar2 = *(longlong *)((longlong)valuePtr + 0x88) != 0;
                     }
                     if (bVar2) {
                       return true;
@@ -1583,20 +1579,20 @@ bool __cdecl HavokPhysicsShapeList::_Auto::isValidPtr(void *param_1)
 
 // 141BC0D30  isValid_m_mutableShapeNames  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:66)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_mutableShapeNames(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_mutableShapeNames(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -1608,7 +1604,7 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid_m_mutableShapeNames(void *param_1
 
 // 141BC1780  operator_delete  (<external>/workspace/iw8/shared/codware/iwhavokphysics/havokphysicsvehicletypes.h:70)
 
-void __cdecl HavokPhysicsVehiclePathConstraintData::operator_delete(void *param_1,void *param_2)
+void __cdecl HavokPhysicsVehiclePathConstraintData::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -1617,116 +1613,116 @@ void __cdecl HavokPhysicsVehiclePathConstraintData::operator_delete(void *param_
 
 // 141BC19C0  isValid  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:70)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValid(HavokPhysicsAsset *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValid(HavokPhysicsAsset *value)
 
 {
   int iVar1;
   uint uVar2;
   bool bVar3;
   
-  iVar1 = *(int *)&(param_1->m_bodyQualityNameCRCLookup).field_0x8;
+  iVar1 = *(int *)&(value->m_bodyQualityNameCRCLookup).field_0x8;
   if ((-1 < iVar1) &&
-     (uVar2 = *(uint *)&(param_1->m_bodyQualityNameCRCLookup).field_0xc & 0x3fffffff,
+     (uVar2 = *(uint *)&(value->m_bodyQualityNameCRCLookup).field_0xc & 0x3fffffff,
      iVar1 <= (int)uVar2)) {
     if (uVar2 == 0) {
-      bVar3 = *(longlong *)&param_1->m_bodyQualityNameCRCLookup == 0;
+      bVar3 = *(longlong *)&value->m_bodyQualityNameCRCLookup == 0;
     }
     else {
-      bVar3 = *(longlong *)&param_1->m_bodyQualityNameCRCLookup != 0;
+      bVar3 = *(longlong *)&value->m_bodyQualityNameCRCLookup != 0;
     }
-    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_materialNameCRCLookup).field_0x8, -1 < iVar1)) &&
-       (uVar2 = *(uint *)&(param_1->m_materialNameCRCLookup).field_0xc & 0x3fffffff,
+    if (((bVar3) && (iVar1 = *(int *)&(value->m_materialNameCRCLookup).field_0x8, -1 < iVar1)) &&
+       (uVar2 = *(uint *)&(value->m_materialNameCRCLookup).field_0xc & 0x3fffffff,
        iVar1 <= (int)uVar2)) {
       if (uVar2 == 0) {
-        bVar3 = *(longlong *)&param_1->m_materialNameCRCLookup == 0;
+        bVar3 = *(longlong *)&value->m_materialNameCRCLookup == 0;
       }
       else {
-        bVar3 = *(longlong *)&param_1->m_materialNameCRCLookup != 0;
+        bVar3 = *(longlong *)&value->m_materialNameCRCLookup != 0;
       }
       if (((bVar3) &&
-          (iVar1 = *(int *)&(param_1->m_motionPropertiesNameCRCLookup).field_0x8, -1 < iVar1)) &&
-         (uVar2 = *(uint *)&(param_1->m_motionPropertiesNameCRCLookup).field_0xc & 0x3fffffff,
+          (iVar1 = *(int *)&(value->m_motionPropertiesNameCRCLookup).field_0x8, -1 < iVar1)) &&
+         (uVar2 = *(uint *)&(value->m_motionPropertiesNameCRCLookup).field_0xc & 0x3fffffff,
          iVar1 <= (int)uVar2)) {
         if (uVar2 == 0) {
-          bVar3 = *(longlong *)&param_1->m_motionPropertiesNameCRCLookup == 0;
+          bVar3 = *(longlong *)&value->m_motionPropertiesNameCRCLookup == 0;
         }
         else {
-          bVar3 = *(longlong *)&param_1->m_motionPropertiesNameCRCLookup != 0;
+          bVar3 = *(longlong *)&value->m_motionPropertiesNameCRCLookup != 0;
         }
-        if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodySFXAssetNames).field_0x8, -1 < iVar1)) &&
-           (uVar2 = *(uint *)&(param_1->m_bodySFXAssetNames).field_0xc & 0x3fffffff,
+        if (((bVar3) && (iVar1 = *(int *)&(value->m_bodySFXAssetNames).field_0x8, -1 < iVar1)) &&
+           (uVar2 = *(uint *)&(value->m_bodySFXAssetNames).field_0xc & 0x3fffffff,
            iVar1 <= (int)uVar2)) {
           if (uVar2 == 0) {
-            bVar3 = *(longlong *)&param_1->m_bodySFXAssetNames == 0;
+            bVar3 = *(longlong *)&value->m_bodySFXAssetNames == 0;
           }
           else {
-            bVar3 = *(longlong *)&param_1->m_bodySFXAssetNames != 0;
+            bVar3 = *(longlong *)&value->m_bodySFXAssetNames != 0;
           }
-          if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyVFXAssetNames).field_0x8, -1 < iVar1))
-             && (uVar2 = *(uint *)&(param_1->m_bodyVFXAssetNames).field_0xc & 0x3fffffff,
-                iVar1 <= (int)uVar2)) {
+          if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyVFXAssetNames).field_0x8, -1 < iVar1)) &&
+             (uVar2 = *(uint *)&(value->m_bodyVFXAssetNames).field_0xc & 0x3fffffff,
+             iVar1 <= (int)uVar2)) {
             if (uVar2 == 0) {
-              bVar3 = *(longlong *)&param_1->m_bodyVFXAssetNames == 0;
+              bVar3 = *(longlong *)&value->m_bodyVFXAssetNames == 0;
             }
             else {
-              bVar3 = *(longlong *)&param_1->m_bodyVFXAssetNames != 0;
+              bVar3 = *(longlong *)&value->m_bodyVFXAssetNames != 0;
             }
-            if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyServerUsage).field_0x8, -1 < iVar1))
-               && (uVar2 = *(uint *)&(param_1->m_bodyServerUsage).field_0xc & 0x3fffffff,
-                  iVar1 <= (int)uVar2)) {
+            if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyServerUsage).field_0x8, -1 < iVar1)) &&
+               (uVar2 = *(uint *)&(value->m_bodyServerUsage).field_0xc & 0x3fffffff,
+               iVar1 <= (int)uVar2)) {
               if (uVar2 == 0) {
-                bVar3 = *(longlong *)&param_1->m_bodyServerUsage == 0;
+                bVar3 = *(longlong *)&value->m_bodyServerUsage == 0;
               }
               else {
-                bVar3 = *(longlong *)&param_1->m_bodyServerUsage != 0;
+                bVar3 = *(longlong *)&value->m_bodyServerUsage != 0;
               }
               if (((bVar3) &&
-                  (iVar1 = *(int *)&(param_1->m_constraintServerUsage).field_0x8, -1 < iVar1)) &&
-                 (uVar2 = *(uint *)&(param_1->m_constraintServerUsage).field_0xc & 0x3fffffff,
+                  (iVar1 = *(int *)&(value->m_constraintServerUsage).field_0x8, -1 < iVar1)) &&
+                 (uVar2 = *(uint *)&(value->m_constraintServerUsage).field_0xc & 0x3fffffff,
                  iVar1 <= (int)uVar2)) {
                 if (uVar2 == 0) {
-                  bVar3 = *(longlong *)&param_1->m_constraintServerUsage == 0;
+                  bVar3 = *(longlong *)&value->m_constraintServerUsage == 0;
                 }
                 else {
-                  bVar3 = *(longlong *)&param_1->m_constraintServerUsage != 0;
+                  bVar3 = *(longlong *)&value->m_constraintServerUsage != 0;
                 }
-                if (((bVar3) && (iVar1 = *(int *)&(param_1->m_bodyDrivers).field_0x8, -1 < iVar1))
-                   && (uVar2 = *(uint *)&(param_1->m_bodyDrivers).field_0xc & 0x3fffffff,
-                      iVar1 <= (int)uVar2)) {
+                if (((bVar3) && (iVar1 = *(int *)&(value->m_bodyDrivers).field_0x8, -1 < iVar1)) &&
+                   (uVar2 = *(uint *)&(value->m_bodyDrivers).field_0xc & 0x3fffffff,
+                   iVar1 <= (int)uVar2)) {
                   if (uVar2 == 0) {
-                    bVar3 = *(longlong *)&param_1->m_bodyDrivers == 0;
+                    bVar3 = *(longlong *)&value->m_bodyDrivers == 0;
                   }
                   else {
-                    bVar3 = *(longlong *)&param_1->m_bodyDrivers != 0;
+                    bVar3 = *(longlong *)&value->m_bodyDrivers != 0;
                   }
                   if (((bVar3) &&
-                      (iVar1 = *(int *)&(param_1->m_simulationCategories).field_0x8, -1 < iVar1)) &&
-                     (uVar2 = *(uint *)&(param_1->m_simulationCategories).field_0xc & 0x3fffffff,
+                      (iVar1 = *(int *)&(value->m_simulationCategories).field_0x8, -1 < iVar1)) &&
+                     (uVar2 = *(uint *)&(value->m_simulationCategories).field_0xc & 0x3fffffff,
                      iVar1 <= (int)uVar2)) {
                     if (uVar2 == 0) {
-                      bVar3 = *(longlong *)&param_1->m_simulationCategories == 0;
+                      bVar3 = *(longlong *)&value->m_simulationCategories == 0;
                     }
                     else {
-                      bVar3 = *(longlong *)&param_1->m_simulationCategories != 0;
+                      bVar3 = *(longlong *)&value->m_simulationCategories != 0;
                     }
-                    if (((bVar3) && (iVar1 = *(int *)&(param_1->m_mutable).field_0x8, -1 < iVar1))
-                       && (uVar2 = *(uint *)&(param_1->m_mutable).field_0xc & 0x3fffffff,
-                          iVar1 <= (int)uVar2)) {
+                    if (((bVar3) && (iVar1 = *(int *)&(value->m_mutable).field_0x8, -1 < iVar1)) &&
+                       (uVar2 = *(uint *)&(value->m_mutable).field_0xc & 0x3fffffff,
+                       iVar1 <= (int)uVar2)) {
                       if (uVar2 == 0) {
-                        bVar3 = *(longlong *)&param_1->m_mutable == 0;
+                        bVar3 = *(longlong *)&value->m_mutable == 0;
                       }
                       else {
-                        bVar3 = *(longlong *)&param_1->m_mutable != 0;
+                        bVar3 = *(longlong *)&value->m_mutable != 0;
                       }
                       if (((bVar3) &&
-                          (iVar1 = *(int *)&(param_1->m_mutableShapeNames).field_0x8, -1 < iVar1))
-                         && (uVar2 = *(uint *)&(param_1->m_mutableShapeNames).field_0xc & 0x3fffffff
-                            , iVar1 <= (int)uVar2)) {
+                          (iVar1 = *(int *)&(value->m_mutableShapeNames).field_0x8, -1 < iVar1)) &&
+                         (uVar2 = *(uint *)&(value->m_mutableShapeNames).field_0xc & 0x3fffffff,
+                         iVar1 <= (int)uVar2)) {
                         if (uVar2 == 0) {
-                          bVar3 = *(longlong *)&param_1->m_mutableShapeNames == 0;
+                          bVar3 = *(longlong *)&value->m_mutableShapeNames == 0;
                         }
                         else {
-                          bVar3 = *(longlong *)&param_1->m_mutableShapeNames != 0;
+                          bVar3 = *(longlong *)&value->m_mutableShapeNames != 0;
                         }
                         if (bVar3) {
                           return true;
@@ -1748,110 +1744,110 @@ bool __cdecl HavokPhysicsAsset::_Auto::isValid(HavokPhysicsAsset *param_1)
 
 // 141BC0D80  isValidPtr  (<external>/workspace/iw8/shared/codware/iwhavokphysics/classes/types/havokphysicsasset_types.cxx:71)
 
-bool __cdecl HavokPhysicsAsset::_Auto::isValidPtr(void *param_1)
+bool __cdecl HavokPhysicsAsset::_Auto::isValidPtr(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 0x18)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0x1c) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 0x18) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 0x18)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0x1c) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 0x18) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)((longlong)param_1 + 0x10) == 0;
+      bVar2 = *(longlong *)((longlong)valuePtr + 0x10) == 0;
     }
     else {
-      bVar2 = *(longlong *)((longlong)param_1 + 0x10) != 0;
+      bVar2 = *(longlong *)((longlong)valuePtr + 0x10) != 0;
     }
-    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x28))) &&
-       (uVar1 = *(uint *)((longlong)param_1 + 0x2c) & 0x3fffffff,
-       *(int *)((longlong)param_1 + 0x28) <= (int)uVar1)) {
+    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x28))) &&
+       (uVar1 = *(uint *)((longlong)valuePtr + 0x2c) & 0x3fffffff,
+       *(int *)((longlong)valuePtr + 0x28) <= (int)uVar1)) {
       if (uVar1 == 0) {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x20) == 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x20) == 0;
       }
       else {
-        bVar2 = *(longlong *)((longlong)param_1 + 0x20) != 0;
+        bVar2 = *(longlong *)((longlong)valuePtr + 0x20) != 0;
       }
-      if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x38))) &&
-         (uVar1 = *(uint *)((longlong)param_1 + 0x3c) & 0x3fffffff,
-         *(int *)((longlong)param_1 + 0x38) <= (int)uVar1)) {
+      if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x38))) &&
+         (uVar1 = *(uint *)((longlong)valuePtr + 0x3c) & 0x3fffffff,
+         *(int *)((longlong)valuePtr + 0x38) <= (int)uVar1)) {
         if (uVar1 == 0) {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x30) == 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x30) == 0;
         }
         else {
-          bVar2 = *(longlong *)((longlong)param_1 + 0x30) != 0;
+          bVar2 = *(longlong *)((longlong)valuePtr + 0x30) != 0;
         }
-        if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x48))) &&
-           (uVar1 = *(uint *)((longlong)param_1 + 0x4c) & 0x3fffffff,
-           *(int *)((longlong)param_1 + 0x48) <= (int)uVar1)) {
+        if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x48))) &&
+           (uVar1 = *(uint *)((longlong)valuePtr + 0x4c) & 0x3fffffff,
+           *(int *)((longlong)valuePtr + 0x48) <= (int)uVar1)) {
           if (uVar1 == 0) {
-            bVar2 = *(longlong *)((longlong)param_1 + 0x40) == 0;
+            bVar2 = *(longlong *)((longlong)valuePtr + 0x40) == 0;
           }
           else {
-            bVar2 = *(longlong *)((longlong)param_1 + 0x40) != 0;
+            bVar2 = *(longlong *)((longlong)valuePtr + 0x40) != 0;
           }
-          if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x58))) &&
-             (uVar1 = *(uint *)((longlong)param_1 + 0x5c) & 0x3fffffff,
-             *(int *)((longlong)param_1 + 0x58) <= (int)uVar1)) {
+          if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x58))) &&
+             (uVar1 = *(uint *)((longlong)valuePtr + 0x5c) & 0x3fffffff,
+             *(int *)((longlong)valuePtr + 0x58) <= (int)uVar1)) {
             if (uVar1 == 0) {
-              bVar2 = *(longlong *)((longlong)param_1 + 0x50) == 0;
+              bVar2 = *(longlong *)((longlong)valuePtr + 0x50) == 0;
             }
             else {
-              bVar2 = *(longlong *)((longlong)param_1 + 0x50) != 0;
+              bVar2 = *(longlong *)((longlong)valuePtr + 0x50) != 0;
             }
-            if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x68))) &&
-               (uVar1 = *(uint *)((longlong)param_1 + 0x6c) & 0x3fffffff,
-               *(int *)((longlong)param_1 + 0x68) <= (int)uVar1)) {
+            if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x68))) &&
+               (uVar1 = *(uint *)((longlong)valuePtr + 0x6c) & 0x3fffffff,
+               *(int *)((longlong)valuePtr + 0x68) <= (int)uVar1)) {
               if (uVar1 == 0) {
-                bVar2 = *(longlong *)((longlong)param_1 + 0x60) == 0;
+                bVar2 = *(longlong *)((longlong)valuePtr + 0x60) == 0;
               }
               else {
-                bVar2 = *(longlong *)((longlong)param_1 + 0x60) != 0;
+                bVar2 = *(longlong *)((longlong)valuePtr + 0x60) != 0;
               }
-              if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x78))) &&
-                 (uVar1 = *(uint *)((longlong)param_1 + 0x7c) & 0x3fffffff,
-                 *(int *)((longlong)param_1 + 0x78) <= (int)uVar1)) {
+              if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x78))) &&
+                 (uVar1 = *(uint *)((longlong)valuePtr + 0x7c) & 0x3fffffff,
+                 *(int *)((longlong)valuePtr + 0x78) <= (int)uVar1)) {
                 if (uVar1 == 0) {
-                  bVar2 = *(longlong *)((longlong)param_1 + 0x70) == 0;
+                  bVar2 = *(longlong *)((longlong)valuePtr + 0x70) == 0;
                 }
                 else {
-                  bVar2 = *(longlong *)((longlong)param_1 + 0x70) != 0;
+                  bVar2 = *(longlong *)((longlong)valuePtr + 0x70) != 0;
                 }
-                if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x88))) &&
-                   (uVar1 = *(uint *)((longlong)param_1 + 0x8c) & 0x3fffffff,
-                   *(int *)((longlong)param_1 + 0x88) <= (int)uVar1)) {
+                if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x88))) &&
+                   (uVar1 = *(uint *)((longlong)valuePtr + 0x8c) & 0x3fffffff,
+                   *(int *)((longlong)valuePtr + 0x88) <= (int)uVar1)) {
                   if (uVar1 == 0) {
-                    bVar2 = *(longlong *)((longlong)param_1 + 0x80) == 0;
+                    bVar2 = *(longlong *)((longlong)valuePtr + 0x80) == 0;
                   }
                   else {
-                    bVar2 = *(longlong *)((longlong)param_1 + 0x80) != 0;
+                    bVar2 = *(longlong *)((longlong)valuePtr + 0x80) != 0;
                   }
-                  if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0x98))) &&
-                     (uVar1 = *(uint *)((longlong)param_1 + 0x9c) & 0x3fffffff,
-                     *(int *)((longlong)param_1 + 0x98) <= (int)uVar1)) {
+                  if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0x98))) &&
+                     (uVar1 = *(uint *)((longlong)valuePtr + 0x9c) & 0x3fffffff,
+                     *(int *)((longlong)valuePtr + 0x98) <= (int)uVar1)) {
                     if (uVar1 == 0) {
-                      bVar2 = *(longlong *)((longlong)param_1 + 0x90) == 0;
+                      bVar2 = *(longlong *)((longlong)valuePtr + 0x90) == 0;
                     }
                     else {
-                      bVar2 = *(longlong *)((longlong)param_1 + 0x90) != 0;
+                      bVar2 = *(longlong *)((longlong)valuePtr + 0x90) != 0;
                     }
-                    if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0xa8))) &&
-                       (uVar1 = *(uint *)((longlong)param_1 + 0xac) & 0x3fffffff,
-                       *(int *)((longlong)param_1 + 0xa8) <= (int)uVar1)) {
+                    if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0xa8))) &&
+                       (uVar1 = *(uint *)((longlong)valuePtr + 0xac) & 0x3fffffff,
+                       *(int *)((longlong)valuePtr + 0xa8) <= (int)uVar1)) {
                       if (uVar1 == 0) {
-                        bVar2 = *(longlong *)((longlong)param_1 + 0xa0) == 0;
+                        bVar2 = *(longlong *)((longlong)valuePtr + 0xa0) == 0;
                       }
                       else {
-                        bVar2 = *(longlong *)((longlong)param_1 + 0xa0) != 0;
+                        bVar2 = *(longlong *)((longlong)valuePtr + 0xa0) != 0;
                       }
-                      if (((bVar2) && (-1 < *(int *)((longlong)param_1 + 0xb8))) &&
-                         (uVar1 = *(uint *)((longlong)param_1 + 0xbc) & 0x3fffffff,
-                         *(int *)((longlong)param_1 + 0xb8) <= (int)uVar1)) {
+                      if (((bVar2) && (-1 < *(int *)((longlong)valuePtr + 0xb8))) &&
+                         (uVar1 = *(uint *)((longlong)valuePtr + 0xbc) & 0x3fffffff,
+                         *(int *)((longlong)valuePtr + 0xb8) <= (int)uVar1)) {
                         if (uVar1 == 0) {
-                          bVar2 = *(longlong *)((longlong)param_1 + 0xb0) == 0;
+                          bVar2 = *(longlong *)((longlong)valuePtr + 0xb0) == 0;
                         }
                         else {
-                          bVar2 = *(longlong *)((longlong)param_1 + 0xb0) != 0;
+                          bVar2 = *(longlong *)((longlong)valuePtr + 0xb0) != 0;
                         }
                         if (bVar2) {
                           return true;
@@ -1886,7 +1882,7 @@ void __cdecl _dynamic_initializer_for__HavokPhysicsXModelLOD_typeRegNode__(void)
 
 HavokPhysicsVehiclePathConstraintData * __thiscall
 HavokPhysicsVehiclePathConstraintData::HavokPhysicsVehiclePathConstraintData
-          (HavokPhysicsVehiclePathConstraintData *this,BypassCtorFlag param_1)
+          (HavokPhysicsVehiclePathConstraintData *this,BypassCtorFlag __formal)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
@@ -2518,20 +2514,20 @@ bool __thiscall HavokPhysicsXModelLOD::reflectValidate(HavokPhysicsXModelLOD *th
 
 bool __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::addToItems
-          (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_> *this,int param_1,
-          MapTuple<unsigned___int64,int> *param_2)
+          (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_> *this,int index,
+          MapTuple<unsigned___int64,int> *newEntry)
 
 {
   uint uVar1;
   int iVar2;
   undefined8 uVar3;
   uint uVar4;
-  hkMemoryAllocator *phVar5;
-  undefined8 *puVar6;
-  void *pvVar7;
-  uint uVar8;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar5;
+  void *src;
+  uint numElem;
   
-  phVar5 = hkMemHeapAllocator();
+  mem = hkMemHeapAllocator();
   iVar2 = *(int *)&(this->m_items).field_0x8;
   uVar4 = *(uint *)&(this->m_items).field_0xc & 0x3fffffff;
   uVar1 = iVar2 + 1;
@@ -2540,19 +2536,19 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::addToItems
     if (0x3ffffffe < uVar4) {
       uVar4 = 0x3ffffffe;
     }
-    uVar8 = uVar1;
+    numElem = uVar1;
     if ((int)uVar1 < (int)uVar4) {
-      uVar8 = uVar4;
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,this,uVar8,0x10);
+    hkArrayUtil::_reserve(mem,this,numElem,0x10);
   }
-  pvVar7 = (void *)(*(longlong *)&this->m_items + (longlong)param_1 * 0x10);
-  hkMemUtil::memMove((void *)((longlong)pvVar7 + 0x10),pvVar7,(longlong)(iVar2 - param_1) << 4);
-  puVar6 = (undefined8 *)(*(longlong *)&this->m_items + (longlong)param_1 * 0x10);
-  if (puVar6 != (undefined8 *)0x0) {
-    uVar3 = *(undefined8 *)&param_2->field_0x8;
-    *puVar6 = *(undefined8 *)param_2;
-    puVar6[1] = uVar3;
+  src = (void *)(*(longlong *)&this->m_items + (longlong)index * 0x10);
+  hkMemUtil::memMove((void *)((longlong)src + 0x10),src,(longlong)(iVar2 - index) << 4);
+  puVar5 = (undefined8 *)(*(longlong *)&this->m_items + (longlong)index * 0x10);
+  if (puVar5 != (undefined8 *)0x0) {
+    uVar3 = *(undefined8 *)&newEntry->field_0x8;
+    *puVar5 = *(undefined8 *)newEntry;
+    puVar5[1] = uVar3;
   }
   *(uint *)&(this->m_items).field_0x8 = uVar1;
   hkHashMapDetail::Index::clearAndDeallocate(&this->m_index);
@@ -2578,7 +2574,7 @@ _dynamic_initializer_for__HavokPhysicsXModelLOD_XModelCollisionTagData_typeRegNo
 
 bool __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::removeFromItems
-          (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_> *this,int param_1)
+          (hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_> *this,int index)
 
 {
   undefined1 *puVar1;
@@ -2589,8 +2585,8 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::removeFromItems
   puVar1 = &(this->m_items).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + -1;
   iVar3 = 0;
-  puVar2 = (undefined8 *)((longlong)param_1 * 0x10 + *(longlong *)&this->m_items);
-  lVar4 = (longlong)(*(int *)&(this->m_items).field_0x8 - param_1) * 0x10;
+  puVar2 = (undefined8 *)((longlong)index * 0x10 + *(longlong *)&this->m_items);
+  lVar4 = (longlong)(*(int *)&(this->m_items).field_0x8 - index) * 0x10;
   if (0 < lVar4) {
     do {
       iVar3 = iVar3 + 8;
@@ -2609,44 +2605,44 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::removeFromItems
 bool __cdecl
 hkReflect::Detail::erasedArrayAddCall<bool>::
 call<hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>,hkHashMapDetail::MapTuple<unsigned___int64,int>_const_*,hkHashMapDetail::MapTuple<unsigned___int64,int>,&hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::addToItems>
-          (void *param_1,int param_2,void *param_3)
+          (void *obj,int index,void *v)
 
 {
   uint uVar1;
   int iVar2;
   undefined8 uVar3;
   uint uVar4;
-  hkMemoryAllocator *phVar5;
-  undefined8 *puVar6;
-  void *pvVar7;
-  uint uVar8;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar5;
+  void *src;
+  uint numElem;
   
-  phVar5 = hkMemHeapAllocator();
-  iVar2 = *(int *)((longlong)param_1 + 8);
-  uVar4 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff;
+  mem = hkMemHeapAllocator();
+  iVar2 = *(int *)((longlong)obj + 8);
+  uVar4 = *(uint *)((longlong)obj + 0xc) & 0x3fffffff;
   uVar1 = iVar2 + 1;
   if ((int)uVar4 < (int)uVar1) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
       uVar4 = 0x3ffffffe;
     }
-    uVar8 = uVar1;
+    numElem = uVar1;
     if ((int)uVar1 < (int)uVar4) {
-      uVar8 = uVar4;
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,param_1,uVar8,0x10);
+    hkArrayUtil::_reserve(mem,obj,numElem,0x10);
   }
-  pvVar7 = (void *)(*(longlong *)param_1 + (longlong)param_2 * 0x10);
-  hkMemUtil::memMove((void *)((longlong)pvVar7 + 0x10),pvVar7,(longlong)(iVar2 - param_2) << 4);
-  puVar6 = (undefined8 *)(*(longlong *)param_1 + (longlong)param_2 * 0x10);
-  if (puVar6 != (undefined8 *)0x0) {
-    uVar3 = *(undefined8 *)((longlong)param_3 + 8);
-    *puVar6 = *(undefined8 *)param_3;
-    puVar6[1] = uVar3;
+  src = (void *)(*(longlong *)obj + (longlong)index * 0x10);
+  hkMemUtil::memMove((void *)((longlong)src + 0x10),src,(longlong)(iVar2 - index) << 4);
+  puVar5 = (undefined8 *)(*(longlong *)obj + (longlong)index * 0x10);
+  if (puVar5 != (undefined8 *)0x0) {
+    uVar3 = *(undefined8 *)((longlong)v + 8);
+    *puVar5 = *(undefined8 *)v;
+    puVar5[1] = uVar3;
   }
-  *(uint *)((longlong)param_1 + 8) = uVar1;
-  hkHashMapDetail::Index::clearAndDeallocate((Index *)((longlong)param_1 + 0x10));
-  hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::afterReflectNew(param_1);
+  *(uint *)((longlong)obj + 8) = uVar1;
+  hkHashMapDetail::Index::clearAndDeallocate((Index *)((longlong)obj + 0x10));
+  hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::afterReflectNew(obj);
   return true;
 }
 
@@ -2656,17 +2652,17 @@ call<hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>,hkHashMapDetai
 bool __cdecl
 hkReflect::Detail::erasedArrayRemoveCall<bool>::
 call<hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>,&hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::removeFromItems>
-          (void *param_1,int param_2)
+          (void *obj,int index)
 
 {
   undefined8 *puVar1;
   int iVar2;
   longlong lVar3;
   
-  *(int *)((longlong)param_1 + 8) = *(int *)((longlong)param_1 + 8) + -1;
+  *(int *)((longlong)obj + 8) = *(int *)((longlong)obj + 8) + -1;
   iVar2 = 0;
-  puVar1 = (undefined8 *)((longlong)param_2 * 0x10 + *(longlong *)param_1);
-  lVar3 = (longlong)(*(int *)((longlong)param_1 + 8) - param_2) * 0x10;
+  puVar1 = (undefined8 *)((longlong)index * 0x10 + *(longlong *)obj);
+  lVar3 = (longlong)(*(int *)((longlong)obj + 8) - index) * 0x10;
   if (0 < lVar3) {
     do {
       iVar2 = iVar2 + 8;
@@ -2674,8 +2670,8 @@ call<hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>,&hkHashBase<hk
       puVar1 = puVar1 + 1;
     } while (iVar2 < lVar3);
   }
-  hkHashMapDetail::Index::clearAndDeallocate((Index *)((longlong)param_1 + 0x10));
-  hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::afterReflectNew(param_1);
+  hkHashMapDetail::Index::clearAndDeallocate((Index *)((longlong)obj + 0x10));
+  hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>::afterReflectNew(obj);
   return true;
 }
 
@@ -2961,16 +2957,16 @@ bool __thiscall HavokPhysicsShapeList::ShapeTagData::reflectValidate(ShapeTagDat
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkHashMapDetail::MapTuple<unsigned___int64,int>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (0 < param_3) {
+  if (0 < num) {
     do {
       iVar1 = iVar1 + 1;
-    } while (iVar1 < param_3);
+    } while (iVar1 < num);
   }
   return;
 }
@@ -2980,15 +2976,15 @@ hkReflect::Detail::ExplicitWrapper<64,hkHashMapDetail::MapTuple<unsigned___int64
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,HavokPhysicsVehiclePathConstraintData::Atoms>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   undefined4 *puVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar1 = (undefined4 *)((longlong)param_1 + 0x94);
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = (undefined4 *)((longlong)p + 0x94);
     do {
       if (puVar1 + -0x25 != (undefined4 *)0x0) {
         *(undefined2 *)(puVar1 + -0x25) = 2;
@@ -3019,21 +3015,21 @@ hkReflect::Detail::ExplicitWrapper<64,HavokPhysicsVehiclePathConstraintData::Ato
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,int>_>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   longlong lVar1;
   
-  if (0 < param_3) {
-    lVar1 = (longlong)param_3;
+  if (0 < num) {
+    lVar1 = (longlong)num;
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        *(undefined8 *)param_1 = 0;
-        *(undefined4 *)((longlong)param_1 + 8) = 0;
-        *(undefined4 *)((longlong)param_1 + 0xc) = 0x80000000;
-        hkHashMapDetail::Index::setSentinel((Index *)((longlong)param_1 + 0x10));
+      if (p != (undefined8 *)0x0) {
+        *(undefined8 *)p = 0;
+        *(undefined4 *)((longlong)p + 8) = 0;
+        *(undefined4 *)((longlong)p + 0xc) = 0x80000000;
+        hkHashMapDetail::Index::setSentinel((Index *)((longlong)p + 0x10));
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      p = (void *)((longlong)p + 0x20);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -3044,16 +3040,15 @@ hkReflect::Detail::ExplicitWrapper<64,hkHashBase<hkHashMapDetail::MapTuple<unsig
 // 141BC0E30  func  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/reflect/impl/hkbuiltinimpl.h:386)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<64,HavokPhysicsAsset>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<64,HavokPhysicsAsset>::func(void *p,Type *__formal,int num)
 
 {
   undefined4 *puVar1;
   longlong lVar2;
   
-  if (0 < param_3) {
-    lVar2 = (longlong)param_3;
-    puVar1 = (undefined4 *)((longlong)param_1 + 0x1c);
+  if (0 < num) {
+    lVar2 = (longlong)num;
+    puVar1 = (undefined4 *)((longlong)p + 0x1c);
     do {
       if (puVar1 + -7 != (undefined4 *)0x0) {
         puVar1[-7] = 0;
@@ -3108,21 +3103,21 @@ hkReflect::Detail::ExplicitWrapper<64,HavokPhysicsAsset>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkHashMap<unsigned___int64,int>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   longlong lVar1;
   
-  if (0 < param_3) {
-    lVar1 = (longlong)param_3;
+  if (0 < num) {
+    lVar1 = (longlong)num;
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        *(undefined8 *)param_1 = 0;
-        *(undefined4 *)((longlong)param_1 + 8) = 0;
-        *(undefined4 *)((longlong)param_1 + 0xc) = 0x80000000;
-        hkHashMapDetail::Index::setSentinel((Index *)((longlong)param_1 + 0x10));
+      if (p != (undefined8 *)0x0) {
+        *(undefined8 *)p = 0;
+        *(undefined4 *)((longlong)p + 8) = 0;
+        *(undefined4 *)((longlong)p + 0xc) = 0x80000000;
+        hkHashMapDetail::Index::setSentinel((Index *)((longlong)p + 0x10));
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      p = (void *)((longlong)p + 0x20);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -3134,16 +3129,16 @@ hkReflect::Detail::ExplicitWrapper<64,hkHashMap<unsigned___int64,int>_>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkTuple<unsigned___int64,int,void,void,void,void,void,void>_>
-::func(void *param_1,Type *param_2,int param_3)
+::func(void *p,Type *__formal,int num)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (0 < param_3) {
+  if (0 < num) {
     do {
       iVar1 = iVar1 + 1;
-    } while (iVar1 < param_3);
+    } while (iVar1 < num);
   }
   return;
 }
@@ -3153,73 +3148,73 @@ hkReflect::Detail::ExplicitWrapper<64,hkTuple<unsigned___int64,int,void,void,voi
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,HavokPhysicsVehiclePathConstraintData>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   undefined8 *puVar1;
   hkDefaultPropertyBag *phVar2;
-  hkPropertyBag *phVar3;
+  hkPropertyBag *other;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  if (0 < param_4) {
-    lVar4 = (longlong)param_4;
-    phVar3 = (hkPropertyBag *)((longlong)param_2 + 8);
-    lVar5 = (longlong)param_1 - (longlong)param_2;
+  if (0 < num) {
+    lVar3 = (longlong)num;
+    other = (hkPropertyBag *)((longlong)source + 8);
+    lVar4 = (longlong)target - (longlong)source;
     do {
-      puVar1 = (undefined8 *)(lVar5 + -8 + (longlong)phVar3);
+      puVar1 = (undefined8 *)(lVar4 + -8 + (longlong)other);
       if (puVar1 != (undefined8 *)0x0) {
         *puVar1 = hkReferencedObject::vftable;
-        hkPropertyBag::hkPropertyBag((hkPropertyBag *)(lVar5 + (longlong)phVar3),phVar3);
-        *(undefined4 *)(lVar5 + 8 + (longlong)phVar3) = 0x1ffff;
+        hkPropertyBag::hkPropertyBag((hkPropertyBag *)(lVar4 + (longlong)other),other);
+        *(undefined4 *)(lVar4 + 8 + (longlong)other) = 0x1ffff;
         *puVar1 = hkpConstraintData::vftable;
-        *(hkDefaultPropertyBag **)(lVar5 + 0x10 + (longlong)phVar3) = phVar3[2].m_bag;
+        *(hkDefaultPropertyBag **)(lVar4 + 0x10 + (longlong)other) = other[2].m_bag;
         *puVar1 = &HavokPhysicsVehiclePathConstraintData::_vftable_;
-        puVar1 = (undefined8 *)(lVar5 + 0x18 + (longlong)phVar3);
-        phVar2 = phVar3[4].m_bag;
-        *puVar1 = phVar3[3].m_bag;
+        puVar1 = (undefined8 *)(lVar4 + 0x18 + (longlong)other);
+        phVar2 = other[4].m_bag;
+        *puVar1 = other[3].m_bag;
         puVar1[1] = phVar2;
-        phVar2 = phVar3[6].m_bag;
-        puVar1[2] = phVar3[5].m_bag;
+        phVar2 = other[6].m_bag;
+        puVar1[2] = other[5].m_bag;
         puVar1[3] = phVar2;
-        phVar2 = phVar3[8].m_bag;
-        puVar1[4] = phVar3[7].m_bag;
+        phVar2 = other[8].m_bag;
+        puVar1[4] = other[7].m_bag;
         puVar1[5] = phVar2;
-        phVar2 = phVar3[10].m_bag;
-        puVar1[6] = phVar3[9].m_bag;
+        phVar2 = other[10].m_bag;
+        puVar1[6] = other[9].m_bag;
         puVar1[7] = phVar2;
-        phVar2 = phVar3[0xc].m_bag;
-        puVar1[8] = phVar3[0xb].m_bag;
+        phVar2 = other[0xc].m_bag;
+        puVar1[8] = other[0xb].m_bag;
         puVar1[9] = phVar2;
-        phVar2 = phVar3[0xe].m_bag;
-        puVar1[10] = phVar3[0xd].m_bag;
+        phVar2 = other[0xe].m_bag;
+        puVar1[10] = other[0xd].m_bag;
         puVar1[0xb] = phVar2;
-        phVar2 = phVar3[0x10].m_bag;
-        puVar1[0xc] = phVar3[0xf].m_bag;
+        phVar2 = other[0x10].m_bag;
+        puVar1[0xc] = other[0xf].m_bag;
         puVar1[0xd] = phVar2;
-        phVar2 = phVar3[0x12].m_bag;
-        puVar1[0xe] = phVar3[0x11].m_bag;
+        phVar2 = other[0x12].m_bag;
+        puVar1[0xe] = other[0x11].m_bag;
         puVar1[0xf] = phVar2;
-        phVar2 = phVar3[0x14].m_bag;
-        puVar1[0x10] = phVar3[0x13].m_bag;
+        phVar2 = other[0x14].m_bag;
+        puVar1[0x10] = other[0x13].m_bag;
         puVar1[0x11] = phVar2;
-        phVar2 = phVar3[0x16].m_bag;
-        puVar1[0x12] = phVar3[0x15].m_bag;
+        phVar2 = other[0x16].m_bag;
+        puVar1[0x12] = other[0x15].m_bag;
         puVar1[0x13] = phVar2;
-        phVar2 = phVar3[0x18].m_bag;
-        puVar1[0x14] = phVar3[0x17].m_bag;
+        phVar2 = other[0x18].m_bag;
+        puVar1[0x14] = other[0x17].m_bag;
         puVar1[0x15] = phVar2;
-        phVar2 = phVar3[0x1a].m_bag;
-        puVar1[0x16] = phVar3[0x19].m_bag;
+        phVar2 = other[0x1a].m_bag;
+        puVar1[0x16] = other[0x19].m_bag;
         puVar1[0x17] = phVar2;
-        phVar2 = phVar3[0x1c].m_bag;
-        puVar1[0x18] = phVar3[0x1b].m_bag;
+        phVar2 = other[0x1c].m_bag;
+        puVar1[0x18] = other[0x1b].m_bag;
         puVar1[0x19] = phVar2;
-        *(undefined4 *)(lVar5 + 0xe8 + (longlong)phVar3) = *(undefined4 *)&phVar3[0x1d].m_bag;
+        *(undefined4 *)(lVar4 + 0xe8 + (longlong)other) = *(undefined4 *)&other[0x1d].m_bag;
       }
-      phVar3 = phVar3 + 0x20;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      other = other + 0x20;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
   return;
 }
@@ -3229,15 +3224,15 @@ hkReflect::Detail::ExplicitWrapper<128,HavokPhysicsVehiclePathConstraintData>::f
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<HavokPhysicsVehiclePathConstraintData>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   undefined4 *puVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar1 = (undefined4 *)((longlong)param_1 + 0xb4);
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = (undefined4 *)((longlong)p + 0xb4);
     do {
       if ((undefined8 *)(puVar1 + -0x2d) != (undefined8 *)0x0) {
         *(undefined8 *)(puVar1 + -0x2b) = 0;
@@ -3272,16 +3267,16 @@ hkReflect::Detail::ReflectConstructionWrapper<HavokPhysicsVehiclePathConstraintD
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,HavokPhysicsVehiclePathConstraintData>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x100 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x100 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -3928,7 +3923,7 @@ hkArray<bool,hkContainerHeapAllocator>::~hkArray<bool,hkContainerHeapAllocator>
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hknpMotionProperties,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3940,7 +3935,7 @@ hkReflect::Tracker::hkArrayHandler<hknpMotionProperties,hkContainerHeapAllocator
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<hkHashMapDetail::MapTuple<unsigned___int64,int>,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3951,7 +3946,7 @@ hkArrayHandler<hkHashMapDetail::MapTuple<unsigned___int64,int>,hkContainerHeapAl
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hknpShape_*,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3962,7 +3957,7 @@ hkReflect::Tracker::hkArrayHandler<hknpShape_*,hkContainerHeapAllocator>::func
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkReflect::Typedef::hkVector4_Tag,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3973,7 +3968,7 @@ hkReflect::Tracker::hkArrayHandler<hkReflect::Typedef::hkVector4_Tag,hkContainer
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<HavokPhysicsShapeList::ShapeTagData,hkContainerHeapAllocator>::
-func(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+func(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3984,7 +3979,7 @@ func(Var *param_1,hkMemoryTrackerSnapshot *param_2)
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkReflect::Typedef::hkTransform_Tag,hkContainerHeapAllocator>::
-func(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+func(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -3996,7 +3991,7 @@ func(Var *param_1,hkMemoryTrackerSnapshot *param_2)
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<HavokPhysicsXModelLOD::XModelCollisionTagData,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4007,7 +4002,7 @@ hkArrayHandler<HavokPhysicsXModelLOD::XModelCollisionTagData,hkContainerHeapAllo
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkVector4f,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4018,7 +4013,7 @@ hkReflect::Tracker::hkArrayHandler<hkVector4f,hkContainerHeapAllocator>::func
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkTransformf,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4029,7 +4024,7 @@ hkReflect::Tracker::hkArrayHandler<hkTransformf,hkContainerHeapAllocator>::func
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<int,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4040,7 +4035,7 @@ hkReflect::Tracker::hkArrayHandler<int,hkContainerHeapAllocator>::func
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hkStringPtr,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4052,7 +4047,7 @@ hkReflect::Tracker::hkArrayHandler<hkStringPtr,hkContainerHeapAllocator>::func
 void __cdecl
 hkReflect::Tracker::
 hkArrayHandler<hkHashMapDetail::MapTuple<hkReflect::Typedef::hkUlong_Tag,int>,hkContainerHeapAllocator>
-::func(Var *param_1,hkMemoryTrackerSnapshot *param_2)
+::func(Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4063,7 +4058,7 @@ hkArrayHandler<hkHashMapDetail::MapTuple<hkReflect::Typedef::hkUlong_Tag,int>,hk
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<bool,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4074,7 +4069,7 @@ hkReflect::Tracker::hkArrayHandler<bool,hkContainerHeapAllocator>::func
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hknpBodyQuality,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;
@@ -4085,7 +4080,7 @@ hkReflect::Tracker::hkArrayHandler<hknpBodyQuality,hkContainerHeapAllocator>::fu
 
 void __cdecl
 hkReflect::Tracker::hkArrayHandler<hknpMaterial,hkContainerHeapAllocator>::func
-          (Var *param_1,hkMemoryTrackerSnapshot *param_2)
+          (Var *var,hkMemoryTrackerSnapshot *snapshot)
 
 {
   return;

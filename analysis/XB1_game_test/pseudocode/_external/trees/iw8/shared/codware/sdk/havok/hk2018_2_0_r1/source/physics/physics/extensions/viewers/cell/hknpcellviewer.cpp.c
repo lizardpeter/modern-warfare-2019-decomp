@@ -3,11 +3,11 @@
 // 142FF0F40  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/cell/hknpcellviewer.cpp:33)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpCellViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpCellViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Advanced/Cells",create,
+                    (factory,"Physics/Rigid Bodies/Advanced/Cells",create,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -18,7 +18,7 @@ void __cdecl hknpCellViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpCellViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpCellViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -32,7 +32,7 @@ hknpCellViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *par
   phVar2 = (hknpCellViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x80);
   phVar3 = (hknpCellViewer *)0x0;
   if (phVar2 != (hknpCellViewer *)0x0) {
-    phVar3 = hknpCellViewer(phVar2,param_1);
+    phVar3 = hknpCellViewer(phVar2,contexts);
   }
   phVar2 = (hknpCellViewer *)&phVar3->_padding_;
   if (phVar3 == (hknpCellViewer *)0x0) {
@@ -46,13 +46,13 @@ hknpCellViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *par
 
 hknpCellViewer * __thiscall
 hknpCellViewer::hknpCellViewer
-          (hknpCellViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hknpCellViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -76,10 +76,10 @@ int __thiscall hknpCellViewer::getProcessTag(hknpCellViewer *this)
 
 // 142FF0F70  setDisplayWeightMode  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/cell/hknpcellviewer.cpp:50)
 
-void __thiscall hknpCellViewer::setDisplayWeightMode(hknpCellViewer *this,DisplayMode param_1)
+void __thiscall hknpCellViewer::setDisplayWeightMode(hknpCellViewer *this,DisplayMode mode)
 
 {
-  this->m_displayMode = param_1;
+  this->m_displayMode = mode;
   return;
 }
 
@@ -92,8 +92,8 @@ void __thiscall hknpCellViewer::setDisplayWeightMode(hknpCellViewer *this,Displa
 
 void __cdecl
 hknpCellViewer::drawCells
-          (hknpWorld *param_1,hkDebugDisplayHandler *param_2,hknpCellViewer *param_3,
-          DisplayMode param_4)
+          (hknpWorld *world,hkDebugDisplayHandler *m_displayHandler,hknpCellViewer *self,
+          DisplayMode displayMode)
 
 {
   __m128i _Var1;
@@ -108,14 +108,14 @@ hknpCellViewer::drawCells
   ulong64 uVar10;
   longlong lVar11;
   hkPackInt<4> hVar12;
-  hkDisplayGeometry *phVar13;
-  uint uVar14;
-  int iVar15;
+  hkDisplayGeometry *geometry;
+  uint uVar13;
+  int iVar14;
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
+  float alpha;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
   undefined1 auStackY_268 [32];
   uint local_224;
   ulonglong local_220;
@@ -133,81 +133,80 @@ hknpCellViewer::drawCells
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_268;
-  if (param_3 != (hknpCellViewer *)0x0) {
-    uVar14 = 0;
-    iVar15 = *(int *)(param_3->_padding_ + 0x30);
-    if (0 < iVar15) {
-      plVar8 = *(longlong **)(param_3->_padding_ + 0x28);
+  if (self != (hknpCellViewer *)0x0) {
+    uVar13 = 0;
+    iVar14 = *(int *)(self->_padding_ + 0x30);
+    if (0 < iVar14) {
+      plVar8 = *(longlong **)(self->_padding_ + 0x28);
       lVar11 = 0;
       do {
-        if ((hknpWorld *)*plVar8 == param_1) {
-          hVar12 = (hkPackInt<4>)((uVar14 ^ (uint)local_220) & 0xf ^ local_220);
+        if ((hknpWorld *)*plVar8 == world) {
+          hVar12 = (hkPackInt<4>)((uVar13 ^ (uint)local_220) & 0xf ^ local_220);
           goto LAB_142ff0b01;
         }
-        uVar14 = uVar14 + 1;
+        uVar13 = uVar13 + 1;
         lVar11 = lVar11 + 1;
         plVar8 = plVar8 + 2;
-      } while (lVar11 < iVar15);
+      } while (lVar11 < iVar14);
     }
   }
   hVar12 = (hkPackInt<4>)(local_220 | 0xf);
 LAB_142ff0b01:
-  local_218 = param_4;
-  local_210 = param_2;
-  local_200 = param_3;
-  plVar8 = (longlong *)(**(code **)(*(longlong *)&param_1->field_0x20 + 0xc0))(&param_1->field_0x20)
-  ;
-  iVar15 = 0;
+  local_218 = displayMode;
+  local_210 = m_displayHandler;
+  local_200 = self;
+  plVar8 = (longlong *)(**(code **)(*(longlong *)&world->field_0x20 + 0xc0))(&world->field_0x20);
+  iVar14 = 0;
   if (0 < (int)plVar8[1]) {
     lVar11 = 0;
-    fVar18 = 1.0;
-    fVar19 = 0.5;
-    fVar20 = 0.25;
+    alpha = 1.0;
+    fVar17 = 0.5;
+    fVar18 = 0.25;
     do {
-      lVar9 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                        (&param_1->field_0x20,*(undefined4 *)(lVar11 + *plVar8));
-      _Var1 = (param_1->m_intSpaceUtil).m_unpackMask.m_quad;
+      lVar9 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                        (&world->field_0x20,*(undefined4 *)(lVar11 + *plVar8));
+      _Var1 = (world->m_intSpaceUtil).m_unpackMask.m_quad;
       auVar5 = vpshufb_avx(*(undefined1 (*) [16])(lVar9 + 0x50),
-                           (undefined1  [16])(param_1->m_intSpaceUtil).m_permuteMaskMin.m_quad);
+                           (undefined1  [16])(world->m_intSpaceUtil).m_permuteMaskMin.m_quad);
       auVar5 = vpand_avx(auVar5,(undefined1  [16])_Var1);
       auVar4._0_4_ = auVar5._0_4_ +
-                     (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[0];
+                     (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[0];
       auVar4._4_4_ = auVar5._4_4_ +
-                     (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[1];
+                     (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[1];
       auVar4._8_4_ = auVar5._8_4_ +
-                     (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[2];
+                     (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[2];
       auVar4._12_4_ =
-           auVar5._12_4_ + (param_1->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[3];
+           auVar5._12_4_ + (world->m_intSpaceUtil).m_intToFloatMinOffset.m_quad.m128i_i32[3];
       auVar6 = vpshufb_avx(*(undefined1 (*) [16])(lVar9 + 0x50),
-                           (undefined1  [16])(param_1->m_intSpaceUtil).m_permuteMaskMax.m_quad);
-      auVar5 = *(undefined1 (*) [16])(param_1->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32;
-      auVar16 = vpand_avx(auVar6,(undefined1  [16])_Var1);
-      _Var2 = (param_1->m_intSpaceUtil).m_bitOffset24.m_quad;
+                           (undefined1  [16])(world->m_intSpaceUtil).m_permuteMaskMax.m_quad);
+      auVar5 = *(undefined1 (*) [16])(world->m_intSpaceUtil).m_bitScale24Inv.m_quad.m128_f32;
+      auVar15 = vpand_avx(auVar6,(undefined1  [16])_Var1);
+      _Var2 = (world->m_intSpaceUtil).m_bitOffset24.m_quad;
       auVar4 = vcvtdq2ps_avx(auVar4);
-      auVar6._0_4_ = auVar16._0_4_ +
-                     (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[0];
-      auVar6._4_4_ = auVar16._4_4_ +
-                     (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[1];
-      auVar6._8_4_ = auVar16._8_4_ +
-                     (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[2];
+      auVar6._0_4_ = auVar15._0_4_ +
+                     (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[0];
+      auVar6._4_4_ = auVar15._4_4_ +
+                     (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[1];
+      auVar6._8_4_ = auVar15._8_4_ +
+                     (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[2];
       auVar6._12_4_ =
-           auVar16._12_4_ + (param_1->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[3];
+           auVar15._12_4_ + (world->m_intSpaceUtil).m_intToFloatMaxOffset.m_quad.m128i_i32[3];
+      auVar15._0_4_ = auVar5._0_4_ * auVar4._0_4_;
+      auVar15._4_4_ = auVar5._4_4_ * auVar4._4_4_;
+      auVar15._8_4_ = auVar5._8_4_ * auVar4._8_4_;
+      auVar15._12_4_ = auVar5._12_4_ * auVar4._12_4_;
+      local_1e8.m128_f32 = (float  [4])vsubps_avx(auVar15,_Var2.m128_f32);
+      auVar4 = vcvtdq2ps_avx(auVar6);
       auVar16._0_4_ = auVar5._0_4_ * auVar4._0_4_;
       auVar16._4_4_ = auVar5._4_4_ * auVar4._4_4_;
       auVar16._8_4_ = auVar5._8_4_ * auVar4._8_4_;
       auVar16._12_4_ = auVar5._12_4_ * auVar4._12_4_;
-      local_1e8.m128_f32 = (float  [4])vsubps_avx(auVar16,_Var2.m128_f32);
-      auVar4 = vcvtdq2ps_avx(auVar6);
-      auVar17._0_4_ = auVar5._0_4_ * auVar4._0_4_;
-      auVar17._4_4_ = auVar5._4_4_ * auVar4._4_4_;
-      auVar17._8_4_ = auVar5._8_4_ * auVar4._8_4_;
-      auVar17._12_4_ = auVar5._12_4_ * auVar4._12_4_;
-      local_1d8 = vsubps_avx(auVar17,(undefined1  [16])_Var2);
-      local_220 = (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                            (&param_1->field_0x20,*(undefined4 *)(lVar9 + 0x40));
+      local_1d8 = vsubps_avx(auVar16,(undefined1  [16])_Var2);
+      local_220 = (**(code **)(*(longlong *)&world->field_0x20 + 200))
+                            (&world->field_0x20,*(undefined4 *)(lVar9 + 0x40));
       bVar3 = *(byte *)(local_220 + 0x3e);
       if (local_200 == (hknpCellViewer *)0x0) {
-        phVar13 = (hkDisplayGeometry *)0x0;
+        geometry = (hkDisplayGeometry *)0x0;
       }
       else {
         local_224 = *(uint *)(lVar9 + 0x70);
@@ -217,16 +216,16 @@ LAB_142ff0b01:
                            (Type *)hkDebugDisplayMarker::typeData);
         uVar10 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
                            (local_1f8,&local_224);
-        phVar13 = (hkDisplayGeometry *)(((ulonglong)bVar7 << 0x26) + uVar10);
+        geometry = (hkDisplayGeometry *)(((ulonglong)bVar7 << 0x26) + uVar10);
       }
       hkDisplayAABB::hkDisplayAABB(&local_128,(hkAabb *)&local_1e8);
-      uVar14 = (uint)bVar3;
+      uVar13 = (uint)bVar3;
       local_224 = hkColor::rgbFromFloats
-                            ((float)(uVar14 % 5) * fVar20,
-                             fVar18 - (float)(int)((uint)bVar3 + (uVar14 / 3) * -3) * fVar19,
-                             (float)(uVar14 & 1),fVar18);
+                            ((float)(uVar13 % 5) * fVar18,
+                             alpha - (float)(int)((uint)bVar3 + (uVar13 / 3) * -3) * fVar17,
+                             (float)(uVar13 & 1),alpha);
       hkDebugDisplayHandler::displayGeometry
-                (local_210,(ulong64)local_208,phVar13,(hkTransformf *)&local_128,0x486ed080,
+                (local_210,(ulong64)local_208,geometry,(hkTransformf *)&local_128,0x486ed080,
                  local_224);
       if (local_218 == SHOW_SPLITTER_WEIGHT) {
         local_1b8.m_string._padding_ = (longlong)&local_1b8.m_string.m_storage;
@@ -248,7 +247,7 @@ LAB_142ff0b01:
              (local_1d8._12_4_ + local_1e8.m128_f32[3]) * g_vectorfConstants[0x15].m128_f32[3] +
              auVar5._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
         (**(code **)(*(longlong *)local_210 + 0xd8))
-                  (local_210,local_204,phVar13,local_1b8.m_string._padding_);
+                  (local_210,local_204,geometry,local_1b8.m_string._padding_);
         local_1b8.m_string._padding_._0_4_ = 0;
         if (-1 < (int)local_1b8.m_string._padding_._4_4_) {
           hkMemoryAllocator::bufFree2
@@ -258,9 +257,9 @@ LAB_142ff0b01:
         }
       }
       hkDisplayGeometry::~hkDisplayGeometry((hkDisplayGeometry *)&local_128);
-      iVar15 = iVar15 + 1;
+      iVar14 = iVar14 + 1;
       lVar11 = lVar11 + 4;
-    } while (iVar15 < (int)plVar8[1]);
+    } while (iVar14 < (int)plVar8[1]);
   }
   return;
 }
@@ -271,7 +270,7 @@ LAB_142ff0b01:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpCellViewer::step(hknpCellViewer *this,float param_1)
+void __thiscall hknpCellViewer::step(hknpCellViewer *this,float deltaTime)
 
 {
   longlong lVar1;
@@ -279,19 +278,19 @@ void __thiscall hknpCellViewer::step(hknpCellViewer *this,float param_1)
   int iVar2;
   longlong lVar3;
   undefined1 in_register_00001244 [60];
-  float fVar4;
-  undefined1 auVar5 [64];
+  float deltaTime_00;
+  undefined1 auVar4 [64];
   
-  auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_1;
-  auVar5 = ZEXT1664(auVar5._0_16_);
+  auVar4._4_60_ = in_register_00001244;
+  auVar4._0_4_ = deltaTime;
+  auVar4 = ZEXT1664(auVar4._0_16_);
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  fVar4 = auVar5._0_4_;
+  deltaTime_00 = auVar4._0_4_;
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtCellViewer");
-    fVar4 = auVar5._0_4_;
+    deltaTime_00 = auVar4._0_4_;
   }
-  hknpViewer::step((hknpViewer *)this,fVar4);
+  hknpViewer::step((hknpViewer *)this,deltaTime_00);
   lVar1 = this->_padding_;
   if (lVar1 != 0) {
     iVar2 = 0;

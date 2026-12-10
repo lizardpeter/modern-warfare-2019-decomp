@@ -26,8 +26,8 @@ bdNATTravClientData * __thiscall bdNATTravClientData::bdNATTravClientData(bdNATT
 
 bdNATTravClientData * __thiscall
 bdNATTravClientData::bdNATTravClientData
-          (bdNATTravClientData *this,bdReference<bdCommonAddr> param_1,
-          bdReference<bdCommonAddr> param_2,bdNATTravListener *param_3)
+          (bdNATTravClientData *this,bdReference<bdCommonAddr> local,
+          bdReference<bdCommonAddr> remote,bdNATTravListener *listener)
 
 {
   int *piVar1;
@@ -36,21 +36,21 @@ bdNATTravClientData::bdNATTravClientData
   undefined8 *puVar4;
   
   this->m_state = BD_NTCDS_STAGE_1;
-  pbVar3 = (bdCommonAddr *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdCommonAddr *)(local.m_ptr)->_padding_;
   (this->m_local).m_ptr = pbVar3;
   if (pbVar3 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  pbVar3 = (bdCommonAddr *)(param_2.m_ptr)->_padding_;
+  pbVar3 = (bdCommonAddr *)(remote.m_ptr)->_padding_;
   (this->m_remote).m_ptr = pbVar3;
   if (pbVar3 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  this->m_listener = param_3;
+  this->m_listener = listener;
   this->m_secondaryListener = (bdNATTravListener *)0x0;
   bdStopwatch::bdStopwatch(&this->m_lastSent);
   this->m_throttled = false;
@@ -60,32 +60,32 @@ bdNATTravClientData::bdNATTravClientData
   this->m_tries[1] = 0;
   this->m_tries[2] = 0;
   this->m_tries[3] = 0;
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((local.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((local.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(local.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (local.m_ptr)->_padding_ = 0;
     }
   }
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -96,7 +96,7 @@ bdNATTravClientData::bdNATTravClientData
 
 void __thiscall
 bdNATTravClientData::callOnNATAddrDiscovery
-          (bdNATTravClientData *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdNATTravClientData *this,bdReference<bdCommonAddr> remote,bdAddr *realAddr)
 
 {
   int *piVar1;
@@ -110,37 +110,37 @@ bdNATTravClientData::callOnNATAddrDiscovery
   
   pbVar3 = this->m_listener;
   pcVar4 = *(code **)((longlong)*pbVar3 + 8);
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (remote.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
-  (*pcVar4)(pbVar3,&local_res8,param_2,pcVar4,0xfffffffffffffffe);
+  local_res10 = remote.m_ptr;
+  (*pcVar4)(pbVar3,&local_res8,realAddr,pcVar4,0xfffffffffffffffe);
   pbVar3 = this->m_secondaryListener;
   if (pbVar3 != (bdNATTravListener *)0x0) {
     pcVar4 = *(code **)((longlong)*pbVar3 + 8);
-    local_res20 = (param_1.m_ptr)->_padding_;
+    local_res20 = (remote.m_ptr)->_padding_;
     if (local_res20 != 0) {
       LOCK();
       *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
       UNLOCK();
     }
-    (*pcVar4)(pbVar3,&local_res20,param_2);
+    (*pcVar4)(pbVar3,&local_res20,realAddr);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -151,7 +151,7 @@ bdNATTravClientData::callOnNATAddrDiscovery
 
 void __thiscall
 bdNATTravClientData::callOnNATAddrDiscoveryFailed
-          (bdNATTravClientData *this,bdReference<bdCommonAddr> param_1)
+          (bdNATTravClientData *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
@@ -166,18 +166,18 @@ bdNATTravClientData::callOnNATAddrDiscoveryFailed
   
   pbVar3 = this->m_listener;
   pcVar4 = *(code **)((longlong)*pbVar3 + 0x10);
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (remote.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = remote.m_ptr;
   (*pcVar4)(pbVar3,&local_res8,pcVar4,in_R9,0xfffffffffffffffe);
   pbVar3 = this->m_secondaryListener;
   if (pbVar3 != (bdNATTravListener *)0x0) {
     pcVar4 = *(code **)((longlong)*pbVar3 + 0x10);
-    local_res18 = (param_1.m_ptr)->_padding_;
+    local_res18 = (remote.m_ptr)->_padding_;
     if (local_res18 != 0) {
       LOCK();
       *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -185,18 +185,18 @@ bdNATTravClientData::callOnNATAddrDiscoveryFailed
     }
     (*pcVar4)(pbVar3,&local_res18);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;

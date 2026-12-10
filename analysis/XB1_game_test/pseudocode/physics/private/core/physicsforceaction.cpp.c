@@ -4,7 +4,7 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl PhysicsForceAction::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl PhysicsForceAction::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -12,18 +12,18 @@ void __cdecl PhysicsForceAction::operator_delete(void *param_1,ulong64 param_2)
   uint uVar3;
   undefined8 uVar4;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar4 = 0xfffffffffffffffe;
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
     hVar1 = *phVar2->m_heap;
-    uVar3 = (uint)param_2;
-    if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-      uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+    uVar3 = (uint)nbytes;
+    if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+      uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
     }
-    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   }
   return;
 }
@@ -42,7 +42,7 @@ void __thiscall hknpAction::~hknpAction(hknpAction *this)
 
 // 140EDA160  removeBody  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/hknpaction.h:47)
 
-void __thiscall hknpAction::removeBody(hknpAction *this,hknpBodyId param_1)
+void __thiscall hknpAction::removeBody(hknpAction *this,hknpBodyId bodyId)
 
 {
   return;
@@ -53,7 +53,7 @@ void __thiscall hknpAction::removeBody(hknpAction *this,hknpBodyId param_1)
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpAction::onActionAdded(hknpAction *this,hknpActionManager *param_1)
+void __thiscall hknpAction::onActionAdded(hknpAction *this,hknpActionManager *manager)
 
 {
   return;
@@ -65,8 +65,7 @@ void __thiscall hknpAction::onActionAdded(hknpAction *this,hknpActionManager *pa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 PhysicsForceAction * __thiscall
-PhysicsForceAction::PhysicsForceAction
-          (PhysicsForceAction *this,Physics_WorldId param_1,uint param_2)
+PhysicsForceAction::PhysicsForceAction(PhysicsForceAction *this,Physics_WorldId worldId,uint bodyId)
 
 {
   bool *pbVar1;
@@ -75,11 +74,11 @@ PhysicsForceAction::PhysicsForceAction
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
-  *(uint *)&this->_padding_ = param_2;
+  *(uint *)&this->_padding_ = bodyId;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_worldId = param_1;
-  uVar2 = param_2 & 0xffffff;
-  if (s_physicsForceActionBodyCounts[(int)param_1] < uVar2) {
+  this->m_worldId = worldId;
+  uVar2 = bodyId & 0xffffff;
+  if (s_physicsForceActionBodyCounts[(int)worldId] < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x3d,ASSERT_TYPE_ASSERT,
@@ -109,7 +108,7 @@ PhysicsForceAction::PhysicsForceAction
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpAction::onActionRemoved(hknpAction *this,hknpActionManager *param_1)
+void __thiscall hknpAction::onActionRemoved(hknpAction *this,hknpActionManager *manager)
 
 {
   return;
@@ -118,7 +117,7 @@ void __thiscall hknpAction::onActionRemoved(hknpAction *this,hknpActionManager *
 
 // 140EDA150  onWorldShifted  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/hknpaction.h:61)
 
-void __thiscall hknpAction::onWorldShifted(hknpAction *this,hkVector4f *param_1)
+void __thiscall hknpAction::onWorldShifted(hknpAction *this,hkVector4f *offset)
 
 {
   return;
@@ -167,21 +166,22 @@ void __thiscall PhysicsForceAction::~PhysicsForceAction(PhysicsForceAction *this
 
 // 140EDA110  getBodies  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/hknpaction.h:87)
 
-void __thiscall hknpUnaryAction::getBodies(hknpUnaryAction *this,hknpBodyId **param_1,int *param_2)
+void __thiscall
+hknpUnaryAction::getBodies(hknpUnaryAction *this,hknpBodyId **bodiesOut,int *numBodiesOut)
 
 {
-  *param_1 = &this->m_bodyId;
-  *param_2 = 1;
+  *bodiesOut = &this->m_bodyId;
+  *numBodiesOut = 1;
   return;
 }
 
 
 // 140EDA170  removeBody  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/physics/physics/extensions/actions/hknpaction.h:93)
 
-void __thiscall hknpUnaryAction::removeBody(hknpUnaryAction *this,hknpBodyId param_1)
+void __thiscall hknpUnaryAction::removeBody(hknpUnaryAction *this,hknpBodyId bodyId)
 
 {
-  if ((this->m_bodyId).m_serialAndIndex == param_1.m_serialAndIndex) {
+  if ((this->m_bodyId).m_serialAndIndex == bodyId.m_serialAndIndex) {
     (this->m_bodyId).m_serialAndIndex = 0xffffff;
   }
   return;
@@ -212,7 +212,7 @@ void __thiscall hknpUnaryAction::removeBody(hknpUnaryAction *this,hknpBodyId par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 Result __thiscall
-PhysicsForceAction::applyAction(PhysicsForceAction *this,hknpWorld *param_1,float param_2)
+PhysicsForceAction::applyAction(PhysicsForceAction *this,hknpWorld *world,float deltaTime)
 
 {
   float fVar1;
@@ -239,7 +239,7 @@ PhysicsForceAction::applyAction(PhysicsForceAction *this,hknpWorld *param_1,floa
   ulonglong uVar9;
   
   auVar14._4_60_ = in_register_00001284;
-  auVar14._0_4_ = param_2;
+  auVar14._0_4_ = deltaTime;
   local_78 = __security_cookie ^ (ulonglong)auStackY_e8;
   uVar8 = (uint)this->_padding_ & 0xffffff;
   uVar9 = (ulonglong)uVar8;
@@ -276,8 +276,8 @@ PhysicsForceAction::applyAction(PhysicsForceAction *this,hknpWorld *param_1,floa
     local_98._4_4_ = auVar10._4_4_ * auVar4._4_4_;
     local_98._8_4_ = auVar10._8_4_ * auVar4._8_4_;
     local_98._12_4_ = auVar10._12_4_ * auVar4._12_4_;
-    (**(code **)(*(longlong *)&param_1->field_0x18 + 0xb8))
-              (&param_1->field_0x18,(int)this->_padding_,local_98,0);
+    (**(code **)(*(longlong *)&world->field_0x18 + 0xb8))
+              (&world->field_0x18,(int)this->_padding_,local_98,0);
     if (s_physicsForceActionBodyMaxSpeeds[(int)this->m_worldId] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
@@ -374,7 +374,7 @@ PhysicsForceAction::applyAction(PhysicsForceAction *this,hknpWorld *param_1,floa
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
+void __cdecl PhysicsForceAction_Init(Physics_WorldId worldId,uint numBodies)
 
 {
   char *pcVar1;
@@ -383,8 +383,8 @@ void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
   ulonglong uVar4;
   ulonglong uVar5;
   
-  uVar4 = (ulonglong)param_2;
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  uVar4 = (ulonglong)numBodies;
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x94,ASSERT_TYPE_ASSERT,
@@ -393,17 +393,17 @@ void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == 0) {
+  if (numBodies == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x95,ASSERT_TYPE_ASSERT,"( numBodies ) > ( 0 )","%s > %s\n\t%u, %u");
   }
   uVar3 = uVar4 * 8 + 0xf & 0xfffffff0;
-  s_physicsForceActionBodyCounts[(int)param_1] = param_2;
+  s_physicsForceActionBodyCounts[(int)worldId] = numBodies;
   uVar2 = uVar3 + 0xf + uVar4 * 0xc & 0xfffffff0;
   uVar5 = uVar2 + 0xf + uVar4 * 4 & 0xfffffff0;
   uVar4 = uVar4 + 0xf + uVar5 & 0xfffffff0;
-  if (s_physicsForceActionAllocations[(int)param_1] != (char *)0x0) {
+  if (s_physicsForceActionAllocations[(int)worldId] != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xae,ASSERT_TYPE_ASSERT,
@@ -411,7 +411,7 @@ void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
                        "%s == %s\n\t%p, %p");
   }
   pcVar1 = Mem_Virtual_Alloc(uVar4,"PhysicsForceAction",TRACK_MISC);
-  s_physicsForceActionAllocations[(int)param_1] = pcVar1;
+  s_physicsForceActionAllocations[(int)worldId] = pcVar1;
   if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
@@ -419,17 +419,17 @@ void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
                        "( s_physicsForceActionAllocations[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  memset(s_physicsForceActionAllocations[(int)param_1],0,uVar4);
-  if (s_physicsForceActionBodyActions[(int)param_1] != (PhysicsForceAction **)0x0) {
+  memset(s_physicsForceActionAllocations[(int)worldId],0,uVar4);
+  if (s_physicsForceActionBodyActions[(int)worldId] != (PhysicsForceAction **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xb4,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyActions[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyActions[(int)param_1] =
-       (PhysicsForceAction **)s_physicsForceActionAllocations[(int)param_1];
-  if ((PhysicsForceAction **)s_physicsForceActionAllocations[(int)param_1] ==
+  s_physicsForceActionBodyActions[(int)worldId] =
+       (PhysicsForceAction **)s_physicsForceActionAllocations[(int)worldId];
+  if ((PhysicsForceAction **)s_physicsForceActionAllocations[(int)worldId] ==
       (PhysicsForceAction **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
@@ -437,48 +437,48 @@ void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
                        "( s_physicsForceActionBodyActions[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (s_physicsForceActionBodyForces[(int)param_1] != (vec3_t *)0x0) {
+  if (s_physicsForceActionBodyForces[(int)worldId] != (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyForces[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyForces[(int)param_1] =
-       (vec3_t *)(s_physicsForceActionAllocations[(int)param_1] + uVar3);
-  if ((vec3_t *)(s_physicsForceActionAllocations[(int)param_1] + uVar3) == (vec3_t *)0x0) {
+  s_physicsForceActionBodyForces[(int)worldId] =
+       (vec3_t *)(s_physicsForceActionAllocations[(int)worldId] + uVar3);
+  if ((vec3_t *)(s_physicsForceActionAllocations[(int)worldId] + uVar3) == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xba,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyForces[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (s_physicsForceActionBodyMaxSpeeds[(int)param_1] != (float *)0x0) {
+  if (s_physicsForceActionBodyMaxSpeeds[(int)worldId] != (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xbc,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyMaxSpeeds[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyMaxSpeeds[(int)param_1] =
-       (float *)(s_physicsForceActionAllocations[(int)param_1] + uVar2);
-  if ((float *)(s_physicsForceActionAllocations[(int)param_1] + uVar2) == (float *)0x0) {
+  s_physicsForceActionBodyMaxSpeeds[(int)worldId] =
+       (float *)(s_physicsForceActionAllocations[(int)worldId] + uVar2);
+  if ((float *)(s_physicsForceActionAllocations[(int)worldId] + uVar2) == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xbe,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyMaxSpeeds[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  if (s_physicsForceActionBodyEntryValids[(int)param_1] != (bool *)0x0) {
+  if (s_physicsForceActionBodyEntryValids[(int)worldId] != (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xc0,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyEntryValids[worldId] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyEntryValids[(int)param_1] =
-       (bool *)(s_physicsForceActionAllocations[(int)param_1] + uVar5);
-  if ((bool *)(s_physicsForceActionAllocations[(int)param_1] + uVar5) == (bool *)0x0) {
+  s_physicsForceActionBodyEntryValids[(int)worldId] =
+       (bool *)(s_physicsForceActionAllocations[(int)worldId] + uVar5);
+  if ((bool *)(s_physicsForceActionAllocations[(int)worldId] + uVar5) == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xc2,ASSERT_TYPE_ASSERT,
@@ -493,10 +493,10 @@ void __cdecl PhysicsForceAction_Init(Physics_WorldId param_1,uint param_2)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsForceAction_Shutdown(Physics_WorldId param_1)
+void __cdecl PhysicsForceAction_Shutdown(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xc9,ASSERT_TYPE_ASSERT,
@@ -505,48 +505,48 @@ void __cdecl PhysicsForceAction_Shutdown(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  if (s_physicsForceActionBodyActions[(int)param_1] == (PhysicsForceAction **)0x0) {
+  if (s_physicsForceActionBodyActions[(int)worldId] == (PhysicsForceAction **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xcc,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyActions[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyActions[(int)param_1] = (PhysicsForceAction **)0x0;
-  if (s_physicsForceActionBodyForces[(int)param_1] == (vec3_t *)0x0) {
+  s_physicsForceActionBodyActions[(int)worldId] = (PhysicsForceAction **)0x0;
+  if (s_physicsForceActionBodyForces[(int)worldId] == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xcf,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyForces[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyForces[(int)param_1] = (vec3_t *)0x0;
-  if (s_physicsForceActionBodyMaxSpeeds[(int)param_1] == (float *)0x0) {
+  s_physicsForceActionBodyForces[(int)worldId] = (vec3_t *)0x0;
+  if (s_physicsForceActionBodyMaxSpeeds[(int)worldId] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyMaxSpeeds[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyMaxSpeeds[(int)param_1] = (float *)0x0;
-  if (s_physicsForceActionBodyEntryValids[(int)param_1] == (bool *)0x0) {
+  s_physicsForceActionBodyMaxSpeeds[(int)worldId] = (float *)0x0;
+  if (s_physicsForceActionBodyEntryValids[(int)worldId] == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xd5,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionBodyEntryValids[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  s_physicsForceActionBodyEntryValids[(int)param_1] = (bool *)0x0;
-  if (s_physicsForceActionAllocations[(int)param_1] == (char *)0x0) {
+  s_physicsForceActionBodyEntryValids[(int)worldId] = (bool *)0x0;
+  if (s_physicsForceActionAllocations[(int)worldId] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,
                        "( s_physicsForceActionAllocations[worldId] ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  Mem_Virtual_Free(s_physicsForceActionAllocations[(int)param_1]);
-  s_physicsForceActionAllocations[(int)param_1] = (char *)0x0;
-  s_physicsForceActionBodyCounts[(int)param_1] = 0;
+  Mem_Virtual_Free(s_physicsForceActionAllocations[(int)worldId]);
+  s_physicsForceActionAllocations[(int)worldId] = (char *)0x0;
+  s_physicsForceActionBodyCounts[(int)worldId] = 0;
   return;
 }
 
@@ -555,10 +555,10 @@ void __cdecl PhysicsForceAction_Shutdown(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl PhysicsForceAction_IsInitialized(Physics_WorldId param_1)
+bool __cdecl PhysicsForceAction_IsInitialized(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xe5,ASSERT_TYPE_ASSERT,
@@ -567,7 +567,7 @@ bool __cdecl PhysicsForceAction_IsInitialized(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  return s_physicsForceActionBodyCounts[(int)param_1] != 0;
+  return s_physicsForceActionBodyCounts[(int)worldId] != 0;
 }
 
 
@@ -577,7 +577,7 @@ bool __cdecl PhysicsForceAction_IsInitialized(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-hknpUnaryAction * __cdecl PhysicsForceAction_Create(Physics_WorldId param_1,uint param_2)
+hknpUnaryAction * __cdecl PhysicsForceAction_Create(Physics_WorldId worldId,uint bodyId)
 
 {
   bool *pbVar1;
@@ -587,7 +587,7 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Create(Physics_WorldId param_1,uint
   uint uVar5;
   
   pPVar4 = (PhysicsForceAction *)0x0;
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xed,ASSERT_TYPE_ASSERT,
@@ -596,7 +596,7 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Create(Physics_WorldId param_1,uint
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  uVar5 = param_2 & 0xffffff;
+  uVar5 = bodyId & 0xffffff;
   if (uVar5 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
@@ -611,10 +611,10 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Create(Physics_WorldId param_1,uint
     pPVar3->_padding_ = 0;
     *(undefined4 *)&pPVar3->_padding_ = 0x1ffff;
     pPVar3->_padding_ = 0;
-    *(uint *)&pPVar3->_padding_ = param_2;
+    *(uint *)&pPVar3->_padding_ = bodyId;
     pPVar3->_padding_ = (longlong)&PhysicsForceAction::_vftable_;
-    pPVar3->m_worldId = param_1;
-    if (s_physicsForceActionBodyCounts[(int)param_1] < uVar5) {
+    pPVar3->m_worldId = worldId;
+    if (s_physicsForceActionBodyCounts[(int)worldId] < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                          ,0x3d,ASSERT_TYPE_ASSERT,
@@ -650,10 +650,10 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Create(Physics_WorldId param_1,uint
 
 // 140ED8B70  PhysicsForceAction_Destroy  (physics/private/core/physicsforceaction.cpp:252)
 
-void __cdecl PhysicsForceAction_Destroy(hknpUnaryAction *param_1)
+void __cdecl PhysicsForceAction_Destroy(hknpUnaryAction *action)
 
 {
-  if (param_1 == (hknpUnaryAction *)0x0) {
+  if (action == (hknpUnaryAction *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0xfd,ASSERT_TYPE_ASSERT,"( action ) != ( nullptr )","%s != %s\n\t%p, %p");
@@ -662,12 +662,12 @@ void __cdecl PhysicsForceAction_Destroy(hknpUnaryAction *param_1)
   UNLOCK();
   LOCK();
   UNLOCK();
-  if (*(short *)((longlong)&param_1->_padding_ + 2) != 1) {
+  if (*(short *)((longlong)&action->_padding_ + 2) != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x100,ASSERT_TYPE_ASSERT,"(action->getReferenceCount() == 1)","%s");
   }
-  hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  hkReferencedObject::removeReference((hkReferencedObject *)action);
   return;
 }
 
@@ -676,12 +676,12 @@ void __cdecl PhysicsForceAction_Destroy(hknpUnaryAction *param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-hknpUnaryAction * __cdecl PhysicsForceAction_Get(Physics_WorldId param_1,uint param_2)
+hknpUnaryAction * __cdecl PhysicsForceAction_Get(Physics_WorldId worldId,uint bodyId)
 
 {
   uint uVar1;
   
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x109,ASSERT_TYPE_ASSERT,
@@ -690,13 +690,13 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Get(Physics_WorldId param_1,uint pa
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  uVar1 = param_2 & 0xffffff;
+  uVar1 = bodyId & 0xffffff;
   if (uVar1 == 0xffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x10a,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))","%s");
   }
-  if (s_physicsForceActionBodyCounts[(int)param_1] <= uVar1) {
+  if (s_physicsForceActionBodyCounts[(int)worldId] <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x10e,ASSERT_TYPE_ASSERT,
@@ -705,12 +705,12 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Get(Physics_WorldId param_1,uint pa
                        "bodyIdx doesn\'t index s_physicsForceActionBodyCounts[worldId]\n\t%i not in [0, %i)"
                       );
   }
-  if (s_physicsForceActionBodyActions[(int)param_1] == (PhysicsForceAction **)0x0) {
+  if (s_physicsForceActionBodyActions[(int)worldId] == (PhysicsForceAction **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x111,ASSERT_TYPE_ASSERT,"( actions ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  return (hknpUnaryAction *)s_physicsForceActionBodyActions[(int)param_1][uVar1];
+  return (hknpUnaryAction *)s_physicsForceActionBodyActions[(int)worldId][uVar1];
 }
 
 
@@ -718,10 +718,10 @@ hknpUnaryAction * __cdecl PhysicsForceAction_Get(Physics_WorldId param_1,uint pa
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsForceAction_ClearCache(Physics_WorldId param_1)
+void __cdecl PhysicsForceAction_ClearCache(Physics_WorldId worldId)
 
 {
-  if (PHYSICS_WORLD_ID_COUNT < param_1) {
+  if (PHYSICS_WORLD_ID_COUNT < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x11e,ASSERT_TYPE_ASSERT,
@@ -730,14 +730,14 @@ void __cdecl PhysicsForceAction_ClearCache(Physics_WorldId param_1)
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_COUNT]\n\t%i not in [%i, %i]"
                       );
   }
-  if (s_physicsForceActionBodyEntryValids[(int)param_1] == (bool *)0x0) {
+  if (s_physicsForceActionBodyEntryValids[(int)worldId] == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x121,ASSERT_TYPE_ASSERT,"( entryValids ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
-  memset(s_physicsForceActionBodyEntryValids[(int)param_1],0,
-         (ulonglong)s_physicsForceActionBodyCounts[(int)param_1]);
+  memset(s_physicsForceActionBodyEntryValids[(int)worldId],0,
+         (ulonglong)s_physicsForceActionBodyCounts[(int)worldId]);
   return;
 }
 
@@ -747,7 +747,7 @@ void __cdecl PhysicsForceAction_ClearCache(Physics_WorldId param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-PhysicsForceAction_AddForce(Physics_WorldId param_1,uint param_2,vec3_t *param_3,float param_4)
+PhysicsForceAction_AddForce(Physics_WorldId worldId,uint bodyId,vec3_t *force,float maxSpeed)
 
 {
   vec3_t *pvVar1;
@@ -757,10 +757,10 @@ PhysicsForceAction_AddForce(Physics_WorldId param_1,uint param_2,vec3_t *param_3
   ulonglong uVar5;
   undefined1 in_register_000012c4 [12];
   
-  uVar5 = (ulonglong)(param_2 & 0xffffff);
+  uVar5 = (ulonglong)(bodyId & 0xffffff);
   auVar4._4_12_ = in_register_000012c4;
-  auVar4._0_4_ = param_4;
-  if (s_physicsForceActionBodyCounts[(int)param_1] <= (param_2 & 0xffffff)) {
+  auVar4._0_4_ = maxSpeed;
+  if (s_physicsForceActionBodyCounts[(int)worldId] <= (bodyId & 0xffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x12d,ASSERT_TYPE_ASSERT,
@@ -769,20 +769,20 @@ PhysicsForceAction_AddForce(Physics_WorldId param_1,uint param_2,vec3_t *param_3
                        "bodyIdx doesn\'t index s_physicsForceActionBodyCounts[worldId]\n\t%i not in [0, %i)"
                       );
   }
-  pvVar1 = s_physicsForceActionBodyForces[(int)param_1];
+  pvVar1 = s_physicsForceActionBodyForces[(int)worldId];
   if (pvVar1 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x130,ASSERT_TYPE_ASSERT,"( forces ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pfVar2 = s_physicsForceActionBodyMaxSpeeds[(int)param_1];
+  pfVar2 = s_physicsForceActionBodyMaxSpeeds[(int)worldId];
   if (pfVar2 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                        ,0x133,ASSERT_TYPE_ASSERT,"( maxSpeeds ) != ( nullptr )","%s != %s\n\t%p, %p"
                       );
   }
-  pbVar3 = s_physicsForceActionBodyEntryValids[(int)param_1];
+  pbVar3 = s_physicsForceActionBodyEntryValids[(int)worldId];
   if (pbVar3 == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
@@ -795,11 +795,11 @@ PhysicsForceAction_AddForce(Physics_WorldId param_1,uint param_2,vec3_t *param_3
     pfVar2[uVar5] = 3.4028235e+38;
     pbVar3[uVar5] = true;
   }
-  pvVar1[uVar5].v[0] = pvVar1[uVar5].v[0] + param_3->v[0];
+  pvVar1[uVar5].v[0] = pvVar1[uVar5].v[0] + force->v[0];
   *(float *)((longlong)pvVar1 + uVar5 * 0xc + 4) =
-       *(float *)((longlong)pvVar1 + uVar5 * 0xc + 4) + param_3->v[1];
+       *(float *)((longlong)pvVar1 + uVar5 * 0xc + 4) + force->v[1];
   *(float *)((longlong)pvVar1 + uVar5 * 0xc + 8) =
-       *(float *)((longlong)pvVar1 + uVar5 * 0xc + 8) + param_3->v[2];
+       *(float *)((longlong)pvVar1 + uVar5 * 0xc + 8) + force->v[2];
   auVar4 = vminss_avx(ZEXT416((uint)pfVar2[uVar5]),auVar4);
   pfVar2[uVar5] = auVar4._0_4_;
   return;
@@ -810,50 +810,50 @@ PhysicsForceAction_AddForce(Physics_WorldId param_1,uint param_2,vec3_t *param_3
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl PhysicsForceAction_Write(MemoryFile *param_1)
+void __cdecl PhysicsForceAction_Write(MemoryFile *memFile)
 
 {
   uint uVar1;
   longlong lVar2;
   ulonglong uVar3;
   longlong lVar4;
-  ulonglong uVar5;
-  uint *puVar6;
-  longlong lVar7;
+  ulonglong byteCount;
+  uint *puVar5;
+  longlong lVar6;
   uint local_res10 [2];
   
-  puVar6 = s_physicsForceActionBodyCounts;
-  lVar7 = 0;
+  puVar5 = s_physicsForceActionBodyCounts;
+  lVar6 = 0;
   do {
-    uVar1 = *puVar6;
+    uVar1 = *puVar5;
     local_res10[0] = uVar1;
-    MemFile_WriteData(param_1,4,local_res10);
+    MemFile_WriteData(memFile,4,local_res10);
     if (uVar1 != 0) {
       lVar4 = 0;
-      uVar5 = (ulonglong)uVar1;
+      byteCount = (ulonglong)uVar1;
       uVar3 = (ulonglong)uVar1;
       do {
         lVar2 = *(longlong *)
-                 (lVar4 + *(longlong *)((longlong)s_physicsForceActionBodyActions + lVar7));
+                 (lVar4 + *(longlong *)((longlong)s_physicsForceActionBodyActions + lVar6));
         local_res10[0] = CONCAT31(local_res10[0]._1_3_,lVar2 != 0);
-        MemFile_WriteData(param_1,1,local_res10);
+        MemFile_WriteData(memFile,1,local_res10);
         if (lVar2 != 0) {
           local_res10[0] = *(uint *)(lVar2 + 0x20);
-          MemFile_WriteData(param_1,4,local_res10);
+          MemFile_WriteData(memFile,4,local_res10);
         }
         lVar4 = lVar4 + 8;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
-      MemFile_WriteData(param_1,uVar5 * 0xc,
-                        *(void **)((longlong)s_physicsForceActionBodyForces + lVar7));
-      MemFile_WriteData(param_1,uVar5 * 4,
-                        *(void **)((longlong)s_physicsForceActionBodyMaxSpeeds + lVar7));
-      MemFile_WriteData(param_1,uVar5,
-                        *(void **)((longlong)s_physicsForceActionBodyEntryValids + lVar7));
+      MemFile_WriteData(memFile,byteCount * 0xc,
+                        *(void **)((longlong)s_physicsForceActionBodyForces + lVar6));
+      MemFile_WriteData(memFile,byteCount * 4,
+                        *(void **)((longlong)s_physicsForceActionBodyMaxSpeeds + lVar6));
+      MemFile_WriteData(memFile,byteCount,
+                        *(void **)((longlong)s_physicsForceActionBodyEntryValids + lVar6));
     }
-    puVar6 = puVar6 + 1;
-    lVar7 = lVar7 + 8;
-  } while ((longlong)puVar6 < 0x14b805845);
+    puVar5 = puVar5 + 1;
+    lVar6 = lVar6 + 8;
+  } while ((longlong)puVar5 < 0x14b805845);
   return;
 }
 
@@ -863,52 +863,52 @@ void __cdecl PhysicsForceAction_Write(MemoryFile *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __cdecl PhysicsForceAction_Load(SaveGame *param_1)
+void __cdecl PhysicsForceAction_Load(SaveGame *save)
 
 {
-  MemoryFile *pMVar1;
-  uint uVar2;
+  MemoryFile *memFile;
+  uint uVar1;
   hknpWorld *this;
-  hknpUnaryAction *phVar3;
+  hknpUnaryAction *phVar2;
   hknpActionManager *this_00;
-  Physics_WorldId PVar4;
-  ulonglong uVar5;
-  uint *puVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  Physics_WorldId worldId;
+  ulonglong uVar3;
+  uint *puVar4;
+  ulonglong byteCount;
+  longlong lVar5;
   char local_res10 [8];
   uint local_res18 [2];
   uint local_res20 [2];
   hknpAction local_58;
   
-  PVar4 = PHYSICS_WORLD_ID_FIRST;
+  worldId = PHYSICS_WORLD_ID_FIRST;
   local_58._padding_ = (longlong)s_physicsForceActionBodyCounts;
   local_58._padding_ = 0;
-  pMVar1 = &param_1->memFile;
+  memFile = &save->memFile;
   do {
-    lVar8 = local_58._padding_;
-    puVar6 = (uint *)local_58._padding_;
-    MemFile_ReadData(pMVar1,4,local_res18);
-    uVar2 = local_res18[0];
-    uVar5 = (ulonglong)local_res18[0];
-    *puVar6 = local_res18[0];
+    lVar5 = local_58._padding_;
+    puVar4 = (uint *)local_58._padding_;
+    MemFile_ReadData(memFile,4,local_res18);
+    uVar1 = local_res18[0];
+    uVar3 = (ulonglong)local_res18[0];
+    *puVar4 = local_res18[0];
     if (local_res18[0] != 0) {
-      uVar7 = (ulonglong)local_res18[0];
-      local_58.m_userData = uVar5;
-      memset(*(void **)((longlong)s_physicsForceActionBodyActions + lVar8),0,uVar5 * 8);
-      this = HavokPhysics_GetWorld(PVar4);
+      byteCount = (ulonglong)local_res18[0];
+      local_58.m_userData = uVar3;
+      memset(*(void **)((longlong)s_physicsForceActionBodyActions + lVar5),0,uVar3 * 8);
+      this = HavokPhysics_GetWorld(worldId);
       if (this == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                            ,0x175,ASSERT_TYPE_ASSERT,"( world )","%s");
       }
-      if (uVar2 != 0) {
+      if (uVar1 != 0) {
         do {
-          MemFile_ReadData(pMVar1,1,local_res10);
+          MemFile_ReadData(memFile,1,local_res10);
           if (local_res10[0] != '\0') {
-            MemFile_ReadData(pMVar1,4,local_res20);
-            phVar3 = PhysicsForceAction_Create(PVar4,local_res20[0]);
-            if (phVar3 == (hknpUnaryAction *)0x0) {
+            MemFile_ReadData(memFile,4,local_res20);
+            phVar2 = PhysicsForceAction_Create(worldId,local_res20[0]);
+            if (phVar2 == (hknpUnaryAction *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsforceaction.cpp"
                                  ,0x17e,ASSERT_TYPE_ASSERT,"( action ) != ( nullptr )",
@@ -917,23 +917,23 @@ void __cdecl PhysicsForceAction_Load(SaveGame *param_1)
             this_00 = hknpWorld::getActionManager(this);
             hknpActionManager::addAction(this_00,&local_58);
           }
-          uVar5 = uVar5 - 1;
-          puVar6 = (uint *)local_58._padding_;
-          uVar7 = local_58.m_userData;
-          lVar8 = local_58._padding_;
-        } while (uVar5 != 0);
+          uVar3 = uVar3 - 1;
+          puVar4 = (uint *)local_58._padding_;
+          byteCount = local_58.m_userData;
+          lVar5 = local_58._padding_;
+        } while (uVar3 != 0);
       }
-      MemFile_ReadData(pMVar1,uVar7 * 0xc,
-                       *(void **)((longlong)s_physicsForceActionBodyForces + lVar8));
-      MemFile_ReadData(pMVar1,uVar7 * 4,
-                       *(void **)((longlong)s_physicsForceActionBodyMaxSpeeds + lVar8));
-      MemFile_ReadData(pMVar1,uVar7,
-                       *(void **)((longlong)s_physicsForceActionBodyEntryValids + lVar8));
+      MemFile_ReadData(memFile,byteCount * 0xc,
+                       *(void **)((longlong)s_physicsForceActionBodyForces + lVar5));
+      MemFile_ReadData(memFile,byteCount * 4,
+                       *(void **)((longlong)s_physicsForceActionBodyMaxSpeeds + lVar5));
+      MemFile_ReadData(memFile,byteCount,
+                       *(void **)((longlong)s_physicsForceActionBodyEntryValids + lVar5));
     }
-    local_58._padding_ = (longlong)(puVar6 + 1);
-    local_58._padding_ = lVar8 + 8;
-    PVar4 = PVar4 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-  } while ((int)PVar4 < 2);
+    local_58._padding_ = (longlong)(puVar4 + 1);
+    local_58._padding_ = lVar5 + 8;
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+  } while ((int)worldId < 2);
   return;
 }
 

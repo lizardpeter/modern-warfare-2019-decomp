@@ -10,24 +10,24 @@
 
 CgTrajectory * __thiscall
 CgTrajectory::CgTrajectory
-          (CgTrajectory *this,LocalClientNum_t param_1,centity_t *param_2,LerpEntityState *param_3)
+          (CgTrajectory *this,LocalClientNum_t localClientNum,centity_t *cent,LerpEntityState *es)
 
 {
   BgTrajectory::BgTrajectory((BgTrajectory *)this);
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_cent = param_2;
-  if (param_2 == (centity_t *)0x0) {
+  this->m_cent = cent;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (LerpEntityState *)0x0) {
+  if (es == (LerpEntityState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  this->_padding_ = (longlong)param_3;
+  this->_padding_ = (longlong)es;
   return this;
 }
 
@@ -106,23 +106,23 @@ int __thiscall CgTrajectory::GetPhysicsWorld(CgTrajectory *this)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *param_1)
+bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *outPos)
 
 {
-  cpose_t *pcVar1;
-  LocalClientNum_t LVar2;
-  uint uVar3;
+  cpose_t *pose;
+  LocalClientNum_t LVar1;
+  uint uVar2;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var5;
   
   if (this->m_cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(m_cent)","%s");
   }
-  LVar2 = this->m_localClientNum;
-  if ((uint)cg_t::ms_allocatedCount <= LVar2) {
+  LVar1 = this->m_localClientNum;
+  if ((uint)cg_t::ms_allocatedCount <= LVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -130,7 +130,7 @@ bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)LVar2] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)LVar1] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -144,16 +144,16 @@ bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  if (cg_t::ms_cgArray[(int)LVar2] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)LVar1] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(cg)","%s");
   }
-  if ((cg_t::ms_cgArray[(int)LVar2]->firstSnapshot == false) &&
+  if ((cg_t::ms_cgArray[(int)LVar1]->firstSnapshot == false) &&
      ((this->m_cent->nextState).eType == ET_MISSILE)) {
-    uVar3 = (this->m_cent->nextState).lerp.u.coverWall.coverGrid[5];
-    if (uVar3 != 0x7ff) {
-      LVar2 = this->m_localClientNum;
+    uVar2 = (this->m_cent->nextState).lerp.u.coverWall.coverGrid[5];
+    if (uVar2 != 0x7ff) {
+      LVar1 = this->m_localClientNum;
       if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -161,39 +161,39 @@ bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *param_1)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= LVar2) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= LVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)LVar2] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)LVar1] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < uVar3) {
+      if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      pcVar1 = &CgEntitySystem::ms_entitySystemArray[(int)LVar2]->m_entities[(int)uVar3].pose;
-      if ((*(byte *)&pcVar1[2].angles & 1) != 0) {
-        if ((pcVar1->origin).Get_origin != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
-          p_Var6 = ObfuscateGetFunctionPointer_origin((pcVar1->origin).Get_origin,pcVar1);
-          (*p_Var6)((vec4_t *)&(pcVar1->origin).origin,param_1);
-          if (pcVar1->isPosePrecise != '\0') {
-            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)param_1->v[0]));
-            auVar5 = vcvtdq2pd_avx(ZEXT416((uint)param_1->v[1]));
-            param_1->v[0] = (float)(auVar4._0_8_ * 0.000244140625);
-            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)param_1->v[2]));
-            param_1->v[1] = (float)(auVar5._0_8_ * 0.000244140625);
-            param_1->v[2] = (float)(auVar4._0_8_ * 0.000244140625);
+      pose = &CgEntitySystem::ms_entitySystemArray[(int)LVar1]->m_entities[(int)uVar2].pose;
+      if ((*(byte *)&pose[2].angles & 1) != 0) {
+        if ((pose->origin).Get_origin != (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+          p_Var5 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+          (*p_Var5)((vec4_t *)&(pose->origin).origin,outPos);
+          if (pose->isPosePrecise != '\0') {
+            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)outPos->v[0]));
+            auVar4 = vcvtdq2pd_avx(ZEXT416((uint)outPos->v[1]));
+            outPos->v[0] = (float)(auVar3._0_8_ * 0.000244140625);
+            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)outPos->v[2]));
+            outPos->v[1] = (float)(auVar4._0_8_ * 0.000244140625);
+            outPos->v[2] = (float)(auVar3._0_8_ * 0.000244140625);
           }
           return true;
         }
@@ -203,8 +203,8 @@ bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *param_1)
       }
     }
   }
-  *(undefined8 *)param_1 = 0;
-  param_1->v[2] = 0.0;
+  *(undefined8 *)outPos = 0;
+  outPos->v[2] = 0.0;
   return false;
 }
 
@@ -236,10 +236,10 @@ bool __thiscall CgTrajectory::GetTargetPos(CgTrajectory *this,vec3_t *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CgTrajectory::InterpolateEntityAngles(cg_t *param_1,centity_t *param_2)
+void __cdecl CgTrajectory::InterpolateEntityAngles(cg_t *cgameGlob,centity_t *cent)
 
 {
-  InterpolateEntityAngles(param_1,param_2,&(param_2->pose).angles);
+  InterpolateEntityAngles(cgameGlob,cent,&(cent->pose).angles);
   return;
 }
 
@@ -273,20 +273,21 @@ void __cdecl CgTrajectory::InterpolateEntityAngles(cg_t *param_1,centity_t *para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CgTrajectory::InterpolateEntityAngles(cg_t *param_1,centity_t *param_2,vec3_t *param_3)
+void __cdecl
+CgTrajectory::InterpolateEntityAngles(cg_t *cgameGlob,centity_t *cent,vec3_t *outAngles)
 
 {
-  LerpEntityState *pLVar1;
-  int iVar2;
-  int iVar3;
-  float fVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
-  bool bVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [16];
+  LerpEntityState *es;
+  int atTime;
+  int atTime_00;
+  float fVar1;
+  float fVar2;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  float frac;
+  undefined1 auVar5 [64];
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [16];
   undefined1 auStackY_148 [32];
   CgTrajectory local_110;
   vec3_t local_e8;
@@ -298,57 +299,55 @@ void __cdecl CgTrajectory::InterpolateEntityAngles(cg_t *param_1,centity_t *para
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1->snap == (snapshot_t *)0x0) {
+  if (cgameGlob->snap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->snap)","%s");
   }
-  if (param_1->nextSnap == (snapshot_t *)0x0) {
+  if (cgameGlob->nextSnap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  pLVar1 = &(param_2->nextState).lerp;
-  auVar9 = ZEXT464((uint)param_1->frameInterpolation);
-  iVar2 = param_1->snap->serverTime;
-  iVar3 = param_1->nextSnap->serverTime;
-  bVar7 = CG_IsEntityInterpolationValid(param_2);
-  auVar10 = ZEXT464(0x3f800000);
-  auVar6 = vpcmpeqd_avx(ZEXT116(bVar7),ZEXT416(0));
-  auVar6 = vblendvps_avx(auVar9._0_16_,auVar10._0_16_,auVar6);
-  fVar8 = auVar6._0_4_;
-  if ((*(int *)&(param_2->prevState).apos == 10) && (*(int *)&(param_2->nextState).lerp.apos == 10))
-  {
-    CgTrajectory(&local_110,param_1->localClientNum,param_2,pLVar1);
+  es = &(cent->nextState).lerp;
+  auVar5 = ZEXT464((uint)cgameGlob->frameInterpolation);
+  atTime = cgameGlob->snap->serverTime;
+  atTime_00 = cgameGlob->nextSnap->serverTime;
+  bVar4 = CG_IsEntityInterpolationValid(cent);
+  auVar6 = ZEXT464(0x3f800000);
+  auVar3 = vpcmpeqd_avx(ZEXT116(bVar4),ZEXT416(0));
+  auVar3 = vblendvps_avx(auVar5._0_16_,auVar6._0_16_,auVar3);
+  frac = auVar3._0_4_;
+  if ((*(int *)&(cent->prevState).apos == 10) && (*(int *)&(cent->nextState).lerp.apos == 10)) {
+    CgTrajectory(&local_110,cgameGlob->localClientNum,cent,es);
     BgTrajectory::EvaluateAngTrajectory
               ((BgTrajectory *)&local_110,
-               (int)((auVar10._0_4_ - fVar8) * (float)iVar2 + (float)iVar3 * fVar8),param_3);
+               (int)((auVar6._0_4_ - frac) * (float)atTime + (float)atTime_00 * frac),outAngles);
   }
   else {
-    CgTrajectory(&local_110,param_1->localClientNum,param_2,&param_2->prevState);
-    BgTrajectory::EvaluateAngTrajectory((BgTrajectory *)&local_110,iVar2,&local_e8);
-    local_110._padding_ = (longlong)pLVar1;
-    BgTrajectory::EvaluateAngTrajectory((BgTrajectory *)&local_110,iVar3,&local_d8);
-    if (((param_2->nextState).eType == ET_ACTOR) && ((*(byte *)&(param_2->nextState).un & 8) != 0))
-    {
+    CgTrajectory(&local_110,cgameGlob->localClientNum,cent,&cent->prevState);
+    BgTrajectory::EvaluateAngTrajectory((BgTrajectory *)&local_110,atTime,&local_e8);
+    local_110._padding_ = (longlong)es;
+    BgTrajectory::EvaluateAngTrajectory((BgTrajectory *)&local_110,atTime_00,&local_d8);
+    if (((cent->nextState).eType == ET_ACTOR) && ((*(byte *)&(cent->nextState).un & 8) != 0)) {
       AnglesToQuat(&local_e8,&local_b8);
       AnglesToQuat(&local_d8,&local_c8);
-      QuatLerp(&local_b8,&local_c8,fVar8,&local_a8);
+      QuatLerp(&local_b8,&local_c8,frac,&local_a8);
       QuatToAxis(&local_a8,&local_98);
-      AxisToAngles(&local_98,param_3);
+      AxisToAngles(&local_98,outAngles);
     }
     else {
-      fVar4 = (local_d8.v[0] - local_e8.v[0]) * 0.0027777778;
-      auVar11._0_12_ = ZEXT812(0);
-      auVar11._12_4_ = 0;
-      auVar6 = vroundss_avx(auVar11,ZEXT416((uint)(fVar4 + 0.5)),1);
-      param_3->v[0] = (fVar4 - auVar6._0_4_) * 360.0 * fVar8 + local_e8.v[0];
-      fVar4 = (local_d8.v[1] - local_e8.v[1]) * 0.0027777778;
-      auVar6 = vroundss_avx(auVar11,ZEXT416((uint)(fVar4 + 0.5)),1);
-      fVar5 = (local_d8.v[2] - local_e8.v[2]) * 0.0027777778;
-      param_3->v[1] = (fVar4 - auVar6._0_4_) * 360.0 * fVar8 + local_e8.v[1];
-      auVar6 = vroundss_avx(auVar11,ZEXT416((uint)(fVar5 + 0.5)),1);
-      param_3->v[2] = (fVar5 - auVar6._0_4_) * 360.0 * fVar8 + local_e8.v[2];
+      fVar1 = (local_d8.v[0] - local_e8.v[0]) * 0.0027777778;
+      auVar7._0_12_ = ZEXT812(0);
+      auVar7._12_4_ = 0;
+      auVar3 = vroundss_avx(auVar7,ZEXT416((uint)(fVar1 + 0.5)),1);
+      outAngles->v[0] = (fVar1 - auVar3._0_4_) * 360.0 * frac + local_e8.v[0];
+      fVar1 = (local_d8.v[1] - local_e8.v[1]) * 0.0027777778;
+      auVar3 = vroundss_avx(auVar7,ZEXT416((uint)(fVar1 + 0.5)),1);
+      fVar2 = (local_d8.v[2] - local_e8.v[2]) * 0.0027777778;
+      outAngles->v[1] = (fVar1 - auVar3._0_4_) * 360.0 * frac + local_e8.v[1];
+      auVar3 = vroundss_avx(auVar7,ZEXT416((uint)(fVar2 + 0.5)),1);
+      outAngles->v[2] = (fVar2 - auVar3._0_4_) * 360.0 * frac + local_e8.v[2];
     }
   }
   return;

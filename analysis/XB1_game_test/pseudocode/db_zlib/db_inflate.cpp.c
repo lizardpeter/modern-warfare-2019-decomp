@@ -2,18 +2,17 @@
 
 // 1437C40B0  db_inflateReset  (db_zlib/db_inflate.cpp:61)
 
-int __cdecl db_inflateReset(db_z_stream_s *param_1)
+int __cdecl db_inflateReset(db_z_stream_s *z)
 
 {
   db_internal_state *pdVar1;
   
-  if ((param_1 != (db_z_stream_s *)0x0) &&
-     (pdVar1 = param_1->state, pdVar1 != (db_internal_state *)0x0)) {
-    param_1->total_out = 0;
-    param_1->total_in = 0;
-    param_1->msg = (char *)0x0;
+  if ((z != (db_z_stream_s *)0x0) && (pdVar1 = z->state, pdVar1 != (db_internal_state *)0x0)) {
+    z->total_out = 0;
+    z->total_in = 0;
+    z->msg = (char *)0x0;
     pdVar1->mode = -(uint)(pdVar1->nowrap != 0) & BLOCKS;
-    db_inflate_blocks_reset(param_1->state->blocks,param_1,(ulong *)0x0);
+    db_inflate_blocks_reset(z->state->blocks,z,(ulong *)0x0);
     return 0;
   }
   return -2;
@@ -22,22 +21,21 @@ int __cdecl db_inflateReset(db_z_stream_s *param_1)
 
 // 1437C3D30  db_inflateEnd  (db_zlib/db_inflate.cpp:74)
 
-int __cdecl db_inflateEnd(db_z_stream_s *param_1)
+int __cdecl db_inflateEnd(db_z_stream_s *z)
 
 {
   _func___cdecl_void_void_ptr_void_ptr *p_Var1;
   db_internal_state *pdVar2;
   
-  if (((param_1 != (db_z_stream_s *)0x0) &&
-      (pdVar2 = param_1->state, pdVar2 != (db_internal_state *)0x0)) &&
-     (p_Var1 = param_1->zfree, p_Var1 != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
+  if (((z != (db_z_stream_s *)0x0) && (pdVar2 = z->state, pdVar2 != (db_internal_state *)0x0)) &&
+     (p_Var1 = z->zfree, p_Var1 != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
     if (pdVar2->blocks != (db_inflate_blocks_state *)0x0) {
-      db_inflate_blocks_free(pdVar2->blocks,param_1);
-      pdVar2 = param_1->state;
-      p_Var1 = param_1->zfree;
+      db_inflate_blocks_free(pdVar2->blocks,z);
+      pdVar2 = z->state;
+      p_Var1 = z->zfree;
     }
-    (*p_Var1)(param_1->opaque,pdVar2);
-    param_1->state = (db_internal_state *)0x0;
+    (*p_Var1)(z->opaque,pdVar2);
+    z->state = (db_internal_state *)0x0;
     return 0;
   }
   return -2;
@@ -46,7 +44,7 @@ int __cdecl db_inflateEnd(db_z_stream_s *param_1)
 
 // 1437C3DA0  db_inflateInit2_  (db_zlib/db_inflate.cpp:91)
 
-int __cdecl db_inflateInit2_(db_z_stream_s *param_1,int param_2,char *param_3,int param_4)
+int __cdecl db_inflateInit2_(db_z_stream_s *z,int w,char *version,int stream_size)
 
 {
   code *pcVar1;
@@ -54,56 +52,55 @@ int __cdecl db_inflateInit2_(db_z_stream_s *param_1,int param_2,char *param_3,in
   db_inflate_blocks_state *pdVar3;
   void *pvVar4;
   
-  if (((param_3 == (char *)0x0) || (*param_3 != '1')) || (param_4 != 0x50)) {
+  if (((version == (char *)0x0) || (*version != '1')) || (stream_size != 0x50)) {
     return -6;
   }
-  if (param_1 == (db_z_stream_s *)0x0) {
+  if (z == (db_z_stream_s *)0x0) {
     return -2;
   }
-  pcVar1 = param_1->zalloc;
+  pcVar1 = z->zalloc;
   pvVar4 = (void *)0x0;
-  param_1->msg = (char *)0x0;
+  z->msg = (char *)0x0;
   if (pcVar1 == (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0) {
     pcVar1 = db_zcalloc;
-    param_1->opaque = (void *)0x0;
-    param_1->zalloc = db_zcalloc;
+    z->opaque = (void *)0x0;
+    z->zalloc = db_zcalloc;
   }
   else {
-    pvVar4 = param_1->opaque;
+    pvVar4 = z->opaque;
   }
-  if (param_1->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
-    param_1->zfree = db_zcfree;
+  if (z->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
+    z->zfree = db_zcfree;
   }
   pdVar2 = (*pcVar1)(pvVar4,1,0x18);
-  param_1->state = pdVar2;
+  z->state = pdVar2;
   if (pdVar2 != (db_internal_state *)0x0) {
     pdVar2->blocks = (db_inflate_blocks_state *)0x0;
-    param_1->state->nowrap = 0;
-    if (param_2 < 0) {
-      param_2 = -param_2;
-      param_1->state->nowrap = 1;
+    z->state->nowrap = 0;
+    if (w < 0) {
+      w = -w;
+      z->state->nowrap = 1;
     }
-    if (7 < param_2 - 8U) {
-      db_inflateEnd(param_1);
+    if (7 < w - 8U) {
+      db_inflateEnd(z);
       return -2;
     }
-    param_1->state->wbits = param_2;
+    z->state->wbits = w;
     pdVar3 = db_inflate_blocks_new
-                       (param_1,(_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0,
-                        1 << ((byte)param_2 & 0x1f));
-    param_1->state->blocks = pdVar3;
+                       (z,(_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0,1 << ((byte)w & 0x1f));
+    z->state->blocks = pdVar3;
     if (pdVar3 != (db_inflate_blocks_state *)0x0) {
-      pdVar2 = param_1->state;
+      pdVar2 = z->state;
       if (pdVar2 != (db_internal_state *)0x0) {
-        param_1->total_out = 0;
-        param_1->total_in = 0;
-        param_1->msg = (char *)0x0;
+        z->total_out = 0;
+        z->total_in = 0;
+        z->msg = (char *)0x0;
         pdVar2->mode = -(uint)(pdVar2->nowrap != 0) & BLOCKS;
-        db_inflate_blocks_reset(param_1->state->blocks,param_1,(ulong *)0x0);
+        db_inflate_blocks_reset(z->state->blocks,z,(ulong *)0x0);
       }
       return 0;
     }
-    db_inflateEnd(param_1);
+    db_inflateEnd(z);
   }
   return -4;
 }
@@ -111,7 +108,7 @@ int __cdecl db_inflateInit2_(db_z_stream_s *param_1,int param_2,char *param_3,in
 
 // 1437C3F50  db_inflateInit_  (db_zlib/db_inflate.cpp:149)
 
-int __cdecl db_inflateInit_(db_z_stream_s *param_1,char *param_2,int param_3)
+int __cdecl db_inflateInit_(db_z_stream_s *z,char *version,int stream_size)
 
 {
   code *pcVar1;
@@ -119,45 +116,44 @@ int __cdecl db_inflateInit_(db_z_stream_s *param_1,char *param_2,int param_3)
   db_inflate_blocks_state *pdVar3;
   void *pvVar4;
   
-  if (((param_2 != (char *)0x0) && (*param_2 == '1')) && (param_3 == 0x50)) {
-    if (param_1 == (db_z_stream_s *)0x0) {
+  if (((version != (char *)0x0) && (*version == '1')) && (stream_size == 0x50)) {
+    if (z == (db_z_stream_s *)0x0) {
       return -2;
     }
-    pcVar1 = param_1->zalloc;
+    pcVar1 = z->zalloc;
     pvVar4 = (void *)0x0;
-    param_1->msg = (char *)0x0;
+    z->msg = (char *)0x0;
     if (pcVar1 == (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0) {
       pcVar1 = db_zcalloc;
-      param_1->opaque = (void *)0x0;
-      param_1->zalloc = db_zcalloc;
+      z->opaque = (void *)0x0;
+      z->zalloc = db_zcalloc;
     }
     else {
-      pvVar4 = param_1->opaque;
+      pvVar4 = z->opaque;
     }
-    if (param_1->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
-      param_1->zfree = db_zcfree;
+    if (z->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
+      z->zfree = db_zcfree;
     }
     pdVar2 = (*pcVar1)(pvVar4,1,0x18);
-    param_1->state = pdVar2;
+    z->state = pdVar2;
     if (pdVar2 != (db_internal_state *)0x0) {
       pdVar2->blocks = (db_inflate_blocks_state *)0x0;
-      param_1->state->nowrap = 0;
-      param_1->state->wbits = 0xf;
-      pdVar3 = db_inflate_blocks_new(param_1,(_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0,0x8000)
-      ;
-      param_1->state->blocks = pdVar3;
+      z->state->nowrap = 0;
+      z->state->wbits = 0xf;
+      pdVar3 = db_inflate_blocks_new(z,(_func___cdecl_ulong_ulong_uchar_ptr_uint *)0x0,0x8000);
+      z->state->blocks = pdVar3;
       if (pdVar3 != (db_inflate_blocks_state *)0x0) {
-        pdVar2 = param_1->state;
+        pdVar2 = z->state;
         if (pdVar2 != (db_internal_state *)0x0) {
-          param_1->total_out = 0;
-          param_1->total_in = 0;
-          param_1->msg = (char *)0x0;
+          z->total_out = 0;
+          z->total_in = 0;
+          z->msg = (char *)0x0;
           pdVar2->mode = -(uint)(pdVar2->nowrap != 0) & BLOCKS;
-          db_inflate_blocks_reset(param_1->state->blocks,param_1,(ulong *)0x0);
+          db_inflate_blocks_reset(z->state->blocks,z,(ulong *)0x0);
         }
         return 0;
       }
-      db_inflateEnd(param_1);
+      db_inflateEnd(z);
     }
     return -4;
   }
@@ -169,7 +165,7 @@ int __cdecl db_inflateInit_(db_z_stream_s *param_1,char *param_2,int param_3)
 
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl db_inflate(db_z_stream_s *param_1,int param_2)
+int __cdecl db_inflate(db_z_stream_s *z,int f)
 
 {
   <unnamed_type_sub> *p<Var1;
@@ -181,58 +177,57 @@ int __cdecl db_inflate(db_z_stream_s *param_1,int param_2)
   uint uVar7;
   int iVar8;
   
-  if (((param_1 != (db_z_stream_s *)0x0) &&
-      (pdVar4 = param_1->state, pdVar4 != (db_internal_state *)0x0)) &&
-     (param_1->next_in != (uchar *)0x0)) {
+  if (((z != (db_z_stream_s *)0x0) && (pdVar4 = z->state, pdVar4 != (db_internal_state *)0x0)) &&
+     (z->next_in != (uchar *)0x0)) {
     dVar3 = pdVar4->mode;
     iVar8 = 0;
     iVar5 = -5;
-    if (param_2 == 4) {
+    if (f == 4) {
       iVar8 = -5;
     }
     while (dVar3 < (DONE|DICT4)) {
       switch(switchD_14300e9b1::caseD_2.e_magic + *(uint *)((longlong)(int)dVar3 * 4 + 0x1437c3be0))
       {
       case (char *)0x1437c3874:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
         <Var6.method._1_3_ = 0;
         <Var6.method._0_1_ = bVar2;
-        param_1->state->sub = <Var6;
+        z->state->sub = <Var6;
         if ((bVar2 & 0xf) == 8) {
-          pdVar4 = param_1->state;
+          pdVar4 = z->state;
           if (((pdVar4->sub).method >> 4) + 8 <= pdVar4->wbits) {
             pdVar4->mode = FLAG;
             iVar5 = iVar8;
             goto switchD_1437c3872_caseD_437c38f4;
           }
           pdVar4->mode = BAD;
-          param_1->msg = "invalid window size";
-          (param_1->state->sub).method = 5;
+          z->msg = "invalid window size";
+          (z->state->sub).method = 5;
           iVar5 = iVar8;
         }
         else {
-          param_1->state->mode = BAD;
-          param_1->msg = "unknown compression method";
-          (param_1->state->sub).method = 5;
+          z->state->mode = BAD;
+          z->msg = "unknown compression method";
+          (z->state->sub).method = 5;
           iVar5 = iVar8;
         }
         break;
       case (char *)0x1437c38f4:
 switchD_1437c3872_caseD_437c38f4:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        pdVar4 = param_1->state;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
+        z->total_in = z->total_in + 1;
+        pdVar4 = z->state;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
         uVar7 = (pdVar4->sub).method * 0x100 + (uint)bVar2;
         if (uVar7 == (uVar7 / 0x1f) * 0x1f) {
           if ((bVar2 & 0x20) != 0) {
@@ -245,16 +240,16 @@ switchD_1437c3872_caseD_437c38f4:
         }
         else {
           pdVar4->mode = BAD;
-          param_1->msg = "incorrect header check";
-          (param_1->state->sub).method = 5;
+          z->msg = "incorrect header check";
+          (z->state->sub).method = 5;
           iVar5 = iVar8;
         }
         break;
       case (char *)0x1437c3968:
-        iVar5 = db_inflate_blocks(pdVar4->blocks,param_1,iVar5);
+        iVar5 = db_inflate_blocks(pdVar4->blocks,z,iVar5);
         if (iVar5 == -3) {
-          param_1->state->mode = BAD;
-          (param_1->state->sub).method = 0;
+          z->state->mode = BAD;
+          (z->state->sub).method = 0;
           iVar5 = -3;
         }
         else {
@@ -264,8 +259,8 @@ switchD_1437c3872_caseD_437c38f4:
           if (iVar5 != 1) {
             return iVar5;
           }
-          db_inflate_blocks_reset(param_1->state->blocks,param_1,(ulong *)0x0);
-          pdVar4 = param_1->state;
+          db_inflate_blocks_reset(z->state->blocks,z,(ulong *)0x0);
+          pdVar4 = z->state;
           if (pdVar4->nowrap == 0) {
             pdVar4->mode = CHECK4;
             iVar5 = iVar8;
@@ -277,49 +272,49 @@ switchD_1437c3872_caseD_437c38f4:
         break;
       case (char *)0x1437c3a07:
 switchD_1437c3872_caseD_437c3a07:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        (param_1->state->sub).method = (uint)bVar2 << 0x18;
-        param_1->state->mode = DICT3;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        (z->state->sub).method = (uint)bVar2 << 0x18;
+        z->state->mode = DICT3;
         iVar5 = iVar8;
       case (char *)0x1437c3a38:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        p<Var1 = &param_1->state->sub;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        p<Var1 = &z->state->sub;
         p<Var1->method = p<Var1->method + (uint)bVar2 * 0x10000;
-        param_1->state->mode = DICT2;
+        z->state->mode = DICT2;
         iVar5 = iVar8;
       case (char *)0x1437c3a69:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        p<Var1 = &param_1->state->sub;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        p<Var1 = &z->state->sub;
         p<Var1->method = p<Var1->method + (uint)bVar2 * 0x100;
-        param_1->state->mode = DICT1;
+        z->state->mode = DICT1;
         iVar5 = iVar8;
 switchD_1437c3872_caseD_437c3a9a:
-        if (param_1->avail_in != 0) {
-          param_1->total_in = param_1->total_in + 1;
-          param_1->avail_in = param_1->avail_in - 1;
-          bVar2 = *param_1->next_in;
-          param_1->next_in = param_1->next_in + 1;
-          p<Var1 = &param_1->state->sub;
+        if (z->avail_in != 0) {
+          z->total_in = z->total_in + 1;
+          z->avail_in = z->avail_in - 1;
+          bVar2 = *z->next_in;
+          z->next_in = z->next_in + 1;
+          p<Var1 = &z->state->sub;
           p<Var1->method = p<Var1->method + (uint)bVar2;
-          param_1->state->mode = DICT0;
+          z->state->mode = DICT0;
           return 2;
         }
         return iVar5;
@@ -327,64 +322,64 @@ switchD_1437c3872_caseD_437c3a9a:
         goto switchD_1437c3872_caseD_437c3a9a;
       case (char *)0x1437c3ada:
 switchD_1437c3872_caseD_437c3ada:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        (param_1->state->sub).method = (uint)bVar2 << 0x18;
-        param_1->state->mode = CHECK3;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        (z->state->sub).method = (uint)bVar2 << 0x18;
+        z->state->mode = CHECK3;
         iVar5 = iVar8;
       case (char *)0x1437c3b0f:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        p<Var1 = &param_1->state->sub;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        p<Var1 = &z->state->sub;
         p<Var1->method = p<Var1->method + (uint)bVar2 * 0x10000;
-        param_1->state->mode = CHECK2;
+        z->state->mode = CHECK2;
         iVar5 = iVar8;
       case (char *)0x1437c3b44:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        p<Var1 = &param_1->state->sub;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        p<Var1 = &z->state->sub;
         p<Var1->method = p<Var1->method + (uint)bVar2 * 0x100;
-        param_1->state->mode = CHECK1;
+        z->state->mode = CHECK1;
         iVar5 = iVar8;
       case (char *)0x1437c3b79:
-        if (param_1->avail_in == 0) {
+        if (z->avail_in == 0) {
           return iVar5;
         }
-        param_1->total_in = param_1->total_in + 1;
-        param_1->avail_in = param_1->avail_in - 1;
-        bVar2 = *param_1->next_in;
-        param_1->next_in = param_1->next_in + 1;
-        p<Var1 = &param_1->state->sub;
+        z->total_in = z->total_in + 1;
+        z->avail_in = z->avail_in - 1;
+        bVar2 = *z->next_in;
+        z->next_in = z->next_in + 1;
+        p<Var1 = &z->state->sub;
         p<Var1->method = p<Var1->method + (uint)bVar2;
-        param_1->state->mode = DONE;
+        z->state->mode = DONE;
 LAB_1437c39dd:
         return 1;
       case (char *)0x1437c3ba9:
         goto LAB_1437c39dd;
       case (char *)0x1437c3bb3:
         pdVar4->mode = BAD;
-        param_1->msg = "need dictionary";
-        (param_1->state->sub).method = 0;
+        z->msg = "need dictionary";
+        (z->state->sub).method = 0;
         return -2;
       case (char *)0x1437c3bd5:
         return -3;
       }
-      pdVar4 = param_1->state;
+      pdVar4 = z->state;
       dVar3 = pdVar4->mode;
     }
   }

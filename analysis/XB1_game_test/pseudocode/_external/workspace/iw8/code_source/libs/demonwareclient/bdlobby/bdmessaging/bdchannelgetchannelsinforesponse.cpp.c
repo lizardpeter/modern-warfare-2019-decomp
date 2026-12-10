@@ -37,7 +37,7 @@ bdChannelGetChannelInfosResponse::bdChannelGetChannelInfosResponse
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdChannelInfo>
-          (bdStructBufferDeserializer *this,uint param_1,bdArray<bdChannelInfo> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdArray<bdChannelInfo> *objects)
 
 {
   bool bVar1;
@@ -54,11 +54,11 @@ bdStructBufferDeserializer::readObjectArray<bdChannelInfo>
   local_b8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
   bVar2 = true;
-  bdArray<bdChannelInfo>::destruct(param_2,param_2->m_data,param_2->m_size);
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdChannelInfo *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdArray<bdChannelInfo>::destruct(objects,objects->m_data,objects->m_size);
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdChannelInfo *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar1 = false;
   do {
     if (bVar1) {
@@ -66,25 +66,25 @@ bdStructBufferDeserializer::readObjectArray<bdChannelInfo>
     }
     bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_98);
     if ((bVar2) &&
-       (bVar2 = readObject(this,param_1,(bdStructBufferSerializable *)(local_98 + 0x10)), bVar2)) {
+       (bVar2 = readObject(this,tag,(bdStructBufferSerializable *)(local_98 + 0x10)), bVar2)) {
       bVar2 = true;
       bVar3 = getLastReadResult(this);
       if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar1 = true;
       }
       else {
-        uVar4 = param_2->m_size;
-        if (uVar4 == param_2->m_capacity) {
-          bdArray<bdChannelInfo>::increaseCapacity(param_2,1);
-          uVar4 = param_2->m_size;
+        uVar4 = objects->m_size;
+        if (uVar4 == objects->m_capacity) {
+          bdArray<bdChannelInfo>::increaseCapacity(objects,1);
+          uVar4 = objects->m_size;
         }
-        local_b0 = param_2->m_data + uVar4;
+        local_b0 = objects->m_data + uVar4;
         local_a8 = local_b0;
         if (local_b0 != (bdChannelInfo *)0x0) {
           bdChannelInfo::bdChannelInfo(local_b0,(bdChannelInfo *)local_98);
-          uVar4 = param_2->m_size;
+          uVar4 = objects->m_size;
         }
-        param_2->m_size = uVar4 + 1;
+        objects->m_size = uVar4 + 1;
       }
     }
     else {
@@ -116,7 +116,7 @@ void __thiscall bdChannelGetChannelInfosResponse::reset(bdChannelGetChannelInfos
 
 // 1435ADE90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelinfo.h:25)
 
-void __cdecl bdChannelInfo::operator_delete(void *param_1,void *param_2)
+void __cdecl bdChannelInfo::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -130,7 +130,7 @@ void __cdecl bdChannelInfo::operator_delete(void *param_1,void *param_2)
 
 bool __thiscall
 bdChannelGetChannelInfosResponse::deserialize
-          (bdChannelGetChannelInfosResponse *this,bdStructBufferDeserializer *param_1)
+          (bdChannelGetChannelInfosResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdArray<bdChannelInfo> *this_00;
@@ -160,10 +160,10 @@ bdChannelGetChannelInfosResponse::deserialize
     }
     bdChannelInfo::bdChannelInfo((bdChannelInfo *)local_88);
     bVar2 = bdStructBufferDeserializer::readObject
-                      (param_1,1,(bdStructBufferSerializable *)(local_88 + 0x10));
+                      (deserializer,1,(bdStructBufferSerializable *)(local_88 + 0x10));
     if (bVar2) {
       bVar2 = true;
-      bVar3 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar3 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar1 = true;
       }
@@ -208,85 +208,85 @@ void __thiscall bdArray<bdChannelInfo>::~bdArray<bdChannelInfo>(bdArray<bdChanne
 
 // 1435AE190  increaseCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:137)
 
-void __thiscall bdArray<bdChannelInfo>::increaseCapacity(bdArray<bdChannelInfo> *this,uint param_1)
+void __thiscall bdArray<bdChannelInfo>::increaseCapacity(bdArray<bdChannelInfo> *this,uint increase)
 
 {
   bdTaskResult *this_00;
-  bdTaskResult *pbVar1;
-  longlong *plVar2;
-  uint uVar3;
-  bdChannelInfo *pbVar4;
-  longlong lVar5;
-  uint uVar6;
-  bdChannelInfo *pbVar7;
+  bdTaskResult *__formal;
+  longlong *plVar1;
+  uint uVar2;
+  bdChannelInfo *pbVar3;
+  longlong lVar4;
+  uint uVar5;
+  bdChannelInfo *pbVar6;
   bdReferencable *this_01;
-  ulonglong uVar8;
+  ulonglong uVar7;
   
-  uVar3 = this->m_capacity;
-  uVar6 = uVar3;
-  if (uVar3 < param_1) {
-    uVar6 = param_1;
+  uVar2 = this->m_capacity;
+  uVar5 = uVar2;
+  if (uVar2 < increase) {
+    uVar5 = increase;
   }
-  uVar6 = uVar6 + uVar3;
-  pbVar7 = (bdChannelInfo *)0x0;
-  if (uVar6 != 0) {
-    pbVar7 = bdMemory::allocate((ulonglong)uVar6 * 0x60);
-    pbVar4 = this->m_data;
+  uVar5 = uVar5 + uVar2;
+  pbVar6 = (bdChannelInfo *)0x0;
+  if (uVar5 != 0) {
+    pbVar6 = bdMemory::allocate((ulonglong)uVar5 * 0x60);
+    pbVar3 = this->m_data;
     if (this->m_size != 0) {
-      this_01 = (bdReferencable *)&pbVar7->field_0x50;
-      uVar8 = (ulonglong)this->m_size;
+      this_01 = (bdReferencable *)&pbVar6->field_0x50;
+      uVar7 = (ulonglong)this->m_size;
       do {
         this_00 = (bdTaskResult *)(this_01 + -5);
         if (this_00 != (bdTaskResult *)0x0) {
           *(undefined1 **)&this_01[-5].m_refCount = &bdChannelInfo::_vbtable__for__bdTaskResult__;
           *(undefined1 **)&this_01[-4].m_refCount =
                &bdChannelInfo::_vbtable__for__bdStructBufferSerializable__;
-          pbVar1 = (bdTaskResult *)
-                   ((longlong)this_01 + (longlong)pbVar4 + (-0x50 - (longlong)pbVar7));
+          __formal = (bdTaskResult *)
+                     ((longlong)this_01 + (longlong)pbVar3 + (-0x50 - (longlong)pbVar6));
           bdReferencable::bdReferencable
                     (this_01,(bdReferencable *)
-                             (&pbVar1->field_0x8 +
+                             (&__formal->field_0x8 +
                              *(int *)(*(longlong *)
                                        ((longlong)this_01 +
-                                       (longlong)pbVar4 + (-0x48 - (longlong)pbVar7)) + 4)));
-          bdTaskResult::bdTaskResult(this_00,pbVar1);
+                                       (longlong)pbVar3 + (-0x48 - (longlong)pbVar6)) + 4)));
+          bdTaskResult::bdTaskResult(this_00,__formal);
           bdStructBufferSerializable::bdStructBufferSerializable
                     ((bdStructBufferSerializable *)(this_01 + -4),
                      (bdStructBufferSerializable *)
-                     ((longlong)this_01 + (longlong)pbVar4 + (-0x40 - (longlong)pbVar7)));
+                     ((longlong)this_01 + (longlong)pbVar3 + (-0x40 - (longlong)pbVar6)));
           *(undefined ***)this_00 = &bdChannelInfo::_vftable__for__bdTaskResult__;
           this_01[-4]._padding_ =
                (longlong)&bdChannelInfo::_vftable__for__bdStructBufferSerializable__;
           *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&this_01[-5].m_refCount + 4))
                = &bdChannelInfo::_vftable__for__bdReferencable__;
-          plVar2 = (longlong *)((longlong)this_01 + (longlong)pbVar4 + (-0x30 - (longlong)pbVar7));
-          lVar5 = plVar2[1];
-          this_01[-3]._padding_ = *plVar2;
-          *(longlong *)&this_01[-3].m_refCount = lVar5;
+          plVar1 = (longlong *)((longlong)this_01 + (longlong)pbVar3 + (-0x30 - (longlong)pbVar6));
+          lVar4 = plVar1[1];
+          this_01[-3]._padding_ = *plVar1;
+          *(longlong *)&this_01[-3].m_refCount = lVar4;
           this_01[-2]._padding_ =
-               *(longlong *)((longlong)this_01 + (longlong)pbVar4 + (-0x20 - (longlong)pbVar7));
+               *(longlong *)((longlong)this_01 + (longlong)pbVar3 + (-0x20 - (longlong)pbVar6));
           this_01[-2].m_refCount.m_value =
-               *(atomic<int> *)((longlong)this_01 + (longlong)pbVar4 + (-0x18 - (longlong)pbVar7));
+               *(atomic<int> *)((longlong)this_01 + (longlong)pbVar3 + (-0x18 - (longlong)pbVar6));
           *(undefined4 *)&this_01[-2].field_0xc =
-               *(undefined4 *)((longlong)this_01 + (longlong)pbVar4 + (-0x14 - (longlong)pbVar7));
+               *(undefined4 *)((longlong)this_01 + (longlong)pbVar3 + (-0x14 - (longlong)pbVar6));
           this_01[-1]._padding_ =
-               *(longlong *)((longlong)this_01 + (longlong)pbVar4 + (-0x10 - (longlong)pbVar7));
+               *(longlong *)((longlong)this_01 + (longlong)pbVar3 + (-0x10 - (longlong)pbVar6));
           *(undefined1 *)&this_01[-1].m_refCount.m_value =
-               *(undefined1 *)((longlong)this_01 + (longlong)pbVar4 + (-8 - (longlong)pbVar7));
+               *(undefined1 *)((longlong)this_01 + (longlong)pbVar3 + (-8 - (longlong)pbVar6));
           this_01[-1].m_refCount.m_value.field_0x1 =
-               *(undefined1 *)((longlong)this_01 + (longlong)pbVar4 + (-7 - (longlong)pbVar7));
+               *(undefined1 *)((longlong)this_01 + (longlong)pbVar3 + (-7 - (longlong)pbVar6));
           *(undefined4 *)&this_01[-1].field_0xc =
-               *(undefined4 *)((longlong)this_01 + (longlong)pbVar4 + (-4 - (longlong)pbVar7));
+               *(undefined4 *)((longlong)this_01 + (longlong)pbVar3 + (-4 - (longlong)pbVar6));
         }
         this_01 = this_01 + 6;
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
     }
   }
   destruct(this,this->m_data,this->m_size);
   bdMemory::deallocate(this->m_data);
-  this->m_data = pbVar7;
-  this->m_capacity = uVar6;
+  this->m_data = pbVar6;
+  this->m_capacity = uVar5;
   return;
 }
 
@@ -294,7 +294,7 @@ void __thiscall bdArray<bdChannelInfo>::increaseCapacity(bdArray<bdChannelInfo> 
 // 1435AE110  destruct  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:498)
 
 void __thiscall
-bdArray<bdChannelInfo>::destruct(bdArray<bdChannelInfo> *this,bdChannelInfo *param_1,uint param_2)
+bdArray<bdChannelInfo>::destruct(bdArray<bdChannelInfo> *this,bdChannelInfo *src,uint n)
 
 {
   longlong lVar1;
@@ -302,14 +302,14 @@ bdArray<bdChannelInfo>::destruct(bdArray<bdChannelInfo> *this,bdChannelInfo *par
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(param_1->m_category + lVar2 + -0x18) + 4);
-      (*(code *)**(undefined8 **)(param_1->m_category + lVar1 + lVar2 + -0x18))
-                (param_1->m_category + lVar1 + lVar4 + -0x18,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(src->m_category + lVar2 + -0x18) + 4);
+      (*(code *)**(undefined8 **)(src->m_category + lVar1 + lVar2 + -0x18))
+                (src->m_category + lVar1 + lVar4 + -0x18,0);
       lVar4 = lVar4 + 0x60;
       lVar2 = lVar2 + 0x60;
       uVar3 = uVar3 - 1;
@@ -321,7 +321,7 @@ bdArray<bdChannelInfo>::destruct(bdArray<bdChannelInfo> *this,bdChannelInfo *par
 
 // 1435ADD00  bdChannelInfo  (line unknown)
 
-bdChannelInfo * __thiscall bdChannelInfo::bdChannelInfo(bdChannelInfo *this,bdChannelInfo *param_1)
+bdChannelInfo * __thiscall bdChannelInfo::bdChannelInfo(bdChannelInfo *this,bdChannelInfo *__that)
 
 {
   undefined8 uVar1;
@@ -333,27 +333,27 @@ bdChannelInfo * __thiscall bdChannelInfo::bdChannelInfo(bdChannelInfo *this,bdCh
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x50,
                (bdReferencable *)
-               (param_1->m_category +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x18));
+               (__that->m_category + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x18
+               ));
   }
-  bdTaskResult::bdTaskResult((bdTaskResult *)this,(bdTaskResult *)param_1);
+  bdTaskResult::bdTaskResult((bdTaskResult *)this,(bdTaskResult *)__that);
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)&this->field_0x10,
-             (bdStructBufferSerializable *)&param_1->field_0x10);
+             (bdStructBufferSerializable *)&__that->field_0x10);
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18)
        = &_vftable__for__bdReferencable__;
-  uVar1 = *(undefined8 *)(param_1->m_category + 8);
-  *(undefined8 *)this->m_category = *(undefined8 *)param_1->m_category;
+  uVar1 = *(undefined8 *)(__that->m_category + 8);
+  *(undefined8 *)this->m_category = *(undefined8 *)__that->m_category;
   *(undefined8 *)(this->m_category + 8) = uVar1;
-  this->m_channelID = param_1->m_channelID;
-  this->m_numSubscribers = param_1->m_numSubscribers;
-  this->m_maxSubscribers = param_1->m_maxSubscribers;
-  this->m_adminID = param_1->m_adminID;
-  this->m_isPasswordRequired = param_1->m_isPasswordRequired;
-  this->m_isPublicChannel = param_1->m_isPublicChannel;
-  this->m_dataVersion = param_1->m_dataVersion;
+  this->m_channelID = __that->m_channelID;
+  this->m_numSubscribers = __that->m_numSubscribers;
+  this->m_maxSubscribers = __that->m_maxSubscribers;
+  this->m_adminID = __that->m_adminID;
+  this->m_isPasswordRequired = __that->m_isPasswordRequired;
+  this->m_isPublicChannel = __that->m_isPublicChannel;
+  this->m_dataVersion = __that->m_dataVersion;
   return this;
 }
 

@@ -17,16 +17,16 @@ bdAntiCheatChallengeParam::bdAntiCheatChallengeParam(bdAntiCheatChallengeParam *
 
 bdAntiCheatChallengeParam * __thiscall
 bdAntiCheatChallengeParam::bdAntiCheatChallengeParam
-          (bdAntiCheatChallengeParam *this,uchar *param_1,uint param_2)
+          (bdAntiCheatChallengeParam *this,uchar *data,uint size)
 
 {
   uchar *_Dst;
   
-  this->m_size = param_2;
+  this->m_size = size;
   this->_padding_ = (longlong)&_vftable_;
-  _Dst = bdMemory::allocate((ulonglong)param_2);
+  _Dst = bdMemory::allocate((ulonglong)size);
   this->m_data = _Dst;
-  memcpy(_Dst,param_1,(ulonglong)this->m_size);
+  memcpy(_Dst,data,(ulonglong)this->m_size);
   return this;
 }
 
@@ -35,18 +35,18 @@ bdAntiCheatChallengeParam::bdAntiCheatChallengeParam
 
 bdAntiCheatChallengeParam * __thiscall
 bdAntiCheatChallengeParam::bdAntiCheatChallengeParam
-          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *param_1)
+          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *other)
 
 {
   uint uVar1;
   uchar *_Dst;
   
   this->_padding_ = (longlong)&_vftable_;
-  uVar1 = param_1->m_size;
+  uVar1 = other->m_size;
   this->m_size = uVar1;
   _Dst = bdMemory::allocate((ulonglong)uVar1);
   this->m_data = _Dst;
-  memcpy(_Dst,param_1->m_data,(ulonglong)this->m_size);
+  memcpy(_Dst,other->m_data,(ulonglong)this->m_size);
   return this;
 }
 
@@ -69,15 +69,15 @@ bdAntiCheatChallengeParam::~bdAntiCheatChallengeParam(bdAntiCheatChallengeParam 
 
 bool __thiscall
 bdAntiCheatChallengeParam::operator==
-          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *param_1)
+          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *other)
 
 {
   int iVar1;
   
-  if (this->m_size != param_1->m_size) {
+  if (this->m_size != other->m_size) {
     return false;
   }
-  iVar1 = memcmp(this->m_data,param_1->m_data,(ulonglong)this->m_size);
+  iVar1 = memcmp(this->m_data,other->m_data,(ulonglong)this->m_size);
   return iVar1 == 0;
 }
 
@@ -86,15 +86,15 @@ bdAntiCheatChallengeParam::operator==
 
 bool __thiscall
 bdAntiCheatChallengeParam::operator!=
-          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *param_1)
+          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *other)
 
 {
   int iVar1;
   
-  if (this->m_size != param_1->m_size) {
+  if (this->m_size != other->m_size) {
     return true;
   }
-  iVar1 = memcmp(this->m_data,param_1->m_data,(ulonglong)this->m_size);
+  iVar1 = memcmp(this->m_data,other->m_data,(ulonglong)this->m_size);
   return iVar1 != 0;
 }
 
@@ -103,7 +103,7 @@ bdAntiCheatChallengeParam::operator!=
 
 bdAntiCheatChallengeParam * __thiscall
 bdAntiCheatChallengeParam::operator=
-          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *param_1)
+          (bdAntiCheatChallengeParam *this,bdAntiCheatChallengeParam *other)
 
 {
   uint uVar1;
@@ -112,12 +112,12 @@ bdAntiCheatChallengeParam::operator=
   if (this->m_data != (uchar *)0x0) {
     bdMemory::deallocate(this->m_data);
   }
-  uVar1 = param_1->m_size;
+  uVar1 = other->m_size;
   this->m_size = uVar1;
-  if (param_1->m_data != (uchar *)0x0) {
+  if (other->m_data != (uchar *)0x0) {
     _Dst = bdMemory::allocate((ulonglong)uVar1);
     this->m_data = _Dst;
-    memcpy(_Dst,param_1->m_data,(ulonglong)this->m_size);
+    memcpy(_Dst,other->m_data,(ulonglong)this->m_size);
     return this;
   }
   this->m_data = (uchar *)0x0;
@@ -129,7 +129,7 @@ bdAntiCheatChallengeParam::operator=
 
 bool __thiscall
 bdAntiCheatChallengeParam::deserialize
-          (bdAntiCheatChallengeParam *this,bdReference<bdByteBuffer> param_1)
+          (bdAntiCheatChallengeParam *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -143,19 +143,19 @@ bdAntiCheatChallengeParam::deserialize
     this->m_size = 0;
   }
   bVar4 = bdByteBuffer::readAndAllocateBlob
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_data,&this->m_size);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_data,&this->m_size);
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

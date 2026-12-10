@@ -16,54 +16,54 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141379320  G_SaveField_WriteCStyleString  (game/savefield.cpp:63)
 
-void __cdecl G_SaveField_WriteCStyleString(char *param_1,int param_2,MemoryFile *param_3)
+void __cdecl G_SaveField_WriteCStyleString(char *psz,int maxlen,MemoryFile *memFile)
 
 {
-  ulong64 uVar1;
-  ulonglong uVar2;
-  undefined2 *puVar4;
+  ulong64 byteCount;
+  ulonglong uVar1;
+  undefined2 *p;
   undefined2 local_res8 [4];
   undefined1 local_res10 [8];
-  ulonglong uVar3;
+  ulonglong uVar2;
   
-  if (param_3 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x44,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (psz == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(psz)","%s");
   }
-  if (0x10000 < param_2) {
+  if (0x10000 < maxlen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x46,
                        ASSERT_TYPE_ASSERT,"( ( maxlen <= 65536 ) )","( maxlen ) = %i");
   }
-  uVar2 = 0xffffffffffffffff;
+  uVar1 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar2;
-    uVar2 = uVar3 + 1;
-  } while (param_1[uVar2] != '\0');
-  if ((uVar2 < 0x8000000000000000) && (uVar3 + 0x80000001 < 0x100000000)) {
-    if (param_2 <= (int)uVar2) {
+    uVar2 = uVar1;
+    uVar1 = uVar2 + 1;
+  } while (psz[uVar1] != '\0');
+  if ((uVar1 < 0x8000000000000000) && (uVar2 + 0x80000001 < 0x100000000)) {
+    if (maxlen <= (int)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"( len ) < ( maxlen )","%s < %s\n\t%i, %i");
     }
-    if (param_2 < 0x101) {
-      local_res10[0] = (undefined1)uVar2;
-      puVar4 = (undefined2 *)local_res10;
-      uVar1 = 1;
+    if (maxlen < 0x101) {
+      local_res10[0] = (undefined1)uVar1;
+      p = (undefined2 *)local_res10;
+      byteCount = 1;
     }
     else {
-      local_res8[0] = (undefined2)uVar2;
-      puVar4 = local_res8;
-      uVar1 = 2;
+      local_res8[0] = (undefined2)uVar1;
+      p = local_res8;
+      byteCount = 2;
     }
-    MemFile_WriteData(param_3,uVar1,puVar4);
-    MemFile_WriteData(param_3,(longlong)(int)uVar2,param_1);
+    MemFile_WriteData(memFile,byteCount,p);
+    MemFile_WriteData(memFile,(longlong)(int)uVar1,psz);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -89,31 +89,31 @@ uint __cdecl GSave::GetWeaponNameSize(void)
 
 // 1413786A0  G_SaveField_ReadCStyleString  (game/savefield.cpp:88)
 
-void __cdecl G_SaveField_ReadCStyleString(char *param_1,int param_2,MemoryFile *param_3)
+void __cdecl G_SaveField_ReadCStyleString(char *psz,int maxlen,MemoryFile *memFile)
 
 {
-  ulong64 uVar1;
+  ulong64 byteCount;
   ushort local_res8 [4];
   byte local_res10 [8];
   
-  if (0x10000 < param_2) {
+  if (0x10000 < maxlen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( maxlen <= 65536 ) )","( maxlen ) = %i");
   }
-  if (param_2 < 0x101) {
-    MemFile_ReadData(param_3,1,local_res10);
-    uVar1 = (ulong64)local_res10[0];
+  if (maxlen < 0x101) {
+    MemFile_ReadData(memFile,1,local_res10);
+    byteCount = (ulong64)local_res10[0];
   }
   else {
-    MemFile_ReadData(param_3,2,local_res8);
-    uVar1 = (ulong64)local_res8[0];
+    MemFile_ReadData(memFile,2,local_res8);
+    byteCount = (ulong64)local_res8[0];
   }
-  if (param_2 <= (int)uVar1) {
+  if (maxlen <= (int)byteCount) {
     Sys_Error((ObfuscateErrorText)0x143fefb68);
   }
-  MemFile_ReadData(param_3,uVar1,param_1);
-  param_1[uVar1] = '\0';
+  MemFile_ReadData(memFile,byteCount,psz);
+  psz[byteCount] = '\0';
   return;
 }
 
@@ -153,54 +153,54 @@ void __cdecl G_SaveField_ReadCStyleString(char *param_1,int param_2,MemoryFile *
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveField_FreeFields(saveField_t *param_1,uchar *param_2)
+void __cdecl G_SaveField_FreeFields(saveField_t *fields,uchar *base)
 
 {
   uint uVar1;
   longlong lVar2;
-  scrContext_t *psVar3;
-  ushort uVar4;
+  scrContext_t *scrContext;
+  ushort uVar3;
   
-  uVar1 = param_1->type;
+  uVar1 = fields->type;
   do {
     if (uVar1 == 0) {
       return;
     }
     if (uVar1 == 1) {
-      Scr_SetString((scr_string_t *)(param_2 + param_1->ofs),0);
+      Scr_SetString((scr_string_t *)(base + fields->ofs),0);
     }
     else if (uVar1 == 3) {
-      EntHandle::setEnt((EntHandle *)(param_2 + param_1->ofs),(gentity_s *)0x0);
+      EntHandle::setEnt((EntHandle *)(base + fields->ofs),(gentity_s *)0x0);
     }
     else if (uVar1 == 4) {
-      UsableHandle::setEnt((UsableHandle *)(param_2 + param_1->ofs),(gentity_s *)0x0);
+      UsableHandle::setEnt((UsableHandle *)(base + fields->ofs),(gentity_s *)0x0);
     }
     else if (uVar1 == 9) {
       if (level.sentients == (sentient_s *)0x0) {
-        if (*(ushort *)(param_2 + param_1->ofs) != 0) {
-          if (*(longlong *)((ulonglong)*(ushort *)(param_2 + param_1->ofs) * 0xb8 + -0xb8) == 0) {
+        if (*(ushort *)(base + fields->ofs) != 0) {
+          if (*(longlong *)((ulonglong)*(ushort *)(base + fields->ofs) * 0xb8 + -0xb8) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x88,
                                ASSERT_TYPE_ASSERT,
                                "( ( !number || level.sentients[number - 1].ent ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          uVar4 = *(ushort *)(param_2 + param_1->ofs);
-          if (uVar4 != 0) {
+          uVar3 = *(ushort *)(base + fields->ofs);
+          if (uVar3 != 0) {
             if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar2 = (*(longlong *)((ulonglong)uVar4 * 0xb8 + -0xb8) - (longlong)g_entities) / 0x5b0;
+            lVar2 = (*(longlong *)((ulonglong)uVar3 * 0xb8 + -0xb8) - (longlong)g_entities) / 0x5b0;
             if (0x7ff < (uint)lVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                  "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
             }
-            uVar4 = (ushort)lVar2;
-            if (0x7ff < uVar4) {
+            uVar3 = (ushort)lVar2;
+            if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                  ASSERT_TYPE_ASSERT,
@@ -212,21 +212,21 @@ void __cdecl G_SaveField_FreeFields(saveField_t *param_1,uchar *param_2)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            if (g_entities[(short)uVar4].r.isInUse != g_entityIsInUse[(short)uVar4]) {
+            if (g_entities[(short)uVar3].r.isInUse != g_entityIsInUse[(short)uVar3]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                  ASSERT_TYPE_ASSERT,
                                  "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                  ,"%s");
             }
-            if (g_entityIsInUse[(short)uVar4] == '\0') {
+            if (g_entityIsInUse[(short)uVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x89,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( !number || G_IsEntityInUse( G_GetEntityIndex( level.sentients[number - 1].ent ) ) ) )"
                                  ,"%s\n\t( number - 1 ) = %i");
             }
-            if (*(ushort *)(param_2 + param_1->ofs) != 0) {
+            if (*(ushort *)(base + fields->ofs) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x90,
                                  ASSERT_TYPE_ASSERT,
@@ -237,15 +237,15 @@ void __cdecl G_SaveField_FreeFields(saveField_t *param_1,uchar *param_2)
         }
       }
       else {
-        SentientHandle::setSentient((SentientHandle *)(param_2 + param_1->ofs),(sentient_s *)0x0);
+        SentientHandle::setSentient((SentientHandle *)(base + fields->ofs),(sentient_s *)0x0);
       }
     }
     else if (uVar1 == 0x10) {
-      psVar3 = ScriptContext_Server();
-      GScr_Weapon_Set(psVar3,(scr_weapon_t *)(param_2 + param_1->ofs),0);
+      scrContext = ScriptContext_Server();
+      GScr_Weapon_Set(scrContext,(scr_weapon_t *)(base + fields->ofs),0);
     }
-    uVar1 = param_1[1].type;
-    param_1 = param_1 + 1;
+    uVar1 = fields[1].type;
+    fields = fields + 1;
   } while( true );
 }
 
@@ -295,26 +295,26 @@ void __cdecl G_SaveField_FreeFields(saveField_t *param_1,uchar *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param_2,uchar *param_3)
+void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *field,uchar *base,uchar *original)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  sentient_s *psVar5;
-  XAnim_s *pXVar6;
-  longlong lVar7;
-  ulonglong uVar8;
+  scrContext_t *scrContext;
+  sentient_s *psVar4;
+  XAnim_s *anims;
+  longlong lVar5;
+  ulonglong uVar6;
   UsableHandle *this;
   
-  if (param_1 == (saveField_t *)0x0) {
+  if (field == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"( field )","%s");
   }
-  this = (UsableHandle *)(param_2 + param_1->ofs);
-  switch(param_1->type) {
+  this = (UsableHandle *)(base + field->ofs);
+  switch(field->type) {
   case 1:
   case 0x10:
     if ((this->m_info).number == 0) {
@@ -328,11 +328,11 @@ void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param
       (this->m_info).number = uVar3;
       return;
     }
-    uVar8 = ((longlong)this->m_info - (longlong)g_entities) / 0x5b0 + 1;
-    if (0x800 < uVar8) {
+    uVar6 = ((longlong)this->m_info - (longlong)g_entities) / 0x5b0 + 1;
+    if (0x800 < uVar6) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fefc20);
     }
-    uVar3 = truncate_cast<int,__int64>(uVar8);
+    uVar3 = truncate_cast<int,__int64>(uVar6);
     (this->m_info).number = uVar3;
     return;
   case 3:
@@ -343,15 +343,15 @@ void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param
     return;
   case 5:
     if (this->m_info == (UsableHandleInfo)0x0) {
-      lVar7 = 0;
+      lVar5 = 0;
     }
     else {
-      lVar7 = ((longlong)this->m_info - (longlong)level.clients) / 0xfc50 + 1;
+      lVar5 = ((longlong)this->m_info - (longlong)level.clients) / 0xfc50 + 1;
     }
-    if ((level.maxclients < lVar7) || (lVar7 < 0)) {
+    if ((level.maxclients < lVar5) || (lVar5 < 0)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fefc80);
     }
-    uVar3 = truncate_cast<int,__int64>(lVar7);
+    uVar3 = truncate_cast<int,__int64>(lVar5);
     (this->m_info).number = uVar3;
     return;
   case 6:
@@ -360,51 +360,51 @@ void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param
       (this->m_info).number = uVar3;
       return;
     }
-    lVar7 = (longlong)this->m_info - (longlong)level.vehicles;
-    lVar7 = SUB168(SEXT816(-0x16c69ae01d272ca3) * SEXT816(lVar7),8) + lVar7;
-    uVar8 = ((lVar7 >> 0xb) + 1) - (lVar7 >> 0x3f);
-    if (0x80 < uVar8) {
+    lVar5 = (longlong)this->m_info - (longlong)level.vehicles;
+    lVar5 = SUB168(SEXT816(-0x16c69ae01d272ca3) * SEXT816(lVar5),8) + lVar5;
+    uVar6 = ((lVar5 >> 0xb) + 1) - (lVar5 >> 0x3f);
+    if (0x80 < uVar6) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fefce0);
     }
-    uVar3 = truncate_cast<int,__int64>(uVar8);
+    uVar3 = truncate_cast<int,__int64>(uVar6);
     (this->m_info).number = uVar3;
     return;
   case 7:
-    psVar4 = ScriptContext_Server();
-    uVar3 = Scr_ConvertThreadToSave(psVar4,(this->m_info).number);
+    scrContext = ScriptContext_Server();
+    uVar3 = Scr_ConvertThreadToSave(scrContext,(this->m_info).number);
     (this->m_info).number = uVar3;
     return;
   case 8:
     if (this->m_info == (UsableHandleInfo)0x0) {
-      lVar7 = 0;
+      lVar5 = 0;
     }
     else {
-      lVar7 = (longlong)this->m_info - (longlong)level.sentients;
-      lVar7 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar7),8) + lVar7;
-      lVar7 = ((lVar7 >> 7) + 1) - (lVar7 >> 0x3f);
+      lVar5 = (longlong)this->m_info - (longlong)level.sentients;
+      lVar5 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar5),8) + lVar5;
+      lVar5 = ((lVar5 >> 7) + 1) - (lVar5 >> 0x3f);
     }
-    if (((longlong)(ulonglong)level.maxSentients < lVar7) || (lVar7 < 0)) {
+    if (((longlong)(ulonglong)level.maxSentients < lVar5) || (lVar5 < 0)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fefd40);
     }
-    uVar3 = truncate_cast<int,__int64>(lVar7);
+    uVar3 = truncate_cast<int,__int64>(lVar5);
     (this->m_info).number = uVar3;
     return;
   case 9:
     iVar2 = SentientHandle::isDefined((SentientHandle *)this);
     if (iVar2 == 0) {
-      lVar7 = 0;
+      lVar5 = 0;
     }
     else {
-      psVar5 = SentientHandle::sentient((SentientHandle *)this);
-      lVar7 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                     SEXT816((longlong)psVar5 - (longlong)level.sentients),8) +
-              ((longlong)psVar5 - (longlong)level.sentients);
-      lVar7 = ((lVar7 >> 7) + 1) - (lVar7 >> 0x3f);
+      psVar4 = SentientHandle::sentient((SentientHandle *)this);
+      lVar5 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                     SEXT816((longlong)psVar4 - (longlong)level.sentients),8) +
+              ((longlong)psVar4 - (longlong)level.sentients);
+      lVar5 = ((lVar5 >> 7) + 1) - (lVar5 >> 0x3f);
     }
-    if (((longlong)(ulonglong)level.maxSentients < lVar7) || (lVar7 < 0)) {
+    if (((longlong)(ulonglong)level.maxSentients < lVar5) || (lVar5 < 0)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fefd40);
     }
-    uVar3 = truncate_cast<int,__int64>(lVar7);
+    uVar3 = truncate_cast<int,__int64>(lVar5);
     (this->m_info).number = uVar3;
     return;
   case 10:
@@ -416,13 +416,13 @@ void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param
       (this->m_info).number = 0;
       return;
     }
-    pXVar6 = XAnimGetAnims((XAnimTree *)this->m_info);
-    if (pXVar6 == (XAnim_s *)0x0) {
+    anims = XAnimGetAnims((XAnimTree *)this->m_info);
+    if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x139,
                          ASSERT_TYPE_ASSERT,"(anims)","%s");
     }
-    uVar3 = Scr_GetAnimsIndex(pXVar6,1);
+    uVar3 = Scr_GetAnimsIndex(anims,1);
     (this->m_info).number = uVar3;
     return;
   case 0xc:
@@ -451,15 +451,15 @@ void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar7 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
+    lVar5 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar5].r.isInUse != g_entityIsInUse[lVar5]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar7] == '\0') {
+    if (g_entityIsInUse[lVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
@@ -486,30 +486,30 @@ void __cdecl G_SaveField_WriteFixupFieldCommon(saveField_t *param_1,uchar *param
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar7 = (ulonglong)uVar1 - 1;
-      if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
+      lVar5 = (ulonglong)uVar1 - 1;
+      if (g_entities[lVar5].r.isInUse != g_entityIsInUse[lVar5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar7] == '\0') {
+      if (g_entityIsInUse[lVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      uVar8 = (ulonglong)((short)((short)(this->m_info).number + -1) + 1);
-      if (0x800 < uVar8) {
+      uVar6 = (ulonglong)((short)((short)(this->m_info).number + -1) + 1);
+      if (0x800 < uVar6) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fefc20);
       }
       goto LAB_141379dc0;
     }
   }
-  uVar8 = 0;
+  uVar6 = 0;
 LAB_141379dc0:
-  uVar3 = truncate_cast<int,__int64>(uVar8);
+  uVar3 = truncate_cast<int,__int64>(uVar6);
   (this->m_info).number = uVar3;
   return;
 }
@@ -528,21 +528,22 @@ LAB_141379dc0:
 
 void __cdecl
 G_SaveField_WriteFieldCommon
-          (saveField_t *param_1,uchar *param_2,MemoryFile *param_3,
-          _func___cdecl_void_saveField_t_ptr_uchar_ptr_uchar_ptr_int_MemoryFile_ptr *param_4)
+          (saveField_t *field,uchar *base,MemoryFile *memFile,
+          _func___cdecl_void_saveField_t_ptr_uchar_ptr_uchar_ptr_int_MemoryFile_ptr
+          *writeStructCallback)
 
 {
   undefined8 *puVar1;
-  bool bVar2;
-  uint uVar3;
+  bool isAlternate;
+  uint uVar2;
   GWeaponMap *this;
-  ulong64 uVar4;
-  scrContext_t *psVar5;
-  Weapon *pWVar6;
-  char *pcVar7;
-  saveField_t *psVar8;
-  scr_string_t *psVar9;
-  int iVar10;
+  ulong64 uVar3;
+  scrContext_t *scrContext;
+  Weapon *pWVar4;
+  char *pcVar5;
+  saveField_t *psVar6;
+  scr_string_t *psVar7;
+  int iVar8;
   undefined1 auStackY_2e8 [32];
   undefined1 auStack_2b8 [64];
   undefined8 uStack_278;
@@ -557,35 +558,36 @@ G_SaveField_WriteFieldCommon
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  if (param_1 == (saveField_t *)0x0) {
+  if (field == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"( field )","%s");
   }
-  if (param_3 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_4 == (_func___cdecl_void_saveField_t_ptr_uchar_ptr_uchar_ptr_int_MemoryFile_ptr *)0x0) {
+  if (writeStructCallback ==
+      (_func___cdecl_void_saveField_t_ptr_uchar_ptr_uchar_ptr_int_MemoryFile_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"( writeStructCallback )","%s");
   }
-  psVar9 = (scr_string_t *)(param_2 + param_1->ofs);
-  switch(param_1->type) {
+  psVar7 = (scr_string_t *)(base + field->ofs);
+  switch(field->type) {
   case 1:
-    uVar4 = MemFile_GetUsedSize(param_3);
-    ProfMem_Begin("string",uVar4);
-    if (*psVar9 != 0) {
-      pcVar7 = SL_ConvertToString(*psVar9);
-      MemFile_WriteCString(param_3,pcVar7);
+    uVar3 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("string",uVar3);
+    if (*psVar7 != 0) {
+      pcVar5 = SL_ConvertToString(*psVar7);
+      MemFile_WriteCString(memFile,pcVar5);
     }
     break;
   default:
     goto switchD_141379677_caseD_2;
   case 0xc:
-    puVar1 = *(undefined8 **)psVar9;
+    puVar1 = *(undefined8 **)psVar7;
     if (puVar1 == (undefined8 *)0x0) {
       return;
     }
@@ -605,13 +607,13 @@ G_SaveField_WriteFieldCommon
     uStack_250 = puVar1[0xd];
     uStack_248 = puVar1[0xe];
     uStack_240 = puVar1[0xf];
-    uVar4 = MemFile_GetUsedSize(param_3);
-    ProfMem_Begin("tagInfo",uVar4);
-    iVar10 = 0x80;
-    psVar8 = tagInfoFields;
+    uVar3 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("tagInfo",uVar3);
+    iVar8 = 0x80;
+    psVar6 = tagInfoFields;
     goto LAB_141379891;
   case 0xd:
-    puVar1 = *(undefined8 **)psVar9;
+    puVar1 = *(undefined8 **)psVar7;
     if (puVar1 == (undefined8 *)0x0) {
       return;
     }
@@ -627,53 +629,53 @@ G_SaveField_WriteFieldCommon
     uStack_270 = puVar1[9];
     uStack_268 = puVar1[10];
     uStack_260 = puVar1[0xb];
-    uVar4 = MemFile_GetUsedSize(param_3);
-    ProfMem_Begin("animscripted",uVar4);
-    iVar10 = 0x60;
-    psVar8 = animscriptedFields;
+    uVar3 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("animscripted",uVar3);
+    iVar8 = 0x60;
+    psVar6 = animscriptedFields;
 LAB_141379891:
-    (*param_4)(psVar8,*(uchar **)psVar9,auStack_2b8,iVar10,param_3);
+    (*writeStructCallback)(psVar6,*(uchar **)psVar7,auStack_2b8,iVar8,memFile);
     break;
   case 0xe:
-    uVar3 = GSave::GetWeaponNameSize();
-    auStack_2b8._0_8_ = *(undefined8 *)psVar9;
-    auStack_2b8._8_8_ = *(undefined8 *)(psVar9 + 2);
-    auStack_2b8._16_8_ = *(undefined8 *)(psVar9 + 4);
-    auStack_2b8._24_8_ = *(undefined8 *)(psVar9 + 6);
-    auStack_2b8._32_8_ = *(undefined8 *)(psVar9 + 8);
-    auStack_2b8._40_8_ = *(undefined8 *)(psVar9 + 10);
-    auStack_2b8._48_8_ = *(undefined8 *)(psVar9 + 0xc);
-    auStack_2b8._56_4_ = psVar9[0xe];
-    if ((short)*psVar9 != 0) {
-      pcVar7 = BG_GetWeaponName((Weapon *)auStack_2b8,acStack_238,0x200);
-      G_SaveField_WriteCStyleString(pcVar7,uVar3,param_3);
+    uVar2 = GSave::GetWeaponNameSize();
+    auStack_2b8._0_8_ = *(undefined8 *)psVar7;
+    auStack_2b8._8_8_ = *(undefined8 *)(psVar7 + 2);
+    auStack_2b8._16_8_ = *(undefined8 *)(psVar7 + 4);
+    auStack_2b8._24_8_ = *(undefined8 *)(psVar7 + 6);
+    auStack_2b8._32_8_ = *(undefined8 *)(psVar7 + 8);
+    auStack_2b8._40_8_ = *(undefined8 *)(psVar7 + 10);
+    auStack_2b8._48_8_ = *(undefined8 *)(psVar7 + 0xc);
+    auStack_2b8._56_4_ = psVar7[0xe];
+    if ((short)*psVar7 != 0) {
+      pcVar5 = BG_GetWeaponName((Weapon *)auStack_2b8,acStack_238,0x200);
+      G_SaveField_WriteCStyleString(pcVar5,uVar2,memFile);
       return;
     }
-    G_SaveField_WriteCStyleString("",uVar3,param_3);
+    G_SaveField_WriteCStyleString("",uVar2,memFile);
     return;
   case 0xf:
-    if (*psVar9 == 0) {
+    if (*psVar7 == 0) {
       return;
     }
     this = GWeaponMap::GetInstance();
-    pWVar6 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)*psVar9);
-    BG_GetWeaponName(pWVar6,acStack_238,0x200);
-    uVar3 = GSave::GetWeaponNameSize();
-    G_SaveField_WriteCStyleString(acStack_238,uVar3,param_3);
+    pWVar4 = BgWeaponMap::GetWeapon((BgWeaponMap *)this,(BgWeaponHandle)*psVar7);
+    BG_GetWeaponName(pWVar4,acStack_238,0x200);
+    uVar2 = GSave::GetWeaponNameSize();
+    G_SaveField_WriteCStyleString(acStack_238,uVar2,memFile);
     return;
   case 0x10:
-    uVar4 = MemFile_GetUsedSize(param_3);
-    ProfMem_Begin("weapon",uVar4);
-    if (*psVar9 != 0) {
-      psVar5 = ScriptContext_Server();
-      pWVar6 = GScr_Weapon_GetWeapon(psVar5,*psVar9);
-      bVar2 = GScr_Weapon_IsAlternate(psVar5,*psVar9);
-      pcVar7 = BG_GetWeaponNameComplete(pWVar6,bVar2,acStack_238,0x200);
-      MemFile_WriteCString(param_3,pcVar7);
+    uVar3 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("weapon",uVar3);
+    if (*psVar7 != 0) {
+      scrContext = ScriptContext_Server();
+      pWVar4 = GScr_Weapon_GetWeapon(scrContext,*psVar7);
+      isAlternate = GScr_Weapon_IsAlternate(scrContext,*psVar7);
+      pcVar5 = BG_GetWeaponNameComplete(pWVar4,isAlternate,acStack_238,0x200);
+      MemFile_WriteCString(memFile,pcVar5);
     }
   }
-  uVar4 = MemFile_GetUsedSize(param_3);
-  ProfMem_End(uVar4);
+  uVar3 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar3);
 switchD_141379677_caseD_2:
   return;
 }
@@ -727,30 +729,30 @@ switchD_141379677_caseD_2:
 
 char * __cdecl
 G_SaveField_ReadFieldCommon
-          (saveField_t *param_1,uchar *param_2,SaveGame *param_3,
-          _func___cdecl_void_saveField_t_ptr_uchar_ptr_int_SaveGame_ptr *param_4)
+          (saveField_t *field,uchar *base,SaveGame *save,
+          _func___cdecl_void_saveField_t_ptr_uchar_ptr_int_SaveGame_ptr *readStructCallback)
 
 {
   char *pcVar1;
   char cVar2;
   scr_string_t sVar3;
   uint uVar4;
-  scr_weapon_t sVar5;
+  scr_weapon_t weap;
   GWeaponMap *this;
-  MemoryFile *pMVar6;
-  char *pcVar7;
-  Weapon *pWVar8;
-  scrContext_t *psVar9;
-  ulonglong uVar10;
-  XAnim_s *pXVar11;
-  UsableHandleInfo UVar12;
-  char *pcVar13;
-  undefined4 uVar14;
-  longlong lVar15;
+  MemoryFile *pMVar5;
+  char *pcVar6;
+  Weapon *pWVar7;
+  scrContext_t *psVar8;
+  ulonglong uVar9;
+  XAnim_s *anims;
+  UsableHandleInfo UVar10;
+  char *pcVar11;
+  undefined4 uVar12;
+  longlong lVar13;
   UsableHandle *this_00;
-  bool bVar16;
-  undefined8 uVar17;
-  undefined8 uVar18;
+  bool isAlternate;
+  undefined8 uVar14;
+  undefined8 uVar15;
   undefined1 auStackY_5d8 [32];
   Weapon WStack_590;
   Weapon WStack_550;
@@ -768,33 +770,33 @@ G_SaveField_ReadFieldCommon
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_5d8;
-  if (param_1 == (saveField_t *)0x0) {
+  if (field == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,"( field )","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (base == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"( base )","%s");
   }
-  if (param_3 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_4 == (_func___cdecl_void_saveField_t_ptr_uchar_ptr_int_SaveGame_ptr *)0x0) {
+  if (readStructCallback == (_func___cdecl_void_saveField_t_ptr_uchar_ptr_int_SaveGame_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,"( readStructCallback )","%s");
   }
-  this_00 = (UsableHandle *)(param_2 + param_1->ofs);
-  switch(param_1->type) {
+  this_00 = (UsableHandle *)(base + field->ofs);
+  switch(field->type) {
   case 1:
     if ((this_00->m_info).number != 0) {
-      pMVar6 = SaveMemory_GetMemoryFile(param_3);
-      pcVar7 = MemFile_ReadCString(pMVar6);
-      sVar3 = SL_GetString(pcVar7,0);
+      pMVar5 = SaveMemory_GetMemoryFile(save);
+      pcVar6 = MemFile_ReadCString(pMVar5);
+      sVar3 = SL_GetString(pcVar6,0);
       (this_00->m_info).number = sVar3;
     }
     break;
@@ -802,8 +804,8 @@ G_SaveField_ReadFieldCommon
     uVar4 = (this_00->m_info).number;
     if (0x800 < uVar4) {
 LAB_141378bda:
-      pcVar7 = va("entity out of range (%i)");
-      return pcVar7;
+      pcVar6 = va("entity out of range (%i)");
+      return pcVar6;
     }
     if (uVar4 == 0) {
       (this_00->m_info).number = 0;
@@ -828,8 +830,8 @@ LAB_141378bda:
   case 5:
     uVar4 = (this_00->m_info).number;
     if ((level.maxclients < (int)uVar4) || ((int)uVar4 < 0)) {
-      pcVar7 = va("client out of range (%i)");
-      return pcVar7;
+      pcVar6 = va("client out of range (%i)");
+      return pcVar6;
     }
     if (uVar4 == 0) {
       (this_00->m_info).number = 0;
@@ -843,8 +845,8 @@ LAB_141378bda:
   case 6:
     uVar4 = (this_00->m_info).number;
     if (0x80 < uVar4) {
-      pcVar7 = va("vehicle out of range (%i)");
-      return pcVar7;
+      pcVar6 = va("vehicle out of range (%i)");
+      return pcVar6;
     }
     if (uVar4 == 0) {
       (this_00->m_info).number = 0;
@@ -856,16 +858,16 @@ LAB_141378bda:
     }
     break;
   case 7:
-    psVar9 = ScriptContext_Server();
-    uVar4 = Scr_ConvertThreadFromLoad(psVar9,(this_00->m_info).number);
+    psVar8 = ScriptContext_Server();
+    uVar4 = Scr_ConvertThreadFromLoad(psVar8,(this_00->m_info).number);
     (this_00->m_info).number = uVar4;
     break;
   case 8:
     uVar4 = (this_00->m_info).number;
     if (((int)level.maxSentients < (int)uVar4) || ((int)uVar4 < 0)) {
 LAB_141378d09:
-      pcVar7 = va("sentient out of range (%i)");
-      return pcVar7;
+      pcVar6 = va("sentient out of range (%i)");
+      return pcVar6;
     }
     if (uVar4 == 0) {
       (this_00->m_info).number = 0;
@@ -885,8 +887,8 @@ LAB_141378d09:
     }
     break;
   case 10:
-    UVar12 = (UsableHandleInfo)Path_LoadNode((ushort)(this_00->m_info).number);
-    this_00->m_info = UVar12;
+    UVar10 = (UsableHandleInfo)Path_LoadNode((ushort)(this_00->m_info).number);
+    this_00->m_info = UVar10;
     break;
   case 0xb:
     uVar4 = (this_00->m_info).number;
@@ -896,34 +898,34 @@ LAB_141378d09:
       *(undefined2 *)&(this_00->m_info).field_0x6 = 0;
     }
     else {
-      psVar9 = ScriptContext_Server();
-      pXVar11 = Scr_GetAnims(psVar9,uVar4);
-      if (pXVar11 == (XAnim_s *)0x0) {
+      psVar8 = ScriptContext_Server();
+      anims = Scr_GetAnims(psVar8,uVar4);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x28d,
                            ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      UVar12 = (UsableHandleInfo)Com_XAnimCreateSmallTree(pXVar11,SERVER);
-      this_00->m_info = UVar12;
+      UVar10 = (UsableHandleInfo)Com_XAnimCreateSmallTree(anims,SERVER);
+      this_00->m_info = UVar10;
     }
     break;
   case 0xc:
     if ((this_00->m_info).number != 0) {
-      UVar12 = (UsableHandleInfo)G_AllocTagInfoMem();
-      this_00->m_info = UVar12;
-      (*param_4)(tagInfoFields,(uchar *)UVar12,0x80,param_3);
+      UVar10 = (UsableHandleInfo)G_AllocTagInfoMem();
+      this_00->m_info = UVar10;
+      (*readStructCallback)(tagInfoFields,(uchar *)UVar10,0x80,save);
     }
     break;
   case 0xd:
     if ((this_00->m_info).number != 0) {
-      UVar12 = (UsableHandleInfo)MT_Alloc(0x60,0x12);
-      this_00->m_info = UVar12;
-      (*param_4)(animscriptedFields,(uchar *)UVar12,0x60,param_3);
+      UVar10 = (UsableHandleInfo)MT_Alloc(0x60,0x12);
+      this_00->m_info = UVar10;
+      (*readStructCallback)(animscriptedFields,(uchar *)UVar10,0x60,save);
     }
     break;
   case 0xe:
     uVar4 = GSave::GetWeaponNameSize();
-    uVar14 = 0;
+    uVar12 = 0;
     UStack_4d0 = (UsableHandleInfo)0;
     uStack_4c8._0_2_ = 0;
     uStack_4c8._2_2_ = 0;
@@ -939,76 +941,76 @@ LAB_141378d09:
     auStack_4c0[6] = '\0';
     auStack_4c0[7] = '\0';
     UStack_4b8 = (UsableHandleInfo)0;
-    pMVar6 = SaveMemory_GetMemoryFile(param_3);
-    G_SaveField_ReadCStyleString(acStack_448,uVar4,pMVar6);
+    pMVar5 = SaveMemory_GetMemoryFile(save);
+    G_SaveField_ReadCStyleString(acStack_448,uVar4,pMVar5);
     if (acStack_448[0] == '\0') {
-      uVar17._0_1_ = '\0';
-      uVar17._1_1_ = '\0';
-      uVar17._2_1_ = '\0';
-      uVar17._3_1_ = '\0';
-      uVar17._4_1_ = '\0';
-      uVar17._5_1_ = '\0';
-      uVar17._6_1_ = '\0';
-      uVar17._7_1_ = '\0';
-      uVar18._0_1_ = '\0';
-      uVar18._1_1_ = '\0';
-      uVar18._2_1_ = '\0';
-      uVar18._3_1_ = '\0';
-      uVar18._4_1_ = '\0';
-      uVar18._5_1_ = '\0';
-      uVar18._6_1_ = '\0';
-      uVar18._7_1_ = '\0';
-      UVar12.number = 0;
-      UVar12.infoIndex = 0;
-      UVar12._6_2_ = 0;
+      uVar14._0_1_ = '\0';
+      uVar14._1_1_ = '\0';
+      uVar14._2_1_ = '\0';
+      uVar14._3_1_ = '\0';
+      uVar14._4_1_ = '\0';
+      uVar14._5_1_ = '\0';
+      uVar14._6_1_ = '\0';
+      uVar14._7_1_ = '\0';
+      uVar15._0_1_ = '\0';
+      uVar15._1_1_ = '\0';
+      uVar15._2_1_ = '\0';
+      uVar15._3_1_ = '\0';
+      uVar15._4_1_ = '\0';
+      uVar15._5_1_ = '\0';
+      uVar15._6_1_ = '\0';
+      uVar15._7_1_ = '\0';
+      UVar10.number = 0;
+      UVar10.infoIndex = 0;
+      UVar10._6_2_ = 0;
     }
     else {
-      pWVar8 = G_Weapon_GetWeaponForName(&WStack_590,acStack_448);
-      UStack_4d0 = *(UsableHandleInfo *)pWVar8;
-      uStack_4c8 = *(undefined8 *)(pWVar8->stickerIndices + 3);
-      auStack_4c0 = *(uchar (*) [8])(pWVar8->weaponAttachments + 2);
-      UStack_4b8 = *(UsableHandleInfo *)(pWVar8->weaponAttachments + 10);
-      uVar17 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
-      uVar18 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
-      UVar12 = *(UsableHandleInfo *)(pWVar8->attachmentVariationIndices + 0x15);
-      uVar14._0_1_ = pWVar8->weaponCamo;
-      uVar14._1_1_ = pWVar8->weaponLootId;
-      uVar14._2_1_ = pWVar8->scopeVariation;
-      uVar14._3_1_ = pWVar8->visualAttachmentHighAddr;
+      pWVar7 = G_Weapon_GetWeaponForName(&WStack_590,acStack_448);
+      UStack_4d0 = *(UsableHandleInfo *)pWVar7;
+      uStack_4c8 = *(undefined8 *)(pWVar7->stickerIndices + 3);
+      auStack_4c0 = *(uchar (*) [8])(pWVar7->weaponAttachments + 2);
+      UStack_4b8 = *(UsableHandleInfo *)(pWVar7->weaponAttachments + 10);
+      uVar14 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
+      uVar15 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
+      UVar10 = *(UsableHandleInfo *)(pWVar7->attachmentVariationIndices + 0x15);
+      uVar12._0_1_ = pWVar7->weaponCamo;
+      uVar12._1_1_ = pWVar7->weaponLootId;
+      uVar12._2_1_ = pWVar7->scopeVariation;
+      uVar12._3_1_ = pWVar7->visualAttachmentHighAddr;
     }
     this_00->m_info = UStack_4d0;
     *(undefined8 *)&this_00->m_useClass = uStack_4c8;
     *(uchar (*) [8])&this_00[1].m_info.infoIndex = auStack_4c0;
     this_00[2].m_info = UStack_4b8;
-    *(undefined8 *)&this_00[2].m_useClass = uVar17;
-    *(undefined8 *)&this_00[3].m_info.infoIndex = uVar18;
-    this_00[4].m_info = UVar12;
-    this_00[4].m_useClass = (char)uVar14;
-    this_00[4].m_useData = (char)((uint)uVar14 >> 8);
-    *(short *)&this_00[4].field_0xa = (short)((uint)uVar14 >> 0x10);
+    *(undefined8 *)&this_00[2].m_useClass = uVar14;
+    *(undefined8 *)&this_00[3].m_info.infoIndex = uVar15;
+    this_00[4].m_info = UVar10;
+    this_00[4].m_useClass = (char)uVar12;
+    this_00[4].m_useData = (char)((uint)uVar12 >> 8);
+    *(short *)&this_00[4].field_0xa = (short)((uint)uVar12 >> 0x10);
     break;
   case 0xf:
     if ((this_00->m_info).number != 0) {
       uVar4 = GSave::GetWeaponNameSize();
       (this_00->m_info).number = 0;
-      pMVar6 = SaveMemory_GetMemoryFile(param_3);
-      G_SaveField_ReadCStyleString(acStack_248,uVar4,pMVar6);
+      pMVar5 = SaveMemory_GetMemoryFile(save);
+      G_SaveField_ReadCStyleString(acStack_248,uVar4,pMVar5);
       if (acStack_248[0] != '\0') {
-        pWVar8 = G_Weapon_GetWeaponForName(&WStack_550,acStack_248);
-        UStack_4d0.number._0_2_ = pWVar8->weaponIdx;
-        UStack_4d0.number._2_2_ = pWVar8->stickerIndices[0];
-        UStack_4d0.infoIndex = pWVar8->stickerIndices[1];
-        UStack_4d0._6_2_ = pWVar8->stickerIndices[2];
-        uStack_4c8 = *(undefined8 *)(pWVar8->stickerIndices + 3);
-        auStack_4c0 = *(uchar (*) [8])(pWVar8->weaponAttachments + 2);
-        UStack_4b8 = *(UsableHandleInfo *)(pWVar8->weaponAttachments + 10);
-        auStack_4b0 = *(uchar (*) [8])(pWVar8->attachmentVariationIndices + 5);
-        auStack_4a8 = *(uchar (*) [8])(pWVar8->attachmentVariationIndices + 0xd);
-        auStack_4a0._0_8_ = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-        auStack_4a0[8] = pWVar8->weaponCamo;
-        auStack_4a0[9] = pWVar8->weaponLootId;
-        auStack_4a0[10] = pWVar8->scopeVariation;
-        auStack_4a0[0xb] = pWVar8->visualAttachmentHighAddr;
+        pWVar7 = G_Weapon_GetWeaponForName(&WStack_550,acStack_248);
+        UStack_4d0.number._0_2_ = pWVar7->weaponIdx;
+        UStack_4d0.number._2_2_ = pWVar7->stickerIndices[0];
+        UStack_4d0.infoIndex = pWVar7->stickerIndices[1];
+        UStack_4d0._6_2_ = pWVar7->stickerIndices[2];
+        uStack_4c8 = *(undefined8 *)(pWVar7->stickerIndices + 3);
+        auStack_4c0 = *(uchar (*) [8])(pWVar7->weaponAttachments + 2);
+        UStack_4b8 = *(UsableHandleInfo *)(pWVar7->weaponAttachments + 10);
+        auStack_4b0 = *(uchar (*) [8])(pWVar7->attachmentVariationIndices + 5);
+        auStack_4a8 = *(uchar (*) [8])(pWVar7->attachmentVariationIndices + 0xd);
+        auStack_4a0._0_8_ = *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+        auStack_4a0[8] = pWVar7->weaponCamo;
+        auStack_4a0[9] = pWVar7->weaponLootId;
+        auStack_4a0[10] = pWVar7->scopeVariation;
+        auStack_4a0[0xb] = pWVar7->visualAttachmentHighAddr;
         this = GWeaponMap::GetInstance();
         GWeaponMap::SetWeapon(this,(BgWeaponHandle *)this_00,(Weapon *)&UStack_4d0);
       }
@@ -1016,64 +1018,64 @@ LAB_141378d09:
     break;
   case 0x10:
     if ((this_00->m_info).number != 0) {
-      pMVar6 = SaveMemory_GetMemoryFile(param_3);
-      pcVar7 = MemFile_ReadCString(pMVar6);
-      pWVar8 = G_Weapon_GetWeaponForName(&WStack_510,pcVar7);
-      WStack_490.weaponIdx = pWVar8->weaponIdx;
-      WStack_490.stickerIndices[0] = pWVar8->stickerIndices[0];
-      WStack_490.stickerIndices[1] = pWVar8->stickerIndices[1];
-      WStack_490.stickerIndices[2] = pWVar8->stickerIndices[2];
-      WStack_490._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
-      WStack_490.weaponAttachments._2_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-      WStack_490._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
+      pMVar5 = SaveMemory_GetMemoryFile(save);
+      pcVar6 = MemFile_ReadCString(pMVar5);
+      pWVar7 = G_Weapon_GetWeaponForName(&WStack_510,pcVar6);
+      WStack_490.weaponIdx = pWVar7->weaponIdx;
+      WStack_490.stickerIndices[0] = pWVar7->stickerIndices[0];
+      WStack_490.stickerIndices[1] = pWVar7->stickerIndices[1];
+      WStack_490.stickerIndices[2] = pWVar7->stickerIndices[2];
+      WStack_490._8_8_ = *(undefined8 *)(pWVar7->stickerIndices + 3);
+      WStack_490.weaponAttachments._2_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 2);
+      WStack_490._24_8_ = *(undefined8 *)(pWVar7->weaponAttachments + 10);
       WStack_490.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
       WStack_490.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
       WStack_490.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-      WStack_490.weaponCamo = pWVar8->weaponCamo;
-      WStack_490.weaponLootId = pWVar8->weaponLootId;
-      WStack_490.scopeVariation = pWVar8->scopeVariation;
-      WStack_490.visualAttachmentHighAddr = pWVar8->visualAttachmentHighAddr;
-      psVar9 = ScriptContext_Server();
-      if (pcVar7 == (char *)0x0) {
+           *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+      WStack_490.weaponCamo = pWVar7->weaponCamo;
+      WStack_490.weaponLootId = pWVar7->weaponLootId;
+      WStack_490.scopeVariation = pWVar7->scopeVariation;
+      WStack_490.visualAttachmentHighAddr = pWVar7->visualAttachmentHighAddr;
+      psVar8 = ScriptContext_Server();
+      if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x472,
                            ASSERT_TYPE_ASSERT,"(weaponName)","%s");
       }
-      pcVar13 = "none";
-      if (pcVar7 == (char *)0x0) {
+      pcVar11 = "none";
+      if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar15 = 4;
+      lVar13 = 4;
       while( true ) {
-        pcVar1 = pcVar7 + -0x143ca0618 + (longlong)pcVar13;
-        cVar2 = *pcVar13;
-        pcVar13 = pcVar13 + 1;
-        if (lVar15 == 0) goto LAB_141378b3f;
+        pcVar1 = pcVar6 + -0x143ca0618 + (longlong)pcVar11;
+        cVar2 = *pcVar11;
+        pcVar11 = pcVar11 + 1;
+        if (lVar13 == 0) goto LAB_141378b3f;
         if (*pcVar1 != cVar2) break;
-        lVar15 = lVar15 + -1;
+        lVar13 = lVar13 + -1;
         if (*pcVar1 == '\0') goto LAB_141378b3f;
       }
-      uVar10 = 0xffffffffffffffff;
+      uVar9 = 0xffffffffffffffff;
       do {
-        uVar10 = uVar10 + 1;
-      } while (pcVar7[uVar10] != '\0');
-      if ((((uVar10 < 5) || (*pcVar7 != 'a')) || (pcVar7[1] != 'l')) ||
-         ((pcVar7[2] != 't' || (pcVar7[3] != '_')))) {
+        uVar9 = uVar9 + 1;
+      } while (pcVar6[uVar9] != '\0');
+      if ((((uVar9 < 5) || (*pcVar6 != 'a')) || (pcVar6[1] != 'l')) ||
+         ((pcVar6[2] != 't' || (pcVar6[3] != '_')))) {
 LAB_141378b3f:
-        bVar16 = false;
+        isAlternate = false;
       }
       else {
-        bVar16 = true;
+        isAlternate = true;
       }
-      sVar5 = GScr_Weapon_Create(psVar9,&WStack_490,bVar16);
-      (this_00->m_info).number = sVar5;
-      if (sVar5 != 0) {
-        GScr_Weapon_AddReference(psVar9,sVar5);
+      weap = GScr_Weapon_Create(psVar8,&WStack_490,isAlternate);
+      (this_00->m_info).number = weap;
+      if (weap != 0) {
+        GScr_Weapon_AddReference(psVar8,weap);
         return (char *)0x0;
       }
       return "Invalid weapon read from save file";
@@ -1092,18 +1094,18 @@ LAB_141378b3f:
 
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
-void __cdecl G_SaveField_ClearFieldCommon(saveField_t *param_1,uchar *param_2)
+void __cdecl G_SaveField_ClearFieldCommon(saveField_t *field,uchar *base)
 
 {
   UsableHandle *this;
   
-  if (param_1 == (saveField_t *)0x0) {
+  if (field == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x2b0,
                        ASSERT_TYPE_ASSERT,"( field )","%s");
   }
-  this = (UsableHandle *)(param_2 + param_1->ofs);
-  switch(param_1->type) {
+  this = (UsableHandle *)(base + field->ofs);
+  switch(field->type) {
   case 1:
     *(undefined2 *)&(this->m_info).number = 0;
     return;
@@ -1137,31 +1139,31 @@ void __cdecl G_SaveField_ClearFieldCommon(saveField_t *param_1,uchar *param_2)
 
 void __cdecl
 G_SaveField_WriteStruct
-          (saveField_t *param_1,uchar *param_2,uchar *param_3,int param_4,MemoryFile *param_5)
+          (saveField_t *fields,uchar *original,uchar *dest,int destSize,MemoryFile *memFile)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
-  ulong64 uVar3;
+  saveField_t *field;
+  ulong64 uVar2;
   
-  if (param_5 != (MemoryFile *)0x0) {
-    uVar1 = param_1->type;
-    psVar2 = param_1;
+  if (memFile != (MemoryFile *)0x0) {
+    uVar1 = fields->type;
+    field = fields;
     while (uVar1 != 0) {
-      G_SaveField_WriteFixupFieldCommon(psVar2,param_3,param_2);
-      uVar1 = psVar2[1].type;
-      psVar2 = psVar2 + 1;
+      G_SaveField_WriteFixupFieldCommon(field,dest,original);
+      uVar1 = field[1].type;
+      field = field + 1;
     }
-    uVar3 = MemFile_GetUsedSize(param_5);
-    ProfMem_Begin("writestruct struct",uVar3);
-    MemFile_WriteData(param_5,(longlong)param_4,param_3);
-    uVar3 = MemFile_GetUsedSize(param_5);
-    ProfMem_End(uVar3);
-    uVar1 = param_1->type;
+    uVar2 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("writestruct struct",uVar2);
+    MemFile_WriteData(memFile,(longlong)destSize,dest);
+    uVar2 = MemFile_GetUsedSize(memFile);
+    ProfMem_End(uVar2);
+    uVar1 = fields->type;
     while (uVar1 != 0) {
-      G_SaveField_WriteFieldCommon(param_1,param_2,param_5,G_SaveField_WriteStruct);
-      uVar1 = param_1[1].type;
-      param_1 = param_1 + 1;
+      G_SaveField_WriteFieldCommon(fields,original,memFile,G_SaveField_WriteStruct);
+      uVar1 = fields[1].type;
+      fields = fields + 1;
     }
     return;
   }
@@ -1175,8 +1177,7 @@ G_SaveField_WriteStruct
 
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
-void __cdecl
-G_SaveField_ReadStruct(saveField_t *param_1,uchar *param_2,int param_3,SaveGame *param_4)
+void __cdecl G_SaveField_ReadStruct(saveField_t *fields,uchar *dest,int tempsize,SaveGame *save)
 
 {
   uint uVar1;
@@ -1184,21 +1185,21 @@ G_SaveField_ReadStruct(saveField_t *param_1,uchar *param_2,int param_3,SaveGame 
   char *pcVar3;
   UsableHandle *this;
   
-  if (param_1 == (saveField_t *)0x0) {
+  if (fields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x2f4,
                        ASSERT_TYPE_ASSERT,"( fields )","%s");
   }
-  if (param_2 != (uchar *)0x0) {
-    if (param_4 != (SaveGame *)0x0) {
-      SaveMemory_LoadRead(param_2,param_3,param_4);
-      uVar1 = param_1->type;
+  if (dest != (uchar *)0x0) {
+    if (save != (SaveGame *)0x0) {
+      SaveMemory_LoadRead(dest,tempsize,save);
+      uVar1 = fields->type;
       while (uVar1 != 0) {
-        pcVar3 = G_SaveField_ReadFieldCommon(param_1,param_2,param_4,G_SaveField_ReadStruct);
+        pcVar3 = G_SaveField_ReadFieldCommon(fields,dest,save,G_SaveField_ReadStruct);
         if (pcVar3 != (char *)0x0) {
-          uVar1 = param_1->type;
+          uVar1 = fields->type;
           while (uVar1 != 0) {
-            this = (UsableHandle *)(param_2 + param_1->ofs);
+            this = (UsableHandle *)(dest + fields->ofs);
             switch(uVar1) {
             case 1:
               *(undefined2 *)&(this->m_info).number = 0;
@@ -1226,14 +1227,14 @@ G_SaveField_ReadStruct(saveField_t *param_1,uchar *param_2,int param_3,SaveGame 
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\savefield.cpp",0x2d0,
                                  ASSERT_TYPE_ASSERT,"","unknown field type");
             }
-            psVar2 = param_1 + 1;
-            param_1 = param_1 + 1;
+            psVar2 = fields + 1;
+            fields = fields + 1;
             uVar1 = psVar2->type;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143feff40);
         }
-        uVar1 = param_1[1].type;
-        param_1 = param_1 + 1;
+        uVar1 = fields[1].type;
+        fields = fields + 1;
       }
       return;
     }

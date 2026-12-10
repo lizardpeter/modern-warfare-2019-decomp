@@ -4,8 +4,8 @@
 
 bdObjectStoreGetPublisherObjectsRequest * __thiscall
 bdObjectStoreGetPublisherObjectsRequest::bdObjectStoreGetPublisherObjectsRequest
-          (bdObjectStoreGetPublisherObjectsRequest *this,char *param_1,
-          bdObjectStoreObjectID *param_2,uint param_3)
+          (bdObjectStoreGetPublisherObjectsRequest *this,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   int in_stack_00000028;
@@ -25,7 +25,7 @@ bdObjectStoreGetPublisherObjectsRequest::bdObjectStoreGetPublisherObjectsRequest
    (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -0x4c) =
        &_vftable__for__bdReferencable__;
   bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest(&this->m_request);
-  init(this,param_1,param_2,param_3);
+  init(this,context,objectIDs,objectIDsSize);
   return this;
 }
 
@@ -34,8 +34,8 @@ bdObjectStoreGetPublisherObjectsRequest::bdObjectStoreGetPublisherObjectsRequest
 
 bdObjectStoreGetPublisherObjectsRequest * __thiscall
 bdObjectStoreGetPublisherObjectsRequest::bdObjectStoreGetPublisherObjectsRequest
-          (bdObjectStoreGetPublisherObjectsRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObjectID *param_3,uint param_4)
+          (bdObjectStoreGetPublisherObjectsRequest *this,char *client,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   int in_stack_00000030;
@@ -55,7 +55,7 @@ bdObjectStoreGetPublisherObjectsRequest::bdObjectStoreGetPublisherObjectsRequest
    (longlong)*(int *)(*(longlong *)&this->field_0x28 + 4) + -0x4c) =
        &_vftable__for__bdReferencable__;
   bdObjectStoreGetPublisherObjectRequest::bdObjectStoreGetPublisherObjectRequest(&this->m_request);
-  init(this,param_2,param_3,param_4);
+  init(this,context,objectIDs,objectIDsSize);
   return this;
 }
 
@@ -110,8 +110,8 @@ bdObjectStoreGetPublisherObjectsRequest::reset(bdObjectStoreGetPublisherObjectsR
 
 void __thiscall
 bdObjectStoreGetPublisherObjectsRequest::init
-          (bdObjectStoreGetPublisherObjectsRequest *this,char *param_1,
-          bdObjectStoreObjectID *param_2,uint param_3)
+          (bdObjectStoreGetPublisherObjectsRequest *this,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
   bdObjectStoreObjectIDOwnerType bVar1;
@@ -120,16 +120,16 @@ bdObjectStoreGetPublisherObjectsRequest::init
   bdObjectStoreObjectID *this_00;
   
   bdObjectStoreGetPublisherObjectRequest::reset(&this->m_request);
-  bdObjectStoreGetPublisherObjectRequest::setContext(&this->m_request,param_1);
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  bdHandleAssert(param_3 - 1 < 0x32,
+  bdObjectStoreGetPublisherObjectRequest::setContext(&this->m_request,context);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  bdHandleAssert(objectIDsSize - 1 < 0x32,
                  "objectIDsSize > 0 && objectIDsSize <= BD_OBJECTSTORE_MAX_OBJECT_IDS_PER_REQUEST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstoregetpublisherobjectsrequest.cpp"
                  ,"bdObjectStoreGetPublisherObjectsRequest::init",0x35,
                  "Size of objectIDs should be > 0 and < %d");
   uVar2 = 0;
-  this_00 = param_2;
-  if (param_3 != 0) {
+  this_00 = objectIDs;
+  if (objectIDsSize != 0) {
     do {
       bVar1 = bdObjectStoreObjectID::getOwnerType(this_00);
       bdHandleAssert((int)CONCAT71(extraout_var,bVar1) == 1,
@@ -140,10 +140,10 @@ bdObjectStoreGetPublisherObjectsRequest::init
                     );
       uVar2 = uVar2 + 1;
       this_00 = this_00 + 1;
-    } while (uVar2 < param_3);
+    } while (uVar2 < objectIDsSize);
   }
-  this->m_objectIDsSize = param_3;
-  this->m_objectIDs = param_2;
+  this->m_objectIDsSize = objectIDsSize;
+  this->m_objectIDs = objectIDs;
   return;
 }
 
@@ -152,11 +152,11 @@ bdObjectStoreGetPublisherObjectsRequest::init
 
 void __thiscall
 bdObjectStoreGetPublisherObjectsRequest::init
-          (bdObjectStoreGetPublisherObjectsRequest *this,char *param_1,char *param_2,
-          bdObjectStoreObjectID *param_3,uint param_4)
+          (bdObjectStoreGetPublisherObjectsRequest *this,char *client,char *context,
+          bdObjectStoreObjectID *objectIDs,uint objectIDsSize)
 
 {
-  init(this,param_2,param_3,param_4);
+  init(this,context,objectIDs,objectIDsSize);
   return;
 }
 
@@ -165,12 +165,12 @@ bdObjectStoreGetPublisherObjectsRequest::init
 
 void __thiscall
 bdObjectStoreGetPublisherObjectsRequest::setEnvironment
-          (bdObjectStoreGetPublisherObjectsRequest *this,bdEnvironment param_1)
+          (bdObjectStoreGetPublisherObjectsRequest *this,bdEnvironment environment)
 
 {
   undefined3 in_register_00000011;
   
-  *(uint *)&this->field_0x8 = CONCAT31(in_register_00000011,param_1);
+  *(uint *)&this->field_0x8 = CONCAT31(in_register_00000011,environment);
   return;
 }
 
@@ -200,12 +200,12 @@ bdObjectStoreGetPublisherObjectsRequest::getObjectIDsSize
 
 void __thiscall
 bdObjectStoreGetPublisherObjectsRequest::setObjectIDForRequest
-          (bdObjectStoreGetPublisherObjectsRequest *this,uint param_1)
+          (bdObjectStoreGetPublisherObjectsRequest *this,uint objectIDIndex)
 
 {
-  if (param_1 < this->m_objectIDsSize) {
+  if (objectIDIndex < this->m_objectIDsSize) {
     bdObjectStoreGetPublisherObjectRequest::setObjectID
-              (&this->m_request,this->m_objectIDs + param_1);
+              (&this->m_request,this->m_objectIDs + objectIDIndex);
     return;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdObjectStore/bdObjectStoreGetPublisherObjectsRequest",
@@ -220,7 +220,7 @@ bdObjectStoreGetPublisherObjectsRequest::setObjectIDForRequest
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectsRequest::deserialize
-          (bdObjectStoreGetPublisherObjectsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetPublisherObjectsRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -240,12 +240,12 @@ bdObjectStoreGetPublisherObjectsRequest::deserialize
 
 bool __thiscall
 bdObjectStoreGetPublisherObjectsRequest::serializeWithLobbyService
-          (bdObjectStoreGetPublisherObjectsRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreGetPublisherObjectsRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *client;
   undefined1 auStackY_14f8 [32];
   undefined1 local_14b8 [4216];
   bdReferencable local_440;
@@ -255,14 +255,14 @@ bdObjectStoreGetPublisherObjectsRequest::serializeWithLobbyService
   
   uStack_20 = 0x143695b8e;
   local_28 = __security_cookie ^ (ulonglong)auStackY_14f8;
-  pcVar2 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,param_2);
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,lobbyService);
   bdObjectStoreRequestBase::buildVectorizedPublisherObjectMetadataURL
-            ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,local_428,0x400,pcVar2,
+            ((bdObjectStoreRequestBase *)&this[-1].m_request.field_0xa0,local_428,0x400,client,
              &this[-1].m_request.field_0xac,"contentURL");
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,"GET",0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,"GET",0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,local_428,0x400);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,local_428,0x400);
     if (!bVar1) goto LAB_143695c35;
     bVar1 = true;
   }
@@ -278,7 +278,7 @@ LAB_143695c35:
                        *(bdObjectStoreObjectID **)&this->field_0x10,*(uint *)&this->field_0x18);
     if (bVar1) {
       bVar1 = bdStructBufferSerializer::writeObject
-                        (param_1,4,(bdStructBufferSerializable *)local_14b8);
+                        (serializer,4,(bdStructBufferSerializable *)local_14b8);
       if (bVar1) {
         bVar1 = true;
         goto LAB_143695c81;

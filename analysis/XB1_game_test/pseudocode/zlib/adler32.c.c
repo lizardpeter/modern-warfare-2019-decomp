@@ -2,7 +2,7 @@
 
 // 1437CFE20  adler32  (zlib/adler32.c:72)
 
-ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
+ulong __cdecl adler32(ulong adler,uchar *buf,uint len)
 
 {
   byte *pbVar1;
@@ -28,10 +28,10 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
   uint uVar21;
   ulonglong uVar22;
   
-  uVar21 = param_1 >> 0x10;
-  uVar3 = param_1 & 0xffff;
-  if (param_3 == 1) {
-    uVar19 = (uint)*param_2 + (param_1 & 0xffff);
+  uVar21 = adler >> 0x10;
+  uVar3 = adler & 0xffff;
+  if (len == 1) {
+    uVar19 = (uint)*buf + (adler & 0xffff);
     uVar3 = uVar19 - 0xfff1;
     if (uVar19 < 0xfff1) {
       uVar3 = uVar19;
@@ -43,31 +43,31 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
     }
     return uVar19 << 0x10 | uVar3;
   }
-  if (param_2 != (uchar *)0x0) {
-    if (0xf < param_3) {
-      if (0x15af < param_3) {
-        uVar22 = (ulonglong)param_3 / 0x15b0;
+  if (buf != (uchar *)0x0) {
+    if (0xf < len) {
+      if (0x15af < len) {
+        uVar22 = (ulonglong)len / 0x15b0;
         do {
-          param_3 = param_3 - 0x15b0;
+          len = len - 0x15b0;
           iVar20 = 0x15b;
           do {
-            iVar4 = uVar3 + *param_2;
-            iVar5 = iVar4 + (uint)param_2[1];
-            iVar6 = iVar5 + (uint)param_2[2];
-            iVar7 = iVar6 + (uint)param_2[3];
-            iVar8 = iVar7 + (uint)param_2[4];
-            iVar9 = iVar8 + (uint)param_2[5];
-            iVar10 = iVar9 + (uint)param_2[6];
-            iVar11 = iVar10 + (uint)param_2[7];
-            iVar12 = iVar11 + (uint)param_2[8];
-            iVar13 = iVar12 + (uint)param_2[9];
-            iVar14 = iVar13 + (uint)param_2[10];
-            iVar15 = iVar14 + (uint)param_2[0xb];
-            iVar16 = iVar15 + (uint)param_2[0xc];
-            iVar17 = iVar16 + (uint)param_2[0xd];
-            iVar18 = iVar17 + (uint)param_2[0xe];
-            pbVar1 = param_2 + 0xf;
-            param_2 = param_2 + 0x10;
+            iVar4 = uVar3 + *buf;
+            iVar5 = iVar4 + (uint)buf[1];
+            iVar6 = iVar5 + (uint)buf[2];
+            iVar7 = iVar6 + (uint)buf[3];
+            iVar8 = iVar7 + (uint)buf[4];
+            iVar9 = iVar8 + (uint)buf[5];
+            iVar10 = iVar9 + (uint)buf[6];
+            iVar11 = iVar10 + (uint)buf[7];
+            iVar12 = iVar11 + (uint)buf[8];
+            iVar13 = iVar12 + (uint)buf[9];
+            iVar14 = iVar13 + (uint)buf[10];
+            iVar15 = iVar14 + (uint)buf[0xb];
+            iVar16 = iVar15 + (uint)buf[0xc];
+            iVar17 = iVar16 + (uint)buf[0xd];
+            iVar18 = iVar17 + (uint)buf[0xe];
+            pbVar1 = buf + 0xf;
+            buf = buf + 0x10;
             uVar3 = iVar18 + (uint)*pbVar1;
             uVar21 = uVar21 + iVar4 + iVar5 + iVar6 + iVar7 + iVar8 + iVar9 + iVar10 + iVar11 +
                      iVar12 + iVar13 + iVar14 + iVar15 + iVar16 + iVar17 + iVar18 + uVar3;
@@ -78,37 +78,37 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
           uVar22 = uVar22 - 1;
         } while (uVar22 != 0);
       }
-      if (param_3 != 0) {
-        if (0xf < param_3) {
-          uVar22 = (ulonglong)(param_3 >> 4);
+      if (len != 0) {
+        if (0xf < len) {
+          uVar22 = (ulonglong)(len >> 4);
           do {
-            param_3 = param_3 - 0x10;
-            iVar20 = uVar3 + *param_2;
-            iVar4 = iVar20 + (uint)param_2[1];
-            iVar5 = iVar4 + (uint)param_2[2];
-            iVar6 = iVar5 + (uint)param_2[3];
-            iVar7 = iVar6 + (uint)param_2[4];
-            iVar8 = iVar7 + (uint)param_2[5];
-            iVar9 = iVar8 + (uint)param_2[6];
-            iVar10 = iVar9 + (uint)param_2[7];
-            iVar11 = iVar10 + (uint)param_2[8];
-            iVar12 = iVar11 + (uint)param_2[9];
-            iVar13 = iVar12 + (uint)param_2[10];
-            iVar14 = iVar13 + (uint)param_2[0xb];
-            iVar15 = iVar14 + (uint)param_2[0xc];
-            iVar16 = iVar15 + (uint)param_2[0xd];
-            iVar17 = iVar16 + (uint)param_2[0xe];
-            pbVar1 = param_2 + 0xf;
-            param_2 = param_2 + 0x10;
+            len = len - 0x10;
+            iVar20 = uVar3 + *buf;
+            iVar4 = iVar20 + (uint)buf[1];
+            iVar5 = iVar4 + (uint)buf[2];
+            iVar6 = iVar5 + (uint)buf[3];
+            iVar7 = iVar6 + (uint)buf[4];
+            iVar8 = iVar7 + (uint)buf[5];
+            iVar9 = iVar8 + (uint)buf[6];
+            iVar10 = iVar9 + (uint)buf[7];
+            iVar11 = iVar10 + (uint)buf[8];
+            iVar12 = iVar11 + (uint)buf[9];
+            iVar13 = iVar12 + (uint)buf[10];
+            iVar14 = iVar13 + (uint)buf[0xb];
+            iVar15 = iVar14 + (uint)buf[0xc];
+            iVar16 = iVar15 + (uint)buf[0xd];
+            iVar17 = iVar16 + (uint)buf[0xe];
+            pbVar1 = buf + 0xf;
+            buf = buf + 0x10;
             uVar3 = iVar17 + (uint)*pbVar1;
             uVar21 = uVar21 + iVar20 + iVar4 + iVar5 + iVar6 + iVar7 + iVar8 + iVar9 + iVar10 +
                      iVar11 + iVar12 + iVar13 + iVar14 + iVar15 + iVar16 + iVar17 + uVar3;
             uVar22 = uVar22 - 1;
           } while (uVar22 != 0);
         }
-        for (; param_3 != 0; param_3 = param_3 - 1) {
-          bVar2 = *param_2;
-          param_2 = param_2 + 1;
+        for (; len != 0; len = len - 1) {
+          bVar2 = *buf;
+          buf = buf + 1;
           uVar3 = uVar3 + bVar2;
           uVar21 = uVar21 + uVar3;
         }
@@ -117,9 +117,9 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
       }
       return uVar21 << 0x10 | uVar3;
     }
-    for (; param_3 != 0; param_3 = param_3 - 1) {
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+    for (; len != 0; len = len - 1) {
+      bVar2 = *buf;
+      buf = buf + 1;
       uVar3 = uVar3 + bVar2;
       uVar21 = uVar21 + uVar3;
     }
@@ -135,7 +135,7 @@ ulong __cdecl adler32(ulong param_1,uchar *param_2,uint param_3)
 
 // 1437CFD10  adler32_combine_  (zlib/adler32.c:140)
 
-ulong __cdecl adler32_combine_(ulong param_1,ulong param_2,long64 param_3)
+ulong __cdecl adler32_combine_(ulong adler1,ulong adler2,long64 len2)
 
 {
   uint uVar1;
@@ -145,15 +145,15 @@ ulong __cdecl adler32_combine_(ulong param_1,ulong param_2,long64 param_3)
   uint uVar5;
   int iVar6;
   
-  if (param_3 < 0) {
+  if (len2 < 0) {
     return 0xffffffff;
   }
-  lVar3 = SUB168(SEXT816(-0x7ff87f8f79681d19) * SEXT816(param_3),8) + param_3;
-  iVar4 = (param_2 & 0xffff) + (param_1 & 0xffff);
+  lVar3 = SUB168(SEXT816(-0x7ff87f8f79681d19) * SEXT816(len2),8) + len2;
+  iVar4 = (adler2 & 0xffff) + (adler1 & 0xffff);
   uVar1 = iVar4 + 0xfff0;
-  iVar6 = (int)param_3 + ((int)(lVar3 >> 0xf) - (int)(lVar3 >> 0x3f)) * -0xfff1;
-  uVar5 = (param_1 & 0xffff) * iVar6;
-  iVar6 = (((param_2 >> 0x10) + (param_1 >> 0x10) + (uVar5 / 0xfff1) * -0xfff1) - iVar6) + uVar5;
+  iVar6 = (int)len2 + ((int)(lVar3 >> 0xf) - (int)(lVar3 >> 0x3f)) * -0xfff1;
+  uVar5 = (adler1 & 0xffff) * iVar6;
+  iVar6 = (((adler2 >> 0x10) + (adler1 >> 0x10) + (uVar5 / 0xfff1) * -0xfff1) - iVar6) + uVar5;
   uVar5 = iVar4 - 1;
   if (uVar1 < 0xfff1) {
     uVar5 = uVar1;
@@ -177,19 +177,19 @@ ulong __cdecl adler32_combine_(ulong param_1,ulong param_2,long64 param_3)
 
 // 1437D01A0  adler32_combine  (zlib/adler32.c:166)
 
-ulong __cdecl adler32_combine(ulong param_1,ulong param_2,long param_3)
+ulong __cdecl adler32_combine(ulong adler1,ulong adler2,long len2)
 
 {
   ulong uVar1;
   
-  uVar1 = adler32_combine_(param_1,param_2,(longlong)param_3);
+  uVar1 = adler32_combine_(adler1,adler2,(longlong)len2);
   return uVar1;
 }
 
 
 // 1437CFD00  adler32_combine64  (zlib/adler32.c:171)
 
-ulong __cdecl adler32_combine64(ulong param_1,ulong param_2,long64 param_3)
+ulong __cdecl adler32_combine64(ulong adler1,ulong adler2,long64 len2)
 
 {
   uint uVar1;
@@ -199,15 +199,15 @@ ulong __cdecl adler32_combine64(ulong param_1,ulong param_2,long64 param_3)
   uint uVar5;
   int iVar6;
   
-  if (param_3 < 0) {
+  if (len2 < 0) {
     return 0xffffffff;
   }
-  lVar3 = SUB168(SEXT816(-0x7ff87f8f79681d19) * SEXT816(param_3),8) + param_3;
-  iVar4 = (param_2 & 0xffff) + (param_1 & 0xffff);
+  lVar3 = SUB168(SEXT816(-0x7ff87f8f79681d19) * SEXT816(len2),8) + len2;
+  iVar4 = (adler2 & 0xffff) + (adler1 & 0xffff);
   uVar1 = iVar4 + 0xfff0;
-  iVar6 = (int)param_3 + ((int)(lVar3 >> 0xf) - (int)(lVar3 >> 0x3f)) * -0xfff1;
-  uVar5 = (param_1 & 0xffff) * iVar6;
-  iVar6 = (((param_2 >> 0x10) + (param_1 >> 0x10) + (uVar5 / 0xfff1) * -0xfff1) - iVar6) + uVar5;
+  iVar6 = (int)len2 + ((int)(lVar3 >> 0xf) - (int)(lVar3 >> 0x3f)) * -0xfff1;
+  uVar5 = (adler1 & 0xffff) * iVar6;
+  iVar6 = (((adler2 >> 0x10) + (adler1 >> 0x10) + (uVar5 / 0xfff1) * -0xfff1) - iVar6) + uVar5;
   uVar5 = iVar4 - 1;
   if (uVar1 < 0xfff1) {
     uVar5 = uVar1;

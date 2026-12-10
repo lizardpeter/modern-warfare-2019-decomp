@@ -2,7 +2,7 @@
 
 // 1437BE5E0  mp_div_3  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_div_3.c:21)
 
-int __cdecl mp_div_3(mp_int *param_1,mp_int *param_2,uint *param_3)
+int __cdecl mp_div_3(mp_int *a,mp_int *c,uint *d)
 
 {
   int iVar1;
@@ -12,15 +12,15 @@ int __cdecl mp_div_3(mp_int *param_1,mp_int *param_2,uint *param_3)
   longlong lVar5;
   mp_int local_28;
   
-  iVar1 = mp_init_size(&local_28,param_1->used);
+  iVar1 = mp_init_size(&local_28,a->used);
   if (iVar1 == 0) {
-    local_28.used = param_1->used;
+    local_28.used = a->used;
     uVar2 = 0;
-    local_28.sign = param_1->sign;
+    local_28.sign = a->sign;
     lVar5 = (longlong)(local_28.used + -1);
     if (-1 < local_28.used + -1) {
       do {
-        uVar2 = (ulonglong)param_1->dp[lVar5] | uVar2 << 0x1c;
+        uVar2 = (ulonglong)a->dp[lVar5] | uVar2 << 0x1c;
         if (uVar2 < 3) {
           uVar4 = 0;
         }
@@ -37,12 +37,12 @@ int __cdecl mp_div_3(mp_int *param_1,mp_int *param_2,uint *param_3)
         lVar5 = lVar5 + -1;
       } while (-1 < lVar5);
     }
-    if (param_3 != (uint *)0x0) {
-      *param_3 = (uint)uVar2;
+    if (d != (uint *)0x0) {
+      *d = (uint)uVar2;
     }
-    if (param_2 != (mp_int *)0x0) {
+    if (c != (mp_int *)0x0) {
       mp_clamp(&local_28);
-      mp_exch(&local_28,param_2);
+      mp_exch(&local_28,c);
     }
     mp_clear(&local_28);
     iVar1 = 0;

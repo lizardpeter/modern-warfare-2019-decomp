@@ -6,16 +6,16 @@ int __cdecl BG_Bots_GetControllerIndex(void)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = Live_IsUserSignedIn(iVar2);
+    bVar1 = Live_IsUserSignedIn(controllerIndex);
     if (bVar1) {
-      return iVar2;
+      return controllerIndex;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return -1;
 }
 
@@ -37,7 +37,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140261FF0  BG_Bots_GetPlaylistId  (bgame/bg_botdata_mp.cpp:47)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 
-int __cdecl BG_Bots_GetPlaylistId(int param_1)
+int __cdecl BG_Bots_GetPlaylistId(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -65,8 +65,8 @@ bool __cdecl BG_Bots_IsBotMatchMakingAllowedForPlaylist(void)
   dvar_t *pdVar1;
   bool bVar2;
   GameModeType GVar3;
-  int iVar4;
-  int iVar5;
+  int controllerIndex;
+  int playlistId;
   
   bVar2 = Live_IsInSystemlinkLobby();
   pdVar1 = DVARBOOL_xblive_privatematch;
@@ -89,10 +89,10 @@ bool __cdecl BG_Bots_IsBotMatchMakingAllowedForPlaylist(void)
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
         if ((pdVar1->current).enabled != false) {
-          iVar4 = BG_Bots_GetControllerIndex();
-          iVar5 = BG_Bots_GetPlaylistId(iVar4);
-          if (-1 < iVar4) {
-            bVar2 = Playlist_GetBotMatchMakingEnabled(iVar5);
+          controllerIndex = BG_Bots_GetControllerIndex();
+          playlistId = BG_Bots_GetPlaylistId(controllerIndex);
+          if (-1 < controllerIndex) {
+            bVar2 = Playlist_GetBotMatchMakingEnabled(playlistId);
             return bVar2;
           }
         }
@@ -174,7 +174,7 @@ LAB_140261f8f:
 // 140262400  BG_Bots_SelectRandomBotNames  (bgame/bg_botdata_mp.cpp:143)
 // global BOT_NAMES_TABLE 145039a70 HighGlobal char * (8)
 
-void __cdecl BG_Bots_SelectRandomBotNames(int *param_1,int param_2)
+void __cdecl BG_Bots_SelectRandomBotNames(int *botNameIndices,int count)
 
 {
   char *pcVar1;
@@ -185,32 +185,32 @@ void __cdecl BG_Bots_SelectRandomBotNames(int *param_1,int param_2)
   char *pcVar6;
   int iVar7;
   longlong lVar8;
-  StringTable *pSVar9;
-  longlong lVar10;
-  int *piVar11;
-  uint uVar12;
+  StringTable *table;
+  longlong lVar9;
+  int *piVar10;
+  uint uVar11;
   StringTable *local_res18 [2];
   
-  lVar10 = (longlong)param_2;
-  if (param_2 == 0) {
+  lVar9 = (longlong)count;
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(count)","%s");
   }
   StringTable_GetAsset(BOT_NAMES_TABLE,local_res18);
-  pSVar9 = local_res18[0];
+  table = local_res18[0];
   if (local_res18[0] == (StringTable *)0x0) {
     Com_PrintError(1,"ERROR: bot name file %s not found!\n");
-    memset(param_1,0,lVar10 * 4);
+    memset(botNameIndices,0,lVar9 * 4);
     return;
   }
-  uVar12 = 0;
-  memset(param_1,-1,lVar10 * 4);
+  uVar11 = 0;
+  memset(botNameIndices,-1,lVar9 * 4);
   memset(botNameDeck,-1,0x400);
   iVar7 = 0;
-  piVar11 = botNameDeck;
+  piVar10 = botNameDeck;
   do {
-    pcVar3 = StringTable_GetColumnValueForRow(pSVar9,iVar7,0);
+    pcVar3 = StringTable_GetColumnValueForRow(table,iVar7,0);
     if (pcVar3 != (char *)0x0) {
       pcVar6 = "bot";
       lVar8 = 3;
@@ -222,15 +222,15 @@ void __cdecl BG_Bots_SelectRandomBotNames(int *param_1,int param_2)
         if (*pcVar1 != cVar2) goto LAB_14026254a;
         lVar8 = lVar8 + -1;
       } while (*pcVar1 != '\0');
-      uVar12 = uVar12 + 1;
-      *piVar11 = iVar7;
-      piVar11 = piVar11 + 1;
+      uVar11 = uVar11 + 1;
+      *piVar10 = iVar7;
+      piVar10 = piVar10 + 1;
     }
 LAB_14026254a:
     iVar7 = iVar7 + 1;
   } while (((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) &&
-          (pSVar9 = local_res18[0], (longlong)piVar11 < 0x148a5d470));
-  if ((int)uVar12 <= param_2) {
+          (table = local_res18[0], (longlong)piVar10 < 0x148a5d470));
+  if ((int)uVar11 <= count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(botNameCount > count)","%s");
@@ -239,23 +239,23 @@ LAB_14026254a:
 LAB_1402625c3:
   do {
     iVar7 = rand();
-    uVar5 = iVar7 % (int)uVar12;
-    if (uVar12 <= uVar5) {
+    uVar5 = iVar7 % (int)uVar11;
+    if (uVar11 <= uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0xca,
                          ASSERT_TYPE_ASSERT,"(unsigned)( testValue ) < (unsigned)( botNameCount )",
                          "testValue doesn\'t index botNameCount\n\t%i not in [0, %i)");
     }
     lVar4 = 0;
-    if (0 < lVar10) {
+    if (0 < lVar9) {
       do {
-        if (param_1[lVar4] == botNameDeck[(int)uVar5]) goto LAB_1402625c3;
+        if (botNameIndices[lVar4] == botNameDeck[(int)uVar5]) goto LAB_1402625c3;
         lVar4 = lVar4 + 1;
-      } while (lVar4 < lVar10);
+      } while (lVar4 < lVar9);
     }
-    param_1[lVar8] = botNameDeck[(int)uVar5];
+    botNameIndices[lVar8] = botNameDeck[(int)uVar5];
     lVar8 = lVar8 + 1;
-    if (lVar10 <= lVar8) {
+    if (lVar9 <= lVar8) {
       return;
     }
   } while( true );
@@ -279,13 +279,13 @@ void __cdecl BG_Bots_SetupBotData(void)
   bool bVar3;
   int iVar4;
   int iVar5;
-  PartyData *pPVar6;
-  MPBotPlayerDataContainer *pMVar7;
-  GameStateInfo *pGVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
-  uint uVar12;
+  PartyData *party;
+  MPBotPlayerDataContainer *botDisplayDataOut;
+  GameStateInfo *pGVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
+  uint uVar10;
   undefined1 auStackY_3d8 [32];
   bool local_388 [8];
   CustomizationModels local_380;
@@ -304,80 +304,81 @@ void __cdecl BG_Bots_SetupBotData(void)
   if ((pdVar2->current).integer == 2) {
     iVar4 = BG_GetBotsTeamLimit(1);
     iVar5 = BG_GetBotsTeamLimit(0);
-    uVar12 = iVar4 + iVar5;
+    uVar10 = iVar4 + iVar5;
   }
   else {
     if (1 < (pdVar2->current).integer) {
       Com_PrintWarning(0x19,"Not making any bots because party_teamCount==%d\n");
       goto LAB_140262a1e;
     }
-    uVar12 = BG_GetBotsTeamLimit(0);
+    uVar10 = BG_GetBotsTeamLimit(0);
   }
-  if (200 < uVar12) {
+  if (200 < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( numBotsToMake ) < (unsigned)( 200 + 1 )",
                        "numBotsToMake doesn\'t index MAX_CLIENTS_MP + 1\n\t%i not in [0, %i)");
   }
-  if (uVar12 != 0) {
-    pPVar6 = Lobby_GetPartyData();
-    uVar11 = 0;
+  if (uVar10 != 0) {
+    party = Lobby_GetPartyData();
+    uVar9 = 0;
     local_370 = 0;
     iVar4 = 0;
-    uVar10 = uVar11;
+    uVar8 = uVar9;
     do {
-      uVar9 = (uint)uVar10;
-      bVar3 = Party_IsHost(pPVar6,uVar9);
-      if ((bVar3) || (iVar5 = Party_IsMemberLocalPlayer(pPVar6,uVar9), iVar5 != 0)) {
+      uVar7 = (uint)uVar8;
+      bVar3 = Party_IsHost(party,uVar7);
+      if ((bVar3) || (iVar5 = Party_IsMemberLocalPlayer(party,uVar7), iVar5 != 0)) {
         PlayercardCache_GetMPActiveCustomizationData
-                  ((XUID)pPVar6->partyMembers[(int)uVar9].playerUID.m_id,
-                   pPVar6->partyMembers[(int)uVar9].info.gamertag,local_388,&local_380,&local_380);
-        iVar4 = Party_GetClientSkill(pPVar6,uVar9);
+                  ((XUID)party->partyMembers[(int)uVar7].playerUID.m_id,
+                   party->partyMembers[(int)uVar7].info.gamertag,local_388,&local_380,&local_380);
+        iVar4 = Party_GetClientSkill(party,uVar7);
         break;
       }
-      uVar10 = (ulonglong)(uVar9 + 1);
-    } while ((int)(uVar9 + 1) < 200);
+      uVar8 = (ulonglong)(uVar7 + 1);
+    } while ((int)(uVar7 + 1) < 200);
     BG_Bots_SelectRandomBotNames((int *)local_358,200);
     Com_Printf(0x19,
                "BG_Bots_SelectBotsForMPMatch - Filling out mp bot data with local host supplied information\n"
               );
-    if (0 < (int)uVar12) {
-      uVar9 = local_370._4_4_;
-      uVar10 = uVar11;
+    if (0 < (int)uVar10) {
+      uVar7 = local_370._4_4_;
+      uVar8 = uVar9;
       do {
-        pMVar7 = BG_GameStateInfo_GetBotMember((int)uVar10);
-        pMVar7->isDataValid = true;
+        botDisplayDataOut = BG_GameStateInfo_GetBotMember((int)uVar8);
+        botDisplayDataOut->isDataValid = true;
         iVar5 = rand();
-        uVar1 = local_358[uVar11];
-        (pMVar7->botPlayerData).aiBehaviorId = (short)iVar5 + (short)(iVar5 / 1000) * -1000;
+        uVar1 = local_358[uVar9];
+        (botDisplayDataOut->botPlayerData).aiBehaviorId =
+             (short)iVar5 + (short)(iVar5 / 1000) * -1000;
         if (((int)uVar1 < 0) || (0xffff < uVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        (pMVar7->botPlayerData).botNameIndex = (ushort)uVar1;
+        (botDisplayDataOut->botPlayerData).botNameIndex = (ushort)uVar1;
         if (0xffff < iVar4 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        (pMVar7->botPlayerData).aiTrueSkillRating = (short)iVar4;
-        (pMVar7->botPlayerData).botLoadout = '\0';
-        (pMVar7->botPlayerData).aiTeam = '\0';
+        (botDisplayDataOut->botPlayerData).aiTrueSkillRating = (short)iVar4;
+        (botDisplayDataOut->botPlayerData).botLoadout = '\0';
+        (botDisplayDataOut->botPlayerData).aiTeam = '\0';
         BG_GameStateInfo_FixupBotDisplayDataFromBotPlayerData
-                  (&pMVar7->botPlayerData,&pMVar7->botDisplayData);
-        (pMVar7->botPlayerData).botCustomization.modelIndex[0] = (uint)local_370;
-        uVar10 = (ulonglong)((int)uVar10 + 1);
-        uVar11 = uVar11 + 1;
-        (pMVar7->botPlayerData).botCustomization.modelIndex[1] = uVar9;
-        (pMVar7->botPlayerData).botCustomization.modelIndex[2] = (uint)local_370;
-      } while ((longlong)uVar11 < (longlong)(int)uVar12);
+                  (&botDisplayDataOut->botPlayerData,&botDisplayDataOut->botDisplayData);
+        (botDisplayDataOut->botPlayerData).botCustomization.modelIndex[0] = (uint)local_370;
+        uVar8 = (ulonglong)((int)uVar8 + 1);
+        uVar9 = uVar9 + 1;
+        (botDisplayDataOut->botPlayerData).botCustomization.modelIndex[1] = uVar7;
+        (botDisplayDataOut->botPlayerData).botCustomization.modelIndex[2] = (uint)local_370;
+      } while ((longlong)uVar9 < (longlong)(int)uVar10);
     }
   }
 LAB_140262a1e:
-  pGVar8 = GameStateInfo_Get();
-  if (pGVar8 != (GameStateInfo *)0x0) {
-    pGVar8->mpBotDataInitialized = true;
+  pGVar6 = GameStateInfo_Get();
+  if (pGVar6 != (GameStateInfo *)0x0) {
+    pGVar6->mpBotDataInitialized = true;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -394,14 +395,14 @@ LAB_140262a1e:
 void __cdecl BG_Bots_SelectBotsForMPMatch(void)
 
 {
-  int iVar1;
+  int teamCount;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
+  bool bVar3;
   
-  bVar4 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
-  pdVar3 = DVARBOOL_xblive_privatematch;
-  if (!bVar4) {
+  bVar3 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
+  pdVar2 = DVARBOOL_xblive_privatematch;
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(BG_Bots_IsBotMatchMakingAllowedForPlaylist())","%s");
@@ -412,8 +413,8 @@ void __cdecl BG_Bots_SelectBotsForMPMatch(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_xblive_privatematch);
-  pdVar2 = DVARINT_party_teamCount;
-  if ((pdVar3->current).enabled != false) {
+  pdVar1 = DVARINT_party_teamCount;
+  if ((pdVar2->current).enabled != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,
@@ -426,15 +427,15 @@ void __cdecl BG_Bots_SelectBotsForMPMatch(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_party_teamCount);
-  pdVar3 = DVARINT_party_maxplayers;
-  iVar1 = (pdVar2->current).integer;
+  pdVar2 = DVARINT_party_maxplayers;
+  teamCount = (pdVar1->current).integer;
   if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_party_maxplayers);
-  BG_GameStateInfo_SetupBotsCountsPerTeamForScript((pdVar3->current).integer,iVar1);
+  BG_GameStateInfo_SetupBotsCountsPerTeamForScript((pdVar2->current).integer,teamCount);
   BG_Bots_SetupBotData();
   return;
 }
@@ -442,20 +443,20 @@ void __cdecl BG_Bots_SelectBotsForMPMatch(void)
 
 // 140261ED0  Core_strcpy<36>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<36>(char (*param_1) [36],char *param_2)
+void __cdecl Core_strcpy<36>(char (*dest) [36],char *src)
 
 {
-  Core_strcpy(*param_1,0x24,param_2);
+  Core_strcpy(*dest,0x24,src);
   return;
 }
 
 
 // 140261EE0  Core_strcpy<11>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<11>(char (*param_1) [11],char *param_2)
+void __cdecl Core_strcpy<11>(char (*dest) [11],char *src)
 
 {
-  Core_strcpy(*param_1,0xb,param_2);
+  Core_strcpy(*dest,0xb,src);
   return;
 }
 
@@ -485,7 +486,7 @@ void __cdecl BG_GameStateInfo_ClearBotData(void)
 
 // 1402633B0  BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized  (bgame/bg_botdata_mp.cpp:340)
 
-void __cdecl BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized(bool param_1)
+void __cdecl BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized(bool hasBeenInit)
 
 {
   GameStateInfo *pGVar1;
@@ -496,7 +497,7 @@ void __cdecl BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized(bool param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  pGVar1->mpBotDataInitialized = param_1;
+  pGVar1->mpBotDataInitialized = hasBeenInit;
   return;
 }
 
@@ -577,7 +578,7 @@ bool __cdecl BG_GameStateInfo_BotsCountTowardsGameLaunch(void)
 
 // 140262F70  BG_GameStateInfo_GetBotMember  (bgame/bg_botdata_mp.cpp:385)
 
-MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMember(int param_1)
+MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMember(int clientNum)
 
 {
   GameStateInfo *pGVar1;
@@ -588,7 +589,7 @@ MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMember(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x183,
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x184,
                        ASSERT_TYPE_ASSERT,
@@ -597,13 +598,13 @@ MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMember(int param_1)
                        "clientNum doesn\'t index ARRAY_COUNT( gInfo->botMMInfo )\n\t%i not in [0, %i)"
                       );
   }
-  return pGVar1->botMMInfo + param_1;
+  return pGVar1->botMMInfo + clientNum;
 }
 
 
 // 140263040  BG_GameStateInfo_GetBotMemberReadOnly  (bgame/bg_botdata_mp.cpp:394)
 
-MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMemberReadOnly(int param_1)
+MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMemberReadOnly(int clientNum)
 
 {
   GameStateInfo *pGVar1;
@@ -614,7 +615,7 @@ MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMemberReadOnly(int par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,
@@ -623,13 +624,13 @@ MPBotPlayerDataContainer * __cdecl BG_GameStateInfo_GetBotMemberReadOnly(int par
                        "clientNum doesn\'t index ARRAY_COUNT( gInfo->botMMInfo )\n\t%i not in [0, %i)"
                       );
   }
-  return pGVar1->botMMInfo + param_1;
+  return pGVar1->botMMInfo + clientNum;
 }
 
 
 // 140263110  BG_GameStateInfo_GetBotRank  (bgame/bg_botdata_mp.cpp:403)
 
-int __cdecl BG_GameStateInfo_GetBotRank(uint param_1)
+int __cdecl BG_GameStateInfo_GetBotRank(uint clientNum)
 
 {
   int iVar1;
@@ -641,7 +642,7 @@ int __cdecl BG_GameStateInfo_GetBotRank(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  if (199 < param_1) {
+  if (199 < clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x196,
                        ASSERT_TYPE_ASSERT,
@@ -650,7 +651,7 @@ int __cdecl BG_GameStateInfo_GetBotRank(uint param_1)
                        "clientNum doesn\'t index ARRAY_COUNT( gInfo->botMMInfo )\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = (int)pGVar2->botMMInfo[param_1].botPlayerData.aiTrueSkillRating;
+  iVar1 = (int)pGVar2->botMMInfo[clientNum].botPlayerData.aiTrueSkillRating;
   if (0x32 < iVar1) {
     iVar1 = 0x32;
   }
@@ -663,7 +664,7 @@ int __cdecl BG_GameStateInfo_GetBotRank(uint param_1)
 
 // 140263280  BG_GameStateInfo_IsBotMemberPresent  (bgame/bg_botdata_mp.cpp:414)
 
-bool __cdecl BG_GameStateInfo_IsBotMemberPresent(uint param_1)
+bool __cdecl BG_GameStateInfo_IsBotMemberPresent(uint clientNum)
 
 {
   bool bVar1;
@@ -673,25 +674,25 @@ bool __cdecl BG_GameStateInfo_IsBotMemberPresent(uint param_1)
   if (!bVar1) {
     return false;
   }
-  pMVar2 = BG_GameStateInfo_GetBotMember(param_1);
+  pMVar2 = BG_GameStateInfo_GetBotMember(clientNum);
   return pMVar2->isDataValid == true;
 }
 
 
 // 140263450  BG_GameStateInfo_SetupBotsCountsPerTeamForScript  (bgame/bg_botdata_mp.cpp:423)
 
-void __cdecl BG_GameStateInfo_SetupBotsCountsPerTeamForScript(int param_1,int param_2)
+void __cdecl BG_GameStateInfo_SetupBotsCountsPerTeamForScript(int maxPlayers,int teamCount)
 
 {
   bool bVar1;
-  int iVar2;
-  uint uVar3;
-  GameStateInfo *pGVar4;
+  int limit;
+  uint uVar2;
+  GameStateInfo *pGVar3;
+  int controllerIndex;
+  int iVar4;
   int iVar5;
+  int controllerIndex_00;
   int iVar6;
-  int iVar7;
-  int iVar8;
-  int iVar9;
   
   Com_Printf(0x10,"BG_GameStateInfo_SetupBotsCountsPerTeamForScript( %d )\n");
   BG_SetBotsConnectType('\0');
@@ -700,9 +701,9 @@ void __cdecl BG_GameStateInfo_SetupBotsCountsPerTeamForScript(int param_1,int pa
   bVar1 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
   if (!bVar1) {
     Com_Printf(0x19,"BG_GameStateInfo_ClearBotData - Erasing all bot data.\n");
-    pGVar4 = GameStateInfo_Get();
-    if (pGVar4 != (GameStateInfo *)0x0) {
-      memset(pGVar4->botMMInfo,0,0x44c0);
+    pGVar3 = GameStateInfo_Get();
+    if (pGVar3 != (GameStateInfo *)0x0) {
+      memset(pGVar3->botMMInfo,0,0x44c0);
       BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized(false);
       BG_SetBotsConnectType('\0');
       BG_SetBotsTeamLimit(0,0);
@@ -713,78 +714,78 @@ void __cdecl BG_GameStateInfo_SetupBotsCountsPerTeamForScript(int param_1,int pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_botdata_mp.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
-  if (param_2 == 2) {
-    iVar2 = param_1 / 2;
-    iVar5 = 0;
-    iVar7 = iVar5;
+  if (teamCount == 2) {
+    limit = maxPlayers / 2;
+    controllerIndex = 0;
+    iVar5 = controllerIndex;
     do {
-      bVar1 = Live_IsUserSignedIn(iVar7);
-      iVar6 = -1;
-      iVar9 = iVar7;
+      bVar1 = Live_IsUserSignedIn(iVar5);
+      iVar4 = -1;
+      iVar6 = iVar5;
       if (bVar1) break;
-      iVar7 = iVar7 + 1;
-      iVar9 = iVar6;
-    } while (iVar7 < 8);
-    iVar7 = BG_Bots_GetPlaylistId(iVar9);
-    uVar3 = Playlist_GetBotsReservedSlotsAllies(iVar7);
-    iVar7 = iVar5;
-    iVar9 = iVar5;
-    if (iVar2 < (int)uVar3) {
+      iVar5 = iVar5 + 1;
+      iVar6 = iVar4;
+    } while (iVar5 < 8);
+    iVar5 = BG_Bots_GetPlaylistId(iVar6);
+    uVar2 = Playlist_GetBotsReservedSlotsAllies(iVar5);
+    iVar5 = controllerIndex;
+    iVar6 = controllerIndex;
+    if (limit < (int)uVar2) {
       do {
-        bVar1 = Live_IsUserSignedIn(iVar7);
-        iVar8 = iVar7;
+        bVar1 = Live_IsUserSignedIn(iVar5);
+        controllerIndex_00 = iVar5;
         if (bVar1) break;
-        iVar7 = iVar7 + 1;
-        iVar8 = iVar6;
-      } while (iVar7 < 8);
-      iVar7 = BG_Bots_GetPlaylistId(iVar8);
-      Playlist_GetBotsReservedSlotsAllies(iVar7);
+        iVar5 = iVar5 + 1;
+        controllerIndex_00 = iVar4;
+      } while (iVar5 < 8);
+      iVar5 = BG_Bots_GetPlaylistId(controllerIndex_00);
+      Playlist_GetBotsReservedSlotsAllies(iVar5);
       Com_PrintError(1,
                      "bots_reserved_slots_allies [%d] is larger than (party_maxplayers/2) [%d] in playlist!"
                     );
     }
     do {
-      bVar1 = Live_IsUserSignedIn(iVar9);
-      iVar7 = iVar9;
+      bVar1 = Live_IsUserSignedIn(iVar6);
+      iVar5 = iVar6;
       if (bVar1) break;
-      iVar9 = iVar9 + 1;
-      iVar7 = iVar6;
-    } while (iVar9 < 8);
-    iVar7 = BG_Bots_GetPlaylistId(iVar7);
-    uVar3 = Playlist_GetBotsReservedSlotsAxis(iVar7);
-    if (iVar2 < (int)uVar3) {
+      iVar6 = iVar6 + 1;
+      iVar5 = iVar4;
+    } while (iVar6 < 8);
+    iVar5 = BG_Bots_GetPlaylistId(iVar5);
+    uVar2 = Playlist_GetBotsReservedSlotsAxis(iVar5);
+    if (limit < (int)uVar2) {
       do {
-        bVar1 = Live_IsUserSignedIn(iVar5);
-        iVar7 = iVar5;
+        bVar1 = Live_IsUserSignedIn(controllerIndex);
+        iVar5 = controllerIndex;
         if (bVar1) break;
-        iVar5 = iVar5 + 1;
-        iVar7 = -1;
-      } while (iVar5 < 8);
-      iVar7 = BG_Bots_GetPlaylistId(iVar7);
-      Playlist_GetBotsReservedSlotsAxis(iVar7);
+        controllerIndex = controllerIndex + 1;
+        iVar5 = -1;
+      } while (controllerIndex < 8);
+      iVar5 = BG_Bots_GetPlaylistId(iVar5);
+      Playlist_GetBotsReservedSlotsAxis(iVar5);
       Com_PrintError(1,
                      "bots_reserved_slots_axis [%d] is larger than (party_maxplayers/2) [%d] in playlist!"
                     );
     }
-    if (iVar2 != 0) {
+    if (limit != 0) {
       BG_SetBotsConnectType('\x02');
       BG_SetBotsDifficulty(0,BOT_DIFFICULTY_RECRUIT);
       BG_SetBotsDifficulty(1,BOT_DIFFICULTY_RECRUIT);
-      BG_SetBotsTeamLimit(0,iVar2);
-      BG_SetBotsTeamLimit(1,iVar2);
+      BG_SetBotsTeamLimit(0,limit);
+      BG_SetBotsTeamLimit(1,limit);
     }
   }
   else {
-    if (param_2 != 0) {
+    if (teamCount != 0) {
       Com_PrintWarning(0x19,"Bot counts for script not being set because teamCount==%d\n");
       return;
     }
-    if (param_1 != 0) {
+    if (maxPlayers != 0) {
       BG_SetBotsConnectType('\x02');
       BG_SetBotsDifficulty(0,BOT_DIFFICULTY_RECRUIT);
       BG_SetBotsDifficulty(1,BOT_DIFFICULTY_RECRUIT);
-      BG_SetBotsTeamLimit(0,param_1);
-      BG_SetBotsTeamLimit(1,param_1);
+      BG_SetBotsTeamLimit(0,maxPlayers);
+      BG_SetBotsTeamLimit(1,maxPlayers);
       return;
     }
   }
@@ -797,33 +798,34 @@ void __cdecl BG_GameStateInfo_SetupBotsCountsPerTeamForScript(int param_1,int pa
 
 void __cdecl
 BG_GameStateInfo_FixupBotDisplayDataFromBotPlayerData
-          (MPBotPlayerData *param_1,MPBotPlayerDisplayStrings *param_2)
+          (MPBotPlayerData *botPlayerDataIn,MPBotPlayerDisplayStrings *botDisplayDataOut)
 
 {
   ushort uVar1;
   int iVar2;
-  char *pcVar3;
+  char *src;
   StringTable *local_res8;
   
-  if ((param_1 != (MPBotPlayerData *)0x0) && (param_2 != (MPBotPlayerDisplayStrings *)0x0)) {
-    uVar1 = param_1->botNameIndex;
+  if ((botPlayerDataIn != (MPBotPlayerData *)0x0) &&
+     (botDisplayDataOut != (MPBotPlayerDisplayStrings *)0x0)) {
+    uVar1 = botPlayerDataIn->botNameIndex;
     StringTable_GetAsset(PTR_s_mp_namesTable_csv_145039a60,&local_res8);
     if (local_res8 == (StringTable *)0x0) {
       Com_PrintError(1,"ERROR: bot name file %s not found!\n");
-      pcVar3 = "filemissing";
+      src = "filemissing";
     }
     else {
       iVar2 = StringTable_GetRowCount(local_res8);
       if ((int)(uint)uVar1 < iVar2) {
-        pcVar3 = StringTable_GetColumnValueForRow(local_res8,(uint)uVar1,1);
+        src = StringTable_GetColumnValueForRow(local_res8,(uint)uVar1,1);
       }
       else {
         Com_PrintError(1,"ERROR: bot index %d out of range for %d in file %s!\n");
-        pcVar3 = "outofrange";
+        src = "outofrange";
       }
     }
-    Core_strcpy(param_2->displayName,0x24,pcVar3);
-    Core_strcpy(param_2->clanTag,0xb,"[^3Bot]");
+    Core_strcpy(botDisplayDataOut->displayName,0x24,src);
+    Core_strcpy(botDisplayDataOut->clanTag,0xb,"[^3Bot]");
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -836,20 +838,20 @@ BG_GameStateInfo_FixupBotDisplayDataFromBotPlayerData
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl BG_GameStateInfo_WriteBotData(msg_t *param_1)
+void __cdecl BG_GameStateInfo_WriteBotData(msg_t *msg)
 
 {
   bool bVar1;
   GameStateInfo *pGVar2;
   MPBotPlayerDataContainer *pMVar3;
-  int iVar4;
+  int clientNum;
   
   bVar1 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
   if (!bVar1) {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
     return;
   }
-  MSG_WriteBit1(param_1);
+  MSG_WriteBit1(msg);
   pGVar2 = GameStateInfo_Get();
   if (pGVar2 == (GameStateInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -857,25 +859,25 @@ void __cdecl BG_GameStateInfo_WriteBotData(msg_t *param_1)
                        ASSERT_TYPE_ASSERT,"(gInfo)","%s");
   }
   if (pGVar2->mpBotDataInitialized != false) {
-    MSG_WriteBit1(param_1);
+    MSG_WriteBit1(msg);
     Com_Printf(0x19,
                "BG_GameStateInfo_WriteBotData - Filling out mp bot data with remote host supplied information\n"
               );
-    iVar4 = 0;
+    clientNum = 0;
     do {
-      pMVar3 = BG_GameStateInfo_GetBotMember(iVar4);
+      pMVar3 = BG_GameStateInfo_GetBotMember(clientNum);
       if (pMVar3->isDataValid == false) {
-        MSG_WriteBit0(param_1);
+        MSG_WriteBit0(msg);
       }
       else {
-        MSG_WriteBit1(param_1);
-        MSG_WriteData(param_1,&pMVar3->botPlayerData,0x24);
+        MSG_WriteBit1(msg);
+        MSG_WriteData(msg,&pMVar3->botPlayerData,0x24);
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 200);
+      clientNum = clientNum + 1;
+    } while (clientNum < 200);
     return;
   }
-  MSG_WriteBit0(param_1);
+  MSG_WriteBit0(msg);
   return;
 }
 
@@ -884,30 +886,30 @@ void __cdecl BG_GameStateInfo_WriteBotData(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl BG_GameStateInfo_ReadBotData(msg_t *param_1)
+void __cdecl BG_GameStateInfo_ReadBotData(msg_t *msg)
 
 {
   int iVar1;
   int iVar2;
-  MPBotPlayerDataContainer *pMVar3;
+  MPBotPlayerDataContainer *botDisplayDataOut;
   
   BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized(false);
-  iVar1 = MSG_ReadBit(param_1);
-  if ((iVar1 != 0) && (iVar1 = MSG_ReadBit(param_1), iVar1 != 0)) {
+  iVar1 = MSG_ReadBit(msg);
+  if ((iVar1 != 0) && (iVar1 = MSG_ReadBit(msg), iVar1 != 0)) {
     Com_Printf(0x19,
                "BG_GameStateInfo_ReadBotData - Overwriting mp bot data with remote host supplied information\n"
               );
     iVar1 = 0;
     do {
-      pMVar3 = BG_GameStateInfo_GetBotMember(iVar1);
-      iVar2 = MSG_ReadBit(param_1);
+      botDisplayDataOut = BG_GameStateInfo_GetBotMember(iVar1);
+      iVar2 = MSG_ReadBit(msg);
       if (iVar2 == 1) {
-        MSG_ReadData(param_1,0x24,&pMVar3->botPlayerData,0x24);
+        MSG_ReadData(msg,0x24,&botDisplayDataOut->botPlayerData,0x24);
         BG_GameStateInfo_FixupBotDisplayDataFromBotPlayerData
-                  (&pMVar3->botPlayerData,&pMVar3->botDisplayData);
+                  (&botDisplayDataOut->botPlayerData,&botDisplayDataOut->botDisplayData);
       }
       iVar1 = iVar1 + 1;
-      pMVar3->isDataValid = iVar2 == 1;
+      botDisplayDataOut->isDataValid = iVar2 == 1;
     } while (iVar1 < 200);
     BG_GameStateInfo_SetBotMatchMakingDataHasBeenInitialized(true);
   }

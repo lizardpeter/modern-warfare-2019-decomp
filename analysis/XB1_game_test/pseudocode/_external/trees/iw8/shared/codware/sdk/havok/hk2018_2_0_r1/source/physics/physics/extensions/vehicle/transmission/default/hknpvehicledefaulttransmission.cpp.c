@@ -28,15 +28,15 @@ hknpVehicleDefaultTransmission::hknpVehicleDefaultTransmission(hknpVehicleDefaul
 
 float __thiscall
 hknpVehicleDefaultTransmission::getCurrentRatio
-          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *param_1,
-          TransmissionOutput *param_2)
+          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *vehicle,
+          TransmissionOutput *transmissionOut)
 
 {
-  if ((param_2->m_isReversing).m_bool != '\0') {
+  if ((transmissionOut->m_isReversing).m_bool != '\0') {
     return -this->m_reverseGearRatio * this->m_primaryTransmissionRatio;
   }
-  return *(float *)(*(longlong *)&this->m_gearsRatio + (longlong)param_2->m_currentGear * 4) *
-         this->m_primaryTransmissionRatio;
+  return *(float *)(*(longlong *)&this->m_gearsRatio + (longlong)transmissionOut->m_currentGear * 4)
+         * this->m_primaryTransmissionRatio;
 }
 
 
@@ -44,10 +44,11 @@ hknpVehicleDefaultTransmission::getCurrentRatio
 
 float __cdecl
 hknpVehicleDefaultTransmission::calculatePrimaryTransmissionRatio
-          (float param_1,float param_2,float param_3,float param_4)
+          (float vehicleTopSpeedMPH,float wheelRadius,float maxEngineRpm,float topGearRatio)
 
 {
-  return ((0.10471976 / ((param_1 * 0.44694445) / param_2)) * param_3) / param_4;
+  return ((0.10471976 / ((vehicleTopSpeedMPH * 0.44694445) / wheelRadius)) * maxEngineRpm) /
+         topGearRatio;
 }
 
 
@@ -55,12 +56,13 @@ hknpVehicleDefaultTransmission::calculatePrimaryTransmissionRatio
 
 float __cdecl
 hknpVehicleDefaultTransmission::calculatePrimaryTransmissionRatioKPH
-          (float param_1,float param_2,float param_3,float param_4)
+          (float vehicleTopSpeedKPH,float wheelRadius,float maxEngineRpm,float topGearRatio)
 
 {
   float fVar1;
   
-  fVar1 = calculatePrimaryTransmissionRatio(param_1 * 0.621,param_2,param_3,param_4);
+  fVar1 = calculatePrimaryTransmissionRatio
+                    (vehicleTopSpeedKPH * 0.621,wheelRadius,maxEngineRpm,topGearRatio);
   return fVar1;
 }
 
@@ -69,8 +71,8 @@ hknpVehicleDefaultTransmission::calculatePrimaryTransmissionRatioKPH
 
 void __thiscall
 hknpVehicleDefaultTransmission::calcTransmission
-          (hknpVehicleDefaultTransmission *this,float param_1,hknpVehicleInstance *param_2,
-          TransmissionOutput *param_3)
+          (hknpVehicleDefaultTransmission *this,float deltaTime,hknpVehicleInstance *vehicle,
+          TransmissionOutput *transmissionOut)
 
 {
   char *pcVar1;
@@ -83,29 +85,29 @@ hknpVehicleDefaultTransmission::calcTransmission
   undefined1 auVar7 [64];
   
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = deltaTime;
   auVar7 = ZEXT1664(auVar6._0_16_);
   pcVar1 = (char *)(**(code **)(this->_padding_ + 0x30))(this,auVar6._0_8_);
-  (param_3->m_isReversing).m_bool = *pcVar1;
-  fVar5 = (float)(**(code **)(this->_padding_ + 0x20))(this,param_2,param_3);
-  param_3->m_mainTransmittedTorque = fVar5;
-  fVar5 = (float)(**(code **)(this->_padding_ + 0x28))(this,param_2,param_3);
+  (transmissionOut->m_isReversing).m_bool = *pcVar1;
+  fVar5 = (float)(**(code **)(this->_padding_ + 0x20))(this,vehicle,transmissionOut);
+  transmissionOut->m_mainTransmittedTorque = fVar5;
+  fVar5 = (float)(**(code **)(this->_padding_ + 0x28))(this,vehicle,transmissionOut);
   uVar2 = 0;
-  param_3->m_transmissionRPM = fVar5;
+  transmissionOut->m_transmissionRPM = fVar5;
   uVar4 = uVar2;
   if (0 < *(int *)&(this->m_wheelsTorqueRatio).field_0x8) {
     do {
       uVar3 = (int)uVar4 + 1;
-      *(float *)(uVar2 + (longlong)param_3->m_wheelsTransmittedTorque) =
+      *(float *)(uVar2 + (longlong)transmissionOut->m_wheelsTransmittedTorque) =
            *(float *)(uVar2 + *(longlong *)&this->m_wheelsTorqueRatio) *
-           param_3->m_mainTransmittedTorque;
+           transmissionOut->m_mainTransmittedTorque;
       uVar2 = uVar2 + 4;
       uVar4 = (ulonglong)uVar3;
     } while ((int)uVar3 < *(int *)&(this->m_wheelsTorqueRatio).field_0x8);
   }
                     /* WARNING: Could not recover jumptable at 0x000142fc096c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->_padding_ + 0x38))(this,auVar7._0_8_,param_2,param_3);
+  (**(code **)(this->_padding_ + 0x38))(this,auVar7._0_8_,vehicle,transmissionOut);
   return;
 }
 
@@ -114,17 +116,17 @@ hknpVehicleDefaultTransmission::calcTransmission
 
 float __thiscall
 hknpVehicleDefaultTransmission::calcMainTransmittedTorque
-          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *param_1,
-          TransmissionOutput *param_2)
+          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *vehicle,
+          TransmissionOutput *transmissionOut)
 
 {
   float fVar1;
   float fVar2;
   
-  if ((param_2->m_delayed).m_bool != '\0') {
+  if ((transmissionOut->m_delayed).m_bool != '\0') {
     return 0.0;
   }
-  fVar2 = param_1->m_torque;
+  fVar2 = vehicle->m_torque;
   fVar1 = (float)(**(code **)(this->_padding_ + 0x40))();
   return fVar1 * fVar2;
 }
@@ -134,8 +136,8 @@ hknpVehicleDefaultTransmission::calcMainTransmittedTorque
 
 float __thiscall
 hknpVehicleDefaultTransmission::calcTransmissionRPM
-          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *param_1,
-          TransmissionOutput *param_2)
+          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *vehicle,
+          TransmissionOutput *transmissionOut)
 
 {
   longlong lVar1;
@@ -175,12 +177,12 @@ hknpVehicleDefaultTransmission::calcTransmissionRPM
   
   uVar13 = 0;
   uVar20 = 0;
-  cVar10 = param_1->m_data->m_numWheels;
+  cVar10 = vehicle->m_data->m_numWheels;
   lVar19 = (longlong)cVar10;
   uVar34 = 0;
   fVar24 = 0.0;
   if (('\0' < cVar10) && (uVar18 = (uint)cVar10, 7 < uVar18)) {
-    lVar16 = *(longlong *)&param_1->m_wheelsInfo;
+    lVar16 = *(longlong *)&vehicle->m_wheelsInfo;
     fVar24 = 0.0;
     fVar26 = 0.0;
     fVar27 = 0.0;
@@ -234,7 +236,7 @@ hknpVehicleDefaultTransmission::calcTransmissionRPM
   lVar16 = (longlong)(int)uVar20;
   if (lVar16 < lVar19) {
     if (3 < lVar19 - lVar16) {
-      lVar11 = *(longlong *)&param_1->m_wheelsInfo;
+      lVar11 = *(longlong *)&vehicle->m_wheelsInfo;
       lVar12 = *(longlong *)&this->m_wheelsTorqueRatio;
       lVar14 = lVar16 * 0xc0;
       do {
@@ -261,12 +263,12 @@ hknpVehicleDefaultTransmission::calcTransmissionRPM
         lVar11 = lVar16 * 4;
         lVar16 = lVar16 + 1;
         lVar14 = lVar14 + 0xc0;
-        fVar24 = fVar24 + *(float *)(lVar12 + *(longlong *)&param_1->m_wheelsInfo) * 9.549296 *
+        fVar24 = fVar24 + *(float *)(lVar12 + *(longlong *)&vehicle->m_wheelsInfo) * 9.549296 *
                           *(float *)(*(longlong *)&this->m_wheelsTorqueRatio + lVar11);
       } while (lVar16 < lVar19);
     }
   }
-  fVar26 = (float)(**(code **)(this->_padding_ + 0x40))(this,param_1,param_2);
+  fVar26 = (float)(**(code **)(this->_padding_ + 0x40))(this,vehicle,transmissionOut);
   auVar25._4_8_ = SUB128(ZEXT812(0),4);
   auVar25._0_4_ = uVar34;
   auVar25._12_4_ = 0;
@@ -282,30 +284,31 @@ hknpVehicleDefaultTransmission::calcTransmissionRPM
 
 void __thiscall
 hknpVehicleDefaultTransmission::updateCurrentGear
-          (hknpVehicleDefaultTransmission *this,float param_1,hknpVehicleInstance *param_2,
-          TransmissionOutput *param_3)
+          (hknpVehicleDefaultTransmission *this,float deltaTime,hknpVehicleInstance *vehicle,
+          TransmissionOutput *transmissionOut)
 
 {
   char cVar1;
   float fVar2;
   
-  cVar1 = (param_3->m_delayed).m_bool;
-  fVar2 = param_3->m_clutchDelayCountdown - param_1;
-  param_3->m_clutchDelayCountdown = fVar2;
+  cVar1 = (transmissionOut->m_delayed).m_bool;
+  fVar2 = transmissionOut->m_clutchDelayCountdown - deltaTime;
+  transmissionOut->m_clutchDelayCountdown = fVar2;
   if ((cVar1 != '\0') && (fVar2 <= 0.0)) {
-    (param_3->m_delayed).m_bool = '\0';
+    (transmissionOut->m_delayed).m_bool = '\0';
   }
-  if ((param_3->m_isReversing).m_bool == '\0') {
-    if ((param_3->m_transmissionRPM < this->m_downshiftRPM) && ('\0' < param_3->m_currentGear)) {
-      param_3->m_currentGear = param_3->m_currentGear + -1;
-      param_3->m_clutchDelayCountdown = this->m_clutchDelayTime;
-      (param_3->m_delayed).m_bool = '\x01';
+  if ((transmissionOut->m_isReversing).m_bool == '\0') {
+    if ((transmissionOut->m_transmissionRPM < this->m_downshiftRPM) &&
+       ('\0' < transmissionOut->m_currentGear)) {
+      transmissionOut->m_currentGear = transmissionOut->m_currentGear + -1;
+      transmissionOut->m_clutchDelayCountdown = this->m_clutchDelayTime;
+      (transmissionOut->m_delayed).m_bool = '\x01';
     }
-    if ((this->m_upshiftRPM < param_3->m_transmissionRPM) &&
-       (param_3->m_currentGear + 1 < *(int *)&(this->m_gearsRatio).field_0x8)) {
-      param_3->m_currentGear = param_3->m_currentGear + '\x01';
-      param_3->m_clutchDelayCountdown = this->m_clutchDelayTime;
-      (param_3->m_delayed).m_bool = '\x01';
+    if ((this->m_upshiftRPM < transmissionOut->m_transmissionRPM) &&
+       (transmissionOut->m_currentGear + 1 < *(int *)&(this->m_gearsRatio).field_0x8)) {
+      transmissionOut->m_currentGear = transmissionOut->m_currentGear + '\x01';
+      transmissionOut->m_clutchDelayCountdown = this->m_clutchDelayTime;
+      (transmissionOut->m_delayed).m_bool = '\x01';
     }
   }
   return;
@@ -316,18 +319,18 @@ hknpVehicleDefaultTransmission::updateCurrentGear
 
 hkBool __thiscall
 hknpVehicleDefaultTransmission::calcIsReversing
-          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *param_1,
-          TransmissionOutput *param_2)
+          (hknpVehicleDefaultTransmission *this,hknpVehicleInstance *vehicle,
+          TransmissionOutput *transmissionOut)
 
 {
   longlong in_R9;
   
-  if ((*(char *)&param_2[10].m_clutchDelayCountdown != '\0') && (*(char *)(in_R9 + 0x12) < '\x01'))
-  {
-    *(undefined1 *)&param_1->_padding_ = 1;
-    return (hkBool)(char)param_1;
+  if ((*(char *)&transmissionOut[10].m_clutchDelayCountdown != '\0') &&
+     (*(char *)(in_R9 + 0x12) < '\x01')) {
+    *(undefined1 *)&vehicle->_padding_ = 1;
+    return (hkBool)(char)vehicle;
   }
-  *(undefined1 *)&param_1->_padding_ = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)&vehicle->_padding_ = 0;
+  return (hkBool)(char)vehicle;
 }
 

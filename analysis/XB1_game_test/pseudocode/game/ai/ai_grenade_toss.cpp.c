@@ -31,7 +31,7 @@
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AI_Spawn_info_grenade_hint(gentity_s *param_1)
+void __cdecl AI_Spawn_info_grenade_hint(gentity_s *ent)
 
 {
   ulonglong uVar1;
@@ -43,9 +43,9 @@ void __cdecl AI_Spawn_info_grenade_hint(gentity_s *param_1)
   uVar1 = (ulonglong)level.grenadeHintCount;
   level.grenadeHintCount = level.grenadeHintCount + 1;
   bVar2 = GUtils::ms_gUtils == (GUtils *)0x0;
-  g_vGrenadeHint[uVar1].v[0] = (param_1->r).currentOrigin.v[0];
-  *(float *)((longlong)g_vGrenadeHint + uVar1 * 0xc + 4) = (param_1->r).currentOrigin.v[1];
-  *(float *)((longlong)g_vGrenadeHint + uVar1 * 0xc + 8) = (param_1->r).currentOrigin.v[2];
+  g_vGrenadeHint[uVar1].v[0] = (ent->r).currentOrigin.v[0];
+  *(float *)((longlong)g_vGrenadeHint + uVar1 * 0xc + 4) = (ent->r).currentOrigin.v[1];
+  *(float *)((longlong)g_vGrenadeHint + uVar1 * 0xc + 8) = (ent->r).currentOrigin.v[2];
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
@@ -53,7 +53,7 @@ void __cdecl AI_Spawn_info_grenade_hint(gentity_s *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001409f4022. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,param_1);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,ent);
   return;
 }
 
@@ -104,7 +104,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-Grenade_GetTossPositions(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,Weapon *param_4)
+Grenade_GetTossPositions(vec3_t *vFrom,vec3_t *vTargetPos,vec3_t *vLand,Weapon *grenadeWPID)
 
 {
   float fVar1;
@@ -113,9 +113,9 @@ Grenade_GetTossPositions(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,Weapon 
   float fVar4;
   ushort uVar5;
   WeaponDef *pWVar6;
-  bool bVar7;
-  uint uVar8;
-  float fVar9;
+  bool detailTrace;
+  uint uVar7;
+  float fVar8;
   undefined1 auStackY_148 [32];
   vec3_t local_f8;
   vec3_t local_e8;
@@ -123,7 +123,7 @@ Grenade_GetTossPositions(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,Weapon 
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar5 = param_4->weaponIdx;
+  uVar5 = grenadeWPID->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -141,31 +141,31 @@ Grenade_GetTossPositions(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,Weapon 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  bVar7 = BG_WeaponRadiusDamageDetailTrace(param_4,false);
-  local_f8.v[0] = param_2->v[0];
-  local_f8.v[1] = param_2->v[1];
-  fVar9 = 1.0;
-  local_e8.v[2] = param_2->v[2] + 1.0;
-  local_f8.v[2] = param_2->v[2] - 1.0;
+  detailTrace = BG_WeaponRadiusDamageDetailTrace(grenadeWPID,false);
+  local_f8.v[0] = vTargetPos->v[0];
+  local_f8.v[1] = vTargetPos->v[1];
+  fVar8 = 1.0;
+  local_e8.v[2] = vTargetPos->v[2] + 1.0;
+  local_f8.v[2] = vTargetPos->v[2] - 1.0;
   local_e8.v[0] = local_f8.v[0];
   local_e8.v[1] = local_f8.v[1];
   G_Missile_Trace((gentity_s *)0x0,&local_d8,&local_e8,&local_f8,&bounds_origin,0x7ff,0x7ff,0x811,
-                  bVar7);
-  if (local_d8.fraction == fVar9) {
-    uVar8 = 0;
+                  detailTrace);
+  if (local_d8.fraction == fVar8) {
+    uVar7 = 0;
   }
   else {
-    uVar8 = local_d8.surfaceFlags >> 0x13 & 0x3f;
+    uVar7 = local_d8.surfaceFlags >> 0x13 & 0x3f;
   }
-  fVar1 = param_1->v[1];
-  fVar2 = param_2->v[2];
-  fVar3 = param_1->v[2];
-  fVar9 = fVar9 - ((pWVar6->perpendicularBounce[uVar8] - pWVar6->parallelBounce[uVar8]) * 0.9397 +
-                  pWVar6->parallelBounce[uVar8]);
-  fVar4 = param_2->v[1];
-  param_3->v[0] = (param_2->v[0] - param_1->v[0]) * fVar9 + param_1->v[0];
-  param_3->v[1] = (fVar4 - fVar1) * fVar9 + param_1->v[1];
-  param_3->v[2] = (fVar2 - fVar3) * fVar9 + param_1->v[2];
+  fVar1 = vFrom->v[1];
+  fVar2 = vTargetPos->v[2];
+  fVar3 = vFrom->v[2];
+  fVar8 = fVar8 - ((pWVar6->perpendicularBounce[uVar7] - pWVar6->parallelBounce[uVar7]) * 0.9397 +
+                  pWVar6->parallelBounce[uVar7]);
+  fVar4 = vTargetPos->v[1];
+  vLand->v[0] = (vTargetPos->v[0] - vFrom->v[0]) * fVar8 + vFrom->v[0];
+  vLand->v[1] = (fVar4 - fVar1) * fVar8 + vFrom->v[1];
+  vLand->v[2] = (fVar2 - fVar3) * fVar8 + vFrom->v[2];
   return;
 }
 
@@ -203,8 +203,8 @@ Grenade_GetTossPositions(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,Weapon 
 
 gentity_s * __cdecl
 MagicGrenade_Internal
-          (gentity_s *param_1,ai_common_t *param_2,vec3_t *param_3,vec3_t *param_4,Weapon *param_5,
-          int param_6,int param_7,bool param_8)
+          (gentity_s *pSelf,ai_common_t *pAI,vec3_t *origin,vec3_t *vTargetPos,Weapon *grenadeWeapon
+          ,int grenadeTime,int shouldThrow,bool bSticky)
 
 {
   bool bVar1;
@@ -215,27 +215,25 @@ MagicGrenade_Internal
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_7 == 0) {
+  if (shouldThrow == 0) {
     local_48.v[0] = 0.0;
     local_48.v[1] = 0.0;
     local_48.v[2] = 0.0;
   }
   else {
-    if (param_8) {
-      local_58.v[0] = param_4->v[0];
-      local_58.v[1] = param_4->v[1];
-      local_58.v[2] = param_4->v[2];
+    if (bSticky) {
+      local_58.v[0] = vTargetPos->v[0];
+      local_58.v[1] = vTargetPos->v[1];
+      local_58.v[2] = vTargetPos->v[2];
     }
     else {
-      Grenade_GetTossPositions(param_3,param_4,&local_58,param_5);
+      Grenade_GetTossPositions(origin,vTargetPos,&local_58,grenadeWeapon);
     }
-    bVar1 = Grenade_CheckMinimumEnergyToss(param_2,0x7ff,param_3,&local_58,&local_48);
+    bVar1 = Grenade_CheckMinimumEnergyToss(pAI,0x7ff,origin,&local_58,&local_48);
     if ((((!bVar1) &&
-         (bVar1 = Grenade_CheckMaximumEnergyToss(param_2,0x7ff,param_3,&local_58,0,&local_48),
-         !bVar1)) &&
-        (bVar1 = Grenade_CheckMaximumEnergyToss(param_2,0x7ff,param_3,&local_58,1,&local_48), !bVar1
-        )) && (bVar1 = Grenade_CheckGrenadeHintToss(param_2,0x7ff,param_3,&local_58,&local_48),
-              !bVar1)) {
+         (bVar1 = Grenade_CheckMaximumEnergyToss(pAI,0x7ff,origin,&local_58,0,&local_48), !bVar1))
+        && (bVar1 = Grenade_CheckMaximumEnergyToss(pAI,0x7ff,origin,&local_58,1,&local_48), !bVar1))
+       && (bVar1 = Grenade_CheckGrenadeHintToss(pAI,0x7ff,origin,&local_58,&local_48), !bVar1)) {
       Com_DPrintf(0x17,
                   "MagicGrenade: Unable to throw grenade to target (probably too far or blocked)\n")
       ;
@@ -243,8 +241,8 @@ MagicGrenade_Internal
     }
   }
   pgVar2 = G_Missile_FireGrenade
-                     (param_1,param_3,&local_48,param_5,false,WEAPON_HAND_DEFAULT,1,param_6,true,
-                      level.time);
+                     (pSelf,origin,&local_48,grenadeWeapon,false,WEAPON_HAND_DEFAULT,1,grenadeTime,
+                      true,level.time);
   return pgVar2;
 }
 
@@ -286,7 +284,7 @@ MagicGrenade_Internal
 
 bool __cdecl
 Grenade_IsValidTrajectory
-          (ai_common_t *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (ai_common_t *pAI,int grenadeEntNum,vec3_t *vFrom,vec3_t *vVelocity,vec3_t *vGoal)
 
 {
   sentient_s *psVar1;
@@ -307,9 +305,9 @@ Grenade_IsValidTrajectory
   float fVar16;
   float fVar17;
   float fVar18;
+  float height;
   float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_1f8 [32];
   vec3_t local_1b0;
   vec3_t local_1a0;
@@ -337,39 +335,39 @@ Grenade_IsValidTrajectory
                        "(Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_lowGravity, \"bg_lowGravity\" ) > 0)"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vFrom->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vFrom->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vFrom->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x92,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vFrom )[0] ) && !IS_NAN( ( vFrom )[1] ) && !IS_NAN( ( vFrom )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vVelocity->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vVelocity->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vVelocity->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x93,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vVelocity )[0] ) && !IS_NAN( ( vVelocity )[1] ) && !IS_NAN( ( vVelocity )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_5->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vGoal->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vGoal->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vGoal->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x94,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vGoal )[0] ) && !IS_NAN( ( vGoal )[1] ) && !IS_NAN( ( vGoal )[2] ) )"
                        ,"%s");
   }
-  fVar21 = 1.0;
+  fVar20 = 1.0;
   auStack_188._8_4_ = 1.0;
   auStack_188._12_4_ = 1.0;
   local_190 = (undefined1  [8])0x0;
   auStack_188._0_8_ = 0x3f80000000000000;
-  if (param_4->v[2] <= 0.0) {
+  if (vVelocity->v[2] <= 0.0) {
     fVar17 = 0.0;
     fVar15 = 0.0;
     if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
@@ -379,8 +377,8 @@ Grenade_IsValidTrajectory
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
     pdVar4 = DCONST_DVARFLT_bg_lowGravity;
-    fVar16 = (param_3->v[2] - param_5->v[2]) * 2.0 * (pdVar5->current).value +
-             param_4->v[2] * param_4->v[2];
+    fVar16 = (vFrom->v[2] - vGoal->v[2]) * 2.0 * (pdVar5->current).value +
+             vVelocity->v[2] * vVelocity->v[2];
     if (((uint)fVar16 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0xbc,
@@ -396,7 +394,7 @@ Grenade_IsValidTrajectory
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
     fVar18 = 0.5;
-    fVar16 = ((SQRT(fVar16) + param_4->v[2]) * 0.5) / (pdVar4->current).value;
+    fVar16 = ((SQRT(fVar16) + vVelocity->v[2]) * 0.5) / (pdVar4->current).value;
     if (((uint)fVar16 & 0x7f800000) == 0x7f800000) {
       iVar12 = 0xc2;
       goto LAB_1409f7414;
@@ -410,7 +408,7 @@ Grenade_IsValidTrajectory
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
     pdVar4 = DCONST_DVARFLT_bg_lowGravity;
-    fVar17 = param_4->v[2] / (pdVar5->current).value;
+    fVar17 = vVelocity->v[2] / (pdVar5->current).value;
     fVar18 = 0.5;
     fVar15 = fVar17 * 0.5;
     if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
@@ -419,7 +417,7 @@ Grenade_IsValidTrajectory
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
-    fVar16 = ((param_3->v[2] - param_5->v[2]) * 2.0) / (pdVar4->current).value + fVar17 * fVar17;
+    fVar16 = ((vFrom->v[2] - vGoal->v[2]) * 2.0) / (pdVar4->current).value + fVar17 * fVar17;
     if (((uint)fVar17 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0xac,
@@ -447,55 +445,55 @@ LAB_1409f7414:
                          iVar12,ASSERT_TYPE_SANITY,"( !IS_NAN( tHalfFarSegment ) )","%s");
     }
   }
-  local_1b0.v[0] = param_3->v[0];
-  fVar20 = fVar16 + fVar17;
-  if (0.1 < ABS(((fVar20 + fVar16) * param_4->v[0] + local_1b0.v[0]) - param_5->v[0])) {
+  local_1b0.v[0] = vFrom->v[0];
+  fVar19 = fVar16 + fVar17;
+  if (0.1 < ABS(((fVar19 + fVar16) * vVelocity->v[0] + local_1b0.v[0]) - vGoal->v[0])) {
     return false;
   }
-  local_1b0.v[1] = param_3->v[1];
-  if (0.1 < ABS(((fVar20 + fVar16) * param_4->v[1] + local_1b0.v[1]) - param_5->v[1])) {
+  local_1b0.v[1] = vFrom->v[1];
+  if (0.1 < ABS(((fVar19 + fVar16) * vVelocity->v[1] + local_1b0.v[1]) - vGoal->v[1])) {
     return false;
   }
   iVar12 = 0x7ff;
-  if (param_1 != (ai_common_t *)0x0) {
-    iVar12 = (int)(param_1->ent->s).number;
+  if (pAI != (ai_common_t *)0x0) {
+    iVar12 = (int)(pAI->ent->s).number;
   }
   if (fVar17 <= fVar13) {
-    local_1b0.v[2] = param_3->v[2];
+    local_1b0.v[2] = vFrom->v[2];
     fVar13 = -1.0;
   }
   else {
     fVar13 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
-    fVar19 = fVar13 * 0.125 * fVar15 * fVar15;
-    if (((uint)fVar19 & 0x7f800000) == 0x7f800000) {
+    height = fVar13 * 0.125 * fVar15 * fVar15;
+    if (((uint)height & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0xd5,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( fMaxErrorNear ) )","%s");
     }
     fVar13 = -1.0;
-    auStack_188._0_4_ = (fVar19 + fVar21) * fVar18 - fVar18;
-    auVar2 = vmaxss_avx(ZEXT416((uint)(((fVar19 + fVar21) - -1.0) * fVar18)),
+    auStack_188._0_4_ = (height + fVar20) * fVar18 - fVar18;
+    auVar2 = vmaxss_avx(ZEXT416((uint)(((height + fVar20) - -1.0) * fVar18)),
                         ZEXT416((uint)auStack_188._4_4_));
     auStack_188._12_4_ = auVar2._0_4_;
-    local_178.v[0] = fVar15 * param_4->v[0] + param_3->v[0];
-    local_178.v[1] = fVar15 * param_4->v[1] + param_3->v[1];
+    local_178.v[0] = fVar15 * vVelocity->v[0] + vFrom->v[0];
+    local_178.v[1] = fVar15 * vVelocity->v[1] + vFrom->v[1];
     fVar14 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
-    local_178.v[2] = fVar14 * 1.5 * fVar15 * fVar15 + param_3->v[2];
+    local_178.v[2] = fVar14 * 1.5 * fVar15 * fVar15 + vFrom->v[2];
     iVar9 = PhysicsQuery_LegacySightTrace
-                      (PHYSICS_WORLD_ID_FIRST,param_3,&local_178,(Bounds *)local_190,iVar12,param_2,
-                       0x2807191);
-    Debug_DrawGrenadeTraceLine(param_3,&local_178,fVar19,&colorCyan,1);
+                      (PHYSICS_WORLD_ID_FIRST,vFrom,&local_178,(Bounds *)local_190,iVar12,
+                       grenadeEntNum,0x2807191);
+    Debug_DrawGrenadeTraceLine(vFrom,&local_178,height,&colorCyan,1);
     if (iVar9 != 0) {
       return false;
     }
-    local_1b0.v[0] = fVar17 * param_4->v[0] + param_3->v[0];
-    local_1b0.v[1] = fVar17 * param_4->v[1] + param_3->v[1];
+    local_1b0.v[0] = fVar17 * vVelocity->v[0] + vFrom->v[0];
+    local_1b0.v[1] = fVar17 * vVelocity->v[1] + vFrom->v[1];
     fVar15 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
-    local_1b0.v[2] = fVar15 * fVar18 * fVar17 * fVar17 + param_3->v[2];
+    local_1b0.v[2] = fVar15 * fVar18 * fVar17 * fVar17 + vFrom->v[2];
     iVar9 = PhysicsQuery_LegacySightTrace
                       (PHYSICS_WORLD_ID_FIRST,&local_178,&local_1b0,(Bounds *)local_190,iVar12,
-                       param_2,0x2807191);
-    Debug_DrawGrenadeTraceLine(&local_178,&local_1b0,fVar19,&colorCyan,1);
+                       grenadeEntNum,0x2807191);
+    Debug_DrawGrenadeTraceLine(&local_178,&local_1b0,height,&colorCyan,1);
     if (iVar9 != 0) {
       return false;
     }
@@ -507,37 +505,34 @@ LAB_1409f7414:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0xf8,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( fMaxErrorFar ) )","%s");
   }
-  auStack_188._12_4_ = ((fVar16 + fVar21) - fVar13) * fVar18;
-  local_1a0.v[0] = fVar20 * param_4->v[0] + param_3->v[0];
-  local_1a0.v[1] = fVar20 * param_4->v[1] + param_3->v[1];
-  auStack_188._0_4_ = (fVar16 + fVar21) * fVar18 - fVar18;
+  auStack_188._12_4_ = ((fVar16 + fVar20) - fVar13) * fVar18;
+  local_1a0.v[0] = fVar19 * vVelocity->v[0] + vFrom->v[0];
+  local_1a0.v[1] = fVar19 * vVelocity->v[1] + vFrom->v[1];
+  auStack_188._0_4_ = (fVar16 + fVar20) * fVar18 - fVar18;
   fVar13 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
-  local_1a0.v[2] = (param_4->v[2] - fVar13 * fVar18 * fVar20) * fVar20 + param_3->v[2];
+  local_1a0.v[2] = (vVelocity->v[2] - fVar13 * fVar18 * fVar19) * fVar19 + vFrom->v[2];
   auVar2 = vmaxss_avx(ZEXT416((uint)auStack_188._4_4_),ZEXT416((uint)auStack_188._12_4_));
   auStack_188._12_4_ = auVar2._0_4_;
   iVar9 = PhysicsQuery_LegacySightTrace
-                    (PHYSICS_WORLD_ID_FIRST,&local_1b0,&local_1a0,(Bounds *)local_190,iVar12,param_2
-                     ,0x2807191);
+                    (PHYSICS_WORLD_ID_FIRST,&local_1b0,&local_1a0,(Bounds *)local_190,iVar12,
+                     grenadeEntNum,0x2807191);
   Debug_DrawGrenadeTraceLine(&local_1b0,&local_1a0,fVar16,&colorCyan,1);
   if (iVar9 == 0) {
     uVar10 = Physics_GetThreadId();
     Physics_DisableShapeCache(uVar10,true);
-    G_Main_TraceCapsule(&local_148,&local_1a0,param_5,(Bounds *)local_190,iVar12,0x2807191);
+    G_Main_TraceCapsule(&local_148,&local_1a0,vGoal,(Bounds *)local_190,iVar12,0x2807191);
     uVar10 = Physics_GetThreadId();
     Physics_DisableShapeCache(uVar10,false);
-    Debug_DrawGrenadeTraceLine(&local_1a0,param_5,fVar16,&colorCyan,1);
-    if (fVar21 <= local_148.fraction) {
+    Debug_DrawGrenadeTraceLine(&local_1a0,vGoal,fVar16,&colorCyan,1);
+    if (fVar20 <= local_148.fraction) {
       return true;
     }
     uVar8 = Trace_GetEntityHitId(&local_148);
     if (uVar8 == 0x7fe) {
-      fVar13 = ((param_5->v[0] - local_1a0.v[0]) * local_148.fraction + local_1a0.v[0]) -
-               param_5->v[0];
-      fVar21 = ((param_5->v[1] - local_1a0.v[1]) * local_148.fraction + local_1a0.v[1]) -
-               param_5->v[1];
-      fVar15 = ((param_5->v[2] - local_1a0.v[2]) * local_148.fraction + local_1a0.v[2]) -
-               param_5->v[2];
-      fVar13 = fVar21 * fVar21 + fVar13 * fVar13 + fVar15 * fVar15;
+      fVar13 = ((vGoal->v[0] - local_1a0.v[0]) * local_148.fraction + local_1a0.v[0]) - vGoal->v[0];
+      fVar20 = ((vGoal->v[1] - local_1a0.v[1]) * local_148.fraction + local_1a0.v[1]) - vGoal->v[1];
+      fVar15 = ((vGoal->v[2] - local_1a0.v[2]) * local_148.fraction + local_1a0.v[2]) - vGoal->v[2];
+      fVar13 = fVar20 * fVar20 + fVar13 * fVar13 + fVar15 * fVar15;
       if (fVar13 < 16.0) {
         return true;
       }
@@ -547,8 +542,8 @@ LAB_1409f7414:
     }
     else {
       psVar1 = level.gentities[uVar8].sentient;
-      if ((psVar1 != (sentient_s *)0x0) && (param_1 != (ai_common_t *)0x0)) {
-        if (param_1->sentient == (sentient_s *)0x0) {
+      if ((psVar1 != (sentient_s *)0x0) && (pAI != (ai_common_t *)0x0)) {
+        if (pAI->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x103,
                              ASSERT_TYPE_ASSERT,"(other)","%s");
@@ -573,7 +568,7 @@ LAB_1409f7414:
           local_168.array[6] = pbVar11->array[6] & 0xff8fffff;
         }
         else {
-          Com_Teams_GetEnemyTeamFlags(&local_168,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
+          Com_Teams_GetEnemyTeamFlags(&local_168,(team_t)*(undefined4 *)&pAI->sentient->eTeam);
         }
         uVar10 = *(uint *)&psVar1->eTeam;
         if (0xdf < uVar10) {
@@ -613,7 +608,7 @@ LAB_1409f7414:
 
 bool __cdecl
 Grenade_CheckMinimumEnergyToss
-          (ai_common_t *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (ai_common_t *pAI,int grenadeEntNum,vec3_t *vFrom,vec3_t *vLand,vec3_t *vVelOut)
 
 {
   dvar_t *pdVar1;
@@ -642,27 +637,27 @@ Grenade_CheckMinimumEnergyToss
                        "(Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_lowGravity, \"bg_lowGravity\" ) > 0)"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vFrom->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vFrom->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vFrom->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x13a,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vFrom )[0] ) && !IS_NAN( ( vFrom )[1] ) && !IS_NAN( ( vFrom )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vLand->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vLand->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vLand->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x13b,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vLand )[0] ) && !IS_NAN( ( vLand )[1] ) && !IS_NAN( ( vLand )[2] ) )"
                        ,"%s");
   }
-  fVar8 = param_4->v[0] - param_3->v[0];
-  fVar9 = param_4->v[1] - param_3->v[1];
-  fVar7 = param_4->v[2] - param_3->v[2];
+  fVar8 = vLand->v[0] - vFrom->v[0];
+  fVar9 = vLand->v[1] - vFrom->v[1];
+  fVar7 = vLand->v[2] - vFrom->v[2];
   fVar6 = SQRT(fVar9 * fVar9 + fVar8 * fVar8 + fVar7 * fVar7);
   if (fVar6 <= 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -698,8 +693,8 @@ Grenade_CheckMinimumEnergyToss
                          ,ASSERT_TYPE_ASSERT,"(fTotalTime != 0.0f)","%s");
     }
     fVar5 = 1.0 / fVar6;
-    param_5->v[0] = fVar8 * fVar5;
-    param_5->v[1] = fVar9 * fVar5;
+    vVelOut->v[0] = fVar8 * fVar5;
+    vVelOut->v[1] = fVar9 * fVar5;
     pdVar1 = DCONST_DVARFLT_bg_lowGravity;
     if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -708,9 +703,9 @@ Grenade_CheckMinimumEnergyToss
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
     fVar5 = (pdVar1->current).value * 0.5 * fVar6 + fVar7 * fVar5;
-    param_5->v[2] = fVar5;
-    if (((((uint)param_5->v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)param_5->v[1] & 0x7f800000) == 0x7f800000)) ||
+    vVelOut->v[2] = fVar5;
+    if (((((uint)vVelOut->v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)vVelOut->v[1] & 0x7f800000) == 0x7f800000)) ||
        (((uint)fVar5 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x14d
@@ -718,7 +713,7 @@ Grenade_CheckMinimumEnergyToss
                          "( !IS_NAN( ( vVelOut )[0] ) && !IS_NAN( ( vVelOut )[1] ) && !IS_NAN( ( vVelOut )[2] ) )"
                          ,"%s");
     }
-    bVar3 = Grenade_IsValidTrajectory(param_1,param_2,param_3,param_5,param_4);
+    bVar3 = Grenade_IsValidTrajectory(pAI,grenadeEntNum,vFrom,vVelOut,vLand);
   }
   else {
     bVar3 = false;
@@ -748,8 +743,7 @@ Grenade_CheckMinimumEnergyToss
 
 bool __cdecl
 Grenade_CheckMaximumEnergyToss
-          (ai_common_t *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,int param_5,
-          vec3_t *param_6)
+          (ai_common_t *pAI,int grenadeEntNum,vec3_t *vFrom,vec3_t *vLand,int bLob,vec3_t *vVelOut)
 
 {
   dvar_t *pdVar1;
@@ -780,27 +774,27 @@ Grenade_CheckMaximumEnergyToss
                        "(Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_lowGravity, \"bg_lowGravity\" ) > 0)"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vFrom->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vFrom->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vFrom->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x162,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vFrom )[0] ) && !IS_NAN( ( vFrom )[1] ) && !IS_NAN( ( vFrom )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vLand->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vLand->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vLand->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x163,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vLand )[0] ) && !IS_NAN( ( vLand )[1] ) && !IS_NAN( ( vLand )[2] ) )"
                        ,"%s");
   }
-  fVar10 = param_4->v[0] - param_3->v[0];
-  fVar11 = param_4->v[1] - param_3->v[1];
-  fVar9 = param_4->v[2] - param_3->v[2];
+  fVar10 = vLand->v[0] - vFrom->v[0];
+  fVar11 = vLand->v[1] - vFrom->v[1];
+  fVar9 = vLand->v[2] - vFrom->v[2];
   fVar7 = 1.0;
   fVar6 = fVar11 * fVar11 + fVar10 * fVar10 + fVar9 * fVar9;
   if (1.0 <= fVar6) {
@@ -837,7 +831,7 @@ Grenade_CheckMaximumEnergyToss
     pdVar1 = DCONST_DVARFLT_bg_lowGravity;
     fVar6 = fVar4 * fVar4 - fVar5 * fVar6 * (pdVar2->current).value;
     if (fVar8 <= fVar6) {
-      if (param_5 == 0) {
+      if (bLob == 0) {
         if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -864,8 +858,8 @@ Grenade_CheckMaximumEnergyToss
                            0x175,ASSERT_TYPE_ASSERT,"(fTotalTime != 0.0f)","%s");
       }
       fVar7 = fVar7 / fVar6;
-      param_6->v[0] = fVar10 * fVar7;
-      param_6->v[1] = fVar11 * fVar7;
+      vVelOut->v[0] = fVar10 * fVar7;
+      vVelOut->v[1] = fVar11 * fVar7;
       pdVar2 = DCONST_DVARFLT_bg_lowGravity;
       if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -875,11 +869,11 @@ Grenade_CheckMaximumEnergyToss
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
       fVar8 = (pdVar2->current).value * 0.5 * fVar6 + fVar9 * fVar7;
-      param_6->v[2] = fVar8;
-      if (((((uint)param_6->v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)param_6->v[1] & 0x7f800000) != 0x7f800000)) &&
+      vVelOut->v[2] = fVar8;
+      if (((((uint)vVelOut->v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)vVelOut->v[1] & 0x7f800000) != 0x7f800000)) &&
          (((uint)fVar8 & 0x7f800000) != 0x7f800000)) {
-        bVar3 = Grenade_IsValidTrajectory(param_1,param_2,param_3,param_6,param_4);
+        bVar3 = Grenade_IsValidTrajectory(pAI,grenadeEntNum,vFrom,vVelOut,vLand);
         return bVar3;
       }
                     /* WARNING: Subroutine does not return */
@@ -928,7 +922,7 @@ Grenade_CheckMaximumEnergyToss
 
 bool __cdecl
 Grenade_CheckGrenadeHintToss
-          (ai_common_t *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (ai_common_t *pAI,int grenadeEntNum,vec3_t *vFrom,vec3_t *vLand,vec3_t *vVelOut)
 
 {
   float fVar1;
@@ -973,31 +967,31 @@ Grenade_CheckGrenadeHintToss
                        "(Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_lowGravity, \"bg_lowGravity\" ) > 0)"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vFrom->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vFrom->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vFrom->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x19b,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vFrom )[0] ) && !IS_NAN( ( vFrom )[1] ) && !IS_NAN( ( vFrom )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_4->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_4->v[2] & 0x7f800000) != 0x7f800000)) {
+  if (((((uint)vLand->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)vLand->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)vLand->v[2] & 0x7f800000) != 0x7f800000)) {
     if (level.grenadeHintCount != 0) {
-      fVar3 = param_4->v[0] - param_3->v[0];
-      fVar4 = param_4->v[1] - param_3->v[1];
-      fVar5 = param_4->v[2] - param_3->v[2];
+      fVar3 = vLand->v[0] - vFrom->v[0];
+      fVar4 = vLand->v[1] - vFrom->v[1];
+      fVar5 = vLand->v[2] - vFrom->v[2];
       fVar1 = fVar4 * fVar4 + fVar3 * fVar3;
       uVar10 = 0;
       fVar20 = SQRT(fVar1);
       uVar8 = level.grenadeHintCount;
       if (level.grenadeHintCount != 0) {
         do {
-          fVar21 = g_vGrenadeHint[uVar10].v[0] - param_3->v[0];
-          fVar11 = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 8) - param_3->v[2];
-          fVar17 = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 4) - param_3->v[1];
+          fVar21 = g_vGrenadeHint[uVar10].v[0] - vFrom->v[0];
+          fVar11 = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 8) - vFrom->v[2];
+          fVar17 = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 4) - vFrom->v[1];
           if (fVar18 <= fVar21 * fVar3 + fVar17 * fVar4 + fVar11 * fVar5) {
             fVar19 = fVar17 * fVar17 + fVar21 * fVar21;
             fVar13 = SQRT(fVar19);
@@ -1009,11 +1003,11 @@ Grenade_CheckGrenadeHintToss
             fVar21 = fVar12 * fVar21;
             fVar12 = fVar12 * fVar17;
             if ((fVar13 < fVar20) && (fVar13 != fVar18)) {
-              local_f8.v[0] = fVar21 * fVar20 + param_3->v[0];
-              local_f8.v[2] = param_4->v[2];
-              local_f8.v[1] = fVar12 * fVar20 + param_3->v[1];
-              if (((param_4->v[1] - local_f8.v[1]) * (param_4->v[1] - local_f8.v[1]) +
-                   (param_4->v[0] - local_f8.v[0]) * (param_4->v[0] - local_f8.v[0]) <= 36864.0) &&
+              local_f8.v[0] = fVar21 * fVar20 + vFrom->v[0];
+              local_f8.v[2] = vLand->v[2];
+              local_f8.v[1] = fVar12 * fVar20 + vFrom->v[1];
+              if (((vLand->v[1] - local_f8.v[1]) * (vLand->v[1] - local_f8.v[1]) +
+                   (vLand->v[0] - local_f8.v[0]) * (vLand->v[0] - local_f8.v[0]) <= 36864.0) &&
                  (fVar17 = fVar5 * fVar13 - fVar11 * fVar20, fVar17 < fVar18)) {
                 fVar13 = Dvar_GetFloat_Internal_DebugName
                                    (DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
@@ -1030,10 +1024,10 @@ Grenade_CheckGrenadeHintToss
                                    (DVARFLT_ai_maxGrenadeThrowSpeed,"ai_maxGrenadeThrowSpeed");
                 uVar8 = level.grenadeHintCount;
                 if (fVar17 * fVar17 + fVar13 <= fVar11 * fVar11) {
-                  param_5->v[0] = fVar21 * fVar14;
-                  param_5->v[1] = fVar12 * fVar14;
-                  param_5->v[2] = fVar17;
-                  bVar7 = Grenade_IsValidTrajectory(param_1,param_2,param_3,param_5,&local_f8);
+                  vVelOut->v[0] = fVar21 * fVar14;
+                  vVelOut->v[1] = fVar12 * fVar14;
+                  vVelOut->v[2] = fVar17;
+                  bVar7 = Grenade_IsValidTrajectory(pAI,grenadeEntNum,vFrom,vVelOut,&local_f8);
                   uVar8 = level.grenadeHintCount;
                   if (bVar7) {
                     Profile_EndInternal((double *)0x0);
@@ -1089,7 +1083,7 @@ Grenade_CheckGrenadeHintToss
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *vFrom,vec3_t *vTargetPos,vec3_t *vLand)
 
 {
   float fVar1;
@@ -1131,20 +1125,20 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
     auVar21 = SUB6416(ZEXT464(0x3f800000),0);
     auVar22 = SUB6416(ZEXT464(0x80000000),0);
     if (3 < level.grenadeHintCount) {
-      fVar1 = param_2->v[2];
+      fVar1 = vTargetPos->v[2];
       uVar7 = 2;
       pfVar6 = (float *)((longlong)g_vGrenadeHint + 0x10);
       do {
         if (fVar1 <= pfVar6[-2] + 10.0) {
-          fVar3 = pfVar6[-4] - param_2->v[0];
-          fVar20 = pfVar6[-3] - param_2->v[1];
+          fVar3 = pfVar6[-4] - vTargetPos->v[0];
+          fVar20 = pfVar6[-3] - vTargetPos->v[1];
           fVar17 = SQRT(fVar20 * fVar20 + fVar3 * fVar3);
           auVar18 = ZEXT416((uint)fVar17);
           auVar2 = vcmpss_avx(auVar18,auVar22,2);
           auVar2 = vblendvps_avx(auVar18,auVar21,auVar2);
           if (fVar17 <= 192.0) {
-            fVar4 = pfVar6[-4] - param_1->v[0];
-            fVar16 = pfVar6[-3] - param_1->v[1];
+            fVar4 = pfVar6[-4] - vFrom->v[0];
+            fVar16 = pfVar6[-3] - vFrom->v[1];
             auVar13 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar4 * fVar4));
             auVar14 = vcmpss_avx(auVar13,auVar22,2);
             auVar14 = vblendvps_avx(auVar13,auVar21,auVar14);
@@ -1158,15 +1152,15 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
           }
         }
         if (fVar1 <= pfVar6[1] + 10.0) {
-          fVar3 = pfVar6[-1] - param_2->v[0];
-          fVar20 = *pfVar6 - param_2->v[1];
+          fVar3 = pfVar6[-1] - vTargetPos->v[0];
+          fVar20 = *pfVar6 - vTargetPos->v[1];
           fVar17 = SQRT(fVar20 * fVar20 + fVar3 * fVar3);
           auVar18 = ZEXT416((uint)fVar17);
           auVar2 = vcmpss_avx(auVar18,auVar22,2);
           auVar2 = vblendvps_avx(auVar18,auVar21,auVar2);
           if (fVar17 <= 192.0) {
-            fVar4 = pfVar6[-1] - param_1->v[0];
-            fVar16 = *pfVar6 - param_1->v[1];
+            fVar4 = pfVar6[-1] - vFrom->v[0];
+            fVar16 = *pfVar6 - vFrom->v[1];
             fVar12 = 1.0 / auVar2._0_4_;
             auVar14 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar4 * fVar4));
             auVar2 = vcmpss_avx(auVar14,auVar22,2);
@@ -1180,15 +1174,15 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
           }
         }
         if (fVar1 <= pfVar6[4] + 10.0) {
-          fVar3 = pfVar6[2] - param_2->v[0];
-          fVar20 = pfVar6[3] - param_2->v[1];
+          fVar3 = pfVar6[2] - vTargetPos->v[0];
+          fVar20 = pfVar6[3] - vTargetPos->v[1];
           fVar17 = SQRT(fVar20 * fVar20 + fVar3 * fVar3);
           auVar18 = ZEXT416((uint)fVar17);
           auVar2 = vcmpss_avx(auVar18,auVar22,2);
           auVar2 = vblendvps_avx(auVar18,auVar21,auVar2);
           if (fVar17 <= 192.0) {
-            fVar4 = pfVar6[2] - param_1->v[0];
-            fVar16 = pfVar6[3] - param_1->v[1];
+            fVar4 = pfVar6[2] - vFrom->v[0];
+            fVar16 = pfVar6[3] - vFrom->v[1];
             fVar12 = 1.0 / auVar2._0_4_;
             auVar14 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar4 * fVar4));
             auVar2 = vcmpss_avx(auVar14,auVar22,2);
@@ -1202,15 +1196,15 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
           }
         }
         if (fVar1 <= pfVar6[7] + 10.0) {
-          fVar3 = pfVar6[5] - param_2->v[0];
-          fVar20 = pfVar6[6] - param_2->v[1];
+          fVar3 = pfVar6[5] - vTargetPos->v[0];
+          fVar20 = pfVar6[6] - vTargetPos->v[1];
           fVar17 = SQRT(fVar20 * fVar20 + fVar3 * fVar3);
           auVar18 = ZEXT416((uint)fVar17);
           auVar2 = vcmpss_avx(auVar18,auVar22,2);
           auVar2 = vblendvps_avx(auVar18,auVar21,auVar2);
           if (fVar17 <= 192.0) {
-            fVar4 = pfVar6[5] - param_1->v[0];
-            fVar16 = pfVar6[6] - param_1->v[1];
+            fVar4 = pfVar6[5] - vFrom->v[0];
+            fVar16 = pfVar6[6] - vFrom->v[1];
             fVar12 = 1.0 / auVar2._0_4_;
             auVar14 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar4 * fVar4));
             auVar2 = vcmpss_avx(auVar14,auVar22,2);
@@ -1233,16 +1227,16 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
     if ((uint)uVar9 < level.grenadeHintCount) {
       pfVar6 = (float *)((longlong)g_vGrenadeHint + uVar9 * 0xc + 8);
       do {
-        if (param_2->v[2] <= *pfVar6 + 10.0) {
-          fVar1 = pfVar6[-2] - param_2->v[0];
-          fVar3 = pfVar6[-1] - param_2->v[1];
+        if (vTargetPos->v[2] <= *pfVar6 + 10.0) {
+          fVar1 = pfVar6[-2] - vTargetPos->v[0];
+          fVar3 = pfVar6[-1] - vTargetPos->v[1];
           fVar20 = SQRT(fVar3 * fVar3 + fVar1 * fVar1);
           auVar18 = ZEXT416((uint)fVar20);
           auVar2 = vcmpss_avx(auVar18,auVar22,2);
           auVar2 = vblendvps_avx(auVar18,auVar21,auVar2);
           if (fVar20 <= 192.0) {
-            fVar17 = pfVar6[-2] - param_1->v[0];
-            fVar4 = pfVar6[-1] - param_1->v[1];
+            fVar17 = pfVar6[-2] - vFrom->v[0];
+            fVar4 = pfVar6[-1] - vFrom->v[1];
             fVar16 = 1.0 / auVar2._0_4_;
             auVar14 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar17 * fVar17));
             auVar2 = vcmpss_avx(auVar14,auVar22,2);
@@ -1266,9 +1260,9 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
       return false;
     }
     uVar10 = (ulonglong)uVar7;
-    param_3->v[0] = g_vGrenadeHint[uVar10].v[0];
-    param_3->v[1] = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 4);
-    param_3->v[2] = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 8);
+    vLand->v[0] = g_vGrenadeHint[uVar10].v[0];
+    vLand->v[1] = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 4);
+    vLand->v[2] = *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 8);
     Profile_EndInternal((double *)0x0);
     return true;
   }
@@ -1281,22 +1275,20 @@ bool __cdecl Grenade_GetTossPositionsFromHints(vec3_t *param_1,vec3_t *param_2,v
 // 1409F8050  compare_desperate_hints  (game/ai/ai_grenade_toss.cpp:536)
 // global g_vRefPos 149140114 HighGlobal partialunion (4)
 
-int __cdecl compare_desperate_hints(void *param_1,void *param_2)
+int __cdecl compare_desperate_hints(void *pe0,void *pe1)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = *(float *)((longlong)param_1 + 4) - g_vRefPos.v[1];
-  fVar2 = *(float *)((longlong)param_1 + 8) - g_vRefPos.v[2];
-  fVar3 = *(float *)((longlong)param_2 + 8) - g_vRefPos.v[2];
-  fVar1 = fVar1 * fVar1 +
-          (*(float *)param_1 - g_vRefPos.v[0]) * (*(float *)param_1 - g_vRefPos.v[0]) +
+  fVar1 = *(float *)((longlong)pe0 + 4) - g_vRefPos.v[1];
+  fVar2 = *(float *)((longlong)pe0 + 8) - g_vRefPos.v[2];
+  fVar3 = *(float *)((longlong)pe1 + 8) - g_vRefPos.v[2];
+  fVar1 = fVar1 * fVar1 + (*(float *)pe0 - g_vRefPos.v[0]) * (*(float *)pe0 - g_vRefPos.v[0]) +
           fVar2 * fVar2;
-  fVar2 = *(float *)((longlong)param_2 + 4) - g_vRefPos.v[1];
-  fVar2 = fVar2 * fVar2 +
-          (*(float *)param_2 - g_vRefPos.v[0]) * (*(float *)param_2 - g_vRefPos.v[0]) +
+  fVar2 = *(float *)((longlong)pe1 + 4) - g_vRefPos.v[1];
+  fVar2 = fVar2 * fVar2 + (*(float *)pe1 - g_vRefPos.v[0]) * (*(float *)pe1 - g_vRefPos.v[0]) +
           fVar3 * fVar3;
   if (fVar1 < fVar2) {
     return -1;
@@ -1336,7 +1328,7 @@ int __cdecl compare_desperate_hints(void *param_1,void *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Grenade_CheckDesperateToss(ai_common_t *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl Grenade_CheckDesperateToss(ai_common_t *pAI,vec3_t *vFrom,vec3_t *vVelOut)
 
 {
   dvar_t *pdVar1;
@@ -1353,15 +1345,14 @@ bool __cdecl Grenade_CheckDesperateToss(ai_common_t *param_1,vec3_t *param_2,vec
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
   if (0.0 < (pdVar1->current).value) {
     if (level.grenadeHintCount != 0) {
-      g_vRefPos.v[0] = param_2->v[0];
-      g_vRefPos.v[1] = param_2->v[1];
-      g_vRefPos.v[2] = param_2->v[2];
+      g_vRefPos.v[0] = vFrom->v[0];
+      g_vRefPos.v[1] = vFrom->v[1];
+      g_vRefPos.v[2] = vFrom->v[2];
       qsort(g_vGrenadeHint,(ulonglong)level.grenadeHintCount,0xc,compare_desperate_hints);
       uVar3 = 0;
       if (level.grenadeHintCount != 0) {
         do {
-          bVar2 = Grenade_CheckMaximumEnergyToss
-                            (param_1,0x7ff,param_2,g_vGrenadeHint + uVar3,0,param_3);
+          bVar2 = Grenade_CheckMaximumEnergyToss(pAI,0x7ff,vFrom,g_vGrenadeHint + uVar3,0,vVelOut);
           if (bVar2) {
             Profile_EndInternal((double *)0x0);
             return true;
@@ -1401,7 +1392,7 @@ bool __cdecl Grenade_CheckDesperateToss(ai_common_t *param_1,vec3_t *param_2,vec
 
 bool __cdecl
 Grenade_CheckInfiniteEnergyToss
-          (ai_common_t *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (ai_common_t *pAI,int grenadeEntNum,vec3_t *vFrom,vec3_t *vLand,vec3_t *vVelOut)
 
 {
   dvar_t *pdVar1;
@@ -1429,27 +1420,27 @@ Grenade_CheckInfiniteEnergyToss
                        "(Dvar_GetFloat_Internal_DebugName( DCONST_DVARFLT_bg_lowGravity, \"bg_lowGravity\" ) > 0)"
                        ,"%s");
   }
-  if (((((uint)param_3->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_3->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_3->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vFrom->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vFrom->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vFrom->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x25a,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vFrom )[0] ) && !IS_NAN( ( vFrom )[1] ) && !IS_NAN( ( vFrom )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)param_4->v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)param_4->v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)param_4->v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)vLand->v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)vLand->v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)vLand->v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_grenade_toss.cpp",0x25b,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( vLand )[0] ) && !IS_NAN( ( vLand )[1] ) && !IS_NAN( ( vLand )[2] ) )"
                        ,"%s");
   }
-  fVar6 = param_4->v[0] - param_3->v[0];
-  fVar7 = param_4->v[1] - param_3->v[1];
-  fVar8 = param_4->v[2] - param_3->v[2];
+  fVar6 = vLand->v[0] - vFrom->v[0];
+  fVar7 = vLand->v[1] - vFrom->v[1];
+  fVar8 = vLand->v[2] - vFrom->v[2];
   fVar4 = fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8;
   if (fVar4 <= 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -1477,8 +1468,8 @@ Grenade_CheckInfiniteEnergyToss
                        ASSERT_TYPE_ASSERT,"(fTotalTime != 0.0f)","%s");
   }
   fVar5 = 1.0 / fVar4;
-  param_5->v[0] = fVar5 * fVar6;
-  param_5->v[1] = fVar5 * fVar7;
+  vVelOut->v[0] = fVar5 * fVar6;
+  vVelOut->v[1] = fVar5 * fVar7;
   pdVar1 = DCONST_DVARFLT_bg_lowGravity;
   if (DCONST_DVARFLT_bg_lowGravity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1487,11 +1478,11 @@ Grenade_CheckInfiniteEnergyToss
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_lowGravity);
   fVar5 = (pdVar1->current).value * 0.5 * fVar4 + fVar5 * fVar8;
-  param_5->v[2] = fVar5;
-  if (((((uint)param_5->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_5->v[1] & 0x7f800000) != 0x7f800000)) &&
+  vVelOut->v[2] = fVar5;
+  if (((((uint)vVelOut->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)vVelOut->v[1] & 0x7f800000) != 0x7f800000)) &&
      (((uint)fVar5 & 0x7f800000) != 0x7f800000)) {
-    bVar3 = Grenade_IsValidTrajectory(param_1,param_2,param_3,param_5,param_4);
+    bVar3 = Grenade_IsValidTrajectory(pAI,grenadeEntNum,vFrom,vVelOut,vLand);
     return bVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -1509,8 +1500,7 @@ Grenade_CheckInfiniteEnergyToss
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Debug_DrawGrenadeTraceLine
-          (vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5)
+Debug_DrawGrenadeTraceLine(vec3_t *start,vec3_t *end,float height,vec4_t *color,int depthTest)
 
 {
   dvar_t *pdVar1;
@@ -1528,15 +1518,15 @@ Debug_DrawGrenadeTraceLine
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_drawGrenadeHints);
   if (0 < (pdVar1->current).integer) {
-    G_DebugLineWithDuration(param_1,param_2,param_4,param_5,100);
-    if (0.0 < param_3) {
-      local_48.v[0] = param_1->v[0];
-      local_48.v[1] = param_1->v[1];
-      local_58.v[0] = param_2->v[0];
-      local_58.v[1] = param_2->v[1];
-      local_48.v[2] = param_3 + param_1->v[2];
-      local_58.v[2] = param_3 + param_2->v[2];
-      G_DebugLineWithDuration(&local_48,&local_58,param_4,param_5,100);
+    G_DebugLineWithDuration(start,end,color,depthTest,100);
+    if (0.0 < height) {
+      local_48.v[0] = start->v[0];
+      local_48.v[1] = start->v[1];
+      local_58.v[0] = end->v[0];
+      local_58.v[1] = end->v[1];
+      local_48.v[2] = height + start->v[2];
+      local_58.v[2] = height + end->v[2];
+      G_DebugLineWithDuration(&local_48,&local_58,color,depthTest,100);
     }
   }
   return;
@@ -1586,90 +1576,90 @@ void __cdecl G_DrawGrenadeHints(void)
 
 {
   longlong lVar1;
-  vec3_t *pvVar2;
-  int iVar3;
-  undefined1 auVar4 [16];
+  vec3_t *center;
+  int iVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  dvar_t *pdVar9;
-  ulonglong uVar10;
-  gentity_s *pgVar11;
+  dvar_t *pdVar8;
+  ulonglong uVar9;
+  gentity_s *pgVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
-  float fVar16;
+  float fVar13;
+  undefined1 auVar14 [16];
+  float fVar15;
+  float radius;
+  undefined1 auVar16 [64];
   float fVar17;
-  undefined1 auVar18 [64];
+  float fVar18;
   float fVar19;
-  float fVar20;
-  float fVar21;
   undefined1 auStackY_118 [32];
   vec3_t local_d8;
   vec3_t local_c8;
   ulonglong local_b8;
   
-  pdVar9 = DVARINT_g_drawGrenadeHints;
+  pdVar8 = DVARINT_g_drawGrenadeHints;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_118;
   if (DVARINT_g_drawGrenadeHints != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_g_drawGrenadeHints);
-    iVar3 = (pdVar9->current).integer;
-    if ((0 < iVar3) && ((level.gentities)->client != (gclient_s *)0x0)) {
-      uVar12 = 0;
-      fVar21 = ((level.clients)->ps).viewHeightCurrent + ((level.clients)->ps).origin.v[2];
-      fVar19 = ((level.clients)->ps).origin.v[0];
-      fVar20 = ((level.clients)->ps).origin.v[1];
+    iVar2 = (pdVar8->current).integer;
+    if ((0 < iVar2) && ((level.gentities)->client != (gclient_s *)0x0)) {
+      uVar11 = 0;
+      fVar19 = ((level.clients)->ps).viewHeightCurrent + ((level.clients)->ps).origin.v[2];
+      fVar17 = ((level.clients)->ps).origin.v[0];
+      fVar18 = ((level.clients)->ps).origin.v[1];
       if (level.grenadeHintCount != 0) {
-        fVar17 = 192.0;
-        auVar18 = ZEXT464(0x3f800000);
-        fVar16 = (float)(iVar3 * iVar3);
-        pgVar11 = level.gentities;
-        uVar13 = level.grenadeHintCount;
+        radius = 192.0;
+        auVar16 = ZEXT464(0x3f800000);
+        fVar15 = (float)(iVar2 * iVar2);
+        pgVar10 = level.gentities;
+        uVar12 = level.grenadeHintCount;
         do {
-          uVar10 = (ulonglong)uVar12;
-          fVar5 = (pgVar11->r).currentOrigin.v[0] - g_vGrenadeHint[uVar10].v[0];
-          fVar6 = (pgVar11->r).currentOrigin.v[1] -
-                  *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 4);
-          fVar7 = (pgVar11->r).currentOrigin.v[2] -
-                  *(float *)((longlong)g_vGrenadeHint + uVar10 * 0xc + 8);
-          lVar1 = uVar10 * 0xc;
-          pvVar2 = g_vGrenadeHint + uVar10;
-          if (fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7 <= fVar16) {
-            G_DebugCircle(pvVar2,8.0,&colorRed,1,0,0);
-            G_DebugCircle(pvVar2,fVar17,&colorOrange,1,0,0);
-            fVar5 = pvVar2->v[0];
-            fVar6 = *(float *)((longlong)g_vGrenadeHint + lVar1 + 4);
+          uVar9 = (ulonglong)uVar11;
+          fVar4 = (pgVar10->r).currentOrigin.v[0] - g_vGrenadeHint[uVar9].v[0];
+          fVar5 = (pgVar10->r).currentOrigin.v[1] -
+                  *(float *)((longlong)g_vGrenadeHint + uVar9 * 0xc + 4);
+          fVar6 = (pgVar10->r).currentOrigin.v[2] -
+                  *(float *)((longlong)g_vGrenadeHint + uVar9 * 0xc + 8);
+          lVar1 = uVar9 * 0xc;
+          center = g_vGrenadeHint + uVar9;
+          if (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6 <= fVar15) {
+            G_DebugCircle(center,8.0,&colorRed,1,0,0);
+            G_DebugCircle(center,radius,&colorOrange,1,0,0);
+            fVar4 = center->v[0];
+            fVar5 = *(float *)((longlong)g_vGrenadeHint + lVar1 + 4);
             local_d8.v[2] = *(float *)((longlong)g_vGrenadeHint + lVar1 + 8);
-            fVar7 = fVar6 - fVar20;
-            fVar8 = fVar5 - fVar19;
-            auVar15 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar8 * fVar8 +
-                                         (local_d8.v[2] - fVar21) * (local_d8.v[2] - fVar21)));
-            auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-            auVar4 = vblendvps_avx(auVar15,auVar18._0_16_,auVar4);
-            fVar14 = auVar18._0_4_ / auVar4._0_4_;
-            fVar7 = fVar7 * fVar14 * fVar17;
-            fVar8 = fVar8 * fVar14 * -192.0;
-            local_c8.v[0] = fVar7 + fVar5;
-            local_c8.v[1] = fVar6 + fVar8;
-            local_d8.v[1] = fVar6 - fVar8;
-            local_d8.v[0] = fVar5 - fVar7;
+            fVar6 = fVar5 - fVar18;
+            fVar7 = fVar4 - fVar17;
+            auVar14 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar7 * fVar7 +
+                                         (local_d8.v[2] - fVar19) * (local_d8.v[2] - fVar19)));
+            auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+            auVar3 = vblendvps_avx(auVar14,auVar16._0_16_,auVar3);
+            fVar13 = auVar16._0_4_ / auVar3._0_4_;
+            fVar6 = fVar6 * fVar13 * radius;
+            fVar7 = fVar7 * fVar13 * -192.0;
+            local_c8.v[0] = fVar6 + fVar4;
+            local_c8.v[1] = fVar5 + fVar7;
+            local_d8.v[1] = fVar5 - fVar7;
+            local_d8.v[0] = fVar4 - fVar6;
             local_c8.v[2] = local_d8.v[2];
             G_DebugLine(&local_c8,&local_d8,&colorOrange,1);
-            fVar5 = *(float *)((longlong)g_vGrenadeHint + lVar1 + 8);
-            local_d8.v[0] = pvVar2->v[0];
+            fVar4 = *(float *)((longlong)g_vGrenadeHint + lVar1 + 8);
+            local_d8.v[0] = center->v[0];
             local_d8.v[1] = *(float *)((longlong)g_vGrenadeHint + lVar1 + 4);
-            local_c8.v[2] = fVar17 + fVar5;
-            local_d8.v[2] = fVar5 - fVar17;
+            local_c8.v[2] = radius + fVar4;
+            local_d8.v[2] = fVar4 - radius;
             local_c8.v[0] = local_d8.v[0];
             local_c8.v[1] = local_d8.v[1];
             G_DebugLine(&local_c8,&local_d8,&colorOrange,1);
-            pgVar11 = level.gentities;
-            uVar13 = level.grenadeHintCount;
+            pgVar10 = level.gentities;
+            uVar12 = level.grenadeHintCount;
           }
-          uVar12 = uVar12 + 1;
-        } while (uVar12 < uVar13);
+          uVar11 = uVar11 + 1;
+        } while (uVar11 < uVar12);
       }
     }
     return;

@@ -2,7 +2,7 @@
 
 // 1437EBE00  AD_ScrutinizeSample  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_math.cpp:13)
 
-float __cdecl AD_ScrutinizeSample(float param_1)
+float __cdecl AD_ScrutinizeSample(float in)
 
 {
   short sVar1;
@@ -12,9 +12,9 @@ float __cdecl AD_ScrutinizeSample(float param_1)
   float local_res8 [8];
   
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = in;
   auVar3 = ZEXT1664(auVar3._0_16_);
-  local_res8[0] = param_1;
+  local_res8[0] = in;
   sVar1 = _fdtest(local_res8);
   fVar2 = auVar3._0_4_;
   if (sVar1 == 2) {
@@ -43,8 +43,7 @@ float __cdecl AD_ScrutinizeSample(float param_1)
 
 void __cdecl
 AD_CalcBiquadCoefficientsAtRate
-          (AD_BiquadCoeffs *param_1,AD_EQType param_2,float param_3,float param_4,float param_5,
-          ulong param_6)
+          (AD_BiquadCoeffs *coeffs,AD_EQType type,float freqIn,float qIn,float gain,ulong rate)
 
 {
   code *pcVar1;
@@ -68,7 +67,7 @@ AD_CalcBiquadCoefficientsAtRate
   float fVar19;
   undefined1 extraout_var [60];
   
-  if (param_1 == (AD_BiquadCoeffs *)0x0) {
+  if (coeffs == (AD_BiquadCoeffs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_math.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"coeffs","coeffs");
@@ -77,17 +76,17 @@ AD_CalcBiquadCoefficientsAtRate
   auVar16 = ZEXT464(0x37803e84);
   auVar15 = ZEXT464(0x3f800000);
   auVar11._4_8_ = SUB128(ZEXT812(0),4);
-  auVar11._0_4_ = param_3;
+  auVar11._0_4_ = freqIn;
   auVar11._12_4_ = 0;
   auVar8._0_12_ = ZEXT412(0);
   auVar8._12_4_ = 0;
   auVar8 = vmaxss_avx(auVar11,auVar8);
-  auVar11 = vminss_avx(auVar8,ZEXT416((uint)((float)param_6 * 0.5)));
+  auVar11 = vminss_avx(auVar8,ZEXT416((uint)((float)rate * 0.5)));
   auVar13._4_8_ = SUB128(ZEXT812(0),4);
-  auVar13._0_4_ = param_4;
+  auVar13._0_4_ = qIn;
   auVar13._12_4_ = 0;
   auVar8 = vmaxss_avx(auVar13,auVar16._0_16_);
-  fVar4 = (auVar11._0_4_ / (float)param_6) * 6.2831855;
+  fVar4 = (auVar11._0_4_ / (float)rate) * 6.2831855;
   auVar8 = vminss_avx(auVar8,auVar15._0_16_);
   auVar14 = ZEXT1664(auVar8);
   auVar9 = ZEXT464((uint)fVar4);
@@ -99,7 +98,7 @@ AD_CalcBiquadCoefficientsAtRate
   fVar17 = auVar9._0_4_;
   auVar8 = vshufps_avx(auVar8,auVar8,1);
   auVar9 = ZEXT1664(auVar8);
-  if (param_2 < Lowshelf) {
+  if (type < Lowshelf) {
     if (ABS(fVar17) <= auVar16._0_4_) {
       fVar17 = 0.0;
       fVar4 = 0.0;
@@ -119,7 +118,7 @@ AD_CalcBiquadCoefficientsAtRate
   auVar10._4_60_ = extraout_var;
   auVar12 = ZEXT1664(auVar10._0_16_);
   fVar17 = auVar9._0_4_;
-  switch(param_2) {
+  switch(type) {
   case Lowpass:
     fVar4 = fVar6 - fVar17;
     fVar18 = fVar4;
@@ -135,7 +134,7 @@ LAB_1437eb9f5:
     auVar10._0_4_ = fVar4;
     break;
   case Lowshelf:
-    fVar5 = powf(10.0,param_5 * 0.025);
+    fVar5 = powf(10.0,gain * 0.025);
     fVar6 = auVar15._0_4_;
     fVar19 = fVar5 - fVar6;
     fVar7 = fVar5 + fVar6;
@@ -152,7 +151,7 @@ LAB_1437eb9f5:
     auVar10._0_4_ = (fVar2 + auVar10._0_4_) * fVar5;
     break;
   case Highshelf:
-    fVar5 = powf(10.0,param_5 * 0.025);
+    fVar5 = powf(10.0,gain * 0.025);
     fVar6 = auVar15._0_4_;
     fVar17 = fVar5 - fVar6;
     fVar2 = SQRT(fVar5) * auVar12._0_4_ * 2.0;
@@ -169,7 +168,7 @@ LAB_1437eb9f5:
     auVar10._0_4_ = (auVar10._0_4_ + fVar2) * fVar5;
     break;
   case Bell:
-    fVar7 = powf(10.0,param_5 * 0.025);
+    fVar7 = powf(10.0,gain * 0.025);
     fVar6 = auVar15._0_4_;
     fVar17 = auVar9._0_4_ * -2.0;
     auVar10._0_4_ = auVar12._0_4_ * fVar7;
@@ -211,28 +210,28 @@ LAB_1437ebbec:
   fVar6 = fVar6 * fVar18;
 LAB_1437ebc19:
   auVar10._0_4_ = AD_ScrutinizeSample(auVar10._0_4_);
-  param_1->a0 = auVar10._0_4_;
+  coeffs->a0 = auVar10._0_4_;
   auVar10._0_4_ = AD_ScrutinizeSample(fVar6);
-  param_1->a1 = auVar10._0_4_;
+  coeffs->a1 = auVar10._0_4_;
   fVar4 = AD_ScrutinizeSample(fVar4);
-  param_1->a2 = fVar4;
+  coeffs->a2 = fVar4;
   fVar4 = AD_ScrutinizeSample(fVar17);
-  param_1->a3 = fVar4;
+  coeffs->a3 = fVar4;
   fVar7 = AD_ScrutinizeSample(fVar7);
-  param_1->a4 = fVar7;
+  coeffs->a4 = fVar7;
   return;
 }
 
 
 // 1437EBDF0  AD_ResetBiquadState  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_math.cpp:165)
 
-void __cdecl AD_ResetBiquadState(AD_BiquadState *param_1)
+void __cdecl AD_ResetBiquadState(AD_BiquadState *state)
 
 {
-  param_1->x1 = 0.0;
-  param_1->x2 = 0.0;
-  param_1->y1 = 0.0;
-  param_1->y2 = 0.0;
+  state->x1 = 0.0;
+  state->x2 = 0.0;
+  state->y1 = 0.0;
+  state->y2 = 0.0;
   return;
 }
 

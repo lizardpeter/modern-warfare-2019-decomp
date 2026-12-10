@@ -2,14 +2,14 @@
 
 // 1426ED860  SD_DecoderBufferCompleteBuffer  (snd/sd_decode_acp_xma.cpp:15)
 
-bool __cdecl SD_DecoderBufferCompleteBuffer(sd_decoder_input_buffer *param_1,void *param_2)
+bool __cdecl SD_DecoderBufferCompleteBuffer(sd_decoder_input_buffer *dbuf,void *buffer)
 
 {
   longlong lVar1;
   
   lVar1 = 0;
   do {
-    if (param_1->inputBuffers[lVar1] == param_2) {
+    if (dbuf->inputBuffers[lVar1] == buffer) {
       return false;
     }
     lVar1 = lVar1 + 1;
@@ -20,14 +20,14 @@ bool __cdecl SD_DecoderBufferCompleteBuffer(sd_decoder_input_buffer *param_1,voi
 
 // 1426EDB60  SD_DecoderBufferReadyBuffer  (snd/sd_decode_acp_xma.cpp:29)
 
-bool __cdecl SD_DecoderBufferReadyBuffer(sd_decoder_input_buffer *param_1)
+bool __cdecl SD_DecoderBufferReadyBuffer(sd_decoder_input_buffer *dbuf)
 
 {
   longlong lVar1;
   
   lVar1 = 0;
   do {
-    if (param_1->inputBuffers[lVar1] == (uchar *)0x0) {
+    if (dbuf->inputBuffers[lVar1] == (uchar *)0x0) {
       return true;
     }
     lVar1 = lVar1 + 1;
@@ -38,17 +38,17 @@ bool __cdecl SD_DecoderBufferReadyBuffer(sd_decoder_input_buffer *param_1)
 
 // 1426ED7D0  SD_DecoderBufferAvailable  (snd/sd_decode_acp_xma.cpp:43)
 
-uint __cdecl SD_DecoderBufferAvailable(sd_decoder_input_buffer *param_1)
+uint __cdecl SD_DecoderBufferAvailable(sd_decoder_input_buffer *dbuf)
 
 {
   uint uVar1;
   
   uVar1 = 0;
-  if (param_1->inputBuffers[0] != (uchar *)0x0) {
-    uVar1 = param_1->inputBufferSize[0] - param_1->offsetIntoTopBuffer;
+  if (dbuf->inputBuffers[0] != (uchar *)0x0) {
+    uVar1 = dbuf->inputBufferSize[0] - dbuf->offsetIntoTopBuffer;
   }
-  if (param_1->inputBuffers[1] != (uchar *)0x0) {
-    uVar1 = uVar1 + param_1->inputBufferSize[1];
+  if (dbuf->inputBuffers[1] != (uchar *)0x0) {
+    uVar1 = uVar1 + dbuf->inputBufferSize[1];
   }
   return uVar1;
 }
@@ -56,11 +56,11 @@ uint __cdecl SD_DecoderBufferAvailable(sd_decoder_input_buffer *param_1)
 
 // 1426EDF80  SD_DecoderContiguousBufferAvailable  (snd/sd_decode_acp_xma.cpp:60)
 
-uint __cdecl SD_DecoderContiguousBufferAvailable(sd_decoder_input_buffer *param_1)
+uint __cdecl SD_DecoderContiguousBufferAvailable(sd_decoder_input_buffer *dbuf)
 
 {
-  if (param_1->inputBuffers[0] != (uchar *)0x0) {
-    return param_1->inputBufferSize[0] - param_1->offsetIntoTopBuffer;
+  if (dbuf->inputBuffers[0] != (uchar *)0x0) {
+    return dbuf->inputBufferSize[0] - dbuf->offsetIntoTopBuffer;
   }
   return 0;
 }
@@ -70,7 +70,8 @@ uint __cdecl SD_DecoderContiguousBufferAvailable(sd_decoder_input_buffer *param_
 
 void __cdecl
 SD_DecoderBufferRead
-          (sd_decoder_input_buffer *param_1,uint param_2,uchar *param_3,bool param_4,uint param_5)
+          (sd_decoder_input_buffer *dbuf,uint requiredSize,uchar *output,bool singleBufferLoop,
+          uint fileSize)
 
 {
   uchar *puVar1;
@@ -80,79 +81,78 @@ SD_DecoderBufferRead
   uint uVar5;
   
   uVar3 = 0;
-  if (param_2 != 0) {
+  if (requiredSize != 0) {
     do {
-      if (param_1->inputBuffers[0] == (uchar *)0x0) {
+      if (dbuf->inputBuffers[0] == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x53,
                            ASSERT_TYPE_ASSERT,"(dbuf->inputBuffers[0])","%s");
       }
-      uVar4 = param_1->inputBufferSize[0] - param_1->offsetIntoTopBuffer;
+      uVar4 = dbuf->inputBufferSize[0] - dbuf->offsetIntoTopBuffer;
       if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x56,
                            ASSERT_TYPE_ASSERT,"(toCopySize > 0)","%s");
       }
-      uVar5 = param_2 - (int)uVar3;
+      uVar5 = requiredSize - (int)uVar3;
       if (uVar4 <= uVar5) {
         uVar5 = uVar4;
       }
-      if (param_3 != (uchar *)0x0) {
-        memcpy(param_3 + uVar3,param_1->inputBuffers[0] + param_1->offsetIntoTopBuffer,
-               (ulonglong)uVar5);
+      if (output != (uchar *)0x0) {
+        memcpy(output + uVar3,dbuf->inputBuffers[0] + dbuf->offsetIntoTopBuffer,(ulonglong)uVar5);
       }
-      param_1->offsetIntoTopBuffer = param_1->offsetIntoTopBuffer + uVar5;
+      dbuf->offsetIntoTopBuffer = dbuf->offsetIntoTopBuffer + uVar5;
       uVar5 = (int)uVar3 + uVar5;
       uVar3 = (ulonglong)uVar5;
-      uVar4 = param_1->inputBufferSize[0];
-      if (param_1->offsetIntoTopBuffer == uVar4) {
-        if (param_4) {
-          if (param_1->inputBuffers[1] != (uchar *)0x0) {
-            puVar1 = param_1->inputBuffers[0];
-            uVar2 = param_1->filePos[0];
-            param_1->inputBuffers[0] = param_1->inputBuffers[1];
+      uVar4 = dbuf->inputBufferSize[0];
+      if (dbuf->offsetIntoTopBuffer == uVar4) {
+        if (singleBufferLoop) {
+          if (dbuf->inputBuffers[1] != (uchar *)0x0) {
+            puVar1 = dbuf->inputBuffers[0];
+            uVar2 = dbuf->filePos[0];
+            dbuf->inputBuffers[0] = dbuf->inputBuffers[1];
             LOCK();
             UNLOCK();
-            param_1->inputBuffers[1] = puVar1;
-            param_1->inputBufferSize[0] = param_1->inputBufferSize[1];
+            dbuf->inputBuffers[1] = puVar1;
+            dbuf->inputBufferSize[0] = dbuf->inputBufferSize[1];
             LOCK();
             UNLOCK();
-            param_1->filePos[0] = param_1->filePos[1];
-            param_1->inputBufferSize[1] = uVar4;
+            dbuf->filePos[0] = dbuf->filePos[1];
+            dbuf->inputBufferSize[1] = uVar4;
             LOCK();
             UNLOCK();
-            param_1->filePos[1] = uVar2;
-            param_1->decodePos[1] = 0;
-            param_1->frameSkip[1] = 0;
+            dbuf->filePos[1] = uVar2;
+            dbuf->decodePos[1] = 0;
+            dbuf->frameSkip[1] = 0;
           }
-          param_1->decodePos[0] = 0;
-          param_1->frameSkip[0] = 0;
-          param_1->offsetIntoTopBuffer = 0;
+          dbuf->decodePos[0] = 0;
+          dbuf->frameSkip[0] = 0;
+          dbuf->offsetIntoTopBuffer = 0;
         }
         else {
-          param_1->inputBuffers[0] = param_1->inputBuffers[1];
+          dbuf->inputBuffers[0] = dbuf->inputBuffers[1];
           LOCK();
           UNLOCK();
-          param_1->inputBufferSize[0] = param_1->inputBufferSize[1];
-          param_1->inputBuffers[1] = (uchar *)0x0;
+          dbuf->inputBufferSize[0] = dbuf->inputBufferSize[1];
+          dbuf->inputBuffers[1] = (uchar *)0x0;
           LOCK();
           UNLOCK();
-          param_1->decodePos[0] = param_1->decodePos[1];
-          param_1->frameSkip[0] = param_1->frameSkip[1];
-          param_1->filePos[0] = param_1->filePos[1];
-          *(undefined8 *)(param_1->inputBufferSize + 1) = 0;
+          dbuf->decodePos[0] = dbuf->decodePos[1];
+          dbuf->frameSkip[0] = dbuf->frameSkip[1];
+          dbuf->filePos[0] = dbuf->filePos[1];
+          *(undefined8 *)(dbuf->inputBufferSize + 1) = 0;
           LOCK();
           UNLOCK();
-          param_1->decodePos[1] = 0;
-          param_1->frameSkip[1] = 0;
-          param_1->filePos[1] = 0;
+          dbuf->decodePos[1] = 0;
+          dbuf->frameSkip[1] = 0;
+          dbuf->filePos[1] = 0;
         }
       }
-    } while (uVar5 < param_2);
+    } while (uVar5 < requiredSize);
   }
-  param_1->consumedBytes = param_1->consumedBytes + (ulonglong)param_2;
-  if ((ulonglong)param_5 <= param_1->consumedBytes) {
-    param_1->consumedBytes = param_1->consumedBytes - (ulonglong)param_5;
+  dbuf->consumedBytes = dbuf->consumedBytes + (ulonglong)requiredSize;
+  if ((ulonglong)fileSize <= dbuf->consumedBytes) {
+    dbuf->consumedBytes = dbuf->consumedBytes - (ulonglong)fileSize;
   }
   return;
 }
@@ -160,19 +160,19 @@ SD_DecoderBufferRead
 
 // 1426ED880  SD_DecoderBufferHasData  (snd/sd_decode_acp_xma.cpp:174)
 
-bool __cdecl SD_DecoderBufferHasData(sd_decoder_input_buffer *param_1)
+bool __cdecl SD_DecoderBufferHasData(sd_decoder_input_buffer *dbuf)
 
 {
-  return param_1->inputBuffers[0] != (uchar *)0x0;
+  return dbuf->inputBuffers[0] != (uchar *)0x0;
 }
 
 
 // 1426F0840  SD_PrintAcpMessage  (snd/sd_decode_acp_xma.cpp:278)
 
-void __cdecl SD_PrintAcpMessage(ACP_MESSAGE *param_1)
+void __cdecl SD_PrintAcpMessage(ACP_MESSAGE *message)
 
 {
-  switch(param_1->type) {
+  switch(message->type) {
   case 1:
     Com_Printf(9,"ACP: AUDIO_FRAME_START: audio frame = %u\n");
     return;
@@ -206,10 +206,10 @@ void __cdecl SD_PrintAcpMessage(ACP_MESSAGE *param_1)
 
 // 1426EE140  SD_DecoderErrorAcpXma  (snd/sd_decode_acp_xma.cpp:316)
 
-void __cdecl SD_DecoderErrorAcpXma(int param_1,char *param_2)
+void __cdecl SD_DecoderErrorAcpXma(int hr,char *str)
 
 {
-  if (param_1 != 0) {
+  if (hr != 0) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -221,7 +221,7 @@ void __cdecl SD_DecoderErrorAcpXma(int param_1,char *param_2)
 
 // 1426F06E0  SD_DecoderLockAcpXma  (snd/sd_decode_acp_xma.cpp:326)
 
-void __cdecl SD_DecoderLockAcpXma(sd_decoder *param_1)
+void __cdecl SD_DecoderLockAcpXma(sd_decoder *decoder)
 
 {
   return;
@@ -230,7 +230,7 @@ void __cdecl SD_DecoderLockAcpXma(sd_decoder *param_1)
 
 // 1426F0830  SD_DecoderUnlockAcpXma  (snd/sd_decode_acp_xma.cpp:332)
 
-void __cdecl SD_DecoderUnlockAcpXma(sd_decoder *param_1)
+void __cdecl SD_DecoderUnlockAcpXma(sd_decoder *decoder)
 
 {
   return;
@@ -239,23 +239,24 @@ void __cdecl SD_DecoderUnlockAcpXma(sd_decoder *param_1)
 
 // 1426F06F0  SD_DecoderQueryAvailableDataAcpXma  (snd/sd_decode_acp_xma.cpp:338)
 
-uint __cdecl SD_DecoderQueryAvailableDataAcpXma(sd_decoder *param_1,uint param_2)
+uint __cdecl SD_DecoderQueryAvailableDataAcpXma(sd_decoder *decoder,uint desiredFrames)
 
 {
-  return ((param_1->instance).acp_xma)->decodedSampleCount /
-         ((param_1->instance).acp_xma)->channelCount;
+  return ((decoder->instance).acp_xma)->decodedSampleCount /
+         ((decoder->instance).acp_xma)->channelCount;
 }
 
 
 // 1426EDDA0  SD_DecoderConsumeAcpXma  (snd/sd_decode_acp_xma.cpp:347)
 
-void __cdecl SD_DecoderConsumeAcpXma(sd_decoder *param_1,uint param_2,uint param_3,float *param_4)
+void __cdecl
+SD_DecoderConsumeAcpXma(sd_decoder *decoder,uint channelCount,uint toConsumeFrames,float *frames)
 
 {
   sd_decoder_acp_xma *psVar1;
   int iVar2;
   
-  psVar1 = (param_1->instance).acp_xma;
+  psVar1 = (decoder->instance).acp_xma;
   if (2 < psVar1->channelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x15e,
@@ -266,50 +267,50 @@ void __cdecl SD_DecoderConsumeAcpXma(sd_decoder *param_1,uint param_2,uint param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(xma->channelCount > 0)","%s");
   }
-  if (((param_1->instance).acp_xma)->decodedSampleCount /
-      ((param_1->instance).acp_xma)->channelCount < param_3) {
+  if (((decoder->instance).acp_xma)->decodedSampleCount /
+      ((decoder->instance).acp_xma)->channelCount < toConsumeFrames) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x160,
                        ASSERT_TYPE_ASSERT,
                        "(SD_DecoderQueryAvailableDataAcpXma(decoder, 0) >= toConsumeFrames)","%s");
   }
-  if (psVar1->decodedSampleCount < psVar1->channelCount * param_3) {
+  if (psVar1->decodedSampleCount < psVar1->channelCount * toConsumeFrames) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x161,
                        ASSERT_TYPE_ASSERT,
                        "(toConsumeFrames*xma->channelCount <= xma->decodedSampleCount)","%s");
   }
   SND_DspShort8ToFloat4
-            (psVar1->channelCount * param_3,psVar1->decodedSamples + psVar1->decodedSampleOffset,
-             param_4);
-  iVar2 = psVar1->channelCount * param_3;
+            (psVar1->channelCount * toConsumeFrames,
+             psVar1->decodedSamples + psVar1->decodedSampleOffset,frames);
+  iVar2 = psVar1->channelCount * toConsumeFrames;
   psVar1->decodedSampleOffset = psVar1->decodedSampleOffset + iVar2;
   psVar1->decodedSampleCount = psVar1->decodedSampleCount - iVar2;
-  param_1->framesDecoded = param_1->framesDecoded + (ulonglong)param_3;
+  decoder->framesDecoded = decoder->framesDecoded + (ulonglong)toConsumeFrames;
   return;
 }
 
 
 // 1426ED800  SD_DecoderBufferCompleteAcpXma  (snd/sd_decode_acp_xma.cpp:372)
 
-bool __cdecl SD_DecoderBufferCompleteAcpXma(sd_decoder *param_1,void *param_2)
+bool __cdecl SD_DecoderBufferCompleteAcpXma(sd_decoder *decoder,void *pData)
 
 {
   sd_decoder_acp_xma *psVar1;
   sd_decoder_acp_xma *psVar2;
   longlong lVar3;
   
-  psVar1 = (param_1->instance).acp_xma;
+  psVar1 = (decoder->instance).acp_xma;
   lVar3 = 0;
   psVar2 = psVar1;
   do {
     psVar2 = (sd_decoder_acp_xma *)&psVar2->inputBuffer;
-    if (((sd_decoder_input_buffer *)psVar2)->inputBuffers[0] == param_2) {
+    if (((sd_decoder_input_buffer *)psVar2)->inputBuffers[0] == pData) {
       return false;
     }
     lVar3 = lVar3 + 1;
   } while (lVar3 < 2);
-  if ((param_1->eos != false) && (psVar1->looping == false)) {
+  if ((decoder->eos != false) && (psVar1->looping == false)) {
     return psVar1->endOfReadBuffer != false;
   }
   return true;
@@ -318,13 +319,13 @@ bool __cdecl SD_DecoderBufferCompleteAcpXma(sd_decoder *param_1,void *param_2)
 
 // 1426EDB20  SD_DecoderBufferReadyAcpXma  (snd/sd_decode_acp_xma.cpp:391)
 
-bool __cdecl SD_DecoderBufferReadyAcpXma(sd_decoder *param_1)
+bool __cdecl SD_DecoderBufferReadyAcpXma(sd_decoder *decoder)
 
 {
   sd_decoder_acp_xma *psVar1;
   longlong lVar2;
   
-  psVar1 = (param_1->instance).acp_xma;
+  psVar1 = (decoder->instance).acp_xma;
   lVar2 = 0;
   do {
     psVar1 = (sd_decoder_acp_xma *)&psVar1->inputBuffer;
@@ -339,11 +340,11 @@ bool __cdecl SD_DecoderBufferReadyAcpXma(sd_decoder *param_1)
 
 // 1426ED2F0  truncate_cast<unsigned_long,__int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-ulong __cdecl truncate_cast<unsigned_long,__int64>(long64 param_1)
+ulong __cdecl truncate_cast<unsigned_long,__int64>(long64 val)
 
 {
-  if ((-1 < param_1) && ((ulonglong)param_1 < 0x100000000)) {
-    return (ulong)param_1;
+  if ((-1 < val) && ((ulonglong)val < 0x100000000)) {
+    return (ulong)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -355,8 +356,8 @@ ulong __cdecl truncate_cast<unsigned_long,__int64>(long64 param_1)
 
 void __cdecl
 SD_DecoderSeekAcpXma
-          (sd_decoder *param_1,uchar *param_2,long64 param_3,long64 param_4,long64 param_5,
-          long64 *param_6,long64 *param_7)
+          (sd_decoder *decoder,uchar *seekTable,long64 seekTableSize,long64 frameCount,
+          long64 startFrame,long64 *outDecodePos,long64 *outFrameSkip)
 
 {
   uint uVar1;
@@ -365,28 +366,28 @@ SD_DecoderSeekAcpXma
   uint uVar4;
   uint uVar5;
   
-  if (0 < param_3) {
-    uVar2 = truncate_cast<unsigned_long,__int64>(param_5);
+  if (0 < seekTableSize) {
+    uVar2 = truncate_cast<unsigned_long,__int64>(startFrame);
     uVar4 = (uVar2 & 0xfffffff8) + 0x180;
-    uVar2 = truncate_cast<unsigned_long,__int64>(param_3);
+    uVar2 = truncate_cast<unsigned_long,__int64>(seekTableSize);
     uVar5 = 0;
     uVar3 = 0;
     if (uVar2 >> 2 != 0) {
       do {
-        uVar1 = *(uint *)param_2;
+        uVar1 = *(uint *)seekTable;
         if (uVar4 < uVar1) {
-          *param_6 = (ulonglong)(((param_1->instance).acp_xma)->blockSizeKB * uVar5 * 0x400);
-          *param_7 = (ulonglong)(uVar4 - uVar3);
+          *outDecodePos = (ulonglong)(((decoder->instance).acp_xma)->blockSizeKB * uVar5 * 0x400);
+          *outFrameSkip = (ulonglong)(uVar4 - uVar3);
           return;
         }
         uVar5 = uVar5 + 1;
-        param_2 = (uchar *)((longlong)param_2 + 4);
+        seekTable = (uchar *)((longlong)seekTable + 4);
         uVar3 = uVar1;
       } while (uVar5 < uVar2 >> 2);
     }
   }
-  *param_6 = 0;
-  *param_7 = 0;
+  *outDecodePos = 0;
+  *outFrameSkip = 0;
   return;
 }
 
@@ -395,44 +396,44 @@ SD_DecoderSeekAcpXma
 
 void __cdecl
 SD_DecoderBufferSubmitAcpXma
-          (sd_decoder *param_1,uchar *param_2,long64 param_3,bool param_4,long64 param_5,
-          long64 param_6,long64 param_7)
+          (sd_decoder *decoder,uchar *data,long64 size,bool eos,long64 decodePos,long64 frameSkip,
+          long64 filePos)
 
 {
   sd_decoder_acp_xma *psVar1;
   int iVar2;
   longlong lVar3;
   
-  psVar1 = (param_1->instance).acp_xma;
+  psVar1 = (decoder->instance).acp_xma;
   iVar2 = 0;
-  param_1->eos = param_4;
+  decoder->eos = eos;
   lVar3 = 0;
-  param_1->lastBuffer = param_2;
+  decoder->lastBuffer = data;
   while (psVar1 = (sd_decoder_acp_xma *)&psVar1->inputBuffer,
         ((sd_decoder_input_buffer *)psVar1)->inputBuffers[0] != (uchar *)0x0) {
     iVar2 = iVar2 + 1;
     lVar3 = lVar3 + 1;
     if (1 < lVar3) {
-      SD_DecoderDump(param_1);
+      SD_DecoderDump(decoder);
       Com_Printf(9,"out of buffers?\n");
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x1cd,
                          ASSERT_TYPE_ASSERT,"","out of buffers");
     }
   }
-  if ((-1 < param_3) && ((ulonglong)param_3 < 0x100000000)) {
-    (((param_1->instance).acp_xma)->inputBuffer).inputBufferSize[iVar2] = (uint)param_3;
-    (((param_1->instance).acp_xma)->inputBuffer).decodePos[iVar2] = param_5;
-    (((param_1->instance).acp_xma)->inputBuffer).frameSkip[iVar2] = param_6;
-    if (param_7 < 0) {
+  if ((-1 < size) && ((ulonglong)size < 0x100000000)) {
+    (((decoder->instance).acp_xma)->inputBuffer).inputBufferSize[iVar2] = (uint)size;
+    (((decoder->instance).acp_xma)->inputBuffer).decodePos[iVar2] = decodePos;
+    (((decoder->instance).acp_xma)->inputBuffer).frameSkip[iVar2] = frameSkip;
+    if (filePos < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x1c2,
                          ASSERT_TYPE_ASSERT,"(filePos >= 0)","%s");
     }
-    (((param_1->instance).acp_xma)->inputBuffer).filePos[iVar2] = param_7;
+    (((decoder->instance).acp_xma)->inputBuffer).filePos[iVar2] = filePos;
     LOCK();
     UNLOCK();
-    (((param_1->instance).acp_xma)->inputBuffer).inputBuffers[iVar2] = param_2;
+    (((decoder->instance).acp_xma)->inputBuffer).inputBuffers[iVar2] = data;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -443,7 +444,7 @@ SD_DecoderBufferSubmitAcpXma
 
 // 1426EE420  SD_DecoderFreeAcpXma  (snd/sd_decode_acp_xma.cpp:466)
 
-sd_decoder_state __cdecl SD_DecoderFreeAcpXma(sd_decoder *param_1)
+sd_decoder_state __cdecl SD_DecoderFreeAcpXma(sd_decoder *decoder)
 
 {
   return SD_DECODER_FREED;
@@ -452,7 +453,7 @@ sd_decoder_state __cdecl SD_DecoderFreeAcpXma(sd_decoder *param_1)
 
 // 1426EDFA0  SD_DecoderCreateAcpXma  (snd/sd_decode_acp_xma.cpp:472)
 
-void __cdecl SD_DecoderCreateAcpXma(sd_decoder *param_1,SndAssetBankEntry *param_2)
+void __cdecl SD_DecoderCreateAcpXma(sd_decoder *decoder,SndAssetBankEntry *entry)
 
 {
   byte bVar1;
@@ -460,28 +461,28 @@ void __cdecl SD_DecoderCreateAcpXma(sd_decoder *param_1,SndAssetBankEntry *param
   sd_stream *psVar3;
   bool bVar4;
   
-  psVar2 = (param_1->instance).acp_xma;
-  psVar2->channelCount = (uint)param_2->channelCount;
+  psVar2 = (decoder->instance).acp_xma;
+  psVar2->channelCount = (uint)entry->channelCount;
   memset(&psVar2->inputBuffer,0,0x58);
   memset(psVar2->decodedSamples,0,0x800);
   psVar2->needsInit = true;
   psVar2->decodedSampleCount = 0;
   psVar2->outputFrameSkip = 0;
-  bVar4 = SD_SourceIsLooping(param_1->source);
+  bVar4 = SD_SourceIsLooping(decoder->source);
   psVar2->looping = bVar4;
-  bVar4 = SD_SourceIsResident(param_1->source);
+  bVar4 = SD_SourceIsResident(decoder->source);
   psVar2->resident = bVar4;
-  psVar3 = param_1->source->stream;
-  if ((psVar3 == (sd_stream *)0x0) || (psVar3->primeSize + 0x20000 < param_2->size)) {
+  psVar3 = decoder->source->stream;
+  if ((psVar3 == (sd_stream *)0x0) || (psVar3->primeSize + 0x20000 < entry->size)) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
   psVar2->primedResident = bVar4;
-  psVar2->sampleRate = param_2->frameRate;
-  psVar2->frameCount = param_2->frameCount;
-  bVar1 = param_2->BlocksizeKB;
+  psVar2->sampleRate = entry->frameRate;
+  psVar2->frameCount = entry->frameCount;
+  bVar1 = entry->BlocksizeKB;
   psVar2->blockSizeKB = (ushort)bVar1;
   if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -501,7 +502,7 @@ void __cdecl SD_DecoderCreateAcpXma(sd_decoder *param_1,SndAssetBankEntry *param
 
 /* WARNING: Removing unreachable block (ram,0x0001426eea6b) */
 
-void __cdecl SD_DecoderInit(sd_decoder *param_1)
+void __cdecl SD_DecoderInit(sd_decoder *decoder)
 
 {
   undefined1 *puVar1;
@@ -516,13 +517,13 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   uint uVar10;
   ulonglong uVar11;
   uint uVar12;
-  SHAPE_XMA_CONTEXT *pSVar13;
-  uint uVar14;
+  SHAPE_XMA_CONTEXT *context;
+  uint uVar13;
   
-  psVar3 = (param_1->instance).acp_xma;
+  psVar3 = (decoder->instance).acp_xma;
   psVar4 = psVar3->acpBuffers;
   pSVar5 = psVar3->acpContext;
-  pSVar13 = &psVar4->updateContext;
+  context = &psVar4->updateContext;
   pSVar5->sizeRead0 = 0;
   pSVar5->validWrite = 0;
   pSVar5->_padding_ = 0;
@@ -555,21 +556,21 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   pSVar5->reserved[3] = 0;
   pSVar5->reserved[4] = 0;
   pSVar5->reserved[5] = 0;
-  pSVar13->sizeRead0 = 0;
-  pSVar13->validWrite = 0;
-  pSVar13->_padding_ = 0;
-  pSVar13->numChannels = 0;
-  pSVar13->sampleRate = 0;
-  pSVar13->numSubframesToSkip = 0;
-  pSVar13->numSubframesToDecode = 0;
-  pSVar13->loopSubframeSkip = 0;
-  pSVar13->_padding_ = 0;
-  pSVar13->loopSubframeEnd = 0;
-  pSVar13->sizeRead1 = 0;
-  pSVar13->offsetWrite = 0;
-  pSVar13->sizeWrite = 0;
-  pSVar13->validBuffer = 0;
-  pSVar13->numLoops = 0;
+  context->sizeRead0 = 0;
+  context->validWrite = 0;
+  context->_padding_ = 0;
+  context->numChannels = 0;
+  context->sampleRate = 0;
+  context->numSubframesToSkip = 0;
+  context->numSubframesToDecode = 0;
+  context->loopSubframeSkip = 0;
+  context->_padding_ = 0;
+  context->loopSubframeEnd = 0;
+  context->sizeRead1 = 0;
+  context->offsetWrite = 0;
+  context->sizeWrite = 0;
+  context->validBuffer = 0;
+  context->numLoops = 0;
   puVar1 = &(psVar4->updateContext).field_0x8;
   (psVar4->updateContext).offsetRead = 0;
   (psVar4->updateContext).parserErrorSet = 0;
@@ -608,7 +609,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(ApuMapVirtualAddress(xma->acpBuffers->overlap) % 256 == 0)","%s");
   }
-  if ((pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) || (uVar8 = psVar3->channelCount, 2 < uVar8)) {
+  if ((context == (SHAPE_XMA_CONTEXT *)0x0) || (uVar8 = psVar3->channelCount, 2 < uVar8)) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -619,7 +620,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   *(uint *)puVar1 = *(uint *)puVar1 | (uVar8 - 1 & 1) << 0x1d;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x1000;
-  if (pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) {
+  if (context == (SHAPE_XMA_CONTEXT *)0x0) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -642,7 +643,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   }
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x800;
-  if (pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) {
+  if (context == (SHAPE_XMA_CONTEXT *)0x0) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -653,7 +654,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x40000;
   uVar8 = ApuMapVirtualAddress(psVar6);
-  if ((pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) || ((uVar8 & 0x7ff) != 0)) {
+  if ((context == (SHAPE_XMA_CONTEXT *)0x0) || ((uVar8 & 0x7ff) != 0)) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -664,7 +665,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x80000;
   uVar8 = ApuMapVirtualAddress(psVar6);
-  if ((pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) || ((uVar8 & 0x7ff) != 0)) {
+  if ((context == (SHAPE_XMA_CONTEXT *)0x0) || ((uVar8 & 0x7ff) != 0)) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -673,7 +674,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   (psVar4->updateContext).ptrRead1 = uVar8;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x100000;
-  iVar9 = SetShapeXmaNumSubframesToDecode(pSVar13,4);
+  iVar9 = SetShapeXmaNumSubframesToDecode(context,4);
   if (iVar9 != 0) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
@@ -684,7 +685,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x200;
   uVar8 = ApuMapVirtualAddress(psVar6->output);
-  if (((pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) || (uVar8 == 0)) || ((uVar8 & 0x3f) != 0)) {
+  if (((context == (SHAPE_XMA_CONTEXT *)0x0) || (uVar8 == 0)) || ((uVar8 & 0x3f) != 0)) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -693,18 +694,18 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   (psVar4->updateContext).ptrWrite = uVar8;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x200000;
-  if (pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) {
+  if (context == (SHAPE_XMA_CONTEXT *)0x0) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"( ( hr == ((HRESULT)0L) ) )","( hr ) = %08x");
   }
-  pSVar13->sizeWrite = 0x1f;
+  context->sizeWrite = 0x1f;
   psVar6 = psVar3->acpBuffers;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x40;
   uVar8 = ApuMapVirtualAddress(psVar6->overlap);
-  if (((pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) || (uVar8 == 0)) || ((uVar8 & 0x7f) != 0)) {
+  if (((context == (SHAPE_XMA_CONTEXT *)0x0) || (uVar8 == 0)) || ((uVar8 & 0x7f) != 0)) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -713,7 +714,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   (psVar4->updateContext).ptrOverlapAdd = uVar8;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x400000;
-  if (pSVar13 == (SHAPE_XMA_CONTEXT *)0x0) {
+  if (context == (SHAPE_XMA_CONTEXT *)0x0) {
     Com_PrintError(9,"hr = %x %s");
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x140,
@@ -722,23 +723,23 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   (psVar4->updateContext).validWrite = 1;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x2000;
-  *(uint *)pSVar13 = *(uint *)pSVar13 & 0xffefffff;
+  *(uint *)context = *(uint *)context & 0xffefffff;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x10;
-  *(uint *)pSVar13 = *(uint *)pSVar13 & 0xffdfffff;
+  *(uint *)context = *(uint *)context & 0xffdfffff;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x20;
-  pSVar13->numLoops = 0;
+  context->numLoops = 0;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 4;
   uVar8 = *(uint *)pSVar5;
   uVar12 = pSVar5->writeBufferOffsetRead;
   uVar10 = uVar8 >> 0x13 & 0x1f00;
-  uVar14 = uVar12 * 0x100;
-  if (uVar10 < uVar14) {
+  uVar13 = uVar12 * 0x100;
+  if (uVar10 < uVar13) {
     uVar10 = (uVar8 >> 0xe & 0x1f00) + uVar12 * -0x100 + uVar10;
   }
-  else if (uVar14 < uVar10) {
+  else if (uVar13 < uVar10) {
     uVar10 = uVar10 + uVar12 * -0x100;
   }
   else {
@@ -749,7 +750,7 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
   }
   (psVar4->updateContext).writeBufferOffsetRead = 0;
   puVar1 = &(psVar4->updateContext).field_0x24;
-  *(uint *)puVar1 = *(uint *)puVar1 | (uVar10 + uVar14) % 0x1f00 >> 8;
+  *(uint *)puVar1 = *(uint *)puVar1 | (uVar10 + uVar13) % 0x1f00 >> 8;
   puVar2 = &(psVar3->updateCommand).updateMask;
   *puVar2 = *puVar2 | 0x800000;
   if (psVar3->inUse != false) {
@@ -790,22 +791,22 @@ void __cdecl SD_DecoderInit(sd_decoder *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-undefined4 __cdecl SetShapeXmaNumSubframesToDecode(SHAPE_XMA_CONTEXT *param_1,uint param_2)
+undefined4 __cdecl SetShapeXmaNumSubframesToDecode(SHAPE_XMA_CONTEXT *context,uint numSubframes)
 
 {
   ulonglong uVar1;
   uint local_28 [10];
   
-  if (param_1 != (SHAPE_XMA_CONTEXT *)0x0) {
+  if (context != (SHAPE_XMA_CONTEXT *)0x0) {
     local_28[0] = 1;
     uVar1 = 0;
     local_28[1] = 2;
     local_28[2] = 4;
     local_28[3] = 8;
     do {
-      if (param_2 == local_28[uVar1]) {
-        param_1->numSubframesToDecode = 0;
-        *(uint *)&param_1->field_0x4 = *(uint *)&param_1->field_0x4 | (param_2 & 0xf) << 0x14;
+      if (numSubframes == local_28[uVar1]) {
+        context->numSubframesToDecode = 0;
+        *(uint *)&context->field_0x4 = *(uint *)&context->field_0x4 | (numSubframes & 0xf) << 0x14;
         return 0;
       }
       uVar1 = uVar1 + 1;
@@ -821,7 +822,7 @@ undefined4 __cdecl SetShapeXmaNumSubframesToDecode(SHAPE_XMA_CONTEXT *param_1,ui
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_DecoderInstanceFrameAcpXma(sd_decoder *param_1)
+bool __cdecl SD_DecoderInstanceFrameAcpXma(sd_decoder *decoder)
 
 {
   uint *puVar1;
@@ -829,32 +830,32 @@ bool __cdecl SD_DecoderInstanceFrameAcpXma(sd_decoder *param_1)
   uchar *puVar3;
   undefined4 uVar4;
   sd_decoder_acp_xma *psVar5;
-  SHAPE_XMA_CONTEXT *pSVar6;
-  sd_decoder_acp_xma_acp_buffers *psVar7;
-  ulong64 uVar8;
-  ushort uVar9;
-  undefined4 uVar10;
-  ulong uVar11;
-  ulong uVar12;
-  uint uVar13;
-  char *pcVar14;
-  ulonglong uVar15;
-  char cVar16;
+  SHAPE_XMA_CONTEXT *context;
+  sd_decoder_acp_xma_acp_buffers *psVar6;
+  ulong64 uVar7;
+  ushort uVar8;
+  undefined4 uVar9;
+  ulong requiredSize;
+  ulong uVar10;
+  uint uVar11;
+  char *pcVar12;
+  ulonglong uVar13;
+  char cVar14;
+  undefined4 uVar15;
+  uint uVar16;
   undefined4 uVar17;
   uint uVar18;
-  undefined4 uVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  bool bVar22;
-  uint uVar23;
-  uint uVar24;
-  SHAPE_XMA_CONTEXT *pSVar25;
-  sd_decoder_acp_xma_acp_buffers *psVar26;
-  int iVar27;
-  int iVar28;
-  undefined4 uVar29;
-  undefined4 uVar30;
-  bool bVar31;
+  ulonglong uVar19;
+  bool bVar20;
+  uint uVar21;
+  uint uVar22;
+  SHAPE_XMA_CONTEXT *pSVar23;
+  sd_decoder_acp_xma_acp_buffers *psVar24;
+  int iVar25;
+  int iVar26;
+  undefined4 hr;
+  undefined4 hr_00;
+  bool bVar27;
   undefined1 local_b8 [32];
   bool local_68;
   bool local_67;
@@ -862,18 +863,18 @@ bool __cdecl SD_DecoderInstanceFrameAcpXma(sd_decoder *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)local_b8;
-  SD_DecoderUpdate(param_1);
+  SD_DecoderUpdate(decoder);
   local_68 = false;
-  if (0xffffffff < (longlong)(param_1[-0x137cf5].output.buffer + 0xc0) / 0x1180 + 0x80000000U) {
+  if (0xffffffff < (longlong)(decoder[-0x137cf5].output.buffer + 0xc0) / 0x1180 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  psVar5 = (param_1->instance).acp_xma;
-  pSVar6 = psVar5->acpContext;
-  psVar7 = psVar5->acpBuffers;
-  pSVar25 = &psVar7->updateContext;
-  if (pSVar6 == (SHAPE_XMA_CONTEXT *)0x0) {
+  psVar5 = (decoder->instance).acp_xma;
+  context = psVar5->acpContext;
+  psVar6 = psVar5->acpBuffers;
+  pSVar23 = &psVar6->updateContext;
+  if (context == (SHAPE_XMA_CONTEXT *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(xma->acpContext)","%s");
@@ -881,9 +882,9 @@ bool __cdecl SD_DecoderInstanceFrameAcpXma(sd_decoder *param_1)
   if (psVar5->inUse != false) {
     return false;
   }
-  if ((param_1->source->stream == (sd_stream *)0x0) &&
+  if ((decoder->source->stream == (sd_stream *)0x0) &&
      ((psVar5->inputBuffer).inputBuffers[1] != (uchar *)0x0)) {
-    SD_DecoderDump(param_1);
+    SD_DecoderDump(decoder);
     Com_Printf(9,"invalid second buffer\n");
     if ((psVar5->inputBuffer).inputBuffers[1] != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -896,65 +897,65 @@ bool __cdecl SD_DecoderInstanceFrameAcpXma(sd_decoder *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(!xma->updateCommand.updateMask)","%s");
   }
-  uVar15 = 0;
-  uVar23 = 0;
-  uVar29 = 0;
-  uVar30 = 0;
-  uVar19 = 0;
+  uVar13 = 0;
+  uVar21 = 0;
+  hr = 0;
+  hr_00 = 0;
+  uVar17 = 0;
   if (psVar5->needsInit == false) {
     if (psVar5->decodedSampleCount == 0) {
-      uVar24 = GetShapeXmaOutputBufferNumBytesAvailable(pSVar6);
-      if (0x800 < uVar24) {
-        uVar24 = 0x800;
+      uVar22 = GetShapeXmaOutputBufferNumBytesAvailable(context);
+      if (0x800 < uVar22) {
+        uVar22 = 0x800;
       }
-      uVar24 = uVar24 & 0xffffff00;
-      if (uVar24 != 0) {
+      uVar22 = uVar22 & 0xffffff00;
+      if (uVar22 != 0) {
         psVar5->decodedMagic = 0x12345678;
-        iVar27 = pSVar6->writeBufferOffsetRead * 0x100;
+        iVar25 = context->writeBufferOffsetRead * 0x100;
         if (0x400 < psVar5->outputFrameSkip) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",
                              0x279,ASSERT_TYPE_ASSERT,"(xma->outputFrameSkip <= (256 * 4))","%s");
         }
-        iVar28 = psVar5->channelCount * psVar5->outputFrameSkip;
-        uVar13 = iVar28 * 2;
-        if (uVar24 < uVar13) {
+        iVar26 = psVar5->channelCount * psVar5->outputFrameSkip;
+        uVar11 = iVar26 * 2;
+        if (uVar22 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",
                              0x27b,ASSERT_TYPE_ASSERT,"(outputFrameSkipBytes <= bytesToRead)","%s");
         }
-        uVar18 = uVar24 + iVar28 * -2;
-        if (0x1f00 < uVar13) {
+        uVar16 = uVar22 + iVar26 * -2;
+        if (0x1f00 < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",
                              0x27d,ASSERT_TYPE_ASSERT,
                              "(outputFrameSkipBytes <= SHAPE_XMA_MAX_OUTPUT_BUFFER_SIZE)","%s");
         }
-        uVar13 = (iVar27 + uVar13) % 0x1f00;
-        puVar3 = psVar5->acpBuffers->output + uVar13;
-        if (uVar13 + uVar18 < 0x1f01) {
-          memcpy(psVar5->decodedSamples,puVar3,(ulonglong)uVar18);
+        uVar11 = (iVar25 + uVar11) % 0x1f00;
+        puVar3 = psVar5->acpBuffers->output + uVar11;
+        if (uVar11 + uVar16 < 0x1f01) {
+          memcpy(psVar5->decodedSamples,puVar3,(ulonglong)uVar16);
           if (psVar5->decodedMagic != 0x12345678) {
-            iVar27 = 0x283;
+            iVar25 = 0x283;
 LAB_1426efc80:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",
-                               iVar27,ASSERT_TYPE_ASSERT,"(xma->decodedMagic == 0x12345678)","%s");
+                               iVar25,ASSERT_TYPE_ASSERT,"(xma->decodedMagic == 0x12345678)","%s");
           }
         }
         else {
-          uVar13 = 0x1f00 - uVar13;
-          memcpy(psVar5->decodedSamples,puVar3,(ulonglong)uVar13);
+          uVar11 = 0x1f00 - uVar11;
+          memcpy(psVar5->decodedSamples,puVar3,(ulonglong)uVar11);
           if (psVar5->decodedMagic != 0x12345678) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",
                                0x289,ASSERT_TYPE_ASSERT,"(xma->decodedMagic == 0x12345678)","%s");
           }
           memcpy((void *)((longlong)psVar5->decodedSamples +
-                         ((ulonglong)uVar13 & 0xfffffffffffffffe)),psVar5->acpBuffers->output,
-                 (ulonglong)(uVar18 - uVar13));
+                         ((ulonglong)uVar11 & 0xfffffffffffffffe)),psVar5->acpBuffers->output,
+                 (ulonglong)(uVar16 - uVar11));
           if (psVar5->decodedMagic != 0x12345678) {
-            iVar27 = 0x28b;
+            iVar25 = 0x28b;
             goto LAB_1426efc80;
           }
         }
@@ -962,25 +963,25 @@ LAB_1426efc80:
         psVar5->decodedSampleOffset = 0;
         LOCK();
         UNLOCK();
-        psVar5->decodedSampleCount = uVar18 >> 1;
-        if (pSVar25 == (SHAPE_XMA_CONTEXT *)0x0) {
-          uVar17 = 0x80070057;
+        psVar5->decodedSampleCount = uVar16 >> 1;
+        if (pSVar23 == (SHAPE_XMA_CONTEXT *)0x0) {
+          uVar15 = 0x80070057;
         }
         else {
-          (psVar7->updateContext).validWrite = 1;
-          uVar17 = uVar30;
+          (psVar6->updateContext).validWrite = 1;
+          uVar15 = hr_00;
         }
-        SD_DecoderErrorAcpXma(uVar17,"SetShapeXmaOutputBufferValid failed\n");
-        if (pSVar25 == (SHAPE_XMA_CONTEXT *)0x0) {
-          uVar17 = 0x80070057;
+        SD_DecoderErrorAcpXma(uVar15,"SetShapeXmaOutputBufferValid failed\n");
+        if (pSVar23 == (SHAPE_XMA_CONTEXT *)0x0) {
+          uVar15 = 0x80070057;
         }
         else {
-          (psVar7->updateContext).writeBufferOffsetRead = 0;
-          puVar2 = &(psVar7->updateContext).field_0x24;
-          *(uint *)puVar2 = *(uint *)puVar2 | (iVar27 + uVar24) % 0x1f00 >> 8;
-          uVar17 = uVar19;
+          (psVar6->updateContext).writeBufferOffsetRead = 0;
+          puVar2 = &(psVar6->updateContext).field_0x24;
+          *(uint *)puVar2 = *(uint *)puVar2 | (iVar25 + uVar22) % 0x1f00 >> 8;
+          uVar15 = uVar17;
         }
-        SD_DecoderErrorAcpXma(uVar17,"SetShapeXmaOutputBufferReadOffset failed\n");
+        SD_DecoderErrorAcpXma(uVar15,"SetShapeXmaOutputBufferReadOffset failed\n");
         puVar1 = &(psVar5->updateCommand).updateMask;
         *puVar1 = *puVar1 | 0x802000;
         goto LAB_1426efd26;
@@ -988,7 +989,7 @@ LAB_1426efc80:
     }
   }
   else {
-    SD_DecoderInit(param_1);
+    SD_DecoderInit(decoder);
 LAB_1426efd26:
     local_68 = true;
   }
@@ -999,122 +1000,123 @@ LAB_1426efd26:
   else {
     local_67 = true;
   }
-  bVar22 = (bool)((byte)(pSVar6->errorStatus >> 2) & 1);
-  if ((BADTYPE)pSVar6->errorSet) {
-    bVar31 = (pSVar6->errorStatus >> 3 & 1) == 0;
-    if (!bVar31) {
+  bVar20 = (bool)((byte)(context->errorStatus >> 2) & 1);
+  if ((BADTYPE)context->errorSet) {
+    bVar27 = (context->errorStatus >> 3 & 1) == 0;
+    if (!bVar27) {
       Com_Printf(9,
                  "SHAPE_XMA_ERROR_STATUS_FRAME_CROSSES_BOUNDARY_INTO_INVALID_READ_BUFFER_VALIDBUFFER_CURRBUF_IS_0 on context %u at frame %u\n"
                 );
     }
-    if ((pSVar6->errorStatus >> 4 & 1) == 0) {
-      if (bVar31) goto LAB_1426efded;
+    if ((context->errorStatus >> 4 & 1) == 0) {
+      if (bVar27) goto LAB_1426efded;
     }
     else {
       Com_Printf(9,
                  "SHAPE_XMA_ERROR_STATUS_FRAME_CROSSES_BOTH_READ_BUFFER_BOUNDARIES on context %u at frame %u\n"
                 );
     }
-    SD_DecoderDump(param_1);
-    pcVar14 = "xma error";
-    iVar27 = 0x2af;
+    SD_DecoderDump(decoder);
+    pcVar12 = "xma error";
+    iVar25 = 0x2af;
     goto LAB_1426efeb4;
   }
 LAB_1426efded:
-  if (!(BADTYPE)pSVar6->parserErrorSet) {
+  if (!(BADTYPE)context->parserErrorSet) {
     if ((((psVar5->inputBuffer).inputBuffers[0] != (uchar *)0x0) &&
-        (uVar24 = (psVar5->inputBuffer).inputBufferSize[0] -
-                  (psVar5->inputBuffer).offsetIntoTopBuffer, uVar24 != 0)) &&
-       ((pSVar6->validBuffer & 1) == 0)) {
-      uVar11 = truncate_cast<unsigned_long,unsigned___int64>((psVar5->inputBuffer).decodePos[0]);
-      uVar12 = truncate_cast<unsigned_long,unsigned___int64>((psVar5->inputBuffer).frameSkip[0]);
+        (uVar22 = (psVar5->inputBuffer).inputBufferSize[0] -
+                  (psVar5->inputBuffer).offsetIntoTopBuffer, uVar22 != 0)) &&
+       ((context->validBuffer & 1) == 0)) {
+      requiredSize = truncate_cast<unsigned_long,unsigned___int64>
+                               ((psVar5->inputBuffer).decodePos[0]);
+      uVar10 = truncate_cast<unsigned_long,unsigned___int64>((psVar5->inputBuffer).frameSkip[0]);
       (psVar5->inputBuffer).decodePos[0] = 0;
-      uVar8 = (psVar5->inputBuffer).filePos[0];
+      uVar7 = (psVar5->inputBuffer).filePos[0];
       (psVar5->inputBuffer).frameSkip[0] = 0;
-      if (uVar8 != 0) {
-        (psVar5->inputBuffer).consumedBytes = uVar8;
+      if (uVar7 != 0) {
+        (psVar5->inputBuffer).consumedBytes = uVar7;
         (psVar5->inputBuffer).filePos[0] = 0;
       }
-      if (((uVar11 != 0) && (((param_1->instance).acp_xma)->resident != false)) &&
-         (param_1->source->stream == (sd_stream *)0x0)) {
-        uVar13 = SD_SourceGetFileSize(param_1->source);
-        SD_DecoderBufferRead(&psVar5->inputBuffer,uVar11,(uchar *)0x0,local_67,uVar13);
-        uVar24 = uVar24 - uVar11;
+      if (((requiredSize != 0) && (((decoder->instance).acp_xma)->resident != false)) &&
+         (decoder->source->stream == (sd_stream *)0x0)) {
+        uVar11 = SD_SourceGetFileSize(decoder->source);
+        SD_DecoderBufferRead(&psVar5->inputBuffer,requiredSize,(uchar *)0x0,local_67,uVar11);
+        uVar22 = uVar22 - requiredSize;
       }
-      if (uVar24 < 0x8001) {
-        if ((int)uVar24 < 1) {
+      if (uVar22 < 0x8001) {
+        if ((int)uVar22 < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",
                              0x2e7,ASSERT_TYPE_ASSERT,"(toRead > 0)","%s");
         }
       }
       else {
-        uVar24 = 0x8000;
+        uVar22 = 0x8000;
       }
-      uVar8 = (psVar5->inputBuffer).consumedBytes;
-      uVar13 = SD_SourceGetFileSize(param_1->source);
-      SD_DecoderBufferRead(&psVar5->inputBuffer,uVar24,psVar5->acpBuffers->input0,local_67,uVar13);
-      psVar26 = psVar5->acpBuffers;
-      if ((((psVar26->input0[0] & 3) != 0 || psVar26->input0[1] != '\0') ||
-           psVar26->input0[2] >> 3 != 0) || ((psVar26->input0[2] & 7) != 1)) {
+      uVar7 = (psVar5->inputBuffer).consumedBytes;
+      uVar11 = SD_SourceGetFileSize(decoder->source);
+      SD_DecoderBufferRead(&psVar5->inputBuffer,uVar22,psVar5->acpBuffers->input0,local_67,uVar11);
+      psVar24 = psVar5->acpBuffers;
+      if ((((psVar24->input0[0] & 3) != 0 || psVar24->input0[1] != '\0') ||
+           psVar24->input0[2] >> 3 != 0) || ((psVar24->input0[2] & 7) != 1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",0x2f9,
                            ASSERT_TYPE_ASSERT,"",
                            "Bad XMA packet submission.  Asset: %s Position: %d");
       }
-      uVar13 = 0x20;
-      if (uVar8 == 0) {
-        uVar23 = 3;
+      uVar11 = 0x20;
+      if (uVar7 == 0) {
+        uVar21 = 3;
       }
-      if (uVar12 != 0) {
-        psVar26 = psVar5->acpBuffers;
-        puVar3 = psVar26->input0;
-        uVar21 = uVar15;
-        if (psVar26->input0 + 0x800 <= puVar3 + uVar24) {
+      if (uVar10 != 0) {
+        psVar24 = psVar5->acpBuffers;
+        puVar3 = psVar24->input0;
+        uVar19 = uVar13;
+        if (psVar24->input0 + 0x800 <= puVar3 + uVar22) {
 LAB_1426f009d:
-          uVar13 = (uint)(psVar26->input0[0] >> 2) + (int)uVar21;
-          if (uVar13 <= uVar12 >> 9) goto code_r0x0001426f00ab;
-          uVar13 = (((psVar26->input0[0] & 3) << 8 | (uint)psVar26->input0[1]) << 5 |
-                   (uint)(psVar26->input0[2] >> 3)) + 0x20;
-          iVar27 = (uVar12 >> 9) - (int)uVar21;
-          while (iVar27 != 0) {
-            uVar18 = uVar13 >> 3;
-            iVar27 = iVar27 + -1;
-            uVar9 = CONCAT11(psVar26->input0[uVar18],psVar26->input0[uVar18 + 1]);
-            uVar20 = (uint)uVar9;
-            if ((uVar13 & 7) < 2) {
-              cVar16 = '\x01';
+          uVar11 = (uint)(psVar24->input0[0] >> 2) + (int)uVar19;
+          if (uVar11 <= uVar10 >> 9) goto code_r0x0001426f00ab;
+          uVar11 = (((psVar24->input0[0] & 3) << 8 | (uint)psVar24->input0[1]) << 5 |
+                   (uint)(psVar24->input0[2] >> 3)) + 0x20;
+          iVar25 = (uVar10 >> 9) - (int)uVar19;
+          while (iVar25 != 0) {
+            uVar16 = uVar11 >> 3;
+            iVar25 = iVar25 + -1;
+            uVar8 = CONCAT11(psVar24->input0[uVar16],psVar24->input0[uVar16 + 1]);
+            uVar18 = (uint)uVar8;
+            if ((uVar11 & 7) < 2) {
+              cVar14 = '\x01';
             }
             else {
-              cVar16 = '\t';
-              uVar20 = (uint)CONCAT21(uVar9,psVar26->input0[uVar18 + 2]);
+              cVar14 = '\t';
+              uVar18 = (uint)CONCAT21(uVar8,psVar24->input0[uVar16 + 2]);
             }
-            uVar13 = uVar13 + (uVar20 >> (cVar16 - (char)(uVar13 & 7) & 0x1fU) & 0x7fff);
+            uVar11 = uVar11 + (uVar18 >> (cVar14 - (char)(uVar11 & 7) & 0x1fU) & 0x7fff);
           }
-          uVar13 = uVar13 + ((int)psVar26 - *(int *)&psVar5->acpBuffers) * 8;
-          uVar18 = uVar12 >> 7 & 3;
-          if (uVar13 == 0) goto LAB_1426f00ca;
+          uVar11 = uVar11 + ((int)psVar24 - *(int *)&psVar5->acpBuffers) * 8;
+          uVar16 = uVar10 >> 7 & 3;
+          if (uVar11 == 0) goto LAB_1426f00ca;
           goto LAB_1426f00db;
         }
 LAB_1426f00ca:
         Com_PrintError(9,"Resident stream is too small to properly seek - needs code fix\n");
-        uVar13 = 0x20;
-        uVar18 = uVar23;
+        uVar11 = 0x20;
+        uVar16 = uVar21;
 LAB_1426f00db:
-        uVar23 = uVar18;
-        psVar5->outputFrameSkip = uVar12 & 0x7f;
+        uVar21 = uVar16;
+        psVar5->outputFrameSkip = uVar10 & 0x7f;
       }
-      if ((pSVar25 == (SHAPE_XMA_CONTEXT *)0x0) || (0x3ffffff < uVar13)) {
-        uVar19 = 0x80070057;
+      if ((pSVar23 == (SHAPE_XMA_CONTEXT *)0x0) || (0x3ffffff < uVar11)) {
+        uVar17 = 0x80070057;
       }
       else {
-        (psVar7->updateContext).offsetRead = 0;
-        puVar2 = &(psVar7->updateContext).field_0x8;
-        *(uint *)puVar2 = *(uint *)puVar2 | uVar13 & 0x3ffffff;
+        (psVar6->updateContext).offsetRead = 0;
+        puVar2 = &(psVar6->updateContext).field_0x8;
+        *(uint *)puVar2 = *(uint *)puVar2 | uVar11 & 0x3ffffff;
       }
-      SD_DecoderErrorAcpXma(uVar19,"SetShapeXmaInputBufferReadOffset failed\n");
-      if (pSVar25 == (SHAPE_XMA_CONTEXT *)0x0) {
-        uVar30 = 0x80070057;
+      SD_DecoderErrorAcpXma(uVar17,"SetShapeXmaInputBufferReadOffset failed\n");
+      if (pSVar23 == (SHAPE_XMA_CONTEXT *)0x0) {
+        hr_00 = 0x80070057;
       }
       else {
         local_48[0] = 0;
@@ -1123,97 +1125,97 @@ LAB_1426f00db:
         local_48[3] = 3;
         local_48[4] = 4;
         do {
-          if (uVar23 == local_48[uVar15]) {
-            (psVar7->updateContext).numSubframesToSkip = 0;
-            puVar2 = &(psVar7->updateContext).field_0x4;
-            *(uint *)puVar2 = *(uint *)puVar2 | uVar23 << 0x18;
+          if (uVar21 == local_48[uVar13]) {
+            (psVar6->updateContext).numSubframesToSkip = 0;
+            puVar2 = &(psVar6->updateContext).field_0x4;
+            *(uint *)puVar2 = *(uint *)puVar2 | uVar21 << 0x18;
             goto LAB_1426f0236;
           }
-          uVar15 = uVar15 + 1;
-        } while (uVar15 < 5);
-        uVar30 = 0x80070057;
+          uVar13 = uVar13 + 1;
+        } while (uVar13 < 5);
+        hr_00 = 0x80070057;
       }
 LAB_1426f0236:
-      SD_DecoderErrorAcpXma(uVar30,"SetShapeXmaNumSubframesToSkip failed\n");
-      if (pSVar25 == (SHAPE_XMA_CONTEXT *)0x0) {
-        uVar19 = 0x80070057;
+      SD_DecoderErrorAcpXma(hr_00,"SetShapeXmaNumSubframesToSkip failed\n");
+      if (pSVar23 == (SHAPE_XMA_CONTEXT *)0x0) {
+        uVar17 = 0x80070057;
       }
       else {
-        (psVar7->updateContext).currentBuffer = 0;
-        uVar19 = uVar29;
+        (psVar6->updateContext).currentBuffer = 0;
+        uVar17 = hr;
       }
-      SD_DecoderErrorAcpXma(uVar19,"SetShapeXmaCurrentInputBuffer failed\n");
-      *(uint *)pSVar25 = *(uint *)pSVar25 | 0x100000;
+      SD_DecoderErrorAcpXma(uVar17,"SetShapeXmaCurrentInputBuffer failed\n");
+      *(uint *)pSVar23 = *(uint *)pSVar23 | 0x100000;
       SD_DecoderErrorAcpXma(0,"SetShapeXmaInputBuffer0Valid failed\n");
-      if ((uVar24 < 0x7ff801) && ((uVar24 & 0x7ff) == 0)) {
-        pSVar25->sizeRead0 = 0;
-        *(uint *)pSVar25 = *(uint *)pSVar25 | uVar24 >> 0xb & 0xfff;
+      if ((uVar22 < 0x7ff801) && ((uVar22 & 0x7ff) == 0)) {
+        pSVar23->sizeRead0 = 0;
+        *(uint *)pSVar23 = *(uint *)pSVar23 | uVar22 >> 0xb & 0xfff;
       }
       else {
-        uVar29 = 0x80070057;
+        hr = 0x80070057;
       }
-      SD_DecoderErrorAcpXma(uVar29,"SetShapeXmaInputBuffer0Size failed\n");
+      SD_DecoderErrorAcpXma(hr,"SetShapeXmaInputBuffer0Size failed\n");
       puVar1 = &(psVar5->updateCommand).updateMask;
       *puVar1 = *puVar1 | 0x44411;
       local_68 = true;
-      bVar22 = false;
+      bVar20 = false;
     }
-    psVar5->endOfReadBuffer = bVar22;
+    psVar5->endOfReadBuffer = bVar20;
     return local_68;
   }
-  switch(pSVar6->parserErrorStatus) {
+  switch(context->parserErrorStatus) {
   case 1:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_UNKNOWN_STATE on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_UNKNOWN_STATE on context %u at frame %u\n";
     break;
   case 2:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_OUT_OF_RANGE on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_OUT_OF_RANGE on context %u at frame %u\n";
     break;
   case 3:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_FRAME_SIZE_EXCEEDED on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_FRAME_SIZE_EXCEEDED on context %u at frame %u\n";
     break;
   case 4:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_BITSTREAM_CORRUPTION on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_BITSTREAM_CORRUPTION on context %u at frame %u\n";
     break;
   case 5:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_BARKVLC_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_BARKVLC_ERROR on context %u at frame %u\n";
     break;
   case 6:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_BARKRLC_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_BARKRLC_ERROR on context %u at frame %u\n";
     break;
   case 7:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_VLC4D_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_VLC4D_ERROR on context %u at frame %u\n";
     break;
   case 8:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_VLC2D_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_VLC2D_ERROR on context %u at frame %u\n";
     break;
   case 9:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_VLC1D_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_VLC1D_ERROR on context %u at frame %u\n";
     break;
   case 10:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_RLC0_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_RLC0_ERROR on context %u at frame %u\n";
     break;
   case 0xb:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_RLC1_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_RLC1_ERROR on context %u at frame %u\n";
     break;
   default:
     goto switchD_1426efe20_caseD_c;
   case 0xf:
-    pcVar14 = "SHAPE_XMA_PARSER_ERROR_STATUS_LARGEVAL24_ERROR on context %u at frame %u\n";
+    pcVar12 = "SHAPE_XMA_PARSER_ERROR_STATUS_LARGEVAL24_ERROR on context %u at frame %u\n";
   }
-  Com_Printf(9,pcVar14);
+  Com_Printf(9,pcVar12);
 switchD_1426efe20_caseD_c:
-  SD_DecoderDump(param_1);
-  pcVar14 = "xma parse error";
-  iVar27 = 0x2ba;
+  SD_DecoderDump(decoder);
+  pcVar12 = "xma parse error";
+  iVar25 = 0x2ba;
 LAB_1426efeb4:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",iVar27,
-                     ASSERT_TYPE_ASSERT,"",pcVar14);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",iVar25,
+                     ASSERT_TYPE_ASSERT,"",pcVar12);
 code_r0x0001426f00ab:
-  uVar21 = (ulonglong)uVar13;
-  psVar26 = (sd_decoder_acp_xma_acp_buffers *)
-            (psVar26->input0 + (ulonglong)psVar26->input0[3] * 0x800 + 0x800);
-  if (puVar3 + uVar24 < psVar26->input0 + 0x800) goto LAB_1426f00ca;
+  uVar19 = (ulonglong)uVar11;
+  psVar24 = (sd_decoder_acp_xma_acp_buffers *)
+            (psVar24->input0 + (ulonglong)psVar24->input0[3] * 0x800 + 0x800);
+  if (puVar3 + uVar22 < psVar24->input0 + 0x800) goto LAB_1426f00ca;
   goto LAB_1426f009d;
 }
 
@@ -1308,23 +1310,23 @@ void __cdecl SD_DecoderFrameAcpXma(void)
   bool bVar2;
   uint uVar3;
   int iVar4;
-  sd_decoder *psVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  sd_decoder *decoder;
+  uint uVar5;
+  ulonglong uVar6;
   ulonglong in_stack_ffffffffffffffe0;
   
   SD_DecoderAcpMessageProcess();
+  uVar5 = 0;
   uVar6 = 0;
-  uVar7 = 0;
-  psVar5 = g_sd.acpXmaPool;
+  decoder = g_sd.acpXmaPool;
   do {
-    if (psVar5->state == SD_DECODER_FREED) {
-      psVar5->state = SD_DECODER_FREE;
+    if (decoder->state == SD_DECODER_FREED) {
+      decoder->state = SD_DECODER_FREE;
     }
-    else if ((psVar5->state == SD_DECODER_RUNNING) &&
-            (bVar2 = SD_DecoderInstanceFrameAcpXma(psVar5), bVar2)) {
-      psVar1 = (psVar5->instance).acp_xma;
-      if (uVar6 != (psVar1->updateCommand).contextIndex) {
+    else if ((decoder->state == SD_DECODER_RUNNING) &&
+            (bVar2 = SD_DecoderInstanceFrameAcpXma(decoder), bVar2)) {
+      psVar1 = (decoder->instance).acp_xma;
+      if (uVar5 != (psVar1->updateCommand).contextIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_acp_xma.cpp",899,
                            ASSERT_TYPE_ASSERT,"((uint)i == cmd->contextIndex)","%s");
@@ -1340,7 +1342,7 @@ void __cdecl SD_DecoderFrameAcpXma(void)
       psVar1->inUse = true;
       in_stack_ffffffffffffffe0 = in_stack_ffffffffffffffe0 & 0xffffffff00000000;
       iVar4 = (**(code **)((longlong)*g_sd.acpXmaHal + 0x10))
-                        (g_sd.acpXmaHal,0xe,uVar7 | 0x1000000,0xffffffff,&psVar1->updateCommand,
+                        (g_sd.acpXmaHal,0xe,uVar6 | 0x1000000,0xffffffff,&psVar1->updateCommand,
                          in_stack_ffffffffffffffe0);
       if (iVar4 != 0) {
         Com_PrintError(9,"hr = %x %s");
@@ -1352,10 +1354,10 @@ void __cdecl SD_DecoderFrameAcpXma(void)
       g_sd.pendingCommands = g_sd.pendingCommands + 1;
       UNLOCK();
     }
+    uVar5 = uVar5 + 1;
     uVar6 = uVar6 + 1;
-    uVar7 = uVar7 + 1;
-    psVar5 = psVar5 + 1;
-    if (0x70 < uVar6) {
+    decoder = decoder + 1;
+    if (0x70 < uVar5) {
       return;
     }
   } while( true );
@@ -1618,49 +1620,49 @@ void __cdecl SD_DecoderShutdownAcpXma(void)
 
 // 1426EE410  SD_DecoderFrameCountAcpXma  (snd/sd_decode_acp_xma.cpp:1017)
 
-uint __cdecl SD_DecoderFrameCountAcpXma(sd_decoder *param_1)
+uint __cdecl SD_DecoderFrameCountAcpXma(sd_decoder *decoder)
 
 {
-  return ((param_1->instance).acp_xma)->frameCount;
+  return ((decoder->instance).acp_xma)->frameCount;
 }
 
 
 // 1426F0600  SD_DecoderInterfaceInitAcpXma  (snd/sd_decode_acp_xma.cpp:1025)
 
-void __cdecl SD_DecoderInterfaceInitAcpXma(sd_decoder_interface *param_1)
+void __cdecl SD_DecoderInterfaceInitAcpXma(sd_decoder_interface *api)
 
 {
-  param_1->MixThreadInit = (_func___cdecl_bool_sd_decoder_ptr *)0x0;
-  param_1->Init = SD_DecoderInitAcpXma;
-  param_1->Shutdown = SD_DecoderShutdownAcpXma;
-  param_1->Lock = SD_DecoderLockAcpXma;
-  param_1->Unlock = SD_DecoderUnlockAcpXma;
-  param_1->QueryAvailableData = SD_DecoderQueryAvailableDataAcpXma;
-  param_1->BufferComplete = SD_DecoderBufferCompleteAcpXma;
-  param_1->BufferReady = SD_DecoderBufferReadyAcpXma;
-  param_1->BufferSubmit = SD_DecoderBufferSubmitAcpXma;
-  param_1->Consume = SD_DecoderConsumeAcpXma;
-  param_1->Free = SD_DecoderFreeAcpXma;
-  param_1->Create = SD_DecoderCreateAcpXma;
-  param_1->Seek = SD_DecoderSeekAcpXma;
-  param_1->DecodeFrameCount = SD_DecoderFrameCountAcpXma;
-  param_1->ThreadUpdate = SD_DecoderThreadUpdateAcpXma;
-  param_1->Frame = SD_DecoderFrameAcpXma;
+  api->MixThreadInit = (_func___cdecl_bool_sd_decoder_ptr *)0x0;
+  api->Init = SD_DecoderInitAcpXma;
+  api->Shutdown = SD_DecoderShutdownAcpXma;
+  api->Lock = SD_DecoderLockAcpXma;
+  api->Unlock = SD_DecoderUnlockAcpXma;
+  api->QueryAvailableData = SD_DecoderQueryAvailableDataAcpXma;
+  api->BufferComplete = SD_DecoderBufferCompleteAcpXma;
+  api->BufferReady = SD_DecoderBufferReadyAcpXma;
+  api->BufferSubmit = SD_DecoderBufferSubmitAcpXma;
+  api->Consume = SD_DecoderConsumeAcpXma;
+  api->Free = SD_DecoderFreeAcpXma;
+  api->Create = SD_DecoderCreateAcpXma;
+  api->Seek = SD_DecoderSeekAcpXma;
+  api->DecodeFrameCount = SD_DecoderFrameCountAcpXma;
+  api->ThreadUpdate = SD_DecoderThreadUpdateAcpXma;
+  api->Frame = SD_DecoderFrameAcpXma;
   return;
 }
 
 
 // 1426ED390  GetShapeXmaOutputBufferNumBytesAvailable  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/shapexmacontext.h:1386)
 
-uint __cdecl GetShapeXmaOutputBufferNumBytesAvailable(SHAPE_XMA_CONTEXT *param_1)
+uint __cdecl GetShapeXmaOutputBufferNumBytesAvailable(SHAPE_XMA_CONTEXT *context)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = *(uint *)param_1;
-  uVar3 = param_1->writeBufferOffsetRead;
+  uVar1 = *(uint *)context;
+  uVar3 = context->writeBufferOffsetRead;
   uVar2 = uVar1 >> 0x13 & 0x1f00;
   if (uVar2 < uVar3 * 0x100) {
     return (uVar1 >> 0xe & 0x1f00) + uVar3 * -0x100 + uVar2;
@@ -1668,7 +1670,7 @@ uint __cdecl GetShapeXmaOutputBufferNumBytesAvailable(SHAPE_XMA_CONTEXT *param_1
   if (uVar3 * 0x100 < uVar2) {
     return uVar2 + uVar3 * -0x100;
   }
-  if (!(BADTYPE)param_1->validWrite) {
+  if (!(BADTYPE)context->validWrite) {
     return uVar1 >> 0xe & 0x1f00;
   }
   return 0;

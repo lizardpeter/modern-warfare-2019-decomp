@@ -24,14 +24,14 @@ hkpVelocityConstraintMotor::hkpVelocityConstraintMotor(hkpVelocityConstraintMoto
 
 hkpVelocityConstraintMotor * __thiscall
 hkpVelocityConstraintMotor::hkpVelocityConstraintMotor
-          (hkpVelocityConstraintMotor *this,float param_1,float param_2)
+          (hkpVelocityConstraintMotor *this,float velocityTarget,float maxForce)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  *(float *)&this->_padding_ = -param_2;
-  this->m_velocityTarget = param_1;
-  *(float *)((longlong)&this->_padding_ + 4) = param_2;
+  *(float *)&this->_padding_ = -maxForce;
+  this->m_velocityTarget = velocityTarget;
+  *(float *)((longlong)&this->_padding_ + 4) = maxForce;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   *(undefined1 *)&this->_padding_ = 2;
   this->m_tau = 0.8;

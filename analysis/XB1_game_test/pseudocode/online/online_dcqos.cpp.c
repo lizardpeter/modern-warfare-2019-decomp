@@ -2,7 +2,7 @@
 
 // 140BDD580  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosremoteaddr.h:18)
 
-void __cdecl bdQoSRemoteAddr::operator_delete(void *param_1,void *param_2)
+void __cdecl bdQoSRemoteAddr::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl bdQoSRemoteAddr::operator_delete(void *param_1,void *param_2)
 
 // 140BDD570  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobelistener.h:28)
 
-void __cdecl bdQoSProbeInfo::operator_delete(void *param_1,void *param_2)
+void __cdecl bdQoSProbeInfo::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -54,20 +54,20 @@ void __thiscall bdArray<bdQoSRemoteAddr>::~bdArray<bdQoSRemoteAddr>(bdArray<bdQo
   longlong *plVar1;
   bdCommonAddr *pbVar2;
   longlong lVar3;
-  bdQoSRemoteAddr *pbVar4;
-  ulonglong uVar5;
+  bdQoSRemoteAddr *p;
+  ulonglong uVar4;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      bdSecurityKey::~bdSecurityKey(&pbVar4->m_key);
-      bdSecurityID::~bdSecurityID(&pbVar4->m_id);
-      pbVar2 = (pbVar4->m_addr).m_ptr;
+      bdSecurityKey::~bdSecurityKey(&p->m_key);
+      bdSecurityID::~bdSecurityID(&p->m_id);
+      pbVar2 = (p->m_addr).m_ptr;
       if (pbVar2 != (bdCommonAddr *)0x0) {
         LOCK();
         plVar1 = &pbVar2->_padding_;
@@ -75,19 +75,19 @@ void __thiscall bdArray<bdQoSRemoteAddr>::~bdArray<bdQoSRemoteAddr>(bdArray<bdQo
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = (pbVar4->m_addr).m_ptr;
+          pbVar2 = (p->m_addr).m_ptr;
           if (pbVar2 != (bdCommonAddr *)0x0) {
-            (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,uVar5);
           }
-          (pbVar4->m_addr).m_ptr = (bdCommonAddr *)0x0;
+          (p->m_addr).m_ptr = (bdCommonAddr *)0x0;
         }
       }
-      pbVar4 = pbVar4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      p = p + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdQoSRemoteAddr *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -141,25 +141,24 @@ bdHashMap<unsigned_int,bdString,bdHashingClass>::clear
 
 bool __thiscall
 bdHashMap<unsigned_int,bdString,bdHashingClass>::get
-          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint *param_1,bdString *param_2)
+          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint *key,bdString *value)
 
 {
-  Node *pNVar1;
+  Node *s;
   
   if ((this->m_size != 0) &&
-     (pNVar1 = this->m_map
-               [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 3) ^
-                (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193)],
-     pNVar1 != (Node *)0x0)) {
+     (s = this->m_map
+          [this->m_capacity - 1 &
+           ((uint)*(byte *)((longlong)key + 3) ^
+           (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+           (uint)*(byte *)((longlong)key + 2)) * 0x1000193)], s != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == s->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        bdString::operator=(param_2,&pNVar1->m_data);
+        bdString::operator=(value,&s->m_data);
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -174,8 +173,8 @@ bdHashMap<unsigned_int,bdString,bdHashingClass>::get
         UNLOCK();
         return true;
       }
-      pNVar1 = pNVar1->m_next;
-    } while (pNVar1 != (Node *)0x0);
+      s = s->m_next;
+    } while (s != (Node *)0x0);
   }
   return false;
 }
@@ -207,95 +206,94 @@ void __cdecl _dynamic_initializer_for__s_dcqos__(void)
 
 bool __thiscall
 bdHashMap<unsigned_int,bdString,bdHashingClass>::put
-          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint *param_1,bdString *param_2)
+          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint *key,bdString *value)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  Node **ppNVar5;
-  Node *pNVar6;
-  uint uVar7;
+  Node **p;
+  Node *pNVar2;
+  uint uVar3;
+  Node **ppNVar4;
+  Node *pNVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  uint uVar9;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<unsigned int,class bdString,class bdHashingClass>::put",100,
                  "bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar10 = (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) * 0x1000193
-           ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 3);
+  uVar9 = (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+          (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3);
   uVar1 = this->m_capacity;
-  uVar9 = (ulonglong)uVar1;
-  uVar8 = (ulonglong)(uVar1 - 1 & uVar10);
-  ppNVar2 = this->m_map;
-  pNVar6 = ppNVar2[uVar8];
-  if (pNVar6 != (Node *)0x0) {
+  uVar8 = (ulonglong)uVar1;
+  uVar7 = (ulonglong)(uVar1 - 1 & uVar9);
+  p = this->m_map;
+  pNVar5 = p[uVar7];
+  if (pNVar5 != (Node *)0x0) {
     do {
-      if (*param_1 == pNVar6->m_key) {
+      if (*key == pNVar5->m_key) {
         return false;
       }
-      pNVar6 = pNVar6->m_next;
-    } while (pNVar6 != (Node *)0x0);
+      pNVar5 = pNVar5->m_next;
+    } while (pNVar5 != (Node *)0x0);
   }
-  uVar7 = this->m_size;
-  if (this->m_threshold < uVar7 + 1) {
-    uVar4 = bdBitOperations::nextPowerOf2(uVar1 * 2);
-    uVar7 = this->m_capacity;
-    if (uVar7 < uVar4) {
-      this->m_capacity = uVar4;
-      this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-      ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-      this->m_map = ppNVar5;
+  uVar6 = this->m_size;
+  if (this->m_threshold < uVar6 + 1) {
+    uVar3 = bdBitOperations::nextPowerOf2(uVar1 * 2);
+    uVar6 = this->m_capacity;
+    if (uVar6 < uVar3) {
+      this->m_capacity = uVar3;
+      this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+      ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+      this->m_map = ppNVar4;
       this->m_size = 0;
-      memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
-      ppNVar5 = ppNVar2;
+      memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
+      ppNVar4 = p;
       if (uVar1 != 0) {
         do {
-          pNVar6 = *ppNVar5;
-          while (pNVar6 != (Node *)0x0) {
-            put(this,&pNVar6->m_key,&pNVar6->m_data);
-            pNVar3 = pNVar6->m_next;
-            bdString::~bdString(&pNVar6->m_data);
-            bdMemory::deallocate(pNVar6);
-            pNVar6 = pNVar3;
+          pNVar5 = *ppNVar4;
+          while (pNVar5 != (Node *)0x0) {
+            put(this,&pNVar5->m_key,&pNVar5->m_data);
+            pNVar2 = pNVar5->m_next;
+            bdString::~bdString(&pNVar5->m_data);
+            bdMemory::deallocate(pNVar5);
+            pNVar5 = pNVar2;
           }
-          uVar9 = uVar9 - 1;
-          ppNVar5 = ppNVar5 + 1;
-        } while (uVar9 != 0);
+          uVar8 = uVar8 - 1;
+          ppNVar4 = ppNVar4 + 1;
+        } while (uVar8 != 0);
       }
-      bdMemory::deallocate(ppNVar2);
-      uVar7 = this->m_capacity;
+      bdMemory::deallocate(p);
+      uVar6 = this->m_capacity;
     }
-    uVar8 = (ulonglong)(uVar7 - 1 & uVar10);
-    uVar7 = this->m_size;
+    uVar7 = (ulonglong)(uVar6 - 1 & uVar9);
+    uVar6 = this->m_size;
   }
-  this->m_size = uVar7 + 1;
-  pNVar6 = bdMemory::allocate(0x18);
-  if (pNVar6 == (Node *)0x0) {
-    pNVar6 = (Node *)0x0;
+  this->m_size = uVar6 + 1;
+  pNVar5 = bdMemory::allocate(0x18);
+  if (pNVar5 == (Node *)0x0) {
+    pNVar5 = (Node *)0x0;
   }
   else {
-    pNVar3 = this->m_map[uVar8];
-    bdString::bdString(&pNVar6->m_data,param_2);
-    pNVar6->m_key = *param_1;
-    pNVar6->m_next = pNVar3;
+    pNVar2 = this->m_map[uVar7];
+    bdString::bdString(&pNVar5->m_data,value);
+    pNVar5->m_key = *key;
+    pNVar5->m_next = pNVar2;
   }
-  this->m_map[uVar8] = pNVar6;
+  this->m_map[uVar7] = pNVar5;
   return true;
 }
 
 
 // 140BDD530  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:109)
 
-void __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::operator_delete(void *param_1)
+void __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -319,14 +317,14 @@ void __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::operator_delete(vo
 void __cdecl Online_DcQos_Init(void)
 
 {
-  bool bVar1;
-  int iVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bdRelayAuthToken *pbVar6;
+  bool stopAtMax;
+  int successDelay;
+  int maxAttempts;
+  dvar_t *pdVar1;
+  dvar_t *pdVar2;
+  bdRelayAuthToken *pbVar3;
   PublisherVariableManager *this;
-  float fVar7;
+  float factor;
   undefined1 auStackY_178 [32];
   bdRelayAuthToken local_128;
   ulonglong local_38;
@@ -334,10 +332,10 @@ void __cdecl Online_DcQos_Init(void)
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
   s_dcqos.result.m_result = s_dcqos.buffer;
   s_dcqos.result.m_length = 0x4000;
-  pbVar6 = bdRelayAuthToken::bdRelayAuthToken(&local_128);
-  (**(code **)(s_dcqos.relayAuthToken._padding_ + 0x10))(0x14a0a70d0,pbVar6);
+  pbVar3 = bdRelayAuthToken::bdRelayAuthToken(&local_128);
+  (**(code **)(s_dcqos.relayAuthToken._padding_ + 0x10))(0x14a0a70d0,pbVar3);
   bdRelayAuthToken::~bdRelayAuthToken(&local_128);
-  pdVar4 = DVARINT_online_qos_backoff_success_delay;
+  pdVar1 = DVARINT_online_qos_backoff_success_delay;
   s_dcqos.state = INIT;
   s_dcqos.requested = false;
   s_dcqos.qosRequested = false;
@@ -348,39 +346,40 @@ void __cdecl Online_DcQos_Init(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_qos_backoff_success_delay);
-  pdVar5 = DVARBOOL_online_qos_backoff_stop_at_max_attempts;
-  iVar2 = (pdVar4->current).integer;
+  pdVar2 = DVARBOOL_online_qos_backoff_stop_at_max_attempts;
+  successDelay = (pdVar1->current).integer;
   if (DVARBOOL_online_qos_backoff_stop_at_max_attempts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_qos_backoff_stop_at_max_attempts);
-  pdVar4 = DVARFLT_online_qos_backoff_factor;
-  bVar1 = (pdVar5->current).enabled;
+  pdVar1 = DVARFLT_online_qos_backoff_factor;
+  stopAtMax = (pdVar2->current).enabled;
   if (DVARFLT_online_qos_backoff_factor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_online_qos_backoff_factor);
-  pdVar5 = DVARINT_online_qos_backoff_max_attempts;
-  fVar7 = (pdVar4->current).value;
+  pdVar2 = DVARINT_online_qos_backoff_max_attempts;
+  factor = (pdVar1->current).value;
   if (DVARINT_online_qos_backoff_max_attempts == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_qos_backoff_max_attempts);
-  pdVar4 = DVARINT_online_qos_backoff_fail_delay;
-  iVar3 = (pdVar5->current).integer;
+  pdVar1 = DVARINT_online_qos_backoff_fail_delay;
+  maxAttempts = (pdVar2->current).integer;
   if (DVARINT_online_qos_backoff_fail_delay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_qos_backoff_fail_delay);
-  Online_Backoff::Init(&s_dcqos.backoff,(pdVar4->current).integer,iVar3,fVar7,bVar1,iVar2);
+  Online_Backoff::Init
+            (&s_dcqos.backoff,(pdVar1->current).integer,maxAttempts,factor,stopAtMax,successDelay);
   s_dcqos.resultStates[0] = NONE;
   s_dcqos.resultStates[1] = NONE;
   FenceManager_RegisterForFenceDependenciesUpdatesForAllControllers
@@ -393,10 +392,10 @@ void __cdecl Online_DcQos_Init(void)
 
 // 140BDD550  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
-void __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::Node::operator_delete(void *param_1)
+void __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -405,12 +404,12 @@ void __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::Node::operator_del
 // global s_dcqos 149fcb964 HighGlobal bool (1)
 // global s_dcqos 14a0a70c0 HighGlobal uint (4)
 
-void __cdecl Online_DcQos_Request(uint param_1,bool param_2)
+void __cdecl Online_DcQos_Request(uint resultsMask,bool reqos)
 
 {
   s_dcqos.requested = true;
-  s_dcqos.qosRequested = param_2;
-  s_dcqos.resultRequests = param_1;
+  s_dcqos.qosRequested = reqos;
+  s_dcqos.resultRequests = resultsMask;
   return;
 }
 
@@ -428,7 +427,7 @@ void __cdecl Online_DcQos_Request(uint param_1,bool param_2)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl Online_DcQos_Start(int param_1)
+void __cdecl Online_DcQos_Start(int controllerIndex)
 
 {
   longlong *plVar1;
@@ -455,7 +454,7 @@ void __cdecl Online_DcQos_Start(int param_1)
       s_dcqos.resultStates[1] = REQUESTED;
     }
     s_dcqos.requested = false;
-    s_dcqos.controllerIndex = param_1;
+    s_dcqos.controllerIndex = controllerIndex;
     if (s_dcqos.qosRequested == false) {
       DVar8 = Online_DcQos_GetResultState(DCQOS_RESULT_RELAY);
       if (DVar8 == REQUESTED) {
@@ -665,10 +664,10 @@ bool __cdecl Online_DcQos_IsFailed(void)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-bool __cdecl Online_DcQos_IsResultRequested(DcQosResult param_1)
+bool __cdecl Online_DcQos_IsResultRequested(DcQosResult resultType)
 
 {
-  return (s_dcqos.resultRequests & param_1) != 0;
+  return (s_dcqos.resultRequests & resultType) != 0;
 }
 
 
@@ -676,12 +675,12 @@ bool __cdecl Online_DcQos_IsResultRequested(DcQosResult param_1)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-bool __cdecl Online_DcQos_IsResultReady(DcQosResult param_1)
+bool __cdecl Online_DcQos_IsResultReady(DcQosResult resultType)
 
 {
   DcQosResultState DVar1;
   
-  DVar1 = Online_DcQos_GetResultState(param_1);
+  DVar1 = Online_DcQos_GetResultState(resultType);
   return DVar1 - SUCCESS < 2;
 }
 
@@ -690,12 +689,12 @@ bool __cdecl Online_DcQos_IsResultReady(DcQosResult param_1)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-bool __cdecl Online_DcQos_IsResultValid(DcQosResult param_1)
+bool __cdecl Online_DcQos_IsResultValid(DcQosResult resultType)
 
 {
   DcQosResultState DVar1;
   
-  DVar1 = Online_DcQos_GetResultState(param_1);
+  DVar1 = Online_DcQos_GetResultState(resultType);
   return DVar1 == SUCCESS;
 }
 
@@ -754,13 +753,13 @@ char * __cdecl Online_DcQos_GetRelayDatacenterBase64(void)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-DcQosResultState __cdecl Online_DcQos_GetResultState(DcQosResult param_1)
+DcQosResultState __cdecl Online_DcQos_GetResultState(DcQosResult result)
 
 {
   uint uVar1;
   
-  uVar1 = LZCOUNT(param_1) ^ 0x1f;
-  if ((param_1 & ~(1 << ((byte)uVar1 & 0x1f))) != 0) {
+  uVar1 = LZCOUNT(result) ^ 0x1f;
+  if ((result & ~(1 << ((byte)uVar1 & 0x1f))) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x233,
                        ASSERT_TYPE_ASSERT,"( ( v & ~( 1 << ret ) ) == 0 )",
@@ -783,13 +782,13 @@ DcQosResultState __cdecl Online_DcQos_GetResultState(DcQosResult param_1)
 
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl Online_DcQos_SetResultState(DcQosResult param_1,DcQosResultState param_2)
+void __cdecl Online_DcQos_SetResultState(DcQosResult result,DcQosResultState state)
 
 {
   uint uVar1;
   
-  uVar1 = LZCOUNT(param_1) ^ 0x1f;
-  if ((param_1 & ~(1 << ((byte)uVar1 & 0x1f))) != 0) {
+  uVar1 = LZCOUNT(result) ^ 0x1f;
+  if ((result & ~(1 << ((byte)uVar1 & 0x1f))) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x233,
                        ASSERT_TYPE_ASSERT,"( ( v & ~( 1 << ret ) ) == 0 )",
@@ -804,7 +803,7 @@ void __cdecl Online_DcQos_SetResultState(DcQosResult param_1,DcQosResultState pa
                        "resultIndex doesn\'t index ARRAY_COUNT( s_dcqos.resultStates )\n\t%i not in [0, %i)"
                       );
   }
-  s_dcqos.resultStates[(int)uVar1] = param_2;
+  s_dcqos.resultStates[(int)uVar1] = state;
   return;
 }
 
@@ -870,17 +869,17 @@ char * __cdecl Online_DcQos_GetBuildContext(void)
 // global s_dcqos 149fcb960 HighGlobal DcQosState (4)
 // global s_dcqos 14a0a81e0 HighGlobal uint (4)
 
-bool __cdecl Online_DcQos_GetBestDatacenterName(char *param_1,int param_2)
+bool __cdecl Online_DcQos_GetBestDatacenterName(char *destString,int maxLength)
 
 {
-  if (param_2 < 1) {
+  if (maxLength < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_dcqos.cpp",0x147,
                        ASSERT_TYPE_ASSERT,"(maxLength > 0)","%s");
   }
-  *param_1 = '\0';
+  *destString = '\0';
   if ((s_dcqos.state != FAILED) && (s_dcqos.m_datacenters.m_numDataCenterPreferences != 0)) {
-    Core_strcpy(param_1,(longlong)param_2,s_dcqos.m_datacenters.m_dataCenterPreferences[0]);
+    Core_strcpy(destString,(longlong)maxLength,s_dcqos.m_datacenters.m_dataCenterPreferences[0]);
     return true;
   }
   return false;
@@ -902,25 +901,25 @@ bool __cdecl Online_DcQos_GetBestDatacenterName(char *param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl Online_DcQos_GetRetailDebug(char *param_1,int param_2)
+void __cdecl Online_DcQos_GetRetailDebug(char *destString,int maxLength)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
-  Node *pNVar2;
-  longlong lVar3;
-  bdHashMap<unsigned_int,bdString,bdHashingClass> *pbVar4;
-  bool bVar5;
-  DcQosResultState DVar6;
-  int iVar7;
-  ulong64 uVar8;
-  bdAddr *pbVar9;
-  longlong lVar10;
-  ulong64 uVar12;
-  bdQoSProbeInfo *pbVar13;
-  ulonglong uVar14;
-  char *pcVar15;
-  uint uVar16;
-  undefined1 auVar17 [16];
+  Node *s;
+  longlong lVar2;
+  bdHashMap<unsigned_int,bdString,bdHashingClass> *pbVar3;
+  bool bVar4;
+  DcQosResultState DVar5;
+  int iVar6;
+  ulong64 uVar7;
+  bdAddr *pbVar8;
+  longlong lVar9;
+  ulong64 destsize;
+  bdQoSProbeInfo *pbVar11;
+  ulonglong uVar12;
+  char *pcVar13;
+  uint uVar14;
+  undefined1 auVar15 [16];
   undefined1 auStackY_178 [32];
   bdString local_128;
   uint local_120;
@@ -929,30 +928,30 @@ void __cdecl Online_DcQos_GetRetailDebug(char *param_1,int param_2)
   char local_88 [24];
   char local_70 [24];
   ulonglong local_58;
-  longlong lVar11;
+  longlong lVar10;
   
   local_118 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  uVar12 = (ulong64)param_2;
-  bVar5 = Com_FrontEnd_IsInFrontEnd();
-  if (!bVar5) {
+  destsize = (ulong64)maxLength;
+  bVar4 = Com_FrontEnd_IsInFrontEnd();
+  if (!bVar4) {
     return;
   }
   if (s_dcqos.state == FAILED) {
-    pcVar15 = "\nDC QoS FAILED!";
+    pcVar13 = "\nDC QoS FAILED!";
     goto LAB_140bdf36f;
   }
   if (s_dcqos.state == INIT) {
     return;
   }
-  DVar6 = Online_DcQos_GetResultState(DCQOS_RESULT_RELAY);
-  if (DVar6 == FETCHING) {
-    pcVar15 = "\nUDP Relay FETCHING\n";
+  DVar5 = Online_DcQos_GetResultState(DCQOS_RESULT_RELAY);
+  if (DVar5 == FETCHING) {
+    pcVar13 = "\nUDP Relay FETCHING\n";
 LAB_140bdeed4:
-    I_strcat_truncate(param_1,uVar12,pcVar15);
+    I_strcat_truncate(destString,destsize,pcVar13);
   }
   else {
-    if (DVar6 == SUCCESS) {
+    if (DVar5 == SUCCESS) {
       local_108[0] = '\0';
       local_108[1] = '\0';
       local_108[2] = '\0';
@@ -1017,65 +1016,64 @@ LAB_140bdeed4:
       local_108[0x3d] = '\0';
       local_108[0x3e] = '\0';
       local_108[0x3f] = '\0';
-      pbVar9 = bdRelayAuthToken::getRelayAddr(&s_dcqos.relayAuthToken);
-      bdAddr::toString(pbVar9,local_88,0x16);
-      lVar11 = -1;
+      pbVar8 = bdRelayAuthToken::getRelayAddr(&s_dcqos.relayAuthToken);
+      bdAddr::toString(pbVar8,local_88,0x16);
+      lVar10 = -1;
       do {
-        lVar10 = lVar11 + 1;
-        lVar3 = lVar11 + 1;
-        lVar11 = lVar10;
-      } while (s_dcqos.relayDatacenterBase64[lVar3] != '\0');
-      bdBase64::decode(s_dcqos.relayDatacenterBase64,(uint)lVar10,local_108,0x40);
+        lVar9 = lVar10 + 1;
+        lVar2 = lVar10 + 1;
+        lVar10 = lVar9;
+      } while (s_dcqos.relayDatacenterBase64[lVar2] != '\0');
+      bdBase64::decode(s_dcqos.relayDatacenterBase64,(uint)lVar9,local_108,0x40);
       bdRelayAuthToken::getRelayID(&s_dcqos.relayAuthToken);
-      pcVar15 = va("\nUDP Relay Fetch Success: %s %s %zu\n");
+      pcVar13 = va("\nUDP Relay Fetch Success: %s %s %zu\n");
       goto LAB_140bdeed4;
     }
-    if (DVar6 == FAILED) {
-      pcVar15 = "\nUDP Relay Fetch FAILED\n";
+    if (DVar5 == FAILED) {
+      pcVar13 = "\nUDP Relay Fetch FAILED\n";
       goto LAB_140bdeed4;
     }
   }
   if (s_dcqos.state == QOSING) {
     Sys_Milliseconds();
-    pcVar15 = va("\nDC QoS In Progress: %i secs");
-    I_strcat_truncate(param_1,uVar12,pcVar15);
+    pcVar13 = va("\nDC QoS In Progress: %i secs");
+    I_strcat_truncate(destString,destsize,pcVar13);
   }
   else {
-    pcVar15 = va("\nDC QoS Complete: %i secs\n");
-    I_strcat_truncate(param_1,uVar12,pcVar15);
-    iVar7 = Sys_Milliseconds();
-    iVar7 = Online_Backoff::GetTimeRemaining(&s_dcqos.backoff,iVar7);
-    auVar17._0_12_ = ZEXT812(0);
-    auVar17._12_4_ = 0;
-    vroundss_avx(auVar17,ZEXT416((uint)((float)iVar7 * 0.001)),2);
-    pcVar15 = va("Refreshing in %i:%i\n");
-    I_strcat_truncate(param_1,uVar12,pcVar15);
-    uVar16 = 0;
+    pcVar13 = va("\nDC QoS Complete: %i secs\n");
+    I_strcat_truncate(destString,destsize,pcVar13);
+    iVar6 = Sys_Milliseconds();
+    iVar6 = Online_Backoff::GetTimeRemaining(&s_dcqos.backoff,iVar6);
+    auVar15._0_12_ = ZEXT812(0);
+    auVar15._12_4_ = 0;
+    vroundss_avx(auVar15,ZEXT416((uint)((float)iVar6 * 0.001)),2);
+    pcVar13 = va("Refreshing in %i:%i\n");
+    I_strcat_truncate(destString,destsize,pcVar13);
+    uVar14 = 0;
     if (s_dcqos.qosProbeInfo.m_size != 0) {
-      bVar5 = s_dcqos.qosProbeInfo.m_size != 0;
+      bVar4 = s_dcqos.qosProbeInfo.m_size != 0;
       do {
-        bdHandleAssert(bVar5,"rangeCheck(i)",
+        bdHandleAssert(bVar4,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdQoSProbeInfo>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        pbVar13 = s_dcqos.qosProbeInfo.m_data + uVar16;
+        pbVar11 = s_dcqos.qosProbeInfo.m_data + uVar14;
         bdString::bdString(&local_128);
-        pbVar4 = s_dcqos.datacenterHash;
-        local_120 = ((pbVar13->m_addr).m_ptr)->m_hash;
+        pbVar3 = s_dcqos.datacenterHash;
+        local_120 = ((pbVar11->m_addr).m_ptr)->m_hash;
         if ((s_dcqos.datacenterHash)->m_size != 0) {
-          for (pNVar2 = (s_dcqos.datacenterHash)->m_map
-                        [((((local_120 & 0xff) * 0x1000193 ^ local_120 >> 8 & 0xff) * 0x1000193 ^
-                          local_120 >> 0x10 & 0xff) * 0x1000193 ^ local_120 >> 0x18) &
-                         (s_dcqos.datacenterHash)->m_capacity - 1]; pNVar2 != (Node *)0x0;
-              pNVar2 = pNVar2->m_next) {
-            if (local_120 == pNVar2->m_key) {
+          for (s = (s_dcqos.datacenterHash)->m_map
+                   [((((local_120 & 0xff) * 0x1000193 ^ local_120 >> 8 & 0xff) * 0x1000193 ^
+                     local_120 >> 0x10 & 0xff) * 0x1000193 ^ local_120 >> 0x18) &
+                    (s_dcqos.datacenterHash)->m_capacity - 1]; s != (Node *)0x0; s = s->m_next) {
+            if (local_120 == s->m_key) {
               LOCK();
               ((s_dcqos.datacenterHash)->m_numIterators).m_value =
                    (atomic<unsigned_int>)
                    ((int)((s_dcqos.datacenterHash)->m_numIterators).m_value + 1);
               UNLOCK();
-              bdString::operator=(&local_128,&pNVar2->m_data);
-              bdHandleAssert((pbVar4->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
+              bdString::operator=(&local_128,&s->m_data);
+              bdHandleAssert((pbVar3->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                              "m_numIterators != 0",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                              ,
@@ -1084,17 +1082,17 @@ LAB_140bdeed4:
                              "bdHashMap::releaseIterator Iterator count reached 0, can\'t release iterator"
                             );
               LOCK();
-              pbVar1 = &pbVar4->m_numIterators;
+              pbVar1 = &pbVar3->m_numIterators;
               pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + -1);
               UNLOCK();
-              bVar5 = true;
+              bVar4 = true;
               goto LAB_140bdf0b5;
             }
           }
         }
-        bVar5 = false;
+        bVar4 = false;
 LAB_140bdf0b5:
-        if (bVar5) {
+        if (bVar4) {
           local_108[0x40] = '\0';
           local_108[0x41] = '\0';
           local_108[0x42] = '\0';
@@ -1159,74 +1157,74 @@ LAB_140bdf0b5:
           local_108[0x7d] = '\0';
           local_108[0x7e] = '\0';
           local_108[0x7f] = '\0';
-          uVar8 = bdString::getLength(&local_128);
-          if (0xffffffff < uVar8) {
+          uVar7 = bdString::getLength(&local_128);
+          if (0xffffffff < uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          pcVar15 = bdString::getBuffer(&local_128);
-          bdBase64::decode(pcVar15,(uint)uVar8,local_108 + 0x40,0x40);
+          pcVar13 = bdString::getBuffer(&local_128);
+          bdBase64::decode(pcVar13,(uint)uVar7,local_108 + 0x40,0x40);
         }
         else {
-          pbVar9 = bdCommonAddr::getPublicAddr((pbVar13->m_addr).m_ptr);
-          bdAddr::toString(pbVar9,local_70,0x16);
+          pbVar8 = bdCommonAddr::getPublicAddr((pbVar11->m_addr).m_ptr);
+          bdAddr::toString(pbVar8,local_70,0x16);
         }
-        pcVar15 = va("%s %ims ");
-        I_strcat_truncate(param_1,uVar12,pcVar15);
-        if (pbVar13->m_numProbesExpected != pbVar13->m_numProbesReceived) {
-          pcVar15 = va("(%i,%i) ");
-          I_strcat_truncate(param_1,uVar12,pcVar15);
+        pcVar13 = va("%s %ims ");
+        I_strcat_truncate(destString,destsize,pcVar13);
+        if (pbVar11->m_numProbesExpected != pbVar11->m_numProbesReceived) {
+          pcVar13 = va("(%i,%i) ");
+          I_strcat_truncate(destString,destsize,pcVar13);
         }
-        if (pbVar13->m_failureReason != BD_QOS_PROBE_SUCCESS) {
-          pcVar15 = va("%i");
-          I_strcat_truncate(param_1,uVar12,pcVar15);
+        if (pbVar11->m_failureReason != BD_QOS_PROBE_SUCCESS) {
+          pcVar13 = va("%i");
+          I_strcat_truncate(destString,destsize,pcVar13);
         }
-        pcVar15 = ",\t";
-        if ((uVar16 & 1) != 0) {
-          pcVar15 = "\n";
+        pcVar13 = ",\t";
+        if ((uVar14 & 1) != 0) {
+          pcVar13 = "\n";
         }
-        I_strcat_truncate(param_1,uVar12,pcVar15);
+        I_strcat_truncate(destString,destsize,pcVar13);
         bdString::~bdString(&local_128);
-        uVar16 = uVar16 + 1;
-        bVar5 = true;
-      } while (uVar16 < s_dcqos.qosProbeInfo.m_size);
+        uVar14 = uVar14 + 1;
+        bVar4 = true;
+      } while (uVar14 < s_dcqos.qosProbeInfo.m_size);
     }
   }
-  DVar6 = Online_DcQos_GetResultState(DCQOS_RESULT_COUNT);
-  if (DVar6 == FETCHING) {
-    pcVar15 = "\n\nDatacenter Preferences FETCHING\n";
+  DVar5 = Online_DcQos_GetResultState(DCQOS_RESULT_COUNT);
+  if (DVar5 == FETCHING) {
+    pcVar13 = "\n\nDatacenter Preferences FETCHING\n";
   }
-  else if (DVar6 == SUCCESS) {
-    DVar6 = Online_DcQos_GetResultState(DCQOS_RESULT_COUNT);
-    uVar16 = s_dcqos.m_datacenters.m_numDataCenterPreferences;
-    if (DVar6 != SUCCESS) {
+  else if (DVar5 == SUCCESS) {
+    DVar5 = Online_DcQos_GetResultState(DCQOS_RESULT_COUNT);
+    uVar14 = s_dcqos.m_datacenters.m_numDataCenterPreferences;
+    if (DVar5 != SUCCESS) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_dcqos.cpp",0x10c,
                          ASSERT_TYPE_ASSERT,
                          "(Online_DcQos_IsResultValid( DCQOS_RESULT_DATACENTERS ))","%s");
     }
-    uVar14 = (ulonglong)s_dcqos.m_datacenters.m_numDataCenterPreferences;
-    pcVar15 = va("\n\nDatacenter Preferences: %i\n");
-    I_strcat_truncate(param_1,uVar12,pcVar15);
-    if (0 < (int)uVar16) {
+    uVar12 = (ulonglong)s_dcqos.m_datacenters.m_numDataCenterPreferences;
+    pcVar13 = va("\n\nDatacenter Preferences: %i\n");
+    I_strcat_truncate(destString,destsize,pcVar13);
+    if (0 < (int)uVar14) {
       do {
-        pcVar15 = va("%s, ");
-        I_strcat_truncate(param_1,uVar12,pcVar15);
-        uVar14 = uVar14 - 1;
-      } while (uVar14 != 0);
+        pcVar13 = va("%s, ");
+        I_strcat_truncate(destString,destsize,pcVar13);
+        uVar12 = uVar12 - 1;
+      } while (uVar12 != 0);
     }
-    pcVar15 = "\n";
+    pcVar13 = "\n";
   }
   else {
-    if (DVar6 != FAILED) {
+    if (DVar5 != FAILED) {
       return;
     }
-    pcVar15 = "\n\nDatacenter Preferences FAILED\n";
+    pcVar13 = "\n\nDatacenter Preferences FAILED\n";
   }
 LAB_140bdf36f:
-  I_strcat_truncate(param_1,uVar12,pcVar15);
+  I_strcat_truncate(destString,destsize,pcVar13);
   return;
 }
 
@@ -1235,7 +1233,7 @@ LAB_140bdf36f:
 
 void * __thiscall
 bdHashMap<unsigned_int,bdString,bdHashingClass>::getIterator
-          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint *param_1)
+          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint *key)
 
 {
   Node *pNVar1;
@@ -1243,12 +1241,11 @@ bdHashMap<unsigned_int,bdString,bdHashingClass>::getIterator
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 3) ^
-                (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193)],
-     pNVar1 != (Node *)0x0)) {
+                ((uint)*(byte *)((longlong)key + 3) ^
+                (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)key + 2)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == pNVar1->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -1266,10 +1263,10 @@ bdHashMap<unsigned_int,bdString,bdHashingClass>::getIterator
 
 void __thiscall
 bdHashMap<unsigned_int,bdString,bdHashingClass>::releaseIterator
-          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,void *param_1)
+          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1339,13 +1336,14 @@ char * __cdecl Online_DcQos_GetRelayName(void)
 
 void __thiscall
 bdHashMap<unsigned_int,bdString,bdHashingClass>::createMap
-          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint param_1,float param_2)
+          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,"bdHashMap<unsigned int,class bdString,class bdHashingClass>::createMap",0x1e6,
@@ -1353,10 +1351,10 @@ bdHashMap<unsigned_int,bdString,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -1373,11 +1371,12 @@ bdHashMap<unsigned_int,bdString,bdHashingClass>::createMap
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl Online_DcQos_Fail(char *param_1,char *param_2,bdReference<bdRemoteTask> *param_3)
+void __cdecl
+Online_DcQos_Fail(char *message,char *counterName,bdReference<bdRemoteTask> *remoteTask)
 
 {
-  bdLobbyErrorCode bVar1;
-  int iVar2;
+  bdLobbyErrorCode code;
+  int iVar1;
   OnlineTimeSeriesLog *this;
   undefined1 auStack_98 [32];
   ulong64 local_78;
@@ -1385,7 +1384,7 @@ void __cdecl Online_DcQos_Fail(char *param_1,char *param_2,bdReference<bdRemoteT
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
-  if (param_3->m_ptr == (bdRemoteTask *)0x0) {
+  if (remoteTask->m_ptr == (bdRemoteTask *)0x0) {
     Com_PrintError(0x19,"[NET] Datacenter qos failed with error: %s\n");
   }
   else {
@@ -1453,20 +1452,20 @@ void __cdecl Online_DcQos_Fail(char *param_1,char *param_2,bdReference<bdRemoteT
     local_68[0x3d] = '\0';
     local_68[0x3e] = '\0';
     local_68[0x3f] = '\0';
-    bVar1 = bdRemoteTask::getErrorCode(param_3->m_ptr);
-    dwLobbyErrorCodeToString(bVar1,local_68,0x40);
-    local_78 = bdRemoteTask::getTransactionID(param_3->m_ptr);
+    code = bdRemoteTask::getErrorCode(remoteTask->m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
+    local_78 = bdRemoteTask::getTransactionID(remoteTask->m_ptr);
     Com_PrintError(0x19,"[NET] Datacenter qos failed with: %s (error %s, transaction %zu)\n");
   }
   s_dcqos.state = FAILED;
-  iVar2 = Sys_Milliseconds();
-  s_dcqos.duration = (iVar2 - s_dcqos.startTime) / 1000;
+  iVar1 = Sys_Milliseconds();
+  s_dcqos.duration = (iVar1 - s_dcqos.startTime) / 1000;
   Online_DcQos_SetResultState(DCQOS_RESULT_RELAY,FAILED);
   Online_DcQos_SetResultState(DCQOS_RESULT_COUNT,FAILED);
   this = OnlineTimeSeriesLog::Get();
-  OnlineTimeSeriesLog::WriteEventCounter(this,param_2,1);
-  iVar2 = Sys_Milliseconds();
-  Online_Backoff::ReportFailure(&s_dcqos.backoff,iVar2);
+  OnlineTimeSeriesLog::WriteEventCounter(this,counterName,1);
+  iVar1 = Sys_Milliseconds();
+  Online_Backoff::ReportFailure(&s_dcqos.backoff,iVar1);
   return;
 }
 
@@ -1474,8 +1473,7 @@ void __cdecl Online_DcQos_Fail(char *param_1,char *param_2,bdReference<bdRemoteT
 // 140BE15F0  destruct  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:498)
 
 void __thiscall
-bdArray<bdQoSProbeInfo>::destruct
-          (bdArray<bdQoSProbeInfo> *this,bdQoSProbeInfo *param_1,uint param_2)
+bdArray<bdQoSProbeInfo>::destruct(bdArray<bdQoSProbeInfo> *this,bdQoSProbeInfo *src,uint n)
 
 {
   longlong *plVar1;
@@ -1483,10 +1481,10 @@ bdArray<bdQoSProbeInfo>::destruct
   longlong lVar3;
   ulonglong uVar4;
   
-  if (param_2 != 0) {
-    uVar4 = (ulonglong)param_2;
+  if (n != 0) {
+    uVar4 = (ulonglong)n;
     do {
-      pbVar2 = (param_1->m_addr).m_ptr;
+      pbVar2 = (src->m_addr).m_ptr;
       if (pbVar2 != (bdCommonAddr *)0x0) {
         LOCK();
         plVar1 = &pbVar2->_padding_;
@@ -1494,14 +1492,14 @@ bdArray<bdQoSProbeInfo>::destruct
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = (param_1->m_addr).m_ptr;
+          pbVar2 = (src->m_addr).m_ptr;
           if (pbVar2 != (bdCommonAddr *)0x0) {
             (**(code **)pbVar2->_padding_)(pbVar2,1);
           }
-          (param_1->m_addr).m_ptr = (bdCommonAddr *)0x0;
+          (src->m_addr).m_ptr = (bdCommonAddr *)0x0;
         }
       }
-      param_1 = param_1 + 1;
+      src = src + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
@@ -1511,20 +1509,20 @@ bdArray<bdQoSProbeInfo>::destruct
 
 // 140BE1830  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
-uint __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::getNextCapacity(uint param_1)
+uint __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -1535,44 +1533,44 @@ uint __cdecl bdHashMap<unsigned_int,bdString,bdHashingClass>::getNextCapacity(ui
 
 void __thiscall
 bdHashMap<unsigned_int,bdString,bdHashingClass>::resize
-          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint param_1)
+          (bdHashMap<unsigned_int,bdString,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *this_00;
-  uint uVar4;
-  Node **ppNVar5;
-  ulonglong uVar6;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar4 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar4) {
-    this->m_capacity = uVar4;
-    this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-    ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-    this->m_map = ppNVar5;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      ppNVar5 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        this_00 = *ppNVar5;
-        while (this_00 != (Node *)0x0) {
-          put(this,&this_00->m_key,&this_00->m_data);
-          pNVar3 = this_00->m_next;
-          bdString::~bdString(&this_00->m_data);
-          bdMemory::deallocate(this_00);
-          this_00 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdString::~bdString(&value->m_data);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar5 = ppNVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -1746,7 +1744,7 @@ void __cdecl Online_DcQos_Initiate(void)
   OnlineTimeSeriesLog *this_02;
   char *pcVar9;
   char *pcVar10;
-  char *pcVar11;
+  char *value;
   undefined1 auStackY_218 [32];
   bdReference<bdRemoteTask> local_1d8 [2];
   undefined1 local_1c8 [40];
@@ -1797,9 +1795,9 @@ void __cdecl Online_DcQos_Initiate(void)
       do {
         lVar7 = lVar7 + 1;
       } while ((pdVar5->current).string[lVar7] != '\0');
-      pcVar11 = (pdVar5->current).string;
+      value = (pdVar5->current).string;
       if ((int)lVar7 == 0) {
-        pcVar11 = pcVar10;
+        value = pcVar10;
       }
       if (DVARSTR_dedi_qos_buildname_context == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1812,9 +1810,9 @@ void __cdecl Online_DcQos_Initiate(void)
       Com_Printf(0x19,"[NET] Requesting DC qos (buildname %s, context %s) for controller %i\n");
       bVar6 = bdJSONSerializer::writeString(&local_158,"qos_build_name_context",pcVar10);
       pcVar10 = "";
-      pcVar9 = pcVar11;
+      pcVar9 = value;
       lVar7 = 0x7fffffff;
-      if (pcVar11 == (char *)0x0) {
+      if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
@@ -1827,7 +1825,7 @@ void __cdecl Online_DcQos_Initiate(void)
         if (lVar7 == 0) break;
         if (cVar2 != cVar3) {
           if ((!bVar6) ||
-             (bVar6 = bdJSONSerializer::writeString(&local_158,"qos_build_name",pcVar11), !bVar6))
+             (bVar6 = bdJSONSerializer::writeString(&local_158,"qos_build_name",value), !bVar6))
           goto LAB_140bdfc5e;
           goto LAB_140bdfb12;
         }
@@ -1968,8 +1966,8 @@ void __cdecl Online_DcQos_FetchRelayServer(void)
   DWAsyncMatchMaking *this;
   bdReference<bdRemoteTask> bVar7;
   TaskManager *this_00;
-  DcQosResultState DVar8;
-  char *pcVar9;
+  DcQosResultState state;
+  char *pcVar8;
   undefined1 auStackY_4d8 [32];
   undefined1 local_498 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_470;
@@ -2014,11 +2012,11 @@ void __cdecl Online_DcQos_FetchRelayServer(void)
   cVar2 = *pcVar6;
   local_428 = (-((int)cVar2 - 0x41U < 0x1a) & 0x20U) + cVar2;
   if (cVar2 != '\0') {
-    pcVar9 = &local_428;
+    pcVar8 = &local_428;
     do {
-      pcVar9 = pcVar9 + 1;
-      cVar2 = pcVar9[(longlong)pcVar6 - (longlong)&local_428];
-      *pcVar9 = (-((int)cVar2 - 0x41U < 0x1a) & 0x20U) + cVar2;
+      pcVar8 = pcVar8 + 1;
+      cVar2 = pcVar8[(longlong)pcVar6 - (longlong)&local_428];
+      *pcVar8 = (-((int)cVar2 - 0x41U < 0x1a) & 0x20U) + cVar2;
     } while (cVar2 != '\0');
   }
   pcVar6 = va("iw8_udprelay-all-%s-%s-%s");
@@ -2062,14 +2060,14 @@ void __cdecl Online_DcQos_FetchRelayServer(void)
     bVar4 = TaskManager::CreateTask(this_00,(TaskCreateRequest *)local_498,&local_450);
     if (bVar4) {
       Com_Printf(0x19,"[NET] Fetching relay servers for build %s\n");
-      DVar8 = FETCHING;
+      state = FETCHING;
       goto LAB_140bde26d;
     }
   }
   Com_PrintError(0x19,"[NET] Failed to start fetch relay server task\n");
-  DVar8 = FAILED;
+  state = FAILED;
 LAB_140bde26d:
-  Online_DcQos_SetResultState(DCQOS_RESULT_RELAY,DVar8);
+  Online_DcQos_SetResultState(DCQOS_RESULT_RELAY,state);
   s_dcqos.taskId = local_450.m_localTaskId;
   local_470 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_468 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -2119,7 +2117,7 @@ void __cdecl Online_DcQos_FetchDatacenters(void)
   DWAsyncMatchMaking *this_01;
   bdReference<bdRemoteTask> bVar4;
   TaskManager *this_02;
-  DcQosResultState DVar5;
+  DcQosResultState state;
   undefined1 auStack_6f8 [32];
   undefined8 local_6d8;
   undefined1 local_6c8 [40];
@@ -2191,14 +2189,14 @@ void __cdecl Online_DcQos_FetchDatacenters(void)
     bVar3 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_6c8,&local_680);
     if (bVar3) {
       Com_Printf(0x19,"[NET] Fetching datacenters\n");
-      DVar5 = FETCHING;
+      state = FETCHING;
       goto LAB_140bddda7;
     }
   }
   Com_PrintError(0x19,"[NET] Failed to start fetch datacenters task\n");
-  DVar5 = FAILED;
+  state = FAILED;
 LAB_140bddda7:
-  Online_DcQos_SetResultState(DCQOS_RESULT_COUNT,DVar5);
+  Online_DcQos_SetResultState(DCQOS_RESULT_COUNT,state);
   s_dcqos.taskId = local_680.m_localTaskId;
   local_6a0 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_698 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -2236,7 +2234,7 @@ LAB_140bddda7:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_DcQos_InitiateComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   int *piVar1;
@@ -2251,15 +2249,15 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
   bdCommonAddr *pbVar10;
   bdReference<bdCommonAddr> *pbVar11;
   bdAddr *this;
-  bdString *pbVar12;
+  bdString *value;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
   bdCommonAddr *this_00;
-  uint uVar15;
-  ulonglong uVar16;
-  ulonglong uVar17;
-  longlong *plVar18;
-  bool bVar19;
+  uint index;
+  ulonglong uVar14;
+  ulonglong uVar15;
+  longlong *plVar16;
+  bool bVar17;
   undefined1 auStackY_2c8 [32];
   ushort local_298 [4];
   bdArray<bdQoSRemoteAddr> local_290;
@@ -2285,21 +2283,21 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
   
   local_1e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_280 = param_1;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  local_280 = task;
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[NET] Datacenter QoS initiate complete (transaction %zu)\n");
     bdJSONDeserializer::bdJSONDeserializer(&local_228);
     bVar5 = bdJSONDeserializer::parse(&local_228,s_dcqos.buffer);
-    bVar19 = false;
+    bVar17 = false;
     if (bVar5) {
       bdJSONDeserializer::bdJSONDeserializer(&local_208);
       bVar5 = bdJSONDeserializer::getUInt16(&local_228,"num_probes",local_298);
       bVar6 = bdJSONDeserializer::getUInt64(&local_228,"transaction_id",&local_260);
       bVar7 = bdJSONDeserializer::getArray(&local_228,"hosts",&local_208);
-      bVar19 = (bVar5 && bVar6) && bVar7;
+      bVar17 = (bVar5 && bVar6) && bVar7;
       if ((bVar5 && bVar6) && bVar7) {
-        uVar17 = 0;
+        uVar15 = 0;
         local_1e0 = (undefined8 *)0x0;
         bdSecurityID::bdSecurityID(&local_1d8);
         bdSecurityKey::bdSecurityKey(&local_1d0);
@@ -2309,7 +2307,7 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
         if (local_208.m_count != 0) {
           pbVar10 = bdMemory::allocate((ulonglong)local_208.m_count << 5);
           local_278 = 0;
-          uVar16 = uVar17;
+          uVar14 = uVar15;
           local_290.m_data = (bdQoSRemoteAddr *)pbVar10;
           local_258 = pbVar10;
           if (local_290.m_capacity != 0) {
@@ -2325,55 +2323,55 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
                 bdSecurityID::bdSecurityID((bdSecurityID *)&pbVar10->_padding_,&local_1d8);
                 bdSecurityKey::bdSecurityKey((bdSecurityKey *)&pbVar10->m_localAddrs,&local_1d0);
               }
-              local_278 = (int)uVar16 + 1;
-              uVar16 = (ulonglong)local_278;
+              local_278 = (int)uVar14 + 1;
+              uVar14 = (ulonglong)local_278;
               pbVar10 = (bdCommonAddr *)
                         ((pbVar10->m_localAddrs).m_array[0].m_address.inUn.m_ipv6Sockaddr.sin6_addr.
                          u.Byte + 8);
             } while (local_278 < local_290.m_capacity);
           }
         }
-        uVar16 = uVar17;
+        uVar14 = uVar15;
         if (local_208.m_count != 0) {
           do {
             memset(local_1b8 + 0x40,0,0x71);
             bdJSONDeserializer::bdJSONDeserializer(&local_248);
-            uVar15 = (uint)uVar17;
-            bVar5 = bdJSONDeserializer::getObject(&local_208,uVar15,&local_248);
-            bdHandleAssert(uVar15 < local_290.m_size,"rangeCheck(i)",
+            index = (uint)uVar15;
+            bVar5 = bdJSONDeserializer::getObject(&local_208,index,&local_248);
+            bdHandleAssert(index < local_290.m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdQoSRemoteAddr>::operator []",0x68,
                            "bdArray<T>::operator[], rangecheck failed");
-            plVar18 = (longlong *)
+            plVar16 = (longlong *)
                       ((longlong)((bdFixedArray<bdAddr,5> *)&(local_290.m_data)->m_key)->m_array +
-                      (uVar16 - 0x10));
+                      (uVar14 - 0x10));
             bVar6 = bdJSONDeserializer::getString
                               (&local_248,"security_id",(char *)(local_1b8 + 0x40),0x71);
-            lVar14 = -1;
+            lVar13 = -1;
             do {
-              lVar13 = lVar14 + 1;
-              lVar4 = lVar14 + 0x41;
-              lVar14 = lVar13;
+              lVar12 = lVar13 + 1;
+              lVar4 = lVar13 + 0x41;
+              lVar13 = lVar12;
             } while (local_1b8[lVar4] != '\0');
-            bdBase64::decode((char *)(local_1b8 + 0x40),(uint)lVar13,(schar *)(plVar18 + 1),8);
+            bdBase64::decode((char *)(local_1b8 + 0x40),(uint)lVar12,(schar *)(plVar16 + 1),8);
             bVar7 = bdJSONDeserializer::getString
                               (&local_248,"security_key",(char *)(local_1b8 + 0x40),0x71);
-            lVar14 = -1;
+            lVar13 = -1;
             do {
-              lVar13 = lVar14 + 1;
-              lVar4 = lVar14 + 0x41;
-              lVar14 = lVar13;
+              lVar12 = lVar13 + 1;
+              lVar4 = lVar13 + 0x41;
+              lVar13 = lVar12;
             } while (local_1b8[lVar4] != '\0');
-            bdBase64::decode((char *)(local_1b8 + 0x40),(uint)lVar13,(schar *)(plVar18 + 2),0x10);
+            bdBase64::decode((char *)(local_1b8 + 0x40),(uint)lVar12,(schar *)(plVar16 + 2),0x10);
             bVar8 = bdJSONDeserializer::getString
                               (&local_248,"address",(char *)(local_1b8 + 0x40),0x71);
-            lVar14 = -1;
+            lVar13 = -1;
             do {
-              lVar13 = lVar14 + 1;
-              lVar4 = lVar14 + 0x41;
-              lVar14 = lVar13;
+              lVar12 = lVar13 + 1;
+              lVar4 = lVar13 + 0x41;
+              lVar13 = lVar12;
             } while (local_1b8[lVar4] != '\0');
-            bdBase64::decode((char *)(local_1b8 + 0x40),(uint)lVar13,local_98,0x54);
+            bdBase64::decode((char *)(local_1b8 + 0x40),(uint)lVar12,local_98,0x54);
             local_250 = bdMemory::allocate(0x4e0);
             if (local_250 == (bdCommonAddr *)0x0) {
               pbVar10 = (bdCommonAddr *)0x0;
@@ -2381,23 +2379,23 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
             else {
               pbVar10 = bdCommonAddr::bdCommonAddr(local_250);
             }
-            if (*plVar18 != 0) {
+            if (*plVar16 != 0) {
               LOCK();
-              piVar1 = (int *)(*plVar18 + 8);
+              piVar1 = (int *)(*plVar16 + 8);
               iVar2 = *piVar1;
               *piVar1 = *piVar1 + -1;
               UNLOCK();
-              if ((iVar2 == 1) && (puVar3 = (undefined8 *)*plVar18, puVar3 != (undefined8 *)0x0)) {
+              if ((iVar2 == 1) && (puVar3 = (undefined8 *)*plVar16, puVar3 != (undefined8 *)0x0)) {
                 (**(code **)*puVar3)(puVar3,1);
               }
             }
-            *plVar18 = (longlong)pbVar10;
+            *plVar16 = (longlong)pbVar10;
             this_00 = (bdCommonAddr *)0x0;
             if (pbVar10 != (bdCommonAddr *)0x0) {
               LOCK();
               *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
               UNLOCK();
-              this_00 = (bdCommonAddr *)*plVar18;
+              this_00 = (bdCommonAddr *)*plVar16;
             }
             pbVar11 = NET_GetLocalCommonAddr();
             local_270 = pbVar11->m_ptr;
@@ -2407,7 +2405,7 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
               UNLOCK();
             }
             bVar9 = bdCommonAddr::deserialize(this_00,(bdCommonAddr *)&local_270,local_98);
-            bVar19 = (bool)(bVar19 & bVar5 & bVar6 & bVar7 & bVar8 & bVar9);
+            bVar17 = (bool)(bVar17 & bVar5 & bVar6 & bVar7 & bVar8 & bVar9);
             memset(local_f8,0,0x59);
             bdJSONDeserializer::getString(&local_248,"datacenter",local_f8,0x59);
             local_1b8[0] = '\0';
@@ -2474,32 +2472,32 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
             local_1b8[0x3d] = '\0';
             local_1b8[0x3e] = '\0';
             local_1b8[0x3f] = '\0';
-            lVar14 = -1;
+            lVar13 = -1;
             do {
-              lVar13 = lVar14 + 1;
-              lVar4 = lVar14 + 1;
-              lVar14 = lVar13;
+              lVar12 = lVar13 + 1;
+              lVar4 = lVar13 + 1;
+              lVar13 = lVar12;
             } while (local_f8[lVar4] != '\0');
-            bdBase64::decode(local_f8,(uint)lVar13,local_1b8,0x40);
-            this = bdCommonAddr::getPublicAddr((bdCommonAddr *)*plVar18);
+            bdBase64::decode(local_f8,(uint)lVar12,local_1b8,0x40);
+            this = bdCommonAddr::getPublicAddr((bdCommonAddr *)*plVar16);
             bdAddr::toString(this,(char *)(local_1b8 + 0x40),0x40);
             Com_Printf(0x19,"[NET] Datacenter QoS endpoint: %s %s\n");
-            pbVar12 = bdString::bdString(&local_268,local_f8);
-            local_274 = *(uint *)(*plVar18 + 0x3ac);
+            value = bdString::bdString(&local_268,local_f8);
+            local_274 = *(uint *)(*plVar16 + 0x3ac);
             bdHashMap<unsigned_int,bdString,bdHashingClass>::put
-                      (s_dcqos.datacenterHash,&local_274,pbVar12);
+                      (s_dcqos.datacenterHash,&local_274,value);
             bdString::~bdString(&local_268);
             bdJSONDeserializer::~bdJSONDeserializer(&local_248);
-            uVar17 = (ulonglong)(uVar15 + 1);
-            uVar16 = uVar16 + 0x20;
-          } while (uVar15 + 1 < local_208.m_count);
+            uVar15 = (ulonglong)(index + 1);
+            uVar14 = uVar14 + 0x20;
+          } while (index + 1 < local_208.m_count);
         }
-        if (bVar19 != false) {
+        if (bVar17 != false) {
           Qos::Probe(&s_dcqos.qos,local_260,&local_290,local_298[0],Online_DcQos_ProbeComplete,
                      (void *)0x0);
         }
         if (local_290.m_size != 0) {
-          uVar17 = (ulonglong)local_290.m_size;
+          uVar15 = (ulonglong)local_290.m_size;
           pbVar10 = (bdCommonAddr *)local_290.m_data;
           do {
             bdSecurityKey::~bdSecurityKey((bdSecurityKey *)&pbVar10->m_localAddrs);
@@ -2521,8 +2519,8 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
             pbVar10 = (bdCommonAddr *)
                       ((pbVar10->m_localAddrs).m_array[0].m_address.inUn.m_ipv6Sockaddr.sin6_addr.u.
                        Byte + 8);
-            uVar17 = uVar17 - 1;
-          } while (uVar17 != 0);
+            uVar15 = uVar15 - 1;
+          } while (uVar15 != 0);
         }
         bdMemory::deallocate(local_290.m_data);
         local_290.m_data = (bdQoSRemoteAddr *)0x0;
@@ -2530,7 +2528,7 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
         local_290.m_size = 0;
         bdSecurityKey::~bdSecurityKey(&local_1d0);
         bdSecurityID::~bdSecurityID(&local_1d8);
-        param_1 = local_280;
+        task = local_280;
         if (local_1e0 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_1e0 + 1);
@@ -2539,19 +2537,19 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
           UNLOCK();
           if ((iVar2 == 1) && (local_1e0 != (undefined8 *)0x0)) {
             (**(code **)*local_1e0)(local_1e0,1);
-            param_1 = local_280;
+            task = local_280;
           }
         }
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_208);
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_228);
-    if (bVar19 != false) {
+    if (bVar17 != false) {
       return;
     }
   }
   Online_DcQos_Fail("DC initiate task failed","mming.initiatedcqos.failure.count",
-                    &param_1->m_remoteDemonwareTask);
+                    &task->m_remoteDemonwareTask);
   return;
 }
 
@@ -2565,7 +2563,7 @@ void __cdecl Online_DcQos_InitiateComplete(GenericTask *param_1,eTaskManagerTask
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_DcQos_ProbeComplete(tQosEntry *param_1,void *param_2)
+void __cdecl Online_DcQos_ProbeComplete(tQosEntry *result,void *data)
 
 {
   longlong *plVar1;
@@ -2604,8 +2602,8 @@ void __cdecl Online_DcQos_ProbeComplete(tQosEntry *param_1,void *param_2)
   Com_Printf(0x19,"[NET] Datacenter QoS probe complete\n");
   pOVar10 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter(pOVar10,"event.qoshosts.completed.count",1);
-  puVar13 = *(undefined1 **)&(param_1->m_addressesToQos).field_0x8990;
-  puVar17 = &(param_1->m_addressesToQos).field_0x8988;
+  puVar13 = *(undefined1 **)&(result->m_addressesToQos).field_0x8990;
+  puVar17 = &(result->m_addressesToQos).field_0x8988;
   local_78 = puVar17;
   if (puVar13 != puVar17) {
     do {
@@ -2734,7 +2732,7 @@ LAB_140be089c:
   this_00 = DWServicesAccess::GetAsyncMatchmaking(this,s_dcqos.controllerIndex);
   bVar12 = DWAsyncMatchMaking::qosHostsReply
                      (this_00,(ulong64)&local_res20,
-                      (bdArray<bdQoSProbeInfo> *)param_1->m_DWQosTransactionId);
+                      (bdArray<bdQoSProbeInfo> *)result->m_DWQosTransactionId);
   if (bVar12.m_ptr != (bdRemoteTask *)&local_b8.m_remoteDemonwareTask) {
     if (local_b8.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
       LOCK();
@@ -2824,19 +2822,19 @@ LAB_140be0ad2:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl Online_DcQos_ReplyComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_DcQos_ReplyComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   DcQosResultState DVar1;
   OnlineTimeSeriesLog *this;
   
-  if (param_2 != TASKSTATE_SUCCESS) {
+  if (state != TASKSTATE_SUCCESS) {
     Online_DcQos_Fail("qos hosts reply task failed","mming.qoshostsreply.failure.count",
-                      &param_1->m_remoteDemonwareTask);
+                      &task->m_remoteDemonwareTask);
     bdTelemetry::record();
     return;
   }
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x19,"[NET] Datacenter QoS reply complete (transaction %zu)\n");
   this = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter(this,"mming.qoshostsreply.success.count",1);
@@ -2861,8 +2859,7 @@ void __cdecl Online_DcQos_ReplyComplete(GenericTask *param_1,eTaskManagerTaskSta
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl
-Online_DcQos_FetchRelayServerComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_DcQos_FetchRelayServerComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   longlong lVar1;
@@ -2885,9 +2882,9 @@ Online_DcQos_FetchRelayServerComplete(GenericTask *param_1,eTaskManagerTaskState
   local_18 = __security_cookie ^ (ulonglong)auStackY_578;
   bVar6 = 0;
   bVar5 = 0;
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x19,"[NET] Fetch relay server complete (transaction %zu)\n");
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     bdJSONDeserializer::bdJSONDeserializer(&local_540);
     bVar2 = bdJSONDeserializer::parse(&local_540,s_dcqos.buffer);
     if (bVar2) {
@@ -2924,7 +2921,7 @@ Online_DcQos_FetchRelayServerComplete(GenericTask *param_1,eTaskManagerTaskState
     }
   }
   Online_DcQos_SetResultState(DCQOS_RESULT_RELAY,FAILED);
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_PrintError(0x19,"[NET] Failed to fetch relay server details (transaction %zu)\n");
 LAB_140bde5c7:
   Online_DcQos_TryFinalizeResults();
@@ -2938,17 +2935,16 @@ LAB_140bde5c7:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "DcQosResult": Some values do not have unique names */
 
-void __cdecl
-Online_DcQos_FetchDatacentersComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_DcQos_FetchDatacentersComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_2 != TASKSTATE_SUCCESS) {
+  if (state != TASKSTATE_SUCCESS) {
     Com_PrintError(0x19,"[NET] Failed to fetch datacenter prefs, will retry with backoff\n");
     Online_DcQos_SetResultState(DCQOS_RESULT_COUNT,FAILED);
     Online_DcQos_TryFinalizeResults();
     return;
   }
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x19,"[NET] Fetch datacenters complete (transaction %zu)\n");
   if ((s_dcqos.m_datacenters.m_numDataCenterPreferences == 0) && (s_dcqos.qosProbeInfo.m_size != 0))
   {
@@ -3009,14 +3005,14 @@ void __cdecl Online_DcQos_TryFinalizeResults(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Online_DcQos_FenceDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Online_DcQos_FenceDependenciesUpdated(int controllerIndex,bool value)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex_00;
   TaskManager *this;
   
-  if (((!param_2) && (s_dcqos.state != INIT)) && (s_dcqos.controllerIndex == param_1)) {
+  if (((!value) && (s_dcqos.state != INIT)) && (s_dcqos.controllerIndex == controllerIndex)) {
     Com_Printf(0x19,"[NET] Datacenter qos canceled\n");
     if (s_dcqos.state == QOSING) {
       this = TaskManager::GetInstance();
@@ -3028,8 +3024,9 @@ void __cdecl Online_DcQos_FenceDependenciesUpdated(int param_1,bool param_2)
     s_dcqos.resultStates[1] = NONE;
     s_dcqos._4_2_ = s_dcqos._4_2_ & 0xff00;
     Online_Backoff::Reset(&s_dcqos.backoff);
-    iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    if ((iVar2 != param_1) && (bVar1 = FenceManager_AreDependenciesMet(iVar2,FENCE_DCQOS), bVar1)) {
+    controllerIndex_00 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    if ((controllerIndex_00 != controllerIndex) &&
+       (bVar1 = FenceManager_AreDependenciesMet(controllerIndex_00,FENCE_DCQOS), bVar1)) {
       s_dcqos.requested = true;
       s_dcqos.qosRequested = true;
       s_dcqos.resultRequests = 2;
@@ -3080,7 +3077,7 @@ void __cdecl Online_DcQos_PublisherVariablesFetched(void)
 // 140BDD100  bdQoSProbeInfo  (line unknown)
 
 bdQoSProbeInfo * __thiscall
-bdQoSProbeInfo::bdQoSProbeInfo(bdQoSProbeInfo *this,bdQoSProbeInfo *param_1)
+bdQoSProbeInfo::bdQoSProbeInfo(bdQoSProbeInfo *this,bdQoSProbeInfo *__that)
 
 {
   bdCommonAddr *pbVar1;
@@ -3088,40 +3085,40 @@ bdQoSProbeInfo::bdQoSProbeInfo(bdQoSProbeInfo *this,bdQoSProbeInfo *param_1)
   undefined8 uVar3;
   undefined8 uVar4;
   
-  pbVar1 = (param_1->m_addr).m_ptr;
+  pbVar1 = (__that->m_addr).m_ptr;
   (this->m_addr).m_ptr = pbVar1;
   if (pbVar1 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  bdAddr::bdAddr(&this->m_realAddr,&param_1->m_realAddr);
-  this->m_latency = param_1->m_latency;
-  this->m_data = param_1->m_data;
-  this->m_dataSize = param_1->m_dataSize;
-  this->m_disabled = param_1->m_disabled;
-  this->m_bandwidthDown = param_1->m_bandwidthDown;
-  this->m_bandwidthUp = param_1->m_bandwidthUp;
-  this->m_minLatency = param_1->m_minLatency;
-  this->m_numReplies = param_1->m_numReplies;
-  uVar2 = *(undefined8 *)(param_1->m_replies + 2);
-  uVar3 = *(undefined8 *)(param_1->m_replies + 4);
-  uVar4 = *(undefined8 *)(param_1->m_replies + 6);
-  *(undefined8 *)this->m_replies = *(undefined8 *)param_1->m_replies;
+  bdAddr::bdAddr(&this->m_realAddr,&__that->m_realAddr);
+  this->m_latency = __that->m_latency;
+  this->m_data = __that->m_data;
+  this->m_dataSize = __that->m_dataSize;
+  this->m_disabled = __that->m_disabled;
+  this->m_bandwidthDown = __that->m_bandwidthDown;
+  this->m_bandwidthUp = __that->m_bandwidthUp;
+  this->m_minLatency = __that->m_minLatency;
+  this->m_numReplies = __that->m_numReplies;
+  uVar2 = *(undefined8 *)(__that->m_replies + 2);
+  uVar3 = *(undefined8 *)(__that->m_replies + 4);
+  uVar4 = *(undefined8 *)(__that->m_replies + 6);
+  *(undefined8 *)this->m_replies = *(undefined8 *)__that->m_replies;
   *(undefined8 *)(this->m_replies + 2) = uVar2;
   *(undefined8 *)(this->m_replies + 4) = uVar3;
   *(undefined8 *)(this->m_replies + 6) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_replies + 10);
-  uVar3 = *(undefined8 *)(param_1->m_replies + 0xc);
-  uVar4 = *(undefined8 *)(param_1->m_replies + 0xe);
-  *(undefined8 *)(this->m_replies + 8) = *(undefined8 *)(param_1->m_replies + 8);
+  uVar2 = *(undefined8 *)(__that->m_replies + 10);
+  uVar3 = *(undefined8 *)(__that->m_replies + 0xc);
+  uVar4 = *(undefined8 *)(__that->m_replies + 0xe);
+  *(undefined8 *)(this->m_replies + 8) = *(undefined8 *)(__that->m_replies + 8);
   *(undefined8 *)(this->m_replies + 10) = uVar2;
   *(undefined8 *)(this->m_replies + 0xc) = uVar3;
   *(undefined8 *)(this->m_replies + 0xe) = uVar4;
-  this->m_numProbesReceived = param_1->m_numProbesReceived;
-  this->m_numProbesExpected = param_1->m_numProbesExpected;
-  this->m_numRetries = param_1->m_numRetries;
-  this->m_failureReason = param_1->m_failureReason;
+  this->m_numProbesReceived = __that->m_numProbesReceived;
+  this->m_numProbesExpected = __that->m_numProbesExpected;
+  this->m_numRetries = __that->m_numRetries;
+  this->m_failureReason = __that->m_failureReason;
   return this;
 }
 

@@ -4,10 +4,10 @@
 
 hknpBreakableConstraintData * __thiscall
 hknpBreakableConstraintData::hknpBreakableConstraintData
-          (hknpBreakableConstraintData *this,hkpConstraintData *param_1)
+          (hknpBreakableConstraintData *this,hkpConstraintData *data)
 
 {
-  hkpWrappedConstraintData::hkpWrappedConstraintData((hkpWrappedConstraintData *)this,param_1);
+  hkpWrappedConstraintData::hkpWrappedConstraintData((hkpWrappedConstraintData *)this,data);
   this->m_threshold = 10.0;
   this->_padding_ = (longlong)vftable;
   return this;
@@ -27,10 +27,10 @@ hknpBreakableConstraintData::getBreakingThreshold(hknpBreakableConstraintData *t
 // 142EE5FD0  setBreakingThreshold  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/constraint/breakable/hknpbreakableconstraintdata.cpp:24)
 
 void __thiscall
-hknpBreakableConstraintData::setBreakingThreshold(hknpBreakableConstraintData *this,float param_1)
+hknpBreakableConstraintData::setBreakingThreshold(hknpBreakableConstraintData *this,float value)
 
 {
-  this->m_threshold = param_1;
+  this->m_threshold = value;
   return;
 }
 
@@ -55,7 +55,7 @@ hknpBreakableConstraintData::deepClone(hknpBreakableConstraintData *this)
   hkpConstraintData *phVar1;
   hkMemoryRouter *phVar2;
   hknpBreakableConstraintData *phVar3;
-  float fVar4;
+  float value;
   
   phVar1 = (hkpConstraintData *)(**(code **)(this->_padding_ + 0xd8))();
   phVar1 = hkpConstraintDataUtils::deepClone(phVar1);
@@ -72,8 +72,8 @@ hknpBreakableConstraintData::deepClone(hknpBreakableConstraintData *this)
     phVar3 = hknpBreakableConstraintData(phVar3,phVar1);
   }
   hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
-  fVar4 = getBreakingThreshold(this);
-  setBreakingThreshold(phVar3,fVar4);
+  value = getBreakingThreshold(this);
+  setBreakingThreshold(phVar3,value);
   return (hkpWrappedConstraintData *)phVar3;
 }
 

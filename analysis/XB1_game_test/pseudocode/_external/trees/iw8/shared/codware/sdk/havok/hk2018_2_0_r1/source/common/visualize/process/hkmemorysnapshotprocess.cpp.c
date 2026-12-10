@@ -19,7 +19,7 @@ void __cdecl hkMemorySnapshotProcess::registerProcess(void)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hkMemorySnapshotProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hkMemorySnapshotProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -34,7 +34,7 @@ hkMemorySnapshotProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x58);
   phVar3 = (hkMemorySnapshotProcess *)0x0;
   if (phVar2 != (hkMemorySnapshotProcess *)0x0) {
-    phVar3 = hkMemorySnapshotProcess(phVar2,param_1);
+    phVar3 = hkMemorySnapshotProcess(phVar2,contexts);
   }
   phVar2 = (hkMemorySnapshotProcess *)&phVar3->field_0x18;
   if (phVar3 == (hkMemorySnapshotProcess *)0x0) {
@@ -59,7 +59,7 @@ int __thiscall hkMemorySnapshotProcess::getProcessTag(hkMemorySnapshotProcess *t
 hkMemorySnapshotProcess * __thiscall
 hkMemorySnapshotProcess::hkMemorySnapshotProcess
           (hkMemorySnapshotProcess *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
@@ -84,7 +84,7 @@ hkMemorySnapshotProcess::hkMemorySnapshotProcess
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkMemorySnapshotProcess::step(hkMemorySnapshotProcess *this,float param_1)
+void __thiscall hkMemorySnapshotProcess::step(hkMemorySnapshotProcess *this,float frameTimeInMs)
 
 {
   longlong *plVar1;

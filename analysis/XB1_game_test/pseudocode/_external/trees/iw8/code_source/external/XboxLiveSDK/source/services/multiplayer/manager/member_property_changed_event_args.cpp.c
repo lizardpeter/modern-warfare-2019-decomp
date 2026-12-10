@@ -6,8 +6,8 @@ member_property_changed_event_args * __thiscall
 xbox::services::multiplayer::manager::member_property_changed_event_args::
 member_property_changed_event_args
           (member_property_changed_event_args *this,
-          shared_ptr<xbox::services::multiplayer::manager::multiplayer_member> *param_1,
-          value param_2)
+          shared_ptr<xbox::services::multiplayer::manager::multiplayer_member> *member,
+          value jsonProperties)
 
 {
   longlong *plVar1;
@@ -19,12 +19,12 @@ member_property_changed_event_args
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_member = 0;
   *(undefined8 *)&(this->m_member).field_0x8 = 0;
-  *(undefined8 *)&this->m_member = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_member).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  web::json::value::value(&this->m_properties,(value *)param_2.m_value);
-  plVar4 = *(longlong **)&param_1->field_0x8;
+  *(undefined8 *)&this->m_member = *(undefined8 *)member;
+  *(undefined8 *)&(this->m_member).field_0x8 = *(undefined8 *)&member->field_0x8;
+  *(undefined8 *)member = 0;
+  *(undefined8 *)&member->field_0x8 = 0;
+  web::json::value::value(&this->m_properties,(value *)jsonProperties.m_value);
+  plVar4 = *(longlong **)&member->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -43,7 +43,7 @@ member_property_changed_event_args
       }
     }
   }
-  plVar4 = *(longlong **)param_2.m_value;
+  plVar4 = *(longlong **)jsonProperties.m_value;
   if (plVar4 != (longlong *)0x0) {
     (**(code **)(*plVar4 + 0xc0))(plVar4,1);
   }

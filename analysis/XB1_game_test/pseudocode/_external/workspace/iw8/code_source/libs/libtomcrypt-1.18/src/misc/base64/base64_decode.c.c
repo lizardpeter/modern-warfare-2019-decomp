@@ -2,7 +2,7 @@
 
 // 1437A1320  base64_decode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/base64/base64_decode.c:142)
 
-int __cdecl base64_decode(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl base64_decode(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uint uVar1;
@@ -17,56 +17,56 @@ int __cdecl base64_decode(uchar *param_1,ulong param_2,uchar *param_3,ulong *par
   uVar7 = 0;
   uVar1 = 0;
   uVar3 = 0;
-  if (param_2 != 0) {
+  if (inlen != 0) {
     uVar2 = 3;
     do {
-      if (map_base64[*param_1] < 0xfe) {
+      if (map_base64[*in] < 0xfe) {
         uVar4 = uVar5 << 6;
         uVar1 = uVar1 + 1;
-        uVar5 = uVar4 | map_base64[*param_1];
+        uVar5 = uVar4 | map_base64[*in];
         if (uVar1 == 4) {
-          if (*param_4 < uVar2) {
+          if (*outlen < uVar2) {
             return 6;
           }
           uVar2 = uVar2 + 3;
-          param_3[uVar7] = (uchar)(uVar4 >> 0x10);
+          out[uVar7] = (uchar)(uVar4 >> 0x10);
           iVar6 = (int)uVar7;
-          param_3[iVar6 + 1] = (uchar)(uVar4 >> 8);
-          param_3[iVar6 + 2] = (uchar)uVar5;
+          out[iVar6 + 1] = (uchar)(uVar4 >> 8);
+          out[iVar6 + 2] = (uchar)uVar5;
           uVar7 = (ulonglong)(iVar6 + 3);
           uVar5 = 0;
           uVar1 = 0;
         }
       }
       uVar3 = uVar3 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar3 < param_2);
+      in = in + 1;
+    } while (uVar3 < inlen);
     if (uVar1 != 0) {
       if (uVar1 == 1) {
         return 7;
       }
       iVar6 = uVar5 << ((char)uVar1 * -6 + 0x18U & 0x1f);
-      if (*param_4 < (int)uVar7 + -1 + uVar1) {
+      if (*outlen < (int)uVar7 + -1 + uVar1) {
         return 6;
       }
       if (1 < uVar1) {
-        param_3[uVar7] = (uchar)((uint)iVar6 >> 0x10);
+        out[uVar7] = (uchar)((uint)iVar6 >> 0x10);
         uVar7 = (ulonglong)((int)uVar7 + 1);
       }
       if (uVar1 == 3) {
-        param_3[uVar7] = (uchar)((uint)iVar6 >> 8);
+        out[uVar7] = (uchar)((uint)iVar6 >> 8);
         uVar7 = (ulonglong)((int)uVar7 + 1);
       }
     }
   }
-  *param_4 = (ulong)uVar7;
+  *outlen = (ulong)uVar7;
   return 0;
 }
 
 
 // 1437A1460  base64_strict_decode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/base64/base64_decode.c:156)
 
-int __cdecl base64_strict_decode(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl base64_strict_decode(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   byte bVar1;
@@ -84,10 +84,10 @@ int __cdecl base64_strict_decode(uchar *param_1,ulong param_2,uchar *param_3,ulo
   uVar8 = 0;
   uVar2 = 0;
   uVar3 = 0;
-  if (param_2 != 0) {
+  if (inlen != 0) {
     uVar9 = 3;
     do {
-      bVar1 = map_base64[*param_1];
+      bVar1 = map_base64[*in];
       if (bVar1 == 0xfe) {
         iVar4 = iVar4 + 1;
       }
@@ -102,48 +102,48 @@ int __cdecl base64_strict_decode(uchar *param_1,ulong param_2,uchar *param_3,ulo
         uVar2 = uVar2 + 1;
         uVar6 = uVar5 | bVar1;
         if (uVar2 == 4) {
-          if (*param_4 < uVar9) {
+          if (*outlen < uVar9) {
             return 6;
           }
           uVar9 = uVar9 + 3;
-          param_3[uVar8] = (uchar)(uVar5 >> 0x10);
+          out[uVar8] = (uchar)(uVar5 >> 0x10);
           iVar7 = (int)uVar8;
-          param_3[iVar7 + 1] = (uchar)(uVar5 >> 8);
-          param_3[iVar7 + 2] = (uchar)uVar6;
+          out[iVar7 + 1] = (uchar)(uVar5 >> 8);
+          out[iVar7 + 2] = (uchar)uVar6;
           uVar8 = (ulonglong)(iVar7 + 3);
           uVar6 = 0;
           uVar2 = 0;
         }
       }
       uVar3 = uVar3 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar3 < param_2);
+      in = in + 1;
+    } while (uVar3 < inlen);
     if (uVar2 != 0) {
       if ((uVar2 == 1) || (uVar2 + iVar4 != 4)) {
         return 7;
       }
       iVar4 = uVar6 << ((char)uVar2 * -6 + 0x18U & 0x1f);
-      if (*param_4 < (int)uVar8 + -1 + uVar2) {
+      if (*outlen < (int)uVar8 + -1 + uVar2) {
         return 6;
       }
       if (1 < uVar2) {
-        param_3[uVar8] = (uchar)((uint)iVar4 >> 0x10);
+        out[uVar8] = (uchar)((uint)iVar4 >> 0x10);
         uVar8 = (ulonglong)((int)uVar8 + 1);
       }
       if (uVar2 == 3) {
-        param_3[uVar8] = (uchar)((uint)iVar4 >> 8);
+        out[uVar8] = (uchar)((uint)iVar4 >> 8);
         uVar8 = (ulonglong)((int)uVar8 + 1);
       }
     }
   }
-  *param_4 = (ulong)uVar8;
+  *outlen = (ulong)uVar8;
   return 0;
 }
 
 
 // 1437A15E0  base64url_decode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/base64/base64_decode.c:172)
 
-int __cdecl base64url_decode(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl base64url_decode(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uint uVar1;
@@ -158,56 +158,56 @@ int __cdecl base64url_decode(uchar *param_1,ulong param_2,uchar *param_3,ulong *
   uVar7 = 0;
   uVar1 = 0;
   uVar3 = 0;
-  if (param_2 != 0) {
+  if (inlen != 0) {
     uVar2 = 3;
     do {
-      if (map_base64url[*param_1] < 0xfe) {
+      if (map_base64url[*in] < 0xfe) {
         uVar4 = uVar5 << 6;
         uVar1 = uVar1 + 1;
-        uVar5 = uVar4 | map_base64url[*param_1];
+        uVar5 = uVar4 | map_base64url[*in];
         if (uVar1 == 4) {
-          if (*param_4 < uVar2) {
+          if (*outlen < uVar2) {
             return 6;
           }
           uVar2 = uVar2 + 3;
-          param_3[uVar7] = (uchar)(uVar4 >> 0x10);
+          out[uVar7] = (uchar)(uVar4 >> 0x10);
           iVar6 = (int)uVar7;
-          param_3[iVar6 + 1] = (uchar)(uVar4 >> 8);
-          param_3[iVar6 + 2] = (uchar)uVar5;
+          out[iVar6 + 1] = (uchar)(uVar4 >> 8);
+          out[iVar6 + 2] = (uchar)uVar5;
           uVar7 = (ulonglong)(iVar6 + 3);
           uVar5 = 0;
           uVar1 = 0;
         }
       }
       uVar3 = uVar3 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar3 < param_2);
+      in = in + 1;
+    } while (uVar3 < inlen);
     if (uVar1 != 0) {
       if (uVar1 == 1) {
         return 7;
       }
       iVar6 = uVar5 << ((char)uVar1 * -6 + 0x18U & 0x1f);
-      if (*param_4 < (int)uVar7 + -1 + uVar1) {
+      if (*outlen < (int)uVar7 + -1 + uVar1) {
         return 6;
       }
       if (1 < uVar1) {
-        param_3[uVar7] = (uchar)((uint)iVar6 >> 0x10);
+        out[uVar7] = (uchar)((uint)iVar6 >> 0x10);
         uVar7 = (ulonglong)((int)uVar7 + 1);
       }
       if (uVar1 == 3) {
-        param_3[uVar7] = (uchar)((uint)iVar6 >> 8);
+        out[uVar7] = (uchar)((uint)iVar6 >> 8);
         uVar7 = (ulonglong)((int)uVar7 + 1);
       }
     }
   }
-  *param_4 = (ulong)uVar7;
+  *outlen = (ulong)uVar7;
   return 0;
 }
 
 
 // 1437A1720  base64url_strict_decode  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/base64/base64_decode.c:186)
 
-int __cdecl base64url_strict_decode(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl base64url_strict_decode(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   byte bVar1;
@@ -225,10 +225,10 @@ int __cdecl base64url_strict_decode(uchar *param_1,ulong param_2,uchar *param_3,
   uVar8 = 0;
   uVar2 = 0;
   uVar4 = 0;
-  if (param_2 != 0) {
+  if (inlen != 0) {
     uVar9 = 3;
     do {
-      bVar1 = map_base64url[*param_1];
+      bVar1 = map_base64url[*in];
       if (bVar1 == 0xfe) {
         iVar3 = iVar3 + 1;
       }
@@ -243,41 +243,41 @@ int __cdecl base64url_strict_decode(uchar *param_1,ulong param_2,uchar *param_3,
         uVar2 = uVar2 + 1;
         uVar6 = uVar5 | bVar1;
         if (uVar2 == 4) {
-          if (*param_4 < uVar9) {
+          if (*outlen < uVar9) {
             return 6;
           }
           uVar9 = uVar9 + 3;
-          param_3[uVar8] = (uchar)(uVar5 >> 0x10);
+          out[uVar8] = (uchar)(uVar5 >> 0x10);
           iVar7 = (int)uVar8;
-          param_3[iVar7 + 1] = (uchar)(uVar5 >> 8);
-          param_3[iVar7 + 2] = (uchar)uVar6;
+          out[iVar7 + 1] = (uchar)(uVar5 >> 8);
+          out[iVar7 + 2] = (uchar)uVar6;
           uVar8 = (ulonglong)(iVar7 + 3);
           uVar6 = 0;
           uVar2 = 0;
         }
       }
       uVar4 = uVar4 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar4 < param_2);
+      in = in + 1;
+    } while (uVar4 < inlen);
     if (uVar2 != 0) {
       if (uVar2 == 1) {
         return 7;
       }
       iVar3 = uVar6 << ((char)uVar2 * -6 + 0x18U & 0x1f);
-      if (*param_4 < (int)uVar8 + -1 + uVar2) {
+      if (*outlen < (int)uVar8 + -1 + uVar2) {
         return 6;
       }
       if (1 < uVar2) {
-        param_3[uVar8] = (uchar)((uint)iVar3 >> 0x10);
+        out[uVar8] = (uchar)((uint)iVar3 >> 0x10);
         uVar8 = (ulonglong)((int)uVar8 + 1);
       }
       if (uVar2 == 3) {
-        param_3[uVar8] = (uchar)((uint)iVar3 >> 8);
+        out[uVar8] = (uchar)((uint)iVar3 >> 8);
         uVar8 = (ulonglong)((int)uVar8 + 1);
       }
     }
   }
-  *param_4 = (ulong)uVar8;
+  *outlen = (ulong)uVar8;
   return 0;
 }
 

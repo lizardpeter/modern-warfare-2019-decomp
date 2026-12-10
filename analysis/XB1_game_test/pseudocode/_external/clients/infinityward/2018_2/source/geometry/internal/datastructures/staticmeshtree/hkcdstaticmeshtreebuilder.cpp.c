@@ -74,7 +74,7 @@ void __thiscall hkcdStaticMeshTree::GeometryProvider::~GeometryProvider(Geometry
 
 void __thiscall
 hkcdStaticMeshTree::GeometryProvider::getVertices
-          (GeometryProvider *this,int param_1,hkVector4f *param_2)
+          (GeometryProvider *this,int ti,hkVector4f *verticesOut)
 
 {
   undefined4 in_register_00000014;
@@ -85,10 +85,10 @@ hkcdStaticMeshTree::GeometryProvider::getVertices
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  (**(code **)(this->_padding_ + 0x30))(this,CONCAT44(in_register_00000014,param_1),&local_28);
-  (**(code **)(this->_padding_ + 0x10))(this,local_28,param_2);
-  (**(code **)(this->_padding_ + 0x10))(this,local_24,param_2 + 1);
-  (**(code **)(this->_padding_ + 0x10))(this,local_20,param_2 + 2);
+  (**(code **)(this->_padding_ + 0x30))(this,CONCAT44(in_register_00000014,ti),&local_28);
+  (**(code **)(this->_padding_ + 0x10))(this,local_28,verticesOut);
+  (**(code **)(this->_padding_ + 0x10))(this,local_24,verticesOut + 1);
+  (**(code **)(this->_padding_ + 0x10))(this,local_20,verticesOut + 2);
   return;
 }
 
@@ -96,15 +96,15 @@ hkcdStaticMeshTree::GeometryProvider::getVertices
 // 1439871C0  getIndices  (<external>/clients/infinityward/2018_2/source/geometry/internal/datastructures/staticmeshtree/hkcdstaticmeshtreebuilder.cpp:32)
 
 void __thiscall
-hkcdStaticMeshTree::GeometryProvider::getIndices(GeometryProvider *this,int param_1,int *param_2)
+hkcdStaticMeshTree::GeometryProvider::getIndices(GeometryProvider *this,int ti,int *indices)
 
 {
   undefined4 in_register_00000014;
   
-  (**(code **)(this->_padding_ + 0x30))(this,CONCAT44(in_register_00000014,param_1));
-  *param_2 = *(int *)(*(longlong *)&this->m_vMap + (longlong)*param_2 * 4);
-  param_2[1] = *(int *)(*(longlong *)&this->m_vMap + (longlong)param_2[1] * 4);
-  param_2[2] = *(int *)(*(longlong *)&this->m_vMap + (longlong)param_2[2] * 4);
+  (**(code **)(this->_padding_ + 0x30))(this,CONCAT44(in_register_00000014,ti));
+  *indices = *(int *)(*(longlong *)&this->m_vMap + (longlong)*indices * 4);
+  indices[1] = *(int *)(*(longlong *)&this->m_vMap + (longlong)indices[1] * 4);
+  indices[2] = *(int *)(*(longlong *)&this->m_vMap + (longlong)indices[2] * 4);
   return;
 }
 
@@ -112,7 +112,7 @@ hkcdStaticMeshTree::GeometryProvider::getIndices(GeometryProvider *this,int para
 // 143987380  overrideDomain  (<external>/clients/infinityward/2018_2/source/geometry/internal/datastructures/staticmeshtree/hkcdstaticmeshtreebuilder.cpp:41)
 
 void __thiscall
-hkcdStaticMeshTree::GeometryProvider::overrideDomain(GeometryProvider *this,hkAabb *param_1)
+hkcdStaticMeshTree::GeometryProvider::overrideDomain(GeometryProvider *this,hkAabb *domain)
 
 {
   return;
@@ -134,7 +134,7 @@ int __thiscall hkcdStaticMeshTree::GeometryProvider::getNumCustomPrimitives(Geom
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveDataImpl(GeometryProvider *this,int param_1)
+hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveDataImpl(GeometryProvider *this,int cpi)
 
 {
   code *pcVar1;
@@ -167,7 +167,7 @@ hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveDataImpl(GeometryProvide
 
 void __thiscall
 hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveInfos
-          (GeometryProvider *this,int param_1,CustomPrimitiveInfos *param_2)
+          (GeometryProvider *this,int cpi,CustomPrimitiveInfos *infos)
 
 {
   code *pcVar1;
@@ -200,7 +200,7 @@ hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveInfos
 
 void __thiscall
 hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveVertex
-          (GeometryProvider *this,int param_1,int param_2,hkVector4f *param_3)
+          (GeometryProvider *this,int cpi,int vi,hkVector4f *vertexOut)
 
 {
   code *pcVar1;
@@ -214,7 +214,7 @@ hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveVertex
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
   _Var3._0_12_ = ZEXT812(0);
   _Var3.m128_f32[3] = 0.0;
-  param_3->m_quad = _Var3;
+  vertexOut->m_quad = _Var3;
   hkErrStream::hkErrStream((hkErrStream *)&local_238,local_218,0x200);
   hkOstream::operator<<(&local_238,"Not supported");
   iVar2 = hkErrorFwd::messageError
@@ -235,57 +235,57 @@ hkcdStaticMeshTree::GeometryProvider::getCustomPrimitiveVertex
 void __thiscall hkcdStaticMeshTree::GeometryProvider::finalize(GeometryProvider *this)
 
 {
-  uint uVar1;
+  uint numElem;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  uint uVar8;
-  undefined4 *puVar9;
-  int iVar10;
+  hkMemoryAllocator *phVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  longlong lVar6;
+  uint uVar7;
+  undefined4 *puVar8;
+  int numElem_00;
   
-  iVar2 = (**(code **)(this->_padding_ + 8))();
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_vMap).field_0xc & 0x3fffffff;
-  if ((int)uVar5 < iVar2) {
-    iVar3 = uVar5 * 2;
-    iVar10 = iVar2;
-    if (iVar2 < iVar3) {
-      iVar10 = iVar3;
+  iVar1 = (**(code **)(this->_padding_ + 8))();
+  phVar3 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_vMap).field_0xc & 0x3fffffff;
+  if ((int)uVar4 < iVar1) {
+    iVar2 = uVar4 * 2;
+    numElem_00 = iVar1;
+    if (iVar1 < iVar2) {
+      numElem_00 = iVar2;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_vMap,iVar10,4);
+    hkArrayUtil::_reserve(phVar3,&this->m_vMap,numElem_00,4);
   }
-  iVar3 = 0;
-  *(int *)&(this->m_vMap).field_0x8 = iVar2;
-  if (0 < iVar2) {
-    lVar7 = 0;
+  iVar2 = 0;
+  *(int *)&(this->m_vMap).field_0x8 = iVar1;
+  if (0 < iVar1) {
+    lVar6 = 0;
     do {
-      *(int *)(lVar7 + *(longlong *)&this->m_vMap) = iVar3;
-      iVar3 = iVar3 + 1;
-      lVar7 = lVar7 + 4;
-    } while (iVar3 < *(int *)&(this->m_vMap).field_0x8);
+      *(int *)(lVar6 + *(longlong *)&this->m_vMap) = iVar2;
+      iVar2 = iVar2 + 1;
+      lVar6 = lVar6 + 4;
+    } while (iVar2 < *(int *)&(this->m_vMap).field_0x8);
   }
-  iVar2 = (**(code **)(this->_padding_ + 0x28))(this);
-  *(int *)&(this->m_validTriangles).field_0x10 = iVar2;
-  uVar8 = iVar2 + 0x1f >> 5;
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_validTriangles).field_0xc & 0x3fffffff;
-  if ((int)uVar5 < (int)uVar8) {
-    uVar5 = uVar5 * 2;
-    uVar1 = uVar8;
-    if ((int)uVar8 < (int)uVar5) {
-      uVar1 = uVar5;
+  iVar1 = (**(code **)(this->_padding_ + 0x28))(this);
+  *(int *)&(this->m_validTriangles).field_0x10 = iVar1;
+  uVar7 = iVar1 + 0x1f >> 5;
+  phVar3 = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_validTriangles).field_0xc & 0x3fffffff;
+  if ((int)uVar4 < (int)uVar7) {
+    uVar4 = uVar4 * 2;
+    numElem = uVar7;
+    if ((int)uVar7 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_validTriangles,uVar1,4);
+    hkArrayUtil::_reserve(phVar3,&this->m_validTriangles,numElem,4);
   }
-  *(uint *)&(this->m_validTriangles).field_0x8 = uVar8;
-  if (0 < (int)uVar8) {
-    puVar9 = *(undefined4 **)&this->m_validTriangles;
-    for (uVar6 = (ulonglong)uVar8; uVar6 != 0; uVar6 = uVar6 - 1) {
-      *puVar9 = 0xffffffff;
-      puVar9 = puVar9 + 1;
+  *(uint *)&(this->m_validTriangles).field_0x8 = uVar7;
+  if (0 < (int)uVar7) {
+    puVar8 = *(undefined4 **)&this->m_validTriangles;
+    for (uVar5 = (ulonglong)uVar7; uVar5 != 0; uVar5 = uVar5 - 1) {
+      *puVar8 = 0xffffffff;
+      puVar8 = puVar8 + 1;
     }
   }
   return;
@@ -306,13 +306,13 @@ void __thiscall hkGeometryUtils::IVertices::~IVertices(IVertices *this)
 
 DefaultGeometryProvider * __thiscall
 hkcdStaticMeshTree::DefaultGeometryProvider::DefaultGeometryProvider
-          (DefaultGeometryProvider *this,hkGeometry *param_1,uchar *param_2)
+          (DefaultGeometryProvider *this,hkGeometry *geometry,uchar *layers)
 
 {
   GeometryProvider::GeometryProvider((GeometryProvider *)this);
-  this->m_geometry = param_1;
+  this->m_geometry = geometry;
   this->_padding_ = (longlong)vftable;
-  this->m_layers = param_2;
+  this->m_layers = layers;
   return this;
 }
 
@@ -353,16 +353,16 @@ hkcdStaticMeshTree::DefaultGeometryProvider::getNumTriangles(DefaultGeometryProv
 
 void __thiscall
 hkcdStaticMeshTree::DefaultGeometryProvider::getVertex
-          (DefaultGeometryProvider *this,int param_1,hkVector4f *param_2)
+          (DefaultGeometryProvider *this,int vi,hkVector4f *vertexOut)
 
 {
   ulong64 *puVar1;
   ulong64 uVar2;
   
-  puVar1 = (ulong64 *)(*(longlong *)&this->m_geometry->m_vertices + (longlong)param_1 * 0x10);
+  puVar1 = (ulong64 *)(*(longlong *)&this->m_geometry->m_vertices + (longlong)vi * 0x10);
   uVar2 = puVar1[1];
-  (param_2->m_quad).m128_u64[0] = *puVar1;
-  (param_2->m_quad).m128_u64[1] = uVar2;
+  (vertexOut->m_quad).m128_u64[0] = *puVar1;
+  (vertexOut->m_quad).m128_u64[1] = uVar2;
   return;
 }
 
@@ -371,15 +371,15 @@ hkcdStaticMeshTree::DefaultGeometryProvider::getVertex
 
 void __thiscall
 hkcdStaticMeshTree::DefaultGeometryProvider::getIndicesImpl
-          (DefaultGeometryProvider *this,int param_1,int *param_2)
+          (DefaultGeometryProvider *this,int ti,int *indices)
 
 {
   int *piVar1;
   
-  piVar1 = (int *)((longlong)param_1 * 0x10 + *(longlong *)&this->m_geometry->m_triangles);
-  *param_2 = *piVar1;
-  param_2[1] = piVar1[1];
-  param_2[2] = piVar1[2];
+  piVar1 = (int *)((longlong)ti * 0x10 + *(longlong *)&this->m_geometry->m_triangles);
+  *indices = *piVar1;
+  indices[1] = piVar1[1];
+  indices[2] = piVar1[2];
   return;
 }
 
@@ -388,10 +388,10 @@ hkcdStaticMeshTree::DefaultGeometryProvider::getIndicesImpl
 
 int __thiscall
 hkcdStaticMeshTree::DefaultGeometryProvider::getTriangleDataImpl
-          (DefaultGeometryProvider *this,int param_1)
+          (DefaultGeometryProvider *this,int ti)
 
 {
-  return *(int *)(*(longlong *)&this->m_geometry->m_triangles + 0xc + (longlong)param_1 * 0x10);
+  return *(int *)(*(longlong *)&this->m_geometry->m_triangles + 0xc + (longlong)ti * 0x10);
 }
 
 
@@ -399,11 +399,11 @@ hkcdStaticMeshTree::DefaultGeometryProvider::getTriangleDataImpl
 
 uchar __thiscall
 hkcdStaticMeshTree::DefaultGeometryProvider::getTriangleLayerData
-          (DefaultGeometryProvider *this,int param_1)
+          (DefaultGeometryProvider *this,int ti)
 
 {
   if (this->m_layers != (uchar *)0x0) {
-    return this->m_layers[param_1];
+    return this->m_layers[ti];
   }
   return '\0';
 }

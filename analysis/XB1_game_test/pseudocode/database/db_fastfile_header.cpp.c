@@ -2,7 +2,7 @@
 
 // 14048A420  DB_FFHeader_GetResidentDataOffset  (database/db_fastfile_header.cpp:7)
 
-ulong64 __cdecl DB_FFHeader_GetResidentDataOffset(DB_FFHeader *param_1)
+ulong64 __cdecl DB_FFHeader_GetResidentDataOffset(DB_FFHeader *r_header)
 
 {
   return 0xa0;
@@ -11,10 +11,10 @@ ulong64 __cdecl DB_FFHeader_GetResidentDataOffset(DB_FFHeader *param_1)
 
 // 14048A330  DB_FFHeader_GetExpectedXFileVersion  (database/db_fastfile_header.cpp:16)
 
-uint __cdecl DB_FFHeader_GetExpectedXFileVersion(DB_FFHeader *param_1)
+uint __cdecl DB_FFHeader_GetExpectedXFileVersion(DB_FFHeader *r_header)
 
 {
-  if (MP_ATTACHMENT_VIEW < param_1->transientFileType) {
+  if (MP_ATTACHMENT_VIEW < r_header->transientFileType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_header.cpp",0x17
                        ,ASSERT_TYPE_ASSERT,
@@ -23,19 +23,19 @@ uint __cdecl DB_FFHeader_GetExpectedXFileVersion(DB_FFHeader *param_1)
                        "r_header.transientFileType doesn\'t index ARRAY_COUNT( XFILE_FASTFILE_TYPE_VERSIONS )\n\t%i not in [0, %i)"
                       );
   }
-  if (0x100f < XFILE_FASTFILE_TYPE_VERSIONS[param_1->transientFileType]) {
+  if (0x100f < XFILE_FASTFILE_TYPE_VERSIONS[r_header->transientFileType]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_fastfile_header.cpp",0x1a
                        ,ASSERT_TYPE_ASSERT,"( returnVersion ) <= ( XFILE_VERSION_CURRENT )",
                        "%s <= %s\n\t%u, %u");
   }
-  return XFILE_FASTFILE_TYPE_VERSIONS[param_1->transientFileType];
+  return XFILE_FASTFILE_TYPE_VERSIONS[r_header->transientFileType];
 }
 
 
 // 14048A320  DB_FDHeader_GetResidentDataOffset  (database/db_fastfile_header.cpp:36)
 
-ulong64 __cdecl DB_FDHeader_GetResidentDataOffset(DB_FDHeader *param_1)
+ulong64 __cdecl DB_FDHeader_GetResidentDataOffset(DB_FDHeader *r_header)
 
 {
   return 0x178;
@@ -44,7 +44,7 @@ ulong64 __cdecl DB_FDHeader_GetResidentDataOffset(DB_FDHeader *param_1)
 
 // 14048A300  NOWARN_UNUSED_VARIABLE<DB_FDHeader>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<DB_FDHeader>(DB_FDHeader *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<DB_FDHeader>(DB_FDHeader *__formal)
 
 {
   return;
@@ -53,7 +53,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<DB_FDHeader>(DB_FDHeader *param_1)
 
 // 14048A310  NOWARN_UNUSED_VARIABLE<DB_FFHeader>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<DB_FFHeader>(DB_FFHeader *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<DB_FFHeader>(DB_FFHeader *__formal)
 
 {
   return;

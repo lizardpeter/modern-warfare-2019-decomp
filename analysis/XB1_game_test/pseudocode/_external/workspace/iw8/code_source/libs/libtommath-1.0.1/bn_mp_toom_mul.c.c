@@ -2,13 +2,13 @@
 
 // 1437BA2C0  mp_toom_mul  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_toom_mul.c:26)
 
-int __cdecl mp_toom_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_toom_mul(mp_int *a,mp_int *b,mp_int *c)
 
 {
+  int b_00;
   int iVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
+  int b_01;
   mp_int local_158;
   mp_int local_140;
   mp_int local_128;
@@ -23,176 +23,175 @@ int __cdecl mp_toom_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
   mp_int local_50;
   mp_int local_38;
   
-  iVar2 = mp_init_multi(&local_38);
-  if (iVar2 == 0) {
-    iVar3 = param_1->used;
-    if (param_2->used <= param_1->used) {
-      iVar3 = param_2->used;
+  iVar1 = mp_init_multi(&local_38);
+  if (iVar1 == 0) {
+    iVar2 = a->used;
+    if (b->used <= a->used) {
+      iVar2 = b->used;
     }
-    iVar3 = iVar3 / 3;
-    iVar4 = iVar3 * 0x1c;
-    iVar2 = mp_mod_2d(param_1,iVar4,&local_50);
-    if (iVar2 == 0) {
-      iVar2 = mp_copy(param_1,&local_c8);
-      if (iVar2 == 0) {
-        mp_rshd(&local_c8,iVar3);
-        iVar2 = mp_mod_2d(&local_c8,iVar4,&local_c8);
-        if (iVar2 == 0) {
-          iVar2 = mp_copy(param_1,&local_98);
-          if (iVar2 == 0) {
-            iVar1 = iVar3 * 2;
-            mp_rshd(&local_98,iVar1);
-            iVar2 = mp_mod_2d(param_2,iVar4,&local_68);
-            if (iVar2 == 0) {
-              iVar2 = mp_copy(param_2,&local_e0);
-              if (iVar2 == 0) {
-                mp_rshd(&local_e0,iVar3);
-                mp_mod_2d(&local_e0,iVar4,&local_e0);
-                iVar2 = mp_copy(param_2,&local_b0);
-                if (iVar2 == 0) {
-                  mp_rshd(&local_b0,iVar1);
-                  iVar2 = mp_mul(&local_50,&local_68,&local_38);
-                  if (iVar2 == 0) {
-                    iVar2 = mp_mul(&local_98,&local_b0,&local_80);
-                    if (iVar2 == 0) {
-                      iVar2 = mp_mul_2(&local_50,&local_158);
-                      if (iVar2 == 0) {
-                        iVar2 = mp_add(&local_158,&local_c8,&local_158);
-                        if (iVar2 == 0) {
-                          iVar2 = mp_mul_2(&local_158,&local_158);
-                          if (iVar2 == 0) {
-                            iVar2 = mp_add(&local_158,&local_98,&local_158);
-                            if (iVar2 == 0) {
-                              iVar2 = mp_mul_2(&local_68,&local_140);
-                              if (iVar2 == 0) {
-                                iVar2 = mp_add(&local_140,&local_e0,&local_140);
-                                if (iVar2 == 0) {
-                                  iVar2 = mp_mul_2(&local_140,&local_140);
-                                  if (iVar2 == 0) {
-                                    iVar2 = mp_add(&local_140,&local_b0,&local_140);
-                                    if (iVar2 == 0) {
-                                      iVar2 = mp_mul(&local_158,&local_140,&local_f8);
-                                      if (iVar2 == 0) {
-                                        iVar2 = mp_mul_2(&local_98,&local_158);
-                                        if (iVar2 == 0) {
-                                          iVar2 = mp_add(&local_158,&local_c8,&local_158);
-                                          if (iVar2 == 0) {
-                                            iVar2 = mp_mul_2(&local_158,&local_158);
-                                            if (iVar2 == 0) {
-                                              iVar2 = mp_add(&local_158,&local_50,&local_158);
-                                              if (iVar2 == 0) {
-                                                iVar2 = mp_mul_2(&local_b0,&local_140);
-                                                if (iVar2 == 0) {
-                                                  iVar2 = mp_add(&local_140,&local_e0,&local_140);
-                                                  if (iVar2 == 0) {
-                                                    iVar2 = mp_mul_2(&local_140,&local_140);
-                                                    if (iVar2 == 0) {
-                                                      iVar2 = mp_add(&local_140,&local_68,&local_140
+    iVar2 = iVar2 / 3;
+    b_01 = iVar2 * 0x1c;
+    iVar1 = mp_mod_2d(a,b_01,&local_50);
+    if (iVar1 == 0) {
+      iVar1 = mp_copy(a,&local_c8);
+      if (iVar1 == 0) {
+        mp_rshd(&local_c8,iVar2);
+        iVar1 = mp_mod_2d(&local_c8,b_01,&local_c8);
+        if (iVar1 == 0) {
+          iVar1 = mp_copy(a,&local_98);
+          if (iVar1 == 0) {
+            b_00 = iVar2 * 2;
+            mp_rshd(&local_98,b_00);
+            iVar1 = mp_mod_2d(b,b_01,&local_68);
+            if (iVar1 == 0) {
+              iVar1 = mp_copy(b,&local_e0);
+              if (iVar1 == 0) {
+                mp_rshd(&local_e0,iVar2);
+                mp_mod_2d(&local_e0,b_01,&local_e0);
+                iVar1 = mp_copy(b,&local_b0);
+                if (iVar1 == 0) {
+                  mp_rshd(&local_b0,b_00);
+                  iVar1 = mp_mul(&local_50,&local_68,&local_38);
+                  if (iVar1 == 0) {
+                    iVar1 = mp_mul(&local_98,&local_b0,&local_80);
+                    if (iVar1 == 0) {
+                      iVar1 = mp_mul_2(&local_50,&local_158);
+                      if (iVar1 == 0) {
+                        iVar1 = mp_add(&local_158,&local_c8,&local_158);
+                        if (iVar1 == 0) {
+                          iVar1 = mp_mul_2(&local_158,&local_158);
+                          if (iVar1 == 0) {
+                            iVar1 = mp_add(&local_158,&local_98,&local_158);
+                            if (iVar1 == 0) {
+                              iVar1 = mp_mul_2(&local_68,&local_140);
+                              if (iVar1 == 0) {
+                                iVar1 = mp_add(&local_140,&local_e0,&local_140);
+                                if (iVar1 == 0) {
+                                  iVar1 = mp_mul_2(&local_140,&local_140);
+                                  if (iVar1 == 0) {
+                                    iVar1 = mp_add(&local_140,&local_b0,&local_140);
+                                    if (iVar1 == 0) {
+                                      iVar1 = mp_mul(&local_158,&local_140,&local_f8);
+                                      if (iVar1 == 0) {
+                                        iVar1 = mp_mul_2(&local_98,&local_158);
+                                        if (iVar1 == 0) {
+                                          iVar1 = mp_add(&local_158,&local_c8,&local_158);
+                                          if (iVar1 == 0) {
+                                            iVar1 = mp_mul_2(&local_158,&local_158);
+                                            if (iVar1 == 0) {
+                                              iVar1 = mp_add(&local_158,&local_50,&local_158);
+                                              if (iVar1 == 0) {
+                                                iVar1 = mp_mul_2(&local_b0,&local_140);
+                                                if (iVar1 == 0) {
+                                                  iVar1 = mp_add(&local_140,&local_e0,&local_140);
+                                                  if (iVar1 == 0) {
+                                                    iVar1 = mp_mul_2(&local_140,&local_140);
+                                                    if (iVar1 == 0) {
+                                                      iVar1 = mp_add(&local_140,&local_68,&local_140
                                                                     );
-                                                      if (iVar2 == 0) {
-                                                        iVar2 = mp_mul(&local_158,&local_140,
+                                                      if (iVar1 == 0) {
+                                                        iVar1 = mp_mul(&local_158,&local_140,
                                                                        &local_110);
-                                                        if (iVar2 == 0) {
-                                                          iVar2 = mp_add(&local_98,&local_c8,
+                                                        if (iVar1 == 0) {
+                                                          iVar1 = mp_add(&local_98,&local_c8,
                                                                          &local_158);
-                                                          if (iVar2 == 0) {
-                                                            iVar2 = mp_add(&local_158,&local_50,
+                                                          if (iVar1 == 0) {
+                                                            iVar1 = mp_add(&local_158,&local_50,
                                                                            &local_158);
-                                                            if (iVar2 == 0) {
-                                                              iVar2 = mp_add(&local_b0,&local_e0,
+                                                            if (iVar1 == 0) {
+                                                              iVar1 = mp_add(&local_b0,&local_e0,
                                                                              &local_140);
-                                                              if (iVar2 == 0) {
-                                                                iVar2 = mp_add(&local_140,&local_68,
+                                                              if (iVar1 == 0) {
+                                                                iVar1 = mp_add(&local_140,&local_68,
                                                                                &local_140);
-                                                                if (iVar2 == 0) {
-                                                                  iVar2 = mp_mul(&local_158,
+                                                                if (iVar1 == 0) {
+                                                                  iVar1 = mp_mul(&local_158,
                                                                                  &local_140,
                                                                                  &local_128);
-                                                                  if (iVar2 == 0) {
-                                                                    iVar2 = mp_sub(&local_f8,
+                                                                  if (iVar1 == 0) {
+                                                                    iVar1 = mp_sub(&local_f8,
                                                                                    &local_80,
                                                                                    &local_f8);
-                                                                    if (iVar2 == 0) {
-                                                                      iVar2 = mp_sub(&local_110,
+                                                                    if (iVar1 == 0) {
+                                                                      iVar1 = mp_sub(&local_110,
                                                                                      &local_38,
                                                                                      &local_110);
-                                                                      if (iVar2 == 0) {
-                                                                        iVar2 = mp_div_2(&local_f8,
+                                                                      if (iVar1 == 0) {
+                                                                        iVar1 = mp_div_2(&local_f8,
                                                                                          &local_f8);
-                                                                        if (iVar2 == 0) {
-                                                                          iVar2 = mp_div_2(&
+                                                                        if (iVar1 == 0) {
+                                                                          iVar1 = mp_div_2(&
                                                   local_110,&local_110);
-                                                  if (iVar2 == 0) {
-                                                    iVar2 = mp_sub(&local_128,&local_38,&local_128);
-                                                    if (iVar2 == 0) {
-                                                      iVar2 = mp_sub(&local_128,&local_80,&local_128
+                                                  if (iVar1 == 0) {
+                                                    iVar1 = mp_sub(&local_128,&local_38,&local_128);
+                                                    if (iVar1 == 0) {
+                                                      iVar1 = mp_sub(&local_128,&local_80,&local_128
                                                                     );
-                                                      if (iVar2 == 0) {
-                                                        iVar2 = mp_sub(&local_f8,&local_128,
+                                                      if (iVar1 == 0) {
+                                                        iVar1 = mp_sub(&local_f8,&local_128,
                                                                        &local_f8);
-                                                        if (iVar2 == 0) {
-                                                          iVar2 = mp_sub(&local_110,&local_128,
+                                                        if (iVar1 == 0) {
+                                                          iVar1 = mp_sub(&local_110,&local_128,
                                                                          &local_110);
-                                                          if (iVar2 == 0) {
-                                                            iVar2 = mp_mul_2d(&local_38,3,&local_158
+                                                          if (iVar1 == 0) {
+                                                            iVar1 = mp_mul_2d(&local_38,3,&local_158
                                                                              );
-                                                            if (iVar2 == 0) {
-                                                              iVar2 = mp_sub(&local_f8,&local_158,
+                                                            if (iVar1 == 0) {
+                                                              iVar1 = mp_sub(&local_f8,&local_158,
                                                                              &local_f8);
-                                                              if (iVar2 == 0) {
-                                                                iVar2 = mp_mul_2d(&local_80,3,
+                                                              if (iVar1 == 0) {
+                                                                iVar1 = mp_mul_2d(&local_80,3,
                                                                                   &local_158);
-                                                                if (iVar2 == 0) {
-                                                                  iVar2 = mp_sub(&local_110,
+                                                                if (iVar1 == 0) {
+                                                                  iVar1 = mp_sub(&local_110,
                                                                                  &local_158,
                                                                                  &local_110);
-                                                                  if (iVar2 == 0) {
-                                                                    iVar2 = mp_mul_d(&local_128,3,
+                                                                  if (iVar1 == 0) {
+                                                                    iVar1 = mp_mul_d(&local_128,3,
                                                                                      &local_128);
-                                                                    if (iVar2 == 0) {
-                                                                      iVar2 = mp_sub(&local_128,
+                                                                    if (iVar1 == 0) {
+                                                                      iVar1 = mp_sub(&local_128,
                                                                                      &local_f8,
                                                                                      &local_128);
-                                                                      if (iVar2 == 0) {
-                                                                        iVar2 = mp_sub(&local_128,
+                                                                      if (iVar1 == 0) {
+                                                                        iVar1 = mp_sub(&local_128,
                                                                                        &local_110,
                                                                                        &local_128);
-                                                                        if (iVar2 == 0) {
-                                                                          iVar2 = mp_sub(&local_f8,
+                                                                        if (iVar1 == 0) {
+                                                                          iVar1 = mp_sub(&local_f8,
                                                                                          &local_128,
                                                                                          &local_f8);
-                                                                          if (iVar2 == 0) {
-                                                                            iVar2 = mp_sub(&
+                                                                          if (iVar1 == 0) {
+                                                                            iVar1 = mp_sub(&
                                                   local_110,&local_128,&local_110);
-                                                  if (iVar2 == 0) {
-                                                    iVar2 = mp_div_3(&local_f8,&local_f8,(uint *)0x0
+                                                  if (iVar1 == 0) {
+                                                    iVar1 = mp_div_3(&local_f8,&local_f8,(uint *)0x0
                                                                     );
-                                                    if (iVar2 == 0) {
-                                                      iVar2 = mp_div_3(&local_110,&local_110,
+                                                    if (iVar1 == 0) {
+                                                      iVar1 = mp_div_3(&local_110,&local_110,
                                                                        (uint *)0x0);
-                                                      if (iVar2 == 0) {
-                                                        iVar2 = mp_lshd(&local_f8,iVar3);
-                                                        if (iVar2 == 0) {
-                                                          iVar2 = mp_lshd(&local_128,iVar1);
-                                                          if (iVar2 == 0) {
-                                                            iVar2 = mp_lshd(&local_110,iVar3 * 3);
-                                                            if (iVar2 == 0) {
-                                                              iVar2 = mp_lshd(&local_80,iVar3 * 4);
-                                                              if (iVar2 == 0) {
-                                                                iVar2 = mp_add(&local_38,&local_f8,
-                                                                               param_3);
-                                                                if (iVar2 == 0) {
-                                                                  iVar2 = mp_add(&local_128,
+                                                      if (iVar1 == 0) {
+                                                        iVar1 = mp_lshd(&local_f8,iVar2);
+                                                        if (iVar1 == 0) {
+                                                          iVar1 = mp_lshd(&local_128,b_00);
+                                                          if (iVar1 == 0) {
+                                                            iVar1 = mp_lshd(&local_110,iVar2 * 3);
+                                                            if (iVar1 == 0) {
+                                                              iVar1 = mp_lshd(&local_80,iVar2 * 4);
+                                                              if (iVar1 == 0) {
+                                                                iVar1 = mp_add(&local_38,&local_f8,c
+                                                                              );
+                                                                if (iVar1 == 0) {
+                                                                  iVar1 = mp_add(&local_128,
                                                                                  &local_110,
                                                                                  &local_158);
-                                                                  if (iVar2 == 0) {
-                                                                    iVar2 = mp_add(&local_80,
+                                                                  if (iVar1 == 0) {
+                                                                    iVar1 = mp_add(&local_80,
                                                                                    &local_158,
                                                                                    &local_158);
-                                                                    if (iVar2 == 0) {
-                                                                      iVar2 = mp_add(&local_158,
-                                                                                     param_3,param_3
-                                                                                    );
+                                                                    if (iVar1 == 0) {
+                                                                      iVar1 = mp_add(&local_158,c,c)
+                                                                      ;
                                                                     }
                                                                   }
                                                                 }
@@ -253,6 +252,6 @@ int __cdecl mp_toom_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
     }
     mp_clear_multi(&local_38);
   }
-  return iVar2;
+  return iVar1;
 }
 

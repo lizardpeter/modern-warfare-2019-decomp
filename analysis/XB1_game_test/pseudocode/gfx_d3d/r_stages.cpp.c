@@ -42,7 +42,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl R_GetActiveStageIndex(vec3_t *param_1)
+uint __cdecl R_GetActiveStageIndex(vec3_t *viewPos)
 
 {
   int iVar1;
@@ -60,9 +60,9 @@ uint __cdecl R_GetActiveStageIndex(vec3_t *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_stages.cpp",0x10,
                            ASSERT_TYPE_ASSERT,"(stageIndex != 0)","%s");
       }
-      local_28.v[0] = param_1->v[0] - cm.stages[uVar2].origin.v[0];
-      local_28.v[1] = param_1->v[1] - cm.stages[uVar2].origin.v[1];
-      local_28.v[2] = param_1->v[2] - cm.stages[uVar2].origin.v[2];
+      local_28.v[0] = viewPos->v[0] - cm.stages[uVar2].origin.v[0];
+      local_28.v[1] = viewPos->v[1] - cm.stages[uVar2].origin.v[1];
+      local_28.v[2] = viewPos->v[2] - cm.stages[uVar2].origin.v[2];
       iVar1 = CM_TestStageTriggerContainsPoint((uint)cm.stages[uVar2].triggerIndex,&local_28);
       if (iVar1 != 0) {
         return uVar2;
@@ -97,16 +97,16 @@ uint __cdecl R_GetActiveStageIndex(vec3_t *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-Stage * __cdecl R_GetStageByIndex(uint param_1)
+Stage * __cdecl R_GetStageByIndex(uint stageIndex)
 
 {
-  if (cm.stageCount <= param_1) {
+  if (cm.stageCount <= stageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_stages.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( stageIndex ) < (unsigned)( cm.stageCount )",
                        "stageIndex doesn\'t index cm.stageCount\n\t%i not in [0, %i)");
   }
-  return cm.stages + param_1;
+  return cm.stages + stageIndex;
 }
 
 
@@ -140,7 +140,7 @@ Stage * __cdecl R_GetStageByIndex(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl R_UpdateActiveStage(GfxLight *param_1,GfxStageInfo *param_2,vec3_t *param_3)
+void __cdecl R_UpdateActiveStage(GfxLight *primaryLights,GfxStageInfo *stageInfo,vec3_t *viewPos)
 
 {
   undefined8 uVar1;
@@ -172,9 +172,9 @@ void __cdecl R_UpdateActiveStage(GfxLight *param_1,GfxStageInfo *param_2,vec3_t 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_stages.cpp",0x10,
                            ASSERT_TYPE_ASSERT,"(stageIndex != 0)","%s");
       }
-      local_38.v[0] = param_3->v[0] - cm.stages[uVar8].origin.v[0];
-      local_38.v[1] = param_3->v[1] - cm.stages[uVar8].origin.v[1];
-      local_38.v[2] = param_3->v[2] - cm.stages[uVar8].origin.v[2];
+      local_38.v[0] = viewPos->v[0] - cm.stages[uVar8].origin.v[0];
+      local_38.v[1] = viewPos->v[1] - cm.stages[uVar8].origin.v[1];
+      local_38.v[2] = viewPos->v[2] - cm.stages[uVar8].origin.v[2];
       iVar6 = CM_TestStageTriggerContainsPoint((uint)cm.stages[uVar8].triggerIndex,&local_38);
       if (iVar6 != 0) goto LAB_142389c59;
       uVar8 = uVar8 + 1;
@@ -182,7 +182,7 @@ void __cdecl R_UpdateActiveStage(GfxLight *param_1,GfxStageInfo *param_2,vec3_t 
   }
   uVar8 = 0;
 LAB_142389c59:
-  param_2->stagesHaveSunPrimaryLight = false;
+  stageInfo->stagesHaveSunPrimaryLight = false;
   if (cm.stageCount != '\0') {
     bVar7 = false;
     do {
@@ -190,7 +190,7 @@ LAB_142389c59:
       uVar9 = (int)uVar10 + 1;
       uVar10 = (ulonglong)uVar9;
       bVar7 = (bool)(bVar7 | pSVar4->sunPrimaryLightIndex != '\0');
-      param_2->stagesHaveSunPrimaryLight = bVar7;
+      stageInfo->stagesHaveSunPrimaryLight = bVar7;
     } while (uVar9 < cm.stageCount);
   }
   pSVar5 = cm.stages;
@@ -198,13 +198,13 @@ LAB_142389c59:
   uVar1 = *(undefined8 *)&pSVar4->origin;
   uVar2 = *(undefined8 *)((longlong)&pSVar4->origin + 8);
   uVar3 = *(undefined8 *)&pSVar4->entityUID;
-  (param_2->activeStage).name = pSVar4->name;
-  *(undefined8 *)&(param_2->activeStage).origin = uVar1;
-  *(undefined8 *)((longlong)&(param_2->activeStage).origin + 8) = uVar2;
-  *(undefined8 *)&(param_2->activeStage).entityUID = uVar3;
+  (stageInfo->activeStage).name = pSVar4->name;
+  *(undefined8 *)&(stageInfo->activeStage).origin = uVar1;
+  *(undefined8 *)((longlong)&(stageInfo->activeStage).origin + 8) = uVar2;
+  *(undefined8 *)&(stageInfo->activeStage).entityUID = uVar3;
   uVar1 = *(undefined8 *)((longlong)&pSVar5[uVar8].skyRotationAngles + 4);
-  param_2->activeStageValid = uVar8 != 0;
-  *(undefined8 *)((longlong)&(param_2->activeStage).skyRotationAngles + 4) = uVar1;
+  stageInfo->activeStageValid = uVar8 != 0;
+  *(undefined8 *)((longlong)&(stageInfo->activeStage).skyRotationAngles + 4) = uVar1;
   return;
 }
 

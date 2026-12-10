@@ -21,7 +21,7 @@ bdCreateUserListResponse::bdCreateUserListResponse(bdCreateUserListResponse *thi
 
 bdHandleStatus __thiscall
 bdCreateUserListResponse::handleReplySuccess
-          (bdCreateUserListResponse *this,bdRESTResponseMessage *param_1)
+          (bdCreateUserListResponse *this,bdRESTResponseMessage *reply)
 
 {
   return BD_HANDLED_OK;

@@ -19,14 +19,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __thiscall
-csDownloadInterceptor::handleDownload(csDownloadInterceptor *this,void *param_1,uint param_2)
+csDownloadInterceptor::handleDownload(csDownloadInterceptor *this,void *data,uint dataSize)
 
 {
   uint uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001413b9ec4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*this->callback)(param_1,param_2,this->task);
+  uVar1 = (*this->callback)(data,dataSize,this->task);
   return uVar1;
 }
 
@@ -36,14 +36,15 @@ csDownloadInterceptor::handleDownload(csDownloadInterceptor *this,void *param_1,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __thiscall
-csUploadInterceptor::handleUpload(csUploadInterceptor *this,void *param_1,uint param_2,uint param_3)
+csUploadInterceptor::handleUpload
+          (csUploadInterceptor *this,void *data,uint dataSize,uint bytesUploaded)
 
 {
   uint uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001413b9f0d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*this->callback)(param_1,param_2,param_3,this->task);
+  uVar1 = (*this->callback)(data,dataSize,bytesUploaded,this->task);
   return uVar1;
 }
 
@@ -54,14 +55,14 @@ csUploadInterceptor::handleUpload(csUploadInterceptor *this,void *param_1,uint p
 
 uint __thiscall
 csReadPublisherFileInterceptor::handleDownload
-          (csReadPublisherFileInterceptor *this,void *param_1,uint param_2)
+          (csReadPublisherFileInterceptor *this,void *data,uint dataSize)
 
 {
   uint uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001413b9ee4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*this->callback)(param_1,param_2,this->task);
+  uVar1 = (*this->callback)(data,dataSize,this->task);
   return uVar1;
 }
 
@@ -263,26 +264,26 @@ LAB_1413b4f7c:
 
 bool __cdecl
 AllocContentServerArray<contentServerPrivateData>
-          (contentServerPrivateData **param_1,int param_2,char *param_3)
+          (contentServerPrivateData **ptr,int arrayLength,char *allocHint)
 
 {
   contentServerPrivateData *pcVar1;
   ulonglong uVar2;
   longlong lVar3;
   
-  uVar2 = (ulonglong)(uint)param_2;
-  if (*param_1 != (contentServerPrivateData *)0x0) {
+  uVar2 = (ulonglong)(uint)arrayLength;
+  if (*ptr != (contentServerPrivateData *)0x0) {
     return true;
   }
-  pcVar1 = PMem_Alloc((longlong)param_2 * 0x9a418,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pcVar1 = PMem_Alloc((longlong)arrayLength * 0x9a418,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pcVar1 == (contentServerPrivateData *)0x0) {
     return false;
   }
-  *param_1 = pcVar1;
-  if (0 < param_2) {
+  *ptr = pcVar1;
+  if (0 < arrayLength) {
     lVar3 = 0;
     do {
-      pcVar1 = *param_1;
+      pcVar1 = *ptr;
       XUID::XUID((XUID *)(pcVar1->m_descriptors[0].m_ownerName + lVar3 + -0x38));
       _eh_vector_vbase_constructor_iterator_
                 (pcVar1->m_descriptors[0].m_ownerName + lVar3 + -0x30,0x4d20,0x20,
@@ -292,7 +293,7 @@ AllocContentServerArray<contentServerPrivateData>
     } while (uVar2 != 0);
   }
   g_AllocatedContentServerMemorySize =
-       g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x9a418;
+       g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x9a418;
   return true;
 }
 
@@ -303,19 +304,19 @@ AllocContentServerArray<contentServerPrivateData>
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-AllocContentServerArray<dwCSCopyFileTask>(dwCSCopyFileTask **param_1,int param_2,char *param_3)
+AllocContentServerArray<dwCSCopyFileTask>(dwCSCopyFileTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSCopyFileTask *pdVar1;
   
-  if (*param_1 != (dwCSCopyFileTask *)0x0) {
+  if (*ptr != (dwCSCopyFileTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x58,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x58,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSCopyFileTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x58;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x58;
     return true;
   }
   return false;
@@ -329,19 +330,19 @@ AllocContentServerArray<dwCSCopyFileTask>(dwCSCopyFileTask **param_1,int param_2
 
 bool __cdecl
 AllocContentServerArray<dwCSDescriptorsTask>
-          (dwCSDescriptorsTask **param_1,int param_2,char *param_3)
+          (dwCSDescriptorsTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSDescriptorsTask *pdVar1;
   
-  if (*param_1 != (dwCSDescriptorsTask *)0x0) {
+  if (*ptr != (dwCSDescriptorsTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x38,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x38,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSDescriptorsTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x38;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x38;
     return true;
   }
   return false;
@@ -355,19 +356,19 @@ AllocContentServerArray<dwCSDescriptorsTask>
 
 bool __cdecl
 AllocContentServerArray<dwCSDownloadSummaryTask>
-          (dwCSDownloadSummaryTask **param_1,int param_2,char *param_3)
+          (dwCSDownloadSummaryTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSDownloadSummaryTask *pdVar1;
   
-  if (*param_1 != (dwCSDownloadSummaryTask *)0x0) {
+  if (*ptr != (dwCSDownloadSummaryTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x28,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x28,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSDownloadSummaryTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x28;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x28;
     return true;
   }
   return false;
@@ -381,19 +382,19 @@ AllocContentServerArray<dwCSDownloadSummaryTask>
 
 bool __cdecl
 AllocContentServerArray<dwCSListPublisherFilesTask>
-          (dwCSListPublisherFilesTask **param_1,int param_2,char *param_3)
+          (dwCSListPublisherFilesTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSListPublisherFilesTask *pdVar1;
   
-  if (*param_1 != (dwCSListPublisherFilesTask *)0x0) {
+  if (*ptr != (dwCSListPublisherFilesTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x48,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x48,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSListPublisherFilesTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x48;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x48;
     return true;
   }
   return false;
@@ -405,19 +406,20 @@ AllocContentServerArray<dwCSListPublisherFilesTask>
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl AllocContentServerArray<dwCSListTask>(dwCSListTask **param_1,int param_2,char *param_3)
+bool __cdecl
+AllocContentServerArray<dwCSListTask>(dwCSListTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSListTask *pdVar1;
   
-  if (*param_1 != (dwCSListTask *)0x0) {
+  if (*ptr != (dwCSListTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x40,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x40,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSListTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x40;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x40;
     return true;
   }
   return false;
@@ -430,33 +432,33 @@ bool __cdecl AllocContentServerArray<dwCSListTask>(dwCSListTask **param_1,int pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-AllocContentServerArray<dwCSReadFileTask>(dwCSReadFileTask **param_1,int param_2,char *param_3)
+AllocContentServerArray<dwCSReadFileTask>(dwCSReadFileTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSReadFileTask *pdVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)(uint)param_2;
-  if (*param_1 != (dwCSReadFileTask *)0x0) {
+  uVar3 = (ulonglong)(uint)arrayLength;
+  if (*ptr != (dwCSReadFileTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x4d70,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x4d70,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 == (dwCSReadFileTask *)0x0) {
     return false;
   }
-  *param_1 = pdVar1;
-  if (0 < param_2) {
+  *ptr = pdVar1;
+  if (0 < arrayLength) {
     lVar2 = 0;
     do {
       bdFileMetaData::bdFileMetaData
-                ((bdFileMetaData *)(((*param_1)->m_descriptor).m_ownerName + lVar2 + -0x30));
+                ((bdFileMetaData *)(((*ptr)->m_descriptor).m_ownerName + lVar2 + -0x30));
       lVar2 = lVar2 + 0x4d70;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   g_AllocatedContentServerMemorySize =
-       g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x4d70;
+       g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x4d70;
   return true;
 }
 
@@ -468,19 +470,19 @@ AllocContentServerArray<dwCSReadFileTask>(dwCSReadFileTask **param_1,int param_2
 
 bool __cdecl
 AllocContentServerArray<dwCSReadPublisherFileTask>
-          (dwCSReadPublisherFileTask **param_1,int param_2,char *param_3)
+          (dwCSReadPublisherFileTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSReadPublisherFileTask *pdVar1;
   
-  if (*param_1 != (dwCSReadPublisherFileTask *)0x0) {
+  if (*ptr != (dwCSReadPublisherFileTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x70,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x70,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSReadPublisherFileTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x70;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x70;
     return true;
   }
   return false;
@@ -493,19 +495,20 @@ AllocContentServerArray<dwCSReadPublisherFileTask>
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-AllocContentServerArray<dwCSRemoveFileTask>(dwCSRemoveFileTask **param_1,int param_2,char *param_3)
+AllocContentServerArray<dwCSRemoveFileTask>
+          (dwCSRemoveFileTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSRemoveFileTask *pdVar1;
   
-  if (*param_1 != (dwCSRemoveFileTask *)0x0) {
+  if (*ptr != (dwCSRemoveFileTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x18,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x18,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSRemoveFileTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x18;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x18;
     return true;
   }
   return false;
@@ -518,19 +521,19 @@ AllocContentServerArray<dwCSRemoveFileTask>(dwCSRemoveFileTask **param_1,int par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-AllocContentServerArray<dwCSSearchTask>(dwCSSearchTask **param_1,int param_2,char *param_3)
+AllocContentServerArray<dwCSSearchTask>(dwCSSearchTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSSearchTask *pdVar1;
   
-  if (*param_1 != (dwCSSearchTask *)0x0) {
+  if (*ptr != (dwCSSearchTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x48,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x48,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSSearchTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x48;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x48;
     return true;
   }
   return false;
@@ -542,19 +545,19 @@ AllocContentServerArray<dwCSSearchTask>(dwCSSearchTask **param_1,int param_2,cha
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl AllocContentServerArray<dwCSTagTask>(dwCSTagTask **param_1,int param_2,char *param_3)
+bool __cdecl AllocContentServerArray<dwCSTagTask>(dwCSTagTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSTagTask *pdVar1;
   
-  if (*param_1 != (dwCSTagTask *)0x0) {
+  if (*ptr != (dwCSTagTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x28,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x28,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSTagTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x28;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x28;
     return true;
   }
   return false;
@@ -568,19 +571,19 @@ bool __cdecl AllocContentServerArray<dwCSTagTask>(dwCSTagTask **param_1,int para
 
 bool __cdecl
 AllocContentServerArray<dwCSUploadSummaryTask>
-          (dwCSUploadSummaryTask **param_1,int param_2,char *param_3)
+          (dwCSUploadSummaryTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSUploadSummaryTask *pdVar1;
   
-  if (*param_1 != (dwCSUploadSummaryTask *)0x0) {
+  if (*ptr != (dwCSUploadSummaryTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0x48,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0x48,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 != (dwCSUploadSummaryTask *)0x0) {
-    *param_1 = pdVar1;
+    *ptr = pdVar1;
     g_AllocatedContentServerMemorySize =
-         g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x48;
+         g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x48;
     return true;
   }
   return false;
@@ -593,32 +596,32 @@ AllocContentServerArray<dwCSUploadSummaryTask>
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-AllocContentServerArray<dwCSWriteFileTask>(dwCSWriteFileTask **param_1,int param_2,char *param_3)
+AllocContentServerArray<dwCSWriteFileTask>(dwCSWriteFileTask **ptr,int arrayLength,char *allocHint)
 
 {
   dwCSWriteFileTask *pdVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)(uint)param_2;
-  if (*param_1 != (dwCSWriteFileTask *)0x0) {
+  uVar3 = (ulonglong)(uint)arrayLength;
+  if (*ptr != (dwCSWriteFileTask *)0x0) {
     return true;
   }
-  pdVar1 = PMem_Alloc((longlong)param_2 * 0xa0,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pdVar1 = PMem_Alloc((longlong)arrayLength * 0xa0,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pdVar1 == (dwCSWriteFileTask *)0x0) {
     return false;
   }
-  *param_1 = pdVar1;
-  if (0 < param_2) {
+  *ptr = pdVar1;
+  if (0 < arrayLength) {
     lVar2 = 0;
     do {
-      bdFileID::bdFileID((bdFileID *)(&((*param_1)->m_outFileID).field_0x0 + lVar2));
+      bdFileID::bdFileID((bdFileID *)(&((*ptr)->m_outFileID).field_0x0 + lVar2));
       lVar2 = lVar2 + 0xa0;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  g_AllocatedContentServerMemorySize = g_AllocatedContentServerMemorySize + (longlong)param_2 * 0xa0
-  ;
+  g_AllocatedContentServerMemorySize =
+       g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0xa0;
   return true;
 }
 
@@ -730,7 +733,7 @@ LAB_1413b4a44:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_InitDemonware(int param_1)
+int __cdecl LiveStorage_CS_InitDemonware(int controllerIndex)
 
 {
   bool bVar1;
@@ -738,13 +741,13 @@ int __cdecl LiveStorage_CS_InitDemonware(int param_1)
   DWContentStreaming *pDVar3;
   
   pDVar2 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar2,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar2,controllerIndex);
   if (bVar1) {
     pDVar2 = DWServicesAccess::GetInstance();
-    pDVar3 = DWServicesAccess::GetContentStreaming(pDVar2,param_1);
+    pDVar3 = DWServicesAccess::GetContentStreaming(pDVar2,controllerIndex);
     DWContentStreaming::enablePersistentThread(pDVar3,true);
     pDVar2 = DWServicesAccess::GetInstance();
-    pDVar3 = DWServicesAccess::GetContentStreaming(pDVar2,param_1);
+    pDVar3 = DWServicesAccess::GetContentStreaming(pDVar2,controllerIndex);
     (**(code **)(*(longlong *)pDVar3 + 8))(pDVar3);
     return 2;
   }
@@ -756,21 +759,21 @@ int __cdecl LiveStorage_CS_InitDemonware(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_CancelTasks(int param_1)
+void __cdecl LiveStorage_CS_CancelTasks(int controllerIndex)
 
 {
-  TaskManager_CancelTasksForController(&storageTasks,4,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,5,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,6,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,7,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,8,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,9,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,10,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,0xb,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,0xc,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,0xd,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,0xe,param_1);
-  TaskManager_CancelTasksForController(&storageTasks,0xf,param_1);
+  TaskManager_CancelTasksForController(&storageTasks,4,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,5,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,6,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,7,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,8,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,9,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,10,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,0xb,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,0xc,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,0xd,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,0xe,controllerIndex);
+  TaskManager_CancelTasksForController(&storageTasks,0xf,controllerIndex);
   return;
 }
 
@@ -779,10 +782,10 @@ void __cdecl LiveStorage_CS_CancelTasks(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_CancelTask(int param_1,int param_2)
+void __cdecl LiveStorage_CS_CancelTask(int controllerIndex,int taskType)
 
 {
-  TaskManager_CancelTasksForController(&storageTasks,param_2,param_1);
+  TaskManager_CancelTasksForController(&storageTasks,taskType,controllerIndex);
   return;
 }
 
@@ -791,7 +794,7 @@ void __cdecl LiveStorage_CS_CancelTask(int param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_Shutdown(int param_1)
+void __cdecl LiveStorage_CS_Shutdown(int controllerIndex)
 
 {
   bool bVar1;
@@ -800,7 +803,7 @@ void __cdecl LiveStorage_CS_Shutdown(int param_1)
   DWServicesAccess *this_00;
   DWLobbyService *pDVar3;
   
-  if (s_ContentServerState[param_1] != 1) {
+  if (s_ContentServerState[controllerIndex] != 1) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
       iVar2 = Sys_AreThreadsSuspended();
@@ -815,13 +818,13 @@ void __cdecl LiveStorage_CS_Shutdown(int param_1)
     }
     Com_DPrintf(0x19,"LiveStorage_CS_Shutdown( %d )\n");
     this = Online_CachedContentStreamer::GetInstance();
-    Online_CachedContentStreamer::OnCSShutdown(this,param_1);
+    Online_CachedContentStreamer::OnCSShutdown(this,controllerIndex);
     LiveStorage_CheckOngoingSessionTasks();
-    LiveStorage_CS_CancelTasks(param_1);
+    LiveStorage_CS_CancelTasks(controllerIndex);
     this_00 = DWServicesAccess::GetInstance();
-    pDVar3 = DWServicesAccess::GetDWLobbyService(this_00,param_1);
+    pDVar3 = DWServicesAccess::GetDWLobbyService(this_00,controllerIndex);
     (**(code **)(pDVar3->_padding_ + 8))(pDVar3);
-    s_ContentServerState[param_1] = 1;
+    s_ContentServerState[controllerIndex] = 1;
   }
   return;
 }
@@ -829,7 +832,7 @@ void __cdecl LiveStorage_CS_Shutdown(int param_1)
 
 // 1413B77F0  LiveStorage_CS_PlatformInit  (qcommon/com_storage_contentserver.cpp:459)
 
-bool __cdecl LiveStorage_CS_PlatformInit(int param_1)
+bool __cdecl LiveStorage_CS_PlatformInit(int controllerIndex)
 
 {
   return true;
@@ -839,10 +842,10 @@ bool __cdecl LiveStorage_CS_PlatformInit(int param_1)
 // 1413B70C0  LiveStorage_CS_IsAvailable  (qcommon/com_storage_contentserver.cpp:481)
 // global s_ContentServerMemoryState 147ed3594 HighGlobal int (4)
 
-bool __cdecl LiveStorage_CS_IsAvailable(int param_1)
+bool __cdecl LiveStorage_CS_IsAvailable(int controllerIndex)
 
 {
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
      ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) {
     return true;
   }
@@ -855,28 +858,28 @@ bool __cdecl LiveStorage_CS_IsAvailable(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_Init(int param_1)
+void __cdecl LiveStorage_CS_Init(int controllerIndex)
 
 {
   longlong *plVar1;
   bool bVar2;
-  long lVar3;
-  int iVar4;
-  uint uVar5;
-  DWServicesAccess *pDVar6;
-  DWContentStreaming *pDVar7;
+  long __hrArg;
+  int iVar3;
+  uint uVar4;
+  DWServicesAccess *pDVar5;
+  DWContentStreaming *pDVar6;
   int local_res8 [2];
   longlong *local_res10;
   longlong *local_res18;
   longlong *local_res20;
   Guid local_50 [2];
   
-  if ((*(byte *)(s_ContentServerState + param_1) & 4) == 0) {
-    pDVar6 = DWServicesAccess::GetInstance();
-    bVar2 = DWServicesAccess::isReady(pDVar6,param_1);
+  if ((*(byte *)(s_ContentServerState + controllerIndex) & 4) == 0) {
+    pDVar5 = DWServicesAccess::GetInstance();
+    bVar2 = DWServicesAccess::isReady(pDVar5,controllerIndex);
     if ((bVar2) && ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) {
-      uVar5 = s_ContentServerState[param_1];
-      if ((uVar5 & 2) == 0) {
+      uVar4 = s_ContentServerState[controllerIndex];
+      if ((uVar4 & 2) == 0) {
         Sys_ProfBeginNamedEvent(0xffffffff,"Windows Users->Size 1");
         local_50[0].__a = 0xb4f23a93;
         local_50[0].__b = 0x7fc6;
@@ -890,18 +893,18 @@ void __cdecl LiveStorage_CS_Init(int param_1)
         local_50[0].__j = 0x9e;
         local_50[0].__k = 'P';
         local_res18 = (longlong *)0x0;
-        lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                          (L"Windows.Xbox.System.User",local_50,&local_res18);
-        if (lVar3 < 0) {
+        __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                            (L"Windows.Xbox.System.User",local_50,&local_res18);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(lVar3);
+          __abi_WinRTraiseException(__hrArg);
         }
         local_res10 = (longlong *)0x0;
-        iVar4 = (**(code **)(*local_res18 + 0x48))(local_res18,&local_res10);
+        iVar3 = (**(code **)(*local_res18 + 0x48))(local_res18,&local_res10);
         plVar1 = local_res10;
-        if (iVar4 < 0) {
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
         if (local_res10 != (longlong *)0x0) {
           (**(code **)(*local_res10 + 8))();
@@ -914,34 +917,34 @@ void __cdecl LiveStorage_CS_Init(int param_1)
           (**(code **)(*local_res18 + 0x10))();
         }
         local_res20 = plVar1;
-        iVar4 = (**(code **)(*plVar1 + 0x38))(plVar1,local_res8);
-        if (iVar4 < 0) {
+        iVar3 = (**(code **)(*plVar1 + 0x38))(plVar1,local_res8);
+        if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(iVar3);
         }
         (**(code **)(*plVar1 + 0x10))(plVar1);
         Sys_ProfEndNamedEvent();
         if (local_res8[0] == 0) {
           return;
         }
-        pDVar6 = DWServicesAccess::GetInstance();
-        bVar2 = DWServicesAccess::isReady(pDVar6,param_1);
+        pDVar5 = DWServicesAccess::GetInstance();
+        bVar2 = DWServicesAccess::isReady(pDVar5,controllerIndex);
         if (!bVar2) {
           Sys_Error((ObfuscateErrorText)0x1440056b0);
-          LiveStorage_CS_Shutdown(param_1);
+          LiveStorage_CS_Shutdown(controllerIndex);
           return;
         }
-        pDVar6 = DWServicesAccess::GetInstance();
-        pDVar7 = DWServicesAccess::GetContentStreaming(pDVar6,param_1);
-        DWContentStreaming::enablePersistentThread(pDVar7,true);
-        pDVar6 = DWServicesAccess::GetInstance();
-        pDVar7 = DWServicesAccess::GetContentStreaming(pDVar6,param_1);
-        (**(code **)(*(longlong *)pDVar7 + 8))(pDVar7);
-        uVar5 = s_ContentServerState[param_1] | 2;
-        s_ContentServerState[param_1] = uVar5;
+        pDVar5 = DWServicesAccess::GetInstance();
+        pDVar6 = DWServicesAccess::GetContentStreaming(pDVar5,controllerIndex);
+        DWContentStreaming::enablePersistentThread(pDVar6,true);
+        pDVar5 = DWServicesAccess::GetInstance();
+        pDVar6 = DWServicesAccess::GetContentStreaming(pDVar5,controllerIndex);
+        (**(code **)(*(longlong *)pDVar6 + 8))(pDVar6);
+        uVar4 = s_ContentServerState[controllerIndex] | 2;
+        s_ContentServerState[controllerIndex] = uVar4;
       }
-      s_ContentServerState[param_1] = uVar5 | 4;
-      LiveStorage_CS_RefreshPrivateData(param_1);
+      s_ContentServerState[controllerIndex] = uVar4 | 4;
+      LiveStorage_CS_RefreshPrivateData(controllerIndex);
     }
   }
   return;
@@ -951,10 +954,10 @@ void __cdecl LiveStorage_CS_Init(int param_1)
 // 1413B7100  LiveStorage_CS_IsInited  (qcommon/com_storage_contentserver.cpp:540)
 // global s_ContentServerMemoryState 147ed3594 HighGlobal int (4)
 
-bool __cdecl LiveStorage_CS_IsInited(int param_1)
+bool __cdecl LiveStorage_CS_IsInited(int controllerIndex)
 
 {
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
      ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) {
     return true;
   }
@@ -985,13 +988,13 @@ bool __cdecl LiveStorage_CS_IsInited(int param_1)
 void __cdecl LiveStorage_CS_ShutdownAll(void)
 
 {
-  int iVar1;
+  int controllerIndex;
   
-  iVar1 = 0;
+  controllerIndex = 0;
   do {
-    LiveStorage_CS_Shutdown(iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 8);
+    LiveStorage_CS_Shutdown(controllerIndex);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   s_ContentServerMemoryState = 1;
   LiveStorage_CS_ClearCacheMemory();
   g_ContentServerPrimary = (contentServerPrivateData *)0x0;
@@ -1015,10 +1018,10 @@ void __cdecl LiveStorage_CS_ShutdownAll(void)
 
 // 1413B7360  LiveStorage_CS_IsValidHTTPCode  (qcommon/com_storage_contentserver.cpp:567)
 
-bool __cdecl LiveStorage_CS_IsValidHTTPCode(int param_1)
+bool __cdecl LiveStorage_CS_IsValidHTTPCode(int httpCode)
 
 {
-  if ((param_1 != 0) && (99 < param_1 - 200U)) {
+  if ((httpCode != 0) && (99 < httpCode - 200U)) {
     return false;
   }
   return true;
@@ -1031,15 +1034,15 @@ bool __cdecl LiveStorage_CS_IsValidHTTPCode(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-LiveStorage_CS_RefreshPrivateData_Success(int param_1,contentServerPrivateData *param_2)
+LiveStorage_CS_RefreshPrivateData_Success(int controllerIndex,contentServerPrivateData *csData)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClient;
   
   Com_Printf(0xe,"RefreshPrivateData - Get listing task succeeded for client %d.\n");
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = LUI_BeginEvent(LVar2,"live_storage_private_data_update",LUI_luaVM);
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"live_storage_private_data_update",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("dispatchChildren",true,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -1055,24 +1058,24 @@ LiveStorage_CS_RefreshPrivateData_Success(int param_1,contentServerPrivateData *
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_RefreshPrivateData(int param_1)
+void __cdecl LiveStorage_CS_RefreshPrivateData(int controllerIndex)
 
 {
-  XUID XVar1;
+  XUID xuid;
   undefined1 local_res10 [24];
   contentServerGetListingInfo local_38;
   
-  g_ContentServerPrimary[param_1].m_valid = false;
+  g_ContentServerPrimary[controllerIndex].m_valid = false;
   XUID::XUID(&local_38.m_playerXUID);
-  XVar1 = Live_GetXuid((int)local_res10);
-  XUID::operator=(&local_38.m_playerXUID,(XUID *)XVar1.m_id);
+  xuid = Live_GetXuid((int)local_res10);
+  XUID::operator=(&local_38.m_playerXUID,(XUID *)xuid.m_id);
   local_38.m_category = 0;
   local_38.m_fileName = (char *)0x0;
   local_38.m_offset = 0;
   local_38.m_startDate = 0;
   local_38.m_failureCallback = (_func___cdecl_void_int_bdLobbyErrorCode *)0x0;
   local_38.m_successCallback = LiveStorage_CS_RefreshPrivateData_Success;
-  LiveStorage_CS_GetListing(param_1,&local_38);
+  LiveStorage_CS_GetListing(controllerIndex,&local_38);
   return;
 }
 
@@ -1084,24 +1087,24 @@ void __cdecl LiveStorage_CS_RefreshPrivateData(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-contentServerPrivateData * __cdecl LiveStorage_CS_GetPrivateData(int param_1)
+contentServerPrivateData * __cdecl LiveStorage_CS_GetPrivateData(int controllerIndex)
 
 {
   bool bVar1;
   contentServerPrivateData *pcVar2;
   uint uVar3;
   
-  pcVar2 = g_ContentServerPrimary + param_1;
+  pcVar2 = g_ContentServerPrimary + controllerIndex;
   if (pcVar2->m_valid == false) {
-    uVar3 = s_ContentServerState[param_1];
+    uVar3 = s_ContentServerState[controllerIndex];
     if (((uVar3 & 4) == 0) || ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
-      LiveStorage_CS_Init(param_1);
-      uVar3 = s_ContentServerState[param_1];
+      LiveStorage_CS_Init(controllerIndex);
+      uVar3 = s_ContentServerState[controllerIndex];
     }
     if (((uVar3 & 4) != 0) && ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,4,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,4,controllerIndex);
       if (!bVar1) {
-        LiveStorage_CS_RefreshPrivateData(param_1);
+        LiveStorage_CS_RefreshPrivateData(controllerIndex);
       }
     }
     pcVar2 = (contentServerPrivateData *)0x0;
@@ -1113,7 +1116,7 @@ contentServerPrivateData * __cdecl LiveStorage_CS_GetPrivateData(int param_1)
 // 1413B6610  LiveStorage_CS_GetFriendPrivateData_Success  (qcommon/com_storage_contentserver.cpp:634)
 
 void __cdecl
-LiveStorage_CS_GetFriendPrivateData_Success(int param_1,contentServerPrivateData *param_2)
+LiveStorage_CS_GetFriendPrivateData_Success(int controllerIndex,contentServerPrivateData *csData)
 
 {
   Com_Printf(0xe,
@@ -1132,35 +1135,36 @@ LiveStorage_CS_GetFriendPrivateData_Success(int param_1,contentServerPrivateData
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-contentServerPrivateData * __cdecl LiveStorage_CS_GetFriendPrivateData(int param_1,XUID param_2)
+contentServerPrivateData * __cdecl
+LiveStorage_CS_GetFriendPrivateData(int controllerIndex,XUID xuid)
 
 {
   bool bVar1;
-  XUID XVar2;
-  contentServerPrivateData *pcVar3;
-  uint uVar4;
+  XUID xuid_00;
+  contentServerPrivateData *pcVar2;
+  uint uVar3;
   XUID local_res10;
   undefined1 local_res18 [8];
   contentServerGetListingInfo local_38;
   
-  local_res10.m_id = param_2.m_id;
+  local_res10.m_id = xuid.m_id;
   XUID::XUID(&local_38.m_playerXUID);
-  bVar1 = XUID::operator!=(&g_ContentServerSecondary[param_1].m_playerXuid,&local_res10);
+  bVar1 = XUID::operator!=(&g_ContentServerSecondary[controllerIndex].m_playerXuid,&local_res10);
   if (bVar1) {
-    g_ContentServerSecondary[param_1].m_valid = false;
+    g_ContentServerSecondary[controllerIndex].m_valid = false;
   }
-  pcVar3 = g_ContentServerSecondary + param_1;
-  if (pcVar3->m_valid == false) {
-    uVar4 = s_ContentServerState[param_1];
-    if (((uVar4 & 4) == 0) || ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
-      LiveStorage_CS_Init(param_1);
-      uVar4 = s_ContentServerState[param_1];
+  pcVar2 = g_ContentServerSecondary + controllerIndex;
+  if (pcVar2->m_valid == false) {
+    uVar3 = s_ContentServerState[controllerIndex];
+    if (((uVar3 & 4) == 0) || ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
+      LiveStorage_CS_Init(controllerIndex);
+      uVar3 = s_ContentServerState[controllerIndex];
     }
-    if (((uVar4 & 4) != 0) && ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,4,param_1);
+    if (((uVar3 & 4) != 0) && ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,4,controllerIndex);
       if (!bVar1) {
-        XVar2 = Live_GetXuid((int)local_res18);
-        bVar1 = XUID::operator!=(&local_res10,(XUID *)XVar2.m_id);
+        xuid_00 = Live_GetXuid((int)local_res18);
+        bVar1 = XUID::operator!=(&local_res10,(XUID *)xuid_00.m_id);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
@@ -1174,12 +1178,12 @@ contentServerPrivateData * __cdecl LiveStorage_CS_GetFriendPrivateData(int param
         local_38.m_startDate = 0;
         local_38.m_failureCallback = (_func___cdecl_void_int_bdLobbyErrorCode *)0x0;
         local_38.m_successCallback = LiveStorage_CS_GetFriendPrivateData_Success;
-        LiveStorage_CS_GetListing(param_1,&local_38);
+        LiveStorage_CS_GetListing(controllerIndex,&local_38);
       }
     }
-    pcVar3 = (contentServerPrivateData *)0x0;
+    pcVar2 = (contentServerPrivateData *)0x0;
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
@@ -1192,24 +1196,24 @@ contentServerPrivateData * __cdecl LiveStorage_CS_GetFriendPrivateData(int param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_GetListing(int param_1,contentServerGetListingInfo *param_2)
+int __cdecl LiveStorage_CS_GetListing(int controllerIndex,contentServerGetListingInfo *listingInfo)
 
 {
   bool bVar1;
   int iVar2;
-  overlappedTask *poVar3;
-  XUID XVar4;
-  ulong64 uVar5;
-  dwCSListTask *pdVar6;
-  contentServerPrivateData *pcVar7;
+  overlappedTask *task;
+  XUID XVar3;
+  ulong64 uVar4;
+  dwCSListTask *fsTask;
+  contentServerPrivateData *pcVar5;
   undefined1 local_res10 [8];
   
-  if (param_2 == (contentServerGetListingInfo *)0x0) {
+  if (listingInfo == (contentServerGetListingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x2ae,ASSERT_TYPE_ASSERT,"(listingInfo)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x2af,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
@@ -1220,60 +1224,60 @@ int __cdecl LiveStorage_CS_GetListing(int param_1,contentServerGetListingInfo *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x2b0,ASSERT_TYPE_ASSERT,"(g_CSListTask)","%s");
   }
-  if (((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if (((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
        ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
       (g_CSListTask != (dwCSListTask *)0x0)) &&
-     ((bVar1 = XUID::IsNull(&param_2->m_playerXUID), !bVar1 && ((uint)param_1 < 8)))) {
-    bVar1 = LiveStorage_CheckConnection(param_1);
+     ((bVar1 = XUID::IsNull(&listingInfo->m_playerXUID), !bVar1 && ((uint)controllerIndex < 8)))) {
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
     if (!bVar1) {
       Com_Printf(0xe,"Not connected to live or Demonware(cont %i)\n");
       return 0;
     }
-    bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,4,param_1);
+    bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,4,controllerIndex);
     if (!bVar1) {
-      poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,4);
-      if (poVar3 == (overlappedTask *)0x0) {
+      task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,4);
+      if (task == (overlappedTask *)0x0) {
         Com_Printf(0xe,"Couldn\'t allocate task for storage file listing\n");
         return 0;
       }
-      XVar4 = Live_GetXuid((int)local_res10);
-      bVar1 = XUID::operator==(&param_2->m_playerXUID,(XUID *)XVar4.m_id);
-      pcVar7 = g_ContentServerSecondary;
+      XVar3 = Live_GetXuid((int)local_res10);
+      bVar1 = XUID::operator==(&listingInfo->m_playerXUID,(XUID *)XVar3.m_id);
+      pcVar5 = g_ContentServerSecondary;
       if (bVar1) {
-        pcVar7 = g_ContentServerPrimary;
+        pcVar5 = g_ContentServerPrimary;
       }
-      pcVar7 = pcVar7 + param_1;
-      if (((pcVar7->m_valid == false) ||
-          (iVar2 = Sys_Milliseconds(), 59999 < iVar2 - pcVar7->m_lastRead)) ||
-         (bVar1 = XUID::operator==(&pcVar7->m_playerXuid,&param_2->m_playerXUID), !bVar1)) {
-        pdVar6 = g_CSListTask + param_1;
-        pcVar7->m_valid = false;
-        pdVar6->m_maxNumResults = 0x20;
-        uVar5 = XUID::GetUniversalId(&param_2->m_playerXUID);
-        pdVar6->m_ownerID = uVar5;
-        pdVar6->m_category = param_2->m_category;
-        pdVar6->m_fileName = param_2->m_fileName;
-        pdVar6->m_startDate = param_2->m_startDate;
-        pdVar6->m_offset = param_2->m_offset;
-        pdVar6->m_descriptors = pcVar7->m_descriptors;
-        XVar4 = Live_GetXuid((int)local_res10);
-        bVar1 = XUID::operator==(&param_2->m_playerXUID,(XUID *)XVar4.m_id);
+      pcVar5 = pcVar5 + controllerIndex;
+      if (((pcVar5->m_valid == false) ||
+          (iVar2 = Sys_Milliseconds(), 59999 < iVar2 - pcVar5->m_lastRead)) ||
+         (bVar1 = XUID::operator==(&pcVar5->m_playerXuid,&listingInfo->m_playerXUID), !bVar1)) {
+        fsTask = g_CSListTask + controllerIndex;
+        pcVar5->m_valid = false;
+        fsTask->m_maxNumResults = 0x20;
+        uVar4 = XUID::GetUniversalId(&listingInfo->m_playerXUID);
+        fsTask->m_ownerID = uVar4;
+        fsTask->m_category = listingInfo->m_category;
+        fsTask->m_fileName = listingInfo->m_fileName;
+        fsTask->m_startDate = listingInfo->m_startDate;
+        fsTask->m_offset = listingInfo->m_offset;
+        fsTask->m_descriptors = pcVar5->m_descriptors;
+        XVar3 = Live_GetXuid((int)local_res10);
+        bVar1 = XUID::operator==(&listingInfo->m_playerXUID,(XUID *)XVar3.m_id);
         if (!bVar1) {
-          param_1 = param_1 + 8;
+          controllerIndex = controllerIndex + 8;
         }
-        pdVar6->m_bufferLocation = param_1;
-        pdVar6->m_successCallback = param_2->m_successCallback;
-        pdVar6->m_failureCallback = param_2->m_failureCallback;
-        poVar3->data = pdVar6;
-        iVar2 = dwCSGetListing(poVar3,pdVar6);
+        fsTask->m_bufferLocation = controllerIndex;
+        fsTask->m_successCallback = listingInfo->m_successCallback;
+        fsTask->m_failureCallback = listingInfo->m_failureCallback;
+        task->data = fsTask;
+        iVar2 = dwCSGetListing(task,fsTask);
         if (iVar2 != 0) {
           return 1;
         }
-        TaskManager_ClearTask(poVar3);
+        TaskManager_ClearTask(task);
         Com_Printf(0xe,"Could not create task to fetch file list from DW.\n");
       }
       else {
-        TaskManager_ClearTask(poVar3);
+        TaskManager_ClearTask(task);
         Com_Printf(0xe,"Trying to fetch listing too often, earlying out (cont %i)\n");
       }
       return 0;
@@ -1293,56 +1297,56 @@ int __cdecl LiveStorage_CS_GetListing(int param_1,contentServerGetListingInfo *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_GetListingComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_GetListingComplete(int tasknum)
 
 {
-  overlappedTask *poVar1;
-  dwCSListTask *pdVar2;
-  taskCompleteResults tVar3;
-  uint uVar4;
-  int iVar5;
-  XUID XVar6;
-  contentServerPrivateData *pcVar7;
+  overlappedTask *task;
+  dwCSListTask *fsTask;
+  taskCompleteResults tVar1;
+  uint uVar2;
+  int iVar3;
+  XUID xuid;
+  contentServerPrivateData *pcVar4;
   undefined1 local_res10 [8];
   
-  poVar1 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + tasknum;
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x300,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 4) {
-    pdVar2 = storageTasks.tasks[param_1].data;
-    tVar3 = dwCSGetListingComplete(poVar1,pdVar2);
-    if (tVar3 == TASK_COMPLETE) {
-      iVar5 = pdVar2->m_bufferLocation;
-      if (iVar5 < 8) {
-        pcVar7 = g_ContentServerPrimary + iVar5;
+  if (storageTasks.tasks[tasknum].type == 4) {
+    fsTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSGetListingComplete(task,fsTask);
+    if (tVar1 == TASK_COMPLETE) {
+      iVar3 = fsTask->m_bufferLocation;
+      if (iVar3 < 8) {
+        pcVar4 = g_ContentServerPrimary + iVar3;
       }
       else {
-        pcVar7 = g_ContentServerSecondary + (iVar5 + -8);
+        pcVar4 = g_ContentServerSecondary + (iVar3 + -8);
       }
-      XVar6 = XUID::FromUniversalId((ulong64)local_res10);
-      XUID::operator=(&pcVar7->m_playerXuid,(XUID *)XVar6.m_id);
-      uVar4 = bdRemoteTask::getNumResults(storageTasks.tasks[param_1].u.remoteTask.m_ptr);
-      pcVar7->m_descriptorCount = uVar4;
-      iVar5 = Sys_Milliseconds();
-      pcVar7->m_lastRead = iVar5;
-      pcVar7->m_valid = true;
-      if (pdVar2->m_successCallback != (_func___cdecl_void_int_contentServerPrivateData_ptr *)0x0) {
-        (*pdVar2->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex,pcVar7);
+      xuid = XUID::FromUniversalId((ulong64)local_res10);
+      XUID::operator=(&pcVar4->m_playerXuid,(XUID *)xuid.m_id);
+      uVar2 = bdRemoteTask::getNumResults(storageTasks.tasks[tasknum].u.remoteTask.m_ptr);
+      pcVar4->m_descriptorCount = uVar2;
+      iVar3 = Sys_Milliseconds();
+      pcVar4->m_lastRead = iVar3;
+      pcVar4->m_valid = true;
+      if (fsTask->m_successCallback != (_func___cdecl_void_int_contentServerPrivateData_ptr *)0x0) {
+        (*fsTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex,pcVar4);
       }
-      TaskManager_ClearTask(poVar1);
+      TaskManager_ClearTask(task);
     }
-    else if (tVar3 == TASK_ERROR) {
-      if (pdVar2->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar2->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar2->m_error);
+    else if (tVar1 == TASK_ERROR) {
+      if (fsTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*fsTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,fsTask->m_error);
       }
-      TaskManager_ClearTask(poVar1);
+      TaskManager_ClearTask(task);
       Com_Printf(0xe,"Get Listing task errored out.\n");
     }
-    return tVar3;
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -1360,53 +1364,54 @@ taskCompleteResults __cdecl LiveStorage_CS_GetListingComplete(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_GetDescriptors(int param_1,contentServerGetDescriptorsInfo *param_2)
+int __cdecl
+LiveStorage_CS_GetDescriptors(int controllerIndex,contentServerGetDescriptorsInfo *descInfo)
 
 {
   char *pcVar1;
   bdFileID *pbVar2;
   bool bVar3;
   int iVar4;
-  overlappedTask *poVar5;
+  overlappedTask *task;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  int iVar8;
+  int iVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  longlong *plVar12;
-  ulonglong uVar13;
-  dwCSDescriptorsTask *pdVar14;
+  longlong lVar10;
+  longlong *plVar11;
+  ulonglong uVar12;
+  dwCSDescriptorsTask *descTask;
   longlong *local_res10;
   
-  if (param_2 == (contentServerGetDescriptorsInfo *)0x0) {
+  if (descInfo == (contentServerGetDescriptorsInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x323,ASSERT_TYPE_ASSERT,"(descInfo)","%s");
   }
   if (g_CSDescriptorsTask != (dwCSDescriptorsTask *)0x0) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                          ,0x325,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                          "%s");
     }
-    if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+    if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
         ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
        (g_CSDescriptorsTask != (dwCSDescriptorsTask *)0x0)) {
-      bVar3 = LiveStorage_CheckConnection(param_1);
+      bVar3 = LiveStorage_CheckConnection(controllerIndex);
       if (bVar3) {
-        bVar3 = TaskManager_TaskIsInProgressForController(&storageTasks,5,param_1);
+        bVar3 = TaskManager_TaskIsInProgressForController(&storageTasks,5,controllerIndex);
         if (bVar3) {
           Com_Printf(0xe,"Get top rated task already in progress, earlying out (cont %i)\n");
         }
         else {
-          poVar5 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,5);
-          if (poVar5 == (overlappedTask *)0x0) {
+          task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,5);
+          if (task == (overlappedTask *)0x0) {
             Com_Printf(0xe,"Couldn\'t allocate task to get descriptors\n");
           }
           else {
-            pdVar14 = g_CSDescriptorsTask + param_1;
+            descTask = g_CSDescriptorsTask + controllerIndex;
             if ((*(int *)(*(longlong *)
                            ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x6ec
                          ) < DAT_14cdc13b0) &&
@@ -1417,58 +1422,58 @@ int __cdecl LiveStorage_CS_GetDescriptors(int param_1,contentServerGetDescriptor
                      _dynamic_atexit_destructor_for__searchFileIDs__);
               _Init_thread_footer(&DAT_14cdc13b0);
             }
-            uVar9 = 0;
-            iVar8 = 0;
+            uVar8 = 0;
+            iVar7 = 0;
             iVar4 = 10;
-            if (param_2->m_numFiles < 10) {
-              iVar4 = param_2->m_numFiles;
+            if (descInfo->m_numFiles < 10) {
+              iVar4 = descInfo->m_numFiles;
             }
-            lVar7 = (longlong)iVar4;
-            uVar10 = uVar9;
+            lVar6 = (longlong)iVar4;
+            uVar9 = uVar8;
             if (0 < iVar4) {
-              plVar12 = (longlong *)&searchFileIDs[0].field_0x8;
+              plVar11 = (longlong *)&searchFileIDs[0].field_0x8;
               local_res10 = (longlong *)&searchFileIDs[0].field_0x8;
-              lVar11 = lVar7;
-              uVar13 = uVar9;
+              lVar10 = lVar6;
+              uVar12 = uVar8;
               do {
                 bVar3 = LiveStorage_CSCache_GetDescriptor
-                                  (*(ulong64 *)((longlong)&param_2->m_fileIDs->m_fileID + uVar13),
-                                   param_2->m_outDescriptors + (int)uVar9);
+                                  (*(ulong64 *)((longlong)&descInfo->m_fileIDs->m_fileID + uVar12),
+                                   descInfo->m_outDescriptors + (int)uVar8);
                 if (bVar3) {
-                  uVar9 = (ulonglong)((int)uVar9 + 1);
+                  uVar8 = (ulonglong)((int)uVar8 + 1);
                 }
                 else {
-                  pbVar2 = param_2->m_fileIDs;
+                  pbVar2 = descInfo->m_fileIDs;
                   bdReferencable::operator=
                             ((bdReferencable *)
-                             ((longlong)*(int *)(*plVar12 + 4) + (longlong)plVar12),
+                             ((longlong)*(int *)(*plVar11 + 4) + (longlong)plVar11),
                              (bdReferencable *)
                              (&pbVar2->field_0x8 +
-                             (longlong)*(int *)(*(longlong *)(&pbVar2->field_0x8 + uVar13) + 4) +
-                             uVar13));
+                             (longlong)*(int *)(*(longlong *)(&pbVar2->field_0x8 + uVar12) + 4) +
+                             uVar12));
                   bdReferencable::operator=
                             ((bdReferencable *)
-                             ((longlong)*(int *)(plVar12[2] + 4) + 0x10 + (longlong)plVar12),
+                             ((longlong)*(int *)(plVar11[2] + 4) + 0x10 + (longlong)plVar11),
                              (bdReferencable *)
                              (&pbVar2->field_0x18 +
-                             (longlong)*(int *)(*(longlong *)(&pbVar2->field_0x18 + uVar13) + 4) +
-                             uVar13));
-                  local_res10[3] = *(longlong *)((longlong)&pbVar2->m_fileID + uVar13);
-                  uVar10 = (ulonglong)((int)uVar10 + 1);
-                  plVar12 = local_res10 + 7;
-                  local_res10 = plVar12;
+                             (longlong)*(int *)(*(longlong *)(&pbVar2->field_0x18 + uVar12) + 4) +
+                             uVar12));
+                  local_res10[3] = *(longlong *)((longlong)&pbVar2->m_fileID + uVar12);
+                  uVar9 = (ulonglong)((int)uVar9 + 1);
+                  plVar11 = local_res10 + 7;
+                  local_res10 = plVar11;
                 }
-                iVar8 = (int)uVar9;
-                uVar13 = uVar13 + 0x38;
-                lVar11 = lVar11 + -1;
-              } while (lVar11 != 0);
+                iVar7 = (int)uVar8;
+                uVar12 = uVar12 + 0x38;
+                lVar10 = lVar10 + -1;
+              } while (lVar10 != 0);
             }
-            lVar11 = (longlong)iVar8;
-            if (lVar11 < lVar7) {
-              lVar6 = lVar11 * 0x4d20;
-              lVar7 = lVar7 - lVar11;
+            lVar10 = (longlong)iVar7;
+            if (lVar10 < lVar6) {
+              lVar5 = lVar10 * 0x4d20;
+              lVar6 = lVar6 - lVar10;
               do {
-                pcVar1 = param_2->m_outDescriptors->m_ownerName + lVar6 + -0x20;
+                pcVar1 = descInfo->m_outDescriptors->m_ownerName + lVar5 + -0x20;
                 pcVar1[0] = '\0';
                 pcVar1[1] = '\0';
                 pcVar1[2] = '\0';
@@ -1477,34 +1482,34 @@ int __cdecl LiveStorage_CS_GetDescriptors(int param_1,contentServerGetDescriptor
                 pcVar1[5] = '\0';
                 pcVar1[6] = '\0';
                 pcVar1[7] = '\0';
-                lVar6 = lVar6 + 0x4d20;
-                lVar7 = lVar7 + -1;
-              } while (lVar7 != 0);
+                lVar5 = lVar5 + 0x4d20;
+                lVar6 = lVar6 + -1;
+              } while (lVar6 != 0);
             }
-            pdVar14->m_numFiles = (uint)uVar10;
-            pdVar14->m_fileIDs = searchFileIDs;
-            pdVar14->m_descriptors = param_2->m_outDescriptors + lVar11;
-            pdVar14->m_descriptorCount = param_2->m_outDescriptorCount + -lVar11;
-            pdVar14->m_cacheLoadedFileCount = iVar8;
-            pdVar14->m_successCallback = param_2->m_successCallback;
-            pdVar14->m_failureCallback = param_2->m_failureCallback;
-            poVar5->data = pdVar14;
-            if ((int)(uint)uVar10 < 1) {
-              pdVar14->m_descriptors = param_2->m_outDescriptors;
-              if (pdVar14->m_descriptorCount != (int *)0x0) {
-                *pdVar14->m_descriptorCount = iVar8;
+            descTask->m_numFiles = (uint)uVar9;
+            descTask->m_fileIDs = searchFileIDs;
+            descTask->m_descriptors = descInfo->m_outDescriptors + lVar10;
+            descTask->m_descriptorCount = descInfo->m_outDescriptorCount + -lVar10;
+            descTask->m_cacheLoadedFileCount = iVar7;
+            descTask->m_successCallback = descInfo->m_successCallback;
+            descTask->m_failureCallback = descInfo->m_failureCallback;
+            task->data = descTask;
+            if ((int)(uint)uVar9 < 1) {
+              descTask->m_descriptors = descInfo->m_outDescriptors;
+              if (descTask->m_descriptorCount != (int *)0x0) {
+                *descTask->m_descriptorCount = iVar7;
               }
-              if (pdVar14->m_successCallback != (_func___cdecl_void_int *)0x0) {
-                (*pdVar14->m_successCallback)((int)poVar5->controllerIndex);
+              if (descTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+                (*descTask->m_successCallback)((int)task->controllerIndex);
               }
-              TaskManager_ClearTask(poVar5);
+              TaskManager_ClearTask(task);
             }
             else {
-              iVar4 = dwCSGetDescriptors(poVar5,pdVar14);
+              iVar4 = dwCSGetDescriptors(task,descTask);
               if (iVar4 != 0) {
                 return 1;
               }
-              TaskManager_ClearTask(poVar5);
+              TaskManager_ClearTask(task);
               Com_Printf(0xe,"Could not create task to fetch descriptors from DW.\n");
             }
           }
@@ -1526,77 +1531,77 @@ int __cdecl LiveStorage_CS_GetDescriptors(int param_1,contentServerGetDescriptor
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_GetDescriptorsComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_GetDescriptorsComplete(int tasknum)
 
 {
-  overlappedTask *poVar1;
-  int iVar2;
-  dwCSDescriptorsTask *pdVar3;
-  taskCompleteResults tVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  longlong lVar8;
+  overlappedTask *task;
+  int iVar1;
+  dwCSDescriptorsTask *descTask;
+  taskCompleteResults tVar2;
+  uint uVar3;
+  ulonglong uVar4;
+  longlong lVar5;
+  longlong lVar6;
   
-  poVar1 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + tasknum;
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x385,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 5) {
-    pdVar3 = storageTasks.tasks[param_1].data;
-    tVar4 = dwCSGetDescriptorsComplete(poVar1,pdVar3);
-    if (tVar4 == TASK_COMPLETE) {
-      uVar5 = bdRemoteTask::getNumResults(storageTasks.tasks[param_1].u.remoteTask.m_ptr);
-      iVar2 = pdVar3->m_cacheLoadedFileCount;
-      lVar7 = (longlong)iVar2 * 0x4d20;
-      pdVar3->m_descriptors = pdVar3->m_descriptors + -(longlong)iVar2;
-      if (pdVar3->m_descriptorCount != (int *)0x0) {
-        *pdVar3->m_descriptorCount = uVar5 + iVar2;
+  if (storageTasks.tasks[tasknum].type == 5) {
+    descTask = storageTasks.tasks[tasknum].data;
+    tVar2 = dwCSGetDescriptorsComplete(task,descTask);
+    if (tVar2 == TASK_COMPLETE) {
+      uVar3 = bdRemoteTask::getNumResults(storageTasks.tasks[tasknum].u.remoteTask.m_ptr);
+      iVar1 = descTask->m_cacheLoadedFileCount;
+      lVar5 = (longlong)iVar1 * 0x4d20;
+      descTask->m_descriptors = descTask->m_descriptors + -(longlong)iVar1;
+      if (descTask->m_descriptorCount != (int *)0x0) {
+        *descTask->m_descriptorCount = uVar3 + iVar1;
       }
-      if (iVar2 < (int)(uVar5 + iVar2)) {
-        uVar6 = (ulonglong)uVar5;
-        lVar8 = lVar7;
+      if (iVar1 < (int)(uVar3 + iVar1)) {
+        uVar4 = (ulonglong)uVar3;
+        lVar6 = lVar5;
         do {
           LiveStorage_CSCache_AddDescriptor
-                    (*(ulong64 *)(pdVar3->m_descriptors->m_ownerName + lVar7 + -0x20),
-                     (bdFileMetaData *)(pdVar3->m_descriptors->m_ownerName + lVar8 + -0x30));
-          lVar8 = lVar8 + 0x4d20;
-          lVar7 = lVar7 + 0x4d20;
-          uVar6 = uVar6 - 1;
-        } while (uVar6 != 0);
+                    (*(ulong64 *)(descTask->m_descriptors->m_ownerName + lVar5 + -0x20),
+                     (bdFileMetaData *)(descTask->m_descriptors->m_ownerName + lVar6 + -0x30));
+          lVar6 = lVar6 + 0x4d20;
+          lVar5 = lVar5 + 0x4d20;
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
       }
-      if (pdVar3->m_successCallback != (_func___cdecl_void_int *)0x0) {
-        (*pdVar3->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+      if (descTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+        (*descTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
       }
     }
     else {
-      if (tVar4 != TASK_ERROR) {
-        return tVar4;
+      if (tVar2 != TASK_ERROR) {
+        return tVar2;
       }
-      if (pdVar3->m_error == BD_CONTENTSTREAMING_FILE_NOT_AVAILABLE) {
-        iVar2 = pdVar3->m_cacheLoadedFileCount;
-        if (0 < iVar2) {
-          pdVar3->m_descriptors = pdVar3->m_descriptors + -(longlong)iVar2;
-          if (pdVar3->m_descriptorCount != (int *)0x0) {
-            *pdVar3->m_descriptorCount = iVar2;
+      if (descTask->m_error == BD_CONTENTSTREAMING_FILE_NOT_AVAILABLE) {
+        iVar1 = descTask->m_cacheLoadedFileCount;
+        if (0 < iVar1) {
+          descTask->m_descriptors = descTask->m_descriptors + -(longlong)iVar1;
+          if (descTask->m_descriptorCount != (int *)0x0) {
+            *descTask->m_descriptorCount = iVar1;
           }
-          if (pdVar3->m_successCallback != (_func___cdecl_void_int *)0x0) {
-            (*pdVar3->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+          if (descTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+            (*descTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
           }
-          TaskManager_ClearTask(poVar1);
+          TaskManager_ClearTask(task);
           return TASK_ERROR;
         }
       }
       Com_Printf(0xe,"Get descriptors task failed.\n");
-      if (pdVar3->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar3->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar3->m_error);
+      if (descTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*descTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,descTask->m_error);
       }
     }
-    TaskManager_ClearTask(poVar1);
-    return tVar4;
+    TaskManager_ClearTask(task);
+    return tVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -1611,16 +1616,16 @@ taskCompleteResults __cdecl LiveStorage_CS_GetDescriptorsComplete(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_Search(int param_1,contentServerSearchInfo *param_2)
+int __cdecl LiveStorage_CS_Search(int controllerIndex,contentServerSearchInfo *searchInfo)
 
 {
-  dwCSSearchTask *pdVar1;
-  bool bVar2;
-  int iVar3;
-  overlappedTask *poVar4;
-  char *pcVar5;
+  dwCSSearchTask *searchTask;
+  bool bVar1;
+  int iVar2;
+  overlappedTask *task;
+  char *fmt;
   
-  if (param_2 == (contentServerSearchInfo *)0x0) {
+  if (searchInfo == (contentServerSearchInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x3bb,ASSERT_TYPE_ASSERT,"(searchInfo)","%s");
@@ -1630,50 +1635,50 @@ int __cdecl LiveStorage_CS_Search(int param_1,contentServerSearchInfo *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x3bc,ASSERT_TYPE_ASSERT,"(g_CSSearchTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x3bd,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSSearchTask != (dwCSSearchTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
-    if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,6,param_1);
-      if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,6);
-        if (poVar4 == (overlappedTask *)0x0) {
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
+    if (bVar1) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,6,controllerIndex);
+      if (!bVar1) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,6);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for searching\n");
           return 0;
         }
-        pdVar1 = g_CSSearchTask + param_1;
-        pdVar1->m_tags = param_2->m_tags;
-        pdVar1->m_numTags = param_2->m_numTags;
-        pdVar1->m_startIndex = param_2->m_startIndex;
-        pdVar1->m_maxNumResults = param_2->m_maxFileIDs;
-        pdVar1->m_resultFileIDs = param_2->m_outFileIDs;
-        pdVar1->m_resultFileCount = param_2->m_outFileCount;
-        pdVar1->m_resultTotalFileCount = param_2->m_outTotalFileCount;
-        pdVar1->m_orderNewestFirst = param_2->m_orderNewestFirst;
-        pdVar1->m_successCallback = param_2->m_successCallback;
-        pdVar1->m_failureCallback = param_2->m_failureCallback;
-        poVar4->data = pdVar1;
-        iVar3 = dwCSSearch(poVar4,pdVar1);
-        if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
+        searchTask = g_CSSearchTask + controllerIndex;
+        searchTask->m_tags = searchInfo->m_tags;
+        searchTask->m_numTags = searchInfo->m_numTags;
+        searchTask->m_startIndex = searchInfo->m_startIndex;
+        searchTask->m_maxNumResults = searchInfo->m_maxFileIDs;
+        searchTask->m_resultFileIDs = searchInfo->m_outFileIDs;
+        searchTask->m_resultFileCount = searchInfo->m_outFileCount;
+        searchTask->m_resultTotalFileCount = searchInfo->m_outTotalFileCount;
+        searchTask->m_orderNewestFirst = searchInfo->m_orderNewestFirst;
+        searchTask->m_successCallback = searchInfo->m_successCallback;
+        searchTask->m_failureCallback = searchInfo->m_failureCallback;
+        task->data = searchTask;
+        iVar2 = dwCSSearch(task,searchTask);
+        if (iVar2 == 0) {
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Couldn\'t allocate search task\n");
           return 0;
         }
         return 1;
       }
-      pcVar5 = "Search task already in progress, earlying out (cont %i)\n";
+      fmt = "Search task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar5);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -1683,45 +1688,45 @@ int __cdecl LiveStorage_CS_Search(int param_1,contentServerSearchInfo *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_SearchComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_SearchComplete(int tasknum)
 
 {
-  dwCSSearchTask *pdVar1;
-  taskCompleteResults tVar2;
-  uint uVar3;
+  dwCSSearchTask *searchTask;
+  taskCompleteResults tVar1;
+  uint uVar2;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x3f9,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 6) {
-    pdVar1 = storageTasks.tasks[param_1].data;
-    tVar2 = dwCSSearchComplete(storageTasks.tasks + param_1,pdVar1);
-    if (tVar2 == TASK_COMPLETE) {
-      if (pdVar1->m_resultFileCount != (int *)0x0) {
-        uVar3 = bdRemoteTask::getNumResults(storageTasks.tasks[param_1].u.remoteTask.m_ptr);
-        *pdVar1->m_resultFileCount = uVar3;
+  if (storageTasks.tasks[tasknum].type == 6) {
+    searchTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSSearchComplete(storageTasks.tasks + tasknum,searchTask);
+    if (tVar1 == TASK_COMPLETE) {
+      if (searchTask->m_resultFileCount != (int *)0x0) {
+        uVar2 = bdRemoteTask::getNumResults(storageTasks.tasks[tasknum].u.remoteTask.m_ptr);
+        *searchTask->m_resultFileCount = uVar2;
       }
-      if (pdVar1->m_resultTotalFileCount != (int *)0x0) {
-        uVar3 = bdRemoteTask::getTotalNumResults(storageTasks.tasks[param_1].u.remoteTask.m_ptr);
-        *pdVar1->m_resultTotalFileCount = uVar3;
+      if (searchTask->m_resultTotalFileCount != (int *)0x0) {
+        uVar2 = bdRemoteTask::getTotalNumResults(storageTasks.tasks[tasknum].u.remoteTask.m_ptr);
+        *searchTask->m_resultTotalFileCount = uVar2;
       }
-      if (pdVar1->m_successCallback != (_func___cdecl_void_int *)0x0) {
-        (*pdVar1->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+      if (searchTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+        (*searchTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
       }
     }
     else {
-      if (tVar2 != TASK_ERROR) {
-        return tVar2;
+      if (tVar1 != TASK_ERROR) {
+        return tVar1;
       }
-      if (pdVar1->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar1->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar1->m_error);
+      if (searchTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*searchTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,searchTask->m_error);
       }
     }
-    TaskManager_ClearTask(storageTasks.tasks + param_1);
-    return tVar2;
+    TaskManager_ClearTask(storageTasks.tasks + tasknum);
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -1733,12 +1738,12 @@ taskCompleteResults __cdecl LiveStorage_CS_SearchComplete(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl LiveStorage_CS_ReadFileData(void *param_1,uint param_2,dwCSReadFileTask *param_3)
+uint __cdecl LiveStorage_CS_ReadFileData(void *data,uint dataSize,dwCSReadFileTask *fileTask)
 
 {
-  (*param_3->m_dataCallback)(param_1,param_2,param_3->m_bytesDownloaded,param_3->m_fileSize);
-  param_3->m_bytesDownloaded = param_3->m_bytesDownloaded + param_2;
-  return param_2;
+  (*fileTask->m_dataCallback)(data,dataSize,fileTask->m_bytesDownloaded,fileTask->m_fileSize);
+  fileTask->m_bytesDownloaded = fileTask->m_bytesDownloaded + dataSize;
+  return dataSize;
 }
 
 
@@ -1755,16 +1760,16 @@ uint __cdecl LiveStorage_CS_ReadFileData(void *param_1,uint param_2,dwCSReadFile
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_ReadFile(int param_1,contentServerReadFileInfo *param_2)
+int __cdecl LiveStorage_CS_ReadFile(int controllerIndex,contentServerReadFileInfo *readInfo)
 
 {
   bool bVar1;
   int iVar2;
-  overlappedTask *poVar3;
-  char *pcVar4;
-  dwCSReadFileTask *pdVar5;
+  overlappedTask *task;
+  char *fmt;
+  dwCSReadFileTask *readTask;
   
-  if (param_2 == (contentServerReadFileInfo *)0x0) {
+  if (readInfo == (contentServerReadFileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x420,ASSERT_TYPE_ASSERT,"(readInfo)","%s");
@@ -1774,7 +1779,7 @@ int __cdecl LiveStorage_CS_ReadFile(int param_1,contentServerReadFileInfo *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x421,ASSERT_TYPE_ASSERT,"(g_CSReadFileTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x422,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
@@ -1788,65 +1793,65 @@ int __cdecl LiveStorage_CS_ReadFile(int param_1,contentServerReadFileInfo *param
     atexit(`LiveStorage_CS_ReadFile'::__l2::_dynamic_atexit_destructor_for__downloadInterceptor__);
     _Init_thread_footer(&DAT_14cdc13d4);
   }
-  if ((*(byte *)(s_ContentServerState + param_1) & 4) != 0) {
+  if ((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) {
     if ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe) {
       return 0;
     }
     if (g_CSReadFileTask != (dwCSReadFileTask *)0x0) {
-      bVar1 = LiveStorage_CheckConnection(param_1);
+      bVar1 = LiveStorage_CheckConnection(controllerIndex);
       if (bVar1) {
-        bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,7,param_1);
+        bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,7,controllerIndex);
         if (!bVar1) {
-          poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,7);
-          if (poVar3 == (overlappedTask *)0x0) {
+          task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,7);
+          if (task == (overlappedTask *)0x0) {
             Com_Printf(0xe,"Couldn\'t allocate task for storage file reading\n");
             return 0;
           }
-          pdVar5 = g_CSReadFileTask + param_1;
-          pdVar5->m_fileID = param_2->m_fileID;
-          pdVar5->m_fileSize = param_2->m_fileSize;
-          pdVar5->m_bytesDownloaded = 0;
-          pdVar5->m_loadedFromCache = false;
-          pdVar5->m_cacheBuffer = param_2->m_cacheBuffer;
-          pdVar5->m_dataCallback = param_2->m_dataCallback;
-          pdVar5->m_failureCallback = param_2->m_failureCallback;
-          pdVar5->m_successCallback = param_2->m_successCallback;
-          poVar3->data = pdVar5;
-          if (param_2->m_isStreamed == false) {
-            pdVar5->m_buffer = param_2->m_buffer;
-            pdVar5->m_bufferSize = param_2->m_bufferSize;
-            pdVar5->m_downloadHandler = (bdDownloadInterceptor *)0x0;
+          readTask = g_CSReadFileTask + controllerIndex;
+          readTask->m_fileID = readInfo->m_fileID;
+          readTask->m_fileSize = readInfo->m_fileSize;
+          readTask->m_bytesDownloaded = 0;
+          readTask->m_loadedFromCache = false;
+          readTask->m_cacheBuffer = readInfo->m_cacheBuffer;
+          readTask->m_dataCallback = readInfo->m_dataCallback;
+          readTask->m_failureCallback = readInfo->m_failureCallback;
+          readTask->m_successCallback = readInfo->m_successCallback;
+          task->data = readTask;
+          if (readInfo->m_isStreamed == false) {
+            readTask->m_buffer = readInfo->m_buffer;
+            readTask->m_bufferSize = readInfo->m_bufferSize;
+            readTask->m_downloadHandler = (bdDownloadInterceptor *)0x0;
           }
           else {
             downloadInterceptor.callback = LiveStorage_CS_ReadFileData;
-            downloadInterceptor.task = pdVar5;
-            pdVar5->m_downloadHandler = (bdDownloadInterceptor *)&downloadInterceptor;
+            downloadInterceptor.task = readTask;
+            readTask->m_downloadHandler = (bdDownloadInterceptor *)&downloadInterceptor;
           }
-          if (((param_2->m_cacheBuffer == (void *)0x0) ||
-              (bVar1 = DCache_IsCached(DCACHE_TYPE_TEMPORARY,param_2->m_fileID,DCACHE_LOC_USER),
+          if (((readInfo->m_cacheBuffer == (void *)0x0) ||
+              (bVar1 = DCache_IsCached(DCACHE_TYPE_TEMPORARY,readInfo->m_fileID,DCACHE_LOC_USER),
               !bVar1)) ||
              (bVar1 = DCache_ReadFromCache
-                                (DCACHE_TYPE_TEMPORARY,param_2->m_fileID,DCACHE_LOC_USER,
-                                 param_2->m_fileSize,param_2->m_cacheBuffer), !bVar1)) {
-            iVar2 = dwCSReadFile(poVar3,pdVar5);
+                                (DCACHE_TYPE_TEMPORARY,readInfo->m_fileID,DCACHE_LOC_USER,
+                                 readInfo->m_fileSize,readInfo->m_cacheBuffer), !bVar1)) {
+            iVar2 = dwCSReadFile(task,readTask);
             if (iVar2 == 0) {
-              TaskManager_ClearTask(poVar3);
+              TaskManager_ClearTask(task);
               Com_Printf(0xe,"Could not create task to read file from DW.\n");
               return 0;
             }
           }
           else {
-            pdVar5->m_loadedFromCache = true;
-            pdVar5->m_bytesDownloaded = pdVar5->m_fileSize;
+            readTask->m_loadedFromCache = true;
+            readTask->m_bytesDownloaded = readTask->m_fileSize;
           }
           return 1;
         }
-        pcVar4 = "Read file task already in progress, earlying out (cont %i)\n";
+        fmt = "Read file task already in progress, earlying out (cont %i)\n";
       }
       else {
-        pcVar4 = "Not connected to live or Demonware(cont %i)\n";
+        fmt = "Not connected to live or Demonware(cont %i)\n";
       }
-      Com_Printf(0xe,pcVar4);
+      Com_Printf(0xe,fmt);
       return 0;
     }
     return 0;
@@ -1859,56 +1864,56 @@ int __cdecl LiveStorage_CS_ReadFile(int param_1,contentServerReadFileInfo *param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_ReadFileComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_ReadFileComplete(int tasknum)
 
 {
-  overlappedTask *poVar1;
-  dwCSReadFileTask *pdVar2;
-  taskCompleteResults tVar3;
-  int iVar4;
+  overlappedTask *task;
+  dwCSReadFileTask *readTask;
+  taskCompleteResults tVar1;
+  int iVar2;
   
-  poVar1 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + tasknum;
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x474,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 7) {
-    pdVar2 = storageTasks.tasks[param_1].data;
-    if (pdVar2->m_loadedFromCache != false) {
-      if (pdVar2->m_successCallback != (_func___cdecl_void_int_dwCSReadFileTask_ptr *)0x0) {
-        (*pdVar2->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar2);
+  if (storageTasks.tasks[tasknum].type == 7) {
+    readTask = storageTasks.tasks[tasknum].data;
+    if (readTask->m_loadedFromCache != false) {
+      if (readTask->m_successCallback != (_func___cdecl_void_int_dwCSReadFileTask_ptr *)0x0) {
+        (*readTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex,readTask);
       }
-      TaskManager_ClearTask(poVar1);
+      TaskManager_ClearTask(task);
       return TASK_COMPLETE;
     }
-    tVar3 = dwCSReadFileComplete(poVar1,pdVar2);
-    if (tVar3 == TASK_COMPLETE) {
-      iVar4 = dwCSGetLastHTTPError((uint)storageTasks.tasks[param_1].controllerIndex);
-      if ((iVar4 == 0) || (iVar4 - 200U < 100)) {
-        if (pdVar2->m_cacheBuffer != (uchar *)0x0) {
-          DCache_WriteToCache(DCACHE_TYPE_TEMPORARY,pdVar2->m_fileID,DCACHE_LOC_USER,-1,(char *)0x0,
-                              0,0,(pdVar2->m_descriptor).m_createTime,
-                              (pdVar2->m_descriptor).m_modifedTime,false,pdVar2->m_fileSize,
-                              pdVar2->m_cacheBuffer);
+    tVar1 = dwCSReadFileComplete(task,readTask);
+    if (tVar1 == TASK_COMPLETE) {
+      iVar2 = dwCSGetLastHTTPError((uint)storageTasks.tasks[tasknum].controllerIndex);
+      if ((iVar2 == 0) || (iVar2 - 200U < 100)) {
+        if (readTask->m_cacheBuffer != (uchar *)0x0) {
+          DCache_WriteToCache(DCACHE_TYPE_TEMPORARY,readTask->m_fileID,DCACHE_LOC_USER,-1,
+                              (char *)0x0,0,0,(readTask->m_descriptor).m_createTime,
+                              (readTask->m_descriptor).m_modifedTime,false,readTask->m_fileSize,
+                              readTask->m_cacheBuffer);
         }
-        if (pdVar2->m_successCallback != (_func___cdecl_void_int_dwCSReadFileTask_ptr *)0x0) {
-          (*pdVar2->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar2);
+        if (readTask->m_successCallback != (_func___cdecl_void_int_dwCSReadFileTask_ptr *)0x0) {
+          (*readTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex,readTask);
         }
-        TaskManager_ClearTask(poVar1);
+        TaskManager_ClearTask(task);
         return TASK_COMPLETE;
       }
     }
-    else if (tVar3 != TASK_ERROR) {
-      return tVar3;
+    else if (tVar1 != TASK_ERROR) {
+      return tVar1;
     }
-    if (pdVar2->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-      (*pdVar2->m_failureCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar2->m_error)
-      ;
+    if (readTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+      (*readTask->m_failureCallback)
+                ((int)storageTasks.tasks[tasknum].controllerIndex,readTask->m_error);
     }
-    TaskManager_ClearTask(poVar1);
+    TaskManager_ClearTask(task);
     Com_Printf(0xe,"Read from DW task failed. Error = %d\n");
-    return tVar3;
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -1923,16 +1928,16 @@ taskCompleteResults __cdecl LiveStorage_CS_ReadFileComplete(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_RemoveFile(int param_1,contentServerRemoveFileInfo *param_2)
+int __cdecl LiveStorage_CS_RemoveFile(int controllerIndex,contentServerRemoveFileInfo *fileInfo)
 
 {
-  dwCSRemoveFileTask *pdVar1;
-  bool bVar2;
-  int iVar3;
-  overlappedTask *poVar4;
-  char *pcVar5;
+  dwCSRemoveFileTask *fsTask;
+  bool bVar1;
+  int iVar2;
+  overlappedTask *task;
+  char *fmt;
   
-  if (param_2 == (contentServerRemoveFileInfo *)0x0) {
+  if (fileInfo == (contentServerRemoveFileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x4ba,ASSERT_TYPE_ASSERT,"(fileInfo)","%s");
@@ -1942,43 +1947,43 @@ int __cdecl LiveStorage_CS_RemoveFile(int param_1,contentServerRemoveFileInfo *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x4bb,ASSERT_TYPE_ASSERT,"(g_CSRemoveFileTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x4bc,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSRemoveFileTask != (dwCSRemoveFileTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
-    if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,8,param_1);
-      if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,8);
-        if (poVar4 == (overlappedTask *)0x0) {
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
+    if (bVar1) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,8,controllerIndex);
+      if (!bVar1) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,8);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for storage file listing\n");
           return 0;
         }
-        pdVar1 = g_CSRemoveFileTask + param_1;
-        pdVar1->m_fileSlot = param_2->m_fileSlot;
-        pdVar1->m_successCallback = param_2->m_successCallback;
-        pdVar1->m_failureCallback = param_2->m_failureCallback;
-        poVar4->data = pdVar1;
-        iVar3 = dwCSRemoveFile(poVar4,pdVar1);
-        if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
+        fsTask = g_CSRemoveFileTask + controllerIndex;
+        fsTask->m_fileSlot = fileInfo->m_fileSlot;
+        fsTask->m_successCallback = fileInfo->m_successCallback;
+        fsTask->m_failureCallback = fileInfo->m_failureCallback;
+        task->data = fsTask;
+        iVar2 = dwCSRemoveFile(task,fsTask);
+        if (iVar2 == 0) {
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Could not create task to delete file from DW.\n");
           return 0;
         }
         return 1;
       }
-      pcVar5 = "Remove file task already in progress, earlying out (cont %i)\n";
+      fmt = "Remove file task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar5);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -1988,37 +1993,37 @@ int __cdecl LiveStorage_CS_RemoveFile(int param_1,contentServerRemoveFileInfo *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_RemoveFileComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_RemoveFileComplete(int tasknum)
 
 {
-  dwCSRemoveFileTask *pdVar1;
-  taskCompleteResults tVar2;
+  dwCSRemoveFileTask *fsTask;
+  taskCompleteResults tVar1;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x4f2,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 8) {
-    pdVar1 = storageTasks.tasks[param_1].data;
-    tVar2 = dwCSRemoveFileComplete(storageTasks.tasks + param_1,pdVar1);
-    if (tVar2 == TASK_COMPLETE) {
-      LiveStorage_CS_RefreshPrivateData((uint)storageTasks.tasks[param_1].controllerIndex);
-      if (pdVar1->m_successCallback != (_func___cdecl_void_int *)0x0) {
-        (*pdVar1->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+  if (storageTasks.tasks[tasknum].type == 8) {
+    fsTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSRemoveFileComplete(storageTasks.tasks + tasknum,fsTask);
+    if (tVar1 == TASK_COMPLETE) {
+      LiveStorage_CS_RefreshPrivateData((uint)storageTasks.tasks[tasknum].controllerIndex);
+      if (fsTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+        (*fsTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
       }
     }
     else {
-      if (tVar2 != TASK_ERROR) {
-        return tVar2;
+      if (tVar1 != TASK_ERROR) {
+        return tVar1;
       }
-      if (pdVar1->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar1->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar1->m_error);
+      if (fsTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*fsTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,fsTask->m_error);
       }
     }
-    TaskManager_ClearTask(storageTasks.tasks + param_1);
-    return tVar2;
+    TaskManager_ClearTask(storageTasks.tasks + tasknum);
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -2031,24 +2036,25 @@ taskCompleteResults __cdecl LiveStorage_CS_RemoveFileComplete(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-LiveStorage_CS_WriteFileData(void *param_1,uint param_2,uint param_3,dwCSWriteFileTask *param_4)
+LiveStorage_CS_WriteFileData
+          (void *data,uint dataSize,uint bytesUploaded,dwCSWriteFileTask *fileTask)
 
 {
   uint uVar1;
   
-  if (param_4 == (dwCSWriteFileTask *)0x0) {
+  if (fileTask == (dwCSWriteFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x510,ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_4->m_dataCallback == (_func___cdecl_uint_void_ptr_uint_uint *)0x0) {
+  if (fileTask->m_dataCallback == (_func___cdecl_uint_void_ptr_uint_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x511,ASSERT_TYPE_ASSERT,"(fileTask->m_dataCallback)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001413b9dc6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*param_4->m_dataCallback)(param_1,param_2,param_3);
+  uVar1 = (*fileTask->m_dataCallback)(data,dataSize,bytesUploaded);
   return uVar1;
 }
 
@@ -2066,17 +2072,17 @@ LiveStorage_CS_WriteFileData(void *param_1,uint param_2,uint param_3,dwCSWriteFi
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_WriteFile(int param_1,contentServerWriteFileInfo *param_2)
+int __cdecl LiveStorage_CS_WriteFile(int controllerIndex,contentServerWriteFileInfo *writeInfo)
 
 {
   _func___cdecl_uint_void_ptr_uint_uint *p_Var1;
   bool bVar2;
   int iVar3;
-  overlappedTask *poVar4;
-  char *pcVar5;
-  dwCSWriteFileTask *pdVar6;
+  overlappedTask *task;
+  char *fmt;
+  dwCSWriteFileTask *writeTask;
   
-  if (param_2 == (contentServerWriteFileInfo *)0x0) {
+  if (writeInfo == (contentServerWriteFileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x518,ASSERT_TYPE_ASSERT,"(writeInfo)","%s");
@@ -2086,7 +2092,7 @@ int __cdecl LiveStorage_CS_WriteFile(int param_1,contentServerWriteFileInfo *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x519,ASSERT_TYPE_ASSERT,"(g_CSWriteFileTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x51a,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
@@ -2100,55 +2106,55 @@ int __cdecl LiveStorage_CS_WriteFile(int param_1,contentServerWriteFileInfo *par
     atexit(`LiveStorage_CS_WriteFile'::__l2::_dynamic_atexit_destructor_for__uploadInterceptor__);
     _Init_thread_footer(&DAT_14cdc13f4);
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSWriteFileTask != (dwCSWriteFileTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
+    bVar2 = LiveStorage_CheckConnection(controllerIndex);
     if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,9,param_1);
+      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,9,controllerIndex);
       if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,9);
-        if (poVar4 == (overlappedTask *)0x0) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,9);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for storage file writing\n");
           return 0;
         }
-        pdVar6 = g_CSWriteFileTask + param_1;
-        pdVar6->m_fileSlot = param_2->m_fileSlot;
-        pdVar6->m_fileData = param_2->m_fileData;
-        pdVar6->m_fileSize = param_2->m_fileSize;
-        pdVar6->m_fileName = param_2->m_fileName;
-        pdVar6->m_category = param_2->m_category;
-        pdVar6->m_thumbData = param_2->m_thumbData;
-        pdVar6->m_thumbDataSize = param_2->m_thumbDataSize;
-        pdVar6->m_numTags = param_2->m_numTags;
-        pdVar6->m_tags = param_2->m_tags;
-        pdVar6->m_successCallback = param_2->m_successCallback;
-        pdVar6->m_failureCallback = param_2->m_failureCallback;
+        writeTask = g_CSWriteFileTask + controllerIndex;
+        writeTask->m_fileSlot = writeInfo->m_fileSlot;
+        writeTask->m_fileData = writeInfo->m_fileData;
+        writeTask->m_fileSize = writeInfo->m_fileSize;
+        writeTask->m_fileName = writeInfo->m_fileName;
+        writeTask->m_category = writeInfo->m_category;
+        writeTask->m_thumbData = writeInfo->m_thumbData;
+        writeTask->m_thumbDataSize = writeInfo->m_thumbDataSize;
+        writeTask->m_numTags = writeInfo->m_numTags;
+        writeTask->m_tags = writeInfo->m_tags;
+        writeTask->m_successCallback = writeInfo->m_successCallback;
+        writeTask->m_failureCallback = writeInfo->m_failureCallback;
         uploadInterceptor.callback = LiveStorage_CS_WriteFileData;
-        p_Var1 = param_2->m_dataCallback;
-        uploadInterceptor.task = pdVar6;
+        p_Var1 = writeInfo->m_dataCallback;
+        uploadInterceptor.task = writeTask;
         if (p_Var1 == (_func___cdecl_uint_void_ptr_uint_uint *)0x0) {
-          pdVar6->m_uploadHandler = (bdUploadInterceptor *)0x0;
+          writeTask->m_uploadHandler = (bdUploadInterceptor *)0x0;
         }
         else {
-          pdVar6->m_uploadHandler = (bdUploadInterceptor *)&uploadInterceptor;
+          writeTask->m_uploadHandler = (bdUploadInterceptor *)&uploadInterceptor;
         }
-        pdVar6->m_dataCallback = p_Var1;
-        poVar4->data = pdVar6;
-        iVar3 = dwCSWriteFile(poVar4,pdVar6);
+        writeTask->m_dataCallback = p_Var1;
+        task->data = writeTask;
+        iVar3 = dwCSWriteFile(task,writeTask);
         if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Could not create task to write file to DW.\n");
           return 0;
         }
         return 1;
       }
-      pcVar5 = "Write file task already in progress, earlying out (cont %i)\n";
+      fmt = "Write file task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar5);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -2158,45 +2164,45 @@ int __cdecl LiveStorage_CS_WriteFile(int param_1,contentServerWriteFileInfo *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_WriteFileComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_WriteFileComplete(int tasknum)
 
 {
-  overlappedTask *poVar1;
-  dwCSWriteFileTask *pdVar2;
-  taskCompleteResults tVar3;
-  int iVar4;
+  overlappedTask *task;
+  dwCSWriteFileTask *writeTask;
+  taskCompleteResults tVar1;
+  int iVar2;
   
-  poVar1 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + tasknum;
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x568,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 9) {
-    pdVar2 = storageTasks.tasks[param_1].data;
-    tVar3 = dwCSWriteFileComplete(poVar1,pdVar2);
-    if (tVar3 == TASK_COMPLETE) {
-      iVar4 = dwCSGetLastHTTPError((uint)storageTasks.tasks[param_1].controllerIndex);
-      if ((iVar4 == 0) || (iVar4 - 200U < 100)) {
-        if (pdVar2->m_successCallback != (_func___cdecl_void_int_ulong64 *)0x0) {
-          (*pdVar2->m_successCallback)
-                    ((int)storageTasks.tasks[param_1].controllerIndex,(pdVar2->m_outFileID).m_fileID
-                    );
+  if (storageTasks.tasks[tasknum].type == 9) {
+    writeTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSWriteFileComplete(task,writeTask);
+    if (tVar1 == TASK_COMPLETE) {
+      iVar2 = dwCSGetLastHTTPError((uint)storageTasks.tasks[tasknum].controllerIndex);
+      if ((iVar2 == 0) || (iVar2 - 200U < 100)) {
+        if (writeTask->m_successCallback != (_func___cdecl_void_int_ulong64 *)0x0) {
+          (*writeTask->m_successCallback)
+                    ((int)storageTasks.tasks[tasknum].controllerIndex,
+                     (writeTask->m_outFileID).m_fileID);
         }
-        TaskManager_ClearTask(poVar1);
+        TaskManager_ClearTask(task);
         return TASK_COMPLETE;
       }
     }
-    else if (tVar3 != TASK_ERROR) {
-      return tVar3;
+    else if (tVar1 != TASK_ERROR) {
+      return tVar1;
     }
-    if (pdVar2->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-      (*pdVar2->m_failureCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar2->m_error)
-      ;
+    if (writeTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+      (*writeTask->m_failureCallback)
+                ((int)storageTasks.tasks[tasknum].controllerIndex,writeTask->m_error);
     }
-    TaskManager_ClearTask(poVar1);
+    TaskManager_ClearTask(task);
     Com_Printf(0xe,"Write to DW task failed.\n");
-    return tVar3;
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -2211,16 +2217,16 @@ taskCompleteResults __cdecl LiveStorage_CS_WriteFileComplete(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LiveStorage_CS_SetTags(int param_1,contentServerSetTagsInfo *param_2)
+int __cdecl LiveStorage_CS_SetTags(int controllerIndex,contentServerSetTagsInfo *setTagsInfo)
 
 {
-  dwCSTagTask *pdVar1;
-  bool bVar2;
-  int iVar3;
-  overlappedTask *poVar4;
-  char *pcVar5;
+  dwCSTagTask *tagTask;
+  bool bVar1;
+  int iVar2;
+  overlappedTask *task;
+  char *fmt;
   
-  if (param_2 == (contentServerSetTagsInfo *)0x0) {
+  if (setTagsInfo == (contentServerSetTagsInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x592,ASSERT_TYPE_ASSERT,"(setTagsInfo)","%s");
@@ -2230,45 +2236,45 @@ int __cdecl LiveStorage_CS_SetTags(int param_1,contentServerSetTagsInfo *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x593,ASSERT_TYPE_ASSERT,"(g_CSSetTagTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x594,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSSetTagTask != (dwCSTagTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
-    if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,10,param_1);
-      if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,10);
-        if (poVar4 == (overlappedTask *)0x0) {
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
+    if (bVar1) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,10,controllerIndex);
+      if (!bVar1) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,10);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for setting tags.\n");
           return 0;
         }
-        pdVar1 = g_CSSetTagTask + param_1;
-        pdVar1->m_entityID = param_2->m_entityID;
-        pdVar1->m_numTags = param_2->m_numTags;
-        pdVar1->m_tags = param_2->m_tags;
-        pdVar1->m_successCallback = param_2->m_successCallback;
-        pdVar1->m_failureCallback = param_2->m_failureCallback;
-        poVar4->data = pdVar1;
-        iVar3 = dwCSSetTags(poVar4,pdVar1);
-        if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
+        tagTask = g_CSSetTagTask + controllerIndex;
+        tagTask->m_entityID = setTagsInfo->m_entityID;
+        tagTask->m_numTags = setTagsInfo->m_numTags;
+        tagTask->m_tags = setTagsInfo->m_tags;
+        tagTask->m_successCallback = setTagsInfo->m_successCallback;
+        tagTask->m_failureCallback = setTagsInfo->m_failureCallback;
+        task->data = tagTask;
+        iVar2 = dwCSSetTags(task,tagTask);
+        if (iVar2 == 0) {
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Could not create task for setting tags.\n");
           return 0;
         }
         return 1;
       }
-      pcVar5 = "Set tag task already in progress, earlying out (cont %i)\n";
+      fmt = "Set tag task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar5);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -2278,37 +2284,37 @@ int __cdecl LiveStorage_CS_SetTags(int param_1,contentServerSetTagsInfo *param_2
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_SetTagsComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_SetTagsComplete(int tasknum)
 
 {
-  dwCSTagTask *pdVar1;
-  taskCompleteResults tVar2;
+  dwCSTagTask *tagTask;
+  taskCompleteResults tVar1;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x5cc,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 10) {
-    pdVar1 = storageTasks.tasks[param_1].data;
-    tVar2 = dwCSSetTagsComplete(storageTasks.tasks + param_1,pdVar1);
-    if (tVar2 == TASK_COMPLETE) {
-      LiveStorage_CS_RefreshPrivateData((uint)storageTasks.tasks[param_1].controllerIndex);
-      if (pdVar1->m_successCallback != (_func___cdecl_void_int *)0x0) {
-        (*pdVar1->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+  if (storageTasks.tasks[tasknum].type == 10) {
+    tagTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSSetTagsComplete(storageTasks.tasks + tasknum,tagTask);
+    if (tVar1 == TASK_COMPLETE) {
+      LiveStorage_CS_RefreshPrivateData((uint)storageTasks.tasks[tasknum].controllerIndex);
+      if (tagTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+        (*tagTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
       }
     }
     else {
-      if (tVar2 != TASK_ERROR) {
-        return tVar2;
+      if (tVar1 != TASK_ERROR) {
+        return tVar1;
       }
-      if (pdVar1->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar1->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar1->m_error);
+      if (tagTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*tagTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,tagTask->m_error);
       }
     }
-    TaskManager_ClearTask(storageTasks.tasks + param_1);
-    return tVar2;
+    TaskManager_ClearTask(storageTasks.tasks + tasknum);
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -2324,16 +2330,16 @@ taskCompleteResults __cdecl LiveStorage_CS_SetTagsComplete(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-LiveStorage_CS_CopyFromOtherUser(int param_1,contentServerCopyFromOtherUserInfo *param_2)
+LiveStorage_CS_CopyFromOtherUser(int controllerIndex,contentServerCopyFromOtherUserInfo *copyInfo)
 
 {
   bool bVar1;
   int iVar2;
-  overlappedTask *poVar3;
-  char *pcVar4;
-  dwCSCopyFileTask *pdVar5;
+  overlappedTask *task;
+  char *fmt;
+  dwCSCopyFileTask *copyTask;
   
-  if (param_2 == (contentServerCopyFromOtherUserInfo *)0x0) {
+  if (copyInfo == (contentServerCopyFromOtherUserInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x5ea,ASSERT_TYPE_ASSERT,"(copyInfo)","%s");
@@ -2343,51 +2349,51 @@ LiveStorage_CS_CopyFromOtherUser(int param_1,contentServerCopyFromOtherUserInfo 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x5eb,ASSERT_TYPE_ASSERT,"(g_CSCopyFileTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x5ec,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSCopyFileTask != (dwCSCopyFileTask *)0x0)) {
-    bVar1 = LiveStorage_CheckConnection(param_1);
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
     if (bVar1) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xb,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xb,controllerIndex);
       if (!bVar1) {
-        poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,0xb);
-        if (poVar3 == (overlappedTask *)0x0) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,0xb);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for setting tags.\n");
           return 0;
         }
-        pdVar5 = g_CSCopyFileTask + param_1;
-        pdVar5->m_category = param_2->m_category;
-        pdVar5->m_userFileID = param_2->m_userFileID;
-        pdVar5->m_fileName = param_2->m_fileName;
-        pdVar5->m_fileSlot = param_2->m_fileSlot;
-        pdVar5->m_metaData = param_2->m_metaData;
-        pdVar5->m_metaDataSize = param_2->m_metaDataSize;
-        pdVar5->m_numTags = param_2->m_numTags;
-        pdVar5->m_tags = param_2->m_tags;
-        pdVar5->m_outFileID = param_2->m_outFileID;
-        pdVar5->m_successCallback = param_2->m_successCallback;
-        pdVar5->m_failureCallback = param_2->m_failureCallback;
-        poVar3->data = pdVar5;
-        iVar2 = dwCSCopyFromUserStorage(poVar3,pdVar5);
+        copyTask = g_CSCopyFileTask + controllerIndex;
+        copyTask->m_category = copyInfo->m_category;
+        copyTask->m_userFileID = copyInfo->m_userFileID;
+        copyTask->m_fileName = copyInfo->m_fileName;
+        copyTask->m_fileSlot = copyInfo->m_fileSlot;
+        copyTask->m_metaData = copyInfo->m_metaData;
+        copyTask->m_metaDataSize = copyInfo->m_metaDataSize;
+        copyTask->m_numTags = copyInfo->m_numTags;
+        copyTask->m_tags = copyInfo->m_tags;
+        copyTask->m_outFileID = copyInfo->m_outFileID;
+        copyTask->m_successCallback = copyInfo->m_successCallback;
+        copyTask->m_failureCallback = copyInfo->m_failureCallback;
+        task->data = copyTask;
+        iVar2 = dwCSCopyFromUserStorage(task,copyTask);
         if (iVar2 == 0) {
-          TaskManager_ClearTask(poVar3);
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Could not create task for copying another user\'s file.\n");
           return 0;
         }
         return 1;
       }
-      pcVar4 = "Set copy other user file already in progress, earlying out (cont %i)\n";
+      fmt = "Set copy other user file already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar4 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar4);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -2397,36 +2403,36 @@ LiveStorage_CS_CopyFromOtherUser(int param_1,contentServerCopyFromOtherUserInfo 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_CopyFromOtherUserComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_CopyFromOtherUserComplete(int tasknum)
 
 {
-  dwCSCopyFileTask *pdVar1;
-  taskCompleteResults tVar2;
+  dwCSCopyFileTask *copyTask;
+  taskCompleteResults tVar1;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x62a,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 0xb) {
-    pdVar1 = storageTasks.tasks[param_1].data;
-    tVar2 = dwCSCopyFromUserStorageComplete(storageTasks.tasks + param_1,pdVar1);
-    if (tVar2 == TASK_COMPLETE) {
-      if (pdVar1->m_successCallback != (_func___cdecl_void_int *)0x0) {
-        (*pdVar1->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+  if (storageTasks.tasks[tasknum].type == 0xb) {
+    copyTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSCopyFromUserStorageComplete(storageTasks.tasks + tasknum,copyTask);
+    if (tVar1 == TASK_COMPLETE) {
+      if (copyTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+        (*copyTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
       }
     }
     else {
-      if (tVar2 != TASK_ERROR) {
-        return tVar2;
+      if (tVar1 != TASK_ERROR) {
+        return tVar1;
       }
-      if (pdVar1->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar1->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar1->m_error);
+      if (copyTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*copyTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,copyTask->m_error);
       }
     }
-    TaskManager_ClearTask(storageTasks.tasks + param_1);
-    return tVar2;
+    TaskManager_ClearTask(storageTasks.tasks + tasknum);
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -2442,16 +2448,17 @@ taskCompleteResults __cdecl LiveStorage_CS_CopyFromOtherUserComplete(int param_1
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-LiveStorage_CS_UploadSummaryMetadata(int param_1,contentServerUploadSummaryInfo *param_2)
+LiveStorage_CS_UploadSummaryMetadata
+          (int controllerIndex,contentServerUploadSummaryInfo *summaryInfo)
 
 {
-  dwCSUploadSummaryTask *pdVar1;
-  bool bVar2;
-  int iVar3;
-  overlappedTask *poVar4;
-  char *pcVar5;
+  dwCSUploadSummaryTask *summaryTask;
+  bool bVar1;
+  int iVar2;
+  overlappedTask *task;
+  char *fmt;
   
-  if (param_2 == (contentServerUploadSummaryInfo *)0x0) {
+  if (summaryInfo == (contentServerUploadSummaryInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x645,ASSERT_TYPE_ASSERT,"(summaryInfo)","%s");
@@ -2461,49 +2468,49 @@ LiveStorage_CS_UploadSummaryMetadata(int param_1,contentServerUploadSummaryInfo 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x646,ASSERT_TYPE_ASSERT,"(g_CSUploadSummaryTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x647,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSUploadSummaryTask != (dwCSUploadSummaryTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
-    if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,0xc,param_1);
-      if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,0xc);
-        if (poVar4 == (overlappedTask *)0x0) {
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
+    if (bVar1) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xc,controllerIndex);
+      if (!bVar1) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,0xc);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for setting tags.\n");
           return 0;
         }
-        pdVar1 = g_CSUploadSummaryTask + param_1;
-        pdVar1->m_fileID = param_2->m_fileID;
-        pdVar1->m_metaData = param_2->m_metaData;
-        pdVar1->m_metaDataSize = param_2->m_metaDataSize;
-        pdVar1->m_numTags = param_2->m_numTags;
-        pdVar1->m_tags = param_2->m_tags;
-        pdVar1->m_summaryData = param_2->m_summaryData;
-        pdVar1->m_summaryDataSize = param_2->m_summaryDataSize;
-        pdVar1->m_successCallback = param_2->m_successCallback;
-        pdVar1->m_failureCallback = param_2->m_failureCallback;
-        poVar4->data = pdVar1;
-        iVar3 = dwCSUploadSummaryMetaData(poVar4,pdVar1);
-        if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
+        summaryTask = g_CSUploadSummaryTask + controllerIndex;
+        summaryTask->m_fileID = summaryInfo->m_fileID;
+        summaryTask->m_metaData = summaryInfo->m_metaData;
+        summaryTask->m_metaDataSize = summaryInfo->m_metaDataSize;
+        summaryTask->m_numTags = summaryInfo->m_numTags;
+        summaryTask->m_tags = summaryInfo->m_tags;
+        summaryTask->m_summaryData = summaryInfo->m_summaryData;
+        summaryTask->m_summaryDataSize = summaryInfo->m_summaryDataSize;
+        summaryTask->m_successCallback = summaryInfo->m_successCallback;
+        summaryTask->m_failureCallback = summaryInfo->m_failureCallback;
+        task->data = summaryTask;
+        iVar2 = dwCSUploadSummaryMetaData(task,summaryTask);
+        if (iVar2 == 0) {
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Could not create task for uploading summary metadata.\n");
           return 0;
         }
         return 1;
       }
-      pcVar5 = "Set tag task already in progress, earlying out (cont %i)\n";
+      fmt = "Set tag task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar5);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -2513,36 +2520,36 @@ LiveStorage_CS_UploadSummaryMetadata(int param_1,contentServerUploadSummaryInfo 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_UploadSummaryMetadataComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_UploadSummaryMetadataComplete(int tasknum)
 
 {
-  dwCSUploadSummaryTask *pdVar1;
-  taskCompleteResults tVar2;
+  dwCSUploadSummaryTask *summaryTask;
+  taskCompleteResults tVar1;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x684,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 0xc) {
-    pdVar1 = storageTasks.tasks[param_1].data;
-    tVar2 = dwCSUploadSummaryMetaDataComplete(storageTasks.tasks + param_1,pdVar1);
-    if (tVar2 == TASK_COMPLETE) {
-      if (pdVar1->m_successCallback != (_func___cdecl_void_int *)0x0) {
-        (*pdVar1->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex);
+  if (storageTasks.tasks[tasknum].type == 0xc) {
+    summaryTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSUploadSummaryMetaDataComplete(storageTasks.tasks + tasknum,summaryTask);
+    if (tVar1 == TASK_COMPLETE) {
+      if (summaryTask->m_successCallback != (_func___cdecl_void_int *)0x0) {
+        (*summaryTask->m_successCallback)((int)storageTasks.tasks[tasknum].controllerIndex);
       }
     }
     else {
-      if (tVar2 != TASK_ERROR) {
-        return tVar2;
+      if (tVar1 != TASK_ERROR) {
+        return tVar1;
       }
-      if (pdVar1->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar1->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar1->m_error);
+      if (summaryTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*summaryTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,summaryTask->m_error);
       }
     }
-    TaskManager_ClearTask(storageTasks.tasks + param_1);
-    return tVar2;
+    TaskManager_ClearTask(storageTasks.tasks + tasknum);
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -2558,16 +2565,17 @@ taskCompleteResults __cdecl LiveStorage_CS_UploadSummaryMetadataComplete(int par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-LiveStorage_CS_DownloadSummaryData(int param_1,contentServerDownloadSummaryInfo *param_2)
+LiveStorage_CS_DownloadSummaryData
+          (int controllerIndex,contentServerDownloadSummaryInfo *summaryInfo)
 
 {
-  dwCSDownloadSummaryTask *pdVar1;
-  bool bVar2;
-  int iVar3;
-  overlappedTask *poVar4;
-  char *pcVar5;
+  dwCSDownloadSummaryTask *summaryTask;
+  bool bVar1;
+  int iVar2;
+  overlappedTask *task;
+  char *fmt;
   
-  if (param_2 == (contentServerDownloadSummaryInfo *)0x0) {
+  if (summaryInfo == (contentServerDownloadSummaryInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x69e,ASSERT_TYPE_ASSERT,"(summaryInfo)","%s");
@@ -2577,45 +2585,45 @@ LiveStorage_CS_DownloadSummaryData(int param_1,contentServerDownloadSummaryInfo 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x69f,ASSERT_TYPE_ASSERT,"(g_CSDownloadSummaryTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x6a0,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSDownloadSummaryTask != (dwCSDownloadSummaryTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
-    if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,0xd,param_1);
-      if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,0xd);
-        if (poVar4 == (overlappedTask *)0x0) {
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
+    if (bVar1) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xd,controllerIndex);
+      if (!bVar1) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,0xd);
+        if (task == (overlappedTask *)0x0) {
           Com_Printf(0xe,"Couldn\'t allocate task for setting tags.\n");
           return 0;
         }
-        pdVar1 = g_CSDownloadSummaryTask + param_1;
-        pdVar1->m_fileID = param_2->m_fileID;
-        pdVar1->m_summaryData = param_2->m_summaryData;
-        pdVar1->m_summaryDataSize = param_2->m_summaryDataSize;
-        pdVar1->m_successCallback = param_2->m_successCallback;
-        pdVar1->m_failureCallback = param_2->m_failureCallback;
-        poVar4->data = pdVar1;
-        iVar3 = dwCSDownloadSummaryData(poVar4,pdVar1);
-        if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
+        summaryTask = g_CSDownloadSummaryTask + controllerIndex;
+        summaryTask->m_fileID = summaryInfo->m_fileID;
+        summaryTask->m_summaryData = summaryInfo->m_summaryData;
+        summaryTask->m_summaryDataSize = summaryInfo->m_summaryDataSize;
+        summaryTask->m_successCallback = summaryInfo->m_successCallback;
+        summaryTask->m_failureCallback = summaryInfo->m_failureCallback;
+        task->data = summaryTask;
+        iVar2 = dwCSDownloadSummaryData(task,summaryTask);
+        if (iVar2 == 0) {
+          TaskManager_ClearTask(task);
           Com_Printf(0xe,"Could not create task for downloading summary data.\n");
           return 0;
         }
         return 1;
       }
-      pcVar5 = "Set tag task already in progress, earlying out (cont %i)\n";
+      fmt = "Set tag task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar5);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -2625,36 +2633,38 @@ LiveStorage_CS_DownloadSummaryData(int param_1,contentServerDownloadSummaryInfo 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_DownloadSummaryDataComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_DownloadSummaryDataComplete(int tasknum)
 
 {
-  dwCSDownloadSummaryTask *pdVar1;
-  taskCompleteResults tVar2;
+  dwCSDownloadSummaryTask *summaryTask;
+  taskCompleteResults tVar1;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x6d9,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 0xd) {
-    pdVar1 = storageTasks.tasks[param_1].data;
-    tVar2 = dwCSDownloadSummaryComplete(storageTasks.tasks + param_1,pdVar1);
-    if (tVar2 == TASK_COMPLETE) {
-      if (pdVar1->m_successCallback != (_func___cdecl_void_int_dwCSDownloadSummaryTask_ptr *)0x0) {
-        (*pdVar1->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar1);
+  if (storageTasks.tasks[tasknum].type == 0xd) {
+    summaryTask = storageTasks.tasks[tasknum].data;
+    tVar1 = dwCSDownloadSummaryComplete(storageTasks.tasks + tasknum,summaryTask);
+    if (tVar1 == TASK_COMPLETE) {
+      if (summaryTask->m_successCallback !=
+          (_func___cdecl_void_int_dwCSDownloadSummaryTask_ptr *)0x0) {
+        (*summaryTask->m_successCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,summaryTask);
       }
     }
     else {
-      if (tVar2 != TASK_ERROR) {
-        return tVar2;
+      if (tVar1 != TASK_ERROR) {
+        return tVar1;
       }
-      if (pdVar1->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-        (*pdVar1->m_failureCallback)
-                  ((int)storageTasks.tasks[param_1].controllerIndex,pdVar1->m_error);
+      if (summaryTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+        (*summaryTask->m_failureCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,summaryTask->m_error);
       }
     }
-    TaskManager_ClearTask(storageTasks.tasks + param_1);
-    return tVar2;
+    TaskManager_ClearTask(storageTasks.tasks + tasknum);
+    return tVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -2670,17 +2680,18 @@ taskCompleteResults __cdecl LiveStorage_CS_DownloadSummaryDataComplete(int param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-LiveStorage_CS_ListAllPublisherFiles(int param_1,contentServerListAllPublisherFilesInfo *param_2)
+LiveStorage_CS_ListAllPublisherFiles
+          (int controllerIndex,contentServerListAllPublisherFilesInfo *listInfo)
 
 {
-  dwCSListPublisherFilesTask *pdVar1;
-  bool bVar2;
-  int iVar3;
-  overlappedTask *poVar4;
-  Online_ErrorReporting *pOVar5;
-  char *pcVar6;
+  dwCSListPublisherFilesTask *listTask;
+  bool bVar1;
+  int iVar2;
+  overlappedTask *task;
+  Online_ErrorReporting *pOVar3;
+  char *fmt;
   
-  if (param_2 == (contentServerListAllPublisherFilesInfo *)0x0) {
+  if (listInfo == (contentServerListAllPublisherFilesInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x82e,ASSERT_TYPE_ASSERT,"(listInfo)","%s");
@@ -2690,53 +2701,53 @@ LiveStorage_CS_ListAllPublisherFiles(int param_1,contentServerListAllPublisherFi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x82f,ASSERT_TYPE_ASSERT,"(g_CSListPublisherFilesTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x830,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
                        "%s");
   }
-  if ((((*(byte *)(s_ContentServerState + param_1) & 4) != 0) &&
+  if ((((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) &&
       ((s_ContentServerMemoryState & 0x301ffeU) == 0x301ffe)) &&
      (g_CSListPublisherFilesTask != (dwCSListPublisherFilesTask *)0x0)) {
-    bVar2 = LiveStorage_CheckConnection(param_1);
-    if (bVar2) {
-      bVar2 = TaskManager_TaskIsInProgressForController(&storageTasks,0xe,param_1);
-      if (!bVar2) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,0xe);
-        if (poVar4 == (overlappedTask *)0x0) {
-          pOVar5 = Online_ErrorReporting::GetInstancePtr();
-          Online_ErrorReporting::ReportError(pOVar5,LIST_PUB_ALLOCATE,(char *)0x0);
+    bVar1 = LiveStorage_CheckConnection(controllerIndex);
+    if (bVar1) {
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xe,controllerIndex);
+      if (!bVar1) {
+        task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,0xe);
+        if (task == (overlappedTask *)0x0) {
+          pOVar3 = Online_ErrorReporting::GetInstancePtr();
+          Online_ErrorReporting::ReportError(pOVar3,LIST_PUB_ALLOCATE,(char *)0x0);
           Com_Printf(0xe,"Couldn\'t allocate task for listing publisher files.\n");
           return 0;
         }
-        pdVar1 = g_CSListPublisherFilesTask + param_1;
-        pdVar1->m_startDate = param_2->m_startDate;
-        pdVar1->m_category = param_2->m_category;
-        pdVar1->m_outDescriptors = param_2->m_outDescriptors;
-        pdVar1->m_maxNumResults = param_2->m_maxNumResults;
-        pdVar1->m_descriptorCount = param_2->m_outDescriptorCount;
-        pdVar1->m_offset = param_2->m_offset;
-        pdVar1->m_fileName = param_2->m_fileName;
-        pdVar1->m_successCallback = param_2->m_successCallback;
-        pdVar1->m_failureCallback = param_2->m_failureCallback;
-        poVar4->data = pdVar1;
-        iVar3 = dwCSListPublisherFiles(poVar4,pdVar1);
-        if (iVar3 == 0) {
-          TaskManager_ClearTask(poVar4);
-          pOVar5 = Online_ErrorReporting::GetInstancePtr();
-          Online_ErrorReporting::ReportError(pOVar5,LIST_PUB_LIST_TASK,(char *)0x0);
+        listTask = g_CSListPublisherFilesTask + controllerIndex;
+        listTask->m_startDate = listInfo->m_startDate;
+        listTask->m_category = listInfo->m_category;
+        listTask->m_outDescriptors = listInfo->m_outDescriptors;
+        listTask->m_maxNumResults = listInfo->m_maxNumResults;
+        listTask->m_descriptorCount = listInfo->m_outDescriptorCount;
+        listTask->m_offset = listInfo->m_offset;
+        listTask->m_fileName = listInfo->m_fileName;
+        listTask->m_successCallback = listInfo->m_successCallback;
+        listTask->m_failureCallback = listInfo->m_failureCallback;
+        task->data = listTask;
+        iVar2 = dwCSListPublisherFiles(task,listTask);
+        if (iVar2 == 0) {
+          TaskManager_ClearTask(task);
+          pOVar3 = Online_ErrorReporting::GetInstancePtr();
+          Online_ErrorReporting::ReportError(pOVar3,LIST_PUB_LIST_TASK,(char *)0x0);
           Com_Printf(0xe,"Could not create task for listing publisher files.\n");
           return 0;
         }
         return 1;
       }
-      pcVar6 = "List publisher files task already in progress, earlying out (cont %i)\n";
+      fmt = "List publisher files task already in progress, earlying out (cont %i)\n";
     }
     else {
-      pcVar6 = "Not connected to live or Demonware(cont %i)\n";
+      fmt = "Not connected to live or Demonware(cont %i)\n";
     }
-    Com_Printf(0xe,pcVar6);
+    Com_Printf(0xe,fmt);
   }
   return 0;
 }
@@ -2746,51 +2757,51 @@ LiveStorage_CS_ListAllPublisherFiles(int param_1,contentServerListAllPublisherFi
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_ListAllPublisherFilesComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_ListAllPublisherFilesComplete(int tasknum)
 
 {
-  overlappedTask *poVar1;
-  dwCSListPublisherFilesTask *pdVar2;
-  taskCompleteResults tVar3;
-  uint uVar4;
+  overlappedTask *task;
+  dwCSListPublisherFilesTask *listTask;
+  taskCompleteResults tVar1;
+  uint uVar2;
   Online_ErrorReporting *this;
   
-  poVar1 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + tasknum;
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x86f,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type != 0xe) {
+  if (storageTasks.tasks[tasknum].type != 0xe) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x870,ASSERT_TYPE_ASSERT,"(task->type == TASK_CS_LISTPUBLISHERFILES)","%s");
   }
-  pdVar2 = storageTasks.tasks[param_1].data;
-  tVar3 = dwCSListPublisherFilesComplete(poVar1,pdVar2);
-  if (tVar3 == TASK_COMPLETE) {
-    if (pdVar2->m_descriptorCount != (int *)0x0) {
-      uVar4 = bdRemoteTask::getNumResults(storageTasks.tasks[param_1].u.remoteTask.m_ptr);
-      *pdVar2->m_descriptorCount = uVar4;
+  listTask = storageTasks.tasks[tasknum].data;
+  tVar1 = dwCSListPublisherFilesComplete(task,listTask);
+  if (tVar1 == TASK_COMPLETE) {
+    if (listTask->m_descriptorCount != (int *)0x0) {
+      uVar2 = bdRemoteTask::getNumResults(storageTasks.tasks[tasknum].u.remoteTask.m_ptr);
+      *listTask->m_descriptorCount = uVar2;
     }
-    if (pdVar2->m_successCallback != (_func___cdecl_void_int_int *)0x0) {
-      (*pdVar2->m_successCallback)
-                ((uint)storageTasks.tasks[param_1].controllerIndex,(uint)pdVar2->m_category);
+    if (listTask->m_successCallback != (_func___cdecl_void_int_int *)0x0) {
+      (*listTask->m_successCallback)
+                ((uint)storageTasks.tasks[tasknum].controllerIndex,(uint)listTask->m_category);
     }
-    TaskManager_ClearTask(poVar1);
+    TaskManager_ClearTask(task);
     return TASK_COMPLETE;
   }
-  if (tVar3 == TASK_ERROR) {
-    if (pdVar2->m_failureCallback != (_func___cdecl_void_int_int_bdLobbyErrorCode *)0x0) {
-      (*pdVar2->m_failureCallback)
-                ((uint)storageTasks.tasks[param_1].controllerIndex,(uint)pdVar2->m_category,
-                 pdVar2->m_error);
+  if (tVar1 == TASK_ERROR) {
+    if (listTask->m_failureCallback != (_func___cdecl_void_int_int_bdLobbyErrorCode *)0x0) {
+      (*listTask->m_failureCallback)
+                ((uint)storageTasks.tasks[tasknum].controllerIndex,(uint)listTask->m_category,
+                 listTask->m_error);
     }
-    TaskManager_ClearTask(poVar1);
+    TaskManager_ClearTask(task);
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,LIST_PUB_LIST_TASK,(char *)0x0);
   }
-  return tVar3;
+  return tVar1;
 }
 
 
@@ -2800,19 +2811,19 @@ taskCompleteResults __cdecl LiveStorage_CS_ListAllPublisherFilesComplete(int par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 uint __cdecl
-LiveStorage_CS_ReadPublisherFileData(void *param_1,uint param_2,dwCSReadPublisherFileTask *param_3)
+LiveStorage_CS_ReadPublisherFileData(void *data,uint dataSize,dwCSReadPublisherFileTask *fileTask)
 
 {
   uint uVar1;
   Online_ErrorReporting *this;
   
   if ((s_ContentServerMemoryState & 0x200000U) != 0) {
-    (*param_3->m_dataCallback)
-              (param_1,param_2,param_3->m_bytesDownloaded,param_3->m_fileSize,param_3);
-    param_3->m_bytesDownloaded = param_3->m_bytesDownloaded + param_2;
+    (*fileTask->m_dataCallback)
+              (data,dataSize,fileTask->m_bytesDownloaded,fileTask->m_fileSize,fileTask);
+    fileTask->m_bytesDownloaded = fileTask->m_bytesDownloaded + dataSize;
     uVar1 = 1;
-    if (param_2 != 0) {
-      uVar1 = param_2;
+    if (dataSize != 0) {
+      uVar1 = dataSize;
     }
     return uVar1;
   }
@@ -2836,17 +2847,18 @@ LiveStorage_CS_ReadPublisherFileData(void *param_1,uint param_2,dwCSReadPublishe
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-LiveStorage_CS_ReadPublisherFile(int param_1,contentServerReadPublisherFileInfo *param_2)
+LiveStorage_CS_ReadPublisherFile
+          (int controllerIndex,contentServerReadPublisherFileInfo *downloadInfo)
 
 {
   bool bVar1;
   int iVar2;
-  overlappedTask *poVar3;
-  Online_ErrorReporting *pOVar4;
-  char *pcVar5;
-  dwCSReadPublisherFileTask *pdVar6;
+  overlappedTask *task;
+  Online_ErrorReporting *pOVar3;
+  char *fmt;
+  dwCSReadPublisherFileTask *downloadTask;
   
-  if (param_2 == (contentServerReadPublisherFileInfo *)0x0) {
+  if (downloadInfo == (contentServerReadPublisherFileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x8a6,ASSERT_TYPE_ASSERT,"(downloadInfo)","%s");
@@ -2856,7 +2868,7 @@ LiveStorage_CS_ReadPublisherFile(int param_1,contentServerReadPublisherFileInfo 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x8a7,ASSERT_TYPE_ASSERT,"(g_CSReadPublisherFileTask)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x8a8,ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)",
@@ -2871,72 +2883,72 @@ LiveStorage_CS_ReadPublisherFile(int param_1,contentServerReadPublisherFileInfo 
            _dynamic_atexit_destructor_for__downloadInterceptor__);
     _Init_thread_footer(&DAT_14cdc1414);
   }
-  if ((*(byte *)(s_ContentServerState + param_1) & 4) != 0) {
+  if ((*(byte *)(s_ContentServerState + controllerIndex) & 4) != 0) {
     if ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe) {
       return 0;
     }
     if (g_CSReadPublisherFileTask != (dwCSReadPublisherFileTask *)0x0) {
-      bVar1 = LiveStorage_CheckConnection(param_1);
+      bVar1 = LiveStorage_CheckConnection(controllerIndex);
       if (bVar1) {
-        bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xf,param_1);
+        bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,0xf,controllerIndex);
         if (!bVar1) {
-          poVar3 = TaskManager_GetOpenTaskSlot(&storageTasks,param_1,0xf);
-          if (poVar3 == (overlappedTask *)0x0) {
-            pOVar4 = Online_ErrorReporting::GetInstancePtr();
-            Online_ErrorReporting::ReportError(pOVar4,READ_PUB_ALLOCATE,(char *)0x0);
+          task = TaskManager_GetOpenTaskSlot(&storageTasks,controllerIndex,0xf);
+          if (task == (overlappedTask *)0x0) {
+            pOVar3 = Online_ErrorReporting::GetInstancePtr();
+            Online_ErrorReporting::ReportError(pOVar3,READ_PUB_ALLOCATE,(char *)0x0);
             Com_Printf(0xe,"Couldn\'t allocate task for content server publisher file reading\n");
             return 0;
           }
-          pdVar6 = g_CSReadPublisherFileTask + param_1;
-          pdVar6->m_fileID = param_2->m_fileID;
-          pdVar6->m_fileSize = param_2->m_fileSize;
-          pdVar6->m_outDescriptors = param_2->m_outDescriptors;
-          pdVar6->m_bufferSize = param_2->m_bufferSize;
-          pdVar6->m_startByte = param_2->m_startByte;
-          pdVar6->m_endByte = param_2->m_endByte;
-          pdVar6->m_bytesDownloaded = 0;
-          pdVar6->m_cacheBuffer = param_2->m_cacheBuffer;
-          pdVar6->m_loadedFromCache = false;
-          pdVar6->m_dataCallback = param_2->m_dataCallback;
-          pdVar6->m_failureCallback = param_2->m_failureCallback;
-          pdVar6->m_successCallback = param_2->m_successCallback;
-          poVar3->data = pdVar6;
-          if (param_2->m_isStreamed == false) {
-            pdVar6->m_buffer = param_2->m_buffer;
-            pdVar6->m_bufferSize = param_2->m_bufferSize;
-            pdVar6->m_downloadHandler = (bdDownloadInterceptor *)0x0;
+          downloadTask = g_CSReadPublisherFileTask + controllerIndex;
+          downloadTask->m_fileID = downloadInfo->m_fileID;
+          downloadTask->m_fileSize = downloadInfo->m_fileSize;
+          downloadTask->m_outDescriptors = downloadInfo->m_outDescriptors;
+          downloadTask->m_bufferSize = downloadInfo->m_bufferSize;
+          downloadTask->m_startByte = downloadInfo->m_startByte;
+          downloadTask->m_endByte = downloadInfo->m_endByte;
+          downloadTask->m_bytesDownloaded = 0;
+          downloadTask->m_cacheBuffer = downloadInfo->m_cacheBuffer;
+          downloadTask->m_loadedFromCache = false;
+          downloadTask->m_dataCallback = downloadInfo->m_dataCallback;
+          downloadTask->m_failureCallback = downloadInfo->m_failureCallback;
+          downloadTask->m_successCallback = downloadInfo->m_successCallback;
+          task->data = downloadTask;
+          if (downloadInfo->m_isStreamed == false) {
+            downloadTask->m_buffer = downloadInfo->m_buffer;
+            downloadTask->m_bufferSize = downloadInfo->m_bufferSize;
+            downloadTask->m_downloadHandler = (bdDownloadInterceptor *)0x0;
           }
           else {
             downloadInterceptor.callback = LiveStorage_CS_ReadPublisherFileData;
-            downloadInterceptor.task = pdVar6;
-            pdVar6->m_downloadHandler = (bdDownloadInterceptor *)&downloadInterceptor;
+            downloadInterceptor.task = downloadTask;
+            downloadTask->m_downloadHandler = (bdDownloadInterceptor *)&downloadInterceptor;
           }
-          if (((param_2->m_cacheBuffer == (void *)0x0) ||
-              (bVar1 = DCache_IsCached(DCACHE_TYPE_TEMPORARY,param_2->m_fileID,DCACHE_LOC_USER),
-              !bVar1)) ||
+          if (((downloadInfo->m_cacheBuffer == (void *)0x0) ||
+              (bVar1 = DCache_IsCached(DCACHE_TYPE_TEMPORARY,downloadInfo->m_fileID,DCACHE_LOC_USER)
+              , !bVar1)) ||
              (bVar1 = DCache_ReadFromCache
-                                (DCACHE_TYPE_TEMPORARY,param_2->m_fileID,DCACHE_LOC_USER,
-                                 param_2->m_fileSize,param_2->m_cacheBuffer), !bVar1)) {
-            iVar2 = dwCSReadPublisherFile(poVar3,pdVar6);
+                                (DCACHE_TYPE_TEMPORARY,downloadInfo->m_fileID,DCACHE_LOC_USER,
+                                 downloadInfo->m_fileSize,downloadInfo->m_cacheBuffer), !bVar1)) {
+            iVar2 = dwCSReadPublisherFile(task,downloadTask);
             if (iVar2 == 0) {
-              TaskManager_ClearTask(poVar3);
-              pOVar4 = Online_ErrorReporting::GetInstancePtr();
-              Online_ErrorReporting::ReportError(pOVar4,READ_PUB_READ_TASK,(char *)0x0);
+              TaskManager_ClearTask(task);
+              pOVar3 = Online_ErrorReporting::GetInstancePtr();
+              Online_ErrorReporting::ReportError(pOVar3,READ_PUB_READ_TASK,(char *)0x0);
               Com_Printf(0xe,"Could not create task to read file from DW.\n");
               return 0;
             }
           }
           else {
-            param_2->m_loadedFromCache = true;
+            downloadInfo->m_loadedFromCache = true;
           }
           return 1;
         }
-        pcVar5 = "Read file task already in progress, earlying out (cont %i)\n";
+        fmt = "Read file task already in progress, earlying out (cont %i)\n";
       }
       else {
-        pcVar5 = "Not connected to live or Demonware(cont %i)\n";
+        fmt = "Not connected to live or Demonware(cont %i)\n";
       }
-      Com_Printf(0xe,pcVar5);
+      Com_Printf(0xe,fmt);
       return 0;
     }
     return 0;
@@ -2949,66 +2961,68 @@ LiveStorage_CS_ReadPublisherFile(int param_1,contentServerReadPublisherFileInfo 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_CS_ReadPublisherFileComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_CS_ReadPublisherFileComplete(int tasknum)
 
 {
   uint uVar1;
-  overlappedTask *poVar2;
-  dwCSReadPublisherFileTask *pdVar3;
-  taskCompleteResults tVar4;
-  int iVar5;
+  overlappedTask *task;
+  dwCSReadPublisherFileTask *downloadTask;
+  taskCompleteResults tVar2;
+  int iVar3;
   Online_ErrorReporting *this;
   
-  poVar2 = storageTasks.tasks + param_1;
-  if (storageTasks.tasks[param_1].active == false) {
+  task = storageTasks.tasks + tasknum;
+  if (storageTasks.tasks[tasknum].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp"
                        ,0x8ff,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  if (storageTasks.tasks[param_1].type == 0xf) {
-    pdVar3 = storageTasks.tasks[param_1].data;
-    if (pdVar3->m_loadedFromCache != false) {
-      if (pdVar3->m_successCallback != (_func___cdecl_void_int_dwCSReadPublisherFileTask_ptr *)0x0)
-      {
-        (*pdVar3->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar3);
+  if (storageTasks.tasks[tasknum].type == 0xf) {
+    downloadTask = storageTasks.tasks[tasknum].data;
+    if (downloadTask->m_loadedFromCache != false) {
+      if (downloadTask->m_successCallback !=
+          (_func___cdecl_void_int_dwCSReadPublisherFileTask_ptr *)0x0) {
+        (*downloadTask->m_successCallback)
+                  ((int)storageTasks.tasks[tasknum].controllerIndex,downloadTask);
       }
-      TaskManager_ClearTask(poVar2);
+      TaskManager_ClearTask(task);
       return TASK_COMPLETE;
     }
-    tVar4 = dwCSReadPublisherFileComplete(poVar2,pdVar3);
-    if (tVar4 == TASK_COMPLETE) {
-      iVar5 = dwCSGetLastHTTPError((uint)storageTasks.tasks[param_1].controllerIndex);
-      if ((iVar5 == 0) || (iVar5 - 200U < 100)) {
-        if (pdVar3->m_cacheBuffer != (uchar *)0x0) {
-          DCache_WriteToCache(DCACHE_TYPE_TEMPORARY,pdVar3->m_fileID,DCACHE_LOC_USER,-1,(char *)0x0,
-                              0,0,pdVar3->m_outDescriptors->m_createTime,
-                              pdVar3->m_outDescriptors->m_modifedTime,false,pdVar3->m_fileSize,
-                              pdVar3->m_cacheBuffer);
+    tVar2 = dwCSReadPublisherFileComplete(task,downloadTask);
+    if (tVar2 == TASK_COMPLETE) {
+      iVar3 = dwCSGetLastHTTPError((uint)storageTasks.tasks[tasknum].controllerIndex);
+      if ((iVar3 == 0) || (iVar3 - 200U < 100)) {
+        if (downloadTask->m_cacheBuffer != (uchar *)0x0) {
+          DCache_WriteToCache(DCACHE_TYPE_TEMPORARY,downloadTask->m_fileID,DCACHE_LOC_USER,-1,
+                              (char *)0x0,0,0,downloadTask->m_outDescriptors->m_createTime,
+                              downloadTask->m_outDescriptors->m_modifedTime,false,
+                              downloadTask->m_fileSize,downloadTask->m_cacheBuffer);
         }
-        if (pdVar3->m_successCallback != (_func___cdecl_void_int_dwCSReadPublisherFileTask_ptr *)0x0
-           ) {
-          (*pdVar3->m_successCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar3);
+        if (downloadTask->m_successCallback !=
+            (_func___cdecl_void_int_dwCSReadPublisherFileTask_ptr *)0x0) {
+          (*downloadTask->m_successCallback)
+                    ((int)storageTasks.tasks[tasknum].controllerIndex,downloadTask);
         }
-        TaskManager_ClearTask(poVar2);
+        TaskManager_ClearTask(task);
         return TASK_COMPLETE;
       }
       uVar1 = 4;
     }
     else {
-      if (tVar4 != TASK_ERROR) {
-        return tVar4;
+      if (tVar2 != TASK_ERROR) {
+        return tVar2;
       }
       uVar1 = 8;
     }
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,(ulonglong)uVar1,(char *)0x0);
-    if (pdVar3->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
-      (*pdVar3->m_failureCallback)((int)storageTasks.tasks[param_1].controllerIndex,pdVar3->m_error)
-      ;
+    if (downloadTask->m_failureCallback != (_func___cdecl_void_int_bdLobbyErrorCode *)0x0) {
+      (*downloadTask->m_failureCallback)
+                ((int)storageTasks.tasks[tasknum].controllerIndex,downloadTask->m_error);
     }
-    TaskManager_ClearTask(poVar2);
+    TaskManager_ClearTask(task);
     Com_Printf(0xe,"Read from DW task failed. Error = %d\n");
-    return tVar4;
+    return tVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_storage_contentserver.cpp",
@@ -3020,10 +3034,10 @@ taskCompleteResults __cdecl LiveStorage_CS_ReadPublisherFileComplete(int param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LiveStorage_CS_IsTaskCSTask(int param_1)
+bool __cdecl LiveStorage_CS_IsTaskCSTask(int taskIndex)
 
 {
-  return storageTasks.tasks[param_1].type - 4U < 0xc;
+  return storageTasks.tasks[taskIndex].type - 4U < 0xc;
 }
 
 
@@ -3031,31 +3045,31 @@ bool __cdecl LiveStorage_CS_IsTaskCSTask(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_ClearDWOverlappedTasks(int param_1)
+void __cdecl LiveStorage_CS_ClearDWOverlappedTasks(int controllerIndex)
 
 {
   DWServicesAccess *this;
   DWLobbyService *pDVar1;
   int *piVar2;
   longlong lVar3;
-  overlappedTask *poVar4;
+  overlappedTask *task;
   
-  LiveStorage_CS_CancelTasks(param_1);
+  LiveStorage_CS_CancelTasks(controllerIndex);
   this = DWServicesAccess::GetInstance();
-  pDVar1 = DWServicesAccess::GetDWLobbyService(this,param_1);
+  pDVar1 = DWServicesAccess::GetDWLobbyService(this,controllerIndex);
   (**(code **)(pDVar1->_padding_ + 8))(pDVar1);
   piVar2 = &storageTasks.tasks[0].type;
   lVar3 = 0x20;
-  poVar4 = storageTasks.tasks;
+  task = storageTasks.tasks;
   do {
-    if (((uint)*(uchar *)((longlong)piVar2 + 5) == param_1) || (*piVar2 - 4U < 0xc)) {
-      TaskManager_ClearTask(poVar4);
+    if (((uint)*(uchar *)((longlong)piVar2 + 5) == controllerIndex) || (*piVar2 - 4U < 0xc)) {
+      TaskManager_ClearTask(task);
     }
-    poVar4 = poVar4 + 1;
+    task = task + 1;
     piVar2 = piVar2 + 10;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  s_ContentServerState[param_1] = 1;
+  s_ContentServerState[controllerIndex] = 1;
   return;
 }
 
@@ -3063,13 +3077,13 @@ void __cdecl LiveStorage_CS_ClearDWOverlappedTasks(int param_1)
 // 1413B4810  LiveStorage_CS_AddTag  (qcommon/com_storage_contentserver.cpp:3055)
 
 void __cdecl
-LiveStorage_CS_AddTag(ulong64 param_1,ulong64 param_2,int *param_3,bdTag *param_4,int param_5)
+LiveStorage_CS_AddTag(ulong64 priTag,ulong64 secTag,int *numTags,bdTag *tags,int maxNumTags)
 
 {
-  if (*param_3 < param_5) {
-    param_4[*param_3].m_priTag = param_1;
-    param_4[*param_3].m_secTag = param_2;
-    *param_3 = *param_3 + 1;
+  if (*numTags < maxNumTags) {
+    tags[*numTags].m_priTag = priTag;
+    tags[*numTags].m_secTag = secTag;
+    *numTags = *numTags + 1;
     return;
   }
   Com_PrintError(0x10,"Too many tags for file share search while adding a new search tag type.\n");
@@ -3082,68 +3096,68 @@ LiveStorage_CS_AddTag(ulong64 param_1,ulong64 param_2,int *param_3,bdTag *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LiveStorage_CS_IsTaskInProgress(int param_1,char *param_2)
+bool __cdecl LiveStorage_CS_IsTaskInProgress(int controllerIndex,char *taskName)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   int iVar3;
   
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) == 0) ||
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) == 0) ||
      ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
     Com_PrintError(0x10,
                    "[LiveStorage_CS_IsTaskInProgress] Failed to write, LiveStorage_CS_IsAvailable = false\n"
                   );
   }
   else {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(controllerIndex);
     if (DVar2 == DW_LIVE_CONNECTED) {
-      iVar3 = I_stricmp(param_2,"getlisting");
+      iVar3 = I_stricmp(taskName,"getlisting");
       if (iVar3 == 0) {
         iVar3 = 4;
       }
       else {
-        iVar3 = I_stricmp(param_2,"getdescriptors");
+        iVar3 = I_stricmp(taskName,"getdescriptors");
         if (iVar3 == 0) {
           iVar3 = 5;
         }
         else {
-          iVar3 = I_stricmp(param_2,"readfile");
+          iVar3 = I_stricmp(taskName,"readfile");
           if (iVar3 == 0) {
             iVar3 = 7;
           }
           else {
-            iVar3 = I_stricmp(param_2,"removefile");
+            iVar3 = I_stricmp(taskName,"removefile");
             if (iVar3 == 0) {
               iVar3 = 8;
             }
             else {
-              iVar3 = I_stricmp(param_2,"writefile");
+              iVar3 = I_stricmp(taskName,"writefile");
               if (iVar3 == 0) {
                 iVar3 = 9;
               }
               else {
-                iVar3 = I_stricmp(param_2,"settags");
+                iVar3 = I_stricmp(taskName,"settags");
                 if (iVar3 == 0) {
                   iVar3 = 10;
                 }
                 else {
-                  iVar3 = I_stricmp(param_2,"copyotherfile");
+                  iVar3 = I_stricmp(taskName,"copyotherfile");
                   if (iVar3 == 0) {
                     iVar3 = 0xb;
                   }
                   else {
-                    iVar3 = I_stricmp(param_2,"uploadsummary");
+                    iVar3 = I_stricmp(taskName,"uploadsummary");
                     if (iVar3 == 0) {
                       iVar3 = 0xc;
                     }
                     else {
-                      iVar3 = I_stricmp(param_2,"listpublisherfiles");
+                      iVar3 = I_stricmp(taskName,"listpublisherfiles");
                       if (iVar3 == 0) {
                         iVar3 = 0xe;
                       }
                       else {
-                        iVar3 = I_stricmp(param_2,"downloadpublisherfile");
+                        iVar3 = I_stricmp(taskName,"downloadpublisherfile");
                         if (iVar3 != 0) {
                           return false;
                         }
@@ -3157,7 +3171,7 @@ bool __cdecl LiveStorage_CS_IsTaskInProgress(int param_1,char *param_2)
           }
         }
       }
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,iVar3,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,iVar3,controllerIndex);
       if (bVar1) {
         return true;
       }
@@ -3174,24 +3188,24 @@ bool __cdecl LiveStorage_CS_IsTaskInProgress(int param_1,char *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl LiveStorage_CS_GetUploadingFileTotalSize(int param_1)
+uint __cdecl LiveStorage_CS_GetUploadingFileTotalSize(int controllerIndex)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) == 0) ||
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) == 0) ||
      ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
     Com_PrintError(0x10,
                    "[LiveStorage_CS_GetUploadingFileTotalSize] Failed to write, LiveStorage_CS_IsAvailable = false\n"
                   );
   }
   else {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(controllerIndex);
     if (DVar2 == DW_LIVE_CONNECTED) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,9,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,9,controllerIndex);
       if (bVar1) {
-        return g_CSWriteFileTask[param_1].m_fileSize;
+        return g_CSWriteFileTask[controllerIndex].m_fileSize;
       }
     }
   }
@@ -3204,30 +3218,30 @@ uint __cdecl LiveStorage_CS_GetUploadingFileTotalSize(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_GetUploadProgress(int param_1,uint *param_2,float *param_3)
+void __cdecl LiveStorage_CS_GetUploadProgress(int controllerIndex,uint *bytes,float *dataRate)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) == 0) ||
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) == 0) ||
      ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
     Com_PrintError(0x10,
                    "[LiveStorage_CS_GetUploadProgress] Failed to write, LiveStorage_CS_IsAvailable = false\n"
                   );
   }
   else {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(controllerIndex);
     if (DVar2 == DW_LIVE_CONNECTED) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,9,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,9,controllerIndex);
       if (bVar1) {
-        dwCSGetProgress(param_1,param_2,param_3);
+        dwCSGetProgress(controllerIndex,bytes,dataRate);
         return;
       }
     }
   }
-  *param_2 = 0;
-  *param_3 = 0.0;
+  *bytes = 0;
+  *dataRate = 0.0;
   return;
 }
 
@@ -3239,24 +3253,24 @@ void __cdecl LiveStorage_CS_GetUploadProgress(int param_1,uint *param_2,float *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl LiveStorage_CS_GetDownloadingFileTotalSize(int param_1)
+uint __cdecl LiveStorage_CS_GetDownloadingFileTotalSize(int controllerIndex)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) == 0) ||
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) == 0) ||
      ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
     Com_PrintError(0x10,
                    "[LiveStorage_CS_GetDownloadingFileTotalSize] Failed to write, LiveStorage_CS_IsAvailable = false\n"
                   );
   }
   else {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(controllerIndex);
     if (DVar2 == DW_LIVE_CONNECTED) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,7,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,7,controllerIndex);
       if (bVar1) {
-        return g_CSReadFileTask[param_1].m_fileSize;
+        return g_CSReadFileTask[controllerIndex].m_fileSize;
       }
     }
   }
@@ -3269,30 +3283,30 @@ uint __cdecl LiveStorage_CS_GetDownloadingFileTotalSize(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_CS_GetDownloadProgress(int param_1,uint *param_2,float *param_3)
+void __cdecl LiveStorage_CS_GetDownloadProgress(int controllerIndex,uint *bytes,float *dataRate)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   
-  if (((*(byte *)(s_ContentServerState + param_1) & 4) == 0) ||
+  if (((*(byte *)(s_ContentServerState + controllerIndex) & 4) == 0) ||
      ((s_ContentServerMemoryState & 0x301ffeU) != 0x301ffe)) {
     Com_PrintError(0x10,
                    "[LiveStorage_CS_GetDownloadProgress] Failed to write, LiveStorage_CS_IsAvailable = false\n"
                   );
   }
   else {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(controllerIndex);
     if (DVar2 == DW_LIVE_CONNECTED) {
-      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,7,param_1);
+      bVar1 = TaskManager_TaskIsInProgressForController(&storageTasks,7,controllerIndex);
       if (bVar1) {
-        dwCSGetProgress(param_1,param_2,param_3);
+        dwCSGetProgress(controllerIndex,bytes,dataRate);
         return;
       }
     }
   }
-  *param_2 = 0;
-  *param_3 = 0.0;
+  *bytes = 0;
+  *dataRate = 0.0;
   return;
 }
 
@@ -3375,15 +3389,15 @@ uint __thiscall
 Windows::Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3394,15 +3408,15 @@ Windows::Xbox::System::IUserStatics::Users::get(void *this)
 
 {
   IVectorView<Windows::Xbox::System::User__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::System::User__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x48))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3412,7 +3426,7 @@ Windows::Xbox::System::IUserStatics::Users::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

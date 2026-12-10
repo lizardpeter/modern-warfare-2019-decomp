@@ -2,16 +2,16 @@
 
 // 143A8F970  compressBound  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdcompression.cpp:20)
 
-int __cdecl bdCompression::compressBound(int param_1)
+int __cdecl bdCompression::compressBound(int srcLen)
 
 {
-  return param_1;
+  return srcLen;
 }
 
 
 // 143A8F8B0  compress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdcompression.cpp:32)
 
-int __cdecl bdCompression::compress(uchar *param_1,int *param_2,uchar *param_3,int param_4)
+int __cdecl bdCompression::compress(uchar *des,int *desLen,uchar *src,int srcLen)
 
 {
   int iVar1;
@@ -19,12 +19,12 @@ int __cdecl bdCompression::compress(uchar *param_1,int *param_2,uchar *param_3,i
   int local_res20 [2];
   bdDeflate local_30;
   
-  if (param_2 != (int *)0x0) {
-    local_res20[0] = param_4;
-    bdDeflate::bdDeflate(&local_30,param_1,*param_2,0xe);
-    iVar1 = bdDeflate::deflate(&local_30,param_3,local_res20,BD_FLUSH_CLOSE);
+  if (desLen != (int *)0x0) {
+    local_res20[0] = srcLen;
+    bdDeflate::bdDeflate(&local_30,des,*desLen,0xe);
+    iVar1 = bdDeflate::deflate(&local_30,src,local_res20,BD_FLUSH_CLOSE);
     iVar2 = bdDeflate::size(&local_30);
-    *param_2 = iVar2;
+    *desLen = iVar2;
     if (local_res20[0] != 0) {
       iVar1 = -5;
     }
@@ -37,7 +37,7 @@ int __cdecl bdCompression::compress(uchar *param_1,int *param_2,uchar *param_3,i
 
 // 143A8F980  uncompress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcompression/bdcompression.cpp:54)
 
-int __cdecl bdCompression::uncompress(uchar *param_1,int *param_2,uchar *param_3,int param_4)
+int __cdecl bdCompression::uncompress(uchar *des,int *desLen,uchar *src,int srcLen)
 
 {
   int iVar1;
@@ -45,12 +45,12 @@ int __cdecl bdCompression::uncompress(uchar *param_1,int *param_2,uchar *param_3
   int local_res20 [2];
   bdInflate local_30;
   
-  if (param_2 != (int *)0x0) {
-    local_res20[0] = param_4;
-    bdInflate::bdInflate(&local_30,param_1,*param_2);
-    iVar1 = bdInflate::inflate(&local_30,param_3,local_res20,BD_FLUSH_CLOSE);
+  if (desLen != (int *)0x0) {
+    local_res20[0] = srcLen;
+    bdInflate::bdInflate(&local_30,des,*desLen);
+    iVar1 = bdInflate::inflate(&local_30,src,local_res20,BD_FLUSH_CLOSE);
     iVar2 = bdInflate::size(&local_30);
-    *param_2 = iVar2;
+    *desLen = iVar2;
     if (local_res20[0] != 0) {
       iVar1 = -5;
     }

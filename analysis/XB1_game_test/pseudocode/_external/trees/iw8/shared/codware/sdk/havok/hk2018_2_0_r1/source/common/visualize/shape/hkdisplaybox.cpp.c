@@ -3,7 +3,7 @@
 // 142C51770  hkDisplayBox  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/shape/hkdisplaybox.cpp:14)
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
-hkDisplayBox * __thiscall hkDisplayBox::hkDisplayBox(hkDisplayBox *this,hkVector4f *param_1)
+hkDisplayBox * __thiscall hkDisplayBox::hkDisplayBox(hkDisplayBox *this,hkVector4f *halfExtents)
 
 {
   ulong64 uVar1;
@@ -19,11 +19,11 @@ hkDisplayBox * __thiscall hkDisplayBox::hkDisplayBox(hkDisplayBox *this,hkVector
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x22];
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x23];
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_halfExtents).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (halfExtents->m_quad).m128_u64[1];
+  (this->m_halfExtents).m_quad.m128_u64[0] = (halfExtents->m_quad).m128_u64[0];
   (this->m_halfExtents).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_halfExtents).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (halfExtents->m_quad).m128_u64[1];
+  (this->m_halfExtents).m_quad.m128_u64[0] = (halfExtents->m_quad).m128_u64[0];
   (this->m_halfExtents).m_quad.m128_u64[1] = uVar1;
   return this;
 }
@@ -54,26 +54,26 @@ hkDisplayBox * __thiscall hkDisplayBox::hkDisplayBox(hkDisplayBox *this)
 // 142C527B0  setParameters  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/shape/hkdisplaybox.cpp:25)
 
 void __thiscall
-hkDisplayBox::setParameters(hkDisplayBox *this,hkVector4f *param_1,hkTransformf *param_2)
+hkDisplayBox::setParameters(hkDisplayBox *this,hkVector4f *halfExtents,hkTransformf *t)
 
 {
   ulong64 uVar1;
   longlong lVar2;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_halfExtents).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (halfExtents->m_quad).m128_u64[1];
+  (this->m_halfExtents).m_quad.m128_u64[0] = (halfExtents->m_quad).m128_u64[0];
   (this->m_halfExtents).m_quad.m128_u64[1] = uVar1;
-  lVar2 = *(longlong *)&(param_2->m_rotation).field_0x8;
-  this->_padding_ = *(longlong *)&param_2->m_rotation;
+  lVar2 = *(longlong *)&(t->m_rotation).field_0x8;
+  this->_padding_ = *(longlong *)&t->m_rotation;
   this->_padding_ = lVar2;
-  lVar2 = *(longlong *)&(param_2->m_rotation).field_0x18;
-  this->_padding_ = *(longlong *)&(param_2->m_rotation).field_0x10;
+  lVar2 = *(longlong *)&(t->m_rotation).field_0x18;
+  this->_padding_ = *(longlong *)&(t->m_rotation).field_0x10;
   this->_padding_ = lVar2;
-  lVar2 = *(longlong *)&(param_2->m_rotation).field_0x28;
-  this->_padding_ = *(longlong *)&(param_2->m_rotation).field_0x20;
+  lVar2 = *(longlong *)&(t->m_rotation).field_0x28;
+  this->_padding_ = *(longlong *)&(t->m_rotation).field_0x20;
   this->_padding_ = lVar2;
-  uVar1 = (param_2->m_translation).m_quad.m128_u64[1];
-  this->_padding_ = (param_2->m_translation).m_quad.m128_u64[0];
+  uVar1 = (t->m_translation).m_quad.m128_u64[1];
+  this->_padding_ = (t->m_translation).m_quad.m128_u64[0];
   this->_padding_ = uVar1;
   return;
 }
@@ -361,7 +361,7 @@ void __thiscall hkDisplayBox::buildGeometry(hkDisplayBox *this)
 
 void __thiscall
 hkDisplayBox::getWireframeGeometry
-          (hkDisplayBox *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplayBox *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   float afVar1 [4];
@@ -389,7 +389,7 @@ hkDisplayBox::getWireframeGeometry
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_138;
-  uVar3 = param_1->m_capacityAndFlags & 0x3fffffff;
+  uVar3 = lines->m_capacityAndFlags & 0x3fffffff;
   if (uVar3 < 0x18) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
@@ -399,10 +399,10 @@ hkDisplayBox::getWireframeGeometry
     if (0x18 < uVar3) {
       uVar5 = uVar3;
     }
-    hkArrayUtil::_reserve(param_2,param_1,uVar5,0x10);
+    hkArrayUtil::_reserve(a,lines,uVar5,0x10);
   }
   iVar4 = 0;
-  param_1->m_size = 0x18;
+  lines->m_size = 0x18;
   afVar1 = *(float (*) [4])(this->m_halfExtents).m_quad.m128_f32;
   fVar9 = afVar1[0];
   auVar2 = afVar1._4_12_;
@@ -438,8 +438,8 @@ hkDisplayBox::getWireframeGeometry
   do {
     if (0 < (int)uVar3) {
       iVar4 = iVar4 + 2;
-      *(float (*) [4])((longlong)&param_1->m_data->m_quad + lVar7) = afVar1;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)uVar3];
+      *(float (*) [4])((longlong)&lines->m_data->m_quad + lVar7) = afVar1;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)uVar3];
       lVar7 = lVar7 + 0x20;
     }
     uVar3 = uVar3 * 2;
@@ -449,8 +449,8 @@ hkDisplayBox::getWireframeGeometry
     uVar3 = 1;
     if (1 < (int)(uVar5 ^ 1)) {
       iVar4 = iVar4 + 2;
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_f8;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar5 ^ 1)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_f8;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar5 ^ 1)];
       lVar7 = lVar7 + 0x20;
     }
     uVar5 = uVar5 * 2;
@@ -460,8 +460,8 @@ hkDisplayBox::getWireframeGeometry
   do {
     if (2 < (int)(uVar5 ^ 2)) {
       iVar4 = iVar4 + 2;
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_e8;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar5 ^ 2)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_e8;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar5 ^ 2)];
       lVar7 = lVar7 + 0x20;
     }
     uVar5 = uVar5 * 2;
@@ -470,8 +470,8 @@ hkDisplayBox::getWireframeGeometry
   do {
     if (3 < (int)(uVar3 ^ 3)) {
       iVar4 = iVar4 + 2;
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_d8;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar3 ^ 3)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_d8;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar3 ^ 3)];
       lVar7 = lVar7 + 0x20;
     }
     uVar3 = uVar3 * 2;
@@ -482,8 +482,8 @@ hkDisplayBox::getWireframeGeometry
   do {
     if (4 < (int)(uVar3 ^ 4)) {
       iVar4 = iVar4 + 2;
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_c8;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar3 ^ 4)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_c8;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar3 ^ 4)];
       lVar7 = lVar7 + 0x20;
     }
     uVar3 = uVar3 * 2;
@@ -493,8 +493,8 @@ hkDisplayBox::getWireframeGeometry
   do {
     if (5 < (int)(uVar3 ^ 5)) {
       iVar4 = iVar4 + 2;
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_b8;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar3 ^ 5)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_b8;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar3 ^ 5)];
       lVar7 = lVar7 + 0x20;
     }
     uVar3 = uVar3 * 2;
@@ -503,8 +503,8 @@ hkDisplayBox::getWireframeGeometry
   do {
     if (6 < (int)(uVar5 ^ 6)) {
       iVar4 = iVar4 + 2;
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_a8;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar5 ^ 6)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_a8;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar5 ^ 6)];
       lVar7 = lVar7 + 0x20;
     }
     uVar5 = uVar5 * 2;
@@ -512,8 +512,8 @@ hkDisplayBox::getWireframeGeometry
   lVar7 = (longlong)iVar4 << 4;
   do {
     if (7 < (int)(uVar6 ^ 7)) {
-      *(undefined1 (*) [16])((longlong)&param_1->m_data->m_quad + lVar7) = local_98;
-      *(__m128 *)((longlong)&param_1->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar6 ^ 7)];
+      *(undefined1 (*) [16])((longlong)&lines->m_data->m_quad + lVar7) = local_98;
+      *(__m128 *)((longlong)&lines->m_data[1].m_quad + lVar7) = (&local_108)[(int)(uVar6 ^ 7)];
       lVar7 = lVar7 + 0x20;
     }
     uVar6 = uVar6 * 2;

@@ -39,7 +39,7 @@ AD_Interface * __cdecl AD_GetStaticInterfaceInstance(void)
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_InterfaceThread(void *param_1,int param_2)
+void __cdecl AD_InterfaceThread(void *payload,int arg)
 
 {
   bool bVar1;
@@ -58,9 +58,9 @@ void __cdecl AD_InterfaceThread(void *param_1,int param_2)
   AD_MasterBusMixer *local_38;
   
   local_38 = (AD_MasterBusMixer *)(__security_cookie ^ (ulonglong)auStackY_88);
-  bVar1 = AD_InterfaceThreadInit(param_1);
+  bVar1 = AD_InterfaceThreadInit(payload);
   if (bVar1) {
-    bVar1 = AD_InterfaceThreadSynchronize(param_1);
+    bVar1 = AD_InterfaceThreadSynchronize(payload);
     if (bVar1) {
       do {
         local_48 = Surround_7_1_4_4;
@@ -83,40 +83,40 @@ void __cdecl AD_InterfaceThread(void *param_1,int param_2)
                              ASSERT_TYPE_ASSERT,"( defaultFlags & derivedFlags ) == 0ull",
                              "( defaultFlags & derivedFlags ) == 0ull");
         }
-        if (*(longlong *)((longlong)param_1 + 0x828a0) == 0) {
+        if (*(longlong *)((longlong)payload + 0x828a0) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0xe4,
                              ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
         }
         uVar4 = AD_AwaitAnyEventFlags
-                          (*(AD_Event **)((longlong)param_1 + 0x828a0),uVar7 | local_58,100,local_58
+                          (*(AD_Event **)((longlong)payload + 0x828a0),uVar7 | local_58,100,local_58
                           );
         if ((uVar4 & 4) != 0) {
-          AD_InterfaceThreadUpdateReopenedDevices(param_1);
+          AD_InterfaceThreadUpdateReopenedDevices(payload);
         }
         if ((uVar4 & 2) != 0) {
-          uVar2 = AD_UserManagerUpdateBegin((AD_UserManager *)((longlong)param_1 + 0x828b0));
+          uVar2 = AD_UserManagerUpdateBegin((AD_UserManager *)((longlong)payload + 0x828b0));
           bVar1 = AD_UserManagerUpdateDone(uVar2);
           while (!bVar1) {
             AVar3 = AD_UserManagerGetStateChange
-                              ((AD_UserManager *)((longlong)param_1 + 0x828b0),uVar2);
+                              ((AD_UserManager *)((longlong)payload + 0x828b0),uVar2);
             if (AVar3 == Connected) {
-              AD_InterfaceThreadCreateDevicesForUser(param_1,uVar2);
+              AD_InterfaceThreadCreateDevicesForUser(payload,uVar2);
             }
             else if (AVar3 == Disconnected) {
-              AD_InterfaceThreadDestroyDevicesForUser(param_1,uVar2);
+              AD_InterfaceThreadDestroyDevicesForUser(payload,uVar2);
             }
             uVar2 = AD_UserManagerUpdateAdvance
-                              ((AD_UserManager *)((longlong)param_1 + 0x828b0),uVar2);
+                              ((AD_UserManager *)((longlong)payload + 0x828b0),uVar2);
             bVar1 = AD_UserManagerUpdateDone(uVar2);
           }
         }
         if ((uVar4 & 1) != 0) break;
         local_50 = uVar4 & local_58;
-        bVar1 = AD_InterfaceThreadUpdate(param_1,(EventFlags)&stack0xffffffffffffffb0);
+        bVar1 = AD_InterfaceThreadUpdate(payload,(EventFlags)&stack0xffffffffffffffb0);
       } while (bVar1);
     }
-    AD_InterfaceThreadDestroy(param_1);
+    AD_InterfaceThreadDestroy(payload);
   }
   return;
 }
@@ -124,7 +124,7 @@ void __cdecl AD_InterfaceThread(void *param_1,int param_2)
 
 // 1437D3840  AD_Unused<int>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_types.h:26)
 
-void __cdecl AD_Unused<int>(int *param_1)
+void __cdecl AD_Unused<int>(int *__formal)
 
 {
   return;
@@ -138,7 +138,7 @@ void __cdecl AD_Unused<int>(int *param_1)
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_Unused<AD_Interface_*>(AD_Interface **param_1)
+void __cdecl AD_Unused<AD_Interface_*>(AD_Interface **__formal)
 
 {
   return;
@@ -254,20 +254,20 @@ AD_EnumArray<AD_Output_Endpoint_Platform,enum_AD_OutputEndpoints,4,16>::
 
 // 1437D67E0  AD_InterfaceThreadTerminator  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_interface.cpp:82)
 
-void __cdecl AD_InterfaceThreadTerminator(void *param_1,int param_2)
+void __cdecl AD_InterfaceThreadTerminator(void *payload,int arg)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (payload == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"payload != nullptr","payload != nullptr");
   }
-  if (*(longlong *)((longlong)param_1 + 0x828a0) == 0) {
+  if (*(longlong *)((longlong)payload + 0x828a0) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                        ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
   }
-  AD_SignalEventFlags(*(AD_Event **)((longlong)param_1 + 0x828a0),1);
+  AD_SignalEventFlags(*(AD_Event **)((longlong)payload + 0x828a0),1);
   return;
 }
 
@@ -280,7 +280,7 @@ void __cdecl AD_InterfaceThreadTerminator(void *param_1,int param_2)
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
 AD_Interface * __cdecl
-AD_BK_Init(AD_BK_Options *param_1,AD_Interface *param_2,AD_MasterBusMixer *param_3)
+AD_BK_Init(AD_BK_Options *options,AD_Interface *existingInterface,AD_MasterBusMixer *existingMixer)
 
 {
   undefined2 uVar1;
@@ -291,23 +291,23 @@ AD_BK_Init(AD_BK_Options *param_1,AD_Interface *param_2,AD_MasterBusMixer *param
   AD_Interface *pAVar6;
   AD_Event *pAVar7;
   
-  if (param_1 == (AD_BK_Options *)0x0) {
+  if (options == (AD_BK_Options *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"options != nullptr","options != nullptr");
   }
-  if (param_2 == (AD_Interface *)0x0) {
+  if (existingInterface == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"existingInterface != nullptr",
                        "existingInterface != nullptr");
   }
-  if (param_3 == (AD_MasterBusMixer *)0x0) {
+  if (existingMixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"existingMixer != nullptr","existingMixer != nullptr");
   }
-  if (param_2 == (AD_Interface *)0x0) {
+  if (existingInterface == (AD_Interface *)0x0) {
     pAVar6 = _AD_Aligned_Malloc(0x82940,4);
     if (pAVar6 == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -316,70 +316,72 @@ AD_BK_Init(AD_BK_Options *param_1,AD_Interface *param_2,AD_MasterBusMixer *param
                          "AD_Malloc failed to allocate %lu bytes.");
     }
     memset(pAVar6,0,0x82940);
-    param_2 = AD_Interface::AD_Interface(pAVar6);
+    existingInterface = AD_Interface::AD_Interface(pAVar6);
   }
-  if (param_3 == (AD_MasterBusMixer *)0x0) {
-    param_3 = _AD_Aligned_Malloc(0x111680,4);
-    if (param_3 == (AD_MasterBusMixer *)0x0) {
+  if (existingMixer == (AD_MasterBusMixer *)0x0) {
+    existingMixer = _AD_Aligned_Malloc(0x111680,4);
+    if (existingMixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_memory.h",99,
                          ASSERT_TYPE_ASSERT,"res != nullptr",
                          "AD_Malloc failed to allocate %lu bytes.");
     }
-    memset(param_3,0,0x111680);
-    (param_3->outputs)._padding_ =
+    memset(existingMixer,0,0x111680);
+    (existingMixer->outputs)._padding_ =
          (longlong)&AD_EnumArray<AD_MasterBusMixerOutput,AD_OutputEndpoints,4,32>::_vftable_;
     _eh_vector_constructor_iterator_
-              ((param_3->outputs).m_elements,0x24240,4,
+              ((existingMixer->outputs).m_elements,0x24240,4,
                AD_MasterBusMixerOutput::AD_MasterBusMixerOutput,
                AD_MasterBusMixerOutput::~AD_MasterBusMixerOutput);
-    (param_3->inputs)._padding_ =
+    (existingMixer->inputs)._padding_ =
          (longlong)&AD_EnumArray<AD_MasterBusMixerInput,AD_InputEndpoints,2,32>::_vftable_;
     _eh_vector_constructor_iterator_
-              ((param_3->inputs).m_elements,0x20640,2,AD_MasterBusMixerInput::AD_MasterBusMixerInput
-               ,AD_MasterBusMixerInput::~AD_MasterBusMixerInput);
-    *(undefined4 *)&(param_3->mainOutputScratchBuffer).field_0x20020 = 0x20000;
-    *(undefined ***)&param_3->mainOutputScratchBuffer = &AD_StaticSampleBuffer<32768,32>::_vftable_;
-    *(undefined4 *)&(param_3->mainOutputRemixScratchBuffer).field_0x20020 = 0x20000;
-    *(undefined ***)&param_3->mainOutputRemixScratchBuffer =
+              ((existingMixer->inputs).m_elements,0x20640,2,
+               AD_MasterBusMixerInput::AD_MasterBusMixerInput,
+               AD_MasterBusMixerInput::~AD_MasterBusMixerInput);
+    *(undefined4 *)&(existingMixer->mainOutputScratchBuffer).field_0x20020 = 0x20000;
+    *(undefined ***)&existingMixer->mainOutputScratchBuffer =
+         &AD_StaticSampleBuffer<32768,32>::_vftable_;
+    *(undefined4 *)&(existingMixer->mainOutputRemixScratchBuffer).field_0x20020 = 0x20000;
+    *(undefined ***)&existingMixer->mainOutputRemixScratchBuffer =
          &AD_StaticSampleBuffer<32768,32>::_vftable_;
   }
-  param_2->masterBusMixer = param_3;
-  param_2->interfaceThread = (AD_ThreadContext *)0x0;
-  bVar5 = param_1->restrictedBGM;
-  uVar1 = *(undefined2 *)&param_1->field_0x2;
-  CVar2 = param_1->interfaceThreadAffinity;
-  CVar3 = param_1->mixerThreadAffinity;
-  AVar4 = param_1->outputMixBedConfig[0];
-  (param_2->options).supportSpatialAudio = param_1->supportSpatialAudio;
-  (param_2->options).restrictedBGM = bVar5;
-  *(undefined2 *)&(param_2->options).field_0x2 = uVar1;
-  (param_2->options).interfaceThreadAffinity = CVar2;
-  (param_2->options).mixerThreadAffinity = CVar3;
-  (param_2->options).outputMixBedConfig[0] = AVar4;
-  *(undefined8 *)((param_2->options).outputMixBedConfig + 1) =
-       *(undefined8 *)(param_1->outputMixBedConfig + 1);
-  (param_2->options).outputMixBedConfig[3] = param_1->outputMixBedConfig[3];
-  bVar5 = AD_PlatformInit(&param_2->options);
+  existingInterface->masterBusMixer = existingMixer;
+  existingInterface->interfaceThread = (AD_ThreadContext *)0x0;
+  bVar5 = options->restrictedBGM;
+  uVar1 = *(undefined2 *)&options->field_0x2;
+  CVar2 = options->interfaceThreadAffinity;
+  CVar3 = options->mixerThreadAffinity;
+  AVar4 = options->outputMixBedConfig[0];
+  (existingInterface->options).supportSpatialAudio = options->supportSpatialAudio;
+  (existingInterface->options).restrictedBGM = bVar5;
+  *(undefined2 *)&(existingInterface->options).field_0x2 = uVar1;
+  (existingInterface->options).interfaceThreadAffinity = CVar2;
+  (existingInterface->options).mixerThreadAffinity = CVar3;
+  (existingInterface->options).outputMixBedConfig[0] = AVar4;
+  *(undefined8 *)((existingInterface->options).outputMixBedConfig + 1) =
+       *(undefined8 *)(options->outputMixBedConfig + 1);
+  (existingInterface->options).outputMixBedConfig[3] = options->outputMixBedConfig[3];
+  bVar5 = AD_PlatformInit(&existingInterface->options);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"AD_PlatformInit( &newInterface->options )",
                        "AD_PlatformInit( &newInterface->options )");
   }
-  AD_InitMasterBusMixer(&param_2->options,param_2->masterBusMixer);
-  AD_UserManagerInit(&param_2->userManager);
+  AD_InitMasterBusMixer(&existingInterface->options,existingInterface->masterBusMixer);
+  AD_UserManagerInit(&existingInterface->userManager);
   pAVar7 = AD_CreateEvent(0xb,0,false);
-  (param_2->interfaceThreadSignals).event = pAVar7;
+  (existingInterface->interfaceThreadSignals).event = pAVar7;
   if (pAVar7 == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x7b,
                        ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
   }
-  bVar5 = AD_InitInterfaceThreadData(param_2);
+  bVar5 = AD_InitInterfaceThreadData(existingInterface);
   pAVar6 = (AD_Interface *)0x0;
   if (bVar5) {
-    pAVar6 = param_2;
+    pAVar6 = existingInterface;
   }
   return pAVar6;
 }
@@ -416,12 +418,12 @@ AD_EventFlagHelper<enum_AD_InterfaceThreadSignals,0>::
 ~AD_EventFlagHelper<enum_AD_InterfaceThreadSignals,0>(void *this)
 
 {
-  AD_Event *pAVar1;
+  AD_Event *evt;
   
-  pAVar1 = *(AD_Event **)this;
-  if (pAVar1 != (AD_Event *)0x0) {
+  evt = *(AD_Event **)this;
+  if (evt != (AD_Event *)0x0) {
     *(undefined8 *)this = 0;
-    AD_DestroyEvent(pAVar1);
+    AD_DestroyEvent(evt);
   }
   return;
 }
@@ -434,12 +436,12 @@ AD_EventFlagHelper<enum_AD_MixerThreadSignals,0>::~AD_EventFlagHelper<enum_AD_Mi
           (void *this)
 
 {
-  AD_Event *pAVar1;
+  AD_Event *evt;
   
-  pAVar1 = *(AD_Event **)this;
-  if (pAVar1 != (AD_Event *)0x0) {
+  evt = *(AD_Event **)this;
+  if (evt != (AD_Event *)0x0) {
     *(undefined8 *)this = 0;
-    AD_DestroyEvent(pAVar1);
+    AD_DestroyEvent(evt);
   }
   return;
 }
@@ -452,43 +454,43 @@ AD_EventFlagHelper<enum_AD_MixerThreadSignals,0>::~AD_EventFlagHelper<enum_AD_Mi
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_BK_Destroy(AD_Interface *param_1,bool param_2,bool param_3)
+void __cdecl AD_BK_Destroy(AD_Interface *iface,bool freeInterface,bool freeMixer)
 
 {
-  AD_Event *pAVar1;
+  AD_Event *evt;
   
-  if (param_1 == (AD_Interface *)0x0) {
+  if (iface == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"iface != nullptr","iface != nullptr");
   }
-  if (param_1->interfaceThread != (AD_ThreadContext *)0x0) {
+  if (iface->interfaceThread != (AD_ThreadContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"iface->interfaceThread == nullptr",
                        "Interface thread not cleaned up");
   }
-  if (param_1->masterBusMixer == (AD_MasterBusMixer *)0x0) {
+  if (iface->masterBusMixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"iface->masterBusMixer != nullptr",
                        "Master bus mixer not valid");
   }
-  AD_DestroyInterfaceThreadData(param_1);
-  pAVar1 = (param_1->interfaceThreadSignals).event;
-  if (pAVar1 != (AD_Event *)0x0) {
-    (param_1->interfaceThreadSignals).event = (AD_Event *)0x0;
-    AD_DestroyEvent(pAVar1);
+  AD_DestroyInterfaceThreadData(iface);
+  evt = (iface->interfaceThreadSignals).event;
+  if (evt != (AD_Event *)0x0) {
+    (iface->interfaceThreadSignals).event = (AD_Event *)0x0;
+    AD_DestroyEvent(evt);
   }
-  AD_DestroyMasterBusMixer(param_1->masterBusMixer);
-  AD_UserManagerDestroy(&param_1->userManager);
-  AD_PlatformDestroy(&param_1->options);
-  if (param_3) {
-    _AD_Aligned_Free(param_1->masterBusMixer);
+  AD_DestroyMasterBusMixer(iface->masterBusMixer);
+  AD_UserManagerDestroy(&iface->userManager);
+  AD_PlatformDestroy(&iface->options);
+  if (freeMixer) {
+    _AD_Aligned_Free(iface->masterBusMixer);
   }
-  param_1->masterBusMixer = (AD_MasterBusMixer *)0x0;
-  if (param_2) {
-    _AD_Aligned_Free(param_1);
+  iface->masterBusMixer = (AD_MasterBusMixer *)0x0;
+  if (freeInterface) {
+    _AD_Aligned_Free(iface);
   }
   return;
 }
@@ -501,7 +503,7 @@ void __cdecl AD_BK_Destroy(AD_Interface *param_1,bool param_2,bool param_3)
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_BK_Force_Wakeup(AD_Interface *param_1)
+void __cdecl AD_BK_Force_Wakeup(AD_Interface *iface)
 
 {
   return;
@@ -541,44 +543,45 @@ AD_SpatialAudioObjectNotifier::~AD_SpatialAudioObjectNotifier(AD_SpatialAudioObj
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
 bool __cdecl
-AD_InterfaceConnect(AD_Interface *param_1,
-                   _func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_2,
-                   _func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_3)
+AD_InterfaceConnect(AD_Interface *iface,
+                   _func___cdecl_void_AD_MixerServiceCallbackData_ptr *mixerCallback,
+                   _func___cdecl_void_AD_MixerServiceCallbackData_ptr *voiceChatCallback)
 
 {
   bool bVar1;
   AD_ThreadContext *pAVar2;
   
-  if (param_1 == (AD_Interface *)0x0) {
+  if (iface == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"iface != nullptr","iface != nullptr");
   }
-  if (param_1->masterBusMixer == (AD_MasterBusMixer *)0x0) {
+  if (iface->masterBusMixer == (AD_MasterBusMixer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"iface->masterBusMixer != nullptr",
                        "iface->masterBusMixer != nullptr");
   }
   AD_ConnectMasterBusMixer
-            (param_1->masterBusMixer,param_2,param_3,(param_1->options).mixerThreadAffinity);
-  AD_PrimeMasterBusMixer(param_1->masterBusMixer);
-  pAVar2 = AD_InitThread(Interface,param_1,0,AD_InterfaceThread,AD_InterfaceThreadTerminator,Highest
-                         ,(param_1->options).interfaceThreadAffinity,InitCOMMultithreaded);
-  param_1->interfaceThread = pAVar2;
+            (iface->masterBusMixer,mixerCallback,voiceChatCallback,
+             (iface->options).mixerThreadAffinity);
+  AD_PrimeMasterBusMixer(iface->masterBusMixer);
+  pAVar2 = AD_InitThread(Interface,iface,0,AD_InterfaceThread,AD_InterfaceThreadTerminator,Highest,
+                         (iface->options).interfaceThreadAffinity,InitCOMMultithreaded);
+  iface->interfaceThread = pAVar2;
   if (pAVar2 == (AD_ThreadContext *)0x0) {
     return false;
   }
-  AD_UserManagerConnect(&param_1->userManager);
-  AD_SpawnThread(param_1->interfaceThread);
-  bVar1 = AD_UserManagerAnyPendingUsers(&param_1->userManager);
+  AD_UserManagerConnect(&iface->userManager);
+  AD_SpawnThread(iface->interfaceThread);
+  bVar1 = AD_UserManagerAnyPendingUsers(&iface->userManager);
   if (bVar1) {
-    if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+    if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                          ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
     }
-    AD_SignalEventFlags((param_1->interfaceThreadSignals).event,2);
+    AD_SignalEventFlags((iface->interfaceThreadSignals).event,2);
   }
   return true;
 }
@@ -591,24 +594,24 @@ AD_InterfaceConnect(AD_Interface *param_1,
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_InterfaceDisconnect(AD_Interface *param_1)
+void __cdecl AD_InterfaceDisconnect(AD_Interface *iface)
 
 {
-  AD_ThreadContext *pAVar1;
+  AD_ThreadContext *target;
   
-  if (param_1 == (AD_Interface *)0x0) {
+  if (iface == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"iface != nullptr","iface != nullptr");
   }
-  pAVar1 = param_1->interfaceThread;
-  if (pAVar1 != (AD_ThreadContext *)0x0) {
-    AD_TerminateThread(pAVar1);
-    AD_CleanupThread(pAVar1);
-    param_1->interfaceThread = (AD_ThreadContext *)0x0;
+  target = iface->interfaceThread;
+  if (target != (AD_ThreadContext *)0x0) {
+    AD_TerminateThread(target);
+    AD_CleanupThread(target);
+    iface->interfaceThread = (AD_ThreadContext *)0x0;
   }
-  AD_UserManagerDisconnect(&param_1->userManager);
-  AD_DisconnectMasterBusMixer(param_1->masterBusMixer);
+  AD_UserManagerDisconnect(&iface->userManager);
+  AD_DisconnectMasterBusMixer(iface->masterBusMixer);
   return;
 }
 
@@ -621,7 +624,7 @@ void __cdecl AD_InterfaceDisconnect(AD_Interface *param_1)
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-uint __cdecl AD_InterfaceActivateUser(AD_Interface *param_1,AD_UserInfo *param_2)
+uint __cdecl AD_InterfaceActivateUser(AD_Interface *iface,AD_UserInfo *userInfo)
 
 {
   AD_Endpoint *pAVar1;
@@ -631,17 +634,17 @@ uint __cdecl AD_InterfaceActivateUser(AD_Interface *param_1,AD_UserInfo *param_2
   AD_LogCategory AVar5;
   uint uVar6;
   
-  if (param_1 == (AD_Interface *)0x0) {
+  if (iface == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"iface != nullptr","iface != nullptr");
   }
-  if (param_2 == (AD_UserInfo *)0x0) {
+  if (userInfo == (AD_UserInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"userInfo != nullptr","userInfo != nullptr");
   }
-  uVar4 = AD_UserManagerAddUser(&param_1->userManager,param_2);
+  uVar4 = AD_UserManagerAddUser(&iface->userManager,userInfo);
   if (uVar4 == 2) {
     return 2;
   }
@@ -652,7 +655,7 @@ uint __cdecl AD_InterfaceActivateUser(AD_Interface *param_1,AD_UserInfo *param_2
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    pAVar1 = (param_1->interfaceThreadData).outputEndpoints.m_elements + uVar6;
+    pAVar1 = (iface->interfaceThreadData).outputEndpoints.m_elements + uVar6;
     bVar3 = AD_EndpointIsForUser(pAVar1);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -674,7 +677,7 @@ uint __cdecl AD_InterfaceActivateUser(AD_Interface *param_1,AD_UserInfo *param_2
       }
       bVar3 = AD_EndpointIsClosePending(pAVar1);
       if (!bVar3) {
-        pAVar1 = (param_1->interfaceThreadData).inputEndpoints.m_elements + uVar4;
+        pAVar1 = (iface->interfaceThreadData).inputEndpoints.m_elements + uVar4;
         do {
           if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -702,12 +705,12 @@ uint __cdecl AD_InterfaceActivateUser(AD_Interface *param_1,AD_UserInfo *param_2
             }
             bVar3 = AD_EndpointIsClosePending(pAVar1);
             if (!bVar3) {
-              if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+              if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                                    ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
               }
-              AD_SignalEventFlags((param_1->interfaceThreadSignals).event,2);
+              AD_SignalEventFlags((iface->interfaceThreadSignals).event,2);
               return uVar4;
             }
           }
@@ -746,7 +749,7 @@ uint __cdecl AD_InterfaceActivateUser(AD_Interface *param_1,AD_UserInfo *param_2
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-void __cdecl AD_InterfaceDeactivateUser(AD_Interface *param_1,AD_UserInfo *param_2)
+void __cdecl AD_InterfaceDeactivateUser(AD_Interface *iface,AD_UserInfo *userInfo)
 
 {
   AD_Endpoint *pAVar1;
@@ -756,12 +759,12 @@ void __cdecl AD_InterfaceDeactivateUser(AD_Interface *param_1,AD_UserInfo *param
   AD_LogCategory AVar5;
   uint uVar6;
   
-  if (param_1 == (AD_Interface *)0x0) {
+  if (iface == (AD_Interface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_interface.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"iface != nullptr","iface != nullptr");
   }
-  uVar4 = AD_UserManagerRemoveUser(&param_1->userManager,param_2);
+  uVar4 = AD_UserManagerRemoveUser(&iface->userManager,userInfo);
   if (uVar4 == 2) {
     return;
   }
@@ -772,7 +775,7 @@ void __cdecl AD_InterfaceDeactivateUser(AD_Interface *param_1,AD_UserInfo *param
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                          ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
     }
-    pAVar1 = (param_1->interfaceThreadData).outputEndpoints.m_elements + uVar6;
+    pAVar1 = (iface->interfaceThreadData).outputEndpoints.m_elements + uVar6;
     bVar3 = AD_EndpointIsForUser(pAVar1);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -794,7 +797,7 @@ void __cdecl AD_InterfaceDeactivateUser(AD_Interface *param_1,AD_UserInfo *param
       }
       bVar3 = AD_EndpointIsClosePending(pAVar1);
       if (!bVar3) {
-        pAVar1 = (param_1->interfaceThreadData).inputEndpoints.m_elements + uVar4;
+        pAVar1 = (iface->interfaceThreadData).inputEndpoints.m_elements + uVar4;
         do {
           if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -822,12 +825,12 @@ void __cdecl AD_InterfaceDeactivateUser(AD_Interface *param_1,AD_UserInfo *param
             }
             bVar3 = AD_EndpointIsClosePending(pAVar1);
             if (!bVar3) {
-              if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+              if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                                    ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
               }
-              AD_SignalEventFlags((param_1->interfaceThreadSignals).event,2);
+              AD_SignalEventFlags((iface->interfaceThreadSignals).event,2);
               return;
             }
           }
@@ -867,18 +870,19 @@ void __cdecl AD_InterfaceDeactivateUser(AD_Interface *param_1,AD_UserInfo *param
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
 bool __cdecl
-AD_GetDeviceConfig(AD_Interface *param_1,AD_DeviceConfig *param_2,AD_OutputEndpoints param_3)
+AD_GetDeviceConfig(AD_Interface *iface,AD_DeviceConfig *destDevInfo,AD_OutputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  if (Voice_1 < param_3) {
+  if (Voice_1 < endpoint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
   bVar1 = AD_EndpointGetDeviceConfig
-                    ((param_1->interfaceThreadData).outputEndpoints.m_elements + param_3,param_2);
+                    ((iface->interfaceThreadData).outputEndpoints.m_elements + endpoint,destDevInfo)
+  ;
   return bVar1;
 }
 
@@ -1001,18 +1005,18 @@ AD_InterleavedFrameInterpolator<16>::Reset(AD_InterleavedFrameInterpolator<16> *
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
 bool __cdecl
-AD_GetDeviceConfig(AD_Interface *param_1,AD_DeviceConfig *param_2,AD_InputEndpoints param_3)
+AD_GetDeviceConfig(AD_Interface *iface,AD_DeviceConfig *destDevInfo,AD_InputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  if (Voice_1 < param_3) {
+  if (Voice_1 < endpoint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
   bVar1 = AD_EndpointGetDeviceConfig
-                    ((param_1->interfaceThreadData).inputEndpoints.m_elements + param_3,param_2);
+                    ((iface->interfaceThreadData).inputEndpoints.m_elements + endpoint,destDevInfo);
   return bVar1;
 }
 
@@ -1025,19 +1029,20 @@ AD_GetDeviceConfig(AD_Interface *param_1,AD_DeviceConfig *param_2,AD_InputEndpoi
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
 bool __cdecl
-AD_SetDeviceConfig(AD_Interface *param_1,AD_DeviceConfigRequest *param_2,AD_OutputEndpoints param_3)
+AD_SetDeviceConfig(AD_Interface *iface,AD_DeviceConfigRequest *configRequest,
+                  AD_OutputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  if (Voice_1 < param_3) {
+  if (Voice_1 < endpoint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
   bVar1 = AD_EndpointSetDeviceConfig
-                    (param_1,(param_1->interfaceThreadData).outputEndpoints.m_elements + param_3,
-                     param_2);
+                    (iface,(iface->interfaceThreadData).outputEndpoints.m_elements + endpoint,
+                     configRequest);
   return bVar1;
 }
 
@@ -1050,19 +1055,20 @@ AD_SetDeviceConfig(AD_Interface *param_1,AD_DeviceConfigRequest *param_2,AD_Outp
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
 bool __cdecl
-AD_SetDeviceConfig(AD_Interface *param_1,AD_DeviceConfigRequest *param_2,AD_InputEndpoints param_3)
+AD_SetDeviceConfig(AD_Interface *iface,AD_DeviceConfigRequest *configRequest,
+                  AD_InputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  if (Voice_1 < param_3) {
+  if (Voice_1 < endpoint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                        ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
   }
   bVar1 = AD_EndpointSetDeviceConfig
-                    (param_1,(param_1->interfaceThreadData).inputEndpoints.m_elements + param_3,
-                     param_2);
+                    (iface,(iface->interfaceThreadData).inputEndpoints.m_elements + endpoint,
+                     configRequest);
   return bVar1;
 }
 
@@ -1088,8 +1094,7 @@ AD_COMContainer<ISpatialAudioObject>::AD_COMContainer<ISpatialAudioObject>
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl
-AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_EndpointFlow param_2,AD_EndpointRole param_3)
+bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *iface,AD_EndpointFlow flow,AD_EndpointRole role)
 
 {
   AD_Endpoint *pAVar1;
@@ -1100,16 +1105,15 @@ AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_EndpointFlow param_2,AD_Endpoi
   bool bVar6;
   
   uVar5 = 0;
-  pAVar1 = (param_1->interfaceThreadData).inputEndpoints.m_elements;
+  pAVar1 = (iface->interfaceThreadData).inputEndpoints.m_elements;
   uVar3 = 0;
   bVar6 = false;
   pAVar4 = pAVar1;
   do {
     if (((pAVar4 != (AD_Endpoint *)0x0) &&
-        (*(AD_EndpointFlow *)((longlong)pAVar4 + (longlong)param_1 + (100 - (longlong)pAVar1)) ==
-         param_2)) &&
-       (*(AD_EndpointRole *)((longlong)pAVar4 + (longlong)param_1 + (0x68 - (longlong)pAVar1)) ==
-        param_3)) {
+        (*(AD_EndpointFlow *)((longlong)pAVar4 + (longlong)iface + (100 - (longlong)pAVar1)) == flow
+        )) && (*(AD_EndpointRole *)((longlong)pAVar4 + (longlong)iface + (0x68 - (longlong)pAVar1))
+               == role)) {
       if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1137,14 +1141,14 @@ LAB_1437d6084:
     uVar3 = uVar3 + 1;
     pAVar4 = pAVar4 + 1;
   } while (uVar3 < 2);
-  pAVar1 = (param_1->interfaceThreadData).outputEndpoints.m_elements;
+  pAVar1 = (iface->interfaceThreadData).outputEndpoints.m_elements;
   pAVar4 = pAVar1;
   do {
     if (((pAVar4 != (AD_Endpoint *)0x0) &&
-        (*(AD_EndpointFlow *)((longlong)param_1 + (0x21a4 - (longlong)pAVar1) + (longlong)pAVar4) ==
-         param_2)) &&
-       (*(AD_EndpointRole *)((longlong)param_1 + (0x21a8 - (longlong)pAVar1) + (longlong)pAVar4) ==
-        param_3)) {
+        (*(AD_EndpointFlow *)((longlong)iface + (0x21a4 - (longlong)pAVar1) + (longlong)pAVar4) ==
+         flow)) &&
+       (*(AD_EndpointRole *)((longlong)iface + (0x21a8 - (longlong)pAVar1) + (longlong)pAVar4) ==
+        role)) {
       if (3 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1173,12 +1177,12 @@ LAB_1437d6188:
     pAVar4 = pAVar4 + 1;
     if (3 < uVar5) {
       if (bVar6 != false) {
-        if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+        if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                              ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
         }
-        AD_SignalEventFlags((param_1->interfaceThreadSignals).event,4);
+        AD_SignalEventFlags((iface->interfaceThreadSignals).event,4);
       }
       return bVar6;
     }
@@ -1267,8 +1271,7 @@ AD_COMContainer<ISpatialAudioObjectRenderStream>::~AD_COMContainer<ISpatialAudio
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl
-AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_EndpointFlow param_2,AD_EndpointType param_3)
+bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *iface,AD_EndpointFlow flow,AD_EndpointType type)
 
 {
   AD_Endpoint *pAVar1;
@@ -1279,17 +1282,16 @@ AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_EndpointFlow param_2,AD_Endpoi
   uint uVar6;
   
   uVar6 = 0;
-  pAVar1 = (param_1->interfaceThreadData).inputEndpoints.m_elements;
+  pAVar1 = (iface->interfaceThreadData).inputEndpoints.m_elements;
   uVar3 = 0;
   bVar5 = false;
   pAVar4 = pAVar1;
   do {
     if (((pAVar4 != (AD_Endpoint *)0x0) &&
-        (*(AD_EndpointFlow *)((longlong)param_1 + (100 - (longlong)pAVar1) + (longlong)pAVar4) ==
-         param_2)) &&
-       (*(AD_EndpointType *)
-         (*(longlong *)((longlong)param_1 + (0x98 - (longlong)pAVar1) + (longlong)pAVar4) + 0x14) ==
-        param_3)) {
+        (*(AD_EndpointFlow *)((longlong)iface + (100 - (longlong)pAVar1) + (longlong)pAVar4) == flow
+        )) && (*(AD_EndpointType *)
+                (*(longlong *)((longlong)iface + (0x98 - (longlong)pAVar1) + (longlong)pAVar4) +
+                0x14) == type)) {
       if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1309,15 +1311,15 @@ AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_EndpointFlow param_2,AD_Endpoi
     uVar3 = uVar3 + 1;
     pAVar4 = pAVar4 + 1;
   } while (uVar3 < 2);
-  pAVar1 = (param_1->interfaceThreadData).outputEndpoints.m_elements;
+  pAVar1 = (iface->interfaceThreadData).outputEndpoints.m_elements;
   pAVar4 = pAVar1;
   do {
     if (((pAVar4 != (AD_Endpoint *)0x0) &&
-        (*(AD_EndpointFlow *)((longlong)param_1 + (0x21a4 - (longlong)pAVar1) + (longlong)pAVar4) ==
-         param_2)) &&
+        (*(AD_EndpointFlow *)((longlong)iface + (0x21a4 - (longlong)pAVar1) + (longlong)pAVar4) ==
+         flow)) &&
        (*(AD_EndpointType *)
-         (*(longlong *)((longlong)param_1 + (0x21d8 - (longlong)pAVar1) + (longlong)pAVar4) + 0x14)
-        == param_3)) {
+         (*(longlong *)((longlong)iface + (0x21d8 - (longlong)pAVar1) + (longlong)pAVar4) + 0x14) ==
+        type)) {
       if (3 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1338,12 +1340,12 @@ AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_EndpointFlow param_2,AD_Endpoi
     pAVar4 = pAVar4 + 1;
   } while (uVar6 < 4);
   if (bVar5 != false) {
-    if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+    if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                          ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
     }
-    AD_SignalEventFlags((param_1->interfaceThreadSignals).event,4);
+    AD_SignalEventFlags((iface->interfaceThreadSignals).event,4);
   }
   return bVar5;
 }
@@ -1370,7 +1372,7 @@ AD_StaticRingBuffer<131072,32>::~AD_StaticRingBuffer<131072,32>
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_DeviceGUID *param_2)
+bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *iface,AD_DeviceGUID *deviceId)
 
 {
   longlong lVar1;
@@ -1380,24 +1382,24 @@ bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_DeviceGUID *param
   AD_Endpoint *pAVar5;
   bool bVar6;
   uint uVar7;
-  AD_Endpoint *pAVar8;
+  AD_Endpoint *endpoint;
   
   uVar7 = 0;
-  pAVar5 = (param_1->interfaceThreadData).inputEndpoints.m_elements;
+  pAVar5 = (iface->interfaceThreadData).inputEndpoints.m_elements;
   uVar4 = 0;
   bVar6 = false;
-  pAVar8 = pAVar5;
+  endpoint = pAVar5;
   do {
-    if ((pAVar8 != (AD_Endpoint *)0x0) &&
+    if ((endpoint != (AD_Endpoint *)0x0) &&
        (iVar3 = memcmp((void *)(*(longlong *)
-                                 ((longlong)param_1 + (0x98 - (longlong)pAVar5) + (longlong)pAVar8)
-                               + 0x84),param_2,0x38), iVar3 == 0)) {
+                                 ((longlong)iface + (0x98 - (longlong)pAVar5) + (longlong)endpoint)
+                               + 0x84),deviceId,0x38), iVar3 == 0)) {
       if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      bVar2 = AD_EndpointIsScheduledForReOpen(pAVar8);
+      bVar2 = AD_EndpointIsScheduledForReOpen(endpoint);
       if (!bVar2) {
         bVar6 = true;
         if (1 < uVar4) {
@@ -1405,18 +1407,18 @@ bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_DeviceGUID *param
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                              ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
         }
-        AD_EndpointScheduleReOpen(pAVar8);
+        AD_EndpointScheduleReOpen(endpoint);
       }
     }
     uVar4 = uVar4 + 1;
-    pAVar8 = pAVar8 + 1;
+    endpoint = endpoint + 1;
   } while (uVar4 < 2);
-  pAVar5 = (param_1->interfaceThreadData).outputEndpoints.m_elements;
+  pAVar5 = (iface->interfaceThreadData).outputEndpoints.m_elements;
   lVar1 = 0x21d8 - (longlong)pAVar5;
   do {
     if ((pAVar5 != (AD_Endpoint *)0x0) &&
-       (iVar3 = memcmp((void *)(*(longlong *)((longlong)param_1 + lVar1 + (longlong)pAVar5) + 0x84),
-                       param_2,0x38), iVar3 == 0)) {
+       (iVar3 = memcmp((void *)(*(longlong *)((longlong)iface + lVar1 + (longlong)pAVar5) + 0x84),
+                       deviceId,0x38), iVar3 == 0)) {
       if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1437,12 +1439,12 @@ bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_DeviceGUID *param
     pAVar5 = pAVar5 + 1;
   } while (uVar7 < 4);
   if (bVar6 != false) {
-    if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+    if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                          ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
     }
-    AD_SignalEventFlags((param_1->interfaceThreadSignals).event,4);
+    AD_SignalEventFlags((iface->interfaceThreadSignals).event,4);
   }
   return bVar6;
 }
@@ -1457,7 +1459,7 @@ bool __cdecl AD_InterfaceReOpenDevice(AD_Interface *param_1,AD_DeviceGUID *param
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_2)
+void __cdecl AD_InterfaceCloseDevice(AD_Interface *iface,AD_DeviceGUID *deviceId)
 
 {
   AD_Endpoint *pAVar1;
@@ -1476,8 +1478,8 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
   uVar8 = uVar7;
   do {
     bVar3 = AD_EndpointIsActive((AD_Endpoint *)
-                                (&(param_1->interfaceThreadData).inputEndpoints.m_elements[0].active
-                                + uVar8));
+                                (&(iface->interfaceThreadData).inputEndpoints.m_elements[0].active +
+                                uVar8));
     uVar5 = (uint)uVar6;
     if (bVar3) {
       if (1 < uVar5) {
@@ -1486,9 +1488,9 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
       pAVar1 = (AD_Endpoint *)
-               (&(param_1->interfaceThreadData).inputEndpoints.m_elements[0].active + uVar8);
+               (&(iface->interfaceThreadData).inputEndpoints.m_elements[0].active + uVar8);
       if ((pAVar1 != (AD_Endpoint *)0x0) &&
-         (iVar4 = memcmp(&pAVar1->platformData->currentDeviceId,param_2,0x38), iVar4 == 0)) {
+         (iVar4 = memcmp(&pAVar1->platformData->currentDeviceId,deviceId,0x38), iVar4 == 0)) {
         if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1503,8 +1505,8 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
                                ,ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
           }
           AD_EndpointScheduleClose(pAVar1);
-          (param_1->interfaceThreadData).inputDeviceChangedTimestamp.v = 0;
-          (param_1->interfaceThreadData).inputDevicesChanged = true;
+          (iface->interfaceThreadData).inputDeviceChangedTimestamp.v = 0;
+          (iface->interfaceThreadData).inputDevicesChanged = true;
         }
       }
     }
@@ -1514,8 +1516,8 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
   } while (uVar5 + 1 < 2);
   do {
     bVar3 = AD_EndpointIsActive((AD_Endpoint *)
-                                (&(param_1->interfaceThreadData).outputEndpoints.m_elements[0].
-                                  active + uVar9));
+                                (&(iface->interfaceThreadData).outputEndpoints.m_elements[0].active
+                                + uVar9));
     uVar5 = (uint)uVar7;
     if (bVar3) {
       if (3 < uVar5) {
@@ -1524,9 +1526,9 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
       pAVar1 = (AD_Endpoint *)
-               (&(param_1->interfaceThreadData).outputEndpoints.m_elements[0].active + uVar9);
+               (&(iface->interfaceThreadData).outputEndpoints.m_elements[0].active + uVar9);
       if ((pAVar1 != (AD_Endpoint *)0x0) &&
-         (iVar4 = memcmp(&pAVar1->platformData->currentDeviceId,param_2,0x38), iVar4 == 0)) {
+         (iVar4 = memcmp(&pAVar1->platformData->currentDeviceId,deviceId,0x38), iVar4 == 0)) {
         if (3 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1541,8 +1543,8 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
                                ,ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
           }
           AD_EndpointScheduleClose(pAVar1);
-          (param_1->interfaceThreadData).outputDeviceChangedTimestamp.v = 0;
-          (param_1->interfaceThreadData).outputDevicesChanged = true;
+          (iface->interfaceThreadData).outputDeviceChangedTimestamp.v = 0;
+          (iface->interfaceThreadData).outputDevicesChanged = true;
         }
       }
     }
@@ -1550,12 +1552,12 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
     uVar9 = uVar9 + 0x40;
   } while (uVar5 + 1 < 4);
   if (bVar2) {
-    if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+    if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                          ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
     }
-    AD_SignalEventFlags((param_1->interfaceThreadSignals).event,4);
+    AD_SignalEventFlags((iface->interfaceThreadSignals).event,4);
     return;
   }
   return;
@@ -1570,8 +1572,7 @@ void __cdecl AD_InterfaceCloseDevice(AD_Interface *param_1,AD_DeviceGUID *param_
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl
-AD_InterfaceUpdateDeviceState(AD_Interface *param_1,AD_DeviceGUID *param_2,uint param_3)
+void __cdecl AD_InterfaceUpdateDeviceState(AD_Interface *iface,AD_DeviceGUID *deviceId,uint state)
 
 {
   AD_Endpoint *pAVar1;
@@ -1582,7 +1583,7 @@ AD_InterfaceUpdateDeviceState(AD_Interface *param_1,AD_DeviceGUID *param_2,uint 
   AD_Endpoint *pAVar6;
   uint local_48;
   
-  pAVar1 = (param_1->interfaceThreadData).inputEndpoints.m_elements;
+  pAVar1 = (iface->interfaceThreadData).inputEndpoints.m_elements;
   uVar5 = 0;
   local_48 = 0;
   bVar3 = false;
@@ -1590,15 +1591,15 @@ AD_InterfaceUpdateDeviceState(AD_Interface *param_1,AD_DeviceGUID *param_2,uint 
   do {
     if ((pAVar6 != (AD_Endpoint *)0x0) &&
        (iVar4 = memcmp((void *)(*(longlong *)
-                                 ((longlong)pAVar6 + (longlong)param_1 + (0x98 - (longlong)pAVar1))
-                               + 0x84),param_2,0x38), iVar4 == 0)) {
+                                 ((longlong)pAVar6 + (longlong)iface + (0x98 - (longlong)pAVar1)) +
+                               0x84),deviceId,0x38), iVar4 == 0)) {
       if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      plVar2 = (longlong *)((longlong)pAVar6 + (0x98 - (longlong)pAVar1) + (longlong)param_1);
-      if ((*(int *)(*plVar2 + 0x24) != 1) && (param_3 == 1)) {
+      plVar2 = (longlong *)((longlong)pAVar6 + (0x98 - (longlong)pAVar1) + (longlong)iface);
+      if ((*(int *)(*plVar2 + 0x24) != 1) && (state == 1)) {
         if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
@@ -1612,12 +1613,12 @@ AD_InterfaceUpdateDeviceState(AD_Interface *param_1,AD_DeviceGUID *param_2,uint 
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28,
                            ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
       }
-      *(uint *)(*plVar2 + 0x24) = param_3;
+      *(uint *)(*plVar2 + 0x24) = state;
     }
     uVar5 = uVar5 + 1;
     pAVar6 = pAVar6 + 1;
     if (1 < uVar5) {
-      pAVar1 = (param_1->interfaceThreadData).outputEndpoints.m_elements;
+      pAVar1 = (iface->interfaceThreadData).outputEndpoints.m_elements;
       pAVar6 = pAVar1;
       do {
         if (3 < local_48) {
@@ -1627,27 +1628,26 @@ AD_InterfaceUpdateDeviceState(AD_Interface *param_1,AD_DeviceGUID *param_2,uint 
         }
         if ((pAVar6 != (AD_Endpoint *)0x0) &&
            (iVar4 = memcmp((void *)(*(longlong *)
-                                     ((longlong)param_1 + (0x21d8 - (longlong)pAVar1) +
-                                     (longlong)pAVar6) + 0x84),param_2,0x38), iVar4 == 0)) {
+                                     ((longlong)iface + (0x21d8 - (longlong)pAVar1) +
+                                     (longlong)pAVar6) + 0x84),deviceId,0x38), iVar4 == 0)) {
           if (3 < local_48) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_containers.h",0x28
                                ,ASSERT_TYPE_ASSERT,"index < T_MAX","index < T_MAX");
           }
-          *(uint *)(*(longlong *)
-                     ((longlong)pAVar6 + (0x21d8 - (longlong)pAVar1) + (longlong)param_1) + 0x24) =
-               param_3;
+          *(uint *)(*(longlong *)((longlong)pAVar6 + (0x21d8 - (longlong)pAVar1) + (longlong)iface)
+                   + 0x24) = state;
         }
         local_48 = local_48 + 1;
         pAVar6 = pAVar6 + 1;
       } while (local_48 < 4);
       if (bVar3) {
-        if ((param_1->interfaceThreadSignals).event == (AD_Event *)0x0) {
+        if ((iface->interfaceThreadSignals).event == (AD_Event *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\rt\\ad_rt_event.h",0x8c,
                              ASSERT_TYPE_ASSERT,"event != nullptr","event != nullptr");
         }
-        AD_SignalEventFlags((param_1->interfaceThreadSignals).event,4);
+        AD_SignalEventFlags((iface->interfaceThreadSignals).event,4);
       }
       return;
     }
@@ -2543,16 +2543,16 @@ void `AD_BK_Init'::__l1::dtor_1(undefined8 param_1,longlong param_2)
 void __cdecl _dynamic_atexit_destructor_for__s_adInterface__(void)
 
 {
-  AD_EventFlagHelper<AD_InterfaceThreadSignals,0> AVar1;
+  AD_EventFlagHelper<AD_InterfaceThreadSignals,0> evt;
   
-  AVar1.event = s_adInterface.interfaceThreadSignals.event;
+  evt.event = s_adInterface.interfaceThreadSignals.event;
   s_adInterface.userManager.pendingUserInfo._padding_ =
        (longlong)&AD_Array<AD_UserInfo,2,16>::_vftable_;
   s_adInterface.userManager.currentUserInfo._padding_ =
        (longlong)&AD_Array<AD_UserInfo,2,16>::_vftable_;
   if (s_adInterface.interfaceThreadSignals.event != (AD_Event *)0x0) {
     s_adInterface.interfaceThreadSignals.event = (AD_Event *)0x0;
-    AD_DestroyEvent(AVar1.event);
+    AD_DestroyEvent(evt.event);
   }
   AD_InterfaceThreadData::~AD_InterfaceThreadData(&s_adInterface.interfaceThreadData);
   return;

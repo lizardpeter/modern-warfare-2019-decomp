@@ -36,7 +36,7 @@ hknpRagdollData * __thiscall hknpRagdollData::hknpRagdollData(hknpRagdollData *t
 // 142FD4700  hknpRagdollData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/ragdoll/hknpragdoll.cpp:34)
 
 hknpRagdollData * __thiscall
-hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
+hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *other)
 
 {
   int iVar1;
@@ -67,7 +67,7 @@ hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
   this->_padding_ = 0;
   *(undefined1 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)vftable;
-  this_00 = (param_1->m_skeleton).m_ptr;
+  this_00 = (other->m_skeleton).m_ptr;
   (this->m_skeleton).m_ptr = this_00;
   if (this_00 != (hkaSkeleton *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
@@ -75,7 +75,7 @@ hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0xc = 0x80000000;
-  iVar1 = *(int *)&(param_1->m_boneToBodyMap).field_0x8;
+  iVar1 = *(int *)&(other->m_boneToBodyMap).field_0x8;
   lVar7 = (longlong)iVar1;
   local_res8[0] = iVar1;
   phVar2 = hkMemHeapAllocator();
@@ -92,7 +92,7 @@ hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
   }
   *(int *)&(this->m_boneToBodyMap).field_0xc = iVar5;
   if (0 < iVar1) {
-    lVar6 = *(longlong *)&param_1->m_boneToBodyMap - (longlong)puVar3;
+    lVar6 = *(longlong *)&other->m_boneToBodyMap - (longlong)puVar3;
     do {
       *puVar3 = *(undefined4 *)(lVar6 + (longlong)puVar3);
       puVar3 = puVar3 + 1;
@@ -102,7 +102,7 @@ hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
   *(undefined8 *)&this->m_bodyTags = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0xc = 0x80000000;
-  iVar1 = *(int *)&(param_1->m_bodyTags).field_0x8;
+  iVar1 = *(int *)&(other->m_bodyTags).field_0x8;
   lVar7 = (longlong)iVar1;
   local_res8[0] = iVar1;
   phVar2 = hkMemHeapAllocator();
@@ -118,14 +118,14 @@ hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
   }
   *(int *)&(this->m_bodyTags).field_0xc = iVar5;
   if (0 < iVar1) {
-    lVar6 = *(longlong *)&param_1->m_bodyTags - (longlong)puVar4;
+    lVar6 = *(longlong *)&other->m_bodyTags - (longlong)puVar4;
     do {
       *puVar4 = *(undefined4 *)(lVar6 + (longlong)puVar4);
       puVar4 = puVar4 + 1;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
-  copyPhysicsSystemData(this,(hknpPhysicsSystemData *)param_1);
+  copyPhysicsSystemData(this,(hknpPhysicsSystemData *)other);
   return this;
 }
 
@@ -134,17 +134,17 @@ hknpRagdollData::hknpRagdollData(hknpRagdollData *this,hknpRagdollData *param_1)
 
 hknpRagdollData * __thiscall
 hknpRagdollData::hknpRagdollData
-          (hknpRagdollData *this,hknpPhysicsSystemData *param_1,hkaSkeleton *param_2)
+          (hknpRagdollData *this,hknpPhysicsSystemData *system,hkaSkeleton *skeleton)
 
 {
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  ulonglong uVar2;
   uint uVar3;
   ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
   
-  uVar4 = 0;
+  uVar2 = 0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
@@ -162,9 +162,9 @@ hknpRagdollData::hknpRagdollData
   this->_padding_ = 0;
   *(undefined1 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)vftable;
-  (this->m_skeleton).m_ptr = param_2;
-  if (param_2 != (hkaSkeleton *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  (this->m_skeleton).m_ptr = skeleton;
+  if (skeleton != (hkaSkeleton *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)skeleton);
   }
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
@@ -172,30 +172,30 @@ hknpRagdollData::hknpRagdollData
   *(undefined8 *)&this->m_bodyTags = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0xc = 0x80000000;
-  copyPhysicsSystemData(this,param_1);
-  uVar5 = *(uint *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff;
-  if ((int)uVar3 < (int)uVar5) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  copyPhysicsSystemData(this,system);
+  uVar3 = *(uint *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff;
+  if ((int)uVar1 < (int)uVar3) {
+    uVar1 = uVar1 * 2;
+    if (0x3ffffffe < uVar1) {
+      uVar1 = 0x3ffffffe;
     }
-    uVar1 = uVar5;
-    if ((int)uVar5 < (int)uVar3) {
-      uVar1 = uVar3;
+    numElem = uVar3;
+    if ((int)uVar3 < (int)uVar1) {
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(phVar2,&this->m_boneToBodyMap,uVar1,4);
+    hkArrayUtil::_reserve(mem,&this->m_boneToBodyMap,numElem,4);
   }
-  *(uint *)&(this->m_boneToBodyMap).field_0x8 = uVar5;
-  uVar6 = uVar4;
+  *(uint *)&(this->m_boneToBodyMap).field_0x8 = uVar3;
+  uVar4 = uVar2;
   if (0 < *(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8) {
     do {
-      *(int *)(uVar4 + *(longlong *)&this->m_boneToBodyMap) = (int)uVar6;
-      uVar5 = (int)uVar6 + 1;
-      uVar4 = uVar4 + 4;
-      uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < *(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8);
+      *(int *)(uVar2 + *(longlong *)&this->m_boneToBodyMap) = (int)uVar4;
+      uVar3 = (int)uVar4 + 1;
+      uVar2 = uVar2 + 4;
+      uVar4 = (ulonglong)uVar3;
+    } while ((int)uVar3 < *(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8);
   }
   return this;
 }
@@ -205,13 +205,13 @@ hknpRagdollData::hknpRagdollData
 
 hknpRagdollData * __thiscall
 hknpRagdollData::hknpRagdollData
-          (hknpRagdollData *this,hknpPhysicsSystemData *param_1,hkaSkeleton *param_2,
-          hkArrayBase<int> *param_3)
+          (hknpRagdollData *this,hknpPhysicsSystemData *system,hkaSkeleton *skeleton,
+          hkArrayBase<int> *boneToBodyMap)
 
 {
-  int iVar1;
-  int *piVar2;
-  hkMemoryAllocator *phVar3;
+  int numElem;
+  int *src;
+  hkMemoryAllocator *mem;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -230,9 +230,9 @@ hknpRagdollData::hknpRagdollData
   this->_padding_ = 0;
   *(undefined1 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)vftable;
-  (this->m_skeleton).m_ptr = param_2;
-  if (param_2 != (hkaSkeleton *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  (this->m_skeleton).m_ptr = skeleton;
+  if (skeleton != (hkaSkeleton *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)skeleton);
   }
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
@@ -240,15 +240,15 @@ hknpRagdollData::hknpRagdollData
   *(undefined8 *)&this->m_bodyTags = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0xc = 0x80000000;
-  copyPhysicsSystemData(this,param_1);
-  iVar1 = param_3->m_size;
-  piVar2 = param_3->m_data;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,&this->m_boneToBodyMap,iVar1,4);
+  copyPhysicsSystemData(this,system);
+  numElem = boneToBodyMap->m_size;
+  src = boneToBodyMap->m_data;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this->m_boneToBodyMap,numElem,4);
   }
-  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,piVar2,iVar1);
-  *(int *)&(this->m_boneToBodyMap).field_0x8 = iVar1;
+  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,src,numElem);
+  *(int *)&(this->m_boneToBodyMap).field_0x8 = numElem;
   return this;
 }
 
@@ -257,14 +257,14 @@ hknpRagdollData::hknpRagdollData
 
 hknpRagdollData * __thiscall
 hknpRagdollData::hknpRagdollData
-          (hknpRagdollData *this,hknpPhysicsSystemData *param_1,hkaSkeleton *param_2,
-          hkArrayBase<int> *param_3,hkArrayBase<unsigned_int> *param_4)
+          (hknpRagdollData *this,hknpPhysicsSystemData *system,hkaSkeleton *skeleton,
+          hkArrayBase<int> *boneToBodyMap,hkArrayBase<unsigned_int> *bodyTags)
 
 {
   int iVar1;
-  int *piVar2;
-  uint *puVar3;
-  hkMemoryAllocator *phVar4;
+  int *src;
+  uint *src_00;
+  hkMemoryAllocator *phVar2;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -283,9 +283,9 @@ hknpRagdollData::hknpRagdollData
   this->_padding_ = 0;
   *(undefined1 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)vftable;
-  (this->m_skeleton).m_ptr = param_2;
-  if (param_2 != (hkaSkeleton *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  (this->m_skeleton).m_ptr = skeleton;
+  if (skeleton != (hkaSkeleton *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)skeleton);
   }
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
@@ -293,22 +293,22 @@ hknpRagdollData::hknpRagdollData
   *(undefined8 *)&this->m_bodyTags = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_bodyTags).field_0xc = 0x80000000;
-  copyPhysicsSystemData(this,param_1);
-  iVar1 = param_3->m_size;
-  piVar2 = param_3->m_data;
-  phVar4 = hkMemHeapAllocator();
+  copyPhysicsSystemData(this,system);
+  iVar1 = boneToBodyMap->m_size;
+  src = boneToBodyMap->m_data;
+  phVar2 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar4,&this->m_boneToBodyMap,iVar1,4);
+    hkArrayUtil::_reserve(phVar2,&this->m_boneToBodyMap,iVar1,4);
   }
-  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,piVar2,iVar1);
+  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,src,iVar1);
   *(int *)&(this->m_boneToBodyMap).field_0x8 = iVar1;
-  iVar1 = param_4->m_size;
-  puVar3 = param_4->m_data;
-  phVar4 = hkMemHeapAllocator();
+  iVar1 = bodyTags->m_size;
+  src_00 = bodyTags->m_data;
+  phVar2 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_bodyTags).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar4,&this->m_bodyTags,iVar1,4);
+    hkArrayUtil::_reserve(phVar2,&this->m_bodyTags,iVar1,4);
   }
-  hkArrayBase<unsigned_int>::copy<unsigned_int>(*(uint **)&this->m_bodyTags,puVar3,iVar1);
+  hkArrayBase<unsigned_int>::copy<unsigned_int>(*(uint **)&this->m_bodyTags,src_00,iVar1);
   *(int *)&(this->m_bodyTags).field_0x8 = iVar1;
   return this;
 }
@@ -317,290 +317,290 @@ hknpRagdollData::hknpRagdollData
 // 142FD5440  copyPhysicsSystemData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/ragdoll/hknpragdoll.cpp:73)
 
 void __thiscall
-hknpRagdollData::copyPhysicsSystemData(hknpRagdollData *this,hknpPhysicsSystemData *param_1)
+hknpRagdollData::copyPhysicsSystemData(hknpRagdollData *this,hknpPhysicsSystemData *system)
 
 {
   undefined8 *puVar1;
   int iVar2;
-  hknpMaterial *phVar3;
-  hknpMotionProperties *phVar4;
-  bodyCinfoWithAttachment *pbVar5;
-  hkReferencedObject *phVar6;
-  hknpConstraintCinfo *phVar7;
-  hkpConstraintData *phVar8;
-  undefined8 uVar9;
-  undefined8 uVar10;
-  undefined8 uVar11;
+  hknpMaterial *src;
+  hknpMotionProperties *src_00;
+  bodyCinfoWithAttachment *src_01;
+  hkReferencedObject *phVar3;
+  hknpConstraintCinfo *src_02;
+  hkpConstraintData *phVar4;
+  undefined8 uVar5;
+  undefined8 uVar6;
+  undefined8 uVar7;
+  int iVar8;
+  hkMemoryAllocator *phVar9;
+  longlong lVar10;
+  undefined8 *puVar11;
   int iVar12;
-  hkMemoryAllocator *phVar13;
-  longlong lVar14;
-  undefined8 *puVar15;
-  int iVar16;
-  ulonglong uVar17;
-  undefined2 *puVar18;
-  hknpConstraintCinfo *phVar19;
-  hknpBodyId *phVar20;
-  hknpMaterial *phVar21;
-  hknpMaterial *phVar22;
-  longlong lVar23;
-  bodyCinfoWithAttachment *pbVar24;
+  ulonglong uVar13;
+  undefined2 *puVar14;
+  hknpConstraintCinfo *phVar15;
+  hknpBodyId *phVar16;
+  hknpMaterial *phVar17;
+  hknpMaterial *phVar18;
+  longlong lVar19;
+  bodyCinfoWithAttachment *dst;
   
-  iVar2 = *(int *)&(param_1->m_materials).field_0x8;
-  phVar3 = *(hknpMaterial **)&param_1->m_materials;
-  phVar13 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(system->m_materials).field_0x8;
+  src = *(hknpMaterial **)&system->m_materials;
+  phVar9 = hkMemHeapAllocator();
   if ((int)(*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar13,&this->_padding_,iVar2,0x70);
+    hkArrayUtil::_reserve(phVar9,&this->_padding_,iVar2,0x70);
   }
-  iVar12 = (int)this->_padding_;
-  phVar22 = (hknpMaterial *)this->_padding_;
-  iVar16 = (iVar12 - iVar2) + -1;
-  if (-1 < iVar16) {
-    phVar22 = phVar22 + (longlong)iVar2 + (longlong)iVar16;
-    phVar21 = phVar22;
+  iVar8 = (int)this->_padding_;
+  phVar18 = (hknpMaterial *)this->_padding_;
+  iVar12 = (iVar8 - iVar2) + -1;
+  if (-1 < iVar12) {
+    phVar18 = phVar18 + (longlong)iVar2 + (longlong)iVar12;
+    phVar17 = phVar18;
     do {
-      (**(code **)(phVar21->_padding_ + 8))(phVar22,0);
-      phVar22 = phVar22 + -1;
-      phVar21 = phVar21 + -1;
-      iVar16 = iVar16 + -1;
-    } while (-1 < iVar16);
-    iVar12 = (int)this->_padding_;
-    phVar22 = (hknpMaterial *)this->_padding_;
-  }
-  iVar16 = iVar2;
-  if (iVar12 < iVar2) {
-    iVar16 = iVar12;
-  }
-  hkArrayBase<hknpMaterial>::copy<hknpMaterial>(phVar22,phVar3,iVar16);
-  phVar22 = (hknpMaterial *)(this->_padding_ + (longlong)iVar16 * 0x70);
-  if (0 < iVar2 - iVar16) {
-    lVar14 = (longlong)iVar16 * 0x70 - (longlong)phVar22;
-    uVar17 = (ulonglong)(uint)(iVar2 - iVar16);
-    do {
-      if (phVar22 != (hknpMaterial *)0x0) {
-        hknpMaterial::hknpMaterial
-                  (phVar22,(hknpMaterial *)(lVar14 + (longlong)phVar3 + (longlong)phVar22));
-      }
-      phVar22 = phVar22 + 1;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
-  }
-  *(int *)&this->_padding_ = iVar2;
-  iVar2 = *(int *)&(param_1->m_motionProperties).field_0x8;
-  phVar4 = *(hknpMotionProperties **)&param_1->m_motionProperties;
-  phVar13 = hkMemHeapAllocator();
-  if ((int)(*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar13,&this->_padding_,iVar2,0x70);
+      (**(code **)(phVar17->_padding_ + 8))(phVar18,0);
+      phVar18 = phVar18 + -1;
+      phVar17 = phVar17 + -1;
+      iVar12 = iVar12 + -1;
+    } while (-1 < iVar12);
+    iVar8 = (int)this->_padding_;
+    phVar18 = (hknpMaterial *)this->_padding_;
   }
   iVar12 = iVar2;
+  if (iVar8 < iVar2) {
+    iVar12 = iVar8;
+  }
+  hkArrayBase<hknpMaterial>::copy<hknpMaterial>(phVar18,src,iVar12);
+  phVar18 = (hknpMaterial *)(this->_padding_ + (longlong)iVar12 * 0x70);
+  if (0 < iVar2 - iVar12) {
+    lVar10 = (longlong)iVar12 * 0x70 - (longlong)phVar18;
+    uVar13 = (ulonglong)(uint)(iVar2 - iVar12);
+    do {
+      if (phVar18 != (hknpMaterial *)0x0) {
+        hknpMaterial::hknpMaterial
+                  (phVar18,(hknpMaterial *)(lVar10 + (longlong)src + (longlong)phVar18));
+      }
+      phVar18 = phVar18 + 1;
+      uVar13 = uVar13 - 1;
+    } while (uVar13 != 0);
+  }
+  *(int *)&this->_padding_ = iVar2;
+  iVar2 = *(int *)&(system->m_motionProperties).field_0x8;
+  src_00 = *(hknpMotionProperties **)&system->m_motionProperties;
+  phVar9 = hkMemHeapAllocator();
+  if ((int)(*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff) < iVar2) {
+    hkArrayUtil::_reserve(phVar9,&this->_padding_,iVar2,0x70);
+  }
+  iVar8 = iVar2;
   if ((int)this->_padding_ < iVar2) {
-    iVar12 = (int)this->_padding_;
+    iVar8 = (int)this->_padding_;
   }
   hkArrayBase<hknpMotionProperties>::copy<hknpMotionProperties>
-            ((hknpMotionProperties *)this->_padding_,phVar4,iVar12);
-  puVar15 = (undefined8 *)(this->_padding_ + (longlong)iVar12 * 0x70);
-  lVar14 = (longlong)(iVar2 - iVar12);
-  if (0 < iVar2 - iVar12) {
-    lVar23 = ((longlong)iVar12 * 0x70 - (longlong)puVar15) + (longlong)phVar4;
+            ((hknpMotionProperties *)this->_padding_,src_00,iVar8);
+  puVar11 = (undefined8 *)(this->_padding_ + (longlong)iVar8 * 0x70);
+  lVar10 = (longlong)(iVar2 - iVar8);
+  if (0 < iVar2 - iVar8) {
+    lVar19 = ((longlong)iVar8 * 0x70 - (longlong)puVar11) + (longlong)src_00;
     do {
-      if (puVar15 != (undefined8 *)0x0) {
-        puVar1 = (undefined8 *)(lVar23 + (longlong)puVar15);
-        uVar9 = puVar1[1];
-        uVar10 = puVar1[2];
-        uVar11 = puVar1[3];
-        *puVar15 = *puVar1;
-        puVar15[1] = uVar9;
-        puVar15[2] = uVar10;
-        puVar15[3] = uVar11;
-        puVar1 = (undefined8 *)(lVar23 + 0x20 + (longlong)puVar15);
-        uVar9 = puVar1[1];
-        uVar10 = puVar1[2];
-        uVar11 = puVar1[3];
-        puVar15[4] = *puVar1;
-        puVar15[5] = uVar9;
-        puVar15[6] = uVar10;
-        puVar15[7] = uVar11;
-        puVar1 = (undefined8 *)(lVar23 + 0x40 + (longlong)puVar15);
-        uVar9 = puVar1[1];
-        uVar10 = puVar1[2];
-        uVar11 = puVar1[3];
-        puVar15[8] = *puVar1;
-        puVar15[9] = uVar9;
-        puVar15[10] = uVar10;
-        puVar15[0xb] = uVar11;
-        puVar1 = (undefined8 *)(lVar23 + 0x60 + (longlong)puVar15);
-        uVar9 = puVar1[1];
-        puVar15[0xc] = *puVar1;
-        puVar15[0xd] = uVar9;
+      if (puVar11 != (undefined8 *)0x0) {
+        puVar1 = (undefined8 *)(lVar19 + (longlong)puVar11);
+        uVar5 = puVar1[1];
+        uVar6 = puVar1[2];
+        uVar7 = puVar1[3];
+        *puVar11 = *puVar1;
+        puVar11[1] = uVar5;
+        puVar11[2] = uVar6;
+        puVar11[3] = uVar7;
+        puVar1 = (undefined8 *)(lVar19 + 0x20 + (longlong)puVar11);
+        uVar5 = puVar1[1];
+        uVar6 = puVar1[2];
+        uVar7 = puVar1[3];
+        puVar11[4] = *puVar1;
+        puVar11[5] = uVar5;
+        puVar11[6] = uVar6;
+        puVar11[7] = uVar7;
+        puVar1 = (undefined8 *)(lVar19 + 0x40 + (longlong)puVar11);
+        uVar5 = puVar1[1];
+        uVar6 = puVar1[2];
+        uVar7 = puVar1[3];
+        puVar11[8] = *puVar1;
+        puVar11[9] = uVar5;
+        puVar11[10] = uVar6;
+        puVar11[0xb] = uVar7;
+        puVar1 = (undefined8 *)(lVar19 + 0x60 + (longlong)puVar11);
+        uVar5 = puVar1[1];
+        puVar11[0xc] = *puVar1;
+        puVar11[0xd] = uVar5;
       }
-      puVar15 = puVar15 + 0xe;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
+      puVar11 = puVar11 + 0xe;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
   *(int *)&this->_padding_ = iVar2;
-  iVar2 = *(int *)&(param_1->m_bodyCinfos).field_0x8;
-  pbVar5 = *(bodyCinfoWithAttachment **)&param_1->m_bodyCinfos;
-  phVar13 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(system->m_bodyCinfos).field_0x8;
+  src_01 = *(bodyCinfoWithAttachment **)&system->m_bodyCinfos;
+  phVar9 = hkMemHeapAllocator();
   if ((int)(*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar13,&this->_padding_,iVar2,0xc0);
+    hkArrayUtil::_reserve(phVar9,&this->_padding_,iVar2,0xc0);
   }
-  iVar12 = (int)this->_padding_;
-  pbVar24 = (bodyCinfoWithAttachment *)this->_padding_;
-  iVar16 = (iVar12 - iVar2) + -1;
-  lVar14 = (longlong)iVar16;
-  if (-1 < iVar16) {
-    puVar15 = (undefined8 *)&pbVar24[iVar2 + lVar14].field_0x80;
+  iVar8 = (int)this->_padding_;
+  dst = (bodyCinfoWithAttachment *)this->_padding_;
+  iVar12 = (iVar8 - iVar2) + -1;
+  lVar10 = (longlong)iVar12;
+  if (-1 < iVar12) {
+    puVar11 = (undefined8 *)&dst[iVar2 + lVar10].field_0x80;
     do {
-      if ((hkReferencedObject *)puVar15[3] != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)puVar15[3]);
+      if ((hkReferencedObject *)puVar11[3] != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)puVar11[3]);
       }
-      if ((hkReferencedObject *)*puVar15 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)*puVar15);
+      if ((hkReferencedObject *)*puVar11 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)*puVar11);
       }
-      if ((hkReferencedObject *)puVar15[-1] != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)puVar15[-1]);
+      if ((hkReferencedObject *)puVar11[-1] != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)puVar11[-1]);
       }
-      hkStringPtr::~hkStringPtr((hkStringPtr *)(puVar15 + -0xd));
-      if ((hkReferencedObject *)puVar15[-0x10] != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)puVar15[-0x10]);
+      hkStringPtr::~hkStringPtr((hkStringPtr *)(puVar11 + -0xd));
+      if ((hkReferencedObject *)puVar11[-0x10] != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)puVar11[-0x10]);
       }
-      puVar15 = puVar15 + -0x18;
-      lVar14 = lVar14 + -1;
-    } while (-1 < lVar14);
-    iVar12 = (int)this->_padding_;
-    pbVar24 = (bodyCinfoWithAttachment *)this->_padding_;
+      puVar11 = puVar11 + -0x18;
+      lVar10 = lVar10 + -1;
+    } while (-1 < lVar10);
+    iVar8 = (int)this->_padding_;
+    dst = (bodyCinfoWithAttachment *)this->_padding_;
   }
-  iVar16 = iVar2;
-  if (iVar12 < iVar2) {
-    iVar16 = iVar12;
+  iVar12 = iVar2;
+  if (iVar8 < iVar2) {
+    iVar12 = iVar8;
   }
   hkArrayBase<hknpPhysicsSystemData::bodyCinfoWithAttachment>::
-  copy<hknpPhysicsSystemData::bodyCinfoWithAttachment>(pbVar24,pbVar5,iVar16);
-  lVar14 = (longlong)(iVar2 - iVar16);
-  if (0 < iVar2 - iVar16) {
-    puVar18 = (undefined2 *)&pbVar5[iVar16].field_0xc;
-    lVar23 = this->_padding_ - (longlong)pbVar5;
+  copy<hknpPhysicsSystemData::bodyCinfoWithAttachment>(dst,src_01,iVar12);
+  lVar10 = (longlong)(iVar2 - iVar12);
+  if (0 < iVar2 - iVar12) {
+    puVar14 = (undefined2 *)&src_01[iVar12].field_0xc;
+    lVar19 = this->_padding_ - (longlong)src_01;
     do {
-      puVar15 = (undefined8 *)(lVar23 + -0xc + (longlong)puVar18);
-      if (puVar15 != (undefined8 *)0x0) {
-        phVar6 = *(hkReferencedObject **)(puVar18 + -6);
-        *puVar15 = phVar6;
-        if (phVar6 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::addReference(phVar6);
+      puVar11 = (undefined8 *)(lVar19 + -0xc + (longlong)puVar14);
+      if (puVar11 != (undefined8 *)0x0) {
+        phVar3 = *(hkReferencedObject **)(puVar14 + -6);
+        *puVar11 = phVar3;
+        if (phVar3 != (hkReferencedObject *)0x0) {
+          hkReferencedObject::addReference(phVar3);
         }
-        *(undefined4 *)((longlong)puVar18 + lVar23 + -4) = *(undefined4 *)(puVar18 + -2);
-        *(undefined2 *)((longlong)puVar18 + lVar23) = *puVar18;
-        *(undefined4 *)((longlong)puVar18 + lVar23 + 4) = *(undefined4 *)(puVar18 + 2);
-        *(undefined2 *)((longlong)puVar18 + lVar23 + 8) = puVar18[4];
-        *(undefined1 *)((longlong)puVar18 + lVar23 + 10) = *(undefined1 *)(puVar18 + 5);
+        *(undefined4 *)((longlong)puVar14 + lVar19 + -4) = *(undefined4 *)(puVar14 + -2);
+        *(undefined2 *)((longlong)puVar14 + lVar19) = *puVar14;
+        *(undefined4 *)((longlong)puVar14 + lVar19 + 4) = *(undefined4 *)(puVar14 + 2);
+        *(undefined2 *)((longlong)puVar14 + lVar19 + 8) = puVar14[4];
+        *(undefined1 *)((longlong)puVar14 + lVar19 + 10) = *(undefined1 *)(puVar14 + 5);
         hkStringPtr::hkStringPtr
-                  ((hkStringPtr *)((longlong)puVar18 + lVar23 + 0xc),(hkStringPtr *)(puVar18 + 6));
-        *(undefined8 *)((longlong)puVar18 + lVar23 + 0x14) = *(undefined8 *)(puVar18 + 10);
-        *(undefined1 *)((longlong)puVar18 + lVar23 + 0x1c) = *(undefined1 *)(puVar18 + 0xe);
-        uVar9 = *(undefined8 *)(puVar18 + 0x16);
-        puVar15 = (undefined8 *)((longlong)puVar18 + lVar23 + 0x24);
-        *puVar15 = *(undefined8 *)(puVar18 + 0x12);
-        puVar15[1] = uVar9;
-        uVar9 = *(undefined8 *)(puVar18 + 0x1e);
-        puVar15 = (undefined8 *)((longlong)puVar18 + lVar23 + 0x34);
-        *puVar15 = *(undefined8 *)(puVar18 + 0x1a);
-        puVar15[1] = uVar9;
-        uVar9 = *(undefined8 *)(puVar18 + 0x26);
-        puVar15 = (undefined8 *)((longlong)puVar18 + lVar23 + 0x44);
-        *puVar15 = *(undefined8 *)(puVar18 + 0x22);
-        puVar15[1] = uVar9;
-        uVar9 = *(undefined8 *)(puVar18 + 0x2e);
-        puVar15 = (undefined8 *)(lVar23 + 0x54 + (longlong)puVar18);
-        *puVar15 = *(undefined8 *)(puVar18 + 0x2a);
-        puVar15[1] = uVar9;
-        *(undefined4 *)(lVar23 + 100 + (longlong)puVar18) = *(undefined4 *)(puVar18 + 0x32);
-        phVar6 = *(hkReferencedObject **)(puVar18 + 0x36);
-        *(hkReferencedObject **)(lVar23 + 0x6c + (longlong)puVar18) = phVar6;
-        if (phVar6 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::addReference(phVar6);
+                  ((hkStringPtr *)((longlong)puVar14 + lVar19 + 0xc),(hkStringPtr *)(puVar14 + 6));
+        *(undefined8 *)((longlong)puVar14 + lVar19 + 0x14) = *(undefined8 *)(puVar14 + 10);
+        *(undefined1 *)((longlong)puVar14 + lVar19 + 0x1c) = *(undefined1 *)(puVar14 + 0xe);
+        uVar5 = *(undefined8 *)(puVar14 + 0x16);
+        puVar11 = (undefined8 *)((longlong)puVar14 + lVar19 + 0x24);
+        *puVar11 = *(undefined8 *)(puVar14 + 0x12);
+        puVar11[1] = uVar5;
+        uVar5 = *(undefined8 *)(puVar14 + 0x1e);
+        puVar11 = (undefined8 *)((longlong)puVar14 + lVar19 + 0x34);
+        *puVar11 = *(undefined8 *)(puVar14 + 0x1a);
+        puVar11[1] = uVar5;
+        uVar5 = *(undefined8 *)(puVar14 + 0x26);
+        puVar11 = (undefined8 *)((longlong)puVar14 + lVar19 + 0x44);
+        *puVar11 = *(undefined8 *)(puVar14 + 0x22);
+        puVar11[1] = uVar5;
+        uVar5 = *(undefined8 *)(puVar14 + 0x2e);
+        puVar11 = (undefined8 *)(lVar19 + 0x54 + (longlong)puVar14);
+        *puVar11 = *(undefined8 *)(puVar14 + 0x2a);
+        puVar11[1] = uVar5;
+        *(undefined4 *)(lVar19 + 100 + (longlong)puVar14) = *(undefined4 *)(puVar14 + 0x32);
+        phVar3 = *(hkReferencedObject **)(puVar14 + 0x36);
+        *(hkReferencedObject **)(lVar19 + 0x6c + (longlong)puVar14) = phVar3;
+        if (phVar3 != (hkReferencedObject *)0x0) {
+          hkReferencedObject::addReference(phVar3);
         }
-        phVar6 = *(hkReferencedObject **)(puVar18 + 0x3a);
-        *(hkReferencedObject **)(lVar23 + 0x74 + (longlong)puVar18) = phVar6;
-        if (phVar6 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::addReference(phVar6);
+        phVar3 = *(hkReferencedObject **)(puVar14 + 0x3a);
+        *(hkReferencedObject **)(lVar19 + 0x74 + (longlong)puVar14) = phVar3;
+        if (phVar3 != (hkReferencedObject *)0x0) {
+          hkReferencedObject::addReference(phVar3);
         }
-        *(undefined2 *)(lVar23 + 0x7c + (longlong)puVar18) = puVar18[0x3e];
-        *(undefined4 *)(lVar23 + 0x80 + (longlong)puVar18) = *(undefined4 *)(puVar18 + 0x40);
-        *(undefined4 *)(lVar23 + 0x84 + (longlong)puVar18) = *(undefined4 *)(puVar18 + 0x42);
-        *(undefined4 *)(lVar23 + 0x88 + (longlong)puVar18) = *(undefined4 *)(puVar18 + 0x44);
-        phVar6 = *(hkReferencedObject **)(puVar18 + 0x46);
-        *(hkReferencedObject **)(lVar23 + 0x8c + (longlong)puVar18) = phVar6;
-        if (phVar6 != (hkReferencedObject *)0x0) {
-          hkReferencedObject::addReference(phVar6);
+        *(undefined2 *)(lVar19 + 0x7c + (longlong)puVar14) = puVar14[0x3e];
+        *(undefined4 *)(lVar19 + 0x80 + (longlong)puVar14) = *(undefined4 *)(puVar14 + 0x40);
+        *(undefined4 *)(lVar19 + 0x84 + (longlong)puVar14) = *(undefined4 *)(puVar14 + 0x42);
+        *(undefined4 *)(lVar19 + 0x88 + (longlong)puVar14) = *(undefined4 *)(puVar14 + 0x44);
+        phVar3 = *(hkReferencedObject **)(puVar14 + 0x46);
+        *(hkReferencedObject **)(lVar19 + 0x8c + (longlong)puVar14) = phVar3;
+        if (phVar3 != (hkReferencedObject *)0x0) {
+          hkReferencedObject::addReference(phVar3);
         }
-        *(undefined1 *)(lVar23 + 0x94 + (longlong)puVar18) = *(undefined1 *)(puVar18 + 0x4a);
-        *(undefined4 *)(lVar23 + 0xa4 + (longlong)puVar18) = *(undefined4 *)(puVar18 + 0x52);
+        *(undefined1 *)(lVar19 + 0x94 + (longlong)puVar14) = *(undefined1 *)(puVar14 + 0x4a);
+        *(undefined4 *)(lVar19 + 0xa4 + (longlong)puVar14) = *(undefined4 *)(puVar14 + 0x52);
       }
-      puVar18 = puVar18 + 0x60;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
+      puVar14 = puVar14 + 0x60;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
   *(int *)&this->_padding_ = iVar2;
-  iVar2 = *(int *)&(param_1->m_constraintCinfos).field_0x8;
-  phVar7 = *(hknpConstraintCinfo **)&param_1->m_constraintCinfos;
-  phVar13 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(system->m_constraintCinfos).field_0x8;
+  src_02 = *(hknpConstraintCinfo **)&system->m_constraintCinfos;
+  phVar9 = hkMemHeapAllocator();
   if ((int)(*(uint *)((longlong)&this->_padding_ + 4) & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar13,&this->_padding_,iVar2,0x28);
+    hkArrayUtil::_reserve(phVar9,&this->_padding_,iVar2,0x28);
   }
-  iVar12 = (int)this->_padding_;
-  phVar19 = (hknpConstraintCinfo *)this->_padding_;
-  iVar16 = (iVar12 - iVar2) + -1;
-  lVar14 = (longlong)iVar16;
-  if (-1 < iVar16) {
-    phVar19 = phVar19 + iVar2 + lVar14;
+  iVar8 = (int)this->_padding_;
+  phVar15 = (hknpConstraintCinfo *)this->_padding_;
+  iVar12 = (iVar8 - iVar2) + -1;
+  lVar10 = (longlong)iVar12;
+  if (-1 < iVar12) {
+    phVar15 = phVar15 + iVar2 + lVar10;
     do {
-      hkStringPtr::~hkStringPtr(&phVar19->m_name);
-      phVar8 = (phVar19->m_constraintData).m_ptr;
-      if (phVar8 != (hkpConstraintData *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar8);
+      hkStringPtr::~hkStringPtr(&phVar15->m_name);
+      phVar4 = (phVar15->m_constraintData).m_ptr;
+      if (phVar4 != (hkpConstraintData *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar4);
       }
-      phVar19 = phVar19 + -1;
-      lVar14 = lVar14 + -1;
-    } while (-1 < lVar14);
-    iVar12 = (int)this->_padding_;
-    phVar19 = (hknpConstraintCinfo *)this->_padding_;
+      phVar15 = phVar15 + -1;
+      lVar10 = lVar10 + -1;
+    } while (-1 < lVar10);
+    iVar8 = (int)this->_padding_;
+    phVar15 = (hknpConstraintCinfo *)this->_padding_;
   }
-  iVar16 = iVar2;
-  if (iVar12 < iVar2) {
-    iVar16 = iVar12;
+  iVar12 = iVar2;
+  if (iVar8 < iVar2) {
+    iVar12 = iVar8;
   }
-  hkArrayBase<hknpConstraintCinfo>::copy<hknpConstraintCinfo>(phVar19,phVar7,iVar16);
-  lVar14 = (longlong)(iVar2 - iVar16);
-  if (0 < iVar2 - iVar16) {
-    phVar20 = &phVar7[iVar16].m_bodyB;
-    lVar23 = this->_padding_ - (longlong)phVar7;
+  hkArrayBase<hknpConstraintCinfo>::copy<hknpConstraintCinfo>(phVar15,src_02,iVar12);
+  lVar10 = (longlong)(iVar2 - iVar12);
+  if (0 < iVar2 - iVar12) {
+    phVar16 = &src_02[iVar12].m_bodyB;
+    lVar19 = this->_padding_ - (longlong)src_02;
     do {
-      puVar15 = (undefined8 *)(lVar23 + -0xc + (longlong)phVar20);
-      if (puVar15 != (undefined8 *)0x0) {
-        phVar8 = (((hknpConstraintCinfo *)(phVar20 + -3))->m_constraintData).m_ptr;
-        *puVar15 = phVar8;
-        if (phVar8 != (hkpConstraintData *)0x0) {
-          hkReferencedObject::addReference((hkReferencedObject *)phVar8);
+      puVar11 = (undefined8 *)(lVar19 + -0xc + (longlong)phVar16);
+      if (puVar11 != (undefined8 *)0x0) {
+        phVar4 = (((hknpConstraintCinfo *)(phVar16 + -3))->m_constraintData).m_ptr;
+        *puVar11 = phVar4;
+        if (phVar4 != (hkpConstraintData *)0x0) {
+          hkReferencedObject::addReference((hkReferencedObject *)phVar4);
         }
-        *(uint *)(lVar23 + -4 + (longlong)phVar20) = phVar20[-1].m_serialAndIndex;
-        *(uint *)(lVar23 + (longlong)phVar20) = phVar20->m_serialAndIndex;
-        *(ushort *)(lVar23 + 4 + (longlong)phVar20) =
-             ((hkFlags<hknpConstraint::FlagsEnum,unsigned_short> *)(phVar20 + 1))->m_storage;
+        *(uint *)(lVar19 + -4 + (longlong)phVar16) = phVar16[-1].m_serialAndIndex;
+        *(uint *)(lVar19 + (longlong)phVar16) = phVar16->m_serialAndIndex;
+        *(ushort *)(lVar19 + 4 + (longlong)phVar16) =
+             ((hkFlags<hknpConstraint::FlagsEnum,unsigned_short> *)(phVar16 + 1))->m_storage;
         hkStringPtr::hkStringPtr
-                  ((hkStringPtr *)(lVar23 + 0xc + (longlong)phVar20),(hkStringPtr *)(phVar20 + 3));
-        *(uint *)(lVar23 + 0x14 + (longlong)phVar20) =
-             ((hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *)(phVar20 + 5))->
+                  ((hkStringPtr *)(lVar19 + 0xc + (longlong)phVar16),(hkStringPtr *)(phVar16 + 3));
+        *(uint *)(lVar19 + 0x14 + (longlong)phVar16) =
+             ((hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *)(phVar16 + 5))->
              m_value;
-        *(uint *)(lVar23 + 0x18 + (longlong)phVar20) =
-             ((hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> *)(phVar20 + 6))
+        *(uint *)(lVar19 + 0x18 + (longlong)phVar16) =
+             ((hkHandle<unsigned_int,2147483647,hknpConstraintGroupIdDiscriminant> *)(phVar16 + 6))
              ->m_value;
       }
-      phVar20 = phVar20 + 10;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
+      phVar16 = phVar16 + 10;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
   *(int *)&this->_padding_ = iVar2;
-  hkStringPtr::operator=((hkStringPtr *)&this->_padding_,&param_1->m_name);
-  *(uchar *)&this->_padding_ = param_1->m_microStepMultiplier;
+  hkStringPtr::operator=((hkStringPtr *)&this->_padding_,&system->m_name);
+  *(uchar *)&this->_padding_ = system->m_microStepMultiplier;
   return;
 }
 
@@ -618,183 +618,183 @@ void __thiscall hknpRagdollData::checkConsistency(hknpRagdollData *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hknpRagdollData::optimizeMasses(hknpRagdollData *this,float param_1,float param_2)
+void __thiscall hknpRagdollData::optimizeMasses(hknpRagdollData *this,float minRatio,float maxRatio)
 
 {
   short sVar1;
   int iVar2;
   undefined1 auVar3 [16];
-  float *pfVar4;
-  hkMemoryRouter *phVar5;
-  hkMemoryAllocator *phVar6;
-  hkaSkeleton *phVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  float *pfVar13;
-  ulonglong uVar14;
+  float *p;
+  hkMemoryRouter *phVar4;
+  hkMemoryAllocator *phVar5;
+  hkaSkeleton *phVar6;
+  longlong lVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  longlong lVar10;
+  ulonglong uVar11;
+  float *pfVar12;
+  ulonglong uVar13;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  undefined1 auVar18 [12];
+  ulonglong uVar16;
+  undefined1 auVar17 [12];
+  undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
   undefined1 in_register_00001244 [60];
   undefined1 in_register_00001284 [60];
+  float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
-  undefined4 uVar25;
-  undefined1 auVar26 [64];
-  undefined4 uVar27;
-  undefined1 auVar28 [64];
+  undefined4 uVar24;
+  undefined1 auVar25 [64];
+  undefined4 uVar26;
+  undefined1 auVar27 [64];
   float *pfStack_58;
   uint uStack_50;
   uint uStack_4c;
   float *pfStack_48;
   uint uStack_40;
   
-  auVar26._4_60_ = in_register_00001284;
-  auVar26._0_4_ = param_2;
-  auVar28._4_60_ = in_register_00001244;
-  auVar28._0_4_ = param_1;
-  uVar15 = (uint)this->_padding_;
-  uVar9 = 0;
+  auVar25._4_60_ = in_register_00001284;
+  auVar25._0_4_ = maxRatio;
+  auVar27._4_60_ = in_register_00001244;
+  auVar27._0_4_ = minRatio;
+  uVar14 = (uint)this->_padding_;
+  uVar8 = 0;
   pfStack_58 = (float *)0x0;
   uStack_50 = 0;
-  auVar26 = ZEXT1664(auVar26._0_16_);
-  auVar28 = ZEXT1664(auVar28._0_16_);
-  uStack_40 = uVar15;
-  if (uVar15 == 0) {
+  auVar25 = ZEXT1664(auVar25._0_16_);
+  auVar27 = ZEXT1664(auVar27._0_16_);
+  uStack_40 = uVar14;
+  if (uVar14 == 0) {
     pfStack_48 = (float *)0x0;
-    uVar10 = 0;
+    uVar9 = 0;
   }
   else {
-    phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar5 == (hkMemoryRouter *)0x0) {
-      phVar5 = hkMemoryRouter::s_fallbackRouter;
+    phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar4 == (hkMemoryRouter *)0x0) {
+      phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar10 = uVar15 * 4 + 0x7f & 0xffffff80;
-    pfStack_48 = (phVar5->m_stack).m_cur;
-    if (((phVar5->m_stack).m_slabSize < (int)uVar10) ||
-       ((phVar5->m_stack).m_end < (void *)((longlong)(int)uVar10 + (longlong)pfStack_48))) {
-      pfStack_48 = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar10);
-      uVar10 = (uint)this->_padding_;
+    uVar9 = uVar14 * 4 + 0x7f & 0xffffff80;
+    pfStack_48 = (phVar4->m_stack).m_cur;
+    if (((phVar4->m_stack).m_slabSize < (int)uVar9) ||
+       ((phVar4->m_stack).m_end < (void *)((longlong)(int)uVar9 + (longlong)pfStack_48))) {
+      pfStack_48 = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar9);
+      uVar9 = (uint)this->_padding_;
     }
     else {
-      (phVar5->m_stack).m_cur = (void *)((longlong)(int)uVar10 + (longlong)pfStack_48);
-      uVar10 = (uint)this->_padding_;
+      (phVar4->m_stack).m_cur = (void *)((longlong)(int)uVar9 + (longlong)pfStack_48);
+      uVar9 = (uint)this->_padding_;
     }
   }
-  uStack_4c = uVar15 | 0x80000000;
+  uStack_4c = uVar14 | 0x80000000;
   pfStack_58 = pfStack_48;
-  phVar6 = hkMemHeapAllocator();
-  uVar25 = auVar26._0_4_;
-  uVar27 = auVar28._0_4_;
-  if ((int)(uStack_4c & 0x3fffffff) < (int)uVar10) {
-    uVar15 = (uStack_4c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar15) {
-      uVar15 = 0x3ffffffe;
+  phVar5 = hkMemHeapAllocator();
+  uVar24 = auVar25._0_4_;
+  uVar26 = auVar27._0_4_;
+  if ((int)(uStack_4c & 0x3fffffff) < (int)uVar9) {
+    uVar14 = (uStack_4c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar14) {
+      uVar14 = 0x3ffffffe;
     }
-    uVar16 = uVar10;
-    if ((int)uVar10 < (int)uVar15) {
-      uVar16 = uVar15;
+    uVar15 = uVar9;
+    if ((int)uVar9 < (int)uVar14) {
+      uVar15 = uVar14;
     }
-    hkArrayUtil::_reserve(phVar6,&pfStack_58,uVar16,4);
-    uVar25 = auVar26._0_4_;
-    uVar27 = auVar28._0_4_;
+    hkArrayUtil::_reserve(phVar5,&pfStack_58,uVar15,4);
+    uVar24 = auVar25._0_4_;
+    uVar26 = auVar27._0_4_;
   }
-  uVar15 = uStack_40;
-  pfVar4 = pfStack_48;
-  if (0 < (int)(uVar10 - uStack_50)) {
-    pfVar13 = pfStack_58 + (int)uStack_50;
-    for (lVar8 = (longlong)(int)(uVar10 - uStack_50); lVar8 != 0; lVar8 = lVar8 + -1) {
-      *pfVar13 = 0.0;
-      pfVar13 = pfVar13 + 1;
+  uVar14 = uStack_40;
+  p = pfStack_48;
+  if (0 < (int)(uVar9 - uStack_50)) {
+    pfVar12 = pfStack_58 + (int)uStack_50;
+    for (lVar7 = (longlong)(int)(uVar9 - uStack_50); lVar7 != 0; lVar7 = lVar7 + -1) {
+      *pfVar12 = 0.0;
+      pfVar12 = pfVar12 + 1;
     }
   }
-  phVar7 = (this->m_skeleton).m_ptr;
+  phVar6 = (this->m_skeleton).m_ptr;
+  fVar20 = 0.0;
+  fVar22 = 0.0;
+  uVar11 = uVar8;
+  uVar13 = uVar8;
+  uVar16 = uVar8;
   fVar21 = 0.0;
   fVar23 = 0.0;
-  uVar12 = uVar9;
-  uVar14 = uVar9;
-  uVar17 = uVar9;
-  fVar22 = 0.0;
-  fVar24 = 0.0;
-  if (0 < *(int *)&(phVar7->m_bones).field_0x8) {
+  if (0 < *(int *)&(phVar6->m_bones).field_0x8) {
     do {
-      iVar2 = *(int *)(*(longlong *)&this->m_boneToBodyMap + uVar12);
-      lVar8 = (longlong)iVar2;
+      iVar2 = *(int *)(*(longlong *)&this->m_boneToBodyMap + uVar11);
+      lVar7 = (longlong)iVar2;
       if (iVar2 == 0) {
         *pfStack_58 = 1.0;
-        fVar21 = fVar21 + *pfStack_58;
-        fVar23 = fVar23 + *(float *)(this->_padding_ + 0x70);
+        fVar20 = fVar20 + *pfStack_58;
+        fVar22 = fVar22 + *(float *)(this->_padding_ + 0x70);
       }
       else if ((0 < iVar2) &&
-              (sVar1 = *(short *)(uVar17 + *(longlong *)&phVar7->m_parentIndices), -1 < sVar1)) {
-        fVar22 = *(float *)(lVar8 * 0xc0 + 0x70 + this->_padding_);
-        fVar23 = fVar23 + fVar22;
-        lVar11 = (longlong)*(int *)(*(longlong *)&this->m_boneToBodyMap + (longlong)sVar1 * 4);
+              (sVar1 = *(short *)(uVar16 + *(longlong *)&phVar6->m_parentIndices), -1 < sVar1)) {
+        fVar21 = *(float *)(lVar7 * 0xc0 + 0x70 + this->_padding_);
+        fVar22 = fVar22 + fVar21;
+        lVar10 = (longlong)*(int *)(*(longlong *)&this->m_boneToBodyMap + (longlong)sVar1 * 4);
         auVar3._8_8_ = 0;
         auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar18 = SUB1612(auVar3 << 0x40,4);
-        auVar19._4_12_ = auVar18;
-        auVar19._0_4_ = uVar27;
-        auVar3 = vmaxss_avx(ZEXT416((uint)(fVar22 / *(float *)(lVar11 * 0xc0 + 0x70 +
-                                                              this->_padding_))),auVar19);
-        auVar20._4_12_ = auVar18;
-        auVar20._0_4_ = uVar25;
-        auVar3 = vminss_avx(auVar3,auVar20);
-        pfStack_58[lVar8] = auVar3._0_4_ * pfStack_58[lVar11];
-        fVar21 = fVar21 + pfStack_58[lVar8];
+        auVar17 = SUB1612(auVar3 << 0x40,4);
+        auVar18._4_12_ = auVar17;
+        auVar18._0_4_ = uVar26;
+        auVar3 = vmaxss_avx(ZEXT416((uint)(fVar21 / *(float *)(lVar10 * 0xc0 + 0x70 +
+                                                              this->_padding_))),auVar18);
+        auVar19._4_12_ = auVar17;
+        auVar19._0_4_ = uVar24;
+        auVar3 = vminss_avx(auVar3,auVar19);
+        pfStack_58[lVar7] = auVar3._0_4_ * pfStack_58[lVar10];
+        fVar20 = fVar20 + pfStack_58[lVar7];
       }
-      phVar7 = (this->m_skeleton).m_ptr;
-      uVar16 = (int)uVar14 + 1;
-      uVar12 = uVar12 + 4;
-      uVar14 = (ulonglong)uVar16;
-      uVar17 = uVar17 + 2;
-      fVar22 = fVar21;
-      fVar24 = fVar23;
-    } while ((int)uVar16 < *(int *)&(phVar7->m_bones).field_0x8);
+      phVar6 = (this->m_skeleton).m_ptr;
+      uVar15 = (int)uVar13 + 1;
+      uVar11 = uVar11 + 4;
+      uVar13 = (ulonglong)uVar15;
+      uVar16 = uVar16 + 2;
+      fVar21 = fVar20;
+      fVar23 = fVar22;
+    } while ((int)uVar15 < *(int *)&(phVar6->m_bones).field_0x8);
   }
-  uVar12 = uVar9;
-  uVar14 = uVar9;
+  uVar11 = uVar8;
+  uVar13 = uVar8;
   if (0 < (int)this->_padding_) {
     do {
-      if (0.0 < *(float *)(uVar9 + (longlong)pfStack_58)) {
-        *(float *)(this->_padding_ + 0x70 + uVar14) =
-             *(float *)(uVar9 + (longlong)pfStack_58) * (fVar24 / fVar22);
+      if (0.0 < *(float *)(uVar8 + (longlong)pfStack_58)) {
+        *(float *)(this->_padding_ + 0x70 + uVar13) =
+             *(float *)(uVar8 + (longlong)pfStack_58) * (fVar23 / fVar21);
       }
-      uVar16 = (int)uVar12 + 1;
-      uVar9 = uVar9 + 4;
-      uVar12 = (ulonglong)uVar16;
-      uVar14 = uVar14 + 0xc0;
-    } while ((int)uVar16 < (int)this->_padding_);
+      uVar15 = (int)uVar11 + 1;
+      uVar8 = uVar8 + 4;
+      uVar11 = (ulonglong)uVar15;
+      uVar13 = uVar13 + 0xc0;
+    } while ((int)uVar15 < (int)this->_padding_);
   }
-  uStack_50 = uVar10;
+  uStack_50 = uVar9;
   if (pfStack_48 == pfStack_58) {
     uStack_50 = 0;
   }
-  phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar5 == (hkMemoryRouter *)0x0) {
-    phVar5 = hkMemoryRouter::s_fallbackRouter;
+  phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar4 == (hkMemoryRouter *)0x0) {
+    phVar4 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar15 = uVar15 * 4 + 0x7f & 0xffffff80;
-  if ((((phVar5->m_stack).m_slabSize < (int)uVar15) ||
-      ((void *)((longlong)(int)uVar15 + (longlong)pfVar4) != (phVar5->m_stack).m_cur)) ||
-     ((phVar5->m_stack).m_firstNonLifoEnd == pfVar4)) {
-    hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pfVar4,uVar15);
+  uVar14 = uVar14 * 4 + 0x7f & 0xffffff80;
+  if ((((phVar4->m_stack).m_slabSize < (int)uVar14) ||
+      ((void *)((longlong)(int)uVar14 + (longlong)p) != (phVar4->m_stack).m_cur)) ||
+     ((phVar4->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar4->m_stack,p,uVar14);
   }
   else {
-    (phVar5->m_stack).m_cur = pfVar4;
+    (phVar4->m_stack).m_cur = p;
   }
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   uStack_50 = 0;
   if (-1 < (int)uStack_4c) {
-    hkMemoryAllocator::bufFree2(phVar6,pfStack_58,4,uStack_4c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,pfStack_58,4,uStack_4c & 0x3fffffff);
   }
   return;
 }
@@ -805,7 +805,7 @@ void __thiscall hknpRagdollData::optimizeMasses(hknpRagdollData *this,float para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpRagdollData::optimizeInertias(hknpRagdollData *this,float param_1)
+void __thiscall hknpRagdollData::optimizeInertias(hknpRagdollData *this,float inertiaFactorHint)
 
 {
   undefined1 auStack_78 [32];
@@ -818,10 +818,10 @@ void __thiscall hknpRagdollData::optimizeInertias(hknpRagdollData *this,float pa
   if (0 < (int)this->_padding_) {
     hknpRagdollUtils::`anonymous_namespace'::ConstraintTree::ConstraintTree
               (apCStack_58,(hknpPhysicsSystemData *)this);
-    _Stack_28.m128_f32[0] = param_1;
-    _Stack_28.m128_f32[1] = param_1;
-    _Stack_28.m128_f32[2] = param_1;
-    _Stack_28.m128_f32[3] = param_1;
+    _Stack_28.m128_f32[0] = inertiaFactorHint;
+    _Stack_28.m128_f32[1] = inertiaFactorHint;
+    _Stack_28.m128_f32[2] = inertiaFactorHint;
+    _Stack_28.m128_f32[3] = inertiaFactorHint;
     hknpRagdollUtils::`anonymous_namespace'::optimizeInertiaOfConstraintTreeRecursive
               (&hStack_38,(hknpPhysicsSystemData *)this,apCStack_58[0],(hkSimdFloat32 *)&_Stack_28);
     hknpRagdollUtils::`anonymous_namespace'::ConstraintTree::~ConstraintTree(apCStack_58);
@@ -835,7 +835,7 @@ void __thiscall hknpRagdollData::optimizeInertias(hknpRagdollData *this,float pa
 void __cdecl
 hkArrayBase<hknpPhysicsSystemData::bodyCinfoWithAttachment>::
 copy<hknpPhysicsSystemData::bodyCinfoWithAttachment>
-          (bodyCinfoWithAttachment *param_1,bodyCinfoWithAttachment *param_2,int param_3)
+          (bodyCinfoWithAttachment *dst,bodyCinfoWithAttachment *src,int n)
 
 {
   undefined8 *puVar1;
@@ -845,10 +845,10 @@ copy<hknpPhysicsSystemData::bodyCinfoWithAttachment>
   longlong lVar5;
   longlong lVar6;
   
-  if (0 < param_3) {
-    lVar6 = (longlong)param_2 - (longlong)param_1;
-    lVar5 = (longlong)param_3;
-    puVar4 = (undefined4 *)&param_1->field_0x8;
+  if (0 < n) {
+    lVar6 = (longlong)src - (longlong)dst;
+    lVar5 = (longlong)n;
+    puVar4 = (undefined4 *)&dst->field_0x8;
     do {
       phVar2 = *(hkReferencedObject **)((longlong)puVar4 + lVar6 + -8);
       if (phVar2 != (hkReferencedObject *)0x0) {
@@ -926,7 +926,7 @@ copy<hknpPhysicsSystemData::bodyCinfoWithAttachment>
 
 void __cdecl
 hkArrayBase<hknpConstraintCinfo>::copy<hknpConstraintCinfo>
-          (hknpConstraintCinfo *param_1,hknpConstraintCinfo *param_2,int param_3)
+          (hknpConstraintCinfo *dst,hknpConstraintCinfo *src,int n)
 
 {
   hkReferencedObject *this;
@@ -935,10 +935,10 @@ hkArrayBase<hknpConstraintCinfo>::copy<hknpConstraintCinfo>
   longlong lVar2;
   longlong lVar3;
   
-  if (0 < param_3) {
-    lVar3 = (longlong)param_2 - (longlong)param_1;
-    lVar2 = (longlong)param_3;
-    phVar1 = &param_1->m_bodyA;
+  if (0 < n) {
+    lVar3 = (longlong)src - (longlong)dst;
+    lVar2 = (longlong)n;
+    phVar1 = &dst->m_bodyA;
     do {
       this = *(hkReferencedObject **)(lVar3 + -8 + (longlong)phVar1);
       if (this != (hkReferencedObject *)0x0) {
@@ -974,19 +974,19 @@ hkArrayBase<hknpConstraintCinfo>::copy<hknpConstraintCinfo>
 
 hknpRagdoll * __thiscall
 hknpRagdoll::hknpRagdoll
-          (hknpRagdoll *this,hknpWorld *param_1,hknpRagdollData *param_2,hkTransformf *param_3,
-          Flags param_4)
+          (hknpRagdoll *this,hknpWorld *world,hknpRagdollData *data,hkTransformf *transform,
+          Flags flags)
 
 {
-  int iVar1;
+  int numElem;
   hkaSkeleton *this_00;
-  int *piVar2;
-  hkMemoryAllocator *phVar3;
+  int *src;
+  hkMemoryAllocator *mem;
   
   hknpPhysicsSystem::hknpPhysicsSystem
-            ((hknpPhysicsSystem *)this,param_1,(hknpPhysicsSystemData *)param_2,param_3,param_4);
+            ((hknpPhysicsSystem *)this,world,(hknpPhysicsSystemData *)data,transform,flags);
   this->_padding_ = (longlong)vftable;
-  this_00 = (param_2->m_skeleton).m_ptr;
+  this_00 = (data->m_skeleton).m_ptr;
   (this->m_skeleton).m_ptr = this_00;
   if (this_00 != (hkaSkeleton *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
@@ -994,14 +994,14 @@ hknpRagdoll::hknpRagdoll
   *(undefined4 *)&(this->m_boneToBodyMap).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
-  iVar1 = *(int *)&(param_2->m_boneToBodyMap).field_0x8;
-  piVar2 = *(int **)&param_2->m_boneToBodyMap;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,&this->m_boneToBodyMap,iVar1,4);
+  numElem = *(int *)&(data->m_boneToBodyMap).field_0x8;
+  src = *(int **)&data->m_boneToBodyMap;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this->m_boneToBodyMap,numElem,4);
   }
-  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,piVar2,iVar1);
-  *(int *)&(this->m_boneToBodyMap).field_0x8 = iVar1;
+  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,src,numElem);
+  *(int *)&(this->m_boneToBodyMap).field_0x8 = numElem;
   return this;
 }
 
@@ -1010,20 +1010,20 @@ hknpRagdoll::hknpRagdoll
 
 hknpRagdoll * __thiscall
 hknpRagdoll::hknpRagdoll
-          (hknpRagdoll *this,hknpWorldReader *param_1,hknpWorldWriter *param_2,
-          hknpRagdollData *param_3,hkTransformf *param_4,Flags param_5)
+          (hknpRagdoll *this,hknpWorldReader *worldReader,hknpWorldWriter *worldWriter,
+          hknpRagdollData *data,hkTransformf *transform,Flags flags)
 
 {
-  int iVar1;
+  int numElem;
   hkaSkeleton *this_00;
-  int *piVar2;
-  hkMemoryAllocator *phVar3;
+  int *src;
+  hkMemoryAllocator *mem;
   
   hknpPhysicsSystem::hknpPhysicsSystem
-            ((hknpPhysicsSystem *)this,param_1,param_2,(hknpPhysicsSystemData *)param_3,param_4,
-             param_5);
+            ((hknpPhysicsSystem *)this,worldReader,worldWriter,(hknpPhysicsSystemData *)data,
+             transform,flags);
   this->_padding_ = (longlong)vftable;
-  this_00 = (param_3->m_skeleton).m_ptr;
+  this_00 = (data->m_skeleton).m_ptr;
   (this->m_skeleton).m_ptr = this_00;
   if (this_00 != (hkaSkeleton *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
@@ -1031,14 +1031,14 @@ hknpRagdoll::hknpRagdoll
   *(undefined4 *)&(this->m_boneToBodyMap).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
-  iVar1 = *(int *)&(param_3->m_boneToBodyMap).field_0x8;
-  piVar2 = *(int **)&param_3->m_boneToBodyMap;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,&this->m_boneToBodyMap,iVar1,4);
+  numElem = *(int *)&(data->m_boneToBodyMap).field_0x8;
+  src = *(int **)&data->m_boneToBodyMap;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this->m_boneToBodyMap,numElem,4);
   }
-  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,piVar2,iVar1);
-  *(int *)&(this->m_boneToBodyMap).field_0x8 = iVar1;
+  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,src,numElem);
+  *(int *)&(this->m_boneToBodyMap).field_0x8 = numElem;
   return this;
 }
 
@@ -1047,22 +1047,22 @@ hknpRagdoll::hknpRagdoll
 
 hknpRagdoll * __thiscall
 hknpRagdoll::hknpRagdoll
-          (hknpRagdoll *this,hknpWorldReader *param_1,hknpWorldWriter *param_2,
-          hknpRagdollData *param_3,hkArray<hknpBodyId,hkContainerHeapAllocator> *param_4,
+          (hknpRagdoll *this,hknpWorldReader *worldReader,hknpWorldWriter *worldWriter,
+          hknpRagdollData *data,hkArray<hknpBodyId,hkContainerHeapAllocator> *bodies,
           hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
-          *param_5,hkArray<int,hkContainerHeapAllocator> *param_6)
+          *constraints,hkArray<int,hkContainerHeapAllocator> *boneToBodyMap)
 
 {
-  int iVar1;
+  int numElem;
   hkaSkeleton *this_00;
-  int *piVar2;
-  hkMemoryAllocator *phVar3;
+  int *src;
+  hkMemoryAllocator *mem;
   
   hknpPhysicsSystem::hknpPhysicsSystem
-            ((hknpPhysicsSystem *)this,param_1,param_2,(hknpPhysicsSystemData *)param_3,param_4,
-             param_5);
+            ((hknpPhysicsSystem *)this,worldReader,worldWriter,(hknpPhysicsSystemData *)data,bodies,
+             constraints);
   this->_padding_ = (longlong)vftable;
-  this_00 = (param_3->m_skeleton).m_ptr;
+  this_00 = (data->m_skeleton).m_ptr;
   (this->m_skeleton).m_ptr = this_00;
   if (this_00 != (hkaSkeleton *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
@@ -1070,14 +1070,14 @@ hknpRagdoll::hknpRagdoll
   *(undefined4 *)&(this->m_boneToBodyMap).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_boneToBodyMap = 0;
   *(undefined4 *)&(this->m_boneToBodyMap).field_0x8 = 0;
-  iVar1 = *(int *)&param_6->field_0x8;
-  piVar2 = *(int **)param_6;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < iVar1) {
-    hkArrayUtil::_reserve(phVar3,&this->m_boneToBodyMap,iVar1,4);
+  numElem = *(int *)&boneToBodyMap->field_0x8;
+  src = *(int **)boneToBodyMap;
+  mem = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_boneToBodyMap).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(mem,&this->m_boneToBodyMap,numElem,4);
   }
-  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,piVar2,iVar1);
-  *(int *)&(this->m_boneToBodyMap).field_0x8 = iVar1;
+  hkArrayBase<int>::copy<int>(*(int **)&this->m_boneToBodyMap,src,numElem);
+  *(int *)&(this->m_boneToBodyMap).field_0x8 = numElem;
   return this;
 }
 
@@ -1111,10 +1111,10 @@ void __thiscall hknpRagdoll::~hknpRagdoll(hknpRagdoll *this)
 
 // 142FD5D10  getPoseWorldSpace  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/ragdoll/hknpragdoll.cpp:163)
 
-void __thiscall hknpRagdoll::getPoseWorldSpace(hknpRagdoll *this,hkQsTransformf *param_1)
+void __thiscall hknpRagdoll::getPoseWorldSpace(hknpRagdoll *this,hkQsTransformf *poseWorldSpaceOut)
 
 {
-  getPoseWorldSpace(this,param_1,(hkQsTransformf *)hkQsTransformf_identityStorage,
+  getPoseWorldSpace(this,poseWorldSpaceOut,(hkQsTransformf *)hkQsTransformf_identityStorage,
                     (hkQsTransformf *)0x0);
   return;
 }
@@ -1125,8 +1125,8 @@ void __thiscall hknpRagdoll::getPoseWorldSpace(hknpRagdoll *this,hkQsTransformf 
 
 void __thiscall
 hknpRagdoll::getPoseWorldSpace
-          (hknpRagdoll *this,hkQsTransformf *param_1,hkQsTransformf *param_2,hkQsTransformf *param_3
-          )
+          (hknpRagdoll *this,hkQsTransformf *poseWorldSpaceOut,hkQsTransformf *worldFromModel,
+          hkQsTransformf *localSpacePoseForUnmappedBonesOptional)
 
 {
   float *pfVar1;
@@ -1142,155 +1142,155 @@ hknpRagdoll::getPoseWorldSpace
   float fVar11;
   float fVar12;
   float fVar13;
-  hkTransformf *phVar14;
-  uint uVar15;
-  int iVar16;
-  longlong lVar17;
-  hkaSkeleton *phVar18;
-  hkQuaternionf *phVar19;
-  longlong lVar20;
-  longlong lVar21;
-  float fVar22;
+  hkTransformf *transform;
+  uint uVar14;
+  int boneId;
+  longlong lVar15;
+  hkaSkeleton *phVar16;
+  hkQuaternionf *phVar17;
+  longlong lVar18;
+  longlong lVar19;
+  float fVar20;
+  float fVar24;
+  float fVar25;
+  undefined1 auVar21 [16];
   float fVar26;
-  float fVar27;
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
-  float fVar28;
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
+  undefined1 auVar27 [16];
+  undefined1 auVar28 [16];
   undefined1 auVar29 [16];
   undefined1 auVar30 [16];
-  undefined1 auVar31 [16];
-  undefined1 auVar32 [16];
+  float fVar31;
+  float fVar32;
   float fVar33;
   float fVar34;
-  float fVar35;
-  float fVar36;
-  undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
+  undefined1 auVar35 [16];
+  undefined1 auVar36 [16];
   
-  phVar18 = (this->m_skeleton).m_ptr;
-  if (param_3 == (hkQsTransformf *)0x0) {
-    param_3 = *(hkQsTransformf **)&phVar18->m_referencePose;
+  phVar16 = (this->m_skeleton).m_ptr;
+  if (localSpacePoseForUnmappedBonesOptional == (hkQsTransformf *)0x0) {
+    localSpacePoseForUnmappedBonesOptional = *(hkQsTransformf **)&phVar16->m_referencePose;
   }
-  iVar16 = 0;
-  if (0 < *(int *)&(phVar18->m_bones).field_0x8) {
-    phVar19 = &param_3->m_rotation;
-    lVar17 = (longlong)param_1 - (longlong)param_3;
-    lVar20 = 0;
-    lVar21 = 0;
+  boneId = 0;
+  if (0 < *(int *)&(phVar16->m_bones).field_0x8) {
+    phVar17 = &localSpacePoseForUnmappedBonesOptional->m_rotation;
+    lVar15 = (longlong)poseWorldSpaceOut - (longlong)localSpacePoseForUnmappedBonesOptional;
+    lVar18 = 0;
+    lVar19 = 0;
     do {
-      iVar5 = *(int *)(lVar21 + *(longlong *)&this->m_boneToBodyMap);
+      iVar5 = *(int *)(lVar19 + *(longlong *)&this->m_boneToBodyMap);
       if (iVar5 == -1) {
-        uVar15 = 0xffffff;
+        uVar14 = 0xffffff;
       }
       else {
-        uVar15 = *(uint *)(this->_padding_ + (longlong)iVar5 * 4);
+        uVar14 = *(uint *)(this->_padding_ + (longlong)iVar5 * 4);
       }
-      if ((uVar15 & 0xffffff) == 0xffffff) {
-        sVar4 = *(short *)(lVar20 + *(longlong *)&phVar18->m_parentIndices);
+      if ((uVar14 & 0xffffff) == 0xffffff) {
+        sVar4 = *(short *)(lVar18 + *(longlong *)&phVar16->m_parentIndices);
         if (sVar4 < 0) {
-          fVar33 = (param_2->m_translation).m_quad.m128_f32[0];
-          fVar34 = (param_2->m_translation).m_quad.m128_f32[1];
-          fVar35 = (param_2->m_translation).m_quad.m128_f32[2];
-          fVar36 = (param_2->m_translation).m_quad.m128_f32[3];
-          auVar37 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-          auVar38 = *(undefined1 (*) [16])(param_2->m_scale).m_quad.m128_f32;
+          fVar31 = (worldFromModel->m_translation).m_quad.m128_f32[0];
+          fVar32 = (worldFromModel->m_translation).m_quad.m128_f32[1];
+          fVar33 = (worldFromModel->m_translation).m_quad.m128_f32[2];
+          fVar34 = (worldFromModel->m_translation).m_quad.m128_f32[3];
+          auVar35 = *(undefined1 (*) [16])(worldFromModel->m_rotation).m_vec.m_quad.m128_f32;
+          auVar36 = *(undefined1 (*) [16])(worldFromModel->m_scale).m_quad.m128_f32;
         }
         else {
-          phVar2 = param_1 + sVar4;
-          fVar33 = (phVar2->m_translation).m_quad.m128_f32[0];
-          fVar34 = (phVar2->m_translation).m_quad.m128_f32[1];
-          fVar35 = (phVar2->m_translation).m_quad.m128_f32[2];
-          fVar36 = (phVar2->m_translation).m_quad.m128_f32[3];
-          auVar37 = *(undefined1 (*) [16])param_1[sVar4].m_rotation.m_vec.m_quad.m128_f32;
-          auVar38 = *(undefined1 (*) [16])param_1[sVar4].m_scale.m_quad.m128_f32;
+          phVar2 = poseWorldSpaceOut + sVar4;
+          fVar31 = (phVar2->m_translation).m_quad.m128_f32[0];
+          fVar32 = (phVar2->m_translation).m_quad.m128_f32[1];
+          fVar33 = (phVar2->m_translation).m_quad.m128_f32[2];
+          fVar34 = (phVar2->m_translation).m_quad.m128_f32[3];
+          auVar35 = *(undefined1 (*) [16])poseWorldSpaceOut[sVar4].m_rotation.m_vec.m_quad.m128_f32;
+          auVar36 = *(undefined1 (*) [16])poseWorldSpaceOut[sVar4].m_scale.m_quad.m128_f32;
         }
         auVar3 = *(undefined1 (*) [16])
-                  (((hkQsTransformf *)(phVar19 + -1))->m_translation).m_quad.m128_f32;
-        auVar24 = vshufps_avx(auVar3,auVar3,0xc9);
-        fVar6 = auVar37._0_4_;
-        auVar30._0_4_ = auVar24._0_4_ * fVar6;
-        fVar8 = auVar37._4_4_;
-        auVar30._4_4_ = auVar24._4_4_ * fVar8;
-        fVar10 = auVar37._8_4_;
-        auVar30._8_4_ = auVar24._8_4_ * fVar10;
-        fVar12 = auVar37._12_4_;
-        auVar30._12_4_ = auVar24._12_4_ * fVar12;
-        auVar25 = vshufps_avx(auVar37,auVar37,0xff);
-        auVar32 = vshufps_avx(auVar37,auVar37,0xc9);
-        auVar29._0_4_ = auVar32._0_4_ * auVar3._0_4_;
-        auVar29._4_4_ = auVar32._4_4_ * auVar3._4_4_;
-        auVar29._8_4_ = auVar32._8_4_ * auVar3._8_4_;
-        auVar29._12_4_ = auVar32._12_4_ * auVar3._12_4_;
-        auVar29 = vsubps_avx(auVar30,auVar29);
-        auVar24 = vdpps_avx(auVar37,auVar3,0x7f);
-        fVar7 = auVar25._0_4_;
-        auVar23._0_4_ = fVar7 * fVar7;
-        fVar9 = auVar25._4_4_;
-        auVar23._4_4_ = fVar9 * fVar9;
-        fVar11 = auVar25._8_4_;
-        auVar23._8_4_ = fVar11 * fVar11;
-        fVar13 = auVar25._12_4_;
-        auVar23._12_4_ = fVar13 * fVar13;
-        auVar23 = vsubps_avx(auVar23,(undefined1  [16])g_vectorfConstants[0x15]);
-        auVar25 = vshufps_avx(auVar29,auVar29,0xc9);
-        fVar22 = auVar23._0_4_ * auVar3._0_4_ + auVar24._0_4_ * fVar6 + auVar25._0_4_ * fVar7;
-        fVar26 = auVar23._4_4_ * auVar3._4_4_ + auVar24._4_4_ * fVar8 + auVar25._4_4_ * fVar9;
-        fVar27 = auVar23._8_4_ * auVar3._8_4_ + auVar24._8_4_ * fVar10 + auVar25._8_4_ * fVar11;
-        fVar28 = auVar23._12_4_ * auVar3._12_4_ + auVar24._12_4_ * fVar12 + auVar25._12_4_ * fVar13;
-        pfVar1 = (float *)(lVar17 + -0x10 + (longlong)phVar19);
-        *pfVar1 = fVar22 + fVar22 + fVar33;
-        pfVar1[1] = fVar26 + fVar26 + fVar34;
-        pfVar1[2] = fVar27 + fVar27 + fVar35;
-        pfVar1[3] = fVar28 + fVar28 + fVar36;
-        auVar3 = *(undefined1 (*) [16])(phVar19->m_vec).m_quad.m128_f32;
-        fVar33 = (phVar19->m_vec).m_quad.m128_f32[3];
-        auVar24 = vshufps_avx(auVar3,auVar3,0xc9);
-        auVar31._0_4_ = auVar24._0_4_ * fVar6;
-        auVar31._4_4_ = auVar24._4_4_ * fVar8;
-        auVar31._8_4_ = auVar24._8_4_ * fVar10;
-        auVar31._12_4_ = auVar24._12_4_ * fVar12;
-        auVar24._0_4_ = auVar32._0_4_ * auVar3._0_4_;
-        auVar24._4_4_ = auVar32._4_4_ * auVar3._4_4_;
-        auVar24._8_4_ = auVar32._8_4_ * auVar3._8_4_;
-        auVar24._12_4_ = auVar32._12_4_ * auVar3._12_4_;
-        auVar24 = vsubps_avx(auVar31,auVar24);
-        auVar25._0_4_ = fVar33 * fVar7;
-        auVar25._4_4_ = fVar33 * fVar9;
-        auVar25._8_4_ = fVar33 * fVar11;
-        auVar25._12_4_ = fVar33 * fVar13;
-        auVar37 = vdpps_avx(auVar37,auVar3,0x7f);
-        auVar25 = vsubps_avx(auVar25,auVar37);
-        auVar37 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar32._0_4_ = auVar37._0_4_ + auVar3._0_4_ * fVar7 + fVar6 * fVar33;
-        auVar32._4_4_ = auVar37._4_4_ + auVar3._4_4_ * fVar9 + fVar8 * fVar33;
-        auVar32._8_4_ = auVar37._8_4_ + auVar3._8_4_ * fVar11 + fVar10 * fVar33;
-        auVar32._12_4_ = auVar37._12_4_ + auVar3._12_4_ * fVar13 + fVar12 * fVar33;
-        auVar37 = vblendps_avx(auVar32,auVar25,8);
-        *(undefined1 (*) [16])(lVar17 + (longlong)phVar19) = auVar37;
-        fVar33 = phVar19[1].m_vec.m_quad.m128_f32[1];
-        fVar34 = phVar19[1].m_vec.m_quad.m128_f32[2];
-        fVar35 = phVar19[1].m_vec.m_quad.m128_f32[3];
-        pfVar1 = (float *)(lVar17 + 0x10 + (longlong)phVar19);
-        *pfVar1 = auVar38._0_4_ * phVar19[1].m_vec.m_quad.m128_f32[0];
-        pfVar1[1] = auVar38._4_4_ * fVar33;
-        pfVar1[2] = auVar38._8_4_ * fVar34;
-        pfVar1[3] = auVar38._12_4_ * fVar35;
+                  (((hkQsTransformf *)(phVar17 + -1))->m_translation).m_quad.m128_f32;
+        auVar22 = vshufps_avx(auVar3,auVar3,0xc9);
+        fVar6 = auVar35._0_4_;
+        auVar28._0_4_ = auVar22._0_4_ * fVar6;
+        fVar8 = auVar35._4_4_;
+        auVar28._4_4_ = auVar22._4_4_ * fVar8;
+        fVar10 = auVar35._8_4_;
+        auVar28._8_4_ = auVar22._8_4_ * fVar10;
+        fVar12 = auVar35._12_4_;
+        auVar28._12_4_ = auVar22._12_4_ * fVar12;
+        auVar23 = vshufps_avx(auVar35,auVar35,0xff);
+        auVar30 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar27._0_4_ = auVar30._0_4_ * auVar3._0_4_;
+        auVar27._4_4_ = auVar30._4_4_ * auVar3._4_4_;
+        auVar27._8_4_ = auVar30._8_4_ * auVar3._8_4_;
+        auVar27._12_4_ = auVar30._12_4_ * auVar3._12_4_;
+        auVar27 = vsubps_avx(auVar28,auVar27);
+        auVar22 = vdpps_avx(auVar35,auVar3,0x7f);
+        fVar7 = auVar23._0_4_;
+        auVar21._0_4_ = fVar7 * fVar7;
+        fVar9 = auVar23._4_4_;
+        auVar21._4_4_ = fVar9 * fVar9;
+        fVar11 = auVar23._8_4_;
+        auVar21._8_4_ = fVar11 * fVar11;
+        fVar13 = auVar23._12_4_;
+        auVar21._12_4_ = fVar13 * fVar13;
+        auVar21 = vsubps_avx(auVar21,(undefined1  [16])g_vectorfConstants[0x15]);
+        auVar23 = vshufps_avx(auVar27,auVar27,0xc9);
+        fVar20 = auVar21._0_4_ * auVar3._0_4_ + auVar22._0_4_ * fVar6 + auVar23._0_4_ * fVar7;
+        fVar24 = auVar21._4_4_ * auVar3._4_4_ + auVar22._4_4_ * fVar8 + auVar23._4_4_ * fVar9;
+        fVar25 = auVar21._8_4_ * auVar3._8_4_ + auVar22._8_4_ * fVar10 + auVar23._8_4_ * fVar11;
+        fVar26 = auVar21._12_4_ * auVar3._12_4_ + auVar22._12_4_ * fVar12 + auVar23._12_4_ * fVar13;
+        pfVar1 = (float *)(lVar15 + -0x10 + (longlong)phVar17);
+        *pfVar1 = fVar20 + fVar20 + fVar31;
+        pfVar1[1] = fVar24 + fVar24 + fVar32;
+        pfVar1[2] = fVar25 + fVar25 + fVar33;
+        pfVar1[3] = fVar26 + fVar26 + fVar34;
+        auVar3 = *(undefined1 (*) [16])(phVar17->m_vec).m_quad.m128_f32;
+        fVar31 = (phVar17->m_vec).m_quad.m128_f32[3];
+        auVar22 = vshufps_avx(auVar3,auVar3,0xc9);
+        auVar29._0_4_ = auVar22._0_4_ * fVar6;
+        auVar29._4_4_ = auVar22._4_4_ * fVar8;
+        auVar29._8_4_ = auVar22._8_4_ * fVar10;
+        auVar29._12_4_ = auVar22._12_4_ * fVar12;
+        auVar22._0_4_ = auVar30._0_4_ * auVar3._0_4_;
+        auVar22._4_4_ = auVar30._4_4_ * auVar3._4_4_;
+        auVar22._8_4_ = auVar30._8_4_ * auVar3._8_4_;
+        auVar22._12_4_ = auVar30._12_4_ * auVar3._12_4_;
+        auVar22 = vsubps_avx(auVar29,auVar22);
+        auVar23._0_4_ = fVar31 * fVar7;
+        auVar23._4_4_ = fVar31 * fVar9;
+        auVar23._8_4_ = fVar31 * fVar11;
+        auVar23._12_4_ = fVar31 * fVar13;
+        auVar35 = vdpps_avx(auVar35,auVar3,0x7f);
+        auVar23 = vsubps_avx(auVar23,auVar35);
+        auVar35 = vshufps_avx(auVar22,auVar22,0xc9);
+        auVar30._0_4_ = auVar35._0_4_ + auVar3._0_4_ * fVar7 + fVar6 * fVar31;
+        auVar30._4_4_ = auVar35._4_4_ + auVar3._4_4_ * fVar9 + fVar8 * fVar31;
+        auVar30._8_4_ = auVar35._8_4_ + auVar3._8_4_ * fVar11 + fVar10 * fVar31;
+        auVar30._12_4_ = auVar35._12_4_ + auVar3._12_4_ * fVar13 + fVar12 * fVar31;
+        auVar35 = vblendps_avx(auVar30,auVar23,8);
+        *(undefined1 (*) [16])(lVar15 + (longlong)phVar17) = auVar35;
+        fVar31 = phVar17[1].m_vec.m_quad.m128_f32[1];
+        fVar32 = phVar17[1].m_vec.m_quad.m128_f32[2];
+        fVar33 = phVar17[1].m_vec.m_quad.m128_f32[3];
+        pfVar1 = (float *)(lVar15 + 0x10 + (longlong)phVar17);
+        *pfVar1 = auVar36._0_4_ * phVar17[1].m_vec.m_quad.m128_f32[0];
+        pfVar1[1] = auVar36._4_4_ * fVar31;
+        pfVar1[2] = auVar36._8_4_ * fVar32;
+        pfVar1[3] = auVar36._12_4_ * fVar33;
       }
       else {
-        phVar14 = (hkTransformf *)(**(code **)(*(longlong *)this->_padding_ + 0x80))();
-        hkQsTransformf::setFromTransformNoScale(param_1 + iVar16,phVar14);
-        phVar18 = (this->m_skeleton).m_ptr;
+        transform = (hkTransformf *)(**(code **)(*(longlong *)this->_padding_ + 0x80))();
+        hkQsTransformf::setFromTransformNoScale(poseWorldSpaceOut + boneId,transform);
+        phVar16 = (this->m_skeleton).m_ptr;
         hkaSkeletonUtils::getModelSpaceScale
-                  (phVar18,*(hkQsTransformf **)&phVar18->m_referencePose,iVar16,
-                   &param_1[iVar16].m_scale);
+                  (phVar16,*(hkQsTransformf **)&phVar16->m_referencePose,boneId,
+                   &poseWorldSpaceOut[boneId].m_scale);
       }
-      phVar18 = (this->m_skeleton).m_ptr;
-      iVar16 = iVar16 + 1;
-      lVar21 = lVar21 + 4;
-      lVar20 = lVar20 + 2;
-      phVar19 = phVar19 + 3;
-    } while (iVar16 < *(int *)&(phVar18->m_bones).field_0x8);
+      phVar16 = (this->m_skeleton).m_ptr;
+      boneId = boneId + 1;
+      lVar19 = lVar19 + 4;
+      lVar18 = lVar18 + 2;
+      phVar17 = phVar17 + 3;
+    } while (boneId < *(int *)&(phVar16->m_bones).field_0x8);
   }
   return;
 }
@@ -1301,7 +1301,7 @@ hknpRagdoll::getPoseWorldSpace
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpRagdoll::setPoseWorldSpace(hknpRagdoll *this,hkQsTransformf *param_1)
+void __thiscall hknpRagdoll::setPoseWorldSpace(hknpRagdoll *this,hkQsTransformf *poseWorldSpaceIn)
 
 {
   int iVar1;
@@ -1325,7 +1325,7 @@ void __thiscall hknpRagdoll::setPoseWorldSpace(hknpRagdoll *this,hkQsTransformf 
         uVar2 = *(uint *)(this->_padding_ + (longlong)iVar1 * 4);
       }
       if ((uVar2 & 0xffffff) != 0xffffff) {
-        hkQsTransformf::copyToTransformNoScale(param_1 + iVar3,&local_68);
+        hkQsTransformf::copyToTransformNoScale(poseWorldSpaceIn + iVar3,&local_68);
         (**(code **)(*(longlong *)this->_padding_ + 0x80))
                   ((longlong *)this->_padding_,uVar2,&local_68,0);
         (**(code **)(*(longlong *)this->_padding_ + 0xa0))
@@ -1349,7 +1349,8 @@ void __thiscall hknpRagdoll::setPoseWorldSpace(hknpRagdoll *this,hkQsTransformf 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpRagdoll::getPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTransformf *param_2)
+hknpRagdoll::getPoseModelSpace
+          (hknpRagdoll *this,hkQsTransformf *poseModelSpaceOut,hkQsTransformf *worldFromModel)
 
 {
   undefined1 auVar1 [16];
@@ -1381,22 +1382,22 @@ hknpRagdoll::getPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
-  getPoseWorldSpace(this,param_1);
+  getPoseWorldSpace(this,poseModelSpaceOut);
   lVar9 = (longlong)*(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
   hkVector4f::setRotatedInverseDir
-            ((hkVector4f *)local_b8,&param_2->m_rotation,&param_2->m_translation);
+            ((hkVector4f *)local_b8,&worldFromModel->m_rotation,&worldFromModel->m_translation);
   auVar23 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar7 = vpshufd_avx(auVar23,0);
   auVar23 = vpshufd_avx(auVar23,0x40);
-  auVar24._0_4_ = (float)(auVar23._0_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[0]);
-  auVar24._4_4_ = (float)(auVar23._4_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[1]);
-  auVar24._8_4_ = (float)(auVar23._8_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[2]);
-  auVar24._12_4_ = (float)(auVar23._12_4_ ^ (param_2->m_rotation).m_vec.m_quad.m128_u32[3]);
-  auVar23 = vrcpps_avx((undefined1  [16])(param_2->m_scale).m_quad);
-  auVar17._0_4_ = auVar23._0_4_ * (param_2->m_scale).m_quad.m128_f32[0];
-  auVar17._4_4_ = auVar23._4_4_ * (param_2->m_scale).m_quad.m128_f32[1];
-  auVar17._8_4_ = auVar23._8_4_ * (param_2->m_scale).m_quad.m128_f32[2];
-  auVar17._12_4_ = auVar23._12_4_ * (param_2->m_scale).m_quad.m128_f32[3];
+  auVar24._0_4_ = (float)(auVar23._0_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[0]);
+  auVar24._4_4_ = (float)(auVar23._4_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[1]);
+  auVar24._8_4_ = (float)(auVar23._8_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[2]);
+  auVar24._12_4_ = (float)(auVar23._12_4_ ^ (worldFromModel->m_rotation).m_vec.m_quad.m128_u32[3]);
+  auVar23 = vrcpps_avx((undefined1  [16])(worldFromModel->m_scale).m_quad);
+  auVar17._0_4_ = auVar23._0_4_ * (worldFromModel->m_scale).m_quad.m128_f32[0];
+  auVar17._4_4_ = auVar23._4_4_ * (worldFromModel->m_scale).m_quad.m128_f32[1];
+  auVar17._8_4_ = auVar23._8_4_ * (worldFromModel->m_scale).m_quad.m128_f32[2];
+  auVar17._12_4_ = auVar23._12_4_ * (worldFromModel->m_scale).m_quad.m128_f32[3];
   auVar17 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar17);
   auVar19._0_4_ = auVar17._0_4_ * auVar23._0_4_;
   auVar19._4_4_ = auVar17._4_4_ * auVar23._4_4_;
@@ -1408,7 +1409,7 @@ hknpRagdoll::getPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
   if (0 < lVar9) {
     auVar17 = vshufps_avx(auVar24,auVar24,0xc9);
     auVar19 = vshufps_avx(auVar24,auVar24,0xff);
-    phVar8 = &param_1->m_rotation;
+    phVar8 = &poseModelSpaceOut->m_rotation;
     do {
       auVar1 = *(undefined1 (*) [16])
                 (((hkQsTransformf *)(phVar8 + -1))->m_translation).m_quad.m128_f32;
@@ -1494,7 +1495,8 @@ hknpRagdoll::getPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpRagdoll::setPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTransformf *param_2)
+hknpRagdoll::setPoseModelSpace
+          (hknpRagdoll *this,hkQsTransformf *poseModelSpaceIn,hkQsTransformf *worldFromModel)
 
 {
   float fVar1;
@@ -1551,7 +1553,7 @@ hknpRagdoll::setPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
   local_78 = __security_cookie ^ (ulonglong)auStack_198;
   lVar16 = (longlong)*(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
   if (0 < lVar16) {
-    phVar14 = &param_1->m_rotation;
+    phVar14 = &poseModelSpaceIn->m_rotation;
     lVar13 = 0;
     local_38 = in_ZMM6._0_16_;
     local_48 = in_ZMM7._0_16_;
@@ -1565,7 +1567,7 @@ hknpRagdoll::setPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
         uVar15 = *(uint *)(this->_padding_ + (longlong)iVar4 * 4);
       }
       if ((uVar15 & 0xffffff) != 0xffffff) {
-        auVar2 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
+        auVar2 = *(undefined1 (*) [16])(worldFromModel->m_rotation).m_vec.m_quad.m128_f32;
         auVar3 = *(undefined1 (*) [16])
                   (((hkQsTransformf *)(phVar14 + -1))->m_translation).m_quad.m128_f32;
         auVar26 = *(undefined1 (*) [16])(phVar14->m_vec).m_quad.m128_f32;
@@ -1601,10 +1603,14 @@ hknpRagdoll::setPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
         fVar20 = auVar18._4_4_ * auVar3._4_4_ + auVar19._4_4_ * fVar7 + auVar24._4_4_ * fVar8;
         fVar21 = auVar18._8_4_ * auVar3._8_4_ + auVar19._8_4_ * fVar9 + auVar24._8_4_ * fVar10;
         fVar22 = auVar18._12_4_ * auVar3._12_4_ + auVar19._12_4_ * fVar11 + auVar24._12_4_ * fVar12;
-        local_178.m128_f32[0] = fVar17 + fVar17 + (param_2->m_translation).m_quad.m128_f32[0];
-        local_178.m128_f32[1] = fVar20 + fVar20 + (param_2->m_translation).m_quad.m128_f32[1];
-        local_178.m128_f32[2] = fVar21 + fVar21 + (param_2->m_translation).m_quad.m128_f32[2];
-        local_178.m128_f32[3] = fVar22 + fVar22 + (param_2->m_translation).m_quad.m128_f32[3];
+        local_178.m128_f32[0] = fVar17 + fVar17 + (worldFromModel->m_translation).m_quad.m128_f32[0]
+        ;
+        local_178.m128_f32[1] = fVar20 + fVar20 + (worldFromModel->m_translation).m_quad.m128_f32[1]
+        ;
+        local_178.m128_f32[2] = fVar21 + fVar21 + (worldFromModel->m_translation).m_quad.m128_f32[2]
+        ;
+        local_178.m128_f32[3] = fVar22 + fVar22 + (worldFromModel->m_translation).m_quad.m128_f32[3]
+        ;
         auVar3 = vshufps_avx(auVar2,auVar2,0xc9);
         auVar28._0_4_ = auVar3._0_4_ * auVar26._0_4_;
         auVar28._4_4_ = auVar3._4_4_ * auVar26._4_4_;
@@ -1627,10 +1633,14 @@ hknpRagdoll::setPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
         auVar25._4_4_ = auVar3._4_4_ + auVar26._4_4_ * fVar8 + fVar7 * fVar1;
         auVar25._8_4_ = auVar3._8_4_ + auVar26._8_4_ * fVar10 + fVar9 * fVar1;
         auVar25._12_4_ = auVar3._12_4_ + auVar26._12_4_ * fVar12 + fVar11 * fVar1;
-        local_158 = phVar14[1].m_vec.m_quad.m128_f32[0] * (param_2->m_scale).m_quad.m128_f32[0];
-        fStack_154 = phVar14[1].m_vec.m_quad.m128_f32[1] * (param_2->m_scale).m_quad.m128_f32[1];
-        fStack_150 = phVar14[1].m_vec.m_quad.m128_f32[2] * (param_2->m_scale).m_quad.m128_f32[2];
-        fStack_14c = phVar14[1].m_vec.m_quad.m128_f32[3] * (param_2->m_scale).m_quad.m128_f32[3];
+        local_158 = phVar14[1].m_vec.m_quad.m128_f32[0] *
+                    (worldFromModel->m_scale).m_quad.m128_f32[0];
+        fStack_154 = phVar14[1].m_vec.m_quad.m128_f32[1] *
+                     (worldFromModel->m_scale).m_quad.m128_f32[1];
+        fStack_150 = phVar14[1].m_vec.m_quad.m128_f32[2] *
+                     (worldFromModel->m_scale).m_quad.m128_f32[2];
+        fStack_14c = phVar14[1].m_vec.m_quad.m128_f32[3] *
+                     (worldFromModel->m_scale).m_quad.m128_f32[3];
         auVar2 = vblendps_avx(auVar25,auVar2,8);
         auVar3 = vdpps_avx(auVar2,auVar2,0xff);
         auVar26 = vrsqrtps_avx(auVar3);
@@ -1683,8 +1693,8 @@ hknpRagdoll::setPoseModelSpace(hknpRagdoll *this,hkQsTransformf *param_1,hkQsTra
 
 void __thiscall
 hknpRagdoll::setPoseAndVelocitiesModelSpace
-          (hknpRagdoll *this,hkQsTransformf *param_1,hkQsTransformf *param_2,hkQsTransformf *param_3
-          ,hkQsTransformf *param_4,float param_5)
+          (hknpRagdoll *this,hkQsTransformf *poseModelSpaceA,hkQsTransformf *worldFromModelA,
+          hkQsTransformf *poseModelSpaceB,hkQsTransformf *worldFromModelB,float timestep)
 
 {
   undefined1 auVar1 [16];
@@ -1765,12 +1775,12 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
   undefined1 local_38 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_1a8;
-  fVar48 = 1.0 / param_5;
+  fVar48 = 1.0 / timestep;
   lVar10 = (longlong)*(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
   if (0 < lVar10) {
     lVar7 = 0;
-    lVar11 = (longlong)param_1 - (longlong)param_3;
-    phVar8 = &param_3->m_rotation;
+    lVar11 = (longlong)poseModelSpaceA - (longlong)poseModelSpaceB;
+    phVar8 = &poseModelSpaceB->m_rotation;
     local_38 = in_ZMM6._0_16_;
     local_48 = in_ZMM7._0_16_;
     local_58 = in_ZMM8._0_16_;
@@ -1787,7 +1797,7 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
         uVar9 = *(uint *)(this->_padding_ + (longlong)iVar3 * 4);
       }
       if ((uVar9 & 0xffffff) != 0xffffff) {
-        auVar1 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
+        auVar1 = *(undefined1 (*) [16])(worldFromModelA->m_rotation).m_vec.m_quad.m128_f32;
         auVar22 = *(undefined1 (*) [16])(lVar11 + -0x10 + (longlong)phVar8);
         auVar2 = *(undefined1 (*) [16])(lVar11 + (longlong)phVar8);
         auVar20 = vshufps_avx(auVar22,auVar22,0xc9);
@@ -1822,14 +1832,16 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
         fVar33 = auVar13._4_4_ * auVar22._4_4_ + auVar20._4_4_ * fVar45 + auVar14._4_4_ * fVar16;
         fVar34 = auVar13._8_4_ * auVar22._8_4_ + auVar20._8_4_ * fVar4 + auVar14._8_4_ * fVar17;
         fVar35 = auVar13._12_4_ * auVar22._12_4_ + auVar20._12_4_ * fVar5 + auVar14._12_4_ * fVar18;
-        auVar47 = ZEXT1664(CONCAT412(fVar35 + fVar35 + (param_2->m_translation).m_quad.m128_f32[3],
+        auVar47 = ZEXT1664(CONCAT412(fVar35 + fVar35 +
+                                     (worldFromModelA->m_translation).m_quad.m128_f32[3],
                                      CONCAT48(fVar34 + fVar34 +
-                                              (param_2->m_translation).m_quad.m128_f32[2],
+                                              (worldFromModelA->m_translation).m_quad.m128_f32[2],
                                               CONCAT44(fVar33 + fVar33 +
-                                                       (param_2->m_translation).m_quad.m128_f32[1],
+                                                       (worldFromModelA->m_translation).m_quad.
+                                                       m128_f32[1],
                                                        fVar23 + fVar23 +
-                                                       (param_2->m_translation).m_quad.m128_f32[0]))
-                                    ));
+                                                       (worldFromModelA->m_translation).m_quad.
+                                                       m128_f32[0]))));
         auVar22 = vshufps_avx(auVar2,auVar2,0xc9);
         auVar25._0_4_ = auVar22._0_4_ * fVar44;
         auVar25._4_4_ = auVar22._4_4_ * fVar45;
@@ -1848,7 +1860,7 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
         auVar20 = vshufps_avx(auVar22,auVar22,0xc9);
         auVar1 = vdpps_avx(auVar1,auVar2,0x7f);
         auVar14 = vsubps_avx(auVar14,auVar1);
-        auVar1 = *(undefined1 (*) [16])(param_4->m_rotation).m_vec.m_quad.m128_f32;
+        auVar1 = *(undefined1 (*) [16])(worldFromModelB->m_rotation).m_vec.m_quad.m128_f32;
         auVar22 = *(undefined1 (*) [16])(phVar8->m_vec).m_quad.m128_f32;
         auVar26._0_4_ = auVar20._0_4_ + auVar2._0_4_ * fVar12 + fVar44 * fVar43;
         auVar26._4_4_ = auVar20._4_4_ + auVar2._4_4_ * fVar16 + fVar45 * fVar43;
@@ -1907,10 +1919,14 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
         fVar16 = auVar13._4_4_ * auVar2._4_4_ + auVar20._4_4_ * fVar45 + auVar14._4_4_ * fVar16;
         fVar17 = auVar13._8_4_ * auVar2._8_4_ + auVar20._8_4_ * fVar4 + auVar14._8_4_ * fVar17;
         fVar18 = auVar13._12_4_ * auVar2._12_4_ + auVar20._12_4_ * fVar5 + auVar14._12_4_ * fVar18;
-        local_158.m128_f32[0] = fVar12 + fVar12 + (param_4->m_translation).m_quad.m128_f32[0];
-        local_158.m128_f32[1] = fVar16 + fVar16 + (param_4->m_translation).m_quad.m128_f32[1];
-        local_158.m128_f32[2] = fVar17 + fVar17 + (param_4->m_translation).m_quad.m128_f32[2];
-        local_158.m128_f32[3] = fVar18 + fVar18 + (param_4->m_translation).m_quad.m128_f32[3];
+        local_158.m128_f32[0] =
+             fVar12 + fVar12 + (worldFromModelB->m_translation).m_quad.m128_f32[0];
+        local_158.m128_f32[1] =
+             fVar16 + fVar16 + (worldFromModelB->m_translation).m_quad.m128_f32[1];
+        local_158.m128_f32[2] =
+             fVar17 + fVar17 + (worldFromModelB->m_translation).m_quad.m128_f32[2];
+        local_158.m128_f32[3] =
+             fVar18 + fVar18 + (worldFromModelB->m_translation).m_quad.m128_f32[3];
         auVar2 = vshufps_avx(auVar1,auVar1,0xc9);
         auVar39._0_4_ = auVar2._0_4_ * auVar22._0_4_;
         auVar39._4_4_ = auVar2._4_4_ * auVar22._4_4_;
@@ -1934,10 +1950,14 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
         auVar29._4_4_ = auVar1._4_4_ + auVar22._4_4_ * auVar2._4_4_ + fVar45 * fVar43;
         auVar29._8_4_ = auVar1._8_4_ + auVar22._8_4_ * auVar2._8_4_ + fVar4 * fVar43;
         auVar29._12_4_ = auVar1._12_4_ + auVar22._12_4_ * auVar2._12_4_ + fVar5 * fVar43;
-        local_138 = phVar8[1].m_vec.m_quad.m128_f32[0] * (param_4->m_scale).m_quad.m128_f32[0];
-        fStack_134 = phVar8[1].m_vec.m_quad.m128_f32[1] * (param_4->m_scale).m_quad.m128_f32[1];
-        fStack_130 = phVar8[1].m_vec.m_quad.m128_f32[2] * (param_4->m_scale).m_quad.m128_f32[2];
-        fStack_12c = phVar8[1].m_vec.m_quad.m128_f32[3] * (param_4->m_scale).m_quad.m128_f32[3];
+        local_138 = phVar8[1].m_vec.m_quad.m128_f32[0] *
+                    (worldFromModelB->m_scale).m_quad.m128_f32[0];
+        fStack_134 = phVar8[1].m_vec.m_quad.m128_f32[1] *
+                     (worldFromModelB->m_scale).m_quad.m128_f32[1];
+        fStack_130 = phVar8[1].m_vec.m_quad.m128_f32[2] *
+                     (worldFromModelB->m_scale).m_quad.m128_f32[2];
+        fStack_12c = phVar8[1].m_vec.m_quad.m128_f32[3] *
+                     (worldFromModelB->m_scale).m_quad.m128_f32[3];
         auVar1 = vblendps_avx(auVar29,auVar14,8);
         auVar22 = vdpps_avx(auVar1,auVar1,0xff);
         auVar2 = vrsqrtps_avx(auVar22);
@@ -2075,8 +2095,8 @@ hknpRagdoll::setPoseAndVelocitiesModelSpace
 
 void __thiscall
 hknpRagdoll::applyHardKeyframe
-          (hknpRagdoll *this,hkQsTransformf *param_1,hkQsTransformf *param_2,float param_3,
-          ActivationMode param_4)
+          (hknpRagdoll *this,hkQsTransformf *poseModelSpaceIn,hkQsTransformf *worldFromModel,
+          float timestep,ActivationMode activationMode)
 
 {
   float fVar1;
@@ -2093,23 +2113,23 @@ hknpRagdoll::applyHardKeyframe
   float fVar12;
   longlong lVar13;
   hkQuaternionf *phVar14;
-  hknpBodyId hVar15;
-  longlong lVar16;
-  float fVar17;
+  hknpBodyId bodyId;
+  longlong lVar15;
+  float fVar16;
+  float fVar19;
   float fVar20;
+  undefined1 auVar17 [16];
   float fVar21;
   undefined1 auVar18 [16];
-  float fVar22;
-  undefined1 auVar19 [16];
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
   undefined1 in_ZMM8 [64];
-  float fVar28;
+  float invDeltaTime;
   undefined1 auStackY_118 [32];
   hkVector4f local_d8;
   hkVector4f local_c8;
@@ -2122,104 +2142,104 @@ hknpRagdoll::applyHardKeyframe
   undefined1 local_38 [16];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar28 = 1.0 / param_3;
-  lVar16 = (longlong)*(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
-  if (0 < lVar16) {
+  invDeltaTime = 1.0 / timestep;
+  lVar15 = (longlong)*(int *)&(((this->m_skeleton).m_ptr)->m_bones).field_0x8;
+  if (0 < lVar15) {
     lVar13 = 0;
-    phVar14 = &param_1->m_rotation;
+    phVar14 = &poseModelSpaceIn->m_rotation;
     local_38 = in_ZMM6._0_16_;
     local_48 = in_ZMM7._0_16_;
     local_58 = in_ZMM8._0_16_;
     do {
       iVar4 = *(int *)(*(longlong *)&this->m_boneToBodyMap + lVar13 * 4);
       if (iVar4 == -1) {
-        hVar15.m_serialAndIndex = 0xffffff;
+        bodyId.m_serialAndIndex = 0xffffff;
       }
       else {
-        hVar15.m_serialAndIndex = *(uint *)(this->_padding_ + (longlong)iVar4 * 4);
+        bodyId.m_serialAndIndex = *(uint *)(this->_padding_ + (longlong)iVar4 * 4);
       }
-      if ((hVar15.m_serialAndIndex & 0xffffff) != 0xffffff) {
-        auVar2 = *(undefined1 (*) [16])(param_2->m_rotation).m_vec.m_quad.m128_f32;
-        auVar25 = *(undefined1 (*) [16])
+      if ((bodyId.m_serialAndIndex & 0xffffff) != 0xffffff) {
+        auVar2 = *(undefined1 (*) [16])(worldFromModel->m_rotation).m_vec.m_quad.m128_f32;
+        auVar24 = *(undefined1 (*) [16])
                    (((hkQsTransformf *)(phVar14 + -1))->m_translation).m_quad.m128_f32;
         auVar3 = *(undefined1 (*) [16])(phVar14->m_vec).m_quad.m128_f32;
-        auVar19 = vshufps_avx(auVar25,auVar25,0xc9);
+        auVar18 = vshufps_avx(auVar24,auVar24,0xc9);
         fVar5 = auVar2._0_4_;
-        auVar26._0_4_ = auVar19._0_4_ * fVar5;
+        auVar25._0_4_ = auVar18._0_4_ * fVar5;
         fVar7 = auVar2._4_4_;
-        auVar26._4_4_ = auVar19._4_4_ * fVar7;
+        auVar25._4_4_ = auVar18._4_4_ * fVar7;
         fVar9 = auVar2._8_4_;
-        auVar26._8_4_ = auVar19._8_4_ * fVar9;
+        auVar25._8_4_ = auVar18._8_4_ * fVar9;
         fVar11 = auVar2._12_4_;
-        auVar26._12_4_ = auVar19._12_4_ * fVar11;
-        auVar24 = vshufps_avx(auVar2,auVar2,0xff);
-        auVar19 = vshufps_avx(auVar2,auVar2,0xc9);
-        auVar23._0_4_ = auVar19._0_4_ * auVar25._0_4_;
-        auVar23._4_4_ = auVar19._4_4_ * auVar25._4_4_;
-        auVar23._8_4_ = auVar19._8_4_ * auVar25._8_4_;
-        auVar23._12_4_ = auVar19._12_4_ * auVar25._12_4_;
-        auVar23 = vsubps_avx(auVar26,auVar23);
-        auVar19 = vdpps_avx(auVar2,auVar25,0x7f);
-        fVar6 = auVar24._0_4_;
-        auVar18._0_4_ = fVar6 * fVar6;
-        fVar8 = auVar24._4_4_;
-        auVar18._4_4_ = fVar8 * fVar8;
-        fVar10 = auVar24._8_4_;
-        auVar18._8_4_ = fVar10 * fVar10;
-        fVar12 = auVar24._12_4_;
-        auVar18._12_4_ = fVar12 * fVar12;
-        auVar18 = vsubps_avx(auVar18,(undefined1  [16])g_vectorfConstants[0x15]);
+        auVar25._12_4_ = auVar18._12_4_ * fVar11;
+        auVar23 = vshufps_avx(auVar2,auVar2,0xff);
+        auVar18 = vshufps_avx(auVar2,auVar2,0xc9);
+        auVar22._0_4_ = auVar18._0_4_ * auVar24._0_4_;
+        auVar22._4_4_ = auVar18._4_4_ * auVar24._4_4_;
+        auVar22._8_4_ = auVar18._8_4_ * auVar24._8_4_;
+        auVar22._12_4_ = auVar18._12_4_ * auVar24._12_4_;
+        auVar22 = vsubps_avx(auVar25,auVar22);
+        auVar18 = vdpps_avx(auVar2,auVar24,0x7f);
+        fVar6 = auVar23._0_4_;
+        auVar17._0_4_ = fVar6 * fVar6;
+        fVar8 = auVar23._4_4_;
+        auVar17._4_4_ = fVar8 * fVar8;
+        fVar10 = auVar23._8_4_;
+        auVar17._8_4_ = fVar10 * fVar10;
+        fVar12 = auVar23._12_4_;
+        auVar17._12_4_ = fVar12 * fVar12;
+        auVar17 = vsubps_avx(auVar17,(undefined1  [16])g_vectorfConstants[0x15]);
         fVar1 = (phVar14->m_vec).m_quad.m128_f32[3];
-        auVar24 = vshufps_avx(auVar23,auVar23,0xc9);
-        fVar17 = auVar18._0_4_ * auVar25._0_4_ + auVar19._0_4_ * fVar5 + auVar24._0_4_ * fVar6;
-        fVar20 = auVar18._4_4_ * auVar25._4_4_ + auVar19._4_4_ * fVar7 + auVar24._4_4_ * fVar8;
-        fVar21 = auVar18._8_4_ * auVar25._8_4_ + auVar19._8_4_ * fVar9 + auVar24._8_4_ * fVar10;
-        fVar22 = auVar18._12_4_ * auVar25._12_4_ + auVar19._12_4_ * fVar11 + auVar24._12_4_ * fVar12
+        auVar23 = vshufps_avx(auVar22,auVar22,0xc9);
+        fVar16 = auVar17._0_4_ * auVar24._0_4_ + auVar18._0_4_ * fVar5 + auVar23._0_4_ * fVar6;
+        fVar19 = auVar17._4_4_ * auVar24._4_4_ + auVar18._4_4_ * fVar7 + auVar23._4_4_ * fVar8;
+        fVar20 = auVar17._8_4_ * auVar24._8_4_ + auVar18._8_4_ * fVar9 + auVar23._8_4_ * fVar10;
+        fVar21 = auVar17._12_4_ * auVar24._12_4_ + auVar18._12_4_ * fVar11 + auVar23._12_4_ * fVar12
         ;
-        local_b8.m128_f32[0] = fVar17 + fVar17 + (param_2->m_translation).m_quad.m128_f32[0];
-        local_b8.m128_f32[1] = fVar20 + fVar20 + (param_2->m_translation).m_quad.m128_f32[1];
-        local_b8.m128_f32[2] = fVar21 + fVar21 + (param_2->m_translation).m_quad.m128_f32[2];
-        local_b8.m128_f32[3] = fVar22 + fVar22 + (param_2->m_translation).m_quad.m128_f32[3];
-        auVar25 = vshufps_avx(auVar2,auVar2,0xc9);
-        auVar27._0_4_ = auVar25._0_4_ * auVar3._0_4_;
-        auVar27._4_4_ = auVar25._4_4_ * auVar3._4_4_;
-        auVar27._8_4_ = auVar25._8_4_ * auVar3._8_4_;
-        auVar27._12_4_ = auVar25._12_4_ * auVar3._12_4_;
-        auVar25 = vshufps_avx(auVar3,auVar3,0xc9);
-        auVar24._0_4_ = auVar25._0_4_ * fVar5;
-        auVar24._4_4_ = auVar25._4_4_ * fVar7;
-        auVar24._8_4_ = auVar25._8_4_ * fVar9;
-        auVar24._12_4_ = auVar25._12_4_ * fVar11;
-        auVar25 = vsubps_avx(auVar24,auVar27);
+        local_b8.m128_f32[0] = fVar16 + fVar16 + (worldFromModel->m_translation).m_quad.m128_f32[0];
+        local_b8.m128_f32[1] = fVar19 + fVar19 + (worldFromModel->m_translation).m_quad.m128_f32[1];
+        local_b8.m128_f32[2] = fVar20 + fVar20 + (worldFromModel->m_translation).m_quad.m128_f32[2];
+        local_b8.m128_f32[3] = fVar21 + fVar21 + (worldFromModel->m_translation).m_quad.m128_f32[3];
+        auVar24 = vshufps_avx(auVar2,auVar2,0xc9);
+        auVar26._0_4_ = auVar24._0_4_ * auVar3._0_4_;
+        auVar26._4_4_ = auVar24._4_4_ * auVar3._4_4_;
+        auVar26._8_4_ = auVar24._8_4_ * auVar3._8_4_;
+        auVar26._12_4_ = auVar24._12_4_ * auVar3._12_4_;
+        auVar24 = vshufps_avx(auVar3,auVar3,0xc9);
+        auVar23._0_4_ = auVar24._0_4_ * fVar5;
+        auVar23._4_4_ = auVar24._4_4_ * fVar7;
+        auVar23._8_4_ = auVar24._8_4_ * fVar9;
+        auVar23._12_4_ = auVar24._12_4_ * fVar11;
+        auVar24 = vsubps_avx(auVar23,auVar26);
         auVar2 = vdpps_avx(auVar2,auVar3,0x7f);
-        auVar19._0_4_ = fVar1 * fVar6;
-        auVar19._4_4_ = fVar1 * fVar8;
-        auVar19._8_4_ = fVar1 * fVar10;
-        auVar19._12_4_ = fVar1 * fVar12;
-        auVar19 = vsubps_avx(auVar19,auVar2);
-        auVar2 = vshufps_avx(auVar25,auVar25,0xc9);
-        auVar25._0_4_ = auVar2._0_4_ + auVar3._0_4_ * fVar6 + fVar5 * fVar1;
-        auVar25._4_4_ = auVar2._4_4_ + auVar3._4_4_ * fVar8 + fVar7 * fVar1;
-        auVar25._8_4_ = auVar2._8_4_ + auVar3._8_4_ * fVar10 + fVar9 * fVar1;
-        auVar25._12_4_ = auVar2._12_4_ + auVar3._12_4_ * fVar12 + fVar11 * fVar1;
-        local_a8 = (__m128)vblendps_avx(auVar25,auVar19,8);
-        local_98._0_4_ = phVar14[1].m_vec.m_quad.m128_f32[0] * (param_2->m_scale).m_quad.m128_f32[0]
-        ;
-        local_98._4_4_ = phVar14[1].m_vec.m_quad.m128_f32[1] * (param_2->m_scale).m_quad.m128_f32[1]
-        ;
-        local_98._8_4_ = phVar14[1].m_vec.m_quad.m128_f32[2] * (param_2->m_scale).m_quad.m128_f32[2]
-        ;
+        auVar18._0_4_ = fVar1 * fVar6;
+        auVar18._4_4_ = fVar1 * fVar8;
+        auVar18._8_4_ = fVar1 * fVar10;
+        auVar18._12_4_ = fVar1 * fVar12;
+        auVar18 = vsubps_avx(auVar18,auVar2);
+        auVar2 = vshufps_avx(auVar24,auVar24,0xc9);
+        auVar24._0_4_ = auVar2._0_4_ + auVar3._0_4_ * fVar6 + fVar5 * fVar1;
+        auVar24._4_4_ = auVar2._4_4_ + auVar3._4_4_ * fVar8 + fVar7 * fVar1;
+        auVar24._8_4_ = auVar2._8_4_ + auVar3._8_4_ * fVar10 + fVar9 * fVar1;
+        auVar24._12_4_ = auVar2._12_4_ + auVar3._12_4_ * fVar12 + fVar11 * fVar1;
+        local_a8 = (__m128)vblendps_avx(auVar24,auVar18,8);
+        local_98._0_4_ =
+             phVar14[1].m_vec.m_quad.m128_f32[0] * (worldFromModel->m_scale).m_quad.m128_f32[0];
+        local_98._4_4_ =
+             phVar14[1].m_vec.m_quad.m128_f32[1] * (worldFromModel->m_scale).m_quad.m128_f32[1];
+        local_98._8_4_ =
+             phVar14[1].m_vec.m_quad.m128_f32[2] * (worldFromModel->m_scale).m_quad.m128_f32[2];
         local_98._12_4_ =
-             phVar14[1].m_vec.m_quad.m128_f32[3] * (param_2->m_scale).m_quad.m128_f32[3];
+             phVar14[1].m_vec.m_quad.m128_f32[3] * (worldFromModel->m_scale).m_quad.m128_f32[3];
         hknpKeyFrameUtil::calcRequiredVelocity
-                  ((hknpWorldReader *)this->_padding_,hVar15,(hkVector4f *)&local_b8,
-                   (hkQuaternionf *)&local_a8,fVar28,&local_c8,&local_d8);
+                  ((hknpWorldReader *)this->_padding_,bodyId,(hkVector4f *)&local_b8,
+                   (hkQuaternionf *)&local_a8,invDeltaTime,&local_c8,&local_d8);
         (**(code **)(*(longlong *)this->_padding_ + 0x98))
-                  ((longlong *)this->_padding_,hVar15.m_serialAndIndex,&local_c8,&local_d8);
+                  ((longlong *)this->_padding_,bodyId.m_serialAndIndex,&local_c8,&local_d8);
       }
       lVar13 = lVar13 + 1;
       phVar14 = phVar14 + 3;
-    } while (lVar13 < lVar16);
+    } while (lVar13 < lVar15);
   }
   return;
 }
@@ -2232,7 +2252,8 @@ hknpRagdoll::applyHardKeyframe
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpRagdoll::getWorldFromBoneTransform(hknpRagdoll *this,int param_1,hkQsTransformf *param_2)
+hknpRagdoll::getWorldFromBoneTransform
+          (hknpRagdoll *this,int boneIdx,hkQsTransformf *worldFromBoneOut)
 
 {
   undefined1 auVar1 [16];
@@ -2248,21 +2269,21 @@ hknpRagdoll::getWorldFromBoneTransform(hknpRagdoll *this,int param_1,hkQsTransfo
   float fVar11;
   float fVar12;
   float fVar13;
-  hkTransformf *phVar14;
-  longlong lVar15;
-  undefined1 (*pauVar16) [16];
-  uint uVar17;
-  float fVar18;
+  hkTransformf *transform;
+  longlong lVar14;
+  undefined1 (*pauVar15) [16];
+  uint uVar16;
+  float fVar17;
+  float fVar21;
   float fVar22;
+  undefined1 auVar18 [16];
   float fVar23;
   undefined1 auVar19 [16];
-  float fVar24;
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
+  undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
   undefined1 auStack_c8 [32];
   __m128 local_a8;
   __m128 local_98;
@@ -2270,18 +2291,18 @@ hknpRagdoll::getWorldFromBoneTransform(hknpRagdoll *this,int param_1,hkQsTransfo
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_c8;
-  lVar15 = (longlong)param_1;
-  iVar3 = *(int *)(*(longlong *)&this->m_boneToBodyMap + lVar15 * 4);
+  lVar14 = (longlong)boneIdx;
+  iVar3 = *(int *)(*(longlong *)&this->m_boneToBodyMap + lVar14 * 4);
   if (iVar3 == -1) {
-    uVar17 = 0xffffff;
+    uVar16 = 0xffffff;
   }
   else {
-    uVar17 = *(uint *)(this->_padding_ + (longlong)iVar3 * 4);
+    uVar16 = *(uint *)(this->_padding_ + (longlong)iVar3 * 4);
   }
-  if ((uVar17 & 0xffffff) == 0xffffff) {
+  if ((uVar16 & 0xffffff) == 0xffffff) {
     phVar4 = (this->m_skeleton).m_ptr;
-    sVar2 = *(short *)(*(longlong *)&phVar4->m_parentIndices + lVar15 * 2);
-    pauVar16 = (undefined1 (*) [16])(lVar15 * 0x30 + *(longlong *)&phVar4->m_referencePose);
+    sVar2 = *(short *)(*(longlong *)&phVar4->m_parentIndices + lVar14 * 2);
+    pauVar15 = (undefined1 (*) [16])(lVar14 * 0x30 + *(longlong *)&phVar4->m_referencePose);
     if (sVar2 < 0) {
       local_a8.m128_f32[0] = 0.0;
       local_a8.m128_f32[1] = 0.0;
@@ -2293,83 +2314,84 @@ hknpRagdoll::getWorldFromBoneTransform(hknpRagdoll *this,int param_1,hkQsTransfo
     else {
       getWorldFromBoneTransform(this,(int)sVar2,(hkQsTransformf *)&local_a8);
     }
-    auVar1 = *pauVar16;
-    auVar20 = vshufps_avx((undefined1  [16])local_98,(undefined1  [16])local_98,0xff);
-    auVar25 = vshufps_avx(auVar1,auVar1,0xc9);
+    auVar1 = *pauVar15;
+    auVar19 = vshufps_avx((undefined1  [16])local_98,(undefined1  [16])local_98,0xff);
+    auVar24 = vshufps_avx(auVar1,auVar1,0xc9);
     fVar6 = local_98.m128_f32[0];
-    auVar26._0_4_ = auVar25._0_4_ * fVar6;
+    auVar25._0_4_ = auVar24._0_4_ * fVar6;
     fVar8 = local_98.m128_f32[1];
-    auVar26._4_4_ = auVar25._4_4_ * fVar8;
+    auVar25._4_4_ = auVar24._4_4_ * fVar8;
     fVar10 = local_98.m128_f32[2];
-    auVar26._8_4_ = auVar25._8_4_ * fVar10;
+    auVar25._8_4_ = auVar24._8_4_ * fVar10;
     fVar12 = local_98.m128_f32[3];
-    auVar26._12_4_ = auVar25._12_4_ * fVar12;
-    auVar21 = vshufps_avx((undefined1  [16])local_98,(undefined1  [16])local_98,0xc9);
-    auVar25._0_4_ = auVar21._0_4_ * auVar1._0_4_;
-    auVar25._4_4_ = auVar21._4_4_ * auVar1._4_4_;
-    auVar25._8_4_ = auVar21._8_4_ * auVar1._8_4_;
-    auVar25._12_4_ = auVar21._12_4_ * auVar1._12_4_;
-    auVar26 = vsubps_avx(auVar26,auVar25);
-    auVar25 = vdpps_avx((undefined1  [16])local_98,auVar1,0x7f);
-    fVar7 = auVar20._0_4_;
-    auVar19._0_4_ = fVar7 * fVar7;
-    fVar9 = auVar20._4_4_;
-    auVar19._4_4_ = fVar9 * fVar9;
-    fVar11 = auVar20._8_4_;
-    auVar19._8_4_ = fVar11 * fVar11;
-    fVar13 = auVar20._12_4_;
-    auVar19._12_4_ = fVar13 * fVar13;
-    auVar19 = vsubps_avx(auVar19,(undefined1  [16])g_vectorfConstants[0x15]);
-    auVar20 = vshufps_avx(auVar26,auVar26,0xc9);
-    fVar18 = auVar19._0_4_ * auVar1._0_4_ + auVar25._0_4_ * fVar6 + auVar20._0_4_ * fVar7;
-    fVar22 = auVar19._4_4_ * auVar1._4_4_ + auVar25._4_4_ * fVar8 + auVar20._4_4_ * fVar9;
-    fVar23 = auVar19._8_4_ * auVar1._8_4_ + auVar25._8_4_ * fVar10 + auVar20._8_4_ * fVar11;
-    fVar24 = auVar19._12_4_ * auVar1._12_4_ + auVar25._12_4_ * fVar12 + auVar20._12_4_ * fVar13;
-    (param_2->m_translation).m_quad.m128_f32[0] = fVar18 + fVar18 + local_a8.m128_f32[0];
-    (param_2->m_translation).m_quad.m128_f32[1] = fVar22 + fVar22 + local_a8.m128_f32[1];
-    (param_2->m_translation).m_quad.m128_f32[2] = fVar23 + fVar23 + local_a8.m128_f32[2];
-    (param_2->m_translation).m_quad.m128_f32[3] = fVar24 + fVar24 + local_a8.m128_f32[3];
-    auVar1 = pauVar16[1];
-    fVar18 = *(float *)(pauVar16[1] + 0xc);
-    auVar20._0_4_ = auVar21._0_4_ * auVar1._0_4_;
-    auVar20._4_4_ = auVar21._4_4_ * auVar1._4_4_;
-    auVar20._8_4_ = auVar21._8_4_ * auVar1._8_4_;
-    auVar20._12_4_ = auVar21._12_4_ * auVar1._12_4_;
-    auVar25 = vshufps_avx(auVar1,auVar1,0xc9);
-    auVar27._0_4_ = auVar25._0_4_ * fVar6;
-    auVar27._4_4_ = auVar25._4_4_ * fVar8;
-    auVar27._8_4_ = auVar25._8_4_ * fVar10;
-    auVar27._12_4_ = auVar25._12_4_ * fVar12;
-    auVar20 = vsubps_avx(auVar27,auVar20);
-    auVar25 = vdpps_avx((undefined1  [16])local_98,auVar1,0x7f);
-    auVar21._0_4_ = fVar18 * fVar7;
-    auVar21._4_4_ = fVar18 * fVar9;
-    auVar21._8_4_ = fVar18 * fVar11;
-    auVar21._12_4_ = fVar18 * fVar13;
-    auVar21 = vsubps_avx(auVar21,auVar25);
-    auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
-    auVar28._0_4_ = auVar25._0_4_ + auVar1._0_4_ * fVar7 + fVar6 * fVar18;
-    auVar28._4_4_ = auVar25._4_4_ + auVar1._4_4_ * fVar9 + fVar8 * fVar18;
-    auVar28._8_4_ = auVar25._8_4_ + auVar1._8_4_ * fVar11 + fVar10 * fVar18;
-    auVar28._12_4_ = auVar25._12_4_ + auVar1._12_4_ * fVar13 + fVar12 * fVar18;
-    _Var5 = (__m128)vblendps_avx(auVar28,auVar21,8);
-    (param_2->m_rotation).m_vec.m_quad = _Var5;
-    fVar18 = *(float *)(pauVar16[2] + 4);
-    fVar6 = *(float *)(pauVar16[2] + 8);
-    fVar7 = *(float *)(pauVar16[2] + 0xc);
-    (param_2->m_scale).m_quad.m128_f32[0] = local_88.m128_f32[0] * *(float *)pauVar16[2];
-    (param_2->m_scale).m_quad.m128_f32[1] = local_88.m128_f32[1] * fVar18;
-    (param_2->m_scale).m_quad.m128_f32[2] = local_88.m128_f32[2] * fVar6;
-    (param_2->m_scale).m_quad.m128_f32[3] = local_88.m128_f32[3] * fVar7;
+    auVar25._12_4_ = auVar24._12_4_ * fVar12;
+    auVar20 = vshufps_avx((undefined1  [16])local_98,(undefined1  [16])local_98,0xc9);
+    auVar24._0_4_ = auVar20._0_4_ * auVar1._0_4_;
+    auVar24._4_4_ = auVar20._4_4_ * auVar1._4_4_;
+    auVar24._8_4_ = auVar20._8_4_ * auVar1._8_4_;
+    auVar24._12_4_ = auVar20._12_4_ * auVar1._12_4_;
+    auVar25 = vsubps_avx(auVar25,auVar24);
+    auVar24 = vdpps_avx((undefined1  [16])local_98,auVar1,0x7f);
+    fVar7 = auVar19._0_4_;
+    auVar18._0_4_ = fVar7 * fVar7;
+    fVar9 = auVar19._4_4_;
+    auVar18._4_4_ = fVar9 * fVar9;
+    fVar11 = auVar19._8_4_;
+    auVar18._8_4_ = fVar11 * fVar11;
+    fVar13 = auVar19._12_4_;
+    auVar18._12_4_ = fVar13 * fVar13;
+    auVar18 = vsubps_avx(auVar18,(undefined1  [16])g_vectorfConstants[0x15]);
+    auVar19 = vshufps_avx(auVar25,auVar25,0xc9);
+    fVar17 = auVar18._0_4_ * auVar1._0_4_ + auVar24._0_4_ * fVar6 + auVar19._0_4_ * fVar7;
+    fVar21 = auVar18._4_4_ * auVar1._4_4_ + auVar24._4_4_ * fVar8 + auVar19._4_4_ * fVar9;
+    fVar22 = auVar18._8_4_ * auVar1._8_4_ + auVar24._8_4_ * fVar10 + auVar19._8_4_ * fVar11;
+    fVar23 = auVar18._12_4_ * auVar1._12_4_ + auVar24._12_4_ * fVar12 + auVar19._12_4_ * fVar13;
+    (worldFromBoneOut->m_translation).m_quad.m128_f32[0] = fVar17 + fVar17 + local_a8.m128_f32[0];
+    (worldFromBoneOut->m_translation).m_quad.m128_f32[1] = fVar21 + fVar21 + local_a8.m128_f32[1];
+    (worldFromBoneOut->m_translation).m_quad.m128_f32[2] = fVar22 + fVar22 + local_a8.m128_f32[2];
+    (worldFromBoneOut->m_translation).m_quad.m128_f32[3] = fVar23 + fVar23 + local_a8.m128_f32[3];
+    auVar1 = pauVar15[1];
+    fVar17 = *(float *)(pauVar15[1] + 0xc);
+    auVar19._0_4_ = auVar20._0_4_ * auVar1._0_4_;
+    auVar19._4_4_ = auVar20._4_4_ * auVar1._4_4_;
+    auVar19._8_4_ = auVar20._8_4_ * auVar1._8_4_;
+    auVar19._12_4_ = auVar20._12_4_ * auVar1._12_4_;
+    auVar24 = vshufps_avx(auVar1,auVar1,0xc9);
+    auVar26._0_4_ = auVar24._0_4_ * fVar6;
+    auVar26._4_4_ = auVar24._4_4_ * fVar8;
+    auVar26._8_4_ = auVar24._8_4_ * fVar10;
+    auVar26._12_4_ = auVar24._12_4_ * fVar12;
+    auVar19 = vsubps_avx(auVar26,auVar19);
+    auVar24 = vdpps_avx((undefined1  [16])local_98,auVar1,0x7f);
+    auVar20._0_4_ = fVar17 * fVar7;
+    auVar20._4_4_ = fVar17 * fVar9;
+    auVar20._8_4_ = fVar17 * fVar11;
+    auVar20._12_4_ = fVar17 * fVar13;
+    auVar20 = vsubps_avx(auVar20,auVar24);
+    auVar24 = vshufps_avx(auVar19,auVar19,0xc9);
+    auVar27._0_4_ = auVar24._0_4_ + auVar1._0_4_ * fVar7 + fVar6 * fVar17;
+    auVar27._4_4_ = auVar24._4_4_ + auVar1._4_4_ * fVar9 + fVar8 * fVar17;
+    auVar27._8_4_ = auVar24._8_4_ + auVar1._8_4_ * fVar11 + fVar10 * fVar17;
+    auVar27._12_4_ = auVar24._12_4_ + auVar1._12_4_ * fVar13 + fVar12 * fVar17;
+    _Var5 = (__m128)vblendps_avx(auVar27,auVar20,8);
+    (worldFromBoneOut->m_rotation).m_vec.m_quad = _Var5;
+    fVar17 = *(float *)(pauVar15[2] + 4);
+    fVar6 = *(float *)(pauVar15[2] + 8);
+    fVar7 = *(float *)(pauVar15[2] + 0xc);
+    (worldFromBoneOut->m_scale).m_quad.m128_f32[0] = local_88.m128_f32[0] * *(float *)pauVar15[2];
+    (worldFromBoneOut->m_scale).m_quad.m128_f32[1] = local_88.m128_f32[1] * fVar17;
+    (worldFromBoneOut->m_scale).m_quad.m128_f32[2] = local_88.m128_f32[2] * fVar6;
+    (worldFromBoneOut->m_scale).m_quad.m128_f32[3] = local_88.m128_f32[3] * fVar7;
   }
   else {
-    phVar14 = (hkTransformf *)
-              (**(code **)(*(longlong *)this->_padding_ + 0x80))((longlong *)this->_padding_,uVar17)
-    ;
-    hkQsTransformf::setFromTransformNoScale(param_2,phVar14);
+    transform = (hkTransformf *)
+                (**(code **)(*(longlong *)this->_padding_ + 0x80))
+                          ((longlong *)this->_padding_,uVar16);
+    hkQsTransformf::setFromTransformNoScale(worldFromBoneOut,transform);
     phVar4 = (this->m_skeleton).m_ptr;
     hkaSkeletonUtils::getModelSpaceScale
-              (phVar4,*(hkQsTransformf **)&phVar4->m_referencePose,param_1,&param_2->m_scale);
+              (phVar4,*(hkQsTransformf **)&phVar4->m_referencePose,boneIdx,
+               &worldFromBoneOut->m_scale);
   }
   return;
 }

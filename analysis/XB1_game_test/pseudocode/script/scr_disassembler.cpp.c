@@ -16,21 +16,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141462180  Scr_ReadNativeCodePos  (script/scr_bytecode_util.h:137)
 
-ushort __cdecl Scr_ReadNativeCodePos(char **param_1)
+ushort __cdecl Scr_ReadNativeCodePos(char **pos)
 
 {
   ushort uVar1;
   ushort *puVar2;
   
-  puVar2 = (ushort *)*param_1;
+  puVar2 = (ushort *)*pos;
   uVar1 = *puVar2;
-  *param_1 = (char *)(puVar2 + 1);
+  *pos = (char *)(puVar2 + 1);
   if ((char)puVar2[1] != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_bytecode_util.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( *codePos == 0 )","%s");
   }
-  *param_1 = (char *)((longlong)puVar2 + 3);
+  *pos = (char *)((longlong)puVar2 + 3);
   return uVar1;
 }
 
@@ -38,7 +38,7 @@ ushort __cdecl Scr_ReadNativeCodePos(char **param_1)
 // 14145FB40  Scr_AddJumpTarget  (script/scr_disassembler.cpp:191)
 // global s_lastJumpTarget 14d403ffc HighGlobal int (4)
 
-void __cdecl Scr_AddJumpTarget(char *param_1)
+void __cdecl Scr_AddJumpTarget(char *tgt)
 
 {
   JumpTarget_t *pJVar1;
@@ -49,7 +49,7 @@ void __cdecl Scr_AddJumpTarget(char *param_1)
   if (0 < s_lastJumpTarget) {
     pJVar1 = s_jumpTargets;
     do {
-      if (pJVar1->target == param_1) {
+      if (pJVar1->target == tgt) {
         return;
       }
       iVar3 = iVar3 + 1;
@@ -59,7 +59,7 @@ void __cdecl Scr_AddJumpTarget(char *param_1)
   if (s_lastJumpTarget < 0x200) {
     lVar2 = (longlong)s_lastJumpTarget;
     s_lastJumpTarget = s_lastJumpTarget + 1;
-    s_jumpTargets[lVar2].target = param_1;
+    s_jumpTargets[lVar2].target = tgt;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -70,17 +70,17 @@ void __cdecl Scr_AddJumpTarget(char *param_1)
 
 // 141460510  Scr_CompareTargets  (script/scr_disassembler.cpp:205)
 
-bool __cdecl Scr_CompareTargets(JumpTarget_t *param_1,JumpTarget_t *param_2)
+bool __cdecl Scr_CompareTargets(JumpTarget_t *a,JumpTarget_t *b)
 
 {
-  return param_1->target < param_2->target;
+  return a->target < b->target;
 }
 
 
 // 14145FFE0  Scr_CheckJumpLabel  (script/scr_disassembler.cpp:217)
 // global s_lastJumpTarget 14d403ffc HighGlobal int (4)
 
-int __cdecl Scr_CheckJumpLabel(char *param_1,char *param_2)
+int __cdecl Scr_CheckJumpLabel(char *tgt,char *label)
 
 {
   uint uVar1;
@@ -92,12 +92,12 @@ int __cdecl Scr_CheckJumpLabel(char *param_1,char *param_2)
   
   iVar6 = s_lastJumpTarget;
   uVar5 = 0;
-  *param_2 = '\0';
+  *label = '\0';
   uVar3 = uVar5;
   if (0 < iVar6) {
     do {
       iVar2 = (int)uVar3;
-      if (s_jumpTargets[iVar2].target == param_1) {
+      if (s_jumpTargets[iVar2].target == tgt) {
         if (iVar2 < 0x1a) {
           iVar6 = 2;
           lVar4 = 1;
@@ -112,12 +112,12 @@ int __cdecl Scr_CheckJumpLabel(char *param_1,char *param_2)
         }
         do {
           uVar1 = (int)uVar3 / 0x1a;
-          param_2[uVar5] = (char)uVar3 + (char)uVar1 * -0x1a + 'A';
+          label[uVar5] = (char)uVar3 + (char)uVar1 * -0x1a + 'A';
           uVar5 = uVar5 + 1;
           uVar3 = (ulonglong)uVar1;
         } while ((longlong)uVar5 < lVar4);
-        (param_2 + lVar4)[0] = ':';
-        (param_2 + lVar4)[1] = '\0';
+        (label + lVar4)[0] = ':';
+        (label + lVar4)[1] = '\0';
         return iVar6;
       }
       uVar3 = (ulonglong)(iVar2 + 1U);
@@ -133,7 +133,7 @@ int __cdecl Scr_CheckJumpLabel(char *param_1,char *param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Scr_DisassemblePrint(char *param_1)
+void __cdecl Scr_DisassemblePrint(char *formatString)
 
 {
   char local_res10 [24];
@@ -144,7 +144,7 @@ void __cdecl Scr_DisassemblePrint(char *param_1)
   
   uStack_8 = 0x14145b9de;
   local_18 = __security_cookie ^ (ulonglong)auStackY_4048;
-  Com_vsprintf_truncate(local_4018,0x4000,0x4000,param_1,local_res10);
+  Com_vsprintf_truncate(local_4018,0x4000,0x4000,formatString,local_res10);
   Com_Printf(0x17,"%s");
   return;
 }
@@ -199,7 +199,8 @@ void __cdecl InitBlockNodes(void)
 // ptradd PTRSUB 14d406020 8 1
 // ptradd PTRSUB 14d406020 8 1
 
-int __cdecl Scr_AddBlockStart(char *param_1,contextType_t param_2,char *param_3,bool param_4)
+int __cdecl
+Scr_AddBlockStart(char *begin,contextType_t context,char *opcodePos,bool mustBeReferenced)
 
 {
   blockNode_s **ppbVar1;
@@ -223,13 +224,13 @@ int __cdecl Scr_AddBlockStart(char *param_1,contextType_t param_2,char *param_3,
   ppbVar1 = &s_freeBlockNodes->next;
   s_freeBlockNodes = s_freeBlockNodes->next;
   *ppbVar1 = (blockNode_s *)0x0;
-  pbVar4->opcodePos = param_3;
-  pbVar4->context = param_2;
+  pbVar4->opcodePos = opcodePos;
+  pbVar4->context = context;
   pbVar5 = pbVar3;
   if (0 < iVar2) {
     do {
-      if (pbVar5->begin == param_1) {
-        if ((pbVar3[iVar8].mustBeReferenced != false) || (param_4)) {
+      if (pbVar5->begin == begin) {
+        if ((pbVar3[iVar8].mustBeReferenced != false) || (mustBeReferenced)) {
           bVar6 = true;
         }
         else {
@@ -247,9 +248,9 @@ int __cdecl Scr_AddBlockStart(char *param_1,contextType_t param_2,char *param_3,
   if (iVar2 < 0x400) {
     lVar7 = (longlong)iVar2;
     s_numBlocks = iVar2 + 1;
-    pbVar3[lVar7].begin = param_1;
+    pbVar3[lVar7].begin = begin;
     pbVar3[lVar7].blocks = pbVar4;
-    pbVar3[lVar7].mustBeReferenced = param_4;
+    pbVar3[lVar7].mustBeReferenced = mustBeReferenced;
     return iVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -260,22 +261,22 @@ int __cdecl Scr_AddBlockStart(char *param_1,contextType_t param_2,char *param_3,
 
 // 141460500  Scr_CompareBlocks  (script/scr_disassembler.cpp:367)
 
-bool __cdecl Scr_CompareBlocks(blockType_t *param_1,blockType_t *param_2)
+bool __cdecl Scr_CompareBlocks(blockType_t *a,blockType_t *b)
 
 {
-  return param_1->begin < param_2->begin;
+  return a->begin < b->begin;
 }
 
 
 // 1414604D0  Scr_CompareActionBlocks  (script/scr_disassembler.cpp:373)
 
-bool __cdecl Scr_CompareActionBlocks(actionBlock_t *param_1,actionBlock_t *param_2)
+bool __cdecl Scr_CompareActionBlocks(actionBlock_t *a,actionBlock_t *b)
 
 {
-  if ((param_2->pos <= param_1->pos) &&
-     ((param_1->pos != param_2->pos ||
-      (((int)param_1->action <= (int)param_2->action &&
-       ((param_1->action != param_2->action || (param_1->context <= param_2->context)))))))) {
+  if ((b->pos <= a->pos) &&
+     ((a->pos != b->pos ||
+      (((int)a->action <= (int)b->action && ((a->action != b->action || (a->context <= b->context)))
+       ))))) {
     return false;
   }
   return true;
@@ -287,7 +288,7 @@ bool __cdecl Scr_CompareActionBlocks(actionBlock_t *param_1,actionBlock_t *param
 // global s_localVarContexts 14d406968 HighGlobal LocalVars_t * (8)
 // ptradd PTRADD 14d406968 -1 1040
 
-int __cdecl Scr_AddContext(char *param_1)
+int __cdecl Scr_AddContext(char *pos)
 
 {
   int iVar1;
@@ -305,7 +306,7 @@ int __cdecl Scr_AddContext(char *param_1)
   pLVar3 = s_localVarContexts;
   if (0 < s_maxLocalVarContext) {
     do {
-      if (pLVar3->pos == param_1) {
+      if (pLVar3->pos == pos) {
         if (-1 < iVar2) {
           return iVar2;
         }
@@ -317,7 +318,7 @@ int __cdecl Scr_AddContext(char *param_1)
   }
   lVar4 = (longlong)s_maxLocalVarContext;
   s_maxLocalVarContext = s_maxLocalVarContext + 1;
-  s_localVarContexts[lVar4].pos = param_1;
+  s_localVarContexts[lVar4].pos = pos;
   return iVar1;
 }
 
@@ -556,7 +557,7 @@ switchD_14146185d_caseD_4:
 // ptradd PTRADD 14d406968 -1 1040
 // ptradd PTRADD 14d406968 -1 1040
 
-void __cdecl Scr_CheckContextChange(char *param_1)
+void __cdecl Scr_CheckContextChange(char *pos)
 
 {
   bool bVar1;
@@ -570,7 +571,7 @@ void __cdecl Scr_CheckContextChange(char *param_1)
   bool bVar9;
   
   if ((0 < s_numActionBlocks) && (s_currentActionBlock < s_numActionBlocks)) {
-    if (s_actionBlocks[s_currentActionBlock].pos < param_1) {
+    if (s_actionBlocks[s_currentActionBlock].pos < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x211,
                          ASSERT_TYPE_ASSERT,"(pos <= s_actionBlocks[s_currentActionBlock].pos)","%s"
@@ -582,7 +583,7 @@ void __cdecl Scr_CheckContextChange(char *param_1)
       do {
         pLVar2 = s_localVarContexts;
         lVar3 = (longlong)s_currentActionBlock;
-        if (param_1 != s_actionBlocks[lVar3].pos) {
+        if (pos != s_actionBlocks[lVar3].pos) {
           return;
         }
         lVar5 = (longlong)s_actionBlocks[lVar3].context;
@@ -673,7 +674,7 @@ LAB_14145fea8:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PrintOpHeader(opcoodePrintDef_s *param_1,char *param_2)
+void __cdecl Scr_PrintOpHeader(opcoodePrintDef_s *def,char *pos)
 
 {
   _func___cdecl_void_char_ptr *p_Var1;
@@ -685,8 +686,8 @@ void __cdecl Scr_PrintOpHeader(opcoodePrintDef_s *param_1,char *param_2)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   if (s_disassemblePrint) {
-    if ((s_lastJumpTarget != 0) && (param_2 != (char *)0x0)) {
-      iVar2 = Scr_CheckJumpLabel(param_2,local_28);
+    if ((s_lastJumpTarget != 0) && (pos != (char *)0x0)) {
+      iVar2 = Scr_CheckJumpLabel(pos,local_28);
       (*Scr_DisPrint)("%s");
       if (iVar2 < 6) {
         uVar3 = (ulonglong)(6 - iVar2);
@@ -700,7 +701,7 @@ void __cdecl Scr_PrintOpHeader(opcoodePrintDef_s *param_1,char *param_2)
       (*Scr_DisPrint)("0x%016llX");
     }
     p_Var1 = Scr_DisPrint;
-    Scr_GetOpcodeName(param_1->opcode);
+    Scr_GetOpcodeName(def->opcode);
     (*p_Var1)("   %s");
   }
   return;
@@ -713,7 +714,7 @@ void __cdecl Scr_PrintOpHeader(opcoodePrintDef_s *param_1,char *param_2)
 // ptradd PTRSUB 14d9327b0 0 1
 // ptradd PTRSUB 14d9327b0 114688 1
 
-char * __cdecl Scr_GetCanonicalDebugString(uint param_1)
+char * __cdecl Scr_GetCanonicalDebugString(uint canonicalStr)
 
 {
   uint uVar1;
@@ -731,16 +732,16 @@ char * __cdecl Scr_GetCanonicalDebugString(uint param_1)
                        "%s");
   }
   uVar1 = SL_GetOpaqueStringCount();
-  if (uVar1 < param_1) {
-    param_1 = param_1 - uVar1;
+  if (uVar1 < canonicalStr) {
+    canonicalStr = canonicalStr - uVar1;
   }
-  if ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[param_1] == 0) {
+  if ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[canonicalStr] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"( offset )","%s");
   }
   return (g_scrCanonicalStringPub.canonicalStringData)->stringBuffer +
-         ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[param_1] - 1);
+         ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[canonicalStr] - 1);
 }
 
 
@@ -750,7 +751,7 @@ char * __cdecl Scr_GetCanonicalDebugString(uint param_1)
 // ptradd PTRSUB 14d9327b0 0 1
 // ptradd PTRSUB 14d9327b0 114688 1
 
-char * __cdecl Scr_GetLocalVarName(uint param_1)
+char * __cdecl Scr_GetLocalVarName(uint name)
 
 {
   uint uVar1;
@@ -768,16 +769,16 @@ char * __cdecl Scr_GetLocalVarName(uint param_1)
                        "%s");
   }
   uVar1 = SL_GetOpaqueStringCount();
-  if (uVar1 < param_1) {
-    param_1 = param_1 - uVar1;
+  if (uVar1 < name) {
+    name = name - uVar1;
   }
-  if ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[param_1] == 0) {
+  if ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[name] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"( offset )","%s");
   }
   return (g_scrCanonicalStringPub.canonicalStringData)->stringBuffer +
-         ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[param_1] - 1);
+         ((g_scrCanonicalStringPub.canonicalStringData)->stringOffsets[name] - 1);
 }
 
 
@@ -797,7 +798,7 @@ char * __cdecl Scr_GetLocalVarName(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_DisassembleArg(scrContext_t *param_1,OP_argType param_2,char *param_3)
+char * __cdecl Scr_DisassembleArg(scrContext_t *scrContext,OP_argType arg,char *pos)
 
 {
   ushort uVar1;
@@ -805,9 +806,9 @@ char * __cdecl Scr_DisassembleArg(scrContext_t *param_1,OP_argType param_2,char 
   uint uVar3;
   scrDebugFunctionInfo *psVar4;
   _func___cdecl_void_char_ptr *p_Var5;
-  char *pcVar6;
-  uint uVar7;
-  char *pcVar8;
+  char *str;
+  uint uVar6;
+  char *pcVar7;
   undefined1 auStack_458 [32];
   undefined8 local_438;
   undefined4 uStack_430;
@@ -816,75 +817,75 @@ char * __cdecl Scr_DisassembleArg(scrContext_t *param_1,OP_argType param_2,char 
   
   p_Var5 = Scr_DisPrint;
   local_28 = __security_cookie ^ (ulonglong)auStack_458;
-  uVar7 = 0;
+  uVar6 = 0;
   s_localVarScrName = 0;
-  pcVar8 = param_3;
-  local_438 = param_3;
-  switch(param_2) {
+  pcVar7 = pos;
+  local_438 = pos;
+  switch(arg) {
   case OP_ARG_INT:
-    pcVar8 = param_3 + 4;
+    pcVar7 = pos + 4;
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" %d");
     }
     break;
   case OP_ARG_PTR:
-    pcVar8 = param_3 + 8;
+    pcVar7 = pos + 8;
     if ((s_disassemblePrint) && ((*Scr_DisPrint)(" "), s_disassemblePrint != false)) {
       (*Scr_DisPrint)("0x%016llX");
     }
     break;
   case OP_ARG_BYTE:
-    pcVar8 = param_3 + 1;
+    pcVar7 = pos + 1;
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" %d");
     }
     break;
   case OP_ARG_STRING:
-    pcVar8 = param_3 + 4;
-    SL_ConvertToString(*(scr_string_t *)param_3);
+    pcVar7 = pos + 4;
+    SL_ConvertToString(*(scr_string_t *)pos);
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)(" \"%s\"");
     }
     break;
   case OP_ARG_USHORT:
-    pcVar8 = param_3 + 2;
+    pcVar7 = pos + 2;
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" %d");
     }
     break;
   case OP_ARG_FLOAT:
-    pcVar8 = param_3 + 4;
-    local_438 = (char *)CONCAT44((int)((ulonglong)param_3 >> 0x20),*(undefined4 *)param_3);
+    pcVar7 = pos + 4;
+    local_438 = (char *)CONCAT44((int)((ulonglong)pos >> 0x20),*(undefined4 *)pos);
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" %f");
     }
     break;
   case OP_ARG_VECTOR:
-    pcVar8 = param_3 + 0xc;
-    local_438 = *(char **)param_3;
-    uStack_430 = *(undefined4 *)(param_3 + 8);
+    pcVar7 = pos + 0xc;
+    local_438 = *(char **)pos;
+    uStack_430 = *(undefined4 *)(pos + 8);
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" [%f, %f, %f]");
     }
     break;
   case OP_ARG_CODEPOS:
-    iVar2 = *(int *)param_3;
-    pcVar8 = param_3 + 3;
+    iVar2 = *(int *)pos;
+    pcVar7 = pos + 3;
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" ");
-      uVar3 = (param_1->m_parserPub).functionCount;
+      uVar3 = (scrContext->m_parserPub).functionCount;
       if (uVar3 != 0) {
-        psVar4 = (param_1->m_parserPub).functionList;
+        psVar4 = (scrContext->m_parserPub).functionList;
         do {
-          if (psVar4[uVar7].codePosValue == param_3 + ((longlong)(iVar2 << 8) >> 8)) {
-            Core_strcpy(acStack_428,0x400,psVar4[uVar7].filenameExt);
+          if (psVar4[uVar6].codePosValue == pos + ((longlong)(iVar2 << 8) >> 8)) {
+            Core_strcpy(acStack_428,0x400,psVar4[uVar6].filenameExt);
             I_strcat(acStack_428,0x400,"::");
-            I_strcat(acStack_428,0x400,(param_1->m_parserPub).functionList[uVar7].name);
+            I_strcat(acStack_428,0x400,(scrContext->m_parserPub).functionList[uVar6].name);
             (*Scr_DisPrint)("%s");
-            return pcVar8;
+            return pcVar7;
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < uVar3);
+          uVar6 = uVar6 + 1;
+        } while (uVar6 < uVar3);
       }
       if (s_disassemblePrint != false) {
         (*Scr_DisPrint)("0x%016llX");
@@ -893,16 +894,16 @@ char * __cdecl Scr_DisassembleArg(scrContext_t *param_1,OP_argType param_2,char 
     break;
   case OP_ARG_NATIVE_CODEPOS:
     Scr_ReadNativeCodePos((char **)&local_438);
-    pcVar8 = local_438;
+    pcVar7 = local_438;
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)(" ");
       (*Scr_DisPrint)("%d");
-      pcVar8 = local_438;
+      pcVar7 = local_438;
     }
     break;
   case OP_ARG_LVC:
-    uVar1 = *(ushort *)param_3;
-    pcVar8 = param_3 + 2;
+    uVar1 = *(ushort *)pos;
+    pcVar7 = pos + 2;
     Scr_GetCanonicalDebugString((uint)uVar1);
     s_localVarScrName = (uint)uVar1;
     if (s_disassemblePrint != false) {
@@ -910,28 +911,27 @@ char * __cdecl Scr_DisassembleArg(scrContext_t *param_1,OP_argType param_2,char 
     }
     break;
   case OP_ARG_LVCP:
-    pcVar8 = param_3 + 1;
-    pcVar6 = va("lv%d");
-    s_localVarScrName = SL_GetCanonicalString(pcVar6);
+    pcVar7 = pos + 1;
+    str = va("lv%d");
+    s_localVarScrName = SL_GetCanonicalString(str);
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)(" lv%d");
     }
     break;
   case OP_ARG_LV:
-    pcVar8 = param_3 + 1;
+    pcVar7 = pos + 1;
     if ((s_disassemblePrint) && (!s_ignoreLocalVars)) {
-      Scr_GetCanonicalDebugString
-                ((&s_localUnusedVarCnt)[(int)(s_localVarCnt - (uint)(byte)*param_3)]);
+      Scr_GetCanonicalDebugString((&s_localUnusedVarCnt)[(int)(s_localVarCnt - (uint)(byte)*pos)]);
       (*p_Var5)(" %s %d");
     }
     break;
   case OP_ARG_BYTE_ARGC:
-    pcVar8 = param_3 + 1;
+    pcVar7 = pos + 1;
     if (s_disassemblePrint) {
       (*Scr_DisPrint)(" ( %d args )");
     }
   }
-  return pcVar8;
+  return pcVar7;
 }
 
 
@@ -948,17 +948,16 @@ char * __cdecl Scr_DisassembleArg(scrContext_t *param_1,OP_argType param_2,char 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_RemoveLocalVarsPrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_RemoveLocalVarsPrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   char *pcVar1;
   char *pcVar2;
   
-  Scr_PrintOpHeader(param_2,param_3);
-  pcVar2 = param_3 + 2;
+  Scr_PrintOpHeader(def,pos);
+  pcVar2 = pos + 2;
   if (s_ignoreLocalVars == false) {
-    s_localVarCnt = s_localVarCnt - (uint)(byte)param_3[1];
+    s_localVarCnt = s_localVarCnt - (uint)(byte)pos[1];
     if (s_localVarCnt < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x341,
@@ -991,26 +990,25 @@ Scr_RemoveLocalVarsPrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_DefaultOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_DefaultOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
-  char *pcVar1;
-  longlong lVar2;
+  char *pos_00;
+  longlong lVar1;
   
-  pcVar1 = param_3 + 1;
-  Scr_PrintOpHeader(param_2,param_3);
-  lVar2 = 0;
+  pos_00 = pos + 1;
+  Scr_PrintOpHeader(def,pos);
+  lVar1 = 0;
   do {
-    param_2 = (opcoodePrintDef_s *)param_2->args;
-    if (*(OP_argType *)param_2 == OP_ARG_NONE) break;
-    pcVar1 = Scr_DisassembleArg(param_1,*(OP_argType *)param_2,pcVar1);
-    lVar2 = lVar2 + 1;
-  } while (lVar2 < 5);
+    def = (opcoodePrintDef_s *)def->args;
+    if (*(OP_argType *)def == OP_ARG_NONE) break;
+    pos_00 = Scr_DisassembleArg(scrContext,*(OP_argType *)def,pos_00);
+    lVar1 = lVar1 + 1;
+  } while (lVar1 < 5);
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)("\n");
   }
-  return pcVar1;
+  return pos_00;
 }
 
 
@@ -1026,7 +1024,7 @@ Scr_DefaultOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_WaitOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_WaitOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   char *pcVar1;
@@ -1035,7 +1033,7 @@ char * __cdecl Scr_WaitOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *para
   if (s_activeFunctionInfo != (scrDebugFunctionInfo *)0x0) {
     s_activeFunctionInfo->callsWait = true;
   }
-  pcVar1 = Scr_DefaultOpcodePrint(param_1,param_2,param_3);
+  pcVar1 = Scr_DefaultOpcodePrint(scrContext,def,pos);
   return pcVar1;
 }
 
@@ -1053,8 +1051,7 @@ char * __cdecl Scr_WaitOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_ScrFuncOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_ScrFuncOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   uint uVar1;
@@ -1068,11 +1065,11 @@ Scr_ScrFuncOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *pa
   if (s_activeFunctionInfo != (scrDebugFunctionInfo *)0x0) {
     s_activeFunctionInfo->callsScrFunc = true;
     uVar6 = 0;
-    uVar1 = (param_1->m_parserPub).functionCount;
+    uVar1 = (scrContext->m_parserPub).functionCount;
     if (uVar1 != 0) {
-      psVar2 = (param_1->m_parserPub).functionList;
+      psVar2 = (scrContext->m_parserPub).functionList;
       do {
-        if (psVar2[uVar6].codePosValue == param_3 + ((longlong)(*(int *)param_3 << 8) >> 8)) {
+        if (psVar2[uVar6].codePosValue == pos + ((longlong)(*(int *)pos << 8) >> 8)) {
           if ((psVar2[uVar6].callsWait != false) || (psVar2[uVar6].callsFuncWithWait != false)) {
             s_threadDetectCount = s_threadDetectCount + 1;
             psVar3->callsFuncWithWait = true;
@@ -1087,7 +1084,7 @@ Scr_ScrFuncOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *pa
       } while (uVar5 < uVar1);
     }
   }
-  pcVar4 = Scr_DefaultOpcodePrint(param_1,param_2,param_3);
+  pcVar4 = Scr_DefaultOpcodePrint(scrContext,def,pos);
   return pcVar4;
 }
 
@@ -1108,22 +1105,22 @@ Scr_ScrFuncOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *pa
 
 char * __cdecl
 Scr_FormalParamsPrint_Internal
-          (scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3,OP_argType param_4)
+          (scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos,OP_argType argType)
 
 {
   byte bVar1;
   char *pcVar2;
   ulonglong uVar3;
-  char *pcVar4;
-  byte bVar5;
+  char *pos_00;
+  byte bVar4;
   
-  Scr_PrintOpHeader(param_2,param_3);
-  bVar1 = param_3[1];
-  bVar5 = 0;
-  pcVar4 = param_3 + 2;
+  Scr_PrintOpHeader(def,pos);
+  bVar1 = pos[1];
+  bVar4 = 0;
+  pos_00 = pos + 2;
   if (bVar1 != 0) {
     do {
-      pcVar4 = Scr_DisassembleArg(param_1,param_4,pcVar4);
+      pos_00 = Scr_DisassembleArg(scrContext,argType,pos_00);
       if (s_ignoreLocalVars == false) {
         if (0xff < s_localVarCnt) {
                     /* WARNING: Subroutine does not return */
@@ -1146,13 +1143,13 @@ Scr_FormalParamsPrint_Internal
         }
         (*Scr_DisPrint)(pcVar2);
       }
-      bVar5 = bVar5 + 1;
-    } while (bVar5 < bVar1);
+      bVar4 = bVar4 + 1;
+    } while (bVar4 < bVar1);
   }
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)("\n");
   }
-  return pcVar4;
+  return pos_00;
 }
 
 
@@ -1165,12 +1162,12 @@ Scr_FormalParamsPrint_Internal
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_FormalParamsPrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_FormalParamsPrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   char *pcVar1;
   
-  pcVar1 = Scr_FormalParamsPrint_Internal(param_1,param_2,param_3,OP_ARG_LVC);
+  pcVar1 = Scr_FormalParamsPrint_Internal(scrContext,def,pos,OP_ARG_LVC);
   return pcVar1;
 }
 
@@ -1185,12 +1182,12 @@ char * __cdecl Scr_FormalParamsPrint(scrContext_t *param_1,opcoodePrintDef_s *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 char * __cdecl
-Scr_FormalParamsPrint_Precompiled(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+Scr_FormalParamsPrint_Precompiled(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   char *pcVar1;
   
-  pcVar1 = Scr_FormalParamsPrint_Internal(param_1,param_2,param_3,OP_ARG_LVCP);
+  pcVar1 = Scr_FormalParamsPrint_Internal(scrContext,def,pos,OP_ARG_LVCP);
   return pcVar1;
 }
 
@@ -1207,25 +1204,24 @@ Scr_FormalParamsPrint_Precompiled(scrContext_t *param_1,opcoodePrintDef_s *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_BuiltinOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_BuiltinOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
-  int iVar1;
-  ushort *puVar2;
+  int line;
+  ushort *puVar1;
   
-  puVar2 = (ushort *)(param_3 + 1);
-  Scr_PrintOpHeader(param_2,param_3);
-  switch(param_2->opcode + -0x1d) {
+  puVar1 = (ushort *)(pos + 1);
+  Scr_PrintOpHeader(def,pos);
+  switch(def->opcode + -0x1d) {
   case 0:
   case 1:
   case 2:
   case 3:
   case 4:
   case 5:
-    builtin = *puVar2;
-    puVar2 = (ushort *)(param_3 + 3);
-    if (((uint)builtin < param_1->m_funcBegin) || (param_1->m_funcEnd <= (uint)builtin)) {
+    builtin = *puVar1;
+    puVar1 = (ushort *)(pos + 3);
+    if (((uint)builtin < scrContext->m_funcBegin) || (scrContext->m_funcEnd <= (uint)builtin)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",999,
                          ASSERT_TYPE_ASSERT,
@@ -1234,9 +1230,9 @@ Scr_BuiltinOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *pa
     }
     break;
   case 6:
-    builtin = *(ushort *)(param_3 + 2);
-    puVar2 = (ushort *)(param_3 + 4);
-    if (((uint)builtin < param_1->m_funcBegin) || (param_1->m_funcEnd <= (uint)builtin)) {
+    builtin = *(ushort *)(pos + 2);
+    puVar1 = (ushort *)(pos + 4);
+    if (((uint)builtin < scrContext->m_funcBegin) || (scrContext->m_funcEnd <= (uint)builtin)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x3f9,
                          ASSERT_TYPE_ASSERT,
@@ -1250,23 +1246,23 @@ Scr_BuiltinOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *pa
   case 100:
   case 0x65:
   case 0x66:
-    builtin = *puVar2;
-    puVar2 = (ushort *)(param_3 + 3);
-    if (((uint)builtin < param_1->m_methBegin) || (param_1->m_methEnd <= (uint)builtin)) {
-      iVar1 = 0x408;
+    builtin = *puVar1;
+    puVar1 = (ushort *)(pos + 3);
+    if (((uint)builtin < scrContext->m_methBegin) || (scrContext->m_methEnd <= (uint)builtin)) {
+      line = 0x408;
 LAB_14145bed1:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",iVar1,
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",line,
                          ASSERT_TYPE_ASSERT,
                          "(( scrContext.m_methBegin <= builtin ) && ( builtin < scrContext.m_methEnd ))"
                          ,"%s");
     }
     break;
   case 0x67:
-    builtin = *(ushort *)(param_3 + 2);
-    puVar2 = (ushort *)(param_3 + 4);
-    if (((uint)builtin < param_1->m_methBegin) || (param_1->m_methEnd <= (uint)builtin)) {
-      iVar1 = 0x416;
+    builtin = *(ushort *)(pos + 2);
+    puVar1 = (ushort *)(pos + 4);
+    if (((uint)builtin < scrContext->m_methBegin) || (scrContext->m_methEnd <= (uint)builtin)) {
+      line = 0x416;
       goto LAB_14145bed1;
     }
     break;
@@ -1275,12 +1271,12 @@ LAB_14145bed1:
       (*Scr_DisPrint)(" (%d args)\n");
     }
   case 0x17:
-    return param_3 + 2;
+    return pos + 2;
   }
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)(" %s (%d args)\n");
   }
-  return (char *)puVar2;
+  return (char *)puVar1;
 }
 
 
@@ -1300,68 +1296,68 @@ LAB_14145bed1:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_SwitchOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_SwitchOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   short *psVar1;
   int iVar2;
-  char *pcVar3;
-  short sVar4;
+  char *tgt;
+  short sVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   undefined1 auStackY_88 [32];
   char local_58 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  Scr_PrintOpHeader(param_2,param_3);
-  iVar2 = *(int *)(param_3 + 1);
+  Scr_PrintOpHeader(def,pos);
+  iVar2 = *(int *)(pos + 1);
   if (((s_disassemblePrint != false) &&
       ((*Scr_DisPrint)(" startcase @ "), s_disassemblePrint != false)) &&
      ((*Scr_DisPrint)("0x%016llX"), s_disassemblePrint != false)) {
     (*Scr_DisPrint)("\n");
   }
   if (s_calculateBlocks != false) {
-    Scr_AddBlockStart(param_3,CTX_JUMPSWITCH,param_3,false);
+    Scr_AddBlockStart(pos,CTX_JUMPSWITCH,pos,false);
   }
-  Scr_DisassembleLength(param_1,param_3 + 5,param_2->opcode,iVar2);
+  Scr_DisassembleLength(scrContext,pos + 5,def->opcode,iVar2);
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)("0x%016llX");
   }
-  psVar1 = (short *)((longlong)(param_3 + (longlong)iVar2 + 5) + 2);
-  sVar4 = *(short *)(param_3 + (longlong)iVar2 + 5);
+  psVar1 = (short *)((longlong)(pos + (longlong)iVar2 + 5) + 2);
+  sVar3 = *(short *)(pos + (longlong)iVar2 + 5);
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)("\tcaseCount %d\n");
   }
   do {
-    if (sVar4 == 0) {
+    if (sVar3 == 0) {
       return (char *)psVar1;
     }
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)("0x%016llX");
     }
-    pcVar3 = (char *)((longlong)psVar1 + ((longlong)(*(int *)(psVar1 + 2) << 8) >> 8) + 4);
+    tgt = (char *)((longlong)psVar1 + ((longlong)(*(int *)(psVar1 + 2) << 8) >> 8) + 4);
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)("\tcase %d: ");
       iVar2 = 0;
       local_58[0] = '\0';
       if (0 < s_lastJumpTarget) {
 LAB_14145c240:
-        if (s_jumpTargets[iVar2].target != pcVar3) break;
+        if (s_jumpTargets[iVar2].target != tgt) break;
         if (iVar2 < 0x1a) {
-          lVar5 = 1;
+          lVar4 = 1;
         }
         else {
-          lVar5 = (ulonglong)(0x2a3 < iVar2) + 2;
+          lVar4 = (ulonglong)(0x2a3 < iVar2) + 2;
         }
-        lVar6 = 0;
+        lVar5 = 0;
         do {
-          local_58[lVar6] = (char)iVar2 + (char)(iVar2 / 0x1a) * -0x1a + 'A';
-          lVar6 = lVar6 + 1;
+          local_58[lVar5] = (char)iVar2 + (char)(iVar2 / 0x1a) * -0x1a + 'A';
+          lVar5 = lVar5 + 1;
           iVar2 = iVar2 / 0x1a;
-        } while (lVar6 < lVar5);
-        (local_58 + lVar5)[0] = ':';
-        (local_58 + lVar5)[1] = '\0';
+        } while (lVar5 < lVar4);
+        (local_58 + lVar4)[0] = ':';
+        (local_58 + lVar4)[1] = '\0';
         goto LAB_14145c285;
       }
 LAB_14145c259:
@@ -1374,12 +1370,12 @@ LAB_14145c285:
       (*Scr_DisPrint)("\tjump %s\n");
     }
     if (s_gatherJumps != false) {
-      Scr_AddJumpTarget(pcVar3);
+      Scr_AddJumpTarget(tgt);
     }
     if (s_calculateBlocks != false) {
-      Scr_AddBlockStart(pcVar3,CTX_JUMPSWITCHTGT,param_3,false);
+      Scr_AddBlockStart(tgt,CTX_JUMPSWITCHTGT,pos,false);
     }
-    sVar4 = sVar4 + -1;
+    sVar3 = sVar3 + -1;
     psVar1 = (short *)((longlong)psVar1 + 7);
   } while( true );
   iVar2 = iVar2 + 1;
@@ -1398,14 +1394,13 @@ LAB_14145c285:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_EndSwitchOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_EndSwitchOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   char *pcVar1;
   
   s_handlingSwitch = true;
-  pcVar1 = Scr_DefaultOpcodePrint(param_1,param_2,param_3);
+  pcVar1 = Scr_DefaultOpcodePrint(scrContext,def,pos);
   return pcVar1;
 }
 
@@ -1421,22 +1416,22 @@ Scr_EndSwitchOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_ProfPrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_ProfPrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   char cVar1;
   char *pcVar2;
   
-  Scr_PrintOpHeader(param_2,param_3);
-  cVar1 = param_3[1];
-  pcVar2 = param_3 + 2;
+  Scr_PrintOpHeader(def,pos);
+  cVar1 = pos[1];
+  pcVar2 = pos + 2;
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)(" level=%d");
   }
-  if ((cVar1 == '\x01') && (pcVar2 = param_3 + 3, s_disassemblePrint != false)) {
+  if ((cVar1 == '\x01') && (pcVar2 = pos + 3, s_disassemblePrint != false)) {
     (*Scr_DisPrint)(" iPI=%d");
   }
-  if (param_2->opcode == 0xa0) {
+  if (def->opcode == 0xa0) {
     pcVar2 = pcVar2 + 4;
     if (s_disassemblePrint == false) {
       return pcVar2;
@@ -1468,36 +1463,36 @@ char * __cdecl Scr_ProfPrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,ch
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_JumpOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_JumpOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
-  char *pcVar1;
-  int iVar2;
-  bool bVar3;
+  char *tgt;
+  int iVar1;
+  bool mustBeReferenced;
   undefined1 auStackY_68 [32];
   char local_38 [16];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  iVar2 = *(int *)(param_3 + 1);
-  Scr_PrintOpHeader(param_2,param_3);
-  pcVar1 = param_3 + (longlong)iVar2 + 5;
-  if (s_jumpAddr < pcVar1) {
-    s_jumpAddr = pcVar1;
+  iVar1 = *(int *)(pos + 1);
+  Scr_PrintOpHeader(def,pos);
+  tgt = pos + (longlong)iVar1 + 5;
+  if (s_jumpAddr < tgt) {
+    s_jumpAddr = tgt;
   }
   if (s_disassemblePrint == false) {
     if (s_gatherJumps != false) {
-      Scr_AddJumpTarget(pcVar1);
+      Scr_AddJumpTarget(tgt);
     }
-    if ((s_calculateBlocks != false) && (0 < iVar2)) {
+    if ((s_calculateBlocks != false) && (0 < iVar1)) {
       if ((s_prevOpcode == 0x2f) || ((s_prevOpcode == 0x3b || (s_prevOpcode == 0x94)))) {
-        bVar3 = true;
+        mustBeReferenced = true;
       }
       else {
-        bVar3 = false;
+        mustBeReferenced = false;
       }
-      Scr_AddBlockStart(param_3,CTX_JUMP,param_3,bVar3);
-      Scr_AddBlockStart(pcVar1,CTX_JUMPTGT,param_3,false);
+      Scr_AddBlockStart(pos,CTX_JUMP,pos,mustBeReferenced);
+      Scr_AddBlockStart(tgt,CTX_JUMPTGT,pos,false);
     }
   }
   else {
@@ -1505,15 +1500,15 @@ char * __cdecl Scr_JumpOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *para
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)("0x%016llX");
     }
-    iVar2 = Scr_CheckJumpLabel(param_3 + (longlong)iVar2 + 5,local_38);
-    if ((iVar2 < 1) && (s_lastJumpTarget != 0)) {
+    iVar1 = Scr_CheckJumpLabel(pos + (longlong)iVar1 + 5,local_38);
+    if ((iVar1 < 1) && (s_lastJumpTarget != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x4b5,
                          ASSERT_TYPE_ASSERT,"(jmp > 0 || s_lastJumpTarget == 0)","%s");
     }
     (*Scr_DisPrint)("\t%s\n");
   }
-  return param_3 + 5;
+  return pos + 5;
 }
 
 
@@ -1534,29 +1529,28 @@ char * __cdecl Scr_JumpOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_JumpTestOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_JumpTestOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
-  char *pcVar1;
-  ushort uVar2;
-  int iVar3;
+  char *tgt;
+  ushort uVar1;
+  int iVar2;
   undefined1 auStackY_68 [32];
   char local_38 [16];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  iVar3 = param_2->opcode;
-  uVar2 = *(ushort *)(param_3 + 1);
-  Scr_PrintOpHeader(param_2,param_3);
-  if (iVar3 == 0x1b) {
+  iVar2 = def->opcode;
+  uVar1 = *(ushort *)(pos + 1);
+  Scr_PrintOpHeader(def,pos);
+  if (iVar2 == 0x1b) {
     if (s_disassemblePrint == false) {
       if (s_gatherJumps != false) {
-        Scr_AddJumpTarget(param_3 + (3 - (ulonglong)uVar2));
+        Scr_AddJumpTarget(pos + (3 - (ulonglong)uVar1));
       }
       if (s_calculateBlocks != false) {
-        Scr_AddBlockStart(param_3 + (3 - (ulonglong)uVar2),CTX_JUMPBACKTGT,param_3,false);
-        Scr_AddBlockStart(param_3 + 3,CTX_JUMPBACK,param_3,false);
+        Scr_AddBlockStart(pos + (3 - (ulonglong)uVar1),CTX_JUMPBACKTGT,pos,false);
+        Scr_AddBlockStart(pos + 3,CTX_JUMPBACK,pos,false);
       }
     }
     else {
@@ -1564,8 +1558,8 @@ Scr_JumpTestOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *p
       if (s_disassemblePrint != false) {
         (*Scr_DisPrint)("0x%016llX");
       }
-      iVar3 = Scr_CheckJumpLabel(param_3 + (3 - (ulonglong)uVar2),local_38);
-      if ((iVar3 < 1) && (s_lastJumpTarget != 0)) {
+      iVar2 = Scr_CheckJumpLabel(pos + (3 - (ulonglong)uVar1),local_38);
+      if ((iVar2 < 1) && (s_lastJumpTarget != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",
                            0x502,ASSERT_TYPE_ASSERT,"(jmp > 0 || s_lastJumpTarget == 0)","%s");
@@ -1574,17 +1568,17 @@ Scr_JumpTestOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *p
     }
   }
   else {
-    pcVar1 = param_3 + (ulonglong)uVar2 + 3;
-    if (s_jumpAddr < pcVar1) {
-      s_jumpAddr = pcVar1;
+    tgt = pos + (ulonglong)uVar1 + 3;
+    if (s_jumpAddr < tgt) {
+      s_jumpAddr = tgt;
     }
     if (s_disassemblePrint == false) {
       if (s_gatherJumps != false) {
-        Scr_AddJumpTarget(pcVar1);
+        Scr_AddJumpTarget(tgt);
       }
-      if ((s_calculateBlocks != false) && (uVar2 != 0)) {
-        Scr_AddBlockStart(param_3 + 3,CTX_JUMPIF,param_3,false);
-        Scr_AddBlockStart(pcVar1,CTX_JUMPIFTGT,param_3,false);
+      if ((s_calculateBlocks != false) && (uVar1 != 0)) {
+        Scr_AddBlockStart(pos + 3,CTX_JUMPIF,pos,false);
+        Scr_AddBlockStart(tgt,CTX_JUMPIFTGT,pos,false);
       }
     }
     else {
@@ -1592,8 +1586,8 @@ Scr_JumpTestOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *p
       if (s_disassemblePrint != false) {
         (*Scr_DisPrint)("0x%016llX");
       }
-      iVar3 = Scr_CheckJumpLabel(param_3 + (ulonglong)uVar2 + 3,local_38);
-      if ((iVar3 < 1) && (s_lastJumpTarget != 0)) {
+      iVar2 = Scr_CheckJumpLabel(pos + (ulonglong)uVar1 + 3,local_38);
+      if ((iVar2 < 1) && (s_lastJumpTarget != 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",
                            0x4e2,ASSERT_TYPE_ASSERT,"(jmp > 0 || s_lastJumpTarget == 0)","%s");
@@ -1601,7 +1595,7 @@ Scr_JumpTestOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *p
       (*Scr_DisPrint)("\t%s\n");
     }
   }
-  return param_3 + 3;
+  return pos + 3;
 }
 
 
@@ -1617,27 +1611,27 @@ Scr_JumpTestOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 char * __cdecl
-Scr_EvalVariableOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+Scr_EvalVariableOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   _func___cdecl_void_char_ptr *p_Var1;
   
-  Scr_PrintOpHeader(param_2,param_3);
+  Scr_PrintOpHeader(def,pos);
   p_Var1 = Scr_DisPrint;
   if (s_disassemblePrint != false) {
-    Scr_GetCanonicalDebugString(*(uint *)(param_3 + 1));
+    Scr_GetCanonicalDebugString(*(uint *)(pos + 1));
     (*p_Var1)(" \"%s\"\n");
   }
-  return param_3 + 5;
+  return pos + 5;
 }
 
 
 // 141462220  Scr_TestEvalVariable  (script/scr_disassembler.cpp:1319)
 
-bool __cdecl Scr_TestEvalVariable(int param_1)
+bool __cdecl Scr_TestEvalVariable(int opcode)
 
 {
-  switch(param_1) {
+  switch(opcode) {
   case 0x2e:
   case 0x3e:
   case 0x3f:
@@ -1674,57 +1668,56 @@ bool __cdecl Scr_TestEvalVariable(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl
-Scr_LocalVarOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+char * __cdecl Scr_LocalVarOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   byte bVar1;
-  int iVar2;
-  ushort uVar3;
-  _func___cdecl_void_char_ptr *p_Var4;
-  bool bVar5;
-  bool *pbVar6;
-  ushort *puVar7;
-  int iVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  uint *puVar11;
-  char *pcVar12;
+  int opcode;
+  ushort uVar2;
+  _func___cdecl_void_char_ptr *p_Var3;
+  bool bVar4;
+  bool *pbVar5;
+  ushort *puVar6;
+  int iVar7;
+  ulonglong uVar8;
+  longlong lVar9;
+  uint *puVar10;
+  char *pcVar11;
   
-  puVar7 = (ushort *)(param_3 + 1);
-  Scr_PrintOpHeader(param_2,param_3);
-  p_Var4 = Scr_DisPrint;
-  switch(param_2->opcode) {
+  puVar6 = (ushort *)(pos + 1);
+  Scr_PrintOpHeader(def,pos);
+  p_Var3 = Scr_DisPrint;
+  switch(def->opcode) {
   case 1:
   case 0x44:
   case 0x47:
   case 99:
   case 0x71:
   case 0x8e:
-    uVar3 = *puVar7;
-    puVar7 = (ushort *)(param_3 + 2);
+    uVar2 = *puVar6;
+    puVar6 = (ushort *)(pos + 2);
     if (s_ignoreLocalVars != false) goto LAB_14145ce38;
-    if ((int)((s_localVarCnt - (uint)(byte)uVar3) + -1) < 0) {
+    if ((int)((s_localVarCnt - (uint)(byte)uVar2) + -1) < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x599,
                          ASSERT_TYPE_ASSERT,"(( s_localVarCnt - idx - 1 ) >= 0)","%s");
     }
-    iVar8 = (s_localVarCnt - (uint)(byte)uVar3) + -1;
-    if (iVar8 < 0) {
-      iVar8 = 0x59b;
+    iVar7 = (s_localVarCnt - (uint)(byte)uVar2) + -1;
+    if (iVar7 < 0) {
+      iVar7 = 0x59b;
 LAB_14145ccc3:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",iVar8,
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",iVar7,
                          ASSERT_TYPE_ASSERT,"(idx >= 0)","%s");
     }
     break;
   default:
-    iVar8 = 0x5bc;
-    pcVar12 = "(0)";
+    iVar7 = 0x5bc;
+    pcVar11 = "(0)";
     goto LAB_14145ce13;
   case 3:
-    bVar1 = (byte)*puVar7;
-    uVar9 = (ulonglong)bVar1;
+    bVar1 = (byte)*puVar6;
+    uVar8 = (ulonglong)bVar1;
     if (s_ignoreLocalVars == false) {
       s_localVarCnt = s_localVarCnt - (uint)bVar1;
       if (s_localVarCnt < 0) {
@@ -1733,33 +1726,33 @@ LAB_14145ccc3:
                            0x5ab,ASSERT_TYPE_ASSERT,"(s_localVarCnt >= 0)","%s");
       }
       if (bVar1 != 0) {
-        pbVar6 = s_localVarUsed + s_localVarCnt;
-        puVar11 = s_localVarScrNames + s_localVarCnt;
+        pbVar5 = s_localVarUsed + s_localVarCnt;
+        puVar10 = s_localVarScrNames + s_localVarCnt;
         do {
-          if (*pbVar6 == false) {
-            lVar10 = (longlong)s_localUnusedVarCnt;
+          if (*pbVar5 == false) {
+            lVar9 = (longlong)s_localUnusedVarCnt;
             s_localUnusedVarCnt = s_localUnusedVarCnt + 1;
-            s_localUnusedVarScrNames[lVar10] = *puVar11;
+            s_localUnusedVarScrNames[lVar9] = *puVar10;
           }
-          pbVar6 = pbVar6 + 1;
-          puVar11 = puVar11 + 1;
-          uVar9 = uVar9 - 1;
-        } while (uVar9 != 0);
+          pbVar5 = pbVar5 + 1;
+          puVar10 = puVar10 + 1;
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
       }
     }
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)(" %d\n");
     }
-    return param_3 + 2;
+    return pos + 2;
   case 0x11:
   case 0x24:
   case 0x2e:
   case 0x3e:
   case 0x8f:
     if (s_ignoreLocalVars != false) goto LAB_14145ce38;
-    iVar8 = s_localVarCnt + -1;
-    if (iVar8 < 0) {
-      iVar8 = 0x571;
+    iVar7 = s_localVarCnt + -1;
+    if (iVar7 < 0) {
+      iVar7 = 0x571;
       goto LAB_14145ccc3;
     }
     break;
@@ -1767,14 +1760,14 @@ LAB_14145ccc3:
   case 0x45:
   case 0x52:
   case 0x5b:
-    uVar3 = *puVar7;
+    uVar2 = *puVar6;
     s_localVarScrName = 0;
-    Scr_GetCanonicalDebugString((uint)uVar3);
-    s_localVarScrName = (uint)uVar3;
+    Scr_GetCanonicalDebugString((uint)uVar2);
+    s_localVarScrName = (uint)uVar2;
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)(" %s");
     }
-    puVar7 = (ushort *)(param_3 + 3);
+    puVar6 = (ushort *)(pos + 3);
     goto LAB_14145cb21;
   case 0x3f:
   case 0x40:
@@ -1782,77 +1775,77 @@ LAB_14145ccc3:
   case 0x42:
   case 0x43:
     if (s_ignoreLocalVars == false) {
-      iVar8 = (s_localVarCnt - param_2->opcode) + 0x3d;
-      if (iVar8 < 0) {
+      iVar7 = (s_localVarCnt - def->opcode) + 0x3d;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",
                            0x586,ASSERT_TYPE_ASSERT,"(idx >= 0)","%s");
       }
       if (s_disassemblePrint != false) {
-        Scr_GetCanonicalDebugString(s_localVarScrNames[iVar8]);
-        (*p_Var4)(" %s");
+        Scr_GetCanonicalDebugString(s_localVarScrNames[iVar7]);
+        (*p_Var3)(" %s");
       }
-      s_localVarUsed[iVar8] = true;
+      s_localVarUsed[iVar7] = true;
     }
     goto LAB_14145ce38;
   case 0xb9:
   case 0xba:
   case 0xbb:
   case 0xbc:
-    puVar7 = (ushort *)(param_3 + 2);
+    puVar6 = (ushort *)(pos + 2);
     s_localVarScrName = 0;
-    pcVar12 = va("lv%d");
-    s_localVarScrName = SL_GetCanonicalString(pcVar12);
+    pcVar11 = va("lv%d");
+    s_localVarScrName = SL_GetCanonicalString(pcVar11);
     if (s_disassemblePrint != false) {
       (*Scr_DisPrint)(" lv%d");
     }
 LAB_14145cb21:
-    iVar8 = s_localVarCnt;
+    iVar7 = s_localVarCnt;
     if (s_ignoreLocalVars == false) {
-      uVar9 = (ulonglong)s_localVarCnt;
-      if (0xff < uVar9) {
+      uVar8 = (ulonglong)s_localVarCnt;
+      if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      iVar2 = param_2->opcode;
-      s_localVarUsed[uVar9] = false;
-      bVar5 = Scr_TestEvalVariable(iVar2);
-      if (bVar5) {
-        s_localVarUsed[uVar9] = true;
+      opcode = def->opcode;
+      s_localVarUsed[uVar8] = false;
+      bVar4 = Scr_TestEvalVariable(opcode);
+      if (bVar4) {
+        s_localVarUsed[uVar8] = true;
       }
-      s_localVarScrNames[uVar9] = s_localVarScrName;
-      s_localVarCnt = iVar8 + 1;
+      s_localVarScrNames[uVar8] = s_localVarScrName;
+      s_localVarCnt = iVar7 + 1;
       if (0xff < s_localVarCnt) {
-        iVar8 = 0x562;
-        pcVar12 = "(s_localVarCnt < 256)";
+        iVar7 = 0x562;
+        pcVar11 = "(s_localVarCnt < 256)";
 LAB_14145ce13:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",
-                           iVar8,ASSERT_TYPE_ASSERT,pcVar12,"%s");
+                           iVar7,ASSERT_TYPE_ASSERT,pcVar11,"%s");
       }
     }
     goto LAB_14145ce38;
   }
-  lVar10 = (longlong)iVar8;
-  bVar5 = Scr_TestEvalVariable(param_2->opcode);
-  if (bVar5) {
-    s_localVarUsed[lVar10] = true;
+  lVar9 = (longlong)iVar7;
+  bVar4 = Scr_TestEvalVariable(def->opcode);
+  if (bVar4) {
+    s_localVarUsed[lVar9] = true;
   }
-  p_Var4 = Scr_DisPrint;
+  p_Var3 = Scr_DisPrint;
   if (s_disassemblePrint == false) {
-    return (char *)puVar7;
+    return (char *)puVar6;
   }
-  Scr_GetCanonicalDebugString(s_localVarScrNames[lVar10]);
-  (*p_Var4)(" %s");
+  Scr_GetCanonicalDebugString(s_localVarScrNames[lVar9]);
+  (*p_Var3)(" %s");
 LAB_14145ce38:
   if (s_disassemblePrint != false) {
-    pcVar12 = " lv%d\n";
+    pcVar11 = " lv%d\n";
     if (s_ignoreLocalVars != false) {
-      pcVar12 = " stack-%d\n";
+      pcVar11 = " stack-%d\n";
     }
-    (*Scr_DisPrint)(pcVar12);
+    (*Scr_DisPrint)(pcVar11);
   }
-  return (char *)puVar7;
+  return (char *)puVar6;
 }
 
 
@@ -1865,7 +1858,7 @@ LAB_14145ce38:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FindScriptFunction(scrContext_t *param_1,char *param_2,char *param_3,uint param_4)
+void __cdecl Scr_FindScriptFunction(scrContext_t *scrContext,char *pos,char *buf,uint bufSize)
 
 {
   uint uVar1;
@@ -1876,19 +1869,19 @@ void __cdecl Scr_FindScriptFunction(scrContext_t *param_1,char *param_2,char *pa
   uint uVar6;
   ulonglong uVar7;
   
-  if ((param_1->m_varPub).developer != false) {
-    uVar1 = (param_1->m_parserPub).sourceBufferLookupLen;
+  if ((scrContext->m_varPub).developer != false) {
+    uVar1 = (scrContext->m_parserPub).sourceBufferLookupLen;
     uVar7 = 0;
     if (uVar1 != 0) {
-      pSVar2 = (param_1->m_parserPub).sourceBufferLookup;
+      pSVar2 = (scrContext->m_parserPub).sourceBufferLookup;
       do {
         uVar5 = 0;
         uVar6 = pSVar2[uVar7].functionLookupLen;
         if (uVar6 != 0) {
           do {
             pSVar3 = pSVar2[uVar7].functionLookupStatic + uVar5;
-            if ((pSVar3->codePos <= param_2) && (param_2 <= pSVar3->codePosEnd)) {
-              Com_sprintf(param_3,(ulonglong)param_4,"%s::%s");
+            if ((pSVar3->codePos <= pos) && (pos <= pSVar3->codePosEnd)) {
+              Com_sprintf(buf,(ulonglong)bufSize,"%s::%s");
               return;
             }
             uVar4 = (int)uVar5 + 1;
@@ -1900,7 +1893,7 @@ void __cdecl Scr_FindScriptFunction(scrContext_t *param_1,char *param_2,char *pa
       } while (uVar6 < uVar1);
     }
   }
-  Com_sprintf(param_3,(ulonglong)param_4,"0x%016llX");
+  Com_sprintf(buf,(ulonglong)bufSize,"0x%016llX");
   return;
 }
 
@@ -1923,7 +1916,7 @@ void __cdecl Scr_FindScriptFunction(scrContext_t *param_1,char *param_2,char *pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 char * __cdecl
-Scr_ScriptFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+Scr_ScriptFunctionOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
   int iVar1;
@@ -1937,17 +1930,17 @@ Scr_ScriptFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,c
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  Scr_PrintOpHeader(param_2,param_3);
+  Scr_PrintOpHeader(def,pos);
   psVar4 = s_activeFunctionInfo;
-  iVar1 = *(int *)(param_3 + 1);
+  iVar1 = *(int *)(pos + 1);
   if (s_activeFunctionInfo != (scrDebugFunctionInfo *)0x0) {
     s_activeFunctionInfo->callsScrFunc = true;
     uVar6 = 0;
-    uVar2 = (param_1->m_parserPub).functionCount;
+    uVar2 = (scrContext->m_parserPub).functionCount;
     if (uVar2 != 0) {
-      psVar3 = (param_1->m_parserPub).functionList;
+      psVar3 = (scrContext->m_parserPub).functionList;
       do {
-        if (psVar3[uVar6].codePosValue == param_3 + ((longlong)(iVar1 << 8) >> 8) + 1) {
+        if (psVar3[uVar6].codePosValue == pos + ((longlong)(iVar1 << 8) >> 8) + 1) {
           if ((psVar3[uVar6].callsWait != false) || (psVar3[uVar6].callsFuncWithWait != false)) {
             s_threadDetectCount = s_threadDetectCount + 1;
             psVar4->callsFuncWithWait = true;
@@ -1963,10 +1956,10 @@ Scr_ScriptFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,c
     }
   }
   if (s_disassemblePrint != false) {
-    Scr_FindScriptFunction(param_1,param_3 + ((longlong)(iVar1 << 8) >> 8) + 1,local_418,0x400);
+    Scr_FindScriptFunction(scrContext,pos + ((longlong)(iVar1 << 8) >> 8) + 1,local_418,0x400);
     (*Scr_DisPrint)(" %s\n");
   }
-  return param_3 + 4;
+  return pos + 4;
 }
 
 
@@ -1982,11 +1975,11 @@ Scr_ScriptFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,c
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 char * __cdecl
-Scr_ScriptNativeFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *param_2,char *param_3)
+Scr_ScriptNativeFunctionOpcodePrint(scrContext_t *scrContext,opcoodePrintDef_s *def,char *pos)
 
 {
-  Scr_PrintOpHeader(param_2,param_3);
-  if (param_3[3] != '\0') {
+  Scr_PrintOpHeader(def,pos);
+  if (pos[3] != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_bytecode_util.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( *codePos == 0 )","%s");
@@ -1994,7 +1987,7 @@ Scr_ScriptNativeFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *par
   if (s_disassemblePrint != false) {
     (*Scr_DisPrint)(" %d\n");
   }
-  return param_3 + 4;
+  return pos + 4;
 }
 
 
@@ -2017,17 +2010,17 @@ Scr_ScriptNativeFunctionOpcodePrint(scrContext_t *param_1,opcoodePrintDef_s *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_DisassembleLength(scrContext_t *param_1,char *param_2,int param_3,int param_4)
+char * __cdecl Scr_DisassembleLength(scrContext_t *scrContext,char *pos,int prevOpcode,int len)
 
 {
   byte bVar1;
   int iVar2;
-  ScriptCodePos SVar3;
-  uint uVar4;
-  opcoodePrintDef_s *poVar5;
-  ulonglong uVar6;
-  int iVar7;
-  byte *pbVar8;
+  ScriptCodePos codePos;
+  uint index;
+  opcoodePrintDef_s *poVar3;
+  ulonglong uVar4;
+  int iVar5;
+  byte *pbVar6;
   undefined1 auStackY_4a8 [32];
   uint local_458 [2];
   scrContext_t *local_450;
@@ -2035,75 +2028,76 @@ char * __cdecl Scr_DisassembleLength(scrContext_t *param_1,char *param_2,int par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  uVar6 = (ulonglong)(uint)param_3;
-  pbVar8 = (byte *)0x0;
-  if (0 < param_4) {
-    pbVar8 = (byte *)(param_2 + param_4);
+  uVar4 = (ulonglong)(uint)prevOpcode;
+  pbVar6 = (byte *)0x0;
+  if (0 < len) {
+    pbVar6 = (byte *)(pos + len);
   }
-  local_458[0] = param_4;
-  local_450 = param_1;
+  local_458[0] = len;
+  local_450 = scrContext;
   if (!s_opcodePrintListInitialized) {
-    iVar7 = 0;
-    poVar5 = s_opcodePrintList;
+    iVar5 = 0;
+    poVar3 = s_opcodePrintList;
     do {
-      if (poVar5->opcode != iVar7) {
+      if (poVar3->opcode != iVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",
                            0x707,ASSERT_TYPE_ASSERT,
                            "( s_opcodePrintList[opcodeIndex].opcode == opcodeIndex )","%s");
       }
-      iVar7 = iVar7 + 1;
-      poVar5 = poVar5 + 1;
-    } while ((longlong)poVar5 < 0x147ef3f90);
+      iVar5 = iVar5 + 1;
+      poVar3 = poVar3 + 1;
+    } while ((longlong)poVar3 < 0x147ef3f90);
     s_opcodePrintListInitialized = true;
   }
-  uVar4 = 0;
-  s_prevOpcode = param_3;
+  index = 0;
+  s_prevOpcode = prevOpcode;
   while( true ) {
-    iVar7 = s_prevLine;
-    if ((s_disassemblePrint == false) || ((param_1->m_varPub).developer == false)) {
+    iVar5 = s_prevLine;
+    if ((s_disassemblePrint == false) || ((scrContext->m_varPub).developer == false)) {
       iVar2 = -1;
     }
     else {
-      local_458[0] = uVar4;
-      SVar3 = ScriptCodePos::CreateScriptPos(param_2 + 1);
+      local_458[0] = index;
+      codePos = ScriptCodePos::CreateScriptPos(pos + 1);
       iVar2 = Scr_PrintPrevCodePosToBufferWOptions
-                        (param_1,local_448,0x400,(int *)local_458,SVar3,uVar4,false,true,false);
-      if (iVar2 != iVar7) {
+                        (scrContext,local_448,0x400,(int *)local_458,codePos,index,false,true,false)
+      ;
+      if (iVar2 != iVar5) {
         (*Scr_DisPrint)("%s");
       }
     }
     s_prevLine = iVar2;
     if (s_ignoreLocalVars == false) {
-      Scr_CheckContextChange(param_2);
+      Scr_CheckContextChange(pos);
     }
-    s_prevOpcode = (int)uVar6;
-    bVar1 = *param_2;
-    uVar6 = (ulonglong)bVar1;
+    s_prevOpcode = (int)uVar4;
+    bVar1 = *pos;
+    uVar4 = (ulonglong)bVar1;
     if (0xbd < bVar1) break;
     if (bVar1 != 0x94) {
       s_handlingSwitch = false;
     }
-    if (s_opcodePrintList[uVar6].opcode != (uint)bVar1) {
+    if (s_opcodePrintList[uVar4].opcode != (uint)bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_disassembler.cpp",0x74f,
                          ASSERT_TYPE_ASSERT,"(def->opcode == opcode)","%s");
     }
-    param_2 = (*s_opcodePrintList[uVar6].printopcode)(param_1,s_opcodePrintList + uVar6,param_2);
-    if ((byte *)param_2 == (byte *)0x0) {
+    pos = (*s_opcodePrintList[uVar4].printopcode)(scrContext,s_opcodePrintList + uVar4,pos);
+    if ((byte *)pos == (byte *)0x0) {
       return (char *)0x0;
     }
-    if (param_4 == 0) {
-      uVar4 = param_4;
-      if ((bVar1 == 0x3b) && (s_jumpAddr < param_2)) {
-        return param_2;
+    if (len == 0) {
+      index = len;
+      if ((bVar1 == 0x3b) && (s_jumpAddr < pos)) {
+        return pos;
       }
     }
     else {
-      if (pbVar8 <= param_2) {
-        return param_2;
+      if (pbVar6 <= pos) {
+        return pos;
       }
-      uVar4 = 0;
+      index = 0;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -2140,7 +2134,7 @@ char * __cdecl Scr_DisassembleLength(scrContext_t *param_1,char *param_2,int par
 
 char * __cdecl
 Scr_DisassembleWOptions
-          (scrContext_t *param_1,char *param_2,bool param_3,scrDebugFunctionInfo *param_4)
+          (scrContext_t *scrContext,char *pos,bool dPrint,scrDebugFunctionInfo *activeFunctionInfo)
 
 {
   char *pcVar1;
@@ -2171,11 +2165,11 @@ Scr_DisassembleWOptions
   s_activeFunctionInfo = (scrDebugFunctionInfo *)0x0;
   InitBlockNodes();
   s_prevLine = -1;
-  if (param_2 != (char *)0x0) {
+  if (pos != (char *)0x0) {
     s_localVarCnt = 0;
     s_localUnusedVarCnt = 0;
     s_jumpAddr = (char *)0x0;
-    Scr_DisassembleLength(param_1,param_2,-1,0);
+    Scr_DisassembleLength(scrContext,pos,-1,0);
     iVar2 = s_lastJumpTarget;
   }
   std::_Sort_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
@@ -2185,13 +2179,13 @@ Scr_DisassembleWOptions
   s_ignoreLocalVars = false;
   s_gatherJumps = false;
   s_prevLine = -1;
-  s_disassemblePrint = param_3;
-  s_activeFunctionInfo = param_4;
-  if (param_2 != (char *)0x0) {
+  s_disassemblePrint = dPrint;
+  s_activeFunctionInfo = activeFunctionInfo;
+  if (pos != (char *)0x0) {
     s_localVarCnt = 0;
     s_localUnusedVarCnt = 0;
     s_jumpAddr = (char *)0x0;
-    pcVar1 = Scr_DisassembleLength(param_1,param_2,-1,0);
+    pcVar1 = Scr_DisassembleLength(scrContext,pos,-1,0);
   }
   s_localVarContexts = (LocalVars_t *)0x0;
   s_actionBlocks = (actionBlock_t *)0x0;
@@ -2214,12 +2208,12 @@ Scr_DisassembleWOptions
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_Disassemble(scrContext_t *param_1,char *param_2)
+char * __cdecl Scr_Disassemble(scrContext_t *scrContext,char *pos)
 
 {
   char *pcVar1;
   
-  pcVar1 = Scr_DisassembleWOptions(param_1,param_2,true,(scrDebugFunctionInfo *)0x0);
+  pcVar1 = Scr_DisassembleWOptions(scrContext,pos,true,(scrDebugFunctionInfo *)0x0);
   return pcVar1;
 }
 
@@ -2235,7 +2229,7 @@ char * __cdecl Scr_Disassemble(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DisassembleAddress(scrContext_t *param_1,char *param_2)
+void __cdecl Scr_DisassembleAddress(scrContext_t *scrContext,char *codePos)
 
 {
   undefined1 auStack_438 [32];
@@ -2243,9 +2237,9 @@ void __cdecl Scr_DisassembleAddress(scrContext_t *param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  Scr_FindScriptFunction(param_1,param_2,local_418,0x400);
+  Scr_FindScriptFunction(scrContext,codePos,local_418,0x400);
   Com_Printf(0x17,"Disassemble from address within %s\n");
-  Scr_DisassembleWOptions(param_1,param_2,true,(scrDebugFunctionInfo *)0x0);
+  Scr_DisassembleWOptions(scrContext,codePos,true,(scrDebugFunctionInfo *)0x0);
   return;
 }
 
@@ -2259,7 +2253,7 @@ void __cdecl Scr_DisassembleAddress(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DisassembleFunction(scrContext_t *param_1,char *param_2,char *param_3)
+void __cdecl Scr_DisassembleFunction(scrContext_t *scrContext,char *filename,char *funcname)
 
 {
   byte bVar1;
@@ -2272,15 +2266,15 @@ void __cdecl Scr_DisassembleFunction(scrContext_t *param_1,char *param_2,char *p
   longlong lVar8;
   
   uVar6 = 0;
-  if ((param_1->m_parserPub).functionCount == 0) {
+  if ((scrContext->m_parserPub).functionCount == 0) {
 LAB_141460d17:
-    if (uVar6 < (param_1->m_parserPub).functionCount) {
+    if (uVar6 < (scrContext->m_parserPub).functionCount) {
       Scr_DisassembleWOptions
-                (param_1,(param_1->m_parserPub).functionList[uVar6].codePosValue,true,
+                (scrContext,(scrContext->m_parserPub).functionList[uVar6].codePosValue,true,
                  (scrDebugFunctionInfo *)0x0);
       return;
     }
-    if (param_2 == (char *)0x0) {
+    if (filename == (char *)0x0) {
       Com_Printf(0x17,"Script Disassembly unable to find function %s\n");
       return;
     }
@@ -2288,14 +2282,14 @@ LAB_141460d17:
     return;
   }
 LAB_141460b8b:
-  if (param_2 != (char *)0x0) {
-    pbVar5 = (byte *)(param_1->m_parserPub).functionList[uVar6].filenameExt;
+  if (filename != (char *)0x0) {
+    pbVar5 = (byte *)(scrContext->m_parserPub).functionList[uVar6].filenameExt;
     if (pbVar5 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar8 = (longlong)param_2 - (longlong)pbVar5;
+    lVar8 = (longlong)filename - (longlong)pbVar5;
     lVar7 = 0x7fffffff;
     do {
       bVar1 = pbVar5[lVar8];
@@ -2317,8 +2311,8 @@ LAB_141460b8b:
       lVar7 = lVar7 + -1;
     } while (uVar4 != 0);
   }
-  pbVar5 = (byte *)(param_1->m_parserPub).functionList[uVar6].name;
-  if (param_3 == (char *)0x0) {
+  pbVar5 = (byte *)(scrContext->m_parserPub).functionList[uVar6].name;
+  if (funcname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2328,7 +2322,7 @@ LAB_141460b8b:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_3 - (longlong)pbVar5;
+  lVar8 = (longlong)funcname - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -2352,7 +2346,7 @@ LAB_141460b8b:
   } while( true );
 LAB_141460cee:
   uVar6 = uVar6 + 1;
-  if ((param_1->m_parserPub).functionCount <= uVar6) goto LAB_141460d17;
+  if ((scrContext->m_parserPub).functionCount <= uVar6) goto LAB_141460d17;
   goto LAB_141460b8b;
 }
 
@@ -2384,14 +2378,14 @@ LAB_141460cee:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ClassifyFunctions(scrContext_t *param_1)
+void __cdecl Scr_ClassifyFunctions(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
-  scrDebugFunctionInfo *psVar2;
+  char *pos;
+  scrDebugFunctionInfo *psVar1;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  uint uVar4;
   Mem_LargeLocal local_70;
   Mem_LargeLocal local_58;
   Mem_LargeLocal local_40;
@@ -2405,7 +2399,7 @@ void __cdecl Scr_ClassifyFunctions(scrContext_t *param_1)
   s_blocks = local_58.m_ptr;
   Mem_LargeLocal::Mem_LargeLocal(&local_70,0x6000,"blockNodes_t blockNodes");
   s_blockNodes = local_70.m_ptr;
-  uVar3 = 0;
+  uVar2 = 0;
   s_lastJumpTarget = 0;
   s_numBlocks = 0;
   s_disassemblePrint = false;
@@ -2414,64 +2408,64 @@ void __cdecl Scr_ClassifyFunctions(scrContext_t *param_1)
   s_calculateBlocks = false;
   s_activeFunctionInfo = (scrDebugFunctionInfo *)0x0;
   InitBlockNodes();
-  uVar4 = uVar3;
-  if ((param_1->m_parserPub).functionCount != 0) {
+  uVar3 = uVar2;
+  if ((scrContext->m_parserPub).functionCount != 0) {
     do {
-      psVar2 = (param_1->m_parserPub).functionList;
-      psVar2[uVar4].callsWait = false;
-      psVar2[uVar4].callsFuncWithWait = false;
-      psVar2[uVar4].callsScrFunc = false;
-      psVar2[uVar4].calledCount = 0;
-      uVar5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < (param_1->m_parserPub).functionCount);
+      psVar1 = (scrContext->m_parserPub).functionList;
+      psVar1[uVar3].callsWait = false;
+      psVar1[uVar3].callsFuncWithWait = false;
+      psVar1[uVar3].callsScrFunc = false;
+      psVar1[uVar3].calledCount = 0;
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < (scrContext->m_parserPub).functionCount);
   }
   s_classifyPass = 1;
   do {
     Com_Printf(0x17,"Classify pass %d, threadDetectCount = %d\n");
     s_threadDetectCount = 0;
-    uVar4 = uVar3;
-    if ((param_1->m_parserPub).functionCount != 0) {
+    uVar3 = uVar2;
+    if ((scrContext->m_parserPub).functionCount != 0) {
       do {
-        psVar2 = (param_1->m_parserPub).functionList + uVar4;
-        if ((-1 < s_debugCatchFuncIdx) && (s_debugCatchFuncIdx == (int)uVar4)) {
+        psVar1 = (scrContext->m_parserPub).functionList + uVar3;
+        if ((-1 < s_debugCatchFuncIdx) && (s_debugCatchFuncIdx == (int)uVar3)) {
           Com_Printf(0x17,"Caught function %s\n");
         }
         s_lastJumpTarget = 0;
-        s_activeFunctionInfo = psVar2;
-        if ((psVar2->callsWait == false) && (psVar2->callsFuncWithWait == false)) {
+        s_activeFunctionInfo = psVar1;
+        if ((psVar1->callsWait == false) && (psVar1->callsFuncWithWait == false)) {
           s_prevLine = -1;
-          if (psVar2->codePosValue != (char *)0x0) {
+          if (psVar1->codePosValue != (char *)0x0) {
             s_localVarCnt = 0;
             s_localUnusedVarCnt = 0;
             s_jumpAddr = (char *)0x0;
-            Scr_DisassembleLength(param_1,psVar2->codePosValue,-1,0);
+            Scr_DisassembleLength(scrContext,psVar1->codePosValue,-1,0);
           }
         }
-        uVar5 = (int)uVar4 + 1;
-        uVar4 = (ulonglong)uVar5;
-      } while (uVar5 < (param_1->m_parserPub).functionCount);
+        uVar4 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar4;
+      } while (uVar4 < (scrContext->m_parserPub).functionCount);
     }
     s_classifyPass = s_classifyPass + 1;
   } while (0 < s_threadDetectCount);
   s_activeFunctionInfo = (scrDebugFunctionInfo *)0x0;
   s_classifyPass = 0;
   Com_Printf(0x17,"file,function,callsScrFunc,callsWait,callsFuncWithWait,calledCount,size\n");
-  if ((param_1->m_parserPub).functionCount != 0) {
+  if ((scrContext->m_parserPub).functionCount != 0) {
     do {
       s_lastJumpTarget = 0;
-      pcVar1 = (param_1->m_parserPub).functionList[uVar3].codePosValue;
+      pos = (scrContext->m_parserPub).functionList[uVar2].codePosValue;
       s_prevLine = -1;
-      if (pcVar1 != (char *)0x0) {
+      if (pos != (char *)0x0) {
         s_localVarCnt = 0;
         s_localUnusedVarCnt = 0;
         s_jumpAddr = (char *)0x0;
-        Scr_DisassembleLength(param_1,pcVar1,-1,0);
+        Scr_DisassembleLength(scrContext,pos,-1,0);
       }
       Com_Printf(0x17,"%s,%s,%d,%d,%d,%d,%d\n");
-      uVar5 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)uVar5;
-    } while (uVar5 < (param_1->m_parserPub).functionCount);
+      uVar4 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar4;
+    } while (uVar4 < (scrContext->m_parserPub).functionCount);
   }
   s_disassemblePrint = true;
   s_localVarContexts = (LocalVars_t *)0x0;
@@ -2500,57 +2494,57 @@ void __cdecl Scr_ClassifyFunctions(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FindUnusedVariables(scrContext_t *param_1)
+void __cdecl Scr_FindUnusedVariables(scrContext_t *scrContext)
 
 {
   bool *pbVar1;
   longlong lVar2;
-  scrDebugFunctionInfo *psVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  uint *puVar6;
-  ulonglong uVar7;
+  scrDebugFunctionInfo *activeFunctionInfo;
+  ulonglong uVar3;
+  uint uVar4;
+  uint *puVar5;
+  ulonglong uVar6;
   
   s_disassemblePrint = false;
   Com_Printf(0x17,"Unused variables by function\n");
-  uVar4 = 0;
-  if ((param_1->m_parserPub).functionCount != 0) {
+  uVar3 = 0;
+  if ((scrContext->m_parserPub).functionCount != 0) {
     do {
-      psVar3 = (param_1->m_parserPub).functionList + uVar4;
-      if ((-1 < s_debugCatchFuncIdx) && (s_debugCatchFuncIdx == (int)uVar4)) {
+      activeFunctionInfo = (scrContext->m_parserPub).functionList + uVar3;
+      if ((-1 < s_debugCatchFuncIdx) && (s_debugCatchFuncIdx == (int)uVar3)) {
         Com_Printf(0x17,"Caught function %s\n");
       }
-      Scr_DisassembleWOptions(param_1,psVar3->codePosValue,false,psVar3);
+      Scr_DisassembleWOptions(scrContext,activeFunctionInfo->codePosValue,false,activeFunctionInfo);
       if (0 < s_localVarCnt) {
         pbVar1 = s_localVarUsed;
-        puVar6 = s_localVarScrNames;
-        uVar7 = (ulonglong)(uint)s_localVarCnt;
+        puVar5 = s_localVarScrNames;
+        uVar6 = (ulonglong)(uint)s_localVarCnt;
         do {
           if (*pbVar1 == false) {
             lVar2 = (longlong)s_localUnusedVarCnt;
             s_localUnusedVarCnt = s_localUnusedVarCnt + 1;
-            s_localUnusedVarScrNames[lVar2] = *puVar6;
+            s_localUnusedVarScrNames[lVar2] = *puVar5;
           }
           pbVar1 = pbVar1 + 1;
-          puVar6 = puVar6 + 1;
-          uVar7 = uVar7 - 1;
-        } while (uVar7 != 0);
+          puVar5 = puVar5 + 1;
+          uVar6 = uVar6 - 1;
+        } while (uVar6 != 0);
       }
       if ((0 < s_localUnusedVarCnt) && (Com_Printf(0x17,"%s,%s\n"), 0 < s_localUnusedVarCnt)) {
-        puVar6 = s_localUnusedVarScrNames;
-        uVar7 = 0;
+        puVar5 = s_localUnusedVarScrNames;
+        uVar6 = 0;
         do {
-          Scr_GetCanonicalDebugString(*puVar6);
+          Scr_GetCanonicalDebugString(*puVar5);
           Com_Printf(0x17,"   %s\n");
-          uVar5 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar5;
-          puVar6 = puVar6 + 1;
-        } while ((int)uVar5 < s_localUnusedVarCnt);
+          uVar4 = (int)uVar6 + 1;
+          uVar6 = (ulonglong)uVar4;
+          puVar5 = puVar5 + 1;
+        } while ((int)uVar4 < s_localUnusedVarCnt);
       }
-      uVar5 = (int)uVar4 + 1;
+      uVar4 = (int)uVar3 + 1;
       s_localUnusedVarCnt = 0;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < (param_1->m_parserPub).functionCount);
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < (scrContext->m_parserPub).functionCount);
   }
   s_activeFunctionInfo = (scrDebugFunctionInfo *)0x0;
   s_disassemblePrint = true;
@@ -2562,8 +2556,8 @@ void __cdecl Scr_FindUnusedVariables(scrContext_t *param_1)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<JumpTarget_t_*,JumpTarget_t,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-          (JumpTarget_t *param_1,long64 param_2,long64 param_3,JumpTarget_t *param_4,
-          _func___cdecl_bool_JumpTarget_t_JumpTarget_t *param_5)
+          (JumpTarget_t *_First,long64 _Hole,long64 _Bottom,JumpTarget_t *_Val,
+          _func___cdecl_bool_JumpTarget_t_JumpTarget_t *_Pred)
 
 {
   JumpTarget_t *pJVar1;
@@ -2577,66 +2571,66 @@ std::_Pop_heap_hole_by_index<JumpTarget_t_*,JumpTarget_t,bool_(__cdecl*)(JumpTar
   JumpTarget_t local_48;
   JumpTarget_t local_38;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar7) {
     lVar3 = lVar4 * 2;
     lVar8 = lVar3 + 2;
-    pJVar2 = param_1 + lVar3 + 1;
+    pJVar2 = _First + lVar3 + 1;
     local_48.target = pJVar2->target;
     local_48.targetIsTerminal = pJVar2->targetIsTerminal;
     local_48._9_7_ = *(undefined7 *)&pJVar2->field_0x9;
-    pJVar2 = param_1 + lVar8;
+    pJVar2 = _First + lVar8;
     local_38.target = pJVar2->target;
     local_38.targetIsTerminal = pJVar2->targetIsTerminal;
     local_38._9_7_ = *(undefined7 *)&pJVar2->field_0x9;
-    bVar6 = (*param_5)(&local_38,&local_48);
+    bVar6 = (*_Pred)(&local_38,&local_48);
     if (bVar6) {
       lVar8 = lVar3 + 1;
     }
-    pJVar2 = param_1 + lVar8;
+    pJVar2 = _First + lVar8;
     bVar6 = pJVar2->targetIsTerminal;
     uVar5 = *(undefined7 *)&pJVar2->field_0x9;
-    pJVar1 = param_1 + lVar4;
+    pJVar1 = _First + lVar4;
     pJVar1->target = pJVar2->target;
     pJVar1->targetIsTerminal = bVar6;
     *(undefined7 *)&pJVar1->field_0x9 = uVar5;
     lVar4 = lVar8;
   }
-  if ((lVar4 == lVar7) && ((param_3 & 1U) == 0)) {
-    pJVar1 = param_1 + param_3 + -1;
+  if ((lVar4 == lVar7) && ((_Bottom & 1U) == 0)) {
+    pJVar1 = _First + _Bottom + -1;
     bVar6 = pJVar1->targetIsTerminal;
     uVar5 = *(undefined7 *)&pJVar1->field_0x9;
-    pJVar2 = param_1 + lVar4;
+    pJVar2 = _First + lVar4;
     pJVar2->target = pJVar1->target;
     pJVar2->targetIsTerminal = bVar6;
     *(undefined7 *)&pJVar2->field_0x9 = uVar5;
-    lVar4 = param_3 + -1;
+    lVar4 = _Bottom + -1;
   }
-  while (param_2 < lVar4) {
-    local_38.target = param_4->target;
-    local_38.targetIsTerminal = param_4->targetIsTerminal;
-    local_38._9_7_ = *(undefined7 *)&param_4->field_0x9;
+  while (_Hole < lVar4) {
+    local_38.target = _Val->target;
+    local_38.targetIsTerminal = _Val->targetIsTerminal;
+    local_38._9_7_ = *(undefined7 *)&_Val->field_0x9;
     lVar7 = lVar4 + -1 >> 1;
-    pJVar2 = param_1 + lVar7;
+    pJVar2 = _First + lVar7;
     local_48.target = pJVar2->target;
     local_48.targetIsTerminal = pJVar2->targetIsTerminal;
     local_48._9_7_ = *(undefined7 *)&pJVar2->field_0x9;
-    bVar6 = (*param_5)(&local_48,&local_38);
+    bVar6 = (*_Pred)(&local_48,&local_38);
     if (!bVar6) break;
-    pJVar2 = param_1 + lVar7;
+    pJVar2 = _First + lVar7;
     bVar6 = pJVar2->targetIsTerminal;
     uVar5 = *(undefined7 *)&pJVar2->field_0x9;
-    pJVar1 = param_1 + lVar4;
+    pJVar1 = _First + lVar4;
     pJVar1->target = pJVar2->target;
     pJVar1->targetIsTerminal = bVar6;
     *(undefined7 *)&pJVar1->field_0x9 = uVar5;
     lVar4 = lVar7;
   }
-  bVar6 = param_4->targetIsTerminal;
-  uVar5 = *(undefined7 *)&param_4->field_0x9;
-  pJVar2 = param_1 + lVar4;
-  pJVar2->target = param_4->target;
+  bVar6 = _Val->targetIsTerminal;
+  uVar5 = *(undefined7 *)&_Val->field_0x9;
+  pJVar2 = _First + lVar4;
+  pJVar2->target = _Val->target;
   pJVar2->targetIsTerminal = bVar6;
   *(undefined7 *)&pJVar2->field_0x9 = uVar5;
   return;
@@ -2648,8 +2642,8 @@ std::_Pop_heap_hole_by_index<JumpTarget_t_*,JumpTarget_t,bool_(__cdecl*)(JumpTar
 void __cdecl
 std::
 _Pop_heap_hole_by_index<actionBlock_t_*,actionBlock_t,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-          (actionBlock_t *param_1,long64 param_2,long64 param_3,actionBlock_t *param_4,
-          _func___cdecl_bool_actionBlock_t_actionBlock_t *param_5)
+          (actionBlock_t *_First,long64 _Hole,long64 _Bottom,actionBlock_t *_Val,
+          _func___cdecl_bool_actionBlock_t_actionBlock_t *_Pred)
 
 {
   actionBlock_t *paVar1;
@@ -2664,66 +2658,66 @@ _Pop_heap_hole_by_index<actionBlock_t_*,actionBlock_t,bool_(__cdecl*)(actionBloc
   actionBlock_t local_48;
   actionBlock_t local_38;
   
-  lVar8 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar8 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar8) {
     lVar3 = lVar4 * 2;
     lVar9 = lVar3 + 2;
-    paVar2 = param_1 + lVar3 + 1;
+    paVar2 = _First + lVar3 + 1;
     local_48.pos = paVar2->pos;
     local_48.action = paVar2->action;
     local_48.context = paVar2->context;
-    paVar2 = param_1 + lVar9;
+    paVar2 = _First + lVar9;
     local_38.pos = paVar2->pos;
     local_38.action = paVar2->action;
     local_38.context = paVar2->context;
-    bVar7 = (*param_5)(&local_38,&local_48);
+    bVar7 = (*_Pred)(&local_38,&local_48);
     if (bVar7) {
       lVar9 = lVar3 + 1;
     }
-    paVar2 = param_1 + lVar9;
+    paVar2 = _First + lVar9;
     aVar5 = paVar2->action;
     iVar6 = paVar2->context;
-    paVar1 = param_1 + lVar4;
+    paVar1 = _First + lVar4;
     paVar1->pos = paVar2->pos;
     paVar1->action = aVar5;
     paVar1->context = iVar6;
     lVar4 = lVar9;
   }
-  if ((lVar4 == lVar8) && ((param_3 & 1U) == 0)) {
-    paVar1 = param_1 + param_3 + -1;
+  if ((lVar4 == lVar8) && ((_Bottom & 1U) == 0)) {
+    paVar1 = _First + _Bottom + -1;
     aVar5 = paVar1->action;
     iVar6 = paVar1->context;
-    paVar2 = param_1 + lVar4;
+    paVar2 = _First + lVar4;
     paVar2->pos = paVar1->pos;
     paVar2->action = aVar5;
     paVar2->context = iVar6;
-    lVar4 = param_3 + -1;
+    lVar4 = _Bottom + -1;
   }
-  while (param_2 < lVar4) {
-    local_38.pos = param_4->pos;
-    local_38.action = param_4->action;
-    local_38.context = param_4->context;
+  while (_Hole < lVar4) {
+    local_38.pos = _Val->pos;
+    local_38.action = _Val->action;
+    local_38.context = _Val->context;
     lVar8 = lVar4 + -1 >> 1;
-    paVar2 = param_1 + lVar8;
+    paVar2 = _First + lVar8;
     local_48.pos = paVar2->pos;
     local_48.action = paVar2->action;
     local_48.context = paVar2->context;
-    bVar7 = (*param_5)(&local_48,&local_38);
+    bVar7 = (*_Pred)(&local_48,&local_38);
     if (!bVar7) break;
-    paVar2 = param_1 + lVar8;
+    paVar2 = _First + lVar8;
     aVar5 = paVar2->action;
     iVar6 = paVar2->context;
-    paVar1 = param_1 + lVar4;
+    paVar1 = _First + lVar4;
     paVar1->pos = paVar2->pos;
     paVar1->action = aVar5;
     paVar1->context = iVar6;
     lVar4 = lVar8;
   }
-  aVar5 = param_4->action;
-  iVar6 = param_4->context;
-  paVar2 = param_1 + lVar4;
-  paVar2->pos = param_4->pos;
+  aVar5 = _Val->action;
+  iVar6 = _Val->context;
+  paVar2 = _First + lVar4;
+  paVar2->pos = _Val->pos;
   paVar2->action = aVar5;
   paVar2->context = iVar6;
   return;
@@ -2734,8 +2728,8 @@ _Pop_heap_hole_by_index<actionBlock_t_*,actionBlock_t,bool_(__cdecl*)(actionBloc
 
 void __cdecl
 std::_Pop_heap_hole_by_index<blockType_t_*,blockType_t,bool_(__cdecl*)(blockType_t,blockType_t)>
-          (blockType_t *param_1,long64 param_2,long64 param_3,blockType_t *param_4,
-          _func___cdecl_bool_blockType_t_blockType_t *param_5)
+          (blockType_t *_First,long64 _Hole,long64 _Bottom,blockType_t *_Val,
+          _func___cdecl_bool_blockType_t_blockType_t *_Pred)
 
 {
   blockType_t *pbVar1;
@@ -2749,67 +2743,67 @@ std::_Pop_heap_hole_by_index<blockType_t_*,blockType_t,bool_(__cdecl*)(blockType
   blockType_t local_68;
   blockType_t local_48;
   
-  lVar7 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar7 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar7) {
     lVar2 = lVar4 * 2;
     lVar8 = lVar2 + 2;
-    local_68.begin = param_1[lVar2 + 1].begin;
-    local_68.blocks = param_1[lVar2 + 1].blocks;
-    local_68.mustBeReferenced = param_1[lVar2 + 1].mustBeReferenced;
-    local_68._17_7_ = *(undefined7 *)&param_1[lVar2 + 1].field_0x11;
-    local_48.begin = param_1[lVar8].begin;
-    local_48.blocks = param_1[lVar8].blocks;
-    local_48.mustBeReferenced = param_1[lVar8].mustBeReferenced;
-    local_48._17_7_ = *(undefined7 *)&param_1[lVar8].field_0x11;
-    bVar6 = (*param_5)(&local_48,&local_68);
+    local_68.begin = _First[lVar2 + 1].begin;
+    local_68.blocks = _First[lVar2 + 1].blocks;
+    local_68.mustBeReferenced = _First[lVar2 + 1].mustBeReferenced;
+    local_68._17_7_ = *(undefined7 *)&_First[lVar2 + 1].field_0x11;
+    local_48.begin = _First[lVar8].begin;
+    local_48.blocks = _First[lVar8].blocks;
+    local_48.mustBeReferenced = _First[lVar8].mustBeReferenced;
+    local_48._17_7_ = *(undefined7 *)&_First[lVar8].field_0x11;
+    bVar6 = (*_Pred)(&local_48,&local_68);
     if (bVar6) {
       lVar8 = lVar2 + 1;
     }
-    pbVar3 = param_1[lVar8].blocks;
-    param_1[lVar4].begin = param_1[lVar8].begin;
-    param_1[lVar4].blocks = pbVar3;
-    uVar5 = *(undefined7 *)&param_1[lVar8].field_0x11;
-    param_1[lVar4].mustBeReferenced = param_1[lVar8].mustBeReferenced;
-    *(undefined7 *)&param_1[lVar4].field_0x11 = uVar5;
+    pbVar3 = _First[lVar8].blocks;
+    _First[lVar4].begin = _First[lVar8].begin;
+    _First[lVar4].blocks = pbVar3;
+    uVar5 = *(undefined7 *)&_First[lVar8].field_0x11;
+    _First[lVar4].mustBeReferenced = _First[lVar8].mustBeReferenced;
+    *(undefined7 *)&_First[lVar4].field_0x11 = uVar5;
     lVar4 = lVar8;
   }
-  if ((lVar4 == lVar7) && ((param_3 & 1U) == 0)) {
-    pbVar3 = param_1[param_3 + -1].blocks;
-    param_1[lVar4].begin = param_1[param_3 + -1].begin;
-    param_1[lVar4].blocks = pbVar3;
-    uVar5 = *(undefined7 *)&param_1[param_3 + -1].field_0x11;
-    param_1[lVar4].mustBeReferenced = param_1[param_3 + -1].mustBeReferenced;
-    *(undefined7 *)&param_1[lVar4].field_0x11 = uVar5;
-    lVar4 = param_3 + -1;
+  if ((lVar4 == lVar7) && ((_Bottom & 1U) == 0)) {
+    pbVar3 = _First[_Bottom + -1].blocks;
+    _First[lVar4].begin = _First[_Bottom + -1].begin;
+    _First[lVar4].blocks = pbVar3;
+    uVar5 = *(undefined7 *)&_First[_Bottom + -1].field_0x11;
+    _First[lVar4].mustBeReferenced = _First[_Bottom + -1].mustBeReferenced;
+    *(undefined7 *)&_First[lVar4].field_0x11 = uVar5;
+    lVar4 = _Bottom + -1;
   }
-  while (param_2 < lVar4) {
-    local_48.begin = param_4->begin;
-    local_48.blocks = param_4->blocks;
-    local_48.mustBeReferenced = param_4->mustBeReferenced;
-    local_48._17_7_ = *(undefined7 *)&param_4->field_0x11;
+  while (_Hole < lVar4) {
+    local_48.begin = _Val->begin;
+    local_48.blocks = _Val->blocks;
+    local_48.mustBeReferenced = _Val->mustBeReferenced;
+    local_48._17_7_ = *(undefined7 *)&_Val->field_0x11;
     lVar7 = lVar4 + -1 >> 1;
-    local_68.begin = param_1[lVar7].begin;
-    local_68.blocks = param_1[lVar7].blocks;
-    local_68.mustBeReferenced = param_1[lVar7].mustBeReferenced;
-    local_68._17_7_ = *(undefined7 *)&param_1[lVar7].field_0x11;
-    pbVar1 = param_1 + lVar7;
-    bVar6 = (*param_5)(&local_68,&local_48);
+    local_68.begin = _First[lVar7].begin;
+    local_68.blocks = _First[lVar7].blocks;
+    local_68.mustBeReferenced = _First[lVar7].mustBeReferenced;
+    local_68._17_7_ = *(undefined7 *)&_First[lVar7].field_0x11;
+    pbVar1 = _First + lVar7;
+    bVar6 = (*_Pred)(&local_68,&local_48);
     if (!bVar6) break;
     pbVar3 = pbVar1->blocks;
-    param_1[lVar4].begin = pbVar1->begin;
-    param_1[lVar4].blocks = pbVar3;
+    _First[lVar4].begin = pbVar1->begin;
+    _First[lVar4].blocks = pbVar3;
     uVar5 = *(undefined7 *)&pbVar1->field_0x11;
-    param_1[lVar4].mustBeReferenced = pbVar1->mustBeReferenced;
-    *(undefined7 *)&param_1[lVar4].field_0x11 = uVar5;
+    _First[lVar4].mustBeReferenced = pbVar1->mustBeReferenced;
+    *(undefined7 *)&_First[lVar4].field_0x11 = uVar5;
     lVar4 = lVar7;
   }
-  pbVar3 = param_4->blocks;
-  param_1[lVar4].begin = param_4->begin;
-  param_1[lVar4].blocks = pbVar3;
-  uVar5 = *(undefined7 *)&param_4->field_0x11;
-  param_1[lVar4].mustBeReferenced = param_4->mustBeReferenced;
-  *(undefined7 *)&param_1[lVar4].field_0x11 = uVar5;
+  pbVar3 = _Val->blocks;
+  _First[lVar4].begin = _Val->begin;
+  _First[lVar4].blocks = pbVar3;
+  uVar5 = *(undefined7 *)&_Val->field_0x11;
+  _First[lVar4].mustBeReferenced = _Val->mustBeReferenced;
+  *(undefined7 *)&_First[lVar4].field_0x11 = uVar5;
   return;
 }
 
@@ -2818,8 +2812,8 @@ std::_Pop_heap_hole_by_index<blockType_t_*,blockType_t,bool_(__cdecl*)(blockType
 
 void __cdecl
 std::_Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-          (JumpTarget_t *param_1,JumpTarget_t *param_2,JumpTarget_t *param_3,
-          _func___cdecl_bool_JumpTarget_t_JumpTarget_t *param_4)
+          (JumpTarget_t *_First,JumpTarget_t *_Mid,JumpTarget_t *_Last,
+          _func___cdecl_bool_JumpTarget_t_JumpTarget_t *_Pred)
 
 {
   char *pcVar1;
@@ -2830,61 +2824,61 @@ std::_Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
   JumpTarget_t local_28;
   JumpTarget_t local_18;
   
-  local_28.target = param_1->target;
-  local_28.targetIsTerminal = param_1->targetIsTerminal;
-  local_28._9_7_ = *(undefined7 *)&param_1->field_0x9;
-  local_18.target = param_2->target;
-  local_18.targetIsTerminal = param_2->targetIsTerminal;
-  local_18._9_7_ = *(undefined7 *)&param_2->field_0x9;
-  bVar5 = (*param_4)(&local_18,&local_28);
+  local_28.target = _First->target;
+  local_28.targetIsTerminal = _First->targetIsTerminal;
+  local_28._9_7_ = *(undefined7 *)&_First->field_0x9;
+  local_18.target = _Mid->target;
+  local_18.targetIsTerminal = _Mid->targetIsTerminal;
+  local_18._9_7_ = *(undefined7 *)&_Mid->field_0x9;
+  bVar5 = (*_Pred)(&local_18,&local_28);
   if (bVar5) {
-    bVar5 = param_1->targetIsTerminal;
-    uVar2 = *(undefined7 *)&param_1->field_0x9;
-    pcVar1 = param_2->target;
-    bVar3 = param_2->targetIsTerminal;
-    uVar4 = *(undefined7 *)&param_2->field_0x9;
-    param_2->target = param_1->target;
-    param_2->targetIsTerminal = bVar5;
-    *(undefined7 *)&param_2->field_0x9 = uVar2;
-    param_1->target = pcVar1;
-    param_1->targetIsTerminal = bVar3;
-    *(undefined7 *)&param_1->field_0x9 = uVar4;
+    bVar5 = _First->targetIsTerminal;
+    uVar2 = *(undefined7 *)&_First->field_0x9;
+    pcVar1 = _Mid->target;
+    bVar3 = _Mid->targetIsTerminal;
+    uVar4 = *(undefined7 *)&_Mid->field_0x9;
+    _Mid->target = _First->target;
+    _Mid->targetIsTerminal = bVar5;
+    *(undefined7 *)&_Mid->field_0x9 = uVar2;
+    _First->target = pcVar1;
+    _First->targetIsTerminal = bVar3;
+    *(undefined7 *)&_First->field_0x9 = uVar4;
   }
-  local_18.target = param_2->target;
-  local_18.targetIsTerminal = param_2->targetIsTerminal;
-  local_18._9_7_ = *(undefined7 *)&param_2->field_0x9;
-  local_28.target = param_3->target;
-  local_28.targetIsTerminal = param_3->targetIsTerminal;
-  local_28._9_7_ = *(undefined7 *)&param_3->field_0x9;
-  bVar5 = (*param_4)(&local_28,&local_18);
+  local_18.target = _Mid->target;
+  local_18.targetIsTerminal = _Mid->targetIsTerminal;
+  local_18._9_7_ = *(undefined7 *)&_Mid->field_0x9;
+  local_28.target = _Last->target;
+  local_28.targetIsTerminal = _Last->targetIsTerminal;
+  local_28._9_7_ = *(undefined7 *)&_Last->field_0x9;
+  bVar5 = (*_Pred)(&local_28,&local_18);
   if (bVar5) {
-    bVar5 = param_2->targetIsTerminal;
-    uVar2 = *(undefined7 *)&param_2->field_0x9;
-    local_28.target = param_3->target;
-    local_28.targetIsTerminal = param_3->targetIsTerminal;
-    local_28._9_7_ = *(undefined7 *)&param_3->field_0x9;
-    param_3->target = param_2->target;
-    param_3->targetIsTerminal = bVar5;
-    *(undefined7 *)&param_3->field_0x9 = uVar2;
-    param_2->target = local_28.target;
-    param_2->targetIsTerminal = local_28.targetIsTerminal;
-    *(undefined7 *)&param_2->field_0x9 = local_28._9_7_;
-    local_18.target = param_1->target;
-    local_18.targetIsTerminal = param_1->targetIsTerminal;
-    local_18._9_7_ = *(undefined7 *)&param_1->field_0x9;
-    bVar5 = (*param_4)(&local_28,&local_18);
+    bVar5 = _Mid->targetIsTerminal;
+    uVar2 = *(undefined7 *)&_Mid->field_0x9;
+    local_28.target = _Last->target;
+    local_28.targetIsTerminal = _Last->targetIsTerminal;
+    local_28._9_7_ = *(undefined7 *)&_Last->field_0x9;
+    _Last->target = _Mid->target;
+    _Last->targetIsTerminal = bVar5;
+    *(undefined7 *)&_Last->field_0x9 = uVar2;
+    _Mid->target = local_28.target;
+    _Mid->targetIsTerminal = local_28.targetIsTerminal;
+    *(undefined7 *)&_Mid->field_0x9 = local_28._9_7_;
+    local_18.target = _First->target;
+    local_18.targetIsTerminal = _First->targetIsTerminal;
+    local_18._9_7_ = *(undefined7 *)&_First->field_0x9;
+    bVar5 = (*_Pred)(&local_28,&local_18);
     if (bVar5) {
-      bVar5 = param_1->targetIsTerminal;
-      uVar2 = *(undefined7 *)&param_1->field_0x9;
-      pcVar1 = param_2->target;
-      bVar3 = param_2->targetIsTerminal;
-      uVar4 = *(undefined7 *)&param_2->field_0x9;
-      param_2->target = param_1->target;
-      param_2->targetIsTerminal = bVar5;
-      *(undefined7 *)&param_2->field_0x9 = uVar2;
-      param_1->target = pcVar1;
-      param_1->targetIsTerminal = bVar3;
-      *(undefined7 *)&param_1->field_0x9 = uVar4;
+      bVar5 = _First->targetIsTerminal;
+      uVar2 = *(undefined7 *)&_First->field_0x9;
+      pcVar1 = _Mid->target;
+      bVar3 = _Mid->targetIsTerminal;
+      uVar4 = *(undefined7 *)&_Mid->field_0x9;
+      _Mid->target = _First->target;
+      _Mid->targetIsTerminal = bVar5;
+      *(undefined7 *)&_Mid->field_0x9 = uVar2;
+      _First->target = pcVar1;
+      _First->targetIsTerminal = bVar3;
+      *(undefined7 *)&_First->field_0x9 = uVar4;
     }
   }
   return;
@@ -2895,8 +2889,8 @@ std::_Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
 
 void __cdecl
 std::_Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-          (actionBlock_t *param_1,actionBlock_t *param_2,actionBlock_t *param_3,
-          _func___cdecl_bool_actionBlock_t_actionBlock_t *param_4)
+          (actionBlock_t *_First,actionBlock_t *_Mid,actionBlock_t *_Last,
+          _func___cdecl_bool_actionBlock_t_actionBlock_t *_Pred)
 
 {
   char *pcVar1;
@@ -2908,61 +2902,61 @@ std::_Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t
   actionBlock_t local_28;
   actionBlock_t local_18;
   
-  local_28.pos = param_1->pos;
-  local_28.action = param_1->action;
-  local_28.context = param_1->context;
-  local_18.pos = param_2->pos;
-  local_18.action = param_2->action;
-  local_18.context = param_2->context;
-  bVar6 = (*param_4)(&local_18,&local_28);
+  local_28.pos = _First->pos;
+  local_28.action = _First->action;
+  local_28.context = _First->context;
+  local_18.pos = _Mid->pos;
+  local_18.action = _Mid->action;
+  local_18.context = _Mid->context;
+  bVar6 = (*_Pred)(&local_18,&local_28);
   if (bVar6) {
-    aVar2 = param_1->action;
-    iVar3 = param_1->context;
-    pcVar1 = param_2->pos;
-    aVar4 = param_2->action;
-    iVar5 = param_2->context;
-    param_2->pos = param_1->pos;
-    param_2->action = aVar2;
-    param_2->context = iVar3;
-    param_1->pos = pcVar1;
-    param_1->action = aVar4;
-    param_1->context = iVar5;
+    aVar2 = _First->action;
+    iVar3 = _First->context;
+    pcVar1 = _Mid->pos;
+    aVar4 = _Mid->action;
+    iVar5 = _Mid->context;
+    _Mid->pos = _First->pos;
+    _Mid->action = aVar2;
+    _Mid->context = iVar3;
+    _First->pos = pcVar1;
+    _First->action = aVar4;
+    _First->context = iVar5;
   }
-  local_18.pos = param_2->pos;
-  local_18.action = param_2->action;
-  local_18.context = param_2->context;
-  local_28.pos = param_3->pos;
-  local_28.action = param_3->action;
-  local_28.context = param_3->context;
-  bVar6 = (*param_4)(&local_28,&local_18);
+  local_18.pos = _Mid->pos;
+  local_18.action = _Mid->action;
+  local_18.context = _Mid->context;
+  local_28.pos = _Last->pos;
+  local_28.action = _Last->action;
+  local_28.context = _Last->context;
+  bVar6 = (*_Pred)(&local_28,&local_18);
   if (bVar6) {
-    aVar2 = param_2->action;
-    iVar3 = param_2->context;
-    local_28.pos = param_3->pos;
-    local_28.action = param_3->action;
-    local_28.context = param_3->context;
-    param_3->pos = param_2->pos;
-    param_3->action = aVar2;
-    param_3->context = iVar3;
-    param_2->pos = local_28.pos;
-    param_2->action = local_28.action;
-    param_2->context = local_28.context;
-    local_18.pos = param_1->pos;
-    local_18.action = param_1->action;
-    local_18.context = param_1->context;
-    bVar6 = (*param_4)(&local_28,&local_18);
+    aVar2 = _Mid->action;
+    iVar3 = _Mid->context;
+    local_28.pos = _Last->pos;
+    local_28.action = _Last->action;
+    local_28.context = _Last->context;
+    _Last->pos = _Mid->pos;
+    _Last->action = aVar2;
+    _Last->context = iVar3;
+    _Mid->pos = local_28.pos;
+    _Mid->action = local_28.action;
+    _Mid->context = local_28.context;
+    local_18.pos = _First->pos;
+    local_18.action = _First->action;
+    local_18.context = _First->context;
+    bVar6 = (*_Pred)(&local_28,&local_18);
     if (bVar6) {
-      aVar2 = param_1->action;
-      iVar3 = param_1->context;
-      pcVar1 = param_2->pos;
-      aVar4 = param_2->action;
-      iVar5 = param_2->context;
-      param_2->pos = param_1->pos;
-      param_2->action = aVar2;
-      param_2->context = iVar3;
-      param_1->pos = pcVar1;
-      param_1->action = aVar4;
-      param_1->context = iVar5;
+      aVar2 = _First->action;
+      iVar3 = _First->context;
+      pcVar1 = _Mid->pos;
+      aVar4 = _Mid->action;
+      iVar5 = _Mid->context;
+      _Mid->pos = _First->pos;
+      _Mid->action = aVar2;
+      _Mid->context = iVar3;
+      _First->pos = pcVar1;
+      _First->action = aVar4;
+      _First->context = iVar5;
     }
   }
   return;
@@ -2973,8 +2967,8 @@ std::_Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t
 
 void __cdecl
 std::_Med3_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-          (blockType_t *param_1,blockType_t *param_2,blockType_t *param_3,
-          _func___cdecl_bool_blockType_t_blockType_t *param_4)
+          (blockType_t *_First,blockType_t *_Mid,blockType_t *_Last,
+          _func___cdecl_bool_blockType_t_blockType_t *_Pred)
 
 {
   blockNode_s *pbVar1;
@@ -2986,75 +2980,75 @@ std::_Med3_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
   blockType_t local_48;
   blockType_t local_28;
   
-  local_48.begin = param_1->begin;
-  local_48.blocks = param_1->blocks;
-  local_48.mustBeReferenced = param_1->mustBeReferenced;
-  local_48._17_7_ = *(undefined7 *)&param_1->field_0x11;
-  local_28.begin = param_2->begin;
-  local_28.blocks = param_2->blocks;
-  local_28.mustBeReferenced = param_2->mustBeReferenced;
-  local_28._17_7_ = *(undefined7 *)&param_2->field_0x11;
-  bVar6 = (*param_4)(&local_28,&local_48);
+  local_48.begin = _First->begin;
+  local_48.blocks = _First->blocks;
+  local_48.mustBeReferenced = _First->mustBeReferenced;
+  local_48._17_7_ = *(undefined7 *)&_First->field_0x11;
+  local_28.begin = _Mid->begin;
+  local_28.blocks = _Mid->blocks;
+  local_28.mustBeReferenced = _Mid->mustBeReferenced;
+  local_28._17_7_ = *(undefined7 *)&_Mid->field_0x11;
+  bVar6 = (*_Pred)(&local_28,&local_48);
   if (bVar6) {
-    pbVar1 = param_1->blocks;
-    pcVar2 = param_2->begin;
-    pbVar3 = param_2->blocks;
-    bVar6 = param_2->mustBeReferenced;
-    uVar5 = *(undefined7 *)&param_2->field_0x11;
-    param_2->begin = param_1->begin;
-    param_2->blocks = pbVar1;
-    uVar4 = *(undefined7 *)&param_1->field_0x11;
-    param_2->mustBeReferenced = param_1->mustBeReferenced;
-    *(undefined7 *)&param_2->field_0x11 = uVar4;
-    param_1->begin = pcVar2;
-    param_1->blocks = pbVar3;
-    param_1->mustBeReferenced = bVar6;
-    *(undefined7 *)&param_1->field_0x11 = uVar5;
+    pbVar1 = _First->blocks;
+    pcVar2 = _Mid->begin;
+    pbVar3 = _Mid->blocks;
+    bVar6 = _Mid->mustBeReferenced;
+    uVar5 = *(undefined7 *)&_Mid->field_0x11;
+    _Mid->begin = _First->begin;
+    _Mid->blocks = pbVar1;
+    uVar4 = *(undefined7 *)&_First->field_0x11;
+    _Mid->mustBeReferenced = _First->mustBeReferenced;
+    *(undefined7 *)&_Mid->field_0x11 = uVar4;
+    _First->begin = pcVar2;
+    _First->blocks = pbVar3;
+    _First->mustBeReferenced = bVar6;
+    *(undefined7 *)&_First->field_0x11 = uVar5;
   }
-  local_28.begin = param_2->begin;
-  local_28.blocks = param_2->blocks;
-  local_28.mustBeReferenced = param_2->mustBeReferenced;
-  local_28._17_7_ = *(undefined7 *)&param_2->field_0x11;
-  local_48.begin = param_3->begin;
-  local_48.blocks = param_3->blocks;
-  local_48.mustBeReferenced = param_3->mustBeReferenced;
-  local_48._17_7_ = *(undefined7 *)&param_3->field_0x11;
-  bVar6 = (*param_4)(&local_48,&local_28);
+  local_28.begin = _Mid->begin;
+  local_28.blocks = _Mid->blocks;
+  local_28.mustBeReferenced = _Mid->mustBeReferenced;
+  local_28._17_7_ = *(undefined7 *)&_Mid->field_0x11;
+  local_48.begin = _Last->begin;
+  local_48.blocks = _Last->blocks;
+  local_48.mustBeReferenced = _Last->mustBeReferenced;
+  local_48._17_7_ = *(undefined7 *)&_Last->field_0x11;
+  bVar6 = (*_Pred)(&local_48,&local_28);
   if (bVar6) {
-    pbVar1 = param_2->blocks;
-    local_48.begin = param_3->begin;
-    local_48.blocks = param_3->blocks;
-    local_48.mustBeReferenced = param_3->mustBeReferenced;
-    local_48._17_7_ = *(undefined7 *)&param_3->field_0x11;
-    param_3->begin = param_2->begin;
-    param_3->blocks = pbVar1;
-    uVar4 = *(undefined7 *)&param_2->field_0x11;
-    param_3->mustBeReferenced = param_2->mustBeReferenced;
-    *(undefined7 *)&param_3->field_0x11 = uVar4;
-    param_2->begin = local_48.begin;
-    param_2->blocks = local_48.blocks;
-    param_2->mustBeReferenced = local_48.mustBeReferenced;
-    *(undefined7 *)&param_2->field_0x11 = local_48._17_7_;
-    local_28.begin = param_1->begin;
-    local_28.blocks = param_1->blocks;
-    local_28.mustBeReferenced = param_1->mustBeReferenced;
-    local_28._17_7_ = *(undefined7 *)&param_1->field_0x11;
-    bVar6 = (*param_4)(&local_48,&local_28);
+    pbVar1 = _Mid->blocks;
+    local_48.begin = _Last->begin;
+    local_48.blocks = _Last->blocks;
+    local_48.mustBeReferenced = _Last->mustBeReferenced;
+    local_48._17_7_ = *(undefined7 *)&_Last->field_0x11;
+    _Last->begin = _Mid->begin;
+    _Last->blocks = pbVar1;
+    uVar4 = *(undefined7 *)&_Mid->field_0x11;
+    _Last->mustBeReferenced = _Mid->mustBeReferenced;
+    *(undefined7 *)&_Last->field_0x11 = uVar4;
+    _Mid->begin = local_48.begin;
+    _Mid->blocks = local_48.blocks;
+    _Mid->mustBeReferenced = local_48.mustBeReferenced;
+    *(undefined7 *)&_Mid->field_0x11 = local_48._17_7_;
+    local_28.begin = _First->begin;
+    local_28.blocks = _First->blocks;
+    local_28.mustBeReferenced = _First->mustBeReferenced;
+    local_28._17_7_ = *(undefined7 *)&_First->field_0x11;
+    bVar6 = (*_Pred)(&local_48,&local_28);
     if (bVar6) {
-      pbVar1 = param_1->blocks;
-      pcVar2 = param_2->begin;
-      pbVar3 = param_2->blocks;
-      bVar6 = param_2->mustBeReferenced;
-      uVar5 = *(undefined7 *)&param_2->field_0x11;
-      param_2->begin = param_1->begin;
-      param_2->blocks = pbVar1;
-      uVar4 = *(undefined7 *)&param_1->field_0x11;
-      param_2->mustBeReferenced = param_1->mustBeReferenced;
-      *(undefined7 *)&param_2->field_0x11 = uVar4;
-      param_1->begin = pcVar2;
-      param_1->blocks = pbVar3;
-      param_1->mustBeReferenced = bVar6;
-      *(undefined7 *)&param_1->field_0x11 = uVar5;
+      pbVar1 = _First->blocks;
+      pcVar2 = _Mid->begin;
+      pbVar3 = _Mid->blocks;
+      bVar6 = _Mid->mustBeReferenced;
+      uVar5 = *(undefined7 *)&_Mid->field_0x11;
+      _Mid->begin = _First->begin;
+      _Mid->blocks = pbVar1;
+      uVar4 = *(undefined7 *)&_First->field_0x11;
+      _Mid->mustBeReferenced = _First->mustBeReferenced;
+      *(undefined7 *)&_Mid->field_0x11 = uVar4;
+      _First->begin = pcVar2;
+      _First->blocks = pbVar3;
+      _First->mustBeReferenced = bVar6;
+      *(undefined7 *)&_First->field_0x11 = uVar5;
     }
   }
   return;
@@ -3077,17 +3071,17 @@ std::_Partition_by_median_guess_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTar
   bool bVar6;
   JumpTarget_t *pJVar7;
   longlong lVar8;
+  JumpTarget_t *_Mid;
   JumpTarget_t *pJVar9;
   JumpTarget_t *pJVar10;
   JumpTarget_t *pJVar11;
   JumpTarget_t *pJVar12;
-  JumpTarget_t *pJVar13;
   JumpTarget_t local_58;
   JumpTarget_t local_48;
   
-  pJVar12 = param_2 + -1;
-  pJVar9 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
-  lVar8 = (longlong)pJVar12 - (longlong)param_1 >> 4;
+  pJVar11 = param_2 + -1;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  lVar8 = (longlong)pJVar11 - (longlong)param_1 >> 4;
   pJVar7 = param_1;
   if (0x28 < lVar8) {
     lVar8 = lVar8 + 1 >> 3;
@@ -3095,217 +3089,217 @@ std::_Partition_by_median_guess_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTar
     _Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
               (param_1,(JumpTarget_t *)local_48.target,param_1 + lVar8 * 2,param_3);
     _Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-              (pJVar9 + -lVar8,pJVar9,pJVar9 + lVar8,param_3);
-    local_58.target = (char *)(pJVar12 + -lVar8);
+              (_Mid + -lVar8,_Mid,_Mid + lVar8,param_3);
+    local_58.target = (char *)(pJVar11 + -lVar8);
     _Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-              (pJVar12 + lVar8 * -2,(JumpTarget_t *)local_58.target,pJVar12,param_3);
+              (pJVar11 + lVar8 * -2,(JumpTarget_t *)local_58.target,pJVar11,param_3);
     pJVar7 = (JumpTarget_t *)local_48.target;
-    pJVar12 = (JumpTarget_t *)local_58.target;
+    pJVar11 = (JumpTarget_t *)local_58.target;
   }
   _Med3_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-            (pJVar7,pJVar9,pJVar12,param_3);
-  pJVar12 = pJVar9 + 1;
-  if (param_1 < pJVar9) {
+            (pJVar7,_Mid,pJVar11,param_3);
+  pJVar11 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      local_48.target = pJVar9->target;
-      local_48.targetIsTerminal = pJVar9->targetIsTerminal;
-      local_48._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
-      pJVar7 = pJVar9 + -1;
+      local_48.target = _Mid->target;
+      local_48.targetIsTerminal = _Mid->targetIsTerminal;
+      local_48._9_7_ = *(undefined7 *)&_Mid->field_0x9;
+      pJVar7 = _Mid + -1;
       local_58.target = pJVar7->target;
-      local_58.targetIsTerminal = pJVar9[-1].targetIsTerminal;
-      local_58._9_7_ = *(undefined7 *)&pJVar9[-1].field_0x9;
+      local_58.targetIsTerminal = _Mid[-1].targetIsTerminal;
+      local_58._9_7_ = *(undefined7 *)&_Mid[-1].field_0x9;
       bVar6 = (*param_3)(&local_58,&local_48);
       if (bVar6) break;
       local_48.target = pJVar7->target;
-      local_48.targetIsTerminal = pJVar9[-1].targetIsTerminal;
-      local_48._9_7_ = *(undefined7 *)&pJVar9[-1].field_0x9;
-      local_58.target = pJVar9->target;
-      local_58.targetIsTerminal = pJVar9->targetIsTerminal;
-      local_58._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
+      local_48.targetIsTerminal = _Mid[-1].targetIsTerminal;
+      local_48._9_7_ = *(undefined7 *)&_Mid[-1].field_0x9;
+      local_58.target = _Mid->target;
+      local_58.targetIsTerminal = _Mid->targetIsTerminal;
+      local_58._9_7_ = *(undefined7 *)&_Mid->field_0x9;
       bVar6 = (*param_3)(&local_58,&local_48);
-      if ((bVar6) || (pJVar9 = pJVar7, pJVar7 <= param_1)) break;
+      if ((bVar6) || (_Mid = pJVar7, pJVar7 <= param_1)) break;
     }
   }
-  pJVar7 = pJVar12;
-  pJVar10 = pJVar9;
-  if (pJVar12 < param_2) {
+  pJVar7 = pJVar11;
+  pJVar9 = _Mid;
+  if (pJVar11 < param_2) {
     while( true ) {
-      local_48.target = pJVar9->target;
-      local_48.targetIsTerminal = pJVar9->targetIsTerminal;
-      local_48._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
-      local_58.target = pJVar12->target;
-      local_58.targetIsTerminal = pJVar12->targetIsTerminal;
-      local_58._9_7_ = *(undefined7 *)&pJVar12->field_0x9;
+      local_48.target = _Mid->target;
+      local_48.targetIsTerminal = _Mid->targetIsTerminal;
+      local_48._9_7_ = *(undefined7 *)&_Mid->field_0x9;
+      local_58.target = pJVar11->target;
+      local_58.targetIsTerminal = pJVar11->targetIsTerminal;
+      local_58._9_7_ = *(undefined7 *)&pJVar11->field_0x9;
       bVar6 = (*param_3)(&local_58,&local_48);
-      pJVar7 = pJVar12;
+      pJVar7 = pJVar11;
       if (bVar6) break;
-      local_48.target = pJVar12->target;
-      local_48.targetIsTerminal = pJVar12->targetIsTerminal;
-      local_48._9_7_ = *(undefined7 *)&pJVar12->field_0x9;
-      local_58.target = pJVar9->target;
-      local_58.targetIsTerminal = pJVar9->targetIsTerminal;
-      local_58._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
+      local_48.target = pJVar11->target;
+      local_48.targetIsTerminal = pJVar11->targetIsTerminal;
+      local_48._9_7_ = *(undefined7 *)&pJVar11->field_0x9;
+      local_58.target = _Mid->target;
+      local_58.targetIsTerminal = _Mid->targetIsTerminal;
+      local_58._9_7_ = *(undefined7 *)&_Mid->field_0x9;
       bVar6 = (*param_3)(&local_58,&local_48);
-      if ((bVar6) || (pJVar12 = pJVar12 + 1, pJVar7 = pJVar12, param_2 <= pJVar12)) break;
+      if ((bVar6) || (pJVar11 = pJVar11 + 1, pJVar7 = pJVar11, param_2 <= pJVar11)) break;
     }
   }
 joined_r0x00014145d7c6:
   do {
-    pJVar2 = pJVar9;
-    if (param_2 <= pJVar12) {
+    pJVar2 = _Mid;
+    if (param_2 <= pJVar11) {
 joined_r0x00014145d82f:
       for (; param_1 < pJVar2; pJVar2 = pJVar2 + -1) {
-        pJVar13 = pJVar9 + -1;
-        local_48.target = pJVar10->target;
-        local_48.targetIsTerminal = pJVar10->targetIsTerminal;
-        local_48._9_7_ = *(undefined7 *)&pJVar10->field_0x9;
-        local_58.target = pJVar13->target;
-        local_58.targetIsTerminal = pJVar9[-1].targetIsTerminal;
-        local_58._9_7_ = *(undefined7 *)&pJVar9[-1].field_0x9;
+        pJVar12 = _Mid + -1;
+        local_48.target = pJVar9->target;
+        local_48.targetIsTerminal = pJVar9->targetIsTerminal;
+        local_48._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
+        local_58.target = pJVar12->target;
+        local_58.targetIsTerminal = _Mid[-1].targetIsTerminal;
+        local_58._9_7_ = *(undefined7 *)&_Mid[-1].field_0x9;
         bVar6 = (*param_3)(&local_58,&local_48);
-        pJVar11 = pJVar10;
+        pJVar10 = pJVar9;
         if (!bVar6) {
-          local_48.target = pJVar13->target;
-          local_48.targetIsTerminal = pJVar9[-1].targetIsTerminal;
-          local_48._9_7_ = *(undefined7 *)&pJVar9[-1].field_0x9;
-          local_58.target = pJVar10->target;
-          local_58.targetIsTerminal = pJVar10->targetIsTerminal;
-          local_58._9_7_ = *(undefined7 *)&pJVar10->field_0x9;
+          local_48.target = pJVar12->target;
+          local_48.targetIsTerminal = _Mid[-1].targetIsTerminal;
+          local_48._9_7_ = *(undefined7 *)&_Mid[-1].field_0x9;
+          local_58.target = pJVar9->target;
+          local_58.targetIsTerminal = pJVar9->targetIsTerminal;
+          local_58._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
           bVar6 = (*param_3)(&local_58,&local_48);
           if (bVar6) break;
-          pJVar11 = pJVar10 + -1;
-          if (pJVar11 != pJVar13) {
-            bVar6 = pJVar9[-1].targetIsTerminal;
-            uVar3 = *(undefined7 *)&pJVar9[-1].field_0x9;
-            pcVar1 = pJVar11->target;
-            bVar4 = pJVar10[-1].targetIsTerminal;
-            uVar5 = *(undefined7 *)&pJVar10[-1].field_0x9;
-            pJVar11->target = pJVar13->target;
-            pJVar10[-1].targetIsTerminal = bVar6;
-            *(undefined7 *)&pJVar10[-1].field_0x9 = uVar3;
-            pJVar13->target = pcVar1;
-            pJVar9[-1].targetIsTerminal = bVar4;
-            *(undefined7 *)&pJVar9[-1].field_0x9 = uVar5;
+          pJVar10 = pJVar9 + -1;
+          if (pJVar10 != pJVar12) {
+            bVar6 = _Mid[-1].targetIsTerminal;
+            uVar3 = *(undefined7 *)&_Mid[-1].field_0x9;
+            pcVar1 = pJVar10->target;
+            bVar4 = pJVar9[-1].targetIsTerminal;
+            uVar5 = *(undefined7 *)&pJVar9[-1].field_0x9;
+            pJVar10->target = pJVar12->target;
+            pJVar9[-1].targetIsTerminal = bVar6;
+            *(undefined7 *)&pJVar9[-1].field_0x9 = uVar3;
+            pJVar12->target = pcVar1;
+            _Mid[-1].targetIsTerminal = bVar4;
+            *(undefined7 *)&_Mid[-1].field_0x9 = uVar5;
           }
         }
-        pJVar9 = pJVar13;
-        pJVar10 = pJVar11;
+        _Mid = pJVar12;
+        pJVar9 = pJVar10;
       }
       if (pJVar2 == param_1) {
-        if (pJVar12 == param_2) {
-          __return_storage_ptr__->first = pJVar10;
+        if (pJVar11 == param_2) {
+          __return_storage_ptr__->first = pJVar9;
           __return_storage_ptr__->second = pJVar7;
           return __return_storage_ptr__;
         }
-        if (pJVar7 != pJVar12) {
+        if (pJVar7 != pJVar11) {
           bVar6 = pJVar7->targetIsTerminal;
           uVar3 = *(undefined7 *)&pJVar7->field_0x9;
-          pcVar1 = pJVar10->target;
-          bVar4 = pJVar10->targetIsTerminal;
-          uVar5 = *(undefined7 *)&pJVar10->field_0x9;
-          pJVar10->target = pJVar7->target;
-          pJVar10->targetIsTerminal = bVar6;
-          *(undefined7 *)&pJVar10->field_0x9 = uVar3;
+          pcVar1 = pJVar9->target;
+          bVar4 = pJVar9->targetIsTerminal;
+          uVar5 = *(undefined7 *)&pJVar9->field_0x9;
+          pJVar9->target = pJVar7->target;
+          pJVar9->targetIsTerminal = bVar6;
+          *(undefined7 *)&pJVar9->field_0x9 = uVar3;
           pJVar7->target = pcVar1;
           pJVar7->targetIsTerminal = bVar4;
           *(undefined7 *)&pJVar7->field_0x9 = uVar5;
         }
-        bVar6 = pJVar12->targetIsTerminal;
-        uVar3 = *(undefined7 *)&pJVar12->field_0x9;
-        pcVar1 = pJVar10->target;
-        bVar4 = pJVar10->targetIsTerminal;
-        uVar5 = *(undefined7 *)&pJVar10->field_0x9;
-        pJVar10->target = pJVar12->target;
-        pJVar10->targetIsTerminal = bVar6;
-        *(undefined7 *)&pJVar10->field_0x9 = uVar3;
-        pJVar12->target = pcVar1;
-        pJVar12->targetIsTerminal = bVar4;
-        *(undefined7 *)&pJVar12->field_0x9 = uVar5;
-        pJVar12 = pJVar12 + 1;
+        bVar6 = pJVar11->targetIsTerminal;
+        uVar3 = *(undefined7 *)&pJVar11->field_0x9;
+        pcVar1 = pJVar9->target;
+        bVar4 = pJVar9->targetIsTerminal;
+        uVar5 = *(undefined7 *)&pJVar9->field_0x9;
+        pJVar9->target = pJVar11->target;
+        pJVar9->targetIsTerminal = bVar6;
+        *(undefined7 *)&pJVar9->field_0x9 = uVar3;
+        pJVar11->target = pcVar1;
+        pJVar11->targetIsTerminal = bVar4;
+        *(undefined7 *)&pJVar11->field_0x9 = uVar5;
+        pJVar11 = pJVar11 + 1;
         pJVar7 = pJVar7 + 1;
-        pJVar9 = pJVar2;
-        pJVar10 = pJVar10 + 1;
+        _Mid = pJVar2;
+        pJVar9 = pJVar9 + 1;
       }
       else {
-        pJVar9 = pJVar2 + -1;
-        if (pJVar12 == param_2) {
-          pJVar11 = pJVar10 + -1;
-          if (pJVar9 != pJVar11) {
-            bVar6 = pJVar10[-1].targetIsTerminal;
-            uVar3 = *(undefined7 *)&pJVar10[-1].field_0x9;
-            pcVar1 = pJVar9->target;
+        _Mid = pJVar2 + -1;
+        if (pJVar11 == param_2) {
+          pJVar10 = pJVar9 + -1;
+          if (_Mid != pJVar10) {
+            bVar6 = pJVar9[-1].targetIsTerminal;
+            uVar3 = *(undefined7 *)&pJVar9[-1].field_0x9;
+            pcVar1 = _Mid->target;
             bVar4 = pJVar2[-1].targetIsTerminal;
             uVar5 = *(undefined7 *)&pJVar2[-1].field_0x9;
-            pJVar9->target = pJVar11->target;
+            _Mid->target = pJVar10->target;
             pJVar2[-1].targetIsTerminal = bVar6;
             *(undefined7 *)&pJVar2[-1].field_0x9 = uVar3;
-            pJVar11->target = pcVar1;
-            pJVar10[-1].targetIsTerminal = bVar4;
-            *(undefined7 *)&pJVar10[-1].field_0x9 = uVar5;
+            pJVar10->target = pcVar1;
+            pJVar9[-1].targetIsTerminal = bVar4;
+            *(undefined7 *)&pJVar9[-1].field_0x9 = uVar5;
           }
           bVar6 = pJVar7[-1].targetIsTerminal;
           uVar3 = *(undefined7 *)&pJVar7[-1].field_0x9;
-          pcVar1 = pJVar11->target;
-          bVar4 = pJVar10[-1].targetIsTerminal;
-          uVar5 = *(undefined7 *)&pJVar10[-1].field_0x9;
-          pJVar11->target = pJVar7[-1].target;
-          pJVar10[-1].targetIsTerminal = bVar6;
-          *(undefined7 *)&pJVar10[-1].field_0x9 = uVar3;
+          pcVar1 = pJVar10->target;
+          bVar4 = pJVar9[-1].targetIsTerminal;
+          uVar5 = *(undefined7 *)&pJVar9[-1].field_0x9;
+          pJVar10->target = pJVar7[-1].target;
+          pJVar9[-1].targetIsTerminal = bVar6;
+          *(undefined7 *)&pJVar9[-1].field_0x9 = uVar3;
           pJVar7[-1].target = pcVar1;
           pJVar7[-1].targetIsTerminal = bVar4;
           *(undefined7 *)&pJVar7[-1].field_0x9 = uVar5;
           pJVar7 = pJVar7 + -1;
-          pJVar10 = pJVar11;
+          pJVar9 = pJVar10;
         }
         else {
-          pcVar1 = pJVar12->target;
-          bVar4 = pJVar12->targetIsTerminal;
-          uVar5 = *(undefined7 *)&pJVar12->field_0x9;
+          pcVar1 = pJVar11->target;
+          bVar4 = pJVar11->targetIsTerminal;
+          uVar5 = *(undefined7 *)&pJVar11->field_0x9;
           bVar6 = pJVar2[-1].targetIsTerminal;
           uVar3 = *(undefined7 *)&pJVar2[-1].field_0x9;
-          pJVar12->target = pJVar9->target;
-          pJVar12->targetIsTerminal = bVar6;
-          *(undefined7 *)&pJVar12->field_0x9 = uVar3;
-          pJVar9->target = pcVar1;
+          pJVar11->target = _Mid->target;
+          pJVar11->targetIsTerminal = bVar6;
+          *(undefined7 *)&pJVar11->field_0x9 = uVar3;
+          _Mid->target = pcVar1;
           pJVar2[-1].targetIsTerminal = bVar4;
           *(undefined7 *)&pJVar2[-1].field_0x9 = uVar5;
-          pJVar12 = pJVar12 + 1;
+          pJVar11 = pJVar11 + 1;
         }
       }
       goto joined_r0x00014145d7c6;
     }
-    local_48.target = pJVar12->target;
-    local_48.targetIsTerminal = pJVar12->targetIsTerminal;
-    local_48._9_7_ = *(undefined7 *)&pJVar12->field_0x9;
-    local_58.target = pJVar10->target;
-    local_58.targetIsTerminal = pJVar10->targetIsTerminal;
-    local_58._9_7_ = *(undefined7 *)&pJVar10->field_0x9;
+    local_48.target = pJVar11->target;
+    local_48.targetIsTerminal = pJVar11->targetIsTerminal;
+    local_48._9_7_ = *(undefined7 *)&pJVar11->field_0x9;
+    local_58.target = pJVar9->target;
+    local_58.targetIsTerminal = pJVar9->targetIsTerminal;
+    local_58._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
     bVar6 = (*param_3)(&local_58,&local_48);
     if (!bVar6) {
-      local_48.target = pJVar10->target;
-      local_48.targetIsTerminal = pJVar10->targetIsTerminal;
-      local_48._9_7_ = *(undefined7 *)&pJVar10->field_0x9;
-      local_58.target = pJVar12->target;
-      local_58.targetIsTerminal = pJVar12->targetIsTerminal;
-      local_58._9_7_ = *(undefined7 *)&pJVar12->field_0x9;
+      local_48.target = pJVar9->target;
+      local_48.targetIsTerminal = pJVar9->targetIsTerminal;
+      local_48._9_7_ = *(undefined7 *)&pJVar9->field_0x9;
+      local_58.target = pJVar11->target;
+      local_58.targetIsTerminal = pJVar11->targetIsTerminal;
+      local_58._9_7_ = *(undefined7 *)&pJVar11->field_0x9;
       bVar6 = (*param_3)(&local_58,&local_48);
       if (bVar6) goto joined_r0x00014145d82f;
-      if (pJVar7 != pJVar12) {
-        bVar6 = pJVar12->targetIsTerminal;
-        uVar3 = *(undefined7 *)&pJVar12->field_0x9;
+      if (pJVar7 != pJVar11) {
+        bVar6 = pJVar11->targetIsTerminal;
+        uVar3 = *(undefined7 *)&pJVar11->field_0x9;
         pcVar1 = pJVar7->target;
         bVar4 = pJVar7->targetIsTerminal;
         uVar5 = *(undefined7 *)&pJVar7->field_0x9;
-        pJVar7->target = pJVar12->target;
+        pJVar7->target = pJVar11->target;
         pJVar7->targetIsTerminal = bVar6;
         *(undefined7 *)&pJVar7->field_0x9 = uVar3;
-        pJVar12->target = pcVar1;
-        pJVar12->targetIsTerminal = bVar4;
-        *(undefined7 *)&pJVar12->field_0x9 = uVar5;
+        pJVar11->target = pcVar1;
+        pJVar11->targetIsTerminal = bVar4;
+        *(undefined7 *)&pJVar11->field_0x9 = uVar5;
       }
       pJVar7 = pJVar7 + 1;
     }
-    pJVar12 = pJVar12 + 1;
+    pJVar11 = pJVar11 + 1;
   } while( true );
 }
 
@@ -3328,17 +3322,17 @@ _Partition_by_median_guess_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock
   bool bVar7;
   actionBlock_t *paVar8;
   longlong lVar9;
+  actionBlock_t *_Mid;
   actionBlock_t *paVar10;
   actionBlock_t *paVar11;
   actionBlock_t *paVar12;
   actionBlock_t *paVar13;
-  actionBlock_t *paVar14;
   actionBlock_t local_58;
   actionBlock_t local_48;
   
-  paVar13 = param_2 + -1;
-  paVar10 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
-  lVar9 = (longlong)paVar13 - (longlong)param_1 >> 4;
+  paVar12 = param_2 + -1;
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  lVar9 = (longlong)paVar12 - (longlong)param_1 >> 4;
   paVar8 = param_1;
   if (0x28 < lVar9) {
     lVar9 = lVar9 + 1 >> 3;
@@ -3346,217 +3340,217 @@ _Partition_by_median_guess_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock
     _Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
               (param_1,(actionBlock_t *)local_48.pos,param_1 + lVar9 * 2,param_3);
     _Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-              (paVar10 + -lVar9,paVar10,paVar10 + lVar9,param_3);
-    local_58.pos = (char *)(paVar13 + -lVar9);
+              (_Mid + -lVar9,_Mid,_Mid + lVar9,param_3);
+    local_58.pos = (char *)(paVar12 + -lVar9);
     _Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-              (paVar13 + lVar9 * -2,(actionBlock_t *)local_58.pos,paVar13,param_3);
+              (paVar12 + lVar9 * -2,(actionBlock_t *)local_58.pos,paVar12,param_3);
     paVar8 = (actionBlock_t *)local_48.pos;
-    paVar13 = (actionBlock_t *)local_58.pos;
+    paVar12 = (actionBlock_t *)local_58.pos;
   }
   _Med3_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-            (paVar8,paVar10,paVar13,param_3);
-  paVar13 = paVar10 + 1;
-  if (param_1 < paVar10) {
+            (paVar8,_Mid,paVar12,param_3);
+  paVar12 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      local_48.pos = paVar10->pos;
-      local_48.action = paVar10->action;
-      local_48.context = paVar10->context;
-      paVar8 = paVar10 + -1;
+      local_48.pos = _Mid->pos;
+      local_48.action = _Mid->action;
+      local_48.context = _Mid->context;
+      paVar8 = _Mid + -1;
       local_58.pos = paVar8->pos;
-      local_58.action = paVar10[-1].action;
-      local_58.context = paVar10[-1].context;
+      local_58.action = _Mid[-1].action;
+      local_58.context = _Mid[-1].context;
       bVar7 = (*param_3)(&local_58,&local_48);
       if (bVar7) break;
       local_48.pos = paVar8->pos;
-      local_48.action = paVar10[-1].action;
-      local_48.context = paVar10[-1].context;
-      local_58.pos = paVar10->pos;
-      local_58.action = paVar10->action;
-      local_58.context = paVar10->context;
+      local_48.action = _Mid[-1].action;
+      local_48.context = _Mid[-1].context;
+      local_58.pos = _Mid->pos;
+      local_58.action = _Mid->action;
+      local_58.context = _Mid->context;
       bVar7 = (*param_3)(&local_58,&local_48);
-      if ((bVar7) || (paVar10 = paVar8, paVar8 <= param_1)) break;
+      if ((bVar7) || (_Mid = paVar8, paVar8 <= param_1)) break;
     }
   }
-  paVar8 = paVar13;
-  paVar11 = paVar10;
-  if (paVar13 < param_2) {
+  paVar8 = paVar12;
+  paVar10 = _Mid;
+  if (paVar12 < param_2) {
     while( true ) {
-      local_48.pos = paVar10->pos;
-      local_48.action = paVar10->action;
-      local_48.context = paVar10->context;
-      local_58.pos = paVar13->pos;
-      local_58.action = paVar13->action;
-      local_58.context = paVar13->context;
+      local_48.pos = _Mid->pos;
+      local_48.action = _Mid->action;
+      local_48.context = _Mid->context;
+      local_58.pos = paVar12->pos;
+      local_58.action = paVar12->action;
+      local_58.context = paVar12->context;
       bVar7 = (*param_3)(&local_58,&local_48);
-      paVar8 = paVar13;
+      paVar8 = paVar12;
       if (bVar7) break;
-      local_48.pos = paVar13->pos;
-      local_48.action = paVar13->action;
-      local_48.context = paVar13->context;
-      local_58.pos = paVar10->pos;
-      local_58.action = paVar10->action;
-      local_58.context = paVar10->context;
+      local_48.pos = paVar12->pos;
+      local_48.action = paVar12->action;
+      local_48.context = paVar12->context;
+      local_58.pos = _Mid->pos;
+      local_58.action = _Mid->action;
+      local_58.context = _Mid->context;
       bVar7 = (*param_3)(&local_58,&local_48);
-      if ((bVar7) || (paVar13 = paVar13 + 1, paVar8 = paVar13, param_2 <= paVar13)) break;
+      if ((bVar7) || (paVar12 = paVar12 + 1, paVar8 = paVar12, param_2 <= paVar12)) break;
     }
   }
 joined_r0x00014145dbb6:
   do {
-    paVar2 = paVar10;
-    if (param_2 <= paVar13) {
+    paVar2 = _Mid;
+    if (param_2 <= paVar12) {
 joined_r0x00014145dc1f:
       for (; param_1 < paVar2; paVar2 = paVar2 + -1) {
-        paVar14 = paVar10 + -1;
-        local_48.pos = paVar11->pos;
-        local_48.action = paVar11->action;
-        local_48.context = paVar11->context;
-        local_58.pos = paVar14->pos;
-        local_58.action = paVar10[-1].action;
-        local_58.context = paVar10[-1].context;
+        paVar13 = _Mid + -1;
+        local_48.pos = paVar10->pos;
+        local_48.action = paVar10->action;
+        local_48.context = paVar10->context;
+        local_58.pos = paVar13->pos;
+        local_58.action = _Mid[-1].action;
+        local_58.context = _Mid[-1].context;
         bVar7 = (*param_3)(&local_58,&local_48);
-        paVar12 = paVar11;
+        paVar11 = paVar10;
         if (!bVar7) {
-          local_48.pos = paVar14->pos;
-          local_48.action = paVar10[-1].action;
-          local_48.context = paVar10[-1].context;
-          local_58.pos = paVar11->pos;
-          local_58.action = paVar11->action;
-          local_58.context = paVar11->context;
+          local_48.pos = paVar13->pos;
+          local_48.action = _Mid[-1].action;
+          local_48.context = _Mid[-1].context;
+          local_58.pos = paVar10->pos;
+          local_58.action = paVar10->action;
+          local_58.context = paVar10->context;
           bVar7 = (*param_3)(&local_58,&local_48);
           if (bVar7) break;
-          paVar12 = paVar11 + -1;
-          if (paVar12 != paVar14) {
-            aVar3 = paVar10[-1].action;
-            iVar4 = paVar10[-1].context;
-            pcVar1 = paVar12->pos;
-            aVar5 = paVar11[-1].action;
-            iVar6 = paVar11[-1].context;
-            paVar12->pos = paVar14->pos;
-            paVar11[-1].action = aVar3;
-            paVar11[-1].context = iVar4;
-            paVar14->pos = pcVar1;
-            paVar10[-1].action = aVar5;
-            paVar10[-1].context = iVar6;
+          paVar11 = paVar10 + -1;
+          if (paVar11 != paVar13) {
+            aVar3 = _Mid[-1].action;
+            iVar4 = _Mid[-1].context;
+            pcVar1 = paVar11->pos;
+            aVar5 = paVar10[-1].action;
+            iVar6 = paVar10[-1].context;
+            paVar11->pos = paVar13->pos;
+            paVar10[-1].action = aVar3;
+            paVar10[-1].context = iVar4;
+            paVar13->pos = pcVar1;
+            _Mid[-1].action = aVar5;
+            _Mid[-1].context = iVar6;
           }
         }
-        paVar10 = paVar14;
-        paVar11 = paVar12;
+        _Mid = paVar13;
+        paVar10 = paVar11;
       }
       if (paVar2 == param_1) {
-        if (paVar13 == param_2) {
-          __return_storage_ptr__->first = paVar11;
+        if (paVar12 == param_2) {
+          __return_storage_ptr__->first = paVar10;
           __return_storage_ptr__->second = paVar8;
           return __return_storage_ptr__;
         }
-        if (paVar8 != paVar13) {
+        if (paVar8 != paVar12) {
           aVar3 = paVar8->action;
           iVar4 = paVar8->context;
-          pcVar1 = paVar11->pos;
-          aVar5 = paVar11->action;
-          iVar6 = paVar11->context;
-          paVar11->pos = paVar8->pos;
-          paVar11->action = aVar3;
-          paVar11->context = iVar4;
+          pcVar1 = paVar10->pos;
+          aVar5 = paVar10->action;
+          iVar6 = paVar10->context;
+          paVar10->pos = paVar8->pos;
+          paVar10->action = aVar3;
+          paVar10->context = iVar4;
           paVar8->pos = pcVar1;
           paVar8->action = aVar5;
           paVar8->context = iVar6;
         }
-        aVar3 = paVar13->action;
-        iVar4 = paVar13->context;
-        pcVar1 = paVar11->pos;
-        aVar5 = paVar11->action;
-        iVar6 = paVar11->context;
-        paVar11->pos = paVar13->pos;
-        paVar11->action = aVar3;
-        paVar11->context = iVar4;
-        paVar13->pos = pcVar1;
-        paVar13->action = aVar5;
-        paVar13->context = iVar6;
-        paVar13 = paVar13 + 1;
+        aVar3 = paVar12->action;
+        iVar4 = paVar12->context;
+        pcVar1 = paVar10->pos;
+        aVar5 = paVar10->action;
+        iVar6 = paVar10->context;
+        paVar10->pos = paVar12->pos;
+        paVar10->action = aVar3;
+        paVar10->context = iVar4;
+        paVar12->pos = pcVar1;
+        paVar12->action = aVar5;
+        paVar12->context = iVar6;
+        paVar12 = paVar12 + 1;
         paVar8 = paVar8 + 1;
-        paVar10 = paVar2;
-        paVar11 = paVar11 + 1;
+        _Mid = paVar2;
+        paVar10 = paVar10 + 1;
       }
       else {
-        paVar10 = paVar2 + -1;
-        if (paVar13 == param_2) {
-          paVar12 = paVar11 + -1;
-          if (paVar10 != paVar12) {
-            aVar3 = paVar11[-1].action;
-            iVar4 = paVar11[-1].context;
-            pcVar1 = paVar10->pos;
+        _Mid = paVar2 + -1;
+        if (paVar12 == param_2) {
+          paVar11 = paVar10 + -1;
+          if (_Mid != paVar11) {
+            aVar3 = paVar10[-1].action;
+            iVar4 = paVar10[-1].context;
+            pcVar1 = _Mid->pos;
             aVar5 = paVar2[-1].action;
             iVar6 = paVar2[-1].context;
-            paVar10->pos = paVar12->pos;
+            _Mid->pos = paVar11->pos;
             paVar2[-1].action = aVar3;
             paVar2[-1].context = iVar4;
-            paVar12->pos = pcVar1;
-            paVar11[-1].action = aVar5;
-            paVar11[-1].context = iVar6;
+            paVar11->pos = pcVar1;
+            paVar10[-1].action = aVar5;
+            paVar10[-1].context = iVar6;
           }
           aVar3 = paVar8[-1].action;
           iVar4 = paVar8[-1].context;
-          pcVar1 = paVar12->pos;
-          aVar5 = paVar11[-1].action;
-          iVar6 = paVar11[-1].context;
-          paVar12->pos = paVar8[-1].pos;
-          paVar11[-1].action = aVar3;
-          paVar11[-1].context = iVar4;
+          pcVar1 = paVar11->pos;
+          aVar5 = paVar10[-1].action;
+          iVar6 = paVar10[-1].context;
+          paVar11->pos = paVar8[-1].pos;
+          paVar10[-1].action = aVar3;
+          paVar10[-1].context = iVar4;
           paVar8[-1].pos = pcVar1;
           paVar8[-1].action = aVar5;
           paVar8[-1].context = iVar6;
           paVar8 = paVar8 + -1;
-          paVar11 = paVar12;
+          paVar10 = paVar11;
         }
         else {
-          pcVar1 = paVar13->pos;
-          aVar5 = paVar13->action;
-          iVar6 = paVar13->context;
+          pcVar1 = paVar12->pos;
+          aVar5 = paVar12->action;
+          iVar6 = paVar12->context;
           aVar3 = paVar2[-1].action;
           iVar4 = paVar2[-1].context;
-          paVar13->pos = paVar10->pos;
-          paVar13->action = aVar3;
-          paVar13->context = iVar4;
-          paVar10->pos = pcVar1;
+          paVar12->pos = _Mid->pos;
+          paVar12->action = aVar3;
+          paVar12->context = iVar4;
+          _Mid->pos = pcVar1;
           paVar2[-1].action = aVar5;
           paVar2[-1].context = iVar6;
-          paVar13 = paVar13 + 1;
+          paVar12 = paVar12 + 1;
         }
       }
       goto joined_r0x00014145dbb6;
     }
-    local_48.pos = paVar13->pos;
-    local_48.action = paVar13->action;
-    local_48.context = paVar13->context;
-    local_58.pos = paVar11->pos;
-    local_58.action = paVar11->action;
-    local_58.context = paVar11->context;
+    local_48.pos = paVar12->pos;
+    local_48.action = paVar12->action;
+    local_48.context = paVar12->context;
+    local_58.pos = paVar10->pos;
+    local_58.action = paVar10->action;
+    local_58.context = paVar10->context;
     bVar7 = (*param_3)(&local_58,&local_48);
     if (!bVar7) {
-      local_48.pos = paVar11->pos;
-      local_48.action = paVar11->action;
-      local_48.context = paVar11->context;
-      local_58.pos = paVar13->pos;
-      local_58.action = paVar13->action;
-      local_58.context = paVar13->context;
+      local_48.pos = paVar10->pos;
+      local_48.action = paVar10->action;
+      local_48.context = paVar10->context;
+      local_58.pos = paVar12->pos;
+      local_58.action = paVar12->action;
+      local_58.context = paVar12->context;
       bVar7 = (*param_3)(&local_58,&local_48);
       if (bVar7) goto joined_r0x00014145dc1f;
-      if (paVar8 != paVar13) {
-        aVar3 = paVar13->action;
-        iVar4 = paVar13->context;
+      if (paVar8 != paVar12) {
+        aVar3 = paVar12->action;
+        iVar4 = paVar12->context;
         pcVar1 = paVar8->pos;
         aVar5 = paVar8->action;
         iVar6 = paVar8->context;
-        paVar8->pos = paVar13->pos;
+        paVar8->pos = paVar12->pos;
         paVar8->action = aVar3;
         paVar8->context = iVar4;
-        paVar13->pos = pcVar1;
-        paVar13->action = aVar5;
-        paVar13->context = iVar6;
+        paVar12->pos = pcVar1;
+        paVar12->action = aVar5;
+        paVar12->context = iVar6;
       }
       paVar8 = paVar8 + 1;
     }
-    paVar13 = paVar13 + 1;
+    paVar12 = paVar12 + 1;
   } while( true );
 }
 
@@ -3578,11 +3572,11 @@ std::_Partition_by_median_guess_unchecked<blockType_t_*,bool_(__cdecl*)(blockTyp
   bool bVar7;
   longlong lVar8;
   blockType_t *pbVar9;
+  blockType_t *_Mid;
   blockType_t *pbVar10;
   blockType_t *pbVar11;
   blockType_t *pbVar12;
   blockType_t *pbVar13;
-  blockType_t *pbVar14;
   blockType_t local_148;
   blockType_t local_128;
   blockType_t local_108;
@@ -3593,9 +3587,9 @@ std::_Partition_by_median_guess_unchecked<blockType_t_*,bool_(__cdecl*)(blockTyp
   blockType_t local_78;
   blockType_t local_58;
   
-  pbVar13 = param_2 + -1;
-  pbVar10 = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
-  lVar8 = ((longlong)pbVar13 - (longlong)param_1) / 0x18;
+  pbVar12 = param_2 + -1;
+  _Mid = param_1 + (((longlong)param_2 - (longlong)param_1) / 0x18 >> 1);
+  lVar8 = ((longlong)pbVar12 - (longlong)param_1) / 0x18;
   pbVar9 = param_1;
   if (0x28 < lVar8) {
     lVar8 = lVar8 + 1 >> 3;
@@ -3603,253 +3597,253 @@ std::_Partition_by_median_guess_unchecked<blockType_t_*,bool_(__cdecl*)(blockTyp
     _Med3_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
               (param_1,local_c8,param_1 + lVar8 * 2,param_3);
     _Med3_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-              (pbVar10 + -lVar8,pbVar10,pbVar10 + lVar8,param_3);
-    pbVar13 = pbVar13 + -lVar8;
+              (_Mid + -lVar8,_Mid,_Mid + lVar8,param_3);
+    pbVar12 = pbVar12 + -lVar8;
     _Med3_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-              (param_2 + -1 + lVar8 * -2,pbVar13,param_2 + -1,param_3);
+              (param_2 + -1 + lVar8 * -2,pbVar12,param_2 + -1,param_3);
     pbVar9 = local_c8;
   }
   _Med3_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-            (pbVar9,pbVar10,pbVar13,param_3);
-  pbVar13 = pbVar10 + 1;
-  if (param_1 < pbVar10) {
+            (pbVar9,_Mid,pbVar12,param_3);
+  pbVar12 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      local_148.begin = pbVar10->begin;
-      local_148.blocks = pbVar10->blocks;
-      local_148.mustBeReferenced = pbVar10->mustBeReferenced;
-      local_148._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
-      pbVar9 = pbVar10 + -1;
+      local_148.begin = _Mid->begin;
+      local_148.blocks = _Mid->blocks;
+      local_148.mustBeReferenced = _Mid->mustBeReferenced;
+      local_148._17_7_ = *(undefined7 *)&_Mid->field_0x11;
+      pbVar9 = _Mid + -1;
       local_128.begin = pbVar9->begin;
-      local_128.blocks = pbVar10[-1].blocks;
-      local_128.mustBeReferenced = pbVar10[-1].mustBeReferenced;
-      local_128._17_7_ = *(undefined7 *)&pbVar10[-1].field_0x11;
+      local_128.blocks = _Mid[-1].blocks;
+      local_128.mustBeReferenced = _Mid[-1].mustBeReferenced;
+      local_128._17_7_ = *(undefined7 *)&_Mid[-1].field_0x11;
       bVar7 = (*param_3)(&local_128,&local_148);
       if (bVar7) break;
       local_108.begin = pbVar9->begin;
-      local_108.blocks = pbVar10[-1].blocks;
-      local_108.mustBeReferenced = pbVar10[-1].mustBeReferenced;
-      local_108._17_7_ = *(undefined7 *)&pbVar10[-1].field_0x11;
-      local_e8.begin = pbVar10->begin;
-      local_e8.blocks = pbVar10->blocks;
-      local_e8.mustBeReferenced = pbVar10->mustBeReferenced;
-      local_e8._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
+      local_108.blocks = _Mid[-1].blocks;
+      local_108.mustBeReferenced = _Mid[-1].mustBeReferenced;
+      local_108._17_7_ = *(undefined7 *)&_Mid[-1].field_0x11;
+      local_e8.begin = _Mid->begin;
+      local_e8.blocks = _Mid->blocks;
+      local_e8.mustBeReferenced = _Mid->mustBeReferenced;
+      local_e8._17_7_ = *(undefined7 *)&_Mid->field_0x11;
       bVar7 = (*param_3)(&local_e8,&local_108);
-      if ((bVar7) || (pbVar10 = pbVar9, pbVar9 <= param_1)) break;
+      if ((bVar7) || (_Mid = pbVar9, pbVar9 <= param_1)) break;
     }
   }
-  pbVar9 = pbVar13;
-  pbVar11 = pbVar10;
-  if (pbVar13 < param_2) {
+  pbVar9 = pbVar12;
+  pbVar10 = _Mid;
+  if (pbVar12 < param_2) {
     while( true ) {
-      local_e8.begin = pbVar10->begin;
-      local_e8.blocks = pbVar10->blocks;
-      local_e8.mustBeReferenced = pbVar10->mustBeReferenced;
-      local_e8._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
-      local_108.begin = pbVar13->begin;
-      local_108.blocks = pbVar13->blocks;
-      local_108.mustBeReferenced = pbVar13->mustBeReferenced;
-      local_108._17_7_ = *(undefined7 *)&pbVar13->field_0x11;
+      local_e8.begin = _Mid->begin;
+      local_e8.blocks = _Mid->blocks;
+      local_e8.mustBeReferenced = _Mid->mustBeReferenced;
+      local_e8._17_7_ = *(undefined7 *)&_Mid->field_0x11;
+      local_108.begin = pbVar12->begin;
+      local_108.blocks = pbVar12->blocks;
+      local_108.mustBeReferenced = pbVar12->mustBeReferenced;
+      local_108._17_7_ = *(undefined7 *)&pbVar12->field_0x11;
       bVar7 = (*param_3)(&local_108,&local_e8);
-      pbVar9 = pbVar13;
+      pbVar9 = pbVar12;
       if (bVar7) break;
-      local_128.begin = pbVar13->begin;
-      local_128.blocks = pbVar13->blocks;
-      local_128.mustBeReferenced = pbVar13->mustBeReferenced;
-      local_128._17_7_ = *(undefined7 *)&pbVar13->field_0x11;
-      local_148.begin = pbVar10->begin;
-      local_148.blocks = pbVar10->blocks;
-      local_148.mustBeReferenced = pbVar10->mustBeReferenced;
-      local_148._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
+      local_128.begin = pbVar12->begin;
+      local_128.blocks = pbVar12->blocks;
+      local_128.mustBeReferenced = pbVar12->mustBeReferenced;
+      local_128._17_7_ = *(undefined7 *)&pbVar12->field_0x11;
+      local_148.begin = _Mid->begin;
+      local_148.blocks = _Mid->blocks;
+      local_148.mustBeReferenced = _Mid->mustBeReferenced;
+      local_148._17_7_ = *(undefined7 *)&_Mid->field_0x11;
       bVar7 = (*param_3)(&local_148,&local_128);
-      if ((bVar7) || (pbVar13 = pbVar13 + 1, pbVar9 = pbVar13, param_2 <= pbVar13)) break;
+      if ((bVar7) || (pbVar12 = pbVar12 + 1, pbVar9 = pbVar12, param_2 <= pbVar12)) break;
     }
   }
 joined_r0x00014145e03b:
   do {
-    pbVar4 = pbVar10;
-    if (param_2 <= pbVar13) {
+    pbVar4 = _Mid;
+    if (param_2 <= pbVar12) {
 joined_r0x00014145e0f1:
       for (; param_1 < pbVar4; pbVar4 = pbVar4 + -1) {
-        pbVar14 = pbVar10 + -1;
-        local_b8.begin = pbVar11->begin;
-        local_b8.blocks = pbVar11->blocks;
-        local_b8.mustBeReferenced = pbVar11->mustBeReferenced;
-        local_b8._17_7_ = *(undefined7 *)&pbVar11->field_0x11;
-        local_98.begin = pbVar14->begin;
-        local_98.blocks = pbVar10[-1].blocks;
-        local_98.mustBeReferenced = pbVar10[-1].mustBeReferenced;
-        local_98._17_7_ = *(undefined7 *)&pbVar10[-1].field_0x11;
+        pbVar13 = _Mid + -1;
+        local_b8.begin = pbVar10->begin;
+        local_b8.blocks = pbVar10->blocks;
+        local_b8.mustBeReferenced = pbVar10->mustBeReferenced;
+        local_b8._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
+        local_98.begin = pbVar13->begin;
+        local_98.blocks = _Mid[-1].blocks;
+        local_98.mustBeReferenced = _Mid[-1].mustBeReferenced;
+        local_98._17_7_ = *(undefined7 *)&_Mid[-1].field_0x11;
         bVar7 = (*param_3)(&local_98,&local_b8);
-        pbVar12 = pbVar11;
+        pbVar11 = pbVar10;
         if (!bVar7) {
-          local_78.begin = pbVar14->begin;
-          local_78.blocks = pbVar10[-1].blocks;
-          local_78.mustBeReferenced = pbVar10[-1].mustBeReferenced;
-          local_78._17_7_ = *(undefined7 *)&pbVar10[-1].field_0x11;
-          local_58.begin = pbVar11->begin;
-          local_58.blocks = pbVar11->blocks;
-          local_58.mustBeReferenced = pbVar11->mustBeReferenced;
-          local_58._17_7_ = *(undefined7 *)&pbVar11->field_0x11;
+          local_78.begin = pbVar13->begin;
+          local_78.blocks = _Mid[-1].blocks;
+          local_78.mustBeReferenced = _Mid[-1].mustBeReferenced;
+          local_78._17_7_ = *(undefined7 *)&_Mid[-1].field_0x11;
+          local_58.begin = pbVar10->begin;
+          local_58.blocks = pbVar10->blocks;
+          local_58.mustBeReferenced = pbVar10->mustBeReferenced;
+          local_58._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
           bVar7 = (*param_3)(&local_58,&local_78);
           if (bVar7) break;
-          pbVar12 = pbVar11 + -1;
-          if (pbVar12 != pbVar14) {
-            pbVar1 = pbVar10[-1].blocks;
-            pcVar2 = pbVar12->begin;
-            pbVar3 = pbVar11[-1].blocks;
-            bVar7 = pbVar11[-1].mustBeReferenced;
-            uVar6 = *(undefined7 *)&pbVar11[-1].field_0x11;
-            pbVar12->begin = pbVar14->begin;
-            pbVar11[-1].blocks = pbVar1;
-            uVar5 = *(undefined7 *)&pbVar10[-1].field_0x11;
-            pbVar11[-1].mustBeReferenced = pbVar10[-1].mustBeReferenced;
-            *(undefined7 *)&pbVar11[-1].field_0x11 = uVar5;
-            pbVar14->begin = pcVar2;
-            pbVar10[-1].blocks = pbVar3;
-            pbVar10[-1].mustBeReferenced = bVar7;
-            *(undefined7 *)&pbVar10[-1].field_0x11 = uVar6;
+          pbVar11 = pbVar10 + -1;
+          if (pbVar11 != pbVar13) {
+            pbVar1 = _Mid[-1].blocks;
+            pcVar2 = pbVar11->begin;
+            pbVar3 = pbVar10[-1].blocks;
+            bVar7 = pbVar10[-1].mustBeReferenced;
+            uVar6 = *(undefined7 *)&pbVar10[-1].field_0x11;
+            pbVar11->begin = pbVar13->begin;
+            pbVar10[-1].blocks = pbVar1;
+            uVar5 = *(undefined7 *)&_Mid[-1].field_0x11;
+            pbVar10[-1].mustBeReferenced = _Mid[-1].mustBeReferenced;
+            *(undefined7 *)&pbVar10[-1].field_0x11 = uVar5;
+            pbVar13->begin = pcVar2;
+            _Mid[-1].blocks = pbVar3;
+            _Mid[-1].mustBeReferenced = bVar7;
+            *(undefined7 *)&_Mid[-1].field_0x11 = uVar6;
           }
         }
-        pbVar10 = pbVar14;
-        pbVar11 = pbVar12;
+        _Mid = pbVar13;
+        pbVar10 = pbVar11;
       }
       if (pbVar4 == param_1) {
-        if (pbVar13 == param_2) {
-          __return_storage_ptr__->first = pbVar11;
+        if (pbVar12 == param_2) {
+          __return_storage_ptr__->first = pbVar10;
           __return_storage_ptr__->second = pbVar9;
           return __return_storage_ptr__;
         }
-        if (pbVar9 != pbVar13) {
+        if (pbVar9 != pbVar12) {
           pbVar1 = pbVar9->blocks;
-          pcVar2 = pbVar11->begin;
-          pbVar3 = pbVar11->blocks;
-          bVar7 = pbVar11->mustBeReferenced;
-          uVar6 = *(undefined7 *)&pbVar11->field_0x11;
-          pbVar11->begin = pbVar9->begin;
-          pbVar11->blocks = pbVar1;
+          pcVar2 = pbVar10->begin;
+          pbVar3 = pbVar10->blocks;
+          bVar7 = pbVar10->mustBeReferenced;
+          uVar6 = *(undefined7 *)&pbVar10->field_0x11;
+          pbVar10->begin = pbVar9->begin;
+          pbVar10->blocks = pbVar1;
           uVar5 = *(undefined7 *)&pbVar9->field_0x11;
-          pbVar11->mustBeReferenced = pbVar9->mustBeReferenced;
-          *(undefined7 *)&pbVar11->field_0x11 = uVar5;
+          pbVar10->mustBeReferenced = pbVar9->mustBeReferenced;
+          *(undefined7 *)&pbVar10->field_0x11 = uVar5;
           pbVar9->begin = pcVar2;
           pbVar9->blocks = pbVar3;
           pbVar9->mustBeReferenced = bVar7;
           *(undefined7 *)&pbVar9->field_0x11 = uVar6;
         }
-        pbVar1 = pbVar13->blocks;
-        pcVar2 = pbVar11->begin;
-        pbVar3 = pbVar11->blocks;
-        bVar7 = pbVar11->mustBeReferenced;
-        uVar6 = *(undefined7 *)&pbVar11->field_0x11;
-        pbVar11->begin = pbVar13->begin;
-        pbVar11->blocks = pbVar1;
-        uVar5 = *(undefined7 *)&pbVar13->field_0x11;
-        pbVar11->mustBeReferenced = pbVar13->mustBeReferenced;
-        *(undefined7 *)&pbVar11->field_0x11 = uVar5;
-        pbVar13->begin = pcVar2;
-        pbVar13->blocks = pbVar3;
-        pbVar13->mustBeReferenced = bVar7;
-        *(undefined7 *)&pbVar13->field_0x11 = uVar6;
-        pbVar13 = pbVar13 + 1;
+        pbVar1 = pbVar12->blocks;
+        pcVar2 = pbVar10->begin;
+        pbVar3 = pbVar10->blocks;
+        bVar7 = pbVar10->mustBeReferenced;
+        uVar6 = *(undefined7 *)&pbVar10->field_0x11;
+        pbVar10->begin = pbVar12->begin;
+        pbVar10->blocks = pbVar1;
+        uVar5 = *(undefined7 *)&pbVar12->field_0x11;
+        pbVar10->mustBeReferenced = pbVar12->mustBeReferenced;
+        *(undefined7 *)&pbVar10->field_0x11 = uVar5;
+        pbVar12->begin = pcVar2;
+        pbVar12->blocks = pbVar3;
+        pbVar12->mustBeReferenced = bVar7;
+        *(undefined7 *)&pbVar12->field_0x11 = uVar6;
+        pbVar12 = pbVar12 + 1;
         pbVar9 = pbVar9 + 1;
-        pbVar10 = pbVar4;
-        pbVar11 = pbVar11 + 1;
+        _Mid = pbVar4;
+        pbVar10 = pbVar10 + 1;
       }
       else {
-        pbVar10 = pbVar4 + -1;
-        if (pbVar13 == param_2) {
-          pbVar12 = pbVar11 + -1;
-          if (pbVar10 != pbVar12) {
-            pbVar1 = pbVar11[-1].blocks;
-            pcVar2 = pbVar10->begin;
+        _Mid = pbVar4 + -1;
+        if (pbVar12 == param_2) {
+          pbVar11 = pbVar10 + -1;
+          if (_Mid != pbVar11) {
+            pbVar1 = pbVar10[-1].blocks;
+            pcVar2 = _Mid->begin;
             pbVar3 = pbVar4[-1].blocks;
             bVar7 = pbVar4[-1].mustBeReferenced;
             uVar6 = *(undefined7 *)&pbVar4[-1].field_0x11;
-            pbVar10->begin = pbVar12->begin;
+            _Mid->begin = pbVar11->begin;
             pbVar4[-1].blocks = pbVar1;
-            uVar5 = *(undefined7 *)&pbVar11[-1].field_0x11;
-            pbVar4[-1].mustBeReferenced = pbVar11[-1].mustBeReferenced;
+            uVar5 = *(undefined7 *)&pbVar10[-1].field_0x11;
+            pbVar4[-1].mustBeReferenced = pbVar10[-1].mustBeReferenced;
             *(undefined7 *)&pbVar4[-1].field_0x11 = uVar5;
-            pbVar12->begin = pcVar2;
-            pbVar11[-1].blocks = pbVar3;
-            pbVar11[-1].mustBeReferenced = bVar7;
-            *(undefined7 *)&pbVar11[-1].field_0x11 = uVar6;
+            pbVar11->begin = pcVar2;
+            pbVar10[-1].blocks = pbVar3;
+            pbVar10[-1].mustBeReferenced = bVar7;
+            *(undefined7 *)&pbVar10[-1].field_0x11 = uVar6;
           }
           pbVar1 = pbVar9[-1].blocks;
-          pcVar2 = pbVar12->begin;
-          pbVar3 = pbVar11[-1].blocks;
-          bVar7 = pbVar11[-1].mustBeReferenced;
-          uVar6 = *(undefined7 *)&pbVar11[-1].field_0x11;
-          pbVar12->begin = pbVar9[-1].begin;
-          pbVar11[-1].blocks = pbVar1;
+          pcVar2 = pbVar11->begin;
+          pbVar3 = pbVar10[-1].blocks;
+          bVar7 = pbVar10[-1].mustBeReferenced;
+          uVar6 = *(undefined7 *)&pbVar10[-1].field_0x11;
+          pbVar11->begin = pbVar9[-1].begin;
+          pbVar10[-1].blocks = pbVar1;
           uVar5 = *(undefined7 *)&pbVar9[-1].field_0x11;
-          pbVar11[-1].mustBeReferenced = pbVar9[-1].mustBeReferenced;
-          *(undefined7 *)&pbVar11[-1].field_0x11 = uVar5;
+          pbVar10[-1].mustBeReferenced = pbVar9[-1].mustBeReferenced;
+          *(undefined7 *)&pbVar10[-1].field_0x11 = uVar5;
           pbVar9[-1].begin = pcVar2;
           pbVar9[-1].blocks = pbVar3;
           pbVar9[-1].mustBeReferenced = bVar7;
           *(undefined7 *)&pbVar9[-1].field_0x11 = uVar6;
           pbVar9 = pbVar9 + -1;
-          pbVar11 = pbVar12;
+          pbVar10 = pbVar11;
         }
         else {
-          pcVar2 = pbVar13->begin;
-          pbVar3 = pbVar13->blocks;
-          bVar7 = pbVar13->mustBeReferenced;
-          uVar6 = *(undefined7 *)&pbVar13->field_0x11;
+          pcVar2 = pbVar12->begin;
+          pbVar3 = pbVar12->blocks;
+          bVar7 = pbVar12->mustBeReferenced;
+          uVar6 = *(undefined7 *)&pbVar12->field_0x11;
           pbVar1 = pbVar4[-1].blocks;
-          pbVar13->begin = pbVar10->begin;
-          pbVar13->blocks = pbVar1;
+          pbVar12->begin = _Mid->begin;
+          pbVar12->blocks = pbVar1;
           uVar5 = *(undefined7 *)&pbVar4[-1].field_0x11;
-          pbVar13->mustBeReferenced = pbVar4[-1].mustBeReferenced;
-          *(undefined7 *)&pbVar13->field_0x11 = uVar5;
-          pbVar10->begin = pcVar2;
+          pbVar12->mustBeReferenced = pbVar4[-1].mustBeReferenced;
+          *(undefined7 *)&pbVar12->field_0x11 = uVar5;
+          _Mid->begin = pcVar2;
           pbVar4[-1].blocks = pbVar3;
           pbVar4[-1].mustBeReferenced = bVar7;
           *(undefined7 *)&pbVar4[-1].field_0x11 = uVar6;
-          pbVar13 = pbVar13 + 1;
+          pbVar12 = pbVar12 + 1;
         }
       }
       goto joined_r0x00014145e03b;
     }
-    local_e8.begin = pbVar13->begin;
-    local_e8.blocks = pbVar13->blocks;
-    local_e8.mustBeReferenced = pbVar13->mustBeReferenced;
-    local_e8._17_7_ = *(undefined7 *)&pbVar13->field_0x11;
-    local_108.begin = pbVar11->begin;
-    local_108.blocks = pbVar11->blocks;
-    local_108.mustBeReferenced = pbVar11->mustBeReferenced;
-    local_108._17_7_ = *(undefined7 *)&pbVar11->field_0x11;
+    local_e8.begin = pbVar12->begin;
+    local_e8.blocks = pbVar12->blocks;
+    local_e8.mustBeReferenced = pbVar12->mustBeReferenced;
+    local_e8._17_7_ = *(undefined7 *)&pbVar12->field_0x11;
+    local_108.begin = pbVar10->begin;
+    local_108.blocks = pbVar10->blocks;
+    local_108.mustBeReferenced = pbVar10->mustBeReferenced;
+    local_108._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
     bVar7 = (*param_3)(&local_108,&local_e8);
     if (!bVar7) {
-      local_128.begin = pbVar11->begin;
-      local_128.blocks = pbVar11->blocks;
-      local_128.mustBeReferenced = pbVar11->mustBeReferenced;
-      local_128._17_7_ = *(undefined7 *)&pbVar11->field_0x11;
-      local_148.begin = pbVar13->begin;
-      local_148.blocks = pbVar13->blocks;
-      local_148.mustBeReferenced = pbVar13->mustBeReferenced;
-      local_148._17_7_ = *(undefined7 *)&pbVar13->field_0x11;
+      local_128.begin = pbVar10->begin;
+      local_128.blocks = pbVar10->blocks;
+      local_128.mustBeReferenced = pbVar10->mustBeReferenced;
+      local_128._17_7_ = *(undefined7 *)&pbVar10->field_0x11;
+      local_148.begin = pbVar12->begin;
+      local_148.blocks = pbVar12->blocks;
+      local_148.mustBeReferenced = pbVar12->mustBeReferenced;
+      local_148._17_7_ = *(undefined7 *)&pbVar12->field_0x11;
       bVar7 = (*param_3)(&local_148,&local_128);
       if (bVar7) goto joined_r0x00014145e0f1;
-      if (pbVar9 != pbVar13) {
-        pbVar1 = pbVar13->blocks;
+      if (pbVar9 != pbVar12) {
+        pbVar1 = pbVar12->blocks;
         pcVar2 = pbVar9->begin;
         pbVar3 = pbVar9->blocks;
         bVar7 = pbVar9->mustBeReferenced;
         uVar6 = *(undefined7 *)&pbVar9->field_0x11;
-        pbVar9->begin = pbVar13->begin;
+        pbVar9->begin = pbVar12->begin;
         pbVar9->blocks = pbVar1;
-        uVar5 = *(undefined7 *)&pbVar13->field_0x11;
-        pbVar9->mustBeReferenced = pbVar13->mustBeReferenced;
+        uVar5 = *(undefined7 *)&pbVar12->field_0x11;
+        pbVar9->mustBeReferenced = pbVar12->mustBeReferenced;
         *(undefined7 *)&pbVar9->field_0x11 = uVar5;
-        pbVar13->begin = pcVar2;
-        pbVar13->blocks = pbVar3;
-        pbVar13->mustBeReferenced = bVar7;
-        *(undefined7 *)&pbVar13->field_0x11 = uVar6;
+        pbVar12->begin = pcVar2;
+        pbVar12->blocks = pbVar3;
+        pbVar12->mustBeReferenced = bVar7;
+        *(undefined7 *)&pbVar12->field_0x11 = uVar6;
       }
       pbVar9 = pbVar9 + 1;
     }
-    pbVar13 = pbVar13 + 1;
+    pbVar12 = pbVar12 + 1;
   } while( true );
 }
 
@@ -3858,8 +3852,8 @@ joined_r0x00014145e0f1:
 
 void __cdecl
 std::_Sort_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-          (JumpTarget_t *param_1,JumpTarget_t *param_2,long64 param_3,
-          _func___cdecl_bool_JumpTarget_t_JumpTarget_t *param_4)
+          (JumpTarget_t *_First,JumpTarget_t *_Last,long64 _Ideal,
+          _func___cdecl_bool_JumpTarget_t_JumpTarget_t *_Pred)
 
 {
   JumpTarget_t *pJVar1;
@@ -3884,27 +3878,27 @@ std::_Sort_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
   pair<JumpTarget_t_*,JumpTarget_t_*> local_68;
   JumpTarget_t local_58 [2];
   
-  lVar7 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar7 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar7 = lVar7 >> 4;
     if (lVar7 < 0x21) {
 LAB_14145ea07:
-      if ((1 < lVar7) && (pJVar1 = param_1, pJVar10 = param_1, param_1 != param_2)) {
-        while (pJVar10 = pJVar10 + 1, pJVar10 != param_2) {
+      if ((1 < lVar7) && (pJVar1 = _First, pJVar10 = _First, _First != _Last)) {
+        while (pJVar10 = pJVar10 + 1, pJVar10 != _Last) {
           pJVar14 = (JumpTarget_t *)pJVar10->target;
           pJVar16 = *(JumpTarget_t **)&pJVar10->targetIsTerminal;
-          local_58[0].target = param_1->target;
-          local_58[0].targetIsTerminal = param_1->targetIsTerminal;
-          local_58[0]._9_7_ = *(undefined7 *)&param_1->field_0x9;
+          local_58[0].target = _First->target;
+          local_58[0].targetIsTerminal = _First->targetIsTerminal;
+          local_58[0]._9_7_ = *(undefined7 *)&_First->field_0x9;
           local_68.first = pJVar14;
           local_68.second = pJVar16;
-          bVar6 = (*param_4)((JumpTarget_t *)&local_68,local_58);
+          bVar6 = (*_Pred)((JumpTarget_t *)&local_68,local_58);
           if (bVar6) {
-            memmove((void *)((longlong)pJVar1 + (0x20 - ((longlong)pJVar10 - (longlong)param_1))),
-                    param_1,(longlong)pJVar10 - (longlong)param_1);
-            param_1->target = (char *)pJVar14;
-            *(JumpTarget_t **)&param_1->targetIsTerminal = pJVar16;
+            memmove((void *)((longlong)pJVar1 + (0x20 - ((longlong)pJVar10 - (longlong)_First))),
+                    _First,(longlong)pJVar10 - (longlong)_First);
+            _First->target = (char *)pJVar14;
+            *(JumpTarget_t **)&_First->targetIsTerminal = pJVar16;
           }
           else {
             local_78.target = pJVar1->target;
@@ -3912,7 +3906,7 @@ LAB_14145ea07:
             local_78._9_7_ = *(undefined7 *)&pJVar1->field_0x9;
             local_68.first = pJVar14;
             local_68.second = pJVar16;
-            bVar6 = (*param_4)((JumpTarget_t *)&local_68,&local_78);
+            bVar6 = (*_Pred)((JumpTarget_t *)&local_68,&local_78);
             pJVar5 = pJVar1;
             pJVar12 = pJVar10;
             pJVar13 = pJVar10;
@@ -3929,7 +3923,7 @@ LAB_14145ea07:
                 local_78._9_7_ = *(undefined7 *)&pJVar13[-1].field_0x9;
                 local_68.first = pJVar14;
                 local_68.second = pJVar16;
-                bVar6 = (*param_4)((JumpTarget_t *)&local_68,&local_78);
+                bVar6 = (*_Pred)((JumpTarget_t *)&local_68,&local_78);
                 pJVar5 = pJVar13 + -1;
                 pJVar12 = pJVar13;
               } while (bVar6);
@@ -3942,13 +3936,13 @@ LAB_14145ea07:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar7) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar7 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar11 = (longlong)_Last - (longlong)_First >> 4;
+        lVar7 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar7) {
           lVar9 = (longlong)(uVar11 - 1) >> 1;
-          local_78.target = (char *)(param_1 + lVar7);
+          local_78.target = (char *)(_First + lVar7);
           do {
             pcVar15 = ((JumpTarget_t *)((longlong)local_78.target + -0x10))->target;
             uVar17._0_1_ = ((JumpTarget_t *)((longlong)local_78.target + -0x10))->targetIsTerminal;
@@ -3960,30 +3954,30 @@ LAB_14145ea07:
             while (lVar3 < lVar9) {
               lVar2 = lVar3 * 2;
               lVar8 = lVar2 + 2;
-              local_68.first = (JumpTarget_t *)param_1[lVar2 + 1].target;
-              local_68.second = *(JumpTarget_t **)&param_1[lVar2 + 1].targetIsTerminal;
-              pJVar10 = param_1 + lVar8;
+              local_68.first = (JumpTarget_t *)_First[lVar2 + 1].target;
+              local_68.second = *(JumpTarget_t **)&_First[lVar2 + 1].targetIsTerminal;
+              pJVar10 = _First + lVar8;
               local_58[0].target = pJVar10->target;
               local_58[0].targetIsTerminal = pJVar10->targetIsTerminal;
               local_58[0]._9_7_ = *(undefined7 *)&pJVar10->field_0x9;
-              bVar6 = (*param_4)(local_58,(JumpTarget_t *)&local_68);
+              bVar6 = (*_Pred)(local_58,(JumpTarget_t *)&local_68);
               if (bVar6) {
                 lVar8 = lVar2 + 1;
               }
-              pJVar10 = param_1 + lVar8;
+              pJVar10 = _First + lVar8;
               bVar6 = pJVar10->targetIsTerminal;
               uVar4 = *(undefined7 *)&pJVar10->field_0x9;
-              pJVar1 = param_1 + lVar3;
+              pJVar1 = _First + lVar3;
               pJVar1->target = pJVar10->target;
               pJVar1->targetIsTerminal = bVar6;
               *(undefined7 *)&pJVar1->field_0x9 = uVar4;
               lVar3 = lVar8;
             }
             if ((lVar3 == lVar9) && ((uVar11 & 1) == 0)) {
-              pJVar1 = param_1 + (uVar11 - 1);
+              pJVar1 = _First + (uVar11 - 1);
               bVar6 = pJVar1->targetIsTerminal;
               uVar4 = *(undefined7 *)&pJVar1->field_0x9;
-              pJVar10 = param_1 + lVar3;
+              pJVar10 = _First + lVar3;
               pJVar10->target = pJVar1->target;
               pJVar10->targetIsTerminal = bVar6;
               *(undefined7 *)&pJVar10->field_0x9 = uVar4;
@@ -3991,22 +3985,22 @@ LAB_14145ea07:
             }
             while (lVar7 < lVar3) {
               lVar8 = lVar3 + -1 >> 1;
-              local_68.first = (JumpTarget_t *)param_1[lVar8].target;
-              local_68.second = *(JumpTarget_t **)&param_1[lVar8].targetIsTerminal;
+              local_68.first = (JumpTarget_t *)_First[lVar8].target;
+              local_68.second = *(JumpTarget_t **)&_First[lVar8].targetIsTerminal;
               local_58[0].target = pcVar15;
               local_58[0]._8_8_ = uVar17;
-              bVar6 = (*param_4)((JumpTarget_t *)&local_68,local_58);
+              bVar6 = (*_Pred)((JumpTarget_t *)&local_68,local_58);
               if (!bVar6) break;
-              pJVar10 = param_1 + lVar8;
+              pJVar10 = _First + lVar8;
               bVar6 = pJVar10->targetIsTerminal;
               uVar4 = *(undefined7 *)&pJVar10->field_0x9;
-              pJVar1 = param_1 + lVar3;
+              pJVar1 = _First + lVar3;
               pJVar1->target = pJVar10->target;
               pJVar1->targetIsTerminal = bVar6;
               *(undefined7 *)&pJVar1->field_0x9 = uVar4;
               lVar3 = lVar8;
             }
-            pJVar10 = param_1 + lVar3;
+            pJVar10 = _First + lVar3;
             pJVar10->target = pcVar15;
             pJVar10->targetIsTerminal = SUB81(uVar17,0);
             *(int7 *)&pJVar10->field_0x9 = SUB87(uVar17,1);
@@ -4021,40 +4015,40 @@ LAB_14145ea07:
             local_58[0].target = local_res10->target;
             local_58[0].targetIsTerminal = local_res10->targetIsTerminal;
             local_58[0]._9_7_ = *(undefined7 *)&local_res10->field_0x9;
-            bVar6 = param_1->targetIsTerminal;
-            uVar4 = *(undefined7 *)&param_1->field_0x9;
-            local_res10->target = param_1->target;
+            bVar6 = _First->targetIsTerminal;
+            uVar4 = *(undefined7 *)&_First->field_0x9;
+            local_res10->target = _First->target;
             local_res10->targetIsTerminal = bVar6;
             *(undefined7 *)&local_res10->field_0x9 = uVar4;
             _Pop_heap_hole_by_index<JumpTarget_t_*,JumpTarget_t,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-                      (param_1,0,(longlong)local_res10 - (longlong)param_1 >> 4,local_58,param_4);
+                      (_First,0,(longlong)local_res10 - (longlong)_First >> 4,local_58,_Pred);
           }
           local_res10 = local_res10 + -1;
-          uVar11 = (longlong)local_res10 + (0x10 - (longlong)param_1) >> 4;
+          uVar11 = (longlong)local_res10 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_14145ea07;
     }
     _Partition_by_median_guess_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-              (&local_68,param_1,param_2,param_4);
+              (&local_68,_First,_Last,_Pred);
     pJVar1 = local_68.second;
     pJVar10 = local_68.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_68.first - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)local_68.second & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_68.first - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)local_68.second & 0xfffffffffffffff0U)) {
       _Sort_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-                (param_1,local_68.first,param_3,param_4);
-      param_1 = pJVar1;
-      pJVar10 = param_2;
+                (_First,local_68.first,_Ideal,_Pred);
+      _First = pJVar1;
+      pJVar10 = _Last;
     }
     else {
       _Sort_unchecked<JumpTarget_t_*,bool_(__cdecl*)(JumpTarget_t,JumpTarget_t)>
-                (local_68.second,param_2,param_3,param_4);
+                (local_68.second,_Last,_Ideal,_Pred);
       local_res10 = pJVar10;
     }
-    lVar7 = (longlong)pJVar10 - (longlong)param_1;
-    param_2 = pJVar10;
+    lVar7 = (longlong)pJVar10 - (longlong)_First;
+    _Last = pJVar10;
   } while( true );
 }
 
@@ -4063,8 +4057,8 @@ LAB_14145ea07:
 
 void __cdecl
 std::_Sort_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-          (actionBlock_t *param_1,actionBlock_t *param_2,long64 param_3,
-          _func___cdecl_bool_actionBlock_t_actionBlock_t *param_4)
+          (actionBlock_t *_First,actionBlock_t *_Last,long64 _Ideal,
+          _func___cdecl_bool_actionBlock_t_actionBlock_t *_Pred)
 
 {
   actionBlock_t *paVar1;
@@ -4090,27 +4084,27 @@ std::_Sort_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t
   undefined1 local_68 [16];
   actionBlock_t local_58 [2];
   
-  lVar8 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar8 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar8 = lVar8 >> 4;
     if (lVar8 < 0x21) {
 LAB_14145ee27:
-      if ((1 < lVar8) && (paVar1 = param_1, paVar11 = param_1, param_1 != param_2)) {
-        while (paVar11 = paVar11 + 1, paVar11 != param_2) {
+      if ((1 < lVar8) && (paVar1 = _First, paVar11 = _First, _First != _Last)) {
+        while (paVar11 = paVar11 + 1, paVar11 != _Last) {
           paVar15 = (actionBlock_t *)paVar11->pos;
           paVar17 = *(actionBlock_t **)&paVar11->action;
-          local_58[0].pos = param_1->pos;
-          local_58[0].action = param_1->action;
-          local_58[0].context = param_1->context;
+          local_58[0].pos = _First->pos;
+          local_58[0].action = _First->action;
+          local_58[0].context = _First->context;
           local_68._0_8_ = paVar15;
           local_68._8_8_ = paVar17;
-          bVar7 = (*param_4)((actionBlock_t *)local_68,local_58);
+          bVar7 = (*_Pred)((actionBlock_t *)local_68,local_58);
           if (bVar7) {
-            memmove((void *)((longlong)paVar1 + (0x20 - ((longlong)paVar11 - (longlong)param_1))),
-                    param_1,(longlong)paVar11 - (longlong)param_1);
-            param_1->pos = (char *)paVar15;
-            *(actionBlock_t **)&param_1->action = paVar17;
+            memmove((void *)((longlong)paVar1 + (0x20 - ((longlong)paVar11 - (longlong)_First))),
+                    _First,(longlong)paVar11 - (longlong)_First);
+            _First->pos = (char *)paVar15;
+            *(actionBlock_t **)&_First->action = paVar17;
           }
           else {
             local_78.pos = paVar1->pos;
@@ -4118,7 +4112,7 @@ LAB_14145ee27:
             local_78.context = paVar1->context;
             local_68._0_8_ = paVar15;
             local_68._8_8_ = paVar17;
-            bVar7 = (*param_4)((actionBlock_t *)local_68,&local_78);
+            bVar7 = (*_Pred)((actionBlock_t *)local_68,&local_78);
             paVar6 = paVar1;
             paVar13 = paVar11;
             paVar14 = paVar11;
@@ -4135,7 +4129,7 @@ LAB_14145ee27:
                 local_78.context = paVar14[-1].context;
                 local_68._0_8_ = paVar15;
                 local_68._8_8_ = paVar17;
-                bVar7 = (*param_4)((actionBlock_t *)local_68,&local_78);
+                bVar7 = (*_Pred)((actionBlock_t *)local_68,&local_78);
                 paVar6 = paVar14 + -1;
                 paVar13 = paVar14;
               } while (bVar7);
@@ -4148,13 +4142,13 @@ LAB_14145ee27:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar8) {
-        uVar12 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar8 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar12 = (longlong)_Last - (longlong)_First >> 4;
+        lVar8 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar8) {
           lVar10 = (longlong)(uVar12 - 1) >> 1;
-          local_78.pos = (char *)(param_1 + lVar8);
+          local_78.pos = (char *)(_First + lVar8);
           do {
             pcVar16 = ((actionBlock_t *)((longlong)local_78.pos + -0x10))->pos;
             uVar18._0_4_ = ((actionBlock_t *)((longlong)local_78.pos + -0x10))->action;
@@ -4165,30 +4159,30 @@ LAB_14145ee27:
             while (lVar3 < lVar10) {
               lVar2 = lVar3 * 2;
               lVar9 = lVar2 + 2;
-              local_68._0_8_ = param_1[lVar2 + 1].pos;
-              local_68._8_8_ = *(undefined8 *)&param_1[lVar2 + 1].action;
-              paVar11 = param_1 + lVar9;
+              local_68._0_8_ = _First[lVar2 + 1].pos;
+              local_68._8_8_ = *(undefined8 *)&_First[lVar2 + 1].action;
+              paVar11 = _First + lVar9;
               local_58[0].pos = paVar11->pos;
               local_58[0].action = paVar11->action;
               local_58[0].context = paVar11->context;
-              bVar7 = (*param_4)(local_58,(actionBlock_t *)local_68);
+              bVar7 = (*_Pred)(local_58,(actionBlock_t *)local_68);
               if (bVar7) {
                 lVar9 = lVar2 + 1;
               }
-              paVar11 = param_1 + lVar9;
+              paVar11 = _First + lVar9;
               aVar4 = paVar11->action;
               iVar5 = paVar11->context;
-              paVar1 = param_1 + lVar3;
+              paVar1 = _First + lVar3;
               paVar1->pos = paVar11->pos;
               paVar1->action = aVar4;
               paVar1->context = iVar5;
               lVar3 = lVar9;
             }
             if ((lVar3 == lVar10) && ((uVar12 & 1) == 0)) {
-              paVar1 = param_1 + (uVar12 - 1);
+              paVar1 = _First + (uVar12 - 1);
               aVar4 = paVar1->action;
               iVar5 = paVar1->context;
-              paVar11 = param_1 + lVar3;
+              paVar11 = _First + lVar3;
               paVar11->pos = paVar1->pos;
               paVar11->action = aVar4;
               paVar11->context = iVar5;
@@ -4196,22 +4190,22 @@ LAB_14145ee27:
             }
             while (lVar8 < lVar3) {
               lVar9 = lVar3 + -1 >> 1;
-              local_68._0_8_ = param_1[lVar9].pos;
-              local_68._8_8_ = *(undefined8 *)&param_1[lVar9].action;
+              local_68._0_8_ = _First[lVar9].pos;
+              local_68._8_8_ = *(undefined8 *)&_First[lVar9].action;
               local_58[0].pos = pcVar16;
               local_58[0]._8_8_ = uVar18;
-              bVar7 = (*param_4)((actionBlock_t *)local_68,local_58);
+              bVar7 = (*_Pred)((actionBlock_t *)local_68,local_58);
               if (!bVar7) break;
-              paVar11 = param_1 + lVar9;
+              paVar11 = _First + lVar9;
               aVar4 = paVar11->action;
               iVar5 = paVar11->context;
-              paVar1 = param_1 + lVar3;
+              paVar1 = _First + lVar3;
               paVar1->pos = paVar11->pos;
               paVar1->action = aVar4;
               paVar1->context = iVar5;
               lVar3 = lVar9;
             }
-            paVar11 = param_1 + lVar3;
+            paVar11 = _First + lVar3;
             paVar11->pos = pcVar16;
             paVar11->action = (actionType_t)uVar18;
             paVar11->context = SUB84(uVar18,4);
@@ -4226,40 +4220,40 @@ LAB_14145ee27:
             local_58[0].pos = local_res10->pos;
             local_58[0].action = local_res10->action;
             local_58[0].context = local_res10->context;
-            aVar4 = param_1->action;
-            iVar5 = param_1->context;
-            local_res10->pos = param_1->pos;
+            aVar4 = _First->action;
+            iVar5 = _First->context;
+            local_res10->pos = _First->pos;
             local_res10->action = aVar4;
             local_res10->context = iVar5;
             _Pop_heap_hole_by_index<actionBlock_t_*,actionBlock_t,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-                      (param_1,0,(longlong)local_res10 - (longlong)param_1 >> 4,local_58,param_4);
+                      (_First,0,(longlong)local_res10 - (longlong)_First >> 4,local_58,_Pred);
           }
           local_res10 = local_res10 + -1;
-          uVar12 = (longlong)local_res10 + (0x10 - (longlong)param_1) >> 4;
+          uVar12 = (longlong)local_res10 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar12);
         return;
       }
       goto LAB_14145ee27;
     }
     _Partition_by_median_guess_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-              ((pair<actionBlock_t_*,actionBlock_t_*> *)local_68,param_1,param_2,param_4);
+              ((pair<actionBlock_t_*,actionBlock_t_*> *)local_68,_First,_Last,_Pred);
     uVar18 = local_68._8_8_;
     paVar11 = (actionBlock_t *)local_68._0_8_;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)(local_68._0_8_ - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - local_68._8_8_ & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)(local_68._0_8_ - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - local_68._8_8_ & 0xfffffffffffffff0U)) {
       _Sort_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-                (param_1,(actionBlock_t *)local_68._0_8_,param_3,param_4);
-      param_1 = (actionBlock_t *)uVar18;
-      paVar11 = param_2;
+                (_First,(actionBlock_t *)local_68._0_8_,_Ideal,_Pred);
+      _First = (actionBlock_t *)uVar18;
+      paVar11 = _Last;
     }
     else {
       _Sort_unchecked<actionBlock_t_*,bool_(__cdecl*)(actionBlock_t,actionBlock_t)>
-                ((actionBlock_t *)local_68._8_8_,param_2,param_3,param_4);
+                ((actionBlock_t *)local_68._8_8_,_Last,_Ideal,_Pred);
       local_res10 = paVar11;
     }
-    lVar8 = (longlong)paVar11 - (longlong)param_1;
-    param_2 = paVar11;
+    lVar8 = (longlong)paVar11 - (longlong)_First;
+    _Last = paVar11;
   } while( true );
 }
 
@@ -4268,8 +4262,8 @@ LAB_14145ee27:
 
 void __cdecl
 std::_Sort_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-          (blockType_t *param_1,blockType_t *param_2,long64 param_3,
-          _func___cdecl_bool_blockType_t_blockType_t *param_4)
+          (blockType_t *_First,blockType_t *_Last,long64 _Ideal,
+          _func___cdecl_bool_blockType_t_blockType_t *_Pred)
 
 {
   undefined8 uVar1;
@@ -4297,34 +4291,34 @@ std::_Sort_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
   blockType_t local_78;
   blockType_t local_58;
   
-  lVar11 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar11 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar11 = lVar11 / 0x18;
     if (lVar11 < 0x21) {
 LAB_14145f2a7:
-      if ((1 < lVar11) && (pbVar8 = param_1, pbVar13 = param_1, param_1 != param_2)) {
-        while (pbVar13 = pbVar13 + 1, pbVar13 != param_2) {
+      if ((1 < lVar11) && (pbVar8 = _First, pbVar13 = _First, _First != _Last)) {
+        while (pbVar13 = pbVar13 + 1, pbVar13 != _Last) {
           local_d8 = (blockType_t *)pbVar13->begin;
           pbStack_d0 = pbVar13->blocks;
-          local_a8.mustBeReferenced = param_1->mustBeReferenced;
-          local_a8._17_7_ = *(undefined7 *)&param_1->field_0x11;
+          local_a8.mustBeReferenced = _First->mustBeReferenced;
+          local_a8._17_7_ = *(undefined7 *)&_First->field_0x11;
           uVar1._0_1_ = pbVar13->mustBeReferenced;
           uVar1._1_7_ = *(undefined7 *)&pbVar13->field_0x11;
-          local_a8.begin = param_1->begin;
-          local_a8.blocks = param_1->blocks;
+          local_a8.begin = _First->begin;
+          local_a8.blocks = _First->blocks;
           local_78.begin = pbVar13->begin;
           local_78.blocks = pbVar13->blocks;
           local_78.mustBeReferenced = pbVar13->mustBeReferenced;
           local_78._17_7_ = *(undefined7 *)&pbVar13->field_0x11;
-          bVar10 = (*param_4)(&local_78,&local_a8);
+          bVar10 = (*_Pred)(&local_78,&local_a8);
           if (bVar10) {
-            memmove((void *)((longlong)pbVar8 + (0x30 - ((longlong)pbVar13 - (longlong)param_1))),
-                    param_1,(longlong)pbVar13 - (longlong)param_1);
-            param_1->begin = (char *)local_d8;
-            param_1->blocks = pbStack_d0;
-            param_1->mustBeReferenced = uVar1._0_1_;
-            *(undefined7 *)&param_1->field_0x11 = uVar1._1_7_;
+            memmove((void *)((longlong)pbVar8 + (0x30 - ((longlong)pbVar13 - (longlong)_First))),
+                    _First,(longlong)pbVar13 - (longlong)_First);
+            _First->begin = (char *)local_d8;
+            _First->blocks = pbStack_d0;
+            _First->mustBeReferenced = uVar1._0_1_;
+            *(undefined7 *)&_First->field_0x11 = uVar1._1_7_;
           }
           else {
             local_f8.begin = pbVar8->begin;
@@ -4334,7 +4328,7 @@ LAB_14145f2a7:
             local_c8.begin = (char *)local_d8;
             local_c8.blocks = pbStack_d0;
             local_c8._16_8_ = uVar1;
-            bVar10 = (*param_4)(&local_c8,&local_f8);
+            bVar10 = (*_Pred)(&local_c8,&local_f8);
             pbVar5 = pbVar13;
             pbVar6 = pbVar8;
             while (bVar10 != false) {
@@ -4351,7 +4345,7 @@ LAB_14145f2a7:
               local_c8.begin = (char *)local_d8;
               local_c8.blocks = pbStack_d0;
               local_c8._16_8_ = uVar1;
-              bVar10 = (*param_4)(&local_c8,&local_f8);
+              bVar10 = (*_Pred)(&local_c8,&local_f8);
               pbVar5 = pbVar6;
               pbVar6 = pbVar6 + -1;
             }
@@ -4365,15 +4359,15 @@ LAB_14145f2a7:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar11) {
-        lVar11 = ((longlong)param_2 - (longlong)param_1) / 6 +
-                 ((longlong)param_2 - (longlong)param_1 >> 0x3f);
+        lVar11 = ((longlong)_Last - (longlong)_First) / 6 +
+                 ((longlong)_Last - (longlong)_First >> 0x3f);
         uVar14 = (lVar11 >> 2) - (lVar11 >> 0x3f);
         lVar11 = (longlong)uVar14 >> 1;
         if (0 < lVar11) {
           lVar15 = (longlong)(uVar14 - 1) >> 1;
-          local_d8 = param_1 + lVar11;
+          local_d8 = _First + lVar11;
           local_88 = lVar15;
           do {
             local_f8.begin = local_d8[-1].begin;
@@ -4386,60 +4380,60 @@ LAB_14145f2a7:
             while (lVar7 < lVar15) {
               lVar3 = lVar7 * 2;
               lVar12 = lVar3 + 2;
-              local_c8.begin = param_1[lVar3 + 1].begin;
-              local_c8.blocks = param_1[lVar3 + 1].blocks;
-              local_c8.mustBeReferenced = param_1[lVar3 + 1].mustBeReferenced;
-              local_c8._17_7_ = *(undefined7 *)&param_1[lVar3 + 1].field_0x11;
-              local_58.begin = param_1[lVar12].begin;
-              local_58.blocks = param_1[lVar12].blocks;
-              local_58.mustBeReferenced = param_1[lVar12].mustBeReferenced;
-              local_58._17_7_ = *(undefined7 *)&param_1[lVar12].field_0x11;
-              bVar10 = (*param_4)(&local_58,&local_c8);
+              local_c8.begin = _First[lVar3 + 1].begin;
+              local_c8.blocks = _First[lVar3 + 1].blocks;
+              local_c8.mustBeReferenced = _First[lVar3 + 1].mustBeReferenced;
+              local_c8._17_7_ = *(undefined7 *)&_First[lVar3 + 1].field_0x11;
+              local_58.begin = _First[lVar12].begin;
+              local_58.blocks = _First[lVar12].blocks;
+              local_58.mustBeReferenced = _First[lVar12].mustBeReferenced;
+              local_58._17_7_ = *(undefined7 *)&_First[lVar12].field_0x11;
+              bVar10 = (*_Pred)(&local_58,&local_c8);
               if (bVar10) {
                 lVar12 = lVar3 + 1;
               }
-              pbVar4 = param_1[lVar12].blocks;
-              param_1[lVar7].begin = param_1[lVar12].begin;
-              param_1[lVar7].blocks = pbVar4;
-              uVar9 = *(undefined7 *)&param_1[lVar12].field_0x11;
-              param_1[lVar7].mustBeReferenced = param_1[lVar12].mustBeReferenced;
-              *(undefined7 *)&param_1[lVar7].field_0x11 = uVar9;
+              pbVar4 = _First[lVar12].blocks;
+              _First[lVar7].begin = _First[lVar12].begin;
+              _First[lVar7].blocks = pbVar4;
+              uVar9 = *(undefined7 *)&_First[lVar12].field_0x11;
+              _First[lVar7].mustBeReferenced = _First[lVar12].mustBeReferenced;
+              *(undefined7 *)&_First[lVar7].field_0x11 = uVar9;
               lVar7 = lVar12;
             }
             if ((lVar7 == lVar15) && ((uVar14 & 1) == 0)) {
-              pbVar4 = param_1[uVar14 - 1].blocks;
-              param_1[lVar7].begin = param_1[uVar14 - 1].begin;
-              param_1[lVar7].blocks = pbVar4;
-              uVar9 = *(undefined7 *)&param_1[uVar14 - 1].field_0x11;
-              param_1[lVar7].mustBeReferenced = param_1[uVar14 - 1].mustBeReferenced;
-              *(undefined7 *)&param_1[lVar7].field_0x11 = uVar9;
+              pbVar4 = _First[uVar14 - 1].blocks;
+              _First[lVar7].begin = _First[uVar14 - 1].begin;
+              _First[lVar7].blocks = pbVar4;
+              uVar9 = *(undefined7 *)&_First[uVar14 - 1].field_0x11;
+              _First[lVar7].mustBeReferenced = _First[uVar14 - 1].mustBeReferenced;
+              *(undefined7 *)&_First[lVar7].field_0x11 = uVar9;
               lVar7 = uVar14 - 1;
             }
             while (lVar11 < lVar7) {
               lVar12 = lVar7 + -1 >> 1;
-              local_a8.begin = param_1[lVar12].begin;
-              local_a8.blocks = param_1[lVar12].blocks;
-              local_a8.mustBeReferenced = param_1[lVar12].mustBeReferenced;
-              local_a8._17_7_ = *(undefined7 *)&param_1[lVar12].field_0x11;
-              pbVar13 = param_1 + lVar12;
+              local_a8.begin = _First[lVar12].begin;
+              local_a8.blocks = _First[lVar12].blocks;
+              local_a8.mustBeReferenced = _First[lVar12].mustBeReferenced;
+              local_a8._17_7_ = *(undefined7 *)&_First[lVar12].field_0x11;
+              pbVar13 = _First + lVar12;
               local_78.begin = local_f8.begin;
               local_78.blocks = local_f8.blocks;
               local_78._16_8_ = uVar2;
-              bVar10 = (*param_4)(&local_a8,&local_78);
+              bVar10 = (*_Pred)(&local_a8,&local_78);
               lVar15 = local_88;
               if (!bVar10) break;
               pbVar4 = pbVar13->blocks;
-              param_1[lVar7].begin = pbVar13->begin;
-              param_1[lVar7].blocks = pbVar4;
+              _First[lVar7].begin = pbVar13->begin;
+              _First[lVar7].blocks = pbVar4;
               uVar9 = *(undefined7 *)&pbVar13->field_0x11;
-              param_1[lVar7].mustBeReferenced = pbVar13->mustBeReferenced;
-              *(undefined7 *)&param_1[lVar7].field_0x11 = uVar9;
+              _First[lVar7].mustBeReferenced = pbVar13->mustBeReferenced;
+              *(undefined7 *)&_First[lVar7].field_0x11 = uVar9;
               lVar7 = lVar12;
             }
-            param_1[lVar7].begin = local_f8.begin;
-            param_1[lVar7].blocks = local_f8.blocks;
-            param_1[lVar7].mustBeReferenced = uVar2._0_1_;
-            *(undefined7 *)&param_1[lVar7].field_0x11 = uVar2._1_7_;
+            _First[lVar7].begin = local_f8.begin;
+            _First[lVar7].blocks = local_f8.blocks;
+            _First[lVar7].mustBeReferenced = uVar2._0_1_;
+            *(undefined7 *)&_First[lVar7].field_0x11 = uVar2._1_7_;
           } while (0 < lVar11);
         }
         if ((longlong)uVar14 < 2) {
@@ -4452,43 +4446,42 @@ LAB_14145f2a7:
             local_a8.blocks = local_res10->blocks;
             local_a8.mustBeReferenced = local_res10->mustBeReferenced;
             local_a8._17_7_ = *(undefined7 *)&local_res10->field_0x11;
-            pbVar4 = param_1->blocks;
-            local_res10->begin = param_1->begin;
+            pbVar4 = _First->blocks;
+            local_res10->begin = _First->begin;
             local_res10->blocks = pbVar4;
-            uVar9 = *(undefined7 *)&param_1->field_0x11;
-            local_res10->mustBeReferenced = param_1->mustBeReferenced;
+            uVar9 = *(undefined7 *)&_First->field_0x11;
+            local_res10->mustBeReferenced = _First->mustBeReferenced;
             *(undefined7 *)&local_res10->field_0x11 = uVar9;
             _Pop_heap_hole_by_index<blockType_t_*,blockType_t,bool_(__cdecl*)(blockType_t,blockType_t)>
-                      (param_1,0,((longlong)local_res10 - (longlong)param_1) / 0x18,&local_a8,
-                       param_4);
+                      (_First,0,((longlong)local_res10 - (longlong)_First) / 0x18,&local_a8,_Pred);
           }
           local_res10 = local_res10 + -1;
-          uVar14 = ((longlong)local_res10 + (0x18 - (longlong)param_1)) / 0x18;
+          uVar14 = ((longlong)local_res10 + (0x18 - (longlong)_First)) / 0x18;
         } while (1 < (longlong)uVar14);
         return;
       }
       goto LAB_14145f2a7;
     }
     _Partition_by_median_guess_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-              ((pair<blockType_t_*,blockType_t_*> *)&local_f8,param_1,param_2,param_4);
+              ((pair<blockType_t_*,blockType_t_*> *)&local_f8,_First,_Last,_Pred);
     pbVar4 = local_f8.blocks;
     pbVar13 = (blockType_t *)local_f8.begin;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    lVar11 = ((longlong)param_2 - (longlong)local_f8.blocks) / 6 +
-             ((longlong)param_2 - (longlong)local_f8.blocks >> 0x3f);
-    if (((longlong)local_f8.begin - (longlong)param_1) / 0x18 < (lVar11 >> 2) - (lVar11 >> 0x3f)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    lVar11 = ((longlong)_Last - (longlong)local_f8.blocks) / 6 +
+             ((longlong)_Last - (longlong)local_f8.blocks >> 0x3f);
+    if (((longlong)local_f8.begin - (longlong)_First) / 0x18 < (lVar11 >> 2) - (lVar11 >> 0x3f)) {
       _Sort_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-                (param_1,(blockType_t *)local_f8.begin,param_3,param_4);
-      param_1 = (blockType_t *)pbVar4;
-      pbVar13 = param_2;
+                (_First,(blockType_t *)local_f8.begin,_Ideal,_Pred);
+      _First = (blockType_t *)pbVar4;
+      pbVar13 = _Last;
     }
     else {
       _Sort_unchecked<blockType_t_*,bool_(__cdecl*)(blockType_t,blockType_t)>
-                ((blockType_t *)local_f8.blocks,param_2,param_3,param_4);
+                ((blockType_t *)local_f8.blocks,_Last,_Ideal,_Pred);
       local_res10 = pbVar13;
     }
-    lVar11 = (longlong)pbVar13 - (longlong)param_1;
-    param_2 = pbVar13;
+    lVar11 = (longlong)pbVar13 - (longlong)_First;
+    _Last = pbVar13;
   } while( true );
 }
 

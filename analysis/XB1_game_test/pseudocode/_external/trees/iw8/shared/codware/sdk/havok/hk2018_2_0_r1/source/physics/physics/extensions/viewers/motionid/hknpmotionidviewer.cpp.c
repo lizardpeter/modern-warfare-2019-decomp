@@ -3,11 +3,11 @@
 // 142EE8B50  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/motionid/hknpmotionidviewer.cpp:20)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpMotionIdViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpMotionIdViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Motion IDs",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Rigid Bodies/Motion IDs",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -17,7 +17,7 @@ void __cdecl hknpMotionIdViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpMotionIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpMotionIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -31,7 +31,7 @@ hknpMotionIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> 
   phVar2 = (hknpMotionIdViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hknpMotionIdViewer *)0x0;
   if (phVar2 != (hknpMotionIdViewer *)0x0) {
-    phVar3 = hknpMotionIdViewer(phVar2,param_1);
+    phVar3 = hknpMotionIdViewer(phVar2,contexts);
   }
   phVar2 = (hknpMotionIdViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpMotionIdViewer *)0x0) {
@@ -57,13 +57,13 @@ void __thiscall hknpMotionIdViewer::~hknpMotionIdViewer(hknpMotionIdViewer *this
 
 hknpMotionIdViewer * __thiscall
 hknpMotionIdViewer::hknpMotionIdViewer
-          (hknpMotionIdViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hknpMotionIdViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -78,7 +78,7 @@ hknpMotionIdViewer::hknpMotionIdViewer
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpMotionIdViewer::step(hknpMotionIdViewer *this,float param_1)
+void __thiscall hknpMotionIdViewer::step(hknpMotionIdViewer *this,float deltaTime)
 
 {
   int iVar1;

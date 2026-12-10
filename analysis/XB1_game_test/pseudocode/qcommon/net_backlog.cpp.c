@@ -18,14 +18,14 @@ NetBacklog * __thiscall NetBacklog::NetBacklog(NetBacklog *this)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 NetEndpoint * __thiscall
-NetBacklog::Add(NetBacklog *this,bdReference<bdAddrHandle> *param_1,NetSession *param_2)
+NetBacklog::Add(NetBacklog *this,bdReference<bdAddrHandle> *addrHandle,NetSession *session)
 
 {
   bool bVar1;
   NetEndpoint *this_00;
   uint uVar2;
   
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_backlog.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(addrHandle.notNull())","%s");
@@ -52,7 +52,7 @@ NetBacklog::Add(NetBacklog *this,bdReference<bdAddrHandle> *param_1,NetSession *
     NetEndpoint::Disconnect(this_00);
     NetEndpoint::RemoveReference(this_00,false);
   }
-  NetEndpoint::Open(this_00,param_1,param_2);
+  NetEndpoint::Open(this_00,addrHandle,session);
   NetEndpoint::AddReference(this_00);
   NetEndpoint::Connect(this_00);
   NetEndpoint::GetString(this_00);
@@ -65,11 +65,11 @@ NetBacklog::Add(NetBacklog *this,bdReference<bdAddrHandle> *param_1,NetSession *
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetBacklog::Remove(NetBacklog *this,NetEndpoint *param_1)
+void __thiscall NetBacklog::Remove(NetBacklog *this,NetEndpoint *endpoint)
 
 {
-  NetEndpoint::Disconnect(param_1);
-  NetEndpoint::RemoveReference(param_1,false);
+  NetEndpoint::Disconnect(endpoint);
+  NetEndpoint::RemoveReference(endpoint,false);
   return;
 }
 
@@ -78,7 +78,7 @@ void __thiscall NetBacklog::Remove(NetBacklog *this,NetEndpoint *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetEndpoint * __thiscall NetBacklog::Accept(NetBacklog *this,int param_1)
+NetEndpoint * __thiscall NetBacklog::Accept(NetBacklog *this,int backlogIndex)
 
 {
   longlong *plVar1;
@@ -86,15 +86,15 @@ NetEndpoint * __thiscall NetBacklog::Accept(NetBacklog *this,int param_1)
   NetEndpoint *pNVar3;
   NetAddress *this_00;
   bdReference<bdAddrHandle> *pbVar4;
-  NetSession *pNVar5;
+  NetSession *session;
   bdReference<bdAddrHandle> local_res8;
   
-  if (0xff < param_1) {
+  if (0xff < backlogIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_backlog.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(IsBacklogIndex( backlogIndex ))","%s");
   }
-  pNVar3 = NetEndpointBuffer::Get(this->m_buffer,param_1);
+  pNVar3 = NetEndpointBuffer::Get(this->m_buffer,backlogIndex);
   this_00 = NetEndpoint::GetAddress(pNVar3);
   pbVar4 = NetAddress::GetHandle(this_00);
   local_res8.m_ptr = pbVar4->m_ptr;
@@ -109,10 +109,10 @@ NetEndpoint * __thiscall NetBacklog::Accept(NetBacklog *this,int param_1)
     pNVar3 = (NetEndpoint *)0x0;
   }
   else {
-    pNVar5 = NetEndpoint::GetSession(pNVar3);
+    session = NetEndpoint::GetSession(pNVar3);
     NetEndpoint::Disconnect(pNVar3);
     NetEndpoint::RemoveReference(pNVar3,false);
-    pNVar3 = NetEndpointBuffer::Register(this->m_buffer,&local_res8,pNVar5);
+    pNVar3 = NetEndpointBuffer::Register(this->m_buffer,&local_res8,session);
   }
   if (local_res8.m_ptr != (bdAddrHandle *)0x0) {
     LOCK();
@@ -132,7 +132,8 @@ NetEndpoint * __thiscall NetBacklog::Accept(NetBacklog *this,int param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetEndpoint * __thiscall NetBacklog::Graveyard(NetBacklog *this,int param_1,NetGraveyard *param_2)
+NetEndpoint * __thiscall
+NetBacklog::Graveyard(NetBacklog *this,int backlogIndex,NetGraveyard *graveyard)
 
 {
   longlong *plVar1;
@@ -141,15 +142,15 @@ NetEndpoint * __thiscall NetBacklog::Graveyard(NetBacklog *this,int param_1,NetG
   NetEndpoint *pNVar4;
   NetAddress *this_00;
   bdReference<bdAddrHandle> *pbVar5;
-  NetSession *pNVar6;
+  NetSession *session;
   bdReference<bdAddrHandle> local_res8;
   
-  if (0xff < param_1) {
+  if (0xff < backlogIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_backlog.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(IsBacklogIndex( backlogIndex ))","%s");
   }
-  pNVar4 = NetEndpointBuffer::Get(this->m_buffer,param_1);
+  pNVar4 = NetEndpointBuffer::Get(this->m_buffer,backlogIndex);
   this_00 = NetEndpoint::GetAddress(pNVar4);
   pbVar5 = NetAddress::GetHandle(this_00);
   local_res8.m_ptr = pbVar5->m_ptr;
@@ -161,10 +162,10 @@ NetEndpoint * __thiscall NetBacklog::Graveyard(NetBacklog *this,int param_1,NetG
   NetEndpoint::GetString(pNVar4);
   Com_Printf(0x19,"[NET] Accepting backlogged endpoint %s\n");
   if (local_res8.m_ptr != (bdAddrHandle *)0x0) {
-    pNVar6 = NetEndpoint::GetSession(pNVar4);
+    session = NetEndpoint::GetSession(pNVar4);
     NetEndpoint::Disconnect(pNVar4);
     NetEndpoint::RemoveReference(pNVar4,false);
-    pNVar4 = NetEndpointBuffer::Register(this->m_buffer,&local_res8,pNVar6);
+    pNVar4 = NetEndpointBuffer::Register(this->m_buffer,&local_res8,session);
     if (local_res8.m_ptr != (bdAddrHandle *)0x0) {
       LOCK();
       plVar1 = &(local_res8.m_ptr)->_padding_;
@@ -181,7 +182,7 @@ NetEndpoint * __thiscall NetBacklog::Graveyard(NetBacklog *this,int param_1,NetG
     if (pNVar4 == (NetEndpoint *)0x0) {
       return (NetEndpoint *)0x0;
     }
-    bVar3 = NetGraveyard::Add(param_2,pNVar4);
+    bVar3 = NetGraveyard::Add(graveyard,pNVar4);
     if (bVar3) {
       return pNVar4;
     }
@@ -195,34 +196,34 @@ NetEndpoint * __thiscall NetBacklog::Graveyard(NetBacklog *this,int param_1,NetG
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetBacklog::Reset(NetBacklog *this,NetEndpointBuffer *param_1)
+void __thiscall NetBacklog::Reset(NetBacklog *this,NetEndpointBuffer *buffer)
 
 {
   bool bVar1;
   NetEndpoint *this_00;
-  int iVar2;
+  int index;
   
-  this->m_buffer = param_1;
+  this->m_buffer = buffer;
   this->m_index = 0xffffffff;
-  iVar2 = 0;
+  index = 0;
   do {
-    this_00 = NetEndpointBuffer::Get(this->m_buffer,iVar2);
+    this_00 = NetEndpointBuffer::Get(this->m_buffer,index);
     bVar1 = NetEndpoint::IsOpened(this_00);
     if (bVar1) {
       NetEndpoint::RemoveReference(this_00,false);
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 0x100);
+    index = index + 1;
+  } while (index < 0x100);
   return;
 }
 
 
 // 140F7FB10  IsBacklogIndex  (qcommon/net_backlog.cpp:111)
 
-int __cdecl NetBacklog::IsBacklogIndex(int param_1)
+int __cdecl NetBacklog::IsBacklogIndex(int index)
 
 {
-  return (int)(param_1 < 0x100);
+  return (int)(index < 0x100);
 }
 
 

@@ -6,13 +6,13 @@
 
 bdGetCrossPlatformUserSearchResponse * __thiscall
 bdGetCrossPlatformUserSearchResponse::bdGetCrossPlatformUserSearchResponse
-          (bdGetCrossPlatformUserSearchResponse *this,bdCrossPlatformUser *param_1,uint param_2)
+          (bdGetCrossPlatformUserSearchResponse *this,bdCrossPlatformUser *users,uint maxUsers)
 
 {
   bdRESTResponse::bdRESTResponse((bdRESTResponse *)this);
-  this->m_users = param_1;
+  this->m_users = users;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_maxUsers = param_2;
+  this->m_maxUsers = maxUsers;
   this->m_numUsers = 0;
   return this;
 }
@@ -25,19 +25,19 @@ bdGetCrossPlatformUserSearchResponse::bdGetCrossPlatformUserSearchResponse
 
 bdHandleStatus __thiscall
 bdGetCrossPlatformUserSearchResponse::handleReplySuccess
-          (bdGetCrossPlatformUserSearchResponse *this,bdRESTResponseMessage *param_1)
+          (bdGetCrossPlatformUserSearchResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  bdHandleStatus bVar4;
+  uint index;
+  bdHandleStatus bVar3;
   bdJSONDeserializer local_70;
   bdJSONDeserializer local_50;
   bdJSONDeserializer local_30;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_50);
-  bVar1 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_50);
+  bVar1 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_50);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::isObject(&local_50);
     if (!bVar1) goto LAB_1435a8872;
@@ -48,7 +48,7 @@ LAB_1435a8872:
     bVar1 = false;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_70);
-  bVar4 = BD_HANDLED_FAIL;
+  bVar3 = BD_HANDLED_FAIL;
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getArray(&local_50,"users",&local_70);
     if (bVar1) {
@@ -58,14 +58,14 @@ LAB_1435a8872:
         uVar2 = this->m_maxUsers;
       }
       this->m_numUsers = uVar2;
-      uVar3 = 0;
+      index = 0;
       if (uVar2 != 0) {
         do {
           bdJSONDeserializer::bdJSONDeserializer(&local_30);
           if (bVar1) {
-            bVar1 = bdJSONDeserializer::getObject(&local_70,uVar3,&local_30);
+            bVar1 = bdJSONDeserializer::getObject(&local_70,index,&local_30);
             if (!bVar1) goto LAB_1435a8900;
-            bVar1 = bdCrossPlatformUser::deserializeFromJSON(this->m_users + uVar3,&local_30);
+            bVar1 = bdCrossPlatformUser::deserializeFromJSON(this->m_users + index,&local_30);
             if (!bVar1) goto LAB_1435a8900;
             bVar1 = true;
           }
@@ -74,11 +74,11 @@ LAB_1435a8900:
             bVar1 = false;
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_30);
-          uVar3 = uVar3 + 1;
-        } while (uVar3 < this->m_numUsers);
+          index = index + 1;
+        } while (index < this->m_numUsers);
         if (!bVar1) goto LAB_1435a8920;
       }
-      bVar4 = BD_HANDLED_OK;
+      bVar3 = BD_HANDLED_OK;
       goto LAB_1435a8923;
     }
   }
@@ -87,7 +87,7 @@ LAB_1435a8920:
 LAB_1435a8923:
   bdJSONDeserializer::~bdJSONDeserializer(&local_70);
   bdJSONDeserializer::~bdJSONDeserializer(&local_50);
-  return bVar4;
+  return bVar3;
 }
 
 

@@ -73,18 +73,18 @@ void __cdecl _dynamic_initializer_for__s_intermission__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-OnlineMatchmakerTelemetry::ShouldSend(OnlineMatchmakerTelemetry *this,EventType param_1)
+OnlineMatchmakerTelemetry::ShouldSend(OnlineMatchmakerTelemetry *this,EventType eventType)
 
 {
   bool bVar1;
   int iVar2;
   
   if (this->m_initialized != false) {
-    if ((m_eventPermissions[(int)param_1].privatePartyHost != false) &&
+    if ((m_eventPermissions[(int)eventType].privatePartyHost != false) &&
        (iVar2 = Party_AreWeHost(&g_partyData), iVar2 != 0)) {
       return true;
     }
-    if ((m_eventPermissions[(int)param_1].lobbyHost != false) &&
+    if ((m_eventPermissions[(int)eventType].lobbyHost != false) &&
        (bVar1 = OnlineMatchmakerOmniscient::AmIHost(&OnlineMatchmakerOmniscient::ms_instance), bVar1
        )) {
       return true;
@@ -125,7 +125,7 @@ OnlineMatchmakerTelemetry::OnlineMatchmakerTelemetry(OnlineMatchmakerTelemetry *
 // 140E190F0  StartSearch  (dlog/dlog_event_mm_telemetry.h:46)
 
 void __thiscall
-DLogEvent_MMBase::StartSearch(DLogEvent_MMBase *this,OmniscientMatchmakingParams *param_1)
+DLogEvent_MMBase::StartSearch(DLogEvent_MMBase *this,OmniscientMatchmakingParams *params)
 
 {
   return;
@@ -134,7 +134,7 @@ DLogEvent_MMBase::StartSearch(DLogEvent_MMBase *this,OmniscientMatchmakingParams
 
 // 140E19570  Init  (online/online_matchmaker_telemetry.cpp:46)
 
-void __thiscall OnlineMatchmakerTelemetry::Init(OnlineMatchmakerTelemetry *this,int param_1)
+void __thiscall OnlineMatchmakerTelemetry::Init(OnlineMatchmakerTelemetry *this,int controllerIndex)
 
 {
   OnlineMatchmakerTelemetry *pOVar1;
@@ -144,7 +144,7 @@ void __thiscall OnlineMatchmakerTelemetry::Init(OnlineMatchmakerTelemetry *this,
   pOVar1 = this;
   do {
     pOVar1 = (OnlineMatchmakerTelemetry *)pOVar1->m_events;
-    DLogEvent_Base::Init(*(DLogEvent_Base **)pOVar1,param_1);
+    DLogEvent_Base::Init(*(DLogEvent_Base **)pOVar1,controllerIndex);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
   this->m_initialized = true;
@@ -154,7 +154,7 @@ void __thiscall OnlineMatchmakerTelemetry::Init(OnlineMatchmakerTelemetry *this,
 
 // 140E19100  StartSearchComplete  (dlog/dlog_event_mm_telemetry.h:47)
 
-void __thiscall DLogEvent_MMBase::StartSearchComplete(DLogEvent_MMBase *this,ulong64 param_1)
+void __thiscall DLogEvent_MMBase::StartSearchComplete(DLogEvent_MMBase *this,ulong64 matchmakingId)
 
 {
   return;
@@ -190,7 +190,7 @@ void __thiscall DLogEvent_MMBase::ResetLobby(DLogEvent_MMBase *this)
 
 // 140E19140  CreateNewLobby  (dlog/dlog_event_mm_telemetry.h:52)
 
-void __thiscall DLogEvent_MMBase::CreateNewLobby(DLogEvent_MMBase *this,ulong64 param_1)
+void __thiscall DLogEvent_MMBase::CreateNewLobby(DLogEvent_MMBase *this,ulong64 createLobbyUpdateId)
 
 {
   return;
@@ -259,7 +259,7 @@ void __thiscall DLogEvent_MMBase::LobbyMigration(DLogEvent_MMBase *this)
 
 void __thiscall
 OnlineMatchmakerTelemetry::StartSearch
-          (OnlineMatchmakerTelemetry *this,OmniscientMatchmakingParams *param_1)
+          (OnlineMatchmakerTelemetry *this,OmniscientMatchmakingParams *params)
 
 {
   longlong *plVar1;
@@ -282,7 +282,7 @@ LAB_140e19d53:
         if (iVar3 == 0) goto LAB_140e19d53;
 LAB_140e19d6b:
         plVar1 = *(longlong **)((longlong)this->m_events + lVar4);
-        (**(code **)(*plVar1 + 0x10))(plVar1,param_1);
+        (**(code **)(*plVar1 + 0x10))(plVar1,params);
       }
     }
     lVar4 = lVar4 + 8;
@@ -313,7 +313,7 @@ void __thiscall DLogEvent_MMBase::ResetMatchmaking(DLogEvent_MMBase *this)
 
 // 140E191D0  AddPlayer  (dlog/dlog_event_mm_telemetry.h:61)
 
-void __thiscall DLogEvent_MMBase::AddPlayer(DLogEvent_MMBase *this,XUID param_1)
+void __thiscall DLogEvent_MMBase::AddPlayer(DLogEvent_MMBase *this,XUID xuid)
 
 {
   return;
@@ -322,7 +322,7 @@ void __thiscall DLogEvent_MMBase::AddPlayer(DLogEvent_MMBase *this,XUID param_1)
 
 // 140E191E0  RemovePlayer  (dlog/dlog_event_mm_telemetry.h:62)
 
-void __thiscall DLogEvent_MMBase::RemovePlayer(DLogEvent_MMBase *this,XUID param_1)
+void __thiscall DLogEvent_MMBase::RemovePlayer(DLogEvent_MMBase *this,XUID xuid)
 
 {
   return;
@@ -336,7 +336,8 @@ void __thiscall DLogEvent_MMBase::RemovePlayer(DLogEvent_MMBase *this,XUID param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerTelemetry::StartSearchComplete(OnlineMatchmakerTelemetry *this,ulong64 param_1)
+OnlineMatchmakerTelemetry::StartSearchComplete
+          (OnlineMatchmakerTelemetry *this,ulong64 matchmakingId)
 
 {
   longlong *plVar1;
@@ -359,7 +360,7 @@ LAB_140e19e23:
         if (iVar3 == 0) goto LAB_140e19e23;
 LAB_140e19e3b:
         plVar1 = *(longlong **)((longlong)this->m_events + lVar4);
-        (**(code **)(*plVar1 + 0x18))(plVar1,param_1);
+        (**(code **)(*plVar1 + 0x18))(plVar1,matchmakingId);
       }
     }
     lVar4 = lVar4 + 8;
@@ -470,7 +471,8 @@ void __thiscall OnlineMatchmakerTelemetry::ResetLobby(OnlineMatchmakerTelemetry 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerTelemetry::CreateNewLobby(OnlineMatchmakerTelemetry *this,ulong64 param_1)
+OnlineMatchmakerTelemetry::CreateNewLobby
+          (OnlineMatchmakerTelemetry *this,ulong64 createLobbyUpdateId)
 
 {
   longlong *plVar1;
@@ -493,7 +495,7 @@ LAB_140e19433:
         if (iVar3 == 0) goto LAB_140e19433;
 LAB_140e1944b:
         plVar1 = *(longlong **)((longlong)this->m_events + lVar4);
-        (**(code **)(*plVar1 + 0x38))(plVar1,param_1);
+        (**(code **)(*plVar1 + 0x38))(plVar1,createLobbyUpdateId);
       }
     }
     lVar4 = lVar4 + 8;
@@ -793,7 +795,7 @@ void __thiscall OnlineMatchmakerTelemetry::ResetMatchmaking(OnlineMatchmakerTele
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineMatchmakerTelemetry::AddPlayer(OnlineMatchmakerTelemetry *this,XUID param_1)
+void __thiscall OnlineMatchmakerTelemetry::AddPlayer(OnlineMatchmakerTelemetry *this,XUID xuid)
 
 {
   longlong *plVar1;
@@ -816,7 +818,7 @@ LAB_140e192a2:
         if (iVar3 == 0) goto LAB_140e192a2;
 LAB_140e192b9:
         plVar1 = *(longlong **)((longlong)this->m_events + lVar4);
-        (**(code **)(*plVar1 + 0x80))(plVar1,param_1.m_id);
+        (**(code **)(*plVar1 + 0x80))(plVar1,xuid.m_id);
       }
     }
     lVar4 = lVar4 + 8;
@@ -833,8 +835,7 @@ LAB_140e192b9:
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall
-OnlineMatchmakerTelemetry::RemovePlayer(OnlineMatchmakerTelemetry *this,XUID param_1)
+void __thiscall OnlineMatchmakerTelemetry::RemovePlayer(OnlineMatchmakerTelemetry *this,XUID xuid)
 
 {
   longlong *plVar1;
@@ -857,7 +858,7 @@ LAB_140e19ab2:
         if (iVar3 == 0) goto LAB_140e19ab2;
 LAB_140e19ac9:
         plVar1 = *(longlong **)((longlong)this->m_events + lVar4);
-        (**(code **)(*plVar1 + 0x88))(plVar1,param_1.m_id);
+        (**(code **)(*plVar1 + 0x88))(plVar1,xuid.m_id);
       }
     }
     lVar4 = lVar4 + 8;

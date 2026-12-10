@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -202,15 +202,15 @@ bool __cdecl CG_LaserForceOnEnabled(void)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 ParticleSystemHandle __cdecl
-CG_AddBeamEffect(ParticleSystemDef *param_1,LocalClientNum_t param_2,vec3_t *param_3,vec3_t *param_4
-                )
+CG_AddBeamEffect(ParticleSystemDef *pBeamEffectDef,LocalClientNum_t localClientNum,vec3_t *start,
+                vec3_t *end)
 
 {
-  ParticleSystemHandle PVar1;
-  cg_t *pcVar2;
+  ParticleSystemHandle particleSystemHandle;
+  cg_t *pcVar1;
   ParticleSystem *this;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  undefined1 auVar4 [16];
   undefined1 auStackY_b8 [32];
   __m128 local_68;
   __m128 local_58;
@@ -218,43 +218,44 @@ CG_AddBeamEffect(ParticleSystemDef *param_1,LocalClientNum_t param_2,vec3_t *par
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pBeamEffectDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(pBeamEffectDef)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_2) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  auVar3._4_8_ = local_68._4_8_;
-  auVar3._0_4_ = param_3->v[0];
-  auVar3._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)param_3->v[1]),0x10);
-  local_68 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)param_3->v[2]),0x20);
+  auVar2._4_8_ = local_68._4_8_;
+  auVar2._0_4_ = start->v[0];
+  auVar2._12_4_ = 0;
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)start->v[1]),0x10);
+  local_68 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)start->v[2]),0x20);
   local_48 = g_unit.v;
   local_58 = local_68;
-  pcVar2 = CG_GetLocalClientGlobals(param_2);
-  PVar1 = ParticleManager::AddSystem
-                    (g_particleManager + (int)param_2,param_2,param_1,(float4 *)&local_58,
-                     (float4 *)&local_48,pcVar2->time,PARTICLE_SYSTEM_FLAG_NONE,(FxCamera *)0x0,
-                     (FxMarkSpawnData *)0x0);
-  if (PVar1 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  particleSystemHandle =
+       ParticleManager::AddSystem
+                 (g_particleManager + (int)localClientNum,localClientNum,pBeamEffectDef,
+                  (float4 *)&local_58,(float4 *)&local_48,pcVar1->time,PARTICLE_SYSTEM_FLAG_NONE,
+                  (FxCamera *)0x0,(FxMarkSpawnData *)0x0);
+  if (particleSystemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
     Com_PrintWarning(0x15,"WARNING: Could not allocate effect %s\n");
   }
   else {
-    auVar4._4_8_ = local_68._4_8_;
-    auVar4._0_4_ = param_4->v[0];
-    auVar4._12_4_ = 0;
-    auVar3 = vinsertps_avx(auVar4,ZEXT416((uint)param_4->v[1]),0x10);
-    local_68 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)param_4->v[2]),0x20);
-    this = Particle_GetParticleSystemPointerUnsafe(param_2,PVar1);
+    auVar3._4_8_ = local_68._4_8_;
+    auVar3._0_4_ = end->v[0];
+    auVar3._12_4_ = 0;
+    auVar2 = vinsertps_avx(auVar3,ZEXT416((uint)end->v[1]),0x10);
+    local_68 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)end->v[2]),0x20);
+    this = Particle_GetParticleSystemPointerUnsafe(localClientNum,particleSystemHandle);
     ParticleSystem::SetBeamPos(this,(float4 *)&local_58,(float4 *)&local_68);
   }
-  return PVar1;
+  return particleSystemHandle;
 }
 
 
@@ -268,105 +269,105 @@ CG_AddBeamEffect(ParticleSystemDef *param_1,LocalClientNum_t param_2,vec3_t *par
 
 float __cdecl
 CG_LaserScreenCenterFraction
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex playerHand)
 
 {
-  BgWeaponMap *this;
+  BgWeaponMap *weaponMap;
   float fVar1;
   bool bVar2;
   int iVar3;
   weapFireType_t wVar4;
-  Weapon *pWVar5;
+  Weapon *r_weapon;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   int local_res8 [2];
   int local_res18 [4];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < playerHand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( playerHand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "playerHand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  fVar6 = BG_WeaponADSFractionAffectedByReload(this,param_2);
-  if (this == (BgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  fVar5 = BG_WeaponADSFractionAffectedByReload(weaponMap,ps);
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar5 = BgWeaponMap::GetWeapon
-                     (this,(BgWeaponHandle)(param_2->weapCommon).weaponHandle.m_mapEntryId);
+  r_weapon = BgWeaponMap::GetWeapon
+                       (weaponMap,(BgWeaponHandle)(ps->weapCommon).weaponHandle.m_mapEntryId);
   bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(param_2->weapCommon).weapFlags,ACTIVE,0x22);
+          ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x22);
   if (bVar2) {
 LAB_141cf45b8:
     bVar2 = false;
   }
   else {
     bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-            ::TestFlagInternal(&(param_2->weapCommon).weapFlags,ACTIVE,0x11);
+            ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x11);
     if (!bVar2) {
       bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(param_2->weapCommon).weapFlags,ACTIVE,0x1b);
+              ::TestFlagInternal(&(ps->weapCommon).weapFlags,ACTIVE,0x1b);
       if (!bVar2) goto LAB_141cf45b8;
     }
     bVar2 = true;
   }
-  fVar6 = fVar6 * fVar6 * fVar6 * fVar6;
-  fVar8 = 1.0;
-  iVar3 = param_2->weapState[(int)param_3].weaponState;
+  fVar5 = fVar5 * fVar5 * fVar5 * fVar5;
+  fVar7 = 1.0;
+  iVar3 = ps->weapState[(int)playerHand].weaponState;
   if (iVar3 == 0x11) {
-    fVar8 = 1.0;
-    iVar3 = BG_PlayerDualWielding(param_2);
-    iVar3 = BG_RechamberTime(param_2,pWVar5,bVar2,iVar3 == 1);
-    fVar7 = I_fclamp((float)(iVar3 - param_2->weapState[(int)param_3].weaponTime) / (float)iVar3,0.0
-                     ,fVar8);
-    fVar7 = (fVar7 * 12.0 * fVar7 - fVar7 * 12.0) + fVar8;
+    fVar7 = 1.0;
+    iVar3 = BG_PlayerDualWielding(ps);
+    iVar3 = BG_RechamberTime(ps,r_weapon,bVar2,iVar3 == 1);
+    fVar6 = I_fclamp((float)(iVar3 - ps->weapState[(int)playerHand].weaponTime) / (float)iVar3,0.0,
+                     fVar7);
+    fVar6 = (fVar6 * 12.0 * fVar6 - fVar6 * 12.0) + fVar7;
   }
   else {
     if (iVar3 != 0x10) goto LAB_141cf4707;
-    fVar8 = 1.0;
-    wVar4 = BG_GetWeaponFireType(pWVar5,bVar2);
+    fVar7 = 1.0;
+    wVar4 = BG_GetWeaponFireType(r_weapon,bVar2);
     if ((wVar4 - WEAPON_FIRETYPE_SINGLESHOT & 0xfffffffd) != 0) goto LAB_141cf4707;
-    iVar3 = BG_PlayerDualWielding(param_2);
-    BG_GetFireTime(this,param_2,pWVar5,bVar2,iVar3 == 1,
-                   param_2->weapState[(int)param_3].weaponShotCount,local_res8,local_res18);
-    fVar7 = I_fclamp((float)(local_res8[0] - param_2->weapState[(int)param_3].weaponTime) /
-                     (float)local_res8[0],0.0,fVar8);
-    fVar7 = (fVar7 * 12.0 * fVar7 - fVar7 * 12.0) + fVar8;
+    iVar3 = BG_PlayerDualWielding(ps);
+    BG_GetFireTime(weaponMap,ps,r_weapon,bVar2,iVar3 == 1,
+                   ps->weapState[(int)playerHand].weaponShotCount,local_res8,local_res18);
+    fVar6 = I_fclamp((float)(local_res8[0] - ps->weapState[(int)playerHand].weaponTime) /
+                     (float)local_res8[0],0.0,fVar7);
+    fVar6 = (fVar6 * 12.0 * fVar6 - fVar6 * 12.0) + fVar7;
   }
-  fVar7 = I_fclamp(fVar7,0.0,fVar8);
-  fVar6 = fVar6 * fVar7;
+  fVar6 = I_fclamp(fVar6,0.0,fVar7);
+  fVar5 = fVar5 * fVar6;
 LAB_141cf4707:
-  fVar7 = (param_2->mountState).mountFraction;
-  fVar1 = fVar7 * 12.0;
-  fVar8 = I_fclamp((fVar1 * fVar7 - fVar1) + fVar8,0.0,fVar8);
-  return fVar8 * fVar6;
+  fVar6 = (ps->mountState).mountFraction;
+  fVar1 = fVar6 * 12.0;
+  fVar7 = I_fclamp((fVar1 * fVar6 - fVar1) + fVar7,0.0,fVar7);
+  return fVar7 * fVar5;
 }
 
 
@@ -399,21 +400,22 @@ LAB_141cf4707:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AdjustLaserOrientationForViewmodel(LocalClientNum_t param_1,orientation_t *param_2)
+void __cdecl
+CG_AdjustLaserOrientationForViewmodel(LocalClientNum_t localClientNum,orientation_t *orientation)
 
 {
-  RefdefView *pRVar1;
-  undefined1 auVar2 [16];
+  RefdefView *refdefView;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  cg_t *pcVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
-  float fVar9;
+  cg_t *pcVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  undefined1 auVar11 [64];
   undefined1 auStackY_168 [32];
   tmat44_t<vec4_t> local_138;
   vec3_t local_f8;
@@ -422,65 +424,65 @@ void __cdecl CG_AdjustLaserOrientationForViewmodel(LocalClientNum_t param_1,orie
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2 == (orientation_t *)0x0) {
+  if (orientation == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"(orientation)","%s");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  auVar12 = ZEXT464(0x3f800000);
-  pRVar1 = &(pcVar6->refdef).view;
-  fVar9 = (pcVar6->refdef).view.depthHackFov.tanHalfFovX / (pRVar1->field0_0x0).fov.tanHalfFovX;
-  if (fVar9 != 1.0) {
-    RefdefView_GetOrg(pRVar1,&local_f8);
-    MatrixForViewer(&local_f8,&(pcVar6->refdef).view.axis,&local_e8);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  auVar11 = ZEXT464(0x3f800000);
+  refdefView = &(pcVar5->refdef).view;
+  fVar8 = (pcVar5->refdef).view.depthHackFov.tanHalfFovX / (refdefView->field0_0x0).fov.tanHalfFovX;
+  if (fVar8 != 1.0) {
+    RefdefView_GetOrg(refdefView,&local_f8);
+    MatrixForViewer(&local_f8,&(pcVar5->refdef).view.axis,&local_e8);
     MatrixInverse44(&local_e8,&local_a8);
-    MatrixSet44(&local_138,&param_2->origin,&param_2->axis,auVar12._0_4_);
+    MatrixSet44(&local_138,&orientation->origin,&orientation->axis,auVar11._0_4_);
     MatrixMultiply44(&local_138,&local_e8,&local_138);
-    fVar3 = fVar9 * (float)local_138._8_4_;
-    fVar4 = fVar9 * (float)local_138._24_4_;
-    fVar5 = fVar9 * (float)local_138._40_4_;
-    local_138._56_4_ = fVar9 * (float)local_138._56_4_;
-    auVar8 = ZEXT416((uint)SQRT((float)local_138._0_4_ * (float)local_138._0_4_ +
-                                (float)local_138._4_4_ * (float)local_138._4_4_ + fVar3 * fVar3));
-    auVar10 = SUB6416(ZEXT464(0x80000000),0);
-    auVar2 = vcmpss_avx(auVar8,auVar10,2);
-    auVar11 = auVar12._0_16_;
-    auVar2 = vblendvps_avx(auVar8,auVar11,auVar2);
-    fVar7 = auVar12._0_4_;
-    fVar9 = fVar7 / auVar2._0_4_;
-    local_138._0_4_ = (float)local_138._0_4_ * fVar9;
-    local_138._4_4_ = (float)local_138._4_4_ * fVar9;
-    local_138._8_4_ = fVar3 * fVar9;
-    auVar8 = ZEXT416((uint)SQRT((float)local_138._16_4_ * (float)local_138._16_4_ +
-                                (float)local_138._20_4_ * (float)local_138._20_4_ + fVar4 * fVar4));
-    auVar2 = vcmpss_avx(auVar8,auVar10,2);
-    auVar2 = vblendvps_avx(auVar8,auVar11,auVar2);
-    fVar9 = fVar7 / auVar2._0_4_;
-    local_138._16_4_ = (float)local_138._16_4_ * fVar9;
-    local_138._20_4_ = (float)local_138._20_4_ * fVar9;
-    local_138._24_4_ = fVar4 * fVar9;
-    auVar8 = ZEXT416((uint)SQRT((float)local_138._32_4_ * (float)local_138._32_4_ +
-                                (float)local_138._36_4_ * (float)local_138._36_4_ + fVar5 * fVar5));
-    auVar2 = vcmpss_avx(auVar8,auVar10,2);
-    auVar2 = vblendvps_avx(auVar8,auVar11,auVar2);
-    fVar7 = fVar7 / auVar2._0_4_;
-    local_138._32_4_ = (float)local_138._32_4_ * fVar7;
-    local_138._40_4_ = fVar5 * fVar7;
-    local_138._36_4_ = (float)local_138._36_4_ * fVar7;
+    fVar2 = fVar8 * (float)local_138._8_4_;
+    fVar3 = fVar8 * (float)local_138._24_4_;
+    fVar4 = fVar8 * (float)local_138._40_4_;
+    local_138._56_4_ = fVar8 * (float)local_138._56_4_;
+    auVar7 = ZEXT416((uint)SQRT((float)local_138._0_4_ * (float)local_138._0_4_ +
+                                (float)local_138._4_4_ * (float)local_138._4_4_ + fVar2 * fVar2));
+    auVar9 = SUB6416(ZEXT464(0x80000000),0);
+    auVar1 = vcmpss_avx(auVar7,auVar9,2);
+    auVar10 = auVar11._0_16_;
+    auVar1 = vblendvps_avx(auVar7,auVar10,auVar1);
+    fVar6 = auVar11._0_4_;
+    fVar8 = fVar6 / auVar1._0_4_;
+    local_138._0_4_ = (float)local_138._0_4_ * fVar8;
+    local_138._4_4_ = (float)local_138._4_4_ * fVar8;
+    local_138._8_4_ = fVar2 * fVar8;
+    auVar7 = ZEXT416((uint)SQRT((float)local_138._16_4_ * (float)local_138._16_4_ +
+                                (float)local_138._20_4_ * (float)local_138._20_4_ + fVar3 * fVar3));
+    auVar1 = vcmpss_avx(auVar7,auVar9,2);
+    auVar1 = vblendvps_avx(auVar7,auVar10,auVar1);
+    fVar8 = fVar6 / auVar1._0_4_;
+    local_138._16_4_ = (float)local_138._16_4_ * fVar8;
+    local_138._20_4_ = (float)local_138._20_4_ * fVar8;
+    local_138._24_4_ = fVar3 * fVar8;
+    auVar7 = ZEXT416((uint)SQRT((float)local_138._32_4_ * (float)local_138._32_4_ +
+                                (float)local_138._36_4_ * (float)local_138._36_4_ + fVar4 * fVar4));
+    auVar1 = vcmpss_avx(auVar7,auVar9,2);
+    auVar1 = vblendvps_avx(auVar7,auVar10,auVar1);
+    fVar6 = fVar6 / auVar1._0_4_;
+    local_138._32_4_ = (float)local_138._32_4_ * fVar6;
+    local_138._40_4_ = fVar4 * fVar6;
+    local_138._36_4_ = (float)local_138._36_4_ * fVar6;
     MatrixMultiply44(&local_138,&local_a8,&local_138);
-    *(undefined4 *)&param_2->axis = local_138._0_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 4) = local_138._4_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 8) = local_138._8_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 0xc) = local_138._16_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 0x10) = local_138._20_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 0x14) = local_138._24_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 0x18) = local_138._32_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 0x1c) = local_138._36_4_;
-    *(undefined4 *)((longlong)&param_2->axis + 0x20) = local_138._40_4_;
-    (param_2->origin).v[0] = (float)local_138._48_4_;
-    (param_2->origin).v[2] = (float)local_138._56_4_;
-    (param_2->origin).v[1] = (float)local_138._52_4_;
+    *(undefined4 *)&orientation->axis = local_138._0_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 4) = local_138._4_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 8) = local_138._8_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 0xc) = local_138._16_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 0x10) = local_138._20_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 0x14) = local_138._24_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 0x18) = local_138._32_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 0x1c) = local_138._36_4_;
+    *(undefined4 *)((longlong)&orientation->axis + 0x20) = local_138._40_4_;
+    (orientation->origin).v[0] = (float)local_138._48_4_;
+    (orientation->origin).v[2] = (float)local_138._56_4_;
+    (orientation->origin).v[1] = (float)local_138._52_4_;
   }
   return;
 }
@@ -521,50 +523,51 @@ void __cdecl CG_AdjustLaserOrientationForViewmodel(LocalClientNum_t param_1,orie
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-AddCore(LocalClientNum_t param_1,centity_t *param_2,orientation_t *param_3,vec3_t *param_4,
-       vec3_t *param_5,vec3_t *param_6,LaserLightEnum param_7,LaserDef *param_8,
-       ParticleSystemHandle *param_9,ParticleSystemHandle *param_10,uchar *param_11,bool param_12,
-       PlayerHandIndex param_13,bool param_14)
+AddCore(LocalClientNum_t localClientNum,centity_t *cent,orientation_t *orient,
+       vec3_t *laserEndPointTraceStartPos,vec3_t *viewerPos,vec3_t *localPlayerGunAngles,
+       LaserLightEnum laserLightEnum,LaserDef *laserDef,ParticleSystemHandle *outBeamEffectHandle,
+       ParticleSystemHandle *outEndEffectHandle,uchar *priorityMap,bool isPlayerView,
+       PlayerHandIndex playerHand,bool viewCenterInAds)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
-  Physics_WorldId PVar2;
+  tmat33_t<vec3_t> *mat;
+  Physics_WorldId worldId;
+  undefined1 auVar1 [16];
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
+  short sVar5;
   undefined1 auVar6 [16];
-  short sVar7;
-  undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  bool bVar10;
-  dvar_t *pdVar11;
-  undefined8 uVar12;
-  __m128 _Var13;
-  bool bVar14;
-  bool bVar15;
-  int iVar16;
-  ParticleSystemHandle PVar17;
-  ParticleSystemHandle PVar18;
+  undefined1 auVar7 [16];
+  bool bVar8;
+  dvar_t *pdVar9;
+  undefined8 uVar10;
+  __m128 _Var11;
+  bool bVar12;
+  bool bVar13;
+  int skipEntityCount;
+  ParticleSystemHandle PVar14;
+  ParticleSystemHandle PVar15;
   ParticleManager *this;
-  cg_t *pcVar19;
+  cg_t *pcVar16;
+  ParticleSystemDef *pPVar17;
+  ParticleSystem *pPVar18;
+  int iVar19;
   ParticleSystemDef *pPVar20;
-  ParticleSystem *pPVar21;
-  int iVar22;
-  ParticleSystemDef *pPVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
-  float fVar30;
-  float fVar31;
-  float fVar32;
-  undefined4 uVar33;
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [64];
-  undefined1 auVar36 [16];
-  undefined1 auVar37 [64];
+  float fVar21;
+  float fVar22;
+  float fVar23;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [16];
+  float max;
+  float fVar27;
+  float fVar28;
+  undefined4 uVar29;
+  undefined1 auVar30 [16];
+  undefined1 auVar31 [64];
+  undefined1 auVar32 [16];
+  undefined1 auVar33 [64];
   undefined1 auStackY_308 [32];
   int local_2a8;
   int local_280;
@@ -602,220 +605,220 @@ AddCore(LocalClientNum_t param_1,centity_t *param_2,orientation_t *param_3,vec3_
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_308;
-  local_188._0_8_ = param_6;
-  local_268.m128_u64[0] = (ulong64)param_11;
-  local_168._0_8_ = param_4;
-  if (param_8 == (LaserDef *)0x0) {
+  local_188._0_8_ = localPlayerGunAngles;
+  local_268.m128_u64[0] = (ulong64)priorityMap;
+  local_168._0_8_ = laserEndPointTraceStartPos;
+  if (laserDef == (LaserDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"(laserDef)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (orientation_t *)0x0) {
+  if (orient == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(orient)","%s");
   }
-  if (param_9 == (ParticleSystemHandle *)0x0) {
+  if (outBeamEffectHandle == (ParticleSystemHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"(outBeamEffectHandle)","%s");
   }
-  if (param_10 == (ParticleSystemHandle *)0x0) {
+  if (outEndEffectHandle == (ParticleSystemHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"(outEndEffectHandle)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_13) {
+  if (WEAPON_HAND_LEFT < playerHand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x141,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( playerHand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "playerHand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  local_278 = CG_GetLocalClientGlobals(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_278 = CG_GetLocalClientGlobals(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  this = g_particleManager + (int)param_1;
+  this = g_particleManager + (int)localClientNum;
   if (local_278 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x146,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar14 = Com_GameMode_SupportsFeature(LASER_DETAILED_PHYSICS_WORLD);
-  pdVar11 = DCONST_DVARBOOL_bg_cameraUpdateOrderFix;
-  if (param_12) {
+  bVar12 = Com_GameMode_SupportsFeature(LASER_DETAILED_PHYSICS_WORLD);
+  pdVar9 = DCONST_DVARBOOL_bg_cameraUpdateOrderFix;
+  if (isPlayerView) {
     if (DCONST_DVARBOOL_bg_cameraUpdateOrderFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_cameraUpdateOrderFix);
-    if ((pdVar11->current).enabled == false) goto LAB_141cec2ee;
-    bVar10 = true;
+    if ((pdVar9->current).enabled == false) goto LAB_141cec2ee;
+    bVar8 = true;
   }
   else {
 LAB_141cec2ee:
-    bVar10 = false;
+    bVar8 = false;
   }
-  if (bVar14) {
-    if (param_12) {
-      iVar22 = 4;
+  if (bVar12) {
+    if (isPlayerView) {
+      iVar19 = 4;
     }
     else {
-      iVar22 = (param_8->clientCollision != false) + 2;
+      iVar19 = (laserDef->clientCollision != false) + 2;
     }
   }
   else {
-    iVar22 = 2;
-    if (bVar10) {
-      iVar22 = 4;
+    iVar19 = 2;
+    if (bVar8) {
+      iVar19 = 4;
     }
   }
-  PVar2 = iVar22 + param_1 * 3;
-  pcVar19 = CG_GetLocalClientGlobals(param_1);
+  worldId = iVar19 + localClientNum * 3;
+  pcVar16 = CG_GetLocalClientGlobals(localClientNum);
   local_2a8 = 1;
-  bVar14 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(pcVar19->predictedPlayerState).otherFlags,ACTIVE,2);
-  if ((param_2->nextState).eType == ET_ACTOR) {
-    bVar14 = (bool)((byte)((param_2->nextState).un.actorFlags >> 1) & 1 ^ bVar14);
+  bVar12 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+           TestFlagInternal(&(pcVar16->predictedPlayerState).otherFlags,ACTIVE,2);
+  if ((cent->nextState).eType == ET_ACTOR) {
+    bVar12 = (bool)((byte)((cent->nextState).un.actorFlags >> 1) & 1 ^ bVar12);
   }
   memset(&local_148,0,0x58);
-  uVar33 = (param_3->origin).v[0];
-  auVar35 = ZEXT464((uint)(param_3->origin).v[1]);
-  auVar37 = ZEXT464((uint)(param_3->origin).v[2]);
-  fVar25 = param_8->range;
-  local_198._0_12_ = (undefined1  [12])param_3->origin;
-  bVar15 = Com_GameMode_SupportsFeature(LASER_TRACE_AGAINST_ACTOR_DOBJ);
-  uVar12 = local_168._0_8_;
-  if (((bVar15) || (bVar10)) || (!param_12)) {
-    iVar22 = 1;
+  uVar29 = (orient->origin).v[0];
+  auVar31 = ZEXT464((uint)(orient->origin).v[1]);
+  auVar33 = ZEXT464((uint)(orient->origin).v[2]);
+  fVar22 = laserDef->range;
+  local_198._0_12_ = (undefined1  [12])orient->origin;
+  bVar13 = Com_GameMode_SupportsFeature(LASER_TRACE_AGAINST_ACTOR_DOBJ);
+  uVar10 = local_168._0_8_;
+  if (((bVar13) || (bVar8)) || (!isPlayerView)) {
+    iVar19 = 1;
   }
   else {
-    iVar22 = 0;
+    iVar19 = 0;
     local_2a8 = 0;
   }
-  sVar7 = (param_2->nextState).otherEntityNum;
-  local_280 = (int)(param_2->nextState).number;
-  if (sVar7 != 0x7ff) {
-    local_27c = (int)sVar7;
+  sVar5 = (cent->nextState).otherEntityNum;
+  local_280 = (int)(cent->nextState).number;
+  if (sVar5 != 0x7ff) {
+    local_27c = (int)sVar5;
   }
-  ptVar1 = &param_3->axis;
-  local_158.v[0] = fVar25 * *(float *)ptVar1 + *(float *)local_168._0_8_;
-  iVar16 = (sVar7 != 0x7ff) + 1;
+  mat = &orient->axis;
+  local_158.v[0] = fVar22 * *(float *)mat + *(float *)local_168._0_8_;
+  skipEntityCount = (sVar5 != 0x7ff) + 1;
   local_158.v[1] =
-       fVar25 * *(float *)((longlong)&param_3->axis + 4) + *(float *)(local_168._0_8_ + 4);
+       fVar22 * *(float *)((longlong)&orient->axis + 4) + *(float *)(local_168._0_8_ + 4);
   local_158.v[2] =
-       fVar25 * *(float *)((longlong)&param_3->axis + 8) + *(float *)(local_168._0_8_ + 8);
+       fVar22 * *(float *)((longlong)&orient->axis + 8) + *(float *)(local_168._0_8_ + 8);
   PhysicsQuery_LegacyTraceSkipEntities
-            (PVar2,&local_148,(vec3_t *)local_168._0_8_,&local_158,&bounds_origin,&local_280,iVar16,
-             0,0x2806921,iVar22,(uchar *)local_268.m128_u64[0],All);
+            (worldId,&local_148,(vec3_t *)local_168._0_8_,&local_158,&bounds_origin,&local_280,
+             skipEntityCount,0,0x2806921,iVar19,(uchar *)local_268.m128_u64[0],All);
   if (local_148.startsolid != false) {
     return false;
   }
-  fVar31 = fVar25 * local_148.fraction;
-  if (param_12) {
-    fVar26 = param_8->endOffsetViewmodel;
+  fVar27 = fVar22 * local_148.fraction;
+  if (isPlayerView) {
+    fVar23 = laserDef->endOffsetViewmodel;
   }
   else {
-    fVar26 = param_8->endOffsetOther;
+    fVar23 = laserDef->endOffsetOther;
   }
-  fVar30 = 1.0;
-  fVar32 = fVar31 - fVar26;
-  local_1b0[0]._0_4_ = fVar32 * *(float *)ptVar1 + *(float *)uVar12;
-  local_1b0[0]._4_4_ = fVar32 * *(float *)((longlong)&param_3->axis + 4) + *(float *)(uVar12 + 4);
-  local_1b0[0]._8_4_ = fVar32 * *(float *)((longlong)&param_3->axis + 8) + *(float *)(uVar12 + 8);
-  fVar32 = 0.0;
-  if (((param_12) && (param_14)) &&
-     (fVar32 = 0.0,
-     fVar24 = CG_LaserScreenCenterFraction(param_1,&local_278->predictedPlayerState,param_13),
-     THRESHOLD_TO_USE_SHOOTING_DIR < fVar24)) {
+  max = 1.0;
+  fVar28 = fVar27 - fVar23;
+  local_1b0[0]._0_4_ = fVar28 * *(float *)mat + *(float *)uVar10;
+  local_1b0[0]._4_4_ = fVar28 * *(float *)((longlong)&orient->axis + 4) + *(float *)(uVar10 + 4);
+  local_1b0[0]._8_4_ = fVar28 * *(float *)((longlong)&orient->axis + 8) + *(float *)(uVar10 + 8);
+  fVar28 = 0.0;
+  if (((isPlayerView) && (viewCenterInAds)) &&
+     (fVar28 = 0.0,
+     fVar21 = CG_LaserScreenCenterFraction
+                        (localClientNum,&local_278->predictedPlayerState,playerHand),
+     THRESHOLD_TO_USE_SHOOTING_DIR < fVar21)) {
     if ((vec3_t *)local_188._0_8_ == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x192,
                          ASSERT_TYPE_ASSERT,"(localPlayerGunAngles)","%s");
     }
     AngleVectors((vec3_t *)local_188._0_8_,&local_188,(vec3_t *)0x0,(vec3_t *)0x0);
-    _Var13 = _local_178;
-    local_168._0_8_ = *(undefined8 *)param_5;
-    local_168.v[2] = param_5->v[2];
-    local_178._4_4_ = fVar25 * local_188.v[1] + param_5->v[1];
-    local_178._0_4_ = fVar25 * local_188.v[0] + param_5->v[0];
-    uStack_16c = _Var13.m128_i32[3];
-    fStack_170 = fVar25 * local_188.v[2] + local_168.v[2];
+    _Var11 = _local_178;
+    local_168._0_8_ = *(undefined8 *)viewerPos;
+    local_168.v[2] = viewerPos->v[2];
+    local_178._4_4_ = fVar22 * local_188.v[1] + viewerPos->v[1];
+    local_178._0_4_ = fVar22 * local_188.v[0] + viewerPos->v[0];
+    uStack_16c = _Var11.m128_i32[3];
+    fStack_170 = fVar22 * local_188.v[2] + local_168.v[2];
     PhysicsQuery_LegacyTraceSkipEntities
-              (PVar2,&local_148,&local_168.xyz,(vec3_t *)local_178,&bounds_origin,&local_280,iVar16,
-               0,0x2806921,local_2a8,(uchar *)local_268.m128_u64[0],All);
+              (worldId,&local_148,&local_168.xyz,(vec3_t *)local_178,&bounds_origin,&local_280,
+               skipEntityCount,0,0x2806921,local_2a8,(uchar *)local_268.m128_u64[0],All);
     if (local_148.startsolid == false) {
-      fVar24 = I_fclamp((fVar24 - THRESHOLD_TO_USE_SHOOTING_DIR) /
-                        (fVar30 - THRESHOLD_TO_USE_SHOOTING_DIR),0.0,fVar30);
-      _Var13 = _local_178;
-      fVar26 = fVar25 * local_148.fraction - fVar26;
-      local_178._4_4_ = fVar26 * local_188.v[1] + local_168.v[1];
-      fStack_170 = fVar26 * local_188.v[2] + local_168.v[2];
-      local_178._0_4_ = fVar26 * local_188.v[0] + local_168.v[0];
+      fVar21 = I_fclamp((fVar21 - THRESHOLD_TO_USE_SHOOTING_DIR) /
+                        (max - THRESHOLD_TO_USE_SHOOTING_DIR),0.0,max);
+      _Var11 = _local_178;
+      fVar23 = fVar22 * local_148.fraction - fVar23;
+      local_178._4_4_ = fVar23 * local_188.v[1] + local_168.v[1];
+      fStack_170 = fVar23 * local_188.v[2] + local_168.v[2];
+      local_178._0_4_ = fVar23 * local_188.v[0] + local_168.v[0];
       local_1b0[0]._0_4_ =
-           ((float)local_178._0_4_ - (float)local_1b0[0]._0_4_) * fVar24 + (float)local_1b0[0]._0_4_
+           ((float)local_178._0_4_ - (float)local_1b0[0]._0_4_) * fVar21 + (float)local_1b0[0]._0_4_
       ;
       local_1b0[0]._4_4_ =
-           ((float)local_178._4_4_ - (float)local_1b0[0]._4_4_) * fVar24 + (float)local_1b0[0]._4_4_
+           ((float)local_178._4_4_ - (float)local_1b0[0]._4_4_) * fVar21 + (float)local_1b0[0]._4_4_
       ;
       local_1b0[0]._8_4_ =
-           (fStack_170 - (float)local_1b0[0]._8_4_) * fVar24 + (float)local_1b0[0]._8_4_;
-      uStack_16c = _Var13.m128_i32[3];
+           (fStack_170 - (float)local_1b0[0]._8_4_) * fVar21 + (float)local_1b0[0]._8_4_;
+      uStack_16c = _Var11.m128_i32[3];
     }
   }
-  if (((float)local_1b0[0]._4_4_ - (param_3->origin).v[1]) *
-      *(float *)((longlong)&param_3->axis + 4) +
-      ((float)local_1b0[0]._0_4_ - (param_3->origin).v[0]) * *(float *)ptVar1 +
-      ((float)local_1b0[0]._8_4_ - (param_3->origin).v[2]) *
-      *(float *)((longlong)&param_3->axis + 8) < fVar32) {
+  if (((float)local_1b0[0]._4_4_ - (orient->origin).v[1]) * *(float *)((longlong)&orient->axis + 4)
+      + ((float)local_1b0[0]._0_4_ - (orient->origin).v[0]) * *(float *)mat +
+      ((float)local_1b0[0]._8_4_ - (orient->origin).v[2]) * *(float *)((longlong)&orient->axis + 8)
+      < fVar28) {
     return false;
   }
-  if (bVar14 == false) {
-    fVar25 = param_8->flarePct;
+  if (bVar12 == false) {
+    fVar22 = laserDef->flarePct;
   }
   else {
-    fVar25 = param_8->flarePct_alt;
+    fVar22 = laserDef->flarePct_alt;
   }
-  pPVar23 = (param_8->beamEffect).particleSystemDef;
-  local_188._0_8_ = (longlong)(int)param_1 * 0x1000;
-  PVar18 = *param_9;
-  fVar25 = fVar25 * SQRT((param_5->v[1] - (float)local_1b0[0]._4_4_) *
-                         (param_5->v[1] - (float)local_1b0[0]._4_4_) +
-                         (param_5->v[0] - (float)local_1b0[0]._0_4_) *
-                         (param_5->v[0] - (float)local_1b0[0]._0_4_) +
-                         (param_5->v[2] - (float)local_1b0[0]._8_4_) *
-                         (param_5->v[2] - (float)local_1b0[0]._8_4_)) * 0.01 + fVar30;
-  PVar17 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  pPVar20 = (laserDef->beamEffect).particleSystemDef;
+  local_188._0_8_ = (longlong)(int)localClientNum * 0x1000;
+  PVar15 = *outBeamEffectHandle;
+  fVar22 = fVar22 * SQRT((viewerPos->v[1] - (float)local_1b0[0]._4_4_) *
+                         (viewerPos->v[1] - (float)local_1b0[0]._4_4_) +
+                         (viewerPos->v[0] - (float)local_1b0[0]._0_4_) *
+                         (viewerPos->v[0] - (float)local_1b0[0]._0_4_) +
+                         (viewerPos->v[2] - (float)local_1b0[0]._8_4_) *
+                         (viewerPos->v[2] - (float)local_1b0[0]._8_4_)) * 0.01 + max;
+  PVar14 = PARTICLE_SYSTEM_INVALID_HANDLE;
   if (g_particleSystemsGeneration[0]
-      [(longlong)&((ParticleSystemDef *)local_188._0_8_)->name + (ulonglong)(PVar18 & 0xfff)].
-      __all32 == PVar18) {
-    PVar17 = PVar18 & 0xfff;
+      [(longlong)&((ParticleSystemDef *)local_188._0_8_)->name + (ulonglong)(PVar15 & 0xfff)].
+      __all32 == PVar15) {
+    PVar14 = PVar15 & 0xfff;
   }
-  pPVar21 = (ParticleSystem *)0x0;
+  pPVar18 = (ParticleSystem *)0x0;
   if ((ParticleSystem *)0xfff <
       g_particleSystems[0]
-      [(longlong)&((ParticleSystemDef *)local_188._0_8_)->name + (ulonglong)PVar17]) {
-    pPVar21 = g_particleSystems[0]
-              [(longlong)&((ParticleSystemDef *)local_188._0_8_)->name + (ulonglong)PVar17];
+      [(longlong)&((ParticleSystemDef *)local_188._0_8_)->name + (ulonglong)PVar14]) {
+    pPVar18 = g_particleSystems[0]
+              [(longlong)&((ParticleSystemDef *)local_188._0_8_)->name + (ulonglong)PVar14];
   }
-  if (pPVar23 == (ParticleSystemDef *)0x0) {
-    if (pPVar21 != (ParticleSystem *)0x0) {
-      ParticleManager::KillSystem(this,PVar18);
-      *param_9 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (pPVar20 == (ParticleSystemDef *)0x0) {
+    if (pPVar18 != (ParticleSystem *)0x0) {
+      ParticleManager::KillSystem(this,PVar15);
+      *outBeamEffectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
-    auVar34 = auStack_248;
-    local_258[1] = param_12;
+    auVar30 = auStack_248;
+    local_258[1] = isPlayerView;
     local_258[0] = '\x01';
     if (1.0001 < local_148.fraction) {
                     /* WARNING: Subroutine does not return */
@@ -823,224 +826,225 @@ LAB_141cec2ee:
                          ASSERT_TYPE_ASSERT,"(traceResults.fraction <= 1.0001f)","%s");
     }
     auStack_248._0_4_ = local_1b0[0].v[0];
-    auVar36 = auStack_248;
-    auStack_248._12_4_ = auVar34._12_4_;
-    auStack_248._0_8_ = auVar36._0_8_;
+    auVar32 = auStack_248;
+    auStack_248._12_4_ = auVar30._12_4_;
+    auStack_248._0_8_ = auVar32._0_8_;
     auStack_248._8_4_ = local_1b0[0].v[2];
-    fVar26 = (param_8->hdrColorScale).v[1] * (param_8->color).v[1];
+    fVar23 = (laserDef->hdrColorScale).v[1] * (laserDef->color).v[1];
     auStack_248._4_4_ = local_1b0[0].v[1];
-    fVar32 = (param_8->hdrColorScale).v[0] * (param_8->color).v[0];
-    fStack_220 = (param_8->hdrColorScale).v[2] * (param_8->color).v[2];
+    fVar28 = (laserDef->hdrColorScale).v[0] * (laserDef->color).v[0];
+    fStack_220 = (laserDef->hdrColorScale).v[2] * (laserDef->color).v[2];
     fStack_230 = fStack_220;
-    fStack_21c = fVar30 - local_148.fraction;
-    local_258._4_4_ = uVar33;
-    uStack_250 = auVar35._0_4_;
-    uStack_24c = auVar37._0_4_;
-    local_238._4_4_ = fVar26;
-    local_238._0_4_ = fVar32;
-    fStack_22c = fVar30;
-    auStack_228._4_4_ = fVar26;
-    auStack_228._0_4_ = fVar32;
-    if (bVar14 == false) {
-      fVar26 = param_8->radius;
+    fStack_21c = max - local_148.fraction;
+    local_258._4_4_ = uVar29;
+    uStack_250 = auVar31._0_4_;
+    uStack_24c = auVar33._0_4_;
+    local_238._4_4_ = fVar23;
+    local_238._0_4_ = fVar28;
+    fStack_22c = max;
+    auStack_228._4_4_ = fVar23;
+    auStack_228._0_4_ = fVar28;
+    if (bVar12 == false) {
+      fVar23 = laserDef->radius;
     }
     else {
-      fVar26 = param_8->radius_alt;
+      fVar23 = laserDef->radius_alt;
     }
-    auStack_248._12_4_ = fVar26;
-    local_1e0 = (FxBeam_u_120)(fVar26 * fVar25);
+    auStack_248._12_4_ = fVar23;
+    local_1e0 = (FxBeam_u_120)(fVar23 * fVar22);
     Com_GameMode_SupportsFeature(WEAPON_CUSTOMIZED_LASER);
-    local_1e8 = param_8->laserMaterial;
+    local_1e8 = laserDef->laserMaterial;
     local_258[2] = '\x01';
     FX_Beam_Add((FxBeam *)local_258);
   }
   else {
-    if (pPVar21 == (ParticleSystem *)0x0) {
+    if (pPVar18 == (ParticleSystem *)0x0) {
 LAB_141cec921:
-      PVar18 = CG_AddBeamEffect(pPVar23,param_1,(vec3_t *)&local_198,local_1b0);
-      *param_9 = PVar18;
-      pPVar21 = Particle_GetParticleSystemPointerUnsafe(param_1,PVar18);
-      uVar12 = local_198._4_8_;
-      if (pPVar21 == (ParticleSystem *)0x0) {
+      PVar15 = CG_AddBeamEffect(pPVar20,localClientNum,(vec3_t *)&local_198,local_1b0);
+      *outBeamEffectHandle = PVar15;
+      pPVar18 = Particle_GetParticleSystemPointerUnsafe(localClientNum,PVar15);
+      uVar10 = local_198._4_8_;
+      if (pPVar18 == (ParticleSystem *)0x0) {
         Com_PrintWarning(0x15,"WARNING: Could not allocate effect %s\n");
         goto LAB_141cecc81;
       }
-      pPVar21->m_flags = pPVar21->m_flags | PARTICLE_SYSTEM_FLAG_NO_SAVE;
-      auVar36 = ZEXT416(local_198.m128_u32[2]);
-      auVar34 = ZEXT416(local_198.m128_u32[1]);
-      uVar33 = local_198.m128_i32[0];
-      local_198._4_8_ = uVar12;
+      pPVar18->m_flags = pPVar18->m_flags | PARTICLE_SYSTEM_FLAG_NO_SAVE;
+      auVar32 = ZEXT416(local_198.m128_u32[2]);
+      auVar30 = ZEXT416(local_198.m128_u32[1]);
+      uVar29 = local_198.m128_i32[0];
+      local_198._4_8_ = uVar10;
     }
     else {
-      pPVar20 = ParticleSystem::GetDef(pPVar21);
-      auVar36 = auVar37._0_16_;
-      auVar34 = auVar35._0_16_;
-      if (pPVar20 != pPVar23) {
-        ParticleManager::KillSystem(this,*param_9);
-        *param_9 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        pPVar23 = (param_8->beamEffect).particleSystemDef;
+      pPVar17 = ParticleSystem::GetDef(pPVar18);
+      auVar32 = auVar33._0_16_;
+      auVar30 = auVar31._0_16_;
+      if (pPVar17 != pPVar20) {
+        ParticleManager::KillSystem(this,*outBeamEffectHandle);
+        *outBeamEffectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
+        pPVar20 = (laserDef->beamEffect).particleSystemDef;
         goto LAB_141cec921;
       }
-      if (pPVar21 == (ParticleSystem *)0x0) goto LAB_141cec921;
+      if (pPVar18 == (ParticleSystem *)0x0) goto LAB_141cec921;
     }
-    auVar29._4_8_ = local_198._4_8_;
-    auVar29._0_4_ = uVar33;
-    auVar29._12_4_ = 0;
-    auVar34 = vinsertps_avx(auVar29,auVar34,0x10);
-    _local_178 = (__m128)vinsertps_avx(auVar34,auVar36,0x20);
-    auVar27._4_8_ = local_178._4_8_;
-    auVar27._0_4_ = local_1b0[0].v[0];
-    auVar27._12_4_ = 0;
-    auVar34 = vinsertps_avx(auVar27,ZEXT416((uint)local_1b0[0]._4_4_),0x10);
-    local_198 = (__m128)vinsertps_avx(auVar34,ZEXT416((uint)local_1b0[0]._8_4_),0x20);
+    auVar26._4_8_ = local_198._4_8_;
+    auVar26._0_4_ = uVar29;
+    auVar26._12_4_ = 0;
+    auVar30 = vinsertps_avx(auVar26,auVar30,0x10);
+    _local_178 = (__m128)vinsertps_avx(auVar30,auVar32,0x20);
+    auVar24._4_8_ = local_178._4_8_;
+    auVar24._0_4_ = local_1b0[0].v[0];
+    auVar24._12_4_ = 0;
+    auVar30 = vinsertps_avx(auVar24,ZEXT416((uint)local_1b0[0]._4_4_),0x10);
+    local_198 = (__m128)vinsertps_avx(auVar30,ZEXT416((uint)local_1b0[0]._8_4_),0x20);
                     /* WARNING: Store size is inaccurate */
-    *(__m128 *)(pPVar21->m_systemTransform).w.v.m128_f32 = _local_178;
-    auVar34._0_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar34._8_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar27 = vshufps_avx(auVar34,(undefined1  [16])_local_178,0xee);
-    auVar36._0_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar36._8_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar8._0_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar8._8_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar8 = vshufps_avx(auVar36,auVar8,0x44);
-    auVar9._0_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar9._8_8_ = (pPVar21->m_systemTransform)._padding_;
-    auVar36 = vshufps_avx(auVar36,auVar9,0xee);
-    auVar34 = vshufps_avx(auVar34,(undefined1  [16])_local_178,0x44);
-    _local_258 = vshufps_avx(auVar8,auVar34,0x88);
-    auStack_248 = vshufps_avx(auVar8,auVar34,0xdd);
-    _local_238 = (vec4_t)vshufps_avx(auVar36,auVar27,0x88);
-    _auStack_228 = (vec4_t)vshufps_avx(auVar36,auVar27,0xdd);
-    (pPVar21->m_systemTransformTranspose)._padding_ = (longlong)local_258;
-    (pPVar21->m_systemTransformTranspose)._padding_ = _uStack_250;
-    (pPVar21->m_systemTransformTranspose)._padding_ = auStack_248._0_8_;
-    (pPVar21->m_systemTransformTranspose)._padding_ = auStack_248._8_8_;
-    (pPVar21->m_systemTransformTranspose)._padding_ = (longlong)local_238;
-    (pPVar21->m_systemTransformTranspose)._padding_ = _fStack_230;
-    (pPVar21->m_systemTransformTranspose).w.v.m128_u64[0] = (ulong64)auStack_228;
-    (pPVar21->m_systemTransformTranspose).w.v.m128_u64[1] = _fStack_220;
+    *(__m128 *)(pPVar18->m_systemTransform).w.v.m128_f32 = _local_178;
+    auVar30._0_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar30._8_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar24 = vshufps_avx(auVar30,(undefined1  [16])_local_178,0xee);
+    auVar32._0_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar32._8_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar6._0_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar6._8_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar6 = vshufps_avx(auVar32,auVar6,0x44);
+    auVar7._0_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar7._8_8_ = (pPVar18->m_systemTransform)._padding_;
+    auVar32 = vshufps_avx(auVar32,auVar7,0xee);
+    auVar30 = vshufps_avx(auVar30,(undefined1  [16])_local_178,0x44);
+    _local_258 = vshufps_avx(auVar6,auVar30,0x88);
+    auStack_248 = vshufps_avx(auVar6,auVar30,0xdd);
+    _local_238 = (vec4_t)vshufps_avx(auVar32,auVar24,0x88);
+    _auStack_228 = (vec4_t)vshufps_avx(auVar32,auVar24,0xdd);
+    (pPVar18->m_systemTransformTranspose)._padding_ = (longlong)local_258;
+    (pPVar18->m_systemTransformTranspose)._padding_ = _uStack_250;
+    (pPVar18->m_systemTransformTranspose)._padding_ = auStack_248._0_8_;
+    (pPVar18->m_systemTransformTranspose)._padding_ = auStack_248._8_8_;
+    (pPVar18->m_systemTransformTranspose)._padding_ = (longlong)local_238;
+    (pPVar18->m_systemTransformTranspose)._padding_ = _fStack_230;
+    (pPVar18->m_systemTransformTranspose).w.v.m128_u64[0] = (ulong64)auStack_228;
+    (pPVar18->m_systemTransformTranspose).w.v.m128_u64[1] = _fStack_220;
     ParticleSystem::SetBeamCurvePoints
-              (pPVar21,(float4 *)local_178,(float4 *)&local_198,(float4 *)local_178,
+              (pPVar18,(float4 *)local_178,(float4 *)&local_198,(float4 *)local_178,
                (float4 *)&local_198);
-    AxisToQuat(ptVar1,&local_168);
+    AxisToQuat(mat,&local_168);
     local_268.m128_u64[1] = CONCAT44(local_168.v[3],local_168.v[2]);
     local_268.m128_u64[0] = local_168._0_8_;
-    ParticleSystem::SetSystemOrientation(pPVar21,(float4 *)&local_268);
+    ParticleSystem::SetSystemOrientation(pPVar18,(float4 *)&local_268);
   }
 LAB_141cecc81:
-  pPVar23 = (param_8->laserEndEffect).particleSystemDef;
-  PVar18 = *param_10;
-  PVar17 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[0][(ulonglong)(PVar18 & 0xfff) + local_188._0_8_].__all32 ==
-      PVar18) {
-    PVar17 = PVar18 & 0xfff;
+  pPVar20 = (laserDef->laserEndEffect).particleSystemDef;
+  PVar15 = *outEndEffectHandle;
+  PVar14 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (g_particleSystemsGeneration[0][(ulonglong)(PVar15 & 0xfff) + local_188._0_8_].__all32 ==
+      PVar15) {
+    PVar14 = PVar15 & 0xfff;
   }
-  pPVar21 = (ParticleSystem *)0x0;
-  if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar17 + local_188._0_8_]) {
-    pPVar21 = g_particleSystems[0][(ulonglong)PVar17 + local_188._0_8_];
+  pPVar18 = (ParticleSystem *)0x0;
+  if ((ParticleSystem *)0xfff < g_particleSystems[0][(ulonglong)PVar14 + local_188._0_8_]) {
+    pPVar18 = g_particleSystems[0][(ulonglong)PVar14 + local_188._0_8_];
   }
-  if (pPVar23 == (ParticleSystemDef *)0x0) {
-    if (pPVar21 != (ParticleSystem *)0x0) {
-      ParticleManager::KillSystem(this,PVar18);
-      *param_10 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (pPVar20 == (ParticleSystemDef *)0x0) {
+    if (pPVar18 != (ParticleSystem *)0x0) {
+      ParticleManager::KillSystem(this,PVar15);
+      *outEndEffectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
     goto LAB_141cece8e;
   }
-  if (pPVar21 == (ParticleSystem *)0x0) {
+  if (pPVar18 == (ParticleSystem *)0x0) {
 LAB_141cecd1a:
-    local_188._0_8_ = pPVar23;
-    pcVar19 = CG_GetLocalClientGlobals(param_1);
-    PVar18 = FX_PlayOrientedEffect
-                       (param_1,(FXRegisteredDef *)&local_188._s_1,pcVar19->time,local_1b0,ptVar1);
-    *param_10 = PVar18;
-    pPVar21 = Particle_GetParticleSystemPointerUnsafe(param_1,PVar18);
-    if (pPVar21 == (ParticleSystem *)0x0) {
+    local_188._0_8_ = pPVar20;
+    pcVar16 = CG_GetLocalClientGlobals(localClientNum);
+    PVar15 = FX_PlayOrientedEffect
+                       (localClientNum,(FXRegisteredDef *)&local_188._s_1,pcVar16->time,local_1b0,
+                        mat);
+    *outEndEffectHandle = PVar15;
+    pPVar18 = Particle_GetParticleSystemPointerUnsafe(localClientNum,PVar15);
+    if (pPVar18 == (ParticleSystem *)0x0) {
       Com_PrintWarning(0x15,"WARNING: Could not allocate effect %s\n");
       goto LAB_141cece8e;
     }
-    pPVar21->m_flags = pPVar21->m_flags | PARTICLE_SYSTEM_FLAG_NO_SAVE;
+    pPVar18->m_flags = pPVar18->m_flags | PARTICLE_SYSTEM_FLAG_NO_SAVE;
   }
   else {
-    pPVar20 = ParticleSystem::GetDef(pPVar21);
-    if (pPVar20 != pPVar23) {
-      ParticleManager::KillSystem(this,*param_10);
-      *param_10 = PARTICLE_SYSTEM_INVALID_HANDLE;
-      pPVar23 = (param_8->laserEndEffect).particleSystemDef;
+    pPVar17 = ParticleSystem::GetDef(pPVar18);
+    if (pPVar17 != pPVar20) {
+      ParticleManager::KillSystem(this,*outEndEffectHandle);
+      *outEndEffectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
+      pPVar20 = (laserDef->laserEndEffect).particleSystemDef;
       goto LAB_141cecd1a;
     }
-    if (pPVar21 == (ParticleSystem *)0x0) goto LAB_141cecd1a;
+    if (pPVar18 == (ParticleSystem *)0x0) goto LAB_141cecd1a;
   }
-  auVar28._4_8_ = local_198._4_8_;
-  auVar28._0_4_ = local_1b0[0].v[0];
-  auVar28._12_4_ = 0;
-  auVar34 = vinsertps_avx(auVar28,ZEXT416((uint)local_1b0[0]._4_4_),0x10);
-  local_198 = (__m128)vinsertps_avx(auVar34,ZEXT416((uint)local_1b0[0]._8_4_),0x20);
-  (pPVar21->m_systemTransform).w.v = local_198;
-  auVar3._0_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar3._8_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar34 = vshufps_avx(auVar3,(undefined1  [16])(pPVar21->m_systemTransform).w.v,0x44);
-  auVar36 = vshufps_avx(auVar3,(undefined1  [16])(pPVar21->m_systemTransform).w.v,0xee);
-  auVar4._0_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar4._8_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar5._0_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar5._8_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar8 = vshufps_avx(auVar4,auVar5,0x44);
-  auVar6._0_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar6._8_8_ = (pPVar21->m_systemTransform)._padding_;
-  auVar9 = vshufps_avx(auVar4,auVar6,0xee);
-  _local_258 = vshufps_avx(auVar8,auVar34,0x88);
-  auStack_248 = vshufps_avx(auVar8,auVar34,0xdd);
-  _local_238 = (vec4_t)vshufps_avx(auVar9,auVar36,0x88);
-  _auStack_228 = (vec4_t)vshufps_avx(auVar9,auVar36,0xdd);
-  (pPVar21->m_systemTransformTranspose)._padding_ = (longlong)local_258;
-  (pPVar21->m_systemTransformTranspose)._padding_ = _uStack_250;
-  (pPVar21->m_systemTransformTranspose)._padding_ = auStack_248._0_8_;
-  (pPVar21->m_systemTransformTranspose)._padding_ = auStack_248._8_8_;
-  (pPVar21->m_systemTransformTranspose)._padding_ = (longlong)local_238;
-  (pPVar21->m_systemTransformTranspose)._padding_ = _fStack_230;
-  (pPVar21->m_systemTransformTranspose).w.v.m128_u64[0] = (ulong64)auStack_228;
-  (pPVar21->m_systemTransformTranspose).w.v.m128_u64[1] = _fStack_220;
-  AxisToQuat(ptVar1,(vec4_t *)&local_198);
+  auVar25._4_8_ = local_198._4_8_;
+  auVar25._0_4_ = local_1b0[0].v[0];
+  auVar25._12_4_ = 0;
+  auVar30 = vinsertps_avx(auVar25,ZEXT416((uint)local_1b0[0]._4_4_),0x10);
+  local_198 = (__m128)vinsertps_avx(auVar30,ZEXT416((uint)local_1b0[0]._8_4_),0x20);
+  (pPVar18->m_systemTransform).w.v = local_198;
+  auVar1._0_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar1._8_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar30 = vshufps_avx(auVar1,(undefined1  [16])(pPVar18->m_systemTransform).w.v,0x44);
+  auVar32 = vshufps_avx(auVar1,(undefined1  [16])(pPVar18->m_systemTransform).w.v,0xee);
+  auVar2._0_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar2._8_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar3._0_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar3._8_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar6 = vshufps_avx(auVar2,auVar3,0x44);
+  auVar4._0_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar4._8_8_ = (pPVar18->m_systemTransform)._padding_;
+  auVar7 = vshufps_avx(auVar2,auVar4,0xee);
+  _local_258 = vshufps_avx(auVar6,auVar30,0x88);
+  auStack_248 = vshufps_avx(auVar6,auVar30,0xdd);
+  _local_238 = (vec4_t)vshufps_avx(auVar7,auVar32,0x88);
+  _auStack_228 = (vec4_t)vshufps_avx(auVar7,auVar32,0xdd);
+  (pPVar18->m_systemTransformTranspose)._padding_ = (longlong)local_258;
+  (pPVar18->m_systemTransformTranspose)._padding_ = _uStack_250;
+  (pPVar18->m_systemTransformTranspose)._padding_ = auStack_248._0_8_;
+  (pPVar18->m_systemTransformTranspose)._padding_ = auStack_248._8_8_;
+  (pPVar18->m_systemTransformTranspose)._padding_ = (longlong)local_238;
+  (pPVar18->m_systemTransformTranspose)._padding_ = _fStack_230;
+  (pPVar18->m_systemTransformTranspose).w.v.m128_u64[0] = (ulong64)auStack_228;
+  (pPVar18->m_systemTransformTranspose).w.v.m128_u64[1] = _fStack_220;
+  AxisToQuat(mat,(vec4_t *)&local_198);
   _local_178 = local_198;
-  ParticleSystem::SetSystemOrientation(pPVar21,(float4 *)local_178);
+  ParticleSystem::SetSystemOrientation(pPVar18,(float4 *)local_178);
 LAB_141cece8e:
-  if ((param_8->laserLight != false) && (param_7 == LASER_LIGHT_ON)) {
-    fVar26 = param_8->laserLightBeginOffset;
-    fVar31 = fVar31 - param_8->laserLightEndOffset;
+  if ((laserDef->laserLight != false) && (laserLightEnum == LASER_LIGHT_ON)) {
+    fVar23 = laserDef->laserLightBeginOffset;
+    fVar27 = fVar27 - laserDef->laserLightEndOffset;
     if ((local_148.contents & 0x2004000U) != 0) {
-      fVar31 = fVar31 + param_8->laserLightBodyTweak;
+      fVar27 = fVar27 + laserDef->laserLightBodyTweak;
     }
-    if (fVar31 - fVar26 < 4.0) {
-      fVar26 = (fVar26 + fVar31) * 0.5;
-      fVar31 = fVar26 + 2.0;
-      fVar26 = fVar26 - 2.0;
+    if (fVar27 - fVar23 < 4.0) {
+      fVar23 = (fVar23 + fVar27) * 0.5;
+      fVar27 = fVar23 + 2.0;
+      fVar23 = fVar23 - 2.0;
     }
-    local_1d8.v[0] = fVar26 * *(float *)ptVar1 + (param_3->origin).v[0];
-    local_1d8.v[1] = fVar26 * *(float *)((longlong)&param_3->axis + 4) + (param_3->origin).v[1];
-    local_1cc = fVar31 * *(float *)ptVar1 + (param_3->origin).v[0];
-    local_1c8 = fVar31 * *(float *)((longlong)&param_3->axis + 4) + (param_3->origin).v[1];
-    local_1d8.v[2] = fVar26 * *(float *)((longlong)&param_3->axis + 8) + (param_3->origin).v[2];
-    local_1c4 = fVar31 * *(float *)((longlong)&param_3->axis + 8) + (param_3->origin).v[2];
-    if (bVar14 == false) {
-      local_1c0 = param_8->laserLightRadius;
+    local_1d8.v[0] = fVar23 * *(float *)mat + (orient->origin).v[0];
+    local_1d8.v[1] = fVar23 * *(float *)((longlong)&orient->axis + 4) + (orient->origin).v[1];
+    local_1cc = fVar27 * *(float *)mat + (orient->origin).v[0];
+    local_1c8 = fVar27 * *(float *)((longlong)&orient->axis + 4) + (orient->origin).v[1];
+    local_1d8.v[2] = fVar23 * *(float *)((longlong)&orient->axis + 8) + (orient->origin).v[2];
+    local_1c4 = fVar27 * *(float *)((longlong)&orient->axis + 8) + (orient->origin).v[2];
+    if (bVar12 == false) {
+      local_1c0 = laserDef->laserLightRadius;
     }
     else {
-      local_1c0 = param_8->laserLightRadius_alt;
+      local_1c0 = laserDef->laserLightRadius_alt;
     }
-    local_1c0 = local_1c0 * fVar25;
-    local_1bc = (((int)((param_8->laserLightColor).v[2] * 255.0 *
-                       (param_8->laserLightHdrColorScale).v[2]) & 0xffU | 0xffffff00) << 8 |
-                (int)((param_8->laserLightColor).v[1] * 255.0 *
-                     (param_8->laserLightHdrColorScale).v[1]) & 0xffU) << 8 |
-                (int)((param_8->laserLightColor).v[0] * 255.0 *
-                     (param_8->laserLightHdrColorScale).v[0]) & 0xffU;
-    bVar14 = Com_GameMode_SupportsFeature(WEAPON_CUSTOMIZED_LASER);
+    local_1c0 = local_1c0 * fVar22;
+    local_1bc = (((int)((laserDef->laserLightColor).v[2] * 255.0 *
+                       (laserDef->laserLightHdrColorScale).v[2]) & 0xffU | 0xffffff00) << 8 |
+                (int)((laserDef->laserLightColor).v[1] * 255.0 *
+                     (laserDef->laserLightHdrColorScale).v[1]) & 0xffU) << 8 |
+                (int)((laserDef->laserLightColor).v[0] * 255.0 *
+                     (laserDef->laserLightHdrColorScale).v[0]) & 0xffU;
+    bVar12 = Com_GameMode_SupportsFeature(WEAPON_CUSTOMIZED_LASER);
     local_1b8 = cgMedia.laserLightMaterial;
-    if (bVar14) {
+    if (bVar12) {
       local_1b8 = local_278->laserLightMaterial;
     }
-    if (param_8->laserLightMaterial != (Material *)0x0) {
-      local_1b8 = param_8->laserLightMaterial;
+    if (laserDef->laserLightMaterial != (Material *)0x0) {
+      local_1b8 = laserDef->laserLightMaterial;
     }
     FX_PostLight_Add((FxPostLight *)&local_1d8._s_1);
   }
@@ -1069,7 +1073,8 @@ LAB_141cece8e:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetSystemOrientation(ParticleSystem *this,float4 *param_1)
+void __thiscall
+ParticleSystem::SetSystemOrientation(ParticleSystem *this,float4 *systemOrientationQuat)
 
 {
   undefined1 auVar1 [16];
@@ -1090,9 +1095,9 @@ void __thiscall ParticleSystem::SetSystemOrientation(ParticleSystem *this,float4
   ulong64 uStack_18;
   ulong64 uStack_10;
   
-  uVar7 = (param_1->v).m128_u64[0];
-  uVar8 = (param_1->v).m128_u64[1];
-  Float4UnitQuatToAxis((vector3 *)this,param_1);
+  uVar7 = (systemOrientationQuat->v).m128_u64[0];
+  uVar8 = (systemOrientationQuat->v).m128_u64[1];
+  Float4UnitQuatToAxis((vector3 *)this,systemOrientationQuat);
   local_48.m128_u64[1] = uVar8;
   local_48.m128_u64[0] = uVar7;
   _Stack_38.m128_u64[1] = in_XMM1_Qb;
@@ -1169,87 +1174,87 @@ void __thiscall ParticleSystem::SetSystemOrientation(ParticleSystem *this,float4
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __cdecl
-CG_GetLaserOrient(LocalClientNum_t param_1,playerState_s *param_2,centity_t *param_3,DObj *param_4,
-                 cpose_t *param_5,Weapon *param_6,bool param_7,bool param_8,bool param_9,
-                 orientation_t *param_10)
+CG_GetLaserOrient(LocalClientNum_t localClientNum,playerState_s *ps,centity_t *cent,DObj *obj,
+                 cpose_t *pose,Weapon *weapon,bool isAlternate,bool isPlayerView,
+                 bool weaponIsDefault,orientation_t *outOrient)
 
 {
-  BgWeaponMap *pBVar1;
-  char cVar2;
+  BgWeaponMap *weaponMap;
+  char cVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  uint uVar5;
-  cg_t *pcVar6;
-  characterInfo_t *pcVar7;
-  int iVar8;
+  uint uVar4;
+  cg_t *cgGlobals;
+  characterInfo_t *ci;
+  int iVar5;
   byte local_res8 [8];
   int local_res18 [2];
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  iVar8 = (int)(param_3->nextState).number;
-  pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  cVar2 = (**(code **)(*(longlong *)pcVar6 + 0x48))(pcVar6,iVar8);
-  if (cVar2 == '\0') {
-    pcVar7 = (characterInfo_t *)0x0;
+  iVar5 = (int)(cent->nextState).number;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  cVar1 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,iVar5);
+  if (cVar1 == '\0') {
+    ci = (characterInfo_t *)0x0;
   }
   else {
-    pcVar7 = CG_GetCharacterInfo(pcVar6,iVar8);
+    ci = CG_GetCharacterInfo(cgGlobals,iVar5);
   }
-  bVar3 = BG_PlayerOrEntityDualWielding(pBVar1,param_2,&param_3->nextState,pcVar7);
+  bVar2 = BG_PlayerOrEntityDualWielding(weaponMap,ps,&cent->nextState,ci);
   local_res8[0] = 0xfe;
-  bVar4 = CG_Utils_GetWeaponAttachmentBoneIndex
-                    (param_1,param_4,param_6,param_8,param_7,scr_const.tag_laser,local_res8);
-  if (bVar4) {
+  bVar3 = CG_Utils_GetWeaponAttachmentBoneIndex
+                    (localClientNum,obj,weapon,isPlayerView,isAlternate,scr_const.tag_laser,
+                     local_res8);
+  if (bVar3) {
 LAB_141cee5ea:
-    if ((!param_8) && (pcVar7 != (characterInfo_t *)0x0)) {
-      uVar5 = DObjGetModelIndexForBoneIndex(param_4,(uint)local_res8[0]);
-      if (0x1f < uVar5) {
+    if ((!isPlayerView) && (ci != (characterInfo_t *)0x0)) {
+      uVar4 = DObjGetModelIndexForBoneIndex(obj,(uint)local_res8[0]);
+      if (0x1f < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x2ac,
                            ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( ( 32 ) )",
                            "modelIndex doesn\'t index DOBJ_MAX_CHARACTER_SUBMODELS\n\t%i not in [0, %i)"
                           );
       }
-      if (1 < *(int *)(pcVar7->dobjModelTypes + (longlong)(int)uVar5 * 4) - 0xcU)
-      goto LAB_141cee656;
+      if (1 < *(int *)(ci->dobjModelTypes + (longlong)(int)uVar4 * 4) - 0xcU) goto LAB_141cee656;
     }
-    CG_DObjGetWorldBoneMatrix(param_5,param_4,(uint)local_res8[0],&param_10->axis,&param_10->origin)
-    ;
-    if (param_8) {
-      CG_AdjustLaserOrientationForViewmodel(param_1,param_10);
+    CG_DObjGetWorldBoneMatrix(pose,obj,(uint)local_res8[0],&outOrient->axis,&outOrient->origin);
+    if (isPlayerView) {
+      CG_AdjustLaserOrientationForViewmodel(localClientNum,outOrient);
     }
-    bVar3 = true;
+    bVar2 = true;
   }
   else {
     local_res8[0] = 0xfe;
-    bVar4 = CG_Utils_GetWeaponBoneIndex
-                      (param_1,param_4,param_6,param_8,param_9,bVar3,WEAPON_HAND_DEFAULT,
-                       scr_const.tag_laser,local_res8);
-    if ((bVar4) ||
-       ((local_res8[0] = 0xfe, !bVar3 &&
-        (bVar4 = CG_Utils_GetWeaponBoneIndex
-                           (param_1,param_4,param_6,param_8,param_9,bVar3,WEAPON_HAND_DEFAULT,
-                            scr_const.tag_flash,local_res8), bVar4)))) goto LAB_141cee5ea;
+    bVar3 = CG_Utils_GetWeaponBoneIndex
+                      (localClientNum,obj,weapon,isPlayerView,weaponIsDefault,bVar2,
+                       WEAPON_HAND_DEFAULT,scr_const.tag_laser,local_res8);
+    if ((bVar3) ||
+       ((local_res8[0] = 0xfe, !bVar2 &&
+        (bVar3 = CG_Utils_GetWeaponBoneIndex
+                           (localClientNum,obj,weapon,isPlayerView,weaponIsDefault,bVar2,
+                            WEAPON_HAND_DEFAULT,scr_const.tag_flash,local_res8), bVar3))))
+    goto LAB_141cee5ea;
     local_res8[0] = 0xfe;
-    iVar8 = DObjGetBoneIndexInternal(param_4,scr_const.tag_laser,local_res8,local_res18);
-    if ((iVar8 != 0) ||
-       ((local_res8[0] = 0xfe, !bVar3 &&
-        (iVar8 = DObjGetBoneIndexInternal(param_4,scr_const.tag_flash,local_res8,local_res18),
-        iVar8 != 0)))) goto LAB_141cee5ea;
-    bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_laserDebug,"laserDebug");
-    if (bVar3) {
+    iVar5 = DObjGetBoneIndexInternal(obj,scr_const.tag_laser,local_res8,local_res18);
+    if ((iVar5 != 0) ||
+       ((local_res8[0] = 0xfe, !bVar2 &&
+        (iVar5 = DObjGetBoneIndexInternal(obj,scr_const.tag_flash,local_res8,local_res18),
+        iVar5 != 0)))) goto LAB_141cee5ea;
+    bVar2 = Dvar_GetBool_Internal_DebugName(DVARBOOL_laserDebug,"laserDebug");
+    if (bVar2) {
       Com_PrintWarning(0xe,"Can\'t draw laser from ent #%i.  No \"TAG_FLASH\" or \"TAG_LASER\".\n");
       return false;
     }
 LAB_141cee656:
-    bVar3 = false;
+    bVar2 = false;
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -1285,8 +1290,8 @@ LAB_141cee656:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 void __cdecl
-CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *param_3,
-                   orientation_t *param_4)
+CG_HandleLaserFlags(LocalClientNum_t localClientNum,LaserClient *laserClient,centity_t *cent,
+                   orientation_t *orient)
 
 {
   vec4_t *pvVar1;
@@ -1323,7 +1328,7 @@ CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *par
   pdVar7 = DVARFLT_laserLockEyeOffset;
   local_e0 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (((param_3->nextState).lerp.u.actor.flags & 0x1c) == 0) {
+  if (((cent->nextState).lerp.u.actor.flags & 0x1c) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x2d7,
                        ASSERT_TYPE_ASSERT,
@@ -1345,38 +1350,37 @@ CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *par
   }
   Dvar_CheckFrontendServerThread(DVARINT_laserMaxInterpolationTime);
   uVar4 = (pdVar6->current).integer;
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
   iVar5 = pcVar11->time;
   iVar10 = 0;
-  bVar8 = 200 < iVar5 - param_2->lastLaserUpdateTime;
+  bVar8 = 200 < iVar5 - laserClient->lastLaserUpdateTime;
   if (bVar8) {
-    param_2->laserInterpTime = 0;
-    param_2->flags = param_2->flags & 0xfd;
+    laserClient->laserInterpTime = 0;
+    laserClient->flags = laserClient->flags & 0xfd;
   }
-  param_2->lastLaserUpdateTime = iVar5;
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
+  laserClient->lastLaserUpdateTime = iVar5;
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
   RefdefView_GetOrg(&(pcVar11->refdef).view,&local_f0);
   fVar21 = fVar14 * *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x18) + local_f0.v[0];
   fVar22 = fVar14 * *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x1c) + local_f0.v[1];
   fVar14 = fVar14 * *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x20) + local_f0.v[2];
   iVar5 = pcVar11->frametime;
-  bVar3 = (param_3->nextState).lerp.u.actor.flags;
+  bVar3 = (cent->nextState).lerp.u.actor.flags;
   local_f0.v[0] = fVar21;
   local_f0.v[1] = fVar22;
   local_f0.v[2] = fVar14;
   if ((bVar3 & 4) == 0) {
     if ((bVar3 & 8) == 0) {
       if ((bVar3 & 0x10) != 0) {
-        local_b8.v[0] =
-             (param_3->nextState).lerp.u.primaryLight.uvIntensity - (param_4->origin).v[0];
-        local_b8.v[1] = (param_3->nextState).lerp.u.primaryLight.radius - (param_4->origin).v[1];
-        local_b8.v[2] = (param_3->nextState).lerp.u.vehicle.gunPitch - (param_4->origin).v[2];
+        local_b8.v[0] = (cent->nextState).lerp.u.primaryLight.uvIntensity - (orient->origin).v[0];
+        local_b8.v[1] = (cent->nextState).lerp.u.primaryLight.radius - (orient->origin).v[1];
+        local_b8.v[2] = (cent->nextState).lerp.u.vehicle.gunPitch - (orient->origin).v[2];
         vectoangles(&local_b8.xyz,&local_d8.xyz);
         AnglesToQuat(&local_d8.xyz,&local_a8);
-        iVar10 = param_2->laserInterpTime;
+        iVar10 = laserClient->laserInterpTime;
         if (iVar10 == 0) {
-          AxisToQuat(&param_4->axis,&param_2->laserInterpSourceQuat);
-          iVar10 = param_2->laserInterpTime;
+          AxisToQuat(&orient->axis,&laserClient->laserInterpSourceQuat);
+          iVar10 = laserClient->laserInterpTime;
         }
         iVar10 = iVar10 + iVar5;
         if (1000 < iVar10) {
@@ -1385,99 +1389,99 @@ CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *par
         if (iVar10 < 0) {
           iVar10 = 0;
         }
-        param_2->laserInterpTime = iVar10;
+        laserClient->laserInterpTime = iVar10;
         if (1000 - iVar10 == 0) {
           fVar14 = 1.0;
         }
         else {
           fVar14 = I_fclamp((float)iVar5 / (float)(1000 - iVar10),0.0,1.0);
         }
-        QuatSlerp(&param_2->laserInterpSourceQuat,&local_a8,fVar14,&local_c8);
-        QuatToAxis(&local_c8,&param_4->axis);
-        *(undefined8 *)&param_2->laserInterpSourceQuat = local_c8._0_8_;
-        *(undefined8 *)((longlong)&param_2->laserInterpSourceQuat + 8) = local_c8._8_8_;
+        QuatSlerp(&laserClient->laserInterpSourceQuat,&local_a8,fVar14,&local_c8);
+        QuatToAxis(&local_c8,&orient->axis);
+        *(undefined8 *)&laserClient->laserInterpSourceQuat = local_c8._0_8_;
+        *(undefined8 *)((longlong)&laserClient->laserInterpSourceQuat + 8) = local_c8._8_8_;
       }
     }
     else {
-      AxisToQuat(&param_4->axis,&local_d8);
-      pvVar1 = &param_2->laserInterpDestQuat;
-      if ((param_2->flags & 2) != 0) {
-        param_2->flags = param_2->flags & 0xfd;
-        (param_2->laserInterpSourceQuat).v[0] = pvVar1->v[0];
-        (param_2->laserInterpSourceQuat).v[1] = (param_2->laserInterpDestQuat).v[1];
-        (param_2->laserInterpSourceQuat).v[2] = (param_2->laserInterpDestQuat).v[2];
-        (param_2->laserInterpSourceQuat).v[3] = (param_2->laserInterpDestQuat).v[3];
+      AxisToQuat(&orient->axis,&local_d8);
+      pvVar1 = &laserClient->laserInterpDestQuat;
+      if ((laserClient->flags & 2) != 0) {
+        laserClient->flags = laserClient->flags & 0xfd;
+        (laserClient->laserInterpSourceQuat).v[0] = pvVar1->v[0];
+        (laserClient->laserInterpSourceQuat).v[1] = (laserClient->laserInterpDestQuat).v[1];
+        (laserClient->laserInterpSourceQuat).v[2] = (laserClient->laserInterpDestQuat).v[2];
+        (laserClient->laserInterpSourceQuat).v[3] = (laserClient->laserInterpDestQuat).v[3];
         *(ulonglong *)pvVar1 = CONCAT44(local_d8.v[1],local_d8.v[0]);
-        *(ulonglong *)((longlong)&param_2->laserInterpDestQuat + 8) =
+        *(ulonglong *)((longlong)&laserClient->laserInterpDestQuat + 8) =
              CONCAT44(local_d8.v[3],local_d8.v[2]);
-        param_2->laserInterpTime = 0;
+        laserClient->laserInterpTime = 0;
       }
       bVar8 = VecNCompareCustomEpsilon(pvVar1->v,local_d8.v,0.001,4);
       if (!bVar8) {
-        pvVar2 = &param_2->laserInterpSourceQuat;
-        if (param_2->laserInterpTime == 0) {
+        pvVar2 = &laserClient->laserInterpSourceQuat;
+        if (laserClient->laserInterpTime == 0) {
           pvVar2->v[0] = local_d8.v[0];
-          (param_2->laserInterpSourceQuat).v[1] = local_d8.v[1];
-          (param_2->laserInterpSourceQuat).v[2] = local_d8.v[2];
-          (param_2->laserInterpSourceQuat).v[3] = local_d8.v[3];
-          (param_2->laserInterpDestQuat).v[0] = local_d8.v[0];
-          (param_2->laserInterpDestQuat).v[1] = local_d8.v[1];
-          (param_2->laserInterpDestQuat).v[2] = local_d8.v[2];
-          (param_2->laserInterpDestQuat).v[3] = local_d8.v[3];
-          param_2->laserInterpTime = uVar4;
+          (laserClient->laserInterpSourceQuat).v[1] = local_d8.v[1];
+          (laserClient->laserInterpSourceQuat).v[2] = local_d8.v[2];
+          (laserClient->laserInterpSourceQuat).v[3] = local_d8.v[3];
+          (laserClient->laserInterpDestQuat).v[0] = local_d8.v[0];
+          (laserClient->laserInterpDestQuat).v[1] = local_d8.v[1];
+          (laserClient->laserInterpDestQuat).v[2] = local_d8.v[2];
+          (laserClient->laserInterpDestQuat).v[3] = local_d8.v[3];
+          laserClient->laserInterpTime = uVar4;
         }
         else {
-          auVar17._0_4_ = (float)param_2->laserInterpTime / (float)(int)uVar4;
+          auVar17._0_4_ = (float)laserClient->laserInterpTime / (float)(int)uVar4;
           auVar17._4_8_ = SUB128(ZEXT812(0),4);
           auVar17._12_4_ = 0;
           auVar17 = vminss_avx(auVar17,ZEXT416(0x3f800000));
           QuatSlerp(pvVar2,pvVar1,auVar17._0_4_,&local_c8);
           *(undefined8 *)pvVar2 = local_c8._0_8_;
-          *(undefined8 *)((longlong)&param_2->laserInterpSourceQuat + 8) = local_c8._8_8_;
-          *(ulonglong *)&param_2->laserInterpDestQuat = CONCAT44(local_d8.v[1],local_d8.v[0]);
-          *(ulonglong *)((longlong)&param_2->laserInterpDestQuat + 8) =
+          *(undefined8 *)((longlong)&laserClient->laserInterpSourceQuat + 8) = local_c8._8_8_;
+          *(ulonglong *)&laserClient->laserInterpDestQuat = CONCAT44(local_d8.v[1],local_d8.v[0]);
+          *(ulonglong *)((longlong)&laserClient->laserInterpDestQuat + 8) =
                CONCAT44(local_d8.v[3],local_d8.v[2]);
-          param_2->laserInterpTime = 0;
+          laserClient->laserInterpTime = 0;
         }
       }
-      param_2->laserInterpTime = param_2->laserInterpTime + iVar5;
-      if ((int)uVar4 < param_2->laserInterpTime) {
-        param_2->laserInterpTime = uVar4;
+      laserClient->laserInterpTime = laserClient->laserInterpTime + iVar5;
+      if ((int)uVar4 < laserClient->laserInterpTime) {
+        laserClient->laserInterpTime = uVar4;
       }
       if ((float)(int)uVar4 <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x360,
                            ASSERT_TYPE_ASSERT,"(totalInterpTime > 0.f)","%s");
       }
-      QuatSlerp(&param_2->laserInterpSourceQuat,pvVar1,
-                (float)param_2->laserInterpTime / (float)(int)uVar4,&local_b8);
-      QuatToAxis(&local_b8,&param_4->axis);
+      QuatSlerp(&laserClient->laserInterpSourceQuat,pvVar1,
+                (float)laserClient->laserInterpTime / (float)(int)uVar4,&local_b8);
+      QuatToAxis(&local_b8,&orient->axis);
     }
   }
   else {
-    pvVar1 = &param_2->laserInterpSourceQuat;
+    pvVar1 = &laserClient->laserInterpSourceQuat;
     if (bVar8) {
-      AxisToQuat(&param_4->axis,pvVar1);
-      param_2->laserInterpTime = 0;
-      param_2->flags = param_2->flags | 2;
+      AxisToQuat(&orient->axis,pvVar1);
+      laserClient->laserInterpTime = 0;
+      laserClient->flags = laserClient->flags | 2;
     }
     auVar19 = ZEXT464(0x3f800000);
-    pvVar2 = &param_2->laserInterpDestQuat;
-    if ((param_2->flags & 2) == 0) {
-      param_2->flags = param_2->flags | 2;
-      auVar15._0_4_ = (float)param_2->laserInterpTime / (float)(int)uVar4;
+    pvVar2 = &laserClient->laserInterpDestQuat;
+    if ((laserClient->flags & 2) == 0) {
+      laserClient->flags = laserClient->flags | 2;
+      auVar15._0_4_ = (float)laserClient->laserInterpTime / (float)(int)uVar4;
       auVar15._4_8_ = SUB128(ZEXT812(0),4);
       auVar15._12_4_ = 0;
       auVar17 = vminss_avx(auVar15,auVar19._0_16_);
       QuatSlerp(pvVar1,pvVar2,auVar17._0_4_,pvVar1);
     }
     else {
-      iVar10 = param_2->laserInterpTime;
+      iVar10 = laserClient->laserInterpTime;
     }
     uVar9 = iVar5 + iVar10;
-    param_2->laserInterpTime = uVar9;
+    laserClient->laserInterpTime = uVar9;
     if ((int)uVar4 < (int)uVar9) {
-      param_2->laserInterpTime = uVar4;
+      laserClient->laserInterpTime = uVar4;
       uVar9 = uVar4;
     }
     auVar17 = vcvtdq2ps_avx(ZEXT416(uVar9));
@@ -1486,9 +1490,9 @@ CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *par
     auVar16._4_12_ = auVar17._4_12_;
     auVar17 = vminss_avx(auVar16,auVar19._0_16_);
     auVar20 = ZEXT1664(auVar17);
-    fVar21 = fVar21 - (param_4->origin).v[0];
-    fVar22 = fVar22 - (param_4->origin).v[1];
-    fVar14 = fVar14 - (param_4->origin).v[2];
+    fVar21 = fVar21 - (orient->origin).v[0];
+    fVar22 = fVar22 - (orient->origin).v[1];
+    fVar14 = fVar14 - (orient->origin).v[2];
     auVar15 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar21 * fVar21 + fVar14 * fVar14));
     auVar17 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
     auVar17 = vblendvps_avx(auVar15,auVar19._0_16_,auVar17);
@@ -1499,11 +1503,11 @@ CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *par
     vectoangles(&local_b8.xyz,&local_d8.xyz);
     AnglesToQuat(&local_d8.xyz,pvVar2);
     if (auVar20._0_4_ == auVar19._0_4_) {
-      QuatToAxis(pvVar2,&param_4->axis);
+      QuatToAxis(pvVar2,&orient->axis);
     }
     else {
       QuatSlerp(pvVar1,pvVar2,auVar20._0_4_,&local_c8);
-      QuatToAxis(&local_c8,&param_4->axis);
+      QuatToAxis(&local_c8,&orient->axis);
     }
   }
   pvVar13 = &local_f0;
@@ -1545,38 +1549,38 @@ CG_HandleLaserFlags(LocalClientNum_t param_1,LaserClient *param_2,centity_t *par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_Laser_GetWeapon(centity_t *param_1,cg_t *param_2,CgWeaponMap *param_3)
+Weapon * __cdecl CG_Laser_GetWeapon(centity_t *cent,cg_t *cgameGlob,CgWeaponMap *weaponMap)
 
 {
   char cVar1;
   characterInfo_t *pcVar2;
   Weapon *pWVar3;
-  int iVar4;
+  int characterIndex;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x389,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (param_2 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x38b,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_3 != (CgWeaponMap *)0x0) {
-    iVar4 = (int)(param_1->nextState).number;
-    cVar1 = (**(code **)(*(longlong *)param_2 + 0x48))(param_2,iVar4);
+  if (weaponMap != (CgWeaponMap *)0x0) {
+    characterIndex = (int)(cent->nextState).number;
+    cVar1 = (**(code **)(*(longlong *)cgameGlob + 0x48))(cgameGlob,characterIndex);
     if (((cVar1 != '\0') &&
-        (pcVar2 = CG_GetCharacterInfo(param_2,iVar4), pcVar2 != (characterInfo_t *)0x0)) &&
-       ((pcVar2->dobjExecutionWeapon).weaponIdx != 0)) {
+        (pcVar2 = CG_GetCharacterInfo(cgameGlob,characterIndex), pcVar2 != (characterInfo_t *)0x0))
+       && ((pcVar2->dobjExecutionWeapon).weaponIdx != 0)) {
       return &pcVar2->dobjExecutionWeapon;
     }
-    pWVar3 = BG_GetWeaponForEntity((BgWeaponMap *)param_3,&param_1->nextState);
+    pWVar3 = BG_GetWeaponForEntity((BgWeaponMap *)weaponMap,&cent->nextState);
     return pWVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -1608,42 +1612,46 @@ Weapon * __cdecl CG_Laser_GetWeapon(centity_t *param_1,cg_t *param_2,CgWeaponMap
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __cdecl
-CG_LaserClientEffectCleanUp(LocalClientNum_t param_1,LaserClient *param_2,PlayerHandIndex param_3)
+CG_LaserClientEffectCleanUp
+          (LocalClientNum_t localClientNum,LaserClient *laserClient,PlayerHandIndex laserHandIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (LaserClient *)0x0) {
+  if (laserClient == (LaserClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x398,
                        ASSERT_TYPE_ASSERT,"(laserClient)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < laserHandIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x399,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( laserHandIndex ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "laserHandIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2->beamEffect[(int)param_3] != PARTICLE_SYSTEM_INVALID_HANDLE) {
-    ParticleManager::KillSystem(g_particleManager + (int)param_1,param_2->beamEffect[(int)param_3]);
-    param_2->beamEffect[(int)param_3] = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (laserClient->beamEffect[(int)laserHandIndex] != PARTICLE_SYSTEM_INVALID_HANDLE) {
+    ParticleManager::KillSystem
+              (g_particleManager + (int)localClientNum,laserClient->beamEffect[(int)laserHandIndex])
+    ;
+    laserClient->beamEffect[(int)laserHandIndex] = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
-  if (param_2->endEffect[(int)param_3] != PARTICLE_SYSTEM_INVALID_HANDLE) {
-    ParticleManager::KillSystem(g_particleManager + (int)param_1,param_2->endEffect[(int)param_3]);
-    param_2->endEffect[(int)param_3] = PARTICLE_SYSTEM_INVALID_HANDLE;
+  if (laserClient->endEffect[(int)laserHandIndex] != PARTICLE_SYSTEM_INVALID_HANDLE) {
+    ParticleManager::KillSystem
+              (g_particleManager + (int)localClientNum,laserClient->endEffect[(int)laserHandIndex]);
+    laserClient->endEffect[(int)laserHandIndex] = PARTICLE_SYSTEM_INVALID_HANDLE;
   }
   return;
 }
@@ -1670,23 +1678,24 @@ CG_LaserClientEffectCleanUp(LocalClientNum_t param_1,LaserClient *param_2,Player
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl CG_LaserClientEffectCleanUpAll(LocalClientNum_t param_1,LaserClient *param_2)
+void __cdecl
+CG_LaserClientEffectCleanUpAll(LocalClientNum_t localClientNum,LaserClient *laserClient)
 
 {
   ParticleSystemHandle *pPVar1;
   uint uVar2;
   
-  pPVar1 = param_2->endEffect;
+  pPVar1 = laserClient->endEffect;
   uVar2 = 0;
   while( true ) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x397,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (param_2 == (LaserClient *)0x0) {
+    if (laserClient == (LaserClient *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x398,
                          ASSERT_TYPE_ASSERT,"(laserClient)","%s");
@@ -1698,13 +1707,13 @@ void __cdecl CG_LaserClientEffectCleanUpAll(LocalClientNum_t param_1,LaserClient
                          "(unsigned)( laserHandIndex ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "laserHandIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    if (LOCAL_CLIENT_1 < param_1) break;
+    if (LOCAL_CLIENT_1 < localClientNum) break;
     if (pPVar1[-2] != PARTICLE_SYSTEM_INVALID_HANDLE) {
-      ParticleManager::KillSystem(g_particleManager + (int)param_1,pPVar1[-2]);
+      ParticleManager::KillSystem(g_particleManager + (int)localClientNum,pPVar1[-2]);
       pPVar1[-2] = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
     if (*pPVar1 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-      ParticleManager::KillSystem(g_particleManager + (int)param_1,*pPVar1);
+      ParticleManager::KillSystem(g_particleManager + (int)localClientNum,*pPVar1);
       *pPVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
     }
     uVar2 = uVar2 + 1;
@@ -1757,10 +1766,11 @@ void __cdecl CG_LaserClientEffectCleanUpAll(LocalClientNum_t param_1,LaserClient
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __cdecl
-CG_LaserDrawSingle(LocalClientNum_t param_1,LaserClient *param_2,PlayerHandIndex param_3,
-                  LaserDef *param_4,playerState_s *param_5,vec3_t *param_6,centity_t *param_7,
-                  DObj *param_8,cpose_t *param_9,vec3_t *param_10,LaserLightEnum param_11,
-                  Weapon *param_12,bool param_13,bool param_14)
+CG_LaserDrawSingle(LocalClientNum_t localClientNum,LaserClient *laserClient,
+                  PlayerHandIndex laserHandIndex,LaserDef *laserDef,playerState_s *ps,
+                  vec3_t *localPlayerGunAngles,centity_t *cent,DObj *obj,cpose_t *pose,
+                  vec3_t *viewerPos,LaserLightEnum laserLightEnum,Weapon *weapon,bool isAlternate,
+                  bool isPlayerView)
 
 {
   WeaponHand *pWVar1;
@@ -1771,12 +1781,12 @@ CG_LaserDrawSingle(LocalClientNum_t param_1,LaserClient *param_2,PlayerHandIndex
   char cVar6;
   cg_t *pcVar7;
   characterInfo_t *pcVar8;
-  centity_t *pcVar9;
-  Bounds *pBVar10;
-  uchar *puVar11;
-  ParticleSystemHandle *pPVar12;
-  int iVar13;
-  ParticleSystemHandle *pPVar14;
+  centity_t *cent_00;
+  Bounds *pBVar9;
+  uchar *priorityMap;
+  ParticleSystemHandle *outEndEffectHandle;
+  int characterIndex;
+  ParticleSystemHandle *outBeamEffectHandle;
   undefined1 auStackY_198 [32];
   byte local_127 [3];
   PlayerHandIndex local_124;
@@ -1797,26 +1807,26 @@ CG_LaserDrawSingle(LocalClientNum_t param_1,LaserClient *param_2,PlayerHandIndex
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_100 = param_10;
-  local_118 = param_12;
-  local_108 = param_6;
-  local_d8._0_8_ = param_9;
-  local_124 = param_3;
-  local_110 = param_4;
-  if ((param_5 != (playerState_s *)0x0) && (param_6 == (vec3_t *)0x0)) {
+  local_100 = viewerPos;
+  local_118 = weapon;
+  local_108 = localPlayerGunAngles;
+  local_d8._0_8_ = pose;
+  local_124 = laserHandIndex;
+  local_110 = laserDef;
+  if ((ps != (playerState_s *)0x0) && (localPlayerGunAngles == (vec3_t *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x3b7,
                        ASSERT_TYPE_ASSERT,"(!ps || localPlayerGunAngles)","%s");
   }
   local_120 = WEAPON_HAND_DEFAULT;
-  if (param_2 == (LaserClient *)0x0) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
+  if (laserClient == (LaserClient *)0x0) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x3c4,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if (!param_14) {
+    if (!isPlayerView) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x3c5,
                          ASSERT_TYPE_ASSERT,"(isPlayerView)","%s");
@@ -1824,19 +1834,19 @@ CG_LaserDrawSingle(LocalClientNum_t param_1,LaserClient *param_2,PlayerHandIndex
     bVar5 = (pcVar7->playerWeaponInfo).isWeaponDefault;
   }
   else {
-    bVar5 = (bool)(param_2->flags >> 3 & 1);
+    bVar5 = (bool)(laserClient->flags >> 3 & 1);
   }
-  if (param_3 == WEAPON_HAND_LEFT) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
+  if (laserHandIndex == WEAPON_HAND_LEFT) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x2c1,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    iVar13 = (int)(param_7->nextState).number;
-    cVar6 = (**(code **)(*(longlong *)pcVar7 + 0x48))(pcVar7,iVar13);
+    characterIndex = (int)(cent->nextState).number;
+    cVar6 = (**(code **)(*(longlong *)pcVar7 + 0x48))(pcVar7,characterIndex);
     if ((cVar6 == '\0') ||
-       (pcVar8 = CG_GetCharacterInfo(pcVar7,iVar13), pcVar8 == (characterInfo_t *)0x0)) {
+       (pcVar8 = CG_GetCharacterInfo(pcVar7,characterIndex), pcVar8 == (characterInfo_t *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x2c4,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -1844,27 +1854,26 @@ CG_LaserDrawSingle(LocalClientNum_t param_1,LaserClient *param_2,PlayerHandIndex
     TagPair::TagPair((TagPair *)&local_e8._s_1,scr_const.tag_laser,scr_const.tag_flash);
     local_127[0] = 0xfe;
     bVar5 = TagPair::GetTagNameAndBoneIndexForCharacter
-                      ((TagPair *)&local_e8._s_1,param_8,pcVar8,CHAR_MODEL_WEAPON_HELD_LEFT,
+                      ((TagPair *)&local_e8._s_1,obj,pcVar8,CHAR_MODEL_WEAPON_HELD_LEFT,
                        (scr_string_t *)&local_11c,local_127);
-    param_3 = local_124;
+    laserHandIndex = local_124;
     if (!bVar5) {
 LAB_141cf397c:
-      if (param_2 != (LaserClient *)0x0) {
-        CG_LaserClientEffectCleanUp(param_1,param_2,param_3);
+      if (laserClient != (LaserClient *)0x0) {
+        CG_LaserClientEffectCleanUp(localClientNum,laserClient,laserHandIndex);
       }
       return false;
     }
-    CG_DObjGetWorldBoneMatrix
-              ((cpose_t *)local_d8._0_8_,param_8,(uint)local_127[0],&local_bc,&local_c8);
-    param_3 = local_124;
+    CG_DObjGetWorldBoneMatrix((cpose_t *)local_d8._0_8_,obj,(uint)local_127[0],&local_bc,&local_c8);
+    laserHandIndex = local_124;
   }
   else {
-    bVar5 = CG_GetLaserOrient(param_1,param_5,param_7,param_8,(cpose_t *)local_d8._0_8_,local_118,
-                              param_13,param_14,bVar5,(orientation_t *)&local_c8._s_1);
+    bVar5 = CG_GetLaserOrient(localClientNum,ps,cent,obj,(cpose_t *)local_d8._0_8_,local_118,
+                              isAlternate,isPlayerView,bVar5,(orientation_t *)&local_c8._s_1);
     if (!bVar5) goto LAB_141cf397c;
   }
-  if (param_2 == (LaserClient *)0x0) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
+  if (laserClient == (LaserClient *)0x0) {
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x3fb,
@@ -1881,66 +1890,66 @@ LAB_141cf397c:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x3ff,
                          ASSERT_TYPE_ASSERT,"(weapHand->viewModelDObj)","%s");
     }
-    if (pWVar1->viewModelDObj == param_8) {
-      pPVar14 = &pcVar7->laserInfo[0].beamEffect;
-      pPVar12 = &pcVar7->laserInfo[0].endEffect;
+    if (pWVar1->viewModelDObj == obj) {
+      outBeamEffectHandle = &pcVar7->laserInfo[0].beamEffect;
+      outEndEffectHandle = &pcVar7->laserInfo[0].endEffect;
     }
     else {
-      if (pcVar7->m_weaponHand[1].viewModelDObj != param_8) {
+      if (pcVar7->m_weaponHand[1].viewModelDObj != obj) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x408,
                            ASSERT_TYPE_ASSERT,
                            "(cGameGlob->GetViewModelHand( WEAPON_HAND_LEFT )->viewModelDObj == obj)"
                            ,"%s");
       }
-      pPVar14 = &pcVar7->laserInfo[1].beamEffect;
+      outBeamEffectHandle = &pcVar7->laserInfo[1].beamEffect;
       local_120 = WEAPON_HAND_LEFT;
-      pPVar12 = &pcVar7->laserInfo[1].endEffect;
+      outEndEffectHandle = &pcVar7->laserInfo[1].endEffect;
     }
   }
   else {
-    if (((param_7->nextState).eType == ET_ACTOR) &&
-       (pcVar9 = param_7, ((param_7->nextState).lerp.u.actor.flags & 0x1c) != 0)) {
+    if (((cent->nextState).eType == ET_ACTOR) &&
+       (cent_00 = cent, ((cent->nextState).lerp.u.actor.flags & 0x1c) != 0)) {
 LAB_141cf3a07:
-      CG_HandleLaserFlags(param_1,param_2,pcVar9,(orientation_t *)&local_c8._s_1);
+      CG_HandleLaserFlags(localClientNum,laserClient,cent_00,(orientation_t *)&local_c8._s_1);
     }
     else {
-      sVar3 = (param_7->nextState).otherEntityNum;
+      sVar3 = (cent->nextState).otherEntityNum;
       if (sVar3 != 0x7ff) {
-        pcVar9 = CG_GetEntity(param_1,(int)sVar3);
-        if (pcVar9 == (centity_t *)0x0) {
+        cent_00 = CG_GetEntity(localClientNum,(int)sVar3);
+        if (cent_00 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x3e9,
                              ASSERT_TYPE_ASSERT,"(pOwnerEnt)","%s");
         }
-        if (((pcVar9->nextState).eType == ET_ACTOR) &&
-           (((pcVar9->nextState).lerp.u.actor.flags & 0x1c) != 0)) goto LAB_141cf3a07;
+        if (((cent_00->nextState).eType == ET_ACTOR) &&
+           (((cent_00->nextState).lerp.u.actor.flags & 0x1c) != 0)) goto LAB_141cf3a07;
       }
     }
-    pPVar14 = param_2->beamEffect + (int)param_3;
-    pPVar12 = param_2->endEffect + (int)param_3;
+    outBeamEffectHandle = laserClient->beamEffect + (int)laserHandIndex;
+    outEndEffectHandle = laserClient->endEffect + (int)laserHandIndex;
   }
-  if (param_5 == (playerState_s *)0x0) {
-    if ((param_7 == (centity_t *)0x0) || ((param_7->nextState).eType != ET_PLAYER)) {
+  if (ps == (playerState_s *)0x0) {
+    if ((cent == (centity_t *)0x0) || ((cent->nextState).eType != ET_PLAYER)) {
       local_f8.v[0] = local_c8.v[0];
       local_f8.v[2] = local_c8.v[2];
       local_f8.v[1] = local_c8.v[1];
       goto LAB_141cf3d7b;
     }
-    CG_GetPoseOrigin(&param_7->pose,&local_d8);
+    CG_GetPoseOrigin(&cent->pose,&local_d8);
   }
   else {
-    local_d8._0_8_ = *(undefined8 *)&param_5->origin;
-    local_d8.v[2] = (param_5->origin).v[2];
+    local_d8._0_8_ = *(undefined8 *)&ps->origin;
+    local_d8.v[2] = (ps->origin).v[2];
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pcVar8 = CG_GetCharacterInfo(pcVar7,(int)(param_7->nextState).number);
-  pBVar10 = BG_Suit_GetBounds(pcVar8->suitIndex,PM_EFF_STANCE_DEFAULT);
-  fStack_8c = (pBVar10->halfSize).v[0];
-  local_98.v[0] = (pBVar10->midPoint).v[0] + local_d8.v[0];
-  uVar2 = *(undefined8 *)((longlong)&pBVar10->halfSize + 4);
-  local_98.v[1] = (pBVar10->midPoint).v[1] + local_d8.v[1];
-  local_98.v[2] = (pBVar10->midPoint).v[2] + local_d8.v[2];
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar8 = CG_GetCharacterInfo(pcVar7,(int)(cent->nextState).number);
+  pBVar9 = BG_Suit_GetBounds(pcVar8->suitIndex,PM_EFF_STANCE_DEFAULT);
+  fStack_8c = (pBVar9->halfSize).v[0];
+  local_98.v[0] = (pBVar9->midPoint).v[0] + local_d8.v[0];
+  uVar2 = *(undefined8 *)((longlong)&pBVar9->halfSize + 4);
+  local_98.v[1] = (pBVar9->midPoint).v[1] + local_d8.v[1];
+  local_98.v[2] = (pBVar9->midPoint).v[2] + local_d8.v[2];
   local_88._4_4_ = (float)((ulonglong)uVar2 >> 0x20);
   local_88 = uVar2;
   if (((((local_c8.v[0] < local_98.v[0] - fStack_8c) || (local_98.v[0] + fStack_8c < local_c8.v[0]))
@@ -1980,17 +1989,18 @@ LAB_141cf3d7b:
       local_e8.v[2] = DEBUG_RAY_LENGTH * (float)local_bc._8_4_ + local_f8.v[2];
       CG_DebugLine(&local_f8,&local_e8,&colorRed,0,0);
     }
-    if (param_14) {
-      bVar5 = BG_IsWeaponLaserEndViewCenterInAds(local_118,param_13);
+    if (isPlayerView) {
+      bVar5 = BG_IsWeaponLaserEndViewCenterInAds(local_118,isAlternate);
     }
     else {
       bVar5 = false;
     }
-    puVar11 = BG_GetWeaponPriorityMap(local_118,param_13);
-    bVar5 = AddCore(param_1,param_7,(orientation_t *)&local_c8._s_1,&local_f8,local_100,local_108,
-                    param_11,local_110,pPVar14,pPVar12,puVar11,param_14,local_120,bVar5);
-    if ((!bVar5) && (param_2 != (LaserClient *)0x0)) {
-      CG_LaserClientEffectCleanUp(param_1,param_2,local_124);
+    priorityMap = BG_GetWeaponPriorityMap(local_118,isAlternate);
+    bVar5 = AddCore(localClientNum,cent,(orientation_t *)&local_c8._s_1,&local_f8,local_100,
+                    local_108,laserLightEnum,local_110,outBeamEffectHandle,outEndEffectHandle,
+                    priorityMap,isPlayerView,local_120,bVar5);
+    if ((!bVar5) && (laserClient != (LaserClient *)0x0)) {
+      CG_LaserClientEffectCleanUp(localClientNum,laserClient,local_124);
     }
     return bVar5;
   }
@@ -2031,47 +2041,50 @@ LAB_141cf3d7b:
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 bool __cdecl
-CG_LaserDraw(LocalClientNum_t param_1,LaserClient *param_2,LaserDef *param_3,playerState_s *param_4,
-            vec3_t *param_5,centity_t *param_6,DObj *param_7,cpose_t *param_8,vec3_t *param_9,
-            LaserLightEnum param_10,Weapon *param_11,bool param_12,bool param_13)
+CG_LaserDraw(LocalClientNum_t localClientNum,LaserClient *laserClient,LaserDef *laserDef,
+            playerState_s *ps,vec3_t *localPlayerGunAngles,centity_t *cent,DObj *obj,cpose_t *pose,
+            vec3_t *viewerPos,LaserLightEnum laserLightEnum,Weapon *weapon,bool isAlternate,
+            bool isPlayerView)
 
 {
   entityType_s eVar1;
   char cVar2;
   bool bVar3;
-  cg_t *pcVar4;
-  characterInfo_t *pcVar5;
-  int iVar6;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar4;
+  int characterIndex;
   
-  if (param_2 != (LaserClient *)0x0) {
-    if (&param_6->nextState == (entityState_t *)0x0) {
+  if (laserClient != (LaserClient *)0x0) {
+    if (&cent->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    eVar1 = (param_6->nextState).eType;
+    eVar1 = (cent->nextState).eType;
     if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
-      if (pcVar4 == (cg_t *)0x0) {
+      cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+      if (cgGlobals == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x473,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      iVar6 = (int)(param_6->nextState).number;
-      cVar2 = (**(code **)(*(longlong *)pcVar4 + 0x48))(pcVar4,iVar6);
+      characterIndex = (int)(cent->nextState).number;
+      cVar2 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,characterIndex);
       if (((cVar2 != '\0') &&
-          (pcVar5 = CG_GetCharacterInfo(pcVar4,iVar6), pcVar5 != (characterInfo_t *)0x0)) &&
-         (pcVar5->dualWielding != 0)) {
-        CG_LaserDrawSingle(param_1,param_2,WEAPON_HAND_LEFT,param_3,param_4,param_5,param_6,param_7,
-                           param_8,param_9,param_10,param_11,param_12,param_13);
+          (pcVar4 = CG_GetCharacterInfo(cgGlobals,characterIndex), pcVar4 != (characterInfo_t *)0x0)
+          ) && (pcVar4->dualWielding != 0)) {
+        CG_LaserDrawSingle(localClientNum,laserClient,WEAPON_HAND_LEFT,laserDef,ps,
+                           localPlayerGunAngles,cent,obj,pose,viewerPos,laserLightEnum,weapon,
+                           isAlternate,isPlayerView);
         goto LAB_141cf29cc;
       }
     }
-    CG_LaserClientEffectCleanUp(param_1,param_2,WEAPON_HAND_LEFT);
+    CG_LaserClientEffectCleanUp(localClientNum,laserClient,WEAPON_HAND_LEFT);
   }
 LAB_141cf29cc:
-  bVar3 = CG_LaserDrawSingle(param_1,param_2,WEAPON_HAND_DEFAULT,param_3,param_4,param_5,param_6,
-                             param_7,param_8,param_9,param_10,param_11,param_12,param_13);
+  bVar3 = CG_LaserDrawSingle(localClientNum,laserClient,WEAPON_HAND_DEFAULT,laserDef,ps,
+                             localPlayerGunAngles,cent,obj,pose,viewerPos,laserLightEnum,weapon,
+                             isAlternate,isPlayerView);
   return bVar3;
 }
 
@@ -2100,7 +2113,7 @@ LAB_141cf29cc:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_LaserClearUnused(LocalClientNum_t param_1)
+void __cdecl CG_LaserClearUnused(LocalClientNum_t localClientNum)
 
 {
   undefined8 uVar1;
@@ -2110,19 +2123,19 @@ void __cdecl CG_LaserClearUnused(LocalClientNum_t param_1)
   bool bVar5;
   int iVar6;
   longlong lVar7;
-  LaserClient *pLVar8;
+  LaserClient *laserClient;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   
-  lVar9 = (longlong)(int)param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar8 = (longlong)(int)localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x489,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( g_laserCount ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index g_laserCount\n\t%i not in [0, %i)");
   }
-  if (g_laserCount[lVar9] != 0) {
+  if (g_laserCount[lVar8] != 0) {
     bVar5 = Sys_IsMainThread();
     if (!bVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2130,11 +2143,11 @@ void __cdecl CG_LaserClearUnused(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
     iVar6 = 0x60;
-    if (g_laserCount[lVar9] < 0x60) {
-      iVar6 = g_laserCount[lVar9];
+    if (g_laserCount[lVar8] < 0x60) {
+      iVar6 = g_laserCount[lVar8];
     }
-    g_laserCount[lVar9] = iVar6;
-    if ((g_laserCount[lVar9] < 0) || (0x60 < (uint)g_laserCount[lVar9])) {
+    g_laserCount[lVar8] = iVar6;
+    if ((g_laserCount[lVar8] < 0) || (0x60 < (uint)g_laserCount[lVar8])) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x496,
                          ASSERT_TYPE_ASSERT,
@@ -2143,47 +2156,47 @@ void __cdecl CG_LaserClearUnused(LocalClientNum_t param_1)
                          "g_laserCount[localClientNum] not in [0, ARRAY_COUNT( g_lasers[localClientNum] )]\n\t%i not in [%i, %i]"
                         );
     }
-    lVar10 = (longlong)(g_laserCount[lVar9] + -1);
-    if (-1 < g_laserCount[lVar9] + -1) {
-      pLVar8 = g_lasers[lVar9] + lVar10;
+    lVar9 = (longlong)(g_laserCount[lVar8] + -1);
+    if (-1 < g_laserCount[lVar8] + -1) {
+      laserClient = g_lasers[lVar8] + lVar9;
       do {
-        if ((pLVar8->flags & 4) == 0) {
-          pLVar8->flags = pLVar8->flags | 4;
+        if ((laserClient->flags & 4) == 0) {
+          laserClient->flags = laserClient->flags | 4;
         }
         else {
-          CG_LaserClientEffectCleanUpAll(param_1,pLVar8);
-          lVar7 = ((longlong)g_laserCount[lVar9] + lVar9 * 0x60) * 0x44;
+          CG_LaserClientEffectCleanUpAll(localClientNum,laserClient);
+          lVar7 = ((longlong)g_laserCount[lVar8] + lVar8 * 0x60) * 0x44;
           uVar1 = *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 0x5c);
           uVar2 = *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 100);
           uVar3 = *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 0x6c);
           uVar4 = *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 0x74);
-          pLVar8->entNum = (short)uVar1;
-          pLVar8->_padding_ = (short)((ulonglong)uVar1 >> 0x10);
-          pLVar8->team = (char)((ulonglong)uVar1 >> 0x20);
-          pLVar8->field_0x5 = (char)((ulonglong)uVar1 >> 0x28);
-          pLVar8->_padding_ = (short)((ulonglong)uVar1 >> 0x30);
-          *(undefined8 *)&pLVar8->flags = uVar2;
-          *(undefined8 *)((longlong)&pLVar8->laserInterpSourceQuat + 4) = uVar3;
-          *(undefined8 *)((longlong)&pLVar8->laserInterpSourceQuat + 0xc) = uVar4;
+          laserClient->entNum = (short)uVar1;
+          laserClient->_padding_ = (short)((ulonglong)uVar1 >> 0x10);
+          laserClient->team = (char)((ulonglong)uVar1 >> 0x20);
+          laserClient->field_0x5 = (char)((ulonglong)uVar1 >> 0x28);
+          laserClient->_padding_ = (short)((ulonglong)uVar1 >> 0x30);
+          *(undefined8 *)&laserClient->flags = uVar2;
+          *(undefined8 *)((longlong)&laserClient->laserInterpSourceQuat + 4) = uVar3;
+          *(undefined8 *)((longlong)&laserClient->laserInterpSourceQuat + 0xc) = uVar4;
           uVar1 = *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 0x84);
           uVar2 = *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 0x8c);
           uVar3 = *(undefined8 *)((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar7 + 4);
-          *(undefined8 *)((longlong)&pLVar8->laserInterpDestQuat + 4) =
+          *(undefined8 *)((longlong)&laserClient->laserInterpDestQuat + 4) =
                *(undefined8 *)((longlong)s_deferredLocalPlayerDrawLayerRequests + lVar7 + 0x7c);
-          *(undefined8 *)((longlong)&pLVar8->laserInterpDestQuat + 0xc) = uVar1;
-          pLVar8->lastLaserUpdateTime = (int)uVar2;
-          pLVar8->beamEffect[0] = (int)((ulonglong)uVar2 >> 0x20);
-          *(undefined8 *)(pLVar8->beamEffect + 1) = uVar3;
-          pLVar8->endEffect[1] =
+          *(undefined8 *)((longlong)&laserClient->laserInterpDestQuat + 0xc) = uVar1;
+          laserClient->lastLaserUpdateTime = (int)uVar2;
+          laserClient->beamEffect[0] = (int)((ulonglong)uVar2 >> 0x20);
+          *(undefined8 *)(laserClient->beamEffect + 1) = uVar3;
+          laserClient->endEffect[1] =
                *(ParticleSystemHandle *)
                 ((longlong)&VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4 + lVar7 + 0xc);
-          g_laserCount[lVar9] = g_laserCount[lVar9] + -1;
+          g_laserCount[lVar8] = g_laserCount[lVar8] + -1;
         }
-        pLVar8 = pLVar8 + -1;
-        lVar10 = lVar10 + -1;
-      } while (-1 < lVar10);
+        laserClient = laserClient + -1;
+        lVar9 = lVar9 + -1;
+      } while (-1 < lVar9);
     }
-    if (g_laserCount[lVar9] < 0) {
+    if (g_laserCount[lVar8] < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x4aa,
                          ASSERT_TYPE_ASSERT,"(g_laserCount[localClientNum] >= 0)","%s");
@@ -2198,22 +2211,22 @@ void __cdecl CG_LaserClearUnused(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LaserResetAll(LocalClientNum_t param_1)
+void __cdecl CG_LaserResetAll(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  LaserClient *pLVar4;
+  LaserClient *laserClient;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( g_laserCount ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index g_laserCount\n\t%i not in [0, %i)");
   }
-  if (g_laserCount[(int)param_1] != 0) {
+  if (g_laserCount[(int)localClientNum] != 0) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2221,8 +2234,8 @@ void __cdecl CG_LaserResetAll(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
     uVar2 = 0x60;
-    if (g_laserCount[(int)param_1] < 0x60) {
-      uVar2 = g_laserCount[(int)param_1];
+    if (g_laserCount[(int)localClientNum] < 0x60) {
+      uVar2 = g_laserCount[(int)localClientNum];
     }
     if (((int)uVar2 < 0) || (0x60 < uVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -2235,14 +2248,14 @@ void __cdecl CG_LaserResetAll(LocalClientNum_t param_1)
     }
     iVar3 = uVar2 - 1;
     if (-1 < iVar3) {
-      pLVar4 = g_lasers[(int)param_1] + iVar3;
+      laserClient = g_lasers[(int)localClientNum] + iVar3;
       do {
-        CG_LaserClientEffectCleanUpAll(param_1,pLVar4);
-        pLVar4 = pLVar4 + -1;
+        CG_LaserClientEffectCleanUpAll(localClientNum,laserClient);
+        laserClient = laserClient + -1;
         iVar3 = iVar3 + -1;
       } while (-1 < iVar3);
     }
-    g_laserCount[(int)param_1] = 0;
+    g_laserCount[(int)localClientNum] = 0;
   }
   return;
 }
@@ -2275,16 +2288,16 @@ void __cdecl CG_LaserResetAll(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-WeaponHand * __thiscall cg_t::GetViewModelHand(cg_t *this,PlayerHandIndex param_1)
+WeaponHand * __thiscall cg_t::GetViewModelHand(cg_t *this,PlayerHandIndex handIndex)
 
 {
-  if (WEAPON_HAND_LEFT < param_1) {
+  if (WEAPON_HAND_LEFT < handIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )"
                        ,"handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  return this->m_weaponHand + (int)param_1;
+  return this->m_weaponHand + (int)handIndex;
 }
 
 
@@ -2319,38 +2332,38 @@ WeaponHand * __thiscall cg_t::GetViewModelHand(cg_t *this,PlayerHandIndex param_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl CG_LaserAdd(LocalClientNum_t param_1,int param_2,team_t param_3)
+void __cdecl CG_LaserAdd(LocalClientNum_t localClientNum,int entnum,team_t team)
 
 {
   uint *puVar1;
-  CgWeaponMap *pCVar2;
-  CgWeaponSystem *pCVar3;
-  bool bVar4;
-  char cVar5;
-  centity_t *pcVar6;
-  cg_t *pcVar7;
-  Weapon *pWVar8;
-  byte bVar9;
-  longlong lVar10;
-  uint uVar11;
-  LaserClient *pLVar12;
+  CgWeaponMap *weaponMap;
+  CgWeaponSystem *pCVar2;
+  bool bVar3;
+  char cVar4;
+  centity_t *cent;
+  cg_t *cgameGlob;
+  Weapon *pWVar5;
+  byte bVar6;
+  longlong lVar7;
+  uint uVar8;
+  LaserClient *pLVar9;
   undefined7 in_register_00000081;
-  undefined4 uVar13;
+  undefined4 uVar10;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x4cc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ( sizeof( *array_counter( g_laserCount ) ) + 0 ) )"
                        ,"localClientNum doesn\'t index g_laserCount\n\t%i not in [0, %i)");
   }
-  puVar1 = (uint *)(g_laserCount + (int)param_1);
-  uVar11 = 0x60;
+  puVar1 = (uint *)(g_laserCount + (int)localClientNum);
+  uVar8 = 0x60;
   if ((int)*puVar1 < 0x60) {
-    uVar11 = *puVar1;
+    uVar8 = *puVar1;
   }
-  lVar10 = 0;
-  if (((int)uVar11 < 0) || (0x60 < uVar11)) {
+  lVar7 = 0;
+  if (((int)uVar8 < 0) || (0x60 < uVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x4d4,
                        ASSERT_TYPE_ASSERT,
@@ -2359,79 +2372,79 @@ void __cdecl CG_LaserAdd(LocalClientNum_t param_1,int param_2,team_t param_3)
                        "laserCount not in [0, ARRAY_COUNT( g_lasers[localClientNum] )]\n\t%i not in [%i, %i]"
                       );
   }
-  if (0 < (int)uVar11) {
-    pLVar12 = g_lasers[(int)param_1];
+  if (0 < (int)uVar8) {
+    pLVar9 = g_lasers[(int)localClientNum];
     do {
-      if ((uint)((LaserClient *)&pLVar12->entNum)->entNum == param_2) {
-        pLVar12->flags = pLVar12->flags & 0xfb;
+      if ((uint)((LaserClient *)&pLVar9->entNum)->entNum == entnum) {
+        pLVar9->flags = pLVar9->flags & 0xfb;
         goto LAB_141cef0c2;
       }
-      lVar10 = lVar10 + 1;
-      pLVar12 = pLVar12 + 1;
-    } while (lVar10 < (int)uVar11);
+      lVar7 = lVar7 + 1;
+      pLVar9 = pLVar9 + 1;
+    } while (lVar7 < (int)uVar8);
   }
   LOCK();
-  uVar11 = *puVar1;
+  uVar8 = *puVar1;
   *puVar1 = *puVar1 + 1;
   UNLOCK();
-  if ((int)uVar11 < 0x60) {
-    if (0x5f < uVar11) {
+  if ((int)uVar8 < 0x60) {
+    if (0x5f < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x4fe,
                          ASSERT_TYPE_ASSERT,"(unsigned)( laserIndex ) < (unsigned)( (96) )",
                          "laserIndex doesn\'t index MAX_LASERS\n\t%i not in [0, %i)");
     }
-    pLVar12 = g_lasers[(int)param_1] + (int)uVar11;
-    g_lasers[(int)param_1][(int)uVar11].laserInterpTime = 0;
-    g_lasers[(int)param_1][(int)uVar11].lastLaserUpdateTime = 0;
-    g_lasers[(int)param_1][(int)uVar11].flags = '\0';
-    g_lasers[(int)param_1][(int)uVar11].beamEffect[0] = PARTICLE_SYSTEM_INVALID_HANDLE;
-    g_lasers[(int)param_1][(int)uVar11].beamEffect[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
-    g_lasers[(int)param_1][(int)uVar11].endEffect[0] = PARTICLE_SYSTEM_INVALID_HANDLE;
-    g_lasers[(int)param_1][(int)uVar11].endEffect[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
+    pLVar9 = g_lasers[(int)localClientNum] + (int)uVar8;
+    g_lasers[(int)localClientNum][(int)uVar8].laserInterpTime = 0;
+    g_lasers[(int)localClientNum][(int)uVar8].lastLaserUpdateTime = 0;
+    g_lasers[(int)localClientNum][(int)uVar8].flags = '\0';
+    g_lasers[(int)localClientNum][(int)uVar8].beamEffect[0] = PARTICLE_SYSTEM_INVALID_HANDLE;
+    g_lasers[(int)localClientNum][(int)uVar8].beamEffect[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
+    g_lasers[(int)localClientNum][(int)uVar8].endEffect[0] = PARTICLE_SYSTEM_INVALID_HANDLE;
+    g_lasers[(int)localClientNum][(int)uVar8].endEffect[1] = PARTICLE_SYSTEM_INVALID_HANDLE;
 LAB_141cef0c2:
-    pcVar6 = CG_GetEntity(param_1,param_2);
-    if (pcVar6 == (centity_t *)0x0) {
+    cent = CG_GetEntity(localClientNum,entnum);
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x511,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    if ((pcVar6->flags & 1) == 0) {
+    if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x512,
                          ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
     }
-    ((LaserClient *)&pLVar12->entNum)->entNum = (ushort)param_2;
-    uVar13 = (undefined4)CONCAT71(in_register_00000081,param_3);
-    pLVar12->team = (char)uVar13;
-    pLVar12->field_0x5 = (char)((uint)uVar13 >> 8);
-    pLVar12->_padding_ = (short)((uint)uVar13 >> 0x10);
-    bVar4 = Com_GameMode_SupportsFeature(LASER_VISIBILITY_CHECKS);
-    if (bVar4) {
-      if (pcVar6 == (centity_t *)0xfffffffffffffe70) {
+    ((LaserClient *)&pLVar9->entNum)->entNum = (ushort)entnum;
+    uVar10 = (undefined4)CONCAT71(in_register_00000081,team);
+    pLVar9->team = (char)uVar10;
+    pLVar9->field_0x5 = (char)((uint)uVar10 >> 8);
+    pLVar9->_padding_ = (short)((uint)uVar10 >> 0x10);
+    bVar3 = Com_GameMode_SupportsFeature(LASER_VISIBILITY_CHECKS);
+    if (bVar3) {
+      if (cent == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7e2,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar6->nextState).lerp,GameModeFlagValues::ms_spValue,0x13);
-      if (bVar4) {
-        pLVar12->flags = pLVar12->flags | 1;
+      bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+              ::TestFlagInternal(&(cent->nextState).lerp,GameModeFlagValues::ms_spValue,0x13);
+      if (bVar3) {
+        pLVar9->flags = pLVar9->flags | 1;
       }
     }
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
-    pCVar2 = CgWeaponMap::ms_instance[(int)param_1];
-    if (pCVar2 == (CgWeaponMap *)0x0) {
+    weaponMap = CgWeaponMap::ms_instance[(int)localClientNum];
+    if (weaponMap == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x51e,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar7 == (cg_t *)0x0) {
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x520,
                          ASSERT_TYPE_ASSERT,"(cGameGlob)","%s");
@@ -2444,35 +2457,35 @@ LAB_141cef0c2:
                          "%s\n\tTrying to access the weapon system for localClientNum %d but the weapon system type is not known\n"
                         );
     }
-    if ((uint)CgWeaponSystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgWeaponSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x213,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgWeaponSystem::ms_weaponSystemArray[(int)param_1] == (CgWeaponSystem *)0x0) {
+    if (CgWeaponSystem::ms_weaponSystemArray[(int)localClientNum] == (CgWeaponSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapons.h",0x214,
                          ASSERT_TYPE_ASSERT,"(ms_weaponSystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated weapon system for localClientNum %d\n")
       ;
     }
-    pCVar3 = CgWeaponSystem::ms_weaponSystemArray[(int)param_1];
-    if (pCVar3 == (CgWeaponSystem *)0x0) {
+    pCVar2 = CgWeaponSystem::ms_weaponSystemArray[(int)localClientNum];
+    if (pCVar2 == (CgWeaponSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x522,
                          ASSERT_TYPE_ASSERT,"(weaponSystem)","%s");
     }
-    pWVar8 = CG_Laser_GetWeapon(pcVar6,pcVar7,pCVar2);
-    cVar5 = (**(code **)(pCVar3->_padding_ + 0xb8))(pCVar3,pWVar8);
-    if (cVar5 == '\0') {
-      bVar9 = pLVar12->flags | 8;
+    pWVar5 = CG_Laser_GetWeapon(cent,cgameGlob,weaponMap);
+    cVar4 = (**(code **)(pCVar2->_padding_ + 0xb8))(pCVar2,pWVar5);
+    if (cVar4 == '\0') {
+      bVar6 = pLVar9->flags | 8;
     }
     else {
-      bVar9 = pLVar12->flags & 0xf7;
+      bVar6 = pLVar9->flags & 0xf7;
     }
-    pLVar12->flags = bVar9;
+    pLVar9->flags = bVar6;
   }
   return;
 }
@@ -2508,54 +2521,54 @@ LAB_141cef0c2:
 
 bool __cdecl
 CG_LaserDrawPlayer_CommonInternal
-          (LocalClientNum_t param_1,playerState_s *param_2,Weapon *param_3,LaserLightEnum *param_4,
-          LaserDef **param_5)
+          (LocalClientNum_t localClientNum,playerState_s *ps,Weapon *weapon,
+          LaserLightEnum *inOutLaserLightEnum,LaserDef **outLaserDef)
 
 {
   uint uVar1;
   bool bVar2;
   cg_t *pcVar3;
-  CgHandler *pCVar4;
+  CgHandler *pmoveHandler;
+  LaserDef *pLVar4;
   LaserDef *pLVar5;
-  LaserDef *pLVar6;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x533,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar2 = Com_GameMode_SupportsFeature(NO_LASER_IN_DUAL_FOV);
   if (bVar2) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x539,
                          ASSERT_TYPE_ASSERT,"(cGameGlob)","%s");
     }
-    pCVar4 = CgHandler::getHandler(param_1);
-    bVar2 = BG_PlayerUsesNVGHalfADS(param_2,(BgHandler *)pCVar4);
+    pmoveHandler = CgHandler::getHandler(localClientNum);
+    bVar2 = BG_PlayerUsesNVGHalfADS(ps,(BgHandler *)pmoveHandler);
     if ((!bVar2) && (pcVar3->dualViewScope != false)) {
       return false;
     }
   }
-  uVar1 = param_2->weapState[0].weaponState;
+  uVar1 = ps->weapState[0].weaponState;
   if ((0x32 < uVar1) || ((0x4000000001fbeU >> ((longlong)(int)uVar1 & 0x3fU) & 1) == 0)) {
-    bVar2 = CG_LookingThroughNightVision(param_1);
-    pLVar5 = BG_GetFriendlyLaserType(param_3,true,false);
-    *param_5 = pLVar5;
-    pLVar6 = cgMedia.laserDefault;
-    if ((pLVar5 == (LaserDef *)0x0) && (*param_5 = cgMedia.laserDefault, pLVar6 == (LaserDef *)0x0))
-    {
+    bVar2 = CG_LookingThroughNightVision(localClientNum);
+    pLVar4 = BG_GetFriendlyLaserType(weapon,true,false);
+    *outLaserDef = pLVar4;
+    pLVar5 = cgMedia.laserDefault;
+    if ((pLVar4 == (LaserDef *)0x0) &&
+       (*outLaserDef = cgMedia.laserDefault, pLVar5 == (LaserDef *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x552,
                          ASSERT_TYPE_ASSERT,"(outLaserDef)","%s");
     }
-    pLVar6 = *param_5;
-    if ((pLVar6->laserLightNvgOnly != false) && (!bVar2)) {
-      *param_4 = LASER_LIGHT_OFF;
-      pLVar6 = *param_5;
+    pLVar5 = *outLaserDef;
+    if ((pLVar5->laserLightNvgOnly != false) && (!bVar2)) {
+      *inOutLaserLightEnum = LASER_LIGHT_OFF;
+      pLVar5 = *outLaserDef;
     }
-    if ((pLVar6->nightvisionOnly == false) || (bVar2)) {
+    if ((pLVar5->nightvisionOnly == false) || (bVar2)) {
       return true;
     }
   }
@@ -2588,54 +2601,55 @@ CG_LaserDrawPlayer_CommonInternal
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_LaserDrawPlayer(LocalClientNum_t param_1,playerState_s *param_2,vec3_t *param_3,
-                  centity_t *param_4,DObj *param_5,cpose_t *param_6,vec3_t *param_7,
-                  LaserLightEnum param_8,Weapon *param_9,bool param_10)
+CG_LaserDrawPlayer(LocalClientNum_t localClientNum,playerState_s *ps,vec3_t *localPlayerGunAngles,
+                  centity_t *cent,DObj *obj,cpose_t *pose,vec3_t *viewerPos,
+                  LaserLightEnum inLaserLightEnum,Weapon *weapon,bool isAlternate)
 
 {
-  DObj *pDVar1;
-  cpose_t *pcVar2;
-  Weapon *pWVar3;
-  bool bVar4;
+  DObj *obj_00;
+  cpose_t *pose_00;
+  Weapon *weapon_00;
+  bool bVar1;
   
-  pWVar3 = param_9;
-  pcVar2 = param_6;
-  pDVar1 = param_5;
-  if (param_2 == (playerState_s *)0x0) {
+  weapon_00 = weapon;
+  pose_00 = pose;
+  obj_00 = obj;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x568,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_4 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x569,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_5 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x56a,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_6 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x56b,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  bVar4 = CG_LaserDrawPlayer_CommonInternal(param_1,param_2,param_9,&param_8,(LaserDef **)&param_5);
-  if (bVar4) {
-    if (param_5 == (DObj *)0x0) {
+  bVar1 = CG_LaserDrawPlayer_CommonInternal
+                    (localClientNum,ps,weapon,&inLaserLightEnum,(LaserDef **)&obj);
+  if (bVar1) {
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x56f,
                          ASSERT_TYPE_ASSERT,"(laserDef)","%s");
     }
-    bVar4 = CG_LaserDrawSingle(param_1,(LaserClient *)0x0,WEAPON_HAND_DEFAULT,(LaserDef *)param_5,
-                               param_2,param_3,param_4,pDVar1,pcVar2,param_7,param_8,pWVar3,param_10
-                               ,true);
+    bVar1 = CG_LaserDrawSingle(localClientNum,(LaserClient *)0x0,WEAPON_HAND_DEFAULT,(LaserDef *)obj
+                               ,ps,localPlayerGunAngles,cent,obj_00,pose_00,viewerPos,
+                               inLaserLightEnum,weapon_00,isAlternate,true);
   }
   else {
-    bVar4 = false;
+    bVar1 = false;
   }
-  return bVar4;
+  return bVar1;
 }
 
 
@@ -2687,10 +2701,10 @@ bool __cdecl CG_LaserShouldDeferLocalPlayerDraw(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_LaserClearDeferredDrawPlayerRequests(LocalClientNum_t param_1)
+void __cdecl CG_LaserClearDeferredDrawPlayerRequests(LocalClientNum_t localClientNum)
 
 {
-  s_currentDeferredLocalPlayerDrawRequestLocalClientNum = param_1;
+  s_currentDeferredLocalPlayerDrawRequestLocalClientNum = localClientNum;
   memset(s_deferredLocalPlayerDrawLayerRequests,0,0x90);
   return;
 }
@@ -2723,20 +2737,21 @@ void __cdecl CG_LaserClearDeferredDrawPlayerRequests(LocalClientNum_t param_1)
 
 void __cdecl
 CG_LaserAddDeferredDrawPlayerRequest
-          (LocalClientNum_t param_1,PlayerHandIndex param_2,playerState_s *param_3,vec3_t *param_4,
-          centity_t *param_5,vec3_t *param_6,LaserLightEnum param_7,Weapon *param_8,bool param_9)
+          (LocalClientNum_t localClientNum,PlayerHandIndex hand,playerState_s *ps,
+          vec3_t *localPlayerGunAngles,centity_t *cent,vec3_t *viewerPos,
+          LaserLightEnum inLaserLightEnum,Weapon *weapon,bool isAlternate)
 
 {
   dvar_t *pdVar1;
-  Weapon *pWVar2;
-  bool bVar3;
-  int iVar4;
+  Weapon *weapon_00;
+  bool bVar2;
+  int iVar3;
   Weapon *_Buf2;
-  longlong lVar5;
+  longlong lVar4;
   LaserDef *local_38 [2];
   
-  lVar5 = (longlong)(int)param_2;
-  bVar3 = Com_GameMode_SupportsFeature(LASER_DETAILED_PHYSICS_WORLD);
+  lVar4 = (longlong)(int)hand;
+  bVar2 = Com_GameMode_SupportsFeature(LASER_DETAILED_PHYSICS_WORLD);
   pdVar1 = DCONST_DVARBOOL_bg_cameraUpdateOrderFix;
   if (DCONST_DVARBOOL_bg_cameraUpdateOrderFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2744,19 +2759,19 @@ CG_LaserAddDeferredDrawPlayerRequest
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_cameraUpdateOrderFix);
-  if ((bVar3) || ((pdVar1->current).enabled == false)) {
+  if ((bVar2) || ((pdVar1->current).enabled == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x58e,
                        ASSERT_TYPE_ASSERT,"(CG_LaserShouldDeferLocalPlayerDraw())","%s");
   }
-  if (param_1 != s_currentDeferredLocalPlayerDrawRequestLocalClientNum) {
+  if (localClientNum != s_currentDeferredLocalPlayerDrawRequestLocalClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x58f,
                        ASSERT_TYPE_ASSERT,
                        "( localClientNum ) == ( s_currentDeferredLocalPlayerDrawRequestLocalClientNum )"
                        ,"%s == %s\n\t%i, %i");
   }
-  if (WEAPON_HAND_LEFT < param_2) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x590,
                        ASSERT_TYPE_ASSERT,
@@ -2765,37 +2780,40 @@ CG_LaserAddDeferredDrawPlayerRequest
                        "hand doesn\'t index s_deferredLocalPlayerDrawLayerRequests\n\t%i not in [0, %i)"
                       );
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  _Buf2 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],param_3);
-  pWVar2 = param_8;
-  iVar4 = memcmp(param_8,_Buf2,0x3c);
-  if (iVar4 != 0) {
+  _Buf2 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps);
+  weapon_00 = weapon;
+  iVar3 = memcmp(weapon,_Buf2,0x3c);
+  if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x595,
                        ASSERT_TYPE_ASSERT,
                        "(BG_AreWeaponsEqual( weapon, BG_GetViewmodelWeapon( weaponMap, ps ) ))","%s"
                       );
   }
-  s_deferredLocalPlayerDrawLayerRequests[lVar5].isValidRequest = false;
-  bVar3 = CG_LaserDrawPlayer_CommonInternal(param_1,param_3,pWVar2,&param_7,local_38);
-  if (bVar3) {
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].cent = param_5;
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].isValidRequest = true;
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].localClientNum = param_1;
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].ps = param_3;
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].localPlayerGunAngles.v[0] = param_4->v[0];
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].localPlayerGunAngles.v[1] = param_4->v[1];
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].localPlayerGunAngles.v[2] = param_4->v[2];
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].viewOrigin.v[0] = param_6->v[0];
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].viewOrigin.v[1] = param_6->v[1];
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].viewOrigin.v[2] = param_6->v[2];
-    *(bool *)(lVar5 * 0x48 + 0x1511491c0) = param_9;
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].laserDef = local_38[0];
-    s_deferredLocalPlayerDrawLayerRequests[lVar5].laserLightEnum = param_7;
+  s_deferredLocalPlayerDrawLayerRequests[lVar4].isValidRequest = false;
+  bVar2 = CG_LaserDrawPlayer_CommonInternal(localClientNum,ps,weapon_00,&inLaserLightEnum,local_38);
+  if (bVar2) {
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].cent = cent;
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].isValidRequest = true;
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].localClientNum = localClientNum;
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].ps = ps;
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].localPlayerGunAngles.v[0] =
+         localPlayerGunAngles->v[0];
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].localPlayerGunAngles.v[1] =
+         localPlayerGunAngles->v[1];
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].localPlayerGunAngles.v[2] =
+         localPlayerGunAngles->v[2];
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].viewOrigin.v[0] = viewerPos->v[0];
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].viewOrigin.v[1] = viewerPos->v[1];
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].viewOrigin.v[2] = viewerPos->v[2];
+    *(bool *)(lVar4 * 0x48 + 0x1511491c0) = isAlternate;
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].laserDef = local_38[0];
+    s_deferredLocalPlayerDrawLayerRequests[lVar4].laserLightEnum = inLaserLightEnum;
   }
   return;
 }
@@ -2829,26 +2847,26 @@ CG_LaserAddDeferredDrawPlayerRequest
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_LaserDrawPlayerDeferredResult(LocalClientNum_t param_1,PlayerHandIndex param_2)
+bool __cdecl CG_LaserDrawPlayerDeferredResult(LocalClientNum_t localClientNum,PlayerHandIndex hand)
 
 {
   bool bVar1;
   cg_t *this;
-  BgWeaponMap *pBVar2;
-  Weapon *pWVar3;
-  WeaponHand *pWVar4;
-  cpose_t *pcVar5;
-  longlong lVar6;
+  BgWeaponMap *weaponMap;
+  Weapon *weapon;
+  WeaponHand *pWVar2;
+  cpose_t *pose;
+  longlong lVar3;
   
-  lVar6 = (longlong)(int)param_2;
-  if (param_1 != s_currentDeferredLocalPlayerDrawRequestLocalClientNum) {
+  lVar3 = (longlong)(int)hand;
+  if (localClientNum != s_currentDeferredLocalPlayerDrawRequestLocalClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5b0,
                        ASSERT_TYPE_ASSERT,
                        "( localClientNum ) == ( s_currentDeferredLocalPlayerDrawRequestLocalClientNum )"
                        ,"%s == %s\n\t%i, %i");
   }
-  if (WEAPON_HAND_LEFT < param_2) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5b1,
                        ASSERT_TYPE_ASSERT,
@@ -2857,63 +2875,63 @@ bool __cdecl CG_LaserDrawPlayerDeferredResult(LocalClientNum_t param_1,PlayerHan
                        "hand doesn\'t index s_deferredLocalPlayerDrawLayerRequests\n\t%i not in [0, %i)"
                       );
   }
-  if (s_deferredLocalPlayerDrawLayerRequests[lVar6].isValidRequest == false) {
+  if (s_deferredLocalPlayerDrawLayerRequests[lVar3].isValidRequest == false) {
     return false;
   }
-  if (s_deferredLocalPlayerDrawLayerRequests[lVar6].laserDef == (LaserDef *)0x0) {
+  if (s_deferredLocalPlayerDrawLayerRequests[lVar3].laserDef == (LaserDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5b9,
                        ASSERT_TYPE_ASSERT,"(request.laserDef)","%s");
   }
-  if (s_deferredLocalPlayerDrawLayerRequests[lVar6].ps == (playerState_s *)0x0) {
+  if (s_deferredLocalPlayerDrawLayerRequests[lVar3].ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5ba,
                        ASSERT_TYPE_ASSERT,"(request.ps)","%s");
   }
-  if (s_deferredLocalPlayerDrawLayerRequests[lVar6].cent == (centity_t *)0x0) {
+  if (s_deferredLocalPlayerDrawLayerRequests[lVar3].cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5bb,
                        ASSERT_TYPE_ASSERT,"(request.cent)","%s");
   }
-  this = CG_GetLocalClientGlobals(param_1);
+  this = CG_GetLocalClientGlobals(localClientNum);
   if (this == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5be,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pBVar2 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  if (pBVar2 == (BgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5c0,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  pWVar3 = BG_GetViewmodelWeapon(pBVar2,s_deferredLocalPlayerDrawLayerRequests[lVar6].ps);
-  pWVar4 = cg_t::GetViewModelHand(this,param_2);
-  if (pWVar4 == (WeaponHand *)0x0) {
+  weapon = BG_GetViewmodelWeapon(weaponMap,s_deferredLocalPlayerDrawLayerRequests[lVar3].ps);
+  pWVar2 = cg_t::GetViewModelHand(this,hand);
+  if (pWVar2 == (WeaponHand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,"(weapHand)","%s");
   }
-  if (pWVar4->viewModelDObj == (DObj *)0x0) {
+  if (pWVar2->viewModelDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5c4,
                        ASSERT_TYPE_ASSERT,"(weapHand->viewModelDObj)","%s");
   }
-  pcVar5 = CG_GetViewModelPoseForHand(param_1,param_2);
-  if (pcVar5 == (cpose_t *)0x0) {
+  pose = CG_GetViewModelPoseForHand(localClientNum,hand);
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  bVar1 = CG_LaserDrawSingle(param_1,(LaserClient *)0x0,WEAPON_HAND_DEFAULT,
-                             s_deferredLocalPlayerDrawLayerRequests[lVar6].laserDef,
-                             s_deferredLocalPlayerDrawLayerRequests[lVar6].ps,
-                             &s_deferredLocalPlayerDrawLayerRequests[lVar6].localPlayerGunAngles,
-                             s_deferredLocalPlayerDrawLayerRequests[lVar6].cent,
-                             pWVar4->viewModelDObj,pcVar5,
-                             &s_deferredLocalPlayerDrawLayerRequests[lVar6].viewOrigin,
-                             s_deferredLocalPlayerDrawLayerRequests[lVar6].laserLightEnum,pWVar3,
-                             *(bool *)(lVar6 * 0x48 + 0x1511491c0),true);
+  bVar1 = CG_LaserDrawSingle(localClientNum,(LaserClient *)0x0,WEAPON_HAND_DEFAULT,
+                             s_deferredLocalPlayerDrawLayerRequests[lVar3].laserDef,
+                             s_deferredLocalPlayerDrawLayerRequests[lVar3].ps,
+                             &s_deferredLocalPlayerDrawLayerRequests[lVar3].localPlayerGunAngles,
+                             s_deferredLocalPlayerDrawLayerRequests[lVar3].cent,
+                             pWVar2->viewModelDObj,pose,
+                             &s_deferredLocalPlayerDrawLayerRequests[lVar3].viewOrigin,
+                             s_deferredLocalPlayerDrawLayerRequests[lVar3].laserLightEnum,weapon,
+                             *(bool *)(lVar3 * 0x48 + 0x1511491c0),true);
   return bVar1;
 }
 
@@ -2951,91 +2969,93 @@ bool __cdecl CG_LaserDrawPlayerDeferredResult(LocalClientNum_t param_1,PlayerHan
 
 void __cdecl
 CG_Laser_DrawAll_Single
-          (LocalClientNum_t param_1,LaserCollisionWorld param_2,cg_t *param_3,CgWeaponMap *param_4,
-          characterInfo_t *param_5,vec3_t *param_6,bool param_7,bool param_8,LaserClient *param_9)
+          (LocalClientNum_t localClientNum,LaserCollisionWorld world,cg_t *cgameGlob,
+          CgWeaponMap *weaponMap,characterInfo_t *ci,vec3_t *viewOffset,bool checkLaserVisibility,
+          bool usingNightVision,LaserClient *laserClient)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   bool bVar4;
-  centity_t *pcVar5;
-  Weapon *pWVar6;
-  LaserDef *pLVar7;
-  DObj *pDVar8;
-  LaserLightEnum LVar9;
-  bool bVar10;
+  centity_t *cent;
+  Weapon *r_weapon;
+  LaserDef *laserDef;
+  DObj *obj;
+  LaserLightEnum laserLightEnum;
+  bool bVar5;
   
-  if ((param_9->flags & 4) != 0) {
+  if ((laserClient->flags & 4) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5de,
                        ASSERT_TYPE_ASSERT,"(0 == (laserClient->flags & LASER_CLIENT_REMOVED))","%s")
     ;
   }
-  if ((param_8) || ((param_9->flags & 1) != 0)) {
+  if ((usingNightVision) || ((laserClient->flags & 1) != 0)) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
-  uVar1 = param_9->entNum;
-  pcVar5 = CG_GetEntity(param_1,(uint)uVar1);
-  if ((pcVar5->flags & 1) == 0) {
+  uVar1 = laserClient->entNum;
+  cent = CG_GetEntity(localClientNum,(uint)uVar1);
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x5e5,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  pWVar6 = CG_Laser_GetWeapon(pcVar5,param_3,param_4);
-  iVar2._0_1_ = param_9->team;
-  iVar2._1_1_ = param_9->field_0x5;
-  iVar2._2_2_ = param_9->_padding_;
-  iVar3._0_1_ = param_5->team;
-  iVar3._1_1_ = param_5->field_0xd;
-  iVar3._2_2_ = param_5->_padding_;
-  if (param_3 == (cg_t *)0xfffffffffffffff8) {
+  r_weapon = CG_Laser_GetWeapon(cent,cgameGlob,weaponMap);
+  iVar2._0_1_ = laserClient->team;
+  iVar2._1_1_ = laserClient->field_0x5;
+  iVar2._2_2_ = laserClient->_padding_;
+  iVar3._0_1_ = ci->team;
+  iVar3._1_1_ = ci->field_0xd;
+  iVar3._2_2_ = ci->_padding_;
+  if (cgameGlob == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",0xa3,
                        ASSERT_TYPE_ASSERT,"(playerState)","%s");
   }
-  if (pcVar5 != (centity_t *)0xfffffffffffffe70) {
+  if (cent != (centity_t *)0xfffffffffffffe70) {
     if ((iVar3 == 0) || (iVar3 != iVar2)) {
-      pLVar7 = BG_GetEnemyLaserType(pWVar6,false);
+      laserDef = BG_GetEnemyLaserType(r_weapon,false);
     }
     else {
-      pLVar7 = BG_GetFriendlyLaserType(pWVar6,false,false);
+      laserDef = BG_GetFriendlyLaserType(r_weapon,false,false);
     }
-    if (pLVar7 == (LaserDef *)0x0) {
-      pLVar7 = cgMedia.laserDefault;
+    if (laserDef == (LaserDef *)0x0) {
+      laserDef = cgMedia.laserDefault;
     }
-    if (param_2 != LASER_COLLISION_ALL) {
-      if (pLVar7->clientCollision == false) {
-        bVar10 = param_2 == LASER_COLLISION_PRED;
+    if (world != LASER_COLLISION_ALL) {
+      if (laserDef->clientCollision == false) {
+        bVar5 = world == LASER_COLLISION_PRED;
       }
       else {
-        bVar10 = param_2 == LASER_COLLISION_AUTH;
+        bVar5 = world == LASER_COLLISION_AUTH;
       }
-      if (!bVar10) {
+      if (!bVar5) {
         return;
       }
     }
-    if (param_7) {
-      if ((param_8) && (pLVar7->laserLightNvgOnly != false)) {
-        LVar9 = LASER_LIGHT_ON;
+    if (checkLaserVisibility) {
+      if ((usingNightVision) && (laserDef->laserLightNvgOnly != false)) {
+        laserLightEnum = LASER_LIGHT_ON;
       }
       else {
-        LVar9 = LASER_LIGHT_OFF;
+        laserLightEnum = LASER_LIGHT_OFF;
       }
       if (!bVar4) {
-        CG_LaserClientEffectCleanUpAll(param_1,param_9);
+        CG_LaserClientEffectCleanUpAll(localClientNum,laserClient);
         return;
       }
     }
     else {
-      LVar9 = LASER_LIGHT_ON;
+      laserLightEnum = LASER_LIGHT_ON;
     }
-    pDVar8 = Com_GetClientDObj((uint)uVar1,param_1);
-    CG_LaserDraw(param_1,param_9,pLVar7,(playerState_s *)0x0,(vec3_t *)0x0,pcVar5,pDVar8,
-                 &pcVar5->pose,param_6,LVar9,pWVar6,(pcVar5->nextState).inAltWeaponMode,false);
+    obj = Com_GetClientDObj((uint)uVar1,localClientNum);
+    CG_LaserDraw(localClientNum,laserClient,laserDef,(playerState_s *)0x0,(vec3_t *)0x0,cent,obj,
+                 &cent->pose,viewOffset,laserLightEnum,r_weapon,(cent->nextState).inAltWeaponMode,
+                 false);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3076,47 +3096,47 @@ CG_Laser_DrawAll_Single
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_LaserDrawAll(LocalClientNum_t param_1,LaserCollisionWorld param_2)
+void __cdecl CG_LaserDrawAll(LocalClientNum_t localClientNum,LaserCollisionWorld world)
 
 {
-  uint uVar1;
-  bool bVar2;
-  bool bVar3;
-  char cVar4;
+  uint characterIndex;
+  bool checkLaserVisibility;
+  bool usingNightVision;
+  char cVar1;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar5;
-  CgWeaponMap *pCVar6;
-  uint uVar7;
-  LaserClient *pLVar8;
-  longlong lVar9;
+  characterInfo_t *ci;
+  CgWeaponMap *weaponMap;
+  uint uVar2;
+  LaserClient *laserClient;
+  longlong lVar3;
   undefined1 auStackY_98 [32];
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar7 = 0x60;
-  if (g_laserCount[(int)param_1] < 0x60) {
-    uVar7 = g_laserCount[(int)param_1];
+  uVar2 = 0x60;
+  if (g_laserCount[(int)localClientNum] < 0x60) {
+    uVar2 = g_laserCount[(int)localClientNum];
   }
-  if (uVar7 < 0x61) {
-    if (uVar7 != 0) {
-      bVar2 = Com_GameMode_SupportsFeature(LASER_VISIBILITY_CHECKS);
-      bVar3 = false;
-      if (bVar2) {
-        bVar3 = CG_LookingThroughNightVision(param_1);
+  if (uVar2 < 0x61) {
+    if (uVar2 != 0) {
+      checkLaserVisibility = Com_GameMode_SupportsFeature(LASER_VISIBILITY_CHECKS);
+      usingNightVision = false;
+      if (checkLaserVisibility) {
+        usingNightVision = CG_LookingThroughNightVision(localClientNum);
       }
-      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
       local_40.v[0] = (float)*(undefined4 *)&this->field_0x699c;
       local_40.v[1] = (float)*(undefined4 *)&this->field_0x69a0;
-      uVar1 = *(uint *)&this->field_0x1d4;
+      characterIndex = *(uint *)&this->field_0x1d4;
       local_40.v[2] = (float)*(undefined4 *)&this->field_0x69a4;
-      cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
-      if (cVar4 == '\0') {
-        pcVar5 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+      cVar1 = (**(code **)(*(longlong *)this + 0x50))(this);
+      if (cVar1 == '\0') {
+        ci = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
       }
       else {
-        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar1)
-        {
+        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+            characterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0xc,ASSERT_TYPE_ASSERT,
@@ -3125,22 +3145,23 @@ void __cdecl CG_LaserDrawAll(LocalClientNum_t param_1,LaserCollisionWorld param_
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar5 = (characterInfo_t *)
-                 ((longlong)(int)uVar1 * 0x39c8 +
-                 *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+        ci = (characterInfo_t *)
+             ((longlong)(int)characterIndex * 0x39c8 +
+             *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      pCVar6 = CgWeaponMap::GetInstance(param_1);
-      lVar9 = (longlong)(int)uVar7;
-      if (0 < (int)uVar7) {
-        pLVar8 = g_lasers[(int)param_1];
+      weaponMap = CgWeaponMap::GetInstance(localClientNum);
+      lVar3 = (longlong)(int)uVar2;
+      if (0 < (int)uVar2) {
+        laserClient = g_lasers[(int)localClientNum];
         do {
-          if ((pLVar8->flags & 4) == 0) {
+          if ((laserClient->flags & 4) == 0) {
             CG_Laser_DrawAll_Single
-                      (param_1,param_2,(cg_t *)this,pCVar6,pcVar5,&local_40,bVar2,bVar3,pLVar8);
+                      (localClientNum,world,(cg_t *)this,weaponMap,ci,&local_40,checkLaserVisibility
+                       ,usingNightVision,laserClient);
           }
-          pLVar8 = pLVar8 + 1;
-          lVar9 = lVar9 + -1;
-        } while (lVar9 != 0);
+          laserClient = laserClient + 1;
+          lVar3 = lVar3 + -1;
+        } while (lVar3 != 0);
       }
     }
     return;
@@ -3160,7 +3181,7 @@ void __cdecl CG_LaserDrawAll(LocalClientNum_t param_1,LaserCollisionWorld param_
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t param_1,LaserCollisionWorld param_2)
+void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t localClientNum,LaserCollisionWorld world)
 
 {
   bool bVar1;
@@ -3190,8 +3211,8 @@ void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t param_1,LaserCollisionW
                       );
   }
   uVar5 = 0x60;
-  if (g_laserCount[(int)param_1] < 0x60) {
-    uVar5 = g_laserCount[(int)param_1];
+  if (g_laserCount[(int)localClientNum] < 0x60) {
+    uVar5 = g_laserCount[(int)localClientNum];
   }
   if (((int)uVar5 < 0) || (0xff < uVar5)) {
                     /* WARNING: Subroutine does not return */
@@ -3205,13 +3226,13 @@ void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t param_1,LaserCollisionW
                        ASSERT_TYPE_ASSERT,"( laserCount ) <= ( (96) )",
                        "laserCount not in [0, MAX_LASERS]\n\t%u not in [0, %u]");
   }
-  if (param_1 < LOCAL_CLIENT_COUNT) {
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
     if (bVar4 != 0) {
       local_4f = 0;
       bVar3 = 0;
       bVar6 = 0;
       if (bVar4 != 0) {
-        puVar7 = &g_lasers[(int)param_1][0].flags;
+        puVar7 = &g_lasers[(int)localClientNum][0].flags;
         do {
           if ((*puVar7 & 4) == 0) {
             if (0xb < bVar6) {
@@ -3234,10 +3255,10 @@ void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t param_1,LaserCollisionW
             }
             uVar2 = (ulonglong)local_4f;
             local_4f = local_4f + 1;
-            s_laserDrawBatches[(int)param_1][bVar6][uVar2] = bVar3;
+            s_laserDrawBatches[(int)localClientNum][bVar6][uVar2] = bVar3;
             if (local_4f == 8) {
-              local_68 = param_1;
-              local_64 = param_2;
+              local_68 = localClientNum;
+              local_64 = world;
               local_60 = bVar6;
               local_5f = local_4f;
               Sys_AddWorkerCmd(WRKCMD_DRAW_LASERS,&local_68);
@@ -3249,8 +3270,8 @@ void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t param_1,LaserCollisionW
           puVar7 = puVar7 + 0x44;
         } while (bVar3 < bVar4);
         if (local_4f != 0) {
-          local_58 = param_1;
-          local_54 = param_2;
+          local_58 = localClientNum;
+          local_54 = world;
           local_50 = bVar6;
           Sys_AddWorkerCmd(WRKCMD_DRAW_LASERS,&local_58);
         }
@@ -3298,27 +3319,27 @@ void __cdecl CG_Laser_AddDrawAllWorkers(LocalClientNum_t param_1,LaserCollisionW
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Laser_DrawLasersCmd(void *param_1)
+void __cdecl CG_Laser_DrawLasersCmd(void *cmd)
 
 {
-  LocalClientNum_t LVar1;
-  CgWeaponMap *pCVar2;
-  bool bVar3;
-  bool bVar4;
-  cg_t *pcVar5;
-  characterInfo_t *pcVar6;
-  byte bVar7;
+  LocalClientNum_t localClientNum;
+  CgWeaponMap *weaponMap;
+  bool checkLaserVisibility;
+  bool usingNightVision;
+  cg_t *cgGlobals;
+  characterInfo_t *ci;
+  byte bVar1;
   undefined1 auStackY_98 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (void *)0x0) {
+  if (cmd == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x681,
                        ASSERT_TYPE_ASSERT,"(laserCmd)","%s");
   }
-  if (1 < *(uint *)param_1) {
+  if (1 < *(uint *)cmd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x683,
                        ASSERT_TYPE_ASSERT,
@@ -3327,7 +3348,7 @@ void __cdecl CG_Laser_DrawLasersCmd(void *param_1)
                        "laserCmd->localClientNum doesn\'t index s_laserDrawBatches\n\t%i not in [0, %i)"
                       );
   }
-  if (0xb < *(byte *)((longlong)param_1 + 8)) {
+  if (0xb < *(byte *)((longlong)cmd + 8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x684,
                        ASSERT_TYPE_ASSERT,
@@ -3336,32 +3357,32 @@ void __cdecl CG_Laser_DrawLasersCmd(void *param_1)
                        "laserCmd->batchIndex doesn\'t index s_laserDrawBatches[laserCmd->localClientNum]\n\t%i not in [0, %i)"
                       );
   }
-  if (*(byte *)((longlong)param_1 + 9) < 9) {
-    bVar3 = Com_GameMode_SupportsFeature(LASER_VISIBILITY_CHECKS);
-    if (bVar3) {
-      bVar4 = CG_LookingThroughNightVision(*(LocalClientNum_t *)param_1);
+  if (*(byte *)((longlong)cmd + 9) < 9) {
+    checkLaserVisibility = Com_GameMode_SupportsFeature(LASER_VISIBILITY_CHECKS);
+    if (checkLaserVisibility) {
+      usingNightVision = CG_LookingThroughNightVision(*(LocalClientNum_t *)cmd);
     }
     else {
-      bVar4 = false;
+      usingNightVision = false;
     }
-    pcVar5 = CG_GetLocalClientGlobals(*(LocalClientNum_t *)param_1);
-    local_48.v[0] = (pcVar5->refdef).viewOffset.v[0];
-    local_48.v[1] = (pcVar5->refdef).viewOffset.v[1];
-    local_48.v[2] = (pcVar5->refdef).viewOffset.v[2];
-    pcVar6 = CG_GetCharacterInfo(pcVar5,(pcVar5->predictedPlayerState).clientNum);
-    if (CgWeaponMap::ms_instance[*(int *)param_1] != (CgWeaponMap *)0x0) {
-      pCVar2 = CgWeaponMap::ms_instance[*(int *)param_1];
-      bVar7 = 0;
-      if (*(char *)((longlong)param_1 + 9) != '\0') {
+    cgGlobals = CG_GetLocalClientGlobals(*(LocalClientNum_t *)cmd);
+    local_48.v[0] = (cgGlobals->refdef).viewOffset.v[0];
+    local_48.v[1] = (cgGlobals->refdef).viewOffset.v[1];
+    local_48.v[2] = (cgGlobals->refdef).viewOffset.v[2];
+    ci = CG_GetCharacterInfo(cgGlobals,(cgGlobals->predictedPlayerState).clientNum);
+    if (CgWeaponMap::ms_instance[*(int *)cmd] != (CgWeaponMap *)0x0) {
+      weaponMap = CgWeaponMap::ms_instance[*(int *)cmd];
+      bVar1 = 0;
+      if (*(char *)((longlong)cmd + 9) != '\0') {
         do {
-          LVar1 = *(LocalClientNum_t *)param_1;
+          localClientNum = *(LocalClientNum_t *)cmd;
           CG_Laser_DrawAll_Single
-                    (LVar1,*(LaserCollisionWorld *)((longlong)param_1 + 4),pcVar5,pCVar2,pcVar6,
-                     &local_48,bVar3,bVar4,
-                     g_lasers[(int)LVar1] +
-                     s_laserDrawBatches[(int)LVar1][*(byte *)((longlong)param_1 + 8)][bVar7]);
-          bVar7 = bVar7 + 1;
-        } while (bVar7 < *(byte *)((longlong)param_1 + 9));
+                    (localClientNum,*(LaserCollisionWorld *)((longlong)cmd + 4),cgGlobals,weaponMap,
+                     ci,&local_48,checkLaserVisibility,usingNightVision,
+                     g_lasers[(int)localClientNum] +
+                     s_laserDrawBatches[(int)localClientNum][*(byte *)((longlong)cmd + 8)][bVar1]);
+          bVar1 = bVar1 + 1;
+        } while (bVar1 < *(byte *)((longlong)cmd + 9));
       }
       return;
     }
@@ -3407,7 +3428,7 @@ void __cdecl CG_Laser_DrawLasersCmd(void *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_LaserBeam_WhizbyPoint(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+CG_LaserBeam_WhizbyPoint(LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,vec3_t *outPoint)
 
 {
   float fVar1;
@@ -3424,34 +3445,34 @@ CG_LaserBeam_WhizbyPoint(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_
   undefined8 local_60;
   
   local_60 = 0xfffffffffffffffe;
-  fVar10 = param_3->v[0] - param_2->v[0];
-  fVar9 = param_3->v[1] - param_2->v[1];
-  fVar8 = param_3->v[2] - param_2->v[2];
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  fVar10 = end->v[0] - start->v[0];
+  fVar9 = end->v[1] - start->v[1];
+  fVar8 = end->v[2] - start->v[2];
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   RefdefView_GetOrg(&(pcVar3->refdef).view,local_78);
   auVar7 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar10 * fVar10 + fVar8 * fVar8));
   auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar6 = 1.0 / auVar2._0_4_;
-  fVar1 = fVar9 * fVar6 * ((float)local_78[0]._4_4_ - param_2->v[1]) +
-          fVar10 * fVar6 * ((float)local_78[0]._0_4_ - param_2->v[0]) +
-          fVar8 * fVar6 * ((float)local_78[0]._8_4_ - param_2->v[2]);
-  fVar10 = fVar1 * fVar10 * fVar6 + param_2->v[0];
-  param_4->v[0] = fVar10;
-  fVar9 = fVar1 * fVar9 * fVar6 + param_2->v[1];
-  param_4->v[1] = fVar9;
-  fVar1 = fVar1 * fVar8 * fVar6 + param_2->v[2];
-  param_4->v[2] = fVar1;
-  fVar10 = fVar10 - param_2->v[0];
-  fVar9 = fVar9 - param_2->v[1];
-  fVar1 = fVar1 - param_2->v[2];
-  fVar8 = param_3->v[0] - param_2->v[0];
-  if ((param_3->v[1] - param_2->v[1]) * (param_3->v[1] - param_2->v[1]) + fVar8 * fVar8 +
-      (param_3->v[2] - param_2->v[2]) * (param_3->v[2] - param_2->v[2]) <
+  fVar1 = fVar9 * fVar6 * ((float)local_78[0]._4_4_ - start->v[1]) +
+          fVar10 * fVar6 * ((float)local_78[0]._0_4_ - start->v[0]) +
+          fVar8 * fVar6 * ((float)local_78[0]._8_4_ - start->v[2]);
+  fVar10 = fVar1 * fVar10 * fVar6 + start->v[0];
+  outPoint->v[0] = fVar10;
+  fVar9 = fVar1 * fVar9 * fVar6 + start->v[1];
+  outPoint->v[1] = fVar9;
+  fVar1 = fVar1 * fVar8 * fVar6 + start->v[2];
+  outPoint->v[2] = fVar1;
+  fVar10 = fVar10 - start->v[0];
+  fVar9 = fVar9 - start->v[1];
+  fVar1 = fVar1 - start->v[2];
+  fVar8 = end->v[0] - start->v[0];
+  if ((end->v[1] - start->v[1]) * (end->v[1] - start->v[1]) + fVar8 * fVar8 +
+      (end->v[2] - start->v[2]) * (end->v[2] - start->v[2]) <
       fVar9 * fVar9 + fVar10 * fVar10 + fVar1 * fVar1) {
-    param_4->v[0] = param_3->v[0];
-    param_4->v[1] = param_3->v[1];
-    param_4->v[2] = param_3->v[2];
+    outPoint->v[0] = end->v[0];
+    outPoint->v[1] = end->v[1];
+    outPoint->v[2] = end->v[2];
   }
   pvVar5 = local_78;
   for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
@@ -3499,33 +3520,34 @@ CG_LaserBeam_WhizbyPoint(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_
 
 void __cdecl
 CG_LaserBeamAddCommon
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,centity_t *param_4,
-          scr_string_t param_5,Weapon *param_6,int param_7,bool param_8,leType_t param_9,
-          int param_10,scr_string_t param_11,vec3_t *param_12,float param_13,bool param_14)
+          (LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,centity_t *owner,
+          scr_string_t ownerTag,Weapon *weapon,int fxId,bool isAlternate,leType_t type,
+          int trackedEntNum,scr_string_t trackedEntTag,vec3_t *tagOffset,float aimSpreadAmount,
+          bool isSecondaryLaser)
 
 {
-  entityState_t *peVar1;
-  short sVar2;
-  int iVar3;
+  entityState_t *entState;
+  short sVar1;
+  int iVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  bool bVar7;
-  ParticleSystemHandle PVar8;
-  cg_t *pcVar9;
-  localEntity_s *plVar10;
+  bool bVar6;
+  ParticleSystemHandle PVar7;
+  cg_t *pcVar8;
+  localEntity_s *plVar9;
   CgDynamicMedia *this;
-  FXRegisteredDef *pFVar11;
-  LaserDef *pLVar12;
-  cg_t *pcVar13;
-  playerState_s *ppVar14;
-  CgBallistics *pCVar15;
-  BgWeaponMap *pBVar16;
-  ParticleSystemDef *pPVar17;
-  playerState_s *ppVar18;
-  scr_string_t sVar19;
-  playerState_s *ppVar20;
-  float fVar21;
+  FXRegisteredDef *pFVar10;
+  LaserDef *pLVar11;
+  cg_t *cgGlobals;
+  playerState_s *ppVar12;
+  CgBallistics *ballisticSystem;
+  BgWeaponMap *weaponMap;
+  ParticleSystemDef *pBeamEffectDef;
+  playerState_s *ppVar13;
+  scr_string_t sVar14;
+  playerState_s *ps;
+  float fVar15;
   undefined1 auStackY_178 [32];
   bitarray<64> local_100;
   CgBallisticInstance *local_f8;
@@ -3549,224 +3571,226 @@ CG_LaserBeamAddCommon
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_4 == (centity_t *)0x0) {
+  if (owner == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x705,
                        ASSERT_TYPE_ASSERT,"(owner)","%s");
   }
-  bVar7 = CG_LocalEntityTypeIsBeamTracer(param_9);
-  if (!bVar7) {
+  bVar6 = CG_LocalEntityTypeIsBeamTracer(type);
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x706,
                        ASSERT_TYPE_ASSERT,"(CG_LocalEntityTypeIsBeamTracer( type ))","%s");
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar9 == (cg_t *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar8 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x709,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  peVar1 = &param_4->nextState;
-  plVar10 = CG_GetLaserLocalEntityByOwner(param_1,(int)peVar1->number,param_9,param_14);
-  if (plVar10 == (localEntity_s *)0x0) {
-    if (param_9 == LE_TRACKING_BEAM_TRACER_FIRST) {
-      iVar3 = 0;
+  entState = &owner->nextState;
+  plVar9 = CG_GetLaserLocalEntityByOwner(localClientNum,(int)entState->number,type,isSecondaryLaser)
+  ;
+  if (plVar9 == (localEntity_s *)0x0) {
+    if (type == LE_TRACKING_BEAM_TRACER_FIRST) {
+      iVar2 = 0;
     }
     else {
-      if (param_9 != LE_BEAM_TRACER) goto LAB_141cefb1c;
-      iVar3 = 1;
+      if (type != LE_BEAM_TRACER) goto LAB_141cefb1c;
+      iVar2 = 1;
     }
-    plVar10 = CG_GetLaserLocalEntityByOwner
-                        (param_1,(int)peVar1->number,iVar3 + LE_BEAM_TRACER,param_14);
+    plVar9 = CG_GetLaserLocalEntityByOwner
+                       (localClientNum,(int)entState->number,iVar2 + LE_BEAM_TRACER,isSecondaryLaser
+                       );
   }
 LAB_141cefb1c:
   BezierCurve::BezierCurve((BezierCurve *)(auStack_e0 + 4));
   BezierCurve::BezierCurve((BezierCurve *)(auStack_b0 + 4));
   memset(&local_f8,0,0x90);
-  if (plVar10 == (localEntity_s *)0x0) {
-    if (((param_3->v[1] - param_2->v[1]) * (param_3->v[1] - param_2->v[1]) +
-         (param_3->v[0] - param_2->v[0]) * (param_3->v[0] - param_2->v[0]) +
-         (param_3->v[2] - param_2->v[2]) * (param_3->v[2] - param_2->v[2]) <= 1e-06) &&
-       (param_9 != LE_BEAM_SCRIPTED)) {
+  if (plVar9 == (localEntity_s *)0x0) {
+    if (((end->v[1] - start->v[1]) * (end->v[1] - start->v[1]) +
+         (end->v[0] - start->v[0]) * (end->v[0] - start->v[0]) +
+         (end->v[2] - start->v[2]) * (end->v[2] - start->v[2]) <= 1e-06) &&
+       (type != LE_BEAM_SCRIPTED)) {
       return;
     }
-    if (param_7 == 0) {
-      pLVar12 = BG_GetFriendlyLaserType(param_6,false,true);
-      if (pLVar12 == (LaserDef *)0x0) {
+    if (fxId == 0) {
+      pLVar11 = BG_GetFriendlyLaserType(weapon,false,true);
+      if (pLVar11 == (LaserDef *)0x0) {
         return;
       }
-      pPVar17 = (pLVar12->beamEffect).particleSystemDef;
-      if (pPVar17 == (ParticleSystemDef *)0x0) {
+      pBeamEffectDef = (pLVar11->beamEffect).particleSystemDef;
+      if (pBeamEffectDef == (ParticleSystemDef *)0x0) {
         return;
       }
     }
     else {
       this = CgDynamicMedia::GetCgDynamicMedia();
-      pFVar11 = CgDynamicMedia::GetFx(this,param_7);
-      pPVar17 = pFVar11->m_particleSystemDef;
+      pFVar10 = CgDynamicMedia::GetFx(this,fxId);
+      pBeamEffectDef = pFVar10->m_particleSystemDef;
     }
-    PVar8 = CG_AddBeamEffect(pPVar17,param_1,param_2,param_3);
-    if (PVar8 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+    PVar7 = CG_AddBeamEffect(pBeamEffectDef,localClientNum,start,end);
+    if (PVar7 == PARTICLE_SYSTEM_INVALID_HANDLE) {
       return;
     }
-    plVar10 = CG_AllocLocalEntity(param_1);
-    if (plVar10 == (localEntity_s *)0x0) {
+    plVar9 = CG_AllocLocalEntity(localClientNum);
+    if (plVar9 == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x748,
                          ASSERT_TYPE_ASSERT,"(le)","%s");
     }
   }
   else {
-    local_f8 = (plVar10->u).tracer.ballistics.ballisticInstance;
-    uStack_f0 = *(undefined8 *)&(plVar10->u).tracer.ballistics.tracerStartPos;
-    uStack_e8 = *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.tracerStartPos + 8);
-    auStack_e0 = *(undefined1 (*) [8])((longlong)&(plVar10->u).tracer.ballistics.startPos + 4);
-    PVar8 = (plVar10->u).laser.pBeamEffect;
-    local_d8 = *(undefined8 *)&(plVar10->u).tracer.ballistics.simStartPos;
-    uStack_d0 = *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.simStartPos + 8);
-    uStack_c8 = *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.simFinishPos + 4);
-    uStack_c0 = *(undefined8 *)&(plVar10->u).tracer.ballistics.lastDir;
-    local_b8 = *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.lastDir + 8);
-    auStack_b0._0_4_ = *(int *)((longlong)&plVar10->u + 0x48);
-    auStack_b0._4_4_ = *(int *)((longlong)&plVar10->u + 0x4c);
-    uStack_a8._0_4_ = *(float *)((longlong)&plVar10->u + 0x50);
-    uStack_a8._4_1_ = *(bool *)((longlong)&plVar10->u + 0x54);
-    uStack_a8._5_1_ = *(bool *)((longlong)&plVar10->u + 0x55);
-    uStack_a8._6_2_ = *(undefined2 *)((longlong)&plVar10->u + 0x56);
-    pPStack_a0 = (plVar10->u).tracer.particleSystemDef;
-    local_98 = (plVar10->u).tracer.material;
-    uStack_90 = *(undefined8 *)((longlong)&plVar10->u + 0x68);
-    uStack_88 = *(undefined8 *)((longlong)&plVar10->u + 0x70);
-    uStack_80 = *(undefined8 *)((longlong)&plVar10->u + 0x78);
-    local_78 = *(undefined8 *)((longlong)&plVar10->u + 0x80);
-    uStack_70 = *(undefined8 *)((longlong)&plVar10->u + 0x88);
+    local_f8 = (plVar9->u).tracer.ballistics.ballisticInstance;
+    uStack_f0 = *(undefined8 *)&(plVar9->u).tracer.ballistics.tracerStartPos;
+    uStack_e8 = *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.tracerStartPos + 8);
+    auStack_e0 = *(undefined1 (*) [8])((longlong)&(plVar9->u).tracer.ballistics.startPos + 4);
+    PVar7 = (plVar9->u).laser.pBeamEffect;
+    local_d8 = *(undefined8 *)&(plVar9->u).tracer.ballistics.simStartPos;
+    uStack_d0 = *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.simStartPos + 8);
+    uStack_c8 = *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.simFinishPos + 4);
+    uStack_c0 = *(undefined8 *)&(plVar9->u).tracer.ballistics.lastDir;
+    local_b8 = *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.lastDir + 8);
+    auStack_b0._0_4_ = *(int *)((longlong)&plVar9->u + 0x48);
+    auStack_b0._4_4_ = *(int *)((longlong)&plVar9->u + 0x4c);
+    uStack_a8._0_4_ = *(float *)((longlong)&plVar9->u + 0x50);
+    uStack_a8._4_1_ = *(bool *)((longlong)&plVar9->u + 0x54);
+    uStack_a8._5_1_ = *(bool *)((longlong)&plVar9->u + 0x55);
+    uStack_a8._6_2_ = *(undefined2 *)((longlong)&plVar9->u + 0x56);
+    pPStack_a0 = (plVar9->u).tracer.particleSystemDef;
+    local_98 = (plVar9->u).tracer.material;
+    uStack_90 = *(undefined8 *)((longlong)&plVar9->u + 0x68);
+    uStack_88 = *(undefined8 *)((longlong)&plVar9->u + 0x70);
+    uStack_80 = *(undefined8 *)((longlong)&plVar9->u + 0x78);
+    local_78 = *(undefined8 *)((longlong)&plVar9->u + 0x80);
+    uStack_70 = *(undefined8 *)((longlong)&plVar9->u + 0x88);
   }
-  if (PVar8 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+  if (PVar7 == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x753,
                        ASSERT_TYPE_SANITY,"( beamEffect )","%s");
   }
-  plVar10->leType = param_9;
-  memset(&plVar10->u,0,0x88);
-  memset((void *)((longlong)&plVar10->u + 0x8c),0,0x6c);
-  ppVar18 = (playerState_s *)0x0;
-  *(undefined4 *)((longlong)&plVar10->u + 0x88) = 0x7f7fffff;
-  (plVar10->u).tracer.ballistics.ballisticInstance = local_f8;
-  *(undefined8 *)&(plVar10->u).tracer.ballistics.tracerStartPos = uStack_f0;
-  *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.tracerStartPos + 8) = uStack_e8;
-  *(undefined1 (*) [8])((longlong)&(plVar10->u).tracer.ballistics.startPos + 4) = auStack_e0;
-  *(undefined8 *)&(plVar10->u).tracer.ballistics.simStartPos = local_d8;
-  *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.simStartPos + 8) = uStack_d0;
-  *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.simFinishPos + 4) = uStack_c8;
-  *(undefined8 *)&(plVar10->u).tracer.ballistics.lastDir = uStack_c0;
-  *(undefined8 *)((longlong)&(plVar10->u).tracer.ballistics.lastDir + 8) = local_b8;
-  *(undefined4 *)((longlong)&plVar10->u + 0x48) = auStack_b0._0_4_;
-  *(undefined4 *)((longlong)&plVar10->u + 0x4c) = auStack_b0._4_4_;
-  *(undefined4 *)((longlong)&plVar10->u + 0x50) = (undefined4)uStack_a8;
-  *(undefined1 *)((longlong)&plVar10->u + 0x54) = uStack_a8._4_1_;
-  *(undefined1 *)((longlong)&plVar10->u + 0x55) = uStack_a8._5_1_;
-  *(undefined2 *)((longlong)&plVar10->u + 0x56) = uStack_a8._6_2_;
-  (plVar10->u).tracer.particleSystemDef = pPStack_a0;
-  (plVar10->u).tracer.material = local_98;
-  *(undefined8 *)((longlong)&plVar10->u + 0x68) = uStack_90;
-  *(undefined8 *)((longlong)&plVar10->u + 0x70) = uStack_88;
-  *(undefined8 *)((longlong)&plVar10->u + 0x78) = uStack_80;
-  *(undefined8 *)((longlong)&plVar10->u + 0x80) = local_78;
-  *(undefined8 *)((longlong)&plVar10->u + 0x88) = uStack_70;
-  fVar21 = 0.0;
-  if ((param_6->weaponIdx != 0) && (bVar7 = BG_IsBeamWeapon(param_6,param_8), bVar7)) {
-    sVar2 = peVar1->number;
-    pcVar13 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar13 == (cg_t *)0x0) {
+  plVar9->leType = type;
+  memset(&plVar9->u,0,0x88);
+  memset((void *)((longlong)&plVar9->u + 0x8c),0,0x6c);
+  ppVar13 = (playerState_s *)0x0;
+  *(undefined4 *)((longlong)&plVar9->u + 0x88) = 0x7f7fffff;
+  (plVar9->u).tracer.ballistics.ballisticInstance = local_f8;
+  *(undefined8 *)&(plVar9->u).tracer.ballistics.tracerStartPos = uStack_f0;
+  *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.tracerStartPos + 8) = uStack_e8;
+  *(undefined1 (*) [8])((longlong)&(plVar9->u).tracer.ballistics.startPos + 4) = auStack_e0;
+  *(undefined8 *)&(plVar9->u).tracer.ballistics.simStartPos = local_d8;
+  *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.simStartPos + 8) = uStack_d0;
+  *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.simFinishPos + 4) = uStack_c8;
+  *(undefined8 *)&(plVar9->u).tracer.ballistics.lastDir = uStack_c0;
+  *(undefined8 *)((longlong)&(plVar9->u).tracer.ballistics.lastDir + 8) = local_b8;
+  *(undefined4 *)((longlong)&plVar9->u + 0x48) = auStack_b0._0_4_;
+  *(undefined4 *)((longlong)&plVar9->u + 0x4c) = auStack_b0._4_4_;
+  *(undefined4 *)((longlong)&plVar9->u + 0x50) = (undefined4)uStack_a8;
+  *(undefined1 *)((longlong)&plVar9->u + 0x54) = uStack_a8._4_1_;
+  *(undefined1 *)((longlong)&plVar9->u + 0x55) = uStack_a8._5_1_;
+  *(undefined2 *)((longlong)&plVar9->u + 0x56) = uStack_a8._6_2_;
+  (plVar9->u).tracer.particleSystemDef = pPStack_a0;
+  (plVar9->u).tracer.material = local_98;
+  *(undefined8 *)((longlong)&plVar9->u + 0x68) = uStack_90;
+  *(undefined8 *)((longlong)&plVar9->u + 0x70) = uStack_88;
+  *(undefined8 *)((longlong)&plVar9->u + 0x78) = uStack_80;
+  *(undefined8 *)((longlong)&plVar9->u + 0x80) = local_78;
+  *(undefined8 *)((longlong)&plVar9->u + 0x88) = uStack_70;
+  fVar15 = 0.0;
+  if ((weapon->weaponIdx != 0) && (bVar6 = BG_IsBeamWeapon(weapon,isAlternate), bVar6)) {
+    sVar1 = entState->number;
+    cgGlobals = CG_GetLocalClientGlobals(localClientNum);
+    if (cgGlobals == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x6c5,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    ppVar20 = &pcVar13->predictedPlayerState;
-    if (ppVar20 == (playerState_s *)0x0) {
+    ps = &cgGlobals->predictedPlayerState;
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x6c8,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    if ((((int)sVar2 != (pcVar13->predictedPlayerState).clientNum) &&
-        (ppVar14 = (playerState_s *)CG_GetCharacterInfo(pcVar13,(int)sVar2), ppVar20 = ppVar18,
-        ppVar14 != (playerState_s *)0x0)) && (ppVar14->serverTime != 0)) {
-      ppVar18 = ppVar14;
+    if ((((int)sVar1 != (cgGlobals->predictedPlayerState).clientNum) &&
+        (ppVar12 = (playerState_s *)CG_GetCharacterInfo(cgGlobals,(int)sVar1), ps = ppVar13,
+        ppVar12 != (playerState_s *)0x0)) && (ppVar12->serverTime != 0)) {
+      ppVar13 = ppVar12;
     }
-    if (ppVar20 == (playerState_s *)0x0) {
-      if (ppVar18 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
+      if (ppVar13 == (playerState_s *)0x0) {
         local_100.array[0] = 0;
         local_100.array[1] = 0;
       }
       else {
         local_100.array =
              *(uint (*) [2])
-              ((ppVar18->weapCommon).ammoNotInClip[0xc].ammoType.weapon.attachmentVariationIndices +
+              ((ppVar13->weapCommon).ammoNotInClip[0xc].ammoType.weapon.attachmentVariationIndices +
               0x15);
       }
     }
     else {
-      local_100.array = *&(ppVar20->perks).array;
+      local_100.array = *&(ps->perks).array;
     }
-    pCVar15 = CgBallistics::GetSystem(param_1);
-    pBVar16 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-    fVar21 = BG_GetBulletRange<CgBallisticInstance>
-                       (pBVar16,(BgBallistics<CgBallisticInstance> *)pCVar15,ppVar20,peVar1,
-                        &local_100,param_6,param_8);
+    ballisticSystem = CgBallistics::GetSystem(localClientNum);
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+    fVar15 = BG_GetBulletRange<CgBallisticInstance>
+                       (weaponMap,(BgBallistics<CgBallisticInstance> *)ballisticSystem,ps,entState,
+                        &local_100,weapon,isAlternate);
   }
-  plVar10->ownerNum = (int)peVar1->number;
-  uVar4 = *(undefined8 *)(param_6->stickerIndices + 3);
-  uVar5 = *(undefined8 *)(param_6->weaponAttachments + 2);
-  uVar6 = *(undefined8 *)(param_6->weaponAttachments + 10);
-  *(undefined8 *)((longlong)&plVar10->u + 0xb8) = *(undefined8 *)param_6;
-  *(undefined8 *)((longlong)&plVar10->u + 0xc0) = uVar4;
-  *(undefined8 *)((longlong)&plVar10->u + 200) = uVar5;
-  *(undefined8 *)((longlong)&plVar10->u + 0xd0) = uVar6;
-  uVar4 = *(undefined8 *)(param_6->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((longlong)&plVar10->u + 0xd8) =
-       *(undefined8 *)(param_6->attachmentVariationIndices + 5);
-  *(undefined8 *)((longlong)&plVar10->u + 0xe0) = uVar4;
-  *(undefined8 *)((longlong)&plVar10->u + 0xe8) =
-       *(undefined8 *)(param_6->attachmentVariationIndices + 0x15);
-  *(undefined4 *)((longlong)&plVar10->u + 0xf0) = *(undefined4 *)&param_6->weaponCamo;
-  (plVar10->u).laser.isAlternate = param_8;
-  (plVar10->u).laser.laserRange = fVar21;
-  (plVar10->u).laser.isClientEmitter =
-       (int)peVar1->number == (pcVar9->predictedPlayerState).clientNum;
-  (plVar10->u).laser.isSecondaryLaser = param_14;
-  plVar10->addTime = pcVar9->time;
-  plVar10->endTime = 0x7fffffff;
-  *(float *)&(plVar10->pos).field_0xc = param_2->v[0];
-  *(float *)&(plVar10->pos).field_0x10 = param_2->v[1];
-  *(float *)&(plVar10->pos).field_0x14 = param_2->v[2];
-  *(float *)&(plVar10->pos).field_0x18 = param_3->v[0];
-  *(float *)&(plVar10->pos).field_0x1c = param_3->v[1];
-  *(float *)&(plVar10->pos).field_0x20 = param_3->v[2];
-  if ((((*(uint *)&(plVar10->pos).field_0xc & 0x7f800000) == 0x7f800000) ||
-      ((*(uint *)&(plVar10->pos).field_0x10 & 0x7f800000) == 0x7f800000)) ||
-     ((*(uint *)&(plVar10->pos).field_0x14 & 0x7f800000) == 0x7f800000)) {
+  plVar9->ownerNum = (int)entState->number;
+  uVar3 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar4 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar5 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  *(undefined8 *)((longlong)&plVar9->u + 0xb8) = *(undefined8 *)weapon;
+  *(undefined8 *)((longlong)&plVar9->u + 0xc0) = uVar3;
+  *(undefined8 *)((longlong)&plVar9->u + 200) = uVar4;
+  *(undefined8 *)((longlong)&plVar9->u + 0xd0) = uVar5;
+  uVar3 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((longlong)&plVar9->u + 0xd8) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((longlong)&plVar9->u + 0xe0) = uVar3;
+  *(undefined8 *)((longlong)&plVar9->u + 0xe8) =
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  *(undefined4 *)((longlong)&plVar9->u + 0xf0) = *(undefined4 *)&weapon->weaponCamo;
+  (plVar9->u).laser.isAlternate = isAlternate;
+  (plVar9->u).laser.laserRange = fVar15;
+  (plVar9->u).laser.isClientEmitter =
+       (int)entState->number == (pcVar8->predictedPlayerState).clientNum;
+  (plVar9->u).laser.isSecondaryLaser = isSecondaryLaser;
+  plVar9->addTime = pcVar8->time;
+  plVar9->endTime = 0x7fffffff;
+  *(float *)&(plVar9->pos).field_0xc = start->v[0];
+  *(float *)&(plVar9->pos).field_0x10 = start->v[1];
+  *(float *)&(plVar9->pos).field_0x14 = start->v[2];
+  *(float *)&(plVar9->pos).field_0x18 = end->v[0];
+  *(float *)&(plVar9->pos).field_0x1c = end->v[1];
+  *(float *)&(plVar9->pos).field_0x20 = end->v[2];
+  if ((((*(uint *)&(plVar9->pos).field_0xc & 0x7f800000) == 0x7f800000) ||
+      ((*(uint *)&(plVar9->pos).field_0x10 & 0x7f800000) == 0x7f800000)) ||
+     ((*(uint *)&(plVar9->pos).field_0x14 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x774,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( le->pos.trBase )[0] ) && !IS_NAN( ( le->pos.trBase )[1] ) && !IS_NAN( ( le->pos.trBase )[2] ) )"
                        ,"%s");
   }
-  if ((((*(uint *)&(plVar10->pos).field_0x18 & 0x7f800000) != 0x7f800000) &&
-      ((*(uint *)&(plVar10->pos).field_0x1c & 0x7f800000) != 0x7f800000)) &&
-     ((*(uint *)&(plVar10->pos).field_0x20 & 0x7f800000) != 0x7f800000)) {
-    (plVar10->u).laser.trackedEntNum = param_10;
-    (plVar10->u).laser.trackedEntTag = param_11;
-    (plVar10->u).laser.pBeamEffect = PVar8;
-    sVar19 = 0;
-    if (param_14) {
-      sVar19 = scr_const.tag_flash_2;
+  if ((((*(uint *)&(plVar9->pos).field_0x18 & 0x7f800000) != 0x7f800000) &&
+      ((*(uint *)&(plVar9->pos).field_0x1c & 0x7f800000) != 0x7f800000)) &&
+     ((*(uint *)&(plVar9->pos).field_0x20 & 0x7f800000) != 0x7f800000)) {
+    (plVar9->u).laser.trackedEntNum = trackedEntNum;
+    (plVar9->u).laser.trackedEntTag = trackedEntTag;
+    (plVar9->u).laser.pBeamEffect = PVar7;
+    sVar14 = 0;
+    if (isSecondaryLaser) {
+      sVar14 = scr_const.tag_flash_2;
     }
-    (plVar10->u).laser.attachedTag = sVar19;
-    *(float *)((longlong)&plVar10->u + 0x90) = param_12->v[0];
-    *(float *)((longlong)&plVar10->u + 0x94) = param_12->v[1];
-    *(float *)((longlong)&plVar10->u + 0x98) = param_12->v[2];
-    (plVar10->u).laser.ownerTag = param_5;
-    (plVar10->u).laser.aimSpreadAmount = param_13;
+    (plVar9->u).laser.attachedTag = sVar14;
+    *(float *)((longlong)&plVar9->u + 0x90) = tagOffset->v[0];
+    *(float *)((longlong)&plVar9->u + 0x94) = tagOffset->v[1];
+    *(float *)((longlong)&plVar9->u + 0x98) = tagOffset->v[2];
+    (plVar9->u).laser.ownerTag = ownerTag;
+    (plVar9->u).laser.aimSpreadAmount = aimSpreadAmount;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3789,8 +3813,8 @@ LAB_141cefb1c:
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
 void __cdecl
-CG_LaserBeamAdd(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,centity_t *param_4,
-               Weapon *param_5,bool param_6,bool param_7)
+CG_LaserBeamAdd(LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,centity_t *owner,
+               Weapon *weapon,bool isAlternate,bool isSecondaryLaser)
 
 {
   undefined1 auStackY_98 [32];
@@ -3801,8 +3825,8 @@ CG_LaserBeamAdd(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,centity
   local_28._4_8_ = 0;
   local_28.v[0] = 0.0;
   CG_LaserBeamAddCommon
-            (param_1,param_2,param_3,param_4,0,param_5,0,param_6,LE_BEAM_TRACER,0x7ff,0,&local_28,
-             0.0,param_7);
+            (localClientNum,start,end,owner,0,weapon,0,isAlternate,LE_BEAM_TRACER,0x7ff,0,&local_28,
+             0.0,isSecondaryLaser);
   return;
 }
 
@@ -3818,17 +3842,17 @@ CG_LaserBeamAdd(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,centity
 
 void __cdecl
 CG_TrackingLaserBeamAdd
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,centity_t *param_4,
-          Weapon *param_5,bool param_6,int param_7,int param_8,scr_string_t param_9,vec3_t *param_10
-          ,float param_11,bool param_12)
+          (LocalClientNum_t localClientNum,vec3_t *start,vec3_t *end,centity_t *owner,Weapon *weapon
+          ,bool isAlternate,int shotIndex,int trackedEntNum,scr_string_t autoTargetEntTag,
+          vec3_t *tagOffset,float aimSpreadAmount,bool isSecondaryLaser)
 
 {
-  leType_t lVar1;
+  leType_t type;
   
-  lVar1 = CG_GetLocalEntityTypeForTrackingBeamTracer(param_7);
+  type = CG_GetLocalEntityTypeForTrackingBeamTracer(shotIndex);
   CG_LaserBeamAddCommon
-            (param_1,param_2,param_3,param_4,0,param_5,0,param_6,lVar1,param_8,param_9,param_10,
-             param_11,param_12);
+            (localClientNum,start,end,owner,0,weapon,0,isAlternate,type,trackedEntNum,
+             autoTargetEntTag,tagOffset,aimSpreadAmount,isSecondaryLaser);
   return;
 }
 
@@ -3846,8 +3870,8 @@ CG_TrackingLaserBeamAdd
 
 void __cdecl
 CG_ScriptedLaserBeamAdd
-          (LocalClientNum_t param_1,centity_t *param_2,scr_string_t param_3,int param_4,int param_5,
-          scr_string_t param_6)
+          (LocalClientNum_t localClientNum,centity_t *owner,scr_string_t ownerTag,int fxId,
+          int trackedEntNum,scr_string_t trackedEntTag)
 
 {
   cpose_t *pcVar1;
@@ -3864,13 +3888,13 @@ CG_ScriptedLaserBeamAdd
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
   local_40.v[0] = 0.0;
   local_40._4_8_ = 0;
-  pcVar1 = CG_GetPoseExtended(param_1,(int)(param_2->nextState).number,0);
+  pcVar1 = CG_GetPoseExtended(localClientNum,(int)(owner->nextState).number,0);
   CG_GetPoseOrigin(pcVar1,&local_58);
-  pcVar1 = CG_GetPoseExtended(param_1,param_5,0);
+  pcVar1 = CG_GetPoseExtended(localClientNum,trackedEntNum,0);
   CG_GetPoseOrigin(pcVar1,&local_68);
   CG_LaserBeamAddCommon
-            (param_1,&local_58,&local_68,param_2,param_3,&NULL_WEAPON,param_4,false,LE_BEAM_SCRIPTED
-             ,param_5,param_6,&local_40,90.0,false);
+            (localClientNum,&local_58,&local_68,owner,ownerTag,&NULL_WEAPON,fxId,false,
+             LE_BEAM_SCRIPTED,trackedEntNum,trackedEntTag,&local_40,90.0,false);
   pvVar3 = &local_68;
   for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)pvVar3 = 0;
@@ -3917,9 +3941,9 @@ CG_ScriptedLaserBeamAdd
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-AddBeamCore(LocalClientNum_t param_1,centity_t *param_2,localEntity_s *param_3,vec3_t *param_4,
-           vec3_t *param_5,vec3_t *param_6,orientation_t *param_7,LaserDef *param_8,float param_9,
-           BezierCurve *param_10)
+AddBeamCore(LocalClientNum_t localClientNum,centity_t *cent,localEntity_s *le,vec3_t *start,
+           vec3_t *end,vec3_t *viewerPos,orientation_t *orient,LaserDef *laserDef,float laserRange,
+           BezierCurve *curve)
 
 {
   ParticleSystemHandle PVar1;
@@ -3969,16 +3993,16 @@ AddBeamCore(LocalClientNum_t param_1,centity_t *param_2,localEntity_s *param_3,v
   undefined1 auVar16 [64];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_248;
-  if (param_10 == (BezierCurve *)0x0) {
+  if (curve == (BezierCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x7a7,
                        ASSERT_TYPE_ASSERT,"(curve)","%s");
   }
   auVar18 = ZEXT464(0x3f800000);
   local_1a8.colors[0].v[3] = 1.0;
-  fVar20 = param_5->v[0] - param_4->v[0];
-  fVar21 = param_5->v[1] - param_4->v[1];
-  fVar22 = param_5->v[2] - param_4->v[2];
+  fVar20 = end->v[0] - start->v[0];
+  fVar21 = end->v[1] - start->v[1];
+  fVar22 = end->v[2] - start->v[2];
   fVar14 = SQRT(fVar21 * fVar21 + fVar20 * fVar20 + fVar22 * fVar22);
   auVar15 = ZEXT416((uint)fVar14);
   auVar16 = ZEXT1664(auVar15);
@@ -3989,62 +4013,64 @@ AddBeamCore(LocalClientNum_t param_1,centity_t *param_2,localEntity_s *param_3,v
   fVar21 = fVar21 * fVar9;
   fVar22 = fVar22 * fVar9;
   fVar9 = 0.0;
-  if (param_9 != 0.0) {
-    fVar9 = (fVar14 + param_8->endOffsetOther) / param_9;
+  if (laserRange != 0.0) {
+    fVar9 = (fVar14 + laserDef->endOffsetOther) / laserRange;
   }
-  fVar19 = param_6->v[0] - param_5->v[0];
-  fVar17 = param_6->v[1] - param_5->v[1];
-  fVar6 = param_6->v[2] - param_5->v[2];
-  fVar19 = SQRT(fVar17 * fVar17 + fVar19 * fVar19 + fVar6 * fVar6) * param_8->flarePct * 0.01 + 1.0;
+  fVar19 = viewerPos->v[0] - end->v[0];
+  fVar17 = viewerPos->v[1] - end->v[1];
+  fVar6 = viewerPos->v[2] - end->v[2];
+  fVar19 = SQRT(fVar17 * fVar17 + fVar19 * fVar19 + fVar6 * fVar6) * laserDef->flarePct * 0.01 + 1.0
+  ;
   if (fVar9 < 0.999) {
-    pPVar2 = (param_8->laserEndEffect).particleSystemDef;
+    pPVar2 = (laserDef->laserEndEffect).particleSystemDef;
     if (pPVar2 != (ParticleSystemDef *)0x0) {
       local_128.m128_u64[0] = (ulong64)pPVar2;
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
+      pcVar7 = CG_GetLocalClientGlobals(localClientNum);
       FX_PlayOrientedEffect
-                (param_1,(FXRegisteredDef *)local_128.m128_u64,pcVar7->time,param_5,&param_7->axis);
+                (localClientNum,(FXRegisteredDef *)local_128.m128_u64,pcVar7->time,end,&orient->axis
+                );
       fVar14 = auVar16._0_4_;
     }
     local_1a8.colors[0].v[3] = (float)auVar18._0_4_;
-    if (param_8->laserLight != false) {
-      fVar17 = param_8->laserLightBeginOffset;
-      fVar14 = fVar14 - param_8->laserLightEndOffset;
+    if (laserDef->laserLight != false) {
+      fVar17 = laserDef->laserLightBeginOffset;
+      fVar14 = fVar14 - laserDef->laserLightEndOffset;
       if (fVar14 - fVar17 < 4.0) {
         fVar17 = (fVar14 + fVar17) * 0.5;
         fVar14 = fVar17 + 2.0;
         fVar17 = fVar17 - 2.0;
       }
-      local_1d8.v[0] = fVar20 * fVar17 + param_4->v[0];
-      local_1d8.v[1] = fVar21 * fVar17 + param_4->v[1];
-      local_1cc = fVar20 * fVar14 + param_4->v[0];
-      local_1c8 = fVar21 * fVar14 + param_4->v[1];
-      local_1d8.v[2] = fVar22 * fVar17 + param_4->v[2];
-      local_1c4 = fVar22 * fVar14 + param_4->v[2];
-      local_1c0 = fVar19 * param_8->laserLightRadius;
-      local_1b8 = param_8->laserLightMaterial;
-      local_1bc = (((int)((param_8->laserLightColor).v[2] * 255.0 *
-                         (param_8->laserLightHdrColorScale).v[2]) & 0xffU | 0xffffff00) << 8 |
-                  (int)((param_8->laserLightColor).v[1] * 255.0 *
-                       (param_8->laserLightHdrColorScale).v[1]) & 0xffU) << 8 |
-                  (int)((param_8->laserLightColor).v[0] * 255.0 *
-                       (param_8->laserLightHdrColorScale).v[0]) & 0xffU;
+      local_1d8.v[0] = fVar20 * fVar17 + start->v[0];
+      local_1d8.v[1] = fVar21 * fVar17 + start->v[1];
+      local_1cc = fVar20 * fVar14 + start->v[0];
+      local_1c8 = fVar21 * fVar14 + start->v[1];
+      local_1d8.v[2] = fVar22 * fVar17 + start->v[2];
+      local_1c4 = fVar22 * fVar14 + start->v[2];
+      local_1c0 = fVar19 * laserDef->laserLightRadius;
+      local_1b8 = laserDef->laserLightMaterial;
+      local_1bc = (((int)((laserDef->laserLightColor).v[2] * 255.0 *
+                         (laserDef->laserLightHdrColorScale).v[2]) & 0xffU | 0xffffff00) << 8 |
+                  (int)((laserDef->laserLightColor).v[1] * 255.0 *
+                       (laserDef->laserLightHdrColorScale).v[1]) & 0xffU) << 8 |
+                  (int)((laserDef->laserLightColor).v[0] * 255.0 *
+                       (laserDef->laserLightHdrColorScale).v[0]) & 0xffU;
       FX_PostLight_Add((FxPostLight *)&local_1d8._s_1);
       local_1a8.colors[0].v[3] = (float)auVar18._0_4_;
     }
   }
-  if ((param_8->beamEffect).particleSystemDef == (ParticleSystemDef *)0x0) {
-    local_1a8.begin.v[0] = param_4->v[0];
-    local_1a8.begin.v[1] = param_4->v[1];
-    local_1a8.material = param_8->laserMaterial;
-    local_1a8.begin.v[2] = param_4->v[2];
-    local_1a8.end.v[0] = param_5->v[0];
-    local_1a8.end.v[1] = param_5->v[1];
-    local_1a8.end.v[2] = param_5->v[2];
-    local_1a8.colors[0].v[0] = (param_8->hdrColorScale).v[0] * (param_8->color).v[0];
-    local_1a8.colors[0].v[1] = (param_8->hdrColorScale).v[1] * (param_8->color).v[1];
-    local_1a8.colors[0].v[2] = (param_8->hdrColorScale).v[2] * (param_8->color).v[2];
+  if ((laserDef->beamEffect).particleSystemDef == (ParticleSystemDef *)0x0) {
+    local_1a8.begin.v[0] = start->v[0];
+    local_1a8.begin.v[1] = start->v[1];
+    local_1a8.material = laserDef->laserMaterial;
+    local_1a8.begin.v[2] = start->v[2];
+    local_1a8.end.v[0] = end->v[0];
+    local_1a8.end.v[1] = end->v[1];
+    local_1a8.end.v[2] = end->v[2];
+    local_1a8.colors[0].v[0] = (laserDef->hdrColorScale).v[0] * (laserDef->color).v[0];
+    local_1a8.colors[0].v[1] = (laserDef->hdrColorScale).v[1] * (laserDef->color).v[1];
+    local_1a8.colors[0].v[2] = (laserDef->hdrColorScale).v[2] * (laserDef->color).v[2];
     local_1a8.colors[1].v[3] = local_1a8.colors[0].v[3] - fVar9;
-    local_1a8.radius = param_8->radius;
+    local_1a8.radius = laserDef->radius;
     local_1a8.field9_0x78 = (FxBeam_u_120)(local_1a8.radius * fVar19);
     local_1a8.type = '\x01';
     local_1a8.depthHack = false;
@@ -4055,31 +4081,31 @@ AddBeamCore(LocalClientNum_t param_1,centity_t *param_2,localEntity_s *param_3,v
     FX_Beam_Add(&local_1a8);
   }
   else {
-    if ((param_3->u).laser.pBeamEffect == PARTICLE_SYSTEM_INVALID_HANDLE) {
+    if ((le->u).laser.pBeamEffect == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x7f2,
                          ASSERT_TYPE_ASSERT,"(le->u.laser.pBeamEffect)","%s");
     }
-    PVar1 = (param_3->u).laser.pBeamEffect;
+    PVar1 = (le->u).laser.pBeamEffect;
     pPVar8 = (ParticleSystem *)0x0;
-    if (g_particleSystemsGeneration[(int)param_1][PVar1 & 0xfff].__all32 == PVar1) {
+    if (g_particleSystemsGeneration[(int)localClientNum][PVar1 & 0xfff].__all32 == PVar1) {
       pPVar8 = (ParticleSystem *)(ulonglong)(PVar1 & 0xfff);
     }
     this = (ParticleSystem *)0x0;
-    if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][(longlong)pPVar8]) {
-      this = g_particleSystems[(int)param_1][(longlong)pPVar8];
+    if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][(longlong)pPVar8]) {
+      this = g_particleSystems[(int)localClientNum][(longlong)pPVar8];
     }
     if (this != (ParticleSystem *)0x0) {
       auVar13._4_8_ = local_128._4_8_;
-      auVar13._0_4_ = param_4->v[0];
+      auVar13._0_4_ = start->v[0];
       auVar13._12_4_ = 0;
-      auVar3 = vinsertps_avx(auVar13,ZEXT416((uint)param_4->v[1]),0x10);
-      local_f8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)param_4->v[2]),0x20);
+      auVar3 = vinsertps_avx(auVar13,ZEXT416((uint)start->v[1]),0x10);
+      local_f8 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)start->v[2]),0x20);
       auVar10._4_8_ = local_f8._4_8_;
-      auVar10._0_4_ = param_5->v[0];
+      auVar10._0_4_ = end->v[0];
       auVar10._12_4_ = 0;
-      auVar3 = vinsertps_avx(auVar10,ZEXT416((uint)param_5->v[1]),0x10);
-      local_108 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)param_5->v[2]),0x20);
+      auVar3 = vinsertps_avx(auVar10,ZEXT416((uint)end->v[1]),0x10);
+      local_108 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)end->v[2]),0x20);
                     /* WARNING: Store size is inaccurate */
       *(__m128 *)(this->m_systemTransform).w.v.m128_f32 = local_f8;
       auVar3._0_8_ = (this->m_systemTransform)._padding_;
@@ -4115,15 +4141,15 @@ AddBeamCore(LocalClientNum_t param_1,centity_t *param_2,localEntity_s *param_3,v
       (this->m_systemTransformTranspose).w.v.m128_u64[0] = uStack_1e8;
       (this->m_systemTransformTranspose).w.v.m128_u64[1] = uStack_1e0;
       auVar11._4_8_ = local_108._4_8_;
-      auVar11._0_4_ = (param_10->p1).v[0];
+      auVar11._0_4_ = (curve->p1).v[0];
       auVar11._12_4_ = 0;
-      auVar3 = vinsertps_avx(auVar11,ZEXT416((uint)(param_10->p1).v[1]),0x10);
-      local_118 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(param_10->p1).v[2]),0x20);
+      auVar3 = vinsertps_avx(auVar11,ZEXT416((uint)(curve->p1).v[1]),0x10);
+      local_118 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(curve->p1).v[2]),0x20);
       auVar12._4_8_ = local_118._4_8_;
-      auVar12._0_4_ = (param_10->p2).v[0];
+      auVar12._0_4_ = (curve->p2).v[0];
       auVar12._12_4_ = 0;
-      auVar3 = vinsertps_avx(auVar12,ZEXT416((uint)(param_10->p2).v[1]),0x10);
-      local_128 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(param_10->p2).v[2]),0x20);
+      auVar3 = vinsertps_avx(auVar12,ZEXT416((uint)(curve->p2).v[1]),0x10);
+      local_128 = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)(curve->p2).v[2]),0x20);
       ParticleSystem::SetBeamCurvePoints
                 (this,(float4 *)&local_f8,(float4 *)&local_108,(float4 *)&local_118,
                  (float4 *)&local_128);
@@ -4166,16 +4192,17 @@ AddBeamCore(LocalClientNum_t param_1,centity_t *param_2,localEntity_s *param_3,v
 
 bool __cdecl
 CG_LaserBeamDrawCurvedBeam
-          (LocalClientNum_t param_1,localEntity_s *param_2,vec3_t *param_3,int *param_4)
+          (LocalClientNum_t localClientNum,localEntity_s *le,vec3_t *outTargetPos,
+          int *outTargetEntNum)
 
 {
-  int iVar1;
-  bool bVar2;
-  int iVar3;
-  cg_t *pcVar4;
-  DObj *pDVar5;
-  cpose_t *pcVar6;
-  scr_string_t sVar7;
+  int handle;
+  bool bVar1;
+  int iVar2;
+  cg_t *pcVar3;
+  DObj *obj;
+  cpose_t *pose;
+  scr_string_t name;
   undefined1 auStackY_e8 [32];
   byte local_b8 [4];
   LocalClientNum_t local_b4;
@@ -4186,79 +4213,78 @@ CG_LaserBeamDrawCurvedBeam
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_b4 = param_1;
-  bVar2 = CG_LocalEntityTypeIsBeamTracer(param_2->leType);
-  if ((!bVar2) || (param_2->leType == LE_BEAM_TRACER)) {
+  local_b4 = localClientNum;
+  bVar1 = CG_LocalEntityTypeIsBeamTracer(le->leType);
+  if ((!bVar1) || (le->leType == LE_BEAM_TRACER)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x845,
                        ASSERT_TYPE_ASSERT,
                        "(CG_LocalEntityTypeIsBeamTracer( le->leType ) && ( le->leType != LE_BEAM_TRACER ))"
                        ,"%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (outTargetEntNum == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x846,
                        ASSERT_TYPE_ASSERT,"(outTargetEntNum)","%s");
   }
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  *param_4 = 0x7ff;
-  iVar1 = (param_2->u).laser.trackedEntNum;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  iVar3 = (pcVar4->predictedPlayerState).clientNum;
-  if (iVar1 == 0x7ff) {
+  *(undefined8 *)outTargetPos = 0;
+  outTargetPos->v[2] = 0.0;
+  *outTargetEntNum = 0x7ff;
+  handle = (le->u).laser.trackedEntNum;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  iVar2 = (pcVar3->predictedPlayerState).clientNum;
+  if (handle == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x851,
                        ASSERT_TYPE_ASSERT,"(trackedEntNum != ENTITYNUM_NONE)","%s");
   }
-  pDVar5 = Com_GetClientDObj(iVar1,param_1);
-  if (((iVar3 == iVar1) && (bVar2 = CG_View_IsKillCamView(local_b4), !bVar2)) &&
-     (pcVar4->m_weaponHand != (WeaponHand *)0x0)) {
-    pDVar5 = pcVar4->m_weaponHand[0].viewModelDObj;
+  obj = Com_GetClientDObj(handle,localClientNum);
+  if (((iVar2 == handle) && (bVar1 = CG_View_IsKillCamView(local_b4), !bVar1)) &&
+     (pcVar3->m_weaponHand != (WeaponHand *)0x0)) {
+    obj = pcVar3->m_weaponHand[0].viewModelDObj;
   }
-  if (pDVar5 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
 LAB_141cf1ca0:
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
-    if (iVar3 == iVar1) {
+    if (iVar2 == handle) {
       local_a8.v[2] = 0.0;
       local_a8.v[0] = 0.0;
       local_a8.v[1] = 0.0;
-      sVar7 = scr_const.tag_torso;
+      name = scr_const.tag_torso;
     }
     else {
-      local_a8.v[0] = *(float *)((longlong)&param_2->u + 0x90);
-      local_a8.v[1] = *(float *)((longlong)&param_2->u + 0x94);
-      local_a8.v[2] = *(float *)((longlong)&param_2->u + 0x98);
-      sVar7 = (param_2->u).laser.trackedEntTag;
+      local_a8.v[0] = *(float *)((longlong)&le->u + 0x90);
+      local_a8.v[1] = *(float *)((longlong)&le->u + 0x94);
+      local_a8.v[2] = *(float *)((longlong)&le->u + 0x98);
+      name = (le->u).laser.trackedEntTag;
     }
     local_b8[0] = 0xfe;
-    bVar2 = true;
-    iVar3 = DObjGetBoneIndexInternal(pDVar5,sVar7,local_b8,local_b0);
-    if (iVar3 == 0) {
+    bVar1 = true;
+    iVar2 = DObjGetBoneIndexInternal(obj,name,local_b8,local_b0);
+    if (iVar2 == 0) {
       local_b8[0] = 0xfe;
-      bVar2 = false;
-      iVar3 = DObjGetBoneIndexInternal(pDVar5,scr_const.tag_origin,local_b8,local_b0);
-      if (iVar3 == 0) goto LAB_141cf1ca0;
+      bVar1 = false;
+      iVar2 = DObjGetBoneIndexInternal(obj,scr_const.tag_origin,local_b8,local_b0);
+      if (iVar2 == 0) goto LAB_141cf1ca0;
     }
-    pcVar6 = CG_GetPose(local_b4,iVar1);
+    pose = CG_GetPose(local_b4,handle);
     CG_DObjGetWorldBoneMatrix
-              (pcVar6,pDVar5,(uint)local_b8[0],(tmat33_t<vec3_t> *)local_88,
-               (vec3_t *)(local_88 + 0x24));
-    if (bVar2) {
+              (pose,obj,(uint)local_b8[0],(tmat33_t<vec3_t> *)local_88,(vec3_t *)(local_88 + 0x24));
+    if (bVar1) {
       MatrixTransformVector43(&local_a8,(tmat43_t<vec3_t> *)local_88,&local_98);
       local_88._44_4_ = local_98.v[2];
       local_88._40_4_ = local_98.v[1];
       local_88._36_4_ = local_98.v[0];
     }
-    *param_4 = iVar1;
-    bVar2 = true;
-    param_3->v[0] = (float)local_88._36_4_;
-    param_3->v[1] = (float)local_88._40_4_;
-    param_3->v[2] = (float)local_88._44_4_;
+    *outTargetEntNum = handle;
+    bVar1 = true;
+    outTargetPos->v[0] = (float)local_88._36_4_;
+    outTargetPos->v[1] = (float)local_88._40_4_;
+    outTargetPos->v[2] = (float)local_88._44_4_;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -4292,8 +4318,7 @@ LAB_141cf1ca0:
 
 bool __cdecl
 CG_LaserBeamIsWeaponValid
-          (LocalClientNum_t param_1,localEntity_s *param_2,playerState_s *param_3,centity_t *param_4
-          )
+          (LocalClientNum_t localClientNum,localEntity_s *le,playerState_s *ps,centity_t *cent)
 
 {
   bool bVar1;
@@ -4301,26 +4326,27 @@ CG_LaserBeamIsWeaponValid
   cg_t *pcVar3;
   Weapon *_Buf1;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if ((param_3 == (playerState_s *)0x0) || (pcVar3->renderingThirdPerson != 0)) {
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if ((ps == (playerState_s *)0x0) || (pcVar3->renderingThirdPerson != 0)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
   if (bVar1) {
-    _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],param_3);
+    _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps);
   }
   else {
     _Buf1 = BG_GetWeaponForEntity
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],&param_4->nextState);
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],&cent->nextState
+                      );
   }
-  iVar2 = memcmp(_Buf1,(void *)((longlong)&param_2->u + 0xb8),0x3c);
+  iVar2 = memcmp(_Buf1,(void *)((longlong)&le->u + 0xb8),0x3c);
   return iVar2 == 0;
 }
 
@@ -4348,51 +4374,51 @@ CG_LaserBeamIsWeaponValid
 /* WARNING: Enum "leType_t": Some values do not have unique names */
 
 bool __cdecl
-CG_GetBeamOrient(LocalClientNum_t param_1,localEntity_s *param_2,int param_3,DObj *param_4,
-                cpose_t *param_5,orientation_t *param_6)
+CG_GetBeamOrient(LocalClientNum_t localClientNum,localEntity_s *le,int entNum,DObj *obj,
+                cpose_t *pose,orientation_t *outOrient)
 
 {
-  scr_string_t sVar1;
-  orientation_t *poVar2;
-  bool bVar3;
-  int iVar4;
+  scr_string_t name;
+  orientation_t *outOrigin;
+  bool bVar1;
+  int iVar2;
   byte local_res18 [16];
   
-  poVar2 = param_6;
-  if (param_2 == (localEntity_s *)0x0) {
+  outOrigin = outOrient;
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x887,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (0x7ff < (uint)param_3) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x888,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x889,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_5 != (cpose_t *)0x0) {
-    if (param_6 == (orientation_t *)0x0) {
+  if (pose != (cpose_t *)0x0) {
+    if (outOrient == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x88b,
                          ASSERT_TYPE_ASSERT,"(outOrient)","%s");
     }
-    sVar1 = (param_2->u).laser.attachedTag;
-    if (sVar1 == 0) {
-      local_res18[0] = (param_2->u).laser.cache.tagLaserIndex;
+    name = (le->u).laser.attachedTag;
+    if (name == 0) {
+      local_res18[0] = (le->u).laser.cache.tagLaserIndex;
       if (((0xfd < local_res18[0]) &&
-          (local_res18[0] = (param_2->u).laser.cache.tagFlashIndex, 0xfd < local_res18[0])) &&
-         (iVar4 = DObjGetBoneIndexInternal(param_4,scr_const.tag_laser,local_res18,(int *)&param_6),
-         iVar4 == 0)) {
+          (local_res18[0] = (le->u).laser.cache.tagFlashIndex, 0xfd < local_res18[0])) &&
+         (iVar2 = DObjGetBoneIndexInternal(obj,scr_const.tag_laser,local_res18,(int *)&outOrient),
+         iVar2 == 0)) {
         local_res18[0] = 0xfe;
-        iVar4 = DObjGetBoneIndexInternal(param_4,scr_const.tag_flash,local_res18,(int *)&param_6);
-        if (iVar4 == 0) {
-          bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_laserDebug,"laserDebug");
-          if (!bVar3) {
+        iVar2 = DObjGetBoneIndexInternal(obj,scr_const.tag_flash,local_res18,(int *)&outOrient);
+        if (iVar2 == 0) {
+          bVar1 = Dvar_GetBool_Internal_DebugName(DVARBOOL_laserDebug,"laserDebug");
+          if (!bVar1) {
             return false;
           }
           Com_PrintWarning(0xe,
@@ -4403,12 +4429,12 @@ CG_GetBeamOrient(LocalClientNum_t param_1,localEntity_s *param_2,int param_3,DOb
     }
     else {
       local_res18[0] = 0xfe;
-      iVar4 = DObjGetBoneIndexInternal(param_4,sVar1,local_res18,(int *)&param_6);
-      if (iVar4 == 0) {
+      iVar2 = DObjGetBoneIndexInternal(obj,name,local_res18,(int *)&outOrient);
+      if (iVar2 == 0) {
         return false;
       }
     }
-    CG_DObjGetWorldBoneMatrix(param_5,param_4,(uint)local_res18[0],&poVar2->axis,&poVar2->origin);
+    CG_DObjGetWorldBoneMatrix(pose,obj,(uint)local_res18[0],&outOrigin->axis,&outOrigin->origin);
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -4436,24 +4462,20 @@ CG_GetBeamOrient(LocalClientNum_t param_1,localEntity_s *param_2,int param_3,DOb
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 bool __cdecl
-CG_LaserBeamCurveTargetIsOnTheLeft
-          (localEntity_s *param_1,BezierCurve *param_2,orientation_t *param_3)
+CG_LaserBeamCurveTargetIsOnTheLeft(localEntity_s *le,BezierCurve *curve,orientation_t *orient)
 
 {
-  if (param_1 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x8b9,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if ((param_1->u).laser.trackedEntNum == 0x7ff) {
+  if ((le->u).laser.trackedEntNum == 0x7ff) {
     return true;
   }
-  return 0.0 <= ((param_2->p3).v[1] - (param_2->p0).v[1]) *
-                *(float *)((longlong)&param_3->axis + 0x10) +
-                ((param_2->p3).v[0] - (param_2->p0).v[0]) *
-                *(float *)((longlong)&param_3->axis + 0xc) +
-                ((param_2->p3).v[2] - (param_2->p0).v[2]) *
-                *(float *)((longlong)&param_3->axis + 0x14);
+  return 0.0 <= ((curve->p3).v[1] - (curve->p0).v[1]) * *(float *)((longlong)&orient->axis + 0x10) +
+                ((curve->p3).v[0] - (curve->p0).v[0]) * *(float *)((longlong)&orient->axis + 0xc) +
+                ((curve->p3).v[2] - (curve->p0).v[2]) * *(float *)((longlong)&orient->axis + 0x14);
 }
 
 
@@ -4461,7 +4483,7 @@ CG_LaserBeamCurveTargetIsOnTheLeft
 
 void __cdecl
 CG_LaserBeamCurveInterpolate
-          (BezierCurve *param_1,BezierCurve *param_2,float param_3,BezierCurve *param_4)
+          (BezierCurve *baseCurve,BezierCurve *targetCurve,float interpRate,BezierCurve *outCurve)
 
 {
   float fVar1;
@@ -4483,37 +4505,39 @@ CG_LaserBeamCurveInterpolate
   float fVar17;
   float fVar18;
   
-  fVar13 = (param_1->p1).v[0] - (param_1->p0).v[0];
-  fVar1 = (param_2->p0).v[0];
-  fVar2 = (param_2->p0).v[1];
-  fVar3 = (param_2->p1).v[1];
-  fVar4 = (param_2->p0).v[2];
-  fVar5 = (param_2->p1).v[0];
-  fVar6 = (param_2->p1).v[2];
-  fVar14 = (param_1->p1).v[1] - (param_1->p0).v[1];
-  fVar15 = (param_1->p1).v[2] - (param_1->p0).v[2];
-  fVar16 = (param_1->p2).v[0] - (param_1->p3).v[0];
-  fVar7 = (param_2->p2).v[0];
-  fVar8 = (param_2->p3).v[0];
-  fVar9 = (param_2->p2).v[1];
-  fVar10 = (param_2->p3).v[1];
-  fVar11 = (param_2->p3).v[2];
-  fVar17 = (param_1->p2).v[1] - (param_1->p3).v[1];
-  fVar18 = (param_1->p2).v[2] - (param_1->p3).v[2];
-  fVar12 = (param_2->p2).v[2];
-  (param_4->p0).v[0] = fVar1;
-  (param_4->p0).v[1] = (param_2->p0).v[1];
-  (param_4->p0).v[2] = (param_2->p0).v[2];
-  (param_4->p1).v[0] = ((fVar5 - fVar1) - fVar13) * param_3 + fVar13 + fVar1;
-  (param_4->p1).v[1] = ((fVar3 - fVar2) - fVar14) * param_3 + fVar14 + (param_4->p0).v[1];
-  (param_4->p1).v[2] = ((fVar6 - fVar4) - fVar15) * param_3 + fVar15 + (param_4->p0).v[2];
-  fVar1 = ((param_2->p3).v[0] - (param_1->p3).v[0]) * param_3 + (param_1->p3).v[0];
-  (param_4->p3).v[0] = fVar1;
-  (param_4->p3).v[1] = ((param_2->p3).v[1] - (param_1->p3).v[1]) * param_3 + (param_1->p3).v[1];
-  (param_4->p3).v[2] = ((param_2->p3).v[2] - (param_1->p3).v[2]) * param_3 + (param_1->p3).v[2];
-  (param_4->p2).v[0] = ((fVar7 - fVar8) - fVar16) * param_3 + fVar16 + fVar1;
-  (param_4->p2).v[1] = ((fVar9 - fVar10) - fVar17) * param_3 + fVar17 + (param_4->p3).v[1];
-  (param_4->p2).v[2] = ((fVar12 - fVar11) - fVar18) * param_3 + fVar18 + (param_4->p3).v[2];
+  fVar13 = (baseCurve->p1).v[0] - (baseCurve->p0).v[0];
+  fVar1 = (targetCurve->p0).v[0];
+  fVar2 = (targetCurve->p0).v[1];
+  fVar3 = (targetCurve->p1).v[1];
+  fVar4 = (targetCurve->p0).v[2];
+  fVar5 = (targetCurve->p1).v[0];
+  fVar6 = (targetCurve->p1).v[2];
+  fVar14 = (baseCurve->p1).v[1] - (baseCurve->p0).v[1];
+  fVar15 = (baseCurve->p1).v[2] - (baseCurve->p0).v[2];
+  fVar16 = (baseCurve->p2).v[0] - (baseCurve->p3).v[0];
+  fVar7 = (targetCurve->p2).v[0];
+  fVar8 = (targetCurve->p3).v[0];
+  fVar9 = (targetCurve->p2).v[1];
+  fVar10 = (targetCurve->p3).v[1];
+  fVar11 = (targetCurve->p3).v[2];
+  fVar17 = (baseCurve->p2).v[1] - (baseCurve->p3).v[1];
+  fVar18 = (baseCurve->p2).v[2] - (baseCurve->p3).v[2];
+  fVar12 = (targetCurve->p2).v[2];
+  (outCurve->p0).v[0] = fVar1;
+  (outCurve->p0).v[1] = (targetCurve->p0).v[1];
+  (outCurve->p0).v[2] = (targetCurve->p0).v[2];
+  (outCurve->p1).v[0] = ((fVar5 - fVar1) - fVar13) * interpRate + fVar13 + fVar1;
+  (outCurve->p1).v[1] = ((fVar3 - fVar2) - fVar14) * interpRate + fVar14 + (outCurve->p0).v[1];
+  (outCurve->p1).v[2] = ((fVar6 - fVar4) - fVar15) * interpRate + fVar15 + (outCurve->p0).v[2];
+  fVar1 = ((targetCurve->p3).v[0] - (baseCurve->p3).v[0]) * interpRate + (baseCurve->p3).v[0];
+  (outCurve->p3).v[0] = fVar1;
+  (outCurve->p3).v[1] =
+       ((targetCurve->p3).v[1] - (baseCurve->p3).v[1]) * interpRate + (baseCurve->p3).v[1];
+  (outCurve->p3).v[2] =
+       ((targetCurve->p3).v[2] - (baseCurve->p3).v[2]) * interpRate + (baseCurve->p3).v[2];
+  (outCurve->p2).v[0] = ((fVar7 - fVar8) - fVar16) * interpRate + fVar16 + fVar1;
+  (outCurve->p2).v[1] = ((fVar9 - fVar10) - fVar17) * interpRate + fVar17 + (outCurve->p3).v[1];
+  (outCurve->p2).v[2] = ((fVar12 - fVar11) - fVar18) * interpRate + fVar18 + (outCurve->p3).v[2];
   return;
 }
 
@@ -4555,38 +4579,38 @@ CG_LaserBeamCurveInterpolate
 
 void __cdecl
 CG_LaserBeamCurveUpdate
-          (LocalClientNum_t param_1,localEntity_s *param_2,orientation_t *param_3,float param_4,
-          vec3_t *param_5,int param_6,int param_7,BezierCurve *param_8)
+          (LocalClientNum_t localClientNum,localEntity_s *le,orientation_t *orient,float laserRange,
+          vec3_t *intendedBeamEnd,int attackerEntNum,int targetEntNum,BezierCurve *outActualCurve)
 
 {
-  int iVar1;
-  undefined1 auVar2 [16];
-  float fVar3;
+  int shooterEntNum;
+  undefined1 auVar1 [16];
+  float fVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
+  dvar_t *pdVar9;
   dvar_t *pdVar10;
-  dvar_t *pdVar11;
+  bool bVar11;
   bool bVar12;
-  bool bVar13;
-  cg_t *pcVar14;
-  CgHandler *pCVar15;
-  Physics_WorldId PVar16;
-  SplineTracerCurveType SVar17;
-  scr_string_t sVar18;
-  scr_string_t sVar19;
-  scr_string_t sVar20;
-  int iVar21;
-  int iVar22;
+  cg_t *pcVar13;
+  CgHandler *pCVar14;
+  Physics_WorldId worldId;
+  SplineTracerCurveType curveType;
+  scr_string_t sVar15;
+  scr_string_t sVar16;
+  scr_string_t sVar17;
+  int iVar18;
+  int iVar19;
+  float fVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
   float fVar23;
+  float min;
   float fVar24;
-  undefined1 auVar25 [64];
-  float fVar26;
-  float fVar27;
-  float fVar28;
   undefined1 auStackY_198 [32];
   bool local_138;
   SplineTracerCurveType local_134;
@@ -4609,46 +4633,46 @@ CG_LaserBeamCurveUpdate
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x920,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (param_3 == (orientation_t *)0x0) {
+  if (orient == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x921,
                        ASSERT_TYPE_ASSERT,"(orient)","%s");
   }
-  if (param_8 == (BezierCurve *)0x0) {
+  if (outActualCurve == (BezierCurve *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x922,
                        ASSERT_TYPE_ASSERT,"(outActualCurve)","%s");
   }
-  pcVar14 = CG_GetLocalClientGlobals(param_1);
-  iVar21 = (pcVar14->predictedPlayerState).clientNum;
-  iVar22 = pcVar14->time;
-  if (param_6 == iVar21) {
-    iVar22 = iVar22 - (pcVar14->predictedPlayerState).deltaTime;
+  pcVar13 = CG_GetLocalClientGlobals(localClientNum);
+  iVar18 = (pcVar13->predictedPlayerState).clientNum;
+  iVar19 = pcVar13->time;
+  if (attackerEntNum == iVar18) {
+    iVar19 = iVar19 - (pcVar13->predictedPlayerState).deltaTime;
   }
   local_134 = AUTO;
   local_138 = false;
   BezierCurve::BezierCurve((BezierCurve *)&local_100._s_1);
-  fVar26 = (param_2->u).laser.aimSpreadAmount;
-  pCVar15 = CgHandler::getHandler(param_1);
-  fVar27 = 0.0;
-  bVar12 = BG_SplineTracer_FindPath
-                     ((BgHandler *)pCVar15,param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,param_6,
-                      param_7,param_3,param_5,fVar26,true,AUTO,false,0.0,
+  fVar23 = (le->u).laser.aimSpreadAmount;
+  pCVar14 = CgHandler::getHandler(localClientNum);
+  min = 0.0;
+  bVar11 = BG_SplineTracer_FindPath
+                     ((BgHandler *)pCVar14,localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
+                      attackerEntNum,targetEntNum,orient,intendedBeamEnd,fVar23,true,AUTO,false,0.0,
                       (BezierCurve *)&local_100._s_1);
-  pdVar10 = DCONST_DVARFLT_splinetracer_noCollisionPathSearchMaxAngularVelocity;
-  fVar28 = 0.001;
-  fVar26 = (float)pcVar14->frametime * 0.001;
-  if (((param_6 != iVar21) || (fVar26 <= 0.001)) ||
-     (fVar23 = *(float *)((longlong)&param_2->u + 0x88), fVar23 == 3.4028235e+38)) {
-    fVar26 = 0.0;
+  pdVar9 = DCONST_DVARFLT_splinetracer_noCollisionPathSearchMaxAngularVelocity;
+  fVar24 = 0.001;
+  fVar23 = (float)pcVar13->frametime * 0.001;
+  if (((attackerEntNum != iVar18) || (fVar23 <= 0.001)) ||
+     (fVar20 = *(float *)((longlong)&le->u + 0x88), fVar20 == 3.4028235e+38)) {
+    fVar23 = 0.0;
   }
   else {
-    fVar26 = ABS((pcVar14->predictedPlayerState).viewangles.v[1] - fVar23) / fVar26;
+    fVar23 = ABS((pcVar13->predictedPlayerState).viewangles.v[1] - fVar20) / fVar23;
   }
   if (DCONST_DVARFLT_splinetracer_noCollisionPathSearchMaxAngularVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4657,38 +4681,38 @@ CG_LaserBeamCurveUpdate
   }
   Dvar_CheckFrontendServerThread
             (DCONST_DVARFLT_splinetracer_noCollisionPathSearchMaxAngularVelocity);
-  if (((param_6 == iVar21) && (bVar12)) && (fVar26 < (pdVar10->current).value)) {
-    iVar21 = param_2->ownerNum;
-    pCVar15 = CgHandler::getHandler(param_1);
-    PVar16 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-    bVar12 = BG_SplineTracer_HasCollisionOnPath
-                       ((BgHandler *)pCVar15,PVar16,iVar21,param_7,true,
+  if (((attackerEntNum == iVar18) && (bVar11)) && (fVar23 < (pdVar9->current).value)) {
+    iVar18 = le->ownerNum;
+    pCVar14 = CgHandler::getHandler(localClientNum);
+    worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+    bVar11 = BG_SplineTracer_HasCollisionOnPath
+                       ((BgHandler *)pCVar14,worldId,iVar18,targetEntNum,true,
                         (BezierCurve *)&local_100._s_1,&local_110);
-    if (bVar12) {
-      fVar23 = (param_3->origin).v[0] - local_110.v[0];
-      fVar24 = (param_3->origin).v[1] - local_110.v[1];
-      fVar3 = (param_3->origin).v[2] - local_110.v[2];
-      fVar23 = BG_SplineTracer_CalculateExtremeCurveMultiplier
-                         (SQRT(fVar24 * fVar24 + fVar23 * fVar23 + fVar3 * fVar3));
+    if (bVar11) {
+      fVar20 = (orient->origin).v[0] - local_110.v[0];
+      fVar21 = (orient->origin).v[1] - local_110.v[1];
+      fVar2 = (orient->origin).v[2] - local_110.v[2];
+      fVar20 = BG_SplineTracer_CalculateExtremeCurveMultiplier
+                         (SQRT(fVar21 * fVar21 + fVar20 * fVar20 + fVar2 * fVar2));
       BezierCurve::BezierCurve((BezierCurve *)&local_d0._s_1);
-      bVar12 = false;
-      iVar21 = 0;
+      bVar11 = false;
+      iVar18 = 0;
       do {
-        if (bVar12) break;
-        SVar17 = CURVE_UP;
+        if (bVar11) break;
+        curveType = CURVE_UP;
         do {
-          fVar24 = (param_2->u).laser.aimSpreadAmount;
-          pCVar15 = CgHandler::getHandler(param_1);
+          fVar21 = (le->u).laser.aimSpreadAmount;
+          pCVar14 = CgHandler::getHandler(localClientNum);
           BG_SplineTracer_FindPath
-                    ((BgHandler *)pCVar15,PVar16,param_6,param_7,param_3,param_5,fVar24,true,SVar17,
-                     0 < iVar21,fVar23,(BezierCurve *)&local_d0._s_1);
-          iVar1 = param_2->ownerNum;
-          pCVar15 = CgHandler::getHandler(param_1);
-          PVar16 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-          bVar13 = BG_SplineTracer_HasCollisionOnPath
-                             ((BgHandler *)pCVar15,PVar16,iVar1,param_7,false,
+                    ((BgHandler *)pCVar14,worldId,attackerEntNum,targetEntNum,orient,intendedBeamEnd
+                     ,fVar21,true,curveType,0 < iVar18,fVar20,(BezierCurve *)&local_d0._s_1);
+          shooterEntNum = le->ownerNum;
+          pCVar14 = CgHandler::getHandler(localClientNum);
+          worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+          bVar12 = BG_SplineTracer_HasCollisionOnPath
+                             ((BgHandler *)pCVar14,worldId,shooterEntNum,targetEntNum,false,
                               (BezierCurve *)&local_d0._s_1,&local_110);
-          if (!bVar13) {
+          if (!bVar12) {
             local_100.v[0] = local_d0.v[0];
             local_100.v[1] = local_d0.v[1];
             local_100.v[2] = local_d0.v[2];
@@ -4698,85 +4722,85 @@ CG_LaserBeamCurveUpdate
             uStack_e8 = uStack_b8;
             uStack_e4 = uStack_b4;
             _local_e0 = local_b0;
-            bVar12 = true;
-            local_138 = 0 < iVar21;
-            local_134 = SVar17;
+            bVar11 = true;
+            local_138 = 0 < iVar18;
+            local_134 = curveType;
             break;
           }
-          SVar17 = SVar17 + AUTO;
-        } while ((int)SVar17 < 6);
-        iVar21 = iVar21 + 1;
-      } while (iVar21 < 2);
+          curveType = curveType + AUTO;
+        } while ((int)curveType < 6);
+        iVar18 = iVar18 + 1;
+      } while (iVar18 < 2);
     }
   }
-  auVar2 = _local_e0;
-  if (param_3 == (orientation_t *)0x0) {
+  auVar1 = _local_e0;
+  if (orient == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x8f6,
                        ASSERT_TYPE_ASSERT,"(orient)","%s");
   }
-  sVar20 = 0;
-  if (100 < iVar22 - *(int *)((longlong)&param_2->u + 0x84)) {
-    *(int *)((longlong)&param_2->u + 0x18) = iVar22;
-    *(undefined8 *)((longlong)&param_2->u + 0x7c) = 0x7ff;
-    (param_2->u).laser.cache.lastTimeTargetWasToTheLeft = false;
-    *(undefined4 *)((longlong)&param_2->u + 0x10) = 0;
-    (param_2->u).laser.cache.lastCurveWasExtreme = false;
-    *(undefined4 *)((longlong)&param_2->u + 0x88) = 0x7f7fffff;
-    if ((param_2->u).laser.trackedEntNum == 0x7ff) {
-      *(ulonglong *)((longlong)&(param_2->u).tracer.ballistics.startPos + 8) =
+  sVar17 = 0;
+  if (100 < iVar19 - *(int *)((longlong)&le->u + 0x84)) {
+    *(int *)((longlong)&le->u + 0x18) = iVar19;
+    *(undefined8 *)((longlong)&le->u + 0x7c) = 0x7ff;
+    (le->u).laser.cache.lastTimeTargetWasToTheLeft = false;
+    *(undefined4 *)((longlong)&le->u + 0x10) = 0;
+    (le->u).laser.cache.lastCurveWasExtreme = false;
+    *(undefined4 *)((longlong)&le->u + 0x88) = 0x7f7fffff;
+    if ((le->u).laser.trackedEntNum == 0x7ff) {
+      *(ulonglong *)((longlong)&(le->u).tracer.ballistics.startPos + 8) =
            CONCAT44(local_100.v[1],local_100.v[0]);
-      *(ulonglong *)((longlong)&(param_2->u).tracer.ballistics.simStartPos + 4) =
+      *(ulonglong *)((longlong)&(le->u).tracer.ballistics.simStartPos + 4) =
            CONCAT44(uStack_f4,local_100.v[2]);
-      *(ulonglong *)&(param_2->u).tracer.ballistics.simFinishPos = CONCAT44(uStack_ec,uStack_f0);
-      *(ulonglong *)((longlong)&(param_2->u).tracer.ballistics.simFinishPos + 8) =
+      *(ulonglong *)&(le->u).tracer.ballistics.simFinishPos = CONCAT44(uStack_ec,uStack_f0);
+      *(ulonglong *)((longlong)&(le->u).tracer.ballistics.simFinishPos + 8) =
            CONCAT44(uStack_e4,uStack_e8);
-      *(undefined1 (*) [8])((longlong)&(param_2->u).tracer.ballistics.lastDir + 4) = local_e0;
-      *(float *)((longlong)&param_2->u + 0x44) = (float)uStack_d8;
-      *(float *)((longlong)&param_2->u + 0x48) = uStack_d8._4_4_;
+      *(undefined1 (*) [8])((longlong)&(le->u).tracer.ballistics.lastDir + 4) = local_e0;
+      *(float *)((longlong)&le->u + 0x44) = (float)uStack_d8;
+      *(float *)((longlong)&le->u + 0x48) = uStack_d8._4_4_;
     }
     else {
-      *(float *)((longlong)&param_2->u + 0x1c) = local_100.v[0];
-      *(float *)((longlong)&param_2->u + 0x20) = local_100.v[1];
-      *(float *)((longlong)&param_2->u + 0x24) = local_100.v[2];
-      *(float *)((longlong)&param_2->u + 0x28) = local_100.v[0];
-      *(float *)((longlong)&param_2->u + 0x2c) = local_100.v[1];
-      *(float *)((longlong)&param_2->u + 0x30) = local_100.v[2];
-      fVar23 = param_4 * *(float *)&param_3->axis + local_100.v[0];
-      *(float *)((longlong)&param_2->u + 0x40) = fVar23;
-      *(float *)((longlong)&param_2->u + 0x44) =
-           param_4 * *(float *)((longlong)&param_3->axis + 4) + local_100.v[1];
-      *(float *)((longlong)&param_2->u + 0x48) =
-           param_4 * *(float *)((longlong)&param_3->axis + 8) + local_100.v[2];
-      *(float *)((longlong)&param_2->u + 0x34) = fVar23;
-      *(undefined4 *)((longlong)&param_2->u + 0x38) = *(undefined4 *)((longlong)&param_2->u + 0x44);
-      *(undefined4 *)((longlong)&param_2->u + 0x3c) = *(undefined4 *)((longlong)&param_2->u + 0x48);
+      *(float *)((longlong)&le->u + 0x1c) = local_100.v[0];
+      *(float *)((longlong)&le->u + 0x20) = local_100.v[1];
+      *(float *)((longlong)&le->u + 0x24) = local_100.v[2];
+      *(float *)((longlong)&le->u + 0x28) = local_100.v[0];
+      *(float *)((longlong)&le->u + 0x2c) = local_100.v[1];
+      *(float *)((longlong)&le->u + 0x30) = local_100.v[2];
+      fVar20 = laserRange * *(float *)&orient->axis + local_100.v[0];
+      *(float *)((longlong)&le->u + 0x40) = fVar20;
+      *(float *)((longlong)&le->u + 0x44) =
+           laserRange * *(float *)((longlong)&orient->axis + 4) + local_100.v[1];
+      *(float *)((longlong)&le->u + 0x48) =
+           laserRange * *(float *)((longlong)&orient->axis + 8) + local_100.v[2];
+      *(float *)((longlong)&le->u + 0x34) = fVar20;
+      *(undefined4 *)((longlong)&le->u + 0x38) = *(undefined4 *)((longlong)&le->u + 0x44);
+      *(undefined4 *)((longlong)&le->u + 0x3c) = *(undefined4 *)((longlong)&le->u + 0x48);
     }
-    uVar6 = *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.startPos + 8);
-    uVar7 = *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.simStartPos + 4);
-    uVar8 = *(undefined8 *)&(param_2->u).tracer.ballistics.simFinishPos;
-    uVar9 = *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.simFinishPos + 8);
-    uVar4 = *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.lastDir + 4);
-    uVar5 = *(undefined8 *)&(param_2->u).tracer.ballistics.simStartTime;
-    *(int *)((longlong)&param_2->u + 0x4c) = (int)uVar6;
-    *(int *)((longlong)&param_2->u + 0x50) = (int)((ulonglong)uVar6 >> 0x20);
-    *(undefined8 *)&(param_2->u).tracer.ballistics.isBallistic = uVar7;
-    *(undefined8 *)((longlong)&(param_2->u).tracer.particleSystemDef + 4) = uVar8;
-    *(undefined8 *)((longlong)&(param_2->u).tracer.material + 4) = uVar9;
-    *(undefined8 *)((longlong)&param_2->u + 0x6c) = uVar4;
-    *(undefined8 *)((longlong)&param_2->u + 0x74) = uVar5;
+    uVar5 = *(undefined8 *)((longlong)&(le->u).tracer.ballistics.startPos + 8);
+    uVar6 = *(undefined8 *)((longlong)&(le->u).tracer.ballistics.simStartPos + 4);
+    uVar7 = *(undefined8 *)&(le->u).tracer.ballistics.simFinishPos;
+    uVar8 = *(undefined8 *)((longlong)&(le->u).tracer.ballistics.simFinishPos + 8);
+    uVar3 = *(undefined8 *)((longlong)&(le->u).tracer.ballistics.lastDir + 4);
+    uVar4 = *(undefined8 *)&(le->u).tracer.ballistics.simStartTime;
+    *(int *)((longlong)&le->u + 0x4c) = (int)uVar5;
+    *(int *)((longlong)&le->u + 0x50) = (int)((ulonglong)uVar5 >> 0x20);
+    *(undefined8 *)&(le->u).tracer.ballistics.isBallistic = uVar6;
+    *(undefined8 *)((longlong)&(le->u).tracer.particleSystemDef + 4) = uVar7;
+    *(undefined8 *)((longlong)&(le->u).tracer.material + 4) = uVar8;
+    *(undefined8 *)((longlong)&le->u + 0x6c) = uVar3;
+    *(undefined8 *)((longlong)&le->u + 0x74) = uVar4;
   }
-  pdVar10 = DCONST_DVARFLT_splinetracer_catchUpTime;
-  _local_e0 = auVar2;
+  pdVar9 = DCONST_DVARFLT_splinetracer_catchUpTime;
+  _local_e0 = auVar1;
   if (DCONST_DVARFLT_splinetracer_catchUpTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_splinetracer_catchUpTime);
-  pdVar11 = DCONST_DVARFLT_splinetracer_catchUpTimeReductionStartAngularVelocity;
-  sVar18 = (scr_string_t)((pdVar10->current).value * 1000.0);
-  if ((int)sVar18 < 1) {
+  pdVar10 = DCONST_DVARFLT_splinetracer_catchUpTimeReductionStartAngularVelocity;
+  sVar15 = (scr_string_t)((pdVar9->current).value * 1000.0);
+  if ((int)sVar15 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x974,
                        ASSERT_TYPE_ASSERT,"(catchUpTime > 0)","%s");
@@ -4784,90 +4808,90 @@ CG_LaserBeamCurveUpdate
   if (DCONST_DVARFLT_splinetracer_catchUpTimeReductionStartAngularVelocity != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread
               (DCONST_DVARFLT_splinetracer_catchUpTimeReductionStartAngularVelocity);
-    pdVar10 = DCONST_DVARFLT_splinetracer_catchUpTimeReductionEndAngularVelocity;
-    auVar25 = ZEXT464((pdVar11->current).unsignedInt);
+    pdVar9 = DCONST_DVARFLT_splinetracer_catchUpTimeReductionEndAngularVelocity;
+    auVar22 = ZEXT464((pdVar10->current).unsignedInt);
     if (DCONST_DVARFLT_splinetracer_catchUpTimeReductionEndAngularVelocity != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread
                 (DCONST_DVARFLT_splinetracer_catchUpTimeReductionEndAngularVelocity);
-      fVar23 = 1.0;
-      auVar2 = vmaxss_avx(ZEXT416((pdVar10->current).unsignedInt),auVar25._0_16_);
-      sVar19 = sVar20;
-      if ((fVar26 <= auVar2._0_4_) && (fVar24 = auVar25._0_4_, sVar19 = sVar18, fVar24 < fVar26)) {
-        fVar3 = auVar2._0_4_ - fVar24;
-        if (fVar28 <= fVar3) {
-          fVar23 = 1.0;
-          fVar26 = I_fclamp((fVar26 - fVar24) / fVar3,fVar27,1.0);
+      fVar20 = 1.0;
+      auVar1 = vmaxss_avx(ZEXT416((pdVar9->current).unsignedInt),auVar22._0_16_);
+      sVar16 = sVar17;
+      if ((fVar23 <= auVar1._0_4_) && (fVar21 = auVar22._0_4_, sVar16 = sVar15, fVar21 < fVar23)) {
+        fVar2 = auVar1._0_4_ - fVar21;
+        if (fVar24 <= fVar2) {
+          fVar20 = 1.0;
+          fVar23 = I_fclamp((fVar23 - fVar21) / fVar2,min,1.0);
         }
         else {
-          fVar26 = 1.0;
+          fVar23 = 1.0;
         }
-        sVar19 = (int)((fVar23 - fVar26) * (float)(int)sVar18);
+        sVar16 = (int)((fVar20 - fVar23) * (float)(int)sVar15);
       }
-      fVar26 = (float)(param_2->u).laser.trackedEntNum;
-      if (fVar26 == 2.86846e-42) {
-        bVar12 = true;
-      }
-      else {
-        bVar12 = fVar27 <= ((float)uStack_d8 - local_100.v[1]) *
-                           *(float *)((longlong)&param_3->axis + 0x10) +
-                           ((float)local_e0._4_4_ - local_100.v[0]) *
-                           *(float *)((longlong)&param_3->axis + 0xc) +
-                           (uStack_d8._4_4_ - local_100.v[2]) *
-                           *(float *)((longlong)&param_3->axis + 0x14);
-      }
-      if ((((fVar26 == (param_2->u).tracer.screwRadius) &&
-           ((param_2->u).laser.trackedEntTag == *(scr_string_t *)((longlong)&param_2->u + 0x80))) &&
-          (bVar12 == (param_2->u).laser.cache.lastTimeTargetWasToTheLeft)) &&
-         ((local_134 == *(SplineTracerCurveType *)((longlong)&param_2->u + 0x10) &&
-          (local_138 == (param_2->u).laser.cache.lastCurveWasExtreme)))) {
-        iVar21 = *(int *)((longlong)&param_2->u + 0x18);
+      fVar23 = (float)(le->u).laser.trackedEntNum;
+      if (fVar23 == 2.86846e-42) {
+        bVar11 = true;
       }
       else {
-        uVar6 = *(undefined8 *)&(param_2->u).tracer.ballistics.startTime;
-        uVar7 = *(undefined8 *)&(param_2->u).tracer.ballistics.isBallistic;
-        uVar8 = *(undefined8 *)((longlong)&(param_2->u).tracer.particleSystemDef + 4);
-        uVar9 = *(undefined8 *)((longlong)&(param_2->u).tracer.material + 4);
-        uVar4 = *(undefined8 *)((longlong)&param_2->u + 0x6c);
-        uVar5 = *(undefined8 *)((longlong)&param_2->u + 0x74);
-        *(int *)((longlong)&param_2->u + 0x18) = iVar22;
-        *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.startPos + 8) = uVar6;
-        *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.simStartPos + 4) = uVar7;
-        *(undefined8 *)&(param_2->u).tracer.ballistics.simFinishPos = uVar8;
-        *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.simFinishPos + 8) = uVar9;
-        *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.lastDir + 4) = uVar4;
-        *(int *)((longlong)&param_2->u + 0x44) = (int)uVar5;
-        *(int *)((longlong)&param_2->u + 0x48) = (int)((ulonglong)uVar5 >> 0x20);
-        iVar21 = iVar22;
+        bVar11 = min <= ((float)uStack_d8 - local_100.v[1]) *
+                        *(float *)((longlong)&orient->axis + 0x10) +
+                        ((float)local_e0._4_4_ - local_100.v[0]) *
+                        *(float *)((longlong)&orient->axis + 0xc) +
+                        (uStack_d8._4_4_ - local_100.v[2]) *
+                        *(float *)((longlong)&orient->axis + 0x14);
       }
-      if (sVar19 != 0) {
-        fVar23 = I_fclamp((float)(iVar22 - iVar21) / (float)(int)sVar19,fVar27,fVar23);
+      if ((((fVar23 == (le->u).tracer.screwRadius) &&
+           ((le->u).laser.trackedEntTag == *(scr_string_t *)((longlong)&le->u + 0x80))) &&
+          (bVar11 == (le->u).laser.cache.lastTimeTargetWasToTheLeft)) &&
+         ((local_134 == *(SplineTracerCurveType *)((longlong)&le->u + 0x10) &&
+          (local_138 == (le->u).laser.cache.lastCurveWasExtreme)))) {
+        iVar18 = *(int *)((longlong)&le->u + 0x18);
+      }
+      else {
+        uVar5 = *(undefined8 *)&(le->u).tracer.ballistics.startTime;
+        uVar6 = *(undefined8 *)&(le->u).tracer.ballistics.isBallistic;
+        uVar7 = *(undefined8 *)((longlong)&(le->u).tracer.particleSystemDef + 4);
+        uVar8 = *(undefined8 *)((longlong)&(le->u).tracer.material + 4);
+        uVar3 = *(undefined8 *)((longlong)&le->u + 0x6c);
+        uVar4 = *(undefined8 *)((longlong)&le->u + 0x74);
+        *(int *)((longlong)&le->u + 0x18) = iVar19;
+        *(undefined8 *)((longlong)&(le->u).tracer.ballistics.startPos + 8) = uVar5;
+        *(undefined8 *)((longlong)&(le->u).tracer.ballistics.simStartPos + 4) = uVar6;
+        *(undefined8 *)&(le->u).tracer.ballistics.simFinishPos = uVar7;
+        *(undefined8 *)((longlong)&(le->u).tracer.ballistics.simFinishPos + 8) = uVar8;
+        *(undefined8 *)((longlong)&(le->u).tracer.ballistics.lastDir + 4) = uVar3;
+        *(int *)((longlong)&le->u + 0x44) = (int)uVar4;
+        *(int *)((longlong)&le->u + 0x48) = (int)((ulonglong)uVar4 >> 0x20);
+        iVar18 = iVar19;
+      }
+      if (sVar16 != 0) {
+        fVar20 = I_fclamp((float)(iVar19 - iVar18) / (float)(int)sVar16,min,fVar20);
       }
       CG_LaserBeamCurveInterpolate
-                ((BezierCurve *)((longlong)&(param_2->u).tracer.ballistics.startPos + 8),
-                 (BezierCurve *)&local_100._s_1,fVar23,param_8);
-      (param_2->u).laser.cache.lastCurveWasExtreme = local_138;
-      (param_2->u).laser.cache.lastTimeTargetWasToTheLeft = bVar12;
-      *(SplineTracerCurveType *)((longlong)&param_2->u + 0x10) = local_134;
-      uVar4 = *(undefined8 *)&param_8->p0;
-      uVar5 = *(undefined8 *)((longlong)&param_8->p0 + 8);
-      uVar6 = *(undefined8 *)((longlong)&param_8->p1 + 4);
-      uVar7 = *(undefined8 *)&param_8->p2;
-      *(int *)((longlong)&param_2->u + 0x4c) = (int)uVar4;
-      *(int *)((longlong)&param_2->u + 0x50) = (int)((ulonglong)uVar4 >> 0x20);
-      *(undefined8 *)&(param_2->u).tracer.ballistics.isBallistic = uVar5;
-      *(undefined8 *)((longlong)&(param_2->u).tracer.particleSystemDef + 4) = uVar6;
-      *(undefined8 *)((longlong)&(param_2->u).tracer.material + 4) = uVar7;
-      uVar4 = *(undefined8 *)((longlong)&param_8->p2 + 8);
-      uVar5 = *(undefined8 *)((longlong)&param_8->p3 + 4);
-      (param_2->u).tracer.screwRadius = (float)param_7;
-      *(undefined8 *)((longlong)&param_2->u + 0x6c) = uVar4;
-      *(undefined8 *)((longlong)&param_2->u + 0x74) = uVar5;
-      if (param_7 != 0x7ff) {
-        sVar20 = (param_2->u).laser.trackedEntTag;
+                ((BezierCurve *)((longlong)&(le->u).tracer.ballistics.startPos + 8),
+                 (BezierCurve *)&local_100._s_1,fVar20,outActualCurve);
+      (le->u).laser.cache.lastCurveWasExtreme = local_138;
+      (le->u).laser.cache.lastTimeTargetWasToTheLeft = bVar11;
+      *(SplineTracerCurveType *)((longlong)&le->u + 0x10) = local_134;
+      uVar3 = *(undefined8 *)&outActualCurve->p0;
+      uVar4 = *(undefined8 *)((longlong)&outActualCurve->p0 + 8);
+      uVar5 = *(undefined8 *)((longlong)&outActualCurve->p1 + 4);
+      uVar6 = *(undefined8 *)&outActualCurve->p2;
+      *(int *)((longlong)&le->u + 0x4c) = (int)uVar3;
+      *(int *)((longlong)&le->u + 0x50) = (int)((ulonglong)uVar3 >> 0x20);
+      *(undefined8 *)&(le->u).tracer.ballistics.isBallistic = uVar4;
+      *(undefined8 *)((longlong)&(le->u).tracer.particleSystemDef + 4) = uVar5;
+      *(undefined8 *)((longlong)&(le->u).tracer.material + 4) = uVar6;
+      uVar3 = *(undefined8 *)((longlong)&outActualCurve->p2 + 8);
+      uVar4 = *(undefined8 *)((longlong)&outActualCurve->p3 + 4);
+      (le->u).tracer.screwRadius = (float)targetEntNum;
+      *(undefined8 *)((longlong)&le->u + 0x6c) = uVar3;
+      *(undefined8 *)((longlong)&le->u + 0x74) = uVar4;
+      if (targetEntNum != 0x7ff) {
+        sVar17 = (le->u).laser.trackedEntTag;
       }
-      *(scr_string_t *)((longlong)&param_2->u + 0x80) = sVar20;
-      *(int *)((longlong)&param_2->u + 0x84) = iVar22;
-      *(float *)((longlong)&param_2->u + 0x88) = (pcVar14->predictedPlayerState).viewangles.v[1];
+      *(scr_string_t *)((longlong)&le->u + 0x80) = sVar17;
+      *(int *)((longlong)&le->u + 0x84) = iVar19;
+      *(float *)((longlong)&le->u + 0x88) = (pcVar13->predictedPlayerState).viewangles.v[1];
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4913,26 +4937,26 @@ CG_LaserBeamCurveUpdate
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_LaserBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2,Weapon *param_3,bool param_4)
+CG_LaserBeamDraw(LocalClientNum_t localClientNum,localEntity_s *le,Weapon *weapon,bool isAlternate)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
-  bool bVar4;
-  targetAssistBehavior_t tVar5;
-  targetAssistType_t tVar6;
-  LaserDef *pLVar7;
-  cg_t *pcVar8;
-  centity_t *pcVar9;
-  DObj *pDVar10;
-  centity_t *pcVar11;
-  uchar *puVar12;
-  int iVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
-  float fVar16;
-  float fVar17;
+  targetAssistBehavior_t tVar4;
+  targetAssistType_t tVar5;
+  LaserDef *laserDef;
+  cg_t *pcVar6;
+  centity_t *ownerEnt;
+  DObj *obj;
+  centity_t *pcVar7;
+  uchar *puVar8;
+  int handle;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  float laserRange;
+  float fVar11;
   undefined1 auStackY_628 [32];
   vec3_t local_5c0;
   int local_5b0 [2];
@@ -4973,55 +4997,55 @@ CG_LaserBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2,Weapon *param_3
   
   local_5a0 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_628;
-  local_5a8 = param_3;
-  pLVar7 = BG_GetFriendlyLaserType(param_3,false,true);
-  if (pLVar7 == (LaserDef *)0x0) {
-    BG_GetWeaponName(param_3,local_478,0x400);
+  local_5a8 = weapon;
+  laserDef = BG_GetFriendlyLaserType(weapon,false,true);
+  if (laserDef == (LaserDef *)0x0) {
+    BG_GetWeaponName(weapon,local_478,0x400);
     Com_PrintWarning(0x11,"WARNING: CG_LaserBeamDraw using default Laser for weapon \"%s\".\n");
-    pLVar7 = cgMedia.laserDefault;
+    laserDef = cgMedia.laserDefault;
     if (cgMedia.laserDefault == (LaserDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x9c6,
                          ASSERT_TYPE_SANITY,"( laserDef )","%s");
     }
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar8 == (cg_t *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x9c9,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  local_518.v[0] = (pcVar8->refdef).viewOffset.v[0];
-  local_518.v[1] = (pcVar8->refdef).viewOffset.v[1];
-  local_518.v[2] = (pcVar8->refdef).viewOffset.v[2];
-  pcVar9 = CG_GetEntity(param_1,param_2->ownerNum);
-  iVar13 = (int)(pcVar9->nextState).number;
-  if ((iVar13 == (pcVar8->predictedPlayerState).clientNum) && (pcVar8->renderingThirdPerson == 0)) {
-    if (pcVar8->m_weaponHand[0].viewModelDObj == (DObj *)0x0) {
+  local_518.v[0] = (pcVar6->refdef).viewOffset.v[0];
+  local_518.v[1] = (pcVar6->refdef).viewOffset.v[1];
+  local_518.v[2] = (pcVar6->refdef).viewOffset.v[2];
+  ownerEnt = CG_GetEntity(localClientNum,le->ownerNum);
+  handle = (int)(ownerEnt->nextState).number;
+  if ((handle == (pcVar6->predictedPlayerState).clientNum) && (pcVar6->renderingThirdPerson == 0)) {
+    if (pcVar6->m_weaponHand[0].viewModelDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x9d3,
                          ASSERT_TYPE_ASSERT,"(weapHand->viewModelDObj)","%s");
     }
-    pDVar10 = pcVar8->m_weaponHand[0].viewModelDObj;
-    pcVar11 = (centity_t *)&pcVar8->viewModelPose;
+    obj = pcVar6->m_weaponHand[0].viewModelDObj;
+    pcVar7 = (centity_t *)&pcVar6->viewModelPose;
   }
   else {
-    pDVar10 = Com_GetClientDObj(iVar13,param_1);
-    pcVar11 = pcVar9;
+    obj = Com_GetClientDObj(handle,localClientNum);
+    pcVar7 = ownerEnt;
   }
-  if (pDVar10 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
     return;
   }
-  if ((param_2->u).laser.cache.isWeaponValid == false) {
+  if ((le->u).laser.cache.isWeaponValid == false) {
     return;
   }
-  bVar2 = CG_GetBeamOrient(param_1,param_2,param_2->ownerNum,pDVar10,&pcVar11->pose,
+  bVar1 = CG_GetBeamOrient(localClientNum,le,le->ownerNum,obj,&pcVar7->pose,
                            (orientation_t *)&local_508._s_1);
-  if (!bVar2) {
+  if (!bVar1) {
     return;
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar8 == (cg_t *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0x9ef,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
@@ -5030,100 +5054,100 @@ CG_LaserBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2,Weapon *param_3
   local_588.v[1] = local_508.v[1];
   local_588.v[2] = local_508.v[2];
   local_5b0[0] = 0x7ff;
-  bVar2 = false;
-  pWVar1 = &(param_2->u).laser.weapon;
-  tVar5 = BG_GetTargetAssistBehavior(pWVar1,(param_2->u).laser.isAlternate);
-  tVar6 = BG_GetTargetAssistType(pWVar1,(param_2->u).laser.isAlternate);
-  if (((tVar5 == TARGET_ASSISTBEHAVE_DEFAULT) || (tVar5 == TARGET_ASSISTBEHAVE_COUNT)) &&
-     ((tVar6 & ~TARGET_ASSISTTYPPE_COUNT) == TARGET_ASSISTTYPPE_DEFAULT)) {
-    bVar3 = false;
+  bVar1 = false;
+  r_weapon = &(le->u).laser.weapon;
+  tVar4 = BG_GetTargetAssistBehavior(r_weapon,(le->u).laser.isAlternate);
+  tVar5 = BG_GetTargetAssistType(r_weapon,(le->u).laser.isAlternate);
+  if (((tVar4 == TARGET_ASSISTBEHAVE_DEFAULT) || (tVar4 == TARGET_ASSISTBEHAVE_COUNT)) &&
+     ((tVar5 & ~TARGET_ASSISTTYPPE_COUNT) == TARGET_ASSISTTYPPE_DEFAULT)) {
+    bVar2 = false;
 LAB_141cf14a4:
-    bVar4 = bVar3;
-    bVar3 = false;
+    bVar3 = bVar2;
+    bVar2 = false;
   }
   else {
-    bVar4 = true;
     bVar3 = true;
-    if (param_2->leType == LE_BEAM_TRACER) goto LAB_141cf14a4;
-    bVar3 = CG_LaserBeamDrawCurvedBeam(param_1,param_2,&local_568,local_5b0);
+    bVar2 = true;
+    if (le->leType == LE_BEAM_TRACER) goto LAB_141cf14a4;
+    bVar2 = CG_LaserBeamDrawCurvedBeam(localClientNum,le,&local_568,local_5b0);
   }
-  fVar16 = (param_2->u).laser.laserRange;
-  fVar17 = 0.0;
-  if (fVar16 == 0.0) {
-    fVar16 = pLVar7->range;
+  laserRange = (le->u).laser.laserRange;
+  fVar11 = 0.0;
+  if (laserRange == 0.0) {
+    laserRange = laserDef->range;
   }
-  if (bVar3 != false) {
+  if (bVar2 != false) {
     local_598 = local_568.v[0];
     fStack_594 = local_568.v[1];
     local_590 = local_568.v[2];
     goto LAB_141cf1753;
   }
-  pcVar11 = CG_BeamEntity_GetByOwner(param_1,pcVar9);
-  if (bVar4) {
-    if ((int)(pcVar9->nextState).number == (pcVar8->predictedPlayerState).clientNum) {
-      RefdefView_GetOrg(&(pcVar8->refdef).view,&local_5c0);
-      local_528.v[0] = (pcVar8->gunAnglesExtrapolated).v[0];
-      local_528.v[1] = (pcVar8->gunAnglesExtrapolated).v[1];
-      local_528.v[2] = fVar17;
+  pcVar7 = CG_BeamEntity_GetByOwner(localClientNum,ownerEnt);
+  if (bVar3) {
+    if ((int)(ownerEnt->nextState).number == (pcVar6->predictedPlayerState).clientNum) {
+      RefdefView_GetOrg(&(pcVar6->refdef).view,&local_5c0);
+      local_528.v[0] = (pcVar6->gunAnglesExtrapolated).v[0];
+      local_528.v[1] = (pcVar6->gunAnglesExtrapolated).v[1];
+      local_528.v[2] = fVar11;
       AngleVectors(&local_528,&local_578,(vec3_t *)0x0,(vec3_t *)0x0);
-      local_568.v[0] = fVar16 * local_578.v[0] + local_5c0.v[0];
-      local_568.v[1] = fVar16 * local_578.v[1] + local_5c0.v[1];
-      local_568.v[2] = fVar16 * local_578.v[2] + local_5c0.v[2];
+      local_568.v[0] = laserRange * local_578.v[0] + local_5c0.v[0];
+      local_568.v[1] = laserRange * local_578.v[1] + local_5c0.v[1];
+      local_568.v[2] = laserRange * local_578.v[2] + local_5c0.v[2];
       memset(local_4d8,0,0x58);
-      bVar4 = Com_GameMode_SupportsFeature(LASER_TRACE_AGAINST_ACTOR_DOBJ);
-      puVar12 = BG_GetWeaponPriorityMap(local_5a8,param_4);
+      bVar3 = Com_GameMode_SupportsFeature(LASER_TRACE_AGAINST_ACTOR_DOBJ);
+      puVar8 = BG_GetWeaponPriorityMap(local_5a8,isAlternate);
       PhysicsQuery_LegacyTrace
-                (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(trace_t *)&local_4d8[0]._s_1,
-                 &local_5c0,&local_568,&bounds_origin,(int)(pcVar9->nextState).number,0,0x2806961,
-                 (uint)bVar4,puVar12,All);
+                (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(trace_t *)&local_4d8[0]._s_1,
+                 &local_5c0,&local_568,&bounds_origin,(int)(ownerEnt->nextState).number,0,0x2806961,
+                 (uint)bVar3,puVar8,All);
       if (local_497 != '\0') goto LAB_141cf16fb;
-      fVar17 = fVar16 * (float)local_4d8[0]._0_4_;
-      local_598 = fVar17 * local_578.v[0] + local_5c0.v[0];
-      fStack_594 = fVar17 * local_578.v[1] + local_5c0.v[1];
-      local_590 = fVar17 * local_578.v[2] + local_5c0.v[2];
+      fVar11 = laserRange * (float)local_4d8[0]._0_4_;
+      local_598 = fVar11 * local_578.v[0] + local_5c0.v[0];
+      fStack_594 = fVar11 * local_578.v[1] + local_5c0.v[1];
+      local_590 = fVar11 * local_578.v[2] + local_5c0.v[2];
     }
     else {
-      if (pcVar11 == (centity_t *)0x0) goto LAB_141cf164d;
-      local_598 = *(float *)((longlong)&param_2->u + 4);
-      fStack_594 = *(float *)((longlong)&param_2->u + 8);
-      local_590 = *(float *)((longlong)&param_2->u + 0xc);
+      if (pcVar7 == (centity_t *)0x0) goto LAB_141cf164d;
+      local_598 = *(float *)((longlong)&le->u + 4);
+      fStack_594 = *(float *)((longlong)&le->u + 8);
+      local_590 = *(float *)((longlong)&le->u + 0xc);
     }
   }
   else {
 LAB_141cf164d:
     memset(local_4d8,0,0x58);
-    fStack_594 = fVar16 * fStack_4f8 + local_588.v[1];
-    local_598 = fVar16 * fStack_4fc + local_588.v[0];
-    local_590 = fVar16 * fStack_4f4 + local_588.v[2];
-    bVar2 = Com_GameMode_SupportsFeature(LASER_TRACE_AGAINST_ACTOR_DOBJ);
-    puVar12 = BG_GetWeaponPriorityMap(local_5a8,param_4);
+    fStack_594 = laserRange * fStack_4f8 + local_588.v[1];
+    local_598 = laserRange * fStack_4fc + local_588.v[0];
+    local_590 = laserRange * fStack_4f4 + local_588.v[2];
+    bVar1 = Com_GameMode_SupportsFeature(LASER_TRACE_AGAINST_ACTOR_DOBJ);
+    puVar8 = BG_GetWeaponPriorityMap(local_5a8,isAlternate);
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(trace_t *)&local_4d8[0]._s_1,&local_588
-               ,(vec3_t *)&local_598,&bounds_origin,(int)(pcVar9->nextState).number,0,0x2806961,
-               (uint)bVar2,puVar12,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(trace_t *)&local_4d8[0]._s_1,
+               &local_588,(vec3_t *)&local_598,&bounds_origin,(int)(ownerEnt->nextState).number,0,
+               0x2806961,(uint)bVar1,puVar8,All);
     if (local_497 != '\0') {
 LAB_141cf16fb:
-      pvVar15 = &local_5c0;
-      for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *(undefined1 *)pvVar15 = 0;
-        pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+      pvVar10 = &local_5c0;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pvVar10 = 0;
+        pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
       }
       return;
     }
-    fVar17 = fVar16 * (float)local_4d8[0]._0_4_;
-    local_598 = fVar17 * fStack_4fc + local_588.v[0];
-    fStack_594 = fVar17 * fStack_4f8 + local_588.v[1];
-    local_590 = fVar17 * fStack_4f4 + local_588.v[2];
-    bVar2 = true;
+    fVar11 = laserRange * (float)local_4d8[0]._0_4_;
+    local_598 = fVar11 * fStack_4fc + local_588.v[0];
+    fStack_594 = fVar11 * fStack_4f8 + local_588.v[1];
+    local_590 = fVar11 * fStack_4f4 + local_588.v[2];
+    bVar1 = true;
   }
-  pvVar15 = &local_5c0;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar15 = 0;
-    pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+  pvVar10 = &local_5c0;
+  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
 LAB_141cf1753:
   BezierCurve::BezierCurve((BezierCurve *)&local_558._s_1);
-  if (bVar2) {
+  if (bVar1) {
     local_558.v[0] = local_588.v[0];
     local_558.v[1] = local_588.v[1];
     local_558.v[2] = local_588.v[2];
@@ -5137,8 +5161,8 @@ LAB_141cf1753:
   }
   else {
     CG_LaserBeamCurveUpdate
-              (param_1,param_2,(orientation_t *)&local_508._s_1,fVar16,(vec3_t *)&local_598,
-               (int)(pcVar9->nextState).number,local_5b0[0],(BezierCurve *)&local_558._s_1);
+              (localClientNum,le,(orientation_t *)&local_508._s_1,laserRange,(vec3_t *)&local_598,
+               (int)(ownerEnt->nextState).number,local_5b0[0],(BezierCurve *)&local_558._s_1);
     local_598 = local_534;
     fStack_594 = local_530;
   }
@@ -5148,8 +5172,9 @@ LAB_141cf1753:
   local_590 = local_52c;
   local_534 = local_598;
   local_530 = fStack_594;
-  AddBeamCore(param_1,pcVar9,param_2,&local_588,(vec3_t *)&local_598,&local_518,
-              (orientation_t *)&local_4d8[0]._s_1,pLVar7,fVar16,(BezierCurve *)&local_558._s_1);
+  AddBeamCore(localClientNum,ownerEnt,le,&local_588,(vec3_t *)&local_598,&local_518,
+              (orientation_t *)&local_4d8[0]._s_1,laserDef,laserRange,(BezierCurve *)&local_558._s_1
+             );
   return;
 }
 
@@ -5184,52 +5209,53 @@ LAB_141cf1753:
 
 bool __cdecl
 CG_GetBeamEntOrientation
-          (LocalClientNum_t param_1,centity_t *param_2,scr_string_t param_3,orientation_t *param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,scr_string_t tag,orientation_t *outOrient
+          )
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
-  DObj *pDVar3;
-  int iVar4;
+  DObj *obj;
+  int iVar3;
   byte local_res10 [8];
   int local_res20 [2];
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xa84,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_4 == (orientation_t *)0x0) {
+  if (outOrient == (orientation_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xa85,
                        ASSERT_TYPE_ASSERT,"(outOrient)","%s");
   }
   local_res10[0] = 0xfe;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xa8c,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  iVar4 = (int)(param_2->nextState).number;
-  if ((iVar4 == (pcVar2->predictedPlayerState).clientNum) && (pcVar2->renderingThirdPerson == 0)) {
+  iVar3 = (int)(cent->nextState).number;
+  if ((iVar3 == (pcVar2->predictedPlayerState).clientNum) && (pcVar2->renderingThirdPerson == 0)) {
     if (pcVar2->m_weaponHand[0].viewModelDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xa92,
                          ASSERT_TYPE_ASSERT,"(weapHand->viewModelDObj)","%s");
     }
-    pDVar3 = pcVar2->m_weaponHand[0].viewModelDObj;
-    param_2 = (centity_t *)&pcVar2->viewModelPose;
+    obj = pcVar2->m_weaponHand[0].viewModelDObj;
+    cent = (centity_t *)&pcVar2->viewModelPose;
   }
   else {
-    pDVar3 = Com_GetClientDObj(iVar4,param_1);
+    obj = Com_GetClientDObj(iVar3,localClientNum);
   }
-  if (pDVar3 != (DObj *)0x0) {
-    iVar4 = DObjGetBoneIndexInternal(pDVar3,param_3,local_res10,local_res20);
+  if (obj != (DObj *)0x0) {
+    iVar3 = DObjGetBoneIndexInternal(obj,tag,local_res10,local_res20);
     pdVar1 = DVARBOOL_laserDebug;
-    if (iVar4 != 0) {
+    if (iVar3 != 0) {
       CG_DObjGetWorldBoneMatrix
-                (&param_2->pose,pDVar3,(uint)local_res10[0],&param_4->axis,&param_4->origin);
+                (&cent->pose,obj,(uint)local_res10[0],&outOrient->axis,&outOrient->origin);
       return true;
     }
     if (DVARBOOL_laserDebug == (dvar_t *)0x0) {
@@ -5272,7 +5298,7 @@ CG_GetBeamEntOrientation
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl CG_ScriptedBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2)
+void __cdecl CG_ScriptedBeamDraw(LocalClientNum_t localClientNum,localEntity_s *le)
 
 {
   undefined1 auVar1 [16];
@@ -5282,11 +5308,11 @@ void __cdecl CG_ScriptedBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2
   undefined1 auVar5 [16];
   bool bVar6;
   centity_t *pcVar7;
-  centity_t *pcVar8;
-  ParticleSystem *pPVar9;
+  centity_t *cent;
+  ParticleSystem *pPVar8;
   ParticleSystem *this;
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
   undefined1 auStackY_128 [32];
   longlong local_f8;
   longlong lStack_f0;
@@ -5303,39 +5329,40 @@ void __cdecl CG_ScriptedBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_128;
-  pcVar7 = CG_GetEntity(param_1,param_2->ownerNum);
-  pcVar7 = CG_GetEntity(param_1,(int)(pcVar7->nextState).otherEntityNum);
-  pcVar8 = CG_GetEntity(param_1,(param_2->u).laser.trackedEntNum);
+  pcVar7 = CG_GetEntity(localClientNum,le->ownerNum);
+  pcVar7 = CG_GetEntity(localClientNum,(int)(pcVar7->nextState).otherEntityNum);
+  cent = CG_GetEntity(localClientNum,(le->u).laser.trackedEntNum);
   bVar6 = CG_GetBeamEntOrientation
-                    (param_1,pcVar7,(param_2->u).laser.ownerTag,(orientation_t *)&local_98[0]._s_1);
+                    (localClientNum,pcVar7,(le->u).laser.ownerTag,(orientation_t *)&local_98[0]._s_1
+                    );
   if (bVar6) {
     bVar6 = CG_GetBeamEntOrientation
-                      (param_1,pcVar8,(param_2->u).laser.trackedEntTag,
+                      (localClientNum,cent,(le->u).laser.trackedEntTag,
                        (orientation_t *)&local_68[0]._s_1);
     if (bVar6) {
-      auVar10._4_8_ = local_b8._4_8_;
-      auVar10._0_4_ = local_98[0].v[0];
+      auVar9._4_8_ = local_b8._4_8_;
+      auVar9._0_4_ = local_98[0].v[0];
+      auVar9._12_4_ = 0;
+      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)local_98[0]._4_4_),0x10);
+      local_a8 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)local_98[0]._8_4_),0x20);
+      auVar10._4_8_ = local_a8._4_8_;
+      auVar10._0_4_ = local_68[0].v[0];
       auVar10._12_4_ = 0;
-      auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)local_98[0]._4_4_),0x10);
-      local_a8 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)local_98[0]._8_4_),0x20);
-      auVar11._4_8_ = local_a8._4_8_;
-      auVar11._0_4_ = local_68[0].v[0];
-      auVar11._12_4_ = 0;
-      auVar10 = vinsertps_avx(auVar11,ZEXT416((uint)local_68[0]._4_4_),0x10);
-      local_b8 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)local_68[0]._8_4_),0x20);
-      if ((param_2->u).laser.pBeamEffect == PARTICLE_SYSTEM_INVALID_HANDLE) {
+      auVar9 = vinsertps_avx(auVar10,ZEXT416((uint)local_68[0]._4_4_),0x10);
+      local_b8 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)local_68[0]._8_4_),0x20);
+      if ((le->u).laser.pBeamEffect == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xace,
                            ASSERT_TYPE_ASSERT,"(le->u.laser.pBeamEffect)","%s");
       }
-      PVar2 = (param_2->u).laser.pBeamEffect;
-      pPVar9 = (ParticleSystem *)0x0;
-      if (g_particleSystemsGeneration[(int)param_1][PVar2 & 0xfff].__all32 == PVar2) {
-        pPVar9 = (ParticleSystem *)(ulonglong)(PVar2 & 0xfff);
+      PVar2 = (le->u).laser.pBeamEffect;
+      pPVar8 = (ParticleSystem *)0x0;
+      if (g_particleSystemsGeneration[(int)localClientNum][PVar2 & 0xfff].__all32 == PVar2) {
+        pPVar8 = (ParticleSystem *)(ulonglong)(PVar2 & 0xfff);
       }
       this = (ParticleSystem *)0x0;
-      if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][(longlong)pPVar9]) {
-        this = g_particleSystems[(int)param_1][(longlong)pPVar9];
+      if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][(longlong)pPVar8]) {
+        this = g_particleSystems[(int)localClientNum][(longlong)pPVar8];
       }
       if (this != (ParticleSystem *)0x0) {
         ParticleSystem::SetBeamPos(this,(float4 *)&local_a8,(float4 *)&local_b8);
@@ -5347,24 +5374,24 @@ void __cdecl CG_ScriptedBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2
         auVar3._8_8_ = (this->m_systemTransform)._padding_;
         auVar5._0_8_ = (this->m_systemTransform)._padding_;
         auVar5._8_8_ = (this->m_systemTransform)._padding_;
-        auVar10 = vshufps_avx(auVar3,auVar5,0x44);
+        auVar9 = vshufps_avx(auVar3,auVar5,0x44);
         auVar1._0_8_ = (this->m_systemTransform)._padding_;
         auVar1._8_8_ = (this->m_systemTransform)._padding_;
-        auVar11 = vshufps_avx(auVar3,auVar1,0xee);
+        auVar10 = vshufps_avx(auVar3,auVar1,0xee);
         auVar3 = vshufps_avx(auVar4,(undefined1  [16])local_a8,0x44);
         auVar4 = vshufps_avx(auVar4,(undefined1  [16])local_a8,0xee);
-        auVar5 = vshufps_avx(auVar10,auVar3,0x88);
-        auVar10 = vshufps_avx(auVar10,auVar3,0xdd);
-        auVar3 = vshufps_avx(auVar11,auVar4,0x88);
-        auVar11 = vshufps_avx(auVar11,auVar4,0xdd);
+        auVar5 = vshufps_avx(auVar9,auVar3,0x88);
+        auVar9 = vshufps_avx(auVar9,auVar3,0xdd);
+        auVar3 = vshufps_avx(auVar10,auVar4,0x88);
+        auVar10 = vshufps_avx(auVar10,auVar4,0xdd);
         local_f8 = auVar5._0_8_;
         lStack_f0 = auVar5._8_8_;
-        lStack_e8 = auVar10._0_8_;
-        lStack_e0 = auVar10._8_8_;
+        lStack_e8 = auVar9._0_8_;
+        lStack_e0 = auVar9._8_8_;
         local_d8 = auVar3._0_8_;
         lStack_d0 = auVar3._8_8_;
-        uStack_c8 = auVar11._0_8_;
-        uStack_c0 = auVar11._8_8_;
+        uStack_c8 = auVar10._0_8_;
+        uStack_c0 = auVar10._8_8_;
         (this->m_systemTransformTranspose)._padding_ = local_f8;
         (this->m_systemTransformTranspose)._padding_ = lStack_f0;
         (this->m_systemTransformTranspose)._padding_ = lStack_e8;
@@ -5410,84 +5437,86 @@ void __cdecl CG_ScriptedBeamDraw(LocalClientNum_t param_1,localEntity_s *param_2
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_BeamCacheOwnerInfo(LocalClientNum_t param_1,localEntity_s *param_2,int param_3,bool param_4)
+CG_BeamCacheOwnerInfo
+          (LocalClientNum_t localClientNum,localEntity_s *le,int entNum,bool isLocalPlayer)
 
 {
-  entityState_t *peVar1;
-  bool bVar2;
-  int iVar3;
-  centity_t *pcVar4;
-  cg_t *pcVar5;
-  DObj *pDVar6;
+  entityState_t *es;
+  bool bVar1;
+  int iVar2;
+  centity_t *pcVar3;
+  cg_t *pcVar4;
+  DObj *obj;
   Weapon *_Buf1;
-  playerState_s *ppVar7;
+  playerState_s *ps;
   
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xadb,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (param_3 == 0x7ff) {
+  if (entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xadc,
                        ASSERT_TYPE_ASSERT,"(entNum != ENTITYNUM_NONE)","%s");
   }
-  iVar3 = param_2->ownerNum;
-  if ((((iVar3 == param_3) && (iVar3 != 0x7ff)) &&
-      (pcVar4 = CG_GetEntity(param_1,iVar3), pcVar4 != (centity_t *)0x0)) &&
-     ((pcVar4->flags & 1) != 0)) {
-    *(undefined2 *)&param_2->u = 0xfefe;
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    peVar1 = &pcVar4->nextState;
-    ppVar7 = (playerState_s *)0x0;
-    if (((int)peVar1->number == (pcVar5->predictedPlayerState).clientNum) &&
-       (pcVar5->renderingThirdPerson == 0)) {
-      ppVar7 = &pcVar5->predictedPlayerState;
-      if (pcVar5->m_weaponHand[0].viewModelDObj == (DObj *)0x0) {
+  iVar2 = le->ownerNum;
+  if ((((iVar2 == entNum) && (iVar2 != 0x7ff)) &&
+      (pcVar3 = CG_GetEntity(localClientNum,iVar2), pcVar3 != (centity_t *)0x0)) &&
+     ((pcVar3->flags & 1) != 0)) {
+    *(undefined2 *)&le->u = 0xfefe;
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    es = &pcVar3->nextState;
+    ps = (playerState_s *)0x0;
+    if (((int)es->number == (pcVar4->predictedPlayerState).clientNum) &&
+       (pcVar4->renderingThirdPerson == 0)) {
+      ps = &pcVar4->predictedPlayerState;
+      if (pcVar4->m_weaponHand[0].viewModelDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xaf8,
                            ASSERT_TYPE_ASSERT,"(weapHand->viewModelDObj)","%s");
       }
-      pDVar6 = pcVar5->m_weaponHand[0].viewModelDObj;
+      obj = pcVar4->m_weaponHand[0].viewModelDObj;
     }
     else {
-      pDVar6 = Com_GetClientDObj((int)peVar1->number,param_1);
+      obj = Com_GetClientDObj((int)es->number,localClientNum);
     }
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    if ((ppVar7 == (playerState_s *)0x0) || (pcVar5->renderingThirdPerson != 0)) {
-      bVar2 = false;
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    if ((ps == (playerState_s *)0x0) || (pcVar4->renderingThirdPerson != 0)) {
+      bVar1 = false;
     }
     else {
-      bVar2 = true;
+      bVar1 = true;
     }
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
-    if (bVar2) {
-      _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],ppVar7);
+    if (bVar1) {
+      _Buf1 = BG_GetViewmodelWeapon((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps)
+      ;
     }
     else {
-      _Buf1 = BG_GetWeaponForEntity((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],peVar1);
+      _Buf1 = BG_GetWeaponForEntity((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],es)
+      ;
     }
-    iVar3 = memcmp(_Buf1,(void *)((longlong)&param_2->u + 0xb8),0x3c);
-    (param_2->u).laser.cache.isWeaponValid = iVar3 == 0;
-    pcVar4 = CG_BeamEntity_GetByOwner(param_1,pcVar4);
-    if (pcVar4 == (centity_t *)0x0) {
-      *(undefined8 *)((longlong)&(param_2->u).tracer.ballistics.ballisticInstance + 4) = 0;
-      *(undefined4 *)((longlong)&param_2->u + 0xc) = 0;
+    iVar2 = memcmp(_Buf1,(void *)((longlong)&le->u + 0xb8),0x3c);
+    (le->u).laser.cache.isWeaponValid = iVar2 == 0;
+    pcVar3 = CG_BeamEntity_GetByOwner(localClientNum,pcVar3);
+    if (pcVar3 == (centity_t *)0x0) {
+      *(undefined8 *)((longlong)&(le->u).tracer.ballistics.ballisticInstance + 4) = 0;
+      *(undefined4 *)((longlong)&le->u + 0xc) = 0;
     }
     else {
-      CG_GetPoseOrigin(&pcVar4->pose,(vec3_t *)((longlong)&param_2->u + 4));
+      CG_GetPoseOrigin(&pcVar3->pose,(vec3_t *)((longlong)&le->u + 4));
     }
-    if (pDVar6 != (DObj *)0x0) {
+    if (obj != (DObj *)0x0) {
       CG_Utils_GetActiveWeaponBoneIndex
-                (param_1,pDVar6,ppVar7,peVar1,WEAPON_HAND_DEFAULT,scr_const.tag_laser,
-                 (uchar *)((longlong)&param_2->u + 1));
+                (localClientNum,obj,ps,es,WEAPON_HAND_DEFAULT,scr_const.tag_laser,
+                 (uchar *)((longlong)&le->u + 1));
       CG_Utils_GetActiveWeaponBoneIndex
-                (param_1,pDVar6,ppVar7,peVar1,WEAPON_HAND_DEFAULT,scr_const.tag_flash,
-                 (uchar *)&param_2->u);
+                (localClientNum,obj,ps,es,WEAPON_HAND_DEFAULT,scr_const.tag_flash,(uchar *)&le->u);
     }
   }
   return;
@@ -5523,31 +5552,31 @@ CG_BeamCacheOwnerInfo(LocalClientNum_t param_1,localEntity_s *param_2,int param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_LaserBeamPreAddDObjUpdate(LocalClientNum_t param_1,localEntity_s *param_2,int param_3)
+CG_LaserBeamPreAddDObjUpdate(LocalClientNum_t localClientNum,localEntity_s *le,int entNum)
 
 {
   int iVar1;
   bool bVar2;
   cg_t *pcVar3;
   
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xb1a,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  bVar2 = CG_LocalEntityTypeIsBeamTracer(param_2->leType);
+  bVar2 = CG_LocalEntityTypeIsBeamTracer(le->leType);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xb1b,
                        ASSERT_TYPE_ASSERT,"(CG_LocalEntityTypeIsBeamTracer( le->leType ))","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = (pcVar3->predictedPlayerState).clientNum;
-  if (iVar1 != param_3) {
-    if (param_3 == 0x800) {
-      param_3 = iVar1;
+  if (iVar1 != entNum) {
+    if (entNum == 0x800) {
+      entNum = iVar1;
     }
-    CG_BeamCacheOwnerInfo(param_1,param_2,param_3,iVar1 == param_3);
+    CG_BeamCacheOwnerInfo(localClientNum,le,entNum,iVar1 == entNum);
   }
   return;
 }
@@ -5582,29 +5611,29 @@ CG_LaserBeamPreAddDObjUpdate(LocalClientNum_t param_1,localEntity_s *param_2,int
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ScriptedBeamPreAddDObjUpdate(LocalClientNum_t param_1,localEntity_s *param_2,int param_3)
+CG_ScriptedBeamPreAddDObjUpdate(LocalClientNum_t localClientNum,localEntity_s *le,int entNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  if (param_2 == (localEntity_s *)0x0) {
+  if (le == (localEntity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xb35,
                        ASSERT_TYPE_ASSERT,"(le)","%s");
   }
-  if (param_2->leType != LE_BEAM_SCRIPTED) {
+  if (le->leType != LE_BEAM_SCRIPTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_laser.cpp",0xb36,
                        ASSERT_TYPE_ASSERT,"(le->leType == LE_BEAM_SCRIPTED)","%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = (pcVar2->predictedPlayerState).clientNum;
-  if (iVar1 != param_3) {
-    if (param_3 == 0x800) {
-      param_3 = iVar1;
+  if (iVar1 != entNum) {
+    if (entNum == 0x800) {
+      entNum = iVar1;
     }
-    CG_BeamCacheOwnerInfo(param_1,param_2,param_3,iVar1 == param_3);
+    CG_BeamCacheOwnerInfo(localClientNum,le,entNum,iVar1 == entNum);
   }
   return;
 }

@@ -2,15 +2,15 @@
 
 // 14139FCB0  DCache_TOC_GetTOC  (qcommon/com_dcache_toc.cpp:29)
 
-dcacheTOC_t * __cdecl DCache_TOC_GetTOC(dcacheType_t param_1)
+dcacheTOC_t * __cdecl DCache_TOC_GetTOC(dcacheType_t cacheType)
 
 {
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  return s_dcacheTOCs[(int)param_1];
+  return s_dcacheTOCs[(int)cacheType];
 }
 
 
@@ -30,7 +30,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14139FF50  DCache_TOC_IsCached  (qcommon/com_dcache_toc.cpp:36)
 
-bool __cdecl DCache_TOC_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+bool __cdecl DCache_TOC_IsCached(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -39,8 +39,8 @@ bool __cdecl DCache_TOC_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLoca
   ulonglong uVar4;
   
   uVar3 = 0;
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
-  pdVar2 = s_dcacheTOCs[(int)param_1];
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
+  pdVar2 = s_dcacheTOCs[(int)cacheType];
   uVar4 = uVar3;
   do {
     if (pdVar2 == (dcacheTOC_t *)0x0) {
@@ -57,14 +57,14 @@ bool __cdecl DCache_TOC_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLoca
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     pdVar2 = *ppdVar1;
-    if (*(ulong64 *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 0xc)) == param_2) {
+    if (*(ulong64 *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 0xc)) == fileID) {
       if (pdVar2 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
       }
       pdVar2 = *ppdVar1;
-      if (*(dcacheLocation_t *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 4)) == param_3) {
+      if (*(dcacheLocation_t *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 4)) == location) {
         return true;
       }
     }
@@ -80,7 +80,7 @@ bool __cdecl DCache_TOC_IsCached(dcacheType_t param_1,ulong64 param_2,dcacheLoca
 
 bool __cdecl
 DCache_TOC_GetFileIDByFilename
-          (char *param_1,dcacheType_t param_2,dcacheLocation_t param_3,ulong64 *param_4)
+          (char *filename,dcacheType_t cacheType,dcacheLocation_t location,ulong64 *outFileID)
 
 {
   dcacheTOC_t *pdVar1;
@@ -90,18 +90,18 @@ DCache_TOC_GetFileIDByFilename
   bool *pbVar4;
   int iVar5;
   
-  if (s_dcacheTOCs[(int)param_2] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  pdVar1 = s_dcacheTOCs[(int)param_2];
+  pdVar1 = s_dcacheTOCs[(int)cacheType];
   if (pdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(toc)","%s");
   }
-  if (param_4 == (ulong64 *)0x0) {
+  if (outFileID == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"(outFileID)","%s");
@@ -116,10 +116,10 @@ DCache_TOC_GetFileIDByFilename
     if (0 < pdVar1->m_numFiles) {
       pbVar4 = &pdVar1->m_fileInfo[0].m_details.m_streamingInProgress;
       do {
-        if ((*(dcacheLocation_t *)(pbVar4 + -0xbc) == param_3) && (*pbVar4 == false)) {
-          iVar3 = I_strncmp(pdVar1->m_fileInfo[iVar5].m_details.m_name,param_1,0x80);
+        if ((*(dcacheLocation_t *)(pbVar4 + -0xbc) == location) && (*pbVar4 == false)) {
+          iVar3 = I_strncmp(pdVar1->m_fileInfo[iVar5].m_details.m_name,filename,0x80);
           if (iVar3 == 0) {
-            *param_4 = pdVar1->m_fileInfo[iVar5].m_details.m_fileID;
+            *outFileID = pdVar1->m_fileInfo[iVar5].m_details.m_fileID;
             return true;
           }
         }
@@ -138,8 +138,8 @@ DCache_TOC_GetFileIDByFilename
 
 bool __cdecl
 DCache_TOC_GetFileDetails
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,
-          dcacheFileDetails_t *param_4)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          dcacheFileDetails_t *outFileDetails)
 
 {
   undefined8 uVar1;
@@ -159,68 +159,76 @@ DCache_TOC_GetFileDetails
   dcacheFileInfo_t *pdVar15;
   int local_res20 [2];
   
-  if (param_4 != (dcacheFileDetails_t *)0x0) {
-    bVar13 = DCache_TOC_GetIndex(param_1,param_2,param_3,local_res20);
+  if (outFileDetails != (dcacheFileDetails_t *)0x0) {
+    bVar13 = DCache_TOC_GetIndex(cacheType,fileID,location,local_res20);
     if (bVar13) {
-      pdVar14 = DCache_TOC_GetTOC(param_1);
+      pdVar14 = DCache_TOC_GetTOC(cacheType);
       pdVar15 = pdVar14->m_fileInfo + local_res20[0];
       dVar2 = (pdVar15->m_details).m_location;
       cVar3 = (pdVar15->m_details).m_name[0];
       cVar4 = (pdVar15->m_details).m_name[1];
       cVar5 = (pdVar15->m_details).m_name[2];
       cVar6 = (pdVar15->m_details).m_name[3];
-      param_4->m_fileID = (pdVar15->m_details).m_fileID;
-      param_4->m_location = dVar2;
-      param_4->m_name[0] = cVar3;
-      param_4->m_name[1] = cVar4;
-      param_4->m_name[2] = cVar5;
-      param_4->m_name[3] = cVar6;
+      outFileDetails->m_fileID = (pdVar15->m_details).m_fileID;
+      outFileDetails->m_location = dVar2;
+      outFileDetails->m_name[0] = cVar3;
+      outFileDetails->m_name[1] = cVar4;
+      outFileDetails->m_name[2] = cVar5;
+      outFileDetails->m_name[3] = cVar6;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0xc);
-      *(undefined8 *)(param_4->m_name + 4) = *(undefined8 *)((pdVar15->m_details).m_name + 4);
-      *(undefined8 *)(param_4->m_name + 0xc) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 4) = *(undefined8 *)((pdVar15->m_details).m_name + 4)
+      ;
+      *(undefined8 *)(outFileDetails->m_name + 0xc) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x1c);
-      *(undefined8 *)(param_4->m_name + 0x14) = *(undefined8 *)((pdVar15->m_details).m_name + 0x14);
-      *(undefined8 *)(param_4->m_name + 0x1c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 0x14) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 0x14);
+      *(undefined8 *)(outFileDetails->m_name + 0x1c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x2c);
-      *(undefined8 *)(param_4->m_name + 0x24) = *(undefined8 *)((pdVar15->m_details).m_name + 0x24);
-      *(undefined8 *)(param_4->m_name + 0x2c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 0x24) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 0x24);
+      *(undefined8 *)(outFileDetails->m_name + 0x2c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x3c);
-      *(undefined8 *)(param_4->m_name + 0x34) = *(undefined8 *)((pdVar15->m_details).m_name + 0x34);
-      *(undefined8 *)(param_4->m_name + 0x3c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 0x34) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 0x34);
+      *(undefined8 *)(outFileDetails->m_name + 0x3c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x4c);
-      *(undefined8 *)(param_4->m_name + 0x44) = *(undefined8 *)((pdVar15->m_details).m_name + 0x44);
-      *(undefined8 *)(param_4->m_name + 0x4c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 0x44) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 0x44);
+      *(undefined8 *)(outFileDetails->m_name + 0x4c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x5c);
-      *(undefined8 *)(param_4->m_name + 0x54) = *(undefined8 *)((pdVar15->m_details).m_name + 0x54);
-      *(undefined8 *)(param_4->m_name + 0x5c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 0x54) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 0x54);
+      *(undefined8 *)(outFileDetails->m_name + 0x5c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x6c);
-      *(undefined8 *)(param_4->m_name + 100) = *(undefined8 *)((pdVar15->m_details).m_name + 100);
-      *(undefined8 *)(param_4->m_name + 0x6c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 100) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 100);
+      *(undefined8 *)(outFileDetails->m_name + 0x6c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_name + 0x7c);
-      *(undefined8 *)(param_4->m_name + 0x74) = *(undefined8 *)((pdVar15->m_details).m_name + 0x74);
-      *(undefined8 *)(param_4->m_name + 0x7c) = uVar1;
+      *(undefined8 *)(outFileDetails->m_name + 0x74) =
+           *(undefined8 *)((pdVar15->m_details).m_name + 0x74);
+      *(undefined8 *)(outFileDetails->m_name + 0x7c) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_computedHashValue.hashBytes + 8);
-      *(undefined8 *)(param_4->m_computedHashValue).hashBytes =
+      *(undefined8 *)(outFileDetails->m_computedHashValue).hashBytes =
            *(undefined8 *)(pdVar15->m_details).m_computedHashValue.hashBytes;
-      *(undefined8 *)((param_4->m_computedHashValue).hashBytes + 8) = uVar1;
+      *(undefined8 *)((outFileDetails->m_computedHashValue).hashBytes + 8) = uVar1;
       uVar1 = *(undefined8 *)((pdVar15->m_details).m_computedHashValue.hashBytes + 0x18);
-      *(undefined8 *)((param_4->m_computedHashValue).hashBytes + 0x10) =
+      *(undefined8 *)((outFileDetails->m_computedHashValue).hashBytes + 0x10) =
            *(undefined8 *)((pdVar15->m_details).m_computedHashValue.hashBytes + 0x10);
-      *(undefined8 *)((param_4->m_computedHashValue).hashBytes + 0x18) = uVar1;
+      *(undefined8 *)((outFileDetails->m_computedHashValue).hashBytes + 0x18) = uVar1;
       sVar7 = (pdVar15->m_details).m_originID;
       uVar8 = *(undefined2 *)&(pdVar15->m_details).field_0xb6;
       uVar9 = (pdVar15->m_details).m_serverCreateTime;
       uVar10 = (pdVar15->m_details).m_serverModifiedTime;
-      param_4->m_size = (pdVar15->m_details).m_size;
-      param_4->m_originID = sVar7;
-      *(undefined2 *)&param_4->field_0xb6 = uVar8;
-      param_4->m_serverCreateTime = uVar9;
-      param_4->m_serverModifiedTime = uVar10;
+      outFileDetails->m_size = (pdVar15->m_details).m_size;
+      outFileDetails->m_originID = sVar7;
+      *(undefined2 *)&outFileDetails->field_0xb6 = uVar8;
+      outFileDetails->m_serverCreateTime = uVar9;
+      outFileDetails->m_serverModifiedTime = uVar10;
       bVar11 = (pdVar15->m_details).m_streamingInProgress;
       uVar12 = *(undefined3 *)&(pdVar15->m_details).field_0xc5;
-      param_4->m_timestamp = (pdVar15->m_details).m_timestamp;
-      param_4->m_streamingInProgress = bVar11;
-      *(undefined3 *)&param_4->field_0xc5 = uVar12;
+      outFileDetails->m_timestamp = (pdVar15->m_details).m_timestamp;
+      outFileDetails->m_streamingInProgress = bVar11;
+      *(undefined3 *)&outFileDetails->field_0xc5 = uVar12;
     }
     return bVar13;
   }
@@ -233,7 +241,7 @@ DCache_TOC_GetFileDetails
 // 14139FB40  DCache_TOC_GetIndex  (qcommon/com_dcache_toc.cpp:101)
 
 bool __cdecl
-DCache_TOC_GetIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,int *param_4)
+DCache_TOC_GetIndex(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,int *index)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -243,7 +251,7 @@ DCache_TOC_GetIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_
   ulonglong uVar5;
   
   uVar3 = 0;
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
   pdVar2 = *ppdVar1;
   uVar5 = uVar3;
   do {
@@ -262,15 +270,15 @@ DCache_TOC_GetIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     pdVar2 = *ppdVar1;
-    if (*(ulong64 *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 0xc)) == param_2) {
+    if (*(ulong64 *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 0xc)) == fileID) {
       if (pdVar2 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
       }
       pdVar2 = *ppdVar1;
-      if (*(dcacheLocation_t *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 4)) == param_3) {
-        *param_4 = iVar4;
+      if (*(dcacheLocation_t *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 4)) == location) {
+        *index = iVar4;
         return true;
       }
     }
@@ -282,7 +290,7 @@ DCache_TOC_GetIndex(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_
 
 // 14139F980  DCache_TOC_GetFileSize  (qcommon/com_dcache_toc.cpp:115)
 
-int __cdecl DCache_TOC_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3)
+int __cdecl DCache_TOC_GetFileSize(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -292,8 +300,8 @@ int __cdecl DCache_TOC_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLo
   ulonglong uVar5;
   
   uVar3 = 0;
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
-  pdVar2 = s_dcacheTOCs[(int)param_1];
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
+  pdVar2 = s_dcacheTOCs[(int)cacheType];
   uVar5 = uVar3;
   do {
     if (pdVar2 == (dcacheTOC_t *)0x0) {
@@ -311,14 +319,14 @@ int __cdecl DCache_TOC_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLo
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     pdVar2 = *ppdVar1;
-    if (*(ulong64 *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 0xc)) == param_2) {
+    if (*(ulong64 *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 0xc)) == fileID) {
       if (pdVar2 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
       }
       pdVar2 = *ppdVar1;
-      if (*(dcacheLocation_t *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 4)) == param_3) {
+      if (*(dcacheLocation_t *)(pdVar2->m_fileInfo[0].m_details.m_name + (uVar3 - 4)) == location) {
         if (pdVar2 != (dcacheTOC_t *)0x0) {
           return (*ppdVar1)->m_fileInfo[iVar4].m_details.m_size;
         }
@@ -335,22 +343,22 @@ int __cdecl DCache_TOC_GetFileSize(dcacheType_t param_1,ulong64 param_2,dcacheLo
 
 // 14139E3D0  DCache_TOC_AssertFileIndex  (qcommon/com_dcache_toc.cpp:129)
 
-bool __cdecl DCache_TOC_AssertFileIndex(dcacheType_t param_1,int param_2)
+bool __cdecl DCache_TOC_AssertFileIndex(dcacheType_t cacheType,int fileIndex)
 
 {
   bool bVar1;
   Online_ErrorReporting *this;
   dcacheTOC_t *pdVar2;
   
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  if (param_2 < s_dcacheTOCs[(int)param_1]->m_numFiles) {
-    if (-1 < param_2) {
-      pdVar2 = DCache_TOC_GetTOC(param_1);
-      bVar1 = pdVar2->m_numFiles <= param_2;
+  if (fileIndex < s_dcacheTOCs[(int)cacheType]->m_numFiles) {
+    if (-1 < fileIndex) {
+      pdVar2 = DCache_TOC_GetTOC(cacheType);
+      bVar1 = pdVar2->m_numFiles <= fileIndex;
       if (bVar1) {
         this = Online_ErrorReporting::GetInstancePtr();
         Online_ErrorReporting::ReportError(this,TOC_FILE_INDEX,(char *)0x0);
@@ -370,20 +378,20 @@ bool __cdecl DCache_TOC_AssertFileIndex(dcacheType_t param_1,int param_2)
 
 // 14139FDC0  DCache_TOC_IsBitSet  (qcommon/com_dcache_toc.cpp:165)
 
-bool __cdecl DCache_TOC_IsBitSet(dcacheType_t param_1,int param_2,int param_3)
+bool __cdecl DCache_TOC_IsBitSet(dcacheType_t cacheType,int fileIndex,int index)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  uVar2 = param_3 >> 0x1f & 7;
-  iVar1 = param_3 + uVar2;
-  return (bool)(s_dcacheTOCs[(int)param_1]->m_fileInfo[param_2].m_bitfield[iVar1 >> 3] >>
+  uVar2 = index >> 0x1f & 7;
+  iVar1 = index + uVar2;
+  return (bool)(s_dcacheTOCs[(int)cacheType]->m_fileInfo[fileIndex].m_bitfield[iVar1 >> 3] >>
                 (((byte)iVar1 & 7) - (char)uVar2 & 0x1f) & 1);
 }
 
@@ -393,94 +401,94 @@ bool __cdecl DCache_TOC_IsBitSet(dcacheType_t param_1,int param_2,int param_3)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::insert_before
           (list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *this,
-          list_node<dcacheFileDetails_t_*> *param_1,list_node<dcacheFileDetails_t_*> *param_2)
+          list_node<dcacheFileDetails_t_*> *p_posNode,list_node<dcacheFileDetails_t_*> *p_newNode)
 
 {
-  if (param_2 == (list_node<dcacheFileDetails_t_*> *)0x0) {
+  if (p_newNode == (list_node<dcacheFileDetails_t_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<dcacheFileDetails_t_*> *)0x0) {
+  if (p_posNode == (list_node<dcacheFileDetails_t_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<dcacheFileDetails_t_*> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<dcacheFileDetails_t_*> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
 
 // 14139FEA0  DCache_TOC_IsBlockReserved  (qcommon/com_dcache_toc.cpp:182)
 
-bool __cdecl DCache_TOC_IsBlockReserved(dcacheType_t param_1,int param_2)
+bool __cdecl DCache_TOC_IsBlockReserved(dcacheType_t cacheType,int blockIndex)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  uVar2 = param_2 >> 0x1f & 7;
-  iVar1 = param_2 + uVar2;
-  return (bool)(s_dcacheTOCs[(int)param_1]->m_usedBlocks[iVar1 >> 3] >>
+  uVar2 = blockIndex >> 0x1f & 7;
+  iVar1 = blockIndex + uVar2;
+  return (bool)(s_dcacheTOCs[(int)cacheType]->m_usedBlocks[iVar1 >> 3] >>
                 (((byte)iVar1 & 7) - (char)uVar2 & 0x1f) & 1);
 }
 
 
 // 14139F330  DCache_TOC_GetBlocksUsed  (qcommon/com_dcache_toc.cpp:223)
 
-int __cdecl DCache_TOC_GetBlocksUsed(dcacheType_t param_1,int param_2)
+int __cdecl DCache_TOC_GetBlocksUsed(dcacheType_t cacheType,int fileIndex)
 
 {
   bool bVar1;
   Online_ErrorReporting *this;
+  int index;
   int iVar2;
-  int iVar3;
   
-  bVar1 = DCache_TOC_AssertFileIndex(param_1,param_2);
+  bVar1 = DCache_TOC_AssertFileIndex(cacheType,fileIndex);
   if (!bVar1) {
     this = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(this,TOC_FILE_INDEX_BLOCKS_USED,(char *)0x0);
     return 0;
   }
-  iVar3 = 0;
   iVar2 = 0;
+  index = 0;
   do {
-    bVar1 = DCache_TOC_IsBitSet(param_1,param_2,iVar2);
+    bVar1 = DCache_TOC_IsBitSet(cacheType,fileIndex,index);
     if (bVar1) {
-      iVar3 = iVar3 + 1;
+      iVar2 = iVar2 + 1;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 0x868);
-  return iVar3;
+    index = index + 1;
+  } while (index < 0x868);
+  return iVar2;
 }
 
 
 // 14139F200  DCache_TOC_GetBlocksRemaining  (qcommon/com_dcache_toc.cpp:247)
 
-int __cdecl DCache_TOC_GetBlocksRemaining(dcacheType_t param_1)
+int __cdecl DCache_TOC_GetBlocksRemaining(dcacheType_t cacheType)
 
 {
   int iVar1;
@@ -492,12 +500,12 @@ int __cdecl DCache_TOC_GetBlocksRemaining(dcacheType_t param_1)
   iVar3 = 0x868;
   lVar4 = 0;
   do {
-    if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+    if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
-    bVar2 = s_dcacheTOCs[(int)param_1]->m_usedBlocks[lVar4];
+    bVar2 = s_dcacheTOCs[(int)cacheType]->m_usedBlocks[lVar4];
     if (bVar2 != 0) {
       do {
         iVar1 = iVar3 + -1;
@@ -524,7 +532,7 @@ int __cdecl DCache_TOC_GetBlocksRemaining(dcacheType_t param_1)
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl DCache_TOC_TouchByIndex(dcacheType_t param_1,int param_2)
+void __cdecl DCache_TOC_TouchByIndex(dcacheType_t cacheType,int fileIndex)
 
 {
   ulong64 uVar1;
@@ -543,18 +551,18 @@ void __cdecl DCache_TOC_TouchByIndex(dcacheType_t param_1,int param_2)
   longlong lVar13;
   Mem_LargeLocal local_30;
   
-  bVar5 = DCache_TOC_AssertFileIndex(param_1,param_2);
+  bVar5 = DCache_TOC_AssertFileIndex(cacheType,fileIndex);
   if (bVar5) {
     iVar6 = Sys_Milliseconds();
-    pdVar7 = DCache_TOC_GetTOC(param_1);
-    pdVar7->m_fileInfo[param_2].m_details.m_timestamp = iVar6;
-    pdVar7 = DCache_TOC_GetTOC(param_1);
-    if (param_2 != pdVar7->m_numFiles + -1) {
+    pdVar7 = DCache_TOC_GetTOC(cacheType);
+    pdVar7->m_fileInfo[fileIndex].m_details.m_timestamp = iVar6;
+    pdVar7 = DCache_TOC_GetTOC(cacheType);
+    if (fileIndex != pdVar7->m_numFiles + -1) {
       Mem_LargeLocal::Mem_LargeLocal(&local_30,0x1d8,"dcacheFileInfo_t tempFileInfo");
-      pdVar7 = DCache_TOC_GetTOC(param_1);
+      pdVar7 = DCache_TOC_GetTOC(cacheType);
       lVar13 = 3;
       lVar11 = 3;
-      pdVar4 = pdVar7->m_fileInfo + param_2;
+      pdVar4 = pdVar7->m_fileInfo + fileIndex;
       puVar3 = local_30.m_ptr;
       do {
         puVar10 = puVar3;
@@ -603,13 +611,13 @@ void __cdecl DCache_TOC_TouchByIndex(dcacheType_t param_1,int param_2)
       puVar10[0x18] = *(ulong64 *)&(pdVar8->m_details).m_timestamp;
       puVar10[0x19] = uVar1;
       puVar10[0x1a] = *(ulong64 *)(pdVar8->m_bitfield + 8);
-      pdVar7 = DCache_TOC_GetTOC(param_1);
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar7 = DCache_TOC_GetTOC(cacheType);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       iVar6 = pdVar9->m_numFiles;
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       lVar11 = 3;
       puVar3 = (ulong64 *)((longlong)pdVar7 + (longlong)iVar6 * 0x1d8 + -0x1b8);
-      pdVar4 = pdVar9->m_fileInfo + param_2;
+      pdVar4 = pdVar9->m_fileInfo + fileIndex;
       do {
         pdVar8 = pdVar4;
         puVar10 = puVar3;
@@ -668,8 +676,8 @@ void __cdecl DCache_TOC_TouchByIndex(dcacheType_t param_1,int param_2)
       *(int3 *)&(pdVar8->m_details).field_0xc5 = (int3)(uVar1 >> 0x28);
       *(ulong64 *)pdVar8->m_bitfield = uVar2;
       *(ulong64 *)(pdVar8->m_bitfield + 8) = puVar10[0x1a];
-      pdVar7 = DCache_TOC_GetTOC(param_1);
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar7 = DCache_TOC_GetTOC(cacheType);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       puVar3 = (ulong64 *)((longlong)pdVar7 + (longlong)pdVar9->m_numFiles * 0x1d8 + -0x1b8);
       do {
         puVar12 = local_30.m_ptr;
@@ -731,7 +739,7 @@ void __cdecl DCache_TOC_TouchByIndex(dcacheType_t param_1,int param_2)
 
 // 1413A0600  DCache_TOC_RemoveFile  (qcommon/com_dcache_toc.cpp:342)
 
-int __cdecl DCache_TOC_RemoveFile(dcacheType_t param_1,int param_2)
+int __cdecl DCache_TOC_RemoveFile(dcacheType_t cacheType,int fileIndex)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -742,11 +750,11 @@ int __cdecl DCache_TOC_RemoveFile(dcacheType_t param_1,int param_2)
   int iVar6;
   ulonglong uVar7;
   longlong lVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  uint index;
+  ulonglong uVar9;
   
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
@@ -756,23 +764,23 @@ int __cdecl DCache_TOC_RemoveFile(dcacheType_t param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(DCache_TOC_GetTOC( cacheType )->m_numFiles > 0)","%s");
   }
-  bVar3 = DCache_TOC_AssertFileIndex(param_1,param_2);
-  if ((!bVar3) || (pdVar4 = DCache_TOC_GetTOC(param_1), pdVar4->m_numFiles == 0)) {
+  bVar3 = DCache_TOC_AssertFileIndex(cacheType,fileIndex);
+  if ((!bVar3) || (pdVar4 = DCache_TOC_GetTOC(cacheType), pdVar4->m_numFiles == 0)) {
     Com_PrintError(0x10,"dcache[%d]: Invalid file index passed to \'DCache_TOC_RemoveFile\'\n");
     pOVar5 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar5,TOC_REMOVE_FILE,(char *)0x0);
     return 0;
   }
-  bVar3 = DCache_TOC_AssertFileIndex(param_1,param_2);
+  bVar3 = DCache_TOC_AssertFileIndex(cacheType,fileIndex);
   if (bVar3) {
     uVar7 = 0;
     lVar8 = 0xee1c0;
-    uVar10 = uVar7;
+    uVar9 = uVar7;
     do {
-      uVar9 = (uint)uVar7;
-      bVar3 = DCache_TOC_IsBitSet(param_1,param_2,uVar9);
+      index = (uint)uVar7;
+      bVar3 = DCache_TOC_IsBitSet(cacheType,fileIndex,index);
       if (bVar3) {
-        uVar10 = (ulonglong)((int)uVar10 + 1);
+        uVar9 = (ulonglong)((int)uVar9 + 1);
         if (*ppdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",
@@ -795,28 +803,28 @@ int __cdecl DCache_TOC_RemoveFile(dcacheType_t param_1,int param_2)
                              0x1e,ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
         }
         (*ppdVar1)->m_usedBlocks[uVar7 >> 3] =
-             ((*ppdVar1)->m_usedBlocks[uVar7 >> 3] | (byte)(1 << (uVar9 & 7))) &
-             ~(byte)(1 << (uVar9 & 7));
+             ((*ppdVar1)->m_usedBlocks[uVar7 >> 3] | (byte)(1 << (index & 7))) &
+             ~(byte)(1 << (index & 7));
       }
-      iVar6 = (int)uVar10;
-      uVar7 = (ulonglong)(uVar9 + 1);
+      iVar6 = (int)uVar9;
+      uVar7 = (ulonglong)(index + 1);
       lVar8 = lVar8 + 4;
-    } while ((int)(uVar9 + 1) < 0x868);
+    } while ((int)(index + 1) < 0x868);
   }
   else {
     pOVar5 = Online_ErrorReporting::GetInstancePtr();
     Online_ErrorReporting::ReportError(pOVar5,TOC_FILE_INDEX_FREE_BLOCKS,(char *)0x0);
     iVar6 = 0;
   }
-  pdVar4 = DCache_TOC_GetTOC(param_1);
-  memset(pdVar4->m_fileInfo + param_2,0,0x1d8);
+  pdVar4 = DCache_TOC_GetTOC(cacheType);
+  memset(pdVar4->m_fileInfo + fileIndex,0,0x1d8);
   return iVar6;
 }
 
 
 // 14139ED20  DCache_TOC_FreeBlocks  (qcommon/com_dcache_toc.cpp:364)
 
-int __cdecl DCache_TOC_FreeBlocks(dcacheType_t param_1,int param_2)
+int __cdecl DCache_TOC_FreeBlocks(dcacheType_t cacheType,int blocksNeeded)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -831,7 +839,7 @@ int __cdecl DCache_TOC_FreeBlocks(dcacheType_t param_1,int param_2)
   iVar8 = 0;
   iVar7 = 0;
   iVar6 = 0;
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
   while( true ) {
     if (*ppdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -839,10 +847,10 @@ int __cdecl DCache_TOC_FreeBlocks(dcacheType_t param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     if ((*ppdVar1)->m_numFiles <= iVar6) break;
-    iVar4 = DCache_TOC_RemoveFile(param_1,iVar6);
+    iVar4 = DCache_TOC_RemoveFile(cacheType,iVar6);
     iVar8 = iVar8 + iVar4;
     iVar7 = iVar7 + 1;
-    if (param_2 <= iVar8) break;
+    if (blocksNeeded <= iVar8) break;
     iVar6 = iVar6 + 1;
   }
   if (iVar7 < 1) {
@@ -858,11 +866,11 @@ int __cdecl DCache_TOC_FreeBlocks(dcacheType_t param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     if ((*ppdVar1)->m_numFiles <= iVar6) break;
-    bVar3 = DCache_TOC_AssertFileIndex(param_1,iVar6);
+    bVar3 = DCache_TOC_AssertFileIndex(cacheType,iVar6);
     if (bVar3) {
       iVar4 = 0;
       do {
-        DCache_TOC_IsBitSet(param_1,iVar6,iVar4);
+        DCache_TOC_IsBitSet(cacheType,iVar6,iVar4);
         iVar4 = iVar4 + 1;
       } while (iVar4 < 0x868);
       iVar6 = iVar6 + 1;
@@ -950,9 +958,9 @@ int __cdecl DCache_TOC_FreeBlocks(dcacheType_t param_1,int param_2)
 /* WARNING: Type propagation algorithm not settling */
 
 dcacheResult_t __cdecl
-DCache_TOC_Allocate(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,short param_4,
-                   char *param_5,int param_6,int param_7,uint param_8,bool param_9,uint param_10,
-                   uint param_11)
+DCache_TOC_Allocate(dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,short originID,
+                   char *fileName,int fileNameSize,int fileSize,uint fileVersion,bool streamedFile,
+                   uint createTime,uint modifiedTime)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -978,9 +986,9 @@ DCache_TOC_Allocate(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_
   longlong lVar21;
   Mem_LargeLocal local_50;
   
-  if (param_7 - 1U < 0x10d00000) {
-    uVar15 = param_7 >> 0x1f & 0x1ffff;
-    uVar6 = param_7 + uVar15;
+  if (fileSize - 1U < 0x10d00000) {
+    uVar15 = fileSize >> 0x1f & 0x1ffff;
+    uVar6 = fileSize + uVar15;
     iVar12 = (int)uVar6 >> 0x11;
     iVar18 = iVar12 + 1;
     if ((uVar6 & 0x1ffff) == uVar15) {
@@ -1007,20 +1015,20 @@ DCache_TOC_Allocate(dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_
   iVar18 = 0;
 LAB_14139d703:
   uVar17 = 0;
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
   if (*ppdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
   if ((*ppdVar1)->m_numFiles == 0x800) {
-    if (param_1 == DCACHE_TYPE_PERSISTENT) {
+    if (cacheType == DCACHE_TYPE_PERSISTENT) {
       pOVar8 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar8,TOC_ALLOC_MAX_FILES,(char *)0x0);
       return DCACHE_RESULT_ERROR;
     }
-    iVar12 = DCache_TOC_RemoveFile(param_1,0);
-    if ((iVar12 == 0) || (pdVar9 = DCache_TOC_GetTOC(param_1), pdVar9->m_numFiles == 0x800)) {
+    iVar12 = DCache_TOC_RemoveFile(cacheType,0);
+    if ((iVar12 == 0) || (pdVar9 = DCache_TOC_GetTOC(cacheType), pdVar9->m_numFiles == 0x800)) {
       pOVar8 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar8,TOC_ALLOC_REMOVE_FILE,(char *)0x0);
       return DCACHE_RESULT_ERROR;
@@ -1058,37 +1066,38 @@ LAB_14139d703:
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     pdVar9 = *ppdVar1;
-    if (*(ulong64 *)(pdVar9->m_fileInfo[0].m_details.m_name + (uVar19 - 0xc)) == param_2) {
+    if (*(ulong64 *)(pdVar9->m_fileInfo[0].m_details.m_name + (uVar19 - 0xc)) == fileID) {
       if (pdVar9 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
       }
       pdVar9 = *ppdVar1;
-      if (*(dcacheLocation_t *)(pdVar9->m_fileInfo[0].m_details.m_name + (uVar19 - 4)) == param_3) {
+      if (*(dcacheLocation_t *)(pdVar9->m_fileInfo[0].m_details.m_name + (uVar19 - 4)) == location)
+      {
         return DCACHE_RESULT_FOUND;
       }
     }
     iVar12 = iVar12 + 1;
     uVar19 = uVar19 + 0x1d8;
   }
-  iVar12 = DCache_TOC_GetBlocksRemaining(param_1);
+  iVar12 = DCache_TOC_GetBlocksRemaining(cacheType);
   if (iVar12 < iVar18) {
-    if (param_1 == DCACHE_TYPE_PERSISTENT) {
+    if (cacheType == DCACHE_TYPE_PERSISTENT) {
       pOVar8 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar8,TOC_ALLOC_MORE_BLOCKS_NEEDED,(char *)0x0);
       return DCACHE_RESULT_ERROR;
     }
-    iVar7 = DCache_TOC_FreeBlocks(param_1,iVar18 - iVar12);
+    iVar7 = DCache_TOC_FreeBlocks(cacheType,iVar18 - iVar12);
     if ((iVar7 == 0) || (iVar7 < iVar18 - iVar12)) {
       pOVar8 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar8,TOC_ALLOC_FREE_MORE_BLOCKS_NEEDED,(char *)0x0);
       return DCACHE_RESULT_ERROR;
     }
   }
-  iVar12 = DCache_TOC_GetBlocksRemaining(param_1);
+  iVar12 = DCache_TOC_GetBlocksRemaining(cacheType);
   if (iVar12 < iVar18) {
-    DCache_TOC_DumpTOC(param_1);
+    DCache_TOC_DumpTOC(cacheType);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"",
@@ -1108,7 +1117,7 @@ LAB_14139d703:
     uVar15 = (uVar6 & 7) - uVar15;
     iVar12 = (int)uVar6 >> 3;
     if (((*ppdVar1)->m_usedBlocks[iVar12] >> ((byte)uVar15 & 0x1f) & 1) == 0) {
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       uVar6 = pdVar9->m_numFiles;
       if (0x7ff < (int)uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -1139,9 +1148,9 @@ LAB_14139dc47:
         return DCACHE_RESULT_ERROR;
       }
       if (0x7ff < uVar6) goto LAB_14139dc47;
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       pdVar9->m_usedBlocks[iVar12] = pdVar9->m_usedBlocks[iVar12] | (byte)(1 << (uVar15 & 0x1f));
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       puVar2 = pdVar9->m_fileInfo[(int)uVar6].m_bitfield + iVar12;
       *puVar2 = *puVar2 | (byte)(1 << (uVar15 & 0x1f));
       iVar18 = iVar18 + -1;
@@ -1149,50 +1158,50 @@ LAB_14139dc47:
     uVar17 = (ulonglong)(iVar7 + 1U);
   } while ((int)(iVar7 + 1U) < 0x868);
   if (iVar18 == 0) {
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_fileID = param_2;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_location = param_3;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_originID = param_4;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_size = param_7;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_version = param_8;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_serverCreateTime = param_10;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_serverModifiedTime = param_11;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
-    pdVar10 = DCache_TOC_GetTOC(param_1);
-    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_streamingInProgress = param_9;
-    if (param_5 != (char *)0x0) {
-      pdVar9 = DCache_TOC_GetTOC(param_1);
-      pdVar10 = DCache_TOC_GetTOC(param_1);
-      Core_strcpy(pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_name,0x80,param_5);
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_fileID = fileID;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_location = location;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_originID = originID;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_size = fileSize;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_version = fileVersion;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_serverCreateTime = createTime;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_serverModifiedTime = modifiedTime;
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
+    pdVar10 = DCache_TOC_GetTOC(cacheType);
+    pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_streamingInProgress = streamedFile;
+    if (fileName != (char *)0x0) {
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
+      pdVar10 = DCache_TOC_GetTOC(cacheType);
+      Core_strcpy(pdVar9->m_fileInfo[pdVar10->m_numFiles].m_details.m_name,0x80,fileName);
     }
-    pdVar9 = DCache_TOC_GetTOC(param_1);
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
     pdVar9->m_numFiles = pdVar9->m_numFiles + 1;
-    pdVar9 = DCache_TOC_GetTOC(param_1);
+    pdVar9 = DCache_TOC_GetTOC(cacheType);
     iVar18 = pdVar9->m_numFiles;
     iVar12 = iVar18 + -1;
-    bVar5 = DCache_TOC_AssertFileIndex(param_1,iVar12);
+    bVar5 = DCache_TOC_AssertFileIndex(cacheType,iVar12);
     if (bVar5) {
       iVar7 = Sys_Milliseconds();
       lVar21 = (longlong)iVar18 * 0x1d8;
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       *(int *)((longlong)pdVar9 + lVar21 + -0xf8) = iVar7;
-      pdVar9 = DCache_TOC_GetTOC(param_1);
+      pdVar9 = DCache_TOC_GetTOC(cacheType);
       if (iVar12 != pdVar9->m_numFiles + -1) {
         Mem_LargeLocal::Mem_LargeLocal(&local_50,0x1d8,"dcacheFileInfo_t tempFileInfo");
-        pdVar9 = DCache_TOC_GetTOC(param_1);
+        pdVar9 = DCache_TOC_GetTOC(cacheType);
         lVar20 = 3;
         lVar16 = 3;
         puVar4 = (undefined8 *)((longlong)pdVar9 + lVar21 + -0x1b8);
@@ -1244,10 +1253,10 @@ LAB_14139dc47:
         puVar13[0x18] = puVar11[0x18];
         puVar13[0x19] = uVar3;
         puVar13[0x1a] = puVar11[0x1a];
-        pdVar9 = DCache_TOC_GetTOC(param_1);
-        pdVar10 = DCache_TOC_GetTOC(param_1);
+        pdVar9 = DCache_TOC_GetTOC(cacheType);
+        pdVar10 = DCache_TOC_GetTOC(cacheType);
         iVar18 = pdVar10->m_numFiles;
-        pdVar10 = DCache_TOC_GetTOC(param_1);
+        pdVar10 = DCache_TOC_GetTOC(cacheType);
         lVar16 = 3;
         puVar4 = (undefined8 *)((longlong)pdVar9 + (longlong)iVar18 * 0x1d8 + -0x1b8);
         puVar14 = (undefined8 *)((longlong)pdVar10 + lVar21 + -0x1b8);
@@ -1298,8 +1307,8 @@ LAB_14139dc47:
         puVar13[0x18] = puVar11[0x18];
         puVar13[0x19] = uVar3;
         puVar13[0x1a] = puVar11[0x1a];
-        pdVar9 = DCache_TOC_GetTOC(param_1);
-        pdVar10 = DCache_TOC_GetTOC(param_1);
+        pdVar9 = DCache_TOC_GetTOC(cacheType);
+        pdVar10 = DCache_TOC_GetTOC(cacheType);
         puVar4 = (undefined8 *)((longlong)pdVar9 + (longlong)pdVar10->m_numFiles * 0x1d8 + -0x1b8);
         do {
           puVar11 = local_50.m_ptr;
@@ -1365,7 +1374,7 @@ LAB_14139dc47:
 
 // 14139EB90  DCache_TOC_FlushTOC  (qcommon/com_dcache_toc.cpp:598)
 
-void __cdecl DCache_TOC_FlushTOC(dcacheType_t param_1,bool param_2)
+void __cdecl DCache_TOC_FlushTOC(dcacheType_t cacheType,bool keepAdditionalData)
 
 {
   dcacheTOC_t *_Dst;
@@ -1374,12 +1383,12 @@ void __cdecl DCache_TOC_FlushTOC(dcacheType_t param_1,bool param_2)
   Mem_LargeLocal local_20;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_20,0x14,"dcacheAdditionalData_t additionalData");
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  _Dst = s_dcacheTOCs[(int)param_1];
+  _Dst = s_dcacheTOCs[(int)cacheType];
   if (_Dst == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x25b,
@@ -1394,7 +1403,7 @@ void __cdecl DCache_TOC_FlushTOC(dcacheType_t param_1,bool param_2)
   _Dst->m_versionMinor = 9;
   _Dst->m_localFileIDSequence = 0xffffffff;
   (_Dst->m_additionalData).m_remotePurgeCacheRequestId = *(int *)((longlong)local_20.m_ptr + 4);
-  if (param_2) {
+  if (keepAdditionalData) {
     uVar1 = *(undefined8 *)local_20.m_ptr;
     uVar2 = *(undefined8 *)((longlong)local_20.m_ptr + 8);
     (_Dst->m_additionalData).m_languageSetting = (int)uVar1;
@@ -1425,7 +1434,7 @@ void __cdecl DCache_TOC_Shutdown(void)
 
 // 14139E7D0  DCache_TOC_DumpTOC  (qcommon/com_dcache_toc.cpp:672)
 
-void __cdecl DCache_TOC_DumpTOC(dcacheType_t param_1)
+void __cdecl DCache_TOC_DumpTOC(dcacheType_t cacheType)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -1433,39 +1442,39 @@ void __cdecl DCache_TOC_DumpTOC(dcacheType_t param_1)
   Online_ErrorReporting *pOVar3;
   int iVar4;
   longlong lVar5;
+  int fileIndex;
   int iVar6;
-  int iVar7;
-  longlong lVar8;
-  int iVar9;
+  longlong lVar7;
+  int iVar8;
   
   Com_Printf(0x10,"dcache: %20s %20s %20s %20s %20s %20s %20s %64s %64s\n");
-  iVar9 = 0;
-  iVar6 = 0;
-  ppdVar1 = s_dcacheTOCs + (int)param_1;
-  lVar8 = 0;
+  iVar8 = 0;
+  fileIndex = 0;
+  ppdVar1 = s_dcacheTOCs + (int)cacheType;
+  lVar7 = 0;
   while( true ) {
     if (*ppdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
-    if ((*ppdVar1)->m_numFiles <= iVar6) break;
+    if ((*ppdVar1)->m_numFiles <= fileIndex) break;
     if (*ppdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
-    if (*(longlong *)((*ppdVar1)->m_fileInfo[0].m_details.m_name + lVar8 + -0xc) != 0) {
+    if (*(longlong *)((*ppdVar1)->m_fileInfo[0].m_details.m_name + lVar7 + -0xc) != 0) {
       if (*ppdVar1 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
       }
-      bVar2 = DCache_TOC_AssertFileIndex(param_1,iVar6);
+      bVar2 = DCache_TOC_AssertFileIndex(cacheType,fileIndex);
       if (bVar2) {
         iVar4 = 0;
         do {
-          DCache_TOC_IsBitSet(param_1,iVar6,iVar4);
+          DCache_TOC_IsBitSet(cacheType,fileIndex,iVar4);
           iVar4 = iVar4 + 1;
         } while (iVar4 < 0x868);
       }
@@ -1481,29 +1490,29 @@ void __cdecl DCache_TOC_DumpTOC(dcacheType_t param_1)
       } while (lVar5 < 0x20);
       Com_Printf(0x10,"\n");
     }
-    bVar2 = DCache_TOC_AssertFileIndex(param_1,iVar6);
+    bVar2 = DCache_TOC_AssertFileIndex(cacheType,fileIndex);
     if (bVar2) {
-      iVar7 = 0;
+      iVar6 = 0;
       iVar4 = 0;
       do {
-        bVar2 = DCache_TOC_IsBitSet(param_1,iVar6,iVar4);
+        bVar2 = DCache_TOC_IsBitSet(cacheType,fileIndex,iVar4);
         if (bVar2) {
-          iVar7 = iVar7 + 1;
+          iVar6 = iVar6 + 1;
         }
         iVar4 = iVar4 + 1;
       } while (iVar4 < 0x868);
-      iVar9 = iVar9 + iVar7;
-      iVar6 = iVar6 + 1;
-      lVar8 = lVar8 + 0x1d8;
+      iVar8 = iVar8 + iVar6;
+      fileIndex = fileIndex + 1;
+      lVar7 = lVar7 + 0x1d8;
     }
     else {
       pOVar3 = Online_ErrorReporting::GetInstancePtr();
       Online_ErrorReporting::ReportError(pOVar3,TOC_FILE_INDEX_BLOCKS_USED,(char *)0x0);
-      iVar6 = iVar6 + 1;
-      lVar8 = lVar8 + 0x1d8;
+      fileIndex = fileIndex + 1;
+      lVar7 = lVar7 + 0x1d8;
     }
   }
-  if (0x868 < iVar9) {
+  if (0x868 < iVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,"(totalBlocksUsed <= 2152)","%s");
@@ -1519,7 +1528,7 @@ void __cdecl DCache_TOC_DumpTOC(dcacheType_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *param_1)
+bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *toc)
 
 {
   ulong64 uVar1;
@@ -1540,7 +1549,7 @@ bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (dcacheTOC_t *)0x0) {
+  if (toc == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x2b8,
                        ASSERT_TYPE_ASSERT,"(toc)","%s");
@@ -1554,8 +1563,8 @@ bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *param_1)
     bVar5 = false;
   }
   else {
-    memcpy(_Dst,param_1,0xf0480);
-    memset(param_1->m_fileInfo,0,0xec000);
+    memcpy(_Dst,toc,0xf0480);
+    memset(toc->m_fileInfo,0,0xec000);
     uVar11 = 0;
     iVar10 = 0;
     if (0 < *(int *)((longlong)_Dst + 0xf0470)) {
@@ -1564,7 +1573,7 @@ bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *param_1)
         if ((int)puVar9[1] != 0) {
           lVar7 = 3;
           puVar3 = puVar9;
-          pdVar4 = param_1->m_fileInfo + uVar11;
+          pdVar4 = toc->m_fileInfo + uVar11;
           do {
             pdVar8 = pdVar4;
             puVar6 = puVar3;
@@ -1629,7 +1638,7 @@ bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *param_1)
         puVar9 = puVar9 + 0x3b;
       } while (iVar10 < *(int *)((longlong)_Dst + 0xf0470));
     }
-    param_1->m_numFiles = uVar11;
+    toc->m_numFiles = uVar11;
     PMem_Free(&local_28,"DCACHE_TOC",PMEM_STACK_GAME);
     StreamerMemLoan::~StreamerMemLoan(&local_28);
     bVar5 = true;
@@ -1642,28 +1651,28 @@ bool __cdecl DCache_TOC_CondenseTOC(dcacheTOC_t *param_1)
 
 bool __cdecl
 DCache_TOC_GetCacheLocationFiles
-          (dcacheType_t param_1,int param_2,fixed_list<dcacheFileDetails_t_*,2048,0> *param_3)
+          (dcacheType_t cacheType,int locations,fixed_list<dcacheFileDetails_t_*,2048,0> *outFiles)
 
 {
   undefined1 *puVar1;
   dcacheTOC_t *pdVar2;
-  list_node<dcacheFileDetails_t_*> *plVar3;
-  int iVar4;
-  dcacheLocation_t *pdVar5;
+  list_node<dcacheFileDetails_t_*> *p_newNode;
+  int iVar3;
+  dcacheLocation_t *pdVar4;
   
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  pdVar2 = s_dcacheTOCs[(int)param_1];
-  iVar4 = 0;
+  pdVar2 = s_dcacheTOCs[(int)cacheType];
+  iVar3 = 0;
   if (0 < pdVar2->m_numFiles) {
-    pdVar5 = &pdVar2->m_fileInfo[0].m_details.m_location;
+    pdVar4 = &pdVar2->m_fileInfo[0].m_details.m_location;
     do {
-      if ((((dcacheFileDetails_t *)(pdVar5 + -2))->m_fileID != 0) &&
-         ((*pdVar5 & param_2) != DCACHE_LOC_INVALID)) {
-        puVar1 = &param_3->field_0xc000;
+      if ((((dcacheFileDetails_t *)(pdVar4 + -2))->m_fileID != 0) &&
+         ((*pdVar4 & locations) != DCACHE_LOC_INVALID)) {
+        puVar1 = &outFiles->field_0xc000;
         if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1676,19 +1685,19 @@ DCache_TOC_GetCacheLocationFiles
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar3 = *(list_node<dcacheFileDetails_t_*> **)puVar1;
-        *(longlong *)puVar1 = plVar3->_padding_;
-        plVar3->_padding_ = 0;
-        plVar3->_padding_ = 0;
-        plVar3->m_data = &pdVar2->m_fileInfo[iVar4].m_details;
+        p_newNode = *(list_node<dcacheFileDetails_t_*> **)puVar1;
+        *(longlong *)puVar1 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        p_newNode->m_data = &pdVar2->m_fileInfo[iVar3].m_details;
         ntl::internal::list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_>::
         insert_before((list_head_base<ntl::internal::list_node<dcacheFileDetails_t_*>_> *)
-                      &param_3->field_0xc008,
-                      (list_node<dcacheFileDetails_t_*> *)&param_3->field_0xc008,plVar3);
+                      &outFiles->field_0xc008,
+                      (list_node<dcacheFileDetails_t_*> *)&outFiles->field_0xc008,p_newNode);
       }
-      iVar4 = iVar4 + 1;
-      pdVar5 = pdVar5 + 0x76;
-    } while (iVar4 < pdVar2->m_numFiles);
+      iVar3 = iVar3 + 1;
+      pdVar4 = pdVar4 + 0x76;
+    } while (iVar3 < pdVar2->m_numFiles);
   }
   return true;
 }
@@ -1698,18 +1707,19 @@ DCache_TOC_GetCacheLocationFiles
 
 bool __cdecl
 DCache_TOC_SetNewLocation
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,dcacheLocation_t param_4)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          dcacheLocation_t newLocation)
 
 {
   dcacheTOC_t *pdVar1;
   bool bVar2;
   int local_res8 [2];
   
-  if (s_dcacheTOCs[(int)param_1] != (dcacheTOC_t *)0x0) {
-    pdVar1 = s_dcacheTOCs[(int)param_1];
-    bVar2 = DCache_TOC_GetIndex(param_1,param_2,param_3,local_res8);
+  if (s_dcacheTOCs[(int)cacheType] != (dcacheTOC_t *)0x0) {
+    pdVar1 = s_dcacheTOCs[(int)cacheType];
+    bVar2 = DCache_TOC_GetIndex(cacheType,fileID,location,local_res8);
     if (bVar2) {
-      pdVar1->m_fileInfo[local_res8[0]].m_details.m_location = param_4;
+      pdVar1->m_fileInfo[local_res8[0]].m_details.m_location = newLocation;
     }
     return bVar2;
   }
@@ -1721,94 +1731,95 @@ DCache_TOC_SetNewLocation
 
 // 1413A0300  DCache_TOC_RemotePurgeCacheRequest  (qcommon/com_dcache_toc.cpp:768)
 
-void __cdecl DCache_TOC_RemotePurgeCacheRequest(int param_1)
+void __cdecl DCache_TOC_RemotePurgeCacheRequest(int remotePurgeCacheRequestId)
 
 {
-  dcacheTOC_t *pdVar1;
+  dcacheTOC_t *toc;
   dcacheTOC_t *_Dst;
+  undefined8 uVar1;
   undefined8 uVar2;
-  undefined8 uVar3;
-  void *pvVar4;
-  bool bVar5;
-  int iVar6;
-  char *pcVar7;
+  void *pvVar3;
+  bool bVar4;
+  int iVar5;
+  char *contextString;
   Online_ErrorReporting *this;
-  dcacheTOC_t **ppdVar8;
-  dcacheType_t dVar9;
-  undefined2 *puVar10;
-  int *piVar11;
+  dcacheTOC_t **ppdVar6;
+  dcacheType_t cacheType;
+  undefined2 *puVar7;
+  int *piVar8;
   undefined2 local_res8 [4];
   int local_res10 [2];
   Mem_LargeLocal local_50;
   
   local_res8[0] = 0;
-  dVar9 = DCACHE_TYPE_TEMPORARY;
+  cacheType = DCACHE_TYPE_TEMPORARY;
   local_res10[0] = 0;
   local_res10[1] = 0;
-  puVar10 = local_res8;
-  ppdVar8 = s_dcacheTOCs;
-  piVar11 = local_res10;
+  puVar7 = local_res8;
+  ppdVar6 = s_dcacheTOCs;
+  piVar8 = local_res10;
   do {
-    if (*ppdVar8 == (dcacheTOC_t *)0x0) {
+    if (*ppdVar6 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
-    pdVar1 = *ppdVar8;
-    if (pdVar1 == (dcacheTOC_t *)0x0) {
-      iVar6 = -1;
+    toc = *ppdVar6;
+    if (toc == (dcacheTOC_t *)0x0) {
+      iVar5 = -1;
     }
     else {
-      iVar6 = (pdVar1->m_additionalData).m_remotePurgeCacheRequestId;
+      iVar5 = (toc->m_additionalData).m_remotePurgeCacheRequestId;
     }
-    *piVar11 = iVar6;
-    if ((pdVar1 != (dcacheTOC_t *)0x0) &&
-       ((pdVar1->m_additionalData).m_remotePurgeCacheRequestId != param_1)) {
+    *piVar8 = iVar5;
+    if ((toc != (dcacheTOC_t *)0x0) &&
+       ((toc->m_additionalData).m_remotePurgeCacheRequestId != remotePurgeCacheRequestId)) {
       Mem_LargeLocal::Mem_LargeLocal(&local_50,0x14,"dcacheAdditionalData_t additionalData");
-      pvVar4 = local_50.m_ptr;
-      if (*ppdVar8 == (dcacheTOC_t *)0x0) {
+      pvVar3 = local_50.m_ptr;
+      if (*ppdVar6 == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                            ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
       }
-      _Dst = *ppdVar8;
+      _Dst = *ppdVar6;
       if (_Dst == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x25b
                            ,ASSERT_TYPE_ASSERT,"(toc)","%s");
       }
-      uVar2 = *(undefined8 *)&(_Dst->m_additionalData).m_corruptionConfig;
+      uVar1 = *(undefined8 *)&(_Dst->m_additionalData).m_corruptionConfig;
       *(undefined8 *)local_50.m_ptr = *(undefined8 *)&_Dst->m_additionalData;
-      *(undefined8 *)((longlong)local_50.m_ptr + 8) = uVar2;
+      *(undefined8 *)((longlong)local_50.m_ptr + 8) = uVar1;
       *(int *)((longlong)local_50.m_ptr + 0x10) = (_Dst->m_additionalData).m_genericConfig;
       memset(_Dst,0,0xf0480);
       _Dst->m_versionMajor = 0xb;
       _Dst->m_versionMinor = 9;
       _Dst->m_localFileIDSequence = 0xffffffff;
-      (_Dst->m_additionalData).m_remotePurgeCacheRequestId = *(int *)((longlong)pvVar4 + 4);
-      uVar2 = *(undefined8 *)pvVar4;
-      uVar3 = *(undefined8 *)((longlong)pvVar4 + 8);
-      (_Dst->m_additionalData).m_languageSetting = (int)uVar2;
-      (_Dst->m_additionalData).m_remotePurgeCacheRequestId = (int)((ulonglong)uVar2 >> 0x20);
-      (_Dst->m_additionalData).m_corruptionConfig = (int)uVar3;
-      (_Dst->m_additionalData).m_checksumConfig = (int)((ulonglong)uVar3 >> 0x20);
-      (_Dst->m_additionalData).m_genericConfig = *(int *)((longlong)pvVar4 + 0x10);
+      (_Dst->m_additionalData).m_remotePurgeCacheRequestId = *(int *)((longlong)pvVar3 + 4);
+      uVar1 = *(undefined8 *)pvVar3;
+      uVar2 = *(undefined8 *)((longlong)pvVar3 + 8);
+      (_Dst->m_additionalData).m_languageSetting = (int)uVar1;
+      (_Dst->m_additionalData).m_remotePurgeCacheRequestId = (int)((ulonglong)uVar1 >> 0x20);
+      (_Dst->m_additionalData).m_corruptionConfig = (int)uVar2;
+      (_Dst->m_additionalData).m_checksumConfig = (int)((ulonglong)uVar2 >> 0x20);
+      (_Dst->m_additionalData).m_genericConfig = *(int *)((longlong)pvVar3 + 0x10);
       Mem_LargeLocal::~Mem_LargeLocal(&local_50);
-      (pdVar1->m_additionalData).m_remotePurgeCacheRequestId = param_1;
-      bVar5 = DCache_IO_SerializeTOC(dVar9,pdVar1);
-      if (bVar5) {
-        *(undefined1 *)puVar10 = 1;
+      (toc->m_additionalData).m_remotePurgeCacheRequestId = remotePurgeCacheRequestId;
+      bVar4 = DCache_IO_SerializeTOC(cacheType,toc);
+      if (bVar4) {
+        *(undefined1 *)puVar7 = 1;
       }
     }
-    dVar9 = dVar9 + DCACHE_TYPE_PERSISTENT;
-    piVar11 = piVar11 + 1;
-    ppdVar8 = ppdVar8 + 1;
-    puVar10 = (undefined2 *)((longlong)puVar10 + 1);
-    if (1 < (int)dVar9) {
-      if ((param_1 != local_res10[0]) || (param_1 != local_res10[1])) {
-        pcVar7 = va("RemotePurgeCache: %d, %d:%d(%d), %d:%d(%d)");
+    cacheType = cacheType + DCACHE_TYPE_PERSISTENT;
+    piVar8 = piVar8 + 1;
+    ppdVar6 = ppdVar6 + 1;
+    puVar7 = (undefined2 *)((longlong)puVar7 + 1);
+    if (1 < (int)cacheType) {
+      if ((remotePurgeCacheRequestId != local_res10[0]) ||
+         (remotePurgeCacheRequestId != local_res10[1])) {
+        contextString = va("RemotePurgeCache: %d, %d:%d(%d), %d:%d(%d)");
         this = Online_ErrorReporting::GetInstancePtr();
-        Online_ErrorReporting::ReportError(this,TOC_REMOTE_PURGE_CACHE,pcVar7);
+        Online_ErrorReporting::ReportError(this,TOC_REMOTE_PURGE_CACHE,contextString);
         Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144000490);
       }
       return;
@@ -1819,7 +1830,7 @@ void __cdecl DCache_TOC_RemotePurgeCacheRequest(int param_1)
 
 // 1413A0180  DCache_TOC_OnCorruptionConfig  (qcommon/com_dcache_toc.cpp:807)
 
-void __cdecl DCache_TOC_OnCorruptionConfig(int param_1)
+void __cdecl DCache_TOC_OnCorruptionConfig(int onCorruptionConfig)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -1832,7 +1843,7 @@ void __cdecl DCache_TOC_OnCorruptionConfig(int param_1)
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     if (*ppdVar1 != (dcacheTOC_t *)0x0) {
-      ((*ppdVar1)->m_additionalData).m_corruptionConfig = param_1;
+      ((*ppdVar1)->m_additionalData).m_corruptionConfig = onCorruptionConfig;
     }
     ppdVar1 = ppdVar1 + 1;
   } while ((longlong)ppdVar1 < 0x14cac17e0);
@@ -1842,7 +1853,7 @@ void __cdecl DCache_TOC_OnCorruptionConfig(int param_1)
 
 // 1413A00C0  DCache_TOC_OnChecksumConfig  (qcommon/com_dcache_toc.cpp:821)
 
-void __cdecl DCache_TOC_OnChecksumConfig(int param_1)
+void __cdecl DCache_TOC_OnChecksumConfig(int onChecksumConfig)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -1855,7 +1866,7 @@ void __cdecl DCache_TOC_OnChecksumConfig(int param_1)
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     if (*ppdVar1 != (dcacheTOC_t *)0x0) {
-      ((*ppdVar1)->m_additionalData).m_checksumConfig = param_1;
+      ((*ppdVar1)->m_additionalData).m_checksumConfig = onChecksumConfig;
     }
     ppdVar1 = ppdVar1 + 1;
   } while ((longlong)ppdVar1 < 0x14cac17e0);
@@ -1865,7 +1876,7 @@ void __cdecl DCache_TOC_OnChecksumConfig(int param_1)
 
 // 1413A0240  DCache_TOC_OnGenericConfig  (qcommon/com_dcache_toc.cpp:835)
 
-void __cdecl DCache_TOC_OnGenericConfig(int param_1)
+void __cdecl DCache_TOC_OnGenericConfig(int onGenericConfig)
 
 {
   dcacheTOC_t **ppdVar1;
@@ -1878,7 +1889,7 @@ void __cdecl DCache_TOC_OnGenericConfig(int param_1)
                          ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
     }
     if (*ppdVar1 != (dcacheTOC_t *)0x0) {
-      ((*ppdVar1)->m_additionalData).m_genericConfig = param_1;
+      ((*ppdVar1)->m_additionalData).m_genericConfig = onGenericConfig;
     }
     ppdVar1 = ppdVar1 + 1;
   } while ((longlong)ppdVar1 < 0x14cac17e0);
@@ -1890,8 +1901,8 @@ void __cdecl DCache_TOC_OnGenericConfig(int param_1)
 
 bool __cdecl
 DCache_TOC_VerifyHash
-          (dcacheType_t param_1,ulong64 param_2,dcacheLocation_t param_3,
-          cccHashValueSHA256_t *param_4)
+          (dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          cccHashValueSHA256_t *inHash)
 
 {
   dcacheTOC_t *pdVar1;
@@ -1899,15 +1910,15 @@ DCache_TOC_VerifyHash
   int iVar3;
   int local_res8 [2];
   
-  if (s_dcacheTOCs[(int)param_1] == (dcacheTOC_t *)0x0) {
+  if (s_dcacheTOCs[(int)cacheType] == (dcacheTOC_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_dcache_toc.cpp",0x1e,
                        ASSERT_TYPE_ASSERT,"(s_dcacheTOCs[cacheType])","%s");
   }
-  pdVar1 = s_dcacheTOCs[(int)param_1];
-  bVar2 = DCache_TOC_GetIndex(param_1,param_2,param_3,local_res8);
+  pdVar1 = s_dcacheTOCs[(int)cacheType];
+  bVar2 = DCache_TOC_GetIndex(cacheType,fileID,location,local_res8);
   if ((bVar2) &&
-     (iVar3 = memcmp(&pdVar1->m_fileInfo[local_res8[0]].m_details.m_computedHashValue,param_4,0x20),
+     (iVar3 = memcmp(&pdVar1->m_fileInfo[local_res8[0]].m_details.m_computedHashValue,inHash,0x20),
      iVar3 == 0)) {
     return true;
   }

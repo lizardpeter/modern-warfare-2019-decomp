@@ -56,34 +56,34 @@ int __cdecl BG_GetExecutionAnimTypeCount(void)
 
 // 1410C6690  BG_GetPlayerAnimTypeName  (bgame/bg_weapons_load_obj.cpp:668)
 
-char * __cdecl BG_GetPlayerAnimTypeName(int param_1)
+char * __cdecl BG_GetPlayerAnimTypeName(int index)
 
 {
-  return g_playerAnimTypeNames[param_1];
+  return g_playerAnimTypeNames[index];
 }
 
 
 // 1410C66E0  BG_GetScriptedAnimTypeName  (bgame/bg_weapons_load_obj.cpp:674)
 
-char * __cdecl BG_GetScriptedAnimTypeName(int param_1)
+char * __cdecl BG_GetScriptedAnimTypeName(int index)
 
 {
-  return g_scriptedAnimTypeNames[param_1];
+  return g_scriptedAnimTypeNames[index];
 }
 
 
 // 1410C6730  BG_GetScriptedSceneAnimTypeName  (bgame/bg_weapons_load_obj.cpp:680)
 
-char * __cdecl BG_GetScriptedSceneAnimTypeName(int param_1)
+char * __cdecl BG_GetScriptedSceneAnimTypeName(int index)
 
 {
-  return g_scriptedSceneAnimTypeNames[param_1];
+  return g_scriptedSceneAnimTypeNames[index];
 }
 
 
 // 1410C6470  BG_GetNameIndex  (bgame/bg_weapons_load_obj.cpp:689)
 
-int __cdecl BG_GetNameIndex(char *param_1,char **param_2,uint param_3,int param_4)
+int __cdecl BG_GetNameIndex(char *value,char **names,uint nameCount,int noneIndex)
 
 {
   byte bVar1;
@@ -95,23 +95,23 @@ int __cdecl BG_GetNameIndex(char *param_1,char **param_2,uint param_3,int param_
   longlong lVar7;
   longlong lVar8;
   
-  if (param_1 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  if (param_2 == (char **)0x0) {
+  if (names == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x2b3,
                        ASSERT_TYPE_ASSERT,"(names)","%s");
   }
   uVar6 = 0;
-  if (param_3 == 0) {
-    return param_4;
+  if (nameCount == 0) {
+    return noneIndex;
   }
 LAB_1410c6516:
-  pbVar5 = (byte *)*param_2;
-  if (param_1 == (char *)0x0) {
+  pbVar5 = (byte *)*names;
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -121,7 +121,7 @@ LAB_1410c6516:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)value - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -148,9 +148,9 @@ LAB_1410c6516:
     }
   } while( true );
   uVar6 = uVar6 + 1;
-  param_2 = param_2 + 1;
-  if (param_3 <= uVar6) {
-    return param_4;
+  names = names + 1;
+  if (nameCount <= uVar6) {
+    return noneIndex;
   }
   goto LAB_1410c6516;
 }
@@ -159,12 +159,12 @@ LAB_1410c6516:
 // 1410C66C0  BG_GetScriptedAnimTypeIndex  (bgame/bg_weapons_load_obj.cpp:706)
 // global g_scriptedAnimTypeNamesCount 14bb477e8 HighGlobal uint (4)
 
-int __cdecl BG_GetScriptedAnimTypeIndex(char *param_1)
+int __cdecl BG_GetScriptedAnimTypeIndex(char *value)
 
 {
   int iVar1;
   
-  iVar1 = BG_GetNameIndex(param_1,g_scriptedAnimTypeNames,g_scriptedAnimTypeNamesCount,0);
+  iVar1 = BG_GetNameIndex(value,g_scriptedAnimTypeNames,g_scriptedAnimTypeNamesCount,0);
   return iVar1;
 }
 
@@ -172,12 +172,12 @@ int __cdecl BG_GetScriptedAnimTypeIndex(char *param_1)
 // 1410C6710  BG_GetScriptedSceneAnimTypeIndex  (bgame/bg_weapons_load_obj.cpp:713)
 // global g_scriptedSceneAnimTypeNamesCount 14bb477ec HighGlobal uint (4)
 
-int __cdecl BG_GetScriptedSceneAnimTypeIndex(char *param_1)
+int __cdecl BG_GetScriptedSceneAnimTypeIndex(char *value)
 
 {
   int iVar1;
   
-  iVar1 = BG_GetNameIndex(param_1,g_scriptedSceneAnimTypeNames,g_scriptedSceneAnimTypeNamesCount,0);
+  iVar1 = BG_GetNameIndex(value,g_scriptedSceneAnimTypeNames,g_scriptedSceneAnimTypeNamesCount,0);
   return iVar1;
 }
 
@@ -185,28 +185,28 @@ int __cdecl BG_GetScriptedSceneAnimTypeIndex(char *param_1)
 // 1410C60F0  BG_GetExecutionAnimTypeIndex  (bgame/bg_weapons_load_obj.cpp:720)
 // global g_executionAnimTypeNamesCount 14bb49c00 HighGlobal uint (4)
 
-int __cdecl BG_GetExecutionAnimTypeIndex(char *param_1)
+int __cdecl BG_GetExecutionAnimTypeIndex(char *value)
 
 {
   int iVar1;
   
-  iVar1 = BG_GetNameIndex(param_1,g_executionAnimTypeNames,g_executionAnimTypeNamesCount,0);
+  iVar1 = BG_GetNameIndex(value,g_executionAnimTypeNames,g_executionAnimTypeNamesCount,0);
   return iVar1;
 }
 
 
 // 1410C6110  BG_GetExecutionAnimTypeName  (bgame/bg_weapons_load_obj.cpp:727)
 
-char * __cdecl BG_GetExecutionAnimTypeName(int param_1)
+char * __cdecl BG_GetExecutionAnimTypeName(int index)
 
 {
-  return g_executionAnimTypeNames[param_1];
+  return g_executionAnimTypeNames[index];
 }
 
 
 // 1410C62A0  BG_GetImpactTypeNameSuffix  (bgame/bg_weapons_load_obj.cpp:733)
 
-ImpactTypeSuffix __cdecl BG_GetImpactTypeNameSuffix(char *param_1,char **param_2)
+ImpactTypeSuffix __cdecl BG_GetImpactTypeNameSuffix(char *name,char **outSuffixBegin)
 
 {
   bool bVar1;
@@ -216,12 +216,12 @@ ImpactTypeSuffix __cdecl BG_GetImpactTypeNameSuffix(char *param_1,char **param_2
   longlong lVar5;
   char **ppcVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (char **)0x0) {
+  if (outSuffixBegin == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x2df,
                        ASSERT_TYPE_ASSERT,"(outSuffixBegin)","%s");
@@ -230,17 +230,17 @@ ImpactTypeSuffix __cdecl BG_GetImpactTypeNameSuffix(char *param_1,char **param_2
   lVar3 = -1;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
+  } while (name[lVar3] != '\0');
   IVar4 = NORMAL;
   ppcVar6 = g_impactTypeSuffixes;
   while( true ) {
     ppcVar6 = ppcVar6 + 1;
-    bVar1 = Core_EndsWith(param_1,*ppcVar6);
+    bVar1 = Core_EndsWith(name,*ppcVar6);
     iVar2 = (int)lVar3;
     if (bVar1) break;
     IVar4 = IVar4 + NORMAL;
     if (EXIT < IVar4) {
-      *param_2 = param_1 + iVar2;
+      *outSuffixBegin = name + iVar2;
       return NONE;
     }
   }
@@ -248,7 +248,7 @@ ImpactTypeSuffix __cdecl BG_GetImpactTypeNameSuffix(char *param_1,char **param_2
     lVar5 = lVar5 + 1;
   } while (g_impactTypeSuffixes[(int)IVar4][lVar5] != '\0');
   if ((int)lVar5 <= iVar2) {
-    *param_2 = param_1 + ((longlong)iVar2 - (longlong)(int)lVar5);
+    *outSuffixBegin = name + ((longlong)iVar2 - (longlong)(int)lVar5);
     return IVar4;
   }
                     /* WARNING: Subroutine does not return */
@@ -270,7 +270,7 @@ int __cdecl BG_GetImpactTypeCount(void)
 // 1410C6140  BG_GetImpactTypeIndex  (bgame/bg_weapons_load_obj.cpp:767)
 // global g_impactTypeNamesCount 14bb49c04 HighGlobal uint (4)
 
-int __cdecl BG_GetImpactTypeIndex(char *param_1)
+int __cdecl BG_GetImpactTypeIndex(char *value)
 
 {
   char cVar1;
@@ -279,7 +279,7 @@ int __cdecl BG_GetImpactTypeIndex(char *param_1)
   uint uVar4;
   longlong lVar5;
   
-  uVar3 = BG_GetNameIndex(param_1,g_impactTypeNames,g_impactTypeNamesCount,0);
+  uVar3 = BG_GetNameIndex(value,g_impactTypeNames,g_impactTypeNamesCount,0);
   if (g_impactTypeNamesCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x30f,
@@ -287,12 +287,12 @@ int __cdecl BG_GetImpactTypeIndex(char *param_1)
                        "(unsigned)( index ) < (unsigned)( g_impactTypeNamesCount )",
                        "index doesn\'t index g_impactTypeNamesCount\n\t%i not in [0, %i)");
   }
-  lVar5 = (longlong)g_impactTypeNames[(int)uVar3] - (longlong)param_1;
+  lVar5 = (longlong)g_impactTypeNames[(int)uVar3] - (longlong)value;
   do {
-    cVar1 = *param_1;
-    cVar2 = param_1[lVar5];
+    cVar1 = *value;
+    cVar2 = value[lVar5];
     if (cVar1 != cVar2) break;
-    param_1 = param_1 + 1;
+    value = value + 1;
   } while (cVar2 != '\0');
   uVar4 = 0xffffffff;
   if (cVar1 == cVar2) {
@@ -305,17 +305,17 @@ int __cdecl BG_GetImpactTypeIndex(char *param_1)
 // 1410C6220  BG_GetImpactTypeName  (bgame/bg_weapons_load_obj.cpp:782)
 // global g_impactTypeNamesCount 14bb49c04 HighGlobal uint (4)
 
-char * __cdecl BG_GetImpactTypeName(int param_1)
+char * __cdecl BG_GetImpactTypeName(int index)
 
 {
-  if (g_impactTypeNamesCount <= (uint)param_1) {
+  if (g_impactTypeNamesCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( g_impactTypeNamesCount )",
                        "index doesn\'t index g_impactTypeNamesCount\n\t%i not in [0, %i)");
   }
-  return g_impactTypeNames[param_1];
+  return g_impactTypeNames[index];
 }
 
 
@@ -327,24 +327,24 @@ char * __cdecl BG_GetImpactTypeName(int param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl BG_WeaponCamo_FindImage(Material *param_1,uint param_2)
+GfxImage * __cdecl BG_WeaponCamo_FindImage(Material *overrideMaterialTarget,uint hash)
 
 {
   MaterialTextureDef *pMVar1;
   MaterialTextureDef *pMVar2;
   
-  if (param_1 == (Material *)0x0) {
+  if (overrideMaterialTarget == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x317,
                        ASSERT_TYPE_ASSERT,"(overrideMaterialTarget)","%s");
   }
-  pMVar1 = param_1->textureTable;
-  pMVar2 = pMVar1 + param_1->textureCount;
+  pMVar1 = overrideMaterialTarget->textureTable;
+  pMVar2 = pMVar1 + overrideMaterialTarget->textureCount;
   while( true ) {
     if (pMVar1 == pMVar2) {
       return (GfxImage *)0x0;
     }
-    if (pMVar1->index == param_2) break;
+    if (pMVar1->index == hash) break;
     pMVar1 = pMVar1 + 1;
   }
   if (pMVar1->image != (GfxImage *)0x0) {
@@ -358,42 +358,42 @@ GfxImage * __cdecl BG_WeaponCamo_FindImage(Material *param_1,uint param_2)
 
 // 1410C68A0  BG_GetWeaponTypeName  (bgame/bg_weapons_load_obj.cpp:3350)
 
-char * __cdecl BG_GetWeaponTypeName(weapType_t param_1)
+char * __cdecl BG_GetWeaponTypeName(weapType_t type)
 
 {
-  if (WEAPTYPE_EQUIP_DEPLOY < param_1) {
+  if (WEAPTYPE_EQUIP_DEPLOY < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0xd17,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( szWeapTypeNames ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( szWeapTypeNames )\n\t%i not in [0, %i)");
   }
-  return szWeapTypeNames[(int)param_1];
+  return szWeapTypeNames[(int)type];
 }
 
 
 // 1410C6750  BG_GetWeaponClassName  (bgame/bg_weapons_load_obj.cpp:3358)
 
-char * __cdecl BG_GetWeaponClassName(weapClass_t param_1)
+char * __cdecl BG_GetWeaponClassName(weapClass_t type)
 
 {
-  if (WEAPCLASS_NONE < param_1) {
+  if (WEAPCLASS_NONE < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0xd1f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( szWeapClassNames ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( szWeapClassNames )\n\t%i not in [0, %i)");
   }
-  return szWeapClassNames[(int)param_1];
+  return szWeapClassNames[(int)type];
 }
 
 
 // 1410C6830  BG_GetWeaponOffhandClassName  (bgame/bg_weapons_load_obj.cpp:3366)
 
-char * __cdecl BG_GetWeaponOffhandClassName(OffhandClass param_1)
+char * __cdecl BG_GetWeaponOffhandClassName(OffhandClass type)
 
 {
-  if (OFFHAND_CLASS_OTHER < param_1) {
+  if (OFFHAND_CLASS_OTHER < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0xd27,
                        ASSERT_TYPE_ASSERT,
@@ -402,16 +402,16 @@ char * __cdecl BG_GetWeaponOffhandClassName(OffhandClass param_1)
                        "type doesn\'t index ARRAY_COUNT( szWeapOffhandClassNames )\n\t%i not in [0, %i)"
                       );
   }
-  return szWeapOffhandClassNames[(int)param_1];
+  return szWeapOffhandClassNames[(int)type];
 }
 
 
 // 1410C67C0  BG_GetWeaponInventoryTypeName  (bgame/bg_weapons_load_obj.cpp:3374)
 
-char * __cdecl BG_GetWeaponInventoryTypeName(weapInventoryType_t param_1)
+char * __cdecl BG_GetWeaponInventoryTypeName(weapInventoryType_t type)
 
 {
-  if (WEAPINVENTORY_MODEL_ONLY < param_1) {
+  if (WEAPINVENTORY_MODEL_ONLY < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0xd2f,
                        ASSERT_TYPE_ASSERT,
@@ -420,16 +420,16 @@ char * __cdecl BG_GetWeaponInventoryTypeName(weapInventoryType_t param_1)
                        "type doesn\'t index ARRAY_COUNT( szWeapInventoryTypeNames )\n\t%i not in [0, %i)"
                       );
   }
-  return szWeapInventoryTypeNames[(int)param_1];
+  return szWeapInventoryTypeNames[(int)type];
 }
 
 
 // 1410C7370  BG_WeaponTypeIsOffhand  (bgame/bg_weapons_load_obj.cpp:3382)
 
-bool __cdecl BG_WeaponTypeIsOffhand(weapType_t param_1)
+bool __cdecl BG_WeaponTypeIsOffhand(weapType_t weapType)
 
 {
-  if ((param_1 != WEAPTYPE_GRENADE) && (2 < param_1 - WEAPTYPE_SCRIPT)) {
+  if ((weapType != WEAPTYPE_GRENADE) && (2 < weapType - WEAPTYPE_SCRIPT)) {
     return false;
   }
   return true;
@@ -439,7 +439,7 @@ bool __cdecl BG_WeaponTypeIsOffhand(weapType_t param_1)
 // 1410C6A60  BG_LoadTypes  (bgame/bg_weapons_load_obj.cpp:3462)
 // global s_playerAnimTypeBuf 147ebe600 HighGlobal undefined8 (8)
 
-int __cdecl BG_LoadTypes(char *param_1,char **param_2,int param_3)
+int __cdecl BG_LoadTypes(char *filename,char **animTypeNames,int size)
 
 {
   char cVar1;
@@ -453,12 +453,12 @@ int __cdecl BG_LoadTypes(char *param_1,char **param_2,int param_3)
   Mem_LargeLocal local_40;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0xd87,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_2 == (char **)0x0) {
+  if (animTypeNames == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0xd88,
                        ASSERT_TYPE_ASSERT,"(animTypeNames)","%s");
@@ -467,14 +467,14 @@ int __cdecl BG_LoadTypes(char *param_1,char **param_2,int param_3)
   iVar5 = 0;
   bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (bVar3) {
-    local_res8 = Com_LoadRawTextFile(param_1,local_40.m_ptr,0x18000);
+    local_res8 = Com_LoadRawTextFile(filename,local_40.m_ptr,0x18000);
     if (local_res8 == (char *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f53670);
     }
     Com_BeginParseSession("BG_AnimParseAnimScript");
     pcVar4 = Com_Parse(&local_res8);
     while ((pcVar4 != (char *)0x0 && (*pcVar4 != '\0'))) {
-      if (param_3 <= iVar5) {
+      if (size <= iVar5) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f536d0);
       }
       uVar2 = s_playerAnimTypeBuf._20480_8_;
@@ -500,7 +500,7 @@ int __cdecl BG_LoadTypes(char *param_1,char **param_2,int param_3)
                            ,0x36,ASSERT_TYPE_ASSERT,"( available() >= size_bytes )","%s");
       }
       lVar6 = uVar8 + s_playerAnimTypeBuf._20480_8_;
-      *param_2 = (char *)s_playerAnimTypeBuf._20480_8_;
+      *animTypeNames = (char *)s_playerAnimTypeBuf._20480_8_;
       s_playerAnimTypeBuf._20480_8_ = lVar6;
       lVar6 = uVar2 - (longlong)pcVar4;
       do {
@@ -509,7 +509,7 @@ int __cdecl BG_LoadTypes(char *param_1,char **param_2,int param_3)
         pcVar4 = pcVar4 + 1;
       } while (cVar1 != '\0');
       iVar5 = iVar5 + 1;
-      param_2 = param_2 + 1;
+      animTypeNames = animTypeNames + 1;
       pcVar4 = Com_Parse(&local_res8);
     }
     Com_EndParseSession();
@@ -522,99 +522,99 @@ int __cdecl BG_LoadTypes(char *param_1,char **param_2,int param_3)
 // 1410C6E60  BG_ValidateImpactTypeNames  (bgame/bg_weapons_load_obj.cpp:3513)
 // global g_impactTypeNamesCount 14bb49c04 HighGlobal uint (4)
 
-void __cdecl BG_ValidateImpactTypeNames(char **param_1,int param_2)
+void __cdecl BG_ValidateImpactTypeNames(char **impactTypeNames,int impactTypeNamesCount)
 
 {
   byte bVar1;
   byte bVar2;
-  char *pcVar3;
-  bool bVar4;
+  char *str;
+  bool bVar3;
+  uint uVar4;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  longlong lVar8;
-  byte *pbVar9;
+  longlong lVar7;
+  byte *pbVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  char **ppcVar14;
+  char **ppcVar13;
   
-  uVar12 = 0;
-  uVar13 = uVar12;
-  if (0 < param_2) {
+  uVar11 = 0;
+  uVar12 = uVar11;
+  if (0 < impactTypeNamesCount) {
     do {
-      pcVar3 = param_1[uVar13];
-      if (pcVar3 == (char *)0x0) {
+      str = impactTypeNames[uVar12];
+      if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",
                            0x2de,ASSERT_TYPE_ASSERT,"(name)","%s");
       }
-      lVar11 = -1;
+      lVar10 = -1;
       do {
-        lVar11 = lVar11 + 1;
-      } while (pcVar3[lVar11] != '\0');
-      uVar7 = 1;
-      lVar10 = 1;
+        lVar10 = lVar10 + 1;
+      } while (str[lVar10] != '\0');
+      uVar6 = 1;
+      lVar9 = 1;
 LAB_1410c6f07:
-      bVar4 = Core_EndsWith(pcVar3,g_impactTypeSuffixes[lVar10]);
-      if (!bVar4) goto code_r0x0001410c6f17;
-      lVar8 = -1;
+      bVar3 = Core_EndsWith(str,g_impactTypeSuffixes[lVar9]);
+      if (!bVar3) goto code_r0x0001410c6f17;
+      lVar7 = -1;
       do {
-        lVar8 = lVar8 + 1;
-      } while (g_impactTypeSuffixes[lVar10][lVar8] != '\0');
-      if ((int)lVar11 < (int)lVar8) {
+        lVar7 = lVar7 + 1;
+      } while (g_impactTypeSuffixes[lVar9][lVar7] != '\0');
+      if ((int)lVar10 < (int)lVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",
                            0x2ec,ASSERT_TYPE_ASSERT,"( suffixLength ) <= ( length )",
                            "%s <= %s\n\t%i, %i");
       }
-      if (lVar10 != 0) {
+      if (lVar9 != 0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f53720);
       }
 LAB_1410c6fc5:
-      uVar13 = uVar13 + 1;
-      if ((longlong)param_2 <= (longlong)uVar13) break;
+      uVar12 = uVar12 + 1;
+      if ((longlong)impactTypeNamesCount <= (longlong)uVar12) break;
     } while( true );
   }
   if (g_impactTypeNamesCount != 0) {
-    ppcVar14 = g_impactTypeNames;
-    uVar13 = uVar12;
+    ppcVar13 = g_impactTypeNames;
+    uVar12 = uVar11;
 LAB_1410c7016:
-    uVar7 = (uint)uVar13;
-    pbVar9 = (byte *)*ppcVar14;
-    if (pbVar9 == (byte *)0x0) {
+    uVar6 = (uint)uVar12;
+    pbVar8 = (byte *)*ppcVar13;
+    if (pbVar8 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar10 = (longlong)&s_none - (longlong)pbVar9;
-    lVar11 = 0x7fffffff;
+    lVar9 = (longlong)&s_none - (longlong)pbVar8;
+    lVar10 = 0x7fffffff;
     do {
-      bVar1 = pbVar9[lVar10];
-      uVar5 = (uint)bVar1;
-      bVar2 = *pbVar9;
-      pbVar9 = pbVar9 + 1;
-      if (lVar11 == 0) goto LAB_1410c70bc;
+      bVar1 = pbVar8[lVar9];
+      uVar4 = (uint)bVar1;
+      bVar2 = *pbVar8;
+      pbVar8 = pbVar8 + 1;
+      if (lVar10 == 0) goto LAB_1410c70bc;
       if ((uint)bVar1 != (uint)bVar2) {
-        uVar5 = bVar1 + 0x20;
+        uVar4 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar5 = (uint)bVar1;
+          uVar4 = (uint)bVar1;
         }
-        uVar6 = bVar2 + 0x20;
+        uVar5 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar6 = (uint)bVar2;
+          uVar5 = (uint)bVar2;
         }
-        if (uVar5 != uVar6) goto LAB_1410c709e;
+        if (uVar4 != uVar5) goto LAB_1410c709e;
       }
-      lVar11 = lVar11 + -1;
-      if (uVar5 == 0) goto LAB_1410c70bc;
+      lVar10 = lVar10 + -1;
+      if (uVar4 == 0) goto LAB_1410c70bc;
     } while( true );
   }
 LAB_1410c70b9:
-  uVar7 = 0;
+  uVar6 = 0;
 LAB_1410c70bc:
-  if (g_impactTypeNamesCount <= uVar7) {
+  if (g_impactTypeNamesCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,
@@ -622,27 +622,27 @@ LAB_1410c70bc:
                        "index doesn\'t index g_impactTypeNamesCount\n\t%i not in [0, %i)");
   }
   do {
-    uVar13 = uVar12 + 1;
-    if ((&s_none)[uVar12] != g_impactTypeNames[(int)uVar7][uVar12]) goto LAB_1410c713a;
-    uVar12 = uVar13;
-  } while (uVar13 != 5);
-  if (uVar7 != 0) {
+    uVar12 = uVar11 + 1;
+    if ((&s_none)[uVar11] != g_impactTypeNames[(int)uVar6][uVar11]) goto LAB_1410c713a;
+    uVar11 = uVar12;
+  } while (uVar12 != 5);
+  if (uVar6 != 0) {
 LAB_1410c713a:
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f537e0);
   }
-  if (0x40 < param_2) {
+  if (0x40 < impactTypeNamesCount) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f53840);
   }
   return;
 code_r0x0001410c6f17:
-  uVar7 = uVar7 + 1;
-  lVar10 = lVar10 + 1;
-  if (2 < uVar7) goto LAB_1410c6fc5;
+  uVar6 = uVar6 + 1;
+  lVar9 = lVar9 + 1;
+  if (2 < uVar6) goto LAB_1410c6fc5;
   goto LAB_1410c6f07;
 LAB_1410c709e:
-  uVar13 = (ulonglong)(uVar7 + 1);
-  ppcVar14 = ppcVar14 + 1;
-  if (g_impactTypeNamesCount <= uVar7 + 1) goto LAB_1410c70b9;
+  uVar12 = (ulonglong)(uVar6 + 1);
+  ppcVar13 = ppcVar13 + 1;
+  if (g_impactTypeNamesCount <= uVar6 + 1) goto LAB_1410c70b9;
   goto LAB_1410c7016;
 }
 
@@ -765,17 +765,17 @@ WeaponCompleteDef * __cdecl BG_LoadDefaultWeaponCompleteDef(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-WeaponAnimPackage * __cdecl WeaponAnimPackage_Register(char *param_1)
+WeaponAnimPackage * __cdecl WeaponAnimPackage_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x20d1
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ANIM_PACKAGE,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ANIM_PACKAGE,name,0);
   return (WeaponAnimPackage *)XVar1.physicsLibrary;
 }
 
@@ -809,17 +809,17 @@ WeaponAnimPackage * __cdecl WeaponAnimPackage_Register(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-WeaponSFXPackage * __cdecl WeaponSFXPackage_Register(char *param_1)
+WeaponSFXPackage * __cdecl WeaponSFXPackage_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x20da
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SFX_PACKAGE,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SFX_PACKAGE,name,0);
   return (WeaponSFXPackage *)XVar1.physicsLibrary;
 }
 
@@ -853,17 +853,17 @@ WeaponSFXPackage * __cdecl WeaponSFXPackage_Register(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-WeaponVFXPackage * __cdecl WeaponVFXPackage_Register(char *param_1)
+WeaponVFXPackage * __cdecl WeaponVFXPackage_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_load_obj.cpp",0x20e4
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VFX_PACKAGE,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VFX_PACKAGE,name,0);
   return (WeaponVFXPackage *)XVar1.physicsLibrary;
 }
 

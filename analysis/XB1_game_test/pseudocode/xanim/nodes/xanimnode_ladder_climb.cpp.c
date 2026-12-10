@@ -47,25 +47,25 @@ void __cdecl XAnimLadderClimb_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimLadderClimb_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimLadderClimb_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x20) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x34) = 0x41400000;
-  *(undefined4 *)((longlong)param_1 + 0x50) = 0;
-  *(undefined1 *)((longlong)param_1 + 0x54) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x30) = 0;
+  *(undefined8 *)nodeData = 0;
+  *(undefined8 *)((longlong)nodeData + 8) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x10) = 0;
+  *(undefined8 *)((longlong)nodeData + 0x18) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x20) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x34) = 0x41400000;
+  *(undefined4 *)((longlong)nodeData + 0x50) = 0;
+  *(undefined1 *)((longlong)nodeData + 0x54) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x30) = 0;
   return;
 }
 
 
 // 1418F3360  XAnimLadderClimb_Destroy  (xanim/nodes/xanimnode_ladder_climb.cpp:64)
 
-void __cdecl XAnimLadderClimb_Destroy(void *param_1)
+void __cdecl XAnimLadderClimb_Destroy(void *nodeData)
 
 {
   return;
@@ -77,33 +77,33 @@ void __cdecl XAnimLadderClimb_Destroy(void *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XAnimLadderClimb_GetActiveStopAnim(XAnimTree *param_1,uint param_2)
+uint __cdecl XAnimLadderClimb_GetActiveStopAnim(XAnimTree *tree,uint grabsParentIndex)
 
 {
   int iVar1;
-  uint uVar2;
-  uint uVar3;
-  float fVar4;
-  float fVar5;
+  uint animIndex;
+  uint childIndex;
+  float fVar2;
+  float fVar3;
   
-  if (param_1 == (XAnimTree *)0x0) {
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x47,ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  iVar1 = XAnimGetNumChildren(param_1->anims,param_2);
+  iVar1 = XAnimGetNumChildren(tree->anims,grabsParentIndex);
   if (iVar1 != 0) {
-    uVar3 = 0;
+    childIndex = 0;
     if (0 < iVar1) {
-      fVar5 = 0.0;
+      fVar3 = 0.0;
       do {
-        uVar2 = XAnimGetChildAt(param_1->anims,param_2,uVar3);
-        fVar4 = XAnimGetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,uVar2);
-        if (fVar5 < fVar4) {
-          return uVar2;
+        animIndex = XAnimGetChildAt(tree->anims,grabsParentIndex,childIndex);
+        fVar2 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+        if (fVar3 < fVar2) {
+          return animIndex;
         }
-        uVar3 = uVar3 + 1;
-      } while ((int)uVar3 < iVar1);
+        childIndex = childIndex + 1;
+      } while ((int)childIndex < iVar1);
     }
     return 0;
   }
@@ -117,8 +117,8 @@ uint __cdecl XAnimLadderClimb_GetActiveStopAnim(XAnimTree *param_1,uint param_2)
 
 void __cdecl
 XAnimLadderClimb_GetRaiseContactTimeAndAnimTime
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float param_5,
-          float *param_6,float *param_7)
+          (vec3_t *anchorPos,vec3_t *ladderBottom,vec3_t *ladderTop,float handDistance,
+          float ladderSpeed,float *outContactTime,float *outContactAnimTime)
 
 {
   undefined1 auVar1 [16];
@@ -129,28 +129,28 @@ XAnimLadderClimb_GetRaiseContactTimeAndAnimTime
   undefined1 auVar5 [64];
   undefined1 auVar6 [64];
   
-  auVar6 = ZEXT464((uint)param_5);
+  auVar6 = ZEXT464((uint)ladderSpeed);
   auVar5 = ZEXT1264(ZEXT812(0));
-  if (0.0 < ABS(param_5)) {
-    fVar2 = BG_Ladder_GetScrubOffset(param_2,param_3,param_4);
+  if (0.0 < ABS(ladderSpeed)) {
+    fVar2 = BG_Ladder_GetScrubOffset(ladderBottom,ladderTop,handDistance);
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
-    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(((param_1->v[2] - param_2->v[2]) + fVar2) / param_4)
-                                        ),1);
+    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(((anchorPos->v[2] - ladderBottom->v[2]) + fVar2) /
+                                               handDistance)),1);
     auVar4 = vcmpss_avx(auVar5._0_16_,auVar6._0_16_,1);
     auVar4 = vblendvps_avx(auVar1,ZEXT416((uint)(auVar1._0_4_ + 1.0)),auVar4);
-    fVar3 = auVar4._0_4_ * param_4;
-    _Y = param_4 * 2.0;
-    *param_6 = (((fVar3 + param_2->v[2]) - fVar2) - param_1->v[2]) / auVar6._0_4_;
+    fVar3 = auVar4._0_4_ * handDistance;
+    _Y = handDistance * 2.0;
+    *outContactTime = (((fVar3 + ladderBottom->v[2]) - fVar2) - anchorPos->v[2]) / auVar6._0_4_;
     fVar3 = fmodf(fVar3,_Y);
-    *param_7 = fVar3 / _Y;
+    *outContactAnimTime = fVar3 / _Y;
     if ((auVar5._0_4_ < auVar6._0_4_) && (fVar3 / _Y <= auVar5._0_4_)) {
-      *param_7 = 1.0;
+      *outContactAnimTime = 1.0;
     }
   }
   else {
-    *param_6 = 0.0;
-    *param_7 = 0.0;
+    *outContactTime = 0.0;
+    *outContactAnimTime = 0.0;
   }
   return;
 }
@@ -158,24 +158,24 @@ XAnimLadderClimb_GetRaiseContactTimeAndAnimTime
 
 // 1418F47D0  XAnimLadderClimb_AnimTimeDifference  (xanim/nodes/xanimnode_ladder_climb.cpp:123)
 
-float __cdecl XAnimLadderClimb_AnimTimeDifference(float param_1,float param_2)
+float __cdecl XAnimLadderClimb_AnimTimeDifference(float targetAnimTime,float currentAnimTime)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   float fVar3;
   
-  fVar2 = param_1 - param_2;
-  if (param_1 <= param_2) {
-    if (param_1 < param_2) {
-      fVar3 = (param_1 + 1.0) - param_2;
+  fVar2 = targetAnimTime - currentAnimTime;
+  if (targetAnimTime <= currentAnimTime) {
+    if (targetAnimTime < currentAnimTime) {
+      fVar3 = (targetAnimTime + 1.0) - currentAnimTime;
       auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar3)),ZEXT416((uint)ABS(fVar2)),1);
       auVar1 = vblendvps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar3),auVar1);
       return auVar1._0_4_;
     }
   }
   else {
-    fVar3 = (param_1 - 1.0) - param_2;
+    fVar3 = (targetAnimTime - 1.0) - currentAnimTime;
     if (ABS(fVar3) < ABS(fVar2)) {
       return fVar3;
     }
@@ -222,8 +222,8 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimLadderClimb>(void)
 
 bool __cdecl
 XAnimLadderClimb_GetClampedAnchorPos
-          (XAnimLadderClimb *param_1,XAnimTree *param_2,tmat33_t<vec3_t> *param_3,uint param_4,
-          float param_5,vec3_t *param_6)
+          (XAnimLadderClimb *node,XAnimTree *tree,tmat33_t<vec3_t> *ladderAxis,uint climbAnimIndex,
+          float currentAnimTime,vec3_t *inOutAnchorPos)
 
 {
   float fVar1;
@@ -231,68 +231,67 @@ XAnimLadderClimb_GetClampedAnchorPos
   float fVar3;
   float fVar4;
   float fVar5;
-  XAnimParts *pXVar6;
-  scr_string_t sVar7;
+  XAnimParts *animParts;
+  scr_string_t name;
+  float fVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
   
-  if (param_1 == (XAnimLadderClimb *)0x0) {
+  if (node == (XAnimLadderClimb *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x98,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 != (XAnimTree *)0x0) {
-    pXVar6 = XAnimGetParts(param_2->anims,param_4);
-    if (param_1->m_isTorso != false) {
-      fVar8 = BG_Ladder_GetTargetAnimationTime
-                        (&param_1->m_anchorPos,&param_1->m_bottom,&param_1->m_top,
-                         param_1->m_handDistance);
-      fVar9 = BG_Ladder_GetScrubOffset(&param_1->m_bottom,&param_1->m_top,param_1->m_handDistance);
-      fVar9 = -fVar9;
-      fVar1 = fVar9 * (param_3->_s_1).row2.v[1] + (param_1->m_bottom).v[1];
-      fVar2 = fVar9 * param_3->m[2].v[0] + (param_1->m_bottom).v[0];
-      fVar3 = fVar9 * (param_3->_s_1).row2.v[2] + (param_1->m_bottom).v[2];
-      fVar9 = param_1->m_handDistance;
-      fVar14 = 2.0;
-      fVar10 = (param_1->m_top).v[0] - fVar2;
-      fVar4 = (param_1->m_top).v[2] - fVar3;
-      fVar5 = (param_1->m_top).v[1] - fVar1;
-      fVar11 = fVar5 * fVar5 + fVar10 * fVar10 + fVar4 * fVar4;
-      fVar15 = SQRT(fVar11);
-      auVar12._0_12_ = ZEXT812(0);
-      auVar12._12_4_ = 0;
-      auVar12 = vroundss_avx(auVar12,ZEXT416((uint)(fVar15 / (fVar9 * 2.0))),1);
-      auVar13 = ZEXT1664(auVar12);
-      fVar16 = 1.0;
-      fVar17 = 1.0 / fVar15;
-      fVar11 = (((param_1->m_anchorPos).v[1] - fVar1) * fVar5 +
-                ((param_1->m_anchorPos).v[0] - fVar2) * fVar10 +
-               ((param_1->m_anchorPos).v[2] - fVar3) * fVar4) / fVar11;
-      if (fVar9 * auVar12._0_4_ * 2.0 * fVar17 <= fVar11) {
-        if (fVar15 <= fVar9 * 2.0 * auVar12._0_4_ + fVar9) {
-          fVar9 = XAnimGetNotetrackTimeFromParts(pXVar6,scr_const.ladder_stop_left_low);
-          sVar7 = scr_const.ladder_stop_left_mid;
+  if (tree != (XAnimTree *)0x0) {
+    animParts = XAnimGetParts(tree->anims,climbAnimIndex);
+    if (node->m_isTorso != false) {
+      fVar6 = BG_Ladder_GetTargetAnimationTime
+                        (&node->m_anchorPos,&node->m_bottom,&node->m_top,node->m_handDistance);
+      fVar7 = BG_Ladder_GetScrubOffset(&node->m_bottom,&node->m_top,node->m_handDistance);
+      fVar7 = -fVar7;
+      fVar1 = fVar7 * (ladderAxis->_s_1).row2.v[1] + (node->m_bottom).v[1];
+      fVar2 = fVar7 * ladderAxis->m[2].v[0] + (node->m_bottom).v[0];
+      fVar3 = fVar7 * (ladderAxis->_s_1).row2.v[2] + (node->m_bottom).v[2];
+      fVar7 = node->m_handDistance;
+      fVar12 = 2.0;
+      fVar8 = (node->m_top).v[0] - fVar2;
+      fVar4 = (node->m_top).v[2] - fVar3;
+      fVar5 = (node->m_top).v[1] - fVar1;
+      fVar9 = fVar5 * fVar5 + fVar8 * fVar8 + fVar4 * fVar4;
+      fVar13 = SQRT(fVar9);
+      auVar10._0_12_ = ZEXT812(0);
+      auVar10._12_4_ = 0;
+      auVar10 = vroundss_avx(auVar10,ZEXT416((uint)(fVar13 / (fVar7 * 2.0))),1);
+      auVar11 = ZEXT1664(auVar10);
+      fVar14 = 1.0;
+      fVar15 = 1.0 / fVar13;
+      fVar9 = (((node->m_anchorPos).v[1] - fVar1) * fVar5 +
+               ((node->m_anchorPos).v[0] - fVar2) * fVar8 +
+              ((node->m_anchorPos).v[2] - fVar3) * fVar4) / fVar9;
+      if (fVar7 * auVar10._0_4_ * 2.0 * fVar15 <= fVar9) {
+        if (fVar13 <= fVar7 * 2.0 * auVar10._0_4_ + fVar7) {
+          fVar7 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_low);
+          name = scr_const.ladder_stop_left_mid;
         }
         else {
-          fVar9 = XAnimGetNotetrackTimeFromParts(pXVar6,scr_const.ladder_stop_right_low);
-          sVar7 = scr_const.ladder_stop_right_mid;
+          fVar7 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_low);
+          name = scr_const.ladder_stop_right_mid;
         }
-        fVar10 = XAnimGetNotetrackTimeFromParts(pXVar6,sVar7);
-        fVar9 = (fVar10 + fVar9) * 0.5;
-        if ((fVar9 < fVar8) ||
-           ((auVar13._0_4_ + fVar16) * param_1->m_handDistance * fVar14 * fVar17 <= fVar11)) {
-          fVar14 = (fVar9 + 0.001 + auVar13._0_4_) * param_1->m_handDistance * fVar14;
-          param_6->v[0] = fVar14 * param_3->m[2].v[0] + fVar2;
-          param_6->v[1] = fVar14 * (param_3->_s_1).row2.v[1] + fVar1;
-          param_6->v[2] = fVar14 * (param_3->_s_1).row2.v[2] + fVar3;
+        fVar8 = XAnimGetNotetrackTimeFromParts(animParts,name);
+        fVar7 = (fVar8 + fVar7) * 0.5;
+        if ((fVar7 < fVar6) ||
+           ((auVar11._0_4_ + fVar14) * node->m_handDistance * fVar12 * fVar15 <= fVar9)) {
+          fVar12 = (fVar7 + 0.001 + auVar11._0_4_) * node->m_handDistance * fVar12;
+          inOutAnchorPos->v[0] = fVar12 * ladderAxis->m[2].v[0] + fVar2;
+          inOutAnchorPos->v[1] = fVar12 * (ladderAxis->_s_1).row2.v[1] + fVar1;
+          inOutAnchorPos->v[2] = fVar12 * (ladderAxis->_s_1).row2.v[2] + fVar3;
           return true;
         }
       }
@@ -315,14 +314,15 @@ XAnimLadderClimb_GetClampedAnchorPos
 
 void __cdecl
 XAnimLadderClimb_GetStopTimeInfo
-          (XAnimTree *param_1,uint param_2,float param_3,float param_4,int *param_5,float *param_6,
-          float *param_7)
+          (XAnimTree *tree,uint climbAnimIndex,float currentAnimTime,float targetAnimTime,
+          int *outTargetGrabIndex,float *outTargetGrabAnimTime,float *outPrevGrabAnimTime)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
-  XAnimParts *pXVar3;
-  uint uVar4;
+  XAnimParts *animParts;
+  uint uVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
@@ -331,220 +331,219 @@ XAnimLadderClimb_GetStopTimeInfo
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStack_108 [36];
   float local_e4 [9];
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStack_108;
-  local_e4[0] = param_3;
-  pXVar3 = XAnimGetParts(param_1->anims,param_2);
-  fVar5 = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_left_low);
-  local_e4[1] = fVar5;
-  fVar6 = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_left_mid);
-  local_e4[2] = fVar6;
-  fVar7 = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_left_top);
-  local_e4[3] = fVar7;
-  fVar8 = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_left);
-  local_e4[4] = fVar8;
-  fVar9 = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_right_low);
-  local_e4[5] = fVar9;
-  fVar10 = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_right_mid);
-  local_e4[6] = fVar10;
-  local_e4[7] = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_right_top);
-  local_e4[8] = XAnimGetNotetrackTimeFromParts(pXVar3,scr_const.ladder_stop_right);
-  uVar4 = 7;
-  fVar11 = local_e4[8] - param_4;
-  if (local_e4[8] <= param_4) {
-    if (local_e4[8] < param_4) {
-      fVar13 = (local_e4[8] + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar13)),ZEXT416((uint)ABS(fVar11)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar11),ZEXT416((uint)fVar13),auVar1);
-      fVar11 = auVar1._0_4_;
+  local_e4[0] = currentAnimTime;
+  animParts = XAnimGetParts(tree->anims,climbAnimIndex);
+  fVar4 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_low);
+  local_e4[1] = fVar4;
+  fVar5 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_mid);
+  local_e4[2] = fVar5;
+  fVar6 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_top);
+  local_e4[3] = fVar6;
+  fVar7 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left);
+  local_e4[4] = fVar7;
+  fVar8 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_low);
+  local_e4[5] = fVar8;
+  fVar9 = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_mid);
+  local_e4[6] = fVar9;
+  local_e4[7] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_top);
+  local_e4[8] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right);
+  uVar3 = 7;
+  fVar10 = local_e4[8] - targetAnimTime;
+  if (local_e4[8] <= targetAnimTime) {
+    if (local_e4[8] < targetAnimTime) {
+      fVar12 = (local_e4[8] + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar12)),ZEXT416((uint)ABS(fVar10)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar10),ZEXT416((uint)fVar12),auVar1);
+      fVar10 = auVar1._0_4_;
     }
   }
   else {
-    fVar13 = (local_e4[8] - 1.0) - param_4;
-    if (ABS(fVar13) < ABS(fVar11)) {
-      fVar11 = fVar13;
+    fVar12 = (local_e4[8] - 1.0) - targetAnimTime;
+    if (ABS(fVar12) < ABS(fVar10)) {
+      fVar10 = fVar12;
     }
   }
-  fVar13 = fVar5 - param_4;
-  if (fVar5 <= param_4) {
-    if (fVar5 < param_4) {
-      fVar12 = (fVar5 + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar12)),ZEXT416((uint)ABS(fVar13)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar12),auVar1);
-      fVar13 = auVar1._0_4_;
-    }
-  }
-  else {
-    fVar12 = (fVar5 - 1.0) - param_4;
-    if (ABS(fVar12) < ABS(fVar13)) {
-      fVar13 = fVar12;
-    }
-  }
-  fVar12 = local_e4[8];
-  if ((ABS(fVar13) < ABS(fVar11)) && (0.0 <= fVar5)) {
-    uVar4 = 0;
-    fVar12 = fVar5;
-    fVar11 = fVar13;
-  }
-  fVar13 = fVar6 - param_4;
-  if (fVar6 <= param_4) {
-    if (fVar6 < param_4) {
-      fVar2 = (fVar6 + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar2)),ZEXT416((uint)ABS(fVar13)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar2),auVar1);
-      fVar13 = auVar1._0_4_;
+  fVar12 = fVar4 - targetAnimTime;
+  if (fVar4 <= targetAnimTime) {
+    if (fVar4 < targetAnimTime) {
+      fVar11 = (fVar4 + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar11)),ZEXT416((uint)ABS(fVar12)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar11),auVar1);
+      fVar12 = auVar1._0_4_;
     }
   }
   else {
-    fVar2 = (fVar6 - 1.0) - param_4;
-    if (ABS(fVar2) < ABS(fVar13)) {
-      fVar13 = fVar2;
+    fVar11 = (fVar4 - 1.0) - targetAnimTime;
+    if (ABS(fVar11) < ABS(fVar12)) {
+      fVar12 = fVar11;
     }
   }
-  if ((ABS(fVar13) < ABS(fVar11)) && (0.0 <= fVar6)) {
-    uVar4 = 1;
-    fVar12 = fVar6;
-    fVar11 = fVar13;
+  fVar11 = local_e4[8];
+  if ((ABS(fVar12) < ABS(fVar10)) && (0.0 <= fVar4)) {
+    uVar3 = 0;
+    fVar11 = fVar4;
+    fVar10 = fVar12;
   }
-  fVar6 = fVar7 - param_4;
-  if (fVar7 <= param_4) {
-    if (fVar7 < param_4) {
-      fVar13 = (fVar7 + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar13)),ZEXT416((uint)ABS(fVar6)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar13),auVar1);
-      fVar6 = auVar1._0_4_;
+  fVar12 = fVar5 - targetAnimTime;
+  if (fVar5 <= targetAnimTime) {
+    if (fVar5 < targetAnimTime) {
+      fVar2 = (fVar5 + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar2)),ZEXT416((uint)ABS(fVar12)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar2),auVar1);
+      fVar12 = auVar1._0_4_;
     }
   }
   else {
-    fVar13 = (fVar7 - 1.0) - param_4;
-    if (ABS(fVar13) < ABS(fVar6)) {
-      fVar6 = fVar13;
+    fVar2 = (fVar5 - 1.0) - targetAnimTime;
+    if (ABS(fVar2) < ABS(fVar12)) {
+      fVar12 = fVar2;
     }
   }
-  if ((ABS(fVar6) < ABS(fVar11)) && (0.0 <= fVar7)) {
-    uVar4 = 2;
-    fVar12 = fVar7;
+  if ((ABS(fVar12) < ABS(fVar10)) && (0.0 <= fVar5)) {
+    uVar3 = 1;
+    fVar11 = fVar5;
+    fVar10 = fVar12;
+  }
+  fVar5 = fVar6 - targetAnimTime;
+  if (fVar6 <= targetAnimTime) {
+    if (fVar6 < targetAnimTime) {
+      fVar12 = (fVar6 + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar12)),ZEXT416((uint)ABS(fVar5)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar12),auVar1);
+      fVar5 = auVar1._0_4_;
+    }
+  }
+  else {
+    fVar12 = (fVar6 - 1.0) - targetAnimTime;
+    if (ABS(fVar12) < ABS(fVar5)) {
+      fVar5 = fVar12;
+    }
+  }
+  if ((ABS(fVar5) < ABS(fVar10)) && (0.0 <= fVar6)) {
+    uVar3 = 2;
     fVar11 = fVar6;
+    fVar10 = fVar5;
   }
-  fVar6 = fVar8 - param_4;
-  if (fVar8 <= param_4) {
-    if (fVar8 < param_4) {
-      fVar7 = (fVar8 + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar7)),ZEXT416((uint)ABS(fVar6)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar7),auVar1);
-      fVar6 = auVar1._0_4_;
+  fVar5 = fVar7 - targetAnimTime;
+  if (fVar7 <= targetAnimTime) {
+    if (fVar7 < targetAnimTime) {
+      fVar6 = (fVar7 + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar6)),ZEXT416((uint)ABS(fVar5)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar6),auVar1);
+      fVar5 = auVar1._0_4_;
     }
   }
   else {
-    fVar7 = (fVar8 - 1.0) - param_4;
-    if (ABS(fVar7) < ABS(fVar6)) {
-      fVar6 = fVar7;
+    fVar6 = (fVar7 - 1.0) - targetAnimTime;
+    if (ABS(fVar6) < ABS(fVar5)) {
+      fVar5 = fVar6;
     }
   }
-  if ((ABS(fVar6) < ABS(fVar11)) && (0.0 <= fVar8)) {
-    uVar4 = 3;
-    fVar12 = fVar8;
-    fVar11 = fVar6;
+  if ((ABS(fVar5) < ABS(fVar10)) && (0.0 <= fVar7)) {
+    uVar3 = 3;
+    fVar11 = fVar7;
+    fVar10 = fVar5;
   }
-  fVar6 = fVar9 - param_4;
-  if (fVar9 <= param_4) {
-    if (fVar9 < param_4) {
-      fVar7 = (fVar9 + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar7)),ZEXT416((uint)ABS(fVar6)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar7),auVar1);
-      fVar6 = auVar1._0_4_;
-    }
-  }
-  else {
-    fVar7 = (fVar9 - 1.0) - param_4;
-    if (ABS(fVar7) < ABS(fVar6)) {
-      fVar6 = fVar7;
-    }
-  }
-  if ((ABS(fVar6) < ABS(fVar11)) && (0.0 <= fVar9)) {
-    uVar4 = 4;
-    fVar12 = fVar9;
-    fVar11 = fVar6;
-  }
-  fVar6 = fVar10 - param_4;
-  if (fVar10 <= param_4) {
-    if (fVar10 < param_4) {
-      fVar7 = (fVar10 + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar7)),ZEXT416((uint)ABS(fVar6)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar7),auVar1);
-      fVar6 = auVar1._0_4_;
+  fVar5 = fVar8 - targetAnimTime;
+  if (fVar8 <= targetAnimTime) {
+    if (fVar8 < targetAnimTime) {
+      fVar6 = (fVar8 + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar6)),ZEXT416((uint)ABS(fVar5)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar6),auVar1);
+      fVar5 = auVar1._0_4_;
     }
   }
   else {
-    fVar7 = (fVar10 - 1.0) - param_4;
-    if (ABS(fVar7) < ABS(fVar6)) {
-      fVar6 = fVar7;
+    fVar6 = (fVar8 - 1.0) - targetAnimTime;
+    if (ABS(fVar6) < ABS(fVar5)) {
+      fVar5 = fVar6;
     }
   }
-  if ((ABS(fVar6) < ABS(fVar11)) && (0.0 <= fVar10)) {
-    uVar4 = 5;
-    fVar12 = fVar10;
-    fVar11 = fVar6;
+  if ((ABS(fVar5) < ABS(fVar10)) && (0.0 <= fVar8)) {
+    uVar3 = 4;
+    fVar11 = fVar8;
+    fVar10 = fVar5;
   }
-  fVar6 = local_e4[7] - param_4;
-  if (local_e4[7] <= param_4) {
-    if (local_e4[7] < param_4) {
-      fVar7 = (local_e4[7] + 1.0) - param_4;
-      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar7)),ZEXT416((uint)ABS(fVar6)),1);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar7),auVar1);
-      fVar6 = auVar1._0_4_;
+  fVar5 = fVar9 - targetAnimTime;
+  if (fVar9 <= targetAnimTime) {
+    if (fVar9 < targetAnimTime) {
+      fVar6 = (fVar9 + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar6)),ZEXT416((uint)ABS(fVar5)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar6),auVar1);
+      fVar5 = auVar1._0_4_;
     }
   }
   else {
-    fVar7 = (local_e4[7] - 1.0) - param_4;
-    if (ABS(fVar7) < ABS(fVar6)) {
-      fVar6 = fVar7;
+    fVar6 = (fVar9 - 1.0) - targetAnimTime;
+    if (ABS(fVar6) < ABS(fVar5)) {
+      fVar5 = fVar6;
     }
   }
-  if ((ABS(fVar6) < ABS(fVar11)) && (0.0 <= local_e4[7])) {
-    uVar4 = 6;
-    fVar12 = local_e4[7];
+  if ((ABS(fVar5) < ABS(fVar10)) && (0.0 <= fVar9)) {
+    uVar3 = 5;
+    fVar11 = fVar9;
+    fVar10 = fVar5;
   }
-  if (param_7 != (float *)0x0) {
-    fVar11 = fVar12 - local_e4[0];
-    if (fVar12 <= local_e4[0]) {
-      if (fVar12 < local_e4[0]) {
-        local_e4[0] = (fVar12 + 1.0) - local_e4[0];
-        auVar1 = vcmpss_avx(ZEXT416((uint)ABS(local_e4[0])),ZEXT416((uint)ABS(fVar11)),1);
-        auVar1 = vblendvps_avx(ZEXT416((uint)fVar11),ZEXT416((uint)local_e4[0]),auVar1);
-        fVar11 = auVar1._0_4_;
+  fVar5 = local_e4[7] - targetAnimTime;
+  if (local_e4[7] <= targetAnimTime) {
+    if (local_e4[7] < targetAnimTime) {
+      fVar6 = (local_e4[7] + 1.0) - targetAnimTime;
+      auVar1 = vcmpss_avx(ZEXT416((uint)ABS(fVar6)),ZEXT416((uint)ABS(fVar5)),1);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar6),auVar1);
+      fVar5 = auVar1._0_4_;
+    }
+  }
+  else {
+    fVar6 = (local_e4[7] - 1.0) - targetAnimTime;
+    if (ABS(fVar6) < ABS(fVar5)) {
+      fVar5 = fVar6;
+    }
+  }
+  if ((ABS(fVar5) < ABS(fVar10)) && (0.0 <= local_e4[7])) {
+    uVar3 = 6;
+    fVar11 = local_e4[7];
+  }
+  if (outPrevGrabAnimTime != (float *)0x0) {
+    fVar10 = fVar11 - local_e4[0];
+    if (fVar11 <= local_e4[0]) {
+      if (fVar11 < local_e4[0]) {
+        local_e4[0] = (fVar11 + 1.0) - local_e4[0];
+        auVar1 = vcmpss_avx(ZEXT416((uint)ABS(local_e4[0])),ZEXT416((uint)ABS(fVar10)),1);
+        auVar1 = vblendvps_avx(ZEXT416((uint)fVar10),ZEXT416((uint)local_e4[0]),auVar1);
+        fVar10 = auVar1._0_4_;
       }
     }
     else {
-      local_e4[0] = (fVar12 - 1.0) - local_e4[0];
-      if (ABS(local_e4[0]) < ABS(fVar11)) {
-        fVar11 = local_e4[0];
+      local_e4[0] = (fVar11 - 1.0) - local_e4[0];
+      if (ABS(local_e4[0]) < ABS(fVar10)) {
+        fVar10 = local_e4[0];
       }
     }
-    if (fVar11 < 0.0) {
-      if (uVar4 < 7) {
-        *param_7 = local_e4[(longlong)(int)uVar4 + 2];
+    if (fVar10 < 0.0) {
+      if (uVar3 < 7) {
+        *outPrevGrabAnimTime = local_e4[(longlong)(int)uVar3 + 2];
       }
       else {
-        *param_7 = fVar5;
+        *outPrevGrabAnimTime = fVar4;
       }
     }
-    else if (uVar4 == 0) {
-      *param_7 = local_e4[8];
+    else if (uVar3 == 0) {
+      *outPrevGrabAnimTime = local_e4[8];
     }
     else {
-      *param_7 = local_e4[(int)uVar4];
+      *outPrevGrabAnimTime = local_e4[(int)uVar3];
     }
   }
-  if (param_5 != (int *)0x0) {
-    *param_5 = uVar4;
+  if (outTargetGrabIndex != (int *)0x0) {
+    *outTargetGrabIndex = uVar3;
   }
-  if (param_6 != (float *)0x0) {
-    *param_6 = fVar12;
+  if (outTargetGrabAnimTime != (float *)0x0) {
+    *outTargetGrabAnimTime = fVar11;
   }
   return;
 }
@@ -561,7 +560,7 @@ XAnimLadderClimb_GetStopTimeInfo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
 void __cdecl
-XAnimLadderClimb_SetScrubbedNotetracks_r(XAnimTree *param_1,uint param_2,XAnimInfo *param_3)
+XAnimLadderClimb_SetScrubbedNotetracks_r(XAnimTree *tree,uint graftAnimIndex,XAnimInfo *info)
 
 {
   uchar *puVar1;
@@ -570,18 +569,18 @@ XAnimLadderClimb_SetScrubbedNotetracks_r(XAnimTree *param_1,uint param_2,XAnimIn
   int iVar4;
   XAnim_s *pXVar5;
   uint uVar6;
-  XAnimInfo *pXVar7;
+  XAnimInfo *info_00;
   
-  pXVar5 = XAnimGetSubTreeAnims(param_1,param_3->subTreeID);
+  pXVar5 = XAnimGetSubTreeAnims(tree,info->subTreeID);
   if (pXVar5 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x11f,ASSERT_TYPE_ASSERT,"( anims ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if ((param_2 == 0) && (bVar3 = XAnimIsGraftNode(pXVar5,(uint)param_3->animIndex), bVar3)) {
-    param_2 = (uint)param_3->animIndex;
+  if ((graftAnimIndex == 0) && (bVar3 = XAnimIsGraftNode(pXVar5,(uint)info->animIndex), bVar3)) {
+    graftAnimIndex = (uint)info->animIndex;
   }
-  uVar2 = param_3->children;
+  uVar2 = info->children;
   while( true ) {
     if (uVar2 == 0) {
       return;
@@ -596,7 +595,7 @@ XAnimLadderClimb_SetScrubbedNotetracks_r(XAnimTree *param_1,uint param_2,XAnimIn
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar7 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
+      info_00 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
     }
     else {
       if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar2) {
@@ -608,25 +607,25 @@ XAnimLadderClimb_SetScrubbedNotetracks_r(XAnimTree *param_1,uint param_2,XAnimIn
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar7 = g_xanimMemoryGlobals.infoPool + uVar2;
+      info_00 = g_xanimMemoryGlobals.infoPool + uVar2;
     }
-    if (pXVar7 == (XAnimInfo *)0x0) break;
-    pXVar5 = XAnimGetSubTreeAnims(param_1,pXVar7->subTreeID);
+    if (info_00 == (XAnimInfo *)0x0) break;
+    pXVar5 = XAnimGetSubTreeAnims(tree,info_00->subTreeID);
     if (pXVar5 == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                          ,300,ASSERT_TYPE_ASSERT,"( childAnims ) != ( nullptr )",
                          "%s != %s\n\t%p, %p");
     }
-    iVar4 = XAnimIsLeafNode(pXVar5,(uint)pXVar7->animIndex);
+    iVar4 = XAnimIsLeafNode(pXVar5,(uint)info_00->animIndex);
     if (iVar4 == 0) {
-      XAnimLadderClimb_SetScrubbedNotetracks_r(param_1,param_2,pXVar7);
+      XAnimLadderClimb_SetScrubbedNotetracks_r(tree,graftAnimIndex,info_00);
     }
     else {
-      puVar1 = &(pXVar7->state).flags;
+      puVar1 = &(info_00->state).flags;
       *puVar1 = *puVar1 | 0x10;
     }
-    uVar2 = pXVar7->next;
+    uVar2 = info_00->next;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
@@ -661,43 +660,43 @@ XAnimLadderClimb_SetScrubbedNotetracks_r(XAnimTree *param_1,uint param_2,XAnimIn
 
 void __cdecl
 XAnimLadderClimb_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   ushort uVar1;
-  XAnimTree *pXVar2;
-  dvar_t *pdVar3;
-  XModelNameMap *pXVar4;
-  bool bVar5;
+  XAnimTree *tree;
+  dvar_t *pdVar2;
+  XModelNameMap *pXVar3;
+  bool bVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  int iVar9;
-  XAnim_s *pXVar10;
-  bool bVar11;
-  uint uVar12;
+  uint animIndex;
+  int iVar7;
+  XAnim_s *anims;
+  bool bVar8;
+  uint uVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
+  undefined1 auVar14 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [16];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [64];
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  uint uVar25;
-  uint uVar26;
-  uint uVar27;
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
+  undefined1 auVar21 [64];
+  uint uVar22;
+  uint uVar23;
+  uint uVar24;
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 auStackY_1b8 [32];
   byte local_157;
   float local_154;
@@ -712,117 +711,118 @@ XAnimLadderClimb_Update
   undefined1 extraout_var_02 [60];
   
   local_f0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_148 = param_7;
-  pXVar10 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-  uVar6 = XAnimGetNumChildren(param_2->tree->anims,(uint)param_3->animIndex);
-  uVar7 = XAnimGetChildAt(pXVar10,(uint)param_3->animIndex,0);
-  auVar22 = ZEXT1264(ZEXT812(0));
-  if (((param_3->state).weight == 0.0) && ((param_3->state).goalWeight == 0.0)) {
-    XAnimClearTreeGoalWeightsNode(param_2->tree,param_4,ladderBlendTime,1,DEFAULT);
+  local_148 = modelNameMap;
+  anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+  uVar5 = XAnimGetNumChildren(obj->tree->anims,(uint)animInfo->animIndex);
+  uVar6 = XAnimGetChildAt(anims,(uint)animInfo->animIndex,0);
+  auVar19 = ZEXT1264(ZEXT812(0));
+  if (((animInfo->state).weight == 0.0) && ((animInfo->state).goalWeight == 0.0)) {
+    XAnimClearTreeGoalWeightsNode(obj->tree,animInfoIndex,ladderBlendTime,1,DEFAULT);
   }
   else {
-    local_140 = XAnimGetGraftAnimIndex(param_4);
-    XAnimLadderClimb_SetScrubbedNotetracks_r(param_2->tree,local_140,param_3);
-    uVar8 = 0;
-    if (1 < uVar6) {
-      uVar8 = XAnimGetChildAt(param_2->tree->anims,(uint)param_3->animIndex,1);
+    local_140 = XAnimGetGraftAnimIndex(animInfoIndex);
+    XAnimLadderClimb_SetScrubbedNotetracks_r(obj->tree,local_140,animInfo);
+    animIndex = 0;
+    if (1 < uVar5) {
+      animIndex = XAnimGetChildAt(obj->tree->anims,(uint)animInfo->animIndex,1);
     }
-    pdVar3 = DCONST_DVARBOOL_xanim_ladder_climb_enable_grabs;
+    pdVar2 = DCONST_DVARBOOL_xanim_ladder_climb_enable_grabs;
     if (DCONST_DVARBOOL_xanim_ladder_climb_enable_grabs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ladder_climb_enable_grabs);
-    if (((pdVar3->current).enabled == false) || (uVar8 == 0)) {
-      bVar11 = false;
+    if (((pdVar2->current).enabled == false) || (animIndex == 0)) {
+      bVar8 = false;
     }
     else {
-      bVar11 = true;
+      bVar8 = true;
     }
-    uVar1 = param_2->entnum;
-    AnglesToAxis((vec3_t *)((longlong)param_1 + 0x24),&local_118);
-    fVar13 = XAnimGetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7);
-    if ((*(char *)((longlong)param_1 + 0x3c) == '\0') ||
-       (bVar5 = XAnimLadderClimb_GetClampedAnchorPos
-                          (param_1,param_2->tree,&local_118,uVar7,fVar13,&local_128), !bVar5)) {
-      local_128.v[0] = (float)*(undefined4 *)param_1;
-      local_128.v[1] = *(float *)((longlong)param_1 + 4);
-      local_128.v[2] = *(float *)((longlong)param_1 + 8);
+    uVar1 = obj->entnum;
+    AnglesToAxis((vec3_t *)((longlong)nodeData + 0x24),&local_118);
+    fVar10 = XAnimGetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
+    if ((*(char *)((longlong)nodeData + 0x3c) == '\0') ||
+       (bVar4 = XAnimLadderClimb_GetClampedAnchorPos
+                          (nodeData,obj->tree,&local_118,uVar6,fVar10,&local_128), !bVar4)) {
+      local_128.v[0] = (float)*(undefined4 *)nodeData;
+      local_128.v[1] = *(float *)((longlong)nodeData + 4);
+      local_128.v[2] = *(float *)((longlong)nodeData + 8);
       local_157 = 0;
     }
     else {
       local_157 = 1;
     }
-    fVar14 = BG_Ladder_GetTargetAnimationTime
-                       (&local_128,(vec3_t *)((longlong)param_1 + 0xc),
-                        (vec3_t *)((longlong)param_1 + 0x18),*(float *)((longlong)param_1 + 0x38));
-    auVar17._0_4_ = local_128.v[0] - *(float *)((longlong)param_1 + 0x44);
-    fVar15 = local_128.v[1] - *(float *)((longlong)param_1 + 0x48);
-    fVar16 = local_128.v[2] - *(float *)((longlong)param_1 + 0x4c);
-    auVar24 = ZEXT464(0x3f800000);
+    fVar11 = BG_Ladder_GetTargetAnimationTime
+                       (&local_128,(vec3_t *)((longlong)nodeData + 0xc),
+                        (vec3_t *)((longlong)nodeData + 0x18),*(float *)((longlong)nodeData + 0x38))
+    ;
+    auVar14._0_4_ = local_128.v[0] - *(float *)((longlong)nodeData + 0x44);
+    fVar12 = local_128.v[1] - *(float *)((longlong)nodeData + 0x48);
+    fVar13 = local_128.v[2] - *(float *)((longlong)nodeData + 0x4c);
+    auVar21 = ZEXT464(0x3f800000);
     if ((ushort)(uVar1 - 0x801) < 2) {
-      auVar29 = ZEXT464(*(uint *)((longlong)param_1 + 0x30));
+      auVar26 = ZEXT464(*(uint *)((longlong)nodeData + 0x30));
     }
-    else if (fVar15 * fVar15 + auVar17._0_4_ * auVar17._0_4_ + fVar16 * fVar16 <= auVar22._0_4_) {
-      auVar29 = ZEXT464((uint)(*(float *)((longlong)param_1 + 0x40) *
-                              *(float *)((longlong)param_1 + 0x30)));
+    else if (fVar12 * fVar12 + auVar14._0_4_ * auVar14._0_4_ + fVar13 * fVar13 <= auVar19._0_4_) {
+      auVar26 = ZEXT464((uint)(*(float *)((longlong)nodeData + 0x40) *
+                              *(float *)((longlong)nodeData + 0x30)));
     }
     else {
-      auVar17 = vcmpss_avx(auVar22._0_16_,ZEXT416((uint)fVar16),2);
-      auVar17 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar24._0_16_,auVar17);
-      local_154 = auVar17._0_4_;
-      auVar29 = ZEXT464((uint)(local_154 * *(float *)((longlong)param_1 + 0x30)));
-      *(float *)((longlong)param_1 + 0x40) = local_154;
+      auVar14 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)fVar13),2);
+      auVar14 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar21._0_16_,auVar14);
+      local_154 = auVar14._0_4_;
+      auVar26 = ZEXT464((uint)(local_154 * *(float *)((longlong)nodeData + 0x30)));
+      *(float *)((longlong)nodeData + 0x40) = local_154;
     }
-    *(float *)((longlong)param_1 + 0x44) = local_128.v[0];
-    *(float *)((longlong)param_1 + 0x48) = local_128.v[1];
-    *(float *)((longlong)param_1 + 0x4c) = local_128.v[2];
-    XAnimSetAnimRate(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,auVar22._0_4_);
+    *(float *)((longlong)nodeData + 0x44) = local_128.v[0];
+    *(float *)((longlong)nodeData + 0x48) = local_128.v[1];
+    *(float *)((longlong)nodeData + 0x4c) = local_128.v[2];
+    XAnimSetAnimRate(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar19._0_4_);
     XAnimLadderClimb_GetStopTimeInfo
-              (param_2->tree,uVar7,fVar13,fVar14,(int *)local_150,local_13c,&local_154);
-    uVar6 = local_150[0];
-    if (*(char *)((longlong)param_1 + 0x54) == '\0') {
+              (obj->tree,uVar6,fVar10,fVar11,(int *)local_150,local_13c,&local_154);
+    uVar5 = local_150[0];
+    if (*(char *)((longlong)nodeData + 0x54) == '\0') {
       if (local_128.v[1] * local_128.v[1] + local_128.v[0] * local_128.v[0] +
-          local_128.v[2] * local_128.v[2] <= auVar22._0_4_) {
+          local_128.v[2] * local_128.v[2] <= auVar19._0_4_) {
         return;
       }
-      fVar13 = fVar14;
-      XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar7,auVar24._0_4_,ladderBlendTime,
-                         auVar22._0_4_,0,1,0,DEFAULT,local_148);
-      XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar13);
-      fVar14 = fVar13;
-      if ((bVar11) &&
-         (XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,local_13c[0]),
+      fVar10 = fVar11;
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar21._0_4_,ladderBlendTime,
+                         auVar19._0_4_,0,1,0,DEFAULT,local_148);
+      XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar10);
+      fVar11 = fVar10;
+      if ((bVar8) &&
+         (XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,local_13c[0]),
          (local_150[0] - 3 & 0xfffffffb) != 0)) {
-        uVar12 = local_150[0] - (3 < (int)local_150[0]);
-        uVar6 = XAnimGetChildAt(param_2->tree->anims,uVar8,uVar12);
-        XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar8,auVar24._0_4_,ladderBlendTime,
-                           auVar22._0_4_,0,1,0,DEFAULT,local_148);
-        fVar13 = local_13c[0];
-        XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar24._0_4_,ladderBlendTime,
-                           auVar22._0_4_,0,1,0,DEFAULT,local_148);
-        XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar24._0_4_);
-        local_150[0] = uVar12;
-        local_13c[0] = fVar13;
+        uVar9 = local_150[0] - (3 < (int)local_150[0]);
+        uVar5 = XAnimGetChildAt(obj->tree->anims,animIndex,uVar9);
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,auVar21._0_4_,ladderBlendTime,
+                           auVar19._0_4_,0,1,0,DEFAULT,local_148);
+        fVar10 = local_13c[0];
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar5,auVar21._0_4_,ladderBlendTime,
+                           auVar19._0_4_,0,1,0,DEFAULT,local_148);
+        XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar5,auVar21._0_4_);
+        local_150[0] = uVar9;
+        local_13c[0] = fVar10;
       }
-      XAnimLadderClimb_SetScrubbedNotetracks_r(param_2->tree,local_140,param_3);
-      *(undefined1 *)((longlong)param_1 + 0x54) = 1;
-      uVar6 = local_150[0];
+      XAnimLadderClimb_SetScrubbedNotetracks_r(obj->tree,local_140,animInfo);
+      *(undefined1 *)((longlong)nodeData + 0x54) = 1;
+      uVar5 = local_150[0];
     }
-    auVar17._0_4_ = XAnimGetGoalWeight(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7);
-    if (auVar17._0_4_ <= auVar22._0_4_) {
-      XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar7,auVar24._0_4_,ladderBlendTime,
-                         auVar22._0_4_,0,1,0,DEFAULT,local_148);
-      XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar14);
+    auVar14._0_4_ = XAnimGetGoalWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
+    if (auVar14._0_4_ <= auVar19._0_4_) {
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar21._0_4_,ladderBlendTime,
+                         auVar19._0_4_,0,1,0,DEFAULT,local_148);
+      XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar11);
     }
-    pdVar3 = DCONST_DVARFLT_xanim_ladder_climb_grab_time;
-    uVar12 = 0x7fffffff;
-    uVar25 = 0;
-    uVar26 = 0;
-    uVar27 = 0;
-    if ((local_157 != 0) || (ABS(auVar29._0_4_) <= 1.1920929e-07)) {
-      if (bVar11) {
+    pdVar2 = DCONST_DVARFLT_xanim_ladder_climb_grab_time;
+    uVar9 = 0x7fffffff;
+    uVar22 = 0;
+    uVar23 = 0;
+    uVar24 = 0;
+    if ((local_157 != 0) || (ABS(auVar26._0_4_) <= 1.1920929e-07)) {
+      if (bVar8) {
         if (DCONST_DVARFLT_xanim_ladder_climb_grab_time == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -830,191 +830,191 @@ XAnimLadderClimb_Update
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_xanim_ladder_climb_grab_time);
-        auVar17 = vpcmpeqd_avx(ZEXT116(local_157),ZEXT416(0));
-        auVar17 = vblendvps_avx(SUB6416(ZEXT464(0x3d4ccccd),0),
-                                ZEXT416((pdVar3->current).unsignedInt),auVar17);
-        auVar30 = ZEXT1664(auVar17);
-        auVar28 = ZEXT1264(ZEXT812(0));
-        auVar29._0_4_ = XAnimLadderClimb_AnimTimeDifference(local_13c[0],fVar13);
-        auVar29._4_60_ = extraout_var_01;
-        auVar21._0_4_ = (float)((uint)auVar29._0_4_ & uVar12);
-        auVar21._4_4_ = extraout_var_01._0_4_ & uVar25;
-        auVar21._8_4_ = extraout_var_01._4_4_ & uVar26;
-        auVar21._12_4_ = extraout_var_01._8_4_ & uVar27;
-        if ((auVar21._0_4_ <= auVar22._0_4_) ||
-           (auVar17._0_4_ = auVar24._0_4_, auVar17._0_4_ <= auVar21._0_4_)) {
-          *(undefined4 *)((longlong)param_1 + 0x50) = 0;
+        auVar14 = vpcmpeqd_avx(ZEXT116(local_157),ZEXT416(0));
+        auVar14 = vblendvps_avx(SUB6416(ZEXT464(0x3d4ccccd),0),
+                                ZEXT416((pdVar2->current).unsignedInt),auVar14);
+        auVar27 = ZEXT1664(auVar14);
+        auVar25 = ZEXT1264(ZEXT812(0));
+        auVar26._0_4_ = XAnimLadderClimb_AnimTimeDifference(local_13c[0],fVar10);
+        auVar26._4_60_ = extraout_var_01;
+        auVar18._0_4_ = (float)((uint)auVar26._0_4_ & uVar9);
+        auVar18._4_4_ = extraout_var_01._0_4_ & uVar22;
+        auVar18._8_4_ = extraout_var_01._4_4_ & uVar23;
+        auVar18._12_4_ = extraout_var_01._8_4_ & uVar24;
+        if ((auVar18._0_4_ <= auVar19._0_4_) ||
+           (auVar14._0_4_ = auVar21._0_4_, auVar14._0_4_ <= auVar18._0_4_)) {
+          *(undefined4 *)((longlong)nodeData + 0x50) = 0;
         }
         else {
-          if (0.5 < auVar29._0_4_) {
+          if (0.5 < auVar26._0_4_) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                                ,0x210,ASSERT_TYPE_ASSERT,"(animTimeDifference <= 0.5f)","%s");
           }
-          fVar15 = (float)((uint)(local_13c[0] - fVar13) & uVar12);
-          auVar20 = vminss_avx(ZEXT416((uint)(fVar15 / (float)((uint)(local_13c[0] - local_154) &
-                                                              uVar12))),auVar24._0_16_);
-          auVar28 = ZEXT1664(auVar20);
-          fVar15 = fVar15 / (auVar20._0_4_ * auVar30._0_4_);
-          auVar20 = vminss_avx(ZEXT416((uint)(fVar15 * param_5)),auVar21);
-          auVar19._0_8_ = auVar20._0_8_ ^ 0x8000000080000000;
-          auVar19._8_4_ = auVar20._8_4_ ^ 0x80000000;
-          auVar19._12_4_ = auVar20._12_4_ ^ 0x80000000;
-          auVar21 = vcmpss_avx(auVar22._0_16_,auVar29._0_16_,2);
-          auVar21 = vblendvps_avx(auVar19,auVar20,auVar21);
-          fVar13 = auVar21._0_4_ + fVar13;
-          *(float *)((longlong)param_1 + 0x50) = fVar15;
-          if ((auVar17._0_4_ < (float)((uint)fVar13 & uVar12)) || (fVar13 < auVar22._0_4_)) {
-            bVar11 = true;
+          fVar12 = (float)((uint)(local_13c[0] - fVar10) & uVar9);
+          auVar17 = vminss_avx(ZEXT416((uint)(fVar12 / (float)((uint)(local_13c[0] - local_154) &
+                                                              uVar9))),auVar21._0_16_);
+          auVar25 = ZEXT1664(auVar17);
+          fVar12 = fVar12 / (auVar17._0_4_ * auVar27._0_4_);
+          auVar17 = vminss_avx(ZEXT416((uint)(fVar12 * dtime)),auVar18);
+          auVar16._0_8_ = auVar17._0_8_ ^ 0x8000000080000000;
+          auVar16._8_4_ = auVar17._8_4_ ^ 0x80000000;
+          auVar16._12_4_ = auVar17._12_4_ ^ 0x80000000;
+          auVar18 = vcmpss_avx(auVar19._0_16_,auVar26._0_16_,2);
+          auVar18 = vblendvps_avx(auVar16,auVar17,auVar18);
+          fVar10 = auVar18._0_4_ + fVar10;
+          *(float *)((longlong)nodeData + 0x50) = fVar12;
+          if ((auVar14._0_4_ < (float)((uint)fVar10 & uVar9)) || (fVar10 < auVar19._0_4_)) {
+            bVar8 = true;
           }
           else {
-            bVar11 = false;
+            bVar8 = false;
           }
-          auVar18._0_4_ = fmodf(fVar13,auVar17._0_4_);
-          auVar18._4_60_ = extraout_var_02;
-          auVar17 = vcmpss_avx(auVar18._0_16_,auVar22._0_16_,1);
-          auVar17 = vblendvps_avx(auVar18._0_16_,ZEXT416((uint)(auVar18._0_4_ + auVar24._0_4_)),
-                                  auVar17);
-          XAnimSetWrappedTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,auVar17._0_4_,bVar11);
+          auVar15._0_4_ = fmodf(fVar10,auVar14._0_4_);
+          auVar15._4_60_ = extraout_var_02;
+          auVar14 = vcmpss_avx(auVar15._0_16_,auVar19._0_16_,1);
+          auVar14 = vblendvps_avx(auVar15._0_16_,ZEXT416((uint)(auVar15._0_4_ + auVar21._0_4_)),
+                                  auVar14);
+          XAnimSetWrappedTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar14._0_4_,bVar8);
         }
-        if (((uVar6 - 3 & 0xfffffffb) != 0) &&
-           (fVar13 = Dvar_GetFloat_Internal_DebugName
+        if (((uVar5 - 3 & 0xfffffffb) != 0) &&
+           (fVar10 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_xanim_ladder_climb_grab_begin_percent,
-                                "xanim_ladder_climb_grab_begin_percent"), auVar28._0_4_ <= fVar13))
+                                "xanim_ladder_climb_grab_begin_percent"), auVar25._0_4_ <= fVar10))
         {
-          uVar6 = XAnimGetChildAt(param_2->tree->anims,uVar8,uVar6 - (3 < (int)uVar6));
-          auVar17._0_4_ = XAnimGetLength(param_2->tree->anims,uVar6);
-          auVar17._0_4_ = auVar17._0_4_ / (fVar13 * auVar30._0_4_);
-          fVar13 = XAnimGetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
-          fVar13 = fVar13 + auVar17._0_4_ * param_5;
-          if ((auVar24._0_4_ < (float)((uint)fVar13 & uVar12)) || (fVar13 < auVar22._0_4_)) {
-            bVar11 = true;
+          uVar5 = XAnimGetChildAt(obj->tree->anims,animIndex,uVar5 - (3 < (int)uVar5));
+          auVar14._0_4_ = XAnimGetLength(obj->tree->anims,uVar5);
+          auVar14._0_4_ = auVar14._0_4_ / (fVar10 * auVar27._0_4_);
+          fVar10 = XAnimGetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar5);
+          fVar10 = fVar10 + auVar14._0_4_ * dtime;
+          if ((auVar21._0_4_ < (float)((uint)fVar10 & uVar9)) || (fVar10 < auVar19._0_4_)) {
+            bVar8 = true;
           }
           else {
-            bVar11 = false;
+            bVar8 = false;
           }
-          fVar13 = I_fclamp(fVar13,0.0,auVar24._0_4_);
-          XAnimSetWrappedTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar13,bVar11);
-          pXVar4 = local_148;
-          uVar7 = (uint)(auVar22._0_4_ < fVar13);
-          XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar8,fVar13,ladderBlendTime,
-                             auVar22._0_4_,0,uVar7,0,DEFAULT,local_148);
-          XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar13,ladderBlendTime,
-                             auVar22._0_4_,0,uVar7,0,DEFAULT,pXVar4);
+          fVar10 = I_fclamp(fVar10,0.0,auVar21._0_4_);
+          XAnimSetWrappedTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar5,fVar10,bVar8);
+          pXVar3 = local_148;
+          uVar6 = (uint)(auVar19._0_4_ < fVar10);
+          XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,fVar10,ladderBlendTime,
+                             auVar19._0_4_,0,uVar6,0,DEFAULT,local_148);
+          XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar5,fVar10,ladderBlendTime,auVar19._0_4_,
+                             0,uVar6,0,DEFAULT,pXVar3);
         }
       }
     }
     else {
-      auVar17._0_4_ = *(float *)((longlong)param_1 + 0x38);
+      auVar14._0_4_ = *(float *)((longlong)nodeData + 0x38);
       local_130 = local_128.v[2];
-      if (auVar22._0_4_ < ABS(auVar29._0_4_)) {
-        fVar16 = BG_Ladder_GetScrubOffset
-                           ((vec3_t *)((longlong)param_1 + 0xc),(vec3_t *)((longlong)param_1 + 0x18)
-                            ,auVar17._0_4_);
-        auVar21 = vcmpss_avx(auVar22._0_16_,auVar29._0_16_,1);
-        auVar20._0_12_ = ZEXT812(0);
-        auVar20._12_4_ = 0;
-        auVar20 = vroundss_avx(auVar20,ZEXT416((uint)(((local_130 -
-                                                       *(float *)((longlong)param_1 + 0x14)) +
-                                                      fVar16) / auVar17._0_4_)),1);
-        auVar21 = vblendvps_avx(auVar20,ZEXT416((uint)(auVar20._0_4_ + auVar24._0_4_)),auVar21);
-        fVar15 = auVar21._0_4_ * auVar17._0_4_;
-        auVar17._0_4_ = auVar17._0_4_ * 2.0;
-        fVar16 = (((fVar15 + *(float *)((longlong)param_1 + 0x14)) - fVar16) - local_130) /
-                 auVar29._0_4_;
-        fVar15 = fmodf(fVar15,auVar17._0_4_);
-        auVar17._0_4_ = fVar15 / auVar17._0_4_;
-        auVar17._4_12_ = extraout_var._0_12_;
-        if (auVar22._0_4_ < auVar29._0_4_) {
-          auVar21 = vcmpss_avx(auVar17,auVar22._0_16_,2);
-          auVar17 = vblendvps_avx(auVar17,auVar24._0_16_,auVar21);
+      if (auVar19._0_4_ < ABS(auVar26._0_4_)) {
+        fVar13 = BG_Ladder_GetScrubOffset
+                           ((vec3_t *)((longlong)nodeData + 0xc),
+                            (vec3_t *)((longlong)nodeData + 0x18),auVar14._0_4_);
+        auVar18 = vcmpss_avx(auVar19._0_16_,auVar26._0_16_,1);
+        auVar17._0_12_ = ZEXT812(0);
+        auVar17._12_4_ = 0;
+        auVar17 = vroundss_avx(auVar17,ZEXT416((uint)(((local_130 -
+                                                       *(float *)((longlong)nodeData + 0x14)) +
+                                                      fVar13) / auVar14._0_4_)),1);
+        auVar18 = vblendvps_avx(auVar17,ZEXT416((uint)(auVar17._0_4_ + auVar21._0_4_)),auVar18);
+        fVar12 = auVar18._0_4_ * auVar14._0_4_;
+        auVar14._0_4_ = auVar14._0_4_ * 2.0;
+        fVar13 = (((fVar12 + *(float *)((longlong)nodeData + 0x14)) - fVar13) - local_130) /
+                 auVar26._0_4_;
+        fVar12 = fmodf(fVar12,auVar14._0_4_);
+        auVar14._0_4_ = fVar12 / auVar14._0_4_;
+        auVar14._4_12_ = extraout_var._0_12_;
+        if (auVar19._0_4_ < auVar26._0_4_) {
+          auVar18 = vcmpss_avx(auVar14,auVar19._0_16_,2);
+          auVar14 = vblendvps_avx(auVar14,auVar21._0_16_,auVar18);
         }
       }
       else {
-        fVar16 = 0.0;
-        auVar17._0_4_ = 0.0;
+        fVar13 = 0.0;
+        auVar14._0_4_ = 0.0;
       }
-      auVar17._0_4_ = XAnimLadderClimb_AnimTimeDifference(auVar17._0_4_,fVar13);
-      fVar15 = XAnimLadderClimb_AnimTimeDifference(fVar14,fVar13);
-      if ((auVar22._0_4_ < (float)((uint)auVar17._0_4_ & uVar12)) &&
-         ((float)((uint)auVar17._0_4_ & uVar12) < auVar24._0_4_)) {
-        fVar14 = *(float *)((longlong)param_1 + 0x50);
-        auVar20 = auVar22._0_16_;
-        auVar21 = vcmpss_avx(auVar20,auVar29._0_16_,2);
-        auVar19 = SUB6416(ZEXT464(0xbf800000),0);
-        auVar23 = auVar24._0_16_;
-        auVar21 = vblendvps_avx(auVar19,auVar23,auVar21);
-        auVar29 = ZEXT1664(auVar21);
-        auVar17._0_4_ = (float)((uint)(auVar17._0_4_ / fVar16) & uVar12) * auVar21._0_4_;
-        auVar21 = vcmpss_avx(auVar20,ZEXT416((uint)auVar17._0_4_),2);
-        auVar21 = vblendvps_avx(auVar19,auVar23,auVar21);
-        auVar20 = vcmpss_avx(auVar20,ZEXT416((uint)fVar14),2);
-        auVar20 = vblendvps_avx(auVar19,auVar23,auVar20);
-        local_154 = auVar21._0_4_;
-        if (local_154 != auVar20._0_4_) {
-          *(undefined4 *)((longlong)param_1 + 0x50) = 0;
-          fVar14 = 0.0;
+      auVar14._0_4_ = XAnimLadderClimb_AnimTimeDifference(auVar14._0_4_,fVar10);
+      fVar12 = XAnimLadderClimb_AnimTimeDifference(fVar11,fVar10);
+      if ((auVar19._0_4_ < (float)((uint)auVar14._0_4_ & uVar9)) &&
+         ((float)((uint)auVar14._0_4_ & uVar9) < auVar21._0_4_)) {
+        fVar11 = *(float *)((longlong)nodeData + 0x50);
+        auVar17 = auVar19._0_16_;
+        auVar18 = vcmpss_avx(auVar17,auVar26._0_16_,2);
+        auVar16 = SUB6416(ZEXT464(0xbf800000),0);
+        auVar20 = auVar21._0_16_;
+        auVar18 = vblendvps_avx(auVar16,auVar20,auVar18);
+        auVar26 = ZEXT1664(auVar18);
+        auVar14._0_4_ = (float)((uint)(auVar14._0_4_ / fVar13) & uVar9) * auVar18._0_4_;
+        auVar18 = vcmpss_avx(auVar17,ZEXT416((uint)auVar14._0_4_),2);
+        auVar18 = vblendvps_avx(auVar16,auVar20,auVar18);
+        auVar17 = vcmpss_avx(auVar17,ZEXT416((uint)fVar11),2);
+        auVar17 = vblendvps_avx(auVar16,auVar20,auVar17);
+        local_154 = auVar18._0_4_;
+        if (local_154 != auVar17._0_4_) {
+          *(undefined4 *)((longlong)nodeData + 0x50) = 0;
+          fVar11 = 0.0;
         }
-        auVar17._0_4_ = (float)((uint)auVar17._0_4_ & uVar12);
-        fVar16 = I_fclamp(local_154 * accel * param_5 + fVar14,-auVar17._0_4_,auVar17._0_4_);
-        auVar17._0_4_ = fVar16 * param_5;
-        *(float *)((longlong)param_1 + 0x50) = fVar16;
-        if ((float)((uint)fVar15 & uVar12) < (float)((uint)auVar17._0_4_ & uVar12)) {
-          auVar17._0_4_ = (float)((uint)fVar15 & uVar12) * auVar29._0_4_;
+        auVar14._0_4_ = (float)((uint)auVar14._0_4_ & uVar9);
+        fVar13 = I_fclamp(local_154 * accel * dtime + fVar11,-auVar14._0_4_,auVar14._0_4_);
+        auVar14._0_4_ = fVar13 * dtime;
+        *(float *)((longlong)nodeData + 0x50) = fVar13;
+        if ((float)((uint)fVar12 & uVar9) < (float)((uint)auVar14._0_4_ & uVar9)) {
+          auVar14._0_4_ = (float)((uint)fVar12 & uVar9) * auVar26._0_4_;
         }
-        auVar17._0_4_ = auVar17._0_4_ + fVar13;
-        if ((auVar24._0_4_ < (float)((uint)auVar17._0_4_ & uVar12)) ||
-           (auVar17._0_4_ < auVar22._0_4_)) {
-          bVar5 = true;
+        auVar14._0_4_ = auVar14._0_4_ + fVar10;
+        if ((auVar21._0_4_ < (float)((uint)auVar14._0_4_ & uVar9)) ||
+           (auVar14._0_4_ < auVar19._0_4_)) {
+          bVar4 = true;
         }
         else {
-          bVar5 = false;
+          bVar4 = false;
         }
-        auVar28._0_4_ = fmodf(auVar17._0_4_,auVar24._0_4_);
-        auVar28._4_60_ = extraout_var_00;
-        auVar17 = vcmpss_avx(auVar28._0_16_,auVar22._0_16_,1);
-        auVar17 = vblendvps_avx(auVar28._0_16_,ZEXT416((uint)(auVar28._0_4_ + auVar24._0_4_)),
-                                auVar17);
-        fVar13 = I_fclamp(auVar17._0_4_,0.0,auVar24._0_4_);
-        XAnimSetWrappedTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar13,bVar5);
+        auVar25._0_4_ = fmodf(auVar14._0_4_,auVar21._0_4_);
+        auVar25._4_60_ = extraout_var_00;
+        auVar14 = vcmpss_avx(auVar25._0_16_,auVar19._0_16_,1);
+        auVar14 = vblendvps_avx(auVar25._0_16_,ZEXT416((uint)(auVar25._0_4_ + auVar21._0_4_)),
+                                auVar14);
+        fVar10 = I_fclamp(auVar14._0_4_,0.0,auVar21._0_4_);
+        XAnimSetWrappedTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar10,bVar4);
       }
-      if (bVar11) {
-        pXVar2 = param_2->tree;
-        if (pXVar2 == (XAnimTree *)0x0) {
+      if (bVar8) {
+        tree = obj->tree;
+        if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                              ,0x47,ASSERT_TYPE_ASSERT,"(tree)","%s");
         }
-        iVar9 = XAnimGetNumChildren(pXVar2->anims,uVar8);
-        if (iVar9 == 0) {
+        iVar7 = XAnimGetNumChildren(tree->anims,animIndex);
+        if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                              ,0x4b,ASSERT_TYPE_ASSERT,"(numChildren)","%s");
         }
-        uVar6 = 0;
-        if (0 < iVar9) {
+        uVar5 = 0;
+        if (0 < iVar7) {
           do {
-            uVar7 = XAnimGetChildAt(pXVar2->anims,uVar8,uVar6);
-            fVar13 = XAnimGetGoalWeight(pXVar2,0,XANIM_SUBTREE_DEFAULT,uVar7);
-            if (auVar22._0_4_ < fVar13) {
-              if (uVar7 == 0) {
+            uVar6 = XAnimGetChildAt(tree->anims,animIndex,uVar5);
+            fVar10 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
+            if (auVar19._0_4_ < fVar10) {
+              if (uVar6 == 0) {
                 return;
               }
-              fVar13 = XAnimGetGoalWeight(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7);
-              pXVar4 = local_148;
-              auVar17._0_4_ = auVar22._0_4_;
-              if (auVar17._0_4_ < fVar13) {
-                XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar7,auVar17._0_4_,
-                                   ladderBlendTime,auVar17._0_4_,0,0,0,DEFAULT,local_148);
-                XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar8,auVar22._0_4_,
-                                   ladderBlendTime,auVar22._0_4_,0,0,0,DEFAULT,pXVar4);
+              fVar10 = XAnimGetGoalWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
+              pXVar3 = local_148;
+              auVar14._0_4_ = auVar19._0_4_;
+              if (auVar14._0_4_ < fVar10) {
+                XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar6,auVar14._0_4_,ladderBlendTime,
+                                   auVar14._0_4_,0,0,0,DEFAULT,local_148);
+                XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,auVar19._0_4_,
+                                   ladderBlendTime,auVar19._0_4_,0,0,0,DEFAULT,pXVar3);
               }
-              fVar13 = XAnimGetWeight(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7);
-              XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar13);
+              fVar10 = XAnimGetWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
+              XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar6,fVar10);
               return;
             }
-            uVar6 = uVar6 + 1;
-          } while ((int)uVar6 < iVar9);
+            uVar5 = uVar5 + 1;
+          } while ((int)uVar5 < iVar7);
         }
       }
     }
@@ -1025,60 +1025,60 @@ XAnimLadderClimb_Update
 
 // 1418F4340  XAnimLadderClimb_Read  (xanim/nodes/xanimnode_ladder_climb.cpp:601)
 
-void __cdecl XAnimLadderClimb_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimLadderClimb_Read(void *nodeData,MemoryFile *memFile)
 
 {
   float fVar1;
   
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)param_1 = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 8) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x44) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x48) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x4c) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xc) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x10) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x14) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x18) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x1c) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x20) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x34) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x38) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x50) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0x30) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)nodeData = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 4) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 8) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x44) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x48) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x4c) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xc) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x10) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x14) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x18) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x1c) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x20) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x34) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x38) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x50) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0x30) = fVar1;
   return;
 }
 
 
 // 1418F4470  XAnimLadderClimb_Write  (xanim/nodes/xanimnode_ladder_climb.cpp:616)
 
-void __cdecl XAnimLadderClimb_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimLadderClimb_Write(void *nodeData,MemoryFile *memFile)
 
 {
-  MemFile_ArchiveVec3(param_2,param_1);
-  MemFile_ArchiveVec3(param_2,(vec3_t *)((longlong)param_1 + 0x44));
-  MemFile_ArchiveVec3(param_2,(vec3_t *)((longlong)param_1 + 0xc));
-  MemFile_ArchiveVec3(param_2,(vec3_t *)((longlong)param_1 + 0x18));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x34));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x38));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x50));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x30));
+  MemFile_ArchiveVec3(memFile,nodeData);
+  MemFile_ArchiveVec3(memFile,(vec3_t *)((longlong)nodeData + 0x44));
+  MemFile_ArchiveVec3(memFile,(vec3_t *)((longlong)nodeData + 0xc));
+  MemFile_ArchiveVec3(memFile,(vec3_t *)((longlong)nodeData + 0x18));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x34));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x38));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x50));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x30));
   return;
 }
 
@@ -1088,7 +1088,7 @@ void __cdecl XAnimLadderClimb_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimLadderClimb_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimLadderClimb_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   return true;
@@ -1103,50 +1103,50 @@ bool __cdecl XAnimLadderClimb_PostParse(XAnim_s *param_1,uint param_2)
 
 void __cdecl
 XAnimLadderClimb_PrintDebug
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
   ulonglong uVar1;
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x27f,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x280,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x281,ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (inoutPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x282,ASSERT_TYPE_ASSERT,"(inoutPos)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x283,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x286,ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (0 < param_5) {
-    uVar1 = (ulonglong)(uint)param_5;
+  if (0 < depth) {
+    uVar1 = (ulonglong)(uint)depth;
     do {
-      Com_sprintfPos_truncate(param_3,(longlong)param_4,param_6,"  ");
+      Com_sprintfPos_truncate(buffer,(longlong)size,inoutPos,"  ");
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
   Com_sprintfPos_truncate
-            (param_3,(longlong)param_4,param_6,"   ^5[anchor: %.4f - %.4f - %.4f, speed: %.5f] \n");
+            (buffer,(longlong)size,inoutPos,"   ^5[anchor: %.4f - %.4f - %.4f, speed: %.5f] \n");
   return;
 }
 
@@ -1155,8 +1155,8 @@ XAnimLadderClimb_PrintDebug
 
 void __cdecl
 XAnimLadderClimb_GetLadderRaiseLocalExtents
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4,float param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (vec3_t *anchorPos,vec3_t *ladderBottom,vec3_t *ladderTop,tmat33_t<vec3_t> *ladderAxis,
+          float ladderRungDistance,vec3_t *outExtentBottom,vec3_t *outExtentTop)
 
 {
   float fVar1;
@@ -1165,38 +1165,38 @@ XAnimLadderClimb_GetLadderRaiseLocalExtents
   undefined1 auVar4 [16];
   float fVar5;
   
-  fVar5 = BG_Ladder_GetScrubOffset(param_2,param_3,param_5);
-  fVar2 = (param_1->v[2] - param_2->v[2]) + fVar5;
-  param_6->v[0] = param_2->v[0];
-  param_6->v[1] = param_2->v[1];
-  param_6->v[2] = param_2->v[2];
-  param_7->v[0] = param_2->v[0];
-  param_7->v[1] = param_2->v[1];
-  param_7->v[2] = param_2->v[2];
-  param_6->v[2] = param_6->v[2] - fVar5;
-  fVar1 = param_7->v[2];
-  param_7->v[2] = fVar1 - fVar5;
+  fVar5 = BG_Ladder_GetScrubOffset(ladderBottom,ladderTop,ladderRungDistance);
+  fVar2 = (anchorPos->v[2] - ladderBottom->v[2]) + fVar5;
+  outExtentBottom->v[0] = ladderBottom->v[0];
+  outExtentBottom->v[1] = ladderBottom->v[1];
+  outExtentBottom->v[2] = ladderBottom->v[2];
+  outExtentTop->v[0] = ladderBottom->v[0];
+  outExtentTop->v[1] = ladderBottom->v[1];
+  outExtentTop->v[2] = ladderBottom->v[2];
+  outExtentBottom->v[2] = outExtentBottom->v[2] - fVar5;
+  fVar1 = outExtentTop->v[2];
+  outExtentTop->v[2] = fVar1 - fVar5;
   if (fVar2 <= 0.0) {
-    fVar2 = param_5 * param_4->m[2].v[0] + param_7->v[0];
-    fVar3 = param_5 * -2.0;
-    param_7->v[0] = fVar2;
-    param_7->v[1] = param_5 * (param_4->_s_1).row2.v[1] + param_7->v[1];
-    param_7->v[2] = param_5 * (param_4->_s_1).row2.v[2] + (fVar1 - fVar5);
-    param_6->v[0] = fVar3 * param_4->m[2].v[0] + fVar2;
-    param_6->v[1] = fVar3 * (param_4->_s_1).row2.v[1] + param_7->v[1];
-    param_6->v[2] = fVar3 * (param_4->_s_1).row2.v[2] + param_7->v[2];
+    fVar2 = ladderRungDistance * ladderAxis->m[2].v[0] + outExtentTop->v[0];
+    fVar3 = ladderRungDistance * -2.0;
+    outExtentTop->v[0] = fVar2;
+    outExtentTop->v[1] = ladderRungDistance * (ladderAxis->_s_1).row2.v[1] + outExtentTop->v[1];
+    outExtentTop->v[2] = ladderRungDistance * (ladderAxis->_s_1).row2.v[2] + (fVar1 - fVar5);
+    outExtentBottom->v[0] = fVar3 * ladderAxis->m[2].v[0] + fVar2;
+    outExtentBottom->v[1] = fVar3 * (ladderAxis->_s_1).row2.v[1] + outExtentTop->v[1];
+    outExtentBottom->v[2] = fVar3 * (ladderAxis->_s_1).row2.v[2] + outExtentTop->v[2];
   }
   else {
-    fVar5 = param_5 * 2.0;
+    fVar5 = ladderRungDistance * 2.0;
     auVar4 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 / fVar5)),1);
-    fVar2 = auVar4._0_4_ * param_5 * 2.0;
-    fVar1 = fVar2 * param_4->m[2].v[0] + param_6->v[0];
-    param_6->v[0] = fVar1;
-    param_6->v[1] = fVar2 * (param_4->_s_1).row2.v[1] + param_6->v[1];
-    param_6->v[2] = fVar2 * (param_4->_s_1).row2.v[2] + param_6->v[2];
-    param_7->v[0] = fVar5 * param_4->m[2].v[0] + fVar1;
-    param_7->v[1] = fVar5 * (param_4->_s_1).row2.v[1] + param_6->v[1];
-    param_7->v[2] = fVar5 * (param_4->_s_1).row2.v[2] + param_6->v[2];
+    fVar2 = auVar4._0_4_ * ladderRungDistance * 2.0;
+    fVar1 = fVar2 * ladderAxis->m[2].v[0] + outExtentBottom->v[0];
+    outExtentBottom->v[0] = fVar1;
+    outExtentBottom->v[1] = fVar2 * (ladderAxis->_s_1).row2.v[1] + outExtentBottom->v[1];
+    outExtentBottom->v[2] = fVar2 * (ladderAxis->_s_1).row2.v[2] + outExtentBottom->v[2];
+    outExtentTop->v[0] = fVar5 * ladderAxis->m[2].v[0] + fVar1;
+    outExtentTop->v[1] = fVar5 * (ladderAxis->_s_1).row2.v[1] + outExtentBottom->v[1];
+    outExtentTop->v[2] = fVar5 * (ladderAxis->_s_1).row2.v[2] + outExtentBottom->v[2];
   }
   return;
 }
@@ -1223,7 +1223,7 @@ XAnimLadderClimb_GetLadderRaiseLocalExtents
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimLadderClimb_DrawDebug(DObj *param_1,uint param_2)
+void __cdecl XAnimLadderClimb_DrawDebug(DObj *obj,uint animIndex)
 
 {
   float fVar1;
@@ -1232,21 +1232,21 @@ void __cdecl XAnimLadderClimb_DrawDebug(DObj *param_1,uint param_2)
   float fVar4;
   float fVar5;
   bool bVar6;
-  ushort uVar7;
+  ushort infoIndex;
+  uint animIndex_00;
+  XAnimInfo *animInfo;
+  vec3_t *anchorPos;
+  XAnimParts *animParts;
+  vec3_t *end;
+  int iVar7;
   uint uVar8;
-  XAnimInfo *pXVar9;
-  vec3_t *pvVar10;
-  XAnimParts *pXVar11;
-  vec3_t *pvVar12;
-  int iVar13;
-  uint uVar14;
-  longlong lVar15;
-  vec4_t *pvVar16;
-  int iVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
+  longlong lVar9;
+  vec4_t *pvVar10;
+  int iVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
   undefined1 auStackY_198 [32];
   vec3_t local_158;
   vec3_t local_148;
@@ -1257,152 +1257,155 @@ void __cdecl XAnimLadderClimb_DrawDebug(DObj *param_1,uint param_2)
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                        ,0x2b6,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  bVar6 = XAnimIsCustomNodeByName(param_1->tree->anims,param_2,scr_const.xanimLadderClimb);
+  bVar6 = XAnimIsCustomNodeByName(obj->tree->anims,animIndex,scr_const.xanimLadderClimb);
   if (bVar6) {
-    uVar7 = XAnimGetInfoIndex(param_1->tree,0,XANIM_SUBTREE_DEFAULT,param_2);
-    if (uVar7 != 0) {
-      pXVar9 = XAnimGetAnimInfo(uVar7);
-      pvVar10 = XAnimGetCustomNodeData(param_1->tree->anims,pXVar9,param_2);
-      if (pvVar10 == (vec3_t *)0x0) {
+    infoIndex = XAnimGetInfoIndex(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+    if (infoIndex != 0) {
+      animInfo = XAnimGetAnimInfo(infoIndex);
+      anchorPos = XAnimGetCustomNodeData(obj->tree->anims,animInfo,animIndex);
+      if (anchorPos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_ladder_climb.cpp"
                            ,0x2c4,ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      uVar8 = XAnimGetChildAt(param_1->tree->anims,param_2,0);
-      AnglesToAxis(pvVar10 + 3,&local_118);
-      fVar21 = pvVar10[2].v[0] - pvVar10[1].v[0];
-      fVar20 = *(float *)((longlong)pvVar10 + 0x20) - *(float *)((longlong)pvVar10 + 0x14);
-      fVar19 = *(float *)((longlong)pvVar10 + 0x1c) - *(float *)((longlong)pvVar10 + 0x10);
-      fVar18 = BG_Ladder_GetScrubOffset
-                         (pvVar10 + 1,pvVar10 + 2,*(float *)((longlong)pvVar10 + 0x38));
-      fVar21 = SQRT(fVar19 * fVar19 + fVar21 * fVar21 + fVar20 * fVar20);
-      iVar17 = (int)(fVar21 / *(float *)((longlong)pvVar10 + 0x34));
-      iVar13 = 0;
-      if (-1 < iVar17) {
-        fVar20 = 10.0;
+      animIndex_00 = XAnimGetChildAt(obj->tree->anims,animIndex,0);
+      AnglesToAxis(anchorPos + 3,&local_118);
+      fVar15 = anchorPos[2].v[0] - anchorPos[1].v[0];
+      fVar14 = *(float *)((longlong)anchorPos + 0x20) - *(float *)((longlong)anchorPos + 0x14);
+      fVar13 = *(float *)((longlong)anchorPos + 0x1c) - *(float *)((longlong)anchorPos + 0x10);
+      fVar12 = BG_Ladder_GetScrubOffset
+                         (anchorPos + 1,anchorPos + 2,*(float *)((longlong)anchorPos + 0x38));
+      fVar15 = SQRT(fVar13 * fVar13 + fVar15 * fVar15 + fVar14 * fVar14);
+      iVar11 = (int)(fVar15 / *(float *)((longlong)anchorPos + 0x34));
+      iVar7 = 0;
+      if (-1 < iVar11) {
+        fVar14 = 10.0;
         do {
-          fVar19 = (float)iVar13 * *(float *)((longlong)pvVar10 + 0x34) +
-                   *(float *)((longlong)pvVar10 + 0x14);
-          local_148.v[0] = fVar20 * (float)local_118._12_4_ + pvVar10[1].v[0];
-          local_148.v[1] = fVar20 * (float)local_118._16_4_ + *(float *)((longlong)pvVar10 + 0x10);
-          local_148.v[2] = fVar19 + fVar20 * (float)local_118._20_4_;
-          local_158.v[0] = pvVar10[1].v[0] - fVar20 * (float)local_118._12_4_;
-          local_158.v[1] = *(float *)((longlong)pvVar10 + 0x10) - fVar20 * (float)local_118._16_4_;
-          local_158.v[2] = fVar19 - fVar20 * (float)local_118._20_4_;
+          fVar13 = (float)iVar7 * *(float *)((longlong)anchorPos + 0x34) +
+                   *(float *)((longlong)anchorPos + 0x14);
+          local_148.v[0] = fVar14 * (float)local_118._12_4_ + anchorPos[1].v[0];
+          local_148.v[1] = fVar14 * (float)local_118._16_4_ + *(float *)((longlong)anchorPos + 0x10)
+          ;
+          local_148.v[2] = fVar13 + fVar14 * (float)local_118._20_4_;
+          local_158.v[0] = anchorPos[1].v[0] - fVar14 * (float)local_118._12_4_;
+          local_158.v[1] = *(float *)((longlong)anchorPos + 0x10) - fVar14 * (float)local_118._16_4_
+          ;
+          local_158.v[2] = fVar13 - fVar14 * (float)local_118._20_4_;
           CL_AddDebugLine(&local_148,&local_158,&colorGreen,1,0,0);
-          iVar13 = iVar13 + 1;
-        } while (iVar13 <= iVar17);
+          iVar7 = iVar7 + 1;
+        } while (iVar7 <= iVar11);
       }
-      fVar20 = 3.0;
-      iVar13 = (int)(fVar21 / *(float *)((longlong)pvVar10 + 0x38));
-      uVar14 = 0;
-      if (-1 < iVar13) {
+      fVar14 = 3.0;
+      iVar7 = (int)(fVar15 / *(float *)((longlong)anchorPos + 0x38));
+      uVar8 = 0;
+      if (-1 < iVar7) {
         do {
-          fVar21 = *(float *)((longlong)pvVar10 + 0x38);
-          auVar3 = vcvtdq2ps_avx(ZEXT416(uVar14));
-          fVar19 = auVar3._0_4_ * fVar21;
-          local_158.v[0] = (float)local_118._24_4_ * fVar19 + pvVar10[1].v[0];
-          local_158.v[1] = (float)local_118._28_4_ * fVar19 + *(float *)((longlong)pvVar10 + 0x10);
+          fVar15 = *(float *)((longlong)anchorPos + 0x38);
+          auVar3 = vcvtdq2ps_avx(ZEXT416(uVar8));
+          fVar13 = auVar3._0_4_ * fVar15;
+          local_158.v[0] = (float)local_118._24_4_ * fVar13 + anchorPos[1].v[0];
+          local_158.v[1] = (float)local_118._28_4_ * fVar13 + *(float *)((longlong)anchorPos + 0x10)
+          ;
           local_158.v[2] =
-               (*(float *)((longlong)pvVar10 + 0x14) - fVar18) + (float)local_118._32_4_ * fVar19;
-          fVar4 = *(float *)((longlong)pvVar10 + 0x14) - fVar18;
-          if (((int)(((fVar19 + fVar4) - fVar4) / fVar21) & 1U) == 0) {
-            local_138.v[0] = (float)local_118._24_4_ * fVar21 + local_158.v[0];
-            local_138.v[1] = (float)local_118._28_4_ * fVar21 + local_158.v[1];
-            local_138.v[2] = (float)local_118._32_4_ * fVar21 + local_158.v[2];
-            pvVar16 = &colorBlue;
-            pvVar12 = &local_138;
+               (*(float *)((longlong)anchorPos + 0x14) - fVar12) + (float)local_118._32_4_ * fVar13;
+          fVar4 = *(float *)((longlong)anchorPos + 0x14) - fVar12;
+          if (((int)(((fVar13 + fVar4) - fVar4) / fVar15) & 1U) == 0) {
+            local_138.v[0] = (float)local_118._24_4_ * fVar15 + local_158.v[0];
+            local_138.v[1] = (float)local_118._28_4_ * fVar15 + local_158.v[1];
+            local_138.v[2] = (float)local_118._32_4_ * fVar15 + local_158.v[2];
+            pvVar10 = &colorBlue;
+            end = &local_138;
           }
           else {
-            local_158.v[0] = fVar20 * (float)local_118._12_4_ + local_158.v[0];
-            local_158.v[1] = fVar20 * (float)local_118._16_4_ + local_158.v[1];
-            local_158.v[2] = fVar20 * (float)local_118._20_4_ + local_158.v[2];
-            local_148.v[0] = (float)local_118._24_4_ * fVar21 + local_158.v[0];
-            local_148.v[1] = (float)local_118._28_4_ * fVar21 + local_158.v[1];
-            local_148.v[2] = (float)local_118._32_4_ * fVar21 + local_158.v[2];
-            pvVar16 = &colorRed;
-            pvVar12 = &local_148;
+            local_158.v[0] = fVar14 * (float)local_118._12_4_ + local_158.v[0];
+            local_158.v[1] = fVar14 * (float)local_118._16_4_ + local_158.v[1];
+            local_158.v[2] = fVar14 * (float)local_118._20_4_ + local_158.v[2];
+            local_148.v[0] = (float)local_118._24_4_ * fVar15 + local_158.v[0];
+            local_148.v[1] = (float)local_118._28_4_ * fVar15 + local_158.v[1];
+            local_148.v[2] = (float)local_118._32_4_ * fVar15 + local_158.v[2];
+            pvVar10 = &colorRed;
+            end = &local_148;
           }
-          CL_AddDebugLine(&local_158,pvVar12,pvVar16,1,0,0);
-          uVar14 = uVar14 + 1;
-        } while ((int)uVar14 <= iVar13);
+          CL_AddDebugLine(&local_158,end,pvVar10,1,0,0);
+          uVar8 = uVar8 + 1;
+        } while ((int)uVar8 <= iVar7);
       }
-      local_128.v[0] = pvVar10[1].v[0];
-      local_128.v[1] = *(float *)((longlong)pvVar10 + 0x10);
-      local_128.v[2] = pvVar10->v[2];
-      if (((int)((pvVar10->v[2] - (*(float *)((longlong)pvVar10 + 0x14) - fVar18)) /
-                *(float *)((longlong)pvVar10 + 0x38)) & 1U) != 0) {
-        local_128.v[0] = fVar20 * (float)local_118._12_4_ + local_128.v[0];
-        local_128.v[1] = fVar20 * (float)local_118._16_4_ + local_128.v[1];
-        local_128.v[2] = fVar20 * (float)local_118._20_4_ + local_128.v[2];
+      local_128.v[0] = anchorPos[1].v[0];
+      local_128.v[1] = *(float *)((longlong)anchorPos + 0x10);
+      local_128.v[2] = anchorPos->v[2];
+      if (((int)((anchorPos->v[2] - (*(float *)((longlong)anchorPos + 0x14) - fVar12)) /
+                *(float *)((longlong)anchorPos + 0x38)) & 1U) != 0) {
+        local_128.v[0] = fVar14 * (float)local_118._12_4_ + local_128.v[0];
+        local_128.v[1] = fVar14 * (float)local_118._16_4_ + local_128.v[1];
+        local_128.v[2] = fVar14 * (float)local_118._20_4_ + local_128.v[2];
       }
-      fVar19 = 0.5;
+      fVar13 = 0.5;
       CG_DebugSphere(&local_128,0.5,&colorYellow,1,0);
-      fVar21 = XAnimGetGoalWeight(param_1->tree,0,XANIM_SUBTREE_DEFAULT,uVar8);
-      fVar18 = 0.0;
-      if (0.0 < fVar21) {
+      fVar15 = XAnimGetGoalWeight(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex_00);
+      fVar12 = 0.0;
+      if (0.0 < fVar15) {
         XAnimLadderClimb_GetLadderRaiseLocalExtents
-                  (pvVar10,pvVar10 + 1,pvVar10 + 2,&local_118,*(float *)((longlong)pvVar10 + 0x38),
-                   &local_138,&local_148);
-        fVar21 = XAnimGetTime(param_1->tree,0,XANIM_SUBTREE_DEFAULT,uVar8);
-        local_158.v[0] = (local_148.v[0] - local_138.v[0]) * fVar21 + local_138.v[0];
-        local_158.v[1] = (local_148.v[1] - local_138.v[1]) * fVar21 + local_138.v[1];
-        local_158.v[2] = (local_148.v[2] - local_138.v[2]) * fVar21 + local_138.v[2];
-        if (fVar19 < fVar21) {
-          local_158.v[0] = fVar20 * (float)local_118._12_4_ + local_158.v[0];
-          local_158.v[1] = fVar20 * (float)local_118._16_4_ + local_158.v[1];
-          local_158.v[2] = fVar20 * (float)local_118._20_4_ + local_158.v[2];
+                  (anchorPos,anchorPos + 1,anchorPos + 2,&local_118,
+                   *(float *)((longlong)anchorPos + 0x38),&local_138,&local_148);
+        fVar15 = XAnimGetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex_00);
+        local_158.v[0] = (local_148.v[0] - local_138.v[0]) * fVar15 + local_138.v[0];
+        local_158.v[1] = (local_148.v[1] - local_138.v[1]) * fVar15 + local_138.v[1];
+        local_158.v[2] = (local_148.v[2] - local_138.v[2]) * fVar15 + local_138.v[2];
+        if (fVar13 < fVar15) {
+          local_158.v[0] = fVar14 * (float)local_118._12_4_ + local_158.v[0];
+          local_158.v[1] = fVar14 * (float)local_118._16_4_ + local_158.v[1];
+          local_158.v[2] = fVar14 * (float)local_118._20_4_ + local_158.v[2];
         }
-        if (ABS(pvVar10[4].v[0]) <= fVar18) {
-          CG_DebugSphere(&local_158,fVar19,&colorCyan,1,0);
+        if (ABS(anchorPos[4].v[0]) <= fVar12) {
+          CG_DebugSphere(&local_158,fVar13,&colorCyan,1,0);
         }
         else {
-          CG_DebugSphere(&local_158,fVar19,&colorGreen,1,0);
+          CG_DebugSphere(&local_158,fVar13,&colorGreen,1,0);
         }
       }
-      lVar15 = 0;
-      pXVar11 = XAnimGetParts(param_1->tree->anims,uVar8);
-      local_f0[0] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_left_low);
-      local_f0[1] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_left_mid);
-      local_f0[2] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_left_top);
-      local_f0[3] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_left);
-      local_f0[4] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_right_low);
-      local_f0[5] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_right_mid);
-      local_f0[6] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_right_top);
-      local_f0[7] = XAnimGetNotetrackTimeFromParts(pXVar11,scr_const.ladder_stop_right);
+      lVar9 = 0;
+      animParts = XAnimGetParts(obj->tree->anims,animIndex_00);
+      local_f0[0] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_low);
+      local_f0[1] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_mid);
+      local_f0[2] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left_top);
+      local_f0[3] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_left);
+      local_f0[4] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_low);
+      local_f0[5] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_mid);
+      local_f0[6] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right_top);
+      local_f0[7] = XAnimGetNotetrackTimeFromParts(animParts,scr_const.ladder_stop_right);
       XAnimLadderClimb_GetLadderRaiseLocalExtents
-                (pvVar10,pvVar10 + 1,pvVar10 + 2,&local_118,*(float *)((longlong)pvVar10 + 0x38),
-                 &local_138,&local_148);
-      fVar18 = 5.0;
-      fVar21 = local_148.v[0] - local_138.v[0];
-      fVar20 = local_148.v[2] - local_138.v[2];
-      fVar19 = local_148.v[1] - local_138.v[1];
+                (anchorPos,anchorPos + 1,anchorPos + 2,&local_118,
+                 *(float *)((longlong)anchorPos + 0x38),&local_138,&local_148);
+      fVar12 = 5.0;
+      fVar15 = local_148.v[0] - local_138.v[0];
+      fVar14 = local_148.v[2] - local_138.v[2];
+      fVar13 = local_148.v[1] - local_138.v[1];
       do {
-        fVar4 = local_f0[lVar15];
-        fVar1 = fVar4 * fVar21 + local_138.v[0];
-        fVar2 = fVar4 * fVar20 + local_138.v[2];
-        fVar4 = fVar4 * fVar19 + local_138.v[1];
-        local_148.v[0] = fVar18 * (float)local_118._12_4_ + fVar1;
-        local_148.v[1] = fVar18 * (float)local_118._16_4_ + fVar4;
-        local_148.v[2] = fVar18 * (float)local_118._20_4_ + fVar2;
-        pvVar16 = &colorPurple;
-        if ((lVar15 - 3U & 0xfffffffffffffffb) == 0) {
-          pvVar16 = &colorWhite;
+        fVar4 = local_f0[lVar9];
+        fVar1 = fVar4 * fVar15 + local_138.v[0];
+        fVar2 = fVar4 * fVar14 + local_138.v[2];
+        fVar4 = fVar4 * fVar13 + local_138.v[1];
+        local_148.v[0] = fVar12 * (float)local_118._12_4_ + fVar1;
+        local_148.v[1] = fVar12 * (float)local_118._16_4_ + fVar4;
+        local_148.v[2] = fVar12 * (float)local_118._20_4_ + fVar2;
+        pvVar10 = &colorPurple;
+        if ((lVar9 - 3U & 0xfffffffffffffffb) == 0) {
+          pvVar10 = &colorWhite;
         }
         fVar5 = local_138.v[0];
-        local_138.v[0] = fVar1 - fVar18 * (float)local_118._12_4_;
+        local_138.v[0] = fVar1 - fVar12 * (float)local_118._12_4_;
         fVar1 = local_138.v[1];
-        local_138.v[1] = fVar4 - fVar18 * (float)local_118._16_4_;
+        local_138.v[1] = fVar4 - fVar12 * (float)local_118._16_4_;
         fVar4 = local_138.v[2];
-        local_138.v[2] = fVar2 - fVar18 * (float)local_118._20_4_;
-        CL_AddDebugLine(&local_148,&local_138,pvVar16,1,0,0);
-        lVar15 = lVar15 + 1;
-      } while (lVar15 < 8);
+        local_138.v[2] = fVar2 - fVar12 * (float)local_118._20_4_;
+        CL_AddDebugLine(&local_148,&local_138,pvVar10,1,0,0);
+        lVar9 = lVar9 + 1;
+      } while (lVar9 < 8);
     }
     return;
   }

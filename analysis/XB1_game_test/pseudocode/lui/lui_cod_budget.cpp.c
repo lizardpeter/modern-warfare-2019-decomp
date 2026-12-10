@@ -8,7 +8,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl writeToResourceFile(char *param_1)
+void __cdecl writeToResourceFile(char *str)
 
 {
   longlong lVar1;
@@ -28,8 +28,8 @@ void __cdecl writeToResourceFile(char *param_1)
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
-  FS_Write(param_1,(longlong)(int)lVar1,s_resourceFileHandle);
+  } while (str[lVar1] != '\0');
+  FS_Write(str,(longlong)(int)lVar1,s_resourceFileHandle);
   return;
 }
 
@@ -56,7 +56,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl writeToRequiresReportFile(char *param_1)
+void __cdecl writeToRequiresReportFile(char *str)
 
 {
   longlong lVar1;
@@ -76,8 +76,8 @@ void __cdecl writeToRequiresReportFile(char *param_1)
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
-  FS_Write(param_1,(longlong)(int)lVar1,s_requiresReportFileHandle);
+  } while (str[lVar1] != '\0');
+  FS_Write(str,(longlong)(int)lVar1,s_requiresReportFileHandle);
   return;
 }
 
@@ -88,7 +88,7 @@ void __cdecl writeToRequiresReportFile(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_CoD_StartResourceEvent(char *param_1,char *param_2)
+void __cdecl LUI_CoD_StartResourceEvent(char *eventName,char *eventType)
 
 {
   char cVar1;
@@ -109,15 +109,15 @@ void __cdecl LUI_CoD_StartResourceEvent(char *param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(indexWithinBounds)",
                        "%s\n\tExceeded measure resource stack count\n");
   }
-  if (((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) &&
+  if (((eventName != (char *)0x0) && (eventType != (char *)0x0)) &&
      (s_LUIResourceStackCurrentIndex < 0x32)) {
     lVar5 = (longlong)s_LUIResourceStackCurrentIndex;
     uVar6 = 0;
-    cVar1 = *param_1;
+    cVar1 = *eventName;
     while (cVar1 != '\0') {
-      param_1 = param_1 + 1;
+      eventName = eventName + 1;
       uVar6 = uVar6 * 0x1f + (int)cVar1;
-      cVar1 = *param_1;
+      cVar1 = *eventName;
     }
     s_LUIResourceStack[lVar5].m_hash = uVar6;
     iVar3 = LUI_GetAllocatedElements();
@@ -126,7 +126,7 @@ void __cdecl LUI_CoD_StartResourceEvent(char *param_1,char *param_2)
     uVar4 = LUI_CoD_GetFreeMemoryBytes();
     s_LUIResourceStack[lVar5].m_luaMemoryUsed = uVar6 - uVar4;
     sprintf(local_a8,"%s,[start]\n");
-    bVar2 = IWString_EqualCI("requires",param_2);
+    bVar2 = IWString_EqualCI("requires",eventType);
     if (bVar2) {
       writeToRequiresReportFile(local_a8);
     }
@@ -145,7 +145,7 @@ void __cdecl LUI_CoD_StartResourceEvent(char *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl LUI_CoD_StartResourceEnd(char *param_1,char *param_2)
+void __cdecl LUI_CoD_StartResourceEnd(char *eventName,char *eventType)
 
 {
   char cVar1;
@@ -166,13 +166,13 @@ void __cdecl LUI_CoD_StartResourceEnd(char *param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(indexWithinBounds)",
                        "%s\n\tMeasure resource event mismatch. Ended too may times.\n");
   }
-  if (((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) && (bVar4 != 0)) {
+  if (((eventName != (char *)0x0) && (eventType != (char *)0x0)) && (bVar4 != 0)) {
     uVar3 = 0;
-    cVar1 = *param_1;
+    cVar1 = *eventName;
     while (cVar1 != '\0') {
-      param_1 = param_1 + 1;
+      eventName = eventName + 1;
       uVar3 = uVar3 * 0x1f + (int)cVar1;
-      cVar1 = *param_1;
+      cVar1 = *eventName;
     }
     if (s_LUIResourceStack[s_LUIResourceStackCurrentIndex].m_hash != uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -185,7 +185,7 @@ void __cdecl LUI_CoD_StartResourceEnd(char *param_1,char *param_2)
     LUI_CoD_GetMemoryTotal();
     LUI_CoD_GetFreeMemoryBytes();
     sprintf(local_a8,"elements,%d\nmemory,%d\n%s,[end]\n");
-    bVar2 = IWString_EqualCI("requires",param_2);
+    bVar2 = IWString_EqualCI("requires",eventType);
     if (bVar2) {
       writeToRequiresReportFile(local_a8);
     }
@@ -199,22 +199,22 @@ void __cdecl LUI_CoD_StartResourceEnd(char *param_1,char *param_2)
 
 // 1424757E0  IWString_EqualCI  (universal/string_util.h:392)
 
-bool __cdecl IWString_EqualCI(char *param_1,char *param_2)
+bool __cdecl IWString_EqualCI(char *text0,char *text1)
 
 {
   char *pcVar1;
   int iVar2;
   char *pcVar3;
   
-  iVar2 = (int)*param_1;
+  iVar2 = (int)*text0;
   if ((-(uint)(iVar2 - 0x41U < 0x1a) & 0x20) + iVar2 ==
-      (-(uint)((int)*param_2 - 0x41U < 0x1a) & 0x20) + (int)*param_2) {
-    pcVar3 = param_1;
+      (-(uint)((int)*text1 - 0x41U < 0x1a) & 0x20) + (int)*text1) {
+    pcVar3 = text0;
     do {
       if (iVar2 == 0) {
         return true;
       }
-      pcVar1 = pcVar3 + (longlong)(param_2 + (1 - (longlong)param_1));
+      pcVar1 = pcVar3 + (longlong)(text1 + (1 - (longlong)text0));
       pcVar3 = pcVar3 + 1;
       iVar2 = (int)*pcVar3;
     } while ((-(uint)(iVar2 - 0x41U < 0x1a) & 0x20) + iVar2 ==

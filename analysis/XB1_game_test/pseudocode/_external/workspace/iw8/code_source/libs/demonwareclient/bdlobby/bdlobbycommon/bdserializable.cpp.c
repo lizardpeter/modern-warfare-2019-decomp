@@ -27,7 +27,7 @@ void __thiscall bdSerializable::~bdSerializable(bdSerializable *this)
 // 1435CE5D0  bdSerializable  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdserializable.cpp:23)
 
 bdSerializable * __thiscall
-bdSerializable::bdSerializable(bdSerializable *this,bdSerializable *param_1)
+bdSerializable::bdSerializable(bdSerializable *this,bdSerializable *__formal)
 
 {
   *(undefined ***)this = &_vftable__for__bdSerializable__;
@@ -39,7 +39,7 @@ bdSerializable::bdSerializable(bdSerializable *this,bdSerializable *param_1)
 
 // 1435CE6E0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdserializable.cpp:27)
 
-bool __thiscall bdSerializable::serialize(bdSerializable *this,bdByteBuffer *param_1)
+bool __thiscall bdSerializable::serialize(bdSerializable *this,bdByteBuffer *__formal)
 
 {
   bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdSerializable",
@@ -96,20 +96,20 @@ int __thiscall bdSerializable::serializedSizeOf(bdSerializable *this)
 void * __thiscall bdSerializable::_scalar_deleting_destructor_(bdSerializable *this,uint param_1)
 
 {
-  undefined1 *puVar1;
+  undefined1 *__formal;
   
-  puVar1 = &this[-1].field_0x10;
-  *(undefined ***)puVar1 = &_vftable__for__bdSerializable__;
+  __formal = &this[-1].field_0x10;
+  *(undefined ***)__formal = &_vftable__for__bdSerializable__;
   *(undefined ***)((longlong)*(int *)(*(longlong *)&this[-1].field_0x18 + 4) + -8 + (longlong)this)
        = &_vftable__for__bdReferencable__;
   if ((param_1 & 1) != 0) {
     if ((param_1 & 4) == 0) {
-      bdMemory::deallocate(puVar1);
-      return puVar1;
+      bdMemory::deallocate(__formal);
+      return __formal;
     }
-    __empty_global_delete(puVar1,0x20);
+    __empty_global_delete(__formal,0x20);
   }
-  return puVar1;
+  return __formal;
 }
 
 

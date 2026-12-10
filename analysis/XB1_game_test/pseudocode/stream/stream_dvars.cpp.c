@@ -187,14 +187,14 @@ void __cdecl Stream_RegisterDvars(void)
 
 {
   float fVar1;
-  float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  float value;
+  float max;
+  float max_00;
+  float value_00;
+  float max_01;
+  float value_01;
+  float max_02;
+  float max_03;
   
   Dvar_BeginPermanentRegistration();
   DVARBOOL_stream_freezeState =
@@ -222,7 +222,7 @@ void __cdecl Stream_RegisterDvars(void)
        Dvar_RegisterBool("stream_readWipeBuffersBeforeRead",false,0x40004,
                          "Causes the file read buffers to be wiped with bit pattern 0xcd before a read is issued. Helpful for debugging at times."
                         );
-  fVar4 = 100.0;
+  max_00 = 100.0;
   DCONST_DVARFLT_stream_readMaxDistance =
        Dvar_RegisterFloat("stream_readMaxDistance",0.0,0.0,100.0,0x40004,
                           "Never read streamed mip levels with stream distance greater than than this value. Disabled when set to 0.0."
@@ -255,7 +255,7 @@ void __cdecl Stream_RegisterDvars(void)
                         "Maximum gap in KB between items in a packed multi-item read. Will be rounded to disk read alignment block size. This is effectively the maximum allowed waste in between items that we end up reading from disk but we don\'t use."
                        );
   DVARFLT_stream_readAheadMaxDistanceRange =
-       Dvar_RegisterFloat("MKPPQQPPKL",0.5,0.0,fVar4,0,
+       Dvar_RegisterFloat("MKPPQQPPKL",0.5,0.0,max_00,0,
                           "Max read-ahead stream distance offset from the current item being requested for read. Used by the greedy multi-item packed read to read ahead. Only used when stream_readPacked is enabled."
                          );
   DCONST_DVARINT_stream_yieldFrameCount =
@@ -379,7 +379,7 @@ void __cdecl Stream_RegisterDvars(void)
        Dvar_RegisterInt("MSORPPOLNN",3,0,300,0,
                         "Maximum time in seconds to wait for just the transient stall into game, for TR World Maps"
                        );
-  fVar8 = 1.0;
+  max_02 = 1.0;
   DCONST_DVARFLT_stream_meshFixedPrioPercentage =
        Dvar_RegisterFloat("stream_meshFixedPrioPercentage",0.0,-1.0,1.0,0x40004,
                           "Raise the priority percentage of meshes");
@@ -393,107 +393,108 @@ void __cdecl Stream_RegisterDvars(void)
        Dvar_RegisterInt("stream_meshAutoPrioStepRatio",4,1,0x4000,0x40004,"Mesh auto priority ratio"
                        );
   DCONST_DVARFLT_stream_meshAutoPrioPercentageMin =
-       Dvar_RegisterFloat("stream_meshAutoPrioPercentageMin",0.0,0.0,fVar8,0x40004,
+       Dvar_RegisterFloat("stream_meshAutoPrioPercentageMin",0.0,0.0,max_02,0x40004,
                           "Mesh auto percentage start");
   DCONST_DVARFLT_stream_meshAutoPrioPercentageMax =
-       Dvar_RegisterFloat("stream_meshAutoPrioPercentageMax",0.75,0.0,fVar8,0x40004,
+       Dvar_RegisterFloat("stream_meshAutoPrioPercentageMax",0.75,0.0,max_02,0x40004,
                           "Mesh auto percentage end");
-  fVar9 = 10.0;
-  fVar7 = 2.0;
+  max_03 = 10.0;
+  value_01 = 2.0;
   DCONST_DVARFLT_stream_zoomFovScaler =
        Dvar_RegisterFloat("stream_zoomFovScaler",2.0,0.0,10.0,0x40004,
                           "Controls how quickly distance scaling decays for object removed from view direction"
                          );
-  fVar2 = 1.5;
+  value = 1.5;
   DCONST_DVARFLT_stream_minZoomFactorForViewDirectionRelativeCalculations =
-       Dvar_RegisterFloat("stream_minZoomFactorForViewDirectionRelativeCalculations",1.5,fVar8,fVar9
-                          ,0x40004,
+       Dvar_RegisterFloat("stream_minZoomFactorForViewDirectionRelativeCalculations",1.5,max_02,
+                          max_03,0x40004,
                           "Controls when expensive math calculations are used when computing streaming distance"
                          );
   fVar1 = 10000.0;
   DVARFLT_stream_maxAnticipatedVelocity =
-       Dvar_RegisterFloat("MMTLSTTNSL",800.0,fVar8,10000.0,0,
+       Dvar_RegisterFloat("MMTLSTTNSL",800.0,max_02,10000.0,0,
                           "Maximum expected velocity (units/seconds) of the camera when in a vehicle"
                          );
   DVARFLT_stream_cameraCutDetectionDeltaPosThreshold =
-       Dvar_RegisterFloat("MQPSTPTTQT",500.0,fVar8,fVar1,0,
+       Dvar_RegisterFloat("MQPSTPTTQT",500.0,max_02,fVar1,0,
                           "Velocity above which we assume a camera cut must have caused it");
   DCONST_DVARFLT_stream_maxVelocityZoomFactor =
-       Dvar_RegisterFloat("stream_maxVelocityZoomFactor",4.0,0.0,fVar9,0x40004,
+       Dvar_RegisterFloat("stream_maxVelocityZoomFactor",4.0,0.0,max_03,0x40004,
                           "How much to artificially scale down distances along velocity vector when moving quickly"
                          );
-  fVar6 = 1000.0;
+  max_01 = 1000.0;
   DVARFLT_stream_smoothingFactorNotMoving =
-       Dvar_RegisterFloat("QTTQRLRMS",fVar9,fVar8,1000.0,0,
+       Dvar_RegisterFloat("QTTQRLRMS",max_03,max_02,1000.0,0,
                           "Used to prevent sudden changes in reported streaming quality when view isn\'t moving"
                          );
   DVARFLT_stream_smoothingFactorMovingFullSpeed =
-       Dvar_RegisterFloat("NPOOKKQRLR",40.0,fVar8,fVar6,0,
+       Dvar_RegisterFloat("NPOOKKQRLR",40.0,max_02,max_01,0,
                           "Used to prevent sudden changes in reported streaming quality when view is moving quickly"
                          );
   DVARFLT_stream_cameraVelocityWindowDuration =
-       Dvar_RegisterFloat("NSSNTQKNTS",fVar6,fVar8,fVar1,0,
+       Dvar_RegisterFloat("NSSNTQKNTS",max_01,max_02,fVar1,0,
                           "Duration of the window of time used to compute camera velocity (in milliseconds)"
                          );
   DVARFLT_stream_cameraVelocityGaussianSigma =
-       Dvar_RegisterFloat("PMSPNMTMS",fVar4,fVar8,200.0,0,
+       Dvar_RegisterFloat("PMSPNMTMS",max_00,max_02,200.0,0,
                           "Sigma value to be used for the low-pass gaussian filter (https://en.wikipedia.org/wiki/Gaussian_blur)"
                          );
-  fVar3 = 3.4028235e+38;
+  max = 3.4028235e+38;
   DVARFLT_stream_combinedMapDistanceSqThresholdScaler =
-       Dvar_RegisterFloat("LMMRKLMLTL",fVar2,fVar8,3.4028235e+38,0,
+       Dvar_RegisterFloat("LMMRKLMLTL",value,max_02,3.4028235e+38,0,
                           "Scale the threshold distance that used to skip hinting ST layers because they will be rendered using combined maps"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBias2D =
-       Dvar_RegisterFloat("stream_distanceSemanticBias2D",fVar8,0.0,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBias2D",max_02,0.0,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   fVar1 = 0.01;
   DCONST_DVARFLT_stream_distanceSemanticBiasFunction =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasFunction",fVar7,0.01,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasFunction",value_01,0.01,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasColor =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasColor",fVar8,fVar1,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasColor",max_02,fVar1,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasGray =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasGray",fVar7,fVar1,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasGray",value_01,fVar1,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasSignedVelocity =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasSignedVelocity",fVar8,fVar1,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasSignedVelocity",max_02,fVar1,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasNormal =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasNormal",fVar7,fVar1,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasNormal",value_01,fVar1,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasMetalness =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasMetalness",fVar8,fVar1,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasMetalness",max_02,fVar1,max_00,0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasNormalOcclusionGloss =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasNormalOcclusionGloss",fVar7,fVar1,fVar4,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasNormalOcclusionGloss",value_01,fVar1,max_00,
                           0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasSignedDistanceField =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasSignedDistanceField",fVar8,fVar1,fVar4,0x40004
-                          ,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasSignedDistanceField",max_02,fVar1,max_00,
+                          0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DCONST_DVARFLT_stream_distanceSemanticBiasCardImposterNormal =
-       Dvar_RegisterFloat("stream_distanceSemanticBiasCardImposterNormal",fVar7,fVar1,fVar4,0x40004,
+       Dvar_RegisterFloat("stream_distanceSemanticBiasCardImposterNormal",value_01,fVar1,max_00,
+                          0x40004,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DVARFLT_stream_distanceBiasNormalMapFoliageCardImposter =
-       Dvar_RegisterFloat("NRMRMTKQTL",0.125,fVar1,fVar4,0,
+       Dvar_RegisterFloat("NRMRMTKQTL",0.125,fVar1,max_00,0,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
-  fVar5 = 8.0;
+  value_00 = 8.0;
   DVARFLT_stream_distanceBiasOtherFoliageCardImposter =
-       Dvar_RegisterFloat("LNTQPKQQSO",8.0,fVar1,fVar4,0,
+       Dvar_RegisterFloat("LNTQPKQQSO",8.0,fVar1,max_00,0,
                           "The higher the value the lower the streaming priority of images of this type"
                          );
   DVARINT_stream_decompressErrorMode =
@@ -558,11 +559,11 @@ void __cdecl Stream_RegisterDvars(void)
   DVARINT_stream_missingXModelLodBoost =
        Dvar_RegisterInt("MTOQTLSTL",4,0,0x7fffffff,0,"Amount to boost missing xmodel lods by");
   DVARFLT_stream_treeDistanceFactor =
-       Dvar_RegisterFloat("LQKMKMLKSM",fVar8,0.0,fVar6,0,
+       Dvar_RegisterFloat("LQKMKMLKSM",max_02,0.0,max_01,0,
                           "Factor to expand stream tree traversal compared to current read distance"
                          );
   DVARFLT_stream_treeDistanceMinClamp =
-       Dvar_RegisterFloat("NPMPORMQRK",fVar2,0.0,fVar6,0,
+       Dvar_RegisterFloat("NPMPORMQRK",value,0.0,max_01,0,
                           "Minimum clamp for stream tree traversal distance");
   DVARINT_stream_treeSpanBoost =
        Dvar_RegisterInt("MLQQQQNTMT",0x10,0,0x7fffffff,0,"Amount to boost unstreamed spans by");
@@ -604,10 +605,10 @@ void __cdecl Stream_RegisterDvars(void)
                        );
   fVar1 = 0.0;
   DCONST_DVARVEC3_stream_defragStepUpBytes =
-       Dvar_RegisterVec3("stream_defragStepUpBytes",65536.0,5.24288e+07,2.62144e+08,0.0,fVar3,
-                         0x40004,"VA waste in bytes at which we step up defragging.");
+       Dvar_RegisterVec3("stream_defragStepUpBytes",65536.0,5.24288e+07,2.62144e+08,0.0,max,0x40004,
+                         "VA waste in bytes at which we step up defragging.");
   DCONST_DVARVEC4_stream_defragStepUpCmdCount =
-       Dvar_RegisterVec4("stream_defragStepUpCmdCount",0.0,fVar5,16.0,64.0,fVar1,512.0,0x40004,
+       Dvar_RegisterVec4("stream_defragStepUpCmdCount",0.0,value_00,16.0,64.0,fVar1,512.0,0x40004,
                          "Maximum defrag commands to issue per defrag region before reaching the next step up."
                         );
   DVARINT_stream_defragCopyMode =
@@ -634,15 +635,15 @@ void __cdecl Stream_RegisterDvars(void)
                         "Image streaming quality print time interval in seconds.");
   fVar1 = 1024.0;
   DVARFLT_stream_distanceImageNeeded =
-       Dvar_RegisterFloat("NRLNOQNMML",1.25,fVar8,1024.0,0,
+       Dvar_RegisterFloat("NRLNOQNMML",1.25,max_02,1024.0,0,
                           "Distance metric at which images are considered \'needed\' by the graphics card."
                          );
   DVARFLT_stream_distanceImageNeededForTransientZone =
-       Dvar_RegisterFloat("OPPQONOSK",0.03125,0.0,fVar8,0,
+       Dvar_RegisterFloat("OPPQONOSK",0.03125,0.0,max_02,0,
                           "Minimum streaming distance we must have before making a transient zone visible"
                          );
   DCONST_DVARFLT_stream_distanceImageInertia =
-       Dvar_RegisterFloat("stream_distanceImageInertia",1.3,fVar8,fVar9,0x40004,
+       Dvar_RegisterFloat("stream_distanceImageInertia",1.3,max_02,max_03,0x40004,
                           "If the least desirable loaded image is only stream_distanceImageInertia times the most desirable not-loaded image, don\'t read anything."
                          );
   DVARFLT_stream_distanceCulledImagesDeprioBegin =
@@ -654,7 +655,7 @@ void __cdecl Stream_RegisterDvars(void)
                           "Same as stream_distanceCulledImageDeprioBegin but applied only in battle royale maps."
                          );
   DVARFLT_stream_distanceCulledImagesDeprioBias =
-       Dvar_RegisterFloat("RMMTRKTMQ",fVar7,0.0,fVar1,0,
+       Dvar_RegisterFloat("RMMTRKTMQ",value_01,0.0,fVar1,0,
                           "Distance metric bias applied to the distance metric of fully culled (via CPU frustum or occlusion culling) images. The higher this bias the more likely culled images are to be unloaded. Set this to 0 to disable the feature."
                          );
   DVARINT_stream_distanceCulledImagesDeprioBiasRampFrames =
@@ -662,26 +663,26 @@ void __cdecl Stream_RegisterDvars(void)
                         "Number of stream update frames the deprioritization bias gets ramped up for culled images. If a culled image will be deprioritized it\'ll take this many stream update frames to reach the max bias value set by stream_distanceCulledImagesDeprioBias."
                        );
   DVARFLT_stream_zNearDistanceInMP =
-       Dvar_RegisterFloat("NROMONSMSL",36.0,fVar8,fVar1,0,
+       Dvar_RegisterFloat("NROMONSMSL",36.0,max_02,fVar1,0,
                           "Minimum z Near distance (in inches) in MP & CP");
   DVARBOOL_stream_freqDomainMetricBiasEnable =
        Dvar_RegisterBool("NMLSLKOOTO",true,0,
                          "Determines if the frequency domain stream distance metric bias the linker precomputes per image is applied during the streamer\'s update."
                         );
   DCONST_DVARFLT_stream_freqDomainMetricLowDistScale =
-       Dvar_RegisterFloat("stream_freqDomainMetricLowDistScale",fVar5,fVar8,fVar6,0x40004,
+       Dvar_RegisterFloat("stream_freqDomainMetricLowDistScale",value_00,max_02,max_01,0x40004,
                           "Maximum stream distance scale factor applied as part of the frequency domain metric bias for images with low frequencies. The higher this number the more the low frequency images get pushed away from the camera and thus stream in later. Set to 1.0 to disable."
                          );
   DCONST_DVARFLT_stream_freqDomainMetricHighDistScale =
-       Dvar_RegisterFloat("stream_freqDomainMetricHighDistScale",0.4,0.0,fVar8,0x40004,
+       Dvar_RegisterFloat("stream_freqDomainMetricHighDistScale",0.4,0.0,max_02,0x40004,
                           "Minimum stream distance scale factor applied as part of the frequency domain metric bias for images considered to have a lot of high frequencies. The lower this value the closer to the camera the image will be and thus stream in sooner. Set to 1.0 to disable."
                          );
   DVARFLT_stream_superTerrainHeightScaling =
-       Dvar_RegisterFloat("PONQPTKNK",0.5,0.0,fVar8,0,
+       Dvar_RegisterFloat("PONQPTKNK",0.5,0.0,max_02,0,
                           "Artificially reduce height difference between camera & ST. Use to help the streamer during sky dive & slam zoom"
                          );
   DVARFLT_stream_farAwayHeightmapsStreamingDistance =
-       Dvar_RegisterFloat("MKNRTSSKTS",0.03125,0.0,fVar8,0,
+       Dvar_RegisterFloat("MKNRTSSKTS",0.03125,0.0,max_02,0,
                           "Streaming distance to use for these heightmaps on terrain that are far away"
                          );
   DCONST_DVARBOOL_stream_resetSmoothingEnabled =
@@ -729,7 +730,7 @@ void __cdecl Stream_RegisterDvars(void)
                         );
   fVar1 = 0.001;
   DVARFLT_stream_drawMetricsFontSize =
-       Dvar_RegisterFloat("RTMQORMNP",0.18,0.001,fVar9,0,
+       Dvar_RegisterFloat("RTMQORMNP",0.18,0.001,max_03,0,
                           "Sets the font sized used to draw the stream_drawMetrics display.");
   DVARINT_stream_drawMetricsLayerScroll =
        Dvar_RegisterInt("LOMOQKLNTT",0,0,0x20,0,
@@ -765,7 +766,7 @@ void __cdecl Stream_RegisterDvars(void)
                         "Minimum size to include in the top streamer images (size of the selected sort order)."
                        );
   DVARFLT_stream_drawTopSortedImagesFontSize =
-       Dvar_RegisterFloat("RKPTRLKSS",0.18,fVar1,fVar9,0,
+       Dvar_RegisterFloat("RKPTRLKSS",0.18,fVar1,max_03,0,
                           "Sets the font size used to draw the stream_drawTopSortedImages display.")
   ;
   DVARINT_stream_drawSortLists =
@@ -776,7 +777,7 @@ void __cdecl Stream_RegisterDvars(void)
                         "Maximum number of sort list entries to display per section in the stream_drawSortLists display."
                        );
   DVARFLT_stream_drawSortListsFontSize =
-       Dvar_RegisterFloat("TMKRNPTON",0.15,fVar1,fVar9,0,
+       Dvar_RegisterFloat("TMKRNPTON",0.15,fVar1,max_03,0,
                           "Sets the font size used to draw the stream_drawSortLists display.");
   DVARBOOL_stream_drawSortListsFull =
        Dvar_RegisterBool("MQNPLPTNTS",false,0,

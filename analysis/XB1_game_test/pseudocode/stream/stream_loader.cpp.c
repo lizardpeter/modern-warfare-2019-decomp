@@ -119,13 +119,13 @@ AssetPtr __thiscall Stream_Primer_AssetInfo::GetAssetPtr(Stream_Primer_AssetInfo
 uchar * __thiscall Stream_Primer_AssetInfo::ResolveAddress(Stream_Primer_AssetInfo *this)
 
 {
-  GfxImage *pGVar1;
-  uint uVar2;
-  AssetPtr AVar3;
-  uchar *puVar4;
-  Stream_Logger_Item_u_0 *pSVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  GfxImage *image;
+  uint uVar1;
+  AssetPtr AVar2;
+  uchar *puVar3;
+  Stream_Logger_Item_u_0 *pSVar4;
+  uint uVar5;
+  ulonglong uVar6;
   streamer_handle_t local_res8 [2];
   Stream_Logger_Item_u_0 local_38;
   Stream_Logger_Item_u_0 SStack_30;
@@ -136,33 +136,33 @@ uchar * __thiscall Stream_Primer_AssetInfo::ResolveAddress(Stream_Primer_AssetIn
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"(m_locked)","%s");
   }
-  puVar4 = this->m_data;
-  if (puVar4 == (uchar *)0x0) {
+  puVar3 = this->m_data;
+  if (puVar3 == (uchar *)0x0) {
     GetHandle(this);
-    uVar7 = 0;
     uVar6 = 0;
+    uVar5 = 0;
     if ((this->m_leafType & STREAM_LEAF_IMAGE_PART_ANY) != STREAM_LEAF_INVALID) {
-      uVar6 = this->m_assetIndex & 3;
-      AVar3 = GetAssetPtr(this);
-      pGVar1 = (GfxImage *)(AVar3.m_image)->name;
-      if (pGVar1 == (GfxImage *)0x0) {
+      uVar5 = this->m_assetIndex & 3;
+      AVar2 = GetAssetPtr(this);
+      image = (GfxImage *)(AVar2.m_image)->name;
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xd3,ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if ((pGVar1->flags >> 6 & 1) == 0) {
+      if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xd4,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
       }
-      if ((pGVar1->flags >> 6 & 1) == 0) {
+      if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xc0,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
       }
-      uVar2 = Image_GetStreamedPartCount(pGVar1);
-      if (uVar2 <= uVar6) {
-        Image_GetStreamedPartCount(pGVar1);
+      uVar1 = Image_GetStreamedPartCount(image);
+      if (uVar1 <= uVar5) {
+        Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xc1,ASSERT_TYPE_ASSERT,
@@ -170,22 +170,22 @@ uchar * __thiscall Stream_Primer_AssetInfo::ResolveAddress(Stream_Primer_AssetIn
                            "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                           );
       }
-      uVar2 = pGVar1->streams[uVar6].levelCountAndSize >> 4;
-      if (pGVar1->totalSize < uVar2) {
+      uVar1 = image->streams[uVar5].levelCountAndSize >> 4;
+      if (image->totalSize < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                            0xd7,ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )",
                            "%s >= %s\n\t%u, %u");
       }
-      uVar7 = (ulonglong)(pGVar1->totalSize - uVar2);
+      uVar6 = (ulonglong)(image->totalSize - uVar1);
     }
-    puVar4 = Stream_AddressSpace_LockFrontendAddr(local_res8[0],uVar6);
-    if (puVar4 == (uchar *)0x0) {
+    puVar3 = Stream_AddressSpace_LockFrontendAddr(local_res8[0],uVar5);
+    if (puVar3 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x50,
                          ASSERT_TYPE_SANITY,"( dstBuff )","%s");
     }
-    if (((ulonglong)(puVar4 + uVar7) & 0xf) != 0) {
+    if (((ulonglong)(puVar3 + uVar6) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x53,
                          ASSERT_TYPE_SANITY,"( IsAligned( dstBuff, MEM_SUB_PAGE_SIZE ) )","%s");
@@ -195,17 +195,17 @@ uchar * __thiscall Stream_Primer_AssetInfo::ResolveAddress(Stream_Primer_AssetIn
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x55,
                          ASSERT_TYPE_ASSERT,"(nullptr == m_data)","%s");
     }
-    this->m_data = puVar4 + uVar7;
-    pSVar5 = &Stream_Logger_MakeItem(&local_28,local_res8)->field0_0x0;
-    local_38 = *pSVar5;
-    SStack_30 = pSVar5[1];
-    uVar6 = GetStreamItemSize(this);
+    this->m_data = puVar3 + uVar6;
+    pSVar4 = &Stream_Logger_MakeItem(&local_28,local_res8)->field0_0x0;
+    local_38 = *pSVar4;
+    SStack_30 = pSVar4[1];
+    uVar5 = GetStreamItemSize(this);
     Stream_Logger_OnPrimerIntoAddress
               ("Stream_Primer_AssetInfo::ResolveAddress",(GfxBackEndData *)0x0,
-               (Stream_Logger_Item *)&local_38,this->m_data,uVar6);
-    puVar4 = this->m_data;
+               (Stream_Logger_Item *)&local_38,this->m_data,uVar5);
+    puVar3 = this->m_data;
   }
-  return puVar4;
+  return puVar3;
 }
 
 
@@ -238,14 +238,14 @@ streamer_handle_t __thiscall Stream_Primer_AssetInfo::GetHandle(Stream_Primer_As
 
 {
   StreamLeafType SVar1;
-  GfxImage *pGVar2;
-  streamer_handle_t sVar3;
+  GfxImage *image;
+  streamer_handle_t sVar2;
   ulong64 *in_RDX;
   
   SVar1 = this->m_leafType;
   if ((SVar1 & STREAM_LEAF_IMAGE_PART_ANY) == STREAM_LEAF_INVALID) {
     if (SVar1 == STREAM_LEAF_MESH) {
-      pGVar2 = (GfxImage *)DB_GetXModelSurfsAtIndex(this->m_assetIndex);
+      image = (GfxImage *)DB_GetXModelSurfsAtIndex(this->m_assetIndex);
     }
     else {
       if (SVar1 != STREAM_LEAF_GENERIC) {
@@ -253,16 +253,16 @@ streamer_handle_t __thiscall Stream_Primer_AssetInfo::GetHandle(Stream_Primer_As
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.h",0x44,
                            ASSERT_TYPE_SANITY,"( m_leafType == STREAM_LEAF_GENERIC )","%s");
       }
-      pGVar2 = (GfxImage *)DB_GetStreamKeyAtIndex(this->m_assetIndex);
+      image = (GfxImage *)DB_GetStreamKeyAtIndex(this->m_assetIndex);
     }
   }
   else {
-    pGVar2 = DB_GetGfxImageAtIndex(this->m_assetIndex >> 2);
+    image = DB_GetGfxImageAtIndex(this->m_assetIndex >> 2);
   }
   SVar1 = this->m_leafType;
   if ((SVar1 & STREAM_LEAF_IMAGE_PART_ANY) == STREAM_LEAF_INVALID) {
     if (SVar1 == STREAM_LEAF_MESH) {
-      sVar3 = Stream_AddressSpace_MeshHandle((XModelSurfs *)pGVar2);
+      sVar2 = Stream_AddressSpace_MeshHandle((XModelSurfs *)image);
     }
     else {
       if (SVar1 != STREAM_LEAF_GENERIC) {
@@ -270,13 +270,13 @@ streamer_handle_t __thiscall Stream_Primer_AssetInfo::GetHandle(Stream_Primer_As
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.h",0x58,
                            ASSERT_TYPE_SANITY,"( m_leafType == STREAM_LEAF_GENERIC )","%s");
       }
-      sVar3 = Stream_AddressSpace_GenericHandle((StreamKey *)pGVar2);
+      sVar2 = Stream_AddressSpace_GenericHandle((StreamKey *)image);
     }
   }
   else {
-    sVar3 = Stream_AddressSpace_ImageHandle(pGVar2);
+    sVar2 = Stream_AddressSpace_ImageHandle(image);
   }
-  *in_RDX = sVar3.data;
+  *in_RDX = sVar2.data;
   return (streamer_handle_t)(ulong64)in_RDX;
 }
 
@@ -292,34 +292,34 @@ uint __thiscall Stream_Primer_AssetInfo::GetStreamItemSize(Stream_Primer_AssetIn
   GfxImageStreamLevelCountAndSize *pGVar1;
   StreamLeafType SVar2;
   uint uVar3;
-  GfxImage *pGVar4;
-  XModelSurfs *pXVar5;
-  StreamKey *pSVar6;
-  uint uVar7;
+  GfxImage *image;
+  XModelSurfs *pXVar4;
+  StreamKey *pSVar5;
+  uint uVar6;
   
   SVar2 = this->m_leafType;
   if ((SVar2 & STREAM_LEAF_IMAGE_PART_ANY) == STREAM_LEAF_INVALID) {
     if (SVar2 == STREAM_LEAF_MESH) {
-      pXVar5 = DB_GetXModelSurfsAtIndex(this->m_assetIndex);
-      return pXVar5->shared->dataSize;
+      pXVar4 = DB_GetXModelSurfsAtIndex(this->m_assetIndex);
+      return pXVar4->shared->dataSize;
     }
     if (SVar2 != STREAM_LEAF_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x7f,
                          ASSERT_TYPE_SANITY,"( m_leafType == STREAM_LEAF_GENERIC )","%s");
     }
-    pSVar6 = DB_GetStreamKeyAtIndex(this->m_assetIndex);
-    return pSVar6->dataSize;
+    pSVar5 = DB_GetStreamKeyAtIndex(this->m_assetIndex);
+    return pSVar5->dataSize;
   }
-  pGVar4 = DB_GetGfxImageAtIndex(this->m_assetIndex >> 2);
+  image = DB_GetGfxImageAtIndex(this->m_assetIndex >> 2);
   SVar2 = this->m_leafType;
-  uVar7 = 0;
+  uVar6 = 0;
   if (SVar2 != STREAM_LEAF_IMAGE_PART_0) {
     if (SVar2 == STREAM_LEAF_IMAGE_PART_1) {
-      uVar7 = 1;
+      uVar6 = 1;
     }
     else if (SVar2 == STREAM_LEAF_IMAGE_PART_2) {
-      uVar7 = 2;
+      uVar6 = 2;
     }
     else {
       if (SVar2 != STREAM_LEAF_IMAGE_PART_3) {
@@ -327,24 +327,24 @@ uint __thiscall Stream_Primer_AssetInfo::GetStreamItemSize(Stream_Primer_AssetIn
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x73,
                            ASSERT_TYPE_ASSERT,"","unreachable code");
       }
-      uVar7 = 3;
+      uVar6 = 3;
     }
   }
-  if (pGVar4->streamedPartCount <= uVar7) {
+  if (image->streamedPartCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x75,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( partIndex ) < (unsigned)( image->streamedPartCount )",
                        "partIndex doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)");
   }
-  if ((pGVar4->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar3 = Image_GetStreamedPartCount(pGVar4);
-  if (uVar3 <= uVar7) {
-    Image_GetStreamedPartCount(pGVar4);
+  uVar3 = Image_GetStreamedPartCount(image);
+  if (uVar3 <= uVar6) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -352,31 +352,31 @@ uint __thiscall Stream_Primer_AssetInfo::GetStreamItemSize(Stream_Primer_AssetIn
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar1 = &pGVar4->streams[uVar7].levelCountAndSize;
-  if (uVar7 == 0) {
+  pGVar1 = &image->streams[uVar6].levelCountAndSize;
+  if (uVar6 == 0) {
     return *pGVar1 >> 4;
   }
-  return (*pGVar1 >> 4) - (pGVar4->streams[uVar7 - 1].levelCountAndSize >> 4);
+  return (*pGVar1 >> 4) - (image->streams[uVar6 - 1].levelCountAndSize >> 4);
 }
 
 
 // 14178A570  SizeNeeded  (stream/stream_loader.cpp:135)
 
-ulong64 __cdecl StreamLoader::SizeNeeded(uint param_1)
+ulong64 __cdecl StreamLoader::SizeNeeded(uint maxInFlightLoads)
 
 {
   ulong64 uVar1;
   ulong64 uVar2;
   
-  uVar1 = StreamReader::SizeNeeded(param_1,0x100000);
-  uVar2 = StreamDecompressor::SizeNeeded(param_1);
-  return (ulonglong)param_1 * 0x290 + 0x8f + uVar2 + uVar1 & 0xfffffffffffffff0;
+  uVar1 = StreamReader::SizeNeeded(maxInFlightLoads,0x100000);
+  uVar2 = StreamDecompressor::SizeNeeded(maxInFlightLoads);
+  return (ulonglong)maxInFlightLoads * 0x290 + 0x8f + uVar2 + uVar1 & 0xfffffffffffffff0;
 }
 
 
 // 141788BD0  CreateInPlace  (stream/stream_loader.cpp:151)
 
-StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2)
+StreamLoader * __cdecl StreamLoader::CreateInPlace(uint maxInFlightLoads,ulong64 *allocBase)
 
 {
   Job *pJVar1;
@@ -393,16 +393,16 @@ StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2
   StreamDecompressor *local_res18;
   StreamLoader *local_res20;
   
-  local_res10 = (StreamLoader *)*param_2;
-  uVar9 = (ulonglong)param_1;
-  uVar3 = StreamReader::SizeNeeded(param_1,0x100000);
-  uVar4 = StreamDecompressor::SizeNeeded(param_1);
+  local_res10 = (StreamLoader *)*allocBase;
+  uVar9 = (ulonglong)maxInFlightLoads;
+  uVar3 = StreamReader::SizeNeeded(maxInFlightLoads,0x100000);
+  uVar4 = StreamDecompressor::SizeNeeded(maxInFlightLoads);
   pSVar10 = (StreamLoader *)
             ((local_res10->m_workCallback).m_Data._Space +
             ((uVar4 + uVar9 * 0x290 + 0x8f + uVar3 & 0xfffffffffffffff0) - 0x30));
   local_res20 = pSVar10;
-  pSVar5 = StreamReader::CreateInPlace(param_1,0x100000,(ulong64 *)&local_res10);
-  local_res18 = StreamDecompressor::CreateInPlace(param_1,(ulong64 *)&local_res10);
+  pSVar5 = StreamReader::CreateInPlace(maxInFlightLoads,0x100000,(ulong64 *)&local_res10);
+  local_res18 = StreamDecompressor::CreateInPlace(maxInFlightLoads,(ulong64 *)&local_res10);
   pJVar8 = (Job *)((ulonglong)((longlong)&local_res10->m_decompressor + 7U) & 0xfffffffffffffff0);
   pJVar1 = pJVar8 + uVar9;
   if (pSVar10 < pJVar1) {
@@ -412,7 +412,7 @@ StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2
                        ASSERT_TYPE_ASSERT,"(allocHead <= allocEnd)","%s");
   }
   uVar7 = 0;
-  if (param_1 != 0) {
+  if (maxInFlightLoads != 0) {
     pSVar6 = &pJVar8->m_state;
     do {
       (((Job *)(pSVar6 + -0x94))->m_cmd).m_loadCallback.m_InvokeFctPtr =
@@ -424,7 +424,7 @@ StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2
       *pSVar6 = Idle;
       *(void **)(pSVar6 + 2) = (void *)0x0;
       pSVar6 = pSVar6 + 0xa4;
-    } while (uVar7 < param_1);
+    } while (uVar7 < maxInFlightLoads);
   }
   local_res10 = (StreamLoader *)((longlong)&pJVar1->m_cmd + 0x60);
   if (pSVar10 < local_res10) {
@@ -436,7 +436,7 @@ StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2
   *(StreamReader **)&pJVar1->m_cmd = pSVar5;
   (((span<StreamLoader::Job,_1> *)((longlong)&pJVar1->m_cmd + 0x10))->storage_)._padding_ = uVar9;
   *(Job **)((longlong)&pJVar1->m_cmd + 0x18) = pJVar8;
-  if ((pJVar8 == (Job *)0x0) && (param_1 != 0)) {
+  if ((pJVar8 == (Job *)0x0) && (maxInFlightLoads != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x222,
                        ASSERT_TYPE_SANITY,
@@ -456,7 +456,7 @@ StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2
        stdext::inplace_function<bool___cdecl(StreamLoadCmd_&),32,16>::DefaultFunction;
   (pJVar1->m_cmd).m_items._Elems[0].m_srcOffset = 0;
   *(undefined1 *)&(pJVar1->m_cmd).m_items._Elems[0].m_srcSize = 0;
-  *param_2 = (ulong64)local_res10;
+  *allocBase = (ulong64)local_res10;
   return (StreamLoader *)pJVar1;
 }
 
@@ -465,15 +465,15 @@ StreamLoader * __cdecl StreamLoader::CreateInPlace(uint param_1,ulong64 *param_2
 
 StreamLoader * __thiscall
 StreamLoader::StreamLoader
-          (StreamLoader *this,Job *param_1,uint param_2,StreamReader *param_3,
-          StreamDecompressor *param_4)
+          (StreamLoader *this,Job *jobs,uint jobCount,StreamReader *reader,
+          StreamDecompressor *decompressor)
 
 {
-  this->m_decompressor = param_4;
-  this->m_reader = param_3;
-  (this->m_jobs).storage_._padding_ = (ulonglong)param_2;
-  (this->m_jobs).storage_.data_ = param_1;
-  if ((param_1 == (Job *)0x0) && (param_2 != 0)) {
+  this->m_decompressor = decompressor;
+  this->m_reader = reader;
+  (this->m_jobs).storage_._padding_ = (ulonglong)jobCount;
+  (this->m_jobs).storage_.data_ = jobs;
+  if ((jobs == (Job *)0x0) && (jobCount != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x222,
                        ASSERT_TYPE_SANITY,
@@ -494,7 +494,7 @@ StreamLoader::StreamLoader
 
 void __thiscall
 StreamLoader::Start(StreamLoader *this,
-                   inplace_function<bool___cdecl(StreamLoadCmd_&),32,16> *param_1)
+                   inplace_function<bool___cdecl(StreamLoadCmd_&),32,16> *workCallback)
 
 {
   type *ptVar1;
@@ -522,12 +522,12 @@ StreamLoader::Start(StreamLoader *this,
   lVar6 = 0;
   (this->m_workCallback).m_ManagerFctPtr =
        (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (workCallback->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(ptVar1,&param_1->m_Data,Copy);
+    (*workCallback->m_ManagerFctPtr)(ptVar1,&workCallback->m_Data,Copy);
   }
-  (this->m_workCallback).m_InvokeFctPtr = param_1->m_InvokeFctPtr;
-  (this->m_workCallback).m_ManagerFctPtr = param_1->m_ManagerFctPtr;
+  (this->m_workCallback).m_InvokeFctPtr = workCallback->m_InvokeFctPtr;
+  (this->m_workCallback).m_ManagerFctPtr = workCallback->m_ManagerFctPtr;
   psVar2 = &this->m_jobs;
   if ((psVar2 != (span<StreamLoader::Job,_1> *)0x0) && ((psVar2->storage_)._padding_ < 0)) {
                     /* WARNING: Subroutine does not return */
@@ -567,7 +567,7 @@ StreamLoader::Start(StreamLoader *this,
 
 // 14178A850  Stop  (stream/stream_loader.cpp:197)
 
-bool __thiscall StreamLoader::Stop(StreamLoader *this,bool param_1)
+bool __thiscall StreamLoader::Stop(StreamLoader *this,bool waitUntilDone)
 
 {
   longlong lVar1;
@@ -581,7 +581,7 @@ bool __thiscall StreamLoader::Stop(StreamLoader *this,bool param_1)
   this->m_cancelled = true;
   LOCK();
   UNLOCK();
-  if (param_1) {
+  if (waitUntilDone) {
     bVar2 = StreamReader::CancelJobs(this->m_reader);
     while (!bVar2) {
       Sys_Sleep(0);
@@ -670,41 +670,40 @@ bool __thiscall StreamLoader::IsRunning(StreamLoader *this)
 
 // 141789B60  Issue  (stream/stream_loader.cpp:249)
 
-void __thiscall StreamLoader::Issue(StreamLoader *this,Job *param_1)
+void __thiscall StreamLoader::Issue(StreamLoader *this,Job *job)
 
 {
   bool bVar1;
   ulonglong uVar2;
   
   Sys_ProfBeginNamedEvent(0xff808080,"StreamLoader::Issue");
-  if (param_1->m_state != Idle) {
+  if (job->m_state != Idle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,"(job->m_state == Job::State::Idle)","%s");
   }
   if (this->m_cancelled == false) {
-    bVar1 = (*(this->m_workCallback).m_InvokeFctPtr)(&param_1->m_cmd,&(this->m_workCallback).m_Data)
-    ;
+    bVar1 = (*(this->m_workCallback).m_InvokeFctPtr)(&job->m_cmd,&(this->m_workCallback).m_Data);
     if (bVar1) {
       Sys_InterlockedIncrement(&this->m_runningJobCount);
-      if (((param_1->m_cmd).m_numItems != 1) && (0x100000 < (param_1->m_cmd).m_xpakSize)) {
+      if (((job->m_cmd).m_numItems != 1) && (0x100000 < (job->m_cmd).m_xpakSize)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x10c,
                            ASSERT_TYPE_ASSERT,
                            "(job->m_cmd.m_numItems == 1 || job->m_cmd.m_xpakSize <= STREAM_LOADER_BLOCK_SIZE)"
                            ,"%s");
       }
-      if ((param_1->m_cmd).m_xpakSize == 0) {
+      if ((job->m_cmd).m_xpakSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x10d,
                            ASSERT_TYPE_ASSERT,"(job->m_cmd.m_xpakSize > 0)","%s");
       }
-      uVar2 = (param_1->m_cmd).m_xpakOffset & 0xffffffffffff8000;
-      param_1->m_readBegin = uVar2;
-      param_1->m_readEnd = (ulonglong)(param_1->m_cmd).m_xpakSize + (param_1->m_cmd).m_xpakOffset;
-      param_1->m_currentRead = uVar2;
-      param_1->m_state = Reading;
-      Read(this,param_1);
+      uVar2 = (job->m_cmd).m_xpakOffset & 0xffffffffffff8000;
+      job->m_readBegin = uVar2;
+      job->m_readEnd = (ulonglong)(job->m_cmd).m_xpakSize + (job->m_cmd).m_xpakOffset;
+      job->m_currentRead = uVar2;
+      job->m_state = Reading;
+      Read(this,job);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -721,8 +720,8 @@ void __thiscall StreamLoader::Update(StreamLoader *this)
   longlong lVar2;
   bool bVar3;
   longlong lVar4;
-  Job *pJVar5;
-  longlong lVar6;
+  Job *job;
+  longlong lVar5;
   
   Sys_ProfBeginNamedEvent(0xff808080,"StreamLoader::Update");
   Stream_CheckFrontendUpdateLocks();
@@ -735,7 +734,7 @@ void __thiscall StreamLoader::Update(StreamLoader *this)
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
   lVar2 = (psVar1->storage_)._padding_;
-  lVar6 = lVar4;
+  lVar5 = lVar4;
   if (lVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -748,18 +747,18 @@ void __thiscall StreamLoader::Update(StreamLoader *this)
       return;
     }
     if ((lVar4 < 0) || ((psVar1->storage_)._padding_ <= lVar4)) break;
-    pJVar5 = (Job *)((((this->m_jobs).storage_.data_)->m_cmd).m_loadCallback.m_Data._Space +
-                    lVar6 + -0x10);
-    if (pJVar5->m_state == WaitingMemoryMapped) {
+    job = (Job *)((((this->m_jobs).storage_.data_)->m_cmd).m_loadCallback.m_Data._Space +
+                 lVar5 + -0x10);
+    if (job->m_state == WaitingMemoryMapped) {
       if (this->m_cancelled == false) {
-        bVar3 = Stream_BackendQueue_IsComplete((pJVar5->m_cmd).m_updateId);
+        bVar3 = Stream_BackendQueue_IsComplete((job->m_cmd).m_updateId);
         if (bVar3) {
-          pJVar5->m_state = Decompressing;
-          Decompress(this,pJVar5);
+          job->m_state = Decompressing;
+          Decompress(this,job);
         }
       }
       else {
-        Finish(this,pJVar5,false);
+        Finish(this,job,false);
       }
     }
     if ((lVar4 < 0) || ((psVar1->storage_)._padding_ <= lVar4)) {
@@ -769,7 +768,7 @@ void __thiscall StreamLoader::Update(StreamLoader *this)
                          "%s");
     }
     lVar4 = lVar4 + 1;
-    lVar6 = lVar6 + 0x290;
+    lVar5 = lVar5 + 0x290;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,ASSERT_TYPE_SANITY
@@ -781,7 +780,7 @@ void __thiscall StreamLoader::Update(StreamLoader *this)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::DefaultFunction
-          (void *param_1,ulong64 param_2,void *param_3)
+          (void *__formal,ulong64 __formal_2,void *__formal_3)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -794,7 +793,7 @@ stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::DefaultFu
 
 bool __cdecl
 stdext::inplace_function<bool___cdecl(StreamLoadCmd_&),32,16>::DefaultFunction
-          (StreamLoadCmd *param_1,void *param_2)
+          (StreamLoadCmd *__formal,void *__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -808,14 +807,14 @@ stdext::inplace_function<bool___cdecl(StreamLoadCmd_&),32,16>::DefaultFunction
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall StreamLoader::Read(StreamLoader *this,Job *param_1)
+void __thiscall StreamLoader::Read(StreamLoader *this,Job *job)
 
 {
-  longlong lVar1;
-  bool bVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  longlong xpakOffset;
+  bool bVar1;
+  ulonglong uVar2;
+  uint uVar3;
+  ulonglong uVar4;
   undefined1 auStackY_e8 [32];
   undefined1 local_78 [16];
   StreamLoader *local_68;
@@ -824,33 +823,33 @@ void __thiscall StreamLoader::Read(StreamLoader *this,Job *param_1)
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
   Sys_ProfBeginNamedEvent(0xff808080,"StreamLoader::Read");
-  if (param_1->m_state != Reading) {
+  if (job->m_state != Reading) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x132,
                        ASSERT_TYPE_ASSERT,"(job->m_state == Job::State::Reading)","%s");
   }
   if (this->m_cancelled == false) {
-    uVar5 = param_1->m_readEnd - param_1->m_currentRead;
-    if (uVar5 == 0) {
+    uVar4 = job->m_readEnd - job->m_currentRead;
+    if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x13c,
                          ASSERT_TYPE_ASSERT,"(remainingBytesToRead)","%s");
     }
-    if (param_1->m_currentRead == param_1->m_readBegin) {
-      if ((param_1->m_cmd).m_xpakOffset < param_1->m_currentRead) {
+    if (job->m_currentRead == job->m_readBegin) {
+      if ((job->m_cmd).m_xpakOffset < job->m_currentRead) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x141,
                            ASSERT_TYPE_ASSERT,"(job->m_currentRead <= job->m_cmd.m_xpakOffset)","%s"
                           );
       }
-      uVar3 = (param_1->m_cmd).m_xpakOffset - param_1->m_currentRead;
-      if (((longlong)uVar3 < 0) || (0xffffffff < uVar3)) {
+      uVar2 = (job->m_cmd).m_xpakOffset - job->m_currentRead;
+      if (((longlong)uVar2 < 0) || (0xffffffff < uVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_1->m_readOffset = (uint)uVar3;
-      if (0x7fff < (uint)uVar3) {
+      job->m_readOffset = (uint)uVar2;
+      if (0x7fff < (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x149,
                            ASSERT_TYPE_ASSERT,"(job->m_readOffset < STREAM_DISK_READ_ALIGNMENT)",
@@ -858,28 +857,28 @@ void __thiscall StreamLoader::Read(StreamLoader *this,Job *param_1)
       }
     }
     else {
-      param_1->m_readOffset = 0;
+      job->m_readOffset = 0;
     }
-    if (uVar5 < 0x100001) {
-      if (0xffffffff < uVar5) {
+    if (uVar4 < 0x100001) {
+      if (0xffffffff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_1->m_readSize = (uint)uVar5;
+      job->m_readSize = (uint)uVar4;
     }
     else {
-      param_1->m_readSize = 0x100000;
-      uVar5 = 0x100000;
+      job->m_readSize = 0x100000;
+      uVar4 = 0x100000;
     }
-    uVar4 = (int)uVar5 + 0x7fffU & 0xffff8000;
-    if (0x100000 < uVar4) {
+    uVar3 = (int)uVar4 + 0x7fffU & 0xffff8000;
+    if (0x100000 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x173,
                          ASSERT_TYPE_ASSERT,"(alignedReadSize <= STREAM_LOADER_BLOCK_SIZE)","%s");
     }
-    lVar1 = param_1->m_currentRead;
-    param_1->m_currentRead = (ulonglong)param_1->m_readSize + lVar1;
+    xpakOffset = job->m_currentRead;
+    job->m_currentRead = (ulonglong)job->m_readSize + xpakOffset;
     local_78._8_8_ =
          stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::
          manage<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>;
@@ -887,10 +886,10 @@ void __thiscall StreamLoader::Read(StreamLoader *this,Job *param_1)
          stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::
          invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>;
     local_68 = this;
-    pJStack_60 = param_1;
-    bVar2 = StreamReader::QueueJob
-                      (this->m_reader,param_1->m_jobIndex,(param_1->m_cmd).m_xpakIndex,lVar1,
-                       (ulonglong)uVar4,
+    pJStack_60 = job;
+    bVar1 = StreamReader::QueueJob
+                      (this->m_reader,job->m_jobIndex,(job->m_cmd).m_xpakIndex,xpakOffset,
+                       (ulonglong)uVar3,
                        (inplace_function<void___cdecl(void_*,unsigned___int64),32,16> *)local_78);
     local_78._0_8_ =
          stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::DefaultFunction;
@@ -898,11 +897,11 @@ void __thiscall StreamLoader::Read(StreamLoader *this,Job *param_1)
         (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
       (*(code *)local_78._8_8_)(&local_68,(void *)0x0,Destroy);
     }
-    if (bVar2) goto LAB_14178a07e;
-    param_1->m_currentRead = lVar1;
+    if (bVar1) goto LAB_14178a07e;
+    job->m_currentRead = xpakOffset;
     Com_PrintError(0x23,"StreamLoader::Read failed to Queue Read\n");
   }
-  Finish(this,param_1,false);
+  Finish(this,job,false);
 LAB_14178a07e:
   Sys_ProfEndNamedEvent();
   return;
@@ -913,13 +912,13 @@ LAB_14178a07e:
 
 char * __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::
-invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>(int param_1,void *param_2)
+invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>(int <args_0>,void *dataPtr)
 
 {
   char *pcVar1;
   
-  XPak_IndexToName(*(int *)(*(longlong *)param_2 + 0x40));
-  pcVar1 = va("offset %lu size %d from xpak %s");
+  XPak_IndexToName(*(int *)(*(longlong *)dataPtr + 0x40));
+  pcVar1 = ::va("offset %lu size %d from xpak %s");
   return pcVar1;
 }
 
@@ -928,46 +927,46 @@ invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>(int param_1,void *param_2)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::
-invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *param_1,ulong64 param_2,void *param_3)
+invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *<args_0>,ulong64 <args_1>,void *dataPtr)
 
 {
   bool bVar1;
   
-  if (*(int *)(*(longlong *)((longlong)param_3 + 8) + 0x250) != 1) {
+  if (*(int *)(*(longlong *)((longlong)dataPtr + 8) + 0x250) != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(job->m_state == Job::State::Reading)","%s");
   }
-  if (*(int *)(*(longlong *)param_3 + 0x50) < 1) {
+  if (*(int *)(*(longlong *)dataPtr + 0x50) < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(m_runningJobCount > 0)","%s");
   }
-  if ((param_2 == 0) || (*(char *)(*(longlong *)param_3 + 0x54) != '\0')) {
-    StreamLoader::Finish(*(StreamLoader **)param_3,*(Job **)((longlong)param_3 + 8),false);
+  if ((<args_1> == 0) || (*(char *)(*(longlong *)dataPtr + 0x54) != '\0')) {
+    StreamLoader::Finish(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8),false);
   }
   else {
-    if (param_2 < *(uint *)(*(longlong *)((longlong)param_3 + 8) + 0x264)) {
+    if (<args_1> < *(uint *)(*(longlong *)((longlong)dataPtr + 8) + 0x264)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"(job->m_readSize <= buffSize)","%s");
     }
-    if (*(longlong *)(*(longlong *)((longlong)param_3 + 8) + 600) != 0) {
+    if (*(longlong *)(*(longlong *)((longlong)dataPtr + 8) + 600) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x15d,
                          ASSERT_TYPE_ASSERT,"(!job->m_srcData)","%s");
     }
-    *(void **)(*(longlong *)((longlong)param_3 + 8) + 600) = param_1;
+    *(void **)(*(longlong *)((longlong)dataPtr + 8) + 600) = <args_0>;
     bVar1 = Stream_BackendQueue_IsComplete
-                      (*(StreamUpdateId *)(*(longlong *)((longlong)param_3 + 8) + 0x30));
+                      (*(StreamUpdateId *)(*(longlong *)((longlong)dataPtr + 8) + 0x30));
     if (bVar1) {
-      *(undefined4 *)(*(longlong *)((longlong)param_3 + 8) + 0x250) = 3;
-      StreamLoader::Decompress(*(StreamLoader **)param_3,*(Job **)((longlong)param_3 + 8));
+      *(undefined4 *)(*(longlong *)((longlong)dataPtr + 8) + 0x250) = 3;
+      StreamLoader::Decompress(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8));
     }
     else {
       LOCK();
       UNLOCK();
-      *(undefined4 *)(*(longlong *)((longlong)param_3 + 8) + 0x250) = 2;
+      *(undefined4 *)(*(longlong *)((longlong)dataPtr + 8) + 0x250) = 2;
     }
   }
   return;
@@ -978,30 +977,30 @@ invoke<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>(void *param_1,ulong64 param_2
 
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
-invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool param_1,void *param_2)
+invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool <args_0>,void *dataPtr)
 
 {
   longlong lVar1;
   
-  if (*(int *)(*(longlong *)((longlong)param_2 + 8) + 0x250) != 3) {
+  if (*(int *)(*(longlong *)((longlong)dataPtr + 8) + 0x250) != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(job->m_state == Job::State::Decompressing)","%s");
   }
-  if (*(longlong *)(*(longlong *)((longlong)param_2 + 8) + 600) == 0) {
+  if (*(longlong *)(*(longlong *)((longlong)dataPtr + 8) + 600) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(job->m_srcData)","%s");
   }
-  *(undefined8 *)(*(longlong *)((longlong)param_2 + 8) + 600) = 0;
-  if ((param_1) &&
-     (lVar1 = *(longlong *)((longlong)param_2 + 8),
+  *(undefined8 *)(*(longlong *)((longlong)dataPtr + 8) + 600) = 0;
+  if ((<args_0>) &&
+     (lVar1 = *(longlong *)((longlong)dataPtr + 8),
      *(longlong *)(lVar1 + 0x280) < *(longlong *)(lVar1 + 0x278))) {
     *(undefined4 *)(lVar1 + 0x250) = 1;
-    StreamLoader::Read(*(StreamLoader **)param_2,*(Job **)((longlong)param_2 + 8));
+    StreamLoader::Read(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8));
     return;
   }
-  StreamLoader::Finish(*(StreamLoader **)param_2,*(Job **)((longlong)param_2 + 8),param_1);
+  StreamLoader::Finish(*(StreamLoader **)dataPtr,*(Job **)((longlong)dataPtr + 8),<args_0>);
   return;
 }
 
@@ -1011,12 +1010,12 @@ invoke<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>(bool param_1,void *param_2)
 bool __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
 invoke<<lambda_8cf32654943a0140ea85665a97d6afa6>_>
-          (int param_1,StreamDecompressItem *param_2,void *param_3)
+          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
 
 {
   bool bVar1;
   
-  bVar1 = <lambda_8cf32654943a0140ea85665a97d6afa6>::operator()(param_3,param_1,param_2);
+  bVar1 = <lambda_8cf32654943a0140ea85665a97d6afa6>::operator()(dataPtr,<args_0>,<args_1>);
   return bVar1;
 }
 
@@ -1026,10 +1025,10 @@ invoke<<lambda_8cf32654943a0140ea85665a97d6afa6>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 invoke<<lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>_>
-          (int param_1,StreamDecompressItem *param_2,void *param_3)
+          (int <args_0>,StreamDecompressItem *<args_1>,void *dataPtr)
 
 {
-  <lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>::operator()(param_3,param_1,param_2);
+  <lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>::operator()(dataPtr,<args_0>,<args_1>);
   return;
 }
 
@@ -1039,11 +1038,11 @@ invoke<<lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>_>
 void __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::
 manage<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -1054,15 +1053,15 @@ manage<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(void_*,unsigned___int64),32,16>::
 manage<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
   undefined8 uVar1;
   
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    uVar1 = *(undefined8 *)((longlong)param_2 + 8);
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
-    *(undefined8 *)((longlong)param_1 + 8) = uVar1;
+  if ((op == Copy) || (op == Move)) {
+    uVar1 = *(undefined8 *)((longlong)fromPtr + 8);
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
+    *(undefined8 *)((longlong)dataPtr + 8) = uVar1;
   }
   return;
 }
@@ -1073,15 +1072,15 @@ manage<<lambda_3511d6a16932ab6d3e0b6ae8e0e35998>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(bool),32,16>::
 manage<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
   undefined8 uVar1;
   
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    uVar1 = *(undefined8 *)((longlong)param_2 + 8);
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
-    *(undefined8 *)((longlong)param_1 + 8) = uVar1;
+  if ((op == Copy) || (op == Move)) {
+    uVar1 = *(undefined8 *)((longlong)fromPtr + 8);
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
+    *(undefined8 *)((longlong)dataPtr + 8) = uVar1;
   }
   return;
 }
@@ -1092,11 +1091,11 @@ manage<<lambda_3df850bf9ab8ef58c6bfbfd1f85f9b9d>_>
 void __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
 manage<<lambda_8cf32654943a0140ea85665a97d6afa6>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -1107,7 +1106,7 @@ manage<<lambda_8cf32654943a0140ea85665a97d6afa6>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 manage<<lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
   return;
@@ -1139,7 +1138,7 @@ manage<<lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>_>
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
+void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *job)
 
 {
   bool bVar1;
@@ -1167,12 +1166,12 @@ void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_1a8;
   Sys_ProfBeginNamedEvent(0xff808080,"StreamLoader::Decompress");
-  if (param_1->m_state != Decompressing) {
+  if (job->m_state != Decompressing) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(job->m_state == Job::State::Decompressing)","%s");
   }
-  bVar1 = Stream_BackendQueue_IsComplete((param_1->m_cmd).m_updateId);
+  bVar1 = Stream_BackendQueue_IsComplete((job->m_cmd).m_updateId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x186,
@@ -1180,7 +1179,7 @@ void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
                        "(Stream_BackendQueue_IsComplete( job->m_cmd.m_updateId ))","%s");
   }
   if (this->m_cancelled == false) {
-    if (param_1->m_srcData == (void *)0x0) {
+    if (job->m_srcData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x1c4,
                          ASSERT_TYPE_ASSERT,"(job->m_srcData)","%s");
@@ -1191,8 +1190,8 @@ void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
        (local_b4 = true, (streamFrontendGlob->levelInit).state != DONE)) {
       local_b4 = false;
     }
-    local_c8 = param_1->m_srcData;
-    local_b8 = (param_1->m_cmd).m_numItems;
+    local_c8 = job->m_srcData;
+    local_b8 = (job->m_cmd).m_numItems;
     local_158._8_8_ =
          stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::
          manage<<lambda_8cf32654943a0140ea85665a97d6afa6>_>;
@@ -1211,13 +1210,13 @@ void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
                manage<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>;
     local_a8 = stdext::inplace_function<char_const_*___cdecl(int),32,16>::
                invoke<<lambda_0b223ba60550f6368c5b3582b854bd9d>_>;
-    local_148[0] = param_1;
+    local_148[0] = job;
     local_e8 = this;
-    pJStack_e0 = param_1;
+    pJStack_e0 = job;
     local_c0 = &this->m_cancelled;
-    local_98[0] = param_1;
+    local_98[0] = job;
     StreamDecompressor::QueueJob
-              (this->m_decompressor,param_1->m_jobIndex,(StreamDecompressCmd *)local_158);
+              (this->m_decompressor,job->m_jobIndex,(StreamDecompressCmd *)local_158);
     local_78 = stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction;
     if (local_70 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
       (*local_70)(local_68,(void *)0x0,Destroy);
@@ -1247,7 +1246,7 @@ void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
     }
   }
   else {
-    Finish(this,param_1,false);
+    Finish(this,job,false);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1273,7 +1272,7 @@ void __thiscall StreamLoader::Decompress(StreamLoader *this,Job *param_1)
 
 bool __thiscall
 <lambda_8cf32654943a0140ea85665a97d6afa6>::operator()
-          (void *this,int param_1,StreamDecompressItem *param_2)
+          (void *this,int itemIndex,StreamDecompressItem *item)
 
 {
   int iVar1;
@@ -1288,7 +1287,7 @@ bool __thiscall
   Stream_Logger_Item local_28;
   
   lVar2 = *(longlong *)this;
-  piVar6 = (int *)(((longlong)param_1 + 5) * 0x10 + lVar2);
+  piVar6 = (int *)(((longlong)itemIndex + 5) * 0x10 + lVar2);
   if (*(uint *)(lVar2 + 0x264) <= *(uint *)(lVar2 + 0x268)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x191,
@@ -1297,39 +1296,39 @@ bool __thiscall
   }
   iVar1 = *(int *)(*(longlong *)this + 0x268);
   uVar5 = *(int *)(*(longlong *)this + 0x264) - iVar1;
-  (param_2->src).srcOffset = iVar1 + *piVar6;
+  (item->src).srcOffset = iVar1 + *piVar6;
   if ((uint)piVar6[1] < uVar5) {
     uVar5 = piVar6[1];
   }
-  (param_2->src).srcBytes = uVar5;
+  (item->src).srcBytes = uVar5;
   if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x196,
                        ASSERT_TYPE_ASSERT,"( item->src.srcBytes ) > ( 0 )","%s > %s\n\t%u, %u");
   }
   puVar3 = Stream_Primer_AssetInfo::ResolveAddress(*(Stream_Primer_AssetInfo **)(piVar6 + 2));
-  param_2->dst = puVar3;
+  item->dst = puVar3;
   if (puVar3 == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"(item->dst)","%s");
   }
   uVar5 = Stream_Primer_AssetInfo::GetStreamItemSize(*(Stream_Primer_AssetInfo **)(piVar6 + 2));
-  param_2->dstSize = uVar5;
+  item->dstSize = uVar5;
   if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"( item->dstSize ) > ( 0 )","%s > %s\n\t%u, %u");
   }
-  param_2->asset = *(Stream_Primer_AssetInfo **)(piVar6 + 2);
+  item->asset = *(Stream_Primer_AssetInfo **)(piVar6 + 2);
   Stream_Primer_AssetInfo::GetHandle(*(Stream_Primer_AssetInfo **)(piVar6 + 2));
   pSVar4 = &Stream_Logger_MakeItem(&local_28,&local_res8)->field0_0x0;
   local_38 = *pSVar4;
   SStack_30 = pSVar4[1];
   Stream_Logger_OnDecompressBegin
             ("StreamLoader::Decompress::<lambda_8cf32654943a0140ea85665a97d6afa6>::operator ()",
-             (GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_38,param_2->dst,param_2->dstSize,
-             &param_2->src);
+             (GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_38,item->dst,item->dstSize,
+             &item->src);
   return true;
 }
 
@@ -1353,7 +1352,7 @@ bool __thiscall
 
 void __thiscall
 <lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>::operator()
-          (void *this,int param_1,StreamDecompressItem *param_2)
+          (void *this,int itemIndex,StreamDecompressItem *item)
 
 {
   StreamLeafType SVar1;
@@ -1363,7 +1362,7 @@ void __thiscall
   undefined1 uStack_10;
   undefined7 uStack_f;
   
-  pSVar2 = param_2->asset;
+  pSVar2 = item->asset;
   SVar1 = pSVar2->m_leafType;
   if ((SVar1 & STREAM_LEAF_IMAGE_PART_ANY) == STREAM_LEAF_INVALID) {
     if (SVar1 == STREAM_LEAF_MESH) {
@@ -1381,7 +1380,7 @@ void __thiscall
   else {
     local_18.m_image = DB_GetGfxImageAtIndex(pSVar2->m_assetIndex >> 2);
   }
-  SVar1 = param_2->asset->m_leafType;
+  SVar1 = item->asset->m_leafType;
   if ((SVar1 & STREAM_LEAF_IMAGE_PART_ANY) == STREAM_LEAF_INVALID) {
     if (SVar1 == STREAM_LEAF_MESH) {
       uVar3 = 1;
@@ -1401,29 +1400,28 @@ void __thiscall
   _uStack_10 = CONCAT71(uStack_f,uVar3);
   Stream_Logger_OnDecompressEnd
             ("StreamLoader::Decompress::<lambda_daa1bd346ce2cbc1faa5ba2babdcc38e>::operator ()",
-             (GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_18,param_2->dst,param_2->dstSize,
-             &param_2->src);
+             (GfxBackEndData *)0x0,(Stream_Logger_Item *)&local_18,item->dst,item->dstSize,
+             &item->src);
   return;
 }
 
 
 // 1417892B0  Finish  (stream/stream_loader.cpp:477)
 
-void __thiscall StreamLoader::Finish(StreamLoader *this,Job *param_1,bool param_2)
+void __thiscall StreamLoader::Finish(StreamLoader *this,Job *job,bool success)
 
 {
   long *plVar1;
   
   Sys_ProfBeginNamedEvent(0xff808080,"StreamLoader::Finish");
-  if (param_1->m_state == Idle) {
+  if (job->m_state == Idle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_loader.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,"(job->m_state != Job::State::Idle)","%s");
   }
-  param_1->m_state = Idle;
-  (*(param_1->m_cmd).m_loadCallback.m_InvokeFctPtr)(param_2,&(param_1->m_cmd).m_loadCallback.m_Data)
-  ;
-  Issue(this,param_1);
+  job->m_state = Idle;
+  (*(job->m_cmd).m_loadCallback.m_InvokeFctPtr)(success,&(job->m_cmd).m_loadCallback.m_Data);
+  Issue(this,job);
   plVar1 = &this->m_runningJobCount;
   if (*plVar1 < 1) {
                     /* WARNING: Subroutine does not return */

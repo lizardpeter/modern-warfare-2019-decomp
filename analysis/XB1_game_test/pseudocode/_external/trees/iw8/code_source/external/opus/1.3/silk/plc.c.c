@@ -2,14 +2,14 @@
 
 // 143527F70  silk_PLC_Reset  (<external>/trees/iw8/code_source/external/opus/1.3/silk/plc.c:57)
 
-void __cdecl silk_PLC_Reset(silk_decoder_state *param_1)
+void __cdecl silk_PLC_Reset(silk_decoder_state *psDec)
 
 {
-  (param_1->sPLC).pitchL_Q8 = param_1->frame_length << 7;
-  (param_1->sPLC).prevGain_Q16[0] = 0x10000;
-  (param_1->sPLC).prevGain_Q16[1] = 0x10000;
-  (param_1->sPLC).subfr_length = 0x14;
-  (param_1->sPLC).nb_subfr = 2;
+  (psDec->sPLC).pitchL_Q8 = psDec->frame_length << 7;
+  (psDec->sPLC).prevGain_Q16[0] = 0x10000;
+  (psDec->sPLC).prevGain_Q16[1] = 0x10000;
+  (psDec->sPLC).subfr_length = 0x14;
+  (psDec->sPLC).nb_subfr = 2;
   return;
 }
 
@@ -17,31 +17,30 @@ void __cdecl silk_PLC_Reset(silk_decoder_state *param_1)
 // 143527ED0  silk_PLC  (<external>/trees/iw8/code_source/external/opus/1.3/silk/plc.c:72)
 
 void __cdecl
-silk_PLC(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_3,int param_4,
-        int param_5)
+silk_PLC(silk_decoder_state *psDec,silk_decoder_control *psDecCtrl,short *frame,int lost,int arch)
 
 {
-  if (param_1->fs_kHz != (param_1->sPLC).fs_kHz) {
-    (param_1->sPLC).pitchL_Q8 = param_1->frame_length << 7;
-    (param_1->sPLC).prevGain_Q16[0] = 0x10000;
-    (param_1->sPLC).prevGain_Q16[1] = 0x10000;
-    (param_1->sPLC).fs_kHz = param_1->fs_kHz;
-    (param_1->sPLC).subfr_length = 0x14;
-    (param_1->sPLC).nb_subfr = 2;
+  if (psDec->fs_kHz != (psDec->sPLC).fs_kHz) {
+    (psDec->sPLC).pitchL_Q8 = psDec->frame_length << 7;
+    (psDec->sPLC).prevGain_Q16[0] = 0x10000;
+    (psDec->sPLC).prevGain_Q16[1] = 0x10000;
+    (psDec->sPLC).fs_kHz = psDec->fs_kHz;
+    (psDec->sPLC).subfr_length = 0x14;
+    (psDec->sPLC).nb_subfr = 2;
   }
-  if (param_4 != 0) {
-    silk_PLC_conceal(param_1,param_2,param_3,param_5);
-    param_1->lossCnt = param_1->lossCnt + 1;
+  if (lost != 0) {
+    silk_PLC_conceal(psDec,psDecCtrl,frame,arch);
+    psDec->lossCnt = psDec->lossCnt + 1;
     return;
   }
-  silk_PLC_update(param_1,param_2);
+  silk_PLC_update(psDec,psDecCtrl);
   return;
 }
 
 
 // 143528D60  silk_PLC_update  (<external>/trees/iw8/code_source/external/opus/1.3/silk/plc.c:101)
 
-void __cdecl silk_PLC_update(silk_decoder_state *param_1,silk_decoder_control *param_2)
+void __cdecl silk_PLC_update(silk_decoder_state *psDec,silk_decoder_control *psDecCtrl)
 
 {
   char cVar1;
@@ -54,49 +53,49 @@ void __cdecl silk_PLC_update(silk_decoder_state *param_1,silk_decoder_control *p
   int iVar8;
   
   iVar4 = 0;
-  cVar1 = (param_1->indices).signalType;
-  param_1->prevSignalType = (int)cVar1;
+  cVar1 = (psDec->indices).signalType;
+  psDec->prevSignalType = (int)cVar1;
   if (cVar1 == '\x02') {
-    uVar6 = (ulonglong)param_1->nb_subfr;
+    uVar6 = (ulonglong)psDec->nb_subfr;
     iVar7 = 0;
-    if (0 < param_2->pitchL[uVar6 - 1]) {
+    if (0 < psDecCtrl->pitchL[uVar6 - 1]) {
       do {
         iVar8 = (int)uVar6;
         if (iVar7 == iVar8) break;
-        uVar2 = param_1->nb_subfr;
+        uVar2 = psDec->nb_subfr;
         uVar6 = (ulonglong)uVar2;
         lVar5 = (longlong)((iVar8 - iVar7) * 5);
-        iVar8 = (int)param_2->LTPCoef_Q14[lVar5 + -1] + (int)param_2->LTPCoef_Q14[lVar5 + -2] +
-                (int)param_2->LTPCoef_Q14[lVar5 + -3] + (int)param_2->LTPCoef_Q14[lVar5 + -4] +
-                (int)param_2->LTPCoef_Q14[lVar5 + -5];
+        iVar8 = (int)psDecCtrl->LTPCoef_Q14[lVar5 + -1] + (int)psDecCtrl->LTPCoef_Q14[lVar5 + -2] +
+                (int)psDecCtrl->LTPCoef_Q14[lVar5 + -3] + (int)psDecCtrl->LTPCoef_Q14[lVar5 + -4] +
+                (int)psDecCtrl->LTPCoef_Q14[lVar5 + -5];
         if (iVar4 < iVar8) {
-          lVar5 = (longlong)((short)((short)param_1->nb_subfr - (short)iVar7) * 5 + -5);
-          *(undefined8 *)(param_1->sPLC).LTPCoef_Q14 = *(undefined8 *)(param_2->LTPCoef_Q14 + lVar5)
+          lVar5 = (longlong)((short)((short)psDec->nb_subfr - (short)iVar7) * 5 + -5);
+          *(undefined8 *)(psDec->sPLC).LTPCoef_Q14 = *(undefined8 *)(psDecCtrl->LTPCoef_Q14 + lVar5)
           ;
-          (param_1->sPLC).LTPCoef_Q14[4] = param_2->LTPCoef_Q14[lVar5 + 4];
-          (param_1->sPLC).pitchL_Q8 = param_2->pitchL[(longlong)(int)(uVar2 - iVar7) + -1] << 8;
+          (psDec->sPLC).LTPCoef_Q14[4] = psDecCtrl->LTPCoef_Q14[lVar5 + 4];
+          (psDec->sPLC).pitchL_Q8 = psDecCtrl->pitchL[(longlong)(int)(uVar2 - iVar7) + -1] << 8;
           iVar4 = iVar8;
         }
         iVar7 = iVar7 + 1;
-      } while (param_1->subfr_length * iVar7 < param_2->pitchL[(longlong)(int)uVar2 + -1]);
+      } while (psDec->subfr_length * iVar7 < psDecCtrl->pitchL[(longlong)(int)uVar2 + -1]);
     }
-    (param_1->sPLC).LTPCoef_Q14[0] = 0;
-    (param_1->sPLC).LTPCoef_Q14[1] = 0;
-    (param_1->sPLC).LTPCoef_Q14[2] = 0;
-    (param_1->sPLC).LTPCoef_Q14[3] = 0;
-    (param_1->sPLC).LTPCoef_Q14[4] = 0;
-    (param_1->sPLC).LTPCoef_Q14[2] = (short)iVar4;
+    (psDec->sPLC).LTPCoef_Q14[0] = 0;
+    (psDec->sPLC).LTPCoef_Q14[1] = 0;
+    (psDec->sPLC).LTPCoef_Q14[2] = 0;
+    (psDec->sPLC).LTPCoef_Q14[3] = 0;
+    (psDec->sPLC).LTPCoef_Q14[4] = 0;
+    (psDec->sPLC).LTPCoef_Q14[2] = (short)iVar4;
     if (iVar4 < 0x2ccd) {
       iVar7 = 1;
       if (1 < iVar4) {
         iVar7 = iVar4;
       }
       iVar4 = (int)(short)(0xb33400 / (longlong)iVar7);
-      (param_1->sPLC).LTPCoef_Q14[0] = (short)((param_1->sPLC).LTPCoef_Q14[0] * iVar4 >> 10);
-      (param_1->sPLC).LTPCoef_Q14[1] = (short)((param_1->sPLC).LTPCoef_Q14[1] * iVar4 >> 10);
-      (param_1->sPLC).LTPCoef_Q14[2] = (short)((param_1->sPLC).LTPCoef_Q14[2] * iVar4 >> 10);
-      (param_1->sPLC).LTPCoef_Q14[3] = (short)((param_1->sPLC).LTPCoef_Q14[3] * iVar4 >> 10);
-      sVar3 = (short)((param_1->sPLC).LTPCoef_Q14[4] * iVar4 >> 10);
+      (psDec->sPLC).LTPCoef_Q14[0] = (short)((psDec->sPLC).LTPCoef_Q14[0] * iVar4 >> 10);
+      (psDec->sPLC).LTPCoef_Q14[1] = (short)((psDec->sPLC).LTPCoef_Q14[1] * iVar4 >> 10);
+      (psDec->sPLC).LTPCoef_Q14[2] = (short)((psDec->sPLC).LTPCoef_Q14[2] * iVar4 >> 10);
+      (psDec->sPLC).LTPCoef_Q14[3] = (short)((psDec->sPLC).LTPCoef_Q14[3] * iVar4 >> 10);
+      sVar3 = (short)((psDec->sPLC).LTPCoef_Q14[4] * iVar4 >> 10);
     }
     else {
       if (iVar4 < 0x3cce) goto LAB_143528f7e;
@@ -105,29 +104,29 @@ void __cdecl silk_PLC_update(silk_decoder_state *param_1,silk_decoder_control *p
         iVar7 = iVar4;
       }
       iVar4 = (int)(short)(0xf334000 / (longlong)iVar7);
-      (param_1->sPLC).LTPCoef_Q14[0] = (short)((param_1->sPLC).LTPCoef_Q14[0] * iVar4 >> 0xe);
-      (param_1->sPLC).LTPCoef_Q14[1] = (short)((param_1->sPLC).LTPCoef_Q14[1] * iVar4 >> 0xe);
-      (param_1->sPLC).LTPCoef_Q14[2] = (short)((param_1->sPLC).LTPCoef_Q14[2] * iVar4 >> 0xe);
-      (param_1->sPLC).LTPCoef_Q14[3] = (short)((param_1->sPLC).LTPCoef_Q14[3] * iVar4 >> 0xe);
-      sVar3 = (short)((param_1->sPLC).LTPCoef_Q14[4] * iVar4 >> 0xe);
+      (psDec->sPLC).LTPCoef_Q14[0] = (short)((psDec->sPLC).LTPCoef_Q14[0] * iVar4 >> 0xe);
+      (psDec->sPLC).LTPCoef_Q14[1] = (short)((psDec->sPLC).LTPCoef_Q14[1] * iVar4 >> 0xe);
+      (psDec->sPLC).LTPCoef_Q14[2] = (short)((psDec->sPLC).LTPCoef_Q14[2] * iVar4 >> 0xe);
+      (psDec->sPLC).LTPCoef_Q14[3] = (short)((psDec->sPLC).LTPCoef_Q14[3] * iVar4 >> 0xe);
+      sVar3 = (short)((psDec->sPLC).LTPCoef_Q14[4] * iVar4 >> 0xe);
     }
   }
   else {
     sVar3 = 0;
-    (param_1->sPLC).pitchL_Q8 = (short)param_1->fs_kHz * 0x1200;
-    (param_1->sPLC).LTPCoef_Q14[0] = 0;
-    (param_1->sPLC).LTPCoef_Q14[1] = 0;
-    (param_1->sPLC).LTPCoef_Q14[2] = 0;
-    (param_1->sPLC).LTPCoef_Q14[3] = 0;
+    (psDec->sPLC).pitchL_Q8 = (short)psDec->fs_kHz * 0x1200;
+    (psDec->sPLC).LTPCoef_Q14[0] = 0;
+    (psDec->sPLC).LTPCoef_Q14[1] = 0;
+    (psDec->sPLC).LTPCoef_Q14[2] = 0;
+    (psDec->sPLC).LTPCoef_Q14[3] = 0;
   }
-  (param_1->sPLC).LTPCoef_Q14[4] = sVar3;
+  (psDec->sPLC).LTPCoef_Q14[4] = sVar3;
 LAB_143528f7e:
-  memcpy((param_1->sPLC).prevLPC_Q12,param_2->PredCoef_Q12 + 1,(longlong)param_1->LPC_order * 2);
-  (param_1->sPLC).prevLTP_scale_Q14 = (short)param_2->LTP_scale_Q14;
-  *(undefined8 *)(param_1->sPLC).prevGain_Q16 =
-       *(undefined8 *)(param_2->pitchL + (longlong)param_1->nb_subfr + 2);
-  (param_1->sPLC).subfr_length = param_1->subfr_length;
-  (param_1->sPLC).nb_subfr = param_1->nb_subfr;
+  memcpy((psDec->sPLC).prevLPC_Q12,psDecCtrl->PredCoef_Q12 + 1,(longlong)psDec->LPC_order * 2);
+  (psDec->sPLC).prevLTP_scale_Q14 = (short)psDecCtrl->LTP_scale_Q14;
+  *(undefined8 *)(psDec->sPLC).prevGain_Q16 =
+       *(undefined8 *)(psDecCtrl->pitchL + (longlong)psDec->nb_subfr + 2);
+  (psDec->sPLC).subfr_length = psDec->subfr_length;
+  (psDec->sPLC).nb_subfr = psDec->nb_subfr;
   return;
 }
 
@@ -139,8 +138,7 @@ LAB_143528f7e:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_3,
-                int param_4)
+silk_PLC_conceal(silk_decoder_state *psDec,silk_decoder_control *psDecCtrl,short *frame,int arch)
 
 {
   undefined8 *puVar1;
@@ -206,10 +204,10 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)&local_c8;
-  local_c8 = param_4;
-  local_78 = param_2;
-  uVar12 = (longlong)(param_1->frame_length + param_1->ltp_mem_length) * 4;
-  local_80 = param_3;
+  local_c8 = arch;
+  local_78 = psDecCtrl;
+  uVar12 = (longlong)(psDec->frame_length + psDec->ltp_mem_length) * 4;
+  local_80 = frame;
   uVar15 = uVar12 + 0xf;
   if (uVar15 <= uVar12) {
     uVar15 = 0xffffffffffffff0;
@@ -217,7 +215,7 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   auStack_100[0] = 0x14352802e;
   lVar3 = -(uVar15 & 0xfffffffffffffff0);
   local_b0 = (longlong)&local_c8 + lVar3;
-  uVar12 = (longlong)param_1->ltp_mem_length * 2;
+  uVar12 = (longlong)psDec->ltp_mem_length * 2;
   uVar15 = uVar12 + 0xf;
   if (uVar15 <= uVar12) {
     uVar15 = 0xffffffffffffff0;
@@ -225,29 +223,29 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   *(undefined8 *)((longlong)auStack_100 + lVar3) = 0x143528058;
   lVar4 = -(uVar15 & 0xfffffffffffffff0);
   local_a8 = (undefined8 *)((longlong)&local_c8 + lVar4 + lVar3);
-  local_90 = (param_1->sPLC).prevGain_Q16[1] >> 6;
-  local_b8 = CONCAT44(local_90,(param_1->sPLC).prevGain_Q16[0] >> 6);
-  if (param_1->first_frame_after_reset != 0) {
-    (param_1->sPLC).prevLPC_Q12[0] = 0;
-    (param_1->sPLC).prevLPC_Q12[1] = 0;
-    (param_1->sPLC).prevLPC_Q12[2] = 0;
-    (param_1->sPLC).prevLPC_Q12[3] = 0;
-    (param_1->sPLC).prevLPC_Q12[4] = 0;
-    (param_1->sPLC).prevLPC_Q12[5] = 0;
-    (param_1->sPLC).prevLPC_Q12[6] = 0;
-    (param_1->sPLC).prevLPC_Q12[7] = 0;
-    (param_1->sPLC).prevLPC_Q12[8] = 0;
-    (param_1->sPLC).prevLPC_Q12[9] = 0;
-    (param_1->sPLC).prevLPC_Q12[10] = 0;
-    (param_1->sPLC).prevLPC_Q12[0xb] = 0;
-    (param_1->sPLC).prevLPC_Q12[0xc] = 0;
-    (param_1->sPLC).prevLPC_Q12[0xd] = 0;
-    (param_1->sPLC).prevLPC_Q12[0xe] = 0;
-    (param_1->sPLC).prevLPC_Q12[0xf] = 0;
+  local_90 = (psDec->sPLC).prevGain_Q16[1] >> 6;
+  local_b8 = CONCAT44(local_90,(psDec->sPLC).prevGain_Q16[0] >> 6);
+  if (psDec->first_frame_after_reset != 0) {
+    (psDec->sPLC).prevLPC_Q12[0] = 0;
+    (psDec->sPLC).prevLPC_Q12[1] = 0;
+    (psDec->sPLC).prevLPC_Q12[2] = 0;
+    (psDec->sPLC).prevLPC_Q12[3] = 0;
+    (psDec->sPLC).prevLPC_Q12[4] = 0;
+    (psDec->sPLC).prevLPC_Q12[5] = 0;
+    (psDec->sPLC).prevLPC_Q12[6] = 0;
+    (psDec->sPLC).prevLPC_Q12[7] = 0;
+    (psDec->sPLC).prevLPC_Q12[8] = 0;
+    (psDec->sPLC).prevLPC_Q12[9] = 0;
+    (psDec->sPLC).prevLPC_Q12[10] = 0;
+    (psDec->sPLC).prevLPC_Q12[0xb] = 0;
+    (psDec->sPLC).prevLPC_Q12[0xc] = 0;
+    (psDec->sPLC).prevLPC_Q12[0xd] = 0;
+    (psDec->sPLC).prevLPC_Q12[0xe] = 0;
+    (psDec->sPLC).prevLPC_Q12[0xf] = 0;
   }
-  iVar23 = param_1->subfr_length;
+  iVar23 = psDec->subfr_length;
   lVar19 = (longlong)iVar23;
-  iVar21 = param_1->nb_subfr;
+  iVar21 = psDec->nb_subfr;
   uVar12 = (longlong)(iVar23 * 2) * 2;
   uVar15 = uVar12 + 0xf;
   if (uVar15 <= uVar12) {
@@ -265,7 +263,7 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
       lVar16 = 0;
       iVar17 = iVar21;
       do {
-        lVar13 = (longlong)param_1->exc_Q14[iVar17] * (longlong)iVar22;
+        lVar13 = (longlong)psDec->exc_Q14[iVar17] * (longlong)iVar22;
         iVar10 = (int)((ulonglong)lVar13 >> 0x10) >> 8;
         if (iVar10 < 0x8000) {
           sVar31 = (short)((ulonglong)lVar13 >> 0x18);
@@ -289,50 +287,50 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   silk_sum_sqr_shift(&local_98,(int *)local_9c,psVar24,iVar23);
   *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar3) = 0x14352816c;
   silk_sum_sqr_shift(&local_a0,(int *)local_94,psVar24 + lVar19,iVar23);
-  iVar23 = (param_1->sPLC).nb_subfr;
+  iVar23 = (psDec->sPLC).nb_subfr;
   if (local_98 >> (local_94[0] & 0x1f) < local_a0 >> (local_9c[0] & 0x1f)) {
     iVar23 = iVar23 + -1;
   }
-  uVar32 = (uint)(ushort)(param_1->sPLC).randScale_Q14;
-  iVar23 = iVar23 * (param_1->sPLC).subfr_length + -0x80;
+  uVar32 = (uint)(ushort)(psDec->sPLC).randScale_Q14;
+  iVar23 = iVar23 * (psDec->sPLC).subfr_length + -0x80;
   if (iVar23 < 0) {
     iVar23 = 0;
   }
-  local_88 = param_1->exc_Q14 + iVar23;
-  iVar23 = param_1->lossCnt;
-  if (1 < param_1->lossCnt) {
+  local_88 = psDec->exc_Q14 + iVar23;
+  iVar23 = psDec->lossCnt;
+  if (1 < psDec->lossCnt) {
     iVar23 = 1;
   }
   local_c0 = HARM_ATT_Q15[iVar23];
-  if (param_1->prevSignalType == 2) {
+  if (psDec->prevSignalType == 2) {
     sVar31 = PLC_RAND_ATTENUATE_V_Q15[iVar23];
   }
   else {
     sVar31 = PLC_RAND_ATTENUATE_UV_Q15[iVar23];
   }
-  iVar23 = param_1->LPC_order;
+  iVar23 = psDec->LPC_order;
   uVar15 = (ulonglong)(uint)(int)sVar31;
   local_b8 = uVar15;
   *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar3) = 0x143528215;
-  silk_bwexpander((param_1->sPLC).prevLPC_Q12,iVar23,0xfd71);
-  iVar23 = param_1->LPC_order;
+  silk_bwexpander((psDec->sPLC).prevLPC_Q12,iVar23,0xfd71);
+  iVar23 = psDec->LPC_order;
   *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar3) = 0x143528232;
-  memcpy(&local_70,(param_1->sPLC).prevLPC_Q12,(longlong)iVar23 * 2);
-  if (param_1->lossCnt == 0) {
+  memcpy(&local_70,(psDec->sPLC).prevLPC_Q12,(longlong)iVar23 * 2);
+  if (psDec->lossCnt == 0) {
     uVar32 = 0x4000;
-    if (param_1->prevSignalType == 2) {
-      sVar31 = ((((0x4000 - (param_1->sPLC).LTPCoef_Q14[4]) - (param_1->sPLC).LTPCoef_Q14[3]) -
-                (param_1->sPLC).LTPCoef_Q14[2]) - (param_1->sPLC).LTPCoef_Q14[1]) -
-               (param_1->sPLC).LTPCoef_Q14[0];
+    if (psDec->prevSignalType == 2) {
+      sVar31 = ((((0x4000 - (psDec->sPLC).LTPCoef_Q14[4]) - (psDec->sPLC).LTPCoef_Q14[3]) -
+                (psDec->sPLC).LTPCoef_Q14[2]) - (psDec->sPLC).LTPCoef_Q14[1]) -
+               (psDec->sPLC).LTPCoef_Q14[0];
       if (sVar31 < 0xccd) {
         sVar31 = 0xccd;
       }
-      uVar32 = (int)sVar31 * (int)(param_1->sPLC).prevLTP_scale_Q14 >> 0xe;
+      uVar32 = (int)sVar31 * (int)(psDec->sPLC).prevLTP_scale_Q14 >> 0xe;
     }
     else {
       *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar3) = 0x1435282a9;
-      iVar21 = silk_LPC_inverse_pred_gain_c((param_1->sPLC).prevLPC_Q12,iVar23);
-      iVar23 = param_1->LPC_order;
+      iVar21 = silk_LPC_inverse_pred_gain_c((psDec->sPLC).prevLPC_Q12,iVar23);
+      iVar23 = psDec->LPC_order;
       if (0x8000000 < iVar21) {
         iVar21 = 0x8000000;
       }
@@ -346,10 +344,10 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
     local_b8 = uVar15;
   }
   sVar31 = (short)uVar32;
-  iVar21 = param_1->ltp_mem_length;
+  iVar21 = psDec->ltp_mem_length;
   uVar12 = (ulonglong)iVar21;
-  local_bc = (param_1->sPLC).rand_seed;
-  iVar22 = ((param_1->sPLC).pitchL_Q8 >> 7) + 1 >> 1;
+  local_bc = (psDec->sPLC).rand_seed;
+  iVar22 = ((psDec->sPLC).pitchL_Q8 >> 7) + 1 >> 1;
   local_c4 = iVar22;
   iVar17 = ((iVar21 - iVar23) - iVar22) + -2;
   psVar24 = (short *)((longlong)local_a8 + (longlong)iVar17 * 2);
@@ -357,10 +355,10 @@ silk_PLC_conceal(silk_decoder_state *param_1,silk_decoder_control *param_2,short
   *(int *)((longlong)aiStack_d8 + lVar5 + lVar4 + lVar3) = iVar23;
   *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar3) = 0x143528339;
   silk_LPC_analysis_filter
-            (psVar24,param_1->outBuf + iVar17,&local_70,iVar21 - iVar17,
+            (psVar24,psDec->outBuf + iVar17,&local_70,iVar21 - iVar17,
              *(int *)((longlong)aiStack_d8 + lVar5 + lVar4 + lVar3),
              *(int *)((longlong)aiStack_d8 + lVar5 + lVar4 + lVar3 + 8));
-  uVar28 = (param_1->sPLC).prevGain_Q16[1];
+  uVar28 = (psDec->sPLC).prevGain_Q16[1];
   uVar11 = (uVar28 ^ (int)uVar28 >> 0x1f) - ((int)uVar28 >> 0x1f);
   if (uVar11 == 0) {
     iVar23 = 0x20;
@@ -418,8 +416,8 @@ LAB_1435283f6:
   if (iVar23 < 0x3fffffff) {
     iVar21 = iVar23;
   }
-  iVar23 = param_1->ltp_mem_length;
-  iVar17 = param_1->LPC_order + iVar17;
+  iVar23 = psDec->ltp_mem_length;
+  iVar17 = psDec->LPC_order + iVar17;
   if (iVar17 < iVar23) {
     psVar24 = (short *)((longlong)local_a8 + (longlong)iVar17 * 2);
     puVar18 = (undefined4 *)(local_b0 + (longlong)iVar17 * 4);
@@ -428,17 +426,17 @@ LAB_1435283f6:
       psVar24 = psVar24 + 1;
       iVar17 = iVar17 + 1;
       *puVar18 = (int)((ulonglong)((longlong)sVar9 * (longlong)iVar21) >> 0x10);
-      iVar23 = param_1->ltp_mem_length;
+      iVar23 = psDec->ltp_mem_length;
       puVar18 = puVar18 + 1;
     } while (iVar17 < iVar23);
   }
   iVar21 = 0;
   local_c8 = 0;
-  if (0 < param_1->nb_subfr) {
+  if (0 < psDec->nb_subfr) {
     iVar23 = (int)local_c0;
     uVar30 = uVar12;
     do {
-      if (0 < param_1->subfr_length) {
+      if (0 < psDec->subfr_length) {
         piVar20 = (int *)(local_b0 + 8 + (longlong)((int)uVar12 - iVar22) * 4);
         iVar22 = iVar21;
         uVar28 = local_bc;
@@ -447,63 +445,63 @@ LAB_1435283f6:
           iVar22 = iVar22 + 1;
           uVar28 = uVar28 * 0xbb38435 + 0x3619636b;
           *(int *)(local_b0 + uVar30 * 4) =
-               ((int)((ulonglong)((longlong)piVar20[-4] * (longlong)(param_1->sPLC).LTPCoef_Q14[4])
-                     >> 0x10) +
-                (int)((ulonglong)((longlong)piVar20[-3] * (longlong)(param_1->sPLC).LTPCoef_Q14[3])
-                     >> 0x10) +
-                (int)((ulonglong)((longlong)piVar20[-2] * (longlong)(param_1->sPLC).LTPCoef_Q14[2])
-                     >> 0x10) +
-                (int)((ulonglong)((longlong)piVar20[-1] * (longlong)(param_1->sPLC).LTPCoef_Q14[1])
-                     >> 0x10) + 2 +
-               (int)((ulonglong)((longlong)(param_1->sPLC).LTPCoef_Q14[0] * (longlong)*piVar20) >>
+               ((int)((ulonglong)((longlong)piVar20[-4] * (longlong)(psDec->sPLC).LTPCoef_Q14[4]) >>
+                     0x10) +
+                (int)((ulonglong)((longlong)piVar20[-3] * (longlong)(psDec->sPLC).LTPCoef_Q14[3]) >>
+                     0x10) +
+                (int)((ulonglong)((longlong)piVar20[-2] * (longlong)(psDec->sPLC).LTPCoef_Q14[2]) >>
+                     0x10) +
+                (int)((ulonglong)((longlong)piVar20[-1] * (longlong)(psDec->sPLC).LTPCoef_Q14[1]) >>
+                     0x10) + 2 +
+               (int)((ulonglong)((longlong)(psDec->sPLC).LTPCoef_Q14[0] * (longlong)*piVar20) >>
                     0x10)) * 4 +
                (int)((ulonglong)((longlong)local_88[uVar28 >> 0x19] * (longlong)(short)uVar32) >>
                     0x10) * 4;
           uVar30 = uVar30 + 1;
           piVar20 = piVar20 + 1;
-        } while (iVar22 < param_1->subfr_length);
+        } while (iVar22 < psDec->subfr_length);
         local_bc = uVar28;
         uVar15 = local_b8;
       }
-      (param_1->sPLC).LTPCoef_Q14[0] = (short)((param_1->sPLC).LTPCoef_Q14[0] * iVar23 >> 0xf);
-      (param_1->sPLC).LTPCoef_Q14[1] = (short)((param_1->sPLC).LTPCoef_Q14[1] * iVar23 >> 0xf);
-      (param_1->sPLC).LTPCoef_Q14[2] = (short)((param_1->sPLC).LTPCoef_Q14[2] * iVar23 >> 0xf);
-      (param_1->sPLC).LTPCoef_Q14[3] = (short)((param_1->sPLC).LTPCoef_Q14[3] * iVar23 >> 0xf);
-      (param_1->sPLC).LTPCoef_Q14[4] = (short)((param_1->sPLC).LTPCoef_Q14[4] * iVar23 >> 0xf);
-      if ((param_1->indices).signalType != '\0') {
+      (psDec->sPLC).LTPCoef_Q14[0] = (short)((psDec->sPLC).LTPCoef_Q14[0] * iVar23 >> 0xf);
+      (psDec->sPLC).LTPCoef_Q14[1] = (short)((psDec->sPLC).LTPCoef_Q14[1] * iVar23 >> 0xf);
+      (psDec->sPLC).LTPCoef_Q14[2] = (short)((psDec->sPLC).LTPCoef_Q14[2] * iVar23 >> 0xf);
+      (psDec->sPLC).LTPCoef_Q14[3] = (short)((psDec->sPLC).LTPCoef_Q14[3] * iVar23 >> 0xf);
+      (psDec->sPLC).LTPCoef_Q14[4] = (short)((psDec->sPLC).LTPCoef_Q14[4] * iVar23 >> 0xf);
+      if ((psDec->indices).signalType != '\0') {
         uVar32 = (int)(short)uVar32 * (int)(short)uVar15 >> 0xf;
       }
       sVar31 = (short)uVar32;
-      iVar22 = (param_1->sPLC).pitchL_Q8;
+      iVar22 = (psDec->sPLC).pitchL_Q8;
       iVar22 = (int)((ulonglong)((longlong)iVar22 * 0x28f) >> 0x10) + iVar22;
-      (param_1->sPLC).pitchL_Q8 = iVar22;
-      iVar17 = (short)param_1->fs_kHz * 0x1200;
+      (psDec->sPLC).pitchL_Q8 = iVar22;
+      iVar17 = (short)psDec->fs_kHz * 0x1200;
       if (iVar22 < iVar17) {
         iVar17 = iVar22;
       }
       local_c8 = local_c8 + 1;
-      (param_1->sPLC).pitchL_Q8 = iVar17;
+      (psDec->sPLC).pitchL_Q8 = iVar17;
       iVar22 = (iVar17 >> 7) + 1 >> 1;
-    } while (local_c8 < param_1->nb_subfr);
-    iVar23 = param_1->ltp_mem_length;
+    } while (local_c8 < psDec->nb_subfr);
+    iVar23 = psDec->ltp_mem_length;
     local_c4 = iVar22;
   }
-  uVar6 = *(undefined8 *)(param_1->sLPC_Q14_buf + 2);
-  uVar7 = *(undefined8 *)(param_1->sLPC_Q14_buf + 4);
-  uVar8 = *(undefined8 *)(param_1->sLPC_Q14_buf + 6);
+  uVar6 = *(undefined8 *)(psDec->sLPC_Q14_buf + 2);
+  uVar7 = *(undefined8 *)(psDec->sLPC_Q14_buf + 4);
+  uVar8 = *(undefined8 *)(psDec->sLPC_Q14_buf + 6);
   puVar1 = (undefined8 *)(local_b0 + -0x40 + (longlong)iVar23 * 4);
-  *puVar1 = *(undefined8 *)param_1->sLPC_Q14_buf;
+  *puVar1 = *(undefined8 *)psDec->sLPC_Q14_buf;
   puVar1[1] = uVar6;
   puVar1[2] = uVar7;
   puVar1[3] = uVar8;
-  uVar6 = *(undefined8 *)(param_1->sLPC_Q14_buf + 10);
-  uVar7 = *(undefined8 *)(param_1->sLPC_Q14_buf + 0xc);
-  uVar8 = *(undefined8 *)(param_1->sLPC_Q14_buf + 0xe);
-  puVar1[4] = *(undefined8 *)(param_1->sLPC_Q14_buf + 8);
+  uVar6 = *(undefined8 *)(psDec->sLPC_Q14_buf + 10);
+  uVar7 = *(undefined8 *)(psDec->sLPC_Q14_buf + 0xc);
+  uVar8 = *(undefined8 *)(psDec->sLPC_Q14_buf + 0xe);
+  puVar1[4] = *(undefined8 *)(psDec->sLPC_Q14_buf + 8);
   puVar1[5] = uVar6;
   puVar1[6] = uVar7;
   puVar1[7] = uVar8;
-  iVar23 = param_1->frame_length;
+  iVar23 = psDec->frame_length;
   local_a8 = puVar1;
   if (0 < iVar23) {
     piVar20 = (int *)((longlong)puVar1 + 0x1c);
@@ -511,7 +509,7 @@ LAB_1435283f6:
     psVar24 = local_80;
     do {
       iVar22 = 10;
-      iVar23 = param_1->LPC_order;
+      iVar23 = psDec->LPC_order;
       uVar32 = (int)((ulonglong)((longlong)piVar20[-1] * (longlong)local_5e) >> 0x10) +
                (int)((ulonglong)((longlong)piVar20[2] * (longlong)local_64) >> 0x10) +
                (int)((ulonglong)((longlong)piVar20[3] * (longlong)local_66) >> 0x10) +
@@ -596,7 +594,7 @@ LAB_14352880e:
       }
       *psVar24 = sVar9;
       iVar21 = iVar21 + 1;
-      iVar23 = param_1->frame_length;
+      iVar23 = psDec->frame_length;
       psVar24 = psVar24 + 1;
       piVar20 = piVar20 + 1;
       iVar22 = local_c4;
@@ -606,20 +604,20 @@ LAB_14352880e:
   uVar6 = puVar2[1];
   uVar7 = puVar2[2];
   uVar8 = puVar2[3];
-  *(undefined8 *)param_1->sLPC_Q14_buf = *puVar2;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 2) = uVar6;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 4) = uVar7;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 6) = uVar8;
+  *(undefined8 *)psDec->sLPC_Q14_buf = *puVar2;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 2) = uVar6;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 4) = uVar7;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 6) = uVar8;
   puVar1 = (undefined8 *)((longlong)puVar1 + (longlong)iVar23 * 4 + 0x20);
   uVar6 = puVar1[1];
   uVar7 = puVar1[2];
   uVar8 = puVar1[3];
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 8) = *puVar1;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 10) = uVar6;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 0xc) = uVar7;
-  *(undefined8 *)(param_1->sLPC_Q14_buf + 0xe) = uVar8;
-  (param_1->sPLC).rand_seed = local_bc;
-  (param_1->sPLC).randScale_Q14 = sVar31;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 8) = *puVar1;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 10) = uVar6;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 0xc) = uVar7;
+  *(undefined8 *)(psDec->sLPC_Q14_buf + 0xe) = uVar8;
+  (psDec->sPLC).rand_seed = local_bc;
+  (psDec->sPLC).randScale_Q14 = sVar31;
   local_78->pitchL[0] = iVar22;
   local_78->pitchL[1] = iVar22;
   local_78->pitchL[2] = iVar22;
@@ -631,7 +629,7 @@ LAB_14352880e:
 
 // 143528B20  silk_PLC_glue_frames  (<external>/trees/iw8/code_source/external/opus/1.3/silk/plc.c:397)
 
-void __cdecl silk_PLC_glue_frames(silk_decoder_state *param_1,short *param_2,int param_3)
+void __cdecl silk_PLC_glue_frames(silk_decoder_state *psDec,short *frame,int length)
 
 {
   int *piVar1;
@@ -646,23 +644,22 @@ void __cdecl silk_PLC_glue_frames(silk_decoder_state *param_1,short *param_2,int
   int local_res8 [2];
   int local_res20 [2];
   
-  if (param_1->lossCnt != 0) {
-    silk_sum_sqr_shift(&(param_1->sPLC).conc_energy,&(param_1->sPLC).conc_energy_shift,param_2,
-                       param_3);
-    (param_1->sPLC).last_frame_lost = 1;
+  if (psDec->lossCnt != 0) {
+    silk_sum_sqr_shift(&(psDec->sPLC).conc_energy,&(psDec->sPLC).conc_energy_shift,frame,length);
+    (psDec->sPLC).last_frame_lost = 1;
     return;
   }
-  if ((param_1->sPLC).last_frame_lost != 0) {
-    silk_sum_sqr_shift(local_res8,local_res20,param_2,param_3);
-    iVar4 = (param_1->sPLC).conc_energy_shift;
+  if ((psDec->sPLC).last_frame_lost != 0) {
+    silk_sum_sqr_shift(local_res8,local_res20,frame,length);
+    iVar4 = (psDec->sPLC).conc_energy_shift;
     if (iVar4 < local_res20[0]) {
-      piVar1 = &(param_1->sPLC).conc_energy;
+      piVar1 = &(psDec->sPLC).conc_energy;
       *piVar1 = *piVar1 >> ((char)local_res20[0] - (char)iVar4 & 0x1fU);
     }
     else if (local_res20[0] < iVar4) {
       local_res8[0] = local_res8[0] >> ((char)iVar4 - (char)local_res20[0] & 0x1fU);
     }
-    uVar3 = (param_1->sPLC).conc_energy;
+    uVar3 = (psDec->sPLC).conc_energy;
     if ((int)uVar3 < local_res8[0]) {
       if (uVar3 == 0) {
         iVar4 = 0x20;
@@ -677,7 +674,7 @@ void __cdecl silk_PLC_glue_frames(silk_decoder_state *param_1,short *param_2,int
       }
       iVar9 = uVar3 << ((byte)(iVar4 + -1) & 0x1f);
       iVar6 = 0x18 - (iVar4 + -1);
-      (param_1->sPLC).conc_energy = iVar9;
+      (psDec->sPLC).conc_energy = iVar9;
       iVar4 = 0;
       if (0 < iVar6) {
         iVar4 = iVar6;
@@ -717,19 +714,19 @@ void __cdecl silk_PLC_glue_frames(silk_decoder_state *param_1,short *param_2,int
         iVar4 = (int)((ulonglong)(uVar3 & 0x7f) * (longlong)iVar4 * 0xd5 >> 0x10) + iVar4;
       }
       uVar3 = iVar4 * 0x10;
-      if (0 < param_3) {
+      if (0 < length) {
         lVar7 = 0;
         do {
           uVar5 = (ulonglong)uVar3;
-          uVar3 = uVar3 + ((iVar4 * -0x10 + 0x10000) / param_3) * 4;
-          param_2[lVar7] = (short)((longlong)param_2[lVar7] * uVar5 >> 0x10);
+          uVar3 = uVar3 + ((iVar4 * -0x10 + 0x10000) / length) * 4;
+          frame[lVar7] = (short)((longlong)frame[lVar7] * uVar5 >> 0x10);
           if (0x10000 < (int)uVar3) break;
           lVar7 = lVar7 + 1;
-        } while (lVar7 < param_3);
+        } while (lVar7 < length);
       }
     }
   }
-  (param_1->sPLC).last_frame_lost = 0;
+  (psDec->sPLC).last_frame_lost = 0;
   return;
 }
 

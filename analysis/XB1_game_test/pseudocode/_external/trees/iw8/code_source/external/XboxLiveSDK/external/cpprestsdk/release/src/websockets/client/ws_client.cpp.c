@@ -227,7 +227,7 @@ web::websockets::client::details::websocket_client_task_impl::set_handler
 
 void __thiscall
 <lambda_3b527d690076046591697d041faa34ca>::operator()
-          (<lambda_3b527d690076046591697d041faa34ca> *this,websocket_incoming_message *param_1)
+          (<lambda_3b527d690076046591697d041faa34ca> *this,websocket_incoming_message *msg)
 
 {
   undefined1 *puVar1;
@@ -283,19 +283,19 @@ void __thiscall
     *puVar5 = Concurrency::streams::streambuf<char>::vftable;
     puVar5[1] = 0;
     puVar5[2] = 0;
-    lVar9 = *(longlong *)&(param_1->m_body).field_0x10;
+    lVar9 = *(longlong *)&(msg->m_body).field_0x10;
     if (lVar9 != 0) {
       LOCK();
       piVar2 = (int *)(lVar9 + 8);
       *piVar2 = *piVar2 + 1;
       UNLOCK();
     }
-    puVar5[1] = *(undefined8 *)&(param_1->m_body).field_0x8;
-    puVar5[2] = *(undefined8 *)&(param_1->m_body).field_0x10;
+    puVar5[1] = *(undefined8 *)&(msg->m_body).field_0x8;
+    puVar5[2] = *(undefined8 *)&(msg->m_body).field_0x10;
     *puVar5 = Concurrency::streams::
               container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
               ::vftable;
-    *(websocket_message_type *)(puVar5 + 3) = param_1->m_msg_type;
+    *(websocket_message_type *)(puVar5 + 3) = msg->m_msg_type;
     puVar1 = &(pwVar4->m_receive_msg_queue).c.field_0x20;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
     iVar7 = _Mtx_unlock(pmVar10);
@@ -352,20 +352,20 @@ void __thiscall
     if (iVar7 != 0) {
       std::_Throw_C_error(iVar7);
     }
-    lVar9 = *(longlong *)&(param_1->m_body).field_0x10;
+    lVar9 = *(longlong *)&(msg->m_body).field_0x10;
     uStack_30 = 0;
     if (lVar9 != 0) {
       LOCK();
       piVar2 = (int *)(lVar9 + 8);
       *piVar2 = *piVar2 + 1;
       UNLOCK();
-      uStack_30 = *(undefined8 *)&(param_1->m_body).field_0x10;
+      uStack_30 = *(undefined8 *)&(msg->m_body).field_0x10;
     }
-    local_38 = *(undefined8 *)&(param_1->m_body).field_0x8;
+    local_38 = *(undefined8 *)&(msg->m_body).field_0x8;
     local_40 = Concurrency::streams::
                container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
                ::vftable;
-    local_28 = param_1->m_msg_type;
+    local_28 = msg->m_msg_type;
     Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>::set
               ((task_completion_event<web::websockets::client::websocket_incoming_message> *)
                local_50,(websocket_incoming_message *)&local_40);
@@ -397,23 +397,23 @@ void __thiscall
 
 void __thiscall
 web::websockets::client::details::websocket_client_task_impl::close_pending_tasks_with_error
-          (websocket_client_task_impl *this,websocket_exception *param_1)
+          (websocket_client_task_impl *this,websocket_exception *exc)
 
 {
   int *piVar1;
   longlong *plVar2;
-  ulonglong uVar3;
-  undefined1 *puVar4;
-  longlong *plVar5;
-  ulonglong uVar6;
-  int iVar7;
-  longlong lVar8;
-  void *pvVar9;
+  ulonglong size;
+  undefined1 *puVar3;
+  longlong *plVar4;
+  ulonglong uVar5;
+  int iVar6;
+  longlong lVar7;
+  void *pvVar8;
   void *_Dst;
-  ulonglong uVar10;
-  ulonglong uVar11;
-  longlong *plVar12;
-  undefined8 *puVar13;
+  ulonglong size_00;
+  ulonglong uVar9;
+  longlong *plVar10;
+  undefined8 *puVar11;
   undefined1 local_b8 [16];
   undefined1 local_a8 [56];
   ulonglong local_70;
@@ -423,120 +423,120 @@ web::websockets::client::details::websocket_client_task_impl::close_pending_task
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  iVar7 = _Mtx_lock(&this->m_receive_queue_lock);
-  if (iVar7 != 0) {
-    std::_Throw_C_error(iVar7);
+  iVar6 = _Mtx_lock(&this->m_receive_queue_lock);
+  if (iVar6 != 0) {
+    std::_Throw_C_error(iVar6);
   }
   this->m_client_closed = true;
-  lVar8 = *(longlong *)&(this->m_receive_task_queue).c.field_0x20;
+  lVar7 = *(longlong *)&(this->m_receive_task_queue).c.field_0x20;
   do {
-    if (lVar8 == 0) {
-      iVar7 = _Mtx_unlock(&this->m_receive_queue_lock);
-      if (iVar7 != 0) {
-        std::_Throw_C_error(iVar7);
+    if (lVar7 == 0) {
+      iVar6 = _Mtx_unlock(&this->m_receive_queue_lock);
+      if (iVar6 != 0) {
+        std::_Throw_C_error(iVar6);
       }
       return;
     }
-    lVar8 = 0;
-    plVar12 = *(longlong **)&(this->m_receive_task_queue).c;
-    if (plVar12 != (longlong *)0x0) {
-      lVar8 = *plVar12;
+    lVar7 = 0;
+    plVar10 = *(longlong **)&(this->m_receive_task_queue).c;
+    if (plVar10 != (longlong *)0x0) {
+      lVar7 = *plVar10;
     }
-    puVar13 = *(undefined8 **)
-               (*(longlong *)(lVar8 + 8) +
-               (*(longlong *)(lVar8 + 0x10) - 1U &
+    puVar11 = *(undefined8 **)
+               (*(longlong *)(lVar7 + 8) +
+               (*(longlong *)(lVar7 + 0x10) - 1U &
                *(ulonglong *)&(this->m_receive_task_queue).c.field_0x18) * 8);
-    plVar12 = (longlong *)0x0;
-    if (puVar13[1] != 0) {
+    plVar10 = (longlong *)0x0;
+    if (puVar11[1] != 0) {
       LOCK();
-      piVar1 = (int *)(puVar13[1] + 8);
+      piVar1 = (int *)(puVar11[1] + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar12 = (longlong *)puVar13[1];
+      plVar10 = (longlong *)puVar11[1];
     }
-    local_50._0_8_ = *puVar13;
-    plVar5 = *(longlong **)
+    local_50._0_8_ = *puVar11;
+    plVar4 = *(longlong **)
               (*(longlong *)
                 (*(longlong *)&(this->m_receive_task_queue).c.field_0x8 +
                 (*(longlong *)&(this->m_receive_task_queue).c.field_0x10 - 1U &
                 *(ulonglong *)&(this->m_receive_task_queue).c.field_0x18) * 8) + 8);
-    local_50._8_8_ = plVar12;
-    if (plVar5 != (longlong *)0x0) {
+    local_50._8_8_ = plVar10;
+    if (plVar4 != (longlong *)0x0) {
       LOCK();
-      plVar2 = plVar5 + 1;
-      lVar8 = *plVar2;
+      plVar2 = plVar4 + 1;
+      lVar7 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
-      if ((int)lVar8 == 1) {
-        (**(code **)*plVar5)(plVar5);
+      if ((int)lVar7 == 1) {
+        (**(code **)*plVar4)(plVar4);
         LOCK();
-        piVar1 = (int *)((longlong)plVar5 + 0xc);
-        iVar7 = *piVar1;
+        piVar1 = (int *)((longlong)plVar4 + 0xc);
+        iVar6 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
-        if (iVar7 == 1) {
-          (**(code **)(*plVar5 + 8))(plVar5);
+        if (iVar6 == 1) {
+          (**(code **)(*plVar4 + 8))(plVar4);
         }
       }
     }
-    puVar4 = &(this->m_receive_task_queue).c.field_0x20;
-    *(longlong *)puVar4 = *(longlong *)puVar4 + -1;
-    if (*(longlong *)puVar4 == 0) {
+    puVar3 = &(this->m_receive_task_queue).c.field_0x20;
+    *(longlong *)puVar3 = *(longlong *)puVar3 + -1;
+    if (*(longlong *)puVar3 == 0) {
       *(undefined8 *)&(this->m_receive_task_queue).c.field_0x18 = 0;
     }
     else {
-      puVar4 = &(this->m_receive_task_queue).c.field_0x18;
-      *(longlong *)puVar4 = *(longlong *)puVar4 + 1;
+      puVar3 = &(this->m_receive_task_queue).c.field_0x18;
+      *(longlong *)puVar3 = *(longlong *)puVar3 + 1;
     }
     local_a8._0_8_ = std::exception::vftable;
     local_a8._8_8_ = 0;
     local_a8._16_8_ = 0;
-    __std_exception_copy(&param_1->_padding_,local_a8 + 8);
+    __std_exception_copy(&exc->_padding_,local_a8 + 8);
     local_a8._0_8_ = websocket_exception::vftable;
-    local_a8._24_8_ = (param_1->m_errorCode)._Mycat;
-    local_a8._32_8_ = *(undefined8 *)&param_1->m_msg;
+    local_a8._24_8_ = (exc->m_errorCode)._Mycat;
+    local_a8._32_8_ = *(undefined8 *)&exc->m_msg;
     local_70 = 0;
     local_68 = 0;
-    uVar6 = *(ulonglong *)&(param_1->m_msg).field_0x18;
-    puVar13 = (undefined8 *)&(param_1->m_msg).field_0x8;
-    if (0xf < (ulonglong)param_1[1]._padding_) {
-      puVar13 = *(undefined8 **)&(param_1->m_msg).field_0x8;
+    uVar5 = *(ulonglong *)&(exc->m_msg).field_0x18;
+    puVar11 = (undefined8 *)&(exc->m_msg).field_0x8;
+    if (0xf < (ulonglong)exc[1]._padding_) {
+      puVar11 = *(undefined8 **)&(exc->m_msg).field_0x8;
     }
-    if (uVar6 < 0x10) {
-      local_a8._40_8_ = *puVar13;
-      local_a8._48_8_ = puVar13[1];
+    if (uVar5 < 0x10) {
+      local_a8._40_8_ = *puVar11;
+      local_a8._48_8_ = puVar11[1];
       local_68 = 0xf;
     }
     else {
-      uVar11 = uVar6 | 0xf;
-      if (0x7fffffffffffffff < uVar11) {
-        uVar11 = 0x7fffffffffffffff;
+      uVar9 = uVar5 | 0xf;
+      if (0x7fffffffffffffff < uVar9) {
+        uVar9 = 0x7fffffffffffffff;
       }
-      uVar3 = uVar11 + 1;
-      if (uVar3 < 0x1000) {
+      size = uVar9 + 1;
+      if (size < 0x1000) {
         _Dst = (void *)0x0;
-        if (uVar3 != 0) {
-          _Dst = ::operator_new(uVar3);
+        if (size != 0) {
+          _Dst = ::operator_new(size);
         }
       }
       else {
-        uVar10 = uVar11 + 0x28;
-        if (uVar10 <= uVar3) {
-          uVar10 = 0xffffffffffffffff;
+        size_00 = uVar9 + 0x28;
+        if (size_00 <= size) {
+          size_00 = 0xffffffffffffffff;
         }
-        pvVar9 = ::operator_new(uVar10);
-        if (pvVar9 == (void *)0x0) {
+        pvVar8 = ::operator_new(size_00);
+        if (pvVar8 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
-        _Dst = (void *)((longlong)pvVar9 + 0x27U & 0xffffffffffffffe0);
-        *(void **)((longlong)_Dst - 8) = pvVar9;
+        _Dst = (void *)((longlong)pvVar8 + 0x27U & 0xffffffffffffffe0);
+        *(void **)((longlong)_Dst - 8) = pvVar8;
       }
       local_a8._40_8_ = _Dst;
-      memcpy(_Dst,puVar13,uVar6 + 1);
-      local_68 = uVar11;
+      memcpy(_Dst,puVar11,uVar5 + 1);
+      local_68 = uVar9;
     }
-    local_70 = uVar6;
+    local_70 = uVar5;
     __ExceptionPtrCreate(local_b8);
     __ExceptionPtrCopyException
               (local_b8,local_a8,&_TI2_AVwebsocket_exception_client_websockets_web__);
@@ -546,25 +546,25 @@ web::websockets::client::details::websocket_client_task_impl::close_pending_task
     Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>::
     set_exception((task_completion_event<web::websockets::client::websocket_incoming_message> *)
                   local_50,&local_60);
-    if (plVar12 != (longlong *)0x0) {
+    if (plVar10 != (longlong *)0x0) {
       LOCK();
-      plVar5 = plVar12 + 1;
-      lVar8 = *plVar5;
-      *(int *)plVar5 = (int)*plVar5 + -1;
+      plVar4 = plVar10 + 1;
+      lVar7 = *plVar4;
+      *(int *)plVar4 = (int)*plVar4 + -1;
       UNLOCK();
-      if ((int)lVar8 == 1) {
-        (**(code **)*plVar12)(plVar12);
+      if ((int)lVar7 == 1) {
+        (**(code **)*plVar10)(plVar10);
         LOCK();
-        piVar1 = (int *)((longlong)plVar12 + 0xc);
-        iVar7 = *piVar1;
+        piVar1 = (int *)((longlong)plVar10 + 0xc);
+        iVar6 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
-        if (iVar7 == 1) {
-          (**(code **)(*plVar12 + 8))(plVar12);
+        if (iVar6 == 1) {
+          (**(code **)(*plVar10 + 8))(plVar10);
         }
       }
     }
-    lVar8 = *(longlong *)&(this->m_receive_task_queue).c.field_0x20;
+    lVar7 = *(longlong *)&(this->m_receive_task_queue).c.field_0x20;
   } while( true );
 }
 
@@ -933,14 +933,14 @@ _ResultHolder<web::websockets::client::websocket_incoming_message>
   undefined8 uVar3;
   basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
   *pbVar4;
-  basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-  *pbVar5;
+  basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_> *_Px
+  ;
   integral_constant<bool,0> local_res8;
   undefined1 local_20 [24];
   
   pbVar4 = ::operator_new(0x58);
-  pbVar5 = (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
-            *)0x0;
+  _Px = (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
+         *)0x0;
   if (pbVar4 != (basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
                  *)0x0) {
     pbVar4->_padding_ = 0;
@@ -957,7 +957,7 @@ _ResultHolder<web::websockets::client::websocket_incoming_message>
     *(undefined8 *)&(pbVar4->m_data).field_0x18 = 0xf;
     *(undefined1 *)&pbVar4->m_data = 0;
     pbVar4->m_current_position = 0;
-    pbVar5 = pbVar4;
+    _Px = pbVar4;
   }
   local_20._0_16_ = (undefined1  [16])0x0;
   local_res8 = SUB81(pbVar4,0);
@@ -966,7 +966,7 @@ _ResultHolder<web::websockets::client::websocket_incoming_message>
   ::
   _Setp<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
             ((shared_ptr<Concurrency::streams::details::basic_container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>_>
-              *)local_20,pbVar5,local_res8);
+              *)local_20,_Px,local_res8);
   *(undefined ***)&(this->_Result).m_body = streams::streambuf<char>::vftable;
   *(undefined8 *)&(this->_Result).m_body.field_0x8 = 0;
   *(undefined8 *)&(this->_Result).m_body.field_0x10 = 0;
@@ -1060,7 +1060,7 @@ queue<Concurrency::task_completion_event<web::websockets::client::websocket_inco
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>,<lambda_4f2be027e4b5fe524fd8de894116feac>_const_&>
-                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *param_1)
+                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1077,7 +1077,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1091,7 +1091,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>,<lambda_4f2be027e4b5fe524fd8de894116feac>_>
-                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *param_1)
+                    (<lambda_4f2be027e4b5fe524fd8de894116feac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1108,7 +1108,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1122,7 +1122,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_const_&>
-          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *param_1)
+          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1137,7 +1137,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
        (longlong)
        _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1151,7 +1151,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
 _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>,<lambda_5a4667110779bd1ae2b44e6997b1a865>_>
-          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *param_1)
+          (<lambda_5a4667110779bd1ae2b44e6997b1a865>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1166,7 +1166,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
        (longlong)
        _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1180,7 +1180,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,u
 _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_const_&>
-          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *param_1)
+          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1197,7 +1197,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
        _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
        vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1211,7 +1211,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
 _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> * __cdecl
 std::
 _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>,<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_>
-          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *param_1)
+          (<lambda_8558535bcfb0a01ad3a8b60ebd831bac>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1228,7 +1228,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
        _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
        vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1242,7 +1242,7 @@ _Global_new<std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,u
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>,<lambda_99255b27bf82c0a64b5c4788ebe21be2>_const_&>
-                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *param_1)
+                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1259,7 +1259,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1273,7 +1273,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>,<lambda_99255b27bf82c0a64b5c4788ebe21be2>_>
-                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *param_1)
+                    (<lambda_99255b27bf82c0a64b5c4788ebe21be2>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1290,7 +1290,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
        _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1304,7 +1304,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_const_&>
-                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *param_1)
+                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1321,7 +1321,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1335,7 +1335,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>,<lambda_b9b32c14a665f9984e55ee2972daec15>_>
-                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *param_1)
+                    (<lambda_b9b32c14a665f9984e55ee2972daec15>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1352,7 +1352,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1366,7 +1366,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>,<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_const_&>
-                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *param_1)
+                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1383,7 +1383,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1397,7 +1397,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>,<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_>
-                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *param_1)
+                    (<lambda_dfadb08385c0ecb100cd522a7df6a8ea>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1414,7 +1414,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1428,7 +1428,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_const_&>
-                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *param_1)
+                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1445,7 +1445,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1459,7 +1459,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 * __cdecl std::
           _Global_new<std::_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>,<lambda_f29621112cb61d54fa7d920aa1c0b80f>_>
-                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *param_1)
+                    (<lambda_f29621112cb61d54fa7d920aa1c0b80f>_conflict *<_Args_0>)
 
 {
   undefined8 *puVar1;
@@ -1476,7 +1476,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
        _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
        ::vftable;
   *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = 0;
-  puVar1 = *(undefined8 **)(param_1 + 0x38);
+  puVar1 = *(undefined8 **)(<_Args_0> + 0x38);
   if (puVar1 != (undefined8 *)0x0) {
     uVar3 = (**(code **)*puVar1)(puVar1,&p_Var2->_Callee,in_R8,in_R9,uVar3);
     *(undefined8 *)&(p_Var2->_Callee)._Func.field_0x38 = uVar3;
@@ -1672,7 +1672,7 @@ void `std::
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1698,14 +1698,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -1764,7 +1764,7 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 void __thiscall
 Concurrency::details::_ResultHolder<web::websockets::client::websocket_incoming_message>::Set
           (_ResultHolder<web::websockets::client::websocket_incoming_message> *this,
-          websocket_incoming_message *param_1)
+          websocket_incoming_message *_type)
 
 {
   int *piVar1;
@@ -1775,16 +1775,16 @@ Concurrency::details::_ResultHolder<web::websockets::client::websocket_incoming_
   websocket_message_type wVar6;
   undefined8 uVar7;
   
-  lVar4 = *(longlong *)&(param_1->m_body).field_0x10;
+  lVar4 = *(longlong *)&(_type->m_body).field_0x10;
   uVar7 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar7 = *(undefined8 *)&(param_1->m_body).field_0x10;
+    uVar7 = *(undefined8 *)&(_type->m_body).field_0x10;
   }
-  *(undefined8 *)&(this->_Result).m_body.field_0x8 = *(undefined8 *)&(param_1->m_body).field_0x8;
+  *(undefined8 *)&(this->_Result).m_body.field_0x8 = *(undefined8 *)&(_type->m_body).field_0x8;
   plVar5 = *(longlong **)&(this->_Result).m_body.field_0x10;
   *(undefined8 *)&(this->_Result).m_body.field_0x10 = uVar7;
   if (plVar5 != (longlong *)0x0) {
@@ -1803,15 +1803,15 @@ Concurrency::details::_ResultHolder<web::websockets::client::websocket_incoming_
       if (iVar3 == 1) {
         (**(code **)(*plVar5 + 8))(plVar5);
       }
-      wVar6 = param_1->m_msg_type;
+      wVar6 = _type->m_msg_type;
     }
     else {
-      wVar6 = param_1->m_msg_type;
+      wVar6 = _type->m_msg_type;
     }
     (this->_Result).m_msg_type = wVar6;
     return;
   }
-  (this->_Result).m_msg_type = param_1->m_msg_type;
+  (this->_Result).m_msg_type = _type->m_msg_type;
   return;
 }
 
@@ -1828,8 +1828,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client:
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
         **)this !=
@@ -1843,17 +1843,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client:
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1872,9 +1872,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client:
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -1890,22 +1890,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<web::websoc
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -1915,11 +1915,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<web::websoc
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_143a66c65;
     }
@@ -1936,56 +1936,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<web::websoc
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_143a66c65:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
               (psVar10,psVar10,
@@ -1993,28 +1993,28 @@ LAB_143a66c65:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
@@ -2030,23 +2030,23 @@ LAB_143a66c65:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -2087,25 +2087,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -2116,9 +2116,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>,Concurrency::details::_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>_>
-           *param_1,
-          _Task_completion_event_impl<web::websockets::client::websocket_incoming_message> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,
+          _Task_completion_event_impl<web::websockets::client::websocket_incoming_message>
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2131,8 +2131,8 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>,Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
           (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-           *param_1,_Task_impl<web::websockets::client::websocket_incoming_message> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,_Task_impl<web::websockets::client::websocket_incoming_message> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2145,8 +2145,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>,Concurrency::details::_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>_>
-           *param_1,
-          _Task_completion_event_impl<web::websockets::client::websocket_incoming_message> *param_2)
+           *_This,_Task_completion_event_impl<web::websockets::client::websocket_incoming_message>
+                  *_Ptr)
 
 {
   return;
@@ -2159,7 +2159,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>,Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
           (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-           *param_1,_Task_impl<web::websockets::client::websocket_incoming_message> *param_2)
+           *_This,_Task_impl<web::websockets::client::websocket_incoming_message> *_Ptr)
 
 {
   return;
@@ -2172,10 +2172,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -2184,8 +2184,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<w
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -2215,14 +2215,14 @@ _Func_base<void,web::websockets::client::websocket_incoming_message_const_&> * _
 std::
 _Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Copy(_Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const&___ptr64>
        ::vftable;
-  *(websocket_client_task_impl **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(websocket_client_task_impl **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2232,7 +2232,7 @@ _Func_base<unsigned_char,Concurrency::task<int>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
@@ -2249,7 +2249,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_base<unsigned_char,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Copy
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *p_Var1;
@@ -2265,7 +2265,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 _Func_base<unsigned_char,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Copy(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char> *p_Var1
@@ -2281,13 +2281,13 @@ _Copy(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<web::websockets::client::websocket_incoming_message> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<web::websockets::client::websocket_incoming_message> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -2297,7 +2297,7 @@ _Func_base<Concurrency::task<void>,unsigned_char> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Copy(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
@@ -2315,7 +2315,7 @@ _Func_base<unsigned_char,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
@@ -2333,7 +2333,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
@@ -2351,7 +2351,7 @@ _Func_base<unsigned_char,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
@@ -2369,14 +2369,14 @@ _Func_base<void,web::websockets::client::websocket_close_status,std::basic_strin
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Copy(void *this,void *param_1)
+::_Copy(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const&___ptr64,std::error_code_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -2386,14 +2386,14 @@ _Func_base<void,web::websockets::client::websocket_incoming_message_const_&> * _
 std::
 _Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Move(_Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const&___ptr64>
        ::vftable;
-  *(websocket_client_task_impl **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(websocket_client_task_impl **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2403,7 +2403,7 @@ _Func_base<unsigned_char,Concurrency::task<int>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Move(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2411,14 +2411,14 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2427,7 +2427,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 _Func_base<unsigned_char,bool> * __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Move
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          void *param_1)
+          void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2435,14 +2435,14 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2451,7 +2451,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 _Func_base<unsigned_char,unsigned_char> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2459,14 +2459,14 @@ _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2474,13 +2474,13 @@ _Move(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_cha
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<web::websockets::client::websocket_incoming_message> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<web::websockets::client::websocket_incoming_message> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -2490,7 +2490,7 @@ _Func_base<Concurrency::task<void>,unsigned_char> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Move(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2498,14 +2498,14 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2515,7 +2515,7 @@ _Func_base<unsigned_char,Concurrency::task<unsigned___int64>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Move(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2523,14 +2523,14 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2540,7 +2540,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Move(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2548,14 +2548,14 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2565,7 +2565,7 @@ _Func_base<unsigned_char,Concurrency::task<bool>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Move(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2573,14 +2573,14 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = vftable;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = vftable;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2590,14 +2590,14 @@ _Func_base<void,web::websockets::client::websocket_close_status,std::basic_strin
 * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Move(void *this,void *param_1)
+::_Move(void *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const&___ptr64,std::error_code_const&___ptr64>
        ::vftable;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)((longlong)this + 8);
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)((longlong)this + 8);
+  return _Where;
 }
 
 
@@ -2855,10 +2855,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2872,7 +2872,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2886,7 +2886,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -2898,7 +2898,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Delete_this
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2912,7 +2912,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -2924,7 +2924,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2938,7 +2938,7 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsig
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -2949,10 +2949,10 @@ _Delete_this(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsig
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_88fb7231d4c42094fd250a7094cbb6a1>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2966,7 +2966,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<void>,unsigned_char>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2980,7 +2980,7 @@ _Func_impl_no_alloc<<lambda_99255b27bf82c0a64b5c4788ebe21be2>,Concurrency::task<
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -2993,7 +2993,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -3007,7 +3007,7 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -3020,7 +3020,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -3034,7 +3034,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -3047,7 +3047,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -3061,7 +3061,7 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -3073,10 +3073,10 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Delete_this(void *this,bool param_1)
+::_Delete_this(void *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -3254,47 +3254,47 @@ void __thiscall
 std::
 deque<Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>,std::allocator<Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>_>_>
 ::_Growmap(deque<Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>,std::allocator<Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>_>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
   ulonglong uVar1;
   void *pvVar2;
   ulonglong uVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
-  size_t sVar7;
-  size_t sVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong uVar4;
+  ulong64 size;
+  size_t sVar5;
+  size_t sVar6;
+  ulonglong uVar7;
   void *_Dst;
   
-  uVar5 = *(ulonglong *)&this->field_0x10;
+  uVar4 = *(ulonglong *)&this->field_0x10;
   uVar3 = 1;
-  if (uVar5 != 0) {
-    uVar3 = uVar5;
+  if (uVar4 != 0) {
+    uVar3 = uVar4;
   }
-  for (; (uVar9 = uVar3 - uVar5, uVar9 < param_1 || (uVar3 < 8)); uVar3 = uVar3 * 2) {
+  for (; (uVar7 = uVar3 - uVar4, uVar7 < _Count || (uVar3 < 8)); uVar3 = uVar3 * 2) {
     if (0xfffffffffffffff - uVar3 < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlen(this);
     }
   }
-  uVar5 = uVar3 * 8;
+  uVar4 = uVar3 * 8;
   uVar1 = *(ulonglong *)&this->field_0x18;
   if (uVar3 < 0x2000000000000000) {
-    if (0xfff < uVar5) goto LAB_143a6a243;
-    if (uVar5 == 0) {
+    if (0xfff < uVar4) goto LAB_143a6a243;
+    if (uVar4 == 0) {
       _Dst = (void *)0x0;
     }
     else {
-      _Dst = ::operator_new(uVar5);
+      _Dst = ::operator_new(uVar4);
     }
   }
   else {
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
 LAB_143a6a243:
-    uVar3 = uVar5 + 0x27;
-    if (uVar3 <= uVar5) {
+    uVar3 = uVar4 + 0x27;
+    if (uVar3 <= uVar4) {
       uVar3 = 0xffffffffffffffff;
     }
     pvVar2 = ::operator_new(uVar3);
@@ -3302,43 +3302,43 @@ LAB_143a6a243:
     _Dst = (void *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
     *(void **)((longlong)_Dst - 8) = pvVar2;
   }
-  sVar8 = uVar1 * 8;
-  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar8);
-  sVar7 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
-  memmove((void *)(sVar8 + (longlong)_Dst),pvVar2,sVar7);
-  pvVar2 = (void *)(sVar7 + (longlong)(sVar8 + (longlong)_Dst));
-  if (uVar9 < uVar1) {
-    sVar7 = uVar9 * 8;
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar7);
-    pvVar2 = (void *)(sVar7 + *(longlong *)&this->field_0x8);
-    sVar8 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar8;
-    memmove(_Dst,pvVar2,sVar8);
-    pvVar2 = (void *)(sVar8 + (longlong)_Dst);
+  sVar6 = uVar1 * 8;
+  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar6);
+  sVar5 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
+  memmove((void *)(sVar6 + (longlong)_Dst),pvVar2,sVar5);
+  pvVar2 = (void *)(sVar5 + (longlong)(sVar6 + (longlong)_Dst));
+  if (uVar7 < uVar1) {
+    sVar5 = uVar7 * 8;
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar5);
+    pvVar2 = (void *)(sVar5 + *(longlong *)&this->field_0x8);
+    sVar6 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar6;
+    memmove(_Dst,pvVar2,sVar6);
+    pvVar2 = (void *)(sVar6 + (longlong)_Dst);
   }
   else {
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar8);
-    memset((void *)(sVar8 + (longlong)pvVar2),0,(uVar9 - uVar1) * 8);
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar6);
+    memset((void *)(sVar6 + (longlong)pvVar2),0,(uVar7 - uVar1) * 8);
     pvVar2 = _Dst;
-    sVar7 = sVar8;
+    sVar5 = sVar6;
   }
-  memset(pvVar2,0,sVar7);
+  memset(pvVar2,0,sVar5);
   pvVar2 = *(void **)&this->field_0x8;
   if (pvVar2 != (void *)0x0) {
-    uVar6 = *(longlong *)&this->field_0x10 * 8;
-    pvVar4 = pvVar2;
-    if (0xfff < uVar6) {
-      pvVar4 = *(void **)((longlong)pvVar2 + -8);
-      uVar6 = uVar6 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+    size = *(longlong *)&this->field_0x10 * 8;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
 LAB_143a6a385:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar6);
+    ::operator_delete(ptr,size);
   }
   *(void **)&this->field_0x8 = _Dst;
-  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar9;
+  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar7;
   return;
 }
 
@@ -3349,47 +3349,47 @@ void __thiscall
 std::
 deque<web::websockets::client::websocket_incoming_message,std::allocator<web::websockets::client::websocket_incoming_message>_>
 ::_Growmap(deque<web::websockets::client::websocket_incoming_message,std::allocator<web::websockets::client::websocket_incoming_message>_>
-           *this,ulong64 param_1)
+           *this,ulong64 _Count)
 
 {
   ulonglong uVar1;
   void *pvVar2;
   ulonglong uVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
-  size_t sVar7;
-  size_t sVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong uVar4;
+  ulong64 size;
+  size_t sVar5;
+  size_t sVar6;
+  ulonglong uVar7;
   void *_Dst;
   
-  uVar5 = *(ulonglong *)&this->field_0x10;
+  uVar4 = *(ulonglong *)&this->field_0x10;
   uVar3 = 1;
-  if (uVar5 != 0) {
-    uVar3 = uVar5;
+  if (uVar4 != 0) {
+    uVar3 = uVar4;
   }
-  for (; (uVar9 = uVar3 - uVar5, uVar9 < param_1 || (uVar3 < 8)); uVar3 = uVar3 * 2) {
+  for (; (uVar7 = uVar3 - uVar4, uVar7 < _Count || (uVar3 < 8)); uVar3 = uVar3 * 2) {
     if (0x7ffffffffffffff - uVar3 < uVar3) {
                     /* WARNING: Subroutine does not return */
       _Xlen(this);
     }
   }
-  uVar5 = uVar3 * 8;
+  uVar4 = uVar3 * 8;
   uVar1 = *(ulonglong *)&this->field_0x18;
   if (uVar3 < 0x2000000000000000) {
-    if (0xfff < uVar5) goto LAB_143a6a493;
-    if (uVar5 == 0) {
+    if (0xfff < uVar4) goto LAB_143a6a493;
+    if (uVar4 == 0) {
       _Dst = (void *)0x0;
     }
     else {
-      _Dst = ::operator_new(uVar5);
+      _Dst = ::operator_new(uVar4);
     }
   }
   else {
-    uVar5 = 0xffffffffffffffff;
+    uVar4 = 0xffffffffffffffff;
 LAB_143a6a493:
-    uVar3 = uVar5 + 0x27;
-    if (uVar3 <= uVar5) {
+    uVar3 = uVar4 + 0x27;
+    if (uVar3 <= uVar4) {
       uVar3 = 0xffffffffffffffff;
     }
     pvVar2 = ::operator_new(uVar3);
@@ -3397,43 +3397,43 @@ LAB_143a6a493:
     _Dst = (void *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
     *(void **)((longlong)_Dst - 8) = pvVar2;
   }
-  sVar8 = uVar1 * 8;
-  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar8);
-  sVar7 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
-  memmove((void *)(sVar8 + (longlong)_Dst),pvVar2,sVar7);
-  pvVar2 = (void *)(sVar7 + (longlong)(sVar8 + (longlong)_Dst));
-  if (uVar9 < uVar1) {
-    sVar7 = uVar9 * 8;
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar7);
-    pvVar2 = (void *)(sVar7 + *(longlong *)&this->field_0x8);
-    sVar8 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar8;
-    memmove(_Dst,pvVar2,sVar8);
-    pvVar2 = (void *)(sVar8 + (longlong)_Dst);
+  sVar6 = uVar1 * 8;
+  pvVar2 = (void *)(*(longlong *)&this->field_0x8 + sVar6);
+  sVar5 = (*(longlong *)&this->field_0x10 * 8 - (longlong)pvVar2) + *(longlong *)&this->field_0x8;
+  memmove((void *)(sVar6 + (longlong)_Dst),pvVar2,sVar5);
+  pvVar2 = (void *)(sVar5 + (longlong)(sVar6 + (longlong)_Dst));
+  if (uVar7 < uVar1) {
+    sVar5 = uVar7 * 8;
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar5);
+    pvVar2 = (void *)(sVar5 + *(longlong *)&this->field_0x8);
+    sVar6 = (*(longlong *)&this->field_0x8 - (longlong)pvVar2) + sVar6;
+    memmove(_Dst,pvVar2,sVar6);
+    pvVar2 = (void *)(sVar6 + (longlong)_Dst);
   }
   else {
-    memmove(pvVar2,*(void **)&this->field_0x8,sVar8);
-    memset((void *)(sVar8 + (longlong)pvVar2),0,(uVar9 - uVar1) * 8);
+    memmove(pvVar2,*(void **)&this->field_0x8,sVar6);
+    memset((void *)(sVar6 + (longlong)pvVar2),0,(uVar7 - uVar1) * 8);
     pvVar2 = _Dst;
-    sVar7 = sVar8;
+    sVar5 = sVar6;
   }
-  memset(pvVar2,0,sVar7);
+  memset(pvVar2,0,sVar5);
   pvVar2 = *(void **)&this->field_0x8;
   if (pvVar2 != (void *)0x0) {
-    uVar6 = *(longlong *)&this->field_0x10 * 8;
-    pvVar4 = pvVar2;
-    if (0xfff < uVar6) {
-      pvVar4 = *(void **)((longlong)pvVar2 + -8);
-      uVar6 = uVar6 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar4))) {
+    size = *(longlong *)&this->field_0x10 * 8;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
 LAB_143a6a5d5:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar6);
+    ::operator_delete(ptr,size);
   }
   *(void **)&this->field_0x8 = _Dst;
-  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar9;
+  *(ulonglong *)&this->field_0x10 = *(longlong *)&this->field_0x10 + uVar7;
   return;
 }
 
@@ -3555,13 +3555,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
               *)this);
   return;
@@ -3634,8 +3634,9 @@ Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_mes
 bool __thiscall
 Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>::
 _CancelAndRunContinuations
-          (_Task_impl<web::websockets::client::websocket_incoming_message> *this,bool param_1,
-          bool param_2,bool param_3,shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<web::websockets::client::websocket_incoming_message> *this,
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -3656,7 +3657,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143a68e51:
       iVar2 = _Mtx_unlock(local_78);
@@ -3666,9 +3667,10 @@ LAB_143a68e51:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143a68e24:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -3681,7 +3683,7 @@ LAB_143a68e24:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143a68e51;
     if ((int)this->_padding_ != 2) goto LAB_143a68e24;
-    if (!param_1) goto LAB_143a68e51;
+    if (!_SynchronousCancel) goto LAB_143a68e51;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -3722,12 +3724,12 @@ void __thiscall
 Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>::
 _FinalizeAndRunContinuations
           (_Task_impl<web::websockets::client::websocket_incoming_message> *this,
-          websocket_incoming_message *param_1)
+          websocket_incoming_message *_Result)
 
 {
   int iVar1;
   
-  _ResultHolder<web::websockets::client::websocket_incoming_message>::Set(&this->_M_Result,param_1);
+  _ResultHolder<web::websockets::client::websocket_incoming_message>::Set(&this->_M_Result,_Result);
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -3747,7 +3749,7 @@ _FinalizeAndRunContinuations
     _TaskCollectionBaseImpl::_Complete((_TaskCollectionBaseImpl *)&this->_padding_);
     _Task_impl_base::_RunTaskContinuations((_Task_impl_base *)this);
   }
-  streams::streambuf<char>::~streambuf<char>((streambuf<char> *)param_1);
+  streams::streambuf<char>::~streambuf<char>((streambuf<char> *)_Result);
   return;
 }
 
@@ -3799,7 +3801,7 @@ task_completion_event<web::websockets::client::websocket_incoming_message>
 bool __thiscall
 Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>::set
           (task_completion_event<web::websockets::client::websocket_incoming_message> *this,
-          websocket_incoming_message *param_1)
+          websocket_incoming_message *_Result)
 
 {
   int *piVar1;
@@ -3815,9 +3817,9 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar11;
+  *_Last;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar12;
+  *_First;
   undefined1 local_70 [16];
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
   *local_60;
@@ -3843,16 +3845,16 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
     if ((*(char *)(lVar3 + 0x98) == '\0') && (*(char *)(lVar3 + 0x99) == '\0')) {
       Concurrency::details::_ResultHolder<web::websockets::client::websocket_incoming_message>::Set
                 ((_ResultHolder<web::websockets::client::websocket_incoming_message> *)
-                 (lVar3 + 0x68),param_1);
+                 (lVar3 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x98) = 1;
       puVar4 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_70 == puVar4) {
         bVar6 = true;
         psVar8 = psVar10;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   *)local_70._8_8_;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   *)local_70._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                 *)local_70._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                  *)local_70._0_8_;
       }
       else {
         psVar10 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
@@ -3866,23 +3868,23 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
         puVar4[2] = 0;
         bVar6 = true;
         psVar8 = local_60;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   *)local_70._8_8_;
-        psVar12 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                 *)local_70._8_8_;
+        _First = psVar10;
       }
     }
     else {
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                 *)local_70._8_8_;
-      psVar12 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                 *)local_70._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+               *)local_70._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                *)local_70._0_8_;
     }
     iVar7 = _Mtx_unlock(lVar2 + 0x18);
     if (iVar7 != 0) {
       std::_Throw_C_error(iVar7);
     }
     if (bVar6) {
-      if (psVar10 != psVar11) {
+      if (psVar10 != _Last) {
         do {
           if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
             plVar5 = *(longlong **)psVar10;
@@ -3911,33 +3913,32 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
                  (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                   *)local_70._8_8_);
         psVar8 = local_60;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   *)local_70._8_8_;
-        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   *)local_70._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                 *)local_70._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                  *)local_70._0_8_;
       }
-      if (psVar12 !=
-          (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
-                  (psVar12,psVar11,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
                     *)local_70);
-        uVar9 = (longlong)psVar8 - (longlong)psVar12 & 0xfffffffffffffff0;
-        psVar10 = psVar12;
+        uVar9 = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+        psVar10 = _First;
         if (0xfff < uVar9) {
           uVar9 = uVar9 + 0x27;
           psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                      **)&psVar12[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar12 + (-8 - (longlong)psVar10))) {
+                      **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar10))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
         ::operator_delete(psVar10,uVar9);
       }
-      streams::streambuf<char>::~streambuf<char>((streambuf<char> *)param_1);
+      streams::streambuf<char>::~streambuf<char>((streambuf<char> *)_Result);
       return true;
     }
     if (psVar10 !=
@@ -3945,7 +3946,7 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
          *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
-                (psVar10,psVar11,
+                (psVar10,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
                   *)local_70);
       uVar9 = (longlong)psVar8 - (longlong)psVar10 & 0xfffffffffffffff0;
@@ -3962,7 +3963,7 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
       ::operator_delete(psVar8,uVar9);
     }
   }
-  streams::streambuf<char>::~streambuf<char>((streambuf<char> *)param_1);
+  streams::streambuf<char>::~streambuf<char>((streambuf<char> *)_Result);
   return false;
 }
 
@@ -3972,12 +3973,12 @@ Concurrency::task_completion_event<web::websockets::client::websocket_incoming_m
 bool __thiscall
 Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>::
 set_exception(task_completion_event<web::websockets::client::websocket_incoming_message> *this,
-             exception_ptr *param_1)
+             exception_ptr *_ExceptionPtr)
 
 {
   bool bVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  void *ptr;
+  ulonglong size;
   undefined1 local_50 [16];
   exception_ptr local_40;
   undefined1 local_30 [8];
@@ -3986,7 +3987,7 @@ set_exception(task_completion_event<web::websockets::client::websocket_incoming_
   
   local_28 = (undefined1  [16])0x0;
   local_18 = 0;
-  __ExceptionPtrCopy(local_50,param_1);
+  __ExceptionPtrCopy(local_50,_ExceptionPtr);
   __ExceptionPtrCopy(&local_40,local_50);
   bVar1 = _StoreException<std::exception_ptr>(this,&local_40,(_TaskCreationCallstack *)local_30);
   if (bVar1) {
@@ -3997,19 +3998,19 @@ set_exception(task_completion_event<web::websockets::client::websocket_incoming_
   }
   __ExceptionPtrDestroy(local_50);
   if ((void *)local_28._0_8_ != (void *)0x0) {
-    uVar3 = (local_18 - local_28._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_28._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_28._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_18 - local_28._0_8_ >> 3) * 8;
+    ptr = (void *)local_28._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_28._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_28._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExceptionPtr);
   return bVar1;
 }
 
@@ -4020,35 +4021,35 @@ bool __thiscall
 Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>::
 _StoreException<std::exception_ptr>
           (task_completion_event<web::websockets::client::websocket_incoming_message> *this,
-          exception_ptr *param_1,_TaskCreationCallstack *param_2)
+          exception_ptr *_ExHolder,_TaskCreationCallstack *_SetExceptionAddressHint)
 
 {
   longlong *plVar1;
   int *piVar2;
   longlong lVar3;
   int iVar4;
-  shared_ptr<Concurrency::details::_ExceptionHolder> *psVar5;
-  longlong lVar6;
+  shared_ptr<Concurrency::details::_ExceptionHolder> *_Right;
+  longlong lVar5;
   exception_ptr local_38;
   undefined1 local_28 [16];
   
-  lVar6 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar4 = _Mtx_lock(lVar6);
+  lVar5 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar4 = _Mtx_lock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
   lVar3 = *(longlong *)&this->_M_Impl;
   if (((*(char *)(lVar3 + 0x98) == '\0') && (*(char *)(lVar3 + 0x99) == '\0')) &&
      (*(longlong *)(lVar3 + 0x88) == 0)) {
-    __ExceptionPtrCopy(&local_38,param_1);
-    psVar5 = std::
+    __ExceptionPtrCopy(&local_38,_ExHolder);
+    _Right = std::
              make_shared<Concurrency::details::_ExceptionHolder,std::exception_ptr_&,Concurrency::details::_TaskCreationCallstack_const_&>
                        ((shared_ptr<Concurrency::details::_ExceptionHolder> *)local_28,&local_38,
-                        param_2);
+                        _SetExceptionAddressHint);
     __ExceptionPtrDestroy(&local_38);
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
               ((shared_ptr<Concurrency::details::_ExceptionHolder> *)
-               (*(longlong *)&this->_M_Impl + 0x88),psVar5);
+               (*(longlong *)&this->_M_Impl + 0x88),_Right);
     if ((longlong *)local_28._8_8_ != (longlong *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_28._8_8_ + 8);
@@ -4067,18 +4068,18 @@ _StoreException<std::exception_ptr>
         }
       }
     }
-    iVar4 = _Mtx_unlock(lVar6);
+    iVar4 = _Mtx_unlock(lVar5);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    __ExceptionPtrDestroy(param_1);
+    __ExceptionPtrDestroy(_ExHolder);
     return true;
   }
-  iVar4 = _Mtx_unlock(lVar6);
+  iVar4 = _Mtx_unlock(lVar5);
   if (iVar4 != 0) {
     std::_Throw_C_error(iVar4);
   }
-  __ExceptionPtrDestroy(param_1);
+  __ExceptionPtrDestroy(_ExHolder);
   return false;
 }
 
@@ -4098,14 +4099,14 @@ _CancelInternal(task_completion_event<web::websockets::client::websocket_incomin
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
   *psVar6;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar7;
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+  *_First;
+  bool bVar7;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
   *psVar8;
+  ulong64 size;
   bool bVar9;
-  shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar10;
-  ulong64 uVar11;
-  bool bVar12;
   undefined1 local_30 [16];
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
   *local_20;
@@ -4115,25 +4116,25 @@ _CancelInternal(task_completion_event<web::websockets::client::websocket_incomin
     local_30 = (undefined1  [16])0x0;
     psVar6 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
               *)0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-               *)0x0;
+    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+              *)0x0;
     local_20 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                 *)0x0;
-    bVar9 = false;
+    bVar7 = false;
     iVar4 = _Mtx_lock(lVar1 + 0x18);
     if (iVar4 != 0) {
       std::_Throw_C_error(iVar4);
     }
-    psVar7 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-              *)local_30._8_8_;
-    psVar8 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+    _Last = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+             *)local_30._8_8_;
+    _First = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
               *)local_30._0_8_;
     if (*(char *)(*(longlong *)&this->_M_Impl + 0x99) == '\0') {
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x99) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_30 == puVar2) {
-        bVar9 = true;
-        psVar10 = psVar6;
+        bVar7 = true;
+        psVar8 = psVar6;
       }
       else {
         psVar6 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
@@ -4145,11 +4146,11 @@ _CancelInternal(task_completion_event<web::websockets::client::websocket_incomin
         local_20 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                     *)puVar2[2];
         puVar2[2] = 0;
-        bVar9 = true;
-        psVar7 = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                  *)local_30._8_8_;
-        psVar8 = psVar6;
-        psVar10 = local_20;
+        bVar7 = true;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                 *)local_30._8_8_;
+        _First = psVar6;
+        psVar8 = local_20;
       }
     }
     iVar4 = _Mtx_unlock(lVar1 + 0x18);
@@ -4157,44 +4158,44 @@ _CancelInternal(task_completion_event<web::websockets::client::websocket_incomin
       std::_Throw_C_error(iVar4);
     }
     lVar1 = *(longlong *)(*(longlong *)&this->_M_Impl + 0x88);
-    if (bVar9 != false) {
-      for (; psVar6 != psVar7; psVar6 = psVar6 + 1) {
+    if (bVar7 != false) {
+      for (; psVar6 != _Last; psVar6 = psVar6 + 1) {
         plVar3 = *(longlong **)psVar6;
-        bVar12 = lVar1 == 0;
-        if (bVar12) {
+        bVar9 = lVar1 == 0;
+        if (bVar9) {
           plVar5 = plVar3 + 2;
         }
         else {
           plVar5 = (longlong *)(*(longlong *)&this->_M_Impl + 0x88);
         }
-        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar12,!bVar12,plVar5);
+        (**(code **)(*plVar3 + 8))(plVar3,1,!bVar9,!bVar9,plVar5);
       }
     }
-    if (psVar8 != (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+    if (_First != (shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
                    *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
-                (psVar8,psVar7,
+                (_First,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>
                   *)local_30);
-      uVar11 = (longlong)psVar10 - (longlong)psVar8 & 0xfffffffffffffff0;
-      psVar6 = psVar8;
-      if (0xfff < uVar11) {
-        uVar11 = uVar11 + 0x27;
+      size = (longlong)psVar8 - (longlong)_First & 0xfffffffffffffff0;
+      psVar6 = _First;
+      if (0xfff < size) {
+        size = size + 0x27;
         psVar6 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                   **)&psVar8[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar8 + (-8 - (longlong)psVar6))) {
+                   **)&_First[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(psVar6,uVar11);
+      ::operator_delete(psVar6,size);
     }
   }
   else {
-    bVar9 = false;
+    bVar7 = false;
   }
-  return bVar9;
+  return bVar7;
 }
 
 
@@ -4204,87 +4205,87 @@ void __thiscall
 Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>::
 _RegisterTask(task_completion_event<web::websockets::client::websocket_incoming_message> *this,
              shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-             *param_1)
+             *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   undefined **local_40;
   undefined1 local_38 [16];
   websocket_message_type local_28;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[5].field_0x10 == 0) {
     if (this_00[6].field_0x8 == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
-    lVar4 = *(longlong *)&this->_M_Impl;
-    if (*(longlong *)(lVar4 + 0x78) != 0) {
+  if (iVar4 == 1) {
+    lVar3 = *(longlong *)&this->_M_Impl;
+    if (*(longlong *)(lVar3 + 0x78) != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)(lVar4 + 0x78) + 8);
+      piVar1 = (int *)(*(longlong *)(lVar3 + 0x78) + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
     }
-    local_38 = *(undefined1 (*) [16])(lVar4 + 0x70);
+    local_38 = *(undefined1 (*) [16])(lVar3 + 0x70);
     local_40 = streams::
                container_buffer<std::basic_string<char,std::char_traits<char>,std::allocator<char>_>_>
                ::vftable;
-    local_28 = *(websocket_message_type *)(lVar4 + 0x80);
+    local_28 = *(websocket_message_type *)(lVar3 + 0x80);
     Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>::
     _FinalizeAndRunContinuations
-              (*(_Task_impl<web::websockets::client::websocket_incoming_message> **)param_1,
+              (*(_Task_impl<web::websockets::client::websocket_incoming_message> **)_TaskParam,
                (websocket_incoming_message *)&local_40);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0x88);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0x88);
     return;
   }
   return;
@@ -4296,7 +4297,7 @@ _RegisterTask(task_completion_event<web::websockets::client::websocket_incoming_
 void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<web::websockets::client::websocket_incoming_message,Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>_>
-          (task_completion_event<web::websockets::client::websocket_incoming_message> *param_1)
+          (task_completion_event<web::websockets::client::websocket_incoming_message> *_Param)
 
 {
   return;
@@ -4309,8 +4310,8 @@ task<web::websockets::client::websocket_incoming_message> * __thiscall
 Concurrency::task<web::websockets::client::websocket_incoming_message>::
 task<web::websockets::client::websocket_incoming_message><Concurrency::task_completion_event<web::websockets::client::websocket_incoming_message>_>
           (task<web::websockets::client::websocket_incoming_message> *this,
-          task_completion_event<web::websockets::client::websocket_incoming_message> *param_1,
-          task_options *param_2)
+          task_completion_event<web::websockets::client::websocket_incoming_message> *_Param,
+          task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4320,10 +4321,10 @@ task<web::websockets::client::websocket_incoming_message><Concurrency::task_comp
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -4333,7 +4334,7 @@ task<web::websockets::client::websocket_incoming_message><Concurrency::task_comp
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -4341,21 +4342,22 @@ task<web::websockets::client::websocket_incoming_message><Concurrency::task_comp
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -4366,50 +4368,51 @@ task<web::websockets::client::websocket_incoming_message><Concurrency::task_comp
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<web::websockets::client::websocket_incoming_message>::_RegisterTask
-            (param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+            (_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -4437,7 +4440,7 @@ task<web::websockets::client::websocket_incoming_message><Concurrency::task_comp
 void __thiscall
 Concurrency::task<web::websockets::client::websocket_incoming_message>::_CreateImpl
           (task<web::websockets::client::websocket_incoming_message> *this,
-          _CancellationTokenState *param_1,scheduler_ptr *param_2)
+          _CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -4454,20 +4457,20 @@ Concurrency::task<web::websockets::client::websocket_incoming_message>::_CreateI
   undefined1 local_50 [16];
   scheduler_ptr local_40;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_40._M_scheduler = param_2->_M_scheduler;
+  local_40._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_40._M_scheduler = _Scheduler->_M_scheduler;
   psVar8 = Concurrency::details::_Task_ptr<web::websockets::client::websocket_incoming_message>::
            _Make((shared_ptr<Concurrency::details::_Task_impl<web::websockets::client::websocket_incoming_message>_>
-                  *)local_50,param_1,&local_40);
+                  *)local_50,_Ct,&local_40);
   uVar5 = *(undefined8 *)psVar8;
   uVar6 = *(undefined8 *)&psVar8->field_0x8;
   *(undefined8 *)psVar8 = 0;
@@ -4511,7 +4514,7 @@ Concurrency::task<web::websockets::client::websocket_incoming_message>::_CreateI
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -4526,7 +4529,7 @@ Concurrency::task<web::websockets::client::websocket_incoming_message>::_CreateI
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -4564,8 +4567,8 @@ create_task<Concurrency::task_completion_event<web::websockets::client::websocke
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<web::websockets::client::websocket_incoming_message> local_50;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
@@ -4578,17 +4581,17 @@ create_task<Concurrency::task_completion_event<web::websockets::client::websocke
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -5058,10 +5061,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
 ::_Do_call(_Func_impl_no_alloc<<lambda_3b527d690076046591697d041faa34ca>,void,web::websockets::client::websocket_incoming_message_const_&>
-           *this,websocket_incoming_message *param_1)
+           *this,websocket_incoming_message *<_Args_0>)
 
 {
-  <lambda_3b527d690076046591697d041faa34ca>::operator()(&this->_Callee,param_1);
+  <lambda_3b527d690076046591697d041faa34ca>::operator()(&this->_Callee,<_Args_0>);
   return;
 }
 
@@ -5072,7 +5075,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Concurrency::task<int>_>
-           *this,task<int> *param_1)
+           *this,task<int> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5086,10 +5089,10 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -5150,7 +5153,7 @@ _Func_impl_no_alloc<<lambda_4f2be027e4b5fe524fd8de894116feac>,unsigned_char,Conc
 uchar __thiscall
 std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool>::_Do_call
           (_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char,bool> *this,
-          bool *param_1)
+          bool *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5158,7 +5161,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
   undefined1 local_res8 [32];
   
   plVar1 = *(longlong **)&(this->_Callee)._Func.field_0x38;
-  local_res8[0] = *param_1;
+  local_res8[0] = *<_Args_0>;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,local_res8);
     return '\0';
@@ -5173,7 +5176,7 @@ std::_Func_impl_no_alloc<<lambda_5a4667110779bd1ae2b44e6997b1a865>,unsigned_char
 uchar __thiscall
 std::_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>::
 _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_char,unsigned_char>
-         *this,uchar *param_1)
+         *this,uchar *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5181,7 +5184,7 @@ _Do_call(_Func_impl_no_alloc<<lambda_8558535bcfb0a01ad3a8b60ebd831bac>,unsigned_
   uchar local_res8 [32];
   
   plVar1 = *(longlong **)&(this->_Callee)._Func.field_0x38;
-  local_res8[0] = *param_1;
+  local_res8[0] = *<_Args_0>;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 0x10))(plVar1,local_res8);
     return '\0';
@@ -5232,7 +5235,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Concurrency::task<unsigned___int64>_>
-           *this,task<unsigned___int64> *param_1)
+           *this,task<unsigned___int64> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5246,10 +5249,10 @@ _Func_impl_no_alloc<<lambda_b9b32c14a665f9984e55ee2972daec15>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -5311,7 +5314,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *param_1)
+           *this,task<void> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5325,10 +5328,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20 = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -5390,7 +5393,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Concurrency::task<bool>_>
-           *this,task<bool> *param_1)
+           *this,task<bool> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -5404,10 +5407,10 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
   undefined8 local_20;
   longlong *local_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  local_18 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_18 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (local_18 != (longlong *)0x0) {
     LOCK();
     *(int *)(local_18 + 1) = (int)local_18[1] + 1;
@@ -5471,15 +5474,15 @@ _Func_impl_no_alloc<<lambda_f29621112cb61d54fa7d920aa1c0b80f>,unsigned_char,Conc
 void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,enum_web::websockets::client::websocket_close_status,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_&,std::error_code_const_&>
-::_Do_call(void *this,websocket_close_status *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          error_code *param_3)
+::_Do_call(void *this,websocket_close_status *<_Args_0>,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *<_Args_1>,
+          error_code *<_Args_2>)
 
 {
   int iVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   undefined1 local_68 [40];
@@ -5488,28 +5491,28 @@ _Func_impl_no_alloc<<lambda_f7f9316fc4f60ce3846dfcad51284c3e>,void,enum_web::web
   
   local_78 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  iVar1 = param_3->_Myval;
+  iVar1 = <_Args_2>->_Myval;
   local_68._8_8_ = 0;
   local_68._16_8_ = 0;
   local_68._0_8_ = web::websockets::client::websocket_exception::vftable;
   local_68._32_8_ = utility::details::platform_category();
   local_68._24_4_ = iVar1;
-  utility::conversions::to_utf8string(&local_40,param_2);
+  utility::conversions::to_utf8string(&local_40,<_Args_1>);
   web::websockets::client::details::websocket_client_task_impl::close_pending_tasks_with_error
             (*(websocket_client_task_impl **)((longlong)this + 8),(websocket_exception *)local_68);
   if (0xf < (ulonglong)local_40._24_8_) {
-    uVar4 = local_40._24_8_ + 1;
+    size = local_40._24_8_ + 1;
     pvVar2 = (void *)CONCAT71(local_40._1_7_,local_40._0_1_);
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      uVar4 = local_40._24_8_ + 0x28;
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = local_40._24_8_ + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   local_40._16_8_ = 0;
   local_40._24_8_ = 0xf;

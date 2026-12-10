@@ -10,8 +10,7 @@
 // global ltc_mp 1566746b0 HighGlobal _func___cdecl_ulong_void_ptr * (8)
 // global ltc_mp 1566746b8 HighGlobal _func___cdecl_int_void_ptr_uchar_ptr * (8)
 
-int __cdecl
-rsa_exptmod(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4,int param_5,Rsa_key *param_6)
+int __cdecl rsa_exptmod(uchar *in,ulong inlen,uchar *out,ulong *outlen,int which,Rsa_key *key)
 
 {
   bool bVar1;
@@ -25,81 +24,77 @@ rsa_exptmod(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4,int param
   void *local_40;
   void *local_38;
   
-  if (param_5 == 1) {
-    if (param_6->type != 1) {
+  if (which == 1) {
+    if (key->type != 1) {
       return 0xf;
     }
   }
-  else if (param_5 != 0) {
+  else if (which != 0) {
     return 0x12;
   }
   iVar2 = ltc_init_multi(&local_58);
   if (iVar2 != 0) {
     return iVar2;
   }
-  iVar2 = (*ltc_mp.unsigned_read)(local_58,param_1,param_2);
+  iVar2 = (*ltc_mp.unsigned_read)(local_58,in,inlen);
   if (iVar2 != 0) goto LAB_1437aed2c;
-  iVar2 = (*ltc_mp.compare)(param_6->N,local_58);
+  iVar2 = (*ltc_mp.compare)(key->N,local_58);
   if (iVar2 == -1) {
     iVar2 = 0x16;
     goto LAB_1437aed2c;
   }
-  if (param_5 != 1) {
-    iVar2 = (*ltc_mp.exptmod)(local_58,param_6->e,param_6->N,local_58);
+  if (which != 1) {
+    iVar2 = (*ltc_mp.exptmod)(local_58,key->e,key->N,local_58);
     if (iVar2 != 0) goto LAB_1437aed2c;
     goto LAB_1437aeccc;
   }
-  iVar2 = (*ltc_mp.get_digit_count)(param_6->N);
+  iVar2 = (*ltc_mp.get_digit_count)(key->N);
   iVar2 = (*ltc_mp.rand)(local_40,iVar2);
-  if ((((iVar2 != 0) || (iVar2 = (*ltc_mp.invmod)(local_40,param_6->N,local_38), iVar2 != 0)) ||
-      (iVar2 = (*ltc_mp.exptmod)(local_40,param_6->e,param_6->N,local_40), iVar2 != 0)) ||
-     (iVar2 = (*ltc_mp.mulmod)(local_58,local_40,param_6->N,local_58), iVar2 != 0))
-  goto LAB_1437aed2c;
-  if (((((param_6->p == (void *)0x0) || (iVar2 = (*ltc_mp.get_digit_count)(param_6->p), iVar2 == 0))
-       || ((param_6->q == (void *)0x0 ||
-           ((iVar2 = (*ltc_mp.get_digit_count)(param_6->q), iVar2 == 0 ||
-            (param_6->dP == (void *)0x0)))))) ||
-      (iVar2 = (*ltc_mp.get_digit_count)(param_6->dP), iVar2 == 0)) ||
-     ((((param_6->dQ == (void *)0x0 || (iVar2 = (*ltc_mp.get_digit_count)(param_6->dQ), iVar2 == 0))
-       || (param_6->qP == (void *)0x0)) ||
-      (iVar2 = (*ltc_mp.get_digit_count)(param_6->qP), iVar2 == 0)))) {
+  if ((((iVar2 != 0) || (iVar2 = (*ltc_mp.invmod)(local_40,key->N,local_38), iVar2 != 0)) ||
+      (iVar2 = (*ltc_mp.exptmod)(local_40,key->e,key->N,local_40), iVar2 != 0)) ||
+     (iVar2 = (*ltc_mp.mulmod)(local_58,local_40,key->N,local_58), iVar2 != 0)) goto LAB_1437aed2c;
+  if (((((key->p == (void *)0x0) || (iVar2 = (*ltc_mp.get_digit_count)(key->p), iVar2 == 0)) ||
+       ((key->q == (void *)0x0 ||
+        ((iVar2 = (*ltc_mp.get_digit_count)(key->q), iVar2 == 0 || (key->dP == (void *)0x0)))))) ||
+      (iVar2 = (*ltc_mp.get_digit_count)(key->dP), iVar2 == 0)) ||
+     ((((key->dQ == (void *)0x0 || (iVar2 = (*ltc_mp.get_digit_count)(key->dQ), iVar2 == 0)) ||
+       (key->qP == (void *)0x0)) || (iVar2 = (*ltc_mp.get_digit_count)(key->qP), iVar2 == 0)))) {
     bVar1 = false;
-    iVar2 = (*ltc_mp.exptmod)(local_58,param_6->d,param_6->N,local_58);
+    iVar2 = (*ltc_mp.exptmod)(local_58,key->d,key->N,local_58);
   }
   else {
-    iVar2 = (*ltc_mp.exptmod)(local_58,param_6->dP,param_6->p,local_48);
-    if (((iVar2 != 0) ||
-        (iVar2 = (*ltc_mp.exptmod)(local_58,param_6->dQ,param_6->q,local_50), iVar2 != 0)) ||
-       ((iVar2 = (*ltc_mp.sub)(local_48,local_50,local_58), iVar2 != 0 ||
-        ((iVar2 = (*ltc_mp.mulmod)(local_58,param_6->qP,param_6->p,local_58), iVar2 != 0 ||
-         (iVar2 = (*ltc_mp.mul)(local_58,param_6->q,local_58), iVar2 != 0)))))) goto LAB_1437aed2c;
+    iVar2 = (*ltc_mp.exptmod)(local_58,key->dP,key->p,local_48);
+    if (((iVar2 != 0) || (iVar2 = (*ltc_mp.exptmod)(local_58,key->dQ,key->q,local_50), iVar2 != 0))
+       || ((iVar2 = (*ltc_mp.sub)(local_48,local_50,local_58), iVar2 != 0 ||
+           ((iVar2 = (*ltc_mp.mulmod)(local_58,key->qP,key->p,local_58), iVar2 != 0 ||
+            (iVar2 = (*ltc_mp.mul)(local_58,key->q,local_58), iVar2 != 0)))))) goto LAB_1437aed2c;
     iVar2 = (*ltc_mp.add)(local_58,local_50,local_58);
     bVar1 = true;
   }
-  if ((iVar2 != 0) || (iVar2 = (*ltc_mp.mulmod)(local_58,local_38,param_6->N,local_58), iVar2 != 0))
+  if ((iVar2 != 0) || (iVar2 = (*ltc_mp.mulmod)(local_58,local_38,key->N,local_58), iVar2 != 0))
   goto LAB_1437aed2c;
   if (bVar1) {
-    iVar2 = (*ltc_mp.exptmod)(local_58,param_6->e,param_6->N,local_48);
-    if ((iVar2 != 0) || (iVar2 = (*ltc_mp.unsigned_read)(local_50,param_1,param_2), iVar2 != 0))
+    iVar2 = (*ltc_mp.exptmod)(local_58,key->e,key->N,local_48);
+    if ((iVar2 != 0) || (iVar2 = (*ltc_mp.unsigned_read)(local_50,in,inlen), iVar2 != 0))
     goto LAB_1437aed2c;
     iVar2 = (*ltc_mp.compare)(local_48,local_50);
     if (iVar2 == 0) goto LAB_1437aeccc;
   }
   else {
 LAB_1437aeccc:
-    uVar3 = (*ltc_mp.unsigned_size)(param_6->N);
-    if (*param_4 < uVar3) {
-      *param_4 = uVar3;
+    uVar3 = (*ltc_mp.unsigned_size)(key->N);
+    if (*outlen < uVar3) {
+      *outlen = uVar3;
       iVar2 = 6;
       goto LAB_1437aed2c;
     }
     uVar4 = (*ltc_mp.unsigned_size)(local_58);
-    uVar5 = (*ltc_mp.unsigned_size)(param_6->N);
+    uVar5 = (*ltc_mp.unsigned_size)(key->N);
     if (uVar4 <= uVar5) {
-      *param_4 = uVar3;
-      zeromem(param_3,(ulonglong)uVar3);
+      *outlen = uVar3;
+      zeromem(out,(ulonglong)uVar3);
       uVar4 = (*ltc_mp.unsigned_size)(local_58);
-      iVar2 = (*ltc_mp.unsigned_write)(local_58,param_3 + (uVar3 - uVar4));
+      iVar2 = (*ltc_mp.unsigned_write)(local_58,out + (uVar3 - uVar4));
       goto LAB_1437aed2c;
     }
   }

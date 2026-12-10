@@ -74,53 +74,52 @@ int __thiscall GTargetAssistMP::GetMaxTargetCount(GTargetAssistMP *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GTargetAssistMP::EvaluatePotentialTargetEntity(GTargetAssistMP *this,gentity_s *param_1)
+void __thiscall GTargetAssistMP::EvaluatePotentialTargetEntity(GTargetAssistMP *this,gentity_s *ent)
 
 {
   short sVar1;
   bool bVar2;
-  team_t tVar3;
-  uint uVar4;
-  int iVar5;
-  playerState_s *ppVar6;
+  team_t val;
+  uint uVar3;
+  int iVar4;
+  playerState_s *ppVar5;
   GHandler *this_00;
   TargetInfo local_res10 [2];
   team_t local_res18 [16];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_targetassist_mp.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,0x11);
+          ::TestFlagInternal(&(ent->s).lerp,ACTIVE,0x11);
   if (bVar2) {
     return;
   }
-  bVar2 = BgTargetAssist::IsEntityPotentialTarget((BgTargetAssist *)this,&param_1->s);
+  bVar2 = BgTargetAssist::IsEntityPotentialTarget((BgTargetAssist *)this,&ent->s);
   if (!bVar2) {
     return;
   }
-  bVar2 = BG_IsPlayerOrAgentEntity(&param_1->s);
-  local_res10[0].entNum = (param_1->s).number;
+  bVar2 = BG_IsPlayerOrAgentEntity(&ent->s);
+  local_res10[0].entNum = (ent->s).number;
   if (bVar2) {
-    ppVar6 = G_GetEntityPlayerStateConst(param_1);
-    uVar4 = BG_GetPerkNetworkPriorityIndex(0xb);
-    if (-1 < (int)uVar4) {
-      if (0x3f < uVar4) {
+    ppVar5 = G_GetEntityPlayerStateConst(ent);
+    uVar3 = BG_GetPerkNetworkPriorityIndex(0xb);
+    if (-1 < (int)uVar3) {
+      if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if (((ppVar6->perks).array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
+      if (((ppVar5->perks).array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) {
         return;
       }
     }
   }
   else {
-    if ((param_1->s).eType == ET_VEHICLE) {
+    if ((ent->s).eType == ET_VEHICLE) {
       if (GVehicles::ms_gVehiclesSystem == (GVehicles *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle.h",0x232,
@@ -131,23 +130,23 @@ GTargetAssistMP::EvaluatePotentialTargetEntity(GTargetAssistMP *this,gentity_s *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_targetassist_mp.cpp",
                            0x5b,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
       }
-      tVar3 = (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x58))
-                        (GVehicles::ms_gVehiclesSystem,param_1);
+      val = (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x58))
+                      (GVehicles::ms_gVehiclesSystem,ent);
       goto LAB_140aa3310;
     }
-    sVar1 = (param_1->s).otherEntityNum;
+    sVar1 = (ent->s).otherEntityNum;
     if (sVar1 == 0x7ff) {
       return;
     }
-    param_1 = g_entities + sVar1;
-    if (param_1 == (gentity_s *)0x0) {
+    ent = g_entities + sVar1;
+    if (ent == (gentity_s *)0x0) {
       return;
     }
-    iVar5 = G_IsEntityInUse((int)sVar1);
-    if (iVar5 == 0) {
+    iVar4 = G_IsEntityInUse((int)sVar1);
+    if (iVar4 == 0) {
       return;
     }
-    bVar2 = BG_IsPlayerOrAgentEntity(&param_1->s);
+    bVar2 = BG_IsPlayerOrAgentEntity(&ent->s);
     if (!bVar2) {
       return;
     }
@@ -157,10 +156,10 @@ GTargetAssistMP::EvaluatePotentialTargetEntity(GTargetAssistMP *this,gentity_s *
   local_res18[2] = TEAM_BAD;
   local_res18[3] = TEAM_BAD;
   this_00 = GHandler::getHandler();
-  GHandler::GetPlayerTeam(this_00,(int)(param_1->s).number,local_res18);
-  tVar3 = (team_t)local_res18._0_4_;
+  GHandler::GetPlayerTeam(this_00,(int)(ent->s).number,local_res18);
+  val = (team_t)local_res18._0_4_;
 LAB_140aa3310:
-  local_res10[0].teamIndex = truncate_cast<short,enum_team_t>(tVar3);
+  local_res10[0].teamIndex = truncate_cast<short,enum_team_t>(val);
   BgTargetAssist::AddTarget((BgTargetAssist *)this,local_res10);
   return;
 }

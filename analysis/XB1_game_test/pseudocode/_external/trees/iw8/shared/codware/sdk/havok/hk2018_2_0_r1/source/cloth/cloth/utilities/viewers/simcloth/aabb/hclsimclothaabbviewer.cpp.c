@@ -39,7 +39,7 @@ void __cdecl hclSimClothAabbViewer::registerViewer(void)
 
 hkProcess * __cdecl
 hclSimClothAabbViewer::createParticleAabbViewer
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -54,7 +54,7 @@ hclSimClothAabbViewer::createParticleAabbViewer
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hclSimClothAabbViewer *)0x0;
   if (phVar2 != (hclSimClothAabbViewer *)0x0) {
-    phVar3 = hclSimClothAabbViewer(phVar2,param_1,PARTICLES_AABB);
+    phVar3 = hclSimClothAabbViewer(phVar2,contexts,PARTICLES_AABB);
   }
   phVar2 = (hclSimClothAabbViewer *)&phVar3->_padding_;
   if (phVar3 == (hclSimClothAabbViewer *)0x0) {
@@ -70,7 +70,7 @@ hclSimClothAabbViewer::createParticleAabbViewer
 
 hkProcess * __cdecl
 hclSimClothAabbViewer::createCollisionAabbViewer
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -85,7 +85,7 @@ hclSimClothAabbViewer::createCollisionAabbViewer
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hclSimClothAabbViewer *)0x0;
   if (phVar2 != (hclSimClothAabbViewer *)0x0) {
-    phVar3 = hclSimClothAabbViewer(phVar2,param_1,COLLISION_PARTICLES_AABB);
+    phVar3 = hclSimClothAabbViewer(phVar2,contexts,COLLISION_PARTICLES_AABB);
   }
   phVar2 = (hclSimClothAabbViewer *)&phVar3->_padding_;
   if (phVar3 == (hclSimClothAabbViewer *)0x0) {
@@ -101,7 +101,7 @@ hclSimClothAabbViewer::createCollisionAabbViewer
 
 hkProcess * __cdecl
 hclSimClothAabbViewer::createLandscapeAabbViewer
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -116,7 +116,7 @@ hclSimClothAabbViewer::createLandscapeAabbViewer
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hclSimClothAabbViewer *)0x0;
   if (phVar2 != (hclSimClothAabbViewer *)0x0) {
-    phVar3 = hclSimClothAabbViewer(phVar2,param_1,LANDSCAPE_COLLISION_PARTICLES_AABB);
+    phVar3 = hclSimClothAabbViewer(phVar2,contexts,LANDSCAPE_COLLISION_PARTICLES_AABB);
   }
   phVar2 = (hclSimClothAabbViewer *)&phVar3->_padding_;
   if (phVar3 == (hclSimClothAabbViewer *)0x0) {
@@ -137,7 +137,8 @@ int __thiscall hclSimClothAabbViewer::getProcessTag(hclSimClothAabbViewer *this)
 
 // 142D39EE0  computeAABBDisplayId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/aabb/hclsimclothaabbviewer.cpp:65)
 
-ulong64 __cdecl computeAABBDisplayId(hkServerObjectHandler *param_1,ushort param_2,SubType param_3)
+ulong64 __cdecl
+computeAABBDisplayId(hkServerObjectHandler *objectHandler,ushort simClothId,SubType type)
 
 {
   byte bVar1;
@@ -145,11 +146,12 @@ ulong64 __cdecl computeAABBDisplayId(hkServerObjectHandler *param_1,ushort param
   hkPackInt<14> local_res8;
   uchar local_res10 [24];
   
-  local_res10[0] = (uchar)param_3;
+  local_res10[0] = (uchar)type;
   local_res8 = (hkPackInt<14>)
-               ((ulonglong)local_res8 ^ (ulonglong)(((uint)param_2 ^ local_res8.m_value) & 0x3fff));
+               ((ulonglong)local_res8 ^
+               (ulonglong)(((uint)simClothId ^ local_res8.m_value) & 0x3fff));
   bVar1 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                    ((param_1->m_serializer).m_ptr,(Type *)&hclVDBSimClothAABB::typeData);
+                    ((objectHandler->m_serializer).m_ptr,(Type *)&hclVDBSimClothAABB::typeData);
   uVar2 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
                     (&local_res8,local_res10);
   return uVar2 + ((ulonglong)bVar1 << 0x26);
@@ -162,7 +164,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>::call
           (MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-           *this,hclWorld *param_1,float param_2)
+           *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d39ecb. Too many branches */
@@ -176,12 +178,12 @@ MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorl
 
 hclSimClothAabbViewer * __thiscall
 hclSimClothAabbViewer::hclSimClothAabbViewer
-          (hclSimClothAabbViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1
-          ,SubType param_2)
+          (hclSimClothAabbViewer *this,
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,SubType type)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
-  this->m_type = param_2;
+  hclViewer::hclViewer((hclViewer *)this,contexts);
+  this->m_type = type;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   return this;
@@ -194,20 +196,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>::
 matchMethod(MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -233,7 +235,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>::
 subscribe(MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-          *this,hkSignal2<hclWorld_*,float> *param_1)
+          *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_86c5d68b local_18;
@@ -241,7 +243,7 @@ subscribe(MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-            (param_1,(hclSimClothAabbViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclSimClothAabbViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -252,11 +254,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>::
 getMethod(MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-          *this,void **param_1,int *param_2)
+          *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -264,18 +266,18 @@ getMethod(MemberSlot<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::
 // 142D3A4F0  worldAddedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/aabb/hclsimclothaabbviewer.cpp:83)
 
 void __thiscall
-hclSimClothAabbViewer::worldAddedCallback(hclSimClothAabbViewer *this,hclWorld *param_1)
+hclSimClothAabbViewer::worldAddedCallback(hclSimClothAabbViewer *this,hclWorld *world)
 
 {
   code *local_18;
   ulonglong uStack_10;
   
-  if (param_1 != (hclWorld *)0x0) {
+  if (world != (hclWorld *)0x0) {
     uStack_10 = uStack_10 & 0xffffffff00000000;
     local_18 = onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,this,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,this,
                (pmf_86c5d68b *)&local_18,"hclClothAabbViewer");
   }
   return;
@@ -285,11 +287,11 @@ hclSimClothAabbViewer::worldAddedCallback(hclSimClothAabbViewer *this,hclWorld *
 // 142D3A550  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/aabb/hclsimclothaabbviewer.cpp:94)
 
 void __thiscall
-hclSimClothAabbViewer::worldRemovedCallback(hclSimClothAabbViewer *this,hclWorld *param_1)
+hclSimClothAabbViewer::worldRemovedCallback(hclSimClothAabbViewer *this,hclWorld *world)
 
 {
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
     return;
   }
   return;
@@ -299,22 +301,22 @@ hclSimClothAabbViewer::worldRemovedCallback(hclSimClothAabbViewer *this,hclWorld
 // 142D3A150  onPostStep  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/aabb/hclsimclothaabbviewer.cpp:105)
 
 void __thiscall
-hclSimClothAabbViewer::onPostStep(hclSimClothAabbViewer *this,hclWorld *param_1,float param_2)
+hclSimClothAabbViewer::onPostStep(hclSimClothAabbViewer *this,hclWorld *world,float timestep)
 
 {
   SubType SVar1;
-  hclSimClothInstance *phVar2;
-  longlong lVar3;
-  hkServerObjectHandler *phVar4;
-  ushort uVar5;
-  undefined4 uVar6;
-  undefined4 uVar7;
-  ulong64 uVar8;
-  undefined1 *puVar9;
-  hkAabb *phVar10;
-  longlong *plVar11;
-  int *piVar12;
-  longlong lVar13;
+  hclSimClothInstance *simCloth;
+  longlong lVar2;
+  hkServerObjectHandler *phVar3;
+  ushort simClothId;
+  undefined4 uVar4;
+  undefined4 uVar5;
+  ulong64 uVar6;
+  undefined1 *puVar7;
+  hkAabb *phVar8;
+  longlong *plVar9;
+  int *piVar10;
+  longlong lVar11;
   undefined1 local_res20 [8];
   undefined1 local_68 [4];
   undefined1 local_64 [4];
@@ -324,71 +326,71 @@ hclSimClothAabbViewer::onPostStep(hclSimClothAabbViewer *this,hclWorld *param_1,
   longlong *local_48;
   
   if (this->_padding_ != 0) {
-    local_60 = *(longlong **)&param_1->m_clothInstances;
-    plVar11 = local_60 + *(int *)&(param_1->m_clothInstances).field_0x8;
-    local_48 = plVar11;
-    if (local_60 != plVar11) {
+    local_60 = *(longlong **)&world->m_clothInstances;
+    plVar9 = local_60 + *(int *)&(world->m_clothInstances).field_0x8;
+    local_48 = plVar9;
+    if (local_60 != plVar9) {
       do {
         local_50 = *local_60;
         if ((*(int *)(local_50 + 0x48) != 0) && (*(char *)(local_50 + 0x138) != '\0')) {
-          lVar13 = *(longlong *)
+          lVar11 = *(longlong *)
                     (*(longlong *)(*(longlong *)(local_50 + 0x18) + 0x60) +
                     (longlong)*(int *)(local_50 + 0x134) * 8);
-          piVar12 = *(int **)(lVar13 + 0x50);
-          local_58 = piVar12 + *(int *)(lVar13 + 0x58);
-          if (piVar12 != local_58) {
+          piVar10 = *(int **)(lVar11 + 0x50);
+          local_58 = piVar10 + *(int *)(lVar11 + 0x58);
+          if (piVar10 != local_58) {
             do {
-              phVar2 = *(hclSimClothInstance **)
-                        (*(longlong *)(local_50 + 0x40) + (longlong)*piVar12 * 8);
-              uVar5 = hclViewer::getSimClothId((hclViewer *)this,phVar2);
+              simCloth = *(hclSimClothInstance **)
+                          (*(longlong *)(local_50 + 0x40) + (longlong)*piVar10 * 8);
+              simClothId = hclViewer::getSimClothId((hclViewer *)this,simCloth);
               SVar1 = this->m_type;
               if (SVar1 == PARTICLES_AABB) {
-                plVar11 = (longlong *)this->_padding_;
-                lVar3 = this->_padding_;
-                phVar4 = (hkServerObjectHandler *)this->_padding_;
-                lVar13 = *plVar11;
-                uVar6 = (**(code **)(this->_padding_ + 0x10))();
-                uVar8 = computeAABBDisplayId(phVar4,uVar5,this->m_type);
-                phVar10 = &phVar2->m_particlesAabb;
-                uVar7 = *(undefined4 *)(lVar3 + 0x38);
-                puVar9 = local_64;
+                plVar9 = (longlong *)this->_padding_;
+                lVar2 = this->_padding_;
+                phVar3 = (hkServerObjectHandler *)this->_padding_;
+                lVar11 = *plVar9;
+                uVar4 = (**(code **)(this->_padding_ + 0x10))();
+                uVar6 = computeAABBDisplayId(phVar3,simClothId,this->m_type);
+                phVar8 = &simCloth->m_particlesAabb;
+                uVar5 = *(undefined4 *)(lVar2 + 0x38);
+                puVar7 = local_64;
 LAB_142d3a307:
-                (**(code **)(lVar13 + 0x148))(plVar11,puVar9,uVar8,phVar10,uVar7,uVar6);
+                (**(code **)(lVar11 + 0x148))(plVar9,puVar7,uVar6,phVar8,uVar5,uVar4);
               }
               else {
                 if (SVar1 == COLLISION_PARTICLES_AABB) {
-                  plVar11 = (longlong *)this->_padding_;
-                  lVar3 = this->_padding_;
-                  phVar4 = (hkServerObjectHandler *)this->_padding_;
-                  lVar13 = *plVar11;
-                  uVar6 = (**(code **)(this->_padding_ + 0x10))();
-                  uVar8 = computeAABBDisplayId(phVar4,uVar5,this->m_type);
-                  phVar10 = &phVar2->m_collisionParticlesAabb;
-                  uVar7 = *(undefined4 *)(lVar3 + 0x3c);
-                  puVar9 = local_68;
+                  plVar9 = (longlong *)this->_padding_;
+                  lVar2 = this->_padding_;
+                  phVar3 = (hkServerObjectHandler *)this->_padding_;
+                  lVar11 = *plVar9;
+                  uVar4 = (**(code **)(this->_padding_ + 0x10))();
+                  uVar6 = computeAABBDisplayId(phVar3,simClothId,this->m_type);
+                  phVar8 = &simCloth->m_collisionParticlesAabb;
+                  uVar5 = *(undefined4 *)(lVar2 + 0x3c);
+                  puVar7 = local_68;
                   goto LAB_142d3a307;
                 }
                 if ((SVar1 == LANDSCAPE_COLLISION_PARTICLES_AABB) &&
-                   (phVar2->m_simClothData->m_numLandscapeCollidableParticles != 0)) {
-                  plVar11 = (longlong *)this->_padding_;
-                  lVar3 = this->_padding_;
-                  phVar4 = (hkServerObjectHandler *)this->_padding_;
-                  lVar13 = *plVar11;
-                  uVar6 = (**(code **)(this->_padding_ + 0x10))();
-                  uVar8 = computeAABBDisplayId(phVar4,uVar5,this->m_type);
-                  phVar10 = &phVar2->m_landscapeCollisionParticlesAabb;
-                  uVar7 = *(undefined4 *)(lVar3 + 0x40);
-                  puVar9 = local_res20;
+                   (simCloth->m_simClothData->m_numLandscapeCollidableParticles != 0)) {
+                  plVar9 = (longlong *)this->_padding_;
+                  lVar2 = this->_padding_;
+                  phVar3 = (hkServerObjectHandler *)this->_padding_;
+                  lVar11 = *plVar9;
+                  uVar4 = (**(code **)(this->_padding_ + 0x10))();
+                  uVar6 = computeAABBDisplayId(phVar3,simClothId,this->m_type);
+                  phVar8 = &simCloth->m_landscapeCollisionParticlesAabb;
+                  uVar5 = *(undefined4 *)(lVar2 + 0x40);
+                  puVar7 = local_res20;
                   goto LAB_142d3a307;
                 }
               }
-              piVar12 = piVar12 + 1;
-              plVar11 = local_48;
-            } while (piVar12 != local_58);
+              piVar10 = piVar10 + 1;
+              plVar9 = local_48;
+            } while (piVar10 != local_58);
           }
         }
         local_60 = local_60 + 1;
-      } while (local_60 != plVar11);
+      } while (local_60 != plVar9);
     }
   }
   return;
@@ -402,8 +404,8 @@ LAB_142d3a307:
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclSimClothAabbViewer *param_1,pmf_86c5d68b *param_2,
-          char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclSimClothAabbViewer *object,pmf_86c5d68b *method,
+          char *name)
 
 {
   undefined8 uVar1;
@@ -417,11 +419,11 @@ subscribe<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclSimClothAabbViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclSimClothAabbViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -440,19 +442,19 @@ subscribe<hclSimClothAabbViewer,void_(__cdecl_hclSimClothAabbViewer::*)(hclWorld
 
 ulong64 __cdecl
 hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char>
-          (hkPackInt<14> *param_1,uchar *param_2)
+          (hkPackInt<14> *head,uchar *<tail_0>)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_char>(param_2);
-  return uVar1 + param_1->m_value * 0x100;
+  uVar1 = Pack<unsigned___int64,unsigned_char>(<tail_0>);
+  return uVar1 + head->m_value * 0x100;
 }
 
 
 // 142D39EB0  addToObjectHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.h:268)
 
-void __thiscall hclViewer::addToObjectHandler(hclViewer *this,hclWorld *param_1)
+void __thiscall hclViewer::addToObjectHandler(hclViewer *this,hclWorld *world)
 
 {
   return;
@@ -461,7 +463,7 @@ void __thiscall hclViewer::addToObjectHandler(hclViewer *this,hclWorld *param_1)
 
 // 142D3A4A0  removeFromObjectHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.h:271)
 
-void __thiscall hclViewer::removeFromObjectHandler(hclViewer *this,hclWorld *param_1)
+void __thiscall hclViewer::removeFromObjectHandler(hclViewer *this,hclWorld *world)
 
 {
   return;

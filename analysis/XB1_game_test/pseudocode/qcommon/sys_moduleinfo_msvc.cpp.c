@@ -7,7 +7,8 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Sys_ModuleInfo_EnumModules(_func___cdecl_void_HINSTANCE___ptr__MODULEINFO_ptr *param_1)
+bool __cdecl
+Sys_ModuleInfo_EnumModules(_func___cdecl_void_HINSTANCE___ptr__MODULEINFO_ptr *r_callback)
 
 {
   bool bVar1;
@@ -68,7 +69,7 @@ bool __cdecl Sys_ModuleInfo_EnumModules(_func___cdecl_void_HINSTANCE___ptr__MODU
             Com_PrintError(0,"Couldn\'t lookup module information (Error 0x%X)\n");
             return false;
           }
-          (*param_1)(local_818[uVar4],&local_830);
+          (*r_callback)(local_818[uVar4],&local_830);
           uVar4 = uVar4 + 1;
         } while (uVar4 < local_838 >> 3);
       }
@@ -85,12 +86,12 @@ bool __cdecl Sys_ModuleInfo_EnumModules(_func___cdecl_void_HINSTANCE___ptr__MODU
 
 // 1414070D0  Sys_ModuleInfo_GetFilename  (qcommon/sys_moduleinfo_msvc.cpp:117)
 
-bool __cdecl Sys_ModuleInfo_GetFilename(HINSTANCE__ *param_1,char *param_2,int param_3)
+bool __cdecl Sys_ModuleInfo_GetFilename(HINSTANCE__ *module,char *destBuf,int destBufSize)
 
 {
   DWORD DVar1;
   
-  DVar1 = GetModuleFileNameA((HMODULE)param_1,param_2,param_3);
+  DVar1 = GetModuleFileNameA((HMODULE)module,destBuf,destBufSize);
   if (DVar1 == 0) {
     GetLastError();
     Com_PrintError(0,"Couldn\'t lookup name of module %p (Error 0x%X)\n");

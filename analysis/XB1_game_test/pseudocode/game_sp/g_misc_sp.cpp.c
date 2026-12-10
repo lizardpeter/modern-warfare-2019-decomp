@@ -23,7 +23,7 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-EntinfoPosAndScale(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,float *param_4,float *param_5)
+EntinfoPosAndScale(gentity_s *self,vec3_t *source,vec3_t *pos,float *textScale,float *dist)
 
 {
   float fVar1;
@@ -33,14 +33,14 @@ EntinfoPosAndScale(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,float *par
   float fVar5;
   float fVar6;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_misc_sp.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  param_3->v[0] = (param_1->r).absBox.midPoint.v[0];
-  param_3->v[1] = (param_1->r).absBox.midPoint.v[1];
-  param_3->v[2] = (param_1->r).absBox.midPoint.v[2];
+  pos->v[0] = (self->r).absBox.midPoint.v[0];
+  pos->v[1] = (self->r).absBox.midPoint.v[1];
+  pos->v[2] = (self->r).absBox.midPoint.v[2];
   pdVar3 = DVARFLT_g_entinfo_scale;
   if (DVARFLT_g_entinfo_scale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -59,11 +59,11 @@ EntinfoPosAndScale(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,float *par
   }
   if (cl_maxLocalClients < 2) {
     fVar5 = CG_GetViewZoomScale(LOCAL_CLIENT_0);
-    *param_4 = fVar5 * fVar6;
-    fVar6 = param_2->v[0] - (param_1->r).currentOrigin.v[0];
-    fVar5 = param_2->v[1] - (param_1->r).currentOrigin.v[1];
-    fVar1 = param_2->v[2] - (param_1->r).currentOrigin.v[2];
-    *param_5 = SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar1 * fVar1);
+    *textScale = fVar5 * fVar6;
+    fVar6 = source->v[0] - (self->r).currentOrigin.v[0];
+    fVar5 = source->v[1] - (self->r).currentOrigin.v[1];
+    fVar1 = source->v[2] - (self->r).currentOrigin.v[2];
+    *dist = SQRT(fVar5 * fVar5 + fVar6 * fVar6 + fVar1 * fVar1);
     pdVar3 = DVARINT_g_entinfo_type;
     if (DVARINT_g_entinfo_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -89,12 +89,12 @@ EntinfoPosAndScale(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,float *par
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_g_entinfo_maxdist);
-        if ((pdVar3->current).value < *param_5) {
+        if ((pdVar3->current).value < *dist) {
           return;
         }
       }
     }
-    *param_4 = *param_5 * 0.0026041667 * *param_4;
+    *textScale = *dist * 0.0026041667 * *textScale;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -125,17 +125,17 @@ EntinfoPosAndScale(gentity_s *param_1,vec3_t *param_2,vec3_t *param_3,float *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl misc_EntInfo(gentity_s *param_1,vec3_t *param_2)
+void __cdecl misc_EntInfo(gentity_s *self,vec3_t *source)
 
 {
-  scr_string_t sVar1;
-  EntityTagInfo *pEVar2;
+  scr_string_t stringValue;
+  EntityTagInfo *pEVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  char *pcVar5;
-  vec4_t *pvVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
+  char *text;
+  vec4_t *color;
+  float scale;
+  undefined1 auVar4 [64];
   undefined1 auStackY_88 [32];
   float local_48;
   float local_44;
@@ -143,16 +143,16 @@ void __cdecl misc_EntInfo(gentity_s *param_1,vec3_t *param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_misc_sp.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  EntinfoPosAndScale(param_1,param_2,&local_40,&local_48,&local_44);
-  G_DebugBox(&(param_1->r).currentOrigin,&(param_1->r).box,(param_1->r).currentAngles.v[1],
-             &colorMagenta,1,0);
-  pdVar3 = DVARINT_g_entinfo_type;
-  if (param_1->classname == 0) {
+  EntinfoPosAndScale(self,source,&local_40,&local_48,&local_44);
+  G_DebugBox(&(self->r).currentOrigin,&(self->r).box,(self->r).currentAngles.v[1],&colorMagenta,1,0)
+  ;
+  pdVar2 = DVARINT_g_entinfo_type;
+  if (self->classname == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_misc_sp.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,
@@ -164,45 +164,45 @@ void __cdecl misc_EntInfo(gentity_s *param_1,vec3_t *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_entinfo_type);
-  pdVar4 = DVARINT_g_entinfo_type;
-  if ((pdVar3->current).integer != 4) {
+  pdVar3 = DVARINT_g_entinfo_type;
+  if ((pdVar2->current).integer != 4) {
     if (DVARINT_g_entinfo_type == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_g_entinfo_type);
-    if ((pdVar4->current).integer != 5) {
-      pEVar2 = param_1->tagInfo;
-      SL_ConvertToString(param_1->classname);
-      sVar1 = param_1->targetname;
-      if (pEVar2 == (EntityTagInfo *)0x0) {
-        if (sVar1 == 0) {
-          pvVar6 = &color;
+    if ((pdVar3->current).integer != 5) {
+      pEVar1 = self->tagInfo;
+      SL_ConvertToString(self->classname);
+      stringValue = self->targetname;
+      if (pEVar1 == (EntityTagInfo *)0x0) {
+        if (stringValue == 0) {
+          color = &::color;
         }
         else {
-          SL_ConvertToString(sVar1);
-          pvVar6 = &color;
+          SL_ConvertToString(stringValue);
+          color = &::color;
         }
       }
       else {
-        if (sVar1 != 0) {
-          SL_ConvertToString(sVar1);
+        if (stringValue != 0) {
+          SL_ConvertToString(stringValue);
         }
-        pvVar6 = &linked_color;
+        color = &linked_color;
       }
-      auVar8 = ZEXT464((uint)(local_48 * 0.75));
-      pcVar5 = va("%i : %s : %i : %s");
-      fVar7 = auVar8._0_4_;
+      auVar4 = ZEXT464((uint)(local_48 * 0.75));
+      text = va("%i : %s : %i : %s");
+      scale = auVar4._0_4_;
       goto LAB_14204efd0;
     }
   }
-  auVar8 = ZEXT464((uint)(local_48 * 0.75));
-  pvVar6 = &color;
-  pcVar5 = va("%i");
-  fVar7 = auVar8._0_4_;
+  auVar4 = ZEXT464((uint)(local_48 * 0.75));
+  color = &::color;
+  text = va("%i");
+  scale = auVar4._0_4_;
 LAB_14204efd0:
-  G_Main_AddDebugString(&local_40,pvVar6,fVar7,pcVar5);
+  G_Main_AddDebugString(&local_40,color,scale,text);
   return;
 }
 
@@ -247,18 +247,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl EntInfo_Item(gentity_s *param_1,vec3_t *param_2)
+void __cdecl EntInfo_Item(gentity_s *self,vec3_t *source)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *text;
+  longlong lVar2;
   longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
+  float scale;
+  undefined1 auVar5 [64];
   float fVar6;
-  undefined1 auVar7 [64];
-  float fVar8;
-  float fVar9;
+  float fVar7;
   undefined1 auStackY_4c8 [32];
   float local_498;
   float local_494;
@@ -274,8 +274,8 @@ void __cdecl EntInfo_Item(gentity_s *param_1,vec3_t *param_2)
     MY_MAX_DIST_HALF = MY_MAX_DIST * 0.5;
     _Init_thread_footer(&DAT_151a97b3c);
   }
-  if (param_1 != (gentity_s *)0x0) {
-    EntinfoPosAndScale(param_1,param_2,&local_490,&local_494,&local_498);
+  if (self != (gentity_s *)0x0) {
+    EntinfoPosAndScale(self,source,&local_490,&local_494,&local_498);
     if (local_498 <= MY_MAX_DIST) {
       local_480.v[1] = MY_RGB.v[1];
       local_480.v[0] = MY_RGB.v[0];
@@ -287,33 +287,33 @@ void __cdecl EntInfo_Item(gentity_s *param_1,vec3_t *param_2)
         local_480.v[3] = 1.0;
       }
       local_490.v[2] = MY_NEXTLINE * -0.5 + local_490.v[2];
-      fVar9 = 0.8;
-      lVar4 = 0;
-      lVar3 = 2;
-      lVar5 = lVar4;
-      fVar8 = local_494;
+      fVar7 = 0.8;
+      lVar3 = 0;
+      lVar2 = 2;
+      lVar4 = lVar3;
+      fVar6 = local_494;
       do {
-        if (*(short *)((longlong)(&param_1->flags + 5) + lVar5 + 4) != 0) {
-          iVar1 = *(int *)((longlong)(&param_1->flags + 5) + lVar5);
-          BG_GetWeaponName((Weapon *)((longlong)(&param_1->flags + 5) + lVar4 + 4),local_468,0x400);
-          auVar7 = ZEXT464((uint)(fVar8 * fVar9));
+        if (*(short *)((longlong)(&self->flags + 5) + lVar4 + 4) != 0) {
+          iVar1 = *(int *)((longlong)(&self->flags + 5) + lVar4);
+          BG_GetWeaponName((Weapon *)((longlong)(&self->flags + 5) + lVar3 + 4),local_468,0x400);
+          auVar5 = ZEXT464((uint)(fVar6 * fVar7));
           if (iVar1 == 0) {
-            pcVar2 = va("%i: %s (%i + %i)");
-            fVar6 = auVar7._0_4_;
+            text = va("%i: %s (%i + %i)");
+            scale = auVar5._0_4_;
           }
           else {
-            pcVar2 = va("%i: %s (%i,%i + %i)");
-            fVar6 = auVar7._0_4_;
+            text = va("%i: %s (%i,%i + %i)");
+            scale = auVar5._0_4_;
           }
-          G_Main_AddDebugString(&local_490,&local_480,fVar6,pcVar2);
-          G_DebugBox(&(param_1->r).currentOrigin,&(param_1->r).box,(param_1->r).currentAngles.v[1],
+          G_Main_AddDebugString(&local_490,&local_480,scale,text);
+          G_DebugBox(&(self->r).currentOrigin,&(self->r).box,(self->r).currentAngles.v[1],
                      &colorRedFaded,1,0);
           local_490.v[2] = local_490.v[2] + MY_NEXTLINE;
         }
+        lVar3 = lVar3 + 0x50;
         lVar4 = lVar4 + 0x50;
-        lVar5 = lVar5 + 0x50;
-        lVar3 = lVar3 + -1;
-      } while (lVar3 != 0);
+        lVar2 = lVar2 + -1;
+      } while (lVar2 != 0);
     }
     return;
   }
@@ -394,7 +394,7 @@ float __cdecl G_GetEntInfoScale(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Spawn_info_player_start(gentity_s *param_1)
+void __cdecl G_Spawn_info_player_start(gentity_s *ent)
 
 {
   int iVar1;
@@ -408,8 +408,8 @@ void __cdecl G_Spawn_info_player_start(gentity_s *param_1)
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  param_1->handler = '\r';
-  param_1->nextthink = iVar1 + iVar2 * 2;
+  ent->handler = '\r';
+  ent->nextthink = iVar1 + iVar2 * 2;
   return;
 }
 

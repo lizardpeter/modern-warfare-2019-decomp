@@ -34,19 +34,19 @@ GfxConstantBuffer * __cdecl R_SunVis_GetConstantBuffer(void)
 void __cdecl R_InitTransShadowBuffers(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
-  lVar2 = 2;
-  pGVar1 = s_transShadowBoundsDoubleBuffer;
+  lVar1 = 2;
+  buffer = s_transShadowBoundsDoubleBuffer;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar1,GfxWrappedBuffer_Structured,0x1c,0x4000,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Structured,0x1c,0x4000,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "s_transShadowBoundsDoubleBuffer");
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -56,16 +56,16 @@ void __cdecl R_InitTransShadowBuffers(void)
 void __cdecl R_ShutdownTransShadowBuffers(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
-  pGVar1 = s_transShadowBoundsDoubleBuffer;
-  lVar2 = 2;
+  buffer = s_transShadowBoundsDoubleBuffer;
+  lVar1 = 2;
   do {
-    R_ShutdownGfxWrappedBuffer(pGVar1);
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    R_ShutdownGfxWrappedBuffer(buffer);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -89,7 +89,8 @@ void __cdecl R_ShutdownTransShadowBuffers(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_CompressSunShadow_SetConstants(ComputeCmdBufState *param_1,uint param_2,ID3D12Resource **param_3)
+R_CompressSunShadow_SetConstants
+          (ComputeCmdBufState *computeState,uint currentLayer,ID3D12Resource **constantBuffer)
 
 {
   GfxCompressedSunShadowSetup *pGVar1;
@@ -114,13 +115,13 @@ R_CompressSunShadow_SetConstants(ComputeCmdBufState *param_1,uint param_2,ID3D12
   local_40 = pGVar1->m_totalNodesCount;
   local_3c = pGVar1->m_compressedShadowMapMaxSize;
   local_2c = 1.0 / (float)local_48;
-  local_34 = pGVar1->m_layerNodesCount[param_2];
-  local_30 = pGVar1->m_layerNodesOffset[param_2];
+  local_34 = pGVar1->m_layerNodesCount[currentLayer];
+  local_30 = pGVar1->m_layerNodesOffset[currentLayer];
   local_28 = pGVar1->m_downsampleRatio;
   local_24 = 1.0 / ((float)pGVar1->m_downsampleRatio * (float)local_48);
   local_20 = 0;
-  local_38 = param_2;
-  R_UploadAndSetComputeConstants(param_1,0,&local_48,0x30,(void *)0x0);
+  local_38 = currentLayer;
+  R_UploadAndSetComputeConstants(computeState,0,&local_48,0x30,(void *)0x0);
   return;
 }
 
@@ -146,7 +147,8 @@ R_CompressSunShadow_SetConstants(ComputeCmdBufState *param_1,uint param_2,ID3D12
 
 void __cdecl
 RB_CompressSunShadow_InitResources
-          (ComputeCmdBufState *param_1,ID3D12Resource **param_2,CompressShadowMapResources *param_3)
+          (ComputeCmdBufState *computeState,ID3D12Resource **constantBuffer,
+          CompressShadowMapResources *outResources)
 
 {
   undefined8 uVar1;
@@ -154,7 +156,7 @@ RB_CompressSunShadow_InitResources
   undefined8 uVar3;
   GfxCompressedSunShadowSetup *pGVar4;
   R_RT_BufferHandle *pRVar5;
-  GfxWrappedRWBuffer *pGVar6;
+  GfxWrappedRWBuffer *buffer;
   undefined1 auStackY_a8 [32];
   R_RT_BufferHandle local_48;
   ulonglong local_28;
@@ -171,13 +173,13 @@ RB_CompressSunShadow_InitResources
   uVar1 = *(undefined8 *)&pRVar5->field_0x8;
   uVar2 = *(undefined8 *)&pRVar5->field_0x10;
   uVar3 = *(undefined8 *)&pRVar5->field_0x18;
-  *(undefined8 *)&param_3->m_nodesBuffer = *(undefined8 *)pRVar5;
-  *(undefined8 *)&(param_3->m_nodesBuffer).field_0x8 = uVar1;
-  *(undefined8 *)&(param_3->m_nodesBuffer).field_0x10 = uVar2;
-  *(undefined8 *)&(param_3->m_nodesBuffer).field_0x18 = uVar3;
-  pGVar6 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_3);
-  R_ClearBuffer_Uint(param_1,pGVar6,0,true,PIPE_FLUSH_PARTIAL);
-  R_CompressSunShadow_SetConstants(param_1,0,param_2);
+  *(undefined8 *)&outResources->m_nodesBuffer = *(undefined8 *)pRVar5;
+  *(undefined8 *)&(outResources->m_nodesBuffer).field_0x8 = uVar1;
+  *(undefined8 *)&(outResources->m_nodesBuffer).field_0x10 = uVar2;
+  *(undefined8 *)&(outResources->m_nodesBuffer).field_0x18 = uVar3;
+  buffer = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)outResources);
+  R_ClearBuffer_Uint(computeState,buffer,0,true,PIPE_FLUSH_PARTIAL);
+  R_CompressSunShadow_SetConstants(computeState,0,constantBuffer);
   return;
 }
 
@@ -213,8 +215,9 @@ RB_CompressSunShadow_InitResources
 
 void __cdecl
 R_CompressSunShadow_PrepareDataLayout
-          (ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_BufferHandle *param_3,
-          GfxShaderBufferRWView *param_4,uint param_5)
+          (ComputeCmdBufState *computeState,ID3D12Resource **constantBuffer,
+          R_RT_BufferHandle *nodesBuffer,GfxShaderBufferRWView *compressedSunShadow,
+          uint currentLayer)
 
 {
   GfxCompressedSunShadowSetup *pGVar1;
@@ -226,18 +229,20 @@ R_CompressSunShadow_PrepareDataLayout
   pGVar1 = R_CompressedSunShadow_GetSetup();
   this = R_CompressedSunShadow_GetAlgorithm(pGVar1->m_algorithmId);
   ppCVar2 = GfxCompressedSunShadowAlgorithm::GetShaders(this);
-  R_SetComputeShader(param_1,ppCVar2[1]);
+  R_SetComputeShader(computeState,ppCVar2[1]);
   local_res20 = R_Texture_GetResident((rgp.blackImage)->textureId);
-  R_SetComputeTextures(param_1,0,1,&local_res20);
+  R_SetComputeTextures(computeState,0,1,&local_res20);
   local_res20 = R_Texture_GetResident((rgp.blackImage)->textureId);
-  R_SetComputeTextures(param_1,1,1,&local_res20);
-  pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_3);
+  R_SetComputeTextures(computeState,1,1,&local_res20);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)nodesBuffer);
   local_res20 = (GfxTexture *)&pGVar3->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
-  local_res20 = (GfxTexture *)param_4;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
-  R_CompressSunShadow_SetConstants(param_1,param_5,param_2);
-  R_Dispatch(param_1,(pGVar1->m_layerNodesCount[param_5] >> 2) + 0x3f >> 6,1,1);
+  R_SetComputeRWViewsWithCounters
+            (computeState,0,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
+  local_res20 = (GfxTexture *)compressedSunShadow;
+  R_SetComputeRWViewsWithCounters
+            (computeState,1,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
+  R_CompressSunShadow_SetConstants(computeState,currentLayer,constantBuffer);
+  R_Dispatch(computeState,(pGVar1->m_layerNodesCount[currentLayer] >> 2) + 0x3f >> 6,1,1);
   return;
 }
 
@@ -273,8 +278,9 @@ R_CompressSunShadow_PrepareDataLayout
 
 void __cdecl
 R_CompressSunShadow_ResetDataLayout
-          (ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_BufferHandle *param_3,
-          GfxShaderBufferRWView *param_4,uint param_5)
+          (ComputeCmdBufState *computeState,ID3D12Resource **constantBuffer,
+          R_RT_BufferHandle *nodesBuffer,GfxShaderBufferRWView *compressedSunShadow,
+          uint currentLayer)
 
 {
   GfxCompressedSunShadowSetup *pGVar1;
@@ -286,19 +292,22 @@ R_CompressSunShadow_ResetDataLayout
   pGVar1 = R_CompressedSunShadow_GetSetup();
   this = R_CompressedSunShadow_GetAlgorithm(pGVar1->m_algorithmId);
   ppCVar2 = GfxCompressedSunShadowAlgorithm::GetShaders(this);
-  R_SetComputeShader(param_1,ppCVar2[2]);
+  R_SetComputeShader(computeState,ppCVar2[2]);
   local_res20 = R_Texture_GetResident((rgp.blackImage)->textureId);
-  R_SetComputeTextures(param_1,0,1,&local_res20);
+  R_SetComputeTextures(computeState,0,1,&local_res20);
   local_res20 = R_Texture_GetResident((rgp.blackImage)->textureId);
-  R_SetComputeTextures(param_1,1,1,&local_res20);
-  pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_3);
+  R_SetComputeTextures(computeState,1,1,&local_res20);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)nodesBuffer);
   local_res20 = (GfxTexture *)&pGVar3->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
-  local_res20 = (GfxTexture *)param_4;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
-  R_CompressSunShadow_SetConstants(param_1,param_5,param_2);
-  R_Dispatch(param_1,(pGVar1->m_totalNodesCount - pGVar1->m_layerNodesOffset[param_5]) + 0x3f >> 6,1
-             ,1);
+  R_SetComputeRWViewsWithCounters
+            (computeState,0,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
+  local_res20 = (GfxTexture *)compressedSunShadow;
+  R_SetComputeRWViewsWithCounters
+            (computeState,1,1,(GfxShaderBufferRWView **)&local_res20,(uint *)0x0);
+  R_CompressSunShadow_SetConstants(computeState,currentLayer,constantBuffer);
+  R_Dispatch(computeState,
+             (pGVar1->m_totalNodesCount - pGVar1->m_layerNodesOffset[currentLayer]) + 0x3f >> 6,1,1)
+  ;
   return;
 }
 
@@ -321,20 +330,20 @@ R_CompressSunShadow_ResetDataLayout
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_CompressSunShadow(ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_DepthHandle *param_3,
-                   R_RT_DepthHandle *param_4,R_RT_BufferHandle *param_5,
-                   GfxShaderBufferRWView *param_6)
+R_CompressSunShadow(ComputeCmdBufState *computeState,ID3D12Resource **constantBuffer,
+                   R_RT_DepthHandle *depthRt,R_RT_DepthHandle *depthBackRt,
+                   R_RT_BufferHandle *nodesBuffer,GfxShaderBufferRWView *compressedSunShadow)
 
 {
-  GfxShaderBufferRWView *pGVar1;
-  GfxCompressedSunShadowSetup *pGVar2;
-  R_RT_Surface *pRVar3;
-  GfxCompressedSunShadowAlgorithm *pGVar4;
-  ComputeShader **ppCVar5;
+  GfxShaderBufferRWView *compressedSunShadow_00;
+  GfxCompressedSunShadowSetup *pGVar1;
+  R_RT_Surface *pRVar2;
+  GfxCompressedSunShadowAlgorithm *pGVar3;
+  ComputeShader **ppCVar4;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
-  longlong lVar10;
+  longlong lVar9;
   GfxTexture *local_res18;
   R_RT_DepthHandle *local_res20;
   R_RT_Surface *local_d8;
@@ -352,55 +361,57 @@ R_CompressSunShadow(ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_De
   undefined8 uStack_68;
   undefined8 uStack_60;
   R_RT_Handle local_58;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
-  local_res18 = (GfxTexture *)param_3;
-  local_res20 = param_4;
-  pGVar2 = R_CompressedSunShadow_GetSetup();
-  local_88 = pGVar2;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  if (((uint)(pRVar3->m_image).m_base.width !=
-       pGVar2->m_shadowMapResolution * pGVar2->m_downsampleRatio) ||
-     (pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4), pGVar1 = param_6,
-     (uint)(pRVar3->m_image).m_base.width !=
-     pGVar2->m_shadowMapResolution * pGVar2->m_downsampleRatio)) {
+  local_res18 = (GfxTexture *)depthRt;
+  local_res20 = depthBackRt;
+  pGVar1 = R_CompressedSunShadow_GetSetup();
+  local_88 = pGVar1;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+  if (((uint)(pRVar2->m_image).m_base.width !=
+       pGVar1->m_shadowMapResolution * pGVar1->m_downsampleRatio) ||
+     (pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthBackRt),
+     compressedSunShadow_00 = compressedSunShadow,
+     (uint)(pRVar2->m_image).m_base.width !=
+     pGVar1->m_shadowMapResolution * pGVar1->m_downsampleRatio)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp",0xea,
                        ASSERT_TYPE_ASSERT,
                        "(depthRt.GetWidth() == cssSetup->m_shadowMapResolution * cssSetup->m_downsampleRatio && depthBackRt.GetWidth() == cssSetup->m_shadowMapResolution * cssSetup->m_downsampleRatio)"
                        ,"%s");
   }
-  uVar6 = pGVar2->m_layersCount;
-  uVar7 = 0;
-  uVar8 = uVar6 - 1;
-  uVar9 = (ulonglong)uVar8;
-  if (uVar8 != 0) {
-    lVar10 = 0x14;
+  uVar5 = pGVar1->m_layersCount;
+  uVar6 = 0;
+  uVar7 = uVar5 - 1;
+  uVar8 = (ulonglong)uVar7;
+  if (uVar7 != 0) {
+    lVar9 = 0x14;
     do {
-      local_58.m_surfaceID = *(ushort *)&param_4->field_0x0;
-      local_58._2_6_ = *(undefined6 *)&param_4->field_0x2;
-      local_58.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-      local_58.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-      local_58.m_tracking.m_name = *(char **)&param_4->field_0x10;
-      local_58.m_tracking.m_location = *(char **)&param_4->field_0x18;
-      local_b8 = *(GfxTexture_u_0 *)param_5;
-      uStack_b0 = *(undefined8 *)&param_5->field_0x8;
-      uStack_a8 = *(undefined8 *)&param_5->field_0x10;
-      uStack_a0 = *(undefined8 *)&param_5->field_0x18;
+      local_58.m_surfaceID = *(ushort *)&depthBackRt->field_0x0;
+      local_58._2_6_ = *(undefined6 *)&depthBackRt->field_0x2;
+      local_58.m_tracking.m_allocCounter = *(uint *)&depthBackRt->field_0x8;
+      local_58.m_tracking._4_4_ = *(undefined4 *)&depthBackRt->field_0xc;
+      local_58.m_tracking.m_name = *(char **)&depthBackRt->field_0x10;
+      local_58.m_tracking.m_location = *(char **)&depthBackRt->field_0x18;
+      local_b8 = *(GfxTexture_u_0 *)nodesBuffer;
+      uStack_b0 = *(undefined8 *)&nodesBuffer->field_0x8;
+      uStack_a8 = *(undefined8 *)&nodesBuffer->field_0x10;
+      uStack_a0 = *(undefined8 *)&nodesBuffer->field_0x18;
       local_78 = local_res18->field0_0x0;
       uStack_70 = *(undefined8 *)&local_res18->shaderView;
       uStack_68 = *(undefined8 *)&(local_res18->shaderView).field_0x8;
       uStack_60 = *(undefined8 *)&local_res18->shaderRWView;
-      pGVar2 = R_CompressedSunShadow_GetSetup();
-      pGVar4 = R_CompressedSunShadow_GetAlgorithm(pGVar2->m_algorithmId);
-      ppCVar5 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar4);
-      R_SetComputeShader(param_1,*ppCVar5);
-      pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
-      param_6 = (GfxShaderBufferRWView *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-      R_SetComputeTextures(param_1,0,1,(GfxTexture **)&param_6);
-      pRVar3 = R_RT_Handle::GetSurface(&local_58);
-      local_c8[0] = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-      R_SetComputeTextures(param_1,1,1,local_c8);
+      pGVar1 = R_CompressedSunShadow_GetSetup();
+      pGVar3 = R_CompressedSunShadow_GetAlgorithm(pGVar1->m_algorithmId);
+      ppCVar4 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar3);
+      R_SetComputeShader(computeState,*ppCVar4);
+      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
+      compressedSunShadow =
+           (GfxShaderBufferRWView *)R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+      R_SetComputeTextures(computeState,0,1,(GfxTexture **)&compressedSunShadow);
+      pRVar2 = R_RT_Handle::GetSurface(&local_58);
+      local_c8[0] = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+      R_SetComputeTextures(computeState,1,1,local_c8);
       local_d0 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
       if ((~(byte)(local_d0->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -409,100 +420,104 @@ R_CompressSunShadow(ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_De
                            "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
       }
       local_d0 = (R_RT_Surface *)((longlong)&local_d0->field19_0x438 + 0x20);
-      R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_d0,(uint *)0x0);
-      local_d0 = (R_RT_Surface *)pGVar1;
-      R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_d0,(uint *)0x0);
-      R_CompressSunShadow_SetConstants(param_1,uVar7,param_2);
-      R_Dispatch(param_1,*(int *)((longlong)pGVar2->m_layerNodesCount + lVar10 + -0x14) + 0x3fU >> 6
-                 ,1,1);
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-      uVar7 = uVar7 + 1;
-      lVar10 = lVar10 + 4;
-      param_3 = (R_RT_DepthHandle *)local_res18;
-      param_4 = local_res20;
-    } while (uVar7 < uVar8);
+      R_SetComputeRWViewsWithCounters
+                (computeState,0,1,(GfxShaderBufferRWView **)&local_d0,(uint *)0x0);
+      local_d0 = (R_RT_Surface *)compressedSunShadow_00;
+      R_SetComputeRWViewsWithCounters
+                (computeState,1,1,(GfxShaderBufferRWView **)&local_d0,(uint *)0x0);
+      R_CompressSunShadow_SetConstants(computeState,uVar6,constantBuffer);
+      R_Dispatch(computeState,
+                 *(int *)((longlong)pGVar1->m_layerNodesCount + lVar9 + -0x14) + 0x3fU >> 6,1,1);
+      R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+      uVar6 = uVar6 + 1;
+      lVar9 = lVar9 + 4;
+      depthRt = (R_RT_DepthHandle *)local_res18;
+      depthBackRt = local_res20;
+    } while (uVar6 < uVar7);
   }
-  if (uVar8 != 0) {
-    uVar6 = uVar6 - 2;
-    param_6 = (GfxShaderBufferRWView *)CONCAT44(param_6._4_4_,uVar6);
-    lVar10 = uVar9 * 4 + 0x14;
+  if (uVar7 != 0) {
+    uVar5 = uVar5 - 2;
+    compressedSunShadow = (GfxShaderBufferRWView *)CONCAT44(compressedSunShadow._4_4_,uVar5);
+    lVar9 = uVar8 * 4 + 0x14;
     do {
-      uVar7 = (int)uVar9 - 1;
-      uVar9 = (ulonglong)uVar7;
-      if (uVar7 == uVar6) {
-        local_58.m_surfaceID = *(ushort *)&param_4->field_0x0;
-        local_58._2_6_ = *(undefined6 *)&param_4->field_0x2;
-        local_58.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-        local_58.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-        local_58.m_tracking.m_name = *(char **)&param_4->field_0x10;
-        local_58.m_tracking.m_location = *(char **)&param_4->field_0x18;
-        local_78 = *(GfxTexture_u_0 *)param_5;
-        uStack_70 = *(undefined8 *)&param_5->field_0x8;
-        uStack_68 = *(undefined8 *)&param_5->field_0x10;
-        uStack_60 = *(undefined8 *)&param_5->field_0x18;
-        local_b8 = ((GfxTexture *)param_3)->field0_0x0;
-        uStack_b0 = *(undefined8 *)&((GfxTexture *)param_3)->shaderView;
-        uStack_a8 = *(undefined8 *)&(((GfxTexture *)param_3)->shaderView).field_0x8;
-        uStack_a0 = *(undefined8 *)&((GfxTexture *)param_3)->shaderRWView;
-        pGVar2 = R_CompressedSunShadow_GetSetup();
-        pGVar4 = R_CompressedSunShadow_GetAlgorithm(pGVar2->m_algorithmId);
-        ppCVar5 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar4);
-        R_SetComputeShader(param_1,ppCVar5[3]);
-        pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
-        local_d0 = (R_RT_Surface *)R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-        R_SetComputeTextures(param_1,0,1,(GfxTexture **)&local_d0);
-        pRVar3 = R_RT_Handle::GetSurface(&local_58);
-        local_c8[0] = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-        R_SetComputeTextures(param_1,1,1,local_c8);
-        pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
-        if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
+      uVar6 = (int)uVar8 - 1;
+      uVar8 = (ulonglong)uVar6;
+      if (uVar6 == uVar5) {
+        local_58.m_surfaceID = *(ushort *)&depthBackRt->field_0x0;
+        local_58._2_6_ = *(undefined6 *)&depthBackRt->field_0x2;
+        local_58.m_tracking.m_allocCounter = *(uint *)&depthBackRt->field_0x8;
+        local_58.m_tracking._4_4_ = *(undefined4 *)&depthBackRt->field_0xc;
+        local_58.m_tracking.m_name = *(char **)&depthBackRt->field_0x10;
+        local_58.m_tracking.m_location = *(char **)&depthBackRt->field_0x18;
+        local_78 = *(GfxTexture_u_0 *)nodesBuffer;
+        uStack_70 = *(undefined8 *)&nodesBuffer->field_0x8;
+        uStack_68 = *(undefined8 *)&nodesBuffer->field_0x10;
+        uStack_60 = *(undefined8 *)&nodesBuffer->field_0x18;
+        local_b8 = ((GfxTexture *)depthRt)->field0_0x0;
+        uStack_b0 = *(undefined8 *)&((GfxTexture *)depthRt)->shaderView;
+        uStack_a8 = *(undefined8 *)&(((GfxTexture *)depthRt)->shaderView).field_0x8;
+        uStack_a0 = *(undefined8 *)&((GfxTexture *)depthRt)->shaderRWView;
+        pGVar1 = R_CompressedSunShadow_GetSetup();
+        pGVar3 = R_CompressedSunShadow_GetAlgorithm(pGVar1->m_algorithmId);
+        ppCVar4 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar3);
+        R_SetComputeShader(computeState,ppCVar4[3]);
+        pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
+        local_d0 = (R_RT_Surface *)R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+        R_SetComputeTextures(computeState,0,1,(GfxTexture **)&local_d0);
+        pRVar2 = R_RT_Handle::GetSurface(&local_58);
+        local_c8[0] = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+        R_SetComputeTextures(computeState,1,1,local_c8);
+        pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
+        if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                              ASSERT_TYPE_ASSERT,
                              "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
         }
-        local_d8 = (R_RT_Surface *)((longlong)&pRVar3->field19_0x438 + 0x20);
-        R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0)
-        ;
-        local_d8 = (R_RT_Surface *)pGVar1;
-        R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0)
-        ;
-        R_CompressSunShadow_SetConstants(param_1,uVar7,param_2);
-        R_Dispatch(param_1,(*(uint *)((longlong)pGVar2->m_layerNodesCount + lVar10 + -0x18) >> 2) +
-                           0x3f >> 6,1,1);
+        local_d8 = (R_RT_Surface *)((longlong)&pRVar2->field19_0x438 + 0x20);
+        R_SetComputeRWViewsWithCounters
+                  (computeState,0,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0);
+        local_d8 = (R_RT_Surface *)compressedSunShadow_00;
+        R_SetComputeRWViewsWithCounters
+                  (computeState,1,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0);
+        R_CompressSunShadow_SetConstants(computeState,uVar6,constantBuffer);
+        R_Dispatch(computeState,
+                   (*(uint *)((longlong)pGVar1->m_layerNodesCount + lVar9 + -0x18) >> 2) + 0x3f >> 6
+                   ,1,1);
       }
       else {
-        local_b8 = *(GfxTexture_u_0 *)param_5;
-        uStack_b0 = *(undefined8 *)&param_5->field_0x8;
-        uStack_a8 = *(undefined8 *)&param_5->field_0x10;
-        uStack_a0 = *(undefined8 *)&param_5->field_0x18;
+        local_b8 = *(GfxTexture_u_0 *)nodesBuffer;
+        uStack_b0 = *(undefined8 *)&nodesBuffer->field_0x8;
+        uStack_a8 = *(undefined8 *)&nodesBuffer->field_0x10;
+        uStack_a0 = *(undefined8 *)&nodesBuffer->field_0x18;
         R_CompressSunShadow_PrepareDataLayout
-                  (param_1,param_2,(R_RT_BufferHandle *)&local_b8,pGVar1,uVar7);
-        R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-        local_78 = *(GfxTexture_u_0 *)param_5;
-        uStack_70 = *(undefined8 *)&param_5->field_0x8;
-        uStack_68 = *(undefined8 *)&param_5->field_0x10;
-        uStack_60 = *(undefined8 *)&param_5->field_0x18;
-        local_58.m_surfaceID = *(ushort *)&param_4->field_0x0;
-        local_58._2_6_ = *(undefined6 *)&param_4->field_0x2;
-        local_58.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-        local_58.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-        local_58.m_tracking.m_name = *(char **)&param_4->field_0x10;
-        local_58.m_tracking.m_location = *(char **)&param_4->field_0x18;
+                  (computeState,constantBuffer,(R_RT_BufferHandle *)&local_b8,compressedSunShadow_00
+                   ,uVar6);
+        R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+        local_78 = *(GfxTexture_u_0 *)nodesBuffer;
+        uStack_70 = *(undefined8 *)&nodesBuffer->field_0x8;
+        uStack_68 = *(undefined8 *)&nodesBuffer->field_0x10;
+        uStack_60 = *(undefined8 *)&nodesBuffer->field_0x18;
+        local_58.m_surfaceID = *(ushort *)&depthBackRt->field_0x0;
+        local_58._2_6_ = *(undefined6 *)&depthBackRt->field_0x2;
+        local_58.m_tracking.m_allocCounter = *(uint *)&depthBackRt->field_0x8;
+        local_58.m_tracking._4_4_ = *(undefined4 *)&depthBackRt->field_0xc;
+        local_58.m_tracking.m_name = *(char **)&depthBackRt->field_0x10;
+        local_58.m_tracking.m_location = *(char **)&depthBackRt->field_0x18;
         local_b8 = local_res18->field0_0x0;
         uStack_b0 = *(undefined8 *)&local_res18->shaderView;
         uStack_a8 = *(undefined8 *)&(local_res18->shaderView).field_0x8;
         uStack_a0 = *(undefined8 *)&local_res18->shaderRWView;
-        pGVar2 = R_CompressedSunShadow_GetSetup();
-        pGVar4 = R_CompressedSunShadow_GetAlgorithm(pGVar2->m_algorithmId);
-        ppCVar5 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar4);
-        R_SetComputeShader(param_1,ppCVar5[3]);
-        pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
-        local_98 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-        R_SetComputeTextures(param_1,0,1,&local_98);
-        pRVar3 = R_RT_Handle::GetSurface(&local_58);
-        local_90 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-        R_SetComputeTextures(param_1,1,1,&local_90);
+        pGVar1 = R_CompressedSunShadow_GetSetup();
+        pGVar3 = R_CompressedSunShadow_GetAlgorithm(pGVar1->m_algorithmId);
+        ppCVar4 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar3);
+        R_SetComputeShader(computeState,ppCVar4[3]);
+        pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
+        local_98 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+        R_SetComputeTextures(computeState,0,1,&local_98);
+        pRVar2 = R_RT_Handle::GetSurface(&local_58);
+        local_90 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+        R_SetComputeTextures(computeState,1,1,&local_90);
         local_d8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
         if ((~(byte)(local_d8->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -511,41 +526,44 @@ R_CompressSunShadow(ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_De
                              "(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)","%s");
         }
         local_d8 = (R_RT_Surface *)((longlong)&local_d8->field19_0x438 + 0x20);
-        R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0)
-        ;
-        local_d8 = (R_RT_Surface *)pGVar1;
-        R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0)
-        ;
-        R_CompressSunShadow_SetConstants(param_1,uVar7,param_2);
-        R_Dispatch(param_1,(*(uint *)((longlong)pGVar2->m_layerNodesCount + lVar10 + -0x18) >> 2) +
-                           0x3f >> 6,1,1);
-        R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-        local_b8 = *(GfxTexture_u_0 *)param_5;
-        uStack_b0 = *(undefined8 *)&param_5->field_0x8;
-        uStack_a8 = *(undefined8 *)&param_5->field_0x10;
-        uStack_a0 = *(undefined8 *)&param_5->field_0x18;
+        R_SetComputeRWViewsWithCounters
+                  (computeState,0,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0);
+        local_d8 = (R_RT_Surface *)compressedSunShadow_00;
+        R_SetComputeRWViewsWithCounters
+                  (computeState,1,1,(GfxShaderBufferRWView **)&local_d8,(uint *)0x0);
+        R_CompressSunShadow_SetConstants(computeState,uVar6,constantBuffer);
+        R_Dispatch(computeState,
+                   (*(uint *)((longlong)pGVar1->m_layerNodesCount + lVar9 + -0x18) >> 2) + 0x3f >> 6
+                   ,1,1);
+        R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+        local_b8 = *(GfxTexture_u_0 *)nodesBuffer;
+        uStack_b0 = *(undefined8 *)&nodesBuffer->field_0x8;
+        uStack_a8 = *(undefined8 *)&nodesBuffer->field_0x10;
+        uStack_a0 = *(undefined8 *)&nodesBuffer->field_0x18;
         R_CompressSunShadow_ResetDataLayout
-                  (param_1,param_2,(R_RT_BufferHandle *)&local_b8,pGVar1,uVar7);
+                  (computeState,constantBuffer,(R_RT_BufferHandle *)&local_b8,compressedSunShadow_00
+                   ,uVar6);
       }
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-      lVar10 = lVar10 + -4;
-      param_3 = (R_RT_DepthHandle *)local_res18;
-      param_4 = local_res20;
-      uVar6 = (uint)param_6;
-    } while (uVar7 != 0);
+      R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+      lVar9 = lVar9 + -4;
+      depthRt = (R_RT_DepthHandle *)local_res18;
+      depthBackRt = local_res20;
+      uVar5 = (uint)compressedSunShadow;
+    } while (uVar6 != 0);
   }
-  local_b8 = *(GfxTexture_u_0 *)param_5;
-  uStack_b0 = *(undefined8 *)&param_5->field_0x8;
-  uStack_a8 = *(undefined8 *)&param_5->field_0x10;
-  uStack_a0 = *(undefined8 *)&param_5->field_0x18;
-  uVar6 = local_88->m_layersCount - 1;
-  R_CompressSunShadow_PrepareDataLayout(param_1,param_2,(R_RT_BufferHandle *)&local_b8,pGVar1,uVar6)
-  ;
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  local_78 = *(GfxTexture_u_0 *)param_5;
-  uStack_70 = *(undefined8 *)&param_5->field_0x8;
-  uStack_68 = *(undefined8 *)&param_5->field_0x10;
-  uStack_60 = *(undefined8 *)&param_5->field_0x18;
+  local_b8 = *(GfxTexture_u_0 *)nodesBuffer;
+  uStack_b0 = *(undefined8 *)&nodesBuffer->field_0x8;
+  uStack_a8 = *(undefined8 *)&nodesBuffer->field_0x10;
+  uStack_a0 = *(undefined8 *)&nodesBuffer->field_0x18;
+  uVar5 = local_88->m_layersCount - 1;
+  R_CompressSunShadow_PrepareDataLayout
+            (computeState,constantBuffer,(R_RT_BufferHandle *)&local_b8,compressedSunShadow_00,uVar5
+            );
+  R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+  local_78 = *(GfxTexture_u_0 *)nodesBuffer;
+  uStack_70 = *(undefined8 *)&nodesBuffer->field_0x8;
+  uStack_68 = *(undefined8 *)&nodesBuffer->field_0x10;
+  uStack_60 = *(undefined8 *)&nodesBuffer->field_0x18;
   local_58.m_surfaceID = *(ushort *)&local_res20->field_0x0;
   local_58._2_6_ = *(undefined6 *)&local_res20->field_0x2;
   local_58.m_tracking.m_allocCounter = *(uint *)&local_res20->field_0x8;
@@ -556,32 +574,35 @@ R_CompressSunShadow(ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_De
   uStack_b0 = *(undefined8 *)&local_res18->shaderView;
   uStack_a8 = *(undefined8 *)&(local_res18->shaderView).field_0x8;
   uStack_a0 = *(undefined8 *)&local_res18->shaderRWView;
-  pGVar2 = R_CompressedSunShadow_GetSetup();
-  pGVar4 = R_CompressedSunShadow_GetAlgorithm(pGVar2->m_algorithmId);
-  ppCVar5 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar4);
-  R_SetComputeShader(param_1,ppCVar5[3]);
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
-  local_res18 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,&local_res18);
-  pRVar3 = R_RT_Handle::GetSurface(&local_58);
-  local_res18 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,1,1,&local_res18);
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
-  if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) == 0) {
-    local_res18 = (GfxTexture *)((longlong)&pRVar3->field19_0x438 + 0x20);
-    R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_res18,(uint *)0x0);
-    local_res18 = (GfxTexture *)pGVar1;
-    R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_res18,(uint *)0x0);
-    R_CompressSunShadow_SetConstants(param_1,uVar6,param_2);
-    R_Dispatch(param_1,(pGVar2->m_layerNodesCount[uVar6] >> 2) + 0x3f >> 6,1,1);
-    R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-    local_b8 = *(GfxTexture_u_0 *)param_5;
-    uStack_b0 = *(undefined8 *)&param_5->field_0x8;
-    uStack_a8 = *(undefined8 *)&param_5->field_0x10;
-    uStack_a0 = *(undefined8 *)&param_5->field_0x18;
-    R_CompressSunShadow_ResetDataLayout(param_1,param_2,(R_RT_BufferHandle *)&local_b8,pGVar1,uVar6)
-    ;
-    R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+  pGVar1 = R_CompressedSunShadow_GetSetup();
+  pGVar3 = R_CompressedSunShadow_GetAlgorithm(pGVar1->m_algorithmId);
+  ppCVar4 = GfxCompressedSunShadowAlgorithm::GetShaders(pGVar3);
+  R_SetComputeShader(computeState,ppCVar4[3]);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_b8);
+  local_res18 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+  R_SetComputeTextures(computeState,0,1,&local_res18);
+  pRVar2 = R_RT_Handle::GetSurface(&local_58);
+  local_res18 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+  R_SetComputeTextures(computeState,1,1,&local_res18);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_78);
+  if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) == 0) {
+    local_res18 = (GfxTexture *)((longlong)&pRVar2->field19_0x438 + 0x20);
+    R_SetComputeRWViewsWithCounters
+              (computeState,0,1,(GfxShaderBufferRWView **)&local_res18,(uint *)0x0);
+    local_res18 = (GfxTexture *)compressedSunShadow_00;
+    R_SetComputeRWViewsWithCounters
+              (computeState,1,1,(GfxShaderBufferRWView **)&local_res18,(uint *)0x0);
+    R_CompressSunShadow_SetConstants(computeState,uVar5,constantBuffer);
+    R_Dispatch(computeState,(pGVar1->m_layerNodesCount[uVar5] >> 2) + 0x3f >> 6,1,1);
+    R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
+    local_b8 = *(GfxTexture_u_0 *)nodesBuffer;
+    uStack_b0 = *(undefined8 *)&nodesBuffer->field_0x8;
+    uStack_a8 = *(undefined8 *)&nodesBuffer->field_0x10;
+    uStack_a0 = *(undefined8 *)&nodesBuffer->field_0x18;
+    R_CompressSunShadow_ResetDataLayout
+              (computeState,constantBuffer,(R_RT_BufferHandle *)&local_b8,compressedSunShadow_00,
+               uVar5);
+    R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -610,8 +631,9 @@ R_CompressSunShadow(ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_De
 
 void __cdecl
 R_CompressSunShadow_ManageResources
-          (ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_DepthHandle *param_3,
-          R_RT_DepthHandle *param_4,GfxShaderBufferRWView *param_5)
+          (ComputeCmdBufState *computeState,ID3D12Resource **constantBuffer,
+          R_RT_DepthHandle *depthRt,R_RT_DepthHandle *depthBackRt,
+          GfxShaderBufferRWView *compressedSunShadow)
 
 {
   R_RT_Handle local_88;
@@ -619,33 +641,35 @@ R_CompressSunShadow_ManageResources
   R_RT_DepthHandle local_48;
   R_RT_Handle local_28;
   
-  RB_CompressSunShadow_InitResources(param_1,param_2,(CompressShadowMapResources *)&local_88);
+  RB_CompressSunShadow_InitResources
+            (computeState,constantBuffer,(CompressShadowMapResources *)&local_88);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,param_5,0,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  local_28.m_surfaceID = *(ushort *)&param_3->field_0x0;
-  local_28._2_6_ = *(undefined6 *)&param_3->field_0x2;
-  local_28.m_tracking.m_allocCounter = *(uint *)&param_3->field_0x8;
-  local_28.m_tracking._4_4_ = *(undefined4 *)&param_3->field_0xc;
-  local_28.m_tracking.m_name = *(char **)&param_3->field_0x10;
-  local_28.m_tracking.m_location = *(char **)&param_3->field_0x18;
+            ((CmdBufState *)computeState,compressedSunShadow,0,
+             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
+  local_28.m_surfaceID = *(ushort *)&depthRt->field_0x0;
+  local_28._2_6_ = *(undefined6 *)&depthRt->field_0x2;
+  local_28.m_tracking.m_allocCounter = *(uint *)&depthRt->field_0x8;
+  local_28.m_tracking._4_4_ = *(undefined4 *)&depthRt->field_0xc;
+  local_28.m_tracking.m_name = *(char **)&depthRt->field_0x10;
+  local_28.m_tracking.m_location = *(char **)&depthRt->field_0x18;
   local_68.m_surfaceID = local_88.m_surfaceID;
   local_68._2_6_ = local_88._2_6_;
   local_68.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
   local_68.m_tracking._4_4_ = local_88.m_tracking._4_4_;
   local_68.m_tracking.m_name = local_88.m_tracking.m_name;
   local_68.m_tracking.m_location = local_88.m_tracking.m_location;
-  local_48._0_8_ = *(undefined8 *)param_4;
-  local_48._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_48._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_48._24_8_ = *(undefined8 *)&param_4->field_0x18;
-  R_CompressSunShadow(param_1,param_2,(R_RT_DepthHandle *)&local_28,&local_48,
-                      (R_RT_BufferHandle *)&local_68,param_5);
+  local_48._0_8_ = *(undefined8 *)depthBackRt;
+  local_48._8_8_ = *(undefined8 *)&depthBackRt->field_0x8;
+  local_48._16_8_ = *(undefined8 *)&depthBackRt->field_0x10;
+  local_48._24_8_ = *(undefined8 *)&depthBackRt->field_0x18;
+  R_CompressSunShadow(computeState,constantBuffer,(R_RT_DepthHandle *)&local_28,&local_48,
+                      (R_RT_BufferHandle *)&local_68,compressedSunShadow);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,param_5,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+            ((CmdBufState *)computeState,compressedSunShadow,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
+             ,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   local_28.m_surfaceID = local_88.m_surfaceID;
   local_28._2_6_ = local_88._2_6_;
   local_28.m_tracking.m_allocCounter = local_88.m_tracking.m_allocCounter;
@@ -688,24 +712,27 @@ R_CompressSunShadow_ManageResources
 
 void __cdecl
 R_CompressSunShadow_Debug
-          (ComputeCmdBufState *param_1,ID3D12Resource **param_2,R_RT_DepthHandle *param_3,
-          R_RT_DepthHandle *param_4,GfxShaderBufferRWView *param_5,bool param_6)
+          (ComputeCmdBufState *computeState,ID3D12Resource **constantBuffer,
+          R_RT_DepthHandle *depthRt,R_RT_DepthHandle *depthBackRt,
+          GfxShaderBufferRWView *compressedSunShadow,bool copyDepthBack)
 
 {
-  GfxShaderBufferRWView *pGVar1;
-  R_RT_Surface *pRVar2;
-  GfxCompressedSunShadowSetup *pGVar3;
-  uint uVar4;
+  GfxShaderBufferRWView *shaderRWView;
+  R_RT_Surface *pRVar1;
+  GfxCompressedSunShadowSetup *pGVar2;
+  uint xCount;
   R_RT_Handle local_98;
   R_RT_Handle local_78;
   R_RT_Handle local_58;
   R_RT_Handle local_38;
   
-  RB_CompressSunShadow_InitResources(param_1,param_2,(CompressShadowMapResources *)&local_98);
-  pGVar1 = param_5;
+  RB_CompressSunShadow_InitResources
+            (computeState,constantBuffer,(CompressShadowMapResources *)&local_98);
+  shaderRWView = compressedSunShadow;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,param_5,0,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-             D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)computeState,compressedSunShadow,0,
+             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_78.m_surfaceID = local_98.m_surfaceID;
   local_78._2_6_ = local_98._2_6_;
   local_78.m_tracking.m_allocCounter = local_98.m_tracking.m_allocCounter;
@@ -713,53 +740,56 @@ R_CompressSunShadow_Debug
   local_78.m_tracking.m_name = local_98.m_tracking.m_name;
   local_78.m_tracking.m_location = local_98.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_78,D3D12_RESOURCE_STATE_GENERIC_READ,
+            ((CmdBufState *)computeState,&local_78,D3D12_RESOURCE_STATE_GENERIC_READ,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  local_78.m_surfaceID = *(ushort *)&param_3->field_0x0;
-  local_78._2_6_ = *(undefined6 *)&param_3->field_0x2;
-  local_78.m_tracking.m_allocCounter = *(uint *)&param_3->field_0x8;
-  local_78.m_tracking._4_4_ = *(undefined4 *)&param_3->field_0xc;
-  local_78.m_tracking.m_name = *(char **)&param_3->field_0x10;
-  local_78.m_tracking.m_location = *(char **)&param_3->field_0x18;
+  R_FlushResourceTransitions((CmdBufState *)computeState);
+  local_78.m_surfaceID = *(ushort *)&depthRt->field_0x0;
+  local_78._2_6_ = *(undefined6 *)&depthRt->field_0x2;
+  local_78.m_tracking.m_allocCounter = *(uint *)&depthRt->field_0x8;
+  local_78.m_tracking._4_4_ = *(undefined4 *)&depthRt->field_0xc;
+  local_78.m_tracking.m_name = *(char **)&depthRt->field_0x10;
+  local_78.m_tracking.m_location = *(char **)&depthRt->field_0x18;
   local_38.m_surfaceID = local_98.m_surfaceID;
   local_38._2_6_ = local_98._2_6_;
   local_38.m_tracking.m_allocCounter = local_98.m_tracking.m_allocCounter;
   local_38.m_tracking._4_4_ = local_98.m_tracking._4_4_;
   local_38.m_tracking.m_name = local_98.m_tracking.m_name;
   local_38.m_tracking.m_location = local_98.m_tracking.m_location;
-  local_58.m_surfaceID = *(ushort *)&param_4->field_0x0;
-  local_58._2_6_ = *(undefined6 *)&param_4->field_0x2;
-  local_58.m_tracking.m_allocCounter = *(uint *)&param_4->field_0x8;
-  local_58.m_tracking._4_4_ = *(undefined4 *)&param_4->field_0xc;
-  local_58.m_tracking.m_name = *(char **)&param_4->field_0x10;
-  local_58.m_tracking.m_location = *(char **)&param_4->field_0x18;
-  R_SetComputeShader(param_1,rgp.compressShadowMapIntervals[4]);
-  pRVar2 = R_RT_Handle::GetSurface(&local_78);
-  param_5 = (GfxShaderBufferRWView *)R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,(GfxTexture **)&param_5);
-  pRVar2 = R_RT_Handle::GetSurface(&local_58);
-  param_5 = (GfxShaderBufferRWView *)R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,1,1,(GfxTexture **)&param_5);
-  pRVar2 = R_RT_Handle::GetSurface(&local_38);
-  if ((~(byte)(pRVar2->m_rtFlagsInternal >> 3) & 1) != 0) {
+  local_58.m_surfaceID = *(ushort *)&depthBackRt->field_0x0;
+  local_58._2_6_ = *(undefined6 *)&depthBackRt->field_0x2;
+  local_58.m_tracking.m_allocCounter = *(uint *)&depthBackRt->field_0x8;
+  local_58.m_tracking._4_4_ = *(undefined4 *)&depthBackRt->field_0xc;
+  local_58.m_tracking.m_name = *(char **)&depthBackRt->field_0x10;
+  local_58.m_tracking.m_location = *(char **)&depthBackRt->field_0x18;
+  R_SetComputeShader(computeState,rgp.compressShadowMapIntervals[4]);
+  pRVar1 = R_RT_Handle::GetSurface(&local_78);
+  compressedSunShadow =
+       (GfxShaderBufferRWView *)R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
+  R_SetComputeTextures(computeState,0,1,(GfxTexture **)&compressedSunShadow);
+  pRVar1 = R_RT_Handle::GetSurface(&local_58);
+  compressedSunShadow =
+       (GfxShaderBufferRWView *)R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
+  R_SetComputeTextures(computeState,1,1,(GfxTexture **)&compressedSunShadow);
+  pRVar1 = R_RT_Handle::GetSurface(&local_38);
+  if ((~(byte)(pRVar1->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  param_5 = (GfxShaderBufferRWView *)
-            &(pRVar2->field19_0x438).m_color.m_fmaskImage.m_base.semanticSpecific;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&param_5,(uint *)0x0);
-  param_5 = pGVar1;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,&param_5,(uint *)0x0);
-  R_CompressSunShadow_SetConstants(param_1,(uint)param_6,param_2);
-  pGVar3 = R_CompressedSunShadow_GetSetup();
-  uVar4 = pGVar3->m_downsampleRatio * pGVar3->m_shadowMapResolution + 7 >> 3;
-  R_Dispatch(param_1,uVar4,uVar4,1);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+  compressedSunShadow =
+       (GfxShaderBufferRWView *)
+       &(pRVar1->field19_0x438).m_color.m_fmaskImage.m_base.semanticSpecific;
+  R_SetComputeRWViewsWithCounters(computeState,0,1,&compressedSunShadow,(uint *)0x0);
+  compressedSunShadow = shaderRWView;
+  R_SetComputeRWViewsWithCounters(computeState,1,1,&compressedSunShadow,(uint *)0x0);
+  R_CompressSunShadow_SetConstants(computeState,(uint)copyDepthBack,constantBuffer);
+  pGVar2 = R_CompressedSunShadow_GetSetup();
+  xCount = pGVar2->m_downsampleRatio * pGVar2->m_shadowMapResolution + 7 >> 3;
+  R_Dispatch(computeState,xCount,xCount,1);
+  R_ComputeWaitForCompute(computeState,PIPE_FLUSH_PARTIAL);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar1,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)computeState,shaderRWView,0,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_38.m_surfaceID = local_98.m_surfaceID;
   local_38._2_6_ = local_98._2_6_;
@@ -768,9 +798,9 @@ R_CompressSunShadow_Debug
   local_38.m_tracking.m_name = local_98.m_tracking.m_name;
   local_38.m_tracking.m_location = local_98.m_tracking.m_location;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_38,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)computeState,&local_38,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   local_38.m_surfaceID = local_98.m_surfaceID;
   local_38._2_6_ = local_98._2_6_;
   local_38.m_tracking.m_allocCounter = local_98.m_tracking.m_allocCounter;
@@ -814,25 +844,25 @@ ID3D12Resource ** __cdecl R_CompressSunShadow_GetConstantBuffers(void)
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3)
+RB_DrawSunshadow(GfxCmdBufContext *gfxContext,GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
-  GfxSunShadow *pGVar1;
-  ushort uVar2;
-  undefined1 *puVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  bool bVar6;
-  R_RT_DepthHandle *pRVar7;
-  R_RT_Surface *pRVar8;
-  R_RT_DepthHandle *pRVar9;
-  ComputeCmdBufState *pCVar10;
-  GfxCmdBufContext *pGVar11;
-  GfxCmdBufSourceState *pGVar12;
-  uint uVar13;
+  GfxSunShadow *sunShadow;
+  ushort uVar1;
+  undefined1 *puVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  bool bVar5;
+  R_RT_DepthHandle *pRVar6;
+  R_RT_Surface *pRVar7;
+  R_RT_DepthHandle *pRVar8;
+  ComputeCmdBufState *state;
+  GfxCmdBufContext *pGVar9;
+  GfxCmdBufSourceState *pGVar10;
+  uint uVar11;
+  GfxCmdBufState *pGVar12;
+  GfxCmdBufSourceState *pGVar13;
   GfxCmdBufState *pGVar14;
-  GfxCmdBufSourceState *pGVar15;
-  GfxCmdBufState *pGVar16;
   undefined1 auStackY_49d8 [32];
   GfxCmdBufSourceState *local_4998;
   GfxCmdBufState *pGStack_4990;
@@ -893,50 +923,50 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_49d8;
-  local_4958.source = (GfxCmdBufSourceState *)param_3;
-  if (param_2 == (GfxBackEndData *)0x0) {
+  local_4958.source = (GfxCmdBufSourceState *)viewInfo;
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  pGVar12 = param_1->source;
-  R_InitCmdBufSourceState(pGVar12,&param_3->input);
-  pRVar7 = R_SunShadowCache_GetBackFaceDepthArrayRtDraw3D((R_RT_DepthHandle *)&local_48a8);
-  local_4998 = *(GfxCmdBufSourceState **)pRVar7;
-  pGStack_4990 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-  pGStack_4988 = *(GfxDescriptorSetBase **)&pRVar7->field_0x10;
-  pcStack_4980 = *(char **)&pRVar7->field_0x18;
-  pRVar7 = R_SunShadowCache_GetDepthArrayRtDraw3D((R_RT_DepthHandle *)&local_48c8);
-  local_4978._0_8_ = param_1->source;
-  local_4978._8_8_ = param_1->state;
-  local_48e8 = *(GfxCmdBufSourceState **)pRVar7;
-  pGStack_48e0 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-  pGStack_48d8 = *(GfxDescriptorSetBase **)&pRVar7->field_0x10;
-  pcStack_48d0 = *(char **)&pRVar7->field_0x18;
+  pGVar10 = gfxContext->source;
+  R_InitCmdBufSourceState(pGVar10,&viewInfo->input);
+  pRVar6 = R_SunShadowCache_GetBackFaceDepthArrayRtDraw3D((R_RT_DepthHandle *)&local_48a8);
+  local_4998 = *(GfxCmdBufSourceState **)pRVar6;
+  pGStack_4990 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+  pGStack_4988 = *(GfxDescriptorSetBase **)&pRVar6->field_0x10;
+  pcStack_4980 = *(char **)&pRVar6->field_0x18;
+  pRVar6 = R_SunShadowCache_GetDepthArrayRtDraw3D((R_RT_DepthHandle *)&local_48c8);
+  local_4978._0_8_ = gfxContext->source;
+  local_4978._8_8_ = gfxContext->state;
+  local_48e8 = *(GfxCmdBufSourceState **)pRVar6;
+  pGStack_48e0 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+  pGStack_48d8 = *(GfxDescriptorSetBase **)&pRVar6->field_0x10;
+  pcStack_48d0 = *(char **)&pRVar6->field_0x18;
   R_DrawSunshadow_DrawCacheForAllCascades
-            ((GfxCmdBufContext *)local_4978,param_2,param_3,(R_RT_DepthHandle *)&local_48e8,
+            ((GfxCmdBufContext *)local_4978,data,viewInfo,(R_RT_DepthHandle *)&local_48e8,
              (R_RT_DepthHandle *)&local_4998,
              D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR|
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
-  pGVar14 = param_1->state;
-  R_InitLocalCmdBufState(pGVar14,&pGVar12->input);
-  uVar2 = (param_2->sunShadow).opaqueCascadeCount;
-  uVar13 = 0;
-  if (uVar2 != 0) {
-    pRVar7 = (param_3->sceneRtInput).m_sunShadowCascades;
+  pGVar12 = gfxContext->state;
+  R_InitLocalCmdBufState(pGVar12,&pGVar10->input);
+  uVar1 = (data->sunShadow).opaqueCascadeCount;
+  uVar11 = 0;
+  if (uVar1 != 0) {
+    pRVar6 = (viewInfo->sceneRtInput).m_sunShadowCascades;
     do {
-      local_48a8 = *(GfxCmdBufSourceState **)pRVar7;
-      local_48c8 = *(GfxCmdBufSourceState **)pRVar7;
-      puVar3 = &pRVar7->field_0x8;
-      pGStack_48a0 = *(GfxCmdBufState **)puVar3;
-      pGStack_48c0 = *(GfxCmdBufState **)puVar3;
-      pGStack_4898 = *(GfxDescriptorSetBase **)&pRVar7->field_0x10;
-      pGStack_48b8 = *(GfxDescriptorSetBase **)&pRVar7->field_0x10;
-      pcStack_4890 = *(char **)&pRVar7->field_0x18;
-      pcStack_48b0 = *(char **)&pRVar7->field_0x18;
-      if ((*(uint *)pRVar7 & 0xffff) == 0) {
-        if (*(int *)puVar3 == 0) {
+      local_48a8 = *(GfxCmdBufSourceState **)pRVar6;
+      local_48c8 = *(GfxCmdBufSourceState **)pRVar6;
+      puVar2 = &pRVar6->field_0x8;
+      pGStack_48a0 = *(GfxCmdBufState **)puVar2;
+      pGStack_48c0 = *(GfxCmdBufState **)puVar2;
+      pGStack_4898 = *(GfxDescriptorSetBase **)&pRVar6->field_0x10;
+      pGStack_48b8 = *(GfxDescriptorSetBase **)&pRVar6->field_0x10;
+      pcStack_4890 = *(char **)&pRVar6->field_0x18;
+      pcStack_48b0 = *(char **)&pRVar6->field_0x18;
+      if ((*(uint *)pRVar6 & 0xffff) == 0) {
+        if (*(int *)puVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1ca,
                              ASSERT_TYPE_ASSERT,"(depthRt)","%s");
@@ -946,72 +976,72 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
       }
       R_RT_Handle::GetSurface((R_RT_Handle *)&local_48a8);
-      pGVar14 = param_1->state;
+      pGVar12 = gfxContext->state;
       local_4888[0] = '\0';
       auStack_4808._8_8_ = local_48a8;
       pGStack_47f8 = pGStack_48a0;
       pGStack_47f0 = pGStack_4898;
       pcStack_47e8 = pcStack_4890;
-      R_ClearRtGroup(pGVar14,(R_RT_Group *)local_4888,'?','\0',
-                     (uVar13 != uVar2 - 1) + PIPE_FLUSH_FULL);
-      uVar13 = uVar13 + 1;
-      pRVar7 = pRVar7 + 1;
-    } while (uVar13 < uVar2);
-    pGVar12 = param_1->source;
-    param_3 = (GfxViewInfo *)local_4958.source;
+      R_ClearRtGroup(pGVar12,(R_RT_Group *)local_4888,'?','\0',
+                     (uVar11 != uVar1 - 1) + PIPE_FLUSH_FULL);
+      uVar11 = uVar11 + 1;
+      pRVar6 = pRVar6 + 1;
+    } while (uVar11 < uVar1);
+    pGVar10 = gfxContext->source;
+    viewInfo = (GfxViewInfo *)local_4958.source;
   }
-  R_ShutdownLocalCmdBufState(pGVar14,&pGVar12->input);
-  pRVar7 = (param_3->sceneRtInput).m_sunShadowCascades;
-  uVar13 = 0;
+  R_ShutdownLocalCmdBufState(pGVar12,&pGVar10->input);
+  pRVar6 = (viewInfo->sceneRtInput).m_sunShadowCascades;
+  uVar11 = 0;
   do {
-    if (uVar13 < (param_2->sunShadow).opaqueCascadeCount) {
-      local_48c8 = *(GfxCmdBufSourceState **)pRVar7;
-      pGStack_48c0 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-      pGStack_48b8 = *(GfxDescriptorSetBase **)&pRVar7->field_0x10;
-      pcStack_48b0 = *(char **)&pRVar7->field_0x18;
+    if (uVar11 < (data->sunShadow).opaqueCascadeCount) {
+      local_48c8 = *(GfxCmdBufSourceState **)pRVar6;
+      pGStack_48c0 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+      pGStack_48b8 = *(GfxDescriptorSetBase **)&pRVar6->field_0x10;
+      pcStack_48b0 = *(char **)&pRVar6->field_0x18;
       pGStack_48a0._0_4_ = (uint)pGStack_48c0;
-      uVar5 = (uint)pGStack_48a0;
+      uVar4 = (uint)pGStack_48a0;
       local_48a8 = local_48c8;
       pGStack_48a0 = pGStack_48c0;
       pGStack_4898 = pGStack_48b8;
       pcStack_4890 = pcStack_48b0;
-      if (((param_3->useCachedSunShadow != 0) &&
-          ((param_2->sunShadow).firstCachedSunShadowPartition <= uVar13)) &&
-         (uVar13 <= (param_2->sunShadow).lastCachedSunShadowPartition)) {
-        pGVar1 = &param_2->sunShadow;
-        if (pGVar1 == (GfxSunShadow *)0x0) {
+      if (((viewInfo->useCachedSunShadow != 0) &&
+          ((data->sunShadow).firstCachedSunShadowPartition <= uVar11)) &&
+         (uVar11 <= (data->sunShadow).lastCachedSunShadowPartition)) {
+        sunShadow = &data->sunShadow;
+        if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x17f,
                              ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
         }
-        bVar6 = R_IsCachedSunShadowPartition(pGVar1,uVar13);
-        if (!bVar6) {
+        bVar5 = R_IsCachedSunShadowPartition(sunShadow,uVar11);
+        if (!bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x180,
                              ASSERT_TYPE_ASSERT,
                              "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
         }
-        if (pGVar1->partitionCache[uVar13 - (param_2->sunShadow).firstCachedSunShadowPartition].
+        if (sunShadow->partitionCache[uVar11 - (data->sunShadow).firstCachedSunShadowPartition].
             gfxCachedSunShadowOverlapCount != 0) {
-          pGVar12 = param_1->source;
-          pGVar14 = param_1->state;
-          if ((pGVar12->input).cmdBufWorker) {
-            R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
-            R_InitCmdBufState(pGVar14);
+          pGVar10 = gfxContext->source;
+          pGVar12 = gfxContext->state;
+          if ((pGVar10->input).cmdBufWorker) {
+            R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
+            R_InitCmdBufState(pGVar12);
           }
           else {
             R_LockGfxImmediateContext();
-            pGVar11 = RB_GetBackendCmdBufContext(&local_4958);
-            if (pGVar14 != pGVar11->state) {
-              GfxCmdBufState::Copy(pGVar14,pGVar11->state);
+            pGVar9 = RB_GetBackendCmdBufContext(&local_4958);
+            if (pGVar12 != pGVar9->state) {
+              GfxCmdBufState::Copy(pGVar12,pGVar9->state);
             }
           }
-          memset(pGVar14->perPrimConstantState,0xff,0x140);
-          memset(pGVar14->perObjectConstantState,0xff,0x80);
-          memset(pGVar14->stableConstantState,0xff,0x118);
-          pGVar15 = param_1->source;
-          pGVar16 = param_1->state;
-          *(GfxBackEndData **)&pGVar14->field_0x9c8 = (pGVar12->input).data;
+          memset(pGVar12->perPrimConstantState,0xff,0x140);
+          memset(pGVar12->perObjectConstantState,0xff,0x80);
+          memset(pGVar12->stableConstantState,0xff,0x118);
+          pGVar13 = gfxContext->source;
+          pGVar14 = gfxContext->state;
+          *(GfxBackEndData **)&pGVar12->field_0x9c8 = (pGVar10->input).data;
           local_48e8 = local_48c8;
           pGStack_48e0 = pGStack_48c0;
           pGStack_48d8 = pGStack_48b8;
@@ -1021,7 +1051,7 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           pGStack_4968 = pGStack_48b8;
           pcStack_4960 = pcStack_48b0;
           if ((ushort)local_48a8 == 0) {
-            if (uVar5 == 0) {
+            if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",
                                  0x1ca,ASSERT_TYPE_ASSERT,"(depthRt)","%s");
@@ -1062,8 +1092,8 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           auStack_4710._16_8_ = auStack_47e0._16_8_;
           local_46f8[0].startSlot = local_47c8._0_4_;
           local_46f8[0].numSlots = local_47c8._4_4_;
-          local_4978._0_8_ = pGVar15;
-          local_4978._8_8_ = pGVar16;
+          local_4978._0_8_ = pGVar13;
+          local_4978._8_8_ = pGVar14;
           R_SetRenderTargetsInternal
                     ((GfxCmdBufContext *)local_4978,(R_RT_Group *)local_47b8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(398)");
@@ -1071,90 +1101,90 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           pGStack_48e0 = pGStack_48c0;
           pGStack_48d8 = pGStack_48b8;
           pcStack_48d0 = pcStack_48b0;
-          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48e8);
-          uVar2 = (pRVar8->m_image).m_base.height;
-          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48e8);
+          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48e8);
+          uVar1 = (pRVar7->m_image).m_base.height;
+          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48e8);
           R_SetRenderTargetSize
-                    (pGVar12,(uint)(pRVar8->m_image).m_base.width,(uint)uVar2,
+                    (pGVar10,(uint)(pRVar7->m_image).m_base.width,(uint)uVar1,
                      GFX_USE_VIEWPORT_FOR_VIEW);
-          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48a8);
-          uVar2 = (pRVar8->m_image).m_base.height;
-          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48a8);
-          R_SetViewportValues(pGVar12,0,0,(uint)(pRVar8->m_image).m_base.width,(uint)uVar2);
-          R_Set2D(pGVar12);
+          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48a8);
+          uVar1 = (pRVar7->m_image).m_base.height;
+          pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_48a8);
+          R_SetViewportValues(pGVar10,0,0,(uint)(pRVar7->m_image).m_base.width,(uint)uVar1);
+          R_Set2D(pGVar10);
           Sys_ProfBeginNamedEvent(0xffff7f50,"Cached Sun Shadow Blit");
-          pGVar14 = param_1->state;
-          R_ProfBeginNamedEvent((CmdBufState *)pGVar14,"cached blits");
-          pRVar9 = R_SunShadowCache_GetDepthArrayRtDraw3D((R_RT_DepthHandle *)&local_48e8);
-          local_4998 = *(GfxCmdBufSourceState **)pRVar9;
-          pGStack_4990 = *(GfxCmdBufState **)&pRVar9->field_0x8;
-          pGStack_4988 = *(GfxDescriptorSetBase **)&pRVar9->field_0x10;
-          pcStack_4980 = *(char **)&pRVar9->field_0x18;
-          local_4978._0_8_ = pGVar15;
-          local_4978._8_8_ = pGVar16;
+          pGVar12 = gfxContext->state;
+          R_ProfBeginNamedEvent((CmdBufState *)pGVar12,"cached blits");
+          pRVar8 = R_SunShadowCache_GetDepthArrayRtDraw3D((R_RT_DepthHandle *)&local_48e8);
+          local_4998 = *(GfxCmdBufSourceState **)pRVar8;
+          pGStack_4990 = *(GfxCmdBufState **)&pRVar8->field_0x8;
+          pGStack_4988 = *(GfxDescriptorSetBase **)&pRVar8->field_0x10;
+          pcStack_4980 = *(char **)&pRVar8->field_0x18;
+          local_4978._0_8_ = pGVar13;
+          local_4978._8_8_ = pGVar14;
           R_DrawSunshadow_BlitCache
-                    (param_2,(GfxCmdBufContext *)local_4978,uVar13,(R_RT_DepthHandle *)&local_4998);
-          R_ProfEndNamedEvent((CmdBufState *)pGVar14);
+                    (data,(GfxCmdBufContext *)local_4978,uVar11,(R_RT_DepthHandle *)&local_4998);
+          R_ProfEndNamedEvent((CmdBufState *)pGVar12);
           Sys_ProfEndNamedEvent();
-          R_ResetRenderTargets(pGVar14);
-          if ((pGVar12->input).cmdBufWorker) {
-            R_ShutdownCmdBufState(pGVar14);
-            R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
+          R_ResetRenderTargets(pGVar12);
+          if ((pGVar10->input).cmdBufWorker) {
+            R_ShutdownCmdBufState(pGVar12);
+            R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
           }
           else {
-            pGVar11 = RB_GetBackendCmdBufContext(&local_4928);
-            if (pGVar14 != pGVar11->state) {
-              GfxCmdBufState::Copy(pGVar11->state,pGVar14);
+            pGVar9 = RB_GetBackendCmdBufContext(&local_4928);
+            if (pGVar12 != pGVar9->state) {
+              GfxCmdBufState::Copy(pGVar9->state,pGVar12);
               R_FlushImmediateContext();
             }
             R_UnlockGfxImmediateContext();
           }
         }
       }
-      if (param_3->useDynamicSunShadows != 0) {
-        bVar6 = R_RunDrawListCommandBuffer(param_2,uVar13 + DRAWLIST_CAMERA_COUNT);
-        if (bVar6) {
-          R_ProfBeginDrawListImmediate(uVar13 + DRAWLIST_CAMERA_COUNT);
-          R_GPU_BeginRunDrawListTimer(uVar13 + DRAWLIST_CAMERA_COUNT);
-          R_InitDrawCallOutput(param_2,(GfxDrawCallOutput *)local_47b8);
+      if (viewInfo->useDynamicSunShadows != 0) {
+        bVar5 = R_RunDrawListCommandBuffer(data,uVar11 + DRAWLIST_CAMERA_COUNT);
+        if (bVar5) {
+          R_ProfBeginDrawListImmediate(uVar11 + DRAWLIST_CAMERA_COUNT);
+          R_GPU_BeginRunDrawListTimer(uVar11 + DRAWLIST_CAMERA_COUNT);
+          R_InitDrawCallOutput(data,(GfxDrawCallOutput *)local_47b8);
           local_4998 = local_48c8;
           pGStack_4990 = pGStack_48c0;
           pGStack_4988 = pGStack_48b8;
           pcStack_4980 = pcStack_48b0;
           R_DrawSunshadow_DrawCascade
-                    (param_3,uVar13 + DRAWLIST_CAMERA_COUNT,(R_RT_DepthHandle *)&local_4998,
+                    (viewInfo,uVar11 + DRAWLIST_CAMERA_COUNT,(R_RT_DepthHandle *)&local_4998,
                      TECHNIQUE_BUILD_SHADOWMAP_DEPTH,(GfxDrawCallOutput *)local_47b8);
           R_GPU_EndTimer();
           R_ProfEndDrawListImmediate();
         }
-        if (uVar13 == 0) {
-          pGVar12 = param_1->source;
+        if (uVar11 == 0) {
+          pGVar10 = gfxContext->source;
           local_4998 = *(GfxCmdBufSourceState **)
-                        &(param_3->sceneRtInput).m_sunShadowCascade0ForViewmodel;
+                        &(viewInfo->sceneRtInput).m_sunShadowCascade0ForViewmodel;
           pGStack_4990 = *(GfxCmdBufState **)
-                          &(param_3->sceneRtInput).m_sunShadowCascade0ForViewmodel.field_0x8;
+                          &(viewInfo->sceneRtInput).m_sunShadowCascade0ForViewmodel.field_0x8;
           pGStack_4988 = *(GfxDescriptorSetBase **)
-                          &(param_3->sceneRtInput).m_sunShadowCascade0ForViewmodel.field_0x10;
-          pcStack_4980 = *(char **)&(param_3->sceneRtInput).m_sunShadowCascade0ForViewmodel.
+                          &(viewInfo->sceneRtInput).m_sunShadowCascade0ForViewmodel.field_0x10;
+          pcStack_4980 = *(char **)&(viewInfo->sceneRtInput).m_sunShadowCascade0ForViewmodel.
                                     field_0x18;
-          pGVar14 = param_1->state;
-          if ((pGVar12->input).cmdBufWorker) {
-            R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
-            R_InitCmdBufState(pGVar14);
+          pGVar12 = gfxContext->state;
+          if ((pGVar10->input).cmdBufWorker) {
+            R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
+            R_InitCmdBufState(pGVar12);
           }
           else {
             R_LockGfxImmediateContext();
-            pGVar11 = RB_GetBackendCmdBufContext(&local_4918);
-            if (pGVar14 != pGVar11->state) {
-              GfxCmdBufState::Copy(pGVar14,pGVar11->state);
+            pGVar9 = RB_GetBackendCmdBufContext(&local_4918);
+            if (pGVar12 != pGVar9->state) {
+              GfxCmdBufState::Copy(pGVar12,pGVar9->state);
             }
           }
-          memset(pGVar14->perPrimConstantState,0xff,0x140);
-          memset(pGVar14->perObjectConstantState,0xff,0x80);
-          memset(pGVar14->stableConstantState,0xff,0x118);
-          pGVar15 = param_1->source;
-          pGVar16 = param_1->state;
-          *(GfxBackEndData **)&pGVar14->field_0x9c8 = (pGVar12->input).data;
+          memset(pGVar12->perPrimConstantState,0xff,0x140);
+          memset(pGVar12->perObjectConstantState,0xff,0x80);
+          memset(pGVar12->stableConstantState,0xff,0x118);
+          pGVar13 = gfxContext->source;
+          pGVar14 = gfxContext->state;
+          *(GfxBackEndData **)&pGVar12->field_0x9c8 = (pGVar10->input).data;
           local_4978._0_8_ = local_48c8;
           local_4978._8_8_ = pGStack_48c0;
           pGStack_4968 = pGStack_48b8;
@@ -1164,7 +1194,7 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           pGStack_48d8 = pGStack_48b8;
           pcStack_48d0 = pcStack_48b0;
           if ((ushort)local_48a8 == 0) {
-            if (uVar5 == 0) {
+            if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",
                                  0x1ca,ASSERT_TYPE_ASSERT,"(depthRt)","%s");
@@ -1205,15 +1235,15 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           auStack_4710._16_8_ = auStack_47e0._16_8_;
           local_46f8[0].startSlot = local_47c8._0_4_;
           local_46f8[0].numSlots = local_47c8._4_4_;
-          local_4978._0_8_ = pGVar15;
-          local_4978._8_8_ = pGVar16;
+          local_4978._0_8_ = pGVar13;
+          local_4978._8_8_ = pGVar14;
           R_SetRenderTargetsInternal
                     ((GfxCmdBufContext *)local_4978,(R_RT_Group *)local_47b8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(448)");
-          local_4978._0_8_ = pGVar15;
-          local_4978._8_8_ = pGVar16;
+          local_4978._0_8_ = pGVar13;
+          local_4978._8_8_ = pGVar14;
           R_ResolveDepth((GfxCmdBufContext *)local_4978);
-          pCVar10 = R_GetGfxComputeCmdBufState(pGVar14);
+          state = R_GetGfxComputeCmdBufState(pGVar12);
           local_48e8 = local_48c8;
           pGStack_48e0 = pGStack_48c0;
           pGStack_48d8 = pGStack_48b8;
@@ -1222,75 +1252,75 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           local_4978._8_8_ = pGStack_4990;
           pGStack_4968 = pGStack_4988;
           pcStack_4960 = pcStack_4980;
-          R_CopyDepthStencilRT
-                    (pCVar10,(R_RT_DepthHandle *)local_4978,(R_RT_DepthHandle *)&local_48e8);
+          R_CopyDepthStencilRT(state,(R_RT_DepthHandle *)local_4978,(R_RT_DepthHandle *)&local_48e8)
+          ;
           local_48e8 = local_48c8;
           pGStack_48e0 = pGStack_48c0;
           pGStack_48d8 = pGStack_48b8;
           pcStack_48d0 = pcStack_48b0;
           R_AddDepthStencilTransition
-                    (pGVar14,(R_RT_DepthHandle *)&local_48e8,
+                    (pGVar12,(R_RT_DepthHandle *)&local_48e8,
                      DEPTHSTENCIL_TRANSITION_MODE_WRITE_PRESERVE_COMPRESSION,
                      D3D12_RESOURCE_BARRIER_FLAG_NONE);
           R_AddDepthStencilTransition
-                    (pGVar14,(R_RT_DepthHandle *)&local_4998,
+                    (pGVar12,(R_RT_DepthHandle *)&local_4998,
                      DEPTHSTENCIL_TRANSITION_MODE_READ_PRESERVE_EXPANDED,
                      D3D12_RESOURCE_BARRIER_FLAG_NONE);
-          R_FlushResourceTransitions((CmdBufState *)pGVar14);
-          R_ResetRenderTargets(pGVar14);
-          if ((pGVar12->input).cmdBufWorker) {
-            R_ShutdownCmdBufState(pGVar14);
-            R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
+          R_FlushResourceTransitions((CmdBufState *)pGVar12);
+          R_ResetRenderTargets(pGVar12);
+          if ((pGVar10->input).cmdBufWorker) {
+            R_ShutdownCmdBufState(pGVar12);
+            R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
           }
           else {
-            pGVar11 = RB_GetBackendCmdBufContext(&local_4908);
-            if (pGVar14 != pGVar11->state) {
-              GfxCmdBufState::Copy(pGVar11->state,pGVar14);
+            pGVar9 = RB_GetBackendCmdBufContext(&local_4908);
+            if (pGVar12 != pGVar9->state) {
+              GfxCmdBufState::Copy(pGVar9->state,pGVar12);
               R_FlushImmediateContext();
             }
             R_UnlockGfxImmediateContext();
           }
-          bVar6 = R_RunDrawListCommandBuffer(param_2,DRAWLIST_SUNSHADOW_VIEWMODEL);
-          if (bVar6) {
+          bVar5 = R_RunDrawListCommandBuffer(data,DRAWLIST_SUNSHADOW_VIEWMODEL);
+          if (bVar5) {
             R_ProfBeginDrawListImmediate(DRAWLIST_SUNSHADOW_VIEWMODEL);
             R_GPU_BeginRunDrawListTimer(DRAWLIST_SUNSHADOW_VIEWMODEL);
-            R_InitDrawCallOutput(param_2,(GfxDrawCallOutput *)local_47b8);
+            R_InitDrawCallOutput(data,(GfxDrawCallOutput *)local_47b8);
             local_4998 = local_48c8;
             pGStack_4990 = pGStack_48c0;
             pGStack_4988 = pGStack_48b8;
             pcStack_4980 = pcStack_48b0;
             R_DrawSunshadow_DrawCascade
-                      (param_3,DRAWLIST_SUNSHADOW_VIEWMODEL,(R_RT_DepthHandle *)&local_4998,
+                      (viewInfo,DRAWLIST_SUNSHADOW_VIEWMODEL,(R_RT_DepthHandle *)&local_4998,
                        TECHNIQUE_BUILD_SHADOWMAP_DEPTH,(GfxDrawCallOutput *)local_47b8);
             R_GPU_EndTimer();
             R_ProfEndDrawListImmediate();
           }
         }
-        pGVar12 = param_1->source;
-        pGVar14 = param_1->state;
-        if ((pGVar12->input).cmdBufWorker) {
-          R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
-          R_InitCmdBufState(pGVar14);
+        pGVar10 = gfxContext->source;
+        pGVar12 = gfxContext->state;
+        if ((pGVar10->input).cmdBufWorker) {
+          R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
+          R_InitCmdBufState(pGVar12);
         }
         else {
           R_LockGfxImmediateContext();
-          pGVar11 = RB_GetBackendCmdBufContext(&local_48f8);
-          if (pGVar14 != pGVar11->state) {
-            GfxCmdBufState::Copy(pGVar14,pGVar11->state);
+          pGVar9 = RB_GetBackendCmdBufContext(&local_48f8);
+          if (pGVar12 != pGVar9->state) {
+            GfxCmdBufState::Copy(pGVar12,pGVar9->state);
           }
         }
-        memset(pGVar14->perPrimConstantState,0xff,0x140);
-        memset(pGVar14->perObjectConstantState,0xff,0x80);
-        memset(pGVar14->stableConstantState,0xff,0x118);
-        pGVar15 = param_1->source;
-        pGVar16 = param_1->state;
-        *(GfxBackEndData **)&pGVar14->field_0x9c8 = (pGVar12->input).data;
+        memset(pGVar12->perPrimConstantState,0xff,0x140);
+        memset(pGVar12->perObjectConstantState,0xff,0x80);
+        memset(pGVar12->stableConstantState,0xff,0x118);
+        pGVar13 = gfxContext->source;
+        pGVar14 = gfxContext->state;
+        *(GfxBackEndData **)&pGVar12->field_0x9c8 = (pGVar10->input).data;
         local_4998 = local_48c8;
         pGStack_4990 = pGStack_48c0;
         pGStack_4988 = pGStack_48b8;
         pcStack_4980 = pcStack_48b0;
         if ((ushort)local_48a8 == 0) {
-          if (uVar5 == 0) {
+          if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1ca,
                                ASSERT_TYPE_ASSERT,"(depthRt)","%s");
@@ -1331,72 +1361,73 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
         auStack_4710._16_8_ = auStack_47e0._16_8_;
         local_46f8[0].startSlot = local_47c8._0_4_;
         local_46f8[0].numSlots = local_47c8._4_4_;
-        local_4978._0_8_ = pGVar15;
-        local_4978._8_8_ = pGVar16;
+        local_4978._0_8_ = pGVar13;
+        local_4978._8_8_ = pGVar14;
         R_SetRenderTargetsInternal
                   ((GfxCmdBufContext *)local_4978,(R_RT_Group *)local_47b8,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(494)");
-        local_4978._0_8_ = pGVar15;
-        local_4978._8_8_ = pGVar16;
+        local_4978._0_8_ = pGVar13;
+        local_4978._8_8_ = pGVar14;
         R_ResolveDepth((GfxCmdBufContext *)local_4978);
-        R_ResetRenderTargets(pGVar14);
-        if ((pGVar12->input).cmdBufWorker) {
-          R_ShutdownCmdBufState(pGVar14);
-          R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
+        R_ResetRenderTargets(pGVar12);
+        if ((pGVar10->input).cmdBufWorker) {
+          R_ShutdownCmdBufState(pGVar12);
+          R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
         }
         else {
-          pGVar11 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)&local_4948);
-          if (pGVar14 != pGVar11->state) {
-            GfxCmdBufState::Copy(pGVar11->state,pGVar14);
+          pGVar9 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)&local_4948);
+          if (pGVar12 != pGVar9->state) {
+            GfxCmdBufState::Copy(pGVar9->state,pGVar12);
             R_FlushImmediateContext();
           }
           R_UnlockGfxImmediateContext();
         }
       }
     }
-    pRVar7 = pRVar7 + 1;
-    uVar13 = uVar13 + 1;
-    if (2 < uVar13) {
+    pRVar6 = pRVar6 + 1;
+    uVar11 = uVar11 + 1;
+    if (2 < uVar11) {
       if (rg.useTransSunShadow != false) {
-        pGVar14 = param_1->state;
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
-        pRVar7 = (param_3->sceneRtInput).m_sunShadowCascades +
-                 ((ulonglong)(((param_3->input).data)->sunShadow).opaqueCascadeCount - 1);
-        local_4998 = *(GfxCmdBufSourceState **)pRVar7;
-        pGStack_4990 = *(GfxCmdBufState **)&pRVar7->field_0x8;
-        pGStack_4988 = *(GfxDescriptorSetBase **)&pRVar7->field_0x10;
-        pcStack_4980 = *(char **)&pRVar7->field_0x18;
+        pGVar12 = gfxContext->state;
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
+        pRVar6 = (viewInfo->sceneRtInput).m_sunShadowCascades +
+                 ((ulonglong)(((viewInfo->input).data)->sunShadow).opaqueCascadeCount - 1);
+        local_4998 = *(GfxCmdBufSourceState **)pRVar6;
+        pGStack_4990 = *(GfxCmdBufState **)&pRVar6->field_0x8;
+        pGStack_4988 = *(GfxDescriptorSetBase **)&pRVar6->field_0x10;
+        pcStack_4980 = *(char **)&pRVar6->field_0x18;
         local_48a8 = local_4998;
         pGStack_48a0 = pGStack_4990;
         pGStack_4898 = pGStack_4988;
         pcStack_4890 = pcStack_4980;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)pGVar14,(R_RT_Handle *)&local_4998,
+                  ((CmdBufState *)pGVar12,(R_RT_Handle *)&local_4998,
                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|D3D12_RESOURCE_STATE_DEPTH_READ,
                    D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)pGVar14);
-        local_4998 = *(GfxCmdBufSourceState **)&(param_3->sceneRtInput).m_translucentShadowRt;
-        pGStack_4990 = *(GfxCmdBufState **)&(param_3->sceneRtInput).m_translucentShadowRt.field_0x8;
+        R_FlushResourceTransitions((CmdBufState *)pGVar12);
+        local_4998 = *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_translucentShadowRt;
+        pGStack_4990 = *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x8
+        ;
         pGStack_4988 = *(GfxDescriptorSetBase **)
-                        &(param_3->sceneRtInput).m_translucentShadowRt.field_0x10;
-        pcStack_4980 = *(char **)&(param_3->sceneRtInput).m_translucentShadowRt.field_0x18;
+                        &(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x10;
+        pcStack_4980 = *(char **)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x18;
         R_RT_Group::AssignColor((R_RT_Group *)local_47b8,(R_RT_ColorHandle *)&local_4998);
-        R_ClearRtGroup(pGVar14,(R_RT_Group *)local_47b8,'\x0f','\0',PIPE_FLUSH_FULL);
-        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
-        bVar6 = R_RunDrawListCommandBuffer(param_2,DRAWLIST_SUNSHADOW_END);
-        if (bVar6) {
+        R_ClearRtGroup(pGVar12,(R_RT_Group *)local_47b8,'\x0f','\0',PIPE_FLUSH_FULL);
+        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
+        bVar5 = R_RunDrawListCommandBuffer(data,DRAWLIST_SUNSHADOW_END);
+        if (bVar5) {
           R_GPU_BeginRunDrawListTimer(DRAWLIST_SUNSHADOW_END);
           R_ProfBeginDrawListImmediate(DRAWLIST_SUNSHADOW_END);
-          R_InitDrawCallOutput(param_2,&local_2408);
-          local_4998 = *(GfxCmdBufSourceState **)&(param_3->sceneRtInput).m_translucentShadowRt;
+          R_InitDrawCallOutput(data,&local_2408);
+          local_4998 = *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_translucentShadowRt;
           pGStack_4990 = *(GfxCmdBufState **)
-                          &(param_3->sceneRtInput).m_translucentShadowRt.field_0x8;
+                          &(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x8;
           pGStack_4988 = *(GfxDescriptorSetBase **)
-                          &(param_3->sceneRtInput).m_translucentShadowRt.field_0x10;
-          pcStack_4980 = *(char **)&(param_3->sceneRtInput).m_translucentShadowRt.field_0x18;
+                          &(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x10;
+          pcStack_4980 = *(char **)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x18;
           local_48e8 = local_48a8;
           pGStack_48e0 = pGStack_48a0;
           pGStack_48d8 = pGStack_4898;
@@ -1416,8 +1447,8 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
                                ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
           }
           R_RT_Handle::GetSurface((R_RT_Handle *)&local_48e8);
-          pGVar12 = local_4998;
-          uVar4 = (ulonglong)local_4998 & 0xffff;
+          pGVar10 = local_4998;
+          uVar3 = (ulonglong)local_4998 & 0xffff;
           local_4888[0] = '\x01';
           local_4948.m_surfaceID = (ushort)local_4998;
           local_4948._2_2_ = local_4998._2_2_;
@@ -1428,8 +1459,8 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           local_4948.m_tracking.m_name._4_4_ = pGStack_4988._4_4_;
           local_4948.m_tracking.m_location._0_4_ = pcStack_4980._0_4_;
           local_4948.m_tracking.m_location._4_4_ = pcStack_4980._4_4_;
-          local_4998 = pGVar12;
-          if (uVar4 == 0) {
+          local_4998 = pGVar10;
+          if (uVar3 == 0) {
             if ((int)pGStack_48c0 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",
@@ -1449,24 +1480,24 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
           pGStack_47f0 = pGStack_48d8;
           pcStack_47e8 = pcStack_48d0;
           R_DrawSunshadow_DrawTranslucent
-                    (param_3,param_3->drawList + 0x1b,(R_RT_Group *)local_4888,&local_2408);
+                    (viewInfo,viewInfo->drawList + 0x1b,(R_RT_Group *)local_4888,&local_2408);
           R_ProfEndDrawListImmediate();
           R_GPU_EndTimer();
         }
-        pGVar14 = param_1->state;
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
+        pGVar12 = gfxContext->state;
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
         local_4998 = local_48a8;
         pGStack_4990 = pGStack_48a0;
         pGStack_4988 = pGStack_4898;
         pcStack_4980 = pcStack_4890;
         R_HW_AddResourceTransition
-                  ((CmdBufState *)pGVar14,(R_RT_Handle *)&local_4998,
+                  ((CmdBufState *)pGVar12,(R_RT_Handle *)&local_4998,
                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|D3D12_RESOURCE_STATE_DEPTH_READ,
                    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-        R_FlushResourceTransitions((CmdBufState *)pGVar14);
-        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar14->field_0x550);
+        R_FlushResourceTransitions((CmdBufState *)pGVar12);
+        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar12->field_0x550);
       }
       return;
     }
@@ -1502,60 +1533,63 @@ RB_DrawSunshadow(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
 
 void __cdecl
 R_SunVisibilityPixelPass
-          (GfxCmdBufContext *param_1,SunshadowVisibilityMaterialDistanceType param_2,
-          SunshadowVisibilityMaterialTransmittanceType param_3,GfxViewParms *param_4,
-          GfxViewport *param_5)
+          (GfxCmdBufContext *gfxContext,SunshadowVisibilityMaterialDistanceType distanceIndex,
+          SunshadowVisibilityMaterialTransmittanceType transmittanceIndex,GfxViewParms *viewParms,
+          GfxViewport *viewport)
 
 {
   GfxCmdBufSourceState *pGVar1;
   materialCommands_t *pmVar2;
   GfxCmdBufContext local_18;
   
-  pGVar1 = param_1->source;
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
-  (pGVar1->input).consts[7].v[0] = *(float *)&(param_4->viewProjectionMatrix).m;
+  pGVar1 = gfxContext->source;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
+  (pGVar1->input).consts[7].v[0] = *(float *)&(viewParms->viewProjectionMatrix).m;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x74) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 4);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 4);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x78) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 8);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 8);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x7c) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0xc);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0xc);
   pGVar1->constVersions[7] = pGVar1->constVersions[7] + 1;
-  (pGVar1->input).consts[8].v[0] = *(float *)((longlong)&(param_4->viewProjectionMatrix).m + 0x10);
+  (pGVar1->input).consts[8].v[0] = *(float *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x10)
+  ;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x84) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x14);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x14);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x88) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x18);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x18);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x8c) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x1c);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x1c);
   pGVar1->constVersions[8] = pGVar1->constVersions[8] + 1;
-  (pGVar1->input).consts[9].v[0] = *(float *)((longlong)&(param_4->viewProjectionMatrix).m + 0x20);
+  (pGVar1->input).consts[9].v[0] = *(float *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x20)
+  ;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x94) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x24);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x24);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x98) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x28);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x28);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x9c) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x2c);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x2c);
   pGVar1->constVersions[9] = pGVar1->constVersions[9] + 1;
-  (pGVar1->input).consts[10].v[0] = *(float *)((longlong)&(param_4->viewProjectionMatrix).m + 0x30);
+  (pGVar1->input).consts[10].v[0] =
+       *(float *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x30);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0xa4) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x34);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x34);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0xa8) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x38);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x38);
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0xac) =
-       *(undefined4 *)((longlong)&(param_4->viewProjectionMatrix).m + 0x3c);
+       *(undefined4 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x3c);
   pGVar1->constVersions[10] = pGVar1->constVersions[10] + 1;
   RB_ViewportFilterDirectInternal
-            (&local_18,rgp.sunshadowVisibilityMaterial[param_2][param_3],0xffffffff,param_5,0.0,0.0,
-             (float)param_5->width,(float)param_5->height,0.0,0.0,1.0,1.0,
+            (&local_18,rgp.sunshadowVisibilityMaterial[distanceIndex][transmittanceIndex],0xffffffff
+             ,viewport,0.0,0.0,(float)viewport->width,(float)viewport->height,0.0,0.0,1.0,1.0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(588)");
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar2 = R_GetTess(&local_18);
   if (pmVar2->vertexCount != 0) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (&local_18,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
     return;
@@ -1591,19 +1625,19 @@ R_SunVisibilityPixelPass
 
 void __cdecl
 R_SunShadow_GenerateFullScreenVisibility
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,bool param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,bool genTransmittance)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufState *pGVar2;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  undefined8 uVar1;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  undefined8 uVar7;
-  GfxViewParms *pGVar8;
-  GfxViewParms *pGVar9;
-  longlong lVar10;
+  GfxViewParms *pGVar6;
+  GfxViewParms *pGVar7;
+  longlong lVar8;
   undefined1 auStackY_378 [32];
   GfxCmdBufContext local_348;
   GfxViewParms local_338;
@@ -1611,69 +1645,69 @@ R_SunShadow_GenerateFullScreenVisibility
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_378;
-  pGVar1 = param_1->source;
-  R_BeginViewInternal(pGVar1,&param_2->sceneDef,(GfxViewParms *)param_2,
-                      &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-  R_MaskSourceState(pGVar1,param_2,
+  source = gfxContext->source;
+  R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                      &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+  R_MaskSourceState(source,viewInfo,
                     GLOBAL_LIGHTING_FLAG_HEIGHTFIELD|GLOBAL_LIGHTING_FLAG_SUN_SHADOW_FORWARD|
                     GLOBAL_LIGHTING_FLAG_LIGHT_DATA);
-  uVar3 = *(undefined8 *)&(param_2->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDistance;
-  *(undefined8 *)((pGVar1->input).consts + 0x8d) =
-       *(undefined8 *)&(param_2->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDistance;
-  *(undefined8 *)((longlong)(pGVar1->input).consts + 0x8d8) = uVar3;
-  pGVar1->constVersions[0x8d] = pGVar1->constVersions[0x8d] + 1;
-  pGVar2 = param_1->state;
-  R_SetDepthBoundsEnable(pGVar2,1e-08,0.984375);
-  local_348.source = param_1->source;
-  local_348.state = param_1->state;
+  uVar1 = *(undefined8 *)&(viewInfo->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDistance;
+  *(undefined8 *)((source->input).consts + 0x8d) =
+       *(undefined8 *)&(viewInfo->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDistance;
+  *(undefined8 *)((longlong)(source->input).consts + 0x8d8) = uVar1;
+  source->constVersions[0x8d] = source->constVersions[0x8d] + 1;
+  state = gfxContext->state;
+  R_SetDepthBoundsEnable(state,1e-08,0.984375);
+  local_348.source = gfxContext->source;
+  local_348.state = gfxContext->state;
   R_SunVisibilityPixelPass
-            (&local_348,SUNSHADOW_VISIBILITY_MATERIAL_DISTANCE_DEFAULT,(uint)param_3,
-             (GfxViewParms *)param_2,&param_2->sceneViewport);
-  R_SetDepthBoundsEnable(pGVar2,0.984375,1.0);
-  pGVar8 = R_GetDepthHackViewParms(&local_338,(GfxViewParms *)param_2);
-  lVar10 = 3;
-  pGVar9 = &local_1b8;
+            (&local_348,SUNSHADOW_VISIBILITY_MATERIAL_DISTANCE_DEFAULT,(uint)genTransmittance,
+             (GfxViewParms *)viewInfo,&viewInfo->sceneViewport);
+  R_SetDepthBoundsEnable(state,0.984375,1.0);
+  pGVar6 = R_GetDepthHackViewParms(&local_338,(GfxViewParms *)viewInfo);
+  lVar8 = 3;
+  pGVar7 = &local_1b8;
   do {
-    uVar5 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 8);
-    uVar6 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x10);
-    uVar7 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x18);
-    uVar3 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x30);
-    uVar4 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x38);
-    *(undefined8 *)&(pGVar9->viewMatrix).m = *(undefined8 *)&(pGVar8->viewMatrix).m;
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 8) = uVar5;
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x10) = uVar6;
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x18) = uVar7;
-    uVar5 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x28);
-    uVar6 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x30);
-    uVar7 = *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x38);
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(pGVar8->viewMatrix).m + 0x20);
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x28) = uVar5;
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x30) = uVar6;
-    *(undefined8 *)((longlong)&(pGVar9->viewMatrix).m + 0x38) = uVar7;
-    uVar5 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 8);
-    uVar6 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x10);
-    uVar7 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x18);
-    *(undefined8 *)&(pGVar9->projectionMatrix).m = *(undefined8 *)&(pGVar8->projectionMatrix).m;
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 8) = uVar5;
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x10) = uVar6;
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x18) = uVar7;
-    uVar5 = *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x28);
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x20) =
-         *(undefined8 *)((longlong)&(pGVar8->projectionMatrix).m + 0x20);
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x28) = uVar5;
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x30) = uVar3;
-    *(undefined8 *)((longlong)&(pGVar9->projectionMatrix).m + 0x38) = uVar4;
-    lVar10 = lVar10 + -1;
-    pGVar8 = (GfxViewParms *)&pGVar8->viewProjectionMatrix;
-    pGVar9 = (GfxViewParms *)&pGVar9->viewProjectionMatrix;
-  } while (lVar10 != 0);
-  local_348.source = param_1->source;
-  local_348.state = param_1->state;
+    uVar3 = *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 8);
+    uVar4 = *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x10);
+    uVar5 = *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x18);
+    uVar1 = *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x30);
+    uVar2 = *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x38);
+    *(undefined8 *)&(pGVar7->viewMatrix).m = *(undefined8 *)&(pGVar6->viewMatrix).m;
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 8) = uVar3;
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x10) = uVar4;
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x18) = uVar5;
+    uVar3 = *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x28);
+    uVar4 = *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x30);
+    uVar5 = *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x38);
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x20) =
+         *(undefined8 *)((longlong)&(pGVar6->viewMatrix).m + 0x20);
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x28) = uVar3;
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x30) = uVar4;
+    *(undefined8 *)((longlong)&(pGVar7->viewMatrix).m + 0x38) = uVar5;
+    uVar3 = *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 8);
+    uVar4 = *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x10);
+    uVar5 = *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x18);
+    *(undefined8 *)&(pGVar7->projectionMatrix).m = *(undefined8 *)&(pGVar6->projectionMatrix).m;
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 8) = uVar3;
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x10) = uVar4;
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x18) = uVar5;
+    uVar3 = *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x28);
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x20) =
+         *(undefined8 *)((longlong)&(pGVar6->projectionMatrix).m + 0x20);
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x28) = uVar3;
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x30) = uVar1;
+    *(undefined8 *)((longlong)&(pGVar7->projectionMatrix).m + 0x38) = uVar2;
+    lVar8 = lVar8 + -1;
+    pGVar6 = (GfxViewParms *)&pGVar6->viewProjectionMatrix;
+    pGVar7 = (GfxViewParms *)&pGVar7->viewProjectionMatrix;
+  } while (lVar8 != 0);
+  local_348.source = gfxContext->source;
+  local_348.state = gfxContext->state;
   R_SunVisibilityPixelPass
-            (&local_348,SUNSHADOW_VISIBILITY_MATERIAL_DISTANCE_VIEWMODEL,(uint)param_3,&local_1b8,
-             &param_2->sceneViewport);
-  R_SetDepthBoundsDisable(pGVar2);
+            (&local_348,SUNSHADOW_VISIBILITY_MATERIAL_DISTANCE_VIEWMODEL,(uint)genTransmittance,
+             &local_1b8,&viewInfo->sceneViewport);
+  R_SetDepthBoundsDisable(state);
   return;
 }
 
@@ -1710,8 +1744,8 @@ R_SunShadow_GenerateFullScreenVisibility
 
 void __cdecl
 R_Sunshadow_GenerateTransShadowMask
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *transShadowMask)
 
 {
   float fVar1;
@@ -1729,13 +1763,13 @@ R_Sunshadow_GenerateTransShadowMask
   tmat44_t<vec4_t> atStack_70138 [4];
   undefined8 auStack_70038 [57347];
   
-  R_SetComputeShader(param_1,rgp.sunvisTransShadowMask);
-  pGStack_70200 = (GfxTexture *)param_3->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&pGStack_70200);
-  auStack_70208[0] = param_3->codeSurfCount[1];
-  R_UploadAndSetComputeConstants(param_1,2,auStack_70208,4,(void *)0x0);
+  R_SetComputeShader(state,rgp.sunvisTransShadowMask);
+  pGStack_70200 = (GfxTexture *)data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(state,7,1,(ID3D12Resource **)&pGStack_70200);
+  auStack_70208[0] = data->codeSurfCount[1];
+  R_UploadAndSetComputeConstants(state,2,auStack_70208,4,(void *)0x0);
   lVar6 = 3;
-  pGVar3 = (((param_2->input).data)->sunShadow).partition + 3;
+  pGVar3 = (((viewInfo->input).data)->sunShadow).partition + 3;
   puVar5 = auStackY_70238;
   do {
     uVar2 = *(undefined8 *)((longlong)&(pGVar3->viewParms).viewMatrix.m + 8);
@@ -1770,7 +1804,7 @@ R_Sunshadow_GenerateTransShadowMask
   if (auStack_70208[0] != 0) {
     uVar8 = (ulonglong)auStack_70208[0];
     puVar5 = auStack_70038;
-    pBVar7 = &param_3->codeTransShadowSurfs[0].bounds;
+    pBVar7 = &data->codeTransShadowSurfs[0].bounds;
     do {
       fVar1 = (pBVar7->halfSize).v[2];
       *(undefined8 *)((longlong)puVar5 + 0xc) = *(undefined8 *)&pBVar7->halfSize;
@@ -1785,14 +1819,14 @@ R_Sunshadow_GenerateTransShadowMask
     } while (uVar8 != 0);
   }
   R_UpdateGfxWrappedBuffer
-            (s_transShadowBoundsDoubleBuffer + param_3->frameIndex,auStack_70038,
+            (s_transShadowBoundsDoubleBuffer + data->frameIndex,auStack_70038,
              auStack_70208[0] * 0x1c);
-  pGStack_70200 = (GfxTexture *)&s_transShadowBoundsDoubleBuffer[param_3->frameIndex]._padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&pGStack_70200);
-  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  pGStack_70200 = (GfxTexture *)&s_transShadowBoundsDoubleBuffer[data->frameIndex]._padding_;
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&pGStack_70200);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)transShadowMask);
   pGStack_70200 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&pGStack_70200);
-  R_Dispatch(param_1,4,4,1);
+  R_SetComputeRWTextures(state,0,1,&pGStack_70200);
+  R_Dispatch(state,4,4,1);
   return;
 }
 
@@ -1832,8 +1866,9 @@ R_Sunshadow_GenerateTransShadowMask
 
 void __cdecl
 R_Sunshadow_GenerateTransShadowMaskDilationAndTAA
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *transShadowMaskTemp,R_RT_ColorHandle *transShadowMaskPrevFrame,
+          R_RT_ColorHandle *transShadowMask)
 
 {
   float fVar1;
@@ -1844,10 +1879,10 @@ R_Sunshadow_GenerateTransShadowMaskDilationAndTAA
   vec4_t vVar6;
   bool bVar7;
   R_RT_Surface *pRVar8;
-  GfxTextureId GVar9;
-  byte bVar10;
+  GfxTextureId id;
+  byte bVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_1e8 [32];
   GfxTexture *local_1b8;
   undefined1 local_1b0 [8];
@@ -1867,75 +1902,68 @@ R_Sunshadow_GenerateTransShadowMaskDilationAndTAA
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if ((param_2->teleported == false) &&
-     ((param_3->sunShadow).partition[3].isPrevViewProjectionMatrixValid != false)) {
-    bVar10 = 1;
+  if ((viewInfo->teleported == false) &&
+     ((data->sunShadow).partition[3].isPrevViewProjectionMatrixValid != false)) {
+    bVar9 = 1;
   }
   else {
-    bVar10 = 0;
+    bVar9 = 0;
   }
-  R_SetComputeShader(param_1,rgp.sunvisTransShadowMaskDilationAndTAA);
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
+  R_SetComputeShader(state,rgp.sunvisTransShadowMaskDilationAndTAA);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)transShadowMask);
   local_1b8 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_1b8);
-  bVar7 = R_RT_Handle::IsValid((R_RT_Handle *)param_5);
+  R_SetComputeRWTextures(state,0,1,&local_1b8);
+  bVar7 = R_RT_Handle::IsValid((R_RT_Handle *)transShadowMaskPrevFrame);
   if (bVar7) {
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-    GVar9 = (pRVar8->m_image).m_base.textureId;
+    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)transShadowMaskPrevFrame);
+    id = (pRVar8->m_image).m_base.textureId;
   }
   else {
-    GVar9 = (rgp.blackUintImage)->textureId;
+    id = (rgp.blackUintImage)->textureId;
   }
-  local_1b8 = R_Texture_GetResident(GVar9);
-  R_SetComputeTextures(param_1,1,1,&local_1b8);
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  local_1b8 = R_Texture_GetResident(id);
+  R_SetComputeTextures(state,1,1,&local_1b8);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)transShadowMaskTemp);
   local_1b8 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,&local_1b8);
-  local_168._0_8_ =
-       *(undefined8 *)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m;
+  R_SetComputeTextures(state,0,1,&local_1b8);
+  local_168._0_8_ = *(undefined8 *)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m;
   local_168._8_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 8);
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 8);
   local_168._16_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x10);
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x10);
   local_168._24_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x18);
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x18);
   local_168._32_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x20);
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x20);
   local_168._40_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x28);
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x28);
   local_168._48_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x30);
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x30);
   local_168._56_8_ =
        *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x38);
-  local_128._0_8_ = *(undefined8 *)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m;
+        ((longlong)&(data->sunShadow).partition[3].viewParms.viewProjectionMatrix.m + 0x38);
+  local_128._0_8_ = *(undefined8 *)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m;
   local_128._8_8_ =
-       *(undefined8 *)((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 8);
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 8);
   local_128._16_8_ =
-       *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x10);
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x10);
   local_128._24_8_ =
-       *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x18);
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x18);
   local_128._32_8_ =
-       *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x20);
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x20);
   local_128._40_8_ =
-       *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x28);
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x28);
   local_128._48_8_ =
-       *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x30);
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x30);
   local_128._56_8_ =
-       *(undefined8 *)
-        ((longlong)&(param_3->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x38);
-  if (bVar10 == 0) {
+       *(undefined8 *)((longlong)&(data->sunShadow).partition[3].prevViewProjectionMatrix.m + 0x38);
+  if (bVar9 == 0) {
     MatrixCopy44(&local_168,&local_128);
   }
   MatrixTranspose44Aligned(&local_168,&local_e8);
@@ -1948,28 +1976,28 @@ R_Sunshadow_GenerateTransShadowMaskDilationAndTAA
   MatrixVecMultiply(&local_e8,&local_180,(vec4_t *)local_1b0);
   MatrixVecMultiply(&local_a8,&local_180,(vec4_t *)local_1a0);
   vVar5 = _local_1a0;
-  fVar12 = 1.0 / (float)uStack_194;
-  fVar11 = 1.0 / (float)uStack_1a4;
-  fStack_198 = fVar12 * fStack_198;
+  fVar11 = 1.0 / (float)uStack_194;
+  fVar10 = 1.0 / (float)uStack_1a4;
+  fStack_198 = fVar11 * fStack_198;
   vVar6 = _local_1a0;
-  fVar1 = fVar11 * (float)local_1b0._0_4_ * 0.5;
-  fVar4 = 0.5 - fVar11 * (float)local_1b0._4_4_ * 0.5;
+  fVar1 = fVar10 * (float)local_1b0._0_4_ * 0.5;
+  fVar4 = 0.5 - fVar10 * (float)local_1b0._4_4_ * 0.5;
   local_1a0._0_4_ = vVar5.v[0];
-  fVar2 = fVar12 * (float)local_1a0._0_4_ * 0.5;
+  fVar2 = fVar11 * (float)local_1a0._0_4_ * 0.5;
   local_1a0._4_4_ = vVar5.v[1];
-  fStack_1a8 = fVar11 * fStack_1a8;
-  local_1a0._4_4_ = 0.5 - fVar12 * (float)local_1a0._4_4_ * 0.5;
+  fStack_1a8 = fVar10 * fStack_1a8;
+  local_1a0._4_4_ = 0.5 - fVar11 * (float)local_1a0._4_4_ * 0.5;
   local_18c = (float)local_1a0._4_4_ - fVar4;
   local_190 = fVar2 - fVar1;
   _fStack_198 = vVar6._8_8_;
   local_1a0._0_4_ = fVar2 + 0.5;
-  auVar3 = vpcmpeqd_avx(ZEXT116(bVar10),ZEXT416(0));
+  auVar3 = vpcmpeqd_avx(ZEXT116(bVar9),ZEXT416(0));
   auVar3 = vblendvps_avx(ZEXT416((uint)rg.transShadowPrevFrameMaskLerpFactor),ZEXT816(0),auVar3);
   local_188 = auVar3._0_4_;
   local_1b0._4_4_ = fVar4;
   local_1b0._0_4_ = fVar1 + 0.5;
-  R_UploadAndSetComputeConstants(param_1,2,&local_190,0xc,(void *)0x0);
-  R_Dispatch(param_1,4,4,1);
+  R_UploadAndSetComputeConstants(state,2,&local_190,0xc,(void *)0x0);
+  R_Dispatch(state,4,4,1);
   return;
 }
 
@@ -2007,8 +2035,8 @@ R_Sunshadow_GenerateTransShadowMaskDilationAndTAA
 
 void __cdecl
 R_Sunshadow_ClearTranslucent
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          R_RT_ColorHandle *param_4)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          R_RT_ColorHandle *transShadowTexture)
 
 {
   uint *puVar1;
@@ -2034,8 +2062,8 @@ R_Sunshadow_ClearTranslucent
   float fVar21;
   float fVar22;
   undefined8 unaff_XMM6_Qb;
+  float max;
   float fVar23;
-  float fVar24;
   undefined1 auStackY_1178 [32];
   undefined8 local_1138;
   undefined8 local_1130;
@@ -2047,30 +2075,30 @@ R_Sunshadow_ClearTranslucent
   
   uStack_40 = 0x1424126da;
   local_98 = __security_cookie ^ (ulonglong)auStackY_1178;
-  local_1128 = param_1;
-  R_SetComputeShader(param_1,rgp.sunvisTransShadowClearTranslucent);
-  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  local_1128 = state;
+  R_SetComputeShader(state,rgp.sunvisTransShadowClearTranslucent);
+  pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)transShadowTexture);
   local_1138 = R_Texture_GetResident((pRVar9->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&local_1138);
+  R_SetComputeRWTextures(state,0,1,(GfxTexture **)&local_1138);
   memset(local_118,0,0x80);
-  if (param_3->transShadowBoundsCountPrevFrame != 0) {
-    pBVar17 = param_3->transShadowBoundsPrevFrame;
-    uVar16 = (ulonglong)param_3->transShadowBoundsCountPrevFrame;
-    fVar23 = 0.999;
-    fVar24 = 32.0;
+  if (data->transShadowBoundsCountPrevFrame != 0) {
+    pBVar17 = data->transShadowBoundsPrevFrame;
+    uVar16 = (ulonglong)data->transShadowBoundsCountPrevFrame;
+    max = 0.999;
+    fVar23 = 32.0;
     uStack_40 = unaff_XMM6_Qb;
     do {
       local_1130 = *(undefined8 *)&pBVar17->halfSize;
       local_1138 = *(GfxTexture **)&pBVar17->midPoint;
-      fVar19 = I_fclamp((float)local_1130,0.0,fVar23);
-      fVar19 = fVar19 * fVar24;
-      fVar20 = I_fclamp(local_1130._4_4_,0.0,fVar23);
-      fVar20 = fVar20 * fVar24;
-      fVar21 = I_fclamp((float)local_1138,0.0,fVar23);
-      fVar21 = fVar21 * fVar24;
-      fVar22 = I_fclamp(local_1138._4_4_,0.0,fVar23);
+      fVar19 = I_fclamp((float)local_1130,0.0,max);
+      fVar19 = fVar19 * fVar23;
+      fVar20 = I_fclamp(local_1130._4_4_,0.0,max);
+      fVar20 = fVar20 * fVar23;
+      fVar21 = I_fclamp((float)local_1138,0.0,max);
+      fVar21 = fVar21 * fVar23;
+      fVar22 = I_fclamp(local_1138._4_4_,0.0,max);
       uVar18 = 0;
-      uVar14 = (ulonglong)(fVar22 * fVar24);
+      uVar14 = (ulonglong)(fVar22 * fVar23);
       uVar7 = (uint)(longlong)fVar21;
       if (uVar7 <= (uint)(longlong)fVar19) {
         bVar2 = (byte)(longlong)fVar21 & 0x1f;
@@ -2186,10 +2214,11 @@ R_Sunshadow_ClearTranslucent
 
 void __cdecl
 R_Sunshadow_GenerateVisibility
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,bool param_4,
-          bool param_5,GfxImage *param_6,GfxImage **param_7,GfxImage *param_8,GfxImage *param_9,
-          GfxImage *param_10,GfxImage *param_11,GfxWrappedBuffer *param_12,
-          GfxWrappedBuffer *param_13,GfxWrappedRWBuffer **param_14)
+          (ComputeCmdBufState *state,GfxViewInfo *viewInfo,GfxBackEndData *data,bool viewmodel,
+          bool genTransmittance,GfxImage *visibilityImage,GfxImage **sunShadowImages,
+          GfxImage *viewmodelSunShadowImage,GfxImage *translucentSunShadowImage,
+          GfxImage *floatZImage,GfxImage *tangentFrameImage,GfxWrappedBuffer *stencilMaskBuffer,
+          GfxWrappedBuffer *csmPrepass,GfxWrappedRWBuffer **compressedSunCascades)
 
 {
   return;
@@ -2220,33 +2249,33 @@ R_Sunshadow_GenerateVisibility
 
 void __cdecl
 RB_SunShadow_GenerateFullScreenVisibility
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   R_RT_ColorHandle *pRVar1;
-  GfxViewport *pGVar2;
-  ushort uVar3;
-  GfxCmdBufSourceState *pGVar4;
-  GfxCmdBufState *pGVar5;
-  short sVar6;
+  GfxViewport *viewport;
+  ushort uVar2;
+  GfxCmdBufSourceState *pGVar3;
+  GfxCmdBufState *pGVar4;
+  short sVar5;
+  undefined1 *puVar6;
   undefined1 *puVar7;
-  undefined1 *puVar8;
-  GfxCmdBufSourceState *pGVar9;
+  GfxCmdBufSourceState *source;
+  undefined8 uVar8;
+  undefined8 uVar9;
   undefined8 uVar10;
   undefined8 uVar11;
   undefined8 uVar12;
-  undefined8 uVar13;
-  undefined8 uVar14;
-  bool bVar15;
-  undefined4 uVar16;
-  materialCommands_t *pmVar17;
-  R_RT_Surface *pRVar18;
-  GfxViewParms *pGVar19;
-  tmat44_t<vec4_t> *ptVar20;
-  longlong lVar21;
-  GfxCmdBufSourceState *pGVar22;
-  GfxCmdBufState *pGVar23;
-  GfxCmdBufState *pGVar24;
+  bool bVar13;
+  undefined4 uVar14;
+  materialCommands_t *pmVar15;
+  R_RT_Surface *pRVar16;
+  GfxViewParms *pGVar17;
+  tmat44_t<vec4_t> *ptVar18;
+  longlong lVar19;
+  GfxCmdBufSourceState *pGVar20;
+  GfxCmdBufState *state;
+  GfxCmdBufState *pGVar21;
   undefined1 auStackY_4b8 [32];
   undefined1 local_488 [16];
   char *pcStack_478;
@@ -2287,63 +2316,63 @@ RB_SunShadow_GenerateFullScreenVisibility
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"(viewInfo != nullptr)","%s");
   }
-  if ((param_2->viewportFeatures).m_useSunShadows != 0) {
+  if ((viewInfo->viewportFeatures).m_useSunShadows != 0) {
     Sys_ProfBeginNamedEvent(0xffff7f50,"sun visibility");
-    pGVar4 = param_1->source;
-    R_InitLocalCmdBufState(param_1->state,&pGVar4->input);
-    R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Generate Sun Visibility");
+    pGVar3 = gfxContext->source;
+    R_InitLocalCmdBufState(gfxContext->state,&pGVar3->input);
+    R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"Generate Sun Visibility");
     R_GPU_BeginTimer(GPU_TIMER_SUN_VISMASK);
-    if ((pGVar4->input).data == (GfxBackEndData *)0x0) {
+    if ((pGVar3->input).data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp",0x32a,
                          ASSERT_TYPE_ASSERT,"(gfxContext.source->input.data)","%s");
     }
-    local_488._0_8_ = param_1->source;
-    local_488._8_8_ = param_1->state;
-    pmVar17 = R_GetTess((GfxCmdBufContext *)local_488);
-    if (pmVar17->indexCount != 0) {
+    local_488._0_8_ = gfxContext->source;
+    local_488._8_8_ = gfxContext->state;
+    pmVar15 = R_GetTess((GfxCmdBufContext *)local_488);
+    if (pmVar15->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp",0x32d,
                          ASSERT_TYPE_ASSERT,"( ( !tess.indexCount ) )","( tess.indexCount ) = %i");
     }
-    pRVar1 = &(param_2->sceneRtInput).m_sunVisibilityRt;
-    sVar6 = *(short *)pRVar1;
-    uStack_446 = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x2;
-    uStack_444 = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x4;
-    uStack_442 = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x6;
+    pRVar1 = &(viewInfo->sceneRtInput).m_sunVisibilityRt;
+    sVar5 = *(short *)pRVar1;
+    uStack_446 = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x2;
+    uStack_444 = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x4;
+    uStack_442 = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x6;
     local_488._0_8_ = *(undefined8 *)pRVar1;
-    puVar7 = &(param_2->sceneRtInput).m_sunVisibilityRt.field_0x8;
-    uStack_440 = *(undefined2 *)puVar7;
-    uStack_43e = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0xa;
-    uStack_43c = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0xc;
-    uStack_43a = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0xe;
-    pGVar5 = *(GfxCmdBufState **)puVar7;
-    puVar8 = &(param_2->sceneRtInput).m_sunVisibilityRt.field_0x10;
-    uStack_438 = *(undefined2 *)puVar8;
-    uStack_436 = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x12;
-    uStack_434 = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x14;
-    uStack_432 = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x16;
-    pcStack_478 = *(char **)puVar8;
-    puVar8 = &(param_2->sceneRtInput).m_sunVisibilityRt.field_0x18;
-    uStack_430 = *(undefined2 *)puVar8;
-    uStack_42e = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x1a;
-    uStack_42c = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x1c;
-    uStack_42a = *(undefined2 *)&(param_2->sceneRtInput).m_sunVisibilityRt.field_0x1e;
-    pcStack_470 = *(char **)puVar8;
-    local_468._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneDepthRt;
-    local_468._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-    local_468._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-    local_468._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-    local_488._8_4_ = (undefined4)*(undefined6 *)puVar7;
-    uVar16 = local_488._8_4_;
-    local_488._8_8_ = pGVar5;
-    local_448 = sVar6;
-    if (sVar6 == 0) {
+    puVar6 = &(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x8;
+    uStack_440 = *(undefined2 *)puVar6;
+    uStack_43e = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0xa;
+    uStack_43c = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0xc;
+    uStack_43a = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0xe;
+    pGVar4 = *(GfxCmdBufState **)puVar6;
+    puVar7 = &(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x10;
+    uStack_438 = *(undefined2 *)puVar7;
+    uStack_436 = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x12;
+    uStack_434 = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x14;
+    uStack_432 = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x16;
+    pcStack_478 = *(char **)puVar7;
+    puVar7 = &(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x18;
+    uStack_430 = *(undefined2 *)puVar7;
+    uStack_42e = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x1a;
+    uStack_42c = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x1c;
+    uStack_42a = *(undefined2 *)&(viewInfo->sceneRtInput).m_sunVisibilityRt.field_0x1e;
+    pcStack_470 = *(char **)puVar7;
+    local_468._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt;
+    local_468._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+    local_468._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+    local_468._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+    local_488._8_4_ = (undefined4)*(undefined6 *)puVar6;
+    uVar14 = local_488._8_4_;
+    local_488._8_8_ = pGVar4;
+    local_448 = sVar5;
+    if (sVar5 == 0) {
       if (local_488._8_4_ != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -2354,14 +2383,14 @@ RB_SunShadow_GenerateFullScreenVisibility
                          ASSERT_TYPE_ASSERT,"(sunVisibilityRt)","%s");
     }
     R_RT_Handle::GetSurface((R_RT_Handle *)local_488);
-    bVar15 = rg.useTransSunShadow;
+    bVar13 = rg.useTransSunShadow;
     local_2a8._0_1_ = '\x01';
     local_488._0_8_ = CONCAT26(uStack_442,CONCAT24(uStack_444,CONCAT22(uStack_446,local_448)));
     local_488._8_8_ = CONCAT26(uStack_43a,CONCAT24(uStack_43c,CONCAT22(uStack_43e,uStack_440)));
     pcStack_478 = (char *)CONCAT26(uStack_432,CONCAT24(uStack_434,CONCAT22(uStack_436,uStack_438)));
     pcStack_470 = (char *)CONCAT26(uStack_42a,CONCAT24(uStack_42c,CONCAT22(uStack_42e,uStack_430)));
-    if (sVar6 == 0) {
-      if (uVar16 != 0) {
+    if (sVar5 == 0) {
+      if (uVar14 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -2409,12 +2438,12 @@ RB_SunShadow_GenerateFullScreenVisibility
     pGStack_118 = (GfxCmdBufState *)local_488._8_8_;
     pcStack_110 = pcStack_478;
     local_108 = pcStack_470;
-    pRVar18 = R_RT_Handle::GetSurface((R_RT_Handle *)local_488);
-    uVar3 = (pRVar18->m_image).m_base.height;
-    pRVar18 = R_RT_Handle::GetSurface((R_RT_Handle *)local_488);
-    pGVar4 = param_1->source;
+    pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)local_488);
+    uVar2 = (pRVar16->m_image).m_base.height;
+    pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)local_488);
+    pGVar3 = gfxContext->source;
     R_SetRenderTargetSize
-              (pGVar4,(uint)(pRVar18->m_image).m_base.width,(uint)uVar3,GFX_USE_VIEWPORT_FOR_VIEW);
+              (pGVar3,(uint)(pRVar16->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
     local_468._2_2_ = uStack_446;
     local_468._0_2_ = local_448;
     local_468._4_2_ = uStack_444;
@@ -2431,84 +2460,84 @@ RB_SunShadow_GenerateFullScreenVisibility
     local_468._24_2_ = uStack_430;
     local_468._28_2_ = uStack_42c;
     local_468._30_2_ = uStack_42a;
-    pGVar5 = param_1->state;
+    pGVar4 = gfxContext->state;
     R_AddRenderTargetTransition
-              (pGVar5,&local_468,RENDERTARGET_TRANSITION_MODE_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE
+              (pGVar4,&local_468,RENDERTARGET_TRANSITION_MODE_WRITE,D3D12_RESOURCE_BARRIER_FLAG_NONE
               );
-    R_FlushResourceTransitions((CmdBufState *)pGVar5);
-    local_488._0_8_ = param_1->source;
-    local_488._8_8_ = param_1->state;
+    R_FlushResourceTransitions((CmdBufState *)pGVar4);
+    local_488._0_8_ = gfxContext->source;
+    local_488._8_8_ = gfxContext->state;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_488,(R_RT_Group *)local_128,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(835)");
-    pGVar2 = &param_2->sceneViewport;
-    R_SetViewportStruct(pGVar4,pGVar2);
-    pGVar9 = param_1->source;
-    pGVar23 = param_1->state;
-    pGVar22 = pGVar9;
-    R_BeginViewInternal(pGVar9,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_MaskSourceState(pGVar9,param_2,
+    viewport = &viewInfo->sceneViewport;
+    R_SetViewportStruct(pGVar3,viewport);
+    source = gfxContext->source;
+    state = gfxContext->state;
+    pGVar20 = source;
+    R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_MaskSourceState(source,viewInfo,
                       GLOBAL_LIGHTING_FLAG_HEIGHTFIELD|GLOBAL_LIGHTING_FLAG_SUN_SHADOW_FORWARD|
                       GLOBAL_LIGHTING_FLAG_LIGHT_DATA);
-    uVar10 = *(undefined8 *)
-              &(param_2->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDistance;
-    *(undefined8 *)((pGVar9->input).consts + 0x8d) =
-         *(undefined8 *)&(param_2->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDistance;
-    *(undefined8 *)((longlong)(pGVar9->input).consts + 0x8d8) = uVar10;
-    pGVar9->constVersions[0x8d] = pGVar9->constVersions[0x8d] + 1;
-    pGVar24 = pGVar23;
-    R_SetDepthBoundsEnable(pGVar23,1e-08,0.984375);
-    local_488._0_8_ = pGVar22;
-    local_488._8_8_ = pGVar24;
+    uVar8 = *(undefined8 *)
+             &(viewInfo->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDistance;
+    *(undefined8 *)((source->input).consts + 0x8d) =
+         *(undefined8 *)&(viewInfo->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDistance;
+    *(undefined8 *)((longlong)(source->input).consts + 0x8d8) = uVar8;
+    source->constVersions[0x8d] = source->constVersions[0x8d] + 1;
+    pGVar21 = state;
+    R_SetDepthBoundsEnable(state,1e-08,0.984375);
+    local_488._0_8_ = pGVar20;
+    local_488._8_8_ = pGVar21;
     R_SunVisibilityPixelPass
               ((GfxCmdBufContext *)local_488,SUNSHADOW_VISIBILITY_MATERIAL_DISTANCE_DEFAULT,
-               (uint)(bVar15 != false),(GfxViewParms *)param_2,pGVar2);
-    R_SetDepthBoundsEnable(pGVar23,0.984375,1.0);
-    pGVar19 = R_GetDepthHackViewParms(&local_428,(GfxViewParms *)param_2);
-    lVar21 = 3;
-    ptVar20 = &local_2a8;
+               (uint)(bVar13 != false),(GfxViewParms *)viewInfo,viewport);
+    R_SetDepthBoundsEnable(state,0.984375,1.0);
+    pGVar17 = R_GetDepthHackViewParms(&local_428,(GfxViewParms *)viewInfo);
+    lVar19 = 3;
+    ptVar18 = &local_2a8;
     do {
-      uVar12 = *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 8);
-      uVar13 = *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 0x10);
-      uVar14 = *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 0x18);
-      uVar10 = *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 0x30);
-      uVar11 = *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 0x38);
-      *(undefined8 *)ptVar20 = *(undefined8 *)&(pGVar19->viewMatrix).m;
-      *(undefined8 *)((longlong)ptVar20 + 8) = uVar12;
-      *(undefined8 *)((longlong)ptVar20 + 0x10) = uVar13;
-      *(undefined8 *)((longlong)ptVar20 + 0x18) = uVar14;
-      uVar12 = *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 0x28);
-      uVar13 = *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 0x30);
-      uVar14 = *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 0x38);
-      *(undefined8 *)((longlong)ptVar20 + 0x20) =
-           *(undefined8 *)((longlong)&(pGVar19->viewMatrix).m + 0x20);
-      *(undefined8 *)((longlong)ptVar20 + 0x28) = uVar12;
-      *(undefined8 *)((longlong)ptVar20 + 0x30) = uVar13;
-      *(undefined8 *)((longlong)ptVar20 + 0x38) = uVar14;
-      uVar12 = *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 8);
-      uVar13 = *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 0x10);
-      uVar14 = *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 0x18);
-      *(undefined8 *)(ptVar20 + 1) = *(undefined8 *)&(pGVar19->projectionMatrix).m;
-      *(undefined8 *)((longlong)ptVar20 + 0x48) = uVar12;
-      *(undefined8 *)((longlong)ptVar20 + 0x50) = uVar13;
-      *(undefined8 *)((longlong)ptVar20 + 0x58) = uVar14;
-      uVar12 = *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 0x28);
-      *(undefined8 *)((longlong)ptVar20 + 0x60) =
-           *(undefined8 *)((longlong)&(pGVar19->projectionMatrix).m + 0x20);
-      *(undefined8 *)((longlong)ptVar20 + 0x68) = uVar12;
-      *(undefined8 *)((longlong)ptVar20 + 0x70) = uVar10;
-      *(undefined8 *)((longlong)ptVar20 + 0x78) = uVar11;
-      lVar21 = lVar21 + -1;
-      pGVar19 = (GfxViewParms *)&pGVar19->viewProjectionMatrix;
-      ptVar20 = ptVar20 + 2;
-    } while (lVar21 != 0);
-    local_488._0_8_ = param_1->source;
-    local_488._8_8_ = param_1->state;
+      uVar10 = *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 8);
+      uVar11 = *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 0x10);
+      uVar12 = *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 0x18);
+      uVar8 = *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 0x30);
+      uVar9 = *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 0x38);
+      *(undefined8 *)ptVar18 = *(undefined8 *)&(pGVar17->viewMatrix).m;
+      *(undefined8 *)((longlong)ptVar18 + 8) = uVar10;
+      *(undefined8 *)((longlong)ptVar18 + 0x10) = uVar11;
+      *(undefined8 *)((longlong)ptVar18 + 0x18) = uVar12;
+      uVar10 = *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 0x28);
+      uVar11 = *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 0x30);
+      uVar12 = *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 0x38);
+      *(undefined8 *)((longlong)ptVar18 + 0x20) =
+           *(undefined8 *)((longlong)&(pGVar17->viewMatrix).m + 0x20);
+      *(undefined8 *)((longlong)ptVar18 + 0x28) = uVar10;
+      *(undefined8 *)((longlong)ptVar18 + 0x30) = uVar11;
+      *(undefined8 *)((longlong)ptVar18 + 0x38) = uVar12;
+      uVar10 = *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 8);
+      uVar11 = *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 0x10);
+      uVar12 = *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 0x18);
+      *(undefined8 *)(ptVar18 + 1) = *(undefined8 *)&(pGVar17->projectionMatrix).m;
+      *(undefined8 *)((longlong)ptVar18 + 0x48) = uVar10;
+      *(undefined8 *)((longlong)ptVar18 + 0x50) = uVar11;
+      *(undefined8 *)((longlong)ptVar18 + 0x58) = uVar12;
+      uVar10 = *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 0x28);
+      *(undefined8 *)((longlong)ptVar18 + 0x60) =
+           *(undefined8 *)((longlong)&(pGVar17->projectionMatrix).m + 0x20);
+      *(undefined8 *)((longlong)ptVar18 + 0x68) = uVar10;
+      *(undefined8 *)((longlong)ptVar18 + 0x70) = uVar8;
+      *(undefined8 *)((longlong)ptVar18 + 0x78) = uVar9;
+      lVar19 = lVar19 + -1;
+      pGVar17 = (GfxViewParms *)&pGVar17->viewProjectionMatrix;
+      ptVar18 = ptVar18 + 2;
+    } while (lVar19 != 0);
+    local_488._0_8_ = gfxContext->source;
+    local_488._8_8_ = gfxContext->state;
     R_SunVisibilityPixelPass
               ((GfxCmdBufContext *)local_488,SUNSHADOW_VISIBILITY_MATERIAL_DISTANCE_VIEWMODEL,
-               (uint)(bVar15 != false),(GfxViewParms *)&local_2a8._s_1,pGVar2);
-    R_SetDepthBoundsDisable(pGVar23);
+               (uint)(bVar13 != false),(GfxViewParms *)&local_2a8._s_1,viewport);
+    R_SetDepthBoundsDisable(state);
     local_468._2_2_ = uStack_446;
     local_468._0_2_ = local_448;
     local_468._4_2_ = uStack_444;
@@ -2526,13 +2555,13 @@ RB_SunShadow_GenerateFullScreenVisibility
     local_468._28_2_ = uStack_42c;
     local_468._30_2_ = uStack_42a;
     R_AddRenderTargetTransition
-              (pGVar5,&local_468,RENDERTARGET_TRANSITION_MODE_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE)
+              (pGVar4,&local_468,RENDERTARGET_TRANSITION_MODE_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE)
     ;
-    R_FlushResourceTransitions((CmdBufState *)pGVar5);
-    R_SetDepthBoundsDisable(pGVar5);
+    R_FlushResourceTransitions((CmdBufState *)pGVar4);
+    R_SetDepthBoundsDisable(pGVar4);
     R_GPU_EndTimer();
-    R_ProfEndNamedEvent((CmdBufState *)pGVar5);
-    R_ShutdownLocalCmdBufState(pGVar5,&pGVar4->input);
+    R_ProfEndNamedEvent((CmdBufState *)pGVar4);
+    R_ShutdownLocalCmdBufState(pGVar4,&pGVar3->input);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -2557,18 +2586,18 @@ RB_SunShadow_GenerateFullScreenVisibility
 
 void __cdecl
 RB_DrawTextWithShadow
-          (GfxCmdBufContext *param_1,char *param_2,GfxFont *param_3,float param_4,float param_5,
-          GfxColor param_6,GfxColor param_7)
+          (GfxCmdBufContext *gfxContext,char *text,GfxFont *font,float x,float y,GfxColor fgColor,
+          GfxColor bgColor)
 
 {
   GfxCmdBufContext local_38 [3];
   
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawText(local_38,param_2,param_3,param_4 + 1.0,param_5 + 1.0,param_7);
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawText(local_38,param_2,param_3,param_4,param_5,param_6);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawText(local_38,text,font,x + 1.0,y + 1.0,bgColor);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawText(local_38,text,font,x,y,fgColor);
   return;
 }
 
@@ -2635,75 +2664,76 @@ RB_DrawTextWithShadow
 
 void __cdecl
 R_Sunshadow_DrawOverlay
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,int param_3,R_RT_Handle *param_4,
-          uint param_5,R_RT_Handle *param_6,R_RT_DepthHandle *param_7,R_RT_Handle *param_8,
-          R_RT_BufferHandle *param_9,R_RT_Handle *param_10)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,int overlayType,
+          R_RT_Handle *shadowCascades,uint cascadeCount,R_RT_Handle *viewmodelShadowCascade,
+          R_RT_DepthHandle *sunshadowCacheRt,R_RT_Handle *compressedCascades,
+          R_RT_BufferHandle *csmPrepass,R_RT_Handle *sunshadowTranslucentMask)
 
 {
   vec4_t_s_1 vVar1;
   int iVar2;
-  GfxCmdBufSourceState *pGVar3;
-  GfxCmdBufSourceState *pGVar4;
-  GfxCachedSunShadow *pGVar5;
-  float fVar6;
-  undefined8 uVar7;
-  bool bVar8;
-  bool bVar9;
-  GfxFont *pGVar10;
-  GfxBackEndData *pGVar11;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufSourceState *source_00;
+  GfxCachedSunShadow *pGVar3;
+  float fVar4;
+  undefined8 uVar5;
+  bool bVar6;
+  bool bVar7;
+  GfxFont *pGVar8;
+  GfxBackEndData *pGVar9;
+  int iVar10;
+  bool bVar11;
   int iVar12;
-  bool bVar13;
-  int iVar14;
-  GfxWrappedRWBuffer *pGVar15;
-  R_RT_Handle *pRVar16;
-  R_RT_Surface *pRVar17;
-  char *pcVar18;
-  GfxCachedSunShadow *pGVar19;
-  vec4_t *pvVar20;
+  GfxWrappedRWBuffer *pGVar13;
+  R_RT_Handle *pRVar14;
+  R_RT_Surface *pRVar15;
+  char *pcVar16;
+  GfxCachedSunShadow *pGVar17;
+  vec4_t *pvVar18;
+  undefined1 uVar19;
+  undefined1 uVar20;
   undefined1 uVar21;
   undefined1 uVar22;
-  undefined1 uVar23;
-  undefined1 uVar24;
-  ulonglong uVar25;
-  ulonglong uVar26;
-  vec4_t *pvVar27;
-  GfxCmdBufContext *pGVar28;
-  uint uVar29;
-  float *pfVar30;
-  GfxCmdBufSourceState *pGVar31;
-  vec2_t *pvVar32;
+  ulonglong uVar23;
+  ulonglong uVar24;
+  vec4_t *pvVar25;
+  GfxCmdBufContext *pGVar26;
+  uint uVar27;
+  float *pfVar28;
+  GfxCmdBufSourceState *pGVar29;
+  vec2_t *pvVar30;
+  uint uVar31;
+  int iVar32;
   uint uVar33;
-  int iVar34;
+  ulonglong uVar34;
   uint uVar35;
-  ulonglong uVar36;
-  uint uVar37;
-  longlong lVar38;
-  ulonglong uVar39;
-  GfxCachedSunShadow *pGVar40;
-  uchar uVar41;
-  byte bVar42;
-  GfxSunShadow *pGVar43;
-  uint *puVar44;
-  int iVar45;
-  ulonglong uVar46;
-  ulonglong uVar47;
+  longlong lVar36;
+  ulonglong uVar37;
+  GfxCachedSunShadow *pGVar38;
+  uchar uVar39;
+  byte bVar40;
+  GfxSunShadow *sunShadow;
+  uint *puVar41;
+  int iVar42;
+  ulonglong uVar43;
+  ulonglong uVar44;
+  float fVar45;
+  float fVar46;
+  undefined1 auVar47 [16];
   float fVar48;
   float fVar49;
-  undefined1 auVar50 [16];
+  undefined1 auVar50 [64];
   float fVar51;
   float fVar52;
-  undefined1 auVar53 [64];
+  float fVar53;
   float fVar54;
-  float fVar55;
+  undefined1 auVar55 [64];
+  float y;
   float fVar56;
-  float fVar57;
-  undefined1 auVar58 [64];
+  undefined1 auVar57 [64];
+  float fVar58;
   float fVar59;
-  float fVar60;
-  undefined1 auVar61 [64];
-  float fVar62;
-  float fVar63;
-  undefined1 auVar64 [16];
+  undefined1 auVar60 [16];
   undefined1 auStackY_10e8 [32];
   uint local_1084;
   float local_1080;
@@ -2772,555 +2802,543 @@ R_Sunshadow_DrawOverlay
   tmat44_t<vec4_t> local_b68;
   tmat44_t<vec4_t> local_b28 [41];
   vec4_t local_e8 [11];
-  undefined1 auVar65 [64];
+  undefined1 auVar61 [64];
   
-  pGVar11 = backEndData;
+  pGVar9 = backEndData;
   local_e8[0]._0_8_ = __security_cookie ^ (ulonglong)auStackY_10e8;
-  pGVar43 = &backEndData->sunShadow;
-  local_1008 = (R_RT_Handle *)param_7;
-  pGVar3 = param_1->source;
-  local_1018 = param_8;
-  local_1038.source = (GfxCmdBufSourceState *)param_10;
-  if (param_5 != 0) {
-    pGVar31 = param_1->source;
-    pGStack_df0 = param_1->state;
-    fVar52 = (sm_showOverlayDepthBounds->current).value;
-    fVar48 = *(float *)((longlong)&sm_showOverlayDepthBounds->current + 4);
-    fVar54 = 0.5;
-    fVar60 = fVar48;
-    if (ABS(fVar48 - fVar52) < 0.0001) {
-      fVar60 = (fVar52 + fVar48) * 0.5 - 5e-05;
-      if (fVar48 <= fVar52) {
-        fVar52 = fVar60 + 0.0001;
+  sunShadow = &backEndData->sunShadow;
+  local_1008 = (R_RT_Handle *)sunshadowCacheRt;
+  source = gfxContext->source;
+  local_1018 = compressedCascades;
+  local_1038.source = (GfxCmdBufSourceState *)sunshadowTranslucentMask;
+  if (cascadeCount != 0) {
+    pGVar29 = gfxContext->source;
+    pGStack_df0 = gfxContext->state;
+    fVar49 = (sm_showOverlayDepthBounds->current).value;
+    fVar45 = *(float *)((longlong)&sm_showOverlayDepthBounds->current + 4);
+    fVar51 = 0.5;
+    fVar56 = fVar45;
+    if (ABS(fVar45 - fVar49) < 0.0001) {
+      fVar56 = (fVar49 + fVar45) * 0.5 - 5e-05;
+      if (fVar45 <= fVar49) {
+        fVar49 = fVar56 + 0.0001;
       }
       else {
-        fVar52 = fVar60;
-        fVar60 = fVar60 + 0.0001;
+        fVar49 = fVar56;
+        fVar56 = fVar56 + 0.0001;
       }
     }
-    auVar58 = ZEXT464(0x3f800000);
-    fVar48 = 1.0 / (fVar60 - fVar52);
-    if ((((fVar48 != (pGVar31->input).consts[0x10].v[0]) ||
-         (-(fVar48 * fVar52) != *(float *)((longlong)(pGVar31->input).consts + 0x104))) ||
-        (*(float *)((longlong)(pGVar31->input).consts + 0x108) != 1.0)) ||
-       (*(float *)((longlong)(pGVar31->input).consts + 0x10c) != 1.0)) {
-      (pGVar31->input).consts[0x10].v[0] = fVar48;
-      *(float *)((longlong)(pGVar31->input).consts + 0x104) = -(fVar48 * fVar52);
-      *(undefined4 *)((longlong)(pGVar31->input).consts + 0x108) = 0x3f800000;
-      *(undefined4 *)((longlong)(pGVar31->input).consts + 0x10c) = 0x3f800000;
-      pGVar31->constVersions[0x10] = pGVar31->constVersions[0x10] + 1;
+    auVar55 = ZEXT464(0x3f800000);
+    fVar45 = 1.0 / (fVar56 - fVar49);
+    if ((((fVar45 != (pGVar29->input).consts[0x10].v[0]) ||
+         (-(fVar45 * fVar49) != *(float *)((longlong)(pGVar29->input).consts + 0x104))) ||
+        (*(float *)((longlong)(pGVar29->input).consts + 0x108) != 1.0)) ||
+       (*(float *)((longlong)(pGVar29->input).consts + 0x10c) != 1.0)) {
+      (pGVar29->input).consts[0x10].v[0] = fVar45;
+      *(float *)((longlong)(pGVar29->input).consts + 0x104) = -(fVar45 * fVar49);
+      *(undefined4 *)((longlong)(pGVar29->input).consts + 0x108) = 0x3f800000;
+      *(undefined4 *)((longlong)(pGVar29->input).consts + 0x10c) = 0x3f800000;
+      pGVar29->constVersions[0x10] = pGVar29->constVersions[0x10] + 1;
     }
-    auVar64._0_12_ = ZEXT812(0);
-    auVar64._12_4_ = 0;
-    auVar65 = ZEXT1664(auVar64);
-    local_df8 = (float *)((ulonglong)pGVar31 & 0xffffffff00000000);
-    if ((((pGVar31->input).consts[0x11].v[0] != 0.0) ||
-        (*(float *)((longlong)(pGVar31->input).consts + 0x114) != 0.0)) ||
-       ((*(float *)((longlong)(pGVar31->input).consts + 0x118) != 0.0 ||
-        (*(float *)((longlong)(pGVar31->input).consts + 0x11c) != 0.0)))) {
-      *(undefined8 *)((pGVar31->input).consts + 0x11) = 0;
-      *(undefined8 *)((longlong)(pGVar31->input).consts + 0x118) = 0;
-      pGVar31->constVersions[0x11] = pGVar31->constVersions[0x11] + 1;
+    auVar60._0_12_ = ZEXT812(0);
+    auVar60._12_4_ = 0;
+    auVar61 = ZEXT1664(auVar60);
+    local_df8 = (float *)((ulonglong)pGVar29 & 0xffffffff00000000);
+    if ((((pGVar29->input).consts[0x11].v[0] != 0.0) ||
+        (*(float *)((longlong)(pGVar29->input).consts + 0x114) != 0.0)) ||
+       ((*(float *)((longlong)(pGVar29->input).consts + 0x118) != 0.0 ||
+        (*(float *)((longlong)(pGVar29->input).consts + 0x11c) != 0.0)))) {
+      *(undefined8 *)((pGVar29->input).consts + 0x11) = 0;
+      *(undefined8 *)((longlong)(pGVar29->input).consts + 0x118) = 0;
+      pGVar29->constVersions[0x11] = pGVar29->constVersions[0x11] + 1;
     }
-    fVar62 = (float)(param_2->displayViewport).height;
-    fVar52 = fVar62 * 0.25;
-    fVar60 = 0.0;
-    auVar50 = vpcmpeqd_avx(ZEXT416((sm_showOverlay->current).unsignedInt),ZEXT416(4));
-    auVar64 = vblendvps_avx(auVar64,SUB6416(ZEXT464(0x40800000),0),auVar50);
-    auVar53 = ZEXT1664(auVar64);
-    local_de8 = (uint *)CONCAT44(local_de8._4_4_,auVar64._0_4_);
-    fVar48 = fVar62;
-    local_1010 = param_2;
-    local_dd8 = param_1;
-    if ((auVar64._0_4_ == 4.0) && (bVar13 = R_RT_Handle::IsValid((R_RT_Handle *)param_9), bVar13)) {
-      pGVar15 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)param_9);
-      if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+    fVar58 = (float)(viewInfo->displayViewport).height;
+    fVar49 = fVar58 * 0.25;
+    fVar56 = 0.0;
+    auVar47 = vpcmpeqd_avx(ZEXT416((sm_showOverlay->current).unsignedInt),ZEXT416(4));
+    auVar60 = vblendvps_avx(auVar60,SUB6416(ZEXT464(0x40800000),0),auVar47);
+    auVar50 = ZEXT1664(auVar60);
+    local_de8 = (uint *)CONCAT44(local_de8._4_4_,auVar60._0_4_);
+    fVar45 = fVar58;
+    local_1010 = viewInfo;
+    local_dd8 = gfxContext;
+    if ((auVar60._0_4_ == 4.0) && (bVar11 = R_RT_Handle::IsValid((R_RT_Handle *)csmPrepass), bVar11)
+       ) {
+      pGVar13 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)csmPrepass);
+      if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar3->input).codeBuffers[0x2b] = (GfxWrappedBuffer *)pGVar15;
-      fVar60 = (float)(sm_showOverlayCsmPrepassDebug->current).integer;
+      (source->input).codeBuffers[0x2b] = (GfxWrappedBuffer *)pGVar13;
+      fVar56 = (float)(sm_showOverlayCsmPrepassDebug->current).integer;
     }
-    uVar26 = 0;
-    auVar61 = ZEXT464(0x40000000);
-    fVar59 = 32.0;
-    fVar57 = fVar52 + 2.0;
-    fVar51 = fVar57;
-    if (param_5 != 0) {
-      fVar48 = fVar52 + 2.0;
+    uVar24 = 0;
+    auVar57 = ZEXT464(0x40000000);
+    y = 32.0;
+    fVar54 = fVar49 + 2.0;
+    fVar48 = fVar54;
+    if (cascadeCount != 0) {
+      fVar45 = fVar49 + 2.0;
       do {
-        fVar51 = (float)uVar26;
-        pGVar31 = param_1->source;
-        if ((((auVar53._0_4_ != (pGVar31->input).consts[0x11].v[0]) ||
-             (fVar51 != *(float *)((longlong)(pGVar31->input).consts + 0x114))) ||
-            (fVar60 != *(float *)((longlong)(pGVar31->input).consts + 0x118))) ||
-           (auVar65._0_4_ != *(float *)((longlong)(pGVar31->input).consts + 0x11c))) {
-          (pGVar31->input).consts[0x11].v[0] = auVar53._0_4_;
-          *(float *)((longlong)(pGVar31->input).consts + 0x114) = fVar51;
-          *(float *)((longlong)(pGVar31->input).consts + 0x118) = fVar60;
-          *(undefined4 *)((longlong)(pGVar31->input).consts + 0x11c) = 0;
-          pGVar31->constVersions[0x11] = pGVar31->constVersions[0x11] + 1;
+        fVar48 = (float)uVar24;
+        pGVar29 = gfxContext->source;
+        if ((((auVar50._0_4_ != (pGVar29->input).consts[0x11].v[0]) ||
+             (fVar48 != *(float *)((longlong)(pGVar29->input).consts + 0x114))) ||
+            (fVar56 != *(float *)((longlong)(pGVar29->input).consts + 0x118))) ||
+           (auVar61._0_4_ != *(float *)((longlong)(pGVar29->input).consts + 0x11c))) {
+          (pGVar29->input).consts[0x11].v[0] = auVar50._0_4_;
+          *(float *)((longlong)(pGVar29->input).consts + 0x114) = fVar48;
+          *(float *)((longlong)(pGVar29->input).consts + 0x118) = fVar56;
+          *(undefined4 *)((longlong)(pGVar29->input).consts + 0x11c) = 0;
+          pGVar29->constVersions[0x11] = pGVar29->constVersions[0x11] + 1;
         }
-        if (((int)uVar26 != 0) ||
-           (pRVar16 = param_6, (sm_showOverlayViewmodel->current).enabled == (bool)(char)uVar26)) {
-          pRVar16 = param_4 + uVar26;
+        if (((int)uVar24 != 0) ||
+           (pRVar14 = viewmodelShadowCascade,
+           (sm_showOverlayViewmodel->current).enabled == (bool)(char)uVar24)) {
+          pRVar14 = shadowCascades + uVar24;
         }
-        local_e38.m_surfaceID = pRVar16->m_surfaceID;
-        local_e38._2_6_ = *(undefined6 *)&pRVar16->field_0x2;
-        local_e38.m_tracking.m_allocCounter = (pRVar16->m_tracking).m_allocCounter;
-        local_e38.m_tracking._4_4_ = *(undefined4 *)&(pRVar16->m_tracking).field_0x4;
-        local_e38.m_tracking.m_name = (pRVar16->m_tracking).m_name;
-        local_e38.m_tracking.m_location = (pRVar16->m_tracking).m_location;
-        pRVar17 = R_RT_Handle::GetSurface(&local_e38);
-        if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
+        local_e38.m_surfaceID = pRVar14->m_surfaceID;
+        local_e38._2_6_ = *(undefined6 *)&pRVar14->field_0x2;
+        local_e38.m_tracking.m_allocCounter = (pRVar14->m_tracking).m_allocCounter;
+        local_e38.m_tracking._4_4_ = *(undefined4 *)&(pRVar14->m_tracking).field_0x4;
+        local_e38.m_tracking.m_name = (pRVar14->m_tracking).m_name;
+        local_e38.m_tracking.m_location = (pRVar14->m_tracking).m_location;
+        pRVar15 = R_RT_Handle::GetSurface(&local_e38);
+        if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                              ASSERT_TYPE_ASSERT,"(source)","%s");
         }
-        if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+        if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                              ASSERT_TYPE_ASSERT,"(input)","%s");
         }
-        local_1028.source = param_1->source;
-        local_1028.state = param_1->state;
-        (pGVar3->input).codeImages[4] = &(pRVar17->m_image).m_base;
-        RB_DrawStretchPic(&local_1028,rgp.shadowOverlayMaterial,fVar51 * fVar48 + fVar59,fVar59,
-                          fVar52,fVar52,auVar65._0_4_,auVar65._0_4_,auVar58._0_4_,auVar58._0_4_,
-                          0xffffffff,GFX_PRIM_STATS_HUD);
-        local_fc8.source = param_1->source;
-        local_fc8.state = param_1->state;
+        local_1028.source = gfxContext->source;
+        local_1028.state = gfxContext->state;
+        (source->input).codeImages[4] = &(pRVar15->m_image).m_base;
+        RB_DrawStretchPic(&local_1028,rgp.shadowOverlayMaterial,fVar48 * fVar45 + y,y,fVar49,fVar49,
+                          auVar61._0_4_,auVar61._0_4_,auVar55._0_4_,auVar55._0_4_,0xffffffff,
+                          GFX_PRIM_STATS_HUD);
+        local_fc8.source = gfxContext->source;
+        local_fc8.state = gfxContext->state;
         RB_EndTessSurfaceInternal
                   (&local_fc8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(972)"
                   );
-        uVar29 = (int)uVar26 + 1;
-        uVar26 = (ulonglong)uVar29;
-      } while (uVar29 < param_5);
-      fVar51 = fVar52 + auVar61._0_4_;
-      param_10 = (R_RT_Handle *)local_1038.source;
-      fVar48 = fVar62;
+        uVar27 = (int)uVar24 + 1;
+        uVar24 = (ulonglong)uVar27;
+      } while (uVar27 < cascadeCount);
+      fVar48 = fVar49 + auVar57._0_4_;
+      sunshadowTranslucentMask = (R_RT_Handle *)local_1038.source;
+      fVar45 = fVar58;
     }
-    if (auVar65._0_4_ != (pGVar11->sunShadow).overlaySetup.csmScale) {
-      pGVar31 = param_1->source;
-      if (pGVar31 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+    if (auVar61._0_4_ != (pGVar9->sunShadow).overlaySetup.csmScale) {
+      pGVar29 = gfxContext->source;
+      if (pGVar29 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar31->input).codeBuffers[0x28] =
+      (pGVar29->input).codeBuffers[0x28] =
            (GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer;
-      if (pGVar31 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (pGVar29 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar31->input).codeBuffers[0x29] =
+      (pGVar29->input).codeBuffers[0x29] =
            (GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer;
-      if (pGVar31 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (pGVar29 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      fVar60 = (pGVar31->input).consts[0x11].v[0];
-      (pGVar31->input).codeBuffers[0x2a] =
+      fVar56 = (pGVar29->input).consts[0x11].v[0];
+      (pGVar29->input).codeBuffers[0x2a] =
            (GfxWrappedBuffer *)&g_worldDraw->compressedSunShadowBuffer;
-      fVar55 = (pGVar11->sunShadow).overlaySetup.csmVOffset;
-      fVar56 = (pGVar11->sunShadow).overlaySetup.csmUOffset;
-      fVar49 = (pGVar11->sunShadow).overlaySetup.csmScale;
-      if (((fVar60 != 3.0) || (fVar49 != *(float *)((longlong)(pGVar31->input).consts + 0x114))) ||
-         ((fVar56 != *(float *)((longlong)(pGVar31->input).consts + 0x118) ||
-          (fVar55 != *(float *)((longlong)(pGVar31->input).consts + 0x11c))))) {
-        *(float *)((longlong)(pGVar31->input).consts + 0x114) = fVar49;
-        *(float *)((longlong)(pGVar31->input).consts + 0x118) = fVar56;
-        *(float *)((longlong)(pGVar31->input).consts + 0x11c) = fVar55;
-        (pGVar31->input).consts[0x11].v[0] = 3.0;
-        pGVar31->constVersions[0x11] = pGVar31->constVersions[0x11] + 1;
+      fVar52 = (pGVar9->sunShadow).overlaySetup.csmVOffset;
+      fVar53 = (pGVar9->sunShadow).overlaySetup.csmUOffset;
+      fVar46 = (pGVar9->sunShadow).overlaySetup.csmScale;
+      if (((fVar56 != 3.0) || (fVar46 != *(float *)((longlong)(pGVar29->input).consts + 0x114))) ||
+         ((fVar53 != *(float *)((longlong)(pGVar29->input).consts + 0x118) ||
+          (fVar52 != *(float *)((longlong)(pGVar29->input).consts + 0x11c))))) {
+        *(float *)((longlong)(pGVar29->input).consts + 0x114) = fVar46;
+        *(float *)((longlong)(pGVar29->input).consts + 0x118) = fVar53;
+        *(float *)((longlong)(pGVar29->input).consts + 0x11c) = fVar52;
+        (pGVar29->input).consts[0x11].v[0] = 3.0;
+        pGVar29->constVersions[0x11] = pGVar29->constVersions[0x11] + 1;
       }
-      pRVar17 = R_RT_Handle::GetSurface(param_4);
-      if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
+      pRVar15 = R_RT_Handle::GetSurface(shadowCascades);
+      if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                            ASSERT_TYPE_ASSERT,"(source)","%s");
       }
-      if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      local_1038.source = param_1->source;
-      local_1038.state = param_1->state;
-      (pGVar3->input).codeImages[4] = &(pRVar17->m_image).m_base;
-      RB_DrawStretchPic(&local_1038,rgp.shadowOverlayMaterial,(float)uVar26 * fVar51 + fVar59,fVar59
-                        ,fVar52,fVar52,auVar65._0_4_,auVar65._0_4_,auVar58._0_4_,auVar58._0_4_,
-                        0xffffffff,GFX_PRIM_STATS_HUD);
-      local_fb8.source = param_1->source;
-      local_fb8.state = param_1->state;
-      uVar26 = (ulonglong)((int)uVar26 + 1);
+      local_1038.source = gfxContext->source;
+      local_1038.state = gfxContext->state;
+      (source->input).codeImages[4] = &(pRVar15->m_image).m_base;
+      RB_DrawStretchPic(&local_1038,rgp.shadowOverlayMaterial,(float)uVar24 * fVar48 + y,y,fVar49,
+                        fVar49,auVar61._0_4_,auVar61._0_4_,auVar55._0_4_,auVar55._0_4_,0xffffffff,
+                        GFX_PRIM_STATS_HUD);
+      local_fb8.source = gfxContext->source;
+      local_fb8.state = gfxContext->state;
+      uVar24 = (ulonglong)((int)uVar24 + 1);
       RB_EndTessSurfaceInternal
                 (&local_fb8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(986)");
     }
     if ((sm_showOverlayTransShadow->current).enabled != false) {
-      pRVar17 = R_RT_Handle::GetSurface(param_10);
-      if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
+      pRVar15 = R_RT_Handle::GetSurface(sunshadowTranslucentMask);
+      if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                            ASSERT_TYPE_ASSERT,"(source)","%s");
       }
-      if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      local_fa8.source = param_1->source;
-      local_fa8.state = param_1->state;
-      (pGVar3->input).codeImages[4] = &(pRVar17->m_image).m_base;
-      RB_DrawStretchPic(&local_fa8,rgp.shadowOverlayMaterial,(float)uVar26 * fVar51 + fVar59,fVar59,
-                        fVar52,fVar52,auVar65._0_4_,auVar65._0_4_,auVar58._0_4_,auVar58._0_4_,
-                        0xffffffff,GFX_PRIM_STATS_HUD);
+      local_fa8.source = gfxContext->source;
+      local_fa8.state = gfxContext->state;
+      (source->input).codeImages[4] = &(pRVar15->m_image).m_base;
+      RB_DrawStretchPic(&local_fa8,rgp.shadowOverlayMaterial,(float)uVar24 * fVar48 + y,y,fVar49,
+                        fVar49,auVar61._0_4_,auVar61._0_4_,auVar55._0_4_,auVar55._0_4_,0xffffffff,
+                        GFX_PRIM_STATS_HUD);
     }
-    uVar26 = 0;
-    uVar29 = 0;
-    if (param_5 != 0) {
-      pvVar32 = (pGVar11->sunShadow).sunProj.eyeOffset;
-      pfVar30 = (pGVar11->sunShadow).sunProj.blendScale[0].v + 2;
-      uVar46 = uVar26;
+    uVar24 = 0;
+    uVar27 = 0;
+    if (cascadeCount != 0) {
+      pvVar30 = (pGVar9->sunShadow).sunProj.eyeOffset;
+      pfVar28 = (pGVar9->sunShadow).sunProj.blendScale[0].v + 2;
+      uVar43 = uVar24;
       while( true ) {
-        uVar29 = 0;
-        fVar48 = pfVar30[-1];
-        fVar56 = auVar58._0_4_;
-        fVar55 = (r_sunShadowParams->current).value - fVar56;
-        fVar60 = (float)uVar46 * fVar51 + fVar59;
-        local_1068 = (GfxColor)(pvVar32->v[0] - fVar55 / pfVar30[-2]);
-        local_1074 = pvVar32->v[1] - fVar55 / fVar48;
-        local_106c = (GfxColor)(fVar55 / pfVar30[1] + pvVar32->v[1]);
-        local_1070 = fVar55 / *pfVar30 + pvVar32->v[0];
-        fVar51 = auVar61._0_4_;
-        local_ca8._176_4_ = (float)local_1068 * fVar51 - fVar56;
-        local_bf4[0] = fVar56 - local_1074 * fVar51;
+        uVar27 = 0;
+        fVar45 = pfVar28[-1];
+        fVar53 = auVar55._0_4_;
+        fVar52 = (r_sunShadowParams->current).value - fVar53;
+        fVar56 = (float)uVar43 * fVar48 + y;
+        local_1068 = (GfxColor)(pvVar30->v[0] - fVar52 / pfVar28[-2]);
+        local_1074 = pvVar30->v[1] - fVar52 / fVar45;
+        local_106c = (GfxColor)(fVar52 / pfVar28[1] + pvVar30->v[1]);
+        local_1070 = fVar52 / *pfVar28 + pvVar30->v[0];
+        fVar48 = auVar57._0_4_;
+        local_ca8._176_4_ = (float)local_1068 * fVar48 - fVar53;
+        local_bf4[0] = fVar53 - local_1074 * fVar48;
         local_bf4[1] = (float)local_ca8._176_4_;
-        local_bf4[2] = fVar56 - (float)local_106c * fVar51;
-        local_be8._0_4_ = local_1070 * fVar51 - fVar56;
+        local_bf4[2] = fVar53 - (float)local_106c * fVar48;
+        local_be8._0_4_ = local_1070 * fVar48 - fVar53;
         local_be8._8_4_ = local_be8._0_4_;
         local_be8._4_4_ = local_bf4[2];
         local_be8._12_4_ = local_bf4[0];
-        lVar38 = 4;
+        lVar36 = 4;
         do {
-          fVar55 = *(float *)(local_ca8 + (ulonglong)(uVar29 & 3) * 8 + 0xb0);
-          local_b90[uVar26 * 4] = 0.0;
-          fVar49 = local_bf4[(ulonglong)(uVar29 & 3) * 2];
-          *(float *)(local_b98 + uVar26 * 0x10) = (fVar56 + fVar55) * fVar54 * fVar52 + fVar60;
-          *(float *)(local_b98 + uVar26 * 0x10 + 4) = (fVar54 - fVar54 * fVar49) * fVar52 + fVar59;
-          local_b90[uVar26 * 4 + 1] = 4.6567544e-10;
-          uVar25 = (ulonglong)((int)uVar26 + 1);
-          uVar26 = (ulonglong)((int)uVar26 + 2);
-          uVar29 = uVar29 + 1;
-          fVar55 = local_bf4[(ulonglong)(uVar29 & 3) * 2];
-          *(float *)(local_b98 + uVar25 * 0x10) =
-               (fVar56 + *(float *)(local_ca8 + (ulonglong)(uVar29 & 3) * 8 + 0xb0)) * fVar54 *
-               fVar52 + fVar60;
-          *(float *)(local_b98 + uVar25 * 0x10 + 4) = (fVar54 - fVar54 * fVar55) * fVar52 + fVar59;
-          local_b90[uVar25 * 4] = 0.0;
-          local_b90[uVar25 * 4 + 1] = 4.6567544e-10;
-          lVar38 = lVar38 + -1;
-        } while (lVar38 != 0);
-        local_1064 = auVar65._0_4_;
+          fVar52 = *(float *)(local_ca8 + (ulonglong)(uVar27 & 3) * 8 + 0xb0);
+          local_b90[uVar24 * 4] = 0.0;
+          fVar46 = local_bf4[(ulonglong)(uVar27 & 3) * 2];
+          *(float *)(local_b98 + uVar24 * 0x10) = (fVar53 + fVar52) * fVar51 * fVar49 + fVar56;
+          *(float *)(local_b98 + uVar24 * 0x10 + 4) = (fVar51 - fVar51 * fVar46) * fVar49 + y;
+          local_b90[uVar24 * 4 + 1] = 4.6567544e-10;
+          uVar23 = (ulonglong)((int)uVar24 + 1);
+          uVar24 = (ulonglong)((int)uVar24 + 2);
+          uVar27 = uVar27 + 1;
+          fVar52 = local_bf4[(ulonglong)(uVar27 & 3) * 2];
+          *(float *)(local_b98 + uVar23 * 0x10) =
+               (fVar53 + *(float *)(local_ca8 + (ulonglong)(uVar27 & 3) * 8 + 0xb0)) * fVar51 *
+               fVar49 + fVar56;
+          *(float *)(local_b98 + uVar23 * 0x10 + 4) = (fVar51 - fVar51 * fVar52) * fVar49 + y;
+          local_b90[uVar23 * 4] = 0.0;
+          local_b90[uVar23 * 4 + 1] = 4.6567544e-10;
+          lVar36 = lVar36 + -1;
+        } while (lVar36 != 0);
+        local_1064 = auVar61._0_4_;
         local_1080 = (float)local_106c;
         local_107c = local_1074;
         local_1078 = (float)local_1068;
         local_1060 = local_1064;
-        local_1054 = fVar56;
-        fVar60 = fVar56;
-        fVar55 = local_1070;
-        if ((int)uVar46 != 0) {
-          fVar49 = fVar56 / pfVar30[-0x17];
-          local_1060 = -fVar49 * pfVar30[-0x19];
-          local_1064 = -fVar49 * pfVar30[-0x1a];
-          local_1054 = fVar49 + local_1060;
-          fVar60 = fVar49 + local_1064;
-          local_1078 = fVar49 * (float)local_1068 + local_1064;
-          local_1068 = (GfxColor)(fVar49 * (float)local_1068 + local_1064);
-          local_107c = fVar49 * local_1074 + local_1060;
-          local_1080 = fVar49 * (float)local_106c + local_1060;
-          fVar55 = fVar49 * local_1070 + local_1064;
-          local_106c = (GfxColor)(fVar49 * (float)local_106c + local_1060);
-          local_1070 = fVar49 * local_1070 + local_1064;
-          local_1074 = fVar49 * local_1074 + local_1060;
+        local_1054 = fVar53;
+        fVar56 = fVar53;
+        fVar52 = local_1070;
+        if ((int)uVar43 != 0) {
+          fVar46 = fVar53 / pfVar28[-0x17];
+          local_1060 = -fVar46 * pfVar28[-0x19];
+          local_1064 = -fVar46 * pfVar28[-0x1a];
+          local_1054 = fVar46 + local_1060;
+          fVar56 = fVar46 + local_1064;
+          local_1078 = fVar46 * (float)local_1068 + local_1064;
+          local_1068 = (GfxColor)(fVar46 * (float)local_1068 + local_1064);
+          local_107c = fVar46 * local_1074 + local_1060;
+          local_1080 = fVar46 * (float)local_106c + local_1060;
+          fVar52 = fVar46 * local_1070 + local_1064;
+          local_106c = (GfxColor)(fVar46 * (float)local_106c + local_1060);
+          local_1070 = fVar46 * local_1070 + local_1064;
+          local_1074 = fVar46 * local_1074 + local_1060;
         }
-        local_1028.source = (GfxCmdBufSourceState *)CONCAT44(local_1028.source._4_4_,fVar55);
-        local_de8 = (uint *)CONCAT44(fVar48,local_1060);
-        local_1038.source = (GfxCmdBufSourceState *)CONCAT44(local_1038.source._4_4_,fVar60);
-        uVar33 = (int)uVar46 + 1;
-        uVar46 = (ulonglong)uVar33;
-        if (uVar33 < 3) {
-          pvVar20 = (pGVar11->sunShadow).sunProj.switchPartition + uVar33;
-          uVar29 = uVar33;
+        local_1028.source = (GfxCmdBufSourceState *)CONCAT44(local_1028.source._4_4_,fVar52);
+        local_de8 = (uint *)CONCAT44(fVar45,local_1060);
+        local_1038.source = (GfxCmdBufSourceState *)CONCAT44(local_1038.source._4_4_,fVar56);
+        uVar31 = (int)uVar43 + 1;
+        uVar43 = (ulonglong)uVar31;
+        if (uVar31 < 3) {
+          pvVar18 = (pGVar9->sunShadow).sunProj.switchPartition + uVar31;
+          uVar27 = uVar31;
           do {
-            fVar48 = pvVar20->v[3];
-            fVar49 = pvVar20->v[0];
-            fVar63 = pvVar20->v[1];
-            uVar37 = (int)uVar26 + 1;
-            fVar6 = (float)uVar29 * (fVar52 + fVar51) + fVar59;
-            local_bd4[0] = fVar56 - (fVar48 * local_107c + fVar63) * fVar51;
-            local_be8._16_4_ = (fVar48 * local_1078 + fVar49) * fVar51 - fVar56;
-            local_bd4[2] = fVar56 - (fVar48 * local_1080 + fVar63) * fVar51;
-            local_bd4[1] = (fVar48 * (float)local_1068 + fVar49) * fVar51 - fVar56;
-            local_bd4[4] = fVar56 - (fVar48 * (float)local_106c + fVar63) * fVar51;
-            local_bd4[3] = (fVar48 * fVar55 + fVar49) * fVar51 - fVar56;
-            local_bd4[6] = fVar56 - (fVar48 * local_1074 + fVar63) * fVar51;
-            local_bd4[5] = (fVar48 * local_1070 + fVar49) * fVar51 - fVar56;
-            uVar35 = 0;
+            fVar45 = pvVar18->v[3];
+            fVar46 = pvVar18->v[0];
+            fVar59 = pvVar18->v[1];
+            uVar35 = (int)uVar24 + 1;
+            fVar4 = (float)uVar27 * (fVar49 + fVar48) + y;
+            local_bd4[0] = fVar53 - (fVar45 * local_107c + fVar59) * fVar48;
+            local_be8._16_4_ = (fVar45 * local_1078 + fVar46) * fVar48 - fVar53;
+            local_bd4[2] = fVar53 - (fVar45 * local_1080 + fVar59) * fVar48;
+            local_bd4[1] = (fVar45 * (float)local_1068 + fVar46) * fVar48 - fVar53;
+            local_bd4[4] = fVar53 - (fVar45 * (float)local_106c + fVar59) * fVar48;
+            local_bd4[3] = (fVar45 * fVar52 + fVar46) * fVar48 - fVar53;
+            local_bd4[6] = fVar53 - (fVar45 * local_1074 + fVar59) * fVar48;
+            local_bd4[5] = (fVar45 * local_1070 + fVar46) * fVar48 - fVar53;
+            uVar33 = 0;
             do {
-              iVar14 = (int)uVar26;
-              uVar25 = (ulonglong)(iVar14 + 2);
-              fVar48 = *(float *)(local_be8 + (ulonglong)(uVar35 & 3) * 8 + 0x10);
-              local_b90[uVar26 * 4] = 0.0;
-              fVar49 = local_bd4[(ulonglong)(uVar35 & 3) * 2];
-              *(float *)(local_b98 + uVar26 * 0x10) = (fVar56 + fVar48) * fVar54 * fVar52 + fVar6;
-              *(float *)(local_b98 + uVar26 * 0x10 + 4) =
-                   (fVar54 - fVar54 * fVar49) * fVar52 + fVar59;
-              local_b90[uVar26 * 4 + 1] = 4.6567544e-10;
-              uVar26 = (ulonglong)uVar37;
-              uVar37 = uVar37 + 2;
-              uVar35 = uVar35 + 1;
-              fVar48 = local_bd4[(ulonglong)(uVar35 & 3) * 2];
-              *(float *)(local_b98 + uVar26 * 0x10) =
-                   (fVar56 + *(float *)(local_be8 + (ulonglong)(uVar35 & 3) * 8 + 0x10)) * fVar54 *
-                   fVar52 + fVar6;
-              *(float *)(local_b98 + uVar26 * 0x10 + 4) =
-                   (fVar54 - fVar54 * fVar48) * fVar52 + fVar59;
-              local_b90[uVar26 * 4] = 0.0;
-              local_b90[uVar26 * 4 + 1] = 4.6567544e-10;
-              uVar26 = uVar25;
-            } while (uVar35 < 4);
-            fVar48 = pvVar20->v[3];
-            fVar49 = pvVar20->v[1];
-            local_bb8[0] = (fVar48 * local_1064 + pvVar20->v[0]) * fVar51 - fVar56;
-            local_bb8[1] = fVar56 - (fVar48 * local_1060 + fVar49) * fVar51;
-            local_bb8[3] = fVar56 - (fVar48 * local_1054 + fVar49) * fVar51;
+              iVar12 = (int)uVar24;
+              uVar23 = (ulonglong)(iVar12 + 2);
+              fVar45 = *(float *)(local_be8 + (ulonglong)(uVar33 & 3) * 8 + 0x10);
+              local_b90[uVar24 * 4] = 0.0;
+              fVar46 = local_bd4[(ulonglong)(uVar33 & 3) * 2];
+              *(float *)(local_b98 + uVar24 * 0x10) = (fVar53 + fVar45) * fVar51 * fVar49 + fVar4;
+              *(float *)(local_b98 + uVar24 * 0x10 + 4) = (fVar51 - fVar51 * fVar46) * fVar49 + y;
+              local_b90[uVar24 * 4 + 1] = 4.6567544e-10;
+              uVar24 = (ulonglong)uVar35;
+              uVar35 = uVar35 + 2;
+              uVar33 = uVar33 + 1;
+              fVar45 = local_bd4[(ulonglong)(uVar33 & 3) * 2];
+              *(float *)(local_b98 + uVar24 * 0x10) =
+                   (fVar53 + *(float *)(local_be8 + (ulonglong)(uVar33 & 3) * 8 + 0x10)) * fVar51 *
+                   fVar49 + fVar4;
+              *(float *)(local_b98 + uVar24 * 0x10 + 4) = (fVar51 - fVar51 * fVar45) * fVar49 + y;
+              local_b90[uVar24 * 4] = 0.0;
+              local_b90[uVar24 * 4 + 1] = 4.6567544e-10;
+              uVar24 = uVar23;
+            } while (uVar33 < 4);
+            fVar45 = pvVar18->v[3];
+            fVar46 = pvVar18->v[1];
+            local_bb8[0] = (fVar45 * local_1064 + pvVar18->v[0]) * fVar48 - fVar53;
+            local_bb8[1] = fVar53 - (fVar45 * local_1060 + fVar46) * fVar48;
+            local_bb8[3] = fVar53 - (fVar45 * local_1054 + fVar46) * fVar48;
             local_bb8[2] = local_bb8[0];
-            local_ba8._0_4_ = (fVar48 * fVar60 + pvVar20->v[0]) * fVar51 - fVar56;
-            local_ba8._12_4_ = fVar56 - (fVar48 * local_1060 + fVar49) * fVar51;
+            local_ba8._0_4_ = (fVar45 * fVar56 + pvVar18->v[0]) * fVar48 - fVar53;
+            local_ba8._12_4_ = fVar53 - (fVar45 * local_1060 + fVar46) * fVar48;
             local_ba8._4_4_ = local_bb8[3];
             local_ba8._8_4_ = local_ba8._0_4_;
-            uVar37 = iVar14 + 3;
-            uVar35 = 0;
+            uVar35 = iVar12 + 3;
+            uVar33 = 0;
             do {
-              uVar26 = (ulonglong)((int)uVar25 + 2);
-              fVar48 = local_bb8[(ulonglong)(uVar35 & 3) * 2];
-              local_b90[uVar25 * 4] = 0.0;
-              fVar49 = local_bb8[(ulonglong)(uVar35 & 3) * 2 + 1];
-              *(float *)(local_b98 + uVar25 * 0x10) = (fVar56 + fVar48) * fVar54 * fVar52 + fVar6;
-              *(float *)(local_b98 + uVar25 * 0x10 + 4) =
-                   (fVar54 - fVar54 * fVar49) * fVar52 + fVar59;
-              local_b90[uVar25 * 4 + 1] = 4.6567544e-10;
-              uVar25 = (ulonglong)uVar37;
-              uVar37 = uVar37 + 2;
-              uVar35 = uVar35 + 1;
-              fVar48 = local_bb8[(ulonglong)(uVar35 & 3) * 2 + 1];
-              *(float *)(local_b98 + uVar25 * 0x10) =
-                   (fVar56 + local_bb8[(ulonglong)(uVar35 & 3) * 2]) * fVar54 * fVar52 + fVar6;
-              *(float *)(local_b98 + uVar25 * 0x10 + 4) =
-                   (fVar54 - fVar54 * fVar48) * fVar52 + fVar59;
-              local_b90[uVar25 * 4] = 0.0;
-              local_b90[uVar25 * 4 + 1] = 4.6567544e-10;
-              uVar25 = uVar26;
-            } while (uVar35 < 4);
-            uVar29 = uVar29 + 1;
-            pvVar20 = (vec4_t *)(pvVar20->v + 4);
-          } while (uVar29 < 3);
-          auVar65 = ZEXT464((uint)local_df8);
+              uVar24 = (ulonglong)((int)uVar23 + 2);
+              fVar45 = local_bb8[(ulonglong)(uVar33 & 3) * 2];
+              local_b90[uVar23 * 4] = 0.0;
+              fVar46 = local_bb8[(ulonglong)(uVar33 & 3) * 2 + 1];
+              *(float *)(local_b98 + uVar23 * 0x10) = (fVar53 + fVar45) * fVar51 * fVar49 + fVar4;
+              *(float *)(local_b98 + uVar23 * 0x10 + 4) = (fVar51 - fVar51 * fVar46) * fVar49 + y;
+              local_b90[uVar23 * 4 + 1] = 4.6567544e-10;
+              uVar23 = (ulonglong)uVar35;
+              uVar35 = uVar35 + 2;
+              uVar33 = uVar33 + 1;
+              fVar45 = local_bb8[(ulonglong)(uVar33 & 3) * 2 + 1];
+              *(float *)(local_b98 + uVar23 * 0x10) =
+                   (fVar53 + local_bb8[(ulonglong)(uVar33 & 3) * 2]) * fVar51 * fVar49 + fVar4;
+              *(float *)(local_b98 + uVar23 * 0x10 + 4) = (fVar51 - fVar51 * fVar45) * fVar49 + y;
+              local_b90[uVar23 * 4] = 0.0;
+              local_b90[uVar23 * 4 + 1] = 4.6567544e-10;
+              uVar23 = uVar24;
+            } while (uVar33 < 4);
+            uVar27 = uVar27 + 1;
+            pvVar18 = (vec4_t *)(pvVar18->v + 4);
+          } while (uVar27 < 3);
+          auVar61 = ZEXT464((uint)local_df8);
         }
-        uVar29 = (uint)uVar26;
-        pvVar32 = pvVar32 + 1;
-        pfVar30 = pfVar30 + 4;
-        param_1 = local_dd8;
-        fVar48 = fVar62;
-        if (param_5 <= uVar33) break;
-        fVar51 = fVar52 + fVar51;
+        uVar27 = (uint)uVar24;
+        pvVar30 = pvVar30 + 1;
+        pfVar28 = pfVar28 + 4;
+        gfxContext = local_dd8;
+        fVar45 = fVar58;
+        if (cascadeCount <= uVar31) break;
+        fVar48 = fVar49 + fVar48;
       }
     }
-    local_f98.source = param_1->source;
-    local_f98.state = param_1->state;
-    RB_DrawLines2D(&local_f98,uVar29 >> 1,1,(GfxPointVertex *)local_b98);
-    fVar60 = 0.125;
-    if ((pGVar11->sunShadow).overlaySetup.clipPlaneCount[0] != 0) {
-      R_GetSunShadowMapOverlayLines(backEndData,pGVar43,(GfxSunShadowOverlayLines *)local_da8);
-      uVar26 = 0;
+    local_f98.source = gfxContext->source;
+    local_f98.state = gfxContext->state;
+    RB_DrawLines2D(&local_f98,uVar27 >> 1,1,(GfxPointVertex *)local_b98);
+    fVar56 = 0.125;
+    if ((pGVar9->sunShadow).overlaySetup.clipPlaneCount[0] != 0) {
+      R_GetSunShadowMapOverlayLines(backEndData,sunShadow,(GfxSunShadowOverlayLines *)local_da8);
+      uVar24 = 0;
       local_1084 = 0;
-      if (param_5 != 0) {
-        puVar44 = (uint *)local_da8;
+      if (cascadeCount != 0) {
+        puVar41 = (uint *)local_da8;
         local_df8 = local_d98 + 2;
-        pGVar31 = (GfxCmdBufSourceState *)local_ca8;
-        uVar46 = uVar26;
+        pGVar29 = (GfxCmdBufSourceState *)local_ca8;
+        uVar43 = uVar24;
         do {
-          uVar25 = 0;
-          uVar29 = *puVar44;
-          uVar33 = (uint)uVar26;
-          fVar62 = (float)uVar26 * fVar57 + fVar59;
-          local_1038.source = pGVar31;
-          local_de8 = puVar44;
-          if (uVar29 != 0) {
-            if (0xab < uVar29 * 2) {
+          uVar23 = 0;
+          uVar27 = *puVar41;
+          uVar31 = (uint)uVar24;
+          fVar58 = (float)uVar24 * fVar54 + y;
+          local_1038.source = pGVar29;
+          local_de8 = puVar41;
+          if (uVar27 != 0) {
+            if (0xab < uVar27 * 2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp",
                                  0x45e,ASSERT_TYPE_ASSERT,
                                  "( 2 * pointCount ) <= ( ( sizeof( *array_counter( overlayPoints ) ) + 0 ) )"
                                  ,"%s <= %s\n\t%i, %i");
             }
-            fVar51 = auVar58._0_4_;
-            uVar26 = uVar25;
-            if (3 < uVar29) {
-              uVar25 = 0;
-              uVar37 = 2;
-              uVar33 = (uVar29 - 4 >> 2) + 1;
+            fVar48 = auVar55._0_4_;
+            uVar24 = uVar23;
+            if (3 < uVar27) {
+              uVar23 = 0;
               uVar35 = 2;
-              uVar47 = (ulonglong)uVar33;
-              uVar26 = (ulonglong)(uVar33 * 4);
-              pfVar30 = local_df8;
+              uVar31 = (uVar27 - 4 >> 2) + 1;
+              uVar33 = 2;
+              uVar44 = (ulonglong)uVar31;
+              uVar24 = (ulonglong)(uVar31 * 4);
+              pfVar28 = local_df8;
               do {
-                fVar55 = pfVar30[-2];
-                *(float *)(local_b98 + uVar25 * 0x10) =
-                     (fVar51 + pfVar30[-3]) * fVar54 * fVar52 + fVar62;
-                *(float *)(local_b98 + uVar25 * 0x10 + 4) =
-                     (fVar54 - fVar54 * fVar55) * fVar52 + fVar59;
-                local_b90[uVar25 * 4] = 0.0;
-                uVar36 = (ulonglong)(uVar37 - 1);
-                lVar38 = (ulonglong)(uVar35 - 1) % (ulonglong)uVar29 + uVar46;
-                fVar55 = local_d98[lVar38 * 2];
-                *(float *)(local_b98 + uVar36 * 0x10) =
-                     (fVar51 + *(float *)(local_da8 + lVar38 * 8 + 0xc)) * fVar54 * fVar52 + fVar62;
-                fVar56 = pfVar30[-1];
-                *(float *)(local_b98 + uVar36 * 0x10 + 4) =
-                     (fVar54 - fVar54 * fVar55) * fVar52 + fVar59;
-                local_b90[uVar36 * 4] = 0.0;
-                local_b90[uVar25 * 4 + 1] = -9.14768e-41;
-                local_b90[uVar36 * 4 + 1] = -9.14768e-41;
-                uVar36 = (ulonglong)(uVar37 + 1);
-                fVar55 = *pfVar30;
-                uVar39 = (ulonglong)uVar37;
-                lVar38 = (ulonglong)uVar35 % (ulonglong)uVar29 + uVar46;
-                *(float *)(local_b98 + uVar39 * 0x10) = (fVar51 + fVar56) * fVar60 * fVar48 + fVar62
+                fVar52 = pfVar28[-2];
+                *(float *)(local_b98 + uVar23 * 0x10) =
+                     (fVar48 + pfVar28[-3]) * fVar51 * fVar49 + fVar58;
+                *(float *)(local_b98 + uVar23 * 0x10 + 4) = (fVar51 - fVar51 * fVar52) * fVar49 + y;
+                local_b90[uVar23 * 4] = 0.0;
+                uVar34 = (ulonglong)(uVar35 - 1);
+                lVar36 = (ulonglong)(uVar33 - 1) % (ulonglong)uVar27 + uVar43;
+                fVar52 = local_d98[lVar36 * 2];
+                *(float *)(local_b98 + uVar34 * 0x10) =
+                     (fVar48 + *(float *)(local_da8 + lVar36 * 8 + 0xc)) * fVar51 * fVar49 + fVar58;
+                fVar53 = pfVar28[-1];
+                *(float *)(local_b98 + uVar34 * 0x10 + 4) = (fVar51 - fVar51 * fVar52) * fVar49 + y;
+                local_b90[uVar34 * 4] = 0.0;
+                local_b90[uVar23 * 4 + 1] = -9.14768e-41;
+                local_b90[uVar34 * 4 + 1] = -9.14768e-41;
+                uVar34 = (ulonglong)(uVar35 + 1);
+                fVar52 = *pfVar28;
+                uVar37 = (ulonglong)uVar35;
+                lVar36 = (ulonglong)uVar33 % (ulonglong)uVar27 + uVar43;
+                *(float *)(local_b98 + uVar37 * 0x10) = (fVar48 + fVar53) * fVar56 * fVar45 + fVar58
                 ;
-                fVar56 = *(float *)(local_da8 + lVar38 * 8 + 0xc);
-                *(float *)(local_b98 + uVar39 * 0x10 + 4) =
-                     (fVar60 - fVar60 * fVar55) * fVar48 + fVar59;
-                local_b90[uVar39 * 4] = 0.0;
-                fVar55 = local_d98[lVar38 * 2];
-                *(float *)(local_b98 + uVar36 * 0x10) = (fVar51 + fVar56) * fVar60 * fVar48 + fVar62
+                fVar53 = *(float *)(local_da8 + lVar36 * 8 + 0xc);
+                *(float *)(local_b98 + uVar37 * 0x10 + 4) = (fVar56 - fVar56 * fVar52) * fVar45 + y;
+                local_b90[uVar37 * 4] = 0.0;
+                fVar52 = local_d98[lVar36 * 2];
+                *(float *)(local_b98 + uVar34 * 0x10) = (fVar48 + fVar53) * fVar56 * fVar45 + fVar58
                 ;
-                fVar56 = pfVar30[1];
-                *(float *)(local_b98 + uVar36 * 0x10 + 4) =
-                     (fVar60 - fVar60 * fVar55) * fVar48 + fVar59;
-                local_b90[uVar36 * 4] = 0.0;
-                local_b90[uVar39 * 4 + 1] = -9.14768e-41;
-                uVar39 = (ulonglong)(uVar37 + 2);
-                local_b90[uVar36 * 4 + 1] = -9.14768e-41;
-                fVar55 = pfVar30[2];
-                *(float *)(local_b98 + uVar39 * 0x10) = (fVar51 + fVar56) * fVar60 * fVar48 + fVar62
+                fVar53 = pfVar28[1];
+                *(float *)(local_b98 + uVar34 * 0x10 + 4) = (fVar56 - fVar56 * fVar52) * fVar45 + y;
+                local_b90[uVar34 * 4] = 0.0;
+                local_b90[uVar37 * 4 + 1] = -9.14768e-41;
+                uVar37 = (ulonglong)(uVar35 + 2);
+                local_b90[uVar34 * 4 + 1] = -9.14768e-41;
+                fVar52 = pfVar28[2];
+                *(float *)(local_b98 + uVar37 * 0x10) = (fVar48 + fVar53) * fVar56 * fVar45 + fVar58
                 ;
-                uVar36 = (ulonglong)(uVar37 + 3);
-                *(float *)(local_b98 + uVar39 * 0x10 + 4) =
-                     (fVar60 - fVar60 * fVar55) * fVar48 + fVar59;
-                local_b90[uVar39 * 4] = 0.0;
-                uVar33 = uVar35 + 2;
-                uVar25 = (ulonglong)((int)uVar25 + 8);
-                lVar38 = (ulonglong)(uVar35 + 1) % (ulonglong)uVar29 + uVar46;
-                fVar55 = local_d98[lVar38 * 2];
-                *(float *)(local_b98 + uVar36 * 0x10) =
-                     (fVar51 + *(float *)(local_da8 + lVar38 * 8 + 0xc)) * fVar60 * fVar48 + fVar62;
-                fVar56 = pfVar30[3];
-                *(float *)(local_b98 + uVar36 * 0x10 + 4) =
-                     (fVar60 - fVar60 * fVar55) * fVar48 + fVar59;
-                local_b90[uVar36 * 4] = 0.0;
-                uVar35 = uVar35 + 4;
-                local_b90[uVar39 * 4 + 1] = -9.14768e-41;
-                uVar39 = (ulonglong)(uVar37 + 4);
-                local_b90[uVar36 * 4 + 1] = -9.14768e-41;
-                fVar55 = pfVar30[4];
-                *(float *)(local_b98 + uVar39 * 0x10) = (fVar51 + fVar56) * fVar60 * fVar48 + fVar62
+                uVar34 = (ulonglong)(uVar35 + 3);
+                *(float *)(local_b98 + uVar37 * 0x10 + 4) = (fVar56 - fVar56 * fVar52) * fVar45 + y;
+                local_b90[uVar37 * 4] = 0.0;
+                uVar31 = uVar33 + 2;
+                uVar23 = (ulonglong)((int)uVar23 + 8);
+                lVar36 = (ulonglong)(uVar33 + 1) % (ulonglong)uVar27 + uVar43;
+                fVar52 = local_d98[lVar36 * 2];
+                *(float *)(local_b98 + uVar34 * 0x10) =
+                     (fVar48 + *(float *)(local_da8 + lVar36 * 8 + 0xc)) * fVar56 * fVar45 + fVar58;
+                fVar53 = pfVar28[3];
+                *(float *)(local_b98 + uVar34 * 0x10 + 4) = (fVar56 - fVar56 * fVar52) * fVar45 + y;
+                local_b90[uVar34 * 4] = 0.0;
+                uVar33 = uVar33 + 4;
+                local_b90[uVar37 * 4 + 1] = -9.14768e-41;
+                uVar37 = (ulonglong)(uVar35 + 4);
+                local_b90[uVar34 * 4 + 1] = -9.14768e-41;
+                fVar52 = pfVar28[4];
+                *(float *)(local_b98 + uVar37 * 0x10) = (fVar48 + fVar53) * fVar56 * fVar45 + fVar58
                 ;
-                *(float *)(local_b98 + uVar39 * 0x10 + 4) =
-                     (fVar60 - fVar60 * fVar55) * fVar48 + fVar59;
-                local_b90[uVar39 * 4] = 0.0;
-                uVar36 = (ulonglong)(uVar37 + 5);
-                lVar38 = (ulonglong)uVar33 % (ulonglong)uVar29 + uVar46;
-                uVar37 = uVar37 + 8;
-                fVar55 = local_d98[lVar38 * 2];
-                *(float *)(local_b98 + uVar36 * 0x10) =
-                     (fVar51 + *(float *)(local_da8 + lVar38 * 8 + 0xc)) * fVar60 * fVar48 + fVar62;
-                *(float *)(local_b98 + uVar36 * 0x10 + 4) =
-                     (fVar60 - fVar60 * fVar55) * fVar48 + fVar59;
-                local_b90[uVar36 * 4] = 0.0;
-                local_b90[uVar39 * 4 + 1] = -9.14768e-41;
-                local_b90[uVar36 * 4 + 1] = -9.14768e-41;
-                uVar47 = uVar47 - 1;
-                pfVar30 = pfVar30 + 8;
-                param_1 = local_dd8;
-                uVar33 = local_1084;
-              } while (uVar47 != 0);
+                *(float *)(local_b98 + uVar37 * 0x10 + 4) = (fVar56 - fVar56 * fVar52) * fVar45 + y;
+                local_b90[uVar37 * 4] = 0.0;
+                uVar34 = (ulonglong)(uVar35 + 5);
+                lVar36 = (ulonglong)uVar31 % (ulonglong)uVar27 + uVar43;
+                uVar35 = uVar35 + 8;
+                fVar52 = local_d98[lVar36 * 2];
+                *(float *)(local_b98 + uVar34 * 0x10) =
+                     (fVar48 + *(float *)(local_da8 + lVar36 * 8 + 0xc)) * fVar56 * fVar45 + fVar58;
+                *(float *)(local_b98 + uVar34 * 0x10 + 4) = (fVar56 - fVar56 * fVar52) * fVar45 + y;
+                local_b90[uVar34 * 4] = 0.0;
+                local_b90[uVar37 * 4 + 1] = -9.14768e-41;
+                local_b90[uVar34 * 4 + 1] = -9.14768e-41;
+                uVar44 = uVar44 - 1;
+                pfVar28 = pfVar28 + 8;
+                gfxContext = local_dd8;
+                uVar31 = local_1084;
+              } while (uVar44 != 0);
             }
-            uVar35 = (uint)uVar25;
-            if ((uint)uVar26 < uVar29) {
-              pfVar30 = (float *)(local_da8 + (uVar26 + uVar46) * 8 + 0xc);
+            uVar33 = (uint)uVar23;
+            if ((uint)uVar24 < uVar27) {
+              pfVar28 = (float *)(local_da8 + (uVar24 + uVar43) * 8 + 0xc);
               do {
-                fVar55 = *pfVar30;
-                fVar56 = pfVar30[1];
-                uVar47 = (ulonglong)((int)uVar25 + 1);
-                pfVar30 = pfVar30 + 2;
-                uVar37 = (int)uVar26 + 1;
-                uVar26 = (ulonglong)uVar37;
-                uVar35 = (int)uVar25 + 2;
-                *(float *)(local_b98 + uVar25 * 0x10) = (fVar51 + fVar55) * fVar54 * fVar52 + fVar62
+                fVar52 = *pfVar28;
+                fVar53 = pfVar28[1];
+                uVar44 = (ulonglong)((int)uVar23 + 1);
+                pfVar28 = pfVar28 + 2;
+                uVar35 = (int)uVar24 + 1;
+                uVar24 = (ulonglong)uVar35;
+                uVar33 = (int)uVar23 + 2;
+                *(float *)(local_b98 + uVar23 * 0x10) = (fVar48 + fVar52) * fVar51 * fVar49 + fVar58
                 ;
-                local_b90[uVar25 * 4] = 0.0;
-                *(float *)(local_b98 + uVar25 * 0x10 + 4) =
-                     (fVar54 - fVar54 * fVar56) * fVar52 + fVar59;
-                local_b90[uVar47 * 4] = 0.0;
-                lVar38 = uVar26 % (ulonglong)uVar29 + uVar46;
-                fVar55 = local_d98[lVar38 * 2];
-                *(float *)(local_b98 + uVar47 * 0x10) =
-                     (fVar51 + *(float *)(local_da8 + lVar38 * 8 + 0xc)) * fVar54 * fVar52 + fVar62;
-                *(float *)(local_b98 + uVar47 * 0x10 + 4) =
-                     (fVar54 - fVar54 * fVar55) * fVar52 + fVar59;
-                local_b90[uVar25 * 4 + 1] = -9.14768e-41;
-                local_b90[uVar47 * 4 + 1] = -9.14768e-41;
-                uVar25 = (ulonglong)uVar35;
-              } while (uVar37 < uVar29);
+                local_b90[uVar23 * 4] = 0.0;
+                *(float *)(local_b98 + uVar23 * 0x10 + 4) = (fVar51 - fVar51 * fVar53) * fVar49 + y;
+                local_b90[uVar44 * 4] = 0.0;
+                lVar36 = uVar24 % (ulonglong)uVar27 + uVar43;
+                fVar52 = local_d98[lVar36 * 2];
+                *(float *)(local_b98 + uVar44 * 0x10) =
+                     (fVar48 + *(float *)(local_da8 + lVar36 * 8 + 0xc)) * fVar51 * fVar49 + fVar58;
+                *(float *)(local_b98 + uVar44 * 0x10 + 4) = (fVar51 - fVar51 * fVar52) * fVar49 + y;
+                local_b90[uVar23 * 4 + 1] = -9.14768e-41;
+                local_b90[uVar44 * 4 + 1] = -9.14768e-41;
+                uVar23 = (ulonglong)uVar33;
+              } while (uVar35 < uVar27);
             }
-            local_f88.source = param_1->source;
-            local_f88.state = param_1->state;
-            RB_DrawLines2D(&local_f88,uVar35 >> 1,1,(GfxPointVertex *)local_b98);
+            local_f88.source = gfxContext->source;
+            local_f88.state = gfxContext->state;
+            RB_DrawLines2D(&local_f88,uVar33 >> 1,1,(GfxPointVertex *)local_b98);
           }
-          fVar51 = auVar58._0_4_;
+          fVar48 = auVar55._0_4_;
           local_b98._0_4_ =
-               (fVar51 + *(float *)&pGVar31[-1].field_0x2d94) * fVar54 * fVar52 + fVar62;
-          local_b98._4_4_ = (fVar54 - fVar54 * pGVar31[-1].eyePupilSize) * fVar52 + fVar59;
-          local_b90[2] = (fVar51 + pGVar31[-1].pixelAspect) * fVar54 * fVar52 + fVar62;
-          local_b90[3] = (fVar54 - fVar54 * (float)pGVar31[-1].passIndex) * fVar52 + fVar59;
-          local_b90[6] = (fVar51 + (float)pGVar31[-1].decalVolumeSurfType) * fVar60 * fVar48 +
-                         fVar62;
-          local_b90[7] = (fVar60 - fVar60 * (float)pGVar31[-1].viewStatsTarget) * fVar48 + fVar59;
+               (fVar48 + *(float *)&pGVar29[-1].field_0x2d94) * fVar51 * fVar49 + fVar58;
+          local_b98._4_4_ = (fVar51 - fVar51 * pGVar29[-1].eyePupilSize) * fVar49 + y;
+          local_b90[2] = (fVar48 + pGVar29[-1].pixelAspect) * fVar51 * fVar49 + fVar58;
+          local_b90[3] = (fVar51 - fVar51 * (float)pGVar29[-1].passIndex) * fVar49 + y;
+          local_b90[6] = (fVar48 + (float)pGVar29[-1].decalVolumeSurfType) * fVar56 * fVar45 +
+                         fVar58;
+          local_b90[7] = (fVar56 - fVar56 * (float)pGVar29[-1].viewStatsTarget) * fVar45 + y;
           local_b68._0_4_ =
-               (fVar51 + *(float *)&pGVar31[-1].field_0x2dac) * fVar60 * fVar48 + fVar62;
+               (fVar48 + *(float *)&pGVar29[-1].field_0x2dac) * fVar56 * fVar45 + fVar58;
           local_b68._4_4_ =
-               (fVar60 - fVar60 * *(float *)&(pGVar31->matrices).matrix[0].m) * fVar48 + fVar59;
+               (fVar56 - fVar56 * *(float *)&(pGVar29->matrices).matrix[0].m) * fVar45 + y;
           local_b68._16_4_ =
-               (fVar51 + *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 4)) * fVar60 *
-               fVar48 + fVar62;
+               (fVar48 + *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 4)) * fVar56 *
+               fVar45 + fVar58;
           local_b68._20_4_ =
-               (fVar60 - fVar60 * *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 8)) *
-               fVar48 + fVar59;
+               (fVar56 - fVar56 * *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 8)) *
+               fVar45 + y;
           local_b68._32_4_ =
-               (fVar51 + *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 0xc)) * fVar60 *
-               fVar48 + fVar62;
+               (fVar48 + *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 0xc)) * fVar56 *
+               fVar45 + fVar58;
           local_b68._36_4_ =
-               (fVar60 - fVar60 * *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 0x10)) *
-               fVar48 + fVar59;
+               (fVar56 - fVar56 * *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 0x10)) *
+               fVar45 + y;
           local_b68._48_4_ =
-               (fVar51 + *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 0x14)) * fVar60 *
-               fVar48 + fVar62;
-          local_b68._56_4_ = auVar65._0_4_;
+               (fVar48 + *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 0x14)) * fVar56 *
+               fVar45 + fVar58;
+          local_b68._56_4_ = auVar61._0_4_;
           local_b90[0] = (float)local_b68._56_4_;
           local_b90[4] = (float)local_b68._56_4_;
           local_b90[8] = (float)local_b68._56_4_;
@@ -3334,109 +3352,109 @@ R_Sunshadow_DrawOverlay
           local_b68._28_4_ = 0x8000ffff;
           local_b68._44_4_ = 0x8000ffff;
           local_b68._52_4_ =
-               (fVar60 - fVar60 * *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 0x18)) *
-               fVar48 + fVar59;
+               (fVar56 - fVar56 * *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 0x18)) *
+               fVar45 + y;
           local_b28[0]._0_4_ =
-               (fVar51 + *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 0x1c)) * fVar60 *
-               fVar48 + fVar62;
-          local_f78.source = param_1->source;
-          local_f78.state = param_1->state;
+               (fVar48 + *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 0x1c)) * fVar56 *
+               fVar45 + fVar58;
+          local_f78.source = gfxContext->source;
+          local_f78.state = gfxContext->state;
           local_b68._60_4_ = 0x8000ffff;
           local_b28[0]._4_4_ =
-               (fVar60 - fVar60 * *(float *)((longlong)&(pGVar31->matrices).matrix[0].m + 0x20)) *
-               fVar48 + fVar59;
+               (fVar56 - fVar56 * *(float *)((longlong)&(pGVar29->matrices).matrix[0].m + 0x20)) *
+               fVar45 + y;
           local_b28[0]._12_4_ = 0x8000ffff;
           local_b28[0]._8_4_ = local_b68._56_4_;
           RB_DrawLines2D(&local_f78,4,1,(GfxPointVertex *)local_b98);
           local_df8 = local_df8 + 0x12;
-          local_1084 = uVar33 + 1;
-          uVar26 = (ulonglong)local_1084;
-          puVar44 = puVar44 + 1;
-          pGVar31 = (GfxCmdBufSourceState *)((pGVar31->matrices).matrix + 1);
-          uVar46 = uVar46 + 9;
-        } while (local_1084 < param_5);
-        auVar61 = ZEXT464(0x40000000);
-        local_1038.source = pGVar31;
-        local_de8 = puVar44;
+          local_1084 = uVar31 + 1;
+          uVar24 = (ulonglong)local_1084;
+          puVar41 = puVar41 + 1;
+          pGVar29 = (GfxCmdBufSourceState *)((pGVar29->matrices).matrix + 1);
+          uVar43 = uVar43 + 9;
+        } while (local_1084 < cascadeCount);
+        auVar57 = ZEXT464(0x40000000);
+        local_1038.source = pGVar29;
+        local_de8 = puVar41;
       }
     }
-    local_f68 = *param_1;
+    local_f68 = *gfxContext;
     RB_EndTessSurfaceInternal
               (&local_f68,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1149)");
     if (s_sunShadowCacheDebuggerInitialized == false) {
       s_sunShadowCacheDebuggerInitialized = true;
       memset(&s_sunShadowCacheDebugger.field_0x4,0,0x2cc);
     }
-    pRVar16 = local_1018;
+    pRVar14 = local_1018;
     s_sunShadowCacheDebugger.tileActiveCount = 0;
-    fVar62 = fVar52 + fVar59;
+    fVar58 = fVar49 + y;
     local_1064 = NAN;
     local_1078 = NAN;
     local_1080 = -0.0;
-    fVar57 = fVar62;
-    if (((param_3 == 2) && (local_1018 != (R_RT_Handle *)0x0)) &&
-       (bVar13 = R_RT_Handle::IsValid(local_1018), bVar13)) {
-      uVar29 = (sm_showOverlayFocus->current).unsignedInt;
-      auVar64 = vpcmpeqd_avx(ZEXT416((sm_showOverlayCompressionDebug->current).unsignedInt),
+    fVar54 = fVar58;
+    if (((overlayType == 2) && (local_1018 != (R_RT_Handle *)0x0)) &&
+       (bVar11 = R_RT_Handle::IsValid(local_1018), bVar11)) {
+      uVar27 = (sm_showOverlayFocus->current).unsignedInt;
+      auVar60 = vpcmpeqd_avx(ZEXT416((sm_showOverlayCompressionDebug->current).unsignedInt),
                              ZEXT416(0));
-      auVar64 = vblendvps_avx(auVar61._0_16_,auVar58._0_16_,auVar64);
-      local_de8 = (uint *)CONCAT44(local_de8._4_4_,auVar64._0_4_);
-      uVar33 = R_SunShadow_GetMapSize();
-      fVar51 = (float)uVar33;
-      local_1038.source = (GfxCmdBufSourceState *)CONCAT44(local_1038.source._4_4_,fVar51);
-      pGVar15 = R_RT_Handle::GetWrappedBuffer(pRVar16);
-      pGVar31 = param_1->source;
-      R_SetCodeBuffer(pGVar31,0x28,(GfxWrappedBuffer *)pGVar15);
-      pGVar15 = R_RT_Handle::GetWrappedBuffer(pRVar16 + 1);
-      R_SetCodeBuffer(pGVar31,0x29,(GfxWrappedBuffer *)pGVar15);
-      pGVar15 = R_RT_Handle::GetWrappedBuffer(pRVar16 + 2);
-      R_SetCodeBuffer(pGVar31,0x2a,(GfxWrappedBuffer *)pGVar15);
-      auVar64 = vpcmpgtq_avx(ZEXT416(uVar29),ZEXT416(0));
-      uVar33 = uVar29 - 1;
-      if (uVar29 == 0) {
-        uVar33 = 0;
+      auVar60 = vblendvps_avx(auVar57._0_16_,auVar55._0_16_,auVar60);
+      local_de8 = (uint *)CONCAT44(local_de8._4_4_,auVar60._0_4_);
+      uVar31 = R_SunShadow_GetMapSize();
+      fVar48 = (float)uVar31;
+      local_1038.source = (GfxCmdBufSourceState *)CONCAT44(local_1038.source._4_4_,fVar48);
+      pGVar13 = R_RT_Handle::GetWrappedBuffer(pRVar14);
+      pGVar29 = gfxContext->source;
+      R_SetCodeBuffer(pGVar29,0x28,(GfxWrappedBuffer *)pGVar13);
+      pGVar13 = R_RT_Handle::GetWrappedBuffer(pRVar14 + 1);
+      R_SetCodeBuffer(pGVar29,0x29,(GfxWrappedBuffer *)pGVar13);
+      pGVar13 = R_RT_Handle::GetWrappedBuffer(pRVar14 + 2);
+      R_SetCodeBuffer(pGVar29,0x2a,(GfxWrappedBuffer *)pGVar13);
+      auVar60 = vpcmpgtq_avx(ZEXT416(uVar27),ZEXT416(0));
+      uVar31 = uVar27 - 1;
+      if (uVar27 == 0) {
+        uVar31 = 0;
       }
-      uVar26 = (ulonglong)uVar33;
-      auVar64 = vblendvps_avx(SUB6416(ZEXT464(0x3e800000),0),SUB6416(ZEXT464(0x3f400000),0),auVar64)
+      uVar24 = (ulonglong)uVar31;
+      auVar60 = vblendvps_avx(SUB6416(ZEXT464(0x3e800000),0),SUB6416(ZEXT464(0x3f400000),0),auVar60)
       ;
-      uVar35 = 3;
-      if (uVar29 != 0) {
-        uVar35 = uVar29;
+      uVar33 = 3;
+      if (uVar27 != 0) {
+        uVar33 = uVar27;
       }
-      local_df8 = (float *)CONCAT44(local_df8._4_4_,uVar33);
-      fVar48 = auVar64._0_4_ * fVar48;
-      fVar55 = fVar48 + auVar61._0_4_;
-      uVar46 = uVar26;
-      if (uVar33 < uVar35) {
-        pGVar31 = (GfxCmdBufSourceState *)(pRVar16 + uVar26);
+      local_df8 = (float *)CONCAT44(local_df8._4_4_,uVar31);
+      fVar45 = auVar60._0_4_ * fVar45;
+      fVar52 = fVar45 + auVar57._0_4_;
+      uVar43 = uVar24;
+      if (uVar31 < uVar33) {
+        pGVar29 = (GfxCmdBufSourceState *)(pRVar14 + uVar24);
         local_1084 = 0;
-        fVar60 = fVar48 + fVar52 + fVar59;
-        fVar52 = fVar52 + fVar59;
-        fVar54 = local_1038.source._0_4_;
-        fVar57 = (float)local_de8;
+        fVar56 = fVar45 + fVar49 + y;
+        fVar49 = fVar49 + y;
+        fVar51 = local_1038.source._0_4_;
+        fVar54 = (float)local_de8;
         do {
-          auVar53 = ZEXT464((uint)fVar52);
-          pGVar4 = param_1->source;
-          local_1028.source = pGVar31;
-          if (((fVar57 != (pGVar4->input).consts[0x11].v[0]) ||
-              ((float)uVar46 != *(float *)((longlong)(pGVar4->input).consts + 0x114))) ||
-             ((fVar54 != *(float *)((longlong)(pGVar4->input).consts + 0x118) ||
-              (auVar65._0_4_ != *(float *)((longlong)(pGVar4->input).consts + 0x11c))))) {
-            *(undefined4 *)((longlong)(pGVar4->input).consts + 0x11c) = 0;
-            (pGVar4->input).consts[0x11].v[0] = fVar57;
-            *(float *)((longlong)(pGVar4->input).consts + 0x114) = (float)uVar46;
-            *(float *)((longlong)(pGVar4->input).consts + 0x118) = fVar54;
-            R_DirtyCodeConstant(pGVar4,0x11);
-            fVar52 = auVar53._0_4_;
+          auVar50 = ZEXT464((uint)fVar49);
+          source_00 = gfxContext->source;
+          local_1028.source = pGVar29;
+          if (((fVar54 != (source_00->input).consts[0x11].v[0]) ||
+              ((float)uVar43 != *(float *)((longlong)(source_00->input).consts + 0x114))) ||
+             ((fVar51 != *(float *)((longlong)(source_00->input).consts + 0x118) ||
+              (auVar61._0_4_ != *(float *)((longlong)(source_00->input).consts + 0x11c))))) {
+            *(undefined4 *)((longlong)(source_00->input).consts + 0x11c) = 0;
+            (source_00->input).consts[0x11].v[0] = fVar54;
+            *(float *)((longlong)(source_00->input).consts + 0x114) = (float)uVar43;
+            *(float *)((longlong)(source_00->input).consts + 0x118) = fVar51;
+            R_DirtyCodeConstant(source_00,0x11);
+            fVar49 = auVar50._0_4_;
           }
-          local_f58.source = param_1->source;
-          local_f58.state = param_1->state;
-          fVar51 = (float)local_1084 * fVar55 + fVar59;
-          RB_DrawStretchPic(&local_f58,rgp.shadowOverlayMaterial,fVar51,fVar52,fVar48,fVar48,
-                            auVar65._0_4_,auVar65._0_4_,auVar58._0_4_,auVar58._0_4_,0xffffffff,
+          local_f58.source = gfxContext->source;
+          local_f58.state = gfxContext->state;
+          fVar48 = (float)local_1084 * fVar52 + y;
+          RB_DrawStretchPic(&local_f58,rgp.shadowOverlayMaterial,fVar48,fVar49,fVar45,fVar45,
+                            auVar61._0_4_,auVar61._0_4_,auVar55._0_4_,auVar55._0_4_,0xffffffff,
                             GFX_PRIM_STATS_HUD);
-          pRVar17 = R_RT_Handle::GetSurface((R_RT_Handle *)pGVar31);
-          if ((~(byte)(pRVar17->m_rtFlagsInternal >> 3) & 1) != 0) {
+          pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)pGVar29);
+          if ((~(byte)(pRVar15->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b
                                ,ASSERT_TYPE_ASSERT,
@@ -3444,330 +3462,331 @@ R_Sunshadow_DrawOverlay
           }
           R_CompressedSunShadow_GetSetup();
           R_CompressedSunShadow_GetSetup();
-          pGVar10 = backEnd.debugFont;
-          fVar52 = (float)(backEnd.debugFont)->pixelHeight + fVar60;
-          pcVar18 = va("Comp: %i / %i b : %0.3f");
-          local_f48.source = param_1->source;
-          local_f48.state = param_1->state;
-          RB_DrawText(&local_f48,pcVar18,pGVar10,fVar51,fVar52,(GfxColor)0xffffffff);
-          local_f38 = *param_1;
+          pGVar8 = backEnd.debugFont;
+          fVar49 = (float)(backEnd.debugFont)->pixelHeight + fVar56;
+          pcVar16 = va("Comp: %i / %i b : %0.3f");
+          local_f48.source = gfxContext->source;
+          local_f48.state = gfxContext->state;
+          RB_DrawText(&local_f48,pcVar16,pGVar8,fVar48,fVar49,(GfxColor)0xffffffff);
+          local_f38 = *gfxContext;
           RB_EndTessSurfaceInternal
                     (&local_f38,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1214)");
           local_1084 = local_1084 + 1;
-          pGVar31 = (GfxCmdBufSourceState *)
+          pGVar29 = (GfxCmdBufSourceState *)
                     ((longlong)&((local_1028.source)->matrices).matrix[0].m + 0x20);
-          uVar33 = (int)uVar46 + 1;
-          uVar46 = (ulonglong)uVar33;
-          fVar52 = fVar62;
-        } while (uVar33 < uVar35);
-        fVar54 = 0.5;
-        fVar60 = 0.125;
-        uVar26 = (ulonglong)local_df8 & 0xffffffff;
-        fVar51 = local_1038.source._0_4_;
-        local_1028.source = pGVar31;
+          uVar31 = (int)uVar43 + 1;
+          uVar43 = (ulonglong)uVar31;
+          fVar49 = fVar58;
+        } while (uVar31 < uVar33);
+        fVar51 = 0.5;
+        fVar56 = 0.125;
+        uVar24 = (ulonglong)local_df8 & 0xffffffff;
+        fVar48 = local_1038.source._0_4_;
+        local_1028.source = pGVar29;
       }
-      fVar57 = fVar62;
-      if (uVar29 != 0) {
-        R_UpdateCodeConstant(param_1->source,0x11,auVar65._0_4_,(float)uVar46,fVar51,auVar65._0_4_);
-        pRVar17 = R_RT_Handle::GetSurface(param_4 + uVar26);
+      fVar54 = fVar58;
+      if (uVar27 != 0) {
+        R_UpdateCodeConstant
+                  (gfxContext->source,0x11,auVar61._0_4_,(float)uVar43,fVar48,auVar61._0_4_);
+        pRVar15 = R_RT_Handle::GetSurface(shadowCascades + uVar24);
         R_SetCodeImageTextureInternal
-                  (pGVar3,4,&(pRVar17->m_image).m_base,
+                  (source,4,&(pRVar15->m_image).m_base,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1221)");
-        local_f28.source = param_1->source;
-        local_f28.state = param_1->state;
-        RB_DrawStretchPic(&local_f28,rgp.shadowOverlayMaterial,fVar55 + fVar59,fVar62,fVar48,fVar48,
-                          auVar65._0_4_,auVar65._0_4_,auVar58._0_4_,auVar58._0_4_,0xffffffff,
+        local_f28.source = gfxContext->source;
+        local_f28.state = gfxContext->state;
+        RB_DrawStretchPic(&local_f28,rgp.shadowOverlayMaterial,fVar52 + y,fVar58,fVar45,fVar45,
+                          auVar61._0_4_,auVar61._0_4_,auVar55._0_4_,auVar55._0_4_,0xffffffff,
                           GFX_PRIM_STATS_HUD);
-        local_f18 = *param_1;
+        local_f18 = *gfxContext;
         RB_EndTessSurfaceInternal
                   (&local_f18,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1223)");
       }
     }
-    iVar45 = -0x80000000;
-    iVar14 = -0x80000000;
-    uVar29 = (sm_cachedSunShadowDebugShowCachePartition->current).unsignedInt;
-    if ((param_3 == 3) && (bVar13 = R_RT_Handle::IsValid(local_1008), bVar13)) {
-      pGVar5 = pGVar43->partitionCache[uVar29].gfxCachedSunShadowOverlap[0].staticEntry;
-      uVar33 = s_sunShadowCacheDebugger.tileActiveCount;
-      if (pGVar5 != (GfxCachedSunShadow *)0x0) {
-        pGVar19 = R_GetCachedSunShadowParititionHead();
+    iVar42 = -0x80000000;
+    iVar12 = -0x80000000;
+    uVar27 = (sm_cachedSunShadowDebugShowCachePartition->current).unsignedInt;
+    if ((overlayType == 3) && (bVar11 = R_RT_Handle::IsValid(local_1008), bVar11)) {
+      pGVar3 = sunShadow->partitionCache[uVar27].gfxCachedSunShadowOverlap[0].staticEntry;
+      uVar31 = s_sunShadowCacheDebugger.tileActiveCount;
+      if (pGVar3 != (GfxCachedSunShadow *)0x0) {
+        pGVar17 = R_GetCachedSunShadowParititionHead();
         local_1064 = NAN;
         local_1078 = NAN;
-        uVar41 = '\0';
-        pGVar40 = pGVar19;
-        uVar33 = s_sunShadowCacheDebugger.tileActiveCount;
+        uVar39 = '\0';
+        pGVar38 = pGVar17;
+        uVar31 = s_sunShadowCacheDebugger.tileActiveCount;
         do {
-          if ((((pGVar40->partitionIndex == uVar29) && (pGVar5->gridSize == pGVar40->gridSize)) &&
-              ((pGVar5->sunShadowLightDir).v[0] == (pGVar40->sunShadowLightDir).v[0])) &&
-             (((pGVar5->sunShadowLightDir).v[1] == (pGVar40->sunShadowLightDir).v[1] &&
-              ((pGVar5->sunShadowLightDir).v[2] == (pGVar40->sunShadowLightDir).v[2])))) {
-            iVar34 = pGVar40->gridX;
-            iVar2 = pGVar40->gridY;
-            iVar12 = iVar34;
-            if ((int)local_1064 < iVar34) {
-              iVar12 = (int)local_1064;
+          if ((((pGVar38->partitionIndex == uVar27) && (pGVar3->gridSize == pGVar38->gridSize)) &&
+              ((pGVar3->sunShadowLightDir).v[0] == (pGVar38->sunShadowLightDir).v[0])) &&
+             (((pGVar3->sunShadowLightDir).v[1] == (pGVar38->sunShadowLightDir).v[1] &&
+              ((pGVar3->sunShadowLightDir).v[2] == (pGVar38->sunShadowLightDir).v[2])))) {
+            iVar32 = pGVar38->gridX;
+            iVar2 = pGVar38->gridY;
+            iVar10 = iVar32;
+            if ((int)local_1064 < iVar32) {
+              iVar10 = (int)local_1064;
             }
-            local_1064 = (float)iVar12;
-            iVar12 = iVar2;
+            local_1064 = (float)iVar10;
+            iVar10 = iVar2;
             if ((int)local_1078 < iVar2) {
-              iVar12 = (int)local_1078;
+              iVar10 = (int)local_1078;
             }
-            local_1078 = (float)iVar12;
-            if (iVar34 < iVar14) {
-              iVar34 = iVar14;
+            local_1078 = (float)iVar10;
+            if (iVar32 < iVar12) {
+              iVar32 = iVar12;
             }
-            iVar14 = iVar34;
-            if (iVar2 < iVar45) {
-              iVar2 = iVar45;
+            iVar12 = iVar32;
+            if (iVar2 < iVar42) {
+              iVar2 = iVar42;
             }
-            iVar45 = iVar2;
-            s_sunShadowCacheDebugger.tileQueue[uVar33] = pGVar40;
-            s_sunShadowCacheDebugger.tilePriority[s_sunShadowCacheDebugger.tileActiveCount] = uVar41
+            iVar42 = iVar2;
+            s_sunShadowCacheDebugger.tileQueue[uVar31] = pGVar38;
+            s_sunShadowCacheDebugger.tilePriority[s_sunShadowCacheDebugger.tileActiveCount] = uVar39
             ;
-            uVar33 = s_sunShadowCacheDebugger.tileActiveCount + 1;
-            s_sunShadowCacheDebugger.tileActiveCount = uVar33;
+            uVar31 = s_sunShadowCacheDebugger.tileActiveCount + 1;
+            s_sunShadowCacheDebugger.tileActiveCount = uVar31;
           }
-          pGVar40 = pGVar40->next;
-          uVar41 = uVar41 + '\x01';
-          param_1 = local_dd8;
-          local_1080 = (float)iVar45;
-        } while (pGVar40 != pGVar19);
+          pGVar38 = pGVar38->next;
+          uVar39 = uVar39 + '\x01';
+          gfxContext = local_dd8;
+          local_1080 = (float)iVar42;
+        } while (pGVar38 != pGVar17);
       }
-      iVar34 = (int)local_1080 - (int)local_1078;
-      fVar52 = 255.0;
-      fVar48 = 16.0;
-      iVar45 = iVar34;
-      if (iVar34 < iVar14 - (int)local_1064) {
-        iVar45 = iVar14 - (int)local_1064;
+      iVar32 = (int)local_1080 - (int)local_1078;
+      fVar49 = 255.0;
+      fVar45 = 16.0;
+      iVar42 = iVar32;
+      if (iVar32 < iVar12 - (int)local_1064) {
+        iVar42 = iVar12 - (int)local_1064;
       }
-      fVar51 = (fVar54 / (float)iVar45) * (float)(local_1010->displayViewport).height;
+      fVar48 = (fVar51 / (float)iVar42) * (float)(local_1010->displayViewport).height;
       local_1084 = 0;
-      fVar55 = fVar51;
+      fVar52 = fVar48;
       do {
         local_105c = 0;
-        if (uVar33 != 0) {
+        if (uVar31 != 0) {
           do {
             local_1018 = (R_RT_Handle *)(ulonglong)local_105c;
-            pGVar5 = s_sunShadowCacheDebugger.tileQueue[(longlong)local_1018];
-            uVar33 = R_SunShadowCache_GetEntryDebugId(pGVar5);
-            if (uVar33 < 0x40) {
+            pGVar3 = s_sunShadowCacheDebugger.tileQueue[(longlong)local_1018];
+            uVar31 = R_SunShadowCache_GetEntryDebugId(pGVar3);
+            if (uVar31 < 0x40) {
               if (local_1084 == 1) {
-                if (pGVar5->bspOnly != false) {
+                if (pGVar3->bspOnly != false) {
 LAB_142414b9c:
-                  uVar35 = pGVar43->partitionCache[uVar29].gfxCachedSunShadowOverlapCount;
-                  bVar13 = false;
-                  bVar9 = false;
-                  bVar42 = 0;
-                  uVar37 = 0;
-                  if (uVar35 != 0) {
+                  uVar33 = sunShadow->partitionCache[uVar27].gfxCachedSunShadowOverlapCount;
+                  bVar11 = false;
+                  bVar7 = false;
+                  bVar40 = 0;
+                  uVar35 = 0;
+                  if (uVar33 != 0) {
                     do {
-                      pGVar40 = pGVar43->partitionCache[uVar29].gfxCachedSunShadowOverlap[uVar37].
+                      pGVar38 = sunShadow->partitionCache[uVar27].gfxCachedSunShadowOverlap[uVar35].
                                 staticEntry;
-                      if ((pGVar5->gridX == pGVar40->gridX) && (pGVar5->gridY == pGVar40->gridY)) {
-                        bVar13 = true;
-                        bVar9 = true;
-                        bVar42 = (byte)POPCOUNT(pGVar43->partitionCache[uVar29].
-                                                gfxCachedSunShadowOverlap[uVar37].updateExtentsMask)
+                      if ((pGVar3->gridX == pGVar38->gridX) && (pGVar3->gridY == pGVar38->gridY)) {
+                        bVar11 = true;
+                        bVar7 = true;
+                        bVar40 = (byte)POPCOUNT(sunShadow->partitionCache[uVar27].
+                                                gfxCachedSunShadowOverlap[uVar35].updateExtentsMask)
                         ;
                         goto LAB_142414bed;
                       }
-                      uVar37 = uVar37 + 1;
-                    } while (uVar37 < uVar35);
-                    bVar13 = false;
+                      uVar35 = uVar35 + 1;
+                    } while (uVar35 < uVar33);
+                    bVar11 = false;
                   }
 LAB_142414bed:
-                  if ((bVar42 < s_sunShadowCacheDebugger.extentMaskBitsCount[uVar33]) &&
-                     (s_sunShadowCacheDebugger.extentMaskBitsTimer[uVar33] != '\0')) {
-                    uVar41 = s_sunShadowCacheDebugger.extentMaskBitsTimer[uVar33] + 0xff;
-                    bVar42 = s_sunShadowCacheDebugger.extentMaskBitsCount[uVar33];
+                  if ((bVar40 < s_sunShadowCacheDebugger.extentMaskBitsCount[uVar31]) &&
+                     (s_sunShadowCacheDebugger.extentMaskBitsTimer[uVar31] != '\0')) {
+                    uVar39 = s_sunShadowCacheDebugger.extentMaskBitsTimer[uVar31] + 0xff;
+                    bVar40 = s_sunShadowCacheDebugger.extentMaskBitsCount[uVar31];
                   }
                   else {
-                    s_sunShadowCacheDebugger.extentMaskBitsCount[uVar33] = bVar42;
-                    uVar41 = 0xff;
+                    s_sunShadowCacheDebugger.extentMaskBitsCount[uVar31] = bVar40;
+                    uVar39 = 0xff;
                   }
-                  s_sunShadowCacheDebugger.extentMaskBitsTimer[uVar33] = uVar41;
-                  if (bVar13) {
-                    pvVar20 = &colorMdYellow;
-                    pvVar27 = &colorYellow;
+                  s_sunShadowCacheDebugger.extentMaskBitsTimer[uVar31] = uVar39;
+                  if (bVar11) {
+                    pvVar18 = &colorMdYellow;
+                    pvVar25 = &colorYellow;
                   }
                   else {
-                    pvVar20 = &colorMdGreen;
-                    pvVar27 = &colorGreen;
+                    pvVar18 = &colorMdGreen;
+                    pvVar25 = &colorGreen;
                   }
-                  if (pGVar5->finalized != false) {
-                    pvVar20 = pvVar27;
+                  if (pGVar3->finalized != false) {
+                    pvVar18 = pvVar25;
                   }
-                  auVar50._0_12_ = ZEXT812(0);
-                  auVar50._12_4_ = 0;
-                  pGVar28 = *(GfxCmdBufContext **)pvVar20;
-                  uVar7 = *(undefined8 *)((longlong)pvVar20 + 8);
-                  local_dd8._0_4_ = SUB84(pGVar28,0);
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * (float)local_dd8 + fVar54))
+                  auVar47._0_12_ = ZEXT812(0);
+                  auVar47._12_4_ = 0;
+                  pGVar26 = *(GfxCmdBufContext **)pvVar18;
+                  uVar5 = *(undefined8 *)((longlong)pvVar18 + 8);
+                  local_dd8._0_4_ = SUB84(pGVar26,0);
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * (float)local_dd8 + fVar51))
                                          ,1);
-                  iVar14 = (int)auVar64._0_4_;
-                  local_dd8._4_4_ = (float)((ulonglong)pGVar28 >> 0x20);
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  iVar12 = (int)auVar60._0_4_;
+                  local_dd8._4_4_ = (float)((ulonglong)pGVar26 >> 0x20);
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * local_dd8._4_4_ + fVar54)),
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * local_dd8._4_4_ + fVar51)),
                                          1);
-                  local_1068.array[0] = (char)iVar14;
-                  if (iVar14 < 0) {
+                  local_1068.array[0] = (char)iVar12;
+                  if (iVar12 < 0) {
                     local_1068.array[0] = 0;
                   }
-                  uStack_dd0._0_4_ = (float)uVar7;
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < (int)auVar64._0_4_) {
-                    iVar14 = 0xff;
+                  uStack_dd0._0_4_ = (float)uVar5;
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < (int)auVar60._0_4_) {
+                    iVar12 = 0xff;
                   }
-                  local_1068.array[1] = (uchar)iVar14;
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * (float)uStack_dd0 + fVar54)
+                  local_1068.array[1] = (uchar)iVar12;
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * (float)uStack_dd0 + fVar51)
                                                         ),1);
-                  if (iVar14 < 0) {
+                  if (iVar12 < 0) {
                     local_1068.array[1] = 0;
                   }
-                  uStack_dd0._4_4_ = (float)((ulonglong)uVar7 >> 0x20);
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < (int)auVar64._0_4_) {
-                    iVar14 = 0xff;
+                  uStack_dd0._4_4_ = (float)((ulonglong)uVar5 >> 0x20);
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < (int)auVar60._0_4_) {
+                    iVar12 = 0xff;
                   }
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * uStack_dd0._4_4_ + fVar54))
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * uStack_dd0._4_4_ + fVar51))
                                          ,1);
-                  local_1068.array[2] = (char)iVar14;
-                  if (iVar14 < 0) {
+                  local_1068.array[2] = (char)iVar12;
+                  if (iVar12 < 0) {
                     local_1068.array[2] = 0;
                   }
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < (int)auVar64._0_4_) {
-                    iVar14 = 0xff;
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < (int)auVar60._0_4_) {
+                    iVar12 = 0xff;
                   }
-                  local_1068.array[3] = (uchar)iVar14;
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * 0.0 + fVar54)),1);
-                  if (iVar14 < 0) {
+                  local_1068.array[3] = (uchar)iVar12;
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * 0.0 + fVar51)),1);
+                  if (iVar12 < 0) {
                     local_1068.array[3] = 0;
                   }
                   local_1074 = (float)CONCAT13(local_1068.array[3],
                                                CONCAT12(local_1068.array[2],
                                                         CONCAT11(local_1068.array[1],
                                                                  local_1068.array[0])));
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  local_106c.array[0] = (uchar)iVar14;
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * 0.0 + fVar54)),1);
-                  if (iVar14 < 0) {
+                  local_106c.array[0] = (uchar)iVar12;
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * 0.0 + fVar51)),1);
+                  if (iVar12 < 0) {
                     local_106c.array[0] = 0;
                   }
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  local_106c.array[1] = (uchar)iVar14;
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * 0.0 + fVar54)),1);
-                  if (iVar14 < 0) {
+                  local_106c.array[1] = (uchar)iVar12;
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * 0.0 + fVar51)),1);
+                  if (iVar12 < 0) {
                     local_106c.array[1] = 0;
                   }
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  local_106c.array[2] = (uchar)iVar14;
-                  if (iVar14 < 0) {
+                  local_106c.array[2] = (uchar)iVar12;
+                  if (iVar12 < 0) {
                     local_106c.array[2] = 0;
                   }
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(fVar52 * 1.0 + fVar54)),1);
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(fVar49 * 1.0 + fVar51)),1);
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  local_106c.array[3] = (uchar)iVar14;
-                  if (iVar14 < 0) {
+                  local_106c.array[3] = (uchar)iVar12;
+                  if (iVar12 < 0) {
                     local_106c.array[3] = 0;
                   }
-                  pvVar20 = &colorWhite;
-                  if (pGVar5->bspOnly != false) {
-                    pvVar20 = &colorLtBlue;
+                  pvVar18 = &colorWhite;
+                  if (pGVar3->bspOnly != false) {
+                    pvVar18 = &colorLtBlue;
                   }
-                  vVar1 = pvVar20->_s_1;
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(vVar1.x * fVar52 + fVar54)),1);
-                  iVar14 = (int)auVar64._0_4_;
-                  auVar64 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0x55);
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  vVar1 = pvVar18->_s_1;
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(vVar1.x * fVar49 + fVar51)),1);
+                  iVar12 = (int)auVar60._0_4_;
+                  auVar60 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0x55);
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  uVar21 = (undefined1)iVar14;
-                  if (iVar14 < 0) {
+                  uVar19 = (undefined1)iVar12;
+                  if (iVar12 < 0) {
+                    uVar19 = 0;
+                  }
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(auVar60._0_4_ * fVar49 + fVar51)),1)
+                  ;
+                  iVar12 = (int)auVar60._0_4_;
+                  auVar60 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xaa);
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
+                  }
+                  uVar20 = (undefined1)iVar12;
+                  if (iVar12 < 0) {
+                    uVar20 = 0;
+                  }
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(auVar60._0_4_ * fVar49 + fVar51)),1)
+                  ;
+                  iVar12 = (int)auVar60._0_4_;
+                  auVar60 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
+                  }
+                  uVar21 = (undefined1)iVar12;
+                  if (iVar12 < 0) {
                     uVar21 = 0;
                   }
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(auVar64._0_4_ * fVar52 + fVar54)),1)
+                  auVar60 = vroundss_avx(auVar47,ZEXT416((uint)(auVar60._0_4_ * fVar49 + fVar51)),1)
                   ;
-                  iVar14 = (int)auVar64._0_4_;
-                  auVar64 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xaa);
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
+                  iVar12 = (int)auVar60._0_4_;
+                  if (0xff < iVar12) {
+                    iVar12 = 0xff;
                   }
-                  uVar22 = (undefined1)iVar14;
-                  if (iVar14 < 0) {
+                  uVar22 = (undefined1)iVar12;
+                  if (iVar12 < 0) {
                     uVar22 = 0;
                   }
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(auVar64._0_4_ * fVar52 + fVar54)),1)
-                  ;
-                  iVar14 = (int)auVar64._0_4_;
-                  auVar64 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
-                  }
-                  uVar23 = (undefined1)iVar14;
-                  if (iVar14 < 0) {
-                    uVar23 = 0;
-                  }
-                  auVar64 = vroundss_avx(auVar50,ZEXT416((uint)(auVar64._0_4_ * fVar52 + fVar54)),1)
-                  ;
-                  iVar14 = (int)auVar64._0_4_;
-                  if (0xff < iVar14) {
-                    iVar14 = 0xff;
-                  }
-                  uVar24 = (undefined1)iVar14;
-                  if (iVar14 < 0) {
-                    uVar24 = 0;
-                  }
-                  local_1070 = (float)CONCAT13(uVar24,CONCAT12(uVar23,CONCAT11(uVar22,uVar21)));
-                  fVar56 = (float)(pGVar5->gridX - (int)local_1064) * fVar55 + fVar59;
-                  fVar57 = (float)(((int)local_1078 - pGVar5->gridY) + iVar34) * fVar55 + fVar57;
-                  local_dd8 = pGVar28;
-                  uStack_dd0 = uVar7;
-                  if (((float)(local_1010->displayViewport).x <= fVar56) &&
-                     ((float)(local_1010->displayViewport).y <= fVar57)) {
-                    uVar33 = R_SunShadow_GetMapSize();
-                    fVar52 = (float)((uVar33 >> 1) << 3);
-                    uVar33 = R_SunShadow_GetMapSize();
-                    fVar49 = (float)(pGVar5->viewport).y / (float)((uVar33 >> 1) << 3);
-                    fVar52 = (float)(pGVar5->viewport).x / fVar52;
-                    auVar58 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar52));
-                    if (pGVar5->bspOnly != false) {
-                      fVar55 = fVar51 * fVar54;
-                      fVar57 = fVar57 + fVar55;
-                      fVar56 = fVar56 + fVar55;
+                  local_1070 = (float)CONCAT13(uVar22,CONCAT12(uVar21,CONCAT11(uVar20,uVar19)));
+                  fVar53 = (float)(pGVar3->gridX - (int)local_1064) * fVar52 + y;
+                  fVar54 = (float)(((int)local_1078 - pGVar3->gridY) + iVar32) * fVar52 + fVar54;
+                  local_dd8 = pGVar26;
+                  uStack_dd0 = uVar5;
+                  if (((float)(local_1010->displayViewport).x <= fVar53) &&
+                     ((float)(local_1010->displayViewport).y <= fVar54)) {
+                    uVar31 = R_SunShadow_GetMapSize();
+                    fVar49 = (float)((uVar31 >> 1) << 3);
+                    uVar31 = R_SunShadow_GetMapSize();
+                    fVar46 = (float)(pGVar3->viewport).y / (float)((uVar31 >> 1) << 3);
+                    fVar49 = (float)(pGVar3->viewport).x / fVar49;
+                    auVar55 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar49));
+                    if (pGVar3->bspOnly != false) {
+                      fVar52 = fVar48 * fVar51;
+                      fVar54 = fVar54 + fVar52;
+                      fVar53 = fVar53 + fVar52;
                     }
                     if (local_1084 == 2) {
-                      if (fVar55 < 64.0) goto LAB_142415207;
-                      bVar13 = true;
+                      if (fVar52 < 64.0) goto LAB_142415207;
+                      bVar11 = true;
 LAB_14241520e:
-                      if (fVar55 < 128.0) goto LAB_14241522b;
-                      bVar8 = true;
+                      if (fVar52 < 128.0) goto LAB_14241522b;
+                      bVar6 = true;
                     }
                     else {
-                      if (pGVar5->bspOnly == false) {
-                        local_f08.source = param_1->source;
-                        local_f08.state = param_1->state;
-                        RB_DrawStretchPic(&local_f08,rgp.whiteMaterial,fVar56,fVar57,fVar55,fVar55,
-                                          fVar52,fVar49,fVar52 + fVar60,fVar49 + fVar60,
+                      if (pGVar3->bspOnly == false) {
+                        local_f08.source = gfxContext->source;
+                        local_f08.state = gfxContext->state;
+                        RB_DrawStretchPic(&local_f08,rgp.whiteMaterial,fVar53,fVar54,fVar52,fVar52,
+                                          fVar49,fVar46,fVar49 + fVar56,fVar46 + fVar56,
                                           (uint)local_1074,GFX_PRIM_STATS_HUD);
-                        local_ef8.source = param_1->source;
-                        local_ef8.state = param_1->state;
+                        local_ef8.source = gfxContext->source;
+                        local_ef8.state = gfxContext->state;
                         RB_EndTessSurfaceInternal
                                   (&local_ef8,
                                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1396)"
@@ -3780,175 +3799,171 @@ LAB_14241520e:
                       local_e18._16_8_ = (local_1008->m_tracking).m_name;
                       pcStack_e00 = (local_1008->m_tracking).m_location;
                       R_SunShadowCache_GetDepthRt
-                                ((R_RT_DepthHandle *)&local_dc8,(uint)pGVar5->cachedSunShadowIndex,
+                                ((R_RT_DepthHandle *)&local_dc8,(uint)pGVar3->cachedSunShadowIndex,
                                  (R_RT_DepthHandle *)local_e18);
-                      pRVar17 = R_RT_Handle::GetSurface(&local_dc8);
-                      fVar52 = auVar58._0_4_;
-                      if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
+                      pRVar15 = R_RT_Handle::GetSurface(&local_dc8);
+                      fVar49 = auVar55._0_4_;
+                      if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h"
                                            ,0x629,ASSERT_TYPE_ASSERT,"(source)","%s");
                       }
-                      if (pGVar3 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+                      if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h"
                                            ,0x5be,ASSERT_TYPE_ASSERT,"(input)","%s");
                       }
-                      pGVar31 = param_1->source;
-                      (pGVar3->input).codeImages[4] = &(pRVar17->m_image).m_base;
-                      fVar63 = auVar65._0_4_;
-                      if ((((fVar63 != (pGVar31->input).consts[0x11].v[0]) ||
-                           (fVar63 != *(float *)((longlong)(pGVar31->input).consts + 0x114))) ||
-                          (fVar63 != *(float *)((longlong)(pGVar31->input).consts + 0x118))) ||
-                         (fVar63 != *(float *)((longlong)(pGVar31->input).consts + 0x11c))) {
-                        *(undefined8 *)((pGVar31->input).consts + 0x11) = 0;
-                        *(undefined8 *)((longlong)(pGVar31->input).consts + 0x118) = 0;
-                        R_DirtyCodeConstant(pGVar31,0x11);
-                        fVar52 = auVar58._0_4_;
+                      pGVar29 = gfxContext->source;
+                      (source->input).codeImages[4] = &(pRVar15->m_image).m_base;
+                      fVar59 = auVar61._0_4_;
+                      if ((((fVar59 != (pGVar29->input).consts[0x11].v[0]) ||
+                           (fVar59 != *(float *)((longlong)(pGVar29->input).consts + 0x114))) ||
+                          (fVar59 != *(float *)((longlong)(pGVar29->input).consts + 0x118))) ||
+                         (fVar59 != *(float *)((longlong)(pGVar29->input).consts + 0x11c))) {
+                        *(undefined8 *)((pGVar29->input).consts + 0x11) = 0;
+                        *(undefined8 *)((longlong)(pGVar29->input).consts + 0x118) = 0;
+                        R_DirtyCodeConstant(pGVar29,0x11);
+                        fVar49 = auVar55._0_4_;
                       }
-                      local_ee8.source = param_1->source;
-                      local_ee8.state = param_1->state;
-                      RB_DrawStretchPic(&local_ee8,rgp.shadowOverlayMaterial,fVar56 + 3.0,
-                                        fVar57 + 3.0,fVar55 - 6.0,fVar55 - 6.0,fVar52,fVar49,
-                                        fVar52 + fVar60,fVar49 + fVar60,(uint)local_1070,
+                      local_ee8.source = gfxContext->source;
+                      local_ee8.state = gfxContext->state;
+                      RB_DrawStretchPic(&local_ee8,rgp.shadowOverlayMaterial,fVar53 + 3.0,
+                                        fVar54 + 3.0,fVar52 - 6.0,fVar52 - 6.0,fVar49,fVar46,
+                                        fVar49 + fVar56,fVar46 + fVar56,(uint)local_1070,
                                         GFX_PRIM_STATS_HUD);
-                      local_ed8 = *param_1;
+                      local_ed8 = *gfxContext;
                       RB_EndTessSurfaceInternal
                                 (&local_ed8,
                                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1406)"
                                 );
 LAB_142415207:
-                      bVar13 = false;
+                      bVar11 = false;
                       if (local_1084 == 2) goto LAB_14241520e;
 LAB_14241522b:
-                      bVar8 = false;
+                      bVar6 = false;
                     }
-                    if (bVar13) {
-                      fVar52 = fVar56 + 6.0;
-                      local_df8 = (float *)CONCAT44((int)(longlong)fVar57,(int)(longlong)fVar56);
+                    if (bVar11) {
+                      fVar49 = fVar53 + 6.0;
+                      local_df8 = (float *)CONCAT44((int)(longlong)fVar54,(int)(longlong)fVar53);
                       pGStack_df0 = (GfxCmdBufState *)
-                                    CONCAT44((int)(longlong)fVar55,(int)(longlong)fVar55);
-                      fVar57 = fVar57 + fVar48;
-                      R_HW_EnableScissor2D(param_1->state,(GfxViewport *)&local_df8);
-                      pGVar10 = backEnd.debugFont;
-                      pcVar18 = va("Grid:%d,%d");
-                      local_ec8.source = param_1->source;
-                      local_ec8.state = param_1->state;
+                                    CONCAT44((int)(longlong)fVar52,(int)(longlong)fVar52);
+                      fVar54 = fVar54 + fVar45;
+                      R_HW_EnableScissor2D(gfxContext->state,(GfxViewport *)&local_df8);
+                      pGVar8 = backEnd.debugFont;
+                      pcVar16 = va("Grid:%d,%d");
+                      local_ec8.source = gfxContext->source;
+                      local_ec8.state = gfxContext->state;
                       RB_DrawTextWithShadow
-                                (&local_ec8,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c);
-                      pGVar10 = backEnd.debugFont;
-                      fVar57 = fVar57 + fVar48;
-                      pcVar18 = va("Pri:%02d ID:%d");
-                      local_eb8.source = param_1->source;
-                      local_eb8.state = param_1->state;
+                                (&local_ec8,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                      pGVar8 = backEnd.debugFont;
+                      fVar54 = fVar54 + fVar45;
+                      pcVar16 = va("Pri:%02d ID:%d");
+                      local_eb8.source = gfxContext->source;
+                      local_eb8.state = gfxContext->state;
                       RB_DrawTextWithShadow
-                                (&local_eb8,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c);
-                      pGVar10 = backEnd.debugFont;
-                      fVar57 = fVar57 + fVar48;
-                      if (bVar8) {
-                        if ((bVar9) && (bVar42 != 0)) {
-                          pcVar18 = va("ExtentsMask:%i/64");
-                          local_ea8.source = param_1->source;
-                          local_ea8.state = param_1->state;
+                                (&local_eb8,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                      pGVar8 = backEnd.debugFont;
+                      fVar54 = fVar54 + fVar45;
+                      if (bVar6) {
+                        if ((bVar7) && (bVar40 != 0)) {
+                          pcVar16 = va("ExtentsMask:%i/64");
+                          local_ea8.source = gfxContext->source;
+                          local_ea8.state = gfxContext->state;
                           RB_DrawTextWithShadow
-                                    (&local_ea8,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c)
-                          ;
-                          fVar57 = fVar57 + fVar48;
+                                    (&local_ea8,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                          fVar54 = fVar54 + fVar45;
                         }
-                        pGVar10 = backEnd.debugFont;
-                        if (pGVar5->genBSP != pGVar5->updateFrameIndex) {
-                          fVar55 = fVar57 + fVar48;
-                          if (pGVar5->genBSP == pGVar5->genSmodel) {
-                            pcVar18 = va("DrawListF:%d");
-                            local_e88.source = param_1->source;
-                            local_e88.state = param_1->state;
-                            pGVar28 = &local_e88;
+                        pGVar8 = backEnd.debugFont;
+                        if (pGVar3->genBSP != pGVar3->updateFrameIndex) {
+                          fVar52 = fVar54 + fVar45;
+                          if (pGVar3->genBSP == pGVar3->genSmodel) {
+                            pcVar16 = va("DrawListF:%d");
+                            local_e88.source = gfxContext->source;
+                            local_e88.state = gfxContext->state;
+                            pGVar26 = &local_e88;
                           }
                           else {
-                            pcVar18 = va("DrawlistF:%d,%d");
-                            local_e98.source = param_1->source;
-                            local_e98.state = param_1->state;
-                            pGVar28 = &local_e98;
+                            pcVar16 = va("DrawlistF:%d,%d");
+                            local_e98.source = gfxContext->source;
+                            local_e98.state = gfxContext->state;
+                            pGVar26 = &local_e98;
                           }
                           RB_DrawTextWithShadow
-                                    (pGVar28,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c);
-                          fVar57 = fVar55;
+                                    (pGVar26,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                          fVar54 = fVar52;
                         }
-                        pGVar10 = backEnd.debugFont;
-                        pcVar18 = va("UpdateF:%d,%d,%d");
-                        local_e78.source = param_1->source;
-                        local_e78.state = param_1->state;
+                        pGVar8 = backEnd.debugFont;
+                        pcVar16 = va("UpdateF:%d,%d,%d");
+                        local_e78.source = gfxContext->source;
+                        local_e78.state = gfxContext->state;
                         RB_DrawTextWithShadow
-                                  (&local_e78,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c);
-                        pGVar10 = backEnd.debugFont;
-                        fVar57 = fVar57 + fVar48;
-                        pcVar18 = va("UpdateC:%d,%d,%d");
-                        local_e68.source = param_1->source;
-                        local_e68.state = param_1->state;
+                                  (&local_e78,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                        pGVar8 = backEnd.debugFont;
+                        fVar54 = fVar54 + fVar45;
+                        pcVar16 = va("UpdateC:%d,%d,%d");
+                        local_e68.source = gfxContext->source;
+                        local_e68.state = gfxContext->state;
                         RB_DrawTextWithShadow
-                                  (&local_e68,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c);
-                        pGVar10 = backEnd.debugFont;
-                        fVar57 = fVar57 + fVar48;
-                        pcVar18 = va("ObjSize:%d,%d");
-                        local_e58.source = param_1->source;
-                        local_e58.state = param_1->state;
+                                  (&local_e68,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                        pGVar8 = backEnd.debugFont;
+                        fVar54 = fVar54 + fVar45;
+                        pcVar16 = va("ObjSize:%d,%d");
+                        local_e58.source = gfxContext->source;
+                        local_e58.state = gfxContext->state;
                         RB_DrawTextWithShadow
-                                  (&local_e58,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c);
-                        pGVar10 = backEnd.debugFont;
-                        fVar57 = fVar57 + fVar48;
-                        if (pGVar5->missingTransient[0] != 0) {
-                          pcVar18 = va("MissingBSP:%d");
-                          local_e48.source = param_1->source;
-                          local_e48.state = param_1->state;
+                                  (&local_e58,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                        pGVar8 = backEnd.debugFont;
+                        fVar54 = fVar54 + fVar45;
+                        if (pGVar3->missingTransient[0] != 0) {
+                          pcVar16 = va("MissingBSP:%d");
+                          local_e48.source = gfxContext->source;
+                          local_e48.state = gfxContext->state;
                           RB_DrawTextWithShadow
-                                    (&local_e48,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c)
-                          ;
-                          fVar57 = fVar57 + fVar48;
+                                    (&local_e48,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                          fVar54 = fVar54 + fVar45;
                         }
-                        pGVar10 = backEnd.debugFont;
-                        if (pGVar5->missingTransient[1] != 0) {
-                          pcVar18 = va("MissingSmodel:%d");
-                          local_ff8.source = param_1->source;
-                          local_ff8.state = param_1->state;
+                        pGVar8 = backEnd.debugFont;
+                        if (pGVar3->missingTransient[1] != 0) {
+                          pcVar16 = va("MissingSmodel:%d");
+                          local_ff8.source = gfxContext->source;
+                          local_ff8.state = gfxContext->state;
                           RB_DrawTextWithShadow
-                                    (&local_ff8,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c)
-                          ;
-                          fVar57 = fVar57 + fVar48;
+                                    (&local_ff8,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
+                          fVar54 = fVar54 + fVar45;
                         }
-                        pGVar10 = backEnd.debugFont;
-                        if (pGVar5->finalized == false) {
-                          pcVar18 = va("Finalized:%d,%d");
-                          local_fe8.source = param_1->source;
-                          local_fe8.state = param_1->state;
+                        pGVar8 = backEnd.debugFont;
+                        if (pGVar3->finalized == false) {
+                          pcVar16 = va("Finalized:%d,%d");
+                          local_fe8.source = gfxContext->source;
+                          local_fe8.state = gfxContext->state;
                           RB_DrawTextWithShadow
-                                    (&local_fe8,pcVar18,pGVar10,fVar52,fVar57,local_1068,local_106c)
-                          ;
+                                    (&local_fe8,pcVar16,pGVar8,fVar49,fVar54,local_1068,local_106c);
                         }
                       }
-                      local_fd8 = *param_1;
+                      local_fd8 = *gfxContext;
                       RB_EndTessSurfaceInternal
                                 (&local_fd8,
                                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_sunshadow.cpp(1498)"
                                 );
-                      R_HW_DisableScissor2D(param_1->state);
+                      R_HW_DisableScissor2D(gfxContext->state);
                     }
-                    fVar52 = 255.0;
-                    fVar55 = fVar51;
+                    fVar49 = 255.0;
+                    fVar52 = fVar48;
                   }
                 }
               }
-              else if (pGVar5->bspOnly == false) goto LAB_142414b9c;
+              else if (pGVar3->bspOnly == false) goto LAB_142414b9c;
             }
             else {
               Com_Printf(8,"Found invalid static sun shadow entry ID:%d, grid:%d,%d\n");
             }
             local_105c = local_105c + 1;
-            uVar33 = s_sunShadowCacheDebugger.tileActiveCount;
-            fVar57 = fVar62;
+            uVar31 = s_sunShadowCacheDebugger.tileActiveCount;
+            fVar54 = fVar58;
           } while (local_105c < s_sunShadowCacheDebugger.tileActiveCount);
         }
         local_1084 = local_1084 + 1;
-        fVar57 = fVar62;
+        fVar54 = fVar58;
       } while (local_1084 < 3);
     }
   }
@@ -3973,24 +3988,20 @@ LAB_14241522b:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_UpdateCodeConstant
-          (GfxCmdBufSourceState *param_1,uint param_2,float param_3,float param_4,float param_5,
-          float param_6)
+R_UpdateCodeConstant(GfxCmdBufSourceState *source,uint constant,float x,float y,float z,float w)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_2;
-  if ((((param_3 != (param_1->input).consts[uVar1].v[0]) ||
-       (param_4 !=
-        *(float *)((longlong)((GfxCmdBufInput *)(&param_1->matrices + 1))->consts + uVar1 * 0x10 + 4
-                  ))) ||
-      (param_5 !=
-       *(float *)((longlong)((GfxCmdBufInput *)(&param_1->matrices + 1))->consts + uVar1 * 0x10 + 8)
-      )) || (param_6 !=
-             *(float *)((longlong)((GfxCmdBufInput *)(&param_1->matrices + 1))->consts +
-                       uVar1 * 0x10 + 0xc))) {
-    if (0x9f < param_2) {
+  uVar1 = (ulonglong)constant;
+  if ((((x != (source->input).consts[uVar1].v[0]) ||
+       (y != *(float *)((longlong)((GfxCmdBufInput *)(&source->matrices + 1))->consts +
+                       uVar1 * 0x10 + 4))) ||
+      (z != *(float *)((longlong)((GfxCmdBufInput *)(&source->matrices + 1))->consts +
+                      uVar1 * 0x10 + 8))) ||
+     (w != *(float *)((longlong)((GfxCmdBufInput *)(&source->matrices + 1))->consts +
+                     uVar1 * 0x10 + 0xc))) {
+    if (0x9f < constant) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x528,
                          ASSERT_TYPE_ASSERT,
@@ -3998,14 +4009,14 @@ R_UpdateCodeConstant
                          "constant doesn\'t index CONST_SRC_CODE_COUNT_FLOAT4\n\t%i not in [0, %i)")
       ;
     }
-    (param_1->input).consts[uVar1].v[0] = param_3;
-    *(float *)((longlong)((GfxCmdBufInput *)(&param_1->matrices + 1))->consts + uVar1 * 0x10 + 4) =
-         param_4;
-    *(float *)((longlong)((GfxCmdBufInput *)(&param_1->matrices + 1))->consts + uVar1 * 0x10 + 8) =
-         param_5;
-    *(float *)((longlong)((GfxCmdBufInput *)(&param_1->matrices + 1))->consts + uVar1 * 0x10 + 0xc)
-         = param_6;
-    if (0xad < param_2) {
+    (source->input).consts[uVar1].v[0] = x;
+    *(float *)((longlong)((GfxCmdBufInput *)(&source->matrices + 1))->consts + uVar1 * 0x10 + 4) = y
+    ;
+    *(float *)((longlong)((GfxCmdBufInput *)(&source->matrices + 1))->consts + uVar1 * 0x10 + 8) = z
+    ;
+    *(float *)((longlong)((GfxCmdBufInput *)(&source->matrices + 1))->consts + uVar1 * 0x10 + 0xc) =
+         w;
+    if (0xad < constant) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x4fd,
                          ASSERT_TYPE_ASSERT,
@@ -4014,7 +4025,7 @@ R_UpdateCodeConstant
                          "constant doesn\'t index ARRAY_COUNT( source->constVersions )\n\t%i not in [0, %i)"
                         );
     }
-    param_1->constVersions[uVar1] = param_1->constVersions[uVar1] + 1;
+    source->constVersions[uVar1] = source->constVersions[uVar1] + 1;
   }
   return;
 }

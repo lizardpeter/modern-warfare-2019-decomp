@@ -32,10 +32,10 @@ CGMovingPlatforms * __thiscall CGMovingPlatforms::CGMovingPlatforms(CGMovingPlat
 
 CGMovingPlatformClient * __thiscall
 CGMovingPlatformClient::CGMovingPlatformClient
-          (CGMovingPlatformClient *this,LocalClientNum_t param_1)
+          (CGMovingPlatformClient *this,LocalClientNum_t localClientNum)
 
 {
-  BGMovingPlatformClient::BGMovingPlatformClient((BGMovingPlatformClient *)this,param_1);
+  BGMovingPlatformClient::BGMovingPlatformClient((BGMovingPlatformClient *)this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -46,18 +46,18 @@ CGMovingPlatformClient::CGMovingPlatformClient
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-CGMovingPlatformClient::AngleNormalize360(CGMovingPlatformClient *this,float param_1,float *param_2)
+CGMovingPlatformClient::AngleNormalize360(CGMovingPlatformClient *this,float start,float *target)
 
 {
   float fVar1;
   
-  fVar1 = *param_2;
-  if (180.0 <= ABS(fVar1 - param_1)) {
-    if (fVar1 < param_1) {
-      *param_2 = fVar1 + 360.0;
+  fVar1 = *target;
+  if (180.0 <= ABS(fVar1 - start)) {
+    if (fVar1 < start) {
+      *target = fVar1 + 360.0;
       return;
     }
-    *param_2 = fVar1 - 360.0;
+    *target = fVar1 - 360.0;
   }
   return;
 }
@@ -96,24 +96,24 @@ CGMovingPlatformClient::AngleNormalize360(CGMovingPlatformClient *this,float par
 
 void __thiscall
 CGMovingPlatformClient::InterpolateEntityOrigin
-          (CGMovingPlatformClient *this,cg_t *param_1,centity_t *param_2,float param_3,
-          vec3_t *param_4,vec3_t *param_5)
+          (CGMovingPlatformClient *this,cg_t *cgameGlob,centity_t *cent,float time,vec3_t *outOrigin
+          ,vec3_t *outAngles)
 
 {
   char *pcVar1;
   char cVar2;
-  LocalClientNum_t LVar3;
-  clientLinkInfo_t cVar4;
-  bool bVar5;
-  centity_t *pcVar6;
-  DObj *pDVar7;
-  XAnimTree *pXVar8;
-  DObj *pDVar9;
-  char *pcVar10;
-  char *pcVar11;
-  uint uVar12;
-  longlong lVar13;
-  undefined4 uVar14;
+  LocalClientNum_t localClientNum;
+  clientLinkInfo_t cVar3;
+  bool bVar4;
+  centity_t *cent_00;
+  DObj *obj;
+  XAnimTree *pXVar5;
+  DObj *obj_00;
+  char *pcVar6;
+  char *pcVar7;
+  uint uVar8;
+  longlong lVar9;
+  undefined4 uVar10;
   undefined1 auStackY_1d8 [32];
   vec3_t local_190;
   vec3_t local_180;
@@ -125,34 +125,35 @@ CGMovingPlatformClient::InterpolateEntityOrigin
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_180._0_8_ = param_4;
-  local_190._0_8_ = param_5;
-  if (param_2 == (centity_t *)0x0) {
+  local_180._0_8_ = outOrigin;
+  local_190._0_8_ = outAngles;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x43,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x44,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_1->nextSnap == (snapshot_t *)0x0) {
+  if (cgameGlob->nextSnap == (snapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x45,ASSERT_TYPE_ASSERT,"(cgameGlob->nextSnap)","%s");
   }
-  LVar3 = param_1->localClientNum;
-  bVar5 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
-  if (bVar5) {
-    uVar12 = (param_2->nextState).clientLinkInfo.parentId;
-    if (uVar12 == 0) {
-      CG_Entity_InterpolateAdvancedTrajectory(LVar3,param_2,(DObj *)0x0,param_3,param_4,param_5);
+  localClientNum = cgameGlob->localClientNum;
+  bVar4 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
+  if (bVar4) {
+    uVar8 = (cent->nextState).clientLinkInfo.parentId;
+    if (uVar8 == 0) {
+      CG_Entity_InterpolateAdvancedTrajectory
+                (localClientNum,cent,(DObj *)0x0,time,outOrigin,outAngles);
     }
     else {
-      pcVar6 = CG_GetEntity(LVar3,uVar12 - 1);
-      cVar4 = (pcVar6->nextState).clientLinkInfo;
-      while (uVar12 = cVar4.parentId, uVar12 != 0) {
+      cent_00 = CG_GetEntity(localClientNum,uVar8 - 1);
+      cVar3 = (cent_00->nextState).clientLinkInfo;
+      while (uVar8 = cVar3.parentId, uVar8 != 0) {
         if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -160,7 +161,7 @@ CGMovingPlatformClient::InterpolateEntityOrigin
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= LVar3) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -168,72 +169,72 @@ CGMovingPlatformClient::InterpolateEntityOrigin
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)LVar3] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar12 - 1) {
+        if (0x7ff < uVar8 - 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar6 = (centity_t *)
-                 ((ulonglong)uVar12 * 0x2f8 + -0x2e8 +
-                 (longlong)CgEntitySystem::ms_entitySystemArray[(int)LVar3]);
-        param_4 = (vec3_t *)local_180._0_8_;
-        param_5 = (vec3_t *)local_190._0_8_;
-        cVar4 = *(clientLinkInfo_t *)
-                 ((ulonglong)uVar12 * 0x2f8 + -0x84 +
-                 (longlong)CgEntitySystem::ms_entitySystemArray[(int)LVar3]);
+        cent_00 = (centity_t *)
+                  ((ulonglong)uVar8 * 0x2f8 + -0x2e8 +
+                  (longlong)CgEntitySystem::ms_entitySystemArray[(int)localClientNum]);
+        outOrigin = (vec3_t *)local_180._0_8_;
+        outAngles = (vec3_t *)local_190._0_8_;
+        cVar3 = *(clientLinkInfo_t *)
+                 ((ulonglong)uVar8 * 0x2f8 + -0x84 +
+                 (longlong)CgEntitySystem::ms_entitySystemArray[(int)localClientNum]);
       }
-      if (*(int *)&(pcVar6->nextState).lerp.pos == 0x16) {
-        bVar5 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
-        if (!bVar5) {
+      if (*(int *)&(cent_00->nextState).lerp.pos == 0x16) {
+        bVar4 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
+        if (!bVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.h",0x5a,
                              ASSERT_TYPE_ASSERT,
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                              ,"%s");
         }
-        pDVar7 = Com_GetClientDObj((int)(pcVar6->nextState).number,LVar3);
-        if ((pDVar7 != (DObj *)0x0) && (pXVar8 = DObjGetTree(pDVar7), pXVar8 == (XAnimTree *)0x0)) {
-          CG_GetPoseOrigin(&param_2->pose,param_4);
-          param_5->v[0] = (param_2->pose).angles.v[0];
-          param_5->v[1] = (param_2->pose).angles.v[1];
-          param_5->v[2] = (param_2->pose).angles.v[2];
+        obj = Com_GetClientDObj((int)(cent_00->nextState).number,localClientNum);
+        if ((obj != (DObj *)0x0) && (pXVar5 = DObjGetTree(obj), pXVar5 == (XAnimTree *)0x0)) {
+          CG_GetPoseOrigin(&cent->pose,outOrigin);
+          outAngles->v[0] = (cent->pose).angles.v[0];
+          outAngles->v[1] = (cent->pose).angles.v[1];
+          outAngles->v[2] = (cent->pose).angles.v[2];
           return;
         }
       }
       else {
-        pDVar7 = (DObj *)0x0;
+        obj = (DObj *)0x0;
       }
-      if (((param_2->nextState).clientLinkInfo.flags & 2) == 0) {
-        pDVar9 = Com_GetClientDObj((int)(pcVar6->nextState).number,LVar3);
-        pcVar10 = DObjGetBoneName(pDVar9,(param_2->nextState).clientLinkInfo.boneIndex);
-        if (pcVar10 != (char *)0x0) {
-          pcVar11 = "tag_origin";
-          lVar13 = 0x7fffffff;
+      if (((cent->nextState).clientLinkInfo.flags & 2) == 0) {
+        obj_00 = Com_GetClientDObj((int)(cent_00->nextState).number,localClientNum);
+        pcVar6 = DObjGetBoneName(obj_00,(cent->nextState).clientLinkInfo.boneIndex);
+        if (pcVar6 != (char *)0x0) {
+          pcVar7 = "tag_origin";
+          lVar9 = 0x7fffffff;
           do {
-            pcVar1 = pcVar10 + -0x143ff1cd8 + (longlong)pcVar11;
-            cVar2 = *pcVar11;
-            pcVar11 = pcVar11 + 1;
-            if (lVar13 == 0) break;
+            pcVar1 = pcVar6 + -0x143ff1cd8 + (longlong)pcVar7;
+            cVar2 = *pcVar7;
+            pcVar7 = pcVar7 + 1;
+            if (lVar9 == 0) break;
             if (*pcVar1 != cVar2) {
               Com_PrintWarning(0xe,
                                "Ent num %d is a moving platform and is linked to a parent tag that is not null or tag_origin. This may jitter the player.\n"
                               );
               break;
             }
-            lVar13 = lVar13 + -1;
+            lVar9 = lVar9 + -1;
           } while (*pcVar1 != '\0');
         }
       }
-      if ((pcVar6->nextState).clientLinkInfo.parentId != 0) {
+      if ((cent_00->nextState).clientLinkInfo.parentId != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                            ,0x7c,ASSERT_TYPE_ASSERT,
@@ -241,20 +242,20 @@ CGMovingPlatformClient::InterpolateEntityOrigin
                            "%s\n\tEntity linked to parent that is not the root parent in MP, this is not allowed. %d\n"
                           );
       }
-      AnglesToAxis(&(pcVar6->pose).angles,(tmat33_t<vec3_t> *)local_140);
-      CG_GetPoseOrigin(&pcVar6->pose,(vec3_t *)(local_140 + 0x24));
+      AnglesToAxis(&(cent_00->pose).angles,(tmat33_t<vec3_t> *)local_140);
+      CG_GetPoseOrigin(&cent_00->pose,(vec3_t *)(local_140 + 0x24));
       MatrixInverseOrthogonal43((tmat43_t<vec3_t> *)local_140,&local_b0);
-      AnglesToAxis(&(param_2->pose).angles,(tmat33_t<vec3_t> *)local_110);
-      CG_GetPoseOrigin(&param_2->pose,(vec3_t *)(local_110 + 0x24));
+      AnglesToAxis(&(cent->pose).angles,(tmat33_t<vec3_t> *)local_110);
+      CG_GetPoseOrigin(&cent->pose,(vec3_t *)(local_110 + 0x24));
       CG_Entity_InterpolateAdvancedTrajectory
-                (LVar3,pcVar6,pDVar7,param_3,(vec3_t *)(local_e0 + 0x24),param_5);
-      AnglesToAxis(param_5,(tmat33_t<vec3_t> *)local_e0);
+                (localClientNum,cent_00,obj,time,(vec3_t *)(local_e0 + 0x24),outAngles);
+      AnglesToAxis(outAngles,(tmat33_t<vec3_t> *)local_e0);
       MatrixMultiply43((tmat43_t<vec3_t> *)local_110,&local_b0,(tmat43_t<vec3_t> *)local_140);
       MatrixMultiply43((tmat43_t<vec3_t> *)local_140,(tmat43_t<vec3_t> *)local_e0,&local_170);
-      AxisToAngles((tmat33_t<vec3_t> *)&local_170,param_5);
-      param_4->v[0] = (float)local_170._36_4_;
-      param_4->v[2] = (float)local_170._44_4_;
-      param_4->v[1] = (float)local_170._40_4_;
+      AxisToAngles((tmat33_t<vec3_t> *)&local_170,outAngles);
+      outOrigin->v[0] = (float)local_170._36_4_;
+      outOrigin->v[2] = (float)local_170._44_4_;
+      outOrigin->v[1] = (float)local_170._40_4_;
     }
   }
   else {
@@ -264,27 +265,27 @@ CGMovingPlatformClient::InterpolateEntityOrigin
                          ,0x95,ASSERT_TYPE_ASSERT,"(m_frameCache.moverId != ENTITYNUM_NONE)","%s");
     }
     CgTrajectory::CgTrajectory
-              ((CgTrajectory *)&local_170._s_1,LVar3,param_2,&(this->m_frameCache).prevState);
+              ((CgTrajectory *)&local_170._s_1,localClientNum,cent,&(this->m_frameCache).prevState);
     CgTrajectory::CgTrajectory
-              ((CgTrajectory *)local_140,LVar3,param_2,&(this->m_frameCache).nextState);
+              ((CgTrajectory *)local_140,localClientNum,cent,&(this->m_frameCache).nextState);
     BgTrajectory::EvaluatePosTrajectory
               ((BgTrajectory *)&local_170._s_1,(this->m_frameCache).prevServerTime,&local_190);
     BgTrajectory::EvaluatePosTrajectory
               ((BgTrajectory *)local_140,(this->m_frameCache).nextServerTime,&local_180);
-    param_4->v[0] = (local_180.v[0] - local_190.v[0]) * param_3 + local_190.v[0];
-    param_4->v[1] = (local_180.v[1] - local_190.v[1]) * param_3 + local_190.v[1];
-    param_4->v[2] = (local_180.v[2] - local_190.v[2]) * param_3 + local_190.v[2];
+    outOrigin->v[0] = (local_180.v[0] - local_190.v[0]) * time + local_190.v[0];
+    outOrigin->v[1] = (local_180.v[1] - local_190.v[1]) * time + local_190.v[1];
+    outOrigin->v[2] = (local_180.v[2] - local_190.v[2]) * time + local_190.v[2];
     BgTrajectory::EvaluateAngTrajectory
               ((BgTrajectory *)&local_170._s_1,(this->m_frameCache).prevServerTime,&local_190);
     BgTrajectory::EvaluateAngTrajectory
               ((BgTrajectory *)local_140,(this->m_frameCache).nextServerTime,&local_180);
-    uVar14 = local_180.v[0];
+    uVar10 = local_180.v[0];
     if (180.0 <= ABS(local_180.v[0] - local_190.v[0])) {
       if (local_190.v[0] <= local_180.v[0]) {
-        uVar14 = local_180.v[0] - 360.0;
+        uVar10 = local_180.v[0] - 360.0;
       }
       else {
-        uVar14 = local_180.v[0] + 360.0;
+        uVar10 = local_180.v[0] + 360.0;
       }
     }
     if (180.0 <= ABS(local_180.v[1] - local_190.v[1])) {
@@ -303,9 +304,9 @@ CGMovingPlatformClient::InterpolateEntityOrigin
         local_180.v[2] = local_180.v[2] + 360.0;
       }
     }
-    param_5->v[0] = ((float)uVar14 - local_190.v[0]) * param_3 + local_190.v[0];
-    param_5->v[1] = (local_180.v[1] - local_190.v[1]) * param_3 + local_190.v[1];
-    param_5->v[2] = (local_180.v[2] - local_190.v[2]) * param_3 + local_190.v[2];
+    outAngles->v[0] = ((float)uVar10 - local_190.v[0]) * time + local_190.v[0];
+    outAngles->v[1] = (local_180.v[1] - local_190.v[1]) * time + local_190.v[1];
+    outAngles->v[2] = (local_180.v[2] - local_190.v[2]) * time + local_190.v[2];
   }
   return;
 }
@@ -344,27 +345,28 @@ CGMovingPlatformClient::InterpolateEntityOrigin
 
 void __thiscall
 CGMovingPlatformClient::AdjustClientPositionForMover
-          (CGMovingPlatformClient *this,vec3_t *param_1,centity_t *param_2,int param_3,int param_4,
-          vec3_t *param_5,vec3_t *param_6,vec3_t *param_7,cg_t *param_8,pmove_t *param_9)
+          (CGMovingPlatformClient *this,vec3_t *in,centity_t *mover,int fromTime,int toTime,
+          vec3_t *out,vec3_t *outDeltaPlatformOrigin,vec3_t *outDeltaAngles,cg_t *cgameGlob,
+          pmove_t *pm)
 
 {
-  vec3_t *pvVar1;
-  uint uVar2;
-  uint uVar3;
-  playerState_s *ppVar4;
-  Bounds *pBVar5;
-  bool bVar6;
-  bool bVar7;
-  int iVar8;
-  int iVar9;
-  CG_PhysicsObject *pCVar10;
-  CgHandler *pCVar11;
-  longlong lVar12;
-  vec3_t *pvVar13;
+  vec3_t *angles;
+  uint instanceId;
+  uint uVar1;
+  playerState_s *ppVar2;
+  Bounds *pBVar3;
+  bool bVar4;
+  bool bVar5;
+  int iVar6;
+  int iVar7;
+  CG_PhysicsObject *pCVar8;
+  CgHandler *pCVar9;
+  longlong lVar10;
+  vec3_t *pvVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  float fVar17;
   undefined1 auStackY_288 [32];
   DObj *local_1e8;
   vec3_t local_1d0;
@@ -381,131 +383,131 @@ CGMovingPlatformClient::AdjustClientPositionForMover
   
   local_1b0 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_1b8 = param_8;
-  *(undefined8 *)param_7 = 0;
-  param_7->v[2] = 0.0;
-  *(undefined8 *)param_6 = 0;
-  param_6->v[2] = 0.0;
-  param_5->v[0] = param_1->v[0];
-  param_5->v[1] = param_1->v[1];
-  param_5->v[2] = param_1->v[2];
-  iVar9 = (this->m_frameCache).prevServerTime;
-  iVar8 = (this->m_frameCache).nextServerTime - iVar9;
-  if (iVar8 != 0) {
-    fVar16 = 1.0;
-    fVar15 = 1.0 / (float)iVar8;
-    local_1c0 = param_1;
-    fVar14 = I_fclamp((float)(param_3 - iVar9) * fVar15,-1.0,1.0);
-    fVar15 = I_fclamp((float)(param_4 - iVar9) * fVar15,-1.0,fVar16);
-    InterpolateEntityOrigin(this,param_8,param_2,fVar14,&local_178,&local_188);
-    InterpolateEntityOrigin(this,param_8,param_2,fVar15,&local_198,&local_1a8);
-    fVar14 = 0.001;
+  local_1b8 = cgameGlob;
+  *(undefined8 *)outDeltaAngles = 0;
+  outDeltaAngles->v[2] = 0.0;
+  *(undefined8 *)outDeltaPlatformOrigin = 0;
+  outDeltaPlatformOrigin->v[2] = 0.0;
+  out->v[0] = in->v[0];
+  out->v[1] = in->v[1];
+  out->v[2] = in->v[2];
+  iVar7 = (this->m_frameCache).prevServerTime;
+  iVar6 = (this->m_frameCache).nextServerTime - iVar7;
+  if (iVar6 != 0) {
+    fVar14 = 1.0;
+    fVar13 = 1.0 / (float)iVar6;
+    local_1c0 = in;
+    fVar12 = I_fclamp((float)(fromTime - iVar7) * fVar13,-1.0,1.0);
+    fVar13 = I_fclamp((float)(toTime - iVar7) * fVar13,-1.0,fVar14);
+    InterpolateEntityOrigin(this,cgameGlob,mover,fVar12,&local_178,&local_188);
+    InterpolateEntityOrigin(this,cgameGlob,mover,fVar13,&local_198,&local_1a8);
+    fVar12 = 0.001;
     if ((0.001 <= SQRT((local_198.v[1] - local_178.v[1]) * (local_198.v[1] - local_178.v[1]) +
                        (local_198.v[0] - local_178.v[0]) * (local_198.v[0] - local_178.v[0]) +
                        (local_198.v[2] - local_178.v[2]) * (local_198.v[2] - local_178.v[2]))) ||
        (0.001 <= SQRT((local_1a8.v[1] - local_188.v[1]) * (local_1a8.v[1] - local_188.v[1]) +
                       (local_1a8.v[0] - local_188.v[0]) * (local_1a8.v[0] - local_188.v[0]) +
                       (local_1a8.v[2] - local_188.v[2]) * (local_1a8.v[2] - local_188.v[2])))) {
-      pCVar10 = CG_PhysicsObject_Get
-                          ((int)(param_2->nextState).number,(LocalClientNum_t)this->_padding_);
-      if (pCVar10 == (CG_PhysicsObject *)0x0) {
+      pCVar8 = CG_PhysicsObject_Get
+                         ((int)(mover->nextState).number,(LocalClientNum_t)this->_padding_);
+      if (pCVar8 == (CG_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                            ,0xd2,ASSERT_TYPE_ASSERT,"(moverPhysObj)","%s");
       }
-      uVar2 = pCVar10->primaryBodies[(longlong)((int)this->_padding_ * 3) + -6];
+      instanceId = pCVar8->primaryBodies[(longlong)((int)this->_padding_ * 3) + -6];
       R_EndDelayedSceneModels(true);
-      CG_GetPoseOrigin(&param_2->pose,&local_1d0);
-      fVar15 = (param_2->pose).angles.v[0];
-      fVar16 = (param_2->pose).angles.v[1];
-      fVar17 = (param_2->pose).angles.v[2];
+      CG_GetPoseOrigin(&mover->pose,&local_1d0);
+      fVar13 = (mover->pose).angles.v[0];
+      fVar14 = (mover->pose).angles.v[1];
+      fVar15 = (mover->pose).angles.v[2];
       local_1e8 = (DObj *)0x0;
-      bVar7 = false;
-      if ((param_2->pose).isEntityPose != '\0') {
-        local_1e8 = Com_GetClientDObj((int)(param_2->nextState).number,
+      bVar5 = false;
+      if ((mover->pose).isEntityPose != '\0') {
+        local_1e8 = Com_GetClientDObj((int)(mover->nextState).number,
                                       (LocalClientNum_t)this->_padding_);
         if (local_1e8 != (DObj *)0x0) {
           DObjLock(local_1e8);
         }
-        (param_2->pose).isEntityPose = '\0';
-        bVar7 = true;
+        (mover->pose).isEntityPose = '\0';
+        bVar5 = true;
       }
-      ppVar4 = param_9->ps;
-      pBVar5 = param_9->bounds;
-      pCVar11 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
+      ppVar2 = pm->ps;
+      pBVar3 = pm->bounds;
+      pCVar9 = CgHandler::getHandler((LocalClientNum_t)this->_padding_);
       BGMovingPlatformPS::UpdateMoverUpAngles
-                (&ppVar4->movingPlatforms,param_9->ps,(BgHandler *)pCVar11,pBVar5);
-      CG_SetPoseOrigin(&param_2->pose,&local_198);
-      (param_2->pose).angles.v[0] = local_1a8.v[0];
-      (param_2->pose).angles.v[1] = local_1a8.v[1];
-      (param_2->pose).angles.v[2] = local_1a8.v[2];
-      AnglesToQuat(&(param_2->pose).angles,&local_168);
-      if (uVar2 != 0xffffffff) {
+                (&ppVar2->movingPlatforms,pm->ps,(BgHandler *)pCVar9,pBVar3);
+      CG_SetPoseOrigin(&mover->pose,&local_198);
+      (mover->pose).angles.v[0] = local_1a8.v[0];
+      (mover->pose).angles.v[1] = local_1a8.v[1];
+      (mover->pose).angles.v[2] = local_1a8.v[2];
+      AnglesToQuat(&(mover->pose).angles,&local_168);
+      if (instanceId != 0xffffffff) {
         Physics_WarpInstanceTo
-                  ((int)this->_padding_ * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,uVar2,&local_198,
+                  ((int)this->_padding_ * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,instanceId,&local_198,
                    &local_168,true);
       }
-      bVar6 = BGMovingPlatforms::IsMoverOptimized(&param_2->nextState);
-      uVar3 = param_9->tracemask;
-      pBVar5 = param_9->bounds;
-      lVar12 = this->_padding_;
-      pCVar11 = CgHandler::getHandler(param_9->localClientNum);
-      pvVar13 = local_1c0;
+      bVar4 = BGMovingPlatforms::IsMoverOptimized(&mover->nextState);
+      uVar1 = pm->tracemask;
+      pBVar3 = pm->bounds;
+      lVar10 = this->_padding_;
+      pCVar9 = CgHandler::getHandler(pm->localClientNum);
+      pvVar11 = local_1c0;
       BGMovingPlatformSolver::BGMovingPlatformSolver
-                (&local_158,param_9->ps,param_9->movingPlatforms,&local_198,&local_1a8,&local_178,
-                 &local_188,local_1c0,(int)(param_2->nextState).number,
-                 (param_2->nextState).index.brushModel,(BgHandler *)pCVar11,(LocalClientNum_t)lVar12
-                 ,pBVar5,(float)(param_4 - param_3) * fVar14,uVar3 & 0xfdffffff,(uint)bVar6);
-      iVar9 = BGMovingPlatformSolver::SolveSystem(&local_158);
-      CG_SetPoseOrigin(&param_2->pose,&local_1d0);
-      if (bVar7) {
+                (&local_158,pm->ps,pm->movingPlatforms,&local_198,&local_1a8,&local_178,&local_188,
+                 local_1c0,(int)(mover->nextState).number,(mover->nextState).index.brushModel,
+                 (BgHandler *)pCVar9,(LocalClientNum_t)lVar10,pBVar3,
+                 (float)(toTime - fromTime) * fVar12,uVar1 & 0xfdffffff,(uint)bVar4);
+      iVar7 = BGMovingPlatformSolver::SolveSystem(&local_158);
+      CG_SetPoseOrigin(&mover->pose,&local_1d0);
+      if (bVar5) {
         if (local_1e8 != (DObj *)0x0) {
           DObjUnlock(local_1e8);
         }
-        (param_2->pose).isEntityPose = '\x01';
+        (mover->pose).isEntityPose = '\x01';
       }
-      pvVar1 = &(param_2->pose).angles;
-      pvVar1->v[0] = fVar15;
-      (param_2->pose).angles.v[1] = fVar16;
-      (param_2->pose).angles.v[2] = fVar17;
-      AnglesToQuat(pvVar1,&local_168);
-      if (uVar2 != 0xffffffff) {
+      angles = &(mover->pose).angles;
+      angles->v[0] = fVar13;
+      (mover->pose).angles.v[1] = fVar14;
+      (mover->pose).angles.v[2] = fVar15;
+      AnglesToQuat(angles,&local_168);
+      if (instanceId != 0xffffffff) {
         Physics_WarpInstanceTo
-                  ((int)this->_padding_ * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,uVar2,&local_1d0,
+                  ((int)this->_padding_ * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,instanceId,&local_1d0,
                    &local_168,true);
       }
-      if (iVar9 == 0) {
+      if (iVar7 == 0) {
         (**(code **)(this->_padding_ + 0x10))
-                  (this,(int)(param_2->nextState).number,local_158.m_failedTraceHitId);
-        param_5->v[0] = pvVar13->v[0];
-        param_5->v[1] = pvVar13->v[1];
-        param_5->v[2] = pvVar13->v[2];
-        *(undefined8 *)param_7 = 0;
-        param_7->v[2] = 0.0;
-        *(undefined8 *)param_6 = 0;
-        param_6->v[2] = 0.0;
+                  (this,(int)(mover->nextState).number,local_158.m_failedTraceHitId);
+        out->v[0] = pvVar11->v[0];
+        out->v[1] = pvVar11->v[1];
+        out->v[2] = pvVar11->v[2];
+        *(undefined8 *)outDeltaAngles = 0;
+        outDeltaAngles->v[2] = 0.0;
+        *(undefined8 *)outDeltaPlatformOrigin = 0;
+        outDeltaPlatformOrigin->v[2] = 0.0;
       }
       else {
-        BGMovingPlatformSolver::GetTransformedOrigin(&local_158,param_5);
-        bVar7 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+        BGMovingPlatformSolver::GetTransformedOrigin(&local_158,out);
+        bVar5 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
                 ::TestFlagInternal(&(local_1b8->predictedPlayerState).otherFlags,ACTIVE,0xd);
-        if (bVar7) {
-          *(undefined8 *)param_7 = 0;
-          param_7->v[2] = 0.0;
+        if (bVar5) {
+          *(undefined8 *)outDeltaAngles = 0;
+          outDeltaAngles->v[2] = 0.0;
         }
         else {
-          param_7->v[0] = local_1a8.v[0] - local_188.v[0];
-          param_7->v[1] = local_1a8.v[1] - local_188.v[1];
-          param_7->v[2] = local_1a8.v[2] - local_188.v[2];
+          outDeltaAngles->v[0] = local_1a8.v[0] - local_188.v[0];
+          outDeltaAngles->v[1] = local_1a8.v[1] - local_188.v[1];
+          outDeltaAngles->v[2] = local_1a8.v[2] - local_188.v[2];
         }
-        param_6->v[0] = local_198.v[0] - local_178.v[0];
-        param_6->v[1] = local_198.v[1] - local_178.v[1];
-        param_6->v[2] = local_198.v[2] - local_178.v[2];
+        outDeltaPlatformOrigin->v[0] = local_198.v[0] - local_178.v[0];
+        outDeltaPlatformOrigin->v[1] = local_198.v[1] - local_178.v[1];
+        outDeltaPlatformOrigin->v[2] = local_198.v[2] - local_178.v[2];
       }
-      pvVar13 = &local_1d0;
-      for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-        *(undefined1 *)pvVar13 = 0;
-        pvVar13 = (vec3_t *)((longlong)pvVar13 + 1);
+      pvVar11 = &local_1d0;
+      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)pvVar11 + 1);
       }
     }
   }
@@ -520,14 +522,14 @@ CGMovingPlatformClient::AdjustClientPositionForMover
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CGMovingPlatforms::IsMoverMoving(centity_t *param_1)
+int __cdecl CGMovingPlatforms::IsMoverMoving(centity_t *cent)
 
 {
   int iVar1;
   
-  if ((param_1->flags & 1) != 0) {
-    iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)(param_1->nextState).eType);
-    if ((iVar1 != 0) && ((param_1->flags & 0x1000U) != 0)) {
+  if ((cent->flags & 1) != 0) {
+    iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)(cent->nextState).eType);
+    if ((iVar1 != 0) && ((cent->flags & 0x1000U) != 0)) {
       return 1;
     }
   }
@@ -569,60 +571,61 @@ int __cdecl CGMovingPlatforms::IsMoverMoving(centity_t *param_1)
 
 void __thiscall
 CGMovingPlatformClient::AdjustPositionForMover
-          (CGMovingPlatformClient *this,LocalClientNum_t param_1,vec3_t *param_2,int param_3,
-          int param_4,vec3_t *param_5,vec3_t *param_6,vec3_t *param_7,pmove_t *param_8)
+          (CGMovingPlatformClient *this,LocalClientNum_t localClientNum,vec3_t *in,int fromTime,
+          int toTime,vec3_t *out,vec3_t *outDeltaPlatformOrigin,vec3_t *outDeltaAngles,pmove_t *pm)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  int iVar3;
-  centity_t *pcVar4;
-  cg_t *pcVar5;
+  uint entityIndex;
+  dvar_t *pdVar1;
+  int iVar2;
+  centity_t *mover;
+  cg_t *cgameGlob;
   undefined1 auStackY_c8 [32];
   vec3_t local_70;
   vec3_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  *(undefined8 *)param_6 = 0;
-  param_6->v[2] = 0.0;
-  *(undefined8 *)param_7 = 0;
-  param_7->v[2] = 0.0;
-  pdVar2 = DCONST_DVARBOOL_usePmoveMoverSystem;
+  *(undefined8 *)outDeltaPlatformOrigin = 0;
+  outDeltaPlatformOrigin->v[2] = 0.0;
+  *(undefined8 *)outDeltaAngles = 0;
+  outDeltaAngles->v[2] = 0.0;
+  pdVar1 = DCONST_DVARBOOL_usePmoveMoverSystem;
   if (DCONST_DVARBOOL_usePmoveMoverSystem == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_usePmoveMoverSystem);
-  if ((((pdVar2->current).enabled == false) &&
-      (uVar1 = (this->m_frameCache).moverId, 0 < (int)uVar1)) && (uVar1 < 0x7fe)) {
-    pcVar4 = CG_GetEntity(param_1,uVar1);
-    iVar3 = BGMovingPlatforms::IsPlatformType((int)(short)(pcVar4->nextState).eType);
-    if (iVar3 != 0) {
-      if (param_8 == (pmove_t *)0x0) {
+  if ((((pdVar1->current).enabled == false) &&
+      (entityIndex = (this->m_frameCache).moverId, 0 < (int)entityIndex)) && (entityIndex < 0x7fe))
+  {
+    mover = CG_GetEntity(localClientNum,entityIndex);
+    iVar2 = BGMovingPlatforms::IsPlatformType((int)(short)(mover->nextState).eType);
+    if (iVar2 != 0) {
+      if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                            ,0x16a,ASSERT_TYPE_ASSERT,"(pm)","%s");
       }
-      iVar3 = param_8->ps->pm_type;
-      if (((iVar3 != 1) && (iVar3 != 8)) && (((param_8->ps->linkFlags).m_flags[0] >> 2 & 1) == 0)) {
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
+      iVar2 = pm->ps->pm_type;
+      if (((iVar2 != 1) && (iVar2 != 8)) && (((pm->ps->linkFlags).m_flags[0] >> 2 & 1) == 0)) {
+        cgameGlob = CG_GetLocalClientGlobals(localClientNum);
         AdjustClientPositionForMover
-                  (this,param_2,pcVar4,param_3,param_4,param_5,&local_60,&local_70,pcVar5,param_8);
-        param_7->v[0] = local_70.v[0];
-        param_7->v[1] = local_70.v[1];
-        param_7->v[2] = local_70.v[2];
-        param_6->v[0] = local_60.v[0];
-        param_6->v[2] = local_60.v[2];
-        param_6->v[1] = local_60.v[1];
+                  (this,in,mover,fromTime,toTime,out,&local_60,&local_70,cgameGlob,pm);
+        outDeltaAngles->v[0] = local_70.v[0];
+        outDeltaAngles->v[1] = local_70.v[1];
+        outDeltaAngles->v[2] = local_70.v[2];
+        outDeltaPlatformOrigin->v[0] = local_60.v[0];
+        outDeltaPlatformOrigin->v[2] = local_60.v[2];
+        outDeltaPlatformOrigin->v[1] = local_60.v[1];
         return;
       }
     }
   }
-  param_5->v[0] = param_2->v[0];
-  param_5->v[1] = param_2->v[1];
-  param_5->v[2] = param_2->v[2];
+  out->v[0] = in->v[0];
+  out->v[1] = in->v[1];
+  out->v[2] = in->v[2];
   return;
 }
 
@@ -655,7 +658,8 @@ CGMovingPlatformClient::AdjustPositionForMover
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CGMovingPlatformClient::UpdateFrameCache(CGMovingPlatformClient *this,LocalClientNum_t param_1)
+CGMovingPlatformClient::UpdateFrameCache
+          (CGMovingPlatformClient *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -669,9 +673,9 @@ CGMovingPlatformClient::UpdateFrameCache(CGMovingPlatformClient *this,LocalClien
   int iVar9;
   cg_t *pcVar10;
   centity_t *pcVar11;
-  CgHandler *pCVar12;
+  CgHandler *handler;
   
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar10->nextSnap != (snapshot_t *)0x0) {
     (this->m_frameCache).moverId = 0x7ff;
     bVar5 = false;
@@ -683,7 +687,7 @@ CGMovingPlatformClient::UpdateFrameCache(CGMovingPlatformClient *this,LocalClien
         (this->m_frameCache).moverId = 0x7ff;
         iVar9 = *(int *)((longlong)&(pcVar10->movingPlatforms)._padding_ + 4);
         if (iVar9 != 0x7ff) {
-          pcVar11 = CG_GetEntity(param_1,iVar9);
+          pcVar11 = CG_GetEntity(localClientNum,iVar9);
           iVar9 = BGMovingPlatforms::IsPlatformType((int)(short)(pcVar11->nextState).eType);
           if (iVar9 != 0) {
             (this->m_frameCache).moverId = (int)(pcVar11->nextState).number;
@@ -701,8 +705,9 @@ CGMovingPlatformClient::UpdateFrameCache(CGMovingPlatformClient *this,LocalClien
       bVar5 = false;
     }
     if ((this->m_frameCache).moverId != 0x7ff) {
-      pcVar11 = CG_GetEntity(param_1,(pcVar10->predictedPlayerState).movingPlatforms.
-                                     m_movingPlatformEntity);
+      pcVar11 = CG_GetEntity(localClientNum,
+                             (pcVar10->predictedPlayerState).movingPlatforms.m_movingPlatformEntity)
+      ;
       tVar6 = (pcVar11->prevState).pos.trType;
       uVar7 = *(undefined3 *)&(pcVar11->prevState).pos.field_0x1;
       iVar9 = (pcVar11->prevState).pos.trTime;
@@ -775,10 +780,10 @@ CGMovingPlatformClient::UpdateFrameCache(CGMovingPlatformClient *this,LocalClien
       if (bVar5) {
         iVar9 = (this->m_frameCache).moverId;
         iVar1 = (pcVar10->predictedPlayerState).movingPlatforms.m_movingPlatformEntity;
-        pCVar12 = CgHandler::getHandler(param_1);
+        handler = CgHandler::getHandler(localClientNum);
         BGMovingPlatformPS::SetMoverEntityID
                   (&(pcVar10->predictedPlayerState).movingPlatforms,&pcVar10->predictedPlayerState,
-                   (BgHandler *)pCVar12,iVar1,iVar9,true,true);
+                   (BgHandler *)handler,iVar1,iVar9,true,true);
         (this->m_frameCache).fromTime = pcVar10->snap->serverTime;
       }
     }
@@ -792,12 +797,12 @@ CGMovingPlatformClient::UpdateFrameCache(CGMovingPlatformClient *this,LocalClien
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-CGMovingPlatformClient::GetPlatformAngularVelocity(CGMovingPlatformClient *this,vec3_t *param_1)
+CGMovingPlatformClient::GetPlatformAngularVelocity(CGMovingPlatformClient *this,vec3_t *outVelocity)
 
 {
-  param_1->v[0] = (this->m_platformAngleVelocity).v[0];
-  param_1->v[1] = (this->m_platformAngleVelocity).v[1];
-  param_1->v[2] = (this->m_platformAngleVelocity).v[2];
+  outVelocity->v[0] = (this->m_platformAngleVelocity).v[0];
+  outVelocity->v[1] = (this->m_platformAngleVelocity).v[1];
+  outVelocity->v[2] = (this->m_platformAngleVelocity).v[2];
   return;
 }
 
@@ -837,8 +842,8 @@ CGMovingPlatformClient::GetPlatformAngularVelocity(CGMovingPlatformClient *this,
 
 void __thiscall
 CGMovingPlatformClient::UpdatePredictedClient
-          (CGMovingPlatformClient *this,LocalClientNum_t param_1,pmove_t *param_2,
-          tmat43_t<vec3_t> *param_3,vec3_t *param_4)
+          (CGMovingPlatformClient *this,LocalClientNum_t localClientNum,pmove_t *pm,
+          tmat43_t<vec3_t> *outMoverTransform,vec3_t *outLocalOrigin)
 
 {
   int iVar1;
@@ -849,11 +854,11 @@ CGMovingPlatformClient::UpdatePredictedClient
   int iVar6;
   uint uVar7;
   cg_t *pcVar8;
-  centity_t *pcVar9;
-  longlong lVar10;
-  vec3_t *pvVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  centity_t *pose;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  float fVar11;
+  undefined1 auVar12 [16];
   undefined1 auStackY_148 [32];
   vec3_t local_f0;
   undefined8 local_e0;
@@ -873,18 +878,18 @@ CGMovingPlatformClient::UpdatePredictedClient
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_usePmoveMoverSystem);
   if ((pdVar3->current).enabled == false) {
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    pvVar11 = &(pcVar8->predictedPlayerState).origin;
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    pvVar10 = &(pcVar8->predictedPlayerState).origin;
     AdjustPositionForMover
-              (this,param_1,pvVar11,(this->m_frameCache).fromTime,pcVar8->time,pvVar11,&local_b8,
-               &local_c8,param_2);
+              (this,localClientNum,pvVar10,(this->m_frameCache).fromTime,pcVar8->time,pvVar10,
+               &local_b8,&local_c8,pm);
     *(undefined8 *)&this->m_platformAngleVelocity = 0;
     (this->m_platformAngleVelocity).v[2] = 0.0;
     iVar1 = (this->m_frameCache).fromTime;
     iVar6 = (this->m_frameCache).moverId;
     iVar5 = BGMovingPlatforms::IsMovingPlatform(iVar6);
     if (iVar5 != 0) {
-      pcVar9 = CG_GetEntity(param_1,iVar6);
+      pose = CG_GetEntity(localClientNum,iVar6);
       if (CGMovingPlatforms::ms_instance == (CGMovingPlatforms *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.h"
@@ -893,42 +898,42 @@ CGMovingPlatformClient::UpdatePredictedClient
       iVar6 = (**(code **)((longlong)*CGMovingPlatforms::ms_instance + 8))();
       BGMovingPlatformClient::UpdatePlayerAngles
                 ((BGMovingPlatformClient *)this,&pcVar8->predictedPlayerState,&local_c8,
-                 &(pcVar9->pose).angles,&local_d8,iVar6);
+                 &(pose->pose).angles,&local_d8,iVar6);
       uVar7 = pcVar8->time - iVar1;
       if (uVar7 != 0) {
-        auVar13._0_12_ = ZEXT812(0);
-        auVar13._12_4_ = 0;
-        auVar2 = vroundss_avx(auVar13,ZEXT416((uint)(local_d8.v[0] * 0.0027777778 + 0.5)),1);
+        auVar12._0_12_ = ZEXT812(0);
+        auVar12._12_4_ = 0;
+        auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(local_d8.v[0] * 0.0027777778 + 0.5)),1);
         local_d8.v[0] = (local_d8.v[0] * 0.0027777778 - auVar2._0_4_) * 360.0;
-        auVar2 = vroundss_avx(auVar13,ZEXT416((uint)(local_d8.v[1] * 0.0027777778 + 0.5)),1);
+        auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(local_d8.v[1] * 0.0027777778 + 0.5)),1);
         local_d8.v[1] = (local_d8.v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
         auVar2 = vcvtdq2ps_avx(ZEXT416(uVar7));
-        fVar12 = 1000.0 / auVar2._0_4_;
-        (this->m_platformAngleVelocity).v[0] = local_d8.v[0] * fVar12;
-        (this->m_platformAngleVelocity).v[1] = local_d8.v[1] * fVar12;
-        (this->m_platformAngleVelocity).v[2] = fVar12 * local_d8.v[2];
+        fVar11 = 1000.0 / auVar2._0_4_;
+        (this->m_platformAngleVelocity).v[0] = local_d8.v[0] * fVar11;
+        (this->m_platformAngleVelocity).v[1] = local_d8.v[1] * fVar11;
+        (this->m_platformAngleVelocity).v[2] = fVar11 * local_d8.v[2];
       }
       BGMovingPlatforms::UpdateDirection
-                (&(pcVar8->predictedPlayerState).velocity,&(pcVar9->pose).angles,&local_c8);
-      CG_GetPoseOrigin(&pcVar9->pose,&local_f0);
-      AnglesToAxis(&(pcVar9->pose).angles,(tmat33_t<vec3_t> *)param_3);
-      param_3->m[3].v[0] = local_f0.v[0];
-      (param_3->_s_1).row3.v[1] = local_f0.v[1];
-      (param_3->_s_1).row3.v[2] = local_f0.v[2];
+                (&(pcVar8->predictedPlayerState).velocity,&(pose->pose).angles,&local_c8);
+      CG_GetPoseOrigin(&pose->pose,&local_f0);
+      AnglesToAxis(&(pose->pose).angles,(tmat33_t<vec3_t> *)outMoverTransform);
+      outMoverTransform->m[3].v[0] = local_f0.v[0];
+      (outMoverTransform->_s_1).row3.v[1] = local_f0.v[1];
+      (outMoverTransform->_s_1).row3.v[2] = local_f0.v[2];
       bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
               TestFlagInternal(&(pcVar8->predictedPlayerState).pm_flags,ACTIVE,5);
       if (bVar4) {
         BGMovingPlatforms::UpdatePoint
                   (&(pcVar8->predictedPlayerState).mantleState.startPosition,&local_f0,
-                   &(pcVar9->pose).angles,&local_c8,&local_b8);
+                   &(pose->pose).angles,&local_c8,&local_b8);
       }
-      MatrixInverseOrthogonal43(param_3,&local_a8);
-      MatrixTransformVector43(&param_2->ps->origin,&local_a8,param_4);
-      CGMovingPlatformAimAssist::UpdateDeltas(param_1);
-      pvVar11 = &local_f0;
-      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-        *(undefined1 *)pvVar11 = 0;
-        pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
+      MatrixInverseOrthogonal43(outMoverTransform,&local_a8);
+      MatrixTransformVector43(&pm->ps->origin,&local_a8,outLocalOrigin);
+      CGMovingPlatformAimAssist::UpdateDeltas(localClientNum);
+      pvVar10 = &local_f0;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pvVar10 = 0;
+        pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
       }
     }
   }
@@ -972,55 +977,55 @@ CGMovingPlatformClient::UpdatePredictedClient
 
 int __thiscall
 CGMovingPlatformClient::GetCharacterEntityInfo
-          (CGMovingPlatformClient *this,int param_1,CharacterInfo *param_2)
+          (CGMovingPlatformClient *this,int entId,CharacterInfo *outInfo)
 
 {
   entityType_s eVar1;
-  uint uVar2;
-  bool bVar3;
-  char cVar4;
-  centity_t *pcVar5;
-  CgStatic *pCVar6;
+  uint characterIndex;
+  bool bVar2;
+  char cVar3;
+  centity_t *pose;
+  CgStatic *pCVar4;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar7;
-  Bounds *pBVar8;
+  characterInfo_t *pcVar5;
+  Bounds *pBVar6;
   
-  if (param_2 == (CharacterInfo *)0x0) {
+  if (outInfo == (CharacterInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x20d,ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
-  pcVar5 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
-  if ((pcVar5->flags & 1) != 0) {
-    if (&pcVar5->nextState == (entityState_t *)0x0) {
+  pose = CG_GetEntity((LocalClientNum_t)this->_padding_,entId);
+  if ((pose->flags & 1) != 0) {
+    if (&pose->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    eVar1 = (pcVar5->nextState).eType;
+    eVar1 = (pose->nextState).eType;
     if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
-      bVar3 = BG_IsPlayerOrAgentEntity(&pcVar5->nextState);
-      if (bVar3) {
-        pCVar6 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
-        if (pCVar6 == (CgStatic *)0x0) {
+      bVar2 = BG_IsPlayerOrAgentEntity(&pose->nextState);
+      if (bVar2) {
+        pCVar4 = CgStatic::GetLocalClientStatics((LocalClientNum_t)this->_padding_);
+        if (pCVar4 == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                              ,0x21a,ASSERT_TYPE_ASSERT,"(cgameStatic)","%s");
         }
-        uVar2 = (pcVar5->nextState).clientNum;
-        this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar6->m_localClientNum);
+        characterIndex = (pose->nextState).clientNum;
+        this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar4->m_localClientNum);
         if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar4 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-        if (cVar4 == '\0') {
-          pcVar7 = CgGlobalsSP::GetCharacterInfo(this_00,uVar2);
+        cVar3 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+        if (cVar3 == '\0') {
+          pcVar5 = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
         }
         else {
           if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar2) {
+              characterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0x13,ASSERT_TYPE_ASSERT,
@@ -1029,26 +1034,26 @@ CGMovingPlatformClient::GetCharacterEntityInfo
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar7 = (characterInfo_t *)
-                   ((longlong)(int)uVar2 * 0x39c8 +
+          pcVar5 = (characterInfo_t *)
+                   ((longlong)(int)characterIndex * 0x39c8 +
                    *(longlong *)
                     (this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
         }
-        if (pcVar7 == (characterInfo_t *)0x0) {
+        if (pcVar5 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                              ,0x21c,ASSERT_TYPE_ASSERT,"(ci)","%s");
         }
-        pBVar8 = BG_Suit_GetBounds(pcVar7->suitIndex,PM_EFF_STANCE_DEFAULT);
+        pBVar6 = BG_Suit_GetBounds(pcVar5->suitIndex,PM_EFF_STANCE_DEFAULT);
       }
       else {
-        pBVar8 = &playerBox;
+        pBVar6 = &playerBox;
       }
-      param_2->bound = pBVar8;
-      (param_2->angles).v[0] = (pcVar5->pose).angles.v[0];
-      (param_2->angles).v[1] = (pcVar5->pose).angles.v[1];
-      (param_2->angles).v[2] = (pcVar5->pose).angles.v[2];
-      CG_GetPoseOrigin(&pcVar5->pose,&param_2->origin);
+      outInfo->bound = pBVar6;
+      (outInfo->angles).v[0] = (pose->pose).angles.v[0];
+      (outInfo->angles).v[1] = (pose->pose).angles.v[1];
+      (outInfo->angles).v[2] = (pose->pose).angles.v[2];
+      CG_GetPoseOrigin(&pose->pose,&outInfo->origin);
       return 1;
     }
   }
@@ -1066,26 +1071,26 @@ CGMovingPlatformClient::GetCharacterEntityInfo
 
 int __thiscall
 CGMovingPlatformClient::GetMoverEntityInfo
-          (CGMovingPlatformClient *this,int param_1,MoverInfo *param_2)
+          (CGMovingPlatformClient *this,int entId,MoverInfo *outInfo)
 
 {
-  centity_t *pcVar1;
+  centity_t *pose;
   
-  if (param_2 == (MoverInfo *)0x0) {
+  if (outInfo == (MoverInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x231,ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
-  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
-  if ((pcVar1->flags & 1) == 0) {
+  pose = CG_GetEntity((LocalClientNum_t)this->_padding_,entId);
+  if ((pose->flags & 1) == 0) {
     return 0;
   }
-  (param_2->angles).v[0] = (pcVar1->pose).angles.v[0];
-  (param_2->angles).v[1] = (pcVar1->pose).angles.v[1];
-  (param_2->angles).v[2] = (pcVar1->pose).angles.v[2];
-  CG_GetPoseOrigin(&pcVar1->pose,&param_2->origin);
-  param_2->brushId = (int)(pcVar1->nextState).index;
-  param_2->entNum = (int)(pcVar1->nextState).number;
+  (outInfo->angles).v[0] = (pose->pose).angles.v[0];
+  (outInfo->angles).v[1] = (pose->pose).angles.v[1];
+  (outInfo->angles).v[2] = (pose->pose).angles.v[2];
+  CG_GetPoseOrigin(&pose->pose,&outInfo->origin);
+  outInfo->brushId = (int)(pose->nextState).index;
+  outInfo->entNum = (int)(pose->nextState).number;
   return 1;
 }
 
@@ -1120,7 +1125,7 @@ CGMovingPlatformClient::GetMoverEntityInfo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-CGMovingPlatformClient::IsMovingPlatformMoving(CGMovingPlatformClient *this,int param_1)
+CGMovingPlatformClient::IsMovingPlatformMoving(CGMovingPlatformClient *this,int entityNum)
 
 {
   bool bVar1;
@@ -1136,7 +1141,7 @@ CGMovingPlatformClient::IsMovingPlatformMoving(CGMovingPlatformClient *this,int 
   local_a8.boneInfo.boneList.m_usedSize = 0;
   local_a8.boneInfo.boneList.m_maxSize = 0;
   bVar1 = BgAntiLag::GetEntityInfoAtTime
-                    ((BgAntiLag *)this_00,(pcVar2->predictedPlayerState).clientNum,param_1,8,
+                    ((BgAntiLag *)this_00,(pcVar2->predictedPlayerState).clientNum,entityNum,8,
                      (pcVar2->predictedPlayerState).serverTime,&local_a8);
   if ((bVar1) &&
      ((((local_a8.velocity.v[0] != 0.0 || (local_a8.velocity.v[1] != 0.0)) ||
@@ -1166,15 +1171,15 @@ CGMovingPlatformClient::IsMovingPlatformMoving(CGMovingPlatformClient *this,int 
 
 void __cdecl
 CGMovingPlatformClient::GetMoverInfoFromClientEntity
-          (LocalClientNum_t param_1,centity_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,centity_t *cent,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
-  entityState_t *peVar1;
-  entityType_s eVar2;
-  int iVar3;
-  centity_t *pcVar4;
-  longlong lVar5;
-  vec3_t *pvVar6;
+  entityState_t *es;
+  entityType_s eVar1;
+  int iVar2;
+  centity_t *pose;
+  longlong lVar3;
+  vec3_t *pvVar4;
   undefined1 auStackY_138 [32];
   vec3_t local_d8;
   vec3_t local_c8;
@@ -1184,25 +1189,25 @@ CGMovingPlatformClient::GetMoverInfoFromClientEntity
   
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x25e,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  peVar1 = &param_2->nextState;
-  if (peVar1 == (entityState_t *)0x0) {
+  es = &cent->nextState;
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (((param_2->nextState).eType - ET_PLAYER & 0xffef) != 0) {
-    if (peVar1 == (entityState_t *)0x0) {
+  if (((cent->nextState).eType - ET_PLAYER & 0xffef) != 0) {
+    if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7bf,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    eVar2 = (param_2->nextState).eType;
-    if ((ET_ACTOR_CORPSE < eVar2) || ((0x240004U >> (eVar2 & 0x1f) & 1) == 0)) {
+    eVar1 = (cent->nextState).eType;
+    if ((ET_ACTOR_CORPSE < eVar1) || ((0x240004U >> (eVar1 & 0x1f) & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                          ,0x25f,ASSERT_TYPE_ASSERT,
@@ -1210,50 +1215,50 @@ CGMovingPlatformClient::GetMoverInfoFromClientEntity
                          ,"%s");
     }
   }
-  iVar3 = BGMovingPlatforms::IsEntityOnMovingPlatform(peVar1);
-  if (iVar3 != 0) {
-    CG_GetPoseOrigin(&param_2->pose,&local_d8);
+  iVar2 = BGMovingPlatforms::IsEntityOnMovingPlatform(es);
+  if (iVar2 != 0) {
+    CG_GetPoseOrigin(&cent->pose,&local_d8);
     local_c8.v[0] = local_d8.v[0];
     local_c8.v[1] = local_d8.v[1];
     local_c8.v[2] = local_d8.v[2] - 200.0;
     local_d8.v[2] = local_d8.v[2] + 10.0;
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_a8,&local_d8,&local_c8,
-               &bounds_origin,(int)peVar1->number,0,0x10001,0,(uchar *)0x0,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_a8,&local_d8,&local_c8,
+               &bounds_origin,(int)es->number,0,0x10001,0,(uchar *)0x0,All);
     if (((local_a8.fraction < 1.0) && (local_a8.hitType == TRACE_HITTYPE_ENTITY)) &&
        (local_a8.hitId < 0x7fe)) {
-      pcVar4 = CG_GetEntity(param_1,local_a8.hitId);
-      CG_GetPoseOrigin(&pcVar4->pose,param_3);
-      param_4->v[0] = (pcVar4->pose).angles.v[0];
-      param_4->v[1] = (pcVar4->pose).angles.v[1];
-      param_4->v[2] = (pcVar4->pose).angles.v[2];
-      pvVar6 = &local_c8;
-      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *(undefined1 *)pvVar6 = 0;
-        pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+      pose = CG_GetEntity(localClientNum,local_a8.hitId);
+      CG_GetPoseOrigin(&pose->pose,outOrigin);
+      outAngles->v[0] = (pose->pose).angles.v[0];
+      outAngles->v[1] = (pose->pose).angles.v[1];
+      outAngles->v[2] = (pose->pose).angles.v[2];
+      pvVar4 = &local_c8;
+      for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+        *(undefined1 *)pvVar4 = 0;
+        pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
       }
-      pvVar6 = &local_d8;
-      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *(undefined1 *)pvVar6 = 0;
-        pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+      pvVar4 = &local_d8;
+      for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+        *(undefined1 *)pvVar4 = 0;
+        pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
       }
       return;
     }
-    pvVar6 = &local_c8;
-    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *(undefined1 *)pvVar6 = 0;
-      pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+    pvVar4 = &local_c8;
+    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+      *(undefined1 *)pvVar4 = 0;
+      pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
     }
-    pvVar6 = &local_d8;
-    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-      *(undefined1 *)pvVar6 = 0;
-      pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
+    pvVar4 = &local_d8;
+    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
+      *(undefined1 *)pvVar4 = 0;
+      pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
     }
   }
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  *(undefined8 *)param_4 = 0;
-  param_4->v[2] = 0.0;
+  *(undefined8 *)outOrigin = 0;
+  outOrigin->v[2] = 0.0;
+  *(undefined8 *)outAngles = 0;
+  outAngles->v[2] = 0.0;
   return;
 }
 
@@ -1270,13 +1275,13 @@ CGMovingPlatformClient::GetMoverInfoFromClientEntity
 
 void __cdecl
 CGMovingPlatforms::ProcessDynamicBoltPosition
-          (entityState_t *param_1,LocalClientNum_t param_2,vec3_t *param_3,vec3_t *param_4)
+          (entityState_t *es,LocalClientNum_t localClientNum,vec3_t *origin,vec3_t *outOrigin)
 
 {
   float fVar1;
-  centity_t *pcVar2;
-  longlong lVar3;
-  vec3_t *pvVar4;
+  centity_t *pose;
+  longlong lVar2;
+  vec3_t *pvVar3;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   undefined8 local_68;
@@ -1285,38 +1290,38 @@ CGMovingPlatforms::ProcessDynamicBoltPosition
   
   local_68 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_3 == param_4) {
+  if (origin == outOrigin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x281,ASSERT_TYPE_ASSERT,"(&origin != &outOrigin)","%s");
   }
-  if ((*(byte *)((longlong)&(param_1->lerp).u + 0x10) & 1) == 0) {
-    param_4->v[0] = param_3->v[0];
-    param_4->v[1] = param_3->v[1];
-    fVar1 = param_3->v[2];
+  if ((*(byte *)((longlong)&(es->lerp).u + 0x10) & 1) == 0) {
+    outOrigin->v[0] = origin->v[0];
+    outOrigin->v[1] = origin->v[1];
+    fVar1 = origin->v[2];
   }
   else {
-    pcVar2 = CG_GetEntity(param_2,(int)param_1->otherEntityNum);
-    if ((pcVar2->flags & 1) != 0) {
-      AnglesToAxis(&(pcVar2->pose).angles,&local_60);
-      if (param_3 != param_4) {
-        param_4->v[0] =
-             (float)local_60._12_4_ * param_3->v[1] + (float)local_60._0_4_ * param_3->v[0] +
-             (float)local_60._24_4_ * param_3->v[2];
-        param_4->v[1] =
-             (float)local_60._16_4_ * param_3->v[1] + (float)local_60._4_4_ * param_3->v[0] +
-             (float)local_60._28_4_ * param_3->v[2];
-        param_4->v[2] =
-             (float)local_60._20_4_ * param_3->v[1] + (float)local_60._8_4_ * param_3->v[0] +
-             (float)local_60._32_4_ * param_3->v[2];
-        CG_GetPoseOrigin(&pcVar2->pose,&local_78);
-        param_4->v[0] = local_78.v[0] + param_4->v[0];
-        param_4->v[1] = local_78.v[1] + param_4->v[1];
-        param_4->v[2] = local_78.v[2] + param_4->v[2];
-        pvVar4 = &local_78;
-        for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-          *(undefined1 *)pvVar4 = 0;
-          pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+    pose = CG_GetEntity(localClientNum,(int)es->otherEntityNum);
+    if ((pose->flags & 1) != 0) {
+      AnglesToAxis(&(pose->pose).angles,&local_60);
+      if (origin != outOrigin) {
+        outOrigin->v[0] =
+             (float)local_60._12_4_ * origin->v[1] + (float)local_60._0_4_ * origin->v[0] +
+             (float)local_60._24_4_ * origin->v[2];
+        outOrigin->v[1] =
+             (float)local_60._16_4_ * origin->v[1] + (float)local_60._4_4_ * origin->v[0] +
+             (float)local_60._28_4_ * origin->v[2];
+        outOrigin->v[2] =
+             (float)local_60._20_4_ * origin->v[1] + (float)local_60._8_4_ * origin->v[0] +
+             (float)local_60._32_4_ * origin->v[2];
+        CG_GetPoseOrigin(&pose->pose,&local_78);
+        outOrigin->v[0] = local_78.v[0] + outOrigin->v[0];
+        outOrigin->v[1] = local_78.v[1] + outOrigin->v[1];
+        outOrigin->v[2] = local_78.v[2] + outOrigin->v[2];
+        pvVar3 = &local_78;
+        for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+          *(undefined1 *)pvVar3 = 0;
+          pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
         }
         return;
       }
@@ -1324,11 +1329,11 @@ CGMovingPlatforms::ProcessDynamicBoltPosition
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    param_4->v[0] = (param_1->lerp).pos.trDelta.v[0];
-    param_4->v[1] = (param_1->lerp).pos.trDelta.v[1];
-    fVar1 = (param_1->lerp).pos.trDelta.v[2];
+    outOrigin->v[0] = (es->lerp).pos.trDelta.v[0];
+    outOrigin->v[1] = (es->lerp).pos.trDelta.v[1];
+    fVar1 = (es->lerp).pos.trDelta.v[2];
   }
-  param_4->v[2] = fVar1;
+  outOrigin->v[2] = fVar1;
   return;
 }
 
@@ -1363,31 +1368,32 @@ CGMovingPlatforms::ProcessDynamicBoltPosition
 
 void __cdecl
 CGMovingPlatforms::PlayDynamicBoltEffect
-          (entityState_t *param_1,LocalClientNum_t param_2,FXRegisteredDef *param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5)
+          (entityState_t *es,LocalClientNum_t localClientNum,FXRegisteredDef *def,vec3_t *origin,
+          tmat33_t<vec3_t> *axis)
 
 {
   short sVar1;
-  Material *pMVar2;
-  centity_t *pcVar3;
-  cg_t *pcVar4;
+  Material *markMaterialOverride;
+  centity_t *pcVar2;
+  cg_t *pcVar3;
   
-  if (param_3 == (FXRegisteredDef *)0x0) {
+  if (def == (FXRegisteredDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x2a1,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (((*(byte *)((longlong)&(param_1->lerp).u + 0x10) & 1) != 0) &&
-     (pcVar3 = CG_GetEntity(param_2,(int)param_1->otherEntityNum),
-     pMVar2 = MARK_MATERIAL_OVERRIDE_NONE, (pcVar3->flags & 1) != 0)) {
-    sVar1 = (pcVar3->nextState).number;
-    pcVar4 = CG_GetLocalClientGlobals(param_2);
+  if (((*(byte *)((longlong)&(es->lerp).u + 0x10) & 1) != 0) &&
+     (pcVar2 = CG_GetEntity(localClientNum,(int)es->otherEntityNum),
+     markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE, (pcVar2->flags & 1) != 0)) {
+    sVar1 = (pcVar2->nextState).number;
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     FX_PlayDynamicBoltedEffect
-              (param_2,param_3,pcVar4->time,(int)sVar1,param_4,param_5,0x7ff,0,0,pMVar2);
+              (localClientNum,def,pcVar3->time,(int)sVar1,origin,axis,0x7ff,0,0,markMaterialOverride
+              );
     return;
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_2);
-  FX_PlayOrientedEffect(param_2,param_3,pcVar4->time,param_4,param_5);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  FX_PlayOrientedEffect(localClientNum,def,pcVar3->time,origin,axis);
   return;
 }
 
@@ -1400,14 +1406,15 @@ CGMovingPlatforms::PlayDynamicBoltEffect
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl CGMovingPlatforms::ShouldDynamicBoltBullet(LocalClientNum_t param_1,uint param_2)
+int __cdecl
+CGMovingPlatforms::ShouldDynamicBoltBullet(LocalClientNum_t localClient,uint targetEntityNum)
 
 {
   int iVar1;
   centity_t *pcVar2;
   
-  if (param_2 < 0x7fe) {
-    pcVar2 = CG_GetEntity(param_1,param_2);
+  if (targetEntityNum < 0x7fe) {
+    pcVar2 = CG_GetEntity(localClient,targetEntityNum);
     if ((pcVar2->flags & 1) != 0) {
       iVar1 = BGMovingPlatforms::IsPlatformType((int)(short)(pcVar2->nextState).eType);
       if ((iVar1 != 0) && ((pcVar2->flags & 0x1000U) != 0)) {
@@ -1428,16 +1435,15 @@ int __cdecl CGMovingPlatforms::ShouldDynamicBoltBullet(LocalClientNum_t param_1,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-CGMovingPlatformClient::DoEntitiesShareHierarchy
-          (CGMovingPlatformClient *this,int param_1,int param_2)
+CGMovingPlatformClient::DoEntitiesShareHierarchy(CGMovingPlatformClient *this,int ent0,int ent1)
 
 {
   centity_t *pcVar1;
   centity_t *pcVar2;
   
-  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,ent0);
   if ((pcVar1->flags & 1) != 0) {
-    pcVar2 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_2);
+    pcVar2 = CG_GetEntity((LocalClientNum_t)this->_padding_,ent1);
     if ((pcVar2->flags & 1) != 0) {
       pcVar2 = CG_Entity_GetRootParent((LocalClientNum_t)this->_padding_,pcVar2);
       pcVar1 = CG_Entity_GetRootParent((LocalClientNum_t)this->_padding_,pcVar1);
@@ -1467,56 +1473,56 @@ CGMovingPlatformClient::DoEntitiesShareHierarchy
 
 void __thiscall
 CGMovingPlatformClient::UpdateInternalTransforms
-          (CGMovingPlatformClient *this,pmove_t *param_1,tmat43_t<vec3_t> *param_2,
-          tmat43_t<vec3_t> *param_3,vec3_t *param_4)
+          (CGMovingPlatformClient *this,pmove_t *pm,tmat43_t<vec3_t> *startTransform,
+          tmat43_t<vec3_t> *endTransform,vec3_t *outAppliedAngles)
 
 {
   float fVar1;
-  int iVar2;
-  playerState_s *ppVar3;
+  int max;
+  playerState_s *ppVar2;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  uint uVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  uint uVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
   
   BGMovingPlatformClient::UpdateInternalTransforms
-            ((BGMovingPlatformClient *)this,param_1,param_2,param_3,param_4);
-  pdVar7 = DCONST_DVARINT_com_userCmdMaxTimeStep;
-  ppVar3 = param_1->ps;
+            ((BGMovingPlatformClient *)this,pm,startTransform,endTransform,outAppliedAngles);
+  pdVar6 = DCONST_DVARINT_com_userCmdMaxTimeStep;
+  ppVar2 = pm->ps;
   if (DCONST_DVARINT_com_userCmdMaxTimeStep == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_userCmdMaxTimeStep);
-  pdVar6 = DCONST_DVARINT_com_userCmdMinTimeStep;
-  iVar2 = (pdVar7->current).integer;
+  pdVar5 = DCONST_DVARINT_com_userCmdMinTimeStep;
+  max = (pdVar6->current).integer;
   if (DCONST_DVARINT_com_userCmdMinTimeStep == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_userCmdMinTimeStep);
-  if (param_1 == (pmove_t *)&DAT_fffffffffffffff0) {
+  if (pm == (pmove_t *)&DAT_fffffffffffffff0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared.h",0x879,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  uVar8 = I_clamp((param_1->cmd).commandTime - ppVar3->commandTime,(pdVar6->current).integer,iVar2);
-  if (uVar8 != 0) {
-    fVar1 = param_4->v[1];
-    auVar10._0_12_ = ZEXT812(0);
-    auVar10._12_4_ = 0;
-    auVar5 = vroundss_avx(auVar10,ZEXT416((uint)(param_4->v[0] * 0.0027777778 + 0.5)),1);
-    auVar4 = vcvtdq2ps_avx(ZEXT416(uVar8));
-    fVar9 = 1000.0 / auVar4._0_4_;
-    auVar4 = vroundss_avx(auVar10,ZEXT416((uint)(fVar1 * 0.0027777778 + 0.5)),1);
+  uVar7 = I_clamp((pm->cmd).commandTime - ppVar2->commandTime,(pdVar5->current).integer,max);
+  if (uVar7 != 0) {
+    fVar1 = outAppliedAngles->v[1];
+    auVar9._0_12_ = ZEXT812(0);
+    auVar9._12_4_ = 0;
+    auVar4 = vroundss_avx(auVar9,ZEXT416((uint)(outAppliedAngles->v[0] * 0.0027777778 + 0.5)),1);
+    auVar3 = vcvtdq2ps_avx(ZEXT416(uVar7));
+    fVar8 = 1000.0 / auVar3._0_4_;
+    auVar3 = vroundss_avx(auVar9,ZEXT416((uint)(fVar1 * 0.0027777778 + 0.5)),1);
     (this->m_platformAngleVelocity).v[0] =
-         (param_4->v[0] * 0.0027777778 - auVar5._0_4_) * 360.0 * fVar9;
-    (this->m_platformAngleVelocity).v[1] = (fVar1 * 0.0027777778 - auVar4._0_4_) * 360.0 * fVar9;
+         (outAppliedAngles->v[0] * 0.0027777778 - auVar4._0_4_) * 360.0 * fVar8;
+    (this->m_platformAngleVelocity).v[1] = (fVar1 * 0.0027777778 - auVar3._0_4_) * 360.0 * fVar8;
     (this->m_platformAngleVelocity).v[2] = 0.0;
   }
   return;
@@ -1538,16 +1544,16 @@ CGMovingPlatformClient::UpdateInternalTransforms
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CGMovingPlatforms::ResetClientLocalOffset(characterInfo_t *param_1)
+void __cdecl CGMovingPlatforms::ResetClientLocalOffset(characterInfo_t *ci)
 
 {
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x2fd,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  (param_1->nextMoverOffset).moverId = 0;
-  (param_1->prevMoverOffset).moverId = 0;
+  (ci->nextMoverOffset).moverId = 0;
+  (ci->prevMoverOffset).moverId = 0;
   return;
 }
 
@@ -1586,7 +1592,7 @@ void __cdecl CGMovingPlatforms::ResetClientLocalOffset(characterInfo_t *param_1)
 
 void __cdecl
 CGMovingPlatforms::CacheClientLocalOffset
-          (LocalClientNum_t param_1,centity_t *param_2,clientState_t *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,clientState_t *cs)
 
 {
   int iVar1;
@@ -1607,17 +1613,17 @@ CGMovingPlatforms::CacheClientLocalOffset
   
   local_78 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x306,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) != 0) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    if ((int)(param_2->nextState).number != pcVar4->clientNum) {
-      pCVar5 = CgStatic::GetLocalClientStatics(param_1);
+  if ((cent->flags & 1) != 0) {
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    if ((int)(cent->nextState).number != pcVar4->clientNum) {
+      pCVar5 = CgStatic::GetLocalClientStatics(localClientNum);
       if (pCVar5 != (CgStatic *)0x0) {
-        iVar1 = (param_2->nextState).clientNum;
+        iVar1 = (cent->nextState).clientNum;
         pcVar4 = CG_GetLocalClientGlobals(pCVar5->m_localClientNum);
         if (pcVar4 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1637,16 +1643,16 @@ CGMovingPlatforms::CacheClientLocalOffset
         *(undefined8 *)&(pcVar6->prevMoverOffset).localOffset = uVar2;
         (pcVar6->prevMoverOffset).localOffset.v[2] = (pcVar6->nextMoverOffset).localOffset.v[2];
         (pcVar6->nextMoverOffset).moverId = 0;
-        if ((param_2->nextState).eType == ET_PLAYER) {
-          iVar1 = param_3->movingPlatform;
+        if ((cent->nextState).eType == ET_PLAYER) {
+          iVar1 = cs->movingPlatform;
           iVar3 = BGMovingPlatforms::IsMovingPlatform(iVar1);
           if (iVar3 != 0) {
-            pcVar7 = CG_GetEntity(param_1,iVar1);
+            pcVar7 = CG_GetEntity(localClientNum,iVar1);
             if ((pcVar7->flags & 1) != 0) {
               Trajectory_GetTrBase((trajectory_t_secure *)&(pcVar7->nextState).lerp.apos,&local_88);
               AnglesToAxis(&local_88,(tmat33_t<vec3_t> *)local_60);
               Trajectory_GetTrBase(&(pcVar7->nextState).lerp.pos,(vec3_t *)(local_60 + 0x24));
-              Trajectory_GetTrBase(&(param_2->nextState).lerp.pos,&local_70);
+              Trajectory_GetTrBase(&(cent->nextState).lerp.pos,&local_70);
               MatrixTransposeTransformVector43
                         (&local_70,(tmat43_t<vec3_t> *)local_60,
                          &(pcVar6->nextMoverOffset).localOffset);
@@ -1700,7 +1706,8 @@ CGMovingPlatforms::CacheClientLocalOffset
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-CGMovingPlatforms::ApplyClientLocalOffset(LocalClientNum_t param_1,float param_2,centity_t *param_3)
+CGMovingPlatforms::ApplyClientLocalOffset
+          (LocalClientNum_t localClientNum,float frameTime,centity_t *cent)
 
 {
   float fVar1;
@@ -1710,9 +1717,9 @@ CGMovingPlatforms::ApplyClientLocalOffset(LocalClientNum_t param_1,float param_2
   dvar_t *pdVar5;
   char cVar6;
   bool bVar7;
-  cg_t *pcVar8;
-  characterInfo_t *pcVar9;
-  centity_t *pcVar10;
+  cg_t *cgGlobals;
+  characterInfo_t *pcVar8;
+  centity_t *pose;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -1720,12 +1727,12 @@ CGMovingPlatforms::ApplyClientLocalOffset(LocalClientNum_t param_1,float param_2
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.cpp"
                        ,0x34d,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  cgGlobals = CG_GetLocalClientGlobals(localClientNum);
   pdVar5 = DCONST_DVARBOOL_useLocalSpaceForAllMovers;
   if (DCONST_DVARBOOL_useLocalSpaceForAllMovers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1734,32 +1741,32 @@ CGMovingPlatforms::ApplyClientLocalOffset(LocalClientNum_t param_1,float param_2
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_useLocalSpaceForAllMovers);
   if (((pdVar5->current).enabled != false) ||
-     ((iVar4 = (pcVar8->predictedPlayerState).vehicleState.entity, iVar4 != 0 && (iVar4 != 0x7ff))))
-  {
-    iVar4 = (param_3->nextState).clientNum;
-    cVar6 = (**(code **)(*(longlong *)pcVar8 + 0x48))(pcVar8,iVar4);
+     ((iVar4 = (cgGlobals->predictedPlayerState).vehicleState.entity, iVar4 != 0 && (iVar4 != 0x7ff)
+      ))) {
+    iVar4 = (cent->nextState).clientNum;
+    cVar6 = (**(code **)(*(longlong *)cgGlobals + 0x48))(cgGlobals,iVar4);
     if (cVar6 != '\0') {
-      pcVar9 = CG_GetCharacterInfo(pcVar8,iVar4);
-      if (((pcVar9 != (characterInfo_t *)0x0) &&
-          (iVar4 = (pcVar9->nextMoverOffset).moverId, iVar4 != 0)) &&
-         ((pcVar9->prevMoverOffset).moverId == iVar4)) {
+      pcVar8 = CG_GetCharacterInfo(cgGlobals,iVar4);
+      if (((pcVar8 != (characterInfo_t *)0x0) &&
+          (iVar4 = (pcVar8->nextMoverOffset).moverId, iVar4 != 0)) &&
+         ((pcVar8->prevMoverOffset).moverId == iVar4)) {
         bVar7 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_useLocalSpaceForAllMovers,"useLocalSpaceForAllMovers");
         if ((bVar7) ||
-           ((pcVar8->predictedPlayerState).vehicleState.entity == (pcVar9->nextMoverOffset).moverId)
-           ) {
-          pcVar10 = CG_GetEntity(param_1,(pcVar9->nextMoverOffset).moverId);
-          fVar1 = (pcVar9->prevMoverOffset).localOffset.v[0];
-          fVar2 = (pcVar9->prevMoverOffset).localOffset.v[1];
-          fVar3 = (pcVar9->prevMoverOffset).localOffset.v[2];
-          local_88.v[0] = ((pcVar9->nextMoverOffset).localOffset.v[0] - fVar1) * param_2 + fVar1;
-          local_88.v[1] = ((pcVar9->nextMoverOffset).localOffset.v[1] - fVar2) * param_2 + fVar2;
-          local_88.v[2] = ((pcVar9->nextMoverOffset).localOffset.v[2] - fVar3) * param_2 + fVar3;
-          CG_Entity_ResetSkeleton(param_1,(int)(param_3->nextState).number);
-          AnglesToAxis(&(pcVar10->pose).angles,(tmat33_t<vec3_t> *)local_68);
-          CG_GetPoseOrigin(&pcVar10->pose,(vec3_t *)(local_68 + 0x24));
+           ((cgGlobals->predictedPlayerState).vehicleState.entity ==
+            (pcVar8->nextMoverOffset).moverId)) {
+          pose = CG_GetEntity(localClientNum,(pcVar8->nextMoverOffset).moverId);
+          fVar1 = (pcVar8->prevMoverOffset).localOffset.v[0];
+          fVar2 = (pcVar8->prevMoverOffset).localOffset.v[1];
+          fVar3 = (pcVar8->prevMoverOffset).localOffset.v[2];
+          local_88.v[0] = ((pcVar8->nextMoverOffset).localOffset.v[0] - fVar1) * frameTime + fVar1;
+          local_88.v[1] = ((pcVar8->nextMoverOffset).localOffset.v[1] - fVar2) * frameTime + fVar2;
+          local_88.v[2] = ((pcVar8->nextMoverOffset).localOffset.v[2] - fVar3) * frameTime + fVar3;
+          CG_Entity_ResetSkeleton(localClientNum,(int)(cent->nextState).number);
+          AnglesToAxis(&(pose->pose).angles,(tmat33_t<vec3_t> *)local_68);
+          CG_GetPoseOrigin(&pose->pose,(vec3_t *)(local_68 + 0x24));
           MatrixTransformVector43(&local_88,(tmat43_t<vec3_t> *)local_68,&local_78);
-          CG_SetPoseOrigin(&param_3->pose,&local_78);
+          CG_SetPoseOrigin(&cent->pose,&local_78);
         }
       }
     }
@@ -1777,50 +1784,50 @@ CGMovingPlatforms::ApplyClientLocalOffset(LocalClientNum_t param_1,float param_2
 
 void __cdecl
 CGMovingPlatforms::InterpolatePlayerLocalOffset
-          (playerState_s *param_1,playerState_s *param_2,float param_3,playerState_s *param_4)
+          (playerState_s *prevPs,playerState_s *nextPs,float fraction,playerState_s *outPs)
 
 {
   int iVar1;
   float fVar2;
   
-  fVar2 = I_fclamp(param_3,0.0,1.0);
-  iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&param_1->movingPlatforms);
+  fVar2 = I_fclamp(fraction,0.0,1.0);
+  iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&prevPs->movingPlatforms);
   if ((iVar1 != 0) &&
-     (iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&param_2->movingPlatforms), iVar1 != 0)) {
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[0] =
-         ((param_2->movingPlatforms).m_moverPlayerOffset.v[0] -
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[0]) * fVar2 +
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[0];
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[1] =
-         ((param_2->movingPlatforms).m_moverPlayerOffset.v[1] -
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[1]) * fVar2 +
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[1];
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[2] =
-         ((param_2->movingPlatforms).m_moverPlayerOffset.v[2] -
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[2]) * fVar2 +
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[2];
+     (iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&nextPs->movingPlatforms), iVar1 != 0)) {
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[0] =
+         ((nextPs->movingPlatforms).m_moverPlayerOffset.v[0] -
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[0]) * fVar2 +
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[0];
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[1] =
+         ((nextPs->movingPlatforms).m_moverPlayerOffset.v[1] -
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[1]) * fVar2 +
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[1];
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[2] =
+         ((nextPs->movingPlatforms).m_moverPlayerOffset.v[2] -
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[2]) * fVar2 +
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[2];
     return;
   }
-  iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&param_1->movingPlatforms);
+  iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&prevPs->movingPlatforms);
   if (iVar1 == 0) {
-    iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&param_2->movingPlatforms);
+    iVar1 = BGMovingPlatformPS::IsOnMovingPlatform(&nextPs->movingPlatforms);
     if (iVar1 == 0) {
       return;
     }
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[0] =
-         (param_2->movingPlatforms).m_moverPlayerOffset.v[0];
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[1] =
-         (param_2->movingPlatforms).m_moverPlayerOffset.v[1];
-    fVar2 = (param_2->movingPlatforms).m_moverPlayerOffset.v[2];
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[0] =
+         (nextPs->movingPlatforms).m_moverPlayerOffset.v[0];
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[1] =
+         (nextPs->movingPlatforms).m_moverPlayerOffset.v[1];
+    fVar2 = (nextPs->movingPlatforms).m_moverPlayerOffset.v[2];
   }
   else {
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[0] =
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[0];
-    (param_4->movingPlatforms).m_moverPlayerOffset.v[1] =
-         (param_1->movingPlatforms).m_moverPlayerOffset.v[1];
-    fVar2 = (param_1->movingPlatforms).m_moverPlayerOffset.v[2];
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[0] =
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[0];
+    (outPs->movingPlatforms).m_moverPlayerOffset.v[1] =
+         (prevPs->movingPlatforms).m_moverPlayerOffset.v[1];
+    fVar2 = (prevPs->movingPlatforms).m_moverPlayerOffset.v[2];
   }
-  (param_4->movingPlatforms).m_moverPlayerOffset.v[2] = fVar2;
+  (outPs->movingPlatforms).m_moverPlayerOffset.v[2] = fVar2;
   return;
 }
 

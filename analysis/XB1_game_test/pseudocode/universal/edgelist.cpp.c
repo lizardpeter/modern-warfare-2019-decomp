@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-void __cdecl MapEdgeList_Add(MapEdgeList *param_1)
+void __cdecl MapEdgeList_Add(MapEdgeList *mapEdgeList)
 
 {
-  if (param_1 == (MapEdgeList *)0x0) {
+  if (mapEdgeList == (MapEdgeList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",8,
                        ASSERT_TYPE_ASSERT,"(mapEdgeList)","%s");
@@ -21,10 +21,10 @@ void __cdecl MapEdgeList_Add(MapEdgeList *param_1)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-void __cdecl MapEdgeList_Remove(MapEdgeList *param_1)
+void __cdecl MapEdgeList_Remove(MapEdgeList *mapEdgeList)
 
 {
-  if (param_1 == (MapEdgeList *)0x0) {
+  if (mapEdgeList == (MapEdgeList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(mapEdgeList)","%s");
@@ -36,19 +36,19 @@ void __cdecl MapEdgeList_Remove(MapEdgeList *param_1)
 
 // 1418791F0  MapEdgeList_GetListIndex  (universal/edgelist.cpp:21)
 
-uint __cdecl MapEdgeList_GetListIndex(uint param_1)
+uint __cdecl MapEdgeList_GetListIndex(uint edgeIndex)
 
 {
-  return param_1 >> 0x14;
+  return edgeIndex >> 0x14;
 }
 
 
 // 1418790F0  MapEdgeList_GetEntryIndex  (universal/edgelist.cpp:27)
 
-uint __cdecl MapEdgeList_GetEntryIndex(uint param_1)
+uint __cdecl MapEdgeList_GetEntryIndex(uint edgeIndex)
 
 {
-  return param_1 & 0xfffff;
+  return edgeIndex & 0xfffff;
 }
 
 
@@ -89,7 +89,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-MapEdgeList * __cdecl MapEdgeList_GetList(uint param_1)
+MapEdgeList * __cdecl MapEdgeList_GetList(uint edgeIndex)
 
 {
   MapEdgeList *pMVar1;
@@ -99,14 +99,14 @@ MapEdgeList * __cdecl MapEdgeList_GetList(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(cm.mapEnts)","%s");
   }
-  if ((cm.mapEnts)->numEdgeLists <= param_1 >> 0x14) {
+  if ((cm.mapEnts)->numEdgeLists <= edgeIndex >> 0x14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0x25,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( listIndex ) < (unsigned)( cm.mapEnts->numEdgeLists )",
                        "listIndex doesn\'t index cm.mapEnts->numEdgeLists\n\t%i not in [0, %i)");
   }
-  pMVar1 = (cm.mapEnts)->edgeLists[param_1 >> 0x14];
+  pMVar1 = (cm.mapEnts)->edgeLists[edgeIndex >> 0x14];
   if ((pMVar1 == (MapEdgeList *)0x0) || (pMVar1->valid == false)) {
     pMVar1 = (MapEdgeList *)0x0;
   }
@@ -118,22 +118,22 @@ MapEdgeList * __cdecl MapEdgeList_GetList(uint param_1)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-bool __cdecl MapEdgeList_IsLoaded(uint param_1)
+bool __cdecl MapEdgeList_IsLoaded(uint edgeIndex)
 
 {
   MapEdgeList *pMVar1;
   
-  pMVar1 = MapEdgeList_GetList(param_1);
+  pMVar1 = MapEdgeList_GetList(edgeIndex);
   return pMVar1 != (MapEdgeList *)0x0;
 }
 
 
 // 141879420  MapEdgeList_MakeEdgeIndex  (universal/edgelist.cpp:54)
 
-uint __cdecl MapEdgeList_MakeEdgeIndex(uint param_1,uint param_2)
+uint __cdecl MapEdgeList_MakeEdgeIndex(uint listIndex,uint entryIndex)
 
 {
-  return param_1 << 0x14 | param_2;
+  return listIndex << 0x14 | entryIndex;
 }
 
 
@@ -141,23 +141,23 @@ uint __cdecl MapEdgeList_MakeEdgeIndex(uint param_1,uint param_2)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-FlaggedEdgeMetadata * __cdecl MapEdgeList_TryLookupMetadata(uint param_1)
+FlaggedEdgeMetadata * __cdecl MapEdgeList_TryLookupMetadata(uint edgeIndex)
 
 {
   MapEdgeList *pMVar1;
   
-  pMVar1 = MapEdgeList_GetList(param_1);
+  pMVar1 = MapEdgeList_GetList(edgeIndex);
   if (pMVar1 == (MapEdgeList *)0x0) {
     return (FlaggedEdgeMetadata *)0x0;
   }
-  if (pMVar1->numEdges <= (param_1 & 0xfffff)) {
+  if (pMVar1->numEdges <= (edgeIndex & 0xfffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0x41,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( subIndex ) < (unsigned)( mapEdgeList->numEdges )",
                        "subIndex doesn\'t index mapEdgeList->numEdges\n\t%i not in [0, %i)");
   }
-  return pMVar1->edgeMetadata + (param_1 & 0xfffff);
+  return pMVar1->edgeMetadata + (edgeIndex & 0xfffff);
 }
 
 
@@ -165,23 +165,23 @@ FlaggedEdgeMetadata * __cdecl MapEdgeList_TryLookupMetadata(uint param_1)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-float4 (*) [2] __cdecl MapEdgeList_TryLookupSegment(uint param_1)
+float4 (*) [2] __cdecl MapEdgeList_TryLookupSegment(uint edgeIndex)
 
 {
   MapEdgeList *pMVar1;
   
-  pMVar1 = MapEdgeList_GetList(param_1);
+  pMVar1 = MapEdgeList_GetList(edgeIndex);
   if (pMVar1 == (MapEdgeList *)0x0) {
     return (float4 (*) [2])0x0;
   }
-  if (pMVar1->numEdges <= (param_1 & 0xfffff)) {
+  if (pMVar1->numEdges <= (edgeIndex & 0xfffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( subIndex ) < (unsigned)( mapEdgeList->numEdges )",
                        "subIndex doesn\'t index mapEdgeList->numEdges\n\t%i not in [0, %i)");
   }
-  return pMVar1->edges + (param_1 & 0xfffff);
+  return pMVar1->edges + (edgeIndex & 0xfffff);
 }
 
 
@@ -189,22 +189,22 @@ float4 (*) [2] __cdecl MapEdgeList_TryLookupSegment(uint param_1)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-FlaggedEdgeMetadata * __cdecl MapEdgeList_LookupMetadata(uint param_1)
+FlaggedEdgeMetadata * __cdecl MapEdgeList_LookupMetadata(uint edgeIndex)
 
 {
   MapEdgeList *pMVar1;
   
-  pMVar1 = MapEdgeList_GetList(param_1);
+  pMVar1 = MapEdgeList_GetList(edgeIndex);
   if (pMVar1 != (MapEdgeList *)0x0) {
-    if (pMVar1->numEdges <= (param_1 & 0xfffff)) {
+    if (pMVar1->numEdges <= (edgeIndex & 0xfffff)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0x41,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( subIndex ) < (unsigned)( mapEdgeList->numEdges )",
                          "subIndex doesn\'t index mapEdgeList->numEdges\n\t%i not in [0, %i)");
     }
-    if (pMVar1->edgeMetadata + (param_1 & 0xfffff) != (FlaggedEdgeMetadata *)0x0) {
-      return pMVar1->edgeMetadata + (param_1 & 0xfffff);
+    if (pMVar1->edgeMetadata + (edgeIndex & 0xfffff) != (FlaggedEdgeMetadata *)0x0) {
+      return pMVar1->edgeMetadata + (edgeIndex & 0xfffff);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -217,22 +217,22 @@ FlaggedEdgeMetadata * __cdecl MapEdgeList_LookupMetadata(uint param_1)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-float4 (*) [2] __cdecl MapEdgeList_LookupSegment(uint param_1)
+float4 (*) [2] __cdecl MapEdgeList_LookupSegment(uint edgeIndex)
 
 {
   MapEdgeList *pMVar1;
   
-  pMVar1 = MapEdgeList_GetList(param_1);
+  pMVar1 = MapEdgeList_GetList(edgeIndex);
   if (pMVar1 != (MapEdgeList *)0x0) {
-    if (pMVar1->numEdges <= (param_1 & 0xfffff)) {
+    if (pMVar1->numEdges <= (edgeIndex & 0xfffff)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",0x4f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( subIndex ) < (unsigned)( mapEdgeList->numEdges )",
                          "subIndex doesn\'t index mapEdgeList->numEdges\n\t%i not in [0, %i)");
     }
-    if (pMVar1->edges + (param_1 & 0xfffff) != (float4 (*) [2])0x0) {
-      return pMVar1->edges + (param_1 & 0xfffff);
+    if (pMVar1->edges + (edgeIndex & 0xfffff) != (float4 (*) [2])0x0) {
+      return pMVar1->edges + (edgeIndex & 0xfffff);
     }
   }
                     /* WARNING: Subroutine does not return */

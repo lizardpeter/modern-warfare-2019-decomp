@@ -4,27 +4,27 @@
 
 bool __cdecl
 bdBytePacker::appendBuffer
-          (void *param_1,uint param_2,uint param_3,uint *param_4,void *param_5,uint param_6)
+          (void *dest,uint destSize,uint offset,uint *newOffset,void *src,uint writeSize)
 
 {
   uint uVar1;
   
-  *param_4 = param_3 + param_6;
-  if ((param_1 != (void *)0x0) && (param_5 != (void *)0x0)) {
-    bdHandleAssert(param_3 <= param_2,"validStart",
+  *newOffset = offset + writeSize;
+  if ((dest != (void *)0x0) && (src != (void *)0x0)) {
+    bdHandleAssert(offset <= destSize,"validStart",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::appendBuffer",0x1c,
                    "Offset is past the end of the destination buffer.");
-    uVar1 = *param_4;
-    if (param_2 < uVar1) {
+    uVar1 = *newOffset;
+    if (destSize < uVar1) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::appendBuffer",0x22,"Not enough room left to write %u bytes.");
     }
-    if ((param_2 < param_3) || (param_2 < uVar1)) {
+    if ((destSize < offset) || (destSize < uVar1)) {
       return false;
     }
-    memmove((void *)((longlong)param_1 + (ulonglong)param_3),param_5,(ulonglong)param_6);
+    memmove((void *)((longlong)dest + (ulonglong)offset),src,(ulonglong)writeSize);
   }
   return true;
 }
@@ -34,32 +34,32 @@ bdBytePacker::appendBuffer
 
 bool __cdecl
 bdBytePacker::appendBasicType<unsigned_char>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,uchar *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,uchar *var)
 
 {
-  bool bVar1;
-  uint uVar2;
+  bool expr;
+  uint uVar1;
   
-  uVar2 = param_3 + 1;
-  *param_4 = uVar2;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
-    bVar1 = false;
+  uVar1 = offset + 1;
+  *newOffset = uVar1;
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
+    expr = false;
   }
   else {
-    bVar1 = true;
+    expr = true;
   }
-  bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
+  bdHandleAssert(expr,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar2) goto LAB_143592856;
-    *(uchar *)((longlong)param_1 + (ulonglong)param_3) = *param_5;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) goto LAB_143592856;
+    *(uchar *)((longlong)buffer + (ulonglong)offset) = *var;
   }
-  if (uVar2 <= param_2) {
+  if (uVar1 <= bufferSize) {
     return true;
   }
 LAB_143592856:
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
     return true;
   }
   return false;
@@ -70,7 +70,7 @@ LAB_143592856:
 
 bool __cdecl
 bdBytePacker::appendEncodedUInt16
-          (void *param_1,uint param_2,uint param_3,uint *param_4,ushort param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,ushort value)
 
 {
   ushort uVar1;
@@ -79,24 +79,25 @@ bdBytePacker::appendEncodedUInt16
   uint uVar4;
   uchar local_28 [16];
   
-  uVar1 = param_5;
-  uVar3 = (uchar)param_5;
-  if (0x7f < param_5) {
-    bdHandleAssert(param_5 < 0x8000,"value < 0x8000u",
+  uVar1 = value;
+  uVar3 = (uchar)value;
+  if (0x7f < value) {
+    bdHandleAssert(value < 0x8000,"value < 0x8000u",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::appendEncodedUInt16",0x38,"Integer is too big.");
-    param_5 = CONCAT11(param_5._1_1_,(char)(uVar1 >> 8)) | 0x80;
+    value = CONCAT11(value._1_1_,(char)(uVar1 >> 8)) | 0x80;
     local_28[0] = uVar3;
-    bVar2 = appendBasicType<unsigned_char>(param_1,param_2,param_3,param_4,(uchar *)&param_5);
+    bVar2 = appendBasicType<unsigned_char>(buffer,bufferSize,offset,newOffset,(uchar *)&value);
     if ((bVar2) &&
-       (bVar2 = appendBasicType<unsigned_char>(param_1,param_2,*param_4,param_4,local_28), bVar2)) {
+       (bVar2 = appendBasicType<unsigned_char>(buffer,bufferSize,*newOffset,newOffset,local_28),
+       bVar2)) {
       return true;
     }
     return false;
   }
-  uVar4 = param_3 + 1;
-  *param_4 = uVar4;
-  if ((param_2 < uVar4) && (param_1 != (void *)0x0)) {
+  uVar4 = offset + 1;
+  *newOffset = uVar4;
+  if ((bufferSize < uVar4) && (buffer != (void *)0x0)) {
     bVar2 = false;
   }
   else {
@@ -105,15 +106,15 @@ bdBytePacker::appendEncodedUInt16
   bdHandleAssert(bVar2,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar4) goto LAB_143592c01;
-    *(uchar *)((longlong)param_1 + (ulonglong)param_3) = uVar3;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar4) goto LAB_143592c01;
+    *(uchar *)((longlong)buffer + (ulonglong)offset) = uVar3;
   }
-  if (uVar4 <= param_2) {
+  if (uVar4 <= bufferSize) {
     return true;
   }
 LAB_143592c01:
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
     return true;
   }
   return false;
@@ -124,27 +125,27 @@ LAB_143592c01:
 
 bool __cdecl
 bdBytePacker::removeBuffer
-          (void *param_1,uint param_2,uint param_3,uint *param_4,void *param_5,uint param_6)
+          (void *src,uint srcSize,uint offset,uint *newOffset,void *dest,uint readSize)
 
 {
   bool bVar1;
   
-  *param_4 = param_3 + param_6;
-  if ((param_5 == (void *)0x0) || (param_1 == (void *)0x0)) {
+  *newOffset = offset + readSize;
+  if ((dest == (void *)0x0) || (src == (void *)0x0)) {
     bVar1 = true;
   }
   else {
-    bdHandleAssert(param_3 <= param_2,"validStart",
+    bdHandleAssert(offset <= srcSize,"validStart",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::removeBuffer",0x60,"Offset is past the end of the source buffer."
                   );
-    if (param_2 < *param_4) {
+    if (srcSize < *newOffset) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::removeBuffer",0x66,"Not enough data left to read %u bytes.");
     }
-    else if (param_3 <= param_2) {
-      memmove(param_5,(void *)((longlong)param_1 + (ulonglong)param_3),(ulonglong)param_6);
+    else if (offset <= srcSize) {
+      memmove(dest,(void *)((longlong)src + (ulonglong)offset),(ulonglong)readSize);
       return true;
     }
     bVar1 = false;
@@ -157,7 +158,7 @@ bdBytePacker::removeBuffer
 
 bool __cdecl
 bdBytePacker::removeEncodedUInt16
-          (uchar *param_1,uint param_2,uint param_3,uint *param_4,ushort *param_5)
+          (uchar *buffer,uint bufferSize,uint offset,uint *newOffset,ushort *value)
 
 {
   bool bVar1;
@@ -165,21 +166,22 @@ bdBytePacker::removeEncodedUInt16
   byte local_18 [16];
   
   local_18[0] = 0;
-  bVar1 = removeBasicType<unsigned_char>(param_1,param_2,param_3,param_4,local_18);
+  bVar1 = removeBasicType<unsigned_char>(buffer,bufferSize,offset,newOffset,local_18);
   if (0x7f < local_18[0]) {
     bVar2 = local_18[0] & 0x7f;
     local_18[0] = 0;
     if ((bVar1) &&
-       (bVar1 = removeBasicType<unsigned_char>(param_1,param_2,*param_4,param_4,local_18), bVar1)) {
+       (bVar1 = removeBasicType<unsigned_char>(buffer,bufferSize,*newOffset,newOffset,local_18),
+       bVar1)) {
       bVar1 = true;
     }
     else {
       bVar1 = false;
     }
-    *param_5 = (ushort)bVar2 * 0x100 + (ushort)local_18[0];
+    *value = (ushort)bVar2 * 0x100 + (ushort)local_18[0];
     return bVar1;
   }
-  *param_5 = (ushort)local_18[0];
+  *value = (ushort)local_18[0];
   return bVar1;
 }
 
@@ -188,24 +190,24 @@ bdBytePacker::removeEncodedUInt16
 
 bool __cdecl
 bdBytePacker::removeBasicType<unsigned_char>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,uchar *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,uchar *var)
 
 {
   uint uVar1;
   
-  uVar1 = param_3 + 1;
-  *param_4 = uVar1;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar1) {
+  uVar1 = offset + 1;
+  *newOffset = uVar1;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      *param_5 = *(uchar *)((ulonglong)param_3 + (longlong)param_1);
+      *var = *(uchar *)((ulonglong)offset + (longlong)buffer);
     }
   }
-  if ((param_2 < uVar1) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
     return false;
   }
   return true;
@@ -215,20 +217,20 @@ bdBytePacker::removeBasicType<unsigned_char>
 // 143592F20  skipBytes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbytepacker.cpp:148)
 
 bool __cdecl
-bdBytePacker::skipBytes(void *param_1,uint param_2,uint param_3,uint *param_4,uint param_5)
+bdBytePacker::skipBytes(void *buffer,uint bufferSize,uint offset,uint *newOffset,uint bytes)
 
 {
   uint uVar1;
   
-  uVar1 = param_3 + param_5;
-  *param_4 = uVar1;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar1) {
+  uVar1 = offset + bytes;
+  *newOffset = uVar1;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::skipBytes",0xa0,"Skipping beyond the end of the buffer.");
     }
-    return uVar1 <= param_2;
+    return uVar1 <= bufferSize;
   }
   return false;
 }
@@ -237,15 +239,15 @@ bdBytePacker::skipBytes(void *param_1,uint param_2,uint param_3,uint *param_4,ui
 // 143592EA0  rewindBytes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbytepacker.cpp:172)
 
 bool __cdecl
-bdBytePacker::rewindBytes(void *param_1,uint param_2,uint param_3,uint *param_4,uint param_5)
+bdBytePacker::rewindBytes(void *buffer,uint __formal,uint offset,uint *newOffset,uint bytes)
 
 {
-  *param_4 = param_3 - param_5;
-  if (param_1 != (void *)0x0) {
-    bdHandleAssert(param_5 <= param_3,"canRewind",
+  *newOffset = offset - bytes;
+  if (buffer != (void *)0x0) {
+    bdHandleAssert(bytes <= offset,"canRewind",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.cpp"
                    ,"bdBytePacker::rewindBytes",0xb6,"Rewinding past the start of the buffer.");
-    return param_5 <= param_3;
+    return bytes <= offset;
   }
   return false;
 }

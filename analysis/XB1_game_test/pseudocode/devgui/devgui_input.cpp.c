@@ -37,10 +37,10 @@ void __cdecl DevGui_InputShutdown(void)
 // 141FAA760  DevGui_SelectGamepad  (devgui/devgui_input.cpp:341)
 // global s_input 1515dde90 HighGlobal int (4)
 
-void __cdecl DevGui_SelectGamepad(int param_1)
+void __cdecl DevGui_SelectGamepad(int gamePadIndex)
 
 {
-  s_input.selectedGamePadIndex = param_1;
+  s_input.selectedGamePadIndex = gamePadIndex;
   return;
 }
 
@@ -56,7 +56,8 @@ void __cdecl DevGui_SelectGamepad(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl DevGui_InputUpdate(LocalClientNum_t param_1,float param_2,bool param_3)
+bool __cdecl
+DevGui_InputUpdate(LocalClientNum_t localClientNum,float deltaTime,bool disableMouseNavigation)
 
 {
   undefined1 auVar1 [16];
@@ -110,14 +111,14 @@ bool __cdecl DevGui_InputUpdate(LocalClientNum_t param_1,float param_2,bool para
       fVar13 = GPad_GetButton(s_input.gamePadIndex,s_butMapsGamepad[uVar11]);
       *(bool *)(uVar11 + 0x1515ddeb8) = auVar25._0_4_ < fVar13;
     }
-    iVar6 = CL_Keys_IsKeyDown(param_1,s_butMapsKey[uVar11]);
+    iVar6 = CL_Keys_IsKeyDown(localClientNum,s_butMapsKey[uVar11]);
     s_input.buttonDown[uVar11] = (bool)(s_input.buttonDown[uVar11] | iVar6 != 0);
     uVar11 = uVar11 + 1;
   } while ((longlong)uVar11 < 0xb);
-  if (!param_3) {
-    iVar6 = CL_Keys_IsKeyDown(param_1,0xbb);
+  if (!disableMouseNavigation) {
+    iVar6 = CL_Keys_IsKeyDown(localClientNum,0xbb);
     s_input.buttonDown[4] = (bool)(s_input.buttonDown[4] | iVar6 != 0);
-    iVar6 = CL_Keys_IsKeyDown(param_1,0xbc);
+    iVar6 = CL_Keys_IsKeyDown(localClientNum,0xbc);
     s_input.buttonDown[5] = (bool)(s_input.buttonDown[5] | iVar6 != 0);
   }
   auVar27 = ZEXT464(0x3f800000);
@@ -171,7 +172,7 @@ bool __cdecl DevGui_InputUpdate(LocalClientNum_t param_1,float param_2,bool para
     goto LAB_141faa11e;
   }
   fVar24 = auVar22._0_4_;
-  if ((!param_3) && ((devgui_allowMouse->current).enabled != false)) {
+  if ((!disableMouseNavigation) && ((devgui_allowMouse->current).enabled != false)) {
     fVar13 = (((fVar13 - s_input.mousePos[1][0]) - s_input.mousePos[1][1]) - s_input.mousePos[1][2])
              * 0.33333334;
     fVar18 = (fVar18 + s_input.mousePos[0][1] * 0.33333334 + s_input.mousePos[0][0] * 0.33333334 +
@@ -215,8 +216,8 @@ LAB_141faa11e:
       }
       else {
         fVar18 = *pfVar8;
-        *pfVar8 = param_2 + fVar18;
-        if ((fVar13 == 2.8026e-45) && (0.25 < param_2 + fVar18)) {
+        *pfVar8 = deltaTime + fVar18;
+        if ((fVar13 == 2.8026e-45) && (0.25 < deltaTime + fVar18)) {
           pfVar8[-4] = 4.2039e-45;
           *pfVar8 = 0.0;
         }
@@ -245,8 +246,8 @@ LAB_141faa11e:
       }
       else {
         fVar18 = *pfVar8;
-        *pfVar8 = param_2 + fVar18;
-        if ((fVar13 == 2.8026e-45) && (0.25 < param_2 + fVar18)) {
+        *pfVar8 = deltaTime + fVar18;
+        if ((fVar13 == 2.8026e-45) && (0.25 < deltaTime + fVar18)) {
           pfVar8[-4] = 4.2039e-45;
           *pfVar8 = 0.0;
         }
@@ -274,7 +275,7 @@ LAB_141faa11e:
   }
   fVar13 = (fVar13 + s_input.digitalAxis[0]) * s_input.scrollScale;
   if (bVar4) {
-    s_input.menuScrollTime[0] = s_input.menuScrollTime[0] + ABS(fVar13) * param_2;
+    s_input.menuScrollTime[0] = s_input.menuScrollTime[0] + ABS(fVar13) * deltaTime;
     if (0.1 < s_input.menuScrollTime[0]) {
       sVar7 = -1;
       if (fVar24 <= fVar13) {
@@ -301,7 +302,7 @@ LAB_141faa11e:
   }
   fVar13 = (fVar18 + s_input.digitalAxis[1]) * s_input.scrollScale;
   if (bVar4) {
-    s_input.menuScrollTime[1] = s_input.menuScrollTime[1] + ABS(fVar13) * param_2;
+    s_input.menuScrollTime[1] = s_input.menuScrollTime[1] + ABS(fVar13) * deltaTime;
     if (0.1 < s_input.menuScrollTime[1]) {
       if (fVar24 <= fVar13) {
         sVar10 = 1;
@@ -317,7 +318,7 @@ LAB_141faa11e:
           (s_input.menuScroll[1] = sVar10, s_input.menuScrollTime[1] = fVar24, fVar24 <= fVar13)) {
     s_input.menuScroll[1] = 1;
   }
-  CL_Input_ClearKeys(param_1);
+  CL_Input_ClearKeys(localClientNum);
   return true;
 }
 
@@ -326,23 +327,23 @@ LAB_141faa11e:
 // global s_input 1515ddea0 HighGlobal float (4)
 // global s_input 1515dde98 HighGlobal int (4)
 
-void __cdecl DevGui_MouseEvent(int param_1,int param_2,int param_3,int param_4)
+void __cdecl DevGui_MouseEvent(int x,int y,int dx,int dy)
 
 {
-  s_input.mousePos[0][0] = (float)param_3;
-  s_input.mousePos[1][0] = (float)param_4;
-  s_input.mouseX = param_1;
-  s_input.mouseY = param_2;
+  s_input.mousePos[0][0] = (float)dx;
+  s_input.mousePos[1][0] = (float)dy;
+  s_input.mouseX = x;
+  s_input.mouseY = y;
   return;
 }
 
 
 // 141FA9DC0  DevGui_GetMenuScroll  (devgui/devgui_input.cpp:486)
 
-short __cdecl DevGui_GetMenuScroll(DevGuiInputAxis param_1)
+short __cdecl DevGui_GetMenuScroll(DevGuiInputAxis axis)
 
 {
-  return s_input.menuScroll[(int)param_1];
+  return s_input.menuScroll[(int)axis];
 }
 
 
@@ -352,7 +353,7 @@ short __cdecl DevGui_GetMenuScroll(DevGuiInputAxis param_1)
 
 long64 __cdecl
 DevGui_UpdateIntScroll_Internal
-          (float param_1,long64 param_2,long64 param_3,long64 param_4,DevGuiInputAxis param_5)
+          (float deltaTime,long64 value,long64 min,long64 max,DevGuiInputAxis axis)
 
 {
   undefined1 auVar1 [16];
@@ -363,26 +364,26 @@ DevGui_UpdateIntScroll_Internal
   float fVar6;
   undefined1 auVar7 [16];
   
-  lVar5 = param_4 - param_3;
+  lVar5 = max - min;
   if (lVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(range >= 0)","%s");
   }
-  if (SCROLL_YAXIS < param_5) {
+  if (SCROLL_YAXIS < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(axis >= SCROLL_XAXIS && axis < SCROLL_AXIS_COUNT)","%s")
     ;
   }
   if (lVar5 == 0) {
-    param_3 = 0;
+    min = 0;
   }
   else {
-    lVar4 = (longlong)(int)param_5;
+    lVar4 = (longlong)(int)axis;
     iVar3 = 0;
     if (s_input.digitalStates[lVar4] == SCROLL_HELD) {
-      s_input.digitalSliderTime = s_input.digitalSliderTime + param_1;
+      s_input.digitalSliderTime = s_input.digitalSliderTime + deltaTime;
       auVar7 = vminss_avx(ZEXT416((uint)(0.1 / s_input.scrollScale)),
                           ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
       fVar6 = auVar7._0_4_;
@@ -408,7 +409,7 @@ DevGui_UpdateIntScroll_Internal
       auVar7 = vminss_avx(ZEXT416((uint)((s_input.sliderScrollTime / (float)lVar5) /
                                         ABS(s_input.scrollScale * s_input.analogAxis[lVar4]))),
                           ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
-      s_input.analogSliderTime = s_input.analogSliderTime + param_1;
+      s_input.analogSliderTime = s_input.analogSliderTime + deltaTime;
       fVar6 = auVar7._0_4_;
       if (fVar6 <= s_input.analogSliderTime) {
         do {
@@ -434,25 +435,24 @@ DevGui_UpdateIntScroll_Internal
 LAB_141faacb5:
       s_input.analogSliderTime = 0.0;
     }
-    lVar5 = param_2 + iVar3;
-    if ((param_3 < lVar5) && (param_3 = lVar5, param_4 <= lVar5)) {
-      param_3 = param_4;
+    lVar5 = value + iVar3;
+    if ((min < lVar5) && (min = lVar5, max <= lVar5)) {
+      min = max;
     }
   }
-  return param_3;
+  return min;
 }
 
 
 // 141FAAA40  DevGui_UpdateIntScroll  (devgui/devgui_input.cpp:584)
 
-int __cdecl
-DevGui_UpdateIntScroll(float param_1,int param_2,int param_3,int param_4,DevGuiInputAxis param_5)
+int __cdecl DevGui_UpdateIntScroll(float deltaTime,int value,int min,int max,DevGuiInputAxis axis)
 
 {
   long64 lVar1;
   
   lVar1 = DevGui_UpdateIntScroll_Internal
-                    (param_1,(longlong)param_2,(longlong)param_3,(longlong)param_4,param_5);
+                    (deltaTime,(longlong)value,(longlong)min,(longlong)max,axis);
   return (int)lVar1;
 }
 
@@ -462,8 +462,7 @@ DevGui_UpdateIntScroll(float param_1,int param_2,int param_3,int param_4,DevGuiI
 // global s_input 1515dde94 HighGlobal int (4)
 
 long64 __cdecl
-DevGui_UpdateInt64Scroll
-          (float param_1,long64 param_2,long64 param_3,long64 param_4,DevGuiInputAxis param_5)
+DevGui_UpdateInt64Scroll(float deltaTime,long64 value,long64 min,long64 max,DevGuiInputAxis axis)
 
 {
   undefined1 auVar1 [16];
@@ -474,26 +473,26 @@ DevGui_UpdateInt64Scroll
   float fVar6;
   undefined1 auVar7 [16];
   
-  lVar5 = param_4 - param_3;
+  lVar5 = max - min;
   if (lVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(range >= 0)","%s");
   }
-  if (SCROLL_YAXIS < param_5) {
+  if (SCROLL_YAXIS < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(axis >= SCROLL_XAXIS && axis < SCROLL_AXIS_COUNT)","%s")
     ;
   }
   if (lVar5 == 0) {
-    param_3 = 0;
+    min = 0;
   }
   else {
-    lVar4 = (longlong)(int)param_5;
+    lVar4 = (longlong)(int)axis;
     iVar3 = 0;
     if (s_input.digitalStates[lVar4] == SCROLL_HELD) {
-      s_input.digitalSliderTime = s_input.digitalSliderTime + param_1;
+      s_input.digitalSliderTime = s_input.digitalSliderTime + deltaTime;
       auVar7 = vminss_avx(ZEXT416((uint)(0.1 / s_input.scrollScale)),
                           ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
       fVar6 = auVar7._0_4_;
@@ -519,7 +518,7 @@ DevGui_UpdateInt64Scroll
       auVar7 = vminss_avx(ZEXT416((uint)((s_input.sliderScrollTime / (float)lVar5) /
                                         ABS(s_input.scrollScale * s_input.analogAxis[lVar4]))),
                           ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
-      s_input.analogSliderTime = s_input.analogSliderTime + param_1;
+      s_input.analogSliderTime = s_input.analogSliderTime + deltaTime;
       fVar6 = auVar7._0_4_;
       if (fVar6 <= s_input.analogSliderTime) {
         do {
@@ -545,12 +544,12 @@ DevGui_UpdateInt64Scroll
 LAB_141faacb5:
       s_input.analogSliderTime = 0.0;
     }
-    lVar5 = param_2 + iVar3;
-    if ((param_3 < lVar5) && (param_3 = lVar5, param_4 <= lVar5)) {
-      param_3 = param_4;
+    lVar5 = value + iVar3;
+    if ((min < lVar5) && (min = lVar5, max <= lVar5)) {
+      min = max;
     }
   }
-  return param_3;
+  return min;
 }
 
 
@@ -560,7 +559,7 @@ LAB_141faacb5:
 
 ulong64 __cdecl
 DevGui_UpdateUInt64Scroll
-          (float param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4,DevGuiInputAxis param_5)
+          (float deltaTime,ulong64 value,ulong64 min,ulong64 max,DevGuiInputAxis axis)
 
 {
   undefined1 auVar1 [16];
@@ -572,26 +571,26 @@ DevGui_UpdateUInt64Scroll
   float fVar7;
   undefined1 auVar8 [16];
   
-  lVar6 = param_4 - param_3;
+  lVar6 = max - min;
   if (lVar6 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(range >= 0)","%s");
   }
-  if (SCROLL_YAXIS < param_5) {
+  if (SCROLL_YAXIS < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(axis >= SCROLL_XAXIS && axis < SCROLL_AXIS_COUNT)","%s")
     ;
   }
   if (lVar6 == 0) {
-    param_3 = 0;
+    min = 0;
   }
   else {
-    lVar4 = (longlong)(int)param_5;
+    lVar4 = (longlong)(int)axis;
     iVar3 = 0;
     if (s_input.digitalStates[lVar4] == SCROLL_HELD) {
-      s_input.digitalSliderTime = s_input.digitalSliderTime + param_1;
+      s_input.digitalSliderTime = s_input.digitalSliderTime + deltaTime;
       auVar8 = vminss_avx(ZEXT416((uint)(0.1 / s_input.scrollScale)),
                           ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
       fVar7 = auVar8._0_4_;
@@ -617,7 +616,7 @@ DevGui_UpdateUInt64Scroll
       auVar8 = vminss_avx(ZEXT416((uint)((s_input.sliderScrollTime / (float)lVar6) /
                                         ABS(s_input.scrollScale * s_input.analogAxis[lVar4]))),
                           ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
-      s_input.analogSliderTime = s_input.analogSliderTime + param_1;
+      s_input.analogSliderTime = s_input.analogSliderTime + deltaTime;
       fVar7 = auVar8._0_4_;
       if (fVar7 <= s_input.analogSliderTime) {
         do {
@@ -643,13 +642,12 @@ DevGui_UpdateUInt64Scroll
 LAB_141faacb5:
       s_input.analogSliderTime = 0.0;
     }
-    uVar5 = param_2 + (longlong)iVar3;
-    if (((longlong)param_3 < (longlong)uVar5) &&
-       (param_3 = uVar5, (longlong)param_4 <= (longlong)uVar5)) {
-      param_3 = param_4;
+    uVar5 = value + (longlong)iVar3;
+    if (((longlong)min < (longlong)uVar5) && (min = uVar5, (longlong)max <= (longlong)uVar5)) {
+      min = max;
     }
   }
-  return param_3;
+  return min;
 }
 
 
@@ -658,8 +656,8 @@ LAB_141faacb5:
 
 float __cdecl
 DevGui_UpdateFloatScroll
-          (float param_1,float param_2,float param_3,float param_4,float param_5,
-          DevGuiInputAxis param_6,float param_7)
+          (float deltaTime,float value,float min,float max,float step,DevGuiInputAxis axis,
+          float minChange)
 
 {
   longlong lVar1;
@@ -671,43 +669,43 @@ DevGui_UpdateFloatScroll
   undefined1 auVar6 [64];
   
   auVar5._4_60_ = in_register_000012c4;
-  auVar5._0_4_ = param_4;
-  if (param_4 - param_3 < 0.0) {
+  auVar5._0_4_ = max;
+  if (max - min < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(range >= 0)","%s");
   }
-  if (param_5 == 0.0) {
+  if (step == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(step)","%s");
   }
-  if (SCROLL_YAXIS < param_6) {
+  if (SCROLL_YAXIS < axis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\devgui\\devgui_input.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(axis >= SCROLL_XAXIS && axis < SCROLL_AXIS_COUNT)","%s")
     ;
   }
-  lVar1 = (longlong)(int)param_6;
+  lVar1 = (longlong)(int)axis;
   fVar4 = ((s_input.scrollScale * s_input.analogAxis[lVar1]) / s_input.sliderScrollTime) *
-          (param_4 - param_3) * param_1;
+          (max - min) * deltaTime;
   auVar6 = ZEXT464((uint)fVar4);
   if (s_input.digitalStates[lVar1] == SCROLL_HELD) {
     auVar3 = vminss_avx(ZEXT416((uint)(0.1 / s_input.scrollScale)),
                         ZEXT416((uint)s_input.sliderScrollMaxTimeStep));
-    for (s_input.digitalSliderTime = s_input.digitalSliderTime + param_1;
+    for (s_input.digitalSliderTime = s_input.digitalSliderTime + deltaTime;
         auVar3._0_4_ < s_input.digitalSliderTime;
         s_input.digitalSliderTime = s_input.digitalSliderTime - auVar3._0_4_) {
-      auVar6 = ZEXT464((uint)(auVar6._0_4_ + param_5 * s_input.digitalAxis[lVar1]));
+      auVar6 = ZEXT464((uint)(auVar6._0_4_ + step * s_input.digitalAxis[lVar1]));
     }
   }
   else if (s_input.digitalStates[lVar1] == SCROLL_PRESSED) {
-    auVar6 = ZEXT464((uint)(fVar4 + param_5 * s_input.digitalAxis[lVar1]));
+    auVar6 = ZEXT464((uint)(fVar4 + step * s_input.digitalAxis[lVar1]));
   }
   fVar4 = auVar6._0_4_;
   bVar2 = false;
   if (fVar4 < 0.0) {
-    auVar3._0_4_ = -param_7;
+    auVar3._0_4_ = -minChange;
     auVar3._4_4_ = 0x80000000;
     auVar3._8_4_ = 0x80000000;
     auVar3._12_4_ = 0x80000000;
@@ -717,35 +715,35 @@ DevGui_UpdateFloatScroll
     bVar2 = fVar4 < 0.0;
   }
   if (!bVar2 && fVar4 != 0.0) {
-    auVar3 = vmaxss_avx(auVar6._0_16_,ZEXT416((uint)param_7));
+    auVar3 = vmaxss_avx(auVar6._0_16_,ZEXT416((uint)minChange));
     auVar6 = ZEXT1664(auVar3);
   }
-  fVar4 = param_2 + auVar6._0_4_;
-  if (param_3 < fVar4) {
+  fVar4 = value + auVar6._0_4_;
+  if (min < fVar4) {
     auVar3 = vcmpss_avx(auVar5._0_16_,ZEXT416((uint)fVar4),2);
     auVar3 = vblendvps_avx(ZEXT416((uint)fVar4),auVar5._0_16_,auVar3);
-    param_3 = auVar3._0_4_;
+    min = auVar3._0_4_;
   }
-  return param_3;
+  return min;
 }
 
 
 // 141FAA6A0  DevGui_IsButtonDown  (devgui/devgui_input.cpp:654)
 
-bool __cdecl DevGui_IsButtonDown(DevGuiInputButton param_1)
+bool __cdecl DevGui_IsButtonDown(DevGuiInputButton button)
 
 {
-  return s_input.buttonDown[(int)param_1];
+  return s_input.buttonDown[(int)button];
 }
 
 
 // 141FAA6C0  DevGui_IsButtonPressed  (devgui/devgui_input.cpp:663)
 
-bool __cdecl DevGui_IsButtonPressed(DevGuiInputButton param_1)
+bool __cdecl DevGui_IsButtonPressed(DevGuiInputButton button)
 
 {
-  if ((s_input.buttonDown[(int)param_1] != false) && (s_input.prevButtonDown[(int)param_1] == false)
-     ) {
+  if ((s_input.buttonDown[(int)button] != false) && (s_input.prevButtonDown[(int)button] == false))
+  {
     return true;
   }
   return false;
@@ -754,11 +752,11 @@ bool __cdecl DevGui_IsButtonPressed(DevGuiInputButton param_1)
 
 // 141FAA6F0  DevGui_IsButtonReleased  (devgui/devgui_input.cpp:672)
 
-bool __cdecl DevGui_IsButtonReleased(DevGuiInputButton param_1)
+bool __cdecl DevGui_IsButtonReleased(DevGuiInputButton button)
 
 {
-  if ((s_input.buttonDown[(int)param_1] == false) && (s_input.prevButtonDown[(int)param_1] != false)
-     ) {
+  if ((s_input.buttonDown[(int)button] == false) && (s_input.prevButtonDown[(int)button] != false))
+  {
     return true;
   }
   return false;

@@ -113,10 +113,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __thiscall GStaticSP::GetCharacterInfo(GStaticSP *this,int param_1)
+characterInfo_t * __thiscall GStaticSP::GetCharacterInfo(GStaticSP *this,int characterIndex)
 
 {
-  if (param_1 != 0) {
+  if (characterIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"(unsigned)( characterIndex ) < (unsigned)( (1) )",
@@ -144,10 +144,10 @@ characterInfo_t * __thiscall GStaticSP::GetCharacterInfo(GStaticSP *this,int par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall GStaticSP::HasCharacterInfo(GStaticSP *this,int param_1)
+bool __thiscall GStaticSP::HasCharacterInfo(GStaticSP *this,int entNum)
 
 {
-  return param_1 == 0;
+  return entNum == 0;
 }
 
 
@@ -169,10 +169,10 @@ bool __thiscall GStaticSP::HasCharacterInfo(GStaticSP *this,int param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterInfo_t * __thiscall GStaticSP::GetCharacterInfo(GStaticSP *this,int param_1)
+characterInfo_t * __thiscall GStaticSP::GetCharacterInfo(GStaticSP *this,int characterIndex)
 
 {
-  if (param_1 != 0) {
+  if (characterIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(unsigned)( characterIndex ) < (unsigned)( (1) )",
@@ -212,12 +212,12 @@ characterInfo_t * __thiscall GStaticSP::GetCharacterInfo(GStaticSP *this,int par
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *this,int param_1)
+characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *this,int entNum)
 
 {
   int iVar1;
   
-  if (param_1 == 0) {
+  if (entNum == 0) {
     if (this == (GStaticSP *)0xffffffffffffb398) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x3a,
@@ -228,15 +228,15 @@ characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *th
     }
   }
   else {
-    if (0x7ff < (uint)param_1) {
+    if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x41,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                          "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    iVar1 = G_IsEntityInUse(param_1);
-    if ((iVar1 != 0) && (g_entities[param_1].actor != (actor_s *)0x0)) {
-      return &(g_entities[param_1].actor)->charAnimState;
+    iVar1 = G_IsEntityInUse(entNum);
+    if ((iVar1 != 0) && (g_entities[entNum].actor != (actor_s *)0x0)) {
+      return &(g_entities[entNum].actor)->charAnimState;
     }
   }
   return (characterAnimState_t *)0x0;
@@ -273,12 +273,12 @@ characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *th
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *this,int param_1)
+characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *this,int entNum)
 
 {
   int iVar1;
   
-  if (param_1 == 0) {
+  if (entNum == 0) {
     if (this == (GStaticSP *)0xffffffffffffb398) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x50,
@@ -289,15 +289,15 @@ characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *th
     }
   }
   else {
-    if (0x7ff < (uint)param_1) {
+    if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x57,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                          "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    iVar1 = G_IsEntityInUse(param_1);
-    if ((iVar1 != 0) && (g_entities[param_1].actor != (actor_s *)0x0)) {
-      return &(g_entities[param_1].actor)->charAnimState;
+    iVar1 = G_IsEntityInUse(entNum);
+    if ((iVar1 != 0) && (g_entities[entNum].actor != (actor_s *)0x0)) {
+      return &(g_entities[entNum].actor)->charAnimState;
     }
   }
   return (characterAnimState_t *)0x0;
@@ -328,12 +328,12 @@ characterAnimState_t * __thiscall GStaticSP::GetCharacterAnimState(GStaticSP *th
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XModel * __thiscall GStaticSP::GetXModel(GStaticSP *this,char *param_1)
+XModel * __thiscall GStaticSP::GetXModel(GStaticSP *this,char *name)
 
 {
   XModel *pXVar1;
   
-  pXVar1 = SV_Game_GetXModel(param_1);
+  pXVar1 = SV_Game_GetXModel(name);
   return pXVar1;
 }
 
@@ -364,8 +364,8 @@ XModel * __thiscall GStaticSP::GetXModel(GStaticSP *this,char *param_1)
 
 int __thiscall
 GStaticSP::BuildReferenceCharacterModels
-          (GStaticSP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (GStaticSP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   return 0;
@@ -397,31 +397,32 @@ GStaticSP::BuildReferenceCharacterModels
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 XModel * __thiscall
-GStaticSP::GetAttachXModel(GStaticSP *this,characterInfo_t *param_1,int param_2,bool param_3)
+GStaticSP::GetAttachXModel
+          (GStaticSP *this,characterInfo_t *ci,int attachModelIndex,bool isReferenceModel)
 
 {
   XModel *pXVar1;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (8 < (uint)param_2) {
+  if (8 < (uint)attachModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attachModelIndex ) < (unsigned)( 9 )",
                        "attachModelIndex doesn\'t index MAX_CLIENT_ATTACH_MODELS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3) {
+  if (isReferenceModel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"( !isReferenceModel )",
                        "SP does not have model customization. isReferenceModel flag cannot be set to true."
                       );
   }
-  pXVar1 = SV_Game_GetXModel(param_1->attachModelNames[param_2]);
+  pXVar1 = SV_Game_GetXModel(ci->attachModelNames[attachModelIndex]);
   return pXVar1;
 }
 
@@ -452,8 +453,8 @@ GStaticSP::GetAttachXModel(GStaticSP *this,characterInfo_t *param_1,int param_2,
 
 int __thiscall
 GStaticSP::BuildReferenceCorpseModels
-          (GStaticSP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (GStaticSP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   return 0;
@@ -486,13 +487,13 @@ GStaticSP::BuildReferenceCorpseModels
 
 DObj * __thiscall
 GStaticSP::CreateDObj
-          (GStaticSP *this,DObjModel *param_1,ushort param_2,XAnimTree *param_3,int param_4,
-          int param_5,bool param_6)
+          (GStaticSP *this,DObjModel *dobjModels,ushort numModels,XAnimTree *tree,int handle,
+          int otherClientNum,bool requiresIKPreCache)
 
 {
   DObj *pDVar1;
   
-  pDVar1 = Com_ServerDObjCreate(param_1,param_2,param_3,param_4,param_6);
+  pDVar1 = Com_ServerDObjCreate(dobjModels,numModels,tree,handle,requiresIKPreCache);
   return pDVar1;
 }
 
@@ -526,16 +527,16 @@ GStaticSP::CreateDObj
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall GStaticSP::SafeDObjFree(GStaticSP *this,int param_1)
+void __thiscall GStaticSP::SafeDObjFree(GStaticSP *this,int handle)
 
 {
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handle ) < (unsigned)( ( 2048 ) )",
                        "handle doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  G_Utils_DObjSafeFree(g_entities + param_1);
+  G_Utils_DObjSafeFree(g_entities + handle);
   return;
 }
 
@@ -566,9 +567,10 @@ void __thiscall GStaticSP::SafeDObjFree(GStaticSP *this,int param_1)
 
 ushort __thiscall
 GStaticSP::AttachWeapon
-          (GStaticSP *this,DObjModel *param_1,ushort param_2,characterInfo_t *param_3,bool param_4,
-          uint *param_5,uint *param_6,int *param_7,int *param_8,int *param_9,
-          CharacterModelType (*param_10) [128])
+          (GStaticSP *this,DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,
+          bool useReferenceModels,uint *inOutFirstWeaponModelIdx,uint *inOutFirstWeaponBoneIdx,
+          int *heldWeaponModelIdx1,int *heldWeaponModelIdx2,int *stowedWeaponModelIdx,
+          CharacterModelType (*outModelTypes) [128])
 
 {
                     /* WARNING: Subroutine does not return */
@@ -605,8 +607,8 @@ GStaticSP::AttachWeapon
 
 ushort __thiscall
 GStaticSP::BodyModel
-          (GStaticSP *this,DObjModel *param_1,ushort param_2,entityState_t *param_3,
-          characterInfo_t *param_4,bool param_5)
+          (GStaticSP *this,DObjModel *dobjModels,ushort numModels,entityState_t *es,
+          characterInfo_t *ci,bool isReferenceModel)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -644,21 +646,21 @@ GStaticSP::BodyModel
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall GStaticSP::GetAngles(GStaticSP *this,int param_1,vec3_t *param_2)
+void __thiscall GStaticSP::GetAngles(GStaticSP *this,int entIndex,vec3_t *outAngles)
 
 {
   gentity_s *pgVar1;
   
   pgVar1 = g_entities;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIndex ) < (unsigned)( ( 2048 ) )",
                        "entIndex doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  param_2->v[0] = g_entities[param_1].r.currentAngles.v[0];
-  param_2->v[1] = pgVar1[param_1].r.currentAngles.v[1];
-  param_2->v[2] = pgVar1[param_1].r.currentAngles.v[2];
+  outAngles->v[0] = g_entities[entIndex].r.currentAngles.v[0];
+  outAngles->v[1] = pgVar1[entIndex].r.currentAngles.v[1];
+  outAngles->v[2] = pgVar1[entIndex].r.currentAngles.v[2];
   return;
 }
 
@@ -681,10 +683,10 @@ void __thiscall GStaticSP::GetAngles(GStaticSP *this,int param_1,vec3_t *param_2
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-BgPlayerEvents * __thiscall GStaticSP::GetPlayerEvents(GStaticSP *this,int param_1)
+BgPlayerEvents * __thiscall GStaticSP::GetPlayerEvents(GStaticSP *this,int entityIndex)
 
 {
-  if (param_1 != 0) {
+  if (entityIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_static_sp.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (1) )",

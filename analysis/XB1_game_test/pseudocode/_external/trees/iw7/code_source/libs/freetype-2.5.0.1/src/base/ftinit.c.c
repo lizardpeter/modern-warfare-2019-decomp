@@ -4,19 +4,19 @@
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl FT_Add_Default_Modules(FT_LibraryRec_ *param_1)
+void __cdecl FT_Add_Default_Modules(FT_LibraryRec_ *library)
 
 {
-  FT_Module_Class_ *pFVar1;
-  FT_Module_Class_ **ppFVar2;
+  FT_Module_Class_ *clazz;
+  FT_Module_Class_ **ppFVar1;
   
-  pFVar1 = &autofit_module_class;
-  ppFVar2 = ft_default_modules;
+  clazz = &autofit_module_class;
+  ppFVar1 = ft_default_modules;
   do {
-    FT_Add_Module(param_1,pFVar1);
-    pFVar1 = ppFVar2[1];
-    ppFVar2 = ppFVar2 + 1;
-  } while (pFVar1 != (FT_Module_Class_ *)0x0);
+    FT_Add_Module(library,clazz);
+    clazz = ppFVar1[1];
+    ppFVar1 = ppFVar1 + 1;
+  } while (clazz != (FT_Module_Class_ *)0x0);
   return;
 }
 
@@ -25,22 +25,22 @@ void __cdecl FT_Add_Default_Modules(FT_LibraryRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Init_FreeType(FT_LibraryRec_ **param_1)
+int __cdecl FT_Init_FreeType(FT_LibraryRec_ **alibrary)
 
 {
   int iVar1;
-  FT_MemoryRec_ *_Memory;
+  FT_MemoryRec_ *memory;
   
-  _Memory = FT_New_Memory();
-  if (_Memory == (FT_MemoryRec_ *)0x0) {
+  memory = FT_New_Memory();
+  if (memory == (FT_MemoryRec_ *)0x0) {
     return 7;
   }
-  iVar1 = FT_New_Library(_Memory,param_1);
+  iVar1 = FT_New_Library(memory,alibrary);
   if (iVar1 != 0) {
-    FT_Done_Memory(_Memory);
+    FT_Done_Memory(memory);
     return iVar1;
   }
-  FT_Add_Default_Modules(*param_1);
+  FT_Add_Default_Modules(*alibrary);
   return 0;
 }
 
@@ -49,15 +49,15 @@ int __cdecl FT_Init_FreeType(FT_LibraryRec_ **param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Done_FreeType(FT_LibraryRec_ *param_1)
+int __cdecl FT_Done_FreeType(FT_LibraryRec_ *library)
 
 {
-  FT_MemoryRec_ *_Memory;
+  FT_MemoryRec_ *p;
   
-  if (param_1 != (FT_LibraryRec_ *)0x0) {
-    _Memory = param_1->memory;
-    FT_Done_Library(param_1);
-    FT_Done_Memory(_Memory);
+  if (library != (FT_LibraryRec_ *)0x0) {
+    p = library->memory;
+    FT_Done_Library(library);
+    FT_Done_Memory(p);
   }
   return 0;
 }

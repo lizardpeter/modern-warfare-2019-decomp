@@ -6,7 +6,7 @@
 
 int __cdecl
 BT_UpdateEveryFrame_CheckCover
-          (BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   return 1;
@@ -38,15 +38,15 @@ BT_UpdateEveryFrame_CheckCover
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_SetStateHide(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_SetStateHide(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  ai_scripted_t *paVar2;
+  gentity_s *ent;
+  ai_scripted_t *paVar1;
   
-  pgVar1 = BT_GetEnt(param_2);
-  paVar2 = AI_GetAIScripted(pgVar1);
-  Scr_SetString(&(paVar2->blackboard).m_CoverState,scr_const.hide);
+  ent = BT_GetEnt(entNum);
+  paVar1 = AI_GetAIScripted(ent);
+  Scr_SetString(&(paVar1->blackboard).m_CoverState,scr_const.hide);
   return 1;
 }
 
@@ -89,23 +89,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_ShouldReload(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_ShouldReload(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
-  ai_scripted_t *paVar3;
-  Weapon *pWVar4;
-  float fVar5;
+  gentity_s *ent;
+  ai_scripted_t *paVar2;
+  Weapon *r_weapon;
+  float fVar3;
   AIWrapper local_68;
   
-  fVar5 = BT_Builtin_GetFloatParam(param_1,param_3,param_4);
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_68,pgVar2);
-  paVar3 = AI_GetAIScripted(pgVar2);
-  pWVar4 = (Weapon *)(**(code **)((local_68.m_pAI)->_padding_ + 0x390))();
-  iVar1 = BG_GetClipSize((playerState_s *)0x0,pWVar4,false);
-  return (uint)((float)(paVar3->weaponInfo).bulletsInClip <= (float)iVar1 * fVar5);
+  fVar3 = BT_Builtin_GetFloatParam(pTree,taskID,paramsID);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_68,ent);
+  paVar2 = AI_GetAIScripted(ent);
+  r_weapon = (Weapon *)(**(code **)((local_68.m_pAI)->_padding_ + 0x390))();
+  iVar1 = BG_GetClipSize((playerState_s *)0x0,r_weapon,false);
+  return (uint)((float)(paVar2->weaponInfo).bulletsInClip <= (float)iVar1 * fVar3);
 }
 
 
@@ -138,37 +138,38 @@ BT_Cover_ShouldReload(BehaviorTree *param_1,int param_2,int param_3,int param_4,
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_Reload_Update(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_Reload_Update
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
-  bool bVar4;
-  int iVar5;
-  gentity_s *pgVar6;
-  ai_scripted_t *paVar7;
-  Ai_Asm *pAVar8;
-  ASM_Instance *pAVar9;
+  scr_string_t tagName;
+  scr_string_t eventName;
+  bool bVar2;
+  int iVar3;
+  gentity_s *ent;
+  ai_scripted_t *paVar4;
+  Ai_Asm *pAVar5;
+  ASM_Instance *pInst;
   
-  pgVar6 = BT_GetEnt(param_2);
-  paVar7 = AI_GetAIScripted(pgVar6);
-  sVar1 = (pgVar6->s).number;
-  pAVar8 = Ai_Asm::Singleton();
-  pAVar9 = Ai_Asm::GetInstance(pAVar8,(ASM_Context *)0x0,(int)sVar1);
-  sVar3 = scr_const.end;
-  sVar2 = scr_const.reload;
-  pAVar8 = Ai_Asm::Singleton();
-  bVar4 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar8,pAVar9,sVar2,sVar3);
-  if (bVar4) {
-    iVar5 = 1;
+  ent = BT_GetEnt(entNum);
+  paVar4 = AI_GetAIScripted(ent);
+  sVar1 = (ent->s).number;
+  pAVar5 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar5,(ASM_Context *)0x0,(int)sVar1);
+  eventName = scr_const.end;
+  tagName = scr_const.reload;
+  pAVar5 = Ai_Asm::Singleton();
+  bVar2 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar5,pInst,tagName,eventName);
+  if (bVar2) {
+    iVar3 = 1;
   }
   else {
-    (paVar7->blackboard).m_bReload = true;
-    Scr_SetString(&(paVar7->blackboard).m_CoverState,scr_const.hide);
-    iVar5 = 2;
+    (paVar4->blackboard).m_bReload = true;
+    Scr_SetString(&(paVar4->blackboard).m_CoverState,scr_const.hide);
+    iVar3 = 2;
   }
-  return iVar5;
+  return iVar3;
 }
 
 
@@ -197,63 +198,64 @@ BT_Cover_Reload_Update(BehaviorTree *param_1,int param_2,int param_3,int param_4
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_MustChangeStance(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_MustChangeStance
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   scr_string_t sVar1;
   bool bVar2;
   ushort uVar3;
-  gentity_s *pgVar4;
-  ai_scripted_t *paVar5;
-  pathnode_t *ppVar6;
+  gentity_s *ent;
+  ai_scripted_t *paVar4;
+  pathnode_t *node;
   AIWrapper local_58;
   
-  pgVar4 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar4);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0x49,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  paVar5 = AI_GetAIScripted(pgVar4);
-  ppVar6 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
-  if (ppVar6 == (pathnode_t *)0x0) {
+  paVar4 = AI_GetAIScripted(ent);
+  node = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0x4d,ASSERT_TYPE_ASSERT,"( pCoverNode )",
                        "expecting Cover_MustChangeStance to only be called from within the cover bt."
                       );
   }
-  uVar3 = (ppVar6->constant).type;
+  uVar3 = (node->constant).type;
   if (uVar3 == 0x1f) {
-    uVar3 = (ppVar6->dynamic).field4_0x1e.turretEntNumber;
+    uVar3 = (node->dynamic).field4_0x1e.turretEntNumber;
   }
   if ((uVar3 == 0xc) || (uVar3 == 5)) {
-    if ((paVar5->eCurrentStance == STANCE_PRONE) &&
-       ((paVar5->blackboard).m_DesiredStance == STANCE_PRONE)) {
+    if ((paVar4->eCurrentStance == STANCE_PRONE) &&
+       ((paVar4->blackboard).m_DesiredStance == STANCE_PRONE)) {
       return 0;
     }
   }
   else {
-    bVar2 = AIScriptedInterface::IsStanceAllowed(local_58.m_pAI,paVar5->eCurrentStance);
+    bVar2 = AIScriptedInterface::IsStanceAllowed(local_58.m_pAI,paVar4->eCurrentStance);
     if (bVar2) {
-      sVar1 = (paVar5->blackboard).m_CrouchArrivalType;
+      sVar1 = (paVar4->blackboard).m_CrouchArrivalType;
       if ((sVar1 != scr_const.cover_left_crouch_cc) && (sVar1 != scr_const.cover_right_crouch_cc)) {
-        bVar2 = Path_DoesNodeAllowStance(ppVar6,scr_const.stand);
-        if ((bVar2) && (bVar2 = Path_DoesNodeAllowStance(ppVar6,scr_const.crouch), !bVar2)) {
-          (paVar5->blackboard).m_DesiredStance = STANCE_STAND;
+        bVar2 = Path_DoesNodeAllowStance(node,scr_const.stand);
+        if ((bVar2) && (bVar2 = Path_DoesNodeAllowStance(node,scr_const.crouch), !bVar2)) {
+          (paVar4->blackboard).m_DesiredStance = STANCE_STAND;
           return 0;
         }
-        bVar2 = Path_DoesNodeAllowStance(ppVar6,scr_const.crouch);
+        bVar2 = Path_DoesNodeAllowStance(node,scr_const.crouch);
         if (!bVar2) {
           return 0;
         }
-        bVar2 = Path_DoesNodeAllowStance(ppVar6,scr_const.stand);
+        bVar2 = Path_DoesNodeAllowStance(node,scr_const.stand);
         if (bVar2) {
           return 0;
         }
       }
-      (paVar5->blackboard).m_DesiredStance = STANCE_CROUCH;
+      (paVar4->blackboard).m_DesiredStance = STANCE_CROUCH;
       return 0;
     }
   }
@@ -298,7 +300,7 @@ BT_Cover_MustChangeStance(BehaviorTree *param_1,int param_2,int param_3,int para
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_MayShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_MayShuffle(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
@@ -309,7 +311,7 @@ BT_Cover_MayShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_4,uc
   pathnode_t *ppVar6;
   AIWrapper local_68;
   
-  pgVar4 = BT_GetEnt(param_2);
+  pgVar4 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_68,pgVar4);
   if (local_68.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -319,8 +321,8 @@ BT_Cover_MayShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_4,uc
   paVar5 = AI_GetAIScripted(pgVar4);
   ppVar6 = AIScriptedInterface::GetCoverNode(local_68.m_pAI);
   if (ppVar6 != (pathnode_t *)0x0) {
-    if (((((param_4 == 0xffff) || (bVar1 = BT_Builtin_GetBoolParam(param_1,param_3,param_4), !bVar1)
-          ) || (iVar3 = G_irand(0,3), iVar3 != 0)) &&
+    if (((((paramsID == 0xffff) || (bVar1 = BT_Builtin_GetBoolParam(pTree,taskID,paramsID), !bVar1))
+         || (iVar3 = G_irand(0,3), iVar3 != 0)) &&
         ((((paVar5->coverInfo).startTime + 4000 <= level.time &&
           (pgVar4 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_68.m_pAI),
           pgVar4 != (gentity_s *)0x0)) &&
@@ -370,13 +372,14 @@ BT_Cover_MayShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_4,uc
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_AttemptShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_AttemptShuffle
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
   bool bVar2;
-  gentity_s *pgVar3;
-  ai_scripted_t *paVar4;
+  gentity_s *ent;
+  ai_scripted_t *paVar3;
   pathnode_t *this;
   pathnode_t *this_00;
   undefined1 auStackY_b8 [32];
@@ -386,34 +389,34 @@ BT_Cover_AttemptShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pgVar3 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_88,pgVar3);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_88,ent);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0xa2,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  paVar4 = AI_GetAIScripted(pgVar3);
+  paVar3 = AI_GetAIScripted(ent);
   this = AIScriptedInterface::GetCoverNode(local_88.m_pAI);
   if (this != (pathnode_t *)0x0) {
-    this_00 = (paVar4->blackboard).m_pShuffleNode;
+    this_00 = (paVar3->blackboard).m_pShuffleNode;
     if ((this_00 != (pathnode_t *)0x0) ||
        (((this_00 = AIScriptedInterface::Cover_FindShuffleCoverNode(local_88.m_pAI),
          this_00 != (pathnode_t *)0x0 && (this_00 != this)) &&
-        (this_00 != *(pathnode_t **)(paVar4->_padding_ + 0x70))))) {
+        (this_00 != *(pathnode_t **)(paVar3->_padding_ + 0x70))))) {
       pathnode_t::GetPos(this,&local_28);
       pathnode_t::GetPos(this_00,&local_38);
       if (16.0 <= (local_38.v[1] - local_28.v[1]) * (local_38.v[1] - local_28.v[1]) +
                   (local_38.v[0] - local_28.v[0]) * (local_38.v[0] - local_28.v[0]) +
                   (local_38.v[2] - local_28.v[2]) * (local_38.v[2] - local_28.v[2])) {
-        bVar1 = (paVar4->nodeSelect).keepClaimedNodeIfValid;
-        (paVar4->nodeSelect).keepClaimedNodeIfValid = false;
+        bVar1 = (paVar3->nodeSelect).keepClaimedNodeIfValid;
+        (paVar3->nodeSelect).keepClaimedNodeIfValid = false;
         bVar2 = AIScriptedInterface::Cover_UseCoverNode(local_88.m_pAI,this_00);
         if (bVar2) {
-          (paVar4->blackboard).m_pShuffleNode = this_00;
+          (paVar3->blackboard).m_pShuffleNode = this_00;
           return 2;
         }
-        (paVar4->nodeSelect).keepClaimedNodeIfValid = bVar1;
+        (paVar3->nodeSelect).keepClaimedNodeIfValid = bVar1;
       }
     }
     return 0;
@@ -453,7 +456,8 @@ BT_Cover_AttemptShuffle(BehaviorTree *param_1,int param_2,int param_3,int param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_ConsiderDropLMG(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_ConsiderDropLMG
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   longlong lVar1;
@@ -465,10 +469,10 @@ BT_Cover_ConsiderDropLMG(BehaviorTree *param_1,int param_2,int param_3,int param
   ai_scripted_t *paVar7;
   pathnode_t *ppVar8;
   Weapon *pWVar9;
-  scrContext_t *psVar10;
+  scrContext_t *scrContext;
   AIWrapper local_58;
   
-  pgVar6 = BT_GetEnt(param_2);
+  pgVar6 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_58,pgVar6);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -488,8 +492,8 @@ BT_Cover_ConsiderDropLMG(BehaviorTree *param_1,int param_2,int param_3,int param
         pWVar9 = (Weapon *)(**(code **)((local_58.m_pAI)->_padding_ + 0x390))(local_58.m_pAI);
         wVar5 = BG_GetWeaponClass(pWVar9,false);
         if (wVar5 == WEAPCLASS_MG) {
-          psVar10 = ScriptContext_Server();
-          pWVar9 = GScr_Weapon_GetWeapon(psVar10,paVar7->sidearmWeapon);
+          scrContext = ScriptContext_Server();
+          pWVar9 = GScr_Weapon_GetWeapon(scrContext,paVar7->sidearmWeapon);
           if (pWVar9->weaponIdx == 0) {
             wVar5 = BG_GetWeaponClass(pWVar9,false);
             (paVar7->blackboard).m_WeaponRequest = wVar5;
@@ -505,7 +509,7 @@ BT_Cover_ConsiderDropLMG(BehaviorTree *param_1,int param_2,int param_3,int param
 // 1409EEC60  DebugLeaveCover  (game/ai/ai_bt_builtin_cover.cpp:245)
 // global DVARINT_ai_debugEntIndex 14bb31a88 HighGlobal dvar_t * (8)
 
-void __cdecl DebugLeaveCover(int param_1,char *param_2)
+void __cdecl DebugLeaveCover(int entNum,char *reason)
 
 {
   int iVar1;
@@ -523,7 +527,7 @@ void __cdecl DebugLeaveCover(int param_1,char *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-      if (((pdVar2->current).integer == 0x7ff) || ((pdVar2->current).integer == param_1)) {
+      if (((pdVar2->current).integer == 0x7ff) || ((pdVar2->current).integer == entNum)) {
         Com_Printf(0x12,"%s");
       }
     }
@@ -558,22 +562,22 @@ void __cdecl DebugLeaveCover(int param_1,char *param_2)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_IsAtCover(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_IsAtCover(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutIndexIndex)
 
 {
-  pathnode_t *ppVar1;
-  longlong lVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  bool bVar5;
-  char cVar6;
-  ushort uVar7;
-  gentity_s *pgVar8;
-  longlong *plVar9;
-  char *pcVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
+  pathnode_t *node;
+  longlong lVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
+  bool bVar4;
+  char cVar5;
+  ushort uVar6;
+  gentity_s *ent;
+  longlong *plVar7;
+  char *reason;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [64];
   undefined1 auStackY_d8 [32];
   AIWrapper local_98;
   vec3_t local_48;
@@ -581,88 +585,88 @@ BT_Cover_IsAtCover(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pgVar8 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_98,pgVar8);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_98,ent);
   if (local_98.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0x107,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  plVar9 = (longlong *)(**(code **)(local_98.m_pAI)->_padding_)(local_98.m_pAI);
-  ppVar1 = *(pathnode_t **)(plVar9[1] + 0x70);
-  if (((ppVar1 == (pathnode_t *)0x0) ||
-      (uVar7 = (ppVar1->constant).type, (1 << ((byte)uVar7 & 0x1f) & 0x2000200U) != 0)) ||
-     (uVar7 == 1)) {
+  plVar7 = (longlong *)(**(code **)(local_98.m_pAI)->_padding_)(local_98.m_pAI);
+  node = *(pathnode_t **)(plVar7[1] + 0x70);
+  if (((node == (pathnode_t *)0x0) ||
+      (uVar6 = (node->constant).type, (1 << ((byte)uVar6 & 0x1f) & 0x2000200U) != 0)) ||
+     (uVar6 == 1)) {
 LAB_1409ee1fd:
-    DebugLeaveCover(param_2,"No cover node or goal is not a cover node");
+    DebugLeaveCover(entNum,"No cover node or goal is not a cover node");
     return 0;
   }
-  uVar7 = Path_ConvertNodeToIndex(ppVar1);
-  bVar5 = Path_IsNodeDisconnected(uVar7);
-  if (bVar5) goto LAB_1409ee1fd;
-  if ((int)plVar9[0xcc] == 3) {
-    DebugLeaveCover(param_2,"no_cover combatmode");
+  uVar6 = Path_ConvertNodeToIndex(node);
+  bVar4 = Path_IsNodeDisconnected(uVar6);
+  if (bVar4) goto LAB_1409ee1fd;
+  if ((int)plVar7[0xcc] == 3) {
+    DebugLeaveCover(entNum,"no_cover combatmode");
     return 0;
   }
-  bVar5 = AIScriptedInterface::IsDoingReacquire(local_98.m_pAI);
-  if (bVar5) {
-    DebugLeaveCover(param_2,"reacquired");
+  bVar4 = AIScriptedInterface::IsDoingReacquire(local_98.m_pAI);
+  if (bVar4) {
+    DebugLeaveCover(entNum,"reacquired");
     return 0;
   }
-  bVar5 = AICommonInterface::HasPath((AICommonInterface *)local_98.m_pAI);
-  if (bVar5) {
-    auVar3 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)plVar9 + 0x72b)),ZEXT416(1));
-    auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x41800000),0),SUB6416(ZEXT464(0x43100000),0),auVar3);
-    auVar13 = ZEXT1664(auVar3);
+  bVar4 = AICommonInterface::HasPath((AICommonInterface *)local_98.m_pAI);
+  if (bVar4) {
+    auVar2 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)plVar7 + 0x72b)),ZEXT416(1));
+    auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x41800000),0),SUB6416(ZEXT464(0x43100000),0),auVar2);
+    auVar10 = ZEXT1664(auVar2);
     AICommonInterface::GetPathFinalGoal((AICommonInterface *)local_98.m_pAI,&local_38);
-    lVar2 = *plVar9;
-    fVar11 = *(float *)(lVar2 + 0x130) - local_38.v[0];
-    fVar12 = *(float *)(lVar2 + 0x134) - local_38.v[1];
-    fVar4 = *(float *)(lVar2 + 0x138) - local_38.v[2];
-    if (auVar13._0_4_ < fVar12 * fVar12 + fVar11 * fVar11 + fVar4 * fVar4) {
-      pcVar10 = "Has path and greater than 4 units from goal";
+    lVar1 = *plVar7;
+    fVar8 = *(float *)(lVar1 + 0x130) - local_38.v[0];
+    fVar9 = *(float *)(lVar1 + 0x134) - local_38.v[1];
+    fVar3 = *(float *)(lVar1 + 0x138) - local_38.v[2];
+    if (auVar10._0_4_ < fVar9 * fVar9 + fVar8 * fVar8 + fVar3 * fVar3) {
+      reason = "Has path and greater than 4 units from goal";
       goto LAB_1409ee08f;
     }
   }
-  else if ((*(char *)((longlong)plVar9 + 0x503) == '\0') &&
-          (cVar6 = (**(code **)((local_98.m_pAI)->_padding_ + 0x4e0))(local_98.m_pAI), cVar6 == '\0'
+  else if ((*(char *)((longlong)plVar7 + 0x503) == '\0') &&
+          (cVar5 = (**(code **)((local_98.m_pAI)->_padding_ + 0x4e0))(local_98.m_pAI), cVar5 == '\0'
           )) {
-    if ((plVar9[0x45] == 0) || (plVar9[0x45] != *(longlong *)(plVar9[1] + 0x70))) {
-      auVar13 = ZEXT464(0x43610000);
+    if ((plVar7[0x45] == 0) || (plVar7[0x45] != *(longlong *)(plVar7[1] + 0x70))) {
+      auVar10 = ZEXT464(0x43610000);
     }
     else {
-      auVar13 = ZEXT464(0x44100000);
+      auVar10 = ZEXT464(0x44100000);
     }
   }
   else {
-    auVar13 = ZEXT464(0x45610000);
+    auVar10 = ZEXT464(0x45610000);
   }
-  pathnode_t::GetPos(*(pathnode_t **)(plVar9[1] + 0x70),&local_48);
-  cVar6 = (**(code **)((local_98.m_pAI)->_padding_ + 0x18))(local_98.m_pAI);
-  lVar2 = *plVar9;
-  if (cVar6 == '\0') {
-    fVar11 = local_48.v[2] - *(float *)(lVar2 + 0x138);
-    if (6400.0 < fVar11 * fVar11) {
-      pcVar10 = "Different height";
+  pathnode_t::GetPos(*(pathnode_t **)(plVar7[1] + 0x70),&local_48);
+  cVar5 = (**(code **)((local_98.m_pAI)->_padding_ + 0x18))(local_98.m_pAI);
+  lVar1 = *plVar7;
+  if (cVar5 == '\0') {
+    fVar8 = local_48.v[2] - *(float *)(lVar1 + 0x138);
+    if (6400.0 < fVar8 * fVar8) {
+      reason = "Different height";
       goto LAB_1409ee08f;
     }
-    fVar11 = local_48.v[1] - *(float *)(lVar2 + 0x134);
-    fVar12 = local_48.v[0] - *(float *)(lVar2 + 0x130);
-    fVar11 = fVar11 * fVar11;
+    fVar8 = local_48.v[1] - *(float *)(lVar1 + 0x134);
+    fVar9 = local_48.v[0] - *(float *)(lVar1 + 0x130);
+    fVar8 = fVar8 * fVar8;
   }
   else {
-    fVar11 = *(float *)(lVar2 + 0x130) - local_48.v[0];
-    fVar4 = *(float *)(lVar2 + 0x134) - local_48.v[1];
-    fVar12 = *(float *)(lVar2 + 0x138) - local_48.v[2];
-    fVar11 = fVar4 * fVar4 + fVar11 * fVar11;
+    fVar8 = *(float *)(lVar1 + 0x130) - local_48.v[0];
+    fVar3 = *(float *)(lVar1 + 0x134) - local_48.v[1];
+    fVar9 = *(float *)(lVar1 + 0x138) - local_48.v[2];
+    fVar8 = fVar3 * fVar3 + fVar8 * fVar8;
   }
-  if ((fVar11 + fVar12 * fVar12 <= auVar13._0_4_) ||
-     (bVar5 = AIScriptedInterface::PathPending(local_98.m_pAI), bVar5)) {
+  if ((fVar8 + fVar9 * fVar9 <= auVar10._0_4_) ||
+     (bVar4 = AIScriptedInterface::PathPending(local_98.m_pAI), bVar4)) {
     return 1;
   }
-  pcVar10 = "Greater than X units from node";
+  reason = "Greater than X units from node";
 LAB_1409ee08f:
-  DebugLeaveCover(param_2,pcVar10);
+  DebugLeaveCover(entNum,reason);
   return 0;
 }
 
@@ -704,7 +708,7 @@ LAB_1409ee08f:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Cover_ConsiderArriveToExposed(int param_1,bool *param_2)
+bool __cdecl Cover_ConsiderArriveToExposed(int entNum,bool *bOutUseStepOutPos)
 
 {
   longlong lVar1;
@@ -731,7 +735,7 @@ bool __cdecl Cover_ConsiderArriveToExposed(int param_1,bool *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  pgVar7 = BT_GetEnt(param_1);
+  pgVar7 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_118,pgVar7);
   if (local_118.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -739,9 +743,9 @@ bool __cdecl Cover_ConsiderArriveToExposed(int param_1,bool *param_2)
                        0x159,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   plVar8 = (longlong *)(**(code **)(local_118.m_pAI)->_padding_)(local_118.m_pAI);
-  *param_2 = false;
+  *bOutUseStepOutPos = false;
   if (*(int *)((longlong)plVar8 + 0x674) != 0) {
-    *param_2 = *(bool *)((longlong)plVar8 + 0x23f);
+    *bOutUseStepOutPos = *(bool *)((longlong)plVar8 + 0x23f);
     if (*(char *)((longlong)plVar8 + 0x23e) != '\0') {
       *(int *)(plVar8 + 0x46) = level.time + 1000;
       return (bool)*(char *)((longlong)plVar8 + 0x23e);
@@ -802,7 +806,7 @@ bool __cdecl Cover_ConsiderArriveToExposed(int param_1,bool *param_2)
       return false;
     }
     if (level.time < (int)plVar8[0x46]) {
-      *param_2 = *(bool *)((longlong)plVar8 + 0x23f);
+      *bOutUseStepOutPos = *(bool *)((longlong)plVar8 + 0x23f);
       return (bool)*(undefined1 *)((longlong)plVar8 + 0x23e);
     }
     *(int *)(plVar8 + 0x46) = level.time + 1000;
@@ -875,7 +879,7 @@ bool __cdecl Cover_ConsiderArriveToExposed(int param_1,bool *param_2)
           bVar3 = AIScriptedInterface::HasRoomToFullExposeCorner(local_118.m_pAI,ppVar9);
         }
         if (bVar3 != false) {
-          *param_2 = true;
+          *bOutUseStepOutPos = true;
           return true;
         }
         return false;
@@ -915,26 +919,26 @@ bool __cdecl Cover_ConsiderArriveToExposed(int param_1,bool *param_2)
 
 int __cdecl
 BT_Cover_ConsiderArriveToExposed
-          (BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
+  gentity_s *ent;
+  longlong lVar2;
   bool local_68 [16];
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0x20e,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  bVar1 = Cover_ConsiderArriveToExposed(param_2,local_68);
-  *(bool *)(lVar3 + 0x23e) = bVar1;
-  *(bool *)(lVar3 + 0x23f) = local_68[0];
+  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  bVar1 = Cover_ConsiderArriveToExposed(entNum,local_68);
+  *(bool *)(lVar2 + 0x23e) = bVar1;
+  *(bool *)(lVar2 + 0x23f) = local_68[0];
   return 1;
 }
 
@@ -963,42 +967,42 @@ BT_Cover_ConsiderArriveToExposed
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_CanPeek(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_CanPeek(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
-  pathnode_t *ppVar4;
-  ushort uVar5;
-  bool bVar6;
+  gentity_s *ent;
+  longlong lVar2;
+  pathnode_t *ppVar3;
+  ushort uVar4;
+  bool bVar5;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0x21b,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  ppVar4 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
-  if (ppVar4 != (pathnode_t *)0x0) {
-    uVar5 = (ppVar4->constant).type;
-    if (uVar5 == 0x1f) {
-      uVar5 = (ppVar4->dynamic).field4_0x1e.turretEntNumber;
+  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  ppVar3 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
+  if (ppVar3 != (pathnode_t *)0x0) {
+    uVar4 = (ppVar3->constant).type;
+    if (uVar4 == 0x1f) {
+      uVar4 = (ppVar3->dynamic).field4_0x1e.turretEntNumber;
     }
-    switch(uVar5) {
+    switch(uVar4) {
     case 2:
     case 0x16:
-      uVar1 = (ppVar4->constant).spawnflags;
+      uVar1 = (ppVar3->constant).spawnflags;
       if (((uVar1 >> 9 & 1) != 0) && ((uVar1 & 4) == 0)) {
         return 1;
       }
       if ((uVar1 >> 0x14 & 1) == 0) {
         return 0;
       }
-      bVar6 = (uVar1 & 8) == 0;
+      bVar5 = (uVar1 & 8) == 0;
       break;
     case 3:
     case 4:
@@ -1009,9 +1013,9 @@ BT_Cover_CanPeek(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
     default:
       goto switchD_1409ee3a4_caseD_5;
     case 6:
-      bVar6 = *(int *)(lVar3 + 0x6c0) == 1;
+      bVar5 = *(int *)(lVar2 + 0x6c0) == 1;
     }
-    if (bVar6) {
+    if (bVar5) {
 switchD_1409ee3a4_caseD_3:
       return 1;
     }
@@ -1045,28 +1049,28 @@ switchD_1409ee3a4_caseD_5:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_Cover_CanLook(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_Cover_CanLook(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  pathnode_t *ppVar2;
-  ushort uVar3;
+  gentity_s *ent;
+  pathnode_t *ppVar1;
+  ushort uVar2;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_cover.cpp",
                        0x242,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  ppVar2 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
-  if (ppVar2 != (pathnode_t *)0x0) {
-    uVar3 = (ppVar2->constant).type;
-    if (uVar3 == 0x1f) {
-      uVar3 = (ppVar2->dynamic).field4_0x1e.turretEntNumber;
+  ppVar1 = AIScriptedInterface::GetCoverNode(local_58.m_pAI);
+  if (ppVar1 != (pathnode_t *)0x0) {
+    uVar2 = (ppVar1->constant).type;
+    if (uVar2 == 0x1f) {
+      uVar2 = (ppVar1->dynamic).field4_0x1e.turretEntNumber;
     }
-    switch(uVar3) {
+    switch(uVar2) {
     case 2:
     case 3:
     case 4:

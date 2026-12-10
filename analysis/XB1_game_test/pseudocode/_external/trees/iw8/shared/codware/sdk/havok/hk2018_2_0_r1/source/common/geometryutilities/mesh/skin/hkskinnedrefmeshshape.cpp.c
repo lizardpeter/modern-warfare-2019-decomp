@@ -4,8 +4,8 @@
 
 hkSkinnedRefMeshShape * __thiscall
 hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
-          (hkSkinnedRefMeshShape *this,hkSkinnedMeshShape *param_1,short *param_2,
-          hkQTransformf *param_3,int param_4)
+          (hkSkinnedRefMeshShape *this,hkSkinnedMeshShape *fullSkin,short *bones,
+          hkQTransformf *localFromRootTransforms,int numBones)
 
 {
   ulong64 uVar1;
@@ -24,9 +24,9 @@ hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  (this->m_skinnedMeshShape).m_ptr = param_1;
-  if (param_1 != (hkSkinnedMeshShape *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_skinnedMeshShape).m_ptr = fullSkin;
+  if (fullSkin != (hkSkinnedMeshShape *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)fullSkin);
   }
   *(undefined8 *)&this->m_bones = 0;
   *(undefined4 *)&(this->m_bones).field_0x8 = 0;
@@ -37,9 +37,9 @@ hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
   (this->m_name).m_stringAndFlag = (char *)0x0;
   phVar4 = hkMemHeapAllocator();
   iVar6 = *(int *)&(this->m_bones).field_0x8;
-  lVar12 = (longlong)param_4;
+  lVar12 = (longlong)numBones;
   uVar3 = *(uint *)&(this->m_bones).field_0xc & 0x3fffffff;
-  uVar10 = iVar6 + param_4;
+  uVar10 = iVar6 + numBones;
   if ((int)uVar3 < (int)uVar10) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
@@ -53,8 +53,8 @@ hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
     iVar6 = *(int *)&(this->m_bones).field_0x8;
   }
   puVar8 = (undefined2 *)(*(longlong *)&this->m_bones + (longlong)iVar6 * 2);
-  if (0 < param_4) {
-    lVar11 = (longlong)param_2 - (longlong)puVar8;
+  if (0 < numBones) {
+    lVar11 = (longlong)bones - (longlong)puVar8;
     do {
       *puVar8 = *(undefined2 *)(lVar11 + (longlong)puVar8);
       puVar8 = puVar8 + 1;
@@ -62,7 +62,7 @@ hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
     } while (lVar12 != 0);
   }
   *(uint *)&(this->m_bones).field_0x8 = uVar10;
-  uVar10 = param_4 * 2;
+  uVar10 = numBones * 2;
   phVar4 = hkMemHeapAllocator();
   iVar6 = *(int *)&(this->m_localFromRootTransforms).field_0x8;
   lVar12 = (longlong)iVar6;
@@ -84,9 +84,9 @@ hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
     uVar9 = (ulonglong)uVar10;
     puVar5 = (ulong64 *)(lVar12 * 0x10 + *(longlong *)&this->m_localFromRootTransforms);
     do {
-      phVar2 = &param_3->m_rotation;
-      uVar1 = (param_3->m_rotation).m_vec.m_quad.m128_u64[1];
-      param_3 = (hkQTransformf *)&param_3->m_translation;
+      phVar2 = &localFromRootTransforms->m_rotation;
+      uVar1 = (localFromRootTransforms->m_rotation).m_vec.m_quad.m128_u64[1];
+      localFromRootTransforms = (hkQTransformf *)&localFromRootTransforms->m_translation;
       *puVar5 = (phVar2->m_vec).m_quad.m128_u64[0];
       puVar5[1] = uVar1;
       uVar9 = uVar9 - 1;
@@ -101,15 +101,15 @@ hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
 
 hkSkinnedRefMeshShape * __thiscall
 hkSkinnedRefMeshShape::hkSkinnedRefMeshShape
-          (hkSkinnedRefMeshShape *this,hkSkinnedMeshShape *param_1)
+          (hkSkinnedRefMeshShape *this,hkSkinnedMeshShape *fullSkin)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  (this->m_skinnedMeshShape).m_ptr = param_1;
-  if (param_1 != (hkSkinnedMeshShape *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_skinnedMeshShape).m_ptr = fullSkin;
+  if (fullSkin != (hkSkinnedMeshShape *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)fullSkin);
   }
   *(undefined8 *)&this->m_bones = 0;
   *(undefined4 *)&(this->m_bones).field_0x8 = 0;
@@ -177,7 +177,7 @@ void __thiscall hkSkinnedRefMeshShape::~hkSkinnedRefMeshShape(hkSkinnedRefMeshSh
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkSkinnedRefMeshShape * __cdecl
-hkSkinnedRefMeshShape::create(hkMeshShape **param_1,hkQTransformf *param_2,int param_3)
+hkSkinnedRefMeshShape::create(hkMeshShape **shapes,hkQTransformf *transforms,int numShapes)
 
 {
   int iVar1;
@@ -190,31 +190,31 @@ hkSkinnedRefMeshShape::create(hkMeshShape **param_1,hkQTransformf *param_2,int p
   ulonglong uVar8;
   longlong lVar9;
   longlong lVar10;
-  hkSkinnedMeshShape *phVar11;
-  int iVar12;
-  longlong lVar13;
+  hkSkinnedMeshShape *fullSkin;
+  int iVar11;
+  longlong lVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  int iVar16;
+  int iVar15;
   hkMeshShape **local_res8;
   
-  phVar11 = (hkSkinnedMeshShape *)0x0;
-  uVar8 = (ulonglong)(uint)param_3;
-  uVar15 = 0;
-  if (0 < param_3) {
-    lVar13 = 0;
+  fullSkin = (hkSkinnedMeshShape *)0x0;
+  uVar8 = (ulonglong)(uint)numShapes;
+  uVar14 = 0;
+  if (0 < numShapes) {
+    lVar12 = 0;
     do {
-      phVar2 = param_1[lVar13];
+      phVar2 = shapes[lVar12];
       phVar4 = hkReflect::exactMatchDynCast<hkSkinnedRefMeshShape,hkMeshShape>(phVar2);
       if ((phVar4 == (hkSkinnedRefMeshShape *)0x0) ||
-         ((phVar11 != (hkSkinnedMeshShape *)0x0 && (phVar11 != *(hkSkinnedMeshShape **)(phVar2 + 1))
-          ))) {
+         ((fullSkin != (hkSkinnedMeshShape *)0x0 &&
+          (fullSkin != *(hkSkinnedMeshShape **)(phVar2 + 1))))) {
         return (hkSkinnedRefMeshShape *)0x0;
       }
-      uVar15 = uVar15 + *(int *)&phVar2[1].field_0x10;
-      lVar13 = lVar13 + 1;
-      phVar11 = *(hkSkinnedMeshShape **)(phVar2 + 1);
-    } while (lVar13 < param_3);
+      uVar14 = uVar14 + *(int *)&phVar2[1].field_0x10;
+      lVar12 = lVar12 + 1;
+      fullSkin = *(hkSkinnedMeshShape **)(phVar2 + 1);
+    } while (lVar12 < numShapes);
   }
   phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar5 == (hkMemoryRouter *)0x0) {
@@ -226,45 +226,45 @@ hkSkinnedRefMeshShape::create(hkMeshShape **param_1,hkQTransformf *param_2,int p
     phVar4 = (hkSkinnedRefMeshShape *)0x0;
   }
   else {
-    phVar4 = hkSkinnedRefMeshShape(phVar4,phVar11);
+    phVar4 = hkSkinnedRefMeshShape(phVar4,fullSkin);
   }
   phVar6 = hkMemHeapAllocator();
   uVar7 = *(uint *)&(phVar4->m_bones).field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar15) {
+  if ((int)uVar7 < (int)uVar14) {
     uVar7 = uVar7 * 2;
     if (0x3ffffffe < uVar7) {
       uVar7 = 0x3ffffffe;
     }
-    uVar14 = uVar15;
-    if ((int)uVar15 < (int)uVar7) {
-      uVar14 = uVar7;
+    uVar13 = uVar14;
+    if ((int)uVar14 < (int)uVar7) {
+      uVar13 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar6,&phVar4->m_bones,uVar14,2);
+    hkArrayUtil::_reserve(phVar6,&phVar4->m_bones,uVar13,2);
   }
-  *(uint *)&(phVar4->m_bones).field_0x8 = uVar15;
-  uVar15 = uVar15 * 2;
+  *(uint *)&(phVar4->m_bones).field_0x8 = uVar14;
+  uVar14 = uVar14 * 2;
   phVar6 = hkMemHeapAllocator();
   uVar7 = *(uint *)&(phVar4->m_localFromRootTransforms).field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar15) {
+  if ((int)uVar7 < (int)uVar14) {
     uVar7 = uVar7 * 2;
     if (0x3ffffffe < uVar7) {
       uVar7 = 0x3ffffffe;
     }
-    uVar14 = uVar15;
-    if ((int)uVar15 < (int)uVar7) {
-      uVar14 = uVar7;
+    uVar13 = uVar14;
+    if ((int)uVar14 < (int)uVar7) {
+      uVar13 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar6,&phVar4->m_localFromRootTransforms,uVar14,0x10);
+    hkArrayUtil::_reserve(phVar6,&phVar4->m_localFromRootTransforms,uVar13,0x10);
   }
-  *(uint *)&(phVar4->m_localFromRootTransforms).field_0x8 = uVar15;
-  iVar16 = 0;
-  lVar13 = *(longlong *)&phVar4->m_localFromRootTransforms;
-  if (0 < param_3) {
+  *(uint *)&(phVar4->m_localFromRootTransforms).field_0x8 = uVar14;
+  iVar15 = 0;
+  lVar12 = *(longlong *)&phVar4->m_localFromRootTransforms;
+  if (0 < numShapes) {
     lVar10 = 0;
-    local_res8 = param_1;
+    local_res8 = shapes;
     do {
       phVar2 = *local_res8;
-      iVar12 = 0;
+      iVar11 = 0;
       lVar9 = 0;
       iVar1 = *(int *)&phVar2[1].field_0x10;
       lVar3 = *(longlong *)(phVar2 + 2);
@@ -273,16 +273,16 @@ hkSkinnedRefMeshShape::create(hkMeshShape **param_1,hkQTransformf *param_2,int p
           *(undefined2 *)(*(longlong *)&phVar4->m_bones + lVar10 * 2) =
                *(undefined2 *)(*(longlong *)&phVar2[1].field_0x8 + lVar9 * 2);
           hkQTransformf::setMul
-                    ((hkQTransformf *)((longlong)iVar16 * 0x20 + lVar13),param_2,
-                     (hkQTransformf *)((longlong)iVar12 * 0x20 + lVar3));
-          iVar12 = iVar12 + 1;
+                    ((hkQTransformf *)((longlong)iVar15 * 0x20 + lVar12),transforms,
+                     (hkQTransformf *)((longlong)iVar11 * 0x20 + lVar3));
+          iVar11 = iVar11 + 1;
           lVar9 = lVar9 + 1;
-          iVar16 = iVar16 + 1;
+          iVar15 = iVar15 + 1;
           lVar10 = lVar10 + 1;
         } while (lVar9 < iVar1);
       }
       local_res8 = local_res8 + 1;
-      param_2 = param_2 + 1;
+      transforms = transforms + 1;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
@@ -293,20 +293,20 @@ hkSkinnedRefMeshShape::create(hkMeshShape **param_1,hkQTransformf *param_2,int p
 // 142DF7540  exactMatchDynCast<hkSkinnedRefMeshShape,hkMeshShape>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:90)
 
 hkSkinnedRefMeshShape * __cdecl
-hkReflect::exactMatchDynCast<hkSkinnedRefMeshShape,hkMeshShape>(hkMeshShape *param_1)
+hkReflect::exactMatchDynCast<hkSkinnedRefMeshShape,hkMeshShape>(hkMeshShape *from)
 
 {
   bool bVar1;
-  Type *pTVar2;
-  hkSkinnedRefMeshShape *phVar3;
+  Type *t;
+  hkSkinnedRefMeshShape *phVar2;
   
-  pTVar2 = exactTypeOf<hkMeshShape_const_>(param_1);
-  bVar1 = Type::equals((Type *)&hkSkinnedRefMeshShape::typeData,pTVar2);
-  phVar3 = (hkSkinnedRefMeshShape *)0x0;
+  t = exactTypeOf<hkMeshShape_const_>(from);
+  bVar1 = Type::equals((Type *)&hkSkinnedRefMeshShape::typeData,t);
+  phVar2 = (hkSkinnedRefMeshShape *)0x0;
   if (bVar1) {
-    phVar3 = (hkSkinnedRefMeshShape *)param_1;
+    phVar2 = (hkSkinnedRefMeshShape *)from;
   }
-  return phVar3;
+  return phVar2;
 }
 
 
@@ -323,7 +323,7 @@ int __thiscall hkSkinnedRefMeshShape::getNumSections(hkSkinnedRefMeshShape *this
 
 void __thiscall
 hkSkinnedRefMeshShape::lockSection
-          (hkSkinnedRefMeshShape *this,int param_1,uchar param_2,hkMeshSection *param_3)
+          (hkSkinnedRefMeshShape *this,int sectionIndex,uchar accessFlags,hkMeshSection *sectionOut)
 
 {
   return;
@@ -333,7 +333,7 @@ hkSkinnedRefMeshShape::lockSection
 // 142DF7C50  unlockSection  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedrefmeshshape.cpp:129)
 
 void __thiscall
-hkSkinnedRefMeshShape::unlockSection(hkSkinnedRefMeshShape *this,hkMeshSection *param_1)
+hkSkinnedRefMeshShape::unlockSection(hkSkinnedRefMeshShape *this,hkMeshSection *section)
 
 {
   return;
@@ -351,24 +351,24 @@ char * __thiscall hkSkinnedRefMeshShape::getName(hkSkinnedRefMeshShape *this)
 
 // 142DF7C40  setName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/skin/hkskinnedrefmeshshape.cpp:146)
 
-void __thiscall hkSkinnedRefMeshShape::setName(hkSkinnedRefMeshShape *this,char *param_1)
+void __thiscall hkSkinnedRefMeshShape::setName(hkSkinnedRefMeshShape *this,char *n)
 
 {
-  hkStringPtr::operator=(&this->m_name,param_1);
+  hkStringPtr::operator=(&this->m_name,n);
   return;
 }
 
 
 // 142DF7580  exactTypeOf<hkMeshShape_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hkMeshShape_const_>(hkMeshShape *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hkMeshShape_const_>(hkMeshShape *ptr)
 
 {
   longlong lVar1;
   undefined1 local_18 [24];
   
-  if (param_1 != (hkMeshShape *)0x0) {
-    lVar1 = (*(code *)**(undefined8 **)param_1)(param_1,local_18);
+  if (ptr != (hkMeshShape *)0x0) {
+    lVar1 = (*(code *)**(undefined8 **)ptr)(ptr,local_18);
     return *(Type **)(lVar1 + 8);
   }
   return (Type *)0x0;

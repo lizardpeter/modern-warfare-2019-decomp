@@ -72,10 +72,10 @@ void __cdecl LB_Init(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LB_OpenLeaderboard(char *param_1)
+void __cdecl LB_OpenLeaderboard(char *name)
 
 {
-  lbGlob.leaderboard.lbDef = LB_LoadDef(param_1,false);
+  lbGlob.leaderboard.lbDef = LB_LoadDef(name,false);
   if (lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0) {
     Com_PrintError(0x16,"Unable to open leaderboard named %s.\n");
   }
@@ -108,7 +108,7 @@ void __cdecl LB_OpenLeaderboard(char *param_1)
 /* WARNING: Restarted to delay deadcode elimination for space: ram */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LB_OpenLeaderboardExt(char *param_1,char *param_2,bool param_3)
+void __cdecl LB_OpenLeaderboardExt(char *name,char *leaderboardFilter,bool isVirtual)
 
 {
   byte bVar1;
@@ -121,10 +121,10 @@ void __cdecl LB_OpenLeaderboardExt(char *param_1,char *param_2,bool param_3)
   longlong lVar8;
   longlong lVar9;
   
-  lbGlob.leaderboard.lbDef = LB_LoadDef(param_1,param_3);
+  lbGlob.leaderboard.lbDef = LB_LoadDef(name,isVirtual);
   if (((lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0) &&
       (Com_PrintError(0x16,"Unable to open leaderboard named %s.\n"),
-      lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0)) || (param_2 == (char *)0x0)) {
+      lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0)) || (leaderboardFilter == (char *)0x0)) {
     return;
   }
   s_lbDef.name = (lbGlob.leaderboard.lbDef)->name;
@@ -149,7 +149,7 @@ LAB_14242054e:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)param_2 - (longlong)pbVar5;
+  lVar9 = (longlong)leaderboardFilter - (longlong)pbVar5;
   lVar8 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar9];
@@ -246,7 +246,7 @@ void __cdecl LB_ClearWriteLeaderboards(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LB_SetWriteLeaderboards(char *param_1)
+void __cdecl LB_SetWriteLeaderboards(char *lbConfigStr)
 
 {
   byte *pbVar1;
@@ -261,7 +261,7 @@ void __cdecl LB_SetWriteLeaderboards(char *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  Core_strcpy((char *)local_428,0x400,param_1);
+  Core_strcpy((char *)local_428,0x400,lbConfigStr);
   local_4a8[0] = local_428;
   iVar4 = 1;
   if (local_428[0] != 0) {
@@ -327,19 +327,19 @@ void __cdecl LB_SetWriteLeaderboards(char *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LB_CanWriteLeaderboards(int param_1)
+bool __cdecl LB_CanWriteLeaderboards(int localControllerIndex)
 
 {
-  uint uVar1;
-  LocalClientNum_t LVar2;
-  OmnvarData *pOVar3;
+  uint omnIdx;
+  LocalClientNum_t localClientNum;
+  OmnvarData *pOVar1;
   
-  uVar1 = BG_Omnvar_GetIndexByName("allow_write_leaderboards");
-  if (uVar1 != 0xffffffff) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
-    pOVar3 = CG_Omnvar_GetData(LVar2,uVar1);
-    if (pOVar3 != (OmnvarData *)0x0) {
-      return (pOVar3->current).enabled;
+  omnIdx = BG_Omnvar_GetIndexByName("allow_write_leaderboards");
+  if (omnIdx != 0xffffffff) {
+    localClientNum = CL_Mgr_GetClientFromController(localControllerIndex);
+    pOVar1 = CG_Omnvar_GetData(localClientNum,omnIdx);
+    if (pOVar1 != (OmnvarData *)0x0) {
+      return (pOVar1->current).enabled;
     }
   }
   return true;
@@ -353,24 +353,24 @@ bool __cdecl LB_CanWriteLeaderboards(int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LB_UploadPlayerData(int param_1)
+bool __cdecl LB_UploadPlayerData(int localControllerIndex)
 
 {
   bool bVar1;
   GameModeType GVar2;
-  uint uVar3;
-  LocalClientNum_t LVar4;
-  OmnvarData *pOVar5;
-  int iVar6;
+  uint omnIdx;
+  LocalClientNum_t localClientNum;
+  OmnvarData *pOVar3;
+  int feature;
   
-  bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = Live_IsSignedIn(localControllerIndex);
   if (!bVar1) {
     Com_DPrintf(0x16,
                 "Not uploading leaderboard stats: local controller index %i not signed in to live.\n"
                );
     return false;
   }
-  bVar1 = Live_IsUserSignedInToDemonware(param_1);
+  bVar1 = Live_IsUserSignedInToDemonware(localControllerIndex);
   if (!bVar1) {
     Com_DPrintf(0x16,
                 "Not uploading leaderboard stats: local controller index %i not signed in to DemonWare.\n"
@@ -378,11 +378,11 @@ bool __cdecl LB_UploadPlayerData(int param_1)
     return false;
   }
   GVar2 = Com_GameMode_GetActiveGameMode();
-  iVar6 = 3;
+  feature = 3;
   if (GVar2 == CP) {
-    iVar6 = 9;
+    feature = 9;
   }
-  bVar1 = LiveAntiCheat_FeatureIsBanned(param_1,iVar6);
+  bVar1 = LiveAntiCheat_FeatureIsBanned(localControllerIndex,feature);
   if (bVar1) {
     Com_DPrintf(0x16,
                 "Not uploading leaderboard stats: local controller index %i is banned from leaderboard writes.\n"
@@ -398,18 +398,18 @@ bool __cdecl LB_UploadPlayerData(int param_1)
     Com_DPrintf(0x16,"Not uploading leaderboard stats: no write leaderboards specified.\n");
     return false;
   }
-  uVar3 = BG_Omnvar_GetIndexByName("allow_write_leaderboards");
-  if (uVar3 != 0xffffffff) {
-    LVar4 = CL_Mgr_GetClientFromController(param_1);
-    pOVar5 = CG_Omnvar_GetData(LVar4,uVar3);
-    if ((pOVar5 != (OmnvarData *)0x0) && ((pOVar5->current).enabled == false)) {
+  omnIdx = BG_Omnvar_GetIndexByName("allow_write_leaderboards");
+  if (omnIdx != 0xffffffff) {
+    localClientNum = CL_Mgr_GetClientFromController(localControllerIndex);
+    pOVar3 = CG_Omnvar_GetData(localClientNum,omnIdx);
+    if ((pOVar3 != (OmnvarData *)0x0) && ((pOVar3->current).enabled == false)) {
       Com_DPrintf(0x16,
                   "Not uploading leaderboard stats: leaderboard writes have been disabled by the host for this client.\n"
                  );
       s_ShouldExcludeLb = true;
     }
   }
-  bVar1 = LB_UploadPlayerData_Platform(param_1);
+  bVar1 = LB_UploadPlayerData_Platform(localControllerIndex);
   return bVar1;
 }
 
@@ -420,7 +420,7 @@ bool __cdecl LB_UploadPlayerData(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LB_GetPlayerData(int param_1,LbColumnDef *param_2)
+int __cdecl LB_GetPlayerData(int localControllerIndex,LbColumnDef *lbCol)
 
 {
   uint uVar1;
@@ -435,8 +435,8 @@ int __cdecl LB_GetPlayerData(int param_1,LbColumnDef *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  if (param_2 != (LbColumnDef *)0x0) {
-    Core_strcpy(local_428,0x400,param_2->statName);
+  if (lbCol != (LbColumnDef *)0x0) {
+    Core_strcpy(local_428,0x400,lbCol->statName);
     Com_ParseNavStrings(local_428,local_468,8,local_498);
     iVar3 = 0;
     if (0 < local_498[0]) {
@@ -450,7 +450,7 @@ int __cdecl LB_GetPlayerData(int param_1,LbColumnDef *param_2)
         puVar2 = puVar2 + 1;
       } while (iVar3 < local_498[0]);
     }
-    iVar3 = CL_PlayerData_GetInt(param_1,local_490,local_498[0],param_2->statsGroup);
+    iVar3 = CL_PlayerData_GetInt(localControllerIndex,local_490,local_498[0],lbCol->statsGroup);
     return iVar3;
   }
                     /* WARNING: Subroutine does not return */
@@ -465,44 +465,44 @@ int __cdecl LB_GetPlayerData(int param_1,LbColumnDef *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl LB_GetPlayerDataString(int param_1,LbColumnDef *param_2)
+char * __cdecl LB_GetPlayerDataString(int localControllerIndex,LbColumnDef *lbCol)
 
 {
   uint uVar1;
-  int iVar2;
-  char *pcVar3;
-  longlong lVar4;
+  int navHashCount;
+  char *pcVar2;
+  longlong lVar3;
   undefined1 auStackY_488 [32];
   uint local_458 [8];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (param_2 == (LbColumnDef *)0x0) {
+  if (lbCol == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(lbCol)","%s");
   }
-  Core_strcpy(local_438,0x400,param_2->statName);
-  pcVar3 = local_438;
+  Core_strcpy(local_438,0x400,lbCol->statName);
+  pcVar2 = local_438;
   local_458[0] = Com_DDL_ConvertNavStringToHash(local_438);
-  iVar2 = 1;
+  navHashCount = 1;
   if (local_438[0] != '\0') {
-    lVar4 = 1;
+    lVar3 = 1;
     do {
-      if ((local_438[0] == ' ') && (*pcVar3 = '\0', (pcVar3[1] & 0xdfU) != 0)) {
-        if (7 < lVar4) break;
-        uVar1 = Com_DDL_ConvertNavStringToHash(pcVar3 + 1);
-        iVar2 = iVar2 + 1;
-        local_458[lVar4] = uVar1;
-        lVar4 = lVar4 + 1;
+      if ((local_438[0] == ' ') && (*pcVar2 = '\0', (pcVar2[1] & 0xdfU) != 0)) {
+        if (7 < lVar3) break;
+        uVar1 = Com_DDL_ConvertNavStringToHash(pcVar2 + 1);
+        navHashCount = navHashCount + 1;
+        local_458[lVar3] = uVar1;
+        lVar3 = lVar3 + 1;
       }
-      local_438[0] = pcVar3[1];
-      pcVar3 = pcVar3 + 1;
+      local_438[0] = pcVar2[1];
+      pcVar2 = pcVar2 + 1;
     } while (local_438[0] != '\0');
   }
-  pcVar3 = CL_PlayerData_GetString(param_1,local_458,iVar2,param_2->statsGroup);
-  return pcVar3;
+  pcVar2 = CL_PlayerData_GetString(localControllerIndex,local_458,navHashCount,lbCol->statsGroup);
+  return pcVar2;
 }
 
 
@@ -510,16 +510,16 @@ char * __cdecl LB_GetPlayerDataString(int param_1,LbColumnDef *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_HandleNumber(LbColumnDef *param_1,int param_2)
+char * __cdecl LB_HandleNumber(LbColumnDef *lbColDef,int value)
 
 {
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_1->precision != 0) {
-    powf(10.0,-(float)param_1->precision);
+  if (lbColDef->precision != 0) {
+    powf(10.0,-(float)lbColDef->precision);
     Com_sprintf(lbGlob.feederText,0x24,"%.2f");
     return lbGlob.feederText;
   }
@@ -532,7 +532,7 @@ char * __cdecl LB_HandleNumber(LbColumnDef *param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_HandleTime(LbColumnDef *param_1,int param_2)
+char * __cdecl LB_HandleTime(LbColumnDef *lbColDef,int value)
 
 {
   int iVar1;
@@ -542,14 +542,14 @@ char * __cdecl LB_HandleTime(LbColumnDef *param_1,int param_2)
   undefined1 auVar5 [16];
   undefined1 auVar6 [64];
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x19b,
                        ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_1->precision));
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)lbColDef->precision));
   fVar2 = powf(10.0,-auVar4._0_4_);
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_2));
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)value));
   fVar2 = ABS(fVar2 * auVar4._0_4_);
   auVar4._4_8_ = SUB128(ZEXT812(0),4);
   auVar4._0_4_ = fVar2 * 0.016666668;
@@ -592,7 +592,7 @@ char * __cdecl LB_HandleTime(LbColumnDef *param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_HandleTimeFull(LbColumnDef *param_1,int param_2)
+char * __cdecl LB_HandleTimeFull(LbColumnDef *lbColDef,int value)
 
 {
   undefined1 auVar1 [16];
@@ -600,14 +600,14 @@ char * __cdecl LB_HandleTimeFull(LbColumnDef *param_1,int param_2)
   float fVar3;
   undefined1 auVar4 [16];
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_1->precision));
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)lbColDef->precision));
   fVar3 = powf(10.0,-auVar1._0_4_);
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_2));
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)value));
   auVar4._4_8_ = SUB128(ZEXT812(0),4);
   auVar4._0_4_ = ABS(fVar3 * auVar1._0_4_) * 0.016666668;
   auVar4._12_4_ = 0;
@@ -647,20 +647,20 @@ char * __cdecl LB_HandleTimeFull(LbColumnDef *param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_HandleLevelDisplay(LbColumnDef *param_1,int param_2)
+char * __cdecl LB_HandleLevelDisplay(LbColumnDef *lbColDef,int xp)
 
 {
   GameModeType GVar1;
   int iVar2;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == MP) {
-    iVar2 = Com_GetRankForXpMP(param_2);
+    iVar2 = Com_GetRankForXpMP(xp);
     Com_GetRankDataMP(iVar2,RANKTABLE_DISPLAYLEVEL);
   }
   else {
@@ -668,7 +668,7 @@ char * __cdecl LB_HandleLevelDisplay(LbColumnDef *param_1,int param_2)
       lbGlob.feederText[0] = '\0';
       return lbGlob.feederText;
     }
-    iVar2 = Com_GetRankForXpAlien(param_2);
+    iVar2 = Com_GetRankForXpAlien(xp);
     Com_GetRankDataAlien(iVar2,RANKTABLE_DISPLAYLEVEL);
   }
   Com_sprintf(lbGlob.feederText,0x24,"%s");
@@ -681,29 +681,29 @@ char * __cdecl LB_HandleLevelDisplay(LbColumnDef *param_1,int param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-char * __cdecl LB_HandleLevelIcon(LbColumnDef *param_1,int param_2,int param_3)
+char * __cdecl LB_HandleLevelIcon(LbColumnDef *lbColDef,int xp,int prestige)
 
 {
   GameModeType GVar1;
   int iVar2;
   GfxImage *pGVar3;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == MP) {
-    iVar2 = Com_GetRankForXpMP(param_2);
-    pGVar3 = Com_GetRankIcon(iVar2,param_3);
+    iVar2 = Com_GetRankForXpMP(xp);
+    pGVar3 = Com_GetRankIcon(iVar2,prestige);
   }
   else {
     if (GVar1 != CP) {
       return "";
     }
-    iVar2 = Com_GetRankForXpAlien(param_2);
-    pGVar3 = Com_GetAlienRankIcon(iVar2,param_3);
+    iVar2 = Com_GetRankForXpAlien(xp);
+    pGVar3 = Com_GetAlienRankIcon(iVar2,prestige);
   }
   if (pGVar3 == (GfxImage *)0x0) {
     return "";
@@ -716,19 +716,19 @@ char * __cdecl LB_HandleLevelIcon(LbColumnDef *param_1,int param_2,int param_3)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_HandlePercent(LbColumnDef *param_1,int param_2)
+char * __cdecl LB_HandlePercent(LbColumnDef *lbColDef,int value)
 
 {
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_1->precision == 0) {
+  if (lbColDef->precision == 0) {
     Com_sprintf(lbGlob.feederText,0x24,"%d");
   }
   else {
-    powf(10.0,-(float)param_1->precision);
+    powf(10.0,-(float)lbColDef->precision);
     Com_sprintf(lbGlob.feederText,0x24,"%.2f");
   }
   I_strcat(lbGlob.feederText,0x27,"%");
@@ -738,7 +738,7 @@ char * __cdecl LB_HandlePercent(LbColumnDef *param_1,int param_2)
 
 // 14241F300  LB_GetColumnByName  (leaderboard/leaderboard.cpp:551)
 
-LbColumnDef * __cdecl LB_GetColumnByName(LeaderboardDef *param_1,char *param_2)
+LbColumnDef * __cdecl LB_GetColumnByName(LeaderboardDef *lbDef,char *colName)
 
 {
   byte bVar1;
@@ -751,37 +751,37 @@ LbColumnDef * __cdecl LB_GetColumnByName(LeaderboardDef *param_1,char *param_2)
   longlong lVar8;
   longlong lVar9;
   
-  if (param_1 == (LeaderboardDef *)0x0) {
+  if (lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,"(lbDef)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (colName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\leaderboard.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(colName)","%s");
   }
   iVar7 = 0;
-  if (param_1->columnCount < 1) {
+  if (lbDef->columnCount < 1) {
     return (LbColumnDef *)0x0;
   }
   lVar9 = 0;
 LAB_14241f3a8:
-  lVar3 = *(longlong *)((longlong)&param_1->columns->name + lVar9);
+  lVar3 = *(longlong *)((longlong)&lbDef->columns->name + lVar9);
   if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (colName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)colName;
   lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[lVar3 - (longlong)param_2];
+    bVar1 = pbVar6[lVar3 - (longlong)colName];
     uVar4 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -800,12 +800,12 @@ LAB_14241f3a8:
     lVar8 = lVar8 + -1;
     if (uVar4 == 0) {
 LAB_14241f471:
-      return param_1->columns + iVar7;
+      return lbDef->columns + iVar7;
     }
   } while( true );
   iVar7 = iVar7 + 1;
   lVar9 = lVar9 + 0x38;
-  if (param_1->columnCount <= iVar7) {
+  if (lbDef->columnCount <= iVar7) {
     return (LbColumnDef *)0x0;
   }
   goto LAB_14241f3a8;
@@ -822,12 +822,12 @@ void __cdecl LB_OpenLeaderboard_f(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *name;
   
   iVar1 = Cmd_Argc();
   if (iVar1 == 2) {
-    pcVar2 = Cmd_Argv(1);
-    lbGlob.leaderboard.lbDef = LB_LoadDef(pcVar2,false);
+    name = Cmd_Argv(1);
+    lbGlob.leaderboard.lbDef = LB_LoadDef(name,false);
     if (lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0) {
       Com_PrintError(0x16,"Unable to open leaderboard named %s.\n");
     }

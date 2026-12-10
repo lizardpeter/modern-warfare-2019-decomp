@@ -6,22 +6,22 @@ member_left_event_args * __thiscall
 xbox::services::multiplayer::manager::member_left_event_args::member_left_event_args
           (member_left_event_args *this,
           vector<std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_member>,std::allocator<std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_member>_>_>
-          *param_1)
+          *members)
 
 {
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_members = 0;
   *(undefined8 *)&(this->m_members).field_0x8 = 0;
   *(undefined8 *)&(this->m_members).field_0x10 = 0;
-  *(undefined8 *)&this->m_members = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_members).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  *(undefined8 *)&(this->m_members).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
-  *(undefined8 *)&param_1->field_0x10 = 0;
+  *(undefined8 *)&this->m_members = *(undefined8 *)members;
+  *(undefined8 *)&(this->m_members).field_0x8 = *(undefined8 *)&members->field_0x8;
+  *(undefined8 *)&(this->m_members).field_0x10 = *(undefined8 *)&members->field_0x10;
+  *(undefined8 *)members = 0;
+  *(undefined8 *)&members->field_0x8 = 0;
+  *(undefined8 *)&members->field_0x10 = 0;
   std::
   vector<std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_member>,std::allocator<std::shared_ptr<xbox::services::multiplayer::manager::multiplayer_member>_>_>
-  ::_Tidy(param_1);
+  ::_Tidy(members);
   return this;
 }
 

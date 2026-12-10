@@ -46,23 +46,23 @@ void __cdecl RB_CG_Wind_UpdateWindGridBuffers(void)
 // global s_windGridCountData 15132f220 HighGlobal uchar * (8)
 // ptradd PTRADD 15132f220 -1 1
 
-void __cdecl CG_Wind_GetGridCell(uint param_1,uint param_2,WindGridCell *param_3)
+void __cdecl CG_Wind_GetGridCell(uint x,uint y,WindGridCell *outCell)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   
   puVar1 = s_windGridFieldData;
-  if (((s_windGridCountData == (uchar *)0x0) || (0x100 < param_1)) || (0x100 < param_2)) {
+  if (((s_windGridCountData == (uchar *)0x0) || (0x100 < x)) || (0x100 < y)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(s_windGridCountData && (x <= 256U) && (y <= 256U))","%s"
                       );
   }
-  uVar2 = param_1 * 0x100 + param_2;
-  param_3->numVecFields = (uint)s_windGridCountData[uVar2];
-  if (((puVar1 != (ulong64 *)0x0) && (param_1 < 0x101)) && (param_2 < 0x101)) {
-    param_3->field1_0x8 = *(WindGridCell_u_8 *)(puVar1 + uVar2);
+  uVar2 = x * 0x100 + y;
+  outCell->numVecFields = (uint)s_windGridCountData[uVar2];
+  if (((puVar1 != (ulong64 *)0x0) && (x < 0x101)) && (y < 0x101)) {
+    outCell->field1_0x8 = *(WindGridCell_u_8 *)(puVar1 + uVar2);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -80,10 +80,10 @@ void __cdecl CG_Wind_GetGridCell(uint param_1,uint param_2,WindGridCell *param_3
 void __cdecl CG_Wind_InitGridMem(void)
 
 {
-  uchar *puVar1;
+  uchar *initialData;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  ulong64 *puVar4;
+  ulong64 *puVar3;
   
   if (s_windGridCountData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -96,45 +96,46 @@ void __cdecl CG_Wind_InitGridMem(void)
                        ASSERT_TYPE_ASSERT,"(s_windGridFieldData == nullptr)","%s");
   }
   PMem_BeginAlloc("wind grid",PMEM_STACK_GAME);
-  bVar2 = PMem_AuxAllocationsEnabled();
-  if (bVar2) {
+  bVar1 = PMem_AuxAllocationsEnabled();
+  if (bVar1) {
     PMem_PopAuxAllocations();
   }
-  bVar3 = PMem_AuxAllocationsEnabled();
-  if (bVar3) {
+  bVar2 = PMem_AuxAllocationsEnabled();
+  if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(!PMem_AuxAllocationsEnabled())","%s");
   }
   s_windGridCountData = PMem_Alloc(0x10000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"wind grid count buf")
   ;
-  puVar4 = PMem_Alloc(0x80000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"wind grid field buf");
-  if ((ulong64 *)((longlong)puVar4 + 7U & 0xfffffffffffffff8) != puVar4) {
+  puVar3 = PMem_Alloc(0x80000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"wind grid field buf");
+  if ((ulong64 *)((longlong)puVar3 + 7U & 0xfffffffffffffff8) != puVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",300,
                        ASSERT_TYPE_ASSERT,"( I_align( addr, dest_align ) == addr )",
                        "src pointer %p must be aligned to %llu to cast to this type");
   }
-  s_windGridFieldData = puVar4;
+  s_windGridFieldData = puVar3;
   if (s_windGridCountData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0xa5,
                        ASSERT_TYPE_ASSERT,"(s_windGridCountData)","%s");
   }
-  if (puVar4 == (ulong64 *)0x0) {
+  if (puVar3 == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(s_windGridFieldData)","%s");
   }
-  if (bVar2) {
+  if (bVar1) {
     PMem_PushAuxAllocations();
   }
-  puVar1 = s_windGridCountData;
+  initialData = s_windGridCountData;
   memset(s_windGridCountData,0,0x10000);
   memset(s_windGridFieldData,0,0x80000);
   R_CreateGfxWrappedBuffer
             (&s_windGridCountBuffer,GfxWrappedBuffer_Raw,1,0x10000,GFX_DATA_FORMAT_R32_UINT,2,
-             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,puVar1,"s_windGridCountData buffer");
+             D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,
+             "s_windGridCountData buffer");
   R_CreateGfxWrappedBuffer
             (&s_windGridFieldBuffer,GfxWrappedBuffer_Raw,8,0x10000,GFX_DATA_FORMAT_R32_UINT,2,
              D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,s_windGridFieldData,
@@ -226,7 +227,7 @@ void __cdecl CG_Wind_Init(void)
 // global DVARFLT_cg_defaultWindFrequencyScale 15114d960 HighGlobal dvar_t * (8)
 // global DVARFLT_cg_defaultWindNoiseScale 15114d968 HighGlobal dvar_t * (8)
 
-void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
+void __cdecl CG_Wind_GetDefaultParams(WindParams *outParams)
 
 {
   float fVar1;
@@ -238,7 +239,7 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
   float fVar7;
   undefined1 auVar8 [16];
   
-  if (param_1 == (WindParams *)0x0) {
+  if (outParams == (WindParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(outParams)","%s");
@@ -258,17 +259,17 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARVEC3_cg_defaultWindDir);
   fVar1 = (pdVar5->current).value;
-  (param_1->defaultDir).v[0] = fVar1;
+  (outParams->defaultDir).v[0] = fVar1;
   fVar2 = *(float *)((longlong)&pdVar5->current + 4);
-  (param_1->defaultDir).v[1] = fVar2;
+  (outParams->defaultDir).v[1] = fVar2;
   fVar3 = *(float *)((longlong)&pdVar5->current + 8);
   auVar8 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3));
   auVar4 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
   auVar4 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar4);
   fVar7 = 1.0 / auVar4._0_4_;
-  (param_1->defaultDir).v[0] = fVar1 * fVar7;
-  (param_1->defaultDir).v[2] = fVar3 * fVar7;
-  (param_1->defaultDir).v[1] = fVar2 * fVar7;
+  (outParams->defaultDir).v[0] = fVar1 * fVar7;
+  (outParams->defaultDir).v[2] = fVar3 * fVar7;
+  (outParams->defaultDir).v[1] = fVar2 * fVar7;
   pdVar5 = DVARFLT_cg_defaultWindStrength;
   if (DVARFLT_cg_defaultWindStrength == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -276,7 +277,7 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_defaultWindStrength);
-  param_1->defaultStrength = (float)(pdVar5->current).integer;
+  outParams->defaultStrength = (float)(pdVar5->current).integer;
   pdVar5 = DVARFLT_cg_defaultWindAreaScale;
   if (DVARFLT_cg_defaultWindAreaScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -284,7 +285,7 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_defaultWindAreaScale);
-  param_1->defaultAreaScale = (float)(pdVar5->current).integer;
+  outParams->defaultAreaScale = (float)(pdVar5->current).integer;
   pdVar5 = DVARFLT_cg_defaultWindAmplitudeScale;
   if (DVARFLT_cg_defaultWindAmplitudeScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -292,7 +293,7 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_defaultWindAmplitudeScale);
-  param_1->defaultAmplitudeScale = (float)(pdVar5->current).integer;
+  outParams->defaultAmplitudeScale = (float)(pdVar5->current).integer;
   pdVar5 = DVARFLT_cg_defaultWindFrequencyScale;
   if (DVARFLT_cg_defaultWindFrequencyScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -300,7 +301,7 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_defaultWindFrequencyScale);
-  param_1->defaultFrequencyScale = (float)(pdVar5->current).integer;
+  outParams->defaultFrequencyScale = (float)(pdVar5->current).integer;
   pdVar5 = DVARFLT_cg_defaultWindNoiseScale;
   if (DVARFLT_cg_defaultWindNoiseScale == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -308,7 +309,7 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_defaultWindNoiseScale);
-  param_1->defaultNoiseStrength = (float)(pdVar5->current).integer;
+  outParams->defaultNoiseStrength = (float)(pdVar5->current).integer;
   return;
 }
 
@@ -335,8 +336,8 @@ void __cdecl CG_Wind_GetDefaultParams(WindParams *param_1)
 
 void __cdecl
 CG_Wind_GetVectorFieldGridCoords
-          (VectorFieldInstance *param_1,base_vec2_t<unsigned_int> *param_2,
-          base_vec2_t<unsigned_int> *param_3)
+          (VectorFieldInstance *vfInstance,base_vec2_t<unsigned_int> *outIterStart,
+          base_vec2_t<unsigned_int> *outIterEnd)
 
 {
   float fVar1;
@@ -386,8 +387,8 @@ CG_Wind_GetVectorFieldGridCoords
       _Init_thread_footer(&DAT_15132f2a4);
     }
   }
-  pVVar3 = param_1->vf;
-  fVar1 = param_1->sizeScale;
+  pVVar3 = vfInstance->vf;
+  fVar1 = vfInstance->sizeScale;
   auVar16._4_8_ = local_e8._4_8_;
   auVar16._0_4_ = (pVVar3->worldBounds).mins.v[0];
   auVar16._12_4_ = 0;
@@ -403,31 +404,31 @@ CG_Wind_GetVectorFieldGridCoords
   auVar16 = vinsertps_avx(auVar17,ZEXT416((uint)(pVVar3->worldBounds).maxs.v[1]),0x10);
   auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)(pVVar3->worldBounds).maxs.v[2]),0x20);
   auVar25._4_8_ = auVar16._4_8_;
-  auVar25._0_4_ = *(undefined4 *)&(param_1->orient).axis;
+  auVar25._0_4_ = *(undefined4 *)&(vfInstance->orient).axis;
   auVar25._12_4_ = 0;
-  auVar9 = vinsertps_avx(auVar25,ZEXT416(*(uint *)((longlong)&(param_1->orient).axis + 4)),0x10);
-  auVar9 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)&(param_1->orient).axis + 8)),0x20);
+  auVar9 = vinsertps_avx(auVar25,ZEXT416(*(uint *)((longlong)&(vfInstance->orient).axis + 4)),0x10);
+  auVar9 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)&(vfInstance->orient).axis + 8)),0x20);
   auVar24._4_8_ = auVar9._4_8_;
-  auVar24._0_4_ = *(undefined4 *)((longlong)&(param_1->orient).axis + 0xc);
+  auVar24._0_4_ = *(undefined4 *)((longlong)&(vfInstance->orient).axis + 0xc);
   auVar24._12_4_ = 0;
-  auVar17 = vinsertps_avx(auVar24,ZEXT416(*(uint *)((longlong)&(param_1->orient).axis + 0x10)),0x10)
-  ;
-  auVar17 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)&(param_1->orient).axis + 0x14)),0x20)
-  ;
+  auVar17 = vinsertps_avx(auVar24,ZEXT416(*(uint *)((longlong)&(vfInstance->orient).axis + 0x10)),
+                          0x10);
+  auVar17 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)&(vfInstance->orient).axis + 0x14)),
+                          0x20);
   auVar23._4_8_ = auVar17._4_8_;
-  auVar23._0_4_ = *(undefined4 *)((longlong)&(param_1->orient).axis + 0x18);
+  auVar23._0_4_ = *(undefined4 *)((longlong)&(vfInstance->orient).axis + 0x18);
   auVar23._12_4_ = 0;
-  auVar23 = vinsertps_avx(auVar23,ZEXT416(*(uint *)((longlong)&(param_1->orient).axis + 0x1c)),0x10)
-  ;
-  auVar23 = vinsertps_avx(auVar23,ZEXT416(*(uint *)((longlong)&(param_1->orient).axis + 0x20)),0x20)
-  ;
+  auVar23 = vinsertps_avx(auVar23,ZEXT416(*(uint *)((longlong)&(vfInstance->orient).axis + 0x1c)),
+                          0x10);
+  auVar23 = vinsertps_avx(auVar23,ZEXT416(*(uint *)((longlong)&(vfInstance->orient).axis + 0x20)),
+                          0x20);
   local_e8._0_12_ = auVar23._0_12_;
   local_e8._12_4_ = 0;
   auVar22._4_8_ = auVar23._4_8_;
-  auVar22._0_4_ = (param_1->orient).origin.v[0];
+  auVar22._0_4_ = (vfInstance->orient).origin.v[0];
   auVar22._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar22,ZEXT416((uint)(param_1->orient).origin.v[1]),0x10);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)(param_1->orient).origin.v[2]),0x20);
+  auVar8 = vinsertps_avx(auVar22,ZEXT416((uint)(vfInstance->orient).origin.v[1]),0x10);
+  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)(vfInstance->orient).origin.v[2]),0x20);
   auVar6._0_4_ = fVar1 * auVar16._0_4_;
   auVar6._4_4_ = fVar1 * auVar16._4_4_;
   auVar6._8_4_ = fVar1 * auVar16._8_4_;
@@ -510,9 +511,9 @@ CG_Wind_GetVectorFieldGridCoords
   auVar14._12_4_ = (int)auVar16._12_4_;
   auVar16 = vpsrld_avx(auVar14,10);
   bVar2 = (base_vec2_t<unsigned_int>)vmovlps_avx(auVar16);
-  *param_2 = bVar2;
+  *outIterStart = bVar2;
   bVar2 = (base_vec2_t<unsigned_int>)vmovhps_avx(auVar16);
-  *param_3 = bVar2;
+  *outIterEnd = bVar2;
   return;
 }
 
@@ -525,18 +526,18 @@ CG_Wind_GetVectorFieldGridCoords
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_Wind_AddVectorField(uchar param_1)
+void __cdecl CG_Wind_AddVectorField(uchar handle)
 
 {
   byte bVar1;
   uint uVar2;
-  VectorFieldInstance *pVVar3;
+  VectorFieldInstance *vfInstance;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
+  undefined4 uVar5;
   undefined4 uVar6;
-  undefined4 uVar7;
-  uint uVar8;
-  bool bVar9;
+  uint uVar7;
+  bool bVar8;
   undefined1 auStackY_a8 [32];
   base_vec2_t<unsigned_int> local_58;
   base_vec2_t<unsigned_int> local_50;
@@ -545,29 +546,29 @@ void __cdecl CG_Wind_AddVectorField(uchar param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pVVar3 = CG_VectorField_GetInstance(param_1);
+  vfInstance = CG_VectorField_GetInstance(handle);
   local_50 = (base_vec2_t<unsigned_int>)0x0;
   local_58 = (base_vec2_t<unsigned_int>)0x0;
-  if (pVVar3->inUse == 0) {
+  if (vfInstance->inUse == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x1a1,
                        ASSERT_TYPE_ASSERT,"(vfInstance->inUse)","%s");
   }
-  CG_Wind_GetVectorFieldGridCoords(pVVar3,&local_50,&local_58);
+  CG_Wind_GetVectorFieldGridCoords(vfInstance,&local_50,&local_58);
   if (local_50.v[0] <= local_58.v[0]) {
-    uVar7 = local_50.v[0];
+    uVar6 = local_50.v[0];
     do {
-      for (uVar6 = local_50.v[1]; (uint)uVar6 <= local_58.v[1]; uVar6 = uVar6 + 1) {
-        if (((uint)uVar7 < 0x100) && ((uint)uVar6 < 0x100)) {
+      for (uVar5 = local_50.v[1]; (uint)uVar5 <= local_58.v[1]; uVar5 = uVar5 + 1) {
+        if (((uint)uVar6 < 0x100) && ((uint)uVar5 < 0x100)) {
           if (s_windGridCountData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x5f,
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridCountData && (x <= 256U) && (y <= 256U))","%s");
           }
-          uVar8 = uVar7 * 0x100 + uVar6;
-          bVar1 = s_windGridCountData[uVar8];
-          uVar5 = (ulonglong)bVar1;
+          uVar7 = uVar6 * 0x100 + uVar5;
+          bVar1 = s_windGridCountData[uVar7];
+          uVar4 = (ulonglong)bVar1;
           local_48 = (uint)bVar1;
           if (s_windGridFieldData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -575,22 +576,22 @@ void __cdecl CG_Wind_AddVectorField(uchar param_1)
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridFieldData && (x <= 256U) && (y <= 256U))","%s");
           }
-          local_40 = s_windGridFieldData[uVar8];
+          local_40 = s_windGridFieldData[uVar7];
           if (local_48 < 8) {
-            uVar4 = 0;
+            uVar3 = 0;
             if (bVar1 != 0) {
               do {
-                if (*(uchar *)((longlong)&local_40 + uVar4) == param_1) goto LAB_141e24364;
-                uVar2 = (int)uVar4 + 1;
-                uVar4 = (ulonglong)uVar2;
+                if (*(uchar *)((longlong)&local_40 + uVar3) == handle) goto LAB_141e24364;
+                uVar2 = (int)uVar3 + 1;
+                uVar3 = (ulonglong)uVar2;
               } while (uVar2 < bVar1);
             }
-            *(uchar *)((longlong)&local_40 + uVar5) = param_1;
+            *(uchar *)((longlong)&local_40 + uVar4) = handle;
             local_48 = local_48 + 1;
-            uVar5 = (ulonglong)local_48;
+            uVar4 = (ulonglong)local_48;
           }
 LAB_141e24364:
-          if (0xff < (uint)uVar5) {
+          if (0xff < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
@@ -602,19 +603,19 @@ LAB_141e24364:
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridCountData && (x <= 256U) && (y <= 256U))","%s");
           }
-          bVar9 = s_windGridFieldData == (ulong64 *)0x0;
-          s_windGridCountData[uVar8] = (uchar)local_48;
-          if (bVar9) {
+          bVar8 = s_windGridFieldData == (ulong64 *)0x0;
+          s_windGridCountData[uVar7] = (uchar)local_48;
+          if (bVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x74,
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridFieldData && (x <= 256U) && (y <= 256U))","%s");
           }
-          s_windGridFieldData[uVar8] = local_40;
+          s_windGridFieldData[uVar7] = local_40;
         }
       }
-      uVar7 = uVar7 + 1;
-    } while ((uint)uVar7 <= local_58.v[0]);
+      uVar6 = uVar6 + 1;
+    } while ((uint)uVar6 <= local_58.v[0]);
   }
   return;
 }
@@ -628,19 +629,19 @@ LAB_141e24364:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_Wind_RemoveVectorField(uchar param_1)
+void __cdecl CG_Wind_RemoveVectorField(uchar handle)
 
 {
   byte bVar1;
   uint uVar2;
   uint uVar3;
-  VectorFieldInstance *pVVar4;
-  undefined4 uVar5;
-  uint uVar6;
-  undefined4 uVar7;
-  bool bVar8;
+  VectorFieldInstance *vfInstance;
+  undefined4 uVar4;
+  uint uVar5;
+  undefined4 uVar6;
+  bool bVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   undefined1 auStackY_a8 [32];
   base_vec2_t<unsigned_int> local_58;
   base_vec2_t<unsigned_int> local_50;
@@ -649,23 +650,23 @@ void __cdecl CG_Wind_RemoveVectorField(uchar param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pVVar4 = CG_VectorField_GetInstance(param_1);
+  vfInstance = CG_VectorField_GetInstance(handle);
   local_50 = (base_vec2_t<unsigned_int>)0x0;
   local_58 = (base_vec2_t<unsigned_int>)0x0;
-  CG_Wind_GetVectorFieldGridCoords(pVVar4,&local_50,&local_58);
+  CG_Wind_GetVectorFieldGridCoords(vfInstance,&local_50,&local_58);
   if (local_50.v[0] <= local_58.v[0]) {
-    uVar7 = local_50.v[0];
+    uVar6 = local_50.v[0];
     do {
-      for (uVar5 = local_50.v[1]; (uint)uVar5 <= local_58.v[1]; uVar5 = uVar5 + 1) {
-        if (((uint)uVar7 < 0x100) && ((uint)uVar5 < 0x100)) {
+      for (uVar4 = local_50.v[1]; (uint)uVar4 <= local_58.v[1]; uVar4 = uVar4 + 1) {
+        if (((uint)uVar6 < 0x100) && ((uint)uVar4 < 0x100)) {
           if (s_windGridCountData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x5f,
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridCountData && (x <= 256U) && (y <= 256U))","%s");
           }
-          uVar6 = uVar7 * 0x100 + uVar5;
-          bVar1 = s_windGridCountData[uVar6];
+          uVar5 = uVar6 * 0x100 + uVar4;
+          bVar1 = s_windGridCountData[uVar5];
           local_48 = (uint)bVar1;
           if (s_windGridFieldData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -673,39 +674,39 @@ void __cdecl CG_Wind_RemoveVectorField(uchar param_1)
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridFieldData && (x <= 256U) && (y <= 256U))","%s");
           }
-          local_40 = s_windGridFieldData[uVar6];
+          local_40 = s_windGridFieldData[uVar5];
           if (local_48 != 0) {
-            auVar9 = vpshufb_avx(ZEXT416((uint)(int)(char)param_1),(undefined1  [16])0x0);
-            auVar10._8_8_ = 0;
-            auVar10._0_8_ = local_40;
-            auVar9 = vpcmpeqb_avx(auVar9,auVar10);
+            auVar8 = vpshufb_avx(ZEXT416((uint)(int)(char)handle),(undefined1  [16])0x0);
+            auVar9._8_8_ = 0;
+            auVar9._0_8_ = local_40;
+            auVar8 = vpcmpeqb_avx(auVar8,auVar9);
             uVar2 = 0;
-            for (uVar3 = (uint)(ushort)((ushort)(SUB161(auVar9 >> 7,0) & 1) |
-                                        (ushort)(SUB161(auVar9 >> 0xf,0) & 1) << 1 |
-                                        (ushort)(SUB161(auVar9 >> 0x17,0) & 1) << 2 |
-                                        (ushort)(SUB161(auVar9 >> 0x1f,0) & 1) << 3 |
-                                        (ushort)(SUB161(auVar9 >> 0x27,0) & 1) << 4 |
-                                        (ushort)(SUB161(auVar9 >> 0x2f,0) & 1) << 5 |
-                                        (ushort)(SUB161(auVar9 >> 0x37,0) & 1) << 6 |
-                                        (ushort)(SUB161(auVar9 >> 0x3f,0) & 1) << 7 |
-                                        (ushort)(SUB161(auVar9 >> 0x47,0) & 1) << 8 |
-                                        (ushort)(SUB161(auVar9 >> 0x4f,0) & 1) << 9 |
-                                        (ushort)(SUB161(auVar9 >> 0x57,0) & 1) << 10 |
-                                        (ushort)(SUB161(auVar9 >> 0x5f,0) & 1) << 0xb |
-                                        (ushort)(SUB161(auVar9 >> 0x67,0) & 1) << 0xc |
-                                        (ushort)(SUB161(auVar9 >> 0x6f,0) & 1) << 0xd |
-                                        (ushort)(SUB161(auVar9 >> 0x77,0) & 1) << 0xe |
-                                       (ushort)(byte)(auVar9[0xf] >> 7) << 0xf); (uVar3 & 1) == 0;
+            for (uVar3 = (uint)(ushort)((ushort)(SUB161(auVar8 >> 7,0) & 1) |
+                                        (ushort)(SUB161(auVar8 >> 0xf,0) & 1) << 1 |
+                                        (ushort)(SUB161(auVar8 >> 0x17,0) & 1) << 2 |
+                                        (ushort)(SUB161(auVar8 >> 0x1f,0) & 1) << 3 |
+                                        (ushort)(SUB161(auVar8 >> 0x27,0) & 1) << 4 |
+                                        (ushort)(SUB161(auVar8 >> 0x2f,0) & 1) << 5 |
+                                        (ushort)(SUB161(auVar8 >> 0x37,0) & 1) << 6 |
+                                        (ushort)(SUB161(auVar8 >> 0x3f,0) & 1) << 7 |
+                                        (ushort)(SUB161(auVar8 >> 0x47,0) & 1) << 8 |
+                                        (ushort)(SUB161(auVar8 >> 0x4f,0) & 1) << 9 |
+                                        (ushort)(SUB161(auVar8 >> 0x57,0) & 1) << 10 |
+                                        (ushort)(SUB161(auVar8 >> 0x5f,0) & 1) << 0xb |
+                                        (ushort)(SUB161(auVar8 >> 0x67,0) & 1) << 0xc |
+                                        (ushort)(SUB161(auVar8 >> 0x6f,0) & 1) << 0xd |
+                                        (ushort)(SUB161(auVar8 >> 0x77,0) & 1) << 0xe |
+                                       (ushort)(byte)(auVar8[0xf] >> 7) << 0xf); (uVar3 & 1) == 0;
                 uVar3 = uVar3 >> 1 | 0x80000000) {
               uVar2 = uVar2 + 1;
             }
             if (uVar2 < bVar1) {
               local_48 = bVar1 - 1;
-              auVar9._8_8_ = 0;
-              auVar9._0_8_ = (&`void___vectorcall_Int4RequeueByteXY(int4,int,int4&___ptr64)'::__l2::
+              auVar8._8_8_ = 0;
+              auVar8._0_8_ = (&`void___vectorcall_Int4RequeueByteXY(int4,int,int4&___ptr64)'::__l2::
                                cShuffles)[uVar2 & 7];
-              auVar9 = vpshufb_avx(auVar10,auVar9);
-              local_40 = auVar9._0_8_;
+              auVar8 = vpshufb_avx(auVar9,auVar8);
+              local_40 = auVar8._0_8_;
             }
           }
           if (0xff < local_48) {
@@ -720,19 +721,19 @@ void __cdecl CG_Wind_RemoveVectorField(uchar param_1)
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridCountData && (x <= 256U) && (y <= 256U))","%s");
           }
-          bVar8 = s_windGridFieldData == (ulong64 *)0x0;
-          s_windGridCountData[uVar6] = (uchar)local_48;
-          if (bVar8) {
+          bVar7 = s_windGridFieldData == (ulong64 *)0x0;
+          s_windGridCountData[uVar5] = (uchar)local_48;
+          if (bVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x74,
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridFieldData && (x <= 256U) && (y <= 256U))","%s");
           }
-          s_windGridFieldData[uVar6] = local_40;
+          s_windGridFieldData[uVar5] = local_40;
         }
       }
-      uVar7 = uVar7 + 1;
-    } while ((uint)uVar7 <= local_58.v[0]);
+      uVar6 = uVar6 + 1;
+    } while ((uint)uVar6 <= local_58.v[0]);
   }
   return;
 }
@@ -755,34 +756,34 @@ void __cdecl CG_Wind_RemoveVectorField(uchar param_1)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 uint __cdecl
-CG_Wind_QueryRegion(vec3_t *param_1,float param_2,ParticleSystemHandle param_3,uchar *param_4,
-                   int param_5)
+CG_Wind_QueryRegion(vec3_t *worldPos,float radius,ParticleSystemHandle restrictToSystem,
+                   uchar *outHandles,int maxOutHandles)
 
 {
   float fVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  byte bVar4;
-  VectorField *pVVar5;
+  byte vfHandle;
+  VectorField *pVVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  VectorFieldInstance *pVVar10;
+  VectorFieldInstance *pVVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  ulonglong uVar16;
-  undefined1 auVar17 [16];
+  ulonglong uVar12;
+  uint uVar13;
+  ulonglong uVar15;
+  undefined1 auVar16 [16];
   undefined1 in_register_00001244 [60];
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
-  float fVar22;
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [16];
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [16];
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
   undefined8 unaff_XMM10_Qa;
@@ -804,65 +805,65 @@ CG_Wind_QueryRegion(vec3_t *param_1,float param_2,ParticleSystemHandle param_3,u
   undefined8 uStack_80;
   undefined8 local_78;
   undefined8 uStack_70;
-  ulonglong uVar15;
-  undefined1 auVar25 [64];
+  ulonglong uVar14;
+  undefined1 auVar24 [64];
   
-  auVar23._4_60_ = in_register_00001244;
-  auVar23._0_4_ = param_2;
+  auVar22._4_60_ = in_register_00001244;
+  auVar22._0_4_ = radius;
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
-  uVar15 = 0;
-  uVar12 = 0;
-  auVar20 = auVar23._0_16_;
-  auVar23 = ZEXT1664(auVar20);
-  if (param_4 == (uchar *)0x0) {
+  uVar14 = 0;
+  uVar11 = 0;
+  auVar19 = auVar22._0_16_;
+  auVar22 = ZEXT1664(auVar19);
+  if (outHandles == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x1de,
                        ASSERT_TYPE_ASSERT,"(outHandles)","%s");
   }
-  auVar19._4_8_ = local_d8._4_8_;
-  auVar19._0_4_ = param_1->v[0];
-  auVar19._12_4_ = 0;
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar20 = vshufps_avx(auVar20,auVar20,0);
+  auVar18._4_8_ = local_d8._4_8_;
+  auVar18._0_4_ = worldPos->v[0];
+  auVar18._12_4_ = 0;
+  auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)worldPos->v[1]),0x10);
+  auVar18 = vinsertps_avx(auVar18,ZEXT416((uint)worldPos->v[2]),0x20);
+  auVar19 = vshufps_avx(auVar19,auVar19,0);
   local_c8 = 0;
   local_c0 = 0;
   local_b8 = 0;
   local_b0 = 0;
-  auVar17 = vsubps_avx(auVar19,auVar20);
-  auVar21 = ZEXT1664(auVar17);
-  auVar24._0_4_ = auVar20._0_4_ + auVar19._0_4_;
-  auVar24._4_4_ = auVar20._4_4_ + auVar19._4_4_;
-  auVar24._8_4_ = auVar20._8_4_ + auVar19._8_4_;
-  auVar24._12_4_ = auVar20._12_4_ + auVar19._12_4_;
-  auVar25 = ZEXT1664(auVar24);
+  auVar16 = vsubps_avx(auVar18,auVar19);
+  auVar20 = ZEXT1664(auVar16);
+  auVar23._0_4_ = auVar19._0_4_ + auVar18._0_4_;
+  auVar23._4_4_ = auVar19._4_4_ + auVar18._4_4_;
+  auVar23._8_4_ = auVar19._8_4_ + auVar18._8_4_;
+  auVar23._12_4_ = auVar19._12_4_ + auVar18._12_4_;
+  auVar24 = ZEXT1664(auVar23);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_15132f264) {
     _Init_thread_header(&DAT_15132f264);
-    auVar24 = auVar25._0_16_;
-    auVar17 = auVar21._0_16_;
+    auVar23 = auVar24._0_16_;
+    auVar16 = auVar20._0_16_;
     if (DAT_15132f264 == -1) {
       _DAT_15132f250 = 0x47fe000047fe0000;
       uRam000000015132f258 = 0x47fe000047fe0000;
       _Init_thread_footer(&DAT_15132f264);
-      auVar24 = auVar25._0_16_;
-      auVar17 = auVar21._0_16_;
+      auVar23 = auVar24._0_16_;
+      auVar16 = auVar20._0_16_;
     }
   }
-  auVar20 = vshufps_avx(auVar17,auVar24,0x44);
-  auVar17._0_4_ = auVar20._0_4_ + _DAT_15132f250;
-  auVar17._4_4_ = auVar20._4_4_ + DAT_15132f250_4;
-  auVar17._8_4_ = auVar20._8_4_ + (float)uRam000000015132f258;
-  auVar17._12_4_ = auVar20._12_4_ + uRam000000015132f258._4_4_;
-  auVar20 = vmaxps_avx(auVar17,ZEXT816(0) << 0x20);
-  auVar18._0_4_ = (int)auVar20._0_4_;
-  auVar18._4_4_ = (int)auVar20._4_4_;
-  auVar18._8_4_ = (int)auVar20._8_4_;
-  auVar18._12_4_ = (int)auVar20._12_4_;
-  auVar20 = vpsrld_avx(auVar18,10);
-  uVar2 = vmovlps_avx(auVar20);
+  auVar19 = vshufps_avx(auVar16,auVar23,0x44);
+  auVar16._0_4_ = auVar19._0_4_ + _DAT_15132f250;
+  auVar16._4_4_ = auVar19._4_4_ + DAT_15132f250_4;
+  auVar16._8_4_ = auVar19._8_4_ + (float)uRam000000015132f258;
+  auVar16._12_4_ = auVar19._12_4_ + uRam000000015132f258._4_4_;
+  auVar19 = vmaxps_avx(auVar16,ZEXT816(0) << 0x20);
+  auVar17._0_4_ = (int)auVar19._0_4_;
+  auVar17._4_4_ = (int)auVar19._4_4_;
+  auVar17._8_4_ = (int)auVar19._8_4_;
+  auVar17._12_4_ = (int)auVar19._12_4_;
+  auVar19 = vpsrld_avx(auVar17,10);
+  uVar2 = vmovlps_avx(auVar19);
   local_e8 = (uint)uVar2;
-  uVar3 = vmovhps_avx(auVar20);
+  uVar3 = vmovhps_avx(auVar19);
   local_f0 = (uint)uVar3;
   local_78 = unaff_XMM9_Qa;
   uStack_70 = unaff_XMM9_Qb;
@@ -870,7 +871,7 @@ CG_Wind_QueryRegion(vec3_t *param_1,float param_2,ParticleSystemHandle param_3,u
   uStack_80 = unaff_XMM10_Qb;
   if (local_e8 <= local_f0) {
     uStack_ec = (uint)((ulonglong)uVar3 >> 0x20);
-    uVar16 = uVar15;
+    uVar15 = uVar14;
     do {
       for (uStack_e4 = (uint)((ulonglong)uVar2 >> 0x20); uStack_e4 <= uStack_ec;
           uStack_e4 = uStack_e4 + 1) {
@@ -881,68 +882,69 @@ CG_Wind_QueryRegion(vec3_t *param_1,float param_2,ParticleSystemHandle param_3,u
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridCountData && (x <= 256U) && (y <= 256U))","%s");
           }
-          uVar11 = uStack_e4 + local_e8 * 0x100;
-          uVar12 = (uint)s_windGridCountData[uVar11];
-          local_a8 = (uint)s_windGridCountData[uVar11];
+          uVar10 = uStack_e4 + local_e8 * 0x100;
+          uVar11 = (uint)s_windGridCountData[uVar10];
+          local_a8 = (uint)s_windGridCountData[uVar10];
           if (s_windGridFieldData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_wind.cpp",0x6d,
                                ASSERT_TYPE_ASSERT,
                                "(s_windGridFieldData && (x <= 256U) && (y <= 256U))","%s");
           }
-          uVar13 = 0;
-          local_a0 = s_windGridFieldData[uVar11];
+          uVar12 = 0;
+          local_a0 = s_windGridFieldData[uVar10];
           if (local_a8 != 0) {
             do {
-              bVar4 = *(byte *)((longlong)&local_a0 + uVar13);
-              uVar11 = *(uint *)((longlong)&local_c8 + (ulonglong)(bVar4 >> 5) * 4);
-              if (((uVar11 & 0x80000000U >> (bVar4 & 0x1f)) == 0) &&
-                 (((pVVar10 = CG_VectorField_GetInstance(bVar4),
-                   param_3 == PARTICLE_SYSTEM_INVALID_HANDLE || (pVVar10->systemOwner == param_3))
-                  && (uVar12 = local_a8, pVVar10->inUse != 0)))) {
-                fVar8 = param_1->v[0] - (pVVar10->orient).origin.v[0];
-                fVar22 = param_1->v[1] - (pVVar10->orient).origin.v[1];
-                fVar9 = param_1->v[2] - (pVVar10->orient).origin.v[2];
-                fVar6 = fVar22 * *(float *)((longlong)&(pVVar10->orient).axis + 0xc) +
-                        fVar8 * *(float *)&(pVVar10->orient).axis +
-                        fVar9 * *(float *)((longlong)&(pVVar10->orient).axis + 0x18);
-                fVar7 = fVar22 * *(float *)((longlong)&(pVVar10->orient).axis + 0x10) +
-                        fVar8 * *(float *)((longlong)&(pVVar10->orient).axis + 4) +
-                        fVar9 * *(float *)((longlong)&(pVVar10->orient).axis + 0x1c);
-                fVar1 = pVVar10->sizeScale;
-                pVVar5 = pVVar10->vf;
-                fVar8 = fVar22 * *(float *)((longlong)&(pVVar10->orient).axis + 0x14) +
-                        fVar8 * *(float *)((longlong)&(pVVar10->orient).axis + 8) +
-                        fVar9 * *(float *)((longlong)&(pVVar10->orient).axis + 0x20);
-                fVar22 = auVar23._0_4_;
-                if (((((fVar6 < fVar1 * (pVVar5->worldBounds).maxs.v[0] + fVar22) &&
-                      (fVar7 < fVar1 * (pVVar5->worldBounds).maxs.v[1] + fVar22)) &&
-                     (fVar8 < fVar1 * (pVVar5->worldBounds).maxs.v[2] + fVar22)) &&
-                    ((fVar1 * (pVVar5->worldBounds).mins.v[0] - fVar22 < fVar6 &&
-                     (fVar1 * (pVVar5->worldBounds).mins.v[1] - fVar22 < fVar7)))) &&
-                   (fVar1 * (pVVar5->worldBounds).mins.v[2] - fVar22 < fVar8)) {
-                  uVar14 = (int)uVar15 + 1;
-                  uVar15 = (ulonglong)uVar14;
-                  *(uint *)((longlong)&local_c8 + (ulonglong)(bVar4 >> 5) * 4) =
-                       0x80000000U >> (bVar4 & 0x1f) | uVar11;
-                  param_4[uVar16] = bVar4;
-                  uVar16 = uVar16 + 1;
-                  if ((longlong)param_5 <= (longlong)uVar16) {
-                    return uVar14;
+              vfHandle = *(byte *)((longlong)&local_a0 + uVar12);
+              uVar10 = *(uint *)((longlong)&local_c8 + (ulonglong)(vfHandle >> 5) * 4);
+              if (((uVar10 & 0x80000000U >> (vfHandle & 0x1f)) == 0) &&
+                 (((pVVar9 = CG_VectorField_GetInstance(vfHandle),
+                   restrictToSystem == PARTICLE_SYSTEM_INVALID_HANDLE ||
+                   (pVVar9->systemOwner == restrictToSystem)) &&
+                  (uVar11 = local_a8, pVVar9->inUse != 0)))) {
+                fVar7 = worldPos->v[0] - (pVVar9->orient).origin.v[0];
+                fVar21 = worldPos->v[1] - (pVVar9->orient).origin.v[1];
+                fVar8 = worldPos->v[2] - (pVVar9->orient).origin.v[2];
+                fVar5 = fVar21 * *(float *)((longlong)&(pVVar9->orient).axis + 0xc) +
+                        fVar7 * *(float *)&(pVVar9->orient).axis +
+                        fVar8 * *(float *)((longlong)&(pVVar9->orient).axis + 0x18);
+                fVar6 = fVar21 * *(float *)((longlong)&(pVVar9->orient).axis + 0x10) +
+                        fVar7 * *(float *)((longlong)&(pVVar9->orient).axis + 4) +
+                        fVar8 * *(float *)((longlong)&(pVVar9->orient).axis + 0x1c);
+                fVar1 = pVVar9->sizeScale;
+                pVVar4 = pVVar9->vf;
+                fVar7 = fVar21 * *(float *)((longlong)&(pVVar9->orient).axis + 0x14) +
+                        fVar7 * *(float *)((longlong)&(pVVar9->orient).axis + 8) +
+                        fVar8 * *(float *)((longlong)&(pVVar9->orient).axis + 0x20);
+                fVar21 = auVar22._0_4_;
+                if (((((fVar5 < fVar1 * (pVVar4->worldBounds).maxs.v[0] + fVar21) &&
+                      (fVar6 < fVar1 * (pVVar4->worldBounds).maxs.v[1] + fVar21)) &&
+                     (fVar7 < fVar1 * (pVVar4->worldBounds).maxs.v[2] + fVar21)) &&
+                    ((fVar1 * (pVVar4->worldBounds).mins.v[0] - fVar21 < fVar5 &&
+                     (fVar1 * (pVVar4->worldBounds).mins.v[1] - fVar21 < fVar6)))) &&
+                   (fVar1 * (pVVar4->worldBounds).mins.v[2] - fVar21 < fVar7)) {
+                  uVar13 = (int)uVar14 + 1;
+                  uVar14 = (ulonglong)uVar13;
+                  *(uint *)((longlong)&local_c8 + (ulonglong)(vfHandle >> 5) * 4) =
+                       0x80000000U >> (vfHandle & 0x1f) | uVar10;
+                  outHandles[uVar15] = vfHandle;
+                  uVar15 = uVar15 + 1;
+                  if ((longlong)maxOutHandles <= (longlong)uVar15) {
+                    return uVar13;
                   }
                 }
               }
-              uVar11 = (int)uVar13 + 1;
-              uVar13 = (ulonglong)uVar11;
-            } while (uVar11 < uVar12);
+              uVar10 = (int)uVar12 + 1;
+              uVar12 = (ulonglong)uVar10;
+            } while (uVar10 < uVar11);
           }
         }
       }
-      uVar12 = (uint)uVar15;
+      uVar11 = (uint)uVar14;
       local_e8 = local_e8 + 1;
     } while (local_e8 <= local_f0);
   }
-  return uVar12;
+  return uVar11;
 }
 
 
@@ -950,13 +952,14 @@ CG_Wind_QueryRegion(vec3_t *param_1,float param_2,ParticleSystemHandle param_3,u
 
 bool __cdecl
 CG_Wind_SamplePosAgainstInstances
-          (vec3_t *param_1,vec3_t *param_2,uint param_3,uchar *param_4,WindSampleType param_5)
+          (vec3_t *pos,vec3_t *outSample,uint numInstances,uchar *samplers,
+          WindSampleType windSampleType)
 
 {
   int iVar1;
   
   iVar1 = CG_VectorField_SamplePosAgainstInstances
-                    (param_1,param_2,param_3,param_4,s_windTypeVFMap[param_5]);
+                    (pos,outSample,numInstances,samplers,s_windTypeVFMap[windSampleType]);
   return iVar1 != 0;
 }
 
@@ -966,42 +969,42 @@ CG_Wind_SamplePosAgainstInstances
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CG_Wind_Sample(vec3_t *param_1,vec3_t *param_2,WindSampleType param_3)
+bool __cdecl CG_Wind_Sample(vec3_t *worldPos,vec3_t *outSample,WindSampleType windSampleType)
 
 {
-  uint uVar1;
-  int iVar2;
-  uint uVar3;
-  bool bVar4;
+  uint y;
+  int iVar1;
+  uint x;
+  bool bVar2;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   WindGridCell local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  uVar3 = (uint)((ulonglong)(longlong)(param_1->v[0] + 130048.0) >> 10) & 0x3fffff;
-  uVar1 = (uint)((ulonglong)(longlong)(param_1->v[1] + 130048.0) >> 10) & 0x3fffff;
-  if ((uVar3 < 0x100) && (uVar1 < 0x100)) {
-    CG_Wind_GetGridCell(uVar3,uVar1,&local_38);
+  x = (uint)((ulonglong)(longlong)(worldPos->v[0] + 130048.0) >> 10) & 0x3fffff;
+  y = (uint)((ulonglong)(longlong)(worldPos->v[1] + 130048.0) >> 10) & 0x3fffff;
+  if ((x < 0x100) && (y < 0x100)) {
+    CG_Wind_GetGridCell(x,y,&local_38);
     if (local_38.numVecFields == 0) {
-      bVar4 = false;
-      *(undefined8 *)param_2 = 0;
-      param_2->v[2] = 0.0;
+      bVar2 = false;
+      *(undefined8 *)outSample = 0;
+      outSample->v[2] = 0.0;
     }
     else {
-      iVar2 = CG_VectorField_SamplePosAgainstInstances
-                        (param_1,&local_48,local_38.numVecFields,local_38.field1_0x8.vectorFields,
-                         s_windTypeVFMap[param_3]);
-      param_2->v[0] = local_48.v[0];
-      bVar4 = iVar2 != 0;
-      param_2->v[2] = local_48.v[2];
-      param_2->v[1] = local_48.v[1];
+      iVar1 = CG_VectorField_SamplePosAgainstInstances
+                        (worldPos,&local_48,local_38.numVecFields,local_38.field1_0x8.vectorFields,
+                         s_windTypeVFMap[windSampleType]);
+      outSample->v[0] = local_48.v[0];
+      bVar2 = iVar1 != 0;
+      outSample->v[2] = local_48.v[2];
+      outSample->v[1] = local_48.v[1];
     }
   }
   else {
-    bVar4 = false;
+    bVar2 = false;
   }
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -1011,41 +1014,42 @@ bool __cdecl CG_Wind_Sample(vec3_t *param_1,vec3_t *param_2,WindSampleType param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-CG_Wind_SampleCapsule(vec3_t *param_1,CapsuleBounds *param_2,vec3_t *param_3,WindSampleType param_4)
+CG_Wind_SampleCapsule
+          (vec3_t *worldPos,CapsuleBounds *cpBounds,vec3_t *outSample,WindSampleType windSampleType)
 
 {
-  uint uVar1;
-  int iVar2;
-  uint uVar3;
-  bool bVar4;
+  uint y;
+  int iVar1;
+  uint x;
+  bool bVar2;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   WindGridCell local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  uVar1 = (uint)((ulonglong)(longlong)(param_1->v[1] + 130048.0) >> 10) & 0x3fffff;
-  uVar3 = (uint)((ulonglong)(longlong)(param_1->v[0] + 130048.0) >> 10) & 0x3fffff;
-  if ((uVar3 < 0x100) && (uVar1 < 0x100)) {
-    CG_Wind_GetGridCell(uVar3,uVar1,&local_38);
+  y = (uint)((ulonglong)(longlong)(worldPos->v[1] + 130048.0) >> 10) & 0x3fffff;
+  x = (uint)((ulonglong)(longlong)(worldPos->v[0] + 130048.0) >> 10) & 0x3fffff;
+  if ((x < 0x100) && (y < 0x100)) {
+    CG_Wind_GetGridCell(x,y,&local_38);
     if (local_38.numVecFields == 0) {
-      bVar4 = false;
-      *(undefined8 *)param_3 = 0;
-      param_3->v[2] = 0.0;
+      bVar2 = false;
+      *(undefined8 *)outSample = 0;
+      outSample->v[2] = 0.0;
     }
     else {
-      iVar2 = CG_VectorField_SampleFoliagePosAgainstInstancesWithRadius
-                        (param_2,&local_48,local_38.numVecFields,local_38.field1_0x8.vectorFields,
-                         s_windTypeVFMap[param_4]);
-      param_3->v[0] = local_48.v[0];
-      bVar4 = iVar2 != 0;
-      param_3->v[2] = local_48.v[2];
-      param_3->v[1] = local_48.v[1];
+      iVar1 = CG_VectorField_SampleFoliagePosAgainstInstancesWithRadius
+                        (cpBounds,&local_48,local_38.numVecFields,local_38.field1_0x8.vectorFields,
+                         s_windTypeVFMap[windSampleType]);
+      outSample->v[0] = local_48.v[0];
+      bVar2 = iVar1 != 0;
+      outSample->v[2] = local_48.v[2];
+      outSample->v[1] = local_48.v[1];
     }
   }
   else {
-    bVar4 = false;
+    bVar2 = false;
   }
-  return bVar4;
+  return bVar2;
 }
 

@@ -6,8 +6,8 @@
 
 void __cdecl
 hkVehicleFrictionSolver_buildJacobian
-          (hkpVelocityAccumulator *param_1,hkpVelocityAccumulator *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,hkp1Lin2AngJacobian *param_5)
+          (hkpVelocityAccumulator *opaA,hkpVelocityAccumulator *opaB,hkVector4f *position,
+          hkVector4f *direction,hkp1Lin2AngJacobian *jac)
 
 {
   float fVar1;
@@ -26,14 +26,14 @@ hkVehicleFrictionSolver_buildJacobian
   hkVector4f hVar14;
   __m128 _Var15;
   
-  uVar5 = (param_4->m_quad).m128_u64[1];
-  (param_5->m_linear0).m_quad.m128_u64[0] = (param_4->m_quad).m128_u64[0];
-  (param_5->m_linear0).m_quad.m128_u64[1] = uVar5;
-  auVar6 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
-  auVar11 = vsubps_avx((undefined1  [16])param_3->m_quad,
-                       (undefined1  [16])(param_1->m_scratch3).m_quad);
-  auVar7 = vsubps_avx((undefined1  [16])param_3->m_quad,
-                      (undefined1  [16])(param_2->m_scratch3).m_quad);
+  uVar5 = (direction->m_quad).m128_u64[1];
+  (jac->m_linear0).m_quad.m128_u64[0] = (direction->m_quad).m128_u64[0];
+  (jac->m_linear0).m_quad.m128_u64[1] = uVar5;
+  auVar6 = *(undefined1 (*) [16])(direction->m_quad).m128_f32;
+  auVar11 = vsubps_avx((undefined1  [16])position->m_quad,
+                       (undefined1  [16])(opaA->m_scratch3).m_quad);
+  auVar7 = vsubps_avx((undefined1  [16])position->m_quad,(undefined1  [16])(opaB->m_scratch3).m_quad
+                     );
   auVar10 = vshufps_avx(auVar11,auVar11,0xc9);
   auVar12._0_4_ = auVar10._0_4_ * auVar6._0_4_;
   auVar12._4_4_ = auVar10._4_4_ * auVar6._4_4_;
@@ -60,67 +60,67 @@ hkVehicleFrictionSolver_buildJacobian
   auVar10 = vshufps_avx(auVar11,auVar11,0x55);
   auVar7 = vshufps_avx(auVar11,auVar11,0);
   auVar11 = vshufps_avx(auVar11,auVar11,0xaa);
-  _Var15._0_4_ = auVar10._0_4_ * (param_1->m_scratch1).m_quad.m128_f32[0] +
-                 auVar7._0_4_ * (param_1->m_scratch0).m_quad.m128_f32[0] +
-                 auVar11._0_4_ * (param_1->m_scratch2).m_quad.m128_f32[0];
-  _Var15._4_4_ = auVar10._4_4_ * (param_1->m_scratch1).m_quad.m128_f32[1] +
-                 auVar7._4_4_ * (param_1->m_scratch0).m_quad.m128_f32[1] +
-                 auVar11._4_4_ * (param_1->m_scratch2).m_quad.m128_f32[1];
-  _Var15._8_4_ = auVar10._8_4_ * (param_1->m_scratch1).m_quad.m128_f32[2] +
-                 auVar7._8_4_ * (param_1->m_scratch0).m_quad.m128_f32[2] +
-                 auVar11._8_4_ * (param_1->m_scratch2).m_quad.m128_f32[2];
+  _Var15._0_4_ = auVar10._0_4_ * (opaA->m_scratch1).m_quad.m128_f32[0] +
+                 auVar7._0_4_ * (opaA->m_scratch0).m_quad.m128_f32[0] +
+                 auVar11._0_4_ * (opaA->m_scratch2).m_quad.m128_f32[0];
+  _Var15._4_4_ = auVar10._4_4_ * (opaA->m_scratch1).m_quad.m128_f32[1] +
+                 auVar7._4_4_ * (opaA->m_scratch0).m_quad.m128_f32[1] +
+                 auVar11._4_4_ * (opaA->m_scratch2).m_quad.m128_f32[1];
+  _Var15._8_4_ = auVar10._8_4_ * (opaA->m_scratch1).m_quad.m128_f32[2] +
+                 auVar7._8_4_ * (opaA->m_scratch0).m_quad.m128_f32[2] +
+                 auVar11._8_4_ * (opaA->m_scratch2).m_quad.m128_f32[2];
   _Var15._12_4_ =
-       auVar10._12_4_ * (param_1->m_scratch1).m_quad.m128_f32[3] +
-       auVar7._12_4_ * (param_1->m_scratch0).m_quad.m128_f32[3] +
-       auVar11._12_4_ * (param_1->m_scratch2).m_quad.m128_f32[3];
-  param_5->m_angular[0].m_quad = _Var15;
+       auVar10._12_4_ * (opaA->m_scratch1).m_quad.m128_f32[3] +
+       auVar7._12_4_ * (opaA->m_scratch0).m_quad.m128_f32[3] +
+       auVar11._12_4_ * (opaA->m_scratch2).m_quad.m128_f32[3];
+  jac->m_angular[0].m_quad = _Var15;
   auVar10 = vshufps_avx(auVar6,auVar6,0x55);
   auVar11 = vshufps_avx(auVar6,auVar6,0);
   auVar6 = vshufps_avx(auVar6,auVar6,0xaa);
   hVar14.m_quad._0_4_ =
-       auVar10._0_4_ * (param_2->m_scratch1).m_quad.m128_f32[0] +
-       auVar11._0_4_ * (param_2->m_scratch0).m_quad.m128_f32[0] +
-       auVar6._0_4_ * (param_2->m_scratch2).m_quad.m128_f32[0];
+       auVar10._0_4_ * (opaB->m_scratch1).m_quad.m128_f32[0] +
+       auVar11._0_4_ * (opaB->m_scratch0).m_quad.m128_f32[0] +
+       auVar6._0_4_ * (opaB->m_scratch2).m_quad.m128_f32[0];
   hVar14.m_quad._4_4_ =
-       auVar10._4_4_ * (param_2->m_scratch1).m_quad.m128_f32[1] +
-       auVar11._4_4_ * (param_2->m_scratch0).m_quad.m128_f32[1] +
-       auVar6._4_4_ * (param_2->m_scratch2).m_quad.m128_f32[1];
+       auVar10._4_4_ * (opaB->m_scratch1).m_quad.m128_f32[1] +
+       auVar11._4_4_ * (opaB->m_scratch0).m_quad.m128_f32[1] +
+       auVar6._4_4_ * (opaB->m_scratch2).m_quad.m128_f32[1];
   hVar14.m_quad._8_4_ =
-       auVar10._8_4_ * (param_2->m_scratch1).m_quad.m128_f32[2] +
-       auVar11._8_4_ * (param_2->m_scratch0).m_quad.m128_f32[2] +
-       auVar6._8_4_ * (param_2->m_scratch2).m_quad.m128_f32[2];
+       auVar10._8_4_ * (opaB->m_scratch1).m_quad.m128_f32[2] +
+       auVar11._8_4_ * (opaB->m_scratch0).m_quad.m128_f32[2] +
+       auVar6._8_4_ * (opaB->m_scratch2).m_quad.m128_f32[2];
   hVar14.m_quad._12_4_ =
-       auVar10._12_4_ * (param_2->m_scratch1).m_quad.m128_f32[3] +
-       auVar11._12_4_ * (param_2->m_scratch0).m_quad.m128_f32[3] +
-       auVar6._12_4_ * (param_2->m_scratch2).m_quad.m128_f32[3];
-  param_5->m_angular[1].m_quad = hVar14.m_quad;
-  fVar1 = (param_1->m_invMasses).m_quad.m128_f32[0];
-  fVar2 = (param_1->m_invMasses).m_quad.m128_f32[1];
-  fVar3 = (param_1->m_invMasses).m_quad.m128_f32[2];
-  fVar4 = (param_1->m_invMasses).m_quad.m128_f32[3];
-  auVar6._0_4_ = fVar1 + (param_2->m_invMasses).m_quad.m128_f32[0];
-  auVar6._4_4_ = fVar2 + (param_2->m_invMasses).m_quad.m128_f32[1];
-  auVar6._8_4_ = fVar3 + (param_2->m_invMasses).m_quad.m128_f32[2];
-  auVar6._12_4_ = fVar4 + (param_2->m_invMasses).m_quad.m128_f32[3];
+       auVar10._12_4_ * (opaB->m_scratch1).m_quad.m128_f32[3] +
+       auVar11._12_4_ * (opaB->m_scratch0).m_quad.m128_f32[3] +
+       auVar6._12_4_ * (opaB->m_scratch2).m_quad.m128_f32[3];
+  jac->m_angular[1].m_quad = hVar14.m_quad;
+  fVar1 = (opaA->m_invMasses).m_quad.m128_f32[0];
+  fVar2 = (opaA->m_invMasses).m_quad.m128_f32[1];
+  fVar3 = (opaA->m_invMasses).m_quad.m128_f32[2];
+  fVar4 = (opaA->m_invMasses).m_quad.m128_f32[3];
+  auVar6._0_4_ = fVar1 + (opaB->m_invMasses).m_quad.m128_f32[0];
+  auVar6._4_4_ = fVar2 + (opaB->m_invMasses).m_quad.m128_f32[1];
+  auVar6._8_4_ = fVar3 + (opaB->m_invMasses).m_quad.m128_f32[2];
+  auVar6._12_4_ = fVar4 + (opaB->m_invMasses).m_quad.m128_f32[3];
   auVar6 = vmaxps_avx(auVar6,(undefined1  [16])g_vectorfConstants[0x27]);
   auVar10._0_4_ =
        _Var15._0_4_ * _Var15._0_4_ * fVar1 +
-       hVar14.m_quad._0_4_ * hVar14.m_quad._0_4_ * (param_2->m_invMasses).m_quad.m128_f32[0];
+       hVar14.m_quad._0_4_ * hVar14.m_quad._0_4_ * (opaB->m_invMasses).m_quad.m128_f32[0];
   auVar10._4_4_ =
        _Var15._4_4_ * _Var15._4_4_ * fVar2 +
-       hVar14.m_quad._4_4_ * hVar14.m_quad._4_4_ * (param_2->m_invMasses).m_quad.m128_f32[1];
+       hVar14.m_quad._4_4_ * hVar14.m_quad._4_4_ * (opaB->m_invMasses).m_quad.m128_f32[1];
   auVar10._8_4_ =
        _Var15._8_4_ * _Var15._8_4_ * fVar3 +
-       hVar14.m_quad._8_4_ * hVar14.m_quad._8_4_ * (param_2->m_invMasses).m_quad.m128_f32[2];
+       hVar14.m_quad._8_4_ * hVar14.m_quad._8_4_ * (opaB->m_invMasses).m_quad.m128_f32[2];
   auVar10._12_4_ =
        _Var15._12_4_ * _Var15._12_4_ * fVar4 +
-       hVar14.m_quad._12_4_ * hVar14.m_quad._12_4_ * (param_2->m_invMasses).m_quad.m128_f32[3];
+       hVar14.m_quad._12_4_ * hVar14.m_quad._12_4_ * (opaB->m_invMasses).m_quad.m128_f32[3];
   auVar6 = vblendps_avx(auVar10,auVar6,8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   hVar14.m_quad = (__m128)vblendps_avx((undefined1  [16])hVar14.m_quad,auVar6,8);
   auVar10 = vrcpps_avx(auVar6);
-  param_5->m_angular[1].m_quad = hVar14.m_quad;
+  jac->m_angular[1].m_quad = hVar14.m_quad;
   auVar11._0_4_ = auVar6._0_4_ * auVar10._0_4_;
   auVar11._4_4_ = auVar6._4_4_ * auVar10._4_4_;
   auVar11._8_4_ = auVar6._8_4_ * auVar10._8_4_;
@@ -132,7 +132,7 @@ hkVehicleFrictionSolver_buildJacobian
   auVar7._8_4_ = auVar11._8_4_ * auVar10._8_4_ * auVar6._8_4_;
   auVar7._12_4_ = auVar11._12_4_ * auVar10._12_4_ * auVar6._12_4_;
   _Var15.m128_f32 = (float  [4])vblendps_avx(_Var15.m128_f32,auVar7,8);
-  param_5->m_angular[0].m_quad = _Var15;
+  jac->m_angular[0].m_quad = _Var15;
   return;
 }
 
@@ -142,34 +142,27 @@ hkVehicleFrictionSolver_buildJacobian
 
 float __cdecl
 hkVehicleFrictionSolver_getVelocity
-          (hkp1Lin2AngJacobian *param_1,hkpVelocityAccumulator *param_2,
-          hkpVelocityAccumulator *param_3)
+          (hkp1Lin2AngJacobian *jac,hkpVelocityAccumulator *opaA,hkpVelocityAccumulator *opaB)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  auVar1 = vsubps_avx((undefined1  [16])(param_2->m_linearVel).m_quad,
-                      (undefined1  [16])(param_3->m_linearVel).m_quad);
-  auVar2._0_4_ = param_1->m_angular[0].m_quad.m128_f32[0] *
-                 (param_2->m_angularVel).m_quad.m128_f32[0] +
-                 param_1->m_angular[1].m_quad.m128_f32[0] *
-                 (param_3->m_angularVel).m_quad.m128_f32[0] +
-                 auVar1._0_4_ * (param_1->m_linear0).m_quad.m128_f32[0];
-  auVar2._4_4_ = param_1->m_angular[0].m_quad.m128_f32[1] *
-                 (param_2->m_angularVel).m_quad.m128_f32[1] +
-                 param_1->m_angular[1].m_quad.m128_f32[1] *
-                 (param_3->m_angularVel).m_quad.m128_f32[1] +
-                 auVar1._4_4_ * (param_1->m_linear0).m_quad.m128_f32[1];
-  auVar2._8_4_ = param_1->m_angular[0].m_quad.m128_f32[2] *
-                 (param_2->m_angularVel).m_quad.m128_f32[2] +
-                 param_1->m_angular[1].m_quad.m128_f32[2] *
-                 (param_3->m_angularVel).m_quad.m128_f32[2] +
-                 auVar1._8_4_ * (param_1->m_linear0).m_quad.m128_f32[2];
+  auVar1 = vsubps_avx((undefined1  [16])(opaA->m_linearVel).m_quad,
+                      (undefined1  [16])(opaB->m_linearVel).m_quad);
+  auVar2._0_4_ = jac->m_angular[0].m_quad.m128_f32[0] * (opaA->m_angularVel).m_quad.m128_f32[0] +
+                 jac->m_angular[1].m_quad.m128_f32[0] * (opaB->m_angularVel).m_quad.m128_f32[0] +
+                 auVar1._0_4_ * (jac->m_linear0).m_quad.m128_f32[0];
+  auVar2._4_4_ = jac->m_angular[0].m_quad.m128_f32[1] * (opaA->m_angularVel).m_quad.m128_f32[1] +
+                 jac->m_angular[1].m_quad.m128_f32[1] * (opaB->m_angularVel).m_quad.m128_f32[1] +
+                 auVar1._4_4_ * (jac->m_linear0).m_quad.m128_f32[1];
+  auVar2._8_4_ = jac->m_angular[0].m_quad.m128_f32[2] * (opaA->m_angularVel).m_quad.m128_f32[2] +
+                 jac->m_angular[1].m_quad.m128_f32[2] * (opaB->m_angularVel).m_quad.m128_f32[2] +
+                 auVar1._8_4_ * (jac->m_linear0).m_quad.m128_f32[2];
   auVar2._12_4_ =
-       param_1->m_angular[0].m_quad.m128_f32[3] * (param_2->m_angularVel).m_quad.m128_f32[3] +
-       param_1->m_angular[1].m_quad.m128_f32[3] * (param_3->m_angularVel).m_quad.m128_f32[3] +
-       auVar1._12_4_ * (param_1->m_linear0).m_quad.m128_f32[3];
+       jac->m_angular[0].m_quad.m128_f32[3] * (opaA->m_angularVel).m_quad.m128_f32[3] +
+       jac->m_angular[1].m_quad.m128_f32[3] * (opaB->m_angularVel).m_quad.m128_f32[3] +
+       auVar1._12_4_ * (jac->m_linear0).m_quad.m128_f32[3];
   auVar1 = vdpps_avx(auVar2,(undefined1  [16])g_vectorfConstants[6],0x7f);
   return auVar1._0_4_;
 }
@@ -179,8 +172,8 @@ hkVehicleFrictionSolver_getVelocity
 
 void __cdecl
 hkVehicleFrictionSolver_applyImpulse
-          (hkSimdFloat32 *param_1,hkp1Lin2AngJacobian *param_2,hkpVelocityAccumulator *param_3,
-          hkpVelocityAccumulator *param_4)
+          (hkSimdFloat32 *imp,hkp1Lin2AngJacobian *jac,hkpVelocityAccumulator *opaA,
+          hkpVelocityAccumulator *opaB)
 
 {
   undefined1 auVar1 [16];
@@ -199,58 +192,58 @@ hkVehicleFrictionSolver_applyImpulse
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   
-  auVar15._0_4_ = (param_1->m_real).m128_f32[0] * (param_3->m_invMasses).m_quad.m128_f32[0];
-  auVar15._4_4_ = (param_1->m_real).m128_f32[1] * (param_3->m_invMasses).m_quad.m128_f32[1];
-  auVar15._8_4_ = (param_1->m_real).m128_f32[2] * (param_3->m_invMasses).m_quad.m128_f32[2];
-  auVar15._12_4_ = (param_1->m_real).m128_f32[3] * (param_3->m_invMasses).m_quad.m128_f32[3];
-  auVar14._0_4_ = (param_1->m_real).m128_f32[0] * (param_4->m_invMasses).m_quad.m128_f32[0];
-  auVar14._4_4_ = (param_1->m_real).m128_f32[1] * (param_4->m_invMasses).m_quad.m128_f32[1];
-  auVar14._8_4_ = (param_1->m_real).m128_f32[2] * (param_4->m_invMasses).m_quad.m128_f32[2];
-  auVar14._12_4_ = (param_1->m_real).m128_f32[3] * (param_4->m_invMasses).m_quad.m128_f32[3];
-  fVar3 = (param_2->m_linear0).m_quad.m128_f32[0];
-  fVar4 = (param_2->m_linear0).m_quad.m128_f32[1];
-  fVar5 = (param_2->m_linear0).m_quad.m128_f32[2];
-  fVar6 = (param_2->m_linear0).m_quad.m128_f32[3];
+  auVar15._0_4_ = (imp->m_real).m128_f32[0] * (opaA->m_invMasses).m_quad.m128_f32[0];
+  auVar15._4_4_ = (imp->m_real).m128_f32[1] * (opaA->m_invMasses).m_quad.m128_f32[1];
+  auVar15._8_4_ = (imp->m_real).m128_f32[2] * (opaA->m_invMasses).m_quad.m128_f32[2];
+  auVar15._12_4_ = (imp->m_real).m128_f32[3] * (opaA->m_invMasses).m_quad.m128_f32[3];
+  auVar14._0_4_ = (imp->m_real).m128_f32[0] * (opaB->m_invMasses).m_quad.m128_f32[0];
+  auVar14._4_4_ = (imp->m_real).m128_f32[1] * (opaB->m_invMasses).m_quad.m128_f32[1];
+  auVar14._8_4_ = (imp->m_real).m128_f32[2] * (opaB->m_invMasses).m_quad.m128_f32[2];
+  auVar14._12_4_ = (imp->m_real).m128_f32[3] * (opaB->m_invMasses).m_quad.m128_f32[3];
+  fVar3 = (jac->m_linear0).m_quad.m128_f32[0];
+  fVar4 = (jac->m_linear0).m_quad.m128_f32[1];
+  fVar5 = (jac->m_linear0).m_quad.m128_f32[2];
+  fVar6 = (jac->m_linear0).m_quad.m128_f32[3];
   auVar1 = vshufps_avx(auVar15,auVar15,0xff);
-  fVar7 = (param_3->m_linearVel).m_quad.m128_f32[1];
-  fVar8 = (param_3->m_linearVel).m_quad.m128_f32[2];
-  fVar9 = (param_3->m_linearVel).m_quad.m128_f32[3];
-  (param_3->m_linearVel).m_quad.m128_f32[0] =
-       auVar1._0_4_ * fVar3 + (param_3->m_linearVel).m_quad.m128_f32[0];
-  (param_3->m_linearVel).m_quad.m128_f32[1] = auVar1._4_4_ * fVar4 + fVar7;
-  (param_3->m_linearVel).m_quad.m128_f32[2] = auVar1._8_4_ * fVar5 + fVar8;
-  (param_3->m_linearVel).m_quad.m128_f32[3] = auVar1._12_4_ * fVar6 + fVar9;
+  fVar7 = (opaA->m_linearVel).m_quad.m128_f32[1];
+  fVar8 = (opaA->m_linearVel).m_quad.m128_f32[2];
+  fVar9 = (opaA->m_linearVel).m_quad.m128_f32[3];
+  (opaA->m_linearVel).m_quad.m128_f32[0] =
+       auVar1._0_4_ * fVar3 + (opaA->m_linearVel).m_quad.m128_f32[0];
+  (opaA->m_linearVel).m_quad.m128_f32[1] = auVar1._4_4_ * fVar4 + fVar7;
+  (opaA->m_linearVel).m_quad.m128_f32[2] = auVar1._8_4_ * fVar5 + fVar8;
+  (opaA->m_linearVel).m_quad.m128_f32[3] = auVar1._12_4_ * fVar6 + fVar9;
   auVar1 = vshufps_avx(auVar14,auVar14,0xff);
   auVar13._0_4_ = auVar1._0_4_ * fVar3;
   auVar13._4_4_ = auVar1._4_4_ * fVar4;
   auVar13._8_4_ = auVar1._8_4_ * fVar5;
   auVar13._12_4_ = auVar1._12_4_ * fVar6;
-  _Var2.m128_f32 = (float  [4])vsubps_avx((param_4->m_linearVel).m_quad,auVar13);
-  (param_4->m_linearVel).m_quad = _Var2;
-  fVar3 = param_2->m_angular[0].m_quad.m128_f32[1];
-  fVar4 = param_2->m_angular[0].m_quad.m128_f32[2];
-  fVar5 = param_2->m_angular[0].m_quad.m128_f32[3];
-  fVar6 = (param_3->m_angularVel).m_quad.m128_f32[1];
-  fVar7 = (param_3->m_angularVel).m_quad.m128_f32[2];
-  fVar8 = (param_3->m_angularVel).m_quad.m128_f32[3];
-  fVar9 = param_2->m_angular[1].m_quad.m128_f32[0];
-  fVar10 = param_2->m_angular[1].m_quad.m128_f32[1];
-  fVar11 = param_2->m_angular[1].m_quad.m128_f32[2];
-  fVar12 = param_2->m_angular[1].m_quad.m128_f32[3];
-  (param_3->m_angularVel).m_quad.m128_f32[0] =
-       auVar15._0_4_ * param_2->m_angular[0].m_quad.m128_f32[0] +
-       (param_3->m_angularVel).m_quad.m128_f32[0];
-  (param_3->m_angularVel).m_quad.m128_f32[1] = auVar15._4_4_ * fVar3 + fVar6;
-  (param_3->m_angularVel).m_quad.m128_f32[2] = auVar15._8_4_ * fVar4 + fVar7;
-  (param_3->m_angularVel).m_quad.m128_f32[3] = auVar15._12_4_ * fVar5 + fVar8;
-  fVar3 = (param_4->m_angularVel).m_quad.m128_f32[1];
-  fVar4 = (param_4->m_angularVel).m_quad.m128_f32[2];
-  fVar5 = (param_4->m_angularVel).m_quad.m128_f32[3];
-  (param_4->m_angularVel).m_quad.m128_f32[0] =
-       auVar14._0_4_ * fVar9 + (param_4->m_angularVel).m_quad.m128_f32[0];
-  (param_4->m_angularVel).m_quad.m128_f32[1] = auVar14._4_4_ * fVar10 + fVar3;
-  (param_4->m_angularVel).m_quad.m128_f32[2] = auVar14._8_4_ * fVar11 + fVar4;
-  (param_4->m_angularVel).m_quad.m128_f32[3] = auVar14._12_4_ * fVar12 + fVar5;
+  _Var2.m128_f32 = (float  [4])vsubps_avx((opaB->m_linearVel).m_quad,auVar13);
+  (opaB->m_linearVel).m_quad = _Var2;
+  fVar3 = jac->m_angular[0].m_quad.m128_f32[1];
+  fVar4 = jac->m_angular[0].m_quad.m128_f32[2];
+  fVar5 = jac->m_angular[0].m_quad.m128_f32[3];
+  fVar6 = (opaA->m_angularVel).m_quad.m128_f32[1];
+  fVar7 = (opaA->m_angularVel).m_quad.m128_f32[2];
+  fVar8 = (opaA->m_angularVel).m_quad.m128_f32[3];
+  fVar9 = jac->m_angular[1].m_quad.m128_f32[0];
+  fVar10 = jac->m_angular[1].m_quad.m128_f32[1];
+  fVar11 = jac->m_angular[1].m_quad.m128_f32[2];
+  fVar12 = jac->m_angular[1].m_quad.m128_f32[3];
+  (opaA->m_angularVel).m_quad.m128_f32[0] =
+       auVar15._0_4_ * jac->m_angular[0].m_quad.m128_f32[0] +
+       (opaA->m_angularVel).m_quad.m128_f32[0];
+  (opaA->m_angularVel).m_quad.m128_f32[1] = auVar15._4_4_ * fVar3 + fVar6;
+  (opaA->m_angularVel).m_quad.m128_f32[2] = auVar15._8_4_ * fVar4 + fVar7;
+  (opaA->m_angularVel).m_quad.m128_f32[3] = auVar15._12_4_ * fVar5 + fVar8;
+  fVar3 = (opaB->m_angularVel).m_quad.m128_f32[1];
+  fVar4 = (opaB->m_angularVel).m_quad.m128_f32[2];
+  fVar5 = (opaB->m_angularVel).m_quad.m128_f32[3];
+  (opaB->m_angularVel).m_quad.m128_f32[0] =
+       auVar14._0_4_ * fVar9 + (opaB->m_angularVel).m_quad.m128_f32[0];
+  (opaB->m_angularVel).m_quad.m128_f32[1] = auVar14._4_4_ * fVar10 + fVar3;
+  (opaB->m_angularVel).m_quad.m128_f32[2] = auVar14._8_4_ * fVar11 + fVar4;
+  (opaB->m_angularVel).m_quad.m128_f32[3] = auVar14._12_4_ * fVar12 + fVar5;
   return;
 }
 

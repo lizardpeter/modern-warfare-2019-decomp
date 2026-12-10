@@ -31,14 +31,14 @@ void __thiscall bdBufferParams::~bdBufferParams(bdBufferParams *this)
 
 // 1436B7AE0  addSerializable  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdbufferparams.cpp:35)
 
-void __thiscall bdBufferParams::addSerializable(bdBufferParams *this,bdSerializable *param_1)
+void __thiscall bdBufferParams::addSerializable(bdBufferParams *this,bdSerializable *param)
 
 {
   char cVar1;
   int iVar2;
   
   if (this->m_isWritingArray == false) {
-    iVar2 = (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    iVar2 = (**(code **)(*(longlong *)param + 8))(param);
     bdHandleAssert(-1 < iVar2,"objectSize >= 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.cpp"
                    ,"bdBufferParams::addSerializable",0x2a,
@@ -47,7 +47,7 @@ void __thiscall bdBufferParams::addSerializable(bdBufferParams *this,bdSerializa
     cVar1 = (**(code **)(this->_padding_ + 8))(this,iVar2,0);
     if (cVar1 != '\0') {
       if (this->m_serializeOk != false) {
-        cVar1 = (*(code *)**(undefined8 **)param_1)(param_1,(this->m_buffer).m_ptr);
+        cVar1 = (*(code *)**(undefined8 **)param)(param,(this->m_buffer).m_ptr);
         if (cVar1 != '\0') {
           this->m_serializeOk = true;
           return;
@@ -71,7 +71,7 @@ void __thiscall bdBufferParams::addSerializable(bdBufferParams *this,bdSerializa
 // 1436B7EB0  arrayStart  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdbufferparams.cpp:62)
 
 void __thiscall
-bdBufferParams::arrayStart(bdBufferParams *this,uchar param_1,uint param_2,uint param_3)
+bdBufferParams::arrayStart(bdBufferParams *this,uchar type,uint numElements,uint elementSize)
 
 {
   char cVar1;
@@ -80,10 +80,10 @@ bdBufferParams::arrayStart(bdBufferParams *this,uchar param_1,uint param_2,uint 
   if (this->m_isWritingArray == false) {
     cVar1 = (**(code **)(this->_padding_ + 8))(this,10);
     if (cVar1 != '\0') {
-      this->m_arrayWriteCount = param_2;
+      this->m_arrayWriteCount = numElements;
       if ((this->m_serializeOk != false) &&
-         (bVar2 = bdByteBuffer::writeArrayStart((this->m_buffer).m_ptr,param_1,param_2,param_3),
-         bVar2)) {
+         (bVar2 = bdByteBuffer::writeArrayStart((this->m_buffer).m_ptr,type,numElements,elementSize)
+         , bVar2)) {
         this->m_serializeOk = true;
         this->m_isWritingArray = true;
         return;
@@ -108,12 +108,12 @@ bdBufferParams::arrayStart(bdBufferParams *this,uchar param_1,uint param_2,uint 
 void __thiscall bdBufferParams::arrayEnd(bdBufferParams *this)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint line;
+  char *format;
   
   if (this->m_arrayWriteCount < 0) {
-    pcVar2 = "+%u too many elements were written to the array.";
-    uVar1 = 0x6b;
+    format = "+%u too many elements were written to the array.";
+    line = 0x6b;
   }
   else {
     if (this->m_arrayWriteCount < 1) {
@@ -122,12 +122,12 @@ void __thiscall bdBufferParams::arrayEnd(bdBufferParams *this)
       this->m_isWritingArray = false;
       return;
     }
-    pcVar2 = "arrayEnd() was called but there are %u elements remaining to be written.";
-    uVar1 = 0x71;
+    format = "arrayEnd() was called but there are %u elements remaining to be written.";
+    line = 0x71;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdBufferParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.cpp"
-               ,"bdBufferParams::arrayEnd",uVar1,pcVar2);
+               ,"bdBufferParams::arrayEnd",line,format);
   this->m_serializeOk = false;
   return;
 }
@@ -135,55 +135,54 @@ void __thiscall bdBufferParams::arrayEnd(bdBufferParams *this)
 
 // 1436B7C30  addString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdbufferparams.cpp:128)
 
-void __thiscall bdBufferParams::addString(bdBufferParams *this,char *param_1,ulong64 param_2)
+void __thiscall bdBufferParams::addString(bdBufferParams *this,char *str,ulong64 maxLen)
 
 {
   char cVar1;
   bool bVar2;
   void *pvVar3;
-  bdLogMessageType bVar4;
-  char *pcVar5;
-  ulong64 uVar6;
-  uint uVar7;
-  char *pcVar8;
+  bdLogMessageType type;
+  char *baseChannel;
+  ulong64 uVar4;
+  uint line;
+  char *format;
   
-  if (param_1 == (char *)0x0) {
-    pcVar8 = "The String parameter being referenced is NULL; cannot add to the buffer.";
-    pcVar5 = "err/";
-    uVar7 = 0x85;
-    bVar4 = BD_LOG_ERROR;
+  if (str == (char *)0x0) {
+    format = "The String parameter being referenced is NULL; cannot add to the buffer.";
+    baseChannel = "err/";
+    line = 0x85;
+    type = BD_LOG_ERROR;
   }
   else {
     if (this->m_isWritingArray == false) {
-      pvVar3 = memchr(param_1,0,param_2);
-      uVar6 = param_2;
-      if ((pvVar3 == (void *)0x0) ||
-         (uVar6 = (longlong)pvVar3 - (longlong)param_1, param_2 <= uVar6)) {
+      pvVar3 = memchr(str,0,maxLen);
+      uVar4 = maxLen;
+      if ((pvVar3 == (void *)0x0) || (uVar4 = (longlong)pvVar3 - (longlong)str, maxLen <= uVar4)) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdBufferParams",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.cpp"
                      ,"bdBufferParams::addString",0x92,
                      "String parameter is too long (>=%d); it will be truncated.");
       }
-      cVar1 = (**(code **)(this->_padding_ + 8))(this,(int)uVar6 + 1,1);
+      cVar1 = (**(code **)(this->_padding_ + 8))(this,(int)uVar4 + 1,1);
       if (cVar1 == '\0') {
         return;
       }
       if ((this->m_serializeOk != false) &&
-         (bVar2 = bdByteBuffer::writeString((this->m_buffer).m_ptr,param_1,param_2), bVar2)) {
+         (bVar2 = bdByteBuffer::writeString((this->m_buffer).m_ptr,str,maxLen), bVar2)) {
         this->m_serializeOk = true;
         return;
       }
       this->m_serializeOk = false;
       return;
     }
-    bVar4 = BD_LOG_WARNING;
-    pcVar8 = "Cannot add Strings in buffer \'arrays\'.";
-    pcVar5 = "warn/";
-    uVar7 = 0xa3;
+    type = BD_LOG_WARNING;
+    format = "Cannot add Strings in buffer \'arrays\'.";
+    baseChannel = "warn/";
+    line = 0xa3;
   }
-  bdLogMessage(bVar4,pcVar5,"bdLobbyCommon/bdBufferParams",
+  bdLogMessage(type,baseChannel,"bdLobbyCommon/bdBufferParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.cpp"
-               ,"bdBufferParams::addString",uVar7,pcVar8);
+               ,"bdBufferParams::addString",line,format);
   this->m_serializeOk = false;
   return;
 }
@@ -191,49 +190,49 @@ void __thiscall bdBufferParams::addString(bdBufferParams *this,char *param_1,ulo
 
 // 1436B7830  addBlob  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdbufferparams.cpp:170)
 
-void __thiscall bdBufferParams::addBlob(bdBufferParams *this,void *param_1,uint param_2)
+void __thiscall bdBufferParams::addBlob(bdBufferParams *this,void *data,uint length)
 
 {
   char cVar1;
   bool bVar2;
-  bdLogMessageType bVar3;
-  char *pcVar4;
+  bdLogMessageType type;
+  char *baseChannel;
   undefined4 in_register_00000084;
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *format;
   
-  if ((param_1 == (void *)0x0) && (param_2 != 0)) {
-    pcVar6 = 
+  if ((data == (void *)0x0) && (length != 0)) {
+    format = 
     "The Blob parameter being referenced is NULL and desired write length is not zero; cannot add to the buffer."
     ;
-    pcVar4 = "err/";
-    uVar5 = 0xb0;
-    bVar3 = BD_LOG_ERROR;
+    baseChannel = "err/";
+    line = 0xb0;
+    type = BD_LOG_ERROR;
   }
   else {
     if (this->m_isWritingArray == false) {
       cVar1 = (**(code **)(this->_padding_ + 8))
-                        (this,param_2 + 5,
-                         CONCAT71((int7)(CONCAT44(in_register_00000084,param_2) >> 8),1));
+                        (this,length + 5,
+                         CONCAT71((int7)(CONCAT44(in_register_00000084,length) >> 8),1));
       if (cVar1 == '\0') {
         return;
       }
       if ((this->m_serializeOk != false) &&
-         (bVar2 = bdByteBuffer::writeBlob((this->m_buffer).m_ptr,param_1,param_2), bVar2)) {
+         (bVar2 = bdByteBuffer::writeBlob((this->m_buffer).m_ptr,data,length), bVar2)) {
         this->m_serializeOk = true;
         return;
       }
       this->m_serializeOk = false;
       return;
     }
-    bVar3 = BD_LOG_WARNING;
-    pcVar6 = "Cannot add data blobs in buffer \'arrays\'.";
-    pcVar4 = "warn/";
-    uVar5 = 199;
+    type = BD_LOG_WARNING;
+    format = "Cannot add data blobs in buffer \'arrays\'.";
+    baseChannel = "warn/";
+    line = 199;
   }
-  bdLogMessage(bVar3,pcVar4,"bdLobbyCommon/bdBufferParams",
+  bdLogMessage(type,baseChannel,"bdLobbyCommon/bdBufferParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.cpp"
-               ,"bdBufferParams::addBlob",uVar5,pcVar6);
+               ,"bdBufferParams::addBlob",line,format);
   this->m_serializeOk = false;
   return;
 }
@@ -306,7 +305,7 @@ void __thiscall bdBufferParams::addNoType(bdBufferParams *this)
 
 // 1436B7FB0  ensureCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdbufferparams.cpp:249)
 
-bool __thiscall bdBufferParams::ensureCapacity(bdBufferParams *this,uint param_1,bool param_2)
+bool __thiscall bdBufferParams::ensureCapacity(bdBufferParams *this,uint paramSize,bool typeChecked)
 
 {
   bdByteBuffer *pbVar1;
@@ -317,8 +316,8 @@ bool __thiscall bdBufferParams::ensureCapacity(bdBufferParams *this,uint param_1
   uint uVar6;
   
   pbVar1 = (this->m_buffer).m_ptr;
-  iVar5 = (((*(int *)&pbVar1->m_data - *(int *)&pbVar1->m_writePtr) - (uint)param_2) - param_1) +
-          pbVar1->m_size;
+  iVar5 = (((*(int *)&pbVar1->m_data - *(int *)&pbVar1->m_writePtr) - (uint)typeChecked) - paramSize
+          ) + pbVar1->m_size;
   if (-1 < iVar5) {
     return true;
   }

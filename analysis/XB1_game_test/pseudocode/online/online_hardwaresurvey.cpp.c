@@ -59,7 +59,8 @@ Online_HardwareSurvey * __cdecl Online_HardwareSurvey::GetInstance(void)
 
 // 1426781B0  OutputCurrentState  (online/online_hardwaresurvey.cpp:44)
 
-void __thiscall Online_HardwareSurvey::OutputCurrentState(Online_HardwareSurvey *this,int param_1)
+void __thiscall
+Online_HardwareSurvey::OutputCurrentState(Online_HardwareSurvey *this,int controllerIndex)
 
 {
   return;
@@ -105,10 +106,10 @@ void __thiscall Online_HardwareSurvey::Uninit(Online_HardwareSurvey *this)
 
 // 142678530  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdjson/bdjsonvalue.h:67)
 
-void __cdecl bdJSONValue::operator_delete(void *param_1)
+void __cdecl bdJSONValue::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -126,7 +127,7 @@ void __thiscall Online_HardwareSurvey::Frame(Online_HardwareSurvey *this)
 
 void __thiscall
 Online_HardwareSurvey::OnSignedIn
-          (Online_HardwareSurvey *this,int param_1,GenericSignInState param_2)
+          (Online_HardwareSurvey *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -137,7 +138,7 @@ Online_HardwareSurvey::OnSignedIn
 
 void __thiscall
 Online_HardwareSurvey::OnSignedOut
-          (Online_HardwareSurvey *this,int param_1,GenericSignOutState param_2)
+          (Online_HardwareSurvey *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -147,7 +148,7 @@ Online_HardwareSurvey::OnSignedOut
 // 142678190  OnDisconnect  (online/online_hardwaresurvey.cpp:87)
 
 void __thiscall
-Online_HardwareSurvey::OnDisconnect(Online_HardwareSurvey *this,ONLINE_DISCONNECT param_1)
+Online_HardwareSurvey::OnDisconnect(Online_HardwareSurvey *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -156,7 +157,8 @@ Online_HardwareSurvey::OnDisconnect(Online_HardwareSurvey *this,ONLINE_DISCONNEC
 
 // 142678160  ControllerFrame  (online/online_hardwaresurvey.cpp:92)
 
-void __thiscall Online_HardwareSurvey::ControllerFrame(Online_HardwareSurvey *this,int param_1)
+void __thiscall
+Online_HardwareSurvey::ControllerFrame(Online_HardwareSurvey *this,int controllerIndex)
 
 {
   return;
@@ -175,31 +177,32 @@ bool __thiscall Online_HardwareSurvey::IsReportGenerated(Online_HardwareSurvey *
 // 142678930  GenerateReport  (online/online_hardwaresurvey.cpp:111)
 // global s_instance 148656c60 HighGlobal bool (1)
 
-void __thiscall Online_HardwareSurvey::GenerateReport(Online_HardwareSurvey *this,bool param_1)
+void __thiscall
+Online_HardwareSurvey::GenerateReport(Online_HardwareSurvey *this,bool isFromFirstBoot)
 
 {
-  bdJSONValue *this_00;
+  bdJSONValue *r_jsonRoot;
   ulong64 uVar1;
-  char *pcVar2;
+  char *src;
   bdString local_res8 [2];
   bdJSONValue *local_res18;
   
-  this->m_isCaptureFromFirstBoot = param_1;
+  this->m_isCaptureFromFirstBoot = isFromFirstBoot;
   if (s_instance.m_generatedReport == false) {
     local_res18 = bdMemory::allocate(0x10);
     if (local_res18 == (bdJSONValue *)0x0) {
-      this_00 = (bdJSONValue *)0x0;
+      r_jsonRoot = (bdJSONValue *)0x0;
     }
     else {
-      this_00 = bdJSONValue::bdJSONValue(local_res18,BD_JSON_OBJECT);
+      r_jsonRoot = bdJSONValue::bdJSONValue(local_res18,BD_JSON_OBJECT);
     }
     Com_PrintWarning(0x10,"Hardware Survey: generating report...\n");
-    Plat_GenerateReport(&s_instance,this_00);
-    bdJSONValue::serialize(this_00);
+    Plat_GenerateReport(&s_instance,r_jsonRoot);
+    bdJSONValue::serialize(r_jsonRoot);
     uVar1 = bdString::getLength(local_res8);
     if (uVar1 < 0xffff) {
-      pcVar2 = bdString::getBuffer(local_res8);
-      Core_strcpy(s_instance.m_report,0xffff,pcVar2);
+      src = bdString::getBuffer(local_res8);
+      Core_strcpy(s_instance.m_report,0xffff,src);
       Com_PrintWarning(0x10,"Hardware Survey:\n %s\n");
       s_instance.m_bHasCaptureAvailable = true;
     }
@@ -207,9 +210,9 @@ void __thiscall Online_HardwareSurvey::GenerateReport(Online_HardwareSurvey *thi
       bdString::getLength(local_res8);
       Com_PrintError(0x10,"Hardware Survey size %zu too large for buffer %d\n");
     }
-    if (this_00 != (bdJSONValue *)0x0) {
-      bdJSONValue::~bdJSONValue(this_00);
-      bdMemory::deallocate(this_00);
+    if (r_jsonRoot != (bdJSONValue *)0x0) {
+      bdJSONValue::~bdJSONValue(r_jsonRoot);
+      bdMemory::deallocate(r_jsonRoot);
     }
     s_instance.m_generatedReport = true;
     bdString::~bdString(local_res8);
@@ -223,27 +226,27 @@ void __thiscall Online_HardwareSurvey::GenerateReport(Online_HardwareSurvey *thi
 void __thiscall Online_HardwareSurvey::GenerateReportInternal(Online_HardwareSurvey *this)
 
 {
-  bdJSONValue *this_00;
+  bdJSONValue *r_jsonRoot;
   ulong64 uVar1;
-  char *pcVar2;
+  char *src;
   bdString local_res8;
   bdJSONValue *local_res10;
   
   if (this->m_generatedReport == false) {
     local_res10 = bdMemory::allocate(0x10);
     if (local_res10 == (bdJSONValue *)0x0) {
-      this_00 = (bdJSONValue *)0x0;
+      r_jsonRoot = (bdJSONValue *)0x0;
     }
     else {
-      this_00 = bdJSONValue::bdJSONValue(local_res10,BD_JSON_OBJECT);
+      r_jsonRoot = bdJSONValue::bdJSONValue(local_res10,BD_JSON_OBJECT);
     }
     Com_PrintWarning(0x10,"Hardware Survey: generating report...\n");
-    Plat_GenerateReport(this,this_00);
-    bdJSONValue::serialize(this_00);
+    Plat_GenerateReport(this,r_jsonRoot);
+    bdJSONValue::serialize(r_jsonRoot);
     uVar1 = bdString::getLength(&local_res8);
     if (uVar1 < 0xffff) {
-      pcVar2 = bdString::getBuffer(&local_res8);
-      Core_strcpy(this->m_report,0xffff,pcVar2);
+      src = bdString::getBuffer(&local_res8);
+      Core_strcpy(this->m_report,0xffff,src);
       Com_PrintWarning(0x10,"Hardware Survey:\n %s\n");
       this->m_bHasCaptureAvailable = true;
     }
@@ -251,9 +254,9 @@ void __thiscall Online_HardwareSurvey::GenerateReportInternal(Online_HardwareSur
       bdString::getLength(&local_res8);
       Com_PrintError(0x10,"Hardware Survey size %zu too large for buffer %d\n");
     }
-    if (this_00 != (bdJSONValue *)0x0) {
-      bdJSONValue::~bdJSONValue(this_00);
-      bdMemory::deallocate(this_00);
+    if (r_jsonRoot != (bdJSONValue *)0x0) {
+      bdJSONValue::~bdJSONValue(r_jsonRoot);
+      bdMemory::deallocate(r_jsonRoot);
     }
     this->m_generatedReport = true;
     bdString::~bdString(&local_res8);
@@ -325,9 +328,9 @@ void __thiscall Online_HardwareSurvey::CompressReport(Online_HardwareSurvey *thi
 {
   bool bVar1;
   int iVar2;
-  void *pvVar3;
-  ulonglong uVar4;
-  char *_Dst;
+  void *memory;
+  ulonglong uVar3;
+  char *dest;
   undefined1 auStackY_40e8 [32];
   z_stream_s local_4098;
   StreamerMemLoan local_4038;
@@ -345,20 +348,20 @@ void __thiscall Online_HardwareSurvey::CompressReport(Online_HardwareSurvey *thi
                        0xdc,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   PMem_BeginAlloc("online_hardware_survey",PMEM_STACK_GAME);
-  pvVar3 = PMem_Alloc(0x60000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"online_hw_survey_zip_buffer");
+  memory = PMem_Alloc(0x60000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"online_hw_survey_zip_buffer");
   PMem_EndAlloc("online_hardware_survey",PMEM_STACK_GAME);
-  Zip_InitThreadMemory(&local_4098,pvVar3,0x60000);
+  Zip_InitThreadMemory(&local_4098,memory,0x60000);
   iVar2 = deflateInit_(&local_4098,9,"1.2.8",0x58);
   if (iVar2 == 0) {
-    _Dst = this->m_report;
+    dest = this->m_report;
     local_4098.data_type = 1;
-    uVar4 = 0xffffffffffffffff;
+    uVar3 = 0xffffffffffffffff;
     do {
-      uVar4 = uVar4 + 1;
-    } while (_Dst[uVar4] != '\0');
-    local_4098.avail_in = (uint)uVar4;
-    local_4098.next_in = (uchar *)_Dst;
-    if (0xffffffff < uVar4) {
+      uVar3 = uVar3 + 1;
+    } while (dest[uVar3] != '\0');
+    local_4098.avail_in = (uint)uVar3;
+    local_4098.next_in = (uchar *)dest;
+    if (0xffffffff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -367,8 +370,8 @@ void __thiscall Online_HardwareSurvey::CompressReport(Online_HardwareSurvey *thi
     local_4098.avail_out = 0x3fff;
     iVar2 = deflate(&local_4098,4);
     if (iVar2 == 1) {
-      memset(_Dst,0,0xffff);
-      bdBase64::encode(local_4018,local_4098.total_out,_Dst,0xffff);
+      memset(dest,0,0xffff);
+      bdBase64::encode(local_4018,local_4098.total_out,dest,0xffff);
     }
   }
   PMem_Free(&local_4038,"online_hardware_survey",PMEM_STACK_GAME);
@@ -380,7 +383,7 @@ void __thiscall Online_HardwareSurvey::CompressReport(Online_HardwareSurvey *thi
 // 1426781A0  RegisterLuaFunctions  (online/online_hardwaresurvey.cpp:255)
 
 void __thiscall
-Online_HardwareSurvey::RegisterLuaFunctions(Online_HardwareSurvey *this,lua_State *param_1)
+Online_HardwareSurvey::RegisterLuaFunctions(Online_HardwareSurvey *this,lua_State *luaVM)
 
 {
   return;
@@ -389,10 +392,10 @@ Online_HardwareSurvey::RegisterLuaFunctions(Online_HardwareSurvey *this,lua_Stat
 
 // 142678200  Core_strcpy<65535>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<65535>(char (*param_1) [65535],char *param_2)
+void __cdecl Core_strcpy<65535>(char (*dest) [65535],char *src)
 
 {
-  Core_strcpy(*param_1,0xffff,param_2);
+  Core_strcpy(*dest,0xffff,src);
   return;
 }
 
@@ -405,7 +408,7 @@ void __cdecl Core_strcpy<65535>(char (*param_1) [65535],char *param_2)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,bool>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,bool param_6)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,bool <args_3>)
 
 {
   bool bVar1;
@@ -418,12 +421,12 @@ DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,bool>
   uStack_30 = 0x1426782d1;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_Bool(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_Bool(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -440,7 +443,7 @@ DLog_RecordEvent<4096,char_const_*,char_*,char_const_*,bool>
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_*,char_const_*,bool>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,bool param_6)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,bool <args_3>)
 
 {
   bool bVar1;
@@ -453,12 +456,12 @@ DLog_RecordEvent<char_const_*,char_*,char_const_*,bool>
   uStack_30 = 0x142678401;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_Bool(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_Bool(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -471,23 +474,23 @@ DLog_RecordEvent<char_const_*,char_*,char_const_*,bool>
 
 bool __cdecl
 DLog_Event<char_const_*,char_*,char_const_*,bool>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,bool param_6
-          )
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          bool <args_3>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-       (bVar1 = DLog_Bool(param_1,param_5,param_6), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+       (bVar1 = DLog_Bool(context,<args_2>,<args_3>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

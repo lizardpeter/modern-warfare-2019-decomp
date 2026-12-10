@@ -7,7 +7,7 @@
 
 hknpDefaultHeightFieldGeometry * __thiscall
 hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
-          (hknpDefaultHeightFieldGeometry *this,hknpHeightFieldGeometry *param_1)
+          (hknpDefaultHeightFieldGeometry *this,hknpHeightFieldGeometry *other)
 
 {
   int *piVar1;
@@ -19,19 +19,19 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
   int iVar7;
   int iVar8;
   uint uVar9;
-  hkArray<unsigned_short,hkContainerHeapAllocator> *phVar10;
-  int iVar11;
-  hkArray<unsigned_short,hkContainerHeapAllocator> *phVar12;
+  hkArray<unsigned_short,hkContainerHeapAllocator> *array;
+  int iVar10;
+  hkArray<unsigned_short,hkContainerHeapAllocator> *array_00;
   undefined1 extraout_var [56];
-  undefined1 auVar13 [64];
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
+  float fVar15;
+  undefined1 auVar16 [64];
   float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
   undefined1 auStack_c8 [32];
   short *local_a8;
   undefined4 *local_a0;
@@ -45,25 +45,25 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
   local_68 = __security_cookie ^ (ulonglong)auStack_c8;
   iVar8 = 0;
   this->_padding_ = 0;
-  phVar12 = &this->m_storage;
+  array_00 = &this->m_storage;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  phVar10 = &this->m_shapeTags;
+  array = &this->m_shapeTags;
   piVar1 = &this->m_resX;
   this->_padding_ = (longlong)vftable;
-  *(undefined8 *)phVar12 = 0;
+  *(undefined8 *)array_00 = 0;
   *(undefined4 *)&(this->m_storage).field_0x8 = 0;
   *(undefined4 *)&(this->m_storage).field_0xc = 0x80000000;
-  *(undefined8 *)phVar10 = 0;
+  *(undefined8 *)array = 0;
   *(undefined4 *)&(this->m_shapeTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_shapeTags).field_0xc = 0x80000000;
   this->m_fold = FOLD_VERTICES_1_2;
   local_80 = this;
-  auVar13._0_8_ = (**(code **)(*(longlong *)param_1 + 0x18))(param_1,piVar1,&this->m_resZ);
-  auVar13._8_56_ = extraout_var;
-  auVar21 = ZEXT464(0x7f7fffee);
-  fVar19 = 3.40282e+38;
-  auVar18 = ZEXT464(0xff7fffee);
-  fVar17 = -3.40282e+38;
+  auVar11._0_8_ = (**(code **)(*(longlong *)other + 0x18))(other,piVar1,&this->m_resZ);
+  auVar11._8_56_ = extraout_var;
+  auVar19 = ZEXT464(0x7f7fffee);
+  fVar17 = 3.40282e+38;
+  auVar16 = ZEXT464(0xff7fffee);
+  fVar15 = -3.40282e+38;
   bVar3 = false;
   if (this->m_resZ < 1) {
     iVar7 = this->m_resX;
@@ -72,51 +72,51 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
     bVar3 = false;
     do {
       iVar7 = *piVar1;
-      iVar11 = 0;
+      iVar10 = 0;
       if (0 < iVar7) {
         do {
           local_a0 = (undefined4 *)local_88;
           local_a8 = local_98;
-          (**(code **)(*(longlong *)param_1 + 0x20))(auVar13._0_8_,iVar11,iVar8,local_78);
+          (**(code **)(*(longlong *)other + 0x20))(auVar11._0_8_,iVar10,iVar8,local_78);
           iVar7 = *piVar1;
-          auVar13 = ZEXT1264(ZEXT812(0));
+          auVar11 = ZEXT1264(ZEXT812(0));
           uVar2 = SUB128(ZEXT812(0),4);
-          auVar14._4_8_ = uVar2;
-          auVar14._0_4_ = auVar21._0_4_;
-          auVar14._12_4_ = 0;
-          auVar20._4_8_ = uVar2;
-          auVar20._0_4_ = local_78[0];
-          auVar20._12_4_ = 0;
+          auVar12._4_8_ = uVar2;
+          auVar12._0_4_ = auVar19._0_4_;
+          auVar12._12_4_ = 0;
+          auVar18._4_8_ = uVar2;
+          auVar18._0_4_ = local_78[0];
+          auVar18._12_4_ = 0;
           if (local_98[0] != -1) {
             bVar3 = true;
           }
-          iVar11 = iVar11 + 1;
-          auVar14 = vminss_avx(auVar20,auVar14);
-          auVar21 = ZEXT1664(auVar14);
-          local_90[0] = auVar18._0_4_;
-          auVar15._4_8_ = uVar2;
-          auVar15._0_4_ = local_90[0];
-          auVar15._12_4_ = 0;
-          auVar16._4_8_ = uVar2;
-          auVar16._0_4_ = local_78[0];
-          auVar16._12_4_ = 0;
-          auVar14 = vmaxss_avx(auVar16,auVar15);
-          auVar18 = ZEXT1664(auVar14);
+          iVar10 = iVar10 + 1;
+          auVar12 = vminss_avx(auVar18,auVar12);
+          auVar19 = ZEXT1664(auVar12);
+          local_90[0] = auVar16._0_4_;
+          auVar13._4_8_ = uVar2;
+          auVar13._0_4_ = local_90[0];
+          auVar13._12_4_ = 0;
+          auVar14._4_8_ = uVar2;
+          auVar14._0_4_ = local_78[0];
+          auVar14._12_4_ = 0;
+          auVar12 = vmaxss_avx(auVar14,auVar13);
+          auVar16 = ZEXT1664(auVar12);
           this = local_80;
-        } while (iVar11 < iVar7);
+        } while (iVar10 < iVar7);
       }
-      fVar19 = auVar21._0_4_;
-      fVar17 = auVar18._0_4_;
+      fVar17 = auVar19._0_4_;
+      fVar15 = auVar16._0_4_;
       iVar8 = iVar8 + 1;
     } while (iVar8 < this->m_resZ);
-    phVar10 = &this->m_shapeTags;
-    phVar12 = &this->m_storage;
+    array = &this->m_shapeTags;
+    array_00 = &this->m_storage;
   }
   uVar6 = iVar7 * this->m_resZ;
-  this->m_heightScale = (fVar17 - fVar19) * 1.5259022e-05;
-  this->m_heightOffset = fVar19;
+  this->m_heightScale = (fVar15 - fVar17) * 1.5259022e-05;
+  this->m_heightOffset = fVar17;
   phVar5 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&phVar12->field_0xc & 0x3fffffff;
+  uVar4 = *(uint *)&array_00->field_0xc & 0x3fffffff;
   if ((int)uVar4 < (int)uVar6) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
@@ -126,13 +126,13 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
     if ((int)uVar6 < (int)uVar4) {
       uVar9 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,phVar12,uVar9,2);
+    hkArrayUtil::_reserve(phVar5,array_00,uVar9,2);
   }
-  *(uint *)&phVar12->field_0x8 = uVar6;
+  *(uint *)&array_00->field_0x8 = uVar6;
   if (bVar3) {
     uVar6 = *piVar1 * this->m_resZ;
     phVar5 = hkMemHeapAllocator();
-    uVar4 = *(uint *)&phVar10->field_0xc & 0x3fffffff;
+    uVar4 = *(uint *)&array->field_0xc & 0x3fffffff;
     if ((int)uVar4 < (int)uVar6) {
       uVar4 = uVar4 * 2;
       if (0x3ffffffe < uVar4) {
@@ -142,9 +142,9 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
       if ((int)uVar6 < (int)uVar4) {
         uVar9 = uVar4;
       }
-      hkArrayUtil::_reserve(phVar5,phVar10,uVar9,2);
+      hkArrayUtil::_reserve(phVar5,array,uVar9,2);
     }
-    *(uint *)&phVar10->field_0x8 = uVar6;
+    *(uint *)&array->field_0x8 = uVar6;
   }
   iVar8 = 0;
   if (0 < this->m_resZ) {
@@ -154,12 +154,11 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
         do {
           local_a0 = local_90;
           local_a8 = local_98;
-          (**(code **)(*(longlong *)param_1 + 0x20))(param_1,iVar7,iVar8,local_78);
-          *(short *)(*(longlong *)phVar12 + (longlong)(*piVar1 * iVar8 + iVar7) * 2) =
+          (**(code **)(*(longlong *)other + 0x20))(other,iVar7,iVar8,local_78);
+          *(short *)(*(longlong *)array_00 + (longlong)(*piVar1 * iVar8 + iVar7) * 2) =
                (short)(int)((local_78[0] - this->m_heightOffset) / this->m_heightScale);
           if (bVar3) {
-            *(short *)(*(longlong *)phVar10 + (longlong)(*piVar1 * iVar8 + iVar7) * 2) = local_98[0]
-            ;
+            *(short *)(*(longlong *)array + (longlong)(*piVar1 * iVar8 + iVar7) * 2) = local_98[0];
           }
           iVar7 = iVar7 + 1;
         } while (iVar7 < *piVar1);
@@ -175,9 +174,9 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
 
 hknpDefaultHeightFieldGeometry * __thiscall
 hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
-          (hknpDefaultHeightFieldGeometry *this,int param_1,int param_2,float param_3,float param_4,
-          hkArray<unsigned_short,hkContainerHeapAllocator> *param_5,
-          hkArray<unsigned_short,hkContainerHeapAllocator> *param_6)
+          (hknpDefaultHeightFieldGeometry *this,int resX,int resZ,float heightScale,
+          float heightOffset,hkArray<unsigned_short,hkContainerHeapAllocator> *samples,
+          hkArray<unsigned_short,hkContainerHeapAllocator> *shapeTags)
 
 {
   int iVar1;
@@ -193,22 +192,22 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
   *(undefined8 *)&this->m_shapeTags = 0;
   *(undefined4 *)&(this->m_shapeTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_shapeTags).field_0xc = 0x80000000;
-  this->m_heightScale = param_3;
-  this->m_heightOffset = param_4;
+  this->m_heightScale = heightScale;
+  this->m_heightOffset = heightOffset;
   this->m_fold = FOLD_VERTICES_1_2;
-  this->m_resX = param_1;
-  this->m_resZ = param_2;
-  iVar1 = *(int *)&param_5->field_0x8;
-  puVar2 = *(ushort **)param_5;
+  this->m_resX = resX;
+  this->m_resZ = resZ;
+  iVar1 = *(int *)&samples->field_0x8;
+  puVar2 = *(ushort **)samples;
   phVar3 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_storage).field_0xc & 0x3fffffff) < iVar1) {
     hkArrayUtil::_reserve(phVar3,&this->m_storage,iVar1,2);
   }
   hkArrayBase<unsigned_short>::copy<unsigned_short>(*(ushort **)&this->m_storage,puVar2,iVar1);
   *(int *)&(this->m_storage).field_0x8 = iVar1;
-  if (param_6 != (hkArray<unsigned_short,hkContainerHeapAllocator> *)0x0) {
-    iVar1 = *(int *)&param_6->field_0x8;
-    puVar2 = *(ushort **)param_6;
+  if (shapeTags != (hkArray<unsigned_short,hkContainerHeapAllocator> *)0x0) {
+    iVar1 = *(int *)&shapeTags->field_0x8;
+    puVar2 = *(ushort **)shapeTags;
     phVar3 = hkMemHeapAllocator();
     if ((int)(*(uint *)&(this->m_shapeTags).field_0xc & 0x3fffffff) < iVar1) {
       hkArrayUtil::_reserve(phVar3,&this->m_shapeTags,iVar1,2);
@@ -224,28 +223,28 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
 
 hknpDefaultHeightFieldGeometry * __thiscall
 hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
-          (hknpDefaultHeightFieldGeometry *this,int param_1,int param_2,
-          hkArray<float,hkContainerHeapAllocator> *param_3,
-          hkArray<unsigned_short,hkContainerHeapAllocator> *param_4)
+          (hknpDefaultHeightFieldGeometry *this,int resX,int resZ,
+          hkArray<float,hkContainerHeapAllocator> *samples,
+          hkArray<unsigned_short,hkContainerHeapAllocator> *shapeTags)
 
 {
   longlong lVar1;
-  int iVar2;
-  ushort *puVar3;
-  undefined1 auVar4 [16];
+  int numElem;
+  ushort *src;
+  undefined1 auVar2 [16];
+  uint numElem_00;
+  longlong lVar3;
+  hkMemoryAllocator *phVar4;
   uint uVar5;
   longlong lVar6;
-  hkMemoryAllocator *phVar7;
-  uint uVar8;
-  longlong lVar9;
-  uint uVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
+  uint uVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
   
-  auVar12 = ZEXT464(0x7f7fffee);
-  auVar13 = ZEXT464(0xff7fffee);
-  lVar9 = 0;
+  auVar9 = ZEXT464(0x7f7fffee);
+  auVar10 = ZEXT464(0xff7fffee);
+  lVar6 = 0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
@@ -255,70 +254,70 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
   *(undefined8 *)&this->m_shapeTags = 0;
   *(undefined4 *)&(this->m_shapeTags).field_0x8 = 0;
   *(undefined4 *)&(this->m_shapeTags).field_0xc = 0x80000000;
-  uVar10 = param_1 * param_2;
+  uVar7 = resX * resZ;
   this->m_fold = FOLD_VERTICES_1_2;
-  this->m_resX = param_1;
-  this->m_resZ = param_2;
-  if (0 < (int)uVar10) {
-    lVar6 = lVar9;
+  this->m_resX = resX;
+  this->m_resZ = resZ;
+  if (0 < (int)uVar7) {
+    lVar3 = lVar6;
     do {
-      lVar1 = lVar6 * 4;
-      lVar6 = lVar6 + 1;
-      auVar11 = ZEXT416(*(uint *)(*(longlong *)param_3 + lVar1));
-      auVar4 = vminss_avx(auVar11,auVar12._0_16_);
-      auVar12 = ZEXT1664(auVar4);
-      auVar4 = vmaxss_avx(auVar11,auVar13._0_16_);
-      auVar13 = ZEXT1664(auVar4);
-    } while (lVar6 < (int)uVar10);
+      lVar1 = lVar3 * 4;
+      lVar3 = lVar3 + 1;
+      auVar8 = ZEXT416(*(uint *)(*(longlong *)samples + lVar1));
+      auVar2 = vminss_avx(auVar8,auVar9._0_16_);
+      auVar9 = ZEXT1664(auVar2);
+      auVar2 = vmaxss_avx(auVar8,auVar10._0_16_);
+      auVar10 = ZEXT1664(auVar2);
+    } while (lVar3 < (int)uVar7);
   }
-  this->m_heightScale = (auVar13._0_4_ - auVar12._0_4_) * 1.5259022e-05;
-  this->m_heightOffset = auVar12._0_4_;
-  phVar7 = hkMemHeapAllocator();
-  uVar8 = *(uint *)&(this->m_storage).field_0xc & 0x3fffffff;
-  if ((int)uVar8 < (int)uVar10) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  this->m_heightScale = (auVar10._0_4_ - auVar9._0_4_) * 1.5259022e-05;
+  this->m_heightOffset = auVar9._0_4_;
+  phVar4 = hkMemHeapAllocator();
+  uVar5 = *(uint *)&(this->m_storage).field_0xc & 0x3fffffff;
+  if ((int)uVar5 < (int)uVar7) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    uVar5 = uVar10;
-    if ((int)uVar10 < (int)uVar8) {
-      uVar5 = uVar8;
+    numElem_00 = uVar7;
+    if ((int)uVar7 < (int)uVar5) {
+      numElem_00 = uVar5;
     }
-    hkArrayUtil::_reserve(phVar7,&this->m_storage,uVar5,2);
+    hkArrayUtil::_reserve(phVar4,&this->m_storage,numElem_00,2);
   }
-  *(uint *)&(this->m_storage).field_0x8 = uVar10;
-  lVar6 = (longlong)(this->m_resX * this->m_resZ);
-  if (3 < lVar6) {
+  *(uint *)&(this->m_storage).field_0x8 = uVar7;
+  lVar3 = (longlong)(this->m_resX * this->m_resZ);
+  if (3 < lVar3) {
     do {
-      *(short *)(*(longlong *)&this->m_storage + lVar9 * 2) =
-           (short)(int)((*(float *)(*(longlong *)param_3 + lVar9 * 4) - this->m_heightOffset) /
+      *(short *)(*(longlong *)&this->m_storage + lVar6 * 2) =
+           (short)(int)((*(float *)(*(longlong *)samples + lVar6 * 4) - this->m_heightOffset) /
                        this->m_heightScale);
-      *(short *)(*(longlong *)&this->m_storage + 2 + lVar9 * 2) =
-           (short)(int)((*(float *)(*(longlong *)param_3 + 4 + lVar9 * 4) - this->m_heightOffset) /
+      *(short *)(*(longlong *)&this->m_storage + 2 + lVar6 * 2) =
+           (short)(int)((*(float *)(*(longlong *)samples + 4 + lVar6 * 4) - this->m_heightOffset) /
                        this->m_heightScale);
-      *(short *)(*(longlong *)&this->m_storage + 4 + lVar9 * 2) =
-           (short)(int)((*(float *)(*(longlong *)param_3 + 8 + lVar9 * 4) - this->m_heightOffset) /
+      *(short *)(*(longlong *)&this->m_storage + 4 + lVar6 * 2) =
+           (short)(int)((*(float *)(*(longlong *)samples + 8 + lVar6 * 4) - this->m_heightOffset) /
                        this->m_heightScale);
-      *(short *)(*(longlong *)&this->m_storage + 6 + lVar9 * 2) =
-           (short)(int)((*(float *)(*(longlong *)param_3 + 0xc + lVar9 * 4) - this->m_heightOffset)
+      *(short *)(*(longlong *)&this->m_storage + 6 + lVar6 * 2) =
+           (short)(int)((*(float *)(*(longlong *)samples + 0xc + lVar6 * 4) - this->m_heightOffset)
                        / this->m_heightScale);
-      lVar9 = lVar9 + 4;
-    } while (lVar9 < lVar6 + -3);
+      lVar6 = lVar6 + 4;
+    } while (lVar6 < lVar3 + -3);
   }
-  for (; lVar9 < lVar6; lVar9 = lVar9 + 1) {
-    *(short *)(*(longlong *)&this->m_storage + lVar9 * 2) =
-         (short)(int)((*(float *)(*(longlong *)param_3 + lVar9 * 4) - this->m_heightOffset) /
+  for (; lVar6 < lVar3; lVar6 = lVar6 + 1) {
+    *(short *)(*(longlong *)&this->m_storage + lVar6 * 2) =
+         (short)(int)((*(float *)(*(longlong *)samples + lVar6 * 4) - this->m_heightOffset) /
                      this->m_heightScale);
   }
-  if (param_4 != (hkArray<unsigned_short,hkContainerHeapAllocator> *)0x0) {
-    iVar2 = *(int *)&param_4->field_0x8;
-    puVar3 = *(ushort **)param_4;
-    phVar7 = hkMemHeapAllocator();
-    if ((int)(*(uint *)&(this->m_shapeTags).field_0xc & 0x3fffffff) < iVar2) {
-      hkArrayUtil::_reserve(phVar7,&this->m_shapeTags,iVar2,2);
+  if (shapeTags != (hkArray<unsigned_short,hkContainerHeapAllocator> *)0x0) {
+    numElem = *(int *)&shapeTags->field_0x8;
+    src = *(ushort **)shapeTags;
+    phVar4 = hkMemHeapAllocator();
+    if ((int)(*(uint *)&(this->m_shapeTags).field_0xc & 0x3fffffff) < numElem) {
+      hkArrayUtil::_reserve(phVar4,&this->m_shapeTags,numElem,2);
     }
-    hkArrayBase<unsigned_short>::copy<unsigned_short>(*(ushort **)&this->m_shapeTags,puVar3,iVar2);
-    *(int *)&(this->m_shapeTags).field_0x8 = iVar2;
+    hkArrayBase<unsigned_short>::copy<unsigned_short>(*(ushort **)&this->m_shapeTags,src,numElem);
+    *(int *)&(this->m_shapeTags).field_0x8 = numElem;
   }
   return this;
 }
@@ -328,8 +327,8 @@ hknpDefaultHeightFieldGeometry::hknpDefaultHeightFieldGeometry
 
 void __thiscall
 hknpDefaultHeightFieldGeometry::getQuadInfoAt
-          (hknpDefaultHeightFieldGeometry *this,int param_1,int param_2,hkVector4f *param_3,
-          ushort *param_4,Fold *param_5)
+          (hknpDefaultHeightFieldGeometry *this,int x,int z,hkVector4f *heightOut,
+          ushort *shapeTagOut,Fold *foldOut)
 
 {
   float fVar1;
@@ -351,15 +350,15 @@ hknpDefaultHeightFieldGeometry::getQuadInfoAt
   iVar3 = this->m_resX;
   fVar1 = this->m_heightScale;
   fVar2 = this->m_heightOffset;
-  auVar6 = vpmaxsd_avx(ZEXT416((uint)param_2),ZEXT416(0));
+  auVar6 = vpmaxsd_avx(ZEXT416((uint)z),ZEXT416(0));
   auVar14 = ZEXT416(this->m_resZ - 1);
   auVar8 = vpminsd_avx(auVar6,auVar14);
   lVar13 = (longlong)auVar8._0_4_ * (longlong)iVar3;
-  auVar7 = vpmaxsd_avx(ZEXT416((uint)param_1),ZEXT416(0));
+  auVar7 = vpmaxsd_avx(ZEXT416((uint)x),ZEXT416(0));
   auVar9 = vpminsd_avx(auVar7,ZEXT416(iVar3 - 1));
-  auVar8 = vpmaxsd_avx(ZEXT416(param_1 + 1),ZEXT416(0));
+  auVar8 = vpmaxsd_avx(ZEXT416(x + 1),ZEXT416(0));
   auVar10 = vpminsd_avx(auVar8,ZEXT416(iVar3 - 1));
-  auVar8 = vpmaxsd_avx(ZEXT416(param_2 + 1),ZEXT416(0));
+  auVar8 = vpmaxsd_avx(ZEXT416(z + 1),ZEXT416(0));
   auVar8 = vpminsd_avx(auVar8,auVar14);
   lVar12 = (longlong)auVar8._0_4_ * (longlong)iVar3;
   auVar8 = vinsertps_avx(ZEXT416((uint)((float)*(ushort *)(lVar4 + (auVar9._0_4_ + lVar13) * 2) *
@@ -372,7 +371,7 @@ hknpDefaultHeightFieldGeometry::getQuadInfoAt
   _Var5 = (__m128)vinsertps_avx(auVar8,ZEXT416((uint)((float)*(ushort *)
                                                               (lVar4 + (lVar12 + auVar10._0_4_) * 2)
                                                       * fVar1 + fVar2)),0x30);
-  param_3->m_quad = _Var5;
+  heightOut->m_quad = _Var5;
   if (*(int *)&(this->m_shapeTags).field_0x8 == 0) {
     uVar11 = 0xffff;
   }
@@ -383,8 +382,8 @@ hknpDefaultHeightFieldGeometry::getQuadInfoAt
               (*(longlong *)&this->m_shapeTags +
               ((longlong)auVar8._0_4_ * (longlong)this->m_resX + (longlong)auVar6._0_4_) * 2);
   }
-  *param_4 = uVar11;
-  *param_5 = this->m_fold;
+  *shapeTagOut = uVar11;
+  *foldOut = this->m_fold;
   return;
 }
 
@@ -393,11 +392,11 @@ hknpDefaultHeightFieldGeometry::getQuadInfoAt
 
 void __thiscall
 hknpDefaultHeightFieldGeometry::getNumHeights
-          (hknpDefaultHeightFieldGeometry *this,int *param_1,int *param_2)
+          (hknpDefaultHeightFieldGeometry *this,int *numHeightsX,int *numHeightsZ)
 
 {
-  *param_1 = this->m_resX;
-  *param_2 = this->m_resZ;
+  *numHeightsX = this->m_resX;
+  *numHeightsZ = this->m_resZ;
   return;
 }
 

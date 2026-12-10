@@ -2,70 +2,71 @@
 
 // 1422C87F0  BufferedInputStream_RefillZeros  (gfx_d3d/r_image_format_stream.cpp:7)
 
-BufferedStreamStatus __cdecl BufferedInputStream_RefillZeros(BufferedStream *param_1)
+BufferedStreamStatus __cdecl BufferedInputStream_RefillZeros(BufferedStream *stream)
 
 {
   memset(zeroBuffer,0,0x100);
-  param_1->start = zeroBuffer;
-  param_1->end = &DAT_152a814b0;
-  param_1->current = zeroBuffer;
-  return param_1->status;
+  stream->start = zeroBuffer;
+  stream->end = &DAT_152a814b0;
+  stream->current = zeroBuffer;
+  return stream->status;
 }
 
 
 // 1422C88B0  BufferedStream_MemoryStreamRefill  (gfx_d3d/r_image_format_stream.cpp:29)
 
-BufferedStreamStatus __cdecl BufferedStream_MemoryStreamRefill(BufferedStream *param_1)
+BufferedStreamStatus __cdecl BufferedStream_MemoryStreamRefill(BufferedStream *stream)
 
 {
   BufferedStreamStatus BVar1;
   
-  param_1->status = ERROR_READ_PAST_END_OF_BUFFER;
-  param_1->RefillBuffer = BufferedInputStream_RefillZeros;
-  BVar1 = BufferedInputStream_RefillZeros(param_1);
+  stream->status = ERROR_READ_PAST_END_OF_BUFFER;
+  stream->RefillBuffer = BufferedInputStream_RefillZeros;
+  BVar1 = BufferedInputStream_RefillZeros(stream);
   return BVar1;
 }
 
 
 // 1422C8850  BufferedStream_MemoryStreamGetPosition  (gfx_d3d/r_image_format_stream.cpp:36)
 
-ulong64 __cdecl BufferedStream_MemoryStreamGetPosition(BufferedStream *param_1)
+ulong64 __cdecl BufferedStream_MemoryStreamGetPosition(BufferedStream *stream)
 
 {
-  return (longlong)param_1->current - (longlong)param_1->start;
+  return (longlong)stream->current - (longlong)stream->start;
 }
 
 
 // 1422C88D0  BufferedStream_MemoryStreamSetPosition  (gfx_d3d/r_image_format_stream.cpp:42)
 
 BufferedStreamStatus __cdecl
-BufferedStream_MemoryStreamSetPosition(BufferedStream *param_1,ulong64 param_2)
+BufferedStream_MemoryStreamSetPosition(BufferedStream *stream,ulong64 position)
 
 {
   uchar *puVar1;
   
-  puVar1 = param_1->start + param_2;
-  param_1->current = puVar1;
-  if ((param_1->start <= puVar1) && (puVar1 < param_1->end)) {
-    return param_1->status;
+  puVar1 = stream->start + position;
+  stream->current = puVar1;
+  if ((stream->start <= puVar1) && (puVar1 < stream->end)) {
+    return stream->status;
   }
-  param_1->status = ERROR_SEEK_PAST_END_OF_BUFFER;
+  stream->status = ERROR_SEEK_PAST_END_OF_BUFFER;
   return ERROR_SEEK_PAST_END_OF_BUFFER;
 }
 
 
 // 1422C8860  BufferedStream_MemoryStreamInit  (gfx_d3d/r_image_format_stream.cpp:55)
 
-void __cdecl BufferedStream_MemoryStreamInit(BufferedStream *param_1,uchar *param_2,ulong64 param_3)
+void __cdecl
+BufferedStream_MemoryStreamInit(BufferedStream *stream,uchar *buffer,ulong64 bufferSize)
 
 {
-  param_1->start = param_2;
-  param_1->end = param_2 + param_3;
-  param_1->GetPosition = BufferedStream_MemoryStreamGetPosition;
-  param_1->SetPosition = BufferedStream_MemoryStreamSetPosition;
-  param_1->RefillBuffer = BufferedStream_MemoryStreamRefill;
-  param_1->current = param_2;
-  param_1->status = SUCCESS;
+  stream->start = buffer;
+  stream->end = buffer + bufferSize;
+  stream->GetPosition = BufferedStream_MemoryStreamGetPosition;
+  stream->SetPosition = BufferedStream_MemoryStreamSetPosition;
+  stream->RefillBuffer = BufferedStream_MemoryStreamRefill;
+  stream->current = buffer;
+  stream->status = SUCCESS;
   return;
 }
 
@@ -73,62 +74,62 @@ void __cdecl BufferedStream_MemoryStreamInit(BufferedStream *param_1,uchar *para
 // 1422C8900  BufferedStream_ReadData  (gfx_d3d/r_image_format_stream.cpp:67)
 
 BufferedStreamStatus __cdecl
-BufferedStream_ReadData(BufferedStream *param_1,uchar *param_2,ulong64 param_3)
+BufferedStream_ReadData(BufferedStream *stream,uchar *dst,ulong64 bytesToRead)
 
 {
   uchar uVar1;
   uchar *puVar2;
   
-  if (param_2 == (uchar *)0x0) {
+  if (dst == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0x44,ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  for (; param_3 != 0; param_3 = param_3 - 1) {
-    puVar2 = param_1->current;
-    if (param_1->end <= puVar2) {
-      (*param_1->RefillBuffer)(param_1);
-      puVar2 = param_1->current;
+  for (; bytesToRead != 0; bytesToRead = bytesToRead - 1) {
+    puVar2 = stream->current;
+    if (stream->end <= puVar2) {
+      (*stream->RefillBuffer)(stream);
+      puVar2 = stream->current;
     }
     uVar1 = *puVar2;
-    param_1->current = puVar2 + 1;
-    *param_2 = uVar1;
-    param_2 = param_2 + 1;
+    stream->current = puVar2 + 1;
+    *dst = uVar1;
+    dst = dst + 1;
   }
-  return param_1->status;
+  return stream->status;
 }
 
 
 // 1422C89C0  BufferedStream_WriteData  (gfx_d3d/r_image_format_stream.cpp:85)
 
 BufferedStreamStatus __cdecl
-BufferedStream_WriteData(BufferedStream *param_1,uchar *param_2,ulong64 param_3)
+BufferedStream_WriteData(BufferedStream *stream,uchar *src,ulong64 bytesToWrite)
 
 {
   uchar uVar1;
   uchar *puVar2;
   
-  if (param_2 == (uchar *)0x0) {
+  if (src == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0x56,ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_3 != 0) {
-    puVar2 = param_1->current;
+  if (bytesToWrite != 0) {
+    puVar2 = stream->current;
     do {
-      if (param_1->end <= puVar2) {
-        (*param_1->RefillBuffer)(param_1);
-        puVar2 = param_1->current;
+      if (stream->end <= puVar2) {
+        (*stream->RefillBuffer)(stream);
+        puVar2 = stream->current;
       }
-      uVar1 = *param_2;
-      param_2 = param_2 + 1;
+      uVar1 = *src;
+      src = src + 1;
       *puVar2 = uVar1;
-      param_1->current = param_1->current + 1;
-      puVar2 = param_1->current;
-      param_3 = param_3 - 1;
-    } while (param_3 != 0);
+      stream->current = stream->current + 1;
+      puVar2 = stream->current;
+      bytesToWrite = bytesToWrite - 1;
+    } while (bytesToWrite != 0);
   }
-  return param_1->status;
+  return stream->status;
 }
 
 
@@ -151,7 +152,7 @@ uchar __thiscall BufferedStreamReader::PeekU8(BufferedStreamReader *this)
 // 1422C8AD0  ReadData  (gfx_d3d/r_image_format_stream.cpp:116)
 
 BufferedStreamStatus __thiscall
-BufferedStreamReader::ReadData(BufferedStreamReader *this,uchar *param_1,ulong64 param_2)
+BufferedStreamReader::ReadData(BufferedStreamReader *this,uchar *dst,ulong64 bytesToRead)
 
 {
   uchar uVar1;
@@ -159,12 +160,12 @@ BufferedStreamReader::ReadData(BufferedStreamReader *this,uchar *param_1,ulong64
   uchar *puVar3;
   
   pBVar2 = this->m_stream;
-  if (param_1 == (uchar *)0x0) {
+  if (dst == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0x44,ASSERT_TYPE_ASSERT,"(dst)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; bytesToRead != 0; bytesToRead = bytesToRead - 1) {
     puVar3 = pBVar2->current;
     if (pBVar2->end <= puVar3) {
       (*pBVar2->RefillBuffer)(pBVar2);
@@ -172,8 +173,8 @@ BufferedStreamReader::ReadData(BufferedStreamReader *this,uchar *param_1,ulong64
     }
     uVar1 = *puVar3;
     pBVar2->current = puVar3 + 1;
-    *param_1 = uVar1;
-    param_1 = param_1 + 1;
+    *dst = uVar1;
+    dst = dst + 1;
   }
   return pBVar2->status;
 }
@@ -182,19 +183,19 @@ BufferedStreamReader::ReadData(BufferedStreamReader *this,uchar *param_1,ulong64
 // 1422C8B90  ReadString  (gfx_d3d/r_image_format_stream.cpp:122)
 
 BufferedStreamStatus __thiscall
-BufferedStreamReader::ReadString(BufferedStreamReader *this,char *param_1,ulong64 param_2)
+BufferedStreamReader::ReadString(BufferedStreamReader *this,char *outBuffer,ulong64 bufferSize)
 
 {
   uchar uVar1;
   BufferedStream *pBVar2;
   ulonglong uVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0x7b,ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  if (param_2 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0x7c,ASSERT_TYPE_ASSERT,"(bufferSize > 0)","%s");
@@ -208,15 +209,15 @@ BufferedStreamReader::ReadString(BufferedStreamReader *this,char *param_1,ulong6
     }
     uVar1 = *pBVar2->current;
     pBVar2->current = pBVar2->current + 1;
-    if (param_2 <= uVar3) break;
-    param_1[uVar3] = uVar1;
+    if (bufferSize <= uVar3) break;
+    outBuffer[uVar3] = uVar1;
     uVar3 = uVar3 + 1;
     if (uVar1 == '\0') {
 LAB_1422c8c6a:
       return this->m_stream->status;
     }
   }
-  param_1[param_2 - 1] = '\0';
+  outBuffer[bufferSize - 1] = '\0';
   this->m_stream->status = ERROR_WRITE_PAST_END_OF_STRING_BUFFER;
   goto LAB_1422c8c6a;
 }
@@ -225,7 +226,7 @@ LAB_1422c8c6a:
 // 1422C8CD0  WriteData  (gfx_d3d/r_image_format_stream.cpp:158)
 
 BufferedStreamStatus __thiscall
-BufferedStreamWriter::WriteData(BufferedStreamWriter *this,uchar *param_1,ulong64 param_2)
+BufferedStreamWriter::WriteData(BufferedStreamWriter *this,uchar *src,ulong64 bytesToWrite)
 
 {
   uchar uVar1;
@@ -233,25 +234,25 @@ BufferedStreamWriter::WriteData(BufferedStreamWriter *this,uchar *param_1,ulong6
   uchar *puVar3;
   
   pBVar2 = this->m_stream;
-  if (param_1 == (uchar *)0x0) {
+  if (src == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0x56,ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_2 != 0) {
+  if (bytesToWrite != 0) {
     puVar3 = pBVar2->current;
     do {
       if (pBVar2->end <= puVar3) {
         (*pBVar2->RefillBuffer)(pBVar2);
         puVar3 = pBVar2->current;
       }
-      uVar1 = *param_1;
-      param_1 = param_1 + 1;
+      uVar1 = *src;
+      src = src + 1;
       *puVar3 = uVar1;
       pBVar2->current = pBVar2->current + 1;
       puVar3 = pBVar2->current;
-      param_2 = param_2 - 1;
-    } while (param_2 != 0);
+      bytesToWrite = bytesToWrite - 1;
+    } while (bytesToWrite != 0);
   }
   return pBVar2->status;
 }
@@ -260,14 +261,14 @@ BufferedStreamWriter::WriteData(BufferedStreamWriter *this,uchar *param_1,ulong6
 // 1422C8D90  WriteString  (gfx_d3d/r_image_format_stream.cpp:164)
 
 BufferedStreamStatus __thiscall
-BufferedStreamWriter::WriteString(BufferedStreamWriter *this,char *param_1)
+BufferedStreamWriter::WriteString(BufferedStreamWriter *this,char *buffer)
 
 {
   uchar **ppuVar1;
   uchar uVar2;
   BufferedStream *pBVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_stream.cpp",
                        0xa5,ASSERT_TYPE_ASSERT,"(buffer)","%s");
@@ -278,8 +279,8 @@ BufferedStreamWriter::WriteString(BufferedStreamWriter *this,char *param_1)
       (*pBVar3->RefillBuffer)(pBVar3);
       pBVar3 = this->m_stream;
     }
-    uVar2 = *param_1;
-    param_1 = param_1 + 1;
+    uVar2 = *buffer;
+    buffer = buffer + 1;
     *pBVar3->current = uVar2;
     ppuVar1 = &this->m_stream->current;
     *ppuVar1 = *ppuVar1 + 1;

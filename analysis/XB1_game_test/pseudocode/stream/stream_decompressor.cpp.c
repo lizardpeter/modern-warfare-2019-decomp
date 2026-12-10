@@ -6,7 +6,7 @@
 
 void __thiscall
 StreamDecompressor::Job::StartJob
-          (Job *this,StreamDecompressor *param_1,StreamDecompressCmd *param_2)
+          (Job *this,StreamDecompressor *decompressor,StreamDecompressCmd *cmd)
 
 {
   Job *local_res8;
@@ -26,9 +26,9 @@ StreamDecompressor::Job::StartJob
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(mLastAsyncCheckTime == 0)","%s");
   }
-  this->mDecompressor = param_1;
+  this->mDecompressor = decompressor;
   this->mRunning = true;
-  StreamDecompressCmd::operator=(&this->mCmd,param_2);
+  StreamDecompressCmd::operator=(&this->mCmd,cmd);
   this->mCurrentChunk = 0;
   this->mCurrentSrcOffset = 0;
   (this->mCurrentItem).asset = (Stream_Primer_AssetInfo *)0x0;
@@ -348,14 +348,14 @@ void __thiscall StreamDecompressor::Job::CheckAsync(Job *this)
 
 // 1417604F0  Finish  (stream/stream_decompressor.cpp:244)
 
-void __thiscall StreamDecompressor::Job::Finish(Job *this,bool param_1)
+void __thiscall StreamDecompressor::Job::Finish(Job *this,bool success)
 
 {
   long *plVar1;
   
   this->mRunning = false;
   (*(this->mCmd).decompressFinishedCallback.m_InvokeFctPtr)
-            (param_1,&(this->mCmd).decompressFinishedCallback.m_Data);
+            (success,&(this->mCmd).decompressFinishedCallback.m_Data);
   if (this->mDecompressor->mRunningJobCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0xf8,
@@ -378,29 +378,30 @@ void __thiscall StreamDecompressor::Job::Finish(Job *this,bool param_1)
 // 141761B80  ZLibInflate  (stream/stream_decompressor.cpp:256)
 
 uint __cdecl
-ZLibInflate(uchar *param_1,uint param_2,void *param_3,uint param_4,uchar *param_5,uint param_6)
+ZLibInflate(uchar *inputData,uint compressedSize,void *scratchMemory,uint scratchSize,
+           uchar *outputData,uint uncompressedSize)
 
 {
   uint uVar1;
   db_z_stream_s local_68;
   
-  if (param_3 == (void *)0x0) {
+  if (scratchMemory == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x101
                        ,ASSERT_TYPE_ASSERT,"(scratchMemory)","%s");
   }
-  if (param_4 < 0x20000) {
+  if (scratchSize < 0x20000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x102
                        ,ASSERT_TYPE_ASSERT,"(scratchSize >= (128 * 1024))","%s");
   }
   memset(&local_68,0,0x50);
-  DB_Zip_InitThreadMemory(&local_68,param_3,0x20000);
+  DB_Zip_InitThreadMemory(&local_68,scratchMemory,0x20000);
   db_inflateInit_(&local_68,"1.1.4",0x50);
-  local_68.next_out = param_5;
-  local_68.avail_out = param_6;
-  local_68.next_in = param_1;
-  local_68.avail_in = param_2;
+  local_68.next_out = outputData;
+  local_68.avail_out = uncompressedSize;
+  local_68.next_in = inputData;
+  local_68.avail_in = compressedSize;
   uVar1 = db_inflate(&local_68,4);
   if (local_68.avail_in != 0) {
                     /* WARNING: Subroutine does not return */
@@ -412,13 +413,13 @@ ZLibInflate(uchar *param_1,uint param_2,void *param_3,uint param_4,uchar *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x111
                        ,ASSERT_TYPE_ASSERT,"( zstream.avail_out ) == ( 0 )","%s == %s\n\t%u, %u");
   }
-  if (local_68.total_in != param_2) {
+  if (local_68.total_in != compressedSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x112
                        ,ASSERT_TYPE_ASSERT,"( zstream.total_in ) == ( compressedSize )",
                        "%s == %s\n\t%u, %u");
   }
-  if (local_68.total_out != param_6) {
+  if (local_68.total_out != uncompressedSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x113
                        ,ASSERT_TYPE_ASSERT,"( zstream.total_out ) == ( uncompressedSize )",
@@ -436,7 +437,7 @@ ZLibInflate(uchar *param_1,uint param_2,void *param_3,uint param_4,uchar *param_
 
 char * __cdecl
 stdext::inplace_function<char_const_*___cdecl(int),32,16>::DefaultFunction
-          (int param_1,void *param_2)
+          (int __formal,void *__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -448,7 +449,7 @@ stdext::inplace_function<char_const_*___cdecl(int),32,16>::DefaultFunction
 // 1417603B0  DefaultFunction  (<external>/workspace/iw8/shared/codware/core/inplace_function.h:287)
 
 void __cdecl
-stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction(int param_1,void *param_2)
+stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction(int __formal,void *__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -461,7 +462,7 @@ stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction(int param_1,v
 
 void __cdecl
 stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::DefaultFunction
-          (int param_1,StreamDecompressItem *param_2,void *param_3)
+          (int __formal,StreamDecompressItem *__formal_2,void *__formal_3)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -473,7 +474,7 @@ stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
 // 141760450  DefaultFunction  (<external>/workspace/iw8/shared/codware/core/inplace_function.h:287)
 
 void __cdecl
-stdext::inplace_function<void___cdecl(bool),32,16>::DefaultFunction(bool param_1,void *param_2)
+stdext::inplace_function<void___cdecl(bool),32,16>::DefaultFunction(bool __formal,void *__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -486,7 +487,7 @@ stdext::inplace_function<void___cdecl(bool),32,16>::DefaultFunction(bool param_1
 
 bool __cdecl
 stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::DefaultFunction
-          (int param_1,StreamDecompressItem *param_2,void *param_3)
+          (int __formal,StreamDecompressItem *__formal_2,void *__formal_3)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -502,7 +503,8 @@ stdext::inplace_function<bool___cdecl(int,StreamDecompressItem_*),32,16>::Defaul
 
 uint __thiscall
 StreamDecompressor::Job::ProcessDecompressCommand
-          (Job *this,uint param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5)
+          (Job *this,uint command,uchar *inputData,uint compressedSize,uchar *outputData,
+          uint uncompressedSize)
 
 {
   bool bVar1;
@@ -515,15 +517,15 @@ StreamDecompressor::Job::ProcessDecompressCommand
   ulong64 uVar8;
   
   pdVar3 = DCONST_DVARBOOL_stream_hardwareDecompressionValidate;
-  switch(param_1) {
+  switch(command) {
   case 2:
   case 3:
-    uVar5 = ZLibInflate(param_2,param_3,this->mScratchMemory,this->mScratchMemorySize,param_4,
-                        param_5);
+    uVar5 = ZLibInflate(inputData,compressedSize,this->mScratchMemory,this->mScratchMemorySize,
+                        outputData,uncompressedSize);
     return uVar5;
   case 4:
   case 5:
-    uVar5 = LZ4_decompress_fast((char *)param_2,(char *)param_4,param_5);
+    uVar5 = LZ4_decompress_fast((char *)inputData,(char *)outputData,uncompressedSize);
     if (-1 < (int)uVar5) {
       uVar5 = 0;
     }
@@ -551,8 +553,8 @@ StreamDecompressor::Job::ProcessDecompressCommand
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hardwareDecompression);
   if (((pdVar2->current).enabled == false) && (bVar1 == false)) {
-    uVar5 = ZLibInflate(param_2,param_3,this->mScratchMemory,this->mScratchMemorySize,param_4,
-                        param_5);
+    uVar5 = ZLibInflate(inputData,compressedSize,this->mScratchMemory,this->mScratchMemorySize,
+                        outputData,uncompressedSize);
   }
   else {
     if (0x40 < this->mContextCount) {
@@ -572,7 +574,8 @@ StreamDecompressor::Job::ProcessDecompressCommand
       }
       uVar5 = this->mContextCount;
     }
-    XB3_HwZlib_DecompressAsync(this->mContexts + uVar5,param_2,(ulonglong)param_3,param_4);
+    XB3_HwZlib_DecompressAsync
+              (this->mContexts + uVar5,inputData,(ulonglong)compressedSize,outputData);
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_stream_hardwareDecompressionAsync,
                        "stream_hardwareDecompressionAsync");
@@ -583,9 +586,9 @@ StreamDecompressor::Job::ProcessDecompressCommand
     else {
       uVar5 = XB3_HwZlib_WaitAndFinishDecompressAsync(this->mContexts + uVar5);
       if ((bVar1 != false) && (uVar5 == 0)) {
-        uVar7 = CoD_XXH64(param_4,(ulonglong)param_5,0);
-        uVar6 = ZLibInflate(param_2,param_3,this->mScratchMemory,this->mScratchMemorySize,param_4,
-                            param_5);
+        uVar7 = CoD_XXH64(outputData,(ulonglong)uncompressedSize,0);
+        uVar6 = ZLibInflate(inputData,compressedSize,this->mScratchMemory,this->mScratchMemorySize,
+                            outputData,uncompressedSize);
         if (uVar6 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp"
@@ -593,7 +596,7 @@ StreamDecompressor::Job::ProcessDecompressCommand
                              "((ZLibInflate( compressedDataStart, compressedSizeWithoutHeader, mScratchMemory, mScratchMemorySize, outputData, uncompressedSize )) == (0))"
                              ,"%s");
         }
-        uVar8 = CoD_XXH64(param_4,(ulonglong)param_5,0);
+        uVar8 = CoD_XXH64(outputData,(ulonglong)uncompressedSize,0);
         if (uVar7 != uVar8) {
           Sys_Error((ObfuscateErrorText)0x1441347e0);
         }
@@ -619,45 +622,45 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
   dvar_t *pdVar4;
   bool bVar5;
   bool bVar6;
-  XBlockCompressionType XVar7;
-  char *pcVar8;
-  ulong64 uVar9;
-  uint *puVar10;
-  uchar *puVar11;
-  ulonglong uVar12;
+  XBlockCompressionType blockType;
+  char *pcVar7;
+  ulong64 uVar8;
+  uint *puVar9;
+  uchar *puVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  uint compressedSize;
   uint uVar13;
-  uint uVar14;
+  uchar *puVar14;
   uint uVar15;
-  uchar *puVar16;
-  uint uVar17;
-  uint uVar18;
-  uint *puVar19;
-  int iVar20;
+  uint uncompressedSize;
+  uint *puVar16;
+  int iVar17;
   uint *puStack_40030;
   uchar auStack_40018 [262128];
   
-  iVar20 = (this->mCmd).numItems + -1;
-  if (iVar20 < 0) {
+  iVar17 = (this->mCmd).numItems + -1;
+  if (iVar17 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x1ad
                        ,ASSERT_TYPE_ASSERT,"( ( item >= 0 ) )","( item ) = %i");
   }
   if ((this->mCurrentSrcOffset != 0) ||
      (bVar5 = (*(this->mCmd).decompressItemCallback.m_InvokeFctPtr)
-                        (iVar20,&this->mCurrentItem,&(this->mCmd).decompressItemCallback.m_Data),
+                        (iVar17,&this->mCurrentItem,&(this->mCmd).decompressItemCallback.m_Data),
      bVar5)) {
-    puVar11 = (this->mCmd).srcBufferStart + (this->mCurrentItem).src.srcOffset;
-    if (puVar11 == (uchar *)0x0) {
+    puVar10 = (this->mCmd).srcBufferStart + (this->mCurrentItem).src.srcOffset;
+    if (puVar10 == (uchar *)0x0) {
       (*(this->mCmd).debugDumpXpakInfo.m_InvokeFctPtr)
-                (iVar20,&(this->mCmd).debugDumpXpakInfo.m_Data);
+                (iVar17,&(this->mCmd).debugDumpXpakInfo.m_Data);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x1c8,ASSERT_TYPE_ASSERT,"( srcData )",
                          "Failure decompressing %s, may be corrupt");
     }
-    uVar17 = (this->mCurrentItem).dstSize;
-    pcVar8 = va("in: %u out: %u");
-    Sys_ProfBeginNamedEvent(0xff808080,pcVar8);
+    uVar15 = (this->mCurrentItem).dstSize;
+    pcVar7 = ::va("in: %u out: %u");
+    Sys_ProfBeginNamedEvent(0xff808080,pcVar7);
     uVar2 = this->mCurrentSrcOffset;
     if ((uVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -667,50 +670,50 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
     }
     if (this->mCurrentChunk == 0) {
       this->mCurrentChunkHeaderOffset = uVar2;
-      uVar13 = uVar2 + 0x80;
-      uVar15 = uVar2;
-    }
-    else {
-      uVar15 = this->mCurrentChunkHeaderOffset;
+      uVar12 = uVar2 + 0x80;
       uVar13 = uVar2;
     }
-    puVar19 = (uint *)(puVar11 + uVar15);
-    puStack_40030 = puVar19 + 0x20;
-    if ((uVar15 & 0x7f) != 0) {
+    else {
+      uVar13 = this->mCurrentChunkHeaderOffset;
+      uVar12 = uVar2;
+    }
+    puVar16 = (uint *)(puVar10 + uVar13);
+    puStack_40030 = puVar16 + 0x20;
+    if ((uVar13 & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x2d,ASSERT_TYPE_ASSERT,"(IsAligned( offset, XPAK_DATA_ALIGNMENT ))","%s");
     }
-    uVar2 = *puVar19;
+    uVar2 = *puVar16;
     if (0x1e < uVar2) {
       (*(this->mCmd).debugDumpXpakInfo.m_InvokeFctPtr)
-                (iVar20,&(this->mCmd).debugDumpXpakInfo.m_Data);
+                (iVar17,&(this->mCmd).debugDumpXpakInfo.m_Data);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x1da,ASSERT_TYPE_ASSERT,
                          "( chunkCount <= XPAK_DATA_CHUNK_HEADER_ENTRY_COUNT )",
                          "Failure decompressing %s, may be corrupt");
     }
-    uVar15 = this->mCurrentChunk;
-    uVar12 = (ulonglong)uVar15;
-    XVar7 = (XBlockCompressionType)*(byte *)((longlong)puVar19 + uVar12 * 4 + 0xb);
-    uVar14 = puVar19[uVar12 + 2] & 0xffffff;
+    uVar13 = this->mCurrentChunk;
+    uVar11 = (ulonglong)uVar13;
+    blockType = (XBlockCompressionType)*(byte *)((longlong)puVar16 + uVar11 * 4 + 0xb);
+    compressedSize = puVar16[uVar11 + 2] & 0xffffff;
     if (((ulonglong)puStack_40030 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x34,ASSERT_TYPE_ASSERT,"(IsAligned( chunkBase, XPAK_CHUNK_ALIGNMENT ))",
                          "%s");
     }
-    if (uVar15 < *puVar19) {
-      if (uVar15 != 0) {
-        puVar10 = puVar19 + 2;
+    if (uVar13 < *puVar16) {
+      if (uVar13 != 0) {
+        puVar9 = puVar16 + 2;
         do {
           puStack_40030 =
                (uint *)((longlong)puStack_40030 +
-                       ((ulonglong)((*puVar10 & 0xffffff) + 3) & 0xfffffffc));
-          puVar10 = puVar10 + 1;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
+                       ((ulonglong)((*puVar9 & 0xffffff) + 3) & 0xfffffffc));
+          puVar9 = puVar9 + 1;
+          uVar11 = uVar11 - 1;
+        } while (uVar11 != 0);
       }
     }
     else {
@@ -722,22 +725,22 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
                          0x1e0,ASSERT_TYPE_ASSERT,"(IsAligned( inputData, XPAK_CHUNK_ALIGNMENT ))",
                          "%s");
     }
-    uVar15 = this->mCurrentDestOffset;
+    uVar13 = this->mCurrentDestOffset;
     if (this->mCurrentChunk == 0) {
-      uVar15 = puVar19[1];
+      uVar13 = puVar16[1];
     }
-    puVar11 = (this->mCurrentItem).dst + uVar15;
-    if (uVar17 <= uVar15) {
+    puVar10 = (this->mCurrentItem).dst + uVar13;
+    if (uVar15 <= uVar13) {
       (*(this->mCmd).debugDumpXpakInfo.m_InvokeFctPtr)
-                (iVar20,&(this->mCmd).debugDumpXpakInfo.m_Data);
+                (iVar17,&(this->mCmd).debugDumpXpakInfo.m_Data);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x1ea,ASSERT_TYPE_ASSERT,"( destOffset < destBytes )",
                          "Failure decompressing %s, may be corrupt");
     }
-    if ((this->mCurrentItem).src.srcBytes < uVar13) {
+    if ((this->mCurrentItem).src.srcBytes < uVar12) {
       (*(this->mCmd).debugDumpXpakInfo.m_InvokeFctPtr)
-                (iVar20,&(this->mCmd).debugDumpXpakInfo.m_Data);
+                (iVar17,&(this->mCmd).debugDumpXpakInfo.m_Data);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x1eb,ASSERT_TYPE_ASSERT,"( srcOffset <= src.srcBytes )",
@@ -745,48 +748,48 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
     }
     p_Var3 = (this->mCmd).debugValidateWriteAccess.m_InvokeFctPtr;
     if (p_Var3 != stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction) {
-      (*p_Var3)(iVar20,&(this->mCmd).debugValidateWriteAccess.m_Data);
+      (*p_Var3)(iVar17,&(this->mCmd).debugValidateWriteAccess.m_Data);
     }
-    uVar17 = uVar17 - uVar15;
-    if ((this->mCurrentItem).src.srcBytes - uVar13 < uVar14) {
+    uVar15 = uVar15 - uVar13;
+    if ((this->mCurrentItem).src.srcBytes - uVar12 < compressedSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                          0x1f7,ASSERT_TYPE_ASSERT,"( compressedSize ) <= ( srcLen )",
                          "%s <= %s\n\t%u, %u");
     }
-    if (XVar7 == XBLOCK_COMPRESSION_INVALID) {
-      if (uVar14 == 0) {
+    if (blockType == XBLOCK_COMPRESSION_INVALID) {
+      if (compressedSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                            0x1fe,ASSERT_TYPE_ASSERT,"(compressedSize)","%s");
       }
-      pcVar8 = va("raw: %d");
-      Sys_ProfBeginNamedEvent(0xff808080,pcVar8);
-      memcpy(puVar11,puStack_40030,(ulonglong)uVar14);
-      uVar15 = uVar15 + uVar14;
+      pcVar7 = ::va("raw: %d");
+      Sys_ProfBeginNamedEvent(0xff808080,pcVar7);
+      memcpy(puVar10,puStack_40030,(ulonglong)compressedSize);
+      uVar13 = uVar13 + compressedSize;
       Sys_ProfEndNamedEvent();
     }
-    else if (XVar7 != 0xcf) {
-      if (uVar14 == 0) {
+    else if (blockType != 0xcf) {
+      if (compressedSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                            0x20f,ASSERT_TYPE_ASSERT,"(compressedSize)","%s");
       }
-      uVar9 = DB_GetCompressionDestBufferMaxByBlockType(XVar7,0x3ffe0);
+      uVar8 = DB_GetCompressionDestBufferMaxByBlockType(blockType,0x3ffe0);
       pdVar4 = DCONST_DVARBOOL_stream_hardwareDecompression;
-      if (uVar9 < uVar14) {
-        DB_GetCompressionDestBufferMaxByBlockType(XVar7,0x3ffe0);
+      if (uVar8 < compressedSize) {
+        DB_GetCompressionDestBufferMaxByBlockType(blockType,0x3ffe0);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                            0x212,ASSERT_TYPE_ASSERT,
                            "( compressedSize ) <= ( DB_GetCompressionDestBufferMaxByBlockType( static_cast<XBlockCompressionType>( command ), XPAK_DATA_CHUNK_SIZE ) )"
                            ,"%s <= %s\n\t%u, %u");
       }
-      uVar18 = 0x3ffe0;
-      if (uVar17 < 0x3ffe0) {
-        uVar18 = uVar17;
+      uncompressedSize = 0x3ffe0;
+      if (uVar15 < 0x3ffe0) {
+        uncompressedSize = uVar15;
       }
-      if (0x3ffe0 < uVar18) {
+      if (0x3ffe0 < uncompressedSize) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                            0x215,ASSERT_TYPE_ASSERT,
@@ -799,46 +802,49 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_hardwareDecompression);
-      puVar16 = puVar11;
-      if ((XVar7 - XBLOCK_COMPRESSION_HW_ZLIB_SIZE < 2) && ((pdVar4->current).enabled != false)) {
+      puVar14 = puVar10;
+      if ((blockType - XBLOCK_COMPRESSION_HW_ZLIB_SIZE < 2) && ((pdVar4->current).enabled != false))
+      {
         bVar5 = true;
       }
       else {
         bVar5 = false;
-        bVar6 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_PRIVATE,puVar11);
+        bVar6 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_PRIVATE,puVar10);
         if ((bVar6) ||
-           (bVar6 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,puVar11), bVar6)) {
-          puVar16 = auStack_40018;
+           (bVar6 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,puVar10), bVar6)) {
+          puVar14 = auStack_40018;
         }
       }
-      uVar17 = ProcessDecompressCommand(this,XVar7,(uchar *)puStack_40030,uVar14,puVar16,uVar18);
-      HandleDecompressError(this,SingleBlock,uVar17,XVar7);
-      if ((uVar17 == 0) && (puVar16 != puVar11)) {
+      uVar15 = ProcessDecompressCommand
+                         (this,blockType,(uchar *)puStack_40030,compressedSize,puVar14,
+                          uncompressedSize);
+      HandleDecompressError(this,SingleBlock,uVar15,blockType);
+      if ((uVar15 == 0) && (puVar14 != puVar10)) {
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp"
                              ,0x232,ASSERT_TYPE_ASSERT,"(!useXB3HWDecompression)","%s");
         }
-        memcpy(puVar11,puVar16,(ulonglong)uVar18);
+        memcpy(puVar10,puVar14,(ulonglong)uncompressedSize);
       }
-      uVar15 = uVar15 + uVar18;
+      uVar13 = uVar13 + uncompressedSize;
     }
-    uVar13 = uVar13 + (uVar14 + 3 & 0xfffffffc);
+    uVar12 = uVar12 + (compressedSize + 3 & 0xfffffffc);
     this->mCurrentChunk = this->mCurrentChunk + 1;
-    uVar17 = this->mCurrentChunk;
+    uVar15 = this->mCurrentChunk;
     if (this->mCurrentChunk == uVar2) {
-      uVar13 = uVar13 + 0x7f & 0xffffff80;
+      uVar12 = uVar12 + 0x7f & 0xffffff80;
       this->mCurrentChunk = 0;
-      uVar17 = 0;
+      uVar15 = 0;
     }
-    if (uVar13 < (this->mCurrentItem).src.srcBytes) {
-      this->mCurrentSrcOffset = uVar13;
-      this->mCurrentDestOffset = uVar15;
+    if (uVar12 < (this->mCurrentItem).src.srcBytes) {
+      this->mCurrentSrcOffset = uVar12;
+      this->mCurrentDestOffset = uVar13;
     }
     else {
-      if (uVar17 != 0) {
+      if (uVar15 != 0) {
         (*(this->mCmd).debugDumpXpakInfo.m_InvokeFctPtr)
-                  (iVar20,&(this->mCmd).debugDumpXpakInfo.m_Data);
+                  (iVar17,&(this->mCmd).debugDumpXpakInfo.m_Data);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                            0x247,ASSERT_TYPE_ASSERT,"( mCurrentChunk == 0 )",
@@ -849,17 +855,17 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
       this->mCurrentSrcOffset = 0;
       this->mCurrentDestOffset = 0;
       (*(this->mCmd).decompressItemCompleteCallback.m_InvokeFctPtr)
-                (iVar20,&this->mCurrentItem,&(this->mCmd).decompressItemCompleteCallback.m_Data);
+                (iVar17,&this->mCurrentItem,&(this->mCmd).decompressItemCompleteCallback.m_Data);
     }
-    iVar20 = (this->mCmd).numItems;
+    iVar17 = (this->mCmd).numItems;
     Sys_ProfEndNamedEvent();
   }
   else {
     piVar1 = &(this->mCmd).numItems;
     *piVar1 = *piVar1 + -1;
-    iVar20 = *piVar1;
+    iVar17 = *piVar1;
   }
-  return (uint)(iVar20 == 0);
+  return (uint)(iVar17 == 0);
 }
 
 
@@ -873,7 +879,7 @@ DecompressResult __thiscall StreamDecompressor::Job::DecompressSingleBlock(Job *
 
 void __thiscall
 StreamDecompressor::Job::HandleDecompressError
-          (Job *this,DecompressErrorType param_1,uint param_2,uint param_3)
+          (Job *this,DecompressErrorType errorType,uint errorCode,uint errorDetails)
 
 {
   int iVar1;
@@ -892,7 +898,7 @@ StreamDecompressor::Job::HandleDecompressError
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_xpakSimulateDecompressFailures);
   if ((((0 < (pdVar2->current).integer) &&
-       (decompressBlockCount % (uint)(pdVar2->current).integer == 0)) || (param_2 != 0)) &&
+       (decompressBlockCount % (uint)(pdVar2->current).integer == 0)) || (errorCode != 0)) &&
      (*(this->mCmd).cancelled == false)) {
     *(this->mCmd).cancelled = true;
     pdVar2 = DVARINT_stream_decompressErrorMode;
@@ -935,16 +941,16 @@ StreamDecompressor::Job::HandleDecompressError
 
 // 141761370  SizeNeeded  (stream/stream_decompressor.cpp:709)
 
-ulong64 __cdecl StreamDecompressor::SizeNeeded(uint param_1)
+ulong64 __cdecl StreamDecompressor::SizeNeeded(uint maxJobs)
 
 {
-  return (ulonglong)param_1 * 0x205c0 + 0x30;
+  return (ulonglong)maxJobs * 0x205c0 + 0x30;
 }
 
 
 // 14175F1E0  CreateInPlace  (stream/stream_decompressor.cpp:730)
 
-StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint param_1,ulong64 *param_2)
+StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint maxJobs,ulong64 *allocBase)
 
 {
   type *ptVar1;
@@ -956,18 +962,18 @@ StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint param_1,ulon
   ulonglong uVar7;
   Job *pJVar8;
   ulonglong uVar9;
-  Job *pJVar10;
+  Job *value;
   
-  uVar7 = (ulonglong)param_1;
-  pJVar8 = (Job *)(*param_2 + 0xf & 0xfffffffffffffff0);
-  pJVar3 = (Job *)((ulonglong)param_1 * 0x205c0 + 0x30 + *param_2);
-  pJVar10 = pJVar8 + param_1;
-  if (pJVar3 < pJVar10) {
+  uVar7 = (ulonglong)maxJobs;
+  pJVar8 = (Job *)(*allocBase + 0xf & 0xfffffffffffffff0);
+  pJVar3 = (Job *)((ulonglong)maxJobs * 0x205c0 + 0x30 + *allocBase);
+  value = pJVar8 + maxJobs;
+  if (pJVar3 < value) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x2e2
                        ,ASSERT_TYPE_ASSERT,"(allocHead <= allocEnd)","%s");
   }
-  if (param_1 != 0) {
+  if (maxJobs != 0) {
     pp_Var5 = &(pJVar8->mCmd).decompressFinishedCallback.m_ManagerFctPtr;
     uVar9 = uVar7;
     do {
@@ -1050,9 +1056,9 @@ StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint param_1,ulon
       memset(pp_Var5 + 0x1e,0,0x400);
       pp_Var5[0x9e] = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
       *(undefined1 *)(pp_Var5 + 0x9f) = 0;
-      uVar4 = AlignUp<unsigned___int64>((ulong64)pJVar10,0x40);
-      pJVar10 = (Job *)(uVar4 + 0x20000);
-      if (pJVar3 < pJVar10) {
+      uVar4 = AlignUp<unsigned___int64>((ulong64)value,0x40);
+      value = (Job *)(uVar4 + 0x20000);
+      if (pJVar3 < value) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",
                            0x2e2,ASSERT_TYPE_ASSERT,"(allocHead <= allocEnd)","%s");
@@ -1066,8 +1072,8 @@ StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint param_1,ulon
   pSVar6 = (StreamDecompressor *)
            ((ulonglong)
             ((longlong)
-             &(((span<StreamDecompressor::Job,_1> *)&pJVar10->mDecompressor)->storage_)._padding_ +
-            7U) & 0xfffffffffffffff8);
+             &(((span<StreamDecompressor::Job,_1> *)&value->mDecompressor)->storage_)._padding_ + 7U
+            ) & 0xfffffffffffffff8);
   if ((Job *)(pSVar6 + 1) <= pJVar3) {
     (pSVar6->mJobs).storage_._padding_ = uVar7;
     (pSVar6->mJobs).storage_.data_ = pJVar8;
@@ -1079,7 +1085,7 @@ StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint param_1,ulon
                          ,"%s");
     }
     pSVar6->mRunningJobCount = 0;
-    *param_2 = (ulong64)(pSVar6 + 1);
+    *allocBase = (ulong64)(pSVar6 + 1);
     return pSVar6;
   }
                     /* WARNING: Subroutine does not return */
@@ -1093,26 +1099,26 @@ StreamDecompressor * __cdecl StreamDecompressor::CreateInPlace(uint param_1,ulon
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
 void __thiscall
-StreamDecompressor::QueueJob(StreamDecompressor *this,uint param_1,StreamDecompressCmd *param_2)
+StreamDecompressor::QueueJob(StreamDecompressor *this,uint jobIndex,StreamDecompressCmd *cmd)
 
 {
   long *plVar1;
   Job *pJVar2;
   Job *local_res8;
   
-  if ((uint)(this->mJobs).storage_._padding_ <= param_1) {
+  if ((uint)(this->mJobs).storage_._padding_ <= jobIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x305
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( jobIndex ) < (unsigned)( mJobs.size() )",
                        "jobIndex doesn\'t index mJobs.size()\n\t%i not in [0, %i)");
   }
-  if (0x40 < param_2->numItems) {
+  if (0x40 < cmd->numItems) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x306
                        ,ASSERT_TYPE_ASSERT,"( cmd.numItems ) <= ( STREAM_MAX_ITEMS_PER_READ )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_2->numItems < 1) {
+  if (cmd->numItems < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x307
                        ,ASSERT_TYPE_ASSERT,"( cmd.numItems ) > ( 0 )","%s > %s\n\t%i, %i");
@@ -1127,12 +1133,12 @@ StreamDecompressor::QueueJob(StreamDecompressor *this,uint param_1,StreamDecompr
   LOCK();
   *plVar1 = *plVar1 + 1;
   UNLOCK();
-  if ((this->mJobs).storage_._padding_ <= (longlong)(ulonglong)param_1) {
+  if ((this->mJobs).storage_._padding_ <= (longlong)(ulonglong)jobIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                        ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
   }
-  pJVar2 = (this->mJobs).storage_.data_ + param_1;
+  pJVar2 = (this->mJobs).storage_.data_ + jobIndex;
   if (pJVar2->mRunning != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0x48,
@@ -1150,7 +1156,7 @@ StreamDecompressor::QueueJob(StreamDecompressor *this,uint param_1,StreamDecompr
   }
   pJVar2->mDecompressor = this;
   pJVar2->mRunning = true;
-  StreamDecompressCmd::operator=(&pJVar2->mCmd,param_2);
+  StreamDecompressCmd::operator=(&pJVar2->mCmd,cmd);
   pJVar2->mCurrentChunk = 0;
   pJVar2->mCurrentSrcOffset = 0;
   (pJVar2->mCurrentItem).asset = (Stream_Primer_AssetInfo *)0x0;
@@ -1206,12 +1212,12 @@ uint __thiscall StreamDecompressor::MaxJobs(StreamDecompressor *this)
 // 14175EC10  StreamDecompressor  (stream/stream_decompressor.cpp:797)
 
 StreamDecompressor * __thiscall
-StreamDecompressor::StreamDecompressor(StreamDecompressor *this,Job *param_1,uint param_2)
+StreamDecompressor::StreamDecompressor(StreamDecompressor *this,Job *jobs,uint requestsSize)
 
 {
-  (this->mJobs).storage_._padding_ = (ulonglong)param_2;
-  (this->mJobs).storage_.data_ = param_1;
-  if ((param_1 == (Job *)0x0) && (param_2 != 0)) {
+  (this->mJobs).storage_._padding_ = (ulonglong)requestsSize;
+  (this->mJobs).storage_.data_ = jobs;
+  if ((jobs == (Job *)0x0) && (requestsSize != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x222,
                        ASSERT_TYPE_SANITY,
@@ -1225,11 +1231,11 @@ StreamDecompressor::StreamDecompressor(StreamDecompressor *this,Job *param_1,uin
 
 // 1417617E0  Stream_DecompressCmd  (stream/stream_decompressor.cpp:802)
 
-void __cdecl Stream_DecompressCmd(void *param_1)
+void __cdecl Stream_DecompressCmd(void *data)
 
 {
   Sys_ProfBeginNamedEvent(0xff808080,"Stream_DecompressCmd");
-  StreamDecompressor::Job::Decompress(*(Job **)param_1);
+  StreamDecompressor::Job::Decompress(*(Job **)data);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1239,7 +1245,7 @@ void __cdecl Stream_DecompressCmd(void *param_1)
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl Stream_DecompressCheckAsyncCmd(void *param_1)
+void __cdecl Stream_DecompressCheckAsyncCmd(void *data)
 
 {
   Job *this;
@@ -1248,7 +1254,7 @@ void __cdecl Stream_DecompressCheckAsyncCmd(void *param_1)
   uint uVar3;
   Job *local_res8;
   
-  this = *(Job **)param_1;
+  this = *(Job **)data;
   if (this->mRunning == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_decompressor.cpp",0xdb,
@@ -1294,7 +1300,7 @@ void __cdecl Stream_DecompressCheckAsyncCmd(void *param_1)
 // 141761710  Stream_DecompressCheckAsyncNeedsToWait  (stream/stream_decompressor.cpp:819)
 // global DCONST_DVARINT64_stream_hardwareDecompressionAsyncCheckInterval 14ec41070 HighGlobal dvar_t * (8)
 
-bool __cdecl Stream_DecompressCheckAsyncNeedsToWait(void *param_1)
+bool __cdecl Stream_DecompressCheckAsyncNeedsToWait(void *data)
 
 {
   longlong lVar1;
@@ -1303,7 +1309,7 @@ bool __cdecl Stream_DecompressCheckAsyncNeedsToWait(void *param_1)
   ulong64 uVar4;
   
   pdVar3 = DCONST_DVARINT64_stream_hardwareDecompressionAsyncCheckInterval;
-  lVar1 = *(longlong *)param_1;
+  lVar1 = *(longlong *)data;
   if ((*(int *)(lVar1 + 0x160) != 0) && (*(longlong *)(lVar1 + 0x568) != 0)) {
     if (DCONST_DVARINT64_stream_hardwareDecompressionAsyncCheckInterval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1322,7 +1328,7 @@ bool __cdecl Stream_DecompressCheckAsyncNeedsToWait(void *param_1)
 // 14175ECB0  operator=  (line unknown)
 
 StreamDecompressCmd * __thiscall
-StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *param_1)
+StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *__that)
 
 {
   _func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *p_Var1;
@@ -1335,14 +1341,12 @@ StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *pa
   }
   (this->decompressItemCallback).m_ManagerFctPtr =
        (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  p_Var1 = (param_1->decompressItemCallback).m_ManagerFctPtr;
+  p_Var1 = (__that->decompressItemCallback).m_ManagerFctPtr;
   if (p_Var1 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*p_Var1)(&(this->decompressItemCallback).m_Data,&(param_1->decompressItemCallback).m_Data,Copy)
-    ;
+    (*p_Var1)(&(this->decompressItemCallback).m_Data,&(__that->decompressItemCallback).m_Data,Copy);
   }
-  (this->decompressItemCallback).m_InvokeFctPtr = (param_1->decompressItemCallback).m_InvokeFctPtr;
-  (this->decompressItemCallback).m_ManagerFctPtr = (param_1->decompressItemCallback).m_ManagerFctPtr
-  ;
+  (this->decompressItemCallback).m_InvokeFctPtr = (__that->decompressItemCallback).m_InvokeFctPtr;
+  (this->decompressItemCallback).m_ManagerFctPtr = (__that->decompressItemCallback).m_ManagerFctPtr;
   (this->decompressItemCompleteCallback).m_InvokeFctPtr =
        stdext::inplace_function<void___cdecl(int,StreamDecompressItem_const_*),32,16>::
        DefaultFunction;
@@ -1352,15 +1356,15 @@ StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *pa
   }
   (this->decompressItemCompleteCallback).m_ManagerFctPtr =
        (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  p_Var1 = (param_1->decompressItemCompleteCallback).m_ManagerFctPtr;
+  p_Var1 = (__that->decompressItemCompleteCallback).m_ManagerFctPtr;
   if (p_Var1 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
     (*p_Var1)(&(this->decompressItemCompleteCallback).m_Data,
-              &(param_1->decompressItemCompleteCallback).m_Data,Copy);
+              &(__that->decompressItemCompleteCallback).m_Data,Copy);
   }
   (this->decompressItemCompleteCallback).m_InvokeFctPtr =
-       (param_1->decompressItemCompleteCallback).m_InvokeFctPtr;
+       (__that->decompressItemCompleteCallback).m_InvokeFctPtr;
   (this->decompressItemCompleteCallback).m_ManagerFctPtr =
-       (param_1->decompressItemCompleteCallback).m_ManagerFctPtr;
+       (__that->decompressItemCompleteCallback).m_ManagerFctPtr;
   (this->decompressFinishedCallback).m_InvokeFctPtr =
        stdext::inplace_function<void___cdecl(bool),32,16>::DefaultFunction;
   p_Var1 = (this->decompressFinishedCallback).m_ManagerFctPtr;
@@ -1369,19 +1373,19 @@ StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *pa
   }
   (this->decompressFinishedCallback).m_ManagerFctPtr =
        (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  p_Var1 = (param_1->decompressFinishedCallback).m_ManagerFctPtr;
+  p_Var1 = (__that->decompressFinishedCallback).m_ManagerFctPtr;
   if (p_Var1 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
     (*p_Var1)(&(this->decompressFinishedCallback).m_Data,
-              &(param_1->decompressFinishedCallback).m_Data,Copy);
+              &(__that->decompressFinishedCallback).m_Data,Copy);
   }
   (this->decompressFinishedCallback).m_InvokeFctPtr =
-       (param_1->decompressFinishedCallback).m_InvokeFctPtr;
+       (__that->decompressFinishedCallback).m_InvokeFctPtr;
   (this->decompressFinishedCallback).m_ManagerFctPtr =
-       (param_1->decompressFinishedCallback).m_ManagerFctPtr;
-  this->srcBufferStart = param_1->srcBufferStart;
-  this->cancelled = param_1->cancelled;
-  this->numItems = param_1->numItems;
-  this->multiJob = param_1->multiJob;
+       (__that->decompressFinishedCallback).m_ManagerFctPtr;
+  this->srcBufferStart = __that->srcBufferStart;
+  this->cancelled = __that->cancelled;
+  this->numItems = __that->numItems;
+  this->multiJob = __that->multiJob;
   (this->debugDumpXpakInfo).m_InvokeFctPtr =
        stdext::inplace_function<char_const_*___cdecl(int),32,16>::DefaultFunction;
   p_Var1 = (this->debugDumpXpakInfo).m_ManagerFctPtr;
@@ -1390,12 +1394,12 @@ StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *pa
   }
   (this->debugDumpXpakInfo).m_ManagerFctPtr =
        (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  p_Var1 = (param_1->debugDumpXpakInfo).m_ManagerFctPtr;
+  p_Var1 = (__that->debugDumpXpakInfo).m_ManagerFctPtr;
   if (p_Var1 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*p_Var1)(&(this->debugDumpXpakInfo).m_Data,&(param_1->debugDumpXpakInfo).m_Data,Copy);
+    (*p_Var1)(&(this->debugDumpXpakInfo).m_Data,&(__that->debugDumpXpakInfo).m_Data,Copy);
   }
-  (this->debugDumpXpakInfo).m_InvokeFctPtr = (param_1->debugDumpXpakInfo).m_InvokeFctPtr;
-  (this->debugDumpXpakInfo).m_ManagerFctPtr = (param_1->debugDumpXpakInfo).m_ManagerFctPtr;
+  (this->debugDumpXpakInfo).m_InvokeFctPtr = (__that->debugDumpXpakInfo).m_InvokeFctPtr;
+  (this->debugDumpXpakInfo).m_ManagerFctPtr = (__that->debugDumpXpakInfo).m_ManagerFctPtr;
   (this->debugValidateWriteAccess).m_InvokeFctPtr =
        stdext::inplace_function<void___cdecl(int),32,16>::DefaultFunction;
   p_Var1 = (this->debugValidateWriteAccess).m_ManagerFctPtr;
@@ -1404,15 +1408,15 @@ StreamDecompressCmd::operator=(StreamDecompressCmd *this,StreamDecompressCmd *pa
   }
   (this->debugValidateWriteAccess).m_ManagerFctPtr =
        (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  p_Var1 = (param_1->debugValidateWriteAccess).m_ManagerFctPtr;
+  p_Var1 = (__that->debugValidateWriteAccess).m_ManagerFctPtr;
   if (p_Var1 != (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*p_Var1)(&(this->debugValidateWriteAccess).m_Data,&(param_1->debugValidateWriteAccess).m_Data,
+    (*p_Var1)(&(this->debugValidateWriteAccess).m_Data,&(__that->debugValidateWriteAccess).m_Data,
               Copy);
   }
   (this->debugValidateWriteAccess).m_InvokeFctPtr =
-       (param_1->debugValidateWriteAccess).m_InvokeFctPtr;
+       (__that->debugValidateWriteAccess).m_InvokeFctPtr;
   (this->debugValidateWriteAccess).m_ManagerFctPtr =
-       (param_1->debugValidateWriteAccess).m_ManagerFctPtr;
+       (__that->debugValidateWriteAccess).m_ManagerFctPtr;
   return this;
 }
 

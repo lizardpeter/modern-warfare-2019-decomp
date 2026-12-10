@@ -68,7 +68,7 @@ void __thiscall AIScriptedInterface::Behave_CheckLockGoal(AIScriptedInterface *t
   paVar4 = this->m_pAI;
   if ((((paVar4->useEnemyGoal == false) &&
        ((paVar4->eAnimMode - AI_ANIM_MOVE_CODE & 0xfffffffd) != 0)) &&
-      (paVar4->mayMoveTime + 1000 <= level.time)) && (bVar3 = KeepClaimedNode(this), !bVar3)) {
+      (paVar4->mayMoveTime + 1000 <= ::level.time)) && (bVar3 = KeepClaimedNode(this), !bVar3)) {
     paVar4 = this->m_pAI;
     fVar7 = (paVar4->codeGoal).radius - 30.0;
     if (0.0 < fVar7) {
@@ -124,17 +124,17 @@ void __thiscall AIScriptedInterface::Behave_UpdateCombat(AIScriptedInterface *th
 
 {
   bool bVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *node;
   
   CheckCollisions(this);
   (**(code **)(this->_padding_ + 0x278))(this);
   this->m_pAI->bUseGoalWeight = false;
   if ((((this->m_pAI->fixedNode == false) &&
-       (ppVar2 = GetNodeToUseForAnimscript(this), ppVar2 != (pathnode_t *)0x0)) &&
+       (node = GetNodeToUseForAnimscript(this), node != (pathnode_t *)0x0)) &&
       (bVar1 = UsingCoverNodes(this), bVar1)) &&
      (((bVar1 = ShouldKeepClaimedNode(this), bVar1 &&
        (bVar1 = AICommonInterface::HasSecondaryTargets((AICommonInterface *)this), bVar1)) &&
-      (bVar1 = Cover_IsNodeSafeFromAnyEnemy(this,ppVar2), !bVar1)))) {
+      (bVar1 = Cover_IsNodeSafeFromAnyEnemy(this,node), !bVar1)))) {
     NodeClaimRevoked(this,3000);
   }
   return;
@@ -181,12 +181,12 @@ void __thiscall AIScriptedInterface::Behave_Stop(AIScriptedInterface *this)
   float fVar1;
   longlong lVar2;
   bool bVar3;
-  pathnode_t *ppVar4;
-  sentient_s *psVar5;
-  ai_scripted_t *paVar6;
+  pathnode_t *node;
+  sentient_s *psVar4;
+  ai_scripted_t *paVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -198,11 +198,11 @@ void __thiscall AIScriptedInterface::Behave_Stop(AIScriptedInterface *this)
     (**(code **)(this->_padding_ + 0x278))(this);
     this->m_pAI->bUseGoalWeight = false;
     if ((((this->m_pAI->fixedNode == false) &&
-         (ppVar4 = GetNodeToUseForAnimscript(this), ppVar4 != (pathnode_t *)0x0)) &&
+         (node = GetNodeToUseForAnimscript(this), node != (pathnode_t *)0x0)) &&
         (bVar3 = UsingCoverNodes(this), bVar3)) &&
        (((bVar3 = ShouldKeepClaimedNode(this), bVar3 &&
          (bVar3 = AICommonInterface::HasSecondaryTargets((AICommonInterface *)this), bVar3)) &&
-        (bVar3 = Cover_IsNodeSafeFromAnyEnemy(this,ppVar4), !bVar3)))) {
+        (bVar3 = Cover_IsNodeSafeFromAnyEnemy(this,node), !bVar3)))) {
       NodeClaimRevoked(this,3000);
     }
     bVar3 = AICommonInterface::HasPath((AICommonInterface *)this);
@@ -215,41 +215,42 @@ void __thiscall AIScriptedInterface::Behave_Stop(AIScriptedInterface *this)
     if (!bVar3) {
       (**(code **)(this->_padding_ + 0xb0))(this);
     }
-    psVar5 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+    psVar4 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
     bVar3 = IsAtGoal(this);
-    if ((bVar3) && (psVar5 != (sentient_s *)0x0)) {
+    if ((bVar3) && (psVar4 != (sentient_s *)0x0)) {
       bVar3 = IsAtGoal(this);
       if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_behave.cpp",0x26,
                            ASSERT_TYPE_ASSERT,"(IsAtGoal())","%s");
       }
-      paVar6 = this->m_pAI;
-      if ((((paVar6->useEnemyGoal == false) &&
-           ((paVar6->eAnimMode - AI_ANIM_MOVE_CODE & 0xfffffffd) != 0)) &&
-          (paVar6->mayMoveTime + 1000 <= level.time)) && (bVar3 = KeepClaimedNode(this), !bVar3)) {
-        paVar6 = this->m_pAI;
-        fVar9 = (paVar6->codeGoal).radius - 30.0;
-        if (0.0 < fVar9) {
+      paVar5 = this->m_pAI;
+      if ((((paVar5->useEnemyGoal == false) &&
+           ((paVar5->eAnimMode - AI_ANIM_MOVE_CODE & 0xfffffffd) != 0)) &&
+          (paVar5->mayMoveTime + 1000 <= ::level.time)) && (bVar3 = KeepClaimedNode(this), !bVar3))
+      {
+        paVar5 = this->m_pAI;
+        fVar8 = (paVar5->codeGoal).radius - 30.0;
+        if (0.0 < fVar8) {
           bVar3 = AICommonInterface::Use3DPathing((AICommonInterface *)this);
-          paVar6 = this->m_pAI;
-          lVar2 = paVar6->_padding_;
-          fVar1 = (paVar6->codeGoal).pos.v[0];
-          fVar7 = (paVar6->codeGoal).pos.v[1] - *(float *)(lVar2 + 0x134);
+          paVar5 = this->m_pAI;
+          lVar2 = paVar5->_padding_;
+          fVar1 = (paVar5->codeGoal).pos.v[0];
+          fVar6 = (paVar5->codeGoal).pos.v[1] - *(float *)(lVar2 + 0x134);
           if (bVar3) {
             fVar1 = fVar1 - *(float *)(lVar2 + 0x130);
-            fVar8 = (paVar6->codeGoal).pos.v[2] - *(float *)(lVar2 + 0x138);
-            fVar7 = fVar7 * fVar7 + fVar1 * fVar1;
+            fVar7 = (paVar5->codeGoal).pos.v[2] - *(float *)(lVar2 + 0x138);
+            fVar6 = fVar6 * fVar6 + fVar1 * fVar1;
           }
           else {
-            fVar8 = fVar1 - *(float *)(lVar2 + 0x130);
-            fVar7 = fVar7 * fVar7;
+            fVar7 = fVar1 - *(float *)(lVar2 + 0x130);
+            fVar6 = fVar6 * fVar6;
           }
-          if (fVar7 + fVar8 * fVar8 < fVar9 * fVar9) {
+          if (fVar6 + fVar7 * fVar7 < fVar8 * fVar8) {
             return;
           }
         }
-        paVar6->moveMode = '\0';
+        paVar5->moveMode = '\0';
       }
     }
     return;
@@ -282,7 +283,7 @@ void __thiscall AIScriptedInterface::Behave_Stop(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Behave_Start(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::Behave_Start(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -317,7 +318,7 @@ bool __thiscall AIScriptedInterface::Behave_Start(AIScriptedInterface *this,ai_s
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Behave_Finish(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::Behave_Finish(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) = 0;
@@ -347,7 +348,7 @@ void __thiscall AIScriptedInterface::Behave_Finish(AIScriptedInterface *this,ai_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Behave_Suspend(AIScriptedInterface *this,ai_state_t param_1)
+void __thiscall AIScriptedInterface::Behave_Suspend(AIScriptedInterface *this,ai_state_t eNextState)
 
 {
   *(undefined1 *)((longlong)&this->m_pAI->_padding_ + 2) = 0;
@@ -377,23 +378,23 @@ void __thiscall AIScriptedInterface::Behave_Suspend(AIScriptedInterface *this,ai
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::Behave_Resume(AIScriptedInterface *this,ai_state_t param_1)
+bool __thiscall AIScriptedInterface::Behave_Resume(AIScriptedInterface *this,ai_state_t ePrevState)
 
 {
   bool bVar1;
-  sentient_s *psVar2;
+  sentient_s *pGoalEnt;
   
   KillAnimScript(this);
   if (this->m_pAI->eSubState[this->m_pAI->stateLevel] == STATE_EXPOSED_REACQUIRE_MOVE) {
-    psVar2 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-    if (psVar2 != (sentient_s *)0x0) {
+    pGoalEnt = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+    if (pGoalEnt != (sentient_s *)0x0) {
       bVar1 = AICommonInterface::PointAtGoal
-                        ((AICommonInterface *)this,&(psVar2->ent->r).currentOrigin,
+                        ((AICommonInterface *)this,&(pGoalEnt->ent->r).currentOrigin,
                          &this->m_pAI->codeGoal);
       if (!bVar1) {
         return false;
       }
-      FindPathToSentient(this,psVar2,0);
+      FindPathToSentient(this,pGoalEnt,0);
     }
   }
   return true;
@@ -589,7 +590,7 @@ AIScriptedInterface::Exposed_CheckStopMovingAndStartCombat(AIScriptedInterface *
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::Behave_FindReacquireDirectPath(AIScriptedInterface *this,int param_1)
+AIScriptedInterface::Behave_FindReacquireDirectPath(AIScriptedInterface *this,int ignoreSuppression)
 
 {
   longlong *plVar1;
@@ -615,7 +616,7 @@ AIScriptedInterface::Behave_FindReacquireDirectPath(AIScriptedInterface *this,in
     }
     else {
       bVar2 = AICommonInterface::HasPath((AICommonInterface *)this);
-      if ((bVar2) || (this->m_pAI->pathWaitTime <= level.time)) {
+      if ((bVar2) || (this->m_pAI->pathWaitTime <= ::level.time)) {
         pgVar3 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
         Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,pgVar3,&local_28);
         if ((this->m_pAI->combat).bAggressiveMode != false) {
@@ -720,8 +721,7 @@ bool __thiscall AIScriptedInterface::Behave_StartReacquireMove(AIScriptedInterfa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall
-AIScriptedInterface::Behave_ReacquireStepMove(AIScriptedInterface *this,float param_1)
+bool __thiscall AIScriptedInterface::Behave_ReacquireStepMove(AIScriptedInterface *this,float fDist)
 
 {
   undefined4 uVar1;
@@ -729,23 +729,23 @@ AIScriptedInterface::Behave_ReacquireStepMove(AIScriptedInterface *this,float pa
   undefined1 auVar3 [16];
   dvar_t *pdVar4;
   bool bVar5;
-  sentient_s *psVar6;
+  sentient_s *pSelf;
   AINavigator2D *this_00;
-  tacpoint_t *ptVar7;
-  AreaHandle *pAVar8;
-  vec3_t *pvVar9;
-  float fVar10;
+  tacpoint_t *pTargetPoint;
+  AreaHandle *hArea;
+  vec3_t *point;
+  float maxRadius;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar11 [64];
+  undefined1 auVar6 [64];
   undefined1 auStackY_a8 [32];
   vec3_t local_50;
   vec3_t local_40;
   ulonglong local_30;
   
-  auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_1;
+  auVar6._4_60_ = in_register_00001244;
+  auVar6._0_4_ = fDist;
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  auVar11 = ZEXT1664(auVar11._0_16_);
+  auVar6 = ZEXT1664(auVar6._0_16_);
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_behave.cpp",0x178,
@@ -756,8 +756,8 @@ AIScriptedInterface::Behave_ReacquireStepMove(AIScriptedInterface *this,float pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_behave.cpp",0x179,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  psVar6 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar6 != (sentient_s *)0x0) {
+  pSelf = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (pSelf != (sentient_s *)0x0) {
     lVar2 = this->m_pAI->_padding_;
     local_50.v[0] = *(float *)(lVar2 + 0x130);
     local_50.v[1] = *(float *)(lVar2 + 0x134);
@@ -768,16 +768,16 @@ AIScriptedInterface::Behave_ReacquireStepMove(AIScriptedInterface *this,float pa
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_behave.cpp",0x181,
                          ASSERT_TYPE_ASSERT,"(pNav2D)","%s");
     }
-    auVar3 = vcmpss_avx(auVar11._0_16_,ZEXT416(0x42400000),1);
-    auVar3 = vblendvps_avx(auVar11._0_16_,SUB6416(ZEXT464(0x42440000),0),auVar3);
-    fVar10 = auVar3._0_4_;
-    ptVar7 = Sentient_NearestTacPoint(psVar6);
-    if (ptVar7 != (tacpoint_t *)0x0) {
+    auVar3 = vcmpss_avx(auVar6._0_16_,ZEXT416(0x42400000),1);
+    auVar3 = vblendvps_avx(auVar6._0_16_,SUB6416(ZEXT464(0x42440000),0),auVar3);
+    maxRadius = auVar3._0_4_;
+    pTargetPoint = Sentient_NearestTacPoint(pSelf);
+    if (pTargetPoint != (tacpoint_t *)0x0) {
       uVar1 = *(undefined4 *)(this->m_pAI->_padding_ + 0x10);
-      pAVar8 = AINavigator2D::GetCurArea(this_00);
-      pvVar9 = &TacGraph_FindClosestPointWithVisWithinRadiusWithNavLos
-                          (&local_50,48.0,fVar10,&local_50,ptVar7,&local_50,pAVar8,true,
-                           (team_t)uVar1)->m_Pos;
+      hArea = AINavigator2D::GetCurArea(this_00);
+      point = &TacGraph_FindClosestPointWithVisWithinRadiusWithNavLos
+                         (&local_50,48.0,maxRadius,&local_50,pTargetPoint,&local_50,hArea,true,
+                          (team_t)uVar1)->m_Pos;
       pdVar4 = DVARBOOL_ai_debugReacquire;
       if (DVARBOOL_ai_debugReacquire == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -787,19 +787,19 @@ AIScriptedInterface::Behave_ReacquireStepMove(AIScriptedInterface *this,float pa
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugReacquire);
       if ((pdVar4->current).enabled != false) {
-        G_DebugCircle(&local_50,fVar10,&colorLtGreen,0,1,0x3c);
-        if (pvVar9 == (vec3_t *)0x0) {
+        G_DebugCircle(&local_50,maxRadius,&colorLtGreen,0,1,0x3c);
+        if (point == (vec3_t *)0x0) {
           return false;
         }
-        G_DebugStarWithSize(pvVar9,&colorLtOrange,4.0);
+        G_DebugStarWithSize(point,&colorLtOrange,4.0);
       }
-      if ((pvVar9 != (vec3_t *)0x0) &&
+      if ((point != (vec3_t *)0x0) &&
          (bVar5 = AICommonInterface::PointAtGoal
-                            ((AICommonInterface *)this,pvVar9,&this->m_pAI->codeGoal), bVar5)) {
-        TacGraph_GetApproxGroundPosForPoint((tacpoint_t *)&pvVar9->_s_1,&local_40);
+                            ((AICommonInterface *)this,point,&this->m_pAI->codeGoal), bVar5)) {
+        TacGraph_GetApproxGroundPosForPoint((tacpoint_t *)&point->_s_1,&local_40);
         SetBTGoalPos(this,AI_BT_GOAL_PRIORITY_URGENT,&local_40);
         SetBTGoalRadius(this,AI_BT_GOAL_PRIORITY_URGENT,16.0);
-        SetReacquire(this,AI_REACQUIRE_ENABLED_STEP,(psVar6->ent->s).number);
+        SetReacquire(this,AI_REACQUIRE_ENABLED_STEP,(pSelf->ent->s).number);
         return true;
       }
     }
@@ -859,12 +859,12 @@ void __thiscall AIScriptedInterface::DecideReacquireDoneBehavior(AIScriptedInter
   gentity_s *pgVar10;
   tacpoint_t *ptVar11;
   ai_scripted_t *paVar12;
-  vec3_t *pvVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
-  undefined1 auVar18 [64];
+  vec3_t *goalPos;
+  undefined1 auVar13 [16];
+  float fVar14;
+  undefined1 auVar15 [64];
+  float fVar16;
+  undefined1 auVar17 [64];
   undefined1 auStackY_118 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -885,7 +885,7 @@ void __thiscall AIScriptedInterface::DecideReacquireDoneBehavior(AIScriptedInter
   if (!bVar6) {
     return;
   }
-  if (level.time < this->m_pAI->iTeamMoveWaitTime) {
+  if (::level.time < this->m_pAI->iTeamMoveWaitTime) {
     return;
   }
   bVar6 = IsDoingAmbush(this);
@@ -918,10 +918,10 @@ void __thiscall AIScriptedInterface::DecideReacquireDoneBehavior(AIScriptedInter
   ptVar11 = Sentient_NearestTacPoint(pgVar10->sentient);
   if (ptVar11 != (tacpoint_t *)0x0) {
     bVar6 = AICommonInterface::HasPath((AICommonInterface *)this);
-    auVar18 = ZEXT464(0x42700000);
+    auVar17 = ZEXT464(0x42700000);
     if ((bVar6) &&
        (plVar2 = (longlong *)this->m_pAI->_padding_,
-       cVar7 = (**(code **)(*plVar2 + 0xd8))(plVar2,auVar18._0_8_), cVar7 != '\0')) {
+       cVar7 = (**(code **)(*plVar2 + 0xd8))(plVar2,auVar17._0_8_), cVar7 != '\0')) {
       plVar2 = (longlong *)this->m_pAI->_padding_;
       (**(code **)(*plVar2 + 0x38))(plVar2,&local_88);
       plVar2 = (longlong *)this->m_pAI->_padding_;
@@ -930,18 +930,18 @@ void __thiscall AIScriptedInterface::DecideReacquireDoneBehavior(AIScriptedInter
                                          (local_88 - local_98.v[0]) * (local_88 - local_98.v[0]) +
                                         (local_80 - local_98.v[2]) * (local_80 - local_98.v[2]))),
                           ZEXT416(0x44a20000),1);
-      auVar4 = vblendvps_avx(auVar18._0_16_,SUB6416(ZEXT464(0x43160000),0),auVar4);
-      auVar16 = ZEXT1664(auVar4);
+      auVar4 = vblendvps_avx(auVar17._0_16_,SUB6416(ZEXT464(0x43160000),0),auVar4);
+      auVar15 = ZEXT1664(auVar4);
       bfx::AreaHandle::AreaHandle(&local_64);
       bfx::LinkHandle::LinkHandle(&local_54);
       plVar2 = (longlong *)this->m_pAI->_padding_;
-      (**(code **)(*plVar2 + 0x1a0))(plVar2,auVar16._0_8_,1,&local_78);
+      (**(code **)(*plVar2 + 0x1a0))(plVar2,auVar15._0_8_,1,&local_78);
       local_b8.v[0] = local_78;
       local_b8.v[1] = local_74;
       local_b8.v[2] = local_70;
       plVar2 = (longlong *)this->m_pAI->_padding_;
-      (**(code **)(*plVar2 + 0x1a0))(plVar2,auVar16._0_4_ + 36.0,1,&local_78);
-      if (local_68 - auVar16._0_4_ <= 24.0) {
+      (**(code **)(*plVar2 + 0x1a0))(plVar2,auVar15._0_4_ + 36.0,1,&local_78);
+      if (local_68 - auVar15._0_4_ <= 24.0) {
         lVar3 = this->m_pAI->_padding_;
         local_78 = local_b8.v[0] - *(float *)(lVar3 + 0x130);
         local_74 = local_b8.v[1] - *(float *)(lVar3 + 0x134);
@@ -952,45 +952,45 @@ void __thiscall AIScriptedInterface::DecideReacquireDoneBehavior(AIScriptedInter
         local_74 = local_74 - local_b8.v[1];
         local_70 = local_70 - local_b8.v[2];
       }
-      auVar14 = ZEXT416((uint)SQRT(local_74 * local_74 + local_78 * local_78 + local_70 * local_70))
+      auVar13 = ZEXT416((uint)SQRT(local_74 * local_74 + local_78 * local_78 + local_70 * local_70))
       ;
-      auVar4 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-      fVar15 = 1.0 / auVar4._0_4_;
-      local_a8.v[0] = local_78 * fVar15;
-      local_a8.v[1] = local_74 * fVar15;
-      local_a8.v[2] = local_70 * fVar15;
+      auVar4 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+      auVar4 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar4);
+      fVar14 = 1.0 / auVar4._0_4_;
+      local_a8.v[0] = local_78 * fVar14;
+      local_a8.v[1] = local_74 * fVar14;
+      local_a8.v[2] = local_70 * fVar14;
       bfx::LinkHandle::~LinkHandle(&local_54);
       bfx::AreaHandle::~AreaHandle(&local_64);
-      fVar17 = auVar18._0_4_;
+      fVar16 = auVar17._0_4_;
     }
     else {
-      fVar17 = auVar18._0_4_;
+      fVar16 = auVar17._0_4_;
       paVar12 = this->m_pAI;
-      fVar15 = (paVar12->Physics).vVelocity.v[1];
+      fVar14 = (paVar12->Physics).vVelocity.v[1];
       fVar5 = (paVar12->Physics).vVelocity.v[0];
       fVar1 = (paVar12->Physics).vVelocity.v[2];
-      fVar15 = fVar5 * fVar5 + fVar15 * fVar15 + fVar1 * fVar1;
-      if (fVar15 <= 1.0) {
+      fVar14 = fVar5 * fVar5 + fVar14 * fVar14 + fVar1 * fVar1;
+      if (fVar14 <= 1.0) {
         AngleVectors((vec3_t *)(paVar12->_padding_ + 0x13c),&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
-        fVar17 = auVar18._0_4_;
+        fVar16 = auVar17._0_4_;
         paVar12 = this->m_pAI;
       }
       else {
-        auVar14 = ZEXT416((uint)SQRT(fVar15));
-        auVar4 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
-        auVar4 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-        fVar15 = 1.0 / auVar4._0_4_;
-        local_a8.v[0] = fVar15 * fVar5;
-        local_a8.v[1] = fVar15 * (paVar12->Physics).vVelocity.v[1];
-        local_a8.v[2] = fVar15 * (paVar12->Physics).vVelocity.v[2];
+        auVar13 = ZEXT416((uint)SQRT(fVar14));
+        auVar4 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+        auVar4 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar4);
+        fVar14 = 1.0 / auVar4._0_4_;
+        local_a8.v[0] = fVar14 * fVar5;
+        local_a8.v[1] = fVar14 * (paVar12->Physics).vVelocity.v[1];
+        local_a8.v[2] = fVar14 * (paVar12->Physics).vVelocity.v[2];
       }
       lVar3 = paVar12->_padding_;
       local_b8.v[0] = local_a8.v[0] * 36.0 + *(float *)(lVar3 + 0x130);
       local_b8.v[1] = local_a8.v[1] * 36.0 + *(float *)(lVar3 + 0x134);
       local_b8.v[2] = local_a8.v[2] * 36.0 + *(float *)(lVar3 + 0x138);
     }
-    local_b8.v[2] = local_b8.v[2] + fVar17;
+    local_b8.v[2] = local_b8.v[2] + fVar16;
     Sys_ProfBeginNamedEvent(0xffffffff,"ReacquireDoneTac");
     ptVar11 = TacGraph_FindClosestPointWithVisNearConeWithinRadius
                         (&local_b8,256.0,&local_b8,ptVar11,&local_a8,0.2588,0.3,true,
@@ -1005,23 +1005,23 @@ void __thiscall AIScriptedInterface::DecideReacquireDoneBehavior(AIScriptedInter
         return;
       }
       AICommonInterface::GetPathFinalGoal((AICommonInterface *)this,&local_98);
-      pvVar13 = &(pgVar10->r).currentOrigin;
-      fVar15 = (pgVar10->r).currentOrigin.v[1] - local_98.v[1];
+      goalPos = &(pgVar10->r).currentOrigin;
+      fVar14 = (pgVar10->r).currentOrigin.v[1] - local_98.v[1];
       fVar5 = (pgVar10->r).currentOrigin.v[2] - local_98.v[2];
-      fVar15 = fVar15 * fVar15 + (pvVar13->v[0] - local_98.v[0]) * (pvVar13->v[0] - local_98.v[0]) +
+      fVar14 = fVar14 * fVar14 + (goalPos->v[0] - local_98.v[0]) * (goalPos->v[0] - local_98.v[0]) +
                fVar5 * fVar5;
-      if (fVar15 <= 4096.0) {
+      if (fVar14 <= 4096.0) {
         return;
       }
-      if (147456.0 <= fVar15) {
+      if (147456.0 <= fVar14) {
         return;
       }
     }
     else {
       TacGraph_GetApproxGroundPosForPoint(ptVar11,&local_98);
-      pvVar13 = &local_98;
+      goalPos = &local_98;
     }
-    SetBTGoalPos(this,AI_BT_GOAL_PRIORITY_URGENT,pvVar13);
+    SetBTGoalPos(this,AI_BT_GOAL_PRIORITY_URGENT,goalPos);
     SetBTGoalRadius(this,AI_BT_GOAL_PRIORITY_URGENT,30.0);
     (**(code **)(this->_padding_ + 0x1b0))(this);
     return;
@@ -1162,7 +1162,7 @@ LAB_140aa44c0:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::Behave_Touch(AIScriptedInterface *this,gentity_s *param_1)
+void __thiscall AIScriptedInterface::Behave_Touch(AIScriptedInterface *this,gentity_s *pOther)
 
 {
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -1175,13 +1175,13 @@ void __thiscall AIScriptedInterface::Behave_Touch(AIScriptedInterface *this,gent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_behave.cpp",0x33a,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (pOther == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_behave.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"(pOther)","%s");
   }
-  if (param_1->sentient != (sentient_s *)0x0) {
-    (**(code **)(this->_padding_ + 0xd0))(this,param_1->sentient,0x17);
+  if (pOther->sentient != (sentient_s *)0x0) {
+    (**(code **)(this->_padding_ + 0xd0))(this,pOther->sentient,0x17);
   }
   return;
 }

@@ -2,12 +2,12 @@
 
 // 1437C9E20  deflateInit_  (zlib/deflate.c:209)
 
-int __cdecl deflateInit_(z_stream_s *param_1,int param_2,char *param_3,int param_4)
+int __cdecl deflateInit_(z_stream_s *strm,int level,char *version,int stream_size)
 
 {
   int iVar1;
   
-  iVar1 = deflateInit2_(param_1,param_2,8,0xf,8,0,param_3,param_4);
+  iVar1 = deflateInit2_(strm,level,8,0xf,8,0,version,stream_size);
   return iVar1;
 }
 
@@ -15,8 +15,8 @@ int __cdecl deflateInit_(z_stream_s *param_1,int param_2,char *param_3,int param
 // 1437C9960  deflateInit2_  (zlib/deflate.c:225)
 
 int __cdecl
-deflateInit2_(z_stream_s *param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-             char *param_7,int param_8)
+deflateInit2_(z_stream_s *strm,int level,int method,int windowBits,int memLevel,int strategy,
+             char *version,int stream_size)
 
 {
   int iVar1;
@@ -28,81 +28,81 @@ deflateInit2_(z_stream_s *param_1,int param_2,int param_3,int param_4,int param_
   uint uVar7;
   
   iVar1 = 1;
-  if (((param_7 == (char *)0x0) || (*param_7 != '1')) || (param_8 != 0x58)) {
+  if (((version == (char *)0x0) || (*version != '1')) || (stream_size != 0x58)) {
     return -6;
   }
-  if (param_1 != (z_stream_s *)0x0) {
-    param_1->msg = (char *)0x0;
-    if (param_1->zalloc == (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0) {
-      param_1->opaque = (void *)0x0;
-      param_1->zalloc = zcalloc;
+  if (strm != (z_stream_s *)0x0) {
+    strm->msg = (char *)0x0;
+    if (strm->zalloc == (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0) {
+      strm->opaque = (void *)0x0;
+      strm->zalloc = zcalloc;
     }
-    if (param_1->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
-      param_1->zfree = zcfree;
+    if (strm->zfree == (_func___cdecl_void_void_ptr_void_ptr *)0x0) {
+      strm->zfree = zcfree;
     }
     uVar6 = 6;
-    if (param_2 != -1) {
-      uVar6 = param_2;
+    if (level != -1) {
+      uVar6 = level;
     }
-    if (param_4 < 0) {
-      param_4 = -param_4;
+    if (windowBits < 0) {
+      windowBits = -windowBits;
       iVar1 = 0;
     }
-    else if (0xf < param_4) {
+    else if (0xf < windowBits) {
       iVar1 = 2;
-      param_4 = param_4 + -0x10;
+      windowBits = windowBits + -0x10;
     }
-    if (((param_5 - 1U < 9) && (param_3 == 8)) &&
-       ((param_4 - 8U < 8 && ((uVar6 < 10 && ((uint)param_6 < 5)))))) {
-      if (param_4 == 8) {
-        param_4 = 9;
+    if (((memLevel - 1U < 9) && (method == 8)) &&
+       ((windowBits - 8U < 8 && ((uVar6 < 10 && ((uint)strategy < 5)))))) {
+      if (windowBits == 8) {
+        windowBits = 9;
       }
-      piVar4 = (*param_1->zalloc)(param_1->opaque,1,0x1720);
+      piVar4 = (*strm->zalloc)(strm->opaque,1,0x1720);
       if (piVar4 != (internal_state *)0x0) {
-        param_1->state = piVar4;
-        piVar4[0x12].dummy = param_4;
-        *(z_stream_s **)piVar4 = param_1;
+        strm->state = piVar4;
+        piVar4[0x12].dummy = windowBits;
+        *(z_stream_s **)piVar4 = strm;
         piVar4[0xb].dummy = iVar1;
         *(undefined8 *)(piVar4 + 0xc) = 0;
-        uVar7 = 1 << ((byte)param_4 & 0x1f);
+        uVar7 = 1 << ((byte)windowBits & 0x1f);
         piVar4[0x11].dummy = uVar7;
-        piVar4[0x1e].dummy = param_5 + 7;
+        piVar4[0x1e].dummy = memLevel + 7;
         piVar4[0x13].dummy = uVar7 - 1;
-        iVar1 = 1 << ((byte)(param_5 + 7) & 0x1f);
+        iVar1 = 1 << ((byte)(memLevel + 7) & 0x1f);
         piVar4[0x1d].dummy = iVar1;
         piVar4[0x1f].dummy = iVar1 + -1;
-        piVar4[0x20].dummy = (param_5 + 9U) / 3;
-        pvVar5 = (*param_1->zalloc)(param_1->opaque,uVar7,2);
+        piVar4[0x20].dummy = (memLevel + 9U) / 3;
+        pvVar5 = (*strm->zalloc)(strm->opaque,uVar7,2);
         uVar7 = piVar4[0x11].dummy;
         *(void **)(piVar4 + 0x14) = pvVar5;
-        pvVar5 = (*param_1->zalloc)(param_1->opaque,uVar7,2);
+        pvVar5 = (*strm->zalloc)(strm->opaque,uVar7,2);
         uVar7 = piVar4[0x1d].dummy;
         *(void **)(piVar4 + 0x18) = pvVar5;
-        pvVar5 = (*param_1->zalloc)(param_1->opaque,uVar7,2);
+        pvVar5 = (*strm->zalloc)(strm->opaque,uVar7,2);
         *(void **)(piVar4 + 0x1a) = pvVar5;
-        uVar7 = 1 << ((char)param_5 + 6U & 0x1f);
+        uVar7 = 1 << ((char)memLevel + 6U & 0x1f);
         piVar4[0x5bc].dummy = uVar7;
         piVar4[0x5c6].dummy = 0;
-        pvVar5 = (*param_1->zalloc)(param_1->opaque,uVar7,4);
+        pvVar5 = (*strm->zalloc)(strm->opaque,uVar7,4);
         uVar7 = piVar4[0x5bc].dummy;
         *(void **)(piVar4 + 4) = pvVar5;
         piVar4[6].dummy = uVar7 * 4;
         if ((((*(longlong *)(piVar4 + 0x14) != 0) && (*(longlong *)(piVar4 + 0x18) != 0)) &&
             (*(longlong *)(piVar4 + 0x1a) != 0)) && (pvVar5 != (void *)0x0)) {
           piVar4[0x2b].dummy = uVar6;
-          piVar4[0x2c].dummy = param_6;
+          piVar4[0x2c].dummy = strategy;
           *(undefined1 *)&piVar4[0xf].dummy = 8;
           *(ulonglong *)(piVar4 + 0x5be) =
                (longlong)pvVar5 + ((ulonglong)uVar7 & 0xfffffffffffffffe);
           *(void **)(piVar4 + 0x5ba) = (void *)((longlong)pvVar5 + (ulonglong)uVar7 * 3);
-          piVar4 = param_1->state;
+          piVar4 = strm->state;
           if (((piVar4 != (internal_state *)0x0) &&
-              (param_1->zalloc != (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0)) &&
-             (param_1->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
-            param_1->total_out = 0;
-            param_1->total_in = 0;
-            param_1->msg = (char *)0x0;
-            param_1->data_type = 2;
+              (strm->zalloc != (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0)) &&
+             (strm->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
+            strm->total_out = 0;
+            strm->total_in = 0;
+            strm->msg = (char *)0x0;
+            strm->data_type = 2;
             iVar1 = piVar4[0xb].dummy;
             *(undefined8 *)(piVar4 + 8) = *(undefined8 *)(piVar4 + 4);
             piVar4[10].dummy = 0;
@@ -121,10 +121,10 @@ deflateInit2_(z_stream_s *param_1,int param_2,int param_3,int param_4,int param_
             else {
               uVar3 = adler32(0,(uchar *)0x0,0);
             }
-            param_1->adler = uVar3;
+            strm->adler = uVar3;
             piVar4[0x10].dummy = 0;
             _tr_init(piVar4);
-            piVar4 = param_1->state;
+            piVar4 = strm->state;
             piVar4[0x16].dummy = piVar4[0x11].dummy * 2;
             *(undefined2 *)(*(longlong *)(piVar4 + 0x1a) + (ulonglong)(piVar4[0x1d].dummy - 1) * 2)
                  = 0;
@@ -146,8 +146,8 @@ deflateInit2_(z_stream_s *param_1,int param_2,int param_3,int param_4,int param_
           return -2;
         }
         piVar4[2].dummy = 0x29a;
-        param_1->msg = "insufficient memory";
-        deflateEnd(param_1);
+        strm->msg = "insufficient memory";
+        deflateEnd(strm);
       }
       return -4;
     }
@@ -158,84 +158,83 @@ deflateInit2_(z_stream_s *param_1,int param_2,int param_3,int param_4,int param_
 
 // 1437CA3B0  deflateSetDictionary  (zlib/deflate.c:326)
 
-int __cdecl deflateSetDictionary(z_stream_s *param_1,uchar *param_2,uint param_3)
+int __cdecl deflateSetDictionary(z_stream_s *strm,uchar *dictionary,uint dictLength)
 
 {
   int iVar1;
-  internal_state *piVar2;
-  uchar *puVar3;
+  internal_state *s;
+  uchar *puVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  ulong uVar6;
-  uint uVar7;
-  int iVar8;
+  ulong uVar5;
+  uint uVar6;
+  int iVar7;
+  uint uVar8;
   uint uVar9;
   uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  ulonglong uVar11;
   
-  if (((((param_1 != (z_stream_s *)0x0) &&
-        (piVar2 = param_1->state, piVar2 != (internal_state *)0x0)) && (param_2 != (uchar *)0x0)) &&
-      ((iVar1 = piVar2[0xb].dummy, iVar1 != 2 && ((iVar1 != 1 || (piVar2[2].dummy == 0x2a)))))) &&
-     (piVar2[0x27].dummy == 0)) {
+  if (((((strm != (z_stream_s *)0x0) && (s = strm->state, s != (internal_state *)0x0)) &&
+       (dictionary != (uchar *)0x0)) &&
+      ((iVar1 = s[0xb].dummy, iVar1 != 2 && ((iVar1 != 1 || (s[2].dummy == 0x2a)))))) &&
+     (s[0x27].dummy == 0)) {
     if (iVar1 == 1) {
-      uVar6 = adler32(param_1->adler,param_2,param_3);
-      param_1->adler = uVar6;
+      uVar5 = adler32(strm->adler,dictionary,dictLength);
+      strm->adler = uVar5;
     }
-    uVar7 = piVar2[0x11].dummy;
-    piVar2[0xb].dummy = 0;
-    if (uVar7 <= param_3) {
+    uVar6 = s[0x11].dummy;
+    s[0xb].dummy = 0;
+    if (uVar6 <= dictLength) {
       if (iVar1 == 0) {
-        *(undefined2 *)(*(longlong *)(piVar2 + 0x1a) + (ulonglong)(piVar2[0x1d].dummy - 1) * 2) = 0;
-        memset(*(void **)(piVar2 + 0x1a),0,(ulonglong)(piVar2[0x1d].dummy - 1) * 2);
-        uVar7 = piVar2[0x11].dummy;
-        piVar2[0x25].dummy = 0;
-        piVar2[0x21].dummy = 0;
-        piVar2[0x5c3].dummy = 0;
+        *(undefined2 *)(*(longlong *)(s + 0x1a) + (ulonglong)(s[0x1d].dummy - 1) * 2) = 0;
+        memset(*(void **)(s + 0x1a),0,(ulonglong)(s[0x1d].dummy - 1) * 2);
+        uVar6 = s[0x11].dummy;
+        s[0x25].dummy = 0;
+        s[0x21].dummy = 0;
+        s[0x5c3].dummy = 0;
       }
-      param_2 = param_2 + (param_3 - uVar7);
-      param_3 = uVar7;
+      dictionary = dictionary + (dictLength - uVar6);
+      dictLength = uVar6;
     }
-    uVar7 = param_1->avail_in;
-    puVar3 = param_1->next_in;
-    param_1->avail_in = param_3;
-    param_1->next_in = param_2;
-    fill_window(piVar2);
-    uVar11 = piVar2[0x27].dummy;
-    while (2 < uVar11) {
-      uVar10 = piVar2[0x25].dummy;
-      iVar8 = uVar11 - 2;
-      uVar11 = uVar10 + 2;
+    uVar6 = strm->avail_in;
+    puVar2 = strm->next_in;
+    strm->avail_in = dictLength;
+    strm->next_in = dictionary;
+    fill_window(s);
+    uVar10 = s[0x27].dummy;
+    while (2 < uVar10) {
+      uVar9 = s[0x25].dummy;
+      iVar7 = uVar10 - 2;
+      uVar10 = uVar9 + 2;
       do {
-        uVar12 = (ulonglong)uVar11;
-        lVar4 = *(longlong *)(piVar2 + 0x1a);
-        uVar11 = uVar11 + 1;
-        lVar5 = *(longlong *)(piVar2 + 0x18);
-        uVar9 = ((uint)*(byte *)(uVar12 + *(longlong *)(piVar2 + 0x14)) ^
-                piVar2[0x1c].dummy << ((byte)piVar2[0x20].dummy & 0x1f)) & piVar2[0x1f].dummy;
-        piVar2[0x1c].dummy = uVar9;
-        *(undefined2 *)(lVar5 + (ulonglong)(piVar2[0x13].dummy & uVar10) * 2) =
-             *(undefined2 *)(lVar4 + (ulonglong)uVar9 * 2);
-        *(short *)(*(longlong *)(piVar2 + 0x1a) + (ulonglong)(uint)piVar2[0x1c].dummy * 2) =
-             (short)uVar10;
+        uVar11 = (ulonglong)uVar10;
+        lVar3 = *(longlong *)(s + 0x1a);
         uVar10 = uVar10 + 1;
-        iVar8 = iVar8 + -1;
-      } while (iVar8 != 0);
-      piVar2[0x25].dummy = uVar10;
-      piVar2[0x27].dummy = 2;
-      fill_window(piVar2);
-      uVar11 = piVar2[0x27].dummy;
+        lVar4 = *(longlong *)(s + 0x18);
+        uVar8 = ((uint)*(byte *)(uVar11 + *(longlong *)(s + 0x14)) ^
+                s[0x1c].dummy << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
+        s[0x1c].dummy = uVar8;
+        *(undefined2 *)(lVar4 + (ulonglong)(s[0x13].dummy & uVar9) * 2) =
+             *(undefined2 *)(lVar3 + (ulonglong)uVar8 * 2);
+        *(short *)(*(longlong *)(s + 0x1a) + (ulonglong)(uint)s[0x1c].dummy * 2) = (short)uVar9;
+        uVar9 = uVar9 + 1;
+        iVar7 = iVar7 + -1;
+      } while (iVar7 != 0);
+      s[0x25].dummy = uVar9;
+      s[0x27].dummy = 2;
+      fill_window(s);
+      uVar10 = s[0x27].dummy;
     }
-    piVar2[0x25].dummy = piVar2[0x25].dummy + uVar11;
-    piVar2[0x21].dummy = piVar2[0x25].dummy;
-    piVar2[0x27].dummy = 0;
-    piVar2[0x24].dummy = 0;
-    piVar2[0x5c3].dummy = uVar11;
-    piVar2[0x28].dummy = 2;
-    piVar2[0x22].dummy = 2;
-    param_1->next_in = puVar3;
-    param_1->avail_in = uVar7;
-    piVar2[0xb].dummy = iVar1;
+    s[0x25].dummy = s[0x25].dummy + uVar10;
+    s[0x21].dummy = s[0x25].dummy;
+    s[0x27].dummy = 0;
+    s[0x24].dummy = 0;
+    s[0x5c3].dummy = uVar10;
+    s[0x28].dummy = 2;
+    s[0x22].dummy = 2;
+    strm->next_in = puVar2;
+    strm->avail_in = uVar6;
+    s[0xb].dummy = iVar1;
     return 0;
   }
   return -2;
@@ -244,42 +243,42 @@ int __cdecl deflateSetDictionary(z_stream_s *param_1,uchar *param_2,uint param_3
 
 // 1437CA2C0  deflateResetKeep  (zlib/deflate.c:392)
 
-int __cdecl deflateResetKeep(z_stream_s *param_1)
+int __cdecl deflateResetKeep(z_stream_s *strm)
 
 {
-  internal_state *piVar1;
-  int iVar2;
-  ulong uVar3;
-  int iVar4;
+  internal_state *s;
+  int iVar1;
+  ulong uVar2;
+  int iVar3;
   
-  if ((((param_1 != (z_stream_s *)0x0) && (piVar1 = param_1->state, piVar1 != (internal_state *)0x0)
-       ) && (param_1->zalloc != (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0)) &&
-     (param_1->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
-    param_1->data_type = 2;
-    param_1->total_out = 0;
-    param_1->total_in = 0;
-    param_1->msg = (char *)0x0;
-    iVar4 = piVar1[0xb].dummy;
-    *(undefined8 *)(piVar1 + 8) = *(undefined8 *)(piVar1 + 4);
-    piVar1[10].dummy = 0;
-    if (iVar4 < 0) {
-      iVar4 = -iVar4;
-      piVar1[0xb].dummy = iVar4;
+  if ((((strm != (z_stream_s *)0x0) && (s = strm->state, s != (internal_state *)0x0)) &&
+      (strm->zalloc != (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0)) &&
+     (strm->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
+    strm->data_type = 2;
+    strm->total_out = 0;
+    strm->total_in = 0;
+    strm->msg = (char *)0x0;
+    iVar3 = s[0xb].dummy;
+    *(undefined8 *)(s + 8) = *(undefined8 *)(s + 4);
+    s[10].dummy = 0;
+    if (iVar3 < 0) {
+      iVar3 = -iVar3;
+      s[0xb].dummy = iVar3;
     }
-    iVar2 = 0x71;
-    if (iVar4 != 0) {
-      iVar2 = 0x2a;
+    iVar1 = 0x71;
+    if (iVar3 != 0) {
+      iVar1 = 0x2a;
     }
-    piVar1[2].dummy = iVar2;
-    if (iVar4 == 2) {
-      uVar3 = crc32(0,(uchar *)0x0,0);
+    s[2].dummy = iVar1;
+    if (iVar3 == 2) {
+      uVar2 = crc32(0,(uchar *)0x0,0);
     }
     else {
-      uVar3 = adler32(0,(uchar *)0x0,0);
+      uVar2 = adler32(0,(uchar *)0x0,0);
     }
-    param_1->adler = uVar3;
-    piVar1[0x10].dummy = 0;
-    _tr_init(piVar1);
+    strm->adler = uVar2;
+    s[0x10].dummy = 0;
+    _tr_init(s);
     return 0;
   }
   return -2;
@@ -288,7 +287,7 @@ int __cdecl deflateResetKeep(z_stream_s *param_1)
 
 // 1437CA100  deflateReset  (zlib/deflate.c:426)
 
-int __cdecl deflateReset(z_stream_s *param_1)
+int __cdecl deflateReset(z_stream_s *strm)
 
 {
   ushort uVar1;
@@ -297,13 +296,13 @@ int __cdecl deflateReset(z_stream_s *param_1)
   ulong uVar4;
   int iVar5;
   
-  if ((((param_1 != (z_stream_s *)0x0) && (piVar2 = param_1->state, piVar2 != (internal_state *)0x0)
-       ) && (param_1->zalloc != (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0)) &&
-     (param_1->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
-    param_1->data_type = 2;
-    param_1->total_out = 0;
-    param_1->total_in = 0;
-    param_1->msg = (char *)0x0;
+  if ((((strm != (z_stream_s *)0x0) && (piVar2 = strm->state, piVar2 != (internal_state *)0x0)) &&
+      (strm->zalloc != (_func___cdecl_void_ptr_void_ptr_uint_uint *)0x0)) &&
+     (strm->zfree != (_func___cdecl_void_void_ptr_void_ptr *)0x0)) {
+    strm->data_type = 2;
+    strm->total_out = 0;
+    strm->total_in = 0;
+    strm->msg = (char *)0x0;
     iVar5 = piVar2[0xb].dummy;
     *(undefined8 *)(piVar2 + 8) = *(undefined8 *)(piVar2 + 4);
     piVar2[10].dummy = 0;
@@ -322,10 +321,10 @@ int __cdecl deflateReset(z_stream_s *param_1)
     else {
       uVar4 = adler32(0,(uchar *)0x0,0);
     }
-    param_1->adler = uVar4;
+    strm->adler = uVar4;
     piVar2[0x10].dummy = 0;
     _tr_init(piVar2);
-    piVar2 = param_1->state;
+    piVar2 = strm->state;
     piVar2[0x16].dummy = piVar2[0x11].dummy * 2;
     *(undefined2 *)(*(longlong *)(piVar2 + 0x1a) + (ulonglong)(piVar2[0x1d].dummy - 1) * 2) = 0;
     memset(*(void **)(piVar2 + 0x1a),0,(ulonglong)(piVar2[0x1d].dummy - 1) * 2);
@@ -350,14 +349,14 @@ int __cdecl deflateReset(z_stream_s *param_1)
 
 // 1437CA620  deflateSetHeader  (zlib/deflate.c:437)
 
-int __cdecl deflateSetHeader(z_stream_s *param_1,gz_header_s *param_2)
+int __cdecl deflateSetHeader(z_stream_s *strm,gz_header_s *head)
 
 {
   internal_state *piVar1;
   
-  if (((param_1 != (z_stream_s *)0x0) && (piVar1 = param_1->state, piVar1 != (internal_state *)0x0))
-     && (piVar1[0xb].dummy == 2)) {
-    *(gz_header_s **)(piVar1 + 0xc) = param_2;
+  if (((strm != (z_stream_s *)0x0) && (piVar1 = strm->state, piVar1 != (internal_state *)0x0)) &&
+     (piVar1[0xb].dummy == 2)) {
+    *(gz_header_s **)(piVar1 + 0xc) = head;
     return 0;
   }
   return -2;
@@ -366,15 +365,15 @@ int __cdecl deflateSetHeader(z_stream_s *param_1,gz_header_s *param_2)
 
 // 1437C9FC0  deflatePending  (zlib/deflate.c:446)
 
-int __cdecl deflatePending(uint *param_1,int *param_2,z_stream_s *param_3)
+int __cdecl deflatePending(uint *pending,int *bits,z_stream_s *strm)
 
 {
-  if ((param_3 != (z_stream_s *)0x0) && (param_3->state != (internal_state *)0x0)) {
-    if (param_1 != (uint *)0x0) {
-      *param_1 = param_3->state[10].dummy;
+  if ((strm != (z_stream_s *)0x0) && (strm->state != (internal_state *)0x0)) {
+    if (pending != (uint *)0x0) {
+      *pending = strm->state[10].dummy;
     }
-    if (param_2 != (int *)0x0) {
-      *param_2 = param_3->state[0x5c5].dummy;
+    if (bits != (int *)0x0) {
+      *bits = strm->state[0x5c5].dummy;
     }
     return 0;
   }
@@ -384,30 +383,29 @@ int __cdecl deflatePending(uint *param_1,int *param_2,z_stream_s *param_3)
 
 // 1437CA000  deflatePrime  (zlib/deflate.c:457)
 
-int __cdecl deflatePrime(z_stream_s *param_1,int param_2,int param_3)
+int __cdecl deflatePrime(z_stream_s *strm,int bits,int value)
 
 {
   int iVar1;
-  internal_state *piVar2;
-  int iVar3;
+  internal_state *s;
+  int iVar2;
   
-  if ((param_1 != (z_stream_s *)0x0) && (piVar2 = param_1->state, piVar2 != (internal_state *)0x0))
-  {
-    if (*(longlong *)(piVar2 + 8) + 2U <= *(ulonglong *)(piVar2 + 0x5be)) {
+  if ((strm != (z_stream_s *)0x0) && (s = strm->state, s != (internal_state *)0x0)) {
+    if (*(longlong *)(s + 8) + 2U <= *(ulonglong *)(s + 0x5be)) {
       do {
-        iVar1 = piVar2[0x5c5].dummy;
-        iVar3 = param_2;
-        if (0x10 - iVar1 <= param_2) {
-          iVar3 = 0x10 - iVar1;
+        iVar1 = s[0x5c5].dummy;
+        iVar2 = bits;
+        if (0x10 - iVar1 <= bits) {
+          iVar2 = 0x10 - iVar1;
         }
-        *(ushort *)&piVar2[0x5c4].dummy =
-             (ushort)piVar2[0x5c4].dummy |
-             ((1 << ((byte)iVar3 & 0x1f)) - 1U & (ushort)param_3) << ((byte)iVar1 & 0x1f);
-        piVar2[0x5c5].dummy = iVar3 + iVar1;
-        _tr_flush_bits(piVar2);
-        param_3 = param_3 >> ((byte)iVar3 & 0x1f);
-        param_2 = param_2 - iVar3;
-      } while (param_2 != 0);
+        *(ushort *)&s[0x5c4].dummy =
+             (ushort)s[0x5c4].dummy |
+             ((1 << ((byte)iVar2 & 0x1f)) - 1U & (ushort)value) << ((byte)iVar1 & 0x1f);
+        s[0x5c5].dummy = iVar2 + iVar1;
+        _tr_flush_bits(s);
+        value = value >> ((byte)iVar2 & 0x1f);
+        bits = bits - iVar2;
+      } while (bits != 0);
       return 0;
     }
     return -5;
@@ -418,7 +416,7 @@ int __cdecl deflatePrime(z_stream_s *param_1,int param_2,int param_3)
 
 // 1437C9E60  deflateParams  (zlib/deflate.c:480)
 
-int __cdecl deflateParams(z_stream_s *param_1,int param_2,int param_3)
+int __cdecl deflateParams(z_stream_s *strm,int level,int strategy)
 
 {
   internal_state *piVar1;
@@ -426,16 +424,15 @@ int __cdecl deflateParams(z_stream_s *param_1,int param_2,int param_3)
   uint uVar3;
   
   iVar2 = 0;
-  if ((param_1 != (z_stream_s *)0x0) && (piVar1 = param_1->state, piVar1 != (internal_state *)0x0))
-  {
+  if ((strm != (z_stream_s *)0x0) && (piVar1 = strm->state, piVar1 != (internal_state *)0x0)) {
     uVar3 = 6;
-    if (param_2 != -1) {
-      uVar3 = param_2;
+    if (level != -1) {
+      uVar3 = level;
     }
-    if ((uVar3 < 10) && ((uint)param_3 < 5)) {
-      if (((param_3 != piVar1[0x2c].dummy) ||
+    if ((uVar3 < 10) && ((uint)strategy < 5)) {
+      if (((strategy != piVar1[0x2c].dummy) ||
           (configuration_table[piVar1[0x2b].dummy].func != configuration_table[(int)uVar3].func)) &&
-         (((param_1->total_in != 0 && (iVar2 = deflate(param_1,5), iVar2 == -5)) &&
+         (((strm->total_in != 0 && (iVar2 = deflate(strm,5), iVar2 == -5)) &&
           (piVar1[10].dummy == 0)))) {
         iVar2 = 0;
       }
@@ -446,7 +443,7 @@ int __cdecl deflateParams(z_stream_s *param_1,int param_2,int param_3)
         piVar1[0x2e].dummy = (uint)configuration_table[(int)uVar3].nice_length;
         piVar1[0x29].dummy = (uint)configuration_table[(int)uVar3].max_chain;
       }
-      piVar1[0x2c].dummy = param_3;
+      piVar1[0x2c].dummy = strategy;
       return iVar2;
     }
   }
@@ -456,17 +453,16 @@ int __cdecl deflateParams(z_stream_s *param_1,int param_2,int param_3)
 
 // 1437CA650  deflateTune  (zlib/deflate.c:523)
 
-int __cdecl deflateTune(z_stream_s *param_1,int param_2,int param_3,int param_4,int param_5)
+int __cdecl deflateTune(z_stream_s *strm,int good_length,int max_lazy,int nice_length,int max_chain)
 
 {
   internal_state *piVar1;
   
-  if ((param_1 != (z_stream_s *)0x0) && (piVar1 = param_1->state, piVar1 != (internal_state *)0x0))
-  {
-    piVar1[0x29].dummy = param_5;
-    piVar1[0x2d].dummy = param_2;
-    piVar1[0x2a].dummy = param_3;
-    piVar1[0x2e].dummy = param_4;
+  if ((strm != (z_stream_s *)0x0) && (piVar1 = strm->state, piVar1 != (internal_state *)0x0)) {
+    piVar1[0x29].dummy = max_chain;
+    piVar1[0x2d].dummy = good_length;
+    piVar1[0x2a].dummy = max_lazy;
+    piVar1[0x2e].dummy = nice_length;
     return 0;
   }
   return -2;
@@ -475,7 +471,7 @@ int __cdecl deflateTune(z_stream_s *param_1,int param_2,int param_3,int param_4,
 
 // 1437C9450  deflateBound  (zlib/deflate.c:555)
 
-ulong __cdecl deflateBound(z_stream_s *param_1,ulong param_2)
+ulong __cdecl deflateBound(z_stream_s *strm,ulong sourceLen)
 
 {
   int iVar1;
@@ -486,9 +482,8 @@ ulong __cdecl deflateBound(z_stream_s *param_1,ulong param_2)
   int iVar6;
   int iVar7;
   
-  iVar1 = (param_2 + 7 >> 3) + 5 + (param_2 + 0x3f >> 6) + param_2;
-  if ((param_1 == (z_stream_s *)0x0) || (piVar3 = param_1->state, piVar3 == (internal_state *)0x0))
-  {
+  iVar1 = (sourceLen + 7 >> 3) + 5 + (sourceLen + 0x3f >> 6) + sourceLen;
+  if ((strm == (z_stream_s *)0x0) || (piVar3 = strm->state, piVar3 == (internal_state *)0x0)) {
     return iVar1 + 6;
   }
   iVar7 = piVar3[0xb].dummy;
@@ -538,7 +533,7 @@ ulong __cdecl deflateBound(z_stream_s *param_1,ulong param_2)
     iVar7 = 6;
   }
   if ((piVar3[0x12].dummy == 0xf) && (piVar3[0x1e].dummy == 0xf)) {
-    return (param_2 >> 0xc) + (param_2 >> 0xe) + iVar7 + (param_2 >> 0x19) + 7 + param_2;
+    return (sourceLen >> 0xc) + (sourceLen >> 0xe) + iVar7 + (sourceLen >> 0x19) + 7 + sourceLen;
   }
   return iVar7 + iVar1;
 }
@@ -546,29 +541,29 @@ ulong __cdecl deflateBound(z_stream_s *param_1,ulong param_2)
 
 // 1437C85D0  flush_pending  (zlib/deflate.c:629)
 
-void __cdecl flush_pending(z_stream_s *param_1)
+void __cdecl flush_pending(z_stream_s *strm)
 
 {
   internal_state *piVar1;
-  internal_state *piVar2;
-  uint uVar3;
+  internal_state *s;
+  uint uVar2;
   
-  piVar2 = param_1->state;
-  _tr_flush_bits(piVar2);
-  uVar3 = param_1->avail_out;
-  if ((uint)piVar2[10].dummy <= param_1->avail_out) {
-    uVar3 = piVar2[10].dummy;
+  s = strm->state;
+  _tr_flush_bits(s);
+  uVar2 = strm->avail_out;
+  if ((uint)s[10].dummy <= strm->avail_out) {
+    uVar2 = s[10].dummy;
   }
-  if (uVar3 != 0) {
-    memcpy(param_1->next_out,*(void **)(piVar2 + 8),(ulonglong)uVar3);
-    param_1->next_out = param_1->next_out + uVar3;
-    *(ulonglong *)(piVar2 + 8) = *(longlong *)(piVar2 + 8) + (ulonglong)uVar3;
-    param_1->total_out = param_1->total_out + uVar3;
-    param_1->avail_out = param_1->avail_out - uVar3;
-    piVar1 = piVar2 + 10;
-    piVar1->dummy = piVar1->dummy - uVar3;
+  if (uVar2 != 0) {
+    memcpy(strm->next_out,*(void **)(s + 8),(ulonglong)uVar2);
+    strm->next_out = strm->next_out + uVar2;
+    *(ulonglong *)(s + 8) = *(longlong *)(s + 8) + (ulonglong)uVar2;
+    strm->total_out = strm->total_out + uVar2;
+    strm->avail_out = strm->avail_out - uVar2;
+    piVar1 = s + 10;
+    piVar1->dummy = piVar1->dummy - uVar2;
     if (piVar1->dummy == 0) {
-      *(undefined8 *)(piVar2 + 8) = *(undefined8 *)(piVar2 + 4);
+      *(undefined8 *)(s + 8) = *(undefined8 *)(s + 4);
     }
   }
   return;
@@ -577,447 +572,436 @@ void __cdecl flush_pending(z_stream_s *param_1)
 
 // 1437C8890  deflate  (zlib/deflate.c:651)
 
-int __cdecl deflate(z_stream_s *param_1,int param_2)
+int __cdecl deflate(z_stream_s *strm,int flush)
 
 {
   char cVar1;
   undefined2 uVar2;
   int iVar3;
-  internal_state *piVar4;
-  int *piVar5;
-  bool bVar6;
-  ulong uVar7;
-  block_state bVar8;
-  longlong lVar9;
+  internal_state *s;
+  int *piVar4;
+  bool bVar5;
+  ulong uVar6;
+  block_state bVar7;
+  longlong lVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  undefined1 uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  int iVar15;
+  undefined1 uVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  int iVar14;
   
-  if (((param_1 == (z_stream_s *)0x0) || (piVar4 = param_1->state, piVar4 == (internal_state *)0x0))
-     || (5 < (uint)param_2)) {
+  if (((strm == (z_stream_s *)0x0) || (s = strm->state, s == (internal_state *)0x0)) ||
+     (5 < (uint)flush)) {
     return -2;
   }
-  if (((param_1->next_out == (uchar *)0x0) ||
-      ((param_1->next_in == (uchar *)0x0 && (param_1->avail_in != 0)))) ||
-     ((iVar15 = piVar4[2].dummy, iVar15 == 0x29a && (param_2 != 4)))) {
-    param_1->msg = "stream error";
+  if (((strm->next_out == (uchar *)0x0) ||
+      ((strm->next_in == (uchar *)0x0 && (strm->avail_in != 0)))) ||
+     ((iVar14 = s[2].dummy, iVar14 == 0x29a && (flush != 4)))) {
+    strm->msg = "stream error";
     return -2;
   }
-  if (param_1->avail_out == 0) goto LAB_1437c91c9;
-  iVar3 = piVar4[0x10].dummy;
-  *(z_stream_s **)piVar4 = param_1;
-  piVar4[0x10].dummy = param_2;
-  uVar14 = 0;
-  if (iVar15 == 0x2a) {
-    if (piVar4[0xb].dummy == 2) {
-      uVar7 = crc32(0,(uchar *)0x0,0);
-      param_1->adler = uVar7;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0x1f;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0x8b;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 8;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      piVar5 = *(int **)(piVar4 + 0xc);
-      if (piVar5 == (int *)0x0) {
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0;
-        uVar10 = piVar4[10].dummy + 1;
-        piVar4[10].dummy = uVar10;
-        if (piVar4[0x2b].dummy == 9) {
-          uVar12 = 2;
+  if (strm->avail_out == 0) goto LAB_1437c91c9;
+  iVar3 = s[0x10].dummy;
+  *(z_stream_s **)s = strm;
+  s[0x10].dummy = flush;
+  uVar13 = 0;
+  if (iVar14 == 0x2a) {
+    if (s[0xb].dummy == 2) {
+      uVar6 = crc32(0,(uchar *)0x0,0);
+      strm->adler = uVar6;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0x1f;
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0x8b;
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 8;
+      s[10].dummy = s[10].dummy + 1;
+      piVar4 = *(int **)(s + 0xc);
+      if (piVar4 == (int *)0x0) {
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0;
+        uVar9 = s[10].dummy + 1;
+        s[10].dummy = uVar9;
+        if (s[0x2b].dummy == 9) {
+          uVar11 = 2;
         }
-        else if ((piVar4[0x2c].dummy < 2) && (1 < piVar4[0x2b].dummy)) {
-          uVar12 = 0;
+        else if ((s[0x2c].dummy < 2) && (1 < s[0x2b].dummy)) {
+          uVar11 = 0;
         }
         else {
-          uVar12 = 4;
+          uVar11 = 4;
         }
-        *(undefined1 *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) = uVar12;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = 0xb;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        piVar4[2].dummy = 0x71;
+        *(undefined1 *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = uVar11;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = 0xb;
+        s[10].dummy = s[10].dummy + 1;
+        s[2].dummy = 0x71;
       }
       else {
-        *(byte *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             (-(*(longlong *)(piVar5 + 0xc) != 0) & 0x10U) + (-(piVar5[0xf] != 0) & 2U) +
-             (-(*(longlong *)(piVar5 + 8) != 0) & 8U) + (-(*(longlong *)(piVar5 + 4) != 0) & 4U) +
-             (*piVar5 != 0);
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             *(undefined1 *)(*(longlong *)(piVar4 + 0xc) + 4);
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             *(undefined1 *)(*(longlong *)(piVar4 + 0xc) + 5);
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             *(undefined1 *)(*(longlong *)(piVar4 + 0xc) + 6);
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             *(undefined1 *)(*(longlong *)(piVar4 + 0xc) + 7);
-        uVar10 = piVar4[10].dummy + 1;
-        piVar4[10].dummy = uVar10;
-        if (piVar4[0x2b].dummy == 9) {
-          uVar12 = 2;
+        *(byte *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             (-(*(longlong *)(piVar4 + 0xc) != 0) & 0x10U) + (-(piVar4[0xf] != 0) & 2U) +
+             (-(*(longlong *)(piVar4 + 8) != 0) & 8U) + (-(*(longlong *)(piVar4 + 4) != 0) & 4U) +
+             (*piVar4 != 0);
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)(*(longlong *)(s + 0xc) + 4);
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)(*(longlong *)(s + 0xc) + 5);
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)(*(longlong *)(s + 0xc) + 6);
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)(*(longlong *)(s + 0xc) + 7);
+        uVar9 = s[10].dummy + 1;
+        s[10].dummy = uVar9;
+        if (s[0x2b].dummy == 9) {
+          uVar11 = 2;
         }
-        else if ((piVar4[0x2c].dummy < 2) && (1 < piVar4[0x2b].dummy)) {
-          uVar12 = 0;
+        else if ((s[0x2c].dummy < 2) && (1 < s[0x2b].dummy)) {
+          uVar11 = 0;
         }
         else {
-          uVar12 = 4;
+          uVar11 = 4;
         }
-        *(undefined1 *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) = uVar12;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             *(undefined1 *)(*(longlong *)(piVar4 + 0xc) + 0xc);
-        lVar9 = *(longlong *)(piVar4 + 0xc);
-        uVar10 = piVar4[10].dummy + 1;
-        piVar4[10].dummy = uVar10;
-        if (*(longlong *)(lVar9 + 0x10) != 0) {
-          *(undefined1 *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) =
-               *(undefined1 *)(lVar9 + 0x18);
-          piVar4[10].dummy = piVar4[10].dummy + 1;
-          *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-               *(undefined1 *)(*(longlong *)(piVar4 + 0xc) + 0x19);
-          piVar4[10].dummy = piVar4[10].dummy + 1;
-          uVar10 = piVar4[10].dummy;
-          lVar9 = *(longlong *)(piVar4 + 0xc);
+        *(undefined1 *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = uVar11;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)(*(longlong *)(s + 0xc) + 0xc);
+        lVar8 = *(longlong *)(s + 0xc);
+        uVar9 = s[10].dummy + 1;
+        s[10].dummy = uVar9;
+        if (*(longlong *)(lVar8 + 0x10) != 0) {
+          *(undefined1 *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = *(undefined1 *)(lVar8 + 0x18);
+          s[10].dummy = s[10].dummy + 1;
+          *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+               *(undefined1 *)(*(longlong *)(s + 0xc) + 0x19);
+          s[10].dummy = s[10].dummy + 1;
+          uVar9 = s[10].dummy;
+          lVar8 = *(longlong *)(s + 0xc);
         }
-        if (*(int *)(lVar9 + 0x3c) != 0) {
-          uVar7 = crc32(param_1->adler,*(uchar **)(piVar4 + 4),uVar10);
-          param_1->adler = uVar7;
+        if (*(int *)(lVar8 + 0x3c) != 0) {
+          uVar6 = crc32(strm->adler,*(uchar **)(s + 4),uVar9);
+          strm->adler = uVar6;
         }
-        piVar4[0xe].dummy = 0;
-        piVar4[2].dummy = 0x45;
+        s[0xe].dummy = 0;
+        s[2].dummy = 0x45;
       }
     }
     else {
-      if ((piVar4[0x2c].dummy < 2) && (iVar15 = piVar4[0x2b].dummy, 1 < iVar15)) {
-        if (iVar15 < 6) {
-          uVar11 = 0x60;
-          uVar10 = 0x40;
+      if ((s[0x2c].dummy < 2) && (iVar14 = s[0x2b].dummy, 1 < iVar14)) {
+        if (iVar14 < 6) {
+          uVar10 = 0x60;
+          uVar9 = 0x40;
         }
-        else if (iVar15 == 6) {
-          uVar11 = 0xa0;
-          uVar10 = 0x80;
+        else if (iVar14 == 6) {
+          uVar10 = 0xa0;
+          uVar9 = 0x80;
         }
         else {
-          uVar11 = 0xe0;
-          uVar10 = 0xc0;
+          uVar10 = 0xe0;
+          uVar9 = 0xc0;
         }
       }
       else {
-        uVar11 = 0x20;
-        uVar10 = uVar14;
+        uVar10 = 0x20;
+        uVar9 = uVar13;
       }
-      if (piVar4[0x25].dummy != 0) {
-        uVar10 = uVar11;
+      if (s[0x25].dummy != 0) {
+        uVar9 = uVar10;
       }
-      piVar4[2].dummy = 0x71;
-      iVar15 = ((piVar4[0x12].dummy * 0x1000 - 0x7800U | uVar10) / 0x1f + 1) * 0x1f;
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           (char)((uint)iVar15 >> 8);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = (char)iVar15;
-      uVar10 = piVar4[10].dummy + 1;
-      piVar4[10].dummy = uVar10;
-      if (piVar4[0x25].dummy != 0) {
-        uVar2 = *(undefined2 *)((longlong)&param_1->adler + 2);
-        *(char *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) = (char)((ushort)uVar2 >> 8);
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = (char)uVar2;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        uVar2 = (undefined2)param_1->adler;
-        *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-             (char)((ushort)uVar2 >> 8);
-        piVar4[10].dummy = piVar4[10].dummy + 1;
-        *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = (char)uVar2;
-        piVar4[10].dummy = piVar4[10].dummy + 1;
+      s[2].dummy = 0x71;
+      iVar14 = ((s[0x12].dummy * 0x1000 - 0x7800U | uVar9) / 0x1f + 1) * 0x1f;
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)((uint)iVar14 >> 8);
+      s[10].dummy = s[10].dummy + 1;
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)iVar14;
+      uVar9 = s[10].dummy + 1;
+      s[10].dummy = uVar9;
+      if (s[0x25].dummy != 0) {
+        uVar2 = *(undefined2 *)((longlong)&strm->adler + 2);
+        *(char *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = (char)((ushort)uVar2 >> 8);
+        s[10].dummy = s[10].dummy + 1;
+        *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)uVar2;
+        s[10].dummy = s[10].dummy + 1;
+        uVar2 = (undefined2)strm->adler;
+        *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)((ushort)uVar2 >> 8);
+        s[10].dummy = s[10].dummy + 1;
+        *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)uVar2;
+        s[10].dummy = s[10].dummy + 1;
       }
-      uVar7 = adler32(0,(uchar *)0x0,0);
-      param_1->adler = uVar7;
+      uVar6 = adler32(0,(uchar *)0x0,0);
+      strm->adler = uVar6;
     }
   }
-  iVar15 = piVar4[2].dummy;
-  if (iVar15 == 0x45) {
-    lVar9 = *(longlong *)(piVar4 + 0xc);
-    if (*(longlong *)(lVar9 + 0x10) != 0) {
-      uVar10 = piVar4[10].dummy;
-      uVar11 = uVar10;
-      if ((uint)piVar4[0xe].dummy < (uint)*(ushort *)(lVar9 + 0x18)) {
+  iVar14 = s[2].dummy;
+  if (iVar14 == 0x45) {
+    lVar8 = *(longlong *)(s + 0xc);
+    if (*(longlong *)(lVar8 + 0x10) != 0) {
+      uVar9 = s[10].dummy;
+      uVar10 = uVar9;
+      if ((uint)s[0xe].dummy < (uint)*(ushort *)(lVar8 + 0x18)) {
         do {
-          if (uVar11 == piVar4[6].dummy) {
-            if ((*(int *)(lVar9 + 0x3c) != 0) && (uVar10 < uVar11)) {
-              uVar7 = crc32(param_1->adler,(uchar *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)),
-                            uVar11 - uVar10);
-              param_1->adler = uVar7;
+          if (uVar10 == s[6].dummy) {
+            if ((*(int *)(lVar8 + 0x3c) != 0) && (uVar9 < uVar10)) {
+              uVar6 = crc32(strm->adler,(uchar *)((ulonglong)uVar9 + *(longlong *)(s + 4)),
+                            uVar10 - uVar9);
+              strm->adler = uVar6;
             }
-            flush_pending(param_1);
-            uVar10 = piVar4[10].dummy;
-            uVar11 = uVar10;
-            if (uVar10 == piVar4[6].dummy) break;
+            flush_pending(strm);
+            uVar9 = s[10].dummy;
+            uVar10 = uVar9;
+            if (uVar9 == s[6].dummy) break;
           }
-          *(undefined1 *)((ulonglong)uVar11 + *(longlong *)(piVar4 + 4)) =
+          *(undefined1 *)((ulonglong)uVar10 + *(longlong *)(s + 4)) =
                *(undefined1 *)
-                ((ulonglong)(uint)piVar4[0xe].dummy +
-                *(longlong *)(*(longlong *)(piVar4 + 0xc) + 0x10));
-          piVar4[0xe].dummy = piVar4[0xe].dummy + 1;
-          uVar11 = piVar4[10].dummy + 1;
-          piVar4[10].dummy = uVar11;
-          lVar9 = *(longlong *)(piVar4 + 0xc);
-        } while ((uint)piVar4[0xe].dummy < (uint)*(ushort *)(lVar9 + 0x18));
+                ((ulonglong)(uint)s[0xe].dummy + *(longlong *)(*(longlong *)(s + 0xc) + 0x10));
+          s[0xe].dummy = s[0xe].dummy + 1;
+          uVar10 = s[10].dummy + 1;
+          s[10].dummy = uVar10;
+          lVar8 = *(longlong *)(s + 0xc);
+        } while ((uint)s[0xe].dummy < (uint)*(ushort *)(lVar8 + 0x18));
       }
-      lVar9 = *(longlong *)(piVar4 + 0xc);
-      if ((*(int *)(lVar9 + 0x3c) != 0) && (uVar10 < uVar11)) {
-        uVar7 = crc32(param_1->adler,(uchar *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)),
-                      uVar11 - uVar10);
-        param_1->adler = uVar7;
-        lVar9 = *(longlong *)(piVar4 + 0xc);
+      lVar8 = *(longlong *)(s + 0xc);
+      if ((*(int *)(lVar8 + 0x3c) != 0) && (uVar9 < uVar10)) {
+        uVar6 = crc32(strm->adler,(uchar *)((ulonglong)uVar9 + *(longlong *)(s + 4)),uVar10 - uVar9)
+        ;
+        strm->adler = uVar6;
+        lVar8 = *(longlong *)(s + 0xc);
       }
-      if (piVar4[0xe].dummy != *(int *)(lVar9 + 0x18)) {
-        iVar15 = piVar4[2].dummy;
+      if (s[0xe].dummy != *(int *)(lVar8 + 0x18)) {
+        iVar14 = s[2].dummy;
         goto LAB_1437c8d1c;
       }
-      piVar4[0xe].dummy = 0;
+      s[0xe].dummy = 0;
     }
-    iVar15 = 0x49;
-    piVar4[2].dummy = 0x49;
+    iVar14 = 0x49;
+    s[2].dummy = 0x49;
   }
 LAB_1437c8d1c:
-  if (iVar15 == 0x49) {
-    if (*(longlong *)(*(longlong *)(piVar4 + 0xc) + 0x20) != 0) {
-      uVar10 = piVar4[10].dummy;
-      uVar13 = (ulonglong)uVar10;
+  if (iVar14 == 0x49) {
+    if (*(longlong *)(*(longlong *)(s + 0xc) + 0x20) != 0) {
+      uVar9 = s[10].dummy;
+      uVar12 = (ulonglong)uVar9;
       do {
-        if (uVar10 == piVar4[6].dummy) {
-          if ((*(int *)(*(longlong *)(piVar4 + 0xc) + 0x3c) != 0) && ((uint)uVar13 < uVar10)) {
-            uVar7 = crc32(param_1->adler,(uchar *)(uVar13 + *(longlong *)(piVar4 + 4)),
-                          uVar10 - (uint)uVar13);
-            param_1->adler = uVar7;
+        if (uVar9 == s[6].dummy) {
+          if ((*(int *)(*(longlong *)(s + 0xc) + 0x3c) != 0) && ((uint)uVar12 < uVar9)) {
+            uVar6 = crc32(strm->adler,(uchar *)(uVar12 + *(longlong *)(s + 4)),uVar9 - (uint)uVar12)
+            ;
+            strm->adler = uVar6;
           }
-          flush_pending(param_1);
-          uVar10 = piVar4[10].dummy;
-          uVar13 = (ulonglong)uVar10;
-          if (uVar10 == piVar4[6].dummy) {
-            bVar6 = true;
+          flush_pending(strm);
+          uVar9 = s[10].dummy;
+          uVar12 = (ulonglong)uVar9;
+          if (uVar9 == s[6].dummy) {
+            bVar5 = true;
             goto LAB_1437c8db5;
           }
         }
-        cVar1 = *(char *)((ulonglong)(uint)piVar4[0xe].dummy +
-                         *(longlong *)(*(longlong *)(piVar4 + 0xc) + 0x20));
-        piVar4[0xe].dummy = piVar4[0xe].dummy + 1;
-        *(char *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) = cVar1;
-        uVar10 = piVar4[10].dummy + 1;
-        piVar4[10].dummy = uVar10;
+        cVar1 = *(char *)((ulonglong)(uint)s[0xe].dummy +
+                         *(longlong *)(*(longlong *)(s + 0xc) + 0x20));
+        s[0xe].dummy = s[0xe].dummy + 1;
+        *(char *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = cVar1;
+        uVar9 = s[10].dummy + 1;
+        s[10].dummy = uVar9;
       } while (cVar1 != '\0');
-      bVar6 = false;
+      bVar5 = false;
 LAB_1437c8db5:
-      if ((*(int *)(*(longlong *)(piVar4 + 0xc) + 0x3c) != 0) && ((uint)uVar13 < uVar10)) {
-        uVar7 = crc32(param_1->adler,(uchar *)(uVar13 + *(longlong *)(piVar4 + 4)),
-                      uVar10 - (uint)uVar13);
-        param_1->adler = uVar7;
+      if ((*(int *)(*(longlong *)(s + 0xc) + 0x3c) != 0) && ((uint)uVar12 < uVar9)) {
+        uVar6 = crc32(strm->adler,(uchar *)(uVar12 + *(longlong *)(s + 4)),uVar9 - (uint)uVar12);
+        strm->adler = uVar6;
       }
-      if (bVar6) {
-        iVar15 = piVar4[2].dummy;
+      if (bVar5) {
+        iVar14 = s[2].dummy;
         goto LAB_1437c8de8;
       }
-      piVar4[0xe].dummy = 0;
+      s[0xe].dummy = 0;
     }
-    iVar15 = 0x5b;
-    piVar4[2].dummy = 0x5b;
+    iVar14 = 0x5b;
+    s[2].dummy = 0x5b;
   }
 LAB_1437c8de8:
-  if (iVar15 == 0x5b) {
-    if (*(longlong *)(*(longlong *)(piVar4 + 0xc) + 0x30) != 0) {
-      uVar10 = piVar4[10].dummy;
-      uVar13 = (ulonglong)uVar10;
+  if (iVar14 == 0x5b) {
+    if (*(longlong *)(*(longlong *)(s + 0xc) + 0x30) != 0) {
+      uVar9 = s[10].dummy;
+      uVar12 = (ulonglong)uVar9;
       do {
-        if (uVar10 == piVar4[6].dummy) {
-          if ((*(int *)(*(longlong *)(piVar4 + 0xc) + 0x3c) != 0) && ((uint)uVar13 < uVar10)) {
-            uVar7 = crc32(param_1->adler,(uchar *)(uVar13 + *(longlong *)(piVar4 + 4)),
-                          uVar10 - (uint)uVar13);
-            param_1->adler = uVar7;
+        if (uVar9 == s[6].dummy) {
+          if ((*(int *)(*(longlong *)(s + 0xc) + 0x3c) != 0) && ((uint)uVar12 < uVar9)) {
+            uVar6 = crc32(strm->adler,(uchar *)(uVar12 + *(longlong *)(s + 4)),uVar9 - (uint)uVar12)
+            ;
+            strm->adler = uVar6;
           }
-          flush_pending(param_1);
-          uVar10 = piVar4[10].dummy;
-          uVar13 = (ulonglong)uVar10;
-          if (uVar10 == piVar4[6].dummy) {
-            bVar6 = true;
+          flush_pending(strm);
+          uVar9 = s[10].dummy;
+          uVar12 = (ulonglong)uVar9;
+          if (uVar9 == s[6].dummy) {
+            bVar5 = true;
             goto LAB_1437c8e7c;
           }
         }
-        cVar1 = *(char *)((ulonglong)(uint)piVar4[0xe].dummy +
-                         *(longlong *)(*(longlong *)(piVar4 + 0xc) + 0x30));
-        piVar4[0xe].dummy = piVar4[0xe].dummy + 1;
-        *(char *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) = cVar1;
-        uVar10 = piVar4[10].dummy + 1;
-        piVar4[10].dummy = uVar10;
+        cVar1 = *(char *)((ulonglong)(uint)s[0xe].dummy +
+                         *(longlong *)(*(longlong *)(s + 0xc) + 0x30));
+        s[0xe].dummy = s[0xe].dummy + 1;
+        *(char *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = cVar1;
+        uVar9 = s[10].dummy + 1;
+        s[10].dummy = uVar9;
       } while (cVar1 != '\0');
-      bVar6 = false;
+      bVar5 = false;
 LAB_1437c8e7c:
-      if ((*(int *)(*(longlong *)(piVar4 + 0xc) + 0x3c) != 0) && ((uint)uVar13 < uVar10)) {
-        uVar7 = crc32(param_1->adler,(uchar *)(uVar13 + *(longlong *)(piVar4 + 4)),
-                      uVar10 - (uint)uVar13);
-        param_1->adler = uVar7;
+      if ((*(int *)(*(longlong *)(s + 0xc) + 0x3c) != 0) && ((uint)uVar12 < uVar9)) {
+        uVar6 = crc32(strm->adler,(uchar *)(uVar12 + *(longlong *)(s + 4)),uVar9 - (uint)uVar12);
+        strm->adler = uVar6;
       }
-      if (bVar6) {
-        iVar15 = piVar4[2].dummy;
+      if (bVar5) {
+        iVar14 = s[2].dummy;
       }
       else {
-        iVar15 = 0x67;
-        piVar4[2].dummy = 0x67;
+        iVar14 = 0x67;
+        s[2].dummy = 0x67;
       }
       goto LAB_1437c8eac;
     }
-    piVar4[2].dummy = 0x67;
+    s[2].dummy = 0x67;
 LAB_1437c8eb1:
-    if (*(int *)(*(longlong *)(piVar4 + 0xc) + 0x3c) != 0) {
-      uVar10 = piVar4[10].dummy;
-      uVar11 = piVar4[6].dummy;
-      if (uVar11 < uVar10 + 2) {
-        flush_pending(param_1);
-        uVar10 = piVar4[10].dummy;
-        uVar11 = piVar4[6].dummy;
+    if (*(int *)(*(longlong *)(s + 0xc) + 0x3c) != 0) {
+      uVar9 = s[10].dummy;
+      uVar10 = s[6].dummy;
+      if (uVar10 < uVar9 + 2) {
+        flush_pending(strm);
+        uVar9 = s[10].dummy;
+        uVar10 = s[6].dummy;
       }
-      if (uVar11 < uVar10 + 2) goto LAB_1437c8f13;
-      *(char *)((ulonglong)uVar10 + *(longlong *)(piVar4 + 4)) = (char)param_1->adler;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->adler + 1);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      uVar7 = crc32(0,(uchar *)0x0,0);
-      param_1->adler = uVar7;
+      if (uVar10 < uVar9 + 2) goto LAB_1437c8f13;
+      *(char *)((ulonglong)uVar9 + *(longlong *)(s + 4)) = (char)strm->adler;
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->adler + 1);
+      s[10].dummy = s[10].dummy + 1;
+      uVar6 = crc32(0,(uchar *)0x0,0);
+      strm->adler = uVar6;
     }
-    piVar4[2].dummy = 0x71;
+    s[2].dummy = 0x71;
   }
   else {
 LAB_1437c8eac:
-    if (iVar15 == 0x67) goto LAB_1437c8eb1;
+    if (iVar14 == 0x67) goto LAB_1437c8eb1;
   }
 LAB_1437c8f13:
-  if (piVar4[10].dummy == 0) {
-    if (param_1->avail_in == 0) {
-      uVar10 = uVar14;
+  if (s[10].dummy == 0) {
+    if (strm->avail_in == 0) {
+      uVar9 = uVar13;
       if (4 < iVar3) {
-        uVar10 = 9;
+        uVar9 = 9;
       }
-      if (4 < param_2) {
-        uVar14 = 9;
+      if (4 < flush) {
+        uVar13 = 9;
       }
-      if (((int)(param_2 * 2 - uVar14) <= (int)(iVar3 * 2 - uVar10)) && (param_2 != 4))
+      if (((int)(flush * 2 - uVar13) <= (int)(iVar3 * 2 - uVar9)) && (flush != 4))
       goto LAB_1437c91c9;
     }
   }
   else {
-    flush_pending(param_1);
-    if (param_1->avail_out == 0) {
-      piVar4[0x10].dummy = -1;
+    flush_pending(strm);
+    if (strm->avail_out == 0) {
+      s[0x10].dummy = -1;
       return 0;
     }
   }
-  if ((piVar4[2].dummy == 0x29a) && (param_1->avail_in != 0)) {
+  if ((s[2].dummy == 0x29a) && (strm->avail_in != 0)) {
 LAB_1437c91c9:
-    param_1->msg = "buffer error";
+    strm->msg = "buffer error";
     return -5;
   }
-  if (((param_1->avail_in != 0) || (piVar4[0x27].dummy != 0)) ||
-     ((param_2 != 0 && (piVar4[2].dummy != 0x29a)))) {
-    if (piVar4[0x2c].dummy == 2) {
-      bVar8 = deflate_huff(piVar4,param_2);
+  if (((strm->avail_in != 0) || (s[0x27].dummy != 0)) || ((flush != 0 && (s[2].dummy != 0x29a)))) {
+    if (s[0x2c].dummy == 2) {
+      bVar7 = deflate_huff(s,flush);
     }
-    else if (piVar4[0x2c].dummy == 3) {
-      bVar8 = deflate_rle(piVar4,param_2);
+    else if (s[0x2c].dummy == 3) {
+      bVar7 = deflate_rle(s,flush);
     }
     else {
-      bVar8 = (*configuration_table[piVar4[0x2b].dummy].func)(piVar4,param_2);
+      bVar7 = (*configuration_table[s[0x2b].dummy].func)(s,flush);
     }
-    if (bVar8 - finish_started < 2) {
-      piVar4[2].dummy = 0x29a;
+    if (bVar7 - finish_started < 2) {
+      s[2].dummy = 0x29a;
     }
-    if ((bVar8 & ~finish_started) == need_more) {
-      if (param_1->avail_out != 0) {
+    if ((bVar7 & ~finish_started) == need_more) {
+      if (strm->avail_out != 0) {
         return 0;
       }
 LAB_1437c91bb:
-      piVar4[0x10].dummy = -1;
+      s[0x10].dummy = -1;
       return 0;
     }
-    if (bVar8 == block_done) {
-      if (param_2 == 1) {
-        _tr_align(piVar4);
+    if (bVar7 == block_done) {
+      if (flush == 1) {
+        _tr_align(s);
       }
-      else if ((param_2 != 5) && (_tr_stored_block(piVar4,(char *)0x0,0,0), param_2 == 3)) {
-        *(undefined2 *)(*(longlong *)(piVar4 + 0x1a) + (ulonglong)(piVar4[0x1d].dummy - 1) * 2) = 0;
-        memset(*(void **)(piVar4 + 0x1a),0,(ulonglong)(piVar4[0x1d].dummy - 1) * 2);
-        if (piVar4[0x27].dummy == 0) {
-          piVar4[0x25].dummy = 0;
-          piVar4[0x21].dummy = 0;
-          piVar4[0x5c3].dummy = 0;
+      else if ((flush != 5) && (_tr_stored_block(s,(char *)0x0,0,0), flush == 3)) {
+        *(undefined2 *)(*(longlong *)(s + 0x1a) + (ulonglong)(s[0x1d].dummy - 1) * 2) = 0;
+        memset(*(void **)(s + 0x1a),0,(ulonglong)(s[0x1d].dummy - 1) * 2);
+        if (s[0x27].dummy == 0) {
+          s[0x25].dummy = 0;
+          s[0x21].dummy = 0;
+          s[0x5c3].dummy = 0;
         }
       }
-      flush_pending(param_1);
-      if (param_1->avail_out == 0) goto LAB_1437c91bb;
+      flush_pending(strm);
+      if (strm->avail_out == 0) goto LAB_1437c91bb;
     }
   }
-  if (param_2 != 4) {
+  if (flush != 4) {
     return 0;
   }
-  if (0 < piVar4[0xb].dummy) {
-    if (piVar4[0xb].dummy == 2) {
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           (char)param_1->adler;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->adler + 1);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->adler + 2);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->adler + 3);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           (char)param_1->total_in;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->total_in + 1);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->total_in + 2);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(undefined1 *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           *(undefined1 *)((longlong)&param_1->total_in + 3);
+  if (0 < s[0xb].dummy) {
+    if (s[0xb].dummy == 2) {
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)strm->adler;
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->adler + 1);
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->adler + 2);
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->adler + 3);
+      s[10].dummy = s[10].dummy + 1;
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)strm->total_in;
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->total_in + 1);
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->total_in + 2);
+      s[10].dummy = s[10].dummy + 1;
+      *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+           *(undefined1 *)((longlong)&strm->total_in + 3);
     }
     else {
-      uVar2 = *(undefined2 *)((longlong)&param_1->adler + 2);
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           (char)((ushort)uVar2 >> 8);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = (char)uVar2;
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      uVar2 = (undefined2)param_1->adler;
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) =
-           (char)((ushort)uVar2 >> 8);
-      piVar4[10].dummy = piVar4[10].dummy + 1;
-      *(char *)((ulonglong)(uint)piVar4[10].dummy + *(longlong *)(piVar4 + 4)) = (char)uVar2;
+      uVar2 = *(undefined2 *)((longlong)&strm->adler + 2);
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)((ushort)uVar2 >> 8);
+      s[10].dummy = s[10].dummy + 1;
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)uVar2;
+      s[10].dummy = s[10].dummy + 1;
+      uVar2 = (undefined2)strm->adler;
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)((ushort)uVar2 >> 8);
+      s[10].dummy = s[10].dummy + 1;
+      *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)uVar2;
     }
-    piVar4[10].dummy = piVar4[10].dummy + 1;
-    flush_pending(param_1);
-    if (0 < piVar4[0xb].dummy) {
-      piVar4[0xb].dummy = -piVar4[0xb].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    flush_pending(strm);
+    if (0 < s[0xb].dummy) {
+      s[0xb].dummy = -s[0xb].dummy;
     }
-    return (uint)(piVar4[10].dummy == 0);
+    return (uint)(s[10].dummy == 0);
   }
   return 1;
 }
@@ -1025,38 +1009,37 @@ LAB_1437c91bb:
 
 // 1437C9850  deflateEnd  (zlib/deflate.c:963)
 
-int __cdecl deflateEnd(z_stream_s *param_1)
+int __cdecl deflateEnd(z_stream_s *strm)
 
 {
   int iVar1;
   int iVar2;
   internal_state *piVar3;
   
-  if ((param_1 != (z_stream_s *)0x0) && (piVar3 = param_1->state, piVar3 != (internal_state *)0x0))
-  {
+  if ((strm != (z_stream_s *)0x0) && (piVar3 = strm->state, piVar3 != (internal_state *)0x0)) {
     iVar1 = piVar3[2].dummy;
     if (((iVar1 - 0x2aU < 0x3e) &&
         ((0x2002000088000001U >> ((ulonglong)(iVar1 - 0x2aU) & 0x3f) & 1) != 0)) ||
        ((iVar1 == 0x71 || (iVar1 == 0x29a)))) {
       if (*(void **)(piVar3 + 4) != (void *)0x0) {
-        (*param_1->zfree)(param_1->opaque,*(void **)(piVar3 + 4));
-        piVar3 = param_1->state;
+        (*strm->zfree)(strm->opaque,*(void **)(piVar3 + 4));
+        piVar3 = strm->state;
       }
       if (*(void **)(piVar3 + 0x1a) != (void *)0x0) {
-        (*param_1->zfree)(param_1->opaque,*(void **)(piVar3 + 0x1a));
-        piVar3 = param_1->state;
+        (*strm->zfree)(strm->opaque,*(void **)(piVar3 + 0x1a));
+        piVar3 = strm->state;
       }
       if (*(void **)(piVar3 + 0x18) != (void *)0x0) {
-        (*param_1->zfree)(param_1->opaque,*(void **)(piVar3 + 0x18));
-        piVar3 = param_1->state;
+        (*strm->zfree)(strm->opaque,*(void **)(piVar3 + 0x18));
+        piVar3 = strm->state;
       }
       if (*(void **)(piVar3 + 0x14) != (void *)0x0) {
-        (*param_1->zfree)(param_1->opaque,*(void **)(piVar3 + 0x14));
-        piVar3 = param_1->state;
+        (*strm->zfree)(strm->opaque,*(void **)(piVar3 + 0x14));
+        piVar3 = strm->state;
       }
-      (*param_1->zfree)(param_1->opaque,piVar3);
+      (*strm->zfree)(strm->opaque,piVar3);
       iVar2 = 0;
-      param_1->state = (internal_state *)0x0;
+      strm->state = (internal_state *)0x0;
       if (iVar1 == 0x71) {
         iVar2 = -3;
       }
@@ -1069,7 +1052,7 @@ int __cdecl deflateEnd(z_stream_s *param_1)
 
 // 1437C95B0  deflateCopy  (zlib/deflate.c:997)
 
-int __cdecl deflateCopy(z_stream_s *param_1,z_stream_s *param_2)
+int __cdecl deflateCopy(z_stream_s *dest,z_stream_s *source)
 
 {
   uint uVar1;
@@ -1085,56 +1068,56 @@ int __cdecl deflateCopy(z_stream_s *param_1,z_stream_s *param_2)
   internal_state *piVar10;
   void *pvVar11;
   
-  if (((param_2 != (z_stream_s *)0x0) && (param_1 != (z_stream_s *)0x0)) &&
-     (_Src = param_2->state, _Src != (internal_state *)0x0)) {
-    uVar1 = param_2->avail_in;
-    uVar5 = param_2->total_in;
-    puVar2 = param_2->next_out;
-    uVar6 = param_2->avail_out;
-    uVar7 = param_2->total_out;
-    param_1->next_in = param_2->next_in;
-    param_1->avail_in = uVar1;
-    param_1->total_in = uVar5;
-    param_1->next_out = puVar2;
-    param_1->avail_out = uVar6;
-    param_1->total_out = uVar7;
-    piVar10 = param_2->state;
-    p_Var3 = param_2->zalloc;
-    p_Var4 = param_2->zfree;
-    param_1->msg = param_2->msg;
-    param_1->state = piVar10;
-    param_1->zalloc = p_Var3;
-    param_1->zfree = p_Var4;
-    iVar9 = param_2->data_type;
-    uVar5 = param_2->adler;
-    param_1->opaque = param_2->opaque;
-    param_1->data_type = iVar9;
-    param_1->adler = uVar5;
-    uVar8 = *(undefined4 *)&param_2->field_0x54;
-    param_1->reserved = param_2->reserved;
-    *(undefined4 *)&param_1->field_0x54 = uVar8;
-    piVar10 = (*param_1->zalloc)(param_1->opaque,1,0x1720);
+  if (((source != (z_stream_s *)0x0) && (dest != (z_stream_s *)0x0)) &&
+     (_Src = source->state, _Src != (internal_state *)0x0)) {
+    uVar1 = source->avail_in;
+    uVar5 = source->total_in;
+    puVar2 = source->next_out;
+    uVar6 = source->avail_out;
+    uVar7 = source->total_out;
+    dest->next_in = source->next_in;
+    dest->avail_in = uVar1;
+    dest->total_in = uVar5;
+    dest->next_out = puVar2;
+    dest->avail_out = uVar6;
+    dest->total_out = uVar7;
+    piVar10 = source->state;
+    p_Var3 = source->zalloc;
+    p_Var4 = source->zfree;
+    dest->msg = source->msg;
+    dest->state = piVar10;
+    dest->zalloc = p_Var3;
+    dest->zfree = p_Var4;
+    iVar9 = source->data_type;
+    uVar5 = source->adler;
+    dest->opaque = source->opaque;
+    dest->data_type = iVar9;
+    dest->adler = uVar5;
+    uVar8 = *(undefined4 *)&source->field_0x54;
+    dest->reserved = source->reserved;
+    *(undefined4 *)&dest->field_0x54 = uVar8;
+    piVar10 = (*dest->zalloc)(dest->opaque,1,0x1720);
     if (piVar10 == (internal_state *)0x0) {
       return -4;
     }
-    param_1->state = piVar10;
+    dest->state = piVar10;
     memcpy(piVar10,_Src,0x1720);
     uVar1 = piVar10[0x11].dummy;
-    *(z_stream_s **)piVar10 = param_1;
-    pvVar11 = (*param_1->zalloc)(param_1->opaque,uVar1,2);
+    *(z_stream_s **)piVar10 = dest;
+    pvVar11 = (*dest->zalloc)(dest->opaque,uVar1,2);
     uVar1 = piVar10[0x11].dummy;
     *(void **)(piVar10 + 0x14) = pvVar11;
-    pvVar11 = (*param_1->zalloc)(param_1->opaque,uVar1,2);
+    pvVar11 = (*dest->zalloc)(dest->opaque,uVar1,2);
     uVar1 = piVar10[0x1d].dummy;
     *(void **)(piVar10 + 0x18) = pvVar11;
-    pvVar11 = (*param_1->zalloc)(param_1->opaque,uVar1,2);
+    pvVar11 = (*dest->zalloc)(dest->opaque,uVar1,2);
     uVar1 = piVar10[0x5bc].dummy;
     *(void **)(piVar10 + 0x1a) = pvVar11;
-    pvVar11 = (*param_1->zalloc)(param_1->opaque,uVar1,4);
+    pvVar11 = (*dest->zalloc)(dest->opaque,uVar1,4);
     *(void **)(piVar10 + 4) = pvVar11;
     if (((*(void **)(piVar10 + 0x14) == (void *)0x0) || (*(longlong *)(piVar10 + 0x18) == 0)) ||
        ((*(longlong *)(piVar10 + 0x1a) == 0 || (pvVar11 == (void *)0x0)))) {
-      deflateEnd(param_1);
+      deflateEnd(dest);
       iVar9 = -4;
     }
     else {
@@ -1163,7 +1146,7 @@ int __cdecl deflateCopy(z_stream_s *param_1,z_stream_s *param_2)
 
 // 1437C8660  longest_match  (zlib/deflate.c:1130)
 
-uint __cdecl longest_match(internal_state *param_1,uint param_2)
+uint __cdecl longest_match(internal_state *s,uint cur_match)
 
 {
   char *pcVar1;
@@ -1185,29 +1168,29 @@ uint __cdecl longest_match(internal_state *param_1,uint param_2)
   uint uVar17;
   uint uVar18;
   
-  uVar15 = param_1[0x25].dummy;
-  uVar11 = (ulonglong)param_1[0x28].dummy;
-  lVar5 = *(longlong *)(param_1 + 0x14);
-  lVar6 = *(longlong *)(param_1 + 0x18);
+  uVar15 = s[0x25].dummy;
+  uVar11 = (ulonglong)s[0x28].dummy;
+  lVar5 = *(longlong *)(s + 0x14);
+  lVar6 = *(longlong *)(s + 0x18);
   pcVar3 = (char *)((ulonglong)uVar15 + lVar5);
   cVar16 = pcVar3[uVar11 - 1];
   uVar18 = 0;
-  if (param_1[0x11].dummy - 0x106U < uVar15) {
-    uVar18 = (uVar15 - param_1[0x11].dummy) + 0x106;
+  if (s[0x11].dummy - 0x106U < uVar15) {
+    uVar18 = (uVar15 - s[0x11].dummy) + 0x106;
   }
   cVar8 = pcVar3[uVar11];
   pcVar2 = pcVar3 + 0x102;
-  uVar15 = (uint)param_1[0x29].dummy >> 2;
-  if ((uint)param_1[0x28].dummy < (uint)param_1[0x2d].dummy) {
-    uVar15 = param_1[0x29].dummy;
+  uVar15 = (uint)s[0x29].dummy >> 2;
+  if ((uint)s[0x28].dummy < (uint)s[0x2d].dummy) {
+    uVar15 = s[0x29].dummy;
   }
-  uVar4 = param_1[0x27].dummy;
-  uVar17 = param_1[0x2e].dummy;
-  if (uVar4 < (uint)param_1[0x2e].dummy) {
+  uVar4 = s[0x27].dummy;
+  uVar17 = s[0x2e].dummy;
+  if (uVar4 < (uint)s[0x2e].dummy) {
     uVar17 = uVar4;
   }
   do {
-    pcVar7 = (char *)((ulonglong)param_2 + lVar5);
+    pcVar7 = (char *)((ulonglong)cur_match + lVar5);
     iVar9 = (int)uVar11;
     if ((((pcVar7[iVar9] == cVar8) && (pcVar7[(longlong)iVar9 + -1] == cVar16)) &&
         (*pcVar7 == *pcVar3)) && (pcVar7[1] == pcVar3[1])) {
@@ -1228,7 +1211,7 @@ uint __cdecl longest_match(internal_state *param_1,uint param_2)
       iVar12 = (int)pcVar14 - (int)pcVar2;
       uVar10 = iVar12 + 0x102;
       if (iVar9 < (int)uVar10) {
-        param_1[0x26].dummy = param_2;
+        s[0x26].dummy = cur_match;
         uVar11 = (ulonglong)uVar10;
         if ((int)uVar17 <= (int)uVar10) {
 LAB_1437c87f4:
@@ -1242,15 +1225,15 @@ LAB_1437c87f4:
       }
     }
     uVar10 = (uint)uVar11;
-    param_2 = (uint)*(ushort *)(lVar6 + (ulonglong)(param_1[0x13].dummy & param_2) * 2);
-    if ((param_2 <= uVar18) || (uVar15 = uVar15 - 1, uVar15 == 0)) goto LAB_1437c87f4;
+    cur_match = (uint)*(ushort *)(lVar6 + (ulonglong)(s[0x13].dummy & cur_match) * 2);
+    if ((cur_match <= uVar18) || (uVar15 = uVar15 - 1, uVar15 == 0)) goto LAB_1437c87f4;
   } while( true );
 }
 
 
 // 1437C8240  fill_window  (zlib/deflate.c:1370)
 
-void __cdecl fill_window(internal_state *param_1)
+void __cdecl fill_window(internal_state *s)
 
 {
   ushort *puVar1;
@@ -1262,7 +1245,7 @@ void __cdecl fill_window(internal_state *param_1)
   short sVar7;
   ulong uVar8;
   short *psVar9;
-  uchar *_Dst;
+  uchar *buf;
   uint uVar10;
   ulonglong _Size;
   uint uVar11;
@@ -1270,19 +1253,18 @@ void __cdecl fill_window(internal_state *param_1)
   uint uVar13;
   ulonglong uVar14;
   
-  uVar2 = param_1[0x11].dummy;
+  uVar2 = s[0x11].dummy;
   _Size = (ulonglong)uVar2;
-  uVar10 = param_1[0x27].dummy;
+  uVar10 = s[0x27].dummy;
   while( true ) {
-    uVar10 = (param_1[0x16].dummy - param_1[0x25].dummy) - uVar10;
-    if ((uVar2 - 0x106) + param_1[0x11].dummy <= (uint)param_1[0x25].dummy) {
-      memcpy(*(void **)(param_1 + 0x14),(void *)((longlong)*(void **)(param_1 + 0x14) + _Size),_Size
-            );
-      uVar12 = (ulonglong)(uint)param_1[0x1d].dummy;
-      lVar4 = *(longlong *)(param_1 + 0x1a);
-      param_1[0x26].dummy = param_1[0x26].dummy - uVar2;
-      param_1[0x25].dummy = param_1[0x25].dummy - uVar2;
-      param_1[0x21].dummy = param_1[0x21].dummy - uVar2;
+    uVar10 = (s[0x16].dummy - s[0x25].dummy) - uVar10;
+    if ((uVar2 - 0x106) + s[0x11].dummy <= (uint)s[0x25].dummy) {
+      memcpy(*(void **)(s + 0x14),(void *)((longlong)*(void **)(s + 0x14) + _Size),_Size);
+      uVar12 = (ulonglong)(uint)s[0x1d].dummy;
+      lVar4 = *(longlong *)(s + 0x1a);
+      s[0x26].dummy = s[0x26].dummy - uVar2;
+      s[0x25].dummy = s[0x25].dummy - uVar2;
+      s[0x21].dummy = s[0x21].dummy - uVar2;
       psVar9 = (short *)(lVar4 + uVar12 * 2);
       do {
         puVar1 = (ushort *)(psVar9 + -1);
@@ -1295,7 +1277,7 @@ void __cdecl fill_window(internal_state *param_1)
         uVar11 = (int)uVar12 - 1;
         uVar12 = (ulonglong)uVar11;
       } while (uVar11 != 0);
-      psVar9 = (short *)(*(longlong *)(param_1 + 0x18) + _Size * 2);
+      psVar9 = (short *)(*(longlong *)(s + 0x18) + _Size * 2);
       uVar11 = uVar2;
       do {
         puVar1 = (ushort *)(psVar9 + -1);
@@ -1309,12 +1291,11 @@ void __cdecl fill_window(internal_state *param_1)
       } while (uVar11 != 0);
       uVar10 = uVar10 + uVar2;
     }
-    plVar5 = *(longlong **)param_1;
+    plVar5 = *(longlong **)s;
     uVar11 = *(uint *)(plVar5 + 1);
     if (uVar11 == 0) break;
-    uVar13 = param_1[0x27].dummy;
-    _Dst = (uchar *)((ulonglong)(uint)param_1[0x25].dummy + (ulonglong)uVar13 +
-                    *(longlong *)(param_1 + 0x14));
+    uVar13 = s[0x27].dummy;
+    buf = (uchar *)((ulonglong)(uint)s[0x25].dummy + (ulonglong)uVar13 + *(longlong *)(s + 0x14));
     if (uVar11 <= uVar10) {
       uVar10 = uVar11;
     }
@@ -1323,66 +1304,65 @@ void __cdecl fill_window(internal_state *param_1)
     }
     else {
       *(uint *)(plVar5 + 1) = uVar11 - uVar10;
-      memcpy(_Dst,(void *)*plVar5,(ulonglong)uVar10);
+      memcpy(buf,(void *)*plVar5,(ulonglong)uVar10);
       if (*(int *)(plVar5[5] + 0x2c) == 1) {
-        uVar8 = adler32(*(ulong *)((longlong)plVar5 + 0x4c),_Dst,uVar10);
+        uVar8 = adler32(*(ulong *)((longlong)plVar5 + 0x4c),buf,uVar10);
 LAB_1437c8398:
         *(ulong *)((longlong)plVar5 + 0x4c) = uVar8;
       }
       else if (*(int *)(plVar5[5] + 0x2c) == 2) {
-        uVar8 = crc32(*(ulong *)((longlong)plVar5 + 0x4c),_Dst,uVar10);
+        uVar8 = crc32(*(ulong *)((longlong)plVar5 + 0x4c),buf,uVar10);
         goto LAB_1437c8398;
       }
       *plVar5 = *plVar5 + (ulonglong)uVar10;
       *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + uVar10;
-      uVar13 = param_1[0x27].dummy;
+      uVar13 = s[0x27].dummy;
     }
-    iVar3 = param_1[0x5c3].dummy;
+    iVar3 = s[0x5c3].dummy;
     uVar10 = uVar13 + uVar10;
-    param_1[0x27].dummy = uVar10;
+    s[0x27].dummy = uVar10;
     if (2 < uVar10 + iVar3) {
-      lVar4 = *(longlong *)(param_1 + 0x14);
-      uVar13 = param_1[0x25].dummy - iVar3;
+      lVar4 = *(longlong *)(s + 0x14);
+      uVar13 = s[0x25].dummy - iVar3;
       uVar12 = (ulonglong)uVar13;
       uVar11 = (uint)*(byte *)(uVar12 + lVar4);
-      param_1[0x1c].dummy = uVar11;
-      param_1[0x1c].dummy =
+      s[0x1c].dummy = uVar11;
+      s[0x1c].dummy =
            ((uint)*(byte *)((ulonglong)(uVar13 + 1) + lVar4) ^
-           uVar11 << ((byte)param_1[0x20].dummy & 0x1f)) & param_1[0x1f].dummy;
+           uVar11 << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
       if (iVar3 != 0) {
         uVar13 = uVar13 + 2;
         do {
           uVar14 = (ulonglong)uVar13;
-          lVar4 = *(longlong *)(param_1 + 0x1a);
+          lVar4 = *(longlong *)(s + 0x1a);
           uVar13 = uVar13 + 1;
-          lVar6 = *(longlong *)(param_1 + 0x18);
-          uVar10 = ((uint)*(byte *)(uVar14 + *(longlong *)(param_1 + 0x14)) ^
-                   param_1[0x1c].dummy << ((byte)param_1[0x20].dummy & 0x1f)) & param_1[0x1f].dummy;
-          param_1[0x1c].dummy = uVar10;
-          *(undefined2 *)(lVar6 + ((uint)param_1[0x13].dummy & uVar12) * 2) =
+          lVar6 = *(longlong *)(s + 0x18);
+          uVar10 = ((uint)*(byte *)(uVar14 + *(longlong *)(s + 0x14)) ^
+                   s[0x1c].dummy << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
+          s[0x1c].dummy = uVar10;
+          *(undefined2 *)(lVar6 + ((uint)s[0x13].dummy & uVar12) * 2) =
                *(undefined2 *)(lVar4 + (ulonglong)uVar10 * 2);
-          *(short *)(*(longlong *)(param_1 + 0x1a) + (ulonglong)(uint)param_1[0x1c].dummy * 2) =
-               (short)uVar12;
+          *(short *)(*(longlong *)(s + 0x1a) + (ulonglong)(uint)s[0x1c].dummy * 2) = (short)uVar12;
           uVar12 = (ulonglong)((int)uVar12 + 1);
-          param_1[0x5c3].dummy = param_1[0x5c3].dummy + -1;
-          uVar10 = param_1[0x27].dummy;
-          if (param_1[0x5c3].dummy + uVar10 < 3) break;
-        } while (param_1[0x5c3].dummy != 0);
+          s[0x5c3].dummy = s[0x5c3].dummy + -1;
+          uVar10 = s[0x27].dummy;
+          if (s[0x5c3].dummy + uVar10 < 3) break;
+        } while (s[0x5c3].dummy != 0);
       }
     }
-    if ((0x105 < uVar10) || (*(int *)(*(longlong *)param_1 + 8) == 0)) break;
+    if ((0x105 < uVar10) || (*(int *)(*(longlong *)s + 8) == 0)) break;
   }
-  uVar2 = param_1[0x5c6].dummy;
-  uVar10 = param_1[0x16].dummy;
+  uVar2 = s[0x5c6].dummy;
+  uVar10 = s[0x16].dummy;
   if (uVar2 < uVar10) {
-    uVar11 = param_1[0x27].dummy + param_1[0x25].dummy;
+    uVar11 = s[0x27].dummy + s[0x25].dummy;
     if (uVar2 < uVar11) {
       uVar10 = uVar10 - uVar11;
       if (0x102 < uVar10) {
         uVar10 = 0x102;
       }
-      memset((void *)((ulonglong)uVar11 + *(longlong *)(param_1 + 0x14)),0,(ulonglong)uVar10);
-      param_1[0x5c6].dummy = uVar10 + uVar11;
+      memset((void *)((ulonglong)uVar11 + *(longlong *)(s + 0x14)),0,(ulonglong)uVar10);
+      s[0x5c6].dummy = uVar10 + uVar11;
       return;
     }
     if (uVar2 < uVar11 + 0x102) {
@@ -1391,8 +1371,8 @@ LAB_1437c8398:
       if (uVar11 <= uVar10 - uVar2) {
         uVar13 = uVar11;
       }
-      memset((void *)((ulonglong)uVar2 + *(longlong *)(param_1 + 0x14)),0,(ulonglong)uVar13);
-      param_1[0x5c6].dummy = param_1[0x5c6].dummy + uVar13;
+      memset((void *)((ulonglong)uVar2 + *(longlong *)(s + 0x14)),0,(ulonglong)uVar13);
+      s[0x5c6].dummy = s[0x5c6].dummy + uVar13;
     }
   }
   return;
@@ -1401,7 +1381,7 @@ LAB_1437c8398:
 
 // 1437C6C20  deflate_stored  (zlib/deflate.c:1545)
 
-block_state __cdecl deflate_stored(internal_state *param_1,int param_2)
+block_state __cdecl deflate_stored(internal_state *s,int flush)
 
 {
   internal_state *piVar1;
@@ -1409,123 +1389,123 @@ block_state __cdecl deflate_stored(internal_state *param_1,int param_2)
   longlong lVar3;
   internal_state *piVar4;
   z_stream_s *pzVar5;
-  ulong uVar6;
+  ulong stored_len;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  char *pcVar9;
-  char *pcVar10;
-  uint uVar11;
+  char *pcVar8;
+  char *buf;
+  uint uVar9;
   
-  uVar7 = param_1[6].dummy - 5;
-  uVar6 = 0xffff;
-  if (uVar7 < 0xffff) {
-    uVar6 = uVar7;
+  uVar6 = s[6].dummy - 5;
+  stored_len = 0xffff;
+  if (uVar6 < 0xffff) {
+    stored_len = uVar6;
   }
-  pcVar10 = (char *)0x0;
+  buf = (char *)0x0;
   do {
-    uVar7 = param_1[0x27].dummy;
-    if (uVar7 < 2) {
-      fill_window(param_1);
-      uVar7 = param_1[0x27].dummy;
-      if (uVar7 == 0) {
-        if (param_2 == 0) {
+    uVar6 = s[0x27].dummy;
+    if (uVar6 < 2) {
+      fill_window(s);
+      uVar6 = s[0x27].dummy;
+      if (uVar6 == 0) {
+        if (flush == 0) {
           return need_more;
         }
-        uVar7 = param_1[0x21].dummy;
-        iVar2 = param_1[0x25].dummy;
-        param_1[0x5c3].dummy = 0;
-        if (param_2 != 4) {
-          if ((int)uVar7 < iVar2) {
-            if (-1 < (int)uVar7) {
-              pcVar10 = (char *)((ulonglong)uVar7 + *(longlong *)(param_1 + 0x14));
+        uVar6 = s[0x21].dummy;
+        iVar2 = s[0x25].dummy;
+        s[0x5c3].dummy = 0;
+        if (flush != 4) {
+          if ((int)uVar6 < iVar2) {
+            if (-1 < (int)uVar6) {
+              buf = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
             }
-            _tr_flush_block(param_1,pcVar10,iVar2 - uVar7,0);
-            pzVar5 = *(z_stream_s **)param_1;
-            param_1[0x21].dummy = param_1[0x25].dummy;
+            _tr_flush_block(s,buf,iVar2 - uVar6,0);
+            pzVar5 = *(z_stream_s **)s;
+            s[0x21].dummy = s[0x25].dummy;
             flush_pending(pzVar5);
-            if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+            if (*(int *)(*(longlong *)s + 0x18) == 0) {
               return need_more;
             }
           }
           return block_done;
         }
-        if (-1 < (int)uVar7) {
-          pcVar10 = (char *)((ulonglong)uVar7 + *(longlong *)(param_1 + 0x14));
+        if (-1 < (int)uVar6) {
+          buf = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
         }
-        _tr_flush_block(param_1,pcVar10,iVar2 - uVar7,1);
-        pzVar5 = *(z_stream_s **)param_1;
-        param_1[0x21].dummy = param_1[0x25].dummy;
+        _tr_flush_block(s,buf,iVar2 - uVar6,1);
+        pzVar5 = *(z_stream_s **)s;
+        s[0x21].dummy = s[0x25].dummy;
         flush_pending(pzVar5);
-        return (*(int *)(*(longlong *)param_1 + 0x18) != 0) + finish_started;
+        return (*(int *)(*(longlong *)s + 0x18) != 0) + finish_started;
       }
     }
-    uVar11 = param_1[0x21].dummy;
-    piVar4 = param_1 + 0x25;
-    piVar4->dummy = piVar4->dummy + uVar7;
-    uVar7 = param_1[0x25].dummy;
-    param_1[0x27].dummy = 0;
-    uVar8 = uVar11 + uVar6;
-    if ((piVar4->dummy == 0) || (uVar8 <= uVar7)) {
-      param_1[0x25].dummy = uVar8;
-      param_1[0x27].dummy = uVar7 - uVar8;
-      pcVar9 = pcVar10;
-      if (-1 < (int)uVar11) {
-        pcVar9 = (char *)((ulonglong)uVar11 + *(longlong *)(param_1 + 0x14));
+    uVar9 = s[0x21].dummy;
+    piVar4 = s + 0x25;
+    piVar4->dummy = piVar4->dummy + uVar6;
+    uVar6 = s[0x25].dummy;
+    s[0x27].dummy = 0;
+    uVar7 = uVar9 + stored_len;
+    if ((piVar4->dummy == 0) || (uVar7 <= uVar6)) {
+      s[0x25].dummy = uVar7;
+      s[0x27].dummy = uVar6 - uVar7;
+      pcVar8 = buf;
+      if (-1 < (int)uVar9) {
+        pcVar8 = (char *)((ulonglong)uVar9 + *(longlong *)(s + 0x14));
       }
-      _tr_flush_block(param_1,pcVar9,uVar6,0);
-      lVar3 = *(longlong *)param_1;
-      param_1[0x21].dummy = param_1[0x25].dummy;
+      _tr_flush_block(s,pcVar8,stored_len,0);
+      lVar3 = *(longlong *)s;
+      s[0x21].dummy = s[0x25].dummy;
       piVar4 = *(internal_state **)(lVar3 + 0x28);
       _tr_flush_bits(piVar4);
-      uVar7 = *(uint *)(lVar3 + 0x18);
+      uVar6 = *(uint *)(lVar3 + 0x18);
       if ((uint)piVar4[10].dummy <= *(uint *)(lVar3 + 0x18)) {
-        uVar7 = piVar4[10].dummy;
+        uVar6 = piVar4[10].dummy;
       }
-      if (uVar7 != 0) {
-        memcpy(*(void **)(lVar3 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar7);
-        *(longlong *)(lVar3 + 0x10) = *(longlong *)(lVar3 + 0x10) + (ulonglong)uVar7;
-        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar7;
-        *(int *)(lVar3 + 0x1c) = *(int *)(lVar3 + 0x1c) + uVar7;
-        *(int *)(lVar3 + 0x18) = *(int *)(lVar3 + 0x18) - uVar7;
+      if (uVar6 != 0) {
+        memcpy(*(void **)(lVar3 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar6);
+        *(longlong *)(lVar3 + 0x10) = *(longlong *)(lVar3 + 0x10) + (ulonglong)uVar6;
+        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar6;
+        *(int *)(lVar3 + 0x1c) = *(int *)(lVar3 + 0x1c) + uVar6;
+        *(int *)(lVar3 + 0x18) = *(int *)(lVar3 + 0x18) - uVar6;
         piVar1 = piVar4 + 10;
-        piVar1->dummy = piVar1->dummy - uVar7;
+        piVar1->dummy = piVar1->dummy - uVar6;
         if (piVar1->dummy == 0) {
           *(undefined8 *)(piVar4 + 8) = *(undefined8 *)(piVar4 + 4);
         }
       }
-      if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+      if (*(int *)(*(longlong *)s + 0x18) == 0) {
         return need_more;
       }
     }
-    uVar7 = param_1[0x21].dummy;
-    uVar11 = param_1[0x25].dummy - uVar7;
-    if (param_1[0x11].dummy - 0x106U <= uVar11) {
-      pcVar9 = pcVar10;
-      if (-1 < (int)uVar7) {
-        pcVar9 = (char *)((ulonglong)uVar7 + *(longlong *)(param_1 + 0x14));
+    uVar6 = s[0x21].dummy;
+    uVar9 = s[0x25].dummy - uVar6;
+    if (s[0x11].dummy - 0x106U <= uVar9) {
+      pcVar8 = buf;
+      if (-1 < (int)uVar6) {
+        pcVar8 = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
       }
-      _tr_flush_block(param_1,pcVar9,uVar11,0);
-      lVar3 = *(longlong *)param_1;
-      param_1[0x21].dummy = param_1[0x25].dummy;
+      _tr_flush_block(s,pcVar8,uVar9,0);
+      lVar3 = *(longlong *)s;
+      s[0x21].dummy = s[0x25].dummy;
       piVar4 = *(internal_state **)(lVar3 + 0x28);
       _tr_flush_bits(piVar4);
-      uVar7 = *(uint *)(lVar3 + 0x18);
+      uVar6 = *(uint *)(lVar3 + 0x18);
       if ((uint)piVar4[10].dummy <= *(uint *)(lVar3 + 0x18)) {
-        uVar7 = piVar4[10].dummy;
+        uVar6 = piVar4[10].dummy;
       }
-      if (uVar7 != 0) {
-        memcpy(*(void **)(lVar3 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar7);
-        *(longlong *)(lVar3 + 0x10) = *(longlong *)(lVar3 + 0x10) + (ulonglong)uVar7;
-        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar7;
-        *(int *)(lVar3 + 0x1c) = *(int *)(lVar3 + 0x1c) + uVar7;
-        *(int *)(lVar3 + 0x18) = *(int *)(lVar3 + 0x18) - uVar7;
+      if (uVar6 != 0) {
+        memcpy(*(void **)(lVar3 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar6);
+        *(longlong *)(lVar3 + 0x10) = *(longlong *)(lVar3 + 0x10) + (ulonglong)uVar6;
+        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar6;
+        *(int *)(lVar3 + 0x1c) = *(int *)(lVar3 + 0x1c) + uVar6;
+        *(int *)(lVar3 + 0x18) = *(int *)(lVar3 + 0x18) - uVar6;
         piVar1 = piVar4 + 10;
-        piVar1->dummy = piVar1->dummy - uVar7;
+        piVar1->dummy = piVar1->dummy - uVar6;
         if (piVar1->dummy == 0) {
           *(undefined8 *)(piVar4 + 8) = *(undefined8 *)(piVar4 + 4);
         }
       }
-      if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+      if (*(int *)(*(longlong *)s + 0x18) == 0) {
         return need_more;
       }
     }
@@ -1535,7 +1515,7 @@ block_state __cdecl deflate_stored(internal_state *param_1,int param_2)
 
 // 1437C6F60  deflate_fast  (zlib/deflate.c:1609)
 
-block_state __cdecl deflate_fast(internal_state *param_1,int param_2)
+block_state __cdecl deflate_fast(internal_state *s,int flush)
 
 {
   internal_state *piVar1;
@@ -1546,167 +1526,160 @@ block_state __cdecl deflate_fast(internal_state *param_1,int param_2)
   uint uVar6;
   short sVar7;
   ushort uVar8;
-  char *pcVar9;
-  char *pcVar10;
-  byte bVar11;
-  uint uVar12;
-  bool bVar13;
+  char *buf;
+  char *buf_00;
+  byte bVar9;
+  uint uVar10;
+  bool bVar11;
   
-  pcVar10 = (char *)0x0;
+  buf_00 = (char *)0x0;
   do {
-    uVar12 = param_1[0x27].dummy;
-    if (uVar12 < 0x106) {
-      fill_window(param_1);
-      uVar12 = param_1[0x27].dummy;
-      if ((uVar12 < 0x106) && (param_2 == 0)) {
+    uVar10 = s[0x27].dummy;
+    if (uVar10 < 0x106) {
+      fill_window(s);
+      uVar10 = s[0x27].dummy;
+      if ((uVar10 < 0x106) && (flush == 0)) {
         return need_more;
       }
-      if (uVar12 == 0) {
-        uVar12 = param_1[0x25].dummy;
+      if (uVar10 == 0) {
+        uVar10 = s[0x25].dummy;
         uVar6 = 2;
-        if (uVar12 < 2) {
-          uVar6 = uVar12;
+        if (uVar10 < 2) {
+          uVar6 = uVar10;
         }
-        param_1[0x5c3].dummy = uVar6;
-        if (param_2 == 4) {
-          uVar6 = param_1[0x21].dummy;
+        s[0x5c3].dummy = uVar6;
+        if (flush == 4) {
+          uVar6 = s[0x21].dummy;
           if (-1 < (int)uVar6) {
-            pcVar10 = (char *)((ulonglong)uVar6 + *(longlong *)(param_1 + 0x14));
+            buf_00 = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
           }
-          _tr_flush_block(param_1,pcVar10,uVar12 - uVar6,1);
-          pzVar5 = *(z_stream_s **)param_1;
-          param_1[0x21].dummy = param_1[0x25].dummy;
+          _tr_flush_block(s,buf_00,uVar10 - uVar6,1);
+          pzVar5 = *(z_stream_s **)s;
+          s[0x21].dummy = s[0x25].dummy;
           flush_pending(pzVar5);
-          return (*(int *)(*(longlong *)param_1 + 0x18) != 0) + finish_started;
+          return (*(int *)(*(longlong *)s + 0x18) != 0) + finish_started;
         }
-        if (param_1[0x5bd].dummy != 0) {
-          uVar6 = param_1[0x21].dummy;
+        if (s[0x5bd].dummy != 0) {
+          uVar6 = s[0x21].dummy;
           if (-1 < (int)uVar6) {
-            pcVar10 = (char *)((ulonglong)uVar6 + *(longlong *)(param_1 + 0x14));
+            buf_00 = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
           }
-          _tr_flush_block(param_1,pcVar10,uVar12 - uVar6,0);
-          pzVar5 = *(z_stream_s **)param_1;
-          param_1[0x21].dummy = param_1[0x25].dummy;
+          _tr_flush_block(s,buf_00,uVar10 - uVar6,0);
+          pzVar5 = *(z_stream_s **)s;
+          s[0x21].dummy = s[0x25].dummy;
           flush_pending(pzVar5);
-          if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+          if (*(int *)(*(longlong *)s + 0x18) == 0) {
             return need_more;
           }
         }
         return block_done;
       }
     }
-    if (2 < uVar12) {
-      lVar2 = *(longlong *)(param_1 + 0x1a);
-      lVar3 = *(longlong *)(param_1 + 0x18);
-      uVar12 = ((uint)*(byte *)((ulonglong)(param_1[0x25].dummy + 2) + *(longlong *)(param_1 + 0x14)
-                               ) ^ param_1[0x1c].dummy << ((byte)param_1[0x20].dummy & 0x1f)) &
-               param_1[0x1f].dummy;
-      param_1[0x1c].dummy = uVar12;
-      *(undefined2 *)(lVar3 + (ulonglong)(uint)(param_1[0x25].dummy & param_1[0x13].dummy) * 2) =
-           *(undefined2 *)(lVar2 + (ulonglong)uVar12 * 2);
+    if (2 < uVar10) {
+      lVar2 = *(longlong *)(s + 0x1a);
+      lVar3 = *(longlong *)(s + 0x18);
+      uVar10 = ((uint)*(byte *)((ulonglong)(s[0x25].dummy + 2) + *(longlong *)(s + 0x14)) ^
+               s[0x1c].dummy << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
+      s[0x1c].dummy = uVar10;
+      *(undefined2 *)(lVar3 + (ulonglong)(uint)(s[0x25].dummy & s[0x13].dummy) * 2) =
+           *(undefined2 *)(lVar2 + (ulonglong)uVar10 * 2);
       uVar8 = *(ushort *)
-               (*(longlong *)(param_1 + 0x18) +
-               (ulonglong)(uint)(param_1[0x25].dummy & param_1[0x13].dummy) * 2);
-      *(short *)(*(longlong *)(param_1 + 0x1a) + (ulonglong)(uint)param_1[0x1c].dummy * 2) =
-           (short)param_1[0x25].dummy;
-      if ((uVar8 != 0) && (param_1[0x25].dummy - (uint)uVar8 <= param_1[0x11].dummy - 0x106U)) {
-        uVar12 = longest_match(param_1,(uint)uVar8);
-        param_1[0x22].dummy = uVar12;
+               (*(longlong *)(s + 0x18) + (ulonglong)(uint)(s[0x25].dummy & s[0x13].dummy) * 2);
+      *(short *)(*(longlong *)(s + 0x1a) + (ulonglong)(uint)s[0x1c].dummy * 2) =
+           (short)s[0x25].dummy;
+      if ((uVar8 != 0) && (s[0x25].dummy - (uint)uVar8 <= s[0x11].dummy - 0x106U)) {
+        uVar10 = longest_match(s,(uint)uVar8);
+        s[0x22].dummy = uVar10;
       }
     }
-    if ((uint)param_1[0x22].dummy < 3) {
-      bVar11 = *(byte *)((ulonglong)(uint)param_1[0x25].dummy + *(longlong *)(param_1 + 0x14));
-      *(undefined2 *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) =
-           0;
-      *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar11;
-      param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-      *(short *)&param_1[(ulonglong)bVar11 + 0x2f].dummy =
-           (short)param_1[(ulonglong)bVar11 + 0x2f].dummy + 1;
-      bVar13 = param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1;
-      param_1[0x27].dummy = param_1[0x27].dummy + -1;
+    if ((uint)s[0x22].dummy < 3) {
+      bVar9 = *(byte *)((ulonglong)(uint)s[0x25].dummy + *(longlong *)(s + 0x14));
+      *(undefined2 *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = 0;
+      *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar9;
+      s[0x5bd].dummy = s[0x5bd].dummy + 1;
+      *(short *)&s[(ulonglong)bVar9 + 0x2f].dummy = (short)s[(ulonglong)bVar9 + 0x2f].dummy + 1;
+      bVar11 = s[0x5bd].dummy == s[0x5bc].dummy + -1;
+      s[0x27].dummy = s[0x27].dummy + -1;
 LAB_1437c7230:
-      param_1[0x25].dummy = param_1[0x25].dummy + 1;
-      uVar12 = param_1[0x25].dummy;
+      s[0x25].dummy = s[0x25].dummy + 1;
+      uVar10 = s[0x25].dummy;
     }
     else {
-      bVar11 = (char)param_1[0x22].dummy - 3;
-      sVar7 = (short)param_1[0x25].dummy - (short)param_1[0x26].dummy;
-      *(short *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) = sVar7
-      ;
+      bVar9 = (char)s[0x22].dummy - 3;
+      sVar7 = (short)s[0x25].dummy - (short)s[0x26].dummy;
+      *(short *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = sVar7;
       uVar8 = sVar7 - 1;
-      *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar11;
-      param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-      *(short *)&param_1[(ulonglong)(byte)(&_length_code)[bVar11] + 0x130].dummy =
-           (short)param_1[(ulonglong)(byte)(&_length_code)[bVar11] + 0x130].dummy + 1;
+      *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar9;
+      s[0x5bd].dummy = s[0x5bd].dummy + 1;
+      *(short *)&s[(ulonglong)(byte)(&_length_code)[bVar9] + 0x130].dummy =
+           (short)s[(ulonglong)(byte)(&_length_code)[bVar9] + 0x130].dummy + 1;
       if (uVar8 < 0x100) {
-        bVar11 = (&_dist_code)[uVar8];
+        bVar9 = (&_dist_code)[uVar8];
       }
       else {
-        bVar11 = (&DAT_1447374e0)[uVar8 >> 7];
+        bVar9 = (&DAT_1447374e0)[uVar8 >> 7];
       }
-      *(short *)&param_1[(ulonglong)bVar11 + 0x26c].dummy =
-           (short)param_1[(ulonglong)bVar11 + 0x26c].dummy + 1;
-      uVar12 = param_1[0x22].dummy;
-      bVar13 = param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1;
-      uVar6 = param_1[0x27].dummy - uVar12;
-      param_1[0x27].dummy = uVar6;
-      if ((uVar12 <= (uint)param_1[0x2a].dummy) && (2 < uVar6)) {
-        param_1[0x22].dummy = uVar12 - 1;
+      *(short *)&s[(ulonglong)bVar9 + 0x26c].dummy = (short)s[(ulonglong)bVar9 + 0x26c].dummy + 1;
+      uVar10 = s[0x22].dummy;
+      bVar11 = s[0x5bd].dummy == s[0x5bc].dummy + -1;
+      uVar6 = s[0x27].dummy - uVar10;
+      s[0x27].dummy = uVar6;
+      if ((uVar10 <= (uint)s[0x2a].dummy) && (2 < uVar6)) {
+        s[0x22].dummy = uVar10 - 1;
         do {
-          param_1[0x25].dummy = param_1[0x25].dummy + 1;
-          lVar2 = *(longlong *)(param_1 + 0x18);
-          uVar12 = ((uint)*(byte *)((ulonglong)(param_1[0x25].dummy + 2) +
-                                   *(longlong *)(param_1 + 0x14)) ^
-                   param_1[0x1c].dummy << ((byte)param_1[0x20].dummy & 0x1f)) & param_1[0x1f].dummy;
-          lVar3 = *(longlong *)(param_1 + 0x1a);
-          param_1[0x1c].dummy = uVar12;
-          *(undefined2 *)(lVar2 + (ulonglong)(uint)(param_1[0x13].dummy & param_1[0x25].dummy) * 2)
-               = *(undefined2 *)(lVar3 + (ulonglong)uVar12 * 2);
-          *(short *)(*(longlong *)(param_1 + 0x1a) + (ulonglong)(uint)param_1[0x1c].dummy * 2) =
-               (short)param_1[0x25].dummy;
-          piVar4 = param_1 + 0x22;
+          s[0x25].dummy = s[0x25].dummy + 1;
+          lVar2 = *(longlong *)(s + 0x18);
+          uVar10 = ((uint)*(byte *)((ulonglong)(s[0x25].dummy + 2) + *(longlong *)(s + 0x14)) ^
+                   s[0x1c].dummy << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
+          lVar3 = *(longlong *)(s + 0x1a);
+          s[0x1c].dummy = uVar10;
+          *(undefined2 *)(lVar2 + (ulonglong)(uint)(s[0x13].dummy & s[0x25].dummy) * 2) =
+               *(undefined2 *)(lVar3 + (ulonglong)uVar10 * 2);
+          *(short *)(*(longlong *)(s + 0x1a) + (ulonglong)(uint)s[0x1c].dummy * 2) =
+               (short)s[0x25].dummy;
+          piVar4 = s + 0x22;
           piVar4->dummy = piVar4->dummy + -1;
         } while (piVar4->dummy != 0);
         goto LAB_1437c7230;
       }
-      lVar2 = *(longlong *)(param_1 + 0x14);
-      uVar12 = param_1[0x25].dummy + uVar12;
-      param_1[0x25].dummy = uVar12;
-      param_1[0x22].dummy = 0;
-      uVar6 = (uint)*(byte *)((ulonglong)uVar12 + lVar2);
-      param_1[0x1c].dummy = uVar6;
-      param_1[0x1c].dummy =
-           (uVar6 << ((byte)param_1[0x20].dummy & 0x1f) ^
-           (uint)*(byte *)((ulonglong)(uVar12 + 1) + lVar2)) & param_1[0x1f].dummy;
+      lVar2 = *(longlong *)(s + 0x14);
+      uVar10 = s[0x25].dummy + uVar10;
+      s[0x25].dummy = uVar10;
+      s[0x22].dummy = 0;
+      uVar6 = (uint)*(byte *)((ulonglong)uVar10 + lVar2);
+      s[0x1c].dummy = uVar6;
+      s[0x1c].dummy =
+           (uVar6 << ((byte)s[0x20].dummy & 0x1f) ^ (uint)*(byte *)((ulonglong)(uVar10 + 1) + lVar2)
+           ) & s[0x1f].dummy;
     }
-    if (bVar13) {
-      uVar6 = param_1[0x21].dummy;
-      pcVar9 = pcVar10;
+    if (bVar11) {
+      uVar6 = s[0x21].dummy;
+      buf = buf_00;
       if (-1 < (int)uVar6) {
-        pcVar9 = (char *)((ulonglong)uVar6 + *(longlong *)(param_1 + 0x14));
+        buf = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
       }
-      _tr_flush_block(param_1,pcVar9,uVar12 - uVar6,0);
-      lVar2 = *(longlong *)param_1;
-      param_1[0x21].dummy = param_1[0x25].dummy;
+      _tr_flush_block(s,buf,uVar10 - uVar6,0);
+      lVar2 = *(longlong *)s;
+      s[0x21].dummy = s[0x25].dummy;
       piVar4 = *(internal_state **)(lVar2 + 0x28);
       _tr_flush_bits(piVar4);
-      uVar12 = *(uint *)(lVar2 + 0x18);
+      uVar10 = *(uint *)(lVar2 + 0x18);
       if ((uint)piVar4[10].dummy <= *(uint *)(lVar2 + 0x18)) {
-        uVar12 = piVar4[10].dummy;
+        uVar10 = piVar4[10].dummy;
       }
-      if (uVar12 != 0) {
-        memcpy(*(void **)(lVar2 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar12);
-        *(longlong *)(lVar2 + 0x10) = *(longlong *)(lVar2 + 0x10) + (ulonglong)uVar12;
-        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar12;
-        *(int *)(lVar2 + 0x1c) = *(int *)(lVar2 + 0x1c) + uVar12;
-        *(int *)(lVar2 + 0x18) = *(int *)(lVar2 + 0x18) - uVar12;
+      if (uVar10 != 0) {
+        memcpy(*(void **)(lVar2 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar10);
+        *(longlong *)(lVar2 + 0x10) = *(longlong *)(lVar2 + 0x10) + (ulonglong)uVar10;
+        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar10;
+        *(int *)(lVar2 + 0x1c) = *(int *)(lVar2 + 0x1c) + uVar10;
+        *(int *)(lVar2 + 0x18) = *(int *)(lVar2 + 0x18) - uVar10;
         piVar1 = piVar4 + 10;
-        piVar1->dummy = piVar1->dummy - uVar12;
+        piVar1->dummy = piVar1->dummy - uVar10;
         if (piVar1->dummy == 0) {
           *(undefined8 *)(piVar4 + 8) = *(undefined8 *)(piVar4 + 4);
         }
       }
-      if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+      if (*(int *)(*(longlong *)s + 0x18) == 0) {
         return need_more;
       }
     }
@@ -1716,7 +1689,7 @@ LAB_1437c7230:
 
 // 1437C74E0  deflate_slow  (zlib/deflate.c:1711)
 
-block_state __cdecl deflate_slow(internal_state *param_1,int param_2)
+block_state __cdecl deflate_slow(internal_state *s,int flush)
 
 {
   internal_state *piVar1;
@@ -1732,189 +1705,182 @@ block_state __cdecl deflate_slow(internal_state *param_1,int param_2)
   short sVar11;
   ushort uVar12;
   char *pcVar13;
-  char *pcVar14;
-  uint uVar15;
-  byte bVar16;
+  char *buf;
+  uint uVar14;
+  byte bVar15;
+  uint uVar16;
   uint uVar17;
-  uint uVar18;
   
-  pcVar14 = (char *)0x0;
-  uVar15 = 2;
+  buf = (char *)0x0;
+  uVar14 = 2;
   do {
-    uVar17 = param_1[0x27].dummy;
-    uVar18 = 0;
-    if (uVar17 < 0x106) {
-      fill_window(param_1);
-      uVar17 = param_1[0x27].dummy;
-      if ((uVar17 < 0x106) && (param_2 == 0)) {
+    uVar16 = s[0x27].dummy;
+    uVar17 = 0;
+    if (uVar16 < 0x106) {
+      fill_window(s);
+      uVar16 = s[0x27].dummy;
+      if ((uVar16 < 0x106) && (flush == 0)) {
         return need_more;
       }
-      if (uVar17 == 0) {
-        if (param_1[0x24].dummy != 0) {
-          bVar16 = *(byte *)((ulonglong)(param_1[0x25].dummy - 1) + *(longlong *)(param_1 + 0x14));
-          *(undefined2 *)
-           (*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) = 0;
-          *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar16
-          ;
-          param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-          *(short *)&param_1[(ulonglong)bVar16 + 0x2f].dummy =
-               (short)param_1[(ulonglong)bVar16 + 0x2f].dummy + 1;
-          param_1[0x24].dummy = 0;
+      if (uVar16 == 0) {
+        if (s[0x24].dummy != 0) {
+          bVar15 = *(byte *)((ulonglong)(s[0x25].dummy - 1) + *(longlong *)(s + 0x14));
+          *(undefined2 *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = 0;
+          *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar15;
+          s[0x5bd].dummy = s[0x5bd].dummy + 1;
+          *(short *)&s[(ulonglong)bVar15 + 0x2f].dummy =
+               (short)s[(ulonglong)bVar15 + 0x2f].dummy + 1;
+          s[0x24].dummy = 0;
         }
-        uVar17 = param_1[0x25].dummy;
-        if (uVar17 < 2) {
-          uVar15 = uVar17;
+        uVar16 = s[0x25].dummy;
+        if (uVar16 < 2) {
+          uVar14 = uVar16;
         }
-        param_1[0x5c3].dummy = uVar15;
-        if (param_2 != 4) {
-          if (param_1[0x5bd].dummy != 0) {
-            uVar15 = param_1[0x21].dummy;
-            if (-1 < (int)uVar15) {
-              pcVar14 = (char *)((ulonglong)uVar15 + *(longlong *)(param_1 + 0x14));
+        s[0x5c3].dummy = uVar14;
+        if (flush != 4) {
+          if (s[0x5bd].dummy != 0) {
+            uVar14 = s[0x21].dummy;
+            if (-1 < (int)uVar14) {
+              buf = (char *)((ulonglong)uVar14 + *(longlong *)(s + 0x14));
             }
-            _tr_flush_block(param_1,pcVar14,uVar17 - uVar15,0);
-            pzVar9 = *(z_stream_s **)param_1;
-            param_1[0x21].dummy = param_1[0x25].dummy;
+            _tr_flush_block(s,buf,uVar16 - uVar14,0);
+            pzVar9 = *(z_stream_s **)s;
+            s[0x21].dummy = s[0x25].dummy;
             flush_pending(pzVar9);
-            if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+            if (*(int *)(*(longlong *)s + 0x18) == 0) {
               return need_more;
             }
           }
           return block_done;
         }
-        uVar15 = param_1[0x21].dummy;
-        if (-1 < (int)uVar15) {
-          pcVar14 = (char *)((ulonglong)uVar15 + *(longlong *)(param_1 + 0x14));
+        uVar14 = s[0x21].dummy;
+        if (-1 < (int)uVar14) {
+          buf = (char *)((ulonglong)uVar14 + *(longlong *)(s + 0x14));
         }
-        _tr_flush_block(param_1,pcVar14,uVar17 - uVar15,1);
-        pzVar9 = *(z_stream_s **)param_1;
-        param_1[0x21].dummy = param_1[0x25].dummy;
+        _tr_flush_block(s,buf,uVar16 - uVar14,1);
+        pzVar9 = *(z_stream_s **)s;
+        s[0x21].dummy = s[0x25].dummy;
         flush_pending(pzVar9);
-        return (*(int *)(*(longlong *)param_1 + 0x18) != 0) + finish_started;
+        return (*(int *)(*(longlong *)s + 0x18) != 0) + finish_started;
       }
     }
-    if (2 < uVar17) {
-      lVar7 = *(longlong *)(param_1 + 0x1a);
-      lVar8 = *(longlong *)(param_1 + 0x18);
-      uVar17 = ((uint)*(byte *)((ulonglong)(param_1[0x25].dummy + 2) + *(longlong *)(param_1 + 0x14)
-                               ) ^ param_1[0x1c].dummy << ((byte)param_1[0x20].dummy & 0x1f)) &
-               param_1[0x1f].dummy;
-      param_1[0x1c].dummy = uVar17;
-      *(undefined2 *)(lVar8 + (ulonglong)(uint)(param_1[0x25].dummy & param_1[0x13].dummy) * 2) =
-           *(undefined2 *)(lVar7 + (ulonglong)uVar17 * 2);
-      uVar18 = (uint)*(ushort *)
-                      (*(longlong *)(param_1 + 0x18) +
-                      (ulonglong)(uint)(param_1[0x25].dummy & param_1[0x13].dummy) * 2);
-      *(short *)(*(longlong *)(param_1 + 0x1a) + (ulonglong)(uint)param_1[0x1c].dummy * 2) =
-           (short)param_1[0x25].dummy;
+    if (2 < uVar16) {
+      lVar7 = *(longlong *)(s + 0x1a);
+      lVar8 = *(longlong *)(s + 0x18);
+      uVar16 = ((uint)*(byte *)((ulonglong)(s[0x25].dummy + 2) + *(longlong *)(s + 0x14)) ^
+               s[0x1c].dummy << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
+      s[0x1c].dummy = uVar16;
+      *(undefined2 *)(lVar8 + (ulonglong)(uint)(s[0x25].dummy & s[0x13].dummy) * 2) =
+           *(undefined2 *)(lVar7 + (ulonglong)uVar16 * 2);
+      uVar17 = (uint)*(ushort *)
+                      (*(longlong *)(s + 0x18) +
+                      (ulonglong)(uint)(s[0x25].dummy & s[0x13].dummy) * 2);
+      *(short *)(*(longlong *)(s + 0x1a) + (ulonglong)(uint)s[0x1c].dummy * 2) =
+           (short)s[0x25].dummy;
     }
-    uVar17 = param_1[0x22].dummy;
-    param_1[0x28].dummy = uVar17;
-    param_1[0x23].dummy = param_1[0x26].dummy;
-    param_1[0x22].dummy = 2;
-    uVar10 = uVar15;
-    if (((uVar18 != 0) && (uVar17 < (uint)param_1[0x2a].dummy)) &&
-       (param_1[0x25].dummy - uVar18 <= param_1[0x11].dummy - 0x106U)) {
-      uVar10 = longest_match(param_1,uVar18);
-      param_1[0x22].dummy = uVar10;
+    uVar16 = s[0x22].dummy;
+    s[0x28].dummy = uVar16;
+    s[0x23].dummy = s[0x26].dummy;
+    s[0x22].dummy = 2;
+    uVar10 = uVar14;
+    if (((uVar17 != 0) && (uVar16 < (uint)s[0x2a].dummy)) &&
+       (s[0x25].dummy - uVar17 <= s[0x11].dummy - 0x106U)) {
+      uVar10 = longest_match(s,uVar17);
+      s[0x22].dummy = uVar10;
       if ((uVar10 < 6) &&
-         ((param_1[0x2c].dummy == 1 ||
-          ((uVar10 == 3 && (0x1000 < (uint)(param_1[0x25].dummy - param_1[0x26].dummy))))))) {
-        param_1[0x22].dummy = 2;
+         ((s[0x2c].dummy == 1 || ((uVar10 == 3 && (0x1000 < (uint)(s[0x25].dummy - s[0x26].dummy))))
+          ))) {
+        s[0x22].dummy = 2;
         uVar10 = 2;
       }
     }
-    uVar17 = param_1[0x28].dummy;
-    if ((uVar17 < 3) || (uVar17 < uVar10)) {
-      if (param_1[0x24].dummy == 0) {
-        param_1[0x24].dummy = 1;
-        param_1[0x27].dummy = param_1[0x27].dummy + -1;
-        param_1[0x25].dummy = param_1[0x25].dummy + 1;
+    uVar16 = s[0x28].dummy;
+    if ((uVar16 < 3) || (uVar16 < uVar10)) {
+      if (s[0x24].dummy == 0) {
+        s[0x24].dummy = 1;
+        s[0x27].dummy = s[0x27].dummy + -1;
+        s[0x25].dummy = s[0x25].dummy + 1;
       }
       else {
-        bVar16 = *(byte *)((ulonglong)(param_1[0x25].dummy - 1) + *(longlong *)(param_1 + 0x14));
-        *(undefined2 *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2)
-             = 0;
-        *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar16;
-        param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-        *(short *)&param_1[(ulonglong)bVar16 + 0x2f].dummy =
-             (short)param_1[(ulonglong)bVar16 + 0x2f].dummy + 1;
-        if (param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1) {
-          uVar17 = param_1[0x21].dummy;
-          pcVar13 = pcVar14;
-          if (-1 < (int)uVar17) {
-            pcVar13 = (char *)((ulonglong)uVar17 + *(longlong *)(param_1 + 0x14));
+        bVar15 = *(byte *)((ulonglong)(s[0x25].dummy - 1) + *(longlong *)(s + 0x14));
+        *(undefined2 *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = 0;
+        *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar15;
+        s[0x5bd].dummy = s[0x5bd].dummy + 1;
+        *(short *)&s[(ulonglong)bVar15 + 0x2f].dummy = (short)s[(ulonglong)bVar15 + 0x2f].dummy + 1;
+        if (s[0x5bd].dummy == s[0x5bc].dummy + -1) {
+          uVar16 = s[0x21].dummy;
+          pcVar13 = buf;
+          if (-1 < (int)uVar16) {
+            pcVar13 = (char *)((ulonglong)uVar16 + *(longlong *)(s + 0x14));
           }
-          _tr_flush_block(param_1,pcVar13,param_1[0x25].dummy - uVar17,0);
-          pzVar9 = *(z_stream_s **)param_1;
-          param_1[0x21].dummy = param_1[0x25].dummy;
+          _tr_flush_block(s,pcVar13,s[0x25].dummy - uVar16,0);
+          pzVar9 = *(z_stream_s **)s;
+          s[0x21].dummy = s[0x25].dummy;
           flush_pending(pzVar9);
         }
-        lVar7 = *(longlong *)param_1;
-        param_1[0x25].dummy = param_1[0x25].dummy + 1;
-        param_1[0x27].dummy = param_1[0x27].dummy + -1;
+        lVar7 = *(longlong *)s;
+        s[0x25].dummy = s[0x25].dummy + 1;
+        s[0x27].dummy = s[0x27].dummy + -1;
         if (*(int *)(lVar7 + 0x18) == 0) {
           return need_more;
         }
       }
     }
     else {
-      iVar2 = param_1[0x25].dummy;
-      bVar16 = (char)uVar17 - 3;
-      iVar3 = param_1[0x27].dummy;
-      sVar11 = (short)iVar2 - (short)param_1[0x23].dummy;
-      *(short *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) =
-           sVar11 + -1;
+      iVar2 = s[0x25].dummy;
+      bVar15 = (char)uVar16 - 3;
+      iVar3 = s[0x27].dummy;
+      sVar11 = (short)iVar2 - (short)s[0x23].dummy;
+      *(short *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = sVar11 + -1;
       uVar12 = sVar11 - 2;
-      *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar16;
-      param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-      *(short *)&param_1[(ulonglong)(byte)(&_length_code)[bVar16] + 0x130].dummy =
-           (short)param_1[(ulonglong)(byte)(&_length_code)[bVar16] + 0x130].dummy + 1;
+      *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar15;
+      s[0x5bd].dummy = s[0x5bd].dummy + 1;
+      *(short *)&s[(ulonglong)(byte)(&_length_code)[bVar15] + 0x130].dummy =
+           (short)s[(ulonglong)(byte)(&_length_code)[bVar15] + 0x130].dummy + 1;
       if (uVar12 < 0x100) {
-        bVar16 = (&_dist_code)[uVar12];
+        bVar15 = (&_dist_code)[uVar12];
       }
       else {
-        bVar16 = (&DAT_1447374e0)[uVar12 >> 7];
+        bVar15 = (&DAT_1447374e0)[uVar12 >> 7];
       }
-      *(short *)&param_1[(ulonglong)bVar16 + 0x26c].dummy =
-           (short)param_1[(ulonglong)bVar16 + 0x26c].dummy + 1;
-      iVar4 = param_1[0x5bc].dummy;
-      iVar5 = param_1[0x5bd].dummy;
-      param_1[0x27].dummy = param_1[0x27].dummy + (1 - param_1[0x28].dummy);
-      param_1[0x28].dummy = param_1[0x28].dummy + -2;
+      *(short *)&s[(ulonglong)bVar15 + 0x26c].dummy = (short)s[(ulonglong)bVar15 + 0x26c].dummy + 1;
+      iVar4 = s[0x5bc].dummy;
+      iVar5 = s[0x5bd].dummy;
+      s[0x27].dummy = s[0x27].dummy + (1 - s[0x28].dummy);
+      s[0x28].dummy = s[0x28].dummy + -2;
       do {
-        iVar6 = param_1[0x25].dummy;
-        uVar17 = iVar6 + 1;
-        param_1[0x25].dummy = uVar17;
-        if (uVar17 <= (uint)(iVar2 + -3 + iVar3)) {
-          lVar7 = *(longlong *)(param_1 + 0x1a);
-          lVar8 = *(longlong *)(param_1 + 0x18);
-          uVar18 = ((uint)*(byte *)((ulonglong)(iVar6 + 3) + *(longlong *)(param_1 + 0x14)) ^
-                   param_1[0x1c].dummy << ((byte)param_1[0x20].dummy & 0x1f)) & param_1[0x1f].dummy;
-          param_1[0x1c].dummy = uVar18;
-          *(undefined2 *)(lVar8 + (ulonglong)(param_1[0x13].dummy & uVar17) * 2) =
-               *(undefined2 *)(lVar7 + (ulonglong)uVar18 * 2);
-          *(short *)(*(longlong *)(param_1 + 0x1a) + (ulonglong)(uint)param_1[0x1c].dummy * 2) =
-               (short)param_1[0x25].dummy;
-          uVar17 = param_1[0x25].dummy;
+        iVar6 = s[0x25].dummy;
+        uVar16 = iVar6 + 1;
+        s[0x25].dummy = uVar16;
+        if (uVar16 <= (uint)(iVar2 + -3 + iVar3)) {
+          lVar7 = *(longlong *)(s + 0x1a);
+          lVar8 = *(longlong *)(s + 0x18);
+          uVar17 = ((uint)*(byte *)((ulonglong)(iVar6 + 3) + *(longlong *)(s + 0x14)) ^
+                   s[0x1c].dummy << ((byte)s[0x20].dummy & 0x1f)) & s[0x1f].dummy;
+          s[0x1c].dummy = uVar17;
+          *(undefined2 *)(lVar8 + (ulonglong)(s[0x13].dummy & uVar16) * 2) =
+               *(undefined2 *)(lVar7 + (ulonglong)uVar17 * 2);
+          *(short *)(*(longlong *)(s + 0x1a) + (ulonglong)(uint)s[0x1c].dummy * 2) =
+               (short)s[0x25].dummy;
+          uVar16 = s[0x25].dummy;
         }
-        piVar1 = param_1 + 0x28;
+        piVar1 = s + 0x28;
         piVar1->dummy = piVar1->dummy + -1;
       } while (piVar1->dummy != 0);
-      param_1[0x24].dummy = 0;
-      param_1[0x25].dummy = uVar17 + 1;
-      param_1[0x22].dummy = 2;
+      s[0x24].dummy = 0;
+      s[0x25].dummy = uVar16 + 1;
+      s[0x22].dummy = 2;
       if (iVar5 == iVar4 + -1) {
-        uVar18 = param_1[0x21].dummy;
-        pcVar13 = pcVar14;
-        if (-1 < (int)uVar18) {
-          pcVar13 = (char *)((ulonglong)uVar18 + *(longlong *)(param_1 + 0x14));
+        uVar17 = s[0x21].dummy;
+        pcVar13 = buf;
+        if (-1 < (int)uVar17) {
+          pcVar13 = (char *)((ulonglong)uVar17 + *(longlong *)(s + 0x14));
         }
-        _tr_flush_block(param_1,pcVar13,(uVar17 + 1) - uVar18,0);
-        pzVar9 = *(z_stream_s **)param_1;
-        param_1[0x21].dummy = param_1[0x25].dummy;
+        _tr_flush_block(s,pcVar13,(uVar16 + 1) - uVar17,0);
+        pzVar9 = *(z_stream_s **)s;
+        s[0x21].dummy = s[0x25].dummy;
         flush_pending(pzVar9);
-        if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+        if (*(int *)(*(longlong *)s + 0x18) == 0) {
           return need_more;
         }
       }
@@ -1925,57 +1891,57 @@ block_state __cdecl deflate_slow(internal_state *param_1,int param_2)
 
 // 1437C7DE0  deflate_rle  (zlib/deflate.c:1842)
 
-block_state __cdecl deflate_rle(internal_state *param_1,int param_2)
+block_state __cdecl deflate_rle(internal_state *s,int flush)
 
 {
   internal_state *piVar1;
   char cVar2;
   int iVar3;
   longlong lVar4;
-  internal_state *piVar5;
-  z_stream_s *pzVar6;
-  char *pcVar7;
-  char *pcVar9;
+  internal_state *s_00;
+  z_stream_s *pzVar5;
+  char *pcVar6;
+  char *buf;
+  uint uVar8;
+  byte bVar9;
   uint uVar10;
-  byte bVar11;
-  uint uVar12;
-  char *pcVar13;
-  bool bVar14;
-  char *pcVar8;
+  char *pcVar11;
+  bool bVar12;
+  char *pcVar7;
   
-  pcVar9 = (char *)0x0;
+  buf = (char *)0x0;
   do {
-    uVar12 = param_1[0x27].dummy;
-    uVar10 = 0;
-    if (uVar12 < 0x103) {
-      fill_window(param_1);
-      uVar12 = param_1[0x27].dummy;
-      if ((uVar12 < 0x103) && (param_2 == 0)) {
+    uVar10 = s[0x27].dummy;
+    uVar8 = 0;
+    if (uVar10 < 0x103) {
+      fill_window(s);
+      uVar10 = s[0x27].dummy;
+      if ((uVar10 < 0x103) && (flush == 0)) {
         return need_more;
       }
-      if (uVar12 == 0) {
-        param_1[0x5c3].dummy = 0;
-        if (param_2 == 4) {
-          uVar10 = param_1[0x21].dummy;
-          if (-1 < (int)uVar10) {
-            pcVar9 = (char *)((ulonglong)uVar10 + *(longlong *)(param_1 + 0x14));
+      if (uVar10 == 0) {
+        s[0x5c3].dummy = 0;
+        if (flush == 4) {
+          uVar8 = s[0x21].dummy;
+          if (-1 < (int)uVar8) {
+            buf = (char *)((ulonglong)uVar8 + *(longlong *)(s + 0x14));
           }
-          _tr_flush_block(param_1,pcVar9,param_1[0x25].dummy - uVar10,1);
-          pzVar6 = *(z_stream_s **)param_1;
-          param_1[0x21].dummy = param_1[0x25].dummy;
-          flush_pending(pzVar6);
-          return (*(int *)(*(longlong *)param_1 + 0x18) != 0) + finish_started;
+          _tr_flush_block(s,buf,s[0x25].dummy - uVar8,1);
+          pzVar5 = *(z_stream_s **)s;
+          s[0x21].dummy = s[0x25].dummy;
+          flush_pending(pzVar5);
+          return (*(int *)(*(longlong *)s + 0x18) != 0) + finish_started;
         }
-        if (param_1[0x5bd].dummy != 0) {
-          uVar10 = param_1[0x21].dummy;
-          if (-1 < (int)uVar10) {
-            pcVar9 = (char *)((ulonglong)uVar10 + *(longlong *)(param_1 + 0x14));
+        if (s[0x5bd].dummy != 0) {
+          uVar8 = s[0x21].dummy;
+          if (-1 < (int)uVar8) {
+            buf = (char *)((ulonglong)uVar8 + *(longlong *)(s + 0x14));
           }
-          _tr_flush_block(param_1,pcVar9,param_1[0x25].dummy - uVar10,0);
-          pzVar6 = *(z_stream_s **)param_1;
-          param_1[0x21].dummy = param_1[0x25].dummy;
-          flush_pending(pzVar6);
-          if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+          _tr_flush_block(s,buf,s[0x25].dummy - uVar8,0);
+          pzVar5 = *(z_stream_s **)s;
+          s[0x21].dummy = s[0x25].dummy;
+          flush_pending(pzVar5);
+          if (*(int *)(*(longlong *)s + 0x18) == 0) {
             return need_more;
           }
           return block_done;
@@ -1983,85 +1949,82 @@ block_state __cdecl deflate_rle(internal_state *param_1,int param_2)
         return block_done;
       }
     }
-    param_1[0x22].dummy = 0;
-    if ((2 < uVar12) && (param_1[0x25].dummy != 0)) {
-      pcVar13 = (char *)(*(longlong *)(param_1 + 0x14) + (ulonglong)(uint)param_1[0x25].dummy);
-      cVar2 = pcVar13[-1];
-      if ((cVar2 == *pcVar13) && ((cVar2 == pcVar13[1] && (cVar2 == pcVar13[2])))) {
-        pcVar8 = pcVar13 + 2;
+    s[0x22].dummy = 0;
+    if ((2 < uVar10) && (s[0x25].dummy != 0)) {
+      pcVar11 = (char *)(*(longlong *)(s + 0x14) + (ulonglong)(uint)s[0x25].dummy);
+      cVar2 = pcVar11[-1];
+      if ((cVar2 == *pcVar11) && ((cVar2 == pcVar11[1] && (cVar2 == pcVar11[2])))) {
+        pcVar7 = pcVar11 + 2;
         do {
-          pcVar7 = pcVar8 + 1;
-          if (((((cVar2 != *pcVar7) || (pcVar7 = pcVar8 + 2, cVar2 != *pcVar7)) ||
-               (pcVar7 = pcVar8 + 3, cVar2 != *pcVar7)) ||
-              ((pcVar7 = pcVar8 + 4, cVar2 != *pcVar7 || (pcVar7 = pcVar8 + 5, cVar2 != *pcVar7))))
-             || ((pcVar7 = pcVar8 + 6, cVar2 != *pcVar7 ||
-                 ((pcVar7 = pcVar8 + 7, cVar2 != *pcVar7 || (pcVar7 = pcVar8 + 8, cVar2 != *pcVar7))
+          pcVar6 = pcVar7 + 1;
+          if (((((cVar2 != *pcVar6) || (pcVar6 = pcVar7 + 2, cVar2 != *pcVar6)) ||
+               (pcVar6 = pcVar7 + 3, cVar2 != *pcVar6)) ||
+              ((pcVar6 = pcVar7 + 4, cVar2 != *pcVar6 || (pcVar6 = pcVar7 + 5, cVar2 != *pcVar6))))
+             || ((pcVar6 = pcVar7 + 6, cVar2 != *pcVar6 ||
+                 ((pcVar6 = pcVar7 + 7, cVar2 != *pcVar6 || (pcVar6 = pcVar7 + 8, cVar2 != *pcVar6))
                  )))) break;
-          pcVar8 = pcVar7;
-        } while (pcVar7 < pcVar13 + 0x102);
-        uVar10 = ((int)pcVar7 - (int)(pcVar13 + 0x102)) + 0x102;
-        param_1[0x22].dummy = uVar10;
-        if (uVar12 < uVar10) {
-          param_1[0x22].dummy = uVar12;
-          uVar10 = uVar12;
+          pcVar7 = pcVar6;
+        } while (pcVar6 < pcVar11 + 0x102);
+        uVar8 = ((int)pcVar6 - (int)(pcVar11 + 0x102)) + 0x102;
+        s[0x22].dummy = uVar8;
+        if (uVar10 < uVar8) {
+          s[0x22].dummy = uVar10;
+          uVar8 = uVar10;
         }
       }
     }
-    if (uVar10 < 3) {
-      bVar11 = *(byte *)((ulonglong)(uint)param_1[0x25].dummy + *(longlong *)(param_1 + 0x14));
-      *(undefined2 *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) =
-           0;
-      *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar11;
-      param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-      *(short *)&param_1[(ulonglong)bVar11 + 0x2f].dummy =
-           (short)param_1[(ulonglong)bVar11 + 0x2f].dummy + 1;
-      bVar14 = param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1;
-      param_1[0x27].dummy = param_1[0x27].dummy + -1;
-      param_1[0x25].dummy = param_1[0x25].dummy + 1;
+    if (uVar8 < 3) {
+      bVar9 = *(byte *)((ulonglong)(uint)s[0x25].dummy + *(longlong *)(s + 0x14));
+      *(undefined2 *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = 0;
+      *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar9;
+      s[0x5bd].dummy = s[0x5bd].dummy + 1;
+      *(short *)&s[(ulonglong)bVar9 + 0x2f].dummy = (short)s[(ulonglong)bVar9 + 0x2f].dummy + 1;
+      bVar12 = s[0x5bd].dummy == s[0x5bc].dummy + -1;
+      s[0x27].dummy = s[0x27].dummy + -1;
+      s[0x25].dummy = s[0x25].dummy + 1;
     }
     else {
-      bVar11 = (char)param_1[0x22].dummy - 3;
-      *(undefined2 *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) =
-           1;
-      *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar11;
-      param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-      *(short *)&param_1[(ulonglong)(byte)(&_length_code)[bVar11] + 0x130].dummy =
-           (short)param_1[(ulonglong)(byte)(&_length_code)[bVar11] + 0x130].dummy + 1;
-      *(short *)&param_1[0x26c].dummy = (short)param_1[0x26c].dummy + 1;
-      bVar14 = param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1;
-      iVar3 = param_1[0x22].dummy;
-      param_1[0x22].dummy = 0;
-      param_1[0x27].dummy = param_1[0x27].dummy - iVar3;
-      param_1[0x25].dummy = param_1[0x25].dummy + iVar3;
+      bVar9 = (char)s[0x22].dummy - 3;
+      *(undefined2 *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = 1;
+      *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar9;
+      s[0x5bd].dummy = s[0x5bd].dummy + 1;
+      *(short *)&s[(ulonglong)(byte)(&_length_code)[bVar9] + 0x130].dummy =
+           (short)s[(ulonglong)(byte)(&_length_code)[bVar9] + 0x130].dummy + 1;
+      *(short *)&s[0x26c].dummy = (short)s[0x26c].dummy + 1;
+      bVar12 = s[0x5bd].dummy == s[0x5bc].dummy + -1;
+      iVar3 = s[0x22].dummy;
+      s[0x22].dummy = 0;
+      s[0x27].dummy = s[0x27].dummy - iVar3;
+      s[0x25].dummy = s[0x25].dummy + iVar3;
     }
-    if (bVar14) {
-      uVar10 = param_1[0x21].dummy;
-      pcVar13 = pcVar9;
-      if (-1 < (int)uVar10) {
-        pcVar13 = (char *)((ulonglong)uVar10 + *(longlong *)(param_1 + 0x14));
+    if (bVar12) {
+      uVar8 = s[0x21].dummy;
+      pcVar11 = buf;
+      if (-1 < (int)uVar8) {
+        pcVar11 = (char *)((ulonglong)uVar8 + *(longlong *)(s + 0x14));
       }
-      _tr_flush_block(param_1,pcVar13,param_1[0x25].dummy - uVar10,0);
-      lVar4 = *(longlong *)param_1;
-      param_1[0x21].dummy = param_1[0x25].dummy;
-      piVar5 = *(internal_state **)(lVar4 + 0x28);
-      _tr_flush_bits(piVar5);
-      uVar10 = *(uint *)(lVar4 + 0x18);
-      if ((uint)piVar5[10].dummy <= *(uint *)(lVar4 + 0x18)) {
-        uVar10 = piVar5[10].dummy;
+      _tr_flush_block(s,pcVar11,s[0x25].dummy - uVar8,0);
+      lVar4 = *(longlong *)s;
+      s[0x21].dummy = s[0x25].dummy;
+      s_00 = *(internal_state **)(lVar4 + 0x28);
+      _tr_flush_bits(s_00);
+      uVar8 = *(uint *)(lVar4 + 0x18);
+      if ((uint)s_00[10].dummy <= *(uint *)(lVar4 + 0x18)) {
+        uVar8 = s_00[10].dummy;
       }
-      if (uVar10 != 0) {
-        memcpy(*(void **)(lVar4 + 0x10),*(void **)(piVar5 + 8),(ulonglong)uVar10);
-        *(longlong *)(lVar4 + 0x10) = *(longlong *)(lVar4 + 0x10) + (ulonglong)uVar10;
-        *(ulonglong *)(piVar5 + 8) = *(longlong *)(piVar5 + 8) + (ulonglong)uVar10;
-        *(int *)(lVar4 + 0x1c) = *(int *)(lVar4 + 0x1c) + uVar10;
-        *(int *)(lVar4 + 0x18) = *(int *)(lVar4 + 0x18) - uVar10;
-        piVar1 = piVar5 + 10;
-        piVar1->dummy = piVar1->dummy - uVar10;
+      if (uVar8 != 0) {
+        memcpy(*(void **)(lVar4 + 0x10),*(void **)(s_00 + 8),(ulonglong)uVar8);
+        *(longlong *)(lVar4 + 0x10) = *(longlong *)(lVar4 + 0x10) + (ulonglong)uVar8;
+        *(ulonglong *)(s_00 + 8) = *(longlong *)(s_00 + 8) + (ulonglong)uVar8;
+        *(int *)(lVar4 + 0x1c) = *(int *)(lVar4 + 0x1c) + uVar8;
+        *(int *)(lVar4 + 0x18) = *(int *)(lVar4 + 0x18) - uVar8;
+        piVar1 = s_00 + 10;
+        piVar1->dummy = piVar1->dummy - uVar8;
         if (piVar1->dummy == 0) {
-          *(undefined8 *)(piVar5 + 8) = *(undefined8 *)(piVar5 + 4);
+          *(undefined8 *)(s_00 + 8) = *(undefined8 *)(s_00 + 4);
         }
       }
-      if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+      if (*(int *)(*(longlong *)s + 0x18) == 0) {
         return need_more;
       }
     }
@@ -2071,92 +2034,91 @@ block_state __cdecl deflate_rle(internal_state *param_1,int param_2)
 
 // 1437C7B30  deflate_huff  (zlib/deflate.c:1915)
 
-block_state __cdecl deflate_huff(internal_state *param_1,int param_2)
+block_state __cdecl deflate_huff(internal_state *s,int flush)
 
 {
   internal_state *piVar1;
   byte bVar2;
   longlong lVar3;
-  internal_state *piVar4;
-  z_stream_s *pzVar5;
-  char *pcVar6;
-  char *pcVar7;
-  int iVar8;
-  uint uVar9;
+  internal_state *s_00;
+  z_stream_s *pzVar4;
+  char *buf;
+  char *buf_00;
+  int iVar5;
+  uint uVar6;
   
-  pcVar7 = (char *)0x0;
-  while ((param_1[0x27].dummy != 0 || (fill_window(param_1), param_1[0x27].dummy != 0))) {
-    lVar3 = *(longlong *)(param_1 + 0x14);
-    param_1[0x22].dummy = 0;
-    bVar2 = *(byte *)((ulonglong)(uint)param_1[0x25].dummy + lVar3);
-    *(undefined2 *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) = 0;
-    *(byte *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = bVar2;
-    param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-    *(short *)&param_1[(ulonglong)bVar2 + 0x2f].dummy =
-         (short)param_1[(ulonglong)bVar2 + 0x2f].dummy + 1;
-    iVar8 = param_1[0x25].dummy + 1;
-    param_1[0x27].dummy = param_1[0x27].dummy + -1;
-    param_1[0x25].dummy = iVar8;
-    if (param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1) {
-      uVar9 = param_1[0x21].dummy;
-      pcVar6 = pcVar7;
-      if (-1 < (int)uVar9) {
-        pcVar6 = (char *)((ulonglong)uVar9 + *(longlong *)(param_1 + 0x14));
+  buf_00 = (char *)0x0;
+  while ((s[0x27].dummy != 0 || (fill_window(s), s[0x27].dummy != 0))) {
+    lVar3 = *(longlong *)(s + 0x14);
+    s[0x22].dummy = 0;
+    bVar2 = *(byte *)((ulonglong)(uint)s[0x25].dummy + lVar3);
+    *(undefined2 *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = 0;
+    *(byte *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = bVar2;
+    s[0x5bd].dummy = s[0x5bd].dummy + 1;
+    *(short *)&s[(ulonglong)bVar2 + 0x2f].dummy = (short)s[(ulonglong)bVar2 + 0x2f].dummy + 1;
+    iVar5 = s[0x25].dummy + 1;
+    s[0x27].dummy = s[0x27].dummy + -1;
+    s[0x25].dummy = iVar5;
+    if (s[0x5bd].dummy == s[0x5bc].dummy + -1) {
+      uVar6 = s[0x21].dummy;
+      buf = buf_00;
+      if (-1 < (int)uVar6) {
+        buf = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
       }
-      _tr_flush_block(param_1,pcVar6,iVar8 - uVar9,0);
-      lVar3 = *(longlong *)param_1;
-      param_1[0x21].dummy = param_1[0x25].dummy;
-      piVar4 = *(internal_state **)(lVar3 + 0x28);
-      _tr_flush_bits(piVar4);
-      uVar9 = *(uint *)(lVar3 + 0x18);
-      if ((uint)piVar4[10].dummy <= *(uint *)(lVar3 + 0x18)) {
-        uVar9 = piVar4[10].dummy;
+      _tr_flush_block(s,buf,iVar5 - uVar6,0);
+      lVar3 = *(longlong *)s;
+      s[0x21].dummy = s[0x25].dummy;
+      s_00 = *(internal_state **)(lVar3 + 0x28);
+      _tr_flush_bits(s_00);
+      uVar6 = *(uint *)(lVar3 + 0x18);
+      if ((uint)s_00[10].dummy <= *(uint *)(lVar3 + 0x18)) {
+        uVar6 = s_00[10].dummy;
       }
-      if (uVar9 != 0) {
-        memcpy(*(void **)(lVar3 + 0x10),*(void **)(piVar4 + 8),(ulonglong)uVar9);
-        *(longlong *)(lVar3 + 0x10) = *(longlong *)(lVar3 + 0x10) + (ulonglong)uVar9;
-        *(ulonglong *)(piVar4 + 8) = *(longlong *)(piVar4 + 8) + (ulonglong)uVar9;
-        *(int *)(lVar3 + 0x1c) = *(int *)(lVar3 + 0x1c) + uVar9;
-        *(int *)(lVar3 + 0x18) = *(int *)(lVar3 + 0x18) - uVar9;
-        piVar1 = piVar4 + 10;
-        piVar1->dummy = piVar1->dummy - uVar9;
+      if (uVar6 != 0) {
+        memcpy(*(void **)(lVar3 + 0x10),*(void **)(s_00 + 8),(ulonglong)uVar6);
+        *(longlong *)(lVar3 + 0x10) = *(longlong *)(lVar3 + 0x10) + (ulonglong)uVar6;
+        *(ulonglong *)(s_00 + 8) = *(longlong *)(s_00 + 8) + (ulonglong)uVar6;
+        *(int *)(lVar3 + 0x1c) = *(int *)(lVar3 + 0x1c) + uVar6;
+        *(int *)(lVar3 + 0x18) = *(int *)(lVar3 + 0x18) - uVar6;
+        piVar1 = s_00 + 10;
+        piVar1->dummy = piVar1->dummy - uVar6;
         if (piVar1->dummy == 0) {
-          *(undefined8 *)(piVar4 + 8) = *(undefined8 *)(piVar4 + 4);
+          *(undefined8 *)(s_00 + 8) = *(undefined8 *)(s_00 + 4);
         }
       }
-      if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+      if (*(int *)(*(longlong *)s + 0x18) == 0) {
         return need_more;
       }
     }
   }
-  if (param_2 == 0) {
+  if (flush == 0) {
     return need_more;
   }
-  param_1[0x5c3].dummy = 0;
-  if (param_2 != 4) {
-    if (param_1[0x5bd].dummy != 0) {
-      uVar9 = param_1[0x21].dummy;
-      if (-1 < (int)uVar9) {
-        pcVar7 = (char *)((ulonglong)uVar9 + *(longlong *)(param_1 + 0x14));
+  s[0x5c3].dummy = 0;
+  if (flush != 4) {
+    if (s[0x5bd].dummy != 0) {
+      uVar6 = s[0x21].dummy;
+      if (-1 < (int)uVar6) {
+        buf_00 = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
       }
-      _tr_flush_block(param_1,pcVar7,param_1[0x25].dummy - uVar9,0);
-      pzVar5 = *(z_stream_s **)param_1;
-      param_1[0x21].dummy = param_1[0x25].dummy;
-      flush_pending(pzVar5);
-      if (*(int *)(*(longlong *)param_1 + 0x18) == 0) {
+      _tr_flush_block(s,buf_00,s[0x25].dummy - uVar6,0);
+      pzVar4 = *(z_stream_s **)s;
+      s[0x21].dummy = s[0x25].dummy;
+      flush_pending(pzVar4);
+      if (*(int *)(*(longlong *)s + 0x18) == 0) {
         return need_more;
       }
     }
     return block_done;
   }
-  uVar9 = param_1[0x21].dummy;
-  if (-1 < (int)uVar9) {
-    pcVar7 = (char *)((ulonglong)uVar9 + *(longlong *)(param_1 + 0x14));
+  uVar6 = s[0x21].dummy;
+  if (-1 < (int)uVar6) {
+    buf_00 = (char *)((ulonglong)uVar6 + *(longlong *)(s + 0x14));
   }
-  _tr_flush_block(param_1,pcVar7,param_1[0x25].dummy - uVar9,1);
-  pzVar5 = *(z_stream_s **)param_1;
-  param_1[0x21].dummy = param_1[0x25].dummy;
-  flush_pending(pzVar5);
-  return (*(int *)(*(longlong *)param_1 + 0x18) != 0) + finish_started;
+  _tr_flush_block(s,buf_00,s[0x25].dummy - uVar6,1);
+  pzVar4 = *(z_stream_s **)s;
+  s[0x21].dummy = s[0x25].dummy;
+  flush_pending(pzVar4);
+  return (*(int *)(*(longlong *)s + 0x18) != 0) + finish_started;
 }
 

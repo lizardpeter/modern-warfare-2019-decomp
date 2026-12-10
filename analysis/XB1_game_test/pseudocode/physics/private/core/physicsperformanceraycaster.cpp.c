@@ -129,25 +129,25 @@ void __cdecl PhysPerfRaycast_Update(void)
   int iVar7;
   cg_t *pcVar8;
   ulong64 uVar9;
-  HavokPhysics_CollisionQueryResult *this;
-  uchar *puVar10;
-  ulong64 uVar11;
-  hkMemoryAllocator *phVar12;
-  int iVar13;
-  RefdefViewOrg *pRVar14;
-  ulonglong uVar15;
-  Physics_WorldId PVar16;
-  float fVar17;
-  float fVar18;
-  double dVar19;
+  HavokPhysics_CollisionQueryResult *result;
+  uchar *detailPriorityMap;
+  ulong64 uVar10;
+  hkMemoryAllocator *phVar11;
+  int iVar12;
+  RefdefViewOrg *pRVar13;
+  ulonglong uVar14;
+  Physics_WorldId worldId;
+  float fVar15;
+  float fVar16;
+  double dVar17;
+  double dVar18;
+  float fVar19;
   double dVar20;
   float fVar21;
-  double dVar22;
+  float epsilon;
+  float fVar22;
   float fVar23;
   float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
   undefined1 auStackY_1d8 [32];
   Physics_RaycastExtendedData local_198;
   undefined1 local_168 [16];
@@ -209,27 +209,27 @@ void __cdecl PhysPerfRaycast_Update(void)
                        ASSERT_TYPE_ASSERT,"(refdefView)","%s");
   }
   uVar6 = (pcVar8->refdef).view.refdefViewOrg_aab;
-  pRVar14 = &(pcVar8->refdef).view.org;
-  if (pRVar14 == (RefdefViewOrg *)0x0) {
+  pRVar13 = &(pcVar8->refdef).view.org;
+  if (pRVar13 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                        ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
   }
-  uVar5 = (uint)pRVar14 ^ uVar6;
-  local_128.v[0] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pRVar14->org).v[0]);
-  iVar13 = (int)pRVar1;
-  uVar5 = iVar13 + 0xcU ^ uVar6;
+  uVar5 = (uint)pRVar13 ^ uVar6;
+  local_128.v[0] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pRVar13->org).v[0]);
+  iVar12 = (int)pRVar1;
+  uVar5 = iVar12 + 0xcU ^ uVar6;
   local_128.v[1] = (float)((uVar5 + 2) * uVar5 ^ (uint)(pcVar8->refdef).view.org.org.v[1]);
-  uVar6 = iVar13 + 0x10U ^ uVar6;
+  uVar6 = iVar12 + 0x10U ^ uVar6;
   local_128.v[2] = (float)((uint)(pcVar8->refdef).view.org.org.v[2] ^ (uVar6 + 2) * uVar6);
-  fVar21 = 0.01;
+  fVar19 = 0.01;
   bVar4 = VecNCompareCustomEpsilon(&local_118,s_physPerfRaycasterCamForward.v,0.01,3);
-  fVar24 = 1.0;
+  epsilon = 1.0;
   if ((((!bVar4) ||
-       (bVar4 = VecNCompareCustomEpsilon(&local_108,s_physPerfRaycasterCamLeft.v,fVar21,3), !bVar4))
-      || (bVar4 = VecNCompareCustomEpsilon(&local_f8,s_physPerfRaycasterCamUp.v,fVar21,3), !bVar4))
-     || (bVar4 = VecNCompareCustomEpsilon(local_128.v,s_physPerfRaycasterCamPos.v,fVar24,3), !bVar4)
-     ) {
+       (bVar4 = VecNCompareCustomEpsilon(&local_108,s_physPerfRaycasterCamLeft.v,fVar19,3), !bVar4))
+      || (bVar4 = VecNCompareCustomEpsilon(&local_f8,s_physPerfRaycasterCamUp.v,fVar19,3), !bVar4))
+     || (bVar4 = VecNCompareCustomEpsilon(local_128.v,s_physPerfRaycasterCamPos.v,epsilon,3), !bVar4
+        )) {
     memset(s_PhysPerfRaycastSampleValues,0,0x40000);
     memset(s_PhysPerfRaycastSampleValuesCounts,0,0x10000);
     s_physPerfRaycasterCamForward._0_8_ = CONCAT44(fStack_114,local_118);
@@ -242,16 +242,16 @@ void __cdecl PhysPerfRaycast_Update(void)
     s_physPerfRaycasterCamPos.v[2] = local_128.v[2];
   }
   uVar9 = hkStopwatch::getTicksPerSecond();
-  dVar20 = (double)(longlong)uVar9;
-  dVar22 = 1.8446744073709552e+19;
+  dVar18 = (double)(longlong)uVar9;
+  dVar20 = 1.8446744073709552e+19;
   if ((longlong)uVar9 < 0) {
-    dVar20 = dVar20 + 1.8446744073709552e+19;
+    dVar18 = dVar18 + 1.8446744073709552e+19;
   }
-  dVar20 = 1.0 / dVar20;
-  PVar16 = PHYSICS_WORLD_ID_INVALID;
+  dVar18 = 1.0 / dVar18;
+  worldId = PHYSICS_WORLD_ID_INVALID;
   local_198.contents = -1;
   local_198.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
-  fVar21 = 0.0;
+  fVar19 = 0.0;
   local_198.collisionBuffer = 0.0;
   local_198.phaseSelection = All;
   local_198.insideHitType = Physics_RaycastInsideHitType_InsideHits;
@@ -262,95 +262,95 @@ void __cdecl PhysPerfRaycast_Update(void)
             ((HavokPhysics_IgnoreBodies *)local_168,0,0,true,false,false,false,false);
   local_198.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_168;
   if (PVar2 == Physics_DebugRaycasterMode_ClientPMove) {
-    PVar16 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
+    worldId = PHYSICS_WORLD_ID_CLIENT0_FIRST;
     local_198.contents = 0x30831;
   }
   else if (PVar2 == Physics_DebugRaycasterMode_ClientSim) {
-    PVar16 = PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+    worldId = PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
     local_198.contents = 0x800d31;
   }
   else if (PVar2 == Physics_DebugRaycasterMode_ClientWeaponsWorldOnly) {
-    PVar16 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+    worldId = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
     local_198.contents = 0x28078f1;
     local_198.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
     HavokPhysics_IgnoreBodies::SetIgnoreRefs((HavokPhysics_IgnoreBodies *)local_168,-2);
   }
   else if (PVar2 == Physics_DebugRaycasterMode_ClientWeapons) {
-    PVar16 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+    worldId = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
     local_198.contents = 0x28078f1;
     local_198.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
   }
-  this = Physics_AllocateCollisionQueryResult(PVar16,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST)
-  ;
-  bVar4 = Physics_IsDetailWorld(PVar16);
+  result = Physics_AllocateCollisionQueryResult
+                     (worldId,PHYSICS_COLLISIONQUERY_COLLECTION_TYPE_CLOSEST);
+  bVar4 = Physics_IsDetailWorld(worldId);
   if (bVar4) {
-    puVar10 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
-    Physics_AddDetailTrace(this,puVar10);
+    detailPriorityMap = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+    Physics_AddDetailTrace(result,detailPriorityMap);
   }
   pdVar3 = DVARINT_physics_debugRaycasterRaysPerFrame;
   if (DVARINT_physics_debugRaycasterRaysPerFrame != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_physics_debugRaycasterRaysPerFrame);
     if (0 < (pdVar3->current).integer) {
-      uVar15 = (ulonglong)(uint)(pdVar3->current).integer;
-      fVar23 = 256.0;
-      fVar27 = 4729.6533;
-      fVar26 = 4096.0;
-      fVar25 = 1e+06;
+      uVar14 = (ulonglong)(uint)(pdVar3->current).integer;
+      fVar21 = 256.0;
+      fVar24 = 4729.6533;
+      fVar23 = 4096.0;
+      fVar22 = 1e+06;
       do {
-        fVar17 = BG_flrand(fVar21,fVar24,&s_physPerfRaycastRandSeed);
-        fVar18 = BG_flrand(fVar21,fVar24,&s_physPerfRaycastRandSeed);
-        iVar13 = (int)(fVar17 * fVar23);
-        if (0xff < iVar13) {
-          iVar13 = 0xff;
+        fVar15 = BG_flrand(fVar19,epsilon,&s_physPerfRaycastRandSeed);
+        fVar16 = BG_flrand(fVar19,epsilon,&s_physPerfRaycastRandSeed);
+        iVar12 = (int)(fVar15 * fVar21);
+        if (0xff < iVar12) {
+          iVar12 = 0xff;
         }
-        if (iVar13 < 0) {
-          iVar13 = 0;
+        if (iVar12 < 0) {
+          iVar12 = 0;
         }
-        iVar7 = (int)(fVar18 * fVar23);
+        iVar7 = (int)(fVar16 * fVar21);
         if (0xff < iVar7) {
           iVar7 = 0xff;
         }
         if (iVar7 < 0) {
           iVar7 = 0;
         }
-        iVar13 = iVar7 * 0x100 + iVar13;
-        if (s_PhysPerfRaycastSampleValuesCounts[iVar13] != 0xff) {
-          fVar17 = 2364.8267 - fVar17 * fVar27;
-          fVar18 = 2364.8267 - fVar18 * fVar27;
+        iVar12 = iVar7 * 0x100 + iVar12;
+        if (s_PhysPerfRaycastSampleValuesCounts[iVar12] != 0xff) {
+          fVar15 = 2364.8267 - fVar15 * fVar24;
+          fVar16 = 2364.8267 - fVar16 * fVar24;
           local_e8.v[0] =
-               fVar18 * local_f8 + fVar17 * local_108 + fVar26 * local_118 + local_128.v[0];
+               fVar16 * local_f8 + fVar15 * local_108 + fVar23 * local_118 + local_128.v[0];
           local_e8.v[1] =
-               fVar18 * fStack_f4 + fVar17 * fStack_104 + fVar26 * fStack_114 + local_128.v[1];
+               fVar16 * fStack_f4 + fVar15 * fStack_104 + fVar23 * fStack_114 + local_128.v[1];
           local_e8.v[2] =
-               fVar18 * local_f0 + fVar17 * local_100 + fVar26 * local_110 + local_128.v[2];
-          HavokPhysics_CollisionQueryResult::Reset(this,false);
+               fVar16 * local_f0 + fVar15 * local_100 + fVar23 * local_110 + local_128.v[2];
+          HavokPhysics_CollisionQueryResult::Reset(result,false);
           uVar9 = hkStopwatch::getTickCounter();
-          Physics_Raycast(PVar16,&local_128,&local_e8,&local_198,this);
-          uVar11 = hkStopwatch::getTickCounter();
-          dVar19 = (double)(longlong)(uVar11 - uVar9);
-          if ((longlong)(uVar11 - uVar9) < 0) {
-            dVar19 = dVar19 + dVar22;
+          Physics_Raycast(worldId,&local_128,&local_e8,&local_198,result);
+          uVar10 = hkStopwatch::getTickCounter();
+          dVar17 = (double)(longlong)(uVar10 - uVar9);
+          if ((longlong)(uVar10 - uVar9) < 0) {
+            dVar17 = dVar17 + dVar20;
           }
-          s_PhysPerfRaycastSampleValues[iVar13] =
-               (float)(dVar19 * dVar20) * fVar25 + s_PhysPerfRaycastSampleValues[iVar13];
-          s_PhysPerfRaycastSampleValuesCounts[iVar13] =
-               s_PhysPerfRaycastSampleValuesCounts[iVar13] + '\x01';
+          s_PhysPerfRaycastSampleValues[iVar12] =
+               (float)(dVar17 * dVar18) * fVar22 + s_PhysPerfRaycastSampleValues[iVar12];
+          s_PhysPerfRaycastSampleValuesCounts[iVar12] =
+               s_PhysPerfRaycastSampleValuesCounts[iVar12] + '\x01';
         }
-        uVar15 = uVar15 - 1;
-      } while (uVar15 != 0);
+        uVar14 = uVar14 - 1;
+      } while (uVar14 != 0);
     }
-    Physics_FreeCollisionQueryResult(this);
-    phVar12 = hkMemHeapAllocator();
+    Physics_FreeCollisionQueryResult(result);
+    phVar11 = hkMemHeapAllocator();
     local_148 = 0;
     if (-1 < (int)local_144) {
-      hkMemoryAllocator::bufFree2(phVar12,local_150,4,local_144 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar11,local_150,4,local_144 & 0x3fffffff);
     }
     local_150 = (void *)0x0;
     local_144 = 0x80000000;
-    phVar12 = hkMemHeapAllocator();
+    phVar11 = hkMemHeapAllocator();
     local_158 = 0;
     if (-1 < (int)local_154) {
-      hkMemoryAllocator::bufFree2(phVar12,(void *)local_168._8_8_,8,local_154 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar11,(void *)local_168._8_8_,8,local_154 & 0x3fffffff);
     }
     return;
   }
@@ -367,7 +367,7 @@ void __cdecl PhysPerfRaycast_Update(void)
 
 void __cdecl
 PhysPerfRaycast_DebugDraw
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   int iVar1;
@@ -384,10 +384,9 @@ PhysPerfRaycast_DebugDraw
   if ((pdVar2->current).integer == 0) {
     return;
   }
-  Physics_DrawDebugString
-            (param_1,*param_2,*param_3,"Physics Raycaster Enabled",&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
-  *param_2 = param_4 + *param_2;
+  Physics_DrawDebugString(scrPlace,*x,*y,"Physics Raycaster Enabled",&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
+  *x = tabWidth + *x;
   pdVar2 = DVARINT_physics_debugRaycasterMode;
   if (DVARINT_physics_debugRaycasterMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -411,12 +410,12 @@ PhysPerfRaycast_DebugDraw
     if (iVar1 != 4) goto LAB_140edc703;
     pcVar3 = "Client Weapons - we use the client detail world and bullet contents flags";
   }
-  Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar3,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
+  Physics_DrawDebugString(scrPlace,*x,*y,pcVar3,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
 LAB_140edc703:
   pcVar3 = va("Image Dimensions: %ix%i");
-  Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar3,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
+  Physics_DrawDebugString(scrPlace,*x,*y,pcVar3,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
   if (DVARFLT_physics_debugRaycasterMaxCost == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -424,14 +423,14 @@ LAB_140edc703:
   }
   Dvar_CheckFrontendServerThread(DVARFLT_physics_debugRaycasterMaxCost);
   pcVar3 = va("Max time: %.2f microseconds");
-  Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar3,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
+  Physics_DrawDebugString(scrPlace,*x,*y,pcVar3,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
   if (DVARINT_physics_debugRaycasterRaysPerFrame != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_physics_debugRaycasterRaysPerFrame);
     pcVar3 = va("Rays per frame: %i");
-    Physics_DrawDebugString(param_1,*param_2,*param_3,pcVar3,&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
-    *param_2 = *param_2 - param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,pcVar3,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    *x = *x - tabWidth;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -443,7 +442,7 @@ LAB_140edc703:
 // 140EDCC80  PhysPerfRaycast_DebugRender_GetSampleValues  (physics/private/core/physicsperformanceraycaster.cpp:309)
 // global DVARFLT_physics_debugRaycasterMaxCost 14b803d90 HighGlobal dvar_t * (8)
 
-void __cdecl PhysPerfRaycast_DebugRender_GetSampleValues(uchar *param_1)
+void __cdecl PhysPerfRaycast_DebugRender_GetSampleValues(uchar *pixels)
 
 {
   float fVar1;
@@ -466,8 +465,8 @@ void __cdecl PhysPerfRaycast_DebugRender_GetSampleValues(uchar *param_1)
   Dvar_CheckFrontendServerThread(DVARFLT_physics_debugRaycasterMaxCost);
   fVar1 = (pdVar2->current).value;
   local_res18 = 0x100;
-  lVar7 = 0x14b7f5c70 - (longlong)param_1;
-  puVar8 = param_1 + 0xff00;
+  lVar7 = 0x14b7f5c70 - (longlong)pixels;
+  puVar8 = pixels + 0xff00;
   pfVar5 = s_PhysPerfRaycastSampleValues;
   do {
     lVar4 = 0x100;
@@ -535,21 +534,21 @@ void __cdecl PhysPerfRaycast_DebugRender_PrepareImage(void)
 {
   float fVar1;
   dvar_t *pdVar2;
-  GfxImage *pGVar3;
-  uint uVar4;
-  longlong lVar5;
-  float *pfVar6;
-  undefined1 *puVar7;
-  longlong lVar8;
-  undefined1 *puVar9;
-  float fVar10;
+  GfxImage *image;
+  uint uVar3;
+  longlong lVar4;
+  float *pfVar5;
+  undefined1 *puVar6;
+  longlong lVar7;
+  undefined1 *puVar8;
+  float fVar9;
   undefined1 auStackY_100c8 [32];
   longlong lStack_10070;
   uchar auStack_10058 [65280];
   undefined1 local_158 [256];
   ulonglong local_58;
   
-  pGVar3 = rgp.physPerfRaycastImage;
+  image = rgp.physPerfRaycastImage;
   pdVar2 = DVARFLT_physics_debugRaycasterMaxCost;
   local_58 = __security_cookie ^ (ulonglong)auStackY_100c8;
   if (rgp.physPerfRaycastImage != (GfxImage *)0x0) {
@@ -561,41 +560,41 @@ void __cdecl PhysPerfRaycast_DebugRender_PrepareImage(void)
     Dvar_CheckFrontendServerThread(DVARFLT_physics_debugRaycasterMaxCost);
     fVar1 = (pdVar2->current).value;
     lStack_10070 = 0x100;
-    lVar8 = (longlong)s_PhysPerfRaycastSampleValuesCounts - (longlong)local_158;
-    puVar9 = local_158;
-    pfVar6 = s_PhysPerfRaycastSampleValues;
+    lVar7 = (longlong)s_PhysPerfRaycastSampleValuesCounts - (longlong)local_158;
+    puVar8 = local_158;
+    pfVar5 = s_PhysPerfRaycastSampleValues;
     do {
-      lVar5 = 0x100;
-      puVar7 = puVar9;
+      lVar4 = 0x100;
+      puVar6 = puVar8;
       do {
-        if (puVar7[lVar8] == 0) {
-          fVar10 = 0.0;
+        if (puVar6[lVar7] == 0) {
+          fVar9 = 0.0;
         }
         else {
-          fVar10 = *pfVar6 / (float)(byte)puVar7[lVar8];
+          fVar9 = *pfVar5 / (float)(byte)puVar6[lVar7];
         }
-        uVar4 = (uint)(fVar10 * 255.0 * (1.0 / fVar1));
-        if (0xff < (int)uVar4) {
-          uVar4 = 0xff;
+        uVar3 = (uint)(fVar9 * 255.0 * (1.0 / fVar1));
+        if (0xff < (int)uVar3) {
+          uVar3 = 0xff;
         }
-        if ((int)uVar4 < 0) {
-          uVar4 = 0;
+        if ((int)uVar3 < 0) {
+          uVar3 = 0;
         }
-        if (((int)uVar4 < 0) || (0xff < uVar4)) {
+        if (((int)uVar3 < 0) || (0xff < uVar3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        *puVar7 = (char)uVar4;
-        pfVar6 = pfVar6 + 1;
-        puVar7 = puVar7 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
-      lVar8 = lVar8 + 0x200;
-      puVar9 = puVar9 + -0x100;
+        *puVar6 = (char)uVar3;
+        pfVar5 = pfVar5 + 1;
+        puVar6 = puVar6 + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
+      lVar7 = lVar7 + 0x200;
+      puVar8 = puVar8 + -0x100;
       lStack_10070 = lStack_10070 + -1;
     } while (lStack_10070 != 0);
-    Image_UploadData(pGVar3,GFX_CUBE_FACE_NONE,0,auStack_10058);
+    Image_UploadData(image,GFX_CUBE_FACE_NONE,0,auStack_10058);
   }
   return;
 }
@@ -637,55 +636,55 @@ void __cdecl PhysPerfRaycast_DebugRender_PrepareImage(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl PhysPerfRaycast_DebugRender(GfxCmdBufContext *param_1)
+void __cdecl PhysPerfRaycast_DebugRender(GfxCmdBufContext *gfxContext)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  dvar_t *pdVar2;
-  GfxImage *pGVar3;
-  tmat44_t<vec4_t> *ptVar4;
-  ulonglong uVar5;
-  GfxCmdBufSourceState *pGVar6;
-  GfxCmdBufState *pGVar7;
+  GfxCmdBufSourceState *source;
+  dvar_t *pdVar1;
+  GfxImage *pGVar2;
+  tmat44_t<vec4_t> *out;
+  ulonglong uVar3;
+  GfxCmdBufSourceState *pGVar4;
+  GfxCmdBufState *pGVar5;
   GfxCmdBufContext local_38 [3];
   
-  pdVar2 = DVARINT_physics_debugRaycasterMode;
+  pdVar1 = DVARINT_physics_debugRaycasterMode;
   if (DVARINT_physics_debugRaycasterMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_physics_debugRaycasterMode);
-  if ((pdVar2->current).integer != 0) {
+  if ((pdVar1->current).integer != 0) {
     PhysPerfRaycast_DebugRender_PrepareImage();
-    pGVar3 = rgp.physPerfRaycastImage;
-    pGVar1 = param_1->source;
-    pGVar7 = param_1->state;
+    pGVar2 = rgp.physPerfRaycastImage;
+    source = gfxContext->source;
+    pGVar5 = gfxContext->state;
     if (rgp.physPerfRaycastImage != (GfxImage *)0x0) {
-      pGVar6 = pGVar1;
-      ptVar4 = &R_GetActiveMatrixForEdit(pGVar1,0xaa)->m;
-      MatrixIdentity44(ptVar4);
-      ptVar4->m[3].v[0] = ptVar4->m[3].v[0] - (pGVar1->eyeOffset).v[0];
-      (ptVar4->_s_1).row3.v[1] = (ptVar4->_s_1).row3.v[1] - (pGVar1->eyeOffset).v[1];
-      (ptVar4->_s_1).row3.v[2] = (ptVar4->_s_1).row3.v[2] - (pGVar1->eyeOffset).v[2];
-      uVar5 = (ulonglong)cls.vidConfig.displayHeight;
-      if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
+      pGVar4 = source;
+      out = &R_GetActiveMatrixForEdit(source,0xaa)->m;
+      MatrixIdentity44(out);
+      out->m[3].v[0] = out->m[3].v[0] - (source->eyeOffset).v[0];
+      (out->_s_1).row3.v[1] = (out->_s_1).row3.v[1] - (source->eyeOffset).v[1];
+      (out->_s_1).row3.v[2] = (out->_s_1).row3.v[2] - (source->eyeOffset).v[2];
+      uVar3 = (ulonglong)cls.vidConfig.displayHeight;
+      if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                            ASSERT_TYPE_ASSERT,"(source)","%s");
       }
-      if (pGVar1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+      if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                            ASSERT_TYPE_ASSERT,"(input)","%s");
       }
-      (pGVar1->input).codeImages[4] = pGVar3;
-      local_38[0].source = pGVar6;
-      local_38[0].state = pGVar7;
-      RB_DrawStretchPic(local_38,rgp.feedbackReplaceBackbufferMaterial,64.0,(float)uVar5 - 576.0,
+      (source->input).codeImages[4] = pGVar2;
+      local_38[0].source = pGVar4;
+      local_38[0].state = pGVar5;
+      RB_DrawStretchPic(local_38,rgp.feedbackReplaceBackbufferMaterial,64.0,(float)uVar3 - 576.0,
                         512.0,512.0,0.0,1.0,1.0,0.0,0xffffffff,GFX_PRIM_STATS_HUD);
-      local_38[0].source = pGVar6;
-      local_38[0].state = pGVar7;
+      local_38[0].source = pGVar4;
+      local_38[0].state = pGVar5;
       RB_EndTessSurfaceInternal
                 (local_38,
                  "c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsperformanceraycaster.cpp(378)"

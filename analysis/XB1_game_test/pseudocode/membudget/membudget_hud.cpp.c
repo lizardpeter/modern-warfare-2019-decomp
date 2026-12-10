@@ -103,26 +103,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall DrawBars::DrawBar(DrawBars *this,long64 param_1,vec4_t *param_2)
+void __thiscall DrawBars::DrawBar(DrawBars *this,long64 size,vec4_t *color)
 
 {
   undefined1 *puVar1;
   float *pfVar2;
   undefined1 auVar3 [16];
   bool bVar4;
-  char *pcVar5;
-  longlong lVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  float fVar9;
+  char *text;
+  longlong lVar5;
+  float fVar6;
+  undefined1 auVar7 [64];
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  float height;
+  float height_00;
+  float scale;
   undefined1 auStackY_1b8 [32];
   char local_148;
   undefined7 uStack_147;
@@ -140,108 +140,108 @@ void __thiscall DrawBars::DrawBar(DrawBars *this,long64 param_1,vec4_t *param_2)
   float fStack_f8;
   ulonglong local_e8;
   
-  if (param_1 != 0) {
+  if (size != 0) {
     local_e8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-    fVar7 = (float)param_1;
-    pcVar5 = va("%.1fmb");
-    lVar6 = -1;
+    fVar6 = (float)size;
+    text = ::va("%.1fmb");
+    lVar5 = -1;
     do {
-      lVar6 = lVar6 + 1;
-    } while (pcVar5[lVar6] != '\0');
-    auVar8 = ZEXT464(0x3f800000);
-    fVar13 = 11.0;
-    fVar12 = (float)(int)lVar6 * this->charWidth;
-    auVar3 = vmaxss_avx(ZEXT416((uint)ABS(fVar7 * 9.536743e-08)),auVar8._0_16_);
-    auVar11 = ZEXT1664(auVar3);
-    fVar7 = auVar3._0_4_;
-    if (fVar7 < fVar12) {
-      if ((this->barAreaEndX < this->barCursorX + fVar12 + fVar7) &&
+      lVar5 = lVar5 + 1;
+    } while (text[lVar5] != '\0');
+    auVar7 = ZEXT464(0x3f800000);
+    fVar12 = 11.0;
+    fVar11 = (float)(int)lVar5 * this->charWidth;
+    auVar3 = vmaxss_avx(ZEXT416((uint)ABS(fVar6 * 9.536743e-08)),auVar7._0_16_);
+    auVar10 = ZEXT1664(auVar3);
+    fVar6 = auVar3._0_4_;
+    if (fVar6 < fVar11) {
+      if ((this->barAreaEndX < this->barCursorX + fVar11 + fVar6) &&
          (this->barAreaEndX < this->barCursorX)) {
         this->barCursorY = this->barCursorY + 11.0;
         this->barCursorX = this->barAreaX;
       }
     }
-    fVar9 = this->barCursorX;
-    if (this->barAreaEndX <= fVar9) {
+    fVar8 = this->barCursorX;
+    if (this->barAreaEndX <= fVar8) {
       this->barCursorY = this->barCursorY + 11.0;
-      fVar9 = this->barAreaX;
-      this->barCursorX = fVar9;
+      fVar8 = this->barAreaX;
+      this->barCursorX = fVar8;
     }
     bVar4 = false;
-    fVar14 = 0.0;
-    if (0.0 < fVar7) {
-      fVar7 = 2.0;
-      fVar15 = 10.0;
-      fVar16 = 12.0;
-      fVar17 = 0.2;
+    fVar13 = 0.0;
+    if (0.0 < fVar6) {
+      fVar6 = 2.0;
+      height = 10.0;
+      height_00 = 12.0;
+      scale = 0.2;
       do {
-        if (this->barAreaEndX <= fVar9 + auVar8._0_4_) {
-          this->barCursorY = fVar13 + this->barCursorY;
-          fVar9 = this->barAreaX;
-          this->barCursorX = fVar9;
+        if (this->barAreaEndX <= fVar8 + auVar7._0_4_) {
+          this->barCursorY = fVar12 + this->barCursorY;
+          fVar8 = this->barAreaX;
+          this->barCursorX = fVar8;
         }
-        fVar9 = this->barAreaEndX - fVar9;
-        if (fVar9 < auVar8._0_4_) {
+        fVar8 = this->barAreaEndX - fVar8;
+        if (fVar8 < auVar7._0_4_) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x305,
                              ASSERT_TYPE_SANITY,"( min <= max )","%s");
         }
-        auVar3 = vminss_avx(ZEXT416((uint)fVar9),auVar11._0_16_);
-        auVar3 = vmaxss_avx(auVar3,auVar8._0_16_);
-        auVar10 = ZEXT1664(auVar3);
-        auVar11 = ZEXT464((uint)(auVar11._0_4_ - auVar3._0_4_));
-        UI_FillRect(this->scrPlace,this->barCursorX,this->barCursorY,auVar3._0_4_,fVar16,1,1,
+        auVar3 = vminss_avx(ZEXT416((uint)fVar8),auVar10._0_16_);
+        auVar3 = vmaxss_avx(auVar3,auVar7._0_16_);
+        auVar9 = ZEXT1664(auVar3);
+        auVar10 = ZEXT464((uint)(auVar10._0_4_ - auVar3._0_4_));
+        UI_FillRect(this->scrPlace,this->barCursorX,this->barCursorY,auVar3._0_4_,height_00,1,1,
                     &colorBlack);
-        fVar9 = auVar10._0_4_;
-        if (fVar7 < fVar9) {
-          UI_FillRect(this->scrPlace,auVar8._0_4_ + this->barCursorX,auVar8._0_4_ + this->barCursorY
-                      ,fVar9 - fVar7,fVar15,1,1,param_2);
-          fVar9 = auVar10._0_4_;
-          if ((!bVar4) && (fVar12 <= fVar9)) {
-            UI_DrawText(this->scrPlace,pcVar5,(int)lVar6,this->font,auVar8._0_4_ + this->barCursorX,
-                        fVar15 + this->barCursorY,1,1,fVar17,param_2,3);
-            fVar9 = auVar10._0_4_;
+        fVar8 = auVar9._0_4_;
+        if (fVar6 < fVar8) {
+          UI_FillRect(this->scrPlace,auVar7._0_4_ + this->barCursorX,auVar7._0_4_ + this->barCursorY
+                      ,fVar8 - fVar6,height,1,1,color);
+          fVar8 = auVar9._0_4_;
+          if ((!bVar4) && (fVar11 <= fVar8)) {
+            UI_DrawText(this->scrPlace,text,(int)lVar5,this->font,auVar7._0_4_ + this->barCursorX,
+                        height + this->barCursorY,1,1,scale,color,3);
+            fVar8 = auVar9._0_4_;
             bVar4 = true;
           }
         }
-        fVar9 = (fVar9 - auVar8._0_4_) + this->barCursorX;
-        this->barCursorX = fVar9;
-      } while (fVar14 < auVar11._0_4_);
+        fVar8 = (fVar8 - auVar7._0_4_) + this->barCursorX;
+        this->barCursorX = fVar8;
+      } while (fVar13 < auVar10._0_4_);
       if (bVar4) {
         return;
       }
     }
     local_148 = '\0';
-    if (pcVar5 == (char *)0x0) {
+    if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\string\\string_storage.h"
                          ,0x29,ASSERT_TYPE_ASSERT,"( p_constString != 0 )","%s");
     }
-    ntl::internal::string_assign(&local_148,0x40,pcVar5);
-    uStack_104 = (undefined4)*(undefined8 *)param_2;
-    uStack_100 = (undefined4)((ulonglong)*(undefined8 *)param_2 >> 0x20);
-    uStack_fc = (undefined4)*(undefined8 *)(param_2->v + 2);
-    fStack_f8 = (float)((ulonglong)*(undefined8 *)(param_2->v + 2) >> 0x20);
+    ntl::internal::string_assign(&local_148,0x40,text);
+    uStack_104 = (undefined4)*(undefined8 *)color;
+    uStack_100 = (undefined4)((ulonglong)*(undefined8 *)color >> 0x20);
+    uStack_fc = (undefined4)*(undefined8 *)(color->v + 2);
+    fStack_f8 = (float)((ulonglong)*(undefined8 *)(color->v + 2) >> 0x20);
     if (3 < *(ulonglong *)&(this->curBarTexts).field_0x150) {
-      local_108 = fVar12;
+      local_108 = fVar11;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xbe,
                          ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
     }
-    lVar6 = *(longlong *)&(this->curBarTexts).field_0x150;
-    pfVar2 = this->labelYPos + lVar6 * 0x15 + 0x2a;
+    lVar5 = *(longlong *)&(this->curBarTexts).field_0x150;
+    pfVar2 = this->labelYPos + lVar5 * 0x15 + 0x2a;
     *(ulonglong *)pfVar2 = CONCAT71(uStack_147,local_148);
     *(undefined8 *)(pfVar2 + 2) = uStack_140;
     *(undefined8 *)(pfVar2 + 4) = uStack_138;
     *(undefined8 *)(pfVar2 + 6) = uStack_130;
-    pfVar2 = this->labelYPos + lVar6 * 0x15 + 0x32;
+    pfVar2 = this->labelYPos + lVar5 * 0x15 + 0x32;
     *(undefined8 *)pfVar2 = local_128;
     *(undefined8 *)(pfVar2 + 2) = uStack_120;
     *(undefined8 *)(pfVar2 + 4) = uStack_118;
     *(undefined8 *)(pfVar2 + 6) = uStack_110;
-    *(ulonglong *)(this->labelYPos + lVar6 * 0x15 + 0x3a) = CONCAT44(uStack_104,fVar12);
-    *(ulonglong *)(this->labelYPos + lVar6 * 0x15 + 0x3a + 2) = CONCAT44(uStack_fc,uStack_100);
-    this->labelYPos[lVar6 * 0x15 + 0x3e] = fStack_f8;
+    *(ulonglong *)(this->labelYPos + lVar5 * 0x15 + 0x3a) = CONCAT44(uStack_104,fVar11);
+    *(ulonglong *)(this->labelYPos + lVar5 * 0x15 + 0x3a + 2) = CONCAT44(uStack_fc,uStack_100);
+    this->labelYPos[lVar5 * 0x15 + 0x3e] = fStack_f8;
     puVar1 = &(this->curBarTexts).field_0x150;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
   }
@@ -251,10 +251,10 @@ void __thiscall DrawBars::DrawBar(DrawBars *this,long64 param_1,vec4_t *param_2)
 
 // 140B5BE10  GetColor  (membudget/membudget_hud.cpp:289)
 
-vec4_t * __thiscall DrawBars::GetColor(DrawBars *this,MemBudget_PollType param_1)
+vec4_t * __thiscall DrawBars::GetColor(DrawBars *this,MemBudget_PollType pollType)
 
 {
-  switch(param_1) {
+  switch(pollType) {
   case FreePages:
   case FreeCalcDelta:
   case FreeAfterBudgets:
@@ -279,45 +279,45 @@ vec4_t * __thiscall DrawBars::GetColor(DrawBars *this,MemBudget_PollType param_1
 
 void __thiscall
 DrawBars::DrawBudgetPollInternal
-          (DrawBars *this,MemBudget_PollData *param_1,MemBudget_HardwareType param_2,
-          MemBudget_BuildType param_3)
+          (DrawBars *this,MemBudget_PollData *poll,MemBudget_HardwareType hardware,
+          MemBudget_BuildType build)
 
 {
-  MemBudget_PollType MVar1;
-  char *pcVar2;
-  MemBudget_PollArray *pMVar3;
-  uint uVar4;
-  fixed_vector<DrawBars::BarText,4,0> *pfVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  longlong lVar8;
-  vec4_t *pvVar9;
-  MemBudget_PollArray *pMVar10;
-  MemBudget_PollType MVar11;
-  uint uVar12;
-  fixed_vector<DrawBars::BarText,4,0> *pfVar13;
+  MemBudget_PollType pollType;
+  char *pcVar1;
+  MemBudget_PollArray *pMVar2;
+  uint uVar3;
+  fixed_vector<DrawBars::BarText,4,0> *text;
+  ulonglong uVar4;
+  longlong lVar5;
+  longlong lVar6;
+  vec4_t *pvVar7;
+  MemBudget_PollArray *pMVar8;
+  MemBudget_PollType type;
+  uint uVar9;
+  fixed_vector<DrawBars::BarText,4,0> *pfVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
+  float scale;
   float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
   
-  fVar16 = 2.0;
-  pMVar10 = &param_1->readings;
-  fVar17 = 11.0;
-  fVar18 = 10.0;
-  fVar19 = 1.0;
-  fVar20 = 0.2;
-  fVar21 = -5.0;
-  uVar12 = 0;
+  fVar13 = 2.0;
+  pMVar8 = &poll->readings;
+  fVar14 = 11.0;
+  fVar15 = 10.0;
+  fVar16 = 1.0;
+  scale = 0.2;
+  fVar17 = -5.0;
+  uVar9 = 0;
   do {
-    pfVar13 = &this->curBarTexts;
-    lVar7 = pMVar10->pollValues[0];
-    MVar11 = (MemBudget_PollType)uVar12;
-    if (AuxMemFree < MVar11) {
+    pfVar10 = &this->curBarTexts;
+    lVar5 = pMVar8->pollValues[0];
+    type = (MemBudget_PollType)uVar9;
+    if (AuxMemFree < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_hud.cpp",0x9d,
                          ASSERT_TYPE_ASSERT,
@@ -325,46 +325,46 @@ DrawBars::DrawBudgetPollInternal
                          ,"pollType doesn\'t index ARRAY_COUNT( labelYPos )\n\t%i not in [0, %i)");
     }
     if (this->wroteLabels == false) {
-      pcVar2 = MemBudget_GetPollTypeName(MVar11);
-      uVar4 = 0;
-      MVar1 = MemBudget_Poll_GetParentPollType(MVar11);
-      if (MVar1 != Count) {
+      pcVar1 = MemBudget_GetPollTypeName(type);
+      uVar3 = 0;
+      pollType = MemBudget_Poll_GetParentPollType(type);
+      if (pollType != Count) {
         do {
-          uVar4 = uVar4 + 1;
-          MVar1 = MemBudget_Poll_GetParentPollType(MVar1);
-        } while (MVar1 != Count);
-        if (2 < uVar4) {
+          uVar3 = uVar3 + 1;
+          pollType = MemBudget_Poll_GetParentPollType(pollType);
+        } while (pollType != Count);
+        if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_hud.cpp",
                              0xa4,ASSERT_TYPE_ASSERT,"(depth <= MAX_DEPTH)","%s");
         }
       }
-      lVar8 = -1;
+      lVar6 = -1;
       do {
-        lVar8 = lVar8 + 1;
-      } while (pcVar2[lVar8] != '\0');
-      UI_DrawText(this->scrPlace,pcVar2,(int)lVar8,this->font,(float)(2 - uVar4) * fVar21,
-                  fVar18 + this->barCursorY,1,1,fVar20,&colorWhite,3);
-      uVar6 = (ulonglong)(uVar12 & 0xff);
-      this->labelYPos[uVar6] = this->barCursorY;
+        lVar6 = lVar6 + 1;
+      } while (pcVar1[lVar6] != '\0');
+      UI_DrawText(this->scrPlace,pcVar1,(int)lVar6,this->font,(float)(2 - uVar3) * fVar17,
+                  fVar15 + this->barCursorY,1,1,scale,&colorWhite,3);
+      uVar4 = (ulonglong)(uVar9 & 0xff);
+      this->labelYPos[uVar4] = this->barCursorY;
     }
     else {
-      uVar6 = (ulonglong)(uVar12 & 0xff);
-      this->barCursorY = this->labelYPos[uVar6];
+      uVar4 = (ulonglong)(uVar9 & 0xff);
+      this->barCursorY = this->labelYPos[uVar4];
     }
-    if (lVar7 < 0) {
-      pvVar9 = &COLOR_NEGATIVE;
+    if (lVar5 < 0) {
+      pvVar7 = &COLOR_NEGATIVE;
 LAB_140b5b385:
-      DrawBar(this,lVar7,pvVar9);
+      DrawBar(this,lVar5,pvVar7);
     }
     else {
       if (this->projectedBudget == false) {
-        pMVar3 = MemBudget_BudgetFile_GetCurrentBudgets();
+        pMVar2 = MemBudget_BudgetFile_GetCurrentBudgets();
       }
       else {
-        pMVar3 = MemBudget_BudgetFile_GetProjectedBudgets(param_2,param_3);
+        pMVar2 = MemBudget_BudgetFile_GetProjectedBudgets(hardware,build);
       }
-      if (AuxMemFree < MVar11) {
+      if (AuxMemFree < type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.h",0x8f
                            ,ASSERT_TYPE_ASSERT,
@@ -373,86 +373,85 @@ LAB_140b5b385:
                            "pollType doesn\'t index ARRAY_COUNT( pollArray.pollValues )\n\t%i not in [0, %i)"
                           );
       }
-      lVar8 = pMVar3->pollValues[uVar6];
-      if ((lVar8 != 0) && (lVar8 < lVar7)) {
-        pvVar9 = GetColor(this,MVar11);
-        DrawBar(this,lVar8,pvVar9);
-        lVar7 = lVar7 - lVar8;
-        pvVar9 = &COLOR_OVERBUDGET;
+      lVar6 = pMVar2->pollValues[uVar4];
+      if ((lVar6 != 0) && (lVar6 < lVar5)) {
+        pvVar7 = GetColor(this,type);
+        DrawBar(this,lVar6,pvVar7);
+        lVar5 = lVar5 - lVar6;
+        pvVar7 = &COLOR_OVERBUDGET;
         goto LAB_140b5b385;
       }
-      switch(uVar12 & 0xff) {
+      switch(uVar9 & 0xff) {
       case 0:
       case 1:
       case 2:
       case 0x25:
-        pvVar9 = &COLOR_FREE;
+        pvVar7 = &COLOR_FREE;
         break;
       case 3:
       case 4:
-        pvVar9 = &COLOR_OSEXE;
+        pvVar7 = &COLOR_OSEXE;
         break;
       case 5:
       case 6:
       case 7:
       case 8:
       case 9:
-        pvVar9 = &COLOR_STREAM;
+        pvVar7 = &COLOR_STREAM;
         break;
       default:
-        pvVar9 = &COLOR_COMMIT;
+        pvVar7 = &COLOR_COMMIT;
       }
-      DrawBar(this,lVar7,pvVar9);
-      if (lVar8 != 0) {
-        lVar7 = lVar8 - lVar7;
-        pvVar9 = &COLOR_UNDERBUDGET;
+      DrawBar(this,lVar5,pvVar7);
+      if (lVar6 != 0) {
+        lVar5 = lVar6 - lVar5;
+        pvVar7 = &COLOR_UNDERBUDGET;
         goto LAB_140b5b385;
       }
     }
-    lVar7 = *(longlong *)&(this->curBarTexts).field_0x150;
-    if (pfVar13 != (fixed_vector<DrawBars::BarText,4,0> *)(&pfVar13->field_0x0 + lVar7 * 0x54)) {
-      fVar15 = this->barCursorX;
-      pfVar5 = pfVar13;
+    lVar5 = *(longlong *)&(this->curBarTexts).field_0x150;
+    if (pfVar10 != (fixed_vector<DrawBars::BarText,4,0> *)(&pfVar10->field_0x0 + lVar5 * 0x54)) {
+      fVar12 = this->barCursorX;
+      text = pfVar10;
       do {
-        fVar14 = this->barCursorY;
-        if (this->barAreaEndX < fVar15 + *(float *)&pfVar5->field_0x40 + fVar16) {
-          fVar15 = this->barAreaX;
-          fVar14 = fVar14 + fVar17;
-          this->barCursorY = fVar14;
-          this->barCursorX = fVar15;
+        fVar11 = this->barCursorY;
+        if (this->barAreaEndX < fVar12 + *(float *)&text->field_0x40 + fVar13) {
+          fVar12 = this->barAreaX;
+          fVar11 = fVar11 + fVar14;
+          this->barCursorY = fVar11;
+          this->barCursorX = fVar12;
         }
-        lVar7 = -1;
+        lVar5 = -1;
         do {
-          lVar8 = lVar7 + 1;
-          pcVar2 = &pfVar5->field_0x1 + lVar7;
-          lVar7 = lVar8;
-        } while (*pcVar2 != '\0');
-        UI_DrawText(this->scrPlace,(char *)pfVar5,(int)lVar8,this->font,fVar15 + fVar19,
-                    fVar14 + fVar18,1,1,fVar20,(vec4_t *)&pfVar5->field_0x44,3);
-        fVar15 = fVar16 + *(float *)&pfVar5->field_0x40 + this->barCursorX;
-        this->barCursorX = fVar15;
-        lVar7 = *(longlong *)&(this->curBarTexts).field_0x150;
-        pfVar5 = (fixed_vector<DrawBars::BarText,4,0> *)&pfVar5->field_0x54;
-      } while (pfVar5 != (fixed_vector<DrawBars::BarText,4,0> *)(&pfVar13->field_0x0 + lVar7 * 0x54)
-              );
+          lVar6 = lVar5 + 1;
+          pcVar1 = &text->field_0x1 + lVar5;
+          lVar5 = lVar6;
+        } while (*pcVar1 != '\0');
+        UI_DrawText(this->scrPlace,(char *)text,(int)lVar6,this->font,fVar12 + fVar16,
+                    fVar11 + fVar15,1,1,scale,(vec4_t *)&text->field_0x44,3);
+        fVar12 = fVar13 + *(float *)&text->field_0x40 + this->barCursorX;
+        this->barCursorX = fVar12;
+        lVar5 = *(longlong *)&(this->curBarTexts).field_0x150;
+        text = (fixed_vector<DrawBars::BarText,4,0> *)&text->field_0x54;
+      } while (text != (fixed_vector<DrawBars::BarText,4,0> *)(&pfVar10->field_0x0 + lVar5 * 0x54));
     }
-    uVar6 = 0;
-    if (lVar7 != 0) {
+    uVar4 = 0;
+    if (lVar5 != 0) {
       do {
-        if (3 < uVar6) {
+        if (3 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < *(ulonglong *)&(this->curBarTexts).field_0x150);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < *(ulonglong *)&(this->curBarTexts).field_0x150);
     }
     *(undefined8 *)&(this->curBarTexts).field_0x150 = 0;
-    uVar12 = uVar12 + 1;
-    pMVar10 = (MemBudget_PollArray *)(pMVar10->pollValues + 1);
+    uVar9 = uVar9 + 1;
+    pMVar8 = (MemBudget_PollArray *)(pMVar8->pollValues + 1);
     this->barCursorX = this->barAreaX;
-    this->barCursorY = fVar17 + this->barCursorY;
-    if (0x25 < uVar12) {
+    this->barCursorY = fVar14 + this->barCursorY;
+    if (0x25 < uVar9) {
       this->wroteLabels = true;
       return;
     }
@@ -481,16 +480,16 @@ LAB_140b5b385:
 
 void __thiscall
 DrawBars::DrawBudgetPoll
-          (DrawBars *this,MemBudget_PollData *param_1,MemBudget_HardwareType param_2,
-          MemBudget_BuildType param_3)
+          (DrawBars *this,MemBudget_PollData *poll,MemBudget_HardwareType hardware,
+          MemBudget_BuildType build)
 
 {
-  MemBudget_GameModeType MVar1;
-  XB3ConsoleType XVar2;
-  char *pcVar3;
+  MemBudget_GameModeType type;
+  XB3ConsoleType XVar1;
+  char *pcVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
-  float fVar6;
+  float scale;
   undefined1 auStackY_40a8 [32];
   MemBudget_PollData local_4048;
   ulonglong local_68;
@@ -498,109 +497,108 @@ DrawBars::DrawBudgetPoll
   
   uStack_48 = 0x140b5ad57;
   local_68 = __security_cookie ^ (ulonglong)auStackY_40a8;
-  MVar1 = MemBudget_GetCurrentGameModeType();
-  pcVar3 = va("%s %s");
+  type = MemBudget_GetCurrentGameModeType();
+  pcVar2 = ::va("%s %s");
+  lVar3 = -1;
   lVar4 = -1;
-  lVar5 = -1;
   do {
-    lVar5 = lVar5 + 1;
-  } while (pcVar3[lVar5] != '\0');
-  fVar6 = 0.2;
-  UI_DrawText(this->scrPlace,pcVar3,(int)lVar5,this->font,this->barCursorX,this->barCursorY + 10.0,1
+    lVar4 = lVar4 + 1;
+  } while (pcVar2[lVar4] != '\0');
+  scale = 0.2;
+  UI_DrawText(this->scrPlace,pcVar2,(int)lVar4,this->font,this->barCursorX,this->barCursorY + 10.0,1
               ,1,0.2,&colorWhite,3);
   this->barCursorY = this->barCursorY + 12.0;
-  MemBudget_GetGameModeTypeName(MVar1);
-  MemBudget_GetBuildTypeName(param_3);
-  MemBudget_GetHardwareTypeName(param_2);
-  pcVar3 = va("%s %s %s");
-  lVar5 = -1;
+  MemBudget_GetGameModeTypeName(type);
+  MemBudget_GetBuildTypeName(build);
+  MemBudget_GetHardwareTypeName(hardware);
+  pcVar2 = ::va("%s %s %s");
+  lVar4 = -1;
   do {
-    lVar5 = lVar5 + 1;
-  } while (pcVar3[lVar5] != '\0');
-  UI_DrawText(this->scrPlace,pcVar3,(int)lVar5,this->font,this->barCursorX,this->barCursorY + 10.0,1
-              ,1,fVar6,&colorWhite,3);
+    lVar4 = lVar4 + 1;
+  } while (pcVar2[lVar4] != '\0');
+  UI_DrawText(this->scrPlace,pcVar2,(int)lVar4,this->font,this->barCursorX,this->barCursorY + 10.0,1
+              ,1,scale,&colorWhite,3);
   this->barCursorY = this->barCursorY + 12.0;
-  XVar2 = Sys_GetXB3ConsoleType();
-  if (XVar2 == XB3_CONSOLE_SCORPIO) {
-    pcVar3 = "UHD";
+  XVar1 = Sys_GetXB3ConsoleType();
+  if (XVar1 == XB3_CONSOLE_SCORPIO) {
+    pcVar2 = "UHD";
     if (this->projectedBudget != false) {
-      pcVar3 = "INACCURATE PROJECTION (UHD FFS)";
+      pcVar2 = "INACCURATE PROJECTION (UHD FFS)";
     }
     do {
-      lVar4 = lVar4 + 1;
-    } while (pcVar3[lVar4] != '\0');
-    UI_DrawText(this->scrPlace,pcVar3,(int)lVar4,this->font,this->barCursorX,this->barCursorY + 10.0
-                ,1,1,fVar6,&colorRed,3);
+      lVar3 = lVar3 + 1;
+    } while (pcVar2[lVar3] != '\0');
+    UI_DrawText(this->scrPlace,pcVar2,(int)lVar3,this->font,this->barCursorX,this->barCursorY + 10.0
+                ,1,1,scale,&colorRed,3);
     this->barCursorY = this->barCursorY + 12.0;
   }
   if (this->projectedBudget != false) {
-    MemBudget_Project(param_1,&local_4048,param_2,param_3);
-    param_1 = &local_4048;
+    MemBudget_Project(poll,&local_4048,hardware,build);
+    poll = &local_4048;
   }
-  DrawBudgetPollInternal(this,param_1,param_2,param_3);
+  DrawBudgetPollInternal(this,poll,hardware,build);
   return;
 }
 
 
 // 140B5B6B0  DrawLegend  (membudget/membudget_hud.cpp:397)
 
-void __thiscall
-DrawBars::DrawLegend(DrawBars *this,float param_1,float param_2,float param_3,float param_4)
+void __thiscall DrawBars::DrawLegend(DrawBars *this,float x,float y,float width,float height)
 
 {
   float fVar1;
+  float scale;
+  float width_00;
   float fVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
+  float width_01;
   
-  UI_FillRect(this->scrPlace,param_1,param_2,param_3,param_4,1,1,&colorWhiteMoreFaded);
-  fVar5 = 12.0;
-  this->legendX = param_1 + 12.0;
-  this->legendY = param_2 + 12.0;
-  UI_FillRect(this->scrPlace,param_1 + 12.0,param_2 + 12.0,12.0,12.0,1,1,&colorBlack);
-  fVar4 = 1.0;
-  fVar3 = 10.0;
+  UI_FillRect(this->scrPlace,x,y,width,height,1,1,&colorWhiteMoreFaded);
+  width_01 = 12.0;
+  this->legendX = x + 12.0;
+  this->legendY = y + 12.0;
+  UI_FillRect(this->scrPlace,x + 12.0,y + 12.0,12.0,12.0,1,1,&colorBlack);
+  fVar2 = 1.0;
+  width_00 = 10.0;
   UI_FillRect(this->scrPlace,this->legendX + 1.0,this->legendY + 1.0,10.0,10.0,1,1,&COLOR_FREE);
-  fVar2 = 0.2;
-  UI_DrawText(this->scrPlace,"Free Space",10,this->font,fVar5 + this->legendX,fVar5 + this->legendY,
-              1,1,0.2,&colorWhite,3);
-  fVar1 = fVar5 + this->legendY;
+  scale = 0.2;
+  UI_DrawText(this->scrPlace,"Free Space",10,this->font,width_01 + this->legendX,
+              width_01 + this->legendY,1,1,0.2,&colorWhite,3);
+  fVar1 = width_01 + this->legendY;
   this->legendY = fVar1;
-  UI_FillRect(this->scrPlace,this->legendX,fVar1,fVar5,fVar5,1,1,&colorBlack);
-  UI_FillRect(this->scrPlace,fVar4 + this->legendX,fVar4 + this->legendY,fVar3,fVar3,1,1,
+  UI_FillRect(this->scrPlace,this->legendX,fVar1,width_01,width_01,1,1,&colorBlack);
+  UI_FillRect(this->scrPlace,fVar2 + this->legendX,fVar2 + this->legendY,width_00,width_00,1,1,
               &COLOR_STREAM);
-  UI_DrawText(this->scrPlace,"Streamer Memory",0xf,this->font,fVar5 + this->legendX,
-              fVar5 + this->legendY,1,1,fVar2,&colorWhite,3);
-  fVar1 = fVar5 + this->legendY;
+  UI_DrawText(this->scrPlace,"Streamer Memory",0xf,this->font,width_01 + this->legendX,
+              width_01 + this->legendY,1,1,scale,&colorWhite,3);
+  fVar1 = width_01 + this->legendY;
   this->legendY = fVar1;
-  UI_FillRect(this->scrPlace,this->legendX,fVar1,fVar5,fVar5,1,1,&colorBlack);
-  UI_FillRect(this->scrPlace,fVar4 + this->legendX,fVar4 + this->legendY,fVar3,fVar3,1,1,
+  UI_FillRect(this->scrPlace,this->legendX,fVar1,width_01,width_01,1,1,&colorBlack);
+  UI_FillRect(this->scrPlace,fVar2 + this->legendX,fVar2 + this->legendY,width_00,width_00,1,1,
               &COLOR_OSEXE);
-  UI_DrawText(this->scrPlace,"OS / EXE Memory",0xf,this->font,fVar5 + this->legendX,
-              fVar5 + this->legendY,1,1,fVar2,&colorWhite,3);
-  fVar1 = fVar5 + this->legendY;
+  UI_DrawText(this->scrPlace,"OS / EXE Memory",0xf,this->font,width_01 + this->legendX,
+              width_01 + this->legendY,1,1,scale,&colorWhite,3);
+  fVar1 = width_01 + this->legendY;
   this->legendY = fVar1;
-  UI_FillRect(this->scrPlace,this->legendX,fVar1,fVar5,fVar5,1,1,&colorBlack);
-  UI_FillRect(this->scrPlace,fVar4 + this->legendX,fVar4 + this->legendY,fVar3,fVar3,1,1,
+  UI_FillRect(this->scrPlace,this->legendX,fVar1,width_01,width_01,1,1,&colorBlack);
+  UI_FillRect(this->scrPlace,fVar2 + this->legendX,fVar2 + this->legendY,width_00,width_00,1,1,
               &COLOR_COMMIT);
-  UI_DrawText(this->scrPlace,"Commit Memory",0xd,this->font,fVar5 + this->legendX,
-              fVar5 + this->legendY,1,1,fVar2,&colorWhite,3);
-  fVar1 = fVar5 + this->legendY;
+  UI_DrawText(this->scrPlace,"Commit Memory",0xd,this->font,width_01 + this->legendX,
+              width_01 + this->legendY,1,1,scale,&colorWhite,3);
+  fVar1 = width_01 + this->legendY;
   this->legendY = fVar1;
-  UI_FillRect(this->scrPlace,this->legendX,fVar1,fVar5,fVar5,1,1,&colorBlack);
-  UI_FillRect(this->scrPlace,fVar4 + this->legendX,fVar4 + this->legendY,fVar3,fVar3,1,1,
+  UI_FillRect(this->scrPlace,this->legendX,fVar1,width_01,width_01,1,1,&colorBlack);
+  UI_FillRect(this->scrPlace,fVar2 + this->legendX,fVar2 + this->legendY,width_00,width_00,1,1,
               &COLOR_OVERBUDGET);
-  UI_DrawText(this->scrPlace,"Overbudget",10,this->font,fVar5 + this->legendX,fVar5 + this->legendY,
-              1,1,fVar2,&colorWhite,3);
-  fVar1 = fVar5 + this->legendY;
+  UI_DrawText(this->scrPlace,"Overbudget",10,this->font,width_01 + this->legendX,
+              width_01 + this->legendY,1,1,scale,&colorWhite,3);
+  fVar1 = width_01 + this->legendY;
   this->legendY = fVar1;
-  UI_FillRect(this->scrPlace,this->legendX,fVar1,fVar5,fVar5,1,1,&colorBlack);
-  UI_FillRect(this->scrPlace,fVar4 + this->legendX,fVar4 + this->legendY,fVar3,fVar3,1,1,
+  UI_FillRect(this->scrPlace,this->legendX,fVar1,width_01,width_01,1,1,&colorBlack);
+  UI_FillRect(this->scrPlace,fVar2 + this->legendX,fVar2 + this->legendY,width_00,width_00,1,1,
               &COLOR_UNDERBUDGET);
-  UI_DrawText(this->scrPlace,"Underbudget",0xb,this->font,fVar5 + this->legendX,
-              fVar5 + this->legendY,1,1,fVar2,&colorWhite,3);
-  this->legendY = fVar5 + this->legendY;
+  UI_DrawText(this->scrPlace,"Underbudget",0xb,this->font,width_01 + this->legendX,
+              width_01 + this->legendY,1,1,scale,&colorWhite,3);
+  this->legendY = width_01 + this->legendY;
   return;
 }
 
@@ -611,18 +609,18 @@ DrawBars::DrawLegend(DrawBars *this,float param_1,float param_2,float param_3,fl
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl MemBudget_HUD_Draw(ScreenPlacement *param_1,int param_2)
+void __cdecl MemBudget_HUD_Draw(ScreenPlacement *scrPlace,int overlayType)
 
 {
   MemBudget_BuildType MVar1;
   MemBudget_HardwareType MVar2;
   int iVar3;
   float fVar4;
+  float height;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
+  float width;
   undefined1 auStackY_42b8 [32];
   DrawBars local_4268;
   MemBudget_PollData local_4038;
@@ -632,18 +630,18 @@ void __cdecl MemBudget_HUD_Draw(ScreenPlacement *param_1,int param_2)
   local_4268.curBarTexts._336_8_ = 0;
   local_4268.wroteLabels = false;
   local_4268.projectedBudget = false;
-  local_4268.scrPlace = param_1;
-  local_4268.font = UI_GetFontHandle(param_1,5,1.0);
+  local_4268.scrPlace = scrPlace;
+  local_4268.font = UI_GetFontHandle(scrPlace,5,1.0);
   iVar3 = R_TextWidth("#",1,local_4268.font);
   fVar4 = (float)iVar3;
   local_4268.charWidth = R_NormalizedTextScale(local_4268.font,0.2);
   local_4268.charWidth = local_4268.charWidth * fVar4;
   MemBudget_Poll_GetLastUpdateForHUD(&local_4038);
-  fVar7 = 100.0;
+  fVar6 = 100.0;
   fVar4 = 100.0;
-  fVar8 = 150.0;
-  fVar9 = 150.0;
-  if (param_2 == 1) {
+  fVar7 = 150.0;
+  width = 150.0;
+  if (overlayType == 1) {
     local_4268.barAreaX = 105.0;
     local_4268.barAreaY = 5.0;
     local_4268.barAreaEndX = 390.0;
@@ -652,47 +650,47 @@ void __cdecl MemBudget_HUD_Draw(ScreenPlacement *param_1,int param_2)
     local_4268._192_2_ = local_4268._192_2_ & 0xff;
     UI_FillRect(local_4268.scrPlace,100.0,0.0,300.0,1000.0,1,1,&colorWhiteMoreFaded);
     MVar1 = MemBudget_GetCurrentBuildType();
-    fVar4 = fVar7;
-    fVar9 = fVar8;
+    fVar4 = fVar6;
+    width = fVar7;
     MVar2 = MemBudget_GetCurrentHardwareType();
   }
   else {
-    if (param_2 != 2) goto LAB_140b5c1dc;
+    if (overlayType != 2) goto LAB_140b5c1dc;
     local_4268.barAreaX = 105.0;
-    fVar6 = 5.0;
+    fVar5 = 5.0;
     local_4268.barAreaY = 5.0;
     local_4268.barAreaEndX = 240.0;
     local_4268.barCursorX = 105.0;
     local_4268.barCursorY = 5.0;
     local_4268._192_2_ = local_4268._192_2_ & 0xff;
-    fVar5 = 1000.0;
-    fVar4 = fVar7;
+    height = 1000.0;
+    fVar4 = fVar6;
     UI_FillRect(local_4268.scrPlace,100.0,0.0,150.0,1000.0,1,1,&colorWhiteMoreFaded);
     MVar1 = MemBudget_GetCurrentBuildType();
-    fVar9 = fVar8;
+    width = fVar7;
     MVar2 = MemBudget_GetCurrentHardwareType();
     DrawBars::DrawBudgetPoll(&local_4268,&local_4038,MVar2,MVar1);
     local_4268.barAreaX = 265.0;
     local_4268.barAreaEndX = 400.0;
     local_4268.barCursorX = 265.0;
     local_4268.projectedBudget = true;
-    local_4268.barAreaY = fVar6;
-    local_4268.barCursorY = fVar6;
-    UI_FillRect(local_4268.scrPlace,260.0,0.0,fVar9,fVar5,1,1,&colorWhiteMoreFaded);
+    local_4268.barAreaY = fVar5;
+    local_4268.barCursorY = fVar5;
+    UI_FillRect(local_4268.scrPlace,260.0,0.0,width,height,1,1,&colorWhiteMoreFaded);
     DrawBars::DrawBudgetPoll(&local_4268,&local_4038,Durango,Test);
     local_4268.barAreaX = 425.0;
     local_4268.barAreaEndX = 560.0;
     local_4268.barCursorX = 425.0;
     local_4268.projectedBudget = true;
-    local_4268.barAreaY = fVar6;
-    local_4268.barCursorY = fVar6;
-    UI_FillRect(local_4268.scrPlace,420.0,0.0,fVar9,fVar5,1,1,&colorWhiteMoreFaded);
+    local_4268.barAreaY = fVar5;
+    local_4268.barCursorY = fVar5;
+    UI_FillRect(local_4268.scrPlace,420.0,0.0,width,height,1,1,&colorWhiteMoreFaded);
     MVar1 = Ship;
     MVar2 = Durango;
   }
   DrawBars::DrawBudgetPoll(&local_4268,&local_4038,MVar2,MVar1);
 LAB_140b5c1dc:
-  DrawBars::DrawLegend(&local_4268,600.0,350.0,fVar9,fVar4);
+  DrawBars::DrawLegend(&local_4268,600.0,350.0,width,fVar4);
   ntl::fixed_vector<DrawBars::BarText,4,0>::~fixed_vector<DrawBars::BarText,4,0>
             (&local_4268.curBarTexts);
   return;

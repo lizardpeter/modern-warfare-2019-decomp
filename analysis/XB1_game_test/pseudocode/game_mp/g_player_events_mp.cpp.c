@@ -32,7 +32,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_PlayerEventsMP_GamePainLandingEvent(gentity_s *param_1,uint param_2)
+void __cdecl G_PlayerEventsMP_GamePainLandingEvent(gentity_s *ent,uint eventParm)
 
 {
   playerState_s *ppVar1;
@@ -45,16 +45,16 @@ void __cdecl G_PlayerEventsMP_GamePainLandingEvent(gentity_s *param_1,uint param
   uint local_20;
   int local_1c [5];
   
-  if (0x7fffffff < param_2) {
+  if (0x7fffffff < eventParm) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   BG_UnpackHardLandingEventParm
-            (param_2,local_res18,local_1c,&local_20,&local_24,&local_28,local_res20);
+            (eventParm,local_res18,local_1c,&local_20,&local_24,&local_28,local_res20);
   fVar2 = (float)local_res18[0] * 0.01;
   if (0.0 < fVar2) {
-    ppVar1 = G_GetEntityPlayerStateConst(param_1);
+    ppVar1 = G_GetEntityPlayerStateConst(ent);
     if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",
@@ -62,7 +62,7 @@ void __cdecl G_PlayerEventsMP_GamePainLandingEvent(gentity_s *param_1,uint param
     }
     local_res10[0].m_isBulletDamage = false;
     local_res10[0].m_isHitScanBulletDamage = false;
-    G_CombatMP_Damage(param_1,(gentity_s *)0x0,(gentity_s *)0x0,(vec3_t *)0x0,(vec3_t *)0x0,
+    G_CombatMP_Damage(ent,(gentity_s *)0x0,(gentity_s *)0x0,(vec3_t *)0x0,(vec3_t *)0x0,
                       (int)((float)ppVar1->stats[2] * fVar2),0,0xd,&NULL_WEAPON,false,HITLOC_NONE,0,
                       0,0,(vec3_t *)0x0,local_res10);
   }
@@ -102,29 +102,29 @@ void __cdecl G_PlayerEventsMP_GamePainLandingEvent(gentity_s *param_1,uint param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_PlayerEventsMP_GameAISoundEvent(gentity_s *param_1,entity_event_t param_2)
+void __cdecl G_PlayerEventsMP_GameAISoundEvent(gentity_s *ent,entity_event_t eventType)
 
 {
   ulonglong uVar1;
   bool bVar2;
   bool bVar3;
-  ai_event_t aVar4;
-  bitarray<224> *pbVar5;
-  uint *puVar6;
-  playerState_s *ppVar7;
-  uint uVar8;
+  ai_event_t eType;
+  bitarray<224> *pbVar4;
+  uint *puVar5;
+  playerState_s *ppVar6;
+  uint uVar7;
   undefined1 auStackY_78 [32];
   bitarray<224> local_48;
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (ent->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"( ent->sentient != nullptr )","%s");
@@ -133,54 +133,53 @@ void __cdecl G_PlayerEventsMP_GameAISoundEvent(gentity_s *param_1,entity_event_t
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar3) {
-      pbVar5 = Com_TeamsSP_GetAllCombatTeamFlags();
+      pbVar4 = Com_TeamsSP_GetAllCombatTeamFlags();
     }
     else {
-      pbVar5 = Com_TeamsMP_GetAllTeamFlags();
+      pbVar4 = Com_TeamsMP_GetAllTeamFlags();
     }
-    uVar1 = *(ulonglong *)pbVar5->array;
+    uVar1 = *(ulonglong *)pbVar4->array;
     local_48.array[0] = (int)uVar1;
     local_48.array[1] = (int)(uVar1 >> 0x20);
-    local_48.array._8_8_ = *(undefined8 *)(pbVar5->array + 2);
-    local_48.array._16_8_ = *(undefined8 *)(pbVar5->array + 4);
+    local_48.array._8_8_ = *(undefined8 *)(pbVar4->array + 2);
+    local_48.array._16_8_ = *(undefined8 *)(pbVar4->array + 4);
     if (bVar2) {
       local_48.array._0_8_ = uVar1 & 0xfffffffff7ffffff;
     }
-    local_48.array[6] = pbVar5->array[6] & 0xff8fffff;
+    local_48.array[6] = pbVar4->array[6] & 0xff8fffff;
   }
   else {
-    Com_Teams_GetEnemyTeamFlags(&local_48,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
+    Com_Teams_GetEnemyTeamFlags(&local_48,(team_t)*(undefined4 *)&ent->sentient->eTeam);
   }
-  uVar8 = 0;
-  puVar6 = local_48.array;
-  while (*puVar6 == 0) {
-    uVar8 = uVar8 + 1;
-    puVar6 = puVar6 + 1;
-    if (6 < uVar8) {
+  uVar7 = 0;
+  puVar5 = local_48.array;
+  while (*puVar5 == 0) {
+    uVar7 = uVar7 + 1;
+    puVar5 = puVar5 + 1;
+    if (6 < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",
                          0xb7,ASSERT_TYPE_ASSERT,"( teamFlags.anyBitsOn() )",
                          "Team flags changed in between event queuing and execution");
     }
   }
-  ppVar7 = G_GetEntityPlayerStateConst(param_1);
-  if (ppVar7 != (playerState_s *)0x0) {
-    Sentient_GetOrigin(param_1->sentient,&local_28);
-    if (((param_2 - EV_FOOTSTEP_WALK < 2) ||
+  ppVar6 = G_GetEntityPlayerStateConst(ent);
+  if (ppVar6 != (playerState_s *)0x0) {
+    Sentient_GetOrigin(ent->sentient,&local_28);
+    if (((eventType - EV_FOOTSTEP_WALK < 2) ||
         (bVar2 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                 ::TestFlagInternal(&ppVar7->pm_flags,ACTIVE,1), bVar2)) ||
+                 ::TestFlagInternal(&ppVar6->pm_flags,ACTIVE,1), bVar2)) ||
        (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_1->s).lerp,GameModeFlagValues::ms_mpValue,0x19), bVar2))
-    {
-      aVar4 = AI_EV_FOOTSTEP_WALK;
+                ::TestFlagInternal(&(ent->s).lerp,GameModeFlagValues::ms_mpValue,0x19), bVar2)) {
+      eType = AI_EV_FOOTSTEP_WALK;
     }
     else {
-      aVar4 = AI_EV_FOOTSTEP;
-      if (param_2 == EV_FOOTSTEP_SPRINT) {
-        aVar4 = AI_EV_FOOTSTEP_SPRINT;
+      eType = AI_EV_FOOTSTEP;
+      if (eventType == EV_FOOTSTEP_SPRINT) {
+        eType = AI_EV_FOOTSTEP_SPRINT;
       }
     }
-    Actor_BroadcastPointEvent(param_1,aVar4,&local_48,&local_28);
+    Actor_BroadcastPointEvent(ent,eType,&local_48,&local_28);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -207,10 +206,10 @@ void __cdecl G_PlayerEventsMP_GameAISoundEvent(gentity_s *param_1,entity_event_t
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr * __cdecl
-GPlayerEventsMP::GetGameHandlerForEvent(entity_event_t param_1)
+GPlayerEventsMP::GetGameHandlerForEvent(entity_event_t eventType)
 
 {
-  if (EV_WEAPON_SWITCH_CANCELED < param_1) {
+  if (EV_WEAPON_SWITCH_CANCELED < eventType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xad,
                        ASSERT_TYPE_ASSERT,
@@ -219,13 +218,13 @@ GPlayerEventsMP::GetGameHandlerForEvent(entity_event_t param_1)
                        "eventType doesn\'t index ARRAY_COUNT( ms_gameEventHandlers )\n\t%i not in [0, %i)"
                       );
   }
-  if (ms_gameEventHandlers[(int)param_1] ==
+  if (ms_gameEventHandlers[(int)eventType] ==
       (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xae,
                        ASSERT_TYPE_ASSERT,"( ms_gameEventHandlers[eventType] != nullptr )","%s");
   }
-  return ms_gameEventHandlers[(int)param_1];
+  return ms_gameEventHandlers[(int)eventType];
 }
 
 
@@ -248,13 +247,14 @@ GPlayerEventsMP::GetGameHandlerForEvent(entity_event_t param_1)
 
 bool __thiscall
 GClientTaskQueue::AddTask<unsigned_int>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          uint *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,uint *taskData,
+          char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,4,4,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,4,4,debugTaskName);
   return bVar1;
 }
 
@@ -278,13 +278,14 @@ GClientTaskQueue::AddTask<unsigned_int>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GGestureStopParms>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GGestureStopParms *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GGestureStopParms *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,8,4,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,8,4,debugTaskName);
   return bVar1;
 }
 
@@ -308,13 +309,14 @@ GClientTaskQueue::AddTask<GGestureStopParms>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GGlassBreakParms>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GGlassBreakParms *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GGlassBreakParms *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0x70,8,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0x70,8,debugTaskName);
   return bVar1;
 }
 
@@ -338,13 +340,14 @@ GClientTaskQueue::AddTask<GGlassBreakParms>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GGrenadePickupParms>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GGrenadePickupParms *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GGrenadePickupParms *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0x3e,2,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0x3e,2,debugTaskName);
   return bVar1;
 }
 
@@ -368,13 +371,14 @@ GClientTaskQueue::AddTask<GGrenadePickupParms>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GGrenadeSuicideParms>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GGrenadeSuicideParms *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GGrenadeSuicideParms *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0x58,4,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0x58,4,debugTaskName);
   return bVar1;
 }
 
@@ -409,13 +413,14 @@ GClientTaskQueue::AddTask<GGrenadeSuicideParms>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GMeleeFireTimeParms>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GMeleeFireTimeParms *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GMeleeFireTimeParms *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0xa0,8,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0xa0,8,debugTaskName);
   return bVar1;
 }
 
@@ -450,13 +455,14 @@ GClientTaskQueue::AddTask<GMeleeFireTimeParms>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GOffhandFireEventParams>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GOffhandFireEventParams *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GOffhandFireEventParams *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0x90,8,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0x90,8,debugTaskName);
   return bVar1;
 }
 
@@ -480,13 +486,14 @@ GClientTaskQueue::AddTask<GOffhandFireEventParams>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GPainLandingAiSoundEventParams>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GPainLandingAiSoundEventParams *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GPainLandingAiSoundEventParams *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,8,4,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,8,4,debugTaskName);
   return bVar1;
 }
 
@@ -521,13 +528,14 @@ GClientTaskQueue::AddTask<GPainLandingAiSoundEventParams>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GTurretFireParams>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GTurretFireParams *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GTurretFireParams *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0x90,8,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0x90,8,debugTaskName);
   return bVar1;
 }
 
@@ -562,13 +570,14 @@ GClientTaskQueue::AddTask<GTurretFireParams>
 
 bool __thiscall
 GClientTaskQueue::AddTask<GWeaponFireEventParam>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          GWeaponFireEventParam *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          GWeaponFireEventParam *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,200,8,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,200,8,debugTaskName);
   return bVar1;
 }
 
@@ -592,13 +601,14 @@ GClientTaskQueue::AddTask<GWeaponFireEventParam>
 
 bool __thiscall
 GClientTaskQueue::AddTask<Weapon>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          Weapon *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,Weapon *taskData,
+          char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,0x3c,2,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,0x3c,2,debugTaskName);
   return bVar1;
 }
 
@@ -622,13 +632,14 @@ GClientTaskQueue::AddTask<Weapon>
 
 bool __thiscall
 GClientTaskQueue::AddTask<enum_entity_event_t>
-          (GClientTaskQueue *this,_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *param_1,
-          entity_event_t *param_2,char *param_3)
+          (GClientTaskQueue *this,
+          _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback,
+          entity_event_t *taskData,char *debugTaskName)
 
 {
   bool bVar1;
   
-  bVar1 = AddTaskInternal(this,param_1,param_2,4,4,param_3);
+  bVar1 = AddTaskInternal(this,taskCallback,taskData,4,4,debugTaskName);
   return bVar1;
 }
 
@@ -977,23 +988,23 @@ GClientTaskQueue::GetParameter<enum_entity_event_t>(GClientTaskQueue *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PlayerEventsMP_GameSwitchOffhand(gentity_s *param_1,GGrenadePickupParms *param_2)
+void __cdecl G_PlayerEventsMP_GameSwitchOffhand(gentity_s *ent,GGrenadePickupParms *params)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent_00;
   
-  if (0x7ff < param_2->pickupEntity) {
+  if (0x7ff < params->pickupEntity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( params->pickupEntity ) < (unsigned)( ( 2048 ) )",
                        "params->pickupEntity doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pgVar2 = g_entities + param_2->pickupEntity;
-  bVar1 = G_Active_IsLiveGrenade(pgVar2);
+  ent_00 = g_entities + params->pickupEntity;
+  bVar1 = G_Active_IsLiveGrenade(ent_00);
   if (bVar1) {
-    G_Active_DoMissilePickup(param_1,pgVar2);
+    G_Active_DoMissilePickup(ent,ent_00);
   }
   return;
 }
@@ -1004,18 +1015,18 @@ void __cdecl G_PlayerEventsMP_GameSwitchOffhand(gentity_s *param_1,GGrenadePicku
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-GTurret * __cdecl GTurret::GetTurret(BgObjectHandle<GTurret> *param_1)
+GTurret * __cdecl GTurret::GetTurret(BgObjectHandle<GTurret> *r_turretHandle)
 
 {
   uint uVar1;
   
-  if (param_1->m_objIndex == 0) {
+  if (r_turretHandle->m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h",0x24,
                        ASSERT_TYPE_ASSERT,"(IsDefined())",
                        "%s\n\tCan\'t get the index of an undefined handle");
   }
-  uVar1 = param_1->m_objIndex - 1;
+  uVar1 = r_turretHandle->m_objIndex - 1;
   if (ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_turret.h",0xe2,
@@ -1969,13 +1980,13 @@ void __cdecl GPlayerEventsMP::UnregisterEvents(void)
 
 void __thiscall
 GPlayerEventsMP::HandlePMoveEvents
-          (GPlayerEventsMP *this,GClientTaskQueue *param_1,gentity_s *param_2)
+          (GPlayerEventsMP *this,GClientTaskQueue *outTaskQueue,gentity_s *ent)
 
 {
-  PlayerEvent *pPVar1;
-  ushort uVar2;
-  uint uVar3;
-  GWeaponMap *pGVar4;
+  PlayerEvent *playerEvent;
+  ushort uVar1;
+  uint uVar2;
+  GWeaponMap *weaponMap;
   
   if (!ms_eventHandlersRegistered) {
                     /* WARNING: Subroutine does not return */
@@ -1987,18 +1998,18 @@ GPlayerEventsMP::HandlePMoveEvents
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x145
                        ,ASSERT_TYPE_ASSERT,"( !m_eventsEnabled )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x146
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x147
                        ,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  uVar2 = (param_2->s).number;
-  if (0x7ff < uVar2) {
+  uVar1 = (ent->s).number;
+  if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2009,14 +2020,14 @@ GPlayerEventsMP::HandlePMoveEvents
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[(short)uVar2].r.isInUse != g_entityIsInUse[(short)uVar2]) {
+  if (g_entities[(short)uVar1].r.isInUse != g_entityIsInUse[(short)uVar1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[(short)uVar2] != '\0') {
+  if (g_entityIsInUse[(short)uVar1] != '\0') {
     if (0x10 < (uint)this->_padding_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",
@@ -2026,15 +2037,15 @@ GPlayerEventsMP::HandlePMoveEvents
     }
     if (*(uint *)((longlong)&this->_padding_ + 4) <= (uint)this->_padding_) {
       if ((int)this->_padding_ != 0) {
-        GClientTaskQueue::AddTaskInternal(param_1,BeginGameEvents,(void *)0x0,0,0,"GameEventsBegin")
-        ;
+        GClientTaskQueue::AddTaskInternal
+                  (outTaskQueue,BeginGameEvents,(void *)0x0,0,0,"GameEventsBegin");
         Profile_Begin(0x15a);
         SV_Profile_BeginEvent(SVPROF_CLIENT_EVENTS);
-        uVar3 = *(uint *)((longlong)&this->_padding_ + 4);
-        if (uVar3 < (uint)this->_padding_) {
+        uVar2 = *(uint *)((longlong)&this->_padding_ + 4);
+        if (uVar2 < (uint)this->_padding_) {
           do {
-            pPVar1 = (PlayerEvent *)((longlong)&this->_padding_ + (ulonglong)uVar3 * 0xc);
-            if (0xe2 < *(uint *)((longlong)&this->_padding_ + (ulonglong)uVar3 * 0xc)) {
+            playerEvent = (PlayerEvent *)((longlong)&this->_padding_ + (ulonglong)uVar2 * 0xc);
+            if (0xe2 < *(uint *)((longlong)&this->_padding_ + (ulonglong)uVar2 * 0xc)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp"
                                  ,0x158,ASSERT_TYPE_ASSERT,
@@ -2043,24 +2054,25 @@ GPlayerEventsMP::HandlePMoveEvents
                                  "playerEvent->eventItem.eventType doesn\'t index ARRAY_COUNT( ms_moveEventHandlers )\n\t%i not in [0, %i)"
                                 );
             }
-            if (ms_moveEventHandlers[(pPVar1->eventItem).eventType] ==
+            if (ms_moveEventHandlers[(playerEvent->eventItem).eventType] ==
                 (_func___cdecl_void_GClientTaskQueue_ptr_gentity_s_ptr_PlayerEvent_ptr *)0x0) {
-              PMoveDefaultEvent(param_1,param_2,pPVar1);
+              PMoveDefaultEvent(outTaskQueue,ent,playerEvent);
             }
             else {
-              (*ms_moveEventHandlers[(pPVar1->eventItem).eventType])(param_1,param_2,pPVar1);
+              (*ms_moveEventHandlers[(playerEvent->eventItem).eventType])
+                        (outTaskQueue,ent,playerEvent);
             }
-            uVar3 = *(int *)((longlong)&this->_padding_ + 4) + 1;
-            *(uint *)((longlong)&this->_padding_ + 4) = uVar3;
-          } while (uVar3 < (uint)this->_padding_);
+            uVar2 = *(int *)((longlong)&this->_padding_ + 4) + 1;
+            *(uint *)((longlong)&this->_padding_ + 4) = uVar2;
+          } while (uVar2 < (uint)this->_padding_);
         }
         Profile_EndInternal((double *)0x0);
         SV_Profile_EndEvent(SVPROF_CLIENT_EVENTS);
         GClientTaskQueue::AddTaskInternal
-                  (param_1,FinishGameEvents,(void *)0x0,0,0,"GameEventsFinish");
+                  (outTaskQueue,FinishGameEvents,(void *)0x0,0,0,"GameEventsFinish");
       }
-      pGVar4 = GWeaponMap::GetInstance();
-      BgPlayerEvents::ClearEvents((BgPlayerEvents *)this,(BgWeaponMap *)pGVar4);
+      weaponMap = GWeaponMap::GetInstance();
+      BgPlayerEvents::ClearEvents((BgPlayerEvents *)this,(BgWeaponMap *)weaponMap);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2094,13 +2106,13 @@ GPlayerEventsMP::HandlePMoveEvents
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::ResetCurrentTaskEvent(gentity_s *param_1)
+void __cdecl GPlayerEventsMP::ResetCurrentTaskEvent(gentity_s *playerEnt)
 
 {
   short sVar1;
   longlong lVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x172
                        ,ASSERT_TYPE_ASSERT,"( playerEnt )","%s");
@@ -2115,7 +2127,7 @@ void __cdecl GPlayerEventsMP::ResetCurrentTaskEvent(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x175
                        ,ASSERT_TYPE_ASSERT,"( gameStatic )","%s");
   }
-  sVar1 = (param_1->s).number;
+  sVar1 = (playerEnt->s).number;
   if (*(uint *)(GStatic::ms_gameStatics + 0x98f) <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.h",0x7b,
@@ -2156,13 +2168,13 @@ void __cdecl GPlayerEventsMP::ResetCurrentTaskEvent(gentity_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::SetCurrentTaskEvent(gentity_s *param_1,entity_event_t param_2,void *param_3)
+GPlayerEventsMP::SetCurrentTaskEvent(gentity_s *playerEnt,entity_event_t event,void *parms)
 
 {
   short sVar1;
   longlong lVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (playerEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x181
                        ,ASSERT_TYPE_ASSERT,"( playerEnt )","%s");
@@ -2177,7 +2189,7 @@ GPlayerEventsMP::SetCurrentTaskEvent(gentity_s *param_1,entity_event_t param_2,v
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x184
                        ,ASSERT_TYPE_ASSERT,"( gameStatic )","%s");
   }
-  sVar1 = (param_1->s).number;
+  sVar1 = (playerEnt->s).number;
   if (*(uint *)(GStatic::ms_gameStatics + 0x98f) <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.h",0x7b,
@@ -2191,8 +2203,8 @@ GPlayerEventsMP::SetCurrentTaskEvent(gentity_s *param_1,entity_event_t param_2,v
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x187
                        ,ASSERT_TYPE_ASSERT,"( playerEvents )","%s");
   }
-  *(entity_event_t *)(lVar2 + 0xd8) = param_2;
-  *(void **)(lVar2 + 0xe0) = param_3;
+  *(entity_event_t *)(lVar2 + 0xd8) = event;
+  *(void **)(lVar2 + 0xe0) = parms;
   return;
 }
 
@@ -2217,14 +2229,14 @@ GPlayerEventsMP::SetCurrentTaskEvent(gentity_s *param_1,entity_event_t param_2,v
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::BeginGameEvents(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::BeginGameEvents(gentity_s *playerEnt,GClientTaskQueue *outTaskQueue)
 
 {
   GCombat *this;
   
   Profile_Begin(0x15a);
   SV_Profile_BeginEvent(SVPROF_CLIENT_EVENTS);
-  ResetCurrentTaskEvent(param_1);
+  ResetCurrentTaskEvent(playerEnt);
   this = GCombat::ms_gCombatSystem;
   if (GPredictedEntitySystem::ms_gSystem == (GPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2264,7 +2276,7 @@ void __cdecl GPlayerEventsMP::BeginGameEvents(gentity_s *param_1,GClientTaskQueu
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::FinishGameEvents(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::FinishGameEvents(gentity_s *playerEnt,GClientTaskQueue *outTaskQueue)
 
 {
   GCombat *this;
@@ -2287,7 +2299,7 @@ void __cdecl GPlayerEventsMP::FinishGameEvents(gentity_s *param_1,GClientTaskQue
   GCombat::ProcessQueuedDamages(this);
   G_Bullet_ProcessDeferredNotifyActors();
   GBullet::HandleDeferredImpactEffects(this_00);
-  ResetCurrentTaskEvent(param_1);
+  ResetCurrentTaskEvent(playerEnt);
   Profile_EndInternal((double *)0x0);
   SV_Profile_EndEvent(SVPROF_CLIENT_EVENTS);
   return;
@@ -2315,17 +2327,17 @@ void __cdecl GPlayerEventsMP::FinishGameEvents(gentity_s *param_1,GClientTaskQue
 
 void __cdecl
 GPlayerEventsMP::PMoveDefaultEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
   bool bVar1;
   bool bVar2;
-  playerState_s *ppVar3;
-  uint *puVar4;
-  char *pcVar5;
-  uint uVar6;
-  code *pcVar7;
-  uint uVar8;
+  playerState_s *ps;
+  uint *puVar3;
+  char *debugTaskName;
+  uint uVar4;
+  code *taskCallback;
+  uint uVar5;
   undefined1 auStackY_98 [32];
   uint local_68;
   uint local_64;
@@ -2335,76 +2347,76 @@ GPlayerEventsMP::PMoveDefaultEvent
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_64 = (param_3->eventItem).eventParm;
-  local_68 = (param_3->eventItem).eventType;
+  local_64 = (playerEvent->eventItem).eventParm;
+  local_68 = (playerEvent->eventItem).eventType;
   bVar1 = BG_IsPainLandingEvent(local_68);
   if (bVar1) {
-    ppVar3 = G_GetEntityPlayerStateConst(param_2);
-    if (ppVar3 == (playerState_s *)0x0) {
+    ps = G_GetEntityPlayerStateConst(ent);
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",
                          0x56,ASSERT_TYPE_ASSERT,"( ps != nullptr )","%s");
     }
-    bVar1 = BG_IsPlayer(ppVar3);
-    if ((!bVar1) && (bVar1 = BG_IsSpectating(ppVar3), !bVar1)) goto LAB_140a96adb;
+    bVar1 = BG_IsPlayer(ps);
+    if ((!bVar1) && (bVar1 = BG_IsSpectating(ps), !bVar1)) goto LAB_140a96adb;
     bVar1 = true;
   }
   else {
 LAB_140a96adb:
     bVar1 = false;
   }
-  uVar8 = local_68;
-  if (param_2 == (gentity_s *)0x0) {
+  uVar5 = local_68;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",100,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
   bVar2 = false;
-  if (param_2->sentient != (sentient_s *)0x0) {
-    Sentient_EnemyTeamFlags(&local_58,(team_t)*(undefined4 *)&param_2->sentient->eTeam);
-    uVar6 = 0;
-    puVar4 = local_58.array;
+  if (ent->sentient != (sentient_s *)0x0) {
+    Sentient_EnemyTeamFlags(&local_58,(team_t)*(undefined4 *)&ent->sentient->eTeam);
+    uVar4 = 0;
+    puVar3 = local_58.array;
     do {
-      if (*puVar4 != 0) {
-        if (((uVar8 - 0xaa < 5) || (uVar8 == 0xb4)) || (bVar2 = BG_IsLandingEvent(uVar8), bVar2)) {
+      if (*puVar3 != 0) {
+        if (((uVar5 - 0xaa < 5) || (uVar5 == 0xb4)) || (bVar2 = BG_IsLandingEvent(uVar5), bVar2)) {
           bVar2 = true;
         }
         else {
-          bVar2 = BG_IsPainLandingEvent(uVar8);
+          bVar2 = BG_IsPainLandingEvent(uVar5);
         }
         goto LAB_140a96b82;
       }
-      uVar6 = uVar6 + 1;
-      puVar4 = puVar4 + 1;
-    } while (uVar6 < 7);
+      uVar4 = uVar4 + 1;
+      puVar3 = puVar3 + 1;
+    } while (uVar4 < 7);
     bVar2 = false;
   }
 LAB_140a96b82:
   if (bVar1) {
     if (bVar2 != false) {
-      puVar4 = &local_60;
+      puVar3 = &local_60;
       local_60 = local_68;
-      pcVar7 = GamePainLandingAndAiSoundEvent;
-      uVar8 = 8;
+      taskCallback = GamePainLandingAndAiSoundEvent;
+      uVar5 = 8;
       local_5c = local_64;
-      pcVar5 = "GameEventPainLandingAndAiSound";
+      debugTaskName = "GameEventPainLandingAndAiSound";
       goto LAB_140a96bee;
     }
-    pcVar5 = "GameEventPainLanding";
-    puVar4 = &local_64;
-    pcVar7 = GamePainLandingEvent;
+    debugTaskName = "GameEventPainLanding";
+    puVar3 = &local_64;
+    taskCallback = GamePainLandingEvent;
   }
   else {
     if (bVar2 == false) {
       return;
     }
-    pcVar5 = "GameEventAiSound";
-    puVar4 = &local_68;
-    pcVar7 = GameAiSoundEvent;
+    debugTaskName = "GameEventAiSound";
+    puVar3 = &local_68;
+    taskCallback = GameAiSoundEvent;
   }
-  uVar8 = 4;
+  uVar5 = 4;
 LAB_140a96bee:
-  GClientTaskQueue::AddTaskInternal(param_1,pcVar7,puVar4,uVar8,4,pcVar5);
+  GClientTaskQueue::AddTaskInternal(outTaskQueue,taskCallback,puVar3,uVar5,4,debugTaskName);
   return;
 }
 
@@ -2426,7 +2438,7 @@ LAB_140a96bee:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GamePainLandingEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GamePainLandingEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
@@ -2440,8 +2452,8 @@ void __cdecl GPlayerEventsMP::GamePainLandingEvent(gentity_s *param_1,GClientTas
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  puVar2 = GClientTaskQueue::GetParameterInternal(param_2,4,4);
-  G_PlayerEventsMP_GamePainLandingEvent(param_1,*puVar2);
+  puVar2 = GClientTaskQueue::GetParameterInternal(outTaskQueue,4,4);
+  G_PlayerEventsMP_GamePainLandingEvent(ent,*puVar2);
   return;
 }
 
@@ -2463,7 +2475,7 @@ void __cdecl GPlayerEventsMP::GamePainLandingEvent(gentity_s *param_1,GClientTas
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameAiSoundEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameAiSoundEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
@@ -2477,8 +2489,8 @@ void __cdecl GPlayerEventsMP::GameAiSoundEvent(gentity_s *param_1,GClientTaskQue
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  peVar2 = GClientTaskQueue::GetParameterInternal(param_2,4,4);
-  G_PlayerEventsMP_GameAISoundEvent(param_1,*peVar2);
+  peVar2 = GClientTaskQueue::GetParameterInternal(outTaskQueue,4,4);
+  G_PlayerEventsMP_GameAISoundEvent(ent,*peVar2);
   return;
 }
 
@@ -2501,7 +2513,7 @@ void __cdecl GPlayerEventsMP::GameAiSoundEvent(gentity_s *param_1,GClientTaskQue
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::GamePainLandingAndAiSoundEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+GPlayerEventsMP::GamePainLandingAndAiSoundEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
@@ -2515,9 +2527,9 @@ GPlayerEventsMP::GamePainLandingAndAiSoundEvent(gentity_s *param_1,GClientTaskQu
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  peVar2 = GClientTaskQueue::GetParameterInternal(param_2,8,4);
-  G_PlayerEventsMP_GamePainLandingEvent(param_1,peVar2[1]);
-  G_PlayerEventsMP_GameAISoundEvent(param_1,*peVar2);
+  peVar2 = GClientTaskQueue::GetParameterInternal(outTaskQueue,8,4);
+  G_PlayerEventsMP_GamePainLandingEvent(ent,peVar2[1]);
+  G_PlayerEventsMP_GameAISoundEvent(ent,*peVar2);
   return;
 }
 
@@ -2540,13 +2552,13 @@ GPlayerEventsMP::GamePainLandingAndAiSoundEvent(gentity_s *param_1,GClientTaskQu
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::PMoveEvent(GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+GPlayerEventsMP::PMoveEvent(GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *p_Var1;
+  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback;
   
-  p_Var1 = GetGameHandlerForEvent((param_3->eventItem).eventType);
-  GClientTaskQueue::AddTaskInternal(param_1,p_Var1,(void *)0x0,0,0,"GameEventGeneric");
+  taskCallback = GetGameHandlerForEvent((playerEvent->eventItem).eventType);
+  GClientTaskQueue::AddTaskInternal(outTaskQueue,taskCallback,(void *)0x0,0,0,"GameEventGeneric");
   return;
 }
 
@@ -2583,19 +2595,19 @@ GPlayerEventsMP::PMoveEvent(GClientTaskQueue *param_1,gentity_s *param_2,PlayerE
 
 void __cdecl
 GPlayerEventsMP::PMoveWeaponFireEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  uint uVar1;
+  uint event;
+  int gameTime;
+  gclient_s *ps;
+  bool bVar1;
   int iVar2;
-  gclient_s *pgVar3;
-  bool bVar4;
-  int iVar5;
-  PlayerHandIndex PVar6;
-  weapType_t wVar7;
-  weapClass_t wVar8;
-  GWeaponMap *this;
-  Weapon *pWVar9;
+  PlayerHandIndex PVar3;
+  weapType_t wVar4;
+  weapClass_t wVar5;
+  GWeaponMap *weaponMap;
+  Weapon *r_weapon;
   undefined1 auStackY_388 [32];
   bool local_348 [4];
   uint local_344;
@@ -2609,83 +2621,83 @@ GPlayerEventsMP::PMoveWeaponFireEvent
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_388;
-  local_340 = param_1;
-  if (param_2 == (gentity_s *)0x0) {
+  local_340 = outTaskQueue;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x1ff
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x200
                        ,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  this = GWeaponMap::GetInstance();
-  pgVar3 = param_2->client;
-  local_344 = (param_3->eventItem).eventParm;
-  uVar1 = (param_3->eventItem).eventType;
-  iVar2 = param_3->eventTime;
+  weaponMap = GWeaponMap::GetInstance();
+  ps = ent->client;
+  local_344 = (playerEvent->eventItem).eventParm;
+  event = (playerEvent->eventItem).eventType;
+  gameTime = playerEvent->eventTime;
   local_338.v[0] = 0.0;
   local_338.v[1] = 0.0;
   local_338.v[2] = 0.0;
-  G_ActiveMP_FireRecoil
-            (param_2,&pgVar3->ps,(BgWeaponMap *)this,uVar1,&local_338,&local_328,local_348);
-  iVar5 = SV_BotIsBot((int)(param_2->s).number);
-  if (iVar5 != 0) {
-    SV_BotSetFireRecoil((int)(param_2->s).number,&local_328);
+  G_ActiveMP_FireRecoil(ent,&ps->ps,(BgWeaponMap *)weaponMap,event,&local_338,&local_328,local_348);
+  iVar2 = SV_BotIsBot((int)(ent->s).number);
+  if (iVar2 != 0) {
+    SV_BotSetFireRecoil((int)(ent->s).number,&local_328);
   }
-  bVar4 = BG_IsTurretActive(&pgVar3->ps);
-  if (((bVar4) || (bVar4 = BG_IsVehicleActive(&pgVar3->ps), bVar4)) && (param_2->active != '\0')) {
+  bVar1 = BG_IsTurretActive(&ps->ps);
+  if (((bVar1) || (bVar1 = BG_IsVehicleActive(&ps->ps), bVar1)) && (ent->active != '\0')) {
     return;
   }
-  if (this == (GWeaponMap *)0x0) {
+  if (weaponMap == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  pWVar9 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,(BgWeaponHandle)(param_2->s).weaponHandle.m_mapEntryId);
-  if (pWVar9->weaponIdx == 0) {
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)weaponMap,(BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId)
+  ;
+  if (r_weapon->weaponIdx == 0) {
     return;
   }
-  bVar4 = BG_GetAltWeaponModeAsStoredInEntityState(&pgVar3->ps,(BgWeaponMap *)this);
-  iVar5 = BG_GetEquippedWeaponIndex((BgWeaponMap *)this,&pgVar3->ps,pWVar9);
-  if (-1 < iVar5) {
-    PVar6 = BG_GetHandFromWeaponEvent(uVar1);
+  bVar1 = BG_GetAltWeaponModeAsStoredInEntityState(&ps->ps,(BgWeaponMap *)weaponMap);
+  iVar2 = BG_GetEquippedWeaponIndex((BgWeaponMap *)weaponMap,&ps->ps,r_weapon);
+  if (-1 < iVar2) {
+    PVar3 = BG_GetHandFromWeaponEvent(event);
     BG_Heat_ApplyFireHeat
-              (param_2->client->weaponHeat[iVar5] + (int)PVar6,pWVar9,bVar4,param_3->eventTime);
+              (ent->client->weaponHeat[iVar2] + (int)PVar3,r_weapon,bVar1,playerEvent->eventTime);
   }
-  wVar7 = BG_GetWeaponType(pWVar9,bVar4);
-  if (wVar7 == WEAPTYPE_BULLET) {
-    G_Weapon_SetupBulletParams(param_2,iVar2,uVar1,local_344,&local_318);
+  wVar4 = BG_GetWeaponType(r_weapon,bVar1);
+  if (wVar4 == WEAPTYPE_BULLET) {
+    G_Weapon_SetupBulletParams(ent,gameTime,event,local_344,&local_318);
     goto LAB_140a98282;
   }
-  if (wVar7 != WEAPTYPE_GRENADE) {
-    if (wVar7 == WEAPTYPE_PROJECTILE) {
-      wVar8 = BG_GetWeaponClass(pWVar9,bVar4);
-      if ((wVar8 != WEAPCLASS_GRENADE) && (wVar8 != WEAPCLASS_THROWINGKNIFE)) {
-        G_Weapon_SetupMissileParams(param_2,iVar2,uVar1,local_344,&local_318);
+  if (wVar4 != WEAPTYPE_GRENADE) {
+    if (wVar4 == WEAPTYPE_PROJECTILE) {
+      wVar5 = BG_GetWeaponClass(r_weapon,bVar1);
+      if ((wVar5 != WEAPCLASS_GRENADE) && (wVar5 != WEAPCLASS_THROWINGKNIFE)) {
+        G_Weapon_SetupMissileParams(ent,gameTime,event,local_344,&local_318);
         goto LAB_140a98282;
       }
     }
-    else if (wVar7 != WEAPTYPE_LOCATION_SELECT) {
-      if (wVar7 == WEAPTYPE_EQUIP_DEPLOY) {
-        G_Weapon_SetupWeaponParams(param_2,uVar1,&local_318);
-        G_Deploy_Update(&pgVar3->ps,&local_318);
+    else if (wVar4 != WEAPTYPE_LOCATION_SELECT) {
+      if (wVar4 == WEAPTYPE_EQUIP_DEPLOY) {
+        G_Weapon_SetupWeaponParams(ent,event,&local_318);
+        G_Deploy_Update(&ps->ps,&local_318);
       }
       else {
-        BG_GetWeaponName(pWVar9,local_248,0x200);
-        BG_GetWeaponType(pWVar9,(param_2->s).inAltWeaponMode);
+        BG_GetWeaponName(r_weapon,local_248,0x200);
+        BG_GetWeaponType(r_weapon,(ent->s).inAltWeaponMode);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d9bab0);
       }
       goto LAB_140a98282;
     }
   }
-  G_Weapon_SetupWeaponParams(param_2,iVar2,&local_318);
+  G_Weapon_SetupWeaponParams(ent,gameTime,&local_318);
 LAB_140a98282:
-  local_258 = uVar1;
-  local_254 = iVar2;
-  if (0xe2 < uVar1) {
+  local_258 = event;
+  local_254 = gameTime;
+  if (0xe2 < event) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xad,
                        ASSERT_TYPE_ASSERT,
@@ -2694,9 +2706,9 @@ LAB_140a98282:
                        "eventType doesn\'t index ARRAY_COUNT( ms_gameEventHandlers )\n\t%i not in [0, %i)"
                       );
   }
-  if (ms_gameEventHandlers[(int)uVar1] !=
+  if (ms_gameEventHandlers[(int)event] !=
       (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
-    if (ms_gameEventHandlers[(int)uVar1] == GameWeaponFireEvent) {
+    if (ms_gameEventHandlers[(int)event] == GameWeaponFireEvent) {
       GClientTaskQueue::AddTaskInternal
                 (local_340,GameWeaponFireEvent,&local_318,200,8,"GameEventWeaponFire");
       return;
@@ -2744,100 +2756,100 @@ LAB_140a98282:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameWeaponFireEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameWeaponFireEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  entity_event_t eVar1;
-  int iVar2;
+  entity_event_t eventType;
+  int gameTime;
   GBullet *this;
-  bool bVar3;
-  weapType_t wVar4;
-  weapClass_t wVar5;
+  bool bVar1;
+  weapType_t wVar2;
+  weapClass_t wVar3;
+  int iVar4;
+  GWeaponFireParms *params;
+  gentity_s *fired;
+  uint eventParm;
   int iVar6;
-  GWeaponFireParms *pGVar7;
-  gentity_s *pgVar8;
-  uint uVar10;
-  int iVar11;
   undefined1 auStackY_298 [32];
   char local_248 [512];
   ulonglong local_48;
-  gentity_s *pgVar9;
+  gentity_s *pgVar5;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_298;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x26e
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x26f
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  bVar3 = Sys_IsServerUserMoveWorker();
-  if (bVar3) {
+  bVar1 = Sys_IsServerUserMoveWorker();
+  if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_client_tasks.h",0xd5,
                        ASSERT_TYPE_ASSERT,"(!Sys_IsServerUserMoveWorker())",
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pGVar7 = GClientTaskQueue::GetParameterInternal(param_2,200,8);
+  params = GClientTaskQueue::GetParameterInternal(outTaskQueue,200,8);
   this = GBullet::ms_gBulletSystem;
   if (GBullet::ms_gBulletSystem == (GBullet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_bullet.h",0xbc,
                        ASSERT_TYPE_ASSERT,"( ms_gBulletSystem )","%s");
   }
-  eVar1 = *(entity_event_t *)&pGVar7[1].wp.forward;
-  iVar2 = *(int *)((longlong)&pGVar7[1].wp.forward + 4);
-  if ((pGVar7->wp).weapon.weaponIdx == 0) {
+  eventType = *(entity_event_t *)&params[1].wp.forward;
+  gameTime = *(int *)((longlong)&params[1].wp.forward + 4);
+  if ((params->wp).weapon.weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x277
                        ,ASSERT_TYPE_ASSERT,"( !BG_IsNullWeapon( params->wp.weapon ) )","%s");
   }
-  pgVar9 = (gentity_s *)0x0;
-  pgVar8 = (gentity_s *)0x0;
+  pgVar5 = (gentity_s *)0x0;
+  fired = (gentity_s *)0x0;
   SV_Profile_BeginEvent(SVPROF_WEAPON_FIRE);
-  G_Weapon_ClearSimulateTracerFlag(param_1);
+  G_Weapon_ClearSimulateTracerFlag(ent);
   GBullet::ResetHitClientEventCount(this);
-  uVar10 = 0;
-  iVar11 = -1;
+  eventParm = 0;
   iVar6 = -1;
-  wVar4 = BG_GetWeaponType(&(pGVar7->wp).weapon,(pGVar7->wp).isAlternate);
-  if (wVar4 == WEAPTYPE_BULLET) {
-    iVar6 = G_Weapon_FireBullet(param_1,iVar2,pGVar7);
-    uVar10 = (pGVar7->field1_0x88).bullet.eventParm;
+  iVar4 = -1;
+  wVar2 = BG_GetWeaponType(&(params->wp).weapon,(params->wp).isAlternate);
+  if (wVar2 == WEAPTYPE_BULLET) {
+    iVar4 = G_Weapon_FireBullet(ent,gameTime,params);
+    eventParm = (params->field1_0x88).bullet.eventParm;
   }
-  else if (wVar4 == WEAPTYPE_GRENADE) {
-    pgVar8 = G_Weapon_ThrowGrenade(param_1,iVar2,&pGVar7->wp);
+  else if (wVar2 == WEAPTYPE_GRENADE) {
+    fired = G_Weapon_ThrowGrenade(ent,gameTime,&params->wp);
   }
   else {
-    iVar6 = iVar11;
-    if (wVar4 == WEAPTYPE_PROJECTILE) {
-      wVar5 = BG_GetWeaponClass(&(pGVar7->wp).weapon,(pGVar7->wp).isAlternate);
-      if ((wVar5 == WEAPCLASS_GRENADE) || (wVar5 == WEAPCLASS_THROWINGKNIFE)) {
-        pgVar8 = G_Weapon_FireGrenade(param_1,eVar1,iVar2,pGVar7);
+    iVar4 = iVar6;
+    if (wVar2 == WEAPTYPE_PROJECTILE) {
+      wVar3 = BG_GetWeaponClass(&(params->wp).weapon,(params->wp).isAlternate);
+      if ((wVar3 == WEAPCLASS_GRENADE) || (wVar3 == WEAPCLASS_THROWINGKNIFE)) {
+        fired = G_Weapon_FireGrenade(ent,eventType,gameTime,params);
       }
       else {
-        pgVar8 = G_Weapon_FireMissile(param_1,eVar1,iVar2,pGVar7);
+        fired = G_Weapon_FireMissile(ent,eventType,gameTime,params);
       }
     }
     else {
-      pgVar8 = pgVar9;
-      if (wVar4 != WEAPTYPE_LOCATION_SELECT) {
-        if (wVar4 == WEAPTYPE_EQUIP_DEPLOY) {
-          G_Deploy_Fire(param_1,pGVar7);
+      fired = pgVar5;
+      if (wVar2 != WEAPTYPE_LOCATION_SELECT) {
+        if (wVar2 == WEAPTYPE_EQUIP_DEPLOY) {
+          G_Deploy_Fire(ent,params);
         }
         else {
-          BG_GetWeaponName(&(pGVar7->wp).weapon,local_248,0x200);
-          BG_GetWeaponType(&(pGVar7->wp).weapon,(pGVar7->wp).isAlternate);
+          BG_GetWeaponName(&(params->wp).weapon,local_248,0x200);
+          BG_GetWeaponType(&(params->wp).weapon,(params->wp).isAlternate);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d9bab0);
         }
       }
     }
   }
-  G_Weapon_HandleFiredEvent(param_1,pgVar8,iVar6,eVar1,uVar10,pGVar7);
+  G_Weapon_HandleFiredEvent(ent,fired,iVar4,eventType,eventParm,params);
   SV_Profile_EndEvent(SVPROF_WEAPON_FIRE);
   return;
 }
@@ -2875,12 +2887,12 @@ void __cdecl GPlayerEventsMP::GameWeaponFireEvent(gentity_s *param_1,GClientTask
 
 void __cdecl
 GPlayerEventsMP::PMoveTurretFireEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
   uint uVar1;
-  int iVar2;
-  gentity_s *pgVar3;
+  int gametime;
+  gentity_s *self;
   GTurret *this;
   undefined1 auStackY_f8 [32];
   BgWeaponParms local_b8;
@@ -2888,12 +2900,12 @@ GPlayerEventsMP::PMoveTurretFireEvent
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar1 = (param_3->eventItem).eventType;
-  iVar2 = param_3->eventTime;
-  pgVar3 = G_Weapon_GetEntityTurret(param_2);
-  this = GTurret::GetTurret(&pgVar3->turretHandle);
-  GTurret::SetupFireParams(this,pgVar3,iVar2,&local_b8);
-  local_30 = iVar2;
+  uVar1 = (playerEvent->eventItem).eventType;
+  gametime = playerEvent->eventTime;
+  self = G_Weapon_GetEntityTurret(ent);
+  this = GTurret::GetTurret(&self->turretHandle);
+  GTurret::SetupFireParams(this,self,gametime,&local_b8);
+  local_30 = gametime;
   if (0xe2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xad,
@@ -2916,7 +2928,7 @@ GPlayerEventsMP::PMoveTurretFireEvent
                       );
   }
   GClientTaskQueue::AddTaskInternal
-            (param_1,GameTurretFireEvent,&local_b8,0x90,8,"GameEventTurretFire");
+            (outTaskQueue,GameTurretFireEvent,&local_b8,0x90,8,"GameEventTurretFire");
   return;
 }
 
@@ -2949,20 +2961,20 @@ GPlayerEventsMP::PMoveTurretFireEvent
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameTurretFireEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameTurretFireEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
-  BgWeaponParms *pBVar2;
-  gentity_s *pgVar3;
+  BgWeaponParms *params;
+  gentity_s *self;
   GTurret *this;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x2f5
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x2f6
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
@@ -2975,16 +2987,16 @@ void __cdecl GPlayerEventsMP::GameTurretFireEvent(gentity_s *param_1,GClientTask
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pBVar2 = GClientTaskQueue::GetParameterInternal(param_2,0x90,8);
-  pgVar3 = G_Weapon_GetEntityTurret(param_1);
-  if (pgVar3 == (gentity_s *)0x0) {
+  params = GClientTaskQueue::GetParameterInternal(outTaskQueue,0x90,8);
+  self = G_Weapon_GetEntityTurret(ent);
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x2fa
                        ,ASSERT_TYPE_ASSERT,"( turretEnt != nullptr )","%s");
   }
-  if ((pgVar3->turretHandle).m_objIndex != 0) {
-    this = GTurret::GetTurret(&pgVar3->turretHandle);
-    GTurret::FireWithParams(this,pgVar3,(int)pBVar2[1].forward.v[0],pBVar2);
+  if ((self->turretHandle).m_objIndex != 0) {
+    this = GTurret::GetTurret(&self->turretHandle);
+    GTurret::FireWithParams(this,self,(int)params[1].forward.v[0],params);
   }
   return;
 }
@@ -3023,48 +3035,47 @@ void __cdecl GPlayerEventsMP::GameTurretFireEvent(gentity_s *param_1,GClientTask
 
 void __cdecl
 GPlayerEventsMP::PMoveMeleeFireEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
   ushort uVar1;
-  int iVar2;
-  uint uVar3;
-  gclient_s *pgVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
+  int gameTime;
+  uint uVar2;
+  gclient_s *ps;
+  dvar_t *pdVar3;
+  bool bVar4;
   undefined1 auStackY_118 [32];
   GMeleeFireParms local_d8;
   int local_40;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x308
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x309
                        ,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  pgVar4 = param_2->client;
-  bVar6 = BG_IsTurretActive(&pgVar4->ps);
-  if (((!bVar6) && (bVar6 = BG_IsVehicleActive(&pgVar4->ps), !bVar6)) || (param_2->active == '\0'))
-  {
-    pdVar5 = DCONST_DVARBOOL_player_meleeForceServerMiss;
+  ps = ent->client;
+  bVar4 = BG_IsTurretActive(&ps->ps);
+  if (((!bVar4) && (bVar4 = BG_IsVehicleActive(&ps->ps), !bVar4)) || (ent->active == '\0')) {
+    pdVar3 = DCONST_DVARBOOL_player_meleeForceServerMiss;
     if (DCONST_DVARBOOL_player_meleeForceServerMiss == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_player_meleeForceServerMiss);
-    if ((pdVar5->current).enabled == false) {
-      iVar2 = param_3->eventTime;
-      uVar3 = (param_3->eventItem).eventType;
-      G_Weapon_SetupMeleeParams(param_2,iVar2,&local_d8);
-      local_40 = iVar2;
-      if (0xe2 < uVar3) {
+    if ((pdVar3->current).enabled == false) {
+      gameTime = playerEvent->eventTime;
+      uVar2 = (playerEvent->eventItem).eventType;
+      G_Weapon_SetupMeleeParams(ent,gameTime,&local_d8);
+      local_40 = gameTime;
+      if (0xe2 < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",
                            0xad,ASSERT_TYPE_ASSERT,
@@ -3073,28 +3084,28 @@ GPlayerEventsMP::PMoveMeleeFireEvent
                            "eventType doesn\'t index ARRAY_COUNT( ms_gameEventHandlers )\n\t%i not in [0, %i)"
                           );
       }
-      if (ms_gameEventHandlers[(int)uVar3] ==
+      if (ms_gameEventHandlers[(int)uVar2] ==
           (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",
                            0xae,ASSERT_TYPE_ASSERT,"( ms_gameEventHandlers[eventType] != nullptr )",
                            "%s");
       }
-      if (ms_gameEventHandlers[(int)uVar3] != GameMeleeFireEvent) {
+      if (ms_gameEventHandlers[(int)uVar2] != GameMeleeFireEvent) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",
                            0x329,ASSERT_TYPE_ASSERT,
                            "( GetGameHandlerForEvent( eventType ) == handler )","%s");
       }
       GClientTaskQueue::AddTaskInternal
-                (param_1,GameMeleeFireEvent,&local_d8,0xa0,8,"GameEventMeleeFire");
+                (outTaskQueue,GameMeleeFireEvent,&local_d8,0xa0,8,"GameEventMeleeFire");
     }
     else {
-      uVar1 = (pgVar4->ps).meleeChargeEnt;
+      uVar1 = (ps->ps).meleeChargeEnt;
       if ((-1 < (short)uVar1) && (uVar1 < 0x7ff)) {
-        *(undefined8 *)&(pgVar4->ps).velocity = 0;
+        *(undefined8 *)&(ps->ps).velocity = 0;
       }
-      PM_MeleeChargeClear(&pgVar4->ps);
+      PM_MeleeChargeClear(&ps->ps);
     }
   }
   return;
@@ -3129,18 +3140,18 @@ GPlayerEventsMP::PMoveMeleeFireEvent
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameMeleeFireEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameMeleeFireEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
-  GMeleeFireParms *pGVar2;
+  GMeleeFireParms *params;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x330
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x331
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
@@ -3153,8 +3164,8 @@ void __cdecl GPlayerEventsMP::GameMeleeFireEvent(gentity_s *param_1,GClientTaskQ
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pGVar2 = GClientTaskQueue::GetParameterInternal(param_2,0xa0,8);
-  G_Weapon_FireMeleeWithParams(param_1,(int)pGVar2[1].wp.forward.v[0],pGVar2);
+  params = GClientTaskQueue::GetParameterInternal(outTaskQueue,0xa0,8);
+  G_Weapon_FireMeleeWithParams(ent,(int)params[1].wp.forward.v[0],params);
   return;
 }
 
@@ -3191,13 +3202,13 @@ void __cdecl GPlayerEventsMP::GameMeleeFireEvent(gentity_s *param_1,GClientTaskQ
 
 void __cdecl
 GPlayerEventsMP::PMoveOffhandFireEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  int iVar1;
-  uint uVar2;
+  int gameTime;
+  uint uVar1;
   GWeaponMap *this;
-  Weapon *pWVar3;
+  Weapon *offhandWeapon;
   undefined1 auStackY_f8 [32];
   BgWeaponParms local_b8;
   int local_30;
@@ -3205,13 +3216,14 @@ GPlayerEventsMP::PMoveOffhandFireEvent
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
   this = GWeaponMap::GetInstance();
-  iVar1 = param_3->eventTime;
-  pWVar3 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,(BgWeaponHandle)(param_3->eventItem).eventParm);
-  uVar2 = (param_3->eventItem).eventType;
-  G_Weapon_SetupOffhandParams(param_2,pWVar3,iVar1,&local_b8);
-  local_30 = iVar1;
-  if (0xe2 < uVar2) {
+  gameTime = playerEvent->eventTime;
+  offhandWeapon =
+       BgWeaponMap::GetWeapon
+                 ((BgWeaponMap *)this,(BgWeaponHandle)(playerEvent->eventItem).eventParm);
+  uVar1 = (playerEvent->eventItem).eventType;
+  G_Weapon_SetupOffhandParams(ent,offhandWeapon,gameTime,&local_b8);
+  local_30 = gameTime;
+  if (0xe2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xad,
                        ASSERT_TYPE_ASSERT,
@@ -3220,20 +3232,20 @@ GPlayerEventsMP::PMoveOffhandFireEvent
                        "eventType doesn\'t index ARRAY_COUNT( ms_gameEventHandlers )\n\t%i not in [0, %i)"
                       );
   }
-  if (ms_gameEventHandlers[(int)uVar2] ==
+  if (ms_gameEventHandlers[(int)uVar1] ==
       (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xae,
                        ASSERT_TYPE_ASSERT,"( ms_gameEventHandlers[eventType] != nullptr )","%s");
   }
-  if (ms_gameEventHandlers[(int)uVar2] != GameOffhandFireEvent) {
+  if (ms_gameEventHandlers[(int)uVar1] != GameOffhandFireEvent) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x34a
                        ,ASSERT_TYPE_ASSERT,"( GetGameHandlerForEvent( eventType ) == handler )","%s"
                       );
   }
   GClientTaskQueue::AddTaskInternal
-            (param_1,GameOffhandFireEvent,&local_b8,0x90,8,"GameEventOffhandFireEvent");
+            (outTaskQueue,GameOffhandFireEvent,&local_b8,0x90,8,"GameEventOffhandFireEvent");
   return;
 }
 
@@ -3266,18 +3278,18 @@ GPlayerEventsMP::PMoveOffhandFireEvent
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameOffhandFireEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameOffhandFireEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
-  BgWeaponParms *pBVar2;
+  BgWeaponParms *wp;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x351
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x352
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
@@ -3290,8 +3302,8 @@ void __cdecl GPlayerEventsMP::GameOffhandFireEvent(gentity_s *param_1,GClientTas
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pBVar2 = GClientTaskQueue::GetParameterInternal(param_2,0x90,8);
-  G_Weapon_UseOffHandWithParams(param_1,(int)pBVar2[1].forward.v[0],pBVar2);
+  wp = GClientTaskQueue::GetParameterInternal(outTaskQueue,0x90,8);
+  G_Weapon_UseOffHandWithParams(ent,(int)wp[1].forward.v[0],wp);
   return;
 }
 
@@ -3318,18 +3330,18 @@ void __cdecl GPlayerEventsMP::GameOffhandFireEvent(gentity_s *param_1,GClientTas
 
 void __cdecl
 GPlayerEventsMP::PMoveGrenadeSuicideEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
   uint uVar1;
-  gclient_s *pgVar2;
-  bool bVar3;
-  int iVar4;
+  gclient_s *ps;
+  bool bVar2;
+  int iVar3;
   GWeaponMap *this;
-  Weapon *pWVar5;
-  AmmoStore *pAVar6;
-  GEntityHandlerList *pGVar7;
-  uint uVar8;
+  Weapon *pWVar4;
+  AmmoStore *pAVar5;
+  GEntityHandlerList *pGVar6;
+  uint uVar7;
   undefined1 auStackY_168 [32];
   AmmoStore local_128;
   Weapon local_e8;
@@ -3345,105 +3357,105 @@ GPlayerEventsMP::PMoveGrenadeSuicideEvent
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x360
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x361
                        ,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  pgVar2 = param_2->client;
-  bVar3 = BG_IsPlayer(&pgVar2->ps);
-  if ((!bVar3) && (bVar3 = BG_IsSpectating(&pgVar2->ps), !bVar3)) {
+  ps = ent->client;
+  bVar2 = BG_IsPlayer(&ps->ps);
+  if ((!bVar2) && (bVar2 = BG_IsSpectating(&ps->ps), !bVar2)) {
     return;
   }
-  if (((param_2->flags).m_flags[0] & 3) != 0) {
+  if (((ent->flags).m_flags[0] & 3) != 0) {
     return;
   }
   this = GWeaponMap::GetInstance();
-  uVar1 = (param_3->eventItem).eventType;
-  pWVar5 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,(BgWeaponHandle)(param_3->eventItem).eventParm);
-  local_e8.weaponIdx = pWVar5->weaponIdx;
-  local_e8.stickerIndices[0] = pWVar5->stickerIndices[0];
-  local_e8.stickerIndices[1] = pWVar5->stickerIndices[1];
-  local_e8.stickerIndices[2] = pWVar5->stickerIndices[2];
-  local_e8._8_8_ = *(undefined8 *)(pWVar5->stickerIndices + 3);
-  local_e8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 2);
-  local_e8._24_8_ = *(undefined8 *)(pWVar5->weaponAttachments + 10);
+  uVar1 = (playerEvent->eventItem).eventType;
+  pWVar4 = BgWeaponMap::GetWeapon
+                     ((BgWeaponMap *)this,(BgWeaponHandle)(playerEvent->eventItem).eventParm);
+  local_e8.weaponIdx = pWVar4->weaponIdx;
+  local_e8.stickerIndices[0] = pWVar4->stickerIndices[0];
+  local_e8.stickerIndices[1] = pWVar4->stickerIndices[1];
+  local_e8.stickerIndices[2] = pWVar4->stickerIndices[2];
+  local_e8._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
+  local_e8.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
+  local_e8._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
   local_e8.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
   local_e8.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
   local_e8.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
-  local_e8.weaponCamo = pWVar5->weaponCamo;
-  local_e8.weaponLootId = pWVar5->weaponLootId;
-  local_e8.scopeVariation = pWVar5->scopeVariation;
-  local_e8.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
-  local_ac = *(undefined8 *)(pgVar2->ps).perks.array;
-  local_a4 = (pgVar2->ps).grenadeTimeLeft;
-  local_98 = (pgVar2->ps).throwbackGrenadeOwner;
-  bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pgVar2->ps).weapCommon.weapFlags,ACTIVE,1);
-  if (!bVar3) {
-    bVar3 = BG_IsUsingOffhandGestureWeapon(&pgVar2->ps);
+       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
+  local_e8.weaponCamo = pWVar4->weaponCamo;
+  local_e8.weaponLootId = pWVar4->weaponLootId;
+  local_e8.scopeVariation = pWVar4->scopeVariation;
+  local_e8.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
+  local_ac = *(undefined8 *)(ps->ps).perks.array;
+  local_a4 = (ps->ps).grenadeTimeLeft;
+  local_98 = (ps->ps).throwbackGrenadeOwner;
+  bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+          ::TestFlagInternal(&(ps->ps).weapCommon.weapFlags,ACTIVE,1);
+  if (!bVar2) {
+    bVar2 = BG_IsUsingOffhandGestureWeapon(&ps->ps);
     local_96 = 0;
-    if (!bVar3) goto LAB_140a972f4;
+    if (!bVar2) goto LAB_140a972f4;
   }
   local_96 = 1;
 LAB_140a972f4:
-  bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-          ::TestFlagInternal(&(pgVar2->ps).weapCommon.weapFlags,ACTIVE,0x22);
-  if ((bVar3) ||
-     ((bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(&(pgVar2->ps).weapCommon.weapFlags,ACTIVE,0x11), !bVar3 &&
-      (bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-               ::TestFlagInternal(&(pgVar2->ps).weapCommon.weapFlags,ACTIVE,0x1b), !bVar3)))) {
+  bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+          ::TestFlagInternal(&(ps->ps).weapCommon.weapFlags,ACTIVE,0x22);
+  if ((bVar2) ||
+     ((bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+               ::TestFlagInternal(&(ps->ps).weapCommon.weapFlags,ACTIVE,0x11), !bVar2 &&
+      (bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+               ::TestFlagInternal(&(ps->ps).weapCommon.weapFlags,ACTIVE,0x1b), !bVar2)))) {
     local_95 = 0;
   }
   else {
     local_95 = 1;
   }
-  local_94 = BG_ThrowingBackGrenade(&pgVar2->ps);
-  bVar3 = BG_HasUnderbarrelAmmo(&local_e8);
-  local_a0 = BG_GetHeldGrenadeFuse(&local_e8,bVar3,&pgVar2->ps);
-  pAVar6 = BG_AmmoStoreForWeapon(&local_128,&local_e8,false);
-  local_88.weapon.weaponIdx = (pAVar6->weapon).weaponIdx;
-  local_88.weapon.stickerIndices[0] = (pAVar6->weapon).stickerIndices[0];
-  local_88.weapon.stickerIndices[1] = (pAVar6->weapon).stickerIndices[1];
-  local_88.weapon.stickerIndices[2] = (pAVar6->weapon).stickerIndices[2];
-  local_88.weapon._8_8_ = *(undefined8 *)((pAVar6->weapon).stickerIndices + 3);
-  local_88.weapon.weaponAttachments._2_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 2);
-  local_88.weapon._24_8_ = *(undefined8 *)((pAVar6->weapon).weaponAttachments + 10);
+  local_94 = BG_ThrowingBackGrenade(&ps->ps);
+  bVar2 = BG_HasUnderbarrelAmmo(&local_e8);
+  local_a0 = BG_GetHeldGrenadeFuse(&local_e8,bVar2,&ps->ps);
+  pAVar5 = BG_AmmoStoreForWeapon(&local_128,&local_e8,false);
+  local_88.weapon.weaponIdx = (pAVar5->weapon).weaponIdx;
+  local_88.weapon.stickerIndices[0] = (pAVar5->weapon).stickerIndices[0];
+  local_88.weapon.stickerIndices[1] = (pAVar5->weapon).stickerIndices[1];
+  local_88.weapon.stickerIndices[2] = (pAVar5->weapon).stickerIndices[2];
+  local_88.weapon._8_8_ = *(undefined8 *)((pAVar5->weapon).stickerIndices + 3);
+  local_88.weapon.weaponAttachments._2_8_ = *(undefined8 *)((pAVar5->weapon).weaponAttachments + 2);
+  local_88.weapon._24_8_ = *(undefined8 *)((pAVar5->weapon).weaponAttachments + 10);
   local_88.weapon.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 5);
+       *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 5);
   local_88.weapon.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0xd);
+       *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 0xd);
   local_88.weapon.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)((pAVar6->weapon).attachmentVariationIndices + 0x15);
-  local_88._56_8_ = *(undefined8 *)&(pAVar6->weapon).weaponCamo;
-  BG_HasLadderHand(&pgVar2->ps);
-  uVar8 = 0;
+       *(undefined8 *)((pAVar5->weapon).attachmentVariationIndices + 0x15);
+  local_88._56_8_ = *(undefined8 *)&(pAVar5->weapon).weaponCamo;
+  BG_HasLadderHand(&ps->ps);
+  uVar7 = 0;
   do {
-    pAVar6 = &(pgVar2->ps).weapCommon.ammoInClip[(int)uVar8].clipIndex;
-    iVar4 = BG_IsClipCompatible(pAVar6,&local_88);
-    if (iVar4 != 0) {
-      local_9c = *(undefined4 *)(pAVar6[1].weapon.weaponAttachments + 2);
+    pAVar5 = &(ps->ps).weapCommon.ammoInClip[(int)uVar7].clipIndex;
+    iVar3 = BG_IsClipCompatible(pAVar5,&local_88);
+    if (iVar3 != 0) {
+      local_9c = *(undefined4 *)(pAVar5[1].weapon.weaponAttachments + 2);
       goto LAB_140a973f0;
     }
-    uVar8 = uVar8 + 1;
-  } while (uVar8 < 0xf);
+    uVar7 = uVar7 + 1;
+  } while (uVar7 < 0xf);
   local_9c = 0;
 LAB_140a973f0:
-  pGVar7 = G_Main_GetEntHandlerList(param_2);
-  if (pGVar7->die !=
+  pGVar6 = G_Main_GetEntHandlerList(ent);
+  if (pGVar6->die !=
       (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_gentity_s_ptr_int_int_int_Weapon_ptr_bool_vec3_t_ptr_hitLocation_t_int
        *)0x0) {
-    (pgVar2->ps).stats[0] = 0;
+    (ps->ps).stats[0] = 0;
   }
   if (0xe2 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -3462,7 +3474,7 @@ LAB_140a973f0:
   }
   if (ms_gameEventHandlers[(int)uVar1] == GameGrenadeSuicideEvent) {
     GClientTaskQueue::AddTaskInternal
-              (param_1,GameGrenadeSuicideEvent,&local_e8,0x58,4,"GameEventGrenadeSuicide");
+              (outTaskQueue,GameGrenadeSuicideEvent,&local_e8,0x58,4,"GameEventGrenadeSuicide");
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3496,25 +3508,25 @@ LAB_140a973f0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   short sVar1;
   dvar_t *pdVar2;
   bool bVar3;
   uint uVar4;
-  Weapon *pWVar5;
-  GEntityHandlerList *pGVar6;
-  gentity_s *pgVar7;
-  longlong lVar8;
+  Weapon *r_weapon;
+  GEntityHandlerList *pGVar5;
+  gentity_s *pgVar6;
+  longlong lVar7;
   GExtraDamageParams local_res8 [4];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x38e
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x38f
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
@@ -3527,8 +3539,8 @@ void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *param_1,GClient
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pWVar5 = GClientTaskQueue::GetParameterInternal(param_2,0x58,4);
-  if (param_1 == (gentity_s *)0x0) {
+  r_weapon = GClientTaskQueue::GetParameterInternal(outTaskQueue,0x58,4);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x181
                        ,ASSERT_TYPE_ASSERT,"( playerEnt )","%s");
@@ -3543,7 +3555,7 @@ void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *param_1,GClient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x184
                        ,ASSERT_TYPE_ASSERT,"( gameStatic )","%s");
   }
-  sVar1 = (param_1->s).number;
+  sVar1 = (ent->s).number;
   if (*(uint *)(GStatic::ms_gameStatics + 0x98f) <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_static_mp.h",0x7b,
@@ -3551,21 +3563,21 @@ void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *param_1,GClient
                        "(unsigned)( entityIndex ) < (unsigned)( m_characterCount )",
                        "entityIndex doesn\'t index m_characterCount\n\t%i not in [0, %i)");
   }
-  lVar8 = (longlong)sVar1 * 0xe8 + (longlong)GStatic::ms_gameStatics[0x98e];
-  if (lVar8 == 0) {
+  lVar7 = (longlong)sVar1 * 0xe8 + (longlong)GStatic::ms_gameStatics[0x98e];
+  if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x187
                        ,ASSERT_TYPE_ASSERT,"( playerEvents )","%s");
   }
-  *(undefined4 *)(lVar8 + 0xd8) = 0x87;
-  *(Weapon **)(lVar8 + 0xe0) = pWVar5;
-  if (param_1->client == (gclient_s *)0x0) {
+  *(undefined4 *)(lVar7 + 0xd8) = 0x87;
+  *(Weapon **)(lVar7 + 0xe0) = r_weapon;
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x396
                        ,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  pGVar6 = G_Main_GetEntHandlerList(param_1);
-  if ((param_1->client->lastStand == 0) &&
+  pGVar5 = G_Main_GetEntHandlerList(ent);
+  if ((ent->client->lastStand == 0) &&
      (uVar4 = BG_GetPerkNetworkPriorityIndex(0x1e),
      pdVar2 = DVARBOOL_killswitch_laststand_grenade_drop_fix_enabled, -1 < (int)uVar4)) {
     if (0x3f < uVar4) {
@@ -3574,11 +3586,11 @@ void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *param_1,GClient
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if ((*(uint *)(pWVar5[1].stickerIndices + (ulonglong)(uVar4 >> 5) * 2 + -1) &
+    if ((*(uint *)(r_weapon[1].stickerIndices + (ulonglong)(uVar4 >> 5) * 2 + -1) &
         0x80000000U >> ((byte)uVar4 & 0x1f)) != 0) {
-      pgVar7 = param_1;
-      if (*(ushort *)(pWVar5[1].weaponAttachments + 6) != 0x7ff) {
-        pgVar7 = g_entities + *(ushort *)(pWVar5[1].weaponAttachments + 6);
+      pgVar6 = ent;
+      if (*(ushort *)(r_weapon[1].weaponAttachments + 6) != 0x7ff) {
+        pgVar6 = g_entities + *(ushort *)(r_weapon[1].weaponAttachments + 6);
       }
       if (DVARBOOL_killswitch_laststand_grenade_drop_fix_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3587,29 +3599,28 @@ void __cdecl GPlayerEventsMP::GameGrenadeSuicideEvent(gentity_s *param_1,GClient
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_laststand_grenade_drop_fix_enabled);
-      if (((pdVar2->current).enabled != false) && (1 < (param_1->client->ps).grenadeTimeLeft + 1U))
-      {
-        G_CombatMP_GrenadeDrop(param_1,0xe,false);
+      if (((pdVar2->current).enabled != false) && (1 < (ent->client->ps).grenadeTimeLeft + 1U)) {
+        G_CombatMP_GrenadeDrop(ent,0xe,false);
       }
       local_res8[0].m_isBulletDamage = false;
       local_res8[0].m_isHitScanBulletDamage = false;
-      G_CombatMP_Damage(param_1,(gentity_s *)0x0,pgVar7,(vec3_t *)0x0,(vec3_t *)0x0,10000,0,0xe,
-                        pWVar5,false,HITLOC_NONE,0,0,0,(vec3_t *)0x0,local_res8);
+      G_CombatMP_Damage(ent,(gentity_s *)0x0,pgVar6,(vec3_t *)0x0,(vec3_t *)0x0,10000,0,0xe,r_weapon
+                        ,false,HITLOC_NONE,0,0,0,(vec3_t *)0x0,local_res8);
       goto LAB_140a950b3;
     }
   }
-  if (pGVar6->die !=
+  if (pGVar5->die !=
       (_func___cdecl_void_gentity_s_ptr_gentity_s_ptr_gentity_s_ptr_int_int_int_Weapon_ptr_bool_vec3_t_ptr_hitLocation_t_int
        *)0x0) {
-    param_1->health = 0;
-    pgVar7 = param_1;
-    if (*(ushort *)(pWVar5[1].weaponAttachments + 6) != 0x7ff) {
-      pgVar7 = g_entities + *(ushort *)(pWVar5[1].weaponAttachments + 6);
+    ent->health = 0;
+    pgVar6 = ent;
+    if (*(ushort *)(r_weapon[1].weaponAttachments + 6) != 0x7ff) {
+      pgVar6 = g_entities + *(ushort *)(r_weapon[1].weaponAttachments + 6);
     }
-    (*pGVar6->die)(param_1,pgVar7,pgVar7,100000,0,0xe,pWVar5,false,(vec3_t *)0x0,HITLOC_NONE,0);
+    (*pGVar5->die)(ent,pgVar6,pgVar6,100000,0,0xe,r_weapon,false,(vec3_t *)0x0,HITLOC_NONE,0);
   }
 LAB_140a950b3:
-  ResetCurrentTaskEvent(param_1);
+  ResetCurrentTaskEvent(ent);
   return;
 }
 
@@ -3633,26 +3644,26 @@ LAB_140a950b3:
 
 void __cdecl
 GPlayerEventsMP::PMoveGestureStoppedEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
+  uint slot;
+  int serverTime;
   uint uVar1;
-  int iVar2;
-  uint uVar3;
-  playerState_s *ppVar4;
+  playerState_s *ps;
   GGestureStopParms local_res18;
   
-  uVar1 = (param_3->eventItem).eventParm;
-  iVar2 = param_3->eventTime;
-  uVar3 = (param_3->eventItem).eventType;
-  ppVar4 = G_GetEntityPlayerStateConst(param_2);
-  if (ppVar4 == (playerState_s *)0x0) {
+  slot = (playerEvent->eventItem).eventParm;
+  serverTime = playerEvent->eventTime;
+  uVar1 = (playerEvent->eventItem).eventType;
+  ps = G_GetEntityPlayerStateConst(ent);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x3bb
                        ,ASSERT_TYPE_ASSERT,"( ps != nullptr )","%s");
   }
-  G_Active_SetupGestureStopParams(ppVar4,iVar2,uVar1,&local_res18);
-  if (0xe2 < uVar3) {
+  G_Active_SetupGestureStopParams(ps,serverTime,slot,&local_res18);
+  if (0xe2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xad,
                        ASSERT_TYPE_ASSERT,
@@ -3661,20 +3672,20 @@ GPlayerEventsMP::PMoveGestureStoppedEvent
                        "eventType doesn\'t index ARRAY_COUNT( ms_gameEventHandlers )\n\t%i not in [0, %i)"
                       );
   }
-  if (ms_gameEventHandlers[(int)uVar3] ==
+  if (ms_gameEventHandlers[(int)uVar1] ==
       (_func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xae,
                        ASSERT_TYPE_ASSERT,"( ms_gameEventHandlers[eventType] != nullptr )","%s");
   }
-  if (ms_gameEventHandlers[(int)uVar3] != GameGestureStoppedEvent) {
+  if (ms_gameEventHandlers[(int)uVar1] != GameGestureStoppedEvent) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x3c1
                        ,ASSERT_TYPE_ASSERT,"( GetGameHandlerForEvent( eventType ) == handler )","%s"
                       );
   }
   GClientTaskQueue::AddTaskInternal
-            (param_1,GameGestureStoppedEvent,&local_res18,8,4,"GameEventGestureStopped");
+            (outTaskQueue,GameGestureStoppedEvent,&local_res18,8,4,"GameEventGestureStopped");
   return;
 }
 
@@ -3696,18 +3707,18 @@ GPlayerEventsMP::PMoveGestureStoppedEvent
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameGestureStoppedEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameGestureStoppedEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
-  GGestureStopParms *pGVar2;
+  GGestureStopParms *params;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x3c8
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x3c9
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
@@ -3720,8 +3731,8 @@ void __cdecl GPlayerEventsMP::GameGestureStoppedEvent(gentity_s *param_1,GClient
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pGVar2 = GClientTaskQueue::GetParameterInternal(param_2,8,4);
-  G_Active_GestureStopEvent(pGVar2,param_1);
+  params = GClientTaskQueue::GetParameterInternal(outTaskQueue,8,4);
+  G_Active_GestureStopEvent(params,ent);
   return;
 }
 
@@ -3747,7 +3758,7 @@ void __cdecl GPlayerEventsMP::GameGestureStoppedEvent(gentity_s *param_1,GClient
 
 void __cdecl
 GPlayerEventsMP::PMoveGlassBreakEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
   uint uVar1;
@@ -3756,18 +3767,18 @@ GPlayerEventsMP::PMoveGlassBreakEvent
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x3d7
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2->client == (gclient_s *)0x0) {
+  if (ent->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x3d8
                        ,ASSERT_TYPE_ASSERT,"( ent->client != nullptr )","%s");
   }
-  uVar1 = (param_3->eventItem).eventType;
-  G_Active_Glass_SetupBreakParams(&param_2->client->ps,param_2,&local_98);
+  uVar1 = (playerEvent->eventItem).eventType;
+  G_Active_Glass_SetupBreakParams(&ent->client->ps,ent,&local_98);
   if (0xe2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.h",0xad,
@@ -3790,7 +3801,7 @@ GPlayerEventsMP::PMoveGlassBreakEvent
                       );
   }
   GClientTaskQueue::AddTaskInternal
-            (param_1,GameGlassBreakEvent,&local_98,0x70,8,"GameEventGlassBreak");
+            (outTaskQueue,GameGlassBreakEvent,&local_98,0x70,8,"GameEventGlassBreak");
   return;
 }
 
@@ -3812,11 +3823,11 @@ GPlayerEventsMP::PMoveGlassBreakEvent
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameGlassBreakEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameGlassBreakEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
-  GGlassBreakParms *pGVar2;
+  GGlassBreakParms *params;
   
   bVar1 = Sys_IsServerUserMoveWorker();
   if (bVar1) {
@@ -3826,8 +3837,8 @@ void __cdecl GPlayerEventsMP::GameGlassBreakEvent(gentity_s *param_1,GClientTask
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  pGVar2 = GClientTaskQueue::GetParameterInternal(param_2,0x70,8);
-  G_Active_Glass_PlayerBreakEvent(pGVar2,param_1);
+  params = GClientTaskQueue::GetParameterInternal(outTaskQueue,0x70,8);
+  G_Active_Glass_PlayerBreakEvent(params,ent);
   return;
 }
 
@@ -3853,62 +3864,63 @@ void __cdecl GPlayerEventsMP::GameGlassBreakEvent(gentity_s *param_1,GClientTask
 
 void __cdecl
 GPlayerEventsMP::PMoveSwitchOffhandEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  entity_event_t eVar1;
-  bool bVar2;
-  playerState_s *ppVar3;
+  entity_event_t eventType;
+  bool bVar1;
+  playerState_s *ps;
   GWeaponMap *this;
-  Weapon *pWVar4;
-  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *p_Var5;
+  Weapon *pWVar2;
+  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback;
   undefined1 auStackY_98 [32];
   Weapon local_68;
   ushort local_2c;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x413
                        ,ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  ppVar3 = G_GetEntityPlayerStateConst(param_2);
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = G_GetEntityPlayerStateConst(ent);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x416
                        ,ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
   this = GWeaponMap::GetInstance();
-  eVar1 = (param_3->eventItem).eventType;
-  pWVar4 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,(BgWeaponHandle)(param_3->eventItem).eventParm);
-  local_68.weaponIdx = pWVar4->weaponIdx;
-  local_68.stickerIndices[0] = pWVar4->stickerIndices[0];
-  local_68.stickerIndices[1] = pWVar4->stickerIndices[1];
-  local_68.stickerIndices[2] = pWVar4->stickerIndices[2];
-  local_68._8_8_ = *(undefined8 *)(pWVar4->stickerIndices + 3);
-  local_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 2);
-  local_68._24_8_ = *(undefined8 *)(pWVar4->weaponAttachments + 10);
+  eventType = (playerEvent->eventItem).eventType;
+  pWVar2 = BgWeaponMap::GetWeapon
+                     ((BgWeaponMap *)this,(BgWeaponHandle)(playerEvent->eventItem).eventParm);
+  local_68.weaponIdx = pWVar2->weaponIdx;
+  local_68.stickerIndices[0] = pWVar2->stickerIndices[0];
+  local_68.stickerIndices[1] = pWVar2->stickerIndices[1];
+  local_68.stickerIndices[2] = pWVar2->stickerIndices[2];
+  local_68._8_8_ = *(undefined8 *)(pWVar2->stickerIndices + 3);
+  local_68.weaponAttachments._2_8_ = *(undefined8 *)(pWVar2->weaponAttachments + 2);
+  local_68._24_8_ = *(undefined8 *)(pWVar2->weaponAttachments + 10);
   local_68.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(pWVar4->attachmentVariationIndices + 5);
+       *(undefined8 *)(pWVar2->attachmentVariationIndices + 5);
   local_68.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0xd);
+       *(undefined8 *)(pWVar2->attachmentVariationIndices + 0xd);
   local_68.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(pWVar4->attachmentVariationIndices + 0x15);
-  local_68.weaponCamo = pWVar4->weaponCamo;
-  local_68.weaponLootId = pWVar4->weaponLootId;
-  local_68.scopeVariation = pWVar4->scopeVariation;
-  local_68.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
-  bVar2 = G_Active_CanDoGrenadePickup(ppVar3,&local_68);
-  if (bVar2) {
-    local_2c = truncate_cast<unsigned_short,unsigned_int>(ppVar3->cursorHintEntIndex);
+       *(undefined8 *)(pWVar2->attachmentVariationIndices + 0x15);
+  local_68.weaponCamo = pWVar2->weaponCamo;
+  local_68.weaponLootId = pWVar2->weaponLootId;
+  local_68.scopeVariation = pWVar2->scopeVariation;
+  local_68.visualAttachmentHighAddr = pWVar2->visualAttachmentHighAddr;
+  bVar1 = G_Active_CanDoGrenadePickup(ps,&local_68);
+  if (bVar1) {
+    local_2c = truncate_cast<unsigned_short,unsigned_int>(ps->cursorHintEntIndex);
   }
   else {
     local_2c = 0x7ff;
   }
-  p_Var5 = GetGameHandlerForEvent(eVar1);
-  GClientTaskQueue::AddTaskInternal(param_1,p_Var5,&local_68,0x3e,2,"GameEventSwitchOffhand");
+  taskCallback = GetGameHandlerForEvent(eventType);
+  GClientTaskQueue::AddTaskInternal
+            (outTaskQueue,taskCallback,&local_68,0x3e,2,"GameEventSwitchOffhand");
   return;
 }
 
@@ -3932,13 +3944,14 @@ GPlayerEventsMP::PMoveSwitchOffhandEvent
 
 void __cdecl
 GPlayerEventsMP::PMoveSkydiveEvent
-          (GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *p_Var1;
+  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback;
   
-  p_Var1 = GetGameHandlerForEvent((param_3->eventItem).eventType);
-  GClientTaskQueue::AddTaskInternal(param_1,p_Var1,(void *)0x0,0,0,"GameEventPmoveSkydive");
+  taskCallback = GetGameHandlerForEvent((playerEvent->eventItem).eventType);
+  GClientTaskQueue::AddTaskInternal
+            (outTaskQueue,taskCallback,(void *)0x0,0,0,"GameEventPmoveSkydive");
   return;
 }
 
@@ -3961,20 +3974,20 @@ GPlayerEventsMP::PMoveSkydiveEvent
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::GameSkydiveBeginFreefallEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+GPlayerEventsMP::GameSkydiveBeginFreefallEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x438
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x439
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  G_Active_NotifySkydiveBeginFreefall(param_1);
+  G_Active_NotifySkydiveBeginFreefall(ent);
   return;
 }
 
@@ -3997,20 +4010,20 @@ GPlayerEventsMP::GameSkydiveBeginFreefallEvent(gentity_s *param_1,GClientTaskQue
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::GameSkydiveDeployParachuteEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+GPlayerEventsMP::GameSkydiveDeployParachuteEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x441
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x442
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  G_Active_NotifySkydiveDeployParachute(param_1);
+  G_Active_NotifySkydiveDeployParachute(ent);
   return;
 }
 
@@ -4032,20 +4045,20 @@ GPlayerEventsMP::GameSkydiveDeployParachuteEvent(gentity_s *param_1,GClientTaskQ
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameSkydiveTouchEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameSkydiveTouchEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x44a
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",1099,
                        ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  G_Active_NotifySkydiveTouch(param_1);
+  G_Active_NotifySkydiveTouch(ent);
   return;
 }
 
@@ -4067,20 +4080,20 @@ void __cdecl GPlayerEventsMP::GameSkydiveTouchEvent(gentity_s *param_1,GClientTa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameSkydiveEndEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameSkydiveEndEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x453
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x454
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  G_Active_NotifySkydiveEnd(param_1);
+  G_Active_NotifySkydiveEnd(ent);
   return;
 }
 
@@ -4102,13 +4115,13 @@ void __cdecl GPlayerEventsMP::GameSkydiveEndEvent(gentity_s *param_1,GClientTask
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameSwitchOffhandEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameSwitchOffhandEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GGrenadePickupParms *pGVar1;
+  GGrenadePickupParms *params;
   
-  pGVar1 = GClientTaskQueue::GetParameter<GGrenadePickupParms>(param_2);
-  G_PlayerEventsMP_GameSwitchOffhand(param_1,pGVar1);
+  params = GClientTaskQueue::GetParameter<GGrenadePickupParms>(outTaskQueue);
+  G_PlayerEventsMP_GameSwitchOffhand(ent,params);
   return;
 }
 
@@ -4131,24 +4144,24 @@ void __cdecl GPlayerEventsMP::GameSwitchOffhandEvent(gentity_s *param_1,GClientT
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::GameSwitchOffhandPullbackEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+GPlayerEventsMP::GameSwitchOffhandPullbackEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GGrenadePickupParms *pGVar1;
+  GGrenadePickupParms *params;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x464
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x465
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  pGVar1 = GClientTaskQueue::GetParameter<GGrenadePickupParms>(param_2);
-  G_PlayerEventsMP_GameSwitchOffhand(param_1,pGVar1);
-  G_Active_NotifyOffHandPullback(param_1,&pGVar1->weapon);
+  params = GClientTaskQueue::GetParameter<GGrenadePickupParms>(outTaskQueue);
+  G_PlayerEventsMP_GameSwitchOffhand(ent,params);
+  G_Active_NotifyOffHandPullback(ent,&params->weapon);
   return;
 }
 
@@ -4171,20 +4184,21 @@ GPlayerEventsMP::GameSwitchOffhandPullbackEvent(gentity_s *param_1,GClientTaskQu
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::PMoveWeaponEvent(GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+GPlayerEventsMP::PMoveWeaponEvent
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  entity_event_t eVar1;
+  entity_event_t eventType;
   GWeaponMap *this;
-  Weapon *pWVar2;
-  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *p_Var3;
+  Weapon *taskData;
+  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback;
   
   this = GWeaponMap::GetInstance();
-  eVar1 = (param_3->eventItem).eventType;
-  pWVar2 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)this,(BgWeaponHandle)(param_3->eventItem).eventParm);
-  p_Var3 = GetGameHandlerForEvent(eVar1);
-  GClientTaskQueue::AddTaskInternal(param_1,p_Var3,pWVar2,0x3c,2,"GameEventWeapon");
+  eventType = (playerEvent->eventItem).eventType;
+  taskData = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this,(BgWeaponHandle)(playerEvent->eventItem).eventParm);
+  taskCallback = GetGameHandlerForEvent(eventType);
+  GClientTaskQueue::AddTaskInternal(outTaskQueue,taskCallback,taskData,0x3c,2,"GameEventWeapon");
   return;
 }
 
@@ -4206,23 +4220,23 @@ GPlayerEventsMP::PMoveWeaponEvent(GClientTaskQueue *param_1,gentity_s *param_2,P
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameWeaponSwitchEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameWeaponSwitchEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4ce
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4cf
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  pWVar1 = GClientTaskQueue::GetParameter<Weapon>(param_2);
-  G_Active_NotifyWeaponSwitchStarted(param_1,pWVar1);
+  r_weapon = GClientTaskQueue::GetParameter<Weapon>(outTaskQueue);
+  G_Active_NotifyWeaponSwitchStarted(ent,r_weapon);
   return;
 }
 
@@ -4245,23 +4259,23 @@ void __cdecl GPlayerEventsMP::GameWeaponSwitchEvent(gentity_s *param_1,GClientTa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::GameWeaponSwitchCanceledEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+GPlayerEventsMP::GameWeaponSwitchCanceledEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4d9
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4da
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  pWVar1 = GClientTaskQueue::GetParameter<Weapon>(param_2);
-  G_Active_NotifyWeaponSwitchCanceled(param_1,pWVar1);
+  r_weapon = GClientTaskQueue::GetParameter<Weapon>(outTaskQueue);
+  G_Active_NotifyWeaponSwitchCanceled(ent,r_weapon);
   return;
 }
 
@@ -4283,23 +4297,24 @@ GPlayerEventsMP::GameWeaponSwitchCanceledEvent(gentity_s *param_1,GClientTaskQue
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameOffhandPullbackEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl
+GPlayerEventsMP::GameOffhandPullbackEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4e4
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4e5
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  pWVar1 = GClientTaskQueue::GetParameter<Weapon>(param_2);
-  G_Active_NotifyOffHandPullback(param_1,pWVar1);
+  r_weapon = GClientTaskQueue::GetParameter<Weapon>(outTaskQueue);
+  G_Active_NotifyOffHandPullback(ent,r_weapon);
   return;
 }
 
@@ -4321,23 +4336,23 @@ void __cdecl GPlayerEventsMP::GameOffhandPullbackEvent(gentity_s *param_1,GClien
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameDetonateEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameDetonateEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4ef
                        ,ASSERT_TYPE_ASSERT,"( ent != nullptr )","%s");
   }
-  if (param_2 == (GClientTaskQueue *)0x0) {
+  if (outTaskQueue == (GClientTaskQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x4f0
                        ,ASSERT_TYPE_ASSERT,"( outTaskQueue != nullptr )","%s");
   }
-  pWVar1 = GClientTaskQueue::GetParameter<Weapon>(param_2);
-  G_Active_NotifyDetonate(param_1,pWVar1);
+  r_weapon = GClientTaskQueue::GetParameter<Weapon>(outTaskQueue);
+  G_Active_NotifyDetonate(ent,r_weapon);
   return;
 }
 
@@ -4359,21 +4374,21 @@ void __cdecl GPlayerEventsMP::GameDetonateEvent(gentity_s *param_1,GClientTaskQu
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameTurretFireEndEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameTurretFireEndEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *self;
   GTurret *this;
   
-  pgVar1 = G_Weapon_GetEntityTurret(param_1);
-  if (pgVar1 == (gentity_s *)0x0) {
+  self = G_Weapon_GetEntityTurret(ent);
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon.cpp",0x5e9,
                        ASSERT_TYPE_ASSERT,"( turretEnt != nullptr )","%s");
   }
-  if ((pgVar1->turretHandle).m_objIndex != 0) {
-    this = GTurret::GetTurret(&pgVar1->turretHandle);
-    GTurret::FireEnd(this,pgVar1);
+  if ((self->turretHandle).m_objIndex != 0) {
+    this = GTurret::GetTurret(&self->turretHandle);
+    GTurret::FireEnd(this,self);
     return;
   }
   return;
@@ -4398,15 +4413,15 @@ void __cdecl GPlayerEventsMP::GameTurretFireEndEvent(gentity_s *param_1,GClientT
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameMeleeSwipeEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameMeleeSwipeEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon.cpp",0x683,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Notify(param_1,scr_const.melee_swipe_start,0);
+  GScr_Notify(ent,scr_const.melee_swipe_start,0);
   return;
 }
 
@@ -4429,15 +4444,15 @@ void __cdecl GPlayerEventsMP::GameMeleeSwipeEvent(gentity_s *param_1,GClientTask
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameMeleeChargeEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameMeleeChargeEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_weapon.cpp",0x67c,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  GScr_Notify(param_1,scr_const.melee_charge_start,0);
+  GScr_Notify(ent,scr_const.melee_charge_start,0);
   return;
 }
 
@@ -4460,10 +4475,11 @@ void __cdecl GPlayerEventsMP::GameMeleeChargeEvent(gentity_s *param_1,GClientTas
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameOffhandOverCookEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl
+GPlayerEventsMP::GameOffhandOverCookEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GScr_Notify(param_1,scr_const.overcooked,0);
+  GScr_Notify(ent,scr_const.overcooked,0);
   return;
 }
 
@@ -4486,10 +4502,10 @@ void __cdecl GPlayerEventsMP::GameOffhandOverCookEvent(gentity_s *param_1,GClien
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameOffhandEmptyEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameOffhandEmptyEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GScr_Notify(param_1,scr_const.empty_offhand,0);
+  GScr_Notify(ent,scr_const.empty_offhand,0);
   return;
 }
 
@@ -4512,10 +4528,10 @@ void __cdecl GPlayerEventsMP::GameOffhandEmptyEvent(gentity_s *param_1,GClientTa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameOffhandEndEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameOffhandEndEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GScr_Notify(param_1,scr_const.offhand_end,0);
+  GScr_Notify(ent,scr_const.offhand_end,0);
   return;
 }
 
@@ -4538,10 +4554,10 @@ void __cdecl GPlayerEventsMP::GameOffhandEndEvent(gentity_s *param_1,GClientTask
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameReloadStartEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameReloadStartEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GScr_Notify(param_1,scr_const.reload_start,0);
+  GScr_Notify(ent,scr_const.reload_start,0);
   return;
 }
 
@@ -4564,10 +4580,10 @@ void __cdecl GPlayerEventsMP::GameReloadStartEvent(gentity_s *param_1,GClientTas
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameReloadAddAmmoEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameReloadAddAmmoEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
-  GScr_Notify(param_1,scr_const.reload,0);
+  GScr_Notify(ent,scr_const.reload,0);
   return;
 }
 
@@ -4590,15 +4606,16 @@ void __cdecl GPlayerEventsMP::GameReloadAddAmmoEvent(gentity_s *param_1,GClientT
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::PMoveDoorEvent(GClientTaskQueue *param_1,gentity_s *param_2,PlayerEvent *param_3)
+GPlayerEventsMP::PMoveDoorEvent
+          (GClientTaskQueue *outTaskQueue,gentity_s *ent,PlayerEvent *playerEvent)
 
 {
-  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *p_Var1;
+  _func___cdecl_void_gentity_s_ptr_GClientTaskQueue_ptr *taskCallback;
   uint local_res18 [4];
   
-  local_res18[0] = (param_3->eventItem).eventParm;
-  p_Var1 = GetGameHandlerForEvent((param_3->eventItem).eventType);
-  GClientTaskQueue::AddTaskInternal(param_1,p_Var1,local_res18,4,4,"PMoveDoorEvent");
+  local_res18[0] = (playerEvent->eventItem).eventParm;
+  taskCallback = GetGameHandlerForEvent((playerEvent->eventItem).eventType);
+  GClientTaskQueue::AddTaskInternal(outTaskQueue,taskCallback,local_res18,4,4,"PMoveDoorEvent");
   return;
 }
 
@@ -4620,7 +4637,7 @@ GPlayerEventsMP::PMoveDoorEvent(GClientTaskQueue *param_1,gentity_s *param_2,Pla
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl GPlayerEventsMP::GameDoorMoveComplete(gentity_s *param_1,GClientTaskQueue *param_2)
+void __cdecl GPlayerEventsMP::GameDoorMoveComplete(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   bool bVar1;
@@ -4634,7 +4651,7 @@ void __cdecl GPlayerEventsMP::GameDoorMoveComplete(gentity_s *param_1,GClientTas
                        "%s\n\tShouldn\'t access parameters from within the user move system, must be done as a post-process."
                       );
   }
-  puVar2 = GClientTaskQueue::GetParameterInternal(param_2,4,4);
+  puVar2 = GClientTaskQueue::GetParameterInternal(outTaskQueue,4,4);
   if (*puVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_player_events_mp.cpp",0x54a
@@ -4676,23 +4693,23 @@ void __cdecl GPlayerEventsMP::GameDoorMoveComplete(gentity_s *param_1,GClientTas
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-GPlayerEventsMP::GameMeleeExecutionCancelEvent(gentity_s *param_1,GClientTaskQueue *param_2)
+GPlayerEventsMP::GameMeleeExecutionCancelEvent(gentity_s *ent,GClientTaskQueue *outTaskQueue)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   playerState_s *ppVar3;
-  gentity_s *pgVar4;
+  gentity_s *ent_00;
   
-  ppVar3 = G_GetEntityPlayerStateConst(param_1);
+  ppVar3 = G_GetEntityPlayerStateConst(ent);
   if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_execution.cpp",0x60d,
                        ASSERT_TYPE_ASSERT,"( ps ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
   if (ppVar3->activeExecutionPartnerEntNum != 0x7ff) {
-    pgVar4 = G_GetGEntity((int)ppVar3->activeExecutionPartnerEntNum);
-    G_Execution_Clear(pgVar4);
+    ent_00 = G_GetGEntity((int)ppVar3->activeExecutionPartnerEntNum);
+    G_Execution_Clear(ent_00);
   }
   pdVar1 = DCONST_DVARINT_execution_debug;
   if (DCONST_DVARINT_execution_debug == (dvar_t *)0x0) {
@@ -4711,10 +4728,10 @@ GPlayerEventsMP::GameMeleeExecutionCancelEvent(gentity_s *param_1,GClientTaskQue
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_execution_debug);
     if ((pdVar2->current).integer != 4) goto LAB_140a37fc0;
   }
-  va("player %i victim %i execution cancelled");
+  ::va("player %i victim %i execution cancelled");
   Com_Printf(0xf,"[execution srv] %i %s\n");
 LAB_140a37fc0:
-  G_Execution_Clear(param_1);
+  G_Execution_Clear(ent);
   return;
 }
 
@@ -4726,18 +4743,18 @@ LAB_140a37fc0:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsVehicleActive(playerState_s *param_1)
+bool __cdecl BG_IsVehicleActive(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x888,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&param_1->eFlags,ACTIVE,0xb);
+          ::TestFlagInternal(&ps->eFlags,ACTIVE,0xb);
   return bVar1;
 }
 
@@ -4750,18 +4767,18 @@ bool __cdecl BG_IsVehicleActive(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsSpectating(playerState_s *param_1)
+bool __cdecl BG_IsSpectating(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8e3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,GameModeFlagValues::ms_mpValue,0x21);
+          TestFlagInternal(&ps->otherFlags,GameModeFlagValues::ms_mpValue,0x21);
   return bVar1;
 }
 
@@ -4774,12 +4791,12 @@ bool __cdecl BG_IsSpectating(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_IsPlayer(playerState_s *param_1)
+bool __cdecl BG_IsPlayer(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8f8,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -4788,7 +4805,7 @@ bool __cdecl BG_IsPlayer(playerState_s *param_1)
     return true;
   }
   bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-          TestFlagInternal(&param_1->otherFlags,ACTIVE,0x22);
+          TestFlagInternal(&ps->otherFlags,ACTIVE,0x22);
   return bVar1;
 }
 

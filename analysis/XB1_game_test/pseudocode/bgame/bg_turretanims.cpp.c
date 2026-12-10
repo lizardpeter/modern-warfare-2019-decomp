@@ -31,49 +31,49 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl BG_ClearTurretAnims(int param_1)
+void __cdecl BG_ClearTurretAnims(int animUser)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  memset(s_turretAnims + param_1,0,0x300);
-  turretAnimsCount[param_1] = 0;
+  memset(s_turretAnims + animUser,0,0x300);
+  turretAnimsCount[animUser] = 0;
   return;
 }
 
 
 // 140324210  BG_ResetTurretAnims  (bgame/bg_turretanims.cpp:57)
 
-void __cdecl BG_ResetTurretAnims(int param_1)
+void __cdecl BG_ResetTurretAnims(int animUser)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  BG_ClearTurretAnims(param_1);
+  BG_ClearTurretAnims(animUser);
   return;
 }
 
 
 // 140324280  BG_ShutDownTurretAnims  (bgame/bg_turretanims.cpp:64)
 
-void __cdecl BG_ShutDownTurretAnims(int param_1)
+void __cdecl BG_ShutDownTurretAnims(int animUser)
 
 {
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  BG_ClearTurretAnims(param_1);
+  BG_ClearTurretAnims(animUser);
   return;
 }
 
@@ -97,7 +97,7 @@ void __cdecl BG_ShutDownTurretAnims(int param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-XAnim_s * __cdecl BG_Turret_GetAnimsForTurretWeap(Weapon *param_1,int param_2)
+XAnim_s * __cdecl BG_Turret_GetAnimsForTurretWeap(Weapon *turretWeapon,int animUser)
 
 {
   WeaponDef *pWVar1;
@@ -108,24 +108,24 @@ XAnim_s * __cdecl BG_Turret_GetAnimsForTurretWeap(Weapon *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_458;
-  if (1 < (uint)param_2) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1->weaponIdx != 0) {
-    pWVar1 = BG_WeaponDef(param_1,false);
+  if (turretWeapon->weaponIdx != 0) {
+    pWVar1 = BG_WeaponDef(turretWeapon,false);
     uVar3 = 0;
-    ppWVar2 = &s_turretAnims[param_2][0].weapDef;
+    ppWVar2 = &s_turretAnims[animUser][0].weapDef;
     do {
       if (*ppWVar2 == pWVar1) {
-        return s_turretAnims[param_2][(int)uVar3].anims;
+        return s_turretAnims[animUser][(int)uVar3].anims;
       }
       uVar3 = uVar3 + 1;
       ppWVar2 = ppWVar2 + 2;
     } while (uVar3 < 0x30);
-    BG_GetWeaponName(param_1,local_418,0x400);
+    BG_GetWeaponName(turretWeapon,local_418,0x400);
     Com_PrintWarning(1,"Could not find turret anims for weapon %s\n");
     return (XAnim_s *)0x0;
   }
@@ -155,7 +155,7 @@ XAnim_s * __cdecl BG_Turret_GetAnimsForTurretWeap(Weapon *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 void __cdecl
-BG_Turret_LoadAnimCallback(int param_1,char *param_2,_func___cdecl_void_ptr_ulong64 *param_3)
+BG_Turret_LoadAnimCallback(int animUser,char *turretName,_func___cdecl_void_ptr_ulong64 *alloc)
 
 {
   uint uVar1;
@@ -163,32 +163,32 @@ BG_Turret_LoadAnimCallback(int param_1,char *param_2,_func___cdecl_void_ptr_ulon
   weapClass_t wVar3;
   Weapon *pWVar4;
   WeaponDef *pWVar5;
-  XAnim_s *pXVar6;
-  uint uVar7;
-  code *pcVar8;
+  XAnim_s *anims;
+  uint uVar6;
+  code *Alloc;
   undefined1 auStackY_f8 [32];
   Weapon local_b8;
   Weapon local_78;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (turretName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(turretName)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*turretName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(turretName[0])","%s");
   }
-  pWVar4 = BG_FindBaseWeaponForName(&local_b8,param_2);
+  pWVar4 = BG_FindBaseWeaponForName(&local_b8,turretName);
   local_78.weaponIdx = pWVar4->weaponIdx;
   local_78.stickerIndices[0] = pWVar4->stickerIndices[0];
   local_78.stickerIndices[1] = pWVar4->stickerIndices[1];
@@ -210,56 +210,56 @@ BG_Turret_LoadAnimCallback(int param_1,char *param_2,_func___cdecl_void_ptr_ulon
   if (pWVar5 != (WeaponDef *)0x0) {
     wVar3 = BG_GetWeaponClass(&local_78,false);
     if (wVar3 == WEAPCLASS_TURRET) {
-      uVar1 = turretAnimsCount[param_1];
-      uVar7 = uVar1;
+      uVar1 = turretAnimsCount[animUser];
+      uVar6 = uVar1;
       if (0x2f < uVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cd29d0);
-        uVar7 = turretAnimsCount[param_1];
+        uVar6 = turretAnimsCount[animUser];
       }
-      turretAnimsCount[param_1] = uVar7 + 1;
-      s_turretAnims[param_1][(int)uVar1].weapDef = pWVar5;
+      turretAnimsCount[animUser] = uVar6 + 1;
+      s_turretAnims[animUser][(int)uVar1].weapDef = pWVar5;
       XAnimAcquireMemoryLocks();
-      if (param_1 == 0) {
+      if (animUser == 0) {
         bVar2 = Com_GameMode_SupportsFeature(WEAPONS_MULTIPLAYER);
-        pcVar8 = CG_MainSP_AllocXAnimClient;
+        Alloc = CG_MainSP_AllocXAnimClient;
         if (bVar2) {
-          pcVar8 = CG_MainMP_AllocXAnimClient;
+          Alloc = CG_MainMP_AllocXAnimClient;
         }
       }
       else {
-        pcVar8 = G_Main_HunkAllocXAnimServer;
+        Alloc = G_Main_HunkAllocXAnimServer;
       }
-      pXVar6 = XAnimCreateAnimsWithParameters("turret_root",XANIM_SUBTREE_DEFAULT,5,8,8,0,pcVar8);
-      if (pXVar6 == (XAnim_s *)0x0) {
+      anims = XAnimCreateAnimsWithParameters("turret_root",XANIM_SUBTREE_DEFAULT,5,8,8,0,Alloc);
+      if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0x6b,
                            ASSERT_TYPE_ASSERT,"(anims)","%s");
       }
-      XAnimBlend(pXVar6,0,"root",1,4,0x840,COUNT,true);
+      XAnimBlend(anims,0,"root",1,4,0x840,COUNT,true);
       if (pWVar5->turretRaiseAnim == (XAnimParts *)0x0) {
-        BG_CreateXAnim(pXVar6,1,"void",true);
+        BG_CreateXAnim(anims,1,"void",true);
       }
       else {
-        BG_CreateXAnimFromParts(pXVar6,1,pWVar5->turretRaiseAnim,true);
+        BG_CreateXAnimFromParts(anims,1,pWVar5->turretRaiseAnim,true);
       }
       if (pWVar5->turretIdleAnim == (XAnimParts *)0x0) {
-        BG_CreateXAnim(pXVar6,2,"void",true);
+        BG_CreateXAnim(anims,2,"void",true);
       }
       else {
-        BG_CreateXAnimFromParts(pXVar6,2,pWVar5->turretIdleAnim,true);
+        BG_CreateXAnimFromParts(anims,2,pWVar5->turretIdleAnim,true);
       }
       if (pWVar5->turretFireAnim == (XAnimParts *)0x0) {
-        BG_CreateXAnim(pXVar6,3,"void",true);
+        BG_CreateXAnim(anims,3,"void",true);
       }
       else {
-        BG_CreateXAnimFromParts(pXVar6,3,pWVar5->turretFireAnim,true);
+        BG_CreateXAnimFromParts(anims,3,pWVar5->turretFireAnim,true);
       }
       if (pWVar5->autoAdjust != false) {
-        XAnimTurret_CreateNode(pXVar6,4);
-        XAnimSetupBindingIndexes(pXVar6);
+        XAnimTurret_CreateNode(anims,4);
+        XAnimSetupBindingIndexes(anims);
       }
       XanimReleaseMemoryLocks();
-      s_turretAnims[param_1][(int)uVar1].anims = pXVar6;
+      s_turretAnims[animUser][(int)uVar1].anims = anims;
     }
     return;
   }
@@ -271,52 +271,52 @@ BG_Turret_LoadAnimCallback(int param_1,char *param_2,_func___cdecl_void_ptr_ulon
 
 // 140324650  BG_Turret_ClientAnimLoadCallback  (bgame/bg_turretanims.cpp:212)
 
-void __cdecl BG_Turret_ClientAnimLoadCallback(uint param_1,char *param_2)
+void __cdecl BG_Turret_ClientAnimLoadCallback(uint turretIdx,char *turretName)
 
 {
   bool bVar1;
-  code *pcVar2;
+  code *alloc;
   
   bVar1 = Com_GameMode_SupportsFeature(WEAPONS_MULTIPLAYER);
-  pcVar2 = CG_MainSP_AllocXAnimClient;
+  alloc = CG_MainSP_AllocXAnimClient;
   if (bVar1) {
-    pcVar2 = CG_MainMP_AllocXAnimClient;
+    alloc = CG_MainMP_AllocXAnimClient;
   }
-  BG_Turret_LoadAnimCallback(0,param_2,pcVar2);
+  BG_Turret_LoadAnimCallback(0,turretName,alloc);
   return;
 }
 
 
 // 140324C90  BG_Turret_ServerAnimLoadCallback  (bgame/bg_turretanims.cpp:221)
 
-void __cdecl BG_Turret_ServerAnimLoadCallback(uint param_1,char *param_2)
+void __cdecl BG_Turret_ServerAnimLoadCallback(uint turretIdx,char *turretName)
 
 {
-  BG_Turret_LoadAnimCallback(1,param_2,G_Main_HunkAllocXAnimServer);
+  BG_Turret_LoadAnimCallback(1,turretName,G_Main_HunkAllocXAnimServer);
   return;
 }
 
 
 // 1403242F0  BG_TurretAnim_FindAnims  (bgame/bg_turretanims.cpp:229)
 
-void __cdecl BG_TurretAnim_FindAnims(int param_1)
+void __cdecl BG_TurretAnim_FindAnims(int animUser)
 
 {
-  code *pcVar1;
+  code *callback;
   
-  if (1 < (uint)param_1) {
+  if (1 < (uint)animUser) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_turretanims.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( animUser ) < (unsigned)( SCR_XANIM_COUNT )",
                        "animUser doesn\'t index SCR_XANIM_COUNT\n\t%i not in [0, %i)");
   }
-  BG_ClearTurretAnims(param_1);
-  pcVar1 = BG_Turret_ClientAnimLoadCallback;
-  if (param_1 != 0) {
-    pcVar1 = BG_Turret_ServerAnimLoadCallback;
+  BG_ClearTurretAnims(animUser);
+  callback = BG_Turret_ClientAnimLoadCallback;
+  if (animUser != 0) {
+    callback = BG_Turret_ServerAnimLoadCallback;
   }
-  NetConstStrings_CallForCommonWeaponStrings(pcVar1);
-  NetConstStrings_CallForLevelWeaponStrings(pcVar1);
+  NetConstStrings_CallForCommonWeaponStrings(callback);
+  NetConstStrings_CallForLevelWeaponStrings(callback);
   return;
 }
 
@@ -338,12 +338,12 @@ void __cdecl BG_TurretAnim_FindAnims(int param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-bool __cdecl BG_TurretAnim_IsAnyAssigned(Weapon *param_1)
+bool __cdecl BG_TurretAnim_IsAnyAssigned(Weapon *entityWeapon)
 
 {
   WeaponDef *pWVar1;
   
-  pWVar1 = BG_WeaponDef(param_1,false);
+  pWVar1 = BG_WeaponDef(entityWeapon,false);
   if (((pWVar1->turretFireAnim == (XAnimParts *)0x0) &&
       (pWVar1->turretRaiseAnim == (XAnimParts *)0x0)) &&
      (pWVar1->turretIdleAnim == (XAnimParts *)0x0)) {
@@ -358,12 +358,12 @@ bool __cdecl BG_TurretAnim_IsAnyAssigned(Weapon *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_TurretAnim_IsAnimTreeCreatedFromCode(XAnimTree *param_1)
+bool __cdecl BG_TurretAnim_IsAnimTreeCreatedFromCode(XAnimTree *tree)
 
 {
   XAnim_s *pXVar1;
   
-  pXVar1 = param_1->anims;
+  pXVar1 = tree->anims;
   if (((pXVar1->size == 5) && (pXVar1->maxGameParameters == 8)) && (pXVar1->maxBindings == 8)) {
     return true;
   }
@@ -375,14 +375,15 @@ bool __cdecl BG_TurretAnim_IsAnimTreeCreatedFromCode(XAnimTree *param_1)
 
 void __cdecl
 BG_TurretAnim_SetIndexArray
-          (int param_1,int param_2,int param_3,int param_4,int param_5,int *param_6)
+          (int turretAnimIndexRoot,int turretAnimIndexRaise,int turretAnimIndexIdle,
+          int turretAnimIndexFire,int turretAnimIndexDeployNode,int *turretAnimIndexArrayOut)
 
 {
-  *param_6 = param_1;
-  param_6[1] = param_2;
-  param_6[2] = param_3;
-  param_6[3] = param_4;
-  param_6[4] = param_5;
+  *turretAnimIndexArrayOut = turretAnimIndexRoot;
+  turretAnimIndexArrayOut[1] = turretAnimIndexRaise;
+  turretAnimIndexArrayOut[2] = turretAnimIndexIdle;
+  turretAnimIndexArrayOut[3] = turretAnimIndexFire;
+  turretAnimIndexArrayOut[4] = turretAnimIndexDeployNode;
   return;
 }
 
@@ -404,84 +405,85 @@ BG_TurretAnim_SetIndexArray
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl BG_TurretAnim_GetAnimIndices(DObj *param_1,Weapon *param_2,int *param_3)
+void __cdecl
+BG_TurretAnim_GetAnimIndices(DObj *obj,Weapon *entityWeapon,int *turretAnimIndexArrayOut)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  XAnimTree *pXVar4;
-  WeaponDef *pWVar5;
-  XAnim_s *pXVar6;
-  XAnimParts *pXVar7;
+  XAnimTree *tree;
+  WeaponDef *pWVar4;
+  XAnim_s *pXVar5;
+  XAnimParts *pXVar6;
+  uint animIndex;
+  uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
   int local_res18;
   
-  pXVar4 = DObjGetTree(param_1);
-  pWVar5 = BG_WeaponDef(param_2,false);
+  tree = DObjGetTree(obj);
+  pWVar4 = BG_WeaponDef(entityWeapon,false);
   uVar3 = 0xffffffff;
-  uVar9 = 0xffffffff;
+  uVar7 = 0xffffffff;
   local_res18 = -1;
-  uVar10 = 0xffffffff;
+  uVar8 = 0xffffffff;
   iVar2 = -1;
-  uVar11 = uVar10;
-  if (pXVar4 != (XAnimTree *)0x0) {
-    pXVar6 = pXVar4->anims;
-    if (((pXVar6->size == 5) && (pXVar6->maxGameParameters == 8)) && (pXVar6->maxBindings == 8)) {
+  uVar9 = uVar8;
+  if (tree != (XAnimTree *)0x0) {
+    pXVar5 = tree->anims;
+    if (((pXVar5->size == 5) && (pXVar5->maxGameParameters == 8)) && (pXVar5->maxBindings == 8)) {
       uVar3 = 0;
-      uVar9 = 1;
+      uVar7 = 1;
       iVar2 = 4;
-      uVar10 = 2;
-      uVar11 = 3;
+      uVar8 = 2;
+      uVar9 = 3;
     }
     else {
-      pXVar6 = XAnimGetAnims(pXVar4);
-      uVar8 = 0;
-      if (pXVar6->size == 0) {
-        uVar9 = 0xffffffff;
+      pXVar5 = XAnimGetAnims(tree);
+      animIndex = 0;
+      if (pXVar5->size == 0) {
+        uVar7 = 0xffffffff;
         iVar2 = -1;
-        uVar10 = 0xffffffff;
-        uVar11 = 0xffffffff;
+        uVar8 = 0xffffffff;
+        uVar9 = 0xffffffff;
       }
       else {
         do {
-          iVar2 = XAnimIsLeafNode(pXVar6,uVar8);
+          iVar2 = XAnimIsLeafNode(pXVar5,animIndex);
           if (iVar2 != 0) {
-            pXVar7 = XAnimGetParts(pXVar6,uVar8);
+            pXVar6 = XAnimGetParts(pXVar5,animIndex);
             bVar1 = false;
-            if (((uVar9 == 0xffffffff) && (pWVar5->turretRaiseAnim != (XAnimParts *)0x0)) &&
-               (pXVar7->names == pWVar5->turretRaiseAnim->names)) {
+            if (((uVar7 == 0xffffffff) && (pWVar4->turretRaiseAnim != (XAnimParts *)0x0)) &&
+               (pXVar6->names == pWVar4->turretRaiseAnim->names)) {
               bVar1 = true;
-              uVar9 = uVar8;
+              uVar7 = animIndex;
             }
-            if (((uVar10 == 0xffffffff) && (pWVar5->turretIdleAnim != (XAnimParts *)0x0)) &&
-               (pXVar7->names == pWVar5->turretIdleAnim->names)) {
+            if (((uVar8 == 0xffffffff) && (pWVar4->turretIdleAnim != (XAnimParts *)0x0)) &&
+               (pXVar6->names == pWVar4->turretIdleAnim->names)) {
               bVar1 = true;
-              uVar10 = uVar8;
+              uVar8 = animIndex;
             }
-            if (((uVar11 == 0xffffffff) && (pWVar5->turretFireAnim != (XAnimParts *)0x0)) &&
-               (pXVar7->names == pWVar5->turretFireAnim->names)) {
+            if (((uVar9 == 0xffffffff) && (pWVar4->turretFireAnim != (XAnimParts *)0x0)) &&
+               (pXVar6->names == pWVar4->turretFireAnim->names)) {
               bVar1 = true;
-              uVar11 = uVar8;
+              uVar9 = animIndex;
             }
             if ((uVar3 == 0xffffffff) && (bVar1)) {
-              uVar3 = XAnimGetTreeParent(pXVar6,uVar8);
+              uVar3 = XAnimGetTreeParent(pXVar5,animIndex);
             }
           }
-          uVar8 = uVar8 + 1;
+          animIndex = animIndex + 1;
           iVar2 = local_res18;
-        } while (uVar8 < pXVar6->size);
+        } while (animIndex < pXVar5->size);
       }
     }
   }
-  *param_3 = uVar3;
-  param_3[1] = uVar9;
-  param_3[2] = uVar10;
-  param_3[3] = uVar11;
-  param_3[4] = iVar2;
+  *turretAnimIndexArrayOut = uVar3;
+  turretAnimIndexArrayOut[1] = uVar7;
+  turretAnimIndexArrayOut[2] = uVar8;
+  turretAnimIndexArrayOut[3] = uVar9;
+  turretAnimIndexArrayOut[4] = iVar2;
   return;
 }
 

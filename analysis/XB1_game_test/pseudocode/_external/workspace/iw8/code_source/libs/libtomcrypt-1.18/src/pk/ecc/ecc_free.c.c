@@ -2,10 +2,10 @@
 
 // 143A938D0  ecc_free  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/ecc/ecc_free.c:29)
 
-void __cdecl ecc_free(ecc_key *param_1)
+void __cdecl ecc_free(ecc_key *key)
 
 {
-  ltc_deinit_multi((param_1->pubkey).x);
+  ltc_deinit_multi((key->pubkey).x);
   return;
 }
 

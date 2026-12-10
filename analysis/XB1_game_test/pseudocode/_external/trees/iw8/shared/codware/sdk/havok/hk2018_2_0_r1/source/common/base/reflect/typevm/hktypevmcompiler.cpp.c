@@ -6,37 +6,37 @@ ArrayInstruction * __thiscall
 hkTypeVm::Program::addInstr<hkTypeVm::Program::ArrayInstruction>(Program *this)
 
 {
-  hkMemoryAllocator *phVar1;
-  ArrayInstruction *pAVar2;
-  uint uVar3;
-  undefined1 *puVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  ArrayInstruction *pAVar1;
+  uint uVar2;
+  undefined1 *puVar3;
+  longlong lVar4;
   
-  phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_code).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_code).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,this,0x30);
-    uVar3 = *(uint *)&(this->m_code).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_code).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_code).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x30);
+    uVar2 = *(uint *)&(this->m_code).field_0x8;
   }
-  lVar5 = *(longlong *)&this->m_code;
-  puVar4 = (undefined1 *)((longlong)(int)uVar3 * 0x30 + lVar5);
-  if (puVar4 != (undefined1 *)0x0) {
-    *puVar4 = 0;
-    *(undefined4 *)(puVar4 + 2) = 0;
-    *(undefined8 *)(puVar4 + 8) = 0;
-    uVar3 = *(uint *)&(this->m_code).field_0x8;
-    lVar5 = *(longlong *)&this->m_code;
+  lVar4 = *(longlong *)&this->m_code;
+  puVar3 = (undefined1 *)((longlong)(int)uVar2 * 0x30 + lVar4);
+  if (puVar3 != (undefined1 *)0x0) {
+    *puVar3 = 0;
+    *(undefined4 *)(puVar3 + 2) = 0;
+    *(undefined8 *)(puVar3 + 8) = 0;
+    uVar2 = *(uint *)&(this->m_code).field_0x8;
+    lVar4 = *(longlong *)&this->m_code;
   }
-  *(uint *)&(this->m_code).field_0x8 = uVar3 + 1;
-  pAVar2 = (ArrayInstruction *)((longlong)(int)uVar3 * 0x30 + lVar5);
-  if (pAVar2 != (ArrayInstruction *)0x0) {
-    *(undefined1 *)pAVar2 = 1;
-    *(undefined4 *)&pAVar2->field_0x2 = 0;
-    *(undefined8 *)&pAVar2->field_0x8 = 0;
-    *(undefined8 *)&pAVar2->field_0x10 = 0;
-    *(undefined8 *)&pAVar2->field_0x18 = 0;
-    *(undefined8 *)&pAVar2->field_0x20 = 0;
-    return pAVar2;
+  *(uint *)&(this->m_code).field_0x8 = uVar2 + 1;
+  pAVar1 = (ArrayInstruction *)((longlong)(int)uVar2 * 0x30 + lVar4);
+  if (pAVar1 != (ArrayInstruction *)0x0) {
+    *(undefined1 *)pAVar1 = 1;
+    *(undefined4 *)&pAVar1->field_0x2 = 0;
+    *(undefined8 *)&pAVar1->field_0x8 = 0;
+    *(undefined8 *)&pAVar1->field_0x10 = 0;
+    *(undefined8 *)&pAVar1->field_0x18 = 0;
+    *(undefined8 *)&pAVar1->field_0x20 = 0;
+    return pAVar1;
   }
   return (ArrayInstruction *)0x0;
 }
@@ -48,36 +48,36 @@ DefaultInstruction * __thiscall
 hkTypeVm::Program::addInstr<hkTypeVm::Program::DefaultInstruction>(Program *this)
 
 {
-  hkMemoryAllocator *phVar1;
-  DefaultInstruction *pDVar2;
-  uint uVar3;
-  undefined1 *puVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  DefaultInstruction *pDVar1;
+  uint uVar2;
+  undefined1 *puVar3;
+  longlong lVar4;
   
-  phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_code).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_code).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,this,0x30);
-    uVar3 = *(uint *)&(this->m_code).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_code).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_code).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x30);
+    uVar2 = *(uint *)&(this->m_code).field_0x8;
   }
-  lVar5 = *(longlong *)&this->m_code;
-  puVar4 = (undefined1 *)((longlong)(int)uVar3 * 0x30 + lVar5);
-  if (puVar4 != (undefined1 *)0x0) {
-    *puVar4 = 0;
-    *(undefined4 *)(puVar4 + 2) = 0;
-    *(undefined8 *)(puVar4 + 8) = 0;
-    uVar3 = *(uint *)&(this->m_code).field_0x8;
-    lVar5 = *(longlong *)&this->m_code;
+  lVar4 = *(longlong *)&this->m_code;
+  puVar3 = (undefined1 *)((longlong)(int)uVar2 * 0x30 + lVar4);
+  if (puVar3 != (undefined1 *)0x0) {
+    *puVar3 = 0;
+    *(undefined4 *)(puVar3 + 2) = 0;
+    *(undefined8 *)(puVar3 + 8) = 0;
+    uVar2 = *(uint *)&(this->m_code).field_0x8;
+    lVar4 = *(longlong *)&this->m_code;
   }
-  *(uint *)&(this->m_code).field_0x8 = uVar3 + 1;
-  pDVar2 = (DefaultInstruction *)((longlong)(int)uVar3 * 0x30 + lVar5);
-  if (pDVar2 != (DefaultInstruction *)0x0) {
-    *(undefined1 *)&pDVar2->_padding_ = 0;
-    *(undefined4 *)((longlong)&pDVar2->_padding_ + 2) = 0;
-    pDVar2->_padding_ = 0;
-    pDVar2->m_srcType = (Type *)0x0;
-    pDVar2->m_dstType = (Type *)0x0;
-    return pDVar2;
+  *(uint *)&(this->m_code).field_0x8 = uVar2 + 1;
+  pDVar1 = (DefaultInstruction *)((longlong)(int)uVar2 * 0x30 + lVar4);
+  if (pDVar1 != (DefaultInstruction *)0x0) {
+    *(undefined1 *)&pDVar1->_padding_ = 0;
+    *(undefined4 *)((longlong)&pDVar1->_padding_ + 2) = 0;
+    pDVar1->_padding_ = 0;
+    pDVar1->m_srcType = (Type *)0x0;
+    pDVar1->m_dstType = (Type *)0x0;
+    return pDVar1;
   }
   return (DefaultInstruction *)0x0;
 }
@@ -89,37 +89,37 @@ RecordInstruction * __thiscall
 hkTypeVm::Program::addInstr<hkTypeVm::Program::RecordInstruction>(Program *this)
 
 {
-  hkMemoryAllocator *phVar1;
-  RecordInstruction *pRVar2;
-  uint uVar3;
-  undefined1 *puVar4;
-  longlong lVar5;
+  hkMemoryAllocator *mem;
+  RecordInstruction *pRVar1;
+  uint uVar2;
+  undefined1 *puVar3;
+  longlong lVar4;
   
-  phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_code).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_code).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,this,0x30);
-    uVar3 = *(uint *)&(this->m_code).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_code).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_code).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x30);
+    uVar2 = *(uint *)&(this->m_code).field_0x8;
   }
-  lVar5 = *(longlong *)&this->m_code;
-  puVar4 = (undefined1 *)((longlong)(int)uVar3 * 0x30 + lVar5);
-  if (puVar4 != (undefined1 *)0x0) {
-    *puVar4 = 0;
-    *(undefined4 *)(puVar4 + 2) = 0;
-    *(undefined8 *)(puVar4 + 8) = 0;
-    uVar3 = *(uint *)&(this->m_code).field_0x8;
-    lVar5 = *(longlong *)&this->m_code;
+  lVar4 = *(longlong *)&this->m_code;
+  puVar3 = (undefined1 *)((longlong)(int)uVar2 * 0x30 + lVar4);
+  if (puVar3 != (undefined1 *)0x0) {
+    *puVar3 = 0;
+    *(undefined4 *)(puVar3 + 2) = 0;
+    *(undefined8 *)(puVar3 + 8) = 0;
+    uVar2 = *(uint *)&(this->m_code).field_0x8;
+    lVar4 = *(longlong *)&this->m_code;
   }
-  *(uint *)&(this->m_code).field_0x8 = uVar3 + 1;
-  pRVar2 = (RecordInstruction *)((longlong)(int)uVar3 * 0x30 + lVar5);
-  if (pRVar2 != (RecordInstruction *)0x0) {
-    *(undefined1 *)pRVar2 = 6;
-    *(undefined4 *)&pRVar2->field_0x2 = 0;
-    *(undefined8 *)&pRVar2->field_0x8 = 0;
-    *(undefined8 *)&pRVar2->field_0x10 = 0;
-    *(undefined8 *)&pRVar2->field_0x18 = 0;
-    *(undefined8 *)&pRVar2->field_0x20 = 0;
-    return pRVar2;
+  *(uint *)&(this->m_code).field_0x8 = uVar2 + 1;
+  pRVar1 = (RecordInstruction *)((longlong)(int)uVar2 * 0x30 + lVar4);
+  if (pRVar1 != (RecordInstruction *)0x0) {
+    *(undefined1 *)pRVar1 = 6;
+    *(undefined4 *)&pRVar1->field_0x2 = 0;
+    *(undefined8 *)&pRVar1->field_0x8 = 0;
+    *(undefined8 *)&pRVar1->field_0x10 = 0;
+    *(undefined8 *)&pRVar1->field_0x18 = 0;
+    *(undefined8 *)&pRVar1->field_0x20 = 0;
+    return pRVar1;
   }
   return (RecordInstruction *)0x0;
 }
@@ -144,10 +144,10 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 ::
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
           (hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
-  init(this,param_1,param_2);
+  init(this,ptr,sizeInBytes);
   return this;
 }
 
@@ -157,11 +157,10 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 uint __cdecl
 hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>
 ::isValid(hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-          *param_1)
+          *key)
 
 {
-  if ((param_1->m_0 == (Type *)0xffffffffffffffff) && (param_1->m_1 == (Type *)0xffffffffffffffff))
-  {
+  if ((key->m_0 == (Type *)0xffffffffffffffff) && (key->m_1 == (Type *)0xffffffffffffffff)) {
     return 0;
   }
   return 1;
@@ -173,7 +172,7 @@ hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,voi
 void __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::init(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-       *this,void *param_1,int param_2)
+       *this,void *ptr,int sizeInBytes)
 
 {
   Pair *pPVar1;
@@ -181,9 +180,9 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   uint uVar3;
   longlong lVar4;
   
-  this->m_elem = param_1;
+  this->m_elem = ptr;
   this->m_numElems = -0x80000000;
-  uVar3 = (uint)param_2 / 0x18;
+  uVar3 = (uint)sizeInBytes / 0x18;
   lVar4 = (longlong)(int)uVar3;
   this->m_hashMod = uVar3 - 1;
   if (uVar3 != 0) {
@@ -237,12 +236,12 @@ void __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::clearAndDeallocate
           (hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-           *this,hkMemoryAllocator *param_1)
+           *this,hkMemoryAllocator *alloc)
 
 {
   clear(this);
   if ((this->m_elem != (Pair *)0x0) && (-1 < this->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,(this->m_hashMod * 3 + 3) * 8);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,(this->m_hashMod * 3 + 3) * 8);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -255,7 +254,7 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit
-          (CompilerVisitor *this,VoidType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,VoidType *dstType,int dstOff,Type *srcType,int __formal)
 
 {
   code *pcVar1;
@@ -271,85 +270,85 @@ _anon_B25B8EF4::CompilerVisitor::visit
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit
-          (CompilerVisitor *this,OpaqueType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,OpaqueType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   Decl this_00;
-  QualifiedType<hkReflect::Type> QVar1;
-  longlong lVar2;
-  FieldDecl *pFVar3;
-  bool bVar4;
-  DeclFlags DVar5;
-  int iVar6;
-  RecordInstruction *pRVar7;
+  QualifiedType<hkReflect::Type> dstType_00;
+  longlong lVar1;
+  FieldDecl *pFVar2;
+  bool bVar3;
+  DeclFlags DVar4;
+  int iVar5;
+  RecordInstruction *pRVar6;
   undefined4 extraout_var;
-  ulong64 *puVar8;
-  int *piVar9;
+  ulong64 *puVar7;
+  int *piVar8;
   undefined4 in_register_00000084;
-  Type *pTVar10;
-  Type *pTVar11;
-  uint uVar12;
+  Type *t;
+  Type *startAfter;
+  uint uVar9;
   undefined4 in_stack_0000002c;
   undefined2 uStack0000000000000030;
   undefined1 local_58 [8];
   DeclIterAll local_50;
   
-  pTVar10 = (Type *)CONCAT44(in_register_00000084,param_2);
-  QVar1.m_type._4_4_ = in_stack_0000002c;
-  QVar1.m_type._0_4_ = param_4;
-  if (QVar1.m_type == this->m_topLevelSrcType) {
+  t = (Type *)CONCAT44(in_register_00000084,dstOff);
+  dstType_00.m_type._4_4_ = in_stack_0000002c;
+  dstType_00.m_type._0_4_ = srcOff;
+  if (dstType_00.m_type == this->m_topLevelSrcType) {
     if (this->m_compiler->recurseIntoParentRecords == false) {
-      pTVar11 = pTVar10->m_parent;
+      startAfter = t->m_parent;
     }
     else {
-      pTVar11 = (Type *)0x0;
+      startAfter = (Type *)0x0;
     }
-    hkReflect::DeclIterAll::DeclIterAll(&local_50,pTVar10,pTVar11);
+    hkReflect::DeclIterAll::DeclIterAll(&local_50,t,startAfter);
     do {
       do {
-        pFVar3 = (FieldDecl *)(local_50.m_declCur + 1);
+        pFVar2 = (FieldDecl *)(local_50.m_declCur + 1);
         if ((local_50.m_declEnd <= (FieldDecl *)(local_50.m_declCur + 1)) &&
-           (bVar4 = hkReflect::DeclIterAll::advance2(&local_50),
-           pFVar3 = (FieldDecl *)local_50.m_declCur, !bVar4)) goto LAB_142c02434;
-        local_50.m_declCur = (Decl *)pFVar3;
-        DVar5 = hkReflect::Decl::getFlags(local_50.m_declCur);
-      } while ((*(byte *)CONCAT44(extraout_var,DVar5) & 0x20) == 0);
-      iVar6 = hkReflect::FieldDecl::getOffset((FieldDecl *)local_50.m_declCur);
+           (bVar3 = hkReflect::DeclIterAll::advance2(&local_50),
+           pFVar2 = (FieldDecl *)local_50.m_declCur, !bVar3)) goto LAB_142c02434;
+        local_50.m_declCur = (Decl *)pFVar2;
+        DVar4 = hkReflect::Decl::getFlags(local_50.m_declCur);
+      } while ((*(byte *)CONCAT44(extraout_var,DVar4) & 0x20) == 0);
+      iVar5 = hkReflect::FieldDecl::getOffset((FieldDecl *)local_50.m_declCur);
       this_00.m_type.m_type = (local_50.m_declCur)->m_type;
       if (this->m_compiler->excludeNonSerializableFields != false) {
         hkReflect::Type::getTypeFlags((Type *)this_00.m_type.m_type);
       }
-      puVar8 = hkReflect::Type::addressGlobal((Type *)this_00.m_type.m_type,FORMAT);
-      if (puVar8 == (ulong64 *)0x0) {
-        uVar12 = 0;
+      puVar7 = hkReflect::Type::addressGlobal((Type *)this_00.m_type.m_type,FORMAT);
+      if (puVar7 == (ulong64 *)0x0) {
+        uVar9 = 0;
       }
       else {
-        uVar12 = (uint)*puVar8;
+        uVar9 = (uint)*puVar7;
       }
-      piVar9 = (int *)(*(code *)(&DAT_1564af1d0)[uVar12 & 0xf])
-                                (this,local_58,this_00.m_type.m_type,iVar6 + (int)param_3,
-                                 this_00.m_type.m_type,iVar6 + _uStack0000000000000030);
-    } while (-1 < *piVar9);
-    *(int *)param_1 = *piVar9;
+      piVar8 = (int *)(*(code *)(&DAT_1564af1d0)[uVar9 & 0xf])
+                                (this,local_58,this_00.m_type.m_type,iVar5 + (int)srcType,
+                                 this_00.m_type.m_type,iVar5 + _uStack0000000000000030);
+    } while (-1 < *piVar8);
+    *(int *)dstType = *piVar8;
   }
   else {
-    hkTypeVm::Compiler::compile(this->m_compiler,(Type *)&param_4,QVar1);
-    lVar2 = CONCAT44(in_stack_0000002c,param_4);
-    if (lVar2 == 0) {
-      *(undefined4 *)param_1 = 0x80040200;
+    hkTypeVm::Compiler::compile(this->m_compiler,(Type *)&srcOff,dstType_00);
+    lVar1 = CONCAT44(in_stack_0000002c,srcOff);
+    if (lVar1 == 0) {
+      *(undefined4 *)dstType = 0x80040200;
     }
     else {
-      pRVar7 = hkTypeVm::Program::addInstr<hkTypeVm::Program::RecordInstruction>(this->m_prog);
-      *(short *)&pRVar7->field_0x4 = (short)param_3;
-      *(undefined2 *)&pRVar7->field_0x2 = uStack0000000000000030;
-      *(Type **)&pRVar7->field_0x10 = QVar1.m_type;
-      *(Type **)&pRVar7->field_0x18 = pTVar10;
-      *(longlong *)&pRVar7->field_0x20 = lVar2;
+      pRVar6 = hkTypeVm::Program::addInstr<hkTypeVm::Program::RecordInstruction>(this->m_prog);
+      *(short *)&pRVar6->field_0x4 = (short)srcType;
+      *(undefined2 *)&pRVar6->field_0x2 = uStack0000000000000030;
+      *(Type **)&pRVar6->field_0x10 = dstType_00.m_type;
+      *(Type **)&pRVar6->field_0x18 = t;
+      *(longlong *)&pRVar6->field_0x20 = lVar1;
 LAB_142c02434:
-      *(undefined4 *)param_1 = 0;
+      *(undefined4 *)dstType = 0;
     }
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -371,7 +370,7 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::BoolType>
-          (CompilerVisitor *this,BoolType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,BoolType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   DefaultInstruction *pDVar1;
@@ -379,20 +378,20 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::BoolType>
   undefined4 in_stack_0000002c;
   undefined2 in_stack_00000030;
   
-  if (((Type *)CONCAT44(in_stack_0000002c,param_4) == (Type *)0x0) &&
+  if (((Type *)CONCAT44(in_stack_0000002c,srcOff) == (Type *)0x0) &&
      (this->m_compiler->addInstrWithNoSource == false)) {
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
   }
   else {
     pDVar1 = hkTypeVm::Program::addInstr<hkTypeVm::Program::DefaultInstruction>(this->m_prog);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
     *(undefined1 *)&pDVar1->_padding_ = 2;
-    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)param_3;
+    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)srcType;
     *(undefined2 *)((longlong)&pDVar1->_padding_ + 2) = in_stack_00000030;
-    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,param_4);
-    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,param_2);
+    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,srcOff);
+    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,dstOff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -400,7 +399,7 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::BoolType>
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::FloatType>
-          (CompilerVisitor *this,FloatType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,FloatType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   DefaultInstruction *pDVar1;
@@ -408,20 +407,20 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::FloatType>
   undefined4 in_stack_0000002c;
   undefined2 in_stack_00000030;
   
-  if (((Type *)CONCAT44(in_stack_0000002c,param_4) == (Type *)0x0) &&
+  if (((Type *)CONCAT44(in_stack_0000002c,srcOff) == (Type *)0x0) &&
      (this->m_compiler->addInstrWithNoSource == false)) {
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
   }
   else {
     pDVar1 = hkTypeVm::Program::addInstr<hkTypeVm::Program::DefaultInstruction>(this->m_prog);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
     *(undefined1 *)&pDVar1->_padding_ = 4;
-    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)param_3;
+    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)srcType;
     *(undefined2 *)((longlong)&pDVar1->_padding_ + 2) = in_stack_00000030;
-    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,param_4);
-    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,param_2);
+    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,srcOff);
+    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,dstOff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -429,7 +428,7 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::FloatType>
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::IntType>
-          (CompilerVisitor *this,IntType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,IntType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   DefaultInstruction *pDVar1;
@@ -437,20 +436,20 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::IntType>
   undefined4 in_stack_0000002c;
   undefined2 in_stack_00000030;
   
-  if (((Type *)CONCAT44(in_stack_0000002c,param_4) == (Type *)0x0) &&
+  if (((Type *)CONCAT44(in_stack_0000002c,srcOff) == (Type *)0x0) &&
      (this->m_compiler->addInstrWithNoSource == false)) {
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
   }
   else {
     pDVar1 = hkTypeVm::Program::addInstr<hkTypeVm::Program::DefaultInstruction>(this->m_prog);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
     *(undefined1 *)&pDVar1->_padding_ = 3;
-    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)param_3;
+    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)srcType;
     *(undefined2 *)((longlong)&pDVar1->_padding_ + 2) = in_stack_00000030;
-    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,param_4);
-    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,param_2);
+    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,srcOff);
+    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,dstOff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -458,7 +457,7 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::IntType>
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::PointerType>
-          (CompilerVisitor *this,PointerType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,PointerType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   DefaultInstruction *pDVar1;
@@ -466,20 +465,20 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::PointerType>
   undefined4 in_stack_0000002c;
   undefined2 in_stack_00000030;
   
-  if (((Type *)CONCAT44(in_stack_0000002c,param_4) == (Type *)0x0) &&
+  if (((Type *)CONCAT44(in_stack_0000002c,srcOff) == (Type *)0x0) &&
      (this->m_compiler->addInstrWithNoSource == false)) {
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
   }
   else {
     pDVar1 = hkTypeVm::Program::addInstr<hkTypeVm::Program::DefaultInstruction>(this->m_prog);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
     *(undefined1 *)&pDVar1->_padding_ = 5;
-    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)param_3;
+    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)srcType;
     *(undefined2 *)((longlong)&pDVar1->_padding_ + 2) = in_stack_00000030;
-    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,param_4);
-    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,param_2);
+    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,srcOff);
+    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,dstOff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -487,7 +486,7 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::PointerType>
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::StringType>
-          (CompilerVisitor *this,StringType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,StringType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   DefaultInstruction *pDVar1;
@@ -495,20 +494,20 @@ _anon_B25B8EF4::CompilerVisitor::visit<hkReflect::StringType>
   undefined4 in_stack_0000002c;
   undefined2 in_stack_00000030;
   
-  if (((Type *)CONCAT44(in_stack_0000002c,param_4) == (Type *)0x0) &&
+  if (((Type *)CONCAT44(in_stack_0000002c,srcOff) == (Type *)0x0) &&
      (this->m_compiler->addInstrWithNoSource == false)) {
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
   }
   else {
     pDVar1 = hkTypeVm::Program::addInstr<hkTypeVm::Program::DefaultInstruction>(this->m_prog);
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dstType = 0;
     *(undefined1 *)&pDVar1->_padding_ = 7;
-    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)param_3;
+    *(short *)((longlong)&pDVar1->_padding_ + 4) = (short)srcType;
     *(undefined2 *)((longlong)&pDVar1->_padding_ + 2) = in_stack_00000030;
-    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,param_4);
-    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,param_2);
+    pDVar1->m_srcType = (Type *)CONCAT44(in_stack_0000002c,srcOff);
+    pDVar1->m_dstType = (Type *)CONCAT44(in_register_00000084,dstOff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -518,9 +517,9 @@ int __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::_findEmptyPositionInternal
           (hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-           *this,hkMemoryAllocator *param_1,
+           *this,hkMemoryAllocator *alloc,
           hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-          *param_2,uint *param_3)
+          *key,uint *wasNewKeyOut)
 
 {
   Type *pTVar1;
@@ -534,11 +533,11 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  pTVar1 = param_2->m_0;
-  pTVar2 = param_2->m_1;
+  *wasNewKeyOut = 1;
+  pTVar1 = key->m_0;
+  pTVar2 = key->m_1;
   iVar5 = (int)((ulonglong)pTVar1 >> 0x20);
   uVar6 = iVar5 * -0x61c8864f;
   uVar7 = (int)pTVar1 * -0x61c8864f;
@@ -566,7 +565,7 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
     if ((pTVar4 == pTVar1) && (pPVar3[uVar6].key.m_1 == pTVar2)) break;
     uVar6 = uVar6 + 1;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return uVar6;
 }
 
@@ -577,13 +576,13 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit
-          (CompilerVisitor *this,RecordType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,RecordType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   Decl DVar1;
-  QualifiedType<hkReflect::Type> this_00;
+  QualifiedType<hkReflect::Type> dstType_00;
   longlong lVar2;
-  Decl *this_01;
+  Decl *this_00;
   FieldDecl *pFVar3;
   bool bVar4;
   DeclFlags DVar5;
@@ -604,11 +603,11 @@ _anon_B25B8EF4::CompilerVisitor::visit
   undefined4 extraout_var_04;
   undefined4 extraout_var_05;
   undefined4 in_register_00000084;
-  Type *this_02;
-  Type *pTVar15;
-  int iVar16;
-  uint uVar17;
-  QualifiedType<hkReflect::Type> this_03;
+  Type *this_01;
+  Type *startAfter;
+  int iVar15;
+  uint uVar16;
+  QualifiedType<hkReflect::Type> this_02;
   undefined4 in_stack_0000002c;
   undefined2 uStack0000000000000030;
   Decl local_98;
@@ -619,21 +618,21 @@ _anon_B25B8EF4::CompilerVisitor::visit
   char local_50 [8];
   char local_48 [16];
   
-  this_02 = (Type *)CONCAT44(in_register_00000084,param_2);
-  iVar16 = (int)param_3;
-  this_00.m_type._4_4_ = in_stack_0000002c;
-  this_00.m_type._0_4_ = param_4;
-  if ((this_00.m_type == (Type *)0x0) && (this->m_compiler->addInstrWithNoSource == false)) {
-    *(undefined4 *)param_1 = 0;
+  this_01 = (Type *)CONCAT44(in_register_00000084,dstOff);
+  iVar15 = (int)srcType;
+  dstType_00.m_type._4_4_ = in_stack_0000002c;
+  dstType_00.m_type._0_4_ = srcOff;
+  if ((dstType_00.m_type == (Type *)0x0) && (this->m_compiler->addInstrWithNoSource == false)) {
+    *(undefined4 *)dstType = 0;
   }
   else {
-    pTVar15 = (Type *)0x0;
-    if ((this_02 == this->m_topLevelDstType) || (this_00.m_type == this->m_topLevelSrcType)) {
-      if (this_00.m_type == this_02) {
+    startAfter = (Type *)0x0;
+    if ((this_01 == this->m_topLevelDstType) || (dstType_00.m_type == this->m_topLevelSrcType)) {
+      if (dstType_00.m_type == this_01) {
         if (this->m_compiler->recurseIntoParentRecords == false) {
-          pTVar15 = this_02->m_parent;
+          startAfter = this_01->m_parent;
         }
-        hkReflect::DeclIterAll::DeclIterAll(&local_90,this_02,pTVar15);
+        hkReflect::DeclIterAll::DeclIterAll(&local_90,this_01,startAfter);
         do {
           do {
             pFVar3 = (FieldDecl *)(local_90.m_declCur + 1);
@@ -655,33 +654,33 @@ _anon_B25B8EF4::CompilerVisitor::visit
             hkReflect::Type::getTypeFlags((Type *)DVar1.m_type.m_type);
           }
           puVar11 = hkReflect::Type::addressGlobal((Type *)DVar1.m_type.m_type,FORMAT);
-          uVar17 = 0;
+          uVar16 = 0;
           if (puVar11 != (ulong64 *)0x0) {
-            uVar17 = (uint)*puVar11;
+            uVar16 = (uint)*puVar11;
           }
-          piVar12 = (int *)(*(code *)(&DAT_1564af1d0)[uVar17 & 0xf])
-                                     (this,local_64,DVar1.m_type.m_type,iVar16 + iVar7,
+          piVar12 = (int *)(*(code *)(&DAT_1564af1d0)[uVar16 & 0xf])
+                                     (this,local_64,DVar1.m_type.m_type,iVar15 + iVar7,
                                       DVar1.m_type.m_type,iVar7 + _uStack0000000000000030);
           iVar7 = *piVar12;
         } while (-1 < iVar7);
       }
       else {
-        this_03.m_type = pTVar15;
-        if (this_00.m_type != (Type *)0x0) {
-          puVar11 = hkReflect::Type::addressGlobal(this_00.m_type,FORMAT);
+        this_02.m_type = startAfter;
+        if (dstType_00.m_type != (Type *)0x0) {
+          puVar11 = hkReflect::Type::addressGlobal(dstType_00.m_type,FORMAT);
           if (puVar11 == (ulong64 *)0x0) {
-            this_03.m_type = (Type *)0x0;
+            this_02.m_type = (Type *)0x0;
           }
           else if (((byte)*puVar11 & 0xf) == 7) {
-            this_03.m_type = this_00.m_type;
+            this_02.m_type = dstType_00.m_type;
           }
         }
-        uVar17 = 0;
-        if (this_00.m_type == this_03.m_type) {
+        uVar16 = 0;
+        if (dstType_00.m_type == this_02.m_type) {
           if (this->m_compiler->recurseIntoParentRecords == false) {
-            pTVar15 = this_02->m_parent;
+            startAfter = this_01->m_parent;
           }
-          hkReflect::DeclIterAll::DeclIterAll(&local_90,this_02,pTVar15);
+          hkReflect::DeclIterAll::DeclIterAll(&local_90,this_01,startAfter);
           do {
             while( true ) {
               do {
@@ -695,7 +694,7 @@ _anon_B25B8EF4::CompilerVisitor::visit
                       ((this->m_compiler->excludeNonSerializableFields != false &&
                        (DVar5 = hkReflect::Decl::getFlags(local_90.m_declCur),
                        (~*(byte *)CONCAT44(extraout_var_03,DVar5) & 1) == 0))));
-              if (this_03.m_type != (Type *)0x0) break;
+              if (this_02.m_type != (Type *)0x0) break;
 LAB_142c0298e:
               FVar14 = *(FieldDecl *)local_90.m_declCur;
               iVar7 = hkReflect::FieldDecl::getOffset((FieldDecl *)local_90.m_declCur);
@@ -703,23 +702,23 @@ LAB_142c0298e:
                 hkReflect::Type::getTypeFlags((Type *)FVar14);
               }
               puVar11 = hkReflect::Type::addressGlobal((Type *)FVar14,FORMAT);
-              uVar9 = uVar17;
+              uVar9 = uVar16;
               if (puVar11 != (ulong64 *)0x0) {
                 uVar9 = (uint)*puVar11;
               }
               piVar12 = (int *)(*(code *)(&DAT_1564af1d0)[uVar9 & 0xf])
-                                         (this,local_58,FVar14,iVar7 + iVar16,0,0);
+                                         (this,local_58,FVar14,iVar7 + iVar15,0,0);
               iVar7 = *piVar12;
               if (iVar7 < 0) goto LAB_142c029f8;
             }
             local_98.m_type.m_type = (QualifiedType<hkReflect::Type>)(Type *)0x0;
             if (this->m_compiler->caseSensitive == false) {
               pcVar13 = hkReflect::Decl::getName(local_90.m_declCur);
-              FVar14 = hkReflect::Type::findFieldNoCase(this_03.m_type,local_48,SUB81(pcVar13,0));
+              FVar14 = hkReflect::Type::findFieldNoCase(this_02.m_type,local_48,SUB81(pcVar13,0));
             }
             else {
               pcVar13 = hkReflect::Decl::getName(local_90.m_declCur);
-              FVar14 = hkReflect::Type::findField(this_03.m_type,local_50,SUB81(pcVar13,0));
+              FVar14 = hkReflect::Type::findField(this_02.m_type,local_50,SUB81(pcVar13,0));
             }
             local_98.m_type.m_type = *(QualifiedType<hkReflect::Type> *)FVar14;
             if ((((ulonglong)local_98.m_type.m_type < (Type *)0x2) ||
@@ -730,67 +729,67 @@ LAB_142c0298e:
                 (hVar6 = hkReflect::Type::getTypeFlags((Type *)local_98.m_type.m_type),
                 (*(uint *)CONCAT44(extraout_var_05,hVar6.m_storage) >> 3 & 1) != 0))))
             goto LAB_142c0298e;
-            this_01 = local_90.m_declCur;
+            this_00 = local_90.m_declCur;
             DVar1.m_type.m_type = local_98.m_type.m_type;
             FVar14 = *(FieldDecl *)local_90.m_declCur;
             iVar7 = hkReflect::FieldDecl::getOffset((FieldDecl *)&local_98);
             iVar7 = iVar7 + _uStack0000000000000030;
-            iVar8 = hkReflect::FieldDecl::getOffset((FieldDecl *)this_01);
+            iVar8 = hkReflect::FieldDecl::getOffset((FieldDecl *)this_00);
             if (this->m_compiler->excludeNonSerializableFields != false) {
               hkReflect::Type::getTypeFlags((Type *)FVar14);
             }
             puVar11 = hkReflect::Type::addressGlobal((Type *)FVar14,FORMAT);
-            uVar9 = uVar17;
+            uVar9 = uVar16;
             if (puVar11 != (ulong64 *)0x0) {
               uVar9 = (uint)*puVar11;
             }
             piVar12 = (int *)(*(code *)(&DAT_1564af1d0)[uVar9 & 0xf])
-                                       (this,local_60,FVar14,iVar8 + iVar16,DVar1.m_type.m_type,
+                                       (this,local_60,FVar14,iVar8 + iVar15,DVar1.m_type.m_type,
                                         iVar7);
             iVar7 = *piVar12;
           } while (-1 < iVar7);
 LAB_142c029f8:
-          *(int *)param_1 = iVar7;
+          *(int *)dstType = iVar7;
           goto LAB_142c02788;
         }
         if (this->m_compiler->excludeNonSerializableFields != false) {
-          hkReflect::Type::getTypeFlags(this_02);
+          hkReflect::Type::getTypeFlags(this_01);
         }
-        puVar11 = hkReflect::Type::addressGlobal(this_02,FORMAT);
+        puVar11 = hkReflect::Type::addressGlobal(this_01,FORMAT);
         if (puVar11 != (ulong64 *)0x0) {
-          uVar17 = (uint)*puVar11;
+          uVar16 = (uint)*puVar11;
         }
-        piVar12 = (int *)(*(code *)(&DAT_1564af1d0)[uVar17 & 0xf])
-                                   (this,&param_4,this_02,(ulonglong)param_3 & 0xffffffff,0,0);
+        piVar12 = (int *)(*(code *)(&DAT_1564af1d0)[uVar16 & 0xf])
+                                   (this,&srcOff,this_01,(ulonglong)srcType & 0xffffffff,0,0);
         iVar7 = *piVar12;
         if (-1 < iVar7) {
-          *(undefined4 *)param_1 = 0;
+          *(undefined4 *)dstType = 0;
           goto LAB_142c02788;
         }
       }
-      *(int *)param_1 = iVar7;
+      *(int *)dstType = iVar7;
     }
     else {
-      hkTypeVm::Compiler::compile(this->m_compiler,(Type *)&param_4,this_00);
-      lVar2 = CONCAT44(in_stack_0000002c,param_4);
+      hkTypeVm::Compiler::compile(this->m_compiler,(Type *)&srcOff,dstType_00);
+      lVar2 = CONCAT44(in_stack_0000002c,srcOff);
       if (lVar2 == 0) {
-        *(undefined4 *)param_1 = 0x80040200;
+        *(undefined4 *)dstType = 0x80040200;
       }
       else {
         pRVar10 = hkTypeVm::Program::addInstr<hkTypeVm::Program::RecordInstruction>(this->m_prog);
-        *(undefined4 *)param_1 = 0;
-        *(short *)&pRVar10->field_0x4 = (short)param_3;
+        *(undefined4 *)dstType = 0;
+        *(short *)&pRVar10->field_0x4 = (short)srcType;
         *(undefined2 *)&pRVar10->field_0x2 = uStack0000000000000030;
-        *(Type **)&pRVar10->field_0x10 = this_00.m_type;
-        *(Type **)&pRVar10->field_0x18 = this_02;
+        *(Type **)&pRVar10->field_0x10 = dstType_00.m_type;
+        *(Type **)&pRVar10->field_0x18 = this_01;
         *(longlong *)&pRVar10->field_0x20 = lVar2;
       }
     }
   }
 LAB_142c02788:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 LAB_142c02a70:
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)dstType = 0;
   goto LAB_142c02788;
 }
 
@@ -800,9 +799,9 @@ LAB_142c02a70:
 uint __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::insert(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-         *this,hkMemoryAllocator *param_1,
-        hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-        *param_2,Program **param_3)
+         *this,hkMemoryAllocator *alloc,
+        hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> *key,
+        Program **val)
 
 {
   Pair *pPVar1;
@@ -811,16 +810,16 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   Pair *pPVar4;
   uint local_res8 [2];
   
-  iVar3 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
+  iVar3 = _findEmptyPositionInternal(this,alloc,key,local_res8);
   pPVar4 = this->m_elem;
   pPVar1 = pPVar4 + iVar3;
   if (pPVar1 != (Pair *)0x0) {
-    pTVar2 = param_2->m_1;
-    (pPVar1->key).m_0 = param_2->m_0;
+    pTVar2 = key->m_1;
+    (pPVar1->key).m_0 = key->m_0;
     (pPVar1->key).m_1 = pTVar2;
     pPVar4 = this->m_elem;
   }
-  pPVar4[iVar3].val = *param_3;
+  pPVar4[iVar3].val = *val;
   return local_res8[0];
 }
 
@@ -830,9 +829,9 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 uint __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::tryInsert(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-            *this,hkMemoryAllocator *param_1,
+            *this,hkMemoryAllocator *alloc,
            hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-           *param_2,Program **param_3,hkResult *param_4)
+           *key,Program **val,hkResult *res)
 
 {
   int iVar1;
@@ -842,17 +841,17 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    hVar2 = resizeTable(this,&local_res8,(int)param_1);
+    hVar2 = resizeTable(this,&local_res8,(int)alloc);
     iVar1 = *(int *)CONCAT44(extraout_var,hVar2.m_code);
-    param_4->m_code = iVar1;
+    res->m_code = iVar1;
     if (iVar1 < 0) {
       return 0;
     }
   }
   else {
-    param_4->m_code = 0;
+    res->m_code = 0;
   }
-  uVar3 = insert(this,param_1,param_2,param_3);
+  uVar3 = insert(this,alloc,key,val);
   return uVar3;
 }
 
@@ -863,7 +862,7 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 
 void * __cdecl
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-::operator_new(ulong64 param_1)
+::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -875,8 +874,7 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
   }
                     /* WARNING: Could not recover jumptable at 0x000142c0059e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -885,10 +883,10 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 
 void * __cdecl
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-::operator_new(ulong64 param_1,void *param_2)
+::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -896,7 +894,7 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 
 void __cdecl
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-::operator_delete(void *param_1,void *param_2)
+::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -909,17 +907,17 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 
 void __cdecl
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-::operator_delete(void *param_1,ulong64 param_2)
+::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -929,7 +927,7 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 
 void * __cdecl
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-::operator_new__(ulong64 param_1,void *param_2)
+::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -945,7 +943,7 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 
 void __cdecl
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-::operator_delete__(void *param_1,void *param_2)
+::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -964,19 +962,19 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 ::
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
           (hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-           *this,int param_1)
+           *this,int nelem)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   *(undefined4 *)&this->field_0xc = 0xffffffff;
   *(undefined8 *)this = 0;
   *(undefined4 *)&this->field_0x8 = 0;
-  if (param_1 != 0) {
-    phVar1 = hkMemHeapAllocator();
+  if (nelem != 0) {
+    alloc = hkMemHeapAllocator();
     hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
     ::reserve((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-               *)this,phVar1,param_1);
+               *)this,alloc,nelem);
   }
   return this;
 }
@@ -990,14 +988,14 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 ::
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
           (hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-           *this,void *param_1,int param_2)
+           *this,void *ptr,int sizeInBytes)
 
 {
   hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
   ::
   hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
             ((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-              *)this,param_1,param_2);
+              *)this,ptr,sizeInBytes);
   return this;
 }
 
@@ -1008,7 +1006,7 @@ Dummy * __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::findKey(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
           *this,hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-                *param_1)
+                *key)
 
 {
   uint uVar1;
@@ -1023,8 +1021,8 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   
   uVar1 = this->m_hashMod;
   if (0 < (int)uVar1) {
-    pTVar2 = param_1->m_0;
-    pTVar3 = param_1->m_1;
+    pTVar2 = key->m_0;
+    pTVar3 = key->m_1;
     iVar6 = (int)((ulonglong)pTVar2 >> 0x20);
     uVar8 = iVar6 * -0x61c8864f;
     uVar9 = (int)pTVar2 * -0x61c8864f;
@@ -1064,7 +1062,7 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 ::
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
           (hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-           *this,InternalInitializer param_1)
+           *this,InternalInitializer ii)
 
 {
   return this;
@@ -1081,13 +1079,13 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
            *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
   ::clearAndDeallocate
             ((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-              *)this,phVar1);
+              *)this,alloc);
   return;
 }
 
@@ -1101,13 +1099,13 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
            *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
   ::clearAndDeallocate
             ((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-              *)this,phVar1);
+              *)this,alloc);
   return;
 }
 
@@ -1118,16 +1116,16 @@ uint __thiscall
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
 ::insert(hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
          *this,hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-               *param_1,Program **param_2)
+               *key,Program **val)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
           ::insert((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-                    *)this,phVar2,param_1,param_2);
+                    *)this,alloc,key,val);
   return uVar1;
 }
 
@@ -1137,9 +1135,9 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 Dummy * __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::findOrInsertKey(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-                  *this,hkMemoryAllocator *param_1,
+                  *this,hkMemoryAllocator *alloc,
                  hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-                 *param_2,Program **param_3)
+                 *key,Program **val)
 
 {
   Type *pTVar1;
@@ -1157,11 +1155,11 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   
   uVar11 = this->m_hashMod;
   if ((int)uVar11 < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
     uVar11 = this->m_hashMod;
   }
-  pTVar1 = param_2->m_0;
-  pTVar2 = param_2->m_1;
+  pTVar1 = key->m_0;
+  pTVar2 = key->m_1;
   iVar6 = (int)((ulonglong)pTVar1 >> 0x20);
   uVar8 = iVar6 * -0x61c8864f;
   uVar9 = (int)pTVar1 * -0x61c8864f;
@@ -1196,11 +1194,11 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   }
   pPVar3 = pPVar3 + (longlong)pDVar7;
   if (pPVar3 != (Pair *)0x0) {
-    pTVar1 = param_2->m_1;
-    (pPVar3->key).m_0 = param_2->m_0;
+    pTVar1 = key->m_1;
+    (pPVar3->key).m_0 = key->m_0;
     (pPVar3->key).m_1 = pTVar1;
   }
-  this->m_elem[(longlong)pDVar7].val = *param_3;
+  this->m_elem[(longlong)pDVar7].val = *val;
   this->m_numElems = this->m_numElems + 1;
   return pDVar7;
 }
@@ -1212,16 +1210,16 @@ uint __thiscall
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
 ::tryInsert(hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
             *this,hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-                  *param_1,Program **param_2,hkResult *param_3)
+                  *key,Program **val,hkResult *res)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   
-  phVar2 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   uVar1 = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
           ::tryInsert((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-                       *)this,phVar2,param_1,param_2,param_3);
+                       *)this,alloc,key,val,res);
   return uVar1;
 }
 
@@ -1230,7 +1228,7 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 
 hkResult __thiscall
 _anon_B25B8EF4::CompilerVisitor::visit
-          (CompilerVisitor *this,ArrayType *param_1,int param_2,Type *param_3,int param_4)
+          (CompilerVisitor *this,ArrayType *dstType,int dstOff,Type *srcType,int srcOff)
 
 {
   Type *this_00;
@@ -1241,13 +1239,13 @@ _anon_B25B8EF4::CompilerVisitor::visit
   Type *this_01;
   undefined4 in_register_00000084;
   Type *this_02;
-  QualifiedType<hkReflect::Type> QVar5;
-  longlong lVar6;
+  QualifiedType<hkReflect::Type> dstType_00;
+  longlong lVar5;
   undefined4 in_stack_0000002c;
   undefined2 in_stack_00000030;
   
-  this_02 = (Type *)CONCAT44(in_register_00000084,param_2);
-  this_00 = (Type *)CONCAT44(in_stack_0000002c,param_4);
+  this_02 = (Type *)CONCAT44(in_register_00000084,dstOff);
+  this_00 = (Type *)CONCAT44(in_stack_0000002c,srcOff);
   if (this_00 == (Type *)0x0) {
     if (this->m_compiler->addInstrWithNoSource != false) {
       pAVar2 = hkTypeVm::Program::addInstr<hkTypeVm::Program::ArrayInstruction>(this->m_prog);
@@ -1257,7 +1255,7 @@ _anon_B25B8EF4::CompilerVisitor::visit
     }
   }
   else {
-    lVar6 = 0;
+    lVar5 = 0;
     puVar3 = hkReflect::Type::addressGlobal(this_00,FORMAT);
     bVar1 = 0;
     if (puVar3 != (ulong64 *)0x0) {
@@ -1270,34 +1268,34 @@ _anon_B25B8EF4::CompilerVisitor::visit
     if ((((this_01 != (Type *)0x0) &&
          (puVar3 = hkReflect::Type::addressDecorator(this_02,SUBTYPE), puVar3 != (ulong64 *)0x0)) &&
         (*puVar3 != 0)) &&
-       ((puVar3 = hkReflect::Type::addressDecorator(this_01,SUBTYPE), lVar6 = 0,
+       ((puVar3 = hkReflect::Type::addressDecorator(this_01,SUBTYPE), lVar5 = 0,
         puVar3 != (ulong64 *)0x0 && (*puVar3 != 0)))) {
       hkReflect::Type::addressDecorator(this_02,SUBTYPE);
       puVar3 = hkReflect::Type::addressDecorator(this_01,SUBTYPE);
       if (puVar3 == (ulong64 *)0x0) {
-        QVar5.m_type = (Type *)0x0;
+        dstType_00.m_type = (Type *)0x0;
       }
       else {
-        QVar5.m_type = (Type *)*puVar3;
+        dstType_00.m_type = (Type *)*puVar3;
       }
-      hVar4 = hkTypeVm::Compiler::compile(this->m_compiler,(Type *)&param_4,QVar5);
-      lVar6 = *(longlong *)&(hVar4.m_ptr)->m_code;
-      if (lVar6 == 0) {
-        *(undefined4 *)param_1 = 0x80040200;
+      hVar4 = hkTypeVm::Compiler::compile(this->m_compiler,(Type *)&srcOff,dstType_00);
+      lVar5 = *(longlong *)&(hVar4.m_ptr)->m_code;
+      if (lVar5 == 0) {
+        *(undefined4 *)dstType = 0x80040200;
         goto LAB_142c02334;
       }
     }
     pAVar2 = hkTypeVm::Program::addInstr<hkTypeVm::Program::ArrayInstruction>(this->m_prog);
     *(Type **)&pAVar2->field_0x10 = this_00;
-    *(longlong *)&pAVar2->field_0x20 = lVar6;
+    *(longlong *)&pAVar2->field_0x20 = lVar5;
 LAB_142c0231c:
     *(Type **)&pAVar2->field_0x18 = this_02;
     *(undefined2 *)&pAVar2->field_0x2 = in_stack_00000030;
-    *(short *)&pAVar2->field_0x4 = (short)param_3;
+    *(short *)&pAVar2->field_0x4 = (short)srcType;
   }
-  *(undefined4 *)param_1 = 0;
+  *(undefined4 *)dstType = 0;
 LAB_142c02334:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dstType;
 }
 
 
@@ -1307,17 +1305,17 @@ Dummy * __thiscall
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
 ::findOrInsertKey(hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
                   *this,hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-                        *param_1,Program **param_2)
+                        *key,Program **def)
 
 {
-  hkMemoryAllocator *phVar1;
-  Dummy *pDVar2;
+  hkMemoryAllocator *alloc;
+  Dummy *pDVar1;
   
-  phVar1 = hkMemHeapAllocator();
-  pDVar2 = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
+  alloc = hkMemHeapAllocator();
+  pDVar1 = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
            ::findOrInsertKey((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-                              *)this,phVar1,param_1,param_2);
-  return pDVar2;
+                              *)this,alloc,key,def);
+  return pDVar1;
 }
 
 
@@ -1326,15 +1324,15 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
 void __thiscall
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
 ::reserve(hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-          *this,int param_1)
+          *this,int numElements)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
   ::reserve((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-             *)this,phVar1,param_1);
+             *)this,alloc,numElements);
   return;
 }
 
@@ -1345,7 +1343,7 @@ Program ** __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::getWithDefault(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
                  *this,hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-                       *param_1,Program **param_2)
+                       *key,Program **def)
 
 {
   Type *pTVar1;
@@ -1358,8 +1356,8 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   uint uVar8;
   
   if (0 < this->m_hashMod) {
-    pTVar1 = param_1->m_0;
-    pTVar2 = param_1->m_1;
+    pTVar1 = key->m_0;
+    pTVar2 = key->m_1;
     iVar5 = (int)((ulonglong)pTVar1 >> 0x20);
     uVar7 = iVar5 * -0x61c8864f;
     uVar8 = (int)pTVar1 * -0x61c8864f;
@@ -1387,7 +1385,7 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
       uVar7 = uVar7 + 1;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -1525,7 +1523,7 @@ void __thiscall hkTypeVm::Compiler::~Compiler(Compiler *this)
 void __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::remove(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-         *this,Dummy *param_1)
+         *this,Dummy *it)
 
 {
   Pair *pPVar1;
@@ -1542,10 +1540,10 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   
   this->m_numElems = this->m_numElems + -1;
   pPVar1 = this->m_elem;
-  pPVar1[(ulonglong)param_1 & 0xffffffff].key.m_0 = (Type *)0xffffffffffffffff;
-  pPVar1[(ulonglong)param_1 & 0xffffffff].key.m_1 = (Type *)0xffffffffffffffff;
+  pPVar1[(ulonglong)it & 0xffffffff].key.m_0 = (Type *)0xffffffffffffffff;
+  pPVar1[(ulonglong)it & 0xffffffff].key.m_1 = (Type *)0xffffffffffffffff;
   uVar4 = this->m_hashMod;
-  uVar6 = (uint)param_1;
+  uVar6 = (uint)it;
   uVar8 = uVar6;
   do {
     do {
@@ -1576,16 +1574,16 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
              iVar5 * -0x4f000000;
     uVar11 = (uVar10 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar10 ^ uVar11;
     uVar9 = ((uVar11 >> 2) + 0x9e3779b9 + uVar9 * 0x40 + uVar11 ^ uVar9) & uVar4;
-    uVar10 = (uint)param_1;
+    uVar10 = (uint)it;
     if ((((uVar6 < uVar8) || (uVar9 <= uVar10)) &&
         ((uVar10 <= uVar6 || ((uVar9 <= uVar10 && (uVar6 < uVar9)))))) &&
        ((uVar9 <= uVar10 || (uVar8 <= uVar9)))) {
-      hkMemUtil::memCpy(pPVar1 + ((ulonglong)param_1 & 0xffffffff),pPVar1 + (longlong)pDVar7,0x18);
+      hkMemUtil::memCpy(pPVar1 + ((ulonglong)it & 0xffffffff),pPVar1 + (longlong)pDVar7,0x18);
       pPVar1 = this->m_elem;
       pPVar1[(longlong)pDVar7].key.m_0 = (Type *)0xffffffffffffffff;
       pPVar1[(longlong)pDVar7].key.m_1 = (Type *)0xffffffffffffffff;
       uVar4 = this->m_hashMod;
-      param_1 = pDVar7;
+      it = pDVar7;
     }
   }
   return;
@@ -1594,20 +1592,20 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 
 // 142C007B0  addPass  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompiler.cpp:314)
 
-void __thiscall hkTypeVm::Compiler::addPass(Compiler *this,Pass *param_1)
+void __thiscall hkTypeVm::Compiler::addPass(Compiler *this,Pass *pass)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_pass).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_pass).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_pass,8);
-    uVar3 = *(uint *)&(this->m_pass).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_pass).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_pass).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_pass,8);
+    uVar2 = *(uint *)&(this->m_pass).field_0x8;
   }
-  *(Pass **)(*(longlong *)&this->m_pass + (longlong)(int)uVar3 * 8) = param_1;
+  *(Pass **)(*(longlong *)&this->m_pass + (longlong)(int)uVar2 * 8) = pass;
   puVar1 = &(this->m_pass).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   return;
@@ -1619,7 +1617,7 @@ void __thiscall hkTypeVm::Compiler::addPass(Compiler *this,Pass *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkViewPtr<hkTypeVm::Program> __thiscall
-hkTypeVm::Compiler::compile(Compiler *this,QualifiedType<hkReflect::Type> param_1)
+hkTypeVm::Compiler::compile(Compiler *this,QualifiedType<hkReflect::Type> type)
 
 {
   uint uVar1;
@@ -1650,8 +1648,8 @@ hkTypeVm::Compiler::compile(Compiler *this,QualifiedType<hkReflect::Type> param_
             ::getWithDefault((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
                               *)&this->m_programs,&local_58,(Program **)&local_res8);
   if (*ppPVar4 != (Program *)0x0) {
-    (param_1.m_type)->m_optional = (ulong64)*ppPVar4;
-    return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+    (type.m_type)->m_optional = (ulong64)*ppPVar4;
+    return (hkViewPtr<hkTypeVm::Program>)(Program *)type.m_type;
   }
   phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar5 == (hkMemoryRouter *)0x0) {
@@ -1694,9 +1692,9 @@ hkTypeVm::Compiler::compile(Compiler *this,QualifiedType<hkReflect::Type> param_
                   *)&this->m_programs,
                  (hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
                   *)&local_res8);
-        (param_1.m_type)->m_optional = 0;
+        (type.m_type)->m_optional = 0;
         if (pTVar13 == (Type *)0x0) {
-          return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+          return (hkViewPtr<hkTypeVm::Program>)(Program *)type.m_type;
         }
         phVar7 = hkMemHeapAllocator();
         uVar11 = *(uint *)((longlong)&pTVar13->m_parent + 4);
@@ -1711,7 +1709,7 @@ hkTypeVm::Compiler::compile(Compiler *this,QualifiedType<hkReflect::Type> param_
           phVar5 = hkMemoryRouter::s_fallbackRouter;
         }
         (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,pTVar13,0x10);
-        return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+        return (hkViewPtr<hkTypeVm::Program>)(Program *)type.m_type;
       }
       uVar11 = (int)pTVar12 + 1;
       pTVar12 = (Type *)(ulonglong)uVar11;
@@ -1733,8 +1731,8 @@ hkTypeVm::Compiler::compile(Compiler *this,QualifiedType<hkReflect::Type> param_
     }
     *(uint *)&(this->m_temporaryKeys).field_0x8 = uVar11 + 1;
   }
-  (param_1.m_type)->m_optional = (ulong64)pTVar13;
-  return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+  (type.m_type)->m_optional = (ulong64)pTVar13;
+  return (hkViewPtr<hkTypeVm::Program>)(Program *)type.m_type;
 }
 
 
@@ -1777,8 +1775,8 @@ UnaryVisitorBase<`anonymous_namespace'::CompilerVisitor,hkReflect::Detail::Visit
 
 hkViewPtr<hkTypeVm::Program> __thiscall
 hkTypeVm::Compiler::compile
-          (Compiler *this,QualifiedType<hkReflect::Type> param_1,
-          QualifiedType<hkReflect::Type> param_2)
+          (Compiler *this,QualifiedType<hkReflect::Type> srcType,
+          QualifiedType<hkReflect::Type> dstType)
 
 {
   longlong *plVar1;
@@ -1806,17 +1804,17 @@ hkTypeVm::Compiler::compile
   
   pTVar13 = (Type *)0x0;
   local_res8 = (Type *)0x0;
-  local_80.m_0 = param_2.m_type;
+  local_80.m_0 = dstType.m_type;
   local_80.m_1 = in_R9;
   ppPVar3 = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
             ::getWithDefault((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
                               *)&this->m_programs,&local_80,(Program **)&local_res8);
   if (*ppPVar3 != (Program *)0x0) {
     if ((byte)::s_debugLog._padding_ < 5) {
-      (param_1.m_type)->m_optional = (ulong64)*ppPVar3;
-      return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+      (srcType.m_type)->m_optional = (ulong64)*ppPVar3;
+      return (hkViewPtr<hkTypeVm::Program>)(Program *)srcType.m_type;
     }
-    local_res18 = param_2.m_type;
+    local_res18 = dstType.m_type;
     local_res20 = this;
     hkLog::Message::Message((Message *)local_70,(Origin *)&::s_debugLog,Debug);
     pMVar4 = hkLog::Message::setText
@@ -1844,7 +1842,7 @@ hkTypeVm::Compiler::compile
     *(undefined4 *)((longlong)&pTVar6->m_parent + 4) = 0x80000000;
     pTVar11 = pTVar6;
   }
-  hVar2 = hkReflect::Type::getTypeFlags(param_2.m_type);
+  hVar2 = hkReflect::Type::getTypeFlags(dstType.m_type);
   if ((*(uint *)CONCAT44(extraout_var,hVar2.m_storage) >> 0xc & 1) == 0) {
     hVar2 = hkReflect::Type::getTypeFlags(in_R9);
     local_res8 = (Type *)((ulonglong)local_res8 & 0xffffffffffffff00);
@@ -1859,7 +1857,7 @@ LAB_142c00c0e:
             *)&this->m_programs,phVar7,&local_80,(Program **)&local_res18);
   local_70._0_8_ = this;
   local_70._8_8_ = pTVar11;
-  local_60.m_stringAndFlag = (char *)param_2.m_type;
+  local_60.m_stringAndFlag = (char *)dstType.m_type;
   if (this->excludeNonSerializableFields != false) {
     hkReflect::Type::getTypeFlags(in_R9);
   }
@@ -1874,7 +1872,7 @@ LAB_142c00c0e:
               *)&this->m_programs,
              (hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
               *)&local_res8);
-    (param_1.m_type)->m_optional = 0;
+    (srcType.m_type)->m_optional = 0;
     if (pTVar11 != (Type *)0x0) {
       phVar7 = hkMemHeapAllocator();
       uVar12 = *(uint *)((longlong)&pTVar11->m_parent + 4);
@@ -1894,11 +1892,11 @@ LAB_142c00f00:
   }
   else {
     pTVar6 = pTVar13;
-    local_res20 = (Compiler *)param_2.m_type;
+    local_res20 = (Compiler *)dstType.m_type;
     if (0 < *(int *)&(this->m_pass).field_0x8) {
       do {
         plVar1 = *(longlong **)((longlong)&pTVar6->m_optional + *(longlong *)&this->m_pass);
-        piVar9 = (int *)(**(code **)(*plVar1 + 8))(plVar1,&local_res18,pTVar11,param_2.m_type);
+        piVar9 = (int *)(**(code **)(*plVar1 + 8))(plVar1,&local_res18,pTVar11,dstType.m_type);
         if (*piVar9 < 0) {
           hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
           ::remove((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
@@ -1922,9 +1920,9 @@ LAB_142c00f00:
                     /* WARNING: Subroutine does not return */
             hkLog::AutoMessage::~AutoMessage((AutoMessage *)local_70);
           }
-          (param_1.m_type)->m_optional = 0;
+          (srcType.m_type)->m_optional = 0;
           if (pTVar11 == (Type *)0x0) {
-            return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+            return (hkViewPtr<hkTypeVm::Program>)(Program *)srcType.m_type;
           }
           phVar7 = hkMemHeapAllocator();
           uVar12 = *(uint *)((longlong)&pTVar11->m_parent + 4);
@@ -1972,9 +1970,9 @@ LAB_142c00f00:
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)local_70);
     }
-    (param_1.m_type)->m_optional = (ulong64)pTVar11;
+    (srcType.m_type)->m_optional = (ulong64)pTVar11;
   }
-  return (hkViewPtr<hkTypeVm::Program>)(Program *)param_1.m_type;
+  return (hkViewPtr<hkTypeVm::Program>)(Program *)srcType.m_type;
 }
 
 
@@ -1984,20 +1982,20 @@ hkResult __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::remove(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
          *this,hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-               *param_1)
+               *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    *(undefined4 *)&param_1->m_0 = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    *(undefined4 *)&key->m_0 = 0;
+    return (hkResult)(int)key;
   }
-  *(undefined4 *)&param_1->m_0 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&key->m_0 = 0x80040200;
+  return (hkResult)(int)key;
 }
 
 
@@ -2006,33 +2004,33 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
 void __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::reserve(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-          *this,hkMemoryAllocator *param_1,int param_2)
+          *this,hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
 
 // 142C00840  asDefaultInstruction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompiler.cpp:399)
 
-DefaultInstruction * __cdecl hkTypeVm::Program::asDefaultInstruction(InstructionBase *param_1)
+DefaultInstruction * __cdecl hkTypeVm::Program::asDefaultInstruction(InstructionBase *instr)
 
 {
   byte bVar1;
   
-  bVar1 = (param_1->m_instrType).m_storage;
+  bVar1 = (instr->m_instrType).m_storage;
   if ((bVar1 != 0) && ((bVar1 < 8 || ((8 < bVar1 && (bVar1 < 0xc)))))) {
-    return (DefaultInstruction *)param_1;
+    return (DefaultInstruction *)instr;
   }
   return (DefaultInstruction *)0x0;
 }
@@ -2043,7 +2041,7 @@ DefaultInstruction * __cdecl hkTypeVm::Program::asDefaultInstruction(Instruction
 hkResult __thiscall
 hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
 ::resizeTable(hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-              *this,hkMemoryAllocator *param_1,int param_2)
+              *this,hkMemoryAllocator *alloc,int newcap)
 
 {
   Pair *pPVar1;
@@ -2054,25 +2052,25 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
   int iVar6;
   Pair *pPVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
-  int iVar9;
+  int iVar8;
   uint local_res8 [2];
   hkMemoryAllocator *local_res10;
   Pair *local_res18;
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   local_res20 = this->m_numElems;
   pPVar1 = this->m_elem;
   iVar2 = 8;
   if (8 < in_R9D) {
     iVar2 = in_R9D;
   }
-  iVar9 = this->m_hashMod + 1;
-  local_res10 = param_1;
+  iVar8 = this->m_hashMod + 1;
+  local_res10 = alloc;
   local_res18 = pPVar1;
-  pPVar3 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar2 * 0x18);
+  pPVar3 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar2 * 0x18);
   if (pPVar3 != (Pair *)0x0) {
     this->m_elem = pPVar3;
     lVar5 = (longlong)iVar2;
@@ -2088,45 +2086,45 @@ hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void
     }
     iVar6 = 0;
     this->m_numElems = 0;
-    lVar5 = (longlong)iVar9;
+    lVar5 = (longlong)iVar8;
     this->m_hashMod = iVar2 + -1;
     pPVar3 = pPVar1;
     pPVar7 = pPVar1;
-    if (0 < iVar9) {
+    if (0 < iVar8) {
       do {
         if (((pPVar3->key).m_0 != (Type *)0xffffffffffffffff) ||
            ((pPVar3->key).m_1 != (Type *)0xffffffffffffffff)) {
-          iVar2 = _findEmptyPositionInternal(this,phVar8,&pPVar1[iVar6].key,local_res8);
+          iVar2 = _findEmptyPositionInternal(this,alloc_00,&pPVar1[iVar6].key,local_res8);
           hkMemUtil::memCpy(this->m_elem + iVar2,pPVar1 + iVar6,0x18);
         }
         iVar6 = iVar6 + 1;
         lVar5 = lVar5 + -1;
         pPVar3 = pPVar3 + 1;
         pPVar7 = local_res18;
-        param_1 = local_res10;
+        alloc = local_res10;
       } while (lVar5 != 0);
     }
     if (-1 < local_res20) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar7,iVar9 * 0x18);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar7,iVar8 * 0x18);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 
 // 142C00820  asDefaultInstruction  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompiler.cpp:421)
 
-DefaultInstruction * __cdecl hkTypeVm::Program::asDefaultInstruction(InstructionBase *param_1)
+DefaultInstruction * __cdecl hkTypeVm::Program::asDefaultInstruction(InstructionBase *instr)
 
 {
   byte bVar1;
   
-  bVar1 = (param_1->m_instrType).m_storage;
+  bVar1 = (instr->m_instrType).m_storage;
   if ((bVar1 != 0) && (bVar1 < 8)) {
-    return (DefaultInstruction *)param_1;
+    return (DefaultInstruction *)instr;
   }
   return (DefaultInstruction *)0x0;
 }
@@ -2136,9 +2134,8 @@ DefaultInstruction * __cdecl hkTypeVm::Program::asDefaultInstruction(Instruction
 
 void __thiscall
 hkTypeVm::Program::insertAfter
-          (Program *this,IteratorImpl<hkTypeVm::Program> *param_1,
-          IteratorImpl<hkTypeVm::Program_const_> *param_2,
-          IteratorImpl<hkTypeVm::Program_const_> *param_3)
+          (Program *this,IteratorImpl<hkTypeVm::Program> *it,
+          IteratorImpl<hkTypeVm::Program_const_> *b,IteratorImpl<hkTypeVm::Program_const_> *e)
 
 {
   uint uVar1;
@@ -2149,60 +2146,60 @@ hkTypeVm::Program::insertAfter
   undefined8 uVar6;
   undefined8 uVar7;
   uint uVar8;
-  hkMemoryAllocator *phVar9;
-  undefined8 *puVar10;
-  int iVar11;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar9;
+  int iVar10;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
-  int iVar14;
-  longlong lVar15;
-  uint uVar16;
+  int iVar13;
+  longlong lVar14;
+  uint numElem;
   
-  iVar3 = param_2->m_idx;
-  iVar14 = param_3->m_idx - iVar3;
-  iVar11 = param_1->m_idx + 1;
-  lVar13 = *(longlong *)&param_2->m_prog->m_code;
-  phVar9 = hkMemHeapAllocator();
+  iVar3 = b->m_idx;
+  iVar13 = e->m_idx - iVar3;
+  iVar10 = it->m_idx + 1;
+  lVar12 = *(longlong *)&b->m_prog->m_code;
+  mem = hkMemHeapAllocator();
   iVar4 = *(int *)&(this->m_code).field_0x8;
   uVar8 = *(uint *)&(this->m_code).field_0xc & 0x3fffffff;
-  uVar1 = iVar4 + iVar14;
+  uVar1 = iVar4 + iVar13;
   if ((int)uVar8 < (int)uVar1) {
     uVar8 = uVar8 * 2;
     if (0x3ffffffe < uVar8) {
       uVar8 = 0x3ffffffe;
     }
-    uVar16 = uVar1;
+    numElem = uVar1;
     if ((int)uVar1 < (int)uVar8) {
-      uVar16 = uVar8;
+      numElem = uVar8;
     }
-    hkArrayUtil::_reserve(phVar9,this,uVar16,0x30);
+    hkArrayUtil::_reserve(mem,this,numElem,0x30);
   }
-  lVar15 = (longlong)iVar14;
-  lVar12 = (longlong)iVar11 * 0x30;
-  hkMemUtil::memMove((void *)((lVar15 + iVar11) * 0x30 + *(longlong *)&this->m_code),
-                     (void *)(*(longlong *)&this->m_code + lVar12),(longlong)(iVar4 - iVar11) * 0x30
+  lVar14 = (longlong)iVar13;
+  lVar11 = (longlong)iVar10 * 0x30;
+  hkMemUtil::memMove((void *)((lVar14 + iVar10) * 0x30 + *(longlong *)&this->m_code),
+                     (void *)(*(longlong *)&this->m_code + lVar11),(longlong)(iVar4 - iVar10) * 0x30
                     );
-  puVar10 = (undefined8 *)(*(longlong *)&this->m_code + lVar12);
-  if (0 < lVar15) {
-    lVar13 = ((longlong)iVar3 * 0x30 + lVar13) - (longlong)puVar10;
+  puVar9 = (undefined8 *)(*(longlong *)&this->m_code + lVar11);
+  if (0 < lVar14) {
+    lVar12 = ((longlong)iVar3 * 0x30 + lVar12) - (longlong)puVar9;
     do {
-      if (puVar10 != (undefined8 *)0x0) {
-        puVar2 = (undefined8 *)(lVar13 + (longlong)puVar10);
+      if (puVar9 != (undefined8 *)0x0) {
+        puVar2 = (undefined8 *)(lVar12 + (longlong)puVar9);
         uVar5 = puVar2[1];
         uVar6 = puVar2[2];
         uVar7 = puVar2[3];
-        *puVar10 = *puVar2;
-        puVar10[1] = uVar5;
-        puVar10[2] = uVar6;
-        puVar10[3] = uVar7;
-        puVar2 = (undefined8 *)(lVar13 + 0x20 + (longlong)puVar10);
+        *puVar9 = *puVar2;
+        puVar9[1] = uVar5;
+        puVar9[2] = uVar6;
+        puVar9[3] = uVar7;
+        puVar2 = (undefined8 *)(lVar12 + 0x20 + (longlong)puVar9);
         uVar5 = puVar2[1];
-        puVar10[4] = *puVar2;
-        puVar10[5] = uVar5;
+        puVar9[4] = *puVar2;
+        puVar9[5] = uVar5;
       }
-      puVar10 = puVar10 + 6;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      puVar9 = puVar9 + 6;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
   }
   *(uint *)&(this->m_code).field_0x8 = uVar1;
   return;
@@ -2211,8 +2208,7 @@ hkTypeVm::Program::insertAfter
 
 // 142C01DE0  remove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typevm/hktypevmcompiler.cpp:445)
 
-void __thiscall
-hkTypeVm::Program::remove(Program *this,IteratorImpl<hkTypeVm::Program_const_> *param_1)
+void __thiscall hkTypeVm::Program::remove(Program *this,IteratorImpl<hkTypeVm::Program_const_> *it)
 
 {
   undefined1 *puVar1;
@@ -2221,7 +2217,7 @@ hkTypeVm::Program::remove(Program *this,IteratorImpl<hkTypeVm::Program_const_> *
   int iVar4;
   longlong lVar5;
   
-  iVar2 = param_1->m_idx;
+  iVar2 = it->m_idx;
   iVar4 = 0;
   puVar1 = &(this->m_code).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + -1;
@@ -2242,8 +2238,8 @@ hkTypeVm::Program::remove(Program *this,IteratorImpl<hkTypeVm::Program_const_> *
 
 void __thiscall
 hkTypeVm::Program::remove
-          (Program *this,IteratorImpl<hkTypeVm::Program_const_> *param_1,
-          IteratorImpl<hkTypeVm::Program_const_> *param_2)
+          (Program *this,IteratorImpl<hkTypeVm::Program_const_> *b,
+          IteratorImpl<hkTypeVm::Program_const_> *e)
 
 {
   undefined1 *puVar1;
@@ -2254,8 +2250,8 @@ hkTypeVm::Program::remove
   longlong lVar6;
   int iVar7;
   
-  iVar2 = param_1->m_idx;
-  iVar7 = param_2->m_idx - iVar2;
+  iVar2 = b->m_idx;
+  iVar7 = e->m_idx - iVar2;
   if (iVar7 != 0) {
     puVar1 = &(this->m_code).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 - iVar7;
@@ -2284,24 +2280,24 @@ void __thiscall hkTypeVm::Compiler::clearTemporaryTypes(Compiler *this)
 
 {
   undefined8 *puVar1;
-  Dummy *pDVar2;
+  Dummy *it;
   hkMemoryAllocator *this_00;
-  hkMemoryRouter *phVar3;
-  hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> *phVar4;
-  hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> *phVar5;
+  hkMemoryRouter *phVar2;
+  hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> *phVar3;
+  hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> *key;
   
-  phVar5 = *(hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>
-             **)&this->m_temporaryKeys;
-  phVar4 = phVar5 + *(int *)&(this->m_temporaryKeys).field_0x8;
-  if (phVar5 == phVar4) {
+  key = *(hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void> **)
+         &this->m_temporaryKeys;
+  phVar3 = key + *(int *)&(this->m_temporaryKeys).field_0x8;
+  if (key == phVar3) {
     *(undefined4 *)&(this->m_temporaryKeys).field_0x8 = 0;
     return;
   }
   do {
-    pDVar2 = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-             ::findKey((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-                        *)&this->m_programs,phVar5);
-    puVar1 = *(undefined8 **)(*(longlong *)&this->m_programs + 0x10 + (longlong)(int)pDVar2 * 0x18);
+    it = hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
+         ::findKey((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
+                    *)&this->m_programs,key);
+    puVar1 = *(undefined8 **)(*(longlong *)&this->m_programs + 0x10 + (longlong)(int)it * 0x18);
     if (puVar1 != (undefined8 *)0x0) {
       this_00 = hkMemHeapAllocator();
       *(undefined4 *)(puVar1 + 1) = 0;
@@ -2311,17 +2307,17 @@ void __thiscall hkTypeVm::Compiler::clearTemporaryTypes(Compiler *this)
       }
       *puVar1 = 0;
       *(undefined4 *)((longlong)puVar1 + 0xc) = 0x80000000;
-      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar3 == (hkMemoryRouter *)0x0) {
-        phVar3 = hkMemoryRouter::s_fallbackRouter;
+      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar2 == (hkMemoryRouter *)0x0) {
+        phVar2 = hkMemoryRouter::s_fallbackRouter;
       }
-      (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,puVar1,0x10);
+      (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,puVar1,0x10);
     }
     hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
     ::remove((hkMapBase<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>_>
-              *)&this->m_programs,pDVar2);
-    phVar5 = phVar5 + 1;
-  } while (phVar5 != phVar4);
+              *)&this->m_programs,it);
+    key = key + 1;
+  } while (key != phVar3);
   *(undefined4 *)&(this->m_temporaryKeys).field_0x8 = 0;
   return;
 }
@@ -2333,7 +2329,7 @@ void __thiscall
 hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
 ::swap(hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
        *this,hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>,hkTypeVm::Program_*,hkMapOperations<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,void,void,void>_>,hkContainerHeapAllocator>
-             *param_1)
+             *other)
 
 {
   undefined4 uVar1;
@@ -2343,12 +2339,12 @@ hkMap<hkTuple<hkReflect::Type_const_*,hkReflect::Type_const_*,void,void,void,voi
   uVar3 = *(undefined8 *)this;
   uVar1 = *(undefined4 *)&this->field_0x8;
   uVar2 = *(undefined4 *)&this->field_0xc;
-  *(undefined8 *)this = *(undefined8 *)param_1;
-  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&param_1->field_0x8;
-  *(undefined4 *)&this->field_0xc = *(undefined4 *)&param_1->field_0xc;
-  *(undefined8 *)param_1 = uVar3;
-  *(undefined4 *)&param_1->field_0x8 = uVar1;
-  *(undefined4 *)&param_1->field_0xc = uVar2;
+  *(undefined8 *)this = *(undefined8 *)other;
+  *(undefined4 *)&this->field_0x8 = *(undefined4 *)&other->field_0x8;
+  *(undefined4 *)&this->field_0xc = *(undefined4 *)&other->field_0xc;
+  *(undefined8 *)other = uVar3;
+  *(undefined4 *)&other->field_0x8 = uVar1;
+  *(undefined4 *)&other->field_0xc = uVar2;
   return;
 }
 

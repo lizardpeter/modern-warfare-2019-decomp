@@ -16,26 +16,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140336CA0  operator[]  (<external>/workspace/iw8/shared/codware/core/core_vec_types.h:92)
 
-float * __thiscall vec4_t::operator[](vec4_t *this,int param_1)
+float * __thiscall vec4_t::operator[](vec4_t *this,int idx)
 
 {
-  if (3 < (uint)param_1) {
+  if (3 < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x5d,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (float *)(this + (longlong)param_1 * 4);
+  return (float *)(this + (longlong)idx * 4);
 }
 
 
 // 14033FCB0  IS_NAN  (<external>/workspace/iw8/shared/codware/core/core_vector.h:163)
 
-bool __cdecl IS_NAN(float param_1)
+bool __cdecl IS_NAN(float x)
 
 {
-  return ((uint)param_1 & 0x7f800000) == 0x7f800000;
+  return ((uint)x & 0x7f800000) == 0x7f800000;
 }
 
 
@@ -95,12 +95,12 @@ void __cdecl _dynamic_initializer_for__HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER__
 
 float __thiscall
 FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA
-          (FlightDynamicsNACALiftDragAOACurve *this,float param_1)
+          (FlightDynamicsNACALiftDragAOACurve *this,float angleOfAttack)
 
 {
   float fVar1;
   
-  fVar1 = param_1 * this->m_AoAadjustment;
+  fVar1 = angleOfAttack * this->m_AoAadjustment;
   return (fVar1 / (fVar1 * fVar1 * fVar1 * fVar1 + fVar1 * fVar1 + this->m_LiftBaseCurve)) *
          this->m_LiftSlopeCurve * this->m_MaxCL;
 }
@@ -122,12 +122,12 @@ void __cdecl _dynamic_initializer_for__HFD_TRACE_MIN_RPM__(void)
 
 float __thiscall
 FlightDynamicsNACALiftDragAOACurve::GetDragAtAOA
-          (FlightDynamicsNACALiftDragAOACurve *this,float param_1)
+          (FlightDynamicsNACALiftDragAOACurve *this,float angleOfAttack)
 
 {
   float fVar1;
   
-  fVar1 = param_1 * this->m_CDslope;
+  fVar1 = angleOfAttack * this->m_CDslope;
   return fVar1 * fVar1 * fVar1 * fVar1 + this->m_CDbase;
 }
 
@@ -148,7 +148,7 @@ void __thiscall HelicopterDynamics::SelectStickMode(HelicopterDynamics *this)
 
 void __cdecl
 CalculateDragAtDirection
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5)
+          (vec3_t *inputVector,vec3_t *directionOfDrag,float dragCoeff,float dT,vec3_t *outVector)
 
 {
   float fVar1;
@@ -158,10 +158,11 @@ CalculateDragAtDirection
   float fVar5;
   float fVar6;
   
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[2];
-  fVar3 = param_2->v[0] * param_1->v[0] + fVar1 * param_1->v[1] + fVar2 * param_1->v[2];
-  fVar4 = fVar3 * param_3 * param_4;
+  fVar1 = directionOfDrag->v[1];
+  fVar2 = directionOfDrag->v[2];
+  fVar3 = directionOfDrag->v[0] * inputVector->v[0] + fVar1 * inputVector->v[1] +
+          fVar2 * inputVector->v[2];
+  fVar4 = fVar3 * dragCoeff * dT;
   fVar5 = ABS(fVar3);
   if (ABS(fVar4) <= fVar5) {
     fVar4 = fVar3 - fVar4;
@@ -173,11 +174,11 @@ CalculateDragAtDirection
   if (0.0 < fVar3) {
     fVar6 = ABS(fVar4) - fVar5;
   }
-  fVar3 = param_1->v[1];
-  fVar4 = param_1->v[2];
-  param_5->v[0] = param_2->v[0] * fVar6 + param_1->v[0];
-  param_5->v[1] = fVar1 * fVar6 + fVar3;
-  param_5->v[2] = fVar2 * fVar6 + fVar4;
+  fVar3 = inputVector->v[1];
+  fVar4 = inputVector->v[2];
+  outVector->v[0] = directionOfDrag->v[0] * fVar6 + inputVector->v[0];
+  outVector->v[1] = fVar1 * fVar6 + fVar3;
+  outVector->v[2] = fVar2 * fVar6 + fVar4;
   return;
 }
 
@@ -188,10 +189,10 @@ CalculateDragAtDirection
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 FlightDynamicCameraData * __thiscall
-FlightDynamicsManager::GetCameraCurrentData(FlightDynamicsManager *this,LocalClientNum_t param_1)
+FlightDynamicsManager::GetCameraCurrentData(FlightDynamicsManager *this,LocalClientNum_t clientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics.h",
                        0x226,ASSERT_TYPE_ASSERT,
@@ -200,7 +201,7 @@ FlightDynamicsManager::GetCameraCurrentData(FlightDynamicsManager *this,LocalCli
                        "static_cast<int>( clientNum ) doesn\'t index MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return this->m_fdCameraData + (int)param_1;
+  return this->m_fdCameraData + (int)clientNum;
 }
 
 
@@ -211,18 +212,18 @@ FlightDynamicsManager::GetCameraCurrentData(FlightDynamicsManager *this,LocalCli
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::SimulateRotorSpeed(HelicopterDynamics *this,float param_1,float param_2)
+HelicopterDynamics::SimulateRotorSpeed(HelicopterDynamics *this,float targetRPM,float dT)
 
 {
-  if ((this->m_MainRotor).m_RotorRPM < param_1) {
+  if ((this->m_MainRotor).m_RotorRPM < targetRPM) {
     (this->m_MainRotor).m_RotorRPM =
-         (1.0 - param_2 * HFD_SIMULATE_ROTOR_RPM_SPOOL_UP) * (this->m_MainRotor).m_RotorRPM +
-         param_2 * HFD_SIMULATE_ROTOR_RPM_SPOOL_UP * param_1;
+         (1.0 - dT * HFD_SIMULATE_ROTOR_RPM_SPOOL_UP) * (this->m_MainRotor).m_RotorRPM +
+         dT * HFD_SIMULATE_ROTOR_RPM_SPOOL_UP * targetRPM;
     return;
   }
   (this->m_MainRotor).m_RotorRPM =
-       (1.0 - param_2 * HFD_SIMULATE_ROTOR_RPM_SPOOL_DOWN) * (this->m_MainRotor).m_RotorRPM +
-       param_2 * HFD_SIMULATE_ROTOR_RPM_SPOOL_DOWN * param_1;
+       (1.0 - dT * HFD_SIMULATE_ROTOR_RPM_SPOOL_DOWN) * (this->m_MainRotor).m_RotorRPM +
+       dT * HFD_SIMULATE_ROTOR_RPM_SPOOL_DOWN * targetRPM;
   return;
 }
 
@@ -247,30 +248,31 @@ float __thiscall HelicopterDynamics::GetMaxGovernorSpeed(HelicopterDynamics *thi
 
 void __thiscall
 HelicopterDynamics::GetSoundValuesFD
-          (HelicopterDynamics *this,int param_1,int param_2,float *param_3,float *param_4,
-          float *param_5,float *param_6,float *param_7,bool *param_8,bool *param_9,vec3_t *param_10)
+          (HelicopterDynamics *this,int clientNum,int time,float *outThrottle,float *outBrake,
+          float *outRpmNormal,float *outGear,float *outMph,bool *outTurbineStart,
+          bool *outTurbineStop,vec3_t *outPosition)
 
 {
   float fVar1;
-  float fVar2;
+  float max;
   
-  fVar2 = 1.0;
+  max = 1.0;
   fVar1 = I_fclamp((this->m_MainRotor).m_RotorRPM / HFD_GOVERNOR_MAX_SPEED,0.0,1.0);
-  *param_5 = fVar1;
-  fVar1 = I_fclamp(this->m_TurbineTorque / HFD_TURBINE_MAX_TORQUE,0.0,fVar2);
-  *param_3 = fVar1;
+  *outRpmNormal = fVar1;
+  fVar1 = I_fclamp(this->m_TurbineTorque / HFD_TURBINE_MAX_TORQUE,0.0,max);
+  *outThrottle = fVar1;
   fVar1 = I_fclamp((this->m_MainRotor).m_AverageBladeTurbulence +
-                   (this->m_MainRotor).m_AveragePitchChange,-1.0,fVar2);
-  *param_6 = fVar1;
-  *param_4 = *(float *)((longlong)&this->_padding_ + 4) * 2e-05;
+                   (this->m_MainRotor).m_AveragePitchChange,-1.0,max);
+  *outGear = fVar1;
+  *outBrake = *(float *)((longlong)&this->_padding_ + 4) * 2e-05;
   fVar1 = I_fclamp((this->m_TailRotor).m_AverageBladeTurbulence +
-                   (this->m_TailRotor).m_AveragePitchChange,-1.0,fVar2);
-  *param_7 = fVar1;
-  *param_8 = this->m_TurbineAudioIgniter;
-  *param_9 = this->m_TurbineAudioShutdown;
-  param_10->v[0] = (this->m_TailRotor).m_Position.v[0];
-  param_10->v[1] = (this->m_TailRotor).m_Position.v[1];
-  param_10->v[2] = (this->m_TailRotor).m_Position.v[2];
+                   (this->m_TailRotor).m_AveragePitchChange,-1.0,max);
+  *outMph = fVar1;
+  *outTurbineStart = this->m_TurbineAudioIgniter;
+  *outTurbineStop = this->m_TurbineAudioShutdown;
+  outPosition->v[0] = (this->m_TailRotor).m_Position.v[0];
+  outPosition->v[1] = (this->m_TailRotor).m_Position.v[1];
+  outPosition->v[2] = (this->m_TailRotor).m_Position.v[2];
   return;
 }
 
@@ -324,7 +326,8 @@ void __thiscall HelicopterDynamics::InitializeVariables(HelicopterDynamics *this
 
 void __thiscall
 HelicopterDynamics::TranslateUserControlInputsToFBW
-          (HelicopterDynamics *this,float *param_1,float *param_2,float *param_3,float *param_4)
+          (HelicopterDynamics *this,float *aileronInput,float *elevatorInput,float *collectiveInput,
+          float *rudderInput)
 
 {
   int iVar1;
@@ -344,46 +347,46 @@ HelicopterDynamics::TranslateUserControlInputsToFBW
   iVar1 = (pdVar2->current).integer;
   if (iVar1 == 0) {
     uVar6 = 0x80000000;
-    *param_1 = -*(float *)((longlong)&this->_padding_ + 4);
-    *param_4 = -*(float *)&this->_padding_;
-    *param_2 = *(float *)&this->_padding_;
-    *param_3 = *(float *)((longlong)&this->_padding_ + 4);
+    *aileronInput = -*(float *)((longlong)&this->_padding_ + 4);
+    *rudderInput = -*(float *)&this->_padding_;
+    *elevatorInput = *(float *)&this->_padding_;
+    *collectiveInput = *(float *)((longlong)&this->_padding_ + 4);
   }
   else {
     if (iVar1 == 1) {
-      *param_1 = *(float *)&this->_padding_;
-      *param_4 = *(float *)((longlong)&this->_padding_ + 4);
-      *param_2 = *(float *)&this->_padding_;
-      *param_3 = -*(float *)&this->_padding_;
+      *aileronInput = *(float *)&this->_padding_;
+      *rudderInput = *(float *)((longlong)&this->_padding_ + 4);
+      *elevatorInput = *(float *)&this->_padding_;
+      *collectiveInput = -*(float *)&this->_padding_;
       bVar3 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
       if (bVar3) {
         if (*(float *)&this->_padding_ <= 0.001) {
-          *(float *)((longlong)&this->_padding_ + 4) = *param_4;
+          *(float *)((longlong)&this->_padding_ + 4) = *rudderInput;
           *(undefined4 *)&this->_padding_ = 0;
         }
         else {
           *(float *)((longlong)&this->_padding_ + 4) =
-               *param_4 - HFD_FBW_FREELOOK_MULTIPLIER * *param_1;
-          *(float *)&this->_padding_ = *param_3;
-          *param_1 = 0.0;
-          *param_3 = 0.0;
+               *rudderInput - HFD_FBW_FREELOOK_MULTIPLIER * *aileronInput;
+          *(float *)&this->_padding_ = *collectiveInput;
+          *aileronInput = 0.0;
+          *collectiveInput = 0.0;
         }
       }
       fVar4 = *(float *)((longlong)&this->_padding_ + 4);
       fVar5 = ABS(fVar4);
-      *param_3 = (1.0 - fVar5) * *param_3 + fVar4 * fVar5;
+      *collectiveInput = (1.0 - fVar5) * *collectiveInput + fVar4 * fVar5;
       return;
     }
     if (iVar1 == 2) {
-      *param_1 = *(float *)&this->_padding_;
-      *param_4 = *(float *)((longlong)&this->_padding_ + 4);
-      *param_2 = *(float *)&this->_padding_;
-      *param_3 = *(float *)&this->_padding_;
+      *aileronInput = *(float *)&this->_padding_;
+      *rudderInput = *(float *)((longlong)&this->_padding_ + 4);
+      *elevatorInput = *(float *)&this->_padding_;
+      *collectiveInput = *(float *)&this->_padding_;
       bVar3 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
       if (!bVar3) {
         return;
       }
-      *(float *)((longlong)&this->_padding_ + 4) = *param_4;
+      *(float *)((longlong)&this->_padding_ + 4) = *rudderInput;
       *(undefined4 *)&this->_padding_ = 0;
       return;
     }
@@ -391,22 +394,22 @@ HelicopterDynamics::TranslateUserControlInputsToFBW
       return;
     }
     uVar6 = 0x80000000;
-    *param_1 = -*(float *)((longlong)&this->_padding_ + 4);
-    *param_4 = -*(float *)&this->_padding_;
-    *param_2 = *(float *)&this->_padding_;
+    *aileronInput = -*(float *)((longlong)&this->_padding_ + 4);
+    *rudderInput = -*(float *)&this->_padding_;
+    *elevatorInput = *(float *)&this->_padding_;
     fVar4 = *(float *)((longlong)&this->_padding_ + 4);
-    *param_3 = fVar4;
+    *collectiveInput = fVar4;
     fVar4 = fVar4 + *(float *)((longlong)&this->_padding_ + 4);
-    *param_3 = fVar4;
+    *collectiveInput = fVar4;
     fVar4 = I_fclamp(fVar4,-1.0,1.0);
-    *param_3 = fVar4;
+    *collectiveInput = fVar4;
   }
   bVar3 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
   if (bVar3) {
-    fVar4 = *param_4;
+    fVar4 = *rudderInput;
     *(uint *)&this->_padding_ = (uint)this->_padding_ ^ uVar6;
     *(float *)((longlong)&this->_padding_ + 4) = fVar4;
-    *(float *)((longlong)&this->_padding_ + 4) = *param_1;
+    *(float *)((longlong)&this->_padding_ + 4) = *aileronInput;
   }
   return;
 }
@@ -434,10 +437,10 @@ void __thiscall HelicopterDynamics::InitializeHelicopterRotors(HelicopterDynamic
   float fVar1;
   dvar_t *pdVar2;
   float fVar3;
-  float fVar4;
+  float pitch;
   
   fVar3 = 0.0393701;
-  fVar4 = 0.0;
+  pitch = 0.0;
   FlightDynamicsRotorSystem::SetupRotor
             (&this->m_MainRotor,5,HFD_MAIN_ROTOR_BLADE_LENGTH * 0.0393701,
              HFD_MAIN_ROTOR_BLADE_WIDTH * 0.0393701,HFD_MAIN_ROTOR_BLADE_WEIGHT,
@@ -448,7 +451,7 @@ void __thiscall HelicopterDynamics::InitializeHelicopterRotors(HelicopterDynamic
   FlightDynamicsRotorSystem::SetupRotor
             (&this->m_TailRotor,2,fVar3 * HFD_TAIL_ROTOR_BLADE_LENGTH,
              fVar3 * HFD_TAIL_ROTOR_BLADE_WIDTH,HFD_TAIL_ROTOR_BLADE_WEIGHT,
-             HFD_BLADE_MAX_DEFLECTION_TAIL,fVar4,fVar4,90.0,(Physics_WorldId)this->_padding_);
+             HFD_BLADE_MAX_DEFLECTION_TAIL,pitch,pitch,90.0,(Physics_WorldId)this->_padding_);
   fVar1 = HFD_CONTROL_INPUT_MULTI;
   (this->m_TailRotor).m_SwasplateCollectiveRate = HFD_CONTROL_INPUT_DAMPER_TAIL_ROTOR;
   (this->m_TailRotor).m_SwasplateCyclicRate = fVar1;
@@ -478,7 +481,7 @@ void __thiscall HelicopterDynamics::StartPlayerControlling(HelicopterDynamics *t
 {
   dvar_t *pdVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
+  LocalClientNum_t clientNum;
   FlightDynamicsManager *this_00;
   FlightDynamicCameraData *_Dst;
   
@@ -508,8 +511,8 @@ void __thiscall HelicopterDynamics::StartPlayerControlling(HelicopterDynamics *t
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                          ,0x2f2,ASSERT_TYPE_ASSERT,"(fdManager)","%s");
     }
-    LVar3 = Physics_GetLocalClientForWorld((Physics_WorldId)this->_padding_);
-    _Dst = FlightDynamicsManager::GetCameraCurrentData(this_00,LVar3);
+    clientNum = Physics_GetLocalClientForWorld((Physics_WorldId)this->_padding_);
+    _Dst = FlightDynamicsManager::GetCameraCurrentData(this_00,clientNum);
     if (_Dst == (FlightDynamicCameraData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
@@ -596,8 +599,8 @@ void __thiscall HelicopterDynamics::VfxData::Reset(VfxData *this)
 
 bool __thiscall
 HelicopterDynamics::Setup
-          (HelicopterDynamics *this,BGVehicles *param_1,Physics_WorldId param_2,uint param_3,
-          int param_4,uint param_5,VehicleDef *param_6)
+          (HelicopterDynamics *this,BGVehicles *vehicleSystem,Physics_WorldId worldId,uint vehicleId
+          ,int entityNumber,uint vehDefIndex,VehicleDef *vehDef)
 
 {
   undefined1 auVar1 [16];
@@ -610,14 +613,15 @@ HelicopterDynamics::Setup
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   float fVar10;
-  float fVar11;
+  float pitch;
   undefined1 auStackY_c8 [32];
   vec4_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
   bVar4 = FlightDynamics::Setup
-                    ((FlightDynamics *)this,param_1,param_2,param_3,param_4,param_5,param_6);
+                    ((FlightDynamics *)this,vehicleSystem,worldId,vehicleId,entityNumber,vehDefIndex
+                     ,vehDef);
   bVar5 = false;
   if (bVar4) {
     *(undefined4 *)&this->_padding_ = 2;
@@ -651,7 +655,7 @@ HelicopterDynamics::Setup
     this->m_HandleFBWtoggle = false;
     this->m_NumberOfRotors = '\0';
     fVar10 = 0.0393701;
-    fVar11 = 0.0;
+    pitch = 0.0;
     FlightDynamicsRotorSystem::SetupRotor
               (&this->m_MainRotor,5,HFD_MAIN_ROTOR_BLADE_LENGTH * 0.0393701,
                HFD_MAIN_ROTOR_BLADE_WIDTH * 0.0393701,HFD_MAIN_ROTOR_BLADE_WEIGHT,
@@ -662,7 +666,7 @@ HelicopterDynamics::Setup
     FlightDynamicsRotorSystem::SetupRotor
               (&this->m_TailRotor,2,fVar10 * HFD_TAIL_ROTOR_BLADE_LENGTH,
                fVar10 * HFD_TAIL_ROTOR_BLADE_WIDTH,HFD_TAIL_ROTOR_BLADE_WEIGHT,
-               HFD_BLADE_MAX_DEFLECTION_TAIL,fVar11,fVar11,90.0,(Physics_WorldId)this->_padding_);
+               HFD_BLADE_MAX_DEFLECTION_TAIL,pitch,pitch,90.0,(Physics_WorldId)this->_padding_);
     fVar7 = HFD_CONTROL_INPUT_MULTI;
     (this->m_TailRotor).m_SwasplateCollectiveRate = HFD_CONTROL_INPUT_DAMPER_TAIL_ROTOR;
     (this->m_TailRotor).m_SwasplateCyclicRate = fVar7;
@@ -748,10 +752,10 @@ HelicopterDynamics::Setup
 
 // 14033FCD0  I_flerp  (<external>/workspace/iw8/shared/codware/core/core_vector.h:815)
 
-float __cdecl I_flerp(float param_1,float param_2,float param_3)
+float __cdecl I_flerp(float a,float b,float w)
 
 {
-  return (1.0 - param_3) * param_1 + param_2 * param_3;
+  return (1.0 - w) * a + b * w;
 }
 
 
@@ -790,18 +794,18 @@ bool __thiscall HelicopterDynamics::IsInAir(HelicopterDynamics *this)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __thiscall
-HelicopterDynamics::SupportsFeature(HelicopterDynamics *this,BgVehiclePhysicsFeature param_1)
+HelicopterDynamics::SupportsFeature(HelicopterDynamics *this,BgVehiclePhysicsFeature feat)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
   pdVar1 = DVARINT_fd_helicopter_fbw_status;
-  if ((param_1 == VPFEAT_HORN) || (param_1 - VPFEAT_CAMERA_FOV_CHANGE < 2)) {
+  if ((feat == VPFEAT_HORN) || (feat - VPFEAT_CAMERA_FOV_CHANGE < 2)) {
     return true;
   }
-  if ((param_1 != VPFEAT_VDX_VEHICLE) && (param_1 != VPFEAT_COLLISION_AUDIO)) {
-    if (param_1 == VPFEAT_NO_SPEED_LIMITER) {
+  if ((feat != VPFEAT_VDX_VEHICLE) && (feat != VPFEAT_COLLISION_AUDIO)) {
+    if (feat == VPFEAT_NO_SPEED_LIMITER) {
       if (DVARINT_fd_helicopter_fbw_status == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -812,7 +816,7 @@ HelicopterDynamics::SupportsFeature(HelicopterDynamics *this,BgVehiclePhysicsFea
       bVar2 = (pdVar1->current).integer == 0;
     }
     else {
-      bVar2 = param_1 == VPFEAT_SCRIPTABLE_FILTERING;
+      bVar2 = feat == VPFEAT_SCRIPTABLE_FILTERING;
     }
     if (!bVar2) {
       return false;
@@ -830,9 +834,9 @@ HelicopterDynamics::SupportsFeature(HelicopterDynamics *this,BgVehiclePhysicsFea
 float __thiscall HelicopterDynamics::GetCameraFovDelta(HelicopterDynamics *this)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t clientNum;
   FlightDynamicsManager *this_00;
-  FlightDynamicCameraData *pFVar2;
+  FlightDynamicCameraData *pFVar1;
   
   this_00 = BG_GetFlightDynamicsManager();
   if (this_00 == (FlightDynamicsManager *)0x0) {
@@ -840,14 +844,14 @@ float __thiscall HelicopterDynamics::GetCameraFovDelta(HelicopterDynamics *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                        ,0x364,ASSERT_TYPE_ASSERT,"(fdManager)","%s");
   }
-  LVar1 = Physics_GetLocalClientForWorld((Physics_WorldId)this->_padding_);
-  pFVar2 = FlightDynamicsManager::GetCameraCurrentData(this_00,LVar1);
-  if (pFVar2 == (FlightDynamicCameraData *)0x0) {
+  clientNum = Physics_GetLocalClientForWorld((Physics_WorldId)this->_padding_);
+  pFVar1 = FlightDynamicsManager::GetCameraCurrentData(this_00,clientNum);
+  if (pFVar1 == (FlightDynamicCameraData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                        ,0x367,ASSERT_TYPE_ASSERT,"(fdLocalCameraData)","%s");
   }
-  return pFVar2->fovDeltaCurrent;
+  return pFVar1->fovDeltaCurrent;
 }
 
 
@@ -855,7 +859,7 @@ float __thiscall HelicopterDynamics::GetCameraFovDelta(HelicopterDynamics *this)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::SetSoundHorn(HelicopterDynamics *this,uint param_1)
+void __thiscall HelicopterDynamics::SetSoundHorn(HelicopterDynamics *this,uint hornHash)
 
 {
   if (1 < (uint)this->_padding_) {
@@ -863,7 +867,7 @@ void __thiscall HelicopterDynamics::SetSoundHorn(HelicopterDynamics *this,uint p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                        ,0x371,ASSERT_TYPE_ASSERT,"(IsServer())","%s");
   }
-  *(uint *)&this->_padding_ = param_1;
+  *(uint *)&this->_padding_ = hornHash;
   return;
 }
 
@@ -884,14 +888,14 @@ uint __thiscall HelicopterDynamics::GetSoundHorn(HelicopterDynamics *this)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::ReactToServerEvent(HelicopterDynamics *this,uint param_1,uint param_2)
+HelicopterDynamics::ReactToServerEvent(HelicopterDynamics *this,uint eventType,uint eventParam)
 
 {
   longlong *plVar1;
   
-  if ((param_1 == 0xa9) && (*(char *)((longlong)&this->_padding_ + 4) == '\0')) {
+  if ((eventType == 0xa9) && (*(char *)((longlong)&this->_padding_ + 4) == '\0')) {
     plVar1 = (longlong *)(**(code **)(*(longlong *)this->_padding_ + 0x180))();
-    (**(code **)(*plVar1 + 0x50))(plVar1,this,param_2,0);
+    (**(code **)(*plVar1 + 0x50))(plVar1,this,eventParam,0);
   }
   return;
 }
@@ -905,7 +909,7 @@ HelicopterDynamics::ReactToServerEvent(HelicopterDynamics *this,uint param_1,uin
 
 void __thiscall
 HelicopterDynamics::NotifyClientImpact
-          (HelicopterDynamics *this,Physics_SimpleCollisionCallback_Data *param_1)
+          (HelicopterDynamics *this,Physics_SimpleCollisionCallback_Data *cbData)
 
 {
   int iVar1;
@@ -926,16 +930,16 @@ HelicopterDynamics::NotifyClientImpact
       uVar7 = 0;
     }
     uVar4 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)this);
-    uVar2 = param_1->bodyIds[0];
+    uVar2 = cbData->bodyIds[0];
     plVar5 = (longlong *)(**(code **)(*(longlong *)this->_padding_ + 0x180))();
     lVar6 = 0xc;
     if (uVar2 == uVar4) {
       lVar6 = 0x10;
     }
     (**(code **)(*plVar5 + 0x58))
-              (plVar5,this,&param_1->position,
-               *(uint *)((longlong)param_1->bodyIds + lVar6 + -4) >> 0x13 & 0x3f,uVar7,
-               &param_1->normal);
+              (plVar5,this,&cbData->position,
+               *(uint *)((longlong)cbData->bodyIds + lVar6 + -4) >> 0x13 & 0x3f,uVar7,
+               &cbData->normal);
   }
   return;
 }
@@ -961,7 +965,7 @@ HelicopterDynamics::NotifyClientImpact
 
 void __thiscall
 HelicopterDynamics::CollisionImpulseCallback
-          (HelicopterDynamics *this,Physics_SimpleCollisionCallback_Data *param_1)
+          (HelicopterDynamics *this,Physics_SimpleCollisionCallback_Data *cbData)
 
 {
   float fVar1;
@@ -985,9 +989,9 @@ HelicopterDynamics::CollisionImpulseCallback
   float fVar19;
   float fVar20;
   
-  fVar18 = (param_1->position).v[1] - *(float *)&this->_padding_;
-  fVar20 = (param_1->position).v[0] - *(float *)((longlong)&this->_padding_ + 4);
-  fVar19 = (param_1->position).v[2] - *(float *)((longlong)&this->_padding_ + 4);
+  fVar18 = (cbData->position).v[1] - *(float *)&this->_padding_;
+  fVar20 = (cbData->position).v[0] - *(float *)((longlong)&this->_padding_ + 4);
+  fVar19 = (cbData->position).v[2] - *(float *)((longlong)&this->_padding_ + 4);
   fVar5 = fVar18 * *(float *)&this->_padding_ + fVar20 * *(float *)((longlong)&this->_padding_ + 4)
           + fVar19 * *(float *)((longlong)&this->_padding_ + 4);
   pFVar9 = BG_GetFlightDynamicsManager();
@@ -1009,20 +1013,20 @@ HelicopterDynamics::CollisionImpulseCallback
   fVar17 = fVar5 * fVar17 + fVar14 * fVar13 + fVar19 * (pFVar9->m_ForwardAxis).v[2];
   *(int *)&this->_padding_ = HFD_COLLISION_ID_FUSELAGE;
   if (fVar17 < HFD_COLLISION_LANDING_GEAR_HEIGHT) {
-    fVar13 = (param_1->normal).v[1];
-    fVar1 = (param_1->normal).v[0];
+    fVar13 = (cbData->normal).v[1];
+    fVar1 = (cbData->normal).v[0];
     fVar2 = *(float *)((longlong)&this->_padding_ + 4);
-    fVar3 = (param_1->normal).v[2];
+    fVar3 = (cbData->normal).v[2];
     fVar4 = *(float *)((longlong)&this->_padding_ + 4);
     *(int *)&this->_padding_ = HFD_COLLISION_ID_LANDING_GEAR;
     if ((HFD_COLLISION_LANDING_GEAR_ALLOWED_ANGLE <
          fVar13 * *(float *)&this->_padding_ + fVar1 * fVar2 + fVar3 * fVar4) &&
-       (param_1->impulse < HFD_COLLISION_LANDING_GEAR_ALLOWED_SPEED)) {
-      NotifyClientImpact(this,param_1);
+       (cbData->impulse < HFD_COLLISION_LANDING_GEAR_ALLOWED_SPEED)) {
+      NotifyClientImpact(this,cbData);
       return;
     }
     auVar6 = vcmpss_avx(ZEXT416((uint)HFD_COLLISION_LANDING_GEAR_ALLOWED_SPEED),
-                        ZEXT416((uint)param_1->impulse),1);
+                        ZEXT416((uint)cbData->impulse),1);
     auVar6 = vblendvps_avx(ZEXT416((uint)fVar10),
                            ZEXT416((uint)HFD_COLLISION_BOUNCE_STRENGTH_LANDING),auVar6);
     fVar10 = auVar6._0_4_;
@@ -1053,19 +1057,18 @@ LAB_140337e69:
     this->m_applyCollisionExtraImpulse = false;
     this->m_applyCollisionExtraAngularImpulse = '\0';
   }
-  (this->m_collisionExtraImpulse).v[0] = fVar10 * (param_1->normal).v[0];
-  (this->m_collisionExtraImpulse).v[1] = fVar10 * (param_1->normal).v[1];
-  (this->m_collisionExtraImpulse).v[2] = fVar10 * (param_1->normal).v[2];
-  NotifyClientImpact(this,param_1);
-  FlightDynamics::CollisionImpulseCallback((FlightDynamics *)this,param_1);
+  (this->m_collisionExtraImpulse).v[0] = fVar10 * (cbData->normal).v[0];
+  (this->m_collisionExtraImpulse).v[1] = fVar10 * (cbData->normal).v[1];
+  (this->m_collisionExtraImpulse).v[2] = fVar10 * (cbData->normal).v[2];
+  NotifyClientImpact(this,cbData);
+  FlightDynamics::CollisionImpulseCallback((FlightDynamics *)this,cbData);
   return;
 }
 
 
 // 1403372A0  CalculateAeroDrag  (bgame/bg_vehicle_flight_dynamics.h:998)
 
-void __cdecl
-FlightDynamics::CalculateAeroDrag(vec3_t *param_1,float param_2,float param_3,vec3_t *param_4)
+void __cdecl FlightDynamics::CalculateAeroDrag(vec3_t *inVec,float CdA,float dT,vec3_t *outVec)
 
 {
   float fVar1;
@@ -1076,9 +1079,9 @@ FlightDynamics::CalculateAeroDrag(vec3_t *param_1,float param_2,float param_3,ve
   float fVar6;
   float fVar7;
   
-  fVar5 = param_1->v[2];
-  fVar4 = param_1->v[0];
-  fVar7 = param_1->v[1];
+  fVar5 = inVec->v[2];
+  fVar4 = inVec->v[0];
+  fVar7 = inVec->v[1];
   fVar1 = fVar4 * fVar4 + fVar7 * fVar7 + fVar5 * fVar5;
   if (1e-06 < fVar1) {
     if (((((uint)fVar4 & 0x7f800000) == 0x7f800000) || (((uint)fVar7 & 0x7f800000) == 0x7f800000))
@@ -1089,27 +1092,27 @@ FlightDynamics::CalculateAeroDrag(vec3_t *param_1,float param_2,float param_3,ve
                          "( !IS_NAN( ( inVec )[0] ) && !IS_NAN( ( inVec )[1] ) && !IS_NAN( ( inVec )[2] ) )"
                          ,"%s");
     }
-    fVar5 = fVar1 * ABS(param_2) * -0.5 * param_3;
+    fVar5 = fVar1 * ABS(CdA) * -0.5 * dT;
     if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics.h"
                          ,0x3ee,ASSERT_TYPE_SANITY,"( !IS_NAN( dragValue ) )","%s");
     }
-    fVar7 = param_1->v[1];
-    fVar1 = param_1->v[2];
+    fVar7 = inVec->v[1];
+    fVar1 = inVec->v[2];
     fVar6 = SQRT(fVar4 * fVar4 + fVar7 * fVar7 + fVar1 * fVar1);
     auVar2 = vcmpss_avx(ZEXT416((uint)fVar6),ZEXT416(0x80000000),2);
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar6),SUB6416(ZEXT464(0x3f800000),0),auVar2);
     fVar3 = 1.0 / auVar2._0_4_;
-    fVar4 = fVar4 * fVar3 * fVar5 + param_4->v[0];
-    fVar7 = fVar7 * fVar3 * fVar5 + param_4->v[1];
-    fVar5 = fVar1 * fVar3 * fVar5 + param_4->v[2];
-    param_4->v[0] = fVar4;
-    param_4->v[1] = fVar7;
-    param_4->v[2] = fVar5;
+    fVar4 = fVar4 * fVar3 * fVar5 + outVec->v[0];
+    fVar7 = fVar7 * fVar3 * fVar5 + outVec->v[1];
+    fVar5 = fVar1 * fVar3 * fVar5 + outVec->v[2];
+    outVec->v[0] = fVar4;
+    outVec->v[1] = fVar7;
+    outVec->v[2] = fVar5;
     if (fVar6 < SQRT(fVar7 * fVar7 + fVar4 * fVar4 + fVar5 * fVar5)) {
-      *(undefined8 *)param_4 = 0;
-      param_4->v[2] = 0.0;
+      *(undefined8 *)outVec = 0;
+      outVec->v[2] = 0.0;
       fVar4 = 0.0;
       fVar7 = 0.0;
       fVar5 = 0.0;
@@ -1133,49 +1136,50 @@ FlightDynamics::CalculateAeroDrag(vec3_t *param_1,float param_2,float param_3,ve
 
 void __thiscall
 HelicopterDynamics::BlendToPmoveObject
-          (HelicopterDynamics *this,float param_1,BgVehiclePhysics *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (HelicopterDynamics *this,float deltaTime,BgVehiclePhysics *pmoveObj,
+          vec3_t *inOutLinearVelWs,vec3_t *inOutAngularVelWs)
 
 {
   float fVar1;
   
-  FlightDynamics::BlendToPmoveObject((FlightDynamics *)this,param_1,param_2,param_3,param_4);
-  fVar1 = 1.0 - param_1;
+  FlightDynamics::BlendToPmoveObject
+            ((FlightDynamics *)this,deltaTime,pmoveObj,inOutLinearVelWs,inOutAngularVelWs);
+  fVar1 = 1.0 - deltaTime;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_linearVelocityWs.v[0] +
+       deltaTime * pmoveObj[1].m_linearVelocityWs.v[0] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_linearVelocityWs.v[1] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_linearVelocityWs.v[1] + fVar1 * *(float *)&this->_padding_;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_linearVelocityWs.v[2] +
+       deltaTime * pmoveObj[1].m_linearVelocityWs.v[2] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_angularVelocityWs.v[0] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_angularVelocityWs.v[0] + fVar1 * *(float *)&this->_padding_;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_angularVelocityWs.v[1] +
+       deltaTime * pmoveObj[1].m_angularVelocityWs.v[1] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_angularVelocityWs.v[2] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_angularVelocityWs.v[2] + fVar1 * *(float *)&this->_padding_;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_surfaceVelocity.v[0] +
+       deltaTime * pmoveObj[1].m_surfaceVelocity.v[0] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_surfaceVelocity.v[1] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_surfaceVelocity.v[1] + fVar1 * *(float *)&this->_padding_;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_surfaceVelocity.v[2] +
+       deltaTime * pmoveObj[1].m_surfaceVelocity.v[2] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_massFactorOnContact.v[0] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_massFactorOnContact.v[0] + fVar1 * *(float *)&this->_padding_;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_massFactorOnContact.v[1] +
+       deltaTime * pmoveObj[1].m_massFactorOnContact.v[1] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_massFactorOnContact.v[2] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_massFactorOnContact.v[2] + fVar1 * *(float *)&this->_padding_;
   *(float *)((longlong)&this->_padding_ + 4) =
-       param_1 * param_2[1].m_massFactorOnContact.v[3] +
+       deltaTime * pmoveObj[1].m_massFactorOnContact.v[3] +
        fVar1 * *(float *)((longlong)&this->_padding_ + 4);
   *(float *)&this->_padding_ =
-       param_1 * param_2[1].m_manualIntegratedPos.v[0] + fVar1 * *(float *)&this->_padding_;
+       deltaTime * pmoveObj[1].m_manualIntegratedPos.v[0] + fVar1 * *(float *)&this->_padding_;
   return;
 }
 
@@ -1185,7 +1189,7 @@ HelicopterDynamics::BlendToPmoveObject
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::SpoolUpRotor(HelicopterDynamics *this,float param_1)
+void __thiscall HelicopterDynamics::SpoolUpRotor(HelicopterDynamics *this,float newRPM)
 
 {
   undefined1 auVar1 [16];
@@ -1193,7 +1197,7 @@ void __thiscall HelicopterDynamics::SpoolUpRotor(HelicopterDynamics *this,float 
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_1;
+  auVar2._0_4_ = newRPM;
   auVar1 = vminss_avx(auVar2._0_16_,ZEXT416(0x3f800000));
   this->m_GovernorRPM = auVar1._0_4_ * HFD_GOVERNOR_MAX_SPEED;
   return;
@@ -1218,7 +1222,7 @@ void __thiscall HelicopterDynamics::KillTurbine(HelicopterDynamics *this)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::CalculateFlyByWireOffset(HelicopterDynamics *this,float param_1,vec3_t *param_2)
+HelicopterDynamics::CalculateFlyByWireOffset(HelicopterDynamics *this,float scale,vec3_t *result)
 
 {
   dvar_t *pdVar1;
@@ -1232,14 +1236,14 @@ HelicopterDynamics::CalculateFlyByWireOffset(HelicopterDynamics *this,float para
     }
     Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_fbw_status);
     if ((pdVar1->current).integer != 0) {
-      param_2->v[0] = *(float *)((longlong)&this->_padding_ + 4);
-      param_2->v[1] = *(float *)&this->_padding_;
-      param_2->v[2] = *(float *)((longlong)&this->_padding_ + 4);
+      result->v[0] = *(float *)((longlong)&this->_padding_ + 4);
+      result->v[1] = *(float *)&this->_padding_;
+      result->v[2] = *(float *)((longlong)&this->_padding_ + 4);
       return;
     }
   }
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
+  *(undefined8 *)result = 0;
+  result->v[2] = 0.0;
   return;
 }
 
@@ -1249,7 +1253,7 @@ HelicopterDynamics::CalculateFlyByWireOffset(HelicopterDynamics *this,float para
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::SetFlyByWireInputVector(HelicopterDynamics *this,vec3_t *param_1)
+HelicopterDynamics::SetFlyByWireInputVector(HelicopterDynamics *this,vec3_t *fbwVector)
 
 {
   return;
@@ -1262,7 +1266,7 @@ HelicopterDynamics::SetFlyByWireInputVector(HelicopterDynamics *this,vec3_t *par
 
 void __thiscall
 HelicopterDynamics::CalculateFlyByWireVector
-          (HelicopterDynamics *this,float param_1,int param_2,int param_3,bool param_4)
+          (HelicopterDynamics *this,float dT,int horizontalAxis,int verticalAxis,bool overideFlag)
 
 {
   return;
@@ -1273,7 +1277,7 @@ HelicopterDynamics::CalculateFlyByWireVector
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::ApplyGravity(HelicopterDynamics *this,float param_1)
+void __thiscall HelicopterDynamics::ApplyGravity(HelicopterDynamics *this,float dT)
 
 {
   return;
@@ -1288,8 +1292,8 @@ void __thiscall HelicopterDynamics::ApplyGravity(HelicopterDynamics *this,float 
 
 void __thiscall
 HelicopterDynamics::DebugDraw
-          (HelicopterDynamics *this,ScreenPlacement *param_1,float *param_2,float *param_3,
-          float param_4,float param_5)
+          (HelicopterDynamics *this,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   bool bVar1;
@@ -1299,13 +1303,13 @@ HelicopterDynamics::DebugDraw
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   bVar1 = Sys_IsMainThread();
-  if ((((bVar1) && (param_1 != (ScreenPlacement *)0x0)) && (param_2 != (float *)0x0)) &&
-     ((param_3 != (float *)0x0 && (*(char *)((longlong)&this->_padding_ + 4) != '\0')))) {
-    *param_2 = param_4 + *param_2;
-    *param_3 = param_5 + *param_3;
+  if ((((bVar1) && (scrPlace != (ScreenPlacement *)0x0)) && (x != (float *)0x0)) &&
+     ((y != (float *)0x0 && (*(char *)((longlong)&this->_padding_ + 4) != '\0')))) {
+    *x = tabWidth + *x;
+    *y = charHeight + *y;
     sprintf(local_c8,"%f MPH - %f RPM - torque %f ");
-    Physics_DrawDebugString(param_1,*param_2,*param_3,local_c8,&colorWhiteFaded,0,1,8.0,0);
-    *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_c8,&colorWhiteFaded,0,1,8.0,0);
+    *y = charHeight + *y;
   }
   return;
 }
@@ -1318,7 +1322,8 @@ HelicopterDynamics::DebugDraw
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::LoadControlInputs(HelicopterDynamics *this,usercmd_s *param_1,float *param_2)
+HelicopterDynamics::LoadControlInputs
+          (HelicopterDynamics *this,usercmd_s *cmd,float *rawControlInputs)
 
 {
   char cVar1;
@@ -1341,23 +1346,23 @@ HelicopterDynamics::LoadControlInputs(HelicopterDynamics *this,usercmd_s *param_
   undefined1 auVar18 [16];
   undefined1 auVar20 [64];
   undefined1 auVar21 [64];
+  float max;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  undefined1 auVar23 [64];
   undefined1 auVar19 [64];
   
-  BgVehiclePhysics::UpdateHornInputControls((BgVehiclePhysics *)this,param_1,4,0x2000);
+  BgVehiclePhysics::UpdateHornInputControls((BgVehiclePhysics *)this,cmd,4,0x2000);
   pdVar10 = DVARBOOL_scaledRemoteAnglesKbmEnabled;
-  cVar1 = param_1->remoteControlMove[2];
-  cVar2 = param_1->remoteControlMove[1];
-  cVar3 = param_1->rightmove;
-  cVar4 = param_1->remoteControlMove[0];
-  cVar5 = param_1->forwardmove;
-  fVar23 = 0.007874016;
-  auVar24 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)param_1->remoteControlAngles[0]));
-  fVar17 = (float)(int)param_1->remoteControlAngles[1];
+  cVar1 = cmd->remoteControlMove[2];
+  cVar2 = cmd->remoteControlMove[1];
+  cVar3 = cmd->rightmove;
+  cVar4 = cmd->remoteControlMove[0];
+  cVar5 = cmd->forwardmove;
+  fVar22 = 0.007874016;
+  auVar23 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)cmd->remoteControlAngles[0]));
+  fVar17 = (float)(int)cmd->remoteControlAngles[1];
   fVar14 = fVar17;
-  if ((param_1->buttons & 0x8000000000000) == 0) {
+  if ((cmd->buttons & 0x8000000000000) == 0) {
     if (DVARBOOL_scaledRemoteAnglesKbmEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1365,71 +1370,71 @@ HelicopterDynamics::LoadControlInputs(HelicopterDynamics *this,usercmd_s *param_
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_scaledRemoteAnglesKbmEnabled);
     if ((pdVar10->current).enabled != false) {
-      fVar13 = FD_ComputeExpo(10.0,ABS(auVar24._0_4_ * fVar23));
-      fVar22 = 1.0;
+      fVar13 = FD_ComputeExpo(10.0,ABS(auVar23._0_4_ * fVar22));
+      max = 1.0;
       auVar20 = ZEXT464((uint)(fVar13 - 1.0));
-      fVar14 = FD_ComputeExpo(10.0,ABS(fVar14 * fVar23));
+      fVar14 = FD_ComputeExpo(10.0,ABS(fVar14 * fVar22));
       auVar15._0_8_ = auVar20._0_8_ ^ 0x8000000080000000;
       auVar15._8_4_ = auVar20._8_4_ ^ 0x80000000;
       auVar15._12_4_ = auVar20._12_4_ ^ 0x80000000;
-      auVar21 = ZEXT464((uint)(fVar14 - fVar22));
+      auVar21 = ZEXT464((uint)(fVar14 - max));
       auVar18._0_12_ = ZEXT812(0);
       auVar18._12_4_ = 0;
       auVar19 = ZEXT1664(auVar18);
-      auVar18 = vcmpss_avx(auVar18,auVar24._0_16_,2);
+      auVar18 = vcmpss_avx(auVar18,auVar23._0_16_,2);
       auVar18 = vblendvps_avx(auVar15,auVar20._0_16_,auVar18);
-      fVar14 = I_fclamp(auVar18._0_4_,-1.0,fVar22);
-      auVar24 = ZEXT464((uint)(fVar14 * 127.0));
+      fVar14 = I_fclamp(auVar18._0_4_,-1.0,max);
+      auVar23 = ZEXT464((uint)(fVar14 * 127.0));
       auVar18 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)fVar17),2);
       auVar16._0_8_ = auVar21._0_8_ ^ 0x8000000080000000;
       auVar16._8_4_ = auVar21._8_4_ ^ 0x80000000;
       auVar16._12_4_ = auVar21._12_4_ ^ 0x80000000;
       auVar18 = vblendvps_avx(auVar16,auVar21._0_16_,auVar18);
-      fVar14 = I_fclamp(auVar18._0_4_,-1.0,fVar22);
+      fVar14 = I_fclamp(auVar18._0_4_,-1.0,max);
       fVar14 = fVar14 * 127.0;
     }
   }
   pdVar10 = DVARBOOL_fd_helicopter_debug_cockpit;
-  fVar17 = auVar24._0_4_;
-  uVar9 = param_1->buttons;
-  cVar6 = param_1->yawmove;
-  cVar7 = param_1->pitchmove;
-  if ((param_1->buttons & 0x1000) != 0) {
+  fVar17 = auVar23._0_4_;
+  uVar9 = cmd->buttons;
+  cVar6 = cmd->yawmove;
+  cVar7 = cmd->pitchmove;
+  if ((cmd->buttons & 0x1000) != 0) {
     if (DVARBOOL_fd_helicopter_debug_cockpit == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_fd_helicopter_debug_cockpit);
-    fVar17 = auVar24._0_4_;
+    fVar17 = auVar23._0_4_;
     if (((pdVar10->current).enabled != false) && (ABS((float)(int)cVar1) < 0.001)) {
       pFVar11 = BG_GetFlightDynamicsManager();
       pFVar12 = BG_GetFlightDynamicsManager();
-      fVar17 = auVar24._0_4_;
+      fVar17 = auVar23._0_4_;
       if (pFVar11->m_Use1stPerson == pFVar12->m_Prefer1stPerson) {
         pFVar11 = BG_GetFlightDynamicsManager();
         bVar8 = pFVar11->m_Use1stPerson;
         pFVar11 = BG_GetFlightDynamicsManager();
-        fVar17 = auVar24._0_4_;
+        fVar17 = auVar23._0_4_;
         pFVar11->m_Prefer1stPerson = bVar8 == false;
       }
     }
   }
-  param_2[2] = (float)(int)cVar1;
-  param_2[5] = (float)(int)(char)(cVar4 + cVar5);
-  param_2[6] = (float)(int)(char)-((byte)(uVar9 >> 9) & 1) * 127.0;
-  *param_2 = (float)(int)(char)-(cVar2 + cVar3);
-  param_2[3] = (float)(int)-cVar6 - fVar14;
-  param_2[1] = (float)(int)cVar7 + fVar17;
-  param_2[0xb] = (float)((uint)param_1->buttons >> 9 & 1);
-  *(float *)&this->_padding_ = fVar23 * *(float *)((longlong)&this->_padding_ + 4);
-  *(float *)&this->_padding_ = fVar23 * *(float *)((longlong)&this->_padding_ + 4);
-  *(float *)&this->_padding_ = fVar23 * *(float *)&this->_padding_;
-  *(float *)&this->_padding_ = fVar23 * *(float *)&this->_padding_;
-  *(float *)((longlong)&this->_padding_ + 4) = fVar23 * *(float *)&this->_padding_;
-  *(float *)((longlong)&this->_padding_ + 4) = fVar23 * *(float *)&this->_padding_;
-  *(float *)((longlong)&this->_padding_ + 4) = fVar23 * *(float *)((longlong)&this->_padding_ + 4);
-  *(float *)((longlong)&this->_padding_ + 4) = fVar23 * *(float *)((longlong)&this->_padding_ + 4);
+  rawControlInputs[2] = (float)(int)cVar1;
+  rawControlInputs[5] = (float)(int)(char)(cVar4 + cVar5);
+  rawControlInputs[6] = (float)(int)(char)-((byte)(uVar9 >> 9) & 1) * 127.0;
+  *rawControlInputs = (float)(int)(char)-(cVar2 + cVar3);
+  rawControlInputs[3] = (float)(int)-cVar6 - fVar14;
+  rawControlInputs[1] = (float)(int)cVar7 + fVar17;
+  rawControlInputs[0xb] = (float)((uint)cmd->buttons >> 9 & 1);
+  *(float *)&this->_padding_ = fVar22 * *(float *)((longlong)&this->_padding_ + 4);
+  *(float *)&this->_padding_ = fVar22 * *(float *)((longlong)&this->_padding_ + 4);
+  *(float *)&this->_padding_ = fVar22 * *(float *)&this->_padding_;
+  *(float *)&this->_padding_ = fVar22 * *(float *)&this->_padding_;
+  *(float *)((longlong)&this->_padding_ + 4) = fVar22 * *(float *)&this->_padding_;
+  *(float *)((longlong)&this->_padding_ + 4) = fVar22 * *(float *)&this->_padding_;
+  *(float *)((longlong)&this->_padding_ + 4) = fVar22 * *(float *)((longlong)&this->_padding_ + 4);
+  *(float *)((longlong)&this->_padding_ + 4) = fVar22 * *(float *)((longlong)&this->_padding_ + 4);
   return;
 }
 
@@ -1439,13 +1444,13 @@ HelicopterDynamics::LoadControlInputs(HelicopterDynamics *this,usercmd_s *param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 int __thiscall
-HelicopterDynamics::GetNumberOfBladesForRotorIndex(HelicopterDynamics *this,int param_1)
+HelicopterDynamics::GetNumberOfBladesForRotorIndex(HelicopterDynamics *this,int rotorIndex)
 
 {
-  if (param_1 == 0) {
+  if (rotorIndex == 0) {
     return (this->m_MainRotor).m_BladeCount;
   }
-  if (param_1 != 1) {
+  if (rotorIndex != 1) {
     return 2;
   }
   return (this->m_TailRotor).m_BladeCount;
@@ -1456,13 +1461,13 @@ HelicopterDynamics::GetNumberOfBladesForRotorIndex(HelicopterDynamics *this,int 
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-float __thiscall HelicopterDynamics::GetRPMForRotorIndex(HelicopterDynamics *this,int param_1)
+float __thiscall HelicopterDynamics::GetRPMForRotorIndex(HelicopterDynamics *this,int rotorIndex)
 
 {
-  if (param_1 == 0) {
+  if (rotorIndex == 0) {
     return (this->m_MainRotor).m_RotorRPM;
   }
-  if (param_1 != 1) {
+  if (rotorIndex != 1) {
     return 0.0;
   }
   return (this->m_TailRotor).m_RotorRPM;
@@ -1474,13 +1479,13 @@ float __thiscall HelicopterDynamics::GetRPMForRotorIndex(HelicopterDynamics *thi
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 float __thiscall
-HelicopterDynamics::GetAngularPositionForRotorIndex(HelicopterDynamics *this,int param_1)
+HelicopterDynamics::GetAngularPositionForRotorIndex(HelicopterDynamics *this,int rotorIndex)
 
 {
-  if (param_1 == 0) {
+  if (rotorIndex == 0) {
     return (this->m_MainRotor).m_RotorPosition;
   }
-  if (param_1 != 1) {
+  if (rotorIndex != 1) {
     return 0.0;
   }
   return (this->m_TailRotor).m_RotorPosition;
@@ -1494,22 +1499,22 @@ HelicopterDynamics::GetAngularPositionForRotorIndex(HelicopterDynamics *this,int
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __thiscall HelicopterDynamics::GetStrobeEffectToggle(HelicopterDynamics *this,int param_1)
+bool __thiscall HelicopterDynamics::GetStrobeEffectToggle(HelicopterDynamics *this,int rotorIndex)
 
 {
   float fVar1;
   
-  if (param_1 == 0) {
+  if (rotorIndex == 0) {
     fVar1 = (this->m_MainRotor).m_RotorRPM;
   }
-  else if (param_1 == 1) {
+  else if (rotorIndex == 1) {
     fVar1 = (this->m_TailRotor).m_RotorRPM;
   }
   else {
     fVar1 = 0.0;
   }
-  if (param_1 != 0) {
-    if (param_1 != 1) {
+  if (rotorIndex != 0) {
+    if (rotorIndex != 1) {
       return false;
     }
     return HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL < ABS(fVar1) / HFD_ROTOR_STROBE_MULTIPLIER_HZ;
@@ -1532,7 +1537,7 @@ bool __thiscall HelicopterDynamics::GetStrobeEffectToggle(HelicopterDynamics *th
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 float __thiscall
-HelicopterDynamics::GetAngularPositionStrobeForRotorIndex(HelicopterDynamics *this,int param_1)
+HelicopterDynamics::GetAngularPositionStrobeForRotorIndex(HelicopterDynamics *this,int rotorIndex)
 
 {
   float fVar1;
@@ -1548,26 +1553,26 @@ HelicopterDynamics::GetAngularPositionStrobeForRotorIndex(HelicopterDynamics *th
   fVar6 = 0.0;
   fVar4 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE;
   fVar7 = HFD_ROTOR_STROBE_MULTIPLIER_GOVERNOR;
-  if (param_1 == 1) {
+  if (rotorIndex == 1) {
     fVar2 = HFD_GOVERNOR_MAX_SPEED * HFD_TAIL_ROTOR_RATIO;
     fVar3 = 0.0;
     fVar4 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL;
     fVar7 = HFD_ROTOR_STROBE_MULTIPLIER_GOVERNOR_TAIL;
   }
-  if (param_1 == 0) {
+  if (rotorIndex == 0) {
     fVar1 = (this->m_MainRotor).m_RotorPosition;
   }
-  else if (param_1 == 1) {
+  else if (rotorIndex == 1) {
     fVar1 = (this->m_TailRotor).m_RotorPosition;
   }
   else {
     fVar1 = 0.0;
   }
   fVar3 = (fVar1 + fVar3) * 6.0;
-  if (param_1 == 0) {
+  if (rotorIndex == 0) {
     fVar1 = (this->m_MainRotor).m_RotorRPM;
   }
-  else if (param_1 == 1) {
+  else if (rotorIndex == 1) {
     fVar1 = (this->m_TailRotor).m_RotorRPM;
   }
   else {
@@ -1577,10 +1582,10 @@ HelicopterDynamics::GetAngularPositionStrobeForRotorIndex(HelicopterDynamics *th
     fVar3 = fVar3 * 0.16666667;
   }
   else {
-    if (param_1 == 0) {
+    if (rotorIndex == 0) {
       fVar4 = (this->m_MainRotor).m_RotorRPM;
     }
-    else if (param_1 == 1) {
+    else if (rotorIndex == 1) {
       fVar4 = (this->m_TailRotor).m_RotorRPM;
     }
     else {
@@ -1610,7 +1615,7 @@ HelicopterDynamics::GetAngularPositionStrobeForRotorIndex(HelicopterDynamics *th
 
 int __thiscall
 HelicopterDynamics::GetBladeIndexStrobeForRotorIndex
-          (HelicopterDynamics *this,int param_1,int param_2)
+          (HelicopterDynamics *this,int bladeIndex,int rotorIndex)
 
 {
   undefined1 auVar1 [16];
@@ -1620,11 +1625,11 @@ HelicopterDynamics::GetBladeIndexStrobeForRotorIndex
   undefined1 auVar5 [64];
   float fVar6;
   
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     iVar2 = (this->m_MainRotor).m_BladeCount;
   }
   else {
-    if (param_2 != 1) {
+    if (rotorIndex != 1) {
       iVar2 = 2;
       goto LAB_14033f145;
     }
@@ -1638,24 +1643,24 @@ HelicopterDynamics::GetBladeIndexStrobeForRotorIndex
 LAB_14033f145:
   fVar6 = (float)iVar2;
   auVar5 = ZEXT1264(ZEXT812(0));
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     fVar3 = (this->m_MainRotor).m_RotorRPM;
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     fVar3 = (this->m_TailRotor).m_RotorRPM;
   }
   else {
     fVar3 = 0.0;
   }
   fVar4 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE;
-  if (((param_2 == 0) || (fVar4 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL, param_2 == 1)) &&
+  if (((rotorIndex == 0) || (fVar4 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL, rotorIndex == 1)) &&
      (fVar4 < ABS(fVar3) / HFD_ROTOR_STROBE_MULTIPLIER_HZ)) {
-    fVar3 = GetAngularPositionStrobeForRotorIndex(this,param_2);
+    fVar3 = GetAngularPositionStrobeForRotorIndex(this,rotorIndex);
     fVar3 = fmodf(fVar3 * 6.0,360.0);
-    if (param_2 == 0) {
+    if (rotorIndex == 0) {
       fVar4 = (this->m_MainRotor).m_RotorPosition;
     }
-    else if (param_2 == 1) {
+    else if (rotorIndex == 1) {
       fVar4 = (this->m_TailRotor).m_RotorPosition;
     }
     else {
@@ -1671,17 +1676,17 @@ LAB_14033f145:
       auVar1 = vblendvps_avx(ZEXT416((uint)fVar4),auVar5._0_16_,auVar1);
       fVar4 = auVar1._0_4_;
     }
-    param_1 = param_1 - (int)(fVar6 * fVar4 * 0.0027777778);
-    if (param_1 < iVar2) {
-      if (param_1 < 0) {
-        param_1 = param_1 + iVar2;
+    bladeIndex = bladeIndex - (int)(fVar6 * fVar4 * 0.0027777778);
+    if (bladeIndex < iVar2) {
+      if (bladeIndex < 0) {
+        bladeIndex = bladeIndex + iVar2;
       }
     }
     else {
-      param_1 = param_1 - iVar2;
+      bladeIndex = bladeIndex - iVar2;
     }
   }
-  return param_1;
+  return bladeIndex;
 }
 
 
@@ -1694,7 +1699,7 @@ LAB_14033f145:
 
 float __thiscall
 HelicopterDynamics::GetBladeAngleOffsetStrobeForRotorIndex
-          (HelicopterDynamics *this,int param_1,int param_2)
+          (HelicopterDynamics *this,int bladeIndex,int rotorIndex)
 
 {
   undefined1 auVar1 [16];
@@ -1708,7 +1713,7 @@ HelicopterDynamics::GetBladeAngleOffsetStrobeForRotorIndex
   float fVar8;
   
   iVar3 = 2;
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     iVar2 = (this->m_MainRotor).m_BladeCount;
 LAB_14033ea89:
     if (iVar2 < 2) {
@@ -1718,7 +1723,7 @@ LAB_14033ea89:
     }
   }
   else {
-    if (param_2 == 1) {
+    if (rotorIndex == 1) {
       iVar2 = (this->m_TailRotor).m_BladeCount;
       goto LAB_14033ea89;
     }
@@ -1726,11 +1731,11 @@ LAB_14033ea89:
   }
   _Y = 360.0;
   fVar8 = 360.0 / (float)iVar2;
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     iVar3 = (this->m_MainRotor).m_BladeCount;
   }
   else {
-    if (param_2 != 1) goto LAB_14033eb1c;
+    if (rotorIndex != 1) goto LAB_14033eb1c;
     iVar3 = (this->m_TailRotor).m_BladeCount;
   }
   if (iVar3 < 2) {
@@ -1741,24 +1746,24 @@ LAB_14033ea89:
 LAB_14033eb1c:
   fVar7 = (float)iVar3;
   auVar6 = ZEXT1264(ZEXT812(0));
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     fVar4 = (this->m_MainRotor).m_RotorRPM;
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     fVar4 = (this->m_TailRotor).m_RotorRPM;
   }
   else {
     fVar4 = 0.0;
   }
   fVar5 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE;
-  if (((param_2 == 0) || (fVar5 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL, param_2 == 1)) &&
+  if (((rotorIndex == 0) || (fVar5 = HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL, rotorIndex == 1)) &&
      (fVar5 < ABS(fVar4) / HFD_ROTOR_STROBE_MULTIPLIER_HZ)) {
-    fVar4 = GetAngularPositionStrobeForRotorIndex(this,param_2);
+    fVar4 = GetAngularPositionStrobeForRotorIndex(this,rotorIndex);
     fVar4 = fmodf(fVar4 * 6.0,_Y);
-    if (param_2 == 0) {
+    if (rotorIndex == 0) {
       fVar5 = (this->m_MainRotor).m_RotorPosition;
     }
-    else if (param_2 == 1) {
+    else if (rotorIndex == 1) {
       fVar5 = (this->m_TailRotor).m_RotorPosition;
     }
     else {
@@ -1774,17 +1779,17 @@ LAB_14033eb1c:
       auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),auVar6._0_16_,auVar1);
       fVar5 = auVar1._0_4_;
     }
-    param_1 = param_1 - (int)(fVar7 * fVar5 * 0.0027777778);
-    if (param_1 < iVar3) {
-      if (param_1 < 0) {
-        param_1 = param_1 + iVar3;
+    bladeIndex = bladeIndex - (int)(fVar7 * fVar5 * 0.0027777778);
+    if (bladeIndex < iVar3) {
+      if (bladeIndex < 0) {
+        bladeIndex = bladeIndex + iVar3;
       }
     }
     else {
-      param_1 = param_1 - iVar3;
+      bladeIndex = bladeIndex - iVar3;
     }
   }
-  return (float)param_1 * fVar8;
+  return (float)bladeIndex * fVar8;
 }
 
 
@@ -1810,7 +1815,7 @@ VfxData * __thiscall HelicopterDynamics::GetMutableVfxData(HelicopterDynamics *t
 
 float __thiscall
 HelicopterDynamics::GetBladePitchStrobeForRotorIndex
-          (HelicopterDynamics *this,int param_1,int param_2)
+          (HelicopterDynamics *this,int bladeIndex,int rotorIndex)
 
 {
   undefined1 auVar1 [16];
@@ -1824,11 +1829,11 @@ HelicopterDynamics::GetBladePitchStrobeForRotorIndex
   undefined1 auVar9 [64];
   float fVar10;
   
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     iVar3 = (this->m_MainRotor).m_BladeCount;
   }
   else {
-    if (param_2 != 1) {
+    if (rotorIndex != 1) {
       iVar3 = 2;
       goto LAB_14033f3da;
     }
@@ -1841,15 +1846,15 @@ HelicopterDynamics::GetBladePitchStrobeForRotorIndex
   }
 LAB_14033f3da:
   fVar10 = (float)iVar3;
-  fVar5 = GetAngularPositionStrobeForRotorIndex(this,param_2);
+  fVar5 = GetAngularPositionStrobeForRotorIndex(this,rotorIndex);
   fVar6 = 6.0;
   fVar7 = 360.0;
   fVar5 = fmodf(fVar5 * 6.0,360.0);
   auVar9 = ZEXT1264(ZEXT812(0));
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     fVar8 = (this->m_MainRotor).m_RotorPosition;
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     fVar8 = (this->m_TailRotor).m_RotorPosition;
   }
   else {
@@ -1865,16 +1870,16 @@ LAB_14033f3da:
     auVar1 = vblendvps_avx(ZEXT416((uint)fVar6),auVar9._0_16_,auVar1);
     fVar6 = auVar1._0_4_;
   }
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     fVar5 = (this->m_MainRotor).m_RotorRPM;
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     fVar5 = (this->m_TailRotor).m_RotorRPM;
   }
   else {
     fVar5 = 0.0;
   }
-  uVar4 = param_1 - (int)(fVar10 * fVar6 * 0.0027777778);
+  uVar4 = bladeIndex - (int)(fVar10 * fVar6 * 0.0027777778);
   uVar2 = uVar4 + 1;
   if (-0.001 <= fVar5) {
     uVar2 = uVar4 - 1;
@@ -1913,7 +1918,7 @@ LAB_14033f3da:
                        "adjustedNextBladeIndex doesn\'t index m_MainRotor.m_RotorBlades\n\t%i not in [0, %i)"
                       );
   }
-  if (5 < (uint)param_1) {
+  if (5 < (uint)bladeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                        ,0x560,ASSERT_TYPE_ASSERT,
@@ -1921,9 +1926,9 @@ LAB_14033f3da:
                        ,"bladeIndex doesn\'t index m_MainRotor.m_RotorBlades\n\t%i not in [0, %i)");
   }
   fVar5 = ABS(fVar5) / HFD_ROTOR_STROBE_MULTIPLIER_HZ;
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     if (fVar5 <= HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE) {
-      fVar5 = (this->m_MainRotor).m_RotorBlades[param_1].m_BladePitch;
+      fVar5 = (this->m_MainRotor).m_RotorBlades[bladeIndex].m_BladePitch;
     }
     else {
       fVar7 = atanf((this->m_MainRotor).m_RotorBlades[(int)uVar4].m_BladeDeflection -
@@ -1931,13 +1936,13 @@ LAB_14033f3da:
       fVar7 = fVar7 * HFD_ROTOR_STROBE_DISK_BLEND_PITCH;
       fVar6 = 1.0;
       fVar5 = I_fclamp(fVar5 - 1.0,0.0,HFD_ROTOR_STROBE_PITCH_MULTIPLIER);
-      fVar5 = (fVar6 - fVar5) * (this->m_MainRotor).m_RotorBlades[param_1].m_BladePitch +
+      fVar5 = (fVar6 - fVar5) * (this->m_MainRotor).m_RotorBlades[bladeIndex].m_BladePitch +
               fVar5 * fVar7;
     }
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     if (fVar5 <= HFD_ROTOR_STROBE_MIN_HERTZ_TOGGLE_TAIL) {
-      fVar5 = (this->m_TailRotor).m_RotorBlades[param_1].m_BladePitch;
+      fVar5 = (this->m_TailRotor).m_RotorBlades[bladeIndex].m_BladePitch;
     }
     else {
       fVar7 = atanf((this->m_TailRotor).m_RotorBlades[(int)uVar4].m_BladeDeflection -
@@ -1945,7 +1950,7 @@ LAB_14033f3da:
       fVar7 = fVar7 * HFD_ROTOR_STROBE_DISK_BLEND_PITCH;
       fVar6 = 1.0;
       fVar5 = I_fclamp(fVar5 - 1.0,0.0,HFD_ROTOR_STROBE_PITCH_MULTIPLIER);
-      fVar5 = (fVar6 - fVar5) * (this->m_TailRotor).m_RotorBlades[param_1].m_BladePitch +
+      fVar5 = (fVar6 - fVar5) * (this->m_TailRotor).m_RotorBlades[bladeIndex].m_BladePitch +
               fVar5 * fVar7;
     }
   }
@@ -1958,36 +1963,36 @@ LAB_14033f3da:
 
 // 140346E80  Vec3Add  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1361)
 
-void __cdecl Vec3Add(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl Vec3Add(vec3_t *a,vec3_t *b,vec3_t *sum)
 
 {
-  param_3->v[0] = param_1->v[0] + param_2->v[0];
-  param_3->v[1] = param_1->v[1] + param_2->v[1];
-  param_3->v[2] = param_1->v[2] + param_2->v[2];
+  sum->v[0] = a->v[0] + b->v[0];
+  sum->v[1] = a->v[1] + b->v[1];
+  sum->v[2] = a->v[2] + b->v[2];
   return;
 }
 
 
 // 140346F20  Vec3Lerp  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1396)
 
-void __cdecl Vec3Lerp(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+void __cdecl Vec3Lerp(vec3_t *from,vec3_t *to,float frac,vec3_t *result)
 
 {
-  param_4->v[0] = (param_2->v[0] - param_1->v[0]) * param_3 + param_1->v[0];
-  param_4->v[1] = (param_2->v[1] - param_1->v[1]) * param_3 + param_1->v[1];
-  param_4->v[2] = (param_2->v[2] - param_1->v[2]) * param_3 + param_1->v[2];
+  result->v[0] = (to->v[0] - from->v[0]) * frac + from->v[0];
+  result->v[1] = (to->v[1] - from->v[1]) * frac + from->v[1];
+  result->v[2] = (to->v[2] - from->v[2]) * frac + from->v[2];
   return;
 }
 
 
 // 140346FC0  Vec3Scale  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1403)
 
-void __cdecl Vec3Scale(vec3_t *param_1,float param_2,vec3_t *param_3)
+void __cdecl Vec3Scale(vec3_t *v,float scale,vec3_t *result)
 
 {
-  param_3->v[0] = param_2 * param_1->v[0];
-  param_3->v[1] = param_2 * param_1->v[1];
-  param_3->v[2] = param_2 * param_1->v[2];
+  result->v[0] = scale * v->v[0];
+  result->v[1] = scale * v->v[1];
+  result->v[2] = scale * v->v[2];
   return;
 }
 
@@ -1997,27 +2002,28 @@ void __cdecl Vec3Scale(vec3_t *param_1,float param_2,vec3_t *param_3)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 float __thiscall
-HelicopterDynamics::GetBladePitchForRotorIndex(HelicopterDynamics *this,int param_1,int param_2)
+HelicopterDynamics::GetBladePitchForRotorIndex
+          (HelicopterDynamics *this,int bladeIndex,int rotorIndex)
 
 {
-  if (param_2 == 0) {
-    return (this->m_MainRotor).m_RotorBlades[param_1].m_BladePitch;
+  if (rotorIndex == 0) {
+    return (this->m_MainRotor).m_RotorBlades[bladeIndex].m_BladePitch;
   }
-  if (param_2 != 1) {
+  if (rotorIndex != 1) {
     return 0.0;
   }
-  return (this->m_TailRotor).m_RotorBlades[param_1].m_BladePitch;
+  return (this->m_TailRotor).m_RotorBlades[bladeIndex].m_BladePitch;
 }
 
 
 // 140346F80  Vec3Mad  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1431)
 
-void __cdecl Vec3Mad(vec3_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl Vec3Mad(vec3_t *start,float scale,vec3_t *dir,vec3_t *result)
 
 {
-  param_4->v[0] = param_2 * param_3->v[0] + param_1->v[0];
-  param_4->v[1] = param_2 * param_3->v[1] + param_1->v[1];
-  param_4->v[2] = param_2 * param_3->v[2] + param_1->v[2];
+  result->v[0] = scale * dir->v[0] + start->v[0];
+  result->v[1] = scale * dir->v[1] + start->v[1];
+  result->v[2] = scale * dir->v[2] + start->v[2];
   return;
 }
 
@@ -2028,7 +2034,7 @@ void __cdecl Vec3Mad(vec3_t *param_1,float param_2,vec3_t *param_3,vec3_t *param
 
 float __thiscall
 HelicopterDynamics::GetBladeDeflectionForRotorIndex
-          (HelicopterDynamics *this,int param_1,int param_2)
+          (HelicopterDynamics *this,int bladeIndex,int rotorIndex)
 
 {
   undefined1 auVar1 [16];
@@ -2042,11 +2048,11 @@ HelicopterDynamics::GetBladeDeflectionForRotorIndex
   undefined1 auVar9 [64];
   float fVar10;
   
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     iVar4 = (this->m_MainRotor).m_BladeCount;
   }
   else {
-    if (param_2 != 1) {
+    if (rotorIndex != 1) {
       iVar4 = 2;
       goto LAB_14033ed97;
     }
@@ -2059,14 +2065,14 @@ HelicopterDynamics::GetBladeDeflectionForRotorIndex
   }
 LAB_14033ed97:
   fVar10 = (float)iVar4;
-  fVar6 = GetAngularPositionStrobeForRotorIndex(this,param_2);
+  fVar6 = GetAngularPositionStrobeForRotorIndex(this,rotorIndex);
   fVar8 = 360.0;
   fVar6 = fmodf(fVar6 * 6.0,360.0);
   auVar9 = ZEXT1264(ZEXT812(0));
-  if (param_2 == 0) {
+  if (rotorIndex == 0) {
     fVar7 = (this->m_MainRotor).m_RotorPosition;
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     fVar7 = (this->m_TailRotor).m_RotorPosition;
   }
   else {
@@ -2084,11 +2090,11 @@ LAB_14033ed97:
   }
   fVar6 = fVar10 * fVar7 * 0.0027777778;
   iVar5 = (int)fVar6;
-  uVar3 = param_1 - iVar5;
-  if (param_2 == 0) {
+  uVar3 = bladeIndex - iVar5;
+  if (rotorIndex == 0) {
     fVar8 = (this->m_MainRotor).m_RotorRPM;
   }
-  else if (param_2 == 1) {
+  else if (rotorIndex == 1) {
     fVar8 = (this->m_TailRotor).m_RotorRPM;
   }
   else {
@@ -2132,14 +2138,14 @@ LAB_14033ed97:
                        "adjustedNextBladeIndex doesn\'t index m_MainRotor.m_RotorBlades\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)param_1 < 6) {
-    if (param_2 == 0) {
+  if ((uint)bladeIndex < 6) {
+    if (rotorIndex == 0) {
       fVar8 = 1.0 - (fVar6 - (float)iVar5);
       fVar6 = (1.0 - fVar8) * (this->m_MainRotor).m_RotorBlades[(int)uVar2].m_BladeDeflection;
       fVar8 = fVar8 * (this->m_MainRotor).m_RotorBlades[(int)uVar3].m_BladeDeflection;
     }
     else {
-      if (param_2 != 1) {
+      if (rotorIndex != 1) {
         return 0.0;
       }
       fVar8 = 1.0 - (fVar6 - (float)iVar5);
@@ -2158,11 +2164,10 @@ LAB_14033ed97:
 
 // 140346EC0  Vec3Dot  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1474)
 
-float __cdecl Vec3Dot(vec3_t *param_1,vec3_t *param_2)
+float __cdecl Vec3Dot(vec3_t *a,vec3_t *b)
 
 {
-  return param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-         param_1->v[2] * param_2->v[2];
+  return a->v[1] * b->v[1] + a->v[0] * b->v[0] + a->v[2] * b->v[2];
 }
 
 
@@ -2419,8 +2424,8 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
 
 {
   vec4_t *this_00;
-  vec3_t *this_01;
-  longlong *this_02;
+  vec3_t *outVector;
+  longlong *quat;
   vec3_t *pvVar1;
   dvar_t *pdVar2;
   undefined8 uVar3;
@@ -2429,38 +2434,38 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
   float *pfVar6;
   float *pfVar7;
   vec3_t *pvVar8;
-  FlightDynamicsRotorSystem *this_03;
-  vec3_t *this_04;
-  vec4_t *this_05;
-  int iVar9;
-  vec3_t *pvVar10;
+  FlightDynamicsRotorSystem *this_01;
+  vec3_t *this_02;
+  vec4_t *this_03;
+  int steps;
+  vec3_t *pvVar9;
+  float fVar10;
   float fVar11;
+  undefined1 auVar13 [16];
   float fVar12;
-  undefined1 auVar14 [16];
-  float fVar13;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar15 [64];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
+  float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
+  undefined1 auVar19 [16];
+  float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
+  undefined1 auVar23 [64];
+  float fVar24;
   float fVar25;
-  float fVar26;
+  undefined1 auVar27 [64];
   undefined1 auVar28 [64];
   undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
+  uint uVar30;
   uint uVar31;
   uint uVar32;
   uint uVar33;
   uint uVar34;
-  uint uVar35;
-  undefined1 auVar36 [64];
+  undefined1 auVar35 [64];
   undefined1 auStackY_3d8 [32];
   float local_398;
   float local_390;
@@ -2545,14 +2550,14 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
   trace_t local_148;
   ulonglong local_e0;
   undefined1 extraout_var_01 [60];
-  undefined1 auVar27 [64];
+  undefined1 auVar26 [64];
   
   local_2a8 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_3d8;
   local_35c = param_1;
   Sys_ProfBeginNamedEvent(0xffff0000,"HelicopterDynamics::ComputeLiftForces");
   pdVar2 = DVARFLT_fd_helicopter_swash_driver;
-  auVar36 = ZEXT464(0x3f800000);
+  auVar35 = ZEXT464(0x3f800000);
   if ((*(char *)((longlong)&this->_padding_ + 4) == '\0') && ((this->m_MainRotor).m_RotorRPM < 1.0))
   {
     (this->m_MainRotor).m_RotorRPM = 0.0;
@@ -2567,93 +2572,93 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
   Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_swash_driver);
   this->m_MainRotorSwashplateDriverOffset = (float)(pdVar2->current).integer;
   FlightDynamics::EnterSecondDerivativeMode((FlightDynamics *)this);
-  fVar12 = (this->m_MainRotor).m_RotorRPM;
-  local_320 = (FlightDynamicsManager *)CONCAT44(local_320._4_4_,fVar12);
-  this_01 = (vec3_t *)((longlong)&this->_padding_ + 4);
-  fVar11 = this_01->v[0];
-  fVar25 = *(float *)&this->_padding_;
-  fVar21 = *(float *)((longlong)&this->_padding_ + 4);
-  local_2c4 = fVar11 * fVar11 + fVar25 * fVar25 + fVar21 * fVar21;
+  fVar11 = (this->m_MainRotor).m_RotorRPM;
+  local_320 = (FlightDynamicsManager *)CONCAT44(local_320._4_4_,fVar11);
+  outVector = (vec3_t *)((longlong)&this->_padding_ + 4);
+  fVar10 = outVector->v[0];
+  fVar24 = *(float *)&this->_padding_;
+  fVar20 = *(float *)((longlong)&this->_padding_ + 4);
+  local_2c4 = fVar10 * fVar10 + fVar24 * fVar24 + fVar20 * fVar20;
   local_378 = SQRT(local_2c4);
-  auVar20 = ZEXT416((uint)local_378);
-  auVar29 = ZEXT1664(auVar20);
-  auVar14 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-  auVar14 = vblendvps_avx(auVar20,auVar36._0_16_,auVar14);
-  fVar18 = auVar36._0_4_ / auVar14._0_4_;
-  local_238.v[0] = fVar18 * fVar11;
-  local_238.v[1] = fVar18 * fVar25;
-  local_238.v[2] = fVar18 * fVar21;
-  (this->m_TailRotor).m_RotorRPM = fVar12 * HFD_TAIL_ROTOR_RATIO;
+  auVar19 = ZEXT416((uint)local_378);
+  auVar28 = ZEXT1664(auVar19);
+  auVar13 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+  auVar13 = vblendvps_avx(auVar19,auVar35._0_16_,auVar13);
+  fVar17 = auVar35._0_4_ / auVar13._0_4_;
+  local_238.v[0] = fVar17 * fVar10;
+  local_238.v[1] = fVar17 * fVar24;
+  local_238.v[2] = fVar17 * fVar20;
+  (this->m_TailRotor).m_RotorRPM = fVar11 * HFD_TAIL_ROTOR_RATIO;
   local_2d0 = HFD_TAIL_ROTOR_POSITION * *(float *)((longlong)&this->_padding_ + 4);
   local_2cc = HFD_TAIL_ROTOR_POSITION * *(float *)&this->_padding_;
   local_318 = HFD_TAIL_ROTOR_POSITION * *(float *)((longlong)&this->_padding_ + 4);
-  this_02 = &this->_padding_;
-  QuatTransform((vec4_t *)this_02,(vec3_t *)((longlong)&this->_padding_ + 4),&local_248);
-  fVar25 = auVar36._0_4_ / param_1;
-  auVar27 = ZEXT1664(CONCAT124(auVar36._4_12_,fVar25));
-  fVar12 = (local_248.v[0] - *(float *)((longlong)&this->_padding_ + 4)) * fVar25;
-  fVar11 = (local_248.v[1] - *(float *)&this->_padding_) * fVar25;
-  fVar25 = (local_248.v[2] - *(float *)((longlong)&this->_padding_ + 4)) * fVar25;
-  uVar31 = 0x80000000;
+  quat = &this->_padding_;
+  QuatTransform((vec4_t *)quat,(vec3_t *)((longlong)&this->_padding_ + 4),&local_248);
+  fVar24 = auVar35._0_4_ / param_1;
+  auVar26 = ZEXT1664(CONCAT124(auVar35._4_12_,fVar24));
+  fVar11 = (local_248.v[0] - *(float *)((longlong)&this->_padding_ + 4)) * fVar24;
+  fVar10 = (local_248.v[1] - *(float *)&this->_padding_) * fVar24;
+  fVar24 = (local_248.v[2] - *(float *)((longlong)&this->_padding_ + 4)) * fVar24;
+  uVar30 = 0x80000000;
+  uVar31 = 0;
   uVar32 = 0;
   uVar33 = 0;
-  uVar34 = 0;
-  fVar21 = -(fVar11 * *(float *)&this->_padding_ +
-             fVar12 * *(float *)((longlong)&this->_padding_ + 4) +
-            fVar25 * *(float *)((longlong)&this->_padding_ + 4));
-  local_248.v[0] = fVar21 * *(float *)((longlong)&this->_padding_ + 4) + fVar12;
-  local_248.v[1] = fVar21 * *(float *)&this->_padding_ + fVar11;
-  local_248.v[2] = fVar21 * *(float *)((longlong)&this->_padding_ + 4) + fVar25;
-  QuatTransform((vec4_t *)this_02,(vec3_t *)&this->_padding_,&local_228);
+  fVar20 = -(fVar10 * *(float *)&this->_padding_ +
+             fVar11 * *(float *)((longlong)&this->_padding_ + 4) +
+            fVar24 * *(float *)((longlong)&this->_padding_ + 4));
+  local_248.v[0] = fVar20 * *(float *)((longlong)&this->_padding_ + 4) + fVar11;
+  local_248.v[1] = fVar20 * *(float *)&this->_padding_ + fVar10;
+  local_248.v[2] = fVar20 * *(float *)((longlong)&this->_padding_ + 4) + fVar24;
+  QuatTransform((vec4_t *)quat,(vec3_t *)&this->_padding_,&local_228);
   pdVar2 = DVARINT_fd_helicopter_fbw_status;
-  fVar25 = auVar27._0_4_;
-  fVar12 = fVar25 * (local_228.v[0] - *(float *)&this->_padding_);
-  fVar11 = fVar25 * (local_228.v[1] - *(float *)((longlong)&this->_padding_ + 4));
-  fVar25 = fVar25 * (local_228.v[2] - *(float *)&this->_padding_);
-  fVar21 = (float)((uint)(fVar11 * *(float *)((longlong)&this->_padding_ + 4) +
-                          fVar12 * *(float *)&this->_padding_ + fVar25 * *(float *)&this->_padding_)
-                  ^ uVar31);
-  local_228.v[0] = fVar21 * *(float *)&this->_padding_ + fVar12;
-  local_228.v[1] = fVar21 * *(float *)((longlong)&this->_padding_ + 4) + fVar11;
-  local_228.v[2] = fVar21 * *(float *)&this->_padding_ + fVar25;
-  fVar12 = HFD_TAIL_ROTOR_LOCAL_VELOCITY_DIRECTION * HFD_TAIL_ROTOR_POSITION;
-  local_218.v[0] = fVar12 * local_248.v[0] + this_01->v[0];
-  local_218.v[1] = fVar12 * local_248.v[1] + *(float *)&this->_padding_;
-  local_218.v[2] = fVar12 * local_248.v[2] + *(float *)((longlong)&this->_padding_ + 4);
+  fVar24 = auVar26._0_4_;
+  fVar11 = fVar24 * (local_228.v[0] - *(float *)&this->_padding_);
+  fVar10 = fVar24 * (local_228.v[1] - *(float *)((longlong)&this->_padding_ + 4));
+  fVar24 = fVar24 * (local_228.v[2] - *(float *)&this->_padding_);
+  fVar20 = (float)((uint)(fVar10 * *(float *)((longlong)&this->_padding_ + 4) +
+                          fVar11 * *(float *)&this->_padding_ + fVar24 * *(float *)&this->_padding_)
+                  ^ uVar30);
+  local_228.v[0] = fVar20 * *(float *)&this->_padding_ + fVar11;
+  local_228.v[1] = fVar20 * *(float *)((longlong)&this->_padding_ + 4) + fVar10;
+  local_228.v[2] = fVar20 * *(float *)&this->_padding_ + fVar24;
+  fVar11 = HFD_TAIL_ROTOR_LOCAL_VELOCITY_DIRECTION * HFD_TAIL_ROTOR_POSITION;
+  local_218.v[0] = fVar11 * local_248.v[0] + outVector->v[0];
+  local_218.v[1] = fVar11 * local_248.v[1] + *(float *)&this->_padding_;
+  local_218.v[2] = fVar11 * local_248.v[2] + *(float *)((longlong)&this->_padding_ + 4);
   if (DVARINT_fd_helicopter_fbw_status == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_fbw_status);
-  fVar12 = (float)(pdVar2->current).integer;
-  fVar11 = HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_EXPO;
-  local_37c = fVar12;
+  fVar11 = (float)(pdVar2->current).integer;
+  fVar10 = HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_EXPO;
+  local_37c = fVar11;
   pFVar5 = BG_GetFlightDynamicsManager();
-  pvVar10 = (vec3_t *)((longlong)&this->_padding_ + 4);
+  pvVar9 = (vec3_t *)((longlong)&this->_padding_ + 4);
   local_364 = FD_ComputeExpo((pFVar5->m_UpAxis).v[1] * *(float *)&this->_padding_ +
-                             (pFVar5->m_UpAxis).v[0] * pvVar10->v[0] +
+                             (pFVar5->m_UpAxis).v[0] * pvVar9->v[0] +
                              (pFVar5->m_UpAxis).v[2] * *(float *)((longlong)&this->_padding_ + 4),
-                             fVar11);
-  fVar11 = HFD_FBW_GYRO_CYCLIC_AIL_BANKED_EXPO;
+                             fVar10);
+  fVar10 = HFD_FBW_GYRO_CYCLIC_AIL_BANKED_EXPO;
   pFVar5 = BG_GetFlightDynamicsManager();
   local_32c = FD_ComputeExpo(*(float *)((longlong)&this->_padding_ + 4) * (pFVar5->m_UpAxis).v[1] +
                              *(float *)&this->_padding_ * (pFVar5->m_UpAxis).v[0] +
-                             *(float *)&this->_padding_ * (pFVar5->m_UpAxis).v[2],fVar11);
-  fVar11 = HFD_FBW_GYRO_CYCLIC_AIL_BANKED_EXPO;
+                             *(float *)&this->_padding_ * (pFVar5->m_UpAxis).v[2],fVar10);
+  fVar10 = HFD_FBW_GYRO_CYCLIC_AIL_BANKED_EXPO;
   pFVar5 = BG_GetFlightDynamicsManager();
   local_2ec = FD_ComputeExpo(*(float *)&this->_padding_ * (pFVar5->m_UpAxis).v[1] +
                              *(float *)((longlong)&this->_padding_ + 4) * (pFVar5->m_UpAxis).v[0] +
                              *(float *)((longlong)&this->_padding_ + 4) * (pFVar5->m_UpAxis).v[2],
-                             fVar11);
-  local_360 = auVar36._0_4_;
-  if (fVar12 == 0.0) {
-    auVar24 = ZEXT1664(auVar36._0_16_);
+                             fVar10);
+  local_360 = auVar35._0_4_;
+  if (fVar11 == 0.0) {
+    auVar23 = ZEXT1664(auVar35._0_16_);
   }
   else {
-    auVar24 = ZEXT464((uint)this->m_ManualControlTimer);
+    auVar23 = ZEXT464((uint)this->m_ManualControlTimer);
   }
-  local_340 = auVar24._0_4_;
+  local_340 = auVar23._0_4_;
   (this->m_TailRotor).m_SmoothCollective = HFD_TAIL_ROTOR_SMOOTH_COLLECTIVE;
   (this->m_MainRotor).m_SmoothCollective = HFD_MAIN_ROTOR_SMOOTH_COLLECTIVE;
   local_384 = '\0';
@@ -2664,59 +2669,59 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
     this->m_GovernorRPM = HFD_GOVERNOR_MAX_SPEED;
     *(undefined1 *)&this->_padding_ = 0;
     this->m_ManualControlTimer = 1.0;
-    auVar24 = ZEXT1664(auVar36._0_16_);
+    auVar23 = ZEXT1664(auVar35._0_16_);
     local_340 = local_360;
   }
-  auVar30 = ZEXT1264(ZEXT812(0));
+  auVar29 = ZEXT1264(ZEXT812(0));
   local_368 = 0.0;
   local_374 = 0.0;
-  fVar12 = HFD_FBW_GROUND_PRESSURE_GAIN_EXPO;
-  fVar11 = FlightDynamicsRotorSystem::UpdateGroundEffect
+  fVar11 = HFD_FBW_GROUND_PRESSURE_GAIN_EXPO;
+  fVar10 = FlightDynamicsRotorSystem::UpdateGroundEffect
                      (&this->m_MainRotor,
                       HFD_BLADE_GROUND_EFFECT_DISTANCE_FACTOR * (this->m_MainRotor).m_BladeLength,
                       HFD_BLADE_GROUND_EFFECT_MULTIPLIER,param_1);
-  fVar11 = I_fclamp(fVar11,0.0,auVar36._0_4_);
-  fVar12 = FD_ComputeExpo(fVar11,fVar12);
-  fVar11 = auVar27._0_4_ * 0.1;
-  fVar25 = auVar36._0_4_;
-  if (fVar25 < fVar11) {
-    fVar11 = fVar25 / fVar11;
-    fVar12 = (this->m_GroundEffectPressure - fVar11 * this->m_GroundEffectPressure) +
-             fVar11 * fVar12;
+  fVar10 = I_fclamp(fVar10,0.0,auVar35._0_4_);
+  fVar11 = FD_ComputeExpo(fVar10,fVar11);
+  fVar10 = auVar26._0_4_ * 0.1;
+  fVar24 = auVar35._0_4_;
+  if (fVar24 < fVar10) {
+    fVar10 = fVar24 / fVar10;
+    fVar11 = (this->m_GroundEffectPressure - fVar10 * this->m_GroundEffectPressure) +
+             fVar10 * fVar11;
   }
-  this->m_GroundEffectPressure = fVar12;
-  uVar35 = 0x7fffffff;
+  this->m_GroundEffectPressure = fVar11;
+  uVar34 = 0x7fffffff;
   if ((local_37c != 0.0) &&
      (((((char)this->_padding_ != '\0' && (*(char *)((longlong)&this->_padding_ + 5) != '\0')) ||
-       (local_37c == 2.8026e-45)) || (auVar24._0_4_ < fVar25)))) {
-    local_30c = I_fclamp((auVar27._0_4_ - 30.0) * 0.033333335,0.0,fVar25);
+       (local_37c == 2.8026e-45)) || (auVar23._0_4_ < fVar24)))) {
+    local_30c = I_fclamp((auVar26._0_4_ - 30.0) * 0.033333335,0.0,fVar24);
     local_384 = '\x01';
     (this->m_MainRotor).m_SmoothCollective = false;
     (this->m_TailRotor).m_SmoothCollective = false;
-    local_38c = auVar30._0_4_;
+    local_38c = auVar29._0_4_;
     local_388 = local_38c;
     local_350 = local_38c;
     TranslateUserControlInputsToFBW(this,&local_38c,&local_388,&local_374,&local_350);
     local_368 = local_374;
     local_398 = local_38c;
-    fVar12 = auVar36._0_4_;
-    if ((float)((uint)local_374 & uVar35) <= 0.001) {
-      fVar11 = (float)((uint)local_38c & uVar35) * param_1;
-      fVar25 = (float)((uint)local_388 & uVar35) * param_1;
-      fVar12 = (fVar12 - fVar25) *
-               ((fVar12 - fVar11) *
-                ((fVar12 - param_1 * HFD_FBW_SMOOTH_COLLECTIVE_RATE_RAMP_DOWN) *
+    fVar11 = auVar35._0_4_;
+    if ((float)((uint)local_374 & uVar34) <= 0.001) {
+      fVar10 = (float)((uint)local_38c & uVar34) * param_1;
+      fVar24 = (float)((uint)local_388 & uVar34) * param_1;
+      fVar11 = (fVar11 - fVar24) *
+               ((fVar11 - fVar10) *
+                ((fVar11 - param_1 * HFD_FBW_SMOOTH_COLLECTIVE_RATE_RAMP_DOWN) *
                  this->m_CollectiveSmoothingValue +
-                param_1 * HFD_FBW_SMOOTH_COLLECTIVE_RATE_RAMP_DOWN * local_374) + fVar11 * local_374
+                param_1 * HFD_FBW_SMOOTH_COLLECTIVE_RATE_RAMP_DOWN * local_374) + fVar10 * local_374
                );
     }
     else {
-      fVar25 = param_1 * HFD_FBW_SMOOTH_COLLECTIVE_RATE_RAMP_UP;
-      fVar12 = (fVar12 - fVar25) * this->m_CollectiveSmoothingValue;
+      fVar24 = param_1 * HFD_FBW_SMOOTH_COLLECTIVE_RATE_RAMP_UP;
+      fVar11 = (fVar11 - fVar24) * this->m_CollectiveSmoothingValue;
     }
-    this->m_CollectiveSmoothingValue = fVar12 + fVar25 * local_374;
-    fVar11 = local_374;
-    fVar12 = local_388;
+    this->m_CollectiveSmoothingValue = fVar11 + fVar24 * local_374;
+    fVar10 = local_374;
+    fVar11 = local_388;
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_start_no_input_before_spoolup,
                        "fd_helicopter_start_no_input_before_spoolup");
@@ -2725,30 +2730,30 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
        ((this->m_MainRotor).m_RotorRPM <
         HFD_GOVERNOR_MAX_SPEED - HFD_FBW_GOVERNOR_OPERATING_RPM_THRESHOLD)) {
       local_398 = 0.0;
-      fVar12 = 0.0;
       fVar11 = 0.0;
+      fVar10 = 0.0;
       local_368 = 0.0;
       local_374 = 0.0;
     }
     local_2f4 = SQRT(*(float *)&this->_padding_ * *(float *)&this->_padding_ +
-                     this_01->v[0] * this_01->v[0]);
+                     outVector->v[0] * outVector->v[0]);
     local_354 = local_238.v[1] * *(float *)&this->_padding_ +
                 local_238.v[0] * *(float *)((longlong)&this->_padding_ + 4) +
                 local_238.v[2] * *(float *)((longlong)&this->_padding_ + 4);
-    fVar25 = local_238.v[1] * *(float *)((longlong)&this->_padding_ + 4) +
+    fVar24 = local_238.v[1] * *(float *)((longlong)&this->_padding_ + 4) +
              local_238.v[0] * *(float *)&this->_padding_ +
              local_238.v[2] * *(float *)&this->_padding_;
     pFVar5 = BG_GetFlightDynamicsManager();
-    fVar18 = (float)((uint)(pFVar5->m_UpAxis).v[0] ^ uVar31);
-    fVar23 = (float)((uint)(pFVar5->m_UpAxis).v[1] ^ uVar31);
-    fVar26 = (float)((uint)(pFVar5->m_UpAxis).v[2] ^ uVar31);
-    fVar21 = Dvar_GetFloat_Internal_DebugName
+    fVar17 = (float)((uint)(pFVar5->m_UpAxis).v[0] ^ uVar30);
+    fVar22 = (float)((uint)(pFVar5->m_UpAxis).v[1] ^ uVar30);
+    fVar25 = (float)((uint)(pFVar5->m_UpAxis).v[2] ^ uVar30);
+    fVar20 = Dvar_GetFloat_Internal_DebugName
                        (DVARFLT_fd_helicopter_altitude_speedLimiter_range,
                         "fd_helicopter_altitude_speedLimiter_range");
-    local_298._4_4_ = fVar23 * fVar21 + *(float *)&this->_padding_;
-    local_298._0_4_ = fVar18 * fVar21 + *(float *)((longlong)&this->_padding_ + 4);
-    fStack_290 = fVar21 * fVar26 + *(float *)((longlong)&this->_padding_ + 4);
-    local_148.fraction = auVar36._0_4_;
+    local_298._4_4_ = fVar22 * fVar20 + *(float *)&this->_padding_;
+    local_298._0_4_ = fVar17 * fVar20 + *(float *)((longlong)&this->_padding_ + 4);
+    fStack_290 = fVar20 * fVar25 + *(float *)((longlong)&this->_padding_ + 4);
+    local_148.fraction = auVar35._0_4_;
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_altitude_speedLimiter,
                        "fd_helicopter_altitude_speedLimiter");
@@ -2762,184 +2767,184 @@ void __thiscall HelicopterDynamics::ComputeLiftForces(HelicopterDynamics *this,f
                (Bounds *)0x0,0x831,(TraceData *)0x0);
     }
     local_2f0 = local_148.fraction;
-    fVar18 = -0.001;
-    fVar21 = HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_FORWARD;
+    fVar17 = -0.001;
+    fVar20 = HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_FORWARD;
     if ((local_354 < -0.001) &&
-       (fVar21 = HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_BACKWARD, -0.001 <= fVar12)) {
-      fVar21 = HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_FORWARD * 0.5;
+       (fVar20 = HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_BACKWARD, -0.001 <= fVar11)) {
+      fVar20 = HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_FORWARD * 0.5;
     }
-    fVar21 = auVar36._0_4_ / fVar21;
-    auVar27 = ZEXT1664(CONCAT124(auVar36._4_12_,fVar21));
-    fVar23 = local_378;
-    fVar21 = I_fclamp(local_378 * (float)((uint)local_354 & uVar35) * fVar21,0.0,auVar36._0_4_);
-    fVar21 = auVar36._0_4_ - fVar21;
-    local_380 = I_fclamp(auVar27._0_4_ * fVar23,0.0,auVar36._0_4_);
-    local_380 = auVar36._0_4_ - local_380;
-    local_348 = I_fclamp((fVar23 * (float)((uint)fVar25 & uVar35)) /
-                         HFD_FBW_GYRO_AILERON_SPEED_LIMIT,0.0,auVar36._0_4_);
-    local_348 = auVar36._0_4_ - local_348;
-    fVar23 = I_fclamp(fVar23 / HFD_FBW_GYRO_AILERON_SPEED_LIMIT,0.0,auVar36._0_4_);
-    fVar23 = auVar36._0_4_ - fVar23;
-    local_360 = fVar23;
-    local_344 = FD_ComputeExpo(fVar23,HFD_FBW_GYRO_AILERON_SPEED_LIMIT_EXPO);
-    fVar26 = FD_ComputeExpo(local_380,HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_EXPO);
-    local_288[0] = fVar26;
+    fVar20 = auVar35._0_4_ / fVar20;
+    auVar26 = ZEXT1664(CONCAT124(auVar35._4_12_,fVar20));
+    fVar22 = local_378;
+    fVar20 = I_fclamp(local_378 * (float)((uint)local_354 & uVar34) * fVar20,0.0,auVar35._0_4_);
+    fVar20 = auVar35._0_4_ - fVar20;
+    local_380 = I_fclamp(auVar26._0_4_ * fVar22,0.0,auVar35._0_4_);
+    local_380 = auVar35._0_4_ - local_380;
+    local_348 = I_fclamp((fVar22 * (float)((uint)fVar24 & uVar34)) /
+                         HFD_FBW_GYRO_AILERON_SPEED_LIMIT,0.0,auVar35._0_4_);
+    local_348 = auVar35._0_4_ - local_348;
+    fVar22 = I_fclamp(fVar22 / HFD_FBW_GYRO_AILERON_SPEED_LIMIT,0.0,auVar35._0_4_);
+    fVar22 = auVar35._0_4_ - fVar22;
+    local_360 = fVar22;
+    local_344 = FD_ComputeExpo(fVar22,HFD_FBW_GYRO_AILERON_SPEED_LIMIT_EXPO);
+    fVar25 = FD_ComputeExpo(local_380,HFD_FBW_GYRO_ELEVATOR_SPEED_LIMIT_EXPO);
+    local_288[0] = fVar25;
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_fbw_enhancer,"fd_helicopter_fbw_enhancer");
     if ((bVar4) && (*(char *)((longlong)&this->_padding_ + 4) != '\0')) {
-      if (fVar18 <= local_354) {
-        fVar18 = this->m_GyroFBWEnhancerBackwardsAccumulator - param_1;
+      if (fVar17 <= local_354) {
+        fVar17 = this->m_GyroFBWEnhancerBackwardsAccumulator - param_1;
       }
       else {
-        fVar18 = param_1 + this->m_GyroFBWEnhancerBackwardsAccumulator;
+        fVar17 = param_1 + this->m_GyroFBWEnhancerBackwardsAccumulator;
       }
-      this->m_GyroFBWEnhancerBackwardsAccumulator = fVar18;
-      fVar18 = I_fclamp(fVar18,0.0,auVar36._0_4_);
-      this->m_GyroFBWEnhancerBackwardsAccumulator = fVar18;
-      if (fVar18 <= 0.001) goto LAB_140338b33;
-      fVar18 = FD_ComputeExpo(fVar23,HFD_USE_ENHANCED_FBW_RESPONSE_REVERSE_LIMITER_VEC_EXPO);
-      auVar27 = ZEXT464((uint)fVar21);
-      fVar23 = FD_ComputeExpo(fVar21,HFD_USE_ENHANCED_FBW_RESPONSE_REVERSE_LIMITER_VEC_EXPO);
-      fVar26 = (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar35);
-      fVar18 = I_fclamp(auVar36._0_4_ - SQRT(fVar18 * fVar18 + fVar23 * fVar23),0.0,auVar36._0_4_);
-      fVar18 = I_fclamp(fVar18 + fVar26,0.0,auVar36._0_4_);
-      fVar18 = auVar36._0_4_ - fVar18 * this->m_GyroFBWEnhancerBackwardsAccumulator;
-      fVar12 = fVar12 * fVar18;
-      local_398 = fVar18 * local_398;
+      this->m_GyroFBWEnhancerBackwardsAccumulator = fVar17;
+      fVar17 = I_fclamp(fVar17,0.0,auVar35._0_4_);
+      this->m_GyroFBWEnhancerBackwardsAccumulator = fVar17;
+      if (fVar17 <= 0.001) goto LAB_140338b33;
+      fVar17 = FD_ComputeExpo(fVar22,HFD_USE_ENHANCED_FBW_RESPONSE_REVERSE_LIMITER_VEC_EXPO);
+      auVar26 = ZEXT464((uint)fVar20);
+      fVar22 = FD_ComputeExpo(fVar20,HFD_USE_ENHANCED_FBW_RESPONSE_REVERSE_LIMITER_VEC_EXPO);
+      fVar25 = (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar34);
+      fVar17 = I_fclamp(auVar35._0_4_ - SQRT(fVar17 * fVar17 + fVar22 * fVar22),0.0,auVar35._0_4_);
+      fVar17 = I_fclamp(fVar17 + fVar25,0.0,auVar35._0_4_);
+      fVar17 = auVar35._0_4_ - fVar17 * this->m_GyroFBWEnhancerBackwardsAccumulator;
+      fVar11 = fVar11 * fVar17;
+      local_398 = fVar17 * local_398;
     }
     else {
       this->m_GyroFBWEnhancerBackwardsAccumulator = 0.0;
 LAB_140338b33:
-      auVar27 = ZEXT464((uint)fVar21);
+      auVar26 = ZEXT464((uint)fVar20);
     }
     *(float *)&this->_padding_ = local_398;
     *(float *)((longlong)&this->_padding_ + 4) = local_374;
+    *(float *)&this->_padding_ = fVar10;
     *(float *)&this->_padding_ = fVar11;
-    *(float *)&this->_padding_ = fVar12;
-    auVar29._0_4_ = FlightDynamics::ComputeDeadzone(local_374,HFD_CONTROL_INPUT_RUDDER_DEADZONE);
-    auVar29._4_60_ = extraout_var;
-    auVar28 = ZEXT1664(auVar29._0_16_);
-    local_350 = auVar29._0_4_;
-    fVar18 = FlightDynamics::ComputeDeadzone(fVar12,HFD_CONTROL_INPUT_ELEVATOR_DEADZONE);
-    fVar12 = auVar36._0_4_ - local_360;
-    auVar24._0_4_ =
-         FD_ComputeExpo(fVar18,(auVar36._0_4_ - fVar12) * HFD_CONTROL_INPUT_ELEVATOR_EXPO +
-                               fVar12 * HFD_CONTROL_INPUT_ELEVATOR_EXPO_SPEED);
-    auVar24._4_60_ = extraout_var_00;
-    auVar24 = ZEXT1664(auVar24._0_16_);
-    fVar18 = FlightDynamics::ComputeDeadzone(local_398,HFD_CONTROL_INPUT_AILERON_DEADZONE);
-    fVar12 = auVar36._0_4_ - local_344;
-    auVar15._0_4_ =
-         FD_ComputeExpo(fVar18,(auVar36._0_4_ - fVar12) * HFD_CONTROL_INPUT_AILERON_EXPO +
-                               fVar12 * HFD_CONTROL_INPUT_AILERON_EXPO_SPEED);
-    auVar15._4_60_ = extraout_var_01;
-    auVar14 = auVar15._0_16_;
-    auVar29 = ZEXT1664(auVar14);
-    if (local_354 <= auVar30._0_4_) {
-      auVar16._0_4_ = (uint)auVar27._0_4_ ^ uVar31;
-      auVar16._4_4_ = auVar27._4_4_ ^ uVar32;
-      auVar16._8_4_ = auVar27._8_4_ ^ uVar33;
-      auVar16._12_4_ = auVar27._12_4_ ^ uVar34;
-      auVar20 = vcmpss_avx(auVar24._0_16_,auVar16,1);
-      auVar20 = vblendvps_avx(auVar24._0_16_,auVar16,auVar20);
-      auVar24 = ZEXT1664(auVar20);
-      local_388 = auVar20._0_4_;
+    auVar28._0_4_ = FlightDynamics::ComputeDeadzone(local_374,HFD_CONTROL_INPUT_RUDDER_DEADZONE);
+    auVar28._4_60_ = extraout_var;
+    auVar27 = ZEXT1664(auVar28._0_16_);
+    local_350 = auVar28._0_4_;
+    fVar17 = FlightDynamics::ComputeDeadzone(fVar11,HFD_CONTROL_INPUT_ELEVATOR_DEADZONE);
+    fVar11 = auVar35._0_4_ - local_360;
+    auVar23._0_4_ =
+         FD_ComputeExpo(fVar17,(auVar35._0_4_ - fVar11) * HFD_CONTROL_INPUT_ELEVATOR_EXPO +
+                               fVar11 * HFD_CONTROL_INPUT_ELEVATOR_EXPO_SPEED);
+    auVar23._4_60_ = extraout_var_00;
+    auVar23 = ZEXT1664(auVar23._0_16_);
+    fVar17 = FlightDynamics::ComputeDeadzone(local_398,HFD_CONTROL_INPUT_AILERON_DEADZONE);
+    fVar11 = auVar35._0_4_ - local_344;
+    auVar14._0_4_ =
+         FD_ComputeExpo(fVar17,(auVar35._0_4_ - fVar11) * HFD_CONTROL_INPUT_AILERON_EXPO +
+                               fVar11 * HFD_CONTROL_INPUT_AILERON_EXPO_SPEED);
+    auVar14._4_60_ = extraout_var_01;
+    auVar13 = auVar14._0_16_;
+    auVar28 = ZEXT1664(auVar13);
+    if (local_354 <= auVar29._0_4_) {
+      auVar15._0_4_ = (uint)auVar26._0_4_ ^ uVar30;
+      auVar15._4_4_ = auVar26._4_4_ ^ uVar31;
+      auVar15._8_4_ = auVar26._8_4_ ^ uVar32;
+      auVar15._12_4_ = auVar26._12_4_ ^ uVar33;
+      auVar19 = vcmpss_avx(auVar23._0_16_,auVar15,1);
+      auVar19 = vblendvps_avx(auVar23._0_16_,auVar15,auVar19);
+      auVar23 = ZEXT1664(auVar19);
+      local_388 = auVar19._0_4_;
     }
-    else if (auVar27._0_4_ < auVar24._0_4_) {
-      auVar24 = ZEXT1664(auVar27._0_16_);
+    else if (auVar26._0_4_ < auVar23._0_4_) {
+      auVar23 = ZEXT1664(auVar26._0_16_);
     }
-    if (auVar30._0_4_ <= fVar25) {
-      auVar17._0_4_ = (uint)local_348 ^ uVar31;
-      auVar17._4_4_ = uVar32;
-      auVar17._8_4_ = uVar33;
-      auVar17._12_4_ = uVar34;
-      auVar20 = vcmpss_avx(auVar14,auVar17,1);
-      auVar14 = vblendvps_avx(auVar14,auVar17,auVar20);
-      auVar29 = ZEXT1664(auVar14);
-      local_38c = auVar14._0_4_;
+    if (auVar29._0_4_ <= fVar24) {
+      auVar16._0_4_ = (uint)local_348 ^ uVar30;
+      auVar16._4_4_ = uVar31;
+      auVar16._8_4_ = uVar32;
+      auVar16._12_4_ = uVar33;
+      auVar19 = vcmpss_avx(auVar13,auVar16,1);
+      auVar13 = vblendvps_avx(auVar13,auVar16,auVar19);
+      auVar28 = ZEXT1664(auVar13);
+      local_38c = auVar13._0_4_;
     }
-    else if (local_348 < auVar15._0_4_) {
-      auVar29 = ZEXT464((uint)local_348);
+    else if (local_348 < auVar14._0_4_) {
+      auVar28 = ZEXT464((uint)local_348);
     }
-    fVar12 = I_fclamp(fVar11 * this->m_EmergencyLevelForCollective,0.0,auVar36._0_4_);
-    fVar18 = auVar36._0_4_;
-    fVar12 = (fVar18 - fVar12) * auVar24._0_4_ + auVar24._0_4_ * 0.75 * fVar12;
-    fVar25 = (float)((uint)(fVar11 * this->m_EmergencyLevelForCollective) & uVar35);
-    fVar25 = (fVar18 - fVar25) * auVar29._0_4_ + auVar29._0_4_ * 0.5 * fVar25;
-    local_36c = fVar12;
-    fVar18 = I_fclamp((float)((uint)fVar11 ^ uVar31),0.0,fVar18);
-    fVar23 = auVar36._0_4_;
-    fVar25 = (fVar23 - fVar18) * fVar25 + fVar25 * 0.75 * fVar18;
-    local_200 = auVar30._0_4_;
-    if (local_200 < fVar25 * local_32c) {
-      fVar25 = (fVar23 - (float)((uint)local_32c & uVar35)) * fVar25;
+    fVar11 = I_fclamp(fVar10 * this->m_EmergencyLevelForCollective,0.0,auVar35._0_4_);
+    fVar17 = auVar35._0_4_;
+    fVar11 = (fVar17 - fVar11) * auVar23._0_4_ + auVar23._0_4_ * 0.75 * fVar11;
+    fVar24 = (float)((uint)(fVar10 * this->m_EmergencyLevelForCollective) & uVar34);
+    fVar24 = (fVar17 - fVar24) * auVar28._0_4_ + auVar28._0_4_ * 0.5 * fVar24;
+    local_36c = fVar11;
+    fVar17 = I_fclamp((float)((uint)fVar10 ^ uVar30),0.0,fVar17);
+    fVar22 = auVar35._0_4_;
+    fVar24 = (fVar22 - fVar17) * fVar24 + fVar24 * 0.75 * fVar17;
+    local_200 = auVar29._0_4_;
+    if (local_200 < fVar24 * local_32c) {
+      fVar24 = (fVar22 - (float)((uint)local_32c & uVar34)) * fVar24;
     }
     local_208 = *(float *)&this->_padding_;
-    fVar18 = *(float *)((longlong)&this->_padding_ + 4);
-    auVar20 = ZEXT416((uint)SQRT(local_208 * local_208 + fVar18 * fVar18));
-    auVar14 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-    auVar14 = vblendvps_avx(auVar20,auVar36._0_16_,auVar14);
-    fStack_204 = fVar23 / auVar14._0_4_;
+    fVar17 = *(float *)((longlong)&this->_padding_ + 4);
+    auVar19 = ZEXT416((uint)SQRT(local_208 * local_208 + fVar17 * fVar17));
+    auVar13 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+    auVar13 = vblendvps_avx(auVar19,auVar35._0_16_,auVar13);
+    fStack_204 = fVar22 / auVar13._0_4_;
     local_208 = local_208 * fStack_204;
-    fStack_204 = fStack_204 * fVar18;
+    fStack_204 = fStack_204 * fVar17;
     local_1c8 = *(float *)((longlong)&this->_padding_ + 4);
-    fVar18 = *(float *)&this->_padding_;
-    auVar20 = ZEXT416((uint)SQRT(local_1c8 * local_1c8 + fVar18 * fVar18));
-    auVar14 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-    auVar14 = vblendvps_avx(auVar20,auVar36._0_16_,auVar14);
-    fStack_1c4 = fVar23 / auVar14._0_4_;
+    fVar17 = *(float *)&this->_padding_;
+    auVar19 = ZEXT416((uint)SQRT(local_1c8 * local_1c8 + fVar17 * fVar17));
+    auVar13 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
+    auVar13 = vblendvps_avx(auVar19,auVar35._0_16_,auVar13);
+    fStack_1c4 = fVar22 / auVar13._0_4_;
     local_1c8 = local_1c8 * fStack_1c4;
-    fStack_1c4 = fStack_1c4 * fVar18;
-    local_38c = SQRT(fVar12 * fVar12 + fVar25 * fVar25);
-    fVar12 = this_01->v[0];
-    fVar18 = (this->m_GyroVelocityDelta).v[0];
-    fVar26 = *(float *)&this->_padding_;
-    fVar19 = (this->m_GyroVelocityDelta).v[1];
-    fVar13 = *(float *)((longlong)&this->_padding_ + 4);
-    fVar22 = (this->m_GyroVelocityDelta).v[2];
-    (this->m_GyroVelocityDelta).v[0] = fVar12;
+    fStack_1c4 = fStack_1c4 * fVar17;
+    local_38c = SQRT(fVar11 * fVar11 + fVar24 * fVar24);
+    fVar11 = outVector->v[0];
+    fVar17 = (this->m_GyroVelocityDelta).v[0];
+    fVar25 = *(float *)&this->_padding_;
+    fVar18 = (this->m_GyroVelocityDelta).v[1];
+    fVar12 = *(float *)((longlong)&this->_padding_ + 4);
+    fVar21 = (this->m_GyroVelocityDelta).v[2];
+    (this->m_GyroVelocityDelta).v[0] = fVar11;
     (this->m_GyroVelocityDelta).v[1] = *(float *)&this->_padding_;
     (this->m_GyroVelocityDelta).v[2] = *(float *)((longlong)&this->_padding_ + 4);
-    auVar27 = ZEXT1664(CONCAT124(auVar36._4_12_,fVar23 / param_1));
-    fVar23 = (fVar23 / param_1) * HFD_GYRO_ACCELERATION_PID_FACTOR;
-    fVar12 = fVar23 * (fVar12 - fVar18) + this_01->v[0];
-    local_2e4 = fVar23 * (fVar26 - fVar19) + *(float *)&this->_padding_;
-    fVar18 = fVar23 * (fVar13 - fVar22) + *(float *)((longlong)&this->_padding_ + 4);
-    local_2c8 = fVar12 * local_208 + local_2e4 * fStack_204 + fVar18 * local_200;
+    auVar26 = ZEXT1664(CONCAT124(auVar35._4_12_,fVar22 / param_1));
+    fVar22 = (fVar22 / param_1) * HFD_GYRO_ACCELERATION_PID_FACTOR;
+    fVar11 = fVar22 * (fVar11 - fVar17) + outVector->v[0];
+    local_2e4 = fVar22 * (fVar25 - fVar18) + *(float *)&this->_padding_;
+    fVar17 = fVar22 * (fVar12 - fVar21) + *(float *)((longlong)&this->_padding_ + 4);
+    local_2c8 = fVar11 * local_208 + local_2e4 * fStack_204 + fVar17 * local_200;
     local_304 = local_2e4 * *(float *)&this->_padding_ +
-                fVar12 * *(float *)((longlong)&this->_padding_ + 4) +
-                fVar18 * *(float *)((longlong)&this->_padding_ + 4);
-    local_37c = fVar18;
-    local_33c = fVar12;
+                fVar11 * *(float *)((longlong)&this->_padding_ + 4) +
+                fVar17 * *(float *)((longlong)&this->_padding_ + 4);
+    local_37c = fVar17;
+    local_33c = fVar11;
     local_1c0 = local_200;
     pFVar5 = BG_GetFlightDynamicsManager();
-    local_358 = local_2e4 * (pFVar5->m_UpAxis).v[1] + fVar12 * (pFVar5->m_UpAxis).v[0] +
-                fVar18 * (pFVar5->m_UpAxis).v[2];
-    local_2dc = HFD_GYRO_VELOCITY_PID_FACTOR * this_01->v[0] +
+    local_358 = local_2e4 * (pFVar5->m_UpAxis).v[1] + fVar11 * (pFVar5->m_UpAxis).v[0] +
+                fVar17 * (pFVar5->m_UpAxis).v[2];
+    local_2dc = HFD_GYRO_VELOCITY_PID_FACTOR * outVector->v[0] +
                 *(float *)((longlong)&this->_padding_ + 4);
     local_328 = HFD_GYRO_VELOCITY_PID_FACTOR * *(float *)&this->_padding_ +
                 *(float *)&this->_padding_;
     local_310 = HFD_GYRO_VELOCITY_PID_FACTOR * *(float *)((longlong)&this->_padding_ + 4) +
                 *(float *)((longlong)&this->_padding_ + 4);
-    QuatTransform((vec4_t *)this_02,(vec3_t *)((longlong)&this->_padding_ + 4),&local_1a8);
-    fVar12 = *(float *)((longlong)&this->_padding_ + 4) * *(float *)&this->_padding_ +
-             pvVar10->v[0] * *(float *)&this->_padding_ +
+    QuatTransform((vec4_t *)quat,(vec3_t *)((longlong)&this->_padding_ + 4),&local_1a8);
+    fVar11 = *(float *)((longlong)&this->_padding_ + 4) * *(float *)&this->_padding_ +
+             pvVar9->v[0] * *(float *)&this->_padding_ +
              *(float *)&this->_padding_ * *(float *)((longlong)&this->_padding_ + 4);
-    QuatTransform((vec4_t *)this_02,pvVar10,&local_1a8);
-    fVar26 = auVar27._0_4_ * HFD_GYRO_ANGULAR_CYCLIC_VELOCITY_FACTOR;
-    fVar18 = (local_1a8.v[0] - pvVar10->v[0]) * fVar26 + pvVar10->v[0];
-    fVar23 = (local_1a8.v[1] - *(float *)&this->_padding_) * fVar26 + *(float *)&this->_padding_;
-    fVar26 = (local_1a8.v[2] - *(float *)((longlong)&this->_padding_ + 4)) * fVar26 +
+    QuatTransform((vec4_t *)quat,pvVar9,&local_1a8);
+    fVar25 = auVar26._0_4_ * HFD_GYRO_ANGULAR_CYCLIC_VELOCITY_FACTOR;
+    fVar17 = (local_1a8.v[0] - pvVar9->v[0]) * fVar25 + pvVar9->v[0];
+    fVar22 = (local_1a8.v[1] - *(float *)&this->_padding_) * fVar25 + *(float *)&this->_padding_;
+    fVar25 = (local_1a8.v[2] - *(float *)((longlong)&this->_padding_ + 4)) * fVar25 +
              *(float *)((longlong)&this->_padding_ + 4);
-    auVar20 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar18 * fVar18 + fVar26 * fVar26));
-    auVar27 = ZEXT464(0x80000000);
-    auVar14 = vcmpss_avx(auVar20,auVar27._0_16_,2);
-    auVar14 = vblendvps_avx(auVar20,auVar36._0_16_,auVar14);
-    local_338._0_4_ = auVar14._0_4_;
-    fVar19 = auVar36._0_4_ / local_338._0_4_;
-    local_278.v[0] = fVar18 * fVar19;
-    local_278.v[1] = fVar23 * fVar19;
-    local_278.v[2] = fVar26 * fVar19;
+    auVar19 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar17 * fVar17 + fVar25 * fVar25));
+    auVar26 = ZEXT464(0x80000000);
+    auVar13 = vcmpss_avx(auVar19,auVar26._0_16_,2);
+    auVar13 = vblendvps_avx(auVar19,auVar35._0_16_,auVar13);
+    local_338._0_4_ = auVar13._0_4_;
+    fVar18 = auVar35._0_4_ / local_338._0_4_;
+    local_278.v[0] = fVar17 * fVar18;
+    local_278.v[1] = fVar22 * fVar18;
+    local_278.v[2] = fVar25 * fVar18;
     pFVar5 = BG_GetFlightDynamicsManager();
     Vec3Cross(&pFVar5->m_UpAxis,&local_278,(vec3_t *)local_298);
     local_2d4 = (float)local_298._4_4_ * *(float *)&this->_padding_ +
@@ -2948,31 +2953,31 @@ LAB_140338b33:
     local_300 = (float)local_298._4_4_ * *(float *)((longlong)&this->_padding_ + 4) +
                 (float)local_298._0_4_ * *(float *)&this->_padding_ +
                 fStack_290 * *(float *)&this->_padding_;
-    local_2fc = fVar12 * *(float *)((longlong)&this->_padding_ + 4) + *(float *)&this->_padding_;
-    local_2f8 = fVar12 * *(float *)&this->_padding_ + *(float *)((longlong)&this->_padding_ + 4);
-    auVar20 = ZEXT416((uint)SQRT(local_2fc * local_2fc + local_2f8 * local_2f8));
-    auVar14 = vcmpss_avx(auVar20,auVar27._0_16_,2);
-    auVar14 = vblendvps_avx(auVar20,auVar36._0_16_,auVar14);
-    fVar18 = auVar36._0_4_ / auVar14._0_4_;
-    local_2fc = local_2fc * fVar18;
-    local_2f8 = local_2f8 * fVar18;
-    fVar18 = *(float *)((longlong)&this->_padding_ + 4) +
-             fVar12 * HFD_TAIL_GYRO_ANGULAR_VELOCITY_MULTIPLIER * *(float *)&this->_padding_;
-    fVar23 = *(float *)&this->_padding_ +
-             fVar12 * HFD_TAIL_GYRO_ANGULAR_VELOCITY_MULTIPLIER *
+    local_2fc = fVar11 * *(float *)((longlong)&this->_padding_ + 4) + *(float *)&this->_padding_;
+    local_2f8 = fVar11 * *(float *)&this->_padding_ + *(float *)((longlong)&this->_padding_ + 4);
+    auVar19 = ZEXT416((uint)SQRT(local_2fc * local_2fc + local_2f8 * local_2f8));
+    auVar13 = vcmpss_avx(auVar19,auVar26._0_16_,2);
+    auVar13 = vblendvps_avx(auVar19,auVar35._0_16_,auVar13);
+    fVar17 = auVar35._0_4_ / auVar13._0_4_;
+    local_2fc = local_2fc * fVar17;
+    local_2f8 = local_2f8 * fVar17;
+    fVar17 = *(float *)((longlong)&this->_padding_ + 4) +
+             fVar11 * HFD_TAIL_GYRO_ANGULAR_VELOCITY_MULTIPLIER * *(float *)&this->_padding_;
+    fVar22 = *(float *)&this->_padding_ +
+             fVar11 * HFD_TAIL_GYRO_ANGULAR_VELOCITY_MULTIPLIER *
              *(float *)((longlong)&this->_padding_ + 4);
-    auVar20 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar18 * fVar18));
-    auVar14 = vcmpss_avx(auVar20,auVar27._0_16_,2);
-    auVar14 = vblendvps_avx(auVar20,auVar36._0_16_,auVar14);
-    local_338 = (float *)CONCAT44(local_338._4_4_,auVar14._0_4_);
-    fVar26 = auVar36._0_4_ / auVar14._0_4_;
-    local_258.v[0] = fVar18 * fVar26;
-    local_258.v[1] = fVar23 * fVar26;
-    local_258.v[2] = (float)auVar30._0_4_;
+    auVar19 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar17 * fVar17));
+    auVar13 = vcmpss_avx(auVar19,auVar26._0_16_,2);
+    auVar13 = vblendvps_avx(auVar19,auVar35._0_16_,auVar13);
+    local_338 = (float *)CONCAT44(local_338._4_4_,auVar13._0_4_);
+    fVar25 = auVar35._0_4_ / auVar13._0_4_;
+    local_258.v[0] = fVar17 * fVar25;
+    local_258.v[1] = fVar22 * fVar25;
+    local_258.v[2] = (float)auVar29._0_4_;
     if ((((*(char *)((longlong)&this->_padding_ + 4) != '\0') &&
          (bVar4 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_), bVar4)) &&
         (bVar4 = Sys_IsMainThread(), bVar4)) && (DEBUG_DRAW_FBW_LINES != false)) {
-      fVar18 = 500.0;
+      fVar17 = 500.0;
       pvVar1 = (vec3_t *)((longlong)&this->_padding_ + 4);
       local_1f8.v[0] = *(float *)((longlong)&this->_padding_ + 4) * 500.0 + pvVar1->v[0];
       local_1f8.v[1] = *(float *)&this->_padding_ * 500.0 + *(float *)&this->_padding_;
@@ -2981,9 +2986,9 @@ LAB_140338b33:
            *(float *)((longlong)&this->_padding_ + 4);
       FD_DebugLine(pvVar1,&local_1f8,&colorRed,0,DEBUG_LINE_TIME);
       pvVar1 = (vec3_t *)((longlong)&this->_padding_ + 4);
-      local_1f8.v[0] = fVar18 * local_258.v[0] + pvVar1->v[0];
-      local_1f8.v[1] = fVar18 * local_258.v[1] + *(float *)&this->_padding_;
-      local_1f8.v[2] = fVar18 * local_258.v[2] + *(float *)((longlong)&this->_padding_ + 4);
+      local_1f8.v[0] = fVar17 * local_258.v[0] + pvVar1->v[0];
+      local_1f8.v[1] = fVar17 * local_258.v[1] + *(float *)&this->_padding_;
+      local_1f8.v[2] = fVar17 * local_258.v[2] + *(float *)((longlong)&this->_padding_ + 4);
       FD_DebugLine(pvVar1,&local_1f8,&colorBlue,0,DEBUG_LINE_TIME);
     }
     if (this->m_GyroRudderForwardVectorSet == false) {
@@ -2992,105 +2997,105 @@ LAB_140338b33:
       *(float *)&this->_padding_ = local_258.v[1];
       *(float *)((longlong)&this->_padding_ + 4) = local_258.v[2];
     }
-    fVar18 = auVar28._0_4_;
-    local_374 = (float)((uint)fVar18 & uVar35);
+    fVar17 = auVar27._0_4_;
+    local_374 = (float)((uint)fVar17 & uVar34);
     local_338 = &this->m_GyroRudderStrength;
-    fVar23 = auVar36._0_4_;
-    if ((local_374 <= 0.001) || (fVar23 <= (float)((uint)(*local_338 - fVar18) & uVar35))) {
-      *local_338 = (fVar23 - param_1 * HFD_FBW_GYRO_RUDDER_HEADHOLD_TO_RATE_DECAY) * *local_338;
+    fVar22 = auVar35._0_4_;
+    if ((local_374 <= 0.001) || (fVar22 <= (float)((uint)(*local_338 - fVar17) & uVar34))) {
+      *local_338 = (fVar22 - param_1 * HFD_FBW_GYRO_RUDDER_HEADHOLD_TO_RATE_DECAY) * *local_338;
     }
     else {
-      fVar18 = I_fclamp((fVar23 - param_1 * HFD_FBW_GYRO_RUDDER_HEADHOLD_TO_RATE_SMOOTHING) *
+      fVar17 = I_fclamp((fVar22 - param_1 * HFD_FBW_GYRO_RUDDER_HEADHOLD_TO_RATE_SMOOTHING) *
                         *local_338 +
-                        param_1 * HFD_FBW_GYRO_RUDDER_HEADHOLD_TO_RATE_SMOOTHING * fVar18,-0.5,0.5);
-      this->m_GyroRudderStrength = fVar18;
+                        param_1 * HFD_FBW_GYRO_RUDDER_HEADHOLD_TO_RATE_SMOOTHING * fVar17,-0.5,0.5);
+      this->m_GyroRudderStrength = fVar17;
     }
     Vec3Cross((vec3_t *)((longlong)&this->_padding_ + 4),&local_258,(vec3_t *)local_298);
     local_370 = FD_ComputeExpo(((float)local_298._4_4_ * *(float *)&this->_padding_ +
-                                (float)local_298._0_4_ * pvVar10->v[0] +
+                                (float)local_298._0_4_ * pvVar9->v[0] +
                                fStack_290 * *(float *)((longlong)&this->_padding_ + 4)) *
                                HFD_GYRO_TAIL_LOCK_STRENGTH,HFD_GYRO_TAIL_LOCK_STRENGTH_EXPO);
-    fVar13 = auVar36._0_4_;
-    local_314 = fVar13 - (fVar13 - fVar21);
-    fVar18 = *local_338;
-    fVar26 = (float)((uint)((local_314 * HFD_FBW_GYRO_RUDDER_RATE_MANUAL +
-                            (fVar13 - fVar21) * HFD_FBW_GYRO_RUDDER_RATE_MANUAL_SPEED) * fVar18) &
-                    uVar35);
-    fVar23 = this->m_LandingTimer;
-    fVar19 = -1.0;
-    fVar18 = I_fclamp((fVar13 - (float)((uint)fVar18 & uVar35)) *
-                      ((fVar13 - fVar26) * local_370 + fVar26 * fVar18) -
-                      (auVar28._0_4_ * HFD_GYRO_TAIL_MAX_TURN_RATE -
-                      HFD_TAIL_GYRO_ANGULAR_VELOCITY_MULTIPLIER * fVar12) *
+    fVar12 = auVar35._0_4_;
+    local_314 = fVar12 - (fVar12 - fVar20);
+    fVar17 = *local_338;
+    fVar25 = (float)((uint)((local_314 * HFD_FBW_GYRO_RUDDER_RATE_MANUAL +
+                            (fVar12 - fVar20) * HFD_FBW_GYRO_RUDDER_RATE_MANUAL_SPEED) * fVar17) &
+                    uVar34);
+    fVar22 = this->m_LandingTimer;
+    fVar18 = -1.0;
+    fVar17 = I_fclamp((fVar12 - (float)((uint)fVar17 & uVar34)) *
+                      ((fVar12 - fVar25) * local_370 + fVar25 * fVar17) -
+                      (auVar27._0_4_ * HFD_GYRO_TAIL_MAX_TURN_RATE -
+                      HFD_TAIL_GYRO_ANGULAR_VELOCITY_MULTIPLIER * fVar11) *
                       HFD_GYRO_TAIL_MAX_TURN_RATE_STRENGTH * param_1 *
-                      (float)((uint)fVar18 & uVar35),-1.0,fVar13);
-    fVar26 = auVar36._0_4_;
-    fVar12 = (local_30c * HFD_FBW_RESPOSNE_RATE_RUDDER +
-             (fVar26 - local_30c) * HFD_FBW_RESPOSNE_RATE_RUDDER_LOW_HZ) * param_1;
+                      (float)((uint)fVar17 & uVar34),-1.0,fVar12);
+    fVar25 = auVar35._0_4_;
+    fVar11 = (local_30c * HFD_FBW_RESPOSNE_RATE_RUDDER +
+             (fVar25 - local_30c) * HFD_FBW_RESPOSNE_RATE_RUDDER_LOW_HZ) * param_1;
     *(float *)((longlong)&this->_padding_ + 4) =
-         (fVar26 - fVar12) * *(float *)((longlong)&this->_padding_ + 4) +
-         (fVar26 - fVar23) * fVar18 * fVar12;
-    auVar14 = auVar30._0_16_;
-    if (auVar30._0_4_ <= local_370) {
-      auVar20 = vcmpss_avx(auVar28._0_16_,auVar14,1);
+         (fVar25 - fVar11) * *(float *)((longlong)&this->_padding_ + 4) +
+         (fVar25 - fVar22) * fVar17 * fVar11;
+    auVar13 = auVar29._0_16_;
+    if (auVar29._0_4_ <= local_370) {
+      auVar19 = vcmpss_avx(auVar27._0_16_,auVar13,1);
     }
     else {
-      auVar20 = vcmpss_avx(auVar14,auVar28._0_16_,1);
+      auVar19 = vcmpss_avx(auVar13,auVar27._0_16_,1);
     }
-    auVar14 = vblendvps_avx(auVar14,ZEXT416((uint)local_370),auVar20);
-    fVar12 = HFD_FBW_GYRO_RUDDER_VECTOR_DELTA_MAX;
-    fVar18 = FlightDynamics::ComputeDeadzone
-                       (fVar26 - (float)(auVar14._0_4_ & uVar35),
+    auVar13 = vblendvps_avx(auVar13,ZEXT416((uint)local_370),auVar19);
+    fVar11 = HFD_FBW_GYRO_RUDDER_VECTOR_DELTA_MAX;
+    fVar17 = FlightDynamics::ComputeDeadzone
+                       (fVar25 - (float)(auVar13._0_4_ & uVar34),
                         HFD_FBW_GYRO_RUDDER_VECTOR_DELTA_MAX);
-    fVar12 = I_fclamp(fVar18,0.0,fVar12);
-    local_2e8 = FD_ComputeExpo(fVar21,HFD_FBW_GYRO_RUDDER_SPEEDLIMITER_EXPO);
-    fVar18 = auVar36._0_4_;
-    local_2e8 = fVar18 - local_2e8;
-    local_2e0 = fVar18 - local_2e8;
-    fVar12 = (fVar18 - this->m_LandingTimer) *
-             ((fVar12 * local_2e8 + local_2e0) * auVar28._0_4_ *
+    fVar11 = I_fclamp(fVar17,0.0,fVar11);
+    local_2e8 = FD_ComputeExpo(fVar20,HFD_FBW_GYRO_RUDDER_SPEEDLIMITER_EXPO);
+    fVar17 = auVar35._0_4_;
+    local_2e8 = fVar17 - local_2e8;
+    local_2e0 = fVar17 - local_2e8;
+    fVar11 = (fVar17 - this->m_LandingTimer) *
+             ((fVar11 * local_2e8 + local_2e0) * auVar27._0_4_ *
               (local_314 * HFD_FBW_GYRO_RUDDER_RATE +
-              (fVar18 - fVar21) * HFD_FBW_GYRO_RUDDER_RATE_AT_SPEED) +
-             HFD_FBW_GYRO_AIL_TO_RUDDER_RATE * fVar25 * local_378 * HFD_FBW_GYRO_AIL_TO_RUDDER_SPEED
+              (fVar17 - fVar20) * HFD_FBW_GYRO_RUDDER_RATE_AT_SPEED) +
+             HFD_FBW_GYRO_AIL_TO_RUDDER_RATE * fVar24 * local_378 * HFD_FBW_GYRO_AIL_TO_RUDDER_SPEED
              );
-    fVar18 = I_fclamp((float)((uint)fVar12 & uVar35) * HFD_HFD_FBW_GYRO_RUDDER_RATE_MANUAL_VECTOR *
-                      param_1,0.0,fVar18);
+    fVar17 = I_fclamp((float)((uint)fVar11 & uVar34) * HFD_HFD_FBW_GYRO_RUDDER_RATE_MANUAL_VECTOR *
+                      param_1,0.0,fVar17);
     *(float *)((longlong)&this->_padding_ + 4) =
-         (local_258.v[0] - *(float *)((longlong)&this->_padding_ + 4)) * fVar18 +
+         (local_258.v[0] - *(float *)((longlong)&this->_padding_ + 4)) * fVar17 +
          *(float *)((longlong)&this->_padding_ + 4);
     *(float *)&this->_padding_ =
-         (local_258.v[1] - *(float *)&this->_padding_) * fVar18 + *(float *)&this->_padding_;
+         (local_258.v[1] - *(float *)&this->_padding_) * fVar17 + *(float *)&this->_padding_;
     *(float *)((longlong)&this->_padding_ + 4) =
-         (local_258.v[2] - *(float *)((longlong)&this->_padding_ + 4)) * fVar18 +
+         (local_258.v[2] - *(float *)((longlong)&this->_padding_ + 4)) * fVar17 +
          *(float *)((longlong)&this->_padding_ + 4);
     Vec3Normalize((vec3_t *)((longlong)&this->_padding_ + 4));
     pFVar5 = BG_GetFlightDynamicsManager();
     Vec3Cross(&pFVar5->m_UpAxis,(vec3_t *)((longlong)&this->_padding_ + 4),(vec3_t *)local_298);
     Vec3Normalize((vec3_t *)local_298);
-    fVar12 = ((auVar36._0_4_ - this->m_LandingTimer) * fVar12 + this->m_LandingTimer * auVar28._0_4_
+    fVar11 = ((auVar35._0_4_ - this->m_LandingTimer) * fVar11 + this->m_LandingTimer * auVar27._0_4_
              ) * param_1;
     *(float *)((longlong)&this->_padding_ + 4) =
-         fVar12 * (float)local_298._0_4_ + *(float *)((longlong)&this->_padding_ + 4);
-    *(float *)&this->_padding_ = fVar12 * (float)local_298._4_4_ + *(float *)&this->_padding_;
+         fVar11 * (float)local_298._0_4_ + *(float *)((longlong)&this->_padding_ + 4);
+    *(float *)&this->_padding_ = fVar11 * (float)local_298._4_4_ + *(float *)&this->_padding_;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
     Vec3Normalize((vec3_t *)((longlong)&this->_padding_ + 4));
     *(undefined4 *)&this->_padding_ = *(undefined4 *)((longlong)&this->_padding_ + 4);
     *(int *)((longlong)&this->_padding_ + 4) = (int)this->_padding_;
     *(undefined4 *)&this->_padding_ = *(undefined4 *)((longlong)&this->_padding_ + 4);
-    local_34c = (float)((uint)fVar25 & uVar35);
-    local_388 = (float)((uint)local_36c & uVar35);
-    fVar23 = local_36c;
-    fVar12 = I_fclamp(local_34c + (float)((uint)*local_338 & uVar35) + local_388,0.0,auVar36._0_4_);
-    fVar26 = auVar36._0_4_;
-    fVar18 = fVar26 - fVar21;
-    fVar12 = (fVar26 - fVar12 * fVar18) * HFD_GYRO_ALTITUDE_LOCK_MAX_COLLECTIVE +
-             fVar12 * fVar18 * HFD_GYRO_ALTITUDE_LOCK_MAX_COLLECTIVE_SPEED;
-    local_308 = fVar12;
-    fVar26 = I_fclamp((float)((uint)*local_338 & uVar35) + local_34c + local_388,0.0,fVar26);
-    local_370 = (auVar36._0_4_ - fVar26 * fVar18) * HFD_GYRO_ALTITUDE_LOCK_MIN_COLLECTIVE +
-                fVar26 * fVar18 * HFD_GYRO_ALTITUDE_LOCK_MIN_COLLECTIVE_SPEED;
+    local_34c = (float)((uint)fVar24 & uVar34);
+    local_388 = (float)((uint)local_36c & uVar34);
+    fVar22 = local_36c;
+    fVar11 = I_fclamp(local_34c + (float)((uint)*local_338 & uVar34) + local_388,0.0,auVar35._0_4_);
+    fVar25 = auVar35._0_4_;
+    fVar17 = fVar25 - fVar20;
+    fVar11 = (fVar25 - fVar11 * fVar17) * HFD_GYRO_ALTITUDE_LOCK_MAX_COLLECTIVE +
+             fVar11 * fVar17 * HFD_GYRO_ALTITUDE_LOCK_MAX_COLLECTIVE_SPEED;
+    local_308 = fVar11;
+    fVar25 = I_fclamp((float)((uint)*local_338 & uVar34) + local_34c + local_388,0.0,fVar25);
+    local_370 = (auVar35._0_4_ - fVar25 * fVar17) * HFD_GYRO_ALTITUDE_LOCK_MIN_COLLECTIVE +
+                fVar25 * fVar17 * HFD_GYRO_ALTITUDE_LOCK_MIN_COLLECTIVE_SPEED;
     if (this->m_GyroAltitudeSet == false) {
-      local_390 = (float)((uint)fVar11 & uVar35);
+      local_390 = (float)((uint)fVar10 & uVar34);
       if (local_390 <= HFD_GYRO_ALTITUDE_COLLECTIVE_THRESHOLD) {
         this->m_EmergencyLevelForCollective = 0.0;
         this->m_GyroAltitude = local_310;
@@ -3099,189 +3104,189 @@ LAB_140338b33:
       }
       else {
         pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-        fVar12 = I_fclamp((float)((uint)(HFD_FBW_GROUND_PRESSURE_SPEED_FACTOR * *pfVar6 *
+        fVar11 = I_fclamp((float)((uint)(HFD_FBW_GROUND_PRESSURE_SPEED_FACTOR * *pfVar6 *
                                         (this->m_GroundEffectPressure /
-                                        HFD_FBW_GROUND_PRESSURE_GAIN_THRESHOLD)) ^ uVar31),0.0,
-                          auVar36._0_4_);
-        fVar18 = FlightDynamics::ComputeDeadzone
-                           (fVar11,HFD_GYRO_ALTITUDE_COLLECTIVE_THRESHOLD * 0.55);
-        fVar12 = fVar12 - auVar36._0_4_;
-        fVar23 = I_fclamp(fVar18 * HFD_GYRO_ALTITUDE_MAX_CLIMB_RATE,
-                          fVar12 * HFD_GYRO_ALTITUDE_MAX_DESCENT_RATE,
+                                        HFD_FBW_GROUND_PRESSURE_GAIN_THRESHOLD)) ^ uVar30),0.0,
+                          auVar35._0_4_);
+        fVar17 = FlightDynamics::ComputeDeadzone
+                           (fVar10,HFD_GYRO_ALTITUDE_COLLECTIVE_THRESHOLD * 0.55);
+        fVar11 = fVar11 - auVar35._0_4_;
+        fVar22 = I_fclamp(fVar17 * HFD_GYRO_ALTITUDE_MAX_CLIMB_RATE,
+                          fVar11 * HFD_GYRO_ALTITUDE_MAX_DESCENT_RATE,
                           HFD_GYRO_ALTITUDE_MAX_CLIMB_RATE);
-        fVar12 = I_fclamp(fVar18 * fVar12,0.0,auVar36._0_4_);
-        fVar12 = (fVar23 - local_358) *
-                 (auVar36._0_4_ - fVar12) * HFD_GYRO_ALTITUDE_MAX_CHANGE_RATE_STRENGTH * param_1;
-        *(float *)&this->_padding_ = fVar12;
+        fVar11 = I_fclamp(fVar17 * fVar11,0.0,auVar35._0_4_);
+        fVar11 = (fVar22 - local_358) *
+                 (auVar35._0_4_ - fVar11) * HFD_GYRO_ALTITUDE_MAX_CHANGE_RATE_STRENGTH * param_1;
+        *(float *)&this->_padding_ = fVar11;
         if (0.95 <= this->m_LandingTimer) {
-          fVar18 = I_fclamp(fVar12,HFD_FBW_LOWEST_COLLECTIVE_LANDED,auVar36._0_4_);
-          *(float *)&this->_padding_ = fVar18;
+          fVar17 = I_fclamp(fVar11,HFD_FBW_LOWEST_COLLECTIVE_LANDED,auVar35._0_4_);
+          *(float *)&this->_padding_ = fVar17;
         }
-        auVar27 = ZEXT464((uint)local_308);
-        if (fVar12 <= local_308) {
-          fVar12 = local_308;
-          if (fVar11 < 0.1) {
+        auVar26 = ZEXT464((uint)local_308);
+        if (fVar11 <= local_308) {
+          fVar11 = local_308;
+          if (fVar10 < 0.1) {
             this->m_EmergencyLevelForCollective =
-                 (auVar36._0_4_ - param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_DOWN) *
+                 (auVar35._0_4_ - param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_DOWN) *
                  this->m_EmergencyLevelForCollective;
           }
         }
         else {
-          fVar12 = FD_ComputeExpo(local_364,HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_EXPO);
-          fVar18 = I_fclamp(fVar12,0.0,auVar36._0_4_);
-          fVar23 = auVar36._0_4_;
-          fVar12 = param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_UP_CHANGE * (fVar23 - fVar18);
+          fVar11 = FD_ComputeExpo(local_364,HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_EXPO);
+          fVar17 = I_fclamp(fVar11,0.0,auVar35._0_4_);
+          fVar22 = auVar35._0_4_;
+          fVar11 = param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_UP_CHANGE * (fVar22 - fVar17);
           this->m_EmergencyLevelForCollective =
-               ((fVar23 - fVar12) * this->m_EmergencyLevelForCollective + fVar12) *
-               (fVar23 - fVar18 * param_1);
-          fVar12 = auVar27._0_4_;
+               ((fVar22 - fVar11) * this->m_EmergencyLevelForCollective + fVar11) *
+               (fVar22 - fVar17 * param_1);
+          fVar11 = auVar26._0_4_;
         }
-        fVar12 = I_fclamp(*(float *)&this->_padding_,local_370,fVar12);
-        *(float *)&this->_padding_ = fVar12;
-        fVar23 = local_36c;
+        fVar11 = I_fclamp(*(float *)&this->_padding_,local_370,fVar11);
+        *(float *)&this->_padding_ = fVar11;
+        fVar22 = local_36c;
       }
     }
     else {
-      fVar18 = param_1 * HFD_GYRO_ALTITUDE_LOCK_STRENGTH_RATE + this->m_GyroAltiudeStrength;
-      this->m_GyroAltiudeStrength = fVar18;
-      fVar26 = I_fclamp(fVar18,(float)((uint)HFD_GYRO_ALTITUDE_LOCK_STRENGTH & uVar35 ^ uVar31),
-                        (float)((uint)HFD_GYRO_ALTITUDE_LOCK_STRENGTH & uVar35));
-      this->m_GyroAltiudeStrength = fVar26;
-      fVar26 = fVar26 / HFD_GYRO_ALTITUDE_LOCK_STRENGTH;
-      fVar18 = I_fclamp((float)((uint)(HFD_HFD_GYRO_ALTITUDE_COLLECTIVE_FACTOR_SCALE * local_358) &
-                               uVar35),HFD_GYRO_ALTITUDE_COLLECTIVE_FACTOR_MIN,127.0);
+      fVar17 = param_1 * HFD_GYRO_ALTITUDE_LOCK_STRENGTH_RATE + this->m_GyroAltiudeStrength;
+      this->m_GyroAltiudeStrength = fVar17;
+      fVar25 = I_fclamp(fVar17,(float)((uint)HFD_GYRO_ALTITUDE_LOCK_STRENGTH & uVar34 ^ uVar30),
+                        (float)((uint)HFD_GYRO_ALTITUDE_LOCK_STRENGTH & uVar34));
+      this->m_GyroAltiudeStrength = fVar25;
+      fVar25 = fVar25 / HFD_GYRO_ALTITUDE_LOCK_STRENGTH;
+      fVar17 = I_fclamp((float)((uint)(HFD_HFD_GYRO_ALTITUDE_COLLECTIVE_FACTOR_SCALE * local_358) &
+                               uVar34),HFD_GYRO_ALTITUDE_COLLECTIVE_FACTOR_MIN,127.0);
       pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-      fVar18 = (fVar18 * local_37c +
-               (this->m_GyroAltitude - ((auVar36._0_4_ - fVar18) * *pfVar6 + fVar18 * local_310)) *
+      fVar17 = (fVar17 * local_37c +
+               (this->m_GyroAltitude - ((auVar35._0_4_ - fVar17) * *pfVar6 + fVar17 * local_310)) *
                HFD_GYRO_ALTITUDE_DIFFERENCE_FACTOR) * this->m_GyroAltiudeStrength;
-      local_358 = I_fclamp(fVar18,local_370,fVar12);
-      fVar13 = FD_ComputeExpo(local_364,HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_EXPO);
-      local_370 = I_fclamp(fVar13,0.0,auVar36._0_4_);
-      local_370 = auVar36._0_4_ - local_370;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
+      local_358 = I_fclamp(fVar17,local_370,fVar11);
+      fVar12 = FD_ComputeExpo(local_364,HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_EXPO);
+      local_370 = I_fclamp(fVar12,0.0,auVar35._0_4_);
+      local_370 = auVar35._0_4_ - local_370;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
       pfVar7 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
       if ((*pfVar6 + *pfVar7 < this->m_GyroAltitude - HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_THRESHOLD)
-         || ((fVar12 < fVar18 && (0.01 < local_38c)))) {
+         || ((fVar11 < fVar17 && (0.01 < local_38c)))) {
         this->m_EmergencyLevelForCollective =
-             ((auVar36._0_4_ - param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_UP) *
+             ((auVar35._0_4_ - param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_UP) *
               ((this->m_EmergencyLevelForCollective * this->m_GyroAltiudeStrength) /
               HFD_GYRO_ALTITUDE_LOCK_STRENGTH) +
              param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_UP) * local_370;
       }
       else {
         this->m_EmergencyLevelForCollective =
-             (auVar36._0_4_ - param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_DOWN) *
+             (auVar35._0_4_ - param_1 * HFD_FBW_COLLECTIVE_EMERGENCY_LEVEL_RAMP_DOWN) *
              this->m_EmergencyLevelForCollective;
       }
-      fVar12 = this->m_GyroAltitude;
+      fVar11 = this->m_GyroAltitude;
       pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-      fVar18 = auVar36._0_4_;
-      this->m_GyroAltitude = (fVar18 - fVar26) * *pfVar6 + fVar12 * fVar26;
-      fVar12 = (HFD_FBW_RESPOSNE_RATE_COLLECTIVE * local_30c +
-               (fVar18 - local_30c) * HFD_FBW_RESPOSNE_RATE_COLLECTIVE_LOW_HZ) * param_1;
+      fVar17 = auVar35._0_4_;
+      this->m_GyroAltitude = (fVar17 - fVar25) * *pfVar6 + fVar11 * fVar25;
+      fVar11 = (HFD_FBW_RESPOSNE_RATE_COLLECTIVE * local_30c +
+               (fVar17 - local_30c) * HFD_FBW_RESPOSNE_RATE_COLLECTIVE_LOW_HZ) * param_1;
       *(float *)&this->_padding_ =
-           (fVar18 - fVar12) * *(float *)&this->_padding_ + fVar12 * local_358;
-      local_390 = (float)((uint)fVar11 & uVar35);
+           (fVar17 - fVar11) * *(float *)&this->_padding_ + fVar11 * local_358;
+      local_390 = (float)((uint)fVar10 & uVar34);
       if (HFD_GYRO_ALTITUDE_COLLECTIVE_THRESHOLD < local_390) {
         this->m_GyroAltitudeSet = false;
       }
     }
-    fVar12 = local_378 * HFD_FBW_GYRO_CYCLIC_SPEED_RATE;
-    fVar26 = auVar36._0_4_;
-    fVar18 = fVar12 * HFD_FBW_GYRO_CYCLIC_SPEED_ELEV_FACTOR;
+    fVar11 = local_378 * HFD_FBW_GYRO_CYCLIC_SPEED_RATE;
+    fVar25 = auVar35._0_4_;
+    fVar17 = fVar11 * HFD_FBW_GYRO_CYCLIC_SPEED_ELEV_FACTOR;
     this->m_GyroAileronRate =
-         HFD_FBW_GYRO_CYCLIC_AIL_RATE * fVar25 * (fVar26 - this->m_GroundEffectPressure) *
-         (fVar12 * HFD_FBW_GYRO_CYCLIC_SPEED_FACTOR + (fVar26 - fVar12)) * param_1 +
+         HFD_FBW_GYRO_CYCLIC_AIL_RATE * fVar24 * (fVar25 - this->m_GroundEffectPressure) *
+         (fVar11 * HFD_FBW_GYRO_CYCLIC_SPEED_FACTOR + (fVar25 - fVar11)) * param_1 +
          this->m_GyroAileronRate;
     this->m_GyroElevatorRate =
-         fVar23 * HFD_FBW_GYRO_CYCLIC_ELEV_RATE * (fVar26 - this->m_GroundEffectPressure) *
-         (fVar18 + (fVar26 - fVar12)) * param_1 + this->m_GyroElevatorRate;
-    fVar12 = FlightDynamics::CalculateDrag
+         fVar22 * HFD_FBW_GYRO_CYCLIC_ELEV_RATE * (fVar25 - this->m_GroundEffectPressure) *
+         (fVar17 + (fVar25 - fVar11)) * param_1 + this->m_GyroElevatorRate;
+    fVar11 = FlightDynamics::CalculateDrag
                        (this->m_GyroAileronRate,HFD_FBW_GYRO_CYCLIC_AIL_DRAG,param_1);
-    this->m_GyroAileronRate = fVar12;
-    fVar12 = FlightDynamics::CalculateDrag
+    this->m_GyroAileronRate = fVar11;
+    fVar11 = FlightDynamics::CalculateDrag
                        (this->m_GyroElevatorRate,HFD_FBW_GYRO_CYCLIC_ELEV_DRAG,param_1);
-    this->m_GyroElevatorRate = fVar12;
-    fVar12 = HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL_EXPO;
+    this->m_GyroElevatorRate = fVar11;
+    fVar11 = HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL_EXPO;
     pFVar5 = BG_GetFlightDynamicsManager();
-    fVar12 = FD_ComputeExpo(local_278.v[1] * (pFVar5->m_UpAxis).v[1] +
+    fVar11 = FD_ComputeExpo(local_278.v[1] * (pFVar5->m_UpAxis).v[1] +
                             local_278.v[0] * (pFVar5->m_UpAxis).v[0] +
-                            local_278.v[2] * (pFVar5->m_UpAxis).v[2],fVar12);
-    local_338 = (float *)CONCAT44(local_338._4_4_,fVar12);
+                            local_278.v[2] * (pFVar5->m_UpAxis).v[2],fVar11);
+    local_338 = (float *)CONCAT44(local_338._4_4_,fVar11);
     local_308 = I_fclamp(this->m_GyroAileronRate,
-                         (float)((uint)HFD_FBW_GYRO_CYCLIC_AIL_CLAMP ^ uVar31),
+                         (float)((uint)HFD_FBW_GYRO_CYCLIC_AIL_CLAMP ^ uVar30),
                          HFD_FBW_GYRO_CYCLIC_AIL_CLAMP);
     local_330 = (*(float *)&this->_padding_ * *(float *)&this->_padding_ +
-                 this_01->v[0] * *(float *)((longlong)&this->_padding_ + 4) +
+                 outVector->v[0] * *(float *)((longlong)&this->_padding_ + 4) +
                 *(float *)((longlong)&this->_padding_ + 4) *
-                *(float *)((longlong)&this->_padding_ + 4)) * fVar23;
-    fVar12 = HFD_FBW_GYRO_CYCLIC_ELEV_CLAMP;
+                *(float *)((longlong)&this->_padding_ + 4)) * fVar22;
+    fVar11 = HFD_FBW_GYRO_CYCLIC_ELEV_CLAMP;
     if (local_330 < -0.001) {
-      fVar12 = HFD_FBW_GYRO_CYCLIC_ELEV_CLAMP_REVERSE;
+      fVar11 = HFD_FBW_GYRO_CYCLIC_ELEV_CLAMP_REVERSE;
     }
-    local_370 = I_fclamp(this->m_GyroElevatorRate,(float)((uint)fVar12 ^ uVar31),fVar12);
-    local_2d8 = FD_ComputeExpo(fVar21,HFD_GYRO_CYCLIC_VELOCITY_FACTOR_LIMITER_EXPO_ELEV);
-    fVar23 = FD_ComputeExpo(local_360,HFD_GYRO_CYCLIC_VELOCITY_FACTOR_LIMITER_EXPO_AILE);
-    fVar22 = auVar36._0_4_;
-    fVar18 = fVar22 - fVar23;
-    fVar26 = (float)((uint)this->m_CollectiveSmoothingValue & uVar35);
-    fVar12 = fVar23 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_LIMIT +
-             fVar18 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_LIMIT_SPEED;
-    fVar13 = (float)((uint)fVar12 ^ uVar31);
-    fVar18 = FD_ComputeExpo((local_374 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_RUDDER_FACTOR +
-                            ((fVar22 - fVar26) *
-                             (fVar23 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL +
-                             fVar18 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_SPEED) +
-                            fVar26 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_COLLECTIVE) *
-                            (fVar22 - local_374)) * local_2c8,
-                            fVar23 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_EXPO +
-                            fVar18 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_EXPO_SPEED);
-    fVar12 = I_fclamp(fVar18,fVar13,fVar12);
-    fVar18 = auVar36._0_4_;
-    if (auVar30._0_4_ <= local_308) {
-      fVar26 = local_308 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL_DECREASE_RIGHT;
-      fVar23 = (fVar18 - fVar21) * HFD_GYRO_CYCLIC_SPEED_FACTOR_AIL_DECREASE_RIGHT;
+    local_370 = I_fclamp(this->m_GyroElevatorRate,(float)((uint)fVar11 ^ uVar30),fVar11);
+    local_2d8 = FD_ComputeExpo(fVar20,HFD_GYRO_CYCLIC_VELOCITY_FACTOR_LIMITER_EXPO_ELEV);
+    fVar22 = FD_ComputeExpo(local_360,HFD_GYRO_CYCLIC_VELOCITY_FACTOR_LIMITER_EXPO_AILE);
+    fVar21 = auVar35._0_4_;
+    fVar17 = fVar21 - fVar22;
+    fVar25 = (float)((uint)this->m_CollectiveSmoothingValue & uVar34);
+    fVar11 = fVar22 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_LIMIT +
+             fVar17 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_LIMIT_SPEED;
+    fVar12 = (float)((uint)fVar11 ^ uVar30);
+    fVar17 = FD_ComputeExpo((local_374 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_RUDDER_FACTOR +
+                            ((fVar21 - fVar25) *
+                             (fVar22 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL +
+                             fVar17 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_SPEED) +
+                            fVar25 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_COLLECTIVE) *
+                            (fVar21 - local_374)) * local_2c8,
+                            fVar22 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_EXPO +
+                            fVar17 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_AIL_EXPO_SPEED);
+    fVar11 = I_fclamp(fVar17,fVar12,fVar11);
+    fVar17 = auVar35._0_4_;
+    if (auVar29._0_4_ <= local_308) {
+      fVar25 = local_308 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL_DECREASE_RIGHT;
+      fVar22 = (fVar17 - fVar20) * HFD_GYRO_CYCLIC_SPEED_FACTOR_AIL_DECREASE_RIGHT;
     }
     else {
-      fVar26 = (float)((uint)local_308 & uVar35) * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL_DECREASE_LEFT;
-      fVar23 = (fVar18 - fVar21) * HFD_GYRO_CYCLIC_SPEED_FACTOR_AIL_DECREASE_LEFT;
+      fVar25 = (float)((uint)local_308 & uVar34) * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL_DECREASE_LEFT;
+      fVar22 = (fVar17 - fVar20) * HFD_GYRO_CYCLIC_SPEED_FACTOR_AIL_DECREASE_LEFT;
     }
-    fVar13 = fVar18 - local_364;
-    local_358 = (fVar12 + local_308) -
+    fVar12 = fVar17 - local_364;
+    local_358 = (fVar11 + local_308) -
                 ((local_364 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL +
-                 fVar13 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL_EMERGENCY) -
-                (fVar26 * local_314 + fVar23)) * local_2d4;
-    fVar23 = fVar18 - local_2d8;
-    fVar12 = (fVar18 - fVar23) * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_LIMIT +
-             fVar23 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_LIMIT_SPEED;
-    fVar26 = (float)((uint)this->m_CollectiveSmoothingValue & uVar35);
-    fVar22 = (float)((uint)fVar12 ^ uVar31);
-    fVar18 = FD_ComputeExpo((local_374 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_RUDDER_FACTOR +
-                            ((fVar18 - fVar26) *
-                             ((fVar18 - fVar23) * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV +
-                             fVar23 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_SPEED) +
-                            fVar26 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_COLLECTIVE) *
-                            (fVar18 - local_374)) * local_304,
+                 fVar12 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_AIL_EMERGENCY) -
+                (fVar25 * local_314 + fVar22)) * local_2d4;
+    fVar22 = fVar17 - local_2d8;
+    fVar11 = (fVar17 - fVar22) * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_LIMIT +
+             fVar22 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_LIMIT_SPEED;
+    fVar25 = (float)((uint)this->m_CollectiveSmoothingValue & uVar34);
+    fVar21 = (float)((uint)fVar11 ^ uVar30);
+    fVar17 = FD_ComputeExpo((local_374 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_RUDDER_FACTOR +
+                            ((fVar17 - fVar25) *
+                             ((fVar17 - fVar22) * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV +
+                             fVar22 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_SPEED) +
+                            fVar25 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_COLLECTIVE) *
+                            (fVar17 - local_374)) * local_304,
                             HFD_GYRO_CYCLIC_VELOCITY_FACTOR_ELEV_EXPO);
-    fVar12 = I_fclamp(fVar18,fVar22,fVar12);
-    fVar18 = auVar30._0_4_;
-    fVar23 = auVar36._0_4_;
-    local_304 = fVar23 - local_380;
-    local_300 = (fVar12 + local_370) * (fVar23 - local_34c) -
+    fVar11 = I_fclamp(fVar17,fVar21,fVar11);
+    fVar17 = auVar29._0_4_;
+    fVar22 = auVar35._0_4_;
+    local_304 = fVar22 - local_380;
+    local_300 = (fVar11 + local_370) * (fVar22 - local_34c) -
                 ((HFD_GYRO_CYCLIC_LEVELED_FACTOR_ELEV * local_364 +
-                 fVar13 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_ELEV_EMERGENCY) -
-                ((fVar23 - (fVar23 - local_388)) *
+                 fVar12 * HFD_GYRO_CYCLIC_LEVELED_FACTOR_ELEV_EMERGENCY) -
+                ((fVar22 - (fVar22 - local_388)) *
                  (local_380 * HFD_GYRO_CYCLIC_INITIAL_FACTOR_ELEV_DECREASE *
-                  (float)((uint)local_370 & uVar35) +
-                 (fVar23 - (float)((uint)local_370 & uVar35)) *
+                  (float)((uint)local_370 & uVar34) +
+                 (fVar22 - (float)((uint)local_370 & uVar34)) *
                  HFD_GYRO_CYCLIC_LEVELED_FACTOR_ELEV_DECREASE) +
-                (fVar23 - local_388) * HFD_GYRO_CYCLIC_SPEED_FACTOR_ELEV_DECREASE)) * local_300;
-    fVar12 = 0.0;
+                (fVar22 - local_388) * HFD_GYRO_CYCLIC_SPEED_FACTOR_ELEV_DECREASE)) * local_300;
+    fVar11 = 0.0;
     local_380 = 0.0;
     if (this->m_GyroGPSlocationSet == false) {
-      fVar18 = *(float *)((longlong)&this->_padding_ + 4);
-      if ((SQRT(this_01->v[0] * this_01->v[0] +
-                *(float *)&this->_padding_ * *(float *)&this->_padding_ + fVar18 * fVar18) <
+      fVar17 = *(float *)((longlong)&this->_padding_ + 4);
+      if ((SQRT(outVector->v[0] * outVector->v[0] +
+                *(float *)&this->_padding_ * *(float *)&this->_padding_ + fVar17 * fVar17) <
            HFD_GYRO_GPS_VELOCITY_THRESHOLD) && (local_38c < HFD_GYRO_GPS_CYCLIC_THRESHOLD)) {
         (this->m_GyroGPSlocation).v[0] = *(float *)((longlong)&this->_padding_ + 4);
         (this->m_GyroGPSlocation).v[1] = *(float *)&this->_padding_;
@@ -3293,397 +3298,397 @@ LAB_140338b33:
       this->m_GyroGPSlocationSet = false;
     }
     else {
-      fVar26 = local_2dc - (this->m_GyroGPSlocation).v[0];
-      fVar13 = local_328 - (this->m_GyroGPSlocation).v[1];
+      fVar25 = local_2dc - (this->m_GyroGPSlocation).v[0];
+      fVar12 = local_328 - (this->m_GyroGPSlocation).v[1];
       local_328 = local_310 - (this->m_GyroGPSlocation).v[2];
-      fVar23 = fVar26 * local_2fc + fVar13 * local_2f8;
-      if (fVar18 < (float)((uint)fVar23 & uVar35) - HFD_GYRO_GPS_DISTANCE_THRESHOLD) {
-        local_380 = I_fclamp(fVar23 * HFD_GYRO_GPS_AILERON_STRENGTH,
-                             (float)((uint)HFD_GYRO_GPS_AILERON_STRENGTH_MAX ^ uVar31),
+      fVar22 = fVar25 * local_2fc + fVar12 * local_2f8;
+      if (fVar17 < (float)((uint)fVar22 & uVar34) - HFD_GYRO_GPS_DISTANCE_THRESHOLD) {
+        local_380 = I_fclamp(fVar22 * HFD_GYRO_GPS_AILERON_STRENGTH,
+                             (float)((uint)HFD_GYRO_GPS_AILERON_STRENGTH_MAX ^ uVar30),
                              HFD_GYRO_GPS_AILERON_STRENGTH_MAX);
-        fVar18 = auVar30._0_4_;
+        fVar17 = auVar29._0_4_;
       }
-      fVar23 = fVar13 * local_258.v[1] + fVar26 * local_258.v[0] + local_328 * local_258.v[2];
-      if (fVar18 < (float)((uint)fVar23 & uVar35) - HFD_GYRO_GPS_DISTANCE_THRESHOLD) {
-        fVar12 = I_fclamp(fVar23 * HFD_GYRO_GPS_ELEVATOR_STRENGTH,
-                          (float)((uint)HFD_GYRO_GPS_ELEVATOR_STRENGTH_MAX ^ uVar31),
+      fVar22 = fVar12 * local_258.v[1] + fVar25 * local_258.v[0] + local_328 * local_258.v[2];
+      if (fVar17 < (float)((uint)fVar22 & uVar34) - HFD_GYRO_GPS_DISTANCE_THRESHOLD) {
+        fVar11 = I_fclamp(fVar22 * HFD_GYRO_GPS_ELEVATOR_STRENGTH,
+                          (float)((uint)HFD_GYRO_GPS_ELEVATOR_STRENGTH_MAX ^ uVar30),
                           HFD_GYRO_GPS_ELEVATOR_STRENGTH_MAX);
       }
     }
-    local_2fc = I_fclamp((fVar12 + local_300) * HFD_GYRO_CYCLIC_POWER_ELEV,
-                         (float)((uint)HFD_GYRO_CYCLIC_RESPONSE_CLAMP ^ uVar31),
+    local_2fc = I_fclamp((fVar11 + local_300) * HFD_GYRO_CYCLIC_POWER_ELEV,
+                         (float)((uint)HFD_GYRO_CYCLIC_RESPONSE_CLAMP ^ uVar30),
                          HFD_GYRO_CYCLIC_RESPONSE_CLAMP);
     local_328 = I_fclamp((local_358 + local_380) * HFD_GYRO_CYCLIC_POWER_AIL,
-                         (float)((uint)HFD_GYRO_CYCLIC_RESPONSE_CLAMP ^ uVar31),
+                         (float)((uint)HFD_GYRO_CYCLIC_RESPONSE_CLAMP ^ uVar30),
                          HFD_GYRO_CYCLIC_RESPONSE_CLAMP);
-    fVar12 = HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_EXPO;
+    fVar11 = HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_EXPO;
     pFVar5 = BG_GetFlightDynamicsManager();
-    fVar18 = FD_ComputeExpo(local_278.v[1] * (pFVar5->m_UpAxis).v[1] +
+    fVar17 = FD_ComputeExpo(local_278.v[1] * (pFVar5->m_UpAxis).v[1] +
                             local_278.v[0] * (pFVar5->m_UpAxis).v[0] +
-                            local_278.v[2] * (pFVar5->m_UpAxis).v[2],fVar12);
-    fVar12 = fVar18 * fVar21;
-    if (fVar18 <= HFD_FBW_GYRO_CYCLIC_RATE_MANUAL_ELEV_THRESHOLD) {
-      fVar23 = this->m_GyroManualLimiterElevator - param_1;
+                            local_278.v[2] * (pFVar5->m_UpAxis).v[2],fVar11);
+    fVar11 = fVar17 * fVar20;
+    if (fVar17 <= HFD_FBW_GYRO_CYCLIC_RATE_MANUAL_ELEV_THRESHOLD) {
+      fVar22 = this->m_GyroManualLimiterElevator - param_1;
     }
     else {
-      fVar23 = param_1 + this->m_GyroManualLimiterElevator;
+      fVar22 = param_1 + this->m_GyroManualLimiterElevator;
     }
-    fVar23 = I_fclamp(fVar23,0.0,auVar36._0_4_);
-    this->m_GyroManualLimiterElevator = fVar23;
-    fVar23 = auVar36._0_4_;
-    local_2f8 = ((fVar23 - local_390) * HFD_FBW_GYRO_COL_MANUAL_RATE_LIMITER +
+    fVar22 = I_fclamp(fVar22,0.0,auVar35._0_4_);
+    this->m_GyroManualLimiterElevator = fVar22;
+    fVar22 = auVar35._0_4_;
+    local_2f8 = ((fVar22 - local_390) * HFD_FBW_GYRO_COL_MANUAL_RATE_LIMITER +
                 HFD_FBW_GYRO_COL_MANUAL_RATE_LIMITER_OFFSET) * this->m_GyroManualLimiterElevator +
-                (fVar23 - this->m_GyroManualLimiterElevator) * fVar12;
-    local_380 = I_fclamp(local_2f4 / HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_STOP_SPEED,0.0,fVar23);
-    local_330 = I_fclamp(local_330,fVar19,0.0);
-    local_330 = (float)((uint)local_330 ^ uVar31);
-    fVar12 = 0.0;
+                (fVar22 - this->m_GyroManualLimiterElevator) * fVar11;
+    local_380 = I_fclamp(local_2f4 / HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_STOP_SPEED,0.0,fVar22);
+    local_330 = I_fclamp(local_330,fVar18,0.0);
+    local_330 = (float)((uint)local_330 ^ uVar30);
+    fVar11 = 0.0;
     if (local_354 < -0.001) {
       if (-0.001 <= local_36c) {
         if (0.001 < local_36c) {
-          fVar12 = (float)((uint)local_380 ^ uVar31);
+          fVar11 = (float)((uint)local_380 ^ uVar30);
         }
       }
       else {
-        fVar12 = (auVar36._0_4_ - local_344) * 3.0;
+        fVar11 = (auVar35._0_4_ - local_344) * 3.0;
       }
     }
-    fVar23 = local_36c;
-    fVar11 = I_fclamp(fVar11,0.0,auVar36._0_4_);
-    fVar11 = (auVar36._0_4_ - fVar11) * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LIMITER +
-             fVar11 * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LIMITER_COLLECTIVE;
+    fVar22 = local_36c;
+    fVar10 = I_fclamp(fVar10,0.0,auVar35._0_4_);
+    fVar10 = (auVar35._0_4_ - fVar10) * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LIMITER +
+             fVar10 * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LIMITER_COLLECTIVE;
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_altitude_speedLimiter,
                        "fd_helicopter_altitude_speedLimiter");
     if ((!bVar4) ||
-       (HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LOW_ALTITUDE = fVar19,
+       (HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LOW_ALTITUDE = fVar18,
        *(char *)((longlong)&this->_padding_ + 4) == '\0')) {
       HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LOW_ALTITUDE = HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL;
     }
-    local_2f4 = (float)((uint)fVar23 ^ uVar31);
-    fVar23 = I_fclamp(local_2f4,0.0,auVar36._0_4_);
-    fVar23 = I_fclamp(fVar23 + local_2f0,0.0,auVar36._0_4_);
-    fVar23 = (auVar36._0_4_ - fVar23) * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LOW_ALTITUDE +
-             fVar23 * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL;
-    fVar12 = I_fclamp((local_380 - local_330) + fVar12,0.0,auVar36._0_4_);
-    fVar19 = auVar36._0_4_;
-    auVar14 = vcvtdq2ps_avx(ZEXT116(fVar11 < fVar18));
-    fVar18 = ((fVar19 - fVar12) * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_STOP + fVar12 * fVar23) *
-             auVar14._0_4_;
-    fVar26 = fVar19 - (float)((uint)local_2ec & uVar35);
-    fVar12 = local_238.v[1] * *(float *)((longlong)&this->_padding_ + 4) +
+    local_2f4 = (float)((uint)fVar22 ^ uVar30);
+    fVar22 = I_fclamp(local_2f4,0.0,auVar35._0_4_);
+    fVar22 = I_fclamp(fVar22 + local_2f0,0.0,auVar35._0_4_);
+    fVar22 = (auVar35._0_4_ - fVar22) * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_LOW_ALTITUDE +
+             fVar22 * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL;
+    fVar11 = I_fclamp((local_380 - local_330) + fVar11,0.0,auVar35._0_4_);
+    fVar18 = auVar35._0_4_;
+    auVar13 = vcvtdq2ps_avx(ZEXT116(fVar10 < fVar17));
+    fVar17 = ((fVar18 - fVar11) * HFD_FBW_GYRO_CYCLIC_ELEV_RATE_MANUAL_STOP + fVar11 * fVar22) *
+             auVar13._0_4_;
+    fVar25 = fVar18 - (float)((uint)local_2ec & uVar34);
+    fVar11 = local_238.v[1] * *(float *)((longlong)&this->_padding_ + 4) +
              local_238.v[0] * *(float *)&this->_padding_ +
              local_238.v[2] * *(float *)&this->_padding_;
-    fVar11 = FD_ComputeExpo((fVar19 - local_344) * local_34c,
+    fVar10 = FD_ComputeExpo((fVar18 - local_344) * local_34c,
                             HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_FACTOR_EXPO);
-    fVar11 = (auVar36._0_4_ - fVar11) * HFD_FBW_GYRO_RUDDER_TO_ELEV +
-             fVar11 * HFD_FBW_GYRO_RUDDER_TO_ELEV_SPEED;
-    fVar23 = fVar26 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_RIGHT;
-    fVar19 = (float)((uint)(fVar26 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_LEFT) ^ uVar31);
-    fVar26 = FD_ComputeExpo(local_350,HFD_FBW_GYRO_RUDDER_TO_AIL_EXPO);
-    fVar11 = I_fclamp(fVar26 * fVar12 * (auVar36._0_4_ - local_344) * fVar11,fVar19,fVar23);
-    fVar11 = ((float)((uint)fVar12 & uVar35) - (float)((uint)(fVar12 * local_36c) & uVar35)) *
-             fVar11;
-    fVar23 = local_36c;
-    fVar26 = local_388;
-    local_2ec = fVar11;
-    fVar12 = I_fclamp(((float)((uint)fVar11 & uVar35) + local_388) * local_2f8 * fVar18,-1.0,
-                      auVar36._0_4_);
-    fVar18 = auVar36._0_4_;
-    local_2f0 = param_1 * ((fVar18 - local_30c) * HFD_FBW_RESPOSNE_RATE_CYCLIC_LOW_HZ +
+    fVar10 = (auVar35._0_4_ - fVar10) * HFD_FBW_GYRO_RUDDER_TO_ELEV +
+             fVar10 * HFD_FBW_GYRO_RUDDER_TO_ELEV_SPEED;
+    fVar22 = fVar25 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_RIGHT;
+    fVar18 = (float)((uint)(fVar25 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_LEFT) ^ uVar30);
+    fVar25 = FD_ComputeExpo(local_350,HFD_FBW_GYRO_RUDDER_TO_AIL_EXPO);
+    fVar10 = I_fclamp(fVar25 * fVar11 * (auVar35._0_4_ - local_344) * fVar10,fVar18,fVar22);
+    fVar10 = ((float)((uint)fVar11 & uVar34) - (float)((uint)(fVar11 * local_36c) & uVar34)) *
+             fVar10;
+    fVar22 = local_36c;
+    fVar25 = local_388;
+    local_2ec = fVar10;
+    fVar11 = I_fclamp(((float)((uint)fVar10 & uVar34) + local_388) * local_2f8 * fVar17,-1.0,
+                      auVar35._0_4_);
+    fVar17 = auVar35._0_4_;
+    local_2f0 = param_1 * ((fVar17 - local_30c) * HFD_FBW_RESPOSNE_RATE_CYCLIC_LOW_HZ +
                           local_30c * HFD_FBW_RESPOSNE_RATE_CYCLIC);
-    local_330 = fVar18 - local_2f0;
+    local_330 = fVar17 - local_2f0;
     *(float *)&this->_padding_ =
-         ((fVar11 + fVar23) * fVar12 + (fVar18 - fVar12) * local_2fc) * local_2f0 +
+         ((fVar10 + fVar22) * fVar11 + (fVar17 - fVar11) * local_2fc) * local_2f0 +
          local_330 * *(float *)&this->_padding_;
-    fVar12 = HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL_EXPO;
+    fVar11 = HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL_EXPO;
     pFVar5 = BG_GetFlightDynamicsManager();
-    fVar11 = FD_ComputeExpo(local_278.v[1] * (pFVar5->m_UpAxis).v[1] +
+    fVar10 = FD_ComputeExpo(local_278.v[1] * (pFVar5->m_UpAxis).v[1] +
                             local_278.v[0] * (pFVar5->m_UpAxis).v[0] +
-                            local_278.v[2] * (pFVar5->m_UpAxis).v[2],fVar12);
-    fVar12 = fVar11 * local_348;
-    if (fVar11 <= local_2e0 * HFD_FBW_GYRO_CYCLIC_RATE_MANUAL_AIL_THRESHOLD +
+                            local_278.v[2] * (pFVar5->m_UpAxis).v[2],fVar11);
+    fVar11 = fVar10 * local_348;
+    if (fVar10 <= local_2e0 * HFD_FBW_GYRO_CYCLIC_RATE_MANUAL_AIL_THRESHOLD +
                   local_2e8 * HFD_FBW_GYRO_CYCLIC_RATE_MANUAL_AIL_THRESHOLD_SPEED) {
-      fVar18 = this->m_GyroManualLimiterAileron - param_1;
+      fVar17 = this->m_GyroManualLimiterAileron - param_1;
     }
     else {
-      fVar18 = param_1 + this->m_GyroManualLimiterAileron;
+      fVar17 = param_1 + this->m_GyroManualLimiterAileron;
     }
-    local_364 = fVar11;
-    fVar18 = I_fclamp(fVar18,0.0,auVar36._0_4_);
-    this->m_GyroManualLimiterAileron = fVar18;
-    local_380 = auVar36._0_4_ - fVar11;
-    fVar11 = I_fclamp((float)((uint)(fVar23 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_COLLECTIVE_MIX *
-                                    local_380) & uVar35),0.0,auVar36._0_4_);
-    *(float *)&this->_padding_ = fVar11 + *(float *)&this->_padding_;
-    fVar18 = auVar36._0_4_;
-    fVar12 = ((fVar18 - local_390) * HFD_FBW_GYRO_COL_MANUAL_RATE_LIMITER +
+    local_364 = fVar10;
+    fVar17 = I_fclamp(fVar17,0.0,auVar35._0_4_);
+    this->m_GyroManualLimiterAileron = fVar17;
+    local_380 = auVar35._0_4_ - fVar10;
+    fVar10 = I_fclamp((float)((uint)(fVar22 * HFD_GYRO_CYCLIC_VELOCITY_FACTOR_COLLECTIVE_MIX *
+                                    local_380) & uVar34),0.0,auVar35._0_4_);
+    *(float *)&this->_padding_ = fVar10 + *(float *)&this->_padding_;
+    fVar17 = auVar35._0_4_;
+    fVar11 = ((fVar17 - local_390) * HFD_FBW_GYRO_COL_MANUAL_RATE_LIMITER +
              HFD_FBW_GYRO_COL_MANUAL_RATE_LIMITER_OFFSET) * this->m_GyroManualLimiterAileron +
-             (fVar18 - this->m_GyroManualLimiterAileron) * fVar12;
-    fVar11 = HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_FACTOR_EXPO;
-    fVar18 = I_fclamp(fVar26,HFD_FBW_GYRO_RUDDER_TO_AIL_MIN_ELEV,fVar18);
-    fVar11 = FD_ComputeExpo(fVar18 * local_304,fVar11);
-    fVar11 = (auVar36._0_4_ - fVar11) * HFD_FBW_GYRO_RUDDER_TO_AIL +
-             fVar11 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED;
-    fVar26 = auVar36._0_4_ - (float)((uint)local_32c & uVar35);
+             (fVar17 - this->m_GyroManualLimiterAileron) * fVar11;
+    fVar10 = HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_FACTOR_EXPO;
+    fVar17 = I_fclamp(fVar25,HFD_FBW_GYRO_RUDDER_TO_AIL_MIN_ELEV,fVar17);
+    fVar10 = FD_ComputeExpo(fVar17 * local_304,fVar10);
+    fVar10 = (auVar35._0_4_ - fVar10) * HFD_FBW_GYRO_RUDDER_TO_AIL +
+             fVar10 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED;
+    fVar25 = auVar35._0_4_ - (float)((uint)local_32c & uVar34);
     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),1);
-    fVar18 = local_238.v[1] * *pfVar6;
+    fVar17 = local_238.v[1] * *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),0);
-    fVar23 = local_238.v[0] * *pfVar6;
+    fVar22 = local_238.v[0] * *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-    fVar19 = (float)((uint)(local_238.v[2] * *pfVar6 + fVar23 + fVar18) & uVar35);
-    fVar18 = fVar26 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_RIGHT;
-    fVar26 = (float)((uint)(fVar26 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_LEFT) ^ uVar31);
-    fVar23 = FD_ComputeExpo(local_350,HFD_FBW_GYRO_RUDDER_TO_AIL_EXPO);
-    fVar11 = I_fclamp(fVar23 * (auVar36._0_4_ - fVar21) * fVar11,fVar26,fVar18);
-    fVar11 = (auVar36._0_4_ - local_34c) * fVar11;
-    fVar18 = I_fclamp((float)((uint)local_354 ^ uVar31),0.0,auVar36._0_4_);
-    fVar23 = I_fclamp(local_2f4,0.0,auVar36._0_4_);
-    fVar26 = auVar36._0_4_;
-    fVar11 = (fVar26 - (fVar18 + fVar23)) * fVar11;
-    fVar18 = (float)((uint)(local_350 * local_2ec) & uVar35);
-    fVar12 = ((float)((uint)(fVar11 * fVar19) & uVar35) + local_34c) * fVar12 *
-             ((fVar26 - local_360) * HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL +
+    fVar18 = (float)((uint)(local_238.v[2] * *pfVar6 + fVar22 + fVar17) & uVar34);
+    fVar17 = fVar25 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_RIGHT;
+    fVar25 = (float)((uint)(fVar25 * HFD_FBW_GYRO_RUDDER_TO_AIL_SPEED_CLAMP_LEFT) ^ uVar30);
+    fVar22 = FD_ComputeExpo(local_350,HFD_FBW_GYRO_RUDDER_TO_AIL_EXPO);
+    fVar10 = I_fclamp(fVar22 * (auVar35._0_4_ - fVar20) * fVar10,fVar25,fVar17);
+    fVar10 = (auVar35._0_4_ - local_34c) * fVar10;
+    fVar17 = I_fclamp((float)((uint)local_354 ^ uVar30),0.0,auVar35._0_4_);
+    fVar22 = I_fclamp(local_2f4,0.0,auVar35._0_4_);
+    fVar25 = auVar35._0_4_;
+    fVar10 = (fVar25 - (fVar17 + fVar22)) * fVar10;
+    fVar17 = (float)((uint)(local_350 * local_2ec) & uVar34);
+    fVar11 = ((float)((uint)(fVar10 * fVar18) & uVar34) + local_34c) * fVar11 *
+             ((fVar25 - local_360) * HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL +
              HFD_FBW_GYRO_CYCLIC_AIL_RATE_MANUAL_STOP * local_360) * local_338._0_4_;
-    fVar23 = -1.0;
-    fVar12 = I_fclamp(((fVar26 - fVar18) * fVar25 + (float)((uint)local_350 ^ uVar31) * fVar18 +
-                      fVar11) * fVar12 + (fVar26 - fVar12) * local_328,-1.0,fVar26);
-    fVar11 = fVar12 * local_2f0 + *(float *)&this->_padding_ * local_330;
-    *(float *)&this->_padding_ = fVar11;
-    auVar30 = ZEXT1264(ZEXT812(0));
-    fVar12 = HFD_FBW_LEFT_RESPONSE_MODIFIER;
-    if ((fVar11 < 0.0) || (fVar12 = HFD_FBW_RIGHT_RESPONSE_MODIFIER, 0.0 < fVar11)) {
-      fVar12 = I_fclamp(fVar11 * fVar12,fVar23,auVar36._0_4_);
-      *(float *)&this->_padding_ = fVar12;
-    }
-    fVar12 = HFD_FBW_FORWARD_RESPONSE_MODIFIER;
-    if ((auVar30._0_4_ < *(float *)&this->_padding_) ||
-       (fVar12 = HFD_FBW_BACKWARD_RESPONSE_MODIFIER, auVar30._0_4_ < *(float *)&this->_padding_)) {
-      fVar12 = I_fclamp(*(float *)&this->_padding_ * fVar12,fVar23,auVar36._0_4_);
-      *(float *)&this->_padding_ = fVar12;
-    }
-    fVar12 = *(float *)((longlong)&this->_padding_ + 4);
+    fVar22 = -1.0;
+    fVar11 = I_fclamp(((fVar25 - fVar17) * fVar24 + (float)((uint)local_350 ^ uVar30) * fVar17 +
+                      fVar10) * fVar11 + (fVar25 - fVar11) * local_328,-1.0,fVar25);
+    fVar10 = fVar11 * local_2f0 + *(float *)&this->_padding_ * local_330;
+    *(float *)&this->_padding_ = fVar10;
+    auVar29 = ZEXT1264(ZEXT812(0));
     fVar11 = HFD_FBW_LEFT_RESPONSE_MODIFIER;
-    if ((auVar30._0_4_ < fVar12) ||
-       (fVar11 = HFD_FBW_RIGHT_RESPONSE_MODIFIER, fVar12 < auVar30._0_4_)) {
-      fVar12 = I_fclamp(fVar12 * fVar11,fVar23,auVar36._0_4_);
-      *(float *)((longlong)&this->_padding_ + 4) = fVar12;
+    if ((fVar10 < 0.0) || (fVar11 = HFD_FBW_RIGHT_RESPONSE_MODIFIER, 0.0 < fVar10)) {
+      fVar11 = I_fclamp(fVar10 * fVar11,fVar22,auVar35._0_4_);
+      *(float *)&this->_padding_ = fVar11;
+    }
+    fVar11 = HFD_FBW_FORWARD_RESPONSE_MODIFIER;
+    if ((auVar29._0_4_ < *(float *)&this->_padding_) ||
+       (fVar11 = HFD_FBW_BACKWARD_RESPONSE_MODIFIER, auVar29._0_4_ < *(float *)&this->_padding_)) {
+      fVar11 = I_fclamp(*(float *)&this->_padding_ * fVar11,fVar22,auVar35._0_4_);
+      *(float *)&this->_padding_ = fVar11;
+    }
+    fVar11 = *(float *)((longlong)&this->_padding_ + 4);
+    fVar10 = HFD_FBW_LEFT_RESPONSE_MODIFIER;
+    if ((auVar29._0_4_ < fVar11) ||
+       (fVar10 = HFD_FBW_RIGHT_RESPONSE_MODIFIER, fVar11 < auVar29._0_4_)) {
+      fVar11 = I_fclamp(fVar11 * fVar10,fVar22,auVar35._0_4_);
+      *(float *)((longlong)&this->_padding_ + 4) = fVar11;
     }
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_fbw_enhancer,"fd_helicopter_fbw_enhancer");
     if ((bVar4) && (*(char *)((longlong)&this->_padding_ + 4) != '\0')) {
-      fVar23 = FlightDynamics::ComputeDeadzone(local_36c,HFD_USE_ENHANCED_FBW_RESPONSE_DEADZONE);
-      local_32c = FlightDynamics::ComputeDeadzone(fVar25,HFD_USE_ENHANCED_FBW_RESPONSE_DEADZONE);
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
+      fVar22 = FlightDynamics::ComputeDeadzone(local_36c,HFD_USE_ENHANCED_FBW_RESPONSE_DEADZONE);
+      local_32c = FlightDynamics::ComputeDeadzone(fVar24,HFD_USE_ENHANCED_FBW_RESPONSE_DEADZONE);
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
       pfVar7 = vec3_t::operator[]((vec3_t *)&this->_padding_,1);
-      fVar12 = *pfVar6;
-      fVar11 = *pfVar7;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
+      fVar11 = *pfVar6;
+      fVar10 = *pfVar7;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
       pfVar7 = vec3_t::operator[]((vec3_t *)&this->_padding_,0);
-      fVar25 = *pfVar6;
-      fVar18 = *pfVar7;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
+      fVar24 = *pfVar6;
+      fVar17 = *pfVar7;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
       pfVar7 = vec3_t::operator[]((vec3_t *)&this->_padding_,2);
-      fVar12 = fVar11 * fVar12 + fVar18 * fVar25 + *pfVar6 * *pfVar7;
+      fVar11 = fVar10 * fVar11 + fVar17 * fVar24 + *pfVar6 * *pfVar7;
       pFVar5 = BG_GetFlightDynamicsManager();
       Vec3Cross(&pFVar5->m_UpAxis,(vec3_t *)((longlong)&this->_padding_ + 4),(vec3_t *)local_298);
-      fStack_290 = (float)auVar30._0_4_;
+      fStack_290 = (float)auVar29._0_4_;
       Vec3Normalize((vec3_t *)local_298);
-      fVar18 = I_fclamp(fVar12 * HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_MULTIPLIER *
-                        local_32c * local_348,0.0,auVar36._0_4_);
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      fVar12 = *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      fVar11 = (local_33c - fVar12) * fVar18 + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      fVar12 = *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      fVar25 = (local_2e4 - fVar12) * fVar18 + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-      fVar12 = *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-      local_33c = fVar11 * (float)local_298._0_4_ + fVar25 * (float)local_298._4_4_ +
-                  ((local_37c - fVar12) * fVar18 + *pfVar6) * fStack_290;
-      fVar12 = HFD_FBW_GYRO_AILERON_SPEED_LIMIT_EXPO;
-      fVar11 = fStack_290;
-      fVar25 = (float)local_298._4_4_;
-      fVar18 = I_fclamp((float)((uint)local_33c & uVar35) /
-                        HFD_FBW_GYRO_AILERON_RELATIVE_SPEED_LIMIT,0.0,auVar36._0_4_);
-      fVar18 = FD_ComputeExpo(auVar36._0_4_ - fVar18,fVar12);
-      fVar12 = fVar25 * local_278.v[1] + (float)local_298._0_4_ * local_278.v[0] +
-               fVar11 * local_278.v[2];
-      fVar25 = (float)local_298._0_4_;
-      fVar11 = I_fclamp((auVar36._0_4_ - local_38c) + this->m_EmergencyLevelForCollective,0.0,
-                        auVar36._0_4_);
-      local_338 = (float *)CONCAT44(local_338._4_4_,fVar11 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG);
-      local_2e8 = fVar23 * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_ELE *
-                  (auVar36._0_4_ - this->m_EmergencyLevelForCollective);
+      fVar17 = I_fclamp(fVar11 * HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_MULTIPLIER *
+                        local_32c * local_348,0.0,auVar35._0_4_);
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      fVar11 = *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      fVar10 = (local_33c - fVar11) * fVar17 + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      fVar11 = *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      fVar24 = (local_2e4 - fVar11) * fVar17 + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+      fVar11 = *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+      local_33c = fVar10 * (float)local_298._0_4_ + fVar24 * (float)local_298._4_4_ +
+                  ((local_37c - fVar11) * fVar17 + *pfVar6) * fStack_290;
+      fVar11 = HFD_FBW_GYRO_AILERON_SPEED_LIMIT_EXPO;
+      fVar10 = fStack_290;
+      fVar24 = (float)local_298._4_4_;
+      fVar17 = I_fclamp((float)((uint)local_33c & uVar34) /
+                        HFD_FBW_GYRO_AILERON_RELATIVE_SPEED_LIMIT,0.0,auVar35._0_4_);
+      fVar17 = FD_ComputeExpo(auVar35._0_4_ - fVar17,fVar11);
+      fVar11 = fVar24 * local_278.v[1] + (float)local_298._0_4_ * local_278.v[0] +
+               fVar10 * local_278.v[2];
+      fVar24 = (float)local_298._0_4_;
+      fVar10 = I_fclamp((auVar35._0_4_ - local_38c) + this->m_EmergencyLevelForCollective,0.0,
+                        auVar35._0_4_);
+      local_338 = (float *)CONCAT44(local_338._4_4_,fVar10 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG);
+      local_2e8 = fVar22 * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_ELE *
+                  (auVar35._0_4_ - this->m_EmergencyLevelForCollective);
       local_37c = FD_ComputeExpo(local_380,HFD_USE_ENHANCED_FBW_RESPONSE_LEVELED_FACTOR_EXPO);
-      fVar11 = local_33c * local_32c;
-      if (auVar30._0_4_ <= fVar12 * local_32c) {
-        if ((HFD_FBW_ENHANCER_TRANSITION_THRESHOLD < fVar12 * local_32c) ||
-           (HFD_FBW_ENHANCER_TRANSITION_THRESHOLD < fVar11)) {
-          fVar12 = local_33c;
-          fVar11 = FlightDynamics::CalculateDrag
+      fVar10 = local_33c * local_32c;
+      if (auVar29._0_4_ <= fVar11 * local_32c) {
+        if ((HFD_FBW_ENHANCER_TRANSITION_THRESHOLD < fVar11 * local_32c) ||
+           (HFD_FBW_ENHANCER_TRANSITION_THRESHOLD < fVar10)) {
+          fVar11 = local_33c;
+          fVar10 = FlightDynamics::CalculateDrag
                              (this->m_GyroFBWEnhancerAileronAccumulator,
                               HFD_USE_ENHANCED_FBW_RESPONSE_AIL_ACCUMULATOR_EXTRA_RATE_DECAY,param_1
                              );
-          this->m_GyroFBWEnhancerAileronAccumulator = fVar11;
-          fVar11 = FlightDynamics::CalculateDrag
+          this->m_GyroFBWEnhancerAileronAccumulator = fVar10;
+          fVar10 = FlightDynamics::CalculateDrag
                              (this->m_GyroFBWEnhancerAileronAccumulatorVelocity,
                               HFD_USE_ENHANCED_FBW_RESPONSE_AIL_ACCUMULATOR_EXTRA_RATE_DECAY,param_1
                              );
-          this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar11;
-          fVar11 = (float)((uint)(fVar12 * param_1 *
-                                 HFD_USE_ENHANCED_FBW_RESPONSE_RATE_CHANGE_FACTOR) ^ uVar31);
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-          fVar12 = fVar11 * fVar25 + *pfVar6;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-          *pfVar6 = fVar12;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-          fVar12 = fVar11 * (float)local_298._4_4_ + *pfVar6;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-          *pfVar6 = fVar12;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-          fVar12 = fVar11 * fStack_290 + *pfVar6;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-          *pfVar6 = fVar12;
+          this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar10;
+          fVar10 = (float)((uint)(fVar11 * param_1 *
+                                 HFD_USE_ENHANCED_FBW_RESPONSE_RATE_CHANGE_FACTOR) ^ uVar30);
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+          fVar11 = fVar10 * fVar24 + *pfVar6;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+          *pfVar6 = fVar11;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+          fVar11 = fVar10 * (float)local_298._4_4_ + *pfVar6;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+          *pfVar6 = fVar11;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+          fVar11 = fVar10 * fStack_290 + *pfVar6;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+          *pfVar6 = fVar11;
         }
 LAB_14033ade6:
-        fVar12 = -1.0;
+        fVar11 = -1.0;
       }
       else {
-        if (fVar11 <= HFD_FBW_ENHANCER_TRANSITION_THRESHOLD) {
-          fVar12 = (local_32c * (float)((uint)fVar12 & uVar35) -
+        if (fVar10 <= HFD_FBW_ENHANCER_TRANSITION_THRESHOLD) {
+          fVar11 = (local_32c * (float)((uint)fVar11 & uVar34) -
                    this->m_GyroFBWEnhancerAileronAccumulator) * param_1 *
-                   HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL_RATE * fVar18 * local_37c *
-                   (auVar36._0_4_ - (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar35)
+                   HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL_RATE * fVar17 * local_37c *
+                   (auVar35._0_4_ - (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar34)
                    ) + this->m_GyroFBWEnhancerAileronAccumulatorVelocity;
         }
         else {
-          fVar26 = (float)((uint)(local_33c * param_1 *
-                                 HFD_USE_ENHANCED_FBW_RESPONSE_RATE_CHANGE_FACTOR) ^ uVar31);
-          fVar23 = local_32c;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-          fVar25 = fVar25 * fVar26 + *pfVar6;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-          *pfVar6 = fVar25;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-          fVar25 = fVar26 * (float)local_298._4_4_ + *pfVar6;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-          *pfVar6 = fVar25;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-          fVar25 = fVar26 * fStack_290 + *pfVar6;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-          *pfVar6 = fVar25;
-          fVar12 = (fVar23 * (float)((uint)fVar12 & uVar35) -
+          fVar25 = (float)((uint)(local_33c * param_1 *
+                                 HFD_USE_ENHANCED_FBW_RESPONSE_RATE_CHANGE_FACTOR) ^ uVar30);
+          fVar22 = local_32c;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+          fVar24 = fVar24 * fVar25 + *pfVar6;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+          *pfVar6 = fVar24;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+          fVar24 = fVar25 * (float)local_298._4_4_ + *pfVar6;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+          *pfVar6 = fVar24;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+          fVar24 = fVar25 * fStack_290 + *pfVar6;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+          *pfVar6 = fVar24;
+          fVar11 = (fVar22 * (float)((uint)fVar11 & uVar34) -
                    this->m_GyroFBWEnhancerAileronAccumulator) * param_1 *
                    HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL_RATE * local_37c *
-                   (auVar36._0_4_ - (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar35)
+                   (auVar35._0_4_ - (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar34)
                    ) + this->m_GyroFBWEnhancerAileronAccumulatorVelocity;
         }
-        this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar12;
-        if (auVar30._0_4_ <= fVar11) goto LAB_14033ade6;
-        fVar12 = HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_EXPO;
-        fVar11 = FlightDynamics::ComputeDeadzone
-                           (fVar18,HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_THRESHOLD);
-        fVar12 = FD_ComputeExpo(fVar11,fVar12);
-        fVar25 = I_fclamp((auVar36._0_4_ - local_348) + fVar12,0.0,auVar36._0_4_);
-        fVar23 = I_fclamp(fVar25 + this->m_EmergencyLevelForCollective,0.0,auVar36._0_4_);
-        fVar11 = *(float *)&this->_padding_;
-        fVar12 = -1.0;
-        fVar26 = I_fclamp(local_358 * HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_MULTIPLIER,-1.0,
-                          auVar36._0_4_);
-        *(float *)&this->_padding_ = (auVar36._0_4_ - fVar23) * fVar26 + fVar23 * fVar11;
+        this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar11;
+        if (auVar29._0_4_ <= fVar10) goto LAB_14033ade6;
+        fVar11 = HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_EXPO;
+        fVar10 = FlightDynamics::ComputeDeadzone
+                           (fVar17,HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_THRESHOLD);
+        fVar11 = FD_ComputeExpo(fVar10,fVar11);
+        fVar24 = I_fclamp((auVar35._0_4_ - local_348) + fVar11,0.0,auVar35._0_4_);
+        fVar22 = I_fclamp(fVar24 + this->m_EmergencyLevelForCollective,0.0,auVar35._0_4_);
+        fVar10 = *(float *)&this->_padding_;
+        fVar11 = -1.0;
+        fVar25 = I_fclamp(local_358 * HFD_USE_ENHANCED_FBW_RESPONSE_BLOWBACK_EFFECT_MULTIPLIER,-1.0,
+                          auVar35._0_4_);
+        *(float *)&this->_padding_ = (auVar35._0_4_ - fVar22) * fVar25 + fVar22 * fVar10;
         this->m_GyroFBWEnhancerAileronAccumulator =
-             ((fVar25 - auVar36._0_4_) + fVar25) * this->m_GyroFBWEnhancerAileronAccumulator;
+             ((fVar24 - auVar35._0_4_) + fVar24) * this->m_GyroFBWEnhancerAileronAccumulator;
       }
-      fVar11 = FlightDynamics::CalculateDrag
+      fVar10 = FlightDynamics::CalculateDrag
                          (this->m_GyroFBWEnhancerAileronAccumulator,
                           HFD_USE_ENHANCED_FBW_RESPONSE_AIL_ACCUMULATOR_DECAY,param_1);
-      this->m_GyroFBWEnhancerAileronAccumulator = fVar11;
-      fVar11 = HFD_USE_ENHANCED_FBW_RESPONSE_AIL_ACCUMULATOR_MULTIPLIER *
-               this->m_GyroFBWEnhancerAileronAccumulatorVelocity * local_37c * param_1 + fVar11;
-      this->m_GyroFBWEnhancerAileronAccumulator = fVar11;
-      fVar11 = I_fclamp(fVar11,fVar12,auVar36._0_4_);
-      this->m_GyroFBWEnhancerAileronAccumulator = fVar11;
-      fVar11 = FlightDynamics::CalculateDrag
+      this->m_GyroFBWEnhancerAileronAccumulator = fVar10;
+      fVar10 = HFD_USE_ENHANCED_FBW_RESPONSE_AIL_ACCUMULATOR_MULTIPLIER *
+               this->m_GyroFBWEnhancerAileronAccumulatorVelocity * local_37c * param_1 + fVar10;
+      this->m_GyroFBWEnhancerAileronAccumulator = fVar10;
+      fVar10 = I_fclamp(fVar10,fVar11,auVar35._0_4_);
+      this->m_GyroFBWEnhancerAileronAccumulator = fVar10;
+      fVar10 = FlightDynamics::CalculateDrag
                          (this->m_GyroFBWEnhancerAileronAccumulatorVelocity,
                           HFD_USE_ENHANCED_FBW_RESPONSE_AIL_ACCUMULATOR_RATE_DECAY,param_1);
-      this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar11;
-      fVar23 = FD_ComputeExpo(auVar36._0_4_ - fVar21,
+      this->m_GyroFBWEnhancerAileronAccumulatorVelocity = fVar10;
+      fVar22 = FD_ComputeExpo(auVar35._0_4_ - fVar20,
                               HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_COL_SPEED_EXPO);
-      fVar25 = auVar36._0_4_;
-      fVar11 = ((fVar25 - fVar23 * fVar18) * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL +
-               fVar23 * fVar18 * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL_SPEED) *
-               (fVar25 - this->m_EmergencyLevelForCollective) *
-               (fVar25 - (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar35)) *
+      fVar24 = auVar35._0_4_;
+      fVar10 = ((fVar24 - fVar22 * fVar17) * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL +
+               fVar22 * fVar17 * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_AIL_SPEED) *
+               (fVar24 - this->m_EmergencyLevelForCollective) *
+               (fVar24 - (float)((uint)this->m_GyroFBWEnhancerRudderAccumulator & uVar34)) *
                this->m_GyroFBWEnhancerAileronAccumulator;
-      fVar25 = I_fclamp(local_368,0.0,fVar25);
-      fVar25 = fVar25 * fVar23 * local_380 * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_COL;
-      fVar12 = I_fclamp(local_368,fVar12,0.0);
-      fVar18 = (float)((uint)fVar12 & uVar35) * (auVar36._0_4_ - fVar23) * local_364 *
+      fVar24 = I_fclamp(local_368,0.0,fVar24);
+      fVar24 = fVar24 * fVar22 * local_380 * HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_COL;
+      fVar11 = I_fclamp(local_368,fVar11,0.0);
+      fVar17 = (float)((uint)fVar11 & uVar34) * (auVar35._0_4_ - fVar22) * local_364 *
                HFD_USE_ENHANCED_FBW_RESPONSE_BOOST_COL_DOWN;
-      fVar12 = local_338._0_4_ * HFD_AIRFRAME_INVERSE_MASS;
-      fVar23 = local_338._0_4_;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      fVar26 = local_35c;
-      fVar12 = FlightDynamics::CalculateDrag(*pfVar6,fVar12,local_35c);
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      *pfVar6 = fVar12;
-      fVar23 = fVar23 * HFD_AIRFRAME_INVERSE_MASS;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      fVar12 = FlightDynamics::CalculateDrag(*pfVar6,fVar23,fVar26);
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      *pfVar6 = fVar12;
-      fVar12 = I_fclamp((auVar36._0_4_ - local_288[0]) * 2.0,0.0,auVar36._0_4_);
-      fVar12 = fVar12 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED;
-      fVar23 = I_fclamp((auVar36._0_4_ - local_344) * 2.0,0.0,auVar36._0_4_);
-      fVar23 = fVar23 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED_AILERON;
+      fVar11 = local_338._0_4_ * HFD_AIRFRAME_INVERSE_MASS;
+      fVar22 = local_338._0_4_;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      fVar25 = local_35c;
+      fVar11 = FlightDynamics::CalculateDrag(*pfVar6,fVar11,local_35c);
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      *pfVar6 = fVar11;
+      fVar22 = fVar22 * HFD_AIRFRAME_INVERSE_MASS;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      fVar11 = FlightDynamics::CalculateDrag(*pfVar6,fVar22,fVar25);
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      *pfVar6 = fVar11;
+      fVar11 = I_fclamp((auVar35._0_4_ - local_288[0]) * 2.0,0.0,auVar35._0_4_);
+      fVar11 = fVar11 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED;
+      fVar22 = I_fclamp((auVar35._0_4_ - local_344) * 2.0,0.0,auVar35._0_4_);
+      fVar22 = fVar22 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED_AILERON;
       local_298 = (undefined1  [8])CONCAT44(fStack_1c4,local_1c8);
       fStack_290 = local_1c0;
-      local_288._0_8_ = *(undefined8 *)this_01;
+      local_288._0_8_ = *(undefined8 *)outVector;
       local_288[2] = *(float *)((longlong)&this->_padding_ + 4);
       CalculateDragAtDirection
-                ((vec3_t *)local_288,(vec3_t *)local_298,fVar12 * HFD_AIRFRAME_INVERSE_MASS,fVar26,
-                 this_01);
+                ((vec3_t *)local_288,(vec3_t *)local_298,fVar11 * HFD_AIRFRAME_INVERSE_MASS,fVar25,
+                 outVector);
       local_298._0_4_ = local_208;
       local_298._4_4_ = fStack_204;
       fStack_290 = local_200;
-      local_288._0_8_ = *(undefined8 *)this_01;
+      local_288._0_8_ = *(undefined8 *)outVector;
       local_288[2] = *(float *)((longlong)&this->_padding_ + 4);
       CalculateDragAtDirection
-                ((vec3_t *)local_288,(vec3_t *)local_298,fVar23 * HFD_AIRFRAME_INVERSE_MASS,fVar26,
-                 this_01);
+                ((vec3_t *)local_288,(vec3_t *)local_298,fVar22 * HFD_AIRFRAME_INVERSE_MASS,fVar25,
+                 outVector);
       pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),0);
       local_298._0_4_ = *pfVar6;
       pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),1);
       local_298._4_4_ = *pfVar6;
       vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-      fStack_290 = (float)auVar30._0_4_;
+      fStack_290 = (float)auVar29._0_4_;
       Vec3Normalize((vec3_t *)local_298);
-      fVar12 = (float)local_298._4_4_ * local_278.v[1] + (float)local_298._0_4_ * local_278.v[0] +
+      fVar11 = (float)local_298._4_4_ * local_278.v[1] + (float)local_298._0_4_ * local_278.v[0] +
                fStack_290 * local_278.v[2];
-      fVar23 = local_2e8 * HFD_AIRFRAME_INVERSE_MASS * fVar21 *
-               (auVar36._0_4_ - this->m_GyroFBWEnhancerRudderAccumulator);
-      fVar26 = (float)local_298._0_4_;
-      fVar19 = (float)local_298._4_4_;
-      fVar13 = fStack_290;
-      fVar22 = I_fclamp(fVar12 * local_36c,0.0,auVar36._0_4_);
-      fVar12 = I_fclamp(local_388 * fVar12,-local_388,local_388);
-      fVar23 = ABS(fVar12) * fVar22 * fVar23 * local_35c;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      fVar12 = fVar23 * fVar26 + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      *pfVar6 = fVar12;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      fVar12 = fVar23 * fVar19 + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      *pfVar6 = fVar12;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-      fVar12 = fVar23 * fVar13 + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-      *pfVar6 = fVar12;
+      fVar22 = local_2e8 * HFD_AIRFRAME_INVERSE_MASS * fVar20 *
+               (auVar35._0_4_ - this->m_GyroFBWEnhancerRudderAccumulator);
+      fVar25 = (float)local_298._0_4_;
+      fVar18 = (float)local_298._4_4_;
+      fVar12 = fStack_290;
+      fVar21 = I_fclamp(fVar11 * local_36c,0.0,auVar35._0_4_);
+      fVar11 = I_fclamp(local_388 * fVar11,-local_388,local_388);
+      fVar22 = ABS(fVar11) * fVar21 * fVar22 * local_35c;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      fVar11 = fVar22 * fVar25 + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      *pfVar6 = fVar11;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      fVar11 = fVar22 * fVar18 + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      *pfVar6 = fVar11;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+      fVar11 = fVar22 * fVar12 + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+      *pfVar6 = fVar11;
       pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,0);
       local_1e8.v[0] = *pfVar6;
       pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,1);
@@ -3693,52 +3698,52 @@ LAB_14033ade6:
       pfVar6 = vec3_t::operator[]((vec3_t *)&local_1e8._s_1,2);
       *pfVar6 = 0.0;
       Vec3Normalize(&local_1e8);
-      auVar30 = ZEXT1264(ZEXT812(0));
-      fVar12 = I_fclamp(((auVar36._0_4_ - local_374) *
+      auVar29 = ZEXT1264(ZEXT812(0));
+      fVar11 = I_fclamp(((auVar35._0_4_ - local_374) *
                          HFD_USE_ENHANCED_FBW_RESPONSE_RUD_ACCUMULATOR_DECAY + local_374 * 5.0) *
-                        local_35c + this->m_GyroFBWEnhancerRudderAccumulator,0.0,auVar36._0_4_);
-      this->m_GyroFBWEnhancerRudderAccumulator = fVar12;
-      fVar11 = (auVar36._0_4_ - this->m_GroundEffectPressure) * fVar11 * HFD_AIRFRAME_INVERSE_MASS *
-               (auVar36._0_4_ - fVar12) * local_35c;
+                        local_35c + this->m_GyroFBWEnhancerRudderAccumulator,0.0,auVar35._0_4_);
+      this->m_GyroFBWEnhancerRudderAccumulator = fVar11;
+      fVar10 = (auVar35._0_4_ - this->m_GroundEffectPressure) * fVar10 * HFD_AIRFRAME_INVERSE_MASS *
+               (auVar35._0_4_ - fVar11) * local_35c;
       param_1 = local_35c;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      fVar12 = fVar11 * local_1e8.v[0] + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      *pfVar6 = fVar12;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      fVar12 = fVar11 * local_1e8.v[1] + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      *pfVar6 = fVar12;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-      fVar12 = fVar11 * local_1e8.v[2] + *pfVar6;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-      *pfVar6 = fVar12;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      fVar11 = fVar10 * local_1e8.v[0] + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      *pfVar6 = fVar11;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      fVar11 = fVar10 * local_1e8.v[1] + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      *pfVar6 = fVar11;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+      fVar11 = fVar10 * local_1e8.v[2] + *pfVar6;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+      *pfVar6 = fVar11;
       pFVar5 = BG_GetFlightDynamicsManager();
-      Vec3Mad(this_01,(auVar36._0_4_ - this->m_GroundEffectPressure) * fVar25 *
-                      HFD_AIRFRAME_INVERSE_MASS *
-                      (auVar36._0_4_ - this->m_GyroFBWEnhancerRudderAccumulator) * param_1,
-              &pFVar5->m_UpAxis,this_01);
+      Vec3Mad(outVector,
+              (auVar35._0_4_ - this->m_GroundEffectPressure) * fVar24 * HFD_AIRFRAME_INVERSE_MASS *
+              (auVar35._0_4_ - this->m_GyroFBWEnhancerRudderAccumulator) * param_1,&pFVar5->m_UpAxis
+              ,outVector);
       pFVar5 = BG_GetFlightDynamicsManager();
-      Vec3Mad(this_01,fVar18 * HFD_AIRFRAME_INVERSE_MASS * param_1,&pFVar5->m_UpAxis,this_01);
-      uVar35 = 0x7fffffff;
-      fVar12 = FlightDynamics::ComputeDeadzoneRange(ABS(local_36c - fVar21 * local_354),1.1,2.0);
-      fVar11 = I_fclamp(fVar12,0.0,auVar36._0_4_);
-      fVar11 = fVar11 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_REVERSE;
-      fVar12 = fVar11 * HFD_AIRFRAME_INVERSE_MASS;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      fVar12 = FlightDynamics::CalculateDrag(*pfVar6,fVar12,param_1);
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
-      *pfVar6 = fVar12;
-      fVar11 = fVar11 * HFD_AIRFRAME_INVERSE_MASS;
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      fVar12 = FlightDynamics::CalculateDrag(*pfVar6,fVar11,param_1);
-      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
-      *pfVar6 = fVar12;
-      uVar31 = 0x80000000;
+      Vec3Mad(outVector,fVar17 * HFD_AIRFRAME_INVERSE_MASS * param_1,&pFVar5->m_UpAxis,outVector);
+      uVar34 = 0x7fffffff;
+      fVar11 = FlightDynamics::ComputeDeadzoneRange(ABS(local_36c - fVar20 * local_354),1.1,2.0);
+      fVar10 = I_fclamp(fVar11,0.0,auVar35._0_4_);
+      fVar10 = fVar10 * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_REVERSE;
+      fVar11 = fVar10 * HFD_AIRFRAME_INVERSE_MASS;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      fVar11 = FlightDynamics::CalculateDrag(*pfVar6,fVar11,param_1);
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
+      *pfVar6 = fVar11;
+      fVar10 = fVar10 * HFD_AIRFRAME_INVERSE_MASS;
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      fVar11 = FlightDynamics::CalculateDrag(*pfVar6,fVar10,param_1);
+      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
+      *pfVar6 = fVar11;
+      uVar30 = 0x80000000;
     }
-    uVar32 = (uint)this->_padding_;
-    local_288[0] = (float)uVar32;
-    if ((uVar32 & 0x7f800000) == 0x7f800000) {
+    uVar31 = (uint)this->_padding_;
+    local_288[0] = (float)uVar31;
+    if ((uVar31 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                          ,0x97b,ASSERT_TYPE_SANITY,
@@ -3765,23 +3770,23 @@ LAB_14033ade6:
                          ,0x97e,ASSERT_TYPE_SANITY,
                          "( !IS_NAN( m_FBWControlInputs[FD_STICK_RUDDER] ) )","%s");
     }
-    auVar29 = ZEXT464((uint)local_378);
+    auVar28 = ZEXT464((uint)local_378);
   }
-  fVar12 = *(float *)&this->_padding_;
-  fVar11 = *(float *)((longlong)&this->_padding_ + 4);
+  fVar11 = *(float *)&this->_padding_;
+  fVar10 = *(float *)((longlong)&this->_padding_ + 4);
   local_388 = *(float *)&this->_padding_;
   local_38c = *(float *)&this->_padding_;
   if (local_384 == '\0') {
-    fVar25 = FD_ComputeExpo(fVar11 * fVar11 + fVar12 * fVar12,0.5);
-    fVar11 = fVar11 * fVar25;
-    fVar12 = fVar12 * fVar25;
+    fVar24 = FD_ComputeExpo(fVar10 * fVar10 + fVar11 * fVar11,0.5);
+    fVar10 = fVar10 * fVar24;
+    fVar11 = fVar11 * fVar24;
     if ((*(char *)((longlong)&this->_padding_ + 4) == '\0') && (this->m_LandingTimer < 0.001)) {
-      auVar14 = vcmpss_avx(auVar29._0_16_,ZEXT416((uint)HFD_ABANDONED_SPEED_THRESHOLD),1);
-      auVar14 = vblendvps_avx(ZEXT416((uint)HFD_ABANDONED_ELEVATOR_VALUE_SPEED),
-                              ZEXT416((uint)HFD_ABANDONED_ELEVATOR_VALUE),auVar14);
-      local_38c = auVar14._0_4_;
-      fVar11 = HFD_ABANDONED_RUDDER_VALUE;
-      fVar12 = HFD_ABANDONED_COLLECTIVE_VALUE;
+      auVar13 = vcmpss_avx(auVar28._0_16_,ZEXT416((uint)HFD_ABANDONED_SPEED_THRESHOLD),1);
+      auVar13 = vblendvps_avx(ZEXT416((uint)HFD_ABANDONED_ELEVATOR_VALUE_SPEED),
+                              ZEXT416((uint)HFD_ABANDONED_ELEVATOR_VALUE),auVar13);
+      local_38c = auVar13._0_4_;
+      fVar10 = HFD_ABANDONED_RUDDER_VALUE;
+      fVar11 = HFD_ABANDONED_COLLECTIVE_VALUE;
     }
     *(undefined4 *)&this->_padding_ = 0;
     *(undefined4 *)&this->_padding_ = 0;
@@ -3789,26 +3794,26 @@ LAB_14033ade6:
     *(float *)local_288._0_8_ = 0.0;
     this->m_GyroRudderForwardVectorSet = false;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,1);
-    fVar25 = local_248.v[1] * *pfVar6;
+    fVar24 = local_248.v[1] * *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,0);
-    fVar21 = local_248.v[0] * *pfVar6;
+    fVar20 = local_248.v[0] * *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,2);
-    fVar25 = FD_ComputeExpo((fVar25 + fVar21 + local_248.v[2] * *pfVar6) *
-                            HFD_GYRO_ANGULAR_YAW_VELOCITY_FACTOR * (auVar36._0_4_ / param_1),2.0);
-    *(float *)((longlong)&this->_padding_ + 4) = fVar25 * HFD_MANUAL_FREELOOK_MULTIPLIER;
+    fVar24 = FD_ComputeExpo((fVar24 + fVar20 + local_248.v[2] * *pfVar6) *
+                            HFD_GYRO_ANGULAR_YAW_VELOCITY_FACTOR * (auVar35._0_4_ / param_1),2.0);
+    *(float *)((longlong)&this->_padding_ + 4) = fVar24 * HFD_MANUAL_FREELOOK_MULTIPLIER;
     *(undefined4 *)&this->_padding_ = 0;
     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),0);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,0);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),1);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,1);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,2);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
   }
   else {
     local_288._0_8_ = (longlong)&this->_padding_ + 4;
@@ -3816,71 +3821,71 @@ LAB_14033ade6:
   pfVar6 = (float *)((longlong)&this->_padding_ + 4);
   if (HFD_ALLOW_FULL_COLLECTIVE == false) {
     local_288._0_8_ = pfVar6;
-    if (fVar12 <= auVar30._0_4_) {
-      fVar12 = (auVar36._0_4_ - (float)((uint)fVar12 ^ uVar31)) * HFD_CENTER_COLLECTIVE_VALUE +
-               (float)((uint)fVar12 ^ uVar31) * HFD_LOWER_COLLECTIVE_VALUE;
+    if (fVar11 <= auVar29._0_4_) {
+      fVar11 = (auVar35._0_4_ - (float)((uint)fVar11 ^ uVar30)) * HFD_CENTER_COLLECTIVE_VALUE +
+               (float)((uint)fVar11 ^ uVar30) * HFD_LOWER_COLLECTIVE_VALUE;
     }
     else {
-      fVar12 = fVar12 + (auVar36._0_4_ - fVar12) * HFD_CENTER_COLLECTIVE_VALUE;
+      fVar11 = fVar11 + (auVar35._0_4_ - fVar11) * HFD_CENTER_COLLECTIVE_VALUE;
     }
   }
   pvVar8 = (vec3_t *)((longlong)&this->_padding_ + 4);
   pfVar6 = vec3_t::operator[](pvVar8,0);
-  fVar25 = local_2d0 + *pfVar6;
+  fVar24 = local_2d0 + *pfVar6;
   pfVar6 = vec3_t::operator[](pvVar8,1);
-  fVar21 = local_2cc + *pfVar6;
+  fVar20 = local_2cc + *pfVar6;
   pfVar6 = vec3_t::operator[](pvVar8,2);
   local_318 = local_318 + *pfVar6;
   if (HFD_USE_ADVANCED_TAIL_ROTOR == 0) {
     FlightDynamicsRotorSystem::SetSwashplateDT
               (&this->m_TailRotor,0.0,0.0,
-               (fVar11 * local_340 + *(float *)((longlong)&this->_padding_ + 4)) *
+               (fVar10 * local_340 + *(float *)((longlong)&this->_padding_ + 4)) *
                HFD_CONTROL_INPUT_MULTI_TAIL_ROTOR,param_1);
     local_37c = 0.0;
   }
   else {
-    auVar14._0_8_ = this->_padding_;
-    auVar14._8_8_ = this->_padding_;
-    auVar27 = ZEXT1664(auVar14);
+    auVar13._0_8_ = this->_padding_;
+    auVar13._8_8_ = this->_padding_;
+    auVar26 = ZEXT1664(auVar13);
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_TailRotor).m_Position._s_1,0);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_TailRotor).m_Position._s_1,1);
-    *pfVar6 = fVar21;
+    *pfVar6 = fVar20;
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_TailRotor).m_Position._s_1,2);
     *pfVar6 = local_318;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,0);
-    *pfVar6 = auVar27._0_4_;
+    *pfVar6 = auVar26._0_4_;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,1);
-    fVar25 = (float)vextractps_avx(auVar27._0_16_,1);
-    *pfVar6 = fVar25;
+    fVar24 = (float)vextractps_avx(auVar26._0_16_,1);
+    *pfVar6 = fVar24;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,2);
-    fVar25 = (float)vextractps_avx(auVar27._0_16_,2);
-    *pfVar6 = fVar25;
+    fVar24 = (float)vextractps_avx(auVar26._0_16_,2);
+    *pfVar6 = fVar24;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,3);
-    fVar25 = (float)vextractps_avx(auVar27._0_16_,3);
-    *pfVar6 = fVar25;
+    fVar24 = (float)vextractps_avx(auVar26._0_16_,3);
+    *pfVar6 = fVar24;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,0);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_PreviousRotationQuat._s_1,0);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,1);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_PreviousRotationQuat._s_1,1);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,2);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_PreviousRotationQuat._s_1,2);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_RotationQuat._s_1,3);
-    fVar25 = *pfVar6;
+    fVar24 = *pfVar6;
     pfVar6 = vec4_t::operator[]((vec4_t *)&(this->m_TailRotor).m_PreviousRotationQuat._s_1,3);
-    *pfVar6 = fVar25;
+    *pfVar6 = fVar24;
     local_298 = (undefined1  [8])CONCAT44(local_218.v[1],local_218.v[0]);
     fStack_290 = local_218.v[2];
     FlightDynamicsRotorSystem::SetAirspeed(&this->m_TailRotor,(vec3_t *)local_298);
     FlightDynamicsRotorSystem::SetSwashplateDT
               (&this->m_TailRotor,0.0,0.0,
-               (fVar11 * local_340 + *(float *)local_288._0_8_) * HFD_CONTROL_INPUT_MULTI_TAIL_ROTOR
+               (fVar10 * local_340 + *(float *)local_288._0_8_) * HFD_CONTROL_INPUT_MULTI_TAIL_ROTOR
                ,param_1);
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_TailRotor).m_LiftForceVector._s_1,0);
     *pfVar6 = 0.0;
@@ -3894,454 +3899,453 @@ LAB_14033ade6:
     *pfVar6 = 0.0;
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_TailRotor).m_LiftTorqueVector._s_1,2);
     *pfVar6 = 0.0;
-    iVar9 = 6;
+    steps = 6;
     if (*(char *)((longlong)&this->_padding_ + 4) == '\0') {
-      iVar9 = 1;
+      steps = 1;
     }
-    FlightDynamicsRotorSystem::UpdateSteps(&this->m_TailRotor,param_1,iVar9,true);
+    FlightDynamicsRotorSystem::UpdateSteps(&this->m_TailRotor,param_1,steps,true);
     local_37c = (this->m_TailRotor).m_OpposingTorque;
   }
-  this_04 = (vec3_t *)((longlong)&this->_padding_ + 4);
+  this_02 = (vec3_t *)((longlong)&this->_padding_ + 4);
   pvVar8 = (vec3_t *)((longlong)&this->_padding_ + 4);
-  fVar18 = HFD_MAIN_ROTOR_VERTICAL_OFFSET;
-  pfVar6 = vec3_t::operator[](this_04,0);
-  fVar11 = *pfVar6;
+  fVar17 = HFD_MAIN_ROTOR_VERTICAL_OFFSET;
+  pfVar6 = vec3_t::operator[](this_02,0);
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[](pvVar8,0);
-  fVar25 = fVar18 * fVar11 + *pfVar6;
-  pfVar6 = vec3_t::operator[](this_04,1);
-  fVar11 = *pfVar6;
+  fVar24 = fVar17 * fVar10 + *pfVar6;
+  pfVar6 = vec3_t::operator[](this_02,1);
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[](pvVar8,1);
-  fVar21 = fVar18 * fVar11 + *pfVar6;
-  pfVar6 = vec3_t::operator[](this_04,2);
-  fVar11 = *pfVar6;
+  fVar20 = fVar17 * fVar10 + *pfVar6;
+  pfVar6 = vec3_t::operator[](this_02,2);
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[](pvVar8,2);
-  fVar11 = fVar18 * fVar11 + *pfVar6;
+  fVar10 = fVar17 * fVar10 + *pfVar6;
   local_2b8 = this->_padding_;
   lStack_2b0 = this->_padding_;
   pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_MainRotor).m_Position._s_1,0);
-  *pfVar6 = fVar25;
+  *pfVar6 = fVar24;
   pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_MainRotor).m_Position._s_1,1);
-  *pfVar6 = fVar21;
+  *pfVar6 = fVar20;
   pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_MainRotor).m_Position._s_1,2);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   local_298 = (undefined1  [8])local_2b8;
   _fStack_290 = lStack_2b0;
   FlightDynamicsRotorSystem::CalculateDeflectionFromOrientation
             (&this->m_MainRotor,(vec4_t *)local_298,param_1);
   this_00 = &(this->m_MainRotor).m_PreviousRotationQuat;
-  this_05 = &(this->m_MainRotor).m_RotationQuat;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,0);
-  fVar11 = *pfVar6;
+  this_03 = &(this->m_MainRotor).m_RotationQuat;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,0);
+  fVar10 = *pfVar6;
   pfVar6 = vec4_t::operator[]((vec4_t *)&this_00->_s_1,0);
-  *pfVar6 = fVar11;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,1);
-  fVar11 = *pfVar6;
+  *pfVar6 = fVar10;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,1);
+  fVar10 = *pfVar6;
   pfVar6 = vec4_t::operator[]((vec4_t *)&this_00->_s_1,1);
-  *pfVar6 = fVar11;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,2);
-  fVar11 = *pfVar6;
+  *pfVar6 = fVar10;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,2);
+  fVar10 = *pfVar6;
   pfVar6 = vec4_t::operator[]((vec4_t *)&this_00->_s_1,2);
-  *pfVar6 = fVar11;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,3);
-  fVar11 = *pfVar6;
+  *pfVar6 = fVar10;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,3);
+  fVar10 = *pfVar6;
   pfVar6 = vec4_t::operator[]((vec4_t *)&this_00->_s_1,3);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_2b8,0);
-  fVar11 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,0);
-  *pfVar6 = fVar11;
+  fVar10 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,0);
+  *pfVar6 = fVar10;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_2b8,1);
-  fVar11 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,1);
-  *pfVar6 = fVar11;
+  fVar10 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,1);
+  *pfVar6 = fVar10;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_2b8,2);
-  fVar11 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,2);
-  *pfVar6 = fVar11;
+  fVar10 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,2);
+  *pfVar6 = fVar10;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_2b8,3);
-  fVar11 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)&this_05->_s_1,3);
-  *pfVar6 = fVar11;
-  local_298 = *(undefined1 (*) [8])this_01;
+  fVar10 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)&this_03->_s_1,3);
+  *pfVar6 = fVar10;
+  local_298 = *(undefined1 (*) [8])outVector;
   fStack_290 = (float)*(undefined4 *)((longlong)&this->_padding_ + 4);
   FlightDynamicsRotorSystem::SetAirspeed(&this->m_MainRotor,(vec3_t *)local_298);
-  fVar11 = local_340;
-  local_35c = I_flerp(*(float *)&this->_padding_,fVar12,local_340);
-  fVar25 = local_378;
+  fVar10 = local_340;
+  local_35c = I_flerp(*(float *)&this->_padding_,fVar11,local_340);
+  fVar24 = local_378;
   if (((*(float *)&this->_padding_ < HFD_COLLISION_TIME_DETECTION) &&
-      (((fVar12 < -0.1 || (local_368 < -0.1)) &&
+      (((fVar11 < -0.1 || (local_368 < -0.1)) &&
        (*(float *)&this->_padding_ = HFD_COLLISION_TIME_DETECTION,
-       this->m_LandingTimer < auVar36._0_4_)))) &&
+       this->m_LandingTimer < auVar35._0_4_)))) &&
      ((local_378 < 300.0 && ((int)this->_padding_ == HFD_COLLISION_ID_LANDING_GEAR)))) {
-    fVar21 = FD_ComputeExpo(local_364,HFD_FBW_LANDING_TIMER_LEVELED_EXPO);
+    fVar20 = FD_ComputeExpo(local_364,HFD_FBW_LANDING_TIMER_LEVELED_EXPO);
     this->m_LandingTimer =
-         fVar21 * local_360 * HFD_FBW_LANDING_TIMER_RATE * param_1 + this->m_LandingTimer;
+         fVar20 * local_360 * HFD_FBW_LANDING_TIMER_RATE * param_1 + this->m_LandingTimer;
   }
-  fVar21 = this->m_LandingTimer;
-  if (((fVar21 <= auVar30._0_4_) || (auVar36._0_4_ <= fVar21)) ||
-     ((fVar12 <= -0.001 || (local_368 <= -0.001)))) {
-    if ((0.001 < fVar12) || (0.001 < local_368)) {
-      fVar21 = fVar21 - param_1 * HFD_COLLISION_TIME_DECAY;
-      this->m_LandingTimer = fVar21;
+  fVar20 = this->m_LandingTimer;
+  if (((fVar20 <= auVar29._0_4_) || (auVar35._0_4_ <= fVar20)) ||
+     ((fVar11 <= -0.001 || (local_368 <= -0.001)))) {
+    if ((0.001 < fVar11) || (0.001 < local_368)) {
+      fVar20 = fVar20 - param_1 * HFD_COLLISION_TIME_DECAY;
+      this->m_LandingTimer = fVar20;
     }
   }
   else {
-    this->m_LandingTimer = fVar21 - param_1 * HFD_COLLISION_TIME_DECAY;
+    this->m_LandingTimer = fVar20 - param_1 * HFD_COLLISION_TIME_DECAY;
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_fbw_enhancer,"fd_helicopter_fbw_enhancer");
     if (bVar4) {
-      fVar12 = I_flerp(this->m_TailRotorAirflowLiftMultiplier,auVar36._0_4_,
+      fVar11 = I_flerp(this->m_TailRotorAirflowLiftMultiplier,auVar35._0_4_,
                        param_1 * HFD_FBW_ENHANCER_LANDED_TAIL_ROTOR_REDUCER_RESTORE);
-      this->m_TailRotorAirflowLiftMultiplier = fVar12;
-      fVar12 = I_flerp(this->m_MainRotorAirflowLiftMultiplier,auVar36._0_4_,
+      this->m_TailRotorAirflowLiftMultiplier = fVar11;
+      fVar11 = I_flerp(this->m_MainRotorAirflowLiftMultiplier,auVar35._0_4_,
                        param_1 * HFD_FBW_ENHANCER_LANDED_MAIN_ROTOR_REDUCER_RESTORE);
-      this->m_MainRotorAirflowLiftMultiplier = fVar12;
+      this->m_MainRotorAirflowLiftMultiplier = fVar11;
     }
-    fVar21 = this->m_LandingTimer;
+    fVar20 = this->m_LandingTimer;
   }
-  fVar12 = 0.001;
-  fVar21 = I_fclamp(fVar21,0.0,auVar36._0_4_);
-  this->m_LandingTimer = fVar21;
-  if (fVar21 <= fVar12) {
+  fVar11 = 0.001;
+  fVar20 = I_fclamp(fVar20,0.0,auVar35._0_4_);
+  this->m_LandingTimer = fVar20;
+  if (fVar20 <= fVar11) {
     bVar4 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_fd_helicopter_fbw_enhancer,"fd_helicopter_fbw_enhancer");
-    fVar18 = local_388;
+    fVar17 = local_388;
     if (bVar4) {
-      fVar21 = I_flerp(this->m_TailRotorAirflowLiftMultiplier,auVar36._0_4_,
+      fVar20 = I_flerp(this->m_TailRotorAirflowLiftMultiplier,auVar35._0_4_,
                        param_1 * HFD_FBW_ENHANCER_LANDED_TAIL_ROTOR_REDUCER_RESTORE);
-      this->m_TailRotorAirflowLiftMultiplier = fVar21;
-      fVar21 = I_flerp(this->m_MainRotorAirflowLiftMultiplier,auVar36._0_4_,
+      this->m_TailRotorAirflowLiftMultiplier = fVar20;
+      fVar20 = I_flerp(this->m_MainRotorAirflowLiftMultiplier,auVar35._0_4_,
                        param_1 * HFD_FBW_ENHANCER_LANDED_MAIN_ROTOR_REDUCER_RESTORE);
-      this->m_MainRotorAirflowLiftMultiplier = fVar21;
-      fVar18 = local_388;
+      this->m_MainRotorAirflowLiftMultiplier = fVar20;
+      fVar17 = local_388;
     }
   }
   else {
-    fVar18 = local_388;
-    if (fVar11 < auVar36._0_4_) {
-      if ((0.25 < fVar21) && (0.85 < local_360)) {
-        local_35c = I_flerp(local_35c,HFD_FBW_LOWEST_COLLECTIVE_LANDED,fVar21);
-        fVar21 = I_flerp(*(float *)&this->_padding_,0.0,fVar21);
+    fVar17 = local_388;
+    if (fVar10 < auVar35._0_4_) {
+      if ((0.25 < fVar20) && (0.85 < local_360)) {
+        local_35c = I_flerp(local_35c,HFD_FBW_LOWEST_COLLECTIVE_LANDED,fVar20);
+        fVar20 = I_flerp(*(float *)&this->_padding_,0.0,fVar20);
         uVar3 = local_288._0_8_;
-        *(float *)&this->_padding_ = fVar21;
-        fVar21 = I_flerp(*(float *)local_288._0_8_,0.0,this->m_LandingTimer);
-        *(float *)uVar3 = fVar21;
+        *(float *)&this->_padding_ = fVar20;
+        fVar20 = I_flerp(*(float *)local_288._0_8_,0.0,this->m_LandingTimer);
+        *(float *)uVar3 = fVar20;
         local_38c = I_flerp(local_38c,0.0,this->m_LandingTimer);
         bVar4 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_fd_helicopter_fbw_enhancer,"fd_helicopter_fbw_enhancer");
         if (bVar4) {
-          QuatSlerp((vec4_t *)this_02,&quat_identity,
+          QuatSlerp((vec4_t *)quat,&quat_identity,
                     param_1 * HFD_FBW_ENHANCER_LANDED_ADDITIONAL_DRAG * this->m_LandingTimer,
                     &local_168);
           pfVar6 = vec4_t::operator[]((vec4_t *)&local_168._s_1,0);
-          fVar21 = *pfVar6;
-          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,0);
-          *pfVar6 = fVar21;
+          fVar20 = *pfVar6;
+          pfVar6 = vec4_t::operator[]((vec4_t *)quat,0);
+          *pfVar6 = fVar20;
           pfVar6 = vec4_t::operator[]((vec4_t *)&local_168._s_1,1);
-          fVar21 = *pfVar6;
-          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,1);
-          *pfVar6 = fVar21;
+          fVar20 = *pfVar6;
+          pfVar6 = vec4_t::operator[]((vec4_t *)quat,1);
+          *pfVar6 = fVar20;
           pfVar6 = vec4_t::operator[]((vec4_t *)&local_168._s_1,2);
-          fVar21 = *pfVar6;
-          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,2);
-          *pfVar6 = fVar21;
+          fVar20 = *pfVar6;
+          pfVar6 = vec4_t::operator[]((vec4_t *)quat,2);
+          *pfVar6 = fVar20;
           pfVar6 = vec4_t::operator[]((vec4_t *)&local_168._s_1,3);
-          fVar21 = *pfVar6;
-          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,3);
-          *pfVar6 = fVar21;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-          fVar21 = *pfVar6;
-          local_298._4_4_ = auVar30._0_4_;
+          fVar20 = *pfVar6;
+          pfVar6 = vec4_t::operator[]((vec4_t *)quat,3);
+          *pfVar6 = fVar20;
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+          fVar20 = *pfVar6;
+          local_298._4_4_ = auVar29._0_4_;
           local_298._0_4_ = local_298._4_4_;
           fStack_290 = (float)local_298._4_4_;
-          Vec3Lerp(this_01,(vec3_t *)local_298,
-                   param_1 * HFD_FBW_ENHANCER_LANDED_ADDITIONAL_DRAG * this->m_LandingTimer,this_01)
-          ;
-          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
-          *pfVar6 = fVar21;
-          fVar21 = I_fclamp(HFD_FBW_ENHANCER_LANDED_TAIL_ROTOR_REDUCER * this->m_LandingTimer *
-                            param_1,0.0,auVar36._0_4_);
-          fVar21 = I_flerp(this->m_TailRotorAirflowLiftMultiplier,0.0,fVar21);
-          this->m_TailRotorAirflowLiftMultiplier = fVar21;
-          fVar21 = I_fclamp(HFD_FBW_ENHANCER_LANDED_TAIL_ROTOR_REDUCER * this->m_LandingTimer *
-                            param_1,0.0,auVar36._0_4_);
-          fVar21 = I_flerp(this->m_MainRotorAirflowLiftMultiplier,0.0,fVar21);
-          this->m_MainRotorAirflowLiftMultiplier = fVar21;
+          Vec3Lerp(outVector,(vec3_t *)local_298,
+                   param_1 * HFD_FBW_ENHANCER_LANDED_ADDITIONAL_DRAG * this->m_LandingTimer,
+                   outVector);
+          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
+          *pfVar6 = fVar20;
+          fVar20 = I_fclamp(HFD_FBW_ENHANCER_LANDED_TAIL_ROTOR_REDUCER * this->m_LandingTimer *
+                            param_1,0.0,auVar35._0_4_);
+          fVar20 = I_flerp(this->m_TailRotorAirflowLiftMultiplier,0.0,fVar20);
+          this->m_TailRotorAirflowLiftMultiplier = fVar20;
+          fVar20 = I_fclamp(HFD_FBW_ENHANCER_LANDED_TAIL_ROTOR_REDUCER * this->m_LandingTimer *
+                            param_1,0.0,auVar35._0_4_);
+          fVar20 = I_flerp(this->m_MainRotorAirflowLiftMultiplier,0.0,fVar20);
+          this->m_MainRotorAirflowLiftMultiplier = fVar20;
         }
       }
-      fVar21 = I_flerp(*(float *)&this->_padding_,0.0,this->m_LandingTimer);
-      *(float *)&this->_padding_ = fVar21;
-      fVar18 = I_flerp(local_388,0.0,this->m_LandingTimer);
+      fVar20 = I_flerp(*(float *)&this->_padding_,0.0,this->m_LandingTimer);
+      *(float *)&this->_padding_ = fVar20;
+      fVar17 = I_flerp(local_388,0.0,this->m_LandingTimer);
     }
   }
-  this_03 = &this->m_MainRotor;
-  fVar21 = I_flerp(*(float *)&this->_padding_,fVar18,fVar11);
-  fVar11 = I_flerp(*(float *)&this->_padding_,(float)((uint)local_38c ^ uVar31),fVar11);
-  FlightDynamicsRotorSystem::SetSwashplateDT(this_03,fVar11,fVar21,local_35c,param_1);
-  FlightDynamicsRotorSystem::ResetForces(this_03);
+  this_01 = &this->m_MainRotor;
+  fVar20 = I_flerp(*(float *)&this->_padding_,fVar17,fVar10);
+  fVar10 = I_flerp(*(float *)&this->_padding_,(float)((uint)local_38c ^ uVar30),fVar10);
+  FlightDynamicsRotorSystem::SetSwashplateDT(this_01,fVar10,fVar20,local_35c,param_1);
+  FlightDynamicsRotorSystem::ResetForces(this_01);
   if (*(char *)((longlong)&this->_padding_ + 4) == '\0') {
-    FlightDynamicsRotorSystem::Update(this_03,param_1,true);
+    FlightDynamicsRotorSystem::Update(this_01,param_1,true);
   }
   else {
-    FlightDynamicsRotorSystem::UpdateSteps(this_03,param_1,6,true);
+    FlightDynamicsRotorSystem::UpdateSteps(this_01,param_1,6,true);
   }
-  fVar11 = param_1 * HFD_TURBINE_DRAG;
-  fVar21 = local_320._0_4_;
-  fVar18 = I_fclamp((this->m_GovernorRPM - local_320._0_4_) * HFD_GOVERNOR_TORQUE_RESPONSE,0.0,
-                    auVar36._0_4_);
-  fVar21 = I_flerp(HFD_TURBINE_START_TORQUE,HFD_TURBINE_MAX_TORQUE,fVar21 / HFD_GOVERNOR_MAX_SPEED);
-  fVar11 = I_flerp(this->m_TurbineTorque,fVar18 * fVar21,fVar11);
-  this->m_TurbineTorque = fVar11;
-  (this->m_MainRotor).m_InputTorque = fVar11 - local_37c;
+  fVar10 = param_1 * HFD_TURBINE_DRAG;
+  fVar20 = local_320._0_4_;
+  fVar17 = I_fclamp((this->m_GovernorRPM - local_320._0_4_) * HFD_GOVERNOR_TORQUE_RESPONSE,0.0,
+                    auVar35._0_4_);
+  fVar20 = I_flerp(HFD_TURBINE_START_TORQUE,HFD_TURBINE_MAX_TORQUE,fVar20 / HFD_GOVERNOR_MAX_SPEED);
+  fVar10 = I_flerp(this->m_TurbineTorque,fVar17 * fVar20,fVar10);
+  this->m_TurbineTorque = fVar10;
+  (this->m_MainRotor).m_InputTorque = fVar10 - local_37c;
   local_320 = BG_GetFlightDynamicsManager();
   FlightDynamics::RecalculateDirectionVectors((FlightDynamics *)this);
   Vec3Scale((vec3_t *)((longlong)&this->_padding_ + 4),
-            (float)((uint)(fVar11 * HFD_TURBINE_TORQUE_DAMPENER * HFD_AIRFRAME_INVERSE_MOI *
-                           this->m_TailRotorAirflowLiftMultiplier * param_1) ^ uVar31),&local_268);
-  fVar11 = 0.0;
+            (float)((uint)(fVar10 * HFD_TURBINE_TORQUE_DAMPENER * HFD_AIRFRAME_INVERSE_MOI *
+                           this->m_TailRotorAirflowLiftMultiplier * param_1) ^ uVar30),&local_268);
+  fVar10 = 0.0;
   if (HFD_USE_ADVANCED_TAIL_ROTOR == 0) {
-    fVar21 = HFD_TAIL_ROTOR_RATIO * (this->m_TailRotor).m_SwashplateCollective *
+    fVar20 = HFD_TAIL_ROTOR_RATIO * (this->m_TailRotor).m_SwashplateCollective *
              HFD_TAIL_BASIC_ROTOR_STRENGTH * HFD_TAIL_ROTOR_AUTHORITY * HFD_TAIL_ROTOR_POSITION *
              HFD_AIRFRAME_INVERSE_MOI * this->m_TailRotorAirflowLiftMultiplier * param_1;
-    pvVar10 = (vec3_t *)((longlong)&this->_padding_ + 4);
+    pvVar9 = (vec3_t *)((longlong)&this->_padding_ + 4);
   }
   else {
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->m_TailRotor,0);
-    fVar11 = *pfVar6;
+    fVar10 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&local_178._s_1,0);
-    *pfVar6 = fVar11;
+    *pfVar6 = fVar10;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->m_TailRotor,1);
-    fVar11 = *pfVar6;
+    fVar10 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&local_178._s_1,1);
-    *pfVar6 = fVar11;
+    *pfVar6 = fVar10;
     pfVar6 = vec3_t::operator[]((vec3_t *)&this->m_TailRotor,2);
-    fVar11 = *pfVar6;
+    fVar10 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&local_178._s_1,2);
-    *pfVar6 = fVar11;
+    *pfVar6 = fVar10;
     Vec3Normalize(&local_178);
-    Vec3Mad(&(this->m_TailRotor).m_AirflowVelocity,fVar25 * HFD_TAIL_ROTOR_AIRFLOW_FACTOR * param_1,
+    Vec3Mad(&(this->m_TailRotor).m_AirflowVelocity,fVar24 * HFD_TAIL_ROTOR_AIRFLOW_FACTOR * param_1,
             (vec3_t *)&this->_padding_,(vec3_t *)local_298);
     Vec3Cross((vec3_t *)((longlong)&this->_padding_ + 4),(vec3_t *)local_298,(vec3_t *)local_288);
-    fVar11 = Vec3Dot(&(this->m_TailRotor).m_AirflowVelocity,(vec3_t *)&this->_padding_);
-    fVar21 = HFD_TAIL_ROTOR_AUTHORITY * HFD_TAIL_ROTOR_POSITION * HFD_AIRFRAME_INVERSE_MOI *
+    fVar10 = Vec3Dot(&(this->m_TailRotor).m_AirflowVelocity,(vec3_t *)&this->_padding_);
+    fVar20 = HFD_TAIL_ROTOR_AUTHORITY * HFD_TAIL_ROTOR_POSITION * HFD_AIRFRAME_INVERSE_MOI *
              this->m_TailRotorAirflowLiftMultiplier * param_1;
-    pvVar10 = (vec3_t *)local_288;
+    pvVar9 = (vec3_t *)local_288;
   }
-  Vec3Mad(&local_268,fVar21,pvVar10,&local_268);
+  Vec3Mad(&local_268,fVar20,pvVar9,&local_268);
   Vec3Mad(&local_268,
-          fVar11 * HFD_TAIL_ROTOR_AUTHORITY * HFD_TAIL_ROTOR_INDUCED_TILT * HFD_AIRFRAME_INVERSE_MOI
+          fVar10 * HFD_TAIL_ROTOR_AUTHORITY * HFD_TAIL_ROTOR_INDUCED_TILT * HFD_AIRFRAME_INVERSE_MOI
           * param_1,(vec3_t *)((longlong)&this->_padding_ + 4),&local_268);
   if (HFD_USE_ADVANCED_MAIN_ROTOR == 0) {
     Vec3Mad(&local_268,
             HFD_MAIN_BASIC_ROTOR_STRENGTH * (this->m_MainRotor).m_SwashplateCyclicLateral *
             HFD_AIRFRAME_INVERSE_MOI * param_1,(vec3_t *)((longlong)&this->_padding_ + 4),&local_268
            );
-    fVar11 = HFD_MAIN_BASIC_ROTOR_STRENGTH * (this->m_MainRotor).m_SwashplateCyclicForward *
+    fVar10 = HFD_MAIN_BASIC_ROTOR_STRENGTH * (this->m_MainRotor).m_SwashplateCyclicForward *
              HFD_AIRFRAME_INVERSE_MOI * param_1;
-    pvVar10 = (vec3_t *)&this->_padding_;
+    pvVar9 = (vec3_t *)&this->_padding_;
   }
   else {
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_MainRotor).m_LiftTorqueVector._s_1,0);
-    fVar11 = *pfVar6;
+    fVar10 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&local_198._s_1,0);
-    *pfVar6 = fVar11;
+    *pfVar6 = fVar10;
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_MainRotor).m_LiftTorqueVector._s_1,1);
-    fVar11 = *pfVar6;
+    fVar10 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&local_198._s_1,1);
-    *pfVar6 = fVar11;
+    *pfVar6 = fVar10;
     pfVar6 = vec3_t::operator[]((vec3_t *)&(this->m_MainRotor).m_LiftTorqueVector._s_1,2);
-    fVar11 = *pfVar6;
+    fVar10 = *pfVar6;
     pfVar6 = vec3_t::operator[]((vec3_t *)&local_198._s_1,2);
-    *pfVar6 = fVar11;
-    fVar11 = Vec3Normalize(&local_198);
-    fVar11 = fVar11 * HFD_MAIN_ROTOR_CYCLIC_AUTHORITY * HFD_AIRFRAME_INVERSE_MOI *
+    *pfVar6 = fVar10;
+    fVar10 = Vec3Normalize(&local_198);
+    fVar10 = fVar10 * HFD_MAIN_ROTOR_CYCLIC_AUTHORITY * HFD_AIRFRAME_INVERSE_MOI *
              this->m_MainRotorAirflowLiftMultiplier * param_1;
-    pvVar10 = &local_198;
+    pvVar9 = &local_198;
   }
-  Vec3Mad(&local_268,fVar11,pvVar10,&local_268);
+  Vec3Mad(&local_268,fVar10,pvVar9,&local_268);
   pfVar6 = vec3_t::operator[]((vec3_t *)&this->m_MainRotor,0);
-  fVar11 = *pfVar6;
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_1d8._s_1,0);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   pfVar6 = vec3_t::operator[]((vec3_t *)&this->m_MainRotor,1);
-  fVar11 = *pfVar6;
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_1d8._s_1,1);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   pfVar6 = vec3_t::operator[]((vec3_t *)&this->m_MainRotor,2);
-  fVar11 = *pfVar6;
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_1d8._s_1,2);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   Vec3Add(&(this->m_MainRotor).m_LiftForceVector,&local_1d8,&local_1d8);
   Vec3Cross(&local_238,(vec3_t *)((longlong)&this->_padding_ + 4),&local_1b8);
-  fVar11 = Vec3Dot(&local_238,(vec3_t *)((longlong)&this->_padding_ + 4));
-  fVar11 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar11);
-  fVar11 = (float)((uint)fVar11 & uVar35);
-  local_298 = (undefined1  [8])*this_02;
+  fVar10 = Vec3Dot(&local_238,(vec3_t *)((longlong)&this->_padding_ + 4));
+  fVar10 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar10);
+  fVar10 = (float)((uint)fVar10 & uVar34);
+  local_298 = (undefined1  [8])*quat;
   _fStack_290 = this->_padding_;
   FlightDynamics::ApplyRotationDragAroundAxis
             ((vec4_t *)local_298,&local_1b8,
-             fVar11 * HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_DRAG * local_2c4,param_1,(vec4_t *)this_02
-            );
+             fVar10 * HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_DRAG * local_2c4,param_1,(vec4_t *)quat);
   Vec3Normalize(&local_1b8);
   Vec3Cross((vec3_t *)((longlong)&this->_padding_ + 4),&local_1b8,(vec3_t *)local_298);
-  Vec3Cross(this_01,(vec3_t *)local_298,&local_1b8);
+  Vec3Cross(outVector,(vec3_t *)local_298,&local_1b8);
   Vec3Mad(&local_268,
-          fVar11 * local_2c4 * HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_VELOCITY *
+          fVar10 * local_2c4 * HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_VELOCITY *
           HFD_AIRFRAME_INVERSE_MOI * param_1,&local_1b8,&local_268);
-  fVar11 = Vec3Length(&local_1d8);
-  if (fVar12 < fVar11) {
+  fVar10 = Vec3Length(&local_1d8);
+  if (fVar11 < fVar10) {
     Vec3Cross((vec3_t *)((longlong)&this->_padding_ + 4),&local_1d8,(vec3_t *)local_298);
-    fVar21 = HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_EXPO;
-    fVar18 = Vec3Dot((vec3_t *)((longlong)&this->_padding_ + 4),&local_1d8);
-    fVar11 = FD_ComputeExpo(fVar18 / fVar11,fVar21);
-    Vec3Scale((vec3_t *)local_298,fVar11,(vec3_t *)local_298);
+    fVar20 = HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_EXPO;
+    fVar17 = Vec3Dot((vec3_t *)((longlong)&this->_padding_ + 4),&local_1d8);
+    fVar10 = FD_ComputeExpo(fVar17 / fVar10,fVar20);
+    Vec3Scale((vec3_t *)local_298,fVar10,(vec3_t *)local_298);
     Vec3Mad(&local_268,
-            fVar25 * HFD_AIRFRAME_ROTOR_CENTERING_TORQUE * HFD_AIRFRAME_INVERSE_MOI * param_1,
+            fVar24 * HFD_AIRFRAME_ROTOR_CENTERING_TORQUE * HFD_AIRFRAME_INVERSE_MOI * param_1,
             (vec3_t *)local_298,&local_268);
     Vec3Mad(&local_268,
             HFD_AIRFRAME_ROTOR_CENTERING_TORQUE_AIRFLOW * HFD_AIRFRAME_INVERSE_MOI * param_1,
             (vec3_t *)local_298,&local_268);
   }
-  fVar11 = Vec3Normalize(&local_268);
-  if (auVar30._0_4_ < fVar11) {
-    fVar11 = I_fclamp(fVar11,0.0,HFD_MAX_ALLOWED_TORQUE);
-    FlightDynamics::SetRotationNonLocal((FlightDynamics *)this,&local_268,fVar11);
+  fVar10 = Vec3Normalize(&local_268);
+  if (auVar29._0_4_ < fVar10) {
+    fVar10 = I_fclamp(fVar10,0.0,HFD_MAX_ALLOWED_TORQUE);
+    FlightDynamics::SetRotationNonLocal((FlightDynamics *)this,&local_268,fVar10);
   }
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_218._s_1,0);
-  fVar11 = *pfVar6;
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_188._s_1,0);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_218._s_1,1);
-  fVar11 = *pfVar6;
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_188._s_1,1);
-  *pfVar6 = fVar11;
+  *pfVar6 = fVar10;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_218._s_1,2);
-  fVar11 = *pfVar6;
+  fVar10 = *pfVar6;
   pfVar6 = vec3_t::operator[]((vec3_t *)&local_188._s_1,2);
-  *pfVar6 = fVar11;
-  fVar11 = Vec3Normalize(&local_188);
-  fVar25 = 25.399986;
-  fVar11 = fVar11 * 25.399986;
+  *pfVar6 = fVar10;
+  fVar10 = Vec3Normalize(&local_188);
+  fVar24 = 25.399986;
+  fVar10 = fVar10 * 25.399986;
   if (*(char *)((longlong)&this->_padding_ + 4) != '\0') {
-    fVar12 = HFD_TAIL_ROTOR_POSITION * 25.399986 * fVar12;
+    fVar11 = HFD_TAIL_ROTOR_POSITION * 25.399986 * fVar11;
     Vec3Cross(&local_188,(vec3_t *)((longlong)&this->_padding_ + 4),(vec3_t *)local_298);
-    fVar18 = Vec3Dot((vec3_t *)local_298,(vec3_t *)((longlong)&this->_padding_ + 4));
-    fVar23 = Vec3Dot((vec3_t *)local_298,(vec3_t *)&this->_padding_);
-    fVar21 = Vec3Dot(&local_218,(vec3_t *)((longlong)&this->_padding_ + 4));
-    fVar25 = fVar21 * fVar25 * fVar21 * fVar25 * 5.0000006e-07;
-    fVar11 = fVar11 * fVar11 * 5.0000006e-07;
-    fVar21 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar18);
-    fVar21 = fVar21 * fVar25 * HFD_AIRFLOW_CENTERING_FORCE_RUDDER_LIFT;
-    Vec3Mad(this_01,fVar21 * HFD_AIRFRAME_INVERSE_MASS * param_1,(vec3_t *)&this->_padding_,this_01)
-    ;
+    fVar17 = Vec3Dot((vec3_t *)local_298,(vec3_t *)((longlong)&this->_padding_ + 4));
+    fVar22 = Vec3Dot((vec3_t *)local_298,(vec3_t *)&this->_padding_);
+    fVar20 = Vec3Dot(&local_218,(vec3_t *)((longlong)&this->_padding_ + 4));
+    fVar24 = fVar20 * fVar24 * fVar20 * fVar24 * 5.0000006e-07;
+    fVar10 = fVar10 * fVar10 * 5.0000006e-07;
+    fVar20 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar17);
+    fVar20 = fVar20 * fVar24 * HFD_AIRFLOW_CENTERING_FORCE_RUDDER_LIFT;
+    Vec3Mad(outVector,fVar20 * HFD_AIRFRAME_INVERSE_MASS * param_1,(vec3_t *)&this->_padding_,
+            outVector);
     FlightDynamics::SetRotationNonLocal
               ((FlightDynamics *)this,(vec3_t *)((longlong)&this->_padding_ + 4),
-               fVar21 * fVar12 * HFD_AIRFRAME_INVERSE_MOI * param_1);
-    fVar21 = FlightDynamicsNACALiftDragAOACurve::GetDragAtAOA(&local_320->m_AirfoilData,fVar18);
-    fVar21 = fVar21 * fVar11 * HFD_AIRFLOW_CENTERING_FORCE_RUDDER_DRAG;
-    Vec3Mad(this_01,fVar21 * HFD_AIRFRAME_INVERSE_MASS * param_1,&local_238,this_01);
+               fVar20 * fVar11 * HFD_AIRFRAME_INVERSE_MOI * param_1);
+    fVar20 = FlightDynamicsNACALiftDragAOACurve::GetDragAtAOA(&local_320->m_AirfoilData,fVar17);
+    fVar20 = fVar20 * fVar10 * HFD_AIRFLOW_CENTERING_FORCE_RUDDER_DRAG;
+    Vec3Mad(outVector,fVar20 * HFD_AIRFRAME_INVERSE_MASS * param_1,&local_238,outVector);
     FlightDynamics::SetRotationNonLocal
               ((FlightDynamics *)this,(vec3_t *)((longlong)&this->_padding_ + 4),
-               (float)((uint)(fVar21 * fVar18 * fVar12 * HFD_AIRFRAME_INVERSE_MOI * param_1) ^
-                      uVar31));
-    fVar21 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar23);
-    fVar25 = fVar21 * fVar25 * HFD_AIRFLOW_CENTERING_FORCE_ELEVATOR_LIFT;
-    Vec3Mad(this_01,fVar25 * HFD_AIRFRAME_INVERSE_MASS * param_1,
-            (vec3_t *)((longlong)&this->_padding_ + 4),this_01);
+               (float)((uint)(fVar20 * fVar17 * fVar11 * HFD_AIRFRAME_INVERSE_MOI * param_1) ^
+                      uVar30));
+    fVar20 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar22);
+    fVar24 = fVar20 * fVar24 * HFD_AIRFLOW_CENTERING_FORCE_ELEVATOR_LIFT;
+    Vec3Mad(outVector,fVar24 * HFD_AIRFRAME_INVERSE_MASS * param_1,
+            (vec3_t *)((longlong)&this->_padding_ + 4),outVector);
     FlightDynamics::SetRotationNonLocal
               ((FlightDynamics *)this,(vec3_t *)&this->_padding_,
-               fVar25 * fVar12 * HFD_AIRFRAME_INVERSE_MOI * param_1);
-    fVar25 = FlightDynamicsNACALiftDragAOACurve::GetDragAtAOA(&local_320->m_AirfoilData,fVar23);
-    fVar11 = fVar25 * fVar11 * HFD_AIRFLOW_CENTERING_FORCE_ELEVATOR_DRAG;
-    Vec3Mad(this_01,fVar11 * HFD_AIRFRAME_INVERSE_MASS * param_1,&local_238,this_01);
+               fVar24 * fVar11 * HFD_AIRFRAME_INVERSE_MOI * param_1);
+    fVar24 = FlightDynamicsNACALiftDragAOACurve::GetDragAtAOA(&local_320->m_AirfoilData,fVar22);
+    fVar10 = fVar24 * fVar10 * HFD_AIRFLOW_CENTERING_FORCE_ELEVATOR_DRAG;
+    Vec3Mad(outVector,fVar10 * HFD_AIRFRAME_INVERSE_MASS * param_1,&local_238,outVector);
     FlightDynamics::SetRotationNonLocal
               ((FlightDynamics *)this,(vec3_t *)&this->_padding_,
-               (float)((uint)(fVar11 * fVar23 * fVar12 * HFD_AIRFRAME_INVERSE_MOI * param_1) ^
-                      uVar31));
+               (float)((uint)(fVar10 * fVar22 * fVar11 * HFD_AIRFRAME_INVERSE_MOI * param_1) ^
+                      uVar30));
     if (*(char *)((longlong)&this->_padding_ + 4) != '\0') {
       Vec3Cross(&local_238,(vec3_t *)((longlong)&this->_padding_ + 4),(vec3_t *)local_298);
-      fVar11 = Vec3Dot((vec3_t *)local_298,(vec3_t *)((longlong)&this->_padding_ + 4));
-      fVar25 = Vec3Dot((vec3_t *)local_298,(vec3_t *)&this->_padding_);
-      fVar12 = Vec3Dot(this_01,(vec3_t *)((longlong)&this->_padding_ + 4));
-      fVar12 = fVar12 * fVar12 * 0.5;
-      fVar11 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar11);
-      fVar11 = fVar11 * fVar12 * HFD_FUSELAGE_LATERL_LIFT;
-      Vec3Mad(this_01,fVar11 * HFD_AIRFRAME_INVERSE_MASS * param_1,(vec3_t *)&this->_padding_,
-              this_01);
-      fVar25 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar25);
-      fVar12 = fVar25 * fVar12 * HFD_FUSELAGE_HORIZONTAL_LIFT;
-      Vec3Mad(this_01,fVar12 * HFD_AIRFRAME_INVERSE_MASS * param_1,
-              (vec3_t *)((longlong)&this->_padding_ + 4),this_01);
+      fVar10 = Vec3Dot((vec3_t *)local_298,(vec3_t *)((longlong)&this->_padding_ + 4));
+      fVar24 = Vec3Dot((vec3_t *)local_298,(vec3_t *)&this->_padding_);
+      fVar11 = Vec3Dot(outVector,(vec3_t *)((longlong)&this->_padding_ + 4));
+      fVar11 = fVar11 * fVar11 * 0.5;
+      fVar10 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar10);
+      fVar10 = fVar10 * fVar11 * HFD_FUSELAGE_LATERL_LIFT;
+      Vec3Mad(outVector,fVar10 * HFD_AIRFRAME_INVERSE_MASS * param_1,(vec3_t *)&this->_padding_,
+              outVector);
+      fVar24 = FlightDynamicsNACALiftDragAOACurve::GetLiftAtAOA(&local_320->m_AirfoilData,fVar24);
+      fVar11 = fVar24 * fVar11 * HFD_FUSELAGE_HORIZONTAL_LIFT;
+      Vec3Mad(outVector,fVar11 * HFD_AIRFRAME_INVERSE_MASS * param_1,
+              (vec3_t *)((longlong)&this->_padding_ + 4),outVector);
       FlightDynamics::SetRotationNonLocal
                 ((FlightDynamics *)this,(vec3_t *)&this->_padding_,
-                 fVar12 * HFD_FUSELAGE_CENTERING_MOMENT_HORIZONTAL * HFD_AIRFRAME_INVERSE_MOI *
+                 fVar11 * HFD_FUSELAGE_CENTERING_MOMENT_HORIZONTAL * HFD_AIRFRAME_INVERSE_MOI *
                  param_1);
       FlightDynamics::SetRotationNonLocal
                 ((FlightDynamics *)this,(vec3_t *)((longlong)&this->_padding_ + 4),
-                 fVar11 * HFD_FUSELAGE_CENTERING_MOMENT_LATERAL * HFD_AIRFRAME_INVERSE_MOI * param_1
+                 fVar10 * HFD_FUSELAGE_CENTERING_MOMENT_LATERAL * HFD_AIRFRAME_INVERSE_MOI * param_1
                 );
     }
   }
   if (this->m_applyCollisionExtraImpulse != false) {
     this->m_GyroGPSlocationSet = false;
     this->m_applyCollisionExtraImpulse = false;
-    Vec3Mad(this_01,param_1,&this->m_collisionExtraImpulse,this_01);
+    Vec3Mad(outVector,param_1,&this->m_collisionExtraImpulse,outVector);
     if (this->m_applyCollisionExtraAngularImpulse == '\x01') {
-      fVar12 = Vec3Length(&this->m_collisionExtraImpulse);
-      fVar12 = fVar12 * HFD_COLLISION_BOUNCE_ANGULAR_STRENGTH * HFD_AIRFRAME_INVERSE_MOI * param_1;
+      fVar11 = Vec3Length(&this->m_collisionExtraImpulse);
+      fVar11 = fVar11 * HFD_COLLISION_BOUNCE_ANGULAR_STRENGTH * HFD_AIRFRAME_INVERSE_MOI * param_1;
     }
     else {
       if (this->m_applyCollisionExtraAngularImpulse != -1) goto LAB_14033cbe9;
-      fVar12 = Vec3Length(&this->m_collisionExtraImpulse);
-      fVar12 = (float)((uint)(fVar12 * HFD_COLLISION_BOUNCE_ANGULAR_STRENGTH *
-                              HFD_AIRFRAME_INVERSE_MOI * param_1) ^ uVar31);
+      fVar11 = Vec3Length(&this->m_collisionExtraImpulse);
+      fVar11 = (float)((uint)(fVar11 * HFD_COLLISION_BOUNCE_ANGULAR_STRENGTH *
+                              HFD_AIRFRAME_INVERSE_MOI * param_1) ^ uVar30);
     }
     FlightDynamics::SetRotationNonLocal
-              ((FlightDynamics *)this,(vec3_t *)((longlong)&this->_padding_ + 4),fVar12);
+              ((FlightDynamics *)this,(vec3_t *)((longlong)&this->_padding_ + 4),fVar11);
   }
 LAB_14033cbe9:
-  QuatMultiply((vec4_t *)this_02,(vec4_t *)&this->_padding_,&local_158);
+  QuatMultiply((vec4_t *)quat,(vec4_t *)&this->_padding_,&local_158);
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_158._s_1,0);
-  fVar12 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)this_02,0);
-  *pfVar6 = fVar12;
+  fVar11 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)quat,0);
+  *pfVar6 = fVar11;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_158._s_1,1);
-  fVar12 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)this_02,1);
-  *pfVar6 = fVar12;
+  fVar11 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)quat,1);
+  *pfVar6 = fVar11;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_158._s_1,2);
-  fVar12 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)this_02,2);
-  *pfVar6 = fVar12;
+  fVar11 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)quat,2);
+  *pfVar6 = fVar11;
   pfVar6 = vec4_t::operator[]((vec4_t *)&local_158._s_1,3);
-  fVar12 = *pfVar6;
-  pfVar6 = vec4_t::operator[]((vec4_t *)this_02,3);
-  *pfVar6 = fVar12;
-  local_298 = (undefined1  [8])*this_02;
+  fVar11 = *pfVar6;
+  pfVar6 = vec4_t::operator[]((vec4_t *)quat,3);
+  *pfVar6 = fVar11;
+  local_298 = (undefined1  [8])*quat;
   _fStack_290 = this->_padding_;
   FlightDynamics::ApplyRotationDragAroundAxis
             ((vec4_t *)local_298,(vec3_t *)&this->_padding_,HFD_AIRFRAME_ROTATION_CYCLIC_PITCH_DRAG,
-             param_1,(vec4_t *)this_02);
-  local_298 = (undefined1  [8])*this_02;
+             param_1,(vec4_t *)quat);
+  local_298 = (undefined1  [8])*quat;
   _fStack_290 = this->_padding_;
   FlightDynamics::ApplyRotationDragAroundAxis
             ((vec4_t *)local_298,(vec3_t *)((longlong)&this->_padding_ + 4),
-             HFD_AIRFRAME_ROTATION_CYCLIC_AILERON_DRAG,param_1,(vec4_t *)this_02);
-  local_298 = (undefined1  [8])*this_02;
+             HFD_AIRFRAME_ROTATION_CYCLIC_AILERON_DRAG,param_1,(vec4_t *)quat);
+  local_298 = (undefined1  [8])*quat;
   _fStack_290 = this->_padding_;
   FlightDynamics::ApplyRotationDragAroundAxis
             ((vec4_t *)local_298,(vec3_t *)((longlong)&this->_padding_ + 4),
-             HFD_AIRFRAME_ROTATION_TAIL_ROTOR_DRAG,param_1,(vec4_t *)this_02);
-  pfVar6 = vec4_t::operator[]((vec4_t *)this_02,0);
+             HFD_AIRFRAME_ROTATION_TAIL_ROTOR_DRAG,param_1,(vec4_t *)quat);
+  pfVar6 = vec4_t::operator[]((vec4_t *)quat,0);
   bVar4 = IS_NAN(*pfVar6);
   if (!bVar4) {
-    pfVar6 = vec4_t::operator[]((vec4_t *)this_02,1);
+    pfVar6 = vec4_t::operator[]((vec4_t *)quat,1);
     bVar4 = IS_NAN(*pfVar6);
     if (!bVar4) {
-      pfVar6 = vec4_t::operator[]((vec4_t *)this_02,2);
+      pfVar6 = vec4_t::operator[]((vec4_t *)quat,2);
       bVar4 = IS_NAN(*pfVar6);
       if (!bVar4) {
-        pfVar6 = vec4_t::operator[]((vec4_t *)this_02,3);
+        pfVar6 = vec4_t::operator[]((vec4_t *)quat,3);
         bVar4 = IS_NAN(*pfVar6);
         if (!bVar4) {
           FlightDynamics::ExitSecondDerivativeMode((FlightDynamics *)this);
@@ -4358,82 +4362,82 @@ LAB_14033cbe9:
                 bVar4 = IS_NAN(*pfVar6);
                 if (!bVar4) {
                   if (HFD_USE_ADVANCED_MAIN_ROTOR == 0) {
-                    pvVar10 = &(this->m_MainRotor).m_RotorAxis;
-                    fVar12 = HFD_MAIN_BASIC_ROTOR_LIFT_STRENGTH *
+                    pvVar9 = &(this->m_MainRotor).m_RotorAxis;
+                    fVar11 = HFD_MAIN_BASIC_ROTOR_LIFT_STRENGTH *
                              (this->m_MainRotor).m_SwashplateCollective *
                              HFD_MAIN_ROTOR_LIFT_MULTIPLIER * HFD_AIRFRAME_INVERSE_MASS;
                   }
                   else {
-                    fVar12 = Dvar_GetFloat_Internal_DebugName
+                    fVar11 = Dvar_GetFloat_Internal_DebugName
                                        (DVARFLT_fd_helicopter_altitude_limiter,
                                         "fd_helicopter_altitude_limiter");
                     pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-                    fVar11 = auVar36._0_4_;
-                    if (fVar12 < *pfVar6) {
+                    fVar10 = auVar35._0_4_;
+                    if (fVar11 < *pfVar6) {
                       pfVar6 = vec3_t::operator[]((vec3_t *)((longlong)&this->_padding_ + 4),2);
-                      fVar12 = *pfVar6 - fVar12;
-                      fVar11 = Dvar_GetFloat_Internal_DebugName
+                      fVar11 = *pfVar6 - fVar11;
+                      fVar10 = Dvar_GetFloat_Internal_DebugName
                                          (DVARFLT_fd_helicopter_altitude_limiter_range,
                                           "fd_helicopter_altitude_limiter_range");
-                      fVar11 = I_fclamp(fVar12 / fVar11,0.0,auVar36._0_4_);
-                      fVar11 = auVar36._0_4_ - fVar11;
+                      fVar10 = I_fclamp(fVar11 / fVar10,0.0,auVar35._0_4_);
+                      fVar10 = auVar35._0_4_ - fVar10;
                     }
-                    fVar12 = fVar11 * HFD_MAIN_ROTOR_LIFT_MULTIPLIER * HFD_AIRFRAME_INVERSE_MASS *
+                    fVar11 = fVar10 * HFD_MAIN_ROTOR_LIFT_MULTIPLIER * HFD_AIRFRAME_INVERSE_MASS *
                              this->m_MainRotorAirflowLiftMultiplier;
-                    pvVar10 = &(this->m_MainRotor).m_AirflowVelocity;
+                    pvVar9 = &(this->m_MainRotor).m_AirflowVelocity;
                   }
-                  Vec3Mad(this_01,fVar12 * param_1,pvVar10,this_01);
-                  pvVar10 = (vec3_t *)&this->_padding_;
+                  Vec3Mad(outVector,fVar11 * param_1,pvVar9,outVector);
+                  pvVar9 = (vec3_t *)&this->_padding_;
                   if (HFD_USE_ADVANCED_TAIL_ROTOR == 0) {
-                    fVar12 = (this->m_TailRotor).m_SwashplateCollective *
+                    fVar11 = (this->m_TailRotor).m_SwashplateCollective *
                              this->m_TailRotorAirflowLiftMultiplier * HFD_TAIL_ROTOR_RATIO *
                              HFD_TAIL_BASIC_ROTOR_LIFT_STRENGTH * HFD_TAIL_BASIC_ROTOR_STRENGTH *
                              HFD_TAIL_ROTOR_LIFT_MULTIPLIER;
                   }
                   else {
                     Vec3Mad(&(this->m_TailRotor).m_AirflowVelocity,
-                            local_378 * HFD_TAIL_ROTOR_AIRFLOW_FACTOR * param_1,pvVar10,
+                            local_378 * HFD_TAIL_ROTOR_AIRFLOW_FACTOR * param_1,pvVar9,
                             (vec3_t *)local_298);
-                    fVar12 = HFD_TAIL_ROTOR_LIFT_MULTIPLIER * this->m_TailRotorAirflowLiftMultiplier
+                    fVar11 = HFD_TAIL_ROTOR_LIFT_MULTIPLIER * this->m_TailRotorAirflowLiftMultiplier
                     ;
-                    pvVar10 = (vec3_t *)local_298;
+                    pvVar9 = (vec3_t *)local_298;
                   }
-                  Vec3Mad(this_01,fVar12 * HFD_AIRFRAME_INVERSE_MASS * param_1,pvVar10,this_01);
-                  pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
+                  Vec3Mad(outVector,fVar11 * HFD_AIRFRAME_INVERSE_MASS * param_1,pvVar9,outVector);
+                  pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
                   bVar4 = IS_NAN(*pfVar6);
                   if (!bVar4) {
-                    pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
+                    pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
                     bVar4 = IS_NAN(*pfVar6);
                     if (!bVar4) {
-                      pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
+                      pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
                       bVar4 = IS_NAN(*pfVar6);
                       if (!bVar4) {
                         bVar4 = Dvar_GetBool_Internal_DebugName
                                           (DVARBOOL_fd_helicopter_force_stationary,
                                            "fd_helicopter_force_stationary");
                         if (bVar4) {
-                          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,0);
+                          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,0);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,1);
+                          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,1);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
+                          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
+                          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
                           *pfVar6 = 1.0;
-                          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,0);
+                          pfVar6 = vec4_t::operator[]((vec4_t *)quat,0);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,1);
+                          pfVar6 = vec4_t::operator[]((vec4_t *)quat,1);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,2);
+                          pfVar6 = vec4_t::operator[]((vec4_t *)quat,2);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,3);
+                          pfVar6 = vec4_t::operator[]((vec4_t *)quat,3);
                           *pfVar6 = 0.0;
-                          pfVar6 = vec4_t::operator[]((vec4_t *)this_02,3);
+                          pfVar6 = vec4_t::operator[]((vec4_t *)quat,3);
                           *pfVar6 = 1.0;
                         }
                         pfVar6 = vec3_t::operator[]((vec3_t *)&this->_padding_,2);
                         if (*pfVar6 < -5000.0) {
-                          pfVar6 = vec3_t::operator[]((vec3_t *)&this_01->_s_1,2);
+                          pfVar6 = vec3_t::operator[]((vec3_t *)&outVector->_s_1,2);
                           *pfVar6 = 1000.0;
                         }
 LAB_14033d11d:
@@ -4470,11 +4474,10 @@ LAB_14033d11d:
 
 // 140346EF0  Vec3Length  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1537)
 
-float __cdecl Vec3Length(vec3_t *param_1)
+float __cdecl Vec3Length(vec3_t *v)
 
 {
-  return SQRT(param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-              param_1->v[2] * param_1->v[2]);
+  return SQRT(v->v[0] * v->v[0] + v->v[1] * v->v[1] + v->v[2] * v->v[2]);
 }
 
 
@@ -4490,7 +4493,7 @@ float __cdecl Vec3Length(vec3_t *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-HelicopterDynamics::SimulateStationaryRotorBladesMovement(HelicopterDynamics *this,float param_1)
+HelicopterDynamics::SimulateStationaryRotorBladesMovement(HelicopterDynamics *this,float dT)
 
 {
   float *pfVar1;
@@ -4503,7 +4506,7 @@ HelicopterDynamics::SimulateStationaryRotorBladesMovement(HelicopterDynamics *th
   float fVar7;
   
   auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_1;
+  auVar5._0_4_ = dT;
   iVar2 = 0;
   auVar5 = ZEXT1664(auVar5._0_16_);
   *(undefined1 *)&this->_padding_ = 0;
@@ -4556,7 +4559,7 @@ HelicopterDynamics::SimulateStationaryRotorBladesMovement(HelicopterDynamics *th
 
 void __thiscall
 HelicopterDynamics::SimulateRotorsNoPhysics
-          (HelicopterDynamics *this,float param_1,float param_2,float param_3,float param_4)
+          (HelicopterDynamics *this,float dT,float ail,float elev,float col)
 
 {
   float *pfVar1;
@@ -4574,11 +4577,11 @@ HelicopterDynamics::SimulateRotorsNoPhysics
   undefined1 auVar10 [64];
   
   auVar4._4_60_ = in_register_000012c4;
-  auVar4._0_4_ = param_3;
+  auVar4._0_4_ = elev;
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_2;
+  auVar8._0_4_ = ail;
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = dT;
   auVar10 = ZEXT1664(auVar6._0_16_);
   auVar6 = ZEXT1664(auVar4._0_16_);
   auVar8 = ZEXT1664(auVar8._0_16_);
@@ -4596,7 +4599,7 @@ HelicopterDynamics::SimulateRotorsNoPhysics
   *(undefined8 *)&(this->m_MainRotor).m_AirspeedVector = 0;
   (this->m_MainRotor).m_AirspeedVector.v[2] = 0.0;
   FlightDynamicsRotorSystem::SetSwashplateDT
-            (&this->m_MainRotor,auVar8._0_4_,auVar6._0_4_,param_4,auVar10._0_4_);
+            (&this->m_MainRotor,auVar8._0_4_,auVar6._0_4_,col,auVar10._0_4_);
   FlightDynamicsRotorSystem::UpdateGroundEffect
             (&this->m_MainRotor,
              HFD_BLADE_GROUND_EFFECT_DISTANCE_FACTOR * (this->m_MainRotor).m_BladeLength,
@@ -4635,7 +4638,7 @@ HelicopterDynamics::SimulateRotorsNoPhysics
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::SimulateTurbineOperation(HelicopterDynamics *this,float param_1)
+void __thiscall HelicopterDynamics::SimulateTurbineOperation(HelicopterDynamics *this,float dT)
 
 {
   float fVar1;
@@ -4651,11 +4654,11 @@ void __thiscall HelicopterDynamics::SimulateTurbineOperation(HelicopterDynamics 
     fVar3 = (this->m_GovernorRPM * 50000.0) / HFD_GOVERNOR_MAX_SPEED;
     if (fVar1 < fVar3) {
       *(float *)((longlong)&this->_padding_ + 4) =
-           (1.0 - param_1 * pfVar2[0x5b]) * fVar1 + param_1 * pfVar2[0x5b] * fVar3;
+           (1.0 - dT * pfVar2[0x5b]) * fVar1 + dT * pfVar2[0x5b] * fVar3;
     }
   }
   fVar1 = *(float *)((longlong)&this->_padding_ + 4);
-  fVar3 = fVar1 * pfVar2[0x5a] * param_1;
+  fVar3 = fVar1 * pfVar2[0x5a] * dT;
   if (ABS(fVar1) < ABS(fVar3)) {
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
     return;
@@ -4680,7 +4683,7 @@ void __thiscall HelicopterDynamics::PerformCoordinatedFlight(HelicopterDynamics 
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::PerformControlSurfaces(HelicopterDynamics *this,float param_1)
+void __thiscall HelicopterDynamics::PerformControlSurfaces(HelicopterDynamics *this,float dT)
 
 {
   return;
@@ -4705,27 +4708,27 @@ void __thiscall HelicopterDynamics::PerformControlSurfaces(HelicopterDynamics *t
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::PerformAutomaticControl(HelicopterDynamics *this,float param_1)
+void __thiscall HelicopterDynamics::PerformAutomaticControl(HelicopterDynamics *this,float dT)
 
 {
-  longlong *plVar1;
-  bool bVar2;
+  longlong *quatOut;
+  bool bVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  char cVar5;
-  FlightDynamicsManager *pFVar6;
-  float fVar7;
-  uint uVar8;
+  char cVar4;
+  FlightDynamicsManager *pFVar5;
+  float fVar6;
+  uint uVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   vec4_t local_98 [8];
   
   Sys_ProfBeginNamedEvent(0xffff0000,"HelicopterDynamics::PerformAutomaticControl");
   this->m_TurbineAudioIgniter = false;
-  pdVar3 = DVARINT_fd_helicopter_turbine_mode;
+  pdVar2 = DVARINT_fd_helicopter_turbine_mode;
   this->m_TurbineAudioShutdown = false;
-  fVar11 = 1.0;
+  fVar10 = 1.0;
   if (*(char *)((longlong)&this->_padding_ + 4) == '\0') {
     if (this->m_PreviousUserControlled != false) {
       if (1.0 < this->m_GovernorRPM) {
@@ -4741,8 +4744,8 @@ void __thiscall HelicopterDynamics::PerformAutomaticControl(HelicopterDynamics *
 LAB_14034074d:
       this->m_TurbineStarter = true;
       this->m_TurbineAudioIgniter = true;
-      pFVar6 = BG_GetFlightDynamicsManager();
-      QuatTransform((vec4_t *)&this->_padding_,&pFVar6->m_ForwardAxis,
+      pFVar5 = BG_GetFlightDynamicsManager();
+      QuatTransform((vec4_t *)&this->_padding_,&pFVar5->m_ForwardAxis,
                     (vec3_t *)((longlong)&this->_padding_ + 4));
       this->m_GyroAltitude = *(float *)((longlong)&this->_padding_ + 4);
     }
@@ -4754,43 +4757,43 @@ LAB_14034074d:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_turbine_mode);
-      if (((pdVar3->current).integer == 2) && (HFD_IGNORE_DVAR_TURBINE_MANAGEMENT == false))
+      if (((pdVar2->current).integer == 2) && (HFD_IGNORE_DVAR_TURBINE_MANAGEMENT == false))
       goto LAB_14034074d;
     }
     *(undefined1 *)&this->_padding_ = 1;
   }
-  uVar8 = 0x7fffffff;
-  fVar10 = 0.0;
+  uVar7 = 0x7fffffff;
+  fVar9 = 0.0;
   if (((this->m_TurbineStarter == false) && (this->m_GovernorRPM < HFD_GOVERNOR_MAX_SPEED * 0.5)) &&
      (*(char *)((longlong)&this->_padding_ + 4) == '\0')) {
-    fVar7 = *(float *)((longlong)&this->_padding_ + 4);
-    fVar9 = HFD_AIRFRAME_INVERSE_MASS * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED * fVar7 * param_1;
-    if (ABS(fVar9) <= ABS(fVar7)) {
-      fVar7 = fVar7 - fVar9;
+    fVar6 = *(float *)((longlong)&this->_padding_ + 4);
+    fVar8 = HFD_AIRFRAME_INVERSE_MASS * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED * fVar6 * dT;
+    if (ABS(fVar8) <= ABS(fVar6)) {
+      fVar6 = fVar6 - fVar8;
     }
     else {
-      fVar7 = 0.0;
+      fVar6 = 0.0;
     }
-    *(float *)((longlong)&this->_padding_ + 4) = fVar7;
-    fVar7 = *(float *)&this->_padding_;
-    fVar9 = HFD_AIRFRAME_INVERSE_MASS * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED * fVar7 * param_1;
-    if (ABS(fVar9) <= ABS(fVar7)) {
-      fVar7 = fVar7 - fVar9;
+    *(float *)((longlong)&this->_padding_ + 4) = fVar6;
+    fVar6 = *(float *)&this->_padding_;
+    fVar8 = HFD_AIRFRAME_INVERSE_MASS * HFD_USE_ENHANCED_FBW_RESPONSE_DRAG_SPEED * fVar6 * dT;
+    if (ABS(fVar8) <= ABS(fVar6)) {
+      fVar6 = fVar6 - fVar8;
     }
     else {
-      fVar7 = 0.0;
+      fVar6 = 0.0;
     }
-    *(float *)&this->_padding_ = fVar7;
+    *(float *)&this->_padding_ = fVar6;
   }
-  pdVar3 = DVARINT_fd_helicopter_allow_autostarter;
+  pdVar2 = DVARINT_fd_helicopter_allow_autostarter;
   if (DVARINT_fd_helicopter_allow_autostarter == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_allow_autostarter);
-  pdVar4 = DVARINT_fd_helicopter_turbine_mode;
-  if ((pdVar3->current).integer == 0) {
+  pdVar3 = DVARINT_fd_helicopter_turbine_mode;
+  if ((pdVar2->current).integer == 0) {
 LAB_1403408e2:
     if (HFD_IGNORE_DVAR_TURBINE_MANAGEMENT == false) {
       Com_PrintWarning(0x10,
@@ -4807,9 +4810,9 @@ LAB_1403408e2:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_turbine_mode);
-    if ((pdVar4->current).integer == 1) goto LAB_1403408e2;
+    if ((pdVar3->current).integer == 1) goto LAB_1403408e2;
   }
-  pdVar3 = DVARINT_fd_helicopter_turbine_mode;
+  pdVar2 = DVARINT_fd_helicopter_turbine_mode;
   if (this->m_TurbineStarter == false) {
     if (DVARINT_fd_helicopter_turbine_mode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4817,58 +4820,56 @@ LAB_1403408e2:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_turbine_mode);
-    if (((pdVar3->current).integer == 2) && (HFD_IGNORE_DVAR_TURBINE_MANAGEMENT == false))
+    if (((pdVar2->current).integer == 2) && (HFD_IGNORE_DVAR_TURBINE_MANAGEMENT == false))
     goto LAB_14034096d;
   }
   else {
 LAB_14034096d:
-    pdVar3 = DVARFLT_fd_helicopter_start_spoolup_speed;
-    fVar7 = (this->m_MainRotor).m_RotorRPM;
+    pdVar2 = DVARFLT_fd_helicopter_start_spoolup_speed;
+    fVar6 = (this->m_MainRotor).m_RotorRPM;
     if (DVARFLT_fd_helicopter_start_spoolup_speed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_start_spoolup_speed);
-    fVar9 = param_1 * (pdVar3->current).value;
-    (this->m_MainRotor).m_RotorRPM = (fVar11 - fVar9) * fVar7 + fVar9 * HFD_GOVERNOR_MAX_SPEED;
-    fVar9 = 10.0;
-    if (HFD_GOVERNOR_MAX_SPEED - 10.0 < fVar7) {
+    fVar8 = dT * (pdVar2->current).value;
+    (this->m_MainRotor).m_RotorRPM = (fVar10 - fVar8) * fVar6 + fVar8 * HFD_GOVERNOR_MAX_SPEED;
+    fVar8 = 10.0;
+    if (HFD_GOVERNOR_MAX_SPEED - 10.0 < fVar6) {
       this->m_TurbineStarter = false;
     }
-    if (fVar7 <= HFD_GOVERNOR_MAX_SPEED - 200.0) {
-      plVar1 = &this->_padding_;
-      local_98[0]._0_8_ = *plVar1;
+    if (fVar6 <= HFD_GOVERNOR_MAX_SPEED - 200.0) {
+      quatOut = &this->_padding_;
+      local_98[0]._0_8_ = *quatOut;
       local_98[0]._8_8_ = this->_padding_;
       FlightDynamics::ApplyRotationDragAroundAxis
-                (local_98,(vec3_t *)&this->_padding_,10.0,param_1,(vec4_t *)plVar1);
-      local_98[0]._0_8_ = *plVar1;
+                (local_98,(vec3_t *)&this->_padding_,10.0,dT,(vec4_t *)quatOut);
+      local_98[0]._0_8_ = *quatOut;
       local_98[0]._8_8_ = this->_padding_;
       FlightDynamics::ApplyRotationDragAroundAxis
-                (local_98,(vec3_t *)((longlong)&this->_padding_ + 4),fVar9,param_1,(vec4_t *)plVar1)
-      ;
-      local_98[0]._0_8_ = *plVar1;
+                (local_98,(vec3_t *)((longlong)&this->_padding_ + 4),fVar8,dT,(vec4_t *)quatOut);
+      local_98[0]._0_8_ = *quatOut;
       local_98[0]._8_8_ = this->_padding_;
       FlightDynamics::ApplyRotationDragAroundAxis
-                (local_98,(vec3_t *)((longlong)&this->_padding_ + 4),fVar9,param_1,(vec4_t *)plVar1)
-      ;
+                (local_98,(vec3_t *)((longlong)&this->_padding_ + 4),fVar8,dT,(vec4_t *)quatOut);
     }
     else {
-      fVar9 = *(float *)((longlong)&this->_padding_ + 4);
-      if (0.001 < (float)((uint)(this->m_GyroAltitude - fVar9) & uVar8)) {
-        this->m_GyroAltitude = fVar9;
+      fVar8 = *(float *)((longlong)&this->_padding_ + 4);
+      if (0.001 < (float)((uint)(this->m_GyroAltitude - fVar8) & uVar7)) {
+        this->m_GyroAltitude = fVar8;
         this->m_GyroAltitudeSet = true;
       }
-      bVar2 = SUB81(this->_padding_,0);
-      if (bVar2 != false) {
+      bVar1 = SUB81(this->_padding_,0);
+      if (bVar1 != false) {
         this->m_ManualControlTimer = 0.0;
-        this->m_PreviousEnableFlyByWire = bVar2;
+        this->m_PreviousEnableFlyByWire = bVar1;
       }
       this->m_GovernorRPM = HFD_GOVERNOR_MAX_SPEED;
     }
-    if (HFD_GOVERNOR_MAX_SPEED - HFD_FBW_GOVERNOR_OPERATING_RPM_THRESHOLD < fVar7) {
+    if (HFD_GOVERNOR_MAX_SPEED - HFD_FBW_GOVERNOR_OPERATING_RPM_THRESHOLD < fVar6) {
       Dvar_SetInt_Internal(DVARINT_fd_helicopter_turbine_mode,0);
-      pdVar3 = DVARBOOL_fd_helicopter_start_autotakeoff;
+      pdVar2 = DVARBOOL_fd_helicopter_start_autotakeoff;
       if (DVARBOOL_fd_helicopter_start_autotakeoff == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -4876,8 +4877,8 @@ LAB_14034096d:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_fd_helicopter_start_autotakeoff);
-      pdVar4 = DVARFLT_fd_helicopter_start_autotakeoff_height;
-      if ((pdVar3->current).enabled != false) {
+      pdVar3 = DVARFLT_fd_helicopter_start_autotakeoff_height;
+      if ((pdVar2->current).enabled != false) {
         if (DVARFLT_fd_helicopter_start_autotakeoff_height == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -4885,21 +4886,21 @@ LAB_14034096d:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_start_autotakeoff_height);
-        this->m_GyroAltitude = (pdVar4->current).value + this->m_GyroAltitude;
+        this->m_GyroAltitude = (pdVar3->current).value + this->m_GyroAltitude;
         this->m_GyroAltitudeSet = true;
       }
     }
   }
-  pdVar3 = DVARINT_fd_helicopter_start_spooled;
+  pdVar2 = DVARINT_fd_helicopter_start_spooled;
   if (DVARINT_fd_helicopter_start_spooled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_fd_helicopter_start_spooled);
-  if (((pdVar3->current).integer != 0) && (this->m_PreviousUserControlled == false)) {
-    pFVar6 = BG_GetFlightDynamicsManager();
-    QuatTransform((vec4_t *)&this->_padding_,&pFVar6->m_ForwardAxis,
+  if (((pdVar2->current).integer != 0) && (this->m_PreviousUserControlled == false)) {
+    pFVar5 = BG_GetFlightDynamicsManager();
+    QuatTransform((vec4_t *)&this->_padding_,&pFVar5->m_ForwardAxis,
                   (vec3_t *)((longlong)&this->_padding_ + 4));
     this->m_GyroAltitude = *(float *)((longlong)&this->_padding_ + 4);
     this->m_GyroAltitudeSet = false;
@@ -4908,51 +4909,51 @@ LAB_14034096d:
     (this->m_GyroGPSlocation).v[2] = *(float *)((longlong)&this->_padding_ + 4);
     this->m_GyroGPSlocationSet = false;
   }
-  pdVar3 = DVARFLT_fd_helicopter_force_rotor_rpm;
+  pdVar2 = DVARFLT_fd_helicopter_force_rotor_rpm;
   if (DVARFLT_fd_helicopter_force_rotor_rpm == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_force_rotor_rpm);
-  if (0.01 < (pdVar3->current).value) {
+  if (0.01 < (pdVar2->current).value) {
     Com_PrintWarning(0x10,
                      "[HelicopterDynamics::PerformAutomaticControl] - Turbine was forced to fixed RPM using dVars. DON\'T DO THIS EXCEPT FOR DEBUGGING PURPOSES!"
                     );
-    pdVar3 = DVARFLT_fd_helicopter_force_rotor_rpm;
+    pdVar2 = DVARFLT_fd_helicopter_force_rotor_rpm;
     if (DVARFLT_fd_helicopter_force_rotor_rpm == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_force_rotor_rpm);
-    (this->m_MainRotor).m_RotorRPM = (float)(pdVar3->current).integer;
+    (this->m_MainRotor).m_RotorRPM = (float)(pdVar2->current).integer;
   }
   this->m_PreviousUserControlled = *(bool *)((longlong)&this->_padding_ + 4);
-  cVar5 = (char)this->_padding_;
-  if ((bool)cVar5 != this->m_PreviousEnableFlyByWire) {
-    if (cVar5 == '\0') {
+  cVar4 = (char)this->_padding_;
+  if ((bool)cVar4 != this->m_PreviousEnableFlyByWire) {
+    if (cVar4 == '\0') {
       *(undefined4 *)&this->_padding_ = 0xbf800000;
-      if (fVar10 < *(float *)((longlong)&this->_padding_ + 4)) {
+      if (fVar9 < *(float *)((longlong)&this->_padding_ + 4)) {
         *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
       }
-      fVar10 = param_1 * HFD_FBW_TRANSITION_TIME_DISABLE + this->m_ManualControlTimer;
-      this->m_ManualControlTimer = fVar10;
-      if (fVar10 <= fVar11) goto LAB_140340dec;
+      fVar9 = dT * HFD_FBW_TRANSITION_TIME_DISABLE + this->m_ManualControlTimer;
+      this->m_ManualControlTimer = fVar9;
+      if (fVar9 <= fVar10) goto LAB_140340dec;
       this->m_ManualControlTimer = 1.0;
-      cVar5 = (char)this->_padding_;
+      cVar4 = (char)this->_padding_;
     }
     else {
-      fVar7 = this->m_ManualControlTimer - param_1 * HFD_FBW_TRANSITION_TIME_ENABLE;
-      this->m_ManualControlTimer = fVar7;
-      if (fVar10 <= fVar7) goto LAB_140340dec;
+      fVar6 = this->m_ManualControlTimer - dT * HFD_FBW_TRANSITION_TIME_ENABLE;
+      this->m_ManualControlTimer = fVar6;
+      if (fVar9 <= fVar6) goto LAB_140340dec;
       this->m_ManualControlTimer = 0.0;
     }
-    this->m_PreviousEnableFlyByWire = (bool)cVar5;
+    this->m_PreviousEnableFlyByWire = (bool)cVar4;
   }
 LAB_140340dec:
   if (*(char *)((longlong)&this->_padding_ + 5) == '\0') {
-    if (fVar11 < this->m_GovernorRPM) {
+    if (fVar10 < this->m_GovernorRPM) {
       this->m_TurbineAudioShutdown = true;
     }
     this->m_ManualControlTimer = 1.0;
@@ -4976,7 +4977,7 @@ LAB_140340dec:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HelicopterDynamics::PerformThrusterControl(HelicopterDynamics *this,float param_1)
+void __thiscall HelicopterDynamics::PerformThrusterControl(HelicopterDynamics *this,float dT)
 
 {
   float fVar1;
@@ -5003,7 +5004,7 @@ void __thiscall HelicopterDynamics::PerformThrusterControl(HelicopterDynamics *t
   local_e8 = 0xfffffffffffffffe;
   local_a8 = __security_cookie ^ (ulonglong)auStackY_138;
   Sys_ProfBeginNamedEvent(0xffff0000,"HelicopterDynamics::PerformThrusterControl");
-  fVar13 = param_1 * HFD_GRAVITY_CORRECTOR + *(float *)((longlong)&this->_padding_ + 4);
+  fVar13 = dT * HFD_GRAVITY_CORRECTOR + *(float *)((longlong)&this->_padding_ + 4);
   *(float *)((longlong)&this->_padding_ + 4) = fVar13;
   fVar12 = *(float *)&this->_padding_;
   fVar1 = *(float *)((longlong)&this->_padding_ + 4);
@@ -5036,19 +5037,19 @@ void __thiscall HelicopterDynamics::PerformThrusterControl(HelicopterDynamics *t
   local_e0._0_8_ = local_f8._0_8_;
   local_e0.v[2] = local_f8.v[2];
   FlightDynamics::CalculateAeroDrag
-            (&local_f8,HFD_AIRFRAME_INVERSE_MASS * HFD_AIRFRAME_DRAG_FORWARD,param_1,&local_e0);
+            (&local_f8,HFD_AIRFRAME_INVERSE_MASS * HFD_AIRFRAME_DRAG_FORWARD,dT,&local_e0);
   auVar7 = vunpcklps_avx(auVar11._0_16_,auVar10._0_16_);
   local_f8._0_8_ = auVar7._0_8_;
   local_f8.v[2] = local_d0.v[2];
   local_d0._0_8_ = local_f8._0_8_;
   FlightDynamics::CalculateAeroDrag
-            (&local_f8,HFD_AIRFRAME_DRAG_VERTICAL * HFD_AIRFRAME_INVERSE_MASS,param_1,&local_d0);
+            (&local_f8,HFD_AIRFRAME_DRAG_VERTICAL * HFD_AIRFRAME_INVERSE_MASS,dT,&local_d0);
   auVar7 = vunpcklps_avx(auVar9._0_16_,auVar8._0_16_);
   local_f8._0_8_ = auVar7._0_8_;
   local_f8.v[2] = (float)local_c0[0]._8_4_;
   local_c0[0]._0_8_ = local_f8._0_8_;
   FlightDynamics::CalculateAeroDrag
-            (&local_f8,HFD_AIRFRAME_DRAG_SIDEWAYS * HFD_AIRFRAME_INVERSE_MASS,param_1,local_c0);
+            (&local_f8,HFD_AIRFRAME_DRAG_SIDEWAYS * HFD_AIRFRAME_INVERSE_MASS,dT,local_c0);
   fVar12 = local_e0.v[0] + local_d0.v[0] + (float)local_c0[0]._0_4_;
   fVar1 = local_e0.v[1] + local_d0.v[1] + (float)local_c0[0]._4_4_;
   fVar13 = local_e0.v[2] + local_d0.v[2] + (float)local_c0[0]._8_4_;
@@ -5082,64 +5083,65 @@ void __thiscall HelicopterDynamics::PerformThrusterControl(HelicopterDynamics *t
 
 float __thiscall
 HelicopterRotorBlade::ApplyDeflectionForce
-          (HelicopterRotorBlade *this,float param_1,float param_2,float param_3,float param_4)
+          (HelicopterRotorBlade *this,float force,float centrifugalForce,float maxDeflection,
+          float dT)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
+  float value;
   float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 in_register_00001244 [60];
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar7 [64];
-  float fVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
-  float fVar11;
+  undefined1 auVar6 [64];
+  float fVar7;
+  float max;
+  undefined1 auVar8 [64];
+  float min;
   
-  auVar7._4_60_ = in_register_000012c4;
-  auVar7._0_4_ = param_3;
-  auVar10._4_60_ = in_register_00001244;
-  auVar10._0_4_ = param_1;
-  auVar1 = vcmpss_avx(auVar7._0_16_,ZEXT416(0x3a83126f),1);
-  auVar1 = vblendvps_avx(auVar7._0_16_,SUB6416(ZEXT464(0x3c23d70a),0),auVar1);
-  auVar7 = ZEXT1664(auVar1);
-  fVar6 = auVar1._0_4_ * 2.0;
-  auVar10 = ZEXT1664(auVar10._0_16_);
-  fVar11 = -fVar6;
-  fVar2 = I_fclamp(this->m_BladeDeflection,fVar11,fVar6);
-  fVar5 = param_4 * this->m_BladeDeflectionVelocity;
-  fVar9 = 1.0;
+  auVar6._4_60_ = in_register_000012c4;
+  auVar6._0_4_ = maxDeflection;
+  auVar8._4_60_ = in_register_00001244;
+  auVar8._0_4_ = force;
+  auVar1 = vcmpss_avx(auVar6._0_16_,ZEXT416(0x3a83126f),1);
+  auVar1 = vblendvps_avx(auVar6._0_16_,SUB6416(ZEXT464(0x3c23d70a),0),auVar1);
+  auVar6 = ZEXT1664(auVar1);
+  fVar5 = auVar1._0_4_ * 2.0;
+  auVar8 = ZEXT1664(auVar8._0_16_);
+  min = -fVar5;
+  fVar2 = I_fclamp(this->m_BladeDeflection,min,fVar5);
+  fVar4 = dT * this->m_BladeDeflectionVelocity;
+  max = 1.0;
   this->m_BladeDeflection = fVar2;
-  fVar8 = 0.0;
-  fVar3 = I_fclamp((auVar7._0_4_ + fVar2) / fVar6,HFD_BLADE_MIN_FORCE_FACTOR,1.0);
-  if (auVar10._0_4_ < fVar8) {
-    fVar3 = -(fVar9 - fVar3);
+  fVar7 = 0.0;
+  value = I_fclamp((auVar6._0_4_ + fVar2) / fVar5,HFD_BLADE_MIN_FORCE_FACTOR,1.0);
+  if (auVar8._0_4_ < fVar7) {
+    value = -(max - value);
   }
-  fVar4 = FD_ComputeExpo(fVar3,HFD_BLADE_MAX_DEFLECTION_EXPO);
-  fVar8 = auVar10._0_4_ * HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER;
-  fVar4 = fVar4 * HFD_BLADE_MAX_DEFLECTION_FORCE * HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER;
-  fVar5 = FD_ComputeExpo(-(fVar5 + fVar2),HFD_BLADE_DEFLECTION_CENTRIFUGAL_EXPO);
-  fVar5 = fVar5 * param_2 * HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER + fVar4 + fVar8;
-  auVar7 = ZEXT464((uint)(auVar10._0_4_ - fVar5 / HFD_BLADE_STIFFNESS_MASS_MULTIPLIER));
+  fVar3 = FD_ComputeExpo(value,HFD_BLADE_MAX_DEFLECTION_EXPO);
+  fVar7 = auVar8._0_4_ * HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER;
+  fVar3 = fVar3 * HFD_BLADE_MAX_DEFLECTION_FORCE * HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER;
+  fVar4 = FD_ComputeExpo(-(fVar4 + fVar2),HFD_BLADE_DEFLECTION_CENTRIFUGAL_EXPO);
+  fVar4 = fVar4 * centrifugalForce * HFD_BLADE_STIFFNESS_INV_MASS_MULTIPLIER + fVar3 + fVar7;
+  auVar6 = ZEXT464((uint)(auVar8._0_4_ - fVar4 / HFD_BLADE_STIFFNESS_MASS_MULTIPLIER));
   this->m_BladeDeflectionVelocity =
-       ABS(fVar3) * (fVar5 - fVar5 * HFD_BLADE_DEFLECTION_DAMPING) * param_4 +
+       ABS(value) * (fVar4 - fVar4 * HFD_BLADE_DEFLECTION_DAMPING) * dT +
        this->m_BladeDeflectionVelocity;
-  fVar5 = I_fclamp(param_4 * HFD_BLADE_STIFFNESS_FACTOR_VEL,0.0,fVar9);
-  fVar2 = (fVar9 - fVar5) * this->m_BladeDeflectionVelocity;
-  fVar5 = fVar2 * param_4 + this->m_BladeDeflection;
-  this->m_BladeDeflection = fVar5;
+  fVar4 = I_fclamp(dT * HFD_BLADE_STIFFNESS_FACTOR_VEL,0.0,max);
+  fVar2 = (max - fVar4) * this->m_BladeDeflectionVelocity;
+  fVar4 = fVar2 * dT + this->m_BladeDeflection;
+  this->m_BladeDeflection = fVar4;
   this->m_BladeDeflectionVelocity = fVar2;
-  this->m_BladeDeflection = fVar5 - fVar2 * HFD_BLADE_DEFLECTION_POS_DAMPING * param_4;
-  fVar5 = I_fclamp(param_4 * HFD_BLADE_STIFFNESS_FACTOR_POS,0.0,fVar9);
-  fVar5 = (fVar9 - fVar5) * this->m_BladeDeflection;
+  this->m_BladeDeflection = fVar4 - fVar2 * HFD_BLADE_DEFLECTION_POS_DAMPING * dT;
+  fVar4 = I_fclamp(dT * HFD_BLADE_STIFFNESS_FACTOR_POS,0.0,max);
+  fVar4 = (max - fVar4) * this->m_BladeDeflection;
+  this->m_BladeDeflection = fVar4;
+  fVar5 = I_fclamp(fVar4,min,fVar5);
   this->m_BladeDeflection = fVar5;
-  fVar6 = I_fclamp(fVar5,fVar11,fVar6);
-  this->m_BladeDeflection = fVar6;
-  auVar1 = vpcmpeqd_avx(ZEXT116(param_3 < 0.001),ZEXT416(0));
-  auVar1 = vblendvps_avx(auVar10._0_16_,auVar7._0_16_,auVar1);
+  auVar1 = vpcmpeqd_avx(ZEXT116(maxDeflection < 0.001),ZEXT416(0));
+  auVar1 = vblendvps_avx(auVar8._0_16_,auVar6._0_16_,auVar1);
   return auVar1._0_4_;
 }
 
@@ -5152,18 +5154,19 @@ HelicopterRotorBlade::ApplyDeflectionForce
 
 void __thiscall
 FlightDynamicsRotorSystem::SetupRotor
-          (FlightDynamicsRotorSystem *this,int param_1,float param_2,float param_3,float param_4,
-          float param_5,float param_6,float param_7,float param_8,Physics_WorldId param_9)
+          (FlightDynamicsRotorSystem *this,int bladeCount,float bladeLength,float bladeWidth,
+          float bladeWeight,float bladeMaxDeflection,float pitch,float yaw,float roll,
+          Physics_WorldId worldId)
 
 {
   FlightDynamicsManager *pFVar1;
   ulonglong uVar2;
-  vec3_t *pvVar3;
+  vec3_t *out;
+  float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStackY_d8 [32];
   vec4_t local_a8;
   vec3_t local_98;
@@ -5171,56 +5174,56 @@ FlightDynamicsRotorSystem::SetupRotor
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar2 = (ulonglong)(uint)param_1;
-  if (param_1 < 2) {
+  uVar2 = (ulonglong)(uint)bladeCount;
+  if (bladeCount < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                        ,0xccc,ASSERT_TYPE_ASSERT,"(bladeCount >= 2)","%s");
   }
-  if (param_1 < 6) {
-    if (0.001 < param_4) {
-      this->m_BladeMaxDeflection = param_5;
-      fVar6 = 0.0;
-      fVar8 = (float)param_1;
-      fVar7 = 360.0 / fVar8;
-      local_88.v[0] = param_6;
-      this->m_worldId = param_9;
-      local_88.v[2] = param_8;
-      this->m_BladeLength = param_2;
-      this->m_BladeWidth = param_3;
-      this->m_BladeWeight = param_4;
+  if (bladeCount < 6) {
+    if (0.001 < bladeWeight) {
+      this->m_BladeMaxDeflection = bladeMaxDeflection;
+      fVar5 = 0.0;
+      fVar7 = (float)bladeCount;
+      fVar6 = 360.0 / fVar7;
+      local_88.v[0] = pitch;
+      this->m_worldId = worldId;
+      local_88.v[2] = roll;
+      this->m_BladeLength = bladeLength;
+      this->m_BladeWidth = bladeWidth;
+      this->m_BladeWeight = bladeWeight;
       local_98.v[0] = 0.0;
       local_98.v[1] = 0.0;
       local_98.v[2] = 0.0;
-      local_88.v[1] = param_7;
-      this->m_BladeCount = param_1;
+      local_88.v[1] = yaw;
+      this->m_BladeCount = bladeCount;
       this->m_SwashplateCollective = 1.0;
       AnglesToQuat(&local_88,&this->m_RotorAxisQuat);
-      fVar5 = 1.0;
-      if (0 < param_1) {
-        pvVar3 = &this->m_RotorBlades[0].m_BladeDirection;
-        fVar5 = 1.0;
+      fVar4 = 1.0;
+      if (0 < bladeCount) {
+        out = &this->m_RotorBlades[0].m_BladeDirection;
+        fVar4 = 1.0;
         do {
           AnglesToQuat(&local_98,&local_a8);
-          fVar4 = SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
+          fVar3 = SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
                        local_a8.v[2] * local_a8.v[2] + local_a8.v[3] * local_a8.v[3]);
-          if (fVar4 != fVar6) {
-            fVar4 = fVar5 / fVar4;
-            local_a8.v[0] = local_a8.v[0] * fVar4;
-            local_a8.v[1] = local_a8.v[1] * fVar4;
-            local_a8.v[2] = local_a8.v[2] * fVar4;
-            local_a8.v[3] = local_a8.v[3] * fVar4;
+          if (fVar3 != fVar5) {
+            fVar3 = fVar4 / fVar3;
+            local_a8.v[0] = local_a8.v[0] * fVar3;
+            local_a8.v[1] = local_a8.v[1] * fVar3;
+            local_a8.v[2] = local_a8.v[2] * fVar3;
+            local_a8.v[3] = local_a8.v[3] * fVar3;
           }
           pFVar1 = BG_GetFlightDynamicsManager();
-          QuatTransform(&local_a8,&pFVar1->m_ForwardAxis,pvVar3 + 1);
+          QuatTransform(&local_a8,&pFVar1->m_ForwardAxis,out + 1);
           pFVar1 = BG_GetFlightDynamicsManager();
-          QuatTransform(&local_a8,&pFVar1->m_ElevatorAxis,pvVar3);
-          local_98.v[1] = fVar7 + local_98.v[1];
-          pvVar3 = (vec3_t *)((longlong)pvVar3 + 0x2c);
+          QuatTransform(&local_a8,&pFVar1->m_ElevatorAxis,out);
+          local_98.v[1] = fVar6 + local_98.v[1];
+          out = (vec3_t *)((longlong)out + 0x2c);
           uVar2 = uVar2 - 1;
         } while (uVar2 != 0);
       }
-      this->m_InvRotorWeight = fVar5 / (fVar8 * this->m_BladeWeight);
+      this->m_InvRotorWeight = fVar4 / (fVar7 * this->m_BladeWeight);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -5247,7 +5250,7 @@ FlightDynamicsRotorSystem::SetupRotor
 
 float __thiscall
 FlightDynamicsRotorSystem::UpdateGroundEffect
-          (FlightDynamicsRotorSystem *this,float param_1,float param_2,float param_3)
+          (FlightDynamicsRotorSystem *this,float distance,float liftMultiplier,float dT)
 
 {
   float fVar1;
@@ -5324,9 +5327,9 @@ FlightDynamicsRotorSystem::UpdateGroundEffect
       local_188.v[0] = fVar6 * local_158.v[0] + (this->m_Position).v[0];
       local_188.v[1] = fVar6 * local_158.v[1] + (this->m_Position).v[1];
       local_188.v[2] = fVar6 * local_158.v[2] + (this->m_Position).v[2];
-      local_198.v[0] = fVar13 * param_1 + local_188.v[0];
-      local_198.v[1] = fVar12 * param_1 + local_188.v[1];
-      local_198.v[2] = fVar11 * param_1 + local_188.v[2];
+      local_198.v[0] = fVar13 * distance + local_188.v[0];
+      local_198.v[1] = fVar12 * distance + local_188.v[1];
+      local_198.v[2] = fVar11 * distance + local_188.v[2];
       if (this->m_RotorRPM <= HFD_TRACE_MIN_RPM) {
         local_128.fraction = auVar15._0_4_;
       }
@@ -5343,19 +5346,19 @@ FlightDynamicsRotorSystem::UpdateGroundEffect
       }
       pfVar4[1] = local_128.fraction;
       fVar6 = I_pow(local_128.fraction,HFD_BLADE_GROUND_EFFECT_DISTANCE_EXPO);
-      fVar1 = ((auVar15._0_4_ - fVar6) - *pfVar4) * param_2 * param_3;
+      fVar1 = ((auVar15._0_4_ - fVar6) - *pfVar4) * liftMultiplier * dT;
       fVar6 = *pfVar4 + fVar1;
       *pfVar4 = fVar6;
       fVar8 = fVar8 + fVar1;
       if (DEBUG_DRAW_LINES != false) {
-        fVar6 = param_1 * local_128.fraction;
+        fVar6 = distance * local_128.fraction;
         local_198.v[0] = fVar13 * fVar6 + local_188.v[0];
         local_198.v[1] = fVar12 * fVar6 + local_188.v[1];
         local_198.v[2] = fVar11 * fVar6 + local_188.v[2];
         FD_DebugLine(&local_188,&local_198,&colorBlue,0,DEBUG_LINE_TIME);
         fVar6 = *pfVar4;
       }
-      fVar1 = fVar6 * HFD_BLADE_GROUND_EFFECT_DECAY * param_3;
+      fVar1 = fVar6 * HFD_BLADE_GROUND_EFFECT_DECAY * dT;
       fVar7 = fVar16;
       if ((float)((uint)fVar1 & uVar14) <= (float)((uint)fVar6 & uVar14)) {
         fVar7 = fVar6 - fVar1;
@@ -5379,7 +5382,7 @@ FlightDynamicsRotorSystem::UpdateGroundEffect
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::Update(FlightDynamicsRotorSystem *this,float param_1,bool param_2)
+FlightDynamicsRotorSystem::Update(FlightDynamicsRotorSystem *this,float dT,bool drawBlade)
 
 {
   float fVar1;
@@ -5401,23 +5404,23 @@ FlightDynamicsRotorSystem::Update(FlightDynamicsRotorSystem *this,float param_1,
     fVar5 = (this->m_LiftForceVector).v[0];
     fVar6 = (this->m_LiftForceVector).v[1];
     fVar7 = (this->m_LiftForceVector).v[2];
-    UpdateRotor(this,param_1,param_2);
-    fVar1 = param_1 * HFD_ROTOR_LIFT_TORQUE_RATE;
+    UpdateRotor(this,dT,drawBlade);
+    fVar1 = dT * HFD_ROTOR_LIFT_TORQUE_RATE;
     (this->m_LiftTorqueVector).v[0] = ((this->m_LiftTorqueVector).v[0] - fVar2) * fVar1 + fVar2;
     (this->m_LiftTorqueVector).v[1] = ((this->m_LiftTorqueVector).v[1] - fVar3) * fVar1 + fVar3;
     (this->m_LiftTorqueVector).v[2] = ((this->m_LiftTorqueVector).v[2] - fVar4) * fVar1 + fVar4;
-    fVar2 = param_1 * HFD_ROTOR_LIFT_FORCE_RATE;
+    fVar2 = dT * HFD_ROTOR_LIFT_FORCE_RATE;
     (this->m_LiftForceVector).v[0] = ((this->m_LiftForceVector).v[0] - fVar5) * fVar2 + fVar5;
     (this->m_LiftForceVector).v[1] = ((this->m_LiftForceVector).v[1] - fVar6) * fVar2 + fVar6;
     (this->m_LiftForceVector).v[2] = ((this->m_LiftForceVector).v[2] - fVar7) * fVar2 + fVar7;
-    fVar2 = (this->m_InputTorque - this->m_OpposingTorque) * this->m_InvRotorWeight * param_1 +
+    fVar2 = (this->m_InputTorque - this->m_OpposingTorque) * this->m_InvRotorWeight * dT +
             this->m_RotorRPM;
     this->m_RotorRPM = fVar2;
-    fVar2 = fmodf((fVar2 * param_1 + this->m_RotorPosition) * 6.0,360000.0);
+    fVar2 = fmodf((fVar2 * dT + this->m_RotorPosition) * 6.0,360000.0);
     this->m_RotorPosition = fVar2 * 0.16666667;
     local_98._0_8_ = *(undefined8 *)&this->m_LiftForceVector;
     local_98.v[2] = (this->m_LiftForceVector).v[2];
-    UpdateAirflowMomemtum(this,&local_98,param_1);
+    UpdateAirflowMomemtum(this,&local_98,dT);
   }
   else {
     *(undefined8 *)&this->m_LiftTorqueVector = 0;
@@ -5442,7 +5445,7 @@ FlightDynamicsRotorSystem::Update(FlightDynamicsRotorSystem *this,float param_1,
 
 void __thiscall
 FlightDynamicsRotorSystem::UpdateSteps
-          (FlightDynamicsRotorSystem *this,float param_1,int param_2,bool param_3)
+          (FlightDynamicsRotorSystem *this,float dT,int steps,bool drawBlade)
 
 {
   float fVar1;
@@ -5458,10 +5461,10 @@ FlightDynamicsRotorSystem::UpdateSteps
   undefined8 local_98;
   
   local_98 = 0xfffffffffffffffe;
-  uVar2 = (ulonglong)(uint)param_2;
-  fVar3 = param_1 * (1.0 / (float)param_2);
+  uVar2 = (ulonglong)(uint)steps;
+  fVar3 = dT * (1.0 / (float)steps);
   Sys_ProfBeginNamedEvent(0xffff0000,"FlightDynamicsRotorSystem::UpdateSteps");
-  if (param_2 < 1) {
+  if (steps < 1) {
     fVar4 = this->m_RotorPosition;
   }
   else {
@@ -5475,7 +5478,7 @@ FlightDynamicsRotorSystem::UpdateSteps
       *(undefined8 *)&this->m_LiftForceVector = 0;
       *(undefined8 *)((longlong)&this->m_LiftForceVector + 8) = 0;
       *(undefined8 *)((longlong)&this->m_LiftTorqueVector + 4) = 0;
-      UpdateRotor(this,fVar3,param_3);
+      UpdateRotor(this,fVar3,drawBlade);
       fVar1 = fVar3 * HFD_ROTOR_LIFT_TORQUE_RATE;
       (this->m_LiftTorqueVector).v[0] = ((this->m_LiftTorqueVector).v[0] - fVar4) * fVar1 + fVar4;
       (this->m_LiftTorqueVector).v[1] = ((this->m_LiftTorqueVector).v[1] - fVar5) * fVar1 + fVar5;
@@ -5492,7 +5495,7 @@ FlightDynamicsRotorSystem::UpdateSteps
       this->m_RotorRPM = fVar4;
       fVar4 = fVar4 * fVar3 + this->m_RotorPosition;
       this->m_RotorPosition = fVar4;
-      param_3 = false;
+      drawBlade = false;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -5516,7 +5519,7 @@ FlightDynamicsRotorSystem::UpdateSteps
 
 void __thiscall
 FlightDynamicsRotorSystem::UpdateAirflowMomemtum
-          (FlightDynamicsRotorSystem *this,vec3_t *param_1,float param_2)
+          (FlightDynamicsRotorSystem *this,vec3_t *liftForceVector,float dT)
 
 {
   float fVar1;
@@ -5533,36 +5536,36 @@ FlightDynamicsRotorSystem::UpdateAirflowMomemtum
   undefined1 auVar12 [64];
   float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
+  float max;
+  undefined1 auVar15 [64];
+  float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
   
-  auVar16 = ZEXT464(0x3f800000);
-  fVar13 = (param_1->v[0] - (this->m_AirflowVelocity).v[0]) * param_2;
-  fVar18 = (param_1->v[2] - (this->m_AirflowVelocity).v[2]) * param_2;
+  auVar15 = ZEXT464(0x3f800000);
+  fVar13 = (liftForceVector->v[0] - (this->m_AirflowVelocity).v[0]) * dT;
+  fVar17 = (liftForceVector->v[2] - (this->m_AirflowVelocity).v[2]) * dT;
   auVar2 = vunpcklps_avx(ZEXT416((uint)fVar13),
-                         ZEXT416((uint)((param_1->v[1] - (this->m_AirflowVelocity).v[1]) * param_2))
-                        );
+                         ZEXT416((uint)((liftForceVector->v[1] - (this->m_AirflowVelocity).v[1]) *
+                                       dT)));
   auVar12 = ZEXT1664(auVar2);
   fVar7 = I_fclamp(HFD_AIRFLOW_MOMENTUM_RESTITUTION,0.0,1.0);
   fVar8 = (this->m_AirspeedVector).v[0];
-  fVar19 = (this->m_AirspeedVector).v[1];
+  fVar18 = (this->m_AirspeedVector).v[1];
   lVar6 = (longlong)this->m_BladeCount;
   lVar5 = 0;
   fVar13 = fVar13 - fVar13 * fVar7;
   auVar2 = vshufps_avx(auVar12._0_16_,auVar12._0_16_,0x55);
   fVar1 = (this->m_AirspeedVector).v[2];
-  fVar17 = auVar2._0_4_ - auVar2._0_4_ * fVar7;
-  fVar18 = fVar18 - fVar7 * fVar18;
-  auVar10 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar8 * fVar8 + fVar1 * fVar1));
+  fVar16 = auVar2._0_4_ - auVar2._0_4_ * fVar7;
+  fVar17 = fVar17 - fVar7 * fVar17;
+  auVar10 = ZEXT416((uint)SQRT(fVar18 * fVar18 + fVar8 * fVar8 + fVar1 * fVar1));
   auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar10,auVar16._0_16_,auVar2);
-  fVar15 = auVar16._0_4_;
-  fVar9 = fVar15 / auVar2._0_4_;
+  auVar2 = vblendvps_avx(auVar10,auVar15._0_16_,auVar2);
+  max = auVar15._0_4_;
+  fVar9 = max / auVar2._0_4_;
   fVar8 = fVar8 * fVar9;
-  fVar19 = fVar19 * fVar9;
+  fVar18 = fVar18 * fVar9;
   fVar7 = 0.0;
   fVar14 = 0.0;
   if (3 < lVar6) {
@@ -5592,14 +5595,14 @@ FlightDynamicsRotorSystem::UpdateAirflowMomemtum
                        ,0xdb9,ASSERT_TYPE_ASSERT,"(m_BladeCount > 1)","%s");
   }
   auVar2 = vcvtdq2ps_avx(ZEXT416((uint)this->m_BladeCount));
-  fVar11 = fVar15 / auVar2._0_4_;
-  fVar7 = I_fclamp((fVar15 - fVar11 * fVar14) * fVar11 * fVar7 *
+  fVar11 = max / auVar2._0_4_;
+  fVar7 = I_fclamp((max - fVar11 * fVar14) * fVar11 * fVar7 *
                    this->m_RotorRPM * this->m_RotorRPM * HFD_AIRFLOW_GROUND_EFFECT_RPM_FACTOR,0.0,
-                   fVar15);
-  fVar8 = FD_ComputeExpo(fVar19 * (this->m_RotorAxis).v[1] + fVar8 * (this->m_RotorAxis).v[0] +
+                   max);
+  fVar8 = FD_ComputeExpo(fVar18 * (this->m_RotorAxis).v[1] + fVar8 * (this->m_RotorAxis).v[0] +
                          fVar1 * fVar9 * (this->m_RotorAxis).v[2],
                          HFD_AIRFLOW_MOMENTUM_GROUND_EFFECT_EXPO);
-  fVar8 = -(ABS(fVar8) * HFD_AIRFLOW_MOMENTUM_GROUND_EFFECT_FACTOR * fVar7 * param_2);
+  fVar8 = -(ABS(fVar8) * HFD_AIRFLOW_MOMENTUM_GROUND_EFFECT_FACTOR * fVar7 * dT);
   fVar1 = fVar8 * (this->m_AirspeedVector).v[0] + (this->m_AirflowVelocity).v[0];
   (this->m_AirflowVelocity).v[0] = fVar1;
   (this->m_AirflowVelocity).v[1] =
@@ -5607,17 +5610,17 @@ FlightDynamicsRotorSystem::UpdateAirflowMomemtum
   (this->m_AirflowVelocity).v[2] =
        fVar8 * (this->m_AirspeedVector).v[2] + (this->m_AirflowVelocity).v[2];
   fVar14 = HFD_AIRFLOW_MOMENTUM_CHANGE;
-  fVar7 = fVar7 * HFD_AIRFLOW_MOMENTUM_GROUND_EFFECT_LIFT_FACTOR * param_2;
+  fVar7 = fVar7 * HFD_AIRFLOW_MOMENTUM_GROUND_EFFECT_LIFT_FACTOR * dT;
   fVar8 = (this->m_RotorAxis).v[1];
-  fVar19 = (this->m_RotorAxis).v[2];
+  fVar18 = (this->m_RotorAxis).v[2];
   fVar1 = HFD_AIRFLOW_MOMENTUM_CHANGE * (fVar13 + fVar7 * (this->m_RotorAxis).v[0]) + fVar1;
   (this->m_AirflowVelocity).v[0] = fVar1;
-  fVar8 = fVar14 * (fVar17 + fVar7 * fVar8) + (this->m_AirflowVelocity).v[1];
+  fVar8 = fVar14 * (fVar16 + fVar7 * fVar8) + (this->m_AirflowVelocity).v[1];
   (this->m_AirflowVelocity).v[1] = fVar8;
-  fVar19 = fVar14 * (fVar18 + fVar7 * fVar19) + (this->m_AirflowVelocity).v[2];
-  (this->m_AirflowVelocity).v[2] = fVar19;
+  fVar18 = fVar14 * (fVar17 + fVar7 * fVar18) + (this->m_AirflowVelocity).v[2];
+  (this->m_AirflowVelocity).v[2] = fVar18;
   if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)fVar8 & 0x7f800000) != 0x7f800000)) &&
-     (((uint)fVar19 & 0x7f800000) != 0x7f800000)) {
+     (((uint)fVar18 & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -5633,10 +5636,10 @@ FlightDynamicsRotorSystem::UpdateAirflowMomemtum
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::ApplyShaftTorque(FlightDynamicsRotorSystem *this,float param_1)
+FlightDynamicsRotorSystem::ApplyShaftTorque(FlightDynamicsRotorSystem *this,float torque)
 
 {
-  this->m_InputTorque = param_1;
+  this->m_InputTorque = torque;
   return;
 }
 
@@ -5646,16 +5649,16 @@ FlightDynamicsRotorSystem::ApplyShaftTorque(FlightDynamicsRotorSystem *this,floa
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::SetAirspeed(FlightDynamicsRotorSystem *this,vec3_t *param_1)
+FlightDynamicsRotorSystem::SetAirspeed(FlightDynamicsRotorSystem *this,vec3_t *airspeedVector)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[2];
+  fVar1 = airspeedVector->v[1];
+  fVar2 = airspeedVector->v[0];
+  fVar3 = airspeedVector->v[2];
   if (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < 1.517824e+08) {
     (this->m_AirspeedVector).v[0] = fVar2;
     (this->m_AirspeedVector).v[1] = fVar1;
@@ -5671,16 +5674,16 @@ FlightDynamicsRotorSystem::SetAirspeed(FlightDynamicsRotorSystem *this,vec3_t *p
 
 void __thiscall
 FlightDynamicsRotorSystem::SetPositionAndOrientation
-          (FlightDynamicsRotorSystem *this,vec3_t *param_1,vec4_t *param_2)
+          (FlightDynamicsRotorSystem *this,vec3_t *position,vec4_t *rotation)
 
 {
-  (this->m_Position).v[0] = param_1->v[0];
-  (this->m_Position).v[1] = param_1->v[1];
-  (this->m_Position).v[2] = param_1->v[2];
-  (this->m_RotationQuat).v[0] = param_2->v[0];
-  (this->m_RotationQuat).v[1] = param_2->v[1];
-  (this->m_RotationQuat).v[2] = param_2->v[2];
-  (this->m_RotationQuat).v[3] = param_2->v[3];
+  (this->m_Position).v[0] = position->v[0];
+  (this->m_Position).v[1] = position->v[1];
+  (this->m_Position).v[2] = position->v[2];
+  (this->m_RotationQuat).v[0] = rotation->v[0];
+  (this->m_RotationQuat).v[1] = rotation->v[1];
+  (this->m_RotationQuat).v[2] = rotation->v[2];
+  (this->m_RotationQuat).v[3] = rotation->v[3];
   (this->m_PreviousRotationQuat).v[0] = (this->m_RotationQuat).v[0];
   (this->m_PreviousRotationQuat).v[1] = (this->m_RotationQuat).v[1];
   (this->m_PreviousRotationQuat).v[2] = (this->m_RotationQuat).v[2];
@@ -5695,13 +5698,13 @@ FlightDynamicsRotorSystem::SetPositionAndOrientation
 
 void __thiscall
 FlightDynamicsRotorSystem::SetSwashplate
-          (FlightDynamicsRotorSystem *this,float param_1,float param_2,float param_3)
+          (FlightDynamicsRotorSystem *this,float cyclicForward,float cyclicLateral,float collective)
 
 {
-  this->m_SwashplateCyclicForward = param_1;
-  this->m_SwashplateCyclicLateral = param_2;
-  this->m_SwashplateCollective = param_3;
-  if (((uint)param_1 & 0x7f800000) == 0x7f800000) {
+  this->m_SwashplateCyclicForward = cyclicForward;
+  this->m_SwashplateCyclicLateral = cyclicLateral;
+  this->m_SwashplateCollective = collective;
+  if (((uint)cyclicForward & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                        ,0xe00,ASSERT_TYPE_SANITY,"( !IS_NAN( m_SwashplateCyclicForward ) )","%s");
@@ -5726,11 +5729,11 @@ FlightDynamicsRotorSystem::SetSwashplate
 
 void __thiscall
 FlightDynamicsRotorSystem::SetSwasplateRates
-          (FlightDynamicsRotorSystem *this,float param_1,float param_2)
+          (FlightDynamicsRotorSystem *this,float cyclic,float collective)
 
 {
-  this->m_SwasplateCyclicRate = param_1;
-  this->m_SwasplateCollectiveRate = param_2;
+  this->m_SwasplateCyclicRate = cyclic;
+  this->m_SwasplateCollectiveRate = collective;
   return;
 }
 
@@ -5745,30 +5748,31 @@ FlightDynamicsRotorSystem::SetSwasplateRates
 
 void __thiscall
 FlightDynamicsRotorSystem::SetSwashplateDT
-          (FlightDynamicsRotorSystem *this,float param_1,float param_2,float param_3,float param_4)
+          (FlightDynamicsRotorSystem *this,float cyclicForward,float cyclicLateral,float collective,
+          float dT)
 
 {
   float fVar1;
   float fVar2;
-  float fVar3;
+  float max;
   
-  fVar1 = I_pow(ABS(param_1 - this->m_SwashplateCyclicForward),HFD_CONTROL_INPUT_DAMPER_EXPO);
-  fVar1 = fVar1 * HFD_CONTROL_INPUT_DAMPER * param_4;
-  fVar3 = 1.0;
+  fVar1 = I_pow(ABS(cyclicForward - this->m_SwashplateCyclicForward),HFD_CONTROL_INPUT_DAMPER_EXPO);
+  fVar1 = fVar1 * HFD_CONTROL_INPUT_DAMPER * dT;
+  max = 1.0;
   this->m_SwashplateCyclicForward =
-       (1.0 - fVar1) * this->m_SwashplateCyclicForward + fVar1 * param_1;
-  fVar1 = I_pow(ABS(param_2 - this->m_SwashplateCyclicLateral),HFD_CONTROL_INPUT_DAMPER_EXPO);
-  fVar1 = fVar1 * HFD_CONTROL_INPUT_DAMPER * param_4;
+       (1.0 - fVar1) * this->m_SwashplateCyclicForward + fVar1 * cyclicForward;
+  fVar1 = I_pow(ABS(cyclicLateral - this->m_SwashplateCyclicLateral),HFD_CONTROL_INPUT_DAMPER_EXPO);
+  fVar1 = fVar1 * HFD_CONTROL_INPUT_DAMPER * dT;
   this->m_SwashplateCyclicLateral =
-       (fVar3 - fVar1) * this->m_SwashplateCyclicLateral + fVar1 * param_2;
+       (max - fVar1) * this->m_SwashplateCyclicLateral + fVar1 * cyclicLateral;
   if (this->m_SmoothCollective != false) {
-    fVar1 = I_pow(ABS(param_3 - this->m_SwashplateCollective),
+    fVar1 = I_pow(ABS(collective - this->m_SwashplateCollective),
                   HFD_CONTROL_INPUT_DAMPER_COLLECTIVE_EXPOT);
-    fVar1 = fVar1 * this->m_SwasplateCollectiveRate * param_4;
-    fVar2 = FD_ComputeExpo(param_3,HFD_CONTROL_INPUT_EXPO_COLLECTIVE);
-    param_3 = (fVar3 - fVar1) * this->m_SwashplateCollective + fVar1 * fVar2;
+    fVar1 = fVar1 * this->m_SwasplateCollectiveRate * dT;
+    fVar2 = FD_ComputeExpo(collective,HFD_CONTROL_INPUT_EXPO_COLLECTIVE);
+    collective = (max - fVar1) * this->m_SwashplateCollective + fVar1 * fVar2;
   }
-  this->m_SwashplateCollective = param_3;
+  this->m_SwashplateCollective = collective;
   if (((uint)this->m_SwashplateCyclicForward & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
@@ -5785,11 +5789,11 @@ FlightDynamicsRotorSystem::SetSwashplateDT
                        ,0xe1d,ASSERT_TYPE_SANITY,"( !IS_NAN( m_SwashplateCollective ) )","%s");
   }
   fVar2 = -1.0;
-  fVar1 = I_fclamp(this->m_SwashplateCyclicForward,-1.0,fVar3);
+  fVar1 = I_fclamp(this->m_SwashplateCyclicForward,-1.0,max);
   this->m_SwashplateCyclicForward = fVar1;
-  fVar1 = I_fclamp(this->m_SwashplateCyclicLateral,fVar2,fVar3);
+  fVar1 = I_fclamp(this->m_SwashplateCyclicLateral,fVar2,max);
   this->m_SwashplateCyclicLateral = fVar1;
-  fVar1 = I_fclamp(this->m_SwashplateCollective,fVar2,fVar3);
+  fVar1 = I_fclamp(this->m_SwashplateCollective,fVar2,max);
   this->m_SwashplateCollective = fVar1;
   return;
 }
@@ -5800,12 +5804,13 @@ FlightDynamicsRotorSystem::SetSwashplateDT
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::GetRotorTorqueAxis(FlightDynamicsRotorSystem *this,vec3_t *param_1)
+FlightDynamicsRotorSystem::GetRotorTorqueAxis
+          (FlightDynamicsRotorSystem *this,vec3_t *rotorTorqueAxis)
 
 {
-  param_1->v[0] = (this->m_LiftTorqueVector).v[0];
-  param_1->v[1] = (this->m_LiftTorqueVector).v[1];
-  param_1->v[2] = (this->m_LiftTorqueVector).v[2];
+  rotorTorqueAxis->v[0] = (this->m_LiftTorqueVector).v[0];
+  rotorTorqueAxis->v[1] = (this->m_LiftTorqueVector).v[1];
+  rotorTorqueAxis->v[2] = (this->m_LiftTorqueVector).v[2];
   return;
 }
 
@@ -5815,10 +5820,10 @@ FlightDynamicsRotorSystem::GetRotorTorqueAxis(FlightDynamicsRotorSystem *this,ve
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::SetRotorAngularRPM(FlightDynamicsRotorSystem *this,float param_1)
+FlightDynamicsRotorSystem::SetRotorAngularRPM(FlightDynamicsRotorSystem *this,float rpm)
 
 {
-  this->m_RotorRPM = param_1;
+  this->m_RotorRPM = rpm;
   return;
 }
 
@@ -5828,10 +5833,11 @@ FlightDynamicsRotorSystem::SetRotorAngularRPM(FlightDynamicsRotorSystem *this,fl
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::SetRotorAngularPosition(FlightDynamicsRotorSystem *this,float param_1)
+FlightDynamicsRotorSystem::SetRotorAngularPosition
+          (FlightDynamicsRotorSystem *this,float angularPosition)
 
 {
-  this->m_RotorPosition = param_1;
+  this->m_RotorPosition = angularPosition;
   return;
 }
 
@@ -5863,12 +5869,12 @@ float __thiscall FlightDynamicsRotorSystem::GetRotorAngularPosition(FlightDynami
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-FlightDynamicsRotorSystem::GetRotorAxis(FlightDynamicsRotorSystem *this,vec3_t *param_1)
+FlightDynamicsRotorSystem::GetRotorAxis(FlightDynamicsRotorSystem *this,vec3_t *axis)
 
 {
-  param_1->v[0] = (this->m_RotorAxis).v[0];
-  param_1->v[1] = (this->m_RotorAxis).v[1];
-  param_1->v[2] = (this->m_RotorAxis).v[2];
+  axis->v[0] = (this->m_RotorAxis).v[0];
+  axis->v[1] = (this->m_RotorAxis).v[1];
+  axis->v[2] = (this->m_RotorAxis).v[2];
   return;
 }
 
@@ -5879,25 +5885,25 @@ FlightDynamicsRotorSystem::GetRotorAxis(FlightDynamicsRotorSystem *this,vec3_t *
 
 void __thiscall
 FlightDynamicsRotorSystem::UpdatePositionAndOrientation
-          (FlightDynamicsRotorSystem *this,vec3_t *param_1,vec4_t *param_2,float param_3)
+          (FlightDynamicsRotorSystem *this,vec3_t *position,vec4_t *rotation,float dT)
 
 {
   vec4_t local_18;
   
-  local_18._0_8_ = *(undefined8 *)param_2;
-  local_18._8_8_ = *(undefined8 *)(param_2->v + 2);
-  (this->m_Position).v[0] = param_1->v[0];
-  (this->m_Position).v[1] = param_1->v[1];
-  (this->m_Position).v[2] = param_1->v[2];
-  CalculateDeflectionFromOrientation(this,&local_18,param_3);
+  local_18._0_8_ = *(undefined8 *)rotation;
+  local_18._8_8_ = *(undefined8 *)(rotation->v + 2);
+  (this->m_Position).v[0] = position->v[0];
+  (this->m_Position).v[1] = position->v[1];
+  (this->m_Position).v[2] = position->v[2];
+  CalculateDeflectionFromOrientation(this,&local_18,dT);
   (this->m_PreviousRotationQuat).v[0] = (this->m_RotationQuat).v[0];
   (this->m_PreviousRotationQuat).v[1] = (this->m_RotationQuat).v[1];
   (this->m_PreviousRotationQuat).v[2] = (this->m_RotationQuat).v[2];
   (this->m_PreviousRotationQuat).v[3] = (this->m_RotationQuat).v[3];
-  (this->m_RotationQuat).v[0] = param_2->v[0];
-  (this->m_RotationQuat).v[1] = param_2->v[1];
-  (this->m_RotationQuat).v[2] = param_2->v[2];
-  (this->m_RotationQuat).v[3] = param_2->v[3];
+  (this->m_RotationQuat).v[0] = rotation->v[0];
+  (this->m_RotationQuat).v[1] = rotation->v[1];
+  (this->m_RotationQuat).v[2] = rotation->v[2];
+  (this->m_RotationQuat).v[3] = rotation->v[3];
   return;
 }
 
@@ -5911,7 +5917,7 @@ FlightDynamicsRotorSystem::UpdatePositionAndOrientation
 
 void __thiscall
 FlightDynamicsRotorSystem::CalculateDeflectionFromOrientation
-          (FlightDynamicsRotorSystem *this,vec4_t *param_1,float param_2)
+          (FlightDynamicsRotorSystem *this,vec4_t *newOrientationQuat,float dT)
 
 {
   vec3_t *pvVar1;
@@ -5940,7 +5946,7 @@ FlightDynamicsRotorSystem::CalculateDeflectionFromOrientation
   AnglesToQuat(&local_f0,&local_b0);
   QuatMultiply(&local_b0,&this->m_RotorAxisQuat,&local_100);
   QuatMultiply(&local_100,&this->m_RotationQuat,&local_a0);
-  QuatMultiply(&local_100,param_1,&local_c0);
+  QuatMultiply(&local_100,newOrientationQuat,&local_c0);
   iVar5 = 0;
   if (0 < this->m_BladeCount) {
     pfVar6 = this->m_RotorBlades[0].m_BladeRotationDirection.v + 2;
@@ -5970,8 +5976,8 @@ FlightDynamicsRotorSystem::CalculateDeflectionFromOrientation
                                         (local_e0.v[2] - local_d0.v[2]) * local_100.v[2])),
                           auVar7._0_16_);
       auVar4 = vminss_avx(auVar4,auVar8._0_16_);
-      fVar3 = (auVar4._0_4_ / this->m_BladeLength) * HFD_ROTOR_DEFLECTION_VELOCITY_FACTOR * param_2
-              + pfVar6[3];
+      fVar3 = (auVar4._0_4_ / this->m_BladeLength) * HFD_ROTOR_DEFLECTION_VELOCITY_FACTOR * dT +
+              pfVar6[3];
       pfVar6[3] = fVar3;
       if (((uint)fVar3 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -6072,6 +6078,7 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
 
 {
   float fVar1;
+  float maxDeflection;
   float fVar2;
   float fVar3;
   float fVar4;
@@ -6080,18 +6087,18 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  bool bVar11;
-  int iVar12;
-  FlightDynamicsManager *pFVar13;
-  float *pfVar14;
-  HelicopterRotorBlade *pHVar15;
+  bool bVar10;
+  int iVar11;
+  FlightDynamicsManager *pFVar12;
+  float *pfVar13;
+  HelicopterRotorBlade *pHVar14;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
+  int iVar17;
   int iVar18;
-  int iVar19;
-  uint uVar20;
-  ulonglong uVar21;
+  uint uVar19;
+  ulonglong uVar20;
+  float fVar21;
   float fVar22;
   float fVar23;
   float fVar24;
@@ -6103,10 +6110,10 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
   float fVar30;
   float fVar31;
   float fVar32;
-  float fVar33;
+  undefined1 auVar33 [16];
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
-  undefined1 auVar36 [16];
+  float fVar36;
   float fVar37;
   float fVar38;
   float fVar39;
@@ -6114,29 +6121,28 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
   float fVar41;
   float fVar42;
   float fVar43;
-  float fVar44;
-  undefined1 auVar45 [64];
+  undefined1 auVar44 [64];
+  float fVar45;
   float fVar46;
-  float fVar47;
-  undefined1 auVar48 [16];
+  undefined1 auVar47 [16];
+  float fVar48;
   float fVar49;
   float fVar50;
   float fVar51;
   float fVar52;
-  float fVar53;
-  undefined1 auVar54 [64];
-  float fVar55;
-  uint uVar56;
-  float fVar57;
+  undefined1 auVar53 [64];
+  float fVar54;
+  uint uVar55;
+  float fVar56;
+  undefined4 uVar57;
   undefined4 uVar58;
   undefined4 uVar59;
-  undefined4 uVar60;
-  undefined1 auVar61 [16];
-  undefined1 auVar62 [64];
-  float fVar63;
-  undefined1 auVar64 [64];
-  float fVar65;
-  uint uVar66;
+  undefined1 auVar60 [16];
+  undefined1 auVar61 [64];
+  float fVar62;
+  undefined1 auVar63 [64];
+  float fVar64;
+  uint uVar65;
   undefined1 auStackY_3e8 [32];
   float local_358;
   vec3_t local_300;
@@ -6183,34 +6189,34 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_3e8;
-  fVar25 = 0.001;
+  fVar24 = 0.001;
   if ((param_1 < 0.001) || (0.04 < param_1)) {
     return;
   }
-  fVar32 = this->m_BladeLength * 0.025399987;
-  fVar31 = this->m_BladeWidth;
-  fVar33 = this->m_RotorRPM * 0.10471976;
-  fVar30 = param_1;
-  fVar37 = fVar32;
+  fVar31 = this->m_BladeLength * 0.025399987;
+  fVar30 = this->m_BladeWidth;
+  fVar32 = this->m_RotorRPM * 0.10471976;
+  fVar29 = param_1;
+  fVar36 = fVar31;
   Sys_ProfBeginNamedEvent(0xffff0000,"FlightDynamicsRotorSystem::UpdateRotor");
-  pFVar13 = BG_GetFlightDynamicsManager();
-  auVar62 = ZEXT1264(ZEXT812(0));
+  pFVar12 = BG_GetFlightDynamicsManager();
+  auVar61 = ZEXT1264(ZEXT812(0));
   local_1e0.v[0] = 0.0;
   local_1e0.v[2] = 0.0;
-  fVar42 = 6.0;
-  local_1e0.v[1] = this->m_RotorPosition * 6.0 - fVar30 * this->m_RotorRPM;
+  fVar41 = 6.0;
+  local_1e0.v[1] = this->m_RotorPosition * 6.0 - fVar29 * this->m_RotorRPM;
   AnglesToQuat(&local_1e0,&local_178);
   QuatMultiply(&local_178,&this->m_RotorAxisQuat,&local_198);
   QuatMultiply(&local_198,&this->m_RotationQuat,&local_108);
-  local_1e0.v[1] = fVar42 * this->m_RotorPosition;
+  local_1e0.v[1] = fVar41 * this->m_RotorPosition;
   AnglesToQuat(&local_1e0,&local_178);
   QuatMultiply(&local_178,&this->m_RotorAxisQuat,&local_198);
   local_178._0_8_ = local_198._0_8_;
   local_178._8_8_ = local_198._8_8_;
   QuatMultiply(&local_178,&this->m_RotationQuat,&local_198);
   QuatMultiply(&local_178,&this->m_PreviousRotationQuat,&local_2a0);
-  QuatTransform(&this->m_RotationQuat,&pFVar13->m_ForwardAxis,&local_270);
-  QuatTransform(&this->m_RotorAxisQuat,&pFVar13->m_UpAxis,&local_118);
+  QuatTransform(&this->m_RotationQuat,&pFVar12->m_ForwardAxis,&local_270);
+  QuatTransform(&this->m_RotorAxisQuat,&pFVar12->m_UpAxis,&local_118);
   QuatTransform(&this->m_RotationQuat,&local_118,&this->m_RotorAxis);
   Vec3Cross(&this->m_RotorAxis,&local_270,&local_220);
   if (DEBUG_DRAW_LINES != false) {
@@ -6219,41 +6225,41 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
     local_1f0.v[2] = (this->m_RotorAxis).v[2] * 100.0 + (this->m_Position).v[2];
     FD_DebugLine(&this->m_Position,&local_1f0,&colorGreen,0,DEBUG_LINE_TIME);
   }
-  fVar42 = (this->m_AirspeedVector).v[1];
-  fVar46 = (this->m_AirspeedVector).v[2];
-  uVar21 = 0;
-  iVar19 = 0;
+  fVar41 = (this->m_AirspeedVector).v[1];
+  fVar45 = (this->m_AirspeedVector).v[2];
+  uVar20 = 0;
+  iVar18 = 0;
   if (1.517824e+08 <
-      (this->m_AirspeedVector).v[0] * (this->m_AirspeedVector).v[0] + fVar42 * fVar42 +
-      fVar46 * fVar46) {
+      (this->m_AirspeedVector).v[0] * (this->m_AirspeedVector).v[0] + fVar41 * fVar41 +
+      fVar45 * fVar45) {
     *(undefined8 *)&this->m_AirspeedVector = 0;
     (this->m_AirspeedVector).v[2] = 0.0;
-    fVar42 = (this->m_AirspeedVector).v[1];
-    fVar46 = 0.0;
+    fVar41 = (this->m_AirspeedVector).v[1];
+    fVar45 = 0.0;
   }
   fVar1 = (this->m_AirspeedVector).v[0];
-  fVar3 = fVar42 * fVar42 + fVar1 * fVar1 + fVar46 * fVar46;
-  fVar38 = SQRT(fVar3);
-  auVar54 = ZEXT464(0x80000000);
-  auVar48 = vcmpss_avx(ZEXT416((uint)fVar38),auVar54._0_16_,2);
-  auVar64 = ZEXT464(0x3f800000);
-  auVar48 = vblendvps_avx(ZEXT416((uint)fVar38),auVar64._0_16_,auVar48);
-  fVar22 = 1.0 / auVar48._0_4_;
-  fVar1 = fVar22 * fVar1;
-  fVar42 = fVar42 * fVar22;
-  fVar46 = fVar46 * fVar22;
-  fVar38 = fVar38 * 0.025400002;
-  fVar3 = fVar3 * 0.0006451601;
-  if (fVar38 < fVar25) {
+  fVar2 = fVar41 * fVar41 + fVar1 * fVar1 + fVar45 * fVar45;
+  fVar37 = SQRT(fVar2);
+  auVar53 = ZEXT464(0x80000000);
+  auVar47 = vcmpss_avx(ZEXT416((uint)fVar37),auVar53._0_16_,2);
+  auVar63 = ZEXT464(0x3f800000);
+  auVar47 = vblendvps_avx(ZEXT416((uint)fVar37),auVar63._0_16_,auVar47);
+  fVar21 = 1.0 / auVar47._0_4_;
+  fVar1 = fVar21 * fVar1;
+  fVar41 = fVar41 * fVar21;
+  fVar45 = fVar45 * fVar21;
+  fVar37 = fVar37 * 0.025400002;
+  fVar2 = fVar2 * 0.0006451601;
+  if (fVar37 < fVar24) {
     fVar1 = (this->m_RotorAxis).v[0];
-    fVar42 = (this->m_RotorAxis).v[1];
-    fVar46 = (this->m_RotorAxis).v[2];
+    fVar41 = (this->m_RotorAxis).v[1];
+    fVar45 = (this->m_RotorAxis).v[2];
   }
-  fVar22 = fVar38 * HFD_BLADE_AIRSPEED_SCALE;
-  fVar4 = fVar22 * fVar22;
-  I_fclamp(fVar38 * 0.1,0.0,1.0);
-  fVar33 = fVar33 * fVar37 * HFD_BLADE_AIRSPEED_SCALE;
-  local_250.v[0] = (float)auVar62._0_4_;
+  fVar21 = fVar37 * HFD_BLADE_AIRSPEED_SCALE;
+  fVar3 = fVar21 * fVar21;
+  I_fclamp(fVar37 * 0.1,0.0,1.0);
+  fVar32 = fVar32 * fVar36 * HFD_BLADE_AIRSPEED_SCALE;
+  local_250.v[0] = (float)auVar61._0_4_;
   local_250.v[1] = local_250.v[0];
   local_250.v[2] = local_250.v[0];
   local_230.v[0] = local_250.v[0];
@@ -6262,45 +6268,45 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
   local_200.v[0] = local_250.v[0];
   local_200.v[1] = local_250.v[0];
   local_200.v[2] = local_250.v[0];
-  if (fVar30 <= 1e-06) {
+  if (fVar29 <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics.inl",0x2b5,
                        ASSERT_TYPE_ASSERT,"(deltaTime > 1.0E-6)","%s");
   }
-  auVar45 = ZEXT1664(CONCAT124(auVar64._4_12_,auVar64._0_4_ / fVar30));
-  uVar56 = 0x80000000;
+  auVar44 = ZEXT1664(CONCAT124(auVar63._4_12_,auVar63._0_4_ / fVar29));
+  uVar55 = 0x80000000;
+  uVar57 = 0;
   uVar58 = 0;
   uVar59 = 0;
-  uVar60 = 0;
   local_1b0.v[0] = -local_2a0.v[0];
   local_1b0.v[1] = -local_2a0.v[1];
   local_1b0.v[2] = -local_2a0.v[2];
   local_1b0.v[3] = local_2a0.v[3];
   QuatMultiply(&local_1b0,&local_198,&local_138);
-  fVar37 = auVar45._0_4_ * 0.5;
-  auVar36._0_4_ = (uint)local_138.v[0] ^ uVar56;
-  auVar36._4_4_ = uVar58;
-  auVar36._8_4_ = uVar59;
-  auVar36._12_4_ = uVar60;
-  auVar61 = auVar62._0_16_;
-  auVar48 = vcmpss_avx(auVar61,ZEXT416((uint)local_138.v[3]),2);
-  auVar48 = vblendvps_avx(auVar36,ZEXT416((uint)local_138.v[0]),auVar48);
-  local_210.v[0] = auVar48._0_4_ * fVar37;
-  auVar34._0_4_ = (uint)local_138.v[1] ^ uVar56;
-  auVar34._4_4_ = uVar58;
-  auVar34._8_4_ = uVar59;
-  auVar34._12_4_ = uVar60;
-  auVar48 = vcmpss_avx(auVar61,ZEXT416((uint)local_138.v[3]),2);
-  auVar48 = vblendvps_avx(auVar34,ZEXT416((uint)local_138.v[1]),auVar48);
-  local_210.v[1] = auVar48._0_4_ * fVar37;
-  auVar35._0_4_ = (uint)local_138.v[2] ^ uVar56;
-  auVar35._4_4_ = uVar58;
-  auVar35._8_4_ = uVar59;
-  auVar35._12_4_ = uVar60;
-  auVar48 = vcmpss_avx(auVar61,ZEXT416((uint)local_138.v[3]),2);
-  auVar48 = vblendvps_avx(auVar35,ZEXT416((uint)local_138.v[2]),auVar48);
-  local_210.v[2] = auVar48._0_4_ * fVar37;
-  local_358 = auVar62._0_4_;
+  fVar36 = auVar44._0_4_ * 0.5;
+  auVar35._0_4_ = (uint)local_138.v[0] ^ uVar55;
+  auVar35._4_4_ = uVar57;
+  auVar35._8_4_ = uVar58;
+  auVar35._12_4_ = uVar59;
+  auVar60 = auVar61._0_16_;
+  auVar47 = vcmpss_avx(auVar60,ZEXT416((uint)local_138.v[3]),2);
+  auVar47 = vblendvps_avx(auVar35,ZEXT416((uint)local_138.v[0]),auVar47);
+  local_210.v[0] = auVar47._0_4_ * fVar36;
+  auVar33._0_4_ = (uint)local_138.v[1] ^ uVar55;
+  auVar33._4_4_ = uVar57;
+  auVar33._8_4_ = uVar58;
+  auVar33._12_4_ = uVar59;
+  auVar47 = vcmpss_avx(auVar60,ZEXT416((uint)local_138.v[3]),2);
+  auVar47 = vblendvps_avx(auVar33,ZEXT416((uint)local_138.v[1]),auVar47);
+  local_210.v[1] = auVar47._0_4_ * fVar36;
+  auVar34._0_4_ = (uint)local_138.v[2] ^ uVar55;
+  auVar34._4_4_ = uVar57;
+  auVar34._8_4_ = uVar58;
+  auVar34._12_4_ = uVar59;
+  auVar47 = vcmpss_avx(auVar60,ZEXT416((uint)local_138.v[3]),2);
+  auVar47 = vblendvps_avx(auVar34,ZEXT416((uint)local_138.v[2]),auVar47);
+  local_210.v[2] = auVar47._0_4_ * fVar36;
+  local_358 = auVar61._0_4_;
   if (((((uint)local_210.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_210.v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)local_210.v[2] & 0x7f800000) == 0x7f800000)) {
@@ -6312,192 +6318,192 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
     _local_260 = CONCAT44(local_210.v[1],local_210.v[0]);
     local_258 = local_210.v[2];
   }
-  iVar12 = this->m_BladeCount;
-  uVar17 = (ulonglong)iVar12;
-  uVar16 = uVar21;
-  if (3 < (longlong)uVar17) {
-    iVar18 = 2;
-    pfVar14 = &this->m_RotorBlades[1].m_BladeDeflection;
-    iVar19 = (int)(uVar17 - 4 >> 2) * 4 + 4;
+  iVar11 = this->m_BladeCount;
+  uVar16 = (ulonglong)iVar11;
+  uVar15 = uVar20;
+  if (3 < (longlong)uVar16) {
+    iVar17 = 2;
+    pfVar13 = &this->m_RotorBlades[1].m_BladeDeflection;
+    iVar18 = (int)(uVar16 - 4 >> 2) * 4 + 4;
     do {
-      afStack_f8[uVar16] =
-           this->m_RotorBlades[(iVar18 + -1) % iVar12].m_BladeDeflection - pfVar14[-0xb];
-      afStack_f8[uVar16 + 1] = this->m_RotorBlades[iVar18 % iVar12].m_BladeDeflection - *pfVar14;
-      afStack_f8[uVar16 + 2] =
-           this->m_RotorBlades[(iVar18 + 1) % iVar12].m_BladeDeflection - pfVar14[0xb];
-      afStack_f8[uVar16 + 3] =
-           this->m_RotorBlades[(iVar18 + 2) % iVar12].m_BladeDeflection - pfVar14[0x16];
-      iVar18 = iVar18 + 4;
-      uVar16 = uVar16 + 4;
-      pfVar14 = pfVar14 + 0x2c;
-    } while ((longlong)uVar16 < (longlong)(uVar17 - 3));
+      afStack_f8[uVar15] =
+           this->m_RotorBlades[(iVar17 + -1) % iVar11].m_BladeDeflection - pfVar13[-0xb];
+      afStack_f8[uVar15 + 1] = this->m_RotorBlades[iVar17 % iVar11].m_BladeDeflection - *pfVar13;
+      afStack_f8[uVar15 + 2] =
+           this->m_RotorBlades[(iVar17 + 1) % iVar11].m_BladeDeflection - pfVar13[0xb];
+      afStack_f8[uVar15 + 3] =
+           this->m_RotorBlades[(iVar17 + 2) % iVar11].m_BladeDeflection - pfVar13[0x16];
+      iVar17 = iVar17 + 4;
+      uVar15 = uVar15 + 4;
+      pfVar13 = pfVar13 + 0x2c;
+    } while ((longlong)uVar15 < (longlong)(uVar16 - 3));
   }
-  if ((longlong)uVar16 < (longlong)uVar17) {
-    pfVar14 = &this->m_RotorBlades[uVar16].m_BladeDeflection;
+  if ((longlong)uVar15 < (longlong)uVar16) {
+    pfVar13 = &this->m_RotorBlades[uVar15].m_BladeDeflection;
     do {
-      iVar19 = iVar19 + 1;
-      afStack_f8[uVar16] = this->m_RotorBlades[iVar19 % iVar12].m_BladeDeflection - *pfVar14;
-      uVar16 = uVar16 + 1;
-      pfVar14 = pfVar14 + 0xb;
-    } while ((longlong)uVar16 < (longlong)uVar17);
+      iVar18 = iVar18 + 1;
+      afStack_f8[uVar15] = this->m_RotorBlades[iVar18 % iVar11].m_BladeDeflection - *pfVar13;
+      uVar15 = uVar15 + 1;
+      pfVar13 = pfVar13 + 0xb;
+    } while ((longlong)uVar15 < (longlong)uVar16);
   }
-  if (0 < iVar12) {
-    pHVar15 = this->m_RotorBlades;
+  if (0 < iVar11) {
+    pHVar14 = this->m_RotorBlades;
     do {
-      uVar66 = 0x7fffffff;
-      iVar19 = (int)uVar21;
-      uVar20 = iVar19 + 1;
-      local_290.v[0] = (pHVar15->m_BladeDirection).v[0];
-      local_290.v[1] = (pHVar15->m_BladeDirection).v[1];
-      local_290.v[2] = (pHVar15->m_BladeDirection).v[2];
+      uVar65 = 0x7fffffff;
+      iVar18 = (int)uVar20;
+      uVar19 = iVar18 + 1;
+      local_290.v[0] = (pHVar14->m_BladeDirection).v[0];
+      local_290.v[1] = (pHVar14->m_BladeDirection).v[1];
+      local_290.v[2] = (pHVar14->m_BladeDirection).v[2];
       QuatTransform(&local_198,&local_290,&local_188);
-      fVar37 = this->m_BladeMaxDeflection;
-      auVar48._0_4_ = (float)((uint)fVar37 ^ uVar56);
-      auVar48._4_4_ = uVar58;
-      auVar48._8_4_ = uVar59;
-      auVar48._12_4_ = uVar60;
-      if (fVar37 < auVar48._0_4_) {
+      fVar36 = this->m_BladeMaxDeflection;
+      auVar47._0_4_ = (float)((uint)fVar36 ^ uVar55);
+      auVar47._4_4_ = uVar57;
+      auVar47._8_4_ = uVar58;
+      auVar47._12_4_ = uVar59;
+      if (fVar36 < auVar47._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x2c9,
                            ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%g, %g");
       }
-      auVar48 = vmaxss_avx(ZEXT416((uint)pHVar15->m_BladeDeflection),auVar48);
-      auVar48 = vminss_avx(ZEXT416((uint)fVar37),auVar48);
-      fVar43 = auVar48._0_4_;
-      pHVar15->m_BladeDeflection = fVar43;
-      fVar44 = (float)((uint)(fVar43 * HFD_BLADE_CORIOLIS_EFFECT) & uVar66) + auVar64._0_4_;
-      fVar57 = fVar33 * fVar33 * this->m_BladeWeight * HFD_ROTOR_CENTRIFUGAL_FORCE;
-      fVar52 = fVar57 * local_188.v[0];
-      fVar55 = fVar57 * local_188.v[1];
-      fVar57 = fVar57 * local_188.v[2];
-      auVar36 = ZEXT416((uint)SQRT(local_290.v[0] * local_290.v[0] + local_290.v[1] * local_290.v[1]
-                                   + fVar43 * fVar43));
-      auVar48 = vcmpss_avx(auVar36,auVar54._0_16_,2);
-      auVar48 = vblendvps_avx(auVar36,auVar64._0_16_,auVar48);
-      fVar37 = auVar64._0_4_ / auVar48._0_4_;
-      local_290.v[0] = local_290.v[0] * fVar37;
-      local_290.v[1] = local_290.v[1] * fVar37;
-      local_290.v[2] = fVar37 * fVar43;
-      fVar28 = fVar52;
-      fVar40 = fVar55;
+      auVar47 = vmaxss_avx(ZEXT416((uint)pHVar14->m_BladeDeflection),auVar47);
+      auVar47 = vminss_avx(ZEXT416((uint)fVar36),auVar47);
+      fVar42 = auVar47._0_4_;
+      pHVar14->m_BladeDeflection = fVar42;
+      fVar43 = (float)((uint)(fVar42 * HFD_BLADE_CORIOLIS_EFFECT) & uVar65) + auVar63._0_4_;
+      fVar56 = fVar32 * fVar32 * this->m_BladeWeight * HFD_ROTOR_CENTRIFUGAL_FORCE;
+      fVar51 = fVar56 * local_188.v[0];
+      fVar54 = fVar56 * local_188.v[1];
+      fVar56 = fVar56 * local_188.v[2];
+      auVar35 = ZEXT416((uint)SQRT(local_290.v[0] * local_290.v[0] + local_290.v[1] * local_290.v[1]
+                                   + fVar42 * fVar42));
+      auVar47 = vcmpss_avx(auVar35,auVar53._0_16_,2);
+      auVar47 = vblendvps_avx(auVar35,auVar63._0_16_,auVar47);
+      fVar36 = auVar63._0_4_ / auVar47._0_4_;
+      local_290.v[0] = local_290.v[0] * fVar36;
+      local_290.v[1] = local_290.v[1] * fVar36;
+      local_290.v[2] = fVar36 * fVar42;
+      fVar27 = fVar51;
+      fVar39 = fVar54;
       QuatTransform(&local_198,&local_290,&local_300);
-      fVar37 = local_300.v[2] * fStack_25c - local_300.v[1] * (float)local_258;
-      fVar43 = local_300.v[0] * (float)local_258 - local_300.v[2] * local_260;
-      fVar27 = local_300.v[1] * local_260 - local_300.v[0] * fStack_25c;
-      fVar39 = SQRT(fVar43 * fVar43 + fVar37 * fVar37 + fVar27 * fVar27);
-      auVar48 = vcmpss_avx(ZEXT416((uint)fVar39),ZEXT416(0x80000000),2);
-      auVar48 = vblendvps_avx(ZEXT416((uint)fVar39),auVar64._0_16_,auVar48);
-      fVar23 = auVar64._0_4_ / auVar48._0_4_;
-      fVar37 = fVar23 * fVar37;
-      fVar43 = fVar23 * fVar43;
-      fVar23 = fVar23 * fVar27;
-      fVar30 = fVar39 * fVar30 * 0.025400002;
-      if (fVar30 < fVar25) {
-        fVar37 = (this->m_RotorAxis).v[0];
-        fVar43 = (this->m_RotorAxis).v[1];
-        fVar23 = (this->m_RotorAxis).v[2];
+      fVar36 = local_300.v[2] * fStack_25c - local_300.v[1] * (float)local_258;
+      fVar42 = local_300.v[0] * (float)local_258 - local_300.v[2] * local_260;
+      fVar26 = local_300.v[1] * local_260 - local_300.v[0] * fStack_25c;
+      fVar38 = SQRT(fVar42 * fVar42 + fVar36 * fVar36 + fVar26 * fVar26);
+      auVar47 = vcmpss_avx(ZEXT416((uint)fVar38),ZEXT416(0x80000000),2);
+      auVar47 = vblendvps_avx(ZEXT416((uint)fVar38),auVar63._0_16_,auVar47);
+      fVar22 = auVar63._0_4_ / auVar47._0_4_;
+      fVar36 = fVar22 * fVar36;
+      fVar42 = fVar22 * fVar42;
+      fVar22 = fVar22 * fVar26;
+      fVar29 = fVar38 * fVar29 * 0.025400002;
+      if (fVar29 < fVar24) {
+        fVar36 = (this->m_RotorAxis).v[0];
+        fVar42 = (this->m_RotorAxis).v[1];
+        fVar22 = (this->m_RotorAxis).v[2];
       }
-      fVar26 = fVar30 * HFD_BLADE_AIRSPEED_SCALE * HFD_BLADE_EXTERNAL_ROTATION_FACTOR;
-      fVar39 = fVar43 * fVar26;
-      fVar49 = fVar26 * fVar23;
-      fVar47 = fVar37 * fVar26 * fVar30;
-      fVar50 = fVar39 * fVar30;
-      fVar30 = fVar49 * fVar30;
-      fVar5 = (local_300.v[2] * fVar40 - local_300.v[1] * fVar57) * HFD_ROTOR_CENTRIFUGAL_TORQUE;
-      fVar6 = (local_300.v[0] * fVar57 - local_300.v[2] * fVar28) * HFD_ROTOR_CENTRIFUGAL_TORQUE;
-      fVar7 = (local_300.v[1] * fVar28 - local_300.v[0] * fVar40) * HFD_ROTOR_CENTRIFUGAL_TORQUE;
-      fVar25 = fVar37;
-      QuatTransform(&local_198,&this->m_RotorBlades[iVar19].m_BladeRotationDirection,&local_2f0);
-      fVar53 = local_2f0.v[1] * local_300.v[2] - local_2f0.v[2] * local_300.v[1];
-      fVar65 = local_2f0.v[2] * local_300.v[0] - local_2f0.v[0] * local_300.v[2];
-      fVar51 = local_2f0.v[0] * local_300.v[1] - local_2f0.v[1] * local_300.v[0];
-      fVar40 = fVar25 * local_2f0.v[0] + local_2f0.v[1] * fVar43 + local_2f0.v[2] * fVar23;
-      fVar27 = fVar40 * local_2f0.v[0];
-      fVar28 = local_2f0.v[1] * fVar40;
-      fVar40 = local_2f0.v[2] * fVar40;
+      fVar25 = fVar29 * HFD_BLADE_AIRSPEED_SCALE * HFD_BLADE_EXTERNAL_ROTATION_FACTOR;
+      fVar38 = fVar42 * fVar25;
+      fVar48 = fVar25 * fVar22;
+      fVar46 = fVar36 * fVar25 * fVar29;
+      fVar49 = fVar38 * fVar29;
+      fVar29 = fVar48 * fVar29;
+      fVar4 = (local_300.v[2] * fVar39 - local_300.v[1] * fVar56) * HFD_ROTOR_CENTRIFUGAL_TORQUE;
+      fVar5 = (local_300.v[0] * fVar56 - local_300.v[2] * fVar27) * HFD_ROTOR_CENTRIFUGAL_TORQUE;
+      fVar6 = (local_300.v[1] * fVar27 - local_300.v[0] * fVar39) * HFD_ROTOR_CENTRIFUGAL_TORQUE;
+      fVar24 = fVar36;
+      QuatTransform(&local_198,&this->m_RotorBlades[iVar18].m_BladeRotationDirection,&local_2f0);
+      fVar52 = local_2f0.v[1] * local_300.v[2] - local_2f0.v[2] * local_300.v[1];
+      fVar64 = local_2f0.v[2] * local_300.v[0] - local_2f0.v[0] * local_300.v[2];
+      fVar50 = local_2f0.v[0] * local_300.v[1] - local_2f0.v[1] * local_300.v[0];
+      fVar39 = fVar24 * local_2f0.v[0] + local_2f0.v[1] * fVar42 + local_2f0.v[2] * fVar22;
+      fVar26 = fVar39 * local_2f0.v[0];
+      fVar27 = local_2f0.v[1] * fVar39;
+      fVar39 = local_2f0.v[2] * fVar39;
       QuatTransform(&local_108,&local_290,&local_1d0);
-      fVar25 = local_300.v[0] - local_1d0.v[0];
-      fVar63 = local_300.v[1] - local_1d0.v[1];
-      fVar29 = local_300.v[2] - local_1d0.v[2];
-      auVar36 = ZEXT416((uint)SQRT(fVar63 * fVar63 + fVar25 * fVar25 + fVar29 * fVar29));
-      auVar48 = vcmpss_avx(auVar36,ZEXT416(0x80000000),2);
-      auVar48 = vblendvps_avx(auVar36,SUB6416(ZEXT464(0x3f800000),0),auVar48);
-      fVar24 = 1.0 / auVar48._0_4_;
-      local_1d0.v[0] = fVar24 * fVar25;
-      local_1d0.v[1] = fVar24 * fVar63;
-      local_1d0.v[2] = fVar24 * fVar29;
-      fVar25 = local_1d0.v[0] * local_2f0.v[0] + local_1d0.v[1] * local_2f0.v[1] +
+      fVar24 = local_300.v[0] - local_1d0.v[0];
+      fVar62 = local_300.v[1] - local_1d0.v[1];
+      fVar28 = local_300.v[2] - local_1d0.v[2];
+      auVar35 = ZEXT416((uint)SQRT(fVar62 * fVar62 + fVar24 * fVar24 + fVar28 * fVar28));
+      auVar47 = vcmpss_avx(auVar35,ZEXT416(0x80000000),2);
+      auVar47 = vblendvps_avx(auVar35,SUB6416(ZEXT464(0x3f800000),0),auVar47);
+      fVar23 = 1.0 / auVar47._0_4_;
+      local_1d0.v[0] = fVar23 * fVar24;
+      local_1d0.v[1] = fVar23 * fVar62;
+      local_1d0.v[2] = fVar23 * fVar28;
+      fVar24 = local_1d0.v[0] * local_2f0.v[0] + local_1d0.v[1] * local_2f0.v[1] +
                local_1d0.v[2] * local_2f0.v[2];
-      fVar27 = fVar25 * local_2f0.v[0] + fVar27;
-      fVar28 = fVar25 * local_2f0.v[1] + fVar28;
-      fVar40 = fVar25 * local_2f0.v[2] + fVar40;
-      auVar36 = ZEXT416((uint)SQRT(fVar28 * fVar28 + fVar27 * fVar27 + fVar40 * fVar40));
-      auVar48 = vcmpss_avx(auVar36,ZEXT416(0x80000000),2);
-      auVar48 = vblendvps_avx(auVar36,SUB6416(ZEXT464(0x3f800000),0),auVar48);
-      fVar25 = 1.0 / auVar48._0_4_;
-      local_2f0.v[0] = fVar25 * fVar27;
-      local_2f0.v[1] = fVar25 * fVar28;
-      local_2f0.v[2] = fVar25 * fVar40;
-      fVar27 = fVar44 * fVar33;
-      fVar25 = fVar27 * local_2f0.v[0] + fVar1 * fVar22 + fVar37 * fVar26;
-      fVar39 = fVar27 * local_2f0.v[1] + fVar42 * fVar22 + fVar39;
-      fVar49 = fVar27 * local_2f0.v[2] + fVar46 * fVar22 + fVar49;
-      fVar63 = 0.5;
-      auVar62 = ZEXT1664(ZEXT816(0));
-      auVar48 = vmaxss_avx(ZEXT416((uint)(0.5 - (local_300.v[0] * fVar1 + local_300.v[1] * fVar42 +
-                                                local_300.v[2] * fVar46) * 0.5)),ZEXT816(0));
-      auVar64 = ZEXT464(0x3f800000);
-      auVar48 = vminss_avx(auVar48,auVar64._0_16_);
-      fVar27 = fVar1;
-      fVar28 = fVar46;
-      fVar40 = fVar42;
-      fVar26 = I_pow(auVar48._0_4_,HFD_BLADE_DISYMMETRY_LIFT_EXPO);
-      fVar26 = fmodf(fVar26 + HFD_BLADE_DISYMMETRY_LIFT_ANGLE_OFFSET,auVar64._0_4_);
-      auVar48 = vmaxss_avx(ZEXT416((uint)(fVar63 - (fVar27 * local_2f0.v[0] +
-                                                    fVar40 * local_2f0.v[1] +
-                                                   fVar28 * local_2f0.v[2]) * fVar63)),
-                           auVar62._0_16_);
-      auVar48 = vminss_avx(auVar48,auVar64._0_16_);
-      fVar27 = I_pow(auVar48._0_4_,HFD_BLADE_DISYMMETRY_LIFT_EXPO);
-      fVar28 = fmodf(fVar27 + HFD_BLADE_DISYMMETRY_LIFT_ANGLE_OFFSET,auVar64._0_4_);
-      fVar27 = fVar39 * fVar39 + fVar25 * fVar25 + fVar49 * fVar49;
-      fVar40 = SQRT(fVar27);
-      auVar54 = ZEXT464(0x80000000);
-      auVar48 = vcmpss_avx(ZEXT416((uint)fVar40),auVar54._0_16_,2);
-      auVar48 = vblendvps_avx(ZEXT416((uint)fVar40),auVar64._0_16_,auVar48);
-      fVar63 = auVar64._0_4_;
-      local_2a8 = fVar63 / auVar48._0_4_;
-      local_2b0 = local_2a8 * fVar25;
-      local_2ac = local_2a8 * fVar39;
-      local_2a8 = local_2a8 * fVar49;
-      if ((400.0 < fVar40) || (fVar40 < 0.001)) {
-        local_2f0.v[2] = (float)auVar62._0_4_;
-        fVar47 = 0.0;
-        fVar50 = 0.0;
-        fVar30 = 0.0;
+      fVar26 = fVar24 * local_2f0.v[0] + fVar26;
+      fVar27 = fVar24 * local_2f0.v[1] + fVar27;
+      fVar39 = fVar24 * local_2f0.v[2] + fVar39;
+      auVar35 = ZEXT416((uint)SQRT(fVar27 * fVar27 + fVar26 * fVar26 + fVar39 * fVar39));
+      auVar47 = vcmpss_avx(auVar35,ZEXT416(0x80000000),2);
+      auVar47 = vblendvps_avx(auVar35,SUB6416(ZEXT464(0x3f800000),0),auVar47);
+      fVar24 = 1.0 / auVar47._0_4_;
+      local_2f0.v[0] = fVar24 * fVar26;
+      local_2f0.v[1] = fVar24 * fVar27;
+      local_2f0.v[2] = fVar24 * fVar39;
+      fVar26 = fVar43 * fVar32;
+      fVar24 = fVar26 * local_2f0.v[0] + fVar1 * fVar21 + fVar36 * fVar25;
+      fVar38 = fVar26 * local_2f0.v[1] + fVar41 * fVar21 + fVar38;
+      fVar48 = fVar26 * local_2f0.v[2] + fVar45 * fVar21 + fVar48;
+      fVar62 = 0.5;
+      auVar61 = ZEXT1664(ZEXT816(0));
+      auVar47 = vmaxss_avx(ZEXT416((uint)(0.5 - (local_300.v[0] * fVar1 + local_300.v[1] * fVar41 +
+                                                local_300.v[2] * fVar45) * 0.5)),ZEXT816(0));
+      auVar63 = ZEXT464(0x3f800000);
+      auVar47 = vminss_avx(auVar47,auVar63._0_16_);
+      fVar26 = fVar1;
+      fVar27 = fVar45;
+      fVar39 = fVar41;
+      fVar25 = I_pow(auVar47._0_4_,HFD_BLADE_DISYMMETRY_LIFT_EXPO);
+      fVar25 = fmodf(fVar25 + HFD_BLADE_DISYMMETRY_LIFT_ANGLE_OFFSET,auVar63._0_4_);
+      auVar47 = vmaxss_avx(ZEXT416((uint)(fVar62 - (fVar26 * local_2f0.v[0] +
+                                                    fVar39 * local_2f0.v[1] +
+                                                   fVar27 * local_2f0.v[2]) * fVar62)),
+                           auVar61._0_16_);
+      auVar47 = vminss_avx(auVar47,auVar63._0_16_);
+      fVar26 = I_pow(auVar47._0_4_,HFD_BLADE_DISYMMETRY_LIFT_EXPO);
+      fVar27 = fmodf(fVar26 + HFD_BLADE_DISYMMETRY_LIFT_ANGLE_OFFSET,auVar63._0_4_);
+      fVar26 = fVar38 * fVar38 + fVar24 * fVar24 + fVar48 * fVar48;
+      fVar39 = SQRT(fVar26);
+      auVar53 = ZEXT464(0x80000000);
+      auVar47 = vcmpss_avx(ZEXT416((uint)fVar39),auVar53._0_16_,2);
+      auVar47 = vblendvps_avx(ZEXT416((uint)fVar39),auVar63._0_16_,auVar47);
+      fVar62 = auVar63._0_4_;
+      local_2a8 = fVar62 / auVar47._0_4_;
+      local_2b0 = local_2a8 * fVar24;
+      local_2ac = local_2a8 * fVar38;
+      local_2a8 = local_2a8 * fVar48;
+      if ((400.0 < fVar39) || (fVar39 < 0.001)) {
+        local_2f0.v[2] = (float)auVar61._0_4_;
+        fVar46 = 0.0;
+        fVar49 = 0.0;
+        fVar29 = 0.0;
         local_2f0.v[0] = local_2f0.v[2];
         local_2f0.v[1] = local_2f0.v[2];
       }
-      if (((uint)fVar27 & 0x7f800000) == 0x7f800000) {
+      if (((uint)fVar26 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_flight_dynamics.h"
                            ,0x1c5,ASSERT_TYPE_SANITY,"( !IS_NAN( normalizedSq ) )","%s");
       }
-      fVar40 = fVar63 - (HFD_BLADE_STALL_SPEED * HFD_BLADE_STALL_SPEED) /
-                        (fVar27 + HFD_BLADE_STALL_SPEED * HFD_BLADE_STALL_SPEED);
-      fVar27 = I_fclamp(fVar27 * 8.650519e-06 - fVar63,0.0,fVar63);
-      fVar39 = auVar64._0_4_;
-      fVar44 = fVar44 * fVar33 * fVar33 * fVar44;
-      fVar47 = fVar44 * local_2f0.v[0] + fVar1 * fVar4 + fVar47;
-      fVar50 = fVar44 * local_2f0.v[1] + fVar42 * fVar4 + fVar50;
-      fVar30 = fVar44 * local_2f0.v[2] + fVar46 * fVar4 + fVar30;
-      fVar25 = HFD_BLADE_COLLECTIVE_MAX_PITCH * this->m_SwashplateCollective +
+      fVar39 = fVar62 - (HFD_BLADE_STALL_SPEED * HFD_BLADE_STALL_SPEED) /
+                        (fVar26 + HFD_BLADE_STALL_SPEED * HFD_BLADE_STALL_SPEED);
+      fVar26 = I_fclamp(fVar26 * 8.650519e-06 - fVar62,0.0,fVar62);
+      fVar38 = auVar63._0_4_;
+      fVar43 = fVar43 * fVar32 * fVar32 * fVar43;
+      fVar46 = fVar43 * local_2f0.v[0] + fVar1 * fVar3 + fVar46;
+      fVar49 = fVar43 * local_2f0.v[1] + fVar41 * fVar3 + fVar49;
+      fVar29 = fVar43 * local_2f0.v[2] + fVar45 * fVar3 + fVar29;
+      fVar24 = HFD_BLADE_COLLECTIVE_MAX_PITCH * this->m_SwashplateCollective +
                ((local_300.v[0] * local_220.v[0] + local_300.v[1] * local_220.v[1] +
                 local_300.v[2] * local_220.v[2]) * this->m_SwashplateCyclicForward +
                (local_300.v[0] * local_270.v[0] + local_300.v[1] * local_270.v[1] +
                local_300.v[2] * local_270.v[2]) * this->m_SwashplateCyclicLateral) *
                HFD_BLADE_CYCLIC_MAX_PITCH;
-      pHVar15->m_BladePitch = fVar25;
+      pHVar14->m_BladePitch = fVar24;
       if (((((uint)local_2f0.v[0] & 0x7f800000) == 0x7f800000) ||
           (((uint)local_2f0.v[1] & 0x7f800000) == 0x7f800000)) ||
          (((uint)local_2f0.v[2] & 0x7f800000) == 0x7f800000)) {
@@ -6507,12 +6513,12 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
                            "( !IS_NAN( ( bladeTipSpeedVectorNormalized )[0] ) && !IS_NAN( ( bladeTipSpeedVectorNormalized )[1] ) && !IS_NAN( ( bladeTipSpeedVectorNormalized )[2] ) )"
                            ,"%s");
       }
-      auVar48 = vunpcklps_avx(ZEXT416((uint)local_2f0.v[0]),ZEXT416((uint)local_2f0.v[1]));
-      local_2f0._0_8_ = auVar48._0_8_;
+      auVar47 = vunpcklps_avx(ZEXT416((uint)local_2f0.v[0]),ZEXT416((uint)local_2f0.v[1]));
+      local_2f0._0_8_ = auVar47._0_8_;
       local_2b8 = local_2f0.v[2];
-      if (((((uint)fVar53 & 0x7f800000) == 0x7f800000) ||
-          (((uint)fVar65 & 0x7f800000) == 0x7f800000)) ||
-         (((uint)fVar51 & 0x7f800000) == 0x7f800000)) {
+      if (((((uint)fVar52 & 0x7f800000) == 0x7f800000) ||
+          (((uint)fVar64 & 0x7f800000) == 0x7f800000)) ||
+         (((uint)fVar50 & 0x7f800000) == 0x7f800000)) {
         _local_2c0 = local_2f0._0_8_;
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
@@ -6520,22 +6526,22 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
                            "( !IS_NAN( ( bladeUp )[0] ) && !IS_NAN( ( bladeUp )[1] ) && !IS_NAN( ( bladeUp )[2] ) )"
                            ,"%s");
       }
-      local_2c0 = auVar48._0_4_;
-      fVar49 = local_2c0;
-      local_2c0 = fVar53 * fVar25 + local_2c0;
-      fStack_2bc = auVar48._4_4_;
-      fVar63 = fStack_2bc;
-      fStack_2bc = fVar65 * fVar25 + fStack_2bc;
-      fVar44 = fVar51 * fVar25 + local_2f0.v[2];
-      auVar36 = ZEXT416((uint)SQRT(fStack_2bc * fStack_2bc + local_2c0 * local_2c0 + fVar44 * fVar44
+      local_2c0 = auVar47._0_4_;
+      fVar48 = local_2c0;
+      local_2c0 = fVar52 * fVar24 + local_2c0;
+      fStack_2bc = auVar47._4_4_;
+      fVar62 = fStack_2bc;
+      fStack_2bc = fVar64 * fVar24 + fStack_2bc;
+      fVar43 = fVar50 * fVar24 + local_2f0.v[2];
+      auVar35 = ZEXT416((uint)SQRT(fStack_2bc * fStack_2bc + local_2c0 * local_2c0 + fVar43 * fVar43
                                   ));
-      auVar48 = vcmpss_avx(auVar36,auVar54._0_16_,2);
-      auVar34 = auVar64._0_16_;
-      auVar48 = vblendvps_avx(auVar36,auVar34,auVar48);
-      fVar29 = fVar39 / auVar48._0_4_;
-      local_2c0 = local_2c0 * fVar29;
-      fStack_2bc = fStack_2bc * fVar29;
-      local_2b8 = fVar44 * fVar29;
+      auVar47 = vcmpss_avx(auVar35,auVar53._0_16_,2);
+      auVar33 = auVar63._0_16_;
+      auVar47 = vblendvps_avx(auVar35,auVar33,auVar47);
+      fVar28 = fVar38 / auVar47._0_4_;
+      local_2c0 = local_2c0 * fVar28;
+      fStack_2bc = fStack_2bc * fVar28;
+      local_2b8 = fVar43 * fVar28;
       if (((((uint)local_2c0 & 0x7f800000) == 0x7f800000) ||
           (((uint)fStack_2bc & 0x7f800000) == 0x7f800000)) ||
          ((local_2b8 & 0x7f800000) == 0x7f800000)) {
@@ -6545,229 +6551,229 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
                            "( !IS_NAN( ( bladePitch )[0] ) && !IS_NAN( ( bladePitch )[1] ) && !IS_NAN( ( bladePitch )[2] ) )"
                            ,"%s");
       }
-      fVar44 = (float)local_2b8 * local_300.v[1] - fStack_2bc * local_300.v[2];
-      fVar29 = local_300.v[2] * local_2c0 - (float)local_2b8 * local_300.v[0];
-      fVar24 = fStack_2bc * local_300.v[0] - local_300.v[1] * local_2c0;
-      if (((((uint)fVar44 & 0x7f800000) == 0x7f800000) ||
-          (((uint)fVar29 & 0x7f800000) == 0x7f800000)) ||
-         (((uint)fVar24 & 0x7f800000) == 0x7f800000)) {
+      fVar43 = (float)local_2b8 * local_300.v[1] - fStack_2bc * local_300.v[2];
+      fVar28 = local_300.v[2] * local_2c0 - (float)local_2b8 * local_300.v[0];
+      fVar23 = fStack_2bc * local_300.v[0] - local_300.v[1] * local_2c0;
+      if (((((uint)fVar43 & 0x7f800000) == 0x7f800000) ||
+          (((uint)fVar28 & 0x7f800000) == 0x7f800000)) ||
+         (((uint)fVar23 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                            ,0xf97,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( bladeNormalToPitch )[0] ) && !IS_NAN( ( bladeNormalToPitch )[1] ) && !IS_NAN( ( bladeNormalToPitch )[2] ) )"
                            ,"%s");
       }
-      fVar8 = (float)local_2b8 * local_2ac - fStack_2bc * local_2a8;
-      fVar9 = local_2c0 * local_2a8 - (float)local_2b8 * local_2b0;
-      fVar10 = fStack_2bc * local_2b0 - local_2c0 * local_2ac;
-      fVar2 = this->m_BladeMaxDeflection;
-      if (fVar2 <= 0.001) {
-        fVar41 = 0.0;
+      fVar7 = (float)local_2b8 * local_2ac - fStack_2bc * local_2a8;
+      fVar8 = local_2c0 * local_2a8 - (float)local_2b8 * local_2b0;
+      fVar9 = fStack_2bc * local_2b0 - local_2c0 * local_2ac;
+      maxDeflection = this->m_BladeMaxDeflection;
+      if (maxDeflection <= 0.001) {
+        fVar40 = 0.0;
       }
       else {
-        auVar48 = vmaxss_avx(ZEXT416((uint)(HFD_BLADE_BLOWBACK_MULTIPLIER * fVar3 *
-                                           HFD_BLADE_LOCAL_AIRFLOW_SCALE)),auVar62._0_16_);
-        auVar48 = vminss_avx(auVar48,auVar34);
-        fVar41 = auVar48._0_4_ * ((fVar39 - fVar28) - fVar28) * HFD_BLADE_AOA_CHANGE_DEFLECTION;
+        auVar47 = vmaxss_avx(ZEXT416((uint)(HFD_BLADE_BLOWBACK_MULTIPLIER * fVar2 *
+                                           HFD_BLADE_LOCAL_AIRFLOW_SCALE)),auVar61._0_16_);
+        auVar47 = vminss_avx(auVar47,auVar33);
+        fVar40 = auVar47._0_4_ * ((fVar38 - fVar27) - fVar27) * HFD_BLADE_AOA_CHANGE_DEFLECTION;
       }
-      fVar41 = local_300.v[0] * fVar8 + local_300.v[1] * fVar9 + local_300.v[2] * fVar10 + fVar41;
-      auVar48 = vmaxss_avx(ZEXT416((uint)ABS(fVar25)),ZEXT416((uint)local_358));
-      local_358 = auVar48._0_4_;
-      auVar48 = vmaxss_avx(ZEXT416((uint)(((fVar39 - ABS(afStack_f8[(int)uVar20 % (int)uVar17]) *
-                                                     HFD_BLADE_TRACKING_LIFT_LOSS) * 0.5) / fVar2)),
-                           auVar62._0_16_);
-      auVar48 = vminss_avx(auVar48,auVar34);
-      fVar25 = SQRT(fVar50 * fVar50 + fVar47 * fVar47 + fVar30 * fVar30) * 0.5;
-      fVar30 = fVar41 * (pFVar13->m_AirfoilData).m_AoAadjustment;
-      fVar30 = HelicopterRotorBlade::ApplyDeflectionForce
-                         (this->m_RotorBlades + iVar19,
-                          (fVar65 * (pFVar13->m_UpAxis).v[1] + fVar53 * (pFVar13->m_UpAxis).v[0] +
-                          fVar51 * (pFVar13->m_UpAxis).v[2]) * HFD_GRAVITY_CORRECTOR *
+      fVar40 = local_300.v[0] * fVar7 + local_300.v[1] * fVar8 + local_300.v[2] * fVar9 + fVar40;
+      auVar47 = vmaxss_avx(ZEXT416((uint)ABS(fVar24)),ZEXT416((uint)local_358));
+      local_358 = auVar47._0_4_;
+      auVar47 = vmaxss_avx(ZEXT416((uint)(((fVar38 - ABS(afStack_f8[(int)uVar19 % (int)uVar16]) *
+                                                     HFD_BLADE_TRACKING_LIFT_LOSS) * 0.5) /
+                                         maxDeflection)),auVar61._0_16_);
+      auVar47 = vminss_avx(auVar47,auVar33);
+      fVar24 = SQRT(fVar49 * fVar49 + fVar46 * fVar46 + fVar29 * fVar29) * 0.5;
+      fVar29 = fVar40 * (pFVar12->m_AirfoilData).m_AoAadjustment;
+      fVar29 = HelicopterRotorBlade::ApplyDeflectionForce
+                         (this->m_RotorBlades + iVar18,
+                          (fVar64 * (pFVar12->m_UpAxis).v[1] + fVar52 * (pFVar12->m_UpAxis).v[0] +
+                          fVar50 * (pFVar12->m_UpAxis).v[2]) * HFD_GRAVITY_CORRECTOR *
                           HFD_BLADE_GRAVITY_MODIFIER +
-                          (fVar30 / (fVar30 * fVar30 * fVar30 * fVar30 +
-                                    fVar30 * fVar30 + (pFVar13->m_AirfoilData).m_LiftBaseCurve)) *
-                          (pFVar13->m_AirfoilData).m_LiftSlopeCurve *
-                          (pFVar13->m_AirfoilData).m_MaxCL *
-                          (fVar39 - SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10)) *
-                          fVar31 * 0.025399987 * fVar32 * (fVar39 - fVar27) * fVar40 * fVar25 *
-                          auVar48._0_4_ * HFD_BLADE_TRACKING_LIFT_LOSS,
-                          (fVar5 * fVar49 + fVar63 * fVar6 + local_2f0.v[2] * fVar7) *
-                          HFD_ROTOR_DEFLECTION_FORCE,fVar2,param_1);
-      auVar36 = auVar62._0_16_;
-      auVar48 = vmaxss_avx(ZEXT416((uint)(HFD_BLADE_BLOWBACK_MULTIPLIER * fVar3 * 4.0 *
-                                         HFD_BLADE_LOCAL_AIRFLOW_SCALE)),auVar36);
-      auVar34 = auVar64._0_16_;
-      auVar48 = vminss_avx(auVar48,auVar34);
-      auVar48 = vmaxss_avx(ZEXT416((uint)(auVar48._0_4_ * fVar26)),auVar36);
-      auVar48 = vminss_avx(auVar48,auVar34);
-      fVar30 = ((fVar30 * HFD_BLADE_TURBULENT_AIRFLOW_LIFT_SCALE + fVar30) *
-                (auVar64._0_4_ - auVar48._0_4_) +
-               (fVar30 - fVar30 * HFD_BLADE_TURBULENT_AIRFLOW_LIFT_SCALE) * auVar48._0_4_) *
+                          (fVar29 / (fVar29 * fVar29 * fVar29 * fVar29 +
+                                    fVar29 * fVar29 + (pFVar12->m_AirfoilData).m_LiftBaseCurve)) *
+                          (pFVar12->m_AirfoilData).m_LiftSlopeCurve *
+                          (pFVar12->m_AirfoilData).m_MaxCL *
+                          (fVar38 - SQRT(fVar7 * fVar7 + fVar8 * fVar8 + fVar9 * fVar9)) *
+                          fVar30 * 0.025399987 * fVar31 * (fVar38 - fVar26) * fVar39 * fVar24 *
+                          auVar47._0_4_ * HFD_BLADE_TRACKING_LIFT_LOSS,
+                          (fVar4 * fVar48 + fVar62 * fVar5 + local_2f0.v[2] * fVar6) *
+                          HFD_ROTOR_DEFLECTION_FORCE,maxDeflection,param_1);
+      auVar35 = auVar61._0_16_;
+      auVar47 = vmaxss_avx(ZEXT416((uint)(HFD_BLADE_BLOWBACK_MULTIPLIER * fVar2 * 4.0 *
+                                         HFD_BLADE_LOCAL_AIRFLOW_SCALE)),auVar35);
+      auVar33 = auVar63._0_16_;
+      auVar47 = vminss_avx(auVar47,auVar33);
+      auVar47 = vmaxss_avx(ZEXT416((uint)(auVar47._0_4_ * fVar25)),auVar35);
+      auVar47 = vminss_avx(auVar47,auVar33);
+      fVar29 = ((fVar29 * HFD_BLADE_TURBULENT_AIRFLOW_LIFT_SCALE + fVar29) *
+                (auVar63._0_4_ - auVar47._0_4_) +
+               (fVar29 - fVar29 * HFD_BLADE_TURBULENT_AIRFLOW_LIFT_SCALE) * auVar47._0_4_) *
                HFD_BLADE_STATIC_LIFT_FACTOR;
-      fVar44 = fVar30 * fVar44;
-      fVar29 = fVar30 * fVar29;
-      fVar30 = fVar30 * fVar24;
-      auVar48 = vmaxss_avx(ZEXT416((uint)(HFD_BLADE_DRAG_AIRSPEED_RATIO * fVar38)),auVar36);
-      auVar48 = vminss_avx(auVar48,auVar34);
-      fVar41 = fVar41 * (pFVar13->m_AirfoilData).m_CDslope;
-      fVar40 = -((fVar41 * fVar41 * fVar41 * fVar41 + (pFVar13->m_AirfoilData).m_CDbase) *
-                 ((auVar64._0_4_ - auVar48._0_4_) * HFD_BLADE_DRAG_STATIC_RATIO +
-                 auVar48._0_4_ * HFD_BLADE_DRAG_DYNAMIC_RATIO) * fVar25);
-      fVar25 = HFD_BLADE_DRAG_FACTOR * fVar40 * local_2b0;
-      fVar27 = HFD_BLADE_DRAG_FACTOR * fVar40 * local_2ac;
-      fVar40 = HFD_BLADE_DRAG_FACTOR * fVar40 * local_2a8;
-      if (((((uint)fVar44 & 0x7f800000) == 0x7f800000) ||
-          (((uint)fVar29 & 0x7f800000) == 0x7f800000)) ||
-         (((uint)fVar30 & 0x7f800000) == 0x7f800000)) {
+      fVar43 = fVar29 * fVar43;
+      fVar28 = fVar29 * fVar28;
+      fVar29 = fVar29 * fVar23;
+      auVar47 = vmaxss_avx(ZEXT416((uint)(HFD_BLADE_DRAG_AIRSPEED_RATIO * fVar37)),auVar35);
+      auVar47 = vminss_avx(auVar47,auVar33);
+      fVar40 = fVar40 * (pFVar12->m_AirfoilData).m_CDslope;
+      fVar39 = -((fVar40 * fVar40 * fVar40 * fVar40 + (pFVar12->m_AirfoilData).m_CDbase) *
+                 ((auVar63._0_4_ - auVar47._0_4_) * HFD_BLADE_DRAG_STATIC_RATIO +
+                 auVar47._0_4_ * HFD_BLADE_DRAG_DYNAMIC_RATIO) * fVar24);
+      fVar24 = HFD_BLADE_DRAG_FACTOR * fVar39 * local_2b0;
+      fVar26 = HFD_BLADE_DRAG_FACTOR * fVar39 * local_2ac;
+      fVar39 = HFD_BLADE_DRAG_FACTOR * fVar39 * local_2a8;
+      if (((((uint)fVar43 & 0x7f800000) == 0x7f800000) ||
+          (((uint)fVar28 & 0x7f800000) == 0x7f800000)) ||
+         (((uint)fVar29 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                            ,0xfcb,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( liftForceStatic )[0] ) && !IS_NAN( ( liftForceStatic )[1] ) && !IS_NAN( ( liftForceStatic )[2] ) )"
                            ,"%s");
       }
-      if (((((uint)fVar25 & 0x7f800000) == 0x7f800000) ||
-          (((uint)fVar27 & 0x7f800000) == 0x7f800000)) ||
-         (((uint)fVar40 & 0x7f800000) == 0x7f800000)) {
+      if (((((uint)fVar24 & 0x7f800000) == 0x7f800000) ||
+          (((uint)fVar26 & 0x7f800000) == 0x7f800000)) ||
+         (((uint)fVar39 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                            ,0xfcc,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( dragForceScaled )[0] ) && !IS_NAN( ( dragForceScaled )[1] ) && !IS_NAN( ( dragForceScaled )[2] ) )"
                            ,"%s");
       }
-      if (((((uint)fVar52 & 0x7f800000) == 0x7f800000) ||
-          (((uint)fVar55 & 0x7f800000) == 0x7f800000)) ||
-         (((uint)fVar57 & 0x7f800000) == 0x7f800000)) {
+      if (((((uint)fVar51 & 0x7f800000) == 0x7f800000) ||
+          (((uint)fVar54 & 0x7f800000) == 0x7f800000)) ||
+         (((uint)fVar56 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_helicopter_dynamics.cpp"
                            ,0xfcd,ASSERT_TYPE_SANITY,
                            "( !IS_NAN( ( bladeCentrifugalForce )[0] ) && !IS_NAN( ( bladeCentrifugalForce )[1] ) && !IS_NAN( ( bladeCentrifugalForce )[2] ) )"
                            ,"%s");
       }
-      fVar39 = auVar62._0_4_;
-      local_210.v[0] = fVar39 + fVar44 + fVar25 + fVar52;
-      local_210.v[1] = fVar39 + fVar29 + fVar27 + fVar55;
-      local_210.v[2] = fVar39 + fVar30 + fVar40 + fVar57;
-      fVar52 = (local_300.v[2] * fVar29 - local_300.v[1] * fVar30) * fVar32;
-      fVar55 = (fVar30 * local_300.v[0] - local_300.v[2] * fVar44) * fVar32;
-      fVar57 = (local_300.v[1] * fVar44 - fVar29 * local_300.v[0]) * fVar32;
+      fVar38 = auVar61._0_4_;
+      local_210.v[0] = fVar38 + fVar43 + fVar24 + fVar51;
+      local_210.v[1] = fVar38 + fVar28 + fVar26 + fVar54;
+      local_210.v[2] = fVar38 + fVar29 + fVar39 + fVar56;
+      fVar51 = (local_300.v[2] * fVar28 - local_300.v[1] * fVar29) * fVar31;
+      fVar54 = (fVar29 * local_300.v[0] - local_300.v[2] * fVar43) * fVar31;
+      fVar56 = (local_300.v[1] * fVar43 - fVar28 * local_300.v[0]) * fVar31;
       local_240 = local_300.v[2] * local_2ac - local_300.v[1] * local_2a8;
-      fVar27 = fVar32;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_300._s_1,0);
-      fVar30 = local_2a8 * *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_2b0,0);
-      fVar25 = *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_300._s_1,2);
-      fVar30 = fVar30 - fVar25 * *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_240,1);
-      *pfVar14 = fVar30;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_2b0,0);
-      fVar25 = *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_300._s_1,1);
-      fVar30 = *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_2b0,1);
-      fVar44 = *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_300._s_1,0);
-      fVar25 = fVar30 * fVar25 - fVar44 * *pfVar14;
-      pfVar14 = vec3_t::operator[]((vec3_t *)&local_240,2);
-      *pfVar14 = fVar25;
-      fVar27 = fVar27 * HFD_BLADE_DRAG_TORQUE_FACTOR;
-      local_2a0.v[0] = fVar27 * local_240;
-      local_2a0.v[1] = fVar27 * local_23c;
-      local_2a0.v[2] = fVar27 * local_238;
-      fVar25 = auVar62._0_4_;
-      local_1b0.v[0] = fVar25 + fVar52 + fVar5;
-      local_1b0.v[1] = fVar25 + fVar55 + fVar6;
-      local_1b0.v[2] = fVar25 + fVar57 + fVar7;
+      fVar26 = fVar31;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_300._s_1,0);
+      fVar29 = local_2a8 * *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_2b0,0);
+      fVar24 = *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_300._s_1,2);
+      fVar29 = fVar29 - fVar24 * *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_240,1);
+      *pfVar13 = fVar29;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_2b0,0);
+      fVar24 = *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_300._s_1,1);
+      fVar29 = *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_2b0,1);
+      fVar43 = *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_300._s_1,0);
+      fVar24 = fVar29 * fVar24 - fVar43 * *pfVar13;
+      pfVar13 = vec3_t::operator[]((vec3_t *)&local_240,2);
+      *pfVar13 = fVar24;
+      fVar26 = fVar26 * HFD_BLADE_DRAG_TORQUE_FACTOR;
+      local_2a0.v[0] = fVar26 * local_240;
+      local_2a0.v[1] = fVar26 * local_23c;
+      local_2a0.v[2] = fVar26 * local_238;
+      fVar24 = auVar61._0_4_;
+      local_1b0.v[0] = fVar24 + fVar51 + fVar4;
+      local_1b0.v[1] = fVar24 + fVar54 + fVar5;
+      local_1b0.v[2] = fVar24 + fVar56 + fVar6;
       local_240 = local_2a0.v[0];
       local_23c = local_2a0.v[1];
       local_238 = local_2a0.v[2];
-      bVar11 = Physics_IsPredictiveWorld(this->m_worldId);
-      if ((bVar11) && (bVar11 = Sys_IsMainThread(), bVar11)) {
+      bVar10 = Physics_IsPredictiveWorld(this->m_worldId);
+      if ((bVar10) && (bVar10 = Sys_IsMainThread(), bVar10)) {
         if ((DEBUG_DRAW_LINES == false) || (!param_2)) {
-          fVar25 = 50.0;
+          fVar24 = 50.0;
         }
         else {
-          fVar25 = this->m_BladeLength;
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,0);
-          local_2e0.v[0] = fVar25 * local_300.v[0] + *pfVar14;
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,1);
-          local_2e0.v[1] = fVar25 * local_300.v[1] + *pfVar14;
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,2);
-          local_2e0.v[2] = fVar25 * local_300.v[2] + *pfVar14;
-          fVar30 = 30.0;
+          fVar24 = this->m_BladeLength;
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,0);
+          local_2e0.v[0] = fVar24 * local_300.v[0] + *pfVar13;
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,1);
+          local_2e0.v[1] = fVar24 * local_300.v[1] + *pfVar13;
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,2);
+          local_2e0.v[2] = fVar24 * local_300.v[2] + *pfVar13;
+          fVar29 = 30.0;
           local_2d0.v[0] = local_2f0.v[0] * 30.0 + local_2e0.v[0];
           local_2d0.v[1] = local_2f0.v[1] * 30.0 + local_2e0.v[1];
           local_2d0.v[2] = local_2f0.v[2] * 30.0 + local_2e0.v[2];
           FD_DebugLine(&local_2e0,&local_2d0,&colorYellow,0,DEBUG_LINE_TIME);
-          local_2d0.v[0] = fVar30 * fVar1 + local_2e0.v[0];
-          local_2d0.v[1] = fVar30 * fVar42 + local_2e0.v[1];
-          local_2d0.v[2] = fVar30 * fVar46 + local_2e0.v[2];
+          local_2d0.v[0] = fVar29 * fVar1 + local_2e0.v[0];
+          local_2d0.v[1] = fVar29 * fVar41 + local_2e0.v[1];
+          local_2d0.v[2] = fVar29 * fVar45 + local_2e0.v[2];
           FD_DebugLine(&local_2e0,&local_2d0,&colorGreen,0,DEBUG_LINE_TIME);
-          local_2d0.v[0] = fVar30 * fVar37 + local_2e0.v[0];
-          local_2d0.v[1] = fVar30 * fVar43 + local_2e0.v[1];
-          local_2d0.v[2] = fVar30 * fVar23 + local_2e0.v[2];
+          local_2d0.v[0] = fVar29 * fVar36 + local_2e0.v[0];
+          local_2d0.v[1] = fVar29 * fVar42 + local_2e0.v[1];
+          local_2d0.v[2] = fVar29 * fVar22 + local_2e0.v[2];
           FD_DebugLine(&local_2e0,&local_2d0,&colorPurple,0,DEBUG_LINE_TIME);
-          fVar25 = 50.0;
+          fVar24 = 50.0;
           local_2d0.v[0] = local_2b0 * 50.0 + local_2e0.v[0];
           local_2d0.v[1] = local_2ac * 50.0 + local_2e0.v[1];
           local_2d0.v[2] = local_2a8 * 50.0 + local_2e0.v[2];
           FD_DebugLine(&local_2e0,&local_2d0,&colorWhite,0,DEBUG_LINE_TIME);
-          local_2d0.v[0] = fVar53 * fVar30 + local_2e0.v[0];
-          local_2d0.v[1] = fVar65 * fVar30 + local_2e0.v[1];
-          local_2d0.v[2] = fVar51 * fVar30 + local_2e0.v[2];
+          local_2d0.v[0] = fVar52 * fVar29 + local_2e0.v[0];
+          local_2d0.v[1] = fVar64 * fVar29 + local_2e0.v[1];
+          local_2d0.v[2] = fVar50 * fVar29 + local_2e0.v[2];
           FD_DebugLine(&local_2e0,&local_2d0,&colorRed,0,DEBUG_LINE_TIME);
-          local_2d0.v[0] = fVar25 * local_2c0 + local_2e0.v[0];
-          local_2d0.v[1] = fVar25 * fStack_2bc + local_2e0.v[1];
-          local_2d0.v[2] = fVar25 * (float)local_2b8 + local_2e0.v[2];
+          local_2d0.v[0] = fVar24 * local_2c0 + local_2e0.v[0];
+          local_2d0.v[1] = fVar24 * fStack_2bc + local_2e0.v[1];
+          local_2d0.v[2] = fVar24 * (float)local_2b8 + local_2e0.v[2];
           FD_DebugLine(&local_2e0,&local_2d0,&colorBlack,0,DEBUG_LINE_TIME);
         }
         if (((DEBUG_DRAW_LINES_BLADE != false) && (param_2)) &&
-           ((iVar12 = Dvar_GetInt_Internal_DebugName
+           ((iVar11 = Dvar_GetInt_Internal_DebugName
                                 (DVARINT_fd_helicopter_show_blade_index,
-                                 "fd_helicopter_show_blade_index"), iVar12 < 0 || (iVar12 == iVar19)
+                                 "fd_helicopter_show_blade_index"), iVar11 < 0 || (iVar11 == iVar18)
             ))) {
-          fVar30 = pHVar15->m_BladeDeflection * 10.0;
-          local_300.v[0] = fVar53 * fVar30 + local_300.v[0];
-          local_300.v[1] = fVar65 * fVar30 + local_300.v[1];
-          local_300.v[2] = fVar51 * fVar30 + local_300.v[2];
-          fVar30 = this->m_BladeLength;
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,0);
-          local_168.v[0] = fVar30 * local_300.v[0] + *pfVar14;
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,1);
-          local_168.v[1] = fVar30 * local_300.v[1] + *pfVar14;
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,2);
-          local_168.v[2] = fVar30 * local_300.v[2] + *pfVar14;
+          fVar29 = pHVar14->m_BladeDeflection * 10.0;
+          local_300.v[0] = fVar52 * fVar29 + local_300.v[0];
+          local_300.v[1] = fVar64 * fVar29 + local_300.v[1];
+          local_300.v[2] = fVar50 * fVar29 + local_300.v[2];
+          fVar29 = this->m_BladeLength;
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,0);
+          local_168.v[0] = fVar29 * local_300.v[0] + *pfVar13;
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,1);
+          local_168.v[1] = fVar29 * local_300.v[1] + *pfVar13;
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_Position)._s_1,2);
+          local_168.v[2] = fVar29 * local_300.v[2] + *pfVar13;
           local_280.v[0] = 0.0;
           local_280.v[1] = 0.0;
-          pfVar14 = vec4_t::operator[]((vec4_t *)&colorBlack._s_1,2);
-          fVar30 = *pfVar14;
-          pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,2);
-          *pfVar14 = fVar30;
-          pfVar14 = vec4_t::operator[]((vec4_t *)&colorBlack._s_1,3);
-          fVar30 = *pfVar14;
-          pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,3);
-          *pfVar14 = fVar30;
-          Vec3Scale(&colorWhite.xyz,fVar28,&local_280.xyz);
-          pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,3);
-          *pfVar14 = 1.0;
-          bVar11 = Physics_IsPredictiveWorld(this->m_worldId);
-          if (!bVar11) {
-            pfVar14 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,0);
-            fVar30 = *pfVar14;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,0);
-            *pfVar14 = fVar30;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,1);
-            fVar30 = *pfVar14;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,1);
-            *pfVar14 = fVar30;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,2);
-            fVar30 = *pfVar14;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,2);
-            *pfVar14 = fVar30;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,3);
-            fVar30 = *pfVar14;
-            pfVar14 = vec4_t::operator[]((vec4_t *)&local_280._s_1,3);
-            *pfVar14 = fVar30;
+          pfVar13 = vec4_t::operator[]((vec4_t *)&colorBlack._s_1,2);
+          fVar29 = *pfVar13;
+          pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,2);
+          *pfVar13 = fVar29;
+          pfVar13 = vec4_t::operator[]((vec4_t *)&colorBlack._s_1,3);
+          fVar29 = *pfVar13;
+          pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,3);
+          *pfVar13 = fVar29;
+          Vec3Scale(&colorWhite.xyz,fVar27,&local_280.xyz);
+          pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,3);
+          *pfVar13 = 1.0;
+          bVar10 = Physics_IsPredictiveWorld(this->m_worldId);
+          if (!bVar10) {
+            pfVar13 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,0);
+            fVar29 = *pfVar13;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,0);
+            *pfVar13 = fVar29;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,1);
+            fVar29 = *pfVar13;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,1);
+            *pfVar13 = fVar29;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,2);
+            fVar29 = *pfVar13;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,2);
+            *pfVar13 = fVar29;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&colorGreen._s_1,3);
+            fVar29 = *pfVar13;
+            pfVar13 = vec4_t::operator[]((vec4_t *)&local_280._s_1,3);
+            *pfVar13 = fVar29;
           }
           FD_DebugLine(&this->m_Position,&local_168,&local_280,0,DEBUG_LINE_TIME);
           Vec3Mad(&this->m_Position,this->m_BladeWidth,(vec3_t *)&local_2c0,&local_158);
@@ -6780,84 +6786,84 @@ FlightDynamicsRotorSystem::UpdateRotor(FlightDynamicsRotorSystem *this,float par
           Vec3Mad(&this->m_Position,this->m_BladeLength,&local_188,&local_1c0);
           FD_DebugLine(&this->m_Position,&local_1c0,&colorBlue,0,DEBUG_LINE_TIME);
           Vec3Mad(&this->m_Position,this->m_BladeLength,&local_300,&local_1c0);
-          Vec3Mad(&local_1c0,fVar25,&local_188,&local_148);
+          Vec3Mad(&local_1c0,fVar24,&local_188,&local_148);
           FD_DebugLine(&local_1c0,&local_148,&colorRed,0,DEBUG_LINE_TIME);
-          Vec3Mad(&local_1c0,fVar25,&local_2f0,&local_148);
+          Vec3Mad(&local_1c0,fVar24,&local_2f0,&local_148);
           FD_DebugLine(&local_1c0,&local_148,&colorPurple,0,DEBUG_LINE_TIME);
         }
       }
       Vec3Add(&local_200,&local_210,&local_200);
       Vec3Add(&local_250,&local_1b0.xyz,&local_250);
       Vec3Add(&local_230,&local_2a0.xyz,&local_230);
-      uVar21 = (ulonglong)uVar20;
-      pHVar15 = pHVar15 + 1;
-      uVar17 = (ulonglong)(uint)this->m_BladeCount;
-      uVar56 = 0x80000000;
+      uVar20 = (ulonglong)uVar19;
+      pHVar14 = pHVar14 + 1;
+      uVar16 = (ulonglong)(uint)this->m_BladeCount;
+      uVar55 = 0x80000000;
+      uVar57 = 0;
       uVar58 = 0;
       uVar59 = 0;
-      uVar60 = 0;
-      fVar25 = 0.001;
-      auVar54 = ZEXT464(0x80000000);
-      fVar30 = param_1;
-    } while ((int)uVar20 < this->m_BladeCount);
+      fVar24 = 0.001;
+      auVar53 = ZEXT464(0x80000000);
+      fVar29 = param_1;
+    } while ((int)uVar19 < this->m_BladeCount);
   }
-  uVar20 = 0x7fffffff;
-  fVar25 = Vec3Dot(&local_250,&this->m_RotorAxis);
-  fVar31 = Vec3Dot(&local_250,&local_270);
-  fVar32 = Vec3Dot(&local_250,&local_220);
+  uVar19 = 0x7fffffff;
+  fVar24 = Vec3Dot(&local_250,&this->m_RotorAxis);
+  fVar30 = Vec3Dot(&local_250,&local_270);
+  fVar31 = Vec3Dot(&local_250,&local_220);
+  Vec3Scale(&local_270,fVar30,&local_2a0.xyz);
+  Vec3Mad(&local_2a0.xyz,fVar31,&local_220,&local_250);
+  fVar30 = Vec3Dot(&local_230,&this->m_RotorAxis);
+  fVar31 = Vec3Dot(&local_230,&local_270);
+  fVar32 = Vec3Dot(&local_230,&local_220);
   Vec3Scale(&local_270,fVar31,&local_2a0.xyz);
-  Vec3Mad(&local_2a0.xyz,fVar32,&local_220,&local_250);
-  fVar31 = Vec3Dot(&local_230,&this->m_RotorAxis);
-  fVar32 = Vec3Dot(&local_230,&local_270);
-  fVar33 = Vec3Dot(&local_230,&local_220);
-  Vec3Scale(&local_270,fVar32,&local_2a0.xyz);
-  Vec3Mad(&local_2a0.xyz,fVar33,&local_220,&local_230);
-  fVar31 = (float)((uint)fVar31 & uVar20);
-  if (this->m_RotorRPM <= auVar62._0_4_) {
-    fVar31 = (float)((uint)fVar31 ^ uVar56);
+  Vec3Mad(&local_2a0.xyz,fVar32,&local_220,&local_230);
+  fVar30 = (float)((uint)fVar30 & uVar19);
+  if (this->m_RotorRPM <= auVar61._0_4_) {
+    fVar30 = (float)((uint)fVar30 ^ uVar55);
   }
   this->m_OpposingTorque =
-       fVar31 * HFD_MAIN_ROTOR_OPPOSING_TORQUE_DRAG + fVar25 * HFD_MAIN_ROTOR_OPPOSING_TORQUE_LIFT;
+       fVar30 * HFD_MAIN_ROTOR_OPPOSING_TORQUE_DRAG + fVar24 * HFD_MAIN_ROTOR_OPPOSING_TORQUE_LIFT;
   Vec3Scale(&local_200,HFD_BLADE_LIFT_RATIO,&local_200);
   Vec3Add(&local_200,&this->m_LiftForceVector,&this->m_LiftForceVector);
   Vec3Cross(&local_250,&this->m_RotorAxis,&local_2a0.xyz);
   Vec3Scale(&local_2a0.xyz,HFD_BLADE_TORQUE_RATIO,&local_2a0.xyz);
   Vec3Add(&local_2a0.xyz,&this->m_LiftTorqueVector,&this->m_LiftTorqueVector);
-  pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_LiftTorqueVector)._s_1,0);
-  bVar11 = IS_NAN(*pfVar14);
-  if (!bVar11) {
-    pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_LiftTorqueVector)._s_1,1);
-    bVar11 = IS_NAN(*pfVar14);
-    if (!bVar11) {
-      pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_LiftTorqueVector)._s_1,2);
-      bVar11 = IS_NAN(*pfVar14);
-      if (!bVar11) {
-        pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_LiftForceVector)._s_1,0);
-        bVar11 = IS_NAN(*pfVar14);
-        if (!bVar11) {
-          pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_LiftForceVector)._s_1,1);
-          bVar11 = IS_NAN(*pfVar14);
-          if (!bVar11) {
-            pfVar14 = vec3_t::operator[]((vec3_t *)&(this->m_LiftForceVector)._s_1,2);
-            bVar11 = IS_NAN(*pfVar14);
-            if (!bVar11) {
-              fVar25 = Vec3Dot((vec3_t *)&local_260,&local_270);
-              fVar25 = (float)((uint)fVar25 & uVar20);
-              fVar31 = Vec3Dot((vec3_t *)&local_260,&local_220);
-              fVar25 = ((float)((uint)fVar31 & uVar20) + fVar25) *
-                       HFD_BLADE_AVERAGE_TURBULENCE_CHANGE * fVar30 + this->m_AverageBladeTurbulence
+  pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_LiftTorqueVector)._s_1,0);
+  bVar10 = IS_NAN(*pfVar13);
+  if (!bVar10) {
+    pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_LiftTorqueVector)._s_1,1);
+    bVar10 = IS_NAN(*pfVar13);
+    if (!bVar10) {
+      pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_LiftTorqueVector)._s_1,2);
+      bVar10 = IS_NAN(*pfVar13);
+      if (!bVar10) {
+        pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_LiftForceVector)._s_1,0);
+        bVar10 = IS_NAN(*pfVar13);
+        if (!bVar10) {
+          pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_LiftForceVector)._s_1,1);
+          bVar10 = IS_NAN(*pfVar13);
+          if (!bVar10) {
+            pfVar13 = vec3_t::operator[]((vec3_t *)&(this->m_LiftForceVector)._s_1,2);
+            bVar10 = IS_NAN(*pfVar13);
+            if (!bVar10) {
+              fVar24 = Vec3Dot((vec3_t *)&local_260,&local_270);
+              fVar24 = (float)((uint)fVar24 & uVar19);
+              fVar30 = Vec3Dot((vec3_t *)&local_260,&local_220);
+              fVar24 = ((float)((uint)fVar30 & uVar19) + fVar24) *
+                       HFD_BLADE_AVERAGE_TURBULENCE_CHANGE * fVar29 + this->m_AverageBladeTurbulence
               ;
-              this->m_AverageBladeTurbulence = fVar25;
-              fVar25 = FlightDynamics::CalculateDrag
-                                 (fVar25,HFD_BLADE_AVERAGE_TURBULENCE_DECAY,fVar30);
-              this->m_AverageBladeTurbulence = fVar25;
-              fVar25 = (float)((uint)this->m_SwashplateCollective & uVar20) *
-                       HFD_BLADE_AUDIO_AIRSPEED_CHANGE * fVar30 + this->m_AveragePitchChange;
-              this->m_AveragePitchChange = fVar25;
-              fVar25 = FlightDynamics::CalculateDrag(fVar25,HFD_BLADE_AUDIO_AIRSPEED_DECAY,fVar30);
-              this->m_AveragePitchChange = fVar25;
-              bVar11 = Physics_IsPredictiveWorld(this->m_worldId);
-              if (((bVar11) && (bVar11 = Sys_IsMainThread(), bVar11)) && (DEBUG_DRAW_LINES != false)
+              this->m_AverageBladeTurbulence = fVar24;
+              fVar24 = FlightDynamics::CalculateDrag
+                                 (fVar24,HFD_BLADE_AVERAGE_TURBULENCE_DECAY,fVar29);
+              this->m_AverageBladeTurbulence = fVar24;
+              fVar24 = (float)((uint)this->m_SwashplateCollective & uVar19) *
+                       HFD_BLADE_AUDIO_AIRSPEED_CHANGE * fVar29 + this->m_AveragePitchChange;
+              this->m_AveragePitchChange = fVar24;
+              fVar24 = FlightDynamics::CalculateDrag(fVar24,HFD_BLADE_AUDIO_AIRSPEED_DECAY,fVar29);
+              this->m_AveragePitchChange = fVar24;
+              bVar10 = Physics_IsPredictiveWorld(this->m_worldId);
+              if (((bVar10) && (bVar10 = Sys_IsMainThread(), bVar10)) && (DEBUG_DRAW_LINES != false)
                  ) {
                 Vec3Mad(&this->m_Position,0.01,&this->m_LiftForceVector,&local_1f0);
                 FD_DebugLine(&this->m_Position,&local_1f0,&colorPurple,0,DEBUG_LINE_TIME);

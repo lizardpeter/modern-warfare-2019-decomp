@@ -39,7 +39,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-NetEndpoint::Open(NetEndpoint *this,bdReference<bdAddrHandle> *param_1,NetSession *param_2)
+NetEndpoint::Open(NetEndpoint *this,bdReference<bdAddrHandle> *addrHandle,NetSession *session)
 
 {
   bool bVar1;
@@ -56,21 +56,21 @@ NetEndpoint::Open(NetEndpoint *this,bdReference<bdAddrHandle> *param_1,NetSessio
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x24,
                        ASSERT_TYPE_ASSERT,"(m_referenceCount == 0)","%s");
   }
-  pvVar2 = bdAddrHandle::getUserData(param_1->m_ptr);
+  pvVar2 = bdAddrHandle::getUserData(addrHandle->m_ptr);
   if (pvVar2 != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(addrHandle->getUserData() == 0)","%s");
   }
-  bVar1 = NetSession::IsValid(param_2);
+  bVar1 = NetSession::IsValid(session);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(session->IsValid())","%s");
   }
-  NetAddress::Init(&this->m_address,param_1);
-  this->m_session = param_2;
-  NetSession::AddReference(param_2);
+  NetAddress::Init(&this->m_address,addrHandle);
+  this->m_session = session;
+  NetSession::AddReference(session);
   return;
 }
 
@@ -79,7 +79,7 @@ NetEndpoint::Open(NetEndpoint *this,bdReference<bdAddrHandle> *param_1,NetSessio
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetEndpoint::Update(NetEndpoint *this,bdReference<bdAddrHandle> *param_1)
+void __thiscall NetEndpoint::Update(NetEndpoint *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   void *pvVar1;
@@ -89,14 +89,14 @@ void __thiscall NetEndpoint::Update(NetEndpoint *this,bdReference<bdAddrHandle> 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(m_referenceCount > 0)","%s");
   }
-  pvVar1 = bdAddrHandle::getUserData(param_1->m_ptr);
+  pvVar1 = bdAddrHandle::getUserData(addrHandle->m_ptr);
   if (pvVar1 != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(addrHandle->getUserData() == 0)","%s");
   }
   Disconnect(this);
-  NetAddress::Update(&this->m_address,param_1);
+  NetAddress::Update(&this->m_address,addrHandle);
   Connect(this);
   return;
 }
@@ -230,7 +230,7 @@ void __thiscall NetEndpoint::Close(NetEndpoint *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetEndpoint::Bind(NetEndpoint *this,NetConnection *param_1)
+void __thiscall NetEndpoint::Bind(NetEndpoint *this,NetConnection *connection)
 
 {
   long *plVar1;
@@ -238,10 +238,10 @@ void __thiscall NetEndpoint::Bind(NetEndpoint *this,NetConnection *param_1)
   bool bVar3;
   NetConnection **ppNVar4;
   
-  bVar3 = NetConnection::IsLocal(param_1);
+  bVar3 = NetConnection::IsLocal(connection);
   if (!bVar3) {
-    ppNVar4 = GetConnectionSlot(this,param_1);
-    *ppNVar4 = param_1;
+    ppNVar4 = GetConnectionSlot(this,connection);
+    *ppNVar4 = connection;
   }
   plVar1 = &this->m_connectionCount;
   if (((ulonglong)plVar1 & 3) != 0) {
@@ -265,7 +265,7 @@ void __thiscall NetEndpoint::Bind(NetEndpoint *this,NetConnection *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetEndpoint::Unbind(NetEndpoint *this,NetConnection *param_1)
+void __thiscall NetEndpoint::Unbind(NetEndpoint *this,NetConnection *connection)
 
 {
   long *plVar1;
@@ -273,9 +273,9 @@ void __thiscall NetEndpoint::Unbind(NetEndpoint *this,NetConnection *param_1)
   bool bVar3;
   NetConnection **ppNVar4;
   
-  bVar3 = NetConnection::IsLocal(param_1);
+  bVar3 = NetConnection::IsLocal(connection);
   if (!bVar3) {
-    ppNVar4 = GetConnectionSlot(this,param_1);
+    ppNVar4 = GetConnectionSlot(this,connection);
     *ppNVar4 = (NetConnection *)0x0;
   }
   plVar1 = &this->m_connectionCount;
@@ -389,10 +389,10 @@ LAB_140f7e083:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetEndpoint::Graveyard(NetEndpoint *this,bool param_1)
+void __thiscall NetEndpoint::Graveyard(NetEndpoint *this,bool graveyarded)
 
 {
-  this->m_graveyarded = param_1;
+  this->m_graveyarded = graveyarded;
   return;
 }
 
@@ -433,7 +433,7 @@ void __thiscall NetEndpoint::OnSend(NetEndpoint *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetEndpoint::OnClose(NetEndpoint *this,bdReference<bdDTLSAssociation> *param_1)
+void __thiscall NetEndpoint::OnClose(NetEndpoint *this,bdReference<bdDTLSAssociation> *dtls)
 
 {
   long64 lVar1;
@@ -455,7 +455,7 @@ void __thiscall NetEndpoint::OnClose(NetEndpoint *this,bdReference<bdDTLSAssocia
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
-  pbVar14 = bdDTLSAssociation::getTelemetry(param_1->m_ptr,&local_e8);
+  pbVar14 = bdDTLSAssociation::getTelemetry(dtls->m_ptr,&local_e8);
   uVar4 = pbVar14->m_lifetimeMs;
   uVar5 = pbVar14->m_stageInitMsSinceStart;
   uVar6 = pbVar14->m_stageInitAckMsSinceStart;
@@ -566,7 +566,7 @@ void __thiscall NetEndpoint::AddReference(NetEndpoint *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetEndpoint::RemoveReference(NetEndpoint *this,bool param_1)
+void __thiscall NetEndpoint::RemoveReference(NetEndpoint *this,bool keepOpen)
 
 {
   long *plVar1;
@@ -612,7 +612,7 @@ void __thiscall NetEndpoint::RemoveReference(NetEndpoint *this,bool param_1)
   iVar2 = *plVar1;
   *plVar1 = *plVar1 + -1;
   UNLOCK();
-  if ((iVar2 == 1) && (!param_1)) {
+  if ((iVar2 == 1) && (!keepOpen)) {
     if (*plVar1 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x41,
@@ -1015,29 +1015,29 @@ char * __thiscall NetEndpoint::GetString(NetEndpoint *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-char * __thiscall NetEndpoint::GetString(NetEndpoint *this,bool param_1)
+char * __thiscall NetEndpoint::GetString(NetEndpoint *this,bool includeIndex)
 
 {
   char *pcVar1;
-  bdReference<bdAddrHandle> *pbVar2;
+  bdReference<bdAddrHandle> *addrHandle;
   undefined1 auStack_78 [32];
   char acStack_58 [64];
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStack_78;
-  pbVar2 = &(this->m_address).m_handle;
-  if (pbVar2->m_ptr == (bdAddrHandle *)0x0) {
+  addrHandle = &(this->m_address).m_handle;
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
     pcVar1 = "null";
   }
   else {
-    pcVar1 = dwAddrHandleToString(pbVar2);
+    pcVar1 = dwAddrHandleToString(addrHandle);
   }
   Core_strcpy(acStack_58,0x40,pcVar1);
-  if (param_1) {
-    pcVar1 = va("%s (%d)");
+  if (includeIndex) {
+    pcVar1 = ::va("%s (%d)");
   }
   else {
-    pcVar1 = va("%s");
+    pcVar1 = ::va("%s");
   }
   return pcVar1;
 }
@@ -1190,12 +1190,12 @@ bdDTLSAssociationTelemetry * __thiscall NetEndpoint::GetTelemetry(NetEndpoint *t
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __thiscall NetEndpoint::GetConnectionType(NetEndpoint *this,NetConnection *param_1)
+int __thiscall NetEndpoint::GetConnectionType(NetEndpoint *this,NetConnection *connection)
 
 {
   Type TVar1;
   
-  TVar1 = NetConnection::GetType(param_1);
+  TVar1 = NetConnection::GetType(connection);
   if (0 < (int)TVar1) {
     if ((int)TVar1 < 3) {
       return 0;
@@ -1214,7 +1214,8 @@ int __thiscall NetEndpoint::GetConnectionType(NetEndpoint *this,NetConnection *p
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetConnection ** __thiscall NetEndpoint::GetConnectionSlot(NetEndpoint *this,NetConnection *param_1)
+NetConnection ** __thiscall
+NetEndpoint::GetConnectionSlot(NetEndpoint *this,NetConnection *connection)
 
 {
   netsrc_t nVar1;
@@ -1224,7 +1225,7 @@ NetConnection ** __thiscall NetEndpoint::GetConnectionSlot(NetEndpoint *this,Net
   undefined7 extraout_var_00;
   longlong lVar4;
   
-  TVar2 = NetConnection::GetType(param_1);
+  TVar2 = NetConnection::GetType(connection);
   if (0 < (int)TVar2) {
     if ((int)TVar2 < 3) {
       lVar4 = 0;
@@ -1233,9 +1234,9 @@ NetConnection ** __thiscall NetEndpoint::GetConnectionSlot(NetEndpoint *this,Net
       if (5 < (int)TVar2) goto LAB_140f7e277;
       lVar4 = 3;
     }
-    nVar1 = NetConnection::GetLocalId(param_1);
+    nVar1 = NetConnection::GetLocalId(connection);
     uVar3 = (uint)CONCAT71(extraout_var,nVar1);
-    nVar1 = NetConnection::GetNetId(param_1);
+    nVar1 = NetConnection::GetNetId(connection);
     if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint.cpp",0x14c,

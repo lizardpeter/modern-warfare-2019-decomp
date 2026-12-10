@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -135,19 +135,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 CgPredictedEntityTrajectory * __thiscall
 CgPredictedEntityTrajectory::CgPredictedEntityTrajectory
-          (CgPredictedEntityTrajectory *this,LocalClientNum_t param_1,CgPredictedEntity *param_2)
+          (CgPredictedEntityTrajectory *this,LocalClientNum_t localClientNum,CgPredictedEntity *ent)
 
 {
   BgTrajectory::BgTrajectory((BgTrajectory *)this);
-  this->m_ent = param_2;
+  this->m_ent = ent;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_localClientNum = param_1;
-  if (param_2 == (CgPredictedEntity *)0x0) {
+  this->m_localClientNum = localClientNum;
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  this->_padding_ = (longlong)&(param_2->s).lerp;
+  this->_padding_ = (longlong)&(ent->s).lerp;
   return this;
 }
 
@@ -219,13 +219,13 @@ int __thiscall CgPredictedEntityTrajectory::GetPhysicsWorld(CgPredictedEntityTra
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-CgPredictedEntityTrajectory::GetTargetPos(CgPredictedEntityTrajectory *this,vec3_t *param_1)
+CgPredictedEntityTrajectory::GetTargetPos(CgPredictedEntityTrajectory *this,vec3_t *outPos)
 
 {
   uint uVar1;
-  cpose_t *pcVar2;
-  longlong lVar3;
-  vec3_t *pvVar4;
+  cpose_t *pose;
+  longlong lVar2;
+  vec3_t *pvVar3;
   vec3_t local_20 [2];
   
   if (this->m_ent == (CgPredictedEntity *)0x0) {
@@ -243,20 +243,20 @@ CgPredictedEntityTrajectory::GetTargetPos(CgPredictedEntityTrajectory *this,vec3
                          "m_ent->s.lerp.u.missile.targetEnt doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                         );
     }
-    pcVar2 = CG_GetPoseExtended(this->m_localClientNum,(this->m_ent->s).lerp.u.anonymous.data[5],0);
-    CG_GetPoseOrigin(pcVar2,local_20);
-    param_1->v[0] = (float)local_20[0]._0_4_;
-    param_1->v[1] = (float)local_20[0]._4_4_;
-    param_1->v[2] = (float)local_20[0]._8_4_;
-    pvVar4 = local_20;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar4 = 0;
-      pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+    pose = CG_GetPoseExtended(this->m_localClientNum,(this->m_ent->s).lerp.u.anonymous.data[5],0);
+    CG_GetPoseOrigin(pose,local_20);
+    outPos->v[0] = (float)local_20[0]._0_4_;
+    outPos->v[1] = (float)local_20[0]._4_4_;
+    outPos->v[2] = (float)local_20[0]._8_4_;
+    pvVar3 = local_20;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
     return true;
   }
-  *(undefined8 *)param_1 = 0;
-  param_1->v[2] = 0.0;
+  *(undefined8 *)outPos = 0;
+  outPos->v[2] = 0.0;
   return false;
 }
 
@@ -287,39 +287,39 @@ CgPredictedEntityTrajectory::GetTargetPos(CgPredictedEntityTrajectory *this,vec3
 void __thiscall CgPredictedEntitySystem::Shutdown(CgPredictedEntitySystem *this)
 
 {
-  CgPredictedEntity *pCVar1;
-  uint *puVar2;
-  short sVar3;
-  CgPredictedEntity *pCVar4;
-  CgPredictedEntity *pCVar5;
-  centity_t *pcVar6;
-  bool *pbVar7;
-  int iVar8;
+  CgPredictedEntity *ent;
+  uint *puVar1;
+  short sVar2;
+  CgPredictedEntity *entToFree;
+  CgPredictedEntity *pCVar3;
+  centity_t *pcVar4;
+  bool *pbVar5;
+  int iVar6;
   
-  iVar8 = 0;
+  iVar6 = 0;
   if (0 < this->m_numEntities) {
-    pbVar7 = &this->m_entities[0].isInUse;
+    pbVar5 = &this->m_entities[0].isInUse;
     do {
-      if (*pbVar7 != false) {
-        if (*(CgPredictedEntity **)(pbVar7 + -0x8c) != (CgPredictedEntity *)0x0) {
+      if (*pbVar5 != false) {
+        if (*(CgPredictedEntity **)(pbVar5 + -0x8c) != (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",
                              0xea,ASSERT_TYPE_ASSERT,"(!entToFree->nextFree)","%s");
         }
-        pCVar4 = *(CgPredictedEntity **)(pbVar7 + -0x94);
-        if (((*(CgPredictedEntityState *)(pbVar7 + -0x30) != CLIENT_TRAJECTORY_ENTITY) &&
-            (*(int *)(pbVar7 + -0x24) != 0x7ff)) &&
-           (pcVar6 = CG_GetEntity(this->m_localClientNum,*(int *)(pbVar7 + -0x24)),
-           (pcVar6->flags & 1) != 0)) {
-          sVar3 = (pcVar6->nextState).number;
-          if (0x7ff < (uint)(int)sVar3) {
+        entToFree = *(CgPredictedEntity **)(pbVar5 + -0x94);
+        if (((*(CgPredictedEntityState *)(pbVar5 + -0x30) != CLIENT_TRAJECTORY_ENTITY) &&
+            (*(int *)(pbVar5 + -0x24) != 0x7ff)) &&
+           (pcVar4 = CG_GetEntity(this->m_localClientNum,*(int *)(pbVar5 + -0x24)),
+           (pcVar4->flags & 1) != 0)) {
+          sVar2 = (pcVar4->nextState).number;
+          if (0x7ff < (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar2 = (this->m_centPredictedEntityLookup).array + ((uint)(int)sVar3 >> 5);
-          *puVar2 = *puVar2 & ~(0x80000000U >> ((byte)sVar3 & 0x1f));
+          puVar1 = (this->m_centPredictedEntityLookup).array + ((uint)(int)sVar2 >> 5);
+          *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)sVar2 & 0x1f));
         }
         if (LOCAL_CLIENT_1 < this->m_localClientNum) {
                     /* WARNING: Subroutine does not return */
@@ -332,26 +332,26 @@ void __thiscall CgPredictedEntitySystem::Shutdown(CgPredictedEntitySystem *this)
         if (g_particleManager + (int)this->m_localClientNum != (ParticleManager *)0x0) {
           ParticleManager::KillAllSystemsOnDObjImmediate
                     (g_particleManager + (int)this->m_localClientNum,
-                     (int)(((CgPredictedEntity *)(pbVar7 + -900))->s).number,true);
+                     (int)(((CgPredictedEntity *)(pbVar5 + -900))->s).number,true);
         }
-        pCVar1 = (CgPredictedEntity *)(pbVar7 + -900);
-        Com_SafeClientDObjFree((int)(pCVar1->s).number,this->m_localClientNum);
-        ResetEntity(this,pCVar1);
-        pCVar5 = this->m_firstFreeEntity;
-        this->m_firstFreeEntity = pCVar1;
-        if (pCVar5 == (CgPredictedEntity *)0x0) {
-          this->m_lastFreeEntity = pCVar1;
+        ent = (CgPredictedEntity *)(pbVar5 + -900);
+        Com_SafeClientDObjFree((int)(ent->s).number,this->m_localClientNum);
+        ResetEntity(this,ent);
+        pCVar3 = this->m_firstFreeEntity;
+        this->m_firstFreeEntity = ent;
+        if (pCVar3 == (CgPredictedEntity *)0x0) {
+          this->m_lastFreeEntity = ent;
         }
         else {
-          *(CgPredictedEntity **)(pbVar7 + -0x8c) = pCVar5;
+          *(CgPredictedEntity **)(pbVar5 + -0x8c) = pCVar3;
         }
-        if ((pCVar4 != (CgPredictedEntity *)0x0) && (pCVar4->isInUse != false)) {
-          FreePredictedEntity(this,pCVar4);
+        if ((entToFree != (CgPredictedEntity *)0x0) && (entToFree->isInUse != false)) {
+          FreePredictedEntity(this,entToFree);
         }
       }
-      iVar8 = iVar8 + 1;
-      pbVar7 = pbVar7 + 0x388;
-    } while (iVar8 < this->m_numEntities);
+      iVar6 = iVar6 + 1;
+      pbVar5 = pbVar5 + 0x388;
+    } while (iVar6 < this->m_numEntities);
   }
   return;
 }
@@ -381,7 +381,8 @@ void __thiscall CgPredictedEntitySystem::~CgPredictedEntitySystem(CgPredictedEnt
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-CgPredictedEntitySystem * __cdecl CgPredictedEntitySystem::GetSystem(LocalClientNum_t param_1)
+CgPredictedEntitySystem * __cdecl
+CgPredictedEntitySystem::GetSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -391,21 +392,21 @@ CgPredictedEntitySystem * __cdecl CgPredictedEntitySystem::GetSystem(LocalClient
                        "%s\n\tTrying to access the predicted entity system for localClientNum %d but the predicted entity system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x74,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_systemsArray[(int)param_1] == (CgPredictedEntitySystem *)0x0) {
+  if (ms_systemsArray[(int)localClientNum] == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(ms_systemsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated predicted entity system for localClientNum %d\n"
                       );
   }
-  return ms_systemsArray[(int)param_1];
+  return ms_systemsArray[(int)localClientNum];
 }
 
 
@@ -422,10 +423,10 @@ CgPredictedEntitySystem::SpawnPredictedEntity(CgPredictedEntitySystem *this)
 {
   int iVar1;
   CgPredictedEntity *pCVar2;
-  CgPredictedEntity *pCVar3;
+  CgPredictedEntity *ent;
   
-  pCVar3 = this->m_firstFreeEntity;
-  if (pCVar3 == (CgPredictedEntity *)0x0) {
+  ent = this->m_firstFreeEntity;
+  if (ent == (CgPredictedEntity *)0x0) {
     iVar1 = this->m_numEntities;
     if (0x1f < iVar1) {
       Com_PrintWarning(0x11,
@@ -434,25 +435,25 @@ CgPredictedEntitySystem::SpawnPredictedEntity(CgPredictedEntitySystem *this)
       return (CgPredictedEntity *)0x0;
     }
     this->m_numEntities = iVar1 + 1;
-    pCVar3 = this->m_entities + iVar1;
+    ent = this->m_entities + iVar1;
   }
   else {
-    pCVar2 = pCVar3->nextFree;
+    pCVar2 = ent->nextFree;
     this->m_firstFreeEntity = pCVar2;
     if (pCVar2 == (CgPredictedEntity *)0x0) {
       this->m_lastFreeEntity = (CgPredictedEntity *)0x0;
     }
-    pCVar3->nextFree = (CgPredictedEntity *)0x0;
+    ent->nextFree = (CgPredictedEntity *)0x0;
   }
-  if (pCVar3 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(spawnedEnt)","%s");
   }
-  ResetEntity(this,pCVar3);
-  pCVar3->isInUse = true;
-  pCVar3->predictionState = WAITING_FOR_SERVER_ENT;
-  return pCVar3;
+  ResetEntity(this,ent);
+  ent->isInUse = true;
+  ent->predictionState = WAITING_FOR_SERVER_ENT;
+  return ent;
 }
 
 
@@ -465,20 +466,20 @@ CgPredictedEntitySystem::SpawnPredictedEntity(CgPredictedEntitySystem *this)
 
 CgPredictedEntity * __thiscall
 CgPredictedEntitySystem::SpawnClientTrajectoryEntity
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *parentEntity)
 
 {
   int iVar1;
   CgPredictedEntity *pCVar2;
-  CgPredictedEntity *pCVar3;
+  CgPredictedEntity *ent;
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (parentEntity == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(parentEntity)","%s");
   }
-  pCVar3 = this->m_firstFreeEntity;
-  if (pCVar3 == (CgPredictedEntity *)0x0) {
+  ent = this->m_firstFreeEntity;
+  if (ent == (CgPredictedEntity *)0x0) {
     iVar1 = this->m_numEntities;
     if (0x1f < iVar1) {
       Com_PrintWarning(0x11,
@@ -487,22 +488,22 @@ CgPredictedEntitySystem::SpawnClientTrajectoryEntity
       return (CgPredictedEntity *)0x0;
     }
     this->m_numEntities = iVar1 + 1;
-    pCVar3 = this->m_entities + iVar1;
+    ent = this->m_entities + iVar1;
   }
   else {
-    pCVar2 = pCVar3->nextFree;
+    pCVar2 = ent->nextFree;
     this->m_firstFreeEntity = pCVar2;
     if (pCVar2 == (CgPredictedEntity *)0x0) {
       this->m_lastFreeEntity = (CgPredictedEntity *)0x0;
     }
-    pCVar3->nextFree = (CgPredictedEntity *)0x0;
+    ent->nextFree = (CgPredictedEntity *)0x0;
   }
-  if (pCVar3 != (CgPredictedEntity *)0x0) {
-    ResetEntity(this,pCVar3);
-    pCVar3->isInUse = true;
-    pCVar3->predictionState = WAITING_FOR_SERVER_ENT;
-    InitClientTrajectoryEntity(this,param_1,pCVar3);
-    return pCVar3;
+  if (ent != (CgPredictedEntity *)0x0) {
+    ResetEntity(this,ent);
+    ent->isInUse = true;
+    ent->predictionState = WAITING_FOR_SERVER_ENT;
+    InitClientTrajectoryEntity(this,parentEntity,ent);
+    return ent;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x9a,
@@ -518,17 +519,17 @@ CgPredictedEntitySystem::SpawnClientTrajectoryEntity
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgPredictedEntitySystem::InitEntity(CgPredictedEntitySystem *this,CgPredictedEntity *param_1)
+CgPredictedEntitySystem::InitEntity(CgPredictedEntitySystem *this,CgPredictedEntity *ent)
 
 {
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  ResetEntity(this,param_1);
-  param_1->isInUse = true;
-  param_1->predictionState = WAITING_FOR_SERVER_ENT;
+  ResetEntity(this,ent);
+  ent->isInUse = true;
+  ent->predictionState = WAITING_FOR_SERVER_ENT;
   return;
 }
 
@@ -541,7 +542,7 @@ CgPredictedEntitySystem::InitEntity(CgPredictedEntitySystem *this,CgPredictedEnt
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgPredictedEntitySystem::ResetEntity(CgPredictedEntitySystem *this,CgPredictedEntity *param_1)
+CgPredictedEntitySystem::ResetEntity(CgPredictedEntitySystem *this,CgPredictedEntity *ent)
 
 {
   short sVar1;
@@ -549,21 +550,21 @@ CgPredictedEntitySystem::ResetEntity(CgPredictedEntitySystem *this,CgPredictedEn
   uint uVar3;
   bdRandom local_res10 [2];
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  memset(param_1,0,0x388);
+  memset(ent,0,0x388);
   bdRandom::bdRandom(local_res10);
   uVar2 = bdRandom::nextUInt(local_res10);
   bdRandom::~bdRandom(local_res10);
   bdRandom::bdRandom(local_res10);
   uVar3 = bdRandom::nextUInt(local_res10);
   bdRandom::~bdRandom(local_res10);
-  CG_ResetPoseZero(&param_1->pose,uVar3 % 0x22,uVar2 % 0x22);
-  uVar2 = GetEntityIndex(this,param_1);
-  param_1->predictedEntNum = uVar2;
+  CG_ResetPoseZero(&ent->pose,uVar3 % 0x22,uVar2 % 0x22);
+  uVar2 = GetEntityIndex(this,ent);
+  ent->predictedEntNum = uVar2;
   if (0x1f < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xce,
@@ -572,8 +573,8 @@ CgPredictedEntitySystem::ResetEntity(CgPredictedEntitySystem *this,CgPredictedEn
                        "ent->predictedEntNum doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)"
                       );
   }
-  sVar1 = truncate_cast<short,unsigned_int>(param_1->predictedEntNum + 0x9c5);
-  (param_1->s).number = sVar1;
+  sVar1 = truncate_cast<short,unsigned_int>(ent->predictedEntNum + 0x9c5);
+  (ent->s).number = sVar1;
   if (0x1f < (int)sVar1 - 0x9c5U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xd1,
@@ -583,56 +584,56 @@ CgPredictedEntitySystem::ResetEntity(CgPredictedEntitySystem *this,CgPredictedEn
                        "ent->s.number not in [ENTITYNUM_PREDICTED_ENT_START, ENTITYNUM_PREDICTED_ENT_END - 1]\n\t%i not in [%i, %i]"
                       );
   }
-  param_1->serverEntNum = 0x7ff;
-  param_1->parentEntNum = 0x7ff;
-  param_1->ownerEntNum = 0x7ff;
-  param_1->missileTargetEnt = 0x7ff;
-  param_1->predictionState = WAITING_TO_SPAWN;
-  param_1->initialSpawnType = ET_FIRST;
-  (param_1->linkInfo).parentEntNum = 0x7ff;
-  (param_1->linkInfo).tagName = 0;
-  (param_1->entityWeapon).weaponIdx = 0;
-  (param_1->entityWeapon).stickerIndices[0] = 0;
-  (param_1->entityWeapon).stickerIndices[1] = 0;
-  (param_1->entityWeapon).stickerIndices[2] = 0;
-  *(undefined8 *)((param_1->entityWeapon).stickerIndices + 3) = 0;
-  (param_1->entityWeapon).weaponAttachments[2] = '\0';
-  (param_1->entityWeapon).weaponAttachments[3] = '\0';
-  (param_1->entityWeapon).weaponAttachments[4] = '\0';
-  (param_1->entityWeapon).weaponAttachments[5] = '\0';
-  (param_1->entityWeapon).weaponAttachments[6] = '\0';
-  (param_1->entityWeapon).weaponAttachments[7] = '\0';
-  (param_1->entityWeapon).weaponAttachments[8] = '\0';
-  (param_1->entityWeapon).weaponAttachments[9] = '\0';
-  *(undefined8 *)((param_1->entityWeapon).weaponAttachments + 10) = 0;
-  (param_1->entityWeapon).attachmentVariationIndices[5] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[6] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[7] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[8] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[9] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[10] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0xb] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0xc] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0xd] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0xe] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0xf] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x10] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x11] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x12] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x13] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x14] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x15] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x16] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x17] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x18] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x19] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x1a] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x1b] = '\0';
-  (param_1->entityWeapon).attachmentVariationIndices[0x1c] = '\0';
-  (param_1->entityWeapon).weaponCamo = '\0';
-  (param_1->entityWeapon).weaponLootId = '\0';
-  (param_1->entityWeapon).scopeVariation = '\0';
-  (param_1->entityWeapon).visualAttachmentHighAddr = '\0';
+  ent->serverEntNum = 0x7ff;
+  ent->parentEntNum = 0x7ff;
+  ent->ownerEntNum = 0x7ff;
+  ent->missileTargetEnt = 0x7ff;
+  ent->predictionState = WAITING_TO_SPAWN;
+  ent->initialSpawnType = ET_FIRST;
+  (ent->linkInfo).parentEntNum = 0x7ff;
+  (ent->linkInfo).tagName = 0;
+  (ent->entityWeapon).weaponIdx = 0;
+  (ent->entityWeapon).stickerIndices[0] = 0;
+  (ent->entityWeapon).stickerIndices[1] = 0;
+  (ent->entityWeapon).stickerIndices[2] = 0;
+  *(undefined8 *)((ent->entityWeapon).stickerIndices + 3) = 0;
+  (ent->entityWeapon).weaponAttachments[2] = '\0';
+  (ent->entityWeapon).weaponAttachments[3] = '\0';
+  (ent->entityWeapon).weaponAttachments[4] = '\0';
+  (ent->entityWeapon).weaponAttachments[5] = '\0';
+  (ent->entityWeapon).weaponAttachments[6] = '\0';
+  (ent->entityWeapon).weaponAttachments[7] = '\0';
+  (ent->entityWeapon).weaponAttachments[8] = '\0';
+  (ent->entityWeapon).weaponAttachments[9] = '\0';
+  *(undefined8 *)((ent->entityWeapon).weaponAttachments + 10) = 0;
+  (ent->entityWeapon).attachmentVariationIndices[5] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[6] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[7] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[8] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[9] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[10] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0xb] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0xc] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0xd] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0xe] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0xf] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x10] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x11] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x12] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x13] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x14] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x15] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x16] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x17] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x18] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x19] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x1a] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x1b] = '\0';
+  (ent->entityWeapon).attachmentVariationIndices[0x1c] = '\0';
+  (ent->entityWeapon).weaponCamo = '\0';
+  (ent->entityWeapon).weaponLootId = '\0';
+  (ent->entityWeapon).scopeVariation = '\0';
+  (ent->entityWeapon).visualAttachmentHighAddr = '\0';
   return;
 }
 
@@ -645,15 +646,15 @@ CgPredictedEntitySystem::ResetEntity(CgPredictedEntitySystem *this,CgPredictedEn
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __thiscall
-CgPredictedEntitySystem::GetEntityIndex(CgPredictedEntitySystem *this,CgPredictedEntity *param_1)
+CgPredictedEntitySystem::GetEntityIndex(CgPredictedEntitySystem *this,CgPredictedEntity *ent)
 
 {
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  return (int)(((longlong)param_1 + (-0x18 - (longlong)this)) / 0x388);
+  return (int)(((longlong)ent + (-0x18 - (longlong)this)) / 0x388);
 }
 
 
@@ -682,7 +683,7 @@ CgPredictedEntitySystem::GetEntityIndex(CgPredictedEntitySystem *this,CgPredicte
 
 void __thiscall
 CgPredictedEntitySystem::FreePredictedEntity
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *entToFree)
 
 {
   uint *puVar1;
@@ -692,25 +693,26 @@ CgPredictedEntitySystem::FreePredictedEntity
   centity_t *pcVar5;
   
   while( true ) {
-    if (param_1 == (CgPredictedEntity *)0x0) {
+    if (entToFree == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xe8,
                          ASSERT_TYPE_ASSERT,"(entToFree)","%s");
     }
-    if (param_1->isInUse == false) {
+    if (entToFree->isInUse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xe9,
                          ASSERT_TYPE_ASSERT,"(entToFree->isInUse)","%s");
     }
-    if (param_1->nextFree != (CgPredictedEntity *)0x0) {
+    if (entToFree->nextFree != (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xea,
                          ASSERT_TYPE_ASSERT,"(!entToFree->nextFree)","%s");
     }
-    pCVar3 = param_1->clientTrajectoryEntity;
-    if (((param_1->predictionState != CLIENT_TRAJECTORY_ENTITY) && (param_1->serverEntNum != 0x7ff))
-       && (pcVar5 = CG_GetEntity(this->m_localClientNum,param_1->serverEntNum),
-          (pcVar5->flags & 1) != 0)) {
+    pCVar3 = entToFree->clientTrajectoryEntity;
+    if (((entToFree->predictionState != CLIENT_TRAJECTORY_ENTITY) &&
+        (entToFree->serverEntNum != 0x7ff)) &&
+       (pcVar5 = CG_GetEntity(this->m_localClientNum,entToFree->serverEntNum),
+       (pcVar5->flags & 1) != 0)) {
       sVar2 = (pcVar5->nextState).number;
       if (0x7ff < (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
@@ -724,19 +726,19 @@ CgPredictedEntitySystem::FreePredictedEntity
     if (LOCAL_CLIENT_1 < this->m_localClientNum) break;
     if (g_particleManager + (int)this->m_localClientNum != (ParticleManager *)0x0) {
       ParticleManager::KillAllSystemsOnDObjImmediate
-                (g_particleManager + (int)this->m_localClientNum,(int)(param_1->s).number,true);
+                (g_particleManager + (int)this->m_localClientNum,(int)(entToFree->s).number,true);
     }
-    Com_SafeClientDObjFree((int)(param_1->s).number,this->m_localClientNum);
-    ResetEntity(this,param_1);
+    Com_SafeClientDObjFree((int)(entToFree->s).number,this->m_localClientNum);
+    ResetEntity(this,entToFree);
     pCVar4 = this->m_firstFreeEntity;
-    this->m_firstFreeEntity = param_1;
+    this->m_firstFreeEntity = entToFree;
     if (pCVar4 == (CgPredictedEntity *)0x0) {
-      this->m_lastFreeEntity = param_1;
+      this->m_lastFreeEntity = entToFree;
     }
     else {
-      param_1->nextFree = pCVar4;
+      entToFree->nextFree = pCVar4;
     }
-    if ((pCVar3 == (CgPredictedEntity *)0x0) || (param_1 = pCVar3, pCVar3->isInUse == false)) {
+    if ((pCVar3 == (CgPredictedEntity *)0x0) || (entToFree = pCVar3, pCVar3->isInUse == false)) {
       return;
     }
   }
@@ -770,33 +772,33 @@ CgPredictedEntitySystem::FreePredictedEntity
 
 DObj * __thiscall
 CgPredictedEntitySystem::GetDObj
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1,DObjModel *param_2,
-          ushort param_3,bool *param_4)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *ent,DObjModel *dobjModels,
+          ushort numModels,bool *outCreatedNew)
 
 {
   DObj *pDVar1;
   longlong lVar2;
   DObjModel *pDVar3;
   XModel **ppXVar4;
-  int iVar5;
+  int entnum;
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_4 == (bool *)0x0) {
+  if (outCreatedNew == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(outCreatedNew)","%s");
   }
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (0x1f < (uint)(((longlong)param_1 + (-0x18 - (longlong)this)) / 0x388)) {
-    if (param_1 != (CgPredictedEntity *)0x0) {
+  if (0x1f < (uint)(((longlong)ent + (-0x18 - (longlong)this)) / 0x388)) {
+    if (ent != (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x123
                          ,ASSERT_TYPE_ASSERT,
@@ -808,33 +810,34 @@ CgPredictedEntitySystem::GetDObj
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pDVar1 = Com_GetClientDObj((int)(param_1->s).number,this->m_localClientNum);
+  pDVar1 = Com_GetClientDObj((int)(ent->s).number,this->m_localClientNum);
   if (pDVar1 != (DObj *)0x0) {
-    if (pDVar1->numModels == param_3) {
+    if (pDVar1->numModels == numModels) {
       lVar2 = 0;
-      if (param_3 != 0) {
+      if (numModels != 0) {
         ppXVar4 = pDVar1->models;
-        pDVar3 = param_2;
+        pDVar3 = dobjModels;
         do {
           if (*ppXVar4 != pDVar3->model) goto LAB_141d39c07;
           lVar2 = lVar2 + 1;
           ppXVar4 = ppXVar4 + 1;
           pDVar3 = pDVar3 + 1;
-        } while (lVar2 < (longlong)(ulonglong)param_3);
+        } while (lVar2 < (longlong)(ulonglong)numModels);
       }
-      if (pDVar1->numModels == param_3) {
-        *param_4 = false;
+      if (pDVar1->numModels == numModels) {
+        *outCreatedNew = false;
         return pDVar1;
       }
     }
 LAB_141d39c07:
-    Com_SafeClientDObjFree((int)(param_1->s).number,this->m_localClientNum);
+    Com_SafeClientDObjFree((int)(ent->s).number,this->m_localClientNum);
   }
-  iVar5 = (int)(param_1->s).number;
+  entnum = (int)(ent->s).number;
   pDVar1 = Com_ClientDObjCreate
-                     (param_2,param_3,(XAnimTree *)0x0,iVar5,this->m_localClientNum,false,iVar5);
+                     (dobjModels,numModels,(XAnimTree *)0x0,entnum,this->m_localClientNum,false,
+                      entnum);
   if (pDVar1 != (DObj *)0x0) {
-    *param_4 = true;
+    *outCreatedNew = true;
     return pDVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -890,34 +893,34 @@ bool __thiscall CgPredictedEntitySystem::CanSpawnNewEntities(CgPredictedEntitySy
 void __thiscall CgPredictedEntitySystem::Update(CgPredictedEntitySystem *this)
 
 {
-  int iVar1;
-  int iVar2;
-  int iVar3;
-  cg_t *pcVar4;
+  int timeElapsed;
+  int updateTime;
+  int prevUpdateTime;
+  cg_t *pcVar1;
   CgMissile *this_00;
-  entityType_s *peVar5;
-  int iVar6;
+  entityType_s *peVar2;
+  int iVar3;
   
-  pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if (pcVar4 == (cg_t *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  iVar6 = 0;
+  iVar3 = 0;
   if (0 < this->m_numEntities) {
-    peVar5 = &this->m_entities[0].initialSpawnType;
+    peVar2 = &this->m_entities[0].initialSpawnType;
     do {
-      if (*(bool *)(peVar5 + 0x14) != false) {
-        if (*peVar5 != ET_MISSILE) {
+      if (*(bool *)(peVar2 + 0x14) != false) {
+        if (*peVar2 != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",
                              0x168,ASSERT_TYPE_ASSERT,"",
                              "Unhandled entity type: %d in CgPredictedEntitySystem::Update.");
         }
-        iVar1 = pcVar4->frametime;
-        iVar2 = pcVar4->time;
-        iVar3 = pcVar4->oldTime;
+        timeElapsed = pcVar1->frametime;
+        updateTime = pcVar1->time;
+        prevUpdateTime = pcVar1->oldTime;
         this_00 = CgMissile::GetSystem(this->m_localClientNum);
         if (this_00 == (CgMissile *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -925,11 +928,12 @@ void __thiscall CgPredictedEntitySystem::Update(CgPredictedEntitySystem *this)
                              0x204,ASSERT_TYPE_ASSERT,"(missileSystem)","%s");
         }
         CgMissile::UpdateMissilePrediction
-                  (this_00,(CgPredictedEntity *)(peVar5 + -0x1ae),iVar3,iVar2,iVar1);
+                  (this_00,(CgPredictedEntity *)(peVar2 + -0x1ae),prevUpdateTime,updateTime,
+                   timeElapsed);
       }
-      iVar6 = iVar6 + 1;
-      peVar5 = peVar5 + 0x1c4;
-    } while (iVar6 < this->m_numEntities);
+      iVar3 = iVar3 + 1;
+      peVar2 = peVar2 + 0x1c4;
+    } while (iVar3 < this->m_numEntities);
   }
   return;
 }
@@ -965,35 +969,35 @@ void __thiscall CgPredictedEntitySystem::Update(CgPredictedEntitySystem *this)
 void __thiscall CgPredictedEntitySystem::PreAddPacketEntitiesUpdate(CgPredictedEntitySystem *this)
 
 {
-  int iVar1;
-  int iVar2;
-  int iVar3;
-  cg_t *pcVar4;
+  int timeElapsed;
+  int updateTime;
+  int prevUpdateTime;
+  cg_t *pcVar1;
   CgMissile *this_00;
-  entityType_s *peVar5;
-  int iVar6;
+  entityType_s *peVar2;
+  int iVar3;
   
-  pcVar4 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if (pcVar4 == (cg_t *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  iVar6 = 0;
+  iVar3 = 0;
   if (0 < this->m_numEntities) {
-    peVar5 = &this->m_entities[0].initialSpawnType;
+    peVar2 = &this->m_entities[0].initialSpawnType;
     do {
-      if (*(bool *)(peVar5 + 0x14) != false) {
-        if (*peVar5 != ET_MISSILE) {
+      if (*(bool *)(peVar2 + 0x14) != false) {
+        if (*peVar2 != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",
                              0x182,ASSERT_TYPE_ASSERT,"",
                              "Unhandled entity type: %d in CgPredictedEntitySystem::PreAddPacketEntitiesUpdate."
                             );
         }
-        iVar1 = pcVar4->frametime;
-        iVar2 = pcVar4->time;
-        iVar3 = pcVar4->oldTime;
+        timeElapsed = pcVar1->frametime;
+        updateTime = pcVar1->time;
+        prevUpdateTime = pcVar1->oldTime;
         this_00 = CgMissile::GetSystem(this->m_localClientNum);
         if (this_00 == (CgMissile *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1001,11 +1005,12 @@ void __thiscall CgPredictedEntitySystem::PreAddPacketEntitiesUpdate(CgPredictedE
                              0x20d,ASSERT_TYPE_ASSERT,"(missileSystem)","%s");
         }
         CgMissile::PreAddPacketEntitiesUpdateMissile
-                  (this_00,(CgPredictedEntity *)(peVar5 + -0x1ae),iVar3,iVar2,iVar1);
+                  (this_00,(CgPredictedEntity *)(peVar2 + -0x1ae),prevUpdateTime,updateTime,
+                   timeElapsed);
       }
-      iVar6 = iVar6 + 1;
-      peVar5 = peVar5 + 0x1c4;
-    } while (iVar6 < this->m_numEntities);
+      iVar3 = iVar3 + 1;
+      peVar2 = peVar2 + 0x1c4;
+    } while (iVar3 < this->m_numEntities);
   }
   return;
 }
@@ -1182,7 +1187,7 @@ void __thiscall CgPredictedEntitySystem::PostSnapshotInit(CgPredictedEntitySyste
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 void __thiscall
-CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t *param_1)
+CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t *cent)
 
 {
   uint *puVar1;
@@ -1193,21 +1198,21 @@ CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t
   cg_t *pcVar6;
   CgPredictedEntityState *pCVar7;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if (((param_1->nextState).eType == ET_MISSILE) &&
-     (bVar4 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(param_1->nextState).lerp.u),
+  if (((cent->nextState).eType == ET_MISSILE) &&
+     (bVar4 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(cent->nextState).lerp.u),
      !bVar4)) {
     iVar5 = BgPredictedEntitySystem::GetClientNumFromPredictionKey
-                      ((uint *)&(param_1->nextState).lerp.u);
+                      ((uint *)&(cent->nextState).lerp.u);
     pcVar6 = CG_GetLocalClientGlobals(this->m_localClientNum);
     if (iVar5 == (pcVar6->predictedPlayerState).clientNum) {
       iVar5 = 0;
@@ -1216,8 +1221,8 @@ CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t
         do {
           if (((*(bool *)(pCVar7 + 0xc) != false) && (*pCVar7 != CLIENT_TRAJECTORY_ENTITY)) &&
              (bVar4 = BgPredictedEntitySystem::IsSamePredictionKey
-                                ((uint *)&(param_1->nextState).lerp.u,(uint *)(pCVar7 + -0xbf)),
-             bVar4)) {
+                                ((uint *)&(cent->nextState).lerp.u,(uint *)(pCVar7 + -0xbf)), bVar4)
+             ) {
             if (*pCVar7 == WAITING_FOR_SERVER_ENT) {
               *pCVar7 = BLENDING_TO_SERVER_ENT;
             }
@@ -1227,7 +1232,7 @@ CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp"
                                  ,0x1d5,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
             }
-            sVar2 = (param_1->nextState).number;
+            sVar2 = (cent->nextState).number;
             if (0x7ff < (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -1236,15 +1241,14 @@ CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t
             }
             puVar1 = (this->m_centPredictedEntityLookup).array + ((uint)(int)sVar2 >> 5);
             *puVar1 = *puVar1 | 0x80000000U >> ((byte)sVar2 & 0x1f);
-            pCVar7[3] = (int)(param_1->nextState).number;
+            pCVar7[3] = (int)(cent->nextState).number;
             if (pCVar7[4] == 0) {
               pCVar7[4] = pcVar6->time;
             }
             if (*(CgPredictedEntity **)(pCVar7 + -0x19) == (CgPredictedEntity *)0x0) {
               return;
             }
-            (*(CgPredictedEntity **)(pCVar7 + -0x19))->serverEntNum =
-                 (int)(param_1->nextState).number;
+            (*(CgPredictedEntity **)(pCVar7 + -0x19))->serverEntNum = (int)(cent->nextState).number;
             if ((*(CgPredictedEntity **)(pCVar7 + -0x19))->serverEntTime != 0) {
               return;
             }
@@ -1270,9 +1274,9 @@ CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",
                              499,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        if ((pcVar6->time - (param_1->nextState).lerp.u.anonymous.data[2] < VALIDATION_TIME_MS) &&
+        if ((pcVar6->time - (cent->nextState).lerp.u.anonymous.data[2] < VALIDATION_TIME_MS) &&
            (bVar4 = CG_Missile_HasPredictedMissileForTime
-                              ((param_1->nextState).lerp.u.anonymous.data[0]), !bVar4)) {
+                              ((cent->nextState).lerp.u.anonymous.data[0]), !bVar4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",
                              0x1fa,ASSERT_TYPE_ASSERT,
@@ -1296,8 +1300,8 @@ CgPredictedEntitySystem::EvalSnapshotEnt(CgPredictedEntitySystem *this,centity_t
 
 void __thiscall
 CgPredictedEntitySystem::UpdateMissile
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1,int param_2,int param_3,
-          int param_4)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *ent,int prevUpdateTime,int updateTime,
+          int timeElapsed)
 
 {
   CgMissile *this_00;
@@ -1308,7 +1312,7 @@ CgPredictedEntitySystem::UpdateMissile
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(missileSystem)","%s");
   }
-  CgMissile::UpdateMissilePrediction(this_00,param_1,param_2,param_3,param_4);
+  CgMissile::UpdateMissilePrediction(this_00,ent,prevUpdateTime,updateTime,timeElapsed);
   return;
 }
 
@@ -1322,8 +1326,8 @@ CgPredictedEntitySystem::UpdateMissile
 
 void __thiscall
 CgPredictedEntitySystem::PreAddPacketEntitiesUpdateMissile
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1,int param_2,int param_3,
-          int param_4)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *ent,int prevUpdateTime,int updateTime,
+          int timeElapsed)
 
 {
   CgMissile *this_00;
@@ -1334,7 +1338,7 @@ CgPredictedEntitySystem::PreAddPacketEntitiesUpdateMissile
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x20d,
                        ASSERT_TYPE_ASSERT,"(missileSystem)","%s");
   }
-  CgMissile::PreAddPacketEntitiesUpdateMissile(this_00,param_1,param_2,param_3,param_4);
+  CgMissile::PreAddPacketEntitiesUpdateMissile(this_00,ent,prevUpdateTime,updateTime,timeElapsed);
   return;
 }
 
@@ -1348,20 +1352,20 @@ CgPredictedEntitySystem::PreAddPacketEntitiesUpdateMissile
 
 void __thiscall
 CgPredictedEntitySystem::UpdatePose
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1,vec3_t *param_2,vec3_t *param_3)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *ent,vec3_t *newOrigin,vec3_t *newAngles)
 
 {
   longlong lVar1;
   vec3_t *pvVar2;
   vec3_t local_30 [2];
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (0x1f < (uint)(((longlong)param_1 + (-0x18 - (longlong)this)) / 0x388)) {
-    if (param_1 == (CgPredictedEntity *)0x0) {
+  if (0x1f < (uint)(((longlong)ent + (-0x18 - (longlong)this)) / 0x388)) {
+    if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0xe1,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
@@ -1373,16 +1377,16 @@ CgPredictedEntitySystem::UpdatePose
                        "GetEntityIndex( ent ) doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)"
                       );
   }
-  (param_1->pose).eType = (char)(param_1->s).eType;
-  (param_1->pose).prevAngles.v[0] = (param_1->pose).angles.v[0];
-  (param_1->pose).prevAngles.v[1] = (param_1->pose).angles.v[1];
-  (param_1->pose).prevAngles.v[2] = (param_1->pose).angles.v[2];
-  CG_GetPrevPoseOrigin(&param_1->pose,local_30);
-  CG_SetPrevPoseOrigin(&param_1->pose,local_30);
-  CG_SetPoseOrigin(&param_1->pose,param_2);
-  (param_1->pose).angles.v[0] = param_3->v[0];
-  (param_1->pose).angles.v[1] = param_3->v[1];
-  (param_1->pose).angles.v[2] = param_3->v[2];
+  (ent->pose).eType = (char)(ent->s).eType;
+  (ent->pose).prevAngles.v[0] = (ent->pose).angles.v[0];
+  (ent->pose).prevAngles.v[1] = (ent->pose).angles.v[1];
+  (ent->pose).prevAngles.v[2] = (ent->pose).angles.v[2];
+  CG_GetPrevPoseOrigin(&ent->pose,local_30);
+  CG_SetPrevPoseOrigin(&ent->pose,local_30);
+  CG_SetPoseOrigin(&ent->pose,newOrigin);
+  (ent->pose).angles.v[0] = newAngles->v[0];
+  (ent->pose).angles.v[1] = newAngles->v[1];
+  (ent->pose).angles.v[2] = newAngles->v[2];
   pvVar2 = local_30;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)pvVar2 = 0;
@@ -1402,18 +1406,17 @@ CgPredictedEntitySystem::UpdatePose
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-CgPredictedEntitySystem::HasAssociatedPredictedEntity
-          (CgPredictedEntitySystem *this,centity_t *param_1)
+CgPredictedEntitySystem::HasAssociatedPredictedEntity(CgPredictedEntitySystem *this,centity_t *cent)
 
 {
   short sVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  sVar1 = (param_1->nextState).number;
+  sVar1 = (cent->nextState).number;
   if (0x7ff < (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -1436,18 +1439,18 @@ CgPredictedEntitySystem::HasAssociatedPredictedEntity
 
 void __thiscall
 CgPredictedEntitySystem::DisassociateFromPredictedEntity
-          (CgPredictedEntitySystem *this,centity_t *param_1)
+          (CgPredictedEntitySystem *this,centity_t *cent)
 
 {
   uint *puVar1;
   short sVar2;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x22e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  sVar2 = (param_1->nextState).number;
+  sVar2 = (cent->nextState).number;
   if (0x7ff < (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
@@ -1469,7 +1472,8 @@ CgPredictedEntitySystem::DisassociateFromPredictedEntity
 
 void __thiscall
 CgPredictedEntitySystem::InitClientTrajectoryEntity
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1,CgPredictedEntity *param_2)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *parentEntity,
+          CgPredictedEntity *clientTrajectoryEntity)
 
 {
   BgWeaponHandle *pBVar1;
@@ -1499,313 +1503,321 @@ CgPredictedEntitySystem::InitClientTrajectoryEntity
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> GVar25;
   undefined3 uVar26;
   undefined8 *puVar27;
-  cpose_t *pcVar28;
-  short sVar29;
-  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var30;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var31;
-  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var32;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var33;
-  CgPredictedEntity *pCVar34;
-  undefined8 *puVar35;
+  cpose_t *pose;
+  short sVar28;
+  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *p_Var29;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var30;
+  _func___cdecl_void_vec3_t_ptr_vec4_t_ptr *functionPointer;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *functionPointer_00;
+  CgPredictedEntity *pCVar31;
+  undefined8 *puVar32;
+  cpose_t *pcVar33;
+  cpose_t *pcVar34;
+  CgPredictedEntity *pCVar35;
   cpose_t *pcVar36;
   cpose_t *pcVar37;
-  CgPredictedEntity *pCVar38;
-  cpose_t *pcVar39;
-  cpose_t *pcVar40;
-  longlong lVar41;
-  longlong lVar42;
-  vec3_t *pvVar43;
+  longlong lVar38;
+  longlong lVar39;
+  vec3_t *pvVar40;
   vec3_t local_178;
   undefined8 local_168;
   undefined8 local_158 [36];
   
   local_168 = 0xfffffffffffffffe;
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (parentEntity == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x235,
                        ASSERT_TYPE_ASSERT,"(parentEntity)","%s");
   }
-  if (param_2 == (CgPredictedEntity *)0x0) {
+  if (clientTrajectoryEntity == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(clientTrajectoryEntity)","%s");
   }
-  iVar2 = param_2->predictedEntNum;
-  pcVar28 = &param_2->pose;
-  p_Var30 = ObfuscateSetFunctionPointer_origin((param_2->pose).origin.Set_origin,pcVar28);
-  p_Var31 = ObfuscateGetFunctionPointer_origin((param_2->pose).origin.Get_origin,pcVar28);
-  p_Var32 = ObfuscateSetFunctionPointer_prevOrigin
-                      ((param_2->pose).prevOrigin.Set_prevOrigin,pcVar28);
-  p_Var33 = ObfuscateGetFunctionPointer_prevOrigin
-                      ((param_2->pose).prevOrigin.Get_prevOrigin,pcVar28);
-  lVar41 = 2;
-  lVar42 = 2;
-  pcVar40 = pcVar28;
-  pcVar37 = &param_1->pose;
+  iVar2 = clientTrajectoryEntity->predictedEntNum;
+  pose = &clientTrajectoryEntity->pose;
+  p_Var29 = ObfuscateSetFunctionPointer_origin
+                      ((clientTrajectoryEntity->pose).origin.Set_origin,pose);
+  p_Var30 = ObfuscateGetFunctionPointer_origin
+                      ((clientTrajectoryEntity->pose).origin.Get_origin,pose);
+  functionPointer =
+       ObfuscateSetFunctionPointer_prevOrigin
+                 ((clientTrajectoryEntity->pose).prevOrigin.Set_prevOrigin,pose);
+  functionPointer_00 =
+       ObfuscateGetFunctionPointer_prevOrigin
+                 ((clientTrajectoryEntity->pose).prevOrigin.Get_prevOrigin,pose);
+  lVar38 = 2;
+  lVar39 = 2;
+  pcVar37 = pose;
+  pcVar34 = &parentEntity->pose;
   do {
-    pcVar39 = pcVar37;
-    pcVar36 = pcVar40;
-    uVar9 = pcVar39->cullIn;
-    uVar10 = pcVar39->isPosePrecise;
-    uVar11 = pcVar39->entOriginSet;
-    lVar12 = pcVar39->mdaoCullIn;
-    uVar13 = pcVar39->ragdollFlags;
-    uVar14 = pcVar39->isEntityPose;
-    uVar15 = pcVar39->hasStaleEntityPose;
-    uVar16 = pcVar39->mayhemInstanceId;
-    bVar17 = pcVar39->isMayhem;
-    bVar18 = pcVar39->reusePreviousSkelPose;
-    uVar19 = *(undefined2 *)&pcVar39->field_0xe;
-    pcVar36->eType = pcVar39->eType;
-    pcVar36->cullIn = uVar9;
-    pcVar36->isPosePrecise = uVar10;
-    pcVar36->entOriginSet = uVar11;
-    pcVar36->mdaoCullIn = lVar12;
-    pcVar36->ragdollFlags = uVar13;
-    pcVar36->isEntityPose = uVar14;
-    pcVar36->hasStaleEntityPose = uVar15;
-    pcVar36->mayhemInstanceId = uVar16;
-    pcVar36->isMayhem = bVar17;
-    pcVar36->reusePreviousSkelPose = bVar18;
-    *(undefined2 *)&pcVar36->field_0xe = uVar19;
-    iVar20 = pcVar39->killcamRagdollHandle;
-    uVar3 = *(undefined8 *)&pcVar39->physicsId;
-    pcVar36->ragdollHandle = pcVar39->ragdollHandle;
-    pcVar36->killcamRagdollHandle = iVar20;
-    *(undefined8 *)&pcVar36->physicsId = uVar3;
-    p_Var4 = (pcVar39->origin).Set_origin;
-    *(undefined8 *)((longlong)&pcVar36->actualOrigin + 4) =
-         *(undefined8 *)((longlong)&pcVar39->actualOrigin + 4);
-    (pcVar36->origin).Set_origin = p_Var4;
-    uVar3 = *(undefined8 *)&(pcVar39->origin).origin;
-    (pcVar36->origin).Get_origin = (pcVar39->origin).Get_origin;
-    *(undefined8 *)&(pcVar36->origin).origin = uVar3;
-    uVar3 = *(undefined8 *)&pcVar39->angles;
-    *(undefined8 *)((longlong)&(pcVar36->origin).origin + 8) =
-         *(undefined8 *)((longlong)&(pcVar39->origin).origin + 8);
-    *(undefined8 *)&pcVar36->angles = uVar3;
-    p_Var4 = (pcVar39->prevOrigin).Set_prevOrigin;
-    *(undefined8 *)((longlong)&pcVar36->angles + 8) =
-         *(undefined8 *)((longlong)&pcVar39->angles + 8);
-    (pcVar36->prevOrigin).Set_prevOrigin = p_Var4;
-    uVar3 = *(undefined8 *)&(pcVar39->prevOrigin).prevOrigin;
-    (pcVar36->prevOrigin).Get_prevOrigin = (pcVar39->prevOrigin).Get_prevOrigin;
-    *(undefined8 *)&(pcVar36->prevOrigin).prevOrigin = uVar3;
-    pcVar40 = (cpose_t *)((pcVar36->prevAngles).v + 2);
-    uVar3 = *(undefined8 *)&pcVar39->prevAngles;
-    *(undefined8 *)((longlong)&(pcVar36->prevOrigin).prevOrigin + 8) =
-         *(undefined8 *)((longlong)&(pcVar39->prevOrigin).prevOrigin + 8);
-    *(undefined8 *)&pcVar36->prevAngles = uVar3;
-    pcVar37 = (cpose_t *)((pcVar39->prevAngles).v + 2);
-    lVar42 = lVar42 + -1;
-  } while (lVar42 != 0);
-  uVar9 = pcVar37->cullIn;
-  uVar10 = pcVar37->isPosePrecise;
-  uVar11 = pcVar37->entOriginSet;
-  lVar12 = pcVar37->mdaoCullIn;
-  iVar20 = (pcVar39->skinCacheEntry).skinnedCachedOffset;
-  uVar21 = (pcVar39->skinCacheEntry).numSkinnedVerts;
-  pcVar40->eType = pcVar37->eType;
-  pcVar40->cullIn = uVar9;
-  pcVar40->isPosePrecise = uVar10;
-  pcVar40->entOriginSet = uVar11;
-  pcVar40->mdaoCullIn = lVar12;
-  (pcVar36->skinCacheEntry).skinnedCachedOffset = iVar20;
-  (pcVar36->skinCacheEntry).numSkinnedVerts = uVar21;
-  iVar20 = (pcVar39->skinCacheEntry).subdivCacheOffset;
-  uVar3 = *(undefined8 *)&(pcVar39->skinCacheEntry).subdivCacheFrameCount;
-  (pcVar36->skinCacheEntry).subdivCacheSize = (pcVar39->skinCacheEntry).subdivCacheSize;
-  (pcVar36->skinCacheEntry).subdivCacheOffset = iVar20;
-  *(undefined8 *)&(pcVar36->skinCacheEntry).subdivCacheFrameCount = uVar3;
-  (param_2->pose).origin.Set_origin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
-  (param_2->pose).origin.Get_origin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
-  (param_2->pose).prevOrigin.Set_prevOrigin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
-  (param_2->pose).prevOrigin.Get_prevOrigin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
-  p_Var30 = ObfuscateSetFunctionPointer_origin(p_Var30,pcVar28);
-  (param_2->pose).origin.Set_origin = p_Var30;
-  p_Var31 = ObfuscateGetFunctionPointer_origin(p_Var31,pcVar28);
-  (param_2->pose).origin.Get_origin = p_Var31;
-  p_Var30 = ObfuscateSetFunctionPointer_prevOrigin(p_Var32,pcVar28);
-  (param_2->pose).prevOrigin.Set_prevOrigin = p_Var30;
-  p_Var31 = ObfuscateGetFunctionPointer_prevOrigin(p_Var33,pcVar28);
-  (param_2->pose).prevOrigin.Get_prevOrigin = p_Var31;
-  CG_GetPoseOrigin(&param_1->pose,&local_178);
-  CG_SetPoseOrigin(pcVar28,&local_178);
-  CG_GetPrevPoseOrigin(&param_1->pose,&local_178);
-  CG_SetPrevPoseOrigin(pcVar28,&local_178);
-  pvVar43 = &local_178;
-  for (lVar42 = 0xc; lVar42 != 0; lVar42 = lVar42 + -1) {
-    *(undefined1 *)pvVar43 = 0;
-    pvVar43 = (vec3_t *)((longlong)pvVar43 + 1);
+    pcVar36 = pcVar34;
+    pcVar33 = pcVar37;
+    uVar9 = pcVar36->cullIn;
+    uVar10 = pcVar36->isPosePrecise;
+    uVar11 = pcVar36->entOriginSet;
+    lVar12 = pcVar36->mdaoCullIn;
+    uVar13 = pcVar36->ragdollFlags;
+    uVar14 = pcVar36->isEntityPose;
+    uVar15 = pcVar36->hasStaleEntityPose;
+    uVar16 = pcVar36->mayhemInstanceId;
+    bVar17 = pcVar36->isMayhem;
+    bVar18 = pcVar36->reusePreviousSkelPose;
+    uVar19 = *(undefined2 *)&pcVar36->field_0xe;
+    pcVar33->eType = pcVar36->eType;
+    pcVar33->cullIn = uVar9;
+    pcVar33->isPosePrecise = uVar10;
+    pcVar33->entOriginSet = uVar11;
+    pcVar33->mdaoCullIn = lVar12;
+    pcVar33->ragdollFlags = uVar13;
+    pcVar33->isEntityPose = uVar14;
+    pcVar33->hasStaleEntityPose = uVar15;
+    pcVar33->mayhemInstanceId = uVar16;
+    pcVar33->isMayhem = bVar17;
+    pcVar33->reusePreviousSkelPose = bVar18;
+    *(undefined2 *)&pcVar33->field_0xe = uVar19;
+    iVar20 = pcVar36->killcamRagdollHandle;
+    uVar3 = *(undefined8 *)&pcVar36->physicsId;
+    pcVar33->ragdollHandle = pcVar36->ragdollHandle;
+    pcVar33->killcamRagdollHandle = iVar20;
+    *(undefined8 *)&pcVar33->physicsId = uVar3;
+    p_Var4 = (pcVar36->origin).Set_origin;
+    *(undefined8 *)((longlong)&pcVar33->actualOrigin + 4) =
+         *(undefined8 *)((longlong)&pcVar36->actualOrigin + 4);
+    (pcVar33->origin).Set_origin = p_Var4;
+    uVar3 = *(undefined8 *)&(pcVar36->origin).origin;
+    (pcVar33->origin).Get_origin = (pcVar36->origin).Get_origin;
+    *(undefined8 *)&(pcVar33->origin).origin = uVar3;
+    uVar3 = *(undefined8 *)&pcVar36->angles;
+    *(undefined8 *)((longlong)&(pcVar33->origin).origin + 8) =
+         *(undefined8 *)((longlong)&(pcVar36->origin).origin + 8);
+    *(undefined8 *)&pcVar33->angles = uVar3;
+    p_Var4 = (pcVar36->prevOrigin).Set_prevOrigin;
+    *(undefined8 *)((longlong)&pcVar33->angles + 8) =
+         *(undefined8 *)((longlong)&pcVar36->angles + 8);
+    (pcVar33->prevOrigin).Set_prevOrigin = p_Var4;
+    uVar3 = *(undefined8 *)&(pcVar36->prevOrigin).prevOrigin;
+    (pcVar33->prevOrigin).Get_prevOrigin = (pcVar36->prevOrigin).Get_prevOrigin;
+    *(undefined8 *)&(pcVar33->prevOrigin).prevOrigin = uVar3;
+    pcVar37 = (cpose_t *)((pcVar33->prevAngles).v + 2);
+    uVar3 = *(undefined8 *)&pcVar36->prevAngles;
+    *(undefined8 *)((longlong)&(pcVar33->prevOrigin).prevOrigin + 8) =
+         *(undefined8 *)((longlong)&(pcVar36->prevOrigin).prevOrigin + 8);
+    *(undefined8 *)&pcVar33->prevAngles = uVar3;
+    pcVar34 = (cpose_t *)((pcVar36->prevAngles).v + 2);
+    lVar39 = lVar39 + -1;
+  } while (lVar39 != 0);
+  uVar9 = pcVar34->cullIn;
+  uVar10 = pcVar34->isPosePrecise;
+  uVar11 = pcVar34->entOriginSet;
+  lVar12 = pcVar34->mdaoCullIn;
+  iVar20 = (pcVar36->skinCacheEntry).skinnedCachedOffset;
+  uVar21 = (pcVar36->skinCacheEntry).numSkinnedVerts;
+  pcVar37->eType = pcVar34->eType;
+  pcVar37->cullIn = uVar9;
+  pcVar37->isPosePrecise = uVar10;
+  pcVar37->entOriginSet = uVar11;
+  pcVar37->mdaoCullIn = lVar12;
+  (pcVar33->skinCacheEntry).skinnedCachedOffset = iVar20;
+  (pcVar33->skinCacheEntry).numSkinnedVerts = uVar21;
+  iVar20 = (pcVar36->skinCacheEntry).subdivCacheOffset;
+  uVar3 = *(undefined8 *)&(pcVar36->skinCacheEntry).subdivCacheFrameCount;
+  (pcVar33->skinCacheEntry).subdivCacheSize = (pcVar36->skinCacheEntry).subdivCacheSize;
+  (pcVar33->skinCacheEntry).subdivCacheOffset = iVar20;
+  *(undefined8 *)&(pcVar33->skinCacheEntry).subdivCacheFrameCount = uVar3;
+  (clientTrajectoryEntity->pose).origin.Set_origin = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0
+  ;
+  (clientTrajectoryEntity->pose).origin.Get_origin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0
+  ;
+  (clientTrajectoryEntity->pose).prevOrigin.Set_prevOrigin =
+       (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)0x0;
+  (clientTrajectoryEntity->pose).prevOrigin.Get_prevOrigin =
+       (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0;
+  p_Var29 = ObfuscateSetFunctionPointer_origin(p_Var29,pose);
+  (clientTrajectoryEntity->pose).origin.Set_origin = p_Var29;
+  p_Var30 = ObfuscateGetFunctionPointer_origin(p_Var30,pose);
+  (clientTrajectoryEntity->pose).origin.Get_origin = p_Var30;
+  p_Var29 = ObfuscateSetFunctionPointer_prevOrigin(functionPointer,pose);
+  (clientTrajectoryEntity->pose).prevOrigin.Set_prevOrigin = p_Var29;
+  p_Var30 = ObfuscateGetFunctionPointer_prevOrigin(functionPointer_00,pose);
+  (clientTrajectoryEntity->pose).prevOrigin.Get_prevOrigin = p_Var30;
+  CG_GetPoseOrigin(&parentEntity->pose,&local_178);
+  CG_SetPoseOrigin(pose,&local_178);
+  CG_GetPrevPoseOrigin(&parentEntity->pose,&local_178);
+  CG_SetPrevPoseOrigin(pose,&local_178);
+  pvVar40 = &local_178;
+  for (lVar39 = 0xc; lVar39 != 0; lVar39 = lVar39 + -1) {
+    *(undefined1 *)pvVar40 = 0;
+    pvVar40 = (vec3_t *)((longlong)pvVar40 + 1);
   }
-  lVar42 = 2;
+  lVar39 = 2;
   puVar27 = local_158;
-  pcVar40 = pcVar28;
+  pcVar37 = pose;
   do {
-    pcVar37 = pcVar40;
-    puVar35 = puVar27;
-    uVar3 = *(undefined8 *)&pcVar37->ragdollFlags;
-    uVar6 = *(undefined8 *)&pcVar37->ragdollHandle;
-    uVar7 = *(undefined8 *)&pcVar37->physicsId;
-    *puVar35 = *(undefined8 *)pcVar37;
-    puVar35[1] = uVar3;
-    puVar35[2] = uVar6;
-    puVar35[3] = uVar7;
-    p_Var30 = (pcVar37->origin).Set_origin;
-    p_Var31 = (pcVar37->origin).Get_origin;
-    uVar3 = *(undefined8 *)&(pcVar37->origin).origin;
-    puVar35[4] = *(undefined8 *)((longlong)&pcVar37->actualOrigin + 4);
-    puVar35[5] = p_Var30;
-    puVar35[6] = p_Var31;
-    puVar35[7] = uVar3;
-    uVar3 = *(undefined8 *)&pcVar37->angles;
-    uVar6 = *(undefined8 *)((longlong)&pcVar37->angles + 8);
-    p_Var30 = (pcVar37->prevOrigin).Set_prevOrigin;
-    puVar35[8] = *(undefined8 *)((longlong)&(pcVar37->origin).origin + 8);
-    puVar35[9] = uVar3;
-    puVar35[10] = uVar6;
-    puVar35[0xb] = p_Var30;
-    uVar3 = *(undefined8 *)&(pcVar37->prevOrigin).prevOrigin;
-    puVar35[0xc] = (pcVar37->prevOrigin).Get_prevOrigin;
-    puVar35[0xd] = uVar3;
-    uVar3 = *(undefined8 *)&pcVar37->prevAngles;
-    puVar35[0xe] = *(undefined8 *)((longlong)&(pcVar37->prevOrigin).prevOrigin + 8);
-    puVar35[0xf] = uVar3;
-    lVar42 = lVar42 + -1;
-    puVar27 = puVar35 + 0x10;
-    pcVar40 = (cpose_t *)((pcVar37->prevAngles).v + 2);
-  } while (lVar42 != 0);
-  uVar3 = *(undefined8 *)&(pcVar37->skinCacheEntry).skinnedCachedOffset;
-  uVar6 = *(undefined8 *)&(pcVar37->skinCacheEntry).subdivCacheSize;
-  uVar7 = *(undefined8 *)&(pcVar37->skinCacheEntry).subdivCacheFrameCount;
-  puVar35[0x10] = *(undefined8 *)((pcVar37->prevAngles).v + 2);
-  puVar35[0x11] = uVar3;
-  puVar35[0x12] = uVar6;
-  puVar35[0x13] = uVar7;
-  lVar42 = 7;
-  pCVar34 = param_1;
-  pCVar38 = param_2;
+    pcVar34 = pcVar37;
+    puVar32 = puVar27;
+    uVar3 = *(undefined8 *)&pcVar34->ragdollFlags;
+    uVar6 = *(undefined8 *)&pcVar34->ragdollHandle;
+    uVar7 = *(undefined8 *)&pcVar34->physicsId;
+    *puVar32 = *(undefined8 *)pcVar34;
+    puVar32[1] = uVar3;
+    puVar32[2] = uVar6;
+    puVar32[3] = uVar7;
+    p_Var29 = (pcVar34->origin).Set_origin;
+    p_Var30 = (pcVar34->origin).Get_origin;
+    uVar3 = *(undefined8 *)&(pcVar34->origin).origin;
+    puVar32[4] = *(undefined8 *)((longlong)&pcVar34->actualOrigin + 4);
+    puVar32[5] = p_Var29;
+    puVar32[6] = p_Var30;
+    puVar32[7] = uVar3;
+    uVar3 = *(undefined8 *)&pcVar34->angles;
+    uVar6 = *(undefined8 *)((longlong)&pcVar34->angles + 8);
+    p_Var29 = (pcVar34->prevOrigin).Set_prevOrigin;
+    puVar32[8] = *(undefined8 *)((longlong)&(pcVar34->origin).origin + 8);
+    puVar32[9] = uVar3;
+    puVar32[10] = uVar6;
+    puVar32[0xb] = p_Var29;
+    uVar3 = *(undefined8 *)&(pcVar34->prevOrigin).prevOrigin;
+    puVar32[0xc] = (pcVar34->prevOrigin).Get_prevOrigin;
+    puVar32[0xd] = uVar3;
+    uVar3 = *(undefined8 *)&pcVar34->prevAngles;
+    puVar32[0xe] = *(undefined8 *)((longlong)&(pcVar34->prevOrigin).prevOrigin + 8);
+    puVar32[0xf] = uVar3;
+    lVar39 = lVar39 + -1;
+    puVar27 = puVar32 + 0x10;
+    pcVar37 = (cpose_t *)((pcVar34->prevAngles).v + 2);
+  } while (lVar39 != 0);
+  uVar3 = *(undefined8 *)&(pcVar34->skinCacheEntry).skinnedCachedOffset;
+  uVar6 = *(undefined8 *)&(pcVar34->skinCacheEntry).subdivCacheSize;
+  uVar7 = *(undefined8 *)&(pcVar34->skinCacheEntry).subdivCacheFrameCount;
+  puVar32[0x10] = *(undefined8 *)((pcVar34->prevAngles).v + 2);
+  puVar32[0x11] = uVar3;
+  puVar32[0x12] = uVar6;
+  puVar32[0x13] = uVar7;
+  lVar39 = 7;
+  pCVar31 = parentEntity;
+  pCVar35 = clientTrajectoryEntity;
   do {
-    sVar29 = (pCVar34->s).otherEntityNum;
-    sVar22 = (pCVar34->s).attackerEntityNum;
-    sVar23 = (pCVar34->s).groundEntityNum;
-    eVar24 = (pCVar34->s).eType;
-    uVar9 = (pCVar34->s).surfType;
-    bVar17 = (pCVar34->s).inAltWeaponMode;
-    GVar25.m_flags[0] = (pCVar34->s).lerp.eFlags.m_flags[0];
-    (pCVar38->s).number = (pCVar34->s).number;
-    (pCVar38->s).otherEntityNum = sVar29;
-    (pCVar38->s).attackerEntityNum = sVar22;
-    (pCVar38->s).groundEntityNum = sVar23;
-    (pCVar38->s).eType = eVar24;
-    (pCVar38->s).surfType = uVar9;
-    (pCVar38->s).inAltWeaponMode = bVar17;
-    (pCVar38->s).lerp.eFlags =
+    sVar28 = (pCVar31->s).otherEntityNum;
+    sVar22 = (pCVar31->s).attackerEntityNum;
+    sVar23 = (pCVar31->s).groundEntityNum;
+    eVar24 = (pCVar31->s).eType;
+    uVar9 = (pCVar31->s).surfType;
+    bVar17 = (pCVar31->s).inAltWeaponMode;
+    GVar25.m_flags[0] = (pCVar31->s).lerp.eFlags.m_flags[0];
+    (pCVar35->s).number = (pCVar31->s).number;
+    (pCVar35->s).otherEntityNum = sVar28;
+    (pCVar35->s).attackerEntityNum = sVar22;
+    (pCVar35->s).groundEntityNum = sVar23;
+    (pCVar35->s).eType = eVar24;
+    (pCVar35->s).surfType = uVar9;
+    (pCVar35->s).inAltWeaponMode = bVar17;
+    (pCVar35->s).lerp.eFlags =
          (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>)
          GVar25.m_flags[0];
-    uVar26 = *(undefined3 *)&(pCVar34->s).lerp.pos.field_0x1;
-    iVar20 = (pCVar34->s).lerp.pos.trTime;
-    uVar3 = *(undefined8 *)&(pCVar34->s).lerp.pos.trDuration;
-    (pCVar38->s).lerp.pos.trType = (pCVar34->s).lerp.pos.trType;
-    *(undefined3 *)&(pCVar38->s).lerp.pos.field_0x1 = uVar26;
-    (pCVar38->s).lerp.pos.trTime = iVar20;
-    *(undefined8 *)&(pCVar38->s).lerp.pos.trDuration = uVar3;
-    uVar3 = *(undefined8 *)&(pCVar34->s).lerp.pos.trDelta;
-    *(undefined8 *)((longlong)&(pCVar38->s).lerp.pos.trBase + 4) =
-         *(undefined8 *)((longlong)&(pCVar34->s).lerp.pos.trBase + 4);
-    *(undefined8 *)&(pCVar38->s).lerp.pos.trDelta = uVar3;
-    uVar3 = *(undefined8 *)&(pCVar34->s).lerp.apos.field_0x4;
-    *(undefined8 *)((longlong)&(pCVar38->s).lerp.pos.trDelta + 8) =
-         *(undefined8 *)((longlong)&(pCVar34->s).lerp.pos.trDelta + 8);
-    *(undefined8 *)&(pCVar38->s).lerp.apos.field_0x4 = uVar3;
-    uVar3 = *(undefined8 *)&(pCVar34->s).lerp.apos.field_0x14;
-    *(undefined8 *)&(pCVar38->s).lerp.apos.field_0xc =
-         *(undefined8 *)&(pCVar34->s).lerp.apos.field_0xc;
-    *(undefined8 *)&(pCVar38->s).lerp.apos.field_0x14 = uVar3;
-    LVar5 = (pCVar34->s).lerp.u.loopFx;
-    *(undefined8 *)&(pCVar38->s).lerp.apos.field_0x1c =
-         *(undefined8 *)&(pCVar34->s).lerp.apos.field_0x1c;
-    (pCVar38->s).lerp.u.loopFx = LVar5;
-    uVar3 = *(undefined8 *)((longlong)&(pCVar34->s).lerp.u + 0x10);
-    *(undefined8 *)((longlong)&(pCVar38->s).lerp.u + 8) =
-         *(undefined8 *)((longlong)&(pCVar34->s).lerp.u + 8);
-    *(undefined8 *)((longlong)&(pCVar38->s).lerp.u + 0x10) = uVar3;
-    pBVar1 = &(pCVar38->s).staticState.player.stowedWeaponHandle;
-    uVar3 = *(undefined8 *)((longlong)&(pCVar34->s).lerp.u + 0x20);
-    *(undefined8 *)((longlong)&(pCVar38->s).lerp.u + 0x18) =
-         *(undefined8 *)((longlong)&(pCVar34->s).lerp.u + 0x18);
-    *(undefined8 *)((longlong)&(pCVar38->s).lerp.u + 0x20) = uVar3;
-    pCVar34 = (CgPredictedEntity *)&(pCVar34->s).staticState.player.stowedWeaponHandle;
-    lVar42 = lVar42 + -1;
-    pCVar38 = (CgPredictedEntity *)pBVar1;
-  } while (lVar42 != 0);
-  *(undefined8 *)&pBVar1->m_mapEntryId = *(undefined8 *)&((BgWeaponHandle *)pCVar34)->m_mapEntryId;
+    uVar26 = *(undefined3 *)&(pCVar31->s).lerp.pos.field_0x1;
+    iVar20 = (pCVar31->s).lerp.pos.trTime;
+    uVar3 = *(undefined8 *)&(pCVar31->s).lerp.pos.trDuration;
+    (pCVar35->s).lerp.pos.trType = (pCVar31->s).lerp.pos.trType;
+    *(undefined3 *)&(pCVar35->s).lerp.pos.field_0x1 = uVar26;
+    (pCVar35->s).lerp.pos.trTime = iVar20;
+    *(undefined8 *)&(pCVar35->s).lerp.pos.trDuration = uVar3;
+    uVar3 = *(undefined8 *)&(pCVar31->s).lerp.pos.trDelta;
+    *(undefined8 *)((longlong)&(pCVar35->s).lerp.pos.trBase + 4) =
+         *(undefined8 *)((longlong)&(pCVar31->s).lerp.pos.trBase + 4);
+    *(undefined8 *)&(pCVar35->s).lerp.pos.trDelta = uVar3;
+    uVar3 = *(undefined8 *)&(pCVar31->s).lerp.apos.field_0x4;
+    *(undefined8 *)((longlong)&(pCVar35->s).lerp.pos.trDelta + 8) =
+         *(undefined8 *)((longlong)&(pCVar31->s).lerp.pos.trDelta + 8);
+    *(undefined8 *)&(pCVar35->s).lerp.apos.field_0x4 = uVar3;
+    uVar3 = *(undefined8 *)&(pCVar31->s).lerp.apos.field_0x14;
+    *(undefined8 *)&(pCVar35->s).lerp.apos.field_0xc =
+         *(undefined8 *)&(pCVar31->s).lerp.apos.field_0xc;
+    *(undefined8 *)&(pCVar35->s).lerp.apos.field_0x14 = uVar3;
+    LVar5 = (pCVar31->s).lerp.u.loopFx;
+    *(undefined8 *)&(pCVar35->s).lerp.apos.field_0x1c =
+         *(undefined8 *)&(pCVar31->s).lerp.apos.field_0x1c;
+    (pCVar35->s).lerp.u.loopFx = LVar5;
+    uVar3 = *(undefined8 *)((longlong)&(pCVar31->s).lerp.u + 0x10);
+    *(undefined8 *)((longlong)&(pCVar35->s).lerp.u + 8) =
+         *(undefined8 *)((longlong)&(pCVar31->s).lerp.u + 8);
+    *(undefined8 *)((longlong)&(pCVar35->s).lerp.u + 0x10) = uVar3;
+    pBVar1 = &(pCVar35->s).staticState.player.stowedWeaponHandle;
+    uVar3 = *(undefined8 *)((longlong)&(pCVar31->s).lerp.u + 0x20);
+    *(undefined8 *)((longlong)&(pCVar35->s).lerp.u + 0x18) =
+         *(undefined8 *)((longlong)&(pCVar31->s).lerp.u + 0x18);
+    *(undefined8 *)((longlong)&(pCVar35->s).lerp.u + 0x20) = uVar3;
+    pCVar31 = (CgPredictedEntity *)&(pCVar31->s).staticState.player.stowedWeaponHandle;
+    lVar39 = lVar39 + -1;
+    pCVar35 = (CgPredictedEntity *)pBVar1;
+  } while (lVar39 != 0);
+  *(undefined8 *)&pBVar1->m_mapEntryId = *(undefined8 *)&((BgWeaponHandle *)pCVar31)->m_mapEntryId;
   puVar27 = local_158;
   do {
-    pcVar40 = pcVar28;
-    puVar35 = puVar27;
-    uVar3 = *puVar35;
-    uVar6 = puVar35[1];
-    uVar7 = puVar35[2];
-    uVar8 = puVar35[3];
-    pcVar40->eType = (char)uVar3;
-    pcVar40->cullIn = (char)((ulonglong)uVar3 >> 8);
-    pcVar40->isPosePrecise = (char)((ulonglong)uVar3 >> 0x10);
-    pcVar40->entOriginSet = (char)((ulonglong)uVar3 >> 0x18);
-    pcVar40->mdaoCullIn = (int)((ulonglong)uVar3 >> 0x20);
-    pcVar40->ragdollFlags = (char)uVar6;
-    pcVar40->isEntityPose = (char)((ulonglong)uVar6 >> 8);
-    pcVar40->hasStaleEntityPose = (char)((ulonglong)uVar6 >> 0x10);
-    pcVar40->mayhemInstanceId = (char)((ulonglong)uVar6 >> 0x18);
-    pcVar40->isMayhem = (bool)(char)((ulonglong)uVar6 >> 0x20);
-    pcVar40->reusePreviousSkelPose = (bool)(char)((ulonglong)uVar6 >> 0x28);
-    *(short *)&pcVar40->field_0xe = (short)((ulonglong)uVar6 >> 0x30);
-    pcVar40->ragdollHandle = (int)uVar7;
-    pcVar40->killcamRagdollHandle = (int)((ulonglong)uVar7 >> 0x20);
-    *(undefined8 *)&pcVar40->physicsId = uVar8;
-    p_Var30 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)puVar35[5];
-    p_Var31 = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)puVar35[6];
-    uVar3 = puVar35[7];
-    *(undefined8 *)((longlong)&pcVar40->actualOrigin + 4) = puVar35[4];
-    (pcVar40->origin).Set_origin = p_Var30;
-    (pcVar40->origin).Get_origin = p_Var31;
-    *(undefined8 *)&(pcVar40->origin).origin = uVar3;
-    uVar3 = puVar35[9];
-    uVar6 = puVar35[10];
-    p_Var30 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)puVar35[0xb];
-    *(undefined8 *)((longlong)&(pcVar40->origin).origin + 8) = puVar35[8];
-    *(undefined8 *)&pcVar40->angles = uVar3;
-    *(undefined8 *)((longlong)&pcVar40->angles + 8) = uVar6;
-    (pcVar40->prevOrigin).Set_prevOrigin = p_Var30;
-    uVar3 = puVar35[0xd];
-    (pcVar40->prevOrigin).Get_prevOrigin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)puVar35[0xc];
-    *(undefined8 *)&(pcVar40->prevOrigin).prevOrigin = uVar3;
-    pcVar28 = (cpose_t *)((pcVar40->prevAngles).v + 2);
-    uVar3 = puVar35[0xf];
-    *(undefined8 *)((longlong)&(pcVar40->prevOrigin).prevOrigin + 8) = puVar35[0xe];
-    *(undefined8 *)&pcVar40->prevAngles = uVar3;
-    lVar41 = lVar41 + -1;
-    puVar27 = puVar35 + 0x10;
-  } while (lVar41 != 0);
-  uVar3 = puVar35[0x10];
-  uVar6 = puVar35[0x11];
-  uVar7 = puVar35[0x12];
-  uVar8 = puVar35[0x13];
-  pcVar28->eType = (char)uVar3;
-  pcVar28->cullIn = (char)((ulonglong)uVar3 >> 8);
-  pcVar28->isPosePrecise = (char)((ulonglong)uVar3 >> 0x10);
-  pcVar28->entOriginSet = (char)((ulonglong)uVar3 >> 0x18);
-  pcVar28->mdaoCullIn = (int)((ulonglong)uVar3 >> 0x20);
-  (pcVar40->skinCacheEntry).skinnedCachedOffset = (int)uVar6;
-  (pcVar40->skinCacheEntry).numSkinnedVerts = (int)((ulonglong)uVar6 >> 0x20);
-  (pcVar40->skinCacheEntry).subdivCacheSize = (int)uVar7;
-  (pcVar40->skinCacheEntry).subdivCacheOffset = (int)((ulonglong)uVar7 >> 0x20);
-  *(undefined8 *)&(pcVar40->skinCacheEntry).subdivCacheFrameCount = uVar8;
-  param_2->predictionState = CLIENT_TRAJECTORY_ENTITY;
-  param_2->predictedEntNum = iVar2;
-  sVar29 = truncate_cast<short,unsigned_int>(iVar2 + 0x9c5);
-  (param_2->s).number = sVar29;
-  if (0x1f < (int)sVar29 - 0x9c5U) {
+    pcVar37 = pose;
+    puVar32 = puVar27;
+    uVar3 = *puVar32;
+    uVar6 = puVar32[1];
+    uVar7 = puVar32[2];
+    uVar8 = puVar32[3];
+    pcVar37->eType = (char)uVar3;
+    pcVar37->cullIn = (char)((ulonglong)uVar3 >> 8);
+    pcVar37->isPosePrecise = (char)((ulonglong)uVar3 >> 0x10);
+    pcVar37->entOriginSet = (char)((ulonglong)uVar3 >> 0x18);
+    pcVar37->mdaoCullIn = (int)((ulonglong)uVar3 >> 0x20);
+    pcVar37->ragdollFlags = (char)uVar6;
+    pcVar37->isEntityPose = (char)((ulonglong)uVar6 >> 8);
+    pcVar37->hasStaleEntityPose = (char)((ulonglong)uVar6 >> 0x10);
+    pcVar37->mayhemInstanceId = (char)((ulonglong)uVar6 >> 0x18);
+    pcVar37->isMayhem = (bool)(char)((ulonglong)uVar6 >> 0x20);
+    pcVar37->reusePreviousSkelPose = (bool)(char)((ulonglong)uVar6 >> 0x28);
+    *(short *)&pcVar37->field_0xe = (short)((ulonglong)uVar6 >> 0x30);
+    pcVar37->ragdollHandle = (int)uVar7;
+    pcVar37->killcamRagdollHandle = (int)((ulonglong)uVar7 >> 0x20);
+    *(undefined8 *)&pcVar37->physicsId = uVar8;
+    p_Var29 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)puVar32[5];
+    p_Var30 = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)puVar32[6];
+    uVar3 = puVar32[7];
+    *(undefined8 *)((longlong)&pcVar37->actualOrigin + 4) = puVar32[4];
+    (pcVar37->origin).Set_origin = p_Var29;
+    (pcVar37->origin).Get_origin = p_Var30;
+    *(undefined8 *)&(pcVar37->origin).origin = uVar3;
+    uVar3 = puVar32[9];
+    uVar6 = puVar32[10];
+    p_Var29 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)puVar32[0xb];
+    *(undefined8 *)((longlong)&(pcVar37->origin).origin + 8) = puVar32[8];
+    *(undefined8 *)&pcVar37->angles = uVar3;
+    *(undefined8 *)((longlong)&pcVar37->angles + 8) = uVar6;
+    (pcVar37->prevOrigin).Set_prevOrigin = p_Var29;
+    uVar3 = puVar32[0xd];
+    (pcVar37->prevOrigin).Get_prevOrigin = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)puVar32[0xc];
+    *(undefined8 *)&(pcVar37->prevOrigin).prevOrigin = uVar3;
+    pose = (cpose_t *)((pcVar37->prevAngles).v + 2);
+    uVar3 = puVar32[0xf];
+    *(undefined8 *)((longlong)&(pcVar37->prevOrigin).prevOrigin + 8) = puVar32[0xe];
+    *(undefined8 *)&pcVar37->prevAngles = uVar3;
+    lVar38 = lVar38 + -1;
+    puVar27 = puVar32 + 0x10;
+  } while (lVar38 != 0);
+  uVar3 = puVar32[0x10];
+  uVar6 = puVar32[0x11];
+  uVar7 = puVar32[0x12];
+  uVar8 = puVar32[0x13];
+  pose->eType = (char)uVar3;
+  pose->cullIn = (char)((ulonglong)uVar3 >> 8);
+  pose->isPosePrecise = (char)((ulonglong)uVar3 >> 0x10);
+  pose->entOriginSet = (char)((ulonglong)uVar3 >> 0x18);
+  pose->mdaoCullIn = (int)((ulonglong)uVar3 >> 0x20);
+  (pcVar37->skinCacheEntry).skinnedCachedOffset = (int)uVar6;
+  (pcVar37->skinCacheEntry).numSkinnedVerts = (int)((ulonglong)uVar6 >> 0x20);
+  (pcVar37->skinCacheEntry).subdivCacheSize = (int)uVar7;
+  (pcVar37->skinCacheEntry).subdivCacheOffset = (int)((ulonglong)uVar7 >> 0x20);
+  *(undefined8 *)&(pcVar37->skinCacheEntry).subdivCacheFrameCount = uVar8;
+  clientTrajectoryEntity->predictionState = CLIENT_TRAJECTORY_ENTITY;
+  clientTrajectoryEntity->predictedEntNum = iVar2;
+  sVar28 = truncate_cast<short,unsigned_int>(iVar2 + 0x9c5);
+  (clientTrajectoryEntity->s).number = sVar28;
+  if (0x1f < (int)sVar28 - 0x9c5U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x242,
                        ASSERT_TYPE_ASSERT,
@@ -1814,33 +1826,33 @@ CgPredictedEntitySystem::InitClientTrajectoryEntity
                        "clientTrajectoryEntity->s.number not in [ENTITYNUM_PREDICTED_ENT_START, ENTITYNUM_PREDICTED_ENT_END - 1]\n\t%i not in [%i, %i]"
                       );
   }
-  param_1->clientTrajectoryEntity = param_2;
+  parentEntity->clientTrajectoryEntity = clientTrajectoryEntity;
   return;
 }
 
 
 // 141D38A70  CG_GetPrevPoseOrigin  (cgame/cg_pose.h:566)
 
-void __cdecl CG_GetPrevPoseOrigin(cpose_t *param_1,vec3_t *param_2)
+void __cdecl CG_GetPrevPoseOrigin(cpose_t *pose,vec3_t *outOrigin)
 
 {
   _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *UNRECOVERED_JUMPTABLE;
   
-  if (param_1 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x237,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((param_1->prevOrigin).Get_prevOrigin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((pose->prevOrigin).Get_prevOrigin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x238,
                        ASSERT_TYPE_ASSERT,"(pose->prevOrigin.Get_prevOrigin)","%s");
   }
   UNRECOVERED_JUMPTABLE =
-       ObfuscateGetFunctionPointer_prevOrigin((param_1->prevOrigin).Get_prevOrigin,param_1);
+       ObfuscateGetFunctionPointer_prevOrigin((pose->prevOrigin).Get_prevOrigin,pose);
                     /* WARNING: Could not recover jumptable at 0x000141d38b1c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*UNRECOVERED_JUMPTABLE)(&(param_1->prevOrigin).prevOrigin,param_2);
+  (*UNRECOVERED_JUMPTABLE)(&(pose->prevOrigin).prevOrigin,outOrigin);
   return;
 }
 
@@ -1853,10 +1865,10 @@ void __cdecl CG_GetPrevPoseOrigin(cpose_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 cpose_t * __thiscall
-CgPredictedEntitySystem::GetPoseForDObjHandle(CgPredictedEntitySystem *this,int param_1)
+CgPredictedEntitySystem::GetPoseForDObjHandle(CgPredictedEntitySystem *this,int dobjHandle)
 
 {
-  if (0x1f < param_1 - 0x9c5U) {
+  if (0x1f < dobjHandle - 0x9c5U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,
@@ -1865,13 +1877,13 @@ CgPredictedEntitySystem::GetPoseForDObjHandle(CgPredictedEntitySystem *this,int 
                        "dobjHandle not in [DOBJ_HANDLE_FIRST_PREDICTED_ENT, DOBJ_HANDLE_FIRST_PREDICTED_ENT + MAX_PREDICTED_ENTS - 1]\n\t%i not in [%i, %i]"
                       );
   }
-  if (0x1f < param_1 - 0x9c5U) {
+  if (0x1f < dobjHandle - 0x9c5U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entIdx ) < (unsigned)( ( 32 ) )",
                        "entIdx doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)");
   }
-  return &this->m_entities[(int)(param_1 - 0x9c5U)].pose;
+  return &this->m_entities[(int)(dobjHandle - 0x9c5U)].pose;
 }
 
 
@@ -1899,52 +1911,53 @@ CgPredictedEntitySystem::GetPoseForDObjHandle(CgPredictedEntitySystem *this,int 
 
 bool __thiscall
 CgPredictedEntitySystem::GetParentAxis
-          (CgPredictedEntitySystem *this,CgPredictedEntity *param_1,tmat43_t<vec3_t> *param_2)
+          (CgPredictedEntitySystem *this,CgPredictedEntity *ent,tmat43_t<vec3_t> *outParentAxis)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  centity_t *pcVar3;
-  DObj *pDVar4;
-  bool bVar5;
+  scr_string_t tagName;
+  int iVar1;
+  centity_t *pose;
+  DObj *obj;
+  bool bVar2;
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",599,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->linkInfo).parentEntNum != 0x7ff) {
-    pcVar3 = CG_GetEntity(this->m_localClientNum,(param_1->linkInfo).parentEntNum);
-    if ((pcVar3->flags & 1) == 0) {
+  if ((ent->linkInfo).parentEntNum != 0x7ff) {
+    pose = CG_GetEntity(this->m_localClientNum,(ent->linkInfo).parentEntNum);
+    if ((pose->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x25b
                          ,ASSERT_TYPE_ASSERT,"(CENextValid( parent ))","%s");
     }
-    pDVar4 = Com_GetClientDObj((int)(pcVar3->nextState).number,this->m_localClientNum);
-    if (pDVar4 == (DObj *)0x0) {
+    obj = Com_GetClientDObj((int)(pose->nextState).number,this->m_localClientNum);
+    if (obj == (DObj *)0x0) {
       Com_PrintWarning(0xe,"Predicted Ent %d, couldn\'t get client DObj for parent ent %d.\n");
-      bVar5 = false;
+      bVar2 = false;
     }
     else {
-      sVar1 = (param_1->linkInfo).tagName;
-      if (sVar1 != 0) {
-        iVar2 = CG_DObjGetWorldTagMatrix
-                          (&pcVar3->pose,pDVar4,sVar1,(tmat33_t<vec3_t> *)param_2,param_2->m + 3);
-        if (iVar2 == 1) {
+      tagName = (ent->linkInfo).tagName;
+      if (tagName != 0) {
+        iVar1 = CG_DObjGetWorldTagMatrix
+                          (&pose->pose,obj,tagName,(tmat33_t<vec3_t> *)outParentAxis,
+                           outParentAxis->m + 3);
+        if (iVar1 == 1) {
           return true;
         }
-        DObjGetName(pDVar4);
-        SL_ConvertToString((param_1->linkInfo).tagName);
+        DObjGetName(obj);
+        SL_ConvertToString((ent->linkInfo).tagName);
         Com_PrintWarning(0xe,
                          "Couldn\'t get world matrix for bone %s in dobj for predicted ent %d ( model %s ), parent of ent %d.\n"
                         );
       }
-      iVar2 = CG_DObjGetWorldTagMatrix
-                        (&pcVar3->pose,pDVar4,scr_const.tag_origin,(tmat33_t<vec3_t> *)param_2,
-                         param_2->m + 3);
-      bVar5 = iVar2 == 1;
+      iVar1 = CG_DObjGetWorldTagMatrix
+                        (&pose->pose,obj,scr_const.tag_origin,(tmat33_t<vec3_t> *)outParentAxis,
+                         outParentAxis->m + 3);
+      bVar2 = iVar1 == 1;
     }
-    return bVar5;
+    return bVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",600,
@@ -1960,16 +1973,16 @@ CgPredictedEntitySystem::GetParentAxis
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-CgPredictedEntitySystem::IsPredictedEntityInUse(CgPredictedEntitySystem *this,int param_1)
+CgPredictedEntitySystem::IsPredictedEntityInUse(CgPredictedEntitySystem *this,int predictedEntIdx)
 
 {
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)predictedEntIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x27a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( predictedEntIdx ) < (unsigned)( ( 32 ) )",
                        "predictedEntIdx doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)");
   }
-  return this->m_entities[param_1].isInUse;
+  return this->m_entities[predictedEntIdx].isInUse;
 }
 
 
@@ -1981,21 +1994,21 @@ CgPredictedEntitySystem::IsPredictedEntityInUse(CgPredictedEntitySystem *this,in
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 cpose_t * __thiscall
-CgPredictedEntitySystem::GetPredictedEntityPose(CgPredictedEntitySystem *this,int param_1)
+CgPredictedEntitySystem::GetPredictedEntityPose(CgPredictedEntitySystem *this,int predictedEntIdx)
 
 {
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)predictedEntIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(unsigned)( predictedEntIdx ) < (unsigned)( ( 32 ) )",
                        "predictedEntIdx doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)");
   }
-  if (this->m_entities[param_1].isInUse == false) {
+  if (this->m_entities[predictedEntIdx].isInUse == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x283,
                        ASSERT_TYPE_ASSERT,"(m_entities[predictedEntIdx].isInUse)","%s");
   }
-  return &this->m_entities[param_1].pose;
+  return &this->m_entities[predictedEntIdx].pose;
 }
 
 
@@ -2022,37 +2035,38 @@ CgPredictedEntitySystem::GetPredictedEntityPose(CgPredictedEntitySystem *this,in
 
 bool __thiscall
 CgPredictedEntitySystem::GetBoneTransform
-          (CgPredictedEntitySystem *this,int param_1,uchar param_2,vec3_t *param_3,
-          tmat33_t<vec3_t> *param_4,bool *param_5)
+          (CgPredictedEntitySystem *this,int predictedEntIdx,uchar boneIndex,vec3_t *outPos,
+          tmat33_t<vec3_t> *outAxis,bool *outBoneVisible)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  DObj *pDVar4;
+  DObj *obj;
   
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)predictedEntIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( predictedEntIdx ) < (unsigned)( ( 32 ) )",
                        "predictedEntIdx doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)");
   }
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
-  MatrixIdentity33(param_4);
-  if ((this->m_entities[param_1].isInUse != false) &&
-     (pDVar4 = Com_GetClientDObj((int)this->m_entities[param_1].s.number,this->m_localClientNum),
-     pDVar4 != (DObj *)0x0)) {
-    uVar2 = DObjGetNumBones(pDVar4);
-    if (param_2 < uVar2) {
+  *(undefined8 *)outPos = 0;
+  outPos->v[2] = 0.0;
+  MatrixIdentity33(outAxis);
+  if ((this->m_entities[predictedEntIdx].isInUse != false) &&
+     (obj = Com_GetClientDObj((int)this->m_entities[predictedEntIdx].s.number,this->m_localClientNum
+                             ), obj != (DObj *)0x0)) {
+    uVar2 = DObjGetNumBones(obj);
+    if (boneIndex < uVar2) {
       bVar1 = bitarray_base<bitarray<256>_>::testBit
-                        ((bitarray_base<bitarray<256>_> *)&pDVar4->hidePartBits,(uint)param_2);
-      *param_5 = !bVar1;
+                        ((bitarray_base<bitarray<256>_> *)&obj->hidePartBits,(uint)boneIndex);
+      *outBoneVisible = !bVar1;
       iVar3 = CG_DObjGetWorldBoneMatrix
-                        (&this->m_entities[param_1].pose,pDVar4,(uint)param_2,param_4,param_3);
+                        (&this->m_entities[predictedEntIdx].pose,obj,(uint)boneIndex,outAxis,outPos)
+      ;
       return iVar3 == 1;
     }
-    DObjGetNumBones(pDVar4);
+    DObjGetNumBones(obj);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x29d,
                        ASSERT_TYPE_ASSERT,
@@ -2074,38 +2088,39 @@ CgPredictedEntitySystem::GetBoneTransform
 
 void __thiscall
 CgPredictedEntitySystem::CopyEntityOrientation
-          (CgPredictedEntitySystem *this,int param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+          (CgPredictedEntitySystem *this,int predictedEntIdx,vec3_t *outPos,
+          tmat33_t<vec3_t> *outAxis)
 
 {
-  cpose_t *pcVar1;
+  cpose_t *pose;
   undefined1 auStackY_88 [32];
   vec3_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0x1f < (uint)param_1) {
+  if (0x1f < (uint)predictedEntIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_predictedentity.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( predictedEntIdx ) < (unsigned)( ( 32 ) )",
                        "predictedEntIdx doesn\'t index MAX_PREDICTED_ENTS\n\t%i not in [0, %i)");
   }
-  if (this->m_entities[param_1].isInUse == false) {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
-    MatrixIdentity33(param_3);
+  if (this->m_entities[predictedEntIdx].isInUse == false) {
+    *(undefined8 *)outPos = 0;
+    outPos->v[2] = 0.0;
+    MatrixIdentity33(outAxis);
   }
   else {
-    pcVar1 = &this->m_entities[param_1].pose;
-    CG_GetPoseOrigin(pcVar1,param_2);
-    if (pcVar1 == (cpose_t *)0x0) {
+    pose = &this->m_entities[predictedEntIdx].pose;
+    CG_GetPoseOrigin(pose,outPos);
+    if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x228,
                          ASSERT_TYPE_ASSERT,"(pose)","%s");
     }
-    local_48.v[0] = (pcVar1->angles).v[0];
-    local_48.v[1] = (pcVar1->angles).v[1];
-    local_48.v[2] = (pcVar1->angles).v[2];
-    AnglesToAxis(&local_48,param_3);
+    local_48.v[0] = (pose->angles).v[0];
+    local_48.v[1] = (pose->angles).v[1];
+    local_48.v[2] = (pose->angles).v[2];
+    AnglesToAxis(&local_48,outAxis);
   }
   return;
 }

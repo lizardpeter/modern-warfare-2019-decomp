@@ -56,21 +56,21 @@ void __cdecl GPad_RefreshAll(void)
   undefined1 auVar4 [16];
   dvar_t *pdVar5;
   bool bVar6;
-  long lVar7;
-  int iVar8;
-  _func___cdecl_void_int *p_Var9;
-  IGamepad *pIVar10;
-  longlong *plVar11;
-  IGamepad **ppIVar12;
+  long __hrArg;
+  int iVar7;
+  _func___cdecl_void_int *p_Var8;
+  IGamepad *pIVar9;
+  longlong *plVar10;
+  IGamepad **ppIVar11;
+  longlong *plVar12;
   longlong *plVar13;
-  longlong *plVar14;
-  uint uVar15;
-  longlong lVar16;
-  longlong *plVar17;
-  uint uVar18;
-  longlong *plVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
+  uint uVar14;
+  longlong lVar15;
+  longlong *plVar16;
+  uint uVar17;
+  longlong *plVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
   undefined1 auStackY_168 [32];
   longlong *local_138;
   longlong *local_130;
@@ -92,7 +92,7 @@ void __cdecl GPad_RefreshAll(void)
   
   local_e8 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_168;
-  plVar14 = (longlong *)0x0;
+  plVar13 = (longlong *)0x0;
   local_108 = (longlong *)0x0;
   local_100 = (longlong *)0x0;
   if (s_gamepadPortMappingValid == 0) {
@@ -122,18 +122,18 @@ void __cdecl GPad_RefreshAll(void)
     local_11c._2_1_ = 0xfd;
     local_11c._3_1_ = 0xd3;
     local_130 = (longlong *)0x0;
-    lVar7 = __winRT::__getActivationFactoryByPCWSTR
-                      (L"Windows.Xbox.Input.Gamepad",(Guid *)&local_128,&local_130);
-    if (lVar7 < 0) {
+    __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                        (L"Windows.Xbox.Input.Gamepad",(Guid *)&local_128,&local_130);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar7);
+      __abi_WinRTraiseException(__hrArg);
     }
     local_138 = (longlong *)0x0;
-    iVar8 = (**(code **)(*local_130 + 0x30))(local_130,&local_138);
-    plVar19 = local_138;
-    if (iVar8 < 0) {
+    iVar7 = (**(code **)(*local_130 + 0x30))(local_130,&local_138);
+    plVar18 = local_138;
+    if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar8);
+      __abi_WinRTraiseException(iVar7);
     }
     if (local_138 != (longlong *)0x0) {
       (**(code **)(*local_138 + 8))();
@@ -141,57 +141,57 @@ void __cdecl GPad_RefreshAll(void)
     if (local_138 != (longlong *)0x0) {
       (**(code **)(*local_138 + 0x10))();
     }
-    local_110 = plVar19;
-    if (plVar19 != (longlong *)0x0) {
-      (**(code **)(*plVar19 + 8))(plVar19);
+    local_110 = plVar18;
+    if (plVar18 != (longlong *)0x0) {
+      (**(code **)(*plVar18 + 8))(plVar18);
     }
-    local_110 = plVar19;
-    if (plVar19 != (longlong *)0x0) {
-      (**(code **)(*plVar19 + 0x10))(plVar19);
-      (**(code **)(*plVar19 + 8))(plVar19);
-      (**(code **)(*plVar19 + 0x10))(plVar19);
+    local_110 = plVar18;
+    if (plVar18 != (longlong *)0x0) {
+      (**(code **)(*plVar18 + 0x10))(plVar18);
+      (**(code **)(*plVar18 + 8))(plVar18);
+      (**(code **)(*plVar18 + 0x10))(plVar18);
     }
     if (local_130 != (longlong *)0x0) {
       (**(code **)(*local_130 + 0x10))();
     }
-    local_110 = plVar19;
-    plVar13 = plVar14;
-    if (plVar19 != (longlong *)0x0) {
-      (**(code **)(*plVar19 + 8))(plVar19);
-      local_108 = plVar19;
-      (**(code **)(*plVar19 + 0x10))(plVar19);
-      plVar13 = plVar19;
+    local_110 = plVar18;
+    plVar12 = plVar13;
+    if (plVar18 != (longlong *)0x0) {
+      (**(code **)(*plVar18 + 8))(plVar18);
+      local_108 = plVar18;
+      (**(code **)(*plVar18 + 0x10))(plVar18);
+      plVar12 = plVar18;
     }
-    iVar8 = (**(code **)(*plVar13 + 0x38))(plVar13);
-    if (iVar8 < 0) {
+    iVar7 = (**(code **)(*plVar12 + 0x38))(plVar12);
+    if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar8);
+      __abi_WinRTraiseException(iVar7);
     }
-    iVar8 = (uint)local_130;
+    iVar7 = (uint)local_130;
     local_58 = 0;
-    lVar16 = 8;
-    plVar19 = plVar14;
+    lVar15 = 8;
+    plVar18 = plVar13;
     do {
-      if (*(longlong **)((longlong)(local_d8 + 8) + (longlong)plVar19) != (longlong *)0x0) {
-        (**(code **)(**(longlong **)((longlong)(local_d8 + 8) + (longlong)plVar19) + 0x10))();
-        *(undefined8 *)((longlong)(local_d8 + 8) + (longlong)plVar19) = 0;
+      if (*(longlong **)((longlong)(local_d8 + 8) + (longlong)plVar18) != (longlong *)0x0) {
+        (**(code **)(**(longlong **)((longlong)(local_d8 + 8) + (longlong)plVar18) + 0x10))();
+        *(undefined8 *)((longlong)(local_d8 + 8) + (longlong)plVar18) = 0;
       }
-      if (*(longlong **)((longlong)local_d8 + (longlong)plVar19) != (longlong *)0x0) {
-        (**(code **)(**(longlong **)((longlong)local_d8 + (longlong)plVar19) + 0x10))();
-        *(undefined8 *)((longlong)local_d8 + (longlong)plVar19) = 0;
+      if (*(longlong **)((longlong)local_d8 + (longlong)plVar18) != (longlong *)0x0) {
+        (**(code **)(**(longlong **)((longlong)local_d8 + (longlong)plVar18) + 0x10))();
+        *(undefined8 *)((longlong)local_d8 + (longlong)plVar18) = 0;
       }
-      plVar19 = plVar19 + 1;
-      lVar16 = lVar16 + -1;
-    } while (lVar16 != 0);
-    plVar19 = plVar14;
-    if (iVar8 != 0) {
+      plVar18 = plVar18 + 1;
+      lVar15 = lVar15 + -1;
+    } while (lVar15 != 0);
+    plVar18 = plVar13;
+    if (iVar7 != 0) {
       do {
         local_138 = (longlong *)0x0;
-        iVar8 = (**(code **)(*plVar13 + 0x30))(plVar13,plVar19);
-        plVar13 = local_138;
-        if (iVar8 < 0) {
+        iVar7 = (**(code **)(*plVar12 + 0x30))(plVar12,plVar18);
+        plVar12 = local_138;
+        if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar8);
+          __abi_WinRTraiseException(iVar7);
         }
         if (local_138 != (longlong *)0x0) {
           (**(code **)(*local_138 + 8))();
@@ -199,59 +199,59 @@ void __cdecl GPad_RefreshAll(void)
         if (local_138 != (longlong *)0x0) {
           (**(code **)(*local_138 + 0x10))();
         }
-        local_110 = plVar13;
+        local_110 = plVar12;
         local_118 = (longlong *)0x0;
-        if ((plVar13 != (longlong *)0x0) &&
-           (iVar8 = (**(code **)*plVar13)(plVar13,&__uuidof__AUIController_Input_Xbox_Windows__),
-           iVar8 < 0)) {
+        if ((plVar12 != (longlong *)0x0) &&
+           (iVar7 = (**(code **)*plVar12)(plVar12,&__uuidof__AUIController_Input_Xbox_Windows__),
+           iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar8);
+          __abi_WinRTraiseException(iVar7);
         }
-        plVar17 = local_118;
+        plVar16 = local_118;
         local_f0 = local_118;
-        iVar8 = (**(code **)(*local_118 + 0x30))(local_118);
-        if (iVar8 < 0) {
+        iVar7 = (**(code **)(*local_118 + 0x30))(local_118);
+        if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar8);
+          __abi_WinRTraiseException(iVar7);
         }
-        plVar11 = plVar14;
+        plVar10 = plVar13;
         if (local_f8 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x84,
                              ASSERT_TYPE_ASSERT,"(id)","%s");
         }
         do {
-          if (s_gamepadIds[(longlong)plVar11] == local_f8) goto LAB_142855342;
-          plVar11 = (longlong *)((longlong)plVar11 + 1);
-        } while ((longlong)plVar11 < 8);
-        plVar11 = (longlong *)0xffffffffffffffff;
+          if (s_gamepadIds[(longlong)plVar10] == local_f8) goto LAB_142855342;
+          plVar10 = (longlong *)((longlong)plVar10 + 1);
+        } while ((longlong)plVar10 < 8);
+        plVar10 = (longlong *)0xffffffffffffffff;
 LAB_142855342:
-        if (plVar17 != (longlong *)0x0) {
-          (**(code **)(*plVar17 + 0x10))(plVar17);
+        if (plVar16 != (longlong *)0x0) {
+          (**(code **)(*plVar16 + 0x10))(plVar16);
         }
-        if (plVar13 != (longlong *)0x0) {
-          (**(code **)(*plVar13 + 0x10))(plVar13);
+        if (plVar12 != (longlong *)0x0) {
+          (**(code **)(*plVar12 + 0x10))(plVar12);
         }
-        if (-1 < (longlong)plVar11) {
-          *(undefined1 *)((longlong)&local_58 + (longlong)plVar11) = 1;
+        if (-1 < (longlong)plVar10) {
+          *(undefined1 *)((longlong)&local_58 + (longlong)plVar10) = 1;
         }
-        uVar15 = (int)plVar19 + 1;
-        plVar19 = (longlong *)(ulonglong)uVar15;
-        plVar13 = local_108;
-      } while (uVar15 < (uint)local_130);
+        uVar14 = (int)plVar18 + 1;
+        plVar18 = (longlong *)(ulonglong)uVar14;
+        plVar12 = local_108;
+      } while (uVar14 < (uint)local_130);
     }
-    plVar19 = &local_58;
-    ppIVar12 = &s_gamePads[0].gamepad;
-    plVar13 = plVar14;
-    plVar17 = plVar14;
+    plVar18 = &local_58;
+    ppIVar11 = &s_gamePads[0].gamepad;
+    plVar12 = plVar13;
+    plVar16 = plVar13;
     do {
-      iVar8 = (int)plVar13;
-      local_138 = plVar19;
+      iVar7 = (int)plVar12;
+      local_138 = plVar18;
       if (((s_isPadActiveInGameCB == (_func___cdecl_bool_int *)0x0) ||
-          (bVar6 = (*s_isPadActiveInGameCB)(iVar8), bVar6)) || ((char)*plVar19 != '\0')) {
-        pIVar2 = *(IGamepad **)((longlong)(local_d8 + 8) + (longlong)plVar17);
-        pIVar3 = *ppIVar12;
-        plVar19 = local_138;
+          (bVar6 = (*s_isPadActiveInGameCB)(iVar7), bVar6)) || ((char)*plVar18 != '\0')) {
+        pIVar2 = *(IGamepad **)((longlong)(local_d8 + 8) + (longlong)plVar16);
+        pIVar3 = *ppIVar11;
+        plVar18 = local_138;
         if (pIVar3 != pIVar2) {
           if (pIVar3 != (IGamepad *)0x0) {
             (**(code **)(*(longlong *)pIVar3 + 8))(pIVar3);
@@ -259,41 +259,41 @@ LAB_142855342:
           if (pIVar2 != (IGamepad *)0x0) {
             (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
           }
-          *(IGamepad **)((longlong)(local_d8 + 8) + (longlong)plVar17) = pIVar3;
-          plVar19 = local_138;
+          *(IGamepad **)((longlong)(local_d8 + 8) + (longlong)plVar16) = pIVar3;
+          plVar18 = local_138;
         }
       }
       else {
-        plVar17[0x2ac8816e] = 0;
-        ((GamePad *)(ppIVar12 + -1))->enabled = false;
-        if (*ppIVar12 != (IGamepad *)0x0) {
-          GPad_UpdateSticks(iVar8,(IGamepadReading *)0x0);
-          GPad_UpdateDigitals(iVar8,(IGamepadReading *)0x0);
-          GPad_UpdateAnalogs(iVar8,(IGamepadReading *)0x0);
-          if (*ppIVar12 != (IGamepad *)0x0) {
-            (**(code **)(*(longlong *)*ppIVar12 + 0x10))();
-            *ppIVar12 = (IGamepad *)0x0;
+        plVar16[0x2ac8816e] = 0;
+        ((GamePad *)(ppIVar11 + -1))->enabled = false;
+        if (*ppIVar11 != (IGamepad *)0x0) {
+          GPad_UpdateSticks(iVar7,(IGamepadReading *)0x0);
+          GPad_UpdateDigitals(iVar7,(IGamepadReading *)0x0);
+          GPad_UpdateAnalogs(iVar7,(IGamepadReading *)0x0);
+          if (*ppIVar11 != (IGamepad *)0x0) {
+            (**(code **)(*(longlong *)*ppIVar11 + 0x10))();
+            *ppIVar11 = (IGamepad *)0x0;
           }
         }
       }
-      plVar11 = local_108;
-      plVar13 = (longlong *)(ulonglong)(iVar8 + 1U);
-      plVar19 = (longlong *)((longlong)plVar19 + 1);
-      ppIVar12 = ppIVar12 + 0x13;
-      plVar17 = plVar17 + 1;
-    } while (iVar8 + 1U < 8);
-    uVar15 = (uint)local_130;
-    plVar13 = local_100;
-    plVar17 = plVar14;
-    local_138 = plVar19;
+      plVar10 = local_108;
+      plVar12 = (longlong *)(ulonglong)(iVar7 + 1U);
+      plVar18 = (longlong *)((longlong)plVar18 + 1);
+      ppIVar11 = ppIVar11 + 0x13;
+      plVar16 = plVar16 + 1;
+    } while (iVar7 + 1U < 8);
+    uVar14 = (uint)local_130;
+    plVar12 = local_100;
+    plVar16 = plVar13;
+    local_138 = plVar18;
     if ((uint)local_130 != 0) {
 LAB_14285546c:
       local_138 = (longlong *)0x0;
-      iVar8 = (**(code **)(*plVar11 + 0x30))(plVar11,plVar17);
-      plVar19 = local_138;
-      if (iVar8 < 0) {
+      iVar7 = (**(code **)(*plVar10 + 0x30))(plVar10,plVar16);
+      plVar18 = local_138;
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
       if (local_138 != (longlong *)0x0) {
         (**(code **)(*local_138 + 8))();
@@ -301,150 +301,150 @@ LAB_14285546c:
       if (local_138 != (longlong *)0x0) {
         (**(code **)(*local_138 + 0x10))();
       }
-      local_f0 = plVar19;
-      if (plVar19 != plVar13) {
-        if (plVar19 != (longlong *)0x0) {
-          (**(code **)(*plVar19 + 8))(plVar19);
+      local_f0 = plVar18;
+      if (plVar18 != plVar12) {
+        if (plVar18 != (longlong *)0x0) {
+          (**(code **)(*plVar18 + 8))(plVar18);
         }
-        if (plVar13 != (longlong *)0x0) {
-          (**(code **)(*plVar13 + 0x10))(plVar13);
+        if (plVar12 != (longlong *)0x0) {
+          (**(code **)(*plVar12 + 0x10))(plVar12);
         }
-        local_100 = plVar19;
-        plVar13 = plVar19;
+        local_100 = plVar18;
+        plVar12 = plVar18;
       }
-      if (plVar19 != (longlong *)0x0) {
-        (**(code **)(*plVar19 + 0x10))(plVar19);
+      if (plVar18 != (longlong *)0x0) {
+        (**(code **)(*plVar18 + 0x10))(plVar18);
       }
       local_118 = (longlong *)0x0;
-      if ((plVar13 != (longlong *)0x0) &&
-         (iVar8 = (**(code **)*plVar13)(plVar13,&__uuidof__AUIController_Input_Xbox_Windows__),
-         iVar8 < 0)) {
+      if ((plVar12 != (longlong *)0x0) &&
+         (iVar7 = (**(code **)*plVar12)(plVar12,&__uuidof__AUIController_Input_Xbox_Windows__),
+         iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
-      plVar19 = local_118;
+      plVar18 = local_118;
       local_128 = local_118;
-      iVar8 = (**(code **)(*local_118 + 0x30))(local_118);
+      iVar7 = (**(code **)(*local_118 + 0x30))(local_118);
       plVar1 = local_110;
-      if (iVar8 < 0) {
+      if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar8);
+        __abi_WinRTraiseException(iVar7);
       }
-      (**(code **)(*plVar19 + 0x10))(plVar19);
-      plVar19 = plVar14;
+      (**(code **)(*plVar18 + 0x10))(plVar18);
+      plVar18 = plVar13;
       if (plVar1 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x84,
                            ASSERT_TYPE_ASSERT,"(id)","%s");
       }
       do {
-        if ((longlong *)s_gamepadIds[(longlong)plVar19] == plVar1) {
-          if (plVar19 != (longlong *)0xffffffffffffffff) {
-            if (*(char *)((longlong)&local_58 + (longlong)plVar19) != '\0') goto LAB_142855646;
+        if ((longlong *)s_gamepadIds[(longlong)plVar18] == plVar1) {
+          if (plVar18 != (longlong *)0xffffffffffffffff) {
+            if (*(char *)((longlong)&local_58 + (longlong)plVar18) != '\0') goto LAB_142855646;
             goto LAB_142855671;
           }
           break;
         }
-        plVar19 = (longlong *)((longlong)plVar19 + 1);
-      } while ((longlong)plVar19 < 8);
-      plVar19 = plVar14;
+        plVar18 = (longlong *)((longlong)plVar18 + 1);
+      } while ((longlong)plVar18 < 8);
+      plVar18 = plVar13;
       if (plVar1 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x9a,
                            ASSERT_TYPE_ASSERT,"(id)","%s");
       }
       do {
-        if (s_gamepadIds[(longlong)plVar19] == 0) {
-          s_gamepadIds[(longlong)plVar19] = (ulong64)plVar1;
-          if (plVar19 != (longlong *)0xffffffffffffffff) goto LAB_142855646;
+        if (s_gamepadIds[(longlong)plVar18] == 0) {
+          s_gamepadIds[(longlong)plVar18] = (ulong64)plVar1;
+          if (plVar18 != (longlong *)0xffffffffffffffff) goto LAB_142855646;
           break;
         }
-        plVar19 = (longlong *)((longlong)plVar19 + 1);
-      } while ((longlong)plVar19 < 8);
+        plVar18 = (longlong *)((longlong)plVar18 + 1);
+      } while ((longlong)plVar18 < 8);
       Com_PrintWarning(1,
                        "Ignoring a newly inserted controller id %llu due to the application max of %d controllers, a controller must be removed for this controller to be usable by the application!"
                       );
       goto LAB_142855671;
     }
 LAB_14285567d:
-    fVar20 = 1.0;
-    auVar21 = ZEXT1264(ZEXT812(0));
+    fVar19 = 1.0;
+    auVar20 = ZEXT1264(ZEXT812(0));
     do {
-      uVar15 = (uint)plVar14;
-      pIVar2 = (IGamepad *)local_d8[(longlong)plVar14];
-      pIVar3 = (IGamepad *)local_d8[(longlong)(plVar14 + 1)];
+      uVar14 = (uint)plVar13;
+      pIVar2 = (IGamepad *)local_d8[(longlong)plVar13];
+      pIVar3 = (IGamepad *)local_d8[(longlong)(plVar13 + 1)];
       if (pIVar3 != pIVar2) {
-        pIVar10 = s_gamePads[(longlong)plVar14].gamepad;
-        if (pIVar2 != pIVar10) {
+        pIVar9 = s_gamePads[(longlong)plVar13].gamepad;
+        if (pIVar2 != pIVar9) {
           if (pIVar2 != (IGamepad *)0x0) {
             (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
-            pIVar10 = s_gamePads[(longlong)plVar14].gamepad;
+            pIVar9 = s_gamePads[(longlong)plVar13].gamepad;
           }
-          if (pIVar10 != (IGamepad *)0x0) {
-            (**(code **)(*(longlong *)pIVar10 + 0x10))();
+          if (pIVar9 != (IGamepad *)0x0) {
+            (**(code **)(*(longlong *)pIVar9 + 0x10))();
           }
-          s_gamePads[(longlong)plVar14].gamepad = pIVar2;
+          s_gamePads[(longlong)plVar13].gamepad = pIVar2;
         }
         if (pIVar3 == (IGamepad *)0x0) {
           if (pIVar2 != (IGamepad *)0x0) {
-            s_gamePads[(longlong)plVar14].enabled = true;
-            p_Var9 = s_insertedCB;
+            s_gamePads[(longlong)plVar13].enabled = true;
+            p_Var8 = s_insertedCB;
             goto LAB_1428557d0;
           }
         }
         else if (pIVar2 == (IGamepad *)0x0) {
-          s_gamePads[(longlong)plVar14].enabled = false;
-          GPad_UpdateSticks(uVar15,(IGamepadReading *)0x0);
-          GPad_UpdateDigitals(uVar15,(IGamepadReading *)0x0);
-          if (7 < uVar15) {
+          s_gamePads[(longlong)plVar13].enabled = false;
+          GPad_UpdateSticks(uVar14,(IGamepadReading *)0x0);
+          GPad_UpdateDigitals(uVar14,(IGamepadReading *)0x0);
+          if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x1ab,
                                ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
           }
-          s_gamePads[(int)uVar15].lastAnalogs[0] = s_gamePads[(int)uVar15].analogs[0];
+          s_gamePads[(int)uVar14].lastAnalogs[0] = s_gamePads[(int)uVar14].analogs[0];
           pdVar5 = gpad_button_deadzone;
           auVar4 = vmaxss_avx(ZEXT416((uint)((gpad_button_deadzone->current).value /
-                                            ((gpad_button_deadzone->current).value - fVar20))),
-                              auVar21._0_16_);
-          s_gamePads[(int)uVar15].analogs[0] = auVar4._0_4_;
-          s_gamePads[(int)uVar15].lastAnalogs[1] = s_gamePads[(int)uVar15].analogs[1];
+                                            ((gpad_button_deadzone->current).value - fVar19))),
+                              auVar20._0_16_);
+          s_gamePads[(int)uVar14].analogs[0] = auVar4._0_4_;
+          s_gamePads[(int)uVar14].lastAnalogs[1] = s_gamePads[(int)uVar14].analogs[1];
           auVar4 = vmaxss_avx(ZEXT416((uint)((pdVar5->current).value /
-                                            ((pdVar5->current).value - fVar20))),auVar21._0_16_);
-          s_gamePads[(int)uVar15].analogs[1] = auVar4._0_4_;
-          p_Var9 = s_removedCB;
+                                            ((pdVar5->current).value - fVar19))),auVar20._0_16_);
+          s_gamePads[(int)uVar14].analogs[1] = auVar4._0_4_;
+          p_Var8 = s_removedCB;
 LAB_1428557d0:
-          if (p_Var9 != (_func___cdecl_void_int *)0x0) {
-            (*p_Var9)(uVar15);
+          if (p_Var8 != (_func___cdecl_void_int *)0x0) {
+            (*p_Var8)(uVar14);
           }
         }
       }
-      plVar14 = (longlong *)(ulonglong)(uVar15 + 1);
-    } while (uVar15 + 1 < 8);
+      plVar13 = (longlong *)(ulonglong)(uVar14 + 1);
+    } while (uVar14 + 1 < 8);
     s_gamepadPortMappingValid = 1;
   }
-  plVar14 = local_108;
+  plVar13 = local_108;
   if (local_100 != (longlong *)0x0) {
     (**(code **)(*local_100 + 0x10))(local_100);
   }
-  if (plVar14 != (longlong *)0x0) {
-    (**(code **)(*plVar14 + 0x10))(plVar14);
+  if (plVar13 != (longlong *)0x0) {
+    (**(code **)(*plVar13 + 0x10))(plVar13);
   }
   return;
 LAB_142855646:
-  plVar1 = (longlong *)local_d8[(longlong)plVar19];
-  if (plVar13 != plVar1) {
-    if (plVar13 != (longlong *)0x0) {
-      (**(code **)(*plVar13 + 8))(plVar13);
+  plVar1 = (longlong *)local_d8[(longlong)plVar18];
+  if (plVar12 != plVar1) {
+    if (plVar12 != (longlong *)0x0) {
+      (**(code **)(*plVar12 + 8))(plVar12);
     }
     if (plVar1 != (longlong *)0x0) {
       (**(code **)(*plVar1 + 0x10))(plVar1);
     }
-    local_d8[(longlong)plVar19] = (longlong)plVar13;
+    local_d8[(longlong)plVar18] = (longlong)plVar12;
   }
 LAB_142855671:
-  uVar18 = (int)plVar17 + 1;
-  plVar17 = (longlong *)(ulonglong)uVar18;
-  if (uVar15 <= uVar18) goto LAB_14285567d;
+  uVar17 = (int)plVar16 + 1;
+  plVar16 = (longlong *)(ulonglong)uVar17;
+  if (uVar14 <= uVar17) goto LAB_14285567d;
   goto LAB_14285546c;
 }
 
@@ -464,14 +464,14 @@ void __cdecl GPad_ForceGamepadRefresh(void)
 // 1428564A0  GPad_SwapGamepadsForControllerIndexes  (xb3/xb3_gamepad.cpp:364)
 // global s_gamepadPortMappingValid 156440618 HighGlobal int (4)
 
-void __cdecl GPad_SwapGamepadsForControllerIndexes(int param_1,int param_2)
+void __cdecl GPad_SwapGamepadsForControllerIndexes(int oldControllerIndex,int newControllerIndex)
 
 {
   ulong64 uVar1;
   
-  uVar1 = s_gamepadIds[param_1];
-  s_gamepadIds[param_1] = s_gamepadIds[param_2];
-  s_gamepadIds[param_2] = uVar1;
+  uVar1 = s_gamepadIds[oldControllerIndex];
+  s_gamepadIds[oldControllerIndex] = s_gamepadIds[newControllerIndex];
+  s_gamepadIds[newControllerIndex] = uVar1;
   s_gamepadPortMappingValid = 0;
   GPad_RefreshAll();
   return;
@@ -480,49 +480,49 @@ void __cdecl GPad_SwapGamepadsForControllerIndexes(int param_1,int param_2)
 
 // 142856AD0  GPad_UpdateDigitals  (xb3/xb3_gamepad.cpp:379)
 
-void __cdecl GPad_UpdateDigitals(int param_1,IGamepadReading *param_2)
+void __cdecl GPad_UpdateDigitals(int portIndex,IGamepadReading *xpad)
 
 {
   float fVar1;
   short sVar2;
-  int iVar3;
-  GamerSettingState *pGVar4;
-  uint uVar5;
+  int __hrArg;
+  GamerSettingState *pGVar3;
+  uint uVar4;
   undefined4 local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x181,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  s_gamePads[param_1].lastDigitals = s_gamePads[param_1].digitals;
+  s_gamePads[portIndex].lastDigitals = s_gamePads[portIndex].digitals;
   sVar2 = 0;
-  if (param_2 != (IGamepadReading *)0x0) {
+  if (xpad != (IGamepadReading *)0x0) {
     local_res8[0] = 0;
-    iVar3 = (**(code **)((longlong)*param_2 + 0x38))(param_2,local_res8);
-    if (iVar3 < 0) {
+    __hrArg = (**(code **)((longlong)*xpad + 0x38))(xpad,local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar3);
+      __abi_WinRTraiseException(__hrArg);
     }
     sVar2 = (short)local_res8[0];
   }
-  s_gamePads[param_1].digitals = sVar2;
-  pGVar4 = GamerProfile_GetProfileSettings(param_1);
-  uVar5 = 0x7fffffff;
-  fVar1 = (pGVar4->config).gpadButtonRStickDeflect;
-  if (fVar1 < ABS(s_gamePads[param_1].sticks[2])) {
-    s_gamePads[param_1].digitals = s_gamePads[param_1].digitals & 0x7fff;
+  s_gamePads[portIndex].digitals = sVar2;
+  pGVar3 = GamerProfile_GetProfileSettings(portIndex);
+  uVar4 = 0x7fffffff;
+  fVar1 = (pGVar3->config).gpadButtonRStickDeflect;
+  if (fVar1 < ABS(s_gamePads[portIndex].sticks[2])) {
+    s_gamePads[portIndex].digitals = s_gamePads[portIndex].digitals & 0x7fff;
   }
-  if (fVar1 < ABS(s_gamePads[param_1].sticks[3])) {
-    s_gamePads[param_1].digitals = s_gamePads[param_1].digitals & 0x7fff;
+  if (fVar1 < ABS(s_gamePads[portIndex].sticks[3])) {
+    s_gamePads[portIndex].digitals = s_gamePads[portIndex].digitals & 0x7fff;
   }
-  pGVar4 = GamerProfile_GetProfileSettings(param_1);
-  fVar1 = (pGVar4->config).gpadButtonLStickDeflect;
-  if (fVar1 < (float)((uint)s_gamePads[param_1].sticks[0] & uVar5)) {
-    s_gamePads[param_1].digitals = s_gamePads[param_1].digitals & 0xbfff;
+  pGVar3 = GamerProfile_GetProfileSettings(portIndex);
+  fVar1 = (pGVar3->config).gpadButtonLStickDeflect;
+  if (fVar1 < (float)((uint)s_gamePads[portIndex].sticks[0] & uVar4)) {
+    s_gamePads[portIndex].digitals = s_gamePads[portIndex].digitals & 0xbfff;
   }
-  if (fVar1 < (float)((uint)s_gamePads[param_1].sticks[1] & uVar5)) {
-    s_gamePads[param_1].digitals = s_gamePads[param_1].digitals & 0xbfff;
+  if (fVar1 < (float)((uint)s_gamePads[portIndex].sticks[1] & uVar4)) {
+    s_gamePads[portIndex].digitals = s_gamePads[portIndex].digitals & 0xbfff;
   }
   return;
 }
@@ -536,7 +536,7 @@ void __cdecl GPad_UpdateDigitals(int param_1,IGamepadReading *param_2)
 // ptradd PTRSUB 1564405a0 40 1
 // ptradd PTRSUB 156440610 40 1
 
-void __cdecl GPad_UpdateAnalogs(int param_1,IGamepadReading *param_2)
+void __cdecl GPad_UpdateAnalogs(int portIndex,IGamepadReading *xpad)
 
 {
   int iVar1;
@@ -549,18 +549,18 @@ void __cdecl GPad_UpdateAnalogs(int param_1,IGamepadReading *param_2)
   float fVar8;
   float local_res8 [2];
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
   auVar7 = ZEXT1264(ZEXT812(0));
-  s_gamePads[param_1].lastAnalogs[0] = s_gamePads[param_1].analogs[0];
-  if (param_2 == (IGamepadReading *)0x0) {
+  s_gamePads[portIndex].lastAnalogs[0] = s_gamePads[portIndex].analogs[0];
+  if (xpad == (IGamepadReading *)0x0) {
     fVar3 = 0.0;
   }
   else {
-    iVar1 = (**(code **)((longlong)*param_2 + 0xb0))(param_2,local_res8);
+    iVar1 = (**(code **)((longlong)*xpad + 0xb0))(xpad,local_res8);
     fVar3 = local_res8[0];
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -574,14 +574,14 @@ void __cdecl GPad_UpdateAnalogs(int param_1,IGamepadReading *param_2)
   auVar4._4_12_ = SUB6012((undefined1  [60])0x0,0);
   auVar6 = auVar7._0_16_;
   auVar4 = vmaxss_avx(auVar4,auVar6);
-  s_gamePads[param_1].analogs[0] = auVar4._0_4_;
-  s_gamePads[param_1].lastAnalogs[1] = s_gamePads[param_1].analogs[1];
-  if (param_2 == (IGamepadReading *)0x0) {
+  s_gamePads[portIndex].analogs[0] = auVar4._0_4_;
+  s_gamePads[portIndex].lastAnalogs[1] = s_gamePads[portIndex].analogs[1];
+  if (xpad == (IGamepadReading *)0x0) {
     auVar7 = ZEXT1264(ZEXT812(0));
   }
   else {
     fVar8 = 1.0;
-    iVar1 = (**(code **)((longlong)*param_2 + 0xb8))(param_2,local_res8);
+    iVar1 = (**(code **)((longlong)*xpad + 0xb8))(xpad,local_res8);
     auVar6 = auVar7._0_16_;
     if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -598,7 +598,7 @@ void __cdecl GPad_UpdateAnalogs(int param_1,IGamepadReading *param_2)
   auVar5._0_4_ = (auVar7._0_4_ - (pdVar2->current).value) / (fVar8 - (pdVar2->current).value);
   auVar5._4_12_ = SUB6012((undefined1  [60])0x0,0);
   auVar4 = vmaxss_avx(auVar5,auVar6);
-  s_gamePads[param_1].analogs[1] = auVar4._0_4_;
+  s_gamePads[portIndex].analogs[1] = auVar4._0_4_;
   return;
 }
 
@@ -607,8 +607,7 @@ void __cdecl GPad_UpdateAnalogs(int param_1,IGamepadReading *param_2)
 // global gpad_stick_deadzone_max 1564405b0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 1564405b0 40 1
 
-void __cdecl
-GPad_ConvertStickToFloat(float param_1,float param_2,float *param_3,float *param_4,float param_5)
+void __cdecl GPad_ConvertStickToFloat(float inX,float inY,float *outX,float *outY,float deadzoneMin)
 
 {
   undefined1 auVar1 [16];
@@ -616,21 +615,22 @@ GPad_ConvertStickToFloat(float param_1,float param_2,float *param_3,float *param
   float fVar3;
   float fVar4;
   
-  fVar4 = SQRT(param_1 * param_1 + param_2 * param_2);
+  fVar4 = SQRT(inX * inX + inY * inY);
   fVar3 = 1.0;
   auVar1 = vcmpss_avx(ZEXT416((uint)fVar4),ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar4),SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar2 = 1.0 / auVar1._0_4_;
-  if (param_5 <= fVar4) {
+  if (deadzoneMin <= fVar4) {
     if (fVar4 <= 1.0 - (gpad_stick_deadzone_max->current).value) {
-      fVar3 = (fVar4 - param_5) / (1.0 - ((gpad_stick_deadzone_max->current).value + param_5));
+      fVar3 = (fVar4 - deadzoneMin) /
+              (1.0 - ((gpad_stick_deadzone_max->current).value + deadzoneMin));
     }
   }
   else {
     fVar3 = 0.0;
   }
-  *param_3 = fVar2 * param_1 * fVar3;
-  *param_4 = fVar2 * param_2 * fVar3;
+  *outX = fVar2 * inX * fVar3;
+  *outY = fVar2 * inY * fVar3;
   return;
 }
 
@@ -649,7 +649,7 @@ GPad_ConvertStickToFloat(float param_1,float param_2,float *param_3,float *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GPad_UpdateSticks(int param_1,IGamepadReading *param_2)
+void __cdecl GPad_UpdateSticks(int portIndex,IGamepadReading *xpad)
 
 {
   char cVar1;
@@ -664,7 +664,7 @@ void __cdecl GPad_UpdateSticks(int param_1,IGamepadReading *param_2)
   float fVar10;
   undefined1 auVar11 [64];
   undefined1 auVar12 [16];
-  float fVar13;
+  float deadzoneMin;
   undefined1 auStackY_c8 [32];
   float local_88;
   float local_84;
@@ -678,8 +678,8 @@ void __cdecl GPad_UpdateSticks(int param_1,IGamepadReading *param_2)
   
   pdVar2 = DVARFLT_xb3_gpad_stick_deadzone_min;
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  lVar7 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  lVar7 = (longlong)portIndex;
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x209,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
@@ -699,43 +699,43 @@ void __cdecl GPad_UpdateSticks(int param_1,IGamepadReading *param_2)
     local_88 = auVar12._0_4_;
   }
   else {
-    pGVar5 = GamerProfile_GetProfileSettings(param_1);
+    pGVar5 = GamerProfile_GetProfileSettings(portIndex);
     fVar10 = (pGVar5->config).gpadMinDeadzone;
     auVar12 = ZEXT416((uint)fVar10);
   }
   auVar11 = ZEXT1664(auVar12);
-  if (param_2 == (IGamepadReading *)0x0) {
+  if (xpad == (IGamepadReading *)0x0) {
     GPad_ConvertStickToFloat(0.0,0.0,&local_78,&local_74,fVar10);
-    fVar13 = auVar11._0_4_;
+    deadzoneMin = auVar11._0_4_;
     local_7c = 0.0;
     fVar10 = 0.0;
   }
   else {
-    iVar4 = (**(code **)((longlong)*param_2 + 200))(param_2,&local_84);
+    iVar4 = (**(code **)((longlong)*xpad + 200))(xpad,&local_84);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
-    iVar4 = (**(code **)((longlong)*param_2 + 0xc0))(param_2,&local_80);
+    iVar4 = (**(code **)((longlong)*xpad + 0xc0))(xpad,&local_80);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
     GPad_ConvertStickToFloat(local_80,local_84,&local_78,&local_74,fVar10);
-    iVar4 = (**(code **)((longlong)*param_2 + 0xd8))(param_2,&local_7c);
+    iVar4 = (**(code **)((longlong)*xpad + 0xd8))(xpad,&local_7c);
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
-    iVar4 = (**(code **)((longlong)*param_2 + 0xd0))(param_2,&local_88);
-    fVar13 = auVar11._0_4_;
+    iVar4 = (**(code **)((longlong)*xpad + 0xd0))(xpad,&local_88);
+    deadzoneMin = auVar11._0_4_;
     fVar10 = local_88;
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
     }
   }
-  GPad_ConvertStickToFloat(fVar10,local_7c,&local_70,&local_6c,fVar13);
+  GPad_ConvertStickToFloat(fVar10,local_7c,&local_70,&local_6c,deadzoneMin);
   fVar10 = s_gamePads[lVar7].sticks[0];
   pfVar6 = s_gamePads[lVar7].sticks;
   *pfVar6 = local_78;
@@ -787,20 +787,20 @@ void __cdecl GPad_UpdateSticks(int param_1,IGamepadReading *param_2)
 
 // 142856070  GPad_SetVibration  (xb3/xb3_gamepad.cpp:576)
 
-void __cdecl GPad_SetVibration(GamePad *param_1)
+void __cdecl GPad_SetVibration(GamePad *gPad)
 
 {
   float fVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 local_38;
   undefined8 uStack_30;
   
-  if (param_1 == (GamePad *)0x0) {
+  if (gPad == (GamePad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(gPad)","%s");
   }
-  fVar1 = (param_1->vibration).LeftMotorLevel;
+  fVar1 = (gPad->vibration).LeftMotorLevel;
   if ((fVar1 < 0.0) || (1.0 < fVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x242,
@@ -808,7 +808,7 @@ void __cdecl GPad_SetVibration(GamePad *param_1)
                        "(( gPad->vibration.LeftMotorLevel >= 0.0f ) && ( gPad->vibration.LeftMotorLevel <= 1.0f ))"
                        ,"%s");
   }
-  fVar1 = (param_1->vibration).RightMotorLevel;
+  fVar1 = (gPad->vibration).RightMotorLevel;
   if ((fVar1 < 0.0) || (1.0 < fVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x243,
@@ -816,7 +816,7 @@ void __cdecl GPad_SetVibration(GamePad *param_1)
                        "(( gPad->vibration.RightMotorLevel >= 0.0f ) && ( gPad->vibration.RightMotorLevel <= 1.0f ))"
                        ,"%s");
   }
-  fVar1 = (param_1->vibration).LeftTriggerLevel;
+  fVar1 = (gPad->vibration).LeftTriggerLevel;
   if ((fVar1 < 0.0) || (1.0 < fVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x244,
@@ -824,18 +824,18 @@ void __cdecl GPad_SetVibration(GamePad *param_1)
                        "(( gPad->vibration.LeftTriggerLevel >= 0.0f ) && ( gPad->vibration.LeftTriggerLevel <= 1.0f ))"
                        ,"%s");
   }
-  fVar1 = (param_1->vibration).RightTriggerLevel;
+  fVar1 = (gPad->vibration).RightTriggerLevel;
   if ((0.0 <= fVar1) && (fVar1 <= 1.0)) {
-    local_38._0_4_ = (param_1->vibration).LeftMotorLevel;
-    local_38._4_4_ = (param_1->vibration).RightMotorLevel;
-    uStack_30._0_4_ = (param_1->vibration).LeftTriggerLevel;
-    uStack_30._4_4_ = (param_1->vibration).RightTriggerLevel;
-    iVar2 = (**(code **)(*(longlong *)param_1->gamepad + 0x30))(param_1->gamepad,&local_38);
-    if (-1 < iVar2) {
+    local_38._0_4_ = (gPad->vibration).LeftMotorLevel;
+    local_38._4_4_ = (gPad->vibration).RightMotorLevel;
+    uStack_30._0_4_ = (gPad->vibration).LeftTriggerLevel;
+    uStack_30._4_4_ = (gPad->vibration).RightTriggerLevel;
+    __hrArg = (**(code **)(*(longlong *)gPad->gamepad + 0x30))(gPad->gamepad,&local_38);
+    if (-1 < __hrArg) {
       return;
     }
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x245,
@@ -871,37 +871,38 @@ undefined8 `GPad_SetVibration'::__l1::catch_1(undefined8 param_1,longlong param_
 
 // 1428562B0  GPad_StopRumbles  (xb3/xb3_gamepad.cpp:602)
 
-void __cdecl GPad_StopRumbles(int param_1,bool param_2)
+void __cdecl GPad_StopRumbles(int portIndex,bool force)
 
 {
   GamepadVibration *pGVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( portIndex ) < (unsigned)( 8 )",
                        "portIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if ((s_gamePads[param_1].enabled != false) && (s_gamePads[param_1].gamepad != (IGamepad *)0x0)) {
-    pGVar1 = &s_gamePads[param_1].vibration;
-    if (!param_2) {
+  if ((s_gamePads[portIndex].enabled != false) && (s_gamePads[portIndex].gamepad != (IGamepad *)0x0)
+     ) {
+    pGVar1 = &s_gamePads[portIndex].vibration;
+    if (!force) {
       if (pGVar1 == (GamepadVibration *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x7d,
                            ASSERT_TYPE_ASSERT,"(vibration)","%s");
       }
       if ((((pGVar1->LeftMotorLevel == 0.0) &&
-           (s_gamePads[param_1].vibration.LeftTriggerLevel == 0.0)) &&
-          (s_gamePads[param_1].vibration.RightMotorLevel == 0.0)) &&
-         (s_gamePads[param_1].vibration.RightTriggerLevel == 0.0)) {
+           (s_gamePads[portIndex].vibration.LeftTriggerLevel == 0.0)) &&
+          (s_gamePads[portIndex].vibration.RightMotorLevel == 0.0)) &&
+         (s_gamePads[portIndex].vibration.RightTriggerLevel == 0.0)) {
         return;
       }
     }
     pGVar1->LeftMotorLevel = 0.0;
     pGVar1->RightMotorLevel = 0.0;
-    s_gamePads[param_1].vibration.LeftTriggerLevel = 0.0;
-    s_gamePads[param_1].vibration.RightTriggerLevel = 0.0;
-    GPad_SetVibration(s_gamePads + param_1);
+    s_gamePads[portIndex].vibration.LeftTriggerLevel = 0.0;
+    s_gamePads[portIndex].vibration.RightTriggerLevel = 0.0;
+    GPad_SetVibration(s_gamePads + portIndex);
   }
   return;
 }
@@ -909,19 +910,20 @@ void __cdecl GPad_StopRumbles(int param_1,bool param_2)
 
 // 142856400  GPad_StopTriggers  (xb3/xb3_gamepad.cpp:623)
 
-void __cdecl GPad_StopTriggers(int param_1)
+void __cdecl GPad_StopTriggers(int portIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"(unsigned)( portIndex ) < (unsigned)( 8 )",
                        "portIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if ((s_gamePads[param_1].enabled != false) && (s_gamePads[param_1].gamepad != (IGamepad *)0x0)) {
-    s_gamePads[param_1].vibration.LeftTriggerLevel = 0.0;
-    s_gamePads[param_1].vibration.RightTriggerLevel = 0.0;
-    GPad_SetVibration(s_gamePads + param_1);
+  if ((s_gamePads[portIndex].enabled != false) && (s_gamePads[portIndex].gamepad != (IGamepad *)0x0)
+     ) {
+    s_gamePads[portIndex].vibration.LeftTriggerLevel = 0.0;
+    s_gamePads[portIndex].vibration.RightTriggerLevel = 0.0;
+    GPad_SetVibration(s_gamePads + portIndex);
     return;
   }
   return;
@@ -931,14 +933,14 @@ void __cdecl GPad_StopTriggers(int param_1)
 // 142856C70  GPad_UpdateRumbles  (xb3/xb3_gamepad.cpp:645)
 // global DCONST_DVARBOOL_gpad_rumble 14cdc9f60 HighGlobal dvar_t * (8)
 
-void __cdecl GPad_UpdateRumbles(int param_1)
+void __cdecl GPad_UpdateRumbles(int portIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
   pdVar1 = DCONST_DVARBOOL_gpad_rumble;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(unsigned)( portIndex ) < (unsigned)( 8 )",
@@ -950,17 +952,18 @@ void __cdecl GPad_UpdateRumbles(int param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_gpad_rumble);
-  if (((pdVar1->current).enabled == false) || (bVar2 = GamerProfile_UsesRumble(param_1), !bVar2)) {
-    GPad_StopRumbles(param_1,false);
+  if (((pdVar1->current).enabled == false) || (bVar2 = GamerProfile_UsesRumble(portIndex), !bVar2))
+  {
+    GPad_StopRumbles(portIndex,false);
     return;
   }
-  if (s_gamePads[param_1].enabled == false) {
+  if (s_gamePads[portIndex].enabled == false) {
     return;
   }
-  if (s_gamePads[param_1].gamepad == (IGamepad *)0x0) {
+  if (s_gamePads[portIndex].gamepad == (IGamepad *)0x0) {
     return;
   }
-  GPad_SetVibration(s_gamePads + param_1);
+  GPad_SetVibration(s_gamePads + portIndex);
   return;
 }
 
@@ -985,22 +988,22 @@ void __cdecl GPad_UpdateRumbles(int param_1)
 void __cdecl GPadXB3_RegisterDvars(void)
 
 {
-  float fVar1;
+  float max;
   
   Dvar_BeginPermanentRegistration();
-  fVar1 = 1.0;
+  max = 1.0;
   gpad_button_deadzone =
        Dvar_RegisterFloat("MPLMKPSRT",0.13,0.0,1.0,4,"Game pad button deadzone threshhold");
   gpad_stick_deadzone_min =
-       Dvar_RegisterFloat("NQQSMKLKRO",0.1,0.0,fVar1,4,
+       Dvar_RegisterFloat("NQQSMKLKRO",0.1,0.0,max,4,
                           "On XB3 xb3_gpad_stick_deadzone_min is used. This one is the value being passed in by the override call GPad_SetRightStickDeadzoneOverride"
                          );
   gpad_stick_deadzone_max =
-       Dvar_RegisterFloat("OPTMSRPOS",0.01,0.0,fVar1,4,"Game pad maximum stick deadzone");
+       Dvar_RegisterFloat("OPTMSRPOS",0.01,0.0,max,4,"Game pad maximum stick deadzone");
   gpad_stick_pressed =
-       Dvar_RegisterFloat("NPSNRPPQNP",0.4,0.0,fVar1,4,"Game pad stick pressed threshhold");
+       Dvar_RegisterFloat("NPSNRPPQNP",0.4,0.0,max,4,"Game pad stick pressed threshhold");
   gpad_stick_pressed_hysteresis =
-       Dvar_RegisterFloat("TTKLLTLMP",0.1,0.0,fVar1,4,
+       Dvar_RegisterFloat("TTKLLTLMP",0.1,0.0,max,4,
                           "Game pad stick pressed no-change-zone around gpad_stick_pressed to prevent bouncing"
                          );
   gpad_menu_scroll_delay_first =
@@ -1020,9 +1023,9 @@ void __cdecl GPadXB3_RegisterDvars(void)
                        );
   gpad_dpadDebounceTime = Dvar_RegisterInt("LKSQPTSMPR",0,0,0x7fffffff,4,"");
   gpad_button_lstick_deflect_max =
-       Dvar_RegisterFloat("LMORSKSTPK",fVar1,0.0,fVar1,4,"Left stick deflect max");
+       Dvar_RegisterFloat("LMORSKSTPK",max,0.0,max,4,"Left stick deflect max");
   gpad_button_rstick_deflect_max =
-       Dvar_RegisterFloat("NOPKLKMSRM",fVar1,0.0,fVar1,4,"Right stick deflect max");
+       Dvar_RegisterFloat("NOPKLKMSRM",max,0.0,max,4,"Right stick deflect max");
   gpad_isLefty = Dvar_RegisterBool("LMTKLROPNM",false,4,"Whether we\'re in lefty mode");
   gpad_use_deadzone_option_value =
        Dvar_RegisterBool("NPQOMTNPOQ",true,0,
@@ -1042,48 +1045,48 @@ void __cdecl GPadXB3_RegisterDvars(void)
 void __cdecl GPad_InitAll(void)
 
 {
-  GamePad *pGVar1;
-  float *pfVar2;
+  GamePad *gPad;
+  float *pfVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   
   gpad_rStick_deadzone_min_override = 0.0;
   GPadXB3_RegisterDvars();
-  uVar4 = 0;
-  pGVar1 = s_gamePads;
-  uVar3 = uVar4;
+  uVar3 = 0;
+  gPad = s_gamePads;
+  uVar2 = uVar3;
   do {
-    if (7 < uVar3) {
+    if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x25d,
                          ASSERT_TYPE_ASSERT,"(unsigned)( portIndex ) < (unsigned)( 8 )",
                          "portIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if ((pGVar1->enabled != false) && (pGVar1->gamepad != (IGamepad *)0x0)) {
-      (pGVar1->vibration).LeftMotorLevel = 0.0;
-      (pGVar1->vibration).RightMotorLevel = 0.0;
-      (pGVar1->vibration).LeftTriggerLevel = 0.0;
-      (pGVar1->vibration).RightTriggerLevel = 0.0;
-      GPad_SetVibration(pGVar1);
+    if ((gPad->enabled != false) && (gPad->gamepad != (IGamepad *)0x0)) {
+      (gPad->vibration).LeftMotorLevel = 0.0;
+      (gPad->vibration).RightMotorLevel = 0.0;
+      (gPad->vibration).LeftTriggerLevel = 0.0;
+      (gPad->vibration).RightTriggerLevel = 0.0;
+      GPad_SetVibration(gPad);
     }
-    uVar3 = uVar3 + 1;
-    pGVar1 = pGVar1 + 1;
-  } while ((int)uVar3 < 8);
-  pfVar2 = &s_gamePads[0].vibration.LeftTriggerLevel;
+    uVar2 = uVar2 + 1;
+    gPad = gPad + 1;
+  } while ((int)uVar2 < 8);
+  pfVar1 = &s_gamePads[0].vibration.LeftTriggerLevel;
   do {
-    if (7 < uVar4) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x272,
                          ASSERT_TYPE_ASSERT,"(unsigned)( portIndex ) < (unsigned)( 8 )",
                          "portIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if ((((GamePad *)(pfVar2 + -0x23))->enabled != false) && (*(longlong *)(pfVar2 + -0x21) != 0)) {
-      *(undefined8 *)pfVar2 = 0;
-      GPad_SetVibration((GamePad *)(pfVar2 + -0x23));
+    if ((((GamePad *)(pfVar1 + -0x23))->enabled != false) && (*(longlong *)(pfVar1 + -0x21) != 0)) {
+      *(undefined8 *)pfVar1 = 0;
+      GPad_SetVibration((GamePad *)(pfVar1 + -0x23));
     }
-    uVar4 = uVar4 + 1;
-    pfVar2 = pfVar2 + 0x26;
-  } while ((int)uVar4 < 8);
+    uVar3 = uVar3 + 1;
+    pfVar1 = pfVar1 + 0x26;
+  } while ((int)uVar3 < 8);
   GPad_RefreshAll();
   return;
 }
@@ -1111,19 +1114,19 @@ void __cdecl GPad_UpdateAll(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  int iVar3;
-  IGamepadReading *pIVar4;
-  DelayedInput *pDVar5;
-  IGamepadReading *pIVar6;
-  DelayedInput *pDVar7;
-  IGamepad **ppIVar8;
-  IGamepadReading *pIVar9;
+  int __hrArg;
+  IGamepadReading *pIVar3;
+  DelayedInput *pDVar4;
+  IGamepadReading *pIVar5;
+  DelayedInput *pDVar6;
+  IGamepad **ppIVar7;
+  IGamepadReading *pIVar8;
   IGamepadReading *local_res8;
   IGamepadReading *local_res10;
   IGamepadReading *local_res18;
   
   pdVar1 = DCONST_DVARINT_gpad_debug;
-  pIVar6 = (IGamepadReading *)0x0;
+  pIVar5 = (IGamepadReading *)0x0;
   local_res10 = (IGamepadReading *)0x0;
   if (DCONST_DVARINT_gpad_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1131,20 +1134,20 @@ void __cdecl GPad_UpdateAll(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_gpad_debug);
-  pIVar9 = pIVar6;
+  pIVar8 = pIVar5;
   if ((pdVar1->current).integer < 0) {
-    pDVar7 = delayedInput;
+    pDVar6 = delayedInput;
     if (inputCounter == 0) {
-      pDVar5 = delayedInput;
+      pDVar4 = delayedInput;
       do {
-        iVar2 = (int)pIVar6;
-        if (pDVar5->hasInput != false) {
-          GPad_UpdateSticks(iVar2,pDVar5->state);
-          GPad_UpdateDigitals(iVar2,pDVar5->state);
-          GPad_UpdateAnalogs(iVar2,pDVar5->state);
+        iVar2 = (int)pIVar5;
+        if (pDVar4->hasInput != false) {
+          GPad_UpdateSticks(iVar2,pDVar4->state);
+          GPad_UpdateDigitals(iVar2,pDVar4->state);
+          GPad_UpdateAnalogs(iVar2,pDVar4->state);
         }
-        pIVar6 = (IGamepadReading *)(ulonglong)(iVar2 + 1U);
-        pDVar5 = pDVar5 + 1;
+        pIVar5 = (IGamepadReading *)(ulonglong)(iVar2 + 1U);
+        pDVar4 = pDVar4 + 1;
       } while ((int)(iVar2 + 1U) < 8);
     }
     pdVar1 = DCONST_DVARINT_gpad_debug;
@@ -1157,20 +1160,20 @@ void __cdecl GPad_UpdateAll(void)
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_gpad_debug);
     if ((pdVar1->current).integer < inputCounter) goto LAB_142856724;
     GPad_RefreshAll();
-    ppIVar8 = &s_gamePads[0].gamepad;
+    ppIVar7 = &s_gamePads[0].gamepad;
     do {
-      if (((GamePad *)(ppIVar8 + -1))->enabled == false) {
-        pDVar7->hasInput = false;
-        if (pDVar7->state != (IGamepadReading *)0x0) {
-          (**(code **)((longlong)*pDVar7->state + 0x10))();
-          pDVar7->state = (IGamepadReading *)0x0;
+      if (((GamePad *)(ppIVar7 + -1))->enabled == false) {
+        pDVar6->hasInput = false;
+        if (pDVar6->state != (IGamepadReading *)0x0) {
+          (**(code **)((longlong)*pDVar6->state + 0x10))();
+          pDVar6->state = (IGamepadReading *)0x0;
         }
       }
       else {
-        pDVar7->hasInput = true;
+        pDVar6->hasInput = true;
         local_res8 = (IGamepadReading *)0x0;
-        iVar2 = (**(code **)(*(longlong *)*ppIVar8 + 0x38))(*ppIVar8,&local_res8);
-        pIVar6 = local_res8;
+        iVar2 = (**(code **)(*(longlong *)*ppIVar7 + 0x38))(*ppIVar7,&local_res8);
+        pIVar5 = local_res8;
         if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar2);
@@ -1181,38 +1184,38 @@ void __cdecl GPad_UpdateAll(void)
         if (local_res8 != (IGamepadReading *)0x0) {
           (**(code **)((longlong)*local_res8 + 0x10))();
         }
-        local_res18 = pIVar6;
-        pIVar4 = pDVar7->state;
-        if (pIVar6 != pIVar4) {
-          if (pIVar6 != (IGamepadReading *)0x0) {
-            (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
-            pIVar4 = pDVar7->state;
+        local_res18 = pIVar5;
+        pIVar3 = pDVar6->state;
+        if (pIVar5 != pIVar3) {
+          if (pIVar5 != (IGamepadReading *)0x0) {
+            (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
+            pIVar3 = pDVar6->state;
           }
-          if (pIVar4 != (IGamepadReading *)0x0) {
-            (**(code **)((longlong)*pIVar4 + 0x10))();
+          if (pIVar3 != (IGamepadReading *)0x0) {
+            (**(code **)((longlong)*pIVar3 + 0x10))();
           }
-          pDVar7->state = pIVar6;
+          pDVar6->state = pIVar5;
         }
-        if (pIVar6 != (IGamepadReading *)0x0) {
-          (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
+        if (pIVar5 != (IGamepadReading *)0x0) {
+          (**(code **)((longlong)*pIVar5 + 0x10))(pIVar5);
         }
       }
-      ppIVar8 = ppIVar8 + 0x13;
-      pDVar7 = pDVar7 + 1;
-    } while ((longlong)ppIVar8 < 0x156440af8);
+      ppIVar7 = ppIVar7 + 0x13;
+      pDVar6 = pDVar6 + 1;
+    } while ((longlong)ppIVar7 < 0x156440af8);
   }
   else {
     GPad_RefreshAll();
-    ppIVar8 = &s_gamePads[0].gamepad;
+    ppIVar7 = &s_gamePads[0].gamepad;
     do {
-      iVar2 = (int)pIVar6;
-      if (((GamePad *)(ppIVar8 + -1))->enabled != false) {
+      iVar2 = (int)pIVar5;
+      if (((GamePad *)(ppIVar7 + -1))->enabled != false) {
         local_res8 = (IGamepadReading *)0x0;
-        iVar3 = (**(code **)(*(longlong *)*ppIVar8 + 0x38))(*ppIVar8,&local_res8);
-        pIVar6 = local_res8;
-        if (iVar3 < 0) {
+        __hrArg = (**(code **)(*(longlong *)*ppIVar7 + 0x38))(*ppIVar7,&local_res8);
+        pIVar5 = local_res8;
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar3);
+          __abi_WinRTraiseException(__hrArg);
         }
         if (local_res8 != (IGamepadReading *)0x0) {
           (**(code **)((longlong)*local_res8 + 8))();
@@ -1220,33 +1223,33 @@ void __cdecl GPad_UpdateAll(void)
         if (local_res8 != (IGamepadReading *)0x0) {
           (**(code **)((longlong)*local_res8 + 0x10))();
         }
-        local_res18 = pIVar6;
-        if (pIVar6 != pIVar9) {
-          if (pIVar6 != (IGamepadReading *)0x0) {
-            (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
+        local_res18 = pIVar5;
+        if (pIVar5 != pIVar8) {
+          if (pIVar5 != (IGamepadReading *)0x0) {
+            (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
           }
-          if (pIVar9 != (IGamepadReading *)0x0) {
-            (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
+          if (pIVar8 != (IGamepadReading *)0x0) {
+            (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
           }
-          local_res10 = pIVar6;
-          pIVar9 = pIVar6;
+          local_res10 = pIVar5;
+          pIVar8 = pIVar5;
         }
-        if (pIVar6 != (IGamepadReading *)0x0) {
-          (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
+        if (pIVar5 != (IGamepadReading *)0x0) {
+          (**(code **)((longlong)*pIVar5 + 0x10))(pIVar5);
         }
-        GPad_UpdateSticks(iVar2,pIVar9);
-        GPad_UpdateDigitals(iVar2,pIVar9);
-        GPad_UpdateAnalogs(iVar2,pIVar9);
+        GPad_UpdateSticks(iVar2,pIVar8);
+        GPad_UpdateDigitals(iVar2,pIVar8);
+        GPad_UpdateAnalogs(iVar2,pIVar8);
       }
-      pIVar6 = (IGamepadReading *)(ulonglong)(iVar2 + 1U);
-      ppIVar8 = ppIVar8 + 0x13;
+      pIVar5 = (IGamepadReading *)(ulonglong)(iVar2 + 1U);
+      ppIVar7 = ppIVar7 + 0x13;
     } while ((int)(iVar2 + 1U) < 8);
   }
   inputCounter = 0;
 LAB_142856724:
   s_rapidFireCounter = s_rapidFireCounter + 1;
-  if (pIVar9 != (IGamepadReading *)0x0) {
-    (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
+  if (pIVar8 != (IGamepadReading *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
   }
   return;
 }
@@ -1255,15 +1258,15 @@ LAB_142856724:
 // 142855EE0  GPad_SetRemovedCB  (xb3/xb3_gamepad.cpp:804)
 // global s_removedCB 156440bb0 HighGlobal _func___cdecl_void_int * (8)
 
-void __cdecl GPad_SetRemovedCB(_func___cdecl_void_int *param_1)
+void __cdecl GPad_SetRemovedCB(_func___cdecl_void_int *cb)
 
 {
-  if (param_1 == (_func___cdecl_void_int *)0x0) {
+  if (cb == (_func___cdecl_void_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x325,
                        ASSERT_TYPE_ASSERT,"(cb)","%s");
   }
-  s_removedCB = param_1;
+  s_removedCB = cb;
   return;
 }
 
@@ -1271,15 +1274,15 @@ void __cdecl GPad_SetRemovedCB(_func___cdecl_void_int *param_1)
 // 142855C50  GPad_SetInsertedCB  (xb3/xb3_gamepad.cpp:811)
 // global s_insertedCB 156440bb8 HighGlobal _func___cdecl_void_int * (8)
 
-void __cdecl GPad_SetInsertedCB(_func___cdecl_void_int *param_1)
+void __cdecl GPad_SetInsertedCB(_func___cdecl_void_int *cb)
 
 {
-  if (param_1 == (_func___cdecl_void_int *)0x0) {
+  if (cb == (_func___cdecl_void_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x32c,
                        ASSERT_TYPE_ASSERT,"(cb)","%s");
   }
-  s_insertedCB = param_1;
+  s_insertedCB = cb;
   return;
 }
 
@@ -1287,30 +1290,31 @@ void __cdecl GPad_SetInsertedCB(_func___cdecl_void_int *param_1)
 // 142855AD0  GPad_SetGetIsActiveCB  (xb3/xb3_gamepad.cpp:818)
 // global s_isPadActiveInGameCB 156440bc0 HighGlobal _func___cdecl_bool_int * (8)
 
-void __cdecl GPad_SetGetIsActiveCB(_func___cdecl_bool_int *param_1)
+void __cdecl GPad_SetGetIsActiveCB(_func___cdecl_bool_int *cb)
 
 {
-  if (param_1 == (_func___cdecl_bool_int *)0x0) {
+  if (cb == (_func___cdecl_bool_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(cb)","%s");
   }
-  s_isPadActiveInGameCB = param_1;
+  s_isPadActiveInGameCB = cb;
   return;
 }
 
 
 // 1428548C0  GPad_IsActive  (xb3/xb3_gamepad.cpp:825)
 
-bool __cdecl GPad_IsActive(int param_1)
+bool __cdecl GPad_IsActive(int portIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((s_gamePads[param_1].enabled != false) && (s_gamePads[param_1].gamepad != (IGamepad *)0x0)) {
+  if ((s_gamePads[portIndex].enabled != false) && (s_gamePads[portIndex].gamepad != (IGamepad *)0x0)
+     ) {
     return true;
   }
   return false;
@@ -1319,20 +1323,20 @@ bool __cdecl GPad_IsActive(int param_1)
 
 // 142853590  GPad_GetControllersForUser  (xb3/xb3_gamepad.cpp:842)
 
-IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetControllersForUser(User *param_1)
+IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetControllersForUser(User *aUser)
 
 {
   IVectorView<Windows::Xbox::Input::IController__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::Input::IController__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x40))
-                    (param_1,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)aUser + 0x40))
+                      (aUser,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1342,7 +1346,7 @@ IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetControllersFo
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1352,8 +1356,8 @@ IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetAllController
 
 {
   IVectorView<Windows::Xbox::Input::IController__> *pIVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   IVectorView<Windows::Xbox::Input::IController__> *local_res8;
   longlong *local_res10;
   Guid local_20;
@@ -1370,16 +1374,16 @@ IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetAllController
   local_20.__j = '(';
   local_20.__k = 's';
   local_res10 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Input.Controller",&local_20,&local_res10);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Input.Controller",&local_20,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  iVar3 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x30))(local_res10,&local_res8);
   pIVar1 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -1393,7 +1397,7 @@ IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetAllController
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1402,20 +1406,20 @@ IVectorView<Windows::Xbox::Input::IController__> * __cdecl GPad_GetAllController
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-IController * __cdecl GPad_GetControllerForGamePadIndex(int param_1)
+IController * __cdecl GPad_GetControllerForGamePadIndex(int portIndex)
 
 {
   IGamepad *pIVar1;
   IController *pIVar2;
   IController *pIVar3;
-  long lVar4;
-  int iVar5;
+  long __hrArg;
+  int iVar4;
   wchar_t *_Source;
+  IController *pIVar5;
   IController *pIVar6;
   IController *pIVar7;
   IController *pIVar8;
   IController *pIVar9;
-  IController *pIVar10;
   undefined1 auStackY_1e8 [32];
   IController *local_1a8;
   IController *local_1a0;
@@ -1437,13 +1441,13 @@ IController * __cdecl GPad_GetControllerForGamePadIndex(int param_1)
   
   local_148 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x369,
                        ASSERT_TYPE_ASSERT,"(unsigned)( portIndex ) < (unsigned)( 8 )",
                        "portIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  pIVar7 = (IController *)0x0;
+  pIVar6 = (IController *)0x0;
   local_170 = (IController *)0x0;
   local_168 = (IController *)0x0;
   local_150 = (IController *)0x0;
@@ -1457,18 +1461,18 @@ IController * __cdecl GPad_GetControllerForGamePadIndex(int param_1)
   local_18c._2_1_ = '(';
   local_18c._3_1_ = 's';
   local_1a8 = (IController *)0x0;
-  lVar4 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Input.Controller",(Guid *)&local_198,&local_1a8);
-  if (lVar4 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Input.Controller",(Guid *)&local_198,&local_1a8);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar4);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_1a0 = (IController *)0x0;
-  iVar5 = (**(code **)((longlong)*local_1a8 + 0x30))(local_1a8,&local_1a0);
-  pIVar9 = local_1a0;
-  if (iVar5 < 0) {
+  iVar4 = (**(code **)((longlong)*local_1a8 + 0x30))(local_1a8,&local_1a0);
+  pIVar8 = local_1a0;
+  if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar5);
+    __abi_WinRTraiseException(iVar4);
   }
   if (local_1a0 != (IController *)0x0) {
     (**(code **)((longlong)*local_1a0 + 8))();
@@ -1476,90 +1480,90 @@ IController * __cdecl GPad_GetControllerForGamePadIndex(int param_1)
   if (local_1a0 != (IController *)0x0) {
     (**(code **)((longlong)*local_1a0 + 0x10))();
   }
-  local_188 = pIVar9;
-  if (pIVar9 != (IController *)0x0) {
-    (**(code **)((longlong)*pIVar9 + 8))(pIVar9);
+  local_188 = pIVar8;
+  if (pIVar8 != (IController *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
   }
-  local_188 = pIVar9;
-  if (pIVar9 != (IController *)0x0) {
-    (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
-    (**(code **)((longlong)*pIVar9 + 8))(pIVar9);
-    (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
+  local_188 = pIVar8;
+  if (pIVar8 != (IController *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
+    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+    (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
   }
   if (local_1a8 != (IController *)0x0) {
     (**(code **)((longlong)*local_1a8 + 0x10))();
   }
-  local_188 = pIVar9;
-  if (pIVar9 != (IController *)0x0) {
-    (**(code **)((longlong)*pIVar9 + 8))(pIVar9);
-    (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
+  local_188 = pIVar8;
+  if (pIVar8 != (IController *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+    (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
   }
-  local_188 = pIVar9;
-  pIVar2 = pIVar7;
-  if (pIVar9 != (IController *)0x0) {
-    (**(code **)((longlong)*pIVar9 + 8))(pIVar9);
-    local_170 = pIVar9;
-    (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
-    pIVar2 = pIVar9;
+  local_188 = pIVar8;
+  pIVar2 = pIVar6;
+  if (pIVar8 != (IController *)0x0) {
+    (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+    local_170 = pIVar8;
+    (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
+    pIVar2 = pIVar8;
   }
   local_188 = (IController *)0x0;
-  if (s_gamePads[param_1].gamepad == (IGamepad *)0x0) {
+  if (s_gamePads[portIndex].gamepad == (IGamepad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x380,
                        ASSERT_TYPE_ASSERT,"(s_gamePads[portIndex].gamepad)","%s");
   }
-  pIVar1 = s_gamePads[param_1].gamepad;
+  pIVar1 = s_gamePads[portIndex].gamepad;
   local_1a8 = (IController *)0x0;
   if ((pIVar1 != (IGamepad *)0x0) &&
-     (iVar5 = (*(code *)**(undefined8 **)pIVar1)
-                        (pIVar1,&__uuidof__AUIController_Input_Xbox_Windows__), iVar5 < 0)) {
+     (iVar4 = (*(code *)**(undefined8 **)pIVar1)
+                        (pIVar1,&__uuidof__AUIController_Input_Xbox_Windows__), iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar5);
+    __abi_WinRTraiseException(iVar4);
   }
-  pIVar9 = local_1a8;
+  pIVar8 = local_1a8;
   local_178 = local_1a8;
-  iVar5 = (**(code **)((longlong)*local_1a8 + 0x30))(local_1a8,&local_180);
-  if (iVar5 < 0) {
+  iVar4 = (**(code **)((longlong)*local_1a8 + 0x30))(local_1a8,&local_180);
+  if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar5);
+    __abi_WinRTraiseException(iVar4);
   }
-  (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
-  iVar5 = (**(code **)((longlong)*pIVar2 + 0x38))(pIVar2,&local_1a0);
+  (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
+  iVar4 = (**(code **)((longlong)*pIVar2 + 0x38))(pIVar2,&local_1a0);
   pIVar3 = local_180;
-  pIVar9 = pIVar7;
-  pIVar10 = pIVar7;
+  pIVar8 = pIVar6;
+  pIVar9 = pIVar6;
   do {
-    if (iVar5 < 0) {
+    if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
-    pIVar8 = pIVar7;
-    if ((int)local_1a0 <= (int)pIVar10) {
+    pIVar7 = pIVar6;
+    if ((int)local_1a0 <= (int)pIVar9) {
 LAB_142853331:
-      if (pIVar8 != (IController *)0x0) {
-        (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
+      if (pIVar7 != (IController *)0x0) {
+        (**(code **)((longlong)*pIVar7 + 8))(pIVar7);
         __Platform_WindowsDeleteString(local_188);
+        if (pIVar7 != (IController *)0x0) {
+          (**(code **)((longlong)*pIVar7 + 0x10))(pIVar7);
+        }
         if (pIVar8 != (IController *)0x0) {
           (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
-        }
-        if (pIVar9 != (IController *)0x0) {
-          (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
         }
         if (pIVar2 != (IController *)0x0) {
           (**(code **)((longlong)*pIVar2 + 0x10))(pIVar2);
         }
-        return pIVar8;
+        return pIVar7;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x397,
                          ASSERT_TYPE_ASSERT,"(controllerToReturn != nullptr)","%s");
     }
     local_1a8 = (IController *)0x0;
-    iVar5 = (**(code **)((longlong)*pIVar2 + 0x30))(pIVar2,pIVar10,&local_1a8);
-    pIVar6 = local_1a8;
-    if (iVar5 < 0) {
+    iVar4 = (**(code **)((longlong)*pIVar2 + 0x30))(pIVar2,pIVar9,&local_1a8);
+    pIVar5 = local_1a8;
+    if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
     if (local_1a8 != (IController *)0x0) {
       (**(code **)((longlong)*local_1a8 + 8))();
@@ -1567,63 +1571,63 @@ LAB_142853331:
     if (local_1a8 != (IController *)0x0) {
       (**(code **)((longlong)*local_1a8 + 0x10))();
     }
-    local_198 = pIVar6;
-    pIVar8 = pIVar9;
-    if (pIVar6 != pIVar9) {
-      if (pIVar6 != (IController *)0x0) {
-        (**(code **)((longlong)*pIVar6 + 8))(pIVar6);
+    local_198 = pIVar5;
+    pIVar7 = pIVar8;
+    if (pIVar5 != pIVar8) {
+      if (pIVar5 != (IController *)0x0) {
+        (**(code **)((longlong)*pIVar5 + 8))(pIVar5);
       }
-      if (pIVar9 != (IController *)0x0) {
-        (**(code **)((longlong)*pIVar9 + 0x10))(pIVar9);
+      if (pIVar8 != (IController *)0x0) {
+        (**(code **)((longlong)*pIVar8 + 0x10))(pIVar8);
       }
-      local_168 = pIVar6;
-      pIVar8 = pIVar6;
+      local_168 = pIVar5;
+      pIVar7 = pIVar5;
     }
-    if (pIVar6 != (IController *)0x0) {
-      (**(code **)((longlong)*pIVar6 + 0x10))(pIVar6);
+    if (pIVar5 != (IController *)0x0) {
+      (**(code **)((longlong)*pIVar5 + 0x10))(pIVar5);
     }
-    iVar5 = (**(code **)((longlong)*pIVar8 + 0x30))(pIVar8,&local_178);
-    if (iVar5 < 0) {
+    iVar4 = (**(code **)((longlong)*pIVar7 + 0x30))(pIVar7,&local_178);
+    if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
     local_1a8 = (IController *)0x0;
-    iVar5 = (**(code **)((longlong)*pIVar8 + 0x38))(pIVar8,&local_1a8);
-    if (iVar5 < 0) {
+    iVar4 = (**(code **)((longlong)*pIVar7 + 0x38))(pIVar7,&local_1a8);
+    if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
-    pIVar9 = pIVar7;
+    pIVar8 = pIVar6;
     if ((local_1a8 != (IController *)0x0) &&
-       (iVar5 = __Platform_WindowsDuplicateString(local_1a8,&local_180), pIVar9 = local_180,
-       iVar5 < 0)) {
+       (iVar4 = __Platform_WindowsDuplicateString(local_1a8,&local_180), pIVar8 = local_180,
+       iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
     __Platform_WindowsDeleteString(local_1a8);
-    pIVar6 = pIVar7;
-    local_198 = pIVar9;
-    if ((pIVar9 != (IController *)0x0) &&
-       (iVar5 = __Platform_WindowsDuplicateString(pIVar9,&local_160), pIVar6 = local_160, iVar5 < 0)
+    pIVar5 = pIVar6;
+    local_198 = pIVar8;
+    if ((pIVar8 != (IController *)0x0) &&
+       (iVar4 = __Platform_WindowsDuplicateString(pIVar8,&local_160), pIVar5 = local_160, iVar4 < 0)
        ) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
-    local_158 = pIVar6;
-    __Platform_WindowsDeleteString(pIVar9);
-    _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar6,0);
+    local_158 = pIVar5;
+    __Platform_WindowsDeleteString(pIVar8);
+    _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar5,0);
     wcstombs(local_138,_Source,0xff);
     local_39 = 0;
-    pIVar9 = pIVar8;
+    pIVar8 = pIVar7;
     if (pIVar3 == local_178) {
-      (**(code **)((longlong)*pIVar8 + 8))(pIVar8);
-      local_150 = pIVar8;
-      __Platform_WindowsDeleteString(pIVar6);
+      (**(code **)((longlong)*pIVar7 + 8))(pIVar7);
+      local_150 = pIVar7;
+      __Platform_WindowsDeleteString(pIVar5);
       goto LAB_142853331;
     }
-    __Platform_WindowsDeleteString(pIVar6);
-    pIVar10 = (IController *)(ulonglong)((int)pIVar10 + 1);
-    iVar5 = (**(code **)((longlong)*pIVar2 + 0x38))(pIVar2,&local_1a0);
+    __Platform_WindowsDeleteString(pIVar5);
+    pIVar9 = (IController *)(ulonglong)((int)pIVar9 + 1);
+    iVar4 = (**(code **)((longlong)*pIVar2 + 0x38))(pIVar2,&local_1a0);
   } while( true );
 }
 
@@ -1633,7 +1637,7 @@ LAB_142853331:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
+bool __cdecl GPad_GetPortIndexForUser(User *aUser,int *portIndexToReturn)
 
 {
   IGamepad *pIVar1;
@@ -1671,8 +1675,8 @@ bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
   local_168 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1f8;
   local_1c8 = false;
-  local_1b0 = param_2;
-  iVar5 = GPad_GetGamepadCountForUser(param_1);
+  local_1b0 = portIndexToReturn;
+  iVar5 = GPad_GetGamepadCountForUser(aUser);
   if (1 < iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x3a7,
@@ -1681,7 +1685,7 @@ bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
   pIVar8 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
   local_1a0 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
   local_198 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  pIVar6 = GPad_GetControllersForUser(param_1);
+  pIVar6 = GPad_GetControllersForUser(aUser);
   pIVar2 = pIVar8;
   local_1a8 = pIVar6;
   if (pIVar6 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
@@ -1690,7 +1694,7 @@ bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
     (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
     pIVar2 = pIVar6;
   }
-  *param_2 = -1;
+  *portIndexToReturn = -1;
   local_160 = 0;
   local_1b8 = 0;
   iVar5 = (**(code **)(*(longlong *)pIVar2 + 0x38))(pIVar2,&local_1b4);
@@ -1701,7 +1705,7 @@ bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
       __abi_WinRTraiseException(iVar5);
     }
     uVar9 = 0;
-    if ((local_1b4 <= (int)pIVar8) || (*param_2 != -1)) {
+    if ((local_1b4 <= (int)pIVar8) || (*portIndexToReturn != -1)) {
       __Platform_WindowsDeleteString(0);
       if (pIVar6 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
         (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
@@ -1802,7 +1806,7 @@ bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
       uVar9 = (ulonglong)((int)uVar9 + 1);
       ppIVar10 = ppIVar10 + 0x13;
     } while ((longlong)ppIVar10 < 0x156440af8);
-    param_2 = local_1b0;
+    portIndexToReturn = local_1b0;
     __Platform_WindowsDeleteString(uVar4);
     local_1b8 = local_1b8 + 1;
     pIVar8 = (IVectorView<Windows::Xbox::Input::IController__> *)(ulonglong)local_1b8;
@@ -1816,7 +1820,7 @@ bool __cdecl GPad_GetPortIndexForUser(User *param_1,int *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl GPad_IsControllerPairedToUser(User *param_1,int param_2)
+bool __cdecl GPad_IsControllerPairedToUser(User *aUser,int portIndex)
 
 {
   IGamepad *pIVar1;
@@ -1854,10 +1858,10 @@ bool __cdecl GPad_IsControllerPairedToUser(User *param_1,int param_2)
   local_1a0 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
   plVar10 = (longlong *)0x0;
   local_198 = (longlong *)0x0;
-  bVar4 = GPad_IsActive(param_2);
+  bVar4 = GPad_IsActive(portIndex);
   bVar5 = false;
   if (bVar4) {
-    pIVar7 = GPad_GetControllersForUser(param_1);
+    pIVar7 = GPad_GetControllersForUser(aUser);
     pIVar2 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
     local_1a8 = pIVar7;
     if (pIVar7 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
@@ -1935,7 +1939,7 @@ bool __cdecl GPad_IsControllerPairedToUser(User *param_1,int param_2)
       _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(lVar9,0);
       wcstombs(local_148,_Source,0xff);
       local_49 = 0;
-      pIVar1 = s_gamePads[param_2].gamepad;
+      pIVar1 = s_gamePads[portIndex].gamepad;
       local_1b8 = (longlong *)0x0;
       if ((pIVar1 != (IGamepad *)0x0) &&
          (iVar6 = (*(code *)**(undefined8 **)pIVar1)
@@ -1976,21 +1980,21 @@ bool __cdecl GPad_IsControllerPairedToUser(User *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl GPad_GetGamepadCountForUser(User *param_1)
+int __cdecl GPad_GetGamepadCountForUser(User *aUser)
 
 {
   IGamepad *pIVar1;
   IVectorView<Windows::Xbox::Input::IController__> *pIVar2;
   longlong *plVar3;
+  int __hrArg;
   int iVar4;
-  int iVar5;
-  IVectorView<Windows::Xbox::Input::IController__> *pIVar6;
+  IVectorView<Windows::Xbox::Input::IController__> *pIVar5;
   wchar_t *_Source;
-  longlong lVar7;
-  IGamepad **ppIVar8;
-  longlong *plVar9;
-  int iVar10;
-  undefined8 uVar11;
+  longlong lVar6;
+  IGamepad **ppIVar7;
+  longlong *plVar8;
+  int iVar9;
+  undefined8 uVar10;
   undefined1 auStack_1c8 [32];
   longlong *local_1a8;
   int local_1a0;
@@ -2012,42 +2016,42 @@ int __cdecl GPad_GetGamepadCountForUser(User *param_1)
   
   local_158 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_1c8;
-  iVar10 = 0;
+  iVar9 = 0;
   local_190 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  plVar9 = (longlong *)0x0;
+  plVar8 = (longlong *)0x0;
   local_188 = (longlong *)0x0;
-  pIVar6 = GPad_GetControllersForUser(param_1);
+  pIVar5 = GPad_GetControllersForUser(aUser);
   pIVar2 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  local_198 = pIVar6;
-  if (pIVar6 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
-    local_190 = pIVar6;
-    (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
-    pIVar2 = pIVar6;
+  local_198 = pIVar5;
+  if (pIVar5 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
+    local_190 = pIVar5;
+    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+    pIVar2 = pIVar5;
   }
   local_150 = 0;
-  iVar5 = 0;
+  iVar4 = 0;
   while( true ) {
-    local_1a0 = iVar5;
-    iVar4 = (**(code **)(*(longlong *)pIVar2 + 0x38))(pIVar2,&local_19c);
+    local_1a0 = iVar4;
+    __hrArg = (**(code **)(*(longlong *)pIVar2 + 0x38))(pIVar2,&local_19c);
+    if (__hrArg < 0) {
+                    /* WARNING: Subroutine does not return */
+      __abi_WinRTraiseException(__hrArg);
+    }
+    if (local_19c <= iVar4) {
+      __Platform_WindowsDeleteString(0);
+      if (plVar8 != (longlong *)0x0) {
+        (**(code **)(*plVar8 + 0x10))(plVar8);
+      }
+      (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
+      return iVar9;
+    }
+    local_1a8 = (longlong *)0x0;
+    iVar4 = (**(code **)(*(longlong *)pIVar2 + 0x30))(pIVar2,iVar4,&local_1a8);
+    plVar3 = local_1a8;
     if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar4);
-    }
-    if (local_19c <= iVar5) {
-      __Platform_WindowsDeleteString(0);
-      if (plVar9 != (longlong *)0x0) {
-        (**(code **)(*plVar9 + 0x10))(plVar9);
-      }
-      (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
-      return iVar10;
-    }
-    local_1a8 = (longlong *)0x0;
-    iVar5 = (**(code **)(*(longlong *)pIVar2 + 0x30))(pIVar2,iVar5,&local_1a8);
-    plVar3 = local_1a8;
-    if (iVar5 < 0) {
-                    /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
     }
     if (local_1a8 != (longlong *)0x0) {
       (**(code **)(*local_1a8 + 8))();
@@ -2056,88 +2060,88 @@ int __cdecl GPad_GetGamepadCountForUser(User *param_1)
       (**(code **)(*local_1a8 + 0x10))();
     }
     local_160 = plVar3;
-    if (plVar3 != plVar9) {
+    if (plVar3 != plVar8) {
       if (plVar3 != (longlong *)0x0) {
         (**(code **)(*plVar3 + 8))(plVar3);
       }
-      if (plVar9 != (longlong *)0x0) {
-        (**(code **)(*plVar9 + 0x10))(plVar9);
+      if (plVar8 != (longlong *)0x0) {
+        (**(code **)(*plVar8 + 0x10))(plVar8);
       }
       local_188 = plVar3;
-      plVar9 = plVar3;
+      plVar8 = plVar3;
     }
     if (plVar3 != (longlong *)0x0) {
       (**(code **)(*plVar3 + 0x10))(plVar3);
     }
-    iVar5 = (**(code **)(*plVar9 + 0x30))(plVar9,&local_168);
-    if (iVar5 < 0) break;
+    iVar4 = (**(code **)(*plVar8 + 0x30))(plVar8,&local_168);
+    if (iVar4 < 0) break;
     local_1a8 = (longlong *)0x0;
-    iVar5 = (**(code **)(*plVar9 + 0x38))(plVar9,&local_1a8);
-    if (iVar5 < 0) {
+    iVar4 = (**(code **)(*plVar8 + 0x38))(plVar8,&local_1a8);
+    if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar5);
+      __abi_WinRTraiseException(iVar4);
     }
     if (local_1a8 == (longlong *)0x0) {
-      lVar7 = 0;
+      lVar6 = 0;
     }
     else {
-      iVar5 = __Platform_WindowsDuplicateString(local_1a8,&local_180);
-      lVar7 = local_180;
-      if (iVar5 < 0) {
+      iVar4 = __Platform_WindowsDuplicateString(local_1a8,&local_180);
+      lVar6 = local_180;
+      if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar5);
+        __abi_WinRTraiseException(iVar4);
       }
     }
     __Platform_WindowsDeleteString(local_1a8);
-    local_160 = (longlong *)lVar7;
-    if (lVar7 == 0) {
-      uVar11 = 0;
+    local_160 = (longlong *)lVar6;
+    if (lVar6 == 0) {
+      uVar10 = 0;
     }
     else {
-      iVar5 = __Platform_WindowsDuplicateString(lVar7,&local_178);
-      uVar11 = local_178;
-      if (iVar5 < 0) {
+      iVar4 = __Platform_WindowsDuplicateString(lVar6,&local_178);
+      uVar10 = local_178;
+      if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar5);
+        __abi_WinRTraiseException(iVar4);
       }
     }
-    local_170 = uVar11;
-    __Platform_WindowsDeleteString(lVar7);
-    _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar11,0);
+    local_170 = uVar10;
+    __Platform_WindowsDeleteString(lVar6);
+    _Source = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar10,0);
     wcstombs(local_138,_Source,0xff);
-    pIVar6 = local_168;
+    pIVar5 = local_168;
     local_39 = 0;
-    ppIVar8 = &s_gamePads[0].gamepad;
+    ppIVar7 = &s_gamePads[0].gamepad;
     do {
-      if (((GamePad *)(ppIVar8 + -1))->enabled != false) {
-        pIVar1 = *ppIVar8;
+      if (((GamePad *)(ppIVar7 + -1))->enabled != false) {
+        pIVar1 = *ppIVar7;
         local_1a8 = (longlong *)0x0;
         if ((pIVar1 != (IGamepad *)0x0) &&
-           (iVar5 = (*(code *)**(undefined8 **)pIVar1)
+           (iVar4 = (*(code *)**(undefined8 **)pIVar1)
                               (pIVar1,&__uuidof__AUIController_Input_Xbox_Windows__,&local_1a8),
-           iVar5 < 0)) {
+           iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar5);
+          __abi_WinRTraiseException(iVar4);
         }
         plVar3 = local_1a8;
         local_148 = local_1a8;
-        iVar5 = (**(code **)(*local_1a8 + 0x30))(local_1a8,&local_198);
-        if (iVar5 < 0) {
+        iVar4 = (**(code **)(*local_1a8 + 0x30))(local_1a8,&local_198);
+        if (iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar5);
+          __abi_WinRTraiseException(iVar4);
         }
         (**(code **)(*plVar3 + 0x10))(plVar3);
-        if (local_198 == pIVar6) {
-          iVar10 = iVar10 + 1;
+        if (local_198 == pIVar5) {
+          iVar9 = iVar9 + 1;
         }
       }
-      ppIVar8 = ppIVar8 + 0x13;
-    } while ((longlong)ppIVar8 < 0x156440af8);
-    __Platform_WindowsDeleteString(uVar11);
-    iVar5 = local_1a0 + 1;
+      ppIVar7 = ppIVar7 + 0x13;
+    } while ((longlong)ppIVar7 < 0x156440af8);
+    __Platform_WindowsDeleteString(uVar10);
+    iVar4 = local_1a0 + 1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar5);
+  __abi_WinRTraiseException(iVar4);
 }
 
 
@@ -2146,7 +2150,7 @@ int __cdecl GPad_GetGamepadCountForUser(User *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl GPad_GetUserIndexForPort_Internal(int param_1)
+int __cdecl GPad_GetUserIndexForPort_Internal(int portIndex)
 
 {
   IVectorView<Windows::Xbox::System::User__> *pIVar1;
@@ -2161,10 +2165,10 @@ int __cdecl GPad_GetUserIndexForPort_Internal(int param_1)
   int iVar9;
   longlong lVar10;
   User *pUVar11;
-  User *pUVar12;
-  IVectorView<Windows::Xbox::System::User__> *pIVar13;
+  User *aUser;
+  IVectorView<Windows::Xbox::System::User__> *pIVar12;
+  IVectorView<Windows::Xbox::Input::IController__> *pIVar13;
   IVectorView<Windows::Xbox::Input::IController__> *pIVar14;
-  IVectorView<Windows::Xbox::Input::IController__> *pIVar15;
   undefined1 auStackY_1f8 [32];
   User *local_1b8;
   uint local_1b0;
@@ -2189,33 +2193,33 @@ int __cdecl GPad_GetUserIndexForPort_Internal(int param_1)
   
   local_150 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x433,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  pUVar12 = (User *)0x0;
+  aUser = (User *)0x0;
   local_180 = (User *)0x0;
   local_188 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
   local_178 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
   pUVar11 = (User *)0x0;
   local_170 = (User *)0x0;
-  if (s_gamePads[param_1].gamepad == (IGamepad *)0x0) {
+  if (s_gamePads[portIndex].gamepad == (IGamepad *)0x0) {
     return -1;
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 8 )",
                        "index doesn\'t index XB3_SUPPORTED_GAMEPAD_COUNT\n\t%i not in [0, %i)");
   }
-  local_158 = (IVectorView<Windows::Xbox::System::User__> *)s_gamepadIds[param_1];
+  local_158 = (IVectorView<Windows::Xbox::System::User__> *)s_gamepadIds[portIndex];
   pIVar4 = Users_GetUsers();
-  pIVar13 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
+  pIVar12 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
   local_190 = pIVar4;
   pIVar1 = local_188;
   if ((pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0) &&
-     (pIVar13 = pIVar4, pIVar1 = pIVar4, pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0
+     (pIVar12 = pIVar4, pIVar1 = pIVar4, pIVar4 != (IVectorView<Windows::Xbox::System::User__> *)0x0
      )) {
     (**(code **)(*(longlong *)pIVar4 + 8))(pIVar4);
   }
@@ -2225,12 +2229,12 @@ int __cdecl GPad_GetUserIndexForPort_Internal(int param_1)
   }
   local_1ac = 0xffffffff;
   uVar6 = 0;
-  pIVar14 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
+  pIVar13 = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
   uVar8 = 0xffffffff;
 LAB_1428542f1:
   do {
     local_1b0 = uVar6;
-    iVar3 = (**(code **)(*(longlong *)pIVar13 + 0x38))(pIVar13,local_1a8);
+    iVar3 = (**(code **)(*(longlong *)pIVar12 + 0x38))(pIVar12,local_1a8);
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -2239,19 +2243,19 @@ LAB_1428542f1:
       if (pUVar11 != (User *)0x0) {
         (**(code **)(*(longlong *)pUVar11 + 0x10))(pUVar11);
       }
-      if (pIVar14 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
-        (**(code **)(*(longlong *)pIVar14 + 0x10))(pIVar14);
+      if (pIVar13 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
+        (**(code **)(*(longlong *)pIVar13 + 0x10))(pIVar13);
       }
-      (**(code **)(*(longlong *)pIVar13 + 0x10))(pIVar13);
-      if (pUVar12 == (User *)0x0) {
+      (**(code **)(*(longlong *)pIVar12 + 0x10))(pIVar12);
+      if (aUser == (User *)0x0) {
         return uVar8;
       }
-      (**(code **)(*(longlong *)pUVar12 + 0x10))(pUVar12);
+      (**(code **)(*(longlong *)aUser + 0x10))(aUser);
       return uVar8;
     }
     iVar9 = 0;
     local_1b8 = (User *)0x0;
-    iVar3 = (**(code **)(*(longlong *)pIVar13 + 0x30))(pIVar13,uVar6,&local_1b8);
+    iVar3 = (**(code **)(*(longlong *)pIVar12 + 0x30))(pIVar12,uVar6,&local_1b8);
     pUVar7 = local_1b8;
     if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2264,31 +2268,31 @@ LAB_1428542f1:
       (**(code **)(*(longlong *)local_1b8 + 0x10))();
     }
     local_1a0 = pUVar7;
-    if (pUVar7 != pUVar12) {
+    if (pUVar7 != aUser) {
       if (pUVar7 != (User *)0x0) {
         (**(code **)(*(longlong *)pUVar7 + 8))(pUVar7);
       }
-      if (pUVar12 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar12 + 0x10))(pUVar12);
+      if (aUser != (User *)0x0) {
+        (**(code **)(*(longlong *)aUser + 0x10))(aUser);
       }
       local_180 = pUVar7;
-      pUVar12 = pUVar7;
+      aUser = pUVar7;
     }
     if (pUVar7 != (User *)0x0) {
       (**(code **)(*(longlong *)pUVar7 + 0x10))(pUVar7);
     }
-    pIVar5 = GPad_GetControllersForUser(pUVar12);
-    pIVar15 = pIVar14;
+    pIVar5 = GPad_GetControllersForUser(aUser);
+    pIVar14 = pIVar13;
     pIVar2 = local_178;
     local_148 = pIVar5;
-    if (pIVar5 != pIVar14) {
+    if (pIVar5 != pIVar13) {
       if (pIVar5 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
         (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
       }
-      pIVar15 = pIVar5;
+      pIVar14 = pIVar5;
       pIVar2 = pIVar5;
-      if (pIVar14 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
-        (**(code **)(*(longlong *)pIVar14 + 0x10))(pIVar14);
+      if (pIVar13 != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
+        (**(code **)(*(longlong *)pIVar13 + 0x10))(pIVar13);
       }
     }
     local_178 = pIVar2;
@@ -2297,19 +2301,19 @@ LAB_1428542f1:
     }
     local_140 = 0;
     while( true ) {
-      iVar3 = (**(code **)(*(longlong *)pIVar15 + 0x38))(pIVar15,local_198);
+      iVar3 = (**(code **)(*(longlong *)pIVar14 + 0x38))(pIVar14,local_198);
       if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar3);
       }
-      pIVar14 = pIVar15;
+      pIVar13 = pIVar14;
       if (local_198[0] <= iVar9) {
         uVar6 = local_1b0 + 1;
         uVar8 = local_1ac;
         goto LAB_1428542f1;
       }
       local_1b8 = (User *)0x0;
-      iVar3 = (**(code **)(*(longlong *)pIVar15 + 0x30))(pIVar15,iVar9,&local_1b8);
+      iVar3 = (**(code **)(*(longlong *)pIVar14 + 0x30))(pIVar14,iVar9,&local_1b8);
       pUVar7 = local_1b8;
       if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2385,32 +2389,32 @@ LAB_1428542f1:
 
 // 142855000  GPad_IsPairedToUser  (xb3/xb3_gamepad.cpp:1141)
 
-bool __cdecl GPad_IsPairedToUser(int param_1)
+bool __cdecl GPad_IsPairedToUser(int portIndex)
 
 {
   int iVar1;
   
-  iVar1 = GPad_GetUserIndexForPort_Internal(param_1);
+  iVar1 = GPad_GetUserIndexForPort_Internal(portIndex);
   return iVar1 != -1;
 }
 
 
 // 142854150  GPad_GetUserIndexForPort  (xb3/xb3_gamepad.cpp:1152)
 
-bool __cdecl GPad_GetUserIndexForPort(int param_1,int *param_2)
+bool __cdecl GPad_GetUserIndexForPort(int portIndex,int *userIndexToReturn)
 
 {
   int iVar1;
   
-  iVar1 = GPad_GetUserIndexForPort_Internal(param_1);
-  *param_2 = iVar1;
+  iVar1 = GPad_GetUserIndexForPort_Internal(portIndex);
+  *userIndexToReturn = iVar1;
   return iVar1 != -1;
 }
 
 
 // 142854730  GPad_HasKeyboard  (xb3/xb3_gamepad.cpp:1165)
 
-bool __cdecl GPad_HasKeyboard(int param_1)
+bool __cdecl GPad_HasKeyboard(int portIndex)
 
 {
   return false;
@@ -2419,15 +2423,16 @@ bool __cdecl GPad_HasKeyboard(int param_1)
 
 // 142854720  GPad_HasInput  (xb3/xb3_gamepad.cpp:1171)
 
-bool __cdecl GPad_HasInput(int param_1)
+bool __cdecl GPad_HasInput(int portIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((s_gamePads[param_1].enabled != false) && (s_gamePads[param_1].gamepad != (IGamepad *)0x0)) {
+  if ((s_gamePads[portIndex].enabled != false) && (s_gamePads[portIndex].gamepad != (IGamepad *)0x0)
+     ) {
     return true;
   }
   return false;
@@ -2436,7 +2441,7 @@ bool __cdecl GPad_HasInput(int param_1)
 
 // 142852DE0  GPad_GetButton  (xb3/xb3_gamepad.cpp:1181)
 
-float __cdecl GPad_GetButton(int param_1,GamePadButton param_2)
+float __cdecl GPad_GetButton(int portIndex,GamePadButton button)
 
 {
   undefined1 auVar1 [16];
@@ -2445,27 +2450,27 @@ float __cdecl GPad_GetButton(int param_1,GamePadButton param_2)
   
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4a2,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if (((longlong)(int)param_2 & 0x30000000U) == 0) {
+  if (((longlong)(int)button & 0x30000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4a3,
                        ASSERT_TYPE_ASSERT,"(button & (0x10000000 | 0x20000000))","%s");
   }
-  if ((param_2 >> 0x1c & 1) == 0) {
-    if ((param_2 >> 0x1d & 1) == 0) {
+  if ((button >> 0x1c & 1) == 0) {
+    if ((button >> 0x1d & 1) == 0) {
       fVar2 = 0.0;
     }
     else {
-      fVar2 = *(float *)((longlong)param_1 * 0x98 + 0x156440644 +
-                        ((longlong)(int)param_2 & 0xffffffffdfffffffU) * 4);
+      fVar2 = *(float *)((longlong)portIndex * 0x98 + 0x156440644 +
+                        ((longlong)(int)button & 0xffffffffdfffffffU) * 4);
     }
   }
   else {
-    auVar1 = vpcmpeqd_avx(ZEXT416((int)s_gamePads[param_1].digitals & param_2 & 0xefffffff),
+    auVar1 = vpcmpeqd_avx(ZEXT416((int)s_gamePads[portIndex].digitals & button & 0xefffffff),
                           ZEXT416(0));
     auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar3,auVar1);
     fVar2 = auVar3._0_4_;
@@ -2476,7 +2481,7 @@ float __cdecl GPad_GetButton(int param_1,GamePadButton param_2)
 
 // 142854950  GPad_IsButtonPressed  (xb3/xb3_gamepad.cpp:1207)
 
-bool __cdecl GPad_IsButtonPressed(int param_1,GamePadButton param_2)
+bool __cdecl GPad_IsButtonPressed(int portIndex,GamePadButton button)
 
 {
   ulonglong uVar1;
@@ -2484,28 +2489,28 @@ bool __cdecl GPad_IsButtonPressed(int param_1,GamePadButton param_2)
   bool bVar3;
   bool bVar4;
   
-  lVar2 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  lVar2 = (longlong)portIndex;
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if (((longlong)(int)param_2 & 0x30000000U) == 0) {
+  if (((longlong)(int)button & 0x30000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4be,
                        ASSERT_TYPE_ASSERT,"(button & (0x10000000 | 0x20000000))","%s");
   }
-  if ((param_2 >> 0x1c & 1) == 0) {
-    if ((param_2 >> 0x1d & 1) == 0) {
+  if ((button >> 0x1c & 1) == 0) {
+    if ((button >> 0x1d & 1) == 0) {
       return false;
     }
-    uVar1 = (longlong)(int)param_2 & 0xffffffffdfffffff;
+    uVar1 = (longlong)(int)button & 0xffffffffdfffffff;
     bVar3 = 0.0 < *(float *)(lVar2 * 0x98 + 0x156440644 + uVar1 * 4);
     bVar4 = 0.0 < *(float *)(lVar2 * 0x98 + 0x156440664 + uVar1 * 4);
   }
   else {
-    bVar3 = ((int)s_gamePads[lVar2].digitals & param_2 & 0xefffffff) != GPAD_NONE;
-    bVar4 = ((int)s_gamePads[lVar2].lastDigitals & param_2 & 0xefffffff) != GPAD_NONE;
+    bVar3 = ((int)s_gamePads[lVar2].digitals & button & 0xefffffff) != GPAD_NONE;
+    bVar4 = ((int)s_gamePads[lVar2].lastDigitals & button & 0xefffffff) != GPAD_NONE;
   }
   if ((bVar3) && (!bVar4)) {
     return true;
@@ -2516,7 +2521,7 @@ bool __cdecl GPad_IsButtonPressed(int param_1,GamePadButton param_2)
 
 // 142854AB0  GPad_IsButtonReleased  (xb3/xb3_gamepad.cpp:1236)
 
-bool __cdecl GPad_IsButtonReleased(int param_1,GamePadButton param_2)
+bool __cdecl GPad_IsButtonReleased(int portIndex,GamePadButton button)
 
 {
   ulonglong uVar1;
@@ -2524,28 +2529,28 @@ bool __cdecl GPad_IsButtonReleased(int param_1,GamePadButton param_2)
   bool bVar3;
   bool bVar4;
   
-  lVar2 = (longlong)param_1;
-  if (7 < (uint)param_1) {
+  lVar2 = (longlong)portIndex;
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4da,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if (((longlong)(int)param_2 & 0x30000000U) == 0) {
+  if (((longlong)(int)button & 0x30000000U) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4db,
                        ASSERT_TYPE_ASSERT,"(button & (0x10000000 | 0x20000000))","%s");
   }
-  if ((param_2 >> 0x1c & 1) == 0) {
-    if ((param_2 >> 0x1d & 1) == 0) {
+  if ((button >> 0x1c & 1) == 0) {
+    if ((button >> 0x1d & 1) == 0) {
       return false;
     }
-    uVar1 = (longlong)(int)param_2 & 0xffffffffdfffffff;
+    uVar1 = (longlong)(int)button & 0xffffffffdfffffff;
     bVar3 = 0.0 < *(float *)(lVar2 * 0x98 + 0x156440644 + uVar1 * 4);
     bVar4 = 0.0 < *(float *)(lVar2 * 0x98 + 0x156440664 + uVar1 * 4);
   }
   else {
-    bVar3 = ((int)s_gamePads[lVar2].digitals & param_2 & 0xefffffff) != GPAD_NONE;
-    bVar4 = ((int)s_gamePads[lVar2].lastDigitals & param_2 & 0xefffffff) != GPAD_NONE;
+    bVar3 = ((int)s_gamePads[lVar2].digitals & button & 0xefffffff) != GPAD_NONE;
+    bVar4 = ((int)s_gamePads[lVar2].lastDigitals & button & 0xefffffff) != GPAD_NONE;
   }
   if ((!bVar3) && (bVar4)) {
     return true;
@@ -2556,35 +2561,35 @@ bool __cdecl GPad_IsButtonReleased(int param_1,GamePadButton param_2)
 
 // 142853EB0  GPad_GetStick  (xb3/xb3_gamepad.cpp:1265)
 
-float __cdecl GPad_GetStick(int param_1,GamePadStick param_2)
+float __cdecl GPad_GetStick(int portIndex,GamePadStick stick)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4f5,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((param_2 >> 0x1e & 1) == 0) {
+  if ((stick >> 0x1e & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x4f6,
                        ASSERT_TYPE_ASSERT,"(stick & 0x40000000)","%s");
   }
-  return s_gamePads[param_1].sticks[(longlong)(int)param_2 & 0xffffffffbfffffff];
+  return s_gamePads[portIndex].sticks[(longlong)(int)stick & 0xffffffffbfffffff];
 }
 
 
 // 142855DD0  GPad_SetLowRumble  (xb3/xb3_gamepad.cpp:1281)
 
-void __cdecl GPad_SetLowRumble(int param_1,float param_2)
+void __cdecl GPad_SetLowRumble(int portIndex,float rumble)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x504,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    s_gamePads[param_1].vibration.LeftMotorLevel = param_2;
+  if ((0.0 <= rumble) && (rumble <= 1.0)) {
+    s_gamePads[portIndex].vibration.LeftMotorLevel = rumble;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2596,16 +2601,16 @@ void __cdecl GPad_SetLowRumble(int param_1,float param_2)
 
 // 142855B40  GPad_SetHighRumble  (xb3/xb3_gamepad.cpp:1293)
 
-void __cdecl GPad_SetHighRumble(int param_1,float param_2)
+void __cdecl GPad_SetHighRumble(int portIndex,float rumble)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x510,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    s_gamePads[param_1].vibration.RightMotorLevel = param_2;
+  if ((0.0 <= rumble) && (rumble <= 1.0)) {
+    s_gamePads[portIndex].vibration.RightMotorLevel = rumble;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2617,16 +2622,16 @@ void __cdecl GPad_SetHighRumble(int param_1,float param_2)
 
 // 142855CC0  GPad_SetLeftTriggerRumble  (xb3/xb3_gamepad.cpp:1305)
 
-void __cdecl GPad_SetLeftTriggerRumble(int param_1,float param_2)
+void __cdecl GPad_SetLeftTriggerRumble(int portIndex,float rumble)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x51c,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    s_gamePads[param_1].vibration.LeftTriggerLevel = param_2;
+  if ((0.0 <= rumble) && (rumble <= 1.0)) {
+    s_gamePads[portIndex].vibration.LeftTriggerLevel = rumble;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2638,16 +2643,16 @@ void __cdecl GPad_SetLeftTriggerRumble(int param_1,float param_2)
 
 // 142855F60  GPad_SetRightTriggerRumble  (xb3/xb3_gamepad.cpp:1317)
 
-void __cdecl GPad_SetRightTriggerRumble(int param_1,float param_2)
+void __cdecl GPad_SetRightTriggerRumble(int portIndex,float rumble)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x528,
                        ASSERT_TYPE_ASSERT,"((portIndex >= 0) && (portIndex < 8))","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= 1.0)) {
-    s_gamePads[param_1].vibration.RightTriggerLevel = param_2;
+  if ((0.0 <= rumble) && (rumble <= 1.0)) {
+    s_gamePads[portIndex].vibration.RightTriggerLevel = rumble;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2661,37 +2666,37 @@ void __cdecl GPad_SetRightTriggerRumble(int param_1,float param_2)
 
 bool __cdecl
 GPad_GetStickChangedToPressedState
-          (int param_1,GamePadStick param_2,GamePadStickDir param_3,bool param_4)
+          (int portIndex,GamePadStick stick,GamePadStickDir stickDir,bool pressedState)
 
 {
   bool bVar1;
   GamePadStick GVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)portIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x537,
                        ASSERT_TYPE_ASSERT,"(( portIndex >= 0 ) && ( portIndex < 8 ))","%s");
   }
-  if ((param_2 >> 0x1e & 1) == 0) {
+  if ((stick >> 0x1e & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x538,
                        ASSERT_TYPE_ASSERT,"(stick & 0x40000000)","%s");
   }
-  if (GPAD_STICK_NEG < param_3) {
+  if (GPAD_STICK_NEG < stickDir) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x539,
                        ASSERT_TYPE_ASSERT,
                        "(( stickDir == GPAD_STICK_POS ) || ( stickDir == GPAD_STICK_NEG ))","%s");
   }
-  GVar2 = param_2 & ~GPAD_LX;
+  GVar2 = stick & ~GPAD_LX;
   if (3 < GVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gamepad.cpp",0x53d,
                        ASSERT_TYPE_ASSERT,"((unsigned)stickIndex < 4)","%s");
   }
-  bVar1 = s_gamePads[param_1].stickDown[(int)GVar2][(int)param_3];
-  if ((bVar1 == s_gamePads[param_1].stickDownLast[(int)GVar2][(int)param_3]) || (bVar1 != param_4))
-  {
+  bVar1 = s_gamePads[portIndex].stickDown[(int)GVar2][(int)stickDir];
+  if ((bVar1 == s_gamePads[portIndex].stickDownLast[(int)GVar2][(int)stickDir]) ||
+     (bVar1 != pressedState)) {
     bVar1 = false;
   }
   else {
@@ -2703,24 +2708,24 @@ GPad_GetStickChangedToPressedState
 
 // 142855020  GPad_IsStickPressed  (xb3/xb3_gamepad.cpp:1351)
 
-bool __cdecl GPad_IsStickPressed(int param_1,GamePadStick param_2,GamePadStickDir param_3)
+bool __cdecl GPad_IsStickPressed(int portIndex,GamePadStick stick,GamePadStickDir stickDir)
 
 {
   bool bVar1;
   
-  bVar1 = GPad_GetStickChangedToPressedState(param_1,param_2,param_3,true);
+  bVar1 = GPad_GetStickChangedToPressedState(portIndex,stick,stickDir,true);
   return bVar1;
 }
 
 
 // 142855030  GPad_IsStickReleased  (xb3/xb3_gamepad.cpp:1357)
 
-bool __cdecl GPad_IsStickReleased(int param_1,GamePadStick param_2,GamePadStickDir param_3)
+bool __cdecl GPad_IsStickReleased(int portIndex,GamePadStick stick,GamePadStickDir stickDir)
 
 {
   bool bVar1;
   
-  bVar1 = GPad_GetStickChangedToPressedState(param_1,param_2,param_3,false);
+  bVar1 = GPad_GetStickChangedToPressedState(portIndex,stick,stickDir,false);
   return bVar1;
 }
 
@@ -2728,10 +2733,10 @@ bool __cdecl GPad_IsStickReleased(int param_1,GamePadStick param_2,GamePadStickD
 // 142855F50  GPad_SetRightStickDeadzoneOverride  (xb3/xb3_gamepad.cpp:1363)
 // global gpad_rStick_deadzone_min_override 156440bc8 HighGlobal float (4)
 
-void __cdecl GPad_SetRightStickDeadzoneOverride(float param_1)
+void __cdecl GPad_SetRightStickDeadzoneOverride(float rightStickDeadzoneVal)
 
 {
-  gpad_rStick_deadzone_min_override = param_1;
+  gpad_rStick_deadzone_min_override = rightStickDeadzoneVal;
   return;
 }
 
@@ -2791,10 +2796,10 @@ void __cdecl GPad_ResetControllerMissing(void)
 // 142855AC0  GPad_SetControllerMissing  (xb3/xb3_gamepad.cpp:1390)
 // global s_gpadControllerMissing 1486c7758 HighGlobal int (4)
 
-void __cdecl GPad_SetControllerMissing(int param_1)
+void __cdecl GPad_SetControllerMissing(int controllerIndex)
 
 {
-  s_gpadControllerMissing = param_1;
+  s_gpadControllerMissing = controllerIndex;
   return;
 }
 
@@ -2861,21 +2866,21 @@ void __thiscall GamePad::~GamePad(GamePad *this)
 
 IController * __thiscall
 Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IController_^>::GetAt
-          (IVectorView<Windows::Xbox::Input::IController__> *this,uint param_1)
+          (IVectorView<Windows::Xbox::Input::IController__> *this,uint __param0)
 
 {
   IController *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IController *local_res8 [4];
   
   local_res8[0] = (IController *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IController *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -2885,7 +2890,7 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IController_
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2893,21 +2898,21 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IController_
 
 IGamepad * __thiscall
 Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IGamepad_^>::GetAt
-          (IVectorView<Windows::Xbox::Input::IGamepad__> *this,uint param_1)
+          (IVectorView<Windows::Xbox::Input::IGamepad__> *this,uint __param0)
 
 {
   IGamepad *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IGamepad *local_res8 [4];
   
   local_res8[0] = (IGamepad *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IGamepad *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -2917,7 +2922,7 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IGamepad_^>:
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2925,21 +2930,21 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IGamepad_^>:
 
 User * __thiscall
 Windows::Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>::GetAt
-          (IVectorView<Windows::Xbox::System::User__> *this,uint param_1)
+          (IVectorView<Windows::Xbox::System::User__> *this,uint __param0)
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   User *local_res8 [4];
   
   local_res8[0] = (User *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pUVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (User *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -2949,7 +2954,7 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::System::User_^>::Ge
     return pUVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2959,15 +2964,15 @@ IGamepadReading * __thiscall Windows::Xbox::Input::IGamepad::GetCurrentReading(I
 
 {
   IGamepadReading *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IGamepadReading *local_res8 [4];
   
   local_res8[0] = (IGamepadReading *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IGamepadReading *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -2977,30 +2982,30 @@ IGamepadReading * __thiscall Windows::Xbox::Input::IGamepad::GetCurrentReading(I
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
 // 142857400  SetVibration  (line unknown)
 
 void __thiscall
-Windows::Xbox::Input::IGamepad::SetVibration(IGamepad *this,GamepadVibration *param_1)
+Windows::Xbox::Input::IGamepad::SetVibration(IGamepad *this,GamepadVibration *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined8 local_18;
   undefined8 uStack_10;
   
-  local_18._0_4_ = param_1->LeftMotorLevel;
-  local_18._4_4_ = param_1->RightMotorLevel;
-  uStack_10._0_4_ = param_1->LeftTriggerLevel;
-  uStack_10._4_4_ = param_1->RightTriggerLevel;
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(local_18,&local_18);
-  if (-1 < iVar1) {
+  local_18._0_4_ = __param0->LeftMotorLevel;
+  local_18._4_4_ = __param0->RightMotorLevel;
+  uStack_10._0_4_ = __param0->LeftTriggerLevel;
+  uStack_10._4_4_ = __param0->RightTriggerLevel;
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(local_18,&local_18);
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3009,16 +3014,16 @@ Windows::Xbox::Input::IGamepad::SetVibration(IGamepad *this,GamepadVibration *pa
 GamepadButtons __thiscall Windows::Xbox::Input::IGamepadReading::Buttons::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   GamepadButtons local_res8 [8];
   
   local_res8[0] = None;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3029,15 +3034,15 @@ Windows::Xbox::Input::IControllerStatics::Controllers::get(void *this)
 
 {
   IVectorView<Windows::Xbox::Input::IController__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::Input::IController__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3047,7 +3052,7 @@ Windows::Xbox::Input::IControllerStatics::Controllers::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3058,15 +3063,15 @@ Windows::Xbox::System::IUser::Controllers::get(void *this)
 
 {
   IVectorView<Windows::Xbox::Input::IController__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::Input::IController__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Windows::Xbox::Input::IController__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Windows::Xbox::Input::IController__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3076,7 +3081,7 @@ Windows::Xbox::System::IUser::Controllers::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3087,15 +3092,15 @@ Windows::Xbox::Input::IGamepadStatics::Gamepads::get(void *this)
 
 {
   IVectorView<Windows::Xbox::Input::IGamepad__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::Input::IGamepad__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Windows::Xbox::Input::IGamepad__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Windows::Xbox::Input::IGamepad__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3105,7 +3110,7 @@ Windows::Xbox::Input::IGamepadStatics::Gamepads::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3114,15 +3119,15 @@ Windows::Xbox::Input::IGamepadStatics::Gamepads::get(void *this)
 ulong64 __thiscall Windows::Xbox::Input::IController::Id::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   ulong64 local_res8 [4];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3131,15 +3136,15 @@ ulong64 __thiscall Windows::Xbox::Input::IController::Id::get(void *this)
 float __thiscall Windows::Xbox::Input::IGamepadReading::LeftThumbstickX::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   float local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xc0))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xc0))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3148,15 +3153,15 @@ float __thiscall Windows::Xbox::Input::IGamepadReading::LeftThumbstickX::get(voi
 float __thiscall Windows::Xbox::Input::IGamepadReading::LeftThumbstickY::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   float local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 200))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 200))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3165,15 +3170,15 @@ float __thiscall Windows::Xbox::Input::IGamepadReading::LeftThumbstickY::get(voi
 float __thiscall Windows::Xbox::Input::IGamepadReading::LeftTrigger::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   float local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xb0))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xb0))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3182,15 +3187,15 @@ float __thiscall Windows::Xbox::Input::IGamepadReading::LeftTrigger::get(void *t
 float __thiscall Windows::Xbox::Input::IGamepadReading::RightThumbstickX::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   float local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xd0))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xd0))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3199,15 +3204,15 @@ float __thiscall Windows::Xbox::Input::IGamepadReading::RightThumbstickX::get(vo
 float __thiscall Windows::Xbox::Input::IGamepadReading::RightThumbstickY::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   float local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xd8))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xd8))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3216,15 +3221,15 @@ float __thiscall Windows::Xbox::Input::IGamepadReading::RightThumbstickY::get(vo
 float __thiscall Windows::Xbox::Input::IGamepadReading::RightTrigger::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   float local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0xb8))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0xb8))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3235,15 +3240,15 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IController_
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3254,15 +3259,15 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::Input::IGamepad_^>:
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

@@ -16,24 +16,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1416FEF00  SoundGapQueue_IndexForElem  (soundents/soundentity_server.cpp:75)
 
-int __cdecl SoundGapQueue_IndexForElem(SoundEntFreeElem *param_1)
+int __cdecl SoundGapQueue_IndexForElem(SoundEntFreeElem *elem)
 
 {
   int iVar1;
   
-  if (param_1 < s_soundGapQueue) {
+  if (elem < s_soundGapQueue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0x4c,ASSERT_TYPE_ASSERT,"( elem >= s_soundGapQueue )","%s");
   }
-  if ((SoundEntFreeElem *)((longlong)&s_soundGapQueue[0x7f].next + 7) < param_1) {
+  if ((SoundEntFreeElem *)((longlong)&s_soundGapQueue[0x7f].next + 7) < elem) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0x4d,ASSERT_TYPE_ASSERT,
                        "( elem < ( s_soundGapQueue + ( sizeof( *array_counter( s_soundGapQueue ) ) + 0 ) ) )"
                        ,"%s");
   }
-  iVar1 = (int)((longlong)(param_1 + -0x29d5ff80) >> 3);
+  iVar1 = (int)((longlong)(elem + -0x29d5ff80) >> 3);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
@@ -46,7 +46,7 @@ int __cdecl SoundGapQueue_IndexForElem(SoundEntFreeElem *param_1)
                        0x51,ASSERT_TYPE_ASSERT,"( soundEntityId ) < ( ( 128 ) )",
                        "soundEntityId < SOUND_ENTITY_MAX\n\t%i, %i");
   }
-  if (param_1 != s_soundGapQueue + iVar1) {
+  if (elem != s_soundGapQueue + iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0x53,ASSERT_TYPE_ASSERT,"( elem == &s_soundGapQueue[soundEntityId] )","%s");
@@ -168,25 +168,25 @@ LAB_1416fe8b6:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrCmd_SoundEntity_Release(scrContext_t *param_1,int param_2)
+void __cdecl ScrCmd_SoundEntity_Release(scrContext_t *scrContext,int soundEntityId)
 
 {
   SoundEntFreeElem *pSVar1;
   int iVar2;
   SoundEntFreeElem *pSVar3;
   
-  if (param_2 < 0) {
+  if (soundEntityId < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0x23,ASSERT_TYPE_ASSERT,"( num ) >= ( 0 )","num >= 0\n\t%i, %i");
   }
-  if (0x7f < param_2) {
+  if (0x7f < soundEntityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0x24,ASSERT_TYPE_ASSERT,"( num ) < ( ( 128 ) )",
                        "num < SOUND_ENTITY_MAX\n\t%i, %i");
   }
-  pSVar1 = s_soundGapQueue + param_2;
+  pSVar1 = s_soundGapQueue + soundEntityId;
   if (pSVar1 == s_soundGapFirst) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
@@ -206,9 +206,9 @@ void __cdecl ScrCmd_SoundEntity_Release(scrContext_t *param_1,int param_2)
     s_soundGapFirst = pSVar3;
     s_soundGapLast = pSVar1;
     pSVar1->next = (SoundEntFreeElem *)0x0;
-    Scr_FreeEntityNum(param_1,param_2,ENTITY_CLASS_SOUNDENTITY);
+    Scr_FreeEntityNum(scrContext,soundEntityId,ENTITY_CLASS_SOUNDENTITY);
     iVar2 = s_soundEntityCount;
-    s_serverSoundEntities[param_2].spawned = false;
+    s_serverSoundEntities[soundEntityId].spawned = false;
     if (0 < iVar2) {
       s_soundEntityCount = iVar2 + -1;
       return;
@@ -257,26 +257,26 @@ void __cdecl G_SoundEntity_ClearSystem(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_SoundEntity_FreeAll(scrContext_t *param_1)
+void __cdecl GScr_SoundEntity_FreeAll(scrContext_t *scrContext)
 
 {
   int iVar1;
   SoundEntFreeElem *pSVar2;
   SoundEntFreeElem *pSVar3;
   ServerSoundEntity *pSVar4;
-  uint uVar5;
+  uint entnum;
   
-  uVar5 = 0;
+  entnum = 0;
   pSVar4 = s_serverSoundEntities;
   pSVar3 = s_soundGapQueue;
   do {
     if (pSVar4->spawned != false) {
-      if ((int)uVar5 < 0) {
+      if ((int)entnum < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp"
                            ,0x23,ASSERT_TYPE_ASSERT,"( num ) >= ( 0 )","num >= 0\n\t%i, %i");
       }
-      if (0x7f < (int)uVar5) {
+      if (0x7f < (int)entnum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp"
                            ,0x24,ASSERT_TYPE_ASSERT,"( num ) < ( ( 128 ) )",
@@ -305,7 +305,7 @@ void __cdecl GScr_SoundEntity_FreeAll(scrContext_t *param_1)
       s_soundGapFirst = pSVar2;
       s_soundGapLast = pSVar3;
       pSVar3->next = (SoundEntFreeElem *)0x0;
-      Scr_FreeEntityNum(param_1,uVar5,ENTITY_CLASS_SOUNDENTITY);
+      Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_SOUNDENTITY);
       iVar1 = s_soundEntityCount;
       pSVar4->spawned = false;
       if (iVar1 < 1) {
@@ -316,10 +316,10 @@ void __cdecl GScr_SoundEntity_FreeAll(scrContext_t *param_1)
       }
       s_soundEntityCount = iVar1 + -1;
     }
-    uVar5 = uVar5 + 1;
+    entnum = entnum + 1;
     pSVar3 = pSVar3 + 1;
     pSVar4 = pSVar4 + 1;
-    if (0x7f < (int)uVar5) {
+    if (0x7f < (int)entnum) {
       return;
     }
   } while( true );
@@ -336,22 +336,22 @@ void __cdecl GScr_SoundEntity_FreeAll(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_SoundEntity_Delete(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_SoundEntity_Delete(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  uint uVar1;
+  uint soundEntityId;
   
-  if (param_2.entclass != ENTITY_CLASS_SOUNDENTITY) {
+  if (entref.entclass != ENTITY_CLASS_SOUNDENTITY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0xc3,ASSERT_TYPE_ASSERT,"( entref.entclass ) == ( ENTITY_CLASS_SOUNDENTITY )"
                        ,"entref.entclass == ENTITY_CLASS_SOUNDENTITY\n\t%i, %i");
   }
-  uVar1 = param_2.entnum;
-  if (uVar1 < 0x80) {
-    if (((-1 < (int)uVar1) && (uVar1 < 0x80)) &&
-       (s_serverSoundEntities[(int)uVar1].spawned != false)) {
-      ScrCmd_SoundEntity_Release(param_1,uVar1);
+  soundEntityId = entref.entnum;
+  if (soundEntityId < 0x80) {
+    if (((-1 < (int)soundEntityId) && (soundEntityId < 0x80)) &&
+       (s_serverSoundEntities[(int)soundEntityId].spawned != false)) {
+      ScrCmd_SoundEntity_Release(scrContext,soundEntityId);
     }
     return;
   }
@@ -376,19 +376,19 @@ void __cdecl ScrCmd_SoundEntity_Delete(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_SoundEntity_SpawnSound(scrContext_t *param_1)
+void __cdecl GScr_SoundEntity_SpawnSound(scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int entnum;
   
-  iVar1 = ReserveNewIndex();
-  if (iVar1 == -1) {
-    Scr_AddEntityNum(param_1,-1,ENTITY_CLASS_SOUNDENTITY);
+  entnum = ReserveNewIndex();
+  if (entnum == -1) {
+    Scr_AddEntityNum(scrContext,-1,ENTITY_CLASS_SOUNDENTITY);
     return;
   }
   s_soundEntityCount = s_soundEntityCount + 1;
-  s_serverSoundEntities[iVar1].spawned = true;
-  Scr_AddEntityNum(param_1,iVar1,ENTITY_CLASS_SOUNDENTITY);
+  s_serverSoundEntities[entnum].spawned = true;
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_SOUNDENTITY);
   return;
 }
 
@@ -418,7 +418,7 @@ void __cdecl GScr_SoundEntity_SpawnSound(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_SoundEntity_TriggerSoundStart(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SoundEntity_TriggerSoundStart(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort uVar1;
@@ -430,17 +430,17 @@ void __cdecl GScr_SoundEntity_TriggerSoundStart(scrContext_t *param_1,scr_entref
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 2) {
-    Scr_Error(COM_ERR_5639,param_1,"TriggerSoundStart requires 2 parameters");
+    Scr_Error(COM_ERR_5639,scrContext,"TriggerSoundStart requires 2 parameters");
   }
-  if (param_2.entclass != ENTITY_CLASS_SOUNDENTITY) {
-    Scr_Error(COM_ERR_5298,param_1,"TriggerSoundStart is only valid on a SoundEntity");
+  if (entref.entclass != ENTITY_CLASS_SOUNDENTITY) {
+    Scr_Error(COM_ERR_5298,scrContext,"TriggerSoundStart is only valid on a SoundEntity");
   }
-  if (0x7f < param_2.entnum) {
-    Scr_Error(COM_ERR_5299,param_1,"Invalid SoundEntity entnum");
+  if (0x7f < entref.entnum) {
+    Scr_Error(COM_ERR_5299,scrContext,"Invalid SoundEntity entnum");
   }
-  pcVar3 = Scr_GetString(param_1,0);
+  pcVar3 = Scr_GetString(scrContext,0);
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
@@ -450,11 +450,11 @@ void __cdecl GScr_SoundEntity_TriggerSoundStart(scrContext_t *param_1,scr_entref
                     (GConfigStrings::ms_gConfigStrings,pcVar3);
   if (0x7fff < (ushort)(uVar1 - 1)) {
     pcVar3 = va("\'%s\' does has not have a valid index (%i)");
-    Scr_ParamError(COM_ERR_5640,param_1,0,pcVar3);
+    Scr_ParamError(COM_ERR_5640,scrContext,0,pcVar3);
   }
-  Scr_GetVector(param_1,1,&local_38);
+  Scr_GetVector(scrContext,1,&local_38);
   pgVar4 = G_Utils_SpawnEventEntity(&local_38,0xdb);
-  (pgVar4->s).eventParm2 = param_2.entnum;
+  (pgVar4->s).eventParm2 = entref.entnum;
   (pgVar4->s).eventParm = (uint)uVar1;
   return;
 }
@@ -484,7 +484,7 @@ void __cdecl GScr_SoundEntity_TriggerSoundStart(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_SoundEntity_TriggerSoundStop(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SoundEntity_TriggerSoundStop(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
@@ -493,17 +493,17 @@ void __cdecl GScr_SoundEntity_TriggerSoundStop(scrContext_t *param_1,scr_entref_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if (param_2.entclass != ENTITY_CLASS_SOUNDENTITY) {
-    Scr_Error(COM_ERR_5641,param_1,"TriggerSoundStop is only valid on a SoundEntity");
+  if (entref.entclass != ENTITY_CLASS_SOUNDENTITY) {
+    Scr_Error(COM_ERR_5641,scrContext,"TriggerSoundStop is only valid on a SoundEntity");
   }
-  if (0x7f < param_2.entnum) {
-    Scr_Error(COM_ERR_5642,param_1,"Invalid SoundEntity entnum");
+  if (0x7f < entref.entnum) {
+    Scr_Error(COM_ERR_5642,scrContext,"Invalid SoundEntity entnum");
   }
   local_28.v[0] = 0.0;
   local_28.v[1] = 0.0;
   local_28.v[2] = 0.0;
   pgVar1 = G_Utils_SpawnEventEntity(&local_28,0xdc);
-  (pgVar1->s).eventParm2 = param_2.entnum;
+  (pgVar1->s).eventParm2 = entref.entnum;
   (pgVar1->s).eventParm = 0;
   return;
 }
@@ -533,45 +533,45 @@ void __cdecl GScr_SoundEntity_TriggerSoundStop(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_SoundEntity_ScaleSoundVolume(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SoundEntity_ScaleSoundVolume(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  int iVar2;
-  gentity_s *pgVar3;
-  float fVar4;
+  int blendMsec;
+  gentity_s *pgVar2;
+  float volume;
   undefined1 auStack_68 [32];
   float local_48;
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (((int)uVar1 < 1) || (2 < (int)uVar1)) {
-    Scr_Error(COM_ERR_5669,param_1,"Usage: ScaleSoundVolume( <volume>, [blendTimeMs] )");
+    Scr_Error(COM_ERR_5669,scrContext,"Usage: ScaleSoundVolume( <volume>, [blendTimeMs] )");
   }
-  if (param_2.entclass != ENTITY_CLASS_SOUNDENTITY) {
-    Scr_Error(COM_ERR_5670,param_1,"ScaleSoundVolume is only valid on a SoundEntity");
+  if (entref.entclass != ENTITY_CLASS_SOUNDENTITY) {
+    Scr_Error(COM_ERR_5670,scrContext,"ScaleSoundVolume is only valid on a SoundEntity");
   }
-  if (0x7f < param_2.entnum) {
-    Scr_Error(COM_ERR_5671,param_1,"Invalid SoundEntity entnum");
+  if (0x7f < entref.entnum) {
+    Scr_Error(COM_ERR_5671,scrContext,"Invalid SoundEntity entnum");
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  local_48 = fVar4;
-  if (((uint)fVar4 & 0x7f800000) == 0x7f800000) {
-    Scr_ParamError(COM_ERR_5672,param_1,0,"ScaleSoundVolume - volume cannot be NAN.");
+  volume = Scr_GetFloat(scrContext,0);
+  local_48 = volume;
+  if (((uint)volume & 0x7f800000) == 0x7f800000) {
+    Scr_ParamError(COM_ERR_5672,scrContext,0,"ScaleSoundVolume - volume cannot be NAN.");
   }
-  iVar2 = 0;
+  blendMsec = 0;
   if (1 < (int)uVar1) {
-    iVar2 = Scr_GetInt(param_1,1);
+    blendMsec = Scr_GetInt(scrContext,1);
   }
   local_40.v[0] = 0.0;
   local_40.v[1] = 0.0;
   local_40.v[2] = 0.0;
-  pgVar3 = G_Utils_SpawnEventEntity(&local_40,0xdd);
-  (pgVar3->s).eventParm2 = param_2.entnum;
-  uVar1 = BG_SoundEntity_PackScaleVolumeEventParam(fVar4,iVar2);
-  (pgVar3->s).eventParm = uVar1;
+  pgVar2 = G_Utils_SpawnEventEntity(&local_40,0xdd);
+  (pgVar2->s).eventParm2 = entref.entnum;
+  uVar1 = BG_SoundEntity_PackScaleVolumeEventParam(volume,blendMsec);
+  (pgVar2->s).eventParm = uVar1;
   return;
 }
 
@@ -600,45 +600,45 @@ void __cdecl GScr_SoundEntity_ScaleSoundVolume(scrContext_t *param_1,scr_entref_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_SoundEntity_ScaleSoundPitch(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SoundEntity_ScaleSoundPitch(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
-  int iVar2;
-  gentity_s *pgVar3;
-  float fVar4;
+  int blendMsec;
+  gentity_s *pgVar2;
+  float pitch;
   undefined1 auStack_68 [32];
   float local_48;
   vec3_t local_40;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (((int)uVar1 < 1) || (2 < (int)uVar1)) {
-    Scr_Error(COM_ERR_5673,param_1,"Usage: ScaleSoundPitch( <pitch>, [blendTimeMs] )");
+    Scr_Error(COM_ERR_5673,scrContext,"Usage: ScaleSoundPitch( <pitch>, [blendTimeMs] )");
   }
-  if (param_2.entclass != ENTITY_CLASS_SOUNDENTITY) {
-    Scr_Error(COM_ERR_5674,param_1,"ScaleSoundPitch is only valid on a SoundEntity");
+  if (entref.entclass != ENTITY_CLASS_SOUNDENTITY) {
+    Scr_Error(COM_ERR_5674,scrContext,"ScaleSoundPitch is only valid on a SoundEntity");
   }
-  if (0x7f < param_2.entnum) {
-    Scr_Error(COM_ERR_5675,param_1,"Invalid SoundEntity entnum");
+  if (0x7f < entref.entnum) {
+    Scr_Error(COM_ERR_5675,scrContext,"Invalid SoundEntity entnum");
   }
-  fVar4 = Scr_GetFloat(param_1,0);
-  local_48 = fVar4;
-  if (((uint)fVar4 & 0x7f800000) == 0x7f800000) {
-    Scr_ParamError(COM_ERR_5676,param_1,0,"ScaleSoundPitch - pitch cannot be NAN.");
+  pitch = Scr_GetFloat(scrContext,0);
+  local_48 = pitch;
+  if (((uint)pitch & 0x7f800000) == 0x7f800000) {
+    Scr_ParamError(COM_ERR_5676,scrContext,0,"ScaleSoundPitch - pitch cannot be NAN.");
   }
-  iVar2 = 0;
+  blendMsec = 0;
   if (1 < (int)uVar1) {
-    iVar2 = Scr_GetInt(param_1,1);
+    blendMsec = Scr_GetInt(scrContext,1);
   }
   local_40.v[0] = 0.0;
   local_40.v[1] = 0.0;
   local_40.v[2] = 0.0;
-  pgVar3 = G_Utils_SpawnEventEntity(&local_40,0xde);
-  (pgVar3->s).eventParm2 = param_2.entnum;
-  uVar1 = BG_SoundEntity_PackScalePitchEventParam(fVar4,iVar2);
-  (pgVar3->s).eventParm = uVar1;
+  pgVar2 = G_Utils_SpawnEventEntity(&local_40,0xde);
+  (pgVar2->s).eventParm2 = entref.entnum;
+  uVar1 = BG_SoundEntity_PackScalePitchEventParam(pitch,blendMsec);
+  (pgVar2->s).eventParm = uVar1;
   return;
 }
 
@@ -648,7 +648,7 @@ void __cdecl GScr_SoundEntity_ScaleSoundPitch(scrContext_t *param_1,scr_entref_t
 // global s_soundGapFirst 14eaffbf8 HighGlobal SoundEntFreeElem * (8)
 // global s_soundGapLast 14eb00000 HighGlobal SoundEntFreeElem * (8)
 
-void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
+void __cdecl G_SaveSoundEntities(MemoryFile *memFile)
 
 {
   byte bVar1;
@@ -659,13 +659,13 @@ void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
   byte local_res8 [8];
   undefined4 local_res10 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",
                        0x1c9,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   iVar4 = 0;
-  MemFile_WriteData(param_1,4,&s_soundEntityCount);
+  MemFile_WriteData(memFile,4,&s_soundEntityCount);
   iVar2 = 0;
   lVar5 = 0;
   do {
@@ -685,7 +685,7 @@ void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
                            "(unsigned)( idxEncoded ) < (unsigned)( ( 128 ) )",
                            "idxEncoded doesn\'t index SOUND_ENTITY_MAX\n\t%i not in [0, %i)");
       }
-      MemFile_WriteData(param_1,1,local_res8);
+      MemFile_WriteData(memFile,1,local_res8);
     }
     iVar2 = iVar2 + 1;
     lVar5 = lVar5 + 1;
@@ -705,7 +705,7 @@ void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
           iVar2 = SoundGapQueue_IndexForElem(pSVar3->next);
         }
         local_res8[0] = truncate_cast<signed_char,int>(iVar2);
-        MemFile_WriteData(param_1,1,local_res8);
+        MemFile_WriteData(memFile,1,local_res8);
         pSVar3 = pSVar3 + 1;
       } while ((longlong)pSVar3 < 0x14eb00000);
       if (s_soundGapFirst == (SoundEntFreeElem *)0x0) {
@@ -715,7 +715,7 @@ void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
         iVar2 = SoundGapQueue_IndexForElem(s_soundGapFirst);
       }
       local_res8[0] = truncate_cast<signed_char,int>(iVar2);
-      MemFile_WriteData(param_1,1,local_res8);
+      MemFile_WriteData(memFile,1,local_res8);
       if (s_soundGapLast == (SoundEntFreeElem *)0x0) {
         iVar2 = -1;
       }
@@ -723,10 +723,10 @@ void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
         iVar2 = SoundGapQueue_IndexForElem(s_soundGapLast);
       }
       local_res8[0] = truncate_cast<signed_char,int>(iVar2);
-      MemFile_WriteData(param_1,1,local_res8);
-      MemFile_WriteData(param_1,4,&s_soundGaplessNextIndex);
+      MemFile_WriteData(memFile,1,local_res8);
+      MemFile_WriteData(memFile,4,&s_soundGaplessNextIndex);
       local_res10[0] = 0xffffffff;
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       return;
     }
   } while( true );
@@ -738,7 +738,7 @@ void __cdecl G_SaveSoundEntities(MemoryFile *param_1)
 // global s_soundGapFirst unique:100001df HighGlobal SoundEntFreeElem * (8)
 // global s_soundGapLast unique:10000207 HighGlobal SoundEntFreeElem * (8)
 
-void __cdecl G_LoadSoundEntities(SaveGame *param_1)
+void __cdecl G_LoadSoundEntities(SaveGame *save)
 
 {
   int iVar1;
@@ -752,17 +752,17 @@ void __cdecl G_LoadSoundEntities(SaveGame *param_1)
   char local_res20 [8];
   int local_38 [4];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\soundents\\soundentity_server.cpp",499
                        ,ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  SaveMemory_LoadRead(&s_soundEntityCount,4,param_1);
+  SaveMemory_LoadRead(&s_soundEntityCount,4,save);
   pSVar5 = (SoundEntFreeElem *)0x0;
   pSVar4 = pSVar5;
   if (0 < s_soundEntityCount) {
     do {
-      SaveMemory_LoadRead(local_res8,1,param_1);
+      SaveMemory_LoadRead(local_res8,1,save);
       iVar1 = s_soundEntityCount;
       if (0x7f < local_res8[0]) {
                     /* WARNING: Subroutine does not return */
@@ -777,7 +777,7 @@ void __cdecl G_LoadSoundEntities(SaveGame *param_1)
   }
   pSVar4 = s_soundGapQueue;
   do {
-    SaveMemory_LoadRead(local_res10,1,param_1);
+    SaveMemory_LoadRead(local_res10,1,save);
     pSVar2 = pSVar5;
     if (-1 < local_res10[0]) {
       pSVar2 = s_soundGapQueue + local_res10[0];
@@ -785,18 +785,18 @@ void __cdecl G_LoadSoundEntities(SaveGame *param_1)
     pSVar4->next = pSVar2;
     pSVar4 = pSVar4 + 1;
   } while ((longlong)pSVar4 < 0x14eb00000);
-  SaveMemory_LoadRead(local_res18,1,param_1);
+  SaveMemory_LoadRead(local_res18,1,save);
   s_soundGapFirst = pSVar5;
   if (-1 < local_res18[0]) {
     s_soundGapFirst = s_soundGapQueue + local_res18[0];
   }
-  SaveMemory_LoadRead(local_res20,1,param_1);
+  SaveMemory_LoadRead(local_res20,1,save);
   if (-1 < local_res20[0]) {
     pSVar5 = s_soundGapQueue + local_res20[0];
   }
   s_soundGapLast = pSVar5;
-  SaveMemory_LoadRead(&s_soundGaplessNextIndex,4,param_1);
-  SaveMemory_LoadRead(local_38,4,param_1);
+  SaveMemory_LoadRead(&s_soundGaplessNextIndex,4,save);
+  SaveMemory_LoadRead(local_38,4,save);
   if (local_38[0] != -1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14411d8f0);
   }

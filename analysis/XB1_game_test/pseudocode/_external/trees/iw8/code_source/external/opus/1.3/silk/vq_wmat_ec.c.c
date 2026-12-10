@@ -3,8 +3,8 @@
 // 143539D00  silk_VQ_WMat_EC_c  (<external>/trees/iw8/code_source/external/opus/1.3/silk/vq_wmat_ec.c:49)
 
 void __cdecl
-silk_VQ_WMat_EC_c(char *param_1,int *param_2,int *param_3,int *param_4,int *param_5,int *param_6,
-                 char *param_7,uchar *param_8,uchar *param_9,int param_10,int param_11,int param_12)
+silk_VQ_WMat_EC_c(char *ind,int *res_nrg_Q15,int *rate_dist_Q8,int *gain_Q7,int *XX_Q17,int *xX_Q17,
+                 char *cb_Q7,uchar *cb_gain_Q7,uchar *cl_Q5,int subfr_len,int max_gain_Q7,int L)
 
 {
   byte bVar1;
@@ -22,47 +22,47 @@ silk_VQ_WMat_EC_c(char *param_1,int *param_2,int *param_3,int *param_4,int *para
   char *pcVar13;
   longlong lVar14;
   
-  iVar6 = *param_6;
-  iVar7 = param_6[1];
-  iVar8 = param_6[2];
-  iVar9 = param_6[3];
-  iVar10 = param_6[4];
-  *param_3 = 0x7fffffff;
-  *param_2 = 0x7fffffff;
-  *param_1 = '\0';
-  param_6._0_4_ = 0;
-  if (0 < param_12) {
-    pcVar13 = param_7 + 3;
-    lVar14 = (longlong)param_8 - (longlong)param_9;
+  iVar6 = *xX_Q17;
+  iVar7 = xX_Q17[1];
+  iVar8 = xX_Q17[2];
+  iVar9 = xX_Q17[3];
+  iVar10 = xX_Q17[4];
+  *rate_dist_Q8 = 0x7fffffff;
+  *res_nrg_Q15 = 0x7fffffff;
+  *ind = '\0';
+  xX_Q17._0_4_ = 0;
+  if (0 < L) {
+    pcVar13 = cb_Q7 + 3;
+    lVar14 = (longlong)cb_gain_Q7 - (longlong)cl_Q5;
     do {
-      bVar1 = param_9[lVar14];
+      bVar1 = cl_Q5[lVar14];
       cVar2 = *pcVar13;
       cVar3 = pcVar13[1];
       cVar4 = pcVar13[-2];
       cVar5 = pcVar13[-1];
-      iVar11 = (uint)bVar1 - param_11;
+      iVar11 = (uint)bVar1 - max_gain_Q7;
       iVar12 = (int)((ulonglong)
                      ((longlong)
-                      ((int)pcVar13[-3] * *param_5 +
-                      iVar6 * -0x100 + (int)cVar4 * param_5[1] * 2 + (int)cVar5 * param_5[2] * 2 +
-                      (int)cVar3 * param_5[4] * 2 + param_5[3] * (int)cVar2 * 2) *
+                      ((int)pcVar13[-3] * *XX_Q17 +
+                      iVar6 * -0x100 + (int)cVar4 * XX_Q17[1] * 2 + (int)cVar5 * XX_Q17[2] * 2 +
+                      (int)cVar3 * XX_Q17[4] * 2 + XX_Q17[3] * (int)cVar2 * 2) *
                      (longlong)pcVar13[-3]) >> 0x10) +
                (int)((ulonglong)
                      ((longlong)
-                      ((int)cVar4 * param_5[6] +
-                      iVar7 * -0x100 + (int)cVar5 * param_5[7] * 2 + (int)cVar3 * param_5[9] * 2 +
-                      (int)cVar2 * param_5[8] * 2) * (longlong)cVar4) >> 0x10) +
+                      ((int)cVar4 * XX_Q17[6] +
+                      iVar7 * -0x100 + (int)cVar5 * XX_Q17[7] * 2 + (int)cVar3 * XX_Q17[9] * 2 +
+                      (int)cVar2 * XX_Q17[8] * 2) * (longlong)cVar4) >> 0x10) +
                (int)((ulonglong)
                      ((longlong)
-                      ((int)cVar5 * param_5[0xc] +
-                      iVar8 * -0x100 + (int)cVar2 * param_5[0xd] * 2 + (int)cVar3 * param_5[0xe] * 2
-                      ) * (longlong)cVar5) >> 0x10) +
+                      ((int)cVar5 * XX_Q17[0xc] +
+                      iVar8 * -0x100 + (int)cVar2 * XX_Q17[0xd] * 2 + (int)cVar3 * XX_Q17[0xe] * 2)
+                     * (longlong)cVar5) >> 0x10) +
                (int)((ulonglong)
                      ((longlong)
-                      (param_5[0x12] * (int)cVar2 + iVar9 * -0x100 + (int)cVar3 * param_5[0x13] * 2)
-                     * (longlong)cVar2) >> 0x10) + 0x8021 +
+                      (XX_Q17[0x12] * (int)cVar2 + iVar9 * -0x100 + (int)cVar3 * XX_Q17[0x13] * 2) *
+                     (longlong)cVar2) >> 0x10) + 0x8021 +
                (int)((ulonglong)
-                     ((longlong)((int)cVar3 * param_5[0x18] + iVar10 * -0x100) * (longlong)cVar3) >>
+                     ((longlong)((int)cVar3 * XX_Q17[0x18] + iVar10 * -0x100) * (longlong)cVar3) >>
                     0x10);
       if (-1 < iVar12) {
         if (iVar11 < 1) {
@@ -70,18 +70,18 @@ silk_VQ_WMat_EC_c(char *param_1,int *param_2,int *param_3,int *param_4,int *para
         }
         iVar12 = iVar11 * 0x800 + iVar12;
         iVar11 = silk_lin2log(iVar12);
-        iVar11 = (int)(short)((short)iVar11 + -0x780) * (int)(short)param_10 + (uint)*param_9 * 4;
-        if (iVar11 <= *param_3) {
-          *param_3 = iVar11;
-          *param_2 = iVar12;
-          *param_1 = (char)(int)param_6;
-          *param_4 = (uint)bVar1;
+        iVar11 = (int)(short)((short)iVar11 + -0x780) * (int)(short)subfr_len + (uint)*cl_Q5 * 4;
+        if (iVar11 <= *rate_dist_Q8) {
+          *rate_dist_Q8 = iVar11;
+          *res_nrg_Q15 = iVar12;
+          *ind = (char)(int)xX_Q17;
+          *gain_Q7 = (uint)bVar1;
         }
       }
-      param_6._0_4_ = (int)param_6 + 1;
+      xX_Q17._0_4_ = (int)xX_Q17 + 1;
       pcVar13 = pcVar13 + 5;
-      param_9 = param_9 + 1;
-    } while ((int)param_6 < param_12);
+      cl_Q5 = cl_Q5 + 1;
+    } while ((int)xX_Q17 < L);
   }
   return;
 }

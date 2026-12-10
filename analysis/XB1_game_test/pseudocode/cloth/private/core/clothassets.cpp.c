@@ -2,7 +2,7 @@
 
 // 141F75C30  Cloth_AddClothAsset  (cloth/private/core/clothassets.cpp:32)
 
-void __cdecl Cloth_AddClothAsset(ClothAsset *param_1)
+void __cdecl Cloth_AddClothAsset(ClothAsset *clothAsset)
 
 {
   bool bVar1;
@@ -15,7 +15,7 @@ void __cdecl Cloth_AddClothAsset(ClothAsset *param_1)
                        "%s\n\tCloth: Trying to AddClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_AddClothAsset");
-  HavokCloth_AddClothAsset(param_1);
+  HavokCloth_AddClothAsset(clothAsset);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -23,7 +23,7 @@ void __cdecl Cloth_AddClothAsset(ClothAsset *param_1)
 
 // 141F75EF0  Cloth_ReleaseClothAsset  (cloth/private/core/clothassets.cpp:47)
 
-void __cdecl Cloth_ReleaseClothAsset(ClothAsset *param_1,bool param_2)
+void __cdecl Cloth_ReleaseClothAsset(ClothAsset *clothAsset,bool unloadData)
 
 {
   bool bVar1;
@@ -36,7 +36,7 @@ void __cdecl Cloth_ReleaseClothAsset(ClothAsset *param_1,bool param_2)
                        "%s\n\tCloth: Trying to ReleaseClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_ReleaseClothAsset");
-  HavokCloth_ReleaseClothAsset(param_1,param_2);
+  HavokCloth_ReleaseClothAsset(clothAsset,unloadData);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -44,7 +44,7 @@ void __cdecl Cloth_ReleaseClothAsset(ClothAsset *param_1,bool param_2)
 
 // 141F75F90  Cloth_SwapClothAsset  (cloth/private/core/clothassets.cpp:62)
 
-void __cdecl Cloth_SwapClothAsset(ClothAsset *param_1,ClothAsset *param_2)
+void __cdecl Cloth_SwapClothAsset(ClothAsset *from,ClothAsset *to)
 
 {
   bool bVar1;
@@ -57,7 +57,7 @@ void __cdecl Cloth_SwapClothAsset(ClothAsset *param_1,ClothAsset *param_2)
                        "%s\n\tCloth: Trying to SwapClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_SwapClothAsset");
-  HavokCloth_SwapClothAsset(param_1,param_2);
+  HavokCloth_SwapClothAsset(from,to);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -65,7 +65,7 @@ void __cdecl Cloth_SwapClothAsset(ClothAsset *param_1,ClothAsset *param_2)
 
 // 141F75E50  Cloth_MoveClothAsset  (cloth/private/core/clothassets.cpp:77)
 
-void __cdecl Cloth_MoveClothAsset(ClothAsset *param_1,ClothAsset *param_2)
+void __cdecl Cloth_MoveClothAsset(ClothAsset *from,ClothAsset *to)
 
 {
   bool bVar1;
@@ -78,7 +78,7 @@ void __cdecl Cloth_MoveClothAsset(ClothAsset *param_1,ClothAsset *param_2)
                        "%s\n\tCloth: Trying to MoveClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_MoveClothAsset");
-  HavokCloth_MoveClothAsset(param_1,param_2);
+  HavokCloth_MoveClothAsset(from,to);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -86,7 +86,7 @@ void __cdecl Cloth_MoveClothAsset(ClothAsset *param_1,ClothAsset *param_2)
 
 // 141F75CC0  Cloth_CopyClothAsset  (cloth/private/core/clothassets.cpp:92)
 
-void __cdecl Cloth_CopyClothAsset(ClothAsset *param_1,ClothAsset *param_2)
+void __cdecl Cloth_CopyClothAsset(ClothAsset *from,ClothAsset *to)
 
 {
   bool bVar1;
@@ -99,7 +99,7 @@ void __cdecl Cloth_CopyClothAsset(ClothAsset *param_1,ClothAsset *param_2)
                        "%s\n\tCloth: Trying to CopyClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_CopyClothAsset");
-  HavokCloth_CopyClothAsset(param_1,param_2);
+  HavokCloth_CopyClothAsset(from,to);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -108,22 +108,22 @@ void __cdecl Cloth_CopyClothAsset(ClothAsset *param_1,ClothAsset *param_2)
 // 141F75D60  Cloth_GetAssetList  (cloth/private/core/clothassets.cpp:107)
 
 void __cdecl
-Cloth_GetAssetList(ClothAsset **param_1,uint *param_2,
-                  _func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *param_3)
+Cloth_GetAssetList(ClothAsset **assets,uint *numAssets,
+                  _func___cdecl_bool_ClothAsset_ptr_ClothAsset_ptr *optionalSort)
 
 {
-  if (param_1 == (ClothAsset **)0x0) {
+  if (assets == (ClothAsset **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothassets.cpp"
                        ,0x6c,ASSERT_TYPE_ASSERT,"(assets)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (numAssets == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\core\\clothassets.cpp"
                        ,0x6d,ASSERT_TYPE_ASSERT,"(numAssets)","%s");
   }
-  *param_2 = 0;
-  HavokCloth_GetAssetList(param_1,param_2,param_3);
+  *numAssets = 0;
+  HavokCloth_GetAssetList(assets,numAssets,optionalSort);
   return;
 }
 

@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdTags * __thiscall bdTags::bdTags(bdTags *this,bdRemoteTaskManager *param_1)
+bdTags * __thiscall bdTags::bdTags(bdTags *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -30,62 +30,63 @@ void __thiscall bdTags::~bdTags(bdTags *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdTags::getTagsForEntityIDs
-          (bdTags *this,uint param_1,uint param_2,ulong64 *param_3,bdTagsArray *param_4)
+          (bdTags *this,uint collectionID,uint numEntityIDs,ulong64 *entityIDs,
+          bdTagsArray *tagResults)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint numElements;
+  longlong lVar2;
   bdTaskByteBuffer *this_00;
-  bdTaskByteBuffer *pbVar4;
+  bdTaskByteBuffer *pbVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  ulonglong uVar6;
+  bdRemoteTask *newTask;
+  ulonglong uVar4;
   bdReference<bdTaskByteBuffer> local_res8;
   bdRemoteTask *local_res10;
   bdTaskResult *in_stack_00000030;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  uVar6 = (ulonglong)param_3 & 0xffffffff;
-  pbVar4 = (bdTaskByteBuffer *)0x0;
-  pbVar5->_padding_ = 0;
-  uVar2 = (uint)param_3;
-  local_res10 = pbVar5;
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
+  uVar4 = (ulonglong)entityIDs & 0xffffffff;
+  pbVar3 = (bdTaskByteBuffer *)0x0;
+  newTask->_padding_ = 0;
+  numElements = (uint)entityIDs;
+  local_res10 = newTask;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
-    pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,uVar2 * 8 + 0x58,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,numElements * 8 + 0x58,true);
   }
-  if (pbVar4 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
+    *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  local_res8.m_ptr = pbVar4;
+  local_res8.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'4','\x01');
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8.m_ptr,param_2);
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_res8.m_ptr,'\n',uVar2,8);
-  if (uVar2 != 0) {
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8.m_ptr,numEntityIDs);
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_res8.m_ptr,'\n',numElements,8);
+  if (numElements != 0) {
     do {
-      bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,*(ulong64 *)param_4);
-      param_4 = (bdTagsArray *)&param_4->field_0x8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,*(ulong64 *)tagResults);
+      tagResults = (bdTagsArray *)&tagResults->field_0x8;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_res8.m_ptr);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,&local_res8);
-  bdRemoteTask::setTaskResult((bdRemoteTask *)pbVar5->_padding_,in_stack_00000030,uVar2);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_res8);
+  bdRemoteTask::setTaskResult((bdRemoteTask *)newTask->_padding_,in_stack_00000030,numElements);
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (local_res8.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (local_res8.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -94,51 +95,51 @@ bdTags::getTagsForEntityIDs
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTags::setTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2,uint param_3,bdTag *param_4)
+bdTags::setTagsForEntityID(bdTags *this,uint collectionID,ulong64 entityID,uint numTags,bdTag *tags)
 
 {
   longlong lVar1;
   char cVar2;
   bdTaskByteBuffer *pbVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  longlong *plVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  ulonglong uVar8;
+  bdRemoteTask *newTask;
+  longlong *plVar4;
+  ulonglong uVar5;
+  longlong *plVar6;
+  ulonglong uVar7;
   undefined4 in_register_0000008c;
-  int iVar9;
-  bdTaskByteBuffer *pbVar10;
+  int iVar8;
+  bdTaskByteBuffer *pbVar9;
   longlong *in_stack_00000030;
   bdReference<bdTaskByteBuffer> local_60;
   undefined8 local_58;
   bdTaskByteBuffer *local_50;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   local_58 = 0xfffffffffffffffe;
   pbVar3 = (bdTaskByteBuffer *)0x0;
-  iVar9 = 0;
-  pbVar4->_padding_ = 0;
-  uVar8 = (ulonglong)param_4 & 0xffffffff;
-  if ((int)param_4 != 0) {
-    uVar6 = (ulonglong)param_4 & 0xffffffff;
-    plVar5 = in_stack_00000030;
-    plVar7 = in_stack_00000030;
-    pbVar10 = pbVar3;
+  iVar8 = 0;
+  newTask->_padding_ = 0;
+  uVar7 = (ulonglong)tags & 0xffffffff;
+  if ((int)tags != 0) {
+    uVar5 = (ulonglong)tags & 0xffffffff;
+    plVar4 = in_stack_00000030;
+    plVar6 = in_stack_00000030;
+    pbVar9 = pbVar3;
     do {
-      cVar2 = (**(code **)(*plVar5 + 0x10))(plVar7);
+      cVar2 = (**(code **)(*plVar4 + 0x10))(plVar6);
       if (cVar2 != '\0') {
-        pbVar10 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar10 + 1);
+        pbVar9 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar9 + 1);
       }
-      iVar9 = (int)pbVar10;
-      plVar7 = plVar7 + 8;
-      plVar5 = plVar5 + 8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      iVar8 = (int)pbVar9;
+      plVar6 = plVar6 + 8;
+      plVar4 = plVar4 + 8;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar9 * 0x10 + 0x61,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar8 * 0x10 + 0x61,true);
   }
   if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -147,35 +148,35 @@ bdTags::setTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2,uint param_
   }
   local_60.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_60,'4','\x02');
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,(uint)param_2);
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_60.m_ptr,CONCAT44(in_register_0000008c,param_3));
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar9 * 2,8);
-  plVar5 = in_stack_00000030;
-  if ((int)param_4 != 0) {
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,(uint)entityID);
+  bdByteBuffer::writeUInt64((bdByteBuffer *)local_60.m_ptr,CONCAT44(in_register_0000008c,numTags));
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar8 * 2,8);
+  plVar4 = in_stack_00000030;
+  if ((int)tags != 0) {
     do {
-      cVar2 = (**(code **)(*plVar5 + 0x10))(in_stack_00000030);
+      cVar2 = (**(code **)(*plVar4 + 0x10))(in_stack_00000030);
       if (cVar2 != '\0') {
-        (**(code **)plVar5[2])(in_stack_00000030 + 2,local_60.m_ptr);
+        (**(code **)plVar4[2])(in_stack_00000030 + 2,local_60.m_ptr);
       }
       in_stack_00000030 = in_stack_00000030 + 8;
-      uVar8 = uVar8 - 1;
-      plVar5 = plVar5 + 8;
-    } while (uVar8 != 0);
+      uVar7 = uVar7 - 1;
+      plVar4 = plVar4 + 8;
+    } while (uVar7 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_60.m_ptr);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_60);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_60);
   if (local_60.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    plVar5 = &(local_60.m_ptr)->_padding_;
-    lVar1 = *plVar5;
-    *(int *)plVar5 = (int)*plVar5 + -1;
+    plVar4 = &(local_60.m_ptr)->_padding_;
+    lVar1 = *plVar4;
+    *(int *)plVar4 = (int)*plVar4 + -1;
     UNLOCK();
     if (((int)lVar1 == 1) && (local_60.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_60.m_ptr)->_padding_)(local_60.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -184,51 +185,52 @@ bdTags::setTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2,uint param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTags::appendTagsToEntityID(bdTags *this,uint param_1,ulong64 param_2,uint param_3,bdTag *param_4)
+bdTags::appendTagsToEntityID
+          (bdTags *this,uint collectionID,ulong64 entityID,uint numTags,bdTag *tags)
 
 {
   longlong lVar1;
   char cVar2;
   bdTaskByteBuffer *pbVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  longlong *plVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  ulonglong uVar8;
+  bdRemoteTask *newTask;
+  longlong *plVar4;
+  ulonglong uVar5;
+  longlong *plVar6;
+  ulonglong uVar7;
   undefined4 in_register_0000008c;
-  int iVar9;
-  bdTaskByteBuffer *pbVar10;
+  int iVar8;
+  bdTaskByteBuffer *pbVar9;
   longlong *in_stack_00000030;
   bdReference<bdTaskByteBuffer> local_60;
   undefined8 local_58;
   bdTaskByteBuffer *local_50;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   local_58 = 0xfffffffffffffffe;
   pbVar3 = (bdTaskByteBuffer *)0x0;
-  iVar9 = 0;
-  pbVar4->_padding_ = 0;
-  uVar8 = (ulonglong)param_4 & 0xffffffff;
-  if ((int)param_4 != 0) {
-    uVar6 = (ulonglong)param_4 & 0xffffffff;
-    plVar5 = in_stack_00000030;
-    plVar7 = in_stack_00000030;
-    pbVar10 = pbVar3;
+  iVar8 = 0;
+  newTask->_padding_ = 0;
+  uVar7 = (ulonglong)tags & 0xffffffff;
+  if ((int)tags != 0) {
+    uVar5 = (ulonglong)tags & 0xffffffff;
+    plVar4 = in_stack_00000030;
+    plVar6 = in_stack_00000030;
+    pbVar9 = pbVar3;
     do {
-      cVar2 = (**(code **)(*plVar5 + 0x10))(plVar7);
+      cVar2 = (**(code **)(*plVar4 + 0x10))(plVar6);
       if (cVar2 != '\0') {
-        pbVar10 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar10 + 1);
+        pbVar9 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar9 + 1);
       }
-      iVar9 = (int)pbVar10;
-      plVar7 = plVar7 + 8;
-      plVar5 = plVar5 + 8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      iVar8 = (int)pbVar9;
+      plVar6 = plVar6 + 8;
+      plVar4 = plVar4 + 8;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar9 * 0x10 + 0x61,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar8 * 0x10 + 0x61,true);
   }
   if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -237,35 +239,35 @@ bdTags::appendTagsToEntityID(bdTags *this,uint param_1,ulong64 param_2,uint para
   }
   local_60.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_60,'4','\a');
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,(uint)param_2);
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_60.m_ptr,CONCAT44(in_register_0000008c,param_3));
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar9 * 2,8);
-  plVar5 = in_stack_00000030;
-  if ((int)param_4 != 0) {
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,(uint)entityID);
+  bdByteBuffer::writeUInt64((bdByteBuffer *)local_60.m_ptr,CONCAT44(in_register_0000008c,numTags));
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar8 * 2,8);
+  plVar4 = in_stack_00000030;
+  if ((int)tags != 0) {
     do {
-      cVar2 = (**(code **)(*plVar5 + 0x10))(in_stack_00000030);
+      cVar2 = (**(code **)(*plVar4 + 0x10))(in_stack_00000030);
       if (cVar2 != '\0') {
-        (**(code **)plVar5[2])(in_stack_00000030 + 2,local_60.m_ptr);
+        (**(code **)plVar4[2])(in_stack_00000030 + 2,local_60.m_ptr);
       }
       in_stack_00000030 = in_stack_00000030 + 8;
-      uVar8 = uVar8 - 1;
-      plVar5 = plVar5 + 8;
-    } while (uVar8 != 0);
+      uVar7 = uVar7 - 1;
+      plVar4 = plVar4 + 8;
+    } while (uVar7 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_60.m_ptr);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_60);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_60);
   if (local_60.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    plVar5 = &(local_60.m_ptr)->_padding_;
-    lVar1 = *plVar5;
-    *(int *)plVar5 = (int)*plVar5 + -1;
+    plVar4 = &(local_60.m_ptr)->_padding_;
+    lVar1 = *plVar4;
+    *(int *)plVar4 = (int)*plVar4 + -1;
     UNLOCK();
     if (((int)lVar1 == 1) && (local_60.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_60.m_ptr)->_padding_)(local_60.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -274,51 +276,52 @@ bdTags::appendTagsToEntityID(bdTags *this,uint param_1,ulong64 param_2,uint para
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTags::removeTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2,uint param_3,bdTag *param_4)
+bdTags::removeTagsForEntityID
+          (bdTags *this,uint collectionID,ulong64 entityID,uint numTags,bdTag *tags)
 
 {
   longlong lVar1;
   char cVar2;
   bdTaskByteBuffer *pbVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  longlong *plVar5;
-  ulonglong uVar6;
-  longlong *plVar7;
-  ulonglong uVar8;
+  bdRemoteTask *newTask;
+  longlong *plVar4;
+  ulonglong uVar5;
+  longlong *plVar6;
+  ulonglong uVar7;
   undefined4 in_register_0000008c;
-  int iVar9;
-  bdTaskByteBuffer *pbVar10;
+  int iVar8;
+  bdTaskByteBuffer *pbVar9;
   longlong *in_stack_00000030;
   bdReference<bdTaskByteBuffer> local_60;
   undefined8 local_58;
   bdTaskByteBuffer *local_50;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   local_58 = 0xfffffffffffffffe;
   pbVar3 = (bdTaskByteBuffer *)0x0;
-  iVar9 = 0;
-  pbVar4->_padding_ = 0;
-  uVar8 = (ulonglong)param_4 & 0xffffffff;
-  if ((int)param_4 != 0) {
-    uVar6 = (ulonglong)param_4 & 0xffffffff;
-    plVar5 = in_stack_00000030;
-    plVar7 = in_stack_00000030;
-    pbVar10 = pbVar3;
+  iVar8 = 0;
+  newTask->_padding_ = 0;
+  uVar7 = (ulonglong)tags & 0xffffffff;
+  if ((int)tags != 0) {
+    uVar5 = (ulonglong)tags & 0xffffffff;
+    plVar4 = in_stack_00000030;
+    plVar6 = in_stack_00000030;
+    pbVar9 = pbVar3;
     do {
-      cVar2 = (**(code **)(*plVar5 + 0x10))(plVar7);
+      cVar2 = (**(code **)(*plVar4 + 0x10))(plVar6);
       if (cVar2 != '\0') {
-        pbVar10 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar10 + 1);
+        pbVar9 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar9 + 1);
       }
-      iVar9 = (int)pbVar10;
-      plVar7 = plVar7 + 8;
-      plVar5 = plVar5 + 8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      iVar8 = (int)pbVar9;
+      plVar6 = plVar6 + 8;
+      plVar4 = plVar4 + 8;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar9 * 0x10 + 0x61,true);
+    pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar8 * 0x10 + 0x61,true);
   }
   if (pbVar3 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -327,35 +330,35 @@ bdTags::removeTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2,uint par
   }
   local_60.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_60,'4','\x03');
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,(uint)param_2);
-  bdByteBuffer::writeUInt64((bdByteBuffer *)local_60.m_ptr,CONCAT44(in_register_0000008c,param_3));
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar9 * 2,8);
-  plVar5 = in_stack_00000030;
-  if ((int)param_4 != 0) {
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,(uint)entityID);
+  bdByteBuffer::writeUInt64((bdByteBuffer *)local_60.m_ptr,CONCAT44(in_register_0000008c,numTags));
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar8 * 2,8);
+  plVar4 = in_stack_00000030;
+  if ((int)tags != 0) {
     do {
-      cVar2 = (**(code **)(*plVar5 + 0x10))(in_stack_00000030);
+      cVar2 = (**(code **)(*plVar4 + 0x10))(in_stack_00000030);
       if (cVar2 != '\0') {
-        (**(code **)plVar5[2])(in_stack_00000030 + 2,local_60.m_ptr);
+        (**(code **)plVar4[2])(in_stack_00000030 + 2,local_60.m_ptr);
       }
       in_stack_00000030 = in_stack_00000030 + 8;
-      uVar8 = uVar8 - 1;
-      plVar5 = plVar5 + 8;
-    } while (uVar8 != 0);
+      uVar7 = uVar7 - 1;
+      plVar4 = plVar4 + 8;
+    } while (uVar7 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_60.m_ptr);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_60);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_60);
   if (local_60.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    plVar5 = &(local_60.m_ptr)->_padding_;
-    lVar1 = *plVar5;
-    *(int *)plVar5 = (int)*plVar5 + -1;
+    plVar4 = &(local_60.m_ptr)->_padding_;
+    lVar1 = *plVar4;
+    *(int *)plVar4 = (int)*plVar4 + -1;
     UNLOCK();
     if (((int)lVar1 == 1) && (local_60.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_60.m_ptr)->_padding_)(local_60.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -364,7 +367,7 @@ bdTags::removeTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2,uint par
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTags::removeAllTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2)
+bdTags::removeAllTagsForEntityID(bdTags *this,uint collectionID,ulong64 entityID)
 
 {
   longlong *plVar1;
@@ -372,15 +375,15 @@ bdTags::removeAllTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2)
   bdTaskByteBuffer *this_00;
   bdTaskByteBuffer *pbVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
+  bdRemoteTask *newTask;
   ulong64 in_R9;
   bdReference<bdTaskByteBuffer> local_res8;
   bdRemoteTask *local_res10;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   pbVar3 = (bdTaskByteBuffer *)0x0;
-  pbVar4->_padding_ = 0;
-  local_res10 = pbVar4;
+  newTask->_padding_ = 0;
+  local_res10 = newTask;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar3 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x56,true);
@@ -392,10 +395,10 @@ bdTags::removeAllTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2)
   }
   local_res8.m_ptr = pbVar3;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'4','\x04');
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8.m_ptr,(uint)param_2);
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_res8.m_ptr,(uint)entityID);
   bdByteBuffer::writeUInt64((bdByteBuffer *)local_res8.m_ptr,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_res8);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_res8);
   if (local_res8.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_res8.m_ptr)->_padding_;
@@ -406,7 +409,7 @@ bdTags::removeAllTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2)
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -416,19 +419,18 @@ bdTags::removeAllTagsForEntityID(bdTags *this,uint param_1,ulong64 param_2)
 
 bdReference<bdRemoteTask> __thiscall
 bdTags::searchByTags
-          (bdTags *this,uint param_1,uint param_2,uint param_3,bool param_4,uint param_5,
-          bdTag *param_6,bdFileID *param_7)
+          (bdTags *this,uint collectionID,uint startIndex,uint maxNumResults,bool orderNewestFirst,
+          uint numTags,bdTag *tags,bdFileID *results)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffd0;
   undefined4 in_stack_ffffffffffffffdc;
   
-  searchByTagsBase(this,param_1,param_2,param_3,param_4,
-                   CONCAT31((int3)((uint)in_stack_ffffffffffffffd0 >> 8),(undefined1)param_5),
-                   (bdTag *)CONCAT44(in_stack_ffffffffffffffdc,param_6._0_4_),
-                   (bdTaskResult *)param_7);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  searchByTagsBase(this,collectionID,startIndex,maxNumResults,orderNewestFirst,
+                   CONCAT31((int3)((uint)in_stack_ffffffffffffffd0 >> 8),(undefined1)numTags),
+                   (bdTag *)CONCAT44(in_stack_ffffffffffffffdc,tags._0_4_),(bdTaskResult *)results);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
 }
 
 
@@ -438,8 +440,8 @@ bdTags::searchByTags
 
 bdReference<bdRemoteTask> __thiscall
 bdTags::searchByTagsBase
-          (bdTags *this,uint param_1,uint param_2,uint param_3,bool param_4,uint param_5,
-          bdTag *param_6,bdTaskResult *param_7)
+          (bdTags *this,uint collectionID,uint startIndex,uint maxNumResults,bool orderNewestFirst,
+          uint numTags,bdTag *tags,bdTaskResult *results)
 
 {
   longlong *plVar1;
@@ -447,44 +449,44 @@ bdTags::searchByTagsBase
   char cVar3;
   bdTaskByteBuffer *pbVar4;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  ulonglong uVar6;
-  bdTaskResult *pbVar7;
-  ulonglong uVar8;
-  bdTaskResult *pbVar9;
-  int iVar10;
-  bdTaskByteBuffer *pbVar11;
+  bdRemoteTask *newTask;
+  ulonglong uVar5;
+  bdTaskResult *pbVar6;
+  ulonglong uVar7;
+  bdTaskResult *pbVar8;
+  int iVar9;
+  bdTaskByteBuffer *pbVar10;
   undefined3 in_stack_00000029;
   bdTaskResult *in_stack_00000048;
   bdReference<bdTaskByteBuffer> local_60;
   undefined8 local_58;
   bdTaskByteBuffer *local_50;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,collectionID);
   local_58 = 0xfffffffffffffffe;
   pbVar4 = (bdTaskByteBuffer *)0x0;
-  iVar10 = 0;
-  pbVar5->_padding_ = 0;
-  uVar8 = (ulonglong)param_6 & 0xffffffff;
-  if ((int)param_6 != 0) {
-    uVar6 = (ulonglong)param_6 & 0xffffffff;
-    pbVar7 = param_7;
-    pbVar9 = param_7;
-    pbVar11 = pbVar4;
+  iVar9 = 0;
+  newTask->_padding_ = 0;
+  uVar7 = (ulonglong)tags & 0xffffffff;
+  if ((int)tags != 0) {
+    uVar5 = (ulonglong)tags & 0xffffffff;
+    pbVar6 = results;
+    pbVar8 = results;
+    pbVar10 = pbVar4;
     do {
-      cVar3 = (**(code **)(*(longlong *)pbVar9 + 0x10))(pbVar7);
+      cVar3 = (**(code **)(*(longlong *)pbVar8 + 0x10))(pbVar6);
       if (cVar3 != '\0') {
-        pbVar11 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar11 + 1);
+        pbVar10 = (bdTaskByteBuffer *)(ulonglong)((int)pbVar10 + 1);
       }
-      iVar10 = (int)pbVar11;
-      pbVar7 = pbVar7 + 2;
-      pbVar9 = pbVar9 + 2;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      iVar9 = (int)pbVar10;
+      pbVar6 = pbVar6 + 2;
+      pbVar8 = pbVar8 + 2;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar10 * 0x10 + 100,true);
+    pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,iVar9 * 0x10 + 100,true);
   }
   if (pbVar4 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -493,27 +495,28 @@ bdTags::searchByTagsBase
   }
   local_60.m_ptr = pbVar4;
   bdRemoteTaskManager::initTaskBuffer(&local_60,'4','\x05');
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,param_2);
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,param_3);
-  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,_param_4);
-  bdByteBuffer::writeBool((bdByteBuffer *)local_60.m_ptr,param_5._0_1_);
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar10 * 2,8);
-  pbVar7 = param_7;
-  if ((int)param_6 != 0) {
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,startIndex);
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,maxNumResults);
+  bdByteBuffer::writeUInt32((bdByteBuffer *)local_60.m_ptr,_orderNewestFirst);
+  bdByteBuffer::writeBool((bdByteBuffer *)local_60.m_ptr,numTags._0_1_);
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)local_60.m_ptr,'\n',iVar9 * 2,8);
+  pbVar6 = results;
+  if ((int)tags != 0) {
     do {
-      cVar3 = (**(code **)(*(longlong *)param_7 + 0x10))(pbVar7);
+      cVar3 = (**(code **)(*(longlong *)results + 0x10))(pbVar6);
       if (cVar3 != '\0') {
-        (*(code *)**(undefined8 **)&param_7->field_0x10)(&pbVar7->field_0x10,local_60.m_ptr);
+        (*(code *)**(undefined8 **)&results->field_0x10)(&pbVar6->field_0x10,local_60.m_ptr);
       }
-      param_7 = param_7 + 2;
-      uVar8 = uVar8 - 1;
-      pbVar7 = pbVar7 + 2;
-    } while (uVar8 != 0);
+      results = results + 2;
+      uVar7 = uVar7 - 1;
+      pbVar6 = pbVar6 + 2;
+    } while (uVar7 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)local_60.m_ptr);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,&local_60);
-  bdRemoteTask::setTaskResult((bdRemoteTask *)pbVar5->_padding_,in_stack_00000048,_param_4);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_60);
+  bdRemoteTask::setTaskResult
+            ((bdRemoteTask *)newTask->_padding_,in_stack_00000048,_orderNewestFirst);
   if (local_60.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_60.m_ptr)->_padding_;
@@ -524,7 +527,7 @@ bdTags::searchByTagsBase
       (**(code **)(local_60.m_ptr)->_padding_)(local_60.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -532,7 +535,7 @@ bdTags::searchByTagsBase
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __thiscall bdTags::countValidTags(bdTags *this,uint param_1,bdTag *param_2)
+uint __thiscall bdTags::countValidTags(bdTags *this,uint numTags,bdTag *tags)
 
 {
   char cVar1;
@@ -541,16 +544,16 @@ uint __thiscall bdTags::countValidTags(bdTags *this,uint param_1,bdTag *param_2)
   uint uVar4;
   
   uVar4 = 0;
-  if (param_1 != 0) {
-    uVar2 = (ulonglong)param_1;
-    pbVar3 = param_2;
+  if (numTags != 0) {
+    uVar2 = (ulonglong)numTags;
+    pbVar3 = tags;
     do {
-      cVar1 = (**(code **)(*(longlong *)param_2 + 0x10))(pbVar3);
+      cVar1 = (**(code **)(*(longlong *)tags + 0x10))(pbVar3);
       if (cVar1 != '\0') {
         uVar4 = uVar4 + 1;
       }
       pbVar3 = pbVar3 + 1;
-      param_2 = param_2 + 1;
+      tags = tags + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }

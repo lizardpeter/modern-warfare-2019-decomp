@@ -6,51 +6,51 @@ uint __cdecl bfx::GetLayersLoaded(void)
 
 {
   uint uVar1;
-  SystemInstance *pSVar2;
+  SystemInstance *pInstance;
   
-  pSVar2 = GetGlobalInstanceforLegacyFunctions();
-  uVar1 = GetLayersLoaded((Instance *)pSVar2);
+  pInstance = GetGlobalInstanceforLegacyFunctions();
+  uVar1 = GetLayersLoaded((Instance *)pInstance);
   return uVar1;
 }
 
 
 // 142A21420  GetGraphBounds  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:19)
 
-bool __cdecl bfx::GetGraphBounds(Vector3 *param_1,Vector3 *param_2)
+bool __cdecl bfx::GetGraphBounds(Vector3 *center,Vector3 *extents)
 
 {
   bool bVar1;
-  SystemInstance *pSVar2;
+  SystemInstance *pInstance;
   
-  pSVar2 = GetGlobalInstanceforLegacyFunctions();
-  bVar1 = GetGraphBounds((Instance *)pSVar2,param_1,param_2);
+  pInstance = GetGlobalInstanceforLegacyFunctions();
+  bVar1 = GetGraphBounds((Instance *)pInstance,center,extents);
   return bVar1;
 }
 
 
 // 142A213F0  GetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:22)
 
-bool __cdecl bfx::GetGlobalDebugFlag(PlannerDebugFlag param_1)
+bool __cdecl bfx::GetGlobalDebugFlag(PlannerDebugFlag flag)
 
 {
   bool bVar1;
-  SystemInstance *pSVar2;
+  SystemInstance *pSystemInstance;
   
-  pSVar2 = GetGlobalInstanceforLegacyFunctions();
-  bVar1 = GetGlobalDebugFlag((Instance *)pSVar2,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  bVar1 = GetGlobalDebugFlag((Instance *)pSystemInstance,flag);
   return bVar1;
 }
 
 
 // 142A218D0  SetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:23)
 
-void __cdecl bfx::SetGlobalDebugFlag(PlannerDebugFlag param_1,bool param_2)
+void __cdecl bfx::SetGlobalDebugFlag(PlannerDebugFlag flag,bool enable)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  SetGlobalDebugFlag((Instance *)pSVar1,param_1,param_2);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  SetGlobalDebugFlag((Instance *)pSystemInstance,flag,enable);
   return;
 }
 
@@ -61,114 +61,114 @@ uint __cdecl bfx::GetNavLayerDrawMask(void)
 
 {
   uint uVar1;
-  SystemInstance *pSVar2;
+  SystemInstance *pSystemInstance;
   
-  pSVar2 = GetGlobalInstanceforLegacyFunctions();
-  uVar1 = GetNavLayerDrawMask((Instance *)pSVar2);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  uVar1 = GetNavLayerDrawMask((Instance *)pSystemInstance);
   return uVar1;
 }
 
 
 // 142A21950  SetNavLayerDrawMask  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:25)
 
-void __cdecl bfx::SetNavLayerDrawMask(uint param_1)
+void __cdecl bfx::SetNavLayerDrawMask(uint navLayerDrawMask)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  SetNavLayerDrawMask((Instance *)pSVar1,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  SetNavLayerDrawMask((Instance *)pSystemInstance,navLayerDrawMask);
   return;
 }
 
 
 // 142A219B0  SetPlannerDebugSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:26)
 
-void __cdecl bfx::SetPlannerDebugSystemParams(PlannerDebugSystemParams *param_1)
+void __cdecl bfx::SetPlannerDebugSystemParams(PlannerDebugSystemParams *params)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  SetPlannerDebugSystemParams((Instance *)pSVar1,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  SetPlannerDebugSystemParams((Instance *)pSystemInstance,params);
   return;
 }
 
 
 // 142A214E0  GetPlannerDebugSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:27)
 
-void __cdecl bfx::GetPlannerDebugSystemParams(PlannerDebugSystemParams *param_1)
+void __cdecl bfx::GetPlannerDebugSystemParams(PlannerDebugSystemParams *outParams)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  GetPlannerDebugSystemParams((Instance *)pSVar1,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  GetPlannerDebugSystemParams((Instance *)pSystemInstance,outParams);
   return;
 }
 
 
 // 142A219E0  SetPlannerSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:28)
 
-void __cdecl bfx::SetPlannerSystemParams(PlannerSystemParams *param_1)
+void __cdecl bfx::SetPlannerSystemParams(PlannerSystemParams *params)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  SetPlannerSystemParams((Instance *)pSVar1,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  SetPlannerSystemParams((Instance *)pSystemInstance,params);
   return;
 }
 
 
 // 142A21510  GetPlannerSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:29)
 
-void __cdecl bfx::GetPlannerSystemParams(PlannerSystemParams *param_1)
+void __cdecl bfx::GetPlannerSystemParams(PlannerSystemParams *outParams)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  GetPlannerSystemParams((Instance *)pSVar1,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  GetPlannerSystemParams((Instance *)pSystemInstance,outParams);
   return;
 }
 
 
 // 142A21910  SetLayerParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:30)
 
-void __cdecl bfx::SetLayerParams(uint param_1,LayerParams *param_2)
+void __cdecl bfx::SetLayerParams(uint layerIndex,LayerParams *params)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  SetLayerParams((Instance *)pSVar1,param_1,param_2);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  SetLayerParams((Instance *)pSystemInstance,layerIndex,params);
   return;
 }
 
 
 // 142A21460  GetLayerParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:31)
 
-void __cdecl bfx::GetLayerParams(uint param_1,LayerParams *param_2)
+void __cdecl bfx::GetLayerParams(uint layerIndex,LayerParams *outParams)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  GetLayerParams((Instance *)pSVar1,param_1,param_2);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  GetLayerParams((Instance *)pSystemInstance,layerIndex,outParams);
   return;
 }
 
 
 // 142A21980  SetPathQualityLevel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:32)
 
-void __cdecl bfx::SetPathQualityLevel(PathQualityLevel param_1)
+void __cdecl bfx::SetPathQualityLevel(PathQualityLevel qualityLevel)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pSystemInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  SetPathQualityLevel((Instance *)pSVar1,param_1);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  SetPathQualityLevel((Instance *)pSystemInstance,qualityLevel);
   return;
 }
 
@@ -179,10 +179,10 @@ bool __cdecl bfx::AnyDeferredObstaclesRemaining(void)
 
 {
   bool bVar1;
-  SystemInstance *pSVar2;
+  SystemInstance *pSystemInstance;
   
-  pSVar2 = GetGlobalInstanceforLegacyFunctions();
-  bVar1 = AnyDeferredObstaclesRemaining((Instance *)pSVar2);
+  pSystemInstance = GetGlobalInstanceforLegacyFunctions();
+  bVar1 = AnyDeferredObstaclesRemaining((Instance *)pSystemInstance);
   return bVar1;
 }
 
@@ -192,10 +192,10 @@ bool __cdecl bfx::AnyDeferredObstaclesRemaining(void)
 void __cdecl bfx::RegisterPlannerSystem(void)
 
 {
-  SystemInstance *pSVar1;
+  SystemInstance *pInstance;
   
-  pSVar1 = GetGlobalInstanceforLegacyFunctions();
-  RegisterPlannerSystem((Instance *)pSVar1);
+  pInstance = GetGlobalInstanceforLegacyFunctions();
+  RegisterPlannerSystem((Instance *)pInstance);
   return;
 }
 
@@ -266,17 +266,17 @@ bfx::CreateLinkStripAsync
 
 PolylinePathRCPtr __cdecl
 bfx::CreatePolylinePath
-          (Vector3 *param_1,Vector3 *param_2,uint param_3,PathSpec *param_4,
-          PathCreationOptions *param_5)
+          (Vector3 *startPos,Vector3 *goalPos,uint layer,PathSpec *pathSpec,
+          PathCreationOptions *options)
 
 {
-  Vector3 *pVVar1;
+  Vector3 *startPos_00;
   undefined4 in_stack_ffffffffffffffdc;
   
-  pVVar1 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("CreatePolylinePath");
-  CreatePolylinePath((SpaceHandle *)param_1,pVVar1,param_2,param_3,
-                     (PathSpec *)CONCAT44(in_stack_ffffffffffffffdc,(int)param_4),param_5);
-  return (PolylinePathRCPtr)param_1;
+  startPos_00 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("CreatePolylinePath");
+  CreatePolylinePath((SpaceHandle *)startPos,startPos_00,goalPos,layer,
+                     (PathSpec *)CONCAT44(in_stack_ffffffffffffffdc,(int)pathSpec),options);
+  return (PolylinePathRCPtr)startPos;
 }
 
 
@@ -284,18 +284,18 @@ bfx::CreatePolylinePath
 
 PolylinePathRCPtr __cdecl
 bfx::CreatePolylinePathAsync
-          (Vector3 *param_1,Vector3 *param_2,uint param_3,PathSpec *param_4,
-          PathCreationOptions *param_5)
+          (Vector3 *startPos,Vector3 *goalPos,uint layer,PathSpec *pathSpec,
+          PathCreationOptions *options)
 
 {
-  Vector3 *pVVar1;
+  Vector3 *startPos_00;
   undefined4 in_stack_ffffffffffffffdc;
   
-  pVVar1 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("CreatePolylinePathAsync");
+  startPos_00 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("CreatePolylinePathAsync");
   CreatePolylinePathAsync
-            ((SpaceHandle *)param_1,pVVar1,param_2,param_3,
-             (PathSpec *)CONCAT44(in_stack_ffffffffffffffdc,(int)param_4),param_5);
-  return (PolylinePathRCPtr)param_1;
+            ((SpaceHandle *)startPos,startPos_00,goalPos,layer,
+             (PathSpec *)CONCAT44(in_stack_ffffffffffffffdc,(int)pathSpec),options);
+  return (PolylinePathRCPtr)startPos;
 }
 
 
@@ -303,17 +303,17 @@ bfx::CreatePolylinePathAsync
 
 MultiPathRCPtr __cdecl
 bfx::SearchToMultipleGoals
-          (Vector3 *param_1,uint param_2,PathSpec *param_3,MultiPathSpec *param_4,
-          MultiPathGoal *param_5,int param_6)
+          (Vector3 *startPos,uint layer,PathSpec *pathSpec,MultiPathSpec *multiPathSpec,
+          MultiPathGoal *pGoalArray,int numGoals)
 
 {
-  Vector3 *pVVar1;
+  Vector3 *startPos_00;
   
-  pVVar1 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("SearchToMultipleGoals");
+  startPos_00 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("SearchToMultipleGoals");
   SearchToMultipleGoals
-            ((SpaceHandle *)param_1,pVVar1,param_2,(PathSpec *)((ulonglong)param_3 & 0xffffffff),
-             param_4,param_5,param_6);
-  return (MultiPathRCPtr)param_1;
+            ((SpaceHandle *)startPos,startPos_00,layer,
+             (PathSpec *)((ulonglong)pathSpec & 0xffffffff),multiPathSpec,pGoalArray,numGoals);
+  return (MultiPathRCPtr)startPos;
 }
 
 
@@ -321,17 +321,17 @@ bfx::SearchToMultipleGoals
 
 MultiPathRCPtr __cdecl
 bfx::SearchToMultipleGoalsAsync
-          (Vector3 *param_1,uint param_2,PathSpec *param_3,MultiPathSpec *param_4,
-          MultiPathGoal *param_5,int param_6)
+          (Vector3 *startPos,uint layer,PathSpec *pathSpec,MultiPathSpec *multiPathSpec,
+          MultiPathGoal *pGoalArray,int numGoals)
 
 {
-  Vector3 *pVVar1;
+  Vector3 *startPos_00;
   
-  pVVar1 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("SearchToMultipleGoalsAsync");
+  startPos_00 = (Vector3 *)GetDefaultSpaceHandleWithWarningCheck("SearchToMultipleGoalsAsync");
   SearchToMultipleGoalsAsync
-            ((SpaceHandle *)param_1,pVVar1,param_2,(PathSpec *)((ulonglong)param_3 & 0xffffffff),
-             param_4,param_5,param_6);
-  return (MultiPathRCPtr)param_1;
+            ((SpaceHandle *)startPos,startPos_00,layer,
+             (PathSpec *)((ulonglong)pathSpec & 0xffffffff),multiPathSpec,pGoalArray,numGoals);
+  return (MultiPathRCPtr)startPos;
 }
 
 
@@ -399,13 +399,13 @@ bfx::CreateObstacleAsync
 
 // 142A21800  SetAreaPenalties  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:49)
 
-void __cdecl bfx::SetAreaPenalties(QueryVolume *param_1,PenaltySpec *param_2,float param_3)
+void __cdecl bfx::SetAreaPenalties(QueryVolume *volume,PenaltySpec *spec,float penalty)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *space;
   
-  pSVar1 = GetDefaultSpaceHandleWithWarningCheck("SetAreaPenalties");
-  SetAreaPenalties(pSVar1,param_1,param_2,param_3);
+  space = GetDefaultSpaceHandleWithWarningCheck("SetAreaPenalties");
+  SetAreaPenalties(space,volume,spec,penalty);
   return;
 }
 
@@ -414,14 +414,14 @@ void __cdecl bfx::SetAreaPenalties(QueryVolume *param_1,PenaltySpec *param_2,flo
 
 void __cdecl
 bfx::SetAreaPenalties
-          (QueryVolume *param_1,PenaltySpec *param_2,
-          _func___cdecl_float_Vector3_ptr_void_ptr *param_3,void *param_4)
+          (QueryVolume *volume,PenaltySpec *spec,
+          _func___cdecl_float_Vector3_ptr_void_ptr *penaltyCallback,void *pCallbackData)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *space;
   
-  pSVar1 = GetDefaultSpaceHandleWithWarningCheck("SetAreaPenalties");
-  SetAreaPenalties(pSVar1,param_1,param_2,param_3,param_4);
+  space = GetDefaultSpaceHandleWithWarningCheck("SetAreaPenalties");
+  SetAreaPenalties(space,volume,spec,penaltyCallback,pCallbackData);
   return;
 }
 
@@ -429,14 +429,14 @@ bfx::SetAreaPenalties
 // 142A215F0  NavProbe  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:51)
 
 void __cdecl
-bfx::NavProbe(Vector3 *param_1,Vector3 *param_2,float param_3,uint param_4,PathSpec *param_5,
-             ProbeSpec *param_6,ProbeResults *param_7)
+bfx::NavProbe(Vector3 *startPos,Vector3 *dir,float dist,uint layer,PathSpec *pathSpec,
+             ProbeSpec *probeSpec,ProbeResults *results)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   
-  pSVar1 = GetDefaultSpaceHandleWithWarningCheck("NavProbe");
-  NavProbe(pSVar1,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("NavProbe");
+  NavProbe(spaceHandle,startPos,dir,dist,layer,pathSpec,probeSpec,results);
   return;
 }
 
@@ -445,14 +445,14 @@ bfx::NavProbe(Vector3 *param_1,Vector3 *param_2,float param_3,uint param_4,PathS
 
 bool __cdecl
 bfx::CollideLineSegmentAndNavGraph
-          (Vector3 *param_1,Vector3 *param_2,uint param_3,CollideLineSegmentResults *param_4)
+          (Vector3 *startPos,Vector3 *endPos,uint layer,CollideLineSegmentResults *results)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("CollideLineSegmentAndNavGraph");
-  bVar1 = CollideLineSegmentAndNavGraph(pSVar2,param_1,param_2,param_3,param_4);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CollideLineSegmentAndNavGraph");
+  bVar1 = CollideLineSegmentAndNavGraph(spaceHandle,startPos,endPos,layer,results);
   return bVar1;
 }
 
@@ -460,15 +460,15 @@ bfx::CollideLineSegmentAndNavGraph
 // 142A209E0  CheckCircleFit  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:53)
 
 bool __cdecl
-bfx::CheckCircleFit(Vector3 *param_1,float param_2,uint param_3,PathSpec *param_4,
-                   CircleFitResults *param_5)
+bfx::CheckCircleFit(Vector3 *centerPos,float radius,uint layer,PathSpec *pathSpec,
+                   CircleFitResults *pResultsOut)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("CheckCircleFit");
-  bVar1 = CheckCircleFit(pSVar2,param_1,param_2,param_3,param_4,param_5);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CheckCircleFit");
+  bVar1 = CheckCircleFit(spaceHandle,centerPos,radius,layer,pathSpec,pResultsOut);
   return bVar1;
 }
 
@@ -476,15 +476,15 @@ bfx::CheckCircleFit(Vector3 *param_1,float param_2,uint param_3,PathSpec *param_
 // 142A20950  CheckBoxFit  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:54)
 
 bool __cdecl
-bfx::CheckBoxFit(Vector3 *param_1,Quaternion *param_2,BoxExtents *param_3,uint param_4,
-                PathSpec *param_5,BoxFitResults *param_6)
+bfx::CheckBoxFit(Vector3 *pos,Quaternion *rot,BoxExtents *extents,uint layer,PathSpec *pathSpec,
+                BoxFitResults *pResultsOut)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("CheckBoxFit");
-  bVar1 = CheckBoxFit(pSVar2,param_1,param_2,param_3,param_4,param_5,param_6);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CheckBoxFit");
+  bVar1 = CheckBoxFit(spaceHandle,pos,rot,extents,layer,pathSpec,pResultsOut);
   return bVar1;
 }
 
@@ -493,15 +493,15 @@ bfx::CheckBoxFit(Vector3 *param_1,Quaternion *param_2,BoxExtents *param_3,uint p
 
 bool __cdecl
 bfx::CheckTriangleFit
-          (Triangle *param_1,float param_2,uint param_3,PathSpec *param_4,
-          TriangleFitResults *param_5)
+          (Triangle *triangle,float height,uint layer,PathSpec *pathSpec,
+          TriangleFitResults *pResultsOut)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("CheckTriangleFit");
-  bVar1 = CheckTriangleFit(pSVar2,param_1,param_2,param_3,param_4,param_5);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CheckTriangleFit");
+  bVar1 = CheckTriangleFit(spaceHandle,triangle,height,layer,pathSpec,pResultsOut);
   return bVar1;
 }
 
@@ -509,28 +509,29 @@ bfx::CheckTriangleFit
 // 142A20AE0  CheckVolumeFit  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:56)
 
 bool __cdecl
-bfx::CheckVolumeFit(QueryVolume *param_1,uint param_2,PathSpec *param_3,VolumeFitResults *param_4)
+bfx::CheckVolumeFit(QueryVolume *queryVolume,uint layer,PathSpec *pathSpec,
+                   VolumeFitResults *pResultsOut)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("CheckVolumeFit");
-  bVar1 = CheckVolumeFit(pSVar2,param_1,param_2,param_3,param_4);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CheckVolumeFit");
+  bVar1 = CheckVolumeFit(spaceHandle,queryVolume,layer,pathSpec,pResultsOut);
   return bVar1;
 }
 
 
 // 142A21540  GetShapeDataForLayer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:57)
 
-bool __cdecl bfx::GetShapeDataForLayer(uint param_1,ShapeDat *param_2)
+bool __cdecl bfx::GetShapeDataForLayer(uint layer,ShapeDat *shapeDat)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("GetShapeDataForLayer");
-  bVar1 = GetShapeDataForLayer(pSVar2,param_1,param_2);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("GetShapeDataForLayer");
+  bVar1 = GetShapeDataForLayer(spaceHandle,layer,shapeDat);
   return bVar1;
 }
 
@@ -569,15 +570,15 @@ bfx::GetClosestLink(LinkHandle *__return_storage_ptr__,Vector3 *param_1,uint par
 
 int __cdecl
 bfx::GetClosestLinks
-          (Vector3 *param_1,uint param_2,PathSpec *param_3,float param_4,int param_5,
-          LinkHandle *param_6)
+          (Vector3 *pos,uint layer,PathSpec *pathSpec,float radius,int maxNumLinks,
+          LinkHandle *linksOutArray)
 
 {
   int iVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("GetClosestLinks");
-  iVar1 = GetClosestLinks(pSVar2,param_1,param_2,param_3,param_4,param_5,param_6);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("GetClosestLinks");
+  iVar1 = GetClosestLinks(spaceHandle,pos,layer,pathSpec,radius,maxNumLinks,linksOutArray);
   return iVar1;
 }
 
@@ -585,14 +586,14 @@ bfx::GetClosestLinks
 // 142A21580  IsStraightLineReachable  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:61)
 
 bool __cdecl
-bfx::IsStraightLineReachable(Vector3 *param_1,Vector3 *param_2,uint param_3,PathSpec *param_4)
+bfx::IsStraightLineReachable(Vector3 *startPos,Vector3 *endPos,uint layer,PathSpec *pathSpec)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("IsStraightLineReachable");
-  bVar1 = IsStraightLineReachable(pSVar2,param_1,param_2,param_3,param_4);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("IsStraightLineReachable");
+  bVar1 = IsStraightLineReachable(spaceHandle,startPos,endPos,layer,pathSpec);
   return bVar1;
 }
 
@@ -601,45 +602,44 @@ bfx::IsStraightLineReachable(Vector3 *param_1,Vector3 *param_2,uint param_3,Path
 
 int __cdecl
 bfx::GetClosestAreas
-          (Vector3 *param_1,uint param_2,PathSpec *param_3,float param_4,int param_5,
-          AreaHandle *param_6)
+          (Vector3 *pos,uint layer,PathSpec *pathSpec,float radius,int maxNumAreas,
+          AreaHandle *areasOutArray)
 
 {
   int iVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
-  pSVar2 = GetDefaultSpaceHandleWithWarningCheck("GetClosestAreas");
-  iVar1 = GetClosestAreas(pSVar2,param_1,param_2,param_3,param_4,param_5,param_6);
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("GetClosestAreas");
+  iVar1 = GetClosestAreas(spaceHandle,pos,layer,pathSpec,radius,maxNumAreas,areasOutArray);
   return iVar1;
 }
 
 
 // 142A20CA0  CreateLinkDeprecated  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:63)
 
-Link * __cdecl bfx::CreateLinkDeprecated(Vector3 *param_1,Vector3 *param_2,LinkDat *param_3)
+Link * __cdecl bfx::CreateLinkDeprecated(Vector3 *start,Vector3 *end,LinkDat *linkDat)
 
 {
-  SpaceHandle *pSVar1;
-  Link *pLVar2;
+  SpaceHandle *spaceHandle;
+  Link *pLVar1;
   
-  pSVar1 = GetDefaultSpaceHandleWithWarningCheck("CreateLinkDeprecated");
-  pLVar2 = CreateLinkDeprecated(pSVar1,param_1,param_2,param_3);
-  return pLVar2;
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CreateLinkDeprecated");
+  pLVar1 = CreateLinkDeprecated(spaceHandle,start,end,linkDat);
+  return pLVar1;
 }
 
 
 // 142A20DE0  CreateLinkStripDeprecated  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerspace.cpp:64)
 
-Link * __cdecl
-bfx::CreateLinkStripDeprecated(LineSegment *param_1,LineSegment *param_2,LinkDat *param_3)
+Link * __cdecl bfx::CreateLinkStripDeprecated(LineSegment *start,LineSegment *end,LinkDat *linkDat)
 
 {
-  SpaceHandle *pSVar1;
-  Link *pLVar2;
+  SpaceHandle *spaceHandle;
+  Link *pLVar1;
   
-  pSVar1 = GetDefaultSpaceHandleWithWarningCheck("CreateLinkStripDeprecated");
-  pLVar2 = CreateLinkStripDeprecated(pSVar1,param_1,param_2,param_3);
-  return pLVar2;
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CreateLinkStripDeprecated");
+  pLVar1 = CreateLinkStripDeprecated(spaceHandle,start,end,linkDat);
+  return pLVar1;
 }
 
 
@@ -647,14 +647,14 @@ bfx::CreateLinkStripDeprecated(LineSegment *param_1,LineSegment *param_2,LinkDat
 
 Obstacle * __cdecl
 bfx::CreateObstacleDeprecated
-          (Vector3 *param_1,Quaternion *param_2,BoxExtents *param_3,ObstacleDat *param_4)
+          (Vector3 *pos,Quaternion *rot,BoxExtents *boxExtents,ObstacleDat *obstacleDat)
 
 {
-  SpaceHandle *pSVar1;
-  Obstacle *pOVar2;
+  SpaceHandle *spaceHandle;
+  Obstacle *pOVar1;
   
-  pSVar1 = GetDefaultSpaceHandleWithWarningCheck("CreateObstacleDeprecated");
-  pOVar2 = CreateObstacleDeprecated(pSVar1,param_1,param_2,param_3,param_4);
-  return pOVar2;
+  spaceHandle = GetDefaultSpaceHandleWithWarningCheck("CreateObstacleDeprecated");
+  pOVar1 = CreateObstacleDeprecated(spaceHandle,pos,rot,boxExtents,obstacleDat);
+  return pOVar1;
 }
 

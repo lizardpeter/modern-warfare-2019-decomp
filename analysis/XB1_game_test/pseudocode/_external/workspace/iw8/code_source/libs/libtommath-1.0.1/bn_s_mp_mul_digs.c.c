@@ -2,7 +2,7 @@
 
 // 1437B9D70  s_mp_mul_digs  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_s_mp_mul_digs.c:23)
 
-int __cdecl s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int param_4)
+int __cdecl s_mp_mul_digs(mp_int *a,mp_int *b,mp_int *c,int digs)
 
 {
   uint uVar1;
@@ -19,32 +19,32 @@ int __cdecl s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int pa
   longlong lVar12;
   mp_int local_48;
   
-  if (param_4 < 0x200) {
-    iVar3 = param_1->used;
-    if (param_2->used <= param_1->used) {
-      iVar3 = param_2->used;
+  if (digs < 0x200) {
+    iVar3 = a->used;
+    if (b->used <= a->used) {
+      iVar3 = b->used;
     }
     if (iVar3 < 0x100) {
-      iVar3 = fast_s_mp_mul_digs(param_1,param_2,param_3,param_4);
+      iVar3 = fast_s_mp_mul_digs(a,b,c,digs);
       return iVar3;
     }
   }
-  iVar3 = mp_init_size(&local_48,param_4);
+  iVar3 = mp_init_size(&local_48,digs);
   if (iVar3 == 0) {
     iVar6 = 0;
-    iVar3 = param_1->used;
+    iVar3 = a->used;
     if (0 < (longlong)iVar3) {
       lVar12 = 0;
-      iVar7 = param_4;
+      iVar7 = digs;
       do {
         uVar9 = 0;
         uVar8 = 0;
-        puVar11 = param_2->dp;
-        iVar2 = param_2->used;
-        if (iVar7 <= param_2->used) {
+        puVar11 = b->dp;
+        iVar2 = b->used;
+        if (iVar7 <= b->used) {
           iVar2 = iVar7;
         }
-        uVar1 = param_1->dp[lVar12];
+        uVar1 = a->dp[lVar12];
         iVar10 = 0;
         puVar4 = local_48.dp + iVar6;
         if (0 < iVar2) {
@@ -59,7 +59,7 @@ int __cdecl s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int pa
             puVar4 = puVar4 + 1;
           } while (iVar10 < iVar2);
         }
-        if (iVar10 + iVar6 < param_4) {
+        if (iVar10 + iVar6 < digs) {
           *puVar4 = uVar8;
         }
         iVar6 = iVar6 + 1;
@@ -67,9 +67,9 @@ int __cdecl s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int pa
         lVar12 = lVar12 + 1;
       } while (lVar12 < iVar3);
     }
-    local_48.used = param_4;
+    local_48.used = digs;
     mp_clamp(&local_48);
-    mp_exch(&local_48,param_3);
+    mp_exch(&local_48,c);
     mp_clear(&local_48);
     iVar3 = 0;
   }

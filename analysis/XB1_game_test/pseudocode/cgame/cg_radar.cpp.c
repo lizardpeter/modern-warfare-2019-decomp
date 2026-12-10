@@ -29,7 +29,7 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_Radar_IsJammed(LocalClientNum_t param_1)
+int __cdecl CG_Radar_IsJammed(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -38,7 +38,7 @@ int __cdecl CG_Radar_IsJammed(LocalClientNum_t param_1)
   int iVar4;
   cg_t *pcVar5;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   bVar3 = Com_GameMode_SupportsFeature(VIEW_SMOOTH_SCRAMBLER);
   pdVar1 = DVARFLT_scramblerJamDistMin;
   if (((bVar3) &&
@@ -112,12 +112,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Radar_ClearJamming(LocalClientNum_t param_1)
+void __cdecl CG_Radar_ClearJamming(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_radar.cpp",0x28,
@@ -165,7 +165,7 @@ void __cdecl CG_Radar_ClearJamming(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t param_1)
+void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -174,27 +174,28 @@ void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t param_1)
   int iVar4;
   cg_t *pcVar5;
   dvar_t *pdVar6;
-  char *pcVar7;
-  undefined1 auVar8 [16];
+  char *dvarName;
+  undefined1 auVar7 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  float fVar9;
-  undefined1 auVar10 [16];
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_radar.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  iVar4 = CG_Radar_IsJammed(param_1);
+  iVar4 = CG_Radar_IsJammed(localClientNum);
   if ((iVar4 == 0) ||
-     (bVar3 = CG_View_ClientHasAntiJammer(param_1), pdVar6 = DVARFLT_scramblerJamDistMin, bVar3)) {
+     (bVar3 = CG_View_ClientHasAntiJammer(localClientNum), pdVar6 = DVARFLT_scramblerJamDistMin,
+     bVar3)) {
     pcVar5->radarJamLevel = 0.0;
     return;
   }
@@ -205,7 +206,7 @@ void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_scramblerJamDistMin);
   pdVar2 = DVARFLT_scramblerJamDistMax;
-  fVar9 = (pdVar6->current).value;
+  fVar8 = (pdVar6->current).value;
   if (DVARFLT_scramblerJamDistMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -213,17 +214,17 @@ void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARFLT_scramblerJamDistMax);
   pdVar6 = DVARBOOL_scramblerJamSinCurve;
-  fVar1 = (pdVar2->current).value - fVar9;
-  auVar12 = ZEXT1264(ZEXT812(0));
+  fVar1 = (pdVar2->current).value - fVar8;
+  auVar11 = ZEXT1264(ZEXT812(0));
   if (fVar1 == 0.0) {
     pcVar5->radarJamLevel = 0.0;
     return;
   }
-  if (fVar9 <= pcVar5->radarJammedDist) {
-    auVar14 = ZEXT464((uint)(1.0 - (pcVar5->radarJammedDist - fVar9) / fVar1));
+  if (fVar8 <= pcVar5->radarJammedDist) {
+    auVar13 = ZEXT464((uint)(1.0 - (pcVar5->radarJammedDist - fVar8) / fVar1));
   }
   else {
-    auVar14 = ZEXT464(0x3f800000);
+    auVar13 = ZEXT464(0x3f800000);
   }
   if (DVARBOOL_scramblerJamSinCurve == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -232,12 +233,12 @@ void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scramblerJamSinCurve);
   if ((pdVar6->current).enabled != false) {
-    auVar14._0_4_ = sinf(auVar14._0_4_ * 1.5707964);
-    auVar14._4_60_ = extraout_var;
-    auVar14 = ZEXT1664(auVar14._0_16_);
+    auVar13._0_4_ = sinf(auVar13._0_4_ * 1.5707964);
+    auVar13._4_60_ = extraout_var;
+    auVar13 = ZEXT1664(auVar13._0_16_);
   }
   pdVar6 = DCONST_DVARINT_bg_counterUAVStrengthLevelFullyJammed;
-  auVar11 = ZEXT1264(ZEXT812(0));
+  auVar10 = ZEXT1264(ZEXT812(0));
   if (DCONST_DVARINT_bg_counterUAVStrengthLevelFullyJammed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -252,40 +253,40 @@ void __cdecl CG_Radar_CalculateJammingLevel(LocalClientNum_t param_1)
       iVar4 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_bg_counterUAVStrengthLevelShowFriendlyOnly,
                          "bg_counterUAVStrengthLevelShowFriendlyOnly");
-      auVar8 = auVar12._0_16_;
+      auVar7 = auVar11._0_16_;
       if (iVar4 < (pcVar5->predictedPlayerState).radarStrength) goto LAB_141d3c1f5;
-      pcVar7 = "bg_counterUAVRadarJamLevelShowFriendlyOnly";
+      dvarName = "bg_counterUAVRadarJamLevelShowFriendlyOnly";
       pdVar6 = DCONST_DVARFLT_bg_counterUAVRadarJamLevelShowFriendlyOnly;
     }
     else {
-      pcVar7 = "bg_counterUAVRadarJamLevelShowMapOnly";
+      dvarName = "bg_counterUAVRadarJamLevelShowMapOnly";
       pdVar6 = DCONST_DVARFLT_bg_counterUAVRadarJamLevelShowMapOnly;
     }
   }
   else {
-    pcVar7 = "bg_counterUAVRadarJamLevelFullyJammed";
+    dvarName = "bg_counterUAVRadarJamLevelFullyJammed";
     pdVar6 = DCONST_DVARFLT_bg_counterUAVRadarJamLevelFullyJammed;
   }
-  auVar11._0_4_ = Dvar_GetFloat_Internal_DebugName(pdVar6,pcVar7);
-  auVar8 = auVar12._0_16_;
-  auVar11._4_60_ = extraout_var_00;
-  auVar11 = ZEXT1664(auVar11._0_16_);
+  auVar10._0_4_ = Dvar_GetFloat_Internal_DebugName(pdVar6,dvarName);
+  auVar7 = auVar11._0_16_;
+  auVar10._4_60_ = extraout_var_00;
+  auVar10 = ZEXT1664(auVar10._0_16_);
 LAB_141d3c1f5:
-  auVar13 = auVar14._0_16_;
-  auVar10 = auVar11._0_16_;
+  auVar12 = auVar13._0_16_;
+  auVar9 = auVar10._0_16_;
   if (pcVar5->rsdJamming != false) {
-    auVar12._0_4_ =
+    auVar11._0_4_ =
          Dvar_GetFloat_Internal_DebugName
                    (DCONST_DVARFLT_bg_counterUAVRadarJamLevelFullyJammed,
                     "bg_counterUAVRadarJamLevelFullyJammed");
-    auVar13 = auVar14._0_16_;
-    auVar10 = auVar11._0_16_;
-    auVar12._4_60_ = extraout_var_01;
-    auVar8 = auVar12._0_16_;
+    auVar12 = auVar13._0_16_;
+    auVar9 = auVar10._0_16_;
+    auVar11._4_60_ = extraout_var_01;
+    auVar7 = auVar11._0_16_;
   }
-  auVar10 = vmaxss_avx(auVar10,auVar13);
-  auVar8 = vmaxss_avx(auVar10,auVar8);
-  pcVar5->radarJamLevel = auVar8._0_4_;
+  auVar9 = vmaxss_avx(auVar9,auVar12);
+  auVar7 = vmaxss_avx(auVar9,auVar7);
+  pcVar5->radarJamLevel = auVar7._0_4_;
   return;
 }
 
@@ -317,13 +318,13 @@ LAB_141d3c1f5:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_Radar_GetJammingLevel(LocalClientNum_t param_1)
+float __cdecl CG_Radar_GetJammingLevel(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_radar.cpp",0x7b,
@@ -333,7 +334,7 @@ float __cdecl CG_Radar_GetJammingLevel(LocalClientNum_t param_1)
   if (bVar1) {
     return pcVar2->currentRadarJamLevel;
   }
-  CG_Radar_CalculateJammingLevel(param_1);
+  CG_Radar_CalculateJammingLevel(localClientNum);
   return pcVar2->radarJamLevel;
 }
 
@@ -366,7 +367,7 @@ float __cdecl CG_Radar_GetJammingLevel(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Radar_UpdateJammingLevel(LocalClientNum_t param_1)
+void __cdecl CG_Radar_UpdateJammingLevel(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -375,7 +376,7 @@ void __cdecl CG_Radar_UpdateJammingLevel(LocalClientNum_t param_1)
   int iVar4;
   cg_t *pcVar5;
   float fVar6;
-  float fVar7;
+  float val;
   
   bVar3 = Com_GameMode_SupportsFeature(VIEW_SMOOTH_SCRAMBLER);
   if (!bVar3) {
@@ -385,13 +386,13 @@ void __cdecl CG_Radar_UpdateJammingLevel(LocalClientNum_t param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VIEW_SMOOTH_SCRAMBLER ))"
                        ,"%s");
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_radar.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  iVar4 = CG_Radar_IsJammed(param_1);
+  iVar4 = CG_Radar_IsJammed(localClientNum);
   pdVar2 = DVARFLT_scramblerJamDistMax;
   if ((iVar4 != 0) && (pcVar5->radarJammedDist == -1.0)) {
     if (DVARFLT_scramblerJamDistMax == (dvar_t *)0x0) {
@@ -402,19 +403,19 @@ void __cdecl CG_Radar_UpdateJammingLevel(LocalClientNum_t param_1)
     Dvar_CheckFrontendServerThread(DVARFLT_scramblerJamDistMax);
     pcVar5->radarJammedDist = (float)(pdVar2->current).integer;
   }
-  CG_Radar_CalculateJammingLevel(param_1);
+  CG_Radar_CalculateJammingLevel(localClientNum);
   fVar6 = pcVar5->radarJamLevel;
   fVar1 = fVar6 - pcVar5->currentRadarJamLevel;
-  fVar7 = pcVar5->currentRadarJamLevel;
+  val = pcVar5->currentRadarJamLevel;
   if (fVar1 * fVar1 < 0.01) {
     pcVar5->currentRadarJamLevel = fVar6;
-    fVar7 = fVar6;
+    val = fVar6;
   }
-  if (fVar6 != fVar7) {
-    fVar7 = fVar1 * 0.06666667 + fVar7;
-    pcVar5->currentRadarJamLevel = fVar7;
+  if (fVar6 != val) {
+    val = fVar1 * 0.06666667 + val;
+    pcVar5->currentRadarJamLevel = val;
   }
-  fVar6 = I_fclamp(fVar7,0.0,1.0);
+  fVar6 = I_fclamp(val,0.0,1.0);
   pcVar5->currentRadarJamLevel = fVar6;
   return;
 }

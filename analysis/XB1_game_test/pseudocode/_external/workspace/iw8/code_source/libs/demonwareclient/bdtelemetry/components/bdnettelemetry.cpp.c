@@ -34,7 +34,7 @@ bdNetTelemetry * __thiscall bdNetTelemetry::bdNetTelemetry(bdNetTelemetry *this)
 
 // 143A6C290  setNetStart  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdnettelemetry.cpp:21)
 
-void __thiscall bdNetTelemetry::setNetStart(bdNetTelemetry *this,bdNetStartParams *param_1)
+void __thiscall bdNetTelemetry::setNetStart(bdNetTelemetry *this,bdNetStartParams *params)
 
 {
   bdSockAddr *pbVar1;
@@ -65,17 +65,17 @@ void __thiscall bdNetTelemetry::setNetStart(bdNetTelemetry *this,bdNetStartParam
   this->m_localAddrCount = 0;
   this->m_msToResult = 0;
   this->m_getHostInfoCount = 0;
-  if ((param_1->m_localAddresses).m_size != 0) {
+  if ((params->m_localAddresses).m_size != 0) {
     do {
       uVar20 = (uint)uVar21;
       if (9 < uVar20) {
         return;
       }
-      bdHandleAssert(uVar20 < (param_1->m_localAddresses).m_size,"rangeCheck(i)",
+      bdHandleAssert(uVar20 < (params->m_localAddresses).m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdSockAddr>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      pbVar4 = (param_1->m_localAddresses).m_data;
+      pbVar4 = (params->m_localAddresses).m_data;
       pbVar1 = pbVar4 + uVar21;
       lVar5 = (pbVar1->inUn).m_sockaddrStorage.__ss_align;
       uVar6 = *(undefined8 *)((longlong)&pbVar1->inUn + 0x10);
@@ -118,7 +118,7 @@ void __thiscall bdNetTelemetry::setNetStart(bdNetTelemetry *this,bdNetStartParam
       puVar2[3] = uVar19;
       this->m_localAddrCount = this->m_localAddrCount + 1;
       uVar21 = (ulonglong)(uVar20 + 1);
-    } while (uVar20 + 1 < (param_1->m_localAddresses).m_size);
+    } while (uVar20 + 1 < (params->m_localAddresses).m_size);
   }
   return;
 }
@@ -126,13 +126,13 @@ void __thiscall bdNetTelemetry::setNetStart(bdNetTelemetry *this,bdNetStartParam
 
 // 143A6C3C0  setStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdnettelemetry.cpp:35)
 
-void __thiscall bdNetTelemetry::setStatus(bdNetTelemetry *this,schar param_1)
+void __thiscall bdNetTelemetry::setStatus(bdNetTelemetry *this,schar state)
 
 {
   float fVar1;
   
-  if (((byte)(param_1 + 4U) < 5) || (param_1 == '\x02')) {
-    this->m_result = param_1;
+  if (((byte)(state + 4U) < 5) || (state == '\x02')) {
+    this->m_result = state;
     fVar1 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
     this->m_msToResult = (uint)(longlong)(fVar1 * 1000.0);
   }
@@ -145,7 +145,7 @@ void __thiscall bdNetTelemetry::setStatus(bdNetTelemetry *this,schar param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __thiscall bdNetTelemetry::startGetHostByName(bdNetTelemetry *this,char *param_1)
+uint __thiscall bdNetTelemetry::startGetHostByName(bdNetTelemetry *this,char *hostname)
 
 {
   long64 lVar1;
@@ -198,12 +198,12 @@ uint __thiscall bdNetTelemetry::startGetHostByName(bdNetTelemetry *this,char *pa
     *(undefined8 *)((longlong)&this->m_getHostInfo[uVar5].addr.inUn + 0x68) = uVar2;
     *(undefined8 *)((longlong)&this->m_getHostInfo[uVar5].addr.inUn + 0x70) = uVar3;
     *(undefined8 *)((longlong)&this->m_getHostInfo[uVar5].addr.inUn + 0x78) = uVar4;
-    pvVar7 = memchr(param_1,0,0x1f);
+    pvVar7 = memchr(hostname,0,0x1f);
     lVar8 = 0x1f;
     if (pvVar7 != (void *)0x0) {
-      lVar8 = (longlong)pvVar7 - (longlong)param_1;
+      lVar8 = (longlong)pvVar7 - (longlong)hostname;
     }
-    bdStrlcpy(this->m_getHostInfo[uVar5].hostname,param_1,lVar8 + 1);
+    bdStrlcpy(this->m_getHostInfo[uVar5].hostname,hostname,lVar8 + 1);
   }
   else {
     uVar5 = 0xffffffff;
@@ -214,8 +214,7 @@ uint __thiscall bdNetTelemetry::startGetHostByName(bdNetTelemetry *this,char *pa
 
 // 143A6C1F0  finishGetHostByName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bdnettelemetry.cpp:69)
 
-void __thiscall
-bdNetTelemetry::finishGetHostByName(bdNetTelemetry *this,uint param_1,bdSockAddr *param_2)
+void __thiscall bdNetTelemetry::finishGetHostByName(bdNetTelemetry *this,uint id,bdSockAddr *addr)
 
 {
   bdSockAddr *pbVar1;
@@ -226,38 +225,38 @@ bdNetTelemetry::finishGetHostByName(bdNetTelemetry *this,uint param_1,bdSockAddr
   undefined8 uVar6;
   float fVar7;
   
-  if (param_1 < 8) {
-    fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_getHostInfo[param_1].m_age);
-    this->m_getHostInfo[param_1].msToResolution = (uint)(longlong)(fVar7 * 1000.0);
-    lVar3 = (param_2->inUn).m_sockaddrStorage.__ss_align;
-    uVar4 = *(undefined8 *)((longlong)&param_2->inUn + 0x10);
-    uVar5 = *(undefined8 *)((longlong)&param_2->inUn + 0x18);
-    pbVar1 = &this->m_getHostInfo[param_1].addr;
-    *(undefined8 *)&pbVar1->inUn = *(undefined8 *)&param_2->inUn;
+  if (id < 8) {
+    fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_getHostInfo[id].m_age);
+    this->m_getHostInfo[id].msToResolution = (uint)(longlong)(fVar7 * 1000.0);
+    lVar3 = (addr->inUn).m_sockaddrStorage.__ss_align;
+    uVar4 = *(undefined8 *)((longlong)&addr->inUn + 0x10);
+    uVar5 = *(undefined8 *)((longlong)&addr->inUn + 0x18);
+    pbVar1 = &this->m_getHostInfo[id].addr;
+    *(undefined8 *)&pbVar1->inUn = *(undefined8 *)&addr->inUn;
     (pbVar1->inUn).m_sockaddrStorage.__ss_align = lVar3;
     *(undefined8 *)((longlong)&pbVar1->inUn + 0x10) = uVar4;
     *(undefined8 *)((longlong)&pbVar1->inUn + 0x18) = uVar5;
-    uVar4 = *(undefined8 *)((longlong)&param_2->inUn + 0x28);
-    uVar5 = *(undefined8 *)((longlong)&param_2->inUn + 0x30);
-    uVar6 = *(undefined8 *)((longlong)&param_2->inUn + 0x38);
-    puVar2 = (undefined8 *)((longlong)&this->m_getHostInfo[param_1].addr.inUn + 0x20);
-    *puVar2 = *(undefined8 *)((longlong)&param_2->inUn + 0x20);
+    uVar4 = *(undefined8 *)((longlong)&addr->inUn + 0x28);
+    uVar5 = *(undefined8 *)((longlong)&addr->inUn + 0x30);
+    uVar6 = *(undefined8 *)((longlong)&addr->inUn + 0x38);
+    puVar2 = (undefined8 *)((longlong)&this->m_getHostInfo[id].addr.inUn + 0x20);
+    *puVar2 = *(undefined8 *)((longlong)&addr->inUn + 0x20);
     puVar2[1] = uVar4;
     puVar2[2] = uVar5;
     puVar2[3] = uVar6;
-    uVar4 = *(undefined8 *)((longlong)&param_2->inUn + 0x48);
-    uVar5 = *(undefined8 *)((longlong)&param_2->inUn + 0x50);
-    uVar6 = *(undefined8 *)((longlong)&param_2->inUn + 0x58);
-    puVar2 = (undefined8 *)((longlong)&this->m_getHostInfo[param_1].addr.inUn + 0x40);
-    *puVar2 = *(undefined8 *)((longlong)&param_2->inUn + 0x40);
+    uVar4 = *(undefined8 *)((longlong)&addr->inUn + 0x48);
+    uVar5 = *(undefined8 *)((longlong)&addr->inUn + 0x50);
+    uVar6 = *(undefined8 *)((longlong)&addr->inUn + 0x58);
+    puVar2 = (undefined8 *)((longlong)&this->m_getHostInfo[id].addr.inUn + 0x40);
+    *puVar2 = *(undefined8 *)((longlong)&addr->inUn + 0x40);
     puVar2[1] = uVar4;
     puVar2[2] = uVar5;
     puVar2[3] = uVar6;
-    uVar4 = *(undefined8 *)((longlong)&param_2->inUn + 0x68);
-    uVar5 = *(undefined8 *)((longlong)&param_2->inUn + 0x70);
-    uVar6 = *(undefined8 *)((longlong)&param_2->inUn + 0x78);
-    puVar2 = (undefined8 *)((longlong)&this->m_getHostInfo[param_1].addr.inUn + 0x60);
-    *puVar2 = *(undefined8 *)((longlong)&param_2->inUn + 0x60);
+    uVar4 = *(undefined8 *)((longlong)&addr->inUn + 0x68);
+    uVar5 = *(undefined8 *)((longlong)&addr->inUn + 0x70);
+    uVar6 = *(undefined8 *)((longlong)&addr->inUn + 0x78);
+    puVar2 = (undefined8 *)((longlong)&this->m_getHostInfo[id].addr.inUn + 0x60);
+    *puVar2 = *(undefined8 *)((longlong)&addr->inUn + 0x60);
     puVar2[1] = uVar4;
     puVar2[2] = uVar5;
     puVar2[3] = uVar6;

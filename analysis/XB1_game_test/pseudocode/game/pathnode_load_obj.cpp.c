@@ -17,15 +17,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 1412281E0  Path_IsParentAssignedToNegotiationNode  (game/pathnode_load_obj.cpp:104)
 // global pathData 14c8f17c8 HighGlobal bool (1)
 
-bool __cdecl Path_IsParentAssignedToNegotiationNode(pathnode_t *param_1)
+bool __cdecl Path_IsParentAssignedToNegotiationNode(pathnode_t *node)
 
 {
   if (pathData.parentIndexResolved) {
-    if ((param_1->constant).parent.index < 0x800) goto LAB_1412281fd;
+    if ((node->constant).parent.index < 0x800) goto LAB_1412281fd;
   }
-  else if ((param_1->constant).parent.name != 0) {
+  else if ((node->constant).parent.name != 0) {
 LAB_1412281fd:
-    return (1 << ((byte)(param_1->constant).type & 0x1f) & 0x78030000U) != 0;
+    return (1 << ((byte)(node->constant).type & 0x1f) & 0x78030000U) != 0;
   }
   return false;
 }
@@ -33,12 +33,12 @@ LAB_1412281fd:
 
 // 141228180  Path_IsNegotiationLink  (game/pathnode_load_obj.cpp:118)
 
-int __cdecl Path_IsNegotiationLink(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Path_IsNegotiationLink(pathnode_t *pNodeFrom,pathnode_t *pNodeTo)
 
 {
-  if ((((1 << ((byte)(param_1->constant).type & 0x1f) & 0x68010000U) != 0) &&
-      ((1 << ((byte)(param_2->constant).type & 0x1f) & 0x70020000U) != 0)) &&
-     ((param_1->constant).target == (param_2->constant).targetname)) {
+  if ((((1 << ((byte)(pNodeFrom->constant).type & 0x1f) & 0x68010000U) != 0) &&
+      ((1 << ((byte)(pNodeTo->constant).type & 0x1f) & 0x70020000U) != 0)) &&
+     ((pNodeFrom->constant).target == (pNodeTo->constant).targetname)) {
     return 1;
   }
   return 0;
@@ -100,7 +100,7 @@ int __cdecl Path_NoPeekVisSizeStride(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GetNodeAttackPoint(pathnode_t *param_1,vec3_t *param_2,bool param_3)
+void __cdecl GetNodeAttackPoint(pathnode_t *node,vec3_t *outAttackPos,bool usePlayerViewHeight)
 
 {
   float fVar1;
@@ -115,51 +115,51 @@ void __cdecl GetNodeAttackPoint(pathnode_t *param_1,vec3_t *param_2,bool param_3
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  pathnode_t::GetPos(param_1,&local_50);
-  if (param_1 == (pathnode_t *)0x0) {
+  pathnode_t::GetPos(node,&local_50);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode_load_obj.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (((param_1->constant).spawnflags & 0x8000) != 0) {
-    uVar2 = (param_1->constant).type;
+  if (((node->constant).spawnflags & 0x8000) != 0) {
+    uVar2 = (node->constant).type;
     uVar3 = 1 << ((byte)uVar2 & 0x1f);
     if (((uVar3 & 0x82641efc) != 0) && (nodeAttackOffset[uVar2] != 0.0)) {
       if ((uVar3 & 0x62700000) != 0) {
-        pathnode_t::GetAngles(param_1,&local_30);
+        pathnode_t::GetAngles(node,&local_30);
         AngleVectors(&local_30,(vec3_t *)0x0,(vec3_t *)0x0,&local_40);
-        fVar1 = nodeAttackOffset[(param_1->constant).type];
-        param_2->v[0] = fVar1 * local_40.v[0] + local_50.v[0];
-        param_2->v[1] = fVar1 * local_40.v[1] + local_50.v[1];
-        param_2->v[2] = fVar1 * local_40.v[2] + local_50.v[2];
+        fVar1 = nodeAttackOffset[(node->constant).type];
+        outAttackPos->v[0] = fVar1 * local_40.v[0] + local_50.v[0];
+        outAttackPos->v[1] = fVar1 * local_40.v[1] + local_50.v[1];
+        outAttackPos->v[2] = fVar1 * local_40.v[2] + local_50.v[2];
         return;
       }
-      FastSinCos((nodeAttackOffset[uVar2] + (param_1->constant).field9_0x2c.yaw_orient.fLocalAngle)
-                 * 0.017453292,&local_54,&local_58);
-      param_2->v[0] = local_58 * 44.0 + local_50.v[0];
-      param_2->v[1] = local_54 * 44.0 + local_50.v[1];
-      if (param_3) {
-        param_2->v[2] = local_50.v[2] + 60.0;
+      FastSinCos((nodeAttackOffset[uVar2] + (node->constant).field9_0x2c.yaw_orient.fLocalAngle) *
+                 0.017453292,&local_54,&local_58);
+      outAttackPos->v[0] = local_58 * 44.0 + local_50.v[0];
+      outAttackPos->v[1] = local_54 * 44.0 + local_50.v[1];
+      if (usePlayerViewHeight) {
+        outAttackPos->v[2] = local_50.v[2] + 60.0;
         return;
       }
-      param_2->v[2] = local_50.v[2] + 58.0;
+      outAttackPos->v[2] = local_50.v[2] + 58.0;
       return;
     }
   }
-  uVar2 = (param_1->constant).type;
+  uVar2 = (node->constant).type;
   if ((uVar2 == 0x19) || (uVar2 == 0x14)) {
-    param_2->v[0] = local_50.v[0];
-    param_2->v[2] = local_50.v[2];
-    param_2->v[1] = local_50.v[1];
+    outAttackPos->v[0] = local_50.v[0];
+    outAttackPos->v[2] = local_50.v[2];
+    outAttackPos->v[1] = local_50.v[1];
   }
   else {
-    param_2->v[0] = local_50.v[0];
-    param_2->v[1] = local_50.v[1];
-    if (param_3) {
-      param_2->v[2] = local_50.v[2] + 60.0;
+    outAttackPos->v[0] = local_50.v[0];
+    outAttackPos->v[1] = local_50.v[1];
+    if (usePlayerViewHeight) {
+      outAttackPos->v[2] = local_50.v[2] + 60.0;
     }
     else {
-      param_2->v[2] = local_50.v[2] + 58.0;
+      outAttackPos->v[2] = local_50.v[2] + 58.0;
     }
   }
   return;

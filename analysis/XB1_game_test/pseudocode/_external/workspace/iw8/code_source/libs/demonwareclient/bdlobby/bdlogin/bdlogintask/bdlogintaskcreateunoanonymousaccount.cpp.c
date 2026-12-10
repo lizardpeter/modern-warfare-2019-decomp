@@ -6,14 +6,15 @@
 
 bdLoginTaskCreateUnoAnonymousAccount * __thiscall
 bdLoginTaskCreateUnoAnonymousAccount::bdLoginTaskCreateUnoAnonymousAccount
-          (bdLoginTaskCreateUnoAnonymousAccount *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskCreateUnoAnonymousAccount *this,bdLoginConfig *loginConfig,
+          bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)loginConfig;
   this->_padding_ = (longlong)&_vftable_;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginResult;
   this->m_httpInterface = (bdHTTP *)0x0;
   this->m_httpStatus = BD_UNINITIALIZED;
   this->m_httpUnoRequest = (char *)0x0;
@@ -65,9 +66,9 @@ void __thiscall
 bdLoginTaskCreateUnoAnonymousAccount::processUnoReply(bdLoginTaskCreateUnoAnonymousAccount *this)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  int iVar3;
+  char *buf;
+  bool bVar1;
+  int iVar2;
   CreateUnoAnonymousAccountStatusCode local_res8 [2];
   bdJSONDeserializer local_30;
   
@@ -75,11 +76,11 @@ bdLoginTaskCreateUnoAnonymousAccount::processUnoReply(bdLoginTaskCreateUnoAnonym
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
                ,"bdLoginTaskCreateUnoAnonymousAccount::processUnoReply",0x22,
                "Processing bdLogin Anonymous Uno Account Creation task reply");
-  iVar3 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-  if (iVar3 == 0xc9) {
+  iVar2 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
+  if (iVar2 == 0xc9) {
     bdJSONDeserializer::bdJSONDeserializer(&local_30);
-    bVar2 = bdJSONDeserializer::parse(&local_30,this->m_httpUnoResponse);
-    if ((bVar2) && (bVar2 = bdJSONDeserializer::isObject(&local_30), bVar2)) {
+    bVar1 = bdJSONDeserializer::parse(&local_30,this->m_httpUnoResponse);
+    if ((bVar1) && (bVar1 = bdJSONDeserializer::isObject(&local_30), bVar1)) {
       processUnoJSON(this,&local_30);
     }
     else {
@@ -106,13 +107,13 @@ bdLoginTaskCreateUnoAnonymousAccount::processUnoReply(bdLoginTaskCreateUnoAnonym
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
                ,"bdLoginTaskCreateUnoAnonymousAccount::processUnoReply",0x37,
                "Uno task failed with HTTP code [%u]");
-  pcVar1 = this->m_unoStatusMessage;
-  bdSnprintf(pcVar1,0x400,"Uno create anonymous account task failed with HTTP code [%u]");
+  buf = this->m_unoStatusMessage;
+  bdSnprintf(buf,0x400,"Uno create anonymous account task failed with HTTP code [%u]");
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
-               ,"bdLoginTaskCreateUnoAnonymousAccount::processUnoReply",0x3d,pcVar1);
+               ,"bdLoginTaskCreateUnoAnonymousAccount::processUnoReply",0x3d,buf);
   local_res8[0] = FAILED;
-  updateUnoStatus(this,pcVar1,local_res8);
+  updateUnoStatus(this,buf,local_res8);
   return;
 }
 
@@ -143,7 +144,7 @@ bdLoginTaskCreateUnoAnonymousAccount::buildUnoRequest(bdLoginTaskCreateUnoAnonym
   size_t _Size;
   int iVar13;
   undefined1 auStackY_2278 [32];
-  char *pcVar14;
+  char *format;
   bdJSONSerializer local_2228;
   char local_2108 [80];
   char local_20b8 [512];
@@ -196,13 +197,13 @@ bdLoginTaskCreateUnoAnonymousAccount::buildUnoRequest(bdLoginTaskCreateUnoAnonym
       bdStrlcpy(this->m_unoStatusMessage,
                 "Failed to detect valid first party username for anon Uno account creation.",0x400);
       bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
-      pcVar14 = "Task finished after %2.1f seconds";
+      format = "Task finished after %2.1f seconds";
       uVar5 = 0xd3;
       pcVar6 = "bdLoginTaskCreateUnoAnonymousAccount::updateUnoStatus";
 LAB_14371381e:
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
-                   ,pcVar6,uVar5,pcVar14);
+                   ,pcVar6,uVar5,format);
       goto LAB_143713894;
     }
     pcVar6 = bdLoginResult::getFirstPartyAccountType((bdLoginResult *)this->_padding_);
@@ -403,7 +404,7 @@ LAB_143713397:
       this->m_unoStatusCode = CREATING_UNO_ANONYMOUS_ACCOUNT;
       bdStrlcpy(this->m_unoStatusMessage,"Creating anon Uno account",0x400);
       bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
-      pcVar14 = 
+      format = 
       "Started call to bdLoginTaskCreateUnoAnonymousAccount::createAccount. TransactionID: (%I64u)";
       uVar5 = 0x8b;
       pcVar6 = "bdLoginTaskCreateUnoAnonymousAccount::buildUnoRequest";
@@ -424,15 +425,15 @@ LAB_143713894:
 
 void __thiscall
 bdLoginTaskCreateUnoAnonymousAccount::processUnoJSON
-          (bdLoginTaskCreateUnoAnonymousAccount *this,bdJSONDeserializer *param_1)
+          (bdLoginTaskCreateUnoAnonymousAccount *this,bdJSONDeserializer *responseJSON)
 
 {
   bool bVar1;
   bool bVar2;
-  char *pcVar3;
+  char *src;
   bdJSONDeserializer local_30;
   
-  bVar1 = bdJSONDeserializer::hasKey(param_1,"tokens");
+  bVar1 = bdJSONDeserializer::hasKey(responseJSON,"tokens");
   if (!bVar1) {
     bdHandleAssert(true,"(messageInfo != BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
@@ -452,7 +453,7 @@ bdLoginTaskCreateUnoAnonymousAccount::processUnoJSON
     return;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_30);
-  bVar1 = bdJSONDeserializer::getObject(param_1,"tokens",&local_30);
+  bVar1 = bdJSONDeserializer::getObject(responseJSON,"tokens",&local_30);
   bVar2 = bdJSONDeserializer::hasKey(&local_30,"IDToken");
   if (!bVar2) {
     bdHandleAssert(true,"(messageInfo != BD_NULL)",
@@ -484,7 +485,7 @@ bdLoginTaskCreateUnoAnonymousAccount::processUnoJSON
                    ,"bdLoginTaskCreateUnoAnonymousAccount::updateUnoStatus",0xcb,
                    "Must provide valid message to update uno task status!");
     this->m_unoStatusCode = COMPLETED;
-    pcVar3 = "Saved UNO IDToken";
+    src = "Saved UNO IDToken";
   }
   else {
 LAB_143713c87:
@@ -493,9 +494,9 @@ LAB_143713c87:
                    ,"bdLoginTaskCreateUnoAnonymousAccount::updateUnoStatus",0xcb,
                    "Must provide valid message to update uno task status!");
     this->m_unoStatusCode = FAILED;
-    pcVar3 = "Unable to save UNO IDToken";
+    src = "Unable to save UNO IDToken";
   }
-  bdStrlcpy(this->m_unoStatusMessage,pcVar3,0x400);
+  bdStrlcpy(this->m_unoStatusMessage,src,0x400);
   bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
@@ -578,17 +579,17 @@ bdLoginTaskCreateUnoAnonymousAccount::reset(bdLoginTaskCreateUnoAnonymousAccount
 
 void __thiscall
 bdLoginTaskCreateUnoAnonymousAccount::updateUnoStatus
-          (bdLoginTaskCreateUnoAnonymousAccount *this,char *param_1,
-          CreateUnoAnonymousAccountStatusCode *param_2)
+          (bdLoginTaskCreateUnoAnonymousAccount *this,char *messageInfo,
+          CreateUnoAnonymousAccountStatusCode *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
                  ,"bdLoginTaskCreateUnoAnonymousAccount::updateUnoStatus",0xcb,
                  "Must provide valid message to update uno task status!");
-  this->m_unoStatusCode = *param_2;
-  bdStrlcpy(this->m_unoStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 2) {
+  this->m_unoStatusCode = *code;
+  bdStrlcpy(this->m_unoStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
@@ -638,7 +639,7 @@ bdLoginTaskCreateUnoAnonymousAccount::releaseTaskBuff(bdLoginTaskCreateUnoAnonym
 
 bool __thiscall
 bdLoginTaskCreateUnoAnonymousAccount::createTaskBuff
-          (bdLoginTaskCreateUnoAnonymousAccount *this,uint param_1)
+          (bdLoginTaskCreateUnoAnonymousAccount *this,uint size)
 
 {
   char *pcVar1;
@@ -647,8 +648,8 @@ bdLoginTaskCreateUnoAnonymousAccount::createTaskBuff
     bdMemory::deallocate(this->m_httpUnoRequest);
     this->m_httpUnoRequest = (char *)0x0;
   }
-  this->m_httpUnoRequestLength = param_1 + 1;
-  pcVar1 = bdMemory::allocate((ulonglong)(param_1 + 1));
+  this->m_httpUnoRequestLength = size + 1;
+  pcVar1 = bdMemory::allocate((ulonglong)(size + 1));
   this->m_httpUnoRequest = pcVar1;
   return pcVar1 != (char *)0x0;
 }
@@ -666,8 +667,8 @@ bdLoginTaskCreateUnoAnonymousAccount::pump(bdLoginTaskCreateUnoAnonymousAccount 
   bdStatus bVar4;
   char *pcVar5;
   CreateUnoAnonymousAccountStatusCode local_res8 [2];
-  uint uVar6;
-  char *pcVar7;
+  uint line;
+  char *format;
   bdJSONDeserializer local_30;
   
   CVar1 = this->m_unoStatusCode;
@@ -692,8 +693,8 @@ bdLoginTaskCreateUnoAnonymousAccount::pump(bdLoginTaskCreateUnoAnonymousAccount 
                    ,"bdLoginTaskCreateUnoAnonymousAccount::pump",0x10e,
                    "Setting state to RECEIVED_REPLY");
       pcVar5 = "Got successful reply from request to Uno";
-      pcVar7 = "Got successful reply from request to Uno";
-      uVar6 = 0x10f;
+      format = "Got successful reply from request to Uno";
+      line = 0x10f;
     }
     else {
       if (bVar4 != BD_FAILED) {
@@ -704,12 +705,12 @@ bdLoginTaskCreateUnoAnonymousAccount::pump(bdLoginTaskCreateUnoAnonymousAccount 
                    ,"bdLoginTaskCreateUnoAnonymousAccount::pump",0x109,
                    "Setting state to RECEIVED_REPLY");
       pcVar5 = "Something went wrong with Uno request";
-      pcVar7 = "Something went wrong with Uno request";
-      uVar6 = 0x10a;
+      format = "Something went wrong with Uno request";
+      line = 0x10a;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskcreateunoanonymousaccount.cpp"
-                 ,"bdLoginTaskCreateUnoAnonymousAccount::pump",uVar6,pcVar7);
+                 ,"bdLoginTaskCreateUnoAnonymousAccount::pump",line,format);
     local_res8[0] = RECEIVED_REPLY;
     updateUnoStatus(this,pcVar5,local_res8);
     return;

@@ -39,15 +39,15 @@ bdUserPresenceV3 * __thiscall bdUserPresenceV3::bdUserPresenceV3(bdUserPresenceV
 // 143663AB0  bdUserPresenceV3  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresencev3.cpp:24)
 
 bdUserPresenceV3 * __thiscall
-bdUserPresenceV3::bdUserPresenceV3(bdUserPresenceV3 *this,bdUserAccountID *param_1,char *param_2)
+bdUserPresenceV3::bdUserPresenceV3(bdUserPresenceV3 *this,bdUserAccountID *user,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_constructor_iterator_
             (&this->m_presences,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   (this->m_presences).m_size = 0;
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
   return this;
 }
 
@@ -67,15 +67,15 @@ bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::~bdStructFixedSizeArray<bdUserPr
 // 143663EF0  bdUserPresenceV3  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresencev3.cpp:31)
 
 bdUserPresenceV3 * __thiscall
-bdUserPresenceV3::bdUserPresenceV3(bdUserPresenceV3 *this,bdUserDetails *param_1,char *param_2)
+bdUserPresenceV3::bdUserPresenceV3(bdUserPresenceV3 *this,bdUserDetails *userDetails,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_constructor_iterator_
             (&this->m_presences,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   (this->m_presences).m_size = 0;
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
   return this;
 }
 
@@ -84,17 +84,17 @@ bdUserPresenceV3::bdUserPresenceV3(bdUserPresenceV3 *this,bdUserDetails *param_1
 
 bdUserPresenceV3 * __thiscall
 bdUserPresenceV3::bdUserPresenceV3
-          (bdUserPresenceV3 *this,bdUserAccountID *param_1,char *param_2,
-          bdUserPresenceInfoV3 *param_3)
+          (bdUserPresenceV3 *this,bdUserAccountID *user,char *context,bdUserPresenceInfoV3 *presence
+          )
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_constructor_iterator_
             (&this->m_presences,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   (this->m_presences).m_size = 0;
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
-  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack(&this->m_presences,param_3);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
+  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack(&this->m_presences,presence);
   return this;
 }
 
@@ -103,17 +103,17 @@ bdUserPresenceV3::bdUserPresenceV3
 
 bdUserPresenceV3 * __thiscall
 bdUserPresenceV3::bdUserPresenceV3
-          (bdUserPresenceV3 *this,bdUserDetails *param_1,char *param_2,bdUserPresenceInfoV3 *param_3
-          )
+          (bdUserPresenceV3 *this,bdUserDetails *userDetails,char *context,
+          bdUserPresenceInfoV3 *presence)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_constructor_iterator_
             (&this->m_presences,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   (this->m_presences).m_size = 0;
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
-  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack(&this->m_presences,param_3);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
+  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack(&this->m_presences,presence);
   return this;
 }
 
@@ -122,8 +122,8 @@ bdUserPresenceV3::bdUserPresenceV3
 
 bdUserPresenceV3 * __thiscall
 bdUserPresenceV3::bdUserPresenceV3
-          (bdUserPresenceV3 *this,bdUserAccountID *param_1,char *param_2,
-          bdUserPresenceInfoV3 *param_3,uint param_4)
+          (bdUserPresenceV3 *this,bdUserAccountID *user,char *context,
+          bdUserPresenceInfoV3 *presences,uint numPresences)
 
 {
   uint uVar1;
@@ -132,19 +132,19 @@ bdUserPresenceV3::bdUserPresenceV3
   uint uVar4;
   bdUserPresenceInfoV3 *pbVar5;
   
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_constructor_iterator_
             (&this->m_presences,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   uVar4 = 0;
   (this->m_presences).m_size = 0;
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
-  bdHandleAssert(param_4 < 4,"numPresences <= BD_CROSS_PLATFORM_PRESENCE_MAX_ONLINE_TITLES",
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
+  bdHandleAssert(numPresences < 4,"numPresences <= BD_CROSS_PLATFORM_PRESENCE_MAX_ONLINE_TITLES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bduserpresencev3.cpp"
                  ,"bdUserPresenceV3::bdUserPresenceV3",0x38,
                  "bdUserPresenceV3::bdUserPresenceV3 too many presences provided");
-  if (param_4 != 0) {
-    puVar3 = &(param_3->m_titleID).m_value;
+  if (numPresences != 0) {
+    puVar3 = &(presences->m_titleID).m_value;
     do {
       if (2 < (this->m_presences).m_size) {
         return this;
@@ -191,7 +191,7 @@ bdUserPresenceV3::bdUserPresenceV3
       }
       uVar4 = uVar4 + 1;
       puVar3 = puVar3 + 0xa8;
-    } while (uVar4 < param_4);
+    } while (uVar4 < numPresences);
   }
   return this;
 }
@@ -201,7 +201,7 @@ bdUserPresenceV3::bdUserPresenceV3
 
 bdStructFixedSizeArray<bdUserPresenceInfoV3,3> * __thiscall
 bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack
-          (bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *this,bdUserPresenceInfoV3 *param_1)
+          (bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *this,bdUserPresenceInfoV3 *value)
 
 {
   uint uVar1;
@@ -216,32 +216,32 @@ bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack
   if (uVar1 < 3) {
     this->m_size = uVar1 + 1;
     pbVar3 = this->m_elements + uVar1;
-    pbVar3->m_online = param_1->m_online;
-    if (&pbVar3->m_platform != &param_1->m_platform) {
-      (pbVar3->m_platform).m_hasValue = (param_1->m_platform).m_hasValue;
-      uVar2 = *(undefined8 *)((param_1->m_platform).m_value.m_buffer + 8);
+    pbVar3->m_online = value->m_online;
+    if (&pbVar3->m_platform != &value->m_platform) {
+      (pbVar3->m_platform).m_hasValue = (value->m_platform).m_hasValue;
+      uVar2 = *(undefined8 *)((value->m_platform).m_value.m_buffer + 8);
       *(undefined8 *)(pbVar3->m_platform).m_value.m_buffer =
-           *(undefined8 *)(param_1->m_platform).m_value.m_buffer;
+           *(undefined8 *)(value->m_platform).m_value.m_buffer;
       *(undefined8 *)((pbVar3->m_platform).m_value.m_buffer + 8) = uVar2;
-      (pbVar3->m_platform).m_value.m_buffer[0x10] = (param_1->m_platform).m_value.m_buffer[0x10];
+      (pbVar3->m_platform).m_value.m_buffer[0x10] = (value->m_platform).m_value.m_buffer[0x10];
     }
     bdStructOptionalObject<bdLocalizationToken>::operator=
-              (&pbVar3->m_titleToken,&param_1->m_titleToken);
+              (&pbVar3->m_titleToken,&value->m_titleToken);
     bdStructOptionalObject<bdLocalizationToken>::operator=
-              (&pbVar3->m_presenceToken,&param_1->m_presenceToken);
-    if (&pbVar3->m_titleID != &param_1->m_titleID) {
-      (pbVar3->m_titleID).m_hasValue = (param_1->m_titleID).m_hasValue;
-      (pbVar3->m_titleID).m_value = (param_1->m_titleID).m_value;
+              (&pbVar3->m_presenceToken,&value->m_presenceToken);
+    if (&pbVar3->m_titleID != &value->m_titleID) {
+      (pbVar3->m_titleID).m_hasValue = (value->m_titleID).m_hasValue;
+      (pbVar3->m_titleID).m_value = (value->m_titleID).m_value;
     }
-    if (&pbVar3->m_data != &param_1->m_data) {
-      (pbVar3->m_data).m_hasValue = (param_1->m_data).m_hasValue;
+    if (&pbVar3->m_data != &value->m_data) {
+      (pbVar3->m_data).m_hasValue = (value->m_data).m_hasValue;
       bdCrossPlatformUserMetadata::operator=
                 ((bdCrossPlatformUserMetadata *)&(pbVar3->m_data).m_value,
-                 (bdCrossPlatformUserMetadata *)&(param_1->m_data).m_value);
+                 (bdCrossPlatformUserMetadata *)&(value->m_data).m_value);
     }
-    if (&pbVar3->m_updateTime != &param_1->m_updateTime) {
-      (pbVar3->m_updateTime).m_hasValue = (param_1->m_updateTime).m_hasValue;
-      (pbVar3->m_updateTime).m_value = (param_1->m_updateTime).m_value;
+    if (&pbVar3->m_updateTime != &value->m_updateTime) {
+      (pbVar3->m_updateTime).m_hasValue = (value->m_updateTime).m_hasValue;
+      (pbVar3->m_updateTime).m_value = (value->m_updateTime).m_value;
     }
     return this;
   }
@@ -253,8 +253,8 @@ bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack
 
 bdUserPresenceV3 * __thiscall
 bdUserPresenceV3::bdUserPresenceV3
-          (bdUserPresenceV3 *this,bdUserDetails *param_1,char *param_2,bdUserPresenceInfoV3 *param_3
-          ,uint param_4)
+          (bdUserPresenceV3 *this,bdUserDetails *userDetails,char *context,
+          bdUserPresenceInfoV3 *presences,uint numPresences)
 
 {
   uint uVar1;
@@ -263,19 +263,19 @@ bdUserPresenceV3::bdUserPresenceV3
   uint uVar4;
   bdUserPresenceInfoV3 *pbVar5;
   
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_2);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_constructor_iterator_
             (&this->m_presences,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   uVar4 = 0;
   (this->m_presences).m_size = 0;
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
-  bdHandleAssert(param_4 < 4,"numPresences <= BD_CROSS_PLATFORM_PRESENCE_MAX_ONLINE_TITLES",
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
+  bdHandleAssert(numPresences < 4,"numPresences <= BD_CROSS_PLATFORM_PRESENCE_MAX_ONLINE_TITLES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bduserpresencev3.cpp"
                  ,"bdUserPresenceV3::bdUserPresenceV3",0x4c,
                  "bdUserPresenceV3::bdUserPresenceV3 too many presences provided");
-  if (param_4 != 0) {
-    puVar3 = &(param_3->m_titleID).m_value;
+  if (numPresences != 0) {
+    puVar3 = &(presences->m_titleID).m_value;
     do {
       if (2 < (this->m_presences).m_size) {
         return this;
@@ -322,7 +322,7 @@ bdUserPresenceV3::bdUserPresenceV3
       }
       uVar4 = uVar4 + 1;
       puVar3 = puVar3 + 0xa8;
-    } while (uVar4 < param_4);
+    } while (uVar4 < numPresences);
   }
   return this;
 }
@@ -347,10 +347,10 @@ void __thiscall bdUserPresenceV3::~bdUserPresenceV3(bdUserPresenceV3 *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUserPresenceV3::setUser(bdUserPresenceV3 *this,bdUserAccountID *param_1)
+void __thiscall bdUserPresenceV3::setUser(bdUserPresenceV3 *this,bdUserAccountID *user)
 
 {
-  bdUserDetails *pbVar1;
+  bdUserDetails *other;
   undefined1 auStack_d8 [32];
   undefined8 local_b8;
   undefined1 local_a8 [128];
@@ -358,8 +358,8 @@ void __thiscall bdUserPresenceV3::setUser(bdUserPresenceV3 *this,bdUserAccountID
   
   local_b8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  pbVar1 = bdUserDetails::bdUserDetails((bdUserDetails *)local_a8,param_1);
-  bdUserDetails::operator=(&this->m_userDetails,pbVar1);
+  other = bdUserDetails::bdUserDetails((bdUserDetails *)local_a8,user);
+  bdUserDetails::operator=(&this->m_userDetails,other);
   bdUserDetails::~bdUserDetails((bdUserDetails *)&stack0xffffffffffffffd8);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd8);
   return;
@@ -368,12 +368,12 @@ void __thiscall bdUserPresenceV3::setUser(bdUserPresenceV3 *this,bdUserAccountID
 
 // 143664840  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresencev3.cpp:100)
 
-void __thiscall bdUserPresenceV3::setContext(bdUserPresenceV3 *this,char *param_1)
+void __thiscall bdUserPresenceV3::setContext(bdUserPresenceV3 *this,char *context)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((char *)this,param_1,0x11);
+  uVar1 = bdStrlcpy((char *)this,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -390,11 +390,11 @@ void __thiscall bdUserPresenceV3::setContext(bdUserPresenceV3 *this,char *param_
 
 // 143664850  setPresence  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresencev3.cpp:105)
 
-void __thiscall bdUserPresenceV3::setPresence(bdUserPresenceV3 *this,bdUserPresenceInfoV3 *param_1)
+void __thiscall bdUserPresenceV3::setPresence(bdUserPresenceV3 *this,bdUserPresenceInfoV3 *presence)
 
 {
   (this->m_presences).m_size = 0;
-  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack(&this->m_presences,param_1);
+  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::pushBack(&this->m_presences,presence);
   return;
 }
 
@@ -404,7 +404,8 @@ void __thiscall bdUserPresenceV3::setPresence(bdUserPresenceV3 *this,bdUserPrese
 /* WARNING: Type propagation algorithm not settling */
 
 void __thiscall
-bdUserPresenceV3::setPresences(bdUserPresenceV3 *this,bdUserPresenceInfoV3 *param_1,uint param_2)
+bdUserPresenceV3::setPresences
+          (bdUserPresenceV3 *this,bdUserPresenceInfoV3 *presences,uint numPresences)
 
 {
   uint uVar1;
@@ -413,14 +414,14 @@ bdUserPresenceV3::setPresences(bdUserPresenceV3 *this,bdUserPresenceInfoV3 *para
   uint uVar4;
   bdUserPresenceInfoV3 *pbVar5;
   
-  bdHandleAssert(param_2 < 4,"numPresences <= BD_CROSS_PLATFORM_PRESENCE_MAX_ONLINE_TITLES",
+  bdHandleAssert(numPresences < 4,"numPresences <= BD_CROSS_PLATFORM_PRESENCE_MAX_ONLINE_TITLES",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bduserpresencev3.cpp"
                  ,"bdUserPresenceV3::setPresences",0x71,
                  "bdUserPresenceV3::setPresences too many presences provided");
   uVar4 = 0;
   (this->m_presences).m_size = 0;
-  if (param_2 != 0) {
-    puVar3 = &(param_1->m_titleID).m_value;
+  if (numPresences != 0) {
+    puVar3 = &(presences->m_titleID).m_value;
     do {
       if (2 < (this->m_presences).m_size) {
         return;
@@ -467,7 +468,7 @@ bdUserPresenceV3::setPresences(bdUserPresenceV3 *this,bdUserPresenceInfoV3 *para
       }
       uVar4 = uVar4 + 1;
       puVar3 = puVar3 + 0xa8;
-    } while (uVar4 < param_2);
+    } while (uVar4 < numPresences);
   }
   return;
 }
@@ -475,10 +476,10 @@ bdUserPresenceV3::setPresences(bdUserPresenceV3 *this,bdUserPresenceInfoV3 *para
 
 // 143664B50  setUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresencev3.cpp:129)
 
-void __thiscall bdUserPresenceV3::setUserDetails(bdUserPresenceV3 *this,bdUserDetails *param_1)
+void __thiscall bdUserPresenceV3::setUserDetails(bdUserPresenceV3 *this,bdUserDetails *userDetails)
 
 {
-  bdUserDetails::operator=(&this->m_userDetails,param_1);
+  bdUserDetails::operator=(&this->m_userDetails,userDetails);
   return;
 }
 
@@ -489,13 +490,13 @@ bdUserAccountID * __thiscall
 bdUserPresenceV3::getUser(bdUserPresenceV3 *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType(&this->m_userDetails);
+  accountType = bdUserDetails::getAccountType(&this->m_userDetails);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID(&this->m_userDetails);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -520,18 +521,18 @@ uint __thiscall bdUserPresenceV3::getNumPresences(bdUserPresenceV3 *this)
 
 // 143664530  getPresence  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresencev3.cpp:149)
 
-bdUserPresenceInfoV3 * __thiscall bdUserPresenceV3::getPresence(bdUserPresenceV3 *this,uint param_1)
+bdUserPresenceInfoV3 * __thiscall bdUserPresenceV3::getPresence(bdUserPresenceV3 *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_presences).m_size,"index < m_presences.getSize()",
+  bdHandleAssert(index < (this->m_presences).m_size,"index < m_presences.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bduserpresencev3.cpp"
                  ,"bdUserPresenceV3::getPresence",0x96,
                  "bdUserPresenceV3::getPresence index out of range");
-  bdHandleAssert(param_1 < (this->m_presences).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_presences).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdUserPresenceInfoV3,3>::operator []",0x54,
                  "i is out of range");
-  return (this->m_presences).m_elements + param_1;
+  return (this->m_presences).m_elements + index;
 }
 
 

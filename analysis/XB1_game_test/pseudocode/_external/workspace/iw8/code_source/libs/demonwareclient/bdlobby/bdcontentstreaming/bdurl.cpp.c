@@ -40,37 +40,35 @@ void __thiscall bdURL::~bdURL(bdURL *this)
 
 // 1436D9BC0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdurl.cpp:26)
 
-bool __thiscall bdURL::deserialize(bdURL *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdURL::deserialize(bdURL *this,bdReference<bdByteBuffer> buffer)
 
 {
-  char *pcVar1;
-  int *piVar2;
-  int iVar3;
-  undefined8 *puVar4;
-  bool bVar5;
-  ulonglong uVar6;
+  char *s;
+  int *piVar1;
+  int iVar2;
+  undefined8 *puVar3;
+  bool bVar4;
+  ulonglong uVar5;
   
-  pcVar1 = this->m_url;
-  bVar5 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,pcVar1,0x400);
-  if (bVar5) {
-    bVar5 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_serverType)
-    ;
-    if (bVar5) {
-      bVar5 = bdByteBuffer::readString
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_serverIndex,0x80);
-      if (bVar5) {
-        bVar5 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_fileID)
-        ;
-        if (bVar5) {
-          bdHandleAssert(pcVar1 != (char *)0x0,"s != BD_NULL",
+  s = this->m_url;
+  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,s,0x400);
+  if (bVar4) {
+    bVar4 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_serverType);
+    if (bVar4) {
+      bVar4 = bdByteBuffer::readString
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_serverIndex,0x80);
+      if (bVar4) {
+        bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_fileID);
+        if (bVar4) {
+          bdHandleAssert(s != (char *)0x0,"s != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                          ,"bdStrlen",0x110,"null ptr in bdStrlen");
-          uVar6 = 0xffffffffffffffff;
+          uVar5 = 0xffffffffffffffff;
           do {
-            uVar6 = uVar6 + 1;
-          } while (pcVar1[uVar6] != '\0');
-          if (uVar6 < 0x3ff) {
-            bVar5 = true;
+            uVar5 = uVar5 + 1;
+          } while (s[uVar5] != '\0');
+          if (uVar5 < 0x3ff) {
+            bVar4 = true;
             goto LAB_1436d9ce7;
           }
           bdLogMessage(BD_LOG_ERROR,"err/","bdContentStreaming/bdURL",
@@ -80,23 +78,23 @@ bool __thiscall bdURL::deserialize(bdURL *this,bdReference<bdByteBuffer> param_1
       }
     }
   }
-  bVar5 = false;
+  bVar4 = false;
 LAB_1436d9ce7:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
-    iVar3 = *piVar2;
-    *piVar2 = *piVar2 + -1;
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
+    iVar2 = *piVar1;
+    *piVar1 = *piVar1 + -1;
     UNLOCK();
-    if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
-      if (puVar4 != (undefined8 *)0x0) {
-        (**(code **)*puVar4)(puVar4,1);
+    if (iVar2 == 1) {
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
+      if (puVar3 != (undefined8 *)0x0) {
+        (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  return bVar5;
+  return bVar4;
 }
 
 

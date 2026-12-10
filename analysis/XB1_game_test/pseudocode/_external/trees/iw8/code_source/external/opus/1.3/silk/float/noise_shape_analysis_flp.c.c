@@ -2,7 +2,7 @@
 
 // 143524760  warped_true2monic_coefs  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/noise_shape_analysis_flp.c:62)
 
-void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,int param_4)
+void __cdecl warped_true2monic_coefs(float *coefs,float lambda,float limit,int order)
 
 {
   float *pfVar1;
@@ -37,11 +37,11 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
   undefined1 auVar29 [64];
   
   auVar23._4_60_ = in_register_00001244;
-  auVar23._0_4_ = param_2;
+  auVar23._0_4_ = lambda;
   iVar5 = 0;
-  lVar13 = (longlong)param_4;
+  lVar13 = (longlong)order;
   auVar16 = auVar23._0_16_;
-  uVar15 = param_4 - 1;
+  uVar15 = order - 1;
   lVar11 = (longlong)(int)uVar15;
   auVar23 = ZEXT1664(auVar16);
   auVar16 = vshufps_avx(auVar16,auVar16,0);
@@ -50,41 +50,41 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
     lVar12 = lVar11 + -2;
     lVar14 = (lVar11 - 4U >> 2) + 1;
     lVar11 = lVar11 + lVar14 * -4;
-    pfVar6 = param_1 + lVar12;
+    pfVar6 = coefs + lVar12;
     do {
-      fVar4 = pfVar6[1] - param_2 * pfVar6[2];
-      fVar17 = *pfVar6 - fVar4 * param_2;
+      fVar4 = pfVar6[1] - lambda * pfVar6[2];
+      fVar17 = *pfVar6 - fVar4 * lambda;
       *pfVar6 = fVar17;
       pfVar6[1] = fVar4;
-      fVar4 = pfVar6[-1] - fVar17 * param_2;
-      pfVar6[-2] = pfVar6[-2] - fVar4 * param_2;
+      fVar4 = pfVar6[-1] - fVar17 * lambda;
+      pfVar6[-2] = pfVar6[-2] - fVar4 * lambda;
       pfVar6[-1] = fVar4;
       lVar14 = lVar14 + -1;
       pfVar6 = pfVar6 + -4;
     } while (lVar14 != 0);
   }
   if (0 < lVar11) {
-    pfVar6 = param_1 + lVar11 + -1;
+    pfVar6 = coefs + lVar11 + -1;
     do {
       lVar11 = lVar11 + -1;
-      *pfVar6 = *pfVar6 - param_2 * pfVar6[1];
+      *pfVar6 = *pfVar6 - lambda * pfVar6[1];
       pfVar6 = pfVar6 + -1;
     } while (0 < lVar11);
   }
   auVar28 = ZEXT464(0x3f800000);
-  fVar4 = 1.0 - param_2 * param_2;
+  fVar4 = 1.0 - lambda * lambda;
   auVar22 = ZEXT464((uint)fVar4);
-  auVar16 = ZEXT416((uint)(fVar4 / (param_2 * *param_1 + 1.0)));
+  auVar16 = ZEXT416((uint)(fVar4 / (lambda * *coefs + 1.0)));
   auVar24 = vshufps_avx(auVar16,auVar16,0);
   iVar10 = 0;
   auVar16 = vshufps_avx(auVar24,auVar24,0);
-  if ((0 < param_4) && (0xf < (uint)param_4)) {
-    uVar7 = param_4 & 0x8000000f;
+  if ((0 < order) && (0xf < (uint)order)) {
+    uVar7 = order & 0x8000000f;
     if ((int)uVar7 < 0) {
       uVar7 = (uVar7 - 1 | 0xfffffff0) + 1;
     }
     lVar11 = 0;
-    pfVar6 = param_1 + 8;
+    pfVar6 = coefs + 8;
     do {
       fVar17 = auVar16._0_4_;
       fVar18 = auVar16._4_4_;
@@ -109,12 +109,12 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
       pfVar6[6] = fVar19 * pfVar6[6];
       pfVar6[7] = fVar20 * pfVar6[7];
       pfVar6 = pfVar6 + 0x10;
-    } while (lVar11 < (int)(param_4 - uVar7));
+    } while (lVar11 < (int)(order - uVar7));
   }
   lVar11 = (longlong)iVar10;
   if (lVar11 < lVar13) {
     if (3 < lVar13 - lVar11) {
-      pfVar6 = param_1 + lVar11 + 2;
+      pfVar6 = coefs + lVar11 + 2;
       lVar12 = ((lVar13 - lVar11) - 4U >> 2) + 1;
       lVar11 = lVar11 + lVar12 * 4;
       do {
@@ -127,7 +127,7 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
       } while (lVar12 != 0);
     }
     for (; lVar11 < lVar13; lVar11 = lVar11 + 1) {
-      param_1[lVar11] = auVar24._0_4_ * param_1[lVar11];
+      coefs[lVar11] = auVar24._0_4_ * coefs[lVar11];
     }
   }
   uVar26 = 0x7fffffff;
@@ -137,8 +137,8 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
     iVar10 = 0;
     lVar11 = 0;
     auVar25 = ZEXT1664(auVar29._0_16_);
-    if (3 < param_4) {
-      pfVar6 = param_1 + 2;
+    if (3 < order) {
+      pfVar6 = coefs + 2;
       do {
         pfVar1 = pfVar6 + -1;
         fVar17 = *pfVar6;
@@ -167,11 +167,11 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         lVar11 = lVar11 + 4;
         iVar10 = iVar10 + 4;
         auVar25 = ZEXT1664(auVar3);
-      } while (iVar10 < param_4 + -3);
+      } while (iVar10 < order + -3);
       auVar22 = ZEXT464((uint)fVar4);
     }
-    if (iVar10 < param_4) {
-      pfVar6 = param_1 + lVar11;
+    if (iVar10 < order) {
+      pfVar6 = coefs + lVar11;
       iVar8 = iVar5;
       do {
         fVar17 = *pfVar6;
@@ -184,19 +184,19 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         auVar16 = vmaxss_avx(ZEXT416((uint)fVar17 & uVar26),auVar25._0_16_);
         auVar25 = ZEXT1664(auVar16);
         iVar8 = iVar5;
-      } while (iVar10 < param_4);
+      } while (iVar10 < order);
     }
     fVar17 = auVar25._0_4_;
-    if (fVar17 <= param_3) {
+    if (fVar17 <= limit) {
       return;
     }
     lVar11 = 1;
-    if ((1 < param_4) && (0xf < uVar15)) {
+    if ((1 < order) && (0xf < uVar15)) {
       uVar9 = uVar15 & 0x8000000f;
       if ((int)uVar9 < 0) {
         uVar9 = (uVar9 - 1 | 0xfffffff0) + 1;
       }
-      pfVar6 = param_1;
+      pfVar6 = coefs;
       do {
         fVar18 = auVar27._0_4_;
         fVar19 = auVar27._4_4_;
@@ -220,7 +220,7 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         pfVar6[0xe] = fVar20 * pfVar6[0xf] + pfVar6[0xe];
         pfVar6[0xf] = fVar21 * pfVar6[0x10] + pfVar6[0xf];
         pfVar6 = pfVar6 + 0x10;
-      } while (lVar11 < (int)(param_4 - uVar9));
+      } while (lVar11 < (int)(order - uVar9));
     }
     if (lVar11 < lVar13) {
       fVar18 = auVar23._0_4_;
@@ -228,7 +228,7 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         lVar12 = lVar11 + 1;
         lVar14 = ((lVar13 - lVar11) - 4U >> 2) + 1;
         lVar11 = lVar11 + lVar14 * 4;
-        pfVar6 = param_1 + lVar12;
+        pfVar6 = coefs + lVar12;
         do {
           pfVar6[-2] = fVar18 * pfVar6[-1] + pfVar6[-2];
           pfVar6[-1] = *pfVar6 * fVar18 + pfVar6[-1];
@@ -239,9 +239,9 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         } while (lVar14 != 0);
       }
       if (lVar11 < lVar13) {
-        fVar19 = param_1[lVar11 + -1];
+        fVar19 = coefs[lVar11 + -1];
         lVar12 = lVar13 - lVar11;
-        pfVar6 = param_1 + lVar11 + -1;
+        pfVar6 = coefs + lVar11 + -1;
         do {
           pfVar1 = pfVar6 + 1;
           *pfVar6 = fVar18 * *pfVar1 + fVar19;
@@ -256,12 +256,12 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
     auVar16 = vshufps_avx(auVar16,auVar16,0);
     lVar11 = 0;
     auVar24 = vshufps_avx(auVar16,auVar16,0);
-    if ((0 < param_4) && (0xf < (uint)param_4)) {
-      uVar9 = param_4 & 0x8000000f;
+    if ((0 < order) && (0xf < (uint)order)) {
+      uVar9 = order & 0x8000000f;
       if ((int)uVar9 < 0) {
         uVar9 = (uVar9 - 1 | 0xfffffff0) + 1;
       }
-      pfVar6 = param_1 + 8;
+      pfVar6 = coefs + 8;
       do {
         fVar18 = auVar24._0_4_;
         fVar19 = auVar24._4_4_;
@@ -285,11 +285,11 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         pfVar6[6] = fVar20 * pfVar6[6];
         pfVar6[7] = fVar21 * pfVar6[7];
         pfVar6 = pfVar6 + 0x10;
-      } while (lVar11 < (int)(param_4 - uVar9));
+      } while (lVar11 < (int)(order - uVar9));
     }
     if (lVar11 < lVar13) {
       if (3 < lVar13 - lVar11) {
-        pfVar6 = param_1 + lVar11 + 2;
+        pfVar6 = coefs + lVar11 + 2;
         lVar12 = ((lVar13 - lVar11) - 4U >> 2) + 1;
         lVar11 = lVar11 + lVar12 * 4;
         do {
@@ -302,20 +302,20 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         } while (lVar12 != 0);
       }
       for (; lVar11 < lVar13; lVar11 = lVar11 + 1) {
-        param_1[lVar11] = auVar16._0_4_ * param_1[lVar11];
+        coefs[lVar11] = auVar16._0_4_ * coefs[lVar11];
       }
     }
     auVar16 = vcvtdq2ps_avx(ZEXT416(uVar7));
     auVar24 = vcvtdq2ps_avx(ZEXT416(iVar5 + 1));
-    silk_bwexpander_FLP(param_1,param_4,
-                        0.99 - ((auVar16._0_4_ * 0.1 + 0.8) * (fVar17 - param_3)) /
+    silk_bwexpander_FLP(coefs,order,
+                        0.99 - ((auVar16._0_4_ * 0.1 + 0.8) * (fVar17 - limit)) /
                                (auVar24._0_4_ * fVar17));
     lVar11 = lVar13 + -1;
     fVar17 = auVar23._0_4_;
     if (3 < lVar11) {
       lVar12 = (lVar13 - 5U >> 2) + 1;
       lVar11 = lVar11 + lVar12 * -4;
-      pfVar6 = param_1 + lVar13 + -3;
+      pfVar6 = coefs + lVar13 + -3;
       do {
         fVar18 = pfVar6[1] - fVar17 * pfVar6[2];
         fVar19 = *pfVar6 - fVar18 * fVar17;
@@ -329,24 +329,24 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
       } while (lVar12 != 0);
     }
     if (0 < lVar11) {
-      pfVar6 = param_1 + lVar11 + -1;
+      pfVar6 = coefs + lVar11 + -1;
       do {
         lVar11 = lVar11 + -1;
         *pfVar6 = *pfVar6 - fVar17 * pfVar6[1];
         pfVar6 = pfVar6 + -1;
       } while (0 < lVar11);
     }
-    auVar24._0_4_ = auVar22._0_4_ / (fVar17 * *param_1 + auVar28._0_4_);
+    auVar24._0_4_ = auVar22._0_4_ / (fVar17 * *coefs + auVar28._0_4_);
     auVar24._4_12_ = auVar22._4_12_;
     auVar24 = vshufps_avx(auVar24,auVar24,0);
     lVar11 = 0;
     auVar16 = vshufps_avx(auVar24,auVar24,0);
-    if ((0 < param_4) && (0xf < (uint)param_4)) {
-      uVar9 = param_4 & 0x8000000f;
+    if ((0 < order) && (0xf < (uint)order)) {
+      uVar9 = order & 0x8000000f;
       if ((int)uVar9 < 0) {
         uVar9 = (uVar9 - 1 | 0xfffffff0) + 1;
       }
-      pfVar6 = param_1 + 8;
+      pfVar6 = coefs + 8;
       do {
         fVar17 = auVar16._0_4_;
         fVar18 = auVar16._4_4_;
@@ -370,11 +370,11 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         pfVar6[6] = fVar19 * pfVar6[6];
         pfVar6[7] = fVar20 * pfVar6[7];
         pfVar6 = pfVar6 + 0x10;
-      } while (lVar11 < (int)(param_4 - uVar9));
+      } while (lVar11 < (int)(order - uVar9));
     }
     if (lVar11 < lVar13) {
       if (3 < lVar13 - lVar11) {
-        pfVar6 = param_1 + lVar11 + 2;
+        pfVar6 = coefs + lVar11 + 2;
         lVar12 = ((lVar13 - lVar11) - 4U >> 2) + 1;
         lVar11 = lVar11 + lVar12 * 4;
         do {
@@ -387,7 +387,7 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
         } while (lVar12 != 0);
       }
       for (; lVar11 < lVar13; lVar11 = lVar11 + 1) {
-        param_1[lVar11] = auVar24._0_4_ * param_1[lVar11];
+        coefs[lVar11] = auVar24._0_4_ * coefs[lVar11];
       }
     }
     uVar7 = uVar7 + 1;
@@ -403,8 +403,8 @@ void __cdecl warped_true2monic_coefs(float *param_1,float param_2,float param_3,
 
 void __cdecl
 silk_noise_shape_analysis_FLP
-          (silk_encoder_state_FLP *param_1,silk_encoder_control_FLP *param_2,float *param_3,
-          float *param_4)
+          (silk_encoder_state_FLP *psEnc,silk_encoder_control_FLP *psEncCtrl,float *pitch_res,
+          float *x)
 
 {
   float *pfVar1;
@@ -439,13 +439,13 @@ silk_noise_shape_analysis_FLP
   float fVar29;
   float fVar30;
   float fVar31;
-  float fVar32;
-  undefined1 auVar33 [64];
+  float limit;
+  undefined1 auVar32 [64];
+  float fVar33;
   float fVar34;
   float fVar35;
   float fVar36;
   float fVar37;
-  float fVar38;
   undefined1 auStackY_5f8 [32];
   int local_5c8;
   int local_5c4;
@@ -456,101 +456,101 @@ silk_noise_shape_analysis_FLP
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_5f8;
-  local_5c0 = param_4 + -(longlong)(param_1->sCmn).la_shape;
-  fVar34 = (float)(param_1->sCmn).SNR_dB_Q7 * 0.0078125;
+  local_5c0 = x + -(longlong)(psEnc->sCmn).la_shape;
+  fVar33 = (float)(psEnc->sCmn).SNR_dB_Q7 * 0.0078125;
   fVar24 = 1.5258789e-05;
-  fVar27 = (float)((param_1->sCmn).input_quality_bands_Q15[1] +
-                  (param_1->sCmn).input_quality_bands_Q15[0]) * 1.5258789e-05;
-  param_2->input_quality = fVar27;
-  dVar22 = exp((double)((fVar34 - 20.0) * -0.25));
-  fVar37 = 1.0;
+  fVar27 = (float)((psEnc->sCmn).input_quality_bands_Q15[1] +
+                  (psEnc->sCmn).input_quality_bands_Q15[0]) * 1.5258789e-05;
+  psEncCtrl->input_quality = fVar27;
+  dVar22 = exp((double)((fVar33 - 20.0) * -0.25));
+  fVar36 = 1.0;
   fVar26 = (float)(1.0 / (dVar22 + 1.0));
-  param_2->coding_quality = fVar26;
-  if ((param_1->sCmn).useCBR == 0) {
-    auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(param_1->sCmn).speech_activity_Q8));
+  psEncCtrl->coding_quality = fVar26;
+  if ((psEnc->sCmn).useCBR == 0) {
+    auVar2 = vcvtdq2ps_avx(ZEXT416((uint)(psEnc->sCmn).speech_activity_Q8));
     fVar30 = 1.0 - auVar2._0_4_ * 0.00390625;
-    fVar34 = fVar34 + (fVar27 * 0.5 + 0.5) * fVar26 * -2.0 * fVar30 * fVar30;
+    fVar33 = fVar33 + (fVar27 * 0.5 + 0.5) * fVar26 * -2.0 * fVar30 * fVar30;
   }
   uVar10 = 0x7fffffff;
   uVar20 = 0;
   fVar26 = 0.0;
-  if ((param_1->sCmn).indices.signalType == '\x02') {
-    fVar30 = param_1->LTPCorr * 2.0;
-    (param_1->sCmn).indices.quantOffsetType = '\0';
+  if ((psEnc->sCmn).indices.signalType == '\x02') {
+    fVar30 = psEnc->LTPCorr * 2.0;
+    (psEnc->sCmn).indices.quantOffsetType = '\0';
   }
   else {
-    iVar5 = (param_1->sCmn).fs_kHz * 2;
-    iVar21 = ((short)(param_1->sCmn).nb_subfr * 5) / 2;
-    fVar30 = (6.0 - (float)(param_1->sCmn).SNR_dB_Q7 * 0.003125) * (1.0 - fVar27);
+    iVar5 = (psEnc->sCmn).fs_kHz * 2;
+    iVar21 = ((short)(psEnc->sCmn).nb_subfr * 5) / 2;
+    fVar30 = (6.0 - (float)(psEnc->sCmn).SNR_dB_Q7 * 0.003125) * (1.0 - fVar27);
     fVar27 = 0.0;
     if (0 < iVar21) {
       dVar22 = 3.32192809488736;
       auVar2._8_8_ = 0;
       auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar33 = ZEXT1664(CONCAT124(SUB1612(auVar2 << 0x40,4),(float)iVar5));
+      auVar32 = ZEXT1664(CONCAT124(SUB1612(auVar2 << 0x40,4),(float)iVar5));
       uVar18 = uVar20;
       fVar31 = 0.0;
       do {
-        dVar23 = silk_energy_FLP(param_3,iVar5);
-        dVar23 = log10((double)((float)dVar23 + auVar33._0_4_));
+        dVar23 = silk_energy_FLP(pitch_res,iVar5);
+        dVar23 = log10((double)((float)dVar23 + auVar32._0_4_));
         if (0 < (int)uVar18) {
           fVar27 = fVar27 + (float)((uint)((float)(dVar23 * dVar22) - fVar31) & uVar10);
         }
-        param_3 = param_3 + iVar5;
+        pitch_res = pitch_res + iVar5;
         uVar16 = (int)uVar18 + 1;
         uVar18 = (ulonglong)uVar16;
         fVar31 = (float)(dVar23 * dVar22);
       } while ((int)uVar16 < iVar21);
     }
     if (fVar27 <= (float)(iVar21 + -1) * 0.6) {
-      (param_1->sCmn).indices.quantOffsetType = '\x01';
+      (psEnc->sCmn).indices.quantOffsetType = '\x01';
     }
     else {
-      (param_1->sCmn).indices.quantOffsetType = '\0';
+      (psEnc->sCmn).indices.quantOffsetType = '\0';
     }
   }
-  iVar5 = (param_1->sCmn).nb_subfr;
+  iVar5 = (psEnc->sCmn).nb_subfr;
   iVar21 = 1;
   local_5c4 = 0;
-  fVar31 = 0.94 / (param_2->predGain * param_2->predGain * 1.0000001e-06 + fVar37);
-  fVar27 = (float)(param_1->sCmn).warping_Q16 * fVar24 + param_2->coding_quality * 0.01;
+  fVar31 = 0.94 / (psEncCtrl->predGain * psEncCtrl->predGain * 1.0000001e-06 + fVar36);
+  fVar27 = (float)(psEnc->sCmn).warping_Q16 * fVar24 + psEncCtrl->coding_quality * 0.01;
   if (0 < iVar5) {
-    fVar32 = 3.999;
-    auVar33 = ZEXT464(0xbf800000);
-    fVar35 = 0.1;
-    fVar36 = 0.8;
-    fVar38 = 0.99;
+    limit = 3.999;
+    auVar32 = ZEXT464(0xbf800000);
+    fVar34 = 0.1;
+    fVar35 = 0.8;
+    fVar37 = 0.99;
     local_5c8 = 0;
-    pfVar9 = param_2->AR;
-    psVar8 = param_2;
+    pfVar9 = psEncCtrl->AR;
+    psVar8 = psEncCtrl;
     fVar26 = fVar27;
     fVar24 = fVar31;
     do {
-      iVar5 = (param_1->sCmn).fs_kHz;
+      iVar5 = (psEnc->sCmn).fs_kHz;
       iVar6 = iVar5 * 3;
-      iVar5 = ((param_1->sCmn).shapeWinLength + iVar5 * -3) / 2;
+      iVar5 = ((psEnc->sCmn).shapeWinLength + iVar5 * -3) / 2;
       silk_apply_sine_window_FLP(local_4b8,local_5c0,1,iVar5);
       memcpy(local_4b8 + iVar5,local_5c0 + iVar5,(longlong)iVar6 << 2);
       iVar6 = iVar5 + iVar6;
       silk_apply_sine_window_FLP(local_4b8 + iVar6,local_5c0 + iVar6,2,iVar5);
-      iVar5 = (param_1->sCmn).shapingLPCOrder;
-      iVar6 = (param_1->sCmn).shapeWinLength;
-      local_5c0 = local_5c0 + (param_1->sCmn).subfr_length;
-      if ((param_1->sCmn).warping_Q16 < 1) {
+      iVar5 = (psEnc->sCmn).shapingLPCOrder;
+      iVar6 = (psEnc->sCmn).shapeWinLength;
+      local_5c0 = local_5c0 + (psEnc->sCmn).subfr_length;
+      if ((psEnc->sCmn).warping_Q16 < 1) {
         silk_autocorrelation_FLP(local_598,local_4b8,iVar6,iVar5 + 1);
       }
       else {
         silk_warped_autocorrelation_FLP(local_598,local_4b8,fVar26,iVar6,iVar5);
       }
-      local_598[0] = local_598[0] + local_598[0] * 3e-05 + fVar37;
-      auVar28._0_4_ = silk_schur_FLP(local_528,local_598,(param_1->sCmn).shapingLPCOrder);
+      local_598[0] = local_598[0] + local_598[0] * 3e-05 + fVar36;
+      auVar28._0_4_ = silk_schur_FLP(local_528,local_598,(psEnc->sCmn).shapingLPCOrder);
       auVar28._4_60_ = extraout_var;
       auVar28 = ZEXT1664(auVar28._0_16_);
-      pfVar12 = param_2->AR + local_5c8;
-      silk_k2a_FLP(pfVar12,local_528,(param_1->sCmn).shapingLPCOrder);
+      pfVar12 = psEncCtrl->AR + local_5c8;
+      silk_k2a_FLP(pfVar12,local_528,(psEnc->sCmn).shapingLPCOrder);
       psVar8->Gains[0] = SQRT(auVar28._0_4_);
-      if (0 < (param_1->sCmn).warping_Q16) {
-        iVar5 = (param_1->sCmn).shapingLPCOrder;
+      if (0 < (psEnc->sCmn).warping_Q16) {
+        iVar5 = (psEnc->sCmn).shapingLPCOrder;
         fVar25 = -fVar26;
         fVar29 = pfVar9[(longlong)iVar5 + -1];
         iVar5 = iVar5 + -2;
@@ -572,15 +572,15 @@ silk_noise_shape_analysis_FLP
             fVar29 = fVar29 * fVar25 + pfVar9[lVar14];
           }
         }
-        psVar8->Gains[0] = SQRT(auVar28._0_4_) / (fVar37 - fVar29 * fVar25);
+        psVar8->Gains[0] = SQRT(auVar28._0_4_) / (fVar36 - fVar29 * fVar25);
       }
-      silk_bwexpander_FLP(pfVar12,(param_1->sCmn).shapingLPCOrder,fVar24);
-      iVar5 = (param_1->sCmn).shapingLPCOrder;
+      silk_bwexpander_FLP(pfVar12,(psEnc->sCmn).shapingLPCOrder,fVar24);
+      iVar5 = (psEnc->sCmn).shapingLPCOrder;
       uVar18 = uVar20;
       uVar17 = uVar20;
-      if ((param_1->sCmn).warping_Q16 < 1) {
+      if ((psEnc->sCmn).warping_Q16 < 1) {
         do {
-          auVar28 = ZEXT1664(auVar33._0_16_);
+          auVar28 = ZEXT1664(auVar32._0_16_);
           uVar15 = uVar20;
           uVar19 = uVar20;
           if (3 < iVar5) {
@@ -636,98 +636,99 @@ silk_noise_shape_analysis_FLP
           fVar29 = auVar28._0_4_;
           fVar26 = fVar27;
           fVar24 = fVar31;
-          if (fVar29 <= fVar32) break;
+          if (fVar29 <= limit) break;
           auVar2 = vcvtdq2ps_avx(ZEXT416((uint)uVar17));
           auVar3 = vcvtdq2ps_avx(ZEXT416((int)uVar18 + 1));
           silk_bwexpander_FLP(pfVar9,iVar5,
-                              fVar38 - ((auVar2._0_4_ * fVar35 + fVar36) * (fVar29 - fVar32)) /
+                              fVar37 - ((auVar2._0_4_ * fVar34 + fVar35) * (fVar29 - limit)) /
                                        (auVar3._0_4_ * fVar29));
           uVar16 = (uint)uVar17 + 1;
           uVar17 = (ulonglong)uVar16;
         } while ((int)uVar16 < 10);
       }
       else {
-        warped_true2monic_coefs(pfVar12,fVar26,fVar32,iVar5);
+        warped_true2monic_coefs(pfVar12,fVar26,limit,iVar5);
       }
       psVar8 = (silk_encoder_control_FLP *)(psVar8->Gains + 1);
       local_5c8 = local_5c8 + 0x18;
       local_5c4 = local_5c4 + 1;
-      iVar5 = (param_1->sCmn).nb_subfr;
+      iVar5 = (psEnc->sCmn).nb_subfr;
       pfVar9 = pfVar9 + 0x18;
     } while (local_5c4 < iVar5);
     fVar26 = 0.0;
   }
   fVar27 = 0.6;
-  dVar22 = pow(2.0,(double)((fVar30 + fVar34) * -0.16));
-  psVar8 = param_2;
+  dVar22 = pow(2.0,(double)((fVar30 + fVar33) * -0.16));
+  psVar8 = psEncCtrl;
   uVar18 = uVar20;
   if (0 < iVar5) {
     do {
       psVar8->Gains[0] = (float)dVar22 * psVar8->Gains[0] + 1.2483306;
-      iVar5 = (param_1->sCmn).nb_subfr;
+      iVar5 = (psEnc->sCmn).nb_subfr;
       uVar10 = (int)uVar18 + 1;
       psVar8 = (silk_encoder_control_FLP *)(psVar8->Gains + 1);
       uVar18 = (ulonglong)uVar10;
     } while ((int)uVar10 < iVar5);
   }
-  iVar6 = (param_1->sCmn).speech_activity_Q8;
-  fVar34 = ((float)(param_1->sCmn).input_quality_bands_Q15[0] * 2.3841858e-07 + 0.0078125) *
+  iVar6 = (psEnc->sCmn).speech_activity_Q8;
+  fVar33 = ((float)(psEnc->sCmn).input_quality_bands_Q15[0] * 2.3841858e-07 + 0.0078125) *
            (float)iVar6;
-  if ((param_1->sCmn).indices.signalType == '\x02') {
+  if ((psEnc->sCmn).indices.signalType == '\x02') {
     if (0 < iVar5) {
-      pfVar9 = param_2->LF_MA_shp;
+      pfVar9 = psEncCtrl->LF_MA_shp;
       uVar18 = uVar20;
       do {
         auVar2 = vcvtdq2ps_avx(ZEXT416((uint)pfVar9[-100]));
-        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(param_1->sCmn).fs_kHz));
+        auVar3 = vcvtdq2ps_avx(ZEXT416((uint)(psEnc->sCmn).fs_kHz));
         fVar27 = 3.0 / auVar2._0_4_ + 0.2 / auVar3._0_4_;
-        *pfVar9 = fVar27 - fVar37;
-        pfVar9[4] = (fVar37 - fVar27) - fVar34 * fVar27;
-        iVar5 = (param_1->sCmn).nb_subfr;
+        *pfVar9 = fVar27 - fVar36;
+        pfVar9[4] = (fVar36 - fVar27) - fVar33 * fVar27;
+        iVar5 = (psEnc->sCmn).nb_subfr;
         pfVar9 = pfVar9 + 1;
         uVar10 = (int)uVar18 + 1;
         uVar18 = (ulonglong)uVar10;
       } while ((int)uVar10 < iVar5);
-      iVar6 = (param_1->sCmn).speech_activity_Q8;
+      iVar6 = (psEnc->sCmn).speech_activity_Q8;
     }
-    fVar34 = -0.25 - (float)iVar6 * 0.0010253906;
+    fVar33 = -0.25 - (float)iVar6 * 0.0010253906;
   }
   else {
-    fVar24 = 1.3 / (float)(param_1->sCmn).fs_kHz;
-    param_2->LF_MA_shp[0] = fVar24 - fVar37;
-    param_2->LF_AR_shp[0] = (fVar37 - fVar24) - fVar34 * fVar24 * fVar27;
-    iVar5 = (param_1->sCmn).nb_subfr;
+    fVar24 = 1.3 / (float)(psEnc->sCmn).fs_kHz;
+    psEncCtrl->LF_MA_shp[0] = fVar24 - fVar36;
+    psEncCtrl->LF_AR_shp[0] = (fVar36 - fVar24) - fVar33 * fVar24 * fVar27;
+    iVar5 = (psEnc->sCmn).nb_subfr;
     if (1 < iVar5) {
-      pfVar9 = param_2->LF_AR_shp;
+      pfVar9 = psEncCtrl->LF_AR_shp;
       do {
         pfVar9 = pfVar9 + 1;
         iVar21 = iVar21 + 1;
-        pfVar9[-4] = param_2->LF_MA_shp[0];
-        *pfVar9 = param_2->LF_AR_shp[0];
-        iVar5 = (param_1->sCmn).nb_subfr;
+        pfVar9[-4] = psEncCtrl->LF_MA_shp[0];
+        *pfVar9 = psEncCtrl->LF_AR_shp[0];
+        iVar5 = (psEnc->sCmn).nb_subfr;
       } while (iVar21 < iVar5);
     }
-    fVar34 = -0.25;
+    fVar33 = -0.25;
   }
-  if ((param_1->sCmn).indices.signalType == '\x02') {
-    fVar26 = SQRT(param_1->LTPCorr) *
-             ((fVar37 - (fVar37 - param_2->coding_quality) * param_2->input_quality) * 0.2 + 0.3);
+  if ((psEnc->sCmn).indices.signalType == '\x02') {
+    fVar26 = SQRT(psEnc->LTPCorr) *
+             ((fVar36 - (fVar36 - psEncCtrl->coding_quality) * psEncCtrl->input_quality) * 0.2 + 0.3
+             );
   }
   if (0 < iVar5) {
-    pfVar9 = param_2->Tilt;
+    pfVar9 = psEncCtrl->Tilt;
     do {
-      fVar27 = (param_1->sShape).HarmShapeGain_smth;
+      fVar27 = (psEnc->sShape).HarmShapeGain_smth;
       fVar27 = (fVar26 - fVar27) * 0.4 + fVar27;
-      (param_1->sShape).HarmShapeGain_smth = fVar27;
+      (psEnc->sShape).HarmShapeGain_smth = fVar27;
       pfVar9[4] = fVar27;
-      fVar27 = (param_1->sShape).Tilt_smth;
-      fVar27 = (fVar34 - fVar27) * 0.4 + fVar27;
-      (param_1->sShape).Tilt_smth = fVar27;
+      fVar27 = (psEnc->sShape).Tilt_smth;
+      fVar27 = (fVar33 - fVar27) * 0.4 + fVar27;
+      (psEnc->sShape).Tilt_smth = fVar27;
       *pfVar9 = fVar27;
       uVar10 = (int)uVar20 + 1;
       uVar20 = (ulonglong)uVar10;
       pfVar9 = pfVar9 + 1;
-    } while ((int)uVar10 < (param_1->sCmn).nb_subfr);
+    } while ((int)uVar10 < (psEnc->sCmn).nb_subfr);
   }
   return;
 }

@@ -24,7 +24,7 @@
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPreFastfilesUnload(bool param_1)
+void __cdecl Stream_DBPreFastfilesUnload(bool isPreload)
 
 {
   StreamFrontendGlob *pSVar1;
@@ -43,7 +43,7 @@ void __cdecl Stream_DBPreFastfilesUnload(bool param_1)
   if (bVar2) {
     return;
   }
-  if (!param_1) {
+  if (!isPreload) {
     bVar3 = DB_IsLoadingDebugZone();
     bVar2 = false;
     if (!bVar3) goto LAB_14174c66e;
@@ -127,7 +127,7 @@ LAB_14174c66e:
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_DBPostFastfilesUnload(bool param_1,bool param_2)
+void __cdecl Stream_DBPostFastfilesUnload(bool isPreload,bool transientOnlyFree)
 
 {
   bool bVar1;
@@ -148,7 +148,7 @@ void __cdecl Stream_DBPostFastfilesUnload(bool param_1,bool param_2)
                          0x69,ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
     }
     lVar2 = 1;
-    if ((param_1) || (bVar1 = DB_IsLoadingDebugZone(), bVar1)) {
+    if ((isPreload) || (bVar1 = DB_IsLoadingDebugZone(), bVar1)) {
       lVar2 = 0xf;
     }
     else {
@@ -167,7 +167,7 @@ void __cdecl Stream_DBPostFastfilesUnload(bool param_1,bool param_2)
                            ,"%s == %s\n\t%i, %i");
       }
     }
-    if (!param_2) {
+    if (!transientOnlyFree) {
       s_combineTableFullBuildRequest = true;
     }
     Streamer_StatusPrint

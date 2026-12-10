@@ -3,35 +3,37 @@
 // 1436B8160  bdTaskParams  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskparams.cpp:29)
 
 bdTaskParams * __thiscall
-bdTaskParams::bdTaskParams(bdTaskParams *this,uchar param_1,uchar param_2,uint param_3,uint param_4)
+bdTaskParams::bdTaskParams
+          (bdTaskParams *this,uchar serviceID,uchar taskID,uint capacityIncreaseHint,
+          uint maxBufferSize)
 
 {
   longlong *plVar1;
-  bdReference<bdTaskByteBuffer> *pbVar2;
-  longlong *plVar3;
-  int iVar4;
-  undefined8 *puVar5;
-  longlong lVar6;
+  bdReference<bdTaskByteBuffer> *buffer;
+  longlong *plVar2;
+  int iVar3;
+  undefined8 *puVar4;
+  longlong lVar5;
+  bdTaskByteBuffer *pbVar6;
   bdTaskByteBuffer *pbVar7;
-  bdTaskByteBuffer *pbVar8;
   
-  *(uint *)&this->_padding_ = param_3;
-  *(uint *)((longlong)&this->_padding_ + 4) = param_4;
+  *(uint *)&this->_padding_ = capacityIncreaseHint;
+  *(uint *)((longlong)&this->_padding_ + 4) = maxBufferSize;
   *(undefined1 *)&this->_padding_ = 1;
   plVar1 = &this->_padding_;
-  pbVar8 = (bdTaskByteBuffer *)0x0;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
   *plVar1 = 0;
   *(undefined1 *)&this->_padding_ = 0;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_serviceID = param_1;
-  this->m_taskID = param_2;
+  this->m_serviceID = serviceID;
+  this->m_taskID = taskID;
   this->m_taskResults = (bdTaskResult *)0x0;
   this->m_taskResultRefs = (bdTaskResult **)0x0;
   this->m_maxResults = 0;
-  pbVar2 = &this->m_taskBuffer;
-  pbVar2->m_ptr = (bdTaskByteBuffer *)0x0;
-  if (param_4 < 0x4c) {
+  buffer = &this->m_taskBuffer;
+  buffer->m_ptr = (bdTaskByteBuffer *)0x0;
+  if (maxBufferSize < 0x4c) {
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.cpp"
                    ,"bdTaskParams::bdTaskParams",0x27,
@@ -41,48 +43,48 @@ bdTaskParams::bdTaskParams(bdTaskParams *this,uchar param_1,uchar param_2,uint p
                  ,"bdTaskParams::bdTaskParams",0x29,"Max buffer size must be at least %u Bytes.");
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x4c;
   }
-  if (param_3 < 0x4c) {
-    param_3 = 0x4c;
+  if (capacityIncreaseHint < 0x4c) {
+    capacityIncreaseHint = 0x4c;
   }
-  if (param_4 < param_3) {
-    param_3 = param_4;
+  if (maxBufferSize < capacityIncreaseHint) {
+    capacityIncreaseHint = maxBufferSize;
   }
-  pbVar7 = bdMemory::allocate(0x58);
-  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer(pbVar7,param_3,true);
+  pbVar6 = bdMemory::allocate(0x58);
+  if (pbVar6 != (bdTaskByteBuffer *)0x0) {
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer(pbVar6,capacityIncreaseHint,true);
   }
-  if (pbVar2->m_ptr != (bdTaskByteBuffer *)0x0) {
+  if (buffer->m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    plVar3 = &pbVar2->m_ptr->_padding_;
-    lVar6 = *plVar3;
-    *(int *)plVar3 = (int)*plVar3 + -1;
+    plVar2 = &buffer->m_ptr->_padding_;
+    lVar5 = *plVar2;
+    *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
-    if (((int)lVar6 == 1) && (pbVar7 = pbVar2->m_ptr, pbVar7 != (bdTaskByteBuffer *)0x0)) {
-      (**(code **)pbVar7->_padding_)(pbVar7,1);
+    if (((int)lVar5 == 1) && (pbVar6 = buffer->m_ptr, pbVar6 != (bdTaskByteBuffer *)0x0)) {
+      (**(code **)pbVar6->_padding_)(pbVar6,1);
     }
   }
-  pbVar2->m_ptr = pbVar8;
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  buffer->m_ptr = pbVar7;
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  if ((bdReference<bdTaskByteBuffer> *)plVar1 != pbVar2) {
+  if ((bdReference<bdTaskByteBuffer> *)plVar1 != buffer) {
     if (*plVar1 != 0) {
       LOCK();
-      lVar6 = *plVar1 + 8;
-      iVar4 = *(int *)lVar6;
-      *(int *)lVar6 = *(int *)lVar6 + -1;
+      lVar5 = *plVar1 + 8;
+      iVar3 = *(int *)lVar5;
+      *(int *)lVar5 = *(int *)lVar5 + -1;
       UNLOCK();
-      if ((iVar4 == 1) && (puVar5 = (undefined8 *)*plVar1, puVar5 != (undefined8 *)0x0)) {
-        (**(code **)*puVar5)(puVar5,1);
+      if ((iVar3 == 1) && (puVar4 = (undefined8 *)*plVar1, puVar4 != (undefined8 *)0x0)) {
+        (**(code **)*puVar4)(puVar4,1);
       }
     }
-    pbVar8 = pbVar2->m_ptr;
-    *plVar1 = (longlong)pbVar8;
-    if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+    pbVar7 = buffer->m_ptr;
+    *plVar1 = (longlong)pbVar7;
+    if (pbVar7 != (bdTaskByteBuffer *)0x0) {
       LOCK();
-      *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+      *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
       UNLOCK();
     }
   }
@@ -96,7 +98,7 @@ bdTaskParams::bdTaskParams(bdTaskParams *this,uchar param_1,uchar param_2,uint p
     *(undefined1 *)&this->_padding_ = 0;
   }
   else {
-    bdRemoteTaskManager::initTaskBuffer(pbVar2,this->m_serviceID,this->m_taskID);
+    bdRemoteTaskManager::initTaskBuffer(buffer,this->m_serviceID,this->m_taskID);
   }
   return this;
 }
@@ -134,7 +136,7 @@ void __thiscall bdTaskParams::~bdTaskParams(bdTaskParams *this)
 
 // 1436B8670  addContextUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskparams.cpp:75)
 
-void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,bdUserAccountID *param_1)
+void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,bdUserAccountID *userID)
 
 {
   code *pcVar1;
@@ -145,7 +147,7 @@ void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,bdUserAccountID 
   
   if ((char)this->_padding_ == '\0') {
     pcVar1 = *(code **)(this->_padding_ + 8);
-    uVar4 = ContextSerialization::getUserIDSize(param_1);
+    uVar4 = ContextSerialization::getUserIDSize(userID);
     cVar2 = (*pcVar1)(this,uVar4,1);
     if (cVar2 != '\0') {
       if ((char)this->_padding_ != '\0') {
@@ -155,7 +157,7 @@ void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,bdUserAccountID 
           *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
           UNLOCK();
         }
-        bVar3 = ContextSerialization::writeUserID((bdByteBuffer *)&local_res8,param_1);
+        bVar3 = ContextSerialization::writeUserID((bdByteBuffer *)&local_res8,userID);
         if (bVar3) {
           *(undefined1 *)&this->_padding_ = 1;
           return;
@@ -178,19 +180,19 @@ void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,bdUserAccountID 
 
 // 1436B88B0  ensureCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskparams.inl:86)
 
-bool __thiscall bdTaskParams::ensureCapacity(bdTaskParams *this,uint param_1,bool param_2)
+bool __thiscall bdTaskParams::ensureCapacity(bdTaskParams *this,uint paramSize,bool typeChecked)
 
 {
   bool bVar1;
   
-  bVar1 = bdBufferParams::ensureCapacity((bdBufferParams *)this,param_1 + 0x49,param_2);
+  bVar1 = bdBufferParams::ensureCapacity((bdBufferParams *)this,paramSize + 0x49,typeChecked);
   return bVar1;
 }
 
 
 // 1436B8790  addContextUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskparams.cpp:97)
 
-void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,ulong64 *param_1)
+void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,ulong64 *userID)
 
 {
   code *pcVar1;
@@ -201,7 +203,7 @@ void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,ulong64 *param_1
   
   if ((char)this->_padding_ == '\0') {
     pcVar1 = *(code **)(this->_padding_ + 8);
-    uVar4 = ContextSerialization::getUserIDSize(param_1);
+    uVar4 = ContextSerialization::getUserIDSize(userID);
     cVar2 = (*pcVar1)(this,uVar4,1);
     if (cVar2 != '\0') {
       if ((char)this->_padding_ != '\0') {
@@ -211,7 +213,7 @@ void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,ulong64 *param_1
           *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
           UNLOCK();
         }
-        bVar3 = ContextSerialization::writeUserID((bdByteBuffer *)&local_res8,param_1);
+        bVar3 = ContextSerialization::writeUserID((bdByteBuffer *)&local_res8,userID);
         if (bVar3) {
           *(undefined1 *)&this->_padding_ = 1;
           return;
@@ -234,7 +236,7 @@ void __thiscall bdTaskParams::addContextUser(bdTaskParams *this,ulong64 *param_1
 
 // 1436B8570  addContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdtaskparams.cpp:119)
 
-void __thiscall bdTaskParams::addContext(bdTaskParams *this,char *param_1)
+void __thiscall bdTaskParams::addContext(bdTaskParams *this,char *context)
 
 {
   char cVar1;
@@ -251,7 +253,7 @@ void __thiscall bdTaskParams::addContext(bdTaskParams *this,char *param_1)
           *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
           UNLOCK();
         }
-        bVar2 = ContextSerialization::writeContext((bdByteBuffer *)&local_res8,param_1);
+        bVar2 = ContextSerialization::writeContext((bdByteBuffer *)&local_res8,context);
         if (bVar2) {
           *(undefined1 *)&this->_padding_ = 1;
           return;

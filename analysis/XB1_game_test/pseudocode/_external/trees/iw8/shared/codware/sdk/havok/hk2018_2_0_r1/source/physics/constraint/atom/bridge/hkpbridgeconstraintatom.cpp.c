@@ -4,12 +4,12 @@
 
 void __cdecl
 hkBridgeConstraintAtom_callData
-          (hkpConstraintData *param_1,hkpConstraintQueryIn *param_2,hkpConstraintQueryOut *param_3)
+          (hkpConstraintData *m_constraintData,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143090833. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0xb8))();
+  (**(code **)(m_constraintData->_padding_ + 0xb8))();
   return;
 }
 
@@ -17,10 +17,10 @@ hkBridgeConstraintAtom_callData
 // 143090840  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/atom/bridge/hkpbridgeconstraintatom.cpp:20)
 
 void __thiscall
-hkpBridgeConstraintAtom::init(hkpBridgeConstraintAtom *this,hkpConstraintData *param_1)
+hkpBridgeConstraintAtom::init(hkpBridgeConstraintAtom *this,hkpConstraintData *constraintData)
 
 {
-  (this->m_constraintData).m_ptr = param_1;
+  (this->m_constraintData).m_ptr = constraintData;
   this->m_buildJacobianFunc = hkBridgeConstraintAtom_callData;
   return;
 }

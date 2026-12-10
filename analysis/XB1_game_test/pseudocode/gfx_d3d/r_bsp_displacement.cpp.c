@@ -7,8 +7,8 @@
 
 uchar * __cdecl
 R_BuildSubDomainRemapSubDivEntries
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,uint param_6,
-          uchar *param_7,vec4_t *param_8)
+          (uint subdiv0,uint subdiv1,uint subdiv2,uint tilt,uint offset,uint mirror,uchar *subtris,
+          vec4_t *mappings)
 
 {
   byte bVar1;
@@ -35,8 +35,8 @@ R_BuildSubDomainRemapSubDivEntries
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_d8;
   uVar4 = 0;
-  pvVar5 = param_8 + (param_4 + (param_3 + (param_2 + param_1 * 4) * 4) * 2 ^ param_6) * 0x18;
-  if ((*param_7 & 0xc0) == 0) {
+  pvVar5 = mappings + (tilt + (subdiv2 + (subdiv1 + subdiv0 * 4) * 4) * 2 ^ mirror) * 0x18;
+  if ((*subtris & 0xc0) == 0) {
     do {
       uVar4 = uVar4 + 1;
       if (0xc < uVar4) {
@@ -44,19 +44,19 @@ R_BuildSubDomainRemapSubDivEntries
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",
                            0x118,ASSERT_TYPE_ASSERT,"(instances <= 12)","%s");
       }
-    } while ((param_7[uVar4 * 3] & 0xc0) == 0);
-    bVar7 = *param_7;
+    } while ((subtris[uVar4 * 3] & 0xc0) == 0);
+    bVar7 = *subtris;
     if ((bVar7 & 0xc0) == 0) {
       iVar6 = 2;
-      if (param_6 != 0) {
+      if (mirror != 0) {
         iVar6 = 0;
       }
-      uVar10 = (ulonglong)((iVar6 + param_5) % 3);
-      pbVar9 = param_7 + (2 - param_6);
-      uVar8 = (ulonglong)(((-(uint)(param_6 != 0) & 2) + param_5) % 3);
+      uVar10 = (ulonglong)((iVar6 + offset) % 3);
+      pbVar9 = subtris + (2 - mirror);
+      uVar8 = (ulonglong)(((-(uint)(mirror != 0) & 2) + offset) % 3);
       do {
-        bVar1 = pbVar9[(ulonglong)(param_6 + 1) - (ulonglong)(2 - param_6)];
-        param_7 = param_7 + 3;
+        bVar1 = pbVar9[(ulonglong)(mirror + 1) - (ulonglong)(2 - mirror)];
+        subtris = subtris + 3;
         bVar2 = *pbVar9;
         pbVar9 = pbVar9 + 3;
         pvVar5->v[3] = (float)uVar4;
@@ -124,101 +124,102 @@ R_BuildSubDomainRemapSubDivEntries
                              "((float)(mappings[1][1]+mappings[1][2])>=0.0f && (float)(mappings[1][1]+mappings[1][2])<=1.0f)"
                              ,"%s");
         }
-        bVar7 = *param_7;
+        bVar7 = *subtris;
         pvVar5 = pvVar5 + 2;
       } while ((bVar7 & 0xc0) == 0);
     }
   }
-  return param_7;
+  return subtris;
 }
 
 
 // 1421C1420  R_BuildSubDomainRemapEntries  (gfx_d3d/r_bsp_displacement.cpp:322)
 // global subdomainRemapInitTable 147ffb380 HighGlobal uchar (1)
 
-void __cdecl R_BuildSubDomainRemapEntries(vec4_t *param_1)
+void __cdecl R_BuildSubDomainRemapEntries(vec4_t *remapTable)
 
 {
-  byte *pbVar1;
-  uint uVar2;
+  byte *subtris;
+  uint offset;
+  uint mirror;
+  uint subdiv1;
+  uint uVar1;
+  uint subdiv2;
+  uint subdiv0;
+  uint subdiv1_00;
+  uint tilt;
+  uchar *puVar2;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  uchar *puVar10;
-  uint uVar11;
-  byte bVar12;
+  byte bVar4;
   
-  puVar10 = subdomainRemapInitTable;
+  puVar2 = subdomainRemapInitTable;
   if (subdomainRemapInitTable[0] != 0xff) {
-    uVar11 = 0;
-    bVar12 = subdomainRemapInitTable[0];
+    uVar3 = 0;
+    bVar4 = subdomainRemapInitTable[0];
     do {
-      if ((bVar12 & 0x40) == 0) {
+      if ((bVar4 & 0x40) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",
                            0x147,ASSERT_TYPE_ASSERT,"(*pSubDivs & 64)","%s");
       }
-      bVar12 = *puVar10;
-      pbVar1 = puVar10 + 1;
-      uVar7 = bVar12 >> 4 & 3;
-      uVar4 = bVar12 >> 2 & 3;
-      uVar6 = bVar12 & 3;
-      bVar12 = (uVar4 != uVar6) + (uVar7 != uVar4);
-      puVar10 = R_BuildSubDomainRemapSubDivEntries(uVar7,uVar4,uVar6,1,0,0,pbVar1,param_1);
-      if (bVar12 != 0) {
-        R_BuildSubDomainRemapSubDivEntries(uVar4,uVar6,uVar7,1,1,0,pbVar1,param_1);
-        R_BuildSubDomainRemapSubDivEntries(uVar6,uVar7,uVar4,1,2,0,pbVar1,param_1);
-        if (1 < bVar12) {
-          R_BuildSubDomainRemapSubDivEntries(uVar4,uVar7,uVar6,1,0,1,pbVar1,param_1);
-          R_BuildSubDomainRemapSubDivEntries(uVar6,uVar4,uVar7,1,1,1,pbVar1,param_1);
-          R_BuildSubDomainRemapSubDivEntries(uVar7,uVar6,uVar4,1,2,1,pbVar1,param_1);
+      bVar4 = *puVar2;
+      subtris = puVar2 + 1;
+      subdiv0 = bVar4 >> 4 & 3;
+      subdiv1 = bVar4 >> 2 & 3;
+      subdiv2 = bVar4 & 3;
+      bVar4 = (subdiv1 != subdiv2) + (subdiv0 != subdiv1);
+      puVar2 = R_BuildSubDomainRemapSubDivEntries(subdiv0,subdiv1,subdiv2,1,0,0,subtris,remapTable);
+      if (bVar4 != 0) {
+        R_BuildSubDomainRemapSubDivEntries(subdiv1,subdiv2,subdiv0,1,1,0,subtris,remapTable);
+        R_BuildSubDomainRemapSubDivEntries(subdiv2,subdiv0,subdiv1,1,2,0,subtris,remapTable);
+        if (1 < bVar4) {
+          R_BuildSubDomainRemapSubDivEntries(subdiv1,subdiv0,subdiv2,1,0,1,subtris,remapTable);
+          R_BuildSubDomainRemapSubDivEntries(subdiv2,subdiv1,subdiv0,1,1,1,subtris,remapTable);
+          R_BuildSubDomainRemapSubDivEntries(subdiv0,subdiv2,subdiv1,1,2,1,subtris,remapTable);
         }
       }
-      uVar5 = uVar4;
-      if (uVar7 == uVar4) {
-        uVar8 = uVar4;
-        uVar5 = uVar6;
-        uVar3 = uVar11;
-        uVar2 = uVar11;
-        uVar9 = uVar11;
-        if (uVar4 != uVar6) {
-          R_BuildSubDomainRemapSubDivEntries(uVar7,uVar4,uVar6,1,0,1,pbVar1,param_1);
-          R_BuildSubDomainRemapSubDivEntries(uVar4,uVar6,uVar7,1,2,1,pbVar1,param_1);
-          uVar8 = uVar7;
-          uVar5 = uVar4;
-          uVar7 = uVar6;
-          uVar3 = 1;
-          uVar2 = 1;
-          uVar9 = 1;
+      uVar1 = subdiv1;
+      if (subdiv0 == subdiv1) {
+        subdiv1_00 = subdiv1;
+        uVar1 = subdiv2;
+        mirror = uVar3;
+        offset = uVar3;
+        tilt = uVar3;
+        if (subdiv1 != subdiv2) {
+          R_BuildSubDomainRemapSubDivEntries(subdiv0,subdiv1,subdiv2,1,0,1,subtris,remapTable);
+          R_BuildSubDomainRemapSubDivEntries(subdiv1,subdiv2,subdiv0,1,2,1,subtris,remapTable);
+          subdiv1_00 = subdiv0;
+          uVar1 = subdiv1;
+          subdiv0 = subdiv2;
+          mirror = 1;
+          offset = 1;
+          tilt = 1;
         }
       }
-      else if (uVar4 == uVar6) {
-        R_BuildSubDomainRemapSubDivEntries(uVar7,uVar4,uVar6,1,2,1,pbVar1,param_1);
-        R_BuildSubDomainRemapSubDivEntries(uVar4,uVar6,uVar7,1,1,1,pbVar1,param_1);
-        uVar8 = uVar7;
-        uVar7 = uVar6;
-        uVar3 = 1;
-        uVar2 = 0;
-        uVar9 = 1;
+      else if (subdiv1 == subdiv2) {
+        R_BuildSubDomainRemapSubDivEntries(subdiv0,subdiv1,subdiv2,1,2,1,subtris,remapTable);
+        R_BuildSubDomainRemapSubDivEntries(subdiv1,subdiv2,subdiv0,1,1,1,subtris,remapTable);
+        subdiv1_00 = subdiv0;
+        subdiv0 = subdiv2;
+        mirror = 1;
+        offset = 0;
+        tilt = 1;
       }
       else {
-        R_BuildSubDomainRemapSubDivEntries(uVar7,uVar4,uVar6,0,0,0,pbVar1,param_1);
-        R_BuildSubDomainRemapSubDivEntries(uVar4,uVar6,uVar7,0,1,0,pbVar1,param_1);
-        R_BuildSubDomainRemapSubDivEntries(uVar6,uVar7,uVar4,0,2,0,pbVar1,param_1);
-        R_BuildSubDomainRemapSubDivEntries(uVar4,uVar7,uVar6,0,0,1,pbVar1,param_1);
-        R_BuildSubDomainRemapSubDivEntries(uVar6,uVar4,uVar7,0,1,1,pbVar1,param_1);
-        uVar8 = uVar6;
-        uVar3 = 1;
-        uVar2 = 2;
-        uVar9 = 0;
+        R_BuildSubDomainRemapSubDivEntries(subdiv0,subdiv1,subdiv2,0,0,0,subtris,remapTable);
+        R_BuildSubDomainRemapSubDivEntries(subdiv1,subdiv2,subdiv0,0,1,0,subtris,remapTable);
+        R_BuildSubDomainRemapSubDivEntries(subdiv2,subdiv0,subdiv1,0,2,0,subtris,remapTable);
+        R_BuildSubDomainRemapSubDivEntries(subdiv1,subdiv0,subdiv2,0,0,1,subtris,remapTable);
+        R_BuildSubDomainRemapSubDivEntries(subdiv2,subdiv1,subdiv0,0,1,1,subtris,remapTable);
+        subdiv1_00 = subdiv2;
+        mirror = 1;
+        offset = 2;
+        tilt = 0;
       }
-      R_BuildSubDomainRemapSubDivEntries(uVar7,uVar8,uVar5,uVar9,uVar2,uVar3,pbVar1,param_1);
-      bVar12 = *puVar10;
-    } while (bVar12 != 0xff);
+      R_BuildSubDomainRemapSubDivEntries
+                (subdiv0,subdiv1_00,uVar1,tilt,offset,mirror,subtris,remapTable);
+      bVar4 = *puVar2;
+    } while (bVar4 != 0xff);
   }
   return;
 }
@@ -232,14 +233,14 @@ void __cdecl R_BuildSubDomainRemapEntries(vec4_t *param_1)
 void __cdecl R_BuildSubDomainRangeConstantBuffers(void)
 
 {
-  vec4_t *_Dst;
+  vec4_t *remapTable;
   
-  _Dst = PMem_Alloc(0xc000,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,"Subdomain Mapping");
-  memset(_Dst,0,0xc000);
-  R_BuildSubDomainRemapEntries(_Dst);
+  remapTable = PMem_Alloc(0xc000,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_GAME,"Subdomain Mapping");
+  memset(remapTable,0,0xc000);
+  R_BuildSubDomainRemapEntries(remapTable);
   R_CreateGfxWrappedBuffer
             (&bspDisplacementGlob.subdomainMappingBuffer,GfxWrappedBuffer_Structured,0x10,0xc00,
-             GFX_DATA_FORMAT_R32_UINT,8,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,_Dst,
+             GFX_DATA_FORMAT_R32_UINT,8,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,remapTable,
              "Subdomain Mapping Constant Buffer");
   bspDisplacementGlob.sliceIndicesMinFree = 0xffffffff;
   bspDisplacementGlob.sliceTessfactorsMinFree = 0xffffffff;
@@ -285,7 +286,7 @@ GfxWrappedBuffer * __cdecl R_GetSubdomainMappingBuffer(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_AllocBspSurfIndirectArgs(int *param_1)
+bool __cdecl R_AllocBspSurfIndirectArgs(int *offset)
 
 {
   int iVar1;
@@ -312,7 +313,7 @@ bool __cdecl R_AllocBspSurfIndirectArgs(int *param_1)
   iVar1 = pGVar2->used;
   pGVar2->used = pGVar2->used + 1;
   UNLOCK();
-  *param_1 = iVar1;
+  *offset = iVar1;
   return iVar1 < 0x400;
 }
 
@@ -353,12 +354,12 @@ void __cdecl R_ShutdownBspTessFactorsConstantBuffers(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReleaseDisplacementParms(GfxWorld *param_1)
+void __cdecl R_ReleaseDisplacementParms(GfxWorld *world)
 
 {
-  R_DestroyComputeBuffer(&(param_1->draw).displacementParmsBuffer);
-  if (1 < *(uint *)&(param_1->draw).displacementParmsView.field_0x8) {
-    R_ReleaseShaderBufferView(&(param_1->draw).displacementParmsView);
+  R_DestroyComputeBuffer(&(world->draw).displacementParmsBuffer);
+  if (1 < *(uint *)&(world->draw).displacementParmsView.field_0x8) {
+    R_ReleaseShaderBufferView(&(world->draw).displacementParmsView);
     return;
   }
   return;
@@ -389,8 +390,7 @@ void __cdecl R_ReleaseDisplacementParms(GfxWorld *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl
-R_SetupBspTessFactorsSceneConstants(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl R_SetupBspTessFactorsSceneConstants(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   GfxCachedSunShadow *pGVar1;
@@ -418,7 +418,7 @@ R_SetupBspTessFactorsSceneConstants(ComputeCmdBufState *param_1,GfxBackEndData *
   
   local_30 = 0x1421c2fad;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1528;
-  pGVar11 = param_2->viewInfo + param_2->viewInfoIndex;
+  pGVar11 = data->viewInfo + data->viewInfoIndex;
   if (pGVar11 == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",0x25f
@@ -499,7 +499,7 @@ LAB_1421c328c:
     }
     else {
       if (iVar9 - 1U < 3) {
-        pGVar7 = (GfxViewInfo *)((param_2->sunShadow).partition + (iVar9 + -1));
+        pGVar7 = (GfxViewInfo *)((data->sunShadow).partition + (iVar9 + -1));
         auVar14 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)((longlong)&pGVar7->field0_0x0 + 0x10c))
                                 ,0);
         auVar14 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)&pGVar7->field0_0x0 + 0x110)),
@@ -512,8 +512,8 @@ LAB_1421c328c:
         goto LAB_1421c3279;
       }
       if (iVar9 - 4U < 8) {
-        if (iVar9 - 4U < param_2->spotShadowUpdateCount) {
-          pGVar7 = (GfxViewInfo *)&param_2->spotShadowUpdates[iVar9 - 4U].viewportParms.viewParms;
+        if (iVar9 - 4U < data->spotShadowUpdateCount) {
+          pGVar7 = (GfxViewInfo *)&data->spotShadowUpdates[iVar9 - 4U].viewportParms.viewParms;
           uVar6 = R_SpotShadow_GetMapSize();
           auVar14 = vinsertps_avx(___xmm_3f800000000000000000000000000000,
                                   ZEXT416((uint)(((GfxViewParms *)pGVar7)->camera).origin.v[0]),0);
@@ -535,8 +535,8 @@ LAB_1421c328c:
       }
       uVar2 = (ulonglong)(iVar9 - 0xcU) / 10;
       uVar6 = (iVar9 - 0xcU) + (int)uVar2 * -10;
-      if (uVar6 < (param_2->sunShadow).partitionCache[uVar2].gfxCachedSunShadowOverlapCount) {
-        if ((param_2->sunShadow).partitionCache[uVar2].gfxCachedSunShadowOverlap + uVar6 ==
+      if (uVar6 < (data->sunShadow).partitionCache[uVar2].gfxCachedSunShadowOverlapCount) {
+        if ((data->sunShadow).partitionCache[uVar2].gfxCachedSunShadowOverlap + uVar6 ==
             (GfxCachedSunShadowOverlap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp"
@@ -544,7 +544,7 @@ LAB_1421c328c:
                              "(&data->sunShadow.partitionCache[partitionIndex].gfxCachedSunShadowOverlap[cellIndex].staticEntry)"
                              ,"%s");
         }
-        pGVar1 = (param_2->sunShadow).partitionCache[uVar2].gfxCachedSunShadowOverlap[uVar6].
+        pGVar1 = (data->sunShadow).partitionCache[uVar2].gfxCachedSunShadowOverlap[uVar6].
                  staticEntry;
         auVar14 = vinsertps_avx(ZEXT816(0),ZEXT416(*(uint *)&(pGVar1->viewParms).camera.axis),0);
         auVar14 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)&(pGVar1->viewParms).camera.axis
@@ -562,7 +562,7 @@ LAB_1421c328c:
     uVar10 = (ulonglong)(iVar9 + 1U);
     pauVar8 = pauVar8 + 1;
     if (0x20 < iVar9 + 1U) {
-      R_UploadAndSetComputeConstants(param_1,0,local_14e8,0x14b0,(void *)0x0);
+      R_UploadAndSetComputeConstants(state,0,local_14e8,0x14b0,(void *)0x0);
       return;
     }
   } while( true );
@@ -574,7 +574,7 @@ LAB_1421c328c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_SetupBspTessFactorsPlacement(GfxPlacement *param_1,vector4 *param_2)
+void __cdecl R_SetupBspTessFactorsPlacement(GfxPlacement *placement,vector4 *worldMatrix)
 
 {
   float fVar1;
@@ -590,24 +590,24 @@ void __cdecl R_SetupBspTessFactorsPlacement(GfxPlacement *param_1,vector4 *param
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (GfxPlacement *)0x0) {
-    MatrixIdentity44((tmat44_t<vec4_t> *)param_2);
+  if (placement == (GfxPlacement *)0x0) {
+    MatrixIdentity44((tmat44_t<vec4_t> *)worldMatrix);
   }
   else {
-    if (0.002 <= ABS(((param_1->quat).v[0] * (param_1->quat).v[0] +
-                      (param_1->quat).v[1] * (param_1->quat).v[1] +
-                      (param_1->quat).v[2] * (param_1->quat).v[2] +
-                     (param_1->quat).v[3] * (param_1->quat).v[3]) - 1.0)) {
+    if (0.002 <= ABS(((placement->quat).v[0] * (placement->quat).v[0] +
+                      (placement->quat).v[1] * (placement->quat).v[1] +
+                      (placement->quat).v[2] * (placement->quat).v[2] +
+                     (placement->quat).v[3] * (placement->quat).v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x302,
                          ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )",
                          "(%g, %g, %g, %g) len: %g");
     }
-    fVar4 = (param_1->quat).v[0] * 2.0;
-    fVar5 = fVar4 * (param_1->quat).v[0];
-    fVar1 = (param_1->quat).v[1];
-    fVar2 = (param_1->quat).v[2];
-    fVar3 = (param_1->quat).v[3];
+    fVar4 = (placement->quat).v[0] * 2.0;
+    fVar5 = fVar4 * (placement->quat).v[0];
+    fVar1 = (placement->quat).v[1];
+    fVar2 = (placement->quat).v[2];
+    fVar3 = (placement->quat).v[3];
     fVar6 = fVar1 * 2.0;
     fVar7 = fVar3 * fVar2 * 2.0;
     fVar8 = fVar2 * fVar2 * 2.0;
@@ -620,7 +620,7 @@ void __cdecl R_SetupBspTessFactorsPlacement(GfxPlacement *param_1,vector4 *param
     local_b8._24_4_ = fVar3 * fVar6 + fVar2 * fVar4;
     local_b8._32_4_ = 1.0 - (fVar1 * fVar6 + fVar5);
     local_b8._28_4_ = fVar2 * fVar6 - fVar3 * fVar4;
-    MatrixSet44((tmat44_t<vec4_t> *)param_2,&param_1->origin,&local_b8,1.0);
+    MatrixSet44((tmat44_t<vec4_t> *)worldMatrix,&placement->origin,&local_b8,1.0);
   }
   return;
 }
@@ -656,7 +656,7 @@ void __cdecl R_SetupBspTessFactorsPlacement(GfxPlacement *param_1,vector4 *param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_FlushBspTessFactorsComputeBatch(ComputeCmdBufState *param_1,BspTessFactorsBuildList *param_2)
+R_FlushBspTessFactorsComputeBatch(ComputeCmdBufState *state,BspTessFactorsBuildList *buildList)
 
 {
   GfxBspTessFactorsSurf *pGVar1;
@@ -676,22 +676,22 @@ R_FlushBspTessFactorsComputeBatch(ComputeCmdBufState *param_1,BspTessFactorsBuil
   ulonglong uVar5;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (8 < param_2->surfCount) {
+  if (8 < buildList->surfCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",0x2d4
                        ,ASSERT_TYPE_ASSERT,"(buildList->surfCount <= 8)","%s");
   }
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_FULL);
-  bVar3 = R_ComputeCheckReserveDescriptorHeaps(param_1);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_FULL);
+  bVar3 = R_ComputeCheckReserveDescriptorHeaps(state);
   if (!bVar3) {
     Sys_Error((ObfuscateErrorText)0x1443c5c90);
   }
   uVar5 = 0;
   local_b8 = 0;
-  if (param_2->surfCount != 0) {
+  if (buildList->surfCount != 0) {
     do {
-      uVar4 = param_2->surfArray[uVar5].indirectArgsOffset;
-      uVar2 = param_2->surfArray[uVar5].sequence;
+      uVar4 = buildList->surfArray[uVar5].indirectArgsOffset;
+      uVar2 = buildList->surfArray[uVar5].sequence;
       fVar6 = (float)uVar4;
       local_138[uVar5 * 4] = fVar6;
       local_138[uVar5 * 4 + 1] = (float)uVar2;
@@ -702,28 +702,28 @@ R_FlushBspTessFactorsComputeBatch(ComputeCmdBufState *param_1,BspTessFactorsBuil
                            "(static_cast< uint >( headersConsts.headerArray[surfIter].indirectArgsOffset ) == surf->indirectArgsOffset)"
                            ,"%s");
       }
-      if ((uint)(longlong)local_138[uVar5 * 4 + 1] != param_2->surfArray[uVar5].sequence) {
+      if ((uint)(longlong)local_138[uVar5 * 4 + 1] != buildList->surfArray[uVar5].sequence) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",
                            0x2ea,ASSERT_TYPE_ASSERT,
                            "(static_cast< uint >( headersConsts.headerArray[surfIter].sequence ) == surf->sequence)"
                            ,"%s");
       }
-      local_b8 = param_2->surfCount;
+      local_b8 = buildList->surfCount;
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < local_b8);
   }
   uVar5 = 0;
-  R_UploadAndSetComputeConstants(param_1,2,local_138,0x90,(void *)0x0);
-  R_SetComputeShader(param_1,rgp.bspTessFactorsHeadersComputeShader);
-  R_Dispatch(param_1,1,1,1);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_SetComputeShader(param_1,rgp.bspTessFactorsSingleComputeShader);
-  if (param_2->surfCount != 0) {
+  R_UploadAndSetComputeConstants(state,2,local_138,0x90,(void *)0x0);
+  R_SetComputeShader(state,rgp.bspTessFactorsHeadersComputeShader);
+  R_Dispatch(state,1,1,1);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  R_SetComputeShader(state,rgp.bspTessFactorsSingleComputeShader);
+  if (buildList->surfCount != 0) {
     do {
-      R_SetupBspTessFactorsPlacement(param_2->placementArray[uVar5],&local_a8);
-      pGVar1 = param_2->surfArray + uVar5;
+      R_SetupBspTessFactorsPlacement(buildList->placementArray[uVar5],&local_a8);
+      pGVar1 = buildList->surfArray + uVar5;
       local_68._0_4_ = pGVar1->displacementParmsOffset;
       local_68._4_4_ = pGVar1->surfID;
       uStack_60._0_4_ = pGVar1->firstTri;
@@ -732,11 +732,11 @@ R_FlushBspTessFactorsComputeBatch(ComputeCmdBufState *param_1,BspTessFactorsBuil
       uStack_58._4_4_ = pGVar1->sequence;
       uStack_50._0_4_ = pGVar1->sceneViewTypeAndNoTess;
       uStack_50._4_4_ = pGVar1->pad;
-      R_UploadAndSetComputeConstants(param_1,3,&local_a8,0x60,(void *)0x0);
-      R_Dispatch(param_1,param_2->surfArray[uVar5].triCount + 0x3f >> 6,1,1);
+      R_UploadAndSetComputeConstants(state,3,&local_a8,0x60,(void *)0x0);
+      R_Dispatch(state,buildList->surfArray[uVar5].triCount + 0x3f >> 6,1,1);
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < param_2->surfCount);
+    } while (uVar4 < buildList->surfCount);
   }
   return;
 }
@@ -783,8 +783,8 @@ R_FlushBspTessFactorsComputeBatch(ComputeCmdBufState *param_1,BspTessFactorsBuil
 
 void __cdecl
 R_ExecuteBspTessFactorsComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *state,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *firstHeader)
 
 {
   int iVar1;
@@ -795,18 +795,18 @@ R_ExecuteBspTessFactorsComputeCmds
   GfxSurface *pGVar6;
   ulonglong uVar7;
   dvar_t *pdVar8;
-  ComputeCmdBufState *pCVar9;
-  bool bVar10;
-  longlong *plVar11;
-  ulonglong uVar12;
+  ComputeCmdBufState *state_00;
+  bool bVar9;
+  longlong *plVar10;
+  ulonglong uVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
-  ushort uVar15;
-  uint uVar16;
-  ushort *puVar17;
+  ushort uVar14;
+  uint uVar15;
+  ushort *puVar16;
+  uint uVar17;
   uint uVar18;
   uint uVar19;
-  uint uVar20;
   undefined1 auStackY_248 [32];
   ushort local_208;
   GfxShaderBufferRWView *local_200;
@@ -828,11 +828,11 @@ R_ExecuteBspTessFactorsComputeCmds
   
   pdVar8 = DCONST_DVARINT_r_tessellationSlice;
   local_40 = __security_cookie ^ (ulonglong)auStackY_248;
-  pGVar3 = param_1->data;
-  local_1f8 = param_1;
+  pGVar3 = state->data;
+  local_1f8 = state;
   local_1f0 = pGVar3;
-  local_1e8 = param_4;
-  local_1e0 = param_2;
+  local_1e8 = firstHeader;
+  local_1e0 = list;
   if (pGVar3 == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",0x363
@@ -844,9 +844,9 @@ R_ExecuteBspTessFactorsComputeCmds
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   if (g_checkServerThread) {
-    bVar10 = Sys_IsAnyServerThreadWork();
-    if (((bVar10) && (uVar16 = pdVar8->flags, (uVar16 & 0x81488) != 0)) &&
-       ((uVar16 >> 0x12 & 1) == 0)) {
+    bVar9 = Sys_IsAnyServerThreadWork();
+    if (((bVar9) && (uVar15 = pdVar8->flags, (uVar15 & 0x81488) != 0)) &&
+       ((uVar15 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -859,64 +859,64 @@ R_ExecuteBspTessFactorsComputeCmds
   bspDisplacementGlob.sliceCount = (pdVar8->current).unsignedInt;
   lVar4 = (pGVar3->tessFactorsBuffer->wrappedBuffer)._padding_;
   bspDisplacementGlob.surfsUsed = pGVar3->tessFactorsBuffer->used;
-  uVar16 = bspDisplacementGlob.surfsUsed;
+  uVar15 = bspDisplacementGlob.surfsUsed;
   if (bspDisplacementGlob.surfsUsed < bspDisplacementGlob.surfsLimit) {
-    uVar16 = bspDisplacementGlob.surfsLimit;
+    uVar15 = bspDisplacementGlob.surfsLimit;
   }
-  bspDisplacementGlob.surfsLimit = uVar16;
+  bspDisplacementGlob.surfsLimit = uVar15;
   if (0x400 < bspDisplacementGlob.surfsUsed) {
     R_WarnOncePerFrame(R_WARN_MAX_TESS_SURFACES);
   }
-  uVar16 = 0;
+  uVar15 = 0;
   bspDisplacementGlob.tessTrisUsed = 0;
   bspDisplacementGlob.noTessTrisUsed = 0;
-  uVar12 = (ulonglong)bspDisplacementGlob.sliceCount;
+  uVar11 = (ulonglong)bspDisplacementGlob.sliceCount;
   uVar7 = (ulonglong)bspDisplacementGlob.sliceCount;
   do {
-    uVar19 = *(uint *)(lVar4 + (ulonglong)(uVar16 * 2 + 0x10) * 4);
-    iVar1 = *(int *)(lVar4 + (ulonglong)(uVar16 * 2 + 0x11) * 4);
-    iVar2 = iVar1 + uVar19;
-    uVar20 = (uint)(0x40000 / uVar12);
-    uVar13 = uVar20 + iVar2 * -3;
-    if (bspDisplacementGlob.sliceIndicesMinFree < uVar13) {
-      uVar13 = bspDisplacementGlob.sliceIndicesMinFree;
+    uVar18 = *(uint *)(lVar4 + (ulonglong)(uVar15 * 2 + 0x10) * 4);
+    iVar1 = *(int *)(lVar4 + (ulonglong)(uVar15 * 2 + 0x11) * 4);
+    iVar2 = iVar1 + uVar18;
+    uVar19 = (uint)(0x40000 / uVar11);
+    uVar12 = uVar19 + iVar2 * -3;
+    if (bspDisplacementGlob.sliceIndicesMinFree < uVar12) {
+      uVar12 = bspDisplacementGlob.sliceIndicesMinFree;
     }
-    uVar18 = (uint)(0x14000 / uVar7);
-    uVar14 = uVar18 - uVar19;
-    if (bspDisplacementGlob.sliceTessfactorsMinFree < uVar14) {
-      uVar14 = bspDisplacementGlob.sliceTessfactorsMinFree;
+    uVar17 = (uint)(0x14000 / uVar7);
+    uVar13 = uVar17 - uVar18;
+    if (bspDisplacementGlob.sliceTessfactorsMinFree < uVar13) {
+      uVar13 = bspDisplacementGlob.sliceTessfactorsMinFree;
     }
-    bspDisplacementGlob.sliceIndicesMinFree = uVar13;
-    bspDisplacementGlob.sliceTessfactorsMinFree = uVar14;
-    if (uVar20 < (uint)(iVar2 * 3)) {
+    bspDisplacementGlob.sliceIndicesMinFree = uVar12;
+    bspDisplacementGlob.sliceTessfactorsMinFree = uVar13;
+    if (uVar19 < (uint)(iVar2 * 3)) {
       R_WarnOncePerFrame(R_WARN_MAX_TESS_INDICIES);
     }
-    if (uVar18 < uVar19) {
+    if (uVar17 < uVar18) {
       R_WarnOncePerFrame(R_WARN_MAX_TESS_FACTORS);
     }
-    uVar16 = uVar16 + 1;
+    uVar15 = uVar15 + 1;
     bspDisplacementGlob.noTessTrisUsed = bspDisplacementGlob.noTessTrisUsed + iVar1;
-    bspDisplacementGlob.tessTrisUsed = bspDisplacementGlob.tessTrisUsed + uVar19;
-  } while (uVar16 < 8);
-  uVar16 = bspDisplacementGlob.noTessTrisUsed;
+    bspDisplacementGlob.tessTrisUsed = bspDisplacementGlob.tessTrisUsed + uVar18;
+  } while (uVar15 < 8);
+  uVar15 = bspDisplacementGlob.noTessTrisUsed;
   if (bspDisplacementGlob.noTessTrisUsed < bspDisplacementGlob.noTessTrisLimit) {
-    uVar16 = bspDisplacementGlob.noTessTrisLimit;
+    uVar15 = bspDisplacementGlob.noTessTrisLimit;
   }
-  uVar19 = bspDisplacementGlob.tessTrisUsed;
+  uVar18 = bspDisplacementGlob.tessTrisUsed;
   if (bspDisplacementGlob.tessTrisUsed < bspDisplacementGlob.tessTrisLimit) {
-    uVar19 = bspDisplacementGlob.tessTrisLimit;
+    uVar18 = bspDisplacementGlob.tessTrisLimit;
   }
-  bspDisplacementGlob.tessTrisLimit = uVar19;
-  bspDisplacementGlob.noTessTrisLimit = uVar16;
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  bVar10 = R_ComputeCheckReserveDescriptorHeaps(param_1);
-  if (!bVar10) {
+  bspDisplacementGlob.tessTrisLimit = uVar18;
+  bspDisplacementGlob.noTessTrisLimit = uVar15;
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  bVar9 = R_ComputeCheckReserveDescriptorHeaps(state);
+  if (!bVar9) {
     Sys_Error((ObfuscateErrorText)0x1443c5c90);
   }
   pGVar3 = local_1f0;
-  uVar16 = 0;
+  uVar15 = 0;
   local_200 = &(local_1f0->tessFactorsBuffer->wrappedBuffer).rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_200,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_200,(uint *)0x0);
   pGVar5 = (pGVar3->transientDrawContext).drawVertsPtr[0];
   if (pGVar5 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -926,65 +926,65 @@ R_ExecuteBspTessFactorsComputeCmds
   local_58 = &pGVar5->indexBufferView;
   local_50 = &g_worldDraw->displacementParmsView;
   local_48 = 0x1521898f0;
-  R_SetComputeViews(param_1,0,3,&local_58);
+  R_SetComputeViews(state,0,3,&local_58);
   local_1d8 = (GfxShaderBufferView *)&((rgp.world)->surfaces).surfDataBuffer._padding_;
-  R_SetComputeViews(param_1,0xd,1,&local_1d8);
+  R_SetComputeViews(state,0xd,1,&local_1d8);
   local_1d0 = (GfxShaderBufferView *)&(pGVar5->posBuffer)._padding_;
-  R_SetComputeViews(param_1,0xe,1,&local_1d0);
+  R_SetComputeViews(state,0xe,1,&local_1d0);
   local_1c8 = (GfxShaderBufferView *)&(pGVar5->auxBuffer)._padding_;
-  R_SetComputeViews(param_1,0xf,1,&local_1c8);
+  R_SetComputeViews(state,0xf,1,&local_1c8);
   local_208 = 0;
   local_1c0 = (ID3D12Resource *)pGVar3->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,&local_1c0);
-  R_SetupBspTessFactorsSceneConstants(param_1,pGVar3);
+  R_SetComputeConstantBuffers(state,7,1,&local_1c0);
+  R_SetupBspTessFactorsSceneConstants(state,pGVar3);
   local_1a8.surfCount = 0;
   local_200 = (GfxShaderBufferRWView *)((ulonglong)local_200 & 0xffffffff00000000);
   do {
-    plVar11 = R_GetComputeCmdData(local_1e0,local_1e8);
-    pCVar9 = local_1f8;
+    plVar10 = R_GetComputeCmdData(local_1e0,local_1e8);
+    state_00 = local_1f8;
     pGVar6 = ((rgp.world)->surfaces).surfaces;
-    uVar15 = pGVar6[*(int *)((longlong)plVar11 + 0x24)].transientZone;
-    pGVar6 = pGVar6 + *(int *)((longlong)plVar11 + 0x24);
-    if (uVar15 == 0) {
+    uVar14 = pGVar6[*(int *)((longlong)plVar10 + 0x24)].transientZone;
+    pGVar6 = pGVar6 + *(int *)((longlong)plVar10 + 0x24);
+    if (uVar14 == 0) {
 LAB_1421c2382:
-      uVar16 = 0;
-      uVar13 = (pGVar6->tris).baseIndex / 3;
-      uVar19 = 0;
-      if ((int)plVar11[5] == 0) {
+      uVar15 = 0;
+      uVar12 = (pGVar6->tris).baseIndex / 3;
+      uVar18 = 0;
+      if ((int)plVar10[5] == 0) {
 LAB_1421c2441:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",
                            0x3a3,ASSERT_TYPE_ASSERT,"(triCount)","%s");
       }
-      puVar17 = &(pGVar6->tris).triCount;
+      puVar16 = &(pGVar6->tris).triCount;
       do {
-        if (*(uint *)(puVar17 + 1) != (uVar16 + uVar13) * 3) {
+        if (*(uint *)(puVar16 + 1) != (uVar15 + uVar12) * 3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp"
                              ,0x39f,ASSERT_TYPE_ASSERT,
                              "(surface->tris.baseIndex == ( firstTri + triCount ) * 3)","%s");
         }
-        if (((srfTriangles_t *)(puVar17 + -5))->posOffset != (pGVar6->tris).posOffset) {
+        if (((srfTriangles_t *)(puVar16 + -5))->posOffset != (pGVar6->tris).posOffset) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp"
                              ,0x3a0,ASSERT_TYPE_ASSERT,
                              "(surface->tris.posOffset == firstSurface->tris.posOffset)","%s");
         }
-        uVar19 = uVar19 + 1;
-        uVar16 = uVar16 + *puVar17;
-        puVar17 = puVar17 + 0x14;
-      } while (uVar19 < *(uint *)(plVar11 + 5));
-      if (uVar16 == 0) goto LAB_1421c2441;
-      uVar15 = pGVar6->transientZone;
-      uVar19 = local_1a8.surfCount;
-      if (uVar15 != local_208) {
+        uVar18 = uVar18 + 1;
+        uVar15 = uVar15 + *puVar16;
+        puVar16 = puVar16 + 0x14;
+      } while (uVar18 < *(uint *)(plVar10 + 5));
+      if (uVar15 == 0) goto LAB_1421c2441;
+      uVar14 = pGVar6->transientZone;
+      uVar18 = local_1a8.surfCount;
+      if (uVar14 != local_208) {
         if (local_1a8.surfCount != 0) {
           R_FlushBspTessFactorsComputeBatch(local_1f8,&local_1a8);
-          uVar15 = pGVar6->transientZone;
+          uVar14 = pGVar6->transientZone;
           local_1a8.surfCount = 0;
         }
-        uVar19 = local_1a8.surfCount;
-        if ((local_1f0->transientDrawContext).zoneCount <= (uint)uVar15) {
+        uVar18 = local_1a8.surfCount;
+        if ((local_1f0->transientDrawContext).zoneCount <= (uint)uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x2a,
                              ASSERT_TYPE_ASSERT,
@@ -993,7 +993,7 @@ LAB_1421c2441:
                              "transientZoneIndex doesn\'t index worldTransientContext.zoneCount\n\t%i not in [0, %i)"
                             );
         }
-        pGVar5 = (local_1f0->transientDrawContext).drawVertsPtr[uVar15];
+        pGVar5 = (local_1f0->transientDrawContext).drawVertsPtr[uVar14];
         if (pGVar5 == (GfxWorldDrawVerts *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp"
@@ -1001,68 +1001,68 @@ LAB_1421c2441:
         }
         local_58 = &pGVar5->indexBufferView;
         local_50 = &g_worldDraw->displacementParmsView;
-        R_SetComputeViews(pCVar9,0,3,&local_58);
+        R_SetComputeViews(state_00,0,3,&local_58);
         local_1b8 = (GfxShaderBufferView *)&(pGVar5->posBuffer)._padding_;
-        R_SetComputeViews(pCVar9,0xe,1,&local_1b8);
+        R_SetComputeViews(state_00,0xe,1,&local_1b8);
         local_1b0 = (GfxShaderBufferView *)&(pGVar5->auxBuffer)._padding_;
-        R_SetComputeViews(pCVar9,0xf,1,&local_1b0);
+        R_SetComputeViews(state_00,0xf,1,&local_1b0);
         local_208 = pGVar6->transientZone;
       }
-      param_1 = local_1f8;
-      uVar20 = (pGVar6->tris).displacementParmsOffset;
-      uVar14 = pGVar6->surfDataIndex;
-      local_1a8.placementArray[uVar19] = (GfxPlacement *)plVar11[1];
-      uVar12 = (ulonglong)local_1a8.surfCount;
-      if (uVar20 == 0xffffffff) {
+      state = local_1f8;
+      uVar19 = (pGVar6->tris).displacementParmsOffset;
+      uVar13 = pGVar6->surfDataIndex;
+      local_1a8.placementArray[uVar18] = (GfxPlacement *)plVar10[1];
+      uVar11 = (ulonglong)local_1a8.surfCount;
+      if (uVar19 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",
                            0x2be,ASSERT_TYPE_ASSERT,"(displacementParmsOffset != (-1))","%s");
       }
-      iVar2 = *(int *)((longlong)plVar11 + 0x2c);
-      local_1a8.surfArray[uVar12].triCount = uVar16;
-      uVar16 = *(uint *)(plVar11 + 4);
-      local_1a8.surfArray[uVar12].displacementParmsOffset = uVar20;
-      local_1a8.surfArray[uVar12].surfID = uVar14;
-      local_1a8.surfArray[uVar12].firstTri = uVar13;
-      local_1a8.surfArray[uVar12].indirectArgsOffset = (iVar2 + 0xc02) * 0x10;
-      local_1a8.surfArray[uVar12].sequence = (uint)local_200;
-      if ((uVar16 & 0xffffff00) != 0) {
+      iVar2 = *(int *)((longlong)plVar10 + 0x2c);
+      local_1a8.surfArray[uVar11].triCount = uVar15;
+      uVar15 = *(uint *)(plVar10 + 4);
+      local_1a8.surfArray[uVar11].displacementParmsOffset = uVar19;
+      local_1a8.surfArray[uVar11].surfID = uVar13;
+      local_1a8.surfArray[uVar11].firstTri = uVar12;
+      local_1a8.surfArray[uVar11].indirectArgsOffset = (iVar2 + 0xc02) * 0x10;
+      local_1a8.surfArray[uVar11].sequence = (uint)local_200;
+      if ((uVar15 & 0xffffff00) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_displacement.cpp",
                            0x2c8,ASSERT_TYPE_ASSERT,"(!(cmd->sceneViewType & ~0xff))","%s");
       }
-      local_1a8.surfArray[uVar12].sceneViewTypeAndNoTess =
-           (int)plVar11[7] << 8 | *(uint *)(plVar11 + 4);
-      uVar16 = local_1a8.surfCount + 1;
+      local_1a8.surfArray[uVar11].sceneViewTypeAndNoTess =
+           (int)plVar10[7] << 8 | *(uint *)(plVar10 + 4);
+      uVar15 = local_1a8.surfCount + 1;
       local_200 = (GfxShaderBufferRWView *)CONCAT44(local_200._4_4_,(uint)local_200 + 1);
-      local_1a8.surfCount = uVar16;
-      if (uVar16 == bspDisplacementGlob.sliceCount) {
+      local_1a8.surfCount = uVar15;
+      if (uVar15 == bspDisplacementGlob.sliceCount) {
         R_FlushBspTessFactorsComputeBatch(local_1f8,&local_1a8);
-        uVar16 = 0;
+        uVar15 = 0;
         local_1a8.surfCount = 0;
       }
     }
     else {
-      if (*plVar11 == 0) {
+      if (*plVar10 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.h",0x1bf,
                            ASSERT_TYPE_ASSERT,"(data)","%s");
       }
-      if (0x5ff < uVar15) {
+      if (0x5ff < uVar14) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(*plVar11 + 0x169cfc + (ulonglong)(uVar15 >> 5) * 4) &
-          0x80000000U >> ((byte)uVar15 & 0x1f)) != 0) goto LAB_1421c2382;
+      if ((*(uint *)(*plVar10 + 0x169cfc + (ulonglong)(uVar14 >> 5) * 4) &
+          0x80000000U >> ((byte)uVar14 & 0x1f)) != 0) goto LAB_1421c2382;
     }
     local_1e8 = R_NextComputeCmdOfSameType(local_1e0,local_1e8);
     if (local_1e8 == (ComputeCmdHeader *)0x0) {
-      if (uVar16 != 0) {
-        R_FlushBspTessFactorsComputeBatch(param_1,&local_1a8);
+      if (uVar15 != 0) {
+        R_FlushBspTessFactorsComputeBatch(state,&local_1a8);
       }
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+      R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
       return;
     }
   } while( true );
@@ -1088,33 +1088,34 @@ LAB_1421c2441:
 
 bool __cdecl
 R_AddBspSurfTessFactorsComputeCmd
-          (GfxBackEndData *param_1,GfxSceneViewType param_2,GfxPlacement *param_3,
-          GfxDrawSurf *param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxBackEndData *data,GfxSceneViewType sceneViewType,GfxPlacement *placement,
+          GfxDrawSurf *drawSurf,uint firstSurfIndex,uint surfCount,uint indirectArgsOffset,
+          int enableNoTess)
 
 {
-  ComputeCmdList *pCVar1;
+  ComputeCmdList *list;
+  ulong64 uVar1;
   ulong64 uVar2;
-  ulong64 uVar3;
-  bool bVar4;
-  undefined8 *puVar5;
+  bool bVar3;
+  undefined8 *data_00;
   
-  pCVar1 = (param_1->compute).cmdList;
-  puVar5 = R_AllocComputeCmdDataAligned(pCVar1,0x40,8);
-  if (puVar5 != (undefined8 *)0x0) {
-    uVar2 = (param_4->packed).p0;
-    uVar3 = (param_4->packed).p1;
-    *(uint *)((longlong)puVar5 + 0x24) = param_5;
-    *(uint *)(puVar5 + 5) = param_6;
-    *puVar5 = param_1;
-    puVar5[1] = param_3;
-    puVar5[2] = uVar2;
-    puVar5[3] = uVar3;
-    *(GfxSceneViewType *)(puVar5 + 4) = param_2;
-    *(uint *)((longlong)puVar5 + 0x2c) = param_7;
-    puVar5[6] = 0;
-    *(int *)(puVar5 + 7) = param_8;
-    bVar4 = R_AddComputeCmd(pCVar1,COMPUTECMD_BSP_TESS_FACTORS,puVar5);
-    if (bVar4) {
+  list = (data->compute).cmdList;
+  data_00 = R_AllocComputeCmdDataAligned(list,0x40,8);
+  if (data_00 != (undefined8 *)0x0) {
+    uVar1 = (drawSurf->packed).p0;
+    uVar2 = (drawSurf->packed).p1;
+    *(uint *)((longlong)data_00 + 0x24) = firstSurfIndex;
+    *(uint *)(data_00 + 5) = surfCount;
+    *data_00 = data;
+    data_00[1] = placement;
+    data_00[2] = uVar1;
+    data_00[3] = uVar2;
+    *(GfxSceneViewType *)(data_00 + 4) = sceneViewType;
+    *(uint *)((longlong)data_00 + 0x2c) = indirectArgsOffset;
+    data_00[6] = 0;
+    *(int *)(data_00 + 7) = enableNoTess;
+    bVar3 = R_AddComputeCmd(list,COMPUTECMD_BSP_TESS_FACTORS,data_00);
+    if (bVar3) {
       return true;
     }
   }

@@ -7,16 +7,16 @@
 
 void __thiscall
 hknpRestitutionModifier::manifoldCreatedCallback
-          (hknpRestitutionModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldCreatedCallbackInput *param_5)
+          (hknpRestitutionModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,
+          ManifoldCreatedCallbackInput *input)
 
 {
   undefined1 (*pauVar1) [32];
   undefined1 auVar2 [32];
   
   pauVar1 = hknpManifoldCollisionCache::allocateProperty
-                      (param_5->m_collisionCache,FIRST_PROPERTY_KEY,0x20,0x10);
+                      (input->m_collisionCache,FIRST_PROPERTY_KEY,0x20,0x10);
   auVar2._16_16_ = (undefined1  [16])g_vectorfConstants[5];
   auVar2._0_16_ = (undefined1  [16])g_vectorfConstants[5];
   *pauVar1 = auVar2;
@@ -58,7 +58,8 @@ int __thiscall hknpRestitutionModifier::getEnabledFunctions(hknpRestitutionModif
 
 void __cdecl
 `anonymous_namespace'::shuffleById<unsigned_int,float>
-          (int param_1,uint *param_2,float *param_3,uint *param_4,float *param_5,float *param_6)
+          (int numIds,uint *oldIds,float *oldValues,uint *newIds,float *defaultValue,
+          float *newValuesOut)
 
 {
   uint *puVar1;
@@ -68,29 +69,29 @@ void __cdecl
   longlong lVar5;
   longlong lVar6;
   
-  if (0 < param_1) {
-    lVar5 = (longlong)param_2 - (longlong)param_6;
-    lVar6 = (longlong)param_1;
+  if (0 < numIds) {
+    lVar5 = (longlong)oldIds - (longlong)newValuesOut;
+    lVar6 = (longlong)numIds;
     do {
-      puVar1 = (uint *)(lVar5 + (longlong)param_6);
-      uVar2 = *(uint *)((longlong)puVar1 + ((longlong)param_4 - (longlong)param_2));
+      puVar1 = (uint *)(lVar5 + (longlong)newValuesOut);
+      uVar2 = *(uint *)((longlong)puVar1 + ((longlong)newIds - (longlong)oldIds));
       if (*puVar1 == uVar2) {
-        fVar3 = *(float *)((longlong)puVar1 + ((longlong)param_3 - (longlong)param_2));
+        fVar3 = *(float *)((longlong)puVar1 + ((longlong)oldValues - (longlong)oldIds));
 LAB_142f876d2:
-        *param_6 = fVar3;
+        *newValuesOut = fVar3;
       }
       else {
-        *param_6 = *param_5;
+        *newValuesOut = *defaultValue;
         lVar4 = 0;
         do {
-          if (param_2[lVar4] == uVar2) {
-            fVar3 = param_3[lVar4];
+          if (oldIds[lVar4] == uVar2) {
+            fVar3 = oldValues[lVar4];
             goto LAB_142f876d2;
           }
           lVar4 = lVar4 + 1;
-        } while (lVar4 < param_1);
+        } while (lVar4 < numIds);
       }
-      param_6 = param_6 + 1;
+      newValuesOut = newValuesOut + 1;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
   }
@@ -106,9 +107,9 @@ LAB_142f876d2:
 
 void __cdecl
 checkContactsForRestitution
-          (hknpSolverInfo *param_1,hknpStreamContactJacobian *param_2,hknpMotion *param_3,
-          hknpMotion *param_4,hkVector4f *param_5,float *param_6,hknpManifoldCollisionCache *param_7
-          ,hkSimdFloat32 *param_8)
+          (hknpSolverInfo *solverInfo,hknpStreamContactJacobian *jac,hknpMotion *motionA,
+          hknpMotion *motionB,hkVector4f *normal,float *minVelocities,
+          hknpManifoldCollisionCache *cache,hkSimdFloat32 *effInvMassAtCenter)
 
 {
   byte bVar1;
@@ -119,18 +120,18 @@ checkContactsForRestitution
   float *pfVar6;
   float *pfVar7;
   __m128 *p_Var8;
-  int iVar9;
-  longlong lVar10;
+  int point;
+  longlong lVar9;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  float fVar15;
+  float fVar14;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [16];
-  undefined1 auVar19 [64];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [16];
+  undefined1 auVar18 [64];
   undefined1 auStackY_108 [32];
   __m128 local_c8;
   undefined1 local_b8 [16];
@@ -139,76 +140,75 @@ checkContactsForRestitution
   ulonglong local_88;
   undefined8 local_48;
   undefined8 uStack_40;
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_108;
-  bVar1 = param_7->m_numContactPoints;
-  hknpContactJacobianUtil::getProjVelDiff
-            (param_2,param_3,param_4,param_5,(hkSimdFloat32 *)&local_c8);
-  auVar14 = vunpcklps_avx((undefined1  [16])local_c8,local_b8);
-  auVar13 = vunpcklps_avx(local_a8,local_98);
-  fVar15 = param_1->m_nominalGravityLength;
+  bVar1 = cache->m_numContactPoints;
+  hknpContactJacobianUtil::getProjVelDiff(jac,motionA,motionB,normal,(hkSimdFloat32 *)&local_c8);
+  auVar13 = vunpcklps_avx((undefined1  [16])local_c8,local_b8);
+  auVar12 = vunpcklps_avx(local_a8,local_98);
+  fVar14 = solverInfo->m_nominalGravityLength;
   bVar5 = false;
-  iVar9 = 0;
-  auVar13 = vmovlhps_avx(auVar14,auVar13);
-  auVar19 = ZEXT1664(auVar13);
-  auVar14 = *(undefined1 (*) [16])(param_1->m_deltaTime).m_real.m128_f32;
-  auVar12._0_4_ = fVar15 * 1.0 * auVar14._0_4_;
-  auVar12._4_4_ = fVar15 * 1.0 * auVar14._4_4_;
-  auVar12._8_4_ = fVar15 * 1.0 * auVar14._8_4_;
-  auVar12._12_4_ = fVar15 * 1.0 * auVar14._12_4_;
-  auVar17._0_12_ = ZEXT812(0);
-  auVar17._12_4_ = 0;
-  auVar18 = ZEXT1664(auVar17);
-  auVar12 = vsubps_avx(auVar17,auVar12);
-  auVar16 = ZEXT1664(auVar12);
+  point = 0;
+  auVar12 = vmovlhps_avx(auVar13,auVar12);
+  auVar18 = ZEXT1664(auVar12);
+  auVar13 = *(undefined1 (*) [16])(solverInfo->m_deltaTime).m_real.m128_f32;
+  auVar11._0_4_ = fVar14 * 1.0 * auVar13._0_4_;
+  auVar11._4_4_ = fVar14 * 1.0 * auVar13._4_4_;
+  auVar11._8_4_ = fVar14 * 1.0 * auVar13._8_4_;
+  auVar11._12_4_ = fVar14 * 1.0 * auVar13._12_4_;
+  auVar16._0_12_ = ZEXT812(0);
+  auVar16._12_4_ = 0;
+  auVar17 = ZEXT1664(auVar16);
+  auVar11 = vsubps_avx(auVar16,auVar11);
+  auVar15 = ZEXT1664(auVar11);
   if (bVar1 != 0) {
-    lVar10 = 0;
+    lVar9 = 0;
     local_48 = unaff_XMM6_Qa;
     uStack_40 = unaff_XMM6_Qb;
     p_Var8 = &local_c8;
     bVar5 = false;
     do {
-      fVar15 = param_6[iVar9];
-      if (fVar15 < auVar16._0_4_) {
-        if (fVar15 * g_vectorfConstants[0x17].m128_f32[0] < SUB164((*p_Var8).m128_f32,0)) {
-          pfVar6 = hknpContactJacobianUtil::accessPointRhs(param_2,iVar9);
-          pfVar7 = hknpContactJacobianUtil::accessPointEffectiveMass(param_2,iVar9);
-          auVar14 = vrcpps_avx((undefined1  [16])(param_1->m_damping).m_real);
+      fVar14 = minVelocities[point];
+      if (fVar14 < auVar15._0_4_) {
+        if (fVar14 * g_vectorfConstants[0x17].m128_f32[0] < SUB164((*p_Var8).m128_f32,0)) {
+          pfVar6 = hknpContactJacobianUtil::accessPointRhs(jac,point);
+          pfVar7 = hknpContactJacobianUtil::accessPointEffectiveMass(jac,point);
+          auVar13 = vrcpps_avx((undefined1  [16])(solverInfo->m_damping).m_real);
           bVar5 = true;
-          auVar12 = vsubps_avx(auVar18._0_16_,auVar14);
-          auVar13 = ZEXT416((uint)((int)(param_7->m_restitution).m_value << 0x10));
-          auVar13 = vshufps_avx(auVar13,auVar13,0);
-          *pfVar6 = auVar13._0_4_ * auVar12._0_4_ * fVar15 *
-                    *pfVar7 * (param_8->m_real).m128_f32[0] * auVar14._0_4_;
-          param_6[lVar10] = 0.0;
+          auVar11 = vsubps_avx(auVar17._0_16_,auVar13);
+          auVar12 = ZEXT416((uint)((int)(cache->m_restitution).m_value << 0x10));
+          auVar12 = vshufps_avx(auVar12,auVar12,0);
+          *pfVar6 = auVar12._0_4_ * auVar11._0_4_ * fVar14 *
+                    *pfVar7 * (effInvMassAtCenter->m_real).m128_f32[0] * auVar13._0_4_;
+          minVelocities[lVar9] = 0.0;
         }
       }
-      auVar13 = auVar19._0_16_;
-      iVar9 = iVar9 + 1;
-      lVar10 = lVar10 + 1;
+      auVar12 = auVar18._0_16_;
+      point = point + 1;
+      lVar9 = lVar9 + 1;
       p_Var8 = p_Var8 + 1;
-    } while (lVar10 < (longlong)(ulonglong)(uint)bVar1);
-    auVar14 = *(undefined1 (*) [16])(param_1->m_deltaTime).m_real.m128_f32;
+    } while (lVar9 < (longlong)(ulonglong)(uint)bVar1);
+    auVar13 = *(undefined1 (*) [16])(solverInfo->m_deltaTime).m_real.m128_f32;
   }
-  auVar11._0_4_ = auVar14._0_4_ * 1.0 + *param_6;
-  auVar11._4_4_ = auVar14._4_4_ * 1.0 + param_6[1];
-  auVar11._8_4_ = auVar14._8_4_ * 1.0 + param_6[2];
-  auVar11._12_4_ = auVar14._12_4_ * 1.0 + param_6[3];
-  lVar10 = (longlong)((0xf >> (4 - bVar1 & 0x1f)) << 2);
-  auVar14 = vminps_avx(auVar11,auVar13);
-  uVar2 = hkVector4fComparison_maskToComparison32[lVar10 + 1];
-  uVar3 = hkVector4fComparison_maskToComparison32[lVar10 + 2];
-  uVar4 = hkVector4fComparison_maskToComparison32[lVar10 + 3];
-  *param_6 = (float)(auVar14._0_4_ & hkVector4fComparison_maskToComparison32[lVar10]);
-  param_6[1] = (float)(auVar14._4_4_ & uVar2);
-  param_6[2] = (float)(auVar14._8_4_ & uVar3);
-  param_6[3] = (float)(auVar14._12_4_ & uVar4);
+  auVar10._0_4_ = auVar13._0_4_ * 1.0 + *minVelocities;
+  auVar10._4_4_ = auVar13._4_4_ * 1.0 + minVelocities[1];
+  auVar10._8_4_ = auVar13._8_4_ * 1.0 + minVelocities[2];
+  auVar10._12_4_ = auVar13._12_4_ * 1.0 + minVelocities[3];
+  lVar9 = (longlong)((0xf >> (4 - bVar1 & 0x1f)) << 2);
+  auVar13 = vminps_avx(auVar10,auVar12);
+  uVar2 = hkVector4fComparison_maskToComparison32[lVar9 + 1];
+  uVar3 = hkVector4fComparison_maskToComparison32[lVar9 + 2];
+  uVar4 = hkVector4fComparison_maskToComparison32[lVar9 + 3];
+  *minVelocities = (float)(auVar13._0_4_ & hkVector4fComparison_maskToComparison32[lVar9]);
+  minVelocities[1] = (float)(auVar13._4_4_ & uVar2);
+  minVelocities[2] = (float)(auVar13._8_4_ & uVar3);
+  minVelocities[3] = (float)(auVar13._12_4_ & uVar4);
   if (bVar5) {
-    hknpContactJacobianUtil::enableStickiness(param_2,false);
-    hknpContactJacobianUtil::scaleFriction(param_2,0.25,0.0);
-    (param_7->m_manifoldSolverInfo).m_frictionRhsMultiplier.m_value = 0;
-    *(__m128 *)param_6 = g_vectorfConstants[5];
+    hknpContactJacobianUtil::enableStickiness(jac,false);
+    hknpContactJacobianUtil::scaleFriction(jac,0.25,0.0);
+    (cache->m_manifoldSolverInfo).m_frictionRhsMultiplier.m_value = 0;
+    *(__m128 *)minVelocities = g_vectorfConstants[5];
   }
   return;
 }
@@ -221,20 +221,19 @@ checkContactsForRestitution
 
 void __thiscall
 hknpRestitutionModifier::postContactJacobianSetup
-          (hknpRestitutionModifier *this,hknpSimulationThreadContext *param_1,
-          hknpSolverInfo *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifoldCollisionCache *param_5,hknpManifold *param_6,
-          hknpStreamContactJacobian *param_7)
+          (hknpRestitutionModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpManifold *manifold,hknpStreamContactJacobian *jac)
 
 {
   float fVar1;
   byte bVar2;
   undefined1 auVar3 [16];
-  uchar *puVar4;
+  uchar *newValuesOut;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
   undefined1 auStackY_f8 [32];
   float local_b8 [2];
   hknpCdBodyBase *local_b0;
@@ -246,57 +245,57 @@ hknpRestitutionModifier::postContactJacobianSetup
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_b0 = param_4;
-  if ((param_5 != (hknpManifoldCollisionCache *)0x0) &&
-     (((param_5->m_restitution).m_value & 0x7fffU) != 0)) {
-    local_98.m128_u64[0] = param_6->_padding_;
-    local_98.m128_u64[1] = param_6->_padding_;
-    bVar2 = param_5->m_numContactPoints;
-    if (((param_5->_padding_ & 0x40000000000) != 0) &&
-       (puVar4 = param_5->m_padding2 +
-                 ((ulonglong)
-                  ((*(uint *)((longlong)&param_5->_padding_ + 4) >> 6 & 0x3c) +
-                  (uint)*(byte *)((longlong)&param_5->_padding_ + 3) * 0x10) - 0x3e),
-       puVar4 != (uchar *)0x0)) {
-      local_a8 = *(undefined1 (*) [8])puVar4;
-      _fStack_a0 = *(undefined8 *)(puVar4 + 8);
-      hknpManifoldCollisionCache::getPointIds(param_5,local_88);
+  local_b0 = cdBodyB;
+  if ((cache != (hknpManifoldCollisionCache *)0x0) &&
+     (((cache->m_restitution).m_value & 0x7fffU) != 0)) {
+    local_98.m128_u64[0] = manifold->_padding_;
+    local_98.m128_u64[1] = manifold->_padding_;
+    bVar2 = cache->m_numContactPoints;
+    if (((cache->_padding_ & 0x40000000000) != 0) &&
+       (newValuesOut = cache->m_padding2 +
+                       ((ulonglong)
+                        ((*(uint *)((longlong)&cache->_padding_ + 4) >> 6 & 0x3c) +
+                        (uint)*(byte *)((longlong)&cache->_padding_ + 3) * 0x10) - 0x3e),
+       newValuesOut != (uchar *)0x0)) {
+      local_a8 = *(undefined1 (*) [8])newValuesOut;
+      _fStack_a0 = *(undefined8 *)(newValuesOut + 8);
+      hknpManifoldCollisionCache::getPointIds(cache,local_88);
       local_b8[0] = 0.0;
       `anonymous_namespace'::shuffleById<unsigned_int,float>
-                ((uint)bVar2,(uint *)(puVar4 + 0x10),(float *)local_a8,local_88,local_b8,
-                 (float *)puVar4);
+                ((uint)bVar2,(uint *)(newValuesOut + 0x10),(float *)local_a8,local_88,local_b8,
+                 (float *)newValuesOut);
       if (bVar2 != 0) {
-        memcpy(puVar4 + 0x10,local_88,(ulonglong)bVar2 << 2);
+        memcpy(newValuesOut + 0x10,local_88,(ulonglong)bVar2 << 2);
       }
+      auVar4._8_8_ = 0;
+      auVar4._0_8_ = *(ulonglong *)cdBodyA->m_motion->m_inverseInertia;
+      auVar4 = vpunpcklwd_avx((undefined1  [16])0x0,auVar4);
+      auVar3 = vshufps_avx(auVar4,auVar4,0xff);
       auVar5._8_8_ = 0;
-      auVar5._0_8_ = *(ulonglong *)param_3->m_motion->m_inverseInertia;
-      auVar5 = vpunpcklwd_avx((undefined1  [16])0x0,auVar5);
-      auVar3 = vshufps_avx(auVar5,auVar5,0xff);
-      auVar6._8_8_ = 0;
-      auVar6._0_8_ = *(ulonglong *)local_b0->m_motion->m_inverseInertia;
-      auVar5 = vpunpcklwd_avx((undefined1  [16])0x0,auVar6);
-      auVar5 = vshufps_avx(auVar5,auVar5,0xff);
-      auVar7 = auVar3;
-      auVar8 = auVar5;
-      if (((param_6->m_dataFields).m_storage & 2) != 0) {
-        fVar1 = *(float *)(param_6->m_scratch + 0xc);
-        auVar7._0_4_ = fVar1 * auVar3._0_4_;
-        auVar7._4_4_ = fVar1 * auVar3._4_4_;
-        auVar7._8_4_ = fVar1 * auVar3._8_4_;
-        auVar7._12_4_ = fVar1 * auVar3._12_4_;
-        fVar1 = *(float *)(param_6->m_scratch + 0x1c);
-        auVar8._0_4_ = fVar1 * auVar5._0_4_;
-        auVar8._4_4_ = fVar1 * auVar5._4_4_;
-        auVar8._8_4_ = fVar1 * auVar5._8_4_;
-        auVar8._12_4_ = fVar1 * auVar5._12_4_;
+      auVar5._0_8_ = *(ulonglong *)local_b0->m_motion->m_inverseInertia;
+      auVar4 = vpunpcklwd_avx((undefined1  [16])0x0,auVar5);
+      auVar4 = vshufps_avx(auVar4,auVar4,0xff);
+      auVar6 = auVar3;
+      auVar7 = auVar4;
+      if (((manifold->m_dataFields).m_storage & 2) != 0) {
+        fVar1 = *(float *)(manifold->m_scratch + 0xc);
+        auVar6._0_4_ = fVar1 * auVar3._0_4_;
+        auVar6._4_4_ = fVar1 * auVar3._4_4_;
+        auVar6._8_4_ = fVar1 * auVar3._8_4_;
+        auVar6._12_4_ = fVar1 * auVar3._12_4_;
+        fVar1 = *(float *)(manifold->m_scratch + 0x1c);
+        auVar7._0_4_ = fVar1 * auVar4._0_4_;
+        auVar7._4_4_ = fVar1 * auVar4._4_4_;
+        auVar7._8_4_ = fVar1 * auVar4._8_4_;
+        auVar7._12_4_ = fVar1 * auVar4._12_4_;
       }
-      local_a8._4_4_ = auVar8._4_4_ + auVar7._4_4_;
-      local_a8._0_4_ = auVar8._0_4_ + auVar7._0_4_;
-      fStack_9c = auVar8._12_4_ + auVar7._12_4_;
-      fStack_a0 = auVar8._8_4_ + auVar7._8_4_;
+      local_a8._4_4_ = auVar7._4_4_ + auVar6._4_4_;
+      local_a8._0_4_ = auVar7._0_4_ + auVar6._0_4_;
+      fStack_9c = auVar7._12_4_ + auVar6._12_4_;
+      fStack_a0 = auVar7._8_4_ + auVar6._8_4_;
       checkContactsForRestitution
-                (param_2,param_7,param_3->m_motion,local_b0->m_motion,(hkVector4f *)&local_98,
-                 (float *)puVar4,param_5,(hkSimdFloat32 *)local_a8);
+                (solverInfo,jac,cdBodyA->m_motion,local_b0->m_motion,(hkVector4f *)&local_98,
+                 (float *)newValuesOut,cache,(hkSimdFloat32 *)local_a8);
     }
   }
   return;
@@ -310,23 +309,23 @@ hknpRestitutionModifier::postContactJacobianSetup
 
 void __thiscall
 hknpRestitutionModifier::postContactJacobianReused
-          (hknpRestitutionModifier *this,hknpSimulationThreadContext *param_1,
-          hknpSolverInfo *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifoldCollisionCache *param_5,hknpStreamContactJacobian *param_6)
+          (hknpRestitutionModifier *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,
+          hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpStreamContactJacobian *jac)
 
 {
   float fVar1;
   byte bVar2;
-  hknpMotion *phVar3;
-  hknpMotion *phVar4;
-  JacModInertiaFactor *pJVar5;
-  uchar *puVar6;
-  undefined1 auVar7 [16];
+  hknpMotion *motionA;
+  hknpMotion *motionB;
+  JacModInertiaFactor *pJVar3;
+  uchar *newValuesOut;
+  undefined1 auVar4 [16];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   undefined1 auVar8 [16];
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  undefined1 auVar9 [64];
   undefined1 auStackY_118 [32];
   float local_d8 [4];
   undefined1 local_c8 [8];
@@ -337,60 +336,60 @@ hknpRestitutionModifier::postContactJacobianReused
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((param_5 != (hknpManifoldCollisionCache *)0x0) &&
-     (((param_5->m_restitution).m_value & 0x7fffU) != 0)) {
-    local_b8.m128_u64[0] = (param_6->m_normal).m_quad.m128_u64[0];
-    local_b8.m128_u64[1] = (param_6->m_normal).m_quad.m128_u64[1];
-    bVar2 = param_5->m_numContactPoints;
-    if (((param_5->_padding_ & 0x40000000000) != 0) &&
-       (puVar6 = param_5->m_padding2 +
-                 ((ulonglong)
-                  ((*(uint *)((longlong)&param_5->_padding_ + 4) >> 6 & 0x3c) +
-                  (uint)*(byte *)((longlong)&param_5->_padding_ + 3) * 0x10) - 0x3e),
-       puVar6 != (uchar *)0x0)) {
-      local_c8 = *(undefined1 (*) [8])puVar6;
-      _fStack_c0 = *(undefined8 *)(puVar6 + 8);
-      hknpManifoldCollisionCache::getPointIds(param_5,local_a8);
+  if ((cache != (hknpManifoldCollisionCache *)0x0) &&
+     (((cache->m_restitution).m_value & 0x7fffU) != 0)) {
+    local_b8.m128_u64[0] = (jac->m_normal).m_quad.m128_u64[0];
+    local_b8.m128_u64[1] = (jac->m_normal).m_quad.m128_u64[1];
+    bVar2 = cache->m_numContactPoints;
+    if (((cache->_padding_ & 0x40000000000) != 0) &&
+       (newValuesOut = cache->m_padding2 +
+                       ((ulonglong)
+                        ((*(uint *)((longlong)&cache->_padding_ + 4) >> 6 & 0x3c) +
+                        (uint)*(byte *)((longlong)&cache->_padding_ + 3) * 0x10) - 0x3e),
+       newValuesOut != (uchar *)0x0)) {
+      local_c8 = *(undefined1 (*) [8])newValuesOut;
+      _fStack_c0 = *(undefined8 *)(newValuesOut + 8);
+      hknpManifoldCollisionCache::getPointIds(cache,local_a8);
       local_d8[0] = 0.0;
       `anonymous_namespace'::shuffleById<unsigned_int,float>
-                ((uint)bVar2,(uint *)(puVar6 + 0x10),(float *)local_c8,local_a8,local_d8,
-                 (float *)puVar6);
+                ((uint)bVar2,(uint *)(newValuesOut + 0x10),(float *)local_c8,local_a8,local_d8,
+                 (float *)newValuesOut);
       if (bVar2 != 0) {
-        memcpy(puVar6 + 0x10,local_a8,(ulonglong)bVar2 << 2);
+        memcpy(newValuesOut + 0x10,local_a8,(ulonglong)bVar2 << 2);
       }
-      phVar3 = param_3->m_motion;
-      phVar4 = param_4->m_motion;
-      auVar7._8_8_ = 0;
-      auVar7._0_8_ = *(ulonglong *)phVar3->m_inverseInertia;
-      auVar7 = vpunpcklwd_avx((undefined1  [16])0x0,auVar7);
-      auVar8._8_8_ = 0;
-      auVar8._0_8_ = *(ulonglong *)phVar4->m_inverseInertia;
-      auVar8 = vpunpcklwd_avx((undefined1  [16])0x0,auVar8);
-      auVar8 = vshufps_avx(auVar8,auVar8,0xff);
-      auVar12 = ZEXT1664(auVar8);
-      auVar7 = vshufps_avx(auVar7,auVar7,0xff);
-      auVar10 = ZEXT1664(auVar7);
-      pJVar5 = hknpStreamContactSolver::getInertiaModifier(param_6);
-      auVar11 = auVar12._0_16_;
-      auVar9 = auVar10._0_16_;
-      if (pJVar5 != (JacModInertiaFactor *)0x0) {
-        fVar1 = (pJVar5->m_inertiaFactorA).m_quad.m128_f32[3];
-        auVar9._0_4_ = fVar1 * auVar10._0_4_;
-        auVar9._4_4_ = fVar1 * auVar10._4_4_;
-        auVar9._8_4_ = fVar1 * auVar10._8_4_;
-        auVar9._12_4_ = fVar1 * auVar10._12_4_;
-        fVar1 = (pJVar5->m_inertiaFactorB).m_quad.m128_f32[3];
-        auVar11._0_4_ = fVar1 * auVar12._0_4_;
-        auVar11._4_4_ = fVar1 * auVar12._4_4_;
-        auVar11._8_4_ = fVar1 * auVar12._8_4_;
-        auVar11._12_4_ = fVar1 * auVar12._12_4_;
+      motionA = cdBodyA->m_motion;
+      motionB = cdBodyB->m_motion;
+      auVar4._8_8_ = 0;
+      auVar4._0_8_ = *(ulonglong *)motionA->m_inverseInertia;
+      auVar4 = vpunpcklwd_avx((undefined1  [16])0x0,auVar4);
+      auVar5._8_8_ = 0;
+      auVar5._0_8_ = *(ulonglong *)motionB->m_inverseInertia;
+      auVar5 = vpunpcklwd_avx((undefined1  [16])0x0,auVar5);
+      auVar5 = vshufps_avx(auVar5,auVar5,0xff);
+      auVar9 = ZEXT1664(auVar5);
+      auVar4 = vshufps_avx(auVar4,auVar4,0xff);
+      auVar7 = ZEXT1664(auVar4);
+      pJVar3 = hknpStreamContactSolver::getInertiaModifier(jac);
+      auVar8 = auVar9._0_16_;
+      auVar6 = auVar7._0_16_;
+      if (pJVar3 != (JacModInertiaFactor *)0x0) {
+        fVar1 = (pJVar3->m_inertiaFactorA).m_quad.m128_f32[3];
+        auVar6._0_4_ = fVar1 * auVar7._0_4_;
+        auVar6._4_4_ = fVar1 * auVar7._4_4_;
+        auVar6._8_4_ = fVar1 * auVar7._8_4_;
+        auVar6._12_4_ = fVar1 * auVar7._12_4_;
+        fVar1 = (pJVar3->m_inertiaFactorB).m_quad.m128_f32[3];
+        auVar8._0_4_ = fVar1 * auVar9._0_4_;
+        auVar8._4_4_ = fVar1 * auVar9._4_4_;
+        auVar8._8_4_ = fVar1 * auVar9._8_4_;
+        auVar8._12_4_ = fVar1 * auVar9._12_4_;
       }
-      local_c8._4_4_ = auVar11._4_4_ + auVar9._4_4_;
-      local_c8._0_4_ = auVar11._0_4_ + auVar9._0_4_;
-      fStack_bc = auVar11._12_4_ + auVar9._12_4_;
-      fStack_c0 = auVar11._8_4_ + auVar9._8_4_;
+      local_c8._4_4_ = auVar8._4_4_ + auVar6._4_4_;
+      local_c8._0_4_ = auVar8._0_4_ + auVar6._0_4_;
+      fStack_bc = auVar8._12_4_ + auVar6._12_4_;
+      fStack_c0 = auVar8._8_4_ + auVar6._8_4_;
       checkContactsForRestitution
-                (param_2,param_6,phVar3,phVar4,(hkVector4f *)&local_b8,(float *)puVar6,param_5,
+                (solverInfo,jac,motionA,motionB,(hkVector4f *)&local_b8,(float *)newValuesOut,cache,
                  (hkSimdFloat32 *)local_c8);
     }
   }
@@ -404,16 +403,16 @@ hknpRestitutionModifier::postContactJacobianReused
 
 Property * __thiscall
 hknpManifoldCollisionCache::accessProperty<hknpRestitutionModifier::Property>
-          (hknpManifoldCollisionCache *this,PropertyKey param_1)
+          (hknpManifoldCollisionCache *this,PropertyKey key)
 
 {
-  if ((*(byte *)((longlong)&this->_padding_ + 5) & (byte)(1 << ((byte)param_1 & 0x1f))) != 0) {
+  if ((*(byte *)((longlong)&this->_padding_ + 5) & (byte)(1 << ((byte)key & 0x1f))) != 0) {
     return (Property *)
            (this->m_padding2 +
            ((ulonglong)
             ((uint)*(byte *)((longlong)&this->_padding_ + 3) * 0x10 +
-            (*(uint *)((longlong)&this->_padding_ + 4) >> ((byte)param_1 * '\x04' - 2 & 0x1f) & 0x3c
-            )) - 0x3e));
+            (*(uint *)((longlong)&this->_padding_ + 4) >> ((byte)key * '\x04' - 2 & 0x1f) & 0x3c)) -
+           0x3e));
   }
   return (Property *)0x0;
 }

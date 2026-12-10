@@ -23,11 +23,11 @@ hclShadowBufferDefinition::hclShadowBufferDefinition(hclShadowBufferDefinition *
 // 142D1CDC0  checkBufferValidity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/shadow/hclshadowbufferdefinition.cpp:24)
 
 hkBool __thiscall
-hclShadowBufferDefinition::checkBufferValidity(hclShadowBufferDefinition *this,hclBuffer *param_1)
+hclShadowBufferDefinition::checkBufferValidity(hclShadowBufferDefinition *this,hclBuffer *buffer)
 
 {
-  hclBufferDefinition::checkBufferValidity((hclBufferDefinition *)this,param_1);
-  return (hkBool)(char)param_1;
+  hclBufferDefinition::checkBufferValidity((hclBufferDefinition *)this,buffer);
+  return (hkBool)(char)buffer;
 }
 
 

@@ -52,7 +52,7 @@ void __cdecl _dynamic_initializer_for__s_fullOcclusionLines__(void)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::remove
           (list_head_base<ntl::internal::list_node<FullOcclusionLine>_> *this,
-          list_node<FullOcclusionLine> *param_1)
+          list_node<FullOcclusionLine> *p_node)
 
 {
   list_node_base *plVar1;
@@ -68,33 +68,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::rem
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<FullOcclusionLine> *)this) {
+  if (p_node == (list_node<FullOcclusionLine> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -104,38 +104,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::rem
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::insert_before
           (list_head_base<ntl::internal::list_node<FullOcclusionLine>_> *this,
-          list_node<FullOcclusionLine> *param_1,list_node<FullOcclusionLine> *param_2)
+          list_node<FullOcclusionLine> *p_posNode,list_node<FullOcclusionLine> *p_newNode)
 
 {
-  if (param_2 == (list_node<FullOcclusionLine> *)0x0) {
+  if (p_newNode == (list_node<FullOcclusionLine> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<FullOcclusionLine> *)0x0) {
+  if (p_posNode == (list_node<FullOcclusionLine> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<FullOcclusionLine> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<FullOcclusionLine> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -148,7 +148,7 @@ ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::ins
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_LookupZoneIndex(int param_1)
+int __cdecl SND_LookupZoneIndex(int triggerIndex)
 
 {
   uint uVar1;
@@ -157,21 +157,21 @@ int __cdecl SND_LookupZoneIndex(int param_1)
   if (s_soundTablePtr == (SoundTable *)0x0) {
     return 0x7fffffff;
   }
-  if (0x4000 < (uint)param_1) {
+  if (0x4000 < (uint)triggerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,
                        "(triggerIndex < ( sizeof( *array_counter( s_audioZoneLookup ) ) + 0 ))","%s"
                       );
   }
-  uVar1 = s_audioZoneLookup[param_1];
+  uVar1 = s_audioZoneLookup[triggerIndex];
   if (uVar1 == 0x7fffffff) {
     return s_audioZoneLookup[0x4000];
   }
   if (uVar1 < s_soundTablePtr->zoneCount) {
     uVar2 = uVar1;
     do {
-      if (s_soundTablePtr->zones[uVar2].stateId == s_triggerStateTo[param_1]) {
+      if (s_soundTablePtr->zones[uVar2].stateId == s_triggerStateTo[triggerIndex]) {
         return uVar2;
       }
       uVar2 = uVar2 + 1;
@@ -188,7 +188,8 @@ int __cdecl SND_LookupZoneIndex(int param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_LookupZoneIndexStateBlended(int param_1,int *param_2,int *param_3,float *param_4)
+bool __cdecl
+SND_LookupZoneIndexStateBlended(int triggerIndex,int *outZoneFrom,int *outZoneTo,float *outLerp)
 
 {
   uint uVar1;
@@ -204,20 +205,20 @@ bool __cdecl SND_LookupZoneIndexStateBlended(int param_1,int *param_2,int *param
   
   pSVar6 = s_soundTablePtr;
   if (s_soundTablePtr != (SoundTable *)0x0) {
-    if (0x4000 < (uint)param_1) {
+    if (0x4000 < (uint)triggerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xd9,
                          ASSERT_TYPE_ASSERT,
                          "(triggerIndex < ( sizeof( *array_counter( s_audioZoneLookup ) ) + 0 ))",
                          "%s");
     }
-    uVar1 = s_audioZoneLookup[param_1];
+    uVar1 = s_audioZoneLookup[triggerIndex];
     uVar8 = (ulonglong)(int)uVar1;
     if (uVar1 != 0x7fffffff) {
       bVar5 = false;
-      uVar2 = s_triggerStateFrom[param_1];
+      uVar2 = s_triggerStateFrom[triggerIndex];
       pZVar10 = s_soundTablePtr->zones + uVar8;
-      uVar3 = s_triggerStateTo[param_1];
+      uVar3 = s_triggerStateTo[triggerIndex];
       bVar4 = false;
       if (uVar1 < s_soundTablePtr->zoneCount) {
         do {
@@ -226,18 +227,18 @@ bool __cdecl SND_LookupZoneIndexStateBlended(int param_1,int *param_2,int *param
           iVar7 = (int)uVar8;
           uVar8 = uVar8 & 0xffffffff;
           if ((pZVar9[uVar8].stateId == uVar2) && (pZVar9[uVar8].id == pZVar10->id)) {
-            *param_2 = iVar7;
+            *outZoneFrom = iVar7;
             bVar4 = true;
             pZVar9 = pSVar6->zones;
           }
           if ((pZVar9[uVar8].stateId == uVar3) && (pZVar9[uVar8].id == pZVar10->id)) {
-            *param_3 = iVar7;
+            *outZoneTo = iVar7;
             bVar5 = true;
           }
           uVar8 = (ulonglong)(iVar7 + 1U);
         } while (iVar7 + 1U < pSVar6->zoneCount);
       }
-      *param_4 = s_triggerStateLerp[param_1].current;
+      *outLerp = s_triggerStateLerp[triggerIndex].current;
       if ((bVar4) && (bVar5)) {
         return true;
       }
@@ -267,7 +268,7 @@ int __cdecl SND_LookupDefaultZoneIndex(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_LookupNPCZoneIndex(int param_1)
+int __cdecl SND_LookupNPCZoneIndex(int triggerIndex)
 
 {
   uint uVar1;
@@ -276,21 +277,21 @@ int __cdecl SND_LookupNPCZoneIndex(int param_1)
   if (s_soundTablePtr == (SoundTable *)0x0) {
     return 0x7fffffff;
   }
-  if (0x4000 < (uint)param_1) {
+  if (0x4000 < (uint)triggerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,
                        "(triggerIndex < ( sizeof( *array_counter( s_audioZoneLookup ) ) + 0 ))","%s"
                       );
   }
-  uVar1 = s_audioNPCZoneLookup[param_1];
+  uVar1 = s_audioNPCZoneLookup[triggerIndex];
   if (uVar1 == 0x7fffffff) {
     return s_audioNPCZoneLookup[0x4000];
   }
   if (uVar1 < s_soundTablePtr->zoneCount) {
     uVar2 = uVar1;
     do {
-      if (s_soundTablePtr->zones[uVar2].stateId == s_triggerStateTo[param_1]) {
+      if (s_soundTablePtr->zones[uVar2].stateId == s_triggerStateTo[triggerIndex]) {
         return uVar2;
       }
       uVar2 = uVar2 + 1;
@@ -325,10 +326,10 @@ void __cdecl CG_ShutdownClientSideTriggersAudio(void)
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  float fVar4;
+  uint volmodIndex;
+  float value;
   
-  uVar3 = 0;
+  volmodIndex = 0;
   g_lastAudioZoneIndexA = 0x7fffffff;
   s_soundTablePtr = (SoundTable *)0x0;
   g_lastOverRideFlags = 0;
@@ -339,10 +340,10 @@ void __cdecl CG_ShutdownClientSideTriggersAudio(void)
     uVar2 = SND_GetVolModCount();
     if (0 < (int)uVar2) {
       do {
-        fVar4 = SND_GetVolModDefaultValue(uVar3);
-        SND_SetVolModValue(uVar3,fVar4,0);
-        uVar3 = uVar3 + 1;
-      } while ((int)uVar3 < (int)uVar2);
+        value = SND_GetVolModDefaultValue(volmodIndex);
+        SND_SetVolModValue(volmodIndex,value,0);
+        volmodIndex = volmodIndex + 1;
+      } while ((int)volmodIndex < (int)uVar2);
     }
   }
   return;
@@ -352,7 +353,7 @@ void __cdecl CG_ShutdownClientSideTriggersAudio(void)
 // 141D5D460  CG_GetADSRWeaponIndex  (cgame/cg_trigger_audio.cpp:325)
 // global g_freeMissingWeaponIndex 15123b454 HighGlobal int (4)
 
-uint __cdecl CG_GetADSRWeaponIndex(char *param_1)
+uint __cdecl CG_GetADSRWeaponIndex(char *name)
 
 {
   byte bVar1;
@@ -367,7 +368,7 @@ uint __cdecl CG_GetADSRWeaponIndex(char *param_1)
   char **ppcVar10;
   Weapon local_68;
   
-  pWVar4 = CG_Weapons_GetWeaponForName(&local_68,param_1);
+  pWVar4 = CG_Weapons_GetWeaponForName(&local_68,name);
   uVar3._0_2_ = pWVar4->weaponIdx;
   uVar3._2_2_ = pWVar4->stickerIndices[0];
   if ((undefined2)uVar3 == 0) {
@@ -376,7 +377,7 @@ uint __cdecl CG_GetADSRWeaponIndex(char *param_1)
       ppcVar10 = g_missingAdsrWeaponNameLookup;
 LAB_141d5d4c0:
       pbVar6 = (byte *)*ppcVar10;
-      if (param_1 == (char *)0x0) {
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -386,7 +387,7 @@ LAB_141d5d4c0:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar9 = (longlong)param_1 - (longlong)pbVar6;
+      lVar9 = (longlong)name - (longlong)pbVar6;
       lVar8 = 0x7fffffff;
       do {
         bVar1 = pbVar6[lVar9];
@@ -421,7 +422,7 @@ LAB_141d5d599:
     }
     uVar3 = BG_GetNumWeapons();
     uVar3 = g_freeMissingWeaponIndex + uVar3;
-    g_missingAdsrWeaponNameLookup[g_freeMissingWeaponIndex] = param_1;
+    g_missingAdsrWeaponNameLookup[g_freeMissingWeaponIndex] = name;
     g_freeMissingWeaponIndex = g_freeMissingWeaponIndex + 1;
   }
   else {
@@ -440,52 +441,53 @@ LAB_141d5d587:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_UpdateAudioZone(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+void __cdecl
+CG_UpdateAudioZone(LocalClientNum_t localClientNum,int zoneA,int zoneB,int overRideFlags)
 
 {
-  if ((-1 < param_2) && (-1 < param_3)) {
-    if ((param_4 & 1U) != 0) {
-      s_audioZoneStates[(int)param_1].ctReverbZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctReverbZoneB = param_3;
+  if ((-1 < zoneA) && (-1 < zoneB)) {
+    if ((overRideFlags & 1U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctReverbZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctReverbZoneB = zoneB;
     }
-    if ((param_4 & 8U) != 0) {
-      s_audioZoneStates[(int)param_1].ctOcclusionZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctOcclusionZoneB = param_3;
+    if ((overRideFlags & 8U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctOcclusionZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctOcclusionZoneB = zoneB;
     }
-    if ((param_4 & 4U) != 0) {
-      s_audioZoneStates[(int)param_1].ctFilterZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctFilterZoneB = param_3;
+    if ((overRideFlags & 4U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctFilterZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctFilterZoneB = zoneB;
     }
-    if ((param_4 & 2U) != 0) {
-      s_audioZoneStates[(int)param_1].ctMixZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctMixZoneB = param_3;
+    if ((overRideFlags & 2U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctMixZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctMixZoneB = zoneB;
     }
-    if ((param_4 & 0x10U) != 0) {
-      s_audioZoneStates[(int)param_1].ctAmbientZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctAmbientZoneB = param_3;
+    if ((overRideFlags & 0x10U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctAmbientZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctAmbientZoneB = zoneB;
     }
-    if ((param_4 & 0x20U) != 0) {
-      s_audioZoneStates[(int)param_1].ctAmbientEventZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctAmbientEventZoneB = param_3;
+    if ((overRideFlags & 0x20U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneB = zoneB;
     }
-    if ((param_4 & 0x40U) != 0) {
-      s_audioZoneStates[(int)param_1].ctPlayerAdsrZone = param_2;
+    if ((overRideFlags & 0x40U) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctPlayerAdsrZone = zoneA;
     }
-    if ((char)param_4 < '\0') {
-      s_audioZoneStates[(int)param_1].ctWeapReflZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctWeapReflZoneB = param_3;
+    if ((char)overRideFlags < '\0') {
+      s_audioZoneStates[(int)localClientNum].ctWeapReflZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctWeapReflZoneB = zoneB;
     }
-    if (((uint)param_4 >> 8 & 1) != 0) {
-      s_audioZoneStates[(int)param_1].ctContextsZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctContextsZoneB = param_3;
+    if (((uint)overRideFlags >> 8 & 1) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctContextsZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctContextsZoneB = zoneB;
     }
-    if (((uint)param_4 >> 9 & 1) != 0) {
-      s_audioZoneStates[(int)param_1].ctFullOcclusionZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctFullOcclusionZoneB = param_3;
+    if (((uint)overRideFlags >> 9 & 1) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneB = zoneB;
     }
-    if (((uint)param_4 >> 10 & 1) != 0) {
-      s_audioZoneStates[(int)param_1].ctPlayerBreathZoneA = param_2;
-      s_audioZoneStates[(int)param_1].ctPlayerBreathZoneB = param_3;
+    if (((uint)overRideFlags >> 10 & 1) != 0) {
+      s_audioZoneStates[(int)localClientNum].ctPlayerBreathZoneA = zoneA;
+      s_audioZoneStates[(int)localClientNum].ctPlayerBreathZoneB = zoneB;
     }
   }
   return;
@@ -540,24 +542,24 @@ void __cdecl CG_UpdateAudioZone(LocalClientNum_t param_1,int param_2,int param_3
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
+void __cdecl CG_ChangeAudio(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
   FilterDef *pFVar2;
   MixDef *pMVar3;
-  char *pcVar4;
-  ZoneDef *pZVar5;
-  SoundTable *pSVar6;
-  int iVar7;
-  int iVar8;
-  uint uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  AmbientDef *pAVar12;
-  float fVar13;
+  char *aliasName;
+  ZoneDef *pZVar4;
+  SoundTable *soundTable;
+  int iVar5;
+  int iVar6;
+  uint uVar7;
+  uint volmodIndex;
+  ulonglong uVar8;
+  AmbientDef *ambientDef;
+  float fVar9;
   
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctReverbZoneA) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctReverbZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,
@@ -566,7 +568,7 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                        "ctAudState->ctReverbZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctReverbZoneA].reverbIndex;
+  sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctReverbZoneA].reverbIndex;
   if (sVar1 == -1) {
     SND_ClearMainReverb(1.0);
   }
@@ -576,7 +578,7 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
   SND_DeactivateAllEq(0);
   SND_DeactivateAllEq(1);
   SND_ClearAllOcclusionSettings();
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctOcclusionZoneA) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctOcclusionZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,
@@ -585,7 +587,7 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                        "ctAudState->ctOcclusionZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctOcclusionZoneB) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctOcclusionZoneB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1c5,
                        ASSERT_TYPE_ASSERT,
@@ -594,13 +596,13 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                        "ctAudState->ctOcclusionZoneB doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctOcclusionZoneA;
-  iVar8 = 0;
-  pZVar5 = s_soundTablePtr->zones;
-  if ((pZVar5[uVar11].startOcclusionIndex != -1) && (iVar7 = 0, 0 < pZVar5[uVar11].numOcclusion)) {
+  uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctOcclusionZoneA;
+  iVar6 = 0;
+  pZVar4 = s_soundTablePtr->zones;
+  if ((pZVar4[uVar8].startOcclusionIndex != -1) && (iVar5 = 0, 0 < pZVar4[uVar8].numOcclusion)) {
     do {
-      uVar9 = pZVar5[uVar11].startOcclusionIndex + iVar7;
-      if (s_soundTablePtr->occlusionFilterCount <= uVar9) {
+      uVar7 = pZVar4[uVar8].startOcclusionIndex + iVar5;
+      if (s_soundTablePtr->occlusionFilterCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1cc
                            ,ASSERT_TYPE_ASSERT,
@@ -610,19 +612,19 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                           );
       }
       SND_SetOcclusionFilterSingleIndex
-                ((uint)s_soundTablePtr->occlusionFilters[(int)uVar9].entChannelIdx,0,
-                 s_soundTablePtr->occlusionFilters + (int)uVar9);
-      iVar7 = iVar7 + 1;
-      uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctOcclusionZoneA;
-      pZVar5 = s_soundTablePtr->zones;
-    } while (iVar7 < pZVar5[s_audioZoneStates[(int)param_1].ctOcclusionZoneA].numOcclusion);
+                ((uint)s_soundTablePtr->occlusionFilters[(int)uVar7].entChannelIdx,0,
+                 s_soundTablePtr->occlusionFilters + (int)uVar7);
+      iVar5 = iVar5 + 1;
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctOcclusionZoneA;
+      pZVar4 = s_soundTablePtr->zones;
+    } while (iVar5 < pZVar4[s_audioZoneStates[(int)localClientNum].ctOcclusionZoneA].numOcclusion);
   }
-  uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctOcclusionZoneB;
-  pZVar5 = s_soundTablePtr->zones;
-  if ((pZVar5[uVar11].startOcclusionIndex != -1) && (iVar7 = 0, 0 < pZVar5[uVar11].numOcclusion)) {
+  uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctOcclusionZoneB;
+  pZVar4 = s_soundTablePtr->zones;
+  if ((pZVar4[uVar8].startOcclusionIndex != -1) && (iVar5 = 0, 0 < pZVar4[uVar8].numOcclusion)) {
     do {
-      uVar9 = pZVar5[uVar11].startOcclusionIndex + iVar7;
-      if (s_soundTablePtr->occlusionFilterCount <= uVar9) {
+      uVar7 = pZVar4[uVar8].startOcclusionIndex + iVar5;
+      if (s_soundTablePtr->occlusionFilterCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1d6
                            ,ASSERT_TYPE_ASSERT,
@@ -632,14 +634,14 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                           );
       }
       SND_SetOcclusionFilterSingleIndex
-                ((uint)s_soundTablePtr->occlusionFilters[(int)uVar9].entChannelIdx,1,
-                 s_soundTablePtr->occlusionFilters + (int)uVar9);
-      iVar7 = iVar7 + 1;
-      uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctOcclusionZoneB;
-      pZVar5 = s_soundTablePtr->zones;
-    } while (iVar7 < pZVar5[s_audioZoneStates[(int)param_1].ctOcclusionZoneB].numOcclusion);
+                ((uint)s_soundTablePtr->occlusionFilters[(int)uVar7].entChannelIdx,1,
+                 s_soundTablePtr->occlusionFilters + (int)uVar7);
+      iVar5 = iVar5 + 1;
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctOcclusionZoneB;
+      pZVar4 = s_soundTablePtr->zones;
+    } while (iVar5 < pZVar4[s_audioZoneStates[(int)localClientNum].ctOcclusionZoneB].numOcclusion);
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctFilterZoneA) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctFilterZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,
@@ -648,7 +650,7 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                        "ctAudState->ctFilterZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctFilterZoneB) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctFilterZoneB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,
@@ -657,12 +659,12 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                        "ctAudState->ctFilterZoneB doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctFilterZoneA;
-  pZVar5 = s_soundTablePtr->zones;
-  if ((pZVar5[uVar11].startFilterIndex != -1) && (iVar7 = 0, 0 < pZVar5[uVar11].numFilter)) {
+  uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctFilterZoneA;
+  pZVar4 = s_soundTablePtr->zones;
+  if ((pZVar4[uVar8].startFilterIndex != -1) && (iVar5 = 0, 0 < pZVar4[uVar8].numFilter)) {
     do {
-      uVar9 = pZVar5[uVar11].startFilterIndex + iVar7;
-      if (s_soundTablePtr->filterCount <= uVar9) {
+      uVar7 = pZVar4[uVar8].startFilterIndex + iVar5;
+      if (s_soundTablePtr->filterCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1e3
                            ,ASSERT_TYPE_ASSERT,
@@ -670,20 +672,20 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                            "idx doesn\'t index s_soundTablePtr->filterCount\n\t%i not in [0, %i)");
       }
       pFVar2 = s_soundTablePtr->filters;
-      SND_SetEqEntChannel((uint)pFVar2[(int)uVar9].entChannelIdx,0,(uint)pFVar2[(int)uVar9].band,
-                          pFVar2[(int)uVar9].type,pFVar2[(int)uVar9].gain,pFVar2[(int)uVar9].freq,
-                          pFVar2[(int)uVar9].q);
-      iVar7 = iVar7 + 1;
-      uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctFilterZoneA;
-      pZVar5 = s_soundTablePtr->zones;
-    } while (iVar7 < pZVar5[s_audioZoneStates[(int)param_1].ctFilterZoneA].numFilter);
+      SND_SetEqEntChannel((uint)pFVar2[(int)uVar7].entChannelIdx,0,(uint)pFVar2[(int)uVar7].band,
+                          pFVar2[(int)uVar7].type,pFVar2[(int)uVar7].gain,pFVar2[(int)uVar7].freq,
+                          pFVar2[(int)uVar7].q);
+      iVar5 = iVar5 + 1;
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctFilterZoneA;
+      pZVar4 = s_soundTablePtr->zones;
+    } while (iVar5 < pZVar4[s_audioZoneStates[(int)localClientNum].ctFilterZoneA].numFilter);
   }
-  uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctFilterZoneB;
-  pZVar5 = s_soundTablePtr->zones;
-  if ((pZVar5[uVar11].startFilterIndex != -1) && (iVar7 = 0, 0 < pZVar5[uVar11].numFilter)) {
+  uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctFilterZoneB;
+  pZVar4 = s_soundTablePtr->zones;
+  if ((pZVar4[uVar8].startFilterIndex != -1) && (iVar5 = 0, 0 < pZVar4[uVar8].numFilter)) {
     do {
-      uVar9 = pZVar5[uVar11].startFilterIndex + iVar7;
-      if (s_soundTablePtr->filterCount <= uVar9) {
+      uVar7 = pZVar4[uVar8].startFilterIndex + iVar5;
+      if (s_soundTablePtr->filterCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1ed
                            ,ASSERT_TYPE_ASSERT,
@@ -691,27 +693,27 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                            "idx doesn\'t index s_soundTablePtr->filterCount\n\t%i not in [0, %i)");
       }
       pFVar2 = s_soundTablePtr->filters;
-      SND_SetEqEntChannel((uint)pFVar2[(int)uVar9].entChannelIdx,1,(uint)pFVar2[(int)uVar9].band,
-                          pFVar2[(int)uVar9].type,pFVar2[(int)uVar9].gain,pFVar2[(int)uVar9].freq,
-                          pFVar2[(int)uVar9].q);
-      iVar7 = iVar7 + 1;
-      uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctFilterZoneB;
-      pZVar5 = s_soundTablePtr->zones;
-    } while (iVar7 < pZVar5[s_audioZoneStates[(int)param_1].ctFilterZoneB].numFilter);
+      SND_SetEqEntChannel((uint)pFVar2[(int)uVar7].entChannelIdx,1,(uint)pFVar2[(int)uVar7].band,
+                          pFVar2[(int)uVar7].type,pFVar2[(int)uVar7].gain,pFVar2[(int)uVar7].freq,
+                          pFVar2[(int)uVar7].q);
+      iVar5 = iVar5 + 1;
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctFilterZoneB;
+      pZVar4 = s_soundTablePtr->zones;
+    } while (iVar5 < pZVar4[s_audioZoneStates[(int)localClientNum].ctFilterZoneB].numFilter);
   }
-  uVar9 = SND_GetVolModCount();
-  uVar10 = 0;
-  if (0 < (int)uVar9) {
+  uVar7 = SND_GetVolModCount();
+  volmodIndex = 0;
+  if (0 < (int)uVar7) {
     do {
-      fVar13 = SND_GetVolModDefaultValue(uVar10);
-      SND_SetVolModValue(uVar10,fVar13,0);
-      uVar10 = uVar10 + 1;
-    } while ((int)uVar10 < (int)uVar9);
+      fVar9 = SND_GetVolModDefaultValue(volmodIndex);
+      SND_SetVolModValue(volmodIndex,fVar9,0);
+      volmodIndex = volmodIndex + 1;
+    } while ((int)volmodIndex < (int)uVar7);
   }
   SND_SubmixSetSlotsFromZones
-            (s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctMixZoneA].duck,
-             s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctMixZoneB].duck,-1.0);
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctMixZoneA) {
+            (s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctMixZoneA].duck,
+             s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctMixZoneB].duck,-1.0);
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctMixZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,
@@ -720,13 +722,13 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                        "ctAudState->ctMixZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctMixZoneA;
-  pZVar5 = s_soundTablePtr->zones;
-  if ((pZVar5[uVar11].startMixIndex != -1) && (iVar7 = 0, 0 < pZVar5[uVar11].numMix)) {
-    fVar13 = 0.001;
+  uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctMixZoneA;
+  pZVar4 = s_soundTablePtr->zones;
+  if ((pZVar4[uVar8].startMixIndex != -1) && (iVar5 = 0, 0 < pZVar4[uVar8].numMix)) {
+    fVar9 = 0.001;
     do {
-      uVar9 = pZVar5[uVar11].startMixIndex + iVar7;
-      if (s_soundTablePtr->mixCount <= uVar9) {
+      uVar7 = pZVar4[uVar8].startMixIndex + iVar5;
+      if (s_soundTablePtr->mixCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x205
                            ,ASSERT_TYPE_ASSERT,
@@ -734,48 +736,49 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                            "idx doesn\'t index s_soundTablePtr->mixCount\n\t%i not in [0, %i)");
       }
       pMVar3 = s_soundTablePtr->mixes;
-      SND_SetVolModValue((uint)pMVar3[(int)uVar9].volModIndex,pMVar3[(int)uVar9].volume,
-                         (int)(fVar13 * pMVar3[(int)uVar9].fade));
-      iVar7 = iVar7 + 1;
-      uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctMixZoneA;
-      pZVar5 = s_soundTablePtr->zones;
-    } while (iVar7 < pZVar5[s_audioZoneStates[(int)param_1].ctMixZoneA].numMix);
+      SND_SetVolModValue((uint)pMVar3[(int)uVar7].volModIndex,pMVar3[(int)uVar7].volume,
+                         (int)(fVar9 * pMVar3[(int)uVar7].fade));
+      iVar5 = iVar5 + 1;
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctMixZoneA;
+      pZVar4 = s_soundTablePtr->zones;
+    } while (iVar5 < pZVar4[s_audioZoneStates[(int)localClientNum].ctMixZoneA].numMix);
   }
-  if (s_audioZoneStates[(int)param_1].ctAmbientZoneA < s_soundTablePtr->zoneCount) {
-    if (s_audioZoneStates[(int)param_1].ctAmbientZoneA ==
-        s_audioZoneStates[(int)param_1].ctAmbientZoneB) {
-      pcVar4 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctAmbientZoneA].ambientStream;
-      if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) {
+  if (s_audioZoneStates[(int)localClientNum].ctAmbientZoneA < s_soundTablePtr->zoneCount) {
+    if (s_audioZoneStates[(int)localClientNum].ctAmbientZoneA ==
+        s_audioZoneStates[(int)localClientNum].ctAmbientZoneB) {
+      aliasName = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctAmbientZoneA].
+                  ambientStream;
+      if ((aliasName == (char *)0x0) || (*aliasName == '\0')) {
         SND_StopAmbient(0);
       }
       else {
-        SND_PlayAmbientAlias(param_1,pcVar4,1.0,0,true,SASYS_CGAME);
+        SND_PlayAmbientAlias(localClientNum,aliasName,1.0,0,true,SASYS_CGAME);
       }
     }
-    if (s_audioZoneStates[(int)param_1].ctAmbientEventZoneA < s_soundTablePtr->zoneCount) {
-      if (s_audioZoneStates[(int)param_1].ctAmbientEventZoneA ==
-          s_audioZoneStates[(int)param_1].ctAmbientEventZoneB) {
-        sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctAmbientEventZoneA].
+    if (s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneA < s_soundTablePtr->zoneCount) {
+      if (s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneA ==
+          s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneB) {
+        sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneA].
                 ambientDefIndex;
         if (sVar1 == -1) {
-          pAVar12 = (AmbientDef *)0x0;
-          pSVar6 = (SoundTable *)0x0;
-          fVar13 = 0.0;
+          ambientDef = (AmbientDef *)0x0;
+          soundTable = (SoundTable *)0x0;
+          fVar9 = 0.0;
         }
         else {
-          fVar13 = 1.0;
-          pAVar12 = s_soundTablePtr->ambientDefs + sVar1;
-          pSVar6 = s_soundTablePtr;
+          fVar9 = 1.0;
+          ambientDef = s_soundTablePtr->ambientDefs + sVar1;
+          soundTable = s_soundTablePtr;
         }
-        SND_SetAmbientEvents(param_1,pSVar6,pAVar12,fVar13);
+        SND_SetAmbientEvents(localClientNum,soundTable,ambientDef,fVar9);
       }
       SND_InitFullOcclusionFlags();
-      uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctFullOcclusionZoneA;
-      pZVar5 = s_soundTablePtr->zones;
-      if ((pZVar5[uVar11].startFullOccIndex != -1) && (0 < pZVar5[uVar11].numDisableFullOcc)) {
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneA;
+      pZVar4 = s_soundTablePtr->zones;
+      if ((pZVar4[uVar8].startFullOccIndex != -1) && (0 < pZVar4[uVar8].numDisableFullOcc)) {
         do {
-          uVar9 = pZVar5[uVar11].startFullOccIndex + iVar8;
-          if (s_soundTablePtr->fullOcclusionDefCount <= uVar9) {
+          uVar7 = pZVar4[uVar8].startFullOccIndex + iVar6;
+          if (s_soundTablePtr->fullOcclusionDefCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",
                                0x231,ASSERT_TYPE_ASSERT,
@@ -785,17 +788,17 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
                               );
           }
           SND_DisableFullOcclusionForEntChannel
-                    (s_soundTablePtr->fullOcclusionDefs[(int)uVar9].entChannelIdx);
-          iVar8 = iVar8 + 1;
-          uVar11 = (ulonglong)s_audioZoneStates[(int)param_1].ctFullOcclusionZoneA;
-          pZVar5 = s_soundTablePtr->zones;
-        } while (iVar8 < pZVar5[s_audioZoneStates[(int)param_1].ctFullOcclusionZoneA].
+                    (s_soundTablePtr->fullOcclusionDefs[(int)uVar7].entChannelIdx);
+          iVar6 = iVar6 + 1;
+          uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneA;
+          pZVar4 = s_soundTablePtr->zones;
+        } while (iVar6 < pZVar4[s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneA].
                          numDisableFullOcc);
       }
-      g_audTrigWeapReflZoneA = s_audioZoneStates[(int)param_1].ctWeapReflZoneA;
-      g_audTrigWeapReflZoneB = s_audioZoneStates[(int)param_1].ctWeapReflZoneB;
-      g_audTrigPlayerBreathZoneA = s_audioZoneStates[(int)param_1].ctPlayerBreathZoneA;
-      g_audTrigPlayerBreathZoneB = s_audioZoneStates[(int)param_1].ctPlayerBreathZoneB;
+      g_audTrigWeapReflZoneA = s_audioZoneStates[(int)localClientNum].ctWeapReflZoneA;
+      g_audTrigWeapReflZoneB = s_audioZoneStates[(int)localClientNum].ctWeapReflZoneB;
+      g_audTrigPlayerBreathZoneA = s_audioZoneStates[(int)localClientNum].ctPlayerBreathZoneA;
+      g_audTrigPlayerBreathZoneB = s_audioZoneStates[(int)localClientNum].ctPlayerBreathZoneB;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -851,7 +854,7 @@ void __cdecl CG_ChangeAudio(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
+void __cdecl CG_LerpAudio(LocalClientNum_t localClientNum,float lerp)
 
 {
   short sVar1;
@@ -866,24 +869,24 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
   uint uVar10;
   int *piVar11;
   ulonglong uVar12;
-  AmbientDef *pAVar13;
-  longlong lVar14;
+  AmbientDef *ambientDef;
+  longlong lVar13;
+  float fVar14;
   float fVar15;
-  float fVar16;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar17 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_6b8 [32];
   int local_668 [128];
   float afStack_468 [128];
   float afStack_268 [128];
   ulonglong local_68;
   
-  auVar17._4_60_ = in_register_00001244;
-  auVar17._0_4_ = param_2;
+  auVar16._4_60_ = in_register_00001244;
+  auVar16._0_4_ = lerp;
   local_68 = __security_cookie ^ (ulonglong)auStackY_6b8;
-  auVar17 = ZEXT1664(auVar17._0_16_);
-  SND_SetEqLerp(param_2);
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctReverbZoneA) {
+  auVar16 = ZEXT1664(auVar16._0_16_);
+  SND_SetEqLerp(lerp);
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctReverbZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,
@@ -892,7 +895,7 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctReverbZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctReverbZoneB) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctReverbZoneB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x250,
                        ASSERT_TYPE_ASSERT,
@@ -901,32 +904,32 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctReverbZoneB doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctReverbZoneA].reverbIndex;
-  sVar2 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctReverbZoneB].reverbIndex;
+  sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctReverbZoneA].reverbIndex;
+  sVar2 = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctReverbZoneB].reverbIndex;
   if ((sVar1 != -1) && (sVar2 != -1)) {
     SND_SetMainReverbBlended
-              (s_soundTablePtr->reverbs + sVar1,s_soundTablePtr->reverbs + sVar2,auVar17._0_4_);
+              (s_soundTablePtr->reverbs + sVar1,s_soundTablePtr->reverbs + sVar2,auVar16._0_4_);
   }
   uVar9 = 0;
   uVar4 = SND_GetVolModCount();
-  lVar14 = (longlong)(int)uVar4;
+  lVar13 = (longlong)(int)uVar4;
   if (0 < (int)uVar4) {
     piVar11 = local_668;
-    for (lVar5 = lVar14; uVar7 = uVar9, uVar8 = uVar9, lVar5 != 0; lVar5 = lVar5 + -1) {
+    for (lVar5 = lVar13; uVar7 = uVar9, uVar8 = uVar9, lVar5 != 0; lVar5 = lVar5 + -1) {
       *piVar11 = 0;
       piVar11 = piVar11 + 1;
     }
     do {
       uVar4 = (uint)uVar8;
-      fVar15 = SND_GetVolModDefaultValue(uVar4);
-      afStack_468[uVar7] = fVar15;
-      fVar15 = SND_GetVolModDefaultValue(uVar4);
-      afStack_268[uVar7] = fVar15;
+      fVar14 = SND_GetVolModDefaultValue(uVar4);
+      afStack_468[uVar7] = fVar14;
+      fVar14 = SND_GetVolModDefaultValue(uVar4);
+      afStack_268[uVar7] = fVar14;
       uVar7 = uVar7 + 1;
       uVar8 = (ulonglong)(uVar4 + 1);
-    } while ((longlong)uVar7 < lVar14);
+    } while ((longlong)uVar7 < lVar13);
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctMixZoneA) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctMixZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x264,
                        ASSERT_TYPE_ASSERT,
@@ -935,7 +938,7 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctMixZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctMixZoneB) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctMixZoneB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x265,
                        ASSERT_TYPE_ASSERT,
@@ -944,7 +947,7 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctMixZoneB doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar7 = (ulonglong)s_audioZoneStates[(int)param_1].ctMixZoneA;
+  uVar7 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctMixZoneA;
   pZVar6 = s_soundTablePtr->zones;
   if ((pZVar6[uVar7].startMixIndex != -1) && (uVar8 = uVar9, 0 < pZVar6[uVar7].numMix)) {
     do {
@@ -960,13 +963,13 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
       uVar3 = s_soundTablePtr->mixes[(int)uVar4].volModIndex;
       pZVar6 = s_soundTablePtr->zones;
       afStack_468[uVar3] = s_soundTablePtr->mixes[(int)uVar4].volume;
-      uVar4 = s_audioZoneStates[(int)param_1].ctMixZoneA;
+      uVar4 = s_audioZoneStates[(int)localClientNum].ctMixZoneA;
       uVar7 = (ulonglong)uVar4;
       local_668[uVar3] = 1;
       uVar8 = (ulonglong)uVar10;
     } while ((int)uVar10 < (int)pZVar6[uVar4].numMix);
   }
-  uVar4 = s_audioZoneStates[(int)param_1].ctMixZoneB;
+  uVar4 = s_audioZoneStates[(int)localClientNum].ctMixZoneB;
   uVar8 = (ulonglong)uVar4;
   pZVar6 = s_soundTablePtr->zones;
   uVar7 = (ulonglong)uVar4;
@@ -981,7 +984,7 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                            "idx doesn\'t index s_soundTablePtr->mixCount\n\t%i not in [0, %i)");
       }
       uVar10 = (int)uVar12 + 1;
-      uVar8 = (ulonglong)s_audioZoneStates[(int)param_1].ctMixZoneB;
+      uVar8 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctMixZoneB;
       uVar3 = s_soundTablePtr->mixes[(int)uVar4].volModIndex;
       pZVar6 = s_soundTablePtr->zones;
       afStack_268[uVar3] = s_soundTablePtr->mixes[(int)uVar4].volume;
@@ -990,29 +993,29 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
       uVar7 = uVar8;
     } while ((int)uVar10 < (int)pZVar6[uVar8].numMix);
   }
-  fVar15 = 1.0;
+  fVar14 = 1.0;
   uVar8 = uVar9;
   uVar12 = uVar9;
-  if (0 < lVar14) {
+  if (0 < lVar13) {
     do {
       uVar4 = (uint)uVar8;
       if (local_668[uVar12] == 0) {
-        fVar16 = SND_GetVolModDefaultValue(uVar4);
+        fVar15 = SND_GetVolModDefaultValue(uVar4);
       }
       else {
-        fVar16 = (fVar15 - auVar17._0_4_) * afStack_468[uVar12] +
-                 auVar17._0_4_ * afStack_268[uVar12];
+        fVar15 = (fVar14 - auVar16._0_4_) * afStack_468[uVar12] +
+                 auVar16._0_4_ * afStack_268[uVar12];
       }
-      SND_SetVolModValue(uVar4,fVar16,0);
+      SND_SetVolModValue(uVar4,fVar15,0);
       uVar12 = uVar12 + 1;
       uVar8 = (ulonglong)(uVar4 + 1);
-    } while ((longlong)uVar12 < lVar14);
-    uVar7 = (ulonglong)s_audioZoneStates[(int)param_1].ctMixZoneB;
+    } while ((longlong)uVar12 < lVar13);
+    uVar7 = (ulonglong)s_audioZoneStates[(int)localClientNum].ctMixZoneB;
   }
   SND_SubmixSetSlotsFromZones
-            (s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctMixZoneA].duck,
-             s_soundTablePtr->zones[uVar7].duck,auVar17._0_4_);
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctAmbientZoneA) {
+            (s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctMixZoneA].duck,
+             s_soundTablePtr->zones[uVar7].duck,auVar16._0_4_);
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctAmbientZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x29f,
                        ASSERT_TYPE_ASSERT,
@@ -1021,7 +1024,7 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctAmbientZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctAmbientZoneB) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctAmbientZoneB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x2a0,
                        ASSERT_TYPE_ASSERT,
@@ -1031,15 +1034,17 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                       );
   }
   pZVar6 = s_soundTablePtr->zones;
-  if ((pZVar6[s_audioZoneStates[(int)param_1].ctAmbientZoneA].ambientStream != (char *)0x0) ||
-     (pZVar6[s_audioZoneStates[(int)param_1].ctAmbientZoneB].ambientStream != (char *)0x0)) {
+  if ((pZVar6[s_audioZoneStates[(int)localClientNum].ctAmbientZoneA].ambientStream != (char *)0x0)
+     || (pZVar6[s_audioZoneStates[(int)localClientNum].ctAmbientZoneB].ambientStream != (char *)0x0)
+     ) {
     SND_PlayAmbientAliasBlended
-              (param_1,pZVar6[s_audioZoneStates[(int)param_1].ctAmbientZoneA].ambientStream,
-               pZVar6[s_audioZoneStates[(int)param_1].ctAmbientZoneB].ambientStream,auVar17._0_4_,
-               false,SASYS_CGAME);
+              (localClientNum,
+               pZVar6[s_audioZoneStates[(int)localClientNum].ctAmbientZoneA].ambientStream,
+               pZVar6[s_audioZoneStates[(int)localClientNum].ctAmbientZoneB].ambientStream,
+               auVar16._0_4_,false,SASYS_CGAME);
   }
-  fVar16 = auVar17._0_4_;
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctAmbientEventZoneA) {
+  fVar15 = auVar16._0_4_;
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x2ac,
                        ASSERT_TYPE_ASSERT,
@@ -1048,7 +1053,7 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctAmbientEventZoneA doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)param_1].ctAmbientEventZoneB) {
+  if (s_soundTablePtr->zoneCount <= s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x2ad,
                        ASSERT_TYPE_ASSERT,
@@ -1057,30 +1062,30 @@ void __cdecl CG_LerpAudio(LocalClientNum_t param_1,float param_2)
                        "ctAudState->ctAmbientEventZoneB doesn\'t index s_soundTablePtr->zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctAmbientEventZoneA].
+  sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneA].
           ambientDefIndex;
-  if ((sVar1 == -1) || (0.5 <= fVar16)) {
-    sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)param_1].ctAmbientEventZoneB].
+  if ((sVar1 == -1) || (0.5 <= fVar15)) {
+    sVar1 = s_soundTablePtr->zones[s_audioZoneStates[(int)localClientNum].ctAmbientEventZoneB].
             ambientDefIndex;
     if (sVar1 == -1) goto LAB_141d60114;
-    if (0.5 <= fVar16) {
-      pAVar13 = s_soundTablePtr->ambientDefs + sVar1;
+    if (0.5 <= fVar15) {
+      ambientDef = s_soundTablePtr->ambientDefs + sVar1;
       goto LAB_141d6010c;
     }
   }
   else {
-    fVar16 = fVar15 - fVar16;
-    pAVar13 = s_soundTablePtr->ambientDefs + sVar1;
+    fVar15 = fVar14 - fVar15;
+    ambientDef = s_soundTablePtr->ambientDefs + sVar1;
 LAB_141d6010c:
-    SND_SetAmbientEvents(param_1,s_soundTablePtr,pAVar13,fVar16);
-    fVar16 = auVar17._0_4_;
+    SND_SetAmbientEvents(localClientNum,s_soundTablePtr,ambientDef,fVar15);
+    fVar15 = auVar16._0_4_;
 LAB_141d60114:
-    if (0.5 <= fVar16) {
-      uVar4 = s_audioZoneStates[(int)param_1].ctFullOcclusionZoneB;
+    if (0.5 <= fVar15) {
+      uVar4 = s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneB;
       goto LAB_141d60130;
     }
   }
-  uVar4 = s_audioZoneStates[(int)param_1].ctFullOcclusionZoneA;
+  uVar4 = s_audioZoneStates[(int)localClientNum].ctFullOcclusionZoneA;
 LAB_141d60130:
   SND_InitFullOcclusionFlags();
   pZVar6 = s_soundTablePtr->zones;
@@ -1117,40 +1122,39 @@ LAB_141d60130:
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 void __cdecl
-CG_TriggerAudio(LocalClientNum_t param_1,int param_2,int param_3,float param_4,int param_5)
+CG_TriggerAudio(LocalClientNum_t localClientNum,int zoneA,int zoneB,float lerp,int overRideFlags)
 
 {
   int iVar1;
   undefined1 in_register_000012c4 [12];
-  float fVar2;
-  undefined1 auVar3 [64];
+  float lerp_00;
+  undefined1 auVar2 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  if (((s_soundTablePtr != (SoundTable *)0x0) && (param_2 != 0x7fffffff)) && (param_3 != 0x7fffffff)
-     ) {
-    if (param_2 == param_3) {
-      if (((param_2 != g_lastAudioZoneIndexA) || (param_3 != g_lastAudioZoneIndexB)) ||
-         (g_lastOverRideFlags != param_5)) {
-        g_lastOverRideFlags = param_5;
-        g_lastAudioZoneIndexA = param_2;
-        g_lastAudioZoneIndexB = param_3;
-        CG_UpdateAudioZone(param_1,param_2,param_3,param_5);
-        CG_ChangeAudio(param_1);
+  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,lerp));
+  if (((s_soundTablePtr != (SoundTable *)0x0) && (zoneA != 0x7fffffff)) && (zoneB != 0x7fffffff)) {
+    if (zoneA == zoneB) {
+      if (((zoneA != g_lastAudioZoneIndexA) || (zoneB != g_lastAudioZoneIndexB)) ||
+         (g_lastOverRideFlags != overRideFlags)) {
+        g_lastOverRideFlags = overRideFlags;
+        g_lastAudioZoneIndexA = zoneA;
+        g_lastAudioZoneIndexB = zoneB;
+        CG_UpdateAudioZone(localClientNum,zoneA,zoneB,overRideFlags);
+        CG_ChangeAudio(localClientNum);
       }
     }
     else {
-      iVar1 = param_2;
-      CG_UpdateAudioZone(param_1,param_2,param_3,param_5);
-      fVar2 = auVar3._0_4_;
-      if (((iVar1 != g_lastAudioZoneIndexA) || (param_3 != g_lastAudioZoneIndexB)) ||
-         (g_lastOverRideFlags != param_5)) {
-        CG_ChangeAudio(param_1);
-        fVar2 = auVar3._0_4_;
+      iVar1 = zoneA;
+      CG_UpdateAudioZone(localClientNum,zoneA,zoneB,overRideFlags);
+      lerp_00 = auVar2._0_4_;
+      if (((iVar1 != g_lastAudioZoneIndexA) || (zoneB != g_lastAudioZoneIndexB)) ||
+         (g_lastOverRideFlags != overRideFlags)) {
+        CG_ChangeAudio(localClientNum);
+        lerp_00 = auVar2._0_4_;
       }
-      CG_LerpAudio(param_1,fVar2);
-      g_lastOverRideFlags = param_5;
-      g_lastAudioZoneIndexA = param_2;
-      g_lastAudioZoneIndexB = param_3;
+      CG_LerpAudio(localClientNum,lerp_00);
+      g_lastOverRideFlags = overRideFlags;
+      g_lastAudioZoneIndexA = zoneA;
+      g_lastAudioZoneIndexB = zoneB;
     }
   }
   return;
@@ -1189,15 +1193,16 @@ CG_TriggerAudio(LocalClientNum_t param_1,int param_2,int param_3,float param_4,i
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_TriggerAudioFade(LocalClientNum_t param_1,int param_2,float param_3,int param_4)
+void __cdecl
+CG_TriggerAudioFade(LocalClientNum_t localClientNum,int zone,float fadeTime,int overRideFlags)
 
 {
-  float fVar1;
-  cg_t *pcVar2;
-  float fVar3;
+  float val;
+  cg_t *pcVar1;
+  float max;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if ((param_2 == g_audTrigFadeZoneA) || (param_2 == g_audTrigFadeZoneB)) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if ((zone == g_audTrigFadeZoneA) || (zone == g_audTrigFadeZoneB)) {
     if ((g_audTrigFadeCurLerp <= 0.0) || (1.0 <= g_audTrigFadeCurLerp)) {
       if (g_audTrigFadeCurLerp == 0.0) {
         g_audTrigFadeZoneB = g_audTrigFadeZoneA;
@@ -1207,10 +1212,10 @@ void __cdecl CG_TriggerAudioFade(LocalClientNum_t param_1,int param_2,float para
       }
     }
     else {
-      if ((param_2 == g_audTrigFadeZoneB) && (g_audTrigFadeRate < 0.0)) {
+      if ((zone == g_audTrigFadeZoneB) && (g_audTrigFadeRate < 0.0)) {
         g_audTrigFadeRate = -g_audTrigFadeRate;
       }
-      if ((param_2 == g_audTrigFadeZoneA) && (0.0 < g_audTrigFadeRate)) {
+      if ((zone == g_audTrigFadeZoneA) && (0.0 < g_audTrigFadeRate)) {
         g_audTrigFadeRate = -g_audTrigFadeRate;
       }
     }
@@ -1220,37 +1225,38 @@ void __cdecl CG_TriggerAudioFade(LocalClientNum_t param_1,int param_2,float para
       if ((g_audTrigFadeCurLerp == 0.0) || (g_audTrigFadeCurLerp == 1.0)) {
         g_audTrigFadeCurLerp = 0.0;
         g_audTrigFadeRate = 0.0;
-        g_audTrigFadeZoneA = param_2;
-        g_audTrigFadeZoneB = param_2;
+        g_audTrigFadeZoneA = zone;
+        g_audTrigFadeZoneB = zone;
       }
     }
-    else if (param_3 <= 0.0) {
+    else if (fadeTime <= 0.0) {
       g_audTrigFadeCurLerp = 0.0;
       g_audTrigFadeRate = 0.0;
-      g_audTrigFadeZoneA = param_2;
-      g_audTrigFadeZoneB = param_2;
+      g_audTrigFadeZoneA = zone;
+      g_audTrigFadeZoneB = zone;
     }
     else {
-      g_audTrigFadeRate = -0.001 / param_3;
-      g_audTrigFadeZoneA = param_2;
+      g_audTrigFadeRate = -0.001 / fadeTime;
+      g_audTrigFadeZoneA = zone;
     }
   }
-  else if (param_3 <= 0.0) {
+  else if (fadeTime <= 0.0) {
     g_audTrigFadeCurLerp = 1.0;
     g_audTrigFadeRate = 0.0;
-    g_audTrigFadeZoneA = param_2;
-    g_audTrigFadeZoneB = param_2;
+    g_audTrigFadeZoneA = zone;
+    g_audTrigFadeZoneB = zone;
   }
   else {
-    g_audTrigFadeRate = 0.001 / param_3;
-    g_audTrigFadeZoneB = param_2;
+    g_audTrigFadeRate = 0.001 / fadeTime;
+    g_audTrigFadeZoneB = zone;
   }
-  fVar3 = 1.0;
-  CG_TriggerAudio(param_1,g_audTrigFadeZoneA,g_audTrigFadeZoneB,g_audTrigFadeCurLerp,param_4);
-  fVar1 = g_audTrigFadeCurLerp + (float)pcVar2->frametime * g_audTrigFadeRate;
+  max = 1.0;
+  CG_TriggerAudio(localClientNum,g_audTrigFadeZoneA,g_audTrigFadeZoneB,g_audTrigFadeCurLerp,
+                  overRideFlags);
+  val = g_audTrigFadeCurLerp + (float)pcVar1->frametime * g_audTrigFadeRate;
   g_lastAudioLerpVal = g_audTrigFadeCurLerp;
-  g_audTrigFadeCurLerp = fVar1;
-  g_audTrigFadeCurLerp = I_fclamp(fVar1,0.0,fVar3);
+  g_audTrigFadeCurLerp = val;
+  g_audTrigFadeCurLerp = I_fclamp(val,0.0,max);
   return;
 }
 
@@ -1284,7 +1290,7 @@ void __cdecl CG_TriggerAudioFade(LocalClientNum_t param_1,int param_2,float para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggersAudio(LocalClientNum_t param_1,char *param_2)
+void __cdecl CG_StartClientSideTriggersAudio(LocalClientNum_t localClientNum,char *mapname)
 
 {
   uint uVar1;
@@ -1353,16 +1359,16 @@ void __cdecl CG_StartClientSideTriggersAudio(LocalClientNum_t param_1,char *para
   } while (lVar12 != 0);
   g_freeMissingWeaponIndex = 0;
   uVar18 = 0;
-  if ((param_2 != (char *)0x0) && (bVar4 = *param_2, bVar4 != 0)) {
+  if ((mapname != (char *)0x0) && (bVar4 = *mapname, bVar4 != 0)) {
     uVar18 = 0x1505;
     do {
-      param_2 = param_2 + 1;
+      mapname = mapname + 1;
       bVar10 = bVar4 | 0x20;
       if (0x19 < (int)(char)bVar4 - 0x41U) {
         bVar10 = bVar4;
       }
       uVar18 = uVar18 * 0x1003f + (int)(char)bVar10;
-      bVar4 = *param_2;
+      bVar4 = *mapname;
     } while (bVar4 != 0);
     if (uVar18 == 0) {
       uVar18 = 1;
@@ -1444,9 +1450,9 @@ LAB_141d61a54:
         }
       }
     }
-    CG_TriggerAudio(param_1,uVar14,uVar18,0.0,0x7ff);
+    CG_TriggerAudio(localClientNum,uVar14,uVar18,0.0,0x7ff);
   }
-  piVar9 = &s_audioZoneStates[(int)param_1].ctOverrideStack[0].scriptAudioZoneOverrideB;
+  piVar9 = &s_audioZoneStates[(int)localClientNum].ctOverrideStack[0].scriptAudioZoneOverrideB;
   do {
     uVar18 = (int)uVar13 + 7;
     uVar13 = (ulonglong)uVar18;
@@ -1480,9 +1486,9 @@ LAB_141d61a54:
     piVar9[0x20] = 0;
     piVar9 = piVar9 + 0x23;
   } while (uVar18 < 7);
-  s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride = 0x7fffffff;
-  s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime = 0;
-  s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime = 0;
+  s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride = 0x7fffffff;
+  s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeTargetTime = 0;
+  s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeStartTime = 0;
   g_playerCurrentAudioTrigger[0] = 0x4000;
   g_playerCurrentAudioBlendTrigger[0] = 0x4000;
   g_playerCurrentPropagationTrigger[0] = 0x4000;
@@ -1529,7 +1535,7 @@ LAB_141d61a54:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggersAudioTrigger(uint param_1)
+void __cdecl CG_StartClientSideTriggersAudioTrigger(uint triggerIter)
 
 {
   char *pcVar1;
@@ -1542,7 +1548,7 @@ void __cdecl CG_StartClientSideTriggersAudioTrigger(uint param_1)
   longlong lVar8;
   
   if (s_soundTablePtr != (SoundTable *)0x0) {
-    sVar3 = ((cm.mapEnts)->clientTrigger).audioTriggers[param_1];
+    sVar3 = ((cm.mapEnts)->clientTrigger).audioTriggers[triggerIter];
     if (sVar3 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x3d7,
@@ -1579,7 +1585,7 @@ LAB_141d61fcf:
               return;
             }
             g_audioTriggersFound = 1;
-            s_audioZoneLookup[param_1] = uVar6;
+            s_audioZoneLookup[triggerIter] = uVar6;
             return;
           }
         }
@@ -1614,17 +1620,17 @@ LAB_141d61fcf:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggersAudioPropagationPortal(uint param_1)
+void __cdecl CG_StartClientSideTriggersAudioPropagationPortal(uint triggerIter)
 
 {
-  if ((((cm.mapEnts)->clientTrigger).trigger.models[param_1].flags & 0x40) != 0) {
-    if (0x3fff < param_1) {
+  if ((((cm.mapEnts)->clientTrigger).trigger.models[triggerIter].flags & 0x40) != 0) {
+    if (0x3fff < triggerIter) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xb70,
                          ASSERT_TYPE_ASSERT,"(unsigned)( trigIndex ) < (unsigned)( (16*1024) )",
                          "trigIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
     }
-    (&g_audioTriggerDisabled)[param_1] = 1;
+    (&g_audioTriggerDisabled)[triggerIter] = 1;
   }
   return;
 }
@@ -1658,7 +1664,7 @@ void __cdecl CG_StartClientSideTriggersAudioPropagationPortal(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggersNPCZone(uint param_1)
+void __cdecl CG_StartClientSideTriggersNPCZone(uint triggerIter)
 
 {
   char *pcVar1;
@@ -1671,7 +1677,7 @@ void __cdecl CG_StartClientSideTriggersNPCZone(uint param_1)
   longlong lVar8;
   
   if (s_soundTablePtr != (SoundTable *)0x0) {
-    sVar3 = ((cm.mapEnts)->clientTrigger).npcTriggers[param_1];
+    sVar3 = ((cm.mapEnts)->clientTrigger).npcTriggers[triggerIter];
     if (sVar3 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x406,
@@ -1707,7 +1713,7 @@ LAB_141d6226f:
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442ca660);
               return;
             }
-            s_audioNPCZoneLookup[param_1] = uVar6;
+            s_audioNPCZoneLookup[triggerIter] = uVar6;
             return;
           }
         }
@@ -1726,7 +1732,7 @@ LAB_141d6226f:
 
 int __cdecl
 GetTriggerAudioZoneForOverrideBlending
-          (LocalClientNum_t param_1,int param_2,int param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,int audioTrigger,int audioBlendTrigger,vec3_t *viewPos)
 
 {
   int iVar1;
@@ -1734,24 +1740,24 @@ GetTriggerAudioZoneForOverrideBlending
   float local_18;
   uint local_14 [3];
   
-  if (param_3 != 0x4000) {
-    CG_TriggerLerpTriggers(param_1,param_3,param_4,local_res18,local_14,&local_18);
-    param_2 = local_res18[0];
+  if (audioBlendTrigger != 0x4000) {
+    CG_TriggerLerpTriggers(localClientNum,audioBlendTrigger,viewPos,local_res18,local_14,&local_18);
+    audioTrigger = local_res18[0];
     if (0.5 <= local_18) {
-      param_2 = local_14[0];
+      audioTrigger = local_14[0];
     }
   }
-  if (param_2 == 0x4000) {
-    param_2 = 0x4000;
+  if (audioTrigger == 0x4000) {
+    audioTrigger = 0x4000;
   }
-  iVar1 = SND_LookupZoneIndex(param_2);
+  iVar1 = SND_LookupZoneIndex(audioTrigger);
   return iVar1;
 }
 
 
 // 141D5D880  CG_GetCurrentOverride  (cgame/cg_trigger_audio.cpp:1109)
 
-CTAudOverride * __cdecl CG_GetCurrentOverride(CTAudState *param_1)
+CTAudOverride * __cdecl CG_GetCurrentOverride(CTAudState *ctAudState)
 
 {
   CTAudOverride *pCVar1;
@@ -1759,11 +1765,11 @@ CTAudOverride * __cdecl CG_GetCurrentOverride(CTAudState *param_1)
   int iVar3;
   
   iVar3 = 6;
-  pCVar1 = param_1->ctOverrideStack + 6;
+  pCVar1 = ctAudState->ctOverrideStack + 6;
   lVar2 = 6;
   do {
     if (pCVar1->active != false) {
-      return param_1->ctOverrideStack + iVar3;
+      return ctAudState->ctOverrideStack + iVar3;
     }
     iVar3 = iVar3 + -1;
     pCVar1 = pCVar1 + -1;
@@ -1775,10 +1781,10 @@ CTAudOverride * __cdecl CG_GetCurrentOverride(CTAudState *param_1)
 
 // 141D5E5D0  CG_GetOverride  (cgame/cg_trigger_audio.cpp:1123)
 
-CTAudOverride * __cdecl CG_GetOverride(CTAudState *param_1,CTAudOverrideType param_2)
+CTAudOverride * __cdecl CG_GetOverride(CTAudState *ctAudState,CTAudOverrideType overrideType)
 
 {
-  if (CTAUD_OVERRIDE_CINEMA < param_2) {
+  if (CTAUD_OVERRIDE_CINEMA < overrideType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x464,
                        ASSERT_TYPE_ASSERT,
@@ -1787,7 +1793,7 @@ CTAudOverride * __cdecl CG_GetOverride(CTAudState *param_1,CTAudOverrideType par
                        "overrideType doesn\'t index ARRAY_COUNT( ctAudState->ctOverrideStack )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->ctOverrideStack + (int)param_2;
+  return ctAudState->ctOverrideStack + (int)overrideType;
 }
 
 
@@ -1835,130 +1841,138 @@ CTAudOverride * __cdecl CG_GetOverride(CTAudState *param_1,CTAudOverrideType par
 
 void __cdecl
 CG_TriggerUpdateAudio
-          (LocalClientNum_t param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          vec3_t *param_6)
+          (LocalClientNum_t localClientNum,uint audioBlendTrigger,uint audioTrigger,
+          uint propagationTrigger,uint soundBankTrigger,vec3_t *viewPos)
 
 {
   bool bVar1;
-  int iVar2;
-  cg_t *pcVar3;
-  CTAudOverride *pCVar4;
-  longlong lVar5;
-  uint uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  TimeLerp *pTVar9;
-  int iVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  int zoneA;
+  cg_t *pcVar2;
+  CTAudOverride *pCVar3;
+  longlong lVar4;
+  uint uVar5;
+  uint audioTrigger_00;
+  ulonglong uVar6;
+  TimeLerp *pTVar7;
+  int iVar8;
+  float fVar9;
+  float min;
+  float max;
   float local_res8 [2];
   uint local_res10 [2];
   uint local_res18 [2];
   uint local_res20;
   
-  uVar8 = (ulonglong)param_3;
+  uVar6 = (ulonglong)audioTrigger;
   local_res18[0] = 0x4000;
   local_res10[0] = 0x4000;
-  local_res20 = param_4;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  local_res20 = propagationTrigger;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   bVar1 = CL_IsRenderingSplitScreen();
   if (bVar1) {
-    uVar8 = 0x4000;
-    param_2 = 0x4000;
+    uVar6 = 0x4000;
+    audioBlendTrigger = 0x4000;
   }
-  iVar10 = 6;
-  lVar5 = 6;
-  pCVar4 = s_audioZoneStates[(int)param_1].ctOverrideStack + 6;
+  iVar8 = 6;
+  lVar4 = 6;
+  pCVar3 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + 6;
   do {
-    pTVar9 = s_triggerStateLerp;
-    fVar13 = 1.0;
-    fVar12 = 0.0;
-    uVar7 = (uint)uVar8;
-    if (pCVar4->active != false) {
-      pCVar4 = s_audioZoneStates[(int)param_1].ctOverrideStack + iVar10;
-      if (pCVar4 != (CTAudOverride *)0x0) {
-        if (pCVar4->scriptAudioZoneOverrideB == 0x7fffffff) {
-          iVar10 = s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride;
-          if (iVar10 == 0x7fffffff) {
-            iVar10 = GetTriggerAudioZoneForOverrideBlending(param_1,uVar7,param_2,param_6);
+    pTVar7 = s_triggerStateLerp;
+    max = 1.0;
+    min = 0.0;
+    audioTrigger_00 = (uint)uVar6;
+    if (pCVar3->active != false) {
+      pCVar3 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + iVar8;
+      if (pCVar3 != (CTAudOverride *)0x0) {
+        if (pCVar3->scriptAudioZoneOverrideB == 0x7fffffff) {
+          iVar8 = s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride;
+          if (iVar8 == 0x7fffffff) {
+            iVar8 = GetTriggerAudioZoneForOverrideBlending
+                              (localClientNum,audioTrigger_00,audioBlendTrigger,viewPos);
           }
-          if (pcVar3->time < s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime) {
-            fVar11 = I_fclamp((float)(pcVar3->time -
-                                     s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime) /
-                              (float)(s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime
-                                     - s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime)
-                              ,0.0,fVar13);
-            CG_TriggerAudio(param_1,iVar10,pCVar4->scriptAudioZoneOverride,fVar11,
-                            pCVar4->scriptAudioZoneOverrideFlags);
-            g_lastAudioLerpVal = fVar11;
+          if (pcVar2->time < s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeTargetTime) {
+            fVar9 = I_fclamp((float)(pcVar2->time -
+                                    s_audioZoneStates[(int)localClientNum].
+                                    scriptAudioZoneFadeStartTime) /
+                             (float)(s_audioZoneStates[(int)localClientNum].
+                                     scriptAudioZoneFadeTargetTime -
+                                    s_audioZoneStates[(int)localClientNum].
+                                    scriptAudioZoneFadeStartTime),0.0,max);
+            CG_TriggerAudio(localClientNum,iVar8,pCVar3->scriptAudioZoneOverride,fVar9,
+                            pCVar3->scriptAudioZoneOverrideFlags);
+            g_lastAudioLerpVal = fVar9;
           }
           else {
-            CG_TriggerAudio(param_1,pCVar4->scriptAudioZoneOverride,pCVar4->scriptAudioZoneOverride,
-                            0.0,pCVar4->scriptAudioZoneOverrideFlags);
-            s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride =
-                 pCVar4->scriptAudioZoneOverride;
+            CG_TriggerAudio(localClientNum,pCVar3->scriptAudioZoneOverride,
+                            pCVar3->scriptAudioZoneOverride,0.0,pCVar3->scriptAudioZoneOverrideFlags
+                           );
+            s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride =
+                 pCVar3->scriptAudioZoneOverride;
           }
           g_audTrigFadeZoneA = 0x7fffffff;
           g_audTrigFadeZoneB = 0x7fffffff;
-          g_audTrigFadeRate = fVar12;
-          g_audTrigFadeCurLerp = fVar12;
+          g_audTrigFadeRate = min;
+          g_audTrigFadeCurLerp = min;
         }
         else {
-          CG_TriggerAudio(param_1,pCVar4->scriptAudioZoneOverride,pCVar4->scriptAudioZoneOverrideB,
-                          pCVar4->scriptAudioZoneOverrideLerp,pCVar4->scriptAudioZoneOverrideFlags);
-          g_lastAudioLerpVal = pCVar4->scriptAudioZoneOverrideLerp;
+          CG_TriggerAudio(localClientNum,pCVar3->scriptAudioZoneOverride,
+                          pCVar3->scriptAudioZoneOverrideB,pCVar3->scriptAudioZoneOverrideLerp,
+                          pCVar3->scriptAudioZoneOverrideFlags);
+          g_lastAudioLerpVal = pCVar3->scriptAudioZoneOverrideLerp;
           g_audTrigFadeZoneA = 0x7fffffff;
           g_audTrigFadeZoneB = 0x7fffffff;
-          g_audTrigFadeRate = fVar12;
-          g_audTrigFadeCurLerp = fVar12;
+          g_audTrigFadeRate = min;
+          g_audTrigFadeCurLerp = min;
         }
         goto LAB_141d63342;
       }
       break;
     }
-    iVar10 = iVar10 + -1;
-    pCVar4 = pCVar4 + -1;
-    lVar5 = lVar5 + -1;
-  } while (-1 < lVar5);
-  if ((pcVar3->time < s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime) &&
-     (s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride != 0x7fffffff)) {
-    fVar11 = I_fclamp((float)(pcVar3->time -
-                             s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime) /
-                      (float)(s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime -
-                             s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime),0.0,1.0);
-    iVar10 = GetTriggerAudioZoneForOverrideBlending(param_1,uVar7,param_2,param_6);
-    CG_TriggerAudio(param_1,s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride,iVar10,
-                    fVar11,0x7ff);
+    iVar8 = iVar8 + -1;
+    pCVar3 = pCVar3 + -1;
+    lVar4 = lVar4 + -1;
+  } while (-1 < lVar4);
+  if ((pcVar2->time < s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeTargetTime) &&
+     (s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride != 0x7fffffff)) {
+    fVar9 = I_fclamp((float)(pcVar2->time -
+                            s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeStartTime) /
+                     (float)(s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeTargetTime -
+                            s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeStartTime),0.0
+                     ,1.0);
+    iVar8 = GetTriggerAudioZoneForOverrideBlending
+                      (localClientNum,audioTrigger_00,audioBlendTrigger,viewPos);
+    CG_TriggerAudio(localClientNum,
+                    s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride,iVar8,fVar9,
+                    0x7ff);
     g_audTrigFadeZoneA = 0x7fffffff;
     g_audTrigFadeZoneB = 0x7fffffff;
-    g_lastAudioLerpVal = fVar11;
-    g_audTrigFadeRate = fVar12;
-    g_audTrigFadeCurLerp = fVar12;
+    g_lastAudioLerpVal = fVar9;
+    g_audTrigFadeRate = min;
+    g_audTrigFadeCurLerp = min;
   }
-  else if (param_2 == 0x4000) {
-    if (uVar7 == 0x4000) {
-      fVar11 = s_triggerStateFadeTime[0x4000];
+  else if (audioBlendTrigger == 0x4000) {
+    if (audioTrigger_00 == 0x4000) {
+      fVar9 = s_triggerStateFadeTime[0x4000];
       if (1.0 <= s_triggerStateLerp[0x4000].current) {
         if (g_audTrigPrevFadeTrigger < 0x4000) {
-          fVar11 = ((cm.mapEnts)->clientTrigger).scriptDelay[g_audTrigPrevFadeTrigger];
+          fVar9 = ((cm.mapEnts)->clientTrigger).scriptDelay[g_audTrigPrevFadeTrigger];
         }
         else {
-          fVar11 = 0.0;
+          fVar9 = 0.0;
         }
       }
-      iVar10 = SND_LookupZoneIndex(0x4000);
-      CG_TriggerAudioFade(param_1,iVar10,fVar11,0x7ff);
+      iVar8 = SND_LookupZoneIndex(0x4000);
+      CG_TriggerAudioFade(localClientNum,iVar8,fVar9,0x7ff);
     }
     else {
-      if (0x3fff < uVar7) {
+      if (0x3fff < audioTrigger_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x4d7
                            ,ASSERT_TYPE_ASSERT,
                            "(unsigned)( audioTrigger ) < (unsigned)( (16*1024) )",
                            "audioTrigger doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
       }
-      if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar7) {
+      if (((cm.mapEnts)->clientTrigger).trigger.count <= audioTrigger_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x4d8
                            ,ASSERT_TYPE_ASSERT,
@@ -1967,42 +1981,43 @@ CG_TriggerUpdateAudio
                            "audioTrigger doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                           );
       }
-      if (1.0 <= s_triggerStateLerp[uVar8].current) {
-        fVar11 = ((cm.mapEnts)->clientTrigger).scriptDelay[uVar8];
+      if (1.0 <= s_triggerStateLerp[uVar6].current) {
+        fVar9 = ((cm.mapEnts)->clientTrigger).scriptDelay[uVar6];
       }
       else {
-        fVar11 = s_triggerStateFadeTime[uVar8];
+        fVar9 = s_triggerStateFadeTime[uVar6];
       }
-      iVar10 = SND_LookupZoneIndex(uVar7);
-      CG_TriggerAudioFade(param_1,iVar10,fVar11,0x7ff);
-      g_audTrigPrevFadeTrigger = uVar7;
+      iVar8 = SND_LookupZoneIndex(audioTrigger_00);
+      CG_TriggerAudioFade(localClientNum,iVar8,fVar9,0x7ff);
+      g_audTrigPrevFadeTrigger = audioTrigger_00;
     }
   }
   else {
     local_res8[0] = 0.0;
-    CG_TriggerLerpTriggers(param_1,param_2,param_6,local_res18,local_res10,local_res8);
+    CG_TriggerLerpTriggers
+              (localClientNum,audioBlendTrigger,viewPos,local_res18,local_res10,local_res8);
     g_lastAudioLerpVal = local_res8[0];
-    fVar11 = local_res8[0];
-    iVar10 = SND_LookupZoneIndex(local_res10[0]);
-    iVar2 = SND_LookupZoneIndex(local_res18[0]);
-    CG_TriggerAudio(param_1,iVar2,iVar10,fVar11,0x7ff);
+    fVar9 = local_res8[0];
+    iVar8 = SND_LookupZoneIndex(local_res10[0]);
+    zoneA = SND_LookupZoneIndex(local_res18[0]);
+    CG_TriggerAudio(localClientNum,zoneA,iVar8,fVar9,0x7ff);
     g_audTrigFadeZoneA = 0x7fffffff;
     g_audTrigFadeZoneB = 0x7fffffff;
-    g_audTrigFadeRate = fVar12;
-    g_audTrigFadeCurLerp = fVar12;
+    g_audTrigFadeRate = min;
+    g_audTrigFadeCurLerp = min;
   }
 LAB_141d63342:
-  uVar6 = 0;
-  g_playerCurrentPropagationTrigger[(int)param_1] = local_res20;
-  g_playerCurrentAudioTrigger[(int)param_1] = uVar7;
-  g_playerCurrentAudioBlendTrigger[(int)param_1] = param_2;
-  g_playerCurrentSoundBankTrigger[(int)param_1] = param_5;
+  uVar5 = 0;
+  g_playerCurrentPropagationTrigger[(int)localClientNum] = local_res20;
+  g_playerCurrentAudioTrigger[(int)localClientNum] = audioTrigger_00;
+  g_playerCurrentAudioBlendTrigger[(int)localClientNum] = audioBlendTrigger;
+  g_playerCurrentSoundBankTrigger[(int)localClientNum] = soundBankTrigger;
   do {
-    fVar11 = I_fclamp((float)pcVar3->frametime * pTVar9->rateMS + pTVar9->current,fVar12,fVar13);
-    uVar6 = uVar6 + 1;
-    pTVar9->current = fVar11;
-    pTVar9 = pTVar9 + 1;
-  } while (uVar6 < 0x4001);
+    fVar9 = I_fclamp((float)pcVar2->frametime * pTVar7->rateMS + pTVar7->current,min,max);
+    uVar5 = uVar5 + 1;
+    pTVar7->current = fVar9;
+    pTVar7 = pTVar7 + 1;
+  } while (uVar5 < 0x4001);
   return;
 }
 
@@ -2235,66 +2250,64 @@ LAB_141d62beb:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-float __cdecl
-DrawContexts(int param_1,float param_2,float param_3,vec4_t *param_4,ScreenPlacement *param_5)
+float __cdecl DrawContexts(int zoneIdx,float x,float y,vec4_t *color,ScreenPlacement *scrPlace)
 
 {
   ZoneDef *pZVar1;
-  GfxFont *pGVar2;
-  int iVar3;
-  SndContext *pSVar4;
-  SndContextValue *pSVar5;
-  char *pcVar6;
-  int iVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  float fVar11;
-  undefined1 auVar12 [64];
+  GfxFont *font;
+  int iVar2;
+  SndContext *pSVar3;
+  SndContextValue *pSVar4;
+  char *s;
+  int index;
+  ulonglong uVar5;
+  uint uVar6;
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auStackY_108 [32];
   uint local_b8 [4];
   uint local_a8 [4];
   ulonglong local_98;
-  ulonglong uVar10;
+  ulonglong uVar7;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_108;
-  auVar12 = ZEXT464(0x3f0ccccd);
-  fVar11 = 0.0;
+  auVar9 = ZEXT464(0x3f0ccccd);
+  fVar8 = 0.0;
   pZVar1 = s_soundTablePtr->zones;
-  uVar8 = 0;
-  local_b8[0] = pZVar1[param_1].contextType1;
-  local_b8[1] = pZVar1[param_1].contextType2;
-  local_b8[2] = pZVar1[param_1].contextType3;
-  local_b8[3] = pZVar1[param_1].contextType4;
-  local_a8[0] = pZVar1[param_1].contextValue1;
-  local_a8[1] = pZVar1[param_1].contextValue2;
-  local_a8[2] = pZVar1[param_1].contextValue3;
-  local_a8[3] = pZVar1[param_1].contextValue4;
-  uVar10 = uVar8;
+  uVar5 = 0;
+  local_b8[0] = pZVar1[zoneIdx].contextType1;
+  local_b8[1] = pZVar1[zoneIdx].contextType2;
+  local_b8[2] = pZVar1[zoneIdx].contextType3;
+  local_b8[3] = pZVar1[zoneIdx].contextType4;
+  local_a8[0] = pZVar1[zoneIdx].contextValue1;
+  local_a8[1] = pZVar1[zoneIdx].contextValue2;
+  local_a8[2] = pZVar1[zoneIdx].contextValue3;
+  local_a8[3] = pZVar1[zoneIdx].contextValue4;
+  uVar7 = uVar5;
   do {
-    if (*(uint *)((longlong)local_b8 + uVar8) != 0) {
-      pSVar4 = SND_GetContext(*(uint *)((longlong)local_b8 + uVar8));
-      iVar7 = pSVar4->startIndex;
-      if (iVar7 < pSVar4->numValues + iVar7) {
-        uVar9 = *(uint *)((longlong)local_a8 + uVar8);
+    if (*(uint *)((longlong)local_b8 + uVar5) != 0) {
+      pSVar3 = SND_GetContext(*(uint *)((longlong)local_b8 + uVar5));
+      index = pSVar3->startIndex;
+      if (index < pSVar3->numValues + index) {
+        uVar6 = *(uint *)((longlong)local_a8 + uVar5);
         do {
-          pSVar5 = SND_GetContextValue(iVar7);
-          pGVar2 = cls.smallDevFont;
-          if (uVar9 == pSVar5->valueId) {
-            SND_GetContextValue(iVar7);
-            pcVar6 = va("    %s: %s");
-            iVar3 = CG_DrawDevString(param_5,param_2,param_3,auVar12._0_4_,auVar12._0_4_,pcVar6,
-                                     param_4,5,pGVar2);
-            fVar11 = fVar11 + (float)iVar3;
+          pSVar4 = SND_GetContextValue(index);
+          font = cls.smallDevFont;
+          if (uVar6 == pSVar4->valueId) {
+            SND_GetContextValue(index);
+            s = va("    %s: %s");
+            iVar2 = CG_DrawDevString(scrPlace,x,y,auVar9._0_4_,auVar9._0_4_,s,color,5,font);
+            fVar8 = fVar8 + (float)iVar2;
           }
-          iVar7 = iVar7 + 1;
-        } while (iVar7 < pSVar4->startIndex + pSVar4->numValues);
+          index = index + 1;
+        } while (index < pSVar3->startIndex + pSVar3->numValues);
       }
     }
-    uVar9 = (int)uVar10 + 1;
-    uVar10 = (ulonglong)uVar9;
-    uVar8 = uVar8 + 4;
-  } while (uVar9 < 4);
-  return fVar11;
+    uVar6 = (int)uVar7 + 1;
+    uVar7 = (ulonglong)uVar6;
+    uVar5 = uVar5 + 4;
+  } while (uVar6 < 4);
+  return fVar8;
 }
 
 
@@ -2302,21 +2315,22 @@ DrawContexts(int param_1,float param_2,float param_3,vec4_t *param_4,ScreenPlace
 
 void __cdecl
 GetAudioZoneDebugProps
-          (uint param_1,uint param_2,uint param_3,uint param_4,vec4_t *param_5,int *param_6)
+          (uint realZoneA,uint realZoneB,uint curZoneA,uint curZoneB,vec4_t *overriddenColor,
+          int *blending)
 
 {
-  *param_6 = (uint)(param_3 != param_4);
-  if ((param_1 == param_3) && (param_2 == param_4)) {
-    param_5->v[0] = 0.0;
-    param_5->v[1] = 0.5;
-    param_5->v[2] = 0.5;
-    param_5->v[3] = 1.0;
+  *blending = (uint)(curZoneA != curZoneB);
+  if ((realZoneA == curZoneA) && (realZoneB == curZoneB)) {
+    overriddenColor->v[0] = 0.0;
+    overriddenColor->v[1] = 0.5;
+    overriddenColor->v[2] = 0.5;
+    overriddenColor->v[3] = 1.0;
     return;
   }
-  param_5->v[0] = 0.5;
-  param_5->v[1] = 0.5;
-  param_5->v[2] = 0.0;
-  param_5->v[3] = 1.0;
+  overriddenColor->v[0] = 0.5;
+  overriddenColor->v[1] = 0.5;
+  overriddenColor->v[2] = 0.0;
+  overriddenColor->v[3] = 1.0;
   return;
 }
 
@@ -2398,7 +2412,7 @@ GetAudioZoneDebugProps
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
+void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t localClientNum)
 
 {
   short sVar1;
@@ -2423,9 +2437,10 @@ void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
   undefined8 uVar20;
   ulonglong uVar21;
   uint uVar22;
-  ScreenPlacement *pSVar23;
-  vec3_t *pvVar24;
-  bool bVar25;
+  ScreenPlacement *scrPlace;
+  vec3_t *pvVar23;
+  bool bVar24;
+  float fVar25;
   float fVar26;
   float fVar27;
   float fVar28;
@@ -2435,9 +2450,8 @@ void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
   float fVar32;
   float fVar33;
   float fVar34;
-  float fVar35;
   undefined1 auStackY_238 [32];
-  char *pcVar36;
+  char *pcVar35;
   uint local_1e8;
   LocalClientNum_t local_1e4;
   uint local_1e0;
@@ -2465,34 +2479,34 @@ void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
   uVar9 = g_lastAudioZoneIndexA;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_238;
   local_1dc = g_lastAudioZoneIndexA;
-  lVar18 = (longlong)(int)param_1;
+  lVar18 = (longlong)(int)localClientNum;
   local_1e0 = g_lastAudioZoneIndexB;
-  local_1e4 = param_1;
+  local_1e4 = localClientNum;
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar23 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
         iVar8 = 0x7f;
-        pcVar36 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        pcVar35 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
         iVar8 = 0x82;
-        pcVar36 = "Unsupported activeScreenPlacementMode";
+        pcVar35 = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar8,
-                         ASSERT_TYPE_ASSERT,"",pcVar36);
+                         ASSERT_TYPE_ASSERT,"",pcVar35);
     }
-    pSVar23 = scrPlaceViewDisplay + lVar18;
+    scrPlace = scrPlaceViewDisplay + lVar18;
   }
-  fVar33 = (pSVar23->virtualViewableMin).v[0];
-  fVar27 = (pSVar23->virtualViewableMin).v[1];
-  pvVar24 = (vec3_t *)(lVar18 * 0xec);
-  fVar26 = g_lastAudioLerpVal;
-  local_1b8 = pvVar24;
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
+  fVar32 = (scrPlace->virtualViewableMin).v[0];
+  fVar26 = (scrPlace->virtualViewableMin).v[1];
+  pvVar23 = (vec3_t *)(lVar18 * 0xec);
+  fVar25 = g_lastAudioLerpVal;
+  local_1b8 = pvVar23;
+  pcVar12 = CG_GetLocalClientGlobals(localClientNum);
   if (CgWeaponMap::ms_instance[lVar18] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
@@ -2502,7 +2516,7 @@ void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
                       ((BgWeaponMap *)CgWeaponMap::ms_instance[lVar18],
                        &pcVar12->predictedPlayerState);
   pGVar19 = cls.smallDevFont;
-  fVar30 = 0.55;
+  fVar29 = 0.55;
   local_118.weaponIdx = pWVar13->weaponIdx;
   local_118.stickerIndices[0] = pWVar13->stickerIndices[0];
   local_118.stickerIndices[1] = pWVar13->stickerIndices[1];
@@ -2521,12 +2535,12 @@ void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
   local_118.scopeVariation = pWVar13->scopeVariation;
   local_118.visualAttachmentHighAddr = pWVar13->visualAttachmentHighAddr;
   local_1c0 = (pcVar12->refdef).viewOffset.v[2];
-  fVar34 = (pcVar12->refdef).viewOffset.v[0];
-  fVar35 = (pcVar12->refdef).viewOffset.v[1];
+  fVar33 = (pcVar12->refdef).viewOffset.v[0];
+  fVar34 = (pcVar12->refdef).viewOffset.v[1];
   if (g_audioTriggersFound == 0) {
-    pcVar36 = va("No audio client triggers in level.");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorGreen,5,pGVar19);
-    fVar27 = fVar27 + (float)iVar8;
+    pcVar35 = va("No audio client triggers in level.");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorGreen,5,pGVar19);
+    fVar26 = fVar26 + (float)iVar8;
   }
   pGVar19 = cls.smallDevFont;
   if (uVar9 == 0x7fffffff) {
@@ -2535,8 +2549,8 @@ void __cdecl CG_DrawTriggerAudioState(LocalClientNum_t param_1)
        uVar9 == 0x7fffffff)) {
 LAB_141d5b82b:
       pGVar19 = cls.smallDevFont;
-      pcVar36 = va("Error loading audio zones");
-      CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorGreen,5,pGVar19);
+      pcVar35 = va("Error loading audio zones");
+      CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorGreen,5,pGVar19);
                     /* WARNING: Read-only address (ram,0x00014468d9b8) is written */
                     /* WARNING: Read-only address (ram,0x00014468da58) is written */
       return;
@@ -2544,69 +2558,69 @@ LAB_141d5b82b:
 LAB_141d59286:
     uVar10 = SND_LookupZoneIndex(0x4000);
     pGVar19 = cls.smallDevFont;
-    pcVar36 = "Zone: %s (Default) State: %s";
+    pcVar35 = "Zone: %s (Default) State: %s";
     if (uVar9 != uVar10) {
-      pcVar36 = "Zone: %s State: %s";
+      pcVar35 = "Zone: %s State: %s";
     }
-    pcVar36 = va(pcVar36);
+    pcVar35 = va(pcVar35);
   }
   else {
     if (uVar22 == 0x7fffffff) goto LAB_141d5b82b;
     if (uVar9 == uVar22) goto LAB_141d59286;
-    pcVar36 = va("Zone: %s State: %s => Zone: %s State: %s %d%%");
+    pcVar35 = va("Zone: %s State: %s => Zone: %s State: %s %d%%");
   }
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorGreen,5,pGVar19);
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorGreen,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("  Ambient Track:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("  Ambient Track:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
   uVar10 = s_audioZoneStates[lVar18].ctAmbientZoneA;
-  fVar27 = (float)iVar8 + fVar27;
+  fVar26 = (float)iVar8 + fVar26;
   local_1b0 = colorMdYellow;
   if ((uVar9 == uVar10) && (uVar22 == s_audioZoneStates[lVar18].ctAmbientZoneB)) {
     local_1b0 = colorMdCyan;
   }
-  pcVar36 = s_soundTablePtr->zones[uVar10].ambientStream;
+  pcVar35 = s_soundTablePtr->zones[uVar10].ambientStream;
   if (uVar10 == s_audioZoneStates[lVar18].ctAmbientZoneB) {
-    if (pcVar36 == (char *)0x0) {
-      pcVar36 = va("    <None>");
+    if (pcVar35 == (char *)0x0) {
+      pcVar35 = va("    <None>");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    pcVar36 = "";
-    fVar27 = (float)iVar8 + fVar27;
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    pcVar35 = "";
+    fVar26 = (float)iVar8 + fVar26;
 LAB_141d595cd:
     pGVar19 = cls.smallDevFont;
-    pcVar36 = va(pcVar36);
+    pcVar35 = va(pcVar35);
   }
   else {
-    if (pcVar36 == (char *)0x0) {
-      pcVar36 = va("    <None> =>");
+    if (pcVar35 == (char *)0x0) {
+      pcVar35 = va("    <None> =>");
     }
     else {
-      pcVar36 = va("    %s =>");
+      pcVar35 = va("    %s =>");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
     if (s_soundTablePtr->zones[s_audioZoneStates[lVar18].ctAmbientZoneB].ambientStream ==
         (char *)0x0) {
-      pcVar36 = "    <None>";
+      pcVar35 = "    <None>";
       goto LAB_141d595cd;
     }
-    pcVar36 = va("    %s");
+    pcVar35 = va("    %s");
   }
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("  Reverb:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("  Reverb:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
   uVar10 = s_audioZoneStates[lVar18].ctReverbZoneA;
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == uVar10) && (uVar22 == s_audioZoneStates[lVar18].ctReverbZoneB)) {
     local_1b0 = colorMdCyan;
@@ -2614,36 +2628,36 @@ LAB_141d595cd:
   sVar1 = s_soundTablePtr->zones[uVar10].reverbIndex;
   if (uVar10 == s_audioZoneStates[lVar18].ctReverbZoneB) {
     if (sVar1 == -1) {
-      pcVar36 = va("    <None - engine default>");
+      pcVar35 = va("    <None - engine default>");
     }
     else {
-      pcVar36 = va("    %s: (RoomType: %s, Dry: %f, Wet: %f, Fade: %d)");
+      pcVar35 = va("    %s: (RoomType: %s, Dry: %f, Wet: %f, Fade: %d)");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
-    pcVar36 = va("");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
+    pcVar35 = va("");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = (float)iVar8 + fVar26;
   }
   else {
     if (sVar1 == -1) {
-      pcVar36 = va("    <None - engine default> =>");
+      pcVar35 = va("    <None - engine default> =>");
     }
     else {
-      pcVar36 = va("    %s: (RoomType: %s, Dry: %f, Wet: %f, Fade: %d) =>");
+      pcVar35 = va("    %s: (RoomType: %s, Dry: %f, Wet: %f, Fade: %d) =>");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
     if (s_soundTablePtr->zones[s_audioZoneStates[lVar18].ctReverbZoneB].reverbIndex == -1) {
-      pcVar36 = va("    <None - engine default>");
+      pcVar35 = va("    <None - engine default>");
     }
     else {
-      pcVar36 = va("    %s: (RoomType: %s, Dry: %f, Wet: %f, Fade: %d)");
+      pcVar35 = va("    %s: (RoomType: %s, Dry: %f, Wet: %f, Fade: %d)");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = fVar27 + (float)iVar8;
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = fVar26 + (float)iVar8;
   }
   SND_SubmixDebugGetZones(&local_1d4,&local_1d8,&local_1e8,(float *)&local_1c8);
   _local_180 = SND_DebugGetNameForSubmixHUD(local_1d4,0);
@@ -2660,204 +2674,204 @@ LAB_141d595cd:
      (uVar22 == s_audioZoneStates[lVar18].ctMixZoneB)) {
     local_1b0 = colorMdCyan;
   }
-  pcVar36 = va("  Submix:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  pcVar35 = va("  Submix:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = fVar27 + (float)iVar8;
-  pcVar36 = va("    Have: %s (%.2f) <=> %s (%.2f)");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  fVar26 = fVar26 + (float)iVar8;
+  pcVar35 = va("    Have: %s (%.2f) <=> %s (%.2f)");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = fVar27 + (float)iVar8;
-  pcVar36 = va("     Zone: %s <=> %s %s");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  fVar26 = fVar26 + (float)iVar8;
+  pcVar35 = va("     Zone: %s <=> %s %s");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = fVar27 + (float)iVar8;
-  pcVar36 = va("  Mix:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  fVar26 = fVar26 + (float)iVar8;
+  pcVar35 = va("  Mix:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
   uVar10 = s_audioZoneStates[lVar18].ctMixZoneA;
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == uVar10) && (uVar22 == s_audioZoneStates[lVar18].ctMixZoneB)) {
     local_1b0 = colorMdCyan;
   }
   if (uVar10 == s_audioZoneStates[lVar18].ctMixZoneB) {
     if (s_soundTablePtr->zones[uVar10].startMixIndex == -1) {
-      pcVar36 = va("    <None - Defaults in .SVMOD>");
+      pcVar35 = va("    <None - Defaults in .SVMOD>");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
-    pcVar36 = va("");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
+    pcVar35 = va("");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = (float)iVar8 + fVar26;
   }
   else {
     if (s_soundTablePtr->zones[uVar10].startMixIndex == -1) {
-      pcVar36 = va("    <None - Defaults in .SVMOD> =>");
+      pcVar35 = va("    <None - Defaults in .SVMOD> =>");
     }
     else {
-      pcVar36 = va("    %s =>");
+      pcVar35 = va("    %s =>");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
     if (s_soundTablePtr->zones[s_audioZoneStates[lVar18].ctMixZoneB].startMixIndex == -1) {
-      pcVar36 = va("    <None - Defaults in .SVMOD>");
+      pcVar35 = va("    <None - Defaults in .SVMOD>");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = fVar27 + (float)iVar8;
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = fVar26 + (float)iVar8;
   }
   pGVar19 = cls.smallDevFont;
-  pcVar36 = va("  Filter:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  pcVar35 = va("  Filter:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
   uVar10 = s_audioZoneStates[lVar18].ctFilterZoneA;
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == uVar10) && (uVar22 == s_audioZoneStates[lVar18].ctFilterZoneB)) {
     local_1b0 = colorMdCyan;
   }
   if (uVar10 == s_audioZoneStates[lVar18].ctFilterZoneB) {
     if (s_soundTablePtr->zones[uVar10].startFilterIndex == -1) {
-      pcVar36 = va("    <None>");
+      pcVar35 = va("    <None>");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    pcVar36 = "";
-    fVar27 = (float)iVar8 + fVar27;
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    pcVar35 = "";
+    fVar26 = (float)iVar8 + fVar26;
   }
   else {
     if (s_soundTablePtr->zones[uVar10].startFilterIndex == -1) {
-      pcVar36 = va("    <None> =>");
+      pcVar35 = va("    <None> =>");
     }
     else {
-      pcVar36 = va("    %s =>");
+      pcVar35 = va("    %s =>");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
     if (s_soundTablePtr->zones[s_audioZoneStates[lVar18].ctFilterZoneB].startFilterIndex != -1) {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
       goto LAB_141d59fdb;
     }
-    pcVar36 = "    <None>";
+    pcVar35 = "    <None>";
   }
   pGVar19 = cls.smallDevFont;
-  pcVar36 = va(pcVar36);
+  pcVar35 = va(pcVar35);
 LAB_141d59fdb:
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("  Occlusion:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("  Occlusion:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
   uVar10 = s_audioZoneStates[lVar18].ctOcclusionZoneA;
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == uVar10) && (uVar22 == s_audioZoneStates[lVar18].ctOcclusionZoneB)) {
     local_1b0 = colorMdCyan;
   }
   if (uVar10 == s_audioZoneStates[lVar18].ctOcclusionZoneB) {
     if (s_soundTablePtr->zones[uVar10].startOcclusionIndex == -1) {
-      pcVar36 = va("    <None>");
+      pcVar35 = va("    <None>");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
-    pcVar36 = va("");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
+    pcVar35 = va("");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = (float)iVar8 + fVar26;
   }
   else {
     if (s_soundTablePtr->zones[uVar10].startOcclusionIndex == -1) {
-      pcVar36 = va("    <None> =>");
+      pcVar35 = va("    <None> =>");
     }
     else {
-      pcVar36 = va("    %s =>");
+      pcVar35 = va("    %s =>");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     pGVar19 = cls.smallDevFont;
-    fVar27 = (float)iVar8 + fVar27;
+    fVar26 = (float)iVar8 + fVar26;
     if (s_soundTablePtr->zones[s_audioZoneStates[lVar18].ctOcclusionZoneB].startOcclusionIndex == -1
        ) {
-      pcVar36 = va("    <None>");
+      pcVar35 = va("    <None>");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = fVar27 + (float)iVar8;
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = fVar26 + (float)iVar8;
   }
   pGVar19 = cls.smallDevFont;
-  pcVar36 = va("  ADSR:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  pcVar35 = va("  ADSR:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdCyan;
   if (uVar9 != s_audioZoneStates[lVar18].ctPlayerAdsrZone) {
     local_1b0 = colorMdYellow;
   }
   if (s_soundTablePtr->zones[s_audioZoneStates[lVar18].ctPlayerAdsrZone].startAdsrZoneIndex == -1) {
-    pcVar36 = va("    <None>");
+    pcVar35 = va("    <None>");
   }
   else {
     iVar8 = CG_GetPlayerADSRSettingIndex(local_1e4,&local_118);
     pGVar19 = cls.smallDevFont;
     if (iVar8 == -1) {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
   }
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("  Ambient Events:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("  Ambient Events:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
   pGVar19 = cls.smallDevFont;
   uVar10 = s_audioZoneStates[lVar18].ctAmbientEventZoneA;
   uVar4 = s_audioZoneStates[lVar18].ctAmbientEventZoneB;
   local_1e8 = (uint)(uVar10 != uVar4);
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == uVar10) && (uVar22 == uVar4)) {
     local_1b0 = colorMdCyan;
   }
-  fVar31 = 0.5;
-  if ((uVar10 != uVar4) && (0.5 < fVar26)) {
+  fVar30 = 0.5;
+  if ((uVar10 != uVar4) && (0.5 < fVar25)) {
     uVar10 = uVar4;
   }
   sVar1 = s_soundTablePtr->zones[(int)uVar10].ambientDefIndex;
   if (sVar1 == -1) {
-    pcVar36 = va("");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar27 = fVar27 + (float)iVar8;
+    pcVar35 = va("");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar26 = fVar26 + (float)iVar8;
   }
   else {
     uVar20 = s_soundTablePtr->ambientDefs;
     lVar18 = (longlong)sVar1;
     local_1a0._0_8_ = uVar20;
-    pcVar36 = va("    %s (Count: %d):");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+    pcVar35 = va("    %s (Count: %d):");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
     iVar11 = 0;
-    fVar27 = fVar27 + (float)iVar8;
+    fVar26 = fVar26 + (float)iVar8;
     if (((AmbientDef *)(uVar20 + lVar18 * 0x18))->numEvents != 0) {
       do {
         pGVar19 = cls.smallDevFont;
@@ -2876,18 +2890,18 @@ LAB_141d59fdb:
                              "event->ambientElementIndex doesn\'t index s_soundTablePtr->ambientElementsCount\n\t%i not in [0, %i)"
                             );
         }
-        pcVar36 = va("      %s (Weight: %.2f):");
-        iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtCyan,5,pGVar19)
-        ;
+        pcVar35 = va("      %s (Weight: %.2f):");
+        iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtCyan,5,pGVar19
+                                );
         pGVar19 = cls.smallDevFont;
-        fVar27 = fVar27 + (float)iVar8;
-        pcVar36 = va("        (ConeMin: %.1f, ConeMax: %.1f, RangeMin: %.1f, RangeMax: %.1f)");
-        iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtCyan,5,pGVar19)
-        ;
+        fVar26 = fVar26 + (float)iVar8;
+        pcVar35 = va("        (ConeMin: %.1f, ConeMax: %.1f, RangeMin: %.1f, RangeMax: %.1f)");
+        iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtCyan,5,pGVar19
+                                );
         iVar11 = iVar11 + 1;
-        fVar27 = fVar27 + (float)iVar8;
+        fVar26 = fVar26 + (float)iVar8;
         uVar20 = local_1a0._0_8_;
-        pvVar24 = local_1b8;
+        pvVar23 = local_1b8;
         uVar9 = local_1dc;
         uVar22 = local_1e0;
       } while (iVar11 < (int)(uint)((ushort *)(local_1a0._0_8_ + 0xe))[lVar18 * 0xc]);
@@ -2895,22 +2909,22 @@ LAB_141d59fdb:
   }
   pGVar19 = cls.smallDevFont;
   uVar21 = 0;
-  pcVar36 = va("");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  pcVar35 = va("");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = fVar27 + (float)iVar8;
-  pcVar36 = va("  Weapon Refl:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = fVar26 + (float)iVar8;
+  pcVar35 = va("  Weapon Refl:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 10) +
-                         (longlong)pvVar24 + 4)) &&
+                         (longlong)pvVar23 + 4)) &&
      (uVar22 == *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 10) +
-                         (longlong)pvVar24 + 8))) {
+                         (longlong)pvVar23 + 8))) {
     local_1b0 = colorMdCyan;
   }
   iVar8 = g_audTrigWeapReflZoneA;
-  if ((g_audTrigWeapReflZoneA != g_audTrigWeapReflZoneB) && (fVar31 < g_lastAudioLerpVal)) {
+  if ((g_audTrigWeapReflZoneA != g_audTrigWeapReflZoneB) && (fVar30 < g_lastAudioLerpVal)) {
     iVar8 = g_audTrigWeapReflZoneB;
   }
   uVar10 = 0;
@@ -2920,86 +2934,86 @@ LAB_141d59fdb:
   pWVar14 = SND_FindWeapReflDefWithClass(uVar10,0);
   pGVar19 = cls.smallDevFont;
   if (pWVar14 == (WeaponReflectionDef *)0x0) {
-    pcVar36 = va("    <None>");
+    pcVar35 = va("    <None>");
   }
   else {
     iVar8 = g_audTrigWeapReflZoneA;
-    if ((g_audTrigWeapReflZoneA != g_audTrigWeapReflZoneB) && (fVar31 < g_lastAudioLerpVal)) {
+    if ((g_audTrigWeapReflZoneA != g_audTrigWeapReflZoneB) && (fVar30 < g_lastAudioLerpVal)) {
       iVar8 = g_audTrigWeapReflZoneB;
     }
     if ((s_soundTablePtr == (SoundTable *)0x0) || (iVar8 == 0x7fffffff)) {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
     else {
-      pcVar36 = va("    %s");
+      pcVar35 = va("    %s");
     }
   }
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar27 = (float)iVar8 + fVar27;
-  pcVar36 = va("  Contexts:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar27,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
-  bVar25 = g_lastAudioZoneIndexA != g_lastAudioZoneIndexB;
-  fVar27 = fVar27 + (float)iVar8;
+  fVar26 = (float)iVar8 + fVar26;
+  pcVar35 = va("  Contexts:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar26,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
+  bVar24 = g_lastAudioZoneIndexA != g_lastAudioZoneIndexB;
+  fVar26 = fVar26 + (float)iVar8;
   local_1b0 = colorMdYellow;
   if ((uVar9 == g_lastAudioZoneIndexA) && (uVar22 == g_lastAudioZoneIndexB)) {
     local_1b0 = colorMdCyan;
   }
-  local_1e8 = (uint)bVar25;
-  fVar26 = DrawContexts(*(int *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 10) +
-                                (longlong)pvVar24 + 0xc),fVar33,fVar27,&local_1b0,pSVar23);
+  local_1e8 = (uint)bVar24;
+  fVar25 = DrawContexts(*(int *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 10) +
+                                (longlong)pvVar23 + 0xc),fVar32,fVar26,&local_1b0,scrPlace);
   pGVar19 = cls.smallDevFont;
-  fVar26 = fVar26 + fVar27;
-  if (bVar25 != 0) {
-    pcVar36 = va("    =>");
-    iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
-    fVar26 = fVar26 + (float)iVar8;
-    fVar27 = DrawContexts(*(int *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 10) +
-                                  (longlong)pvVar24 + 0x10),fVar33,fVar26,&local_1b0,pSVar23);
-    fVar26 = fVar26 + fVar27;
+  fVar25 = fVar25 + fVar26;
+  if (bVar24 != 0) {
+    pcVar35 = va("    =>");
+    iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
+    fVar25 = fVar25 + (float)iVar8;
+    fVar26 = DrawContexts(*(int *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 10) +
+                                  (longlong)pvVar23 + 0x10),fVar32,fVar25,&local_1b0,scrPlace);
+    fVar25 = fVar25 + fVar26;
   }
   pGVar19 = cls.smallDevFont;
-  pcVar36 = va("");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  pcVar35 = va("");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar26 = fVar26 + (float)iVar8;
-  pcVar36 = va("");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  fVar25 = fVar25 + (float)iVar8;
+  pcVar35 = va("");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar26 = fVar26 + (float)iVar8;
-  pcVar36 = va("  Disable Full Occlusion:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
-  fVar26 = fVar26 + (float)iVar8;
+  fVar25 = fVar25 + (float)iVar8;
+  pcVar35 = va("  Disable Full Occlusion:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
+  fVar25 = fVar25 + (float)iVar8;
   GetAudioZoneDebugProps
             (uVar9,uVar22,
-             *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 0xb) + (longlong)pvVar24),
+             *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 0xb) + (longlong)pvVar23),
              *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 0xb) +
-                      (longlong)pvVar24 + 4),&local_1b0,(int *)&local_1e8);
+                      (longlong)pvVar23 + 4),&local_1b0,(int *)&local_1e8);
   pGVar19 = cls.smallDevFont;
-  pcVar36 = va("    %s");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  pcVar35 = va("    %s");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar26 = fVar26 + (float)iVar8;
-  pcVar36 = va("");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  fVar25 = fVar25 + (float)iVar8;
+  pcVar35 = va("");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   pGVar19 = cls.smallDevFont;
-  fVar26 = fVar26 + (float)iVar8;
-  pcVar36 = va("  Player Breath:");
-  iVar8 = CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&colorLtBlue,5,pGVar19);
-  fVar26 = fVar26 + (float)iVar8;
+  fVar25 = fVar25 + (float)iVar8;
+  pcVar35 = va("  Player Breath:");
+  iVar8 = CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&colorLtBlue,5,pGVar19);
+  fVar25 = fVar25 + (float)iVar8;
   GetAudioZoneDebugProps
             (uVar9,uVar22,
              *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 0xb) +
-                      (longlong)pvVar24 + 8),
+                      (longlong)pvVar23 + 8),
              *(uint *)((longlong)(s_audioZoneStates[0].ctOverrideStack + 0xb) +
-                      (longlong)pvVar24 + 0xc),&local_1b0,(int *)&local_1e8);
+                      (longlong)pvVar23 + 0xc),&local_1b0,(int *)&local_1e8);
   pGVar19 = cls.smallDevFont;
-  pcVar36 = va("    %s");
-  CG_DrawDevString(pSVar23,fVar33,fVar26,fVar30,fVar30,pcVar36,&local_1b0,5,pGVar19);
+  pcVar35 = va("    %s");
+  CG_DrawDevString(scrPlace,fVar32,fVar25,fVar29,fVar29,pcVar35,&local_1b0,5,pGVar19);
   iVar8 = Dvar_GetInt_Internal_DebugName
                     (DCONST_DVARINT_cg_drawDebugAudioClientTriggers,
                      "cg_drawDebugAudioClientTriggers");
@@ -3011,10 +3025,10 @@ LAB_141d59fdb:
     return;
   }
   uVar9 = 0x80000000;
-  fVar33 = 0.05;
-  fVar27 = 0.00175;
-  fVar26 = 12.0;
-  fVar30 = 10.0;
+  fVar32 = 0.05;
+  fVar26 = 0.00175;
+  fVar25 = 12.0;
+  fVar29 = 10.0;
   pMVar17 = cm.mapEnts;
   do {
     uVar22 = (uint)uVar21;
@@ -3025,18 +3039,18 @@ LAB_141d59fdb:
       uVar10 = pCVar5[uVar21].firstHull;
       uVar3 = pCVar5[uVar21].hullCount;
       CG_GetTriggerCenter(local_1e4,uVar22,&local_1a0);
-      fVar29 = SQRT((local_1a0.v[1] - fVar35) * (local_1a0.v[1] - fVar35) +
-                    (local_1a0.v[0] - fVar34) * (local_1a0.v[0] - fVar34) +
+      fVar28 = SQRT((local_1a0.v[1] - fVar34) * (local_1a0.v[1] - fVar34) +
+                    (local_1a0.v[0] - fVar33) * (local_1a0.v[0] - fVar33) +
                     (local_1a0.v[2] - local_1c0) * (local_1a0.v[2] - local_1c0));
-      fVar31 = fVar33;
-      if (fVar30 <= fVar29) {
-        fVar31 = fVar29 * fVar27;
+      fVar30 = fVar32;
+      if (fVar29 <= fVar28) {
+        fVar30 = fVar28 * fVar26;
       }
-      fVar32 = fVar31 * fVar26;
-      fVar28 = Dvar_GetFloat_Internal_DebugName
+      fVar31 = fVar30 * fVar25;
+      fVar27 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_cg_dbgClientTriggerDist,"cg_dbgClientTriggerDist");
       pMVar17 = cm.mapEnts;
-      if ((fVar29 <= fVar28) && (local_1c8 = (ulonglong)uVar3, local_1c8 != 0)) {
+      if ((fVar28 <= fVar27) && (local_1c8 = (ulonglong)uVar3, local_1c8 != 0)) {
         local_1d0 = &colorGreen;
         if ((uVar2 & 2) == 0) {
           local_1d0 = &colorWhite;
@@ -3047,7 +3061,7 @@ LAB_141d59fdb:
         local_1e0 = uVar2 & 8;
         local_1d4 = uVar2 & 0x2000;
         do {
-          pcVar36 = (char *)0x0;
+          pcVar35 = (char *)0x0;
           pvVar15 = &colorYellow;
           if (local_1e0 == 0) {
             pvVar15 = local_1d0;
@@ -3071,7 +3085,7 @@ LAB_141d59fdb:
           }
           sVar1 = ((cm.mapEnts)->clientTrigger).audioTriggers[uVar21];
           if (-1 < sVar1) {
-            pcVar36 = ((cm.mapEnts)->clientTrigger).triggerString + sVar1;
+            pcVar35 = ((cm.mapEnts)->clientTrigger).triggerString + sVar1;
           }
           CL_AddDebugStar(&local_1a0,pvVar15,0,1,0);
           pdVar7 = DCONST_DVARINT_cg_drawDebugAudioClientTriggers;
@@ -3082,15 +3096,15 @@ LAB_141d59fdb:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
-          if ((2 < (pdVar7->current).integer) && (pcVar36 != (char *)0x0)) {
-            pcVar36 = va("Zone: %s");
-            CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,pcVar36,0,1);
+          if ((2 < (pdVar7->current).integer) && (pcVar35 != (char *)0x0)) {
+            pcVar35 = va("Zone: %s");
+            CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,pcVar35,0,1);
           }
           pdVar7 = DCONST_DVARINT_cg_drawDebugAudioClientTriggers;
-          local_1a0.v[2] = local_1a0.v[2] - fVar32;
+          local_1a0.v[2] = local_1a0.v[2] - fVar31;
           sVar1 = ((cm.mapEnts)->clientTrigger).audioStateIds[uVar21];
           if (sVar1 != -1) {
-            pcVar36 = ((cm.mapEnts)->clientTrigger).triggerString;
+            pcVar35 = ((cm.mapEnts)->clientTrigger).triggerString;
             if (DCONST_DVARINT_cg_drawDebugAudioClientTriggers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3098,11 +3112,11 @@ LAB_141d59fdb:
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
-            if ((2 < (pdVar7->current).integer) && (pcVar36 + sVar1 != (char *)0x0)) {
-              pcVar36 = va("State Id: %s: %x");
-              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,pcVar36,0,1);
+            if ((2 < (pdVar7->current).integer) && (pcVar35 + sVar1 != (char *)0x0)) {
+              pcVar35 = va("State Id: %s: %x");
+              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,pcVar35,0,1);
             }
-            local_1a0.v[2] = local_1a0.v[2] - fVar32;
+            local_1a0.v[2] = local_1a0.v[2] - fVar31;
           }
           pdVar7 = DCONST_DVARINT_cg_drawDebugAudioClientTriggers;
           if (local_1dc != 0) {
@@ -3114,9 +3128,9 @@ LAB_141d59fdb:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
             if (2 < (pdVar7->current).integer) {
-              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,"Occluder",0,1);
+              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,"Occluder",0,1);
             }
-            local_1a0.v[2] = local_1a0.v[2] - fVar32;
+            local_1a0.v[2] = local_1a0.v[2] - fVar31;
           }
           pdVar7 = DCONST_DVARINT_cg_drawDebugAudioClientTriggers;
           if (local_1e0 != 0) {
@@ -3128,26 +3142,26 @@ LAB_141d59fdb:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
             if (2 < (pdVar7->current).integer) {
-              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,"Blend",0,1);
+              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,"Blend",0,1);
             }
-            local_1a0.v[2] = local_1a0.v[2] - fVar32;
+            local_1a0.v[2] = local_1a0.v[2] - fVar31;
             if (((cm.mapEnts)->clientTrigger).blendLookup[uVar21] == -1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp"
                                  ,0x765,ASSERT_TYPE_ASSERT,
                                  "(cm.mapEnts->clientTrigger.blendLookup[trigIndex] != -1)","%s");
             }
-            pvVar24 = &((cm.mapEnts)->clientTriggerBlend).blendNodes
+            pvVar23 = &((cm.mapEnts)->clientTriggerBlend).blendNodes
                        [((cm.mapEnts)->clientTrigger).blendLookup[uVar21]].pointA;
-            if (pvVar24 == (vec3_t *)0x0) {
+            if (pvVar23 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp"
                                  ,0x768,ASSERT_TYPE_ASSERT,"(blend)","%s");
             }
             CG_TriggerTransformPointOnMovingPlatform
-                      (local_1e4,local_1e8,pvVar24,&local_170,(tmat33_t<vec3_t> *)0x0);
+                      (local_1e4,local_1e8,pvVar23,&local_170,(tmat33_t<vec3_t> *)0x0);
             CG_TriggerTransformPointOnMovingPlatform
-                      (local_1e4,local_1e8,pvVar24 + 1,&local_160,(tmat33_t<vec3_t> *)0x0);
+                      (local_1e4,local_1e8,pvVar23 + 1,&local_160,(tmat33_t<vec3_t> *)0x0);
             CL_AddDebugStar(&local_170,pvVar15,0,1,0);
             CL_AddDebugStar(&local_160,pvVar15,0,1,0);
           }
@@ -3166,10 +3180,10 @@ LAB_141d59fdb:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
             if (2 < (pdVar7->current).integer) {
-              pcVar36 = va("SoundBank: %s");
-              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,pcVar36,0,1);
+              pcVar35 = va("SoundBank: %s");
+              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,pcVar35,0,1);
             }
-            local_1a0.v[2] = local_1a0.v[2] - fVar32;
+            local_1a0.v[2] = local_1a0.v[2] - fVar31;
           }
           pdVar7 = DCONST_DVARINT_cg_drawDebugAudioClientTriggers;
           if ((uVar2 & 1) != 0) {
@@ -3181,10 +3195,10 @@ LAB_141d59fdb:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
             if (2 < (pdVar7->current).integer) {
-              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,"Trigger shared with visionset",0
+              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,"Trigger shared with visionset",0
                                 ,1);
             }
-            local_1a0.v[2] = local_1a0.v[2] - fVar32;
+            local_1a0.v[2] = local_1a0.v[2] - fVar31;
           }
           pdVar7 = DCONST_DVARINT_cg_drawDebugAudioClientTriggers;
           if ((&g_audioTriggerDisabled)[uVar21] != '\0') {
@@ -3196,15 +3210,15 @@ LAB_141d59fdb:
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_drawDebugAudioClientTriggers);
             if (2 < (pdVar7->current).integer) {
-              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar31,"Disabled",0,1);
+              CL_AddDebugString(&local_1a0,&colorWhiteFaded,fVar30,"Disabled",0,1);
             }
-            local_1a0.v[2] = local_1a0.v[2] - fVar32;
+            local_1a0.v[2] = local_1a0.v[2] - fVar31;
           }
           AxisClear(&local_140);
-          pvVar24 = (vec3_t *)((longlong)&(pCVar6->triggerSpaceBounds).halfSize + lVar18);
-          local_190.v[1] = (float)((uint)pvVar24->v[1] ^ uVar9);
-          local_190.v[0] = (float)((uint)pvVar24->v[0] ^ uVar9);
-          local_190.v[2] = (float)((uint)pvVar24->v[2] ^ uVar9);
+          pvVar23 = (vec3_t *)((longlong)&(pCVar6->triggerSpaceBounds).halfSize + lVar18);
+          local_190.v[1] = (float)((uint)pvVar23->v[1] ^ uVar9);
+          local_190.v[0] = (float)((uint)pvVar23->v[0] ^ uVar9);
+          local_190.v[2] = (float)((uint)pvVar23->v[2] ^ uVar9);
           fStack_17c = *(float *)((longlong)&(pCVar6->triggerSpaceBounds).midPoint + lVar18 + 4) +
                        *(float *)((longlong)local_1b8 + uVar21 * 0xc + 4);
           local_180 = local_1b8[uVar21].v[0] +
@@ -3221,7 +3235,7 @@ LAB_141d59fdb:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_dbgClientTriggerCull);
-          CL_AddDebugBox(&local_140,&local_150,&local_190,pvVar24,pvVar15,
+          CL_AddDebugBox(&local_140,&local_150,&local_190,pvVar23,pvVar15,
                          (uint)(pdVar7->current).color[0],1,0);
           lVar18 = lVar18 + 0x20;
           local_1c8 = local_1c8 - 1;
@@ -3247,20 +3261,20 @@ LAB_141d59fdb:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-ADSRSetting * __cdecl CG_GetADSRSettingByIndex(int param_1)
+ADSRSetting * __cdecl CG_GetADSRSettingByIndex(int index)
 
 {
   if (s_soundTablePtr == (SoundTable *)0x0) {
     return (ADSRSetting *)0x0;
   }
-  if (s_soundTablePtr->adsrCount <= (uint)param_1) {
+  if (s_soundTablePtr->adsrCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x7a1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( s_soundTablePtr->adsrCount )",
                        "index doesn\'t index s_soundTablePtr->adsrCount\n\t%i not in [0, %i)");
   }
-  return s_soundTablePtr->adsrSettings + param_1;
+  return s_soundTablePtr->adsrSettings + index;
 }
 
 
@@ -3273,89 +3287,89 @@ ADSRSetting * __cdecl CG_GetADSRSettingByIndex(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl CG_GetPlayerADSRSettingIndex(LocalClientNum_t param_1,Weapon *param_2)
+int __cdecl CG_GetPlayerADSRSettingIndex(LocalClientNum_t localClientNum,Weapon *weapon)
 
 {
   short sVar1;
-  dvar_t *pdVar2;
-  uint uVar3;
-  CTAudOverride *pCVar4;
-  longlong lVar5;
-  ulonglong uVar6;
-  int iVar7;
-  uint *puVar8;
+  dvar_t *dvar;
+  uint uVar2;
+  CTAudOverride *pCVar3;
+  longlong lVar4;
+  ulonglong uVar5;
+  int iVar6;
+  uint *puVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
   undefined1 auStackY_468 [32];
   char local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_468;
-  iVar7 = 6;
-  lVar5 = 6;
-  pCVar4 = s_audioZoneStates[(int)param_1].ctOverrideStack + 6;
+  iVar6 = 6;
+  lVar4 = 6;
+  pCVar3 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + 6;
   do {
-    if (pCVar4->active != false) {
-      if ((s_audioZoneStates[(int)param_1].ctOverrideStack + iVar7 != (CTAudOverride *)0x0) &&
-         ((s_audioZoneStates[(int)param_1].ctOverrideStack[iVar7].scriptAudioZoneOverrideFlags &
-          0x40) != 0)) {
-        uVar3 = s_audioZoneStates[(int)param_1].ctPlayerAdsrZone;
-        pdVar2 = DCONST_DVARBOOL_snd_debugWeaponADSR;
+    if (pCVar3->active != false) {
+      if ((s_audioZoneStates[(int)localClientNum].ctOverrideStack + iVar6 != (CTAudOverride *)0x0)
+         && ((s_audioZoneStates[(int)localClientNum].ctOverrideStack[iVar6].
+              scriptAudioZoneOverrideFlags & 0x40) != 0)) {
+        uVar2 = s_audioZoneStates[(int)localClientNum].ctPlayerAdsrZone;
+        dvar = DCONST_DVARBOOL_snd_debugWeaponADSR;
         goto joined_r0x000141d5e71a;
       }
       break;
     }
-    iVar7 = iVar7 + -1;
-    pCVar4 = pCVar4 + -1;
-    lVar5 = lVar5 + -1;
-  } while (-1 < lVar5);
-  if (g_playerCurrentAudioTrigger[(int)param_1] == 0x4000) {
-    uVar3 = SND_LookupZoneIndex(0x4000);
-    pdVar2 = DCONST_DVARBOOL_snd_debugWeaponADSR;
+    iVar6 = iVar6 + -1;
+    pCVar3 = pCVar3 + -1;
+    lVar4 = lVar4 + -1;
+  } while (-1 < lVar4);
+  if (g_playerCurrentAudioTrigger[(int)localClientNum] == 0x4000) {
+    uVar2 = SND_LookupZoneIndex(0x4000);
+    dvar = DCONST_DVARBOOL_snd_debugWeaponADSR;
   }
   else {
-    uVar3 = SND_LookupZoneIndex(g_playerCurrentAudioTrigger[(int)param_1]);
-    pdVar2 = DCONST_DVARBOOL_snd_debugWeaponADSR;
+    uVar2 = SND_LookupZoneIndex(g_playerCurrentAudioTrigger[(int)localClientNum]);
+    dvar = DCONST_DVARBOOL_snd_debugWeaponADSR;
   }
 joined_r0x000141d5e71a:
-  DCONST_DVARBOOL_snd_debugWeaponADSR = pdVar2;
-  if (uVar3 != 0x7fffffff) {
-    sVar1 = s_soundTablePtr->zones[(int)uVar3].startAdsrZoneIndex;
-    uVar9 = (ulonglong)sVar1;
-    iVar7 = (int)s_soundTablePtr->zones[(int)uVar3].numAdsrZone + (int)sVar1;
-    if (sVar1 < iVar7) {
-      puVar8 = &s_soundTablePtr->playerADSRZones[uVar9].weaponIdx;
-      uVar6 = uVar9;
-      uVar10 = uVar9;
+  DCONST_DVARBOOL_snd_debugWeaponADSR = dvar;
+  if (uVar2 != 0x7fffffff) {
+    sVar1 = s_soundTablePtr->zones[(int)uVar2].startAdsrZoneIndex;
+    uVar8 = (ulonglong)sVar1;
+    iVar6 = (int)s_soundTablePtr->zones[(int)uVar2].numAdsrZone + (int)sVar1;
+    if (sVar1 < iVar6) {
+      puVar7 = &s_soundTablePtr->playerADSRZones[uVar8].weaponIdx;
+      uVar5 = uVar8;
+      uVar9 = uVar8;
       do {
-        if (*puVar8 == (uint)param_2->weaponIdx) {
-          return s_soundTablePtr->playerADSRZones[(int)uVar10].adsrIdx;
+        if (*puVar7 == (uint)weapon->weaponIdx) {
+          return s_soundTablePtr->playerADSRZones[(int)uVar9].adsrIdx;
         }
-        uVar10 = (ulonglong)((int)uVar10 + 1);
-        uVar6 = uVar6 + 1;
-        puVar8 = puVar8 + 8;
-      } while ((longlong)uVar6 < (longlong)iVar7);
+        uVar9 = (ulonglong)((int)uVar9 + 1);
+        uVar5 = uVar5 + 1;
+        puVar7 = puVar7 + 8;
+      } while ((longlong)uVar5 < (longlong)iVar6);
     }
-    if ((g_adsrBaseWeaponIdxLookup[param_2->weaponIdx] != 0) && (sVar1 < iVar7)) {
-      puVar8 = &s_soundTablePtr->playerADSRZones[uVar9].weaponIdx;
-      uVar6 = uVar9;
+    if ((g_adsrBaseWeaponIdxLookup[weapon->weaponIdx] != 0) && (sVar1 < iVar6)) {
+      puVar7 = &s_soundTablePtr->playerADSRZones[uVar8].weaponIdx;
+      uVar5 = uVar8;
       do {
-        if (*puVar8 == (uint)g_adsrBaseWeaponIdxLookup[param_2->weaponIdx]) {
-          return s_soundTablePtr->playerADSRZones[(int)uVar6].adsrIdx;
+        if (*puVar7 == (uint)g_adsrBaseWeaponIdxLookup[weapon->weaponIdx]) {
+          return s_soundTablePtr->playerADSRZones[(int)uVar5].adsrIdx;
         }
-        uVar6 = (ulonglong)((int)uVar6 + 1);
-        uVar9 = uVar9 + 1;
-        puVar8 = puVar8 + 8;
-      } while ((longlong)uVar9 < (longlong)iVar7);
+        uVar5 = (ulonglong)((int)uVar5 + 1);
+        uVar8 = uVar8 + 1;
+        puVar7 = puVar7 + 8;
+      } while ((longlong)uVar8 < (longlong)iVar6);
     }
-    if (pdVar2 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    Dvar_CheckFrontendServerThread(pdVar2);
-    if ((pdVar2->current).enabled != false) {
-      BG_GetWeaponName(param_2,local_428,0x400);
+    Dvar_CheckFrontendServerThread(dvar);
+    if ((dvar->current).enabled != false) {
+      BG_GetWeaponName(weapon,local_428,0x400);
       Com_Printf(9,"No ADSR for Player weapon: %s\n");
     }
   }
@@ -3395,7 +3409,7 @@ joined_r0x000141d5e71a:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl CG_GetNPCADSRSettingIndex(LocalClientNum_t param_1,vec3_t *param_2,Weapon *param_3)
+int __cdecl CG_GetNPCADSRSettingIndex(LocalClientNum_t localClientNum,vec3_t *org,Weapon *weapon)
 
 {
   int iVar1;
@@ -3415,11 +3429,11 @@ int __cdecl CG_GetNPCADSRSettingIndex(LocalClientNum_t param_1,vec3_t *param_2,W
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_478;
-  bVar5 = CG_FindAudioTriggerAtPoint(param_1,param_2,10,&local_438);
+  bVar5 = CG_FindAudioTriggerAtPoint(localClientNum,org,10,&local_438);
   if (bVar5) {
     uVar2 = ((cm.mapEnts)->clientTrigger).triggerType[local_438];
     if ((uVar2 & 8) != 0) {
-      CG_TriggerLerpTriggers(param_1,local_438,param_2,&local_438,&local_434,&local_430);
+      CG_TriggerLerpTriggers(localClientNum,local_438,org,&local_438,&local_434,&local_430);
       iVar6 = SND_LookupNPCZoneIndex(local_438);
       iVar8 = SND_LookupNPCZoneIndex(local_434);
       if (iVar6 == 0x7fffffff) {
@@ -3457,17 +3471,17 @@ LAB_141d5dfcb:
   if (0 < sVar3) {
     do {
       iVar1 = pZVar7->startNPCAdsrZoneIndex + iVar8;
-      if (s_soundTablePtr->npcADSRZones[iVar1].weaponIdx == (uint)param_3->weaponIdx) {
+      if (s_soundTablePtr->npcADSRZones[iVar1].weaponIdx == (uint)weapon->weaponIdx) {
         return s_soundTablePtr->npcADSRZones[iVar1].adsrIdx;
       }
       iVar8 = iVar8 + 1;
     } while (iVar8 < sVar3);
   }
-  if ((g_adsrBaseWeaponIdxLookup[param_3->weaponIdx] != 0) && (0 < sVar3)) {
+  if ((g_adsrBaseWeaponIdxLookup[weapon->weaponIdx] != 0) && (0 < sVar3)) {
     do {
       iVar8 = pZVar7->startNPCAdsrZoneIndex + iVar6;
       if (s_soundTablePtr->npcADSRZones[iVar8].weaponIdx ==
-          (uint)g_adsrBaseWeaponIdxLookup[param_3->weaponIdx]) {
+          (uint)g_adsrBaseWeaponIdxLookup[weapon->weaponIdx]) {
         return s_soundTablePtr->npcADSRZones[iVar8].adsrIdx;
       }
       iVar6 = iVar6 + 1;
@@ -3476,7 +3490,7 @@ LAB_141d5dfcb:
   if (DCONST_DVARBOOL_snd_debugWeaponADSR != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_debugWeaponADSR);
     if ((pdVar4->current).enabled != false) {
-      BG_GetWeaponName(param_3,local_428,0x400);
+      BG_GetWeaponName(weapon,local_428,0x400);
       Com_Printf(9,"No ADSR for NPC weapon: %s\n");
     }
     return -1;
@@ -3491,10 +3505,10 @@ LAB_141d5dfcb:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_IsOverrideSet(LocalClientNum_t param_1,CTAudOverrideType param_2)
+bool __cdecl CG_IsOverrideSet(LocalClientNum_t localClientNum,CTAudOverrideType overrideType)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x865,
                        ASSERT_TYPE_ASSERT,
@@ -3503,7 +3517,7 @@ bool __cdecl CG_IsOverrideSet(LocalClientNum_t param_1,CTAudOverrideType param_2
                        "localClientNum doesn\'t index ARRAY_COUNT( s_audioZoneStates )\n\t%i not in [0, %i)"
                       );
   }
-  if (CTAUD_OVERRIDE_CINEMA < param_2) {
+  if (CTAUD_OVERRIDE_CINEMA < overrideType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x464,
                        ASSERT_TYPE_ASSERT,
@@ -3512,7 +3526,7 @@ bool __cdecl CG_IsOverrideSet(LocalClientNum_t param_1,CTAudOverrideType param_2
                        "overrideType doesn\'t index ARRAY_COUNT( ctAudState->ctOverrideStack )\n\t%i not in [0, %i)"
                       );
   }
-  return s_audioZoneStates[(int)param_1].ctOverrideStack[(int)param_2].active;
+  return s_audioZoneStates[(int)localClientNum].ctOverrideStack[(int)overrideType].active;
 }
 
 
@@ -3549,8 +3563,8 @@ bool __cdecl CG_IsOverrideSet(LocalClientNum_t param_1,CTAudOverrideType param_2
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_SetAudioOverride(LocalClientNum_t param_1,char *param_2,CTAudOverrideType param_3,float param_4,
-                   int param_5)
+CG_SetAudioOverride(LocalClientNum_t localClientNum,char *p_name,CTAudOverrideType overrideType,
+                   float fadeTime,int overRideFlags)
 
 {
   int iVar1;
@@ -3564,15 +3578,15 @@ CG_SetAudioOverride(LocalClientNum_t param_1,char *param_2,CTAudOverrideType par
   longlong lVar10;
   CTAudOverride *pCVar6;
   
-  lVar8 = (longlong)(int)param_3;
-  lVar10 = (longlong)(int)param_1;
-  if ((((param_2 != (char *)0x0) && (*param_2 != '\0')) && (s_soundTablePtr != (SoundTable *)0x0))
-     && (pCVar7 = (CTAudOverride *)0x0, pCVar6 = pCVar7, s_soundTablePtr->zoneCount != 0)) {
+  lVar8 = (longlong)(int)overrideType;
+  lVar10 = (longlong)(int)localClientNum;
+  if ((((p_name != (char *)0x0) && (*p_name != '\0')) && (s_soundTablePtr != (SoundTable *)0x0)) &&
+     (pCVar7 = (CTAudOverride *)0x0, pCVar6 = pCVar7, s_soundTablePtr->zoneCount != 0)) {
     do {
-      iVar1 = I_stricmp(s_soundTablePtr->zones[(longlong)pCVar6].zoneName,param_2);
+      iVar1 = I_stricmp(s_soundTablePtr->zones[(longlong)pCVar6].zoneName,p_name);
       if (iVar1 == 0) {
         lVar9 = lVar10 * 0xec;
-        pcVar2 = CG_GetLocalClientGlobals(param_1);
+        pcVar2 = CG_GetLocalClientGlobals(localClientNum);
         iVar1 = 6;
         pCVar3 = s_audioZoneStates[lVar10].ctOverrideStack + 6;
         lVar4 = 6;
@@ -3595,7 +3609,7 @@ LAB_141d61140:
       break;
     }
   }
-  if (CTAUD_OVERRIDE_CINEMA < param_3) {
+  if (CTAUD_OVERRIDE_CINEMA < overrideType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x464,
                        ASSERT_TYPE_ASSERT,
@@ -3625,9 +3639,10 @@ LAB_141d61140:
     s_audioZoneStates[lVar10].scriptPrevAudioZoneOverride = pCVar7->scriptAudioZoneOverride;
   }
   s_audioZoneStates[lVar10].scriptAudioZoneFadeStartTime = pcVar2->time;
-  s_audioZoneStates[lVar10].scriptAudioZoneFadeTargetTime = pcVar2->time - (int)(param_4 * -1000.0);
+  s_audioZoneStates[lVar10].scriptAudioZoneFadeTargetTime = pcVar2->time - (int)(fadeTime * -1000.0)
+  ;
   *(int *)(lVar9 + 0x15123b234 + lVar8 * 0x14) = (int)pCVar6;
-  *(int *)(lVar9 + 0x15123b240 + lVar8 * 0x14) = param_5;
+  *(int *)(lVar9 + 0x15123b240 + lVar8 * 0x14) = overRideFlags;
   *(undefined4 *)(lVar9 + 0x15123b238 + lVar8 * 0x14) = 0x7fffffff;
   s_audioZoneStates[lVar10].ctOverrideStack[lVar8].active = true;
   return;
@@ -3670,8 +3685,8 @@ LAB_141d61140:
 
 void __cdecl
 CG_SetAudioLerpOverride
-          (LocalClientNum_t param_1,char *param_2,char *param_3,CTAudOverrideType param_4,
-          float param_5,int param_6)
+          (LocalClientNum_t localClientNum,char *p_zoneNameA,char *p_zoneNameB,
+          CTAudOverrideType overrideType,float lerp,int overRideFlags)
 
 {
   byte bVar1;
@@ -3691,14 +3706,14 @@ CG_SetAudioLerpOverride
   float fVar15;
   CTAudOverride *local_48;
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   iVar14 = 6;
   lVar9 = 6;
-  pCVar7 = s_audioZoneStates[(int)param_1].ctOverrideStack + 6;
+  pCVar7 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + 6;
   do {
     uVar13 = 0;
     if (pCVar7->active != false) {
-      local_48 = s_audioZoneStates[(int)param_1].ctOverrideStack + iVar14;
+      local_48 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + iVar14;
       goto LAB_141d60bac;
     }
     iVar14 = iVar14 + -1;
@@ -3707,7 +3722,7 @@ CG_SetAudioLerpOverride
   } while (-1 < lVar9);
   local_48 = (CTAudOverride *)0x0;
 LAB_141d60bac:
-  if (CTAUD_OVERRIDE_CINEMA < param_4) {
+  if (CTAUD_OVERRIDE_CINEMA < overrideType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x464,
                        ASSERT_TYPE_ASSERT,
@@ -3716,13 +3731,13 @@ LAB_141d60bac:
                        "overrideType doesn\'t index ARRAY_COUNT( ctAudState->ctOverrideStack )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar7 = s_audioZoneStates[(int)param_1].ctOverrideStack + (int)param_4;
-  iVar4 = I_stricmp(param_2,"<current>");
+  pCVar7 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + (int)overrideType;
+  iVar4 = I_stricmp(p_zoneNameA,"<current>");
   iVar14 = 0x7fffffff;
   if ((iVar4 == 0) && (iVar14 = g_lastAudioZoneIndexA, g_lastAudioZoneIndexA == 0x7fffffff)) {
     iVar14 = SND_LookupZoneIndex(0x4000);
   }
-  iVar5 = I_stricmp(param_3,"<current>");
+  iVar5 = I_stricmp(p_zoneNameB,"<current>");
   iVar4 = 0x7fffffff;
   if ((iVar5 == 0) && (iVar4 = g_lastAudioZoneIndexB, g_lastAudioZoneIndexB == 0x7fffffff)) {
     iVar4 = SND_LookupZoneIndex(0x4000);
@@ -3738,15 +3753,15 @@ LAB_141d60bac:
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (param_2 == (char *)0x0) {
+        if (p_zoneNameA == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar11 = (byte *)param_2;
+        pbVar11 = (byte *)p_zoneNameA;
         lVar9 = 0x7fffffff;
         do {
-          bVar1 = pbVar11[(longlong)pcVar3 - (longlong)param_2];
+          bVar1 = pbVar11[(longlong)pcVar3 - (longlong)p_zoneNameA];
           uVar10 = (uint)bVar1;
           bVar2 = *pbVar11;
           pbVar11 = pbVar11 + 1;
@@ -3777,15 +3792,15 @@ LAB_141d60bac:
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (param_3 == (char *)0x0) {
+        if (p_zoneNameB == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar11 = (byte *)param_3;
+        pbVar11 = (byte *)p_zoneNameB;
         lVar9 = 0x7fffffff;
         do {
-          bVar1 = pbVar11[(longlong)pcVar3 - (longlong)param_3];
+          bVar1 = pbVar11[(longlong)pcVar3 - (longlong)p_zoneNameB];
           uVar10 = (uint)bVar1;
           bVar2 = *pbVar11;
           pbVar11 = pbVar11 + 1;
@@ -3817,15 +3832,16 @@ LAB_141d60bac:
   else {
     pCVar7->scriptAudioZoneOverride = iVar14;
     pCVar7->scriptAudioZoneOverrideB = iVar4;
-    fVar15 = I_fclamp(param_5,0.0,1.0);
-    pCVar7->scriptAudioZoneOverrideFlags = param_6;
+    fVar15 = I_fclamp(lerp,0.0,1.0);
+    pCVar7->scriptAudioZoneOverrideFlags = overRideFlags;
     pCVar7->active = true;
     pCVar7->scriptAudioZoneOverrideLerp = fVar15;
-    s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride = local_48->scriptAudioZoneOverride;
-    s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime = pcVar6->time;
-    s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime = pcVar6->time;
+    s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride =
+         local_48->scriptAudioZoneOverride;
+    s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeStartTime = pcVar6->time;
+    s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeTargetTime = pcVar6->time;
     if (local_48 == pCVar7) {
-      s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride = 0x7fffffff;
+      s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride = 0x7fffffff;
     }
   }
   return;
@@ -3859,7 +3875,8 @@ LAB_141d60bac:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClearAudioOverride(LocalClientNum_t param_1,CTAudOverrideType param_2,float param_3)
+void __cdecl
+CG_ClearAudioOverride(LocalClientNum_t localClientNum,CTAudOverrideType overrideType,float fadeTime)
 
 {
   CTAudOverride *pCVar1;
@@ -3868,8 +3885,8 @@ void __cdecl CG_ClearAudioOverride(LocalClientNum_t param_1,CTAudOverrideType pa
   longlong lVar4;
   int iVar5;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (CTAUD_OVERRIDE_CINEMA < param_2) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (CTAUD_OVERRIDE_CINEMA < overrideType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0x464,
                        ASSERT_TYPE_ASSERT,
@@ -3879,12 +3896,12 @@ void __cdecl CG_ClearAudioOverride(LocalClientNum_t param_1,CTAudOverrideType pa
                       );
   }
   iVar5 = 6;
-  pCVar1 = s_audioZoneStates[(int)param_1].ctOverrideStack + (int)param_2;
+  pCVar1 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + (int)overrideType;
   lVar4 = 6;
-  pCVar3 = s_audioZoneStates[(int)param_1].ctOverrideStack + 6;
+  pCVar3 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + 6;
   do {
     if (pCVar3->active != false) {
-      pCVar3 = s_audioZoneStates[(int)param_1].ctOverrideStack + iVar5;
+      pCVar3 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + iVar5;
       goto LAB_141d58168;
     }
     iVar5 = iVar5 + -1;
@@ -3894,10 +3911,11 @@ void __cdecl CG_ClearAudioOverride(LocalClientNum_t param_1,CTAudOverrideType pa
   pCVar3 = (CTAudOverride *)0x0;
 LAB_141d58168:
   if (pCVar3 == pCVar1) {
-    s_audioZoneStates[(int)param_1].scriptAudioZoneFadeStartTime = pcVar2->time;
-    s_audioZoneStates[(int)param_1].scriptAudioZoneFadeTargetTime =
-         pcVar2->time - (int)(param_3 * -1000.0);
-    s_audioZoneStates[(int)param_1].scriptPrevAudioZoneOverride = pCVar1->scriptAudioZoneOverride;
+    s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeStartTime = pcVar2->time;
+    s_audioZoneStates[(int)localClientNum].scriptAudioZoneFadeTargetTime =
+         pcVar2->time - (int)(fadeTime * -1000.0);
+    s_audioZoneStates[(int)localClientNum].scriptPrevAudioZoneOverride =
+         pCVar1->scriptAudioZoneOverride;
   }
   pCVar1->scriptAudioZoneOverrideFlags = 0x7ff;
   pCVar1->scriptAudioZoneOverrideB = 0x7fffffff;
@@ -3922,7 +3940,7 @@ int __cdecl CG_ClientTriggerAudioInUse(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl CG_SetTimeScaleByPreset(char *param_1)
+bool __cdecl CG_SetTimeScaleByPreset(char *presetName)
 
 {
   TimescaleEntry *pTVar1;
@@ -3937,7 +3955,7 @@ bool __cdecl CG_SetTimeScaleByPreset(char *param_1)
   if (s_soundTablePtr == (SoundTable *)0x0) {
     return false;
   }
-  uVar2 = SND_HashName(param_1);
+  uVar2 = SND_HashName(presetName);
   uVar3 = 0;
   bVar5 = false;
   if (pSVar6->timeScaleSettingCount != 0) {
@@ -4012,11 +4030,11 @@ uint __cdecl CG_GetCurrentWeapReflDefId(void)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-uint __cdecl CG_GetWeapReflDefId(ZoneDef *param_1)
+uint __cdecl CG_GetWeapReflDefId(ZoneDef *zone)
 
 {
-  if ((s_soundTablePtr != (SoundTable *)0x0) && (param_1 != (ZoneDef *)0x0)) {
-    return param_1->weapReflId;
+  if ((s_soundTablePtr != (SoundTable *)0x0) && (zone != (ZoneDef *)0x0)) {
+    return zone->weapReflId;
   }
   return 0;
 }
@@ -4032,7 +4050,7 @@ uint __cdecl CG_GetWeapReflDefId(ZoneDef *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl CG_GetCurrentAudioZone(ZoneDef **param_1,ZoneDef **param_2,float *param_3)
+bool __cdecl CG_GetCurrentAudioZone(ZoneDef **outZoneA,ZoneDef **outZoneB,float *outLerp)
 
 {
   bool bVar1;
@@ -4045,19 +4063,19 @@ bool __cdecl CG_GetCurrentAudioZone(ZoneDef **param_1,ZoneDef **param_2,float *p
   if (((s_soundTablePtr != (SoundTable *)0x0) && (g_lastAudioZoneIndexA != 0x7fffffff)) &&
      (lVar4 = (longlong)g_lastAudioZoneIndexB, g_lastAudioZoneIndexB != 0x7fffffff)) {
     if (g_lastAudioLerpVal == 1.0) {
-      *param_1 = s_soundTablePtr->zones + lVar4;
+      *outZoneA = s_soundTablePtr->zones + lVar4;
     }
     else {
       bVar1 = g_lastAudioLerpVal != 0.0;
-      *param_1 = s_soundTablePtr->zones + g_lastAudioZoneIndexA;
+      *outZoneA = s_soundTablePtr->zones + g_lastAudioZoneIndexA;
       if (bVar1) {
-        *param_3 = fVar2;
-        *param_2 = pSVar3->zones + lVar4;
+        *outLerp = fVar2;
+        *outZoneB = pSVar3->zones + lVar4;
         return true;
       }
     }
-    *param_3 = 0.0;
-    *param_2 = (ZoneDef *)0x0;
+    *outLerp = 0.0;
+    *outZoneB = (ZoneDef *)0x0;
     return true;
   }
   return false;
@@ -4089,7 +4107,8 @@ bool __cdecl CG_GetCurrentAudioZone(ZoneDef **param_1,ZoneDef **param_2,float *p
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_FindNPCAudioZoneAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ZoneDef **param_3)
+bool __cdecl
+CG_FindNPCAudioZoneAtPoint(LocalClientNum_t localClientNum,vec3_t *point,ZoneDef **outZone)
 
 {
   ushort uVar1;
@@ -4100,7 +4119,7 @@ bool __cdecl CG_FindNPCAudioZoneAtPoint(LocalClientNum_t param_1,vec3_t *param_2
   uint local_18;
   float local_14 [3];
   
-  bVar2 = CG_FindAudioTriggerAtPoint(param_1,param_2,10,local_res20);
+  bVar2 = CG_FindAudioTriggerAtPoint(localClientNum,point,10,local_res20);
   if (bVar2) {
     uVar1 = ((cm.mapEnts)->clientTrigger).triggerType[local_res20[0]];
     if ((uVar1 & 8) == 0) {
@@ -4110,7 +4129,7 @@ bool __cdecl CG_FindNPCAudioZoneAtPoint(LocalClientNum_t param_1,vec3_t *param_2
       iVar3 = SND_LookupNPCZoneIndex(local_res20[0]);
       goto joined_r0x000141d5d371;
     }
-    CG_TriggerLerpTriggers(param_1,local_res20[0],param_2,local_res20,&local_18,local_14);
+    CG_TriggerLerpTriggers(localClientNum,local_res20[0],point,local_res20,&local_18,local_14);
     iVar4 = SND_LookupNPCZoneIndex(local_res20[0]);
     iVar3 = SND_LookupNPCZoneIndex(local_18);
     if (iVar4 == 0x7fffffff) {
@@ -4130,7 +4149,7 @@ joined_r0x000141d5d371:
   }
   iVar4 = iVar3;
 LAB_141d5d2b9:
-  *param_3 = s_soundTablePtr->zones + iVar4;
+  *outZone = s_soundTablePtr->zones + iVar4;
   return true;
 }
 
@@ -4207,8 +4226,8 @@ void __cdecl CG_ClearAudioZoneCache(void)
 
 bool __cdecl
 CG_FindAudioZoneAtPoint
-          (LocalClientNum_t param_1,vec3_t *param_2,ZoneDef **param_3,ZoneDef **param_4,
-          float *param_5)
+          (LocalClientNum_t localClientNum,vec3_t *point,ZoneDef **outZoneA,ZoneDef **outZoneB,
+          float *outLerp)
 
 {
   ushort uVar1;
@@ -4235,20 +4254,20 @@ CG_FindAudioZoneAtPoint
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"CG_FindAudioZoneAtPoint");
   bVar3 = Sys_IsMainThread();
   uVar8 = 0;
-  local_68 = param_1;
+  local_68 = localClientNum;
   if (bVar3) {
-    uStack_64 = *(undefined4 *)param_2;
-    fStack_60 = param_2->v[1];
-    fStack_5c = param_2->v[2];
+    uStack_64 = *(undefined4 *)point;
+    fStack_60 = point->v[1];
+    fStack_5c = point->v[2];
     if (s_numAudioZoneCache != 0) {
       do {
-        if ((*(longlong *)&s_audioZoneCache[uVar8].key == CONCAT44(uStack_64,param_1)) &&
+        if ((*(longlong *)&s_audioZoneCache[uVar8].key == CONCAT44(uStack_64,localClientNum)) &&
            (*(longlong *)((longlong)&s_audioZoneCache[uVar8].key.point + 4) ==
-            *(longlong *)(param_2->v + 1))) {
+            *(longlong *)(point->v + 1))) {
           s_audioZoneCacheHits = s_audioZoneCacheHits + 1;
-          *param_3 = s_audioZoneCache[uVar8].zoneA;
-          *param_4 = s_audioZoneCache[uVar8].zoneB;
-          *param_5 = s_audioZoneCache[uVar8].lerp;
+          *outZoneA = s_audioZoneCache[uVar8].zoneA;
+          *outZoneB = s_audioZoneCache[uVar8].zoneB;
+          *outLerp = s_audioZoneCache[uVar8].lerp;
           Sys_ProfEndNamedEvent();
           return true;
         }
@@ -4257,7 +4276,7 @@ CG_FindAudioZoneAtPoint
       } while (uVar7 < s_numAudioZoneCache);
     }
   }
-  bVar4 = CG_FindAudioTriggerAtPoint(param_1,param_2,10,&local_78);
+  bVar4 = CG_FindAudioTriggerAtPoint(localClientNum,point,10,&local_78);
   if (bVar4) {
     uVar1 = ((cm.mapEnts)->clientTrigger).triggerType[local_78];
     if ((uVar1 & 8) == 0) {
@@ -4269,14 +4288,14 @@ CG_FindAudioZoneAtPoint
       }
     }
     else {
-      CG_TriggerLerpTriggers(param_1,local_78,param_2,&local_78,&local_74,local_70);
+      CG_TriggerLerpTriggers(localClientNum,local_78,point,&local_78,&local_74,local_70);
       iVar5 = SND_LookupZoneIndex(local_78);
       iVar6 = SND_LookupZoneIndex(local_74);
       pSVar2 = s_soundTablePtr;
       if ((iVar5 != 0x7fffffff) && (iVar6 != 0x7fffffff)) {
-        *param_3 = s_soundTablePtr->zones + iVar5;
-        *param_5 = local_70[0];
-        *param_4 = pSVar2->zones + iVar6;
+        *outZoneA = s_soundTablePtr->zones + iVar5;
+        *outLerp = local_70[0];
+        *outZoneB = pSVar2->zones + iVar6;
 LAB_141d5d13d:
         bVar4 = true;
         goto LAB_141d5d13f;
@@ -4297,9 +4316,9 @@ LAB_141d5d13d:
     if (uVar7 != 0x7fffffff) {
       pZVar9 = s_soundTablePtr->zones + (int)uVar7;
 LAB_141d5d134:
-      *param_3 = pZVar9;
-      *param_4 = (ZoneDef *)0x0;
-      *param_5 = 0.0;
+      *outZoneA = pZVar9;
+      *outZoneB = (ZoneDef *)0x0;
+      *outLerp = 0.0;
       goto LAB_141d5d13d;
     }
   }
@@ -4312,9 +4331,9 @@ LAB_141d5d13f:
       *(ulonglong *)&s_audioZoneCache[uVar8].key = CONCAT44(uStack_64,local_68);
       *(ulonglong *)((longlong)&s_audioZoneCache[uVar8].key.point + 4) =
            CONCAT44(fStack_5c,fStack_60);
-      s_audioZoneCache[uVar8].zoneA = *param_3;
-      s_audioZoneCache[uVar8].zoneB = *param_4;
-      s_audioZoneCache[uVar8].lerp = *param_5;
+      s_audioZoneCache[uVar8].zoneA = *outZoneA;
+      s_audioZoneCache[uVar8].zoneB = *outZoneB;
+      s_audioZoneCache[uVar8].lerp = *outLerp;
     }
     else {
       s_audioZoneCacheFault = s_audioZoneCacheFault + 1;
@@ -4359,7 +4378,8 @@ LAB_141d5d13f:
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-CG_FindAudioTriggerAtPoint(LocalClientNum_t param_1,vec3_t *param_2,uint param_3,uint *param_4)
+CG_FindAudioTriggerAtPoint
+          (LocalClientNum_t localClientNum,vec3_t *point,uint triggerMask,uint *outTrigger)
 
 {
   float fVar1;
@@ -4393,8 +4413,8 @@ CG_FindAudioTriggerAtPoint(LocalClientNum_t param_1,vec3_t *param_2,uint param_3
     bVar5 = false;
   }
   else {
-    local_1220._0_8_ = *(undefined8 *)param_2;
-    local_1220.v[2] = param_2->v[2];
+    local_1220._0_8_ = *(undefined8 *)point;
+    local_1220.v[2] = point->v[2];
     local_1214 = 0x3f800000;
     local_1210 = 0x3f800000;
     local_120c = 0x3f800000;
@@ -4456,12 +4476,12 @@ CG_FindAudioTriggerAtPoint(LocalClientNum_t param_1,vec3_t *param_2,uint param_3
         }
         uVar10 = (ulonglong)uVar6;
         uVar2 = ((cm.mapEnts)->clientTrigger).triggerType[uVar10];
-        if (((param_3 & uVar2) != 0) && ((&g_audioTriggerDisabled)[uVar10] == '\0')) {
-          CG_TriggerCalcMovingPlatformPos(param_1,param_2,uVar6,local_1208);
+        if (((triggerMask & uVar2) != 0) && ((&g_audioTriggerDisabled)[uVar10] == '\0')) {
+          CG_TriggerCalcMovingPlatformPos(localClientNum,point,uVar6,local_1208);
           bVar5 = CG_TestTriggerTouch_Point(uVar6,local_1208);
           if (bVar5) {
             if ((uVar2 & 8) != 0) {
-              *param_4 = uVar6;
+              *outTrigger = uVar6;
               return true;
             }
             fVar1 = ((cm.mapEnts)->clientTrigger).priority[uVar10];
@@ -4511,7 +4531,7 @@ CG_FindAudioTriggerAtPoint(LocalClientNum_t param_1,vec3_t *param_2,uint param_3
       } while (bVar5);
     }
     bVar5 = uVar6 != 0x4000;
-    *param_4 = uVar6;
+    *outTrigger = uVar6;
   }
   return bVar5;
 }
@@ -4546,11 +4566,11 @@ CG_FindAudioTriggerAtPoint(LocalClientNum_t param_1,vec3_t *param_2,uint param_3
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,uint *param_3)
+CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t localClientNum,vec3_t *point,uint *outTrigger)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint triggerIndex;
   undefined1 auStackY_11c8 [32];
   vec3_t local_1180;
   undefined4 local_1174;
@@ -4565,8 +4585,8 @@ CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ui
   uStack_40 = 0x141d5c49a;
   local_60 = __security_cookie ^ (ulonglong)auStackY_11c8;
   if (cm.mapEnts != (MapEnts *)0x0) {
-    local_1180._0_8_ = *(undefined8 *)param_2;
-    local_1180.v[2] = param_2->v[2];
+    local_1180._0_8_ = *(undefined8 *)point;
+    local_1180.v[2] = point->v[2];
     local_1174 = 0x3f800000;
     local_1170 = 0x3f800000;
     local_116c = 0x3f800000;
@@ -4603,7 +4623,7 @@ CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ui
                                ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                                "%s");
           }
-          uVar2 = *(uint *)(local_1068 + (local_1140._192_8_ & 0xffffffff) * 4 + 4);
+          triggerIndex = *(uint *)(local_1068 + (local_1140._192_8_ & 0xffffffff) * 4 + 4);
         }
         else {
           if (*(uint *)(local_1140._208_8_ + 0x14) <= (uint)local_1140._200_4_) {
@@ -4612,10 +4632,10 @@ CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ui
                                ,0x1a,ASSERT_TYPE_ASSERT,
                                "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
           }
-          uVar2 = *(uint *)(*(longlong *)(local_1140._208_8_ + 8) +
-                           (ulonglong)(uint)local_1140._200_4_ * 4);
+          triggerIndex = *(uint *)(*(longlong *)(local_1140._208_8_ + 8) +
+                                  (ulonglong)(uint)local_1140._200_4_ * 4);
         }
-        if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar2) {
+        if (((cm.mapEnts)->clientTrigger).trigger.count <= triggerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",
                              0xa80,ASSERT_TYPE_ASSERT,
@@ -4624,11 +4644,11 @@ CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ui
                              "trigIndex doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                             );
         }
-        if ((((cm.mapEnts)->clientTrigger).triggerType[uVar2] & 0x80) != 0) {
-          CG_TriggerCalcMovingPlatformPos(param_1,param_2,uVar2,local_1168);
-          bVar1 = CG_TestTriggerTouch_Point(uVar2,local_1168);
+        if ((((cm.mapEnts)->clientTrigger).triggerType[triggerIndex] & 0x80) != 0) {
+          CG_TriggerCalcMovingPlatformPos(localClientNum,point,triggerIndex,local_1168);
+          bVar1 = CG_TestTriggerTouch_Point(triggerIndex,local_1168);
           if (bVar1) {
-            *param_3 = uVar2;
+            *outTrigger = triggerIndex;
             return true;
           }
         }
@@ -4636,7 +4656,7 @@ CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ui
                           ((SpatialPartition_Tree_AABBIterator *)local_1140);
       } while (bVar1);
     }
-    *param_3 = 0x4000;
+    *outTrigger = 0x4000;
   }
   return false;
 }
@@ -4668,7 +4688,7 @@ CG_FindAudioPropagationPortalAtPoint(LocalClientNum_t param_1,vec3_t *param_2,ui
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CG_IsPlayerAndPointInSameInteriorZone(LocalClientNum_t param_1,vec3_t *param_2)
+bool __cdecl CG_IsPlayerAndPointInSameInteriorZone(LocalClientNum_t localClientNum,vec3_t *point)
 
 {
   dvar_t *pdVar1;
@@ -4724,7 +4744,7 @@ bool __cdecl CG_IsPlayerAndPointInSameInteriorZone(LocalClientNum_t param_1,vec3
           return false;
         }
       }
-      bVar2 = CG_FindAudioZoneAtPoint(param_1,param_2,&local_res20,local_28,local_res18);
+      bVar2 = CG_FindAudioZoneAtPoint(localClientNum,point,&local_res20,local_28,local_res18);
       if (bVar2) {
         if (0.5 < local_res18[0]) {
           local_res20 = local_28[0];
@@ -4764,14 +4784,15 @@ bool __cdecl CG_IsPlayerAndPointInSameInteriorZone(LocalClientNum_t param_1,vec3
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_GetBlendedAudioTriggers(uint param_1,uint *param_2,uint *param_3)
+bool __cdecl CG_GetBlendedAudioTriggers(uint triggerIndex,uint *outTriggerA,uint *outTriggerB)
 
 {
   uint uVar1;
   
   if ((((cm.mapEnts != (MapEnts *)0x0) && (((cm.mapEnts)->clientTrigger).trigger.count != 0)) &&
-      (param_1 != 0x4000)) && ((((cm.mapEnts)->clientTrigger).triggerType[param_1] & 8) != 0)) {
-    uVar1 = (uint)((cm.mapEnts)->clientTrigger).blendLookup[param_1];
+      (triggerIndex != 0x4000)) &&
+     ((((cm.mapEnts)->clientTrigger).triggerType[triggerIndex] & 8) != 0)) {
+    uVar1 = (uint)((cm.mapEnts)->clientTrigger).blendLookup[triggerIndex];
     if (((cm.mapEnts)->clientTriggerBlend).numClientTriggerBlendNodes <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xacd,
@@ -4781,8 +4802,8 @@ bool __cdecl CG_GetBlendedAudioTriggers(uint param_1,uint *param_2,uint *param_3
                          "blendIndex doesn\'t index cm.mapEnts->clientTriggerBlend.numClientTriggerBlendNodes\n\t%i not in [0, %i)"
                         );
     }
-    *param_2 = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar1].triggerA;
-    *param_3 = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar1].triggerB;
+    *outTriggerA = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar1].triggerA;
+    *outTriggerB = (uint)((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar1].triggerB;
     return true;
   }
   return false;
@@ -4820,7 +4841,8 @@ bool __cdecl CG_GetBlendedAudioTriggers(uint param_1,uint *param_2,uint *param_3
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-CG_GetReverbDefForTrigger(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,ReverbDef **param_4)
+CG_GetReverbDefForTrigger
+          (LocalClientNum_t localClientNum,uint triggerIndex,vec3_t *point,ReverbDef **outReverbDef)
 
 {
   ZoneDef *pZVar1;
@@ -4845,25 +4867,25 @@ CG_GetReverbDefForTrigger(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
   if (s_soundTablePtr->zoneCount == 0) {
     return false;
   }
-  if (param_2 == 0x4000) {
+  if (triggerIndex == 0x4000) {
     uVar4 = 2;
   }
   else {
-    uVar4 = ((cm.mapEnts)->clientTrigger).triggerType[param_2];
+    uVar4 = ((cm.mapEnts)->clientTrigger).triggerType[triggerIndex];
   }
   if ((uVar4 & 8) == 0) {
     if ((uVar4 & 0x42) == 0) {
       return false;
     }
-    if (s_triggerStateLerp[param_2].current < 1.0) {
-      if (0x4000 < param_2) {
+    if (s_triggerStateLerp[triggerIndex].current < 1.0) {
+      if (0x4000 < triggerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xd9,
                            ASSERT_TYPE_ASSERT,
                            "(triggerIndex < ( sizeof( *array_counter( s_audioZoneLookup ) ) + 0 ))",
                            "%s");
       }
-      uVar9 = s_audioZoneLookup[(int)param_2];
+      uVar9 = s_audioZoneLookup[(int)triggerIndex];
       uVar10 = (ulonglong)(int)uVar9;
       if (uVar9 == 0x7fffffff) {
         return false;
@@ -4876,12 +4898,12 @@ CG_GetReverbDefForTrigger(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
       while ((uVar9 < s_soundTablePtr->zoneCount && ((!bVar2 || (!bVar3))))) {
         fVar8 = (float)uVar7;
         uVar7 = uVar7 & 0xffffffff;
-        if ((pZVar1[uVar7].stateId == s_triggerStateFrom[(int)param_2]) &&
+        if ((pZVar1[uVar7].stateId == s_triggerStateFrom[(int)triggerIndex]) &&
            (pZVar1[uVar7].id == pZVar1[uVar10].id)) {
           bVar2 = true;
           local_30[0] = fVar8;
         }
-        if ((pZVar1[uVar7].stateId == s_triggerStateTo[(int)param_2]) &&
+        if ((pZVar1[uVar7].stateId == s_triggerStateTo[(int)triggerIndex]) &&
            (pZVar1[uVar7].id == pZVar1[uVar10].id)) {
           bVar3 = true;
           fVar12 = fVar8;
@@ -4895,7 +4917,7 @@ CG_GetReverbDefForTrigger(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
       if (!bVar3) {
         return false;
       }
-      if (0.5 <= s_triggerStateLerp[(int)param_2].current) {
+      if (0.5 <= s_triggerStateLerp[(int)triggerIndex].current) {
         sVar11 = pZVar1[(int)fVar12].reverbIndex;
       }
       else {
@@ -4903,13 +4925,13 @@ CG_GetReverbDefForTrigger(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
       }
       goto LAB_141d5ef07;
     }
-    iVar6 = SND_LookupZoneIndex(param_2);
+    iVar6 = SND_LookupZoneIndex(triggerIndex);
     if (iVar6 == 0x7fffffff) {
       return false;
     }
   }
   else {
-    CG_TriggerLerpTriggers(param_1,param_2,param_3,&local_38,&local_34,local_30);
+    CG_TriggerLerpTriggers(localClientNum,triggerIndex,point,&local_38,&local_34,local_30);
     iVar5 = SND_LookupZoneIndex(local_38);
     iVar6 = SND_LookupZoneIndex(local_34);
     if (iVar5 == 0x7fffffff) {
@@ -4927,7 +4949,7 @@ LAB_141d5ef07:
   if (sVar11 == -1) {
     return false;
   }
-  *param_4 = s_soundTablePtr->reverbs + sVar11;
+  *outReverbDef = s_soundTablePtr->reverbs + sVar11;
   return true;
 }
 
@@ -4958,7 +4980,7 @@ LAB_141d5ef07:
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_SetAudioTriggerState(uint param_1,uint param_2,float param_3)
+void __cdecl CG_SetAudioTriggerState(uint stateId,uint state,float fadeTime)
 
 {
   short sVar1;
@@ -4971,11 +4993,11 @@ void __cdecl CG_SetAudioTriggerState(uint param_1,uint param_2,float param_3)
   undefined1 in_register_00001284 [12];
   undefined1 auVar8 [64];
   
-  auVar8 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
+  auVar8 = ZEXT1664(CONCAT124(in_register_00001284,fadeTime));
   uVar3 = SND_GetDefaultHash();
-  if (param_1 == uVar3) {
+  if (stateId == uVar3) {
     s_triggerStateFrom[0x4000] = s_triggerStateTo[0x4000];
-    s_triggerStateTo[0x4000] = param_2;
+    s_triggerStateTo[0x4000] = state;
     SND_SetTimeLerp(s_triggerStateLerp + 0x4000,auVar8._0_4_);
     s_triggerStateFadeTime[0x4000] = auVar8._0_4_;
   }
@@ -5004,9 +5026,9 @@ void __cdecl CG_SetAudioTriggerState(uint param_1,uint param_2,float param_3)
             uVar3 = 1;
           }
         }
-        if (uVar3 == param_1) {
+        if (uVar3 == stateId) {
           s_triggerStateFrom[uVar5] = s_triggerStateTo[uVar5];
-          s_triggerStateTo[uVar5] = param_2;
+          s_triggerStateTo[uVar5] = state;
           SND_SetTimeLerp(s_triggerStateLerp + uVar5,auVar8._0_4_);
           pMVar7 = cm.mapEnts;
           s_triggerStateFadeTime[uVar5] = auVar8._0_4_;
@@ -5042,7 +5064,7 @@ void __cdecl CG_SetAudioTriggerState(uint param_1,uint param_2,float param_3)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_EnableAudioTriggerByState(uint param_1,bool param_2)
+void __cdecl CG_EnableAudioTriggerByState(uint stateId,bool enabled)
 
 {
   short sVar1;
@@ -5078,7 +5100,7 @@ void __cdecl CG_EnableAudioTriggerByState(uint param_1,bool param_2)
             uVar6 = 1;
           }
         }
-        if (uVar6 == param_1) {
+        if (uVar6 == stateId) {
           if (0x3fff < (uint)uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",
@@ -5086,7 +5108,7 @@ void __cdecl CG_EnableAudioTriggerByState(uint param_1,bool param_2)
                                "(unsigned)( trigIndex ) < (unsigned)( (16*1024) )",
                                "trigIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
           }
-          (&g_audioTriggerDisabled)[uVar7] = !param_2;
+          (&g_audioTriggerDisabled)[uVar7] = !enabled;
         }
       }
       uVar6 = (uint)uVar7 + 1;
@@ -5099,16 +5121,16 @@ void __cdecl CG_EnableAudioTriggerByState(uint param_1,bool param_2)
 
 // 141D5C280  CG_EnableAudioTriggerByIndex  (cgame/cg_trigger_audio.cpp:2927)
 
-void __cdecl CG_EnableAudioTriggerByIndex(uint param_1,bool param_2)
+void __cdecl CG_EnableAudioTriggerByIndex(uint trigIndex,bool enabled)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < trigIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xb70,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trigIndex ) < (unsigned)( (16*1024) )",
                        "trigIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  (&g_audioTriggerDisabled)[param_1] = !param_2;
+  (&g_audioTriggerDisabled)[trigIndex] = !enabled;
   return;
 }
 
@@ -5135,23 +5157,23 @@ void __cdecl CG_EnableAudioTriggerByIndex(uint param_1,bool param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_ResetAudioTrigger(uint param_1)
+void __cdecl CG_ResetAudioTrigger(uint trigIndex)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < trigIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xb77,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trigIndex ) < (unsigned)( (16*1024) )",
                        "trigIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  if (0x3fff < param_1) {
+  if (0x3fff < trigIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xb70,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trigIndex ) < (unsigned)( (16*1024) )",
                        "trigIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  (&g_audioTriggerDisabled)[param_1] =
-       ~(byte)(((cm.mapEnts)->clientTrigger).trigger.models[param_1].flags >> 6) & 1 ^ 1;
+  (&g_audioTriggerDisabled)[trigIndex] =
+       ~(byte)(((cm.mapEnts)->clientTrigger).trigger.models[trigIndex].flags >> 6) & 1 ^ 1;
   return;
 }
 
@@ -5181,7 +5203,7 @@ void __cdecl CG_ResetAudioTrigger(uint param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_CheckAudioStateId(char *param_1)
+bool __cdecl CG_CheckAudioStateId(char *stateId)
 
 {
   char *pcVar1;
@@ -5200,9 +5222,9 @@ bool __cdecl CG_CheckAudioStateId(char *param_1)
   
   uVar10 = 0;
   uVar9 = 0;
-  if ((param_1 != (char *)0x0) && (bVar4 = *param_1, bVar4 != 0)) {
+  if ((stateId != (char *)0x0) && (bVar4 = *stateId, bVar4 != 0)) {
     uVar9 = 0x1505;
-    pbVar13 = (byte *)param_1;
+    pbVar13 = (byte *)stateId;
     do {
       pbVar13 = pbVar13 + 1;
       bVar7 = bVar4 | 0x20;
@@ -5232,15 +5254,15 @@ LAB_141d57a9e:
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
           }
-          if (param_1 == (char *)0x0) {
+          if (stateId == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          pcVar8 = param_1;
+          pcVar8 = stateId;
           lVar12 = 0x7fffffff;
           while( true ) {
-            pcVar1 = pcVar8 + ((longlong)pcVar11 - (longlong)param_1);
+            pcVar1 = pcVar8 + ((longlong)pcVar11 - (longlong)stateId);
             cVar2 = *pcVar8;
             pcVar8 = pcVar8 + 1;
             if (lVar12 == 0) goto LAB_141d57a9e;
@@ -5264,7 +5286,7 @@ LAB_141d57a9e:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SV_CheckAudioStateName(char *param_1)
+bool __cdecl SV_CheckAudioStateName(char *state)
 
 {
   uint uVar1;
@@ -5276,7 +5298,7 @@ bool __cdecl SV_CheckAudioStateName(char *param_1)
   if (s_soundTablePtr == (SoundTable *)0x0) {
     return true;
   }
-  uVar3 = SND_HashName(param_1);
+  uVar3 = SND_HashName(state);
   uVar1 = pSVar2->zoneCount;
   uVar4 = 0;
   if (uVar1 != 0) {
@@ -5293,7 +5315,7 @@ bool __cdecl SV_CheckAudioStateName(char *param_1)
 
 // 141D608D0  CG_SaveAudioTriggerStates  (cgame/cg_trigger_audio.cpp:2993)
 
-void __cdecl CG_SaveAudioTriggerStates(MemoryFile *param_1)
+void __cdecl CG_SaveAudioTriggerStates(MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -5310,20 +5332,20 @@ void __cdecl CG_SaveAudioTriggerStates(MemoryFile *param_1)
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       local_res10[0] = CONCAT22(local_res10[0]._2_2_,(short)uVar1);
-      MemFile_WriteData(param_1,2,local_res10);
+      MemFile_WriteData(memFile,2,local_res10);
       local_res10[0] = s_triggerStateTo[(int)uVar1];
-      MemFile_WriteData(param_1,4,local_res10);
+      MemFile_WriteData(memFile,4,local_res10);
       local_res10[0] = s_triggerStateFrom[(int)uVar1];
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteData(param_1,8,s_triggerStateLerp + (int)uVar1);
-      MemFile_WriteFloat(param_1,s_triggerStateFadeTime[(int)uVar1]);
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteData(memFile,8,s_triggerStateLerp + (int)uVar1);
+      MemFile_WriteFloat(memFile,s_triggerStateFadeTime[(int)uVar1]);
     }
     uVar1 = uVar1 + 1;
     if (0x4000 < uVar1) {
       local_res10[0] = CONCAT22(local_res10[0]._2_2_,0xffff);
-      MemFile_WriteData(param_1,2,local_res10);
-      MemFile_WriteData(param_1,0x1d8,s_audioZoneStates);
-      MemFile_WriteData(param_1,0x4000,&g_audioTriggerDisabled);
+      MemFile_WriteData(memFile,2,local_res10);
+      MemFile_WriteData(memFile,0x1d8,s_audioZoneStates);
+      MemFile_WriteData(memFile,0x4000,&g_audioTriggerDisabled);
       return;
     }
   } while( true );
@@ -5332,7 +5354,7 @@ void __cdecl CG_SaveAudioTriggerStates(MemoryFile *param_1)
 
 // 141D60680  CG_RestoreAudioTriggerStates  (cgame/cg_trigger_audio.cpp:3014)
 
-void __cdecl CG_RestoreAudioTriggerStates(MemoryFile *param_1)
+void __cdecl CG_RestoreAudioTriggerStates(MemoryFile *memFile)
 
 {
   ushort uVar1;
@@ -5350,31 +5372,31 @@ void __cdecl CG_RestoreAudioTriggerStates(MemoryFile *param_1)
   memset(s_triggerStateFrom,0,0x10004);
   memset(s_triggerStateLerp,0,0x20008);
   memset(s_triggerStateFadeTime,0,0x10004);
-  MemFile_ReadData(param_1,2,local_res10);
+  MemFile_ReadData(memFile,2,local_res10);
   uVar1 = local_res10[0];
   for (iVar2 = 0; (uVar1 != 0xffff && (iVar2 < 0x4001)); iVar2 = iVar2 + 1) {
     if (uVar1 < 0x4001) {
-      MemFile_ReadData(param_1,4,local_res20);
+      MemFile_ReadData(memFile,4,local_res20);
       s_triggerStateTo[uVar1] = local_res20[0];
-      MemFile_ReadData(param_1,4,&local_58);
+      MemFile_ReadData(memFile,4,&local_58);
       s_triggerStateFrom[uVar1] = local_58;
-      MemFile_ReadData(param_1,8,s_triggerStateLerp + uVar1);
-      fVar3 = MemFile_ReadFloat(param_1);
+      MemFile_ReadData(memFile,8,s_triggerStateLerp + uVar1);
+      fVar3 = MemFile_ReadFloat(memFile);
       s_triggerStateFadeTime[uVar1] = fVar3;
-      MemFile_ReadData(param_1,2,local_res10);
+      MemFile_ReadData(memFile,2,local_res10);
       uVar1 = local_res10[0];
     }
     else {
-      MemFile_ReadData(param_1,4,local_54);
-      MemFile_ReadData(param_1,4,local_50);
-      MemFile_ReadData(param_1,8,local_48);
-      MemFile_ReadFloat(param_1);
-      MemFile_ReadData(param_1,2,local_res18);
+      MemFile_ReadData(memFile,4,local_54);
+      MemFile_ReadData(memFile,4,local_50);
+      MemFile_ReadData(memFile,8,local_48);
+      MemFile_ReadFloat(memFile);
+      MemFile_ReadData(memFile,2,local_res18);
       uVar1 = local_res18[0];
     }
   }
-  MemFile_ReadData(param_1,0x1d8,s_audioZoneStates);
-  MemFile_ReadData(param_1,0x4000,&g_audioTriggerDisabled);
+  MemFile_ReadData(memFile,0x1d8,s_audioZoneStates);
+  MemFile_ReadData(memFile,0x4000,&g_audioTriggerDisabled);
   return;
 }
 
@@ -5404,23 +5426,24 @@ void __cdecl CG_RestoreAudioTriggerStates(MemoryFile *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-bool __cdecl CG_GetTriggerCenter(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+bool __cdecl CG_GetTriggerCenter(LocalClientNum_t localClientNum,uint triggerIdx,vec3_t *outCenter)
 
 {
   uint uVar1;
   CTAudRvbPanInfo *pCVar2;
   
   uVar1 = ((cm.mapEnts)->clientTrigger).trigger.count;
-  if ((uVar1 != 0) && (param_2 < uVar1)) {
+  if ((uVar1 != 0) && (triggerIdx < uVar1)) {
     pCVar2 = ((cm.mapEnts)->clientTrigger).audioRvbPanInfo;
-    if (pCVar2[param_2].hasCustomPosition != false) {
+    if (pCVar2[triggerIdx].hasCustomPosition != false) {
       CG_TriggerTransformPointOnMovingPlatform
-                (param_1,param_2,&pCVar2[param_2].position,param_3,(tmat33_t<vec3_t> *)0x0);
+                (localClientNum,triggerIdx,&pCVar2[triggerIdx].position,outCenter,
+                 (tmat33_t<vec3_t> *)0x0);
       return true;
     }
     CG_TriggerTransformPointOnMovingPlatform
-              (param_1,param_2,((cm.mapEnts)->clientTrigger).origins + param_2,param_3,
-               (tmat33_t<vec3_t> *)0x0);
+              (localClientNum,triggerIdx,((cm.mapEnts)->clientTrigger).origins + triggerIdx,
+               outCenter,(tmat33_t<vec3_t> *)0x0);
     return true;
   }
   return false;
@@ -5456,7 +5479,8 @@ bool __cdecl CG_GetTriggerCenter(LocalClientNum_t param_1,uint param_2,vec3_t *p
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-CG_GetDistanceFromTriggerWall(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,float *param_4)
+CG_GetDistanceFromTriggerWall
+          (LocalClientNum_t localClientNum,uint triggerIdx,vec3_t *inOutPoint,float *outDistance)
 
 {
   ushort uVar1;
@@ -5478,18 +5502,18 @@ CG_GetDistanceFromTriggerWall(LocalClientNum_t param_1,uint param_2,vec3_t *para
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
   
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= param_2) {
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= triggerIdx) {
     return false;
   }
   pCVar2 = ((cm.mapEnts)->clientTrigger).trigger.models;
-  uVar8 = (ulonglong)param_2;
-  CG_TriggerCalcMovingPlatformPos(param_1,param_3,param_2,param_3);
+  uVar8 = (ulonglong)triggerIdx;
+  CG_TriggerCalcMovingPlatformPos(localClientNum,inOutPoint,triggerIdx,inOutPoint);
   iVar11 = 0;
   auVar18 = ZEXT464(0xbf800000);
   pvVar3 = ((cm.mapEnts)->clientTrigger).origins;
-  fVar5 = param_3->v[0] - pvVar3[uVar8].v[0];
-  fVar6 = param_3->v[2] - *(float *)((longlong)pvVar3 + uVar8 * 0xc + 8);
-  fVar7 = param_3->v[1] - *(float *)((longlong)pvVar3 + uVar8 * 0xc + 4);
+  fVar5 = inOutPoint->v[0] - pvVar3[uVar8].v[0];
+  fVar6 = inOutPoint->v[2] - *(float *)((longlong)pvVar3 + uVar8 * 0xc + 8);
+  fVar7 = inOutPoint->v[1] - *(float *)((longlong)pvVar3 + uVar8 * 0xc + 4);
   if (pCVar2[uVar8].hullCount != 0) {
     lVar12 = (longlong)(int)pCVar2[uVar8].firstHull << 5;
     do {
@@ -5584,7 +5608,7 @@ CG_GetDistanceFromTriggerWall(LocalClientNum_t param_1,uint param_2,vec3_t *para
       lVar12 = lVar12 + 0x20;
     } while (iVar11 < (int)(uint)pCVar2[uVar8].hullCount);
   }
-  *param_4 = auVar18._0_4_;
+  *outDistance = auVar18._0_4_;
   return true;
 }
 
@@ -5614,21 +5638,22 @@ CG_GetDistanceFromTriggerWall(LocalClientNum_t param_1,uint param_2,vec3_t *para
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-CG_GetTriggerMinReverbVolumeAndMaxWallDistance(uint param_1,float *param_2,float *param_3)
+CG_GetTriggerMinReverbVolumeAndMaxWallDistance
+          (uint triggerIdx,float *outMinVolume,float *outWallDistance)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   undefined1 auVar3 [64];
   
-  if ((((cm.mapEnts)->clientTrigger).trigger.count != 0) && (param_1 < 0x4000)) {
+  if ((((cm.mapEnts)->clientTrigger).trigger.count != 0) && (triggerIdx < 0x4000)) {
     auVar3 = ZEXT1264(ZEXT812(0));
-    fVar2 = I_fclamp(((cm.mapEnts)->clientTrigger).audioRvbPanInfo[param_1].minReverbVolume,0.0,1.0)
-    ;
-    *param_2 = fVar2;
-    auVar1 = vmaxss_avx(ZEXT416((uint)((cm.mapEnts)->clientTrigger).audioRvbPanInfo[param_1].
+    fVar2 = I_fclamp(((cm.mapEnts)->clientTrigger).audioRvbPanInfo[triggerIdx].minReverbVolume,0.0,
+                     1.0);
+    *outMinVolume = fVar2;
+    auVar1 = vmaxss_avx(ZEXT416((uint)((cm.mapEnts)->clientTrigger).audioRvbPanInfo[triggerIdx].
                                       maxWallDistance),auVar3._0_16_);
-    *param_3 = auVar1._0_4_;
+    *outWallDistance = auVar1._0_4_;
     return true;
   }
   return false;
@@ -5660,7 +5685,8 @@ CG_GetTriggerMinReverbVolumeAndMaxWallDistance(uint param_1,float *param_2,float
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 bool __cdecl
-CG_GetWallProximityVolume(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,float *param_4)
+CG_GetWallProximityVolume
+          (LocalClientNum_t localClientNum,uint triggerIdx,vec3_t *inOutPoint,float *outMinVolume)
 
 {
   undefined1 auVar1 [16];
@@ -5672,14 +5698,14 @@ CG_GetWallProximityVolume(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
   float local_38 [12];
   undefined1 extraout_var [60];
   
-  bVar2 = CG_GetDistanceFromTriggerWall(param_1,param_2,param_3,local_38);
+  bVar2 = CG_GetDistanceFromTriggerWall(localClientNum,triggerIdx,inOutPoint,local_38);
   if (bVar2) {
     auVar5 = ZEXT464(0x3f800000);
     auVar6 = ZEXT1264(ZEXT812(0));
-    auVar3._0_4_ = I_fclamp(((cm.mapEnts)->clientTrigger).audioRvbPanInfo[param_2].minReverbVolume,
-                            0.0,1.0);
+    auVar3._0_4_ = I_fclamp(((cm.mapEnts)->clientTrigger).audioRvbPanInfo[triggerIdx].
+                            minReverbVolume,0.0,1.0);
     auVar3._4_60_ = extraout_var;
-    auVar1 = vmaxss_avx(ZEXT416((uint)((cm.mapEnts)->clientTrigger).audioRvbPanInfo[param_2].
+    auVar1 = vmaxss_avx(ZEXT416((uint)((cm.mapEnts)->clientTrigger).audioRvbPanInfo[triggerIdx].
                                       maxWallDistance),auVar6._0_16_);
     fVar4 = auVar1._0_4_;
     if (fVar4 != auVar6._0_4_) {
@@ -5689,7 +5715,7 @@ CG_GetWallProximityVolume(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
       auVar1 = vmaxss_avx(auVar1,auVar3._0_16_);
       auVar5 = ZEXT1664(auVar1);
     }
-    *param_4 = auVar5._0_4_;
+    *outMinVolume = auVar5._0_4_;
     return true;
   }
   return false;
@@ -5722,8 +5748,8 @@ CG_GetWallProximityVolume(LocalClientNum_t param_1,uint param_2,vec3_t *param_3,
 
 void __cdecl
 CG_GetNearestTwoPropagationTriggers
-          (LocalClientNum_t param_1,vec3_t *param_2,uint *param_3,uint param_4,uint *param_5,
-          uint *param_6)
+          (LocalClientNum_t localClientNum,vec3_t *origin,uint *triggerList,uint numTriggers,
+          uint *outTrigger1,uint *outTrigger2)
 
 {
   uint uVar1;
@@ -5747,17 +5773,17 @@ CG_GetNearestTwoPropagationTriggers
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
   fVar13 = 3.4028235e+38;
   uVar10 = 0x4000;
-  uVar11 = (ulonglong)param_4;
+  uVar11 = (ulonglong)numTriggers;
   local_98 = 0x4000;
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    uVar1 = g_playerCurrentPropagationTrigger[(int)param_1];
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    uVar1 = g_playerCurrentPropagationTrigger[(int)localClientNum];
     pMVar6 = cm.mapEnts;
     uVar7 = uVar11;
-    puVar8 = param_3;
+    puVar8 = triggerList;
     fVar12 = fVar13;
-    if (param_4 == 0) {
-      *param_5 = 0x4000;
-      *param_6 = 0x4000;
+    if (numTriggers == 0) {
+      *outTrigger1 = 0x4000;
+      *outTrigger2 = 0x4000;
     }
     else {
       do {
@@ -5773,10 +5799,10 @@ CG_GetNearestTwoPropagationTriggers
             pvVar9 = &pCVar4[uVar2].position;
           }
           CG_TriggerTransformPointOnMovingPlatform
-                    (param_1,uVar2,pvVar9,&local_78,(tmat33_t<vec3_t> *)0x0);
-          fVar5 = (param_2->v[1] - local_78.v[1]) * (param_2->v[1] - local_78.v[1]) +
-                  (param_2->v[0] - local_78.v[0]) * (param_2->v[0] - local_78.v[0]) +
-                  (param_2->v[2] - local_78.v[2]) * (param_2->v[2] - local_78.v[2]);
+                    (localClientNum,uVar2,pvVar9,&local_78,(tmat33_t<vec3_t> *)0x0);
+          fVar5 = (origin->v[1] - local_78.v[1]) * (origin->v[1] - local_78.v[1]) +
+                  (origin->v[0] - local_78.v[0]) * (origin->v[0] - local_78.v[0]) +
+                  (origin->v[2] - local_78.v[2]) * (origin->v[2] - local_78.v[2]);
           pMVar6 = cm.mapEnts;
           if (fVar5 < fVar12) {
             uVar10 = uVar2;
@@ -5787,7 +5813,7 @@ CG_GetNearestTwoPropagationTriggers
         puVar8 = puVar8 + 1;
       } while (uVar7 != 0);
       do {
-        uVar2 = *param_3;
+        uVar2 = *triggerList;
         if (((uVar2 != uVar10) && (uVar3 = (pMVar6->clientTrigger).trigger.count, uVar2 < uVar3)) &&
            ((uVar2 != uVar1 &&
             ((((&g_audioTriggerDisabled)[uVar2] == '\0' &&
@@ -5800,21 +5826,21 @@ CG_GetNearestTwoPropagationTriggers
             pvVar9 = &pCVar4[uVar2].position;
           }
           CG_TriggerTransformPointOnMovingPlatform
-                    (param_1,uVar2,pvVar9,&local_78,(tmat33_t<vec3_t> *)0x0);
-          fVar12 = (param_2->v[1] - local_78.v[1]) * (param_2->v[1] - local_78.v[1]) +
-                   (param_2->v[0] - local_78.v[0]) * (param_2->v[0] - local_78.v[0]) +
-                   (param_2->v[2] - local_78.v[2]) * (param_2->v[2] - local_78.v[2]);
+                    (localClientNum,uVar2,pvVar9,&local_78,(tmat33_t<vec3_t> *)0x0);
+          fVar12 = (origin->v[1] - local_78.v[1]) * (origin->v[1] - local_78.v[1]) +
+                   (origin->v[0] - local_78.v[0]) * (origin->v[0] - local_78.v[0]) +
+                   (origin->v[2] - local_78.v[2]) * (origin->v[2] - local_78.v[2]);
           pMVar6 = cm.mapEnts;
           if (fVar12 < fVar13) {
             fVar13 = fVar12;
             local_98 = uVar2;
           }
         }
-        param_3 = param_3 + 1;
+        triggerList = triggerList + 1;
         uVar11 = uVar11 - 1;
       } while (uVar11 != 0);
-      *param_5 = uVar10;
-      *param_6 = local_98;
+      *outTrigger1 = uVar10;
+      *outTrigger2 = local_98;
     }
     return;
   }
@@ -5832,14 +5858,14 @@ CG_GetNearestTwoPropagationTriggers
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_AreAudioZonesOverriden(LocalClientNum_t param_1)
+bool __cdecl CG_AreAudioZonesOverriden(LocalClientNum_t localClientNum)
 
 {
   CTAudOverride *pCVar1;
   longlong lVar2;
   int iVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xca1,
                        ASSERT_TYPE_ASSERT,
@@ -5850,10 +5876,10 @@ bool __cdecl CG_AreAudioZonesOverriden(LocalClientNum_t param_1)
   }
   iVar3 = 6;
   lVar2 = 6;
-  pCVar1 = s_audioZoneStates[(int)param_1].ctOverrideStack + 6;
+  pCVar1 = s_audioZoneStates[(int)localClientNum].ctOverrideStack + 6;
   do {
     if (pCVar1->active != false) {
-      return s_audioZoneStates[(int)param_1].ctOverrideStack + iVar3 != (CTAudOverride *)0x0;
+      return s_audioZoneStates[(int)localClientNum].ctOverrideStack + iVar3 != (CTAudOverride *)0x0;
     }
     iVar3 = iVar3 + -1;
     pCVar1 = pCVar1 + -1;
@@ -5865,7 +5891,8 @@ bool __cdecl CG_AreAudioZonesOverriden(LocalClientNum_t param_1)
 
 // 141D5F7A0  CG_IsPointInsideHull  (cgame/cg_trigger_audio.cpp:3258)
 
-bool __cdecl CG_IsPointInsideHull(ClientTriggerHull *param_1,TriggerSlab *param_2,vec3_t *param_3)
+bool __cdecl
+CG_IsPointInsideHull(ClientTriggerHull *thull,TriggerSlab *slabs,vec3_t *triggerSpacePoint)
 
 {
   ushort uVar1;
@@ -5875,29 +5902,31 @@ bool __cdecl CG_IsPointInsideHull(ClientTriggerHull *param_1,TriggerSlab *param_
   bool bVar5;
   int iVar6;
   
-  uVar1 = param_1->slabCount;
+  uVar1 = thull->slabCount;
   iVar6 = 0;
   bVar5 = true;
   if (3 < uVar1) {
-    uVar4 = param_1->firstSlab + 1;
+    uVar4 = thull->firstSlab + 1;
     uVar2 = (uVar1 - 4 >> 2) + 1;
     uVar3 = (ulonglong)uVar2;
     iVar6 = uVar2 * 4;
     do {
       uVar2 = uVar4 - 1;
       if ((bVar5 == false) ||
-         (param_2[uVar2].halfSize + 1.0 <=
-          ABS((param_2[uVar2].dir.v[1] * param_3->v[1] + param_2[uVar2].dir.v[0] * param_3->v[0] +
-              param_2[uVar2].dir.v[2] * param_3->v[2]) - param_2[uVar2].midPoint))) {
+         (slabs[uVar2].halfSize + 1.0 <=
+          ABS((slabs[uVar2].dir.v[1] * triggerSpacePoint->v[1] +
+               slabs[uVar2].dir.v[0] * triggerSpacePoint->v[0] +
+              slabs[uVar2].dir.v[2] * triggerSpacePoint->v[2]) - slabs[uVar2].midPoint))) {
         bVar5 = false;
       }
       else {
         bVar5 = true;
       }
       if ((!bVar5) ||
-         (param_2[uVar4].halfSize + 1.0 <=
-          ABS((param_2[uVar4].dir.v[1] * param_3->v[1] + param_2[uVar4].dir.v[0] * param_3->v[0] +
-              param_2[uVar4].dir.v[2] * param_3->v[2]) - param_2[uVar4].midPoint))) {
+         (slabs[uVar4].halfSize + 1.0 <=
+          ABS((slabs[uVar4].dir.v[1] * triggerSpacePoint->v[1] +
+               slabs[uVar4].dir.v[0] * triggerSpacePoint->v[0] +
+              slabs[uVar4].dir.v[2] * triggerSpacePoint->v[2]) - slabs[uVar4].midPoint))) {
         bVar5 = false;
       }
       else {
@@ -5905,9 +5934,10 @@ bool __cdecl CG_IsPointInsideHull(ClientTriggerHull *param_1,TriggerSlab *param_
       }
       uVar2 = uVar4 + 1;
       if ((!bVar5) ||
-         (param_2[uVar2].halfSize + 1.0 <=
-          ABS((param_2[uVar2].dir.v[1] * param_3->v[1] + param_2[uVar2].dir.v[0] * param_3->v[0] +
-              param_2[uVar2].dir.v[2] * param_3->v[2]) - param_2[uVar2].midPoint))) {
+         (slabs[uVar2].halfSize + 1.0 <=
+          ABS((slabs[uVar2].dir.v[1] * triggerSpacePoint->v[1] +
+               slabs[uVar2].dir.v[0] * triggerSpacePoint->v[0] +
+              slabs[uVar2].dir.v[2] * triggerSpacePoint->v[2]) - slabs[uVar2].midPoint))) {
         bVar5 = false;
       }
       else {
@@ -5915,9 +5945,10 @@ bool __cdecl CG_IsPointInsideHull(ClientTriggerHull *param_1,TriggerSlab *param_
       }
       uVar2 = uVar4 + 2;
       if ((!bVar5) ||
-         (param_2[uVar2].halfSize + 1.0 <=
-          ABS((param_2[uVar2].dir.v[1] * param_3->v[1] + param_2[uVar2].dir.v[0] * param_3->v[0] +
-              param_2[uVar2].dir.v[2] * param_3->v[2]) - param_2[uVar2].midPoint))) {
+         (slabs[uVar2].halfSize + 1.0 <=
+          ABS((slabs[uVar2].dir.v[1] * triggerSpacePoint->v[1] +
+               slabs[uVar2].dir.v[0] * triggerSpacePoint->v[0] +
+              slabs[uVar2].dir.v[2] * triggerSpacePoint->v[2]) - slabs[uVar2].midPoint))) {
         bVar5 = false;
       }
       else {
@@ -5929,11 +5960,12 @@ bool __cdecl CG_IsPointInsideHull(ClientTriggerHull *param_1,TriggerSlab *param_
   }
   if (iVar6 < (int)(uint)uVar1) {
     do {
-      uVar2 = param_1->firstSlab + iVar6;
+      uVar2 = thull->firstSlab + iVar6;
       if ((bVar5 == false) ||
-         (param_2[uVar2].halfSize + 1.0 <=
-          ABS((param_2[uVar2].dir.v[1] * param_3->v[1] + param_2[uVar2].dir.v[0] * param_3->v[0] +
-              param_2[uVar2].dir.v[2] * param_3->v[2]) - param_2[uVar2].midPoint))) {
+         (slabs[uVar2].halfSize + 1.0 <=
+          ABS((slabs[uVar2].dir.v[1] * triggerSpacePoint->v[1] +
+               slabs[uVar2].dir.v[0] * triggerSpacePoint->v[0] +
+              slabs[uVar2].dir.v[2] * triggerSpacePoint->v[2]) - slabs[uVar2].midPoint))) {
         bVar5 = false;
       }
       else {
@@ -5973,7 +6005,7 @@ bool __cdecl CG_IsPointInsideHull(ClientTriggerHull *param_1,TriggerSlab *param_
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_DrawFullOcclusionDebug(LocalClientNum_t param_1)
+void __cdecl CG_DrawFullOcclusionDebug(LocalClientNum_t localClientNum)
 
 {
   vec3_t *pvVar1;
@@ -5986,13 +6018,13 @@ void __cdecl CG_DrawFullOcclusionDebug(LocalClientNum_t param_1)
   dvar_t *pdVar8;
   int iVar9;
   MapEnts *pMVar10;
+  list_node<FullOcclusionLine> *p_node;
   list_node<FullOcclusionLine> *plVar11;
-  list_node<FullOcclusionLine> *plVar12;
-  longlong lVar13;
-  uint uVar14;
-  vec3_t *pvVar15;
-  ulonglong uVar16;
-  uint uVar17;
+  longlong lVar12;
+  uint triggerIndex;
+  vec3_t *pvVar13;
+  ulonglong uVar14;
+  uint uVar15;
   undefined1 auStackY_f8 [32];
   vec3_t local_b0;
   vec3_t local_a0;
@@ -6003,17 +6035,17 @@ void __cdecl CG_DrawFullOcclusionDebug(LocalClientNum_t param_1)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
   iVar9 = Sys_Milliseconds();
-  uVar16 = 0;
-  plVar11 = (list_node<FullOcclusionLine> *)s_fullOcclusionLines._6352_8_;
+  uVar14 = 0;
+  p_node = (list_node<FullOcclusionLine> *)s_fullOcclusionLines._6352_8_;
   if (s_fullOcclusionLines._6352_8_ != 0x15123b218) {
     do {
       pdVar8 = DCONST_DVARINT_snd_fullOcclusionDebug;
-      if (plVar11 == (list_node<FullOcclusionLine> *)0x0) {
+      if (p_node == (list_node<FullOcclusionLine> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((plVar11->m_data).time < iVar9) {
+      if ((p_node->m_data).time < iVar9) {
         if (DCONST_DVARINT_snd_fullOcclusionDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -6022,88 +6054,89 @@ void __cdecl CG_DrawFullOcclusionDebug(LocalClientNum_t param_1)
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_fullOcclusionDebug);
         if (1 < (pdVar8->current).integer) goto LAB_141d58cd2;
-        if (plVar11 == (list_node<FullOcclusionLine> *)0x0) {
+        if (p_node == (list_node<FullOcclusionLine> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                              ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
         }
-        plVar12 = (list_node<FullOcclusionLine> *)plVar11->_padding_;
+        plVar11 = (list_node<FullOcclusionLine> *)p_node->_padding_;
         ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::remove
                   ((list_head_base<ntl::internal::list_node<FullOcclusionLine>_> *)
-                   &s_fullOcclusionLines.field_0x18c8,plVar11);
-        plVar11->_padding_ = s_fullOcclusionLines._6336_8_;
-        s_fullOcclusionLines._6336_8_ = plVar11;
+                   &s_fullOcclusionLines.field_0x18c8,p_node);
+        p_node->_padding_ = s_fullOcclusionLines._6336_8_;
+        s_fullOcclusionLines._6336_8_ = p_node;
       }
       else {
 LAB_141d58cd2:
-        if (plVar11 == (list_node<FullOcclusionLine> *)0x0) {
+        if (p_node == (list_node<FullOcclusionLine> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        plVar12 = (list_node<FullOcclusionLine> *)plVar11->_padding_;
-        pvVar1 = &(plVar11->m_data).end;
-        if ((plVar11->m_data).occluded == false) {
-          CL_AddDebugLine(&(plVar11->m_data).start,pvVar1,&colorGreen,0,1,0);
+        plVar11 = (list_node<FullOcclusionLine> *)p_node->_padding_;
+        pvVar1 = &(p_node->m_data).end;
+        if ((p_node->m_data).occluded == false) {
+          CL_AddDebugLine(&(p_node->m_data).start,pvVar1,&colorGreen,0,1,0);
         }
         else {
-          CL_AddDebugLine(&(plVar11->m_data).start,pvVar1,&colorRed,0,1,0);
-          CL_AddDebugStar(&(plVar11->m_data).intersect,&colorYellow,0,1,0);
+          CL_AddDebugLine(&(p_node->m_data).start,pvVar1,&colorRed,0,1,0);
+          CL_AddDebugStar(&(p_node->m_data).intersect,&colorYellow,0,1,0);
         }
       }
-      plVar11 = plVar12;
-    } while (plVar12 != (list_node<FullOcclusionLine> *)&s_fullOcclusionLines.field_0x18c8);
+      p_node = plVar11;
+    } while (plVar11 != (list_node<FullOcclusionLine> *)&s_fullOcclusionLines.field_0x18c8);
   }
   if (((cm.mapEnts)->clientTrigger).trigger.count != 0) {
-    uVar17 = 0x80000000;
+    uVar15 = 0x80000000;
     pMVar10 = cm.mapEnts;
     do {
-      uVar14 = (uint)uVar16;
-      pvVar1 = (pMVar10->clientTrigger).origins + uVar16;
-      if (((pMVar10->clientTrigger).triggerType[uVar16] & 0x20) != 0) {
+      triggerIndex = (uint)uVar14;
+      pvVar1 = (pMVar10->clientTrigger).origins + uVar14;
+      if (((pMVar10->clientTrigger).triggerType[uVar14] & 0x20) != 0) {
         pCVar5 = (pMVar10->clientTrigger).trigger.models;
-        uVar3 = pCVar5[uVar16].firstHull;
-        uVar2 = pCVar5[uVar16].hullCount;
+        uVar3 = pCVar5[uVar14].firstHull;
+        uVar2 = pCVar5[uVar14].hullCount;
         uVar4 = (pMVar10->clientTrigger).trigger.count;
-        if ((uVar4 != 0) && (uVar14 < uVar4)) {
+        if ((uVar4 != 0) && (triggerIndex < uVar4)) {
           pCVar6 = (pMVar10->clientTrigger).audioRvbPanInfo;
-          pvVar15 = &pCVar6[uVar16].position;
-          if (pCVar6[uVar16].hasCustomPosition == false) {
-            pvVar15 = pvVar1;
+          pvVar13 = &pCVar6[uVar14].position;
+          if (pCVar6[uVar14].hasCustomPosition == false) {
+            pvVar13 = pvVar1;
           }
           CG_TriggerTransformPointOnMovingPlatform
-                    (param_1,uVar14,pvVar15,&local_90,(tmat33_t<vec3_t> *)0x0);
+                    (localClientNum,triggerIndex,pvVar13,&local_90,(tmat33_t<vec3_t> *)0x0);
           pMVar10 = cm.mapEnts;
         }
-        uVar16 = (ulonglong)uVar2;
-        if (uVar16 != 0) {
-          lVar13 = (longlong)(int)uVar3 << 5;
+        uVar14 = (ulonglong)uVar2;
+        if (uVar14 != 0) {
+          lVar12 = (longlong)(int)uVar3 << 5;
           do {
             pCVar7 = (pMVar10->clientTrigger).trigger.hulls;
             AxisClear(&local_70);
-            pvVar15 = (vec3_t *)((longlong)&(pCVar7->triggerSpaceBounds).halfSize + lVar13);
-            local_a0.v[0] = (float)((uint)pvVar15->v[0] ^ uVar17);
-            local_a0.v[1] = (float)((uint)pvVar15->v[1] ^ uVar17);
-            local_a0.v[2] = (float)((uint)pvVar15->v[2] ^ uVar17);
+            pvVar13 = (vec3_t *)((longlong)&(pCVar7->triggerSpaceBounds).halfSize + lVar12);
+            local_a0.v[0] = (float)((uint)pvVar13->v[0] ^ uVar15);
+            local_a0.v[1] = (float)((uint)pvVar13->v[1] ^ uVar15);
+            local_a0.v[2] = (float)((uint)pvVar13->v[2] ^ uVar15);
             local_b0.v[0] =
                  pvVar1->v[0] +
-                 *(float *)((longlong)&(pCVar7->triggerSpaceBounds).midPoint + lVar13);
+                 *(float *)((longlong)&(pCVar7->triggerSpaceBounds).midPoint + lVar12);
             local_b0.v[1] =
-                 *(float *)((longlong)&(pCVar7->triggerSpaceBounds).midPoint + lVar13 + 4) +
+                 *(float *)((longlong)&(pCVar7->triggerSpaceBounds).midPoint + lVar12 + 4) +
                  pvVar1->v[1];
             local_b0.v[2] =
-                 *(float *)((longlong)&(pCVar7->triggerSpaceBounds).midPoint + lVar13 + 8) +
+                 *(float *)((longlong)&(pCVar7->triggerSpaceBounds).midPoint + lVar12 + 8) +
                  pvVar1->v[2];
-            CG_TriggerTransformPointOnMovingPlatform(param_1,uVar14,&local_b0,&local_80,&local_70);
-            CL_AddDebugBox(&local_70,&local_80,&local_a0,pvVar15,&colorYellowHeat,0,1,0);
-            lVar13 = lVar13 + 0x20;
-            uVar16 = uVar16 - 1;
+            CG_TriggerTransformPointOnMovingPlatform
+                      (localClientNum,triggerIndex,&local_b0,&local_80,&local_70);
+            CL_AddDebugBox(&local_70,&local_80,&local_a0,pvVar13,&colorYellowHeat,0,1,0);
+            lVar12 = lVar12 + 0x20;
+            uVar14 = uVar14 - 1;
             pMVar10 = cm.mapEnts;
-          } while (uVar16 != 0);
+          } while (uVar14 != 0);
         }
       }
-      uVar16 = (ulonglong)(uVar14 + 1);
-    } while (uVar14 + 1 < (pMVar10->clientTrigger).trigger.count);
+      uVar14 = (ulonglong)(triggerIndex + 1);
+    } while (triggerIndex + 1 < (pMVar10->clientTrigger).trigger.count);
   }
   return;
 }
@@ -6116,7 +6149,7 @@ LAB_141d58cd2:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CG_ShouldAddOcclusionDebugLines(SndAlias *param_1)
+bool __cdecl CG_ShouldAddOcclusionDebugLines(SndAlias *alias)
 
 {
   bool bVar1;
@@ -6146,12 +6179,12 @@ bool __cdecl CG_ShouldAddOcclusionDebugLines(SndAlias *param_1)
     pcVar4 = (pdVar2->current).string;
     memset(local_98,0,0x80);
     bVar1 = false;
-    if ((pcVar4 != (char *)0x0) && (param_1 != (SndAlias *)0x0)) {
+    if ((pcVar4 != (char *)0x0) && (alias != (SndAlias *)0x0)) {
       Core_strcpy(local_98,0x80,pcVar4);
       pcVar4 = strtok(local_98,"%");
       while (pcVar4 != (char *)0x0) {
-        if ((*pcVar4 != '\0') && (pcVar4 = strstr(param_1->aliasName,pcVar4), pcVar4 != (char *)0x0)
-           ) {
+        if ((*pcVar4 != '\0') && (pcVar4 = strstr(alias->aliasName,pcVar4), pcVar4 != (char *)0x0))
+        {
           bVar1 = true;
           break;
         }
@@ -6177,7 +6210,7 @@ bool __cdecl CG_ShouldAddOcclusionDebugLines(SndAlias *param_1)
 
 void __cdecl
 CG_AddFullOcclusionDebugLine
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,bool param_4,SndAlias *param_5)
+          (vec3_t *start,vec3_t *end,vec3_t *intersect,bool occluded,SndAlias *alias)
 
 {
   undefined8 *puVar1;
@@ -6188,18 +6221,18 @@ CG_AddFullOcclusionDebugLine
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
+  undefined8 p_newNode;
+  dvar_t *pdVar9;
   dvar_t *pdVar10;
-  dvar_t *pdVar11;
-  int iVar12;
-  char *pcVar13;
-  float fVar14;
+  int iVar11;
+  char *pcVar12;
+  float fVar13;
   undefined1 auStackY_138 [32];
   undefined4 uStack_d4;
   char local_c8 [128];
   ulonglong local_48;
   
-  pdVar11 = DCONST_DVARINT_snd_fullOcclusionDebug;
+  pdVar10 = DCONST_DVARINT_snd_fullOcclusionDebug;
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
   if (DCONST_DVARINT_snd_fullOcclusionDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6207,38 +6240,38 @@ CG_AddFullOcclusionDebugLine
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_fullOcclusionDebug);
-  pdVar10 = DCONST_DVARSTR_snd_occlusionDebugAlias;
-  if ((pdVar11->current).integer == 1) {
+  pdVar9 = DCONST_DVARSTR_snd_occlusionDebugAlias;
+  if ((pdVar10->current).integer == 1) {
     if (DCONST_DVARSTR_snd_occlusionDebugAlias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARSTR_snd_occlusionDebugAlias);
-    pcVar13 = (pdVar10->current).string;
+    pcVar12 = (pdVar9->current).string;
     memset(local_c8,0,0x80);
     bVar5 = false;
-    if ((pcVar13 != (char *)0x0) && (param_5 != (SndAlias *)0x0)) {
-      Core_strcpy(local_c8,0x80,pcVar13);
-      pcVar13 = strtok(local_c8,"%");
-      while (pcVar13 != (char *)0x0) {
-        if ((*pcVar13 != '\0') &&
-           (pcVar13 = strstr(param_5->aliasName,pcVar13), pcVar13 != (char *)0x0)) {
+    if ((pcVar12 != (char *)0x0) && (alias != (SndAlias *)0x0)) {
+      Core_strcpy(local_c8,0x80,pcVar12);
+      pcVar12 = strtok(local_c8,"%");
+      while (pcVar12 != (char *)0x0) {
+        if ((*pcVar12 != '\0') &&
+           (pcVar12 = strstr(alias->aliasName,pcVar12), pcVar12 != (char *)0x0)) {
           bVar5 = true;
           break;
         }
-        pcVar13 = strtok((char *)0x0,"%");
+        pcVar12 = strtok((char *)0x0,"%");
       }
     }
-    pdVar11 = DCONST_DVARFLT_snd_occlusionDebugTime;
+    pdVar10 = DCONST_DVARFLT_snd_occlusionDebugTime;
     if ((local_c8[0] == '\0') || (bVar5)) {
-      uVar6 = *(undefined8 *)param_1;
-      uStack_d4 = CONCAT31(uStack_d4._1_3_,param_4);
-      fVar2 = param_1->v[2];
-      fVar3 = param_2->v[0];
-      uVar7 = *(undefined8 *)(param_2->v + 1);
-      fVar4 = param_3->v[2];
-      uVar8 = *(undefined8 *)param_3;
+      uVar6 = *(undefined8 *)start;
+      uStack_d4 = CONCAT31(uStack_d4._1_3_,occluded);
+      fVar2 = start->v[2];
+      fVar3 = end->v[0];
+      uVar7 = *(undefined8 *)(end->v + 1);
+      fVar4 = intersect->v[2];
+      uVar8 = *(undefined8 *)intersect;
       if (DCONST_DVARFLT_snd_occlusionDebugTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6246,9 +6279,9 @@ CG_AddFullOcclusionDebugLine
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_occlusionDebugTime);
-      fVar14 = (pdVar11->current).value;
-      iVar12 = Sys_Milliseconds();
-      uVar9 = s_fullOcclusionLines._6336_8_;
+      fVar13 = (pdVar10->current).value;
+      iVar11 = Sys_Milliseconds();
+      p_newNode = s_fullOcclusionLines._6336_8_;
       if (s_fullOcclusionLines._6336_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -6264,18 +6297,18 @@ CG_AddFullOcclusionDebugLine
       puVar1 = (undefined8 *)(s_fullOcclusionLines._6336_8_ + 0x10);
       s_fullOcclusionLines._6336_8_ = *(undefined8 *)s_fullOcclusionLines._6336_8_;
       *puVar1 = uVar6;
-      *(ulonglong *)(uVar9 + 0x18) = CONCAT44(fVar3,fVar2);
-      *(undefined8 *)(uVar9 + 0x20) = uVar7;
-      *(undefined8 *)(uVar9 + 0x28) = uVar8;
-      *(ulonglong *)(uVar9 + 0x30) = CONCAT44(uStack_d4,fVar4);
-      *(undefined8 *)uVar9 = 0;
-      *(undefined8 *)(uVar9 + 8) = 0;
-      *(int *)(uVar9 + 0x38) = iVar12 - (int)(fVar14 * -1000.0);
+      *(ulonglong *)(p_newNode + 0x18) = CONCAT44(fVar3,fVar2);
+      *(undefined8 *)(p_newNode + 0x20) = uVar7;
+      *(undefined8 *)(p_newNode + 0x28) = uVar8;
+      *(ulonglong *)(p_newNode + 0x30) = CONCAT44(uStack_d4,fVar4);
+      *(undefined8 *)p_newNode = 0;
+      *(undefined8 *)(p_newNode + 8) = 0;
+      *(int *)(p_newNode + 0x38) = iVar11 - (int)(fVar13 * -1000.0);
       ntl::internal::list_head_base<ntl::internal::list_node<FullOcclusionLine>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<FullOcclusionLine>_> *)
                  &s_fullOcclusionLines.field_0x18c8,
                  (list_node<FullOcclusionLine> *)&s_fullOcclusionLines.field_0x18c8,
-                 (list_node<FullOcclusionLine> *)uVar9);
+                 (list_node<FullOcclusionLine> *)p_newNode);
     }
   }
   return;
@@ -6290,7 +6323,8 @@ CG_AddFullOcclusionDebugLine
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CG_IsFullyAudioOccluded(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,SndAlias *param_4)
+CG_IsFullyAudioOccluded
+          (LocalClientNum_t localClientNum,vec3_t *listener,vec3_t *emitter,SndAlias *alias)
 
 {
   dvar_t *pdVar1;
@@ -6302,7 +6336,8 @@ CG_IsFullyAudioOccluded(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
   bVar2 = CG_DoesLineSegmentIntersectTrigger
-                    (param_1,CLIENT_TRIGGER_AUDIO_OCCLUDER,param_2,param_3,local_48,&local_40);
+                    (localClientNum,CLIENT_TRIGGER_AUDIO_OCCLUDER,listener,emitter,local_48,
+                     &local_40);
   pdVar1 = DCONST_DVARINT_snd_fullOcclusionDebug;
   if (bVar2) {
     if (DCONST_DVARINT_snd_fullOcclusionDebug == (dvar_t *)0x0) {
@@ -6312,7 +6347,7 @@ CG_IsFullyAudioOccluded(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_fullOcclusionDebug);
     if (0 < (pdVar1->current).integer) {
-      CG_AddFullOcclusionDebugLine(param_2,param_3,&local_40,true,param_4);
+      CG_AddFullOcclusionDebugLine(listener,emitter,&local_40,true,alias);
     }
     bVar2 = true;
   }
@@ -6324,7 +6359,7 @@ CG_IsFullyAudioOccluded(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_snd_fullOcclusionDebug);
     if (0 < (pdVar1->current).integer) {
-      CG_AddFullOcclusionDebugLine(param_2,param_3,param_2,false,param_4);
+      CG_AddFullOcclusionDebugLine(listener,emitter,listener,false,alias);
     }
     bVar2 = false;
   }
@@ -6364,32 +6399,32 @@ CG_IsFullyAudioOccluded(LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3
 
 bool __cdecl
 CG_DoesLineSegmentIntersectTrigger
-          (LocalClientNum_t param_1,clientTriggerType_t param_2,vec3_t *param_3,vec3_t *param_4,
-          uint *param_5,vec3_t *param_6)
+          (LocalClientNum_t localClientNum,clientTriggerType_t typeMask,vec3_t *start,vec3_t *end,
+          uint *outTriggerIndex,vec3_t *outIntersectPos)
 
 {
   vec3_t *pvVar1;
   ClientTriggerModel *pCVar2;
-  TriggerSlab *pTVar3;
-  float fVar4;
-  MapEnts *pMVar5;
-  bool bVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  TriggerSlab *slabs;
+  float fVar3;
+  MapEnts *pMVar4;
+  bool bVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  uint triggerIndex;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  ClientTriggerHull *pCVar12;
+  ClientTriggerHull *thull;
+  float fVar10;
+  float fVar11;
+  undefined4 uVar12;
   float fVar13;
-  float fVar14;
-  undefined4 uVar15;
-  float fVar16;
+  undefined4 uVar14;
+  float fVar15;
+  undefined4 uVar16;
   undefined4 uVar17;
-  float fVar18;
+  undefined4 uVar18;
   undefined4 uVar19;
-  undefined4 uVar20;
-  undefined4 uVar21;
-  undefined4 uVar22;
   undefined1 auStackY_12c8 [32];
   float local_127c;
   LocalClientNum_t local_1278;
@@ -6409,25 +6444,25 @@ CG_DoesLineSegmentIntersectTrigger
   ulonglong local_100;
   
   local_100 = __security_cookie ^ (ulonglong)auStackY_12c8;
-  local_1270 = param_5;
+  local_1270 = outTriggerIndex;
   local_11e0._192_8_ = 0;
   local_11e0._200_4_ = 0;
   local_11e0._208_8_ = 0;
   local_1108 = (byte *)0x0;
-  local_1268 = param_6;
-  local_1278 = param_1;
-  local_1274 = param_2;
-  local_1260 = param_3;
-  local_1258 = param_4;
+  local_1268 = outIntersectPos;
+  local_1278 = localClientNum;
+  local_1274 = typeMask;
+  local_1260 = start;
+  local_1258 = end;
   SpatialPartition_Tree_SegmentIterator::Init
             ((SpatialPartition_Tree_SegmentIterator *)local_11e0,
-             ((cm.mapEnts)->clientTrigger).spatialTree,param_3,param_4);
+             ((cm.mapEnts)->clientTrigger).spatialTree,start,end);
   do {
     do {
       do {
-        bVar6 = SpatialPartition_Tree_SegmentIterator::Advance
+        bVar5 = SpatialPartition_Tree_SegmentIterator::Advance
                           ((SpatialPartition_Tree_SegmentIterator *)local_11e0);
-        if (!bVar6) {
+        if (!bVar5) {
           return false;
         }
         if (local_11e0._208_8_ == 0) {
@@ -6452,7 +6487,7 @@ CG_DoesLineSegmentIntersectTrigger
                                ,0x15,ASSERT_TYPE_ASSERT,"(m_leafIndex < m_currentNode->childCount)",
                                "%s");
           }
-          uVar9 = *(uint *)(local_1108 + (local_11e0._192_8_ & 0xffffffff) * 4 + 4);
+          triggerIndex = *(uint *)(local_1108 + (local_11e0._192_8_ & 0xffffffff) * 4 + 4);
         }
         else {
           if (*(uint *)(local_11e0._208_8_ + 0x14) <= (uint)local_11e0._200_4_) {
@@ -6461,10 +6496,10 @@ CG_DoesLineSegmentIntersectTrigger
                                ,0x1a,ASSERT_TYPE_ASSERT,
                                "(m_alwaysIndex < m_spatialTree->alwaysListLength)","%s");
           }
-          uVar9 = *(uint *)(*(longlong *)(local_11e0._208_8_ + 8) +
-                           (ulonglong)(uint)local_11e0._200_4_ * 4);
+          triggerIndex = *(uint *)(*(longlong *)(local_11e0._208_8_ + 8) +
+                                  (ulonglong)(uint)local_11e0._200_4_ * 4);
         }
-        if (((cm.mapEnts)->clientTrigger).trigger.count <= uVar9) {
+        if (((cm.mapEnts)->clientTrigger).trigger.count <= triggerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",
                              0xd5c,ASSERT_TYPE_ASSERT,
@@ -6474,107 +6509,107 @@ CG_DoesLineSegmentIntersectTrigger
                             );
         }
         pvVar1 = ((cm.mapEnts)->clientTrigger).origins;
-        uVar8 = (ulonglong)uVar9;
-      } while (((param_2 & ((cm.mapEnts)->clientTrigger).triggerType[uVar8]) == 0) ||
-              ((&g_audioTriggerDisabled)[uVar8] != '\0'));
-      CG_TriggerCalcMovingPlatformPos(param_1,param_3,uVar9,&local_1240);
-      CG_TriggerCalcMovingPlatformPos(param_1,param_4,uVar9,&local_1220);
-      pMVar5 = cm.mapEnts;
+        uVar7 = (ulonglong)triggerIndex;
+      } while (((typeMask & ((cm.mapEnts)->clientTrigger).triggerType[uVar7]) == 0) ||
+              ((&g_audioTriggerDisabled)[uVar7] != '\0'));
+      CG_TriggerCalcMovingPlatformPos(localClientNum,start,triggerIndex,&local_1240);
+      CG_TriggerCalcMovingPlatformPos(localClientNum,end,triggerIndex,&local_1220);
+      pMVar4 = cm.mapEnts;
       local_1250.v[0] = local_1220.v[0] - local_1240.v[0];
       local_1250.v[1] = local_1220.v[1] - local_1240.v[1];
-      uVar10 = 0;
+      uVar8 = 0;
       local_1250.v[2] = local_1220.v[2] - local_1240.v[2];
       pCVar2 = ((cm.mapEnts)->clientTrigger).trigger.models;
-      param_4 = local_1258;
-      param_2 = local_1274;
-      param_1 = local_1278;
-    } while (pCVar2[uVar8].hullCount == 0);
+      end = local_1258;
+      typeMask = local_1274;
+      localClientNum = local_1278;
+    } while (pCVar2[uVar7].hullCount == 0);
     do {
-      uVar11 = 0;
-      pCVar12 = (pMVar5->clientTrigger).trigger.hulls + (pCVar2[uVar8].firstHull + uVar10);
-      fVar14 = pvVar1[uVar8].v[0] + (pCVar12->triggerSpaceBounds).midPoint.v[0];
-      fVar18 = (pCVar12->triggerSpaceBounds).midPoint.v[1] +
-               *(float *)((longlong)pvVar1 + uVar8 * 0xc + 4);
-      fVar16 = (pCVar12->triggerSpaceBounds).midPoint.v[2] +
-               *(float *)((longlong)pvVar1 + uVar8 * 0xc + 8);
-      local_1200[0]._0_4_ = fVar14 - (pCVar12->triggerSpaceBounds).halfSize.v[0];
-      local_1200[0]._4_4_ = fVar18 - (pCVar12->triggerSpaceBounds).halfSize.v[1];
-      local_1200[0]._8_4_ = fVar16 - (pCVar12->triggerSpaceBounds).halfSize.v[2];
-      local_1210.v[0] = fVar14 + (pCVar12->triggerSpaceBounds).halfSize.v[0];
-      local_1210.v[1] = fVar18 + (pCVar12->triggerSpaceBounds).halfSize.v[1];
-      local_1210.v[2] = fVar16 + (pCVar12->triggerSpaceBounds).halfSize.v[2];
-      bVar6 = IntersectRayAABB(local_1260,&local_1250,local_1200,&local_1210,&local_127c);
-      if ((bVar6) && (local_127c <= 1.0)) {
-        if (pCVar12->slabCount == 0) {
-          *local_1270 = uVar9;
+      uVar9 = 0;
+      thull = (pMVar4->clientTrigger).trigger.hulls + (pCVar2[uVar7].firstHull + uVar8);
+      fVar11 = pvVar1[uVar7].v[0] + (thull->triggerSpaceBounds).midPoint.v[0];
+      fVar15 = (thull->triggerSpaceBounds).midPoint.v[1] +
+               *(float *)((longlong)pvVar1 + uVar7 * 0xc + 4);
+      fVar13 = (thull->triggerSpaceBounds).midPoint.v[2] +
+               *(float *)((longlong)pvVar1 + uVar7 * 0xc + 8);
+      local_1200[0]._0_4_ = fVar11 - (thull->triggerSpaceBounds).halfSize.v[0];
+      local_1200[0]._4_4_ = fVar15 - (thull->triggerSpaceBounds).halfSize.v[1];
+      local_1200[0]._8_4_ = fVar13 - (thull->triggerSpaceBounds).halfSize.v[2];
+      local_1210.v[0] = fVar11 + (thull->triggerSpaceBounds).halfSize.v[0];
+      local_1210.v[1] = fVar15 + (thull->triggerSpaceBounds).halfSize.v[1];
+      local_1210.v[2] = fVar13 + (thull->triggerSpaceBounds).halfSize.v[2];
+      bVar5 = IntersectRayAABB(local_1260,&local_1250,local_1200,&local_1210,&local_127c);
+      if ((bVar5) && (local_127c <= 1.0)) {
+        if (thull->slabCount == 0) {
+          *local_1270 = triggerIndex;
           local_1268->v[0] = local_127c * local_1250.v[0];
           local_1268->v[1] = local_127c * local_1250.v[1];
           local_1268->v[2] = local_127c * local_1250.v[2];
           return true;
         }
-        uVar20 = local_1240.v[2];
-        uVar21 = local_1240.v[1];
-        uVar22 = local_1240.v[0];
-        uVar15 = local_1250.v[2];
-        uVar17 = local_1250.v[1];
-        uVar19 = local_1250.v[0];
-        if (pCVar12->slabCount != 0) {
+        uVar17 = local_1240.v[2];
+        uVar18 = local_1240.v[1];
+        uVar19 = local_1240.v[0];
+        uVar12 = local_1250.v[2];
+        uVar14 = local_1250.v[1];
+        uVar16 = local_1250.v[0];
+        if (thull->slabCount != 0) {
           do {
-            pTVar3 = (pMVar5->clientTrigger).trigger.slabs;
-            uVar7 = pCVar12->firstSlab + uVar11;
-            fVar14 = pTVar3[uVar7].dir.v[1];
-            fVar18 = pTVar3[uVar7].dir.v[0];
-            fVar16 = pTVar3[uVar7].dir.v[2];
-            fVar13 = fVar18 * (float)uVar19 + fVar14 * (float)uVar17 + fVar16 * (float)uVar15;
-            if (0.001 <= ABS(fVar13)) {
-              fVar4 = pTVar3[uVar7].halfSize - pTVar3[uVar7].midPoint;
-              fVar13 = (((fVar14 * fVar4 + *(float *)((longlong)pvVar1 + uVar8 * 0xc + 4)) -
-                        (float)uVar21) * fVar14 +
-                        ((fVar18 * fVar4 + pvVar1[uVar8].v[0]) - (float)uVar22) * fVar18 +
-                       ((fVar16 * fVar4 + *(float *)((longlong)pvVar1 + uVar8 * 0xc + 8)) -
-                       (float)uVar20) * fVar16) / fVar13;
-              if ((0.0 <= fVar13) && (fVar13 <= 1.0)) {
-                fVar14 = (float)uVar19 * fVar13 + (float)uVar22;
-                fVar18 = (float)uVar17 * fVar13 + (float)uVar21;
-                local_1230.v[0] = fVar14 - pvVar1[uVar8].v[0];
-                fVar16 = (float)uVar15 * fVar13 + (float)uVar20;
-                local_1230.v[1] = fVar18 - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 4);
-                local_1230.v[2] = fVar16 - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 8);
-                bVar6 = CG_IsPointInsideHull(pCVar12,pTVar3,&local_1230);
-                uVar20 = local_1240.v[2];
-                uVar21 = local_1240.v[1];
-                uVar22 = local_1240.v[0];
-                uVar15 = local_1250.v[2];
-                uVar17 = local_1250.v[1];
-                uVar19 = local_1250.v[0];
-                if (bVar6) goto LAB_141d588ec;
+            slabs = (pMVar4->clientTrigger).trigger.slabs;
+            uVar6 = thull->firstSlab + uVar9;
+            fVar11 = slabs[uVar6].dir.v[1];
+            fVar15 = slabs[uVar6].dir.v[0];
+            fVar13 = slabs[uVar6].dir.v[2];
+            fVar10 = fVar15 * (float)uVar16 + fVar11 * (float)uVar14 + fVar13 * (float)uVar12;
+            if (0.001 <= ABS(fVar10)) {
+              fVar3 = slabs[uVar6].halfSize - slabs[uVar6].midPoint;
+              fVar10 = (((fVar11 * fVar3 + *(float *)((longlong)pvVar1 + uVar7 * 0xc + 4)) -
+                        (float)uVar18) * fVar11 +
+                        ((fVar15 * fVar3 + pvVar1[uVar7].v[0]) - (float)uVar19) * fVar15 +
+                       ((fVar13 * fVar3 + *(float *)((longlong)pvVar1 + uVar7 * 0xc + 8)) -
+                       (float)uVar17) * fVar13) / fVar10;
+              if ((0.0 <= fVar10) && (fVar10 <= 1.0)) {
+                fVar11 = (float)uVar16 * fVar10 + (float)uVar19;
+                fVar15 = (float)uVar14 * fVar10 + (float)uVar18;
+                local_1230.v[0] = fVar11 - pvVar1[uVar7].v[0];
+                fVar13 = (float)uVar12 * fVar10 + (float)uVar17;
+                local_1230.v[1] = fVar15 - *(float *)((longlong)pvVar1 + uVar7 * 0xc + 4);
+                local_1230.v[2] = fVar13 - *(float *)((longlong)pvVar1 + uVar7 * 0xc + 8);
+                bVar5 = CG_IsPointInsideHull(thull,slabs,&local_1230);
+                uVar17 = local_1240.v[2];
+                uVar18 = local_1240.v[1];
+                uVar19 = local_1240.v[0];
+                uVar12 = local_1250.v[2];
+                uVar14 = local_1250.v[1];
+                uVar16 = local_1250.v[0];
+                if (bVar5) goto LAB_141d588ec;
               }
             }
-            uVar11 = uVar11 + 1;
-          } while (uVar11 < pCVar12->slabCount);
+            uVar9 = uVar9 + 1;
+          } while (uVar9 < thull->slabCount);
         }
-        fVar14 = (float)uVar19 * local_127c + (float)uVar22;
-        fVar18 = (float)uVar17 * local_127c + (float)uVar21;
-        local_1230.v[0] = fVar14 - pvVar1[uVar8].v[0];
-        fVar16 = (float)uVar15 * local_127c + (float)uVar20;
-        local_1230.v[1] = fVar18 - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 4);
-        local_1230.v[2] = fVar16 - *(float *)((longlong)pvVar1 + uVar8 * 0xc + 8);
-        bVar6 = CG_IsPointInsideHull(pCVar12,(pMVar5->clientTrigger).trigger.slabs,&local_1230);
-        if (bVar6) {
+        fVar11 = (float)uVar16 * local_127c + (float)uVar19;
+        fVar15 = (float)uVar14 * local_127c + (float)uVar18;
+        local_1230.v[0] = fVar11 - pvVar1[uVar7].v[0];
+        fVar13 = (float)uVar12 * local_127c + (float)uVar17;
+        local_1230.v[1] = fVar15 - *(float *)((longlong)pvVar1 + uVar7 * 0xc + 4);
+        local_1230.v[2] = fVar13 - *(float *)((longlong)pvVar1 + uVar7 * 0xc + 8);
+        bVar5 = CG_IsPointInsideHull(thull,(pMVar4->clientTrigger).trigger.slabs,&local_1230);
+        if (bVar5) {
 LAB_141d588ec:
-          *local_1270 = uVar9;
-          local_1268->v[0] = fVar14;
-          local_1268->v[1] = fVar18;
-          local_1268->v[2] = fVar16;
+          *local_1270 = triggerIndex;
+          local_1268->v[0] = fVar11;
+          local_1268->v[1] = fVar15;
+          local_1268->v[2] = fVar13;
           return true;
         }
       }
-      uVar10 = uVar10 + 1;
-      param_3 = local_1260;
-      param_4 = local_1258;
-      param_2 = local_1274;
-      param_1 = local_1278;
-    } while (uVar10 < pCVar2[uVar8].hullCount);
+      uVar8 = uVar8 + 1;
+      start = local_1260;
+      end = local_1258;
+      typeMask = local_1274;
+      localClientNum = local_1278;
+    } while (uVar8 < pCVar2[uVar7].hullCount);
   } while( true );
 }
 
@@ -6614,8 +6649,8 @@ LAB_141d588ec:
 
 void __cdecl
 CG_ChooseWeapReflDistantZones
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,ZoneDef **param_4,
-          ZoneDef **param_5)
+          (LocalClientNum_t localClientNum,vec3_t *viewPosition,vec3_t *viewDirection,
+          ZoneDef **outZoneFront,ZoneDef **outZoneRear)
 
 {
   ushort uVar1;
@@ -6626,9 +6661,9 @@ CG_ChooseWeapReflDistantZones
   uint uVar6;
   longlong lVar7;
   longlong lVar8;
-  vec3_t *pvVar9;
+  vec3_t *origin;
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_118 [32];
   vec3_t local_d8;
   vec3_t local_c8;
@@ -6636,11 +6671,11 @@ CG_ChooseWeapReflDistantZones
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_118;
-  *param_4 = (ZoneDef *)0x0;
-  *param_5 = (ZoneDef *)0x0;
+  *outZoneFront = (ZoneDef *)0x0;
+  *outZoneRear = (ZoneDef *)0x0;
   if (cm.mapEnts != (MapEnts *)0x0) {
-    local_b8._0_8_ = param_2;
-    if (LOCAL_CLIENT_1 < param_1) {
+    local_b8._0_8_ = viewPosition;
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xdc5,
                          ASSERT_TYPE_ASSERT,
@@ -6649,17 +6684,17 @@ CG_ChooseWeapReflDistantZones
                          "localClientNum doesn\'t index ARRAY_COUNT( g_playerCurrentAudioTrigger )\n\t%i not in [0, %i)"
                         );
     }
-    if (g_playerCurrentAudioBlendTrigger[(int)param_1] == 0x4000) {
-      iVar4 = SND_LookupZoneIndex(g_playerCurrentAudioTrigger[(int)param_1]);
+    if (g_playerCurrentAudioBlendTrigger[(int)localClientNum] == 0x4000) {
+      iVar4 = SND_LookupZoneIndex(g_playerCurrentAudioTrigger[(int)localClientNum]);
       if (iVar4 != 0x7fffffff) {
         pZVar5 = s_soundTablePtr->zones;
-        *param_4 = pZVar5 + iVar4;
-        *param_5 = pZVar5 + iVar4;
+        *outZoneFront = pZVar5 + iVar4;
+        *outZoneRear = pZVar5 + iVar4;
       }
     }
     else {
       uVar6 = (uint)((cm.mapEnts)->clientTrigger).blendLookup
-                    [(uint)g_playerCurrentAudioBlendTrigger[(int)param_1]];
+                    [(uint)g_playerCurrentAudioBlendTrigger[(int)localClientNum]];
       if (((cm.mapEnts)->clientTriggerBlend).numClientTriggerBlendNodes <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xdcd
@@ -6669,32 +6704,33 @@ CG_ChooseWeapReflDistantZones
                            "blendIndex doesn\'t index cm.mapEnts->clientTriggerBlend.numClientTriggerBlendNodes\n\t%i not in [0, %i)"
                           );
       }
-      pvVar9 = &((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar6].pointA;
-      uVar1 = *(ushort *)(pvVar9 + 2);
-      uVar2 = *(ushort *)((longlong)pvVar9 + 0x1a);
+      origin = &((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar6].pointA;
+      uVar1 = *(ushort *)(origin + 2);
+      uVar2 = *(ushort *)((longlong)origin + 0x1a);
       CG_TriggerTransformPointOnMovingPlatform
-                (param_1,(uint)uVar1,pvVar9,&local_d8,(tmat33_t<vec3_t> *)0x0);
+                (localClientNum,(uint)uVar1,origin,&local_d8,(tmat33_t<vec3_t> *)0x0);
       CG_TriggerTransformPointOnMovingPlatform
-                (param_1,(uint)uVar2,&((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar6].pointB,
-                 &local_c8,(tmat33_t<vec3_t> *)0x0);
+                (localClientNum,(uint)uVar2,
+                 &((cm.mapEnts)->clientTriggerBlend).blendNodes[uVar6].pointB,&local_c8,
+                 (tmat33_t<vec3_t> *)0x0);
       local_d8.v[0] = local_d8.v[0] - *(float *)local_b8._0_8_;
       local_d8.v[1] = local_d8.v[1] - *(float *)(local_b8._0_8_ + 4);
       local_d8.v[2] = local_d8.v[2] - *(float *)(local_b8._0_8_ + 8);
       local_c8.v[0] = local_c8.v[0] - *(float *)local_b8._0_8_;
       local_c8.v[1] = local_c8.v[1] - *(float *)(local_b8._0_8_ + 4);
       local_c8.v[2] = local_c8.v[2] - *(float *)(local_b8._0_8_ + 8);
-      fVar11 = local_d8.v[0] * param_3->v[0] + local_d8.v[1] * param_3->v[1] +
-               local_d8.v[2] * param_3->v[2];
-      fVar10 = local_c8.v[0] * param_3->v[0] + local_c8.v[1] * param_3->v[1] +
-               local_c8.v[2] * param_3->v[2];
+      fVar10 = local_d8.v[0] * viewDirection->v[0] + local_d8.v[1] * viewDirection->v[1] +
+               local_d8.v[2] * viewDirection->v[2];
+      fVar9 = local_c8.v[0] * viewDirection->v[0] + local_c8.v[1] * viewDirection->v[1] +
+              local_c8.v[2] * viewDirection->v[2];
       iVar4 = SND_LookupZoneIndex((uint)uVar1);
       lVar7 = (longlong)iVar4;
       iVar4 = SND_LookupZoneIndex((uint)uVar2);
       pSVar3 = s_soundTablePtr;
       lVar8 = (longlong)iVar4;
-      if ((fVar11 < 0.0) || (fVar11 <= fVar10)) {
-        if (fVar10 < 0.0) {
-          SND_GetListenerOrigin(param_1,&local_b8);
+      if ((fVar10 < 0.0) || (fVar10 <= fVar9)) {
+        if (fVar9 < 0.0) {
+          SND_GetListenerOrigin(localClientNum,&local_b8);
           pSVar3 = s_soundTablePtr;
           if ((local_d8.v[1] - local_b8.v[1]) * (local_d8.v[1] - local_b8.v[1]) +
               (local_d8.v[0] - local_b8.v[0]) * (local_d8.v[0] - local_b8.v[0]) +
@@ -6704,19 +6740,19 @@ CG_ChooseWeapReflDistantZones
               (local_c8.v[2] - local_b8.v[2]) * (local_c8.v[2] - local_b8.v[2])) {
             lVar8 = lVar7;
           }
-          *param_4 = s_soundTablePtr->zones + lVar8;
+          *outZoneFront = s_soundTablePtr->zones + lVar8;
           pZVar5 = pSVar3->zones + lVar8;
         }
         else {
-          *param_4 = s_soundTablePtr->zones + lVar8;
+          *outZoneFront = s_soundTablePtr->zones + lVar8;
           pZVar5 = pSVar3->zones + lVar7;
         }
       }
       else {
-        *param_4 = s_soundTablePtr->zones + lVar7;
+        *outZoneFront = s_soundTablePtr->zones + lVar7;
         pZVar5 = pSVar3->zones + lVar8;
       }
-      *param_5 = pZVar5;
+      *outZoneRear = pZVar5;
     }
   }
   return;
@@ -6727,10 +6763,10 @@ CG_ChooseWeapReflDistantZones
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CG_GetPlayerAudioTriggerIndex(LocalClientNum_t param_1)
+uint __cdecl CG_GetPlayerAudioTriggerIndex(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xe18,
                        ASSERT_TYPE_ASSERT,
@@ -6739,7 +6775,7 @@ uint __cdecl CG_GetPlayerAudioTriggerIndex(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( g_playerCurrentAudioTrigger )\n\t%i not in [0, %i)"
                       );
   }
-  return g_playerCurrentAudioTrigger[(int)param_1];
+  return g_playerCurrentAudioTrigger[(int)localClientNum];
 }
 
 
@@ -6747,10 +6783,10 @@ uint __cdecl CG_GetPlayerAudioTriggerIndex(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CG_GetPlayerAudioBlendTriggerIndex(LocalClientNum_t param_1)
+uint __cdecl CG_GetPlayerAudioBlendTriggerIndex(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xe20,
                        ASSERT_TYPE_ASSERT,
@@ -6759,7 +6795,7 @@ uint __cdecl CG_GetPlayerAudioBlendTriggerIndex(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( g_playerCurrentAudioBlendTrigger )\n\t%i not in [0, %i)"
                       );
   }
-  return g_playerCurrentAudioBlendTrigger[(int)param_1];
+  return g_playerCurrentAudioBlendTrigger[(int)localClientNum];
 }
 
 
@@ -6767,10 +6803,10 @@ uint __cdecl CG_GetPlayerAudioBlendTriggerIndex(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CG_GetPlayerAudioPropagationTriggerIndex(LocalClientNum_t param_1)
+uint __cdecl CG_GetPlayerAudioPropagationTriggerIndex(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xe28,
                        ASSERT_TYPE_ASSERT,
@@ -6779,7 +6815,7 @@ uint __cdecl CG_GetPlayerAudioPropagationTriggerIndex(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( g_playerCurrentPropagationTrigger )\n\t%i not in [0, %i)"
                       );
   }
-  return g_playerCurrentPropagationTrigger[(int)param_1];
+  return g_playerCurrentPropagationTrigger[(int)localClientNum];
 }
 
 
@@ -6787,10 +6823,10 @@ uint __cdecl CG_GetPlayerAudioPropagationTriggerIndex(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl CG_GetPlayerSoundBankTriggerIndex(LocalClientNum_t param_1)
+uint __cdecl CG_GetPlayerSoundBankTriggerIndex(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_audio.cpp",0xe30,
                        ASSERT_TYPE_ASSERT,
@@ -6799,7 +6835,7 @@ uint __cdecl CG_GetPlayerSoundBankTriggerIndex(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index ARRAY_COUNT( g_playerCurrentSoundBankTrigger )\n\t%i not in [0, %i)"
                       );
   }
-  return g_playerCurrentSoundBankTrigger[(int)param_1];
+  return g_playerCurrentSoundBankTrigger[(int)localClientNum];
 }
 
 
@@ -6815,7 +6851,7 @@ uint __cdecl CG_GetPlayerSoundBankTriggerIndex(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl CG_OcclusionSettingsMatch(LocalClientNum_t param_1,vec3_t *param_2)
+bool __cdecl CG_OcclusionSettingsMatch(LocalClientNum_t localClientNum,vec3_t *emitterPos)
 
 {
   bool bVar1;
@@ -6842,7 +6878,7 @@ bool __cdecl CG_OcclusionSettingsMatch(LocalClientNum_t param_1,vec3_t *param_2)
       pZVar3 = s_soundTablePtr->zones + g_lastAudioZoneIndexB;
       local_res18[0] = g_lastAudioLerpVal;
     }
-    bVar1 = CG_FindAudioZoneAtPoint(param_1,param_2,&local_res20,local_18,local_res18);
+    bVar1 = CG_FindAudioZoneAtPoint(localClientNum,emitterPos,&local_res20,local_18,local_res18);
     if (bVar1) {
       if (pZVar2 == (ZoneDef *)0x0) {
         if (local_res20 != (ZoneDef *)0x0) {
@@ -6887,7 +6923,7 @@ bool __cdecl CG_OcclusionSettingsMatch(LocalClientNum_t param_1,vec3_t *param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-PlayerBreathStateDef * __cdecl CG_GetPlayerBreathState(uint param_1)
+PlayerBreathStateDef * __cdecl CG_GetPlayerBreathState(uint state)
 
 {
   short sVar1;
@@ -6919,7 +6955,7 @@ PlayerBreathStateDef * __cdecl CG_GetPlayerBreathState(uint param_1)
       if (sVar1 < iVar3) {
         pPVar2 = s_soundTablePtr->plrBreathStateDefs + uVar5;
         do {
-          if (pPVar2->stateType == param_1) {
+          if (pPVar2->stateType == state) {
             return s_soundTablePtr->plrBreathStateDefs + (int)uVar5;
           }
           uVar4 = (int)uVar5 + 1;

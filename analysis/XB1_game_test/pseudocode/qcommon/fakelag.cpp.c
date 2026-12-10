@@ -46,7 +46,7 @@ void __cdecl _dynamic_initializer_for__s_fakeLagHeap__(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl FakeLag_DestroyPacket(uint param_1)
+bool __cdecl FakeLag_DestroyPacket(uint packet)
 
 {
   if (!fakelagInitialized) {
@@ -54,17 +54,17 @@ bool __cdecl FakeLag_DestroyPacket(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(fakelagInitialized)","%s");
   }
-  if (laggedPackets[param_1].data == (uchar *)0x0) {
+  if (laggedPackets[packet].data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",99,
                        ASSERT_TYPE_ASSERT,"(laggedPackets[packet].data)","%s");
   }
-  ntl::nxheap::free((nxheap *)&s_fakeLagHeap,laggedPackets[param_1].data);
-  laggedPackets[param_1].data = (uchar *)0x0;
-  laggedPackets[param_1].msg.data = (uchar *)0x0;
-  laggedPackets[param_1].length = 0;
-  laggedPackets[param_1].msg.cursize = 0;
-  laggedPackets[param_1].field11_0x70.sendInfo = (NetPingInfo *)0x0;
+  ntl::nxheap::free((nxheap *)&s_fakeLagHeap,laggedPackets[packet].data);
+  laggedPackets[packet].data = (uchar *)0x0;
+  laggedPackets[packet].msg.data = (uchar *)0x0;
+  laggedPackets[packet].length = 0;
+  laggedPackets[packet].msg.cursize = 0;
+  laggedPackets[packet].field11_0x70.sendInfo = (NetPingInfo *)0x0;
   return true;
 }
 
@@ -73,28 +73,28 @@ bool __cdecl FakeLag_DestroyPacket(uint param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl FakeLag_SendPacket_Real(uint param_1)
+void __cdecl FakeLag_SendPacket_Real(uint packet)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < packet) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(packet < 512)","%s");
   }
-  if (laggedPackets[param_1].outbound == false) {
+  if (laggedPackets[packet].outbound == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(laggedPackets[ packet ].outbound)","%s");
   }
-  if (laggedPackets[param_1].data == (uchar *)0x0) {
+  if (laggedPackets[packet].data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(laggedPackets[ packet ].data)","%s");
   }
-  NET_SendPacket((netsrc_t)*(undefined4 *)&laggedPackets[param_1].sock,laggedPackets[param_1].length
-                 ,laggedPackets[param_1].data,&laggedPackets[param_1].addr,
-                 laggedPackets[param_1].flags | 0x40,laggedPackets[param_1].field11_0x70.sendInfo);
-  FakeLag_DestroyPacket(param_1);
+  NET_SendPacket((netsrc_t)*(undefined4 *)&laggedPackets[packet].sock,laggedPackets[packet].length,
+                 laggedPackets[packet].data,&laggedPackets[packet].addr,
+                 laggedPackets[packet].flags | 0x40,laggedPackets[packet].field11_0x70.sendInfo);
+  FakeLag_DestroyPacket(packet);
   return;
 }
 
@@ -121,9 +121,9 @@ void __cdecl FakeLag_SendPacket_Real(uint param_1)
 void __cdecl FakeLag_Init(void)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (fakelagInitialized) {
     return;
@@ -166,9 +166,9 @@ void __cdecl FakeLag_Init(void)
       fakelagInitialized = true;
       return;
     }
-    iVar2 = 0x85;
-    pcVar3 = "( m_used_mem == 0 )";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.inl";
+    line = 0x85;
+    expr = "( m_used_mem == 0 )";
+    filename = "c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.inl";
   }
   else {
     if (s_fakeLagHeap._48_8_ == 0) {
@@ -176,12 +176,12 @@ void __cdecl FakeLag_Init(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.inl"
                          ,0x8a,ASSERT_TYPE_ASSERT,"( m_used_mem != 0 )","%s");
     }
-    iVar2 = 0xa0;
-    pcVar3 = "(s_fakeLagHeap.empty())";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp";
+    line = 0xa0;
+    expr = "(s_fakeLagHeap.empty())";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -193,15 +193,15 @@ void __cdecl FakeLag_Init(void)
 int __cdecl FakeLag_GetFreeSlot(void)
 
 {
-  uint uVar1;
+  uint packet;
   
-  uVar1 = s_nextPacketIndex & 0x800001ff;
-  if ((int)uVar1 < 0) {
-    uVar1 = (uVar1 - 1 | 0xfffffe00) + 1;
+  packet = s_nextPacketIndex & 0x800001ff;
+  if ((int)packet < 0) {
+    packet = (packet - 1 | 0xfffffe00) + 1;
   }
   s_nextPacketIndex = s_nextPacketIndex + 1;
-  if (laggedPackets[(int)uVar1].length != 0) {
-    if (laggedPackets[(int)uVar1].data == (uchar *)0x0) {
+  if (laggedPackets[(int)packet].length != 0) {
+    if (laggedPackets[(int)packet].data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0xbb,
                          ASSERT_TYPE_ASSERT,"(laggedPackets[packetIndex].data != nullptr)","%s");
@@ -209,13 +209,13 @@ int __cdecl FakeLag_GetFreeSlot(void)
     Com_PrintWarning(0x19,
                      "Fake lag buffer is full, you should increase FAKELATENCY_MAX_PACKETS_HELD or reduce your latency\n"
                     );
-    if (laggedPackets[(int)uVar1].outbound != false) {
-      FakeLag_SendPacket_Real(uVar1);
-      return uVar1;
+    if (laggedPackets[(int)packet].outbound != false) {
+      FakeLag_SendPacket_Real(packet);
+      return packet;
     }
-    FakeLag_DestroyPacket(uVar1);
+    FakeLag_DestroyPacket(packet);
   }
-  return uVar1;
+  return packet;
 }
 
 
@@ -227,25 +227,25 @@ int __cdecl FakeLag_GetFreeSlot(void)
 void __cdecl FakeLag_FlushPackets(void)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint packet;
+  int iVar1;
   
-  iVar2 = 0;
+  iVar1 = 0;
   do {
-    uVar1 = s_nextPacketIndex + iVar2 & 0x800001ff;
-    if ((int)uVar1 < 0) {
-      uVar1 = (uVar1 - 1 | 0xfffffe00) + 1;
+    packet = s_nextPacketIndex + iVar1 & 0x800001ff;
+    if ((int)packet < 0) {
+      packet = (packet - 1 | 0xfffffe00) + 1;
     }
-    if (laggedPackets[(int)uVar1].length != 0) {
-      if (laggedPackets[(int)uVar1].outbound == false) {
-        FakeLag_DestroyPacket(uVar1);
+    if (laggedPackets[(int)packet].length != 0) {
+      if (laggedPackets[(int)packet].outbound == false) {
+        FakeLag_DestroyPacket(packet);
       }
       else {
-        FakeLag_SendPacket_Real(uVar1);
+        FakeLag_SendPacket_Real(packet);
       }
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 0x200);
+    iVar1 = iVar1 + 1;
+  } while (iVar1 < 0x200);
   return;
 }
 
@@ -257,26 +257,29 @@ void __cdecl FakeLag_FlushPackets(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl Fakelag_TrySendPacket(int param_1,int param_2,int param_3,int *param_4,int *param_5)
+void __cdecl
+Fakelag_TrySendPacket
+          (int packetIter,int loopbackPacketTime,int networkPacketTime,int *burstSendCount,
+          int *numSent)
 
 {
-  uint uVar1;
+  uint packet;
   
-  if (param_4 == (int *)0x0) {
+  if (burstSendCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(burstSendCount)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (numSent == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(numSent)","%s");
   }
-  uVar1 = s_nextPacketIndex + param_1 & 0x800001ff;
-  if ((int)uVar1 < 0) {
-    uVar1 = (uVar1 - 1 | 0xfffffe00) + 1;
+  packet = s_nextPacketIndex + packetIter & 0x800001ff;
+  if ((int)packet < 0) {
+    packet = (packet - 1 | 0xfffffe00) + 1;
   }
-  if (0x1ff < uVar1) {
+  if (0x1ff < packet) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x146,
                        ASSERT_TYPE_ASSERT,
@@ -285,42 +288,42 @@ void __cdecl Fakelag_TrySendPacket(int param_1,int param_2,int param_3,int *para
                        "packetIndex doesn\'t index ARRAY_COUNT( laggedPackets )\n\t%i not in [0, %i)"
                       );
   }
-  if ((laggedPackets[(int)uVar1].length != 0) && (laggedPackets[(int)uVar1].outbound != false)) {
-    if (laggedPackets[(int)uVar1].loopback != false) {
-      param_3 = param_2;
+  if ((laggedPackets[(int)packet].length != 0) && (laggedPackets[(int)packet].outbound != false)) {
+    if (laggedPackets[(int)packet].loopback != false) {
+      networkPacketTime = loopbackPacketTime;
     }
-    if (laggedPackets[(int)uVar1].startTime <= param_3) {
-      if (laggedPackets[(int)uVar1].burstLimited != false) {
-        if (param_4 == (int *)0x0) {
+    if (laggedPackets[(int)packet].startTime <= networkPacketTime) {
+      if (laggedPackets[(int)packet].burstLimited != false) {
+        if (burstSendCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x132,
                              ASSERT_TYPE_ASSERT,"(burstSendCount)","%s");
         }
-        if (*param_4 < 1) {
+        if (*burstSendCount < 1) {
           return;
         }
-        *param_4 = *param_4 + -1;
+        *burstSendCount = *burstSendCount + -1;
       }
-      if (laggedPackets[(int)uVar1].addr.type == NA_BROADCAST) {
+      if (laggedPackets[(int)packet].addr.type == NA_BROADCAST) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x158,
                            ASSERT_TYPE_ASSERT,"(r_packet.addr.type != NA_BROADCAST)",
                            "%s\n\tShould not be lagging broadcast packets");
       }
-      if (laggedPackets[(int)uVar1].addr.type == NA_RAW) {
+      if (laggedPackets[(int)packet].addr.type == NA_RAW) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x159,
                            ASSERT_TYPE_ASSERT,"(r_packet.addr.type != NA_RAW)",
                            "%s\n\tShould not be lagging raw LAN packets");
       }
       if (((showpackets->current).integer != 0) &&
-         ((1 < (showpackets->current).integer || (laggedPackets[(int)uVar1].loopback == false)))) {
+         ((1 < (showpackets->current).integer || (laggedPackets[(int)packet].loopback == false)))) {
         Sys_Milliseconds();
         Sys_Milliseconds();
         Com_Printf(0x19,"[%i] delivering outbound %s packet for %s (from %i) (%ims delay)\n");
       }
-      FakeLag_SendPacket_Real(uVar1);
-      *param_5 = *param_5 + 1;
+      FakeLag_SendPacket_Real(packet);
+      *numSent = *numSent + 1;
     }
   }
   return;
@@ -484,7 +487,7 @@ int __cdecl FakeLag_SendLaggedPackets(void)
 // ptradd PTRSUB 14cea3a58 40 1
 // ptradd PTRSUB 14cea3a38 40 1
 
-void __cdecl FakeLag_UpdateCurrentValues(int param_1)
+void __cdecl FakeLag_UpdateCurrentValues(int now)
 
 {
   int iVar1;
@@ -501,8 +504,8 @@ void __cdecl FakeLag_UpdateCurrentValues(int param_1)
     uVar3 = (iVar2 - (fakelag_currentjitter->current).integer) - iVar1;
     uVar5 = (int)uVar3 >> 0x1f;
     iVar4 = (uVar3 ^ uVar5) - uVar5;
-    if (param_1 - lastCall < iVar4) {
-      iVar4 = param_1 - lastCall;
+    if (now - lastCall < iVar4) {
+      iVar4 = now - lastCall;
     }
     iVar6 = -iVar4;
     if (iVar2 <= (fakelag_currentjitter->current).integer + iVar1) {
@@ -511,13 +514,13 @@ void __cdecl FakeLag_UpdateCurrentValues(int param_1)
     Dvar_SetInt_Internal(fakelag_current,iVar6 + iVar2);
   }
   if (((0 < (fakelag_currentjitter->current).integer) || (0 < (fakelag_jitter->current).integer)) &&
-     (nextChangeTime < param_1)) {
+     (nextChangeTime < now)) {
     fVar7 = I_flrand(0.0,1.0);
     Dvar_SetInt_Internal
               (fakelag_currentjitter,(int)(fVar7 * (float)(fakelag_jitter->current).integer));
     iVar1 = (fakelag_jitterinterval->current).integer;
     fVar7 = I_flrand(0.0,1.0);
-    nextChangeTime = (int)(fVar7 * (float)(iVar1 * 2)) + iVar1 + param_1;
+    nextChangeTime = (int)(fVar7 * (float)(iVar1 * 2)) + iVar1 + now;
   }
   iVar1 = (fakelag_latency_devgui->current).integer;
   if (s_fakelag_latency_devgui != iVar1) {
@@ -536,7 +539,7 @@ void __cdecl FakeLag_UpdateCurrentValues(int param_1)
     }
     Dvar_SetFloat_Internal(fakelag_packetloss,(float)(int)uVar3 * 0.01);
   }
-  lastCall = param_1;
+  lastCall = now;
   if ((fakelag_burst->current).integer < 1) {
     s_currentFakelagBurstJitter = 0;
   }
@@ -567,8 +570,7 @@ void __cdecl FakeLag_UpdateCurrentValues(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,uint param_5,
-                  NetPingInfo *param_6)
+FakeLag_SendPacket(netsrc_t sock,int length,void *data,netadr_t *to,uint flags,NetPingInfo *info)
 
 {
   fakedLatencyPackets_t *pfVar1;
@@ -595,12 +597,12 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
   undefined8 uVar20;
   netadr_t local_78 [2];
   
-  if (param_2 < 1) {
+  if (length < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(length > 0)","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,"(data != 0)","%s");
@@ -612,9 +614,9 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
   if ((0.0 < (fakelag_packetloss->current).value) &&
      (fVar18 = I_flrand(0.0,1.0), fVar18 <= (pdVar11->current).value)) {
     Sys_LeaveCriticalSection(CRITSECT_FAKELAG);
-    return param_2;
+    return length;
   }
-  iVar16 = (int)CONCAT71(in_register_00000009,param_1);
+  iVar16 = (int)CONCAT71(in_register_00000009,sock);
   if ((fakelagInitialized != false) &&
      (((((fakelag_current->current).integer != 0 || ((fakelag_currentjitter->current).integer != 0))
        || ((fakelag_burst->current).integer != 0)) ||
@@ -624,23 +626,23 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
        (((iVar14 = Party_AreWeHost(&g_partyData), iVar14 != 0 &&
          (iVar14 = Party_IsRunning(&g_partyData), iVar14 != 0)) ||
         (bVar12 = Lobby_AreWeHost(), bVar12)))) {
-      nVar15 = param_4->type;
+      nVar15 = to->type;
       if (nVar15 == NA_IP) goto LAB_1413d7b85;
     }
     else {
-      nVar15 = param_4->type;
+      nVar15 = to->type;
     }
     if ((nVar15 - NA_BROADCAST & 0xfffffffd) != 0) {
-      uVar19._0_4_ = param_4->type;
-      uVar19._4_1_ = param_4->ip[0];
-      uVar19._5_1_ = param_4->ip[1];
-      uVar19._6_1_ = param_4->ip[2];
-      uVar19._7_1_ = param_4->ip[3];
-      uVar20._0_2_ = param_4->port;
-      uVar20._2_2_ = param_4->flags;
-      uVar20._4_1_ = param_4->localNetID;
-      uVar20._5_3_ = *(undefined3 *)&param_4->field_0xd;
-      iVar14 = param_4->addrHandleIndex;
+      uVar19._0_4_ = to->type;
+      uVar19._4_1_ = to->ip[0];
+      uVar19._5_1_ = to->ip[1];
+      uVar19._6_1_ = to->ip[2];
+      uVar19._7_1_ = to->ip[3];
+      uVar20._0_2_ = to->port;
+      uVar20._2_2_ = to->flags;
+      uVar20._4_1_ = to->localNetID;
+      uVar20._5_3_ = *(undefined3 *)&to->field_0xd;
+      iVar14 = to->addrHandleIndex;
       bVar12 = Com_FrontEndScene_IsActive();
       if ((!bVar12) ||
          (local_78[0]._0_8_ = uVar19, local_78[0]._8_8_ = uVar20,
@@ -653,22 +655,22 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x215,
                              ASSERT_TYPE_ASSERT,"(fakelagInitialized)","%s");
         }
-        _Dst = ntl::nxheap::allocate((nxheap *)&s_fakeLagHeap,(ulonglong)(uint)param_2,0x10,false);
+        _Dst = ntl::nxheap::allocate((nxheap *)&s_fakeLagHeap,(ulonglong)(uint)length,0x10,false);
         laggedPackets[lVar17].data = _Dst;
         if (_Dst != (uchar *)0x0) {
           laggedPackets[lVar17].msg.data = _Dst;
-          memcpy(_Dst,param_3,(longlong)param_2);
-          nVar15 = param_4->type;
-          nVar2 = param_4->type;
-          uVar3 = param_4->ip[0];
-          uVar4 = param_4->ip[1];
-          uVar5 = param_4->ip[2];
-          uVar6 = param_4->ip[3];
-          uVar7 = param_4->port;
-          uVar8 = param_4->flags;
-          nVar9 = param_4->localNetID;
-          uVar10 = *(undefined3 *)&param_4->field_0xd;
-          laggedPackets[lVar17].length = param_2;
+          memcpy(_Dst,data,(longlong)length);
+          nVar15 = to->type;
+          nVar2 = to->type;
+          uVar3 = to->ip[0];
+          uVar4 = to->ip[1];
+          uVar5 = to->ip[2];
+          uVar6 = to->ip[3];
+          uVar7 = to->port;
+          uVar8 = to->flags;
+          nVar9 = to->localNetID;
+          uVar10 = *(undefined3 *)&to->field_0xd;
+          laggedPackets[lVar17].length = length;
           *(bool *)(lVar17 * 0x88 + 0x14cea3a61) = nVar15 == NA_LOOPBACK;
           pfVar1 = laggedPackets + lVar17;
           (pfVar1->addr).type = nVar2;
@@ -683,11 +685,11 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
           *(undefined3 *)&(pfVar1->addr).field_0xd = uVar10;
           laggedPackets[lVar17].outbound = true;
           *(bool *)(lVar17 * 0x88 + 0x14cea3a62) = iVar16 != 2;
-          laggedPackets[lVar17].addr.addrHandleIndex = param_4->addrHandleIndex;
-          laggedPackets[lVar17].flags = param_5;
+          laggedPackets[lVar17].addr.addrHandleIndex = to->addrHandleIndex;
+          laggedPackets[lVar17].flags = flags;
           pdVar11 = fakelag_jitter;
           *(int *)&laggedPackets[lVar17].sock = iVar16;
-          laggedPackets[lVar17].field11_0x70.sendInfo = param_6;
+          laggedPackets[lVar17].field11_0x70.sendInfo = info;
           if ((pdVar11->current).integer == 0) {
             iVar16 = 0;
           }
@@ -702,7 +704,7 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
           }
           lastCall = iVar13;
           Sys_LeaveCriticalSection(CRITSECT_FAKELAG);
-          return param_2;
+          return length;
         }
         Sys_LeaveCriticalSection(CRITSECT_FAKELAG);
         Com_PrintWarning(0x19,"Your fakelag settings are too high - fakelag buffer is full!\n");
@@ -713,7 +715,7 @@ FakeLag_SendPacket(netsrc_t param_1,int param_2,void *param_3,netadr_t *param_4,
 LAB_1413d7b85:
   Sys_LeaveCriticalSection(CRITSECT_FAKELAG);
 LAB_1413d7b8f:
-  iVar13 = NET_SendPacket(param_1,param_2,param_3,param_4,param_5 | 0x40,param_6);
+  iVar13 = NET_SendPacket(sock,length,data,to,flags | 0x40,info);
   return iVar13;
 }
 
@@ -739,8 +741,7 @@ LAB_1413d7b8f:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-FakeLag_QueueIncomingPacket
-          (bool param_1,netsrc_t param_2,netadr_t *param_3,msg_t *param_4,NetPingInfo *param_5)
+FakeLag_QueueIncomingPacket(bool loopback,netsrc_t sock,netadr_t *from,msg_t *msg,NetPingInfo *info)
 
 {
   ulong64 uVar1;
@@ -769,17 +770,17 @@ FakeLag_QueueIncomingPacket
   longlong lVar23;
   float fVar24;
   
-  if (param_4->cursize < 1) {
+  if (msg->cursize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(msg->cursize > 0)","%s");
   }
-  if (param_4->data == (uchar *)0x0) {
+  if (msg->data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x250,
                        ASSERT_TYPE_ASSERT,"(msg->data != 0)","%s");
   }
-  if ((param_1) && (bVar14 = Com_FrontEndScene_IsActive(), bVar14)) {
+  if ((loopback) && (bVar14 = Com_FrontEndScene_IsActive(), bVar14)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(!loopback || !Com_FrontEndScene_IsActive())",
@@ -814,7 +815,7 @@ FakeLag_QueueIncomingPacket
                          ASSERT_TYPE_ASSERT,"(fakelagInitialized)","%s");
     }
     puVar20 = ntl::nxheap::allocate
-                        ((nxheap *)&s_fakeLagHeap,(ulonglong)(uint)param_4->cursize,0x10,false);
+                        ((nxheap *)&s_fakeLagHeap,(ulonglong)(uint)msg->cursize,0x10,false);
     laggedPackets[lVar23].data = puVar20;
     if (puVar20 == (uchar *)0x0) {
       Com_PrintWarning(0x19,"Your fakelag settings are too high - fakelag buffer is full!\n");
@@ -823,47 +824,47 @@ FakeLag_QueueIncomingPacket
       iVar18 = -1;
     }
     else {
-      memcpy(puVar20,param_4->data,(longlong)param_4->cursize);
-      iVar19 = param_4->readOnly;
-      puVar2 = param_4->data;
-      puVar3 = param_4->splitData;
-      iVar17 = param_4->maxsize;
-      iVar22 = param_4->cursize;
+      memcpy(puVar20,msg->data,(longlong)msg->cursize);
+      iVar19 = msg->readOnly;
+      puVar2 = msg->data;
+      puVar3 = msg->splitData;
+      iVar17 = msg->maxsize;
+      iVar22 = msg->cursize;
       puVar20 = laggedPackets[lVar23].data;
-      laggedPackets[lVar23].msg.overflowed = param_4->overflowed;
+      laggedPackets[lVar23].msg.overflowed = msg->overflowed;
       laggedPackets[lVar23].msg.readOnly = iVar19;
       laggedPackets[lVar23].msg.data = puVar2;
       laggedPackets[lVar23].msg.splitData = puVar3;
       laggedPackets[lVar23].msg.maxsize = iVar17;
       laggedPackets[lVar23].msg.cursize = iVar22;
-      iVar19 = param_4->readcount;
-      iVar17 = param_4->bit;
-      iVar22 = param_4->lastEntityRef;
-      laggedPackets[lVar23].msg.splitSize = param_4->splitSize;
+      iVar19 = msg->readcount;
+      iVar17 = msg->bit;
+      iVar22 = msg->lastEntityRef;
+      laggedPackets[lVar23].msg.splitSize = msg->splitSize;
       laggedPackets[lVar23].msg.readcount = iVar19;
       laggedPackets[lVar23].msg.bit = iVar17;
       laggedPackets[lVar23].msg.lastEntityRef = iVar22;
-      uVar5 = *(undefined3 *)&param_4->field_0x31;
-      uVar16 = param_4->compressionFlags;
+      uVar5 = *(undefined3 *)&msg->field_0x31;
+      uVar16 = msg->compressionFlags;
       pfVar4 = laggedPackets + lVar23;
-      (pfVar4->msg).targetLocalNetID = param_4->targetLocalNetID;
+      (pfVar4->msg).targetLocalNetID = msg->targetLocalNetID;
       *(undefined3 *)&(pfVar4->msg).field_0x31 = uVar5;
       (pfVar4->msg).compressionFlags = uVar16;
       laggedPackets[lVar23].msg.data = puVar20;
       laggedPackets[lVar23].outbound = false;
-      *(bool *)(lVar23 * 0x88 + 0x14cea3a61) = param_1;
-      *(int *)&laggedPackets[lVar23].sock = (int)CONCAT71(in_register_00000011,param_2);
+      *(bool *)(lVar23 * 0x88 + 0x14cea3a61) = loopback;
+      *(int *)&laggedPackets[lVar23].sock = (int)CONCAT71(in_register_00000011,sock);
       laggedPackets[lVar23].burstLimited = false;
-      uVar6 = param_3->ip[0];
-      uVar7 = param_3->ip[1];
-      uVar8 = param_3->ip[2];
-      uVar9 = param_3->ip[3];
-      uVar10 = param_3->port;
-      uVar11 = param_3->flags;
-      nVar12 = param_3->localNetID;
-      uVar5 = *(undefined3 *)&param_3->field_0xd;
+      uVar6 = from->ip[0];
+      uVar7 = from->ip[1];
+      uVar8 = from->ip[2];
+      uVar9 = from->ip[3];
+      uVar10 = from->port;
+      uVar11 = from->flags;
+      nVar12 = from->localNetID;
+      uVar5 = *(undefined3 *)&from->field_0xd;
       pfVar4 = laggedPackets + lVar23;
-      (pfVar4->addr).type = param_3->type;
+      (pfVar4->addr).type = from->type;
       (pfVar4->addr).ip[0] = uVar6;
       (pfVar4->addr).ip[1] = uVar7;
       (pfVar4->addr).ip[2] = uVar8;
@@ -873,13 +874,13 @@ FakeLag_QueueIncomingPacket
       (pfVar4->addr).flags = uVar11;
       (pfVar4->addr).localNetID = nVar12;
       *(undefined3 *)&(pfVar4->addr).field_0xd = uVar5;
-      laggedPackets[lVar23].addr.addrHandleIndex = param_3->addrHandleIndex;
-      laggedPackets[lVar23].length = param_4->cursize;
-      uVar1 = param_5->netTicks;
-      laggedPackets[lVar23].field11_0x70.sendInfo = *(NetPingInfo **)param_5;
+      laggedPackets[lVar23].addr.addrHandleIndex = from->addrHandleIndex;
+      laggedPackets[lVar23].length = msg->cursize;
+      uVar1 = info->netTicks;
+      laggedPackets[lVar23].field11_0x70.sendInfo = *(NetPingInfo **)info;
       laggedPackets[lVar23].field11_0x70.recvInfo.netTicks = uVar1;
-      laggedPackets[lVar23].field11_0x70.recvInfo.sockTicks = param_5->sockTicks;
-      if ((param_3->type - NA_BROADCAST & 0xfffffffd) == 0) {
+      laggedPackets[lVar23].field11_0x70.recvInfo.sockTicks = info->sockTicks;
+      if ((from->type - NA_BROADCAST & 0xfffffffd) == 0) {
         iVar19 = 0;
       }
       else if ((fakelag_jitter->current).integer == 0) {
@@ -920,8 +921,8 @@ FakeLag_QueueIncomingPacket
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-FakeLag_GetPacket(bool param_1,netsrc_t param_2,netadr_t *param_3,msg_t *param_4,
-                 NetPingInfo *param_5)
+FakeLag_GetPacket(bool loopback,netsrc_t sock,netadr_t *net_from,msg_t *net_message,
+                 NetPingInfo *net_info)
 
 {
   ulong64 uVar1;
@@ -940,10 +941,10 @@ FakeLag_GetPacket(bool param_1,netsrc_t param_2,netadr_t *param_3,msg_t *param_4
   int iVar14;
   undefined7 in_register_00000011;
   int iVar15;
-  uint uVar16;
+  uint packet;
   
   Sys_EnterCriticalSection(CRITSECT_FAKELAG);
-  if ((param_1) && (bVar12 = Com_FrontEndScene_IsActive(), bVar12)) {
+  if ((loopback) && (bVar12 = Com_FrontEndScene_IsActive(), bVar12)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x2ec,
                        ASSERT_TYPE_ASSERT,"(!loopback || !Com_FrontEndScene_IsActive())",
@@ -953,15 +954,14 @@ FakeLag_GetPacket(bool param_1,netsrc_t param_2,netadr_t *param_3,msg_t *param_4
   iVar13 = Sys_Milliseconds();
   iVar15 = 0;
   do {
-    uVar16 = s_nextPacketIndex + iVar15 & 0x800001ff;
-    if ((int)uVar16 < 0) {
-      uVar16 = (uVar16 - 1 | 0xfffffe00) + 1;
+    packet = s_nextPacketIndex + iVar15 & 0x800001ff;
+    if ((int)packet < 0) {
+      packet = (packet - 1 | 0xfffffe00) + 1;
     }
-    if ((((laggedPackets[(int)uVar16].length != 0) && (laggedPackets[(int)uVar16].outbound == false)
-         ) && (*(int *)&laggedPackets[(int)uVar16].sock ==
-               (int)CONCAT71(in_register_00000011,param_2))) &&
-       (laggedPackets[(int)uVar16].loopback == param_1)) {
-      if (laggedPackets[(int)uVar16].data == (uchar *)0x0) {
+    if ((((laggedPackets[(int)packet].length != 0) && (laggedPackets[(int)packet].outbound == false)
+         ) && (*(int *)&laggedPackets[(int)packet].sock == (int)CONCAT71(in_register_00000011,sock))
+        ) && (laggedPackets[(int)packet].loopback == loopback)) {
+      if (laggedPackets[(int)packet].data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x2fc,
                            ASSERT_TYPE_ASSERT,"(r_packet.data)","%s");
@@ -971,43 +971,43 @@ FakeLag_GetPacket(bool param_1,netsrc_t param_2,netadr_t *param_3,msg_t *param_4
            ((iVar14 = Party_AreWeHost(&g_partyData), iVar14 != 0 &&
             (iVar14 = Party_IsRunning(&g_partyData), iVar14 != 0)))) ||
           (bVar12 = Lobby_AreWeHost(), bVar12)) ||
-         ((fakelag_current->current).integer / 2 + laggedPackets[(int)uVar16].startTime <= iVar13))
+         ((fakelag_current->current).integer / 2 + laggedPackets[(int)packet].startTime <= iVar13))
       {
         if (((showpackets->current).integer != 0) &&
-           ((1 < (showpackets->current).integer || (laggedPackets[(int)uVar16].loopback == false))))
+           ((1 < (showpackets->current).integer || (laggedPackets[(int)packet].loopback == false))))
         {
           Com_Printf(0x19,"[%i] delivering incoming packet from %i (time: %i) (%ims latency)\n");
         }
-        pfVar2 = laggedPackets + (int)uVar16;
+        pfVar2 = laggedPackets + (int)packet;
         uVar4 = (pfVar2->addr).ip[0];
         uVar5 = (pfVar2->addr).ip[1];
         uVar6 = (pfVar2->addr).ip[2];
         uVar7 = (pfVar2->addr).ip[3];
-        pfVar3 = laggedPackets + (int)uVar16;
+        pfVar3 = laggedPackets + (int)packet;
         uVar8 = (pfVar3->addr).port;
         uVar9 = (pfVar3->addr).flags;
         nVar10 = (pfVar3->addr).localNetID;
         uVar11 = *(undefined3 *)&(pfVar3->addr).field_0xd;
-        param_3->type = (pfVar2->addr).type;
-        param_3->ip[0] = uVar4;
-        param_3->ip[1] = uVar5;
-        param_3->ip[2] = uVar6;
-        param_3->ip[3] = uVar7;
-        param_3->port = uVar8;
-        param_3->flags = uVar9;
-        param_3->localNetID = nVar10;
-        *(undefined3 *)&param_3->field_0xd = uVar11;
-        param_3->addrHandleIndex = laggedPackets[(int)uVar16].addr.addrHandleIndex;
-        uVar1 = laggedPackets[(int)uVar16].field11_0x70.recvInfo.netTicks;
-        *(NetPingInfo **)param_5 = laggedPackets[(int)uVar16].field11_0x70.sendInfo;
-        param_5->netTicks = uVar1;
-        param_5->sockTicks = laggedPackets[(int)uVar16].field11_0x70.recvInfo.sockTicks;
-        param_4->bit = laggedPackets[(int)uVar16].msg.bit;
-        param_4->cursize = laggedPackets[(int)uVar16].msg.cursize;
-        param_4->maxsize = laggedPackets[(int)uVar16].msg.maxsize;
-        param_4->overflowed = laggedPackets[(int)uVar16].msg.overflowed;
-        param_4->readcount = laggedPackets[(int)uVar16].msg.readcount;
-        if (0x2713 < *(uint *)&laggedPackets[(int)uVar16].msg.targetLocalNetID) {
+        net_from->type = (pfVar2->addr).type;
+        net_from->ip[0] = uVar4;
+        net_from->ip[1] = uVar5;
+        net_from->ip[2] = uVar6;
+        net_from->ip[3] = uVar7;
+        net_from->port = uVar8;
+        net_from->flags = uVar9;
+        net_from->localNetID = nVar10;
+        *(undefined3 *)&net_from->field_0xd = uVar11;
+        net_from->addrHandleIndex = laggedPackets[(int)packet].addr.addrHandleIndex;
+        uVar1 = laggedPackets[(int)packet].field11_0x70.recvInfo.netTicks;
+        *(NetPingInfo **)net_info = laggedPackets[(int)packet].field11_0x70.sendInfo;
+        net_info->netTicks = uVar1;
+        net_info->sockTicks = laggedPackets[(int)packet].field11_0x70.recvInfo.sockTicks;
+        net_message->bit = laggedPackets[(int)packet].msg.bit;
+        net_message->cursize = laggedPackets[(int)packet].msg.cursize;
+        net_message->maxsize = laggedPackets[(int)packet].msg.maxsize;
+        net_message->overflowed = laggedPackets[(int)packet].msg.overflowed;
+        net_message->readcount = laggedPackets[(int)packet].msg.readcount;
+        if (0x2713 < *(uint *)&laggedPackets[(int)packet].msg.targetLocalNetID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x311,
                              ASSERT_TYPE_ASSERT,
@@ -1016,18 +1016,18 @@ FakeLag_GetPacket(bool param_1,netsrc_t param_2,netadr_t *param_3,msg_t *param_4
                              "r_packet.msg.targetLocalNetID doesn\'t index NS_INVALID_NETSRC\n\t%i not in [0, %i)"
                             );
         }
-        uVar11 = *(undefined3 *)&laggedPackets[(int)uVar16].msg.field_0x31;
-        param_4->targetLocalNetID = laggedPackets[(int)uVar16].msg.targetLocalNetID;
-        *(undefined3 *)&param_4->field_0x31 = uVar11;
-        if (laggedPackets[(int)uVar16].data == (uchar *)0x0) {
+        uVar11 = *(undefined3 *)&laggedPackets[(int)packet].msg.field_0x31;
+        net_message->targetLocalNetID = laggedPackets[(int)packet].msg.targetLocalNetID;
+        *(undefined3 *)&net_message->field_0x31 = uVar11;
+        if (laggedPackets[(int)packet].data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\fakelag.cpp",0x315,
                              ASSERT_TYPE_ASSERT,"(r_packet.data)","%s");
         }
-        if (param_4->data != (uchar *)0x0) {
-          memcpy(param_4->data,laggedPackets[(int)uVar16].data,
-                 (ulonglong)laggedPackets[(int)uVar16].length);
-          FakeLag_DestroyPacket(uVar16);
+        if (net_message->data != (uchar *)0x0) {
+          memcpy(net_message->data,laggedPackets[(int)packet].data,
+                 (ulonglong)laggedPackets[(int)packet].length);
+          FakeLag_DestroyPacket(packet);
           Sys_LeaveCriticalSection(CRITSECT_FAKELAG);
           return 1;
         }
@@ -1062,7 +1062,7 @@ void __cdecl FakeLag_Frame(void)
   bool bVar1;
   int iVar2;
   int iVar3;
-  netsrc_t nVar4;
+  netsrc_t sock;
   undefined1 auStackY_c8 [32];
   msg_t local_98;
   Mem_LargeLocal local_60;
@@ -1092,11 +1092,11 @@ void __cdecl FakeLag_Frame(void)
       MSG_Init(&local_98,local_60.m_ptr,0x243d8);
       iVar2 = 0;
       do {
-        nVar4 = (netsrc_t)iVar2;
-        iVar3 = Sys_GetLoopbackPacket(nVar4,&local_40,&local_98,&local_28);
+        sock = (netsrc_t)iVar2;
+        iVar3 = Sys_GetLoopbackPacket(sock,&local_40,&local_98,&local_28);
         while (iVar3 != 0) {
-          FakeLag_QueueIncomingPacket(true,nVar4,&local_40,&local_98,&local_28);
-          iVar3 = Sys_GetLoopbackPacket(nVar4,&local_40,&local_98,&local_28);
+          FakeLag_QueueIncomingPacket(true,sock,&local_40,&local_98,&local_28);
+          iVar3 = Sys_GetLoopbackPacket(sock,&local_40,&local_98,&local_28);
         }
         iVar2 = iVar2 + 1;
       } while (iVar2 < 2);
@@ -1126,26 +1126,26 @@ void __cdecl FakeLag_Frame(void)
 void __cdecl FakeLag_Shutdown(void)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint packet;
+  int iVar1;
   
   if (fakelagInitialized) {
-    iVar2 = 0;
+    iVar1 = 0;
     do {
-      uVar1 = s_nextPacketIndex + iVar2 & 0x800001ff;
-      if ((int)uVar1 < 0) {
-        uVar1 = (uVar1 - 1 | 0xfffffe00) + 1;
+      packet = s_nextPacketIndex + iVar1 & 0x800001ff;
+      if ((int)packet < 0) {
+        packet = (packet - 1 | 0xfffffe00) + 1;
       }
-      if (laggedPackets[(int)uVar1].length != 0) {
-        if (laggedPackets[(int)uVar1].outbound == false) {
-          FakeLag_DestroyPacket(uVar1);
+      if (laggedPackets[(int)packet].length != 0) {
+        if (laggedPackets[(int)packet].outbound == false) {
+          FakeLag_DestroyPacket(packet);
         }
         else {
-          FakeLag_SendPacket_Real(uVar1);
+          FakeLag_SendPacket_Real(packet);
         }
       }
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0x200);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 0x200);
     ntl::nxheap::clear((nxheap *)&s_fakeLagHeap);
     fakelagInitialized = false;
   }

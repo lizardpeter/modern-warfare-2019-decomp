@@ -69,7 +69,7 @@ bdTencentRewardEventCode::bdTencentRewardEventCode(bdTencentRewardEventCode *thi
 // 14371DD70  bdTencentRewardEventCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtencent/bdtencentrewardeventcode.cpp:20)
 
 bdTencentRewardEventCode * __thiscall
-bdTencentRewardEventCode::bdTencentRewardEventCode(bdTencentRewardEventCode *this,char *param_1)
+bdTencentRewardEventCode::bdTencentRewardEventCode(bdTencentRewardEventCode *this,char *value)
 
 {
   int in_R8D;
@@ -83,7 +83,7 @@ bdTencentRewardEventCode::bdTencentRewardEventCode(bdTencentRewardEventCode *thi
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_value + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStrlcpy(this->m_value,param_1,0x2d);
+  bdStrlcpy(this->m_value,value,0x2d);
   return this;
 }
 
@@ -92,12 +92,12 @@ bdTencentRewardEventCode::bdTencentRewardEventCode(bdTencentRewardEventCode *thi
 
 bool __thiscall
 bdTencentRewardEventCode::serialize
-          (bdTencentRewardEventCode *this,bdStructBufferSerializer *param_1)
+          (bdTencentRewardEventCode *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_value,0x2d);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_value,0x2d);
   return bVar1;
 }
 
@@ -106,12 +106,12 @@ bdTencentRewardEventCode::serialize
 
 bool __thiscall
 bdTencentRewardEventCode::deserialize
-          (bdTencentRewardEventCode *this,bdStructBufferDeserializer *param_1)
+          (bdTencentRewardEventCode *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,this->m_value,0x2d);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,this->m_value,0x2d);
   return bVar1;
 }
 

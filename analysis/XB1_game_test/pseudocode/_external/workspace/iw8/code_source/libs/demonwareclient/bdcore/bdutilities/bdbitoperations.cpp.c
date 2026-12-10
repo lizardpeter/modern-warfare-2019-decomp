@@ -2,20 +2,20 @@
 
 // 14358B890  nextPowerOf2  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbitoperations.cpp:13)
 
-uint __cdecl bdBitOperations::nextPowerOf2(uint param_1)
+uint __cdecl bdBitOperations::nextPowerOf2(uint v)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = v >> 1 | v;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == v) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -24,7 +24,7 @@ uint __cdecl bdBitOperations::nextPowerOf2(uint param_1)
 
 // 14358B7B0  highBitNumber  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbitoperations.cpp:34)
 
-uint __cdecl bdBitOperations::highBitNumber(uint param_1)
+uint __cdecl bdBitOperations::highBitNumber(uint v)
 
 {
   uint uVar1;
@@ -32,15 +32,15 @@ uint __cdecl bdBitOperations::highBitNumber(uint param_1)
   uint uVar3;
   uint uVar4;
   
-  bdHandleAssert(param_1 != 0,"v != 0",
+  bdHandleAssert(v != 0,"v != 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbitoperations.cpp"
                  ,"bdBitOperations::highBitNumber",0x23,
                  "bdBitOperations::highBitNumber, no bits set, so cannot find highest.");
-  uVar3 = -(uint)((param_1 & 0xffff0000) != 0) & 0x10;
-  uVar4 = param_1 >> (sbyte)uVar3;
+  uVar3 = -(uint)((v & 0xffff0000) != 0) & 0x10;
+  uVar4 = v >> (sbyte)uVar3;
   if ((uVar4 & 0xff00) != 0) {
     uVar3 = 8;
-    if ((param_1 & 0xffff0000) != 0) {
+    if ((v & 0xffff0000) != 0) {
       uVar3 = 0x18;
     }
     uVar4 = uVar4 >> 8;

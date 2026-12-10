@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl silk_NLSF_decode(short *param_1,char *param_2,silk_NLSF_CB_struct *param_3)
+void __cdecl silk_NLSF_decode(short *pNLSF_Q15,char *NLSFIndices,silk_NLSF_CB_struct *psNLSF_CB)
 
 {
   short sVar1;
@@ -27,16 +27,16 @@ void __cdecl silk_NLSF_decode(short *param_1,char *param_2,silk_NLSF_CB_struct *
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
-  silk_NLSF_unpack(local_58,(uchar *)((longlong)abStack_89 + 1),param_3,(int)*param_2);
-  sVar11 = param_3->order;
+  silk_NLSF_unpack(local_58,(uchar *)((longlong)abStack_89 + 1),psNLSF_CB,(int)*NLSFIndices);
+  sVar11 = psNLSF_CB->order;
   iVar5 = 0;
   iVar4 = sVar11 + -1;
   lVar7 = (longlong)iVar4;
   if (-1 < iVar4) {
-    sVar1 = param_3->quantStepSize_Q16;
-    pcVar9 = param_2 + lVar7 + 1;
+    sVar1 = psNLSF_CB->quantStepSize_Q16;
+    pcVar9 = NLSFIndices + lVar7 + 1;
     do {
-      pbVar10 = (byte *)(pcVar9 + (longlong)(abStack_89 + -(longlong)param_2));
+      pbVar10 = (byte *)(pcVar9 + (longlong)(abStack_89 + -(longlong)NLSFIndices));
       iVar3 = *pcVar9 * 0x400;
       iVar4 = (int)*pcVar9 << 10;
       if (iVar4 < 1) {
@@ -55,12 +55,12 @@ void __cdecl silk_NLSF_decode(short *param_1,char *param_2,silk_NLSF_CB_struct *
     } while (-1 < lVar7);
   }
   iVar5 = 0;
-  iVar4 = (int)*param_2 * (int)sVar11;
-  pbVar10 = param_3->CB1_NLSF_Q8 + iVar4;
-  psVar8 = param_3->CB1_Wght_Q9 + iVar4;
+  iVar4 = (int)*NLSFIndices * (int)sVar11;
+  pbVar10 = psNLSF_CB->CB1_NLSF_Q8 + iVar4;
+  psVar8 = psNLSF_CB->CB1_Wght_Q9 + iVar4;
   if (0 < sVar11) {
     lVar6 = (longlong)local_78 - (longlong)psVar8;
-    lVar7 = (longlong)param_1 - (longlong)psVar8;
+    lVar7 = (longlong)pNLSF_Q15 - (longlong)psVar8;
     do {
       iVar4 = ((int)*(short *)(lVar6 + (longlong)psVar8) << 0xe) / (int)*psVar8 +
               (uint)*pbVar10 * 0x80;
@@ -75,12 +75,12 @@ void __cdecl silk_NLSF_decode(short *param_1,char *param_2,silk_NLSF_CB_struct *
       }
       *(undefined2 *)(lVar7 + (longlong)psVar8) = uVar2;
       iVar5 = iVar5 + 1;
-      sVar11 = param_3->order;
+      sVar11 = psNLSF_CB->order;
       psVar8 = psVar8 + 1;
       pbVar10 = pbVar10 + 1;
     } while (iVar5 < sVar11);
   }
-  silk_NLSF_stabilize(param_1,param_3->deltaMin_Q15,(int)sVar11);
+  silk_NLSF_stabilize(pNLSF_Q15,psNLSF_CB->deltaMin_Q15,(int)sVar11);
   return;
 }
 

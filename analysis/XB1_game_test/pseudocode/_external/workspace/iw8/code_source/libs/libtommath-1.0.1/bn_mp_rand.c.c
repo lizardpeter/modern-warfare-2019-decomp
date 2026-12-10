@@ -2,7 +2,7 @@
 
 // 1437B7500  mp_rand  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_rand.c:51)
 
-int __cdecl mp_rand(mp_int *param_1,int param_2)
+int __cdecl mp_rand(mp_int *a,int digits)
 
 {
   uint uVar1;
@@ -10,8 +10,8 @@ int __cdecl mp_rand(mp_int *param_1,int param_2)
   uint uVar3;
   uint uVar4;
   
-  mp_zero(param_1);
-  if (param_2 < 1) {
+  mp_zero(a);
+  if (digits < 1) {
 LAB_1437b75b7:
     iVar2 = 0;
   }
@@ -26,11 +26,11 @@ LAB_1437b75b7:
         uVar3 = 0x7fff;
       } while ((uVar1 << 0xf | 0x7fff) != 0xfffffff);
     } while ((uVar4 & 0xfffffff) == 0);
-    iVar2 = mp_add_d(param_1,uVar4 & 0xfffffff,param_1);
+    iVar2 = mp_add_d(a,uVar4 & 0xfffffff,a);
     while (iVar2 == 0) {
-      param_2 = param_2 + -1;
-      if (param_2 < 1) goto LAB_1437b75b7;
-      iVar2 = mp_lshd(param_1,1);
+      digits = digits + -1;
+      if (digits < 1) goto LAB_1437b75b7;
+      iVar2 = mp_lshd(a,1);
       if (iVar2 != 0) {
         return iVar2;
       }
@@ -42,7 +42,7 @@ LAB_1437b75b7:
         uVar1 = uVar3 & 0x1fff;
         uVar3 = 0x7fff;
       } while ((uVar1 << 0xf | 0x7fff) != 0xfffffff);
-      iVar2 = mp_add_d(param_1,uVar4 & 0xfffffff,param_1);
+      iVar2 = mp_add_d(a,uVar4 & 0xfffffff,a);
     }
   }
   return iVar2;

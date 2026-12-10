@@ -7,27 +7,27 @@
 
 bdClansGetMembershipsByUsersRequest * __thiscall
 bdClansGetMembershipsByUsersRequest::bdClansGetMembershipsByUsersRequest
-          (bdClansGetMembershipsByUsersRequest *this,bdArray<bdUserAccountID> *param_1)
+          (bdClansGetMembershipsByUsersRequest *this,bdArray<bdUserAccountID> *users)
 
 {
   bdArray<bdStructUserAccountID> *this_00;
   uint uVar1;
   bdStructUserAccountID *pbVar2;
+  bdStructUserAccountID *other;
   bdStructUserAccountID *pbVar3;
-  bdStructUserAccountID *pbVar4;
   bdStructUserAccountID *this_01;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
   int in_R8D;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  bool bVar9;
+  bool expr;
   undefined1 auStackY_128 [32];
   undefined1 local_a8 [72];
   bdStructBufferSerializable local_60;
   
   local_60._24_8_ = __security_cookie ^ (ulonglong)auStackY_128;
-  uVar5 = 0;
+  uVar4 = 0;
   if (in_R8D != 0) {
     *(undefined1 **)&this->field_0x8 = &_vbtable_;
     *(undefined ***)&this->field_0x38 = &bdReferencable::_vftable_;
@@ -43,65 +43,65 @@ bdClansGetMembershipsByUsersRequest::bdClansGetMembershipsByUsersRequest
   (this->m_users).m_capacity = 0;
   (this->m_users).m_size = 0;
   this->m_numKinds = 0;
-  if (param_1->m_size != 0) {
-    bVar9 = param_1->m_size != 0;
+  if (users->m_size != 0) {
+    expr = users->m_size != 0;
     do {
-      bdHandleAssert(bVar9,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdUserAccountID>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      pbVar3 = bdStructUserAccountID::bdStructUserAccountID
-                         ((bdStructUserAccountID *)local_a8,param_1->m_data + uVar5);
-      uVar8 = (this->m_users).m_size;
+      other = bdStructUserAccountID::bdStructUserAccountID
+                        ((bdStructUserAccountID *)local_a8,users->m_data + uVar4);
+      uVar7 = (this->m_users).m_size;
       uVar1 = (this->m_users).m_capacity;
-      if (uVar8 == uVar1) {
-        uVar7 = uVar1;
+      if (uVar7 == uVar1) {
+        uVar6 = uVar1;
         if (uVar1 == 0) {
-          uVar7 = 1;
+          uVar6 = 1;
         }
-        uVar7 = uVar7 + uVar1;
-        pbVar4 = (bdStructUserAccountID *)0x0;
-        if (uVar7 != 0) {
-          pbVar4 = bdMemory::allocate((ulonglong)uVar7 * 0x58);
+        uVar6 = uVar6 + uVar1;
+        pbVar3 = (bdStructUserAccountID *)0x0;
+        if (uVar6 != 0) {
+          pbVar3 = bdMemory::allocate((ulonglong)uVar6 * 0x58);
           uVar1 = (this->m_users).m_size;
           pbVar2 = this_00->m_data;
-          uVar8 = 0;
+          uVar7 = 0;
           if (uVar1 != 0) {
-            uVar6 = (ulonglong)uVar1;
-            this_01 = pbVar4;
+            uVar5 = (ulonglong)uVar1;
+            this_01 = pbVar3;
             do {
               if (this_01 != (bdStructUserAccountID *)0x0) {
                 bdStructUserAccountID::bdStructUserAccountID
                           (this_01,(bdStructUserAccountID *)
-                                   (((longlong)pbVar2 - (longlong)pbVar4) + (longlong)this_01));
+                                   (((longlong)pbVar2 - (longlong)pbVar3) + (longlong)this_01));
               }
               this_01 = this_01 + 1;
-              uVar6 = uVar6 - 1;
-            } while (uVar6 != 0);
-            uVar8 = (this->m_users).m_size;
+              uVar5 = uVar5 - 1;
+            } while (uVar5 != 0);
+            uVar7 = (this->m_users).m_size;
           }
         }
-        bdArray<bdStructUserAccountID>::destruct(this_00,this_00->m_data,uVar8);
+        bdArray<bdStructUserAccountID>::destruct(this_00,this_00->m_data,uVar7);
         bdMemory::deallocate(this_00->m_data);
-        this_00->m_data = pbVar4;
-        (this->m_users).m_capacity = uVar7;
+        this_00->m_data = pbVar3;
+        (this->m_users).m_capacity = uVar6;
       }
-      uVar8 = (this->m_users).m_size;
-      if (this_00->m_data + uVar8 != (bdStructUserAccountID *)0x0) {
-        bdStructUserAccountID::bdStructUserAccountID(this_00->m_data + uVar8,pbVar3);
-        uVar8 = (this->m_users).m_size;
+      uVar7 = (this->m_users).m_size;
+      if (this_00->m_data + uVar7 != (bdStructUserAccountID *)0x0) {
+        bdStructUserAccountID::bdStructUserAccountID(this_00->m_data + uVar7,other);
+        uVar7 = (this->m_users).m_size;
       }
-      (this->m_users).m_size = uVar8 + 1;
+      (this->m_users).m_size = uVar7 + 1;
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)(local_a8 + 0x48));
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x48));
-      uVar8 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar8;
-      bVar9 = true;
-    } while (uVar8 < param_1->m_size);
+      uVar7 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar7;
+      expr = true;
+    } while (uVar7 < users->m_size);
   }
-  bdArray<bdUserAccountID>::~bdArray<bdUserAccountID>(param_1);
+  bdArray<bdUserAccountID>::~bdArray<bdUserAccountID>(users);
   return this;
 }
 
@@ -113,20 +113,20 @@ bdClansGetMembershipsByUsersRequest::bdClansGetMembershipsByUsersRequest
 
 void __thiscall
 bdClansGetMembershipsByUsersRequest::setUsers
-          (bdClansGetMembershipsByUsersRequest *this,bdArray<bdUserAccountID> *param_1)
+          (bdClansGetMembershipsByUsersRequest *this,bdArray<bdUserAccountID> *users)
 
 {
   bdArray<bdStructUserAccountID> *this_00;
   uint uVar1;
   bdStructUserAccountID *pbVar2;
+  bdStructUserAccountID *other;
   bdStructUserAccountID *pbVar3;
-  bdStructUserAccountID *pbVar4;
   bdStructUserAccountID *this_01;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  bool bVar9;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  uint uVar7;
+  bool expr;
   undefined1 auStackY_118 [32];
   undefined1 local_a8 [72];
   bdStructBufferSerializable local_60;
@@ -138,66 +138,66 @@ bdClansGetMembershipsByUsersRequest::setUsers
   this_00->m_data = (bdStructUserAccountID *)0x0;
   (this->m_users).m_capacity = 0;
   (this->m_users).m_size = 0;
-  uVar7 = 0;
-  if (param_1->m_size != 0) {
-    bVar9 = param_1->m_size != 0;
+  uVar6 = 0;
+  if (users->m_size != 0) {
+    expr = users->m_size != 0;
     do {
-      bdHandleAssert(bVar9,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdUserAccountID>::operator []",0x70,
                      "bdArray<T>::operator[], rangecheck failed");
-      pbVar3 = bdStructUserAccountID::bdStructUserAccountID
-                         ((bdStructUserAccountID *)local_a8,param_1->m_data + uVar7);
-      uVar6 = (this->m_users).m_size;
+      other = bdStructUserAccountID::bdStructUserAccountID
+                        ((bdStructUserAccountID *)local_a8,users->m_data + uVar6);
+      uVar5 = (this->m_users).m_size;
       uVar1 = (this->m_users).m_capacity;
-      if (uVar6 == uVar1) {
-        uVar8 = uVar1;
+      if (uVar5 == uVar1) {
+        uVar7 = uVar1;
         if (uVar1 == 0) {
-          uVar8 = 1;
+          uVar7 = 1;
         }
-        pbVar4 = (bdStructUserAccountID *)0x0;
-        uVar8 = uVar8 + uVar1;
-        if (uVar8 != 0) {
-          pbVar4 = bdMemory::allocate((ulonglong)uVar8 * 0x58);
+        pbVar3 = (bdStructUserAccountID *)0x0;
+        uVar7 = uVar7 + uVar1;
+        if (uVar7 != 0) {
+          pbVar3 = bdMemory::allocate((ulonglong)uVar7 * 0x58);
           uVar1 = (this->m_users).m_size;
           pbVar2 = this_00->m_data;
-          uVar6 = 0;
+          uVar5 = 0;
           if (uVar1 != 0) {
-            uVar5 = (ulonglong)uVar1;
-            this_01 = pbVar4;
+            uVar4 = (ulonglong)uVar1;
+            this_01 = pbVar3;
             do {
               if (this_01 != (bdStructUserAccountID *)0x0) {
                 bdStructUserAccountID::bdStructUserAccountID
                           (this_01,(bdStructUserAccountID *)
-                                   (((longlong)pbVar2 - (longlong)pbVar4) + (longlong)this_01));
+                                   (((longlong)pbVar2 - (longlong)pbVar3) + (longlong)this_01));
               }
               this_01 = this_01 + 1;
-              uVar5 = uVar5 - 1;
-            } while (uVar5 != 0);
-            uVar6 = (this->m_users).m_size;
+              uVar4 = uVar4 - 1;
+            } while (uVar4 != 0);
+            uVar5 = (this->m_users).m_size;
           }
         }
-        bdArray<bdStructUserAccountID>::destruct(this_00,this_00->m_data,uVar6);
+        bdArray<bdStructUserAccountID>::destruct(this_00,this_00->m_data,uVar5);
         bdMemory::deallocate(this_00->m_data);
-        this_00->m_data = pbVar4;
-        (this->m_users).m_capacity = uVar8;
+        this_00->m_data = pbVar3;
+        (this->m_users).m_capacity = uVar7;
       }
-      uVar6 = (this->m_users).m_size;
-      if (this_00->m_data + uVar6 != (bdStructUserAccountID *)0x0) {
-        bdStructUserAccountID::bdStructUserAccountID(this_00->m_data + uVar6,pbVar3);
-        uVar6 = (this->m_users).m_size;
+      uVar5 = (this->m_users).m_size;
+      if (this_00->m_data + uVar5 != (bdStructUserAccountID *)0x0) {
+        bdStructUserAccountID::bdStructUserAccountID(this_00->m_data + uVar5,other);
+        uVar5 = (this->m_users).m_size;
       }
-      (this->m_users).m_size = uVar6 + 1;
+      (this->m_users).m_size = uVar5 + 1;
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)(local_a8 + 0x48));
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x48));
-      uVar6 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-      bVar9 = true;
-    } while (uVar6 < param_1->m_size);
+      uVar5 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+      expr = true;
+    } while (uVar5 < users->m_size);
   }
-  bdArray<bdUserAccountID>::~bdArray<bdUserAccountID>(param_1);
+  bdArray<bdUserAccountID>::~bdArray<bdUserAccountID>(users);
   return;
 }
 
@@ -206,18 +206,18 @@ bdClansGetMembershipsByUsersRequest::setUsers
 
 void __thiscall
 bdClansGetMembershipsByUsersRequest::setKinds
-          (bdClansGetMembershipsByUsersRequest *this,ushort *param_1,ushort param_2)
+          (bdClansGetMembershipsByUsersRequest *this,ushort *kinds,ushort numKinds)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  this->m_numKinds = param_2;
+  this->m_numKinds = numKinds;
   uVar1 = 0;
-  if (param_2 != 0) {
+  if (numKinds != 0) {
     do {
       uVar2 = uVar1 + 1;
-      this->m_kinds[uVar1] = param_1[uVar1];
+      this->m_kinds[uVar1] = kinds[uVar1];
       uVar1 = uVar2;
     } while (uVar2 < this->m_numKinds);
   }
@@ -229,7 +229,7 @@ bdClansGetMembershipsByUsersRequest::setKinds
 
 bool __thiscall
 bdClansGetMembershipsByUsersRequest::serialize
-          (bdClansGetMembershipsByUsersRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansGetMembershipsByUsersRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -255,7 +255,7 @@ LAB_14367df09:
                        ,"bdArray<class bdStructUserAccountID>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,1,
+                          (serializer,1,
                            (bdStructBufferSerializable *)&(this->m_users).m_data[uVar6].field_0x38);
         if (!bVar2) goto LAB_14367df09;
         bVar2 = true;
@@ -267,7 +267,8 @@ LAB_14367df09:
   if (this->m_numKinds != 0) {
     do {
       if ((bVar2 == false) ||
-         (bVar2 = bdStructBufferSerializer::writeUInt16(param_1,3,this->m_kinds[uVar4]), !bVar2)) {
+         (bVar2 = bdStructBufferSerializer::writeUInt16(serializer,3,this->m_kinds[uVar4]), !bVar2))
+      {
         bVar2 = false;
       }
       else {
@@ -285,7 +286,7 @@ LAB_14367df09:
 
 bool __thiscall
 bdClansGetMembershipsByUsersRequest::deserialize
-          (bdClansGetMembershipsByUsersRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansGetMembershipsByUsersRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

@@ -2,16 +2,18 @@
 
 // 142BCFA20  addDependencies  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskqueue.cpp:17)
 
-void __thiscall hkTaskQueue::addDependencies(hkTaskQueue *this,Dependency *param_1,int param_2)
+void __thiscall
+hkTaskQueue::addDependencies(hkTaskQueue *this,Dependency *dependencies,int numDependencies)
 
 {
   longlong lVar1;
   
-  if (0 < param_2) {
-    lVar1 = (longlong)param_2;
+  if (0 < numDependencies) {
+    lVar1 = (longlong)numDependencies;
     do {
-      (**(code **)((longlong)*this + 0x28))(this,param_1->m_predecessor,param_1->m_successor);
-      param_1 = param_1 + 1;
+      (**(code **)((longlong)*this + 0x28))
+                (this,dependencies->m_predecessor,dependencies->m_successor);
+      dependencies = dependencies + 1;
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -21,7 +23,7 @@ void __thiscall hkTaskQueue::addDependencies(hkTaskQueue *this,Dependency *param
 
 // 142BCFCA0  isFinished  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskqueue.cpp:25)
 
-bool __thiscall hkTaskQueue::isFinished(hkTaskQueue *this,_Handle *param_1)
+bool __thiscall hkTaskQueue::isFinished(hkTaskQueue *this,_Handle *handle)
 
 {
   undefined4 local_res8 [4];
@@ -29,7 +31,7 @@ bool __thiscall hkTaskQueue::isFinished(hkTaskQueue *this,_Handle *param_1)
   
   local_res18[0] = 0;
   local_res8[0] = 0;
-  (**(code **)((longlong)*this + 0x50))(0,local_res18,local_res8,param_1);
+  (**(code **)((longlong)*this + 0x50))(0,local_res18,local_res8,handle);
   return true;
 }
 
@@ -40,62 +42,62 @@ bool __thiscall hkTaskQueue::isFinished(hkTaskQueue *this,_Handle *param_1)
 
 void __thiscall
 hkTaskQueue::processUntilFinished
-          (hkTaskQueue *this,float *param_1,float *param_2,_Handle **param_3,int param_4)
+          (hkTaskQueue *this,float *timeTaken,float *timeWaiting,_Handle **handles,int numHandles)
 
 {
   _Handle **pp_Var1;
   hkMemoryRouter *phVar2;
+  undefined8 *p;
   undefined8 *puVar3;
-  undefined8 *puVar4;
-  uint uVar5;
-  longlong lVar6;
+  uint numBytes;
+  longlong lVar4;
   undefined8 local_28 [2];
   
-  if (param_4 == 1) {
+  if (numHandles == 1) {
     (**(code **)((longlong)*this + 0x50))();
   }
-  else if (1 < param_4) {
+  else if (1 < numHandles) {
     (**(code **)((longlong)*this + 8))(this,local_28,1);
     (**(code **)((longlong)*this + 0x18))(this,local_28[0],0);
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar5 = param_4 * 0x10 + 0x7fU & 0xffffff80;
-    puVar3 = (phVar2->m_stack).m_cur;
-    if (((phVar2->m_stack).m_slabSize < (int)uVar5) ||
-       ((phVar2->m_stack).m_end < (void *)((longlong)(int)uVar5 + (longlong)puVar3))) {
-      puVar3 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar5);
+    numBytes = numHandles * 0x10 + 0x7fU & 0xffffff80;
+    p = (phVar2->m_stack).m_cur;
+    if (((phVar2->m_stack).m_slabSize < (int)numBytes) ||
+       ((phVar2->m_stack).m_end < (void *)((longlong)(int)numBytes + (longlong)p))) {
+      p = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,numBytes);
     }
     else {
-      (phVar2->m_stack).m_cur = (void *)((longlong)(int)uVar5 + (longlong)puVar3);
+      (phVar2->m_stack).m_cur = (void *)((longlong)(int)numBytes + (longlong)p);
     }
-    if (0 < param_4) {
-      lVar6 = 0;
-      puVar4 = puVar3;
+    if (0 < numHandles) {
+      lVar4 = 0;
+      puVar3 = p;
       do {
-        pp_Var1 = param_3 + lVar6;
-        lVar6 = lVar6 + 1;
-        *puVar4 = *pp_Var1;
-        puVar4[1] = local_28[0];
-        puVar4 = puVar4 + 2;
-      } while (lVar6 < param_4);
+        pp_Var1 = handles + lVar4;
+        lVar4 = lVar4 + 1;
+        *puVar3 = *pp_Var1;
+        puVar3[1] = local_28[0];
+        puVar3 = puVar3 + 2;
+      } while (lVar4 < numHandles);
     }
-    (**(code **)((longlong)*this + 0x30))(this,puVar3,param_4);
+    (**(code **)((longlong)*this + 0x30))(this,p,numHandles);
     (**(code **)((longlong)*this + 0x38))(this,local_28,1,0,8);
-    (**(code **)((longlong)*this + 0x50))(this,param_1,param_2,local_28[0]);
+    (**(code **)((longlong)*this + 0x50))(this,timeTaken,timeWaiting,local_28[0]);
     (**(code **)((longlong)*this + 0x10))(this,local_28,1);
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    if ((((phVar2->m_stack).m_slabSize < (int)uVar5) ||
-        ((void *)((longlong)(int)uVar5 + (longlong)puVar3) != (phVar2->m_stack).m_cur)) ||
-       ((phVar2->m_stack).m_firstNonLifoEnd == puVar3)) {
-      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,puVar3,uVar5);
+    if ((((phVar2->m_stack).m_slabSize < (int)numBytes) ||
+        ((void *)((longlong)(int)numBytes + (longlong)p) != (phVar2->m_stack).m_cur)) ||
+       ((phVar2->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar2->m_stack,p,numBytes);
     }
     else {
-      (phVar2->m_stack).m_cur = puVar3;
+      (phVar2->m_stack).m_cur = p;
     }
   }
   return;
@@ -106,15 +108,15 @@ hkTaskQueue::processUntilFinished
 
 _Handle * __thiscall
 hkTaskQueue::addAndSubmitTask
-          (hkTaskQueue *this,hkTask *param_1,int param_2,Enum param_3,Enum param_4)
+          (hkTaskQueue *this,hkTask *task,int multiplicity,Enum mode,Enum priority)
 
 {
   _Handle *local_res8;
   
   (**(code **)((longlong)*this + 8))(this,&local_res8,1);
-  (**(code **)((longlong)*this + 0x18))(this,local_res8,param_1,param_4);
-  if (param_2 != 1) {
-    (**(code **)((longlong)*this + 0x20))(this,local_res8,param_2,param_3);
+  (**(code **)((longlong)*this + 0x18))(this,local_res8,task,priority);
+  if (multiplicity != 1) {
+    (**(code **)((longlong)*this + 0x20))(this,local_res8,multiplicity,mode);
   }
   (**(code **)((longlong)*this + 0x38))(this,&local_res8,1,1,8);
   return local_res8;
@@ -123,7 +125,7 @@ hkTaskQueue::addAndSubmitTask
 
 // 142BCFDB0  processAndFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskqueue.cpp:73)
 
-void __thiscall hkTaskQueue::processAndFree(hkTaskQueue *this,_Handle *param_1)
+void __thiscall hkTaskQueue::processAndFree(hkTaskQueue *this,_Handle *handle)
 
 {
   undefined4 local_res8 [2];
@@ -132,8 +134,8 @@ void __thiscall hkTaskQueue::processAndFree(hkTaskQueue *this,_Handle *param_1)
   
   local_res18[0] = 0;
   local_res8[0] = 0;
-  local_res10 = param_1;
-  (**(code **)((longlong)*this + 0x50))(0,local_res18,local_res8,param_1);
+  local_res10 = handle;
+  (**(code **)((longlong)*this + 0x50))(0,local_res18,local_res8,handle);
   (**(code **)((longlong)*this + 0x10))(this,&local_res10,1);
   return;
 }
@@ -141,17 +143,17 @@ void __thiscall hkTaskQueue::processAndFree(hkTaskQueue *this,_Handle *param_1)
 
 // 142BD0050  submitGraphAndWait  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskqueue.cpp:82)
 
-void __thiscall hkTaskQueue::submitGraphAndWait(hkTaskQueue *this,hkTaskGraph *param_1,Enum param_2)
+void __thiscall hkTaskQueue::submitGraphAndWait(hkTaskQueue *this,hkTaskGraph *graph,Enum order)
 
 {
-  hkTaskGraph::submitToTaskQueueAndWait(param_1,this,param_2);
+  hkTaskGraph::submitToTaskQueueAndWait(graph,this,order);
   return;
 }
 
 
 // 142BCFCE0  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskqueue.cpp:96)
 
-void __thiscall hkTaskQueue_BatchingTask::process(hkTaskQueue_BatchingTask *this,Input *param_1)
+void __thiscall hkTaskQueue_BatchingTask::process(hkTaskQueue_BatchingTask *this,Input *input)
 
 {
   uint *puVar1;
@@ -160,7 +162,7 @@ void __thiscall hkTaskQueue_BatchingTask::process(hkTaskQueue_BatchingTask *this
   uint uVar4;
   
   (**(code **)((longlong)*this->m_batchProcessor + 0x10))
-            (this->m_batchProcessor,param_1,&this->m_batchInfo);
+            (this->m_batchProcessor,input,&this->m_batchInfo);
   puVar1 = this->m_nextItem;
   LOCK();
   uVar3 = *puVar1;
@@ -171,7 +173,7 @@ void __thiscall hkTaskQueue_BatchingTask::process(hkTaskQueue_BatchingTask *this
     do {
       auVar2 = vpminsd_avx(ZEXT416(uVar4),ZEXT416((this->m_batchInfo).m_maxBatchSize + uVar3));
       (**(code **)((longlong)*this->m_batchProcessor + 0x18))
-                (this->m_batchProcessor,param_1,&this->m_batchInfo,uVar3,auVar2._0_4_ - uVar3);
+                (this->m_batchProcessor,input,&this->m_batchInfo,uVar3,auVar2._0_4_ - uVar3);
       puVar1 = this->m_nextItem;
       LOCK();
       uVar3 = *puVar1;
@@ -183,7 +185,7 @@ void __thiscall hkTaskQueue_BatchingTask::process(hkTaskQueue_BatchingTask *this
                     /* WARNING: Could not recover jumptable at 0x000142bcfd7e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)((longlong)*this->m_batchProcessor + 0x20))
-            (this->m_batchProcessor,param_1,&this->m_batchInfo);
+            (this->m_batchProcessor,input,&this->m_batchInfo);
   return;
 }
 
@@ -196,7 +198,7 @@ void __thiscall hkTaskQueue_BatchingTask::process(hkTaskQueue_BatchingTask *this
 /* WARNING: Type propagation algorithm not settling */
 
 void __thiscall
-hkTaskQueue::forEach(hkTaskQueue *this,hkTaskBatchProcessor *param_1,BatchInfo *param_2)
+hkTaskQueue::forEach(hkTaskQueue *this,hkTaskBatchProcessor *batchProcessor,BatchInfo *batchInfo)
 
 {
   undefined1 auVar1 [16];
@@ -214,8 +216,8 @@ hkTaskQueue::forEach(hkTaskQueue *this,hkTaskBatchProcessor *param_1,BatchInfo *
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_158;
-  if (0 < param_2->m_numItems) {
-    local_110.m_batchInfo = *param_2;
+  if (0 < batchInfo->m_numItems) {
+    local_110.m_batchInfo = *batchInfo;
     local_c0[0] = 0;
     local_110._0_8_ = hkTaskQueue_BatchingTask::vftable;
     local_110.m_nextItem = local_c0;
@@ -233,8 +235,8 @@ hkTaskQueue::forEach(hkTaskQueue *this,hkTaskBatchProcessor *param_1,BatchInfo *
       local_110.m_batchInfo.m_maxBatchSize = iVar2;
     }
     iVar3 = (uint)(iVar3 % iVar2 != 0) + iVar3 / iVar2;
-    local_110.m_batchProcessor = param_1;
-    (**(code **)((longlong)*param_1 + 8))(param_1,&local_110.m_batchInfo,iVar3);
+    local_110.m_batchProcessor = batchProcessor;
+    (**(code **)((longlong)*batchProcessor + 8))(batchProcessor,&local_110.m_batchInfo,iVar3);
     if (iVar3 < 2) {
       local_c8 = 0;
       local_e0._8_16_ = (undefined1  [16])0x0;

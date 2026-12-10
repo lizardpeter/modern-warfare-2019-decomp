@@ -106,7 +106,7 @@ void __cdecl CL_Debug_DumpSkeletonMemoryData(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_Debug_TrackAllocSkeletonMemory(DObj *param_1,uint param_2,int param_3)
+void __cdecl CL_Debug_TrackAllocSkeletonMemory(DObj *obj,uint size,int skelMemPos)
 
 {
   long lVar1;
@@ -132,12 +132,12 @@ void __cdecl CL_Debug_TrackAllocSkeletonMemory(DObj *param_1,uint param_2,int pa
     }
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441efc18);
   }
-  pcVar3 = DObjGetName(param_1);
+  pcVar3 = DObjGetName(obj);
   s_skelMemTrackingData[lVar1].name = pcVar3;
-  if ((param_2 & 0x1f) == 0) {
+  if ((size & 0x1f) == 0) {
     iVar2 = cls.skelMemPoolSize - 0x10000;
-    s_skelMemTrackingData[lVar1].size = param_2;
-    if (iVar2 < param_3) {
+    s_skelMemTrackingData[lVar1].size = size;
+    if (iVar2 < skelMemPos) {
       LOCK();
       iVar2 = s_skelMemTrackingWarnDumpCount + 1;
       UNLOCK();
@@ -160,7 +160,7 @@ void __cdecl CL_Debug_TrackAllocSkeletonMemory(DObj *param_1,uint param_2,int pa
 
 // 141A0C4C0  CL_Debug_SortBoneInfoFunc  (client/cl_debug.cpp:130)
 
-int __cdecl CL_Debug_SortBoneInfoFunc(void *param_1,void *param_2)
+int __cdecl CL_Debug_SortBoneInfoFunc(void *pA,void *pB)
 
 {
   char cVar1;
@@ -169,20 +169,20 @@ int __cdecl CL_Debug_SortBoneInfoFunc(void *param_1,void *param_2)
   longlong lVar4;
   longlong lVar5;
   
-  if (*(uint *)((longlong)param_1 + 8) < *(uint *)((longlong)param_2 + 8)) {
+  if (*(uint *)((longlong)pA + 8) < *(uint *)((longlong)pB + 8)) {
     return 1;
   }
-  if (*(uint *)((longlong)param_2 + 8) < *(uint *)((longlong)param_1 + 8)) {
+  if (*(uint *)((longlong)pB + 8) < *(uint *)((longlong)pA + 8)) {
     return -1;
   }
-  pcVar3 = *(char **)param_2;
-  if (*(longlong *)param_1 == 0) {
+  pcVar3 = *(char **)pB;
+  if (*(longlong *)pA == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   if (pcVar3 != (char *)0x0) {
-    lVar5 = *(longlong *)param_1 - (longlong)pcVar3;
+    lVar5 = *(longlong *)pA - (longlong)pcVar3;
     lVar4 = 0x7fffffff;
     while( true ) {
       cVar1 = pcVar3[lVar5];

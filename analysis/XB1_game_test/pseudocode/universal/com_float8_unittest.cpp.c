@@ -363,18 +363,18 @@ void __cdecl Float8MathTest(void)
   undefined1 auVar125 [64];
   uint uVar126;
   undefined1 auVar127 [64];
-  float fVar128;
+  float max;
+  float min;
+  undefined1 auVar128 [16];
   float fVar129;
-  undefined1 auVar130 [16];
-  float fVar131;
+  undefined1 auVar130 [64];
+  undefined1 auVar131 [64];
   undefined1 auVar132 [64];
   undefined1 auVar133 [64];
   undefined1 auVar134 [64];
   undefined1 auVar135 [64];
   undefined1 auVar136 [64];
   undefined1 auVar137 [64];
-  undefined1 auVar138 [64];
-  undefined1 auVar139 [64];
   float local_134;
   float local_130;
   float local_12c;
@@ -464,69 +464,69 @@ void __cdecl Float8MathTest(void)
   undefined1 extraout_var_90 [60];
   
   puVar1 = GetRandSeed();
-  fVar128 = 8.0;
-  fVar129 = -8.0;
+  max = 8.0;
+  min = -8.0;
   g_unitSavedSeed = *puVar1;
   auVar124._0_4_ = I_flrand(-8.0,8.0);
   auVar124._4_60_ = extraout_var;
   auVar127 = ZEXT1664(auVar124._0_16_);
-  auVar125._0_4_ = I_flrand(fVar129,fVar128);
+  auVar125._0_4_ = I_flrand(min,max);
   auVar125._4_60_ = extraout_var_00;
-  auVar135 = ZEXT1664(auVar125._0_16_);
-  auVar134._0_4_ = I_flrand(fVar129,fVar128);
-  auVar134._4_60_ = extraout_var_01;
-  auVar132 = ZEXT1664(auVar134._0_16_);
-  fVar2 = I_flrand(fVar129,fVar128);
-  fVar3 = I_flrand(fVar129,fVar128);
-  fVar4 = I_flrand(fVar129,fVar128);
-  fVar5 = I_flrand(fVar129,fVar128);
-  fVar6 = I_flrand(fVar129,fVar128);
+  auVar133 = ZEXT1664(auVar125._0_16_);
+  auVar132._0_4_ = I_flrand(min,max);
+  auVar132._4_60_ = extraout_var_01;
+  auVar130 = ZEXT1664(auVar132._0_16_);
+  fVar2 = I_flrand(min,max);
+  fVar3 = I_flrand(min,max);
+  fVar4 = I_flrand(min,max);
+  fVar5 = I_flrand(min,max);
+  fVar6 = I_flrand(min,max);
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar133._0_4_ = I_flrand(fVar129,fVar128);
-  auVar133._4_60_ = extraout_var_02;
-  auVar125 = ZEXT1664(auVar133._0_16_);
-  auVar136._0_4_ = I_flrand(fVar129,fVar128);
-  auVar136._4_60_ = extraout_var_03;
-  auVar136 = ZEXT1664(auVar136._0_16_);
-  auVar138._0_4_ = I_flrand(fVar129,fVar128);
-  auVar138._4_60_ = extraout_var_04;
-  auVar133 = ZEXT1664(auVar138._0_16_);
-  fVar7 = I_flrand(fVar129,fVar128);
-  fVar8 = I_flrand(fVar129,fVar128);
-  fVar9 = I_flrand(fVar129,fVar128);
-  fVar10 = I_flrand(fVar129,fVar128);
-  fVar11 = I_flrand(fVar129,fVar128);
+  auVar131._0_4_ = I_flrand(min,max);
+  auVar131._4_60_ = extraout_var_02;
+  auVar125 = ZEXT1664(auVar131._0_16_);
+  auVar134._0_4_ = I_flrand(min,max);
+  auVar134._4_60_ = extraout_var_03;
+  auVar134 = ZEXT1664(auVar134._0_16_);
+  auVar136._0_4_ = I_flrand(min,max);
+  auVar136._4_60_ = extraout_var_04;
+  auVar131 = ZEXT1664(auVar136._0_16_);
+  fVar7 = I_flrand(min,max);
+  fVar8 = I_flrand(min,max);
+  fVar9 = I_flrand(min,max);
+  fVar10 = I_flrand(min,max);
+  fVar11 = I_flrand(min,max);
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar137._0_4_ = I_flrand(fVar129,fVar128);
-  auVar137._4_60_ = extraout_var_05;
-  auVar124 = ZEXT1664(auVar137._0_16_);
-  auVar139._0_4_ = I_flrand(fVar129,fVar128);
-  auVar139._4_60_ = extraout_var_06;
-  auVar137 = ZEXT1664(auVar139._0_16_);
-  fVar12 = I_flrand(fVar129,fVar128);
-  fVar13 = I_flrand(fVar129,fVar128);
-  fVar14 = I_flrand(fVar129,fVar128);
-  fVar15 = I_flrand(fVar129,fVar128);
-  fVar16 = I_flrand(fVar129,fVar128);
-  auVar34._0_4_ = I_flrand(fVar129,fVar128);
+  auVar135._0_4_ = I_flrand(min,max);
+  auVar135._4_60_ = extraout_var_05;
+  auVar124 = ZEXT1664(auVar135._0_16_);
+  auVar137._0_4_ = I_flrand(min,max);
+  auVar137._4_60_ = extraout_var_06;
+  auVar135 = ZEXT1664(auVar137._0_16_);
+  fVar12 = I_flrand(min,max);
+  fVar13 = I_flrand(min,max);
+  fVar14 = I_flrand(min,max);
+  fVar15 = I_flrand(min,max);
+  fVar16 = I_flrand(min,max);
+  auVar34._0_4_ = I_flrand(min,max);
   auVar34._4_60_ = extraout_var_07;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar14),ZEXT416((uint)fVar15),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar16),0x20);
   auVar17 = vinsertps_avx(auVar17,auVar34._0_16_,0x30);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar137._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar135._0_16_,0x10);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar12),0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar13),0x30);
   auVar22 = vinsertps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar9),0x10);
   auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar10),0x20);
   auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar11),0x30);
-  auVar21 = vinsertps_avx(auVar127._0_16_,auVar135._0_16_,0x10);
-  auVar21 = vinsertps_avx(auVar21,auVar132._0_16_,0x20);
+  auVar21 = vinsertps_avx(auVar127._0_16_,auVar133._0_16_,0x10);
+  auVar21 = vinsertps_avx(auVar21,auVar130._0_16_,0x20);
   auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)fVar2),0x30);
-  fVar131 = 0.001;
-  auVar20 = vinsertps_avx(auVar125._0_16_,auVar136._0_16_,0x10);
-  auVar20 = vinsertps_avx(auVar20,auVar133._0_16_,0x20);
+  fVar129 = 0.001;
+  auVar20 = vinsertps_avx(auVar125._0_16_,auVar134._0_16_,0x10);
+  auVar20 = vinsertps_avx(auVar20,auVar131._0_16_,0x20);
   auVar20 = vinsertps_avx(auVar20,ZEXT416((uint)fVar7),0x30);
   auVar19 = vinsertps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar4),0x10);
   auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)fVar5),0x20);
@@ -548,14 +548,14 @@ void __cdecl Float8MathTest(void)
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar18,auVar18,0x55);
-  if (0.001 <= ABS(auVar17._0_4_ - (auVar137._0_4_ * auVar136._0_4_ + auVar135._0_4_))) {
+  if (0.001 <= ABS(auVar17._0_4_ - (auVar135._0_4_ * auVar134._0_4_ + auVar133._0_4_))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar18,auVar18,0xaa);
-  if (0.001 <= ABS(auVar17._0_4_ - (fVar12 * auVar138._0_4_ + auVar134._0_4_))) {
+  if (0.001 <= ABS(auVar17._0_4_ - (fVar12 * auVar136._0_4_ + auVar132._0_4_))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -656,84 +656,84 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar127._0_4_ = I_flrand(fVar129,fVar128);
+  auVar127._0_4_ = I_flrand(min,max);
   auVar127._4_60_ = extraout_var_08;
   auVar124 = ZEXT1664(auVar127._0_16_);
-  auVar132._0_4_ = I_flrand(fVar129,fVar128);
-  auVar132._4_60_ = extraout_var_09;
-  auVar134 = ZEXT1664(auVar132._0_16_);
-  auVar135._0_4_ = I_flrand(fVar129,fVar128);
-  auVar135._4_60_ = extraout_var_10;
-  auVar133 = ZEXT1664(auVar135._0_16_);
-  auVar35._0_4_ = I_flrand(fVar129,fVar128);
+  auVar130._0_4_ = I_flrand(min,max);
+  auVar130._4_60_ = extraout_var_09;
+  auVar132 = ZEXT1664(auVar130._0_16_);
+  auVar133._0_4_ = I_flrand(min,max);
+  auVar133._4_60_ = extraout_var_10;
+  auVar131 = ZEXT1664(auVar133._0_16_);
+  auVar35._0_4_ = I_flrand(min,max);
   auVar35._4_60_ = extraout_var_11;
-  auVar136 = ZEXT1664(auVar35._0_16_);
-  auVar36._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar35._0_16_);
+  auVar36._0_4_ = I_flrand(min,max);
   auVar36._4_60_ = extraout_var_12;
-  auVar138 = ZEXT1664(auVar36._0_16_);
-  auVar37._0_4_ = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar36._0_16_);
+  auVar37._0_4_ = I_flrand(min,max);
   auVar37._4_60_ = extraout_var_13;
   auVar125 = ZEXT1664(auVar37._0_16_);
-  local_134 = I_flrand(fVar129,fVar128);
-  auVar38._0_4_ = I_flrand(fVar129,fVar128);
-  auVar21 = auVar136._0_16_;
-  auVar20 = auVar138._0_16_;
-  auVar22 = auVar133._0_16_;
+  local_134 = I_flrand(min,max);
+  auVar38._0_4_ = I_flrand(min,max);
+  auVar21 = auVar134._0_16_;
+  auVar20 = auVar136._0_16_;
+  auVar22 = auVar131._0_16_;
   auVar19 = auVar125._0_16_;
-  auVar23 = auVar134._0_16_;
+  auVar23 = auVar132._0_16_;
   auVar17 = auVar124._0_16_;
   auVar38._4_60_ = extraout_var_14;
   auVar18 = auVar38._0_16_;
   auVar123._0_12_ = ZEXT812(0);
   auVar123._12_4_ = 0;
-  auVar130 = SUB6416(ZEXT464(0x3dcccccd),0);
+  auVar128 = SUB6416(ZEXT464(0x3dcccccd),0);
   auVar117 = SUB6416(ZEXT464(0xbdcccccd),0);
   if ((float)(auVar124._0_4_ & uVar126) <= 0.1) {
     auVar17 = vcmpss_avx(auVar123,auVar17,2);
-    auVar17 = vblendvps_avx(auVar117,auVar130,auVar17);
+    auVar17 = vblendvps_avx(auVar117,auVar128,auVar17);
+  }
+  if ((float)(auVar132._0_4_ & uVar126) <= 0.1) {
+    auVar23 = vcmpss_avx(auVar123,auVar23,2);
+    auVar23 = vblendvps_avx(auVar117,auVar128,auVar23);
+  }
+  if ((float)(auVar131._0_4_ & uVar126) <= 0.1) {
+    auVar22 = vcmpss_avx(auVar123,auVar22,2);
+    auVar22 = vblendvps_avx(auVar117,auVar128,auVar22);
   }
   if ((float)(auVar134._0_4_ & uVar126) <= 0.1) {
-    auVar23 = vcmpss_avx(auVar123,auVar23,2);
-    auVar23 = vblendvps_avx(auVar117,auVar130,auVar23);
-  }
-  if ((float)(auVar133._0_4_ & uVar126) <= 0.1) {
-    auVar22 = vcmpss_avx(auVar123,auVar22,2);
-    auVar22 = vblendvps_avx(auVar117,auVar130,auVar22);
+    auVar21 = vcmpss_avx(auVar123,auVar21,2);
+    auVar21 = vblendvps_avx(auVar117,auVar128,auVar21);
   }
   if ((float)(auVar136._0_4_ & uVar126) <= 0.1) {
-    auVar21 = vcmpss_avx(auVar123,auVar21,2);
-    auVar21 = vblendvps_avx(auVar117,auVar130,auVar21);
-  }
-  if ((float)(auVar138._0_4_ & uVar126) <= 0.1) {
     auVar20 = vcmpss_avx(auVar123,auVar20,2);
-    auVar20 = vblendvps_avx(auVar117,auVar130,auVar20);
+    auVar20 = vblendvps_avx(auVar117,auVar128,auVar20);
   }
   local_130 = auVar37._0_4_;
   if ((float)(auVar125._0_4_ & uVar126) <= 0.1) {
     auVar19 = vcmpss_avx(auVar123,auVar19,2);
-    auVar19 = vblendvps_avx(auVar117,auVar130,auVar19);
+    auVar19 = vblendvps_avx(auVar117,auVar128,auVar19);
     local_130 = auVar19._0_4_;
   }
   auVar118 = ZEXT416((uint)local_134);
   if ((float)((uint)local_134 & uVar126) <= 0.1) {
     auVar118 = vcmpss_avx(auVar123,ZEXT416((uint)local_134),2);
-    auVar118 = vblendvps_avx(auVar117,auVar130,auVar118);
+    auVar118 = vblendvps_avx(auVar117,auVar128,auVar118);
     local_134 = auVar118._0_4_;
   }
   local_12c = auVar38._0_4_;
   if ((float)((uint)auVar38._0_4_ & uVar126) <= 0.1) {
     auVar18 = vcmpss_avx(auVar123,auVar18,2);
-    auVar18 = vblendvps_avx(auVar117,auVar130,auVar18);
+    auVar18 = vblendvps_avx(auVar117,auVar128,auVar18);
     local_12c = auVar18._0_4_;
   }
-  auVar130 = vinsertps_avx(auVar17,auVar23,0x10);
-  auVar130 = vinsertps_avx(auVar130,auVar22,0x20);
-  auVar130 = vinsertps_avx(auVar130,auVar21,0x30);
+  auVar128 = vinsertps_avx(auVar17,auVar23,0x10);
+  auVar128 = vinsertps_avx(auVar128,auVar22,0x20);
+  auVar128 = vinsertps_avx(auVar128,auVar21,0x30);
   auVar19 = vinsertps_avx(auVar20,auVar19,0x10);
   auVar19 = vinsertps_avx(auVar19,auVar118,0x20);
   auVar19 = vinsertps_avx(auVar19,auVar18,0x30);
   auVar25._16_16_ = auVar19;
-  auVar25._0_16_ = auVar130;
+  auVar25._0_16_ = auVar128;
   auVar24 = vrcpps_avx(auVar25);
   auVar19 = auVar24._0_16_;
   if (0.004 <= (float)((uint)(auVar24._0_4_ - 1.0 / auVar17._0_4_) & uVar126)) {
@@ -793,48 +793,48 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar39._0_4_ = I_flrand(fVar129,fVar128);
+  auVar39._0_4_ = I_flrand(min,max);
   auVar39._4_60_ = extraout_var_15;
   auVar125 = ZEXT1664(auVar39._0_16_);
-  auVar40._0_4_ = I_flrand(fVar129,fVar128);
+  auVar40._0_4_ = I_flrand(min,max);
   auVar40._4_60_ = extraout_var_16;
-  auVar133 = ZEXT1664(auVar40._0_16_);
-  auVar41._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar40._0_16_);
+  auVar41._0_4_ = I_flrand(min,max);
   auVar41._4_60_ = extraout_var_17;
-  auVar138 = ZEXT1664(auVar41._0_16_);
-  fVar2 = I_flrand(fVar129,fVar128);
-  fVar3 = I_flrand(fVar129,fVar128);
-  fVar4 = I_flrand(fVar129,fVar128);
-  fVar5 = I_flrand(fVar129,fVar128);
-  fVar6 = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar41._0_16_);
+  fVar2 = I_flrand(min,max);
+  fVar3 = I_flrand(min,max);
+  fVar4 = I_flrand(min,max);
+  fVar5 = I_flrand(min,max);
+  fVar6 = I_flrand(min,max);
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar42._0_4_ = I_flrand(fVar129,fVar128);
+  auVar42._0_4_ = I_flrand(min,max);
   auVar42._4_60_ = extraout_var_18;
   auVar124 = ZEXT1664(auVar42._0_16_);
-  auVar43._0_4_ = I_flrand(fVar129,fVar128);
+  auVar43._0_4_ = I_flrand(min,max);
   auVar43._4_60_ = extraout_var_19;
-  auVar136 = ZEXT1664(auVar43._0_16_);
-  auVar44._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar43._0_16_);
+  auVar44._0_4_ = I_flrand(min,max);
   auVar44._4_60_ = extraout_var_20;
-  auVar134 = ZEXT1664(auVar44._0_16_);
-  fVar7 = I_flrand(fVar129,fVar128);
-  fVar8 = I_flrand(fVar129,fVar128);
-  fVar9 = I_flrand(fVar129,fVar128);
-  fVar10 = I_flrand(fVar129,fVar128);
-  auVar45._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar44._0_16_);
+  fVar7 = I_flrand(min,max);
+  fVar8 = I_flrand(min,max);
+  fVar9 = I_flrand(min,max);
+  fVar10 = I_flrand(min,max);
+  auVar45._0_4_ = I_flrand(min,max);
   auVar45._4_60_ = extraout_var_21;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar9),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar10),0x20);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar136._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar132._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar7),0x30);
   auVar17 = vinsertps_avx(auVar17,auVar45._0_16_,0x30);
   auVar22 = vinsertps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar4),0x10);
   auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar5),0x20);
   auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar6),0x30);
-  auVar21 = vinsertps_avx(auVar125._0_16_,auVar133._0_16_,0x10);
-  auVar21 = vinsertps_avx(auVar21,auVar138._0_16_,0x20);
+  auVar21 = vinsertps_avx(auVar125._0_16_,auVar131._0_16_,0x10);
+  auVar21 = vinsertps_avx(auVar21,auVar136._0_16_,0x20);
   auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)fVar2),0x30);
   auVar20._0_4_ = auVar23._0_4_ + auVar21._0_4_;
   auVar20._4_4_ = auVar23._4_4_ + auVar21._4_4_;
@@ -845,56 +845,56 @@ void __cdecl Float8MathTest(void)
   auVar26._20_4_ = auVar17._4_4_ + auVar22._4_4_;
   auVar26._24_4_ = auVar17._8_4_ + auVar22._8_4_;
   auVar26._28_4_ = auVar17._12_4_ + auVar22._12_4_;
-  if (fVar131 <= (float)((uint)(auVar20._0_4_ - (auVar124._0_4_ + auVar125._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar20._0_4_ - (auVar124._0_4_ + auVar125._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar20,auVar20,0x55);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - (auVar136._0_4_ + auVar133._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - (auVar134._0_4_ + auVar131._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar20,auVar20,0xaa);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - (auVar138._0_4_ + auVar44._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - (auVar136._0_4_ + auVar44._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar20,auVar20,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - (fVar7 + fVar2)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - (fVar7 + fVar2)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar26._16_16_;
-  if (fVar131 <= (float)((uint)(auVar26._16_4_ - (fVar8 + fVar3)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar26._16_4_ - (fVar8 + fVar3)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - (fVar9 + fVar4)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - (fVar9 + fVar4)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - (fVar10 + fVar5)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - (fVar10 + fVar5)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - (auVar45._0_4_ + fVar6)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - (auVar45._0_4_ + fVar6)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -902,105 +902,105 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar46._0_4_ = I_flrand(fVar129,fVar128);
+  auVar46._0_4_ = I_flrand(min,max);
   auVar46._4_60_ = extraout_var_22;
   auVar125 = ZEXT1664(auVar46._0_16_);
-  auVar47._0_4_ = I_flrand(fVar129,fVar128);
+  auVar47._0_4_ = I_flrand(min,max);
   auVar47._4_60_ = extraout_var_23;
-  auVar133 = ZEXT1664(auVar47._0_16_);
-  auVar48._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar47._0_16_);
+  auVar48._0_4_ = I_flrand(min,max);
   auVar48._4_60_ = extraout_var_24;
-  auVar138 = ZEXT1664(auVar48._0_16_);
-  fVar2 = I_flrand(fVar129,fVar128);
-  fVar3 = I_flrand(fVar129,fVar128);
-  fVar4 = I_flrand(fVar129,fVar128);
-  fVar5 = I_flrand(fVar129,fVar128);
-  fVar6 = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar48._0_16_);
+  fVar2 = I_flrand(min,max);
+  fVar3 = I_flrand(min,max);
+  fVar4 = I_flrand(min,max);
+  fVar5 = I_flrand(min,max);
+  fVar6 = I_flrand(min,max);
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar49._0_4_ = I_flrand(fVar129,fVar128);
+  auVar49._0_4_ = I_flrand(min,max);
   auVar49._4_60_ = extraout_var_25;
   auVar124 = ZEXT1664(auVar49._0_16_);
-  auVar50._0_4_ = I_flrand(fVar129,fVar128);
+  auVar50._0_4_ = I_flrand(min,max);
   auVar50._4_60_ = extraout_var_26;
-  auVar136 = ZEXT1664(auVar50._0_16_);
-  auVar51._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar50._0_16_);
+  auVar51._0_4_ = I_flrand(min,max);
   auVar51._4_60_ = extraout_var_27;
-  auVar134 = ZEXT1664(auVar51._0_16_);
-  fVar7 = I_flrand(fVar129,fVar128);
-  fVar8 = I_flrand(fVar129,fVar128);
-  fVar9 = I_flrand(fVar129,fVar128);
-  fVar10 = I_flrand(fVar129,fVar128);
-  auVar52._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar51._0_16_);
+  fVar7 = I_flrand(min,max);
+  fVar8 = I_flrand(min,max);
+  fVar9 = I_flrand(min,max);
+  fVar10 = I_flrand(min,max);
+  auVar52._0_4_ = I_flrand(min,max);
   auVar52._4_60_ = extraout_var_28;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar4),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar5),0x20);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar6),0x30);
-  auVar23 = vinsertps_avx(auVar125._0_16_,auVar133._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar138._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar125._0_16_,auVar131._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar2),0x30);
   auVar119._16_16_ = auVar17;
   auVar119._0_16_ = auVar23;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar9),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar10),0x20);
   auVar17 = vinsertps_avx(auVar17,auVar52._0_16_,0x30);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar136._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar132._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar7),0x30);
   auVar27._16_16_ = auVar17;
   auVar27._0_16_ = auVar23;
   auVar24 = vsubps_avx(auVar119,auVar27);
   auVar17 = auVar24._0_16_;
-  if (fVar131 <= (float)((uint)(auVar24._0_4_ - (auVar125._0_4_ - auVar124._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar24._0_4_ - (auVar125._0_4_ - auVar124._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - (auVar133._0_4_ - auVar136._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - (auVar131._0_4_ - auVar134._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - (auVar138._0_4_ - auVar51._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - (auVar136._0_4_ - auVar51._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - (fVar2 - fVar7)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - (fVar2 - fVar7)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar24._16_16_;
-  if (fVar131 <= (float)((uint)(auVar24._16_4_ - (fVar3 - fVar8)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar24._16_4_ - (fVar3 - fVar8)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - (fVar4 - fVar9)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - (fVar4 - fVar9)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - (fVar5 - fVar10)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - (fVar5 - fVar10)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - (fVar6 - auVar52._0_4_)) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - (fVar6 - auVar52._0_4_)) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -1008,48 +1008,48 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar53._0_4_ = I_flrand(fVar129,fVar128);
+  auVar53._0_4_ = I_flrand(min,max);
   auVar53._4_60_ = extraout_var_29;
   auVar125 = ZEXT1664(auVar53._0_16_);
-  auVar54._0_4_ = I_flrand(fVar129,fVar128);
+  auVar54._0_4_ = I_flrand(min,max);
   auVar54._4_60_ = extraout_var_30;
-  auVar133 = ZEXT1664(auVar54._0_16_);
-  auVar55._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar54._0_16_);
+  auVar55._0_4_ = I_flrand(min,max);
   auVar55._4_60_ = extraout_var_31;
-  auVar138 = ZEXT1664(auVar55._0_16_);
-  fVar2 = I_flrand(fVar129,fVar128);
-  fVar3 = I_flrand(fVar129,fVar128);
-  fVar4 = I_flrand(fVar129,fVar128);
-  fVar5 = I_flrand(fVar129,fVar128);
-  fVar6 = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar55._0_16_);
+  fVar2 = I_flrand(min,max);
+  fVar3 = I_flrand(min,max);
+  fVar4 = I_flrand(min,max);
+  fVar5 = I_flrand(min,max);
+  fVar6 = I_flrand(min,max);
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar56._0_4_ = I_flrand(fVar129,fVar128);
+  auVar56._0_4_ = I_flrand(min,max);
   auVar56._4_60_ = extraout_var_32;
   auVar124 = ZEXT1664(auVar56._0_16_);
-  auVar57._0_4_ = I_flrand(fVar129,fVar128);
+  auVar57._0_4_ = I_flrand(min,max);
   auVar57._4_60_ = extraout_var_33;
-  auVar136 = ZEXT1664(auVar57._0_16_);
-  auVar58._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar57._0_16_);
+  auVar58._0_4_ = I_flrand(min,max);
   auVar58._4_60_ = extraout_var_34;
-  auVar134 = ZEXT1664(auVar58._0_16_);
-  fVar7 = I_flrand(fVar129,fVar128);
-  fVar8 = I_flrand(fVar129,fVar128);
-  fVar9 = I_flrand(fVar129,fVar128);
-  fVar10 = I_flrand(fVar129,fVar128);
-  auVar59._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar58._0_16_);
+  fVar7 = I_flrand(min,max);
+  fVar8 = I_flrand(min,max);
+  fVar9 = I_flrand(min,max);
+  fVar10 = I_flrand(min,max);
+  auVar59._0_4_ = I_flrand(min,max);
   auVar59._4_60_ = extraout_var_35;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar9),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar10),0x20);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar136._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar132._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar7),0x30);
   auVar17 = vinsertps_avx(auVar17,auVar59._0_16_,0x30);
   auVar22 = vinsertps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar4),0x10);
   auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar5),0x20);
   auVar22 = vinsertps_avx(auVar22,ZEXT416((uint)fVar6),0x30);
-  auVar21 = vinsertps_avx(auVar125._0_16_,auVar133._0_16_,0x10);
-  auVar21 = vinsertps_avx(auVar21,auVar138._0_16_,0x20);
+  auVar21 = vinsertps_avx(auVar125._0_16_,auVar131._0_16_,0x10);
+  auVar21 = vinsertps_avx(auVar21,auVar136._0_16_,0x20);
   auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)fVar2),0x30);
   auVar19._0_4_ = auVar23._0_4_ * auVar21._0_4_;
   auVar19._4_4_ = auVar23._4_4_ * auVar21._4_4_;
@@ -1060,56 +1060,56 @@ void __cdecl Float8MathTest(void)
   auVar28._20_4_ = auVar17._4_4_ * auVar22._4_4_;
   auVar28._24_4_ = auVar17._8_4_ * auVar22._8_4_;
   auVar28._28_4_ = auVar17._12_4_ * auVar22._12_4_;
-  if (fVar131 <= (float)((uint)(auVar19._0_4_ - auVar124._0_4_ * auVar125._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar19._0_4_ - auVar124._0_4_ * auVar125._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar19,auVar19,0x55);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar136._0_4_ * auVar133._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar134._0_4_ * auVar131._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar19,auVar19,0xaa);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar138._0_4_ * auVar58._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar136._0_4_ * auVar58._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar19,auVar19,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - fVar7 * fVar2) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - fVar7 * fVar2) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar28._16_16_;
-  if (fVar131 <= (float)((uint)(auVar28._16_4_ - fVar8 * fVar3) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar28._16_4_ - fVar8 * fVar3) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - fVar9 * fVar4) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - fVar9 * fVar4) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - fVar10 * fVar5) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - fVar10 * fVar5) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar59._0_4_ * fVar6) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar59._0_4_ * fVar6) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -1117,105 +1117,105 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar60._0_4_ = I_flrand(fVar129,fVar128);
+  auVar60._0_4_ = I_flrand(min,max);
   auVar60._4_60_ = extraout_var_36;
   auVar125 = ZEXT1664(auVar60._0_16_);
-  auVar61._0_4_ = I_flrand(fVar129,fVar128);
+  auVar61._0_4_ = I_flrand(min,max);
   auVar61._4_60_ = extraout_var_37;
-  auVar133 = ZEXT1664(auVar61._0_16_);
-  auVar62._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar61._0_16_);
+  auVar62._0_4_ = I_flrand(min,max);
   auVar62._4_60_ = extraout_var_38;
-  auVar138 = ZEXT1664(auVar62._0_16_);
-  fVar2 = I_flrand(fVar129,fVar128);
-  fVar3 = I_flrand(fVar129,fVar128);
-  fVar4 = I_flrand(fVar129,fVar128);
-  fVar5 = I_flrand(fVar129,fVar128);
-  fVar6 = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar62._0_16_);
+  fVar2 = I_flrand(min,max);
+  fVar3 = I_flrand(min,max);
+  fVar4 = I_flrand(min,max);
+  fVar5 = I_flrand(min,max);
+  fVar6 = I_flrand(min,max);
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar63._0_4_ = I_flrand(fVar129,fVar128);
+  auVar63._0_4_ = I_flrand(min,max);
   auVar63._4_60_ = extraout_var_39;
   auVar124 = ZEXT1664(auVar63._0_16_);
-  auVar64._0_4_ = I_flrand(fVar129,fVar128);
+  auVar64._0_4_ = I_flrand(min,max);
   auVar64._4_60_ = extraout_var_40;
-  auVar136 = ZEXT1664(auVar64._0_16_);
-  auVar65._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar64._0_16_);
+  auVar65._0_4_ = I_flrand(min,max);
   auVar65._4_60_ = extraout_var_41;
-  auVar134 = ZEXT1664(auVar65._0_16_);
-  fVar7 = I_flrand(fVar129,fVar128);
-  fVar8 = I_flrand(fVar129,fVar128);
-  fVar9 = I_flrand(fVar129,fVar128);
-  fVar10 = I_flrand(fVar129,fVar128);
-  auVar66._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar65._0_16_);
+  fVar7 = I_flrand(min,max);
+  fVar8 = I_flrand(min,max);
+  fVar9 = I_flrand(min,max);
+  fVar10 = I_flrand(min,max);
+  auVar66._0_4_ = I_flrand(min,max);
   auVar66._4_60_ = extraout_var_42;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar4),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar5),0x20);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar6),0x30);
-  auVar23 = vinsertps_avx(auVar125._0_16_,auVar133._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar138._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar125._0_16_,auVar131._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar2),0x30);
   auVar120._16_16_ = auVar17;
   auVar120._0_16_ = auVar23;
   auVar17 = vinsertps_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar9),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar10),0x20);
   auVar17 = vinsertps_avx(auVar17,auVar66._0_16_,0x30);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar136._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar132._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,ZEXT416((uint)fVar7),0x30);
   auVar29._16_16_ = auVar17;
   auVar29._0_16_ = auVar23;
   auVar24 = vdivps_avx(auVar120,auVar29);
   auVar17 = auVar24._0_16_;
-  if (fVar131 <= (float)((uint)(auVar24._0_4_ - auVar125._0_4_ / auVar124._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar24._0_4_ - auVar125._0_4_ / auVar124._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - auVar133._0_4_ / auVar136._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - auVar131._0_4_ / auVar134._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - auVar138._0_4_ / auVar65._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - auVar136._0_4_ / auVar65._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - fVar2 / fVar7) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - fVar2 / fVar7) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar24._16_16_;
-  if (fVar131 <= (float)((uint)(auVar24._16_4_ - fVar3 / fVar8) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar24._16_4_ - fVar3 / fVar8) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - fVar4 / fVar9) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - fVar4 / fVar9) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - fVar5 / fVar10) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - fVar5 / fVar10) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - fVar6 / auVar66._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - fVar6 / auVar66._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -1223,32 +1223,32 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar67._0_4_ = I_flrand(fVar129,fVar128);
+  auVar67._0_4_ = I_flrand(min,max);
   auVar67._4_60_ = extraout_var_43;
   auVar124 = ZEXT1664(auVar67._0_16_);
-  auVar68._0_4_ = I_flrand(fVar129,fVar128);
+  auVar68._0_4_ = I_flrand(min,max);
   auVar68._4_60_ = extraout_var_44;
-  auVar134 = ZEXT1664(auVar68._0_16_);
-  auVar69._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar68._0_16_);
+  auVar69._0_4_ = I_flrand(min,max);
   auVar69._4_60_ = extraout_var_45;
-  auVar133 = ZEXT1664(auVar69._0_16_);
-  auVar70._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar69._0_16_);
+  auVar70._0_4_ = I_flrand(min,max);
   auVar70._4_60_ = extraout_var_46;
-  auVar136 = ZEXT1664(auVar70._0_16_);
-  auVar71._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar70._0_16_);
+  auVar71._0_4_ = I_flrand(min,max);
   auVar71._4_60_ = extraout_var_47;
   auVar125 = ZEXT1664(auVar71._0_16_);
-  fVar2 = I_flrand(fVar129,fVar128);
-  fVar3 = I_flrand(fVar129,fVar128);
-  fVar4 = I_flrand(fVar129,fVar128);
-  auVar72._0_4_ = I_flrand(fVar129,fVar128);
+  fVar2 = I_flrand(min,max);
+  fVar3 = I_flrand(min,max);
+  fVar4 = I_flrand(min,max);
+  auVar72._0_4_ = I_flrand(min,max);
   auVar72._4_60_ = extraout_var_48;
   auVar17 = vinsertps_avx(auVar125._0_16_,ZEXT416((uint)fVar2),0x10);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar3),0x20);
   auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar4),0x30);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar133._0_16_,0x20);
-  auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x30);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar132._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar131._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x30);
   auVar22 = vshufps_avx(auVar72._0_16_,auVar72._0_16_,0);
   auVar21._0_4_ = auVar23._0_4_ * auVar22._0_4_;
   auVar21._4_4_ = auVar23._4_4_ * auVar22._4_4_;
@@ -1259,56 +1259,56 @@ void __cdecl Float8MathTest(void)
   auVar30._20_4_ = auVar17._4_4_ * auVar22._4_4_;
   auVar30._24_4_ = auVar17._8_4_ * auVar22._8_4_;
   auVar30._28_4_ = auVar17._12_4_ * auVar22._12_4_;
-  if (fVar131 <= (float)((uint)(auVar21._0_4_ - auVar72._0_4_ * auVar124._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar21._0_4_ - auVar72._0_4_ * auVar124._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar21,auVar21,0x55);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * auVar134._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * auVar132._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar21,auVar21,0xaa);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * auVar133._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * auVar131._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar21,auVar21,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * auVar136._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * auVar134._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar30._16_16_;
-  if (fVar131 <= (float)((uint)(auVar30._16_4_ - auVar72._0_4_ * auVar71._0_4_) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar30._16_4_ - auVar72._0_4_ * auVar71._0_4_) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - auVar72._0_4_ * fVar2) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - auVar72._0_4_ * fVar2) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (fVar131 <= (float)((uint)(auVar23._0_4_ - auVar72._0_4_ * fVar3) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar23._0_4_ - auVar72._0_4_ * fVar3) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (fVar131 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * fVar4) & uVar126)) {
+  if (fVar129 <= (float)((uint)(auVar17._0_4_ - auVar72._0_4_ * fVar4) & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -1316,35 +1316,35 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar73._0_4_ = I_flrand(fVar129,fVar128);
+  auVar73._0_4_ = I_flrand(min,max);
   auVar73._4_60_ = extraout_var_49;
   auVar124 = ZEXT1664(auVar73._0_16_);
-  auVar74._0_4_ = I_flrand(fVar129,fVar128);
+  auVar74._0_4_ = I_flrand(min,max);
   auVar74._4_60_ = extraout_var_50;
-  auVar133 = ZEXT1664(auVar74._0_16_);
-  auVar75._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar74._0_16_);
+  auVar75._0_4_ = I_flrand(min,max);
   auVar75._4_60_ = extraout_var_51;
-  auVar136 = ZEXT1664(auVar75._0_16_);
-  auVar76._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar75._0_16_);
+  auVar76._0_4_ = I_flrand(min,max);
   auVar76._4_60_ = extraout_var_52;
-  auVar138 = ZEXT1664(auVar76._0_16_);
-  auVar77._0_4_ = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar76._0_16_);
+  auVar77._0_4_ = I_flrand(min,max);
   auVar77._4_60_ = extraout_var_53;
-  auVar137 = ZEXT1664(auVar77._0_16_);
-  auVar78._0_4_ = I_flrand(fVar129,fVar128);
+  auVar135 = ZEXT1664(auVar77._0_16_);
+  auVar78._0_4_ = I_flrand(min,max);
   auVar78._4_60_ = extraout_var_54;
   auVar125 = ZEXT1664(auVar78._0_16_);
-  auVar79._0_4_ = I_flrand(fVar129,fVar128);
+  auVar79._0_4_ = I_flrand(min,max);
   auVar79._4_60_ = extraout_var_55;
-  auVar134 = ZEXT1664(auVar79._0_16_);
-  auVar80._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar79._0_16_);
+  auVar80._0_4_ = I_flrand(min,max);
   auVar80._4_60_ = extraout_var_56;
-  auVar17 = vinsertps_avx(auVar137._0_16_,auVar125._0_16_,0x10);
-  auVar17 = vinsertps_avx(auVar17,auVar134._0_16_,0x20);
+  auVar17 = vinsertps_avx(auVar135._0_16_,auVar125._0_16_,0x10);
+  auVar17 = vinsertps_avx(auVar17,auVar132._0_16_,0x20);
   auVar17 = vinsertps_avx(auVar17,auVar80._0_16_,0x30);
-  auVar23 = vinsertps_avx(auVar124._0_16_,auVar133._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x20);
-  auVar23 = vinsertps_avx(auVar23,auVar138._0_16_,0x30);
+  auVar23 = vinsertps_avx(auVar124._0_16_,auVar131._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x20);
+  auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x30);
   auVar115._16_16_ = auVar17;
   auVar115._0_16_ = auVar23;
   auVar24 = vsubps_avx(ZEXT832(0) << 0x20,auVar115);
@@ -1356,28 +1356,28 @@ void __cdecl Float8MathTest(void)
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (auVar23._0_4_ != -auVar133._0_4_) {
+  if (auVar23._0_4_ != -auVar131._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0xaa);
-  if (auVar23._0_4_ != -auVar136._0_4_) {
+  if (auVar23._0_4_ != -auVar134._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar17,auVar17,0xff);
-  if (auVar17._0_4_ != -auVar138._0_4_) {
+  if (auVar17._0_4_ != -auVar136._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar24._16_16_;
-  if (auVar24._16_4_ != -auVar137._0_4_) {
+  if (auVar24._16_4_ != -auVar135._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -1406,35 +1406,35 @@ void __cdecl Float8MathTest(void)
   }
   puVar1 = GetRandSeed();
   g_unitSavedSeed = *puVar1;
-  auVar81._0_4_ = I_flrand(fVar129,fVar128);
+  auVar81._0_4_ = I_flrand(min,max);
   auVar81._4_60_ = extraout_var_57;
   auVar124 = ZEXT1664(auVar81._0_16_);
-  auVar82._0_4_ = I_flrand(fVar129,fVar128);
+  auVar82._0_4_ = I_flrand(min,max);
   auVar82._4_60_ = extraout_var_58;
-  auVar134 = ZEXT1664(auVar82._0_16_);
-  auVar83._0_4_ = I_flrand(fVar129,fVar128);
+  auVar132 = ZEXT1664(auVar82._0_16_);
+  auVar83._0_4_ = I_flrand(min,max);
   auVar83._4_60_ = extraout_var_59;
-  auVar133 = ZEXT1664(auVar83._0_16_);
-  auVar84._0_4_ = I_flrand(fVar129,fVar128);
+  auVar131 = ZEXT1664(auVar83._0_16_);
+  auVar84._0_4_ = I_flrand(min,max);
   auVar84._4_60_ = extraout_var_60;
-  auVar136 = ZEXT1664(auVar84._0_16_);
-  auVar85._0_4_ = I_flrand(fVar129,fVar128);
+  auVar134 = ZEXT1664(auVar84._0_16_);
+  auVar85._0_4_ = I_flrand(min,max);
   auVar85._4_60_ = extraout_var_61;
-  auVar138 = ZEXT1664(auVar85._0_16_);
-  auVar86._0_4_ = I_flrand(fVar129,fVar128);
+  auVar136 = ZEXT1664(auVar85._0_16_);
+  auVar86._0_4_ = I_flrand(min,max);
   auVar86._4_60_ = extraout_var_62;
-  auVar137 = ZEXT1664(auVar86._0_16_);
-  auVar87._0_4_ = I_flrand(fVar129,fVar128);
+  auVar135 = ZEXT1664(auVar86._0_16_);
+  auVar87._0_4_ = I_flrand(min,max);
   auVar87._4_60_ = extraout_var_63;
   auVar125 = ZEXT1664(auVar87._0_16_);
-  auVar88._0_4_ = I_flrand(fVar129,fVar128);
+  auVar88._0_4_ = I_flrand(min,max);
   auVar88._4_60_ = extraout_var_64;
-  auVar17 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
-  auVar23 = vinsertps_avx(auVar138._0_16_,auVar137._0_16_,0x10);
+  auVar17 = vinsertps_avx(auVar124._0_16_,auVar132._0_16_,0x10);
+  auVar23 = vinsertps_avx(auVar136._0_16_,auVar135._0_16_,0x10);
   auVar23 = vinsertps_avx(auVar23,auVar125._0_16_,0x20);
-  auVar17 = vinsertps_avx(auVar17,auVar133._0_16_,0x20);
+  auVar17 = vinsertps_avx(auVar17,auVar131._0_16_,0x20);
   auVar23 = vinsertps_avx(auVar23,auVar88._0_16_,0x30);
-  auVar17 = vinsertps_avx(auVar17,auVar136._0_16_,0x30);
+  auVar17 = vinsertps_avx(auVar17,auVar134._0_16_,0x30);
   auVar22._0_8_ = auVar17._0_8_ & 0x7fffffff7fffffff;
   auVar22._8_4_ = auVar17._8_4_ & 0x7fffffff;
   auVar22._12_4_ = auVar17._12_4_ & 0x7fffffff;
@@ -1450,35 +1450,35 @@ void __cdecl Float8MathTest(void)
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar22,auVar22,0x55);
-  if (auVar17._0_4_ != (float)(auVar134._0_4_ & uVar126)) {
+  if (auVar17._0_4_ != (float)(auVar132._0_4_ & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar22,auVar22,0xaa);
-  if (auVar17._0_4_ != (float)(auVar133._0_4_ & uVar126)) {
+  if (auVar17._0_4_ != (float)(auVar131._0_4_ & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = vshufps_avx(auVar22,auVar22,0xff);
-  if (auVar17._0_4_ != (float)(auVar136._0_4_ & uVar126)) {
+  if (auVar17._0_4_ != (float)(auVar134._0_4_ & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar17 = auVar31._16_16_;
-  if (auVar31._16_4_ != (float)(auVar138._0_4_ & uVar126)) {
+  if (auVar31._16_4_ != (float)(auVar136._0_4_ & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
                        "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
   }
   auVar23 = vshufps_avx(auVar17,auVar17,0x55);
-  if (auVar23._0_4_ != (float)(auVar137._0_4_ & uVar126)) {
+  if (auVar23._0_4_ != (float)(auVar135._0_4_ & uVar126)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"",
@@ -1495,55 +1495,55 @@ void __cdecl Float8MathTest(void)
     }
     puVar1 = GetRandSeed();
     g_unitSavedSeed = *puVar1;
-    auVar89._0_4_ = I_flrand(fVar129,fVar128);
+    auVar89._0_4_ = I_flrand(min,max);
     auVar89._4_60_ = extraout_var_65;
     auVar125 = ZEXT1664(auVar89._0_16_);
-    auVar90._0_4_ = I_flrand(fVar129,fVar128);
+    auVar90._0_4_ = I_flrand(min,max);
     auVar90._4_60_ = extraout_var_66;
-    auVar133 = ZEXT1664(auVar90._0_16_);
-    auVar91._0_4_ = I_flrand(fVar129,fVar128);
+    auVar131 = ZEXT1664(auVar90._0_16_);
+    auVar91._0_4_ = I_flrand(min,max);
     auVar91._4_60_ = extraout_var_67;
-    auVar138 = ZEXT1664(auVar91._0_16_);
-    auVar92._0_4_ = I_flrand(fVar129,fVar128);
+    auVar136 = ZEXT1664(auVar91._0_16_);
+    auVar92._0_4_ = I_flrand(min,max);
     auVar92._4_60_ = extraout_var_68;
-    auVar139 = ZEXT1664(auVar92._0_16_);
-    fVar2 = I_flrand(fVar129,fVar128);
-    fVar3 = I_flrand(fVar129,fVar128);
-    fVar4 = I_flrand(fVar129,fVar128);
-    fVar5 = I_flrand(fVar129,fVar128);
+    auVar137 = ZEXT1664(auVar92._0_16_);
+    fVar2 = I_flrand(min,max);
+    fVar3 = I_flrand(min,max);
+    fVar4 = I_flrand(min,max);
+    fVar5 = I_flrand(min,max);
     puVar1 = GetRandSeed();
     g_unitSavedSeed = *puVar1;
-    auVar93._0_4_ = I_flrand(fVar129,fVar128);
+    auVar93._0_4_ = I_flrand(min,max);
     auVar93._4_60_ = extraout_var_69;
     auVar124 = ZEXT1664(auVar93._0_16_);
-    auVar94._0_4_ = I_flrand(fVar129,fVar128);
+    auVar94._0_4_ = I_flrand(min,max);
     auVar94._4_60_ = extraout_var_70;
-    auVar136 = ZEXT1664(auVar94._0_16_);
-    auVar95._0_4_ = I_flrand(fVar129,fVar128);
+    auVar134 = ZEXT1664(auVar94._0_16_);
+    auVar95._0_4_ = I_flrand(min,max);
     auVar95._4_60_ = extraout_var_71;
-    auVar137 = ZEXT1664(auVar95._0_16_);
-    auVar96._0_4_ = I_flrand(fVar129,fVar128);
+    auVar135 = ZEXT1664(auVar95._0_16_);
+    auVar96._0_4_ = I_flrand(min,max);
     auVar96._4_60_ = extraout_var_72;
-    auVar134 = ZEXT1664(auVar96._0_16_);
-    fVar6 = I_flrand(fVar129,fVar128);
-    fVar7 = I_flrand(fVar129,fVar128);
-    fVar8 = I_flrand(fVar129,fVar128);
-    auVar97._0_4_ = I_flrand(fVar129,fVar128);
+    auVar132 = ZEXT1664(auVar96._0_16_);
+    fVar6 = I_flrand(min,max);
+    fVar7 = I_flrand(min,max);
+    fVar8 = I_flrand(min,max);
+    auVar97._0_4_ = I_flrand(min,max);
     auVar97._4_60_ = extraout_var_73;
     auVar17 = vinsertps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar7),0x10);
     auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar8),0x20);
-    auVar23 = vinsertps_avx(auVar124._0_16_,auVar136._0_16_,0x10);
-    auVar23 = vinsertps_avx(auVar23,auVar137._0_16_,0x20);
+    auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
+    auVar23 = vinsertps_avx(auVar23,auVar135._0_16_,0x20);
     auVar17 = vinsertps_avx(auVar17,auVar97._0_16_,0x30);
-    auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x30);
+    auVar23 = vinsertps_avx(auVar23,auVar132._0_16_,0x30);
     auVar121._16_16_ = auVar17;
     auVar121._0_16_ = auVar23;
     auVar17 = vinsertps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar3),0x10);
     auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar4),0x20);
     auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar5),0x30);
-    auVar23 = vinsertps_avx(auVar125._0_16_,auVar133._0_16_,0x10);
-    auVar23 = vinsertps_avx(auVar23,auVar138._0_16_,0x20);
-    auVar23 = vinsertps_avx(auVar23,auVar139._0_16_,0x30);
+    auVar23 = vinsertps_avx(auVar125._0_16_,auVar131._0_16_,0x10);
+    auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x20);
+    auVar23 = vinsertps_avx(auVar23,auVar137._0_16_,0x30);
     auVar32._16_16_ = auVar17;
     auVar32._0_16_ = auVar23;
     auVar24 = vminps_avx(auVar32,auVar121);
@@ -1556,7 +1556,7 @@ void __cdecl Float8MathTest(void)
                          "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
     }
     auVar22 = vshufps_avx(auVar23,auVar23,0x55);
-    auVar17 = vminss_avx(auVar136._0_16_,auVar133._0_16_);
+    auVar17 = vminss_avx(auVar134._0_16_,auVar131._0_16_);
     if (auVar22._0_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
@@ -1564,14 +1564,14 @@ void __cdecl Float8MathTest(void)
                          "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
     }
     auVar22 = vshufps_avx(auVar23,auVar23,0xaa);
-    auVar17 = vminss_avx(auVar137._0_16_,auVar138._0_16_);
+    auVar17 = vminss_avx(auVar135._0_16_,auVar136._0_16_);
     if (auVar22._0_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                          0xf,ASSERT_TYPE_ASSERT,"",
                          "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
     }
-    auVar17 = vminss_avx(ZEXT416((uint)auVar96._0_4_),auVar139._0_16_);
+    auVar17 = vminss_avx(ZEXT416((uint)auVar96._0_4_),auVar137._0_16_);
     auVar23 = vshufps_avx(auVar23,auVar23,0xff);
     if (auVar23._0_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
@@ -1613,55 +1613,55 @@ void __cdecl Float8MathTest(void)
     }
     puVar1 = GetRandSeed();
     g_unitSavedSeed = *puVar1;
-    auVar98._0_4_ = I_flrand(fVar129,fVar128);
+    auVar98._0_4_ = I_flrand(min,max);
     auVar98._4_60_ = extraout_var_74;
     auVar125 = ZEXT1664(auVar98._0_16_);
-    auVar99._0_4_ = I_flrand(fVar129,fVar128);
+    auVar99._0_4_ = I_flrand(min,max);
     auVar99._4_60_ = extraout_var_75;
-    auVar133 = ZEXT1664(auVar99._0_16_);
-    auVar100._0_4_ = I_flrand(fVar129,fVar128);
+    auVar131 = ZEXT1664(auVar99._0_16_);
+    auVar100._0_4_ = I_flrand(min,max);
     auVar100._4_60_ = extraout_var_76;
-    auVar138 = ZEXT1664(auVar100._0_16_);
-    auVar101._0_4_ = I_flrand(fVar129,fVar128);
+    auVar136 = ZEXT1664(auVar100._0_16_);
+    auVar101._0_4_ = I_flrand(min,max);
     auVar101._4_60_ = extraout_var_77;
-    auVar139 = ZEXT1664(auVar101._0_16_);
-    fVar2 = I_flrand(fVar129,fVar128);
-    fVar3 = I_flrand(fVar129,fVar128);
-    fVar4 = I_flrand(fVar129,fVar128);
-    fVar5 = I_flrand(fVar129,fVar128);
+    auVar137 = ZEXT1664(auVar101._0_16_);
+    fVar2 = I_flrand(min,max);
+    fVar3 = I_flrand(min,max);
+    fVar4 = I_flrand(min,max);
+    fVar5 = I_flrand(min,max);
     puVar1 = GetRandSeed();
     g_unitSavedSeed = *puVar1;
-    auVar102._0_4_ = I_flrand(fVar129,fVar128);
+    auVar102._0_4_ = I_flrand(min,max);
     auVar102._4_60_ = extraout_var_78;
     auVar124 = ZEXT1664(auVar102._0_16_);
-    auVar103._0_4_ = I_flrand(fVar129,fVar128);
+    auVar103._0_4_ = I_flrand(min,max);
     auVar103._4_60_ = extraout_var_79;
-    auVar136 = ZEXT1664(auVar103._0_16_);
-    auVar104._0_4_ = I_flrand(fVar129,fVar128);
+    auVar134 = ZEXT1664(auVar103._0_16_);
+    auVar104._0_4_ = I_flrand(min,max);
     auVar104._4_60_ = extraout_var_80;
-    auVar137 = ZEXT1664(auVar104._0_16_);
-    auVar105._0_4_ = I_flrand(fVar129,fVar128);
+    auVar135 = ZEXT1664(auVar104._0_16_);
+    auVar105._0_4_ = I_flrand(min,max);
     auVar105._4_60_ = extraout_var_81;
-    auVar134 = ZEXT1664(auVar105._0_16_);
-    fVar6 = I_flrand(fVar129,fVar128);
-    fVar7 = I_flrand(fVar129,fVar128);
-    fVar8 = I_flrand(fVar129,fVar128);
-    auVar106._0_4_ = I_flrand(fVar129,fVar128);
+    auVar132 = ZEXT1664(auVar105._0_16_);
+    fVar6 = I_flrand(min,max);
+    fVar7 = I_flrand(min,max);
+    fVar8 = I_flrand(min,max);
+    auVar106._0_4_ = I_flrand(min,max);
     auVar106._4_60_ = extraout_var_82;
     auVar17 = vinsertps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar3),0x10);
     auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar4),0x20);
     auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar5),0x30);
-    auVar23 = vinsertps_avx(auVar125._0_16_,auVar133._0_16_,0x10);
-    auVar23 = vinsertps_avx(auVar23,auVar138._0_16_,0x20);
-    auVar23 = vinsertps_avx(auVar23,auVar139._0_16_,0x30);
+    auVar23 = vinsertps_avx(auVar125._0_16_,auVar131._0_16_,0x10);
+    auVar23 = vinsertps_avx(auVar23,auVar136._0_16_,0x20);
+    auVar23 = vinsertps_avx(auVar23,auVar137._0_16_,0x30);
     auVar122._16_16_ = auVar17;
     auVar122._0_16_ = auVar23;
     auVar17 = vinsertps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar7),0x10);
     auVar17 = vinsertps_avx(auVar17,ZEXT416((uint)fVar8),0x20);
     auVar17 = vinsertps_avx(auVar17,auVar106._0_16_,0x30);
-    auVar23 = vinsertps_avx(auVar124._0_16_,auVar136._0_16_,0x10);
-    auVar23 = vinsertps_avx(auVar23,auVar137._0_16_,0x20);
-    auVar23 = vinsertps_avx(auVar23,auVar134._0_16_,0x30);
+    auVar23 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
+    auVar23 = vinsertps_avx(auVar23,auVar135._0_16_,0x20);
+    auVar23 = vinsertps_avx(auVar23,auVar132._0_16_,0x30);
     auVar33._16_16_ = auVar17;
     auVar33._0_16_ = auVar23;
     auVar24 = vmaxps_avx(auVar122,auVar33);
@@ -1674,7 +1674,7 @@ void __cdecl Float8MathTest(void)
                          "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
     }
     auVar22 = vshufps_avx(auVar23,auVar23,0x55);
-    auVar17 = vmaxss_avx(auVar136._0_16_,auVar133._0_16_);
+    auVar17 = vmaxss_avx(auVar134._0_16_,auVar131._0_16_);
     if (auVar22._0_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
@@ -1682,14 +1682,14 @@ void __cdecl Float8MathTest(void)
                          "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
     }
     auVar22 = vshufps_avx(auVar23,auVar23,0xaa);
-    auVar17 = vmaxss_avx(auVar137._0_16_,auVar138._0_16_);
+    auVar17 = vmaxss_avx(auVar135._0_16_,auVar136._0_16_);
     if (auVar22._0_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_float8_unittest.cpp",
                          0xf,ASSERT_TYPE_ASSERT,"",
                          "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
     }
-    auVar17 = vmaxss_avx(ZEXT416((uint)auVar105._0_4_),auVar139._0_16_);
+    auVar17 = vmaxss_avx(ZEXT416((uint)auVar105._0_4_),auVar137._0_16_);
     auVar23 = vshufps_avx(auVar23,auVar23,0xff);
     if (auVar23._0_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
@@ -1726,44 +1726,44 @@ void __cdecl Float8MathTest(void)
       }
       puVar1 = GetRandSeed();
       g_unitSavedSeed = *puVar1;
-      auVar107._0_4_ = I_flrand(fVar129,fVar128);
+      auVar107._0_4_ = I_flrand(min,max);
       auVar107._4_60_ = extraout_var_83;
       auVar124 = ZEXT1664(auVar107._0_16_);
-      auVar108._0_4_ = I_flrand(fVar129,fVar128);
+      auVar108._0_4_ = I_flrand(min,max);
       auVar108._4_60_ = extraout_var_84;
-      auVar134 = ZEXT1664(auVar108._0_16_);
-      auVar109._0_4_ = I_flrand(fVar129,fVar128);
+      auVar132 = ZEXT1664(auVar108._0_16_);
+      auVar109._0_4_ = I_flrand(min,max);
       auVar109._4_60_ = extraout_var_85;
-      auVar133 = ZEXT1664(auVar109._0_16_);
-      auVar110._0_4_ = I_flrand(fVar129,fVar128);
+      auVar131 = ZEXT1664(auVar109._0_16_);
+      auVar110._0_4_ = I_flrand(min,max);
       auVar110._4_60_ = extraout_var_86;
-      auVar136 = ZEXT1664(auVar110._0_16_);
-      auVar111._0_4_ = I_flrand(fVar129,fVar128);
+      auVar134 = ZEXT1664(auVar110._0_16_);
+      auVar111._0_4_ = I_flrand(min,max);
       auVar111._4_60_ = extraout_var_87;
-      auVar138 = ZEXT1664(auVar111._0_16_);
-      auVar112._0_4_ = I_flrand(fVar129,fVar128);
+      auVar136 = ZEXT1664(auVar111._0_16_);
+      auVar112._0_4_ = I_flrand(min,max);
       auVar112._4_60_ = extraout_var_88;
-      auVar137 = ZEXT1664(auVar112._0_16_);
-      auVar113._0_4_ = I_flrand(fVar129,fVar128);
+      auVar135 = ZEXT1664(auVar112._0_16_);
+      auVar113._0_4_ = I_flrand(min,max);
       auVar113._4_60_ = extraout_var_89;
       auVar125 = ZEXT1664(auVar113._0_16_);
-      auVar114._0_4_ = I_flrand(fVar129,fVar128);
+      auVar114._0_4_ = I_flrand(min,max);
       auVar114._4_60_ = extraout_var_90;
-      auVar17 = vinsertps_avx(auVar124._0_16_,auVar134._0_16_,0x10);
-      auVar23 = vinsertps_avx(auVar138._0_16_,auVar137._0_16_,0x10);
+      auVar17 = vinsertps_avx(auVar124._0_16_,auVar132._0_16_,0x10);
+      auVar23 = vinsertps_avx(auVar136._0_16_,auVar135._0_16_,0x10);
       auVar23 = vinsertps_avx(auVar23,auVar125._0_16_,0x20);
       auVar23 = vinsertps_avx(auVar23,auVar114._0_16_,0x30);
-      auVar17 = vinsertps_avx(auVar17,auVar133._0_16_,0x20);
-      auVar17 = vinsertps_avx(auVar17,auVar136._0_16_,0x30);
+      auVar17 = vinsertps_avx(auVar17,auVar131._0_16_,0x20);
+      auVar17 = vinsertps_avx(auVar17,auVar134._0_16_,0x30);
       auVar116._16_16_ = auVar23;
       auVar116._0_16_ = auVar17;
       auVar24 = vmaxps_avx(auVar116,ZEXT1232(ZEXT412(0)));
       auVar24 = vminps_avx(auVar24,
                            ___ymm_3f8000003f8000003f8000003f8000003f8000003f8000003f8000003f800000);
       auVar23 = auVar24._0_16_;
-      auVar130._0_12_ = ZEXT812(0);
-      auVar130._12_4_ = 0;
-      auVar17 = vmaxss_avx(auVar124._0_16_,auVar130);
+      auVar128._0_12_ = ZEXT812(0);
+      auVar128._12_4_ = 0;
+      auVar17 = vmaxss_avx(auVar124._0_16_,auVar128);
       auVar22 = SUB6416(ZEXT464(0x3f800000),0);
       auVar17 = vminss_avx(auVar17,auVar22);
       if (auVar24._0_4_ != auVar17._0_4_) {
@@ -1772,7 +1772,7 @@ void __cdecl Float8MathTest(void)
                            ,0xf,ASSERT_TYPE_ASSERT,"",
                            "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
       }
-      auVar17 = vmaxss_avx(auVar134._0_16_,auVar130);
+      auVar17 = vmaxss_avx(auVar132._0_16_,auVar128);
       auVar17 = vminss_avx(auVar17,auVar22);
       auVar21 = vshufps_avx(auVar23,auVar23,0x55);
       if (auVar21._0_4_ != auVar17._0_4_) {
@@ -1781,7 +1781,7 @@ void __cdecl Float8MathTest(void)
                            ,0xf,ASSERT_TYPE_ASSERT,"",
                            "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
       }
-      auVar17 = vmaxss_avx(auVar133._0_16_,auVar130);
+      auVar17 = vmaxss_avx(auVar131._0_16_,auVar128);
       auVar17 = vminss_avx(auVar17,auVar22);
       auVar21 = vshufps_avx(auVar23,auVar23,0xaa);
       if (auVar21._0_4_ != auVar17._0_4_) {
@@ -1790,7 +1790,7 @@ void __cdecl Float8MathTest(void)
                            ,0xf,ASSERT_TYPE_ASSERT,"",
                            "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
       }
-      auVar17 = vmaxss_avx(auVar136._0_16_,auVar130);
+      auVar17 = vmaxss_avx(auVar134._0_16_,auVar128);
       auVar17 = vminss_avx(auVar17,auVar22);
       auVar23 = vshufps_avx(auVar23,auVar23,0xff);
       if (auVar23._0_4_ != auVar17._0_4_) {
@@ -1800,7 +1800,7 @@ void __cdecl Float8MathTest(void)
                            "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
       }
       auVar23 = auVar24._16_16_;
-      auVar17 = vmaxss_avx(auVar138._0_16_,auVar130);
+      auVar17 = vmaxss_avx(auVar136._0_16_,auVar128);
       auVar17 = vminss_avx(auVar17,auVar22);
       if (auVar24._16_4_ != auVar17._0_4_) {
                     /* WARNING: Subroutine does not return */
@@ -1808,7 +1808,7 @@ void __cdecl Float8MathTest(void)
                            ,0xf,ASSERT_TYPE_ASSERT,"",
                            "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
       }
-      auVar17 = vmaxss_avx(auVar137._0_16_,auVar130);
+      auVar17 = vmaxss_avx(auVar135._0_16_,auVar128);
       auVar17 = vminss_avx(auVar17,auVar22);
       auVar21 = vshufps_avx(auVar23,auVar23,0x55);
       if (auVar21._0_4_ != auVar17._0_4_) {
@@ -1817,11 +1817,11 @@ void __cdecl Float8MathTest(void)
                            ,0xf,ASSERT_TYPE_ASSERT,"",
                            "Unit test failure: %s for test \'%s\' (seed = 0x%x).\n");
       }
-      auVar17 = vmaxss_avx(ZEXT416((uint)auVar113._0_4_),auVar130);
+      auVar17 = vmaxss_avx(ZEXT416((uint)auVar113._0_4_),auVar128);
       auVar17 = vminss_avx(auVar17,auVar22);
       auVar21 = vshufps_avx(auVar23,auVar23,0xaa);
       if (auVar21._0_4_ == auVar17._0_4_) {
-        auVar17 = vmaxss_avx(auVar114._0_16_,auVar130);
+        auVar17 = vmaxss_avx(auVar114._0_16_,auVar128);
         auVar17 = vminss_avx(auVar17,auVar22);
         auVar23 = vshufps_avx(auVar23,auVar23,0xff);
         if (auVar23._0_4_ == auVar17._0_4_) {

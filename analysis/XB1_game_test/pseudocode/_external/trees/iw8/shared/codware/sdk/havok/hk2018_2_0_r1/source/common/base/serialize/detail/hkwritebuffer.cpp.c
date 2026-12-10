@@ -3,17 +3,17 @@
 // 142B0DF70  _flush  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:28)
 
 void __thiscall
-hkIo::Detail::StreamWriteBufferImpl::_flush(StreamWriteBufferImpl *this,WriteBufferState *param_1)
+hkIo::Detail::StreamWriteBufferImpl::_flush(StreamWriteBufferImpl *this,WriteBufferState *wb)
 
 {
   hkStreamWriter *phVar1;
   int iVar2;
   
-  iVar2 = *(int *)&param_1->m_cur - *(int *)&this->m_buf;
+  iVar2 = *(int *)&wb->m_cur - *(int *)&this->m_buf;
   phVar1 = (this->m_stream).m_ptr;
   (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,*(undefined8 *)&this->m_buf,iVar2);
-  param_1->m_offsetAtStart = param_1->m_offsetAtStart + (longlong)iVar2;
-  param_1->m_cur = *(void **)&this->m_buf;
+  wb->m_offsetAtStart = wb->m_offsetAtStart + (longlong)iVar2;
+  wb->m_cur = *(void **)&this->m_buf;
   return;
 }
 
@@ -21,58 +21,57 @@ hkIo::Detail::StreamWriteBufferImpl::_flush(StreamWriteBufferImpl *this,WriteBuf
 // 142B0DBB0  _attachTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:38)
 
 void __thiscall
-hkIo::Detail::StreamWriteBufferImpl::_attachTo
-          (StreamWriteBufferImpl *this,WriteBufferState *param_1)
+hkIo::Detail::StreamWriteBufferImpl::_attachTo(StreamWriteBufferImpl *this,WriteBufferState *wb)
 
 {
   char cVar1;
   hkStreamWriter *phVar2;
   void *pvVar3;
   undefined1 auVar4 [16];
-  uint uVar5;
-  int iVar6;
-  char *pcVar7;
-  longlong lVar8;
-  hkMemoryAllocator *phVar9;
-  uint uVar10;
-  uint uVar11;
+  uint numElem;
+  int iVar5;
+  char *pcVar6;
+  longlong lVar7;
+  hkMemoryAllocator *mem;
+  uint uVar8;
+  uint uVar9;
   undefined1 local_res8 [8];
   
   phVar2 = (this->m_stream).m_ptr;
-  pcVar7 = (char *)(**(code **)(*(longlong *)phVar2 + 0x30))(phVar2,local_res8);
-  cVar1 = *pcVar7;
+  pcVar6 = (char *)(**(code **)(*(longlong *)phVar2 + 0x30))(phVar2,local_res8);
+  cVar1 = *pcVar6;
   (this->m_seekTellSupported).m_bool = cVar1;
   if (cVar1 == '\0') {
-    iVar6 = 0;
+    iVar5 = 0;
   }
   else {
-    iVar6 = (**(code **)(*(longlong *)(this->m_stream).m_ptr + 0x40))();
+    iVar5 = (**(code **)(*(longlong *)(this->m_stream).m_ptr + 0x40))();
   }
-  lVar8 = (longlong)iVar6;
-  if (iVar6 < 1) {
-    lVar8 = 0;
+  lVar7 = (longlong)iVar5;
+  if (iVar5 < 1) {
+    lVar7 = 0;
   }
-  param_1->m_offsetAtStart = lVar8;
+  wb->m_offsetAtStart = lVar7;
   auVar4 = vpmaxsd_avx(ZEXT416(*(uint *)&(this->m_buf).field_0xc & 0x3fffffff),ZEXT416(0x400));
-  uVar11 = auVar4._0_4_;
-  phVar9 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-  if ((int)uVar10 < (int)uVar11) {
-    uVar10 = uVar10 * 2;
-    if (0x3ffffffe < uVar10) {
-      uVar10 = 0x3ffffffe;
+  uVar9 = auVar4._0_4_;
+  mem = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
+  if ((int)uVar8 < (int)uVar9) {
+    uVar8 = uVar8 * 2;
+    if (0x3ffffffe < uVar8) {
+      uVar8 = 0x3ffffffe;
     }
-    uVar5 = uVar11;
-    if ((int)uVar11 < (int)uVar10) {
-      uVar5 = uVar10;
+    numElem = uVar9;
+    if ((int)uVar9 < (int)uVar8) {
+      numElem = uVar8;
     }
-    hkArrayUtil::_reserve(phVar9,&this->m_buf,uVar5,1);
+    hkArrayUtil::_reserve(mem,&this->m_buf,numElem,1);
   }
-  *(uint *)&(this->m_buf).field_0x8 = uVar11;
+  *(uint *)&(this->m_buf).field_0x8 = uVar9;
   pvVar3 = *(void **)&this->m_buf;
-  param_1->m_cur = pvVar3;
-  param_1->m_start = pvVar3;
-  param_1->m_end = (void *)((longlong)*(int *)&(this->m_buf).field_0x8 + *(longlong *)&this->m_buf);
+  wb->m_cur = pvVar3;
+  wb->m_start = pvVar3;
+  wb->m_end = (void *)((longlong)*(int *)&(this->m_buf).field_0x8 + *(longlong *)&this->m_buf);
   return;
 }
 
@@ -91,16 +90,15 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 // 142B0DD00  _detachFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:49)
 
 void __thiscall
-hkIo::Detail::StreamWriteBufferImpl::_detachFrom
-          (StreamWriteBufferImpl *this,WriteBufferState *param_1)
+hkIo::Detail::StreamWriteBufferImpl::_detachFrom(StreamWriteBufferImpl *this,WriteBufferState *wb)
 
 {
   (**(code **)(this->_padding_ + 0x40))();
-  param_1->m_start = (void *)0x0;
-  param_1->m_end = (void *)0x0;
-  param_1->m_cur = (void *)0x0;
-  param_1->m_attached = 0;
-  param_1->m_offsetAtStart = 0;
+  wb->m_start = (void *)0x0;
+  wb->m_end = (void *)0x0;
+  wb->m_cur = (void *)0x0;
+  wb->m_attached = 0;
+  wb->m_offsetAtStart = 0;
   return;
 }
 
@@ -109,24 +107,24 @@ hkIo::Detail::StreamWriteBufferImpl::_detachFrom
 
 long64 __thiscall
 hkIo::Detail::StreamWriteBufferImpl::_writeRaw
-          (StreamWriteBufferImpl *this,WriteBufferState *param_1,void *param_2,long64 param_3)
+          (StreamWriteBufferImpl *this,WriteBufferState *wb,void *p,long64 n)
 
 {
   hkStreamWriter *phVar1;
   int iVar2;
   
   (**(code **)(this->_padding_ + 0x40))();
-  if (param_3 * 2 < (longlong)*(int *)&(this->m_buf).field_0x8) {
-    hkMemUtil::memCpy(param_1->m_cur,param_2,param_3);
-    param_1->m_cur = (void *)((longlong)param_1->m_cur + param_3);
+  if (n * 2 < (longlong)*(int *)&(this->m_buf).field_0x8) {
+    hkMemUtil::memCpy(wb->m_cur,p,n);
+    wb->m_cur = (void *)((longlong)wb->m_cur + n);
   }
   else {
     phVar1 = (this->m_stream).m_ptr;
-    iVar2 = (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,param_2,param_3 & 0xffffffff);
-    param_3 = (long64)iVar2;
-    param_1->m_offsetAtStart = param_1->m_offsetAtStart + param_3;
+    iVar2 = (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,p,n & 0xffffffff);
+    n = (long64)iVar2;
+    wb->m_offsetAtStart = wb->m_offsetAtStart + n;
   }
-  return param_3;
+  return n;
 }
 
 
@@ -135,8 +133,7 @@ hkIo::Detail::StreamWriteBufferImpl::_writeRaw
 
 long64 __thiscall
 hkIo::Detail::StreamWriteBufferImpl::_writeRawAt
-          (StreamWriteBufferImpl *this,WriteBufferState *param_1,long64 param_2,void *param_3,
-          long64 param_4)
+          (StreamWriteBufferImpl *this,WriteBufferState *wb,long64 off,void *p,long64 n)
 
 {
   hkStreamWriter *phVar1;
@@ -149,9 +146,9 @@ hkIo::Detail::StreamWriteBufferImpl::_writeRawAt
   if ((this->m_seekTellSupported).m_bool != '\0') {
     uVar2 = (**(code **)(*(longlong *)(this->m_stream).m_ptr + 0x40))();
     phVar1 = (this->m_stream).m_ptr;
-    (**(code **)(*(longlong *)phVar1 + 0x38))(phVar1,local_res8,param_2 & 0xffffffff,0);
+    (**(code **)(*(longlong *)phVar1 + 0x38))(phVar1,local_res8,off & 0xffffffff,0);
     phVar1 = (this->m_stream).m_ptr;
-    iVar3 = (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,param_3,param_4 & 0xffffffff);
+    iVar3 = (**(code **)(*(longlong *)phVar1 + 0x20))(phVar1,p,n & 0xffffffff);
     phVar1 = (this->m_stream).m_ptr;
     (**(code **)(*(longlong *)phVar1 + 0x38))(phVar1,local_res8,uVar2,0);
     return (longlong)iVar3;
@@ -175,35 +172,35 @@ hkIo::Detail::StreamWriteBufferImpl::_writeRawAt
 
 void * __thiscall
 hkIo::Detail::StreamWriteBufferImpl::_expandBy
-          (StreamWriteBufferImpl *this,WriteBufferState *param_1,long64 param_2)
+          (StreamWriteBufferImpl *this,WriteBufferState *wb,long64 n)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  uint numElem;
+  uint uVar3;
   
   (**(code **)(this->_padding_ + 0x40))();
-  auVar1 = vpmaxsd_avx(ZEXT416((uint)param_2),ZEXT416(*(uint *)&(this->m_buf).field_0x8));
-  uVar5 = auVar1._0_4_;
-  phVar3 = hkMemHeapAllocator();
+  auVar1 = vpmaxsd_avx(ZEXT416((uint)n),ZEXT416(*(uint *)&(this->m_buf).field_0x8));
+  uVar3 = auVar1._0_4_;
+  mem = hkMemHeapAllocator();
   uVar2 = *(uint *)&(this->m_buf).field_0xc & 0x3fffffff;
-  if ((int)uVar2 < (int)uVar5) {
+  if ((int)uVar2 < (int)uVar3) {
     uVar2 = uVar2 * 2;
     if (0x3ffffffe < uVar2) {
       uVar2 = 0x3ffffffe;
     }
-    uVar4 = uVar5;
-    if ((int)uVar5 < (int)uVar2) {
-      uVar4 = uVar2;
+    numElem = uVar3;
+    if ((int)uVar3 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_buf,uVar4,1);
+    hkArrayUtil::_reserve(mem,&this->m_buf,numElem,1);
   }
-  *(uint *)&(this->m_buf).field_0x8 = uVar5;
-  param_1->m_start = *(void **)&this->m_buf;
-  param_1->m_cur = (void *)(*(longlong *)&this->m_buf + param_2);
-  param_1->m_end = (void *)((longlong)*(int *)&(this->m_buf).field_0x8 + *(longlong *)&this->m_buf);
+  *(uint *)&(this->m_buf).field_0x8 = uVar3;
+  wb->m_start = *(void **)&this->m_buf;
+  wb->m_cur = (void *)(*(longlong *)&this->m_buf + n);
+  wb->m_end = (void *)((longlong)*(int *)&(this->m_buf).field_0x8 + *(longlong *)&this->m_buf);
   return *(void **)&this->m_buf;
 }
 
@@ -211,15 +208,15 @@ hkIo::Detail::StreamWriteBufferImpl::_expandBy
 // 142B0DB50  _attachTo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:123)
 
 void __thiscall
-hkIo::Detail::ArrayWriteBufferImpl::_attachTo(ArrayWriteBufferImpl *this,WriteBufferState *param_1)
+hkIo::Detail::ArrayWriteBufferImpl::_attachTo(ArrayWriteBufferImpl *this,WriteBufferState *wb)
 
 {
-  param_1->m_offsetAtStart = 0;
-  this->m_attached = param_1;
-  param_1->m_start = this->m_buf->m_data;
-  param_1->m_cur = this->m_buf->m_data + this->m_buf->m_size;
+  wb->m_offsetAtStart = 0;
+  this->m_attached = wb;
+  wb->m_start = this->m_buf->m_data;
+  wb->m_cur = this->m_buf->m_data + this->m_buf->m_size;
   this->m_buf->m_size = this->m_buf->m_capacityAndFlags & 0x3fffffff;
-  param_1->m_end = this->m_buf->m_data + (this->m_buf->m_capacityAndFlags & 0x3fffffff);
+  wb->m_end = this->m_buf->m_data + (this->m_buf->m_capacityAndFlags & 0x3fffffff);
   return;
 }
 
@@ -227,17 +224,16 @@ hkIo::Detail::ArrayWriteBufferImpl::_attachTo(ArrayWriteBufferImpl *this,WriteBu
 // 142B0DCD0  _detachFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:129)
 
 void __thiscall
-hkIo::Detail::ArrayWriteBufferImpl::_detachFrom
-          (ArrayWriteBufferImpl *this,WriteBufferState *param_1)
+hkIo::Detail::ArrayWriteBufferImpl::_detachFrom(ArrayWriteBufferImpl *this,WriteBufferState *wb)
 
 {
-  this->m_buf->m_size = *(int *)&param_1->m_cur - *(int *)&this->m_buf->m_data;
+  this->m_buf->m_size = *(int *)&wb->m_cur - *(int *)&this->m_buf->m_data;
   this->m_attached = (WriteBufferState *)0x0;
-  param_1->m_start = (void *)0x0;
-  param_1->m_end = (void *)0x0;
-  param_1->m_cur = (void *)0x0;
-  param_1->m_attached = 0;
-  param_1->m_offsetAtStart = 0;
+  wb->m_start = (void *)0x0;
+  wb->m_end = (void *)0x0;
+  wb->m_cur = (void *)0x0;
+  wb->m_attached = 0;
+  wb->m_offsetAtStart = 0;
   return;
 }
 
@@ -246,55 +242,55 @@ hkIo::Detail::ArrayWriteBufferImpl::_detachFrom
 
 long64 __thiscall
 hkIo::Detail::ArrayWriteBufferImpl::_writeRaw
-          (ArrayWriteBufferImpl *this,WriteBufferState *param_1,void *param_2,long64 param_3)
+          (ArrayWriteBufferImpl *this,WriteBufferState *wb,void *p,long64 n)
 
 {
-  hkArrayBase<char> *phVar1;
+  hkArrayBase<char> *array;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *pcVar3;
+  uint uVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
+  uint numElem;
+  uint uVar7;
   
-  this->m_buf->m_size = *(int *)&param_1->m_cur - *(int *)&this->m_buf->m_data;
-  phVar1 = this->m_buf;
+  this->m_buf->m_size = *(int *)&wb->m_cur - *(int *)&this->m_buf->m_data;
+  array = this->m_buf;
   this->m_attached = (WriteBufferState *)0x0;
-  iVar3 = phVar1->m_size;
-  uVar5 = phVar1->m_capacityAndFlags & 0x3fffffff;
-  iVar2 = (int)param_3;
-  uVar9 = iVar3 + iVar2;
-  if ((int)uVar5 < (int)uVar9) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  iVar2 = array->m_size;
+  uVar4 = array->m_capacityAndFlags & 0x3fffffff;
+  iVar1 = (int)n;
+  uVar7 = iVar2 + iVar1;
+  if ((int)uVar4 < (int)uVar7) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar8 = uVar9;
-    if ((int)uVar9 < (int)uVar5) {
-      uVar8 = uVar5;
+    numElem = uVar7;
+    if ((int)uVar7 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(this->m_mem,phVar1,uVar8,1);
-    iVar3 = phVar1->m_size;
+    hkArrayUtil::_reserve(this->m_mem,array,numElem,1);
+    iVar2 = array->m_size;
   }
-  pcVar4 = phVar1->m_data + iVar3;
-  lVar6 = (longlong)iVar2;
-  if (0 < iVar2) {
-    lVar7 = (longlong)param_2 - (longlong)pcVar4;
+  pcVar3 = array->m_data + iVar2;
+  lVar5 = (longlong)iVar1;
+  if (0 < iVar1) {
+    lVar6 = (longlong)p - (longlong)pcVar3;
     do {
-      *pcVar4 = pcVar4[lVar7];
-      pcVar4 = pcVar4 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      *pcVar3 = pcVar3[lVar6];
+      pcVar3 = pcVar3 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
-  phVar1->m_size = uVar9;
-  this->m_attached = param_1;
-  param_1->m_start = this->m_buf->m_data;
-  param_1->m_cur = this->m_buf->m_data + this->m_buf->m_size;
+  array->m_size = uVar7;
+  this->m_attached = wb;
+  wb->m_start = this->m_buf->m_data;
+  wb->m_cur = this->m_buf->m_data + this->m_buf->m_size;
   this->m_buf->m_size = this->m_buf->m_capacityAndFlags & 0x3fffffff;
-  param_1->m_end = this->m_buf->m_data + (this->m_buf->m_capacityAndFlags & 0x3fffffff);
-  return param_3;
+  wb->m_end = this->m_buf->m_data + (this->m_buf->m_capacityAndFlags & 0x3fffffff);
+  return n;
 }
 
 
@@ -302,12 +298,11 @@ hkIo::Detail::ArrayWriteBufferImpl::_writeRaw
 
 long64 __thiscall
 hkIo::Detail::ArrayWriteBufferImpl::_writeRawAt
-          (ArrayWriteBufferImpl *this,WriteBufferState *param_1,long64 param_2,void *param_3,
-          long64 param_4)
+          (ArrayWriteBufferImpl *this,WriteBufferState *wb,long64 off,void *p,long64 n)
 
 {
-  hkMemUtil::memCpy(this->m_buf->m_data + param_2,param_3,param_4);
-  return param_4;
+  hkMemUtil::memCpy(this->m_buf->m_data + off,p,n);
+  return n;
 }
 
 
@@ -315,49 +310,49 @@ hkIo::Detail::ArrayWriteBufferImpl::_writeRawAt
 
 void * __thiscall
 hkIo::Detail::ArrayWriteBufferImpl::_expandBy
-          (ArrayWriteBufferImpl *this,WriteBufferState *param_1,long64 param_2)
+          (ArrayWriteBufferImpl *this,WriteBufferState *wb,long64 n)
 
 {
-  hkArrayBase<char> *phVar1;
-  char *pcVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  longlong lVar6;
+  hkArrayBase<char> *array;
+  char *pcVar1;
+  uint uVar2;
+  int iVar3;
+  uint numElem;
+  longlong lVar4;
   
-  this->m_buf->m_size = *(int *)&param_1->m_cur - *(int *)&this->m_buf->m_data;
-  phVar1 = this->m_buf;
+  this->m_buf->m_size = *(int *)&wb->m_cur - *(int *)&this->m_buf->m_data;
+  array = this->m_buf;
   this->m_attached = (WriteBufferState *)0x0;
-  iVar4 = phVar1->m_size;
-  lVar6 = (longlong)iVar4;
-  uVar5 = (int)param_2 + iVar4;
-  uVar3 = phVar1->m_capacityAndFlags & 0x3fffffff;
-  if ((int)uVar3 < (int)uVar5) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  iVar3 = array->m_size;
+  lVar4 = (longlong)iVar3;
+  numElem = (int)n + iVar3;
+  uVar2 = array->m_capacityAndFlags & 0x3fffffff;
+  if ((int)uVar2 < (int)numElem) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    if ((int)uVar5 < (int)uVar3) {
-      uVar5 = uVar3;
+    if ((int)numElem < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(this->m_mem,phVar1,uVar5,1);
-    iVar4 = phVar1->m_size;
+    hkArrayUtil::_reserve(this->m_mem,array,numElem,1);
+    iVar3 = array->m_size;
   }
-  pcVar2 = phVar1->m_data;
-  phVar1->m_size = iVar4 + (int)param_2;
-  this->m_attached = param_1;
-  param_1->m_start = this->m_buf->m_data;
-  param_1->m_cur = this->m_buf->m_data + this->m_buf->m_size;
+  pcVar1 = array->m_data;
+  array->m_size = iVar3 + (int)n;
+  this->m_attached = wb;
+  wb->m_start = this->m_buf->m_data;
+  wb->m_cur = this->m_buf->m_data + this->m_buf->m_size;
   this->m_buf->m_size = this->m_buf->m_capacityAndFlags & 0x3fffffff;
-  param_1->m_end = this->m_buf->m_data + (this->m_buf->m_capacityAndFlags & 0x3fffffff);
-  return pcVar2 + lVar6;
+  wb->m_end = this->m_buf->m_data + (this->m_buf->m_capacityAndFlags & 0x3fffffff);
+  return pcVar1 + lVar4;
 }
 
 
 // 142B0DF60  _flush  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:154)
 
 void __thiscall
-hkIo::Detail::ArrayWriteBufferImpl::_flush(ArrayWriteBufferImpl *this,WriteBufferState *param_1)
+hkIo::Detail::ArrayWriteBufferImpl::_flush(ArrayWriteBufferImpl *this,WriteBufferState *wb)
 
 {
   return;
@@ -384,14 +379,14 @@ hkIo::Detail::WriteBufferState::WriteBufferState(WriteBufferState *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(hkStreamWriter *param_1)
+WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(hkStreamWriter *sw)
 
 {
   hkMemoryRouter *phVar1;
   WriteBufferImpl *pWVar2;
   WriteBufferImpl *pWVar3;
   
-  if (param_1 == (hkStreamWriter *)0x0) {
+  if (sw == (hkStreamWriter *)0x0) {
     return (WriteBufferImpl *)0x0;
   }
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -404,8 +399,8 @@ WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(hkStreamWriter *param_1
     *(undefined8 *)&pWVar2->field_0x8 = 0;
     *(undefined4 *)&pWVar2->field_0x10 = 0x1ffff;
     *(undefined ***)pWVar2 = StreamWriteBufferImpl::vftable;
-    *(hkStreamWriter **)(pWVar2 + 1) = param_1;
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+    *(hkStreamWriter **)(pWVar2 + 1) = sw;
+    hkReferencedObject::addReference((hkReferencedObject *)sw);
     *(undefined8 *)&pWVar2[1].field_0x8 = 0;
     *(undefined4 *)&pWVar2[1].field_0x10 = 0;
     *(undefined4 *)&pWVar2[1].field_0x14 = 0x80000000;
@@ -419,14 +414,14 @@ WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(hkStreamWriter *param_1
 
 // 142B0E5F0  createWriterImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:200)
 
-WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(char *param_1)
+WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(char *filename)
 
 {
   hkOstream *phVar1;
   WriteBufferImpl *pWVar2;
   hkOstream local_28;
   
-  phVar1 = hkOstream::hkOstream(&local_28,param_1);
+  phVar1 = hkOstream::hkOstream(&local_28,filename);
   pWVar2 = createWriterImpl((phVar1->m_writer).m_ptr);
   hkOstream::~hkOstream(&local_28);
   return pWVar2;
@@ -439,8 +434,7 @@ WriteBufferImpl * __cdecl hkIo::Detail::createWriterImpl(char *param_1)
 // global uRam0000000000000012 00000012 HighGlobal undefined2 (2)
 
 WriteBufferImpl * __cdecl
-hkIo::Detail::WriteBufferImpl::createFromArray
-          (hkArrayBase<char> *param_1,hkMemoryAllocator *param_2)
+hkIo::Detail::WriteBufferImpl::createFromArray(hkArrayBase<char> *arr,hkMemoryAllocator *mem)
 
 {
   hkMemoryRouter *phVar1;
@@ -455,8 +449,8 @@ hkIo::Detail::WriteBufferImpl::createFromArray
     *(undefined8 *)&pWVar2->field_0x8 = 0;
     *(undefined2 *)&pWVar2->field_0x10 = 0xffff;
     *(undefined ***)pWVar2 = ArrayWriteBufferImpl::vftable;
-    *(hkArrayBase<char> **)(pWVar2 + 1) = param_1;
-    *(hkMemoryAllocator **)&pWVar2[1].field_0x8 = param_2;
+    *(hkArrayBase<char> **)(pWVar2 + 1) = arr;
+    *(hkMemoryAllocator **)&pWVar2[1].field_0x8 = mem;
     *(undefined8 *)&pWVar2[1].field_0x10 = 0;
     *(undefined2 *)&pWVar2->field_0x12 = 0;
     return pWVar2;
@@ -485,7 +479,7 @@ void __thiscall hkIo::WriteBuffer::~WriteBuffer(WriteBuffer *this)
 
 // 142B0E330  attach  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:218)
 
-void __thiscall hkIo::WriteBuffer::attach(WriteBuffer *this,WriteBufferAdapter *param_1)
+void __thiscall hkIo::WriteBuffer::attach(WriteBuffer *this,WriteBufferAdapter *sink)
 
 {
   hkReferencedObject *this_00;
@@ -494,16 +488,16 @@ void __thiscall hkIo::WriteBuffer::attach(WriteBuffer *this,WriteBufferAdapter *
   longlong lVar2;
   
   detach(this);
-  this_00 = (hkReferencedObject *)(param_1->m_impl).m_ptr;
+  this_00 = (hkReferencedObject *)(sink->m_impl).m_ptr;
   if (this_00 == (hkReferencedObject *)0x0) {
-    pvVar1 = param_1->m_data;
-    lVar2 = param_1->m_dataSize;
+    pvVar1 = sink->m_data;
+    lVar2 = sink->m_dataSize;
     (this->m_state).m_cur = pvVar1;
     (this->m_state).m_end = (void *)(lVar2 + (longlong)pvVar1);
     (this->m_state).m_start = pvVar1;
     (this->m_state).m_attached = 1;
     (this->m_state).m_offsetAtStart = 0;
-    this->m_usedSizeOut = param_1->m_dataUsedSizeOut;
+    this->m_usedSizeOut = sink->m_dataUsedSizeOut;
   }
   else {
     hkReferencedObject::addReference(this_00);
@@ -523,14 +517,14 @@ void __thiscall hkIo::WriteBuffer::attach(WriteBuffer *this,WriteBufferAdapter *
 // 142B0E3F0  attach  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:244)
 
 void __thiscall
-hkIo::WriteBuffer::attach(WriteBuffer *this,void *param_1,long64 param_2,long64 *param_3)
+hkIo::WriteBuffer::attach(WriteBuffer *this,void *buf,long64 len,long64 *usedSizeOut)
 
 {
   detach(this);
-  this->m_usedSizeOut = param_3;
-  (this->m_state).m_end = (void *)((longlong)param_1 + param_2);
-  (this->m_state).m_cur = param_1;
-  (this->m_state).m_start = param_1;
+  this->m_usedSizeOut = usedSizeOut;
+  (this->m_state).m_end = (void *)((longlong)buf + len);
+  (this->m_state).m_cur = buf;
+  (this->m_state).m_start = buf;
   (this->m_state).m_attached = 1;
   (this->m_state).m_offsetAtStart = 0;
   return;
@@ -566,25 +560,25 @@ void __thiscall hkIo::WriteBuffer::detach(WriteBuffer *this)
 
 // 142B0E7E0  writeZero  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:276)
 
-void __thiscall hkIo::WriteBuffer::writeZero(WriteBuffer *this,long64 param_1)
+void __thiscall hkIo::WriteBuffer::writeZero(WriteBuffer *this,long64 n)
 
 {
-  void *pvVar1;
-  longlong lVar2;
+  void *dst;
+  longlong n_00;
   
-  for (; 0 < param_1; param_1 = param_1 - lVar2) {
-    pvVar1 = (this->m_state).m_cur;
-    lVar2 = 0x1000;
-    if (param_1 < 0x1000) {
-      lVar2 = param_1;
+  for (; 0 < n; n = n - n_00) {
+    dst = (this->m_state).m_cur;
+    n_00 = 0x1000;
+    if (n < 0x1000) {
+      n_00 = n;
     }
-    if ((this->m_state).m_end < (void *)((longlong)pvVar1 + lVar2)) {
-      pvVar1 = implExpandBy(this,lVar2);
+    if ((this->m_state).m_end < (void *)((longlong)dst + n_00)) {
+      dst = implExpandBy(this,n_00);
     }
     else {
-      (this->m_state).m_cur = (void *)((longlong)pvVar1 + lVar2);
+      (this->m_state).m_cur = (void *)((longlong)dst + n_00);
     }
-    hkMemUtil::memSet(pvVar1,0,lVar2);
+    hkMemUtil::memSet(dst,0,n_00);
   }
   return;
 }
@@ -610,55 +604,54 @@ void __thiscall hkIo::WriteBuffer::flush(WriteBuffer *this)
 
 // 142B0E700  implWriteRaw  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:298)
 
-long64 __thiscall hkIo::WriteBuffer::implWriteRaw(WriteBuffer *this,void *param_1,long64 param_2)
+long64 __thiscall hkIo::WriteBuffer::implWriteRaw(WriteBuffer *this,void *p,long64 n)
 
 {
-  void *pvVar1;
-  WriteBufferImpl *pWVar2;
-  long64 lVar3;
-  longlong lVar4;
+  void *dst;
+  WriteBufferImpl *pWVar1;
+  long64 lVar2;
+  longlong nbytes;
   
-  pvVar1 = (this->m_state).m_cur;
-  pWVar2 = (this->m_impl).m_ptr;
-  lVar4 = (longlong)(this->m_state).m_end - (longlong)pvVar1;
-  if (pWVar2 != (WriteBufferImpl *)0x0) {
+  dst = (this->m_state).m_cur;
+  pWVar1 = (this->m_impl).m_ptr;
+  nbytes = (longlong)(this->m_state).m_end - (longlong)dst;
+  if (pWVar1 != (WriteBufferImpl *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142b0e736. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    lVar3 = (**(code **)(*(longlong *)pWVar2 + 0x28))(pWVar2,this,param_1,param_2);
-    return lVar3;
+    lVar2 = (**(code **)(*(longlong *)pWVar1 + 0x28))(pWVar1,this,p,n);
+    return lVar2;
   }
-  hkMemUtil::memCpy(pvVar1,param_1,lVar4);
+  hkMemUtil::memCpy(dst,p,nbytes);
   (this->m_state).m_cur = (this->m_state).m_end;
-  return lVar4;
+  return nbytes;
 }
 
 
 // 142B0E770  implWriteRawAt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:320)
 
-long64 __thiscall
-hkIo::WriteBuffer::implWriteRawAt(WriteBuffer *this,long64 param_1,void *param_2,long64 param_3)
+long64 __thiscall hkIo::WriteBuffer::implWriteRawAt(WriteBuffer *this,long64 off,void *p,long64 n)
 
 {
   WriteBufferImpl *pWVar1;
   long64 lVar2;
-  void *pvVar3;
-  longlong lVar4;
+  void *dst;
+  longlong nbytes;
   
   pWVar1 = (this->m_impl).m_ptr;
   if (pWVar1 != (WriteBufferImpl *)0x0) {
-    lVar2 = (**(code **)(*(longlong *)pWVar1 + 0x30))(pWVar1,this,param_1,param_2,param_3);
+    lVar2 = (**(code **)(*(longlong *)pWVar1 + 0x30))(pWVar1,this,off,p,n);
     return lVar2;
   }
-  pvVar3 = (void *)((longlong)(this->m_state).m_cur + param_1);
-  lVar4 = (longlong)(this->m_state).m_end - (longlong)pvVar3;
-  hkMemUtil::memCpy(pvVar3,param_2,lVar4);
-  return lVar4;
+  dst = (void *)((longlong)(this->m_state).m_cur + off);
+  nbytes = (longlong)(this->m_state).m_end - (longlong)dst;
+  hkMemUtil::memCpy(dst,p,nbytes);
+  return nbytes;
 }
 
 
 // 142B0E6E0  implExpandBy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/detail/hkwritebuffer.cpp:343)
 
-void * __thiscall hkIo::WriteBuffer::implExpandBy(WriteBuffer *this,long64 param_1)
+void * __thiscall hkIo::WriteBuffer::implExpandBy(WriteBuffer *this,long64 n)
 
 {
   WriteBufferImpl *pWVar1;
@@ -668,7 +661,7 @@ void * __thiscall hkIo::WriteBuffer::implExpandBy(WriteBuffer *this,long64 param
   if (pWVar1 != (WriteBufferImpl *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142b0e6f2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pvVar2 = (void *)(**(code **)(*(longlong *)pWVar1 + 0x38))(pWVar1,this,param_1);
+    pvVar2 = (void *)(**(code **)(*(longlong *)pWVar1 + 0x38))(pWVar1,this,n);
     return pvVar2;
   }
   return (void *)0x0;

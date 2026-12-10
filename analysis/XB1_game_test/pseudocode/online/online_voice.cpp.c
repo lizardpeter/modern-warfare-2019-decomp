@@ -10,22 +10,22 @@
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Voice_HandlePacket(PartyData *param_1,LocalClientNum_t param_2,msg_t *param_3)
+void __cdecl Voice_HandlePacket(PartyData *party,LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   uint *puVar1;
   byte bVar2;
   bool bVar3;
   bool bVar4;
+  uint memberIndex;
+  int timeReceivedMs;
   uint uVar5;
-  int iVar6;
-  uint uVar7;
-  int *piVar8;
+  int *piVar6;
   NetConnection *this;
-  ulonglong uVar9;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  uint uVar9;
   ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
   undefined1 auStackY_b78 [32];
   msg_t local_b20;
   undefined8 local_ae8;
@@ -46,134 +46,135 @@ void __cdecl Voice_HandlePacket(PartyData *param_1,LocalClientNum_t param_2,msg_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b78;
-  if (param_1->inParty == 0) {
+  if (party->inParty == 0) {
     Com_Printf(0x19,"Received voice packet when not in voice session party\n");
   }
   else {
-    uVar5 = MSG_ReadByte(param_3);
-    iVar6 = Sys_Milliseconds();
-    Party_SetLastVoicePacketTime(param_1,uVar5,iVar6);
-    if (uVar5 < 200) {
-      bVar3 = Party_IsMemberRegistered(param_1,uVar5);
+    memberIndex = MSG_ReadByte(msg);
+    timeReceivedMs = Sys_Milliseconds();
+    Party_SetLastVoicePacketTime(party,memberIndex,timeReceivedMs);
+    if (memberIndex < 200) {
+      bVar3 = Party_IsMemberRegistered(party,memberIndex);
       if (bVar3) {
-        bVar3 = Party_MemberHasLoopbackAddr(param_1,uVar5);
+        bVar3 = Party_MemberHasLoopbackAddr(party,memberIndex);
         if (bVar3) {
           Com_Printf(0x19,
                      "Received voice packet from a local client (but not ourself)  (talker num is %i)\n"
                     );
         }
         else {
-          MSG_ReadData(param_3,0x20,&local_aa8,0x20);
-          uVar12 = 0;
+          MSG_ReadData(msg,0x20,&local_aa8,0x20);
+          uVar10 = 0;
           bVar3 = false;
           local_ac8 = local_aa8;
           uStack_ac0 = uStack_aa0;
           uStack_ab8 = uStack_a98;
           uStack_ab0 = uStack_a90;
-          uVar10 = uVar12;
+          uVar8 = uVar10;
           do {
-            uVar7 = (uint)uVar10;
-            bVar4 = Party_IsMemberPresent(param_1,uVar7);
-            if ((bVar4) && (bVar4 = Party_MemberHasLoopbackAddr(param_1,uVar7), bVar4)) {
-              if (uVar5 == uVar7) {
+            uVar5 = (uint)uVar8;
+            bVar4 = Party_IsMemberPresent(party,uVar5);
+            if ((bVar4) && (bVar4 = Party_MemberHasLoopbackAddr(party,uVar5), bVar4)) {
+              if (memberIndex == uVar5) {
                 Com_Printf(0x19,"Received voice packet from ourself?\n");
                 return;
               }
-              if (0xff < uVar7) {
+              if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
               bVar3 = true;
-              puVar1 = (uint *)((longlong)&local_ac8 + (uVar10 >> 5) * 4);
-              *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar10 & 0x1f));
+              puVar1 = (uint *)((longlong)&local_ac8 + (uVar8 >> 5) * 4);
+              *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar8 & 0x1f));
             }
-            uVar10 = (ulonglong)(uVar7 + 1);
-          } while ((int)(uVar7 + 1) < 200);
-          uVar7 = MSG_ReadByte(param_3);
-          if (uVar7 - 1 < 0x28) {
+            uVar8 = (ulonglong)(uVar5 + 1);
+          } while ((int)(uVar5 + 1) < 200);
+          uVar5 = MSG_ReadByte(msg);
+          if (uVar5 - 1 < 0x28) {
             MSG_Init(&local_b20,local_9f8,0x9aa);
-            piVar8 = (int *)&local_ac8;
-            uVar10 = uVar12;
+            piVar6 = (int *)&local_ac8;
+            uVar8 = uVar10;
             do {
-              if (*piVar8 != 0) {
+              if (*piVar6 != 0) {
                 MSG_WriteString(&local_b20,"v");
-                MSG_WriteByte(&local_b20,(longlong)(int)uVar5);
+                MSG_WriteByte(&local_b20,(longlong)(int)memberIndex);
                 local_ae8 = 0;
                 local_ae0 = 0;
                 local_ad8 = 0;
                 local_ad0 = 0;
                 MSG_WriteData(&local_b20,&local_ae8,0x20);
-                MSG_WriteByte(&local_b20,(ulonglong)(uVar7 & 0xff));
+                MSG_WriteByte(&local_b20,(ulonglong)(uVar5 & 0xff));
                 break;
               }
-              uVar11 = (int)uVar10 + 1;
-              uVar10 = (ulonglong)uVar11;
-              piVar8 = piVar8 + 1;
-            } while (uVar11 < 8);
-            uVar10 = uVar12;
-            if (0 < (int)uVar7) {
+              uVar9 = (int)uVar8 + 1;
+              uVar8 = (ulonglong)uVar9;
+              piVar6 = piVar6 + 1;
+            } while (uVar9 < 8);
+            uVar8 = uVar10;
+            if (0 < (int)uVar5) {
               do {
-                MSG_ReadData(param_3,1,&local_a87,1);
+                MSG_ReadData(msg,1,&local_a87,1);
                 bVar2 = local_a87;
-                if ((param_3->overflowed != 0) || (0x7d < (byte)(local_a87 - 3))) {
+                if ((msg->overflowed != 0) || (0x7d < (byte)(local_a87 - 3))) {
                   Com_PrintWarning(0x19,"Corrupt voice packet, packet size was %d\n");
                   return;
                 }
-                MSG_ReadData(param_3,local_a87 - 1,local_a86,0x7f);
-                piVar8 = (int *)&local_ac8;
-                uVar9 = uVar12;
+                MSG_ReadData(msg,local_a87 - 1,local_a86,0x7f);
+                piVar6 = (int *)&local_ac8;
+                uVar7 = uVar10;
                 do {
-                  if (*piVar8 != 0) {
+                  if (*piVar6 != 0) {
                     MSG_WriteData(&local_b20,&local_a87,(uint)bVar2);
                     break;
                   }
-                  uVar11 = (int)uVar9 + 1;
-                  uVar9 = (ulonglong)uVar11;
-                  piVar8 = piVar8 + 1;
-                } while (uVar11 < 8);
+                  uVar9 = (int)uVar7 + 1;
+                  uVar7 = (ulonglong)uVar9;
+                  piVar6 = piVar6 + 1;
+                } while (uVar9 < 8);
                 bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_voice_mute,"cl_voice_mute");
-                if ((!bVar4) && (bVar4 = CL_IsPlayerMuted(param_1,uVar5), !bVar4)) {
-                  piVar8 = (int *)&local_aa8;
-                  uVar9 = uVar12;
+                if ((!bVar4) && (bVar4 = CL_IsPlayerMuted(party,memberIndex), !bVar4)) {
+                  piVar6 = (int *)&local_aa8;
+                  uVar7 = uVar10;
                   do {
-                    if (*piVar8 != 0) {
+                    if (*piVar6 != 0) {
                       if (!bVar3) goto LAB_140e6c9c1;
                       break;
                     }
-                    uVar11 = (int)uVar9 + 1;
-                    uVar9 = (ulonglong)uVar11;
-                    piVar8 = piVar8 + 1;
-                  } while (uVar11 < 8);
-                  bVar4 = Party_IsMemberHeadless(param_1,uVar5);
+                    uVar9 = (int)uVar7 + 1;
+                    uVar7 = (ulonglong)uVar9;
+                    piVar6 = piVar6 + 1;
+                  } while (uVar9 < 8);
+                  bVar4 = Party_IsMemberHeadless(party,memberIndex);
                   if (!bVar4) {
-                    Voice_IncomingVoiceData(param_1,uVar5,&local_a87,(uint)bVar2,param_2);
+                    Voice_IncomingVoiceData(party,memberIndex,&local_a87,(uint)bVar2,localClientNum)
+                    ;
                   }
                 }
 LAB_140e6c9c1:
-                uVar11 = (int)uVar10 + 1;
-                uVar10 = (ulonglong)uVar11;
-              } while ((int)uVar11 < (int)uVar7);
+                uVar9 = (int)uVar8 + 1;
+                uVar8 = (ulonglong)uVar9;
+              } while ((int)uVar9 < (int)uVar5);
             }
-            piVar8 = (int *)&local_ac8;
-            uVar10 = uVar12;
+            piVar6 = (int *)&local_ac8;
+            uVar8 = uVar10;
             do {
-              if (*piVar8 != 0) {
+              if (*piVar6 != 0) {
                 do {
-                  uVar7 = (uint)uVar12;
-                  if (0xff < uVar7) {
+                  uVar5 = (uint)uVar10;
+                  if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  if ((*(uint *)((longlong)&local_ac8 + (uVar12 >> 5) * 4) &
-                      0x80000000U >> ((byte)uVar12 & 0x1f)) != 0) {
-                    bVar3 = Party_IsMemberRegistered(param_1,uVar7);
+                  if ((*(uint *)((longlong)&local_ac8 + (uVar10 >> 5) * 4) &
+                      0x80000000U >> ((byte)uVar10 & 0x1f)) != 0) {
+                    bVar3 = Party_IsMemberRegistered(party,uVar5);
                     if (bVar3) {
-                      bVar3 = Party_MemberHasLoopbackAddr(param_1,uVar7);
+                      bVar3 = Party_MemberHasLoopbackAddr(party,uVar5);
                       if (bVar3) {
                         Com_PrintWarning(0x19,
                                          "Invalid relay voice packet - we were asked to relay voice to local client %i in session %s\n"
@@ -182,18 +183,18 @@ LAB_140e6c9c1:
                       else {
                         bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_voice_debug,"voice_debug");
                         if (bVar3) {
-                          Party_GetMemberName(param_1,uVar5);
-                          Party_GetMemberName(param_1,uVar7);
+                          Party_GetMemberName(party,memberIndex);
+                          Party_GetMemberName(party,uVar5);
                           Com_Printf(0x19,
                                      "relaying voice: %i to client %i (%s) from client %i (%s)\n");
                         }
-                        bVar3 = PeerMesh_IsEnabled(param_1);
+                        bVar3 = PeerMesh_IsEnabled(party);
                         if (bVar3) {
-                          PeerMesh_Send(param_1,param_2,uVar7,local_b20.data,local_b20.cursize,true,
-                                        false);
+                          PeerMesh_Send(party,localClientNum,uVar5,local_b20.data,local_b20.cursize,
+                                        true,false);
                         }
                         else {
-                          this = Party_GetMemberConnection(param_1,uVar7);
+                          this = Party_GetMemberConnection(party,uVar5);
                           bVar3 = NetConnection::IsOpened(this);
                           if (bVar3) {
                             NetConnection::SendUnreliable
@@ -213,14 +214,14 @@ LAB_140e6c9c1:
                                       );
                     }
                   }
-                  uVar12 = (ulonglong)(uVar7 + 1);
-                } while ((int)(uVar7 + 1) < 200);
+                  uVar10 = (ulonglong)(uVar5 + 1);
+                } while ((int)(uVar5 + 1) < 200);
                 return;
               }
-              uVar7 = (int)uVar10 + 1;
-              uVar10 = (ulonglong)uVar7;
-              piVar8 = piVar8 + 1;
-            } while (uVar7 < 8);
+              uVar5 = (int)uVar8 + 1;
+              uVar8 = (ulonglong)uVar5;
+              piVar6 = piVar6 + 1;
+            } while (uVar5 < 8);
           }
           else {
             Com_Printf(0x19,"Received invalid number of packets in a voice packet: %i\n");

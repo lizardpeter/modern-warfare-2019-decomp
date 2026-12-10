@@ -2,10 +2,10 @@
 
 // 1416FC780  bdPlatformTypeToStr  (social/live_presence_crosstitle.cpp:48)
 
-char * __cdecl bdPlatformTypeToStr(bdPlatformType param_1)
+char * __cdecl bdPlatformTypeToStr(bdPlatformType platformType)
 
 {
-  switch(param_1) {
+  switch(platformType) {
   case PLATFORM_TYPE_UNKNOWN:
     break;
   case PLATFORM_TYPE_ANDROID:
@@ -68,88 +68,88 @@ char * __cdecl bdPlatformTypeToStr(bdPlatformType param_1)
 
 // 1416FCA00  bdStrToPlatformType  (social/live_presence_crosstitle.cpp:87)
 
-bdPlatformType __cdecl bdStrToPlatformType(char *param_1)
+bdPlatformType __cdecl bdStrToPlatformType(char *platformString)
 
 {
   bool bVar1;
   
-  bVar1 = I_streq(param_1,"and");
+  bVar1 = I_streq(platformString,"and");
   if (bVar1) {
     return PLATFORM_TYPE_ANDROID;
   }
-  bVar1 = I_streq(param_1,"bnet");
+  bVar1 = I_streq(platformString,"bnet");
   if (bVar1) {
     return PLATFORM_TYPE_BATTLENET;
   }
-  bVar1 = I_streq(param_1,"ios");
+  bVar1 = I_streq(platformString,"ios");
   if (bVar1) {
     return PLATFORM_TYPE_IOS;
   }
-  bVar1 = I_streq(param_1,"kf");
+  bVar1 = I_streq(platformString,"kf");
   if (bVar1) {
     return PLATFORM_TYPE_KINDLE_FIRE;
   }
-  bVar1 = I_streq(param_1,"ps3");
+  bVar1 = I_streq(platformString,"ps3");
   if (bVar1) {
     return PLATFORM_TYPE_PS3;
   }
-  bVar1 = I_streq(param_1,"ps4");
+  bVar1 = I_streq(platformString,"ps4");
   if (bVar1) {
     return PLATFORM_TYPE_PS4;
   }
-  bVar1 = I_streq(param_1,"ps5");
+  bVar1 = I_streq(platformString,"ps5");
   if (bVar1) {
     return PLATFORM_TYPE_PS5;
   }
-  bVar1 = I_streq(param_1,"steam");
+  bVar1 = I_streq(platformString,"steam");
   if (bVar1) {
     return PLATFORM_TYPE_STEAM;
   }
-  bVar1 = I_streq(param_1,"studio");
+  bVar1 = I_streq(platformString,"studio");
   if (bVar1) {
     return PLATFORM_TYPE_STUDIO;
   }
-  bVar1 = I_streq(param_1,"switch");
+  bVar1 = I_streq(platformString,"switch");
   if (bVar1) {
     return PLATFORM_TYPE_SWITCH;
   }
-  bVar1 = I_streq(param_1,"uno");
+  bVar1 = I_streq(platformString,"uno");
   if (bVar1) {
     return PLATFORM_TYPE_UNO;
   }
-  bVar1 = I_streq(param_1,"uwp");
+  bVar1 = I_streq(platformString,"uwp");
   if (bVar1) {
     return PLATFORM_TYPE_UWP;
   }
-  bVar1 = I_streq(param_1,"we");
+  bVar1 = I_streq(platformString,"we");
   if (bVar1) {
     return PLATFORM_TYPE_WE_GAME;
   }
-  bVar1 = I_streq(param_1,"wii");
+  bVar1 = I_streq(platformString,"wii");
   if (bVar1) {
     return PLATFORM_TYPE_WII;
   }
-  bVar1 = I_streq(param_1,"wiiu");
+  bVar1 = I_streq(platformString,"wiiu");
   if (bVar1) {
     return PLATFORM_TYPE_WIIU;
   }
-  bVar1 = I_streq(param_1,"x360");
+  bVar1 = I_streq(platformString,"x360");
   if (bVar1) {
     return PLATFORM_TYPE_XBOX_360;
   }
-  bVar1 = I_streq(param_1,"xb1");
+  bVar1 = I_streq(platformString,"xb1");
   if (bVar1) {
     return PLATFORM_TYPE_XBOX_ONE;
   }
-  bVar1 = I_streq(param_1,"xb2");
+  bVar1 = I_streq(platformString,"xb2");
   if (bVar1) {
     return PLATFORM_TYPE_XBOX_TWO;
   }
-  bVar1 = I_streq(param_1,"ded");
+  bVar1 = I_streq(platformString,"ded");
   if (bVar1) {
     return PLATFORM_TYPE_DEDICATED;
   }
-  bVar1 = I_streq(param_1,"epic");
+  bVar1 = I_streq(platformString,"epic");
   return -bVar1 & PLATFORM_TYPE_EPIC;
 }
 
@@ -160,11 +160,11 @@ bdPlatformType __cdecl bdStrToPlatformType(char *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-LiveCrossTitlePresence_Write(CrossTitlePresenceData *param_1,bdUserPresenceInfoV3 *param_2)
+LiveCrossTitlePresence_Write(CrossTitlePresenceData *inData,bdUserPresenceInfoV3 *outData)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *platform;
   undefined1 auStackY_88 [32];
   bdCrossPlatformUserMetadata local_48;
   undefined8 local_30;
@@ -174,79 +174,79 @@ LiveCrossTitlePresence_Write(CrossTitlePresenceData *param_1,bdUserPresenceInfoV
   local_30 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
   bdPresenceData::bdPresenceData((bdPresenceData *)&local_48);
-  bdUserPresenceInfoV3::setOnline(param_2,param_1->online);
-  switch(param_1->platform) {
+  bdUserPresenceInfoV3::setOnline(outData,inData->online);
+  switch(inData->platform) {
   case PLATFORM_TYPE_ANDROID:
-    pcVar2 = "and";
+    platform = "and";
     break;
   case PLATFORM_TYPE_BATTLENET:
-    pcVar2 = "bnet";
+    platform = "bnet";
     break;
   case PLATFORM_TYPE_IOS:
-    pcVar2 = "ios";
+    platform = "ios";
     break;
   case PLATFORM_TYPE_KINDLE_FIRE:
-    pcVar2 = "kf";
+    platform = "kf";
     break;
   case PLATFORM_TYPE_PS3:
-    pcVar2 = "ps3";
+    platform = "ps3";
     break;
   case PLATFORM_TYPE_PS4:
-    pcVar2 = "ps4";
+    platform = "ps4";
     break;
   case PLATFORM_TYPE_PS5:
-    pcVar2 = "ps5";
+    platform = "ps5";
     break;
   case PLATFORM_TYPE_STEAM:
-    pcVar2 = "steam";
+    platform = "steam";
     break;
   case PLATFORM_TYPE_STUDIO:
-    pcVar2 = "studio";
+    platform = "studio";
     break;
   case PLATFORM_TYPE_SWITCH:
-    pcVar2 = "switch";
+    platform = "switch";
     break;
   case PLATFORM_TYPE_UNO:
-    pcVar2 = "uno";
+    platform = "uno";
     break;
   case PLATFORM_TYPE_UWP:
-    pcVar2 = "uwp";
+    platform = "uwp";
     break;
   case PLATFORM_TYPE_WE_GAME:
-    pcVar2 = "we";
+    platform = "we";
     break;
   case PLATFORM_TYPE_WII:
-    pcVar2 = "wii";
+    platform = "wii";
     break;
   case PLATFORM_TYPE_WIIU:
-    pcVar2 = "wiiu";
+    platform = "wiiu";
     break;
   case PLATFORM_TYPE_XBOX_360:
-    pcVar2 = "x360";
+    platform = "x360";
     break;
   case PLATFORM_TYPE_XBOX_ONE:
-    pcVar2 = "xb1";
+    platform = "xb1";
     break;
   case PLATFORM_TYPE_XBOX_TWO:
-    pcVar2 = "xb2";
+    platform = "xb2";
     break;
   case PLATFORM_TYPE_ATVI_DEDICATED:
-    pcVar2 = "atvi";
+    platform = "atvi";
     break;
   case PLATFORM_TYPE_DEDICATED:
-    pcVar2 = "ded";
+    platform = "ded";
     break;
   case PLATFORM_TYPE_HOST_LICENSE:
-    pcVar2 = "hl";
+    platform = "hl";
     break;
   case PLATFORM_TYPE_SINGLE_IDENTITY:
-    pcVar2 = "si";
+    platform = "si";
     break;
   case PLATFORM_TYPE_USER_LICENSE:
-    pcVar2 = "ul";
+    platform = "ul";
     break;
   case PLATFORM_TYPE_EPIC:
-    pcVar2 = "epic";
+    platform = "epic";
     break;
   default:
     bdLogMessage(BD_LOG_ERROR,"err/","bdPlatformType",
@@ -254,9 +254,9 @@ LiveCrossTitlePresence_Write(CrossTitlePresenceData *param_1,bdUserPresenceInfoV
                  "bdPlatformTypeToStr",0x4e,
                  "bdPlatformType::enumToStr - Invalid platform platformType enum provided.");
   case PLATFORM_TYPE_UNKNOWN:
-    pcVar2 = "unknown";
+    platform = "unknown";
   }
-  bdUserPresenceInfoV3::setPlatform(param_2,pcVar2);
+  bdUserPresenceInfoV3::setPlatform(outData,platform);
   bVar1 = bdCrossPlatformUserMetadata::writeUInt32(&local_48,"00_VERSION",1);
   Com_sprintf<21>((char (*) [21])local_28,"%zu");
   if ((bVar1) &&
@@ -267,7 +267,7 @@ LiveCrossTitlePresence_Write(CrossTitlePresenceData *param_1,bdUserPresenceInfoV
   else {
     bVar1 = false;
   }
-  bdUserPresenceInfoV3::setData(param_2,(bdPresenceData *)&local_48);
+  bdUserPresenceInfoV3::setData(outData,(bdPresenceData *)&local_48);
   bdPresenceData::~bdPresenceData((bdPresenceData *)&local_48);
   return bVar1;
 }
@@ -276,7 +276,7 @@ LiveCrossTitlePresence_Write(CrossTitlePresenceData *param_1,bdUserPresenceInfoV
 // 1416FC2E0  LiveCrossTitlePresence_Read  (social/live_presence_crosstitle.cpp:194)
 
 bool __cdecl
-LiveCrossTitlePresence_Read(CrossTitlePresenceData *param_1,bdUserPresenceInfoV3 *param_2)
+LiveCrossTitlePresence_Read(CrossTitlePresenceData *outData,bdUserPresenceInfoV3 *inData)
 
 {
   bool bVar1;
@@ -289,16 +289,16 @@ LiveCrossTitlePresence_Read(CrossTitlePresenceData *param_1,bdUserPresenceInfoV3
   bdCrossPlatformUserMetadata local_20;
   
   bdString::bdString(&local_res8);
-  bdUserPresenceInfoV3::getData(param_2,(bdPresenceData *)&local_20);
-  bVar1 = bdCrossPlatformUserMetadata::readUInt32(&local_20,"00_VERSION",&param_1->version);
-  if (param_1->version != 1) goto LAB_1416fc3a3;
-  bVar2 = bdUserPresenceInfoV3::getOnline(param_2);
-  param_1->online = bVar2;
-  uVar4 = bdUserPresenceInfoV3::getTitleID(param_2);
-  param_1->titleId = uVar4;
-  pcVar5 = bdUserPresenceInfoV3::getPlatform(param_2);
+  bdUserPresenceInfoV3::getData(inData,(bdPresenceData *)&local_20);
+  bVar1 = bdCrossPlatformUserMetadata::readUInt32(&local_20,"00_VERSION",&outData->version);
+  if (outData->version != 1) goto LAB_1416fc3a3;
+  bVar2 = bdUserPresenceInfoV3::getOnline(inData);
+  outData->online = bVar2;
+  uVar4 = bdUserPresenceInfoV3::getTitleID(inData);
+  outData->titleId = uVar4;
+  pcVar5 = bdUserPresenceInfoV3::getPlatform(inData);
   bVar3 = bdStrToPlatformType(pcVar5);
-  param_1->platform = bVar3;
+  outData->platform = bVar3;
   if (bVar1) {
     bVar1 = bdCrossPlatformUserMetadata::readString(&local_20,"00_PLATFORMID",&local_res8);
     if (!bVar1) goto LAB_1416fc38b;
@@ -310,7 +310,7 @@ LAB_1416fc38b:
   }
   pcVar5 = bdString::getBuffer(&local_res8);
   uVar6 = I_atoui64(pcVar5);
-  param_1->platformId = uVar6;
+  outData->platformId = uVar6;
 LAB_1416fc3a3:
   bdPresenceData::~bdPresenceData((bdPresenceData *)&local_20);
   bdString::~bdString(&local_res8);
@@ -320,7 +320,7 @@ LAB_1416fc3a3:
 
 // 1416FC1B0  I_streq  (<external>/workspace/iw8/shared/codware/core/core_string.h:277)
 
-bool __cdecl I_streq(char *param_1,char *param_2)
+bool __cdecl I_streq(char *s0,char *s1)
 
 {
   char cVar1;
@@ -329,22 +329,22 @@ bool __cdecl I_streq(char *param_1,char *param_2)
   longlong lVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (s1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar5 = (longlong)param_1 - (longlong)param_2;
+  lVar5 = (longlong)s0 - (longlong)s1;
   lVar4 = 0x7fffffff;
   while( true ) {
-    cVar1 = param_2[lVar5];
-    cVar2 = *param_2;
-    param_2 = param_2 + 1;
+    cVar1 = s1[lVar5];
+    cVar2 = *s1;
+    s1 = s1 + 1;
     if (lVar4 == 0) break;
     if (cVar1 != cVar2) {
       iVar3 = 1;

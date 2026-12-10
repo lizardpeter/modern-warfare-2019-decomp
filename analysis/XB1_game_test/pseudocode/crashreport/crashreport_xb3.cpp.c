@@ -2,16 +2,16 @@
 
 // 14047DDF0  CrashReport_UnhandledExceptionFilter  (crashreport/crashreport_xb3.cpp:117)
 
-long __cdecl CrashReport_UnhandledExceptionFilter(_EXCEPTION_POINTERS *param_1)
+long __cdecl CrashReport_UnhandledExceptionFilter(_EXCEPTION_POINTERS *exceptionInfo)
 
 {
   errno_t eVar1;
   FILE *pFVar2;
   fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *pfVar3;
   fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *pfVar4;
-  char *pcVar5;
-  fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *pfVar6;
-  fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *pfVar7;
+  char *base;
+  fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *pfVar5;
+  fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *pfVar6;
   size_t local_res10;
   
   SetUnhandledExceptionFilter((LPTOP_LEVEL_EXCEPTION_FILTER)0x0);
@@ -23,14 +23,14 @@ long __cdecl CrashReport_UnhandledExceptionFilter(_EXCEPTION_POINTERS *param_1)
   if (pFVar2 != (FILE *)0x0) {
     fprintf((_iobuf *)pFVar2,"{\n");
     pfVar3 = CrashReport_Internal_GetKVPList();
-    pfVar6 = pfVar3;
+    pfVar5 = pfVar3;
     if (pfVar3 != (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
                   (&pfVar3->field_0x0 + *(longlong *)&pfVar3->field_0x400 * 0x10)) {
       do {
         fprintf((_iobuf *)pFVar2,"\"%s\":\"%s\",\n");
-        pfVar6 = (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
-                 &pfVar6->field_0x10;
-      } while (pfVar6 != (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
+        pfVar5 = (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
+                 &pfVar5->field_0x10;
+      } while (pfVar5 != (fixed_vector_map<char_const_*,char_const_*,64,CrashReport_KeyCompare> *)
                          (&pfVar3->field_0x0 + *(longlong *)&pfVar3->field_0x400 * 0x10));
     }
     fprintf((_iobuf *)pFVar2,"}\n");
@@ -39,12 +39,12 @@ long __cdecl CrashReport_UnhandledExceptionFilter(_EXCEPTION_POINTERS *param_1)
     WerRegisterFile((PCWSTR)&DAT_148d5c770,WerRegFileTypeOther,0);
   }
   pfVar4 = CrashReport_Internal_GetMemRegions();
-  pfVar7 = pfVar4;
+  pfVar6 = pfVar4;
   if (pfVar4 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
                 (&pfVar4->field_0x0 + *(longlong *)&pfVar4->field_0x180 * 0x18)) {
     do {
       local_res10 = 0;
-      eVar1 = mbstowcs_s(&local_res10,(wchar_t *)&DAT_148d5cc50,0x100,*(char **)pfVar7,
+      eVar1 = mbstowcs_s(&local_res10,(wchar_t *)&DAT_148d5cc50,0x100,*(char **)pfVar6,
                          0xffffffffffffffff);
       if (eVar1 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -54,24 +54,24 @@ long __cdecl CrashReport_UnhandledExceptionFilter(_EXCEPTION_POINTERS *param_1)
       swprintf((wchar_t *)&DAT_148d5c9e0,0x100,L"%s\\%s.bin");
       pFVar2 = _wfopen((wchar_t *)&DAT_148d5c9e0,L"wb");
       if (pFVar2 != (FILE *)0x0) {
-        fwrite(*(void **)&pfVar7->field_0x8,1,*(size_t *)&pfVar7->field_0x10,pFVar2);
+        fwrite(*(void **)&pfVar6->field_0x8,1,*(size_t *)&pfVar6->field_0x10,pFVar2);
         fflush(pFVar2);
         fclose(pFVar2);
         WerRegisterFile((PCWSTR)&DAT_148d5c9e0,WerRegFileTypeOther,0);
       }
-      pfVar7 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
-               &pfVar7->field_0x18;
-    } while (pfVar7 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
+      pfVar6 = (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare> *)
+               &pfVar6->field_0x18;
+    } while (pfVar6 != (fixed_vector_map<char_const_*,CrashReport_MemRegion,16,CrashReport_KeyCompare>
                         *)(&pfVar4->field_0x0 + *(longlong *)&pfVar4->field_0x180 * 0x18));
   }
   CrashReport_Internal_ReleaseReadLock();
   FS_GetConsoleLogFilename(&DAT_148d5cec0);
-  pcVar5 = Sys_GetDevHddPath();
-  FS_BuildOSPath(pcVar5,"",&DAT_148d5cec0,(char (*) [256])&DAT_148d5d000);
+  base = Sys_GetDevHddPath();
+  FS_BuildOSPath(base,"",&DAT_148d5cec0,(char (*) [256])&DAT_148d5d000);
   MultiByteToWideChar(0xfde9,0,&DAT_148d5d000,-1,(LPWSTR)&DAT_148d5d140,0x100);
   WerRegisterFile((PCWSTR)&DAT_148d5d140,WerRegFileTypeOther,0);
   CrashReport_Internal_EndHandler();
-  Sys_UnhandledExceptionFilter(param_1);
+  Sys_UnhandledExceptionFilter(exceptionInfo);
   return 0;
 }
 
@@ -82,16 +82,16 @@ void __cdecl CrashReport_Init(void)
 
 {
   XB3ConsoleType XVar1;
-  char *pcVar2;
+  char *value;
   
   SetUnhandledExceptionFilter(CrashReport_UnhandledExceptionFilter);
   CrashReport_Internal_Init();
   XVar1 = Sys_GetXB3ConsoleType();
-  pcVar2 = "Base";
+  value = "Base";
   if (XVar1 == XB3_CONSOLE_SCORPIO) {
-    pcVar2 = "Scorpio";
+    value = "Scorpio";
   }
-  CrashReport_AddKVP("ConsoleType",pcVar2);
+  CrashReport_AddKVP("ConsoleType",value);
   return;
 }
 
@@ -110,7 +110,7 @@ void __cdecl CrashReport_TriggerNow(void)
 
 // 14047E160  fprintf  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:831)
 
-int __cdecl fprintf(_iobuf *param_1,char *param_2)
+int __cdecl fprintf(_iobuf *_Stream,char *_Format)
 
 {
   int iVar1;
@@ -118,14 +118,14 @@ int __cdecl fprintf(_iobuf *param_1,char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vfprintf(*puVar2,param_1,param_2,0,local_res18);
+  iVar1 = __stdio_common_vfprintf(*puVar2,_Stream,_Format,0,local_res18);
   return iVar1;
 }
 
 
 // 14047E1C0  swprintf  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/corecrt_wstdio.h:1471)
 
-int __cdecl swprintf(wchar_t *param_1,ulong64 param_2,wchar_t *param_3)
+int __cdecl swprintf(wchar_t *_Buffer,ulong64 _BufferCount,wchar_t *_Format)
 
 {
   int iVar1;
@@ -133,7 +133,7 @@ int __cdecl swprintf(wchar_t *param_1,ulong64 param_2,wchar_t *param_3)
   undefined1 local_res20 [8];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vswprintf(*puVar2,param_1,param_2,param_3,0,local_res20);
+  iVar1 = __stdio_common_vswprintf(*puVar2,_Buffer,_BufferCount,_Format,0,local_res20);
   if (iVar1 < 0) {
     iVar1 = -1;
   }

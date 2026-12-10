@@ -28,7 +28,7 @@ bdClansGetGroupFileResponse::bdClansGetGroupFileResponse(bdClansGetGroupFileResp
 
 bdClansGetGroupFileResponse * __thiscall
 bdClansGetGroupFileResponse::bdClansGetGroupFileResponse
-          (bdClansGetGroupFileResponse *this,bdClansGroupFile *param_1)
+          (bdClansGetGroupFileResponse *this,bdClansGroupFile *file)
 
 {
   int in_R8D;
@@ -44,7 +44,7 @@ bdClansGetGroupFileResponse::bdClansGetGroupFileResponse
    ((this->m_file).m_fileName.m_buffer +
    (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x58) = &_vftable__for__bdReferencable__
   ;
-  bdClansGroupFile::bdClansGroupFile(&this->m_file,param_1);
+  bdClansGroupFile::bdClansGroupFile(&this->m_file,file);
   return this;
 }
 
@@ -52,7 +52,7 @@ bdClansGetGroupFileResponse::bdClansGetGroupFileResponse
 // 1435C7AD0  setFile  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgetgroupfileresponse.cpp:22)
 
 void __thiscall
-bdClansGetGroupFileResponse::setFile(bdClansGetGroupFileResponse *this,bdClansGroupFile *param_1)
+bdClansGetGroupFileResponse::setFile(bdClansGetGroupFileResponse *this,bdClansGroupFile *file)
 
 {
   undefined8 uVar1;
@@ -65,21 +65,21 @@ bdClansGetGroupFileResponse::setFile(bdClansGetGroupFileResponse *this,bdClansGr
              ((this->m_file).m_fileName.m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_file).field_0x8 + 4) + -0x48),
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x48));
+             ((file->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&file->field_0x8 + 4) + -0x48));
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_file).m_fileName.m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_file).m_group.field_0x8 + 4) + -0x38),
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4) + -0x38));
-  (this->m_file).m_group.m_kind = (param_1->m_group).m_kind;
+             ((file->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&(file->m_group).field_0x8 + 4) + -0x38));
+  (this->m_file).m_group.m_kind = (file->m_group).m_kind;
   lVar4 = 2;
-  (this->m_file).m_group.m_id = (param_1->m_group).m_id;
-  (this->m_file).m_group.m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_file).m_group.m_rootID = (param_1->m_group).m_rootID;
-  pbVar2 = &param_1->m_fileName;
+  (this->m_file).m_group.m_id = (file->m_group).m_id;
+  (this->m_file).m_group.m_rootKind = (file->m_group).m_rootKind;
+  (this->m_file).m_group.m_rootID = (file->m_group).m_rootID;
+  pbVar2 = &file->m_fileName;
   pbVar3 = &(this->m_file).m_fileName;
   do {
     uVar1 = *(undefined8 *)(pbVar2->m_buffer + 8);
@@ -110,11 +110,11 @@ bdClansGetGroupFileResponse::setFile(bdClansGetGroupFileResponse *this,bdClansGr
     pbVar2 = (bdStructFixedSizeString<255> *)(pbVar2->m_buffer + 0x80);
     pbVar3 = (bdStructFixedSizeString<255> *)(pbVar3->m_buffer + 0x80);
   } while (lVar4 != 0);
-  (this->m_file).m_fileData = param_1->m_fileData;
-  (this->m_file).m_fileSize = param_1->m_fileSize;
-  (this->m_file).m_collisionField = param_1->m_collisionField;
-  (this->m_file).m_createdTimestamp = param_1->m_createdTimestamp;
-  (this->m_file).m_updatedTimestamp = param_1->m_updatedTimestamp;
+  (this->m_file).m_fileData = file->m_fileData;
+  (this->m_file).m_fileSize = file->m_fileSize;
+  (this->m_file).m_collisionField = file->m_collisionField;
+  (this->m_file).m_createdTimestamp = file->m_createdTimestamp;
+  (this->m_file).m_updatedTimestamp = file->m_updatedTimestamp;
   return;
 }
 
@@ -135,7 +135,7 @@ bdClansGetGroupFileResponse::getFile
 
 bool __thiscall
 bdClansGetGroupFileResponse::serialize
-          (bdClansGetGroupFileResponse *this,bdStructBufferSerializer *param_1)
+          (bdClansGetGroupFileResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -149,13 +149,13 @@ bdClansGetGroupFileResponse::serialize
 
 bool __thiscall
 bdClansGetGroupFileResponse::deserialize
-          (bdClansGetGroupFileResponse *this,bdStructBufferDeserializer *param_1)
+          (bdClansGetGroupFileResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_file);
+                    (deserializer,1,(bdStructBufferSerializable *)&this->m_file);
   return bVar1;
 }
 
@@ -163,7 +163,7 @@ bdClansGetGroupFileResponse::deserialize
 // 1435C7630  bdClansGroupFile  (line unknown)
 
 bdClansGroupFile * __thiscall
-bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,bdClansGroupFile *param_1)
+bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,bdClansGroupFile *__that)
 
 {
   bdClansGroupIdentifier *this_00;
@@ -178,11 +178,11 @@ bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,bdClansGroupFile *para
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x170,
                (bdReferencable *)
-               ((param_1->m_fileName).m_buffer +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x48));
+               ((__that->m_fileName).m_buffer +
+               (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x48));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    ((this->m_fileName).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x48) =
@@ -192,18 +192,18 @@ bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,bdClansGroupFile *para
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_group).field_0x30,
              (bdReferencable *)
-             ((param_1->m_fileName).m_buffer +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4) + -0x38));
+             ((__that->m_fileName).m_buffer +
+             (longlong)*(int *)(*(longlong *)&(__that->m_group).field_0x8 + 4) + -0x38));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)&param_1->m_group);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)&__that->m_group);
   *(undefined ***)this_00 = &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)) =
        &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-  (this->m_group).m_kind = (param_1->m_group).m_kind;
-  (this->m_group).m_id = (param_1->m_group).m_id;
-  (this->m_group).m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_group).m_rootID = (param_1->m_group).m_rootID;
-  pbVar2 = &param_1->m_fileName;
+  (this->m_group).m_kind = (__that->m_group).m_kind;
+  (this->m_group).m_id = (__that->m_group).m_id;
+  (this->m_group).m_rootKind = (__that->m_group).m_rootKind;
+  (this->m_group).m_rootID = (__that->m_group).m_rootID;
+  pbVar2 = &__that->m_fileName;
   lVar4 = 2;
   pbVar3 = &this->m_fileName;
   do {
@@ -235,11 +235,11 @@ bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,bdClansGroupFile *para
     lVar4 = lVar4 + -1;
     pbVar3 = (bdStructFixedSizeString<255> *)(pbVar3->m_buffer + 0x80);
   } while (lVar4 != 0);
-  this->m_fileData = param_1->m_fileData;
-  this->m_fileSize = param_1->m_fileSize;
-  this->m_collisionField = param_1->m_collisionField;
-  this->m_createdTimestamp = param_1->m_createdTimestamp;
-  this->m_updatedTimestamp = param_1->m_updatedTimestamp;
+  this->m_fileData = __that->m_fileData;
+  this->m_fileSize = __that->m_fileSize;
+  this->m_collisionField = __that->m_collisionField;
+  this->m_createdTimestamp = __that->m_createdTimestamp;
+  this->m_updatedTimestamp = __that->m_updatedTimestamp;
   return this;
 }
 

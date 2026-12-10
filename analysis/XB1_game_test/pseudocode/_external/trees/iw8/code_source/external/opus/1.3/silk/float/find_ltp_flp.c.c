@@ -3,39 +3,39 @@
 // 14352FCB0  silk_find_LTP_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/find_ltp_flp.c:43)
 
 void __cdecl
-silk_find_LTP_FLP(float *param_1,float *param_2,float *param_3,int *param_4,int param_5,int param_6)
+silk_find_LTP_FLP(float *XX,float *xX,float *r_ptr,int *lag,int subfr_length,int nb_subfr)
 
 {
   int iVar1;
   longlong lVar2;
   undefined1 auVar3 [64];
   undefined1 auVar4 [16];
+  float gain;
   float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 extraout_var [56];
   
-  if (0 < (longlong)param_6) {
+  if (0 < (longlong)nb_subfr) {
     lVar2 = 0;
-    fVar6 = 1.0;
-    fVar7 = 0.015;
+    fVar5 = 1.0;
+    fVar6 = 0.015;
     do {
-      iVar1 = param_4[lVar2];
-      silk_corrMatrix_FLP(param_3 + -(longlong)(iVar1 + 2),param_5,5,param_1);
-      silk_corrVector_FLP(param_3 + -(longlong)(iVar1 + 2),param_3,param_5,5,param_2);
-      auVar3._0_8_ = silk_energy_FLP(param_3,param_5 + 5);
+      iVar1 = lag[lVar2];
+      silk_corrMatrix_FLP(r_ptr + -(longlong)(iVar1 + 2),subfr_length,5,XX);
+      silk_corrVector_FLP(r_ptr + -(longlong)(iVar1 + 2),r_ptr,subfr_length,5,xX);
+      auVar3._0_8_ = silk_energy_FLP(r_ptr,subfr_length + 5);
       auVar3._8_56_ = extraout_var;
       auVar4._0_4_ = (float)auVar3._0_8_;
       auVar4._4_12_ = auVar3._4_12_;
-      auVar4 = vmaxss_avx(ZEXT416((uint)((param_1[0x18] + *param_1) * fVar7 + fVar6)),auVar4);
-      fVar5 = fVar6 / auVar4._0_4_;
-      silk_scale_vector_FLP(param_1,fVar5,0x19);
-      silk_scale_vector_FLP(param_2,fVar5,5);
-      param_3 = param_3 + param_5;
-      param_1 = param_1 + 0x19;
-      param_2 = param_2 + 5;
+      auVar4 = vmaxss_avx(ZEXT416((uint)((XX[0x18] + *XX) * fVar6 + fVar5)),auVar4);
+      gain = fVar5 / auVar4._0_4_;
+      silk_scale_vector_FLP(XX,gain,0x19);
+      silk_scale_vector_FLP(xX,gain,5);
+      r_ptr = r_ptr + subfr_length;
+      XX = XX + 0x19;
+      xX = xX + 5;
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_6);
+    } while (lVar2 < nb_subfr);
   }
   return;
 }

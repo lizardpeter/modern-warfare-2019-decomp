@@ -12,13 +12,13 @@
 
 void __cdecl
 UI_DrawMaterialWithUVs
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          int param_6,int param_7,vec4_t *param_8,Material *param_9,vec4_t *param_10)
+          (ScreenPlacement *scrPlace,float x,float y,float w,float h,int horzAlign,int vertAlign,
+          vec4_t *color,Material *material,vec4_t *stuv)
 
 {
+  vec4_t *color_00;
+  Material *material_00;
   vec4_t *pvVar1;
-  Material *pMVar2;
-  vec4_t *pvVar3;
   undefined1 auStackY_98 [32];
   float local_58 [2];
   float local_50 [2];
@@ -32,24 +32,24 @@ UI_DrawMaterialWithUVs
   float local_24;
   ulonglong local_20;
   
-  pvVar3 = (vec4_t *)(vec4_t *)param_10->v;
-  pMVar2 = param_9;
-  pvVar1 = param_8;
+  pvVar1 = (vec4_t *)(vec4_t *)stuv->v;
+  material_00 = material;
+  color_00 = color;
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58[0] = param_2;
-  local_50[0] = param_4;
-  local_48[0] = param_3;
-  ScrPlace_ApplyRect(param_1,local_58,local_48,local_50,&param_5,param_6,param_7);
+  local_58[0] = x;
+  local_50[0] = w;
+  local_48[0] = y;
+  ScrPlace_ApplyRect(scrPlace,local_58,local_48,local_50,&h,horzAlign,vertAlign);
   local_38 = local_58[0] + local_50[0];
-  local_2c = local_48[0] + param_5;
+  local_2c = local_48[0] + h;
   local_40.v[1] = local_48[0];
   local_34 = local_48[0];
   local_40.v[0] = local_58[0];
   local_28 = local_58[0];
   local_30 = local_38;
   local_24 = local_2c;
-  R_AddCmdDrawQuadPicST(&local_40,pvVar3->v[0],pvVar3->v[1],pvVar3->v[2],pvVar3->v[3],pvVar1,pMVar2)
-  ;
+  R_AddCmdDrawQuadPicST
+            (&local_40,pvVar1->v[0],pvVar1->v[1],pvVar1->v[2],pvVar1->v[3],color_00,material_00);
   return;
 }
 
@@ -77,8 +77,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-UI_DrawHandlePic(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-                int param_6,int param_7,vec4_t *param_8,Material *param_9)
+UI_DrawHandlePic(ScreenPlacement *scrPlace,float x,float y,float w,float h,int horzAlign,
+                int vertAlign,vec4_t *color,Material *material)
 
 {
   undefined1 auVar1 [16];
@@ -91,20 +91,20 @@ UI_DrawHandlePic(ScreenPlacement *param_1,float param_2,float param_3,float para
   undefined1 auVar7 [16];
   
   auVar5._4_60_ = in_register_000012c4;
-  auVar5._0_4_ = param_4;
+  auVar5._0_4_ = w;
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  auVar1 = vcmpss_avx(ZEXT416((uint)param_5),auVar7,1);
+  auVar1 = vcmpss_avx(ZEXT416((uint)h),auVar7,1);
   auVar6 = SUB6416(ZEXT464(0x3f800000),0);
   auVar1 = vblendvps_avx(auVar6,auVar7,auVar1);
   auVar2 = vcmpss_avx(auVar5._0_16_,auVar7,1);
   auVar2 = vblendvps_avx(auVar6,auVar7,auVar2);
-  auVar3 = vcmpss_avx(ZEXT416((uint)param_5),auVar7,1);
+  auVar3 = vcmpss_avx(ZEXT416((uint)h),auVar7,1);
   auVar3 = vblendvps_avx(auVar7,auVar6,auVar3);
   auVar4 = vcmpss_avx(auVar5._0_16_,auVar7,1);
   auVar4 = vblendvps_avx(auVar7,auVar6,auVar4);
-  CL_DrawStretchPic(param_1,param_2,param_3,ABS(param_4),ABS(param_5),param_6,param_7,auVar4._0_4_,
-                    auVar3._0_4_,auVar2._0_4_,auVar1._0_4_,param_8,param_9);
+  CL_DrawStretchPic(scrPlace,x,y,ABS(w),ABS(h),horzAlign,vertAlign,auVar4._0_4_,auVar3._0_4_,
+                    auVar2._0_4_,auVar1._0_4_,color,material);
   return;
 }
 
@@ -118,16 +118,15 @@ UI_DrawHandlePic(ScreenPlacement *param_1,float param_2,float param_3,float para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-UI_DrawLoadBar(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-              int param_6,int param_7,vec4_t *param_8,Material *param_9)
+UI_DrawLoadBar(ScreenPlacement *scrPlace,float x,float y,float w,float h,int horzAlign,int vertAlign
+              ,vec4_t *color,Material *material)
 
 {
-  float fVar1;
+  float s2;
   
   LoadBar_UpdateProgress();
-  fVar1 = LoadBar_GetLoadedFraction();
-  CL_DrawStretchPic(param_1,param_2,param_3,fVar1 * param_4,param_5,param_6,param_7,0.0,0.0,fVar1,
-                    1.0,param_8,param_9);
+  s2 = LoadBar_GetLoadedFraction();
+  CL_DrawStretchPic(scrPlace,x,y,s2 * w,h,horzAlign,vertAlign,0.0,0.0,s2,1.0,color,material);
   return;
 }
 
@@ -141,14 +140,12 @@ UI_DrawLoadBar(ScreenPlacement *param_1,float param_2,float param_3,float param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl
-UI_FillRectPhysical(float param_1,float param_2,float param_3,float param_4,vec4_t *param_5)
+void __cdecl UI_FillRectPhysical(float x,float y,float width,float height,vec4_t *color)
 
 {
   if (sharedUiInfo.assets.whiteMaterial != (Material *)0x0) {
     CL_DrawStretchPicPhysical
-              (param_1,param_2,param_3,param_4,0.0,0.0,0.0,0.0,param_5,
-               sharedUiInfo.assets.whiteMaterial);
+              (x,y,width,height,0.0,0.0,0.0,0.0,color,sharedUiInfo.assets.whiteMaterial);
   }
   return;
 }
@@ -164,13 +161,13 @@ UI_FillRectPhysical(float param_1,float param_2,float param_3,float param_4,vec4
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-UI_FillRect(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-           int param_6,int param_7,vec4_t *param_8)
+UI_FillRect(ScreenPlacement *scrPlace,float x,float y,float width,float height,int horzAlign,
+           int vertAlign,vec4_t *color)
 
 {
   if (sharedUiInfo.assets.whiteMaterial != (Material *)0x0) {
-    CL_DrawStretchPic(param_1,param_2,param_3,param_4,param_5,param_6,param_7,0.0,0.0,0.0,0.0,
-                      param_8,sharedUiInfo.assets.whiteMaterial);
+    CL_DrawStretchPic(scrPlace,x,y,width,height,horzAlign,vertAlign,0.0,0.0,0.0,0.0,color,
+                      sharedUiInfo.assets.whiteMaterial);
   }
   return;
 }

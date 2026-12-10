@@ -55,15 +55,15 @@ CgDynamicMediaSP * __thiscall CgDynamicMediaSP::CgDynamicMediaSP(CgDynamicMediaS
 
 {
   longlong lVar1;
-  FXRegisteredDef *this_00;
+  FXRegisteredDef *inFxs;
   
-  this_00 = this->m_fxs;
+  inFxs = this->m_fxs;
   lVar1 = 0x400;
-  CgDynamicMedia::CgDynamicMedia((CgDynamicMedia *)this,this_00,0x400);
+  CgDynamicMedia::CgDynamicMedia((CgDynamicMedia *)this,inFxs,0x400);
   this->_padding_ = (longlong)&_vftable_;
   do {
-    FXRegisteredDef::FXRegisteredDef(this_00);
-    this_00 = this_00 + 1;
+    FXRegisteredDef::FXRegisteredDef(inFxs);
+    inFxs = inFxs + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   return this;
@@ -90,21 +90,21 @@ CgDynamicMediaSP * __thiscall CgDynamicMediaSP::CgDynamicMediaSP(CgDynamicMediaS
 void __thiscall CgDynamicMediaSP::LoadFx(CgDynamicMediaSP *this)
 
 {
-  char *pcVar1;
-  FXRegisteredDef *pFVar2;
-  uint uVar3;
+  char *effectName;
+  FXRegisteredDef *outDef;
+  uint fxId;
   
   CgDynamicMedia::ClearMediaCache((CgDynamicMedia *)this);
-  uVar3 = 1;
+  fxId = 1;
   do {
-    pcVar1 = CL_GetConfigString(uVar3 + 0xb6e);
-    if (*pcVar1 == '\0') {
+    effectName = CL_GetConfigString(fxId + 0xb6e);
+    if (*effectName == '\0') {
       return;
     }
-    pFVar2 = CgDynamicMedia::GetFx((CgDynamicMedia *)this,uVar3);
-    FX_LoadEffect(pcVar1,pFVar2);
-    uVar3 = uVar3 + 1;
-  } while (uVar3 < 0x400);
+    outDef = CgDynamicMedia::GetFx((CgDynamicMedia *)this,fxId);
+    FX_LoadEffect(effectName,outDef);
+    fxId = fxId + 1;
+  } while (fxId < 0x400);
   return;
 }
 

@@ -50,21 +50,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 void __cdecl DebugDrawNodeSelectionOverlay(void)
 
 {
-  pathnode_t *this;
+  pathnode_t *node;
   dvar_t *pdVar1;
   int iVar2;
-  char *pcVar3;
+  char *text;
   char (*_Str1) [21];
-  uint uVar4;
-  ulonglong uVar5;
+  uint uVar3;
+  ulonglong uVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
+  float scale;
+  undefined4 uVar8;
+  undefined4 uVar9;
   undefined4 uVar10;
-  undefined4 uVar11;
-  undefined4 uVar12;
-  float fVar13;
+  float fVar11;
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   ulonglong local_b8;
@@ -80,44 +80,43 @@ void __cdecl DebugDrawNodeSelectionOverlay(void)
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugCoverSelection);
     if ((pdVar1->current).integer == 1) {
       CL_GetViewPos(LOCAL_CLIENT_0,&local_c8);
-      uVar5 = 0;
+      uVar4 = 0;
       if (debugNodeIndex != 0) {
-        fVar6 = 48.0;
-        fVar7 = 32.0;
-        fVar8 = 16.0;
-        fVar13 = 0.0016666667;
-        uVar10 = local_c8.v[2];
-        uVar11 = local_c8.v[1];
-        uVar12 = local_c8.v[0];
+        fVar5 = 48.0;
+        fVar6 = 32.0;
+        fVar7 = 16.0;
+        fVar11 = 0.0016666667;
+        uVar8 = local_c8.v[2];
+        uVar9 = local_c8.v[1];
+        uVar10 = local_c8.v[0];
         do {
-          this = debugCoverNode[uVar5];
-          Path_DrawDebugNodeBox(this);
-          _Str1 = debugCoverNodeMsg + uVar5;
+          node = debugCoverNode[uVar4];
+          Path_DrawDebugNodeBox(node);
+          _Str1 = debugCoverNodeMsg + uVar4;
           if (_Str1 != (char (*) [21])0x0) {
-            pathnode_t::GetPos(this,&local_c8);
-            fVar9 = SQRT((local_c8.v[1] - (float)uVar11) * (local_c8.v[1] - (float)uVar11) +
-                         (local_c8.v[0] - (float)uVar12) * (local_c8.v[0] - (float)uVar12) +
-                         (local_c8.v[2] - (float)uVar10) * (local_c8.v[2] - (float)uVar10)) * fVar13
-            ;
+            pathnode_t::GetPos(node,&local_c8);
+            scale = SQRT((local_c8.v[1] - (float)uVar9) * (local_c8.v[1] - (float)uVar9) +
+                         (local_c8.v[0] - (float)uVar10) * (local_c8.v[0] - (float)uVar10) +
+                         (local_c8.v[2] - (float)uVar8) * (local_c8.v[2] - (float)uVar8)) * fVar11;
             iVar2 = strncmp(*_Str1,"best",4);
             if (iVar2 == 0) {
-              local_c8.v[2] = fVar6 + local_c8.v[2];
+              local_c8.v[2] = fVar5 + local_c8.v[2];
             }
             else {
               iVar2 = strncmp(*_Str1,"adv",3);
               if (iVar2 == 0) {
-                local_c8.v[2] = fVar7 + local_c8.v[2];
+                local_c8.v[2] = fVar6 + local_c8.v[2];
               }
               else {
-                local_c8.v[2] = fVar8 + local_c8.v[2];
+                local_c8.v[2] = fVar7 + local_c8.v[2];
               }
             }
-            pcVar3 = va("%s  (%2.1f)");
-            G_Main_AddDebugString(&local_c8,debugCoverNodeColors + uVar5,fVar9,pcVar3);
+            text = va("%s  (%2.1f)");
+            G_Main_AddDebugString(&local_c8,debugCoverNodeColors + uVar4,scale,text);
           }
-          uVar4 = (int)uVar5 + 1;
-          uVar5 = (ulonglong)uVar4;
-        } while (uVar4 < debugNodeIndex);
+          uVar3 = (int)uVar4 + 1;
+          uVar4 = (ulonglong)uVar3;
+        } while (uVar3 < debugNodeIndex);
       }
     }
   }
@@ -168,7 +167,7 @@ int __thiscall SentientHandle::isDefined(SentientHandle *this)
   ushort uVar2;
   
   if (this->number != 0) {
-    if (level.sentients[(ulonglong)this->number - 1].ent == (gentity_s *)0x0) {
+    if (::level.sentients[(ulonglong)this->number - 1].ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x88,
                          ASSERT_TYPE_ASSERT,"( ( !number || level.sentients[number - 1].ent ) )",
@@ -180,8 +179,8 @@ int __thiscall SentientHandle::isDefined(SentientHandle *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar1 = ((longlong)level.sentients[(ulonglong)this->number - 1].ent - (longlong)g_entities) /
-              0x5b0;
+      lVar1 = ((longlong)::level.sentients[(ulonglong)this->number - 1].ent - (longlong)g_entities)
+              / 0x5b0;
       if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -287,8 +286,7 @@ bitarray<224> * __cdecl Com_Teams_GetTeamFlag(bitarray<224> *__return_storage_pt
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-DebugDrawNodePicking(char *param_1,ai_scripted_t *param_2,pathnode_t *param_3,vec4_t *param_4)
+void __cdecl DebugDrawNodePicking(char *msg,ai_scripted_t *self,pathnode_t *node,vec4_t *color)
 
 {
   char cVar1;
@@ -313,7 +311,7 @@ DebugDrawNodePicking(char *param_1,ai_scripted_t *param_2,pathnode_t *param_3,ve
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    if ((pdVar4->current).integer == (int)*(short *)param_2->_padding_) {
+    if ((pdVar4->current).integer == (int)*(short *)self->_padding_) {
       if (debugNodeTimestamp == level.time) {
         if (0xff < debugNodeIndex) {
           Com_PrintWarning(0x12,"DebugDrawNodePicking: Hit max [%d] debug nodes\n");
@@ -323,11 +321,11 @@ DebugDrawNodePicking(char *param_1,ai_scripted_t *param_2,pathnode_t *param_3,ve
       else {
         debugNodeIndex = 0;
       }
-      if (param_1 != (char *)0x0) {
+      if (msg != (char *)0x0) {
         uVar5 = 0xffffffffffffffff;
         do {
           uVar5 = uVar5 + 1;
-        } while (param_1[uVar5] != '\0');
+        } while (msg[uVar5] != '\0');
         if (0x13 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xac,
@@ -336,21 +334,21 @@ DebugDrawNodePicking(char *param_1,ai_scripted_t *param_2,pathnode_t *param_3,ve
       }
       uVar5 = (ulonglong)debugNodeIndex;
       lVar6 = (ulonglong)debugNodeIndex * 0x10;
-      fVar2 = param_4->v[0];
-      debugCoverNode[uVar5] = param_3;
+      fVar2 = color->v[0];
+      debugCoverNode[uVar5] = node;
       debugCoverNodeColors[debugNodeIndex].v[0] = fVar2;
-      *(float *)((longlong)debugCoverNodeColors + lVar6 + 4) = param_4->v[1];
-      *(float *)((longlong)debugCoverNodeColors + lVar6 + 8) = param_4->v[2];
-      *(float *)((longlong)debugCoverNodeColors + lVar6 + 0xc) = param_4->v[3];
-      if (param_1 == (char *)0x0) {
+      *(float *)((longlong)debugCoverNodeColors + lVar6 + 4) = color->v[1];
+      *(float *)((longlong)debugCoverNodeColors + lVar6 + 8) = color->v[2];
+      *(float *)((longlong)debugCoverNodeColors + lVar6 + 0xc) = color->v[3];
+      if (msg == (char *)0x0) {
         debugCoverNodeMsg[uVar5][0] = '\0';
       }
       else {
-        lVar6 = uVar5 * 0x15 - (longlong)param_1;
+        lVar6 = uVar5 * 0x15 - (longlong)msg;
         do {
-          cVar1 = *param_1;
-          param_1[(longlong)debugCoverNodeMsg + lVar6] = cVar1;
-          param_1 = param_1 + 1;
+          cVar1 = *msg;
+          msg[(longlong)debugCoverNodeMsg + lVar6] = cVar1;
+          msg = msg + 1;
         } while (cVar1 != '\0');
       }
       debugNodeIndex = debugNodeIndex + 1;
@@ -365,7 +363,7 @@ DebugDrawNodePicking(char *param_1,ai_scripted_t *param_2,pathnode_t *param_3,ve
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl Path_GetNodeTeam(team_t param_1)
+int __cdecl Path_GetNodeTeam(team_t team)
 
 {
   int iVar1;
@@ -373,7 +371,7 @@ int __cdecl Path_GetNodeTeam(team_t param_1)
   undefined7 in_register_00000009;
   uint uVar3;
   
-  iVar1 = (int)CONCAT71(in_register_00000009,param_1);
+  iVar1 = (int)CONCAT71(in_register_00000009,team);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (!bVar2) {
     uVar3 = 1;
@@ -450,19 +448,19 @@ void __cdecl _dynamic_initializer_for__g_coverSelectorMap__(void)
 // global g_coverSelectorMap 14a50bbb9 HighGlobal undefined3 (3)
 // global g_coverSelectorMap 14a50bbbc HighGlobal undefined4 (4)
 
-void __cdecl CoverSelector_Add(CoverSelector *param_1)
+void __cdecl CoverSelector_Add(CoverSelector *pCoverSelector)
 
 {
-  undefined8 uVar1;
-  undefined3 uVar2;
-  undefined4 uVar3;
-  undefined8 uVar4;
+  undefined8 p_node;
+  undefined3 uVar1;
+  undefined4 uVar2;
+  undefined8 uVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
+  CoverSelector *pCVar6;
   CoverSelector *pCVar7;
-  CoverSelector *pCVar8;
-  longlong lVar9;
-  bool bVar10;
+  longlong lVar8;
+  bool bVar9;
   scr_string_t local_58;
   undefined4 uStack_54;
   CoverSelector *pCStack_50;
@@ -471,42 +469,42 @@ void __cdecl CoverSelector_Add(CoverSelector *param_1)
   CoverSelector *pCStack_40;
   undefined1 auStack_38 [16];
   
-  lVar9 = 0x14a50bbc0;
+  lVar8 = 0x14a50bbc0;
   if (g_coverSelectorMap._3088_8_ != 0) {
-    lVar5 = g_coverSelectorMap._3088_8_;
+    lVar4 = g_coverSelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar5 + 0x20) < (int)param_1->scrName) {
-        lVar6 = *(longlong *)(lVar5 + 0x18);
+      if (*(int *)(lVar4 + 0x20) < (int)pCoverSelector->scrName) {
+        lVar5 = *(longlong *)(lVar4 + 0x18);
       }
       else {
-        lVar6 = *(longlong *)(lVar5 + 0x10);
-        lVar9 = lVar5;
+        lVar5 = *(longlong *)(lVar4 + 0x10);
+        lVar8 = lVar4;
       }
-      lVar5 = lVar6;
-    } while (lVar6 != 0);
-    if (((lVar9 != 0x14a50bbc0) && (*(int *)(lVar9 + 0x20) <= (int)param_1->scrName)) &&
-       (*(CoverSelector **)(lVar9 + 0x28) != param_1)) {
-      CoverSelector_Remove(param_1);
+      lVar4 = lVar5;
+    } while (lVar5 != 0);
+    if (((lVar8 != 0x14a50bbc0) && (*(int *)(lVar8 + 0x20) <= (int)pCoverSelector->scrName)) &&
+       (*(CoverSelector **)(lVar8 + 0x28) != pCoverSelector)) {
+      CoverSelector_Remove(pCoverSelector);
     }
   }
-  uVar1 = g_coverSelectorMap._3072_8_;
-  local_58 = param_1->scrName;
-  bVar10 = true;
+  p_node = g_coverSelectorMap._3072_8_;
+  local_58 = pCoverSelector->scrName;
+  bVar9 = true;
   pCStack_40 = (CoverSelector *)&g_coverSelectorMap.field_0xc08;
-  pCVar8 = (CoverSelector *)g_coverSelectorMap._3088_8_;
-  while (pCVar8 != (CoverSelector *)0x0) {
-    bVar10 = (int)local_58 < (int)pCVar8->engagementWeight;
-    pCStack_40 = pCVar8;
-    if ((int)local_58 < (int)pCVar8->engagementWeight) {
-      pCVar8 = *(CoverSelector **)&pCVar8->useDistanceSquared;
+  pCVar7 = (CoverSelector *)g_coverSelectorMap._3088_8_;
+  while (pCVar7 != (CoverSelector *)0x0) {
+    bVar9 = (int)local_58 < (int)pCVar7->engagementWeight;
+    pCStack_40 = pCVar7;
+    if ((int)local_58 < (int)pCVar7->engagementWeight) {
+      pCVar7 = *(CoverSelector **)&pCVar7->useDistanceSquared;
     }
     else {
-      pCVar8 = *(CoverSelector **)&pCVar8->distanceOptimal;
+      pCVar7 = *(CoverSelector **)&pCVar7->distanceOptimal;
     }
   }
-  pCVar8 = pCStack_40;
-  pCStack_50 = param_1;
-  if (bVar10) {
+  pCVar7 = pCStack_40;
+  pCStack_50 = pCoverSelector;
+  if (bVar9) {
     if (pCStack_40 == (CoverSelector *)g_coverSelectorMap._3096_8_) {
       ntl::
       red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,CoverSelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,CoverSelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,CoverSelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
@@ -523,35 +521,35 @@ void __cdecl CoverSelector_Add(CoverSelector *param_1)
        ((CoverSelector *)
         *(pair<scr_string_t,CoverSelector_*> **)&(*(CoverSelector **)&pCStack_40->scrName)->scrName
         == pCStack_40)) {
-      pCVar8 = *(CoverSelector **)&pCStack_40->distanceOptimal;
+      pCVar7 = *(CoverSelector **)&pCStack_40->distanceOptimal;
     }
     else {
-      pCVar8 = *(CoverSelector **)&pCStack_40->useDistanceSquared;
-      if (pCVar8 == (CoverSelector *)0x0) {
-        pCVar8 = *(CoverSelector **)&pCStack_40->scrName;
-        pCVar7 = pCVar8;
-        if (pCStack_40 == *(CoverSelector **)&pCVar8->useDistanceSquared) {
+      pCVar7 = *(CoverSelector **)&pCStack_40->useDistanceSquared;
+      if (pCVar7 == (CoverSelector *)0x0) {
+        pCVar7 = *(CoverSelector **)&pCStack_40->scrName;
+        pCVar6 = pCVar7;
+        if (pCStack_40 == *(CoverSelector **)&pCVar7->useDistanceSquared) {
           do {
-            pCVar8 = *(CoverSelector **)&pCVar7->scrName;
-            bVar10 = pCVar7 == *(CoverSelector **)&pCVar8->useDistanceSquared;
-            pCVar7 = pCVar8;
-          } while (bVar10);
+            pCVar7 = *(CoverSelector **)&pCVar6->scrName;
+            bVar9 = pCVar6 == *(CoverSelector **)&pCVar7->useDistanceSquared;
+            pCVar6 = pCVar7;
+          } while (bVar9);
         }
       }
       else {
-        for (pCVar7 = *(CoverSelector **)&pCVar8->distanceOptimal; pCVar7 != (CoverSelector *)0x0;
-            pCVar7 = *(CoverSelector **)&pCVar7->distanceOptimal) {
-          pCVar8 = pCVar7;
+        for (pCVar6 = *(CoverSelector **)&pCVar7->distanceOptimal; pCVar6 != (CoverSelector *)0x0;
+            pCVar6 = *(CoverSelector **)&pCVar6->distanceOptimal) {
+          pCVar7 = pCVar6;
         }
       }
     }
   }
-  if (pCVar8 == (CoverSelector *)0x0) {
+  if (pCVar7 == (CoverSelector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if ((int)pCVar8->engagementWeight < (int)local_58) {
+  if ((int)pCVar7->engagementWeight < (int)local_58) {
     if (pCStack_40 == (CoverSelector *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
@@ -571,47 +569,47 @@ void __cdecl CoverSelector_Add(CoverSelector *param_1)
     }
     local_48 = 0;
     auStack_38 = (undefined1  [16])0x0;
-    uVar4 = *(undefined8 *)g_coverSelectorMap._3072_8_;
+    uVar3 = *(undefined8 *)g_coverSelectorMap._3072_8_;
     *(ulonglong *)g_coverSelectorMap._3072_8_ = (ulonglong)uStack_44 << 0x20;
-    g_coverSelectorMap._3072_8_ = uVar4;
-    *(CoverSelector **)(uVar1 + 8) = pCStack_40;
-    *(undefined8 *)(uVar1 + 0x10) = 0;
-    *(undefined8 *)(uVar1 + 0x18) = 0;
-    *(ulonglong *)(uVar1 + 0x20) = CONCAT44(uStack_54,local_58);
-    *(CoverSelector **)(uVar1 + 0x28) = param_1;
-    uVar4 = g_coverSelectorMap._3072_8_;
+    g_coverSelectorMap._3072_8_ = uVar3;
+    *(CoverSelector **)(p_node + 8) = pCStack_40;
+    *(undefined8 *)(p_node + 0x10) = 0;
+    *(undefined8 *)(p_node + 0x18) = 0;
+    *(ulonglong *)(p_node + 0x20) = CONCAT44(uStack_54,local_58);
+    *(CoverSelector **)(p_node + 0x28) = pCoverSelector;
+    uVar3 = g_coverSelectorMap._3072_8_;
     if (pCStack_40 == (CoverSelector *)&g_coverSelectorMap.field_0xc08) {
-      g_coverSelectorMap._3096_8_ = uVar1;
-      g_coverSelectorMap._3088_8_ = uVar1;
-      g_coverSelectorMap._3104_8_ = uVar1;
+      g_coverSelectorMap._3096_8_ = p_node;
+      g_coverSelectorMap._3088_8_ = p_node;
+      g_coverSelectorMap._3104_8_ = p_node;
     }
     else if ((int)local_58 < (int)pCStack_40->engagementWeight) {
-      g_coverSelectorMap._3072_1_ = SUB81(uVar1,0);
-      g_coverSelectorMap._3073_3_ = SUB83(uVar1,1);
-      uVar2 = g_coverSelectorMap._3073_3_;
-      g_coverSelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar3 = g_coverSelectorMap._3076_4_;
+      g_coverSelectorMap._3072_1_ = SUB81(p_node,0);
+      g_coverSelectorMap._3073_3_ = SUB83(p_node,1);
+      uVar1 = g_coverSelectorMap._3073_3_;
+      g_coverSelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar2 = g_coverSelectorMap._3076_4_;
       pCStack_40->useDistanceSquared = (bool)g_coverSelectorMap._3072_1_;
-      g_coverSelectorMap._3072_8_ = uVar4;
-      *(undefined3 *)&pCStack_40->field_0x11 = uVar2;
-      pCStack_40->distanceMin = (float)uVar3;
+      g_coverSelectorMap._3072_8_ = uVar3;
+      *(undefined3 *)&pCStack_40->field_0x11 = uVar1;
+      pCStack_40->distanceMin = (float)uVar2;
       if (pCStack_40 == (CoverSelector *)g_coverSelectorMap._3096_8_) {
-        g_coverSelectorMap._3096_8_ = uVar1;
+        g_coverSelectorMap._3096_8_ = p_node;
       }
     }
     else {
-      g_coverSelectorMap._3072_4_ = SUB84(uVar1,0);
-      g_coverSelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar3 = g_coverSelectorMap._3076_4_;
+      g_coverSelectorMap._3072_4_ = SUB84(p_node,0);
+      g_coverSelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar2 = g_coverSelectorMap._3076_4_;
       pCStack_40->distanceOptimal = (float)g_coverSelectorMap._3072_4_;
-      g_coverSelectorMap._3072_8_ = uVar4;
-      pCStack_40->distanceMax = (float)uVar3;
+      g_coverSelectorMap._3072_8_ = uVar3;
+      pCStack_40->distanceMax = (float)uVar2;
       if (pCStack_40 == (CoverSelector *)g_coverSelectorMap._3104_8_) {
-        g_coverSelectorMap._3104_8_ = uVar1;
+        g_coverSelectorMap._3104_8_ = p_node;
       }
     }
     ntl::red_black_tree_node_base::rebalance
-              ((red_black_tree_node_base *)uVar1,
+              ((red_black_tree_node_base *)p_node,
                (red_black_tree_node_base **)&g_coverSelectorMap.field_0xc10);
     g_coverSelectorMap._3112_8_ = g_coverSelectorMap._3112_8_ + 1;
   }
@@ -623,7 +621,7 @@ void __cdecl CoverSelector_Add(CoverSelector *param_1)
 // global g_coverSelectorMap 14a50bbc8 HighGlobal undefined8 (8)
 // global g_coverSelectorMap 14a50bbb8 HighGlobal undefined4 (4)
 
-void __cdecl CoverSelector_Remove(CoverSelector *param_1)
+void __cdecl CoverSelector_Remove(CoverSelector *pCoverSelector)
 
 {
   longlong lVar1;
@@ -638,7 +636,7 @@ void __cdecl CoverSelector_Remove(CoverSelector *param_1)
   if (g_coverSelectorMap._3088_8_ != 0) {
     lVar1 = g_coverSelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar1 + 0x20) < (int)param_1->scrName) {
+      if (*(int *)(lVar1 + 0x20) < (int)pCoverSelector->scrName) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -651,7 +649,7 @@ void __cdecl CoverSelector_Remove(CoverSelector *param_1)
       return;
     }
     lVar1 = 0x14a50bbc0;
-    if (*(int *)(lVar5 + 0x20) <= (int)param_1->scrName) {
+    if (*(int *)(lVar5 + 0x20) <= (int)pCoverSelector->scrName) {
       lVar1 = lVar5;
     }
   }
@@ -660,7 +658,7 @@ void __cdecl CoverSelector_Remove(CoverSelector *param_1)
      g_coverSelectorMap._3088_8_ != 0)) {
     prVar3 = (red_black_tree_node_base *)g_coverSelectorMap._3088_8_;
     do {
-      if ((int)prVar3[1].m_color < (int)param_1->scrName) {
+      if ((int)prVar3[1].m_color < (int)pCoverSelector->scrName) {
         prVar4 = prVar3->mp_right;
       }
       else {
@@ -670,7 +668,7 @@ void __cdecl CoverSelector_Remove(CoverSelector *param_1)
       prVar3 = prVar4;
     } while (prVar4 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&g_coverSelectorMap.field_0xc08) &&
-       ((int)this[1].m_color <= (int)param_1->scrName)) {
+       ((int)this[1].m_color <= (int)pCoverSelector->scrName)) {
       if (g_coverSelectorMap._3112_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
@@ -714,7 +712,7 @@ void __cdecl CoverSelector_Remove(CoverSelector *param_1)
 // 140C56D80  CoverSelector_Get  (game/ai/ai_cover.cpp:228)
 // global g_coverSelectorMap 14a50bbc8 HighGlobal undefined8 (8)
 
-CoverSelector * __cdecl CoverSelector_Get(scr_string_t param_1)
+CoverSelector * __cdecl CoverSelector_Get(scr_string_t name)
 
 {
   longlong lVar1;
@@ -725,7 +723,7 @@ CoverSelector * __cdecl CoverSelector_Get(scr_string_t param_1)
   lVar1 = g_coverSelectorMap._3088_8_;
   if (g_coverSelectorMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < (int)param_1) {
+      if (*(int *)(lVar1 + 0x20) < (int)name) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -734,7 +732,7 @@ CoverSelector * __cdecl CoverSelector_Get(scr_string_t param_1)
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x14a50bbc0) && (*(int *)(lVar3 + 0x20) <= (int)param_1)) {
+    if ((lVar3 != 0x14a50bbc0) && (*(int *)(lVar3 + 0x20) <= (int)name)) {
       return *(CoverSelector **)(lVar3 + 0x28);
     }
   }
@@ -778,8 +776,7 @@ CoverSelector * __cdecl CoverSelector_Get(scr_string_t param_1)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Cover_IsNodeMinDistFromAllTargets
-          (AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_IsNodeMinDistFromAllTargets(AIScriptedInterface *this,pathnode_t *node)
 
 {
   ushort uVar1;
@@ -804,19 +801,19 @@ AIScriptedInterface::Cover_IsNodeMinDistFromAllTargets
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if ((*(pathnode_t **)(this->m_pAI->_padding_ + 0x70) == param_1) &&
+  if ((*(pathnode_t **)(this->m_pAI->_padding_ + 0x70) == node) &&
      (bVar5 = AICommonInterface::NearClaimNode((AICommonInterface *)this,64.0), bVar5)) {
     fVar12 = 16384.0;
   }
   else {
     fVar12 = 65536.0;
   }
-  pathnode_t::GetPos(param_1,&local_68);
+  pathnode_t::GetPos(node,&local_68);
   paVar10 = this->m_pAI;
   iVar11 = 0;
   if (0 < *(int *)((longlong)&paVar10->_padding_ + 4)) {
@@ -936,45 +933,45 @@ AIScriptedInterface::Cover_IsNodeMinDistFromAllTargets
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Cover_IsNodeSafeFromAnyEnemy(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_IsNodeSafeFromAnyEnemy(AIScriptedInterface *this,pathnode_t *node)
 
 {
   bool bVar1;
   tacpoint_t *ptVar2;
-  gentity_s *pgVar3;
-  ai_scripted_t *paVar4;
-  int iVar5;
+  gentity_s *enemy;
+  ai_scripted_t *paVar3;
+  int iVar4;
   
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x122,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x123,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   bVar1 = AICommonInterface::HasSecondaryTargets((AICommonInterface *)this);
   if (bVar1) {
-    paVar4 = this->m_pAI;
-    iVar5 = 0;
-    if (0 < *(int *)((longlong)&paVar4->_padding_ + 4)) {
+    paVar3 = this->m_pAI;
+    iVar4 = 0;
+    if (0 < *(int *)((longlong)&paVar3->_padding_ + 4)) {
       do {
         ptVar2 = tacpoint_ref_t::GetPoint
                            ((tacpoint_ref_t *)
-                            ((longlong)&paVar4->_padding_ + (longlong)iVar5 * 0x18 + 4));
-        if ((ptVar2 != (tacpoint_t *)0x0) && (bVar1 = Path_NodeSafeFrom(param_1,ptVar2), bVar1)) {
+                            ((longlong)&paVar3->_padding_ + (longlong)iVar4 * 0x18 + 4));
+        if ((ptVar2 != (tacpoint_t *)0x0) && (bVar1 = Path_NodeSafeFrom(node,ptVar2), bVar1)) {
           return true;
         }
-        paVar4 = this->m_pAI;
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < *(int *)((longlong)&paVar4->_padding_ + 4));
+        paVar3 = this->m_pAI;
+        iVar4 = iVar4 + 1;
+      } while (iVar4 < *(int *)((longlong)&paVar3->_padding_ + 4));
     }
-    pgVar3 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-    if (((pgVar3 != (gentity_s *)0x0) &&
-        (ptVar2 = AICommonInterface::GetLastKnownEnemyTacPoint((AICommonInterface *)this,pgVar3),
-        ptVar2 != (tacpoint_t *)0x0)) && (bVar1 = Path_NodeSafeFrom(param_1,ptVar2), bVar1)) {
+    enemy = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+    if (((enemy != (gentity_s *)0x0) &&
+        (ptVar2 = AICommonInterface::GetLastKnownEnemyTacPoint((AICommonInterface *)this,enemy),
+        ptVar2 != (tacpoint_t *)0x0)) && (bVar1 = Path_NodeSafeFrom(node,ptVar2), bVar1)) {
       return true;
     }
   }
@@ -988,8 +985,7 @@ AIScriptedInterface::Cover_IsNodeSafeFromAnyEnemy(AIScriptedInterface *this,path
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-AIScriptedInterface::Cover_IsWithinNodeAngle
-          (vec3_t *param_1,pathnode_t *param_2,pathnodeRange_t *param_3)
+AIScriptedInterface::Cover_IsWithinNodeAngle(vec3_t *pos,pathnode_t *node,pathnodeRange_t *range)
 
 {
   bool bVar1;
@@ -1006,28 +1002,28 @@ AIScriptedInterface::Cover_IsWithinNodeAngle
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_3 == (pathnodeRange_t *)0x0) {
+  if (range == (pathnodeRange_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(range)","%s");
   }
-  pathnode_t::GetPos(param_2,&local_e8);
-  if ((1 << ((byte)(param_2->constant).type & 0x1f) & 0x62700000U) == 0) {
-    fVar3 = atan2f(param_1->v[1] - local_e8.v[1],param_1->v[0] - local_e8.v[0]);
+  pathnode_t::GetPos(node,&local_e8);
+  if ((1 << ((byte)(node->constant).type & 0x1f) & 0x62700000U) == 0) {
+    fVar3 = atan2f(pos->v[1] - local_e8.v[1],pos->v[0] - local_e8.v[0]);
     fVar3 = fVar3 * 57.295776;
-    fVar2 = pathnode_t::GetAngle(param_2);
+    fVar2 = pathnode_t::GetAngle(node);
     local_90.v[1] = fVar3 - fVar2;
   }
   else {
-    fVar3 = param_1->v[0] - local_e8.v[0];
-    fVar2 = param_1->v[2] - local_e8.v[2];
-    fVar4 = param_1->v[1] - local_e8.v[1];
-    pathnode_t::GetAngles(param_2,&local_a0);
+    fVar3 = pos->v[0] - local_e8.v[0];
+    fVar2 = pos->v[2] - local_e8.v[2];
+    fVar4 = pos->v[1] - local_e8.v[1];
+    pathnode_t::GetAngles(node,&local_a0);
     AnglesToAxis(&local_a0,&local_80);
     MatrixInverse(&local_80,&local_c8);
     local_d8.v[0] =
@@ -1042,13 +1038,13 @@ AIScriptedInterface::Cover_IsWithinNodeAngle
     vectoangles(&local_d8,&local_90);
   }
   fVar3 = AngleNormalize360(local_90.v[1]);
-  if ((param_3->fAngleMin < 0.0) || (360.0 <= param_3->fAngleMin)) {
+  if ((range->fAngleMin < 0.0) || (360.0 <= range->fAngleMin)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x172,
                        ASSERT_TYPE_ASSERT,"( ( range->fAngleMin >= 0 && range->fAngleMin < 360 ) )",
                        "( range->fAngleMin ) = %g");
   }
-  if ((param_3->fAngleMax < 0.0) || (360.0 <= param_3->fAngleMax)) {
+  if ((range->fAngleMax < 0.0) || (360.0 <= range->fAngleMax)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"( ( range->fAngleMax >= 0 && range->fAngleMax < 360 ) )",
@@ -1059,8 +1055,8 @@ AIScriptedInterface::Cover_IsWithinNodeAngle
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"( ( fAngle >= 0 && fAngle < 360 ) )","( fAngle ) = %g");
   }
-  fVar2 = param_3->fAngleMin;
-  if (fVar2 <= param_3->fAngleMax) {
+  fVar2 = range->fAngleMin;
+  if (fVar2 <= range->fAngleMax) {
     if (fVar2 <= fVar3) goto joined_r0x000140c5d68e;
 LAB_140c5d64c:
     bVar1 = false;
@@ -1068,7 +1064,7 @@ LAB_140c5d64c:
   else {
     if (fVar3 < fVar2) {
 joined_r0x000140c5d68e:
-      if (param_3->fAngleMax < fVar3) goto LAB_140c5d64c;
+      if (range->fAngleMax < fVar3) goto LAB_140c5d64c;
     }
     bVar1 = true;
   }
@@ -1102,7 +1098,7 @@ joined_r0x000140c5d68e:
 
 int __thiscall
 AIScriptedInterface::Cover_NodeRangeValid
-          (AIScriptedInterface *this,vec3_t *param_1,pathnode_t *param_2,pathnodeRange_t *param_3)
+          (AIScriptedInterface *this,vec3_t *pos,pathnode_t *node,pathnodeRange_t *range)
 
 {
   float fVar1;
@@ -1125,17 +1121,17 @@ AIScriptedInterface::Cover_NodeRangeValid
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_3 == (pathnodeRange_t *)0x0) {
+  if (range == (pathnodeRange_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",399,
                        ASSERT_TYPE_ASSERT,"(range)","%s");
   }
-  if (*(pathnode_t **)(this->m_pAI->_padding_ + 0x70) == param_2) {
+  if (*(pathnode_t **)(this->m_pAI->_padding_ + 0x70) == node) {
     if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xb39,
@@ -1161,29 +1157,29 @@ AIScriptedInterface::Cover_NodeRangeValid
       bVar2 = PointNearClaimNode(this,(vec3_t *)(this->m_pAI->_padding_ + 0x130));
       if (!bVar2) goto LAB_140c5da45;
     }
-    fVar5 = param_3->minSqDistCurrentNode;
+    fVar5 = range->minSqDistCurrentNode;
   }
   else {
 LAB_140c5da45:
-    fVar5 = param_3->minSqDist;
+    fVar5 = range->minSqDist;
   }
-  pathnode_t::GetPos(param_2,&local_68);
+  pathnode_t::GetPos(node,&local_68);
   bVar2 = AICommonInterface::Use3DPathing((AICommonInterface *)this);
   if ((bVar2) &&
-     ((uVar3 = 1 << ((byte)(param_2->constant).type & 0x1f), (uVar3 & 0x1e300000) != 0 ||
+     ((uVar3 = 1 << ((byte)(node->constant).type & 0x1f), (uVar3 & 0x1e300000) != 0 ||
       ((uVar3 >> 0x16 & 1) != 0)))) {
-    fVar1 = (local_68.v[1] - param_1->v[1]) * (local_68.v[1] - param_1->v[1]) +
-            (local_68.v[0] - param_1->v[0]) * (local_68.v[0] - param_1->v[0]) +
-            (local_68.v[2] - param_1->v[2]) * (local_68.v[2] - param_1->v[2]);
+    fVar1 = (local_68.v[1] - pos->v[1]) * (local_68.v[1] - pos->v[1]) +
+            (local_68.v[0] - pos->v[0]) * (local_68.v[0] - pos->v[0]) +
+            (local_68.v[2] - pos->v[2]) * (local_68.v[2] - pos->v[2]);
   }
   else {
-    fVar1 = (local_68.v[1] - param_1->v[1]) * (local_68.v[1] - param_1->v[1]) +
-            (local_68.v[0] - param_1->v[0]) * (local_68.v[0] - param_1->v[0]);
+    fVar1 = (local_68.v[1] - pos->v[1]) * (local_68.v[1] - pos->v[1]) +
+            (local_68.v[0] - pos->v[0]) * (local_68.v[0] - pos->v[0]);
   }
   if (fVar5 <= fVar1) {
-    iVar4 = Path_NodeIgnoresAngles(param_2);
+    iVar4 = Path_NodeIgnoresAngles(node);
     if (iVar4 == 0) {
-      bVar2 = Cover_IsWithinNodeAngle(param_1,param_2,param_3);
+      bVar2 = Cover_IsWithinNodeAngle(pos,node,range);
       uVar3 = (uint)bVar2;
     }
     else {
@@ -1200,24 +1196,24 @@ LAB_140c5da45:
 // 140C5AF30  Cover_GetRange  (game/ai/ai_cover.cpp:433)
 // global nodeRangeTurret 14a50bc08 HighGlobal float (4)
 
-pathnodeRange_t * __cdecl AIScriptedInterface::Cover_GetRange(pathnode_t *param_1)
+pathnodeRange_t * __cdecl AIScriptedInterface::Cover_GetRange(pathnode_t *node)
 
 {
   ushort uVar1;
   uint uVar2;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (node->constant).type;
   if (uVar1 == 0x12) {
-    TurretNode_GetAngles(param_1,&nodeRangeTurret.fAngleMin,&nodeRangeTurret.fAngleMax);
+    TurretNode_GetAngles(node,&nodeRangeTurret.fAngleMin,&nodeRangeTurret.fAngleMax);
     nodeRangeTurret.minSqDist = 65536.0;
     return &nodeRangeTurret;
   }
-  if (((param_1->constant).spawnflags & 0x100200) != 0) {
+  if (((node->constant).spawnflags & 0x100200) != 0) {
     uVar2 = 1 << ((byte)uVar1 & 0x1f);
     if ((uVar2 & 0x40) != 0) {
       return &nodeRangeRightWide;
@@ -1231,7 +1227,7 @@ pathnodeRange_t * __cdecl AIScriptedInterface::Cover_GetRange(pathnode_t *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(nodeRangeTable[ node->constant.type ])","%s");
   }
-  return nodeRangeTable[(param_1->constant).type];
+  return nodeRangeTable[(node->constant).type];
 }
 
 
@@ -1257,8 +1253,7 @@ pathnodeRange_t * __cdecl AIScriptedInterface::Cover_GetRange(pathnode_t *param_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall
-AIScriptedInterface::Cover_SetAimLimits(AIScriptedInterface *this,pathnode_t *param_1)
+void __thiscall AIScriptedInterface::Cover_SetAimLimits(AIScriptedInterface *this,pathnode_t *node)
 
 {
   ai_scripted_t *paVar1;
@@ -1279,16 +1274,16 @@ AIScriptedInterface::Cover_SetAimLimits(AIScriptedInterface *this,pathnode_t *pa
     *(undefined4 *)&this->m_pAI->_padding_ = 0xc2a00000;
   }
   else {
-    if (param_1 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
       *(undefined4 *)&paVar1->_padding_ = 0xc2700000;
       *(undefined4 *)((longlong)&this->m_pAI->_padding_ + 4) = 0x42700000;
     }
     else {
-      if ((param_1->constant).type == 4) {
+      if ((node->constant).type == 4) {
         ppVar4 = &nodeRangeForward;
       }
       else {
-        ppVar4 = Cover_GetRange(param_1);
+        ppVar4 = Cover_GetRange(node);
         if (ppVar4 == (pathnodeRange_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x1e7,
@@ -1337,13 +1332,13 @@ AIScriptedInterface::Cover_SetAimLimits(AIScriptedInterface *this,pathnode_t *pa
 
 bool __thiscall
 AIScriptedInterface::Cover_IsValidAgainstEnemy
-          (AIScriptedInterface *this,pathnode_t *param_1,bool param_2)
+          (AIScriptedInterface *this,pathnode_t *node,bool bUseLastKnownPos)
 
 {
   int iVar1;
-  pathnodeRange_t *ppVar2;
-  gentity_s *pgVar3;
-  bool bVar4;
+  pathnodeRange_t *range;
+  gentity_s *enemy;
+  bool bVar2;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
@@ -1354,28 +1349,28 @@ AIScriptedInterface::Cover_IsValidAgainstEnemy
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x1fa,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  ppVar2 = Cover_GetRange(param_1);
-  pgVar3 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-  bVar4 = false;
-  if (pgVar3 != (gentity_s *)0x0) {
-    if (param_2) {
+  range = Cover_GetRange(node);
+  enemy = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+  bVar2 = false;
+  if (enemy != (gentity_s *)0x0) {
+    if (bUseLastKnownPos) {
       Sentient_GetLastKnownEnemyPosWithDuration
-                ((sentient_s *)this->m_pAI->_padding_,pgVar3,500,&local_38);
+                ((sentient_s *)this->m_pAI->_padding_,enemy,500,&local_38);
     }
     else {
-      local_38.v[0] = (pgVar3->r).currentOrigin.v[0];
-      local_38.v[1] = (pgVar3->r).currentOrigin.v[1];
-      local_38.v[2] = (pgVar3->r).currentOrigin.v[2];
+      local_38.v[0] = (enemy->r).currentOrigin.v[0];
+      local_38.v[1] = (enemy->r).currentOrigin.v[1];
+      local_38.v[2] = (enemy->r).currentOrigin.v[2];
     }
-    iVar1 = Cover_NodeRangeValid(this,&local_38,param_1,ppVar2);
-    bVar4 = iVar1 != 0;
+    iVar1 = Cover_NodeRangeValid(this,&local_38,node,range);
+    bVar2 = iVar1 != 0;
   }
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -1403,42 +1398,42 @@ AIScriptedInterface::Cover_IsValidAgainstEnemy
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnDistance
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
-          float param_5,bool param_6)
+          (AIScriptedInterface *this,vec3_t *nodeOrigin,vec3_t *referenceOrigin,float distanceMin,
+          float distanceOptimal,float distanceMax,bool useDistSqr)
 
 {
   float fVar1;
   
-  fVar1 = (param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-          (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]) +
-          (param_2->v[2] - param_1->v[2]) * (param_2->v[2] - param_1->v[2]);
-  if (param_6) {
-    param_4 = param_4 * param_4;
-    param_5 = param_5 * param_5;
-    param_3 = param_3 * param_3;
+  fVar1 = (referenceOrigin->v[1] - nodeOrigin->v[1]) * (referenceOrigin->v[1] - nodeOrigin->v[1]) +
+          (referenceOrigin->v[0] - nodeOrigin->v[0]) * (referenceOrigin->v[0] - nodeOrigin->v[0]) +
+          (referenceOrigin->v[2] - nodeOrigin->v[2]) * (referenceOrigin->v[2] - nodeOrigin->v[2]);
+  if (useDistSqr) {
+    distanceOptimal = distanceOptimal * distanceOptimal;
+    distanceMax = distanceMax * distanceMax;
+    distanceMin = distanceMin * distanceMin;
   }
   else {
     fVar1 = SQRT(fVar1);
   }
-  fVar1 = I_fclamp(fVar1,param_3,param_5);
-  if (param_4 < fVar1) {
-    if (param_5 - param_4 <= 0.0) {
+  fVar1 = I_fclamp(fVar1,distanceMin,distanceMax);
+  if (distanceOptimal < fVar1) {
+    if (distanceMax - distanceOptimal <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x22c,
                          ASSERT_TYPE_ASSERT,"(distanceMax-distanceOptimal > 0.f)","%s");
     }
-    fVar1 = 1.0 - (fVar1 - param_4) / (param_5 - param_4);
+    fVar1 = 1.0 - (fVar1 - distanceOptimal) / (distanceMax - distanceOptimal);
   }
-  else if (param_4 == 0.0) {
+  else if (distanceOptimal == 0.0) {
     fVar1 = 1.0;
   }
   else {
-    if (param_4 <= 0.0) {
+    if (distanceOptimal <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x228,
                          ASSERT_TYPE_ASSERT,"(distanceOptimal > 0.f)","%s");
     }
-    fVar1 = fVar1 / param_4;
+    fVar1 = fVar1 / distanceOptimal;
   }
   return fVar1;
 }
@@ -1479,7 +1474,7 @@ AIScriptedInterface::Cover_ScoreOnDistance
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnDangerousNode(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_ScoreOnDangerousNode(AIScriptedInterface *this,pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
@@ -1504,8 +1499,9 @@ AIScriptedInterface::Cover_ScoreOnDangerousNode(AIScriptedInterface *this,pathno
                        "nodeTeam doesn\'t index ARRAY_COUNT( node->dynamic.actors.dangerousNodeTime )\n\t%i not in [0, %i)"
                       );
   }
-  auVar1 = vpcmpgtd_avx(ZEXT416(*(uint *)((param_1->dynamic).wOverlapCount +
-                                         (longlong)(int)uVar2 * 4 + 3)),ZEXT416((uint)level.time));
+  auVar1 = vpcmpgtd_avx(ZEXT416(*(uint *)((node->dynamic).wOverlapCount +
+                                         (longlong)(int)uVar2 * 4 + 3)),ZEXT416((uint)::level.time))
+  ;
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar1 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -1536,11 +1532,11 @@ AIScriptedInterface::Cover_ScoreOnDangerousNode(AIScriptedInterface *this,pathno
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnEngagement(AIScriptedInterface *this,float param_1)
+AIScriptedInterface::Cover_ScoreOnEngagement(AIScriptedInterface *this,float distToEnemy)
 
 {
-  if (((this->m_pAI->nodeSelect).engageMinDist < param_1) &&
-     (param_1 < (this->m_pAI->nodeSelect).engageMaxDist)) {
+  if (((this->m_pAI->nodeSelect).engageMinDist < distToEnemy) &&
+     (distToEnemy < (this->m_pAI->nodeSelect).engageMaxDist)) {
     return 1.0;
   }
   return 0.0;
@@ -1571,17 +1567,17 @@ AIScriptedInterface::Cover_ScoreOnEngagement(AIScriptedInterface *this,float par
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnNodeAngle
-          (AIScriptedInterface *this,pathnode_t *param_1,vec3_t *param_2)
+          (AIScriptedInterface *this,pathnode_t *node,vec3_t *lastKnownEnemyPos)
 
 {
   bool bVar1;
   int iVar2;
-  pathnodeRange_t *ppVar3;
+  pathnodeRange_t *range;
   
-  ppVar3 = Cover_GetRange(param_1);
-  iVar2 = Path_NodeIgnoresAngles(param_1);
+  range = Cover_GetRange(node);
+  iVar2 = Path_NodeIgnoresAngles(node);
   if (iVar2 == 0) {
-    bVar1 = Cover_IsWithinNodeAngle(param_2,param_1,ppVar3);
+    bVar1 = Cover_IsWithinNodeAngle(lastKnownEnemyPos,node,range);
     if (!bVar1) {
       return 0.0;
     }
@@ -1623,7 +1619,7 @@ AIScriptedInterface::Cover_ScoreOnNodeAngle
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pathnode_t *node)
 
 {
   float fVar1;
@@ -1635,26 +1631,26 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pat
   char cVar7;
   bool bVar8;
   ulonglong uVar9;
-  tacpoint_t *ptVar10;
+  tacpoint_t *pPoint;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  ai_scripted_t *paVar13;
+  ai_scripted_t *paVar12;
+  int iVar13;
   int iVar14;
-  int iVar15;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar15 = 0;
-  pathnode_t::GetPos(param_1,&local_58);
-  paVar13 = this->m_pAI;
   iVar14 = 0;
-  if (0 < *(int *)((longlong)&paVar13->_padding_ + 4)) {
-    lVar12 = 0;
+  pathnode_t::GetPos(node,&local_58);
+  paVar12 = this->m_pAI;
+  iVar13 = 0;
+  if (0 < *(int *)((longlong)&paVar12->_padding_ + 4)) {
+    lVar11 = 0;
     do {
       pgVar6 = g_entities;
-      uVar3 = *(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+      uVar3 = *(ushort *)((longlong)&paVar12->_padding_ + lVar11);
       if (uVar3 != 0) {
         if (0x7ff < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1667,21 +1663,21 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pat
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar11 = (ulonglong)uVar3 - 1;
-        if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
+        lVar10 = (ulonglong)uVar3 - 1;
+        if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar11] == '\0') {
+        if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                              ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        uVar3 = *(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+        uVar3 = *(ushort *)((longlong)&paVar12->_padding_ + lVar11);
         if (uVar3 != 0) {
           if (0x7fe < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1690,7 +1686,7 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pat
                                "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                                "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
           }
-          uVar3 = *(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+          uVar3 = *(ushort *)((longlong)&paVar12->_padding_ + lVar11);
           if (0x7ff < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1703,21 +1699,21 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pat
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
           }
-          lVar11 = (ulonglong)uVar3 - 1;
-          if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
+          lVar10 = (ulonglong)uVar3 - 1;
+          if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                ASSERT_TYPE_ASSERT,
                                "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                ,"%s");
           }
-          if (g_entityIsInUse[lVar11] == '\0') {
+          if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                                ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          uVar9 = (ulonglong)*(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+          uVar9 = (ulonglong)*(ushort *)((longlong)&paVar12->_padding_ + lVar11);
           cVar7 = (**(code **)(this->_padding_ + 0x18))(this);
           fVar4 = pgVar6[uVar9 - 1].r.currentOrigin.v[1] - local_58.v[1];
           fVar1 = pgVar6[uVar9 - 1].r.currentOrigin.v[0];
@@ -1733,20 +1729,19 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pat
             bVar8 = fVar4 * fVar4 + fVar1 * fVar1 + fVar5 * fVar5 < fVar2 * fVar2;
           }
           if (((!bVar8) &&
-              (ptVar10 = tacpoint_ref_t::GetPoint
-                                   ((tacpoint_ref_t *)((longlong)&paVar13->_padding_ + lVar12 + 4)),
-              ptVar10 != (tacpoint_t *)0x0)) && (bVar8 = Path_NodeSafeFrom(param_1,ptVar10), bVar8))
-          {
-            iVar15 = iVar15 + 1;
+              (pPoint = tacpoint_ref_t::GetPoint
+                                  ((tacpoint_ref_t *)((longlong)&paVar12->_padding_ + lVar11 + 4)),
+              pPoint != (tacpoint_t *)0x0)) && (bVar8 = Path_NodeSafeFrom(node,pPoint), bVar8)) {
+            iVar14 = iVar14 + 1;
           }
         }
       }
-      paVar13 = this->m_pAI;
-      iVar14 = iVar14 + 1;
-      lVar12 = lVar12 + 0x18;
-    } while (iVar14 < *(int *)((longlong)&paVar13->_padding_ + 4));
+      paVar12 = this->m_pAI;
+      iVar13 = iVar13 + 1;
+      lVar11 = lVar11 + 0x18;
+    } while (iVar13 < *(int *)((longlong)&paVar12->_padding_ + 4));
   }
-  return (float)iVar15;
+  return (float)iVar14;
 }
 
 
@@ -1781,8 +1776,7 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets(AIScriptedInterface *this,pat
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac
-          (AIScriptedInterface *this,tacpoint_t *param_1)
+AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac(AIScriptedInterface *this,tacpoint_t *pPoint)
 
 {
   float fVar1;
@@ -1794,26 +1788,26 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac
   char cVar7;
   bool bVar8;
   ulonglong uVar9;
-  tacpoint_t *ptVar10;
+  tacpoint_t *pPoint2;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  ai_scripted_t *paVar13;
+  ai_scripted_t *paVar12;
+  int iVar13;
   int iVar14;
-  int iVar15;
   
-  if (param_1 == (tacpoint_t *)0x0) {
+  if (pPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x27a,
                        ASSERT_TYPE_ASSERT,"(pPoint)","%s");
   }
-  paVar13 = this->m_pAI;
-  iVar15 = 0;
+  paVar12 = this->m_pAI;
   iVar14 = 0;
-  if (0 < *(int *)((longlong)&paVar13->_padding_ + 4)) {
-    lVar12 = 0;
+  iVar13 = 0;
+  if (0 < *(int *)((longlong)&paVar12->_padding_ + 4)) {
+    lVar11 = 0;
     do {
       pgVar6 = g_entities;
-      uVar3 = *(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+      uVar3 = *(ushort *)((longlong)&paVar12->_padding_ + lVar11);
       if (uVar3 != 0) {
         if (0x7ff < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1826,21 +1820,21 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar11 = (ulonglong)uVar3 - 1;
-        if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
+        lVar10 = (ulonglong)uVar3 - 1;
+        if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar11] == '\0') {
+        if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                              ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        uVar3 = *(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+        uVar3 = *(ushort *)((longlong)&paVar12->_padding_ + lVar11);
         if (uVar3 != 0) {
           if (0x7fe < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1849,7 +1843,7 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac
                                "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                                "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
           }
-          uVar3 = *(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+          uVar3 = *(ushort *)((longlong)&paVar12->_padding_ + lVar11);
           if (0x7ff < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1862,50 +1856,50 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
           }
-          lVar11 = (ulonglong)uVar3 - 1;
-          if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
+          lVar10 = (ulonglong)uVar3 - 1;
+          if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                ASSERT_TYPE_ASSERT,
                                "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                ,"%s");
           }
-          if (g_entityIsInUse[lVar11] == '\0') {
+          if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                                ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          uVar9 = (ulonglong)*(ushort *)((longlong)&paVar13->_padding_ + lVar12);
+          uVar9 = (ulonglong)*(ushort *)((longlong)&paVar12->_padding_ + lVar11);
           cVar7 = (**(code **)(this->_padding_ + 0x18))(this);
-          fVar4 = pgVar6[uVar9 - 1].r.currentOrigin.v[1] - (param_1->m_Pos).v[1];
+          fVar4 = pgVar6[uVar9 - 1].r.currentOrigin.v[1] - (pPoint->m_Pos).v[1];
           fVar1 = pgVar6[uVar9 - 1].r.currentOrigin.v[0];
           if (cVar7 == '\0') {
-            fVar1 = fVar1 - (param_1->m_Pos).v[0];
+            fVar1 = fVar1 - (pPoint->m_Pos).v[0];
             fVar2 = (this->m_pAI->nodeSelect).engageMinDist;
             bVar8 = fVar4 * fVar4 + fVar1 * fVar1 < fVar2 * fVar2;
           }
           else {
-            fVar1 = fVar1 - (param_1->m_Pos).v[0];
-            fVar5 = pgVar6[uVar9 - 1].r.currentOrigin.v[2] - (param_1->m_Pos).v[2];
+            fVar1 = fVar1 - (pPoint->m_Pos).v[0];
+            fVar5 = pgVar6[uVar9 - 1].r.currentOrigin.v[2] - (pPoint->m_Pos).v[2];
             fVar2 = (this->m_pAI->nodeSelect).engageMinDist;
             bVar8 = fVar4 * fVar4 + fVar1 * fVar1 + fVar5 * fVar5 < fVar2 * fVar2;
           }
           if (((!bVar8) &&
-              (ptVar10 = tacpoint_ref_t::GetPoint
-                                   ((tacpoint_ref_t *)((longlong)&paVar13->_padding_ + lVar12 + 4)),
-              ptVar10 != (tacpoint_t *)0x0)) &&
-             (bVar8 = TacVisGraph_HasVis(param_1,ptVar10), !bVar8)) {
-            iVar15 = iVar15 + 1;
+              (pPoint2 = tacpoint_ref_t::GetPoint
+                                   ((tacpoint_ref_t *)((longlong)&paVar12->_padding_ + lVar11 + 4)),
+              pPoint2 != (tacpoint_t *)0x0)) && (bVar8 = TacVisGraph_HasVis(pPoint,pPoint2), !bVar8)
+             ) {
+            iVar14 = iVar14 + 1;
           }
         }
       }
-      paVar13 = this->m_pAI;
-      iVar14 = iVar14 + 1;
-      lVar12 = lVar12 + 0x18;
-    } while (iVar14 < *(int *)((longlong)&paVar13->_padding_ + 4));
+      paVar12 = this->m_pAI;
+      iVar13 = iVar13 + 1;
+      lVar11 = lVar11 + 0x18;
+    } while (iVar13 < *(int *)((longlong)&paVar12->_padding_ + 4));
   }
-  return (float)iVar15;
+  return (float)iVar14;
 }
 
 
@@ -1933,7 +1927,7 @@ AIScriptedInterface::Cover_ScoreOnSecondaryTargets_Tac
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnTargetDir
-          (AIScriptedInterface *this,vec3_t *param_1,CoverNodeMetricParams *param_2)
+          (AIScriptedInterface *this,vec3_t *nodeOrigin,CoverNodeMetricParams *metricParams)
 
 {
   undefined1 auVar1 [16];
@@ -1946,10 +1940,10 @@ AIScriptedInterface::Cover_ScoreOnTargetDir
   float fVar8;
   undefined1 auVar9 [64];
   
-  if (param_2->engagementDirWeight != 0.0) {
-    fVar7 = param_1->v[0] - (param_2->referenceOrigin).v[0];
-    fVar8 = param_1->v[1] - (param_2->referenceOrigin).v[1];
-    fVar4 = param_1->v[2] - (param_2->referenceOrigin).v[2];
+  if (metricParams->engagementDirWeight != 0.0) {
+    fVar7 = nodeOrigin->v[0] - (metricParams->referenceOrigin).v[0];
+    fVar8 = nodeOrigin->v[1] - (metricParams->referenceOrigin).v[1];
+    fVar4 = nodeOrigin->v[2] - (metricParams->referenceOrigin).v[2];
     auVar9 = ZEXT464((uint)(fVar7 * fVar7 + fVar8 * fVar8));
     cVar2 = (**(code **)(this->_padding_ + 0x18))();
     if (cVar2 == '\0') {
@@ -1961,8 +1955,8 @@ AIScriptedInterface::Cover_ScoreOnTargetDir
       if (auVar6._0_4_ < 64.0) {
         return 0.0;
       }
-      fVar7 = fVar8 * fVar4 * (param_2->dirToEnemy).v[1] +
-              fVar7 * fVar4 * (param_2->dirToEnemy).v[0];
+      fVar7 = fVar8 * fVar4 * (metricParams->dirToEnemy).v[1] +
+              fVar7 * fVar4 * (metricParams->dirToEnemy).v[0];
     }
     else {
       fVar5 = SQRT(fVar4 * fVar4 + auVar9._0_4_);
@@ -1972,15 +1966,15 @@ AIScriptedInterface::Cover_ScoreOnTargetDir
       if (fVar5 < 64.0) {
         return 0.0;
       }
-      fVar7 = fVar8 * fVar3 * (param_2->dirToEnemy).v[1] +
-              fVar7 * fVar3 * (param_2->dirToEnemy).v[0] +
-              fVar4 * fVar3 * (param_2->dirToEnemy).v[2];
+      fVar7 = fVar8 * fVar3 * (metricParams->dirToEnemy).v[1] +
+              fVar7 * fVar3 * (metricParams->dirToEnemy).v[0] +
+              fVar4 * fVar3 * (metricParams->dirToEnemy).v[2];
     }
     if (0.2 < fVar7) {
-      return param_2->engagementDirWeight;
+      return metricParams->engagementDirWeight;
     }
     if (fVar7 < -0.2) {
-      return -param_2->engagementDirWeight;
+      return -metricParams->engagementDirWeight;
     }
   }
   return 0.0;
@@ -1993,23 +1987,24 @@ red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_stri
  __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,CoverSelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,CoverSelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,CoverSelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::insert_node(void *this,red_black_tree_node_base *param_1,
-             pair<scr_string_t,CoverSelector_*> *param_2,bool param_3,bool param_4)
+::insert_node(void *this,red_black_tree_node_base *p_insert,
+             pair<scr_string_t,CoverSelector_*> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  CoverSelector *pCVar2;
+  CoverSelector *p_node;
+  int iVar2;
   int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
   undefined7 in_register_00000089;
-  int *piVar7;
+  int *piVar6;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar7 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<scr_string_t,CoverSelector_*> *)0x0) {
+  piVar6 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<scr_string_t,CoverSelector_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2027,45 +2022,46 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,CoverSelector_*>,nt
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pCVar2 = (CoverSelector *)*plVar1;
-  *plVar1 = (longlong)pCVar2->name;
-  iVar3 = piVar7[0];
-  iVar4 = piVar7[1];
-  iVar5 = piVar7[2];
-  iVar6 = piVar7[3];
-  pCVar2->name = (char *)((ulonglong)uStack_44 << 0x20);
-  *(pair<scr_string_t,CoverSelector_*> **)&pCVar2->scrName = param_2;
-  *(red_black_tree_node_base **)&pCVar2->useDistanceSquared = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)&pCVar2->distanceOptimal = (red_black_tree_node_base *)0x0;
-  pCVar2->engagementWeight = (float)iVar3;
-  pCVar2->dangerousWeight = (float)iVar4;
-  pCVar2->targetDirWeight = (float)iVar5;
-  pCVar2->moveTowardsTargetWeight = (float)iVar6;
-  if (param_2 == (pair<scr_string_t,CoverSelector_*> *)((longlong)this + 0xc08)) {
-    *(CoverSelector **)((longlong)this + 0xc18) = pCVar2;
-    *(CoverSelector **)((longlong)this + 0xc10) = pCVar2;
+  p_node = (CoverSelector *)*plVar1;
+  *plVar1 = (longlong)p_node->name;
+  iVar2 = piVar6[0];
+  iVar3 = piVar6[1];
+  iVar4 = piVar6[2];
+  iVar5 = piVar6[3];
+  p_node->name = (char *)((ulonglong)uStack_44 << 0x20);
+  *(pair<scr_string_t,CoverSelector_*> **)&p_node->scrName = r_element;
+  *(red_black_tree_node_base **)&p_node->useDistanceSquared = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)&p_node->distanceOptimal = (red_black_tree_node_base *)0x0;
+  p_node->engagementWeight = (float)iVar2;
+  p_node->dangerousWeight = (float)iVar3;
+  p_node->targetDirWeight = (float)iVar4;
+  p_node->moveTowardsTargetWeight = (float)iVar5;
+  if (r_element == (pair<scr_string_t,CoverSelector_*> *)((longlong)this + 0xc08)) {
+    *(CoverSelector **)((longlong)this + 0xc18) = p_node;
+    *(CoverSelector **)((longlong)this + 0xc10) = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar7 < (int)param_2[2].first)))) {
-      *(CoverSelector **)(param_2 + 1) = pCVar2;
-      if (param_2 == *(pair<scr_string_t,CoverSelector_*> **)((longlong)this + 0xc18)) {
-        *(CoverSelector **)((longlong)this + 0xc18) = pCVar2;
+    if ((in_stack_00000030 == '\0') &&
+       ((hintInsertLessElement || (*piVar6 < (int)r_element[2].first)))) {
+      *(CoverSelector **)(r_element + 1) = p_node;
+      if (r_element == *(pair<scr_string_t,CoverSelector_*> **)((longlong)this + 0xc18)) {
+        *(CoverSelector **)((longlong)this + 0xc18) = p_node;
       }
       goto LAB_140c61cd9;
     }
-    param_2[1].second = pCVar2;
-    if (param_2 != *(pair<scr_string_t,CoverSelector_*> **)((longlong)this + 0xc20))
+    r_element[1].second = p_node;
+    if (r_element != *(pair<scr_string_t,CoverSelector_*> **)((longlong)this + 0xc20))
     goto LAB_140c61cd9;
   }
-  *(CoverSelector **)((longlong)this + 0xc20) = pCVar2;
+  *(CoverSelector **)((longlong)this + 0xc20) = p_node;
 LAB_140c61cd9:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pCVar2,
+            ((red_black_tree_node_base *)p_node,
              (red_black_tree_node_base **)((longlong)this + 0xc10));
   *(longlong *)((longlong)this + 0xc28) = *(longlong *)((longlong)this + 0xc28) + 1;
-  *(CoverSelector **)param_1 = pCVar2;
+  *(CoverSelector **)p_insert = p_node;
   return (red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_>,ntl::pair<scr_string_t,CoverSelector_*>_*,ntl::pair<scr_string_t,CoverSelector_*>_&>
-          )(red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)p_insert;
 }
 
 
@@ -2093,7 +2089,7 @@ LAB_140c61cd9:
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnMoveTowardsTargetWeight
-          (AIScriptedInterface *this,vec3_t *param_1,CoverNodeMetricParams *param_2)
+          (AIScriptedInterface *this,vec3_t *nodeOrigin,CoverNodeMetricParams *metricParams)
 
 {
   undefined1 auVar1 [16];
@@ -2105,9 +2101,9 @@ AIScriptedInterface::Cover_ScoreOnMoveTowardsTargetWeight
   float fVar7;
   undefined1 auVar8 [64];
   
-  fVar7 = param_1->v[0] - (param_2->referenceOrigin).v[0];
-  fVar3 = param_1->v[1] - (param_2->referenceOrigin).v[1];
-  fVar4 = param_1->v[2] - (param_2->referenceOrigin).v[2];
+  fVar7 = nodeOrigin->v[0] - (metricParams->referenceOrigin).v[0];
+  fVar3 = nodeOrigin->v[1] - (metricParams->referenceOrigin).v[1];
+  fVar4 = nodeOrigin->v[2] - (metricParams->referenceOrigin).v[2];
   auVar8 = ZEXT464((uint)(fVar3 * fVar3 + fVar7 * fVar7));
   cVar2 = (**(code **)(this->_padding_ + 0x18))();
   if (cVar2 == '\0') {
@@ -2116,15 +2112,17 @@ AIScriptedInterface::Cover_ScoreOnMoveTowardsTargetWeight
     auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar4 = 1.0 / auVar1._0_4_;
-    fVar7 = fVar3 * fVar4 * (param_2->dirToEnemy).v[1] + fVar7 * fVar4 * (param_2->dirToEnemy).v[0];
+    fVar7 = fVar3 * fVar4 * (metricParams->dirToEnemy).v[1] +
+            fVar7 * fVar4 * (metricParams->dirToEnemy).v[0];
   }
   else {
     auVar5 = ZEXT416((uint)SQRT(fVar4 * fVar4 + auVar8._0_4_));
     auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar6 = 1.0 / auVar1._0_4_;
-    fVar7 = fVar3 * fVar6 * (param_2->dirToEnemy).v[1] + fVar7 * fVar6 * (param_2->dirToEnemy).v[0]
-            + fVar4 * fVar6 * (param_2->dirToEnemy).v[2];
+    fVar7 = fVar3 * fVar6 * (metricParams->dirToEnemy).v[1] +
+            fVar7 * fVar6 * (metricParams->dirToEnemy).v[0] +
+            fVar4 * fVar6 * (metricParams->dirToEnemy).v[2];
   }
   fVar3 = (ABS(fVar7) - 0.2) * 1.25;
   if (fVar7 <= 0.2) {
@@ -2162,13 +2160,13 @@ AIScriptedInterface::Cover_ScoreOnMoveTowardsTargetWeight
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnPriority(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_ScoreOnPriority(AIScriptedInterface *this,pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   
-  auVar1 = vpcmpeqd_avx(ZEXT116((byte)(param_1->constant).spawnflags & 0x40),ZEXT416(0));
+  auVar1 = vpcmpeqd_avx(ZEXT116((byte)(node->constant).spawnflags & 0x40),ZEXT416(0));
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar2,auVar1);
@@ -2211,7 +2209,7 @@ AIScriptedInterface::Cover_ScoreOnPriority(AIScriptedInterface *this,pathnode_t 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnPlayerLOS(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_ScoreOnPlayerLOS(AIScriptedInterface *this,pathnode_t *node)
 
 {
   int iVar1;
@@ -2224,7 +2222,7 @@ AIScriptedInterface::Cover_ScoreOnPlayerLOS(AIScriptedInterface *this,pathnode_t
                        "Access to pathnode_dynamic_t::actors");
   }
   if ((*(int *)(this->m_pAI->_padding_ + 0x10) == 2) &&
-     ((param_1->dynamic).field7_0x24.actors.inPlayerLOSTime < level.time)) {
+     ((node->dynamic).field7_0x24.actors.inPlayerLOSTime < ::level.time)) {
     return 1.0;
   }
   return 0.0;
@@ -2236,19 +2234,19 @@ AIScriptedInterface::Cover_ScoreOnPlayerLOS(AIScriptedInterface *this,pathnode_t
 void __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,CoverSelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,CoverSelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,CoverSelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *param_1)
+::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)
-                    param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)param_1->_padding_;
-    param_1->_padding_ = *(longlong *)((longlong)this + 0xc00);
+                    p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> *)p_node->_padding_;
+    p_node->_padding_ = *(longlong *)((longlong)this + 0xc00);
     *(red_black_tree_node<ntl::pair<scr_string_t,CoverSelector_*>_> **)((longlong)this + 0xc00) =
-         param_1;
-    param_1 = prVar1;
+         p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2256,17 +2254,17 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,CoverSelector_*>,nt
 
 // 140C61890  Path_NodeIgnoresAngles  (game/pathnode.h:751)
 
-int __cdecl Path_NodeIgnoresAngles(pathnode_t *param_1)
+int __cdecl Path_NodeIgnoresAngles(pathnode_t *node)
 
 {
   ushort uVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x2f0,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (node->constant).type;
   if ((uVar1 != 0x19) && (uVar1 != 0x14)) {
     return 0;
   }
@@ -2298,8 +2296,8 @@ int __cdecl Path_NodeIgnoresAngles(pathnode_t *param_1)
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnVisibility
-          (AIScriptedInterface *this,pathnode_t *param_1,pathnode_t *param_2,tacpoint_t *param_3,
-          float param_4,float param_5)
+          (AIScriptedInterface *this,pathnode_t *node,pathnode_t *enemyNode,
+          tacpoint_t *pEnemyTacPoint,float visibleWeight,float notVisibleWeight)
 
 {
   undefined1 auVar1 [16];
@@ -2307,17 +2305,17 @@ AIScriptedInterface::Cover_ScoreOnVisibility
   int iVar3;
   
   bVar2 = true;
-  if (param_3 == (tacpoint_t *)0x0) {
-    if (param_2 != (pathnode_t *)0x0) {
-      iVar3 = Path_NodesVisible(param_1,param_2);
+  if (pEnemyTacPoint == (tacpoint_t *)0x0) {
+    if (enemyNode != (pathnode_t *)0x0) {
+      iVar3 = Path_NodesVisible(node,enemyNode);
       bVar2 = iVar3 == 1;
     }
   }
   else {
-    bVar2 = TacGraph_HasVis(param_3,param_1);
+    bVar2 = TacGraph_HasVis(pEnemyTacPoint,node);
   }
   auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
-  auVar1 = vblendvps_avx(ZEXT416((uint)param_4),ZEXT416((uint)param_5),auVar1);
+  auVar1 = vblendvps_avx(ZEXT416((uint)visibleWeight),ZEXT416((uint)notVisibleWeight),auVar1);
   return auVar1._0_4_;
 }
 
@@ -2346,8 +2344,8 @@ AIScriptedInterface::Cover_ScoreOnVisibility
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnVisibility_Tac
-          (AIScriptedInterface *this,tacpoint_t *param_1,tacpoint_t *param_2,float param_3,
-          float param_4)
+          (AIScriptedInterface *this,tacpoint_t *pPoint,tacpoint_t *pEnemyTacPoint,
+          float visibleWeight,float notVisibleWeight)
 
 {
   undefined1 auVar1 [16];
@@ -2357,20 +2355,20 @@ AIScriptedInterface::Cover_ScoreOnVisibility_Tac
   undefined1 auVar4 [64];
   
   auVar3._4_12_ = in_register_000012c4;
-  auVar3._0_4_ = param_3;
+  auVar3._0_4_ = visibleWeight;
   auVar4 = ZEXT1664(auVar3);
-  if (param_1 == (tacpoint_t *)0x0) {
+  if (pPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x305,
                        ASSERT_TYPE_ASSERT,"(pPoint)","%s");
   }
   bVar2 = true;
-  if (param_2 != (tacpoint_t *)0x0) {
-    bVar2 = TacVisGraph_HasVis(param_1,param_2);
+  if (pEnemyTacPoint != (tacpoint_t *)0x0) {
+    bVar2 = TacVisGraph_HasVis(pPoint,pEnemyTacPoint);
     auVar3 = auVar4._0_16_;
   }
   auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
-  auVar3 = vblendvps_avx(auVar3,ZEXT416((uint)param_4),auVar1);
+  auVar3 = vblendvps_avx(auVar3,ZEXT416((uint)notVisibleWeight),auVar1);
   return auVar3._0_4_;
 }
 
@@ -2399,13 +2397,13 @@ AIScriptedInterface::Cover_ScoreOnVisibility_Tac
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnAmbushVisibility
-          (AIScriptedInterface *this,pathnode_t *param_1,pathnode_t *param_2)
+          (AIScriptedInterface *this,pathnode_t *node,pathnode_t *enemyNode)
 
 {
   int iVar1;
   
-  if (param_2 != (pathnode_t *)0x0) {
-    iVar1 = Path_NodesVisible(param_1,param_2);
+  if (enemyNode != (pathnode_t *)0x0) {
+    iVar1 = Path_NodesVisible(node,enemyNode);
     if (iVar1 != 0) {
       return 0.0;
     }
@@ -2438,28 +2436,28 @@ AIScriptedInterface::Cover_ScoreOnAmbushVisibility
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnCoverType
-          (AIScriptedInterface *this,pathnode_t *param_1,float param_2,float param_3,float param_4,
-          float param_5)
+          (AIScriptedInterface *this,pathnode_t *node,float coverWeight,float concealWeight,
+          float exposedWeight,float ambushWeight)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   undefined1 auVar3 [16];
   
-  uVar2 = 1 << ((byte)(param_1->constant).type & 0x1f);
+  uVar2 = 1 << ((byte)(node->constant).type & 0x1f);
   if ((uVar2 & 0x806400fc) != 0) {
-    return param_2;
+    return coverWeight;
   }
   if ((uVar2 & 0x1c00) != 0) {
-    return param_3;
+    return concealWeight;
   }
   if ((uVar2 & 0x2000200) != 0) {
-    return param_4;
+    return exposedWeight;
   }
   auVar1 = vpcmpeqd_avx(ZEXT416(uVar2 & 0x100),ZEXT416(0));
   auVar3._0_12_ = ZEXT412(0);
   auVar3._12_4_ = 0;
-  auVar1 = vblendvps_avx(ZEXT416((uint)param_5),auVar3,auVar1);
+  auVar1 = vblendvps_avx(ZEXT416((uint)ambushWeight),auVar3,auVar1);
   return auVar1._0_4_;
 }
 
@@ -2488,22 +2486,22 @@ AIScriptedInterface::Cover_ScoreOnCoverType
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnInOutDoor
-          (AIScriptedInterface *this,pathnode_t *param_1,pathnode_t *param_2,float param_3,
-          float param_4)
+          (AIScriptedInterface *this,pathnode_t *node,pathnode_t *enemyNode,float indoorWeight,
+          float outdoorWeight)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 in_register_000012c4 [12];
   
-  if (param_2 == (pathnode_t *)0x0) {
-    auVar1 = vpcmpeqd_avx(ZEXT416((param_1->constant).spawnflags & 0x2000),ZEXT416(0));
+  if (enemyNode == (pathnode_t *)0x0) {
+    auVar1 = vpcmpeqd_avx(ZEXT416((node->constant).spawnflags & 0x2000),ZEXT416(0));
     auVar2._4_12_ = in_register_000012c4;
-    auVar2._0_4_ = param_3;
-    auVar1 = vblendvps_avx(auVar2,ZEXT416((uint)param_4),auVar1);
+    auVar2._0_4_ = indoorWeight;
+    auVar1 = vblendvps_avx(auVar2,ZEXT416((uint)outdoorWeight),auVar1);
     return auVar1._0_4_;
   }
-  return param_3;
+  return indoorWeight;
 }
 
 
@@ -2531,7 +2529,7 @@ AIScriptedInterface::Cover_ScoreOnInOutDoor
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnHeight
-          (AIScriptedInterface *this,vec3_t *param_1,vec3_t *param_2,float param_3)
+          (AIScriptedInterface *this,vec3_t *nodeOrigin,vec3_t *currentOrigin,float weight)
 
 {
   undefined1 auVar1 [16];
@@ -2539,9 +2537,9 @@ AIScriptedInterface::Cover_ScoreOnHeight
   undefined1 in_register_000012c4 [12];
   
   auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x42a00000),0),
-                      ZEXT416((uint)ABS(param_2->v[2] - param_1->v[2])),1);
+                      ZEXT416((uint)ABS(currentOrigin->v[2] - nodeOrigin->v[2])),1);
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = weight;
   auVar1 = vblendvps_avx(auVar2,ZEXT816(0),auVar1);
   return auVar1._0_4_;
 }
@@ -2583,13 +2581,13 @@ AIScriptedInterface::Cover_ScoreOnHeight
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnStickiness
-          (AIScriptedInterface *this,pathnode_t *param_1,pathnode_t *param_2,float param_3)
+          (AIScriptedInterface *this,pathnode_t *node,pathnode_t *claimedNode,float weight)
 
 {
   int iVar1;
   float fVar2;
   
-  if (param_1 != param_2) {
+  if (node != claimedNode) {
     return 0.0;
   }
   if (this->m_pAI->_padding_ == 0) {
@@ -2598,11 +2596,11 @@ AIScriptedInterface::Cover_ScoreOnStickiness
                        ASSERT_TYPE_ASSERT,"( m_pAI->sentient )","%s");
   }
   fVar2 = 1.0;
-  if ((param_2 != (pathnode_t *)0x0) &&
-     (iVar1 = level.time - *(int *)(this->m_pAI->_padding_ + 0x80), iVar1 < 0xfa1)) {
+  if ((claimedNode != (pathnode_t *)0x0) &&
+     (iVar1 = ::level.time - *(int *)(this->m_pAI->_padding_ + 0x80), iVar1 < 0xfa1)) {
     fVar2 = (1.0 - (float)iVar1 * 0.00025) * 2.0 + 1.0;
   }
-  return fVar2 * param_3;
+  return fVar2 * weight;
 }
 
 
@@ -2630,17 +2628,17 @@ AIScriptedInterface::Cover_ScoreOnStickiness
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnStickiness_Tac
-          (AIScriptedInterface *this,tacpoint_t *param_1,tacpoint_t *param_2,float param_3)
+          (AIScriptedInterface *this,tacpoint_t *pPoint,tacpoint_t *pCurPoint,float weight)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 in_register_000012c4 [12];
   
-  auVar2._0_8_ = -(ulonglong)(param_1 == param_2);
+  auVar2._0_8_ = -(ulonglong)(pPoint == pCurPoint);
   auVar2._8_8_ = 0xffffffffffffffff;
   auVar1._4_12_ = in_register_000012c4;
-  auVar1._0_4_ = param_3;
+  auVar1._0_4_ = weight;
   auVar1 = vblendvps_avx(ZEXT816(0) << 0x20,auVar1,auVar2);
   return auVar1._0_4_;
 }
@@ -2670,7 +2668,7 @@ AIScriptedInterface::Cover_ScoreOnStickiness_Tac
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnLMGMountable
-          (AIScriptedInterface *this,pathnode_t *param_1,float param_2)
+          (AIScriptedInterface *this,pathnode_t *node,float weight)
 
 {
   undefined1 auVar1 [16];
@@ -2678,11 +2676,11 @@ AIScriptedInterface::Cover_ScoreOnLMGMountable
   undefined1 in_register_00001284 [12];
   undefined1 auVar3 [16];
   
-  auVar1 = vpcmpeqd_avx(ZEXT416((param_1->constant).spawnflags & 0x10000),ZEXT416(0));
+  auVar1 = vpcmpeqd_avx(ZEXT416((node->constant).spawnflags & 0x10000),ZEXT416(0));
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   auVar2._4_12_ = in_register_00001284;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = weight;
   auVar1 = vblendvps_avx(auVar2,auVar3,auVar1);
   return auVar1._0_4_;
 }
@@ -2738,7 +2736,7 @@ AIScriptedInterface::Cover_ScoreOnLMGMountable
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *param_1)
+AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *nodeOrigin)
 
 {
   ai_scripted_t *paVar1;
@@ -2752,17 +2750,17 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
   int iVar9;
   longlong *plVar10;
   gentity_s *pgVar11;
-  ai_agent_t *paVar12;
-  ai_scripted_t *paVar13;
-  longlong lVar14;
-  int iVar15;
-  longlong lVar16;
-  uint uVar17;
+  ai_agent_t *pAI;
+  ai_scripted_t *paVar12;
+  longlong lVar13;
+  int iVar14;
+  longlong lVar15;
+  uint uVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  uint uVar21;
-  undefined1 auVar22 [64];
+  undefined1 auVar19 [16];
+  uint uVar20;
+  undefined1 auVar21 [64];
   undefined1 auStackY_118 [32];
   int local_d8;
   AIActorInterface local_c8;
@@ -2775,7 +2773,7 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
   
   pdVar6 = DVARFLT_ai_retreatProximity;
   local_68 = __security_cookie ^ (ulonglong)auStackY_118;
-  iVar15 = 0;
+  iVar14 = 0;
   local_d8 = 0;
   if (DVARFLT_ai_retreatProximity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2783,15 +2781,15 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_ai_retreatProximity);
-  uVar21 = 0x7fffffff;
-  fVar18 = 256.0;
-  uVar17 = 0;
-  fVar19 = (pdVar6->current).value * (pdVar6->current).value;
-  if (0 < level.maxclients) {
-    lVar16 = 0;
-    lVar14 = 0;
+  uVar20 = 0x7fffffff;
+  fVar17 = 256.0;
+  uVar16 = 0;
+  fVar18 = (pdVar6->current).value * (pdVar6->current).value;
+  if (0 < ::level.maxclients) {
+    lVar15 = 0;
+    lVar13 = 0;
     do {
-      if (0x7ff < uVar17) {
+      if (0x7ff < uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -2802,31 +2800,32 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar14] != g_entityIsInUse[lVar16]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar13] != g_entityIsInUse[lVar15]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[lVar16] != '\0') &&
+      if ((g_entityIsInUse[lVar15] != '\0') &&
          ((((iVar9 = *(int *)(this->m_pAI->_padding_ + 0x10), iVar9 == 0 ||
-            (iVar9 != *(int *)(*(longlong *)((longlong)(&g_entities->flags + -9) + lVar14) + 0x10)))
-           && (ABS(param_1->v[2] - *(float *)((longlong)(&g_entities->flags + -0xd) + lVar14)) <=
+            (iVar9 != *(int *)(*(longlong *)((longlong)(&g_entities->flags + -9) + lVar13) + 0x10)))
+           && (ABS(nodeOrigin->v[2] - *(float *)((longlong)(&g_entities->flags + -0xd) + lVar13)) <=
                256.0)) &&
-          (fVar3 = *(float *)((longlong)(&g_entities->flags + -0xe) + lVar14) - param_1->v[0],
-          fVar4 = *(float *)((longlong)(g_entities->flags).m_flags + lVar14 + -0x6c) - param_1->v[1]
-          , fVar5 = *(float *)((longlong)(&g_entities->flags + -0xd) + lVar14) - param_1->v[2],
-          fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar19)))) {
-        iVar15 = iVar15 + 1;
+          (fVar3 = *(float *)((longlong)(&g_entities->flags + -0xe) + lVar13) - nodeOrigin->v[0],
+          fVar4 = *(float *)((longlong)(g_entities->flags).m_flags + lVar13 + -0x6c) -
+                  nodeOrigin->v[1],
+          fVar5 = *(float *)((longlong)(&g_entities->flags + -0xd) + lVar13) - nodeOrigin->v[2],
+          fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar18)))) {
+        iVar14 = iVar14 + 1;
       }
-      uVar17 = uVar17 + 1;
-      lVar16 = lVar16 + 1;
-      lVar14 = lVar14 + 0x5b0;
-      local_d8 = iVar15;
-    } while ((int)uVar17 < level.maxclients);
+      uVar16 = uVar16 + 1;
+      lVar15 = lVar15 + 1;
+      lVar13 = lVar13 + 0x5b0;
+      local_d8 = iVar14;
+    } while ((int)uVar16 < ::level.maxclients);
   }
-  iVar15 = 0;
+  iVar14 = 0;
   plVar10 = (longlong *)(**(code **)(this->_padding_ + 0x2f0))(this);
   pgVar11 = (gentity_s *)(**(code **)*plVar10)(plVar10);
   pdVar6 = DVARFLT_ai_retreatCoverBaseVal;
@@ -2853,23 +2852,23 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
       }
     }
     else {
-      paVar12 = AIAgentInterface::GetScriptedAgentInfo(pgVar11);
-      if (paVar12 == (ai_agent_t *)0x0) {
+      pAI = AIAgentInterface::GetScriptedAgentInfo(pgVar11);
+      if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                            ASSERT_TYPE_ASSERT,"( pInfo )","%s");
       }
-      if (paVar12->_padding_ == 0) {
+      if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                            ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
       }
-      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_a8,paVar12);
+      AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_a8,pAI);
       local_88 = &local_a8;
     }
     paVar1 = this->m_pAI;
-    paVar13 = (ai_scripted_t *)(**(code **)local_88->_padding_)();
-    if ((paVar13 != paVar1) &&
+    paVar12 = (ai_scripted_t *)(**(code **)local_88->_padding_)();
+    if ((paVar12 != paVar1) &&
        (*(int *)(paVar1->_padding_ + 0x10) == *(int *)&pgVar11->sentient->eTeam)) {
       cVar8 = (**(code **)(pgVar11->sentient->ai->pNavigator->_padding_ + 0x90))();
       if (cVar8 == '\0') {
@@ -2882,11 +2881,11 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
         pAVar2 = pgVar11->sentient->ai->pNavigator;
         (**(code **)(pAVar2->_padding_ + 0x28))(pAVar2,&local_78);
       }
-      if (((float)((uint)(param_1->v[2] - local_70) & uVar21) <= fVar18) &&
-         (fVar3 = local_70 - param_1->v[2],
-         (local_74 - param_1->v[1]) * (local_74 - param_1->v[1]) +
-         (local_78 - param_1->v[0]) * (local_78 - param_1->v[0]) + fVar3 * fVar3 < fVar19)) {
-        iVar15 = iVar15 + 1;
+      if (((float)((uint)(nodeOrigin->v[2] - local_70) & uVar20) <= fVar17) &&
+         (fVar3 = local_70 - nodeOrigin->v[2],
+         (local_74 - nodeOrigin->v[1]) * (local_74 - nodeOrigin->v[1]) +
+         (local_78 - nodeOrigin->v[0]) * (local_78 - nodeOrigin->v[0]) + fVar3 * fVar3 < fVar18)) {
+        iVar14 = iVar14 + 1;
       }
     }
     pgVar11 = (gentity_s *)(**(code **)(*plVar10 + 8))(plVar10);
@@ -2899,28 +2898,28 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
   }
   Dvar_CheckFrontendServerThread(pdVar6);
   pdVar7 = DVARFLT_ai_retreatCoverMaxVal;
-  auVar22 = ZEXT464((pdVar6->current).unsignedInt);
+  auVar21 = ZEXT464((pdVar6->current).unsignedInt);
   if (DVARFLT_ai_retreatCoverMaxVal != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARFLT_ai_retreatCoverMaxVal);
-    fVar19 = (float)(pdVar7->current).unsignedInt;
-    fVar18 = 1.0;
+    fVar18 = (float)(pdVar7->current).unsignedInt;
+    fVar17 = 1.0;
     if (0 < local_d8) {
-      if (iVar15 == 0) {
-        return -fVar19;
+      if (iVar14 == 0) {
+        return -fVar18;
       }
-      fVar18 = (float)iVar15 / (float)local_d8;
+      fVar17 = (float)iVar14 / (float)local_d8;
     }
-    if (iVar15 < local_d8) {
-      auVar20._0_4_ = auVar22._0_4_ / fVar18;
-      auVar20._4_12_ = auVar22._4_12_;
-      auVar20 = vminss_avx(auVar20,ZEXT416((uint)fVar19));
-      fVar19 = -auVar20._0_4_;
+    if (iVar14 < local_d8) {
+      auVar19._0_4_ = auVar21._0_4_ / fVar17;
+      auVar19._4_12_ = auVar21._4_12_;
+      auVar19 = vminss_avx(auVar19,ZEXT416((uint)fVar18));
+      fVar18 = -auVar19._0_4_;
     }
     else {
-      auVar20 = vminss_avx(ZEXT416((uint)(fVar18 * auVar22._0_4_)),ZEXT416((uint)fVar19));
-      fVar19 = auVar20._0_4_;
+      auVar19 = vminss_avx(ZEXT416((uint)(fVar17 * auVar21._0_4_)),ZEXT416((uint)fVar18));
+      fVar18 = auVar19._0_4_;
     }
-    return fVar19;
+    return fVar18;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2954,7 +2953,7 @@ AIScriptedInterface::Cover_ScoreOnNearAllies(AIScriptedInterface *this,vec3_t *p
 
 float __thiscall
 AIScriptedInterface::Cover_ScoreOnCrowdedness_Tac
-          (AIScriptedInterface *this,tacpoint_t *param_1,float param_2)
+          (AIScriptedInterface *this,tacpoint_t *pPoint,float weight)
 
 {
   uint uVar1;
@@ -2962,11 +2961,11 @@ AIScriptedInterface::Cover_ScoreOnCrowdedness_Tac
   gentity_s *pgVar3;
   float fVar4;
   char cVar5;
-  sentient_s *psVar6;
-  tacpoint_t *ptVar7;
-  int iVar8;
+  sentient_s *pPrevSentient;
+  tacpoint_t *ptVar6;
+  int iVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_138 [32];
   AIWrapper local_e8;
   float local_98;
@@ -2977,7 +2976,7 @@ AIScriptedInterface::Cover_ScoreOnCrowdedness_Tac
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  iVar8 = 0;
+  iVar7 = 0;
   uVar1 = *(uint *)(this->m_pAI->_padding_ + 0x10);
   local_88.array[0] = 0;
   local_88.array[1] = 0;
@@ -2993,47 +2992,49 @@ AIScriptedInterface::Cover_ScoreOnCrowdedness_Tac
     ;
   }
   local_88.array[uVar1 >> 5] = local_88.array[uVar1 >> 5] | 0x80000000U >> ((byte)uVar1 & 0x1f);
-  TacGraph_GetApproxGroundPosForPoint(param_1,&local_68);
-  psVar6 = Sentient_FirstSentient(&local_88);
-  if (psVar6 != (sentient_s *)0x0) {
-    fVar10 = 2304.0;
-    fVar9 = 9216.0;
+  TacGraph_GetApproxGroundPosForPoint(pPoint,&local_68);
+  pPrevSentient = Sentient_FirstSentient(&local_88);
+  if (pPrevSentient != (sentient_s *)0x0) {
+    fVar9 = 2304.0;
+    fVar8 = 9216.0;
     do {
-      if ((psVar6 != (sentient_s *)this->m_pAI->_padding_) &&
-         (((psVar6->ai == (ai_common_t *)0x0 || (psVar6->ai->pNavigator != (AINavigator *)0x0)) &&
-          (0 < psVar6->ent->health)))) {
-        AIWrapper::AIWrapper(&local_e8,psVar6->ent);
+      if ((pPrevSentient != (sentient_s *)this->m_pAI->_padding_) &&
+         (((pPrevSentient->ai == (ai_common_t *)0x0 ||
+           (pPrevSentient->ai->pNavigator != (AINavigator *)0x0)) &&
+          (0 < pPrevSentient->ent->health)))) {
+        AIWrapper::AIWrapper(&local_e8,pPrevSentient->ent);
         if ((local_e8.m_pAI != (AIScriptedInterface *)0x0) &&
-           (ptVar7 = GetCoverTacPoint(local_e8.m_pAI), ptVar7 == param_1)) {
+           (ptVar6 = GetCoverTacPoint(local_e8.m_pAI), ptVar6 == pPoint)) {
 LAB_140c5def7:
-          return -param_2;
+          return -weight;
         }
-        if ((psVar6->ai == (ai_common_t *)0x0) ||
-           (cVar5 = (**(code **)(psVar6->ai->pNavigator->_padding_ + 0x90))(), cVar5 == '\0')) {
-          pgVar3 = psVar6->ent;
+        if ((pPrevSentient->ai == (ai_common_t *)0x0) ||
+           (cVar5 = (**(code **)(pPrevSentient->ai->pNavigator->_padding_ + 0x90))(), cVar5 == '\0')
+           ) {
+          pgVar3 = pPrevSentient->ent;
           local_98 = (pgVar3->r).currentOrigin.v[0];
           local_94 = (pgVar3->r).currentOrigin.v[1];
           local_90 = (pgVar3->r).currentOrigin.v[2];
         }
         else {
-          pAVar2 = psVar6->ai->pNavigator;
+          pAVar2 = pPrevSentient->ai->pNavigator;
           (**(code **)(pAVar2->_padding_ + 0x28))(pAVar2,&local_98);
         }
         fVar4 = (local_94 - local_68.v[1]) * (local_94 - local_68.v[1]) +
                 (local_98 - local_68.v[0]) * (local_98 - local_68.v[0]) +
                 (local_90 - local_68.v[2]) * (local_90 - local_68.v[2]);
-        if (fVar4 < fVar10) goto LAB_140c5def7;
-        if (fVar4 < fVar9) {
-          iVar8 = iVar8 + 1;
+        if (fVar4 < fVar9) goto LAB_140c5def7;
+        if (fVar4 < fVar8) {
+          iVar7 = iVar7 + 1;
         }
       }
-      psVar6 = Sentient_NextSentient(psVar6,&local_88);
-    } while (psVar6 != (sentient_s *)0x0);
-    if (iVar8 != 0) {
-      if (3 < iVar8) {
-        iVar8 = 3;
+      pPrevSentient = Sentient_NextSentient(pPrevSentient,&local_88);
+    } while (pPrevSentient != (sentient_s *)0x0);
+    if (iVar7 != 0) {
+      if (3 < iVar7) {
+        iVar7 = 3;
       }
-      return param_2 * -0.33333334 * (float)iVar8;
+      return weight * -0.33333334 * (float)iVar7;
     }
   }
   return 0.0;
@@ -3078,8 +3079,8 @@ LAB_140c5def7:
 
 float __thiscall
 AIScriptedInterface::Cover_GetNodeMetric
-          (AIScriptedInterface *this,pathnode_t *param_1,CoverNodeMetricParams *param_2,
-          CoverSelector *param_3)
+          (AIScriptedInterface *this,pathnode_t *node,CoverNodeMetricParams *metricParams,
+          CoverSelector *pCoverSelector)
 
 {
   pathnode_t *ppVar1;
@@ -3122,13 +3123,13 @@ AIScriptedInterface::Cover_GetNodeMetric
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x3fa,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"getnodemetric");
-  pathnode_t::GetPos(param_1,&local_f8);
+  pathnode_t::GetPos(node,&local_f8);
   auVar11 = ZEXT1264(ZEXT812(0));
   fVar16 = 0.0;
   local_128 = 0.0;
@@ -3139,13 +3140,14 @@ AIScriptedInterface::Cover_GetNodeMetric
   fVar8 = 0.0;
   auVar19 = ZEXT1264(ZEXT812(0));
   fVar18 = 0.0;
-  if (0.0 < param_3->distanceWeight) {
-    local_108._0_8_ = *(undefined8 *)&param_2->referenceOrigin;
-    local_108.v[2] = (param_2->referenceOrigin).v[2];
+  if (0.0 < pCoverSelector->distanceWeight) {
+    local_108._0_8_ = *(undefined8 *)&metricParams->referenceOrigin;
+    local_108.v[2] = (metricParams->referenceOrigin).v[2];
     local_128 = Cover_ScoreOnDistance
-                          (this,&local_f8,&local_108,param_3->distanceMin,param_3->distanceOptimal,
-                           param_3->distanceMax,param_3->useDistanceSquared);
-    local_128 = local_128 * param_3->distanceWeight;
+                          (this,&local_f8,&local_108,pCoverSelector->distanceMin,
+                           pCoverSelector->distanceOptimal,pCoverSelector->distanceMax,
+                           pCoverSelector->useDistanceSquared);
+    local_128 = local_128 * pCoverSelector->distanceWeight;
   }
   uVar5 = Path_GetNodeTeam((team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10));
   iVar6 = BG_ActorOrAgentSystemEnabled();
@@ -3164,44 +3166,45 @@ AIScriptedInterface::Cover_GetNodeMetric
                        "nodeTeam doesn\'t index ARRAY_COUNT( node->dynamic.actors.dangerousNodeTime )\n\t%i not in [0, %i)"
                       );
   }
-  auVar10._0_4_ = -param_3->dangerousWeight;
+  auVar10._0_4_ = -pCoverSelector->dangerousWeight;
   auVar10._4_4_ = 0x80000000;
   auVar10._8_4_ = 0x80000000;
   auVar10._12_4_ = 0x80000000;
-  auVar3 = vpcmpgtd_avx(ZEXT416(*(uint *)((param_1->dynamic).wOverlapCount +
-                                         (longlong)(int)uVar5 * 4 + 3)),ZEXT416((uint)level.time));
+  auVar3 = vpcmpgtd_avx(ZEXT416(*(uint *)((node->dynamic).wOverlapCount +
+                                         (longlong)(int)uVar5 * 4 + 3)),ZEXT416((uint)::level.time))
+  ;
   auVar3 = vblendvps_avx(auVar11._0_16_,auVar10,auVar3);
-  if (auVar11._0_4_ < param_3->engagementWeight) {
-    if (((this->m_pAI->nodeSelect).engageMinDist < param_2->distToEnemy) &&
-       (param_2->distToEnemy < (this->m_pAI->nodeSelect).engageMaxDist)) {
-      fVar17 = param_3->engagementWeight;
+  if (auVar11._0_4_ < pCoverSelector->engagementWeight) {
+    if (((this->m_pAI->nodeSelect).engageMinDist < metricParams->distToEnemy) &&
+       (metricParams->distToEnemy < (this->m_pAI->nodeSelect).engageMaxDist)) {
+      fVar17 = pCoverSelector->engagementWeight;
     }
   }
-  if (auVar11._0_4_ < param_3->targetDirWeight) {
-    fVar8 = Cover_ScoreOnTargetDir(this,&local_f8,param_2);
-    fVar8 = fVar8 * param_3->targetDirWeight;
+  if (auVar11._0_4_ < pCoverSelector->targetDirWeight) {
+    fVar8 = Cover_ScoreOnTargetDir(this,&local_f8,metricParams);
+    fVar8 = fVar8 * pCoverSelector->targetDirWeight;
   }
-  if (auVar11._0_4_ != param_3->moveTowardsTargetWeight) {
-    local_124 = Cover_ScoreOnMoveTowardsTargetWeight(this,&local_f8,param_2);
-    local_124 = local_124 * param_3->moveTowardsTargetWeight;
+  if (auVar11._0_4_ != pCoverSelector->moveTowardsTargetWeight) {
+    local_124 = Cover_ScoreOnMoveTowardsTargetWeight(this,&local_f8,metricParams);
+    local_124 = local_124 * pCoverSelector->moveTowardsTargetWeight;
   }
-  fVar15 = param_3->visibleWeight;
+  fVar15 = pCoverSelector->visibleWeight;
   auVar13 = ZEXT464((uint)fVar15);
   auVar10 = ZEXT416((uint)fVar15);
-  if ((auVar11._0_4_ < fVar15) || (auVar11._0_4_ < param_3->notVisibleWeight)) {
+  if ((auVar11._0_4_ < fVar15) || (auVar11._0_4_ < pCoverSelector->notVisibleWeight)) {
     bVar4 = true;
-    auVar19 = ZEXT464((uint)param_3->notVisibleWeight);
-    auVar14 = ZEXT416((uint)param_3->notVisibleWeight);
-    if (param_2->pEnemyTacPoint == (tacpoint_t *)0x0) {
-      if (param_2->enemyNode != (pathnode_t *)0x0) {
-        iVar6 = Path_NodesVisible(param_1,param_2->enemyNode);
+    auVar19 = ZEXT464((uint)pCoverSelector->notVisibleWeight);
+    auVar14 = ZEXT416((uint)pCoverSelector->notVisibleWeight);
+    if (metricParams->pEnemyTacPoint == (tacpoint_t *)0x0) {
+      if (metricParams->enemyNode != (pathnode_t *)0x0) {
+        iVar6 = Path_NodesVisible(node,metricParams->enemyNode);
         auVar14 = auVar19._0_16_;
         auVar10 = auVar13._0_16_;
         bVar4 = iVar6 == 1;
       }
     }
     else {
-      bVar4 = TacGraph_HasVis(param_2->pEnemyTacPoint,param_1);
+      bVar4 = TacGraph_HasVis(metricParams->pEnemyTacPoint,node);
       auVar14 = auVar19._0_16_;
       auVar10 = auVar13._0_16_;
     }
@@ -3209,7 +3212,7 @@ AIScriptedInterface::Cover_GetNodeMetric
     auVar10 = vblendvps_avx(auVar10,auVar14,auVar2);
     auVar19 = ZEXT1664(auVar10);
   }
-  uVar5 = 1 << ((byte)(param_1->constant).type & 0x1f);
+  uVar5 = 1 << ((byte)(node->constant).type & 0x1f);
   if ((uVar5 & 0x806400fc) == 0) {
     if ((uVar5 & 0x1c00) == 0) {
       if ((uVar5 & 0x2000200) == 0) {
@@ -3217,48 +3220,49 @@ AIScriptedInterface::Cover_GetNodeMetric
           fVar15 = 0.0;
         }
         else {
-          fVar15 = param_3->ambushNodeWeight;
+          fVar15 = pCoverSelector->ambushNodeWeight;
         }
       }
       else {
-        fVar15 = param_3->exposedNodeWeight;
+        fVar15 = pCoverSelector->exposedNodeWeight;
       }
     }
     else {
-      fVar15 = param_3->concealNodeWeight;
+      fVar15 = pCoverSelector->concealNodeWeight;
     }
   }
   else {
-    fVar15 = param_3->strictCoverNodeWeight;
+    fVar15 = pCoverSelector->strictCoverNodeWeight;
   }
-  if ((auVar11._0_4_ < param_3->nodeAngleWeight) && (param_2->lastKnownValid != false)) {
-    local_120 = Cover_ScoreOnNodeAngle(this,param_1,&param_2->lastKnownEnemyOrigin);
-    local_120 = local_120 * param_3->nodeAngleWeight;
+  if ((auVar11._0_4_ < pCoverSelector->nodeAngleWeight) && (metricParams->lastKnownValid != false))
+  {
+    local_120 = Cover_ScoreOnNodeAngle(this,node,&metricParams->lastKnownEnemyOrigin);
+    local_120 = local_120 * pCoverSelector->nodeAngleWeight;
   }
-  if (auVar11._0_4_ < param_3->secondaryTargetWeight) {
-    local_11c = Cover_ScoreOnSecondaryTargets(this,param_1);
-    local_11c = local_11c * param_3->secondaryTargetWeight;
+  if (auVar11._0_4_ < pCoverSelector->secondaryTargetWeight) {
+    local_11c = Cover_ScoreOnSecondaryTargets(this,node);
+    local_11c = local_11c * pCoverSelector->secondaryTargetWeight;
   }
-  uVar5 = (param_1->constant).spawnflags;
-  auVar13 = ZEXT464((uint)param_3->indoorWeight);
+  uVar5 = (node->constant).spawnflags;
+  auVar13 = ZEXT464((uint)pCoverSelector->indoorWeight);
   auVar10 = vpcmpeqd_avx(ZEXT416(uVar5 & 0x40),ZEXT416(0));
-  auVar10 = vblendvps_avx(ZEXT416((uint)param_3->priorityWeight),auVar11._0_16_,auVar10);
-  if (param_2->enemyNode == (pathnode_t *)0x0) {
+  auVar10 = vblendvps_avx(ZEXT416((uint)pCoverSelector->priorityWeight),auVar11._0_16_,auVar10);
+  if (metricParams->enemyNode == (pathnode_t *)0x0) {
     auVar14 = vpcmpeqd_avx(ZEXT416(uVar5 & 0x2000),ZEXT416(0));
-    auVar14 = vblendvps_avx(ZEXT416((uint)param_3->indoorWeight),
-                            ZEXT416((uint)param_3->outdoorWeight),auVar14);
+    auVar14 = vblendvps_avx(ZEXT416((uint)pCoverSelector->indoorWeight),
+                            ZEXT416((uint)pCoverSelector->outdoorWeight),auVar14);
     auVar13 = ZEXT1664(auVar14);
   }
   paVar7 = this->m_pAI;
   if (ABS(*(float *)(paVar7->_padding_ + 0x138) - local_f8.v[2]) <= 80.0) {
-    fVar16 = param_3->heightWeight;
+    fVar16 = pCoverSelector->heightWeight;
   }
-  if ((param_2->lastKnownValid != false) &&
-     (ABS((param_2->lastKnownEnemyOrigin).v[2] - local_f8.v[2]) <= 80.0)) {
-    fVar18 = param_3->targetHeightWeight;
+  if ((metricParams->lastKnownValid != false) &&
+     (ABS((metricParams->lastKnownEnemyOrigin).v[2] - local_f8.v[2]) <= 80.0)) {
+    fVar18 = pCoverSelector->targetHeightWeight;
   }
   ppVar1 = *(pathnode_t **)(paVar7->_padding_ + 0x70);
-  if (param_1 == ppVar1) {
+  if (node == ppVar1) {
     if (paVar7->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x346,
@@ -3266,20 +3270,20 @@ AIScriptedInterface::Cover_GetNodeMetric
     }
     fVar9 = 1.0;
     if ((ppVar1 != (pathnode_t *)0x0) &&
-       (iVar6 = level.time - *(int *)(this->m_pAI->_padding_ + 0x80), iVar6 < 0xfa1)) {
+       (iVar6 = ::level.time - *(int *)(this->m_pAI->_padding_ + 0x80), iVar6 < 0xfa1)) {
       fVar9 = (1.0 - (float)iVar6 * 0.00025) * 2.0 + 1.0;
     }
     paVar7 = this->m_pAI;
-    fVar9 = fVar9 * param_3->stickinessWeight;
+    fVar9 = fVar9 * pCoverSelector->stickinessWeight;
   }
   else {
     fVar9 = 0.0;
   }
-  if (((param_1->constant).spawnflags & 0x10000) == 0) {
+  if (((node->constant).spawnflags & 0x10000) == 0) {
     fVar12 = 0.0;
   }
   else {
-    fVar12 = param_3->lmgMountableWeight;
+    fVar12 = pCoverSelector->lmgMountableWeight;
   }
   if ((paVar7->field247_0xe10).needToRetreat) {
     auVar11._0_4_ = Cover_ScoreOnNearAllies(this,&local_f8);
@@ -3318,8 +3322,8 @@ AIScriptedInterface::Cover_GetNodeMetric
 
 float __thiscall
 AIScriptedInterface::Cover_GetTacMetric
-          (AIScriptedInterface *this,tacpoint_t *param_1,CoverNodeMetricParams *param_2,
-          CoverSelector *param_3)
+          (AIScriptedInterface *this,tacpoint_t *pPoint,CoverNodeMetricParams *metricParams,
+          CoverSelector *pCoverSelector)
 
 {
   undefined1 auVar1 [16];
@@ -3351,7 +3355,7 @@ AIScriptedInterface::Cover_GetTacMetric
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x488,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (tacpoint_t *)0x0) {
+  if (pPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"(pPoint)","%s");
@@ -3365,43 +3369,43 @@ AIScriptedInterface::Cover_GetTacMetric
   auVar16 = ZEXT1264(ZEXT812(0));
   fVar6 = 0.0;
   fVar13 = 0.0;
-  if (0.0 < param_3->distanceWeight) {
-    local_d8[0]._0_8_ = *(undefined8 *)&param_2->referenceOrigin;
-    local_d8[0]._8_4_ = (param_2->referenceOrigin).v[2];
+  if (0.0 < pCoverSelector->distanceWeight) {
+    local_d8[0]._0_8_ = *(undefined8 *)&metricParams->referenceOrigin;
+    local_d8[0]._8_4_ = (metricParams->referenceOrigin).v[2];
     local_res8 = Cover_ScoreOnDistance
-                           (this,&param_1->m_Pos,local_d8,param_3->distanceMin,
-                            param_3->distanceOptimal,param_3->distanceMax,
-                            param_3->useDistanceSquared);
-    local_res8 = local_res8 * param_3->distanceWeight;
+                           (this,&pPoint->m_Pos,local_d8,pCoverSelector->distanceMin,
+                            pCoverSelector->distanceOptimal,pCoverSelector->distanceMax,
+                            pCoverSelector->useDistanceSquared);
+    local_res8 = local_res8 * pCoverSelector->distanceWeight;
   }
-  if (auVar10._0_4_ < param_3->engagementWeight) {
-    if (((this->m_pAI->nodeSelect).engageMinDist < param_2->distToEnemy) &&
-       (param_2->distToEnemy < (this->m_pAI->nodeSelect).engageMaxDist)) {
-      fVar14 = param_3->engagementWeight;
+  if (auVar10._0_4_ < pCoverSelector->engagementWeight) {
+    if (((this->m_pAI->nodeSelect).engageMinDist < metricParams->distToEnemy) &&
+       (metricParams->distToEnemy < (this->m_pAI->nodeSelect).engageMaxDist)) {
+      fVar14 = pCoverSelector->engagementWeight;
     }
   }
-  if (auVar10._0_4_ < param_3->targetDirWeight) {
-    fVar4 = Cover_ScoreOnTargetDir(this,&param_1->m_Pos,param_2);
-    fVar4 = fVar4 * param_3->targetDirWeight;
+  if (auVar10._0_4_ < pCoverSelector->targetDirWeight) {
+    fVar4 = Cover_ScoreOnTargetDir(this,&pPoint->m_Pos,metricParams);
+    fVar4 = fVar4 * pCoverSelector->targetDirWeight;
   }
-  if (auVar10._0_4_ != param_3->moveTowardsTargetWeight) {
-    fVar5 = Cover_ScoreOnMoveTowardsTargetWeight(this,&param_1->m_Pos,param_2);
-    fVar5 = fVar5 * param_3->moveTowardsTargetWeight;
+  if (auVar10._0_4_ != pCoverSelector->moveTowardsTargetWeight) {
+    fVar5 = Cover_ScoreOnMoveTowardsTargetWeight(this,&pPoint->m_Pos,metricParams);
+    fVar5 = fVar5 * pCoverSelector->moveTowardsTargetWeight;
   }
-  fVar15 = param_3->visibleWeight;
+  fVar15 = pCoverSelector->visibleWeight;
   auVar9 = ZEXT464((uint)fVar15);
   auVar8 = ZEXT416((uint)fVar15);
-  if ((auVar10._0_4_ < fVar15) || (auVar10._0_4_ < param_3->notVisibleWeight)) {
-    auVar16 = ZEXT464((uint)param_3->notVisibleWeight);
-    auVar12 = ZEXT416((uint)param_3->notVisibleWeight);
-    if (param_1 == (tacpoint_t *)0x0) {
+  if ((auVar10._0_4_ < fVar15) || (auVar10._0_4_ < pCoverSelector->notVisibleWeight)) {
+    auVar16 = ZEXT464((uint)pCoverSelector->notVisibleWeight);
+    auVar12 = ZEXT416((uint)pCoverSelector->notVisibleWeight);
+    if (pPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x305,
                          ASSERT_TYPE_ASSERT,"(pPoint)","%s");
     }
     bVar2 = true;
-    if (param_2->pEnemyTacPoint != (tacpoint_t *)0x0) {
-      bVar2 = TacVisGraph_HasVis(param_1,param_2->pEnemyTacPoint);
+    if (metricParams->pEnemyTacPoint != (tacpoint_t *)0x0) {
+      bVar2 = TacVisGraph_HasVis(pPoint,metricParams->pEnemyTacPoint);
       auVar12 = auVar16._0_16_;
       auVar8 = auVar9._0_16_;
     }
@@ -3409,28 +3413,28 @@ AIScriptedInterface::Cover_GetTacMetric
     auVar8 = vblendvps_avx(auVar8,auVar12,auVar1);
     auVar16 = ZEXT1664(auVar8);
   }
-  fVar15 = param_3->exposedNodeWeight;
-  if (auVar10._0_4_ < param_3->secondaryTargetWeight) {
-    fVar6 = Cover_ScoreOnSecondaryTargets_Tac(this,param_1);
-    fVar6 = fVar6 * param_3->secondaryTargetWeight;
+  fVar15 = pCoverSelector->exposedNodeWeight;
+  if (auVar10._0_4_ < pCoverSelector->secondaryTargetWeight) {
+    fVar6 = Cover_ScoreOnSecondaryTargets_Tac(this,pPoint);
+    fVar6 = fVar6 * pCoverSelector->secondaryTargetWeight;
   }
-  if (ABS(*(float *)(this->m_pAI->_padding_ + 0x138) - (param_1->m_Pos).v[2]) <= 80.0) {
-    fVar11 = param_3->heightWeight;
+  if (ABS(*(float *)(this->m_pAI->_padding_ + 0x138) - (pPoint->m_Pos).v[2]) <= 80.0) {
+    fVar11 = pCoverSelector->heightWeight;
   }
   else {
     fVar11 = 0.0;
   }
-  if ((param_2->lastKnownValid != false) &&
-     (ABS((param_2->lastKnownEnemyOrigin).v[2] - (param_1->m_Pos).v[2]) <= 80.0)) {
-    fVar13 = param_3->targetHeightWeight;
+  if ((metricParams->lastKnownValid != false) &&
+     (ABS((metricParams->lastKnownEnemyOrigin).v[2] - (pPoint->m_Pos).v[2]) <= 80.0)) {
+    fVar13 = pCoverSelector->targetHeightWeight;
   }
-  auVar9 = ZEXT464((uint)param_3->stickinessWeight);
+  auVar9 = ZEXT464((uint)pCoverSelector->stickinessWeight);
   ptVar3 = GetCoverTacPoint(this);
-  auVar8._0_8_ = -(ulonglong)(param_1 == ptVar3);
+  auVar8._0_8_ = -(ulonglong)(pPoint == ptVar3);
   auVar8._8_8_ = 0xffffffffffffffff;
   auVar8 = vblendvps_avx(auVar10._0_16_,auVar9._0_16_,auVar8);
   auVar10 = ZEXT1664(auVar8);
-  fVar7 = Cover_ScoreOnCrowdedness_Tac(this,param_1,cCrowdednessWeight);
+  fVar7 = Cover_ScoreOnCrowdedness_Tac(this,pPoint,cCrowdednessWeight);
   Sys_ProfEndNamedEvent();
   return fVar15 + local_res8 + fVar14 + fVar4 + fVar5 + auVar16._0_4_ + fVar6 + fVar11 + fVar13 +
          auVar10._0_4_ + fVar7;
@@ -3463,8 +3467,8 @@ AIScriptedInterface::Cover_GetTacMetric
 
 float __thiscall
 AIScriptedInterface::Cover_FromPoint_GetNodeMetric
-          (AIScriptedInterface *this,pathnode_t *param_1,pathnode_t *param_2,tacpoint_t *param_3,
-          CoverSelector *param_4)
+          (AIScriptedInterface *this,pathnode_t *node,pathnode_t *enemyNode,
+          tacpoint_t *pEnemyTacPoint,CoverSelector *pCoverSelector)
 
 {
   undefined1 auVar1 [16];
@@ -3472,16 +3476,16 @@ AIScriptedInterface::Cover_FromPoint_GetNodeMetric
   int iVar3;
   uint uVar4;
   gentity_s *pgVar5;
-  pathnodeRange_t *ppVar6;
+  pathnodeRange_t *range;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
-  undefined1 auVar10 [64];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
   undefined1 auStackY_118 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -3498,17 +3502,17 @@ AIScriptedInterface::Cover_FromPoint_GetNodeMetric
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x4e8,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x4e9,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  auVar10 = ZEXT1264(ZEXT812(0));
+  auVar9 = ZEXT1264(ZEXT812(0));
+  fVar6 = 0.0;
+  auVar14 = ZEXT1264(ZEXT812(0));
   fVar7 = 0.0;
-  auVar15 = ZEXT1264(ZEXT812(0));
-  fVar8 = 0.0;
-  pathnode_t::GetPos(param_1,&local_a8);
-  if (auVar10._0_4_ < param_4->distanceWeight) {
+  pathnode_t::GetPos(node,&local_a8);
+  if (auVar9._0_4_ < pCoverSelector->distanceWeight) {
     iVar3 = EntHandle::isDefined(&this->m_pAI->coverSelectionFocusEnt);
     if (iVar3 == 0) {
       pgVar5 = (gentity_s *)this->m_pAI->_padding_;
@@ -3518,91 +3522,92 @@ AIScriptedInterface::Cover_FromPoint_GetNodeMetric
     }
     local_b8._0_8_ = *(undefined8 *)&(pgVar5->r).currentOrigin;
     local_b8.v[2] = (pgVar5->r).currentOrigin.v[2];
-    fVar7 = Cover_ScoreOnDistance
-                      (this,&local_a8,&local_b8,param_4->distanceMin,param_4->distanceOptimal,
-                       param_4->distanceMax,param_4->useDistanceSquared);
-    fVar7 = fVar7 * param_4->distanceWeight;
+    fVar6 = Cover_ScoreOnDistance
+                      (this,&local_a8,&local_b8,pCoverSelector->distanceMin,
+                       pCoverSelector->distanceOptimal,pCoverSelector->distanceMax,
+                       pCoverSelector->useDistanceSquared);
+    fVar6 = fVar6 * pCoverSelector->distanceWeight;
   }
-  fVar13 = param_4->visibleWeight;
-  auVar12 = ZEXT464((uint)fVar13);
-  auVar9 = ZEXT416((uint)fVar13);
-  if ((auVar10._0_4_ < fVar13) || (auVar10._0_4_ < param_4->notVisibleWeight)) {
+  fVar12 = pCoverSelector->visibleWeight;
+  auVar11 = ZEXT464((uint)fVar12);
+  auVar8 = ZEXT416((uint)fVar12);
+  if ((auVar9._0_4_ < fVar12) || (auVar9._0_4_ < pCoverSelector->notVisibleWeight)) {
     bVar2 = true;
-    auVar15 = ZEXT464((uint)param_4->notVisibleWeight);
-    auVar14 = ZEXT416((uint)param_4->notVisibleWeight);
-    if (param_3 == (tacpoint_t *)0x0) {
-      if (param_2 != (pathnode_t *)0x0) {
-        iVar3 = Path_NodesVisible(param_1,param_2);
-        auVar9 = auVar12._0_16_;
-        auVar14 = auVar15._0_16_;
+    auVar14 = ZEXT464((uint)pCoverSelector->notVisibleWeight);
+    auVar13 = ZEXT416((uint)pCoverSelector->notVisibleWeight);
+    if (pEnemyTacPoint == (tacpoint_t *)0x0) {
+      if (enemyNode != (pathnode_t *)0x0) {
+        iVar3 = Path_NodesVisible(node,enemyNode);
+        auVar8 = auVar11._0_16_;
+        auVar13 = auVar14._0_16_;
         bVar2 = iVar3 == 1;
       }
     }
     else {
-      bVar2 = TacGraph_HasVis(param_3,param_1);
-      auVar9 = auVar12._0_16_;
-      auVar14 = auVar15._0_16_;
+      bVar2 = TacGraph_HasVis(pEnemyTacPoint,node);
+      auVar8 = auVar11._0_16_;
+      auVar13 = auVar14._0_16_;
     }
     auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
-    auVar9 = vblendvps_avx(auVar9,auVar14,auVar1);
-    auVar15 = ZEXT1664(auVar9);
+    auVar8 = vblendvps_avx(auVar8,auVar13,auVar1);
+    auVar14 = ZEXT1664(auVar8);
   }
-  fVar13 = auVar15._0_4_;
-  auVar9 = auVar10._0_16_;
-  uVar4 = 1 << ((byte)(param_1->constant).type & 0x1f);
+  fVar12 = auVar14._0_4_;
+  auVar8 = auVar9._0_16_;
+  uVar4 = 1 << ((byte)(node->constant).type & 0x1f);
   if ((uVar4 & 0x806400fc) == 0) {
     if ((uVar4 & 0x1c00) == 0) {
       if ((uVar4 & 0x2000200) == 0) {
         if ((uVar4 >> 8 & 1) == 0) {
-          fVar11 = 0.0;
+          fVar10 = 0.0;
         }
         else {
-          fVar11 = param_4->ambushNodeWeight;
+          fVar10 = pCoverSelector->ambushNodeWeight;
         }
       }
       else {
-        fVar11 = param_4->exposedNodeWeight;
+        fVar10 = pCoverSelector->exposedNodeWeight;
       }
     }
     else {
-      fVar11 = param_4->concealNodeWeight;
+      fVar10 = pCoverSelector->concealNodeWeight;
     }
   }
   else {
-    fVar11 = param_4->strictCoverNodeWeight;
+    fVar10 = pCoverSelector->strictCoverNodeWeight;
   }
-  if (param_4->nodeAngleWeight <= auVar10._0_4_) goto LAB_140c5a256;
-  fVar8 = 0.0;
-  if (param_2 == (pathnode_t *)0x0) {
-    if (param_3 != (tacpoint_t *)0x0) {
-      TacGraph_GetApproxGroundPosForPoint(param_3,&local_b8);
+  if (pCoverSelector->nodeAngleWeight <= auVar9._0_4_) goto LAB_140c5a256;
+  fVar7 = 0.0;
+  if (enemyNode == (pathnode_t *)0x0) {
+    if (pEnemyTacPoint != (tacpoint_t *)0x0) {
+      TacGraph_GetApproxGroundPosForPoint(pEnemyTacPoint,&local_b8);
       goto LAB_140c5a202;
     }
   }
   else {
-    pathnode_t::GetPos(param_2,&local_b8);
+    pathnode_t::GetPos(enemyNode,&local_b8);
 LAB_140c5a202:
-    ppVar6 = Cover_GetRange(param_1);
-    iVar3 = Path_NodeIgnoresAngles(param_1);
-    fVar13 = auVar15._0_4_;
-    auVar9 = auVar10._0_16_;
+    range = Cover_GetRange(node);
+    iVar3 = Path_NodeIgnoresAngles(node);
+    fVar12 = auVar14._0_4_;
+    auVar8 = auVar9._0_16_;
     if (iVar3 == 0) {
-      bVar2 = Cover_IsWithinNodeAngle(&local_b8,param_1,ppVar6);
-      fVar13 = auVar15._0_4_;
-      auVar14 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
-      auVar9 = auVar10._0_16_;
-      auVar14 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar9,auVar14);
-      fVar8 = auVar14._0_4_;
+      bVar2 = Cover_IsWithinNodeAngle(&local_b8,node,range);
+      fVar12 = auVar14._0_4_;
+      auVar13 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
+      auVar8 = auVar9._0_16_;
+      auVar13 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar8,auVar13);
+      fVar7 = auVar13._0_4_;
     }
     else {
-      fVar8 = 1.0;
+      fVar7 = 1.0;
     }
   }
-  fVar8 = fVar8 * param_4->nodeAngleWeight;
+  fVar7 = fVar7 * pCoverSelector->nodeAngleWeight;
 LAB_140c5a256:
-  auVar14 = vpcmpeqd_avx(ZEXT416((param_1->constant).spawnflags & 0x40),ZEXT416(0));
-  auVar9 = vblendvps_avx(ZEXT416((uint)param_4->priorityWeight),auVar9,auVar14);
-  return auVar9._0_4_ + fVar13 + fVar7 + fVar11 + fVar8;
+  auVar13 = vpcmpeqd_avx(ZEXT416((node->constant).spawnflags & 0x40),ZEXT416(0));
+  auVar8 = vblendvps_avx(ZEXT416((uint)pCoverSelector->priorityWeight),auVar8,auVar13);
+  return auVar8._0_4_ + fVar12 + fVar6 + fVar10 + fVar7;
 }
 
 
@@ -3630,7 +3635,7 @@ LAB_140c5a256:
 
 bool __thiscall
 AIScriptedInterface::Cover_IsValidCoverFromPoint
-          (AIScriptedInterface *this,pathnode_t *param_1,vec3_t *param_2)
+          (AIScriptedInterface *this,pathnode_t *node,vec3_t *fromPoint)
 
 {
   longlong lVar1;
@@ -3644,27 +3649,27 @@ AIScriptedInterface::Cover_IsValidCoverFromPoint
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
   if (this->m_pAI->_padding_ != 0) {
-    if (param_1 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x545,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    bVar3 = Path_CanClaimNode(param_1,(sentient_s *)this->m_pAI->_padding_);
+    bVar3 = Path_CanClaimNode(node,(sentient_s *)this->m_pAI->_padding_);
     if (bVar3) {
       lVar1 = this->m_pAI->_padding_;
       lVar2 = *(longlong *)(lVar1 + 0x88);
       if (((lVar2 == 0) || (*(char *)(lVar1 + 0x90) == '\0')) ||
-         (*(ushort *)(lVar2 + 0x38) == (param_1->constant).parent.index)) {
-        iVar4 = Path_NodeIgnoresAngles(param_1);
-        if ((iVar4 == 0) && (bVar3 = Path_IsNodeFacingToward(param_1,param_2,0.0), !bVar3)) {
-          DebugDrawNodePicking("dir",this->m_pAI,param_1,&colorRed);
+         (*(ushort *)(lVar2 + 0x38) == (node->constant).parent.index)) {
+        iVar4 = Path_NodeIgnoresAngles(node);
+        if ((iVar4 == 0) && (bVar3 = Path_IsNodeFacingToward(node,fromPoint,0.0), !bVar3)) {
+          DebugDrawNodePicking("dir",this->m_pAI,node,&colorRed);
           return false;
         }
         return true;
       }
     }
     else {
-      DebugDrawNodePicking("clm",this->m_pAI,param_1,&colorRed);
+      DebugDrawNodePicking("clm",this->m_pAI,node,&colorRed);
     }
     return false;
   }
@@ -3699,21 +3704,22 @@ AIScriptedInterface::Cover_IsValidCoverFromPoint
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Cover_IsValidCover(AIScriptedInterface *this,pathnode_t *param_1,bool param_2)
+AIScriptedInterface::Cover_IsValidCover
+          (AIScriptedInterface *this,pathnode_t *node,bool isForNewCoverSearch)
 
 {
   longlong lVar1;
   longlong lVar2;
   bool bVar3;
   bool bVar4;
-  ushort uVar5;
-  sentient_s *psVar6;
-  tacpoint_t *ptVar7;
-  gentity_s *pgVar8;
-  char *pcVar9;
-  ai_scripted_t *paVar10;
-  vec3_t *pvVar11;
-  int iVar12;
+  ushort nodeIndex;
+  sentient_s *psVar5;
+  tacpoint_t *ptVar6;
+  gentity_s *enemy;
+  char *msg;
+  ai_scripted_t *paVar7;
+  vec3_t *origin;
+  int iVar8;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   ulonglong local_38;
@@ -3729,98 +3735,98 @@ AIScriptedInterface::Cover_IsValidCover(AIScriptedInterface *this,pathnode_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x57c,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x57d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar3 = Path_CanClaimNode(param_1,(sentient_s *)this->m_pAI->_padding_);
+  bVar3 = Path_CanClaimNode(node,(sentient_s *)this->m_pAI->_padding_);
   if (!bVar3) {
-    DebugDrawNodePicking("clm",this->m_pAI,param_1,&colorRed);
+    DebugDrawNodePicking("clm",this->m_pAI,node,&colorRed);
     return false;
   }
   lVar1 = this->m_pAI->_padding_;
   lVar2 = *(longlong *)(lVar1 + 0x88);
   if (((lVar2 != 0) && (*(char *)(lVar1 + 0x90) != '\0')) &&
-     (*(ushort *)(lVar2 + 0x38) != (param_1->constant).parent.index)) {
+     (*(ushort *)(lVar2 + 0x38) != (node->constant).parent.index)) {
     return false;
   }
-  uVar5 = Path_ConvertNodeToIndex(param_1);
-  bVar3 = Path_IsNodeDisconnected(uVar5);
+  nodeIndex = Path_ConvertNodeToIndex(node);
+  bVar3 = Path_IsNodeDisconnected(nodeIndex);
   if (bVar3) {
     return false;
   }
-  psVar6 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar6 == (sentient_s *)0x0) {
+  psVar5 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (psVar5 == (sentient_s *)0x0) {
     if (this->m_pAI->bUseBackupCoverFromPos == false) {
       return true;
     }
-    iVar12 = Path_NodeIgnoresAngles(param_1);
-    if (iVar12 != 0) {
+    iVar8 = Path_NodeIgnoresAngles(node);
+    if (iVar8 != 0) {
       return true;
     }
-    pvVar11 = &this->m_pAI->backupCoverFromPos;
+    origin = &this->m_pAI->backupCoverFromPos;
   }
   else {
     bVar3 = IsDoingAmbush(this);
-    if ((!bVar3) && (bVar3 = Cover_IsNodeMinDistFromAllTargets(this,param_1), !bVar3)) {
-      pcVar9 = "dist";
+    if ((!bVar3) && (bVar3 = Cover_IsNodeMinDistFromAllTargets(this,node), !bVar3)) {
+      msg = "dist";
       goto LAB_140c5d001;
     }
-    Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,psVar6->ent,&local_48);
+    Sentient_GetLastKnownEnemyPos((sentient_s *)this->m_pAI->_padding_,psVar5->ent,&local_48);
     if (*(char *)((longlong)&this->m_pAI->_padding_ + 1) == '\0') {
       if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x122,
                            ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
       }
-      if (param_1 == (pathnode_t *)0x0) {
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x123,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
       bVar3 = AICommonInterface::HasSecondaryTargets((AICommonInterface *)this);
       if (!bVar3) goto LAB_140c5cfaa;
-      paVar10 = this->m_pAI;
-      iVar12 = 0;
-      if (0 < *(int *)((longlong)&paVar10->_padding_ + 4)) {
+      paVar7 = this->m_pAI;
+      iVar8 = 0;
+      if (0 < *(int *)((longlong)&paVar7->_padding_ + 4)) {
         do {
-          ptVar7 = tacpoint_ref_t::GetPoint
+          ptVar6 = tacpoint_ref_t::GetPoint
                              ((tacpoint_ref_t *)
-                              ((longlong)&paVar10->_padding_ + (longlong)iVar12 * 0x18 + 4));
-          if ((ptVar7 != (tacpoint_t *)0x0) &&
-             (bVar4 = Path_NodeSafeFrom(param_1,ptVar7), bVar3 = false, bVar4)) goto LAB_140c5cfaf;
-          paVar10 = this->m_pAI;
-          iVar12 = iVar12 + 1;
-        } while (iVar12 < *(int *)((longlong)&paVar10->_padding_ + 4));
+                              ((longlong)&paVar7->_padding_ + (longlong)iVar8 * 0x18 + 4));
+          if ((ptVar6 != (tacpoint_t *)0x0) &&
+             (bVar4 = Path_NodeSafeFrom(node,ptVar6), bVar3 = false, bVar4)) goto LAB_140c5cfaf;
+          paVar7 = this->m_pAI;
+          iVar8 = iVar8 + 1;
+        } while (iVar8 < *(int *)((longlong)&paVar7->_padding_ + 4));
       }
-      pgVar8 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-      if (((pgVar8 == (gentity_s *)0x0) ||
-          (ptVar7 = AICommonInterface::GetLastKnownEnemyTacPoint((AICommonInterface *)this,pgVar8),
-          ptVar7 == (tacpoint_t *)0x0)) ||
-         (bVar4 = Path_NodeSafeFrom(param_1,ptVar7), bVar3 = false, !bVar4)) goto LAB_140c5cfaa;
+      enemy = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+      if (((enemy == (gentity_s *)0x0) ||
+          (ptVar6 = AICommonInterface::GetLastKnownEnemyTacPoint((AICommonInterface *)this,enemy),
+          ptVar6 == (tacpoint_t *)0x0)) ||
+         (bVar4 = Path_NodeSafeFrom(node,ptVar6), bVar3 = false, !bVar4)) goto LAB_140c5cfaa;
     }
     else {
 LAB_140c5cfaa:
       bVar3 = true;
     }
 LAB_140c5cfaf:
-    iVar12 = Path_NodeIgnoresAngles(param_1);
+    iVar8 = Path_NodeIgnoresAngles(node);
     if (!bVar3) {
       return true;
     }
-    if (iVar12 != 0) {
+    if (iVar8 != 0) {
       return true;
     }
-    pvVar11 = &local_48;
+    origin = &local_48;
   }
-  bVar3 = Path_IsNodeFacingToward(param_1,pvVar11,0.0);
+  bVar3 = Path_IsNodeFacingToward(node,origin,0.0);
   if (bVar3) {
     return true;
   }
-  pcVar9 = "dir";
+  msg = "dir";
 LAB_140c5d001:
-  DebugDrawNodePicking(pcVar9,this->m_pAI,param_1,&colorRed);
+  DebugDrawNodePicking(msg,this->m_pAI,node,&colorRed);
   return false;
 }
 
@@ -3848,7 +3854,7 @@ LAB_140c5d001:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::Cover_IsRoughlyValidCover(AIScriptedInterface *this,pathnode_t *param_1)
+AIScriptedInterface::Cover_IsRoughlyValidCover(AIScriptedInterface *this,pathnode_t *node)
 
 {
   bool bVar1;
@@ -3865,23 +3871,23 @@ AIScriptedInterface::Cover_IsRoughlyValidCover(AIScriptedInterface *this,pathnod
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x5de,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x5df,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar1 = Path_CanClaimNode(param_1,(sentient_s *)this->m_pAI->_padding_);
+  bVar1 = Path_CanClaimNode(node,(sentient_s *)this->m_pAI->_padding_);
   if (!bVar1) {
-    DebugDrawNodePicking("clm",this->m_pAI,param_1,&colorRed);
+    DebugDrawNodePicking("clm",this->m_pAI,node,&colorRed);
     return false;
   }
   psVar3 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
   if (psVar3 != (sentient_s *)0x0) {
-    iVar2 = Path_NodeIgnoresAngles(param_1);
+    iVar2 = Path_NodeIgnoresAngles(node);
     if (iVar2 == 0) {
-      bVar1 = Path_IsNodeFacingToward(param_1,&(psVar3->ent->r).currentOrigin,0.0);
+      bVar1 = Path_IsNodeFacingToward(node,&(psVar3->ent->r).currentOrigin,0.0);
       if (!bVar1) {
-        DebugDrawNodePicking("dir",this->m_pAI,param_1,&colorRed);
+        DebugDrawNodePicking("dir",this->m_pAI,node,&colorRed);
         return false;
       }
     }
@@ -3892,27 +3898,27 @@ AIScriptedInterface::Cover_IsRoughlyValidCover(AIScriptedInterface *this,pathnod
 
 // 140C5D2E0  Cover_IsValidCoverNode  (game/ai/ai_cover.cpp:1533)
 
-bool __cdecl AIScriptedInterface::Cover_IsValidCoverNode(pathnode_t *param_1,vec3_t *param_2)
+bool __cdecl AIScriptedInterface::Cover_IsValidCoverNode(pathnode_t *node,vec3_t *attackPosition)
 
 {
   bool bVar1;
   int iVar2;
-  pathnodeRange_t *ppVar3;
+  pathnodeRange_t *range;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x600,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  iVar2 = Path_NodeIgnoresAngles(param_1);
+  iVar2 = Path_NodeIgnoresAngles(node);
   if (iVar2 == 0) {
-    bVar1 = Path_IsNodeFacingToward(param_1,param_2,0.0);
+    bVar1 = Path_IsNodeFacingToward(node,attackPosition,0.0);
     if (!bVar1) {
       return false;
     }
   }
-  ppVar3 = Cover_GetRange(param_1);
-  bVar1 = Cover_IsWithinNodeAngle(param_2,param_1,ppVar3);
+  range = Cover_GetRange(node);
+  bVar1 = Cover_IsWithinNodeAngle(attackPosition,node,range);
   return bVar1;
 }
 
@@ -3942,7 +3948,7 @@ bool __cdecl AIScriptedInterface::Cover_IsValidCoverNode(pathnode_t *param_1,vec
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 bool __thiscall
-AIScriptedInterface::IsValidCoverTacPoint(AIScriptedInterface *this,tacpoint_t *param_1)
+AIScriptedInterface::IsValidCoverTacPoint(AIScriptedInterface *this,tacpoint_t *pTacpoint)
 
 {
   float fVar1;
@@ -3965,7 +3971,7 @@ AIScriptedInterface::IsValidCoverTacPoint(AIScriptedInterface *this,tacpoint_t *
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (tacpoint_t *)0x0) {
+  if (pTacpoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x613,
                        ASSERT_TYPE_ASSERT,"(pTacpoint)","%s");
@@ -3978,7 +3984,7 @@ LAB_140c613e7:
   else {
     ptVar10 = Sentient_NearestTacPoint(psVar9);
     if (ptVar10 != (tacpoint_t *)0x0) {
-      bVar7 = TacVisGraph_HasVis(param_1,ptVar10);
+      bVar7 = TacVisGraph_HasVis(pTacpoint,ptVar10);
       if (!bVar7) goto LAB_140c613e7;
     }
     bVar7 = PathPending(this);
@@ -4000,7 +4006,7 @@ LAB_140c613e7:
           AIWrapper::AIWrapper(&local_a8,psVar9->ent);
           if (local_a8.m_pAI != (AIScriptedInterface *)0x0) {
             ptVar10 = GetCoverTacPoint(local_a8.m_pAI);
-            if (ptVar10 == param_1) goto LAB_140c613e7;
+            if (ptVar10 == pTacpoint) goto LAB_140c613e7;
           }
           if (psVar9->ai == (ai_common_t *)0x0) {
 LAB_140c6136d:
@@ -4015,9 +4021,9 @@ LAB_140c6136d:
             pAVar4 = psVar9->ai->pNavigator;
             (**(code **)(pAVar4->_padding_ + 0x28))(pAVar4,&local_58);
           }
-          fVar1 = local_58 - (param_1->m_Pos).v[0];
-          fVar2 = local_54 - (param_1->m_Pos).v[1];
-          fVar6 = local_50 - (param_1->m_Pos).v[2];
+          fVar1 = local_58 - (pTacpoint->m_Pos).v[0];
+          fVar2 = local_54 - (pTacpoint->m_Pos).v[1];
+          fVar6 = local_50 - (pTacpoint->m_Pos).v[2];
           if (fVar2 * fVar2 + fVar1 * fVar1 + fVar6 * fVar6 < fVar11) goto LAB_140c613e7;
         }
         psVar9 = Sentient_NextSentient(psVar9,&local_48);
@@ -4031,16 +4037,16 @@ LAB_140c6136d:
 
 // 140C5D760  Cover_MinHeightAtCover  (game/ai/ai_cover.cpp:1610)
 
-float __cdecl AIScriptedInterface::Cover_MinHeightAtCover(pathnode_t *param_1)
+float __cdecl AIScriptedInterface::Cover_MinHeightAtCover(pathnode_t *node)
 
 {
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x64b,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (((1 << ((byte)(param_1->constant).type & 0x1f) & 0x1020U) == 0) &&
-     (((param_1->constant).spawnflags & 8) == 0)) {
+  if (((1 << ((byte)(node->constant).type & 0x1f) & 0x1020U) == 0) &&
+     (((node->constant).spawnflags & 8) == 0)) {
     return 36.0;
   }
   return 20.0;
@@ -4077,33 +4083,33 @@ float __cdecl AIScriptedInterface::Cover_MinHeightAtCover(pathnode_t *param_1)
 
 pathnode_t * __thiscall
 AIScriptedInterface::Cover_FindCoverFromPoint
-          (AIScriptedInterface *this,vec3_t *param_1,float param_2,CombatMode param_3,
-          gentity_s *param_4)
+          (AIScriptedInterface *this,vec3_t *vPoint,float fMinSafeDist,CombatMode combatMode,
+          gentity_s *pIgnoreEnt)
 
 {
   scr_string_t sVar1;
-  CoverSelector *pCVar2;
+  CoverSelector *pCoverSelector;
   pathnode_t *this_00;
-  float fVar3;
+  float fVar2;
   GCombat *this_01;
-  bool bVar4;
-  char cVar5;
-  int iVar6;
+  bool bVar3;
+  char cVar4;
+  int iVar5;
+  longlong lVar6;
+  tacpoint_t *pEnemyTacPoint;
   longlong lVar7;
-  tacpoint_t *ptVar8;
-  longlong lVar9;
-  longlong lVar10;
-  pathsort_s *ppVar11;
-  pathnode_t *ppVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
+  longlong lVar8;
+  pathsort_s *ppVar9;
+  pathnode_t *ppVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
+  float fVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
+  float coneAngleCos;
   undefined1 auStackY_1178 [32];
   vec3_t local_10f8;
   vec3_t local_10e8;
@@ -4124,110 +4130,112 @@ AIScriptedInterface::Cover_FindCoverFromPoint
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x673,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  lVar9 = 0x14a50bbc0;
+  lVar7 = 0x14a50bbc0;
   sVar1 = (this->m_pAI->nodeSelect).defaultcoverselector;
-  lVar10 = g_coverSelectorMap._3088_8_;
+  lVar8 = g_coverSelectorMap._3088_8_;
   if (g_coverSelectorMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar10 + 0x20) < (int)sVar1) {
-        lVar7 = *(longlong *)(lVar10 + 0x18);
+      if (*(int *)(lVar8 + 0x20) < (int)sVar1) {
+        lVar6 = *(longlong *)(lVar8 + 0x18);
       }
       else {
-        lVar7 = *(longlong *)(lVar10 + 0x10);
-        lVar9 = lVar10;
+        lVar6 = *(longlong *)(lVar8 + 0x10);
+        lVar7 = lVar8;
       }
-      lVar10 = lVar7;
-    } while (lVar7 != 0);
-    if (((lVar9 != 0x14a50bbc0) && (*(int *)(lVar9 + 0x20) <= (int)sVar1)) &&
-       (pCVar2 = *(CoverSelector **)(lVar9 + 0x28), pCVar2 != (CoverSelector *)0x0)) {
-      lVar10 = this->m_pAI->_padding_;
-      local_10e8.v[0] = *(float *)(lVar10 + 0x130);
-      local_10e8.v[1] = *(float *)(lVar10 + 0x134);
-      local_10e8.v[2] = *(float *)(lVar10 + 0x138);
-      bVar4 = AICommonInterface::NearClaimNode((AICommonInterface *)this,64.0);
-      if (bVar4) {
-        ppVar12 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70);
-        if (ppVar12 == (pathnode_t *)0x0) {
+      lVar8 = lVar6;
+    } while (lVar6 != 0);
+    if (((lVar7 != 0x14a50bbc0) && (*(int *)(lVar7 + 0x20) <= (int)sVar1)) &&
+       (pCoverSelector = *(CoverSelector **)(lVar7 + 0x28), pCoverSelector != (CoverSelector *)0x0))
+    {
+      lVar8 = this->m_pAI->_padding_;
+      local_10e8.v[0] = *(float *)(lVar8 + 0x130);
+      local_10e8.v[1] = *(float *)(lVar8 + 0x134);
+      local_10e8.v[2] = *(float *)(lVar8 + 0x138);
+      bVar3 = AICommonInterface::NearClaimNode((AICommonInterface *)this,64.0);
+      if (bVar3) {
+        ppVar10 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70);
+        if (ppVar10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x681,
                              ASSERT_TYPE_ASSERT,"(claimNode)","%s");
         }
-        pathnode_t::GetAngles(ppVar12,&local_10d8);
+        pathnode_t::GetAngles(ppVar10,&local_10d8);
         AngleVectors(&local_10d8,&local_10f8,(vec3_t *)0x0,(vec3_t *)0x0);
         local_10e8.v[0] = local_10f8.v[0] * -256.0 + local_10e8.v[0];
         local_10e8.v[1] = local_10f8.v[1] * -256.0 + local_10e8.v[1];
       }
-      iVar6 = Path_NodesInCylinder
+      iVar5 = Path_NodesInCylinder
                         (&local_10e8,(vec3_t *)0x0,512.0,80.0,local_10c8,0x100,
-                         nodeTypeFlags[(int)param_3]);
-      lVar10 = (longlong)iVar6;
+                         nodeTypeFlags[(int)combatMode]);
+      lVar8 = (longlong)iVar5;
       local_10d8._0_8_ = Sentient_NearestNodeOfEnemy((sentient_s *)this->m_pAI->_padding_);
-      ptVar8 = Sentient_NearestTacPointOfEnemy((sentient_s *)this->m_pAI->_padding_);
+      pEnemyTacPoint = Sentient_NearestTacPointOfEnemy((sentient_s *)this->m_pAI->_padding_);
       this_01 = GCombat::ms_gCombatSystem;
-      ppVar12 = (pathnode_t *)0x0;
-      fVar20 = param_2 * param_2;
-      auVar17 = ZEXT1264(ZEXT812(0));
+      ppVar10 = (pathnode_t *)0x0;
+      fVar18 = fMinSafeDist * fMinSafeDist;
+      auVar15 = ZEXT1264(ZEXT812(0));
       if (GCombat::ms_gCombatSystem == (GCombat *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xb1,
                            ASSERT_TYPE_ASSERT,"( ms_gCombatSystem )","%s");
       }
-      if (0 < iVar6) {
-        ppVar11 = local_10c8;
-        fVar18 = 36.0;
-        fVar19 = 20.0;
-        fVar21 = 1.0;
+      if (0 < iVar5) {
+        ppVar9 = local_10c8;
+        fVar16 = 36.0;
+        fVar17 = 20.0;
+        coneAngleCos = 1.0;
         do {
-          this_00 = ppVar11->node;
+          this_00 = ppVar9->node;
           pathnode_t::GetPos(this_00,&local_10f8);
-          auVar13._0_4_ =
+          auVar11._0_4_ =
                Cover_FromPoint_GetNodeMetric
-                         (this,this_00,(pathnode_t *)local_10d8._0_8_,ptVar8,pCVar2);
-          auVar13._4_60_ = extraout_var;
-          auVar16 = ZEXT1664(auVar13._0_16_);
-          if ((auVar17._0_4_ < auVar13._0_4_) &&
-             (cVar5 = (**(code **)(this->_padding_ + 0xb8))(this,this_00), cVar5 != '\0')) {
-            cVar5 = (**(code **)(this->_padding_ + 0x18))();
-            auVar15 = auVar16._0_16_;
-            if (cVar5 == '\0') {
-              fVar14 = param_1->v[0] - local_10f8.v[0];
-              fVar3 = param_1->v[1] - local_10f8.v[1];
-              fVar14 = fVar3 * fVar3 + fVar14 * fVar14;
+                         (this,this_00,(pathnode_t *)local_10d8._0_8_,pEnemyTacPoint,pCoverSelector)
+          ;
+          auVar11._4_60_ = extraout_var;
+          auVar14 = ZEXT1664(auVar11._0_16_);
+          if ((auVar15._0_4_ < auVar11._0_4_) &&
+             (cVar4 = (**(code **)(this->_padding_ + 0xb8))(this,this_00), cVar4 != '\0')) {
+            cVar4 = (**(code **)(this->_padding_ + 0x18))();
+            auVar13 = auVar14._0_16_;
+            if (cVar4 == '\0') {
+              fVar12 = vPoint->v[0] - local_10f8.v[0];
+              fVar2 = vPoint->v[1] - local_10f8.v[1];
+              fVar12 = fVar2 * fVar2 + fVar12 * fVar12;
             }
             else {
-              fVar14 = param_1->v[0] - local_10f8.v[0];
-              fVar3 = param_1->v[1] - local_10f8.v[1];
-              fVar14 = fVar3 * fVar3 + fVar14 * fVar14 +
-                       (param_1->v[2] - local_10f8.v[2]) * (param_1->v[2] - local_10f8.v[2]);
+              fVar12 = vPoint->v[0] - local_10f8.v[0];
+              fVar2 = vPoint->v[1] - local_10f8.v[1];
+              fVar12 = fVar2 * fVar2 + fVar12 * fVar12 +
+                       (vPoint->v[2] - local_10f8.v[2]) * (vPoint->v[2] - local_10f8.v[2]);
             }
-            if (fVar14 <= fVar20) {
+            if (fVar12 <= fVar18) {
               if (this_00 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",
                                    0x64b,ASSERT_TYPE_ASSERT,"(node)","%s");
               }
-              fVar14 = fVar19;
+              fVar12 = fVar17;
               if (((1 << ((byte)(this_00->constant).type & 0x1f) & 0x1020U) == 0) &&
                  (((this_00->constant).spawnflags & 8) == 0)) {
-                fVar14 = fVar18;
+                fVar12 = fVar16;
               }
-              bVar4 = GCombat::CanRadiusDamageFromPos
-                                (this_01,(gentity_s *)this->m_pAI->_padding_,&local_10f8,param_4,
-                                 param_1,param_2,fVar21,(vec3_t *)0x0,fVar14,false,0x901011,false,
-                                 (uchar *)0x0);
-              auVar15 = auVar16._0_16_;
-              if (bVar4) goto LAB_140c58f0f;
+              bVar3 = GCombat::CanRadiusDamageFromPos
+                                (this_01,(gentity_s *)this->m_pAI->_padding_,&local_10f8,pIgnoreEnt,
+                                 vPoint,fMinSafeDist,coneAngleCos,(vec3_t *)0x0,fVar12,false,
+                                 0x901011,false,(uchar *)0x0);
+              auVar13 = auVar14._0_16_;
+              if (bVar3) goto LAB_140c58f0f;
             }
-            auVar17 = ZEXT1664(auVar15);
-            ppVar12 = this_00;
+            auVar15 = ZEXT1664(auVar13);
+            ppVar10 = this_00;
           }
 LAB_140c58f0f:
-          ppVar11 = ppVar11 + 1;
-          lVar10 = lVar10 + -1;
-        } while (lVar10 != 0);
+          ppVar9 = ppVar9 + 1;
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
       }
       Profile_EndInternal((double *)0x0);
-      return ppVar12;
+      return ppVar10;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -4256,30 +4264,31 @@ LAB_140c58f0f:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-int __cdecl isNodeInRegion(pathnode_t *param_1,gentity_s *param_2)
+int __cdecl isNodeInRegion(pathnode_t *node,gentity_s *volume)
 
 {
-  uint uVar1;
-  int iVar2;
+  uint physicsInstanceId;
+  int iVar1;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x6d3,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (volume == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x6d4,
                        ASSERT_TYPE_ASSERT,"(volume)","%s");
   }
-  pathnode_t::GetPos(param_1,&local_28);
-  uVar1 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_2);
-  iVar2 = PhysicsQuery_LegacyEntityContactPoint(PHYSICS_WORLD_ID_FIRST,&local_28,uVar1,param_2);
-  return iVar2;
+  pathnode_t::GetPos(node,&local_28);
+  physicsInstanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,volume);
+  iVar1 = PhysicsQuery_LegacyEntityContactPoint
+                    (PHYSICS_WORLD_ID_FIRST,&local_28,physicsInstanceId,volume);
+  return iVar1;
 }
 
 
@@ -4307,7 +4316,7 @@ int __cdecl isNodeInRegion(pathnode_t *param_1,gentity_s *param_2)
 
 void __thiscall
 AIScriptedInterface::GetCoverNodeMetricParams
-          (AIScriptedInterface *this,CoverNodeMetricParams *param_1)
+          (AIScriptedInterface *this,CoverNodeMetricParams *metricParams)
 
 {
   ai_scripted_t *paVar1;
@@ -4333,67 +4342,71 @@ AIScriptedInterface::GetCoverNodeMetricParams
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x6e6,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (CoverNodeMetricParams *)0x0) {
+  if (metricParams == (CoverNodeMetricParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x6e7,
                        ASSERT_TYPE_ASSERT,"(metricParams)","%s");
   }
   ptVar7 = Sentient_NearestTacPointOfEnemy((sentient_s *)this->m_pAI->_padding_);
-  param_1->pEnemyTacPoint = ptVar7;
+  metricParams->pEnemyTacPoint = ptVar7;
   ppVar8 = Sentient_NearestNodeOfEnemy((sentient_s *)this->m_pAI->_padding_);
-  param_1->enemyNode = ppVar8;
-  param_1->distToEnemy = 0.0;
-  param_1->engagementDirWeight = 0.0;
-  param_1->enemy = (sentient_s *)0x0;
+  metricParams->enemyNode = ppVar8;
+  metricParams->distToEnemy = 0.0;
+  metricParams->engagementDirWeight = 0.0;
+  metricParams->enemy = (sentient_s *)0x0;
   iVar6 = EntHandle::isDefined(&this->m_pAI->coverSelectionFocusEnt);
   if (iVar6 == 0) {
     lVar2 = this->m_pAI->_padding_;
-    (param_1->referenceOrigin).v[0] = *(float *)(lVar2 + 0x130);
-    (param_1->referenceOrigin).v[1] = *(float *)(lVar2 + 0x134);
+    (metricParams->referenceOrigin).v[0] = *(float *)(lVar2 + 0x130);
+    (metricParams->referenceOrigin).v[1] = *(float *)(lVar2 + 0x134);
     fVar10 = *(float *)(lVar2 + 0x138);
   }
   else {
     pgVar9 = EntHandle::ent(&this->m_pAI->coverSelectionFocusEnt);
-    (param_1->referenceOrigin).v[0] = (pgVar9->r).currentOrigin.v[0];
-    (param_1->referenceOrigin).v[1] = (pgVar9->r).currentOrigin.v[1];
+    (metricParams->referenceOrigin).v[0] = (pgVar9->r).currentOrigin.v[0];
+    (metricParams->referenceOrigin).v[1] = (pgVar9->r).currentOrigin.v[1];
     fVar10 = (pgVar9->r).currentOrigin.v[2];
   }
-  (param_1->referenceOrigin).v[2] = fVar10;
+  (metricParams->referenceOrigin).v[2] = fVar10;
   pgVar9 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
   if (pgVar9 == (gentity_s *)0x0) {
 LAB_140c60f09:
     paVar1 = this->m_pAI;
     if (paVar1->bUseBackupCoverFromPos == false) {
-      *(undefined8 *)&param_1->dirToEnemy = 0;
-      (param_1->dirToEnemy).v[2] = 0.0;
-      *(undefined8 *)&param_1->lastKnownEnemyOrigin = 0;
-      (param_1->lastKnownEnemyOrigin).v[2] = 0.0;
-      param_1->lastKnownValid = false;
+      *(undefined8 *)&metricParams->dirToEnemy = 0;
+      (metricParams->dirToEnemy).v[2] = 0.0;
+      *(undefined8 *)&metricParams->lastKnownEnemyOrigin = 0;
+      (metricParams->lastKnownEnemyOrigin).v[2] = 0.0;
+      metricParams->lastKnownValid = false;
     }
     else {
       lVar2 = paVar1->_padding_;
-      (param_1->dirToEnemy).v[0] = (paVar1->backupCoverFromPos).v[0] - *(float *)(lVar2 + 0x130);
-      (param_1->dirToEnemy).v[1] = (paVar1->backupCoverFromPos).v[1] - *(float *)(lVar2 + 0x134);
-      (param_1->dirToEnemy).v[2] = (paVar1->backupCoverFromPos).v[2] - *(float *)(lVar2 + 0x138);
+      (metricParams->dirToEnemy).v[0] =
+           (paVar1->backupCoverFromPos).v[0] - *(float *)(lVar2 + 0x130);
+      (metricParams->dirToEnemy).v[1] =
+           (paVar1->backupCoverFromPos).v[1] - *(float *)(lVar2 + 0x134);
+      (metricParams->dirToEnemy).v[2] =
+           (paVar1->backupCoverFromPos).v[2] - *(float *)(lVar2 + 0x138);
       cVar5 = (**(code **)(this->_padding_ + 0x18))(this);
       if (cVar5 == '\0') {
-        (param_1->dirToEnemy).v[2] = 0.0;
+        (metricParams->dirToEnemy).v[2] = 0.0;
       }
-      fVar10 = (param_1->dirToEnemy).v[0];
-      fVar12 = SQRT(fVar10 * fVar10 + (param_1->dirToEnemy).v[1] * (param_1->dirToEnemy).v[1] +
-                    (param_1->dirToEnemy).v[2] * (param_1->dirToEnemy).v[2]);
+      fVar10 = (metricParams->dirToEnemy).v[0];
+      fVar12 = SQRT(fVar10 * fVar10 +
+                    (metricParams->dirToEnemy).v[1] * (metricParams->dirToEnemy).v[1] +
+                    (metricParams->dirToEnemy).v[2] * (metricParams->dirToEnemy).v[2]);
       auVar3 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
       auVar3 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar3);
       fVar11 = 1.0 / auVar3._0_4_;
-      (param_1->dirToEnemy).v[0] = fVar10 * fVar11;
-      (param_1->dirToEnemy).v[1] = fVar11 * (param_1->dirToEnemy).v[1];
-      (param_1->dirToEnemy).v[2] = fVar11 * (param_1->dirToEnemy).v[2];
-      param_1->distToEnemy = fVar12;
+      (metricParams->dirToEnemy).v[0] = fVar10 * fVar11;
+      (metricParams->dirToEnemy).v[1] = fVar11 * (metricParams->dirToEnemy).v[1];
+      (metricParams->dirToEnemy).v[2] = fVar11 * (metricParams->dirToEnemy).v[2];
+      metricParams->distToEnemy = fVar12;
       paVar1 = this->m_pAI;
-      (param_1->lastKnownEnemyOrigin).v[0] = (paVar1->backupCoverFromPos).v[0];
-      (param_1->lastKnownEnemyOrigin).v[1] = (paVar1->backupCoverFromPos).v[1];
-      (param_1->lastKnownEnemyOrigin).v[2] = (paVar1->backupCoverFromPos).v[2];
-      param_1->lastKnownValid = true;
+      (metricParams->lastKnownEnemyOrigin).v[0] = (paVar1->backupCoverFromPos).v[0];
+      (metricParams->lastKnownEnemyOrigin).v[1] = (paVar1->backupCoverFromPos).v[1];
+      (metricParams->lastKnownEnemyOrigin).v[2] = (paVar1->backupCoverFromPos).v[2];
+      metricParams->lastKnownValid = true;
     }
   }
   else {
@@ -4402,60 +4415,62 @@ LAB_140c60f09:
       if (!bVar4) goto LAB_140c60f09;
     }
     if (pgVar9->sentient != (sentient_s *)0x0) {
-      param_1->enemy = pgVar9->sentient;
+      metricParams->enemy = pgVar9->sentient;
     }
     cVar5 = (**(code **)(this->_padding_ + 0x18))(this);
     fVar10 = (pgVar9->r).currentOrigin.v[0];
     if (cVar5 == '\0') {
-      (param_1->dirToEnemy).v[0] = fVar10 - (param_1->referenceOrigin).v[0];
-      (param_1->dirToEnemy).v[1] = (pgVar9->r).currentOrigin.v[1] - (param_1->referenceOrigin).v[1];
-      (param_1->dirToEnemy).v[2] = 0.0;
-      fVar10 = (param_1->dirToEnemy).v[0];
-      fVar12 = SQRT(fVar10 * fVar10 + (param_1->dirToEnemy).v[1] * (param_1->dirToEnemy).v[1]);
+      (metricParams->dirToEnemy).v[0] = fVar10 - (metricParams->referenceOrigin).v[0];
+      (metricParams->dirToEnemy).v[1] =
+           (pgVar9->r).currentOrigin.v[1] - (metricParams->referenceOrigin).v[1];
+      (metricParams->dirToEnemy).v[2] = 0.0;
+      fVar10 = (metricParams->dirToEnemy).v[0];
+      fVar12 = SQRT(fVar10 * fVar10 +
+                    (metricParams->dirToEnemy).v[1] * (metricParams->dirToEnemy).v[1]);
       auVar3 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
       auVar3 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar3);
       fVar11 = 1.0 / auVar3._0_4_;
-      (param_1->dirToEnemy).v[0] = fVar10 * fVar11;
-      (param_1->dirToEnemy).v[1] = fVar11 * (param_1->dirToEnemy).v[1];
+      (metricParams->dirToEnemy).v[0] = fVar10 * fVar11;
+      (metricParams->dirToEnemy).v[1] = fVar11 * (metricParams->dirToEnemy).v[1];
     }
     else {
-      fVar10 = fVar10 - (param_1->referenceOrigin).v[0];
-      (param_1->dirToEnemy).v[0] = fVar10;
-      fVar11 = (pgVar9->r).currentOrigin.v[1] - (param_1->referenceOrigin).v[1];
-      (param_1->dirToEnemy).v[1] = fVar11;
-      fVar12 = (pgVar9->r).currentOrigin.v[2] - (param_1->referenceOrigin).v[2];
-      (param_1->dirToEnemy).v[2] = fVar12;
+      fVar10 = fVar10 - (metricParams->referenceOrigin).v[0];
+      (metricParams->dirToEnemy).v[0] = fVar10;
+      fVar11 = (pgVar9->r).currentOrigin.v[1] - (metricParams->referenceOrigin).v[1];
+      (metricParams->dirToEnemy).v[1] = fVar11;
+      fVar12 = (pgVar9->r).currentOrigin.v[2] - (metricParams->referenceOrigin).v[2];
+      (metricParams->dirToEnemy).v[2] = fVar12;
       fVar12 = SQRT(fVar10 * fVar10 + fVar11 * fVar11 + fVar12 * fVar12);
       auVar3 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
       auVar3 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar3);
       fVar11 = 1.0 / auVar3._0_4_;
-      (param_1->dirToEnemy).v[0] = fVar10 * fVar11;
-      (param_1->dirToEnemy).v[1] = fVar11 * (param_1->dirToEnemy).v[1];
-      (param_1->dirToEnemy).v[2] = fVar11 * (param_1->dirToEnemy).v[2];
+      (metricParams->dirToEnemy).v[0] = fVar10 * fVar11;
+      (metricParams->dirToEnemy).v[1] = fVar11 * (metricParams->dirToEnemy).v[1];
+      (metricParams->dirToEnemy).v[2] = fVar11 * (metricParams->dirToEnemy).v[2];
     }
-    param_1->distToEnemy = fVar12;
+    metricParams->distToEnemy = fVar12;
     paVar1 = this->m_pAI;
     if ((paVar1->nodeSelect).engageMinFalloffDist <= fVar12) {
       if ((paVar1->nodeSelect).engageMinDist <= fVar12) {
         if (fVar12 <= (paVar1->nodeSelect).engageMaxFalloffDist) {
           if ((paVar1->nodeSelect).engageMaxDist < fVar12) {
-            param_1->engagementDirWeight = 0.5;
+            metricParams->engagementDirWeight = 0.5;
           }
         }
         else {
-          param_1->engagementDirWeight = 1.0;
+          metricParams->engagementDirWeight = 1.0;
         }
       }
       else {
-        param_1->engagementDirWeight = -0.5;
+        metricParams->engagementDirWeight = -0.5;
       }
     }
     else {
-      param_1->engagementDirWeight = -1.0;
+      metricParams->engagementDirWeight = -1.0;
     }
     Sentient_GetLastKnownEnemyPos
-              ((sentient_s *)this->m_pAI->_padding_,pgVar9,&param_1->lastKnownEnemyOrigin);
-    param_1->lastKnownValid = true;
+              ((sentient_s *)this->m_pAI->_padding_,pgVar9,&metricParams->lastKnownEnemyOrigin);
+    metricParams->lastKnownValid = true;
   }
   return;
 }
@@ -4487,8 +4502,9 @@ LAB_140c60f09:
 
 int __thiscall
 AIScriptedInterface::Cover_GetValidNodeMetrics
-          (AIScriptedInterface *this,pathsort_s *param_1,int param_2,gentity_s *param_3,
-          PathBlockPlanes *param_4,CoverSelector *param_5,CoverNodeMetricParams *param_6)
+          (AIScriptedInterface *this,pathsort_s *nodes,int iNodeCount,gentity_s *volume,
+          PathBlockPlanes *blockPlanes,CoverSelector *pCoverSelector,
+          CoverNodeMetricParams *pMetricParams)
 
 {
   pathsort_s *ppVar1;
@@ -4499,26 +4515,26 @@ AIScriptedInterface::Cover_GetValidNodeMetrics
   undefined4 uVar5;
   bool bVar6;
   char cVar7;
-  ushort uVar8;
-  int iVar9;
-  ulonglong uVar10;
-  char *pcVar11;
-  float *pfVar12;
-  uint uVar13;
-  ai_scripted_t *paVar14;
-  pathsort_s *ppVar16;
+  ushort nodeIndex;
+  int iVar8;
+  ulonglong uVar9;
+  char *pcVar10;
+  float *pfVar11;
+  uint uVar12;
+  ai_scripted_t *paVar13;
+  pathsort_s *ppVar15;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  float fVar19;
+  float fVar18;
   undefined1 auStackY_a8 [32];
   ushort local_78;
   vec3_t local_58;
   ulonglong local_48;
-  ulonglong uVar15;
+  ulonglong uVar14;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar18 = (ulonglong)param_2;
-  if (param_4 == (PathBlockPlanes *)0x0) {
+  uVar17 = (ulonglong)iNodeCount;
+  if (blockPlanes == (PathBlockPlanes *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x73b,
                        ASSERT_TYPE_ASSERT,"(blockPlanes)","%s");
@@ -4530,14 +4546,14 @@ AIScriptedInterface::Cover_GetValidNodeMetrics
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"GetValidNodeMetrics");
   local_78 = 0;
-  if (0 < param_2) {
-    ppVar16 = param_1 + uVar18;
+  if (0 < iNodeCount) {
+    ppVar15 = nodes + uVar17;
     do {
-      uVar17 = (ulonglong)local_78;
+      uVar16 = (ulonglong)local_78;
       bVar4 = true;
-      this_00 = param_1[uVar17].node;
+      this_00 = nodes[uVar16].node;
       pathnode_t::GetPos(this_00,&local_58);
-      if ((param_6->enemy == (sentient_s *)0x0) && (param_6->lastKnownValid != false)) {
+      if ((pMetricParams->enemy == (sentient_s *)0x0) && (pMetricParams->lastKnownValid != false)) {
         if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x543,
@@ -4554,30 +4570,30 @@ AIScriptedInterface::Cover_GetValidNodeMetrics
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
         bVar6 = Path_CanClaimNode(this_00,(sentient_s *)this->m_pAI->_padding_);
-        paVar14 = this->m_pAI;
+        paVar13 = this->m_pAI;
         if (bVar6) {
-          lVar3 = *(longlong *)(paVar14->_padding_ + 0x88);
-          if (((lVar3 == 0) || (*(char *)(paVar14->_padding_ + 0x90) == '\0')) ||
+          lVar3 = *(longlong *)(paVar13->_padding_ + 0x88);
+          if (((lVar3 == 0) || (*(char *)(paVar13->_padding_ + 0x90) == '\0')) ||
              (*(ushort *)(lVar3 + 0x38) == (this_00->constant).parent.index)) {
-            iVar9 = Path_NodeIgnoresAngles(this_00);
-            if ((iVar9 != 0) ||
-               (bVar6 = Path_IsNodeFacingToward(this_00,&param_6->lastKnownEnemyOrigin,0.0), bVar6))
-            {
-              uVar8 = Path_ConvertNodeToIndex(this_00);
-              bVar6 = Path_IsNodeDisconnected(uVar8);
+            iVar8 = Path_NodeIgnoresAngles(this_00);
+            if ((iVar8 != 0) ||
+               (bVar6 = Path_IsNodeFacingToward(this_00,&pMetricParams->lastKnownEnemyOrigin,0.0),
+               bVar6)) {
+              nodeIndex = Path_ConvertNodeToIndex(this_00);
+              bVar6 = Path_IsNodeDisconnected(nodeIndex);
               if (!bVar6) goto LAB_140c5ba7a;
-              pcVar11 = "dis";
+              pcVar10 = "dis";
             }
             else {
-              pcVar11 = "dir";
+              pcVar10 = "dir";
             }
             goto LAB_140c5ba9a;
           }
         }
         else {
-          pcVar11 = "clm";
+          pcVar10 = "clm";
 LAB_140c5ba9e:
-          DebugDrawNodePicking(pcVar11,paVar14,this_00,&colorRed);
+          DebugDrawNodePicking(pcVar10,paVar13,this_00,&colorRed);
         }
 LAB_140c5baad:
         bVar4 = false;
@@ -4586,61 +4602,60 @@ LAB_140c5baad:
         cVar7 = (**(code **)(this->_padding_ + 0xb8))(this,this_00);
         if (cVar7 == '\0') goto LAB_140c5baad;
 LAB_140c5ba7a:
-        if ((param_3 != (gentity_s *)0x0) && (iVar9 = isNodeInRegion(this_00,param_3), iVar9 == 0))
-        {
-          pcVar11 = "vol";
+        if ((volume != (gentity_s *)0x0) && (iVar8 = isNodeInRegion(this_00,volume), iVar8 == 0)) {
+          pcVar10 = "vol";
 LAB_140c5ba9a:
-          paVar14 = this->m_pAI;
+          paVar13 = this->m_pAI;
           goto LAB_140c5ba9e;
         }
       }
-      if ((param_4->iPlaneCount == 0) ||
+      if ((blockPlanes->iPlaneCount == 0) ||
          (cVar7 = (**(code **)(this->_padding_ + 0x18))(this), cVar7 != '\0')) {
 LAB_140c5bb8a:
         if (!bVar4) goto LAB_140c5bb2a;
-        fVar19 = Cover_GetNodeMetric(this,this_00,param_6,param_5);
-        param_1[uVar17].metric = fVar19;
-        paVar14 = this->m_pAI;
-        pcVar11 = va("%3.1f");
-        DebugDrawNodePicking(pcVar11,paVar14,this_00,&colorWhite);
+        fVar18 = Cover_GetNodeMetric(this,this_00,pMetricParams,pCoverSelector);
+        nodes[uVar16].metric = fVar18;
+        paVar13 = this->m_pAI;
+        pcVar10 = ::va("%3.1f");
+        DebugDrawNodePicking(pcVar10,paVar13,this_00,&colorWhite);
         local_78 = local_78 + 1;
       }
       else {
-        iVar9 = param_4->iPlaneCount;
-        uVar10 = 0;
-        uVar13 = 0;
-        if (0 < iVar9) {
-          pfVar12 = param_4->fDist;
-          uVar15 = uVar10;
+        iVar8 = blockPlanes->iPlaneCount;
+        uVar9 = 0;
+        uVar12 = 0;
+        if (0 < iVar8) {
+          pfVar11 = blockPlanes->fDist;
+          uVar14 = uVar9;
           do {
-            uVar13 = (uint)uVar15;
-            if (*pfVar12 <
-                local_58.v[0] * param_4->vNormal[uVar10].v[0] +
-                local_58.v[1] * *(float *)((longlong)param_4->vNormal + uVar10 * 8 + 4)) break;
-            uVar13 = uVar13 + 1;
-            uVar15 = (ulonglong)uVar13;
-            uVar10 = uVar10 + 1;
-            pfVar12 = pfVar12 + 1;
-          } while ((longlong)uVar10 < (longlong)iVar9);
+            uVar12 = (uint)uVar14;
+            if (*pfVar11 <
+                local_58.v[0] * blockPlanes->vNormal[uVar9].v[0] +
+                local_58.v[1] * *(float *)((longlong)blockPlanes->vNormal + uVar9 * 8 + 4)) break;
+            uVar12 = uVar12 + 1;
+            uVar14 = (ulonglong)uVar12;
+            uVar9 = uVar9 + 1;
+            pfVar11 = pfVar11 + 1;
+          } while ((longlong)uVar9 < (longlong)iVar8);
         }
-        if (iVar9 <= (int)uVar13) goto LAB_140c5bb8a;
+        if (iVar8 <= (int)uVar12) goto LAB_140c5bb8a;
         DebugDrawNodePicking("sup",this->m_pAI,this_00,&colorRed);
 LAB_140c5bb2a:
-        uVar18 = (ulonglong)((int)uVar18 - 1);
-        ppVar2 = ppVar16 + -1;
-        fVar19 = ppVar16[-1].metric;
-        uVar5 = *(undefined4 *)&ppVar16[-1].field_0xc;
-        ppVar16 = ppVar16 + -1;
-        ppVar1 = param_1 + uVar17;
+        uVar17 = (ulonglong)((int)uVar17 - 1);
+        ppVar2 = ppVar15 + -1;
+        fVar18 = ppVar15[-1].metric;
+        uVar5 = *(undefined4 *)&ppVar15[-1].field_0xc;
+        ppVar15 = ppVar15 + -1;
+        ppVar1 = nodes + uVar16;
         ppVar1->node = ppVar2->node;
-        ppVar1->metric = fVar19;
+        ppVar1->metric = fVar18;
         *(undefined4 *)&ppVar1->field_0xc = uVar5;
       }
-      param_2 = (int)uVar18;
-    } while ((int)(uint)local_78 < param_2);
+      iNodeCount = (int)uVar17;
+    } while ((int)(uint)local_78 < iNodeCount);
   }
   Sys_ProfEndNamedEvent();
-  return param_2;
+  return iNodeCount;
 }
 
 
@@ -4670,13 +4685,13 @@ LAB_140c5bb2a:
 
 pathnode_t * __thiscall
 AIScriptedInterface::Cover_FindBestCover
-          (AIScriptedInterface *this,scr_string_t param_1,bool param_2,bool param_3,
-          CoverNodeMetricParams *param_4,float *param_5)
+          (AIScriptedInterface *this,scr_string_t coverSelector,bool bRequestDifferentCover,
+          bool searchCenteredOnAI,CoverNodeMetricParams *pMetricParams,float *outBestScore)
 
 {
-  CombatMode CVar1;
-  int iVar2;
-  pathnode_t *ppVar3;
+  CombatMode combatMode;
+  int iVar1;
+  pathnode_t *ppVar2;
   undefined1 auStackY_878 [32];
   pathnode_t *local_838;
   pathnode_t *local_830;
@@ -4684,35 +4699,36 @@ AIScriptedInterface::Cover_FindBestCover
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_878;
-  if (param_2) {
-    ppVar3 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70);
+  if (bRequestDifferentCover) {
+    ppVar2 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70);
   }
   else {
-    ppVar3 = (pathnode_t *)0x0;
+    ppVar2 = (pathnode_t *)0x0;
   }
-  CVar1 = (this->m_pAI->combat).combatMode;
-  if (CVar1 == AI_COMBAT_COVER_3D) {
-    iVar2 = Cover_FindBestCoverList
-                      (this,local_828,5,AI_COMBAT_COVER_3D,param_3,param_1,param_4,param_5);
-    if (0 < iVar2) {
-      iVar2 = G_irand(0,iVar2);
-      return local_828[iVar2];
+  combatMode = (this->m_pAI->combat).combatMode;
+  if (combatMode == AI_COMBAT_COVER_3D) {
+    iVar1 = Cover_FindBestCoverList
+                      (this,local_828,5,AI_COMBAT_COVER_3D,searchCenteredOnAI,coverSelector,
+                       pMetricParams,outBestScore);
+    if (0 < iVar1) {
+      iVar1 = G_irand(0,iVar1);
+      return local_828[iVar1];
     }
   }
   else {
-    iVar2 = Cover_FindBestCoverList
-                      (this,&local_838,(ppVar3 != (pathnode_t *)0x0) + 1,CVar1,param_3,param_1,
-                       param_4,param_5);
-    if (1 < iVar2) {
-      if (ppVar3 == (pathnode_t *)0x0) {
+    iVar1 = Cover_FindBestCoverList
+                      (this,&local_838,(ppVar2 != (pathnode_t *)0x0) + 1,combatMode,
+                       searchCenteredOnAI,coverSelector,pMetricParams,outBestScore);
+    if (1 < iVar1) {
+      if (ppVar2 == (pathnode_t *)0x0) {
         return local_838;
       }
-      if (local_838 != ppVar3) {
+      if (local_838 != ppVar2) {
         return local_838;
       }
       return local_830;
     }
-    if (0 < iVar2) {
+    if (0 < iVar1) {
       return local_838;
     }
   }
@@ -4746,12 +4762,12 @@ AIScriptedInterface::Cover_FindBestCover
 
 pathnode_t * __thiscall
 AIScriptedInterface::Cover_FindBestCover
-          (AIScriptedInterface *this,scr_string_t param_1,pathnode_t *param_2,bool param_3,
-          CoverNodeMetricParams *param_4,float *param_5)
+          (AIScriptedInterface *this,scr_string_t coverSelector,pathnode_t *pNodeToAvoid,
+          bool searchCenteredOnAI,CoverNodeMetricParams *pMetricParams,float *outBestScore)
 
 {
-  CombatMode CVar1;
-  int iVar2;
+  CombatMode combatMode;
+  int iVar1;
   undefined1 auStackY_868 [32];
   pathnode_t *local_828;
   pathnode_t *local_820;
@@ -4759,29 +4775,30 @@ AIScriptedInterface::Cover_FindBestCover
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_868;
-  CVar1 = (this->m_pAI->combat).combatMode;
-  if (CVar1 == AI_COMBAT_COVER_3D) {
-    iVar2 = Cover_FindBestCoverList
-                      (this,local_818,5,AI_COMBAT_COVER_3D,param_3,param_1,param_4,param_5);
-    if (0 < iVar2) {
-      iVar2 = G_irand(0,iVar2);
-      return local_818[iVar2];
+  combatMode = (this->m_pAI->combat).combatMode;
+  if (combatMode == AI_COMBAT_COVER_3D) {
+    iVar1 = Cover_FindBestCoverList
+                      (this,local_818,5,AI_COMBAT_COVER_3D,searchCenteredOnAI,coverSelector,
+                       pMetricParams,outBestScore);
+    if (0 < iVar1) {
+      iVar1 = G_irand(0,iVar1);
+      return local_818[iVar1];
     }
   }
   else {
-    iVar2 = Cover_FindBestCoverList
-                      (this,&local_828,(param_2 != (pathnode_t *)0x0) + 1,CVar1,param_3,param_1,
-                       param_4,param_5);
-    if (1 < iVar2) {
-      if (param_2 == (pathnode_t *)0x0) {
+    iVar1 = Cover_FindBestCoverList
+                      (this,&local_828,(pNodeToAvoid != (pathnode_t *)0x0) + 1,combatMode,
+                       searchCenteredOnAI,coverSelector,pMetricParams,outBestScore);
+    if (1 < iVar1) {
+      if (pNodeToAvoid == (pathnode_t *)0x0) {
         return local_828;
       }
-      if (local_828 != param_2) {
+      if (local_828 != pNodeToAvoid) {
         return local_828;
       }
       return local_820;
     }
-    if (0 < iVar2) {
+    if (0 < iVar1) {
       return local_828;
     }
   }
@@ -4815,8 +4832,9 @@ AIScriptedInterface::Cover_FindBestCover
 
 pathnode_t * __thiscall
 AIScriptedInterface::Cover_FindBestCoverAwayFrom
-          (AIScriptedInterface *this,gentity_s *param_1,scr_string_t param_2,bool param_3,
-          bool param_4,CoverNodeMetricParams *param_5)
+          (AIScriptedInterface *this,gentity_s *avoidEnt,scr_string_t coverSelector,
+          bool bRequestDifferentCover,bool searchCenteredAroundAI,
+          CoverNodeMetricParams *pMetricParams)
 
 {
   int iVar1;
@@ -4838,14 +4856,14 @@ AIScriptedInterface::Cover_FindBestCoverAwayFrom
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_8e8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (avoidEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x7d2,
                        ASSERT_TYPE_ASSERT,"(avoidEnt)","%s");
   }
   iVar3 = Cover_FindBestCoverList
-                    (this,local_888,0x100,(this->m_pAI->combat).combatMode,param_4,param_2,param_5,
-                     local_8a8);
+                    (this,local_888,0x100,(this->m_pAI->combat).combatMode,searchCenteredAroundAI,
+                     coverSelector,pMetricParams,local_8a8);
   if (iVar3 == 0) {
     ppVar4 = (pathnode_t *)0x0;
   }
@@ -4861,14 +4879,15 @@ AIScriptedInterface::Cover_FindBestCoverAwayFrom
     uVar6 = (ulonglong)iVar3;
     fVar9 = *(float *)(lVar5 + 0x130);
     fVar10 = *(float *)(lVar5 + 0x134);
-    fVar11 = (param_1->r).currentOrigin.v[0] - fVar9;
-    fVar12 = (param_1->r).currentOrigin.v[1] - fVar10;
+    fVar11 = (avoidEnt->r).currentOrigin.v[0] - fVar9;
+    fVar12 = (avoidEnt->r).currentOrigin.v[1] - fVar10;
     iVar1 = iVar3;
     if (-1 < iVar3) {
       fVar8 = 0.0;
       uVar7 = uVar6;
       do {
-        if (((!param_3) || (local_888[uVar6] != *(pathnode_t **)(this->m_pAI->_padding_ + 0x70))) &&
+        if (((!bRequestDifferentCover) ||
+            (local_888[uVar6] != *(pathnode_t **)(this->m_pAI->_padding_ + 0x70))) &&
            (pathnode_t::GetPos(local_888[uVar6],local_8a0), iVar1 = (int)uVar7,
            ((float)local_8a0[0]._0_4_ - fVar9) * fVar11 +
            ((float)local_8a0[0]._4_4_ - fVar10) * fVar12 < fVar8)) break;
@@ -4885,12 +4904,12 @@ AIScriptedInterface::Cover_FindBestCoverAwayFrom
 
 // 140C61AB0  compare_node_sort  (game/ai/ai_cover.cpp:2047)
 
-int __cdecl compare_node_sort(void *param_1,void *param_2)
+int __cdecl compare_node_sort(void *pe1,void *pe2)
 
 {
   float fVar1;
   
-  fVar1 = *(float *)((longlong)param_2 + 8) - *(float *)((longlong)param_1 + 8);
+  fVar1 = *(float *)((longlong)pe2 + 8) - *(float *)((longlong)pe1 + 8);
   if (fVar1 < 0.0) {
     return -1;
   }
@@ -4921,7 +4940,8 @@ int __cdecl compare_node_sort(void *param_1,void *param_2)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 float __thiscall
-AIScriptedInterface::Cover_GetSearchRadiusAndOrigin(AIScriptedInterface *this,vec3_t *param_1)
+AIScriptedInterface::Cover_GetSearchRadiusAndOrigin
+          (AIScriptedInterface *this,vec3_t *outSearchOrigin)
 
 {
   float fVar1;
@@ -4957,20 +4977,20 @@ AIScriptedInterface::Cover_GetSearchRadiusAndOrigin(AIScriptedInterface *this,ve
     fVar8 = 1.0 / auVar5._0_4_;
     if (fVar1 - fVar9 <= fVar10) {
       fVar9 = fVar9 - (fVar1 - fVar10);
-      param_1->v[0] = fVar7 * fVar8 * fVar9 + fVar2;
+      outSearchOrigin->v[0] = fVar7 * fVar8 * fVar9 + fVar2;
       fVar1 = fVar6 * fVar8 * fVar9 + *(float *)(lVar4 + 0x134);
     }
     else {
-      param_1->v[0] = fVar2;
+      outSearchOrigin->v[0] = fVar2;
       fVar1 = *(float *)(lVar4 + 0x134);
     }
-    param_1->v[1] = fVar1;
-    param_1->v[2] = (this->m_pAI->codeGoal).pos.v[2];
+    outSearchOrigin->v[1] = fVar1;
+    outSearchOrigin->v[2] = (this->m_pAI->codeGoal).pos.v[2];
   }
   else {
-    param_1->v[0] = (paVar3->codeGoal).pos.v[0];
-    param_1->v[1] = (paVar3->codeGoal).pos.v[1];
-    param_1->v[2] = (paVar3->codeGoal).pos.v[2];
+    outSearchOrigin->v[0] = (paVar3->codeGoal).pos.v[0];
+    outSearchOrigin->v[1] = (paVar3->codeGoal).pos.v[1];
+    outSearchOrigin->v[2] = (paVar3->codeGoal).pos.v[2];
     paVar3 = this->m_pAI;
     if ((paVar3->codeGoalSrc == AI_GOAL_SRC_SCRIPT_ENTITY_GOAL) ||
        (paVar3->codeGoalSrc == AI_GOAL_SRC_BT_ENTITY_GOAL)) {
@@ -5009,7 +5029,8 @@ AIScriptedInterface::Cover_GetSearchRadiusAndOrigin(AIScriptedInterface *this,ve
 
 pathnode_t * __thiscall
 AIScriptedInterface::Cover_FindBestCoverInList
-          (AIScriptedInterface *this,pathsort_s *param_1,int param_2,bool param_3,float *param_4)
+          (AIScriptedInterface *this,pathsort_s *nodes,int nodeCount,bool bCheckReachability,
+          float *outBestScore)
 
 {
   longlong *plVar1;
@@ -5021,13 +5042,13 @@ AIScriptedInterface::Cover_FindBestCoverInList
   
   iVar5 = 0;
   iVar4 = -1;
-  *param_4 = 0.0;
+  *outBestScore = 0.0;
   fVar6 = -3.4028235e+38;
-  if (0 < param_2) {
-    pfVar3 = &param_1->metric;
+  if (0 < nodeCount) {
+    pfVar3 = &nodes->metric;
     do {
       if ((fVar6 < *pfVar3) &&
-         ((!param_3 ||
+         ((!bCheckReachability ||
           (plVar1 = (longlong *)this->m_pAI->_padding_,
           cVar2 = (**(code **)(*plVar1 + 0x138))(plVar1,((pathsort_s *)(pfVar3 + -2))->node),
           cVar2 != '\0')))) {
@@ -5036,10 +5057,10 @@ AIScriptedInterface::Cover_FindBestCoverInList
       }
       iVar5 = iVar5 + 1;
       pfVar3 = pfVar3 + 4;
-    } while (iVar5 < param_2);
+    } while (iVar5 < nodeCount);
     if (-1 < iVar4) {
-      *param_4 = fVar6;
-      return param_1[iVar4].node;
+      *outBestScore = fVar6;
+      return nodes[iVar4].node;
     }
   }
   return (pathnode_t *)0x0;
@@ -5070,67 +5091,67 @@ AIScriptedInterface::Cover_FindBestCoverInList
 
 int __thiscall
 AIScriptedInterface::Cover_GetBestNodesFromList
-          (AIScriptedInterface *this,pathsort_s *param_1,int param_2,pathnode_t **param_3,
-          int param_4,bool param_5,float *param_6)
+          (AIScriptedInterface *this,pathsort_s *nodes,int nodeCount,pathnode_t **bestNodes,
+          int bestNodesInList,bool bCheckReachability,float *outBestScore)
 
 {
   longlong *plVar1;
-  pathnode_t *ppVar2;
-  ai_scripted_t *paVar3;
-  char cVar4;
-  char *pcVar5;
-  pathsort_s *ppVar6;
-  int iVar7;
-  longlong lVar8;
-  longlong lVar9;
-  longlong lVar10;
+  pathnode_t *node;
+  ai_scripted_t *self;
+  char cVar2;
+  char *msg;
+  pathsort_s *ppVar3;
+  int iVar4;
+  longlong lVar5;
+  longlong lVar6;
+  longlong lVar7;
   
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x86a,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (pathsort_s *)0x0) {
+  if (nodes == (pathsort_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x86b,
                        ASSERT_TYPE_ASSERT,"(nodes)","%s");
   }
-  if (param_3 == (pathnode_t **)0x0) {
+  if (bestNodes == (pathnode_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x86c,
                        ASSERT_TYPE_ASSERT,"(bestNodes)","%s");
   }
-  if (0 < param_4) {
-    iVar7 = 0;
-    *param_6 = 0.0;
-    qsort(param_1,(longlong)param_2,0x10,compare_node_sort);
-    lVar8 = (longlong)param_4 + -1;
-    if (-1 < lVar8) {
-      lVar10 = 0;
-      ppVar6 = param_1 + lVar8;
-      lVar9 = lVar8;
+  if (0 < bestNodesInList) {
+    iVar4 = 0;
+    *outBestScore = 0.0;
+    qsort(nodes,(longlong)nodeCount,0x10,compare_node_sort);
+    lVar5 = (longlong)bestNodesInList + -1;
+    if (-1 < lVar5) {
+      lVar7 = 0;
+      ppVar3 = nodes + lVar5;
+      lVar6 = lVar5;
       do {
-        if ((!param_5) ||
+        if ((!bCheckReachability) ||
            (plVar1 = (longlong *)this->m_pAI->_padding_,
-           cVar4 = (**(code **)(*plVar1 + 0x138))(plVar1,ppVar6->node), cVar4 != '\0')) {
-          if (lVar10 == 0) {
-            *param_6 = ppVar6->metric;
+           cVar2 = (**(code **)(*plVar1 + 0x138))(plVar1,ppVar3->node), cVar2 != '\0')) {
+          if (lVar7 == 0) {
+            *outBestScore = ppVar3->metric;
           }
-          iVar7 = iVar7 + 1;
-          param_3[lVar10] = ppVar6->node;
-          lVar10 = lVar10 + 1;
+          iVar4 = iVar4 + 1;
+          bestNodes[lVar7] = ppVar3->node;
+          lVar7 = lVar7 + 1;
         }
-        ppVar6 = ppVar6 + -1;
-        lVar9 = lVar9 + -1;
-      } while (-1 < lVar9);
+        ppVar3 = ppVar3 + -1;
+        lVar6 = lVar6 + -1;
+      } while (-1 < lVar6);
     }
-    if (0 < param_4) {
-      ppVar2 = param_3[lVar8];
-      paVar3 = this->m_pAI;
-      pcVar5 = va("best%d");
-      DebugDrawNodePicking(pcVar5,paVar3,ppVar2,&colorGreen);
+    if (0 < bestNodesInList) {
+      node = bestNodes[lVar5];
+      self = this->m_pAI;
+      msg = ::va("best%d");
+      DebugDrawNodePicking(msg,self,node,&colorGreen);
     }
-    return iVar7;
+    return iVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x86d,
@@ -5185,29 +5206,30 @@ AIScriptedInterface::Cover_GetBestNodesFromList
 
 int __thiscall
 AIScriptedInterface::Cover_FindBestCoverList
-          (AIScriptedInterface *this,pathnode_t **param_1,int param_2,CombatMode param_3,
-          bool param_4,scr_string_t param_5,CoverNodeMetricParams *param_6,float *param_7)
+          (AIScriptedInterface *this,pathnode_t **bestNodes,int bestNodesInList,
+          CombatMode combatMode,bool searchCenteredOnAI,scr_string_t coverSelectorName,
+          CoverNodeMetricParams *pMetricParams,float *outBestScore)
 
 {
   ushort uVar1;
-  CoverSelector *pCVar2;
-  ai_scripted_t *paVar3;
-  longlong *plVar4;
+  CoverSelector *pCoverSelector;
+  ai_scripted_t *paVar2;
+  longlong *plVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  char cVar8;
+  bool bVar6;
+  char cVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  longlong lVar11;
-  gentity_s *pgVar12;
-  vec3_t *pvVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
-  float *pfVar16;
-  vec3_t *pvVar17;
-  longlong lVar18;
-  float fVar19;
+  longlong lVar10;
+  gentity_s *pgVar11;
+  vec3_t *pvVar12;
+  longlong lVar13;
+  vec3_t *pvVar14;
+  float *pfVar15;
+  vec3_t *pvVar16;
+  longlong lVar17;
+  float fVar18;
   undefined1 auStackY_1108 [32];
   vec3_t local_10b0;
   PathBlockPlanes local_10a0;
@@ -5215,45 +5237,46 @@ AIScriptedInterface::Cover_FindBestCoverList
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1108;
-  pvVar15 = (vec3_t *)0x0;
-  *param_7 = 0.0;
-  if (param_5 == 0) {
-    lVar14 = 0x14a50bbc0;
-    param_5 = (this->m_pAI->nodeSelect).defaultcoverselector;
-    lVar18 = g_coverSelectorMap._3088_8_;
+  pvVar14 = (vec3_t *)0x0;
+  *outBestScore = 0.0;
+  if (coverSelectorName == 0) {
+    lVar13 = 0x14a50bbc0;
+    coverSelectorName = (this->m_pAI->nodeSelect).defaultcoverselector;
+    lVar17 = g_coverSelectorMap._3088_8_;
     if (g_coverSelectorMap._3088_8_ == 0) {
       return 0;
     }
     do {
-      if (*(int *)(lVar18 + 0x20) < (int)param_5) {
-        lVar11 = *(longlong *)(lVar18 + 0x18);
+      if (*(int *)(lVar17 + 0x20) < (int)coverSelectorName) {
+        lVar10 = *(longlong *)(lVar17 + 0x18);
       }
       else {
-        lVar11 = *(longlong *)(lVar18 + 0x10);
-        lVar14 = lVar18;
+        lVar10 = *(longlong *)(lVar17 + 0x10);
+        lVar13 = lVar17;
       }
-      lVar18 = lVar11;
-    } while (lVar11 != 0);
+      lVar17 = lVar10;
+    } while (lVar10 != 0);
   }
   else {
-    lVar14 = 0x14a50bbc0;
-    lVar18 = g_coverSelectorMap._3088_8_;
+    lVar13 = 0x14a50bbc0;
+    lVar17 = g_coverSelectorMap._3088_8_;
     if (g_coverSelectorMap._3088_8_ == 0) {
       return 0;
     }
     do {
-      if (*(int *)(lVar18 + 0x20) < (int)param_5) {
-        lVar11 = *(longlong *)(lVar18 + 0x18);
+      if (*(int *)(lVar17 + 0x20) < (int)coverSelectorName) {
+        lVar10 = *(longlong *)(lVar17 + 0x18);
       }
       else {
-        lVar11 = *(longlong *)(lVar18 + 0x10);
-        lVar14 = lVar18;
+        lVar10 = *(longlong *)(lVar17 + 0x10);
+        lVar13 = lVar17;
       }
-      lVar18 = lVar11;
-    } while (lVar11 != 0);
+      lVar17 = lVar10;
+    } while (lVar10 != 0);
   }
-  if (((lVar14 == 0x14a50bbc0) || ((int)param_5 < *(int *)(lVar14 + 0x20))) ||
-     (pCVar2 = *(CoverSelector **)(lVar14 + 0x28), pCVar2 == (CoverSelector *)0x0)) {
+  if (((lVar13 == 0x14a50bbc0) || ((int)coverSelectorName < *(int *)(lVar13 + 0x20))) ||
+     (pCoverSelector = *(CoverSelector **)(lVar13 + 0x28), pCoverSelector == (CoverSelector *)0x0))
+  {
     return 0;
   }
   Profile_Begin(0x1e5);
@@ -5267,12 +5290,12 @@ AIScriptedInterface::Cover_FindBestCoverList
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x8a8,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_6 == (CoverNodeMetricParams *)0x0) {
+  if (pMetricParams == (CoverNodeMetricParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x8a9,
                        ASSERT_TYPE_ASSERT,"(pMetricParams)","%s");
   }
-  if (0xff < param_2 - 1U) {
+  if (0xff < bestNodesInList - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x8aa,
                        ASSERT_TYPE_ASSERT,
@@ -5280,117 +5303,117 @@ AIScriptedInterface::Cover_FindBestCoverList
                        "bestNodesInList not in [1, AI_GOAL_NODES_SIZE]\n\t%i not in [%i, %i]");
   }
   (this->m_pAI->nodeSelect).requestDifferentCover = false;
-  iVar9 = EntHandle::isDefined(&this->m_pAI->coverSelectionFocusEnt);
-  if (iVar9 == 0) {
-    if (param_4) {
-      fVar19 = 1024.0;
-      lVar18 = this->m_pAI->_padding_;
-      local_10b0.v[0] = *(float *)(lVar18 + 0x130);
-      local_10b0.v[1] = *(float *)(lVar18 + 0x134);
-      local_10b0.v[2] = *(float *)(lVar18 + 0x138);
+  iVar8 = EntHandle::isDefined(&this->m_pAI->coverSelectionFocusEnt);
+  if (iVar8 == 0) {
+    if (searchCenteredOnAI) {
+      fVar18 = 1024.0;
+      lVar17 = this->m_pAI->_padding_;
+      local_10b0.v[0] = *(float *)(lVar17 + 0x130);
+      local_10b0.v[1] = *(float *)(lVar17 + 0x134);
+      local_10b0.v[2] = *(float *)(lVar17 + 0x138);
     }
     else {
-      fVar19 = Cover_GetSearchRadiusAndOrigin(this,&local_10b0);
+      fVar18 = Cover_GetSearchRadiusAndOrigin(this,&local_10b0);
     }
   }
   else {
-    fVar19 = 1024.0;
-    pgVar12 = EntHandle::ent(&this->m_pAI->coverSelectionFocusEnt);
-    local_10b0.v[0] = (pgVar12->r).currentOrigin.v[0];
-    local_10b0.v[1] = (pgVar12->r).currentOrigin.v[1];
-    local_10b0.v[2] = (pgVar12->r).currentOrigin.v[2];
+    fVar18 = 1024.0;
+    pgVar11 = EntHandle::ent(&this->m_pAI->coverSelectionFocusEnt);
+    local_10b0.v[0] = (pgVar11->r).currentOrigin.v[0];
+    local_10b0.v[1] = (pgVar11->r).currentOrigin.v[1];
+    local_10b0.v[2] = (pgVar11->r).currentOrigin.v[2];
   }
-  pdVar5 = DVARINT_ai_debugCoverSelection;
-  paVar3 = this->m_pAI;
+  pdVar4 = DVARINT_ai_debugCoverSelection;
+  paVar2 = this->m_pAI;
   if (DVARINT_ai_debugCoverSelection == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_debugCoverSelection);
-  pdVar6 = DVARINT_ai_debugEntIndex;
-  if ((pdVar5->current).integer == 1) {
+  pdVar5 = DVARINT_ai_debugEntIndex;
+  if ((pdVar4->current).integer == 1) {
     if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    if ((pdVar6->current).integer == (int)*(short *)paVar3->_padding_) {
-      G_DebugCircle(&local_10b0,fVar19,&colorYellow,0,1,0xfa);
+    if ((pdVar5->current).integer == (int)*(short *)paVar2->_padding_) {
+      G_DebugCircle(&local_10b0,fVar18,&colorYellow,0,1,0xfa);
     }
   }
-  pvVar13 = &param_6->lastKnownEnemyOrigin;
-  if (param_6->lastKnownValid == false) {
-    pvVar13 = pvVar15;
+  pvVar12 = &pMetricParams->lastKnownEnemyOrigin;
+  if (pMetricParams->lastKnownValid == false) {
+    pvVar12 = pvVar14;
   }
-  iVar9 = Path_NodesInCylinder
-                    (&local_10b0,pvVar13,fVar19,(this->m_pAI->codeGoal).height,local_1068,0x100,
-                     nodeTypeFlags[(int)param_3]);
-  if (iVar9 == 0x100) {
+  iVar8 = Path_NodesInCylinder
+                    (&local_10b0,pvVar12,fVar18,(this->m_pAI->codeGoal).height,local_1068,0x100,
+                     nodeTypeFlags[(int)combatMode]);
+  if (iVar8 == 0x100) {
     Com_PrintError(0x12,"AI %d not considering all nodes in radius %0.f\n");
   }
-  pdVar5 = DVARINT_ai_debugCoverSelection;
+  pdVar4 = DVARINT_ai_debugCoverSelection;
   if (DVARINT_ai_debugCoverSelection != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugCoverSelection);
-    if ((pdVar5->current).integer == 1) {
+    if ((pdVar4->current).integer == 1) {
       Com_DPrintf(0x12,"AI %d FindBestCoverList on %d nodes at time %d\n");
     }
-    bVar7 = IsDoingAmbush(this);
-    if (bVar7) {
+    bVar6 = IsDoingAmbush(this);
+    if (bVar6) {
       local_10a0.iPlaneCount = 0;
     }
     else {
       GetSuppressionPlanes(this,&local_10a0);
     }
-    iVar10 = EntHandle::isDefined(&(this->m_pAI->codeGoal).hVolume);
-    pvVar13 = pvVar15;
-    if (iVar10 != 0) {
-      pvVar13 = (vec3_t *)EntHandle::ent(&(this->m_pAI->codeGoal).hVolume);
-    }
-    iVar9 = Cover_GetValidNodeMetrics
-                      (this,local_1068,iVar9,(gentity_s *)&pvVar13->_s_1,&local_10a0,pCVar2,param_6)
-    ;
-    lVar18 = (longlong)iVar9;
-    (this->m_pAI->nodeSelect).numCoverNodesInGoal = iVar9;
+    iVar9 = EntHandle::isDefined(&(this->m_pAI->codeGoal).hVolume);
+    pvVar12 = pvVar14;
     if (iVar9 != 0) {
-      if (param_2 != 1) {
-        iVar10 = iVar9;
-        if (param_2 < iVar9) {
-          iVar10 = param_2;
-        }
-        iVar9 = Cover_GetBestNodesFromList(this,local_1068,iVar9,param_1,iVar10,true,param_7);
-        Profile_EndInternal((double *)0x0);
-        return iVar9;
-      }
-      *param_7 = 0.0;
-      pvVar13 = (vec3_t *)0xffffffff;
-      fVar19 = -3.4028235e+38;
-      if (0 < iVar9) {
-        pfVar16 = &local_1068[0].metric;
-        pvVar17 = pvVar15;
-        do {
-          if ((fVar19 < *pfVar16) &&
-             (plVar4 = (longlong *)this->m_pAI->_padding_,
-             cVar8 = (**(code **)(*plVar4 + 0x138))(plVar4,((pathsort_s *)(pfVar16 + -2))->node),
-             cVar8 != '\0')) {
-            fVar19 = *pfVar16;
-            pvVar13 = pvVar17;
-          }
-          pvVar17 = (vec3_t *)(ulonglong)((int)pvVar17 + 1);
-          pfVar16 = pfVar16 + 4;
-          lVar18 = lVar18 + -1;
-        } while (lVar18 != 0);
-        if (-1 < (int)pvVar13) {
-          *param_7 = fVar19;
-          pvVar15 = (vec3_t *)local_1068[(int)pvVar13].node;
-        }
-      }
-      *param_1 = (pathnode_t *)pvVar15;
-      Profile_EndInternal((double *)0x0);
-      return (uint)(*param_1 != (pathnode_t *)0x0);
+      pvVar12 = (vec3_t *)EntHandle::ent(&(this->m_pAI->codeGoal).hVolume);
     }
-    if (iVar10 != 0) {
+    iVar8 = Cover_GetValidNodeMetrics
+                      (this,local_1068,iVar8,(gentity_s *)&pvVar12->_s_1,&local_10a0,pCoverSelector,
+                       pMetricParams);
+    lVar17 = (longlong)iVar8;
+    (this->m_pAI->nodeSelect).numCoverNodesInGoal = iVar8;
+    if (iVar8 != 0) {
+      if (bestNodesInList != 1) {
+        iVar9 = iVar8;
+        if (bestNodesInList < iVar8) {
+          iVar9 = bestNodesInList;
+        }
+        iVar8 = Cover_GetBestNodesFromList(this,local_1068,iVar8,bestNodes,iVar9,true,outBestScore);
+        Profile_EndInternal((double *)0x0);
+        return iVar8;
+      }
+      *outBestScore = 0.0;
+      pvVar12 = (vec3_t *)0xffffffff;
+      fVar18 = -3.4028235e+38;
+      if (0 < iVar8) {
+        pfVar15 = &local_1068[0].metric;
+        pvVar16 = pvVar14;
+        do {
+          if ((fVar18 < *pfVar15) &&
+             (plVar3 = (longlong *)this->m_pAI->_padding_,
+             cVar7 = (**(code **)(*plVar3 + 0x138))(plVar3,((pathsort_s *)(pfVar15 + -2))->node),
+             cVar7 != '\0')) {
+            fVar18 = *pfVar15;
+            pvVar12 = pvVar16;
+          }
+          pvVar16 = (vec3_t *)(ulonglong)((int)pvVar16 + 1);
+          pfVar15 = pfVar15 + 4;
+          lVar17 = lVar17 + -1;
+        } while (lVar17 != 0);
+        if (-1 < (int)pvVar12) {
+          *outBestScore = fVar18;
+          pvVar14 = (vec3_t *)local_1068[(int)pvVar12].node;
+        }
+      }
+      *bestNodes = (pathnode_t *)pvVar14;
+      Profile_EndInternal((double *)0x0);
+      return (uint)(*bestNodes != (pathnode_t *)0x0);
+    }
+    if (iVar9 != 0) {
       if (0x7fe < (this->m_pAI->codeGoal).hVolume.number - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
@@ -5410,15 +5433,15 @@ AIScriptedInterface::Cover_FindBestCoverList
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar18 = (ulonglong)uVar1 - 1;
-      if (g_entities[lVar18].r.isInUse != g_entityIsInUse[lVar18]) {
+      lVar17 = (ulonglong)uVar1 - 1;
+      if (g_entities[lVar17].r.isInUse != g_entityIsInUse[lVar17]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar18] == '\0') {
+      if (g_entityIsInUse[lVar17] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
@@ -5468,35 +5491,36 @@ AIScriptedInterface::Cover_FindBestCoverList
 
 tacpoint_t * __thiscall
 AIScriptedInterface::Cover_FindBestTacPoint
-          (AIScriptedInterface *this,scr_string_t param_1,bool param_2,gentity_s *param_3,
-          bool param_4,CoverNodeMetricParams *param_5,float *param_6)
+          (AIScriptedInterface *this,scr_string_t coverSelectorOverride,bool bRequestDifferentCover,
+          gentity_s *volume,bool searchCenteredOnAI,CoverNodeMetricParams *pMetricParams,
+          float *outBestScore)
 
 {
   scr_string_t sVar1;
-  pathnode_t *ppVar2;
-  vec3_t *pvVar3;
+  pathnode_t *pNode;
+  vec3_t *pos;
+  undefined4 uVar2;
+  undefined4 uVar3;
   undefined4 uVar4;
   undefined4 uVar5;
   undefined4 uVar6;
-  undefined4 uVar7;
-  undefined4 uVar8;
-  undefined1 uVar9;
-  undefined3 uVar11;
-  bool bVar12;
-  int iVar13;
-  int iVar14;
-  longlong lVar15;
-  gentity_s *pgVar16;
+  undefined1 uVar7;
+  undefined3 uVar9;
+  bool bVar10;
+  int iVar11;
+  int iVar12;
+  longlong lVar13;
+  gentity_s *pgVar14;
   AINavigator2D *this_00;
-  AreaHandle *pAVar17;
+  AreaHandle *pAVar15;
+  longlong lVar16;
+  int iVar17;
   longlong lVar18;
-  int iVar19;
-  longlong lVar20;
-  vec3_t *pvVar21;
-  CoverSelector *pCVar22;
-  float fVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
+  vec3_t *pvVar19;
+  CoverSelector *pCoverSelector;
+  float fVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
   undefined1 auStackY_968 [32];
   vec3_t *local_928;
   uint local_918;
@@ -5509,62 +5533,63 @@ AIScriptedInterface::Cover_FindBestTacPoint
   undefined1 auStack_894 [44];
   tacpoint_t *local_868 [257];
   ulonglong local_60;
-  undefined4 uVar10;
+  undefined4 uVar8;
   
   local_8e0 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_968;
-  if (param_1 == 0) {
+  if (coverSelectorOverride == 0) {
     sVar1 = (this->m_pAI->nodeSelect).defaultcoverselector;
-    lVar20 = 0x14a50bbc0;
-    lVar18 = g_coverSelectorMap._3088_8_;
+    lVar18 = 0x14a50bbc0;
+    lVar16 = g_coverSelectorMap._3088_8_;
     if (g_coverSelectorMap._3088_8_ == 0) {
       return (tacpoint_t *)0x0;
     }
     do {
-      if (*(int *)(lVar18 + 0x20) < (int)sVar1) {
-        lVar15 = *(longlong *)(lVar18 + 0x18);
+      if (*(int *)(lVar16 + 0x20) < (int)sVar1) {
+        lVar13 = *(longlong *)(lVar16 + 0x18);
       }
       else {
-        lVar15 = *(longlong *)(lVar18 + 0x10);
-        lVar20 = lVar18;
+        lVar13 = *(longlong *)(lVar16 + 0x10);
+        lVar18 = lVar16;
       }
-      lVar18 = lVar15;
-    } while (lVar15 != 0);
-    if (lVar20 == 0x14a50bbc0) {
+      lVar16 = lVar13;
+    } while (lVar13 != 0);
+    if (lVar18 == 0x14a50bbc0) {
       return (tacpoint_t *)0x0;
     }
-    if ((int)sVar1 < *(int *)(lVar20 + 0x20)) {
+    if ((int)sVar1 < *(int *)(lVar18 + 0x20)) {
       return (tacpoint_t *)0x0;
     }
-    pCVar22 = *(CoverSelector **)(lVar20 + 0x28);
+    pCoverSelector = *(CoverSelector **)(lVar18 + 0x28);
   }
   else {
-    lVar20 = 0x14a50bbc0;
-    lVar18 = g_coverSelectorMap._3088_8_;
+    lVar18 = 0x14a50bbc0;
+    lVar16 = g_coverSelectorMap._3088_8_;
     if (g_coverSelectorMap._3088_8_ == 0) {
       return (tacpoint_t *)0x0;
     }
     do {
-      if (*(int *)(lVar18 + 0x20) < (int)param_1) {
-        lVar15 = *(longlong *)(lVar18 + 0x18);
+      if (*(int *)(lVar16 + 0x20) < (int)coverSelectorOverride) {
+        lVar13 = *(longlong *)(lVar16 + 0x18);
       }
       else {
-        lVar15 = *(longlong *)(lVar18 + 0x10);
-        lVar20 = lVar18;
+        lVar13 = *(longlong *)(lVar16 + 0x10);
+        lVar18 = lVar16;
       }
-      lVar18 = lVar15;
-    } while (lVar15 != 0);
-    if (lVar20 == 0x14a50bbc0) {
+      lVar16 = lVar13;
+    } while (lVar13 != 0);
+    if (lVar18 == 0x14a50bbc0) {
       return (tacpoint_t *)0x0;
     }
-    if ((int)param_1 < *(int *)(lVar20 + 0x20)) {
+    if ((int)coverSelectorOverride < *(int *)(lVar18 + 0x20)) {
       return (tacpoint_t *)0x0;
     }
-    pCVar22 = *(CoverSelector **)(lVar20 + 0x28);
+    pCoverSelector = *(CoverSelector **)(lVar18 + 0x28);
   }
-  if ((((pCVar22 == (CoverSelector *)0x0) || (pCVar22->considerTacPoints == false)) ||
-      (param_5->pEnemyTacPoint == (tacpoint_t *)0x0)) ||
-     ((param_5->enemy != (sentient_s *)0x0 && (param_5->enemy->bNearestTacPointBad != false)))) {
+  if ((((pCoverSelector == (CoverSelector *)0x0) || (pCoverSelector->considerTacPoints == false)) ||
+      (pMetricParams->pEnemyTacPoint == (tacpoint_t *)0x0)) ||
+     ((pMetricParams->enemy != (sentient_s *)0x0 &&
+      (pMetricParams->enemy->bNearestTacPointBad != false)))) {
     return (tacpoint_t *)0x0;
   }
   Sys_ProfBeginNamedEvent(0xff808080,"AIFindBestTacCover");
@@ -5578,44 +5603,44 @@ AIScriptedInterface::Cover_FindBestTacPoint
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x90c,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  pvVar21 = (vec3_t *)0x0;
+  pvVar19 = (vec3_t *)0x0;
   local_928 = (vec3_t *)0x0;
   local_910 = (vec3_t *)0x0;
-  if ((param_2) &&
-     (ppVar2 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70), ppVar2 != (pathnode_t *)0x0)) {
-    local_928 = &TacGraph_GetPointForPathnode(ppVar2)->m_Pos;
+  if ((bRequestDifferentCover) &&
+     (pNode = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70), pNode != (pathnode_t *)0x0)) {
+    local_928 = &TacGraph_GetPointForPathnode(pNode)->m_Pos;
     local_910 = &TacGraph_GetPointForPathnodeVis(*(pathnode_t **)(this->m_pAI->_padding_ + 0x70))->
                  m_Pos;
   }
   (this->m_pAI->nodeSelect).requestDifferentCover = false;
-  iVar13 = EntHandle::isDefined(&this->m_pAI->coverSelectionFocusEnt);
-  if (iVar13 == 0) {
-    if (param_4) {
-      fVar23 = 1024.0;
-      lVar18 = this->m_pAI->_padding_;
-      local_8c8.v[0] = *(float *)(lVar18 + 0x130);
-      local_8c8.v[1] = *(float *)(lVar18 + 0x134);
-      local_8c8.v[2] = *(float *)(lVar18 + 0x138);
+  iVar11 = EntHandle::isDefined(&this->m_pAI->coverSelectionFocusEnt);
+  if (iVar11 == 0) {
+    if (searchCenteredOnAI) {
+      fVar20 = 1024.0;
+      lVar16 = this->m_pAI->_padding_;
+      local_8c8.v[0] = *(float *)(lVar16 + 0x130);
+      local_8c8.v[1] = *(float *)(lVar16 + 0x134);
+      local_8c8.v[2] = *(float *)(lVar16 + 0x138);
     }
     else {
-      fVar23 = Cover_GetSearchRadiusAndOrigin(this,&local_8c8);
+      fVar20 = Cover_GetSearchRadiusAndOrigin(this,&local_8c8);
     }
   }
   else {
-    pgVar16 = EntHandle::ent(&this->m_pAI->coverSelectionFocusEnt);
-    fVar23 = 1024.0;
-    local_8c8.v[0] = (pgVar16->r).currentOrigin.v[0];
-    local_8c8.v[1] = (pgVar16->r).currentOrigin.v[1];
-    local_8c8.v[2] = (pgVar16->r).currentOrigin.v[2];
+    pgVar14 = EntHandle::ent(&this->m_pAI->coverSelectionFocusEnt);
+    fVar20 = 1024.0;
+    local_8c8.v[0] = (pgVar14->r).currentOrigin.v[0];
+    local_8c8.v[1] = (pgVar14->r).currentOrigin.v[1];
+    local_8c8.v[2] = (pgVar14->r).currentOrigin.v[2];
   }
   local_8c8.v[2] = local_8c8.v[2] + 60.0;
-  fVar24 = 0.0;
-  iVar13 = TacGraph_FindPointsInRadiusWithVis_Sorted
-                     (&local_8c8,0.0,fVar23,0.0,param_5->pEnemyTacPoint,local_868,0x100);
-  *param_6 = 0.0;
+  fVar21 = 0.0;
+  iVar11 = TacGraph_FindPointsInRadiusWithVis_Sorted
+                     (&local_8c8,0.0,fVar20,0.0,pMetricParams->pEnemyTacPoint,local_868,0x100);
+  *outBestScore = 0.0;
   local_918 = 0xffffffff;
-  if (param_3 != (gentity_s *)0x0) {
-    local_918 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_3);
+  if (volume != (gentity_s *)0x0) {
+    local_918 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,volume);
   }
   bfx::AreaHandle::AreaHandle(&local_8f0);
   local_8b8._0_4_ = BLOCKED_IF_ANY_MATCH;
@@ -5624,23 +5649,23 @@ AIScriptedInterface::Cover_FindBestTacPoint
   local_8b8._12_4_ = 0xffffffff;
   local_8b8._16_4_ = 0xffffffff;
   local_8b8._20_4_ = local_8b8._20_4_ & 0xffffff00;
-  local_8b8._28_4_ = fVar24;
-  local_8b8._24_4_ = fVar24;
-  local_8b8._32_4_ = fVar24;
+  local_8b8._28_4_ = fVar21;
+  local_8b8._24_4_ = fVar21;
+  local_8b8._32_4_ = fVar21;
   bfx::PenaltyTable::PenaltyTable((PenaltyTable *)auStack_894);
   auStack_894._40_4_ = 0;
   this_00 = (AINavigator2D *)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 0x250))();
   if (this_00 != (AINavigator2D *)0x0) {
-    pAVar17 = AINavigator2D::GetCurArea(this_00);
-    bfx::AreaHandle::operator=(&local_8f0,pAVar17);
-    uVar4 = (this_00->m_BasePathSpec).m_obstacleMode;
-    uVar5 = (this_00->m_BasePathSpec).m_obstacleBlockageFlags;
-    uVar6 = (this_00->m_BasePathSpec).m_areaUsageFlags;
-    uVar7 = (this_00->m_BasePathSpec).m_areaPenaltyFlags;
-    uVar8 = (this_00->m_BasePathSpec).m_linkUsageFlags;
-    uVar9 = (this_00->m_BasePathSpec).m_usePathSharingPenalty;
-    uVar11 = *(undefined3 *)&(this_00->m_BasePathSpec).field_0x15;
-    uVar10 = CONCAT31(uVar11,uVar9);
+    pAVar15 = AINavigator2D::GetCurArea(this_00);
+    bfx::AreaHandle::operator=(&local_8f0,pAVar15);
+    uVar2 = (this_00->m_BasePathSpec).m_obstacleMode;
+    uVar3 = (this_00->m_BasePathSpec).m_obstacleBlockageFlags;
+    uVar4 = (this_00->m_BasePathSpec).m_areaUsageFlags;
+    uVar5 = (this_00->m_BasePathSpec).m_areaPenaltyFlags;
+    uVar6 = (this_00->m_BasePathSpec).m_linkUsageFlags;
+    uVar7 = (this_00->m_BasePathSpec).m_usePathSharingPenalty;
+    uVar9 = *(undefined3 *)&(this_00->m_BasePathSpec).field_0x15;
+    uVar8 = CONCAT31(uVar9,uVar7);
     local_8b8._24_4_ = (this_00->m_BasePathSpec).m_pathSharingPenalty;
     local_8b8._28_4_ = (this_00->m_BasePathSpec).m_maxPathSharingPenalty;
     local_8b8._32_4_ = (this_00->m_BasePathSpec).m_maxSearchDist;
@@ -5673,51 +5698,51 @@ AIScriptedInterface::Cover_FindBestTacPoint
          *(undefined8 *)((this_00->m_BasePathSpec).m_penaltyTable.m_perFlagPenalties + 0x18);
     auStack_894._36_8_ =
          *(undefined8 *)&(this_00->m_BasePathSpec).m_penaltyTable.m_fixedPointDenominator;
-    local_8b8._0_4_ = uVar4;
-    local_8b8._4_4_ = uVar5;
-    local_8b8._8_4_ = uVar6;
-    local_8b8._12_4_ = uVar7;
-    local_8b8._16_4_ = uVar8;
-    local_8b8._20_4_ = uVar10;
+    local_8b8._0_4_ = uVar2;
+    local_8b8._4_4_ = uVar3;
+    local_8b8._8_4_ = uVar4;
+    local_8b8._12_4_ = uVar5;
+    local_8b8._16_4_ = uVar6;
+    local_8b8._20_4_ = uVar8;
   }
-  iVar19 = 0;
-  if (0 < (longlong)iVar13) {
-    lVar18 = 0;
-    auVar25 = ZEXT464(0x40800000);
+  iVar17 = 0;
+  if (0 < (longlong)iVar11) {
+    lVar16 = 0;
+    auVar22 = ZEXT464(0x40800000);
     do {
-      pvVar3 = &local_868[lVar18]->m_Pos;
-      if ((((local_928 != pvVar3) && (local_910 != pvVar3)) &&
-          ((param_3 == (gentity_s *)0x0 ||
-           (iVar14 = PhysicsQuery_LegacyEntityContactPoint
-                               (PHYSICS_WORLD_ID_FIRST,pvVar3,local_918,param_3), iVar14 != 0)))) &&
-         (((*(char *)((longlong)pvVar3 + 0xf) != '\x01' ||
-           (iVar14 = Path_NodesInRadius(pvVar3,auVar25._0_4_,&local_8d8,1,-1), iVar14 < 1)) ||
+      pos = &local_868[lVar16]->m_Pos;
+      if ((((local_928 != pos) && (local_910 != pos)) &&
+          ((volume == (gentity_s *)0x0 ||
+           (iVar12 = PhysicsQuery_LegacyEntityContactPoint
+                               (PHYSICS_WORLD_ID_FIRST,pos,local_918,volume), iVar12 != 0)))) &&
+         (((*(char *)((longlong)pos + 0xf) != '\x01' ||
+           (iVar12 = Path_NodesInRadius(pos,auVar22._0_4_,&local_8d8,1,-1), iVar12 < 1)) ||
           ((1 << ((byte)((local_8d8.node)->constant).type & 0x1f) & 0x78030000U) == 0)))) {
-        fVar23 = Cover_GetTacMetric(this,(tacpoint_t *)&pvVar3->_s_1,param_5,pCVar22);
-        if (fVar23 <= *param_6) {
-          if (pvVar21 != (vec3_t *)0x0) {
+        fVar20 = Cover_GetTacMetric(this,(tacpoint_t *)&pos->_s_1,pMetricParams,pCoverSelector);
+        if (fVar20 <= *outBestScore) {
+          if (pvVar19 != (vec3_t *)0x0) {
 LAB_140c58830:
-            iVar19 = iVar19 + 1;
-            if (0xf < iVar19) break;
+            iVar17 = iVar17 + 1;
+            if (0xf < iVar17) break;
           }
         }
         else {
           if (this_00 != (AINavigator2D *)0x0) {
-            pAVar17 = TacGraph_GetAreaForPoint((tacpoint_t *)&pvVar3->_s_1);
-            bVar12 = bfx::IsAreaReachableFromArea(&local_8f0,pAVar17,(PathSpec *)local_8b8);
-            if (!bVar12) goto LAB_140c58830;
+            pAVar15 = TacGraph_GetAreaForPoint((tacpoint_t *)&pos->_s_1);
+            bVar10 = bfx::IsAreaReachableFromArea(&local_8f0,pAVar15,(PathSpec *)local_8b8);
+            if (!bVar10) goto LAB_140c58830;
           }
-          *param_6 = fVar23;
-          iVar19 = 0;
-          pvVar21 = pvVar3;
+          *outBestScore = fVar20;
+          iVar17 = 0;
+          pvVar19 = pos;
         }
       }
-      lVar18 = lVar18 + 1;
-    } while (lVar18 < iVar13);
+      lVar16 = lVar16 + 1;
+    } while (lVar16 < iVar11);
   }
   bfx::AreaHandle::~AreaHandle(&local_8f0);
   Sys_ProfEndNamedEvent();
-  return (tacpoint_t *)pvVar21;
+  return (tacpoint_t *)pvVar19;
 }
 
 
@@ -5747,7 +5772,7 @@ LAB_140c58830:
 
 bool __thiscall
 AIScriptedInterface::Cover_IsPathToShuffleNodeClear
-          (AIScriptedInterface *this,pathnode_t *param_1,vec2_t *param_2,float param_3)
+          (AIScriptedInterface *this,pathnode_t *node,vec2_t *dirToNode,float distToNode)
 
 {
   pathnode_t *this_00;
@@ -5778,7 +5803,7 @@ AIScriptedInterface::Cover_IsPathToShuffleNodeClear
   ulonglong local_70;
   
   auVar16._4_60_ = in_register_000012c4;
-  auVar16._0_4_ = param_3;
+  auVar16._0_4_ = distToNode;
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
   auVar16 = ZEXT1664(auVar16._0_16_);
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -5853,7 +5878,7 @@ AIScriptedInterface::Cover_IsPathToShuffleNodeClear
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        if ((param_1 != this_01) &&
+        if ((node != this_01) &&
            (iVar6 = SentientHandle::isDefined((this_01->dynamic).pOwners + (int)uVar10), iVar6 != 0)
            ) {
           pathnode_t::GetPos(this_01,&local_90);
@@ -5863,7 +5888,7 @@ AIScriptedInterface::Cover_IsPathToShuffleNodeClear
           auVar1 = vcmpss_avx(ZEXT416((uint)fVar15),auVar18._0_16_,2);
           auVar1 = vblendvps_avx(ZEXT416((uint)fVar15),auVar17._0_16_,auVar1);
           fVar14 = auVar17._0_4_ / auVar1._0_4_;
-          if ((fVar19 < fVar14 * fVar3 * param_2->v[1] + fVar14 * fVar2 * param_2->v[0]) &&
+          if ((fVar19 < fVar14 * fVar3 * dirToNode->v[1] + fVar14 * fVar2 * dirToNode->v[0]) &&
              (fVar15 < auVar16._0_4_)) {
             return false;
           }
@@ -5920,23 +5945,23 @@ pathnode_t * __thiscall AIScriptedInterface::Cover_FindShuffleCoverNode(AIScript
   int iVar11;
   pathnode_t *this_00;
   float *pfVar12;
-  pathnodeRange_t *ppVar13;
-  gentity_s *pgVar14;
-  longlong lVar15;
-  uint uVar16;
-  uint uVar17;
-  float *pfVar19;
-  undefined4 *puVar20;
-  longlong lVar21;
-  uint uVar22;
+  pathnodeRange_t *range;
+  gentity_s *enemy;
+  longlong lVar13;
+  uint uVar14;
+  uint uVar15;
+  float *pfVar17;
+  undefined4 *puVar18;
+  longlong lVar19;
+  uint uVar20;
+  ulonglong uVar21;
+  undefined8 *puVar22;
   ulonglong uVar23;
-  undefined8 *puVar24;
-  ulonglong uVar25;
-  ulonglong uVar26;
-  float fVar27;
-  float fVar28;
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
+  ulonglong uVar24;
+  float fVar25;
+  float distToNode;
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 auStackY_658 [32];
   CoverNodeMetricParams local_618;
   undefined8 local_5c8;
@@ -5950,7 +5975,7 @@ pathnode_t * __thiscall AIScriptedInterface::Cover_FindShuffleCoverNode(AIScript
   undefined4 local_538 [56];
   undefined8 local_458 [128];
   ulonglong local_58;
-  ulonglong uVar18;
+  ulonglong uVar16;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_658;
   if (this->m_pAI == (ai_scripted_t *)0x0) {
@@ -5982,16 +6007,16 @@ pathnode_t * __thiscall AIScriptedInterface::Cover_FindShuffleCoverNode(AIScript
     GetSuppressionPlanes(this,(PathBlockPlanes *)local_590);
     GetCoverNodeMetricParams(this,&local_618);
     local_5c8 = (vec2_t)(longlong)sVar1;
-    uVar25 = 0;
-    uVar16 = 0;
+    uVar23 = 0;
+    uVar14 = 0;
     if (0 < (longlong)local_5c8) {
-      puVar24 = local_458;
-      uVar23 = uVar25;
-      uVar26 = uVar25;
+      puVar22 = local_458;
+      uVar21 = uVar23;
+      uVar24 = uVar23;
       do {
         ppVar3 = (ppVar2->constant).Links;
-        if (ppVar3->ubBadPlaceCount[uVar23 - 1] != '\0') {
-          this_00 = Path_ConvertIndexToNode(*(ushort *)(ppVar3->ubBadPlaceCount + (uVar23 - 5)));
+        if (ppVar3->ubBadPlaceCount[uVar21 - 1] != '\0') {
+          this_00 = Path_ConvertIndexToNode(*(ushort *)(ppVar3->ubBadPlaceCount + (uVar21 - 5)));
           if ((1 << ((byte)(this_00->constant).type & 0x1f) & 0x4000dcU) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0x9fa,
@@ -6009,115 +6034,115 @@ pathnode_t * __thiscall AIScriptedInterface::Cover_FindShuffleCoverNode(AIScript
                                 (this_00,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10)),
              iVar9 == 0)) {
             if ((local_560 != 0) && (0 < local_560)) {
-              pfVar19 = local_570;
+              pfVar17 = local_570;
               pfVar12 = (float *)local_590;
-              uVar18 = uVar25;
+              uVar16 = uVar23;
               do {
-                if (*pfVar19 < local_5c0.v[1] * pfVar12[1] + local_5c0.v[0] * *pfVar12) {
-                  if ((int)uVar18 < local_560) goto LAB_140c59c26;
+                if (*pfVar17 < local_5c0.v[1] * pfVar12[1] + local_5c0.v[0] * *pfVar12) {
+                  if ((int)uVar16 < local_560) goto LAB_140c59c26;
                   break;
                 }
-                uVar16 = (int)uVar18 + 1;
-                uVar18 = (ulonglong)uVar16;
+                uVar14 = (int)uVar16 + 1;
+                uVar16 = (ulonglong)uVar14;
                 pfVar12 = pfVar12 + 2;
-                pfVar19 = pfVar19 + 1;
-              } while ((int)uVar16 < local_560);
+                pfVar17 = pfVar17 + 1;
+              } while ((int)uVar14 < local_560);
             }
             if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",
                                  0x1f9,ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
             }
-            ppVar13 = Cover_GetRange(this_00);
-            pgVar14 = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
-            if (pgVar14 != (gentity_s *)0x0) {
+            range = Cover_GetRange(this_00);
+            enemy = AICommonInterface::GetTargetEntity((AICommonInterface *)this);
+            if (enemy != (gentity_s *)0x0) {
               Sentient_GetLastKnownEnemyPosWithDuration
-                        ((sentient_s *)this->m_pAI->_padding_,pgVar14,500,&local_5a0);
-              iVar9 = Cover_NodeRangeValid(this,&local_5a0,this_00,ppVar13);
+                        ((sentient_s *)this->m_pAI->_padding_,enemy,500,&local_5a0);
+              iVar9 = Cover_NodeRangeValid(this,&local_5a0,this_00,range);
               if (iVar9 != 0) {
-                uVar26 = (ulonglong)((int)uVar26 + 1);
-                *puVar24 = this_00;
-                puVar24 = puVar24 + 2;
+                uVar24 = (ulonglong)((int)uVar24 + 1);
+                *puVar22 = this_00;
+                puVar22 = puVar22 + 2;
               }
             }
           }
         }
 LAB_140c59c26:
-        uVar16 = (uint)uVar26;
-        uVar23 = uVar23 + 0xc;
+        uVar14 = (uint)uVar24;
+        uVar21 = uVar21 + 0xc;
         local_5c8 = local_5c8 + -1;
       } while (local_5c8 != (vec2_t)0x0);
       local_5c8 = (vec2_t)0x0;
     }
-    uVar23 = uVar25;
-    if ((0 < (int)uVar16) && (uVar23 = 0, 0xf < uVar16)) {
-      uVar10 = uVar16 & 0x8000000f;
+    uVar21 = uVar23;
+    if ((0 < (int)uVar14) && (uVar21 = 0, 0xf < uVar14)) {
+      uVar10 = uVar14 & 0x8000000f;
       if ((int)uVar10 < 0) {
         uVar10 = (uVar10 - 1 | 0xfffffff0) + 1;
       }
-      puVar20 = local_538;
-      uVar22 = 8;
-      uVar23 = uVar25;
+      puVar18 = local_538;
+      uVar20 = 8;
+      uVar21 = uVar23;
       do {
-        auVar4 = vpshufd_avx(ZEXT416((uint)uVar23),0);
-        puVar20[-8] = auVar4._0_4_;
-        puVar20[-7] = auVar4._4_4_ + 1;
-        puVar20[-6] = auVar4._8_4_ + 2;
-        puVar20[-5] = auVar4._12_4_ + 3;
-        auVar4 = vpshufd_avx(ZEXT416(uVar22 - 4),0);
-        puVar20[-4] = auVar4._0_4_;
-        puVar20[-3] = auVar4._4_4_ + 1;
-        puVar20[-2] = auVar4._8_4_ + 2;
-        puVar20[-1] = auVar4._12_4_ + 3;
-        auVar4 = vpshufd_avx(ZEXT416(uVar22),0);
-        *puVar20 = auVar4._0_4_;
-        puVar20[1] = auVar4._4_4_ + 1;
-        puVar20[2] = auVar4._8_4_ + 2;
-        puVar20[3] = auVar4._12_4_ + 3;
-        uVar17 = (uint)uVar23 + 0x10;
-        uVar23 = (ulonglong)uVar17;
-        auVar4 = vpshufd_avx(ZEXT416(uVar22 + 4),0);
-        uVar22 = uVar22 + 0x10;
-        puVar20[4] = auVar4._0_4_;
-        puVar20[5] = auVar4._4_4_ + 1;
-        puVar20[6] = auVar4._8_4_ + 2;
-        puVar20[7] = auVar4._12_4_ + 3;
-        puVar20 = puVar20 + 0x10;
-      } while ((int)uVar17 < (int)(uVar16 - uVar10));
+        auVar4 = vpshufd_avx(ZEXT416((uint)uVar21),0);
+        puVar18[-8] = auVar4._0_4_;
+        puVar18[-7] = auVar4._4_4_ + 1;
+        puVar18[-6] = auVar4._8_4_ + 2;
+        puVar18[-5] = auVar4._12_4_ + 3;
+        auVar4 = vpshufd_avx(ZEXT416(uVar20 - 4),0);
+        puVar18[-4] = auVar4._0_4_;
+        puVar18[-3] = auVar4._4_4_ + 1;
+        puVar18[-2] = auVar4._8_4_ + 2;
+        puVar18[-1] = auVar4._12_4_ + 3;
+        auVar4 = vpshufd_avx(ZEXT416(uVar20),0);
+        *puVar18 = auVar4._0_4_;
+        puVar18[1] = auVar4._4_4_ + 1;
+        puVar18[2] = auVar4._8_4_ + 2;
+        puVar18[3] = auVar4._12_4_ + 3;
+        uVar15 = (uint)uVar21 + 0x10;
+        uVar21 = (ulonglong)uVar15;
+        auVar4 = vpshufd_avx(ZEXT416(uVar20 + 4),0);
+        uVar20 = uVar20 + 0x10;
+        puVar18[4] = auVar4._0_4_;
+        puVar18[5] = auVar4._4_4_ + 1;
+        puVar18[6] = auVar4._8_4_ + 2;
+        puVar18[7] = auVar4._12_4_ + 3;
+        puVar18 = puVar18 + 0x10;
+      } while ((int)uVar15 < (int)(uVar14 - uVar10));
     }
-    lVar21 = (longlong)(int)uVar16;
-    for (lVar15 = (longlong)(int)uVar23; lVar15 < lVar21; lVar15 = lVar15 + 1) {
-      local_558[lVar15] = (int)uVar23;
-      uVar23 = (ulonglong)((int)uVar23 + 1);
+    lVar19 = (longlong)(int)uVar14;
+    for (lVar13 = (longlong)(int)uVar21; lVar13 < lVar19; lVar13 = lVar13 + 1) {
+      local_558[lVar13] = (int)uVar21;
+      uVar21 = (ulonglong)((int)uVar21 + 1);
     }
-    uVar23 = uVar25;
-    if (0 < (int)uVar16) {
+    uVar21 = uVar23;
+    if (0 < (int)uVar14) {
       do {
         iVar11 = G_rand();
-        iVar9 = local_558[iVar11 % (int)uVar16];
-        local_558[iVar11 % (int)uVar16] = local_558[uVar23];
-        local_558[uVar23] = iVar9;
-        uVar23 = uVar23 + 1;
-      } while ((longlong)uVar23 < lVar21);
-      auVar30 = ZEXT464(0x80000000);
-      auVar29 = ZEXT464(0x3f800000);
+        iVar9 = local_558[iVar11 % (int)uVar14];
+        local_558[iVar11 % (int)uVar14] = local_558[uVar21];
+        local_558[uVar21] = iVar9;
+        uVar21 = uVar21 + 1;
+      } while ((longlong)uVar21 < lVar19);
+      auVar27 = ZEXT464(0x80000000);
+      auVar26 = ZEXT464(0x3f800000);
       do {
-        ppVar2 = (pathnode_t *)local_458[(longlong)local_558[uVar25] * 2];
+        ppVar2 = (pathnode_t *)local_458[(longlong)local_558[uVar23] * 2];
         pathnode_t::GetPos(ppVar2,&local_5c0);
         fVar5 = local_5c0.v[0] - local_5b0.v[0];
         fVar6 = local_5c0.v[1] - local_5b0.v[1];
-        fVar28 = SQRT(fVar6 * fVar6 + fVar5 * fVar5);
-        auVar4 = vcmpss_avx(ZEXT416((uint)fVar28),auVar30._0_16_,2);
-        auVar4 = vblendvps_avx(ZEXT416((uint)fVar28),auVar29._0_16_,auVar4);
-        fVar27 = auVar29._0_4_ / auVar4._0_4_;
-        local_5c8._4_4_ = fVar27 * fVar6;
-        local_5c8._0_4_ = fVar27 * fVar5;
-        bVar8 = Cover_IsPathToShuffleNodeClear(this,ppVar2,(vec2_t *)&local_5c8,fVar28);
+        distToNode = SQRT(fVar6 * fVar6 + fVar5 * fVar5);
+        auVar4 = vcmpss_avx(ZEXT416((uint)distToNode),auVar27._0_16_,2);
+        auVar4 = vblendvps_avx(ZEXT416((uint)distToNode),auVar26._0_16_,auVar4);
+        fVar25 = auVar26._0_4_ / auVar4._0_4_;
+        local_5c8._4_4_ = fVar25 * fVar6;
+        local_5c8._0_4_ = fVar25 * fVar5;
+        bVar8 = Cover_IsPathToShuffleNodeClear(this,ppVar2,(vec2_t *)&local_5c8,distToNode);
         if (bVar8) {
           return ppVar2;
         }
-        uVar25 = uVar25 + 1;
-      } while ((longlong)uVar25 < lVar21);
+        uVar23 = uVar23 + 1;
+      } while ((longlong)uVar23 < lVar19);
     }
   }
   return (pathnode_t *)0x0;
@@ -6148,7 +6173,8 @@ LAB_140c59c26:
 
 void __thiscall
 AIScriptedInterface::Cover_AdjustSearchOrigin
-          (AIScriptedInterface *this,float param_1,vec3_t *param_2,vec3_t *param_3)
+          (AIScriptedInterface *this,float searchRadius,vec3_t *desiredOrigin,
+          vec3_t *outSearchOrigin)
 
 {
   ai_scripted_t *paVar1;
@@ -6164,17 +6190,17 @@ AIScriptedInterface::Cover_AdjustSearchOrigin
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa6b,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if ((this->m_pAI->codeGoal).radius < param_1) {
+  if ((this->m_pAI->codeGoal).radius < searchRadius) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa6c,
                        ASSERT_TYPE_ASSERT,"(searchRadius <= m_pAI->codeGoal.radius)","%s");
   }
   paVar1 = this->m_pAI;
-  fVar3 = (paVar1->codeGoal).pos.v[0] - param_2->v[0];
-  fVar4 = (paVar1->codeGoal).pos.v[1] - param_2->v[1];
-  fVar5 = (paVar1->codeGoal).pos.v[2] - param_2->v[2];
+  fVar3 = (paVar1->codeGoal).pos.v[0] - desiredOrigin->v[0];
+  fVar4 = (paVar1->codeGoal).pos.v[1] - desiredOrigin->v[1];
+  fVar5 = (paVar1->codeGoal).pos.v[2] - desiredOrigin->v[2];
   fVar7 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
-  if ((paVar1->codeGoal).radius < fVar7 + param_1) {
+  if ((paVar1->codeGoal).radius < fVar7 + searchRadius) {
     if (fVar7 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa77,
@@ -6183,15 +6209,15 @@ AIScriptedInterface::Cover_AdjustSearchOrigin
     auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar7),SUB6416(ZEXT464(0x3f800000),0),auVar2);
     fVar6 = 1.0 / auVar2._0_4_;
-    fVar7 = fVar7 - ((this->m_pAI->codeGoal).radius - param_1);
-    param_3->v[0] = fVar3 * fVar6 * fVar7 + param_2->v[0];
-    param_3->v[1] = fVar4 * fVar6 * fVar7 + param_2->v[1];
-    param_3->v[2] = fVar5 * fVar6 * fVar7 + param_2->v[2];
+    fVar7 = fVar7 - ((this->m_pAI->codeGoal).radius - searchRadius);
+    outSearchOrigin->v[0] = fVar3 * fVar6 * fVar7 + desiredOrigin->v[0];
+    outSearchOrigin->v[1] = fVar4 * fVar6 * fVar7 + desiredOrigin->v[1];
+    outSearchOrigin->v[2] = fVar5 * fVar6 * fVar7 + desiredOrigin->v[2];
   }
   else {
-    param_3->v[0] = param_2->v[0];
-    param_3->v[1] = param_2->v[1];
-    param_3->v[2] = param_2->v[2];
+    outSearchOrigin->v[0] = desiredOrigin->v[0];
+    outSearchOrigin->v[1] = desiredOrigin->v[1];
+    outSearchOrigin->v[2] = desiredOrigin->v[2];
   }
   return;
 }
@@ -6225,30 +6251,30 @@ AIScriptedInterface::Cover_AdjustSearchOrigin
 
 pathnode_t * __thiscall
 AIScriptedInterface::Cover_FindNearByCoverNode
-          (AIScriptedInterface *this,vec3_t *param_1,float param_2,CombatMode param_3)
+          (AIScriptedInterface *this,vec3_t *origin,float searchRadius,CombatMode combatMode)
 
 {
   scr_string_t sVar1;
-  CoverSelector *pCVar2;
-  pathnode_t *ppVar3;
-  undefined1 auVar4 [16];
+  CoverSelector *pCoverSelector;
+  pathnode_t *ppVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
   float fVar5;
-  float fVar6;
-  char cVar7;
-  int iVar8;
-  longlong lVar9;
-  pathnode_t *ppVar10;
-  longlong lVar11;
-  ai_scripted_t *paVar12;
-  longlong lVar13;
+  char cVar6;
+  int iVar7;
+  longlong lVar8;
+  pathnode_t *ppVar9;
+  longlong lVar10;
+  ai_scripted_t *paVar11;
+  longlong lVar12;
+  float *pfVar13;
   float *pfVar14;
-  float *pfVar15;
-  pathsort_s *ppVar16;
-  float fVar17;
+  pathsort_s *ppVar15;
+  float fVar16;
   undefined1 in_register_00001284 [60];
-  float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
+  float fVar17;
+  undefined1 auVar18 [64];
+  float fVar19;
   undefined1 auStackY_1148 [32];
   vec3_t local_1108;
   undefined1 local_10f8 [32];
@@ -6258,10 +6284,10 @@ AIScriptedInterface::Cover_FindNearByCoverNode
   pathsort_s local_1068 [256];
   ulonglong local_68;
   
-  auVar19._4_60_ = in_register_00001284;
-  auVar19._0_4_ = param_2;
+  auVar18._4_60_ = in_register_00001284;
+  auVar18._0_4_ = searchRadius;
   local_68 = __security_cookie ^ (ulonglong)auStackY_1148;
-  auVar19 = ZEXT1664(auVar19._0_16_);
+  auVar18 = ZEXT1664(auVar18._0_16_);
   Profile_Begin(0x1e5);
   if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6273,116 +6299,118 @@ AIScriptedInterface::Cover_FindNearByCoverNode
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa92,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  fVar20 = 0.0;
-  if (auVar19._0_4_ <= 0.0) {
+  fVar19 = 0.0;
+  if (auVar18._0_4_ <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa93,
                        ASSERT_TYPE_ASSERT,"(searchRadius > 0.f)","%s");
   }
-  if (AI_COMBAT_AMBUSH_NODES_ONLY < param_3) {
+  if (AI_COMBAT_AMBUSH_NODES_ONLY < combatMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa94,
                        ASSERT_TYPE_ASSERT,"(combatMode >= 0 && combatMode < NUM_COMBAT_MODES)","%s")
     ;
   }
-  lVar11 = 0x14a50bbc0;
+  lVar10 = 0x14a50bbc0;
   (this->m_pAI->nodeSelect).requestDifferentCover = false;
   sVar1 = (this->m_pAI->nodeSelect).defaultcoverselector;
-  lVar13 = g_coverSelectorMap._3088_8_;
+  lVar12 = g_coverSelectorMap._3088_8_;
   if (g_coverSelectorMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar13 + 0x20) < (int)sVar1) {
-        lVar9 = *(longlong *)(lVar13 + 0x18);
+      if (*(int *)(lVar12 + 0x20) < (int)sVar1) {
+        lVar8 = *(longlong *)(lVar12 + 0x18);
       }
       else {
-        lVar9 = *(longlong *)(lVar13 + 0x10);
-        lVar11 = lVar13;
+        lVar8 = *(longlong *)(lVar12 + 0x10);
+        lVar10 = lVar12;
       }
-      lVar13 = lVar9;
-    } while (lVar9 != 0);
-    if (((lVar11 != 0x14a50bbc0) && (*(int *)(lVar11 + 0x20) <= (int)sVar1)) &&
-       (pCVar2 = *(CoverSelector **)(lVar11 + 0x28), pCVar2 != (CoverSelector *)0x0)) {
-      auVar4 = vminss_avx(ZEXT416((uint)(this->m_pAI->codeGoal).radius),auVar19._0_16_);
+      lVar12 = lVar8;
+    } while (lVar8 != 0);
+    if (((lVar10 != 0x14a50bbc0) && (*(int *)(lVar10 + 0x20) <= (int)sVar1)) &&
+       (pCoverSelector = *(CoverSelector **)(lVar10 + 0x28), pCoverSelector != (CoverSelector *)0x0)
+       ) {
+      auVar3 = vminss_avx(ZEXT416((uint)(this->m_pAI->codeGoal).radius),auVar18._0_16_);
       if (this->m_pAI == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa6b,
                            ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
       }
-      fVar17 = auVar4._0_4_;
-      if ((this->m_pAI->codeGoal).radius < fVar17) {
+      fVar16 = auVar3._0_4_;
+      if ((this->m_pAI->codeGoal).radius < fVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa6c,
                            ASSERT_TYPE_ASSERT,"(searchRadius <= m_pAI->codeGoal.radius)","%s");
       }
-      paVar12 = this->m_pAI;
-      fVar18 = (paVar12->codeGoal).pos.v[0] - param_1->v[0];
-      fVar5 = (paVar12->codeGoal).pos.v[1] - param_1->v[1];
-      fVar6 = (paVar12->codeGoal).pos.v[2] - param_1->v[2];
-      fVar18 = SQRT(fVar5 * fVar5 + fVar18 * fVar18 + fVar6 * fVar6);
-      if ((paVar12->codeGoal).radius < fVar18 + fVar17) {
-        if (fVar18 <= 0.0) {
+      paVar11 = this->m_pAI;
+      fVar17 = (paVar11->codeGoal).pos.v[0] - origin->v[0];
+      fVar4 = (paVar11->codeGoal).pos.v[1] - origin->v[1];
+      fVar5 = (paVar11->codeGoal).pos.v[2] - origin->v[2];
+      fVar17 = SQRT(fVar4 * fVar4 + fVar17 * fVar17 + fVar5 * fVar5);
+      if ((paVar11->codeGoal).radius < fVar17 + fVar16) {
+        if (fVar17 <= 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa77,
                              ASSERT_TYPE_ASSERT,"(distToCenter > 0.f)","%s");
         }
-        paVar12 = this->m_pAI;
+        paVar11 = this->m_pAI;
       }
-      iVar8 = Path_NodesInCylinder
-                        ((vec3_t *)(paVar12->_padding_ + 0x130),(vec3_t *)0x0,fVar17,
-                         (paVar12->codeGoal).height,local_1068,0x100,nodeTypeFlags[(int)param_3]);
-      lVar13 = (longlong)iVar8;
-      if (0x100 < iVar8) {
+      iVar7 = Path_NodesInCylinder
+                        ((vec3_t *)(paVar11->_padding_ + 0x130),(vec3_t *)0x0,fVar16,
+                         (paVar11->codeGoal).height,local_1068,0x100,nodeTypeFlags[(int)combatMode])
+      ;
+      lVar12 = (longlong)iVar7;
+      if (0x100 < iVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xa9e,
                            ASSERT_TYPE_ASSERT,"(iNodeCount <= 256)","%s");
       }
-      if (iVar8 == 0) {
+      if (iVar7 == 0) {
         Profile_EndInternal((double *)0x0);
-        ppVar10 = (pathnode_t *)0x0;
+        ppVar9 = (pathnode_t *)0x0;
       }
       else {
-        ppVar10 = (pathnode_t *)0x0;
+        ppVar9 = (pathnode_t *)0x0;
         GetSuppressionPlanes(this,(PathBlockPlanes *)local_10f8);
         GetCoverNodeMetricParams(this,&local_10b8);
-        if (0 < iVar8) {
-          ppVar16 = local_1068;
+        if (0 < iVar7) {
+          ppVar15 = local_1068;
           do {
-            ppVar3 = ppVar16->node;
-            lVar11 = this->m_pAI->_padding_;
-            if (((ppVar3 != *(pathnode_t **)(lVar11 + 0x70)) &&
-                (ppVar3 != *(pathnode_t **)(lVar11 + 0x78))) &&
-               (cVar7 = (**(code **)(this->_padding_ + 0xb8))(this,ppVar3,1), cVar7 != '\0')) {
+            ppVar2 = ppVar15->node;
+            lVar10 = this->m_pAI->_padding_;
+            if (((ppVar2 != *(pathnode_t **)(lVar10 + 0x70)) &&
+                (ppVar2 != *(pathnode_t **)(lVar10 + 0x78))) &&
+               (cVar6 = (**(code **)(this->_padding_ + 0xb8))(this,ppVar2,1), cVar6 != '\0')) {
               if (((local_10c8 != 0) &&
-                  (cVar7 = (**(code **)(this->_padding_ + 0x18))(this), cVar7 == '\0')) &&
-                 (iVar8 = 0, 0 < local_10c8)) {
-                pfVar15 = local_10d8;
-                pfVar14 = (float *)local_10f8;
+                  (cVar6 = (**(code **)(this->_padding_ + 0x18))(this), cVar6 == '\0')) &&
+                 (iVar7 = 0, 0 < local_10c8)) {
+                pfVar14 = local_10d8;
+                pfVar13 = (float *)local_10f8;
                 do {
-                  pathnode_t::GetPos(ppVar16->node,&local_1108);
-                  if (*pfVar15 < local_1108.v[1] * pfVar14[1] + local_1108.v[0] * *pfVar14) {
-                    if (iVar8 < local_10c8) goto LAB_140c596f9;
+                  pathnode_t::GetPos(ppVar15->node,&local_1108);
+                  if (*pfVar14 < local_1108.v[1] * pfVar13[1] + local_1108.v[0] * *pfVar13) {
+                    if (iVar7 < local_10c8) goto LAB_140c596f9;
                     break;
                   }
-                  iVar8 = iVar8 + 1;
-                  pfVar14 = pfVar14 + 2;
-                  pfVar15 = pfVar15 + 1;
-                } while (iVar8 < local_10c8);
+                  iVar7 = iVar7 + 1;
+                  pfVar13 = pfVar13 + 2;
+                  pfVar14 = pfVar14 + 1;
+                } while (iVar7 < local_10c8);
               }
-              fVar17 = Cover_GetNodeMetric(this,ppVar16->node,&local_10b8,pCVar2);
-              ppVar16->metric = fVar17;
-              if (fVar20 < fVar17) {
-                ppVar10 = ppVar16->node;
-                fVar20 = fVar17;
+              fVar16 = Cover_GetNodeMetric(this,ppVar15->node,&local_10b8,pCoverSelector);
+              ppVar15->metric = fVar16;
+              if (fVar19 < fVar16) {
+                ppVar9 = ppVar15->node;
+                fVar19 = fVar16;
               }
             }
 LAB_140c596f9:
-            ppVar16 = ppVar16 + 1;
-            lVar13 = lVar13 + -1;
-          } while (lVar13 != 0);
+            ppVar15 = ppVar15 + 1;
+            lVar12 = lVar12 + -1;
+          } while (lVar12 != 0);
         }
         Profile_EndInternal((double *)0x0);
       }
-      return ppVar10;
+      return ppVar9;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -6416,7 +6444,7 @@ LAB_140c596f9:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::Cover_FindCoverNode(AIScriptedInterface *this,CombatMode param_1)
+AIScriptedInterface::Cover_FindCoverNode(AIScriptedInterface *this,CombatMode combatMode)
 
 {
   ai_scripted_t *paVar1;
@@ -6442,7 +6470,7 @@ AIScriptedInterface::Cover_FindCoverNode(AIScriptedInterface *this,CombatMode pa
       (this->m_pAI->nodeSelect).iPotentialCoverNodeCount = 0;
     }
     else {
-      iVar3 = Cover_FindBestCoverList(this,local_78,10,param_1,false,0,&local_c8,local_d8);
+      iVar3 = Cover_FindBestCoverList(this,local_78,10,combatMode,false,0,&local_c8,local_d8);
       (this->m_pAI->nodeSelect).iPotentialCoverNodeCount = iVar3;
       if (0 < (this->m_pAI->nodeSelect).iPotentialCoverNodeCount) {
         pppVar7 = local_78;
@@ -6524,7 +6552,7 @@ pathnode_t * __thiscall AIScriptedInterface::Cover_GetCoverNode(AIScriptedInterf
       return (pathnode_t *)0x0;
     }
     bVar2 = AICommonInterface::HasPath((AICommonInterface *)this);
-    if ((bVar2) || (paVar5 = this->m_pAI, paVar5->iTeamMoveWaitTime <= level.time)) {
+    if ((bVar2) || (paVar5 = this->m_pAI, paVar5->iTeamMoveWaitTime <= ::level.time)) {
       piVar1 = &(this->m_pAI->nodeSelect).iPotentialCoverNodeCount;
       *piVar1 = *piVar1 + -1;
       ppVar4 = Path_ConvertIndexToNode
@@ -6574,11 +6602,11 @@ void __thiscall AIScriptedInterface::DebugDrawNodesInVolume(AIScriptedInterface 
 {
   ushort uVar1;
   ai_scripted_t *paVar2;
-  pathnode_t *ppVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  pathsort_s *ppVar6;
-  longlong lVar7;
+  pathnode_t *node;
+  int iVar3;
+  gentity_s *volume;
+  pathsort_s *ppVar4;
+  longlong lVar5;
   undefined1 auStackY_2068 [32];
   vec3_t local_2028;
   pathsort_s local_2018 [512];
@@ -6601,38 +6629,38 @@ void __thiscall AIScriptedInterface::DebugDrawNodesInVolume(AIScriptedInterface 
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar7 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
+    lVar5 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar5].r.isInUse != g_entityIsInUse[lVar5]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar7] == '\0') {
+    if (g_entityIsInUse[lVar5] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
     if ((this->m_pAI->codeGoal).hVolume.number != 0) {
-      pgVar5 = EntHandle::ent(&(this->m_pAI->codeGoal).hVolume);
+      volume = EntHandle::ent(&(this->m_pAI->codeGoal).hVolume);
       paVar2 = this->m_pAI;
-      iVar4 = Path_NodesInCylinder
+      iVar3 = Path_NodesInCylinder
                         (&(paVar2->codeGoal).pos,(vec3_t *)0x0,(paVar2->codeGoal).radius,
                          (paVar2->codeGoal).height,local_2018,0x200,-0x7d9be104);
-      lVar7 = (longlong)iVar4;
-      if (0 < iVar4) {
-        ppVar6 = local_2018;
+      lVar5 = (longlong)iVar3;
+      if (0 < iVar3) {
+        ppVar4 = local_2018;
         do {
-          ppVar3 = ppVar6->node;
-          iVar4 = isNodeInRegion(ppVar3,pgVar5);
-          if (iVar4 != 0) {
-            Path_DrawDebugNode(&local_2028,ppVar3);
+          node = ppVar4->node;
+          iVar3 = isNodeInRegion(node,volume);
+          if (iVar3 != 0) {
+            Path_DrawDebugNode(&local_2028,node);
           }
-          ppVar6 = ppVar6 + 1;
-          lVar7 = lVar7 + -1;
-        } while (lVar7 != 0);
+          ppVar4 = ppVar4 + 1;
+          lVar5 = lVar5 + -1;
+        } while (lVar5 != 0);
       }
       return;
     }
@@ -6833,8 +6861,7 @@ LAB_140c616b8:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall
-AIScriptedInterface::Cover_UseCoverNode(AIScriptedInterface *this,pathnode_t *param_1)
+bool __thiscall AIScriptedInterface::Cover_UseCoverNode(AIScriptedInterface *this,pathnode_t *node)
 
 {
   char cVar1;
@@ -6851,26 +6878,26 @@ AIScriptedInterface::Cover_UseCoverNode(AIScriptedInterface *this,pathnode_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xb86,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_cover.cpp",0xb87,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   if ((this->m_pAI->nodeSelect).keepClaimedNode == false) {
     if ((1 < this->m_pAI->eState[this->m_pAI->stateLevel] - AIS_BEHAVE) ||
-       (cVar1 = (**(code **)(this->_padding_ + 0xb8))(this,param_1,0), cVar1 == '\0')) {
+       (cVar1 = (**(code **)(this->_padding_ + 0xb8))(this,node,0), cVar1 == '\0')) {
       return false;
     }
     if ((*(longlong *)(this->m_pAI->_padding_ + 0x2c0) == 0) &&
-       (bVar2 = FindPathToClaimNode(this,param_1,1,0), !bVar2)) {
+       (bVar2 = FindPathToClaimNode(this,node,1,0), !bVar2)) {
       Debug_NotMoving(this,"cover - no path to claimed node");
       TeamMoveBlocked(this);
       return false;
     }
-    Sentient_ClaimNode((sentient_s *)this->m_pAI->_padding_,param_1);
+    Sentient_ClaimNode((sentient_s *)this->m_pAI->_padding_,node);
     (this->m_pAI->nodeSelect).iPotentialCoverNodeCount = 0;
     iVar3 = GetCoverSearchInterval(this);
-    (this->m_pAI->nodeSelect).nextFindBestCoverTime = iVar3 + level.time;
+    (this->m_pAI->nodeSelect).nextFindBestCoverTime = iVar3 + ::level.time;
     if (this->m_pAI->eState[this->m_pAI->stateLevel] != AIS_BEHAVE) {
       SetState(this,AIS_BEHAVE);
     }
@@ -6909,14 +6936,14 @@ bool __thiscall AIScriptedInterface::IsMountedAtLMGNode(AIScriptedInterface *thi
 
 {
   weapClass_t wVar1;
-  Weapon *pWVar2;
-  pathnode_t *ppVar3;
+  Weapon *r_weapon;
+  pathnode_t *ppVar2;
   
-  pWVar2 = (Weapon *)(**(code **)(this->_padding_ + 0x390))();
-  wVar1 = BG_GetWeaponClass(pWVar2,false);
+  r_weapon = (Weapon *)(**(code **)(this->_padding_ + 0x390))();
+  wVar1 = BG_GetWeaponClass(r_weapon,false);
   if (wVar1 == WEAPCLASS_MG) {
-    ppVar3 = GetCoverNode(this);
-    if ((ppVar3 != (pathnode_t *)0x0) && (((ppVar3->constant).spawnflags & 0x10000) != 0)) {
+    ppVar2 = GetCoverNode(this);
+    if ((ppVar2 != (pathnode_t *)0x0) && (((ppVar2->constant).spawnflags & 0x10000) != 0)) {
       return true;
     }
   }

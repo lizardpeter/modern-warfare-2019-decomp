@@ -6,12 +6,12 @@
 
 AssetStreamingPriority __cdecl
 Com_Streaming_GetPriority
-          (AssetStreamingRequestSource param_1,uint param_2,AssetStreamingRequestFlags param_3)
+          (AssetStreamingRequestSource source,uint sourceOrder,AssetStreamingRequestFlags flags)
 
 {
   uint uVar1;
   
-  if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < param_1) {
+  if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < source) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streaming.cpp",0x13,
                        ASSERT_TYPE_ASSERT,
@@ -20,21 +20,21 @@ Com_Streaming_GetPriority
                       );
   }
   uVar1 = 0xff;
-  if (param_2 < 0xff) {
-    uVar1 = param_2;
+  if (sourceOrder < 0xff) {
+    uVar1 = sourceOrder;
   }
   return (AssetStreamingPriority)
-         ((uVar1 & 0xff | (param_1 & ASSET_STREAMING_REQUEST_EQUIPPED_VIEW | param_3 * 8) << 8) <<
-         0xf);
+         ((uVar1 & 0xff | (source & ASSET_STREAMING_REQUEST_EQUIPPED_VIEW | flags * 8) << 8) << 0xf)
+  ;
 }
 
 
 // 140F798D0  Com_Streaming_GetRequestSourceFromMask  (qcommon/com_streaming.cpp:32)
 
-AssetStreamingRequestSource __cdecl Com_Streaming_GetRequestSourceFromMask(uint param_1)
+AssetStreamingRequestSource __cdecl Com_Streaming_GetRequestSourceFromMask(uint sourceMask)
 
 {
-  if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < 0x20 - LZCOUNT(param_1)) {
+  if (ASSET_STREAMING_REQUEST_EQUIPPED_VIEW < 0x20 - LZCOUNT(sourceMask)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streaming.cpp",0x22,
                        ASSERT_TYPE_ASSERT,
@@ -43,6 +43,6 @@ AssetStreamingRequestSource __cdecl Com_Streaming_GetRequestSourceFromMask(uint 
                        "highestPriority doesn\'t index ASSET_STREAMING_REQUEST_SOURCE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  return 0x20 - LZCOUNT(param_1);
+  return 0x20 - LZCOUNT(sourceMask);
 }
 

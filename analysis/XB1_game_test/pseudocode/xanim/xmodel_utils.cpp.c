@@ -36,17 +36,17 @@ void __cdecl _dynamic_initializer_for__s_testLods__(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl XModelGetXModelSurfsName(XModel *param_1,int param_2)
+char * __cdecl XModelGetXModelSurfsName(XModel *model,int lod)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x20,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
+  pXVar1 = XModelGetLodInfo(model,lod);
   if (pXVar1 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x22,
@@ -83,21 +83,21 @@ char * __cdecl XModelGetXModelSurfsName(XModel *param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelHasAnyDefaultSurfsOrStreamedSurfs(XModel *param_1)
+bool __cdecl XModelHasAnyDefaultSurfsOrStreamedSurfs(XModel *model)
 
 {
   XModelSurfs *pXVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar2 = (uint)param_1->numLods;
+  uVar2 = (uint)model->numLods;
   uVar3 = 0;
-  if (param_1->numLods != 0) {
+  if (model->numLods != 0) {
     do {
       if (uVar2 <= uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -105,12 +105,12 @@ bool __cdecl XModelHasAnyDefaultSurfsOrStreamedSurfs(XModel *param_1)
                            ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                            "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
       }
-      if (param_1->lodInfo + uVar3 == (XModelLodInfo *)0x0) {
+      if (model->lodInfo + uVar3 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x38,
                            ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
       }
-      pXVar1 = param_1->lodInfo[uVar3].modelSurfsStaging;
+      pXVar1 = model->lodInfo[uVar3].modelSurfsStaging;
       if (pXVar1 != (XModelSurfs *)0x0) {
         if (pXVar1->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -121,11 +121,11 @@ bool __cdecl XModelHasAnyDefaultSurfsOrStreamedSurfs(XModel *param_1)
           return true;
         }
       }
-      uVar2 = (uint)param_1->numLods;
+      uVar2 = (uint)model->numLods;
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar2);
   }
-  return (bool)(*(byte *)((longlong)&param_1->flags + 2) & 1);
+  return (bool)(*(byte *)((longlong)&model->flags + 2) & 1);
 }
 
 
@@ -158,7 +158,7 @@ TestLod * __thiscall TestLod::TestLod(TestLod *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelIsSkinnedInternalSurfs(XModel *param_1)
+bool __cdecl XModelIsSkinnedInternalSurfs(XModel *model)
 
 {
   bool bVar1;
@@ -166,20 +166,20 @@ bool __cdecl XModelIsSkinnedInternalSurfs(XModel *param_1)
   uint uVar3;
   XModelLodInfo *pXVar4;
   XSurface *pXVar5;
-  uint uVar6;
+  uint lod;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar6 = 0;
-  if (param_1->numLods != '\0') {
+  lod = 0;
+  if (model->numLods != '\0') {
     do {
-      pXVar4 = XModelGetLodInfo(param_1,uVar6);
+      pXVar4 = XModelGetLodInfo(model,lod);
       if ((pXVar4->surfs != (XSurface *)0x0) &&
          (bVar1 = Stream_MeshIsSafeToUse(pXVar4->modelSurfsStaging), bVar1)) {
-        pXVar4 = XModelGetLodInfo(param_1,uVar6);
+        pXVar4 = XModelGetLodInfo(model,lod);
         if (pXVar4 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",300,
@@ -190,7 +190,7 @@ bool __cdecl XModelIsSkinnedInternalSurfs(XModel *param_1)
           pXVar5 = (XSurface *)0x0;
         }
         else {
-          if (param_1->numsurfs <= pXVar4->surfIndex) {
+          if (model->numsurfs <= pXVar4->surfIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x12f,
                                ASSERT_TYPE_ASSERT,
@@ -198,7 +198,7 @@ bool __cdecl XModelIsSkinnedInternalSurfs(XModel *param_1)
                                "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                               );
           }
-          if ((uint)param_1->numsurfs < (uint)pXVar4->surfIndex + (uint)pXVar4->numsurfs) {
+          if ((uint)model->numsurfs < (uint)pXVar4->surfIndex + (uint)pXVar4->numsurfs) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x130,
                                ASSERT_TYPE_ASSERT,
@@ -229,8 +229,8 @@ bool __cdecl XModelIsSkinnedInternalSurfs(XModel *param_1)
           } while (uVar3 < uVar2);
         }
       }
-      uVar6 = uVar6 + 1;
-    } while ((int)uVar6 < (int)(uint)param_1->numLods);
+      lod = lod + 1;
+    } while ((int)lod < (int)(uint)model->numLods);
   }
   return false;
 }
@@ -253,45 +253,45 @@ bool __cdecl XModelIsSkinnedInternalSurfs(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelIsSkinned(XModel *param_1)
+bool __cdecl XModelIsSkinned(XModel *model)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  bool bVar4;
-  uint uVar5;
-  char *pcVar6;
+  int line;
+  bool bVar3;
+  uint uVar4;
+  char *expr;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar5 = param_1->flags >> 0x12;
-  bVar4 = (bool)((byte)uVar5 & 1);
-  bVar1 = XModelIsSkinnedInternalSurfs(param_1);
-  bVar2 = XModelHasAnyDefaultSurfsOrStreamedSurfs(param_1);
+  uVar4 = model->flags >> 0x12;
+  bVar3 = (bool)((byte)uVar4 & 1);
+  bVar1 = XModelIsSkinnedInternalSurfs(model);
+  bVar2 = XModelHasAnyDefaultSurfsOrStreamedSurfs(model);
   if (bVar2) {
-    return bVar4;
+    return bVar3;
   }
   if (bVar1) {
-    if ((uVar5 & 1) != 0) {
-      return bVar4;
+    if ((uVar4 & 1) != 0) {
+      return bVar3;
     }
-    pcVar6 = "( ( flaggedIsSkinned ) )";
-    iVar3 = 0x76;
+    expr = "( ( flaggedIsSkinned ) )";
+    line = 0x76;
   }
   else {
-    if ((uVar5 & 1) == 0) {
-      return bVar4;
+    if ((uVar4 & 1) == 0) {
+      return bVar3;
     }
-    pcVar6 = "( ( !flaggedIsSkinned ) )";
-    iVar3 = 0x7a;
+    expr = "( ( !flaggedIsSkinned ) )";
+    line = 0x7a;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",iVar3,
-                     ASSERT_TYPE_ASSERT,pcVar6,"( model->name ) = %s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"( model->name ) = %s");
 }
 
 
@@ -314,7 +314,7 @@ bool __cdecl XModelIsSkinned(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelHighLod(XModel *param_1)
+uint __cdecl XModelHighLod(XModel *model)
 
 {
   uint uVar1;
@@ -342,7 +342,7 @@ uint __cdecl XModelHighLod(XModel *param_1)
     }
   }
   uVar1 = (pdVar2->current).unsignedInt;
-  uVar4 = param_1->numLods - 1;
+  uVar4 = model->numLods - 1;
   if (uVar1 < uVar4) {
     uVar4 = uVar1;
   }
@@ -372,7 +372,7 @@ uint __cdecl XModelHighLod(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *param_1)
+bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *model)
 
 {
   bool bVar1;
@@ -381,20 +381,20 @@ bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *param_1)
   uchar *puVar4;
   ushort uVar5;
   uint uVar6;
-  uint uVar7;
+  uint lod;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar7 = 0;
-  if (param_1->numLods != '\0') {
+  lod = 0;
+  if (model->numLods != '\0') {
     do {
-      pXVar2 = XModelGetLodInfo(param_1,uVar7);
+      pXVar2 = XModelGetLodInfo(model,lod);
       if ((pXVar2->surfs != (XSurface *)0x0) &&
          (bVar1 = Stream_MeshIsSafeToUse(pXVar2->modelSurfsStaging), bVar1)) {
-        pXVar2 = XModelGetLodInfo(param_1,uVar7);
+        pXVar2 = XModelGetLodInfo(model,lod);
         if (pXVar2 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",300,
@@ -405,7 +405,7 @@ bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *param_1)
           pXVar3 = (XSurface *)0x0;
         }
         else {
-          if (param_1->numsurfs <= pXVar2->surfIndex) {
+          if (model->numsurfs <= pXVar2->surfIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x12f,
                                ASSERT_TYPE_ASSERT,
@@ -413,7 +413,7 @@ bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *param_1)
                                "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)"
                               );
           }
-          if ((uint)param_1->numsurfs < (uint)pXVar2->surfIndex + (uint)pXVar2->numsurfs) {
+          if ((uint)model->numsurfs < (uint)pXVar2->surfIndex + (uint)pXVar2->numsurfs) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x130,
                                ASSERT_TYPE_ASSERT,
@@ -445,8 +445,8 @@ bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *param_1)
           } while (uVar6 < uVar5);
         }
       }
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar7 < (int)(uint)param_1->numLods);
+      lod = lod + 1;
+    } while ((int)lod < (int)(uint)model->numLods);
   }
   return false;
 }
@@ -469,27 +469,27 @@ bool __cdecl XModelHasRigidVertListChildrenInternalSurfs(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetNumLods(XModel *param_1)
+uint __cdecl XModelGetNumLods(XModel *model)
 
 {
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xb7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_1->numLods == '\0') {
+  if (model->numLods == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xb8,
                        ASSERT_TYPE_ASSERT,"( model->numLods ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (6 < param_1->numLods) {
+  if (6 < model->numLods) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xb9,
                        ASSERT_TYPE_ASSERT,
                        "( model->numLods ) <= ( ( sizeof( *array_counter( model->lodInfo ) ) + 0 ) )"
                        ,"%s <= %s\n\t%u, %u");
   }
-  return (uint)param_1->numLods;
+  return (uint)model->numLods;
 }
 
 
@@ -510,45 +510,45 @@ uint __cdecl XModelGetNumLods(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelHasRigidVertListChildren(XModel *param_1)
+bool __cdecl XModelHasRigidVertListChildren(XModel *model)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  bool bVar4;
-  uint uVar5;
-  char *pcVar6;
+  int line;
+  bool bVar3;
+  uint uVar4;
+  char *expr;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar5 = param_1->flags >> 0x13;
-  bVar4 = (bool)((byte)uVar5 & 1);
-  bVar1 = XModelHasRigidVertListChildrenInternalSurfs(param_1);
-  bVar2 = XModelHasAnyDefaultSurfsOrStreamedSurfs(param_1);
+  uVar4 = model->flags >> 0x13;
+  bVar3 = (bool)((byte)uVar4 & 1);
+  bVar1 = XModelHasRigidVertListChildrenInternalSurfs(model);
+  bVar2 = XModelHasAnyDefaultSurfsOrStreamedSurfs(model);
   if (bVar2) {
-    return bVar4;
+    return bVar3;
   }
   if (bVar1) {
-    if ((uVar5 & 1) != 0) {
-      return bVar4;
+    if ((uVar4 & 1) != 0) {
+      return bVar3;
     }
-    pcVar6 = "( ( flaggedHasRigidVertList ) )";
-    iVar3 = 0xca;
+    expr = "( ( flaggedHasRigidVertList ) )";
+    line = 0xca;
   }
   else {
-    if ((uVar5 & 1) == 0) {
-      return bVar4;
+    if ((uVar4 & 1) == 0) {
+      return bVar3;
     }
-    pcVar6 = "( ( !flaggedHasRigidVertList ) )";
-    iVar3 = 0xce;
+    expr = "( ( !flaggedHasRigidVertList ) )";
+    line = 0xce;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",iVar3,
-                     ASSERT_TYPE_ASSERT,pcVar6,"( model->name ) = %s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"( model->name ) = %s");
 }
 
 
@@ -569,15 +569,15 @@ bool __cdecl XModelHasRigidVertListChildren(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelHasMaterialsWithStreamedImages(XModel *param_1)
+bool __cdecl XModelHasMaterialsWithStreamedImages(XModel *model)
 
 {
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  return (bool)((byte)(param_1->flags >> 0x19) & 1);
+  return (bool)((byte)(model->flags >> 0x19) & 1);
 }
 
 
@@ -598,7 +598,7 @@ bool __cdecl XModelHasMaterialsWithStreamedImages(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XModelSetupForNewSurfaces(XModel *param_1)
+void __cdecl XModelSetupForNewSurfaces(XModel *model)
 
 {
   XModelSurfs *pXVar1;
@@ -621,23 +621,23 @@ void __cdecl XModelSetupForNewSurfaces(XModel *param_1)
   uint uVar18;
   ushort *puVar20;
   uint uVar21;
-  int iVar23;
+  int val;
   ulonglong uVar19;
   ulonglong uVar22;
-  ulonglong uVar24;
+  ulonglong uVar23;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  param_1->flags = param_1->flags & 0xfff3ffff;
-  uVar24 = 0;
-  iVar23 = 0;
-  if (param_1->numLods != '\0') {
-    puVar20 = &param_1->lodInfo[0].numsurfs;
-    uVar19 = uVar24;
-    uVar22 = uVar24;
+  model->flags = model->flags & 0xfff3ffff;
+  uVar23 = 0;
+  val = 0;
+  if (model->numLods != '\0') {
+    puVar20 = &model->lodInfo[0].numsurfs;
+    uVar19 = uVar23;
+    uVar22 = uVar23;
     do {
       if (*puVar20 != 0) {
         DB_ValidateRegistryState();
@@ -647,7 +647,7 @@ void __cdecl XModelSetupForNewSurfaces(XModel *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x107,
                              ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
         }
-        pXVar17 = XModelGetLodInfo(param_1,(uint)uVar22);
+        pXVar17 = XModelGetLodInfo(model,(uint)uVar22);
         uVar21 = (uint)uVar19;
         if ((pXVar17->surfs != (XSurface *)0x0) &&
            (bVar15 = Stream_MeshIsSafeToUse(pXVar17->modelSurfsStaging), bVar15)) {
@@ -684,15 +684,15 @@ void __cdecl XModelSetupForNewSurfaces(XModel *param_1)
                               );
           }
           puVar20[1] = (ushort)uVar19;
-          uVar19 = uVar24;
+          uVar19 = uVar23;
           if (pXVar1->numsurfs != 0) {
             do {
               pXVar2 = pXVar1->surfs;
               if (((byte)pXVar2[uVar19].flags >> 1 & 1) != 0) {
-                param_1->flags = param_1->flags | 0x40000;
+                model->flags = model->flags | 0x40000;
               }
               if (1 < pXVar2[uVar19].rigidVertListCount) {
-                param_1->flags = param_1->flags | 0x80000;
+                model->flags = model->flags | 0x80000;
               }
               uVar18 = (int)uVar19 + 1;
               uVar19 = (ulonglong)uVar18;
@@ -701,14 +701,14 @@ void __cdecl XModelSetupForNewSurfaces(XModel *param_1)
         }
         uVar19 = (ulonglong)(uVar21 + *puVar20);
       }
-      iVar23 = (int)uVar19;
+      val = (int)uVar19;
       uVar21 = (uint)uVar22 + 1;
       uVar22 = (ulonglong)uVar21;
       puVar20 = puVar20 + 0x20;
-    } while ((int)uVar21 < (int)(uint)param_1->numLods);
+    } while ((int)uVar21 < (int)(uint)model->numLods);
   }
-  uVar16 = truncate_cast<unsigned_short,int>(iVar23);
-  param_1->numsurfs = uVar16;
+  uVar16 = truncate_cast<unsigned_short,int>(val);
+  model->numsurfs = uVar16;
   return;
 }
 
@@ -730,19 +730,19 @@ void __cdecl XModelSetupForNewSurfaces(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XModelGetLodOutDist(XModel *param_1)
+float __cdecl XModelGetLodOutDist(XModel *model)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = XModelGetNumLods(param_1);
+  uVar1 = XModelGetNumLods(model);
   iVar2 = uVar1 - 1;
   if ((s_testLods[iVar2].distanceFlags != USE_LODINFO_DISTANCE) &&
      (s_testLods[iVar2].distanceFlags == USE_CUSTOM_DISTANCE)) {
     return s_testLods[iVar2].distance;
   }
-  return param_1->lodInfo[iVar2].dist;
+  return model->lodInfo[iVar2].dist;
 }
 
 
@@ -764,7 +764,7 @@ float __cdecl XModelGetLodOutDist(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetDesiredLodForDistInternal<1>(XModel *param_1,float param_2,float param_3)
+uint __cdecl XModelGetDesiredLodForDistInternal<1>(XModel *model,float dist,float cullDist)
 
 {
   float fVar1;
@@ -774,19 +774,19 @@ uint __cdecl XModelGetDesiredLodForDistInternal<1>(XModel *param_1,float param_2
   float *pfVar5;
   ulonglong uVar6;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar2 = XModelGetNumLods(param_1);
+  uVar2 = XModelGetNumLods(model);
   uVar2 = uVar2 - 1;
-  uVar3 = XModelHighLod(param_1);
+  uVar3 = XModelHighLod(model);
   uVar6 = (ulonglong)uVar3;
   if (g_testLodToColLod == false) {
     if (uVar3 < uVar2) {
       pTVar4 = &s_testLods[uVar6].distanceFlags;
-      pfVar5 = &param_1->lodInfo[uVar6].dist;
+      pfVar5 = &model->lodInfo[uVar6].dist;
       do {
         uVar3 = (uint)uVar6;
         if (((TestLod *)(pTVar4 + -1))->enableFlags == FORCE_ENABLE) {
@@ -799,7 +799,7 @@ uint __cdecl XModelGetDesiredLodForDistInternal<1>(XModel *param_1,float param_2
           else {
             fVar1 = *(float *)(pTVar4 + 3);
           }
-          if (param_2 < fVar1) {
+          if (dist < fVar1) {
             return uVar3;
           }
         }
@@ -814,18 +814,18 @@ uint __cdecl XModelGetDesiredLodForDistInternal<1>(XModel *param_1,float param_2
     if (s_testLods[uVar2].enableFlags != FORCE_DISABLE) {
       if ((s_testLods[uVar2].distanceFlags == USE_LODINFO_DISTANCE) ||
          (s_testLods[uVar2].distanceFlags != USE_CUSTOM_DISTANCE)) {
-        fVar1 = param_1->lodInfo[uVar2].dist;
+        fVar1 = model->lodInfo[uVar2].dist;
       }
       else {
         fVar1 = s_testLods[uVar2].distance;
       }
-      if (param_3 < fVar1) {
+      if (cullDist < fVar1) {
         return uVar2;
       }
     }
   }
-  else if (param_1->collLod < 6) {
-    return (uint)param_1->collLod;
+  else if (model->collLod < 6) {
+    return (uint)model->collLod;
   }
   return 6;
 }
@@ -848,17 +848,17 @@ uint __cdecl XModelGetDesiredLodForDistInternal<1>(XModel *param_1,float param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XModelRequestLod(XModel *param_1,uint param_2)
+void __cdecl XModelRequestLod(XModel *model,uint lod)
 
 {
   XModelLodInfo *pXVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar1 = XModelGetLodInfo(param_1,param_2);
+  pXVar1 = XModelGetLodInfo(model,lod);
   if (pXVar1->modelSurfsStaging != (XModelSurfs *)0x0) {
     Stream_RequestMesh(pXVar1->modelSurfsStaging);
   }
@@ -884,7 +884,9 @@ void __cdecl XModelRequestLod(XModel *param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetBestUsableLod_Internal(XModel *param_1,uint param_2,uint param_3,bool param_4)
+uint __cdecl
+XModelGetBestUsableLod_Internal
+          (XModel *model,uint desiredLod,uint lodCountOverride,bool streamTouchNeededLods)
 
 {
   XModelSurfs *pXVar1;
@@ -893,83 +895,83 @@ uint __cdecl XModelGetBestUsableLod_Internal(XModel *param_1,uint param_2,uint p
   uint uVar4;
   XModelLodInfo *pXVar5;
   ulonglong uVar6;
-  int iVar7;
+  int amount;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x195,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if ((param_2 != 6) && (param_3 <= param_2)) {
+  if ((desiredLod != 6) && (lodCountOverride <= desiredLod)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x196,
                        ASSERT_TYPE_ASSERT,
                        "(desiredLod == XMODEL_LOD_CULLED_OUT || desiredLod < lodCountOverride)","%s"
                       );
   }
-  uVar3 = XModelGetNumLods(param_1);
-  if (uVar3 < param_3) {
+  uVar3 = XModelGetNumLods(model);
+  if (uVar3 < lodCountOverride) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x199,
                        ASSERT_TYPE_ASSERT,"( lodCountOverride ) <= ( lodCount )",
                        "%s <= %s\n\t%u, %u");
   }
-  if (param_2 == 6) {
-    pXVar1 = param_1->lodInfo[uVar3 - 1].modelSurfsStaging;
-    if ((pXVar1 != (XModelSurfs *)0x0) && (param_4)) {
+  if (desiredLod == 6) {
+    pXVar1 = model->lodInfo[uVar3 - 1].modelSurfsStaging;
+    if ((pXVar1 != (XModelSurfs *)0x0) && (streamTouchNeededLods)) {
       Stream_RequestMesh(pXVar1);
     }
   }
   else {
-    bVar2 = XModelIsLodUsable(param_1,param_2);
+    bVar2 = XModelIsLodUsable(model,desiredLod);
     if (bVar2) {
-      if (!param_4) {
-        return param_2;
+      if (!streamTouchNeededLods) {
+        return desiredLod;
       }
-      Stream_UsedMesh(param_1->lodInfo[param_2].modelSurfsStaging);
-      return param_2;
+      Stream_UsedMesh(model->lodInfo[desiredLod].modelSurfsStaging);
+      return desiredLod;
     }
-    uVar6 = (ulonglong)param_2;
-    pXVar1 = param_1->lodInfo[uVar6].modelSurfsStaging;
-    if ((pXVar1 != (XModelSurfs *)0x0) && (param_4)) {
+    uVar6 = (ulonglong)desiredLod;
+    pXVar1 = model->lodInfo[uVar6].modelSurfsStaging;
+    if ((pXVar1 != (XModelSurfs *)0x0) && (streamTouchNeededLods)) {
       Stream_RequestMesh(pXVar1);
     }
-    uVar4 = XModelHighLod(param_1);
-    uVar3 = param_2;
+    uVar4 = XModelHighLod(model);
+    uVar3 = desiredLod;
     while (uVar3 = uVar3 - 1, (int)uVar4 <= (int)uVar3) {
-      if (param_1 == (XModel *)0x0) {
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pXVar5 = XModelGetLodInfo(param_1,uVar3);
+      pXVar5 = XModelGetLodInfo(model,uVar3);
       if ((pXVar5->surfs != (XSurface *)0x0) &&
          (bVar2 = Stream_MeshIsSafeToUse(pXVar5->modelSurfsStaging), bVar2)) {
-        if (param_4) {
-          Stream_UsedMesh(param_1->lodInfo[(int)uVar3].modelSurfsStaging);
+        if (streamTouchNeededLods) {
+          Stream_UsedMesh(model->lodInfo[(int)uVar3].modelSurfsStaging);
           return uVar3;
         }
         return uVar3;
       }
     }
-    iVar7 = 0x10;
-    while (param_2 = param_2 + 1, param_2 < param_3) {
-      if (param_1 == (XModel *)0x0) {
+    amount = 0x10;
+    while (desiredLod = desiredLod + 1, desiredLod < lodCountOverride) {
+      if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      pXVar5 = XModelGetLodInfo(param_1,param_2);
+      pXVar5 = XModelGetLodInfo(model,desiredLod);
       if ((pXVar5->surfs != (XSurface *)0x0) &&
          (bVar2 = Stream_MeshIsSafeToUse(pXVar5->modelSurfsStaging), bVar2)) {
-        if (!param_4) {
-          return param_2;
+        if (!streamTouchNeededLods) {
+          return desiredLod;
         }
-        Stream_BoostMesh(param_1->lodInfo[uVar6].modelSurfsStaging,iVar7);
-        Stream_UsedMesh(param_1->lodInfo[param_2].modelSurfsStaging);
-        return param_2;
+        Stream_BoostMesh(model->lodInfo[uVar6].modelSurfsStaging,amount);
+        Stream_UsedMesh(model->lodInfo[desiredLod].modelSurfsStaging);
+        return desiredLod;
       }
-      iVar7 = iVar7 * 2;
+      amount = amount * 2;
     }
   }
   return 6;
@@ -993,18 +995,18 @@ uint __cdecl XModelGetBestUsableLod_Internal(XModel *param_1,uint param_2,uint p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetBestUsableLod(XModel *param_1,uint param_2,bool param_3)
+uint __cdecl XModelGetBestUsableLod(XModel *model,uint desiredLod,bool streamTouchNeededLods)
 
 {
   uint uVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar1 = XModelGetNumLods(param_1);
-  uVar1 = XModelGetBestUsableLod_Internal(param_1,param_2,uVar1,param_3);
+  uVar1 = XModelGetNumLods(model);
+  uVar1 = XModelGetBestUsableLod_Internal(model,desiredLod,uVar1,streamTouchNeededLods);
   return uVar1;
 }
 
@@ -1027,21 +1029,22 @@ uint __cdecl XModelGetBestUsableLod(XModel *param_1,uint param_2,bool param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-XModelGetBestUsableLodOverrideLowest(XModel *param_1,uint param_2,uint param_3,bool param_4)
+XModelGetBestUsableLodOverrideLowest
+          (XModel *model,uint desiredLod,uint lowestLod,bool streamTouchNeededLods)
 
 {
   uint uVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar1 = XModelGetNumLods(param_1);
-  if (param_3 + 1 < uVar1) {
-    uVar1 = param_3 + 1;
+  uVar1 = XModelGetNumLods(model);
+  if (lowestLod + 1 < uVar1) {
+    uVar1 = lowestLod + 1;
   }
-  uVar1 = XModelGetBestUsableLod_Internal(param_1,param_2,uVar1,param_4);
+  uVar1 = XModelGetBestUsableLod_Internal(model,desiredLod,uVar1,streamTouchNeededLods);
   return uVar1;
 }
 
@@ -1063,20 +1066,20 @@ XModelGetBestUsableLodOverrideLowest(XModel *param_1,uint param_2,uint param_3,b
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetUsableLodForDist(XModel *param_1,float param_2,float param_3)
+uint __cdecl XModelGetUsableLodForDist(XModel *model,float dist,float cullDist)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint lodCountOverride;
   
-  uVar1 = XModelGetDesiredLodForDistInternal<1>(param_1,param_2,param_3);
-  if (param_1 == (XModel *)0x0) {
+  uVar1 = XModelGetDesiredLodForDistInternal<1>(model,dist,cullDist);
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar2 = XModelGetNumLods(param_1);
-  uVar1 = XModelGetBestUsableLod_Internal(param_1,uVar1,uVar2,true);
+  lodCountOverride = XModelGetNumLods(model);
+  uVar1 = XModelGetBestUsableLod_Internal(model,uVar1,lodCountOverride,true);
   return uVar1;
 }
 
@@ -1099,7 +1102,7 @@ uint __cdecl XModelGetUsableLodForDist(XModel *param_1,float param_2,float param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl XModelGetDesiredLodForDist(XModel *param_1,float param_2,float param_3)
+uint __cdecl XModelGetDesiredLodForDist(XModel *model,float dist,float cullDist)
 
 {
   float fVar1;
@@ -1109,19 +1112,19 @@ uint __cdecl XModelGetDesiredLodForDist(XModel *param_1,float param_2,float para
   float *pfVar5;
   ulonglong uVar6;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  uVar2 = XModelGetNumLods(param_1);
+  uVar2 = XModelGetNumLods(model);
   uVar2 = uVar2 - 1;
-  uVar3 = XModelHighLod(param_1);
+  uVar3 = XModelHighLod(model);
   uVar6 = (ulonglong)uVar3;
   if (g_testLodToColLod == false) {
     if (uVar3 < uVar2) {
       pTVar4 = &s_testLods[uVar6].distanceFlags;
-      pfVar5 = &param_1->lodInfo[uVar6].dist;
+      pfVar5 = &model->lodInfo[uVar6].dist;
       do {
         uVar3 = (uint)uVar6;
         if (((TestLod *)(pTVar4 + -1))->enableFlags == FORCE_ENABLE) {
@@ -1134,7 +1137,7 @@ uint __cdecl XModelGetDesiredLodForDist(XModel *param_1,float param_2,float para
           else {
             fVar1 = *(float *)(pTVar4 + 3);
           }
-          if (param_2 < fVar1) {
+          if (dist < fVar1) {
             return uVar3;
           }
         }
@@ -1149,18 +1152,18 @@ uint __cdecl XModelGetDesiredLodForDist(XModel *param_1,float param_2,float para
     if (s_testLods[uVar2].enableFlags != FORCE_DISABLE) {
       if ((s_testLods[uVar2].distanceFlags == USE_LODINFO_DISTANCE) ||
          (s_testLods[uVar2].distanceFlags != USE_CUSTOM_DISTANCE)) {
-        fVar1 = param_1->lodInfo[uVar2].dist;
+        fVar1 = model->lodInfo[uVar2].dist;
       }
       else {
         fVar1 = s_testLods[uVar2].distance;
       }
-      if (param_3 < fVar1) {
+      if (cullDist < fVar1) {
         return uVar2;
       }
     }
   }
-  else if (param_1->collLod < 6) {
-    return (uint)param_1->collLod;
+  else if (model->collLod < 6) {
+    return (uint)model->collLod;
   }
   return 6;
 }
@@ -1168,7 +1171,8 @@ uint __cdecl XModelGetDesiredLodForDist(XModel *param_1,float param_2,float para
 
 // 141985480  XModelGetMaterialLodForDist  (xanim/xmodel_utils.cpp:528)
 
-float __cdecl XModelGetMaterialLodForDist(float param_1,float param_2,MaterialLodSettings *param_3)
+float __cdecl
+XModelGetMaterialLodForDist(float radius,float dist,MaterialLodSettings *materialLodSettings)
 
 {
   float fVar1;
@@ -1176,60 +1180,60 @@ float __cdecl XModelGetMaterialLodForDist(float param_1,float param_2,MaterialLo
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  if (param_3->m_lodOverride < 0) {
-    fVar1 = param_3->m_lodThresholds[0];
+  if (materialLodSettings->m_lodOverride < 0) {
+    fVar1 = materialLodSettings->m_lodThresholds[0];
     auVar3 = SUB6416(ZEXT464(0x3f800000),0);
     if (fVar1 != -0.0) {
       auVar3 = ZEXT416((uint)(-1.0 / fVar1));
     }
     auVar2._8_8_ = 0;
     auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-    auVar4._0_4_ = (float)param_3->m_minLod;
+    auVar4._0_4_ = (float)materialLodSettings->m_minLod;
     auVar4._4_12_ = SUB1612(auVar2 << 0x40,4);
-    auVar3 = vmaxss_avx(ZEXT416((uint)(((param_1 / (param_2 + 0.001)) * 2.118673 *
-                                        param_3->m_invFovScale - fVar1) * auVar3._0_4_ + 1.0)),
-                        auVar4);
+    auVar3 = vmaxss_avx(ZEXT416((uint)(((radius / (dist + 0.001)) * 2.118673 *
+                                        materialLodSettings->m_invFovScale - fVar1) * auVar3._0_4_ +
+                                      1.0)),auVar4);
     auVar3 = vmaxss_avx(auVar3,ZEXT816(0));
     auVar3 = vminss_avx(auVar3,SUB6416(ZEXT464(0x3f800000),0));
     return auVar3._0_4_;
   }
-  return (float)param_3->m_lodOverride;
+  return (float)materialLodSettings->m_lodOverride;
 }
 
 
 // 1419864A0  XModelSetTestLodLevel  (xanim/xmodel_utils.cpp:553)
 
-void __cdecl XModelSetTestLodLevel(uint param_1,TestLodEnableFlags param_2)
+void __cdecl XModelSetTestLodLevel(uint lodLevel,TestLodEnableFlags enableFlags)
 
 {
-  if (5 < param_1) {
+  if (5 < lodLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lodLevel ) < (unsigned)( NUM_LODS )",
                        "lodLevel doesn\'t index NUM_LODS\n\t%i not in [0, %i)");
   }
-  s_testLods[param_1].enableFlags = param_2;
+  s_testLods[lodLevel].enableFlags = enableFlags;
   return;
 }
 
 
 // 141986520  XModelSetTestLodLevel  (xanim/xmodel_utils.cpp:563)
 
-void __cdecl XModelSetTestLodLevel(uint param_1,TestLodEnableFlags param_2,float param_3)
+void __cdecl XModelSetTestLodLevel(uint lodLevel,TestLodEnableFlags enableFlags,float dist)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_1;
-  if (5 < param_1) {
+  uVar1 = (ulonglong)lodLevel;
+  if (5 < lodLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x234,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lodLevel ) < (unsigned)( NUM_LODS )",
                        "lodLevel doesn\'t index NUM_LODS\n\t%i not in [0, %i)");
   }
-  s_testLods[uVar1].enableFlags = param_2;
-  *(bool *)(uVar1 * 8 + 0x1500d49f9) = -1.0 < param_3;
-  s_testLods[uVar1].distance = param_3;
+  s_testLods[uVar1].enableFlags = enableFlags;
+  *(bool *)(uVar1 * 8 + 0x1500d49f9) = -1.0 < dist;
+  s_testLods[uVar1].distance = dist;
   return;
 }
 
@@ -1240,14 +1244,14 @@ void __cdecl XModelSetTestLodLevel(uint param_1,TestLodEnableFlags param_2,float
 // global r_showCullXModels 1526fb750 HighGlobal dvar_t * (8)
 // global r_showCullSModels 1526fb748 HighGlobal dvar_t * (8)
 
-void __cdecl XModelSetTestLodToColLod(bool param_1)
+void __cdecl XModelSetTestLodToColLod(bool enable)
 
 {
-  if (g_testLodToColLod == param_1) {
+  if (g_testLodToColLod == enable) {
     return;
   }
-  g_testLodToColLod = param_1;
-  if (param_1) {
+  g_testLodToColLod = enable;
+  if (enable) {
     Dvar_SetInt_Internal(r_showCull,0);
     Dvar_SetBool_Internal(r_showCullXModels,true);
     Dvar_SetBool_Internal(r_showCullSModels,true);
@@ -1278,10 +1282,10 @@ void __cdecl XModelSetTestLodToColLod(bool param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelShouldShowBounds(XModel *param_1)
+bool __cdecl XModelShouldShowBounds(XModel *model)
 
 {
-  if ((g_testLodToColLod) && (1 < (byte)(param_1->collLod - 6))) {
+  if ((g_testLodToColLod) && (1 < (byte)(model->collLod - 6))) {
     return false;
   }
   return true;
@@ -1290,7 +1294,7 @@ bool __cdecl XModelShouldShowBounds(XModel *param_1)
 
 // 141986900  XModelSurfsGetVertCount  (xanim/xmodel_utils.cpp:629)
 
-uint __cdecl XModelSurfsGetVertCount(XModelSurfs *param_1)
+uint __cdecl XModelSurfsGetVertCount(XModelSurfs *surfs)
 
 {
   ushort *puVar1;
@@ -1305,19 +1309,19 @@ uint __cdecl XModelSurfsGetVertCount(XModelSurfs *param_1)
   
   uVar4 = 0;
   uVar3 = 0;
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (surfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.cpp",0x278,
                        ASSERT_TYPE_ASSERT,"(surfs)","%s");
   }
-  uVar9 = (ulonglong)param_1->numsurfs;
+  uVar9 = (ulonglong)surfs->numsurfs;
   uVar8 = uVar4;
   uVar6 = uVar3;
   uVar5 = uVar3;
   if (1 < uVar9) {
     lVar2 = (uVar9 - 2 >> 1) + 1;
     uVar8 = lVar2 * 2;
-    puVar1 = &param_1->surfs[1].vertCount;
+    puVar1 = &surfs->surfs[1].vertCount;
     uVar7 = uVar4;
     do {
       uVar5 = (int)uVar4 + (uint)puVar1[-0x60];
@@ -1329,7 +1333,7 @@ uint __cdecl XModelSurfsGetVertCount(XModelSurfs *param_1)
     } while (lVar2 != 0);
   }
   if ((longlong)uVar8 < (longlong)uVar9) {
-    uVar3 = (uint)param_1->surfs[uVar8].vertCount;
+    uVar3 = (uint)surfs->surfs[uVar8].vertCount;
   }
   return uVar6 + uVar5 + uVar3;
 }
@@ -1338,73 +1342,75 @@ uint __cdecl XModelSurfsGetVertCount(XModelSurfs *param_1)
 // 141984D70  XModelEncodeLightGridVolumeData  (xanim/xmodel_utils.cpp:661)
 
 uint __cdecl
-XModelEncodeLightGridVolumeData(float param_1,float param_2,float param_3,int param_4,bool param_5)
+XModelEncodeLightGridVolumeData
+          (float lgvDensity,float lgvThinPush,float lgvThinShrink,int lgvThinStableIn,
+          bool lgvBoostWidth)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  if (1 < param_4) {
-    param_4 = 1;
+  if (1 < lgvThinStableIn) {
+    lgvThinStableIn = 1;
   }
-  if (param_4 < -1) {
-    param_4 = -1;
+  if (lgvThinStableIn < -1) {
+    lgvThinStableIn = -1;
   }
-  uVar3 = (param_4 + 1) * 0x20000000;
-  if ((4095.0 < param_1) || (param_1 < 1.0)) {
+  uVar3 = (lgvThinStableIn + 1) * 0x20000000;
+  if ((4095.0 < lgvDensity) || (lgvDensity < 1.0)) {
     uVar2 = 0xfff;
   }
   else {
-    uVar2 = (uint)(longlong)param_1;
+    uVar2 = (uint)(longlong)lgvDensity;
   }
-  if ((255.0 < param_2) || (param_2 < 0.0)) {
+  if ((255.0 < lgvThinPush) || (lgvThinPush < 0.0)) {
     uVar1 = 0xff;
   }
   else {
-    uVar1 = (uint)(longlong)param_2;
+    uVar1 = (uint)(longlong)lgvThinPush;
   }
-  if ((param_3 <= 1.0) && (0.0 < param_3)) {
-    return ((int)(longlong)(param_3 * 256.0) << 8 | uVar1) << 0xc | (uint)param_5 << 0x1f | uVar3 |
-           uVar2;
+  if ((lgvThinShrink <= 1.0) && (0.0 < lgvThinShrink)) {
+    return ((int)(longlong)(lgvThinShrink * 256.0) << 8 | uVar1) << 0xc |
+           (uint)lgvBoostWidth << 0x1f | uVar3 | uVar2;
   }
-  return (uVar1 | 0x10000) << 0xc | (uint)param_5 << 0x1f | uVar3 | uVar2;
+  return (uVar1 | 0x10000) << 0xc | (uint)lgvBoostWidth << 0x1f | uVar3 | uVar2;
 }
 
 
 // 141984D00  LGVDataGetLgvDensity  (xanim/xmodel_utils.cpp:702)
 
-float __cdecl LGVDataGetLgvDensity(uint param_1)
+float __cdecl LGVDataGetLgvDensity(uint dataBits)
 
 {
-  return (float)(param_1 & 0xfff);
+  return (float)(dataBits & 0xfff);
 }
 
 
 // 141984D20  LGVDataGetLgvThinPush  (xanim/xmodel_utils.cpp:707)
 
-float __cdecl LGVDataGetLgvThinPush(uint param_1)
+float __cdecl LGVDataGetLgvThinPush(uint dataBits)
 
 {
-  return (float)(param_1 >> 0xc & 0xff);
+  return (float)(dataBits >> 0xc & 0xff);
 }
 
 
 // 141984D40  LGVDataGetLgvThinShrink  (xanim/xmodel_utils.cpp:712)
 
-float __cdecl LGVDataGetLgvThinShrink(uint param_1)
+float __cdecl LGVDataGetLgvThinShrink(uint dataBits)
 
 {
-  return (float)(param_1 >> 0x14 & 0x1ff) * 0.00390625;
+  return (float)(dataBits >> 0x14 & 0x1ff) * 0.00390625;
 }
 
 
 // 141984CF0  LGVDataGetLgvBoostWidth  (xanim/xmodel_utils.cpp:718)
 
-bool __cdecl LGVDataGetLgvBoostWidth(uint param_1)
+bool __cdecl LGVDataGetLgvBoostWidth(uint dataBits)
 
 {
-  return SUB41(param_1 >> 0x1f,0);
+  return SUB41(dataBits >> 0x1f,0);
 }
 
 
@@ -1425,10 +1431,10 @@ bool __cdecl LGVDataGetLgvBoostWidth(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XModelGetLgvDensity(XModel *param_1)
+float __cdecl XModelGetLgvDensity(XModel *model)
 
 {
-  return (float)(param_1->lgvData & 0xfff);
+  return (float)(model->lgvData & 0xfff);
 }
 
 
@@ -1449,10 +1455,10 @@ float __cdecl XModelGetLgvDensity(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XModelGetLgvThinPush(XModel *param_1)
+float __cdecl XModelGetLgvThinPush(XModel *model)
 
 {
-  return (float)(param_1->lgvData >> 0xc & 0xff);
+  return (float)(model->lgvData >> 0xc & 0xff);
 }
 
 
@@ -1473,10 +1479,10 @@ float __cdecl XModelGetLgvThinPush(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XModelGetLgvThinShrink(XModel *param_1)
+float __cdecl XModelGetLgvThinShrink(XModel *model)
 
 {
-  return (float)(param_1->lgvData >> 0x14 & 0x1ff) * 0.00390625;
+  return (float)(model->lgvData >> 0x14 & 0x1ff) * 0.00390625;
 }
 
 
@@ -1497,10 +1503,10 @@ float __cdecl XModelGetLgvThinShrink(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl XModelGetLgvThinStable(XModel *param_1)
+int __cdecl XModelGetLgvThinStable(XModel *model)
 
 {
-  return (param_1->lgvData >> 0x1d & 3) - 1;
+  return (model->lgvData >> 0x1d & 3) - 1;
 }
 
 
@@ -1521,15 +1527,15 @@ int __cdecl XModelGetLgvThinStable(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XModelGetLgvThinData(XModel *param_1,float *param_2,float *param_3,int *param_4)
+void __cdecl XModelGetLgvThinData(XModel *model,float *thinPush,float *thinShrink,int *thinStable)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->lgvData;
-  *param_2 = (float)(uVar1 >> 0xc & 0xff);
-  *param_3 = (float)(uVar1 >> 0x14 & 0x1ff) * 0.00390625;
-  *param_4 = (param_1->lgvData >> 0x1d & 3) - 1;
+  uVar1 = model->lgvData;
+  *thinPush = (float)(uVar1 >> 0xc & 0xff);
+  *thinShrink = (float)(uVar1 >> 0x14 & 0x1ff) * 0.00390625;
+  *thinStable = (model->lgvData >> 0x1d & 3) - 1;
   return;
 }
 

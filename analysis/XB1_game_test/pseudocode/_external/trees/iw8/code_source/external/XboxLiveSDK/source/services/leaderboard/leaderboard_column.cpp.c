@@ -5,9 +5,9 @@
 leaderboard_column * __thiscall
 xbox::services::leaderboard::leaderboard_column::leaderboard_column
           (leaderboard_column *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          leaderboard_stat_type param_3)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *display_name,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *statName,
+          leaderboard_stat_type stat_type)
 
 {
   void *pvVar1;
@@ -20,32 +20,32 @@ xbox::services::leaderboard::leaderboard_column::leaderboard_column
   
   *(undefined8 *)&(this->m_displayName).field_0x10 = 0;
   *(undefined8 *)&(this->m_displayName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_displayName = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&display_name->field_0x8;
+  uVar4 = *(undefined8 *)&display_name->field_0x10;
+  uVar5 = *(undefined8 *)&display_name->field_0x18;
+  *(undefined8 *)&this->m_displayName = *(undefined8 *)display_name;
   *(undefined8 *)&(this->m_displayName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_displayName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_displayName).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&display_name->field_0x10 = 0;
+  *(undefined8 *)&display_name->field_0x18 = 7;
+  *(undefined2 *)display_name = 0;
   *(undefined8 *)&(this->m_statName).field_0x10 = 0;
   *(undefined8 *)&(this->m_statName).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_statName = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&statName->field_0x8;
+  uVar4 = *(undefined8 *)&statName->field_0x10;
+  uVar5 = *(undefined8 *)&statName->field_0x18;
+  *(undefined8 *)&this->m_statName = *(undefined8 *)statName;
   *(undefined8 *)&(this->m_statName).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_statName).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_statName).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
-  this->m_stat_type = param_3;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  *(undefined8 *)&statName->field_0x10 = 0;
+  *(undefined8 *)&statName->field_0x18 = 7;
+  *(undefined2 *)statName = 0;
+  this->m_stat_type = stat_type;
+  if (7 < *(ulonglong *)&display_name->field_0x18) {
+    pvVar1 = *(void **)display_name;
+    lVar2 = *(ulonglong *)&display_name->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -55,12 +55,12 @@ xbox::services::leaderboard::leaderboard_column::leaderboard_column
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&display_name->field_0x10 = 0;
+  *(undefined8 *)&display_name->field_0x18 = 7;
+  *(undefined2 *)display_name = 0;
+  if (7 < *(ulonglong *)&statName->field_0x18) {
+    pvVar1 = *(void **)statName;
+    lVar2 = *(ulonglong *)&statName->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -74,9 +74,9 @@ LAB_1434783b9:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&statName->field_0x10 = 0;
+  *(undefined8 *)&statName->field_0x18 = 7;
+  *(undefined2 *)statName = 0;
   return this;
 }
 

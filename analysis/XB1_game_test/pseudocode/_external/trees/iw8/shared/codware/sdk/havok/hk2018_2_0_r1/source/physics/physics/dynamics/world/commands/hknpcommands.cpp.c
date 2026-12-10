@@ -2,7 +2,7 @@
 
 // 142F71B20  exec  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/commands/hknpcommands.cpp:16)
 
-void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCommand *param_1)
+void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCommand *command)
 
 {
   undefined4 uVar1;
@@ -71,181 +71,181 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
   hkCommand *local_18;
   ushort *local_10;
   
-  uVar4 = param_1->m_secondaryType;
+  uVar4 = command->m_secondaryType;
   if (uVar4 < 0x4e) {
     uVar62 = (uint)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
     switch(uVar4) {
     case 1:
-      uVar5._0_1_ = param_1[1].m_filterBits;
-      uVar5._1_1_ = param_1[1].m_primaryType;
-      uVar5._2_2_ = param_1[1].m_secondaryType;
+      uVar5._0_1_ = command[1].m_filterBits;
+      uVar5._1_1_ = command[1].m_primaryType;
+      uVar5._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71b62. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x60))
-                (this->m_worldWriter,uVar5,(char)param_1[2].m_sizePaddedTo16,
-                 *(undefined1 *)((longlong)&param_1[2].m_sizePaddedTo16 + 1));
+                (this->m_worldWriter,uVar5,(char)command[2].m_sizePaddedTo16,
+                 *(undefined1 *)((longlong)&command[2].m_sizePaddedTo16 + 1));
       return;
     case 2:
                     /* WARNING: Could not recover jumptable at 0x000142f71b80. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x58))
-                (this->m_worldWriter,&param_1[1].m_filterBits,1,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,&command[1].m_filterBits,1,(char)command[2].m_sizePaddedTo16);
       return;
     case 3:
                     /* WARNING: Could not recover jumptable at 0x000142f71b9e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x78))
-                (this->m_worldWriter,&param_1[1].m_filterBits,1,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,&command[1].m_filterBits,1,(char)command[2].m_sizePaddedTo16);
       return;
     case 4:
-      uVar6._0_1_ = param_1[1].m_filterBits;
-      uVar6._1_1_ = param_1[1].m_primaryType;
-      uVar6._2_2_ = param_1[1].m_secondaryType;
+      uVar6._0_1_ = command[1].m_filterBits;
+      uVar6._1_1_ = command[1].m_primaryType;
+      uVar6._2_2_ = command[1].m_secondaryType;
       (**(code **)((longlong)*this->m_worldWriter + 0xe0))
-                (this->m_worldWriter,uVar6,param_1 + 2,1,
-                 CONCAT44(uVar62,(uint)(byte)param_1[2].m_secondaryType));
+                (this->m_worldWriter,uVar6,command + 2,1,
+                 CONCAT44(uVar62,(uint)(byte)command[2].m_secondaryType));
       return;
     case 5:
                     /* WARNING: Could not recover jumptable at 0x000142f71be6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xe8))
-                (this->m_worldWriter,&param_1[1].m_filterBits,1,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,&command[1].m_filterBits,1,(char)command[2].m_sizePaddedTo16);
       return;
     case 6:
-      uVar7._0_1_ = param_1[1].m_filterBits;
-      uVar7._1_1_ = param_1[1].m_primaryType;
-      uVar7._2_2_ = param_1[1].m_secondaryType;
+      uVar7._0_1_ = command[1].m_filterBits;
+      uVar7._1_1_ = command[1].m_primaryType;
+      uVar7._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71c05. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x80))
-                (this->m_worldWriter,uVar7,&param_1[2].m_secondaryType,
-                 (char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar7,&command[2].m_secondaryType,
+                 (char)command[2].m_sizePaddedTo16);
       return;
     case 7:
-      uVar8._0_1_ = param_1[1].m_filterBits;
-      uVar8._1_1_ = param_1[1].m_primaryType;
-      uVar8._2_2_ = param_1[1].m_secondaryType;
+      uVar8._0_1_ = command[1].m_filterBits;
+      uVar8._1_1_ = command[1].m_primaryType;
+      uVar8._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71c24. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x88))
-                (this->m_worldWriter,uVar8,&param_1[2].m_secondaryType,
-                 (char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar8,&command[2].m_secondaryType,
+                 (char)command[2].m_sizePaddedTo16);
       return;
     case 8:
-      uVar9._0_1_ = param_1[1].m_filterBits;
-      uVar9._1_1_ = param_1[1].m_primaryType;
-      uVar9._2_2_ = param_1[1].m_secondaryType;
+      uVar9._0_1_ = command[1].m_filterBits;
+      uVar9._1_1_ = command[1].m_primaryType;
+      uVar9._2_2_ = command[1].m_secondaryType;
       (**(code **)((longlong)*this->m_worldWriter + 0x90))
-                (this->m_worldWriter,uVar9,&param_1[2].m_secondaryType,
-                 (char)param_1[2].m_sizePaddedTo16,
-                 CONCAT44(uVar62,(uint)*(byte *)((longlong)&param_1[2].m_sizePaddedTo16 + 1)));
+                (this->m_worldWriter,uVar9,&command[2].m_secondaryType,
+                 (char)command[2].m_sizePaddedTo16,
+                 CONCAT44(uVar62,(uint)*(byte *)((longlong)&command[2].m_sizePaddedTo16 + 1)));
       return;
     case 9:
-      uVar10._0_1_ = param_1[1].m_filterBits;
-      uVar10._1_1_ = param_1[1].m_primaryType;
-      uVar10._2_2_ = param_1[1].m_secondaryType;
+      uVar10._0_1_ = command[1].m_filterBits;
+      uVar10._1_1_ = command[1].m_primaryType;
+      uVar10._2_2_ = command[1].m_secondaryType;
       (**(code **)((longlong)*this->m_worldWriter + 0x98))
-                (this->m_worldWriter,uVar10,&param_1[2].m_secondaryType,&param_1[5].m_filterBits,
+                (this->m_worldWriter,uVar10,&command[2].m_secondaryType,&command[5].m_filterBits,
                  (ulonglong)uVar62 << 0x20);
       return;
     case 10:
-      uVar11._0_1_ = param_1[1].m_filterBits;
-      uVar11._1_1_ = param_1[1].m_primaryType;
-      uVar11._2_2_ = param_1[1].m_secondaryType;
+      uVar11._0_1_ = command[1].m_filterBits;
+      uVar11._1_1_ = command[1].m_primaryType;
+      uVar11._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71c90. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xa0))
-                (this->m_worldWriter,uVar11,&param_1[2].m_secondaryType,0);
+                (this->m_worldWriter,uVar11,&command[2].m_secondaryType,0);
       return;
     case 0xb:
-      uVar12._0_1_ = param_1[1].m_filterBits;
-      uVar12._1_1_ = param_1[1].m_primaryType;
-      uVar12._2_2_ = param_1[1].m_secondaryType;
+      uVar12._0_1_ = command[1].m_filterBits;
+      uVar12._1_1_ = command[1].m_primaryType;
+      uVar12._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71cad. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xa8))
-                (this->m_worldWriter,uVar12,&param_1[2].m_secondaryType,0);
+                (this->m_worldWriter,uVar12,&command[2].m_secondaryType,0);
       return;
     case 0xc:
-      uVar13._0_1_ = param_1[1].m_filterBits;
-      uVar13._1_1_ = param_1[1].m_primaryType;
-      uVar13._2_2_ = param_1[1].m_secondaryType;
+      uVar13._0_1_ = command[1].m_filterBits;
+      uVar13._1_1_ = command[1].m_primaryType;
+      uVar13._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71cca. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xb8))
-                (this->m_worldWriter,uVar13,&param_1[2].m_secondaryType,0);
+                (this->m_worldWriter,uVar13,&command[2].m_secondaryType,0);
       return;
     case 0xd:
-      uVar14._0_1_ = param_1[1].m_filterBits;
-      uVar14._1_1_ = param_1[1].m_primaryType;
-      uVar14._2_2_ = param_1[1].m_secondaryType;
+      uVar14._0_1_ = command[1].m_filterBits;
+      uVar14._1_1_ = command[1].m_primaryType;
+      uVar14._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71ce7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xc0))
-                (this->m_worldWriter,uVar14,&param_1[2].m_secondaryType,0);
+                (this->m_worldWriter,uVar14,&command[2].m_secondaryType,0);
       return;
     case 0xe:
-      uVar15._0_1_ = param_1[1].m_filterBits;
-      uVar15._1_1_ = param_1[1].m_primaryType;
-      uVar15._2_2_ = param_1[1].m_secondaryType;
+      uVar15._0_1_ = command[1].m_filterBits;
+      uVar15._1_1_ = command[1].m_primaryType;
+      uVar15._2_2_ = command[1].m_secondaryType;
       (**(code **)((longlong)*this->m_worldWriter + 200))
-                (this->m_worldWriter,uVar15,&param_1[2].m_secondaryType,&param_1[5].m_filterBits,
+                (this->m_worldWriter,uVar15,&command[2].m_secondaryType,&command[5].m_filterBits,
                  (ulonglong)uVar62 << 0x20);
       return;
     case 0xf:
-      uVar16._0_1_ = param_1[1].m_filterBits;
-      uVar16._1_1_ = param_1[1].m_primaryType;
-      uVar16._2_2_ = param_1[1].m_secondaryType;
+      uVar16._0_1_ = command[1].m_filterBits;
+      uVar16._1_1_ = command[1].m_primaryType;
+      uVar16._2_2_ = command[1].m_secondaryType;
       (**(code **)((longlong)*this->m_worldWriter + 0xb0))
-                (this->m_worldWriter,uVar16,&param_1[2].m_secondaryType,&param_1[5].m_filterBits,
+                (this->m_worldWriter,uVar16,&command[2].m_secondaryType,&command[5].m_filterBits,
                  (ulonglong)uVar62 << 0x20);
       return;
     case 0x10:
-      uVar1._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar1._2_1_ = param_1[2].m_filterBits;
-      uVar1._3_1_ = param_1[2].m_primaryType;
-      uVar17._0_1_ = param_1[1].m_filterBits;
-      uVar17._1_1_ = param_1[1].m_primaryType;
-      uVar17._2_2_ = param_1[1].m_secondaryType;
+      uVar1._0_2_ = command[2].m_sizePaddedTo16;
+      uVar1._2_1_ = command[2].m_filterBits;
+      uVar1._3_1_ = command[2].m_primaryType;
+      uVar17._0_1_ = command[1].m_filterBits;
+      uVar17._1_1_ = command[1].m_primaryType;
+      uVar17._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71d4f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1b0))(this->m_worldWriter,uVar17,uVar1);
       return;
     case 0x11:
-      uVar18._0_1_ = param_1[1].m_filterBits;
-      uVar18._1_1_ = param_1[1].m_primaryType;
-      uVar18._2_2_ = param_1[1].m_secondaryType;
+      uVar18._0_1_ = command[1].m_filterBits;
+      uVar18._1_1_ = command[1].m_primaryType;
+      uVar18._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71d6f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xd0))
-                (this->m_worldWriter,uVar18,(char)param_1[2].m_sizePaddedTo16,
-                 *(undefined1 *)((longlong)&param_1[2].m_sizePaddedTo16 + 1));
+                (this->m_worldWriter,uVar18,(char)command[2].m_sizePaddedTo16,
+                 *(undefined1 *)((longlong)&command[2].m_sizePaddedTo16 + 1));
       return;
     case 0x12:
-      uVar19._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar19._2_1_ = param_1[2].m_filterBits;
-      uVar19._3_1_ = param_1[2].m_primaryType;
-      uVar20._0_1_ = param_1[1].m_filterBits;
-      uVar20._1_1_ = param_1[1].m_primaryType;
-      uVar20._2_2_ = param_1[1].m_secondaryType;
+      uVar19._0_2_ = command[2].m_sizePaddedTo16;
+      uVar19._2_1_ = command[2].m_filterBits;
+      uVar19._3_1_ = command[2].m_primaryType;
+      uVar20._0_1_ = command[1].m_filterBits;
+      uVar20._1_1_ = command[1].m_primaryType;
+      uVar20._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71d8e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 400))
-                (this->m_worldWriter,uVar20,uVar19,(char)param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar20,uVar19,(char)command[2].m_secondaryType);
       return;
     case 0x13:
-      iVar21._0_2_ = param_1[2].m_sizePaddedTo16;
-      iVar21._2_1_ = param_1[2].m_filterBits;
-      iVar21._3_1_ = param_1[2].m_primaryType;
+      iVar21._0_2_ = command[2].m_sizePaddedTo16;
+      iVar21._2_1_ = command[2].m_filterBits;
+      iVar21._3_1_ = command[2].m_primaryType;
       phVar61 = this->m_worldWriter;
-      uVar22._0_1_ = param_1[1].m_filterBits;
-      uVar22._1_1_ = param_1[1].m_primaryType;
-      uVar22._2_2_ = param_1[1].m_secondaryType;
+      uVar22._0_1_ = command[1].m_filterBits;
+      uVar22._1_1_ = command[1].m_primaryType;
+      uVar22._2_2_ = command[1].m_secondaryType;
       if (iVar21 == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142f71db6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
         (**(code **)((longlong)*phVar61 + 0xf0))
-                  (phVar61,uVar22,*(undefined4 *)&param_1[2].m_secondaryType);
+                  (phVar61,uVar22,*(undefined4 *)&command[2].m_secondaryType);
         return;
       }
                     /* WARNING: Could not recover jumptable at 0x000142f71dc1. Too many branches */
@@ -253,82 +253,82 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
       (**(code **)((longlong)*phVar61 + 0xf8))
                 (phVar61,uVar22,
                  switchD_14300e9b1::caseD_2.e_magic +
-                 (&switchD_142f71b46::switchdataD_142f722e0)[uVar4],param_1[3].m_filterBits);
+                 (&switchD_142f71b46::switchdataD_142f722e0)[uVar4],command[3].m_filterBits);
       return;
     case 0x14:
-      uVar23._0_1_ = param_1[1].m_filterBits;
-      uVar23._1_1_ = param_1[1].m_primaryType;
-      uVar23._2_2_ = param_1[1].m_secondaryType;
+      uVar23._0_1_ = command[1].m_filterBits;
+      uVar23._1_1_ = command[1].m_primaryType;
+      uVar23._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71de0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x100))
-                (this->m_worldWriter,uVar23,&param_1[2].m_secondaryType,
-                 (char)param_1[10].m_secondaryType);
+                (this->m_worldWriter,uVar23,&command[2].m_secondaryType,
+                 (char)command[10].m_secondaryType);
       return;
     case 0x15:
-      uVar24._0_1_ = param_1[1].m_filterBits;
-      uVar24._1_1_ = param_1[1].m_primaryType;
-      uVar24._2_2_ = param_1[1].m_secondaryType;
+      uVar24._0_1_ = command[1].m_filterBits;
+      uVar24._1_1_ = command[1].m_primaryType;
+      uVar24._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71dfe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x100))
-                (this->m_worldWriter,uVar24,0,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar24,0,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x16:
-      uVar25._0_1_ = param_1[1].m_filterBits;
-      uVar25._1_1_ = param_1[1].m_primaryType;
-      uVar25._2_2_ = param_1[1].m_secondaryType;
+      uVar25._0_1_ = command[1].m_filterBits;
+      uVar25._1_1_ = command[1].m_primaryType;
+      uVar25._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71e18. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x108))
-                (this->m_worldWriter,uVar25,*(undefined8 *)&param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar25,*(undefined8 *)&command[2].m_secondaryType);
       return;
     case 0x17:
-      uVar26._0_1_ = param_1[1].m_filterBits;
-      uVar26._1_1_ = param_1[1].m_primaryType;
-      uVar26._2_2_ = param_1[1].m_secondaryType;
+      uVar26._0_1_ = command[1].m_filterBits;
+      uVar26._1_1_ = command[1].m_primaryType;
+      uVar26._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71e33. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0xd8))
-                (this->m_worldWriter,uVar26,param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar26,command[2].m_sizePaddedTo16);
       return;
     case 0x18:
-      uVar27._0_1_ = param_1[1].m_filterBits;
-      uVar27._1_1_ = param_1[1].m_primaryType;
-      uVar27._2_2_ = param_1[1].m_secondaryType;
+      uVar27._0_1_ = command[1].m_filterBits;
+      uVar27._1_1_ = command[1].m_primaryType;
+      uVar27._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71e53. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x118))
-                (this->m_worldWriter,uVar27,param_1[2].m_sizePaddedTo16,param_1[2].m_filterBits);
+                (this->m_worldWriter,uVar27,command[2].m_sizePaddedTo16,command[2].m_filterBits);
       return;
     case 0x19:
-      uVar28._0_1_ = param_1[1].m_filterBits;
-      uVar28._1_1_ = param_1[1].m_primaryType;
-      uVar28._2_2_ = param_1[1].m_secondaryType;
+      uVar28._0_1_ = command[1].m_filterBits;
+      uVar28._1_1_ = command[1].m_primaryType;
+      uVar28._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71e73. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x120))
-                (this->m_worldWriter,uVar28,(char)param_1[2].m_sizePaddedTo16,
-                 *(undefined1 *)((longlong)&param_1[2].m_sizePaddedTo16 + 1));
+                (this->m_worldWriter,uVar28,(char)command[2].m_sizePaddedTo16,
+                 *(undefined1 *)((longlong)&command[2].m_sizePaddedTo16 + 1));
       return;
     case 0x1a:
-      uVar29._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar29._2_1_ = param_1[2].m_filterBits;
-      uVar29._3_1_ = param_1[2].m_primaryType;
-      uVar30._0_1_ = param_1[1].m_filterBits;
-      uVar30._1_1_ = param_1[1].m_primaryType;
-      uVar30._2_2_ = param_1[1].m_secondaryType;
+      uVar29._0_2_ = command[2].m_sizePaddedTo16;
+      uVar29._2_1_ = command[2].m_filterBits;
+      uVar29._3_1_ = command[2].m_primaryType;
+      uVar30._0_1_ = command[1].m_filterBits;
+      uVar30._1_1_ = command[1].m_primaryType;
+      uVar30._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71e92. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x110))
-                (this->m_worldWriter,uVar30,uVar29,(char)param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar30,uVar29,(char)command[2].m_secondaryType);
       return;
     case 0x1b:
-      uVar31._0_1_ = param_1[1].m_filterBits;
-      uVar31._1_1_ = param_1[1].m_primaryType;
-      uVar31._2_2_ = param_1[1].m_secondaryType;
+      uVar31._0_1_ = command[1].m_filterBits;
+      uVar31._1_1_ = command[1].m_primaryType;
+      uVar31._2_2_ = command[1].m_secondaryType;
       hVar60 = *this->m_worldWriter;
-      if ((char)param_1[2].m_sizePaddedTo16 != '\0') {
+      if ((char)command[2].m_sizePaddedTo16 != '\0') {
                     /* WARNING: Could not recover jumptable at 0x000142f71eb8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
         (**(code **)((longlong)hVar60 + 0x150))();
@@ -337,123 +337,123 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
                     /* WARNING: Could not recover jumptable at 0x000142f71ec3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)hVar60 + 0x158))
-                (this->m_worldWriter,uVar31,*(undefined4 *)&param_1[2].m_secondaryType,
-                 param_1[3].m_filterBits);
+                (this->m_worldWriter,uVar31,*(undefined4 *)&command[2].m_secondaryType,
+                 command[3].m_filterBits);
       return;
     case 0x1c:
-      uVar32._0_1_ = param_1[1].m_filterBits;
-      uVar32._1_1_ = param_1[1].m_primaryType;
-      uVar32._2_2_ = param_1[1].m_secondaryType;
+      uVar32._0_1_ = command[1].m_filterBits;
+      uVar32._1_1_ = command[1].m_primaryType;
+      uVar32._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71ede. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x170))
-                (this->m_worldWriter,uVar32,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar32,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x1d:
-      uVar33._0_1_ = param_1[1].m_filterBits;
-      uVar33._1_1_ = param_1[1].m_primaryType;
-      uVar33._2_2_ = param_1[1].m_secondaryType;
+      uVar33._0_1_ = command[1].m_filterBits;
+      uVar33._1_1_ = command[1].m_primaryType;
+      uVar33._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71ef4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x178))(this->m_worldWriter,uVar33);
       return;
     case 0x1e:
-      uVar34._0_1_ = param_1[1].m_filterBits;
-      uVar34._1_1_ = param_1[1].m_primaryType;
-      uVar34._2_2_ = param_1[1].m_secondaryType;
+      uVar34._0_1_ = command[1].m_filterBits;
+      uVar34._1_1_ = command[1].m_primaryType;
+      uVar34._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71f0f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x140))
-                (this->m_worldWriter,uVar34,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar34,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x1f:
-      uVar35._0_1_ = param_1[1].m_filterBits;
-      uVar35._1_1_ = param_1[1].m_primaryType;
-      uVar35._2_2_ = param_1[1].m_secondaryType;
+      uVar35._0_1_ = command[1].m_filterBits;
+      uVar35._1_1_ = command[1].m_primaryType;
+      uVar35._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71f2a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x148))
-                (this->m_worldWriter,uVar35,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar35,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x20:
-      uVar36._0_1_ = param_1[1].m_filterBits;
-      uVar36._1_1_ = param_1[1].m_primaryType;
-      uVar36._2_2_ = param_1[1].m_secondaryType;
+      uVar36._0_1_ = command[1].m_filterBits;
+      uVar36._1_1_ = command[1].m_primaryType;
+      uVar36._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71f45. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x138))
-                (this->m_worldWriter,uVar36,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar36,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x21:
-      uVar37._0_1_ = param_1[1].m_filterBits;
-      uVar37._1_1_ = param_1[1].m_primaryType;
-      uVar37._2_2_ = param_1[1].m_secondaryType;
+      uVar37._0_1_ = command[1].m_filterBits;
+      uVar37._1_1_ = command[1].m_primaryType;
+      uVar37._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71f5f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1a0))
-                (this->m_worldWriter,uVar37,&param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar37,&command[2].m_secondaryType);
       return;
     case 0x22:
-      uVar38._0_1_ = param_1[1].m_filterBits;
-      uVar38._1_1_ = param_1[1].m_primaryType;
-      uVar38._2_2_ = param_1[1].m_secondaryType;
+      uVar38._0_1_ = command[1].m_filterBits;
+      uVar38._1_1_ = command[1].m_primaryType;
+      uVar38._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71f79. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1a8))
-                (this->m_worldWriter,uVar38,&param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar38,&command[2].m_secondaryType);
       return;
     case 0x23:
-      uVar2._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar2._2_1_ = param_1[2].m_filterBits;
-      uVar2._3_1_ = param_1[2].m_primaryType;
-      uVar39._0_1_ = param_1[1].m_filterBits;
-      uVar39._1_1_ = param_1[1].m_primaryType;
-      uVar39._2_2_ = param_1[1].m_secondaryType;
+      uVar2._0_2_ = command[2].m_sizePaddedTo16;
+      uVar2._2_1_ = command[2].m_filterBits;
+      uVar2._3_1_ = command[2].m_primaryType;
+      uVar39._0_1_ = command[1].m_filterBits;
+      uVar39._1_1_ = command[1].m_primaryType;
+      uVar39._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71f95. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x128))(this->m_worldWriter,uVar39,uVar2);
       return;
     case 0x24:
-      uVar40._0_1_ = param_1[1].m_filterBits;
-      uVar40._1_1_ = param_1[1].m_primaryType;
-      uVar40._2_2_ = param_1[1].m_secondaryType;
+      uVar40._0_1_ = command[1].m_filterBits;
+      uVar40._1_1_ = command[1].m_primaryType;
+      uVar40._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71faf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x130))
-                (this->m_worldWriter,uVar40,&param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar40,&command[2].m_secondaryType);
       return;
     case 0x25:
-      uVar41._0_1_ = param_1[1].m_filterBits;
-      uVar41._1_1_ = param_1[1].m_primaryType;
-      uVar41._2_2_ = param_1[1].m_secondaryType;
+      uVar41._0_1_ = command[1].m_filterBits;
+      uVar41._1_1_ = command[1].m_primaryType;
+      uVar41._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f71fc8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x130))(this->m_worldWriter,uVar41,0);
       return;
     case 0x26:
       phVar61 = this->m_worldWriter;
-      uVar42._0_1_ = param_1[1].m_filterBits;
-      uVar42._1_1_ = param_1[1].m_primaryType;
-      uVar42._2_2_ = param_1[1].m_secondaryType;
-      if (*(longlong *)&param_1[2].m_secondaryType != 0) {
+      uVar42._0_1_ = command[1].m_filterBits;
+      uVar42._1_1_ = command[1].m_primaryType;
+      uVar42._2_2_ = command[1].m_secondaryType;
+      if (*(longlong *)&command[2].m_secondaryType != 0) {
         (**(code **)((longlong)*phVar61 + 0x160))
-                  (phVar61,uVar42,param_1[2].m_sizePaddedTo16,param_1 + 4,
-                   *(longlong *)&param_1[2].m_secondaryType);
+                  (phVar61,uVar42,command[2].m_sizePaddedTo16,command + 4,
+                   *(longlong *)&command[2].m_secondaryType);
         return;
       }
                     /* WARNING: Could not recover jumptable at 0x000142f72001. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)((longlong)*phVar61 + 0x168))(phVar61,uVar42,param_1[2].m_sizePaddedTo16);
+      (**(code **)((longlong)*phVar61 + 0x168))(phVar61,uVar42,command[2].m_sizePaddedTo16);
       return;
     case 0x27:
                     /* WARNING: Could not recover jumptable at 0x000142f72017. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)*this->m_worldWriter)(this->m_worldWriter,&param_1[2].m_secondaryType);
+      (**(code **)*this->m_worldWriter)(this->m_worldWriter,&command[2].m_secondaryType);
       return;
     case 0x28:
-      uVar3._0_1_ = param_1[1].m_filterBits;
-      uVar3._1_1_ = param_1[1].m_primaryType;
-      uVar3._2_2_ = param_1[1].m_secondaryType;
+      uVar3._0_1_ = command[1].m_filterBits;
+      uVar3._1_1_ = command[1].m_primaryType;
+      uVar3._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f7202b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 8))(this->m_worldWriter,uVar3);
@@ -462,51 +462,51 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
                     /* WARNING: Could not recover jumptable at 0x000142f72049. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1c0))
-                (this->m_worldWriter,&param_1[1].m_filterBits,1,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,&command[1].m_filterBits,1,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x2d:
-      uVar43._0_1_ = param_1[1].m_filterBits;
-      uVar43._1_1_ = param_1[1].m_primaryType;
-      uVar43._2_2_ = param_1[1].m_secondaryType;
+      uVar43._0_1_ = command[1].m_filterBits;
+      uVar43._1_1_ = command[1].m_primaryType;
+      uVar43._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f72064. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1d0))
-                (this->m_worldWriter,uVar43,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar43,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x2e:
-      uVar44._0_1_ = param_1[1].m_filterBits;
-      uVar44._1_1_ = param_1[1].m_primaryType;
-      uVar44._2_2_ = param_1[1].m_secondaryType;
+      uVar44._0_1_ = command[1].m_filterBits;
+      uVar44._1_1_ = command[1].m_primaryType;
+      uVar44._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f7207f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1c8))
-                (this->m_worldWriter,uVar44,(char)param_1[2].m_sizePaddedTo16);
+                (this->m_worldWriter,uVar44,(char)command[2].m_sizePaddedTo16);
       return;
     case 0x2f:
-      uVar45._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar45._2_1_ = param_1[2].m_filterBits;
-      uVar45._3_1_ = param_1[2].m_primaryType;
-      uVar46._0_1_ = param_1[1].m_filterBits;
-      uVar46._1_1_ = param_1[1].m_primaryType;
-      uVar46._2_2_ = param_1[1].m_secondaryType;
+      uVar45._0_2_ = command[2].m_sizePaddedTo16;
+      uVar45._2_1_ = command[2].m_filterBits;
+      uVar45._3_1_ = command[2].m_primaryType;
+      uVar46._0_1_ = command[1].m_filterBits;
+      uVar46._1_1_ = command[1].m_primaryType;
+      uVar46._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f72099. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1e8))(this->m_worldWriter,uVar46,uVar45);
       return;
     case 0x30:
       phVar61 = this->m_worldWriter;
-      uVar47._0_1_ = param_1[1].m_filterBits;
-      uVar47._1_1_ = param_1[1].m_primaryType;
-      uVar47._2_2_ = param_1[1].m_secondaryType;
-      if (*(longlong *)&param_1[2].m_secondaryType != 0) {
+      uVar47._0_1_ = command[1].m_filterBits;
+      uVar47._1_1_ = command[1].m_primaryType;
+      uVar47._2_2_ = command[1].m_secondaryType;
+      if (*(longlong *)&command[2].m_secondaryType != 0) {
         (**(code **)((longlong)*phVar61 + 0x1f0))
-                  (phVar61,uVar47,param_1[2].m_sizePaddedTo16,param_1 + 4,
-                   *(longlong *)&param_1[2].m_secondaryType);
+                  (phVar61,uVar47,command[2].m_sizePaddedTo16,command + 4,
+                   *(longlong *)&command[2].m_secondaryType);
         return;
       }
                     /* WARNING: Could not recover jumptable at 0x000142f720d2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)((longlong)*phVar61 + 0x1f8))(phVar61,uVar47,param_1[2].m_sizePaddedTo16);
+      (**(code **)((longlong)*phVar61 + 0x1f8))(phVar61,uVar47,command[2].m_sizePaddedTo16);
       return;
     case 0x31:
                     /* WARNING: Could not recover jumptable at 0x000142f720e4. Too many branches */
@@ -519,43 +519,43 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
       (**(code **)((longlong)*this->m_worldWriter + 0x70))();
       return;
     case 0x33:
-      uVar48._0_1_ = param_1[1].m_filterBits;
-      uVar48._1_1_ = param_1[1].m_primaryType;
-      uVar48._2_2_ = param_1[1].m_secondaryType;
+      uVar48._0_1_ = command[1].m_filterBits;
+      uVar48._1_1_ = command[1].m_primaryType;
+      uVar48._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f7210d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x268))
-                (this->m_worldWriter,&param_1[2].m_secondaryType,uVar48);
+                (this->m_worldWriter,&command[2].m_secondaryType,uVar48);
       return;
     case 0x36:
                     /* WARNING: Could not recover jumptable at 0x000142f72123. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x20))
-                (this->m_worldWriter,*(undefined8 *)&param_1[1].m_filterBits);
+                (this->m_worldWriter,*(undefined8 *)&command[1].m_filterBits);
       return;
     case 0x37:
                     /* WARNING: Could not recover jumptable at 0x000142f72136. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 600))
-                (this->m_worldWriter,&param_1[2].m_secondaryType);
+                (this->m_worldWriter,&command[2].m_secondaryType);
       return;
     case 0x38:
                     /* WARNING: Could not recover jumptable at 0x000142f72150. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x260))
-                (this->m_worldWriter,&param_1[2].m_secondaryType,
-                 *(undefined8 *)&param_1[5].m_filterBits);
+                (this->m_worldWriter,&command[2].m_secondaryType,
+                 *(undefined8 *)&command[5].m_filterBits);
       return;
     case 0x39:
                     /* WARNING: Could not recover jumptable at 0x000142f7216c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x188))
-                (this->m_worldWriter,&param_1[1].m_filterBits,1);
+                (this->m_worldWriter,&command[1].m_filterBits,1);
       return;
     case 0x3a:
-      uVar49._0_1_ = param_1[1].m_filterBits;
-      uVar49._1_1_ = param_1[1].m_primaryType;
-      uVar49._2_2_ = param_1[1].m_secondaryType;
+      uVar49._0_1_ = command[1].m_filterBits;
+      uVar49._1_1_ = command[1].m_primaryType;
+      uVar49._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f72182. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x198))(this->m_worldWriter,uVar49);
@@ -564,18 +564,18 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
                     /* WARNING: Could not recover jumptable at 0x000142f72198. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x10))
-                (this->m_worldWriter,*(undefined8 *)&param_1[1].m_filterBits);
+                (this->m_worldWriter,*(undefined8 *)&command[1].m_filterBits);
       return;
     case 0x3f:
                     /* WARNING: Could not recover jumptable at 0x000142f721ab. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x18))
-                (this->m_worldWriter,*(undefined8 *)&param_1[1].m_filterBits);
+                (this->m_worldWriter,*(undefined8 *)&command[1].m_filterBits);
       return;
     case 0x40:
-      uVar50._0_1_ = param_1[1].m_filterBits;
-      uVar50._1_1_ = param_1[1].m_primaryType;
-      uVar50._2_2_ = param_1[1].m_secondaryType;
+      uVar50._0_1_ = command[1].m_filterBits;
+      uVar50._1_1_ = command[1].m_primaryType;
+      uVar50._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f721be. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x1e0))(this->m_worldWriter,uVar50);
@@ -583,85 +583,85 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
     case 0x41:
                     /* WARNING: Could not recover jumptable at 0x000142f721da. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)((longlong)*this->m_worldWriter + 0x38))(this->m_worldWriter,param_1 + 1,1);
+      (**(code **)((longlong)*this->m_worldWriter + 0x38))(this->m_worldWriter,command + 1,1);
       return;
     case 0x42:
                     /* WARNING: Could not recover jumptable at 0x000142f721f3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)((longlong)*this->m_worldWriter + 0x48))(this->m_worldWriter,param_1 + 1,1);
+      (**(code **)((longlong)*this->m_worldWriter + 0x48))(this->m_worldWriter,command + 1,1);
       return;
     case 0x44:
-      uVar51._0_1_ = param_1[1].m_filterBits;
-      uVar51._1_1_ = param_1[1].m_primaryType;
-      uVar51._2_2_ = param_1[1].m_secondaryType;
+      uVar51._0_1_ = command[1].m_filterBits;
+      uVar51._1_1_ = command[1].m_primaryType;
+      uVar51._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f72206. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x208))(this->m_worldWriter,uVar51);
       return;
     case 0x45:
-      uVar52._0_1_ = param_1[1].m_filterBits;
-      uVar52._1_1_ = param_1[1].m_primaryType;
-      uVar52._2_2_ = param_1[1].m_secondaryType;
+      uVar52._0_1_ = command[1].m_filterBits;
+      uVar52._1_1_ = command[1].m_primaryType;
+      uVar52._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f7221c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x210))(this->m_worldWriter,uVar52);
       return;
     case 0x46:
-      uVar53._0_1_ = param_1[1].m_filterBits;
-      uVar53._1_1_ = param_1[1].m_primaryType;
-      uVar53._2_2_ = param_1[1].m_secondaryType;
+      uVar53._0_1_ = command[1].m_filterBits;
+      uVar53._1_1_ = command[1].m_primaryType;
+      uVar53._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f72232. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x218))(this->m_worldWriter,uVar53);
       return;
     case 0x47:
-      uVar54._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar54._2_1_ = param_1[2].m_filterBits;
-      uVar54._3_1_ = param_1[2].m_primaryType;
-      uVar55._0_1_ = param_1[1].m_filterBits;
-      uVar55._1_1_ = param_1[1].m_primaryType;
-      uVar55._2_2_ = param_1[1].m_secondaryType;
+      uVar54._0_2_ = command[2].m_sizePaddedTo16;
+      uVar54._2_1_ = command[2].m_filterBits;
+      uVar54._3_1_ = command[2].m_primaryType;
+      uVar55._0_1_ = command[1].m_filterBits;
+      uVar55._1_1_ = command[1].m_primaryType;
+      uVar55._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f7224c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x220))(this->m_worldWriter,uVar55,uVar54);
       return;
     case 0x48:
-      uVar56._0_1_ = param_1[1].m_filterBits;
-      uVar56._1_1_ = param_1[1].m_primaryType;
-      uVar56._2_2_ = param_1[1].m_secondaryType;
+      uVar56._0_1_ = command[1].m_filterBits;
+      uVar56._1_1_ = command[1].m_primaryType;
+      uVar56._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f7226a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x228))
-                (this->m_worldWriter,uVar56,&param_1[2].m_secondaryType,
-                 *(undefined8 *)&param_1[5].m_filterBits);
+                (this->m_worldWriter,uVar56,&command[2].m_secondaryType,
+                 *(undefined8 *)&command[5].m_filterBits);
       return;
     case 0x49:
     case 0x4a:
-      local_18 = param_1 + 2;
-      uVar57._0_1_ = param_1[1].m_filterBits;
-      uVar57._1_1_ = param_1[1].m_primaryType;
-      uVar57._2_2_ = param_1[1].m_secondaryType;
-      local_10 = &param_1[2].m_secondaryType;
+      local_18 = command + 2;
+      uVar57._0_1_ = command[1].m_filterBits;
+      uVar57._1_1_ = command[1].m_primaryType;
+      uVar57._2_2_ = command[1].m_secondaryType;
+      local_10 = &command[2].m_secondaryType;
       (**(code **)((longlong)*this->m_worldWriter + 0x230))(this->m_worldWriter,uVar57,&local_18);
       return;
     case 0x4b:
-      uVar58._0_2_ = param_1[2].m_sizePaddedTo16;
-      uVar58._2_1_ = param_1[2].m_filterBits;
-      uVar58._3_1_ = param_1[2].m_primaryType;
-      uVar59._0_1_ = param_1[1].m_filterBits;
-      uVar59._1_1_ = param_1[1].m_primaryType;
-      uVar59._2_2_ = param_1[1].m_secondaryType;
+      uVar58._0_2_ = command[2].m_sizePaddedTo16;
+      uVar58._2_1_ = command[2].m_filterBits;
+      uVar58._3_1_ = command[2].m_primaryType;
+      uVar59._0_1_ = command[1].m_filterBits;
+      uVar59._1_1_ = command[1].m_primaryType;
+      uVar59._2_2_ = command[1].m_secondaryType;
                     /* WARNING: Could not recover jumptable at 0x000142f722b5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x240))
-                (this->m_worldWriter,uVar59,uVar58,*(undefined4 *)&param_1[2].m_secondaryType);
+                (this->m_worldWriter,uVar59,uVar58,*(undefined4 *)&command[2].m_secondaryType);
       return;
     case 0x4d:
                     /* WARNING: Could not recover jumptable at 0x000142f722d3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       (**(code **)((longlong)*this->m_worldWriter + 0x270))
-                (this->m_worldWriter,*(undefined8 *)&param_1[1].m_filterBits,
-                 *(undefined8 *)&param_1[2].m_secondaryType,*(undefined8 *)(param_1 + 4));
+                (this->m_worldWriter,*(undefined8 *)&command[1].m_filterBits,
+                 *(undefined8 *)&command[2].m_secondaryType,*(undefined8 *)(command + 4));
       return;
     }
   }
@@ -672,7 +672,7 @@ void __thiscall hknpApiCommandProcessor::exec(hknpApiCommandProcessor *this,hkCo
 // 142F72660  print  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/commands/hknpcommands.cpp:32)
 
 void __thiscall
-hknpApiCommandProcessor::print(hknpApiCommandProcessor *this,hkCommand *param_1,hkOstream *param_2)
+hknpApiCommandProcessor::print(hknpApiCommandProcessor *this,hkCommand *command,hkOstream *stream)
 
 {
   byte bVar1;
@@ -692,702 +692,702 @@ hknpApiCommandProcessor::print(hknpApiCommandProcessor *this,hkCommand *param_1,
   uint uVar15;
   uint uVar16;
   uint uVar17;
+  uint u;
   uint uVar18;
   uint uVar19;
+  uint u_00;
   uint uVar20;
-  uint uVar21;
+  int iVar21;
   uint uVar22;
-  int iVar23;
+  uint uVar23;
   uint uVar24;
   uint uVar25;
   uint uVar26;
   uint uVar27;
   uint uVar28;
+  uint u_01;
   uint uVar29;
   uint uVar30;
   uint uVar31;
   uint uVar32;
   uint uVar33;
+  uint u_02;
+  uint u_03;
   uint uVar34;
   uint uVar35;
+  uint u_04;
+  uint u_05;
   uint uVar36;
   uint uVar37;
   uint uVar38;
+  uint u_06;
   uint uVar39;
   uint uVar40;
   uint uVar41;
   uint uVar42;
   uint uVar43;
   uint uVar44;
+  int i;
   uint uVar45;
-  uint uVar46;
-  uint uVar47;
-  uint uVar48;
-  uint uVar49;
-  uint uVar50;
-  uint uVar51;
-  uint uVar52;
-  int iVar53;
-  uint uVar54;
-  int iVar55;
-  longlong lVar56;
-  longlong lVar57;
-  hkOstream *phVar58;
-  char *pcVar59;
-  uint uVar60;
-  uint uVar61;
-  uint uVar62;
-  char *pcVar63;
-  float fVar64;
+  int i_00;
+  longlong lVar46;
+  longlong lVar47;
+  hkOstream *phVar48;
+  char *pcVar49;
+  uint u_07;
+  uint u_08;
+  uint u_09;
+  char *s;
+  float f;
   
-  switch(param_1->m_secondaryType) {
+  switch(command->m_secondaryType) {
   case 0:
-    pcVar59 = "bodyAllocated Id=";
+    pcVar49 = "bodyAllocated Id=";
     goto LAB_142f734db;
   case 1:
-    uVar3._0_1_ = param_1[1].m_filterBits;
-    uVar3._1_1_ = param_1[1].m_primaryType;
-    uVar3._2_2_ = param_1[1].m_secondaryType;
-    bVar1 = *(byte *)((longlong)&param_1[2].m_sizePaddedTo16 + 1);
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"addBody Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar3 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," additionMode=");
-    phVar58 = hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
-    phVar58 = hkOstream::operator<<(phVar58," activationMode=");
-    phVar58 = hkOstream::operator<<(phVar58,(uint)bVar1);
-    phVar58 = hkOstream::operator<<(phVar58," lastInBatch=");
-    hkOstream::operator<<(phVar58,(hkBool)param_1[2].m_filterBits);
+    uVar3._0_1_ = command[1].m_filterBits;
+    uVar3._1_1_ = command[1].m_primaryType;
+    uVar3._2_2_ = command[1].m_secondaryType;
+    bVar1 = *(byte *)((longlong)&command[2].m_sizePaddedTo16 + 1);
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"addBody Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar3 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," additionMode=");
+    phVar48 = hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
+    phVar48 = hkOstream::operator<<(phVar48," activationMode=");
+    phVar48 = hkOstream::operator<<(phVar48,(uint)bVar1);
+    phVar48 = hkOstream::operator<<(phVar48," lastInBatch=");
+    hkOstream::operator<<(phVar48,(hkBool)command[2].m_filterBits);
     break;
   case 2:
-    uVar4._0_1_ = param_1[1].m_filterBits;
-    uVar4._1_1_ = param_1[1].m_primaryType;
-    uVar4._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"destroyBody Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar4 & 0xffffff);
-    pcVar59 = " lastInBatch=";
+    uVar4._0_1_ = command[1].m_filterBits;
+    uVar4._1_1_ = command[1].m_primaryType;
+    uVar4._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"destroyBody Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar4 & 0xffffff);
+    pcVar49 = " lastInBatch=";
     goto LAB_142f7279d;
   case 3:
-    uVar5._0_1_ = param_1[1].m_filterBits;
-    uVar5._1_1_ = param_1[1].m_primaryType;
-    uVar5._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"removeBody Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar5 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," activationMode=");
-    phVar58 = hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
-    pcVar59 = " lastInBatch";
+    uVar5._0_1_ = command[1].m_filterBits;
+    uVar5._1_1_ = command[1].m_primaryType;
+    uVar5._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"removeBody Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar5 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," activationMode=");
+    phVar48 = hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
+    pcVar49 = " lastInBatch";
 LAB_142f7279d:
-    phVar58 = hkOstream::operator<<(phVar58,pcVar59);
-    hkOstream::operator<<(phVar58,(hkBool)*(char *)((longlong)&param_1[2].m_sizePaddedTo16 + 1));
+    phVar48 = hkOstream::operator<<(phVar48,pcVar49);
+    hkOstream::operator<<(phVar48,(hkBool)*(char *)((longlong)&command[2].m_sizePaddedTo16 + 1));
     break;
   case 4:
-    uVar6._0_1_ = param_1[1].m_filterBits;
-    uVar6._1_1_ = param_1[1].m_primaryType;
-    uVar6._2_2_ = param_1[1].m_secondaryType;
-    uVar7._0_2_ = param_1[2].m_sizePaddedTo16;
-    uVar7._2_1_ = param_1[2].m_filterBits;
-    uVar7._3_1_ = param_1[2].m_primaryType;
-    uVar2 = param_1[2].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"atachBody Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar7 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," to ");
-    phVar58 = hkOstream::operator<<(phVar58,uVar6 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," updateInertia=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar6._0_1_ = command[1].m_filterBits;
+    uVar6._1_1_ = command[1].m_primaryType;
+    uVar6._2_2_ = command[1].m_secondaryType;
+    uVar7._0_2_ = command[2].m_sizePaddedTo16;
+    uVar7._2_1_ = command[2].m_filterBits;
+    uVar7._3_1_ = command[2].m_primaryType;
+    uVar2 = command[2].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"atachBody Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar7 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," to ");
+    phVar48 = hkOstream::operator<<(phVar48,uVar6 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," updateInertia=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 5:
-    uVar8._0_1_ = param_1[1].m_filterBits;
-    uVar8._1_1_ = param_1[1].m_primaryType;
-    uVar8._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"detachBody Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar8 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," updateInertia=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar8._0_1_ = command[1].m_filterBits;
+    uVar8._1_1_ = command[1].m_primaryType;
+    uVar8._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"detachBody Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar8 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," updateInertia=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 6:
-    uVar9._0_1_ = param_1[1].m_filterBits;
-    uVar9._1_1_ = param_1[1].m_primaryType;
-    uVar9._2_2_ = param_1[1].m_secondaryType;
-    bVar1 = (byte)param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyTransform Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar9 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," transform=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkTransformf *)&param_1[2].m_secondaryType);
+    uVar9._0_1_ = command[1].m_filterBits;
+    uVar9._1_1_ = command[1].m_primaryType;
+    uVar9._2_2_ = command[1].m_secondaryType;
+    bVar1 = (byte)command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyTransform Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar9 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," transform=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkTransformf *)&command[2].m_secondaryType);
     goto LAB_142f728a9;
   case 7:
-    uVar10._0_1_ = param_1[1].m_filterBits;
-    uVar10._1_1_ = param_1[1].m_primaryType;
-    uVar10._2_2_ = param_1[1].m_secondaryType;
-    bVar1 = (byte)param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyPosition Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar10 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," position=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
+    uVar10._0_1_ = command[1].m_filterBits;
+    uVar10._1_1_ = command[1].m_primaryType;
+    uVar10._2_2_ = command[1].m_secondaryType;
+    bVar1 = (byte)command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyPosition Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar10 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," position=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
 LAB_142f728a9:
-    phVar58 = hkOstream::operator<<(phVar58," activationMode=");
-    hkOstream::operator<<(phVar58,(uint)bVar1);
+    phVar48 = hkOstream::operator<<(phVar48," activationMode=");
+    hkOstream::operator<<(phVar48,(uint)bVar1);
     break;
   case 8:
-    uVar11._0_1_ = param_1[1].m_filterBits;
-    uVar11._1_1_ = param_1[1].m_primaryType;
-    uVar11._2_2_ = param_1[1].m_secondaryType;
-    bVar1 = *(byte *)((longlong)&param_1[2].m_sizePaddedTo16 + 1);
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyOrientation Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar11 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," orientation=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkQuaternionf *)&param_1[2].m_secondaryType);
-    phVar58 = hkOstream::operator<<(phVar58," pivot=");
-    phVar58 = hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
-    phVar58 = hkOstream::operator<<(phVar58," activationMode=");
-    hkOstream::operator<<(phVar58,(uint)bVar1);
+    uVar11._0_1_ = command[1].m_filterBits;
+    uVar11._1_1_ = command[1].m_primaryType;
+    uVar11._2_2_ = command[1].m_secondaryType;
+    bVar1 = *(byte *)((longlong)&command[2].m_sizePaddedTo16 + 1);
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyOrientation Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar11 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," orientation=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkQuaternionf *)&command[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48," pivot=");
+    phVar48 = hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
+    phVar48 = hkOstream::operator<<(phVar48," activationMode=");
+    hkOstream::operator<<(phVar48,(uint)bVar1);
     break;
   case 9:
-    uVar12._0_1_ = param_1[1].m_filterBits;
-    uVar12._1_1_ = param_1[1].m_primaryType;
-    uVar12._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyVelocity Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar12 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," linearVelocity=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
-    phVar58 = hkOstream::operator<<(phVar58," angularVelocity=");
-    hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[5].m_filterBits);
+    uVar12._0_1_ = command[1].m_filterBits;
+    uVar12._1_1_ = command[1].m_primaryType;
+    uVar12._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyVelocity Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar12 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," linearVelocity=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48," angularVelocity=");
+    hkOstream::operator<<(phVar48,(hkVector4f *)&command[5].m_filterBits);
     break;
   case 10:
-    uVar13._0_1_ = param_1[1].m_filterBits;
-    uVar13._1_1_ = param_1[1].m_primaryType;
-    uVar13._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyLinearVelocity Id=");
-    param_2 = hkOstream::operator<<(phVar58,uVar13 & 0xffffff);
-    pcVar59 = " linearVelocity=";
+    uVar13._0_1_ = command[1].m_filterBits;
+    uVar13._1_1_ = command[1].m_primaryType;
+    uVar13._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyLinearVelocity Id=");
+    stream = hkOstream::operator<<(phVar48,uVar13 & 0xffffff);
+    pcVar49 = " linearVelocity=";
     goto LAB_142f73365;
   case 0xb:
-    uVar14._0_1_ = param_1[1].m_filterBits;
-    uVar14._1_1_ = param_1[1].m_primaryType;
-    uVar14._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyAngularVelocity Id=");
-    param_2 = hkOstream::operator<<(phVar58,uVar14 & 0xffffff);
-    pcVar59 = " angularVelocity=";
+    uVar14._0_1_ = command[1].m_filterBits;
+    uVar14._1_1_ = command[1].m_primaryType;
+    uVar14._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyAngularVelocity Id=");
+    stream = hkOstream::operator<<(phVar48,uVar14 & 0xffffff);
+    pcVar49 = " angularVelocity=";
     goto LAB_142f73365;
   case 0xc:
-    pcVar59 = "applyLinearImpulse Id=";
+    pcVar49 = "applyLinearImpulse Id=";
     goto LAB_142f72a5d;
   case 0xd:
-    pcVar59 = "applyAngularImpulse Id=";
+    pcVar49 = "applyAngularImpulse Id=";
 LAB_142f72a5d:
-    uVar15._0_1_ = param_1[1].m_filterBits;
-    uVar15._1_1_ = param_1[1].m_primaryType;
-    uVar15._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    param_2 = hkOstream::operator<<(phVar58,uVar15 & 0xffffff);
-    pcVar59 = " impulse=";
+    uVar15._0_1_ = command[1].m_filterBits;
+    uVar15._1_1_ = command[1].m_primaryType;
+    uVar15._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    stream = hkOstream::operator<<(phVar48,uVar15 & 0xffffff);
+    pcVar49 = " impulse=";
     goto LAB_142f73365;
   case 0xe:
-    uVar16._0_1_ = param_1[1].m_filterBits;
-    uVar16._1_1_ = param_1[1].m_primaryType;
-    uVar16._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"applyPointImpulse Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar16 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," impulse=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
-    phVar58 = hkOstream::operator<<(phVar58," position=");
-    hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[5].m_filterBits);
+    uVar16._0_1_ = command[1].m_filterBits;
+    uVar16._1_1_ = command[1].m_primaryType;
+    uVar16._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"applyPointImpulse Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar16 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," impulse=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48," position=");
+    hkOstream::operator<<(phVar48,(hkVector4f *)&command[5].m_filterBits);
     break;
   case 0xf:
-    uVar17._0_1_ = param_1[1].m_filterBits;
-    uVar17._1_1_ = param_1[1].m_primaryType;
-    uVar17._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setPointVelocity Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar17 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," velocity=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
-    phVar58 = hkOstream::operator<<(phVar58," position=");
-    hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[5].m_filterBits);
+    uVar17._0_1_ = command[1].m_filterBits;
+    uVar17._1_1_ = command[1].m_primaryType;
+    uVar17._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setPointVelocity Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar17 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," velocity=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48," position=");
+    hkOstream::operator<<(phVar48,(hkVector4f *)&command[5].m_filterBits);
     break;
   case 0x10:
-    uVar18._0_1_ = param_1[1].m_filterBits;
-    uVar18._1_1_ = param_1[1].m_primaryType;
-    uVar18._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"reintegrateMotion Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar18);
-    phVar58 = hkOstream::operator<<(phVar58," t=");
-    hkOstream::operator<<(phVar58,*(float *)(param_1 + 2));
+    u._0_1_ = command[1].m_filterBits;
+    u._1_1_ = command[1].m_primaryType;
+    u._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"reintegrateMotion Id=");
+    phVar48 = hkOstream::operator<<(phVar48,u);
+    phVar48 = hkOstream::operator<<(phVar48," t=");
+    hkOstream::operator<<(phVar48,*(float *)(command + 2));
     break;
   case 0x11:
-    uVar19._0_1_ = param_1[1].m_filterBits;
-    uVar19._1_1_ = param_1[1].m_primaryType;
-    uVar19._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyMotionType Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar19 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," motionType=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar18._0_1_ = command[1].m_filterBits;
+    uVar18._1_1_ = command[1].m_primaryType;
+    uVar18._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyMotionType Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar18 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," motionType=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 0x12:
-    uVar20._0_1_ = param_1[1].m_filterBits;
-    uVar20._1_1_ = param_1[1].m_primaryType;
-    uVar20._2_2_ = param_1[1].m_secondaryType;
-    uVar21._0_2_ = param_1[2].m_sizePaddedTo16;
-    uVar21._2_1_ = param_1[2].m_filterBits;
-    uVar21._3_1_ = param_1[2].m_primaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyMotion Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar20 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," motionId=");
-    hkOstream::operator<<(phVar58,uVar21);
+    uVar19._0_1_ = command[1].m_filterBits;
+    uVar19._1_1_ = command[1].m_primaryType;
+    uVar19._2_2_ = command[1].m_secondaryType;
+    u_00._0_2_ = command[2].m_sizePaddedTo16;
+    u_00._2_1_ = command[2].m_filterBits;
+    u_00._3_1_ = command[2].m_primaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyMotion Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar19 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," motionId=");
+    hkOstream::operator<<(phVar48,u_00);
     break;
   case 0x13:
-    uVar22._0_1_ = param_1[1].m_filterBits;
-    uVar22._1_1_ = param_1[1].m_primaryType;
-    uVar22._2_2_ = param_1[1].m_secondaryType;
-    iVar23._0_2_ = param_1[2].m_sizePaddedTo16;
-    iVar23._2_1_ = param_1[2].m_filterBits;
-    iVar23._3_1_ = param_1[2].m_primaryType;
-    fVar64 = *(float *)&param_1[2].m_secondaryType;
-    if (iVar23 == 0) {
-      pcVar63 = " mass=";
-      pcVar59 = "setBodyMass Id=";
+    uVar20._0_1_ = command[1].m_filterBits;
+    uVar20._1_1_ = command[1].m_primaryType;
+    uVar20._2_2_ = command[1].m_secondaryType;
+    iVar21._0_2_ = command[2].m_sizePaddedTo16;
+    iVar21._2_1_ = command[2].m_filterBits;
+    iVar21._3_1_ = command[2].m_primaryType;
+    f = *(float *)&command[2].m_secondaryType;
+    if (iVar21 == 0) {
+      s = " mass=";
+      pcVar49 = "setBodyMass Id=";
     }
     else {
-      pcVar63 = " density=";
-      pcVar59 = "setBodyDensity Id=";
+      s = " density=";
+      pcVar49 = "setBodyDensity Id=";
     }
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    phVar58 = hkOstream::operator<<(phVar58,uVar22 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58,pcVar63);
-    hkOstream::operator<<(phVar58,fVar64);
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    phVar48 = hkOstream::operator<<(phVar48,uVar20 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48,s);
+    hkOstream::operator<<(phVar48,f);
     break;
   case 0x14:
-    uVar24._0_1_ = param_1[1].m_filterBits;
-    uVar24._1_1_ = param_1[1].m_primaryType;
-    uVar24._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyMassDistribution Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar24 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," com&volume=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
-    phVar58 = hkOstream::operator<<(phVar58," orientation=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkQuaternionf *)&param_1[5].m_filterBits);
-    phVar58 = hkOstream::operator<<(phVar58," inertia=");
-    hkOstream::operator<<(phVar58,(hkVector4f *)(param_1 + 8));
+    uVar22._0_1_ = command[1].m_filterBits;
+    uVar22._1_1_ = command[1].m_primaryType;
+    uVar22._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyMassDistribution Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar22 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," com&volume=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48," orientation=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkQuaternionf *)&command[5].m_filterBits);
+    phVar48 = hkOstream::operator<<(phVar48," inertia=");
+    hkOstream::operator<<(phVar48,(hkVector4f *)(command + 8));
     break;
   case 0x15:
-    uVar25._0_1_ = param_1[1].m_filterBits;
-    uVar25._1_1_ = param_1[1].m_primaryType;
-    uVar25._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"clearBodyMassDistribution Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar25 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," updateMotionMode=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar23._0_1_ = command[1].m_filterBits;
+    uVar23._1_1_ = command[1].m_primaryType;
+    uVar23._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"clearBodyMassDistribution Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar23 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," updateMotionMode=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 0x16:
-    uVar26._0_1_ = param_1[1].m_filterBits;
-    uVar26._1_1_ = param_1[1].m_primaryType;
-    uVar26._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyShape Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar26 & 0xffffff);
-    pcVar59 = " shape=";
+    uVar24._0_1_ = command[1].m_filterBits;
+    uVar24._1_1_ = command[1].m_primaryType;
+    uVar24._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyShape Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar24 & 0xffffff);
+    pcVar49 = " shape=";
     goto LAB_142f735fd;
   case 0x17:
-    uVar27._0_1_ = param_1[1].m_filterBits;
-    uVar27._1_1_ = param_1[1].m_primaryType;
-    uVar27._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyMotionProperties Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar27 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," propertiesId=");
-    hkOstream::operator<<(phVar58,uVar2);
+    uVar25._0_1_ = command[1].m_filterBits;
+    uVar25._1_1_ = command[1].m_primaryType;
+    uVar25._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyMotionProperties Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar25 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," propertiesId=");
+    hkOstream::operator<<(phVar48,uVar2);
     break;
   case 0x18:
-    uVar28._0_1_ = param_1[1].m_filterBits;
-    uVar28._1_1_ = param_1[1].m_primaryType;
-    uVar28._2_2_ = param_1[1].m_secondaryType;
-    bVar1 = param_1[2].m_filterBits;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyMaterial Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar28 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," materialId=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar2);
-    phVar58 = hkOstream::operator<<(phVar58," cacheBehavior=");
-    hkOstream::operator<<(phVar58,(uint)bVar1);
+    uVar26._0_1_ = command[1].m_filterBits;
+    uVar26._1_1_ = command[1].m_primaryType;
+    uVar26._2_2_ = command[1].m_secondaryType;
+    bVar1 = command[2].m_filterBits;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyMaterial Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar26 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," materialId=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar2);
+    phVar48 = hkOstream::operator<<(phVar48," cacheBehavior=");
+    hkOstream::operator<<(phVar48,(uint)bVar1);
     break;
   case 0x19:
-    uVar29._0_1_ = param_1[1].m_filterBits;
-    uVar29._1_1_ = param_1[1].m_primaryType;
-    uVar29._2_2_ = param_1[1].m_secondaryType;
-    bVar1 = *(byte *)((longlong)&param_1[2].m_sizePaddedTo16 + 1);
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyQuality Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar29 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," qualityId=");
-    phVar58 = hkOstream::operator<<(phVar58,(char)uVar2);
-    phVar58 = hkOstream::operator<<(phVar58," cacheBehavior=");
-    hkOstream::operator<<(phVar58,(uint)bVar1);
+    uVar27._0_1_ = command[1].m_filterBits;
+    uVar27._1_1_ = command[1].m_primaryType;
+    uVar27._2_2_ = command[1].m_secondaryType;
+    bVar1 = *(byte *)((longlong)&command[2].m_sizePaddedTo16 + 1);
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyQuality Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar27 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," qualityId=");
+    phVar48 = hkOstream::operator<<(phVar48,(char)uVar2);
+    phVar48 = hkOstream::operator<<(phVar48," cacheBehavior=");
+    hkOstream::operator<<(phVar48,(uint)bVar1);
     break;
   case 0x1a:
-    uVar30._0_1_ = param_1[1].m_filterBits;
-    uVar30._1_1_ = param_1[1].m_primaryType;
-    uVar30._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyCollisionFilterInfo Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar30 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," filterInfo=");
-    uVar31._0_2_ = param_1[2].m_sizePaddedTo16;
-    uVar31._2_1_ = param_1[2].m_filterBits;
-    uVar31._3_1_ = param_1[2].m_primaryType;
-    hkOstream::operator<<(phVar58,uVar31);
+    uVar28._0_1_ = command[1].m_filterBits;
+    uVar28._1_1_ = command[1].m_primaryType;
+    uVar28._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyCollisionFilterInfo Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar28 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," filterInfo=");
+    u_01._0_2_ = command[2].m_sizePaddedTo16;
+    u_01._2_1_ = command[2].m_filterBits;
+    u_01._3_1_ = command[2].m_primaryType;
+    hkOstream::operator<<(phVar48,u_01);
     break;
   case 0x1b:
-    uVar32._0_1_ = param_1[1].m_filterBits;
-    uVar32._1_1_ = param_1[1].m_primaryType;
-    uVar32._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "disable";
-    if ((char)param_1[2].m_sizePaddedTo16 != '\0') {
-      pcVar59 = "enable";
+    uVar29._0_1_ = command[1].m_filterBits;
+    uVar29._1_1_ = command[1].m_primaryType;
+    uVar29._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "disable";
+    if ((char)command[2].m_sizePaddedTo16 != '\0') {
+      pcVar49 = "enable";
     }
-    phVar58 = hkOstream::operator<<(param_2,"updateBodyFlagsCommand Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar32 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58,pcVar59);
-    phVar58 = hkOstream::operator<<(phVar58," flags=");
-    hkOstream::operator<<(phVar58,*(uint *)&param_1[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(stream,"updateBodyFlagsCommand Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar29 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48,pcVar49);
+    phVar48 = hkOstream::operator<<(phVar48," flags=");
+    hkOstream::operator<<(phVar48,*(uint *)&command[2].m_secondaryType);
     break;
   case 0x1c:
-    uVar33._0_1_ = param_1[1].m_filterBits;
-    uVar33._1_1_ = param_1[1].m_primaryType;
-    uVar33._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "rebuildBodyCollisionCaches Id=";
-    uVar60 = uVar33 & 0xffffff;
+    uVar30._0_1_ = command[1].m_filterBits;
+    uVar30._1_1_ = command[1].m_primaryType;
+    uVar30._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "rebuildBodyCollisionCaches Id=";
+    u_07 = uVar30 & 0xffffff;
     goto LAB_142f72f36;
   case 0x1d:
-    pcVar59 = "updateBodyCollisionCaches Id=";
+    pcVar49 = "updateBodyCollisionCaches Id=";
     goto LAB_142f734db;
   case 0x1e:
-    uVar34._0_1_ = param_1[1].m_filterBits;
-    uVar34._1_1_ = param_1[1].m_primaryType;
-    uVar34._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyActivationState Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar34 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," value=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar31._0_1_ = command[1].m_filterBits;
+    uVar31._1_1_ = command[1].m_primaryType;
+    uVar31._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyActivationState Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar31 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," value=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 0x1f:
-    uVar35._0_1_ = param_1[1].m_filterBits;
-    uVar35._1_1_ = param_1[1].m_primaryType;
-    uVar35._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyActivationPriority Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar35 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," priority=");
-    hkOstream::operator<<(phVar58,(char)uVar2);
+    uVar32._0_1_ = command[1].m_filterBits;
+    uVar32._1_1_ = command[1].m_primaryType;
+    uVar32._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyActivationPriority Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar32 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," priority=");
+    hkOstream::operator<<(phVar48,(char)uVar2);
     break;
   case 0x20:
-    uVar36._0_1_ = param_1[1].m_filterBits;
-    uVar36._1_1_ = param_1[1].m_primaryType;
-    uVar36._2_2_ = param_1[1].m_secondaryType;
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyActivationControl Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar36 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58,"value=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar33._0_1_ = command[1].m_filterBits;
+    uVar33._1_1_ = command[1].m_primaryType;
+    uVar33._2_2_ = command[1].m_secondaryType;
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,"setBodyActivationControl Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar33 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48,"value=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 0x21:
-    uVar37._0_1_ = param_1[1].m_filterBits;
-    uVar37._1_1_ = param_1[1].m_primaryType;
-    uVar37._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setMotionCenterOfMass Id=");
-    param_2 = hkOstream::operator<<(phVar58,uVar37);
-    pcVar59 = " com=";
+    u_02._0_1_ = command[1].m_filterBits;
+    u_02._1_1_ = command[1].m_primaryType;
+    u_02._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setMotionCenterOfMass Id=");
+    stream = hkOstream::operator<<(phVar48,u_02);
+    pcVar49 = " com=";
     goto LAB_142f73365;
   case 0x22:
-    uVar38._0_1_ = param_1[1].m_filterBits;
-    uVar38._1_1_ = param_1[1].m_primaryType;
-    uVar38._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setMotionInertia Id=");
-    param_2 = hkOstream::operator<<(phVar58,uVar38);
-    pcVar59 = " inertia=";
+    u_03._0_1_ = command[1].m_filterBits;
+    u_03._1_1_ = command[1].m_primaryType;
+    u_03._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setMotionInertia Id=");
+    stream = hkOstream::operator<<(phVar48,u_03);
+    pcVar49 = " inertia=";
     goto LAB_142f73365;
   case 0x23:
-    uVar39._0_1_ = param_1[1].m_filterBits;
-    uVar39._1_1_ = param_1[1].m_primaryType;
-    uVar39._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setBodyCollisionLookAheadDistance Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar39 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," distance=");
-    hkOstream::operator<<(phVar58,*(float *)(param_1 + 2));
+    uVar34._0_1_ = command[1].m_filterBits;
+    uVar34._1_1_ = command[1].m_primaryType;
+    uVar34._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setBodyCollisionLookAheadDistance Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar34 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," distance=");
+    hkOstream::operator<<(phVar48,*(float *)(command + 2));
     break;
   case 0x24:
-    pcVar59 = "setBodyDragPropertiesCommand Id=";
+    pcVar49 = "setBodyDragPropertiesCommand Id=";
     goto LAB_142f734db;
   case 0x25:
-    pcVar59 = "clearBodyDragPropertiesCommand Id=";
+    pcVar49 = "clearBodyDragPropertiesCommand Id=";
     goto LAB_142f734db;
   case 0x26:
-    uVar40._0_1_ = param_1[1].m_filterBits;
-    uVar40._1_1_ = param_1[1].m_primaryType;
-    uVar40._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "setBodyPropertiesCommand Id=";
-    uVar61 = uVar40 & 0xffffff;
+    uVar35._0_1_ = command[1].m_filterBits;
+    uVar35._1_1_ = command[1].m_primaryType;
+    uVar35._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "setBodyPropertiesCommand Id=";
+    u_08 = uVar35 & 0xffffff;
     goto LAB_142f73111;
   case 0x27:
-    phVar58 = hkOstream::operator<<(param_2,"setGravity ");
-    hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(stream,"setGravity ");
+    hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
     break;
   case 0x28:
-    pcVar59 = "setAirDensity ";
+    pcVar49 = "setAirDensity ";
     goto LAB_142f7361a;
   case 0x29:
-    pcVar59 = "stepCollide dt=";
+    pcVar49 = "stepCollide dt=";
     goto LAB_142f7361a;
   case 0x2a:
-    pcVar59 = "stepSolve";
+    pcVar49 = "stepSolve";
     goto LAB_142f7363c;
   case 0x2b:
-    uVar62._0_1_ = param_1[1].m_filterBits;
-    uVar62._1_1_ = param_1[1].m_primaryType;
-    uVar62._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "constraintAllocated Id=";
+    u_09._0_1_ = command[1].m_filterBits;
+    u_09._1_1_ = command[1].m_primaryType;
+    u_09._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "constraintAllocated Id=";
     goto LAB_142f734e5;
   case 0x2c:
-    uVar60._0_1_ = param_1[1].m_filterBits;
-    uVar60._1_1_ = param_1[1].m_primaryType;
-    uVar60._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "destroyConstraints Id=";
+    u_07._0_1_ = command[1].m_filterBits;
+    u_07._1_1_ = command[1].m_primaryType;
+    u_07._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "destroyConstraints Id=";
     goto LAB_142f72f36;
   case 0x2d:
-    uVar60._0_1_ = param_1[1].m_filterBits;
-    uVar60._1_1_ = param_1[1].m_primaryType;
-    uVar60._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "removeConstraint Id=";
+    u_07._0_1_ = command[1].m_filterBits;
+    u_07._1_1_ = command[1].m_primaryType;
+    u_07._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "removeConstraint Id=";
 LAB_142f72f36:
-    uVar2 = param_1[2].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    phVar58 = hkOstream::operator<<(phVar58,uVar60);
-    phVar58 = hkOstream::operator<<(phVar58," activationMode=");
-    hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
+    uVar2 = command[2].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    phVar48 = hkOstream::operator<<(phVar48,u_07);
+    phVar48 = hkOstream::operator<<(phVar48," activationMode=");
+    hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
     break;
   case 0x2e:
-    uVar62._0_1_ = param_1[1].m_filterBits;
-    uVar62._1_1_ = param_1[1].m_primaryType;
-    uVar62._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "addConstraint Id=";
+    u_09._0_1_ = command[1].m_filterBits;
+    u_09._1_1_ = command[1].m_primaryType;
+    u_09._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "addConstraint Id=";
     goto LAB_142f734e5;
   case 0x2f:
-    uVar41._0_2_ = param_1[2].m_sizePaddedTo16;
-    uVar41._2_1_ = param_1[2].m_filterBits;
-    uVar41._3_1_ = param_1[2].m_primaryType;
-    uVar42._0_1_ = param_1[1].m_filterBits;
-    uVar42._1_1_ = param_1[1].m_primaryType;
-    uVar42._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"setConstraintGroup constraintId=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar42);
-    phVar58 = hkOstream::operator<<(phVar58," groupId=");
-    hkOstream::operator<<(phVar58,uVar41);
+    u_04._0_2_ = command[2].m_sizePaddedTo16;
+    u_04._2_1_ = command[2].m_filterBits;
+    u_04._3_1_ = command[2].m_primaryType;
+    u_05._0_1_ = command[1].m_filterBits;
+    u_05._1_1_ = command[1].m_primaryType;
+    u_05._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"setConstraintGroup constraintId=");
+    phVar48 = hkOstream::operator<<(phVar48,u_05);
+    phVar48 = hkOstream::operator<<(phVar48," groupId=");
+    hkOstream::operator<<(phVar48,u_04);
     break;
   case 0x30:
-    uVar61._0_1_ = param_1[1].m_filterBits;
-    uVar61._1_1_ = param_1[1].m_primaryType;
-    uVar61._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "setConstraintPropertiesCommand constraintId=";
+    u_08._0_1_ = command[1].m_filterBits;
+    u_08._1_1_ = command[1].m_primaryType;
+    u_08._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "setConstraintPropertiesCommand constraintId=";
 LAB_142f73111:
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    phVar58 = hkOstream::operator<<(phVar58,uVar61);
-    phVar58 = hkOstream::operator<<(phVar58," propertyKey=");
-    hkOstream::operator<<(phVar58,param_1[2].m_sizePaddedTo16);
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    phVar48 = hkOstream::operator<<(phVar48,u_08);
+    phVar48 = hkOstream::operator<<(phVar48," propertyKey=");
+    hkOstream::operator<<(phVar48,command[2].m_sizePaddedTo16);
     break;
   case 0x31:
-    pcVar59 = "updateBroadphase";
+    pcVar49 = "updateBroadphase";
     goto LAB_142f7363c;
   case 0x32:
-    pcVar59 = "commitAddBodies";
+    pcVar49 = "commitAddBodies";
     goto LAB_142f7363c;
   case 0x33:
-    uVar43._0_1_ = param_1[1].m_filterBits;
-    uVar43._1_1_ = param_1[1].m_primaryType;
-    uVar43._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"activateBodiesInAabb min=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
-    phVar58 = hkOstream::operator<<(phVar58," max=");
-    phVar58 = hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[5].m_filterBits);
-    phVar58 = hkOstream::operator<<(phVar58," Id=");
-    hkOstream::operator<<(phVar58,uVar43 & 0xffffff);
+    uVar36._0_1_ = command[1].m_filterBits;
+    uVar36._1_1_ = command[1].m_primaryType;
+    uVar36._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"activateBodiesInAabb min=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48," max=");
+    phVar48 = hkOstream::operator<<(phVar48,(hkVector4f *)&command[5].m_filterBits);
+    phVar48 = hkOstream::operator<<(phVar48," Id=");
+    hkOstream::operator<<(phVar48,uVar36 & 0xffffff);
     break;
   case 0x34:
-    uVar44._0_1_ = param_1[1].m_filterBits;
-    uVar44._1_1_ = param_1[1].m_primaryType;
-    uVar44._2_2_ = param_1[1].m_secondaryType;
-    uVar45._0_2_ = param_1[2].m_sizePaddedTo16;
-    uVar45._2_1_ = param_1[2].m_filterBits;
-    uVar45._3_1_ = param_1[2].m_primaryType;
-    uVar2 = param_1[2].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"addCollisionCaches activationMode=");
-    phVar58 = hkOstream::operator<<(phVar58,(uint)(byte)uVar2);
-    phVar58 = hkOstream::operator<<(phVar58," pair=");
-    phVar58 = hkOstream::operator<<(phVar58,"(");
-    phVar58 = hkOstream::operator<<(phVar58,uVar45 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58,", ");
-    param_2 = hkOstream::operator<<(phVar58,uVar44 & 0xffffff);
-    pcVar59 = ")";
+    uVar37._0_1_ = command[1].m_filterBits;
+    uVar37._1_1_ = command[1].m_primaryType;
+    uVar37._2_2_ = command[1].m_secondaryType;
+    uVar38._0_2_ = command[2].m_sizePaddedTo16;
+    uVar38._2_1_ = command[2].m_filterBits;
+    uVar38._3_1_ = command[2].m_primaryType;
+    uVar2 = command[2].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"addCollisionCaches activationMode=");
+    phVar48 = hkOstream::operator<<(phVar48,(uint)(byte)uVar2);
+    phVar48 = hkOstream::operator<<(phVar48," pair=");
+    phVar48 = hkOstream::operator<<(phVar48,"(");
+    phVar48 = hkOstream::operator<<(phVar48,uVar38 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48,", ");
+    stream = hkOstream::operator<<(phVar48,uVar37 & 0xffffff);
+    pcVar49 = ")";
     goto LAB_142f7363c;
   case 0x35:
-    pcVar59 = "deleteAllCaches";
+    pcVar49 = "deleteAllCaches";
     goto LAB_142f7363c;
   case 0x36:
-    phVar58 = hkOstream::operator<<(param_2,"setEventDispatcher &dispatcher=");
-    hkOstream::operator<<(phVar58,*(void **)&param_1[1].m_filterBits);
+    phVar48 = hkOstream::operator<<(stream,"setEventDispatcher &dispatcher=");
+    hkOstream::operator<<(phVar48,*(void **)&command[1].m_filterBits);
     break;
   case 0x37:
-    phVar58 = hkOstream::operator<<(param_2,"shiftWorld ");
-    hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(stream,"shiftWorld ");
+    hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
     break;
   case 0x38:
-    pcVar59 = "shiftBroadphase ";
+    pcVar49 = "shiftBroadphase ";
 LAB_142f73365:
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    hkOstream::operator<<(phVar58,(hkVector4f *)&param_1[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    hkOstream::operator<<(phVar48,(hkVector4f *)&command[2].m_secondaryType);
     break;
   case 0x39:
-    uVar46._0_1_ = param_1[1].m_filterBits;
-    uVar46._1_1_ = param_1[1].m_primaryType;
-    uVar46._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"destroyMotions Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar46);
-    phVar58 = hkOstream::operator<<(phVar58," lastInBatch=");
-    hkOstream::operator<<(phVar58,(hkBool)(char)param_1[2].m_sizePaddedTo16);
+    u_06._0_1_ = command[1].m_filterBits;
+    u_06._1_1_ = command[1].m_primaryType;
+    u_06._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"destroyMotions Id=");
+    phVar48 = hkOstream::operator<<(phVar48,u_06);
+    phVar48 = hkOstream::operator<<(phVar48," lastInBatch=");
+    hkOstream::operator<<(phVar48,(hkBool)(char)command[2].m_sizePaddedTo16);
     break;
   case 0x3a:
-    uVar62._0_1_ = param_1[1].m_filterBits;
-    uVar62._1_1_ = param_1[1].m_primaryType;
-    uVar62._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "rebuildMotionMassProperties ";
+    u_09._0_1_ = command[1].m_filterBits;
+    u_09._1_1_ = command[1].m_primaryType;
+    u_09._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "rebuildMotionMassProperties ";
     goto LAB_142f734e5;
   case 0x3b:
-    uVar62._0_1_ = param_1[1].m_filterBits;
-    uVar62._1_1_ = param_1[1].m_primaryType;
-    uVar62._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "motionAllocated ";
+    u_09._0_1_ = command[1].m_filterBits;
+    u_09._1_1_ = command[1].m_primaryType;
+    u_09._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "motionAllocated ";
     goto LAB_142f734e5;
   case 0x3c:
-    pcVar59 = "defragmentInactiveCacheStreamsCommand";
+    pcVar49 = "defragmentInactiveCacheStreamsCommand";
     goto LAB_142f7363c;
   case 0x3d:
-    uVar47._0_2_ = param_1[0x20].m_sizePaddedTo16;
-    uVar47._2_1_ = param_1[0x20].m_filterBits;
-    uVar47._3_1_ = param_1[0x20].m_primaryType;
-    uVar48._0_1_ = param_1[1].m_filterBits;
-    uVar48._1_1_ = param_1[1].m_primaryType;
-    uVar48._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"bodyAllocatedAttached Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar48 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," targetId=");
-    hkOstream::operator<<(phVar58,uVar47 & 0xffffff);
+    uVar39._0_2_ = command[0x20].m_sizePaddedTo16;
+    uVar39._2_1_ = command[0x20].m_filterBits;
+    uVar39._3_1_ = command[0x20].m_primaryType;
+    uVar40._0_1_ = command[1].m_filterBits;
+    uVar40._1_1_ = command[1].m_primaryType;
+    uVar40._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"bodyAllocatedAttached Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar40 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," targetId=");
+    hkOstream::operator<<(phVar48,uVar39 & 0xffffff);
     break;
   case 0x3e:
-    bVar1 = *(byte *)(*(longlong *)&param_1[1].m_filterBits + 0x18);
-    phVar58 = hkOstream::operator<<(param_2,"setCollisionFilter filterType=");
-    hkOstream::operator<<(phVar58,(uint)bVar1);
+    bVar1 = *(byte *)(*(longlong *)&command[1].m_filterBits + 0x18);
+    phVar48 = hkOstream::operator<<(stream,"setCollisionFilter filterType=");
+    hkOstream::operator<<(phVar48,(uint)bVar1);
     break;
   case 0x3f:
-    bVar1 = *(byte *)(*(longlong *)&param_1[1].m_filterBits + 0x1c);
-    phVar58 = hkOstream::operator<<(param_2,"setShapeTagCodeg codecType=");
-    hkOstream::operator<<(phVar58,(uint)bVar1);
+    bVar1 = *(byte *)(*(longlong *)&command[1].m_filterBits + 0x1c);
+    phVar48 = hkOstream::operator<<(stream,"setShapeTagCodeg codecType=");
+    hkOstream::operator<<(phVar48,(uint)bVar1);
     break;
   case 0x40:
-    uVar62._0_1_ = param_1[1].m_filterBits;
-    uVar62._1_1_ = param_1[1].m_primaryType;
-    uVar62._2_2_ = param_1[1].m_secondaryType;
-    pcVar59 = "destroyConstraintGroup id=";
+    u_09._0_1_ = command[1].m_filterBits;
+    u_09._1_1_ = command[1].m_primaryType;
+    u_09._2_2_ = command[1].m_secondaryType;
+    pcVar49 = "destroyConstraintGroup id=";
     goto LAB_142f734e5;
   case 0x41:
-    pcVar59 = "destroyMaterial id=";
+    pcVar49 = "destroyMaterial id=";
     goto LAB_142f7349c;
   case 0x42:
-    pcVar59 = "destroyMotionProperties id=";
+    pcVar49 = "destroyMotionProperties id=";
 LAB_142f7349c:
-    uVar2 = param_1[1].m_sizePaddedTo16;
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    hkOstream::operator<<(phVar58,uVar2);
+    uVar2 = command[1].m_sizePaddedTo16;
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    hkOstream::operator<<(phVar48,uVar2);
     break;
   case 0x43:
-    pcVar59 = "particlesColliderAllocated Id=";
+    pcVar49 = "particlesColliderAllocated Id=";
     goto LAB_142f734db;
   case 0x44:
-    pcVar59 = "destroyParticlesCollider Id=";
+    pcVar49 = "destroyParticlesCollider Id=";
     goto LAB_142f734db;
   case 0x45:
-    pcVar59 = "addParticlesCollider Id=";
+    pcVar49 = "addParticlesCollider Id=";
     goto LAB_142f734db;
   case 0x46:
-    pcVar59 = "removeParticlesCollider Id=";
+    pcVar49 = "removeParticlesCollider Id=";
 LAB_142f734db:
-    uVar49._0_1_ = param_1[1].m_filterBits;
-    uVar49._1_1_ = param_1[1].m_primaryType;
-    uVar49._2_2_ = param_1[1].m_secondaryType;
-    uVar62 = uVar49 & 0xffffff;
+    uVar41._0_1_ = command[1].m_filterBits;
+    uVar41._1_1_ = command[1].m_primaryType;
+    uVar41._2_2_ = command[1].m_secondaryType;
+    u_09 = uVar41 & 0xffffff;
 LAB_142f734e5:
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    hkOstream::operator<<(phVar58,uVar62);
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    hkOstream::operator<<(phVar48,u_09);
     break;
   case 0x47:
-    uVar50._0_1_ = param_1[1].m_filterBits;
-    uVar50._1_1_ = param_1[1].m_primaryType;
-    uVar50._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"addParticles colliderId=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar50 & 0xffffff);
-    pcVar59 = " numParticles=";
+    uVar42._0_1_ = command[1].m_filterBits;
+    uVar42._1_1_ = command[1].m_primaryType;
+    uVar42._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"addParticles colliderId=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar42 & 0xffffff);
+    pcVar49 = " numParticles=";
     goto LAB_142f7359f;
   case 0x48:
-    lVar56 = *(longlong *)(param_1 + 4);
-    lVar57 = *(longlong *)&param_1[2].m_secondaryType;
-    uVar51._0_1_ = param_1[1].m_filterBits;
-    uVar51._1_1_ = param_1[1].m_primaryType;
-    uVar51._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"removeParticles colliderId=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar51 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," numParticles=");
-    hkOstream::operator<<(phVar58,(int)(lVar56 - lVar57 >> 2));
+    lVar46 = *(longlong *)(command + 4);
+    lVar47 = *(longlong *)&command[2].m_secondaryType;
+    uVar43._0_1_ = command[1].m_filterBits;
+    uVar43._1_1_ = command[1].m_primaryType;
+    uVar43._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"removeParticles colliderId=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar43 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," numParticles=");
+    hkOstream::operator<<(phVar48,(int)(lVar46 - lVar47 >> 2));
     break;
   case 0x49:
   case 0x4a:
-    uVar52._0_1_ = param_1[1].m_filterBits;
-    uVar52._1_1_ = param_1[1].m_primaryType;
-    uVar52._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"enableParticles Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar52 & 0xffffff);
-    pcVar59 = " Index=";
+    uVar44._0_1_ = command[1].m_filterBits;
+    uVar44._1_1_ = command[1].m_primaryType;
+    uVar44._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"enableParticles Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar44 & 0xffffff);
+    pcVar49 = " Index=";
 LAB_142f7359f:
-    phVar58 = hkOstream::operator<<(phVar58,pcVar59);
-    iVar53._0_2_ = param_1[2].m_sizePaddedTo16;
-    iVar53._2_1_ = param_1[2].m_filterBits;
-    iVar53._3_1_ = param_1[2].m_primaryType;
-    hkOstream::operator<<(phVar58,iVar53);
+    phVar48 = hkOstream::operator<<(phVar48,pcVar49);
+    i._0_2_ = command[2].m_sizePaddedTo16;
+    i._2_1_ = command[2].m_filterBits;
+    i._3_1_ = command[2].m_primaryType;
+    hkOstream::operator<<(phVar48,i);
     break;
   case 0x4b:
-    uVar54._0_1_ = param_1[1].m_filterBits;
-    uVar54._1_1_ = param_1[1].m_primaryType;
-    uVar54._2_2_ = param_1[1].m_secondaryType;
-    phVar58 = hkOstream::operator<<(param_2,"rebuildParticleCollisionCaches Id=");
-    phVar58 = hkOstream::operator<<(phVar58,uVar54 & 0xffffff);
-    phVar58 = hkOstream::operator<<(phVar58," start=");
-    iVar55._0_2_ = param_1[2].m_sizePaddedTo16;
-    iVar55._2_1_ = param_1[2].m_filterBits;
-    iVar55._3_1_ = param_1[2].m_primaryType;
-    phVar58 = hkOstream::operator<<(phVar58,iVar55);
-    pcVar59 = " num=";
+    uVar45._0_1_ = command[1].m_filterBits;
+    uVar45._1_1_ = command[1].m_primaryType;
+    uVar45._2_2_ = command[1].m_secondaryType;
+    phVar48 = hkOstream::operator<<(stream,"rebuildParticleCollisionCaches Id=");
+    phVar48 = hkOstream::operator<<(phVar48,uVar45 & 0xffffff);
+    phVar48 = hkOstream::operator<<(phVar48," start=");
+    i_00._0_2_ = command[2].m_sizePaddedTo16;
+    i_00._2_1_ = command[2].m_filterBits;
+    i_00._3_1_ = command[2].m_primaryType;
+    phVar48 = hkOstream::operator<<(phVar48,i_00);
+    pcVar49 = " num=";
 LAB_142f735fd:
-    phVar58 = hkOstream::operator<<(phVar58,pcVar59);
-    hkOstream::operator<<(phVar58,*(int *)&param_1[2].m_secondaryType);
+    phVar48 = hkOstream::operator<<(phVar48,pcVar49);
+    hkOstream::operator<<(phVar48,*(int *)&command[2].m_secondaryType);
     break;
   case 0x4c:
-    pcVar59 = "stepAllParticlesColliders dt=";
+    pcVar49 = "stepAllParticlesColliders dt=";
 LAB_142f7361a:
-    phVar58 = hkOstream::operator<<(param_2,pcVar59);
-    hkOstream::operator<<(phVar58,*(float *)&param_1[1].m_filterBits);
+    phVar48 = hkOstream::operator<<(stream,pcVar49);
+    hkOstream::operator<<(phVar48,*(float *)&command[1].m_filterBits);
     break;
   case 0x4d:
-    pcVar59 = "callUserFunction";
+    pcVar49 = "callUserFunction";
 LAB_142f7363c:
-    hkOstream::operator<<(param_2,pcVar59);
+    hkOstream::operator<<(stream,pcVar49);
   }
   return;
 }

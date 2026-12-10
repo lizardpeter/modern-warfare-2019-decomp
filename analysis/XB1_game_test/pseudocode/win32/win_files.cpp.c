@@ -6,16 +6,18 @@
    _SECURITY_ATTRIBUTES * __ptr64,unsigned long,unsigned long,void * __ptr64) */
 
 void * __cdecl
-Win_CreateFile(char *param_1,ulong param_2,ulong param_3,_SECURITY_ATTRIBUTES *param_4,ulong param_5
-              ,ulong param_6,void *param_7)
+Win_CreateFile(char *lpFileName,ulong dwDesiredAccess,ulong dwShareMode,
+              _SECURITY_ATTRIBUTES *lpSecurityAttributes,ulong dwCreationDisposition,
+              ulong dwFlagsAndAttributes,void *hTemplateFile)
 
 {
   HANDLE pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001418aff60. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = CreateFileA(param_1,param_2,param_3,(LPSECURITY_ATTRIBUTES)param_4,param_5,param_6,
-                       param_7);
+  pvVar1 = CreateFileA(lpFileName,dwDesiredAccess,dwShareMode,
+                       (LPSECURITY_ATTRIBUTES)lpSecurityAttributes,dwCreationDisposition,
+                       dwFlagsAndAttributes,hTemplateFile);
   return pvVar1;
 }
 
@@ -24,14 +26,14 @@ Win_CreateFile(char *param_1,ulong param_2,ulong param_3,_SECURITY_ATTRIBUTES *p
 
 /* unsigned long __cdecl Win_GetFileAttributes(char const * __ptr64) */
 
-ulong __cdecl Win_GetFileAttributes(char *param_1)
+ulong __cdecl Win_GetFileAttributes(char *lpFileName)
 
 {
   DWORD DVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001418b0070. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  DVar1 = GetFileAttributesA(param_1);
+  DVar1 = GetFileAttributesA(lpFileName);
   return DVar1;
 }
 
@@ -40,14 +42,14 @@ ulong __cdecl Win_GetFileAttributes(char *param_1)
 
 /* int __cdecl Win_CreateDirectory(char const * __ptr64,struct _SECURITY_ATTRIBUTES * __ptr64) */
 
-int __cdecl Win_CreateDirectory(char *param_1,_SECURITY_ATTRIBUTES *param_2)
+int __cdecl Win_CreateDirectory(char *lpPathName,_SECURITY_ATTRIBUTES *lpSecurityAttributes)
 
 {
   BOOL BVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001418aff50. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  BVar1 = CreateDirectoryA(param_1,(LPSECURITY_ATTRIBUTES)param_2);
+  BVar1 = CreateDirectoryA(lpPathName,(LPSECURITY_ATTRIBUTES)lpSecurityAttributes);
   return BVar1;
 }
 
@@ -56,57 +58,57 @@ int __cdecl Win_CreateDirectory(char *param_1,_SECURITY_ATTRIBUTES *param_2)
 
 /* void * __ptr64 __cdecl Win_FindFirst(char const * __ptr64,struct _WIN32_FIND_DATAA & __ptr64) */
 
-void * __cdecl Win_FindFirst(char *param_1,_WIN32_FIND_DATAA *param_2)
+void * __cdecl Win_FindFirst(char *fileName,_WIN32_FIND_DATAA *outFindData)
 
 {
   HANDLE pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001418affb0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = FindFirstFileA(param_1,(LPWIN32_FIND_DATAA)param_2);
+  pvVar1 = FindFirstFileA(fileName,(LPWIN32_FIND_DATAA)outFindData);
   return pvVar1;
 }
 
 
 // 1418AFFC0  Win_FindNext  (win32/win_files.cpp:179)
 
-bool __cdecl Win_FindNext(void *param_1,_WIN32_FIND_DATAA *param_2)
+bool __cdecl Win_FindNext(void *findHandle,_WIN32_FIND_DATAA *outFindData)
 
 {
   BOOL BVar1;
   
-  BVar1 = FindNextFileA(param_1,(LPWIN32_FIND_DATAA)param_2);
+  BVar1 = FindNextFileA(findHandle,(LPWIN32_FIND_DATAA)outFindData);
   return BVar1 != 0;
 }
 
 
 // 1418AFF90  Win_FindClose  (win32/win_files.cpp:189)
 
-bool __cdecl Win_FindClose(void *param_1)
+bool __cdecl Win_FindClose(void *findHandle)
 
 {
   BOOL BVar1;
   
-  BVar1 = FindClose(param_1);
+  BVar1 = FindClose(findHandle);
   return BVar1 != 0;
 }
 
 
 // 1418B0140  Win_IsCurrentOrParentDir  (win32/win_files.cpp:195)
 
-bool __cdecl Win_IsCurrentOrParentDir(_WIN32_FIND_DATAA *param_1)
+bool __cdecl Win_IsCurrentOrParentDir(_WIN32_FIND_DATAA *findData)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *s0;
+  int iVar1;
   
-  if ((param_1->dwFileAttributes & 0x10) == 0) {
+  if ((findData->dwFileAttributes & 0x10) == 0) {
     return false;
   }
-  pcVar1 = param_1->cFileName;
-  iVar2 = I_stricmp(pcVar1,".");
-  if (((iVar2 != 0) && (iVar2 = I_stricmp(pcVar1,".."), iVar2 != 0)) &&
-     (iVar2 = I_stricmp(pcVar1,"CVS"), iVar2 != 0)) {
+  s0 = findData->cFileName;
+  iVar1 = I_stricmp(s0,".");
+  if (((iVar1 != 0) && (iVar1 = I_stricmp(s0,".."), iVar1 != 0)) &&
+     (iVar1 = I_stricmp(s0,"CVS"), iVar1 != 0)) {
     return false;
   }
   return true;
@@ -118,54 +120,54 @@ bool __cdecl Win_IsCurrentOrParentDir(_WIN32_FIND_DATAA *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Win_HasFileExtension(_WIN32_FIND_DATAA *param_1,char *param_2)
+bool __cdecl Win_HasFileExtension(_WIN32_FIND_DATAA *findData,char *extension)
 
 {
   errno_t eVar1;
   int iVar2;
-  char *pcVar3;
-  bool bVar4;
+  char *s0;
+  bool bVar3;
   undefined1 auStackY_168 [32];
   char local_118;
   char local_117 [255];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
-  eVar1 = _splitpath_s(param_1->cFileName,(char *)0x0,0,(char *)0x0,0,(char *)0x0,0,&local_118,0x100
-                      );
+  eVar1 = _splitpath_s(findData->cFileName,(char *)0x0,0,(char *)0x0,0,(char *)0x0,0,&local_118,
+                       0x100);
   if (eVar1 == 0) {
-    pcVar3 = local_117;
-    if (*param_2 == '.') {
-      pcVar3 = &local_118;
+    s0 = local_117;
+    if (*extension == '.') {
+      s0 = &local_118;
     }
-    iVar2 = I_stricmp(pcVar3,param_2);
-    bVar4 = iVar2 == 0;
+    iVar2 = I_stricmp(s0,extension);
+    bVar3 = iVar2 == 0;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  return bVar4;
+  return bVar3;
 }
 
 
 // 1418AFFE0  Win_GetCurrentDirectory  (win32/win_files.cpp:242)
 
-void __cdecl Win_GetCurrentDirectory(char *param_1,int param_2)
+void __cdecl Win_GetCurrentDirectory(char *outCurDir,int bufferSize)
 
 {
   DWORD DVar1;
   
-  if (param_2 < 1) {
+  if (bufferSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\win32\\win_files.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(bufferSize > 0)",
                        "%s\n\tWin_GetCurrentDirectory : Fetching current directory in a zero-sized buffer"
                       );
   }
-  *param_1 = '\0';
-  DVar1 = GetCurrentDirectoryA(param_2 - 1,param_1);
+  *outCurDir = '\0';
+  DVar1 = GetCurrentDirectoryA(bufferSize - 1,outCurDir);
   if (DVar1 != 0) {
-    param_1[(longlong)param_2 + -1] = '\0';
+    outCurDir[(longlong)bufferSize + -1] = '\0';
   }
   return;
 }
@@ -173,12 +175,12 @@ void __cdecl Win_GetCurrentDirectory(char *param_1,int param_2)
 
 // 1418AFF70  Win_DeleteFile  (win32/win_files.cpp:272)
 
-bool __cdecl Win_DeleteFile(char *param_1)
+bool __cdecl Win_DeleteFile(char *fileName)
 
 {
   BOOL BVar1;
   
-  BVar1 = DeleteFileA(param_1);
+  BVar1 = DeleteFileA(fileName);
   return BVar1 != 0;
 }
 

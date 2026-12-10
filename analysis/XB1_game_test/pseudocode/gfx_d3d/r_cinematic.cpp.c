@@ -49,7 +49,7 @@ ScopeExiter<<lambda_ecacfa30199933b3a28875689215463c>_>::
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall CinematicFileHandle::Open(CinematicFileHandle *this,char *param_1)
+bool __thiscall CinematicFileHandle::Open(CinematicFileHandle *this,char *path)
 
 {
   FileStreamFileID FVar1;
@@ -107,7 +107,7 @@ void __thiscall CinematicFileHandle::Close(CinematicFileHandle *this)
 // 14221AC20  Read  (gfx_d3d/r_cinematic.cpp:534)
 
 ulong64 __thiscall
-CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_2)
+CinematicFileHandle::Read(CinematicFileHandle *this,void *destBuffer,ulong64 size)
 
 {
   bool bVar1;
@@ -121,14 +121,14 @@ CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x218,
                        ASSERT_TYPE_ASSERT,"(m_fileID != FileStreamFileID::INVALID)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (destBuffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(destBuffer)","%s");
   }
-  if ((param_2 != 0) && (this->m_fileID != INVALID)) {
+  if ((size != 0) && (this->m_fileID != INVALID)) {
     uVar4 = this->m_seekPosition;
-    _Size = param_2;
+    _Size = size;
     if ((uVar4 & 0xfff) != 0) {
       bVar1 = PerformPartialReadAtSeekPos(this);
       if (!bVar1) {
@@ -146,14 +146,14 @@ CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_
                            ASSERT_TYPE_ASSERT,"(offsetInPartialRead < 4096)","%s");
       }
       uVar3 = 0x1000 - uVar4;
-      if (param_2 < 0x1000 - uVar4) {
-        uVar3 = param_2;
+      if (size < 0x1000 - uVar4) {
+        uVar3 = size;
       }
-      memcpy(param_1,(void *)(uVar4 + (longlong)this),uVar3);
+      memcpy(destBuffer,(void *)(uVar4 + (longlong)this),uVar3);
       this->m_seekPosition = this->m_seekPosition + uVar3;
-      param_1 = (void *)((longlong)param_1 + uVar3);
+      destBuffer = (void *)((longlong)destBuffer + uVar3);
       uVar4 = this->m_seekPosition;
-      _Size = param_2 - uVar3;
+      _Size = size - uVar3;
     }
     uVar3 = _Size & 0xfffffffffffff000;
     if (uVar3 != 0) {
@@ -162,13 +162,13 @@ CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x24c,
                            ASSERT_TYPE_ASSERT,"(IsAligned( m_seekPosition, 4096 ))","%s");
       }
-      if (((ulonglong)param_1 & 0xfff) == 0) {
-        uVar2 = AlignedRead(this,param_1,uVar3,this->m_seekPosition);
+      if (((ulonglong)destBuffer & 0xfff) == 0) {
+        uVar2 = AlignedRead(this,destBuffer,uVar3,this->m_seekPosition);
         if (uVar2 != uVar3) {
           return 0;
         }
         this->m_seekPosition = this->m_seekPosition + uVar2;
-        param_1 = (void *)((longlong)param_1 + uVar2);
+        destBuffer = (void *)((longlong)destBuffer + uVar2);
         _Size = _Size - uVar2;
       }
       else {
@@ -182,16 +182,16 @@ CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",600,
                                ASSERT_TYPE_ASSERT,"(m_partialReadBufSeek == m_seekPosition)","%s");
           }
-          memcpy(param_1,this,0x1000);
+          memcpy(destBuffer,this,0x1000);
           this->m_seekPosition = this->m_seekPosition + 0x1000;
-          param_1 = (void *)((longlong)param_1 + 0x1000);
+          destBuffer = (void *)((longlong)destBuffer + 0x1000);
           _Size = _Size - 0x1000;
           uVar3 = uVar3 - 0x1000;
         } while (uVar3 != 0);
       }
     }
     if (_Size == 0) {
-      return param_2;
+      return size;
     }
     if (0xfff < _Size) {
                     /* WARNING: Subroutine does not return */
@@ -205,9 +205,9 @@ CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_
     }
     bVar1 = PerformPartialReadAtSeekPos(this);
     if (bVar1) {
-      memcpy(param_1,this,_Size);
+      memcpy(destBuffer,this,_Size);
       this->m_seekPosition = this->m_seekPosition + _Size;
-      return param_2;
+      return size;
     }
   }
   return 0;
@@ -218,28 +218,28 @@ CinematicFileHandle::Read(CinematicFileHandle *this,void *param_1,ulong64 param_
 
 ulong64 __thiscall
 CinematicFileHandle::AlignedRead
-          (CinematicFileHandle *this,void *param_1,ulong64 param_2,ulong64 param_3)
+          (CinematicFileHandle *this,void *destBuffer,ulong64 size,ulong64 seekPos)
 
 {
-  if (param_2 + param_3 < (ulonglong)this->m_initialBufferSize) {
-    memcpy(param_1,this->m_initialBuffer + param_3,param_2);
+  if (size + seekPos < (ulonglong)this->m_initialBufferSize) {
+    memcpy(destBuffer,this->m_initialBuffer + seekPos,size);
   }
   else {
-    FileStream_Easy_SeekSet(this->m_fileID,param_3);
-    param_2 = FileStream_Easy_Read
-                        (this->m_fileID,param_1,param_2,(long64 *)0x0,FILE_STREAM_TRACK_BINK);
-    if ((longlong)param_2 < 0) {
+    FileStream_Easy_SeekSet(this->m_fileID,seekPos);
+    size = FileStream_Easy_Read(this->m_fileID,destBuffer,size,(long64 *)0x0,FILE_STREAM_TRACK_BINK)
+    ;
+    if ((longlong)size < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (param_2 == 0) {
+    if (size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x2d7,
                          ASSERT_TYPE_ASSERT,"","BINK: Read error in AlignedRead()\n");
     }
   }
-  return param_2;
+  return size;
 }
 
 
@@ -249,17 +249,17 @@ bool __thiscall CinematicFileHandle::PerformPartialReadAtSeekPos(CinematicFileHa
 
 {
   ulong64 uVar1;
-  ulonglong uVar2;
+  ulonglong seekPos;
   
-  uVar2 = this->m_seekPosition & 0xfffffffffffff000;
-  if ((this->m_partialReadBufValid == false) || (this->m_partialReadBufSeek != uVar2)) {
-    uVar1 = AlignedRead(this,this,0x1000,uVar2);
+  seekPos = this->m_seekPosition & 0xfffffffffffff000;
+  if ((this->m_partialReadBufValid == false) || (this->m_partialReadBufSeek != seekPos)) {
+    uVar1 = AlignedRead(this,this,0x1000,seekPos);
     if (uVar1 == 0) {
       this->m_partialReadBufValid = false;
       return false;
     }
     this->m_partialReadBufValid = true;
-    this->m_partialReadBufSeek = uVar2;
+    this->m_partialReadBufSeek = seekPos;
   }
   return true;
 }
@@ -274,7 +274,7 @@ bool __thiscall CinematicFileHandle::PerformPartialReadAtSeekPos(CinematicFileHa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-int __cdecl R_Cinematic_SysIO_BinkOpen(ulong64 *param_1,char *param_2)
+int __cdecl R_Cinematic_SysIO_BinkOpen(ulong64 *outUserData,char *name)
 
 {
   bool bVar1;
@@ -285,7 +285,7 @@ int __cdecl R_Cinematic_SysIO_BinkOpen(ulong64 *param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.isInitialized)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x395,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -295,16 +295,16 @@ int __cdecl R_Cinematic_SysIO_BinkOpen(ulong64 *param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(!cinematicGlob.streamingFileHandle.IsValid())","%s");
   }
-  if (param_1 != (ulong64 *)0x0) {
+  if (outUserData != (ulong64 *)0x0) {
     Sys_TryInitBinkIOThread();
     FVar2 = R_Cinematic_FindPreloadHandle
-                      (param_2,&cinematicGlob.streamingFileHandle.m_initialBufferSize,
+                      (name,&cinematicGlob.streamingFileHandle.m_initialBufferSize,
                        cinematicGlob.streamingFileHandle.m_initialBuffer);
     if (FVar2 == INVALID) {
-      bVar1 = CinematicFileHandle::Open(&cinematicGlob.streamingFileHandle,param_2);
+      bVar1 = CinematicFileHandle::Open(&cinematicGlob.streamingFileHandle,name);
       FVar2 = cinematicGlob.streamingFileHandle.m_fileID;
       if (!bVar1) {
-        *param_1 = 0xfaceb001;
+        *outUserData = 0xfaceb001;
         return 0;
       }
     }
@@ -321,7 +321,7 @@ int __cdecl R_Cinematic_SysIO_BinkOpen(ulong64 *param_1,char *param_2)
       }
     }
     cinematicGlob.streamingFileHandle.m_fileID = FVar2;
-    *param_1 = 0xdeadd00d;
+    *outUserData = 0xdeadd00d;
     if (cinematicGlob.decryptFile.encrypted != false) {
       BinkCrypt_Open(&cinematicGlob.decryptFile);
     }
@@ -341,17 +341,17 @@ int __cdecl R_Cinematic_SysIO_BinkOpen(ulong64 *param_1,char *param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-ulong64 __cdecl R_Cinematic_SysIO_BinkRead(ulong64 *param_1,void *param_2,ulong64 param_3)
+ulong64 __cdecl R_Cinematic_SysIO_BinkRead(ulong64 *outUserData,void *dest,ulong64 bytes)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   
   if (!cinematicGlob.isInitialized) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.isInitialized)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (dest == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,"(dest)","%s");
@@ -361,22 +361,22 @@ ulong64 __cdecl R_Cinematic_SysIO_BinkRead(ulong64 *param_1,void *param_2,ulong6
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3ca,
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.streamingFileHandle.IsValid())","%s");
   }
-  if (param_1 == (ulong64 *)0x0) {
+  if (outUserData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3cb,
                        ASSERT_TYPE_ASSERT,"(outUserData)","%s");
   }
-  if (*param_1 != 0xdeadd00d) {
+  if (*outUserData != 0xdeadd00d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3cc,
                        ASSERT_TYPE_ASSERT,"(*outUserData == BINK_VALID_USERDATA)","%s");
   }
   Sys_TryInitBinkIOThread();
-  uVar1 = CinematicFileHandle::Read(&cinematicGlob.streamingFileHandle,param_2,param_3);
+  size = CinematicFileHandle::Read(&cinematicGlob.streamingFileHandle,dest,bytes);
   if (cinematicGlob.decryptFile.encrypted != false) {
-    BinkCrypt_DecryptRead(param_2,uVar1,&cinematicGlob.decryptFile);
+    BinkCrypt_DecryptRead(dest,size,&cinematicGlob.decryptFile);
   }
-  return uVar1;
+  return size;
 }
 
 
@@ -389,7 +389,7 @@ ulong64 __cdecl R_Cinematic_SysIO_BinkRead(ulong64 *param_1,void *param_2,ulong6
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_SysIO_BinkSeek(ulong64 *param_1,ulong64 param_2)
+void __cdecl R_Cinematic_SysIO_BinkSeek(ulong64 *outUserData,ulong64 pos)
 
 {
   if (!cinematicGlob.isInitialized) {
@@ -402,12 +402,12 @@ void __cdecl R_Cinematic_SysIO_BinkSeek(ulong64 *param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3e0,
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.streamingFileHandle.IsValid())","%s");
   }
-  if (param_1 == (ulong64 *)0x0) {
+  if (outUserData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(outUserData)","%s");
   }
-  if (*param_1 != 0xdeadd00d) {
+  if (*outUserData != 0xdeadd00d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3e2,
                        ASSERT_TYPE_ASSERT,"(*outUserData == BINK_VALID_USERDATA)","%s");
@@ -419,10 +419,10 @@ void __cdecl R_Cinematic_SysIO_BinkSeek(ulong64 *param_1,ulong64 param_2)
                        ASSERT_TYPE_ASSERT,"(m_fileID != FileStreamFileID::INVALID)","%s");
   }
   Com_Printf(8,"BINK: Seeking to offset %zu\n");
-  FileStream_Easy_SeekSet(cinematicGlob.streamingFileHandle.m_fileID,param_2);
-  cinematicGlob.streamingFileHandle.m_seekPosition = param_2;
+  FileStream_Easy_SeekSet(cinematicGlob.streamingFileHandle.m_fileID,pos);
+  cinematicGlob.streamingFileHandle.m_seekPosition = pos;
   if (cinematicGlob.decryptFile.encrypted != false) {
-    BinkCrypt_Seek(param_2,&cinematicGlob.decryptFile);
+    BinkCrypt_Seek(pos,&cinematicGlob.decryptFile);
   }
   return;
 }
@@ -438,7 +438,7 @@ void __cdecl R_Cinematic_SysIO_BinkSeek(ulong64 *param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_SysIO_BinkClose(ulong64 *param_1)
+void __cdecl R_Cinematic_SysIO_BinkClose(ulong64 *outUserData)
 
 {
   if (!cinematicGlob.isInitialized) {
@@ -451,12 +451,12 @@ void __cdecl R_Cinematic_SysIO_BinkClose(ulong64 *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.streamingFileHandle.IsValid())","%s");
   }
-  if (param_1 == (ulong64 *)0x0) {
+  if (outUserData == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3f4,
                        ASSERT_TYPE_ASSERT,"(outUserData)","%s");
   }
-  if (*param_1 != 0xdeadd00d) {
+  if (*outUserData != 0xdeadd00d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x3f5,
                        ASSERT_TYPE_ASSERT,"(*outUserData == BINK_VALID_USERDATA)","%s");
@@ -637,10 +637,10 @@ void __cdecl RB_Cinematic_HunksClose(void)
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
 int __cdecl
-BinkGPU_AllocateBinkSRVDescriptors(void *param_1,uint param_2,ID3D12DescriptorHeap **param_3)
+BinkGPU_AllocateBinkSRVDescriptors(void *user_ptr,uint count,ID3D12DescriptorHeap **pDescHeap)
 
 {
-  if (0x60 < param_2) {
+  if (0x60 < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x49f,
                        ASSERT_TYPE_ASSERT,"(count <= 96)","%s");
@@ -650,8 +650,8 @@ BinkGPU_AllocateBinkSRVDescriptors(void *param_1,uint param_2,ID3D12DescriptorHe
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4a0,
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.descriptorBaseIndex == 0)","%s");
   }
-  cinematicGlob.descriptorBaseIndex = param_2;
-  *param_3 = cinematicGlob.descriptorHeap;
+  cinematicGlob.descriptorBaseIndex = count;
+  *pDescHeap = cinematicGlob.descriptorHeap;
   return 0;
 }
 
@@ -663,10 +663,10 @@ BinkGPU_AllocateBinkSRVDescriptors(void *param_1,uint param_2,ID3D12DescriptorHe
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl BinkGPU_FreeBinkSRVDescriptors(void *param_1,int param_2,uint param_3)
+void __cdecl BinkGPU_FreeBinkSRVDescriptors(void *user_ptr,int offset,uint count)
 
 {
-  if (cinematicGlob.descriptorBaseIndex != param_3) {
+  if (cinematicGlob.descriptorBaseIndex != count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4aa,
                        ASSERT_TYPE_ASSERT,
@@ -679,22 +679,22 @@ void __cdecl BinkGPU_FreeBinkSRVDescriptors(void *param_1,int param_2,uint param
 
 // 142211CD0  MakeImageProgID  (gfx_d3d/r_cinematic.cpp:1201)
 
-R_ImageProgID __cdecl MakeImageProgID(R_ImageProgID param_1,uint param_2)
+R_ImageProgID __cdecl MakeImageProgID(R_ImageProgID base,uint frameSet)
 
 {
-  if (4 < (byte)(param_1 - IMAGE_PROG_CINEMATIC_Y_0)) {
+  if (4 < (byte)(base - IMAGE_PROG_CINEMATIC_Y_0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b2,
                        ASSERT_TYPE_ASSERT,
                        "(base >= IMAGE_PROG_CINEMATIC_Y_0 && base < IMAGE_PROG_CINEMATIC_Y_1)","%s")
     ;
   }
-  if (2 < param_2) {
+  if (2 < frameSet) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b3,
                        ASSERT_TYPE_ASSERT,"(frameSet < 3)","%s");
   }
-  return (char)param_2 * '\x05' + param_1;
+  return (char)frameSet * '\x05' + base;
 }
 
 
@@ -708,12 +708,12 @@ R_ImageProgID __cdecl MakeImageProgID(R_ImageProgID param_1,uint param_2)
 
 void __cdecl
 R_Cinematic_GetBinkTextureLayout
-          (Image_SetupParams *param_1,CachedResourceLayoutType param_2,XG_RESOURCE_LAYOUT *param_3)
+          (Image_SetupParams *params,CachedResourceLayoutType type,XG_RESOURCE_LAYOUT *layout)
 
 {
   XG_RESOURCE_LAYOUT *pXVar1;
   
-  if (param_3 == (XG_RESOURCE_LAYOUT *)0x0) {
+  if (layout == (XG_RESOURCE_LAYOUT *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4d4,
                        ASSERT_TYPE_ASSERT,"(layout)","%s");
@@ -728,12 +728,12 @@ R_Cinematic_GetBinkTextureLayout
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4d6,
                        ASSERT_TYPE_ASSERT,"(vidConfig.displayHeight)","%s");
   }
-  if (param_2 < CACHED_RESOURCE_LAYOUT_COUNT) {
-    if ((param_1->width == (vidConfig.displayWidth + 0xf & 0xfffffff0)) &&
-       (param_1->height == (vidConfig.displayHeight + 0xf & 0xfffffff0))) {
-      pXVar1 = cinematicGlob.fullscreenTextureLayout + param_2;
+  if (type < CACHED_RESOURCE_LAYOUT_COUNT) {
+    if ((params->width == (vidConfig.displayWidth + 0xf & 0xfffffff0)) &&
+       (params->height == (vidConfig.displayHeight + 0xf & 0xfffffff0))) {
+      pXVar1 = cinematicGlob.fullscreenTextureLayout + type;
       if ((pXVar1->SizeBytes == 0) &&
-         (Image_GetTextureLayout_XB3(param_1,pXVar1), pXVar1->SizeBytes == 0)) {
+         (Image_GetTextureLayout_XB3(params,pXVar1), pXVar1->SizeBytes == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4e7,
                            ASSERT_TYPE_ASSERT,
@@ -742,13 +742,13 @@ R_Cinematic_GetBinkTextureLayout
       Com_Printf(8,
                  "R_Cinematic_GetCachedBinkTextureLayout: Using cached full-screen Bink layout (%d x %d)\n"
                 );
-      memcpy(param_3,pXVar1,0x1740);
+      memcpy(layout,pXVar1,0x1740);
     }
-    else if ((param_1->width == ((vidConfig.displayWidth >> 1) + 0xf & 0xfffffff0)) &&
-            (param_1->height == ((vidConfig.displayHeight >> 1) + 0xf & 0xfffffff0))) {
-      pXVar1 = cinematicGlob.halfscreenTextureLayout + param_2;
+    else if ((params->width == ((vidConfig.displayWidth >> 1) + 0xf & 0xfffffff0)) &&
+            (params->height == ((vidConfig.displayHeight >> 1) + 0xf & 0xfffffff0))) {
+      pXVar1 = cinematicGlob.halfscreenTextureLayout + type;
       if ((pXVar1->SizeBytes == 0) &&
-         (Image_GetTextureLayout_XB3(param_1,pXVar1), pXVar1->SizeBytes == 0)) {
+         (Image_GetTextureLayout_XB3(params,pXVar1), pXVar1->SizeBytes == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4f3,
                            ASSERT_TYPE_ASSERT,
@@ -757,13 +757,13 @@ R_Cinematic_GetBinkTextureLayout
       Com_Printf(8,
                  "R_Cinematic_GetCachedBinkTextureLayout: Using cached half-screen Bink layout (%d x %d)\n"
                 );
-      memcpy(param_3,pXVar1,0x1740);
+      memcpy(layout,pXVar1,0x1740);
     }
     else {
       Com_Printf(8,
                  "R_Cinematic_GetCachedBinkTextureLayout: calculating non-standard Bink layout (%d x %d)\n"
                 );
-      Image_GetTextureLayout_XB3(param_1,param_3);
+      Image_GetTextureLayout_XB3(params,layout);
     }
     return;
   }
@@ -787,11 +787,11 @@ R_Cinematic_GetBinkTextureLayout
 
 void __cdecl
 R_Cinematic_MakeBinkTexture
-          (R_ImageProgID param_1,uint param_2,uint param_3,GfxPixelFormat param_4,GfxImage **param_5
-          ,BINKPLANE *param_6)
+          (R_ImageProgID imageProgId,uint width,uint height,GfxPixelFormat format,
+          GfxImage **outImage,BINKPLANE *outPlane)
 
 {
-  GfxImage *pGVar1;
+  GfxImage *image;
   undefined1 auStackY_1808 [32];
   undefined4 uStack_17bc;
   undefined4 uStack_179c;
@@ -804,14 +804,14 @@ R_Cinematic_MakeBinkTexture
   local_18 = __security_cookie ^ (ulonglong)auStackY_1808;
   local_1798._60_4_ = uStack_179c;
   local_1798.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
-  local_1798.height = param_3;
-  local_1798.width = param_2;
+  local_1798.height = height;
+  local_1798.width = width;
   local_1798.depth = 1;
   local_1798.numElements = 1;
   local_1798.maxLevelCount = 0;
   local_1798.flags = IMG_CREATE_FLAG_UNTILED|IMG_DISK_FLAG_NOMIPMAPS|IMG_DISK_FLAG_NOPICMIP;
   local_1798._28_4_ = uStack_17bc;
-  local_1798.format = param_4;
+  local_1798.format = format;
   local_1798.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
   local_1798.customAllocUserData = (void *)0x0;
   local_1798.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
@@ -822,23 +822,23 @@ R_Cinematic_MakeBinkTexture
                        ASSERT_TYPE_ASSERT,
                        "(layout.Plane[0].MipLayout[0].TileMode == XG_TILE_MODE_LINEAR)","%s");
   }
-  pGVar1 = Image_AllocProg(param_1,IMG_CATEGORY_TEMP,TS_COLOR_MAP);
+  image = Image_AllocProg(imageProgId,IMG_CATEGORY_TEMP,TS_COLOR_MAP);
   local_1798.customAllocFunc = <lambda_4847be146dca84e0303f37f25b15e766>::<lambda_invoker_cdecl>;
   local_1798.customLayout = &local_1758;
-  Image_Setup(pGVar1,&local_1798);
-  *param_5 = pGVar1;
-  if (pGVar1 == (GfxImage *)0x0) {
+  Image_Setup(image,&local_1798);
+  *outImage = image;
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_db.h",0x216,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((pGVar1->flags >> 6 & 1) != 0) {
+  if ((image->flags >> 6 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_db.h",0x218,
                        ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))","%s");
   }
-  param_6->Buffer = (void *)pGVar1->pixels;
-  param_6->BufferPitch = local_1758.Plane[0].MipLayout[0].PitchBytes;
+  outPlane->Buffer = (void *)image->pixels;
+  outPlane->BufferPitch = local_1758.Plane[0].MipLayout[0].PitchBytes;
   return;
 }
 
@@ -852,7 +852,7 @@ R_Cinematic_MakeBinkTexture
 
 void * __cdecl
 <lambda_4847be146dca84e0303f37f25b15e766>::<lambda_invoker_cdecl>
-          (ulong64 param_1,ulong64 param_2,void *param_3)
+          (ulong64 size,ulong64 align,void *__p3)
 
 {
   void *pvVar1;
@@ -863,7 +863,7 @@ void * __cdecl
                        ASSERT_TYPE_ASSERT,"(m_userHunk)","%s");
   }
   pvVar1 = Mem_HunkUser_AllocInternal
-                     (cinematicGlob.masterHunk.m_userHunk,param_1,param_2,"CinematicHunk::Alloc");
+                     (cinematicGlob.masterHunk.m_userHunk,size,align,"CinematicHunk::Alloc");
   return pvVar1;
 }
 
@@ -916,18 +916,18 @@ void __cdecl FreeBinkResourceBuffers(void)
 
 ID3D12Resource * __cdecl
 BinkGPU_CreateBuffer
-          (D3D12_RESOURCE_DESC *param_1,D3D12_HEAP_TYPE param_2,D3D12_RESOURCE_STATES param_3)
+          (D3D12_RESOURCE_DESC *desc,D3D12_HEAP_TYPE heap,D3D12_RESOURCE_STATES resourceState)
 
 {
   ID3D12Resource *pIVar1;
-  uint uVar2;
-  ulong64 uVar3;
-  ulonglong uVar4;
-  void *pvVar5;
+  uint initDataSize;
+  ulong64 val;
+  ulonglong uVar2;
+  void *pInitialData;
   GfxBufferCreationContext local_38;
   
-  uVar3 = R_DX12_GetAllocSizeFromDesc(param_1);
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar3);
+  val = R_DX12_GetAllocSizeFromDesc(desc);
+  initDataSize = truncate_cast<unsigned_int,unsigned___int64>(val);
   if (7 < cinematicGlob.numBinkGfxBuffers) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x572,
@@ -937,26 +937,26 @@ BinkGPU_CreateBuffer
                        "cinematicGlob.numBinkGfxBuffers doesn\'t index CinematicGlob::MAX_BINK_GFX_BUFFERS\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = (ulonglong)cinematicGlob.numBinkGfxBuffers;
-  cinematicGlob.additionalMemoryUsed = cinematicGlob.additionalMemoryUsed + uVar2;
-  pvVar5 = PMem_Alloc((ulonglong)uVar2,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_CINEMATIC,
-                      "BinkGPU buffer");
-  if (pvVar5 == (void *)0x0) {
+  uVar2 = (ulonglong)cinematicGlob.numBinkGfxBuffers;
+  cinematicGlob.additionalMemoryUsed = cinematicGlob.additionalMemoryUsed + initDataSize;
+  pInitialData = PMem_Alloc((ulonglong)initDataSize,0x40,MEM_POOL_GPU_PRIVATE,PMEM_STACK_CINEMATIC,
+                            "BinkGPU buffer");
+  if (pInitialData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x578,
                        ASSERT_TYPE_ASSERT,"(bufferData)","%s");
   }
-  if (((ulonglong)pvVar5 & 0x3f) != 0) {
+  if (((ulonglong)pInitialData & 0x3f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x579,
                        ASSERT_TYPE_ASSERT,"(IsAligned( bufferData, 64 ))","%s");
   }
   local_38.zoneName = "";
   local_38.objectName = "BinkGPU buffer";
-  R_DX12_CreateBuffer(param_1,param_2,param_3,(uchar **)0x0,pvVar5,uVar2,
-                      cinematicGlob.binkGfxBuffers + uVar4,&local_38);
+  R_DX12_CreateBuffer(desc,heap,resourceState,(uchar **)0x0,pInitialData,initDataSize,
+                      cinematicGlob.binkGfxBuffers + uVar2,&local_38);
   cinematicGlob.numBinkGfxBuffers = cinematicGlob.numBinkGfxBuffers + 1;
-  pIVar1 = cinematicGlob.binkGfxBuffers[uVar4];
+  pIVar1 = cinematicGlob.binkGfxBuffers[uVar2];
   if (pIVar1 == (ID3D12Resource *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x586,
@@ -983,17 +983,17 @@ BinkGPU_CreateBuffer
 
 ID3D12Resource * __cdecl
 BinkGPU_CreateTexture
-          (ID3D12Device *param_1,D3D12_HEAP_TYPE param_2,uint param_3,uint param_4,ushort param_5,
-          DXGI_FORMAT param_6,D3D12_RESOURCE_FLAGS param_7,D3D12_RESOURCE_STATES param_8,
-          uint param_9,uint param_10)
+          (ID3D12Device *dev,D3D12_HEAP_TYPE heap,uint width,uint height,ushort nmips,
+          DXGI_FORMAT format,D3D12_RESOURCE_FLAGS flags,D3D12_RESOURCE_STATES states,uint frameSet,
+          uint frameType)
 
 {
-  R_ImageProgID RVar1;
-  GfxImage *pGVar2;
-  GfxTexture *pGVar3;
-  ulonglong uVar4;
-  GfxPixelFormat GVar5;
-  CinematicImage *pCVar6;
+  R_ImageProgID imageProgType;
+  GfxImage *image;
+  GfxTexture *pGVar1;
+  ulonglong uVar2;
+  GfxPixelFormat GVar3;
+  CinematicImage *pCVar4;
   undefined1 auStackY_1838 [32];
   undefined4 uStack_17dc;
   uint uStack_17bc;
@@ -1004,54 +1004,54 @@ BinkGPU_CreateTexture
   
   local_30 = 0x14221b3c2;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1838;
-  uVar4 = (ulonglong)param_9;
-  if ((param_6 != DXGI_FORMAT_R8_TYPELESS) && (param_6 != DXGI_FORMAT_R8G8_TYPELESS)) {
+  uVar2 = (ulonglong)frameSet;
+  if ((format != DXGI_FORMAT_R8_TYPELESS) && (format != DXGI_FORMAT_R8G8_TYPELESS)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x58d,
                        ASSERT_TYPE_ASSERT,
                        "(format == DXGI_FORMAT_R8_TYPELESS || format == DXGI_FORMAT_R8G8_TYPELESS)",
                        "%s");
   }
-  GVar5 = GFX_PF_R8G8;
-  if (param_6 == DXGI_FORMAT_R8_TYPELESS) {
-    GVar5 = GFX_PF_R8;
+  GVar3 = GFX_PF_R8G8;
+  if (format == DXGI_FORMAT_R8_TYPELESS) {
+    GVar3 = GFX_PF_R8;
   }
-  if (param_10 == 0) {
-    cinematicGlob.binkBuffers.TotalFrames = param_9 + 1;
+  if (frameType == 0) {
+    cinematicGlob.binkBuffers.TotalFrames = frameSet + 1;
   }
-  if (2 < param_9) {
+  if (2 < frameSet) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x595,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( frameSet ) < (unsigned)( CINEMATIC_IMAGES_REQUIRED )",
                        "frameSet doesn\'t index CINEMATIC_IMAGES_REQUIRED\n\t%i not in [0, %i)");
   }
-  pCVar6 = cinematicGlob.images + uVar4;
-  if (param_10 == 0) {
-    RVar1 = MakeImageProgID(IMAGE_PROG_CINEMATIC_Y_0,param_9);
-    cinematicGlob.binkBuffers.YABufferWidth = param_3;
-    cinematicGlob.binkBuffers.YABufferHeight = param_4;
+  pCVar4 = cinematicGlob.images + uVar2;
+  if (frameType == 0) {
+    imageProgType = MakeImageProgID(IMAGE_PROG_CINEMATIC_Y_0,frameSet);
+    cinematicGlob.binkBuffers.YABufferWidth = width;
+    cinematicGlob.binkBuffers.YABufferHeight = height;
   }
-  else if (param_10 == 1) {
-    RVar1 = MakeImageProgID(IMAGE_PROG_CINEMATIC_CR_0,param_9);
-    pCVar6 = (CinematicImage *)&cinematicGlob.images[uVar4].imageCbCr;
-    cinematicGlob.binkBuffers.cRcBBufferWidth = param_3;
-    cinematicGlob.binkBuffers.cRcBBufferHeight = param_4;
+  else if (frameType == 1) {
+    imageProgType = MakeImageProgID(IMAGE_PROG_CINEMATIC_CR_0,frameSet);
+    pCVar4 = (CinematicImage *)&cinematicGlob.images[uVar2].imageCbCr;
+    cinematicGlob.binkBuffers.cRcBBufferWidth = width;
+    cinematicGlob.binkBuffers.cRcBBufferHeight = height;
   }
-  else if (param_10 == 2) {
-    RVar1 = MakeImageProgID(IMAGE_PROG_CINEMATIC_A_0,param_9);
-    cinematicGlob.images[uVar4].hasAlpha = true;
-    pCVar6 = (CinematicImage *)&cinematicGlob.images[uVar4].imageA;
+  else if (frameType == 2) {
+    imageProgType = MakeImageProgID(IMAGE_PROG_CINEMATIC_A_0,frameSet);
+    cinematicGlob.images[uVar2].hasAlpha = true;
+    pCVar4 = (CinematicImage *)&cinematicGlob.images[uVar2].imageA;
   }
   else {
-    RVar1 = MakeImageProgID(IMAGE_PROG_CINEMATIC_H_0,param_9);
-    cinematicGlob.images[uVar4].hasHDR = true;
-    pCVar6 = (CinematicImage *)&cinematicGlob.images[uVar4].imageH;
+    imageProgType = MakeImageProgID(IMAGE_PROG_CINEMATIC_H_0,frameSet);
+    cinematicGlob.images[uVar2].hasHDR = true;
+    pCVar4 = (CinematicImage *)&cinematicGlob.images[uVar2].imageH;
   }
   local_17b8.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
   local_17b8._60_4_ = uStack_17bc;
-  local_17b8.height = param_4;
-  local_17b8.width = param_3;
+  local_17b8.height = height;
+  local_17b8.width = width;
   local_17b8.depth = 1;
   local_17b8.numElements = 1;
   local_17b8.maxLevelCount = 0;
@@ -1059,7 +1059,7 @@ BinkGPU_CreateTexture
        IMG_CREATE_FLAG_TYPELESS|IMG_CREATE_FLAG_RW_VIEW|IMG_CREATE_FLAG_UNTILED|
        IMG_DISK_FLAG_NOMIPMAPS|IMG_DISK_FLAG_NOPICMIP;
   local_17b8._28_4_ = uStack_17dc;
-  local_17b8.format = GVar5;
+  local_17b8.format = GVar3;
   local_17b8.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
   local_17b8.customAllocUserData = (void *)0x0;
   local_17b8.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
@@ -1067,17 +1067,17 @@ BinkGPU_CreateTexture
   local_17b8._56_8_ = (ulonglong)(uint)local_17b8._60_4_ << 0x20;
   local_17b8.customAllocFunc = <lambda_b28c30cbff69041ce6b060b88601c770>::<lambda_invoker_cdecl>;
   local_17b8.customLayout = &local_1778;
-  pGVar2 = Image_AllocProg(RVar1,IMG_CATEGORY_TEMP,TS_COLOR_MAP);
-  Image_Setup(pGVar2,&local_17b8);
-  pCVar6->imageY = pGVar2;
-  pGVar3 = R_Texture_GetResident(pGVar2->textureId);
-  if (pGVar3 == (GfxTexture *)0x0) {
+  image = Image_AllocProg(imageProgType,IMG_CATEGORY_TEMP,TS_COLOR_MAP);
+  Image_Setup(image,&local_17b8);
+  pCVar4->imageY = image;
+  pGVar1 = R_Texture_GetResident(image->textureId);
+  if (pGVar1 == (GfxTexture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x5c7,
                        ASSERT_TYPE_ASSERT,"(texture)","%s");
   }
-  (**(code **)(*(longlong *)(pGVar3->field0_0x0).basemap + 8))();
-  return (pGVar3->field0_0x0).basemap;
+  (**(code **)(*(longlong *)(pGVar1->field0_0x0).basemap + 8))();
+  return (pGVar1->field0_0x0).basemap;
 }
 
 
@@ -1090,7 +1090,7 @@ BinkGPU_CreateTexture
 
 void * __cdecl
 <lambda_b28c30cbff69041ce6b060b88601c770>::<lambda_invoker_cdecl>
-          (ulong64 param_1,ulong64 param_2,void *param_3)
+          (ulong64 size,ulong64 align,void *__p3)
 
 {
   void *pvVar1;
@@ -1101,7 +1101,7 @@ void * __cdecl
                        ASSERT_TYPE_ASSERT,"(m_userHunk)","%s");
   }
   pvVar1 = Mem_HunkUser_AllocInternal
-                     (cinematicGlob.masterHunk.m_userHunk,param_1,param_2,"CinematicHunk::Alloc");
+                     (cinematicGlob.masterHunk.m_userHunk,size,align,"CinematicHunk::Alloc");
   return pvVar1;
 }
 
@@ -1160,7 +1160,7 @@ void __cdecl R_Cinematic_ReleaseImages(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_SetImageColorSpace(CinematicImage *param_1,BINK *param_2)
+void __cdecl R_Cinematic_SetImageColorSpace(CinematicImage *bufferImage,BINK *bink)
 
 {
   undefined1 auVar1 [16];
@@ -1173,53 +1173,53 @@ void __cdecl R_Cinematic_SetImageColorSpace(CinematicImage *param_1,BINK *param_
   
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  if (param_1->hasHDR == false) {
-    fVar3 = param_2->ColorSpace[8];
-    fVar4 = param_2->ColorSpace[4];
-    fVar5 = param_2->ColorSpace[0xc];
-    (param_1->colorSpace).coeffR.v[1] = param_2->ColorSpace[0];
-    (param_1->colorSpace).coeffR.v[2] = fVar4;
-    (param_1->colorSpace).coeffR.v[3] = fVar3;
-    (param_1->colorSpace).coeffR.v[0] = fVar5;
-    fVar3 = param_2->ColorSpace[9];
-    fVar4 = param_2->ColorSpace[5];
-    fVar5 = param_2->ColorSpace[0xd];
-    (param_1->colorSpace).coeffG.v[1] = param_2->ColorSpace[1];
-    (param_1->colorSpace).coeffG.v[2] = fVar4;
-    (param_1->colorSpace).coeffG.v[3] = fVar3;
-    (param_1->colorSpace).coeffG.v[0] = fVar5;
-    fVar3 = param_2->ColorSpace[10];
-    fVar4 = param_2->ColorSpace[6];
-    fVar5 = param_2->ColorSpace[2];
-    fVar6 = param_2->ColorSpace[0xe];
+  if (bufferImage->hasHDR == false) {
+    fVar3 = bink->ColorSpace[8];
+    fVar4 = bink->ColorSpace[4];
+    fVar5 = bink->ColorSpace[0xc];
+    (bufferImage->colorSpace).coeffR.v[1] = bink->ColorSpace[0];
+    (bufferImage->colorSpace).coeffR.v[2] = fVar4;
+    (bufferImage->colorSpace).coeffR.v[3] = fVar3;
+    (bufferImage->colorSpace).coeffR.v[0] = fVar5;
+    fVar3 = bink->ColorSpace[9];
+    fVar4 = bink->ColorSpace[5];
+    fVar5 = bink->ColorSpace[0xd];
+    (bufferImage->colorSpace).coeffG.v[1] = bink->ColorSpace[1];
+    (bufferImage->colorSpace).coeffG.v[2] = fVar4;
+    (bufferImage->colorSpace).coeffG.v[3] = fVar3;
+    (bufferImage->colorSpace).coeffG.v[0] = fVar5;
+    fVar3 = bink->ColorSpace[10];
+    fVar4 = bink->ColorSpace[6];
+    fVar5 = bink->ColorSpace[2];
+    fVar6 = bink->ColorSpace[0xe];
   }
   else {
-    (param_1->colorSpace).coeffR.v[0] = param_2->ColorSpace[0];
-    *(undefined8 *)((longlong)&(param_1->colorSpace).coeffR + 4) = 0x3f800000;
-    (param_1->colorSpace).coeffR.v[3] = 0.0;
-    fVar3 = param_2->ColorSpace[4];
-    fVar4 = param_2->ColorSpace[3];
-    fVar6 = param_2->ColorSpace[1];
-    (param_1->colorSpace).coeffG.v[1] = param_2->ColorSpace[2];
-    (param_1->colorSpace).coeffG.v[2] = fVar4;
-    (param_1->colorSpace).coeffG.v[3] = fVar3;
+    (bufferImage->colorSpace).coeffR.v[0] = bink->ColorSpace[0];
+    *(undefined8 *)((longlong)&(bufferImage->colorSpace).coeffR + 4) = 0x3f800000;
+    (bufferImage->colorSpace).coeffR.v[3] = 0.0;
+    fVar3 = bink->ColorSpace[4];
+    fVar4 = bink->ColorSpace[3];
+    fVar6 = bink->ColorSpace[1];
+    (bufferImage->colorSpace).coeffG.v[1] = bink->ColorSpace[2];
+    (bufferImage->colorSpace).coeffG.v[2] = fVar4;
+    (bufferImage->colorSpace).coeffG.v[3] = fVar3;
     fVar3 = 0.0;
     fVar4 = 0.0;
     fVar5 = 0.0;
-    (param_1->colorSpace).coeffG.v[0] = fVar6;
+    (bufferImage->colorSpace).coeffG.v[0] = fVar6;
     fVar6 = 0.0;
   }
-  (param_1->colorSpace).coeffB.v[0] = fVar6;
-  (param_1->colorSpace).coeffB.v[1] = fVar5;
-  (param_1->colorSpace).coeffB.v[2] = fVar4;
-  (param_1->colorSpace).coeffB.v[3] = fVar3;
-  auVar1 = vpcmpeqd_avx(ZEXT116(param_1->hasHDR),ZEXT416(0));
+  (bufferImage->colorSpace).coeffB.v[0] = fVar6;
+  (bufferImage->colorSpace).coeffB.v[1] = fVar5;
+  (bufferImage->colorSpace).coeffB.v[2] = fVar4;
+  (bufferImage->colorSpace).coeffB.v[3] = fVar3;
+  auVar1 = vpcmpeqd_avx(ZEXT116(bufferImage->hasHDR),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar7,auVar1);
   auVar2 = vpcmpeqd_avx(ZEXT116(cinematicGlob.gpuDecoding),ZEXT416(0));
   auVar7 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar7,auVar2);
-  (param_1->cinematicOptions).v[0] = auVar7._0_4_;
-  (param_1->cinematicOptions).v[1] = auVar1._0_4_;
-  *(undefined8 *)((longlong)&param_1->cinematicOptions + 8) = 0;
+  (bufferImage->cinematicOptions).v[0] = auVar7._0_4_;
+  (bufferImage->cinematicOptions).v[1] = auVar1._0_4_;
+  *(undefined8 *)((longlong)&bufferImage->cinematicOptions + 8) = 0;
   return;
 }
 
@@ -1233,17 +1233,17 @@ void __cdecl R_Cinematic_SetImageColorSpace(CinematicImage *param_1,BINK *param_
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_InitBinkTextures(int param_1,int param_2)
+void __cdecl R_Cinematic_InitBinkTextures(int origSrcWidth,int origSrcHeight)
 
 {
   char cVar1;
   bool *pbVar2;
-  BINKPLANE *pBVar3;
-  uint uVar4;
+  BINKPLANE *outPlane;
+  uint uVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   
   if (cinematicGlob.binkBuffers.TotalFrames != 3) {
                     /* WARNING: Subroutine does not return */
@@ -1253,35 +1253,35 @@ void __cdecl R_Cinematic_InitBinkTextures(int param_1,int param_2)
                        "%s == %s\n\t%i, %i");
   }
   R_Cinematic_ReleaseImages();
-  fVar5 = (float)param_1;
+  fVar4 = (float)origSrcWidth;
+  fVar6 = fVar4 * 0.5;
+  fVar5 = (float)origSrcHeight;
   fVar7 = fVar5 * 0.5;
-  fVar6 = (float)param_2;
-  fVar8 = fVar6 * 0.5;
-  uVar4 = 0;
+  uVar3 = 0;
   pbVar2 = &cinematicGlob.images[0].hasAlpha;
-  pBVar3 = &cinematicGlob.binkBuffers.Frames[0].cBPlane;
+  outPlane = &cinematicGlob.binkBuffers.Frames[0].cBPlane;
   do {
     *(undefined2 *)pbVar2 = 0;
-    if (2 < uVar4) {
+    if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b3,
                          ASSERT_TYPE_ASSERT,"(frameSet < 3)","%s");
     }
     R_Cinematic_MakeBinkTexture
-              (((char)uVar4 + '\b') * '\x05',cinematicGlob.binkBuffers.YABufferWidth,
+              (((char)uVar3 + '\b') * '\x05',cinematicGlob.binkBuffers.YABufferWidth,
                cinematicGlob.binkBuffers.YABufferHeight,GFX_PF_R8,(GfxImage **)(pbVar2 + -0x30),
-               pBVar3 + -2);
-    if (2 < uVar4) {
+               outPlane + -2);
+    if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b3,
                          ASSERT_TYPE_ASSERT,"(frameSet < 3)","%s");
     }
-    cVar1 = (char)uVar4 * '\x05';
+    cVar1 = (char)uVar3 * '\x05';
     R_Cinematic_MakeBinkTexture
               (cVar1 + IMAGE_PROG_CINEMATIC_CR_0,cinematicGlob.binkBuffers.cRcBBufferWidth,
                cinematicGlob.binkBuffers.cRcBBufferHeight,GFX_PF_R8,(GfxImage **)(pbVar2 + -0x28),
-               pBVar3 + -1);
-    if (2 < uVar4) {
+               outPlane + -1);
+    if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b3,
                          ASSERT_TYPE_ASSERT,"(frameSet < 3)","%s");
@@ -1289,10 +1289,10 @@ void __cdecl R_Cinematic_InitBinkTextures(int param_1,int param_2)
     R_Cinematic_MakeBinkTexture
               (cVar1 + IMAGE_PROG_CINEMATIC_CB_0,cinematicGlob.binkBuffers.cRcBBufferWidth,
                cinematicGlob.binkBuffers.cRcBBufferHeight,GFX_PF_R8,(GfxImage **)(pbVar2 + -0x20),
-               pBVar3);
-    if (pBVar3[1].Allocate != 0) {
+               outPlane);
+    if (outPlane[1].Allocate != 0) {
       *pbVar2 = true;
-      if (2 < uVar4) {
+      if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b3,
                            ASSERT_TYPE_ASSERT,"(frameSet < 3)","%s");
@@ -1300,11 +1300,11 @@ void __cdecl R_Cinematic_InitBinkTextures(int param_1,int param_2)
       R_Cinematic_MakeBinkTexture
                 (cVar1 + IMAGE_PROG_CINEMATIC_A_0,cinematicGlob.binkBuffers.YABufferWidth,
                  cinematicGlob.binkBuffers.YABufferHeight,GFX_PF_R8,(GfxImage **)(pbVar2 + -0x10),
-                 pBVar3 + 1);
+                 outPlane + 1);
     }
-    if (pBVar3[2].Allocate != 0) {
+    if (outPlane[2].Allocate != 0) {
       pbVar2[1] = true;
-      if (2 < uVar4) {
+      if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x4b3,
                            ASSERT_TYPE_ASSERT,"(frameSet < 3)","%s");
@@ -1312,17 +1312,17 @@ void __cdecl R_Cinematic_InitBinkTextures(int param_1,int param_2)
       R_Cinematic_MakeBinkTexture
                 (cVar1 + IMAGE_PROG_CINEMATIC_H_0,cinematicGlob.binkBuffers.YABufferWidth,
                  cinematicGlob.binkBuffers.YABufferHeight,GFX_PF_R8,(GfxImage **)(pbVar2 + -8),
-                 pBVar3 + 2);
+                 outPlane + 2);
     }
-    ((vec2_t *)(pbVar2 + 4))->v[0] = fVar5 / (float)cinematicGlob.binkBuffers.YABufferWidth;
-    *(float *)(pbVar2 + 8) = fVar6 / (float)cinematicGlob.binkBuffers.YABufferHeight;
-    ((vec2_t *)(pbVar2 + 0xc))->v[0] = fVar7 / (float)cinematicGlob.binkBuffers.cRcBBufferWidth;
-    *(float *)(pbVar2 + 0x10) = fVar8 / (float)cinematicGlob.binkBuffers.cRcBBufferHeight;
+    ((vec2_t *)(pbVar2 + 4))->v[0] = fVar4 / (float)cinematicGlob.binkBuffers.YABufferWidth;
+    *(float *)(pbVar2 + 8) = fVar5 / (float)cinematicGlob.binkBuffers.YABufferHeight;
+    ((vec2_t *)(pbVar2 + 0xc))->v[0] = fVar6 / (float)cinematicGlob.binkBuffers.cRcBBufferWidth;
+    *(float *)(pbVar2 + 0x10) = fVar7 / (float)cinematicGlob.binkBuffers.cRcBBufferHeight;
     R_Cinematic_SetImageColorSpace((CinematicImage *)(pbVar2 + -0x30),cinematicGlob.bink);
-    uVar4 = uVar4 + 1;
+    uVar3 = uVar3 + 1;
     pbVar2 = pbVar2 + 0x88;
-    pBVar3 = pBVar3 + 5;
-  } while (uVar4 != 3);
+    outPlane = outPlane + 5;
+  } while (uVar3 != 3);
   return;
 }
 
@@ -1347,12 +1347,12 @@ void __cdecl R_Cinematic_InitBinkTextures(int param_1,int param_2)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_SetRendererImagesToFrame(GfxCmdBufInput *param_1)
+void __cdecl R_Cinematic_SetRendererImagesToFrame(GfxCmdBufInput *cmdBufInput)
 
 {
   vec2_t vVar1;
   
-  if (param_1 == (GfxCmdBufInput *)0x0) {
+  if (cmdBufInput == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x7f3,
                        ASSERT_TYPE_ASSERT,"(cmdBufInput)","%s");
@@ -1382,24 +1382,24 @@ void __cdecl R_Cinematic_SetRendererImagesToFrame(GfxCmdBufInput *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x80e,
                        ASSERT_TYPE_ASSERT,"(frameImage->imageA)","%s");
   }
-  if (param_1 == (GfxCmdBufInput *)0x0) {
+  if (cmdBufInput == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  param_1->codeImages[0xd] = cinematicGlob.curCinematicImage.imageY;
-  param_1->codeImages[0xe] = cinematicGlob.curCinematicImage.imageCr;
-  param_1->codeImages[0xf] = cinematicGlob.curCinematicImage.imageCb;
-  param_1->codeImages[0x12] = cinematicGlob.curCinematicImage.imageCbCr;
-  param_1->codeImages[0x10] = cinematicGlob.curCinematicImage.imageA;
-  param_1->codeImages[0x11] = cinematicGlob.curCinematicImage.imageH;
+  cmdBufInput->codeImages[0xd] = cinematicGlob.curCinematicImage.imageY;
+  cmdBufInput->codeImages[0xe] = cinematicGlob.curCinematicImage.imageCr;
+  cmdBufInput->codeImages[0xf] = cinematicGlob.curCinematicImage.imageCb;
+  cmdBufInput->codeImages[0x12] = cinematicGlob.curCinematicImage.imageCbCr;
+  cmdBufInput->codeImages[0x10] = cinematicGlob.curCinematicImage.imageA;
+  cmdBufInput->codeImages[0x11] = cinematicGlob.curCinematicImage.imageH;
   vVar1 = cinematicGlob.curCinematicImage.imageUVScaleC;
-  *(vec2_t *)(param_1->consts + 0x4d) = cinematicGlob.curCinematicImage.imageUVScaleY;
-  *(vec2_t *)((longlong)param_1->consts + 0x4d8) = vVar1;
-  param_1->consts[0x4e] = cinematicGlob.curCinematicImage.colorSpace.coeffR;
-  param_1->consts[0x4f] = cinematicGlob.curCinematicImage.colorSpace.coeffG;
-  param_1->consts[0x50] = cinematicGlob.curCinematicImage.colorSpace.coeffB;
-  param_1->consts[0x51] = cinematicGlob.curCinematicImage.cinematicOptions;
+  *(vec2_t *)(cmdBufInput->consts + 0x4d) = cinematicGlob.curCinematicImage.imageUVScaleY;
+  *(vec2_t *)((longlong)cmdBufInput->consts + 0x4d8) = vVar1;
+  cmdBufInput->consts[0x4e] = cinematicGlob.curCinematicImage.colorSpace.coeffR;
+  cmdBufInput->consts[0x4f] = cinematicGlob.curCinematicImage.colorSpace.coeffG;
+  cmdBufInput->consts[0x50] = cinematicGlob.curCinematicImage.colorSpace.coeffB;
+  cmdBufInput->consts[0x51] = cinematicGlob.curCinematicImage.cinematicOptions;
   return;
 }
 
@@ -1425,12 +1425,12 @@ void __cdecl R_Cinematic_SetRendererImagesToFrame(GfxCmdBufInput *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_Cinematic_ResetFrameImage(CinematicImage *param_1)
+void __cdecl R_Cinematic_ResetFrameImage(CinematicImage *frameImage)
 
 {
   GfxImage *pGVar1;
   
-  if (param_1 == (CinematicImage *)0x0) {
+  if (frameImage == (CinematicImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x820,
                        ASSERT_TYPE_ASSERT,"(frameImage)","%s");
@@ -1456,24 +1456,24 @@ void __cdecl R_Cinematic_ResetFrameImage(CinematicImage *param_1)
                        ASSERT_TYPE_ASSERT,"(rgp.grayImage)","%s");
   }
   if ((com_cinematicEndInWhite->current).enabled == false) {
-    param_1->imageY = rgp.blackImage;
+    frameImage->imageY = rgp.blackImage;
     pGVar1 = rgp.blackImage;
   }
   else {
-    param_1->imageY = rgp.whiteImage;
+    frameImage->imageY = rgp.whiteImage;
     pGVar1 = rgp.whiteImage;
   }
-  param_1->imageA = pGVar1;
-  param_1->imageCbCr = rgp.grayImage;
-  param_1->imageCr = rgp.grayImage;
-  param_1->imageCb = rgp.grayImage;
-  param_1->imageH = rgp.blackImage;
-  param_1->hasAlpha = false;
-  param_1->hasHDR = false;
-  (param_1->imageUVScaleY).v[0] = 1.0;
-  (param_1->imageUVScaleY).v[1] = 1.0;
-  (param_1->imageUVScaleC).v[0] = 1.0;
-  (param_1->imageUVScaleC).v[1] = 1.0;
+  frameImage->imageA = pGVar1;
+  frameImage->imageCbCr = rgp.grayImage;
+  frameImage->imageCr = rgp.grayImage;
+  frameImage->imageCb = rgp.grayImage;
+  frameImage->imageH = rgp.blackImage;
+  frameImage->hasAlpha = false;
+  frameImage->hasHDR = false;
+  (frameImage->imageUVScaleY).v[0] = 1.0;
+  (frameImage->imageUVScaleY).v[1] = 1.0;
+  (frameImage->imageUVScaleC).v[0] = 1.0;
+  (frameImage->imageUVScaleC).v[1] = 1.0;
   return;
 }
 
@@ -1726,13 +1726,13 @@ void __cdecl RB_Cinematic_BinkNextFrame(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl RB_Cinematic_BinkGoto(uint param_1)
+void __cdecl RB_Cinematic_BinkGoto(uint keyframeNum)
 
 {
   char *pcVar1;
   
   Profile_Begin(0x96);
-  BinkGoto(cinematicGlob.bink,param_1,1);
+  BinkGoto(cinematicGlob.bink,keyframeNum,1);
   pcVar1 = BinkGetError();
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
@@ -1748,7 +1748,7 @@ void __cdecl RB_Cinematic_BinkGoto(uint param_1)
 
 // 142218290  R_Cinematic_InitBinkVolumes  (gfx_d3d/r_cinematic.cpp:2451)
 
-void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param_3)
+void __cdecl R_Cinematic_InitBinkVolumes(BINK *bink,uint *TrackIDsToPlay,float volumeScale)
 
 {
   char *pcVar1;
@@ -1756,13 +1756,13 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
   int local_res20;
   int local_res24;
   
-  if (param_2 == (uint *)0x0) {
+  if (TrackIDsToPlay == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x9dd,
                        ASSERT_TYPE_ASSERT,"(TrackIDsToPlay != 0)","%s");
   }
   local_res10[1] = 1;
-  local_res20 = (int)(longlong)(param_3 * 32768.0);
+  local_res20 = (int)(longlong)(volumeScale * 32768.0);
   if (0x8000 < local_res20) {
     local_res20 = 0x8000;
   }
@@ -1771,7 +1771,7 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
     local_res20 = 0;
   }
   local_res24 = local_res20;
-  BinkSetSpeakerVolumes(param_1,*param_2,local_res10,&local_res20,2);
+  BinkSetSpeakerVolumes(bink,*TrackIDsToPlay,local_res10,&local_res20,2);
   pcVar1 = BinkGetError();
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
@@ -1780,7 +1780,7 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
                        "%s\n\tBinkGetError(): \"%s\"");
   }
   local_res10[0] = 2;
-  BinkSetSpeakerVolumes(param_1,param_2[1],local_res10,&local_res20,1);
+  BinkSetSpeakerVolumes(bink,TrackIDsToPlay[1],local_res10,&local_res20,1);
   pcVar1 = BinkGetError();
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
@@ -1789,7 +1789,7 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
                        "%s\n\tBinkGetError(): \"%s\"");
   }
   local_res10[0] = 3;
-  BinkSetSpeakerVolumes(param_1,param_2[2],local_res10,&local_res20,1);
+  BinkSetSpeakerVolumes(bink,TrackIDsToPlay[2],local_res10,&local_res20,1);
   pcVar1 = BinkGetError();
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
@@ -1799,7 +1799,7 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
   }
   local_res10[0] = 4;
   local_res10[1] = 5;
-  BinkSetSpeakerVolumes(param_1,param_2[3],local_res10,&local_res20,2);
+  BinkSetSpeakerVolumes(bink,TrackIDsToPlay[3],local_res10,&local_res20,2);
   pcVar1 = BinkGetError();
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
@@ -1809,7 +1809,7 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
   }
   local_res10[0] = 6;
   local_res10[1] = 7;
-  BinkSetSpeakerVolumes(param_1,param_2[4],local_res10,&local_res20,2);
+  BinkSetSpeakerVolumes(bink,TrackIDsToPlay[4],local_res10,&local_res20,2);
   pcVar1 = BinkGetError();
   if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
@@ -1853,7 +1853,7 @@ void __cdecl R_Cinematic_InitBinkVolumes(BINK *param_1,uint *param_2,float param
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-bool __cdecl RB_Cinematic_Advance(int param_1)
+bool __cdecl RB_Cinematic_Advance(int isBlocking)
 
 {
   undefined1 auVar1 [16];
@@ -1922,7 +1922,7 @@ bool __cdecl RB_Cinematic_Advance(int param_1)
   bVar7 = false;
 LAB_142212189:
   Profile_EndInternal((double *)0x0);
-  if ((bVar7) || (param_1 != 0)) {
+  if ((bVar7) || (isBlocking != 0)) {
     fVar8 = 0.001;
     fVar9 = 0.5;
     do {
@@ -2086,7 +2086,7 @@ LAB_142212189:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void * __cdecl R_Cinematic_Bink_Alloc(ulong64 param_1)
+void * __cdecl R_Cinematic_Bink_Alloc(ulong64 bytes)
 
 {
   void *pvVar1;
@@ -2097,14 +2097,14 @@ void * __cdecl R_Cinematic_Bink_Alloc(ulong64 param_1)
                        ASSERT_TYPE_ASSERT,"(m_userHunk)","%s");
   }
   pvVar1 = Mem_HunkUser_AllocInternal
-                     (cinematicGlob.masterHunk.m_userHunk,param_1,0x20,"CinematicHunk::Alloc");
+                     (cinematicGlob.masterHunk.m_userHunk,bytes,0x20,"CinematicHunk::Alloc");
   return pvVar1;
 }
 
 
 // 142215D40  R_Cinematic_Bink_Free  (gfx_d3d/r_cinematic.cpp:2686)
 
-void __cdecl R_Cinematic_Bink_Free(void *param_1)
+void __cdecl R_Cinematic_Bink_Free(void *ptr)
 
 {
   return;
@@ -2131,7 +2131,7 @@ void __cdecl R_Cinematic_Bink_Free(void *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-int __cdecl R_Cinematic_StopPlayback_Now(bool param_1)
+int __cdecl R_Cinematic_StopPlayback_Now(bool isShuttingDown)
 
 {
   uint uVar1;
@@ -2173,7 +2173,7 @@ int __cdecl R_Cinematic_StopPlayback_Now(bool param_1)
       (*(cinematicGlob.binkTextures)->Free_textures)(cinematicGlob.binkTextures);
       cinematicGlob.binkTextures = (BINKTEXTURES *)0x0;
       R_Cinematic_ReleaseImages();
-      if (!param_1) {
+      if (!isShuttingDown) {
         PMem_Free(&local_28,"Cinematic",PMEM_STACK_CINEMATIC);
         StreamerMemLoan::~StreamerMemLoan(&local_28);
       }
@@ -2231,13 +2231,13 @@ int __cdecl R_Cinematic_StopPlayback_Now(bool param_1)
 
 bool __cdecl
 R_Cinematic_BinkOpenPath_MemoryResident
-          (char *param_1,uint param_2,void **param_3,char *param_4,int param_5)
+          (char *filename,uint playbackFlags,void **outPtr,char *errText,int errTextSize)
 
 {
   bool bVar1;
+  ulong64 size;
+  void *destBuffer;
   ulong64 uVar2;
-  void *pvVar3;
-  ulong64 uVar4;
   CinematicFileHandle *this;
   undefined1 auStackY_5068 [32];
   undefined1 local_4038 [16392];
@@ -2246,7 +2246,7 @@ R_Cinematic_BinkOpenPath_MemoryResident
   uStack_30 = 0x142215a06;
   this = (CinematicFileHandle *)((ulonglong)local_4038 & 0xfffffffffffff000);
   *(ulong64 *)this[1].m_partialReadBuf = __security_cookie ^ (ulonglong)auStackY_5068;
-  if (param_3 == (void **)0x0) {
+  if (outPtr == (void **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0xaff,
                        ASSERT_TYPE_ASSERT,"(outPtr)","%s");
@@ -2256,21 +2256,21 @@ R_Cinematic_BinkOpenPath_MemoryResident
   this->m_partialReadBufValid = false;
   this->m_partialReadBufSeek = 0;
   this->m_initialBufferSize = 0;
-  bVar1 = CinematicFileHandle::Open(this,param_1);
+  bVar1 = CinematicFileHandle::Open(this,filename);
   if (bVar1) {
     if (this->m_fileID == INVALID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x28e,
                          ASSERT_TYPE_ASSERT,"(m_fileID != FileStreamFileID::INVALID)","%s");
     }
-    uVar2 = FileStream_Easy_FileSize(this->m_fileID);
-    if (uVar2 == 0) {
-      if (param_4 != (char *)0x0) {
-        Com_sprintf(param_4,(longlong)param_5,"Zero file size");
+    size = FileStream_Easy_FileSize(this->m_fileID);
+    if (size == 0) {
+      if (errText != (char *)0x0) {
+        Com_sprintf(errText,(longlong)errTextSize,"Zero file size");
       }
       CinematicFileHandle::Close(this);
       bVar1 = false;
-      *param_3 = (void *)0x0;
+      *outPtr = (void *)0x0;
     }
     else {
       if (cinematicGlob.masterHunk.m_userHunk == (HunkUser *)0x0) {
@@ -2278,27 +2278,28 @@ R_Cinematic_BinkOpenPath_MemoryResident
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x159,
                            ASSERT_TYPE_ASSERT,"(m_userHunk)","%s");
       }
-      pvVar3 = Mem_HunkUser_AllocInternal
-                         (cinematicGlob.masterHunk.m_userHunk,uVar2,0x1000,"CinematicHunk::Alloc");
-      *param_3 = pvVar3;
-      uVar4 = CinematicFileHandle::Read(this,pvVar3,uVar2);
+      destBuffer = Mem_HunkUser_AllocInternal
+                             (cinematicGlob.masterHunk.m_userHunk,size,0x1000,"CinematicHunk::Alloc"
+                             );
+      *outPtr = destBuffer;
+      uVar2 = CinematicFileHandle::Read(this,destBuffer,size);
       CinematicFileHandle::Close(this);
-      if (uVar4 == uVar2) {
+      if (uVar2 == size) {
         bVar1 = true;
       }
       else {
-        if (param_4 != (char *)0x0) {
-          Com_sprintf(param_4,(longlong)param_5,"Read was short (wanted %zu got %zu)");
+        if (errText != (char *)0x0) {
+          Com_sprintf(errText,(longlong)errTextSize,"Read was short (wanted %zu got %zu)");
         }
         bVar1 = false;
       }
     }
   }
   else {
-    if (param_4 != (char *)0x0) {
-      Com_sprintf(param_4,(longlong)param_5,"OpenFile() failed");
+    if (errText != (char *)0x0) {
+      Com_sprintf(errText,(longlong)errTextSize,"OpenFile() failed");
     }
-    *param_3 = (void *)0x0;
+    *outPtr = (void *)0x0;
     bVar1 = false;
   }
   return bVar1;
@@ -2319,7 +2320,7 @@ R_Cinematic_BinkOpenPath_MemoryResident
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-int __cdecl R_Cinematic_GotoFrame(int param_1)
+int __cdecl R_Cinematic_GotoFrame(int startFrame)
 
 {
   uint uVar1;
@@ -2333,8 +2334,8 @@ int __cdecl R_Cinematic_GotoFrame(int param_1)
                        ASSERT_TYPE_ASSERT,"(cinematicGlob.bink)","%s");
   }
   if ((cinematicGlob.gpuDecoding) ||
-     (uVar1 = BinkGetKeyFrame(cinematicGlob.bink,param_1,1), uVar1 < (cinematicGlob.bink)->FrameNum)
-     ) {
+     (uVar1 = BinkGetKeyFrame(cinematicGlob.bink,startFrame,1),
+     uVar1 < (cinematicGlob.bink)->FrameNum)) {
     return 0;
   }
   if (cinematicGlob.hasFileIO == false) {
@@ -2380,25 +2381,26 @@ int __cdecl R_Cinematic_GotoFrame(int param_1)
 
 void __cdecl
 RB_Cinematic_StartPlayback_Internal
-          (char *param_1,uint param_2,uint param_3,bool param_4,CinematicEnum param_5)
+          (char *name,uint playbackFlags,uint startOffsetMsec,bool fillerBink,
+          CinematicEnum pauseState)
 
 {
   cinematicGlob.cinematicFinished = false;
-  cinematicGlob.targetMuted = (bool)((byte)(param_2 >> 0xc) & 1);
+  cinematicGlob.targetMuted = (bool)((byte)(playbackFlags >> 0xc) & 1);
   cinematicGlob.cinematicHeld = false;
   cinematicGlob.cinematicPending = true;
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_PAUSE);
-  if (param_5 == CINEMATIC_INVALID) {
-    param_5 = param_2 >> 3 & CINEMATIC_INGAME_PAUSED;
+  if (pauseState == CINEMATIC_INVALID) {
+    pauseState = playbackFlags >> 3 & CINEMATIC_INGAME_PAUSED;
   }
-  cinematicGlob.targetPaused = param_5;
+  cinematicGlob.targetPaused = pauseState;
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_PAUSE);
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_TARGET_CHANGE_COMMAND);
-  Core_strcpy(cinematicGlob.target[0].name,0x100,param_1);
+  Core_strcpy(cinematicGlob.target[0].name,0x100,name);
   cinematicGlob.target[0].changed = true;
-  cinematicGlob.target[0].playbackFlags = param_2;
-  cinematicGlob.target[0].startOffsetMsec = param_3;
-  cinematicGlob.target[0].fillerBink = param_4;
+  cinematicGlob.target[0].playbackFlags = playbackFlags;
+  cinematicGlob.target[0].startOffsetMsec = startOffsetMsec;
+  cinematicGlob.target[0].fillerBink = fillerBink;
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_TARGET_CHANGE_COMMAND);
   return;
 }
@@ -2452,7 +2454,8 @@ RB_Cinematic_StartPlayback_Internal
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 bool __cdecl
-RB_Cinematic_StartPlayback_Now(char *param_1,uint param_2,uint param_3,int *param_4,bool param_5)
+RB_Cinematic_StartPlayback_Now
+          (char *filename,uint playbackFlags,uint startOffsetMsec,int *pStartFrame,bool filler)
 
 {
   byte bVar1;
@@ -2504,7 +2507,7 @@ RB_Cinematic_StartPlayback_Now(char *param_1,uint param_2,uint param_3,int *para
     puVar13[3] = uVar14 + 4;
     puVar13 = puVar13 + 5;
   } while (uVar14 + 5 < 5);
-  local_3b0 = param_4;
+  local_3b0 = pStartFrame;
   if (cinematicGlob.bink != (BINK *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0xc29,
@@ -2535,15 +2538,15 @@ LAB_142213a13:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
     lVar17 = 0x7fffffff;
-    pbVar18 = (byte *)param_1;
+    pbVar18 = (byte *)filename;
     do {
-      bVar4 = pbVar18[(longlong)pcVar8 - (longlong)param_1];
+      bVar4 = pbVar18[(longlong)pcVar8 - (longlong)filename];
       uVar14 = (uint)bVar4;
       bVar1 = *pbVar18;
       pbVar18 = pbVar18 + 1;
@@ -2624,13 +2627,13 @@ LAB_142213b3a:
                        "%s\n\tBinkGetError(): \"%s\"");
   }
   local_e8[0] = '\0';
-  bVar4 = (byte)(param_2 >> 0xf);
-  if ((param_2 & 4) == 0) {
+  bVar4 = (byte)(playbackFlags >> 0xf);
+  if ((playbackFlags & 4) == 0) {
     cinematicGlob.hasFileIO = true;
     BinkSetIOSize(0x1000000);
     Com_Printf(8,"BinkOpen: \'%s\'\n");
     cinematicGlob.decryptFile.encrypted = (bool)(bVar4 & 1);
-    cinematicGlob.bink = BinkOpen(param_1,0x1104408);
+    cinematicGlob.bink = BinkOpen(filename,0x1104408);
     if (cinematicGlob.bink == (BINK *)0x0) {
       BinkGetError();
       Com_sprintf(local_e8,0x80,"BinkOpen: %s");
@@ -2641,7 +2644,8 @@ LAB_142213dfe:
     if (cinematicGlob.bink == (BINK *)0x0) goto LAB_142213e17;
   }
   else {
-    bVar5 = R_Cinematic_BinkOpenPath_MemoryResident(param_1,param_2,&local_3c0,local_e8,0x80);
+    bVar5 = R_Cinematic_BinkOpenPath_MemoryResident(filename,playbackFlags,&local_3c0,local_e8,0x80)
+    ;
     if (bVar5) {
       cinematicGlob.decryptFile.encrypted = (bool)(bVar4 & 1);
       cinematicGlob.bink = BinkOpen(local_3c0,0x4104408);
@@ -2655,14 +2659,14 @@ LAB_142213e17:
     Com_PrintWarning(8,"R_Cinematic_BinkOpen \'%s\' failed: %s; trying default.\n");
     pcVar8 = "default";
     local_e8[0] = '\0';
-    if (param_5) {
+    if (filler) {
       pcVar8 = "filler_load";
     }
-    if ((param_2 & 4) == 0) {
+    if ((playbackFlags & 4) == 0) {
       cinematicGlob.hasFileIO = true;
       BinkSetIOSize(0x1000000);
       Com_Printf(8,"BinkOpen: \'%s\'\n");
-      cinematicGlob.decryptFile.encrypted = (bool)((byte)(param_2 >> 0xf) & 1);
+      cinematicGlob.decryptFile.encrypted = (bool)((byte)(playbackFlags >> 0xf) & 1);
       cinematicGlob.bink = BinkOpen(pcVar8,0x1104408);
       if (cinematicGlob.bink == (BINK *)0x0) {
         BinkGetError();
@@ -2671,9 +2675,10 @@ LAB_142213e17:
       }
     }
     else {
-      bVar5 = R_Cinematic_BinkOpenPath_MemoryResident(pcVar8,param_2,&local_3b8,local_e8,0x80);
+      bVar5 = R_Cinematic_BinkOpenPath_MemoryResident(pcVar8,playbackFlags,&local_3b8,local_e8,0x80)
+      ;
       if (!bVar5) goto LAB_142213f56;
-      cinematicGlob.decryptFile.encrypted = (bool)((byte)(param_2 >> 0xf) & 1);
+      cinematicGlob.decryptFile.encrypted = (bool)((byte)(playbackFlags >> 0xf) & 1);
       cinematicGlob.bink = BinkOpen(local_3b8,0x4104408);
       if (cinematicGlob.bink == (BINK *)0x0) {
         BinkGetError();
@@ -2713,11 +2718,11 @@ LAB_142213f56:
   auVar20 = ZEXT464(0x3f800000);
   cinematicGlob.status.width = (cinematicGlob.bink)->Width;
   cinematicGlob.status.height = (cinematicGlob.bink)->Height;
-  auVar2 = vpcmpeqd_avx(ZEXT416(param_2 & 0x1000),ZEXT416(0));
+  auVar2 = vpcmpeqd_avx(ZEXT416(playbackFlags & 0x1000),ZEXT416(0));
   auVar2 = vblendvps_avx(ZEXT816(0),auVar20._0_16_,auVar2);
   R_Cinematic_InitBinkVolumes(cinematicGlob.bink,cinematicGlob.trackIDsToPlay,auVar2._0_4_);
   piVar3 = local_3b0;
-  if (((*local_3b0 == 0) && (param_3 == 0)) || ((param_2 >> 8 & 1) != 0)) {
+  if (((*local_3b0 == 0) && (startOffsetMsec == 0)) || ((playbackFlags >> 8 & 1) != 0)) {
     bVar5 = true;
   }
   else {
@@ -2750,9 +2755,9 @@ LAB_142214226:
     iVar6 = *piVar3;
     *piVar3 = 0;
     if ((com_cinematicForceStartOffsetMSec->current).integer != -1) {
-      param_3 = (com_cinematicForceStartOffsetMSec->current).unsignedInt;
+      startOffsetMsec = (com_cinematicForceStartOffsetMSec->current).unsignedInt;
     }
-    if (param_3 == 0) {
+    if (startOffsetMsec == 0) {
       pBVar10 = (BINK *)com_cinematicForceStartOffsetMSec;
       if (iVar6 != 0) {
         if (cinematicGlob.gpuDecoding != false) {
@@ -2773,9 +2778,9 @@ LAB_142214226:
       }
       uVar14 = (int)(longlong)
                     (((float)(cinematicGlob.bink)->FrameRate /
-                     (float)(cinematicGlob.bink)->FrameRateDiv) * 0.001 * (float)param_3 + fVar21) +
-               1;
-      if ((param_2 & 2) == 0) {
+                     (float)(cinematicGlob.bink)->FrameRateDiv) * 0.001 * (float)startOffsetMsec +
+                    fVar21) + 1;
+      if ((playbackFlags & 2) == 0) {
         if ((cinematicGlob.bink)->Frames < uVar14) {
           uVar14 = (cinematicGlob.bink)->Frames;
         }
@@ -2788,7 +2793,7 @@ LAB_142214226:
         }
         uVar14 = uVar14 % (cinematicGlob.bink)->Frames;
       }
-      if ((param_2 >> 8 & 1) == 0) {
+      if ((playbackFlags >> 8 & 1) == 0) {
         if (cinematicGlob.gpuDecoding != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0xcf1,
@@ -3158,10 +3163,10 @@ void __cdecl R_Cinematic_ClearSaveLoad(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_SetUseAlternativeAsyncCore(bool param_1)
+void __cdecl R_Cinematic_SetUseAlternativeAsyncCore(bool useAlternativeCores)
 
 {
-  cinematicGlob.useAlternativeAsyncCores = param_1;
+  cinematicGlob.useAlternativeAsyncCores = useAlternativeCores;
   return;
 }
 
@@ -3172,12 +3177,12 @@ void __cdecl R_Cinematic_PlayLocal_f(void)
 
 {
   int iVar1;
-  uint uVar2;
-  char *pcVar3;
-  uint uVar4;
+  uint playbackFlags;
+  char *name;
+  uint startOffsetMsec;
   
-  uVar2 = 0;
-  uVar4 = 0;
+  playbackFlags = 0;
+  startOffsetMsec = 0;
   iVar1 = Cmd_Argc();
   if (iVar1 != 2) {
     if (iVar1 != 3) {
@@ -3187,13 +3192,13 @@ void __cdecl R_Cinematic_PlayLocal_f(void)
         return;
       }
       iVar1 = Cmd_ArgInt(3);
-      uVar4 = iVar1 * 1000;
+      startOffsetMsec = iVar1 * 1000;
     }
-    uVar2 = Cmd_ArgInt(2);
+    playbackFlags = Cmd_ArgInt(2);
   }
-  pcVar3 = Cmd_Argv(1);
+  name = Cmd_Argv(1);
   R_Cinematic_StopPlayback(false);
-  RB_Cinematic_StartPlayback_Internal(pcVar3,uVar2,uVar4,false,CINEMATIC_INVALID);
+  RB_Cinematic_StartPlayback_Internal(name,playbackFlags,startOffsetMsec,false,CINEMATIC_INVALID);
   return;
 }
 
@@ -3209,8 +3214,8 @@ void __cdecl R_Cinematic_PlayLocal_Encrypted_f(void)
 {
   int iVar1;
   uint uVar2;
-  char *pcVar3;
-  uint uVar4;
+  char *name;
+  uint startOffsetMsec;
   ulong64 local_res8;
   ulong64 local_res10;
   ulong64 local_res18 [2];
@@ -3220,9 +3225,9 @@ void __cdecl R_Cinematic_PlayLocal_Encrypted_f(void)
   local_res10 = 0;
   local_res8 = 0;
   iVar1 = Cmd_Argc();
-  uVar4 = uVar2;
+  startOffsetMsec = uVar2;
   if (iVar1 != 2) {
-    uVar4 = 0;
+    startOffsetMsec = 0;
     if (iVar1 != 3) {
       if (iVar1 != 4) {
         Cmd_Argv(0);
@@ -3230,16 +3235,16 @@ void __cdecl R_Cinematic_PlayLocal_Encrypted_f(void)
         return;
       }
       iVar1 = Cmd_ArgInt(3);
-      uVar4 = iVar1 * 1000;
+      startOffsetMsec = iVar1 * 1000;
     }
     uVar2 = Cmd_ArgInt(2);
   }
-  pcVar3 = Cmd_Argv(1);
-  BinkKey_ExtractKeyBytes(pcVar3,local_res18,&local_res10,&local_res8);
+  name = Cmd_Argv(1);
+  BinkKey_ExtractKeyBytes(name,local_res18,&local_res10,&local_res8);
   R_Cinematic_StopPlayback(false);
   BinkCrypt_SetKeyBytes(local_res18[0],local_res10,local_res8,&cinematicGlob.decryptFile);
-  BinkCrypt_SetIVBytes(pcVar3,&cinematicGlob.decryptFile);
-  RB_Cinematic_StartPlayback_Internal(pcVar3,uVar2 | 0x8000,uVar4,false,CINEMATIC_INVALID);
+  BinkCrypt_SetIVBytes(name,&cinematicGlob.decryptFile);
+  RB_Cinematic_StartPlayback_Internal(name,uVar2 | 0x8000,startOffsetMsec,false,CINEMATIC_INVALID);
   return;
 }
 
@@ -3457,7 +3462,8 @@ void __cdecl R_Cinematic_Shutdown(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-FileStreamFileID __cdecl R_Cinematic_FindPreloadHandle(char *param_1,uint *param_2,char *param_3)
+FileStreamFileID __cdecl
+R_Cinematic_FindPreloadHandle(char *name,uint *initialBufferSize,char *initialBufferData)
 
 {
   char *pcVar1;
@@ -3481,15 +3487,15 @@ FileStreamFileID __cdecl R_Cinematic_FindPreloadHandle(char *param_1,uint *param
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar7 = param_1;
+    pcVar7 = name;
     lVar10 = 0x7fffffff;
 LAB_142216433:
-    pcVar1 = pcVar7 + (longlong)pPVar9 + (0x4028 - (longlong)param_1);
+    pcVar1 = pcVar7 + (longlong)pPVar9 + (0x4028 - (longlong)name);
     cVar2 = *pcVar7;
     pcVar7 = pcVar7 + 1;
     if (lVar10 == 0) goto LAB_14221645a;
@@ -3525,9 +3531,9 @@ LAB_14221645a:
         FVar6 = pPVar9->data[0].fileStream;
         pPVar9->data[0].fileStream = INVALID;
         if (pPVar9->data[0].initialRequestFinished != 0) {
-          *param_2 = pPVar9->data[0].initialBufferRead;
-          memcpy(param_3,pPVar9->data[0].initialBuffer,(ulonglong)pPVar9->data[0].initialBufferRead)
-          ;
+          *initialBufferSize = pPVar9->data[0].initialBufferRead;
+          memcpy(initialBufferData,pPVar9->data[0].initialBuffer,
+                 (ulonglong)pPVar9->data[0].initialBufferRead);
         }
       }
     }
@@ -3546,29 +3552,29 @@ LAB_142216589:
 
 void __cdecl
 R_Cinematic_PreloadFileCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
-  if (*(FileStreamRequestID *)((longlong)param_4 + 8) != param_1) {
+  if (*(FileStreamRequestID *)((longlong)user + 8) != id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0xfe6,
                        ASSERT_TYPE_ASSERT,"(data->initialRequest == id)","%s");
   }
-  if (0x2000 < param_3) {
+  if (0x2000 < numBytesRead) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0xfe7,
                        ASSERT_TYPE_ASSERT,"(numBytesRead <= MAX_PRELOAD_INITIAL_BUFFER)","%s");
   }
-  if ((-1 < param_3) && ((ulonglong)param_3 < 0x100000000)) {
-    *(int *)((longlong)param_4 + 4) = (int)param_3;
-    if (((ulonglong)((longlong)param_4 + 0x10) & 3) != 0) {
+  if ((-1 < numBytesRead) && ((ulonglong)numBytesRead < 0x100000000)) {
+    *(int *)((longlong)user + 4) = (int)numBytesRead;
+    if (((ulonglong)((longlong)user + 0x10) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x96,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
     }
     LOCK();
-    *(undefined4 *)((longlong)param_4 + 0x10) = 1;
+    *(undefined4 *)((longlong)user + 0x10) = 1;
     UNLOCK();
     return;
   }
@@ -3588,140 +3594,140 @@ R_Cinematic_PreloadFileCallback
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_Preload(char *param_1)
+bool __cdecl R_Cinematic_Preload(char *name)
 
 {
-  FileData *pFVar1;
-  char *pcVar2;
-  char cVar3;
+  FileData *user;
+  char *pcVar1;
+  char cVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  FileStreamFileID FVar6;
-  char *pcVar7;
-  long *plVar8;
-  bool *pbVar9;
-  int iVar10;
+  FileStreamFileID FVar5;
+  char *pcVar6;
+  long *plVar7;
+  bool *pbVar8;
+  int iVar9;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  Sys_Folder *pSVar13;
-  char *pcVar14;
-  int iVar15;
+  Sys_Folder *pSVar12;
+  char *pcVar13;
+  int iVar14;
   undefined1 auStackY_198 [32];
   char local_138 [264];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_198;
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((name == (char *)0x0) || (*name == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1000,
                        ASSERT_TYPE_ASSERT,"(name && name[0] != \'\\0\')","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_PRELOAD);
-  iVar10 = 0;
-  iVar15 = -1;
-  lVar11 = 0;
-  pcVar14 = cinematicGlob.preloadedHandles[0].name;
+  iVar9 = 0;
+  iVar14 = -1;
+  lVar10 = 0;
+  pcVar13 = cinematicGlob.preloadedHandles[0].name;
   do {
-    if ((longlong)iVar10 * 0x40a8 == -0x152511f80) {
+    if ((longlong)iVar9 * 0x40a8 == -0x152511f80) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar7 = param_1;
-    lVar12 = 0x7fffffff;
+    pcVar6 = name;
+    lVar11 = 0x7fffffff;
 LAB_1422190e0:
-    pcVar2 = pcVar7 + ((longlong)iVar10 * 0x40a8 - (longlong)param_1) + 0x152511f80;
-    cVar3 = *pcVar7;
-    pcVar7 = pcVar7 + 1;
-    if (lVar12 == 0) goto LAB_1422190ff;
-    if (*pcVar2 == cVar3) goto code_r0x0001422190fb;
-    if ((*pcVar14 == '\0') && (iVar15 == -1)) {
-      iVar15 = iVar10;
+    pcVar1 = pcVar6 + ((longlong)iVar9 * 0x40a8 - (longlong)name) + 0x152511f80;
+    cVar2 = *pcVar6;
+    pcVar6 = pcVar6 + 1;
+    if (lVar11 == 0) goto LAB_1422190ff;
+    if (*pcVar1 == cVar2) goto code_r0x0001422190fb;
+    if ((*pcVar13 == '\0') && (iVar14 == -1)) {
+      iVar14 = iVar9;
     }
-    iVar10 = iVar10 + 1;
-    lVar11 = lVar11 + 1;
-    pcVar14 = pcVar14 + 0x40a8;
-  } while (iVar10 < 0x10);
-  if (iVar15 == -1) {
+    iVar9 = iVar9 + 1;
+    lVar10 = lVar10 + 1;
+    pcVar13 = pcVar13 + 0x40a8;
+  } while (iVar9 < 0x10);
+  if (iVar14 == -1) {
     Com_PrintError(8,"Too many cinematic preloads at once, not preloading \'%s\'\n");
-    bVar5 = false;
+    bVar4 = false;
   }
   else {
     Com_Printf(8,"Preloading \'%s\' file open\n");
     Com_sprintf(local_138,0x100,"%s.bik");
-    pSVar13 = PRELOADED_FILE_LOCATIONS;
-    lVar11 = 2;
-    plVar8 = &cinematicGlob.preloadedHandles[iVar15].data[0].initialRequestFinished;
+    pSVar12 = PRELOADED_FILE_LOCATIONS;
+    lVar10 = 2;
+    plVar7 = &cinematicGlob.preloadedHandles[iVar14].data[0].initialRequestFinished;
     do {
-      if (((FileData *)(plVar8 + -4))->fileStream != INVALID) {
+      if (((FileData *)(plVar7 + -4))->fileStream != INVALID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1036,
                            ASSERT_TYPE_ASSERT,"(data.fileStream == FileStreamFileID::INVALID)","%s")
         ;
       }
-      FVar6 = FileStream_OpenFile(*pSVar13,local_138,8);
-      ((FileData *)(plVar8 + -4))->fileStream = FVar6;
-      *(bool *)(plVar8 + -1) = false;
-      *plVar8 = 0;
-      plVar8[-2] = INVALID;
-      plVar8 = plVar8 + 0x805;
-      pSVar13 = pSVar13 + 1;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
-    Core_strcpy(cinematicGlob.preloadedHandles[iVar15].name,0x80,param_1);
-    lVar11 = 2;
-    pbVar9 = &cinematicGlob.preloadedHandles[iVar15].data[0].initialRequestStarted;
+      FVar5 = FileStream_OpenFile(*pSVar12,local_138,8);
+      ((FileData *)(plVar7 + -4))->fileStream = FVar5;
+      *(bool *)(plVar7 + -1) = false;
+      *plVar7 = 0;
+      plVar7[-2] = INVALID;
+      plVar7 = plVar7 + 0x805;
+      pSVar12 = pSVar12 + 1;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
+    Core_strcpy(cinematicGlob.preloadedHandles[iVar14].name,0x80,name);
+    lVar10 = 2;
+    pbVar8 = &cinematicGlob.preloadedHandles[iVar14].data[0].initialRequestStarted;
     do {
-      if (*pbVar9 == false) {
-        pFVar1 = (FileData *)(pbVar9 + -0xc);
-        if ((pFVar1->fileStream != INVALID) &&
-           (bVar5 = FileStream_FileIsError(pFVar1->fileStream), !bVar5)) {
-          bVar5 = FileStream_AddRequest
-                            (pFVar1->fileStream,0,0x2000,pbVar9 + 8,0,HIGH,
-                             R_Cinematic_PreloadFileCallback,pFVar1,
-                             (FileStreamRequestID *)(pbVar9 + -4),FILE_STREAM_TRACK_BINK);
-          if (bVar5) {
-            *pbVar9 = true;
+      if (*pbVar8 == false) {
+        user = (FileData *)(pbVar8 + -0xc);
+        if ((user->fileStream != INVALID) &&
+           (bVar4 = FileStream_FileIsError(user->fileStream), !bVar4)) {
+          bVar4 = FileStream_AddRequest
+                            (user->fileStream,0,0x2000,pbVar8 + 8,0,HIGH,
+                             R_Cinematic_PreloadFileCallback,user,
+                             (FileStreamRequestID *)(pbVar8 + -4),FILE_STREAM_TRACK_BINK);
+          if (bVar4) {
+            *pbVar8 = true;
           }
         }
       }
-      pbVar9 = pbVar9 + 0x2014;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
-    bVar5 = true;
+      pbVar8 = pbVar8 + 0x2014;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
+    bVar4 = true;
   }
   goto LAB_142219355;
 code_r0x0001422190fb:
-  lVar12 = lVar12 + -1;
-  if (*pcVar2 != '\0') goto LAB_1422190e0;
+  lVar11 = lVar11 + -1;
+  if (*pcVar1 != '\0') goto LAB_1422190e0;
 LAB_1422190ff:
-  bVar5 = false;
-  plVar8 = &cinematicGlob.preloadedHandles[lVar11].data[0].initialRequestFinished;
-  lVar11 = 2;
+  bVar4 = false;
+  plVar7 = &cinematicGlob.preloadedHandles[lVar10].data[0].initialRequestFinished;
+  lVar10 = 2;
   do {
-    if (((FileData *)(plVar8 + -4))->fileStream != INVALID) {
-      bVar4 = FileStream_FileIsOpen(((FileData *)(plVar8 + -4))->fileStream);
-      if (bVar4) {
-        bVar4 = FileStream_FileIsError(((FileData *)(plVar8 + -4))->fileStream);
-        if ((!bVar4) && (*plVar8 == 0)) {
-          bVar5 = true;
+    if (((FileData *)(plVar7 + -4))->fileStream != INVALID) {
+      bVar3 = FileStream_FileIsOpen(((FileData *)(plVar7 + -4))->fileStream);
+      if (bVar3) {
+        bVar3 = FileStream_FileIsError(((FileData *)(plVar7 + -4))->fileStream);
+        if ((!bVar3) && (*plVar7 == 0)) {
+          bVar4 = true;
         }
       }
       else {
-        bVar5 = true;
+        bVar4 = true;
       }
     }
-    plVar8 = plVar8 + 0x805;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
+    plVar7 = plVar7 + 0x805;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
 LAB_142219355:
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_PRELOAD);
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -3735,35 +3741,35 @@ LAB_142219355:
 void __cdecl R_Cinematic_ClearPreloads(void)
 
 {
-  FileStreamFileID FVar1;
-  bool *pbVar2;
-  char *pcVar3;
-  longlong lVar4;
+  FileStreamFileID handle;
+  bool *pbVar1;
+  char *pcVar2;
+  longlong lVar3;
   
   if (cinematicGlob.isInitialized) {
-    pcVar3 = cinematicGlob.preloadedHandles[0].name;
+    pcVar2 = cinematicGlob.preloadedHandles[0].name;
     do {
-      pbVar2 = (bool *)(pcVar3 + -0x401c);
-      lVar4 = 2;
+      pbVar1 = (bool *)(pcVar2 + -0x401c);
+      lVar3 = 2;
       do {
-        FVar1 = ((FileData *)(pbVar2 + -0xc))->fileStream;
-        if (FVar1 != INVALID) {
-          if (*pbVar2 != false) {
-            FileStream_FreeRequest(*(FileStreamRequestID *)(pbVar2 + -4),true);
-            FVar1 = ((FileData *)(pbVar2 + -0xc))->fileStream;
+        handle = ((FileData *)(pbVar1 + -0xc))->fileStream;
+        if (handle != INVALID) {
+          if (*pbVar1 != false) {
+            FileStream_FreeRequest(*(FileStreamRequestID *)(pbVar1 + -4),true);
+            handle = ((FileData *)(pbVar1 + -0xc))->fileStream;
           }
-          FileStream_CloseFile(FVar1);
-          ((FileData *)(pbVar2 + -0xc))->fileStream = INVALID;
+          FileStream_CloseFile(handle);
+          ((FileData *)(pbVar1 + -0xc))->fileStream = INVALID;
         }
-        *pbVar2 = false;
-        *(long *)(pbVar2 + 4) = 0;
-        *(FileStreamRequestID *)(pbVar2 + -4) = INVALID;
-        pbVar2 = pbVar2 + 0x2014;
-        lVar4 = lVar4 + -1;
-      } while (lVar4 != 0);
-      *pcVar3 = '\0';
-      pcVar3 = pcVar3 + 0x40a8;
-    } while ((longlong)pcVar3 < 0x152552a00);
+        *pbVar1 = false;
+        *(long *)(pbVar1 + 4) = 0;
+        *(FileStreamRequestID *)(pbVar1 + -4) = INVALID;
+        pbVar1 = pbVar1 + 0x2014;
+        lVar3 = lVar3 + -1;
+      } while (lVar3 != 0);
+      *pcVar2 = '\0';
+      pcVar2 = pcVar2 + 0x40a8;
+    } while ((longlong)pcVar2 < 0x152552a00);
   }
   return;
 }
@@ -3771,10 +3777,10 @@ void __cdecl R_Cinematic_ClearPreloads(void)
 
 // 14221A520  R_Cinematic_StartPlayback  (gfx_d3d/r_cinematic.cpp:4198)
 
-void __cdecl R_Cinematic_StartPlayback(char *param_1,uint param_2,uint param_3)
+void __cdecl R_Cinematic_StartPlayback(char *name,uint playbackFlags,uint startOffsetMSec)
 
 {
-  RB_Cinematic_StartPlayback_Internal(param_1,param_2,param_3,false,CINEMATIC_INVALID);
+  RB_Cinematic_StartPlayback_Internal(name,playbackFlags,startOffsetMSec,false,CINEMATIC_INVALID);
   return;
 }
 
@@ -3787,12 +3793,14 @@ void __cdecl R_Cinematic_StartPlayback(char *param_1,uint param_2,uint param_3)
 
 void __cdecl
 R_Cinematic_StartEncryptedPlayback
-          (char *param_1,uint param_2,uint param_3,ulong64 param_4,ulong64 param_5,ulong64 param_6)
+          (char *name,uint playbackFlags,uint startOffsetMSec,ulong64 keyByte0,ulong64 keyByte8,
+          ulong64 keyByte16)
 
 {
-  BinkCrypt_SetKeyBytes(param_4,param_5,param_6,&cinematicGlob.decryptFile);
-  BinkCrypt_SetIVBytes(param_1,&cinematicGlob.decryptFile);
-  RB_Cinematic_StartPlayback_Internal(param_1,param_2 | 0x8000,param_3,false,CINEMATIC_INVALID);
+  BinkCrypt_SetKeyBytes(keyByte0,keyByte8,keyByte16,&cinematicGlob.decryptFile);
+  BinkCrypt_SetIVBytes(name,&cinematicGlob.decryptFile);
+  RB_Cinematic_StartPlayback_Internal
+            (name,playbackFlags | 0x8000,startOffsetMSec,false,CINEMATIC_INVALID);
   return;
 }
 
@@ -3833,14 +3841,15 @@ bool __cdecl R_Cinematic_StartNextPlayback(void)
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
 void __cdecl
-R_Cinematic_SetNextPlayback(char *param_1,uint param_2,uint param_3,CinematicEnum param_4)
+R_Cinematic_SetNextPlayback
+          (char *name,uint playbackFlags,uint startTimeInMsec,CinematicEnum pauseState)
 
 {
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_SERVER);
-  Core_strcpy(cinematicGlob.server.name,0x100,param_1);
-  cinematicGlob.server.playbackFlags = param_2;
-  cinematicGlob.server.startTimeInMsec = param_3;
-  cinematicGlob.server.pauseState = param_4;
+  Core_strcpy(cinematicGlob.server.name,0x100,name);
+  cinematicGlob.server.playbackFlags = playbackFlags;
+  cinematicGlob.server.startTimeInMsec = startTimeInMsec;
+  cinematicGlob.server.pauseState = pauseState;
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_SERVER);
   return;
 }
@@ -3880,7 +3889,7 @@ void __cdecl R_Cinematic_UnsetNextPlayback(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_StopPlayback(bool param_1)
+void __cdecl R_Cinematic_StopPlayback(bool muteAudio)
 
 {
   Com_Printf(0xe,"R_Cinematic_StopPlayback\n");
@@ -3888,7 +3897,7 @@ void __cdecl R_Cinematic_StopPlayback(bool param_1)
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_PAUSE);
   cinematicGlob.targetPaused = CINEMATIC_NOT_PAUSED;
   if (((cinematicGlob.target[0].playbackFlags >> 0xc & 1) != 0) ||
-     (cinematicGlob.targetMuted = false, param_1)) {
+     (cinematicGlob.targetMuted = false, muteAudio)) {
     cinematicGlob.targetMuted = true;
   }
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_PAUSE);
@@ -3913,11 +3922,11 @@ void __cdecl R_Cinematic_StopPlayback(bool param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_ClearServerFlags(int param_1)
+void __cdecl R_Cinematic_ClearServerFlags(int flags)
 
 {
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_SERVER);
-  cinematicGlob.server.playbackFlags = cinematicGlob.server.playbackFlags & ~param_1;
+  cinematicGlob.server.playbackFlags = cinematicGlob.server.playbackFlags & ~flags;
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_SERVER);
   return;
 }
@@ -3982,12 +3991,12 @@ void __cdecl R_Cinematic_SuspendPlayback(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_SetPaused(CinematicEnum param_1,int param_2)
+void __cdecl R_Cinematic_SetPaused(CinematicEnum paused,int pauseFlags)
 
 {
   bool bVar1;
   
-  if (CINEMATIC_INGAME_PAUSED < param_1) {
+  if (CINEMATIC_INGAME_PAUSED < paused) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x10ec,
                        ASSERT_TYPE_ASSERT,
@@ -3995,20 +4004,20 @@ void __cdecl R_Cinematic_SetPaused(CinematicEnum param_1,int param_2)
                        ,"( paused ) = %i");
   }
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_PAUSE);
-  if (((param_2 & 1U) == 0) && (cinematicGlob.targetPaused == CINEMATIC_INGAME_PAUSED)) {
+  if (((pauseFlags & 1U) == 0) && (cinematicGlob.targetPaused == CINEMATIC_INGAME_PAUSED)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if (((((param_2 & 2U) == 0) || (param_1 != CINEMATIC_NOT_PAUSED)) ||
+  if (((((pauseFlags & 2U) == 0) || (paused != CINEMATIC_NOT_PAUSED)) ||
       ((cinematicGlob.server.playbackFlags & 0x10) == 0)) && (bVar1)) {
     if (((cinematicGlob.target[0].playbackFlags >> 0xc & 1) != 0) ||
-       (cinematicGlob.targetMuted = false, (param_2 & 8U) != 0)) {
+       (cinematicGlob.targetMuted = false, (pauseFlags & 8U) != 0)) {
       cinematicGlob.targetMuted = true;
     }
-    cinematicGlob.targetPaused = param_1;
-    if (((param_2 & 4U) != 0) && (param_1 == CINEMATIC_NOT_PAUSED)) {
+    cinematicGlob.targetPaused = paused;
+    if (((pauseFlags & 4U) != 0) && (paused == CINEMATIC_NOT_PAUSED)) {
       cinematicGlob.server.playbackFlags = cinematicGlob.server.playbackFlags & 0xffffffef;
     }
   }
@@ -4084,7 +4093,7 @@ bool __cdecl R_Cinematic_PendingSyncFrame(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_Cinematic_UpdateFrame(GfxBackEndData *param_1)
+void __cdecl RB_Cinematic_UpdateFrame(GfxBackEndData *data)
 
 {
   GfxImage *pGVar1;
@@ -4103,7 +4112,7 @@ void __cdecl RB_Cinematic_UpdateFrame(GfxBackEndData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1120,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1121,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
@@ -4129,13 +4138,13 @@ void __cdecl RB_Cinematic_UpdateFrame(GfxBackEndData *param_1)
     iVar3 = -1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_TARGET_CHANGE_BACKEND);
-  if (param_1 != (GfxBackEndData *)0x0) {
+  if (data != (GfxBackEndData *)0x0) {
     if (((cinematicGlob.status.name[0] == '\0') || (iVar3 == -1)) ||
        (cinematicGlob.status.frameNum <= cinematicGlob.status.startFrame)) {
       R_Cinematic_ResetFrameImage(&cinematicGlob.curCinematicImage);
     }
     else {
-      cinematicGlob.codeImageSwapFrame[iVar3] = param_1->endSwapFrame;
+      cinematicGlob.codeImageSwapFrame[iVar3] = data->endSwapFrame;
       cinematicGlob.curCinematicImage.hasAlpha = cinematicGlob.images[iVar3].hasAlpha;
       cinematicGlob.curCinematicImage.imageY = cinematicGlob.images[iVar3].imageY;
       pGVar1 = cinematicGlob.images[iVar3].imageCr;
@@ -4226,7 +4235,7 @@ void __cdecl RB_Cinematic_UpdateFrame(GfxBackEndData *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
+void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *gfxContext)
 
 {
   GfxImage *pGVar1;
@@ -4243,29 +4252,29 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
   longlong lVar12;
   GfxImage **ppGVar13;
   undefined1 auVar14 [16];
-  float fVar15;
+  float y;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  undefined1 auVar16 [64];
+  undefined1 auVar15 [64];
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
-  undefined1 auVar17 [64];
-  float fVar18;
+  undefined1 auVar16 [64];
+  float fVar17;
   undefined8 unaff_XMM8_Qa;
   undefined8 unaff_XMM8_Qb;
-  float fVar19;
+  float fVar18;
   undefined8 unaff_XMM9_Qa;
   undefined8 unaff_XMM9_Qb;
-  float fVar20;
+  float fVar19;
   undefined8 unaff_XMM10_Qa;
   undefined8 unaff_XMM10_Qb;
-  float fVar21;
+  float s1;
   undefined8 unaff_XMM11_Qa;
   undefined8 unaff_XMM11_Qb;
-  float fVar22;
+  float s0;
   undefined8 unaff_XMM12_Qa;
   undefined8 unaff_XMM12_Qb;
-  float fVar23;
+  float w;
   undefined8 unaff_XMM13_Qa;
   undefined8 unaff_XMM13_Qb;
   undefined1 auStackY_158 [32];
@@ -4293,13 +4302,13 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
   local_b8 = __security_cookie ^ (ulonglong)auStackY_158;
   if (cinematicGlob.bink != (BINK *)0x0) {
     Sys_ProfBeginNamedEvent(0xff00ffff,"RB_Cinematic_DebugDrawFrames");
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->state->field_0x550);
-    if (param_1->source == (GfxCmdBufSourceState *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&gfxContext->state->field_0x550);
+    if (gfxContext->source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1147,
                          ASSERT_TYPE_ASSERT,"(gfxContext.source)","%s");
     }
-    R_Set2D(param_1->source);
+    R_Set2D(gfxContext->source);
     local_d8[0] = cinematicGlob.curCinematicImage.imageY;
     if (cinematicGlob.gpuDecoding == false) {
       lVar12 = 3;
@@ -4327,33 +4336,33 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
       uStack_30 = unaff_XMM6_Qb;
       local_48 = unaff_XMM7_Qa;
       uStack_40 = unaff_XMM7_Qb;
-      auVar17 = ZEXT464(0x41200000);
+      auVar16 = ZEXT464(0x41200000);
       local_58 = unaff_XMM8_Qa;
       uStack_50 = unaff_XMM8_Qb;
-      fVar18 = 205.0;
+      fVar17 = 205.0;
       local_68 = unaff_XMM9_Qa;
       uStack_60 = unaff_XMM9_Qb;
-      fVar19 = 255.0;
+      fVar18 = 255.0;
       local_78 = unaff_XMM10_Qa;
       uStack_70 = unaff_XMM10_Qb;
-      fVar20 = 0.5;
+      fVar19 = 0.5;
       local_88 = unaff_XMM11_Qa;
       uStack_80 = unaff_XMM11_Qb;
-      fVar21 = 1.0;
+      s1 = 1.0;
       local_98 = unaff_XMM12_Qa;
       uStack_90 = unaff_XMM12_Qb;
       local_a8 = unaff_XMM13_Qa;
       uStack_a0 = unaff_XMM13_Qb;
-      fVar23 = 200.0;
-      fVar22 = 0.0;
+      w = 200.0;
+      s0 = 0.0;
       do {
         pGVar1 = *ppGVar13;
-        auVar16 = ZEXT464((uint)((float)uVar10 * fVar18 + auVar17._0_4_));
+        auVar15 = ZEXT464((uint)((float)uVar10 * fVar17 + auVar16._0_4_));
         if (pGVar1 != (GfxImage *)0x0) {
-          local_e8.source = param_1->source;
-          local_e8.state = param_1->state;
+          local_e8.source = gfxContext->source;
+          local_e8.state = gfxContext->state;
           pmVar7 = R_GetTess(&local_e8);
-          fVar15 = auVar16._0_4_;
+          y = auVar15._0_4_;
           if (pmVar7->vertexCount == 0) {
             if (pmVar7->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
@@ -4364,14 +4373,14 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
             pmVar7->primStatsTarget = GFX_PRIM_STATS_INVALID;
           }
           else {
-            local_e8.source = param_1->source;
-            local_e8.state = param_1->state;
+            local_e8.source = gfxContext->source;
+            local_e8.state = gfxContext->state;
             RB_EndTessSurfaceInternal
                       (&local_e8,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)")
             ;
-            fVar15 = auVar16._0_4_;
+            y = auVar15._0_4_;
           }
-          pGVar2 = param_1->source;
+          pGVar2 = gfxContext->source;
           local_e8.source = (GfxCmdBufSourceState *)0x3f8000003f800000;
           local_e8.state = (GfxCmdBufState *)0x3f8000003f800000;
           if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
@@ -4384,18 +4393,18 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                                ASSERT_TYPE_ASSERT,"(input)","%s");
           }
-          local_e8.source = param_1->source;
-          local_e8.state = param_1->state;
+          local_e8.source = gfxContext->source;
+          local_e8.state = gfxContext->state;
           auVar14._0_12_ = ZEXT812(0);
           auVar14._12_4_ = 0;
-          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar19 * 1.0 + fVar20)),1);
+          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar18 * 1.0 + fVar19)),1);
           (pGVar2->input).codeImages[4] = pGVar1;
           iVar9 = (int)auVar3._0_4_;
           if (0xff < (int)auVar3._0_4_) {
             iVar9 = 0xff;
           }
           uVar5 = (undefined1)iVar9;
-          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar19 * 1.0 + fVar20)),1);
+          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar18 * 1.0 + fVar19)),1);
           if (iVar9 < 0) {
             uVar5 = 0;
           }
@@ -4403,7 +4412,7 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
           if (0xff < iVar9) {
             iVar9 = 0xff;
           }
-          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar19 * 1.0 + fVar20)),1);
+          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar18 * 1.0 + fVar19)),1);
           uVar4 = (char)iVar9;
           if (iVar9 < 0) {
             uVar4 = 0;
@@ -4412,7 +4421,7 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
           if (0xff < iVar9) {
             iVar9 = 0xff;
           }
-          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar19 * 1.0 + fVar20)),1);
+          auVar3 = vroundss_avx(auVar14,ZEXT416((uint)(fVar18 * 1.0 + fVar19)),1);
           uVar6 = (undefined1)iVar9;
           if (iVar9 < 0) {
             uVar6 = 0;
@@ -4426,14 +4435,14 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
             uVar8 = 0;
           }
           local_f8 = CONCAT13(uVar8,CONCAT12(uVar6,CONCAT11(uVar4,uVar5)));
-          RB_DrawStretchPic(&local_e8,rgp.feedbackReplaceBackbufferMaterial,auVar17._0_4_,fVar15,
-                            fVar23,fVar23,fVar22,fVar22,fVar21,fVar21,local_f8,GFX_PRIM_STATS_CODE);
-          local_e8.source = param_1->source;
-          local_e8.state = param_1->state;
+          RB_DrawStretchPic(&local_e8,rgp.feedbackReplaceBackbufferMaterial,auVar16._0_4_,y,w,w,s0,
+                            s0,s1,s1,local_f8,GFX_PRIM_STATS_CODE);
+          local_e8.source = gfxContext->source;
+          local_e8.state = gfxContext->state;
           RB_EndTessSurfaceInternal
                     (&local_e8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp(4477)");
-          pGVar2 = param_1->source;
+          pGVar2 = gfxContext->source;
           if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -4450,10 +4459,10 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
         ppGVar13 = ppGVar13 + 1;
       } while (uVar10 < uVar11);
     }
-    local_e8.source = param_1->source;
-    local_e8.state = param_1->state;
+    local_e8.source = gfxContext->source;
+    local_e8.state = gfxContext->state;
     RB_EndSurfaceIfNeeded(&local_e8);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&gfxContext->state->field_0x550);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -4480,7 +4489,7 @@ void __cdecl RB_Cinematic_DebugDrawFrames(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl RB_Cinematic_EndFrame(GfxBackEndData *param_1)
+void __cdecl RB_Cinematic_EndFrame(GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -4531,85 +4540,84 @@ void __cdecl RB_Cinematic_EndFrame(GfxBackEndData *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_Cinematic_DrawLetterbox_OptionalCinematic(float param_1,bool param_2,float param_3,float param_4)
+R_Cinematic_DrawLetterbox_OptionalCinematic
+          (float cinematicAspectRatio,bool drawCinematic,float letterboxAlpha,float letterboxLerp)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
+  float s0;
+  float s0_00;
+  undefined1 auVar5 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar9 [16];
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  float s1;
+  float s1_00;
+  float h;
+  undefined1 auVar9 [64];
+  float w;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
   undefined1 auStackY_118 [32];
   vec4_t local_c0;
   ulonglong local_b0;
+  undefined1 auVar6 [64];
   undefined1 auVar8 [64];
-  undefined1 auVar10 [64];
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_118;
-  auVar7._0_4_ = (float)vidConfig.displayWidth;
+  auVar5._0_4_ = (float)vidConfig.displayWidth;
+  auVar5._4_8_ = SUB128(ZEXT812(0),4);
+  auVar5._12_4_ = 0;
+  auVar6 = ZEXT1664(auVar5);
+  s0_00 = 0.0;
+  s0 = 0.0;
+  auVar7._0_4_ = (float)vidConfig.displayHeight;
   auVar7._4_8_ = SUB128(ZEXT812(0),4);
   auVar7._12_4_ = 0;
   auVar8 = ZEXT1664(auVar7);
-  fVar6 = 0.0;
-  fVar5 = 0.0;
-  auVar9._0_4_ = (float)vidConfig.displayHeight;
-  auVar9._4_8_ = SUB128(ZEXT812(0),4);
-  auVar9._12_4_ = 0;
-  auVar10 = ZEXT1664(auVar9);
-  if (0.0 < param_1) {
-    fVar12 = 1.0;
-    fVar11 = 1.0;
-    auVar1 = vminss_avx(ZEXT416((uint)(vidConfig.aspectRatioDisplayPixel * auVar9._0_4_ * param_1)),
-                        auVar7);
-    auVar16 = ZEXT1664(auVar1);
-    auVar2 = vminss_avx(ZEXT416((uint)((vidConfig.aspectRatioDisplayPixel * auVar7._0_4_) / param_1)
-                               ),auVar9);
-    auVar14 = ZEXT1664(auVar2);
-    fVar15 = auVar1._0_4_;
-    fVar4 = (auVar7._0_4_ - fVar15) * 0.5;
-    auVar17 = ZEXT464((uint)fVar4);
-    fVar13 = auVar2._0_4_;
-    fVar3 = (auVar9._0_4_ - fVar13) * 0.5;
-    auVar18 = ZEXT464((uint)fVar3);
-    if ((param_3 != 0.0) && (param_4 != 0.0)) {
-      fVar3 = fVar3 * param_4;
-      fVar4 = fVar4 * param_4;
+  if (0.0 < cinematicAspectRatio) {
+    s1_00 = 1.0;
+    s1 = 1.0;
+    auVar1 = vminss_avx(ZEXT416((uint)(vidConfig.aspectRatioDisplayPixel * auVar7._0_4_ *
+                                      cinematicAspectRatio)),auVar5);
+    auVar10 = ZEXT1664(auVar1);
+    auVar2 = vminss_avx(ZEXT416((uint)((vidConfig.aspectRatioDisplayPixel * auVar5._0_4_) /
+                                      cinematicAspectRatio)),auVar7);
+    auVar9 = ZEXT1664(auVar2);
+    w = auVar1._0_4_;
+    fVar4 = (auVar5._0_4_ - w) * 0.5;
+    auVar11 = ZEXT464((uint)fVar4);
+    h = auVar2._0_4_;
+    fVar3 = (auVar7._0_4_ - h) * 0.5;
+    auVar12 = ZEXT464((uint)fVar3);
+    if ((letterboxAlpha != 0.0) && (letterboxLerp != 0.0)) {
+      fVar3 = fVar3 * letterboxLerp;
+      fVar4 = fVar4 * letterboxLerp;
       local_c0.v[0] = 0.0;
       local_c0.v[1] = 0.0;
       local_c0.v[2] = 0.0;
-      local_c0.v[3] = param_3;
-      R_AddCmdDrawStretchPic(0.0,0.0,auVar7._0_4_,fVar3,0.0,0.0,1.0,1.0,&local_c0,rgp.whiteMaterial)
+      local_c0.v[3] = letterboxAlpha;
+      R_AddCmdDrawStretchPic(0.0,0.0,auVar5._0_4_,fVar3,0.0,0.0,1.0,1.0,&local_c0,rgp.whiteMaterial)
       ;
       R_AddCmdDrawStretchPic
-                (0.0,auVar10._0_4_ - fVar3,auVar8._0_4_,fVar3,fVar6,fVar6,fVar12,fVar12,&local_c0,
+                (0.0,auVar8._0_4_ - fVar3,auVar6._0_4_,fVar3,s0_00,s0_00,s1_00,s1_00,&local_c0,
                  rgp.whiteMaterial);
       R_AddCmdDrawStretchPic
-                (0.0,0.0,fVar4,auVar10._0_4_,fVar6,fVar6,fVar12,fVar12,&local_c0,rgp.whiteMaterial);
-      fVar5 = fVar6;
-      fVar11 = fVar12;
+                (0.0,0.0,fVar4,auVar8._0_4_,s0_00,s0_00,s1_00,s1_00,&local_c0,rgp.whiteMaterial);
+      s0 = s0_00;
+      s1 = s1_00;
       R_AddCmdDrawStretchPic
-                (auVar8._0_4_ - fVar4,0.0,fVar4,auVar10._0_4_,fVar6,fVar6,fVar12,fVar12,&local_c0,
+                (auVar6._0_4_ - fVar4,0.0,fVar4,auVar8._0_4_,s0_00,s0_00,s1_00,s1_00,&local_c0,
                  rgp.whiteMaterial);
-      fVar4 = auVar17._0_4_;
-      fVar3 = auVar18._0_4_;
-      fVar15 = auVar16._0_4_;
-      fVar13 = auVar14._0_4_;
+      fVar4 = auVar11._0_4_;
+      fVar3 = auVar12._0_4_;
+      w = auVar10._0_4_;
+      h = auVar9._0_4_;
     }
-    if (param_2) {
-      R_AddCmdDrawStretchPic
-                (fVar4,fVar3,fVar15,fVar13,fVar5,fVar5,fVar11,fVar11,&colorWhite,
-                 rgp.cinematicMaterial);
+    if (drawCinematic) {
+      R_AddCmdDrawStretchPic(fVar4,fVar3,w,h,s0,s0,s1,s1,&colorWhite,rgp.cinematicMaterial);
     }
   }
   return;
@@ -4618,10 +4626,10 @@ R_Cinematic_DrawLetterbox_OptionalCinematic(float param_1,bool param_2,float par
 
 // 142215F60  R_Cinematic_DrawLetterbox_Only  (gfx_d3d/r_cinematic.cpp:4648)
 
-void __cdecl R_Cinematic_DrawLetterbox_Only(float param_1,float param_2,float param_3)
+void __cdecl R_Cinematic_DrawLetterbox_Only(float aspectRatio,float alpha,float lerp)
 
 {
-  R_Cinematic_DrawLetterbox_OptionalCinematic(param_1,false,param_2,param_3);
+  R_Cinematic_DrawLetterbox_OptionalCinematic(aspectRatio,false,alpha,lerp);
   return;
 }
 
@@ -4637,23 +4645,23 @@ void __cdecl R_Cinematic_DrawLetterbox_Only(float param_1,float param_2,float pa
 void __cdecl R_Cinematic_DrawFullscreen_Letterboxed(void)
 
 {
-  float fVar1;
+  float cinematicAspectRatio;
   
-  fVar1 = 0.0;
+  cinematicAspectRatio = 0.0;
   if (cinematicGlob.bink != (BINK *)0x0) {
-    fVar1 = (float)cinematicGlob.status.width / (float)cinematicGlob.status.height;
+    cinematicAspectRatio = (float)cinematicGlob.status.width / (float)cinematicGlob.status.height;
   }
-  R_Cinematic_DrawLetterbox_OptionalCinematic(fVar1,true,1.0,1.0);
+  R_Cinematic_DrawLetterbox_OptionalCinematic(cinematicAspectRatio,true,1.0,1.0);
   return;
 }
 
 
 // 142216320  R_Cinematic_DrawStretchPic_Letterboxed  (gfx_d3d/r_cinematic.cpp:4661)
 
-void __cdecl R_Cinematic_DrawStretchPic_Letterboxed(bool param_1,float param_2)
+void __cdecl R_Cinematic_DrawStretchPic_Letterboxed(bool drawFilledToScreen,float aspectRatio)
 
 {
-  R_Cinematic_DrawLetterbox_OptionalCinematic(param_2,true,1.0,1.0);
+  R_Cinematic_DrawLetterbox_OptionalCinematic(aspectRatio,true,1.0,1.0);
   return;
 }
 
@@ -4669,22 +4677,23 @@ void __cdecl R_Cinematic_DrawStretchPic_Letterboxed(bool param_1,float param_2)
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_GetFilenameAndTimeInMsec(char *param_1,ulong64 param_2,uint *param_3)
+bool __cdecl
+R_Cinematic_GetFilenameAndTimeInMsec(char *outName,ulong64 outNameSize,uint *outTimeInMsec)
 
 {
-  if (param_3 == (uint *)0x0) {
+  if (outTimeInMsec == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1251,
                        ASSERT_TYPE_ASSERT,"(outTimeInMsec)","%s");
   }
-  if (param_1 != (char *)0x0) {
+  if (outName != (char *)0x0) {
     if (((!cinematicGlob.cinematicFinished) ||
         (cinematicGlob.lastFinishedId == cinematicGlob.finishedId)) &&
        (cinematicGlob.status.name[0] != '\0')) {
       Sys_EnterCriticalSection(CRITSECT_CINEMATIC_STATUS);
       if (cinematicGlob.status.name[0] != '\0') {
-        *param_3 = cinematicGlob.status.timeInMsec;
-        Core_strcpy(param_1,param_2,cinematicGlob.status.name);
+        *outTimeInMsec = cinematicGlob.status.timeInMsec;
+        Core_strcpy(outName,outNameSize,cinematicGlob.status.name);
         Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_STATUS);
         return true;
       }
@@ -4716,7 +4725,7 @@ bool __cdecl R_Cinematic_GetFilenameAndTimeInMsec(char *param_1,ulong64 param_2,
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_GetVideoInfo(uint *param_1,uint *param_2,float *param_3,bool *param_4)
+bool __cdecl R_Cinematic_GetVideoInfo(uint *width,uint *height,float *framerate,bool *hdr)
 
 {
   if (((!cinematicGlob.cinematicFinished) ||
@@ -4728,18 +4737,18 @@ bool __cdecl R_Cinematic_GetVideoInfo(uint *param_1,uint *param_2,float *param_3
     }
     s_cinematicUpdateLockCount = s_cinematicUpdateLockCount + 1;
     if (cinematicGlob.bink != (BINK *)0x0) {
-      if (param_1 != (uint *)0x0) {
-        *param_1 = (cinematicGlob.bink)->Width;
+      if (width != (uint *)0x0) {
+        *width = (cinematicGlob.bink)->Width;
       }
-      if (param_2 != (uint *)0x0) {
-        *param_2 = (cinematicGlob.bink)->Height;
+      if (height != (uint *)0x0) {
+        *height = (cinematicGlob.bink)->Height;
       }
-      if (param_4 != (bool *)0x0) {
-        *param_4 = (bool)((byte)((cinematicGlob.bink)->OpenFlags >> 2) & 1);
+      if (hdr != (bool *)0x0) {
+        *hdr = (bool)((byte)((cinematicGlob.bink)->OpenFlags >> 2) & 1);
       }
-      if (param_3 != (float *)0x0) {
-        *param_3 = (float)(cinematicGlob.bink)->FrameRate /
-                   (float)(cinematicGlob.bink)->FrameRateDiv;
+      if (framerate != (float *)0x0) {
+        *framerate = (float)(cinematicGlob.bink)->FrameRate /
+                     (float)(cinematicGlob.bink)->FrameRateDiv;
       }
       R_Cinematic_UnlockUpdate();
       return true;
@@ -4767,7 +4776,7 @@ bool __cdecl R_Cinematic_GetVideoInfo(uint *param_1,uint *param_2,float *param_3
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_GetOpenFlagsString(char *param_1,ulong64 param_2)
+bool __cdecl R_Cinematic_GetOpenFlagsString(char *outFlagsString,ulong64 outFlagsSize)
 
 {
   if (((!cinematicGlob.cinematicFinished) ||
@@ -4779,44 +4788,44 @@ bool __cdecl R_Cinematic_GetOpenFlagsString(char *param_1,ulong64 param_2)
     }
     s_cinematicUpdateLockCount = s_cinematicUpdateLockCount + 1;
     if (cinematicGlob.bink != (BINK *)0x0) {
-      if (param_2 == 0) {
+      if (outFlagsSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x12a1,
                            ASSERT_TYPE_ASSERT,"(outFlagsSize > 0)","%s");
       }
-      *param_1 = '\0';
+      *outFlagsString = '\0';
       if (((cinematicGlob.bink)->OpenFlags & 0x4000000) != 0) {
-        I_strcat_truncate(param_1,param_2,"MEMORY");
+        I_strcat_truncate(outFlagsString,outFlagsSize,"MEMORY");
       }
       if (((cinematicGlob.bink)->OpenFlags & 8) != 0) {
-        if (*param_1 != '\0') {
-          I_strcat_truncate(param_1,param_2," ");
+        if (*outFlagsString != '\0') {
+          I_strcat_truncate(outFlagsString,outFlagsSize," ");
         }
-        I_strcat_truncate(param_1,param_2,"TRIPLE");
+        I_strcat_truncate(outFlagsString,outFlagsSize,"TRIPLE");
       }
       if (((cinematicGlob.bink)->OpenFlags & 4) != 0) {
-        if (*param_1 != '\0') {
-          I_strcat_truncate(param_1,param_2," ");
+        if (*outFlagsString != '\0') {
+          I_strcat_truncate(outFlagsString,outFlagsSize," ");
         }
-        I_strcat_truncate(param_1,param_2,"HDR");
+        I_strcat_truncate(outFlagsString,outFlagsSize,"HDR");
       }
       if (cinematicGlob.images[0].hasAlpha != false) {
-        if (*param_1 != '\0') {
-          I_strcat_truncate(param_1,param_2," ");
+        if (*outFlagsString != '\0') {
+          I_strcat_truncate(outFlagsString,outFlagsSize," ");
         }
-        I_strcat_truncate(param_1,param_2,"ALPHA");
+        I_strcat_truncate(outFlagsString,outFlagsSize,"ALPHA");
       }
       if (((cinematicGlob.bink)->OpenFlags & 0x10) != 0) {
-        if (*param_1 != '\0') {
-          I_strcat_truncate(param_1,param_2," ");
+        if (*outFlagsString != '\0') {
+          I_strcat_truncate(outFlagsString,outFlagsSize," ");
         }
-        I_strcat_truncate(param_1,param_2,"BINK2");
+        I_strcat_truncate(outFlagsString,outFlagsSize,"BINK2");
       }
       if (cinematicGlob.gpuDecoding != false) {
-        if (*param_1 != '\0') {
-          I_strcat_truncate(param_1,param_2," ");
+        if (*outFlagsString != '\0') {
+          I_strcat_truncate(outFlagsString,outFlagsSize," ");
         }
-        I_strcat_truncate(param_1,param_2,"GPU");
+        I_strcat_truncate(outFlagsString,outFlagsSize,"GPU");
       }
       R_Cinematic_UnlockUpdate();
       return true;
@@ -4837,37 +4846,37 @@ bool __cdecl R_Cinematic_GetOpenFlagsString(char *param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_GetPlaybackFlagsString(char *param_1,ulong64 param_2)
+bool __cdecl R_Cinematic_GetPlaybackFlagsString(char *outFlagsString,ulong64 outFlagsSize)
 
 {
-  char *pcVar1;
-  uint uVar2;
-  char **ppcVar3;
-  longlong lVar4;
+  char *src;
+  uint uVar1;
+  char **ppcVar2;
+  longlong lVar3;
   
   if (((!cinematicGlob.cinematicFinished) ||
       (cinematicGlob.lastFinishedId == cinematicGlob.finishedId)) &&
      (cinematicGlob.status.name[0] != '\0')) {
-    if (param_2 == 0) {
+    if (outFlagsSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x12c6,
                          ASSERT_TYPE_ASSERT,"(outFlagsSize > 0)","%s");
     }
-    *param_1 = '\0';
-    uVar2 = cinematicGlob.target[0].playbackFlags;
-    ppcVar3 = &CINEMATIC_PLAYBACKFLAGS_NAMES[0].name;
-    lVar4 = 0xd;
+    *outFlagsString = '\0';
+    uVar1 = cinematicGlob.target[0].playbackFlags;
+    ppcVar2 = &CINEMATIC_PLAYBACKFLAGS_NAMES[0].name;
+    lVar3 = 0xd;
     do {
-      if ((((PlaybackFlagName *)(ppcVar3 + -1))->flag & uVar2) != 0) {
-        pcVar1 = *ppcVar3;
-        if (*param_1 != '\0') {
-          I_strcat_truncate(param_1,param_2," ");
+      if ((((PlaybackFlagName *)(ppcVar2 + -1))->flag & uVar1) != 0) {
+        src = *ppcVar2;
+        if (*outFlagsString != '\0') {
+          I_strcat_truncate(outFlagsString,outFlagsSize," ");
         }
-        I_strcat_truncate(param_1,param_2,pcVar1);
+        I_strcat_truncate(outFlagsString,outFlagsSize,src);
       }
-      ppcVar3 = ppcVar3 + 2;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      ppcVar2 = ppcVar2 + 2;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     return true;
   }
   return false;
@@ -4884,29 +4893,29 @@ bool __cdecl R_Cinematic_GetPlaybackFlagsString(char *param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_GetStateString(char *param_1,ulong64 param_2)
+bool __cdecl R_Cinematic_GetStateString(char *outString,ulong64 outSize)
 
 {
   if (((!cinematicGlob.cinematicFinished) ||
       (cinematicGlob.lastFinishedId == cinematicGlob.finishedId)) &&
      (cinematicGlob.status.name[0] != '\0')) {
-    if (param_2 == 0) {
+    if (outSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x12d9,
                          ASSERT_TYPE_ASSERT,"(outSize > 0)","%s");
     }
-    *param_1 = '\0';
+    *outString = '\0';
     if (cinematicGlob.currentMuted != false) {
-      I_strcat_truncate(param_1,param_2,"MUTED");
+      I_strcat_truncate(outString,outSize,"MUTED");
     }
     if (cinematicGlob.currentPaused != CINEMATIC_NOT_PAUSED) {
-      if (*param_1 != '\0') {
-        I_strcat_truncate(param_1,param_2," ");
+      if (*outString != '\0') {
+        I_strcat_truncate(outString,outSize," ");
       }
-      I_strcat_truncate(param_1,param_2,"PAUSED");
+      I_strcat_truncate(outString,outSize,"PAUSED");
     }
-    if (*param_1 == '\0') {
-      I_strcat_truncate(param_1,param_2,"PLAYING");
+    if (*outString == '\0') {
+      I_strcat_truncate(outString,outSize,"PLAYING");
     }
     return true;
   }
@@ -4921,16 +4930,16 @@ bool __cdecl R_Cinematic_GetStateString(char *param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_GetNextFilename(char *param_1,ulong64 param_2)
+bool __cdecl R_Cinematic_GetNextFilename(char *outName,ulong64 outNameSize)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (outName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x12ee,
                        ASSERT_TYPE_ASSERT,"(outName)","%s");
   }
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_TARGET_CHANGE_COMMAND);
-  Core_strcpy(param_1,param_2,cinematicGlob.target[0].name);
+  Core_strcpy(outName,outNameSize,cinematicGlob.target[0].name);
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_TARGET_CHANGE_COMMAND);
   return true;
 }
@@ -5085,7 +5094,7 @@ ulong64 __cdecl R_Cinematic_GetVideoStartTime(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_GetPlaybackStats(CinematicPlaybackStats *param_1)
+void __cdecl R_Cinematic_GetPlaybackStats(CinematicPlaybackStats *stats)
 
 {
   undefined8 uVar1;
@@ -5108,7 +5117,7 @@ void __cdecl R_Cinematic_GetPlaybackStats(CinematicPlaybackStats *param_1)
   lVar10 = 9;
   pCVar8 = &cinematicGlob.playbackStats;
   do {
-    pCVar11 = param_1;
+    pCVar11 = stats;
     pCVar9 = pCVar8;
     fVar2 = pCVar9->frames[0].renderSelfTime;
     uVar3 = pCVar9->frames[0].framesDecoded;
@@ -5168,7 +5177,7 @@ void __cdecl R_Cinematic_GetPlaybackStats(CinematicPlaybackStats *param_1)
     pCVar11->frames[6].renderSelfTime = fVar7;
     lVar10 = lVar10 + -1;
     pCVar8 = (CinematicPlaybackStats *)&pCVar9->frames[6].framesDecoded;
-    param_1 = (CinematicPlaybackStats *)&pCVar11->frames[6].framesDecoded;
+    stats = (CinematicPlaybackStats *)&pCVar11->frames[6].framesDecoded;
   } while (lVar10 != 0);
   uVar3 = pCVar9->frames[6].ioFullPercent;
   uVar1 = *(undefined8 *)&pCVar9->frames[6].ioActive;
@@ -5204,10 +5213,10 @@ void __cdecl R_Cinematic_GetPlaybackStats(CinematicPlaybackStats *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-void __cdecl R_Cinematic_PlayBinkFillerAfterFinish(bool param_1)
+void __cdecl R_Cinematic_PlayBinkFillerAfterFinish(bool playFiller)
 
 {
-  if (param_1) {
+  if (playFiller) {
     cinematicGlob.target[2].playbackFlags = cinematicGlob.target[2].playbackFlags | 0x80;
     return;
   }
@@ -5358,38 +5367,38 @@ bool __cdecl R_Cinematic_IsLoadFiller(void)
   byte bVar2;
   int iVar3;
   uint uVar4;
-  ulong64 uVar5;
-  uint uVar7;
+  ulong64 val;
+  uint uVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  ulong64 uVar6;
+  ulong64 uVar5;
   
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_STATUS);
-  lVar8 = 0;
-  lVar9 = 0x7fffffff;
+  lVar7 = 0;
+  lVar8 = 0x7fffffff;
   do {
-    bVar1 = cinematicGlob.status.name[lVar8];
-    uVar7 = (uint)bVar1;
-    bVar2 = "filler_load"[lVar8];
-    lVar8 = lVar8 + 1;
-    if (lVar9 == 0) break;
+    bVar1 = cinematicGlob.status.name[lVar7];
+    uVar6 = (uint)bVar1;
+    bVar2 = "filler_load"[lVar7];
+    lVar7 = lVar7 + 1;
+    if (lVar8 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar7 = bVar1 + 0x20;
+      uVar6 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar7 = (uint)bVar1;
+        uVar6 = (uint)bVar1;
       }
       uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
         uVar4 = (uint)bVar2;
       }
-      if (uVar7 != uVar4) {
-        uVar6 = 0xffffffffffffffff;
+      if (uVar6 != uVar4) {
+        uVar5 = 0xffffffffffffffff;
         do {
-          uVar5 = uVar6 + 1;
-          lVar8 = uVar6 + 1;
-          uVar6 = uVar5;
-        } while (((CinematicGlobStatus *)(cinematicGlob.target + 3))->name[lVar8] != '\0');
-        iVar3 = truncate_cast<int,unsigned___int64>(uVar5);
+          val = uVar5 + 1;
+          lVar7 = uVar5 + 1;
+          uVar5 = val;
+        } while (((CinematicGlobStatus *)(cinematicGlob.target + 3))->name[lVar7] != '\0');
+        iVar3 = truncate_cast<int,unsigned___int64>(val);
         if (iVar3 + -7 < 1) {
           Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_STATUS);
           return false;
@@ -5399,8 +5408,8 @@ bool __cdecl R_Cinematic_IsLoadFiller(void)
         return iVar3 == 0;
       }
     }
-    lVar9 = lVar9 + -1;
-  } while (uVar7 != 0);
+    lVar8 = lVar8 + -1;
+  } while (uVar6 != 0);
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_STATUS);
   return true;
 }
@@ -5478,26 +5487,26 @@ void __cdecl RB_Cinematic_UpdateSaveData(void)
   int iVar10;
   CinematicGlobSave *pCVar11;
   uint uVar12;
-  ulong64 uVar13;
-  uint uVar15;
-  byte *pbVar16;
+  ulong64 val;
+  uint uVar14;
+  byte *pbVar15;
+  longlong lVar16;
   longlong lVar17;
   longlong lVar18;
-  longlong lVar19;
   undefined1 auStack_148 [32];
   byte local_128 [256];
   uint local_28;
   uint uStack_24;
   CinematicEnum CStack_20;
   ulonglong local_18;
-  ulong64 uVar14;
+  ulong64 uVar13;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_SERVER);
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_PAUSE);
   CStack_20 = cinematicGlob.targetPaused;
   Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_PAUSE);
-  lVar18 = 0x7fffffff;
+  lVar17 = 0x7fffffff;
   if (cinematicGlob.server.name[0] == '\0') {
     Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_SERVER);
     Sys_EnterCriticalSection(CRITSECT_CINEMATIC_TARGET_CHANGE_COMMAND);
@@ -5510,27 +5519,27 @@ void __cdecl RB_Cinematic_UpdateSaveData(void)
       s_cinematicUpdateLockThread = Sys_GetCurrentThreadId();
     }
     s_cinematicUpdateLockCount = s_cinematicUpdateLockCount + 1;
-    lVar17 = 0;
-    lVar19 = 0x7fffffff;
+    lVar16 = 0;
+    lVar18 = 0x7fffffff;
     do {
-      bVar1 = local_128[lVar17];
-      uVar15 = (uint)bVar1;
-      bVar2 = cinematicGlob.status.name[lVar17];
-      lVar17 = lVar17 + 1;
-      if (lVar19 == 0) break;
+      bVar1 = local_128[lVar16];
+      uVar14 = (uint)bVar1;
+      bVar2 = cinematicGlob.status.name[lVar16];
+      lVar16 = lVar16 + 1;
+      if (lVar18 == 0) break;
       if ((uint)bVar1 != (uint)bVar2) {
-        uVar15 = bVar1 + 0x20;
+        uVar14 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar15 = (uint)bVar1;
+          uVar14 = (uint)bVar1;
         }
         uVar12 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
           uVar12 = (uint)bVar2;
         }
-        if (uVar15 != uVar12) goto LAB_1422157da;
+        if (uVar14 != uVar12) goto LAB_1422157da;
       }
-      lVar19 = lVar19 + -1;
-    } while (uVar15 != 0);
+      lVar18 = lVar18 + -1;
+    } while (uVar14 != 0);
     uStack_24 = 0;
     if (cinematicGlob.bink != (BINK *)0x0) {
       uStack_24 = cinematicGlob.status.timeInMsec;
@@ -5544,93 +5553,93 @@ LAB_1422157da:
     uStack_24 = 0;
     Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_SERVER);
   }
-  lVar17 = 0;
+  lVar16 = 0;
   if (CStack_20 == CINEMATIC_NOT_PAUSED) {
     local_28 = local_28 & 0xffffffef;
   }
   Sys_EnterCriticalSection(CRITSECT_CINEMATIC_SAVE);
   if ((local_28 >> 7 & 1) != 0) {
-    uVar15 = local_28 >> 0xb & 1;
+    uVar14 = local_28 >> 0xb & 1;
     goto joined_r0x000142215811;
   }
   do {
-    bVar1 = local_128[lVar17];
-    uVar15 = (uint)bVar1;
-    bVar2 = "filler_load"[lVar17];
-    lVar17 = lVar17 + 1;
-    lVar19 = lVar18 + -1;
-    if (lVar18 == 0) goto LAB_142215898;
-    lVar18 = lVar19;
+    bVar1 = local_128[lVar16];
+    uVar14 = (uint)bVar1;
+    bVar2 = "filler_load"[lVar16];
+    lVar16 = lVar16 + 1;
+    lVar18 = lVar17 + -1;
+    if (lVar17 == 0) goto LAB_142215898;
+    lVar17 = lVar18;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar15 = bVar1 + 0x20;
+      uVar14 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar15 = (uint)bVar1;
+        uVar14 = (uint)bVar1;
       }
       uVar12 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
         uVar12 = (uint)bVar2;
       }
-      if (uVar15 != uVar12) {
-        uVar14 = 0xffffffffffffffff;
+      if (uVar14 != uVar12) {
+        uVar13 = 0xffffffffffffffff;
         do {
-          uVar13 = uVar14 + 1;
-          lVar18 = uVar14 + 1;
-          uVar14 = uVar13;
-        } while (local_128[lVar18] != 0);
-        iVar10 = truncate_cast<int,unsigned___int64>(uVar13);
+          val = uVar13 + 1;
+          lVar17 = uVar13 + 1;
+          uVar13 = val;
+        } while (local_128[lVar17] != 0);
+        iVar10 = truncate_cast<int,unsigned___int64>(val);
         if ((0 < iVar10 + -7) &&
            (iVar10 = I_stricmp((char *)(local_128 + (iVar10 + -7)),"_filler"), iVar10 == 0)) {
 LAB_142215898:
           local_128[0] = 0;
         }
-        lVar18 = 2;
+        lVar17 = 2;
         pCVar8 = &cinematicSaveUpdate;
         pbVar9 = local_128;
         do {
-          pbVar16 = pbVar9;
+          pbVar15 = pbVar9;
           pCVar11 = pCVar8;
-          uVar5 = *(undefined8 *)(pbVar16 + 8);
-          uVar6 = *(undefined8 *)(pbVar16 + 0x10);
-          uVar7 = *(undefined8 *)(pbVar16 + 0x18);
-          uVar3 = *(undefined8 *)(pbVar16 + 0x70);
-          uVar4 = *(undefined8 *)(pbVar16 + 0x78);
-          *(undefined8 *)pCVar11->name = *(undefined8 *)pbVar16;
+          uVar5 = *(undefined8 *)(pbVar15 + 8);
+          uVar6 = *(undefined8 *)(pbVar15 + 0x10);
+          uVar7 = *(undefined8 *)(pbVar15 + 0x18);
+          uVar3 = *(undefined8 *)(pbVar15 + 0x70);
+          uVar4 = *(undefined8 *)(pbVar15 + 0x78);
+          *(undefined8 *)pCVar11->name = *(undefined8 *)pbVar15;
           *(undefined8 *)(pCVar11->name + 8) = uVar5;
           *(undefined8 *)(pCVar11->name + 0x10) = uVar6;
           *(undefined8 *)(pCVar11->name + 0x18) = uVar7;
-          uVar5 = *(undefined8 *)(pbVar16 + 0x28);
-          uVar6 = *(undefined8 *)(pbVar16 + 0x30);
-          uVar7 = *(undefined8 *)(pbVar16 + 0x38);
-          *(undefined8 *)(pCVar11->name + 0x20) = *(undefined8 *)(pbVar16 + 0x20);
+          uVar5 = *(undefined8 *)(pbVar15 + 0x28);
+          uVar6 = *(undefined8 *)(pbVar15 + 0x30);
+          uVar7 = *(undefined8 *)(pbVar15 + 0x38);
+          *(undefined8 *)(pCVar11->name + 0x20) = *(undefined8 *)(pbVar15 + 0x20);
           *(undefined8 *)(pCVar11->name + 0x28) = uVar5;
           *(undefined8 *)(pCVar11->name + 0x30) = uVar6;
           *(undefined8 *)(pCVar11->name + 0x38) = uVar7;
-          uVar5 = *(undefined8 *)(pbVar16 + 0x48);
-          uVar6 = *(undefined8 *)(pbVar16 + 0x50);
-          uVar7 = *(undefined8 *)(pbVar16 + 0x58);
-          *(undefined8 *)(pCVar11->name + 0x40) = *(undefined8 *)(pbVar16 + 0x40);
+          uVar5 = *(undefined8 *)(pbVar15 + 0x48);
+          uVar6 = *(undefined8 *)(pbVar15 + 0x50);
+          uVar7 = *(undefined8 *)(pbVar15 + 0x58);
+          *(undefined8 *)(pCVar11->name + 0x40) = *(undefined8 *)(pbVar15 + 0x40);
           *(undefined8 *)(pCVar11->name + 0x48) = uVar5;
           *(undefined8 *)(pCVar11->name + 0x50) = uVar6;
           *(undefined8 *)(pCVar11->name + 0x58) = uVar7;
-          uVar5 = *(undefined8 *)(pbVar16 + 0x68);
-          *(undefined8 *)(pCVar11->name + 0x60) = *(undefined8 *)(pbVar16 + 0x60);
+          uVar5 = *(undefined8 *)(pbVar15 + 0x68);
+          *(undefined8 *)(pCVar11->name + 0x60) = *(undefined8 *)(pbVar15 + 0x60);
           *(undefined8 *)(pCVar11->name + 0x68) = uVar5;
           *(undefined8 *)(pCVar11->name + 0x70) = uVar3;
           *(undefined8 *)(pCVar11->name + 0x78) = uVar4;
-          lVar18 = lVar18 + -1;
+          lVar17 = lVar17 + -1;
           pCVar8 = (CinematicGlobSave *)(pCVar11->name + 0x80);
-          pbVar9 = pbVar16 + 0x80;
-        } while (lVar18 != 0);
-        uVar3 = *(undefined8 *)(pbVar16 + 0x88);
+          pbVar9 = pbVar15 + 0x80;
+        } while (lVar17 != 0);
+        uVar3 = *(undefined8 *)(pbVar15 + 0x88);
         *(undefined8 *)((CinematicGlobSave *)(pCVar11->name + 0x80))->name =
-             *(undefined8 *)(pbVar16 + 0x80);
+             *(undefined8 *)(pbVar15 + 0x80);
         *(undefined8 *)(pCVar11->name + 0x88) = uVar3;
         Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_SAVE);
         return;
       }
     }
 joined_r0x000142215811:
-    if (uVar15 == 0) goto LAB_142215898;
+    if (uVar14 == 0) goto LAB_142215898;
   } while( true );
 }
 
@@ -5643,37 +5652,37 @@ joined_r0x000142215811:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_Cinematic_Save(MemoryFile *param_1,int param_2)
+void __cdecl R_Cinematic_Save(MemoryFile *memFile,int serverTime)
 
 {
-  CinematicGlobSave *pCVar1;
+  CinematicGlobSave *p;
   undefined1 auStackY_158 [32];
   CinematicGlobSave local_128;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x13ee,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
   if ((cinematicSaveUpdate.playbackFlags & 0x2000) == 0) {
-    if (cinematicSaveFromLoad.serverTimeAtLoad != param_2) {
+    if (cinematicSaveFromLoad.serverTimeAtLoad != serverTime) {
       Sys_EnterCriticalSection(CRITSECT_CINEMATIC_SAVE);
-      MemFile_WriteData(param_1,0x110,&cinematicSaveUpdate);
+      MemFile_WriteData(memFile,0x110,&cinematicSaveUpdate);
       Sys_LeaveCriticalSection(CRITSECT_CINEMATIC_SAVE);
       return;
     }
-    pCVar1 = &cinematicSaveFromLoad;
+    p = &cinematicSaveFromLoad;
   }
   else {
     local_128.name[0] = '\0';
     local_128.playbackFlags = 0;
     local_128.timeInMsec = 0;
-    pCVar1 = &local_128;
+    p = &local_128;
     local_128.serverTimeAtLoad = -1;
   }
-  MemFile_WriteData(param_1,0x110,pCVar1);
+  MemFile_WriteData(memFile,0x110,p);
   return;
 }
 
@@ -5682,21 +5691,21 @@ void __cdecl R_Cinematic_Save(MemoryFile *param_1,int param_2)
 // global cinematicSaveFromLoad 152502220 HighGlobal uint (4)
 // global cinematicSaveFromLoad 15250222c HighGlobal int (4)
 
-void __cdecl R_Cinematic_Load(SaveGame *param_1,int param_2)
+void __cdecl R_Cinematic_Load(SaveGame *save,int serverTime)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_cinematic.cpp",0x1410,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  SaveMemory_LoadRead(&cinematicSaveFromLoad,0x110,param_1);
+  SaveMemory_LoadRead(&cinematicSaveFromLoad,0x110,save);
   Com_Printf(8,"R_Cinematic_Load: Loading saved cinematic %s a %d server time\n");
   if ((cinematicSaveFromLoad.playbackFlags & 0x80) != 0) {
     Com_Printf(8,"R_Cinematic_Load: Disabling filler and enabling fast seek\n");
     cinematicSaveFromLoad.playbackFlags = cinematicSaveFromLoad.playbackFlags & 0xfffff77f | 0x100;
   }
-  cinematicSaveFromLoad.serverTimeAtLoad = param_2;
+  cinematicSaveFromLoad.serverTimeAtLoad = serverTime;
   return;
 }
 
@@ -5744,7 +5753,7 @@ bool __cdecl R_Cinematic_PlayFromSave(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XG_TILE_MODE": Some values do not have unique names */
 
-bool __cdecl R_Cinematic_IsCinematicResource(void *param_1)
+bool __cdecl R_Cinematic_IsCinematicResource(void *resourceAddress)
 
 {
   GfxImage **ppGVar1;
@@ -5755,13 +5764,15 @@ bool __cdecl R_Cinematic_IsCinematicResource(void *param_1)
     ppGVar1 = &cinematicGlob.images[0].imageCb;
     do {
       if ((((((CinematicImage *)(ppGVar1 + -2))->imageY != (GfxImage *)0x0) &&
-           ((((CinematicImage *)(ppGVar1 + -2))->imageY->pixels).residentData == param_1)) ||
-          ((ppGVar1[-1] != (GfxImage *)0x0 && ((ppGVar1[-1]->pixels).residentData == param_1)))) ||
-         ((((*ppGVar1 != (GfxImage *)0x0 && (((*ppGVar1)->pixels).residentData == param_1)) ||
-           ((ppGVar1[1] != (GfxImage *)0x0 && ((ppGVar1[1]->pixels).residentData == param_1)))) ||
-          (((ppGVar1[2] != (GfxImage *)0x0 && ((ppGVar1[2]->pixels).residentData == param_1)) ||
-           ((ppGVar1[3] != (GfxImage *)0x0 && ((ppGVar1[3]->pixels).residentData == param_1))))))))
-      {
+           ((((CinematicImage *)(ppGVar1 + -2))->imageY->pixels).residentData == resourceAddress))
+          || ((ppGVar1[-1] != (GfxImage *)0x0 &&
+              ((ppGVar1[-1]->pixels).residentData == resourceAddress)))) ||
+         ((((*ppGVar1 != (GfxImage *)0x0 && (((*ppGVar1)->pixels).residentData == resourceAddress))
+           || ((ppGVar1[1] != (GfxImage *)0x0 &&
+               ((ppGVar1[1]->pixels).residentData == resourceAddress)))) ||
+          (((ppGVar1[2] != (GfxImage *)0x0 && ((ppGVar1[2]->pixels).residentData == resourceAddress)
+            ) || ((ppGVar1[3] != (GfxImage *)0x0 &&
+                  ((ppGVar1[3]->pixels).residentData == resourceAddress)))))))) {
         return true;
       }
       iVar2 = iVar2 + 1;
@@ -5775,7 +5786,7 @@ bool __cdecl R_Cinematic_IsCinematicResource(void *param_1)
 // 1422118C0  operator=  (line unknown)
 
 CinematicGlobTarget * __thiscall
-CinematicGlobTarget::operator=(CinematicGlobTarget *this,CinematicGlobTarget *param_1)
+CinematicGlobTarget::operator=(CinematicGlobTarget *this,CinematicGlobTarget *__that)
 
 {
   CinematicGlobTarget *pCVar1;
@@ -5784,15 +5795,15 @@ CinematicGlobTarget::operator=(CinematicGlobTarget *this,CinematicGlobTarget *pa
   lVar2 = 0x80;
   pCVar1 = this;
   do {
-    pCVar1->name[0] = *(char *)(((longlong)param_1 - (longlong)this) + (longlong)pCVar1);
-    pCVar1->name[1] = *(char *)(((longlong)param_1 - (longlong)this) + 1 + (longlong)pCVar1);
+    pCVar1->name[0] = *(char *)(((longlong)__that - (longlong)this) + (longlong)pCVar1);
+    pCVar1->name[1] = *(char *)(((longlong)__that - (longlong)this) + 1 + (longlong)pCVar1);
     pCVar1 = (CinematicGlobTarget *)(pCVar1->name + 2);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  this->playbackFlags = param_1->playbackFlags;
-  this->startOffsetMsec = param_1->startOffsetMsec;
-  this->fillerBink = param_1->fillerBink;
-  this->changed = param_1->changed;
+  this->playbackFlags = __that->playbackFlags;
+  this->startOffsetMsec = __that->startOffsetMsec;
+  this->fillerBink = __that->fillerBink;
+  this->changed = __that->changed;
   return this;
 }
 

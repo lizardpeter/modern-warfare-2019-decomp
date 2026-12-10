@@ -6,8 +6,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,short *param_3,
-               uchar **param_4,uint param_5)
+jpeg_idct_float(jpeg_decompress_struct *cinfo,jpeg_component_info *compptr,short *coef_block,
+               uchar **output_buf,uint output_col)
 
 {
   uchar *puVar1;
@@ -41,15 +41,15 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
   
   pfVar12 = local_1b8;
   local_b8 = __security_cookie ^ (ulonglong)local_1b8;
-  pfVar15 = param_2->dct_table;
-  uVar13 = (ulonglong)param_5;
-  puVar1 = param_1->sample_range_limit;
+  pfVar15 = compptr->dct_table;
+  uVar13 = (ulonglong)output_col;
+  puVar1 = cinfo->sample_range_limit;
   lVar14 = 4;
   do {
-    if ((((param_3[8] == 0) && (param_3[0x10] == 0)) && (param_3[0x18] == 0)) &&
-       (((param_3[0x20] == 0 && (param_3[0x28] == 0)) &&
-        ((param_3[0x30] == 0 && (param_3[0x38] == 0)))))) {
-      fVar6 = (float)(int)*param_3 * *pfVar15;
+    if ((((coef_block[8] == 0) && (coef_block[0x10] == 0)) && (coef_block[0x18] == 0)) &&
+       (((coef_block[0x20] == 0 && (coef_block[0x28] == 0)) &&
+        ((coef_block[0x30] == 0 && (coef_block[0x38] == 0)))))) {
+      fVar6 = (float)(int)*coef_block * *pfVar15;
       pfVar12[0x30] = fVar6;
       pfVar12[0x38] = fVar6;
       fVar8 = fVar6;
@@ -59,15 +59,15 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       fVar16 = fVar6;
     }
     else {
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)*param_3));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)*coef_block));
       fVar9 = auVar5._0_4_ * *pfVar15;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x10]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x10]));
       fVar3 = auVar5._0_4_ * pfVar15[0x10];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x20]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x20]));
       fVar16 = auVar5._0_4_ * pfVar15[0x20];
       fVar7 = fVar16 + fVar9;
       fVar9 = fVar9 - fVar16;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x30]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x30]));
       fVar4 = auVar5._0_4_ * pfVar15[0x30];
       fVar16 = fVar4 + fVar3;
       fVar8 = (fVar3 - fVar4) * 1.4142135 - fVar16;
@@ -75,15 +75,15 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       fVar4 = fVar16 + fVar7;
       fVar7 = fVar7 - fVar16;
       fVar9 = fVar9 - fVar8;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[8]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[8]));
       fVar6 = auVar5._0_4_ * pfVar15[8];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x18]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x18]));
       fVar8 = auVar5._0_4_ * pfVar15[0x18];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x28]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x28]));
       fVar17 = auVar5._0_4_ * pfVar15[0x28];
       fVar16 = fVar17 + fVar8;
       fVar17 = fVar17 - fVar8;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x38]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x38]));
       fVar18 = auVar5._0_4_ * pfVar15[0x38];
       fVar8 = fVar18 + fVar6;
       fVar6 = fVar6 - fVar18;
@@ -107,11 +107,11 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
     pfVar12[0x10] = fVar16;
     pfVar12[0x28] = fVar10;
     pfVar12[0x18] = fVar6;
-    if ((((param_3[9] == 0) && (param_3[0x11] == 0)) &&
-        ((param_3[0x19] == 0 &&
-         (((param_3[0x21] == 0 && (param_3[0x29] == 0)) && (param_3[0x31] == 0)))))) &&
-       (param_3[0x39] == 0)) {
-      fVar7 = (float)(int)param_3[1] * pfVar15[1];
+    if ((((coef_block[9] == 0) && (coef_block[0x11] == 0)) &&
+        ((coef_block[0x19] == 0 &&
+         (((coef_block[0x21] == 0 && (coef_block[0x29] == 0)) && (coef_block[0x31] == 0)))))) &&
+       (coef_block[0x39] == 0)) {
+      fVar7 = (float)(int)coef_block[1] * pfVar15[1];
       pfVar12[1] = fVar7;
       pfVar12[9] = fVar7;
       pfVar12[0x11] = fVar7;
@@ -122,15 +122,15 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       pfVar12[0x39] = fVar7;
     }
     else {
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[1]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[1]));
       fVar18 = auVar5._0_4_ * pfVar15[1];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x11]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x11]));
       fVar3 = auVar5._0_4_ * pfVar15[0x11];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x21]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x21]));
       fVar16 = auVar5._0_4_ * pfVar15[0x21];
       fVar7 = fVar16 + fVar18;
       fVar18 = fVar18 - fVar16;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x31]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x31]));
       fVar4 = auVar5._0_4_ * pfVar15[0x31];
       fVar16 = fVar4 + fVar3;
       fVar4 = (fVar3 - fVar4) * 1.4142135 - fVar16;
@@ -138,15 +138,15 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       fVar18 = fVar18 - fVar4;
       fVar4 = fVar16 + fVar7;
       fVar7 = fVar7 - fVar16;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[9]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[9]));
       fVar6 = auVar5._0_4_ * pfVar15[9];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x19]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x19]));
       fVar8 = auVar5._0_4_ * pfVar15[0x19];
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x29]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x29]));
       fVar9 = auVar5._0_4_ * pfVar15[0x29];
       fVar16 = fVar9 + fVar8;
       fVar9 = fVar9 - fVar8;
-      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)param_3[0x39]));
+      auVar5 = vcvtdq2ps_avx(ZEXT416((uint)(int)coef_block[0x39]));
       fVar17 = auVar5._0_4_ * pfVar15[0x39];
       fVar8 = fVar17 + fVar6;
       fVar6 = fVar6 - fVar17;
@@ -164,7 +164,7 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
       pfVar12[0x21] = fVar16 + fVar7;
       pfVar12[0x19] = fVar7 - fVar16;
     }
-    param_3 = param_3 + 2;
+    coef_block = coef_block + 2;
     pfVar12 = pfVar12 + 2;
     pfVar15 = pfVar15 + 2;
     lVar14 = lVar14 + -1;
@@ -172,7 +172,7 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
   pfVar12 = local_1a0;
   lVar14 = 0;
   do {
-    puVar2 = param_4[lVar14];
+    puVar2 = output_buf[lVar14];
     fVar16 = pfVar12[-6] + pfVar12[-2];
     fVar6 = pfVar12[-6] - pfVar12[-2];
     fVar7 = pfVar12[-4] + *pfVar12;
@@ -228,7 +228,7 @@ jpeg_idct_float(jpeg_decompress_struct *param_1,jpeg_component_info *param_2,sho
          puVar1[(ulonglong)
                 ((uint)((longlong)((ulonglong)(uint)(int)(fVar16 - fVar3) + 4) >> 3) & 0x3ff) + 0x80
                ];
-    puVar2 = param_4[lVar14 + 1];
+    puVar2 = output_buf[lVar14 + 1];
     fVar16 = fVar18 + fVar9;
     fVar9 = fVar9 - fVar18;
     fVar7 = fVar7 - pfVar12[5];

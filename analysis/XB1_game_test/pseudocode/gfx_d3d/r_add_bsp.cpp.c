@@ -34,7 +34,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 bool __cdecl
-R_BeginBspSurfList(GfxBspSurfListBuild *param_1,GfxBspSurfListOut *param_2,uint *param_3)
+R_BeginBspSurfList(GfxBspSurfListBuild *bspSurfList,GfxBspSurfListOut *outSurfList,uint *startIndex)
 
 {
   ulong64 *puVar1;
@@ -51,27 +51,27 @@ R_BeginBspSurfList(GfxBspSurfListBuild *param_1,GfxBspSurfListOut *param_2,uint 
   }
   LOCK();
   uVar2 = *plVar4;
-  *plVar4 = *plVar4 + param_2->dataLimit;
+  *plVar4 = *plVar4 + outSurfList->dataLimit;
   UNLOCK();
-  *param_3 = uVar2;
-  if (0x10000 < uVar2 + param_2->dataLimit) {
+  *startIndex = uVar2;
+  if (0x10000 < uVar2 + outSurfList->dataLimit) {
     Com_Printf(8,
                "ERROR: R_AddBspSurfaces: range %d-%d exceeds R_BSPSURF_DATA_LIMIT_TOTAL = %d. Not all BSP surfaces will be rendered.\n"
               );
-    uVar2 = *param_3;
+    uVar2 = *startIndex;
     if (0xffff < uVar2) {
       return false;
     }
   }
   uVar3 = 0x10000 - uVar2;
-  if (param_2->dataLimit < 0x10000 - uVar2) {
-    uVar3 = param_2->dataLimit;
+  if (outSurfList->dataLimit < 0x10000 - uVar2) {
+    uVar3 = outSurfList->dataLimit;
   }
-  param_2->dataLimit = uVar3 - 1;
-  puVar1 = frontEndDataOut->bspSurfData + *param_3;
-  param_1->start = puVar1;
-  param_1->pos = puVar1;
-  param_1->end = puVar1 + (int)(uVar3 - 1);
+  outSurfList->dataLimit = uVar3 - 1;
+  puVar1 = frontEndDataOut->bspSurfData + *startIndex;
+  bspSurfList->start = puVar1;
+  bspSurfList->pos = puVar1;
+  bspSurfList->end = puVar1 + (int)(uVar3 - 1);
   return true;
 }
 
@@ -108,7 +108,7 @@ R_BeginBspSurfList(GfxBspSurfListBuild *param_1,GfxBspSurfListOut *param_2,uint 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_ShouldDrawTransientZoneSurface(uint param_1,uint *param_2)
+bool __cdecl R_ShouldDrawTransientZoneSurface(uint surfIndex,uint *missingTransient)
 
 {
   ushort uVar1;
@@ -117,7 +117,7 @@ bool __cdecl R_ShouldDrawTransientZoneSurface(uint param_1,uint *param_2)
   bool bVar4;
   
   pGVar3 = ((rgp.world)->surfaces).surfaces;
-  uVar1 = pGVar3[param_1].transientZone;
+  uVar1 = pGVar3[surfIndex].transientZone;
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.h",0x1bf,
@@ -129,7 +129,7 @@ bool __cdecl R_ShouldDrawTransientZoneSurface(uint param_1,uint *param_2)
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  uVar2 = pGVar3[param_1].transientZone;
+  uVar2 = pGVar3[surfIndex].transientZone;
   if ((frontEndDataOut->transientDrawContext).zoneCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x2a,
@@ -142,8 +142,8 @@ bool __cdecl R_ShouldDrawTransientZoneSurface(uint param_1,uint *param_2)
   if (((0x80000000U >> ((byte)uVar1 & 0x1f) &
        (frontEndDataOut->transientVisibility).array[uVar1 >> 5]) == 0) ||
      ((frontEndDataOut->transientDrawContext).drawVertsPtr[uVar2] == (GfxWorldDrawVerts *)0x0)) {
-    if (param_2 != (uint *)0x0) {
-      *param_2 = *param_2 + 1;
+    if (missingTransient != (uint *)0x0) {
+      *missingTransient = *missingTransient + 1;
     }
     bVar4 = false;
   }
@@ -158,7 +158,8 @@ bool __cdecl R_ShouldDrawTransientZoneSurface(uint param_1,uint *param_2)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_CopyNoTessBspSurfs(ulong64 *param_1,GfxBspSurfListBuild *param_2)
+void __cdecl
+R_CopyNoTessBspSurfs(ulong64 *noTessSurfListStart,GfxBspSurfListBuild *bspSurfListBuild)
 
 {
   ulonglong *puVar1;
@@ -167,14 +168,14 @@ void __cdecl R_CopyNoTessBspSurfs(ulong64 *param_1,GfxBspSurfListBuild *param_2)
   ulonglong *puVar4;
   ulonglong *puVar5;
   
-  puVar1 = param_2->pos;
+  puVar1 = bspSurfListBuild->pos;
   puVar4 = puVar1;
-  puVar5 = param_1;
+  puVar5 = noTessSurfListStart;
   while( true ) {
     if (puVar5 == puVar1) {
       return;
     }
-    if (param_2->end <= puVar4) break;
+    if (bspSurfListBuild->end <= puVar4) break;
     uVar2 = *puVar5;
     if (((byte)(uVar2 >> 0x36) & 0xf) != 3) {
                     /* WARNING: Subroutine does not return */
@@ -182,15 +183,15 @@ void __cdecl R_CopyNoTessBspSurfs(ulong64 *param_1,GfxBspSurfListBuild *param_2)
                          ASSERT_TYPE_ASSERT,
                          "(noTessHeader.fields.tessellation == TESSELLATION_TESS_BUCKET)","%s");
     }
-    puVar4 = param_2->pos;
+    puVar4 = bspSurfListBuild->pos;
     uVar3 = 0xd00000000000000;
-    if (puVar5 != param_1) {
+    if (puVar5 != noTessSurfListStart) {
       uVar3 = 0x100000000000000;
     }
     puVar5 = puVar5 + 1;
     *puVar4 = uVar3 | uVar2 & 0xfd3fffffffffffff;
     puVar4 = puVar4 + 1;
-    param_2->pos = puVar4;
+    bspSurfListBuild->pos = puVar4;
   }
   R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
   return;
@@ -216,8 +217,9 @@ void __cdecl R_CopyNoTessBspSurfs(ulong64 *param_1,GfxBspSurfListBuild *param_2)
 
 void __cdecl
 R_EmitBspSurf<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonlitData>
-          (GfxGetBspSurfListCameraNonlitData *param_1,GfxBspSurfListBuild *param_2,
-          GfxDrawSurf *param_3,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetBspSurfListCameraNonlitData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -227,47 +229,47 @@ R_EmitBspSurf<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonl
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,SCENE_VIEW_CAMERA,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,SCENE_VIEW_CAMERA,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -300,8 +302,9 @@ R_EmitBspSurf<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonl
 
 void __cdecl
 R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData>
-          (GfxGetBspSurfListCameraLitData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetBspSurfListCameraLitData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -311,47 +314,47 @@ R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,SCENE_VIEW_CAMERA,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,SCENE_VIEW_CAMERA,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -384,8 +387,9 @@ R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData
 
 void __cdecl
 R_EmitBspSurf<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData>
-          (GfxGetSortedBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3,
-          uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSortedBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -395,47 +399,47 @@ R_EmitBspSurf<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData>
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,SCENE_VIEW_CAMERA,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,SCENE_VIEW_CAMERA,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -468,8 +472,9 @@ R_EmitBspSurf<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData>
 
 void __cdecl
 R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShadowBspSurfListData>
-          (GfxGetSpotShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,
-          GfxDrawSurf *param_3,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSpotShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -479,47 +484,47 @@ R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShado
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -552,8 +557,9 @@ R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShado
 
 void __cdecl
 R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotShadowBspSurfListData>
-          (GfxGetSpotShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,
-          GfxDrawSurf *param_3,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSpotShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -563,47 +569,47 @@ R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotSh
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -636,8 +642,9 @@ R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotSh
 
 void __cdecl
 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowBspSurfListData>
-          (GfxGetSunShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSunShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -647,47 +654,47 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowBspS
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -720,8 +727,9 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowBspS
 
 void __cdecl
 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData>
-          (GfxGetSunShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSunShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -731,47 +739,47 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,GfxGe
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -804,8 +812,9 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,GfxGe
 
 void __cdecl
 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData>
-          (GfxGetSunShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSunShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -815,47 +824,47 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts,Gf
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -888,8 +897,9 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts,Gf
 
 void __cdecl
 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowBspSurfListData>
-          (GfxGetSunShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSunShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -899,47 +909,47 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowBspS
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -972,8 +982,9 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowBspS
 
 void __cdecl
 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData>
-          (GfxGetSunShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSunShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -983,47 +994,47 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,GfxGe
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1056,8 +1067,9 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,GfxGe
 
 void __cdecl
 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData>
-          (GfxGetSunShadowBspSurfListData *param_1,GfxBspSurfListBuild *param_2,GfxDrawSurf *param_3
-          ,uint param_4,uint param_5,uint param_6,uint param_7,int param_8)
+          (GfxGetSunShadowBspSurfListData *userData,GfxBspSurfListBuild *bspSurfListBuild,
+          GfxDrawSurf *drawSurf,uint restartForward,uint restartPrepass,uint firstSurfIndex,
+          uint count,int indirectArgsOffset)
 
 {
   ulong64 *puVar1;
@@ -1067,47 +1079,47 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts,Gf
   ulonglong local_res18;
   GfxDrawSurf local_38;
   
-  uVar3 = (ulonglong)((uint)(param_3->packed).p1 & 0x70000);
+  uVar3 = (ulonglong)((uint)(drawSurf->packed).p1 & 0x70000);
   if ((uVar3 - 0x10000 & 0xfffffffffffdffff) == 0) {
-    bVar2 = R_AllocBspSurfIndirectArgs(&param_8);
+    bVar2 = R_AllocBspSurfIndirectArgs(&indirectArgsOffset);
     if (!bVar2) {
       return;
     }
-    local_38.packed.p0 = (param_3->packed).p0;
-    local_38.packed.p1 = (param_3->packed).p1;
+    local_38.packed.p0 = (drawSurf->packed).p0;
+    local_38.packed.p1 = (drawSurf->packed).p1;
     bVar2 = R_AddBspSurfTessFactorsComputeCmd
-                      (frontEndDataOut,param_1->sceneViewType,(GfxPlacement *)0x0,&local_38,param_6,
-                       param_7,param_8,(uint)(uVar3 == 0x30000));
+                      (frontEndDataOut,userData->sceneViewType,(GfxPlacement *)0x0,&local_38,
+                       firstSurfIndex,count,indirectArgsOffset,(uint)(uVar3 == 0x30000));
     if (!bVar2) {
       return;
     }
   }
-  uVar3 = (((((ulonglong)(param_4 & 1) * 2 | (ulonglong)(param_5 & 1)) << 0x14 | uVar3) << 2 |
-           (ulonglong)(param_7 - 1 & 0x3ffff)) << 0x12 | (ulonglong)(param_6 & 0x3ffff)) << 0x12 |
-          local_res18 & 0xf000000000000000;
-  uVar4 = uVar3 | param_8 & 0x3ffff;
-  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)param_8) {
+  uVar3 = (((((ulonglong)(restartForward & 1) * 2 | (ulonglong)(restartPrepass & 1)) << 0x14 | uVar3
+            ) << 2 | (ulonglong)(count - 1 & 0x3ffff)) << 0x12 |
+          (ulonglong)(firstSurfIndex & 0x3ffff)) << 0x12 | local_res18 & 0xf000000000000000;
+  uVar4 = uVar3 | indirectArgsOffset & 0x3ffff;
+  if ((ulonglong)((uint)uVar4 & 0x3ffff) != (longlong)indirectArgsOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(header.fields.indirectArgsOffset == indirectArgsOffset)"
                        ,"%s");
   }
-  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == param_6) {
-    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != param_7 - 1) {
+  if (((uint)(uVar3 >> 0x12) & 0x3ffff) == firstSurfIndex) {
+    if (((uint)(uVar3 >> 0x24) & 0x3ffff) != count - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xf9,
                          ASSERT_TYPE_ASSERT,"(header.fields.countLessOne == count - 1)","%s");
     }
-    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(param_3->fields).materialSortedIndex & 0x70000)) &
+    if (((uVar3 >> 0x26 ^ (ulonglong)(*(uint *)&(drawSurf->fields).materialSortedIndex & 0x70000)) &
         0xf0000) == 0) {
-      if ((param_5 != 0) && (param_4 == 0)) {
+      if ((restartPrepass != 0) && (restartForward == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0xfb,
                            ASSERT_TYPE_ASSERT,"(!restartPrepass || restartForward)","%s");
       }
-      puVar1 = param_2->pos;
+      puVar1 = bspSurfListBuild->pos;
       *puVar1 = uVar4;
-      param_2->pos = puVar1 + 1;
+      bspSurfListBuild->pos = puVar1 + 1;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1147,7 +1159,7 @@ R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts,Gf
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_SurfaceHasTessellationCutoff(GfxSceneViewType param_1,uint param_2)
+int __cdecl R_SurfaceHasTessellationCutoff(GfxSceneViewType sceneViewType,uint surfIndex)
 
 {
   GfxSurfaceBounds *pGVar1;
@@ -1164,7 +1176,7 @@ int __cdecl R_SurfaceHasTessellationCutoff(GfxSceneViewType param_1,uint param_2
                        ASSERT_TYPE_ASSERT,"(rg.tessellation != R_TESSELLATION_OFF)","%s");
   }
   if (!rg.enableNoTessBuckets) {
-    if ((param_1 == SCENE_VIEW_CAMERA) && (rg.tessellation == 1)) {
+    if ((sceneViewType == SCENE_VIEW_CAMERA) && (rg.tessellation == 1)) {
       pGVar1 = ((rgp.world)->surfaces).surfaceBounds;
       auVar6._4_8_ = local_28._4_8_;
       auVar6._0_4_ = rg.viewOrg.v[0];
@@ -1172,16 +1184,16 @@ int __cdecl R_SurfaceHasTessellationCutoff(GfxSceneViewType param_1,uint param_2
       auVar4 = vinsertps_avx(auVar6,ZEXT416((uint)rg.viewOrg.v[1]),0x10);
       auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)rg.viewOrg.v[2]),0x20);
       auVar5._4_8_ = auVar4._4_8_;
-      auVar5._0_4_ = pGVar1[param_2].bounds.midPoint.v[0];
+      auVar5._0_4_ = pGVar1[surfIndex].bounds.midPoint.v[0];
       auVar5._12_4_ = 0;
-      auVar2 = vinsertps_avx(auVar5,ZEXT416((uint)pGVar1[param_2].bounds.midPoint.v[1]),0x10);
-      auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)pGVar1[param_2].bounds.midPoint.v[2]),0x20);
+      auVar2 = vinsertps_avx(auVar5,ZEXT416((uint)pGVar1[surfIndex].bounds.midPoint.v[1]),0x10);
+      auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)pGVar1[surfIndex].bounds.midPoint.v[2]),0x20);
       auVar3 = vsubps_avx(auVar4,auVar2);
       auVar4._4_8_ = auVar2._4_8_;
-      auVar4._0_4_ = pGVar1[param_2].bounds.halfSize.v[0];
+      auVar4._0_4_ = pGVar1[surfIndex].bounds.halfSize.v[0];
       auVar4._12_4_ = 0;
-      auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)pGVar1[param_2].bounds.halfSize.v[1]),0x10);
-      auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)pGVar1[param_2].bounds.halfSize.v[2]),0x20);
+      auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)pGVar1[surfIndex].bounds.halfSize.v[1]),0x10);
+      auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)pGVar1[surfIndex].bounds.halfSize.v[2]),0x20);
       auVar2._0_4_ = ~g_negativeZero.v._0_4_ & auVar3._0_4_;
       auVar2._4_4_ = ~g_negativeZero.v._4_4_ & auVar3._4_4_;
       auVar2._8_4_ = ~g_negativeZero.v._8_4_ & auVar3._8_4_;
@@ -1210,36 +1222,36 @@ int __cdecl R_SurfaceHasTessellationCutoff(GfxSceneViewType param_1,uint param_2
 
 void __cdecl
 GfxGetBspSurfListBitIteratorInterface<GfxGetBspSurfListCameraLitData>::InitIterator
-          (GfxGetBspSurfListCameraLitData *param_1,uint param_2,uint param_3)
+          (GfxGetBspSurfListCameraLitData *userData,uint iterBegin,uint iterEnd)
 
 {
   undefined4 *puVar1;
   int iVar2;
   uint uVar3;
   
-  uVar3 = param_2 >> 5;
-  iVar2 = ((param_3 >> 5) - uVar3) + 1;
-  puVar1 = (undefined4 *)(param_1->_padding_ + (ulonglong)uVar3 * 4);
-  if (param_3 >> 5 < uVar3) {
+  uVar3 = iterBegin >> 5;
+  iVar2 = ((iterEnd >> 5) - uVar3) + 1;
+  puVar1 = (undefined4 *)(userData->_padding_ + (ulonglong)uVar3 * 4);
+  if (iterEnd >> 5 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(surfEndDWord >= surfBeginDWord)","%s");
   }
-  if (param_2 < uVar3 << 5) {
+  if (iterBegin < uVar3 << 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(iterBegin >= surfVisDataBeginIndex)","%s");
   }
-  *(int *)((longlong)&param_1->_padding_ + 4) = iVar2;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  param_1->_padding_ = (longlong)puVar1;
-  *(undefined4 *)&param_1->_padding_ = 0;
+  *(int *)((longlong)&userData->_padding_ + 4) = iVar2;
+  *(undefined4 *)&userData->_padding_ = 0;
+  userData->_padding_ = (longlong)puVar1;
+  *(undefined4 *)&userData->_padding_ = 0;
   if (iVar2 != 0) {
-    *(undefined4 *)&param_1->_padding_ = *puVar1;
+    *(undefined4 *)&userData->_padding_ = *puVar1;
   }
-  *(uint *)&param_1->_padding_ = uVar3 << 5;
-  *(uint *)((longlong)&param_1->_padding_ + 4) = param_2;
-  *(uint *)&param_1->_padding_ = param_3;
+  *(uint *)&userData->_padding_ = uVar3 << 5;
+  *(uint *)((longlong)&userData->_padding_ + 4) = iterBegin;
+  *(uint *)&userData->_padding_ = iterEnd;
   return;
 }
 
@@ -1250,36 +1262,36 @@ GfxGetBspSurfListBitIteratorInterface<GfxGetBspSurfListCameraLitData>::InitItera
 
 void __cdecl
 GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd)
 
 {
   undefined4 *puVar1;
   int iVar2;
   uint uVar3;
   
-  uVar3 = param_2 >> 5;
-  iVar2 = ((param_3 >> 5) - uVar3) + 1;
-  puVar1 = (undefined4 *)(param_1->_padding_ + (ulonglong)uVar3 * 4);
-  if (param_3 >> 5 < uVar3) {
+  uVar3 = iterBegin >> 5;
+  iVar2 = ((iterEnd >> 5) - uVar3) + 1;
+  puVar1 = (undefined4 *)(userData->_padding_ + (ulonglong)uVar3 * 4);
+  if (iterEnd >> 5 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(surfEndDWord >= surfBeginDWord)","%s");
   }
-  if (param_2 < uVar3 << 5) {
+  if (iterBegin < uVar3 << 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(iterBegin >= surfVisDataBeginIndex)","%s");
   }
-  *(int *)((longlong)&param_1->_padding_ + 4) = iVar2;
-  *(undefined4 *)&param_1->_padding_ = 0;
-  param_1->_padding_ = (longlong)puVar1;
-  *(undefined4 *)&param_1->_padding_ = 0;
+  *(int *)((longlong)&userData->_padding_ + 4) = iVar2;
+  *(undefined4 *)&userData->_padding_ = 0;
+  userData->_padding_ = (longlong)puVar1;
+  *(undefined4 *)&userData->_padding_ = 0;
   if (iVar2 != 0) {
-    *(undefined4 *)&param_1->_padding_ = *puVar1;
+    *(undefined4 *)&userData->_padding_ = *puVar1;
   }
-  *(uint *)&param_1->_padding_ = uVar3 << 5;
-  *(uint *)((longlong)&param_1->_padding_ + 4) = param_2;
-  *(uint *)&param_1->_padding_ = param_3;
+  *(uint *)&userData->_padding_ = uVar3 << 5;
+  *(uint *)((longlong)&userData->_padding_ + 4) = iterBegin;
+  *(uint *)&userData->_padding_ = iterEnd;
   return;
 }
 
@@ -1342,8 +1354,8 @@ GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitItera
 
 void __cdecl
 R_AddBspSurfaces<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonlitData_&,0,0>
-          (GfxGetBspSurfListCameraNonlitData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetBspSurfListCameraNonlitData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -1354,23 +1366,23 @@ R_AddBspSurfaces<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraN
   bool bVar6;
   bool bVar7;
   GfxSurfaceFlags GVar8;
-  char *pcVar9;
-  GfxIndexedIndirectArgs *pGVar10;
-  ulonglong uVar11;
-  fileHandle_t fVar12;
-  undefined4 *puVar13;
-  int iVar14;
-  BitArrayIterator *pBVar15;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar9;
+  ulonglong uVar10;
+  fileHandle_t h;
+  undefined4 *puVar11;
+  int iVar12;
+  BitArrayIterator *iter;
+  ulonglong uVar13;
+  bool bVar14;
+  uint uVar15;
   ulonglong uVar16;
-  bool bVar17;
+  ulong64 *puVar17;
+  longlong val;
   uint uVar18;
   ulonglong uVar19;
-  ulong64 *puVar20;
-  longlong lVar21;
-  uint uVar22;
-  ulonglong uVar23;
-  bool bVar24;
-  ulong64 uVar25;
+  bool bVar20;
+  ulong64 uVar21;
   byte bStack_402c7;
   byte bStack_402c6;
   uint uStack_402c4;
@@ -1413,11 +1425,11 @@ R_AddBspSurfaces<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraN
   char acStack_40058 [262176];
   
   uStack_40198 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40280 = param_4;
-  uStack_40240 = param_2;
-  uStack_4023c = param_3;
-  pGStack_401e8 = param_1;
+  GVar1 = out->drawlistType;
+  pGStack_40280 = out;
+  uStack_40240 = iterBegin;
+  uStack_4023c = iterEnd;
+  pGStack_401e8 = userData;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -1425,46 +1437,46 @@ R_AddBspSurfaces<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraN
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar9 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar9);
-  uVar18 = param_2 >> 5;
-  iVar14 = ((param_3 >> 5) - uVar18) + 1;
-  puVar13 = (undefined4 *)(*(longlong *)param_1 + (ulonglong)uVar18 * 4);
-  if (param_3 >> 5 < uVar18) {
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
+  uVar15 = iterBegin >> 5;
+  iVar12 = ((iterEnd >> 5) - uVar15) + 1;
+  puVar11 = (undefined4 *)(*(longlong *)userData + (ulonglong)uVar15 * 4);
+  if (iterEnd >> 5 < uVar15) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(surfEndDWord >= surfBeginDWord)","%s");
   }
-  if (param_2 < uVar18 << 5) {
+  if (iterBegin < uVar15 << 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(iterBegin >= surfVisDataBeginIndex)","%s");
   }
-  *(int *)&param_1->field_0xc = iVar14;
-  *(undefined4 *)&param_1->field_0x10 = 0;
-  *(undefined4 **)&param_1->field_0x18 = puVar13;
-  *(undefined4 *)&param_1->field_0x20 = 0;
-  if (iVar14 != 0) {
-    *(undefined4 *)&param_1->field_0x20 = *puVar13;
+  *(int *)&userData->field_0xc = iVar12;
+  *(undefined4 *)&userData->field_0x10 = 0;
+  *(undefined4 **)&userData->field_0x18 = puVar11;
+  *(undefined4 *)&userData->field_0x20 = 0;
+  if (iVar12 != 0) {
+    *(undefined4 *)&userData->field_0x20 = *puVar11;
   }
-  *(uint *)&param_1->field_0x28 = uVar18 << 5;
-  *(uint *)&param_1->field_0x2c = param_2;
-  *(uint *)&param_1->field_0x30 = param_3;
-  pBStack_401e0 = (BitArrayIterator *)&param_1->field_0x8;
-  iVar14 = 0;
-  if (*(uint *)&param_1->field_0xc != 0) {
-    uVar19 = (ulonglong)*(uint *)&param_1->field_0xc;
-    iVar14 = 0;
+  *(uint *)&userData->field_0x28 = uVar15 << 5;
+  *(uint *)&userData->field_0x2c = iterBegin;
+  *(uint *)&userData->field_0x30 = iterEnd;
+  pBStack_401e0 = (BitArrayIterator *)&userData->field_0x8;
+  iVar12 = 0;
+  if (*(uint *)&userData->field_0xc != 0) {
+    uVar16 = (ulonglong)*(uint *)&userData->field_0xc;
+    iVar12 = 0;
     do {
-      iVar14 = iVar14 + POPCOUNT(*puVar13);
-      puVar13 = puVar13 + 1;
-      uVar19 = uVar19 - 1;
-    } while (uVar19 != 0);
+      iVar12 = iVar12 + POPCOUNT(*puVar11);
+      puVar11 = puVar11 + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
-  param_4->dataLimit = iVar14 * 2 + 1;
+  out->dataLimit = iVar12 * 2 + 1;
   uStack_40298 = 0xffffffff;
   uStack_402a4 = 0xffffffff;
-  bVar6 = R_BeginBspSurfList(&GStack_40268,param_4,&uStack_402a4);
+  bVar6 = R_BeginBspSurfList(&GStack_40268,out,&uStack_402a4);
   if (bVar6) {
     puStack_40288 = GStack_40268.pos;
     uStack_40248 = 0xffffffffffffffff;
@@ -1492,38 +1504,38 @@ R_AddBspSurfaces<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraN
     bStack_402c7 = 0;
     iStack_402a0 = 0;
     iStack_402b0 = 0;
-    bVar24 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar20 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_402bc = 0;
-    uVar18 = param_4->dataLimit + uStack_402a4;
-    if (uStack_402a4 < uVar18) {
-      pGVar10 = pGStack_40228 + uStack_402a4;
-      uVar19 = (ulonglong)(uVar18 - uStack_402a4);
+    uVar15 = out->dataLimit + uStack_402a4;
+    if (uStack_402a4 < uVar15) {
+      pGVar9 = pGStack_40228 + uStack_402a4;
+      uVar16 = (ulonglong)(uVar15 - uStack_402a4);
       do {
         aGStack_40218[0].packed.p0 = 0;
         aGStack_40218[0].packed.p1 = 0;
-        pGVar10->indexCountPerInstance = 0;
-        pGVar10->instanceCount = 0;
-        pGVar10->startIndexLocation = 0;
-        pGVar10->baseVertexLocation = 0;
-        pGVar10->startInstanceLocation = 0xfffffffe;
-        pGVar10 = pGVar10 + 1;
-        uVar19 = uVar19 - 1;
-      } while (uVar19 != 0);
+        pGVar9->indexCountPerInstance = 0;
+        pGVar9->instanceCount = 0;
+        pGVar9->startIndexLocation = 0;
+        pGVar9->baseVertexLocation = 0;
+        pGVar9->startInstanceLocation = 0xfffffffe;
+        pGVar9 = pGVar9 + 1;
+        uVar16 = uVar16 - 1;
+      } while (uVar16 != 0);
     }
-    uVar25 = 0xffffffffffffffff;
-    uVar19 = 0xffffffffffffffff;
-    pBVar15 = (BitArrayIterator *)&param_1->field_0x8;
-    puVar20 = GStack_40268.pos;
-    uVar18 = 0;
+    uVar21 = 0xffffffffffffffff;
+    uVar16 = 0xffffffffffffffff;
+    iter = (BitArrayIterator *)&userData->field_0x8;
+    puVar17 = GStack_40268.pos;
+    uVar15 = 0;
 LAB_1421ec216:
-    bVar7 = BitArrayIterator::Advance(pBVar15);
+    bVar7 = BitArrayIterator::Advance(iter);
     if (bVar7) {
-      uVar22 = pBVar15->index + *(int *)&param_1->field_0x28;
-      uVar16 = (ulonglong)uVar22;
-      uStack_40290 = uVar22;
-      if ((*(uint *)&param_1->field_0x2c <= uVar22) && (uVar22 < *(uint *)&param_1->field_0x30)) {
-        if ((*(uint *)(*(longlong *)param_1 + (ulonglong)(uVar22 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar22 & 0x1f)) == 0) {
+      uVar18 = iter->index + *(int *)&userData->field_0x28;
+      uVar13 = (ulonglong)uVar18;
+      uStack_40290 = uVar18;
+      if ((*(uint *)&userData->field_0x2c <= uVar18) && (uVar18 < *(uint *)&userData->field_0x30)) {
+        if ((*(uint *)(*(longlong *)userData + (ulonglong)(uVar18 >> 5) * 4) &
+            0x80000000U >> ((byte)uVar18 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x3a1,
                              ASSERT_TYPE_ASSERT,
@@ -1532,29 +1544,29 @@ LAB_1421ec216:
         if (rg.drawUmbraOccluders != 0) {
           pGVar2 = ((rgp.world)->surfaces).surfaces;
           if (rg.drawUmbraOccluders == 1) {
-            GVar8 = ~pGVar2[uVar16].flags;
+            GVar8 = ~pGVar2[uVar13].flags;
           }
           else {
             if (rg.drawUmbraOccluders != 2) goto LAB_1421ec2d9;
-            GVar8 = pGVar2[uVar16].flags;
+            GVar8 = pGVar2[uVar13].flags;
           }
           if ((GVar8 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421ec216;
         }
 LAB_1421ec2d9:
-        bVar7 = R_ShouldDrawTransientZoneSurface(uVar22,&param_4->missingTransient);
+        bVar7 = R_ShouldDrawTransientZoneSurface(uVar18,&out->missingTransient);
         if (bVar7) {
-          if ((uVar22 < uStack_40240) || (uStack_4023c <= uVar22)) {
+          if ((uVar18 < uStack_40240) || (uStack_4023c <= uVar18)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                                ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
           }
-          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar16;
+          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar13;
           pMVar3 = pGVar2->material;
-          lStack_401f0 = uVar16 * 0x18;
+          lStack_401f0 = uVar13 * 0x18;
           pMStack_40250 = pMVar3;
           if (((r_showCullBSP->current).enabled != false) && ((r_showCull->current).integer == 0)) {
             R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                          &((rgp.world)->surfaces).surfaceBounds[uVar16].bounds,&colorGreen,
+                          &((rgp.world)->surfaces).surfaceBounds[uVar13].bounds,&colorGreen,
                           (r_showCullMode->current).integer != 0);
           }
           if (rg.distortion == false) {
@@ -1568,32 +1580,32 @@ LAB_1421ec2d9:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
             }
-            pBVar15 = (BitArrayIterator *)&param_1->field_0x8;
-            param_4 = pGStack_40280;
+            iter = (BitArrayIterator *)&userData->field_0x8;
+            out = pGStack_40280;
             if ((pMVar3->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421ec216;
           }
-          uStack_40278 = pGStack_401f8[uVar22].packed.p0;
-          uVar16 = pGStack_401f8[uVar22].packed.p1;
-          if (((uint)uVar16 & 0x70000) == 0x30000) {
+          uStack_40278 = pGStack_401f8[uVar18].packed.p0;
+          uVar13 = pGStack_401f8[uVar18].packed.p1;
+          if (((uint)uVar13 & 0x70000) == 0x30000) {
             if (rg.tessellation == 0) {
-              uVar16 = uVar16 & 0xfffffffffffaffff | 0x20000;
+              uVar13 = uVar13 & 0xfffffffffffaffff | 0x20000;
             }
             else if (rg.enableNoTessBuckets == false) {
-              uStack_40270 = uVar16;
-              iVar14 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uVar22);
-              if (iVar14 == 0) {
-                uVar16 = uVar16 & 0xfffffffffff9ffff | 0x10000;
+              uStack_40270 = uVar13;
+              iVar12 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uVar18);
+              if (iVar12 == 0) {
+                uVar13 = uVar13 & 0xfffffffffff9ffff | 0x10000;
               }
               else {
-                uVar16 = uVar16 & 0xfffffffffffaffff | 0x20000;
+                uVar13 = uVar13 & 0xfffffffffffaffff | 0x20000;
               }
             }
           }
           uStack_40278 = 0;
-          uVar23 = uVar16 & 0x1f807ffff;
-          uVar22 = (uint)uVar23;
-          uStack_40270 = uVar23;
-          if ((uVar22 & 0x70000) == 0x40000) {
+          uVar19 = uVar13 & 0x1f807ffff;
+          uVar18 = (uint)uVar19;
+          uStack_40270 = uVar19;
+          if ((uVar18 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                                ASSERT_TYPE_ASSERT,
@@ -1608,50 +1620,50 @@ LAB_1421ec2d9:
           else {
             bVar7 = true;
           }
-          if (((((uVar23 != uStack_40248) || (uStack_40190 != 0)) ||
+          if (((((uVar19 != uStack_40248) || (uStack_40190 != 0)) ||
                ((bVar6 && ((pGVar2->tris).posOffset != uStack_40294)))) ||
               (pGVar2->transientZone != uStack_402b8)) || ((bVar6 && (bVar7)))) {
-            bVar17 = true;
+            bVar14 = true;
           }
           else {
-            bVar17 = false;
+            bVar14 = false;
           }
-          if (((bVar6) || (uVar18 == 0)) || ((!bVar17 && (!bVar7)))) {
+          if (((bVar6) || (uVar15 == 0)) || ((!bVar14 && (!bVar7)))) {
             bVar7 = false;
           }
           else {
             bVar7 = true;
-            uVar11 = (ulonglong)uStack_402c4;
-            pGStack_40228[uVar11].indexCountPerInstance = uStack_402ac;
-            pGStack_40228[uVar11].instanceCount = 1;
-            pGStack_40228[uVar11].startIndexLocation = uStack_4029c;
-            pGStack_40228[uVar11].baseVertexLocation = uStack_402a8;
-            pGStack_40228[uVar11].startInstanceLocation = uStack_402b4 & 0xffff;
+            uVar10 = (ulonglong)uStack_402c4;
+            pGStack_40228[uVar10].indexCountPerInstance = uStack_402ac;
+            pGStack_40228[uVar10].instanceCount = 1;
+            pGStack_40228[uVar10].startIndexLocation = uStack_4029c;
+            pGStack_40228[uVar10].baseVertexLocation = uStack_402a8;
+            pGStack_40228[uVar10].startInstanceLocation = uStack_402b4 & 0xffff;
             uStack_402c4 = uStack_402c4 + 1;
           }
-          if (bVar17) {
-            if (GStack_40268.end <= puVar20) {
+          if (bVar14) {
+            if (GStack_40268.end <= puVar17) {
               R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
               goto LAB_1421ec90f;
             }
-            if (uVar18 != 0) {
+            if (uVar15 != 0) {
               if (!bVar6) {
-                uVar18 = uStack_402c4 - uStack_402c0;
+                uVar15 = uStack_402c4 - uStack_402c0;
               }
-              GStack_401d8._0_8_ = *(undefined8 *)param_1;
-              GStack_401d8._8_8_ = *(undefined8 *)&param_1->field_0x8;
-              GStack_401d8._16_8_ = *(undefined8 *)&param_1->field_0x10;
-              GStack_401d8._24_8_ = *(undefined8 *)&param_1->field_0x18;
-              GStack_401d8._32_8_ = *(undefined8 *)&param_1->field_0x20;
-              GStack_401d8._40_8_ = *(undefined8 *)&param_1->field_0x28;
-              GStack_401d8._48_8_ = *(undefined8 *)&param_1->field_0x30;
-              aGStack_40218[0]._0_8_ = uVar25;
-              aGStack_40218[0]._8_8_ = uVar19;
+              GStack_401d8._0_8_ = *(undefined8 *)userData;
+              GStack_401d8._8_8_ = *(undefined8 *)&userData->field_0x8;
+              GStack_401d8._16_8_ = *(undefined8 *)&userData->field_0x10;
+              GStack_401d8._24_8_ = *(undefined8 *)&userData->field_0x18;
+              GStack_401d8._32_8_ = *(undefined8 *)&userData->field_0x20;
+              GStack_401d8._40_8_ = *(undefined8 *)&userData->field_0x28;
+              GStack_401d8._48_8_ = *(undefined8 *)&userData->field_0x30;
+              aGStack_40218[0]._0_8_ = uVar21;
+              aGStack_40218[0]._8_8_ = uVar16;
               R_EmitBspSurf<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonlitData>
                         (&GStack_401d8,&GStack_40268,aGStack_40218,(uint)bStack_402c7,
-                         (uint)bStack_402c6,uStack_40298,uVar18,uStack_402c0);
-              puVar20 = GStack_40268.pos;
-              if ((uStack_40248 == uVar23) && (uStack_40190 == 0)) {
+                         (uint)bStack_402c6,uStack_40298,uVar15,uStack_402c0);
+              puVar17 = GStack_40268.pos;
+              if ((uStack_40248 == uVar19) && (uStack_40190 == 0)) {
                 bStack_402c7 = 0;
                 bStack_402c6 = 0;
               }
@@ -1660,19 +1672,19 @@ LAB_1421ec2d9:
                 bStack_402c6 = 1;
                 iStack_402b0 = iStack_402b0 + 1;
                 if (((uint)uStack_40248 & 0x70000) == 0x30000) {
-                  if ((uVar22 & 0x70000) == 0x30000) {
-                    if (((uVar23 ^ uStack_40248) & 0x1f8000000) != 0) {
+                  if ((uVar18 & 0x70000) == 0x30000) {
+                    if (((uVar19 ^ uStack_40248) & 0x1f8000000) != 0) {
                       R_CopyNoTessBspSurfs(puStack_40288,&GStack_40268);
                       puStack_40288 = GStack_40268.pos;
-                      puVar20 = GStack_40268.pos;
+                      puVar17 = GStack_40268.pos;
                     }
                   }
                   else {
                     R_CopyNoTessBspSurfs(puStack_40288,&GStack_40268);
-                    puVar20 = GStack_40268.pos;
+                    puVar17 = GStack_40268.pos;
                   }
                 }
-                else if ((uVar22 & 0x70000) == 0x30000) {
+                else if ((uVar18 & 0x70000) == 0x30000) {
                   puStack_40288 = GStack_40268.pos;
                 }
               }
@@ -1688,25 +1700,25 @@ LAB_1421ec71b:
             uStack_40190 = uStack_40278;
             uStack_40188 = uStack_40270;
             uStack_40298 = uStack_40290;
-            uVar18 = 0;
+            uVar15 = 0;
             uStack_40294 = (pGVar2->tris).posOffset;
             uStack_402b8 = pGVar2->transientZone;
-            bVar6 = (uVar16 & 0x50000) != 0;
+            bVar6 = (uVar13 & 0x50000) != 0;
             uStack_402c0 = uStack_402c4;
             uStack_40248 = uStack_40270;
-            uVar25 = uStack_40278;
-            uVar19 = uStack_40270;
+            uVar21 = uStack_40278;
+            uVar16 = uStack_40270;
           }
-          else if (uVar18 == 0) goto LAB_1421ec71b;
-          if ((bVar7) || (uVar18 == 0)) {
+          else if (uVar15 == 0) goto LAB_1421ec71b;
+          if ((bVar7) || (uVar15 == 0)) {
             uStack_4029c = (pGVar2->tris).baseIndex;
             uStack_402ac = 0;
             uStack_402a8 = pGVar2->surfDataIndex;
             uStack_402b4 = (uint)pGVar2->lightmapIndex;
           }
           uStack_402ac = uStack_402ac + (uint)(pGVar2->tris).triCount * 3;
-          uVar18 = uVar18 + 1;
-          uStack_40238 = uVar18;
+          uVar15 = uVar15 + 1;
+          uStack_40238 = uVar15;
           if (pMStack_40230 != pMStack_40250) {
             R_AccumulateMaterialRenderTechflags
                       (pMStack_40250,&GStack_4028c,
@@ -1716,7 +1728,7 @@ LAB_1421ec71b:
             pMStack_40230 = pMStack_40250;
           }
           iStack_402a0 = iStack_402a0 + 1;
-          if (bVar24) {
+          if (bVar20) {
             if (iStack_402bc == 0) {
               Com_sprintfPos_truncate
                         (acStack_40058,0x40000,&iStack_402bc,
@@ -1726,14 +1738,14 @@ LAB_1421ec71b:
             Com_sprintfPos_truncate
                       (acStack_40058,0x40000,&iStack_402bc,
                        "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-            pBVar15 = pBStack_401e0;
-            param_4 = pGStack_40280;
-            param_1 = pGStack_401e8;
-            uVar18 = uStack_40238;
+            iter = pBStack_401e0;
+            out = pGStack_40280;
+            userData = pGStack_401e8;
+            uVar15 = uStack_40238;
           }
           else {
-            pBVar15 = (BitArrayIterator *)&param_1->field_0x8;
-            param_4 = pGStack_40280;
+            iter = (BitArrayIterator *)&userData->field_0x8;
+            out = pGStack_40280;
           }
         }
       }
@@ -1741,63 +1753,63 @@ LAB_1421ec71b:
     }
 LAB_1421ec90f:
     R_UpdateViewMaterialRenderTechflags(&GStack_4028c);
-    iVar14 = iStack_402b0;
-    if (uVar18 != 0) {
-      if (puVar20 < GStack_40268.end) {
+    iVar12 = iStack_402b0;
+    if (uVar15 != 0) {
+      if (puVar17 < GStack_40268.end) {
         if (!bVar6) {
-          uVar16 = (ulonglong)uStack_402c4;
-          pGStack_40228[uVar16].indexCountPerInstance = uStack_402ac;
-          pGStack_40228[uVar16].instanceCount = 1;
-          pGStack_40228[uVar16].startIndexLocation = uStack_4029c;
-          pGStack_40228[uVar16].baseVertexLocation = uStack_402a8;
-          pGStack_40228[uVar16].startInstanceLocation = uStack_402b4 & 0xffff;
+          uVar13 = (ulonglong)uStack_402c4;
+          pGStack_40228[uVar13].indexCountPerInstance = uStack_402ac;
+          pGStack_40228[uVar13].instanceCount = 1;
+          pGStack_40228[uVar13].startIndexLocation = uStack_4029c;
+          pGStack_40228[uVar13].baseVertexLocation = uStack_402a8;
+          pGStack_40228[uVar13].startInstanceLocation = uStack_402b4 & 0xffff;
           uStack_402c4 = uStack_402c4 + 1;
-          uVar18 = uStack_402c4 - uStack_402c0;
+          uVar15 = uStack_402c4 - uStack_402c0;
         }
-        GStack_401d8._0_8_ = *(undefined8 *)param_1;
-        GStack_401d8._8_8_ = *(undefined8 *)&param_1->field_0x8;
-        GStack_401d8._16_8_ = *(undefined8 *)&param_1->field_0x10;
-        GStack_401d8._24_8_ = *(undefined8 *)&param_1->field_0x18;
-        GStack_401d8._32_8_ = *(undefined8 *)&param_1->field_0x20;
-        GStack_401d8._40_8_ = *(undefined8 *)&param_1->field_0x28;
-        GStack_401d8._48_8_ = *(undefined8 *)&param_1->field_0x30;
-        aGStack_40218[0]._0_8_ = uVar25;
-        aGStack_40218[0]._8_8_ = uVar19;
+        GStack_401d8._0_8_ = *(undefined8 *)userData;
+        GStack_401d8._8_8_ = *(undefined8 *)&userData->field_0x8;
+        GStack_401d8._16_8_ = *(undefined8 *)&userData->field_0x10;
+        GStack_401d8._24_8_ = *(undefined8 *)&userData->field_0x18;
+        GStack_401d8._32_8_ = *(undefined8 *)&userData->field_0x20;
+        GStack_401d8._40_8_ = *(undefined8 *)&userData->field_0x28;
+        GStack_401d8._48_8_ = *(undefined8 *)&userData->field_0x30;
+        aGStack_40218[0]._0_8_ = uVar21;
+        aGStack_40218[0]._8_8_ = uVar16;
         R_EmitBspSurf<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonlitData>
                   (&GStack_401d8,&GStack_40268,aGStack_40218,(uint)bStack_402c7,(uint)bStack_402c6,
-                   uStack_40298,uVar18,uStack_402c0);
+                   uStack_40298,uVar15,uStack_402c0);
         if (((uint)uStack_40248 & 0x70000) == 0x30000) {
           R_CopyNoTessBspSurfs(puStack_40288,&GStack_40268);
         }
         *GStack_40268.pos = 0xffffffffffffffff;
-        puVar20 = GStack_40268.pos + 1;
-        iVar14 = iStack_402b0 + (uint)bStack_402c7;
+        puVar17 = GStack_40268.pos + 1;
+        iVar12 = iStack_402b0 + (uint)bStack_402c7;
       }
       else {
         R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-        *puVar20 = 0xffffffffffffffff;
-        puVar20 = puVar20 + 1;
-        iVar14 = iStack_402b0;
+        *puVar17 = 0xffffffffffffffff;
+        puVar17 = puVar17 + 1;
+        iVar12 = iStack_402b0;
       }
     }
-    lVar21 = (longlong)puVar20 - (longlong)GStack_40268.start >> 3;
-    uVar18 = truncate_cast<unsigned_int,__int64>(lVar21);
+    val = (longlong)puVar17 - (longlong)GStack_40268.start >> 3;
+    uVar15 = truncate_cast<unsigned_int,__int64>(val);
     pGVar5 = pGStack_40280;
-    if (uVar18 != 0) {
+    if (uVar15 != 0) {
       pGVar4 = pGStack_40280->bspSurfList;
-      pGVar4->count = uVar18;
+      pGVar4->count = uVar15;
       pGVar4->stream = GStack_40268.start;
     }
     if (rg.stats != (trStatistics_t *)0x0) {
       GVar1 = pGStack_40280->drawlistType;
       (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_402a0;
-      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar21;
+      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
       (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_402c4 - uStack_402a4;
       (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_40280->dataLimit;
       (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
-      (rg.stats)->numBSPBatches[(int)GVar1] = iVar14;
+      (rg.stats)->numBSPBatches[(int)GVar1] = iVar12;
     }
-    if (bVar24) {
+    if (bVar20) {
       Com_sprintfPos_truncate
                 (acStack_40058,0x40000,&iStack_402bc,
                  "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -1808,14 +1820,14 @@ LAB_1421ec90f:
                 );
       R_GetDrawListTypeName(pGVar5->drawlistType);
       Com_sprintf<256>(&acStack_40158,"r_stats_bsp_%s_%s.csv");
-      fVar12 = FS_FOpenFileWrite(acStack_40158);
-      if (fVar12.handle.handle == -1) {
+      h = FS_FOpenFileWrite(acStack_40158);
+      if (h.handle.handle == -1) {
         Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
       }
       else {
         Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-        FS_Write(acStack_40058,(longlong)iStack_402bc,fVar12);
-        FS_FCloseFile(fVar12);
+        FS_Write(acStack_40058,(longlong)iStack_402bc,h);
+        FS_FCloseFile(h);
       }
     }
   }
@@ -1883,37 +1895,37 @@ LAB_1421ec90f:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData,1,1>
-          (GfxGetBspSurfListCameraLitData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetBspSurfListCameraLitData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
   GfxSurface *pGVar2;
-  Material *pMVar3;
-  GfxBspSurfList *pGVar4;
-  GfxBspSurfListOut *pGVar5;
+  Material *material;
+  GfxBspSurfList *pGVar3;
+  GfxBspSurfListOut *pGVar4;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  GfxSurfaceFlags GVar8;
-  int iVar9;
-  char *pcVar10;
-  GfxIndexedIndirectArgs *pGVar11;
-  ulonglong uVar12;
-  fileHandle_t fVar13;
-  undefined4 *puVar14;
-  uint uVar15;
-  uint uVar16;
-  BitArrayIterator *pBVar17;
-  ulonglong uVar18;
-  bool bVar19;
-  ulonglong uVar20;
-  ulong64 *puVar21;
-  longlong lVar22;
-  uint uVar23;
-  int iVar24;
-  ulonglong uVar25;
-  bool bVar26;
-  ulong64 uVar27;
+  GfxSurfaceFlags GVar7;
+  int iVar8;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar9;
+  ulonglong uVar10;
+  fileHandle_t h;
+  undefined4 *puVar11;
+  uint uVar12;
+  uint uVar13;
+  BitArrayIterator *iter;
+  ulonglong uVar14;
+  bool bVar15;
+  ulonglong uVar16;
+  ulong64 *puVar17;
+  longlong val;
+  uint count;
+  int iVar18;
+  ulonglong uVar19;
+  bool bVar20;
+  ulong64 uVar21;
   byte bStack_402f7;
   byte bStack_402f6;
   uint uStack_402f4;
@@ -1958,11 +1970,11 @@ R_AddBspSurfaces<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitD
   char acStack_40068 [262184];
   
   uStack_401f8 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_402c0 = param_1;
-  uStack_40260 = param_3;
-  pGStack_40258 = param_4;
-  uStack_4024c = param_2;
+  GVar1 = out->drawlistType;
+  pGStack_402c0 = userData;
+  uStack_40260 = iterEnd;
+  pGStack_40258 = out;
+  uStack_4024c = iterBegin;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -1970,29 +1982,29 @@ R_AddBspSurfaces<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitD
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar10 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar10);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetBspSurfListCameraLitData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_40268 = (BitArrayIterator *)&param_1->_padding_;
-  uVar23 = 0;
-  uVar15 = 0;
-  uVar16 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar16 != 0) {
-    puVar14 = (undefined4 *)param_1->_padding_;
-    uVar20 = (ulonglong)uVar16;
-    uVar15 = uVar23;
+            (userData,iterBegin,iterEnd);
+  pBStack_40268 = (BitArrayIterator *)&userData->_padding_;
+  count = 0;
+  uVar12 = 0;
+  uVar13 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar13 != 0) {
+    puVar11 = (undefined4 *)userData->_padding_;
+    uVar16 = (ulonglong)uVar13;
+    uVar12 = count;
     do {
-      uVar15 = uVar15 + POPCOUNT(*puVar14);
-      puVar14 = puVar14 + 1;
-      uVar20 = uVar20 - 1;
-    } while (uVar20 != 0);
+      uVar12 = uVar12 + POPCOUNT(*puVar11);
+      puVar11 = puVar11 + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
-  param_4->dataLimit = uVar15 * 2 + 1;
+  out->dataLimit = uVar12 * 2 + 1;
   uStack_402c4 = 0xffffffff;
   uStack_402d0 = 0xffffffff;
-  bVar6 = R_BeginBspSurfList(&GStack_40288,param_4,&uStack_402d0);
-  if (!bVar6) {
+  bVar5 = R_BeginBspSurfList(&GStack_40288,out,&uStack_402d0);
+  if (!bVar5) {
 LAB_1421edb92:
     Sys_ProfEndNamedEvent();
     Profile_EndInternal((double *)0x0);
@@ -2008,7 +2020,7 @@ LAB_1421edb92:
   uStack_402d8 = 0;
   uStack_402e4 = 0xffff;
   uStack_402e8 = 0xffff;
-  bVar6 = false;
+  bVar5 = false;
   uStack_40248 = uStack_40248 & 0xffffffffffffff00;
   uStack_402f0 = uStack_402d0;
   uStack_402f4 = uStack_402d0;
@@ -2026,41 +2038,41 @@ LAB_1421edb92:
   iStack_402cc = 0;
   iStack_402e0 = 0;
   iStack_402dc = 0;
-  bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+  bVar20 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
   iStack_402ec = 0;
-  uVar16 = param_4->dataLimit + uStack_402d0;
-  if (uStack_402d0 < uVar16) {
-    pGVar11 = pGStack_40230 + uStack_402d0;
-    uVar20 = (ulonglong)(uVar16 - uStack_402d0);
+  uVar13 = out->dataLimit + uStack_402d0;
+  if (uStack_402d0 < uVar13) {
+    pGVar9 = pGStack_40230 + uStack_402d0;
+    uVar16 = (ulonglong)(uVar13 - uStack_402d0);
     do {
       aGStack_40228[0].packed.p0 = 0;
       aGStack_40228[0].packed.p1 = 0;
-      pGVar11->indexCountPerInstance = 0;
-      pGVar11->instanceCount = 0;
-      pGVar11->startIndexLocation = 0;
-      pGVar11->baseVertexLocation = 0;
-      pGVar11->startInstanceLocation = 0xfffffffe;
-      pGVar11 = pGVar11 + 1;
-      uVar20 = uVar20 - 1;
-    } while (uVar20 != 0);
+      pGVar9->indexCountPerInstance = 0;
+      pGVar9->instanceCount = 0;
+      pGVar9->startIndexLocation = 0;
+      pGVar9->baseVertexLocation = 0;
+      pGVar9->startInstanceLocation = 0xfffffffe;
+      pGVar9 = pGVar9 + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
-  uVar27 = 0xffffffffffffffff;
-  uVar20 = 0xffffffffffffffff;
-  puVar21 = GStack_40288.pos;
+  uVar21 = 0xffffffffffffffff;
+  uVar16 = 0xffffffffffffffff;
+  puVar17 = GStack_40288.pos;
 LAB_1421ed1a4:
-  pBVar17 = (BitArrayIterator *)&param_1->_padding_;
+  iter = (BitArrayIterator *)&userData->_padding_;
 LAB_1421ed1a8:
-  bVar7 = BitArrayIterator::Advance(pBVar17);
-  if (bVar7) goto code_r0x0001421ed1b8;
+  bVar6 = BitArrayIterator::Advance(iter);
+  if (bVar6) goto code_r0x0001421ed1b8;
   goto LAB_1421ed8e5;
 code_r0x0001421ed1b8:
-  uVar16 = (int)param_1->_padding_ + pBVar17->index;
-  uVar18 = (ulonglong)uVar16;
-  uStack_402b4 = uVar16;
-  if ((uVar16 < *(uint *)((longlong)&param_1->_padding_ + 4)) ||
-     ((uint)param_1->_padding_ <= uVar16)) goto LAB_1421ed1a8;
-  if ((*(uint *)((ulonglong)(uVar16 >> 5) * 4 + param_1->_padding_) &
-      0x80000000U >> (sbyte)(uVar16 & 0x1f)) == 0) {
+  uVar13 = (int)userData->_padding_ + iter->index;
+  uVar14 = (ulonglong)uVar13;
+  uStack_402b4 = uVar13;
+  if ((uVar13 < *(uint *)((longlong)&userData->_padding_ + 4)) ||
+     ((uint)userData->_padding_ <= uVar13)) goto LAB_1421ed1a8;
+  if ((*(uint *)((ulonglong)(uVar13 >> 5) * 4 + userData->_padding_) &
+      0x80000000U >> (sbyte)(uVar13 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1ce,
                        ASSERT_TYPE_ASSERT,
@@ -2069,69 +2081,70 @@ code_r0x0001421ed1b8:
   if (rg.drawUmbraOccluders != 0) {
     pGVar2 = ((rgp.world)->surfaces).surfaces;
     if (rg.drawUmbraOccluders == 1) {
-      GVar8 = ~pGVar2[uVar18].flags;
+      GVar7 = ~pGVar2[uVar14].flags;
     }
     else {
       if (rg.drawUmbraOccluders != 2) goto LAB_1421ed27f;
-      GVar8 = pGVar2[uVar18].flags;
+      GVar7 = pGVar2[uVar14].flags;
     }
-    if ((GVar8 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421ed1a4;
+    if ((GVar7 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421ed1a4;
   }
 LAB_1421ed27f:
-  if ((param_1->debugFastSunShadow != 0) &&
-     (pBVar17 = (BitArrayIterator *)&param_1->_padding_,
-     (param_1->surfaceCastsSunShadow[uVar16 >> 5] >> (uVar16 & 0x1f) & 1) == 0)) goto LAB_1421ed1a8;
-  bVar7 = R_ShouldDrawTransientZoneSurface(uVar16,&pGStack_40258->missingTransient);
-  pBVar17 = (BitArrayIterator *)&param_1->_padding_;
-  if (!bVar7) goto LAB_1421ed1a8;
-  if ((uVar16 < uStack_4024c) || (uStack_40260 <= uVar16)) {
+  if ((userData->debugFastSunShadow != 0) &&
+     (iter = (BitArrayIterator *)&userData->_padding_,
+     (userData->surfaceCastsSunShadow[uVar13 >> 5] >> (uVar13 & 0x1f) & 1) == 0))
+  goto LAB_1421ed1a8;
+  bVar6 = R_ShouldDrawTransientZoneSurface(uVar13,&pGStack_40258->missingTransient);
+  iter = (BitArrayIterator *)&userData->_padding_;
+  if (!bVar6) goto LAB_1421ed1a8;
+  if ((uVar13 < uStack_4024c) || (uStack_40260 <= uVar13)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
   }
-  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar18;
-  pMVar3 = pGVar2->material;
-  pBVar17 = pBStack_40268;
-  param_1 = pGStack_402c0;
-  pMStack_40238 = pMVar3;
-  if ((pMVar3->surfaceFlags & 0x80) != 0) goto LAB_1421ed1a8;
-  lStack_40200 = uVar18 * 0x18;
+  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar14;
+  material = pGVar2->material;
+  iter = pBStack_40268;
+  userData = pGStack_402c0;
+  pMStack_40238 = material;
+  if ((material->surfaceFlags & 0x80) != 0) goto LAB_1421ed1a8;
+  lStack_40200 = uVar14 * 0x18;
   if (((r_showCullBSP->current).enabled != false) && ((r_showCull->current).integer == 0)) {
     R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                  &((rgp.world)->surfaces).surfaceBounds[uVar18].bounds,&colorGreen,
+                  &((rgp.world)->surfaces).surfaceBounds[uVar14].bounds,&colorGreen,
                   (r_showCullMode->current).integer != 0);
   }
   if (rg.distortion == false) {
-    if (pMVar3->techniqueSet == (MaterialTechniqueSet *)0x0) {
+    if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28f,
                          ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
     }
-    param_1 = pGStack_402c0;
-    if ((pMVar3->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421ed1a8;
+    userData = pGStack_402c0;
+    if ((material->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421ed1a8;
   }
-  uStack_40298 = pGStack_40208[uVar16].packed.p0;
-  uVar18 = pGStack_40208[uVar16].packed.p1;
-  if (((uint)uVar18 & 0x70000) == 0x30000) {
+  uStack_40298 = pGStack_40208[uVar13].packed.p0;
+  uVar14 = pGStack_40208[uVar13].packed.p1;
+  if (((uint)uVar14 & 0x70000) == 0x30000) {
     if (rg.tessellation == 0) {
-      uVar18 = uVar18 & 0xfffffffffffaffff | 0x20000;
+      uVar14 = uVar14 & 0xfffffffffffaffff | 0x20000;
     }
     else if (rg.enableNoTessBuckets == false) {
-      uStack_40290 = uVar18;
-      iVar9 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uVar16);
-      if (iVar9 == 0) {
-        uVar18 = uVar18 & 0xfffffffffff9ffff | 0x10000;
+      uStack_40290 = uVar14;
+      iVar8 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uVar13);
+      if (iVar8 == 0) {
+        uVar14 = uVar14 & 0xfffffffffff9ffff | 0x10000;
       }
       else {
-        uVar18 = uVar18 & 0xfffffffffffaffff | 0x20000;
+        uVar14 = uVar14 & 0xfffffffffffaffff | 0x20000;
       }
     }
   }
   uStack_40298 = 0;
-  uVar25 = uVar18 & 0x1f807ffff;
-  uVar16 = (uint)uVar25;
-  uStack_40290 = uVar25;
-  if ((uVar16 & 0x70000) == 0x40000) {
+  uVar19 = uVar14 & 0x1f807ffff;
+  uVar13 = (uint)uVar19;
+  uStack_40290 = uVar19;
+  if ((uVar13 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,
@@ -2139,50 +2152,50 @@ LAB_1421ed27f:
   }
   if ((((pGVar2->tris).baseIndex == uStack_402d8 + uStack_402c8) &&
       (pGVar2->surfDataIndex == uStack_402d4)) && (pGVar2->lightmapIndex == (ushort)uStack_402e4)) {
-    bVar7 = false;
+    bVar6 = false;
   }
   else {
-    bVar7 = true;
+    bVar6 = true;
   }
-  if (((((uVar25 != uStack_40270) || (uStack_401f0 != 0)) ||
-       ((bVar6 && ((pGVar2->tris).posOffset != uStack_402b8)))) ||
-      (pGVar2->transientZone != uStack_402e8)) || ((bVar6 && (bVar7)))) {
-    bVar19 = true;
-  }
-  else {
-    bVar19 = false;
-  }
-  if (((bVar6) || (uVar23 == 0)) || ((!bVar19 && (!bVar7)))) {
-    bVar7 = false;
+  if (((((uVar19 != uStack_40270) || (uStack_401f0 != 0)) ||
+       ((bVar5 && ((pGVar2->tris).posOffset != uStack_402b8)))) ||
+      (pGVar2->transientZone != uStack_402e8)) || ((bVar5 && (bVar6)))) {
+    bVar15 = true;
   }
   else {
-    bVar7 = true;
-    uVar12 = (ulonglong)uStack_402f4;
-    pGStack_40230[uVar12].indexCountPerInstance = uStack_402d8;
-    pGStack_40230[uVar12].instanceCount = 1;
-    pGStack_40230[uVar12].startIndexLocation = uStack_402c8;
-    pGStack_40230[uVar12].baseVertexLocation = uStack_402d4;
-    pGStack_40230[uVar12].startInstanceLocation = uStack_402e4 & 0xffff;
+    bVar15 = false;
+  }
+  if (((bVar5) || (count == 0)) || ((!bVar15 && (!bVar6)))) {
+    bVar6 = false;
+  }
+  else {
+    bVar6 = true;
+    uVar10 = (ulonglong)uStack_402f4;
+    pGStack_40230[uVar10].indexCountPerInstance = uStack_402d8;
+    pGStack_40230[uVar10].instanceCount = 1;
+    pGStack_40230[uVar10].startIndexLocation = uStack_402c8;
+    pGStack_40230[uVar10].baseVertexLocation = uStack_402d4;
+    pGStack_40230[uVar10].startInstanceLocation = uStack_402e4 & 0xffff;
     uStack_402f4 = uStack_402f4 + 1;
   }
-  if (bVar19) {
-    if (GStack_40288.end <= puVar21) {
+  if (bVar15) {
+    if (GStack_40288.end <= puVar17) {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
 LAB_1421ed8e5:
       R_UpdateViewMaterialRenderTechflags(aGStack_402b0);
-      iVar9 = iStack_402e0;
-      iVar24 = iStack_402dc;
-      if (uVar23 != 0) {
-        if (puVar21 < GStack_40288.end) {
-          if (!bVar6) {
-            uVar18 = (ulonglong)uStack_402f4;
-            pGStack_40230[uVar18].indexCountPerInstance = uStack_402d8;
-            pGStack_40230[uVar18].instanceCount = 1;
-            pGStack_40230[uVar18].startIndexLocation = uStack_402c8;
-            pGStack_40230[uVar18].baseVertexLocation = uStack_402d4;
-            pGStack_40230[uVar18].startInstanceLocation = uStack_402e4 & 0xffff;
+      iVar8 = iStack_402e0;
+      iVar18 = iStack_402dc;
+      if (count != 0) {
+        if (puVar17 < GStack_40288.end) {
+          if (!bVar5) {
+            uVar14 = (ulonglong)uStack_402f4;
+            pGStack_40230[uVar14].indexCountPerInstance = uStack_402d8;
+            pGStack_40230[uVar14].instanceCount = 1;
+            pGStack_40230[uVar14].startIndexLocation = uStack_402c8;
+            pGStack_40230[uVar14].baseVertexLocation = uStack_402d4;
+            pGStack_40230[uVar14].startInstanceLocation = uStack_402e4 & 0xffff;
             uStack_402f4 = uStack_402f4 + 1;
-            uVar23 = uStack_402f4 - uStack_402f0;
+            count = uStack_402f4 - uStack_402f0;
           }
           GStack_401b8._padding_ = pGStack_402c0->_padding_;
           GStack_401b8._padding_ = pGStack_402c0->_padding_;
@@ -2194,45 +2207,45 @@ LAB_1421ed8e5:
           GStack_401b8.debugFastSunShadow = pGStack_402c0->debugFastSunShadow;
           GStack_401b8._60_4_ = *(undefined4 *)&pGStack_402c0->field_0x3c;
           GStack_401b8.surfaceCastsSunShadow = pGStack_402c0->surfaceCastsSunShadow;
-          aGStack_40228[0]._0_8_ = uVar27;
-          aGStack_40228[0]._8_8_ = uVar20;
+          aGStack_40228[0]._0_8_ = uVar21;
+          aGStack_40228[0]._8_8_ = uVar16;
           R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData>
                     (&GStack_401b8,&GStack_40288,aGStack_40228,(uint)bStack_402f6,(uint)bStack_402f7
-                     ,uStack_402c4,uVar23,uStack_402f0);
+                     ,uStack_402c4,count,uStack_402f0);
           if (((uint)uStack_40270 & 0x70000) == 0x30000) {
             R_CopyNoTessBspSurfs(puStack_402a8,&GStack_40288);
           }
           *GStack_40288.pos = 0xffffffffffffffff;
-          puVar21 = GStack_40288.pos + 1;
-          iVar9 = iStack_402e0 + (uint)bStack_402f7;
-          iVar24 = iStack_402dc + (uint)bStack_402f6;
+          puVar17 = GStack_40288.pos + 1;
+          iVar8 = iStack_402e0 + (uint)bStack_402f7;
+          iVar18 = iStack_402dc + (uint)bStack_402f6;
         }
         else {
           R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-          *puVar21 = 0xffffffffffffffff;
-          puVar21 = puVar21 + 1;
-          iVar9 = iStack_402e0;
-          iVar24 = iStack_402dc;
+          *puVar17 = 0xffffffffffffffff;
+          puVar17 = puVar17 + 1;
+          iVar8 = iStack_402e0;
+          iVar18 = iStack_402dc;
         }
       }
-      lVar22 = (longlong)puVar21 - (longlong)GStack_40288.start >> 3;
-      uVar16 = truncate_cast<unsigned_int,__int64>(lVar22);
-      pGVar5 = pGStack_40258;
-      if (uVar16 != 0) {
-        pGVar4 = pGStack_40258->bspSurfList;
-        pGVar4->count = uVar16;
-        pGVar4->stream = GStack_40288.start;
+      val = (longlong)puVar17 - (longlong)GStack_40288.start >> 3;
+      uVar13 = truncate_cast<unsigned_int,__int64>(val);
+      pGVar4 = pGStack_40258;
+      if (uVar13 != 0) {
+        pGVar3 = pGStack_40258->bspSurfList;
+        pGVar3->count = uVar13;
+        pGVar3->stream = GStack_40288.start;
       }
       if (rg.stats != (trStatistics_t *)0x0) {
         GVar1 = pGStack_40258->drawlistType;
         (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_402cc;
-        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar22;
+        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
         (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_402f4 - uStack_402d0;
         (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_40258->dataLimit;
-        (rg.stats)->numBSPPrepassBatches[(int)GVar1] = iVar9;
-        (rg.stats)->numBSPBatches[(int)GVar1] = iVar24;
+        (rg.stats)->numBSPPrepassBatches[(int)GVar1] = iVar8;
+        (rg.stats)->numBSPBatches[(int)GVar1] = iVar18;
       }
-      if (bVar26) {
+      if (bVar20) {
         Com_sprintfPos_truncate
                   (acStack_40068,0x40000,&iStack_402ec,
                    "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -2241,23 +2254,23 @@ LAB_1421ed8e5:
                   (acStack_40068,0x40000,&iStack_402ec,
                    "Note: surfs with tess = %d (TESSELLATION_TESS_BUCKET) emit duplicated surfs with tess = %d (TESSELLATION_NO_TESS_BUCKET ) which are not shown in this file."
                   );
-        R_GetDrawListTypeName(pGVar5->drawlistType);
+        R_GetDrawListTypeName(pGVar4->drawlistType);
         Com_sprintf<256>(&acStack_40168,"r_stats_bsp_%s_%s.csv");
-        fVar13 = FS_FOpenFileWrite(acStack_40168);
-        if (fVar13.handle.handle == -1) {
+        h = FS_FOpenFileWrite(acStack_40168);
+        if (h.handle.handle == -1) {
           Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
         }
         else {
           Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-          FS_Write(acStack_40068,(longlong)iStack_402ec,fVar13);
-          FS_FCloseFile(fVar13);
+          FS_Write(acStack_40068,(longlong)iStack_402ec,h);
+          FS_FCloseFile(h);
         }
       }
       goto LAB_1421edb92;
     }
-    if (uVar23 != 0) {
-      if (!bVar6) {
-        uVar23 = uStack_402f4 - uStack_402f0;
+    if (count != 0) {
+      if (!bVar5) {
+        count = uStack_402f4 - uStack_402f0;
       }
       GStack_401b8._padding_ = pGStack_402c0->_padding_;
       GStack_401b8._padding_ = pGStack_402c0->_padding_;
@@ -2269,21 +2282,21 @@ LAB_1421ed8e5:
       GStack_401b8.debugFastSunShadow = pGStack_402c0->debugFastSunShadow;
       GStack_401b8._60_4_ = *(undefined4 *)&pGStack_402c0->field_0x3c;
       GStack_401b8.surfaceCastsSunShadow = pGStack_402c0->surfaceCastsSunShadow;
-      aGStack_40228[0]._0_8_ = uVar27;
-      aGStack_40228[0]._8_8_ = uVar20;
+      aGStack_40228[0]._0_8_ = uVar21;
+      aGStack_40228[0]._8_8_ = uVar16;
       R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData>
                 (&GStack_401b8,&GStack_40288,aGStack_40228,(uint)bStack_402f6,(uint)bStack_402f7,
-                 uStack_402c4,uVar23,uStack_402f0);
-      puVar21 = GStack_40288.pos;
-      if ((uStack_40270 == uVar25) && (uStack_401f0 == 0)) {
+                 uStack_402c4,count,uStack_402f0);
+      puVar17 = GStack_40288.pos;
+      if ((uStack_40270 == uVar19) && (uStack_401f0 == 0)) {
         bStack_402f6 = 0;
         bStack_402f7 = 0;
       }
       else {
         bStack_402f6 = 1;
-        if ((bVar6) ||
-           (((char)uStack_40248 == '\0' || (((uint)pMVar3->techniqueSet->flags >> 0xc & 1) == 0))))
-        {
+        if ((bVar5) ||
+           (((char)uStack_40248 == '\0' || (((uint)material->techniqueSet->flags >> 0xc & 1) == 0)))
+           ) {
           bStack_402f7 = 1;
         }
         else {
@@ -2292,26 +2305,26 @@ LAB_1421ed8e5:
         iStack_402dc = iStack_402dc + 1;
         iStack_402e0 = iStack_402e0 + (uint)bStack_402f7;
         if (((uint)uStack_40270 & 0x70000) == 0x30000) {
-          if ((uVar16 & 0x70000) == 0x30000) {
-            if (((uVar25 ^ uStack_40270) & 0x1f8000000) != 0) {
+          if ((uVar13 & 0x70000) == 0x30000) {
+            if (((uVar19 ^ uStack_40270) & 0x1f8000000) != 0) {
               R_CopyNoTessBspSurfs(puStack_402a8,&GStack_40288);
               puStack_402a8 = GStack_40288.pos;
-              puVar21 = GStack_40288.pos;
+              puVar17 = GStack_40288.pos;
             }
           }
           else {
             R_CopyNoTessBspSurfs(puStack_402a8,&GStack_40288);
-            puVar21 = GStack_40288.pos;
+            puVar17 = GStack_40288.pos;
           }
         }
-        else if ((uVar16 & 0x70000) == 0x30000) {
+        else if ((uVar13 & 0x70000) == 0x30000) {
           puStack_402a8 = GStack_40288.pos;
         }
       }
     }
   }
-  else if (uVar23 != 0) goto LAB_1421ed786;
-  if ((bVar6) && (uStack_402f0 != uStack_402f4)) {
+  else if (count != 0) goto LAB_1421ed786;
+  if ((bVar5) && (uStack_402f0 != uStack_402f4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,
@@ -2321,39 +2334,39 @@ LAB_1421ed8e5:
   uStack_401f0 = uStack_40298;
   uStack_401e8 = uStack_40290;
   uStack_402c4 = uStack_402b4;
-  uVar23 = 0;
+  count = 0;
   uStack_402b8 = (pGVar2->tris).posOffset;
   uStack_402e8 = pGVar2->transientZone;
-  bVar6 = (uVar18 & 0x50000) != 0;
-  uVar16 = (uint)pMVar3->techniqueSet->flags;
-  uStack_40248 = (ulonglong)CONCAT31((uint3)(uVar16 >> 0x14),(char)(uVar16 >> 0xc)) &
+  bVar5 = (uVar14 & 0x50000) != 0;
+  uVar13 = (uint)material->techniqueSet->flags;
+  uStack_40248 = (ulonglong)CONCAT31((uint3)(uVar13 >> 0x14),(char)(uVar13 >> 0xc)) &
                  0xffffffffffffff01;
   uStack_402f0 = uStack_402f4;
   uStack_40270 = uStack_40290;
-  uVar27 = uStack_40298;
-  uVar20 = uStack_40290;
+  uVar21 = uStack_40298;
+  uVar16 = uStack_40290;
 LAB_1421ed786:
-  if ((bVar7) || (uVar23 == 0)) {
+  if ((bVar6) || (count == 0)) {
     uStack_402c8 = (pGVar2->tris).baseIndex;
     uStack_402d8 = 0;
     uStack_402d4 = pGVar2->surfDataIndex;
     uStack_402e4 = (uint)pGVar2->lightmapIndex;
   }
   uStack_402d8 = uStack_402d8 + (uint)(pGVar2->tris).triCount * 3;
-  uVar23 = uVar23 + 1;
-  uStack_40250 = uVar23;
-  if (pMStack_40240 != pMVar3) {
+  count = count + 1;
+  uStack_40250 = count;
+  if (pMStack_40240 != material) {
     R_AccumulateMaterialRenderTechflags
-              (pMVar3,aGStack_402b0,
+              (material,aGStack_402b0,
                (vec3_t *)
                ((longlong)&((((rgp.world)->surfaces).surfaceBounds)->bounds).midPoint + lStack_40200
                ));
-    pMStack_40240 = pMVar3;
+    pMStack_40240 = material;
   }
   iStack_402cc = iStack_402cc + 1;
-  pBVar17 = pBStack_40268;
-  param_1 = pGStack_402c0;
-  if (bVar26) {
+  iter = pBStack_40268;
+  userData = pGStack_402c0;
+  if (bVar20) {
     if (iStack_402ec == 0) {
       Com_sprintfPos_truncate
                 (acStack_40068,0x40000,&iStack_402ec,
@@ -2362,9 +2375,9 @@ LAB_1421ed786:
     }
     Com_sprintfPos_truncate
               (acStack_40068,0x40000,&iStack_402ec,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-    pBVar17 = pBStack_40268;
-    param_1 = pGStack_402c0;
-    uVar23 = uStack_40250;
+    iter = pBStack_40268;
+    userData = pGStack_402c0;
+    count = uStack_40250;
   }
   goto LAB_1421ed1a8;
 }
@@ -2428,36 +2441,36 @@ LAB_1421ed786:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData,1,0>
-          (GfxGetBspSurfListCameraLitData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetBspSurfListCameraLitData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
   GfxSurface *pGVar2;
-  Material *pMVar3;
-  GfxBspSurfList *pGVar4;
-  GfxBspSurfListOut *pGVar5;
+  Material *material;
+  GfxBspSurfList *pGVar3;
+  GfxBspSurfListOut *pGVar4;
+  bool bVar5;
   bool bVar6;
-  bool bVar7;
-  GfxSurfaceFlags GVar8;
-  int iVar9;
-  char *pcVar10;
-  GfxIndexedIndirectArgs *pGVar11;
-  ulonglong uVar12;
-  fileHandle_t fVar13;
-  undefined4 *puVar14;
-  uint uVar15;
-  uint uVar16;
-  BitArrayIterator *pBVar17;
+  GfxSurfaceFlags GVar7;
+  int iVar8;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar9;
+  ulonglong uVar10;
+  fileHandle_t h;
+  undefined4 *puVar11;
+  uint uVar12;
+  uint uVar13;
+  BitArrayIterator *iter;
+  ulonglong uVar14;
+  bool bVar15;
+  ulonglong uVar16;
+  ulong64 *puVar17;
+  longlong val;
+  uint count;
   ulonglong uVar18;
   bool bVar19;
-  ulonglong uVar20;
-  ulong64 *puVar21;
-  longlong lVar22;
-  uint uVar23;
-  ulonglong uVar24;
-  bool bVar25;
-  ulong64 uVar26;
+  ulong64 uVar20;
   byte bStack_402f7;
   byte bStack_402f6;
   uint uStack_402f4;
@@ -2500,11 +2513,11 @@ R_AddBspSurfaces<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitD
   char acStack_40068 [262184];
   
   uStack_401f8 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_402c0 = param_1;
-  uStack_40260 = param_2;
-  pGStack_40258 = param_4;
-  uStack_40250 = param_3;
+  GVar1 = out->drawlistType;
+  pGStack_402c0 = userData;
+  uStack_40260 = iterBegin;
+  pGStack_40258 = out;
+  uStack_40250 = iterEnd;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -2512,29 +2525,29 @@ R_AddBspSurfaces<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitD
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar10 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar10);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetBspSurfListCameraLitData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_40270 = (BitArrayIterator *)&param_1->_padding_;
-  uVar23 = 0;
-  uVar15 = 0;
-  uVar16 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar16 != 0) {
-    puVar14 = (undefined4 *)param_1->_padding_;
-    uVar20 = (ulonglong)uVar16;
-    uVar15 = uVar23;
+            (userData,iterBegin,iterEnd);
+  pBStack_40270 = (BitArrayIterator *)&userData->_padding_;
+  count = 0;
+  uVar12 = 0;
+  uVar13 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar13 != 0) {
+    puVar11 = (undefined4 *)userData->_padding_;
+    uVar16 = (ulonglong)uVar13;
+    uVar12 = count;
     do {
-      uVar15 = uVar15 + POPCOUNT(*puVar14);
-      puVar14 = puVar14 + 1;
-      uVar20 = uVar20 - 1;
-    } while (uVar20 != 0);
+      uVar12 = uVar12 + POPCOUNT(*puVar11);
+      puVar11 = puVar11 + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
-  param_4->dataLimit = uVar15 * 2 + 1;
+  out->dataLimit = uVar12 * 2 + 1;
   uStack_402c8 = 0xffffffff;
   uStack_402d4 = 0xffffffff;
-  bVar6 = R_BeginBspSurfList(&GStack_40288,param_4,&uStack_402d4);
-  if (!bVar6) {
+  bVar5 = R_BeginBspSurfList(&GStack_40288,out,&uStack_402d4);
+  if (!bVar5) {
 LAB_1421eead7:
     Sys_ProfEndNamedEvent();
     Profile_EndInternal((double *)0x0);
@@ -2550,7 +2563,7 @@ LAB_1421eead7:
   uStack_402dc = 0;
   uStack_402e4 = 0xffff;
   uStack_402e8 = 0xffff;
-  bVar6 = false;
+  bVar5 = false;
   uStack_402f0 = uStack_402d4;
   uStack_402f4 = uStack_402d4;
   if (frontEndDataOut->bspIndirectArgs == (GfxIndexedIndirectArgs *)0x0) {
@@ -2566,41 +2579,41 @@ LAB_1421eead7:
   bStack_402f7 = 0;
   iStack_402d0 = 0;
   iStack_402e0 = 0;
-  bVar25 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+  bVar19 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
   iStack_402ec = 0;
-  uVar16 = param_4->dataLimit + uStack_402d4;
-  if (uStack_402d4 < uVar16) {
-    pGVar11 = pGStack_40248 + uStack_402d4;
-    uVar20 = (ulonglong)(uVar16 - uStack_402d4);
+  uVar13 = out->dataLimit + uStack_402d4;
+  if (uStack_402d4 < uVar13) {
+    pGVar9 = pGStack_40248 + uStack_402d4;
+    uVar16 = (ulonglong)(uVar13 - uStack_402d4);
     do {
       aGStack_40228[0].packed.p0 = 0;
       aGStack_40228[0].packed.p1 = 0;
-      pGVar11->indexCountPerInstance = 0;
-      pGVar11->instanceCount = 0;
-      pGVar11->startIndexLocation = 0;
-      pGVar11->baseVertexLocation = 0;
-      pGVar11->startInstanceLocation = 0xfffffffe;
-      pGVar11 = pGVar11 + 1;
-      uVar20 = uVar20 - 1;
-    } while (uVar20 != 0);
+      pGVar9->indexCountPerInstance = 0;
+      pGVar9->instanceCount = 0;
+      pGVar9->startIndexLocation = 0;
+      pGVar9->baseVertexLocation = 0;
+      pGVar9->startInstanceLocation = 0xfffffffe;
+      pGVar9 = pGVar9 + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
-  uVar26 = 0xffffffffffffffff;
   uVar20 = 0xffffffffffffffff;
-  puVar21 = GStack_40288.pos;
+  uVar16 = 0xffffffffffffffff;
+  puVar17 = GStack_40288.pos;
 LAB_1421ee14c:
-  pBVar17 = (BitArrayIterator *)&param_1->_padding_;
+  iter = (BitArrayIterator *)&userData->_padding_;
 LAB_1421ee150:
-  bVar7 = BitArrayIterator::Advance(pBVar17);
-  if (bVar7) goto code_r0x0001421ee160;
+  bVar6 = BitArrayIterator::Advance(iter);
+  if (bVar6) goto code_r0x0001421ee160;
   goto LAB_1421ee833;
 code_r0x0001421ee160:
-  uVar16 = (int)param_1->_padding_ + pBVar17->index;
-  uVar18 = (ulonglong)uVar16;
-  uStack_402b4 = uVar16;
-  if ((uVar16 < *(uint *)((longlong)&param_1->_padding_ + 4)) ||
-     ((uint)param_1->_padding_ <= uVar16)) goto LAB_1421ee150;
-  if ((*(uint *)((ulonglong)(uVar16 >> 5) * 4 + param_1->_padding_) &
-      0x80000000U >> (sbyte)(uVar16 & 0x1f)) == 0) {
+  uVar13 = (int)userData->_padding_ + iter->index;
+  uVar14 = (ulonglong)uVar13;
+  uStack_402b4 = uVar13;
+  if ((uVar13 < *(uint *)((longlong)&userData->_padding_ + 4)) ||
+     ((uint)userData->_padding_ <= uVar13)) goto LAB_1421ee150;
+  if ((*(uint *)((ulonglong)(uVar13 >> 5) * 4 + userData->_padding_) &
+      0x80000000U >> (sbyte)(uVar13 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1ce,
                        ASSERT_TYPE_ASSERT,
@@ -2609,68 +2622,68 @@ code_r0x0001421ee160:
   if (rg.drawUmbraOccluders != 0) {
     pGVar2 = ((rgp.world)->surfaces).surfaces;
     if (rg.drawUmbraOccluders == 1) {
-      GVar8 = ~pGVar2[uVar18].flags;
+      GVar7 = ~pGVar2[uVar14].flags;
     }
     else {
       if (rg.drawUmbraOccluders != 2) goto LAB_1421ee21e;
-      GVar8 = pGVar2[uVar18].flags;
+      GVar7 = pGVar2[uVar14].flags;
     }
-    if ((GVar8 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421ee14c;
+    if ((GVar7 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421ee14c;
   }
 LAB_1421ee21e:
-  if (((param_1->debugFastSunShadow != 0) &&
-      ((param_1->surfaceCastsSunShadow[uVar16 >> 5] >> (uVar16 & 0x1f) & 1) == 0)) ||
-     (bVar7 = R_ShouldDrawTransientZoneSurface(uVar16,&pGStack_40258->missingTransient), !bVar7))
+  if (((userData->debugFastSunShadow != 0) &&
+      ((userData->surfaceCastsSunShadow[uVar13 >> 5] >> (uVar13 & 0x1f) & 1) == 0)) ||
+     (bVar6 = R_ShouldDrawTransientZoneSurface(uVar13,&pGStack_40258->missingTransient), !bVar6))
   goto LAB_1421ee14c;
-  if ((uVar16 < uStack_40260) || (uStack_40250 <= uVar16)) {
+  if ((uVar13 < uStack_40260) || (uStack_40250 <= uVar13)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
   }
-  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar18;
-  pMVar3 = pGVar2->material;
-  pBVar17 = pBStack_40270;
-  param_1 = pGStack_402c0;
-  pMStack_40238 = pMVar3;
-  if ((pMVar3->surfaceFlags & 0x80) != 0) goto LAB_1421ee150;
-  lStack_40200 = uVar18 * 0x18;
+  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar14;
+  material = pGVar2->material;
+  iter = pBStack_40270;
+  userData = pGStack_402c0;
+  pMStack_40238 = material;
+  if ((material->surfaceFlags & 0x80) != 0) goto LAB_1421ee150;
+  lStack_40200 = uVar14 * 0x18;
   if (((r_showCullBSP->current).enabled != false) && ((r_showCull->current).integer == 0)) {
     R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                  &((rgp.world)->surfaces).surfaceBounds[uVar18].bounds,&colorGreen,
+                  &((rgp.world)->surfaces).surfaceBounds[uVar14].bounds,&colorGreen,
                   (r_showCullMode->current).integer != 0);
   }
   if (rg.distortion == false) {
-    if (pMVar3->techniqueSet == (MaterialTechniqueSet *)0x0) {
+    if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28f,
                          ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
     }
-    pBVar17 = pBStack_40270;
-    param_1 = pGStack_402c0;
-    if ((pMVar3->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421ee150;
+    iter = pBStack_40270;
+    userData = pGStack_402c0;
+    if ((material->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421ee150;
   }
-  uStack_40298 = pGStack_40208[uVar16].packed.p0;
-  uVar18 = pGStack_40208[uVar16].packed.p1;
-  if (((uint)uVar18 & 0x70000) == 0x30000) {
+  uStack_40298 = pGStack_40208[uVar13].packed.p0;
+  uVar14 = pGStack_40208[uVar13].packed.p1;
+  if (((uint)uVar14 & 0x70000) == 0x30000) {
     if (rg.tessellation == 0) {
-      uVar18 = uVar18 & 0xfffffffffffaffff | 0x20000;
+      uVar14 = uVar14 & 0xfffffffffffaffff | 0x20000;
     }
     else if (rg.enableNoTessBuckets == false) {
-      uStack_40290 = uVar18;
-      iVar9 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uVar16);
-      if (iVar9 == 0) {
-        uVar18 = uVar18 & 0xfffffffffff9ffff | 0x10000;
+      uStack_40290 = uVar14;
+      iVar8 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uVar13);
+      if (iVar8 == 0) {
+        uVar14 = uVar14 & 0xfffffffffff9ffff | 0x10000;
       }
       else {
-        uVar18 = uVar18 & 0xfffffffffffaffff | 0x20000;
+        uVar14 = uVar14 & 0xfffffffffffaffff | 0x20000;
       }
     }
   }
   uStack_40298 = 0;
-  uVar24 = uVar18 & 0x1f807ffff;
-  uVar16 = (uint)uVar24;
-  uStack_40290 = uVar24;
-  if ((uVar16 & 0x70000) == 0x40000) {
+  uVar18 = uVar14 & 0x1f807ffff;
+  uVar13 = (uint)uVar18;
+  uStack_40290 = uVar18;
+  if ((uVar13 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,
@@ -2678,49 +2691,49 @@ LAB_1421ee21e:
   }
   if ((((pGVar2->tris).baseIndex == uStack_402dc + uStack_402cc) &&
       (pGVar2->surfDataIndex == uStack_402d8)) && (pGVar2->lightmapIndex == (ushort)uStack_402e4)) {
-    bVar7 = false;
+    bVar6 = false;
   }
   else {
-    bVar7 = true;
+    bVar6 = true;
   }
-  if (((((uVar24 != uStack_40268) || (uStack_401f0 != 0)) ||
-       ((bVar6 && ((pGVar2->tris).posOffset != uStack_402b8)))) ||
-      (pGVar2->transientZone != uStack_402e8)) || ((bVar6 && (bVar7)))) {
-    bVar19 = true;
-  }
-  else {
-    bVar19 = false;
-  }
-  if (((bVar6) || (uVar23 == 0)) || ((!bVar19 && (!bVar7)))) {
-    bVar7 = false;
+  if (((((uVar18 != uStack_40268) || (uStack_401f0 != 0)) ||
+       ((bVar5 && ((pGVar2->tris).posOffset != uStack_402b8)))) ||
+      (pGVar2->transientZone != uStack_402e8)) || ((bVar5 && (bVar6)))) {
+    bVar15 = true;
   }
   else {
-    bVar7 = true;
-    uVar12 = (ulonglong)uStack_402f4;
-    pGStack_40248[uVar12].indexCountPerInstance = uStack_402dc;
-    pGStack_40248[uVar12].instanceCount = 1;
-    pGStack_40248[uVar12].startIndexLocation = uStack_402cc;
-    pGStack_40248[uVar12].baseVertexLocation = uStack_402d8;
-    pGStack_40248[uVar12].startInstanceLocation = uStack_402e4 & 0xffff;
+    bVar15 = false;
+  }
+  if (((bVar5) || (count == 0)) || ((!bVar15 && (!bVar6)))) {
+    bVar6 = false;
+  }
+  else {
+    bVar6 = true;
+    uVar10 = (ulonglong)uStack_402f4;
+    pGStack_40248[uVar10].indexCountPerInstance = uStack_402dc;
+    pGStack_40248[uVar10].instanceCount = 1;
+    pGStack_40248[uVar10].startIndexLocation = uStack_402cc;
+    pGStack_40248[uVar10].baseVertexLocation = uStack_402d8;
+    pGStack_40248[uVar10].startInstanceLocation = uStack_402e4 & 0xffff;
     uStack_402f4 = uStack_402f4 + 1;
   }
-  if (bVar19) {
-    if (GStack_40288.end <= puVar21) {
+  if (bVar15) {
+    if (GStack_40288.end <= puVar17) {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
 LAB_1421ee833:
       R_UpdateViewMaterialRenderTechflags(aGStack_402b0);
-      iVar9 = iStack_402e0;
-      if (uVar23 != 0) {
-        if (puVar21 < GStack_40288.end) {
-          if (!bVar6) {
-            uVar18 = (ulonglong)uStack_402f4;
-            pGStack_40248[uVar18].indexCountPerInstance = uStack_402dc;
-            pGStack_40248[uVar18].instanceCount = 1;
-            pGStack_40248[uVar18].startIndexLocation = uStack_402cc;
-            pGStack_40248[uVar18].baseVertexLocation = uStack_402d8;
-            pGStack_40248[uVar18].startInstanceLocation = uStack_402e4 & 0xffff;
+      iVar8 = iStack_402e0;
+      if (count != 0) {
+        if (puVar17 < GStack_40288.end) {
+          if (!bVar5) {
+            uVar14 = (ulonglong)uStack_402f4;
+            pGStack_40248[uVar14].indexCountPerInstance = uStack_402dc;
+            pGStack_40248[uVar14].instanceCount = 1;
+            pGStack_40248[uVar14].startIndexLocation = uStack_402cc;
+            pGStack_40248[uVar14].baseVertexLocation = uStack_402d8;
+            pGStack_40248[uVar14].startInstanceLocation = uStack_402e4 & 0xffff;
             uStack_402f4 = uStack_402f4 + 1;
-            uVar23 = uStack_402f4 - uStack_402f0;
+            count = uStack_402f4 - uStack_402f0;
           }
           GStack_401b8._padding_ = pGStack_402c0->_padding_;
           GStack_401b8._padding_ = pGStack_402c0->_padding_;
@@ -2732,43 +2745,43 @@ LAB_1421ee833:
           GStack_401b8.debugFastSunShadow = pGStack_402c0->debugFastSunShadow;
           GStack_401b8._60_4_ = *(undefined4 *)&pGStack_402c0->field_0x3c;
           GStack_401b8.surfaceCastsSunShadow = pGStack_402c0->surfaceCastsSunShadow;
-          aGStack_40228[0]._0_8_ = uVar26;
-          aGStack_40228[0]._8_8_ = uVar20;
+          aGStack_40228[0]._0_8_ = uVar20;
+          aGStack_40228[0]._8_8_ = uVar16;
           R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData>
                     (&GStack_401b8,&GStack_40288,aGStack_40228,(uint)bStack_402f7,(uint)bStack_402f6
-                     ,uStack_402c8,uVar23,uStack_402f0);
+                     ,uStack_402c8,count,uStack_402f0);
           if (((uint)uStack_40268 & 0x70000) == 0x30000) {
             R_CopyNoTessBspSurfs(puStack_402a8,&GStack_40288);
           }
           *GStack_40288.pos = 0xffffffffffffffff;
-          puVar21 = GStack_40288.pos + 1;
-          iVar9 = iStack_402e0 + (uint)bStack_402f7;
+          puVar17 = GStack_40288.pos + 1;
+          iVar8 = iStack_402e0 + (uint)bStack_402f7;
         }
         else {
           R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-          *puVar21 = 0xffffffffffffffff;
-          puVar21 = puVar21 + 1;
-          iVar9 = iStack_402e0;
+          *puVar17 = 0xffffffffffffffff;
+          puVar17 = puVar17 + 1;
+          iVar8 = iStack_402e0;
         }
       }
-      lVar22 = (longlong)puVar21 - (longlong)GStack_40288.start >> 3;
-      uVar16 = truncate_cast<unsigned_int,__int64>(lVar22);
-      pGVar5 = pGStack_40258;
-      if (uVar16 != 0) {
-        pGVar4 = pGStack_40258->bspSurfList;
-        pGVar4->count = uVar16;
-        pGVar4->stream = GStack_40288.start;
+      val = (longlong)puVar17 - (longlong)GStack_40288.start >> 3;
+      uVar13 = truncate_cast<unsigned_int,__int64>(val);
+      pGVar4 = pGStack_40258;
+      if (uVar13 != 0) {
+        pGVar3 = pGStack_40258->bspSurfList;
+        pGVar3->count = uVar13;
+        pGVar3->stream = GStack_40288.start;
       }
       if (rg.stats != (trStatistics_t *)0x0) {
         GVar1 = pGStack_40258->drawlistType;
         (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_402d0;
-        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar22;
+        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
         (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_402f4 - uStack_402d4;
         (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_40258->dataLimit;
         (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
-        (rg.stats)->numBSPBatches[(int)GVar1] = iVar9;
+        (rg.stats)->numBSPBatches[(int)GVar1] = iVar8;
       }
-      if (bVar25) {
+      if (bVar19) {
         Com_sprintfPos_truncate
                   (acStack_40068,0x40000,&iStack_402ec,
                    "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -2777,23 +2790,23 @@ LAB_1421ee833:
                   (acStack_40068,0x40000,&iStack_402ec,
                    "Note: surfs with tess = %d (TESSELLATION_TESS_BUCKET) emit duplicated surfs with tess = %d (TESSELLATION_NO_TESS_BUCKET ) which are not shown in this file."
                   );
-        R_GetDrawListTypeName(pGVar5->drawlistType);
+        R_GetDrawListTypeName(pGVar4->drawlistType);
         Com_sprintf<256>(&acStack_40168,"r_stats_bsp_%s_%s.csv");
-        fVar13 = FS_FOpenFileWrite(acStack_40168);
-        if (fVar13.handle.handle == -1) {
+        h = FS_FOpenFileWrite(acStack_40168);
+        if (h.handle.handle == -1) {
           Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
         }
         else {
           Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-          FS_Write(acStack_40068,(longlong)iStack_402ec,fVar13);
-          FS_FCloseFile(fVar13);
+          FS_Write(acStack_40068,(longlong)iStack_402ec,h);
+          FS_FCloseFile(h);
         }
       }
       goto LAB_1421eead7;
     }
-    if (uVar23 != 0) {
-      if (!bVar6) {
-        uVar23 = uStack_402f4 - uStack_402f0;
+    if (count != 0) {
+      if (!bVar5) {
+        count = uStack_402f4 - uStack_402f0;
       }
       GStack_401b8._padding_ = pGStack_402c0->_padding_;
       GStack_401b8._padding_ = pGStack_402c0->_padding_;
@@ -2805,13 +2818,13 @@ LAB_1421ee833:
       GStack_401b8.debugFastSunShadow = pGStack_402c0->debugFastSunShadow;
       GStack_401b8._60_4_ = *(undefined4 *)&pGStack_402c0->field_0x3c;
       GStack_401b8.surfaceCastsSunShadow = pGStack_402c0->surfaceCastsSunShadow;
-      aGStack_40228[0]._0_8_ = uVar26;
-      aGStack_40228[0]._8_8_ = uVar20;
+      aGStack_40228[0]._0_8_ = uVar20;
+      aGStack_40228[0]._8_8_ = uVar16;
       R_EmitBspSurf<GfxGetBspSurfListCameraLitInterface,GfxGetBspSurfListCameraLitData>
                 (&GStack_401b8,&GStack_40288,aGStack_40228,(uint)bStack_402f7,(uint)bStack_402f6,
-                 uStack_402c8,uVar23,uStack_402f0);
-      puVar21 = GStack_40288.pos;
-      if ((uStack_40268 == uVar24) && (uStack_401f0 == 0)) {
+                 uStack_402c8,count,uStack_402f0);
+      puVar17 = GStack_40288.pos;
+      if ((uStack_40268 == uVar18) && (uStack_401f0 == 0)) {
         bStack_402f7 = 0;
         bStack_402f6 = 0;
       }
@@ -2820,26 +2833,26 @@ LAB_1421ee833:
         bStack_402f6 = 1;
         iStack_402e0 = iStack_402e0 + 1;
         if (((uint)uStack_40268 & 0x70000) == 0x30000) {
-          if ((uVar16 & 0x70000) == 0x30000) {
-            if (((uVar24 ^ uStack_40268) & 0x1f8000000) != 0) {
+          if ((uVar13 & 0x70000) == 0x30000) {
+            if (((uVar18 ^ uStack_40268) & 0x1f8000000) != 0) {
               R_CopyNoTessBspSurfs(puStack_402a8,&GStack_40288);
               puStack_402a8 = GStack_40288.pos;
-              puVar21 = GStack_40288.pos;
+              puVar17 = GStack_40288.pos;
             }
           }
           else {
             R_CopyNoTessBspSurfs(puStack_402a8,&GStack_40288);
-            puVar21 = GStack_40288.pos;
+            puVar17 = GStack_40288.pos;
           }
         }
-        else if ((uVar16 & 0x70000) == 0x30000) {
+        else if ((uVar13 & 0x70000) == 0x30000) {
           puStack_402a8 = GStack_40288.pos;
         }
       }
     }
   }
-  else if (uVar23 != 0) goto LAB_1421ee6d4;
-  if ((bVar6) && (uStack_402f0 != uStack_402f4)) {
+  else if (count != 0) goto LAB_1421ee6d4;
+  if ((bVar5) && (uStack_402f0 != uStack_402f4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,
@@ -2849,36 +2862,36 @@ LAB_1421ee833:
   uStack_401f0 = uStack_40298;
   uStack_401e8 = uStack_40290;
   uStack_402c8 = uStack_402b4;
-  uVar23 = 0;
+  count = 0;
   uStack_402b8 = (pGVar2->tris).posOffset;
   uStack_402e8 = pGVar2->transientZone;
-  bVar6 = (uVar18 & 0x50000) != 0;
+  bVar5 = (uVar14 & 0x50000) != 0;
   uStack_402f0 = uStack_402f4;
   uStack_40268 = uStack_40290;
-  uVar26 = uStack_40298;
-  uVar20 = uStack_40290;
+  uVar20 = uStack_40298;
+  uVar16 = uStack_40290;
 LAB_1421ee6d4:
-  if ((bVar7) || (uVar23 == 0)) {
+  if ((bVar6) || (count == 0)) {
     uStack_402cc = (pGVar2->tris).baseIndex;
     uStack_402dc = 0;
     uStack_402d8 = pGVar2->surfDataIndex;
     uStack_402e4 = (uint)pGVar2->lightmapIndex;
   }
   uStack_402dc = uStack_402dc + (uint)(pGVar2->tris).triCount * 3;
-  uVar23 = uVar23 + 1;
-  uStack_4024c = uVar23;
-  if (pMStack_40240 != pMVar3) {
+  count = count + 1;
+  uStack_4024c = count;
+  if (pMStack_40240 != material) {
     R_AccumulateMaterialRenderTechflags
-              (pMVar3,aGStack_402b0,
+              (material,aGStack_402b0,
                (vec3_t *)
                ((longlong)&((((rgp.world)->surfaces).surfaceBounds)->bounds).midPoint + lStack_40200
                ));
-    pMStack_40240 = pMVar3;
+    pMStack_40240 = material;
   }
   iStack_402d0 = iStack_402d0 + 1;
-  pBVar17 = pBStack_40270;
-  param_1 = pGStack_402c0;
-  if (bVar25) {
+  iter = pBStack_40270;
+  userData = pGStack_402c0;
+  if (bVar19) {
     if (iStack_402ec == 0) {
       Com_sprintfPos_truncate
                 (acStack_40068,0x40000,&iStack_402ec,
@@ -2887,9 +2900,9 @@ LAB_1421ee6d4:
     }
     Com_sprintfPos_truncate
               (acStack_40068,0x40000,&iStack_402ec,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-    pBVar17 = pBStack_40270;
-    param_1 = pGStack_402c0;
-    uVar23 = uStack_4024c;
+    iter = pBStack_40270;
+    userData = pGStack_402c0;
+    count = uStack_4024c;
   }
   goto LAB_1421ee150;
 }
@@ -2952,8 +2965,7 @@ LAB_1421ee6d4:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData,0,0>
-          (GfxGetSortedBspSurfListData *param_1,uint param_2,uint param_3,GfxBspSurfListOut *param_4
-          )
+          (GfxGetSortedBspSurfListData *userData,uint iterBegin,uint iterEnd,GfxBspSurfListOut *out)
 
 {
   GfxSurface *pGVar1;
@@ -2964,21 +2976,21 @@ R_AddBspSurfaces<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData,0,
   bool bVar6;
   bool bVar7;
   int iVar8;
-  char *pcVar9;
-  GfxIndexedIndirectArgs *pGVar10;
-  fileHandle_t fVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar9;
+  fileHandle_t h;
+  ulonglong uVar10;
+  uint uVar11;
+  GfxSurface **ppGVar12;
+  bool bVar13;
   GfxSurface **ppGVar14;
-  bool bVar15;
-  GfxSurface **ppGVar16;
-  uint uVar17;
-  undefined8 uVar18;
-  ulong64 *puVar19;
-  longlong lVar20;
-  bool bVar21;
-  GfxSurface **ppGVar22;
-  GfxSurface **ppGVar23;
+  uint uVar15;
+  undefined8 uVar16;
+  ulong64 *puVar17;
+  longlong val;
+  bool bVar18;
+  GfxSurface **ppGVar19;
+  GfxSurface **ppGVar20;
   byte bStack_40287;
   byte bStack_40286;
   uint uStack_40284;
@@ -3018,11 +3030,11 @@ R_AddBspSurfaces<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData,0,
   char acStack_40058 [262176];
   
   uStack_40198 = 0xfffffffffffffffe;
-  GVar2 = param_4->drawlistType;
-  pGStack_40228 = param_4;
-  pGStack_40200 = param_1;
-  uStack_401f8 = param_2;
-  uStack_401f4 = param_3;
+  GVar2 = out->drawlistType;
+  pGStack_40228 = out;
+  pGStack_40200 = userData;
+  uStack_401f8 = iterBegin;
+  uStack_401f4 = iterEnd;
   if (GVar2 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -3030,20 +3042,20 @@ R_AddBspSurfaces<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData,0,
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar2);
-  pcVar9 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar9);
-  *(uint *)&param_1->_padding_ = param_2;
-  *(uint *)((longlong)&param_1->_padding_ + 4) = param_3;
-  param_4->dataLimit = (param_3 - param_2) * 2 + 3;
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
+  *(uint *)&userData->_padding_ = iterBegin;
+  *(uint *)((longlong)&userData->_padding_ + 4) = iterEnd;
+  out->dataLimit = (iterEnd - iterBegin) * 2 + 3;
   uStack_40254 = 0xffffffff;
   uStack_40260 = 0xffffffff;
-  bVar6 = R_BeginBspSurfList(&GStack_40220,param_4,&uStack_40260);
+  bVar6 = R_BeginBspSurfList(&GStack_40220,out,&uStack_40260);
   if (bVar6) {
     puStack_40230 = GStack_40220.pos;
     GStack_401b8.packed.p0 = 0xffffffffffffffff;
     ppGStack_40188 = (GfxSurface **)0xffffffffffffffff;
     ppGStack_40190 = (GfxSurface **)0xffffffffffffffff;
-    uVar17 = 0;
+    uVar15 = 0;
     uStack_40264 = 0xffffffff;
     uStack_40268 = 0xffffffff;
     uStack_40238 = 0xffffffff;
@@ -3066,52 +3078,52 @@ R_AddBspSurfaces<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData,0,
     bStack_40287 = 0;
     iStack_4025c = 0;
     iStack_4027c = 0;
-    bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar18 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_40278 = 0;
-    uVar13 = param_4->dataLimit + uStack_40260;
-    if (uStack_40260 < uVar13) {
-      pGVar10 = pGStack_401f0 + uStack_40260;
-      uVar12 = (ulonglong)(uVar13 - uStack_40260);
+    uVar11 = out->dataLimit + uStack_40260;
+    if (uStack_40260 < uVar11) {
+      pGVar9 = pGStack_401f0 + uStack_40260;
+      uVar10 = (ulonglong)(uVar11 - uStack_40260);
       do {
         aGStack_401d8[0].packed.p0 = (GfxSurface **)0x0;
         aGStack_401d8[0].packed.p1 = (GfxSurface **)0x0;
-        pGVar10->indexCountPerInstance = 0;
-        pGVar10->instanceCount = 0;
-        pGVar10->startIndexLocation = 0;
-        pGVar10->baseVertexLocation = 0;
-        pGVar10->startInstanceLocation = 0xfffffffe;
-        pGVar10 = pGVar10 + 1;
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        pGVar9->indexCountPerInstance = 0;
+        pGVar9->instanceCount = 0;
+        pGVar9->startIndexLocation = 0;
+        pGVar9->baseVertexLocation = 0;
+        pGVar9->startInstanceLocation = 0xfffffffe;
+        pGVar9 = pGVar9 + 1;
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    ppGVar22 = (GfxSurface **)0xffffffffffffffff;
-    ppGVar23 = (GfxSurface **)0xffffffffffffffff;
-    uVar18 = (GfxSurface **)0xffffffffffffffff;
-    puVar19 = GStack_40220.pos;
+    ppGVar19 = (GfxSurface **)0xffffffffffffffff;
+    ppGVar20 = (GfxSurface **)0xffffffffffffffff;
+    uVar16 = (GfxSurface **)0xffffffffffffffff;
+    puVar17 = GStack_40220.pos;
 LAB_1421ef063:
     do {
-      uVar13 = (uint)param_1->_padding_;
-      if (*(uint *)((longlong)&param_1->_padding_ + 4) <= uVar13) goto LAB_1421ef6e3;
-      *(uint *)&param_1->_padding_ = uVar13 + 1;
+      uVar11 = (uint)userData->_padding_;
+      if (*(uint *)((longlong)&userData->_padding_ + 4) <= uVar11) goto LAB_1421ef6e3;
+      *(uint *)&userData->_padding_ = uVar11 + 1;
       uStack_40258 = truncate_cast<unsigned_int,__int64>
-                               (((longlong)param_1->surfArray[uVar13] -
+                               (((longlong)userData->surfArray[uVar11] -
                                 (longlong)((rgp.world)->surfaces).surfaces) / 0x28);
-      uVar12 = (ulonglong)uStack_40258;
-      bVar7 = R_ShouldDrawTransientZoneSurface(uStack_40258,&param_4->missingTransient);
+      uVar10 = (ulonglong)uStack_40258;
+      bVar7 = R_ShouldDrawTransientZoneSurface(uStack_40258,&out->missingTransient);
       if (bVar7) {
-        if ((uVar13 < uStack_401f8) || (uStack_401f4 <= uVar13)) {
+        if ((uVar11 < uStack_401f8) || (uStack_401f4 <= uVar11)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                              ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
         }
-        pGVar1 = ((rgp.world)->surfaces).surfaces + uVar12;
+        pGVar1 = ((rgp.world)->surfaces).surfaces + uVar10;
         pMVar3 = pGVar1->material;
-        lStack_401a0 = uVar12 * 0x18;
+        lStack_401a0 = uVar10 * 0x18;
         pMStack_40208 = pMVar3;
         pGStack_401e0 = pGVar1;
         if (((r_showCullBSP->current).enabled != false) && ((r_showCull->current).integer == 0)) {
           R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                        &((rgp.world)->surfaces).surfaceBounds[uVar12].bounds,&colorGreen,
+                        &((rgp.world)->surfaces).surfaceBounds[uVar10].bounds,&colorGreen,
                         (r_showCullMode->current).integer != 0);
         }
         if (rg.distortion == false) {
@@ -3125,31 +3137,31 @@ LAB_1421ef063:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                                0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
           }
-          param_4 = pGStack_40228;
+          out = pGStack_40228;
           if ((pMVar3->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421ef063;
         }
-        GStack_40248._padding_ = pGStack_401a8[uVar12].packed.p0;
-        ppGVar14 = (GfxSurface **)pGStack_401a8[uVar12].packed.p1;
-        if (((uint)ppGVar14 & 0x70000) == 0x30000) {
+        GStack_40248._padding_ = pGStack_401a8[uVar10].packed.p0;
+        ppGVar12 = (GfxSurface **)pGStack_401a8[uVar10].packed.p1;
+        if (((uint)ppGVar12 & 0x70000) == 0x30000) {
           if (rg.tessellation == 0) {
-            ppGVar14 = (GfxSurface **)((ulonglong)ppGVar14 & 0xfffffffffffaffff | 0x20000);
+            ppGVar12 = (GfxSurface **)((ulonglong)ppGVar12 & 0xfffffffffffaffff | 0x20000);
           }
           else if (rg.enableNoTessBuckets == false) {
-            GStack_40248.surfArray = ppGVar14;
+            GStack_40248.surfArray = ppGVar12;
             iVar8 = R_SurfaceHasTessellationCutoff(SCENE_VIEW_CAMERA,uStack_40258);
             if (iVar8 == 0) {
-              ppGVar14 = (GfxSurface **)((ulonglong)ppGVar14 & 0xfffffffffff9ffff | 0x10000);
+              ppGVar12 = (GfxSurface **)((ulonglong)ppGVar12 & 0xfffffffffff9ffff | 0x10000);
             }
             else {
-              ppGVar14 = (GfxSurface **)((ulonglong)ppGVar14 & 0xfffffffffffaffff | 0x20000);
+              ppGVar12 = (GfxSurface **)((ulonglong)ppGVar12 & 0xfffffffffffaffff | 0x20000);
             }
           }
         }
         GStack_40248._padding_ = 0;
-        ppGVar16 = (GfxSurface **)((ulonglong)ppGVar14 & 0x1f807ffff);
-        uVar13 = (uint)ppGVar16;
-        GStack_40248.surfArray = ppGVar16;
-        if ((uVar13 & 0x70000) == 0x40000) {
+        ppGVar14 = (GfxSurface **)((ulonglong)ppGVar12 & 0x1f807ffff);
+        uVar11 = (uint)ppGVar14;
+        GStack_40248.surfArray = ppGVar14;
+        if ((uVar11 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                              ASSERT_TYPE_ASSERT,
@@ -3163,47 +3175,47 @@ LAB_1421ef063:
         else {
           bVar7 = true;
         }
-        if (((((ppGVar16 != (GfxSurface **)uVar18) || (ppGStack_40190 != (GfxSurface **)0x0)) ||
+        if (((((ppGVar14 != (GfxSurface **)uVar16) || (ppGStack_40190 != (GfxSurface **)0x0)) ||
              ((bVar6 && ((pGVar1->tris).posOffset != uStack_40238)))) ||
             (pGVar1->transientZone != uStack_40274)) || ((bVar6 && (bVar7)))) {
-          bVar15 = true;
+          bVar13 = true;
         }
         else {
-          bVar15 = false;
+          bVar13 = false;
         }
-        if (((bVar6) || (uVar17 == 0)) || ((!bVar15 && (!bVar7)))) {
+        if (((bVar6) || (uVar15 == 0)) || ((!bVar13 && (!bVar7)))) {
           bVar7 = false;
         }
         else {
           bVar7 = true;
-          uVar12 = (ulonglong)uStack_40284;
-          pGStack_401f0[uVar12].indexCountPerInstance = uStack_4026c;
-          pGStack_401f0[uVar12].instanceCount = 1;
-          pGStack_401f0[uVar12].startIndexLocation = uStack_40268;
-          pGStack_401f0[uVar12].baseVertexLocation = uStack_40264;
-          pGStack_401f0[uVar12].startInstanceLocation = uStack_40270 & 0xffff;
+          uVar10 = (ulonglong)uStack_40284;
+          pGStack_401f0[uVar10].indexCountPerInstance = uStack_4026c;
+          pGStack_401f0[uVar10].instanceCount = 1;
+          pGStack_401f0[uVar10].startIndexLocation = uStack_40268;
+          pGStack_401f0[uVar10].baseVertexLocation = uStack_40264;
+          pGStack_401f0[uVar10].startInstanceLocation = uStack_40270 & 0xffff;
           uStack_40284 = uStack_40284 + 1;
         }
-        if (bVar15) {
-          if (GStack_40220.end <= puVar19) {
+        if (bVar13) {
+          if (GStack_40220.end <= puVar17) {
             R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-            param_1 = pGStack_40200;
+            userData = pGStack_40200;
             goto LAB_1421ef6e3;
           }
-          if (uVar17 != 0) {
+          if (uVar15 != 0) {
             if (!bVar6) {
-              uVar17 = uStack_40284 - uStack_40280;
+              uVar15 = uStack_40284 - uStack_40280;
             }
             aGStack_401d8[0]._0_8_ = pGStack_40200->_padding_;
             aGStack_401d8[0]._8_8_ = pGStack_40200->surfArray;
-            GStack_401b8.packed.p0 = (ulong64)ppGVar22;
-            GStack_401b8.packed.p1 = (ulong64)ppGVar23;
+            GStack_401b8.packed.p0 = (ulong64)ppGVar19;
+            GStack_401b8.packed.p1 = (ulong64)ppGVar20;
             R_EmitBspSurf<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData>
                       ((GfxGetSortedBspSurfListData *)&aGStack_401d8[0].fields,&GStack_40220,
-                       &GStack_401b8,(uint)bStack_40287,(uint)bStack_40286,uStack_40254,uVar17,
+                       &GStack_401b8,(uint)bStack_40287,(uint)bStack_40286,uStack_40254,uVar15,
                        uStack_40280);
-            puVar19 = GStack_40220.pos;
-            if (((GfxSurface **)uVar18 == ppGVar16) && (ppGStack_40190 == (GfxSurface **)0x0)) {
+            puVar17 = GStack_40220.pos;
+            if (((GfxSurface **)uVar16 == ppGVar14) && (ppGStack_40190 == (GfxSurface **)0x0)) {
               bStack_40287 = 0;
               bStack_40286 = 0;
             }
@@ -3211,20 +3223,20 @@ LAB_1421ef063:
               bStack_40287 = 1;
               bStack_40286 = 1;
               iStack_4027c = iStack_4027c + 1;
-              if (((uint)uVar18 & 0x70000) == 0x30000) {
-                if ((uVar13 & 0x70000) == 0x30000) {
-                  if ((((ulonglong)ppGVar16 ^ uVar18) & 0x1f8000000) != 0) {
+              if (((uint)uVar16 & 0x70000) == 0x30000) {
+                if ((uVar11 & 0x70000) == 0x30000) {
+                  if ((((ulonglong)ppGVar14 ^ uVar16) & 0x1f8000000) != 0) {
                     R_CopyNoTessBspSurfs(puStack_40230,&GStack_40220);
                     puStack_40230 = GStack_40220.pos;
-                    puVar19 = GStack_40220.pos;
+                    puVar17 = GStack_40220.pos;
                   }
                 }
                 else {
                   R_CopyNoTessBspSurfs(puStack_40230,&GStack_40220);
-                  puVar19 = GStack_40220.pos;
+                  puVar17 = GStack_40220.pos;
                 }
               }
-              else if ((uVar13 & 0x70000) == 0x30000) {
+              else if ((uVar11 & 0x70000) == 0x30000) {
                 puStack_40230 = GStack_40220.pos;
               }
             }
@@ -3240,25 +3252,25 @@ LAB_1421ef4db:
           ppGStack_40190 = (GfxSurface **)GStack_40248._padding_;
           ppGStack_40188 = GStack_40248.surfArray;
           uStack_40254 = uStack_40258;
-          uVar17 = 0;
+          uVar15 = 0;
           uStack_40238 = (pGVar1->tris).posOffset;
           uStack_40274 = pGVar1->transientZone;
-          bVar6 = ((ulonglong)ppGVar14 & 0x50000) != 0;
+          bVar6 = ((ulonglong)ppGVar12 & 0x50000) != 0;
           uStack_40280 = uStack_40284;
           GStack_401b8.packed.p0 = (ulong64)GStack_40248.surfArray;
-          uVar18 = GStack_40248.surfArray;
-          ppGVar22 = (GfxSurface **)GStack_40248._padding_;
-          ppGVar23 = GStack_40248.surfArray;
+          uVar16 = GStack_40248.surfArray;
+          ppGVar19 = (GfxSurface **)GStack_40248._padding_;
+          ppGVar20 = GStack_40248.surfArray;
         }
-        else if (uVar17 == 0) goto LAB_1421ef4db;
-        if ((bVar7) || (uVar17 == 0)) {
+        else if (uVar15 == 0) goto LAB_1421ef4db;
+        if ((bVar7) || (uVar15 == 0)) {
           uStack_40268 = (pGVar1->tris).baseIndex;
           uStack_40264 = pGVar1->surfDataIndex;
           uStack_40270 = (uint)pGVar1->lightmapIndex;
           uStack_4026c = 0;
         }
         uStack_4026c = uStack_4026c + (uint)(pGVar1->tris).triCount * 3;
-        uVar17 = uVar17 + 1;
+        uVar15 = uVar15 + 1;
         if (pMStack_401e8 != pMStack_40208) {
           R_AccumulateMaterialRenderTechflags
                     (pMStack_40208,&GStack_40234,
@@ -3268,9 +3280,9 @@ LAB_1421ef4db:
           pMStack_401e8 = pMStack_40208;
         }
         iStack_4025c = iStack_4025c + 1;
-        param_4 = pGStack_40228;
-        param_1 = pGStack_40200;
-        if (bVar21) {
+        out = pGStack_40228;
+        userData = pGStack_40200;
+        if (bVar18) {
           if (iStack_40278 == 0) {
             Com_sprintfPos_truncate
                       (acStack_40058,0x40000,&iStack_40278,
@@ -3280,9 +3292,9 @@ LAB_1421ef4db:
           Com_sprintfPos_truncate
                     (acStack_40058,0x40000,&iStack_40278,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n")
           ;
-          param_4 = pGStack_40228;
-          param_1 = pGStack_40200;
-          uVar18 = GStack_401b8.packed.p0;
+          out = pGStack_40228;
+          userData = pGStack_40200;
+          uVar16 = GStack_401b8.packed.p0;
         }
       }
     } while( true );
@@ -3293,56 +3305,56 @@ LAB_1421ef961:
   return;
 LAB_1421ef6e3:
   R_UpdateViewMaterialRenderTechflags(&GStack_40234);
-  if (uVar17 != 0) {
-    if (puVar19 < GStack_40220.end) {
+  if (uVar15 != 0) {
+    if (puVar17 < GStack_40220.end) {
       if (!bVar6) {
-        uVar12 = (ulonglong)uStack_40284;
-        pGStack_401f0[uVar12].indexCountPerInstance = uStack_4026c;
-        pGStack_401f0[uVar12].instanceCount = 1;
-        pGStack_401f0[uVar12].startIndexLocation = uStack_40268;
-        pGStack_401f0[uVar12].baseVertexLocation = uStack_40264;
-        pGStack_401f0[uVar12].startInstanceLocation = uStack_40270 & 0xffff;
+        uVar10 = (ulonglong)uStack_40284;
+        pGStack_401f0[uVar10].indexCountPerInstance = uStack_4026c;
+        pGStack_401f0[uVar10].instanceCount = 1;
+        pGStack_401f0[uVar10].startIndexLocation = uStack_40268;
+        pGStack_401f0[uVar10].baseVertexLocation = uStack_40264;
+        pGStack_401f0[uVar10].startInstanceLocation = uStack_40270 & 0xffff;
         uStack_40284 = uStack_40284 + 1;
-        uVar17 = uStack_40284 - uStack_40280;
+        uVar15 = uStack_40284 - uStack_40280;
       }
-      GStack_40248._padding_ = param_1->_padding_;
-      GStack_40248.surfArray = param_1->surfArray;
-      aGStack_401d8[0]._0_8_ = ppGVar22;
-      aGStack_401d8[0]._8_8_ = ppGVar23;
+      GStack_40248._padding_ = userData->_padding_;
+      GStack_40248.surfArray = userData->surfArray;
+      aGStack_401d8[0]._0_8_ = ppGVar19;
+      aGStack_401d8[0]._8_8_ = ppGVar20;
       R_EmitBspSurf<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData>
                 (&GStack_40248,&GStack_40220,aGStack_401d8,(uint)bStack_40287,(uint)bStack_40286,
-                 uStack_40254,uVar17,uStack_40280);
-      if (((uint)uVar18 & 0x70000) == 0x30000) {
+                 uStack_40254,uVar15,uStack_40280);
+      if (((uint)uVar16 & 0x70000) == 0x30000) {
         R_CopyNoTessBspSurfs(puStack_40230,&GStack_40220);
       }
       iStack_4027c = iStack_4027c + (uint)bStack_40287;
       *GStack_40220.pos = 0xffffffffffffffff;
-      puVar19 = GStack_40220.pos + 1;
+      puVar17 = GStack_40220.pos + 1;
     }
     else {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-      *puVar19 = 0xffffffffffffffff;
-      puVar19 = puVar19 + 1;
+      *puVar17 = 0xffffffffffffffff;
+      puVar17 = puVar17 + 1;
     }
   }
-  lVar20 = (longlong)puVar19 - (longlong)GStack_40220.start >> 3;
-  uVar17 = truncate_cast<unsigned_int,__int64>(lVar20);
+  val = (longlong)puVar17 - (longlong)GStack_40220.start >> 3;
+  uVar15 = truncate_cast<unsigned_int,__int64>(val);
   pGVar5 = pGStack_40228;
-  if (uVar17 != 0) {
+  if (uVar15 != 0) {
     pGVar4 = pGStack_40228->bspSurfList;
-    pGVar4->count = uVar17;
+    pGVar4->count = uVar15;
     pGVar4->stream = GStack_40220.start;
   }
   if (rg.stats != (trStatistics_t *)0x0) {
     GVar2 = pGStack_40228->drawlistType;
     (rg.stats)->numBSPSurfsSource[(int)GVar2] = iStack_4025c;
-    (rg.stats)->numBSPSurfsEmit[(int)GVar2] = (int)lVar20;
+    (rg.stats)->numBSPSurfsEmit[(int)GVar2] = (int)val;
     (rg.stats)->numBSPIndirectArgs[(int)GVar2] = uStack_40284 - uStack_40260;
     (rg.stats)->numBSPSurfsLimit[(int)GVar2] = pGStack_40228->dataLimit;
     (rg.stats)->numBSPPrepassBatches[(int)GVar2] = 0;
     (rg.stats)->numBSPBatches[(int)GVar2] = iStack_4027c;
   }
-  if (bVar21) {
+  if (bVar18) {
     Com_sprintfPos_truncate
               (acStack_40058,0x40000,&iStack_40278,
                "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -3353,14 +3365,14 @@ LAB_1421ef6e3:
               );
     R_GetDrawListTypeName(pGVar5->drawlistType);
     Com_sprintf<256>(&acStack_40158,"r_stats_bsp_%s_%s.csv");
-    fVar11 = FS_FOpenFileWrite(acStack_40158);
-    if (fVar11.handle.handle == -1) {
+    h = FS_FOpenFileWrite(acStack_40158);
+    if (h.handle.handle == -1) {
       Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
     }
     else {
       Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-      FS_Write(acStack_40058,(longlong)iStack_40278,fVar11);
-      FS_FCloseFile(fVar11);
+      FS_Write(acStack_40058,(longlong)iStack_40278,h);
+      FS_FCloseFile(h);
     }
   }
   goto LAB_1421ef961;
@@ -3424,8 +3436,8 @@ LAB_1421ef6e3:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShadowBspSurfListData,0,0>
-          (GfxGetSpotShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSpotShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxSurface *pGVar1;
@@ -3438,22 +3450,22 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotSh
   bool bVar8;
   bool bVar9;
   int iVar10;
-  char *pcVar11;
-  GfxIndexedIndirectArgs *pGVar12;
-  Material *pMVar13;
-  fileHandle_t fVar14;
-  ulonglong uVar15;
-  uint uVar16;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar11;
+  Material *pMVar12;
+  fileHandle_t h;
+  ulonglong uVar13;
+  uint uVar14;
+  uint uVar15;
+  ulonglong uVar16;
   uint uVar17;
-  ulonglong uVar18;
-  uint uVar19;
-  undefined8 uVar20;
-  ulong64 *puVar21;
-  longlong lVar22;
-  bool bVar23;
-  undefined1 auVar24 [64];
-  undefined8 uVar25;
-  undefined8 uVar26;
+  undefined8 uVar18;
+  ulong64 *puVar19;
+  longlong val;
+  bool bVar20;
+  undefined1 auVar21 [64];
+  undefined8 uVar22;
+  undefined8 uVar23;
   byte bStack_402e7;
   byte bStack_402e6;
   uint uStack_402e4;
@@ -3496,11 +3508,11 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotSh
   char acStack_40068 [262192];
   
   uStack_401d8 = 0xfffffffffffffffe;
-  GVar2 = param_4->drawlistType;
-  pGStack_402b0 = param_4;
-  pGStack_40290 = param_1;
-  uStack_40260 = param_2;
-  uStack_4025c = param_3;
+  GVar2 = out->drawlistType;
+  pGStack_402b0 = out;
+  pGStack_40290 = userData;
+  uStack_40260 = iterBegin;
+  uStack_4025c = iterEnd;
   if (GVar2 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -3508,20 +3520,20 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotSh
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar2);
-  pcVar11 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar11);
-  *(uint *)&param_1->_padding_ = param_2;
-  *(uint *)((longlong)&param_1->_padding_ + 4) = param_3;
-  param_4->dataLimit = (param_3 - param_2) * 2 + 3;
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
+  *(uint *)&userData->_padding_ = iterBegin;
+  *(uint *)((longlong)&userData->_padding_ + 4) = iterEnd;
+  out->dataLimit = (iterEnd - iterBegin) * 2 + 3;
   uStack_402b4 = 0xffffffff;
   uStack_402c0 = 0xffffffff;
-  bVar7 = R_BeginBspSurfList(&GStack_40280,param_4,&uStack_402c0);
+  bVar7 = R_BeginBspSurfList(&GStack_40280,out,&uStack_402c0);
   if (bVar7) {
     puStack_40288 = GStack_40280.pos;
     GStack_40238.packed.p0 = 0xffffffffffffffff;
     uStack_401a0 = 0xffffffffffffffff;
     uStack_401a8 = 0xffffffffffffffff;
-    uVar19 = 0;
+    uVar17 = 0;
     uStack_402c4 = 0xffffffff;
     uStack_402c8 = 0xffffffff;
     uStack_40298 = 0xffffffff;
@@ -3544,112 +3556,112 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotSh
     bStack_402e7 = 0;
     iStack_402bc = 0;
     iStack_402dc = 0;
-    bVar23 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar20 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_402d8 = 0;
-    uVar16 = param_4->dataLimit + uStack_402c0;
-    if (uStack_402c0 < uVar16) {
-      pGVar12 = pGStack_40258 + uStack_402c0;
-      uVar15 = (ulonglong)(uVar16 - uStack_402c0);
+    uVar14 = out->dataLimit + uStack_402c0;
+    if (uStack_402c0 < uVar14) {
+      pGVar11 = pGStack_40258 + uStack_402c0;
+      uVar13 = (ulonglong)(uVar14 - uStack_402c0);
       do {
         uStack_401f8 = 0;
         uStack_401f0 = 0;
-        pGVar12->indexCountPerInstance = 0;
-        pGVar12->instanceCount = 0;
-        pGVar12->startIndexLocation = 0;
-        pGVar12->baseVertexLocation = 0;
-        pGVar12->startInstanceLocation = 0xfffffffe;
-        pGVar12 = pGVar12 + 1;
-        uVar15 = uVar15 - 1;
-      } while (uVar15 != 0);
+        pGVar11->indexCountPerInstance = 0;
+        pGVar11->instanceCount = 0;
+        pGVar11->startIndexLocation = 0;
+        pGVar11->baseVertexLocation = 0;
+        pGVar11->startInstanceLocation = 0xfffffffe;
+        pGVar11 = pGVar11 + 1;
+        uVar13 = uVar13 - 1;
+      } while (uVar13 != 0);
     }
-    uVar25 = 0xffffffffffffffff;
-    uVar26 = 0xffffffffffffffff;
-    uVar20 = 0xffffffffffffffff;
-    puVar21 = GStack_40280.pos;
+    uVar22 = 0xffffffffffffffff;
+    uVar23 = 0xffffffffffffffff;
+    uVar18 = 0xffffffffffffffff;
+    puVar19 = GStack_40280.pos;
 LAB_1421efed6:
     do {
-      uVar16 = (uint)param_1->_padding_;
-      if (*(uint *)((longlong)&param_1->_padding_ + 4) <= uVar16) goto LAB_1421f0591;
-      *(uint *)&param_1->_padding_ = uVar16 + 1;
-      uStack_402b8 = param_1->shadowGeom->sortedSurfIndex[uVar16];
-      uVar15 = (ulonglong)uStack_402b8;
-      bVar8 = R_ShouldDrawTransientZoneSurface(uStack_402b8,&param_4->missingTransient);
+      uVar14 = (uint)userData->_padding_;
+      if (*(uint *)((longlong)&userData->_padding_ + 4) <= uVar14) goto LAB_1421f0591;
+      *(uint *)&userData->_padding_ = uVar14 + 1;
+      uStack_402b8 = userData->shadowGeom->sortedSurfIndex[uVar14];
+      uVar13 = (ulonglong)uStack_402b8;
+      bVar8 = R_ShouldDrawTransientZoneSurface(uStack_402b8,&out->missingTransient);
       if (bVar8) {
-        if ((uVar16 < uStack_40260) || (uStack_4025c <= uVar16)) {
+        if ((uVar14 < uStack_40260) || (uStack_4025c <= uVar14)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                              ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
         }
-        pGVar1 = ((rgp.world)->surfaces).surfaces + uVar15;
-        pMVar13 = pGVar1->material;
-        lStack_40220 = uVar15 * 0x18;
-        pMStack_40268 = pMVar13;
+        pGVar1 = ((rgp.world)->surfaces).surfaces + uVar13;
+        pMVar12 = pGVar1->material;
+        lStack_40220 = uVar13 * 0x18;
+        pMStack_40268 = pMVar12;
         pGStack_40248 = pGVar1;
         if (((r_showCullBSP->current).enabled != false) &&
-           (param_1->sceneViewType == (r_showCull->current).integer)) {
+           (userData->sceneViewType == (r_showCull->current).integer)) {
           R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                        &((rgp.world)->surfaces).surfaceBounds[uVar15].bounds,&colorGreen,
+                        &((rgp.world)->surfaces).surfaceBounds[uVar13].bounds,&colorGreen,
                         (r_showCullMode->current).integer != 0);
         }
         if (rg.distortion == false) {
-          if (pMVar13 == (Material *)0x0) {
+          if (pMVar12 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                                0x28e,ASSERT_TYPE_ASSERT,"(material)","%s");
           }
-          if (pMVar13->techniqueSet == (MaterialTechniqueSet *)0x0) {
+          if (pMVar12->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                                0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
           }
-          param_4 = pGStack_402b0;
-          if ((pMVar13->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421efed6;
+          out = pGStack_402b0;
+          if ((pMVar12->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421efed6;
         }
-        GStack_402a8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40228[uVar15].packed;
-        auVar24 = ZEXT1664((undefined1  [16])GStack_402a8);
-        uStack_401b8 = *(undefined8 *)&param_1->sceneViewType;
-        uVar15 = GStack_402a8.packed.p1;
+        GStack_402a8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40228[uVar13].packed;
+        auVar21 = ZEXT1664((undefined1  [16])GStack_402a8);
+        uStack_401b8 = *(undefined8 *)&userData->sceneViewType;
+        uVar13 = GStack_402a8.packed.p1;
         if (((uint)GStack_402a8.packed.p1 & 0x70000) == 0x30000) {
           if (rg.tessellation == 0) {
-            GStack_402a8.packed.p1 = uVar15 & 0xfffffffffffaffff | 0x20000;
+            GStack_402a8.packed.p1 = uVar13 & 0xfffffffffffaffff | 0x20000;
           }
           else {
             if (rg.enableNoTessBuckets != false) goto LAB_1421f00fb;
             iVar10 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_401b8,uStack_402b8);
             if (iVar10 == 0) {
-              GStack_402a8.packed.p1 = uVar15 & 0xfffffffffff9ffff | 0x10000;
+              GStack_402a8.packed.p1 = uVar13 & 0xfffffffffff9ffff | 0x10000;
             }
             else {
-              GStack_402a8.packed.p1 = uVar15 & 0xfffffffffffaffff | 0x20000;
+              GStack_402a8.packed.p1 = uVar13 & 0xfffffffffffaffff | 0x20000;
             }
           }
         }
 LAB_1421f00fb:
         bVar8 = false;
         uVar6 = GStack_402a8.packed.p1;
-        uVar15 = GStack_402a8.packed.p1 & 0x1f807ffff;
+        uVar13 = GStack_402a8.packed.p1 & 0x1f807ffff;
         auVar4._8_8_ = 0;
-        auVar4._0_8_ = uVar15;
+        auVar4._0_8_ = uVar13;
         GStack_402a8 = (GfxDrawSurf)(auVar4 << 0x40);
-        uVar16 = (uint)uVar15;
-        if ((uVar16 & 0x70000) == 0x40000) {
+        uVar14 = (uint)uVar13;
+        if ((uVar14 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                              ASSERT_TYPE_ASSERT,
                              "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s");
         }
-        uVar17 = auVar24._8_4_ & 0xffff;
-        if (rgp.materialCount <= uVar17) {
+        uVar15 = auVar21._8_4_ & 0xffff;
+        if (rgp.materialCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                              "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
         }
-        pMVar13 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar17]);
-        bVar9 = Material_HasAnimatedOpacity(pMVar13);
-        param_4 = pGStack_402b0;
-        param_1 = pGStack_40290;
+        pMVar12 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar15]);
+        bVar9 = Material_HasAnimatedOpacity(pMVar12);
+        out = pGStack_402b0;
+        userData = pGStack_40290;
         if (bVar9) {
           if ((((pGVar1->tris).baseIndex == uStack_402c8 + uStack_402cc) &&
               (pGVar1->surfDataIndex == uStack_402c4)) &&
@@ -3659,7 +3671,7 @@ LAB_1421f00fb:
           else {
             bVar9 = true;
           }
-          if ((((uVar15 != uVar20) || (uStack_401a8 != 0)) ||
+          if ((((uVar13 != uVar18) || (uStack_401a8 != 0)) ||
               ((bVar7 && ((pGVar1->tris).posOffset != uStack_40298)))) ||
              (pGVar1->transientZone != uStack_402d4)) {
 LAB_1421f0223:
@@ -3675,38 +3687,38 @@ LAB_1421f0275:
               goto LAB_1421f0226;
             }
 LAB_1421f022a:
-            if ((uVar19 == 0) || ((!bVar8 && (!bVar9)))) goto LAB_1421f0275;
+            if ((uVar17 == 0) || ((!bVar8 && (!bVar9)))) goto LAB_1421f0275;
             bVar9 = true;
-            uVar18 = (ulonglong)uStack_402e4;
-            pGStack_40258[uVar18].indexCountPerInstance = uStack_402cc;
-            pGStack_40258[uVar18].instanceCount = 1;
-            pGStack_40258[uVar18].startIndexLocation = uStack_402c8;
-            pGStack_40258[uVar18].baseVertexLocation = uStack_402c4;
-            pGStack_40258[uVar18].startInstanceLocation = uStack_402d0 & 0xffff;
+            uVar16 = (ulonglong)uStack_402e4;
+            pGStack_40258[uVar16].indexCountPerInstance = uStack_402cc;
+            pGStack_40258[uVar16].instanceCount = 1;
+            pGStack_40258[uVar16].startIndexLocation = uStack_402c8;
+            pGStack_40258[uVar16].baseVertexLocation = uStack_402c4;
+            pGStack_40258[uVar16].startInstanceLocation = uStack_402d0 & 0xffff;
             uStack_402e4 = uStack_402e4 + 1;
           }
           if (bVar8) {
-            if (GStack_40280.end <= puVar21) {
+            if (GStack_40280.end <= puVar19) {
               R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-              param_1 = pGStack_40290;
+              userData = pGStack_40290;
               goto LAB_1421f0591;
             }
-            if (uVar19 != 0) {
+            if (uVar17 != 0) {
               if (!bVar7) {
-                uVar19 = uStack_402e4 - uStack_402e0;
+                uVar17 = uStack_402e4 - uStack_402e0;
               }
               aauStack_40218[0]._0_8_ = pGStack_40290->_padding_;
               aauStack_40218[0]._8_8_ = pGStack_40290->shadowGeom;
               aauStack_40218[1]._0_4_ = pGStack_40290->sceneViewType;
               aauStack_40218[1]._4_4_ = *(undefined4 *)&pGStack_40290->field_0x14;
-              GStack_40238.packed.p0 = uVar25;
-              GStack_40238.packed.p1 = uVar26;
+              GStack_40238.packed.p0 = uVar22;
+              GStack_40238.packed.p1 = uVar23;
               R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShadowBspSurfListData>
                         ((GfxGetSpotShadowBspSurfListData *)aauStack_40218,&GStack_40280,
-                         &GStack_40238,(uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar19,
+                         &GStack_40238,(uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar17,
                          uStack_402e0);
-              puVar21 = GStack_40280.pos;
-              if ((uVar20 == uVar15) && (uStack_401a8 == 0)) {
+              puVar19 = GStack_40280.pos;
+              if ((uVar18 == uVar13) && (uStack_401a8 == 0)) {
                 bStack_402e7 = 0;
                 bStack_402e6 = 0;
               }
@@ -3714,20 +3726,20 @@ LAB_1421f022a:
                 bStack_402e7 = 1;
                 bStack_402e6 = 1;
                 iStack_402dc = iStack_402dc + 1;
-                if (((uint)uVar20 & 0x70000) == 0x30000) {
-                  if ((uVar16 & 0x70000) == 0x30000) {
-                    if (((uVar15 ^ uVar20) & 0x1f8000000) != 0) {
+                if (((uint)uVar18 & 0x70000) == 0x30000) {
+                  if ((uVar14 & 0x70000) == 0x30000) {
+                    if (((uVar13 ^ uVar18) & 0x1f8000000) != 0) {
                       R_CopyNoTessBspSurfs(puStack_40288,&GStack_40280);
                       puStack_40288 = GStack_40280.pos;
-                      puVar21 = GStack_40280.pos;
+                      puVar19 = GStack_40280.pos;
                     }
                   }
                   else {
                     R_CopyNoTessBspSurfs(puStack_40288,&GStack_40280);
-                    puVar21 = GStack_40280.pos;
+                    puVar19 = GStack_40280.pos;
                   }
                 }
-                else if ((uVar16 & 0x70000) == 0x30000) {
+                else if ((uVar14 & 0x70000) == 0x30000) {
                   puStack_40288 = GStack_40280.pos;
                 }
               }
@@ -3743,25 +3755,25 @@ LAB_1421f039a:
             uStack_401a8 = GStack_402a8.packed.p0;
             uStack_401a0 = GStack_402a8.packed.p1;
             uStack_402b4 = uStack_402b8;
-            uVar19 = 0;
+            uVar17 = 0;
             uStack_40298 = (pGVar1->tris).posOffset;
             uStack_402d4 = pGVar1->transientZone;
             bVar7 = (uVar6 & 0x50000) != 0;
             uStack_402e0 = uStack_402e4;
             GStack_40238.packed.p0 = GStack_402a8.packed.p1;
-            uVar20 = GStack_402a8.packed.p1;
-            uVar25 = GStack_402a8.packed.p0;
-            uVar26 = GStack_402a8.packed.p1;
+            uVar18 = GStack_402a8.packed.p1;
+            uVar22 = GStack_402a8.packed.p0;
+            uVar23 = GStack_402a8.packed.p1;
           }
-          else if (uVar19 == 0) goto LAB_1421f039a;
-          if ((bVar9) || (uVar19 == 0)) {
+          else if (uVar17 == 0) goto LAB_1421f039a;
+          if ((bVar9) || (uVar17 == 0)) {
             uStack_402c8 = (pGVar1->tris).baseIndex;
             uStack_402c4 = pGVar1->surfDataIndex;
             uStack_402d0 = (uint)pGVar1->lightmapIndex;
             uStack_402cc = 0;
           }
           uStack_402cc = uStack_402cc + (uint)(pGVar1->tris).triCount * 3;
-          uVar19 = uVar19 + 1;
+          uVar17 = uVar17 + 1;
           if (pMStack_40250 != pMStack_40268) {
             R_AccumulateMaterialRenderTechflags
                       (pMStack_40268,&GStack_40294,
@@ -3771,9 +3783,9 @@ LAB_1421f039a:
             pMStack_40250 = pMStack_40268;
           }
           iStack_402bc = iStack_402bc + 1;
-          param_4 = pGStack_402b0;
-          param_1 = pGStack_40290;
-          if (bVar23) {
+          out = pGStack_402b0;
+          userData = pGStack_40290;
+          if (bVar20) {
             if (iStack_402d8 == 0) {
               Com_sprintfPos_truncate
                         (acStack_40068,0x40000,&iStack_402d8,
@@ -3783,9 +3795,9 @@ LAB_1421f039a:
             Com_sprintfPos_truncate
                       (acStack_40068,0x40000,&iStack_402d8,
                        "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-            param_4 = pGStack_402b0;
-            param_1 = pGStack_40290;
-            uVar20 = GStack_40238.packed.p0;
+            out = pGStack_402b0;
+            userData = pGStack_40290;
+            uVar18 = GStack_40238.packed.p0;
           }
         }
       }
@@ -3797,58 +3809,58 @@ LAB_1421f081b:
   return;
 LAB_1421f0591:
   R_UpdateViewMaterialRenderTechflags(&GStack_40294);
-  if (uVar19 != 0) {
-    if (puVar21 < GStack_40280.end) {
+  if (uVar17 != 0) {
+    if (puVar19 < GStack_40280.end) {
       if (!bVar7) {
-        uVar15 = (ulonglong)uStack_402e4;
-        pGStack_40258[uVar15].indexCountPerInstance = uStack_402cc;
-        pGStack_40258[uVar15].instanceCount = 1;
-        pGStack_40258[uVar15].startIndexLocation = uStack_402c8;
-        pGStack_40258[uVar15].baseVertexLocation = uStack_402c4;
-        pGStack_40258[uVar15].startInstanceLocation = uStack_402d0 & 0xffff;
+        uVar13 = (ulonglong)uStack_402e4;
+        pGStack_40258[uVar13].indexCountPerInstance = uStack_402cc;
+        pGStack_40258[uVar13].instanceCount = 1;
+        pGStack_40258[uVar13].startIndexLocation = uStack_402c8;
+        pGStack_40258[uVar13].baseVertexLocation = uStack_402c4;
+        pGStack_40258[uVar13].startInstanceLocation = uStack_402d0 & 0xffff;
         uStack_402e4 = uStack_402e4 + 1;
-        uVar19 = uStack_402e4 - uStack_402e0;
+        uVar17 = uStack_402e4 - uStack_402e0;
       }
-      GStack_402a8.packed.p1 = uVar26;
-      GStack_402a8.packed.p0 = uVar25;
-      aauStack_40218[0]._0_8_ = param_1->_padding_;
-      aauStack_40218[0]._8_8_ = param_1->shadowGeom;
-      aauStack_40218[1]._0_4_ = param_1->sceneViewType;
-      aauStack_40218[1]._4_4_ = *(undefined4 *)&param_1->field_0x14;
+      GStack_402a8.packed.p1 = uVar23;
+      GStack_402a8.packed.p0 = uVar22;
+      aauStack_40218[0]._0_8_ = userData->_padding_;
+      aauStack_40218[0]._8_8_ = userData->shadowGeom;
+      aauStack_40218[1]._0_4_ = userData->sceneViewType;
+      aauStack_40218[1]._4_4_ = *(undefined4 *)&userData->field_0x14;
       R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShadowBspSurfListData>
                 ((GfxGetSpotShadowBspSurfListData *)aauStack_40218,&GStack_40280,&GStack_402a8,
-                 (uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar19,uStack_402e0);
-      if (((uint)uVar20 & 0x70000) == 0x30000) {
+                 (uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar17,uStack_402e0);
+      if (((uint)uVar18 & 0x70000) == 0x30000) {
         R_CopyNoTessBspSurfs(puStack_40288,&GStack_40280);
       }
       iStack_402dc = iStack_402dc + (uint)bStack_402e7;
       *GStack_40280.pos = 0xffffffffffffffff;
-      puVar21 = GStack_40280.pos + 1;
+      puVar19 = GStack_40280.pos + 1;
     }
     else {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-      *puVar21 = 0xffffffffffffffff;
-      puVar21 = puVar21 + 1;
+      *puVar19 = 0xffffffffffffffff;
+      puVar19 = puVar19 + 1;
     }
   }
-  lVar22 = (longlong)puVar21 - (longlong)GStack_40280.start >> 3;
-  uVar19 = truncate_cast<unsigned_int,__int64>(lVar22);
+  val = (longlong)puVar19 - (longlong)GStack_40280.start >> 3;
+  uVar17 = truncate_cast<unsigned_int,__int64>(val);
   pGVar5 = pGStack_402b0;
-  if (uVar19 != 0) {
+  if (uVar17 != 0) {
     pGVar3 = pGStack_402b0->bspSurfList;
-    pGVar3->count = uVar19;
+    pGVar3->count = uVar17;
     pGVar3->stream = GStack_40280.start;
   }
   if (rg.stats != (trStatistics_t *)0x0) {
     GVar2 = pGStack_402b0->drawlistType;
     (rg.stats)->numBSPSurfsSource[(int)GVar2] = iStack_402bc;
-    (rg.stats)->numBSPSurfsEmit[(int)GVar2] = (int)lVar22;
+    (rg.stats)->numBSPSurfsEmit[(int)GVar2] = (int)val;
     (rg.stats)->numBSPIndirectArgs[(int)GVar2] = uStack_402e4 - uStack_402c0;
     (rg.stats)->numBSPSurfsLimit[(int)GVar2] = pGStack_402b0->dataLimit;
     (rg.stats)->numBSPPrepassBatches[(int)GVar2] = 0;
     (rg.stats)->numBSPBatches[(int)GVar2] = iStack_402dc;
   }
-  if (bVar23) {
+  if (bVar20) {
     Com_sprintfPos_truncate
               (acStack_40068,0x40000,&iStack_402d8,
                "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -3859,14 +3871,14 @@ LAB_1421f0591:
               );
     R_GetDrawListTypeName(pGVar5->drawlistType);
     Com_sprintf<256>(&acStack_40168,"r_stats_bsp_%s_%s.csv");
-    fVar14 = FS_FOpenFileWrite(acStack_40168);
-    if (fVar14.handle.handle == -1) {
+    h = FS_FOpenFileWrite(acStack_40168);
+    if (h.handle.handle == -1) {
       Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
     }
     else {
       Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-      FS_Write(acStack_40068,(longlong)iStack_402d8,fVar14);
-      FS_FCloseFile(fVar14);
+      FS_Write(acStack_40068,(longlong)iStack_402d8,h);
+      FS_FCloseFile(h);
     }
   }
   goto LAB_1421f081b;
@@ -3930,8 +3942,8 @@ LAB_1421f0591:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotShadowBspSurfListData,0,0>
-          (GfxGetSpotShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSpotShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxSurface *pGVar1;
@@ -3944,22 +3956,22 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpo
   bool bVar8;
   bool bVar9;
   int iVar10;
-  char *pcVar11;
-  GfxIndexedIndirectArgs *pGVar12;
-  Material *pMVar13;
-  fileHandle_t fVar14;
-  ulonglong uVar15;
-  uint uVar16;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar11;
+  Material *pMVar12;
+  fileHandle_t h;
+  ulonglong uVar13;
+  uint uVar14;
+  uint uVar15;
+  ulonglong uVar16;
   uint uVar17;
-  ulonglong uVar18;
-  uint uVar19;
-  undefined8 uVar20;
-  ulong64 *puVar21;
-  longlong lVar22;
-  bool bVar23;
-  undefined1 auVar24 [64];
-  undefined8 uVar25;
-  undefined8 uVar26;
+  undefined8 uVar18;
+  ulong64 *puVar19;
+  longlong val;
+  bool bVar20;
+  undefined1 auVar21 [64];
+  undefined8 uVar22;
+  undefined8 uVar23;
   byte bStack_402e7;
   byte bStack_402e6;
   uint uStack_402e4;
@@ -4002,11 +4014,11 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpo
   char acStack_40068 [262192];
   
   uStack_401d8 = 0xfffffffffffffffe;
-  GVar2 = param_4->drawlistType;
-  pGStack_402b0 = param_4;
-  pGStack_40290 = param_1;
-  uStack_40260 = param_2;
-  uStack_4025c = param_3;
+  GVar2 = out->drawlistType;
+  pGStack_402b0 = out;
+  pGStack_40290 = userData;
+  uStack_40260 = iterBegin;
+  uStack_4025c = iterEnd;
   if (GVar2 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -4014,20 +4026,20 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpo
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar2);
-  pcVar11 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar11);
-  *(uint *)&param_1->_padding_ = param_2;
-  *(uint *)((longlong)&param_1->_padding_ + 4) = param_3;
-  param_4->dataLimit = (param_3 - param_2) * 2 + 3;
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
+  *(uint *)&userData->_padding_ = iterBegin;
+  *(uint *)((longlong)&userData->_padding_ + 4) = iterEnd;
+  out->dataLimit = (iterEnd - iterBegin) * 2 + 3;
   uStack_402b4 = 0xffffffff;
   uStack_402c0 = 0xffffffff;
-  bVar7 = R_BeginBspSurfList(&GStack_40280,param_4,&uStack_402c0);
+  bVar7 = R_BeginBspSurfList(&GStack_40280,out,&uStack_402c0);
   if (bVar7) {
     puStack_40288 = GStack_40280.pos;
     GStack_40238.packed.p0 = 0xffffffffffffffff;
     uStack_401a0 = 0xffffffffffffffff;
     uStack_401a8 = 0xffffffffffffffff;
-    uVar19 = 0;
+    uVar17 = 0;
     uStack_402c4 = 0xffffffff;
     uStack_402c8 = 0xffffffff;
     uStack_40298 = 0xffffffff;
@@ -4050,112 +4062,112 @@ R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpo
     bStack_402e7 = 0;
     iStack_402bc = 0;
     iStack_402dc = 0;
-    bVar23 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar20 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_402d8 = 0;
-    uVar16 = param_4->dataLimit + uStack_402c0;
-    if (uStack_402c0 < uVar16) {
-      pGVar12 = pGStack_40258 + uStack_402c0;
-      uVar15 = (ulonglong)(uVar16 - uStack_402c0);
+    uVar14 = out->dataLimit + uStack_402c0;
+    if (uStack_402c0 < uVar14) {
+      pGVar11 = pGStack_40258 + uStack_402c0;
+      uVar13 = (ulonglong)(uVar14 - uStack_402c0);
       do {
         uStack_401f8 = 0;
         uStack_401f0 = 0;
-        pGVar12->indexCountPerInstance = 0;
-        pGVar12->instanceCount = 0;
-        pGVar12->startIndexLocation = 0;
-        pGVar12->baseVertexLocation = 0;
-        pGVar12->startInstanceLocation = 0xfffffffe;
-        pGVar12 = pGVar12 + 1;
-        uVar15 = uVar15 - 1;
-      } while (uVar15 != 0);
+        pGVar11->indexCountPerInstance = 0;
+        pGVar11->instanceCount = 0;
+        pGVar11->startIndexLocation = 0;
+        pGVar11->baseVertexLocation = 0;
+        pGVar11->startInstanceLocation = 0xfffffffe;
+        pGVar11 = pGVar11 + 1;
+        uVar13 = uVar13 - 1;
+      } while (uVar13 != 0);
     }
-    uVar25 = 0xffffffffffffffff;
-    uVar26 = 0xffffffffffffffff;
-    uVar20 = 0xffffffffffffffff;
-    puVar21 = GStack_40280.pos;
+    uVar22 = 0xffffffffffffffff;
+    uVar23 = 0xffffffffffffffff;
+    uVar18 = 0xffffffffffffffff;
+    puVar19 = GStack_40280.pos;
 LAB_1421f0da6:
     do {
-      uVar16 = (uint)param_1->_padding_;
-      if (*(uint *)((longlong)&param_1->_padding_ + 4) <= uVar16) goto LAB_1421f1461;
-      *(uint *)&param_1->_padding_ = uVar16 + 1;
-      uStack_402b8 = param_1->shadowGeom->sortedSurfIndex[uVar16];
-      uVar15 = (ulonglong)uStack_402b8;
-      bVar8 = R_ShouldDrawTransientZoneSurface(uStack_402b8,&param_4->missingTransient);
+      uVar14 = (uint)userData->_padding_;
+      if (*(uint *)((longlong)&userData->_padding_ + 4) <= uVar14) goto LAB_1421f1461;
+      *(uint *)&userData->_padding_ = uVar14 + 1;
+      uStack_402b8 = userData->shadowGeom->sortedSurfIndex[uVar14];
+      uVar13 = (ulonglong)uStack_402b8;
+      bVar8 = R_ShouldDrawTransientZoneSurface(uStack_402b8,&out->missingTransient);
       if (bVar8) {
-        if ((uVar16 < uStack_40260) || (uStack_4025c <= uVar16)) {
+        if ((uVar14 < uStack_40260) || (uStack_4025c <= uVar14)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                              ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
         }
-        pGVar1 = ((rgp.world)->surfaces).surfaces + uVar15;
-        pMVar13 = pGVar1->material;
-        lStack_40220 = uVar15 * 0x18;
-        pMStack_40268 = pMVar13;
+        pGVar1 = ((rgp.world)->surfaces).surfaces + uVar13;
+        pMVar12 = pGVar1->material;
+        lStack_40220 = uVar13 * 0x18;
+        pMStack_40268 = pMVar12;
         pGStack_40248 = pGVar1;
         if (((r_showCullBSP->current).enabled != false) &&
-           (param_1->sceneViewType == (r_showCull->current).integer)) {
+           (userData->sceneViewType == (r_showCull->current).integer)) {
           R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                        &((rgp.world)->surfaces).surfaceBounds[uVar15].bounds,&colorGreen,
+                        &((rgp.world)->surfaces).surfaceBounds[uVar13].bounds,&colorGreen,
                         (r_showCullMode->current).integer != 0);
         }
         if (rg.distortion == false) {
-          if (pMVar13 == (Material *)0x0) {
+          if (pMVar12 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                                0x28e,ASSERT_TYPE_ASSERT,"(material)","%s");
           }
-          if (pMVar13->techniqueSet == (MaterialTechniqueSet *)0x0) {
+          if (pMVar12->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
                                0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
           }
-          param_4 = pGStack_402b0;
-          if ((pMVar13->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f0da6;
+          out = pGStack_402b0;
+          if ((pMVar12->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f0da6;
         }
-        GStack_402a8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40228[uVar15].packed;
-        auVar24 = ZEXT1664((undefined1  [16])GStack_402a8);
-        uStack_401b8 = *(undefined8 *)&param_1->sceneViewType;
-        uVar15 = GStack_402a8.packed.p1;
+        GStack_402a8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40228[uVar13].packed;
+        auVar21 = ZEXT1664((undefined1  [16])GStack_402a8);
+        uStack_401b8 = *(undefined8 *)&userData->sceneViewType;
+        uVar13 = GStack_402a8.packed.p1;
         if (((uint)GStack_402a8.packed.p1 & 0x70000) == 0x30000) {
           if (rg.tessellation == 0) {
-            GStack_402a8.packed.p1 = uVar15 & 0xfffffffffffaffff | 0x20000;
+            GStack_402a8.packed.p1 = uVar13 & 0xfffffffffffaffff | 0x20000;
           }
           else {
             if (rg.enableNoTessBuckets != false) goto LAB_1421f0fcb;
             iVar10 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_401b8,uStack_402b8);
             if (iVar10 == 0) {
-              GStack_402a8.packed.p1 = uVar15 & 0xfffffffffff9ffff | 0x10000;
+              GStack_402a8.packed.p1 = uVar13 & 0xfffffffffff9ffff | 0x10000;
             }
             else {
-              GStack_402a8.packed.p1 = uVar15 & 0xfffffffffffaffff | 0x20000;
+              GStack_402a8.packed.p1 = uVar13 & 0xfffffffffffaffff | 0x20000;
             }
           }
         }
 LAB_1421f0fcb:
         bVar8 = false;
         uVar6 = GStack_402a8.packed.p1;
-        uVar15 = GStack_402a8.packed.p1 & 0x1f807ffff;
+        uVar13 = GStack_402a8.packed.p1 & 0x1f807ffff;
         auVar4._8_8_ = 0;
-        auVar4._0_8_ = uVar15;
+        auVar4._0_8_ = uVar13;
         GStack_402a8 = (GfxDrawSurf)(auVar4 << 0x40);
-        uVar16 = (uint)uVar15;
-        if ((uVar16 & 0x70000) == 0x40000) {
+        uVar14 = (uint)uVar13;
+        if ((uVar14 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                              ASSERT_TYPE_ASSERT,
                              "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s");
         }
-        uVar17 = auVar24._8_4_ & 0xffff;
-        if (rgp.materialCount <= uVar17) {
+        uVar15 = auVar21._8_4_ & 0xffff;
+        if (rgp.materialCount <= uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                              "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
         }
-        pMVar13 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar17]);
-        bVar9 = Material_HasAnimatedOpacity(pMVar13);
-        param_4 = pGStack_402b0;
-        param_1 = pGStack_40290;
+        pMVar12 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar15]);
+        bVar9 = Material_HasAnimatedOpacity(pMVar12);
+        out = pGStack_402b0;
+        userData = pGStack_40290;
         if (!bVar9) {
           if ((((pGVar1->tris).baseIndex == uStack_402c8 + uStack_402cc) &&
               (pGVar1->surfDataIndex == uStack_402c4)) &&
@@ -4165,7 +4177,7 @@ LAB_1421f0fcb:
           else {
             bVar9 = true;
           }
-          if ((((uVar15 != uVar20) || (uStack_401a8 != 0)) ||
+          if ((((uVar13 != uVar18) || (uStack_401a8 != 0)) ||
               ((bVar7 && ((pGVar1->tris).posOffset != uStack_40298)))) ||
              (pGVar1->transientZone != uStack_402d4)) {
 LAB_1421f10f3:
@@ -4181,38 +4193,38 @@ LAB_1421f1145:
               goto LAB_1421f10f6;
             }
 LAB_1421f10fa:
-            if ((uVar19 == 0) || ((!bVar8 && (!bVar9)))) goto LAB_1421f1145;
+            if ((uVar17 == 0) || ((!bVar8 && (!bVar9)))) goto LAB_1421f1145;
             bVar9 = true;
-            uVar18 = (ulonglong)uStack_402e4;
-            pGStack_40258[uVar18].indexCountPerInstance = uStack_402cc;
-            pGStack_40258[uVar18].instanceCount = 1;
-            pGStack_40258[uVar18].startIndexLocation = uStack_402c8;
-            pGStack_40258[uVar18].baseVertexLocation = uStack_402c4;
-            pGStack_40258[uVar18].startInstanceLocation = uStack_402d0 & 0xffff;
+            uVar16 = (ulonglong)uStack_402e4;
+            pGStack_40258[uVar16].indexCountPerInstance = uStack_402cc;
+            pGStack_40258[uVar16].instanceCount = 1;
+            pGStack_40258[uVar16].startIndexLocation = uStack_402c8;
+            pGStack_40258[uVar16].baseVertexLocation = uStack_402c4;
+            pGStack_40258[uVar16].startInstanceLocation = uStack_402d0 & 0xffff;
             uStack_402e4 = uStack_402e4 + 1;
           }
           if (bVar8) {
-            if (GStack_40280.end <= puVar21) {
+            if (GStack_40280.end <= puVar19) {
               R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-              param_1 = pGStack_40290;
+              userData = pGStack_40290;
               goto LAB_1421f1461;
             }
-            if (uVar19 != 0) {
+            if (uVar17 != 0) {
               if (!bVar7) {
-                uVar19 = uStack_402e4 - uStack_402e0;
+                uVar17 = uStack_402e4 - uStack_402e0;
               }
               aauStack_40218[0]._0_8_ = pGStack_40290->_padding_;
               aauStack_40218[0]._8_8_ = pGStack_40290->shadowGeom;
               aauStack_40218[1]._0_4_ = pGStack_40290->sceneViewType;
               aauStack_40218[1]._4_4_ = *(undefined4 *)&pGStack_40290->field_0x14;
-              GStack_40238.packed.p0 = uVar25;
-              GStack_40238.packed.p1 = uVar26;
+              GStack_40238.packed.p0 = uVar22;
+              GStack_40238.packed.p1 = uVar23;
               R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotShadowBspSurfListData>
                         ((GfxGetSpotShadowBspSurfListData *)aauStack_40218,&GStack_40280,
-                         &GStack_40238,(uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar19,
+                         &GStack_40238,(uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar17,
                          uStack_402e0);
-              puVar21 = GStack_40280.pos;
-              if ((uVar20 == uVar15) && (uStack_401a8 == 0)) {
+              puVar19 = GStack_40280.pos;
+              if ((uVar18 == uVar13) && (uStack_401a8 == 0)) {
                 bStack_402e7 = 0;
                 bStack_402e6 = 0;
               }
@@ -4220,20 +4232,20 @@ LAB_1421f10fa:
                 bStack_402e7 = 1;
                 bStack_402e6 = 1;
                 iStack_402dc = iStack_402dc + 1;
-                if (((uint)uVar20 & 0x70000) == 0x30000) {
-                  if ((uVar16 & 0x70000) == 0x30000) {
-                    if (((uVar15 ^ uVar20) & 0x1f8000000) != 0) {
+                if (((uint)uVar18 & 0x70000) == 0x30000) {
+                  if ((uVar14 & 0x70000) == 0x30000) {
+                    if (((uVar13 ^ uVar18) & 0x1f8000000) != 0) {
                       R_CopyNoTessBspSurfs(puStack_40288,&GStack_40280);
                       puStack_40288 = GStack_40280.pos;
-                      puVar21 = GStack_40280.pos;
+                      puVar19 = GStack_40280.pos;
                     }
                   }
                   else {
                     R_CopyNoTessBspSurfs(puStack_40288,&GStack_40280);
-                    puVar21 = GStack_40280.pos;
+                    puVar19 = GStack_40280.pos;
                   }
                 }
-                else if ((uVar16 & 0x70000) == 0x30000) {
+                else if ((uVar14 & 0x70000) == 0x30000) {
                   puStack_40288 = GStack_40280.pos;
                 }
               }
@@ -4249,25 +4261,25 @@ LAB_1421f126a:
             uStack_401a8 = GStack_402a8.packed.p0;
             uStack_401a0 = GStack_402a8.packed.p1;
             uStack_402b4 = uStack_402b8;
-            uVar19 = 0;
+            uVar17 = 0;
             uStack_40298 = (pGVar1->tris).posOffset;
             uStack_402d4 = pGVar1->transientZone;
             bVar7 = (uVar6 & 0x50000) != 0;
             uStack_402e0 = uStack_402e4;
             GStack_40238.packed.p0 = GStack_402a8.packed.p1;
-            uVar20 = GStack_402a8.packed.p1;
-            uVar25 = GStack_402a8.packed.p0;
-            uVar26 = GStack_402a8.packed.p1;
+            uVar18 = GStack_402a8.packed.p1;
+            uVar22 = GStack_402a8.packed.p0;
+            uVar23 = GStack_402a8.packed.p1;
           }
-          else if (uVar19 == 0) goto LAB_1421f126a;
-          if ((bVar9) || (uVar19 == 0)) {
+          else if (uVar17 == 0) goto LAB_1421f126a;
+          if ((bVar9) || (uVar17 == 0)) {
             uStack_402c8 = (pGVar1->tris).baseIndex;
             uStack_402c4 = pGVar1->surfDataIndex;
             uStack_402d0 = (uint)pGVar1->lightmapIndex;
             uStack_402cc = 0;
           }
           uStack_402cc = uStack_402cc + (uint)(pGVar1->tris).triCount * 3;
-          uVar19 = uVar19 + 1;
+          uVar17 = uVar17 + 1;
           if (pMStack_40250 != pMStack_40268) {
             R_AccumulateMaterialRenderTechflags
                       (pMStack_40268,&GStack_40294,
@@ -4277,9 +4289,9 @@ LAB_1421f126a:
             pMStack_40250 = pMStack_40268;
           }
           iStack_402bc = iStack_402bc + 1;
-          param_4 = pGStack_402b0;
-          param_1 = pGStack_40290;
-          if (bVar23) {
+          out = pGStack_402b0;
+          userData = pGStack_40290;
+          if (bVar20) {
             if (iStack_402d8 == 0) {
               Com_sprintfPos_truncate
                         (acStack_40068,0x40000,&iStack_402d8,
@@ -4289,9 +4301,9 @@ LAB_1421f126a:
             Com_sprintfPos_truncate
                       (acStack_40068,0x40000,&iStack_402d8,
                        "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-            param_4 = pGStack_402b0;
-            param_1 = pGStack_40290;
-            uVar20 = GStack_40238.packed.p0;
+            out = pGStack_402b0;
+            userData = pGStack_40290;
+            uVar18 = GStack_40238.packed.p0;
           }
         }
       }
@@ -4303,58 +4315,58 @@ LAB_1421f16eb:
   return;
 LAB_1421f1461:
   R_UpdateViewMaterialRenderTechflags(&GStack_40294);
-  if (uVar19 != 0) {
-    if (puVar21 < GStack_40280.end) {
+  if (uVar17 != 0) {
+    if (puVar19 < GStack_40280.end) {
       if (!bVar7) {
-        uVar15 = (ulonglong)uStack_402e4;
-        pGStack_40258[uVar15].indexCountPerInstance = uStack_402cc;
-        pGStack_40258[uVar15].instanceCount = 1;
-        pGStack_40258[uVar15].startIndexLocation = uStack_402c8;
-        pGStack_40258[uVar15].baseVertexLocation = uStack_402c4;
-        pGStack_40258[uVar15].startInstanceLocation = uStack_402d0 & 0xffff;
+        uVar13 = (ulonglong)uStack_402e4;
+        pGStack_40258[uVar13].indexCountPerInstance = uStack_402cc;
+        pGStack_40258[uVar13].instanceCount = 1;
+        pGStack_40258[uVar13].startIndexLocation = uStack_402c8;
+        pGStack_40258[uVar13].baseVertexLocation = uStack_402c4;
+        pGStack_40258[uVar13].startInstanceLocation = uStack_402d0 & 0xffff;
         uStack_402e4 = uStack_402e4 + 1;
-        uVar19 = uStack_402e4 - uStack_402e0;
+        uVar17 = uStack_402e4 - uStack_402e0;
       }
-      GStack_402a8.packed.p1 = uVar26;
-      GStack_402a8.packed.p0 = uVar25;
-      aauStack_40218[0]._0_8_ = param_1->_padding_;
-      aauStack_40218[0]._8_8_ = param_1->shadowGeom;
-      aauStack_40218[1]._0_4_ = param_1->sceneViewType;
-      aauStack_40218[1]._4_4_ = *(undefined4 *)&param_1->field_0x14;
+      GStack_402a8.packed.p1 = uVar23;
+      GStack_402a8.packed.p0 = uVar22;
+      aauStack_40218[0]._0_8_ = userData->_padding_;
+      aauStack_40218[0]._8_8_ = userData->shadowGeom;
+      aauStack_40218[1]._0_4_ = userData->sceneViewType;
+      aauStack_40218[1]._4_4_ = *(undefined4 *)&userData->field_0x14;
       R_EmitBspSurf<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotShadowBspSurfListData>
                 ((GfxGetSpotShadowBspSurfListData *)aauStack_40218,&GStack_40280,&GStack_402a8,
-                 (uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar19,uStack_402e0);
-      if (((uint)uVar20 & 0x70000) == 0x30000) {
+                 (uint)bStack_402e7,(uint)bStack_402e6,uStack_402b4,uVar17,uStack_402e0);
+      if (((uint)uVar18 & 0x70000) == 0x30000) {
         R_CopyNoTessBspSurfs(puStack_40288,&GStack_40280);
       }
       iStack_402dc = iStack_402dc + (uint)bStack_402e7;
       *GStack_40280.pos = 0xffffffffffffffff;
-      puVar21 = GStack_40280.pos + 1;
+      puVar19 = GStack_40280.pos + 1;
     }
     else {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-      *puVar21 = 0xffffffffffffffff;
-      puVar21 = puVar21 + 1;
+      *puVar19 = 0xffffffffffffffff;
+      puVar19 = puVar19 + 1;
     }
   }
-  lVar22 = (longlong)puVar21 - (longlong)GStack_40280.start >> 3;
-  uVar19 = truncate_cast<unsigned_int,__int64>(lVar22);
+  val = (longlong)puVar19 - (longlong)GStack_40280.start >> 3;
+  uVar17 = truncate_cast<unsigned_int,__int64>(val);
   pGVar5 = pGStack_402b0;
-  if (uVar19 != 0) {
+  if (uVar17 != 0) {
     pGVar3 = pGStack_402b0->bspSurfList;
-    pGVar3->count = uVar19;
+    pGVar3->count = uVar17;
     pGVar3->stream = GStack_40280.start;
   }
   if (rg.stats != (trStatistics_t *)0x0) {
     GVar2 = pGStack_402b0->drawlistType;
     (rg.stats)->numBSPSurfsSource[(int)GVar2] = iStack_402bc;
-    (rg.stats)->numBSPSurfsEmit[(int)GVar2] = (int)lVar22;
+    (rg.stats)->numBSPSurfsEmit[(int)GVar2] = (int)val;
     (rg.stats)->numBSPIndirectArgs[(int)GVar2] = uStack_402e4 - uStack_402c0;
     (rg.stats)->numBSPSurfsLimit[(int)GVar2] = pGStack_402b0->dataLimit;
     (rg.stats)->numBSPPrepassBatches[(int)GVar2] = 0;
     (rg.stats)->numBSPBatches[(int)GVar2] = iStack_402dc;
   }
-  if (bVar23) {
+  if (bVar20) {
     Com_sprintfPos_truncate
               (acStack_40068,0x40000,&iStack_402d8,
                "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -4365,14 +4377,14 @@ LAB_1421f1461:
               );
     R_GetDrawListTypeName(pGVar5->drawlistType);
     Com_sprintf<256>(&acStack_40168,"r_stats_bsp_%s_%s.csv");
-    fVar14 = FS_FOpenFileWrite(acStack_40168);
-    if (fVar14.handle.handle == -1) {
+    h = FS_FOpenFileWrite(acStack_40168);
+    if (h.handle.handle == -1) {
       Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
     }
     else {
       Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-      FS_Write(acStack_40068,(longlong)iStack_402d8,fVar14);
-      FS_FCloseFile(fVar14);
+      FS_Write(acStack_40068,(longlong)iStack_402d8,h);
+      FS_FCloseFile(h);
     }
   }
   goto LAB_1421f16eb;
@@ -4437,8 +4449,8 @@ LAB_1421f1461:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowBspSurfListData_&,0,0>
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -4450,24 +4462,24 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowB
   bool bVar7;
   GfxSurfaceFlags GVar8;
   int iVar9;
-  char *pcVar10;
-  GfxIndexedIndirectArgs *pGVar11;
-  ulonglong uVar12;
-  fileHandle_t fVar13;
-  undefined4 *puVar14;
-  uint uVar15;
-  uint uVar16;
-  BitArrayIterator *pBVar17;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar10;
+  ulonglong uVar11;
+  fileHandle_t h;
+  undefined4 *puVar12;
+  uint uVar13;
+  uint uVar14;
+  BitArrayIterator *iter;
+  ulonglong uVar15;
+  GfxGetSunShadowBspSurfListData *pGVar16;
+  bool bVar17;
   ulonglong uVar18;
-  GfxGetSunShadowBspSurfListData *pGVar19;
-  bool bVar20;
-  ulonglong uVar21;
-  ulong64 *puVar22;
-  longlong lVar23;
-  uint uVar24;
-  ulonglong uVar25;
-  bool bVar26;
-  ulong64 uVar27;
+  ulong64 *puVar19;
+  longlong val;
+  uint count;
+  ulonglong uVar20;
+  bool bVar21;
+  ulong64 uVar22;
   byte bStack_40337;
   byte bStack_40336;
   uint uStack_40334;
@@ -4511,11 +4523,11 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowB
   char acStack_40068 [262184];
   
   uStack_40248 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40300 = param_1;
-  uStack_402b0 = param_2;
-  pGStack_402a0 = param_4;
-  uStack_40298 = param_3;
+  GVar1 = out->drawlistType;
+  pGStack_40300 = userData;
+  uStack_402b0 = iterBegin;
+  pGStack_402a0 = out;
+  uStack_40298 = iterEnd;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -4523,28 +4535,28 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowB
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar10 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar10);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_402a8 = (BitArrayIterator *)&param_1->_padding_;
-  uVar24 = 0;
-  uVar15 = 0;
-  uVar16 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar16 != 0) {
-    puVar14 = (undefined4 *)param_1->_padding_;
-    uVar21 = (ulonglong)uVar16;
-    uVar15 = uVar24;
+            (userData,iterBegin,iterEnd);
+  pBStack_402a8 = (BitArrayIterator *)&userData->_padding_;
+  count = 0;
+  uVar13 = 0;
+  uVar14 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar14 != 0) {
+    puVar12 = (undefined4 *)userData->_padding_;
+    uVar18 = (ulonglong)uVar14;
+    uVar13 = count;
     do {
-      uVar15 = uVar15 + POPCOUNT(*puVar14);
-      puVar14 = puVar14 + 1;
-      uVar21 = uVar21 - 1;
-    } while (uVar21 != 0);
+      uVar13 = uVar13 + POPCOUNT(*puVar12);
+      puVar12 = puVar12 + 1;
+      uVar18 = uVar18 - 1;
+    } while (uVar18 != 0);
   }
-  param_4->dataLimit = uVar15 * 2 + 1;
+  out->dataLimit = uVar13 * 2 + 1;
   uStack_40304 = 0xffffffff;
   uStack_40314 = 0xffffffff;
-  bVar6 = R_BeginBspSurfList(&GStack_402d8,param_4,&uStack_40314);
+  bVar6 = R_BeginBspSurfList(&GStack_402d8,out,&uStack_40314);
   if (!bVar6) {
 LAB_1421f2683:
     Sys_ProfEndNamedEvent();
@@ -4577,81 +4589,81 @@ LAB_1421f2683:
   bStack_40337 = 0;
   iStack_40310 = 0;
   iStack_40320 = 0;
-  bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+  bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
   iStack_4032c = 0;
-  uVar16 = param_4->dataLimit + uStack_40314;
-  if (uStack_40314 < uVar16) {
-    pGVar11 = pGStack_40288 + uStack_40314;
-    uVar21 = (ulonglong)(uVar16 - uStack_40314);
+  uVar14 = out->dataLimit + uStack_40314;
+  if (uStack_40314 < uVar14) {
+    pGVar10 = pGStack_40288 + uStack_40314;
+    uVar18 = (ulonglong)(uVar14 - uStack_40314);
     do {
       aGStack_40278[0].packed.p0 = 0;
       aGStack_40278[0].packed.p1 = 0;
-      pGVar11->indexCountPerInstance = 0;
-      pGVar11->instanceCount = 0;
-      pGVar11->startIndexLocation = 0;
-      pGVar11->baseVertexLocation = 0;
-      pGVar11->startInstanceLocation = 0xfffffffe;
-      pGVar11 = pGVar11 + 1;
-      uVar21 = uVar21 - 1;
-    } while (uVar21 != 0);
+      pGVar10->indexCountPerInstance = 0;
+      pGVar10->instanceCount = 0;
+      pGVar10->startIndexLocation = 0;
+      pGVar10->baseVertexLocation = 0;
+      pGVar10->startInstanceLocation = 0xfffffffe;
+      pGVar10 = pGVar10 + 1;
+      uVar18 = uVar18 - 1;
+    } while (uVar18 != 0);
   }
-  uVar27 = 0xffffffffffffffff;
-  uVar21 = 0xffffffffffffffff;
-  puVar22 = GStack_402d8.pos;
+  uVar22 = 0xffffffffffffffff;
+  uVar18 = 0xffffffffffffffff;
+  puVar19 = GStack_402d8.pos;
 LAB_1421f1c96:
-  pBVar17 = (BitArrayIterator *)&param_1->_padding_;
-  pGVar19 = param_1;
+  iter = (BitArrayIterator *)&userData->_padding_;
+  pGVar16 = userData;
 LAB_1421f1c9a:
-  bVar7 = BitArrayIterator::Advance(pBVar17);
-  param_1 = pGStack_40300;
+  bVar7 = BitArrayIterator::Advance(iter);
+  userData = pGStack_40300;
   if (bVar7) goto code_r0x0001421f1caa;
   goto LAB_1421f23dd;
 code_r0x0001421f1caa:
-  uVar16 = (int)pGVar19->_padding_ + pBVar17->index;
-  uStack_4030c = uVar16;
-  if ((uVar16 < *(uint *)((longlong)&pGVar19->_padding_ + 4)) ||
-     ((uint)pGVar19->_padding_ <= uVar16)) goto LAB_1421f1c9a;
-  uVar18 = (ulonglong)uVar16;
-  if ((*(uint *)((ulonglong)(uVar16 >> 5) * 4 + pGStack_40300->_padding_) &
-      0x80000000U >> (sbyte)(uVar16 & 0x1f)) == 0) {
+  uVar14 = (int)pGVar16->_padding_ + iter->index;
+  uStack_4030c = uVar14;
+  if ((uVar14 < *(uint *)((longlong)&pGVar16->_padding_ + 4)) ||
+     ((uint)pGVar16->_padding_ <= uVar14)) goto LAB_1421f1c9a;
+  uVar15 = (ulonglong)uVar14;
+  if ((*(uint *)((ulonglong)(uVar14 >> 5) * 4 + pGStack_40300->_padding_) &
+      0x80000000U >> (sbyte)(uVar14 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,
                        "(R_IsSurfaceVisible( listData.surfaceVisData, surfIndex ))","%s");
   }
-  pGVar19 = param_1;
+  pGVar16 = userData;
   if (rg.drawUmbraOccluders != 0) {
     pGVar2 = ((rgp.world)->surfaces).surfaces;
     if (rg.drawUmbraOccluders == 1) {
-      GVar8 = ~pGVar2[uVar16].flags;
+      GVar8 = ~pGVar2[uVar14].flags;
     }
     else {
       if (rg.drawUmbraOccluders != 2) goto LAB_1421f1d79;
-      GVar8 = pGVar2[uVar16].flags;
+      GVar8 = pGVar2[uVar14].flags;
     }
-    pBVar17 = pBStack_402a8;
+    iter = pBStack_402a8;
     if ((GVar8 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421f1c9a;
   }
 LAB_1421f1d79:
-  pBVar17 = (BitArrayIterator *)&pGStack_40300->_padding_;
-  if ((pGStack_40300->surfaceCastsSunShadow[uVar16 >> 5] >> (uVar16 & 0x1f) & 1) == 0)
+  iter = (BitArrayIterator *)&pGStack_40300->_padding_;
+  if ((pGStack_40300->surfaceCastsSunShadow[uVar14 >> 5] >> (uVar14 & 0x1f) & 1) == 0)
   goto LAB_1421f1c9a;
-  bVar7 = R_ShouldDrawTransientZoneSurface(uVar16,&pGStack_402a0->missingTransient);
-  pBVar17 = (BitArrayIterator *)&param_1->_padding_;
+  bVar7 = R_ShouldDrawTransientZoneSurface(uVar14,&pGStack_402a0->missingTransient);
+  iter = (BitArrayIterator *)&userData->_padding_;
   if (!bVar7) goto LAB_1421f1c9a;
-  if ((uVar16 < uStack_402b0) || (uStack_40298 <= uVar16)) {
+  if ((uVar14 < uStack_402b0) || (uStack_40298 <= uVar14)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
   }
-  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar16;
+  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar14;
   pMVar3 = pGVar2->material;
-  lStack_40250 = uVar18 * 0x18;
+  lStack_40250 = uVar15 * 0x18;
   pMStack_402c0 = pMVar3;
   if (((r_showCullBSP->current).enabled != false) &&
-     (param_1->sceneViewType == (r_showCull->current).integer)) {
+     (userData->sceneViewType == (r_showCull->current).integer)) {
     R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                  &((rgp.world)->surfaces).surfaceBounds[uVar18].bounds,&colorGreen,
+                  &((rgp.world)->surfaces).surfaceBounds[uVar15].bounds,&colorGreen,
                   (r_showCullMode->current).integer != 0);
   }
   if (rg.distortion == false) {
@@ -4665,32 +4677,32 @@ LAB_1421f1d79:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28f,
                          ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
     }
-    pBVar17 = (BitArrayIterator *)&param_1->_padding_;
+    iter = (BitArrayIterator *)&userData->_padding_;
     if ((pMVar3->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f1c9a;
   }
-  uStack_40178 = *(undefined8 *)&param_1->sceneViewType;
-  uStack_402e8 = pGStack_40258[uVar18].packed.p0;
-  uVar18 = pGStack_40258[uVar18].packed.p1;
-  if (((uint)uVar18 & 0x70000) == 0x30000) {
+  uStack_40178 = *(undefined8 *)&userData->sceneViewType;
+  uStack_402e8 = pGStack_40258[uVar15].packed.p0;
+  uVar15 = pGStack_40258[uVar15].packed.p1;
+  if (((uint)uVar15 & 0x70000) == 0x30000) {
     if (rg.tessellation == 0) {
-      uVar18 = uVar18 & 0xfffffffffffaffff | 0x20000;
+      uVar15 = uVar15 & 0xfffffffffffaffff | 0x20000;
     }
     else if (rg.enableNoTessBuckets == false) {
-      uStack_402e0 = uVar18;
+      uStack_402e0 = uVar15;
       iVar9 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40178,uStack_4030c);
       if (iVar9 == 0) {
-        uVar18 = uVar18 & 0xfffffffffff9ffff | 0x10000;
+        uVar15 = uVar15 & 0xfffffffffff9ffff | 0x10000;
       }
       else {
-        uVar18 = uVar18 & 0xfffffffffffaffff | 0x20000;
+        uVar15 = uVar15 & 0xfffffffffffaffff | 0x20000;
       }
     }
   }
   uStack_402e8 = 0;
-  uVar25 = uVar18 & 0x1f807ffff;
-  uVar16 = (uint)uVar25;
-  uStack_402e0 = uVar25;
-  if ((uVar16 & 0x70000) == 0x40000) {
+  uVar20 = uVar15 & 0x1f807ffff;
+  uVar14 = (uint)uVar20;
+  uStack_402e0 = uVar20;
+  if ((uVar14 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,
@@ -4703,92 +4715,92 @@ LAB_1421f1d79:
   else {
     bVar7 = true;
   }
-  if (((((uVar25 != uStack_402b8) || (uStack_40240 != 0)) ||
+  if (((((uVar20 != uStack_402b8) || (uStack_40240 != 0)) ||
        ((bVar6 && ((pGVar2->tris).posOffset != uStack_402f8)))) ||
       (pGVar2->transientZone != uStack_40328)) || ((bVar6 && (bVar7)))) {
-    bVar20 = true;
+    bVar17 = true;
   }
   else {
-    bVar20 = false;
+    bVar17 = false;
   }
-  if (((bVar6) || (uVar24 == 0)) || ((!bVar20 && (!bVar7)))) {
+  if (((bVar6) || (count == 0)) || ((!bVar17 && (!bVar7)))) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
-    uVar12 = (ulonglong)uStack_40334;
-    pGStack_40288[uVar12].indexCountPerInstance = uStack_4031c;
-    pGStack_40288[uVar12].instanceCount = 1;
-    pGStack_40288[uVar12].startIndexLocation = uStack_40308;
-    pGStack_40288[uVar12].baseVertexLocation = uStack_40318;
-    pGStack_40288[uVar12].startInstanceLocation = uStack_40324 & 0xffff;
+    uVar11 = (ulonglong)uStack_40334;
+    pGStack_40288[uVar11].indexCountPerInstance = uStack_4031c;
+    pGStack_40288[uVar11].instanceCount = 1;
+    pGStack_40288[uVar11].startIndexLocation = uStack_40308;
+    pGStack_40288[uVar11].baseVertexLocation = uStack_40318;
+    pGStack_40288[uVar11].startInstanceLocation = uStack_40324 & 0xffff;
     uStack_40334 = uStack_40334 + 1;
   }
-  if (bVar20) {
-    if (GStack_402d8.end <= puVar22) {
+  if (bVar17) {
+    if (GStack_402d8.end <= puVar19) {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
 LAB_1421f23dd:
       R_UpdateViewMaterialRenderTechflags(&GStack_402f4);
       iVar9 = iStack_40320;
-      if (uVar24 != 0) {
-        if (puVar22 < GStack_402d8.end) {
+      if (count != 0) {
+        if (puVar19 < GStack_402d8.end) {
           if (!bVar6) {
-            uVar18 = (ulonglong)uStack_40334;
-            pGStack_40288[uVar18].indexCountPerInstance = uStack_4031c;
-            pGStack_40288[uVar18].instanceCount = 1;
-            pGStack_40288[uVar18].startIndexLocation = uStack_40308;
-            pGStack_40288[uVar18].baseVertexLocation = uStack_40318;
-            pGStack_40288[uVar18].startInstanceLocation = uStack_40324 & 0xffff;
+            uVar15 = (ulonglong)uStack_40334;
+            pGStack_40288[uVar15].indexCountPerInstance = uStack_4031c;
+            pGStack_40288[uVar15].instanceCount = 1;
+            pGStack_40288[uVar15].startIndexLocation = uStack_40308;
+            pGStack_40288[uVar15].baseVertexLocation = uStack_40318;
+            pGStack_40288[uVar15].startInstanceLocation = uStack_40324 & 0xffff;
             uStack_40334 = uStack_40334 + 1;
-            uVar24 = uStack_40334 - uStack_40330;
+            count = uStack_40334 - uStack_40330;
           }
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0]._padding_ = pGVar19->_padding_;
-          aGStack_40208[0].surfaceCastsSunShadow = pGVar19->surfaceCastsSunShadow;
-          aGStack_40208[0].sceneViewType = pGVar19->sceneViewType;
-          aGStack_40208[0]._68_4_ = *(undefined4 *)&pGVar19->field_0x44;
-          aGStack_40278[0]._0_8_ = uVar27;
-          aGStack_40278[0]._8_8_ = uVar21;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0]._padding_ = pGVar16->_padding_;
+          aGStack_40208[0].surfaceCastsSunShadow = pGVar16->surfaceCastsSunShadow;
+          aGStack_40208[0].sceneViewType = pGVar16->sceneViewType;
+          aGStack_40208[0]._68_4_ = *(undefined4 *)&pGVar16->field_0x44;
+          aGStack_40278[0]._0_8_ = uVar22;
+          aGStack_40278[0]._8_8_ = uVar18;
           R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowBspSurfListData>
                     (aGStack_40208,&GStack_402d8,aGStack_40278,(uint)bStack_40337,(uint)bStack_40336
-                     ,uStack_40304,uVar24,uStack_40330);
+                     ,uStack_40304,count,uStack_40330);
           if (((uint)uStack_402b8 & 0x70000) == 0x30000) {
             R_CopyNoTessBspSurfs(puStack_402f0,&GStack_402d8);
           }
           *GStack_402d8.pos = 0xffffffffffffffff;
-          puVar22 = GStack_402d8.pos + 1;
+          puVar19 = GStack_402d8.pos + 1;
           iVar9 = iStack_40320 + (uint)bStack_40337;
         }
         else {
           R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-          *puVar22 = 0xffffffffffffffff;
-          puVar22 = puVar22 + 1;
+          *puVar19 = 0xffffffffffffffff;
+          puVar19 = puVar19 + 1;
           iVar9 = iStack_40320;
         }
       }
-      lVar23 = (longlong)puVar22 - (longlong)GStack_402d8.start >> 3;
-      uVar16 = truncate_cast<unsigned_int,__int64>(lVar23);
+      val = (longlong)puVar19 - (longlong)GStack_402d8.start >> 3;
+      uVar14 = truncate_cast<unsigned_int,__int64>(val);
       pGVar5 = pGStack_402a0;
-      if (uVar16 != 0) {
+      if (uVar14 != 0) {
         pGVar4 = pGStack_402a0->bspSurfList;
-        pGVar4->count = uVar16;
+        pGVar4->count = uVar14;
         pGVar4->stream = GStack_402d8.start;
       }
       if (rg.stats != (trStatistics_t *)0x0) {
         GVar1 = pGStack_402a0->drawlistType;
         (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_40310;
-        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar23;
+        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
         (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_40334 - uStack_40314;
         (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_402a0->dataLimit;
         (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
         (rg.stats)->numBSPBatches[(int)GVar1] = iVar9;
       }
-      if (bVar26) {
+      if (bVar21) {
         Com_sprintfPos_truncate
                   (acStack_40068,0x40000,&iStack_4032c,
                    "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -4799,39 +4811,39 @@ LAB_1421f23dd:
                   );
         R_GetDrawListTypeName(pGVar5->drawlistType);
         Com_sprintf<256>(&acStack_40168,"r_stats_bsp_%s_%s.csv");
-        fVar13 = FS_FOpenFileWrite(acStack_40168);
-        if (fVar13.handle.handle == -1) {
+        h = FS_FOpenFileWrite(acStack_40168);
+        if (h.handle.handle == -1) {
           Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
         }
         else {
           Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-          FS_Write(acStack_40068,(longlong)iStack_4032c,fVar13);
-          FS_FCloseFile(fVar13);
+          FS_Write(acStack_40068,(longlong)iStack_4032c,h);
+          FS_FCloseFile(h);
         }
       }
       goto LAB_1421f2683;
     }
-    if (uVar24 != 0) {
+    if (count != 0) {
       if (!bVar6) {
-        uVar24 = uStack_40334 - uStack_40330;
+        count = uStack_40334 - uStack_40330;
       }
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0]._padding_ = param_1->_padding_;
-      aGStack_40208[0].surfaceCastsSunShadow = param_1->surfaceCastsSunShadow;
-      aGStack_40208[0].sceneViewType = param_1->sceneViewType;
-      aGStack_40208[0]._68_4_ = *(undefined4 *)&param_1->field_0x44;
-      aGStack_40278[0]._0_8_ = uVar27;
-      aGStack_40278[0]._8_8_ = uVar21;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0]._padding_ = userData->_padding_;
+      aGStack_40208[0].surfaceCastsSunShadow = userData->surfaceCastsSunShadow;
+      aGStack_40208[0].sceneViewType = userData->sceneViewType;
+      aGStack_40208[0]._68_4_ = *(undefined4 *)&userData->field_0x44;
+      aGStack_40278[0]._0_8_ = uVar22;
+      aGStack_40278[0]._8_8_ = uVar18;
       R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow,GfxGetSunShadowBspSurfListData>
                 (aGStack_40208,&GStack_402d8,aGStack_40278,(uint)bStack_40337,(uint)bStack_40336,
-                 uStack_40304,uVar24,uStack_40330);
-      puVar22 = GStack_402d8.pos;
-      if ((uStack_402b8 == uVar25) && (uStack_40240 == 0)) {
+                 uStack_40304,count,uStack_40330);
+      puVar19 = GStack_402d8.pos;
+      if ((uStack_402b8 == uVar20) && (uStack_40240 == 0)) {
         bStack_40337 = 0;
         bStack_40336 = 0;
       }
@@ -4840,25 +4852,25 @@ LAB_1421f23dd:
         bStack_40336 = 1;
         iStack_40320 = iStack_40320 + 1;
         if (((uint)uStack_402b8 & 0x70000) == 0x30000) {
-          if ((uVar16 & 0x70000) == 0x30000) {
-            if (((uVar25 ^ uStack_402b8) & 0x1f8000000) != 0) {
+          if ((uVar14 & 0x70000) == 0x30000) {
+            if (((uVar20 ^ uStack_402b8) & 0x1f8000000) != 0) {
               R_CopyNoTessBspSurfs(puStack_402f0,&GStack_402d8);
               puStack_402f0 = GStack_402d8.pos;
-              puVar22 = GStack_402d8.pos;
+              puVar19 = GStack_402d8.pos;
             }
           }
           else {
             R_CopyNoTessBspSurfs(puStack_402f0,&GStack_402d8);
-            puVar22 = GStack_402d8.pos;
+            puVar19 = GStack_402d8.pos;
           }
         }
-        else if ((uVar16 & 0x70000) == 0x30000) {
+        else if ((uVar14 & 0x70000) == 0x30000) {
           puStack_402f0 = GStack_402d8.pos;
         }
       }
     }
   }
-  else if (uVar24 != 0) goto LAB_1421f2276;
+  else if (count != 0) goto LAB_1421f2276;
   if ((bVar6) && (uStack_40330 != uStack_40334)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x2c4,
@@ -4869,24 +4881,24 @@ LAB_1421f23dd:
   uStack_40240 = uStack_402e8;
   uStack_40238 = uStack_402e0;
   uStack_40304 = uStack_4030c;
-  uVar24 = 0;
+  count = 0;
   uStack_402f8 = (pGVar2->tris).posOffset;
   uStack_40328 = pGVar2->transientZone;
-  bVar6 = (uVar18 & 0x50000) != 0;
+  bVar6 = (uVar15 & 0x50000) != 0;
   uStack_40330 = uStack_40334;
   uStack_402b8 = uStack_402e0;
-  uVar27 = uStack_402e8;
-  uVar21 = uStack_402e0;
+  uVar22 = uStack_402e8;
+  uVar18 = uStack_402e0;
 LAB_1421f2276:
-  if ((bVar7) || (uVar24 == 0)) {
+  if ((bVar7) || (count == 0)) {
     uStack_40308 = (pGVar2->tris).baseIndex;
     uStack_4031c = 0;
     uStack_40318 = pGVar2->surfDataIndex;
     uStack_40324 = (uint)pGVar2->lightmapIndex;
   }
   uStack_4031c = uStack_4031c + (uint)(pGVar2->tris).triCount * 3;
-  uVar24 = uVar24 + 1;
-  uStack_40294 = uVar24;
+  count = count + 1;
+  uStack_40294 = count;
   if (pMStack_40290 != pMStack_402c0) {
     R_AccumulateMaterialRenderTechflags
               (pMStack_402c0,&GStack_402f4,
@@ -4896,7 +4908,7 @@ LAB_1421f2276:
     pMStack_40290 = pMStack_402c0;
   }
   iStack_40310 = iStack_40310 + 1;
-  if (bVar26) {
+  if (bVar21) {
     if (iStack_4032c == 0) {
       Com_sprintfPos_truncate
                 (acStack_40068,0x40000,&iStack_4032c,
@@ -4905,9 +4917,9 @@ LAB_1421f2276:
     }
     Com_sprintfPos_truncate
               (acStack_40068,0x40000,&iStack_4032c,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-    pBVar17 = pBStack_402a8;
-    pGVar19 = pGStack_40300;
-    uVar24 = uStack_40294;
+    iter = pBStack_402a8;
+    pGVar16 = pGStack_40300;
+    count = uStack_40294;
     goto LAB_1421f1c9a;
   }
   goto LAB_1421f1c96;
@@ -4973,8 +4985,8 @@ LAB_1421f2276:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData_&,0,0>
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -4988,25 +5000,25 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,Gf
   GfxSurfaceFlags GVar9;
   bool bVar10;
   int iVar11;
-  char *pcVar12;
-  GfxIndexedIndirectArgs *pGVar13;
-  Material *pMVar14;
-  ulonglong uVar15;
-  fileHandle_t fVar16;
-  undefined4 *puVar17;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar12;
+  Material *pMVar13;
+  ulonglong uVar14;
+  fileHandle_t h;
+  undefined4 *puVar15;
+  uint uVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  uint uVar20;
-  BitArrayIterator *pBVar21;
-  ulonglong uVar22;
-  ulong64 *puVar23;
-  longlong lVar24;
-  uint uVar25;
-  bool bVar26;
-  GfxDrawSurf GVar27;
-  undefined1 auVar28 [64];
-  undefined8 uVar29;
-  undefined8 uVar30;
+  BitArrayIterator *iter;
+  ulonglong uVar19;
+  ulong64 *puVar20;
+  longlong val;
+  uint count;
+  bool bVar21;
+  GfxDrawSurf GVar22;
+  undefined1 auVar23 [64];
+  undefined8 uVar24;
+  undefined8 uVar25;
   byte bStack_40347;
   byte bStack_40346;
   uint uStack_40344;
@@ -5049,11 +5061,11 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,Gf
   char acStack_40078 [262200];
   
   uStack_40258 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40308 = param_1;
-  pGStack_402b0 = param_4;
-  uStack_402a8 = param_2;
-  uStack_402a4 = param_3;
+  GVar1 = out->drawlistType;
+  pGStack_40308 = userData;
+  pGStack_402b0 = out;
+  uStack_402a8 = iterBegin;
+  uStack_402a4 = iterEnd;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -5061,28 +5073,28 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,Gf
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar12 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar12);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_402b8 = (BitArrayIterator *)&param_1->_padding_;
-  uVar25 = 0;
-  uVar18 = 0;
-  uVar19 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar19 != 0) {
-    puVar17 = (undefined4 *)param_1->_padding_;
-    uVar22 = (ulonglong)uVar19;
-    uVar18 = uVar25;
+            (userData,iterBegin,iterEnd);
+  pBStack_402b8 = (BitArrayIterator *)&userData->_padding_;
+  count = 0;
+  uVar16 = 0;
+  uVar17 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar17 != 0) {
+    puVar15 = (undefined4 *)userData->_padding_;
+    uVar19 = (ulonglong)uVar17;
+    uVar16 = count;
     do {
-      uVar18 = uVar18 + POPCOUNT(*puVar17);
-      puVar17 = puVar17 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      uVar16 = uVar16 + POPCOUNT(*puVar15);
+      puVar15 = puVar15 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  param_4->dataLimit = uVar18 * 2 + 1;
+  out->dataLimit = uVar16 * 2 + 1;
   uStack_40314 = 0xffffffff;
   uStack_40320 = 0xffffffff;
-  bVar7 = R_BeginBspSurfList(&GStack_402e8,param_4,&uStack_40320);
+  bVar7 = R_BeginBspSurfList(&GStack_402e8,out,&uStack_40320);
   if (!bVar7) {
 LAB_1421f36b7:
     Sys_ProfEndNamedEvent();
@@ -5115,40 +5127,40 @@ LAB_1421f36b7:
   bStack_40347 = 0;
   iStack_4031c = 0;
   iStack_4032c = 0;
-  bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+  bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
   iStack_4033c = 0;
-  uVar19 = param_4->dataLimit + uStack_40320;
-  if (uStack_40320 < uVar19) {
-    pGVar13 = pGStack_40270 + uStack_40320;
-    uVar22 = (ulonglong)(uVar19 - uStack_40320);
+  uVar17 = out->dataLimit + uStack_40320;
+  if (uStack_40320 < uVar17) {
+    pGVar12 = pGStack_40270 + uStack_40320;
+    uVar19 = (ulonglong)(uVar17 - uStack_40320);
     do {
       aGStack_40298[0] = (GfxDrawSurf)ZEXT816(0);
-      pGVar13->indexCountPerInstance = 0;
-      pGVar13->instanceCount = 0;
-      pGVar13->startIndexLocation = 0;
-      pGVar13->baseVertexLocation = 0;
-      pGVar13->startInstanceLocation = 0xfffffffe;
-      pGVar13 = pGVar13 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      pGVar12->indexCountPerInstance = 0;
+      pGVar12->instanceCount = 0;
+      pGVar12->startIndexLocation = 0;
+      pGVar12->baseVertexLocation = 0;
+      pGVar12->startInstanceLocation = 0xfffffffe;
+      pGVar12 = pGVar12 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  uVar29 = 0xffffffffffffffff;
-  uVar30 = 0xffffffffffffffff;
-  puVar23 = GStack_402e8.pos;
+  uVar24 = 0xffffffffffffffff;
+  uVar25 = 0xffffffffffffffff;
+  puVar20 = GStack_402e8.pos;
 LAB_1421f2c38:
-  pBVar21 = (BitArrayIterator *)&param_1->_padding_;
+  iter = (BitArrayIterator *)&userData->_padding_;
 LAB_1421f2c3c:
-  bVar8 = BitArrayIterator::Advance(pBVar21);
+  bVar8 = BitArrayIterator::Advance(iter);
   if (bVar8) goto code_r0x0001421f2c4c;
   goto LAB_1421f3413;
 code_r0x0001421f2c4c:
-  uVar19 = (int)param_1->_padding_ + pBVar21->index;
-  uStack_40334 = uVar19;
-  if ((uVar19 < *(uint *)((longlong)&param_1->_padding_ + 4)) ||
-     ((uint)param_1->_padding_ <= uVar19)) goto LAB_1421f2c3c;
-  uVar22 = (ulonglong)uVar19;
-  if ((*(uint *)((ulonglong)(uVar19 >> 5) * 4 + param_1->_padding_) &
-      0x80000000U >> (sbyte)(uVar19 & 0x1f)) == 0) {
+  uVar17 = (int)userData->_padding_ + iter->index;
+  uStack_40334 = uVar17;
+  if ((uVar17 < *(uint *)((longlong)&userData->_padding_ + 4)) ||
+     ((uint)userData->_padding_ <= uVar17)) goto LAB_1421f2c3c;
+  uVar19 = (ulonglong)uVar17;
+  if ((*(uint *)((ulonglong)(uVar17 >> 5) * 4 + userData->_padding_) &
+      0x80000000U >> (sbyte)(uVar17 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,
@@ -5157,97 +5169,98 @@ code_r0x0001421f2c4c:
   if (rg.drawUmbraOccluders != 0) {
     pGVar2 = ((rgp.world)->surfaces).surfaces;
     if (rg.drawUmbraOccluders == 1) {
-      GVar9 = ~pGVar2[uVar19].flags;
+      GVar9 = ~pGVar2[uVar17].flags;
     }
     else {
       if (rg.drawUmbraOccluders != 2) goto LAB_1421f2d13;
-      GVar9 = pGVar2[uVar19].flags;
+      GVar9 = pGVar2[uVar17].flags;
     }
     if ((GVar9 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421f2c38;
   }
 LAB_1421f2d13:
-  pBVar21 = (BitArrayIterator *)&param_1->_padding_;
-  if ((param_1->surfaceCastsSunShadow[uVar19 >> 5] >> (uVar19 & 0x1f) & 1) == 0) goto LAB_1421f2c3c;
-  bVar8 = R_ShouldDrawTransientZoneSurface(uVar19,&pGStack_402b0->missingTransient);
-  pBVar21 = (BitArrayIterator *)&param_1->_padding_;
+  iter = (BitArrayIterator *)&userData->_padding_;
+  if ((userData->surfaceCastsSunShadow[uVar17 >> 5] >> (uVar17 & 0x1f) & 1) == 0)
+  goto LAB_1421f2c3c;
+  bVar8 = R_ShouldDrawTransientZoneSurface(uVar17,&pGStack_402b0->missingTransient);
+  iter = (BitArrayIterator *)&userData->_padding_;
   if (!bVar8) goto LAB_1421f2c3c;
-  if ((uVar19 < uStack_402a8) || (uStack_402a4 <= uVar19)) {
+  if ((uVar17 < uStack_402a8) || (uStack_402a4 <= uVar17)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
   }
-  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar19;
-  pMVar14 = pGVar2->material;
-  lStack_40260 = uVar22 * 0x18;
-  pMStack_402c0 = pMVar14;
+  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar17;
+  pMVar13 = pGVar2->material;
+  lStack_40260 = uVar19 * 0x18;
+  pMStack_402c0 = pMVar13;
   if (((r_showCullBSP->current).enabled != false) &&
-     (param_1->sceneViewType == (r_showCull->current).integer)) {
+     (userData->sceneViewType == (r_showCull->current).integer)) {
     R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                  &((rgp.world)->surfaces).surfaceBounds[uVar22].bounds,&colorGreen,
+                  &((rgp.world)->surfaces).surfaceBounds[uVar19].bounds,&colorGreen,
                   (r_showCullMode->current).integer != 0);
   }
-  uVar19 = uStack_40334;
+  uVar17 = uStack_40334;
   if (rg.distortion == false) {
-    if (pMVar14 == (Material *)0x0) {
+    if (pMVar13 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28e,
                          ASSERT_TYPE_ASSERT,"(material)","%s");
     }
-    if (pMVar14->techniqueSet == (MaterialTechniqueSet *)0x0) {
+    if (pMVar13->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28f,
                          ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
     }
-    pBVar21 = (BitArrayIterator *)&param_1->_padding_;
-    if ((pMVar14->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f2c3c;
+    iter = (BitArrayIterator *)&userData->_padding_;
+    if ((pMVar13->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f2c3c;
   }
-  GVar27 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40268[uVar22].packed;
-  auVar28 = ZEXT1664((undefined1  [16])GVar27);
-  uStack_40188 = *(undefined8 *)&param_1->sceneViewType;
-  uVar22 = GVar27.packed.p1;
-  GStack_402f8 = GVar27;
-  if (((uint)GVar27.packed.p1 & 0x70000) == 0x30000) {
+  GVar22 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40268[uVar19].packed;
+  auVar23 = ZEXT1664((undefined1  [16])GVar22);
+  uStack_40188 = *(undefined8 *)&userData->sceneViewType;
+  uVar19 = GVar22.packed.p1;
+  GStack_402f8 = GVar22;
+  if (((uint)GVar22.packed.p1 & 0x70000) == 0x30000) {
     if (rg.tessellation == 0) {
-      GStack_402f8._0_8_ = GVar27.packed.p0;
-      GStack_402f8.packed.p1 = uVar22 & 0xfffffffffffaffff | 0x20000;
+      GStack_402f8._0_8_ = GVar22.packed.p0;
+      GStack_402f8.packed.p1 = uVar19 & 0xfffffffffffaffff | 0x20000;
     }
     else if (rg.enableNoTessBuckets == false) {
       iVar11 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,uStack_40334);
-      GVar27 = auVar28._0_16_;
+      GVar22 = auVar23._0_16_;
       if (iVar11 == 0) {
-        GStack_402f8.packed.p1 = uVar22 & 0xfffffffffff9ffff | 0x10000;
+        GStack_402f8.packed.p1 = uVar19 & 0xfffffffffff9ffff | 0x10000;
       }
       else {
-        GStack_402f8.packed.p1 = uVar22 & 0xfffffffffffaffff | 0x20000;
+        GStack_402f8.packed.p1 = uVar19 & 0xfffffffffffaffff | 0x20000;
       }
     }
   }
   bVar8 = false;
   uVar5 = GStack_402f8._8_8_;
-  uVar22 = GStack_402f8._8_8_ & 0x1f807ffff;
+  uVar19 = GStack_402f8._8_8_ & 0x1f807ffff;
   auVar4._8_8_ = 0;
-  auVar4._0_8_ = uVar22;
+  auVar4._0_8_ = uVar19;
   GStack_402f8 = (GfxDrawSurf)(auVar4 << 0x40);
-  uVar18 = (uint)uVar22;
-  if ((uVar18 & 0x70000) == 0x40000) {
+  uVar16 = (uint)uVar19;
+  if ((uVar16 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,
                        "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s");
   }
-  uVar20 = (uint)GVar27.packed.p1 & 0xffff;
-  aGStack_40298[0] = GVar27;
-  if (rgp.materialCount <= uVar20) {
+  uVar18 = (uint)GVar22.packed.p1 & 0xffff;
+  aGStack_40298[0] = GVar22;
+  if (rgp.materialCount <= uVar18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                        "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
   }
-  pMVar14 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar20]);
-  bVar10 = Material_HasAnimatedOpacity(pMVar14);
-  pBVar21 = pBStack_402b8;
-  param_1 = pGStack_40308;
+  pMVar13 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar18]);
+  bVar10 = Material_HasAnimatedOpacity(pMVar13);
+  iter = pBStack_402b8;
+  userData = pGStack_40308;
   if (!bVar10) goto LAB_1421f2c3c;
   if ((((pGVar2->tris).baseIndex == uStack_40328 + uStack_40318) &&
       (pGVar2->surfDataIndex == uStack_40324)) && (pGVar2->lightmapIndex == (ushort)uStack_40330)) {
@@ -5256,7 +5269,7 @@ LAB_1421f2d13:
   else {
     bVar10 = true;
   }
-  if ((((uVar22 != uStack_402d0) || (uStack_40250 != 0)) ||
+  if ((((uVar19 != uStack_402d0) || (uStack_40250 != 0)) ||
       ((bVar7 && ((pGVar2->tris).posOffset != uStack_40310)))) ||
      (pGVar2->transientZone != uStack_40338)) {
 LAB_1421f309e:
@@ -5272,36 +5285,36 @@ LAB_1421f30ee:
       goto LAB_1421f30a1;
     }
 LAB_1421f30a5:
-    if ((uVar25 == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f30ee;
+    if ((count == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f30ee;
     bVar10 = true;
-    uVar15 = (ulonglong)uStack_40344;
-    pGStack_40270[uVar15].indexCountPerInstance = uStack_40328;
-    pGStack_40270[uVar15].instanceCount = 1;
-    pGStack_40270[uVar15].startIndexLocation = uStack_40318;
-    pGStack_40270[uVar15].baseVertexLocation = uStack_40324;
-    pGStack_40270[uVar15].startInstanceLocation = uStack_40330 & 0xffff;
+    uVar14 = (ulonglong)uStack_40344;
+    pGStack_40270[uVar14].indexCountPerInstance = uStack_40328;
+    pGStack_40270[uVar14].instanceCount = 1;
+    pGStack_40270[uVar14].startIndexLocation = uStack_40318;
+    pGStack_40270[uVar14].baseVertexLocation = uStack_40324;
+    pGStack_40270[uVar14].startInstanceLocation = uStack_40330 & 0xffff;
     uStack_40344 = uStack_40344 + 1;
   }
   if (bVar8) {
-    if (GStack_402e8.end <= puVar23) {
+    if (GStack_402e8.end <= puVar20) {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
 LAB_1421f3413:
       R_UpdateViewMaterialRenderTechflags(&GStack_4030c);
       iVar11 = iStack_4032c;
-      if (uVar25 != 0) {
-        if (puVar23 < GStack_402e8.end) {
+      if (count != 0) {
+        if (puVar20 < GStack_402e8.end) {
           if (!bVar7) {
-            uVar22 = (ulonglong)uStack_40344;
-            pGStack_40270[uVar22].indexCountPerInstance = uStack_40328;
-            pGStack_40270[uVar22].instanceCount = 1;
-            pGStack_40270[uVar22].startIndexLocation = uStack_40318;
-            pGStack_40270[uVar22].baseVertexLocation = uStack_40324;
-            pGStack_40270[uVar22].startInstanceLocation = uStack_40330 & 0xffff;
+            uVar19 = (ulonglong)uStack_40344;
+            pGStack_40270[uVar19].indexCountPerInstance = uStack_40328;
+            pGStack_40270[uVar19].instanceCount = 1;
+            pGStack_40270[uVar19].startIndexLocation = uStack_40318;
+            pGStack_40270[uVar19].baseVertexLocation = uStack_40324;
+            pGStack_40270[uVar19].startInstanceLocation = uStack_40330 & 0xffff;
             uStack_40344 = uStack_40344 + 1;
-            uVar25 = uStack_40344 - uStack_40340;
+            count = uStack_40344 - uStack_40340;
           }
-          aGStack_40298[0].packed.p1 = uVar30;
-          aGStack_40298[0].packed.p0 = uVar29;
+          aGStack_40298[0].packed.p1 = uVar25;
+          aGStack_40298[0].packed.p0 = uVar24;
           auStack_40218._0_8_ = pGStack_40308->_padding_;
           auStack_40218._8_8_ = pGStack_40308->_padding_;
           auStack_40218._16_8_ = pGStack_40308->_padding_;
@@ -5314,39 +5327,39 @@ LAB_1421f3413:
           auStack_40218._68_4_ = *(undefined4 *)&pGStack_40308->field_0x44;
           R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData>
                     ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,aGStack_40298,
-                     (uint)bStack_40347,(uint)bStack_40346,uStack_40314,uVar25,uStack_40340);
+                     (uint)bStack_40347,(uint)bStack_40346,uStack_40314,count,uStack_40340);
           if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
             R_CopyNoTessBspSurfs(puStack_40300,&GStack_402e8);
           }
           *GStack_402e8.pos = 0xffffffffffffffff;
-          puVar23 = GStack_402e8.pos + 1;
+          puVar20 = GStack_402e8.pos + 1;
           iVar11 = iStack_4032c + (uint)bStack_40347;
         }
         else {
           R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-          *puVar23 = 0xffffffffffffffff;
-          puVar23 = puVar23 + 1;
+          *puVar20 = 0xffffffffffffffff;
+          puVar20 = puVar20 + 1;
           iVar11 = iStack_4032c;
         }
       }
-      lVar24 = (longlong)puVar23 - (longlong)GStack_402e8.start >> 3;
-      uVar19 = truncate_cast<unsigned_int,__int64>(lVar24);
+      val = (longlong)puVar20 - (longlong)GStack_402e8.start >> 3;
+      uVar17 = truncate_cast<unsigned_int,__int64>(val);
       pGVar6 = pGStack_402b0;
-      if (uVar19 != 0) {
+      if (uVar17 != 0) {
         pGVar3 = pGStack_402b0->bspSurfList;
-        pGVar3->count = uVar19;
+        pGVar3->count = uVar17;
         pGVar3->stream = GStack_402e8.start;
       }
       if (rg.stats != (trStatistics_t *)0x0) {
         GVar1 = pGStack_402b0->drawlistType;
         (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_4031c;
-        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar24;
+        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
         (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_40344 - uStack_40320;
         (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_402b0->dataLimit;
         (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
         (rg.stats)->numBSPBatches[(int)GVar1] = iVar11;
       }
-      if (bVar26) {
+      if (bVar21) {
         Com_sprintfPos_truncate
                   (acStack_40078,0x40000,&iStack_4033c,
                    "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -5357,24 +5370,24 @@ LAB_1421f3413:
                   );
         R_GetDrawListTypeName(pGVar6->drawlistType);
         Com_sprintf<256>(&acStack_40178,"r_stats_bsp_%s_%s.csv");
-        fVar16 = FS_FOpenFileWrite(acStack_40178);
-        if (fVar16.handle.handle == -1) {
+        h = FS_FOpenFileWrite(acStack_40178);
+        if (h.handle.handle == -1) {
           Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
         }
         else {
           Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-          FS_Write(acStack_40078,(longlong)iStack_4033c,fVar16);
-          FS_FCloseFile(fVar16);
+          FS_Write(acStack_40078,(longlong)iStack_4033c,h);
+          FS_FCloseFile(h);
         }
       }
       goto LAB_1421f36b7;
     }
-    if (uVar25 != 0) {
+    if (count != 0) {
       if (!bVar7) {
-        uVar25 = uStack_40344 - uStack_40340;
+        count = uStack_40344 - uStack_40340;
       }
-      aGStack_40298[0].packed.p1 = uVar30;
-      aGStack_40298[0].packed.p0 = uVar29;
+      aGStack_40298[0].packed.p1 = uVar25;
+      aGStack_40298[0].packed.p0 = uVar24;
       auStack_40218._0_8_ = pGStack_40308->_padding_;
       auStack_40218._8_8_ = pGStack_40308->_padding_;
       auStack_40218._16_8_ = pGStack_40308->_padding_;
@@ -5387,9 +5400,9 @@ LAB_1421f3413:
       auStack_40218._68_4_ = *(undefined4 *)&pGStack_40308->field_0x44;
       R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData>
                 ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,aGStack_40298,
-                 (uint)bStack_40347,(uint)bStack_40346,uStack_40314,uVar25,uStack_40340);
-      puVar23 = GStack_402e8.pos;
-      if ((uStack_402d0 == uVar22) && (uStack_40250 == 0)) {
+                 (uint)bStack_40347,(uint)bStack_40346,uStack_40314,count,uStack_40340);
+      puVar20 = GStack_402e8.pos;
+      if ((uStack_402d0 == uVar19) && (uStack_40250 == 0)) {
         bStack_40347 = 0;
         bStack_40346 = 0;
       }
@@ -5398,25 +5411,25 @@ LAB_1421f3413:
         bStack_40346 = 1;
         iStack_4032c = iStack_4032c + 1;
         if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
-          if ((uVar18 & 0x70000) == 0x30000) {
-            if (((uVar22 ^ uStack_402d0) & 0x1f8000000) != 0) {
+          if ((uVar16 & 0x70000) == 0x30000) {
+            if (((uVar19 ^ uStack_402d0) & 0x1f8000000) != 0) {
               R_CopyNoTessBspSurfs(puStack_40300,&GStack_402e8);
               puStack_40300 = GStack_402e8.pos;
-              puVar23 = GStack_402e8.pos;
+              puVar20 = GStack_402e8.pos;
             }
           }
           else {
             R_CopyNoTessBspSurfs(puStack_40300,&GStack_402e8);
-            puVar23 = GStack_402e8.pos;
+            puVar20 = GStack_402e8.pos;
           }
         }
-        else if ((uVar18 & 0x70000) == 0x30000) {
+        else if ((uVar16 & 0x70000) == 0x30000) {
           puStack_40300 = GStack_402e8.pos;
         }
       }
     }
   }
-  else if (uVar25 != 0) goto LAB_1421f32b2;
+  else if (count != 0) goto LAB_1421f32b2;
   if ((bVar7) && (uStack_40340 != uStack_40344)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x2c4,
@@ -5426,38 +5439,38 @@ LAB_1421f3413:
   }
   uStack_40250 = GStack_402f8._0_8_;
   uStack_40248 = GStack_402f8._8_8_;
-  uStack_40314 = uVar19;
-  uVar25 = 0;
+  uStack_40314 = uVar17;
+  count = 0;
   uStack_40310 = (pGVar2->tris).posOffset;
   uStack_40338 = pGVar2->transientZone;
   bVar7 = (uVar5 & 0x50000) != 0;
   uStack_40340 = uStack_40344;
   uStack_402d0 = GStack_402f8._8_8_;
-  uVar29 = GStack_402f8._0_8_;
-  uVar30 = GStack_402f8._8_8_;
+  uVar24 = GStack_402f8._0_8_;
+  uVar25 = GStack_402f8._8_8_;
 LAB_1421f32b2:
-  pMVar14 = pMStack_402c0;
-  if ((bVar10) || (uVar25 == 0)) {
+  pMVar13 = pMStack_402c0;
+  if ((bVar10) || (count == 0)) {
     uStack_40318 = (pGVar2->tris).baseIndex;
     uStack_40324 = pGVar2->surfDataIndex;
     uStack_40330 = (uint)pGVar2->lightmapIndex;
     uStack_40328 = 0;
   }
   uStack_40328 = uStack_40328 + (uint)(pGVar2->tris).triCount * 3;
-  uVar25 = uVar25 + 1;
-  uStack_402c8 = uVar25;
+  count = count + 1;
+  uStack_402c8 = count;
   if (pMStack_40278 != pMStack_402c0) {
     R_AccumulateMaterialRenderTechflags
               (pMStack_402c0,&GStack_4030c,
                (vec3_t *)
                ((longlong)&((((rgp.world)->surfaces).surfaceBounds)->bounds).midPoint + lStack_40260
                ));
-    pMStack_40278 = pMVar14;
+    pMStack_40278 = pMVar13;
   }
   iStack_4031c = iStack_4031c + 1;
-  pBVar21 = pBStack_402b8;
-  param_1 = pGStack_40308;
-  if (bVar26) {
+  iter = pBStack_402b8;
+  userData = pGStack_40308;
+  if (bVar21) {
     if (iStack_4033c == 0) {
       Com_sprintfPos_truncate
                 (acStack_40078,0x40000,&iStack_4033c,
@@ -5466,9 +5479,9 @@ LAB_1421f32b2:
     }
     Com_sprintfPos_truncate
               (acStack_40078,0x40000,&iStack_4033c,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-    pBVar21 = pBStack_402b8;
-    param_1 = pGStack_40308;
-    uVar25 = uStack_402c8;
+    iter = pBStack_402b8;
+    userData = pGStack_40308;
+    count = uStack_402c8;
   }
   goto LAB_1421f2c3c;
 }
@@ -5533,8 +5546,8 @@ LAB_1421f32b2:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData_&,0,0>
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -5548,25 +5561,25 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts
   GfxSurfaceFlags GVar9;
   bool bVar10;
   int iVar11;
-  char *pcVar12;
-  GfxIndexedIndirectArgs *pGVar13;
-  Material *pMVar14;
-  ulonglong uVar15;
-  fileHandle_t fVar16;
-  undefined4 *puVar17;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar12;
+  Material *pMVar13;
+  ulonglong uVar14;
+  fileHandle_t h;
+  undefined4 *puVar15;
+  uint uVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  uint uVar20;
-  BitArrayIterator *pBVar21;
-  ulonglong uVar22;
-  ulong64 *puVar23;
-  longlong lVar24;
-  uint uVar25;
-  bool bVar26;
-  GfxDrawSurf GVar27;
-  undefined1 auVar28 [64];
-  undefined8 uVar29;
-  undefined8 uVar30;
+  BitArrayIterator *iter;
+  ulonglong uVar19;
+  ulong64 *puVar20;
+  longlong val;
+  uint count;
+  bool bVar21;
+  GfxDrawSurf GVar22;
+  undefined1 auVar23 [64];
+  undefined8 uVar24;
+  undefined8 uVar25;
   byte bStack_40347;
   byte bStack_40346;
   uint uStack_40344;
@@ -5609,11 +5622,11 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts
   char acStack_40078 [262200];
   
   uStack_40258 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40308 = param_1;
-  pGStack_402b0 = param_4;
-  uStack_402a8 = param_2;
-  uStack_402a4 = param_3;
+  GVar1 = out->drawlistType;
+  pGStack_40308 = userData;
+  pGStack_402b0 = out;
+  uStack_402a8 = iterBegin;
+  uStack_402a4 = iterEnd;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -5621,28 +5634,28 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar12 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar12);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_402b8 = (BitArrayIterator *)&param_1->_padding_;
-  uVar25 = 0;
-  uVar18 = 0;
-  uVar19 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar19 != 0) {
-    puVar17 = (undefined4 *)param_1->_padding_;
-    uVar22 = (ulonglong)uVar19;
-    uVar18 = uVar25;
+            (userData,iterBegin,iterEnd);
+  pBStack_402b8 = (BitArrayIterator *)&userData->_padding_;
+  count = 0;
+  uVar16 = 0;
+  uVar17 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar17 != 0) {
+    puVar15 = (undefined4 *)userData->_padding_;
+    uVar19 = (ulonglong)uVar17;
+    uVar16 = count;
     do {
-      uVar18 = uVar18 + POPCOUNT(*puVar17);
-      puVar17 = puVar17 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      uVar16 = uVar16 + POPCOUNT(*puVar15);
+      puVar15 = puVar15 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  param_4->dataLimit = uVar18 * 2 + 1;
+  out->dataLimit = uVar16 * 2 + 1;
   uStack_40314 = 0xffffffff;
   uStack_40320 = 0xffffffff;
-  bVar7 = R_BeginBspSurfList(&GStack_402e8,param_4,&uStack_40320);
+  bVar7 = R_BeginBspSurfList(&GStack_402e8,out,&uStack_40320);
   if (!bVar7) {
 LAB_1421f4717:
     Sys_ProfEndNamedEvent();
@@ -5675,40 +5688,40 @@ LAB_1421f4717:
   bStack_40347 = 0;
   iStack_4031c = 0;
   iStack_4032c = 0;
-  bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+  bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
   iStack_4033c = 0;
-  uVar19 = param_4->dataLimit + uStack_40320;
-  if (uStack_40320 < uVar19) {
-    pGVar13 = pGStack_40270 + uStack_40320;
-    uVar22 = (ulonglong)(uVar19 - uStack_40320);
+  uVar17 = out->dataLimit + uStack_40320;
+  if (uStack_40320 < uVar17) {
+    pGVar12 = pGStack_40270 + uStack_40320;
+    uVar19 = (ulonglong)(uVar17 - uStack_40320);
     do {
       aGStack_40298[0] = (GfxDrawSurf)ZEXT816(0);
-      pGVar13->indexCountPerInstance = 0;
-      pGVar13->instanceCount = 0;
-      pGVar13->startIndexLocation = 0;
-      pGVar13->baseVertexLocation = 0;
-      pGVar13->startInstanceLocation = 0xfffffffe;
-      pGVar13 = pGVar13 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      pGVar12->indexCountPerInstance = 0;
+      pGVar12->instanceCount = 0;
+      pGVar12->startIndexLocation = 0;
+      pGVar12->baseVertexLocation = 0;
+      pGVar12->startInstanceLocation = 0xfffffffe;
+      pGVar12 = pGVar12 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  uVar29 = 0xffffffffffffffff;
-  uVar30 = 0xffffffffffffffff;
-  puVar23 = GStack_402e8.pos;
+  uVar24 = 0xffffffffffffffff;
+  uVar25 = 0xffffffffffffffff;
+  puVar20 = GStack_402e8.pos;
 LAB_1421f3c98:
-  pBVar21 = (BitArrayIterator *)&param_1->_padding_;
+  iter = (BitArrayIterator *)&userData->_padding_;
 LAB_1421f3c9c:
-  bVar8 = BitArrayIterator::Advance(pBVar21);
+  bVar8 = BitArrayIterator::Advance(iter);
   if (bVar8) goto code_r0x0001421f3cac;
   goto LAB_1421f4473;
 code_r0x0001421f3cac:
-  uVar19 = (int)param_1->_padding_ + pBVar21->index;
-  uStack_40334 = uVar19;
-  if ((uVar19 < *(uint *)((longlong)&param_1->_padding_ + 4)) ||
-     ((uint)param_1->_padding_ <= uVar19)) goto LAB_1421f3c9c;
-  uVar22 = (ulonglong)uVar19;
-  if ((*(uint *)((ulonglong)(uVar19 >> 5) * 4 + param_1->_padding_) &
-      0x80000000U >> (sbyte)(uVar19 & 0x1f)) == 0) {
+  uVar17 = (int)userData->_padding_ + iter->index;
+  uStack_40334 = uVar17;
+  if ((uVar17 < *(uint *)((longlong)&userData->_padding_ + 4)) ||
+     ((uint)userData->_padding_ <= uVar17)) goto LAB_1421f3c9c;
+  uVar19 = (ulonglong)uVar17;
+  if ((*(uint *)((ulonglong)(uVar17 >> 5) * 4 + userData->_padding_) &
+      0x80000000U >> (sbyte)(uVar17 & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,
@@ -5717,97 +5730,98 @@ code_r0x0001421f3cac:
   if (rg.drawUmbraOccluders != 0) {
     pGVar2 = ((rgp.world)->surfaces).surfaces;
     if (rg.drawUmbraOccluders == 1) {
-      GVar9 = ~pGVar2[uVar19].flags;
+      GVar9 = ~pGVar2[uVar17].flags;
     }
     else {
       if (rg.drawUmbraOccluders != 2) goto LAB_1421f3d73;
-      GVar9 = pGVar2[uVar19].flags;
+      GVar9 = pGVar2[uVar17].flags;
     }
     if ((GVar9 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421f3c98;
   }
 LAB_1421f3d73:
-  pBVar21 = (BitArrayIterator *)&param_1->_padding_;
-  if ((param_1->surfaceCastsSunShadow[uVar19 >> 5] >> (uVar19 & 0x1f) & 1) == 0) goto LAB_1421f3c9c;
-  bVar8 = R_ShouldDrawTransientZoneSurface(uVar19,&pGStack_402b0->missingTransient);
-  pBVar21 = (BitArrayIterator *)&param_1->_padding_;
+  iter = (BitArrayIterator *)&userData->_padding_;
+  if ((userData->surfaceCastsSunShadow[uVar17 >> 5] >> (uVar17 & 0x1f) & 1) == 0)
+  goto LAB_1421f3c9c;
+  bVar8 = R_ShouldDrawTransientZoneSurface(uVar17,&pGStack_402b0->missingTransient);
+  iter = (BitArrayIterator *)&userData->_padding_;
   if (!bVar8) goto LAB_1421f3c9c;
-  if ((uVar19 < uStack_402a8) || (uStack_402a4 <= uVar19)) {
+  if ((uVar17 < uStack_402a8) || (uStack_402a4 <= uVar17)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                        ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
   }
-  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar19;
-  pMVar14 = pGVar2->material;
-  lStack_40260 = uVar22 * 0x18;
-  pMStack_402c0 = pMVar14;
+  pGVar2 = ((rgp.world)->surfaces).surfaces + uVar17;
+  pMVar13 = pGVar2->material;
+  lStack_40260 = uVar19 * 0x18;
+  pMStack_402c0 = pMVar13;
   if (((r_showCullBSP->current).enabled != false) &&
-     (param_1->sceneViewType == (r_showCull->current).integer)) {
+     (userData->sceneViewType == (r_showCull->current).integer)) {
     R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                  &((rgp.world)->surfaces).surfaceBounds[uVar22].bounds,&colorGreen,
+                  &((rgp.world)->surfaces).surfaceBounds[uVar19].bounds,&colorGreen,
                   (r_showCullMode->current).integer != 0);
   }
-  uVar19 = uStack_40334;
+  uVar17 = uStack_40334;
   if (rg.distortion == false) {
-    if (pMVar14 == (Material *)0x0) {
+    if (pMVar13 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28e,
                          ASSERT_TYPE_ASSERT,"(material)","%s");
     }
-    if (pMVar14->techniqueSet == (MaterialTechniqueSet *)0x0) {
+    if (pMVar13->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x28f,
                          ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
     }
-    pBVar21 = (BitArrayIterator *)&param_1->_padding_;
-    if ((pMVar14->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f3c9c;
+    iter = (BitArrayIterator *)&userData->_padding_;
+    if ((pMVar13->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f3c9c;
   }
-  GVar27 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40268[uVar22].packed;
-  auVar28 = ZEXT1664((undefined1  [16])GVar27);
-  uStack_40188 = *(undefined8 *)&param_1->sceneViewType;
-  uVar22 = GVar27.packed.p1;
-  GStack_402f8 = GVar27;
-  if (((uint)GVar27.packed.p1 & 0x70000) == 0x30000) {
+  GVar22 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40268[uVar19].packed;
+  auVar23 = ZEXT1664((undefined1  [16])GVar22);
+  uStack_40188 = *(undefined8 *)&userData->sceneViewType;
+  uVar19 = GVar22.packed.p1;
+  GStack_402f8 = GVar22;
+  if (((uint)GVar22.packed.p1 & 0x70000) == 0x30000) {
     if (rg.tessellation == 0) {
-      GStack_402f8._0_8_ = GVar27.packed.p0;
-      GStack_402f8.packed.p1 = uVar22 & 0xfffffffffffaffff | 0x20000;
+      GStack_402f8._0_8_ = GVar22.packed.p0;
+      GStack_402f8.packed.p1 = uVar19 & 0xfffffffffffaffff | 0x20000;
     }
     else if (rg.enableNoTessBuckets == false) {
       iVar11 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,uStack_40334);
-      GVar27 = auVar28._0_16_;
+      GVar22 = auVar23._0_16_;
       if (iVar11 == 0) {
-        GStack_402f8.packed.p1 = uVar22 & 0xfffffffffff9ffff | 0x10000;
+        GStack_402f8.packed.p1 = uVar19 & 0xfffffffffff9ffff | 0x10000;
       }
       else {
-        GStack_402f8.packed.p1 = uVar22 & 0xfffffffffffaffff | 0x20000;
+        GStack_402f8.packed.p1 = uVar19 & 0xfffffffffffaffff | 0x20000;
       }
     }
   }
   bVar8 = false;
   uVar5 = GStack_402f8._8_8_;
-  uVar22 = GStack_402f8._8_8_ & 0x1f807ffff;
+  uVar19 = GStack_402f8._8_8_ & 0x1f807ffff;
   auVar4._8_8_ = 0;
-  auVar4._0_8_ = uVar22;
+  auVar4._0_8_ = uVar19;
   GStack_402f8 = (GfxDrawSurf)(auVar4 << 0x40);
-  uVar18 = (uint)uVar22;
-  if ((uVar18 & 0x70000) == 0x40000) {
+  uVar16 = (uint)uVar19;
+  if ((uVar16 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,
                        "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s");
   }
-  uVar20 = (uint)GVar27.packed.p1 & 0xffff;
-  aGStack_40298[0] = GVar27;
-  if (rgp.materialCount <= uVar20) {
+  uVar18 = (uint)GVar22.packed.p1 & 0xffff;
+  aGStack_40298[0] = GVar22;
+  if (rgp.materialCount <= uVar18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                        "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
   }
-  pMVar14 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar20]);
-  bVar10 = Material_HasAnimatedOpacity(pMVar14);
-  pBVar21 = pBStack_402b8;
-  param_1 = pGStack_40308;
+  pMVar13 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[uVar18]);
+  bVar10 = Material_HasAnimatedOpacity(pMVar13);
+  iter = pBStack_402b8;
+  userData = pGStack_40308;
   if (bVar10) goto LAB_1421f3c9c;
   if ((((pGVar2->tris).baseIndex == uStack_40328 + uStack_40318) &&
       (pGVar2->surfDataIndex == uStack_40324)) && (pGVar2->lightmapIndex == (ushort)uStack_40330)) {
@@ -5816,7 +5830,7 @@ LAB_1421f3d73:
   else {
     bVar10 = true;
   }
-  if ((((uVar22 != uStack_402d0) || (uStack_40250 != 0)) ||
+  if ((((uVar19 != uStack_402d0) || (uStack_40250 != 0)) ||
       ((bVar7 && ((pGVar2->tris).posOffset != uStack_40310)))) ||
      (pGVar2->transientZone != uStack_40338)) {
 LAB_1421f40fe:
@@ -5832,36 +5846,36 @@ LAB_1421f414e:
       goto LAB_1421f4101;
     }
 LAB_1421f4105:
-    if ((uVar25 == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f414e;
+    if ((count == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f414e;
     bVar10 = true;
-    uVar15 = (ulonglong)uStack_40344;
-    pGStack_40270[uVar15].indexCountPerInstance = uStack_40328;
-    pGStack_40270[uVar15].instanceCount = 1;
-    pGStack_40270[uVar15].startIndexLocation = uStack_40318;
-    pGStack_40270[uVar15].baseVertexLocation = uStack_40324;
-    pGStack_40270[uVar15].startInstanceLocation = uStack_40330 & 0xffff;
+    uVar14 = (ulonglong)uStack_40344;
+    pGStack_40270[uVar14].indexCountPerInstance = uStack_40328;
+    pGStack_40270[uVar14].instanceCount = 1;
+    pGStack_40270[uVar14].startIndexLocation = uStack_40318;
+    pGStack_40270[uVar14].baseVertexLocation = uStack_40324;
+    pGStack_40270[uVar14].startInstanceLocation = uStack_40330 & 0xffff;
     uStack_40344 = uStack_40344 + 1;
   }
   if (bVar8) {
-    if (GStack_402e8.end <= puVar23) {
+    if (GStack_402e8.end <= puVar20) {
       R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
 LAB_1421f4473:
       R_UpdateViewMaterialRenderTechflags(&GStack_4030c);
       iVar11 = iStack_4032c;
-      if (uVar25 != 0) {
-        if (puVar23 < GStack_402e8.end) {
+      if (count != 0) {
+        if (puVar20 < GStack_402e8.end) {
           if (!bVar7) {
-            uVar22 = (ulonglong)uStack_40344;
-            pGStack_40270[uVar22].indexCountPerInstance = uStack_40328;
-            pGStack_40270[uVar22].instanceCount = 1;
-            pGStack_40270[uVar22].startIndexLocation = uStack_40318;
-            pGStack_40270[uVar22].baseVertexLocation = uStack_40324;
-            pGStack_40270[uVar22].startInstanceLocation = uStack_40330 & 0xffff;
+            uVar19 = (ulonglong)uStack_40344;
+            pGStack_40270[uVar19].indexCountPerInstance = uStack_40328;
+            pGStack_40270[uVar19].instanceCount = 1;
+            pGStack_40270[uVar19].startIndexLocation = uStack_40318;
+            pGStack_40270[uVar19].baseVertexLocation = uStack_40324;
+            pGStack_40270[uVar19].startInstanceLocation = uStack_40330 & 0xffff;
             uStack_40344 = uStack_40344 + 1;
-            uVar25 = uStack_40344 - uStack_40340;
+            count = uStack_40344 - uStack_40340;
           }
-          aGStack_40298[0].packed.p1 = uVar30;
-          aGStack_40298[0].packed.p0 = uVar29;
+          aGStack_40298[0].packed.p1 = uVar25;
+          aGStack_40298[0].packed.p0 = uVar24;
           auStack_40218._0_8_ = pGStack_40308->_padding_;
           auStack_40218._8_8_ = pGStack_40308->_padding_;
           auStack_40218._16_8_ = pGStack_40308->_padding_;
@@ -5874,39 +5888,39 @@ LAB_1421f4473:
           auStack_40218._68_4_ = *(undefined4 *)&pGStack_40308->field_0x44;
           R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData>
                     ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,aGStack_40298,
-                     (uint)bStack_40347,(uint)bStack_40346,uStack_40314,uVar25,uStack_40340);
+                     (uint)bStack_40347,(uint)bStack_40346,uStack_40314,count,uStack_40340);
           if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
             R_CopyNoTessBspSurfs(puStack_40300,&GStack_402e8);
           }
           *GStack_402e8.pos = 0xffffffffffffffff;
-          puVar23 = GStack_402e8.pos + 1;
+          puVar20 = GStack_402e8.pos + 1;
           iVar11 = iStack_4032c + (uint)bStack_40347;
         }
         else {
           R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-          *puVar23 = 0xffffffffffffffff;
-          puVar23 = puVar23 + 1;
+          *puVar20 = 0xffffffffffffffff;
+          puVar20 = puVar20 + 1;
           iVar11 = iStack_4032c;
         }
       }
-      lVar24 = (longlong)puVar23 - (longlong)GStack_402e8.start >> 3;
-      uVar19 = truncate_cast<unsigned_int,__int64>(lVar24);
+      val = (longlong)puVar20 - (longlong)GStack_402e8.start >> 3;
+      uVar17 = truncate_cast<unsigned_int,__int64>(val);
       pGVar6 = pGStack_402b0;
-      if (uVar19 != 0) {
+      if (uVar17 != 0) {
         pGVar3 = pGStack_402b0->bspSurfList;
-        pGVar3->count = uVar19;
+        pGVar3->count = uVar17;
         pGVar3->stream = GStack_402e8.start;
       }
       if (rg.stats != (trStatistics_t *)0x0) {
         GVar1 = pGStack_402b0->drawlistType;
         (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_4031c;
-        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar24;
+        (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
         (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_40344 - uStack_40320;
         (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_402b0->dataLimit;
         (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
         (rg.stats)->numBSPBatches[(int)GVar1] = iVar11;
       }
-      if (bVar26) {
+      if (bVar21) {
         Com_sprintfPos_truncate
                   (acStack_40078,0x40000,&iStack_4033c,
                    "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -5917,24 +5931,24 @@ LAB_1421f4473:
                   );
         R_GetDrawListTypeName(pGVar6->drawlistType);
         Com_sprintf<256>(&acStack_40178,"r_stats_bsp_%s_%s.csv");
-        fVar16 = FS_FOpenFileWrite(acStack_40178);
-        if (fVar16.handle.handle == -1) {
+        h = FS_FOpenFileWrite(acStack_40178);
+        if (h.handle.handle == -1) {
           Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
         }
         else {
           Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-          FS_Write(acStack_40078,(longlong)iStack_4033c,fVar16);
-          FS_FCloseFile(fVar16);
+          FS_Write(acStack_40078,(longlong)iStack_4033c,h);
+          FS_FCloseFile(h);
         }
       }
       goto LAB_1421f4717;
     }
-    if (uVar25 != 0) {
+    if (count != 0) {
       if (!bVar7) {
-        uVar25 = uStack_40344 - uStack_40340;
+        count = uStack_40344 - uStack_40340;
       }
-      aGStack_40298[0].packed.p1 = uVar30;
-      aGStack_40298[0].packed.p0 = uVar29;
+      aGStack_40298[0].packed.p1 = uVar25;
+      aGStack_40298[0].packed.p0 = uVar24;
       auStack_40218._0_8_ = pGStack_40308->_padding_;
       auStack_40218._8_8_ = pGStack_40308->_padding_;
       auStack_40218._16_8_ = pGStack_40308->_padding_;
@@ -5947,9 +5961,9 @@ LAB_1421f4473:
       auStack_40218._68_4_ = *(undefined4 *)&pGStack_40308->field_0x44;
       R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_FastShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData>
                 ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,aGStack_40298,
-                 (uint)bStack_40347,(uint)bStack_40346,uStack_40314,uVar25,uStack_40340);
-      puVar23 = GStack_402e8.pos;
-      if ((uStack_402d0 == uVar22) && (uStack_40250 == 0)) {
+                 (uint)bStack_40347,(uint)bStack_40346,uStack_40314,count,uStack_40340);
+      puVar20 = GStack_402e8.pos;
+      if ((uStack_402d0 == uVar19) && (uStack_40250 == 0)) {
         bStack_40347 = 0;
         bStack_40346 = 0;
       }
@@ -5958,25 +5972,25 @@ LAB_1421f4473:
         bStack_40346 = 1;
         iStack_4032c = iStack_4032c + 1;
         if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
-          if ((uVar18 & 0x70000) == 0x30000) {
-            if (((uVar22 ^ uStack_402d0) & 0x1f8000000) != 0) {
+          if ((uVar16 & 0x70000) == 0x30000) {
+            if (((uVar19 ^ uStack_402d0) & 0x1f8000000) != 0) {
               R_CopyNoTessBspSurfs(puStack_40300,&GStack_402e8);
               puStack_40300 = GStack_402e8.pos;
-              puVar23 = GStack_402e8.pos;
+              puVar20 = GStack_402e8.pos;
             }
           }
           else {
             R_CopyNoTessBspSurfs(puStack_40300,&GStack_402e8);
-            puVar23 = GStack_402e8.pos;
+            puVar20 = GStack_402e8.pos;
           }
         }
-        else if ((uVar18 & 0x70000) == 0x30000) {
+        else if ((uVar16 & 0x70000) == 0x30000) {
           puStack_40300 = GStack_402e8.pos;
         }
       }
     }
   }
-  else if (uVar25 != 0) goto LAB_1421f4312;
+  else if (count != 0) goto LAB_1421f4312;
   if ((bVar7) && (uStack_40340 != uStack_40344)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x2c4,
@@ -5986,38 +6000,38 @@ LAB_1421f4473:
   }
   uStack_40250 = GStack_402f8._0_8_;
   uStack_40248 = GStack_402f8._8_8_;
-  uStack_40314 = uVar19;
-  uVar25 = 0;
+  uStack_40314 = uVar17;
+  count = 0;
   uStack_40310 = (pGVar2->tris).posOffset;
   uStack_40338 = pGVar2->transientZone;
   bVar7 = (uVar5 & 0x50000) != 0;
   uStack_40340 = uStack_40344;
   uStack_402d0 = GStack_402f8._8_8_;
-  uVar29 = GStack_402f8._0_8_;
-  uVar30 = GStack_402f8._8_8_;
+  uVar24 = GStack_402f8._0_8_;
+  uVar25 = GStack_402f8._8_8_;
 LAB_1421f4312:
-  pMVar14 = pMStack_402c0;
-  if ((bVar10) || (uVar25 == 0)) {
+  pMVar13 = pMStack_402c0;
+  if ((bVar10) || (count == 0)) {
     uStack_40318 = (pGVar2->tris).baseIndex;
     uStack_40324 = pGVar2->surfDataIndex;
     uStack_40330 = (uint)pGVar2->lightmapIndex;
     uStack_40328 = 0;
   }
   uStack_40328 = uStack_40328 + (uint)(pGVar2->tris).triCount * 3;
-  uVar25 = uVar25 + 1;
-  uStack_402c8 = uVar25;
+  count = count + 1;
+  uStack_402c8 = count;
   if (pMStack_40278 != pMStack_402c0) {
     R_AccumulateMaterialRenderTechflags
               (pMStack_402c0,&GStack_4030c,
                (vec3_t *)
                ((longlong)&((((rgp.world)->surfaces).surfaceBounds)->bounds).midPoint + lStack_40260
                ));
-    pMStack_40278 = pMVar14;
+    pMStack_40278 = pMVar13;
   }
   iStack_4031c = iStack_4031c + 1;
-  pBVar21 = pBStack_402b8;
-  param_1 = pGStack_40308;
-  if (bVar26) {
+  iter = pBStack_402b8;
+  userData = pGStack_40308;
+  if (bVar21) {
     if (iStack_4033c == 0) {
       Com_sprintfPos_truncate
                 (acStack_40078,0x40000,&iStack_4033c,
@@ -6026,9 +6040,9 @@ LAB_1421f4312:
     }
     Com_sprintfPos_truncate
               (acStack_40078,0x40000,&iStack_4033c,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-    pBVar21 = pBStack_402b8;
-    param_1 = pGStack_40308;
-    uVar25 = uStack_402c8;
+    iter = pBStack_402b8;
+    userData = pGStack_40308;
+    count = uStack_402c8;
   }
   goto LAB_1421f3c9c;
 }
@@ -6092,8 +6106,8 @@ LAB_1421f4312:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowBspSurfListData_&,0,0>
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -6107,25 +6121,25 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowB
   bool bVar9;
   GfxSurfaceFlags GVar10;
   uint uVar11;
-  char *pcVar12;
-  GfxIndexedIndirectArgs *pGVar13;
-  ulonglong uVar14;
-  fileHandle_t fVar15;
-  undefined4 *puVar16;
-  uint uVar17;
-  bool bVar18;
-  BitArrayIterator *pBVar19;
-  ulong64 uVar20;
-  int iVar21;
-  ulonglong uVar22;
-  ulong64 *puVar23;
-  longlong lVar24;
-  uint uVar25;
-  bool bVar26;
-  GfxDrawSurf GVar27;
-  undefined1 auVar28 [64];
-  undefined8 uVar29;
-  undefined8 uVar30;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar12;
+  ulonglong uVar13;
+  fileHandle_t h;
+  undefined4 *puVar14;
+  uint uVar15;
+  bool bVar16;
+  BitArrayIterator *iter;
+  ulong64 uVar17;
+  int iVar18;
+  ulonglong uVar19;
+  ulong64 *puVar20;
+  longlong val;
+  uint surfIndex;
+  bool bVar21;
+  GfxDrawSurf GVar22;
+  undefined1 auVar23 [64];
+  undefined8 uVar24;
+  undefined8 uVar25;
   byte bStack_40347;
   byte bStack_40346;
   uint uStack_40344;
@@ -6168,11 +6182,11 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowB
   char acStack_40078 [262200];
   
   uStack_40258 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40310 = param_4;
-  pGStack_40300 = param_1;
-  uStack_402a0 = param_2;
-  uStack_4029c = param_3;
+  GVar1 = out->drawlistType;
+  pGStack_40310 = out;
+  pGStack_40300 = userData;
+  uStack_402a0 = iterBegin;
+  uStack_4029c = iterEnd;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -6180,27 +6194,27 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowB
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar12 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar12);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_402a8 = (BitArrayIterator *)&param_1->_padding_;
-  iVar21 = 0;
-  uVar17 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar17 != 0) {
-    puVar16 = (undefined4 *)param_1->_padding_;
-    uVar22 = (ulonglong)uVar17;
-    iVar21 = 0;
+            (userData,iterBegin,iterEnd);
+  pBStack_402a8 = (BitArrayIterator *)&userData->_padding_;
+  iVar18 = 0;
+  uVar15 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar15 != 0) {
+    puVar14 = (undefined4 *)userData->_padding_;
+    uVar19 = (ulonglong)uVar15;
+    iVar18 = 0;
     do {
-      iVar21 = iVar21 + POPCOUNT(*puVar16);
-      puVar16 = puVar16 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      iVar18 = iVar18 + POPCOUNT(*puVar14);
+      puVar14 = puVar14 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  param_4->dataLimit = iVar21 * 2 + 1;
+  out->dataLimit = iVar18 * 2 + 1;
   uStack_40318 = 0xffffffff;
   uStack_40324 = 0xffffffff;
-  bVar8 = R_BeginBspSurfList(&GStack_402d8,param_4,&uStack_40324);
+  bVar8 = R_BeginBspSurfList(&GStack_402d8,out,&uStack_40324);
   if (bVar8) {
     puStack_402f8 = GStack_402d8.pos;
     uStack_402c0 = 0xffffffffffffffff;
@@ -6228,38 +6242,38 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowB
     bStack_40347 = 0;
     iStack_40320 = 0;
     iStack_40330 = 0;
-    bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_4033c = 0;
-    uVar17 = param_4->dataLimit + uStack_40324;
-    if (uStack_40324 < uVar17) {
-      pGVar13 = pGStack_40270 + uStack_40324;
-      uVar22 = (ulonglong)(uVar17 - uStack_40324);
+    uVar15 = out->dataLimit + uStack_40324;
+    if (uStack_40324 < uVar15) {
+      pGVar12 = pGStack_40270 + uStack_40324;
+      uVar19 = (ulonglong)(uVar15 - uStack_40324);
       do {
         aGStack_40298[0] = (GfxDrawSurf)ZEXT816(0);
-        pGVar13->indexCountPerInstance = 0;
-        pGVar13->instanceCount = 0;
-        pGVar13->startIndexLocation = 0;
-        pGVar13->baseVertexLocation = 0;
-        pGVar13->startInstanceLocation = 0xfffffffe;
-        pGVar13 = pGVar13 + 1;
-        uVar22 = uVar22 - 1;
-      } while (uVar22 != 0);
+        pGVar12->indexCountPerInstance = 0;
+        pGVar12->instanceCount = 0;
+        pGVar12->startIndexLocation = 0;
+        pGVar12->baseVertexLocation = 0;
+        pGVar12->startInstanceLocation = 0xfffffffe;
+        pGVar12 = pGVar12 + 1;
+        uVar19 = uVar19 - 1;
+      } while (uVar19 != 0);
     }
-    uVar29 = 0xffffffffffffffff;
-    uVar30 = 0xffffffffffffffff;
-    pBVar19 = (BitArrayIterator *)&param_1->_padding_;
-    puVar23 = GStack_402d8.pos;
-    uVar17 = 0;
+    uVar24 = 0xffffffffffffffff;
+    uVar25 = 0xffffffffffffffff;
+    iter = (BitArrayIterator *)&userData->_padding_;
+    puVar20 = GStack_402d8.pos;
+    uVar15 = 0;
 LAB_1421f4cff:
-    bVar9 = BitArrayIterator::Advance(pBVar19);
+    bVar9 = BitArrayIterator::Advance(iter);
     if (bVar9) {
-      uVar25 = (int)param_1->_padding_ + pBVar19->index;
-      uVar22 = (ulonglong)uVar25;
-      uStack_402b8 = uVar25;
-      if ((*(uint *)((longlong)&param_1->_padding_ + 4) <= uVar25) &&
-         (uVar25 < (uint)param_1->_padding_)) {
-        if ((*(uint *)(param_1->_padding_ + (ulonglong)(uVar25 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar25 & 0x1f)) == 0) {
+      surfIndex = (int)userData->_padding_ + iter->index;
+      uVar19 = (ulonglong)surfIndex;
+      uStack_402b8 = surfIndex;
+      if ((*(uint *)((longlong)&userData->_padding_ + 4) <= surfIndex) &&
+         (surfIndex < (uint)userData->_padding_)) {
+        if ((*(uint *)(userData->_padding_ + (ulonglong)(surfIndex >> 5) * 4) &
+            0x80000000U >> ((byte)surfIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x3df,
                              ASSERT_TYPE_ASSERT,
@@ -6268,30 +6282,30 @@ LAB_1421f4cff:
         if (rg.drawUmbraOccluders != 0) {
           pGVar2 = ((rgp.world)->surfaces).surfaces;
           if (rg.drawUmbraOccluders == 1) {
-            GVar10 = ~pGVar2[uVar22].flags;
+            GVar10 = ~pGVar2[uVar19].flags;
           }
           else {
             if (rg.drawUmbraOccluders != 2) goto LAB_1421f4dc2;
-            GVar10 = pGVar2[uVar22].flags;
+            GVar10 = pGVar2[uVar19].flags;
           }
           if ((GVar10 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421f4cff;
         }
 LAB_1421f4dc2:
-        bVar9 = R_ShouldDrawTransientZoneSurface(uVar25,&param_4->missingTransient);
+        bVar9 = R_ShouldDrawTransientZoneSurface(surfIndex,&out->missingTransient);
         if (bVar9) {
-          if ((uVar25 < uStack_402a0) || (uStack_4029c <= uVar25)) {
+          if ((surfIndex < uStack_402a0) || (uStack_4029c <= surfIndex)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                                ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
           }
-          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar22;
+          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar19;
           pMVar3 = pGVar2->material;
-          lStack_40260 = uVar22 * 0x18;
+          lStack_40260 = uVar19 * 0x18;
           pMStack_402b0 = pMVar3;
           if (((r_showCullBSP->current).enabled != false) &&
-             (param_1->sceneViewType == (r_showCull->current).integer)) {
+             (userData->sceneViewType == (r_showCull->current).integer)) {
             R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                          &((rgp.world)->surfaces).surfaceBounds[uVar22].bounds,&colorGreen,
+                          &((rgp.world)->surfaces).surfaceBounds[uVar19].bounds,&colorGreen,
                           (r_showCullMode->current).integer != 0);
           }
           if (rg.distortion == false) {
@@ -6305,40 +6319,40 @@ LAB_1421f4dc2:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
             }
-            pBVar19 = (BitArrayIterator *)&param_1->_padding_;
-            param_4 = pGStack_40310;
+            iter = (BitArrayIterator *)&userData->_padding_;
+            out = pGStack_40310;
             if ((pMVar3->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f4cff;
           }
-          GStack_402e8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40268[uVar25].packed;
-          auVar28 = ZEXT1664((undefined1  [16])GStack_402e8);
-          uStack_40188 = *(undefined8 *)&param_1->sceneViewType;
-          uVar22 = GStack_402e8.packed.p1;
-          GVar27 = GStack_402e8;
+          GStack_402e8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40268[surfIndex].packed;
+          auVar23 = ZEXT1664((undefined1  [16])GStack_402e8);
+          uStack_40188 = *(undefined8 *)&userData->sceneViewType;
+          uVar19 = GStack_402e8.packed.p1;
+          GVar22 = GStack_402e8;
           if (((uint)GStack_402e8.packed.p1 & 0x70000) == 0x30000) {
             if (rg.tessellation == 0) {
-              uVar20 = uVar22 & 0xfffffffffffaffff | 0x20000;
+              uVar17 = uVar19 & 0xfffffffffffaffff | 0x20000;
             }
             else {
               if (rg.enableNoTessBuckets != false) goto LAB_1421f4fca;
-              iVar21 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,uVar25);
-              GVar27 = auVar28._0_16_;
-              if (iVar21 == 0) {
-                uVar20 = uVar22 & 0xfffffffffff9ffff | 0x10000;
+              iVar18 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,surfIndex);
+              GVar22 = auVar23._0_16_;
+              if (iVar18 == 0) {
+                uVar17 = uVar19 & 0xfffffffffff9ffff | 0x10000;
               }
               else {
-                uVar20 = uVar22 & 0xfffffffffffaffff | 0x20000;
+                uVar17 = uVar19 & 0xfffffffffffaffff | 0x20000;
               }
             }
-            GStack_402e8.packed.p1 = uVar20;
+            GStack_402e8.packed.p1 = uVar17;
           }
 LAB_1421f4fca:
           bVar9 = false;
           uVar7 = GStack_402e8._8_8_;
-          uVar22 = GStack_402e8._8_8_ & 0x1f807ffff;
+          uVar19 = GStack_402e8._8_8_ & 0x1f807ffff;
           auVar5._8_8_ = 0;
-          auVar5._0_8_ = uVar22;
+          auVar5._0_8_ = uVar19;
           GStack_402e8 = (GfxDrawSurf)(auVar5 << 0x40);
-          uVar11 = (uint)uVar22;
+          uVar11 = (uint)uVar19;
           if ((uVar11 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
@@ -6346,20 +6360,20 @@ LAB_1421f4fca:
                                "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s")
             ;
           }
-          pBVar19 = pBStack_402a8;
-          param_4 = pGStack_40310;
-          param_1 = pGStack_40300;
-          aGStack_40298[0] = GVar27;
-          if ((GVar27.packed.p0 >> 0x3c & 1) != 0) {
+          iter = pBStack_402a8;
+          out = pGStack_40310;
+          userData = pGStack_40300;
+          aGStack_40298[0] = GVar22;
+          if ((GVar22.packed.p0 >> 0x3c & 1) != 0) {
             if ((((pGVar2->tris).baseIndex == uStack_4032c + uStack_4031c) &&
                 (pGVar2->surfDataIndex == uStack_40328)) &&
                (pGVar2->lightmapIndex == (ushort)uStack_40334)) {
-              bVar18 = false;
+              bVar16 = false;
             }
             else {
-              bVar18 = true;
+              bVar16 = true;
             }
-            if ((((uVar22 != uStack_402c0) || (uStack_40250 != 0)) ||
+            if ((((uVar19 != uStack_402c0) || (uStack_40250 != 0)) ||
                 ((bVar8 && ((pGVar2->tris).posOffset != uStack_40308)))) ||
                (pGVar2->transientZone != uStack_40338)) {
 LAB_1421f50a9:
@@ -6367,35 +6381,35 @@ LAB_1421f50a9:
 LAB_1421f50ac:
               if (!bVar8) goto LAB_1421f50b0;
 LAB_1421f50f6:
-              bVar18 = false;
+              bVar16 = false;
             }
             else {
               if (bVar8) {
-                if (bVar18) goto LAB_1421f50a9;
+                if (bVar16) goto LAB_1421f50a9;
                 goto LAB_1421f50ac;
               }
 LAB_1421f50b0:
-              if ((uVar17 == 0) || ((!bVar9 && (!bVar18)))) goto LAB_1421f50f6;
-              bVar18 = true;
-              uVar14 = (ulonglong)uStack_40344;
-              pGStack_40270[uVar14].indexCountPerInstance = uStack_4032c;
-              pGStack_40270[uVar14].instanceCount = 1;
-              pGStack_40270[uVar14].startIndexLocation = uStack_4031c;
-              pGStack_40270[uVar14].baseVertexLocation = uStack_40328;
-              pGStack_40270[uVar14].startInstanceLocation = uStack_40334 & 0xffff;
+              if ((uVar15 == 0) || ((!bVar9 && (!bVar16)))) goto LAB_1421f50f6;
+              bVar16 = true;
+              uVar13 = (ulonglong)uStack_40344;
+              pGStack_40270[uVar13].indexCountPerInstance = uStack_4032c;
+              pGStack_40270[uVar13].instanceCount = 1;
+              pGStack_40270[uVar13].startIndexLocation = uStack_4031c;
+              pGStack_40270[uVar13].baseVertexLocation = uStack_40328;
+              pGStack_40270[uVar13].startInstanceLocation = uStack_40334 & 0xffff;
               uStack_40344 = uStack_40344 + 1;
             }
             if (bVar9) {
-              if (GStack_402d8.end <= puVar23) {
+              if (GStack_402d8.end <= puVar20) {
                 R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
                 goto LAB_1421f540d;
               }
-              if (uVar17 != 0) {
+              if (uVar15 != 0) {
                 if (!bVar8) {
-                  uVar17 = uStack_40344 - uStack_40340;
+                  uVar15 = uStack_40344 - uStack_40340;
                 }
-                aGStack_40298[0].packed.p1 = uVar30;
-                aGStack_40298[0].packed.p0 = uVar29;
+                aGStack_40298[0].packed.p1 = uVar25;
+                aGStack_40298[0].packed.p0 = uVar24;
                 auStack_40218._0_8_ = pGStack_40300->_padding_;
                 auStack_40218._8_8_ = pGStack_40300->_padding_;
                 auStack_40218._16_8_ = pGStack_40300->_padding_;
@@ -6408,10 +6422,10 @@ LAB_1421f50b0:
                 auStack_40218._68_4_ = *(undefined4 *)&pGStack_40300->field_0x44;
                 R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowBspSurfListData>
                           ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402d8,
-                           aGStack_40298,(uint)bStack_40347,(uint)bStack_40346,uStack_40318,uVar17,
+                           aGStack_40298,(uint)bStack_40347,(uint)bStack_40346,uStack_40318,uVar15,
                            uStack_40340);
-                puVar23 = GStack_402d8.pos;
-                if ((uStack_402c0 == uVar22) && (uStack_40250 == 0)) {
+                puVar20 = GStack_402d8.pos;
+                if ((uStack_402c0 == uVar19) && (uStack_40250 == 0)) {
                   bStack_40347 = 0;
                   bStack_40346 = 0;
                 }
@@ -6421,15 +6435,15 @@ LAB_1421f50b0:
                   iStack_40330 = iStack_40330 + 1;
                   if (((uint)uStack_402c0 & 0x70000) == 0x30000) {
                     if ((uVar11 & 0x70000) == 0x30000) {
-                      if (((uVar22 ^ uStack_402c0) & 0x1f8000000) != 0) {
+                      if (((uVar19 ^ uStack_402c0) & 0x1f8000000) != 0) {
                         R_CopyNoTessBspSurfs(puStack_402f8,&GStack_402d8);
                         puStack_402f8 = GStack_402d8.pos;
-                        puVar23 = GStack_402d8.pos;
+                        puVar20 = GStack_402d8.pos;
                       }
                     }
                     else {
                       R_CopyNoTessBspSurfs(puStack_402f8,&GStack_402d8);
-                      puVar23 = GStack_402d8.pos;
+                      puVar20 = GStack_402d8.pos;
                     }
                   }
                   else if ((uVar11 & 0x70000) == 0x30000) {
@@ -6447,27 +6461,27 @@ LAB_1421f522a:
               }
               uStack_40250 = GStack_402e8._0_8_;
               uStack_40248 = GStack_402e8._8_8_;
-              uVar17 = 0;
+              uVar15 = 0;
               uStack_40308 = (pGVar2->tris).posOffset;
               uStack_40338 = pGVar2->transientZone;
               bVar8 = (uVar7 & 0x50000) != 0;
               uStack_40340 = uStack_40344;
               uStack_402c0 = GStack_402e8._8_8_;
-              uVar29 = GStack_402e8._0_8_;
-              uVar30 = GStack_402e8._8_8_;
-              uStack_40318 = uVar25;
+              uVar24 = GStack_402e8._0_8_;
+              uVar25 = GStack_402e8._8_8_;
+              uStack_40318 = surfIndex;
             }
-            else if (uVar17 == 0) goto LAB_1421f522a;
+            else if (uVar15 == 0) goto LAB_1421f522a;
             pMVar3 = pMStack_402b0;
-            if ((bVar18) || (uVar17 == 0)) {
+            if ((bVar16) || (uVar15 == 0)) {
               uStack_4031c = (pGVar2->tris).baseIndex;
               uStack_4032c = 0;
               uStack_40328 = pGVar2->surfDataIndex;
               uStack_40334 = (uint)pGVar2->lightmapIndex;
             }
             uStack_4032c = uStack_4032c + (uint)(pGVar2->tris).triCount * 3;
-            uVar17 = uVar17 + 1;
-            uStack_402b4 = uVar17;
+            uVar15 = uVar15 + 1;
+            uStack_402b4 = uVar15;
             if (pMStack_40278 != pMStack_402b0) {
               R_AccumulateMaterialRenderTechflags
                         (pMStack_402b0,&GStack_40304,
@@ -6477,10 +6491,10 @@ LAB_1421f522a:
               pMStack_40278 = pMVar3;
             }
             iStack_40320 = iStack_40320 + 1;
-            pBVar19 = pBStack_402a8;
-            param_4 = pGStack_40310;
-            param_1 = pGStack_40300;
-            if (bVar26) {
+            iter = pBStack_402a8;
+            out = pGStack_40310;
+            userData = pGStack_40300;
+            if (bVar21) {
               if (iStack_4033c == 0) {
                 Com_sprintfPos_truncate
                           (acStack_40078,0x40000,&iStack_4033c,
@@ -6490,10 +6504,10 @@ LAB_1421f522a:
               Com_sprintfPos_truncate
                         (acStack_40078,0x40000,&iStack_4033c,
                          "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-              pBVar19 = pBStack_402a8;
-              param_4 = pGStack_40310;
-              param_1 = pGStack_40300;
-              uVar17 = uStack_402b4;
+              iter = pBStack_402a8;
+              out = pGStack_40310;
+              userData = pGStack_40300;
+              uVar15 = uStack_402b4;
             }
           }
         }
@@ -6502,21 +6516,21 @@ LAB_1421f522a:
     }
 LAB_1421f540d:
     R_UpdateViewMaterialRenderTechflags(&GStack_40304);
-    iVar21 = iStack_40330;
-    if (uVar17 != 0) {
-      if (puVar23 < GStack_402d8.end) {
+    iVar18 = iStack_40330;
+    if (uVar15 != 0) {
+      if (puVar20 < GStack_402d8.end) {
         if (!bVar8) {
-          uVar22 = (ulonglong)uStack_40344;
-          pGStack_40270[uVar22].indexCountPerInstance = uStack_4032c;
-          pGStack_40270[uVar22].instanceCount = 1;
-          pGStack_40270[uVar22].startIndexLocation = uStack_4031c;
-          pGStack_40270[uVar22].baseVertexLocation = uStack_40328;
-          pGStack_40270[uVar22].startInstanceLocation = uStack_40334 & 0xffff;
+          uVar19 = (ulonglong)uStack_40344;
+          pGStack_40270[uVar19].indexCountPerInstance = uStack_4032c;
+          pGStack_40270[uVar19].instanceCount = 1;
+          pGStack_40270[uVar19].startIndexLocation = uStack_4031c;
+          pGStack_40270[uVar19].baseVertexLocation = uStack_40328;
+          pGStack_40270[uVar19].startInstanceLocation = uStack_40334 & 0xffff;
           uStack_40344 = uStack_40344 + 1;
-          uVar17 = uStack_40344 - uStack_40340;
+          uVar15 = uStack_40344 - uStack_40340;
         }
-        aGStack_40298[0].packed.p1 = uVar30;
-        aGStack_40298[0].packed.p0 = uVar29;
+        aGStack_40298[0].packed.p1 = uVar25;
+        aGStack_40298[0].packed.p0 = uVar24;
         auStack_40218._0_8_ = pGStack_40300->_padding_;
         auStack_40218._8_8_ = pGStack_40300->_padding_;
         auStack_40218._16_8_ = pGStack_40300->_padding_;
@@ -6529,39 +6543,39 @@ LAB_1421f540d:
         auStack_40218._68_4_ = *(undefined4 *)&pGStack_40300->field_0x44;
         R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow,GfxGetSunShadowBspSurfListData>
                   ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402d8,aGStack_40298,
-                   (uint)bStack_40347,(uint)bStack_40346,uStack_40318,uVar17,uStack_40340);
+                   (uint)bStack_40347,(uint)bStack_40346,uStack_40318,uVar15,uStack_40340);
         if (((uint)uStack_402c0 & 0x70000) == 0x30000) {
           R_CopyNoTessBspSurfs(puStack_402f8,&GStack_402d8);
         }
         *GStack_402d8.pos = 0xffffffffffffffff;
-        puVar23 = GStack_402d8.pos + 1;
-        iVar21 = iStack_40330 + (uint)bStack_40347;
+        puVar20 = GStack_402d8.pos + 1;
+        iVar18 = iStack_40330 + (uint)bStack_40347;
       }
       else {
         R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-        *puVar23 = 0xffffffffffffffff;
-        puVar23 = puVar23 + 1;
-        iVar21 = iStack_40330;
+        *puVar20 = 0xffffffffffffffff;
+        puVar20 = puVar20 + 1;
+        iVar18 = iStack_40330;
       }
     }
-    lVar24 = (longlong)puVar23 - (longlong)GStack_402d8.start >> 3;
-    uVar17 = truncate_cast<unsigned_int,__int64>(lVar24);
+    val = (longlong)puVar20 - (longlong)GStack_402d8.start >> 3;
+    uVar15 = truncate_cast<unsigned_int,__int64>(val);
     pGVar6 = pGStack_40310;
-    if (uVar17 != 0) {
+    if (uVar15 != 0) {
       pGVar4 = pGStack_40310->bspSurfList;
-      pGVar4->count = uVar17;
+      pGVar4->count = uVar15;
       pGVar4->stream = GStack_402d8.start;
     }
     if (rg.stats != (trStatistics_t *)0x0) {
       GVar1 = pGStack_40310->drawlistType;
       (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_40320;
-      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar24;
+      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
       (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_40344 - uStack_40324;
       (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_40310->dataLimit;
       (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
-      (rg.stats)->numBSPBatches[(int)GVar1] = iVar21;
+      (rg.stats)->numBSPBatches[(int)GVar1] = iVar18;
     }
-    if (bVar26) {
+    if (bVar21) {
       Com_sprintfPos_truncate
                 (acStack_40078,0x40000,&iStack_4033c,
                  "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -6572,14 +6586,14 @@ LAB_1421f540d:
                 );
       R_GetDrawListTypeName(pGVar6->drawlistType);
       Com_sprintf<256>(&acStack_40178,"r_stats_bsp_%s_%s.csv");
-      fVar15 = FS_FOpenFileWrite(acStack_40178);
-      if (fVar15.handle.handle == -1) {
+      h = FS_FOpenFileWrite(acStack_40178);
+      if (h.handle.handle == -1) {
         Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
       }
       else {
         Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-        FS_Write(acStack_40078,(longlong)iStack_4033c,fVar15);
-        FS_FCloseFile(fVar15);
+        FS_Write(acStack_40078,(longlong)iStack_4033c,h);
+        FS_FCloseFile(h);
       }
     }
   }
@@ -6648,8 +6662,8 @@ LAB_1421f540d:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData_&,0,0>
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -6663,25 +6677,25 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,Gf
   GfxSurfaceFlags GVar9;
   bool bVar10;
   uint uVar11;
-  char *pcVar12;
-  GfxIndexedIndirectArgs *pGVar13;
-  Material *pMVar14;
-  ulonglong uVar15;
-  fileHandle_t fVar16;
-  undefined4 *puVar17;
-  uint uVar18;
-  BitArrayIterator *pBVar19;
-  ulong64 uVar20;
-  int iVar21;
-  ulonglong uVar22;
-  ulong64 *puVar23;
-  longlong lVar24;
-  uint uVar25;
-  bool bVar26;
-  ulong64 uVar27;
-  undefined1 auVar28 [64];
-  undefined8 uVar29;
-  undefined8 uVar30;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar12;
+  Material *pMVar13;
+  ulonglong uVar14;
+  fileHandle_t h;
+  undefined4 *puVar15;
+  uint uVar16;
+  BitArrayIterator *iter;
+  ulong64 uVar17;
+  int iVar18;
+  ulonglong uVar19;
+  ulong64 *puVar20;
+  longlong val;
+  uint surfIndex;
+  bool bVar21;
+  ulong64 uVar22;
+  undefined1 auVar23 [64];
+  undefined8 uVar24;
+  undefined8 uVar25;
   byte bStack_40357;
   byte bStack_40356;
   uint uStack_40354;
@@ -6726,11 +6740,11 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,Gf
   char acStack_40078 [262200];
   
   uStack_40258 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40320 = param_4;
-  pGStack_40318 = param_1;
-  uStack_402b0 = param_3;
-  uStack_402ac = param_2;
+  GVar1 = out->drawlistType;
+  pGStack_40320 = out;
+  pGStack_40318 = userData;
+  uStack_402b0 = iterEnd;
+  uStack_402ac = iterBegin;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -6738,27 +6752,27 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,Gf
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar12 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar12);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_402c8 = (BitArrayIterator *)&param_1->_padding_;
-  iVar21 = 0;
-  uVar18 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar18 != 0) {
-    puVar17 = (undefined4 *)param_1->_padding_;
-    uVar22 = (ulonglong)uVar18;
-    iVar21 = 0;
+            (userData,iterBegin,iterEnd);
+  pBStack_402c8 = (BitArrayIterator *)&userData->_padding_;
+  iVar18 = 0;
+  uVar16 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar16 != 0) {
+    puVar15 = (undefined4 *)userData->_padding_;
+    uVar19 = (ulonglong)uVar16;
+    iVar18 = 0;
     do {
-      iVar21 = iVar21 + POPCOUNT(*puVar17);
-      puVar17 = puVar17 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      iVar18 = iVar18 + POPCOUNT(*puVar15);
+      puVar15 = puVar15 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  param_4->dataLimit = iVar21 * 2 + 1;
+  out->dataLimit = iVar18 * 2 + 1;
   uStack_40328 = 0xffffffff;
   uStack_40334 = 0xffffffff;
-  bVar7 = R_BeginBspSurfList(&GStack_402e8,param_4,&uStack_40334);
+  bVar7 = R_BeginBspSurfList(&GStack_402e8,out,&uStack_40334);
   if (bVar7) {
     puStack_40308 = GStack_402e8.pos;
     uStack_402d0 = 0xffffffffffffffff;
@@ -6786,39 +6800,39 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,Gf
     bStack_40357 = 0;
     iStack_40330 = 0;
     iStack_40340 = 0;
-    bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_4034c = 0;
-    uVar18 = param_4->dataLimit + uStack_40334;
-    if (uStack_40334 < uVar18) {
-      pGVar13 = pGStack_402a0 + uStack_40334;
-      uVar22 = (ulonglong)(uVar18 - uStack_40334);
+    uVar16 = out->dataLimit + uStack_40334;
+    if (uStack_40334 < uVar16) {
+      pGVar12 = pGStack_402a0 + uStack_40334;
+      uVar19 = (ulonglong)(uVar16 - uStack_40334);
       do {
         uStack_40278 = 0;
         uStack_40270 = 0;
-        pGVar13->indexCountPerInstance = 0;
-        pGVar13->instanceCount = 0;
-        pGVar13->startIndexLocation = 0;
-        pGVar13->baseVertexLocation = 0;
-        pGVar13->startInstanceLocation = 0xfffffffe;
-        pGVar13 = pGVar13 + 1;
-        uVar22 = uVar22 - 1;
-      } while (uVar22 != 0);
+        pGVar12->indexCountPerInstance = 0;
+        pGVar12->instanceCount = 0;
+        pGVar12->startIndexLocation = 0;
+        pGVar12->baseVertexLocation = 0;
+        pGVar12->startInstanceLocation = 0xfffffffe;
+        pGVar12 = pGVar12 + 1;
+        uVar19 = uVar19 - 1;
+      } while (uVar19 != 0);
     }
-    uVar29 = 0xffffffffffffffff;
-    uVar30 = 0xffffffffffffffff;
-    pBVar19 = (BitArrayIterator *)&param_1->_padding_;
-    puVar23 = GStack_402e8.pos;
-    uVar18 = 0;
+    uVar24 = 0xffffffffffffffff;
+    uVar25 = 0xffffffffffffffff;
+    iter = (BitArrayIterator *)&userData->_padding_;
+    puVar20 = GStack_402e8.pos;
+    uVar16 = 0;
 LAB_1421f5c87:
-    bVar8 = BitArrayIterator::Advance(pBVar19);
+    bVar8 = BitArrayIterator::Advance(iter);
     if (bVar8) {
-      uVar25 = (int)param_1->_padding_ + pBVar19->index;
-      uVar22 = (ulonglong)uVar25;
-      uStack_402c0 = uVar25;
-      if ((*(uint *)((longlong)&param_1->_padding_ + 4) <= uVar25) &&
-         (uVar25 < (uint)param_1->_padding_)) {
-        if ((*(uint *)(param_1->_padding_ + (ulonglong)(uVar25 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar25 & 0x1f)) == 0) {
+      surfIndex = (int)userData->_padding_ + iter->index;
+      uVar19 = (ulonglong)surfIndex;
+      uStack_402c0 = surfIndex;
+      if ((*(uint *)((longlong)&userData->_padding_ + 4) <= surfIndex) &&
+         (surfIndex < (uint)userData->_padding_)) {
+        if ((*(uint *)(userData->_padding_ + (ulonglong)(surfIndex >> 5) * 4) &
+            0x80000000U >> ((byte)surfIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x3df,
                              ASSERT_TYPE_ASSERT,
@@ -6827,78 +6841,78 @@ LAB_1421f5c87:
         if (rg.drawUmbraOccluders != 0) {
           pGVar2 = ((rgp.world)->surfaces).surfaces;
           if (rg.drawUmbraOccluders == 1) {
-            GVar9 = ~pGVar2[uVar22].flags;
+            GVar9 = ~pGVar2[uVar19].flags;
           }
           else {
             if (rg.drawUmbraOccluders != 2) goto LAB_1421f5d4a;
-            GVar9 = pGVar2[uVar22].flags;
+            GVar9 = pGVar2[uVar19].flags;
           }
           if ((GVar9 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421f5c87;
         }
 LAB_1421f5d4a:
-        bVar8 = R_ShouldDrawTransientZoneSurface(uVar25,&param_4->missingTransient);
+        bVar8 = R_ShouldDrawTransientZoneSurface(surfIndex,&out->missingTransient);
         if (bVar8) {
-          if ((uVar25 < uStack_402ac) || (uStack_402b0 <= uVar25)) {
+          if ((surfIndex < uStack_402ac) || (uStack_402b0 <= surfIndex)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                                ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
           }
-          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar22;
-          pMVar14 = pGVar2->material;
-          lStack_40280 = uVar22 * 0x18;
-          pMStack_402b8 = pMVar14;
+          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar19;
+          pMVar13 = pGVar2->material;
+          lStack_40280 = uVar19 * 0x18;
+          pMStack_402b8 = pMVar13;
           if (((r_showCullBSP->current).enabled != false) &&
-             (param_1->sceneViewType == (r_showCull->current).integer)) {
+             (userData->sceneViewType == (r_showCull->current).integer)) {
             R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                          &((rgp.world)->surfaces).surfaceBounds[uVar22].bounds,&colorGreen,
+                          &((rgp.world)->surfaces).surfaceBounds[uVar19].bounds,&colorGreen,
                           (r_showCullMode->current).integer != 0);
           }
           if (rg.distortion == false) {
-            if (pMVar14 == (Material *)0x0) {
+            if (pMVar13 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x28e,ASSERT_TYPE_ASSERT,"(material)","%s");
             }
-            if (pMVar14->techniqueSet == (MaterialTechniqueSet *)0x0) {
+            if (pMVar13->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
             }
-            pBVar19 = (BitArrayIterator *)&param_1->_padding_;
-            param_4 = pGStack_40320;
-            if ((pMVar14->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f5c87;
+            iter = (BitArrayIterator *)&userData->_padding_;
+            out = pGStack_40320;
+            if ((pMVar13->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f5c87;
           }
-          GStack_402f8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40288[uVar25].packed;
-          auVar28 = ZEXT1664((undefined1  [16])GStack_402f8);
-          uStack_40188 = *(undefined8 *)&param_1->sceneViewType;
-          uVar22 = GStack_402f8.packed.p1;
+          GStack_402f8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40288[surfIndex].packed;
+          auVar23 = ZEXT1664((undefined1  [16])GStack_402f8);
+          uStack_40188 = *(undefined8 *)&userData->sceneViewType;
+          uVar19 = GStack_402f8.packed.p1;
           GStack_40298 = GStack_402f8;
-          uVar27 = GStack_402f8.packed.p0;
+          uVar22 = GStack_402f8.packed.p0;
           if (((uint)GStack_402f8.packed.p1 & 0x70000) == 0x30000) {
             if (rg.tessellation == 0) {
-              uVar20 = uVar22 & 0xfffffffffffaffff | 0x20000;
+              uVar17 = uVar19 & 0xfffffffffffaffff | 0x20000;
             }
             else {
               if (rg.enableNoTessBuckets != false) goto LAB_1421f5f57;
-              iVar21 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,uVar25);
-              uVar27 = auVar28._0_8_;
-              if (iVar21 == 0) {
-                uVar20 = uVar22 & 0xfffffffffff9ffff | 0x10000;
+              iVar18 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,surfIndex);
+              uVar22 = auVar23._0_8_;
+              if (iVar18 == 0) {
+                uVar17 = uVar19 & 0xfffffffffff9ffff | 0x10000;
               }
               else {
-                uVar20 = uVar22 & 0xfffffffffffaffff | 0x20000;
+                uVar17 = uVar19 & 0xfffffffffffaffff | 0x20000;
               }
             }
-            GStack_402f8.packed.p1 = uVar20;
+            GStack_402f8.packed.p1 = uVar17;
           }
 LAB_1421f5f57:
           bVar8 = false;
           uVar6 = GStack_402f8._8_8_;
-          uVar22 = GStack_402f8._8_8_ & 0x1f807ffff;
+          uVar19 = GStack_402f8._8_8_ & 0x1f807ffff;
           auVar4._8_8_ = 0;
-          auVar4._0_8_ = uVar22;
+          auVar4._0_8_ = uVar19;
           GStack_402f8 = (GfxDrawSurf)(auVar4 << 0x40);
-          uVar11 = (uint)uVar22;
+          uVar11 = (uint)uVar19;
           if ((uVar11 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
@@ -6906,10 +6920,10 @@ LAB_1421f5f57:
                                "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s")
             ;
           }
-          pBVar19 = pBStack_402c8;
-          param_4 = pGStack_40320;
-          param_1 = pGStack_40318;
-          if ((uVar27 & 0x1000000000000000) != 0) {
+          iter = pBStack_402c8;
+          out = pGStack_40320;
+          userData = pGStack_40318;
+          if ((uVar22 & 0x1000000000000000) != 0) {
             if (rgp.materialCount <= GStack_40298.fields.materialSortedIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
@@ -6918,13 +6932,13 @@ LAB_1421f5f57:
                                  "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)"
                                 );
             }
-            pMVar14 = DB_GetMaterialAtIndex
+            pMVar13 = DB_GetMaterialAtIndex
                                 ((uint)rgp.sortedMaterials[GStack_40298.fields.materialSortedIndex])
             ;
-            bVar10 = Material_HasAnimatedOpacity(pMVar14);
-            pBVar19 = pBStack_402c8;
-            param_4 = pGStack_40320;
-            param_1 = pGStack_40318;
+            bVar10 = Material_HasAnimatedOpacity(pMVar13);
+            iter = pBStack_402c8;
+            out = pGStack_40320;
+            userData = pGStack_40318;
             if (bVar10) {
               if ((((pGVar2->tris).baseIndex == uStack_4033c + uStack_4032c) &&
                   (pGVar2->surfDataIndex == uStack_40338)) &&
@@ -6934,7 +6948,7 @@ LAB_1421f5f57:
               else {
                 bVar10 = true;
               }
-              if ((((uVar22 != uStack_402d0) || (uStack_40250 != 0)) ||
+              if ((((uVar19 != uStack_402d0) || (uStack_40250 != 0)) ||
                   ((bVar7 && ((pGVar2->tris).posOffset != uStack_40310)))) ||
                  (pGVar2->transientZone != uStack_40348)) {
 LAB_1421f60a8:
@@ -6950,27 +6964,27 @@ LAB_1421f60f7:
                   goto LAB_1421f60ab;
                 }
 LAB_1421f60af:
-                if ((uVar18 == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f60f7;
+                if ((uVar16 == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f60f7;
                 bVar10 = true;
-                uVar15 = (ulonglong)uStack_40354;
-                pGStack_402a0[uVar15].indexCountPerInstance = uStack_4033c;
-                pGStack_402a0[uVar15].instanceCount = 1;
-                pGStack_402a0[uVar15].startIndexLocation = uStack_4032c;
-                pGStack_402a0[uVar15].baseVertexLocation = uStack_40338;
-                pGStack_402a0[uVar15].startInstanceLocation = uStack_40344 & 0xffff;
+                uVar14 = (ulonglong)uStack_40354;
+                pGStack_402a0[uVar14].indexCountPerInstance = uStack_4033c;
+                pGStack_402a0[uVar14].instanceCount = 1;
+                pGStack_402a0[uVar14].startIndexLocation = uStack_4032c;
+                pGStack_402a0[uVar14].baseVertexLocation = uStack_40338;
+                pGStack_402a0[uVar14].startInstanceLocation = uStack_40344 & 0xffff;
                 uStack_40354 = uStack_40354 + 1;
               }
               if (bVar8) {
-                if (GStack_402e8.end <= puVar23) {
+                if (GStack_402e8.end <= puVar20) {
                   R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
                   goto LAB_1421f6411;
                 }
-                if (uVar18 != 0) {
+                if (uVar16 != 0) {
                   if (!bVar7) {
-                    uVar18 = uStack_40354 - uStack_40350;
+                    uVar16 = uStack_40354 - uStack_40350;
                   }
-                  GStack_40298.packed.p1 = uVar30;
-                  GStack_40298.packed.p0 = uVar29;
+                  GStack_40298.packed.p1 = uVar25;
+                  GStack_40298.packed.p0 = uVar24;
                   auStack_40218._0_8_ = pGStack_40318->_padding_;
                   auStack_40218._8_8_ = pGStack_40318->_padding_;
                   auStack_40218._16_8_ = pGStack_40318->_padding_;
@@ -6983,10 +6997,10 @@ LAB_1421f60af:
                   auStack_40218._68_4_ = *(undefined4 *)&pGStack_40318->field_0x44;
                   R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData>
                             ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,
-                             &GStack_40298,(uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar18
+                             &GStack_40298,(uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar16
                              ,uStack_40350);
-                  puVar23 = GStack_402e8.pos;
-                  if ((uStack_402d0 == uVar22) && (uStack_40250 == 0)) {
+                  puVar20 = GStack_402e8.pos;
+                  if ((uStack_402d0 == uVar19) && (uStack_40250 == 0)) {
                     bStack_40357 = 0;
                     bStack_40356 = 0;
                   }
@@ -6996,15 +7010,15 @@ LAB_1421f60af:
                     iStack_40340 = iStack_40340 + 1;
                     if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
                       if ((uVar11 & 0x70000) == 0x30000) {
-                        if (((uVar22 ^ uStack_402d0) & 0x1f8000000) != 0) {
+                        if (((uVar19 ^ uStack_402d0) & 0x1f8000000) != 0) {
                           R_CopyNoTessBspSurfs(puStack_40308,&GStack_402e8);
                           puStack_40308 = GStack_402e8.pos;
-                          puVar23 = GStack_402e8.pos;
+                          puVar20 = GStack_402e8.pos;
                         }
                       }
                       else {
                         R_CopyNoTessBspSurfs(puStack_40308,&GStack_402e8);
-                        puVar23 = GStack_402e8.pos;
+                        puVar20 = GStack_402e8.pos;
                       }
                     }
                     else if ((uVar11 & 0x70000) == 0x30000) {
@@ -7022,40 +7036,40 @@ LAB_1421f622e:
                 }
                 uStack_40250 = GStack_402f8._0_8_;
                 uStack_40248 = GStack_402f8._8_8_;
-                uVar18 = 0;
+                uVar16 = 0;
                 uStack_40310 = (pGVar2->tris).posOffset;
                 uStack_40348 = pGVar2->transientZone;
                 bVar7 = (uVar6 & 0x50000) != 0;
                 uStack_40350 = uStack_40354;
                 uStack_402d0 = GStack_402f8._8_8_;
-                uVar29 = GStack_402f8._0_8_;
-                uVar30 = GStack_402f8._8_8_;
-                uStack_40328 = uVar25;
+                uVar24 = GStack_402f8._0_8_;
+                uVar25 = GStack_402f8._8_8_;
+                uStack_40328 = surfIndex;
               }
-              else if (uVar18 == 0) goto LAB_1421f622e;
-              pMVar14 = pMStack_402b8;
-              if ((bVar10) || (uVar18 == 0)) {
+              else if (uVar16 == 0) goto LAB_1421f622e;
+              pMVar13 = pMStack_402b8;
+              if ((bVar10) || (uVar16 == 0)) {
                 uStack_4032c = (pGVar2->tris).baseIndex;
                 uStack_40338 = pGVar2->surfDataIndex;
                 uStack_40344 = (uint)pGVar2->lightmapIndex;
                 uStack_4033c = 0;
               }
               uStack_4033c = uStack_4033c + (uint)(pGVar2->tris).triCount * 3;
-              uVar18 = uVar18 + 1;
-              uStack_402bc = uVar18;
+              uVar16 = uVar16 + 1;
+              uStack_402bc = uVar16;
               if (pMStack_402a8 != pMStack_402b8) {
                 R_AccumulateMaterialRenderTechflags
                           (pMStack_402b8,&GStack_4030c,
                            (vec3_t *)
                            ((longlong)&((((rgp.world)->surfaces).surfaceBounds)->bounds).midPoint +
                            lStack_40280));
-                pMStack_402a8 = pMVar14;
+                pMStack_402a8 = pMVar13;
               }
               iStack_40330 = iStack_40330 + 1;
-              pBVar19 = pBStack_402c8;
-              param_4 = pGStack_40320;
-              param_1 = pGStack_40318;
-              if (bVar26) {
+              iter = pBStack_402c8;
+              out = pGStack_40320;
+              userData = pGStack_40318;
+              if (bVar21) {
                 if (iStack_4034c == 0) {
                   Com_sprintfPos_truncate
                             (acStack_40078,0x40000,&iStack_4034c,
@@ -7065,10 +7079,10 @@ LAB_1421f622e:
                 Com_sprintfPos_truncate
                           (acStack_40078,0x40000,&iStack_4034c,
                            "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-                pBVar19 = pBStack_402c8;
-                param_4 = pGStack_40320;
-                param_1 = pGStack_40318;
-                uVar18 = uStack_402bc;
+                iter = pBStack_402c8;
+                out = pGStack_40320;
+                userData = pGStack_40318;
+                uVar16 = uStack_402bc;
               }
             }
           }
@@ -7078,21 +7092,21 @@ LAB_1421f622e:
     }
 LAB_1421f6411:
     R_UpdateViewMaterialRenderTechflags(&GStack_4030c);
-    iVar21 = iStack_40340;
-    if (uVar18 != 0) {
-      if (puVar23 < GStack_402e8.end) {
+    iVar18 = iStack_40340;
+    if (uVar16 != 0) {
+      if (puVar20 < GStack_402e8.end) {
         if (!bVar7) {
-          uVar22 = (ulonglong)uStack_40354;
-          pGStack_402a0[uVar22].indexCountPerInstance = uStack_4033c;
-          pGStack_402a0[uVar22].instanceCount = 1;
-          pGStack_402a0[uVar22].startIndexLocation = uStack_4032c;
-          pGStack_402a0[uVar22].baseVertexLocation = uStack_40338;
-          pGStack_402a0[uVar22].startInstanceLocation = uStack_40344 & 0xffff;
+          uVar19 = (ulonglong)uStack_40354;
+          pGStack_402a0[uVar19].indexCountPerInstance = uStack_4033c;
+          pGStack_402a0[uVar19].instanceCount = 1;
+          pGStack_402a0[uVar19].startIndexLocation = uStack_4032c;
+          pGStack_402a0[uVar19].baseVertexLocation = uStack_40338;
+          pGStack_402a0[uVar19].startInstanceLocation = uStack_40344 & 0xffff;
           uStack_40354 = uStack_40354 + 1;
-          uVar18 = uStack_40354 - uStack_40350;
+          uVar16 = uStack_40354 - uStack_40350;
         }
-        GStack_40298.packed.p1 = uVar30;
-        GStack_40298.packed.p0 = uVar29;
+        GStack_40298.packed.p1 = uVar25;
+        GStack_40298.packed.p0 = uVar24;
         auStack_40218._0_8_ = pGStack_40318->_padding_;
         auStack_40218._8_8_ = pGStack_40318->_padding_;
         auStack_40218._16_8_ = pGStack_40318->_padding_;
@@ -7105,39 +7119,39 @@ LAB_1421f6411:
         auStack_40218._68_4_ = *(undefined4 *)&pGStack_40318->field_0x44;
         R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_AnimatedVerts,GfxGetSunShadowBspSurfListData>
                   ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,&GStack_40298,
-                   (uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar18,uStack_40350);
+                   (uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar16,uStack_40350);
         if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
           R_CopyNoTessBspSurfs(puStack_40308,&GStack_402e8);
         }
         *GStack_402e8.pos = 0xffffffffffffffff;
-        puVar23 = GStack_402e8.pos + 1;
-        iVar21 = iStack_40340 + (uint)bStack_40357;
+        puVar20 = GStack_402e8.pos + 1;
+        iVar18 = iStack_40340 + (uint)bStack_40357;
       }
       else {
         R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-        *puVar23 = 0xffffffffffffffff;
-        puVar23 = puVar23 + 1;
-        iVar21 = iStack_40340;
+        *puVar20 = 0xffffffffffffffff;
+        puVar20 = puVar20 + 1;
+        iVar18 = iStack_40340;
       }
     }
-    lVar24 = (longlong)puVar23 - (longlong)GStack_402e8.start >> 3;
-    uVar18 = truncate_cast<unsigned_int,__int64>(lVar24);
+    val = (longlong)puVar20 - (longlong)GStack_402e8.start >> 3;
+    uVar16 = truncate_cast<unsigned_int,__int64>(val);
     pGVar5 = pGStack_40320;
-    if (uVar18 != 0) {
+    if (uVar16 != 0) {
       pGVar3 = pGStack_40320->bspSurfList;
-      pGVar3->count = uVar18;
+      pGVar3->count = uVar16;
       pGVar3->stream = GStack_402e8.start;
     }
     if (rg.stats != (trStatistics_t *)0x0) {
       GVar1 = pGStack_40320->drawlistType;
       (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_40330;
-      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar24;
+      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
       (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_40354 - uStack_40334;
       (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_40320->dataLimit;
       (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
-      (rg.stats)->numBSPBatches[(int)GVar1] = iVar21;
+      (rg.stats)->numBSPBatches[(int)GVar1] = iVar18;
     }
-    if (bVar26) {
+    if (bVar21) {
       Com_sprintfPos_truncate
                 (acStack_40078,0x40000,&iStack_4034c,
                  "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -7148,14 +7162,14 @@ LAB_1421f6411:
                 );
       R_GetDrawListTypeName(pGVar5->drawlistType);
       Com_sprintf<256>(&acStack_40178,"r_stats_bsp_%s_%s.csv");
-      fVar16 = FS_FOpenFileWrite(acStack_40178);
-      if (fVar16.handle.handle == -1) {
+      h = FS_FOpenFileWrite(acStack_40178);
+      if (h.handle.handle == -1) {
         Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
       }
       else {
         Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-        FS_Write(acStack_40078,(longlong)iStack_4034c,fVar16);
-        FS_FCloseFile(fVar16);
+        FS_Write(acStack_40078,(longlong)iStack_4034c,h);
+        FS_FCloseFile(h);
       }
     }
   }
@@ -7224,8 +7238,8 @@ LAB_1421f6411:
 
 void __cdecl
 R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData_&,0,0>
-          (GfxGetSunShadowBspSurfListData *param_1,uint param_2,uint param_3,
-          GfxBspSurfListOut *param_4)
+          (GfxGetSunShadowBspSurfListData *userData,uint iterBegin,uint iterEnd,
+          GfxBspSurfListOut *out)
 
 {
   GfxDrawListType GVar1;
@@ -7239,25 +7253,25 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts
   GfxSurfaceFlags GVar9;
   bool bVar10;
   uint uVar11;
-  char *pcVar12;
-  GfxIndexedIndirectArgs *pGVar13;
-  Material *pMVar14;
-  ulonglong uVar15;
-  fileHandle_t fVar16;
-  undefined4 *puVar17;
-  uint uVar18;
-  BitArrayIterator *pBVar19;
-  ulong64 uVar20;
-  int iVar21;
-  ulonglong uVar22;
-  ulong64 *puVar23;
-  longlong lVar24;
-  uint uVar25;
-  bool bVar26;
-  ulong64 uVar27;
-  undefined1 auVar28 [64];
-  undefined8 uVar29;
-  undefined8 uVar30;
+  char *str;
+  GfxIndexedIndirectArgs *pGVar12;
+  Material *pMVar13;
+  ulonglong uVar14;
+  fileHandle_t h;
+  undefined4 *puVar15;
+  uint uVar16;
+  BitArrayIterator *iter;
+  ulong64 uVar17;
+  int iVar18;
+  ulonglong uVar19;
+  ulong64 *puVar20;
+  longlong val;
+  uint surfIndex;
+  bool bVar21;
+  ulong64 uVar22;
+  undefined1 auVar23 [64];
+  undefined8 uVar24;
+  undefined8 uVar25;
   byte bStack_40357;
   byte bStack_40356;
   uint uStack_40354;
@@ -7302,11 +7316,11 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts
   char acStack_40078 [262200];
   
   uStack_40258 = 0xfffffffffffffffe;
-  GVar1 = param_4->drawlistType;
-  pGStack_40320 = param_4;
-  pGStack_40318 = param_1;
-  uStack_402b0 = param_3;
-  uStack_402ac = param_2;
+  GVar1 = out->drawlistType;
+  pGStack_40320 = out;
+  pGStack_40318 = userData;
+  uStack_402b0 = iterEnd;
+  uStack_402ac = iterBegin;
   if (GVar1 == DRAWLIST_BACKEND_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x1e2,
@@ -7314,27 +7328,27 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts
   }
   Profile_Begin(0x5e);
   R_GetDrawListTypeName(GVar1);
-  pcVar12 = va("R_AddBspSurfaces: %s");
-  Sys_ProfBeginNamedEvent(0xffffd700,pcVar12);
+  str = va("R_AddBspSurfaces: %s");
+  Sys_ProfBeginNamedEvent(0xffffd700,str);
   GfxGetBspSurfListBitIteratorInterface<GfxGetSunShadowBspSurfListData>::InitIterator
-            (param_1,param_2,param_3);
-  pBStack_402c8 = (BitArrayIterator *)&param_1->_padding_;
-  iVar21 = 0;
-  uVar18 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  if (uVar18 != 0) {
-    puVar17 = (undefined4 *)param_1->_padding_;
-    uVar22 = (ulonglong)uVar18;
-    iVar21 = 0;
+            (userData,iterBegin,iterEnd);
+  pBStack_402c8 = (BitArrayIterator *)&userData->_padding_;
+  iVar18 = 0;
+  uVar16 = *(uint *)((longlong)&userData->_padding_ + 4);
+  if (uVar16 != 0) {
+    puVar15 = (undefined4 *)userData->_padding_;
+    uVar19 = (ulonglong)uVar16;
+    iVar18 = 0;
     do {
-      iVar21 = iVar21 + POPCOUNT(*puVar17);
-      puVar17 = puVar17 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      iVar18 = iVar18 + POPCOUNT(*puVar15);
+      puVar15 = puVar15 + 1;
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
-  param_4->dataLimit = iVar21 * 2 + 1;
+  out->dataLimit = iVar18 * 2 + 1;
   uStack_40328 = 0xffffffff;
   uStack_40334 = 0xffffffff;
-  bVar7 = R_BeginBspSurfList(&GStack_402e8,param_4,&uStack_40334);
+  bVar7 = R_BeginBspSurfList(&GStack_402e8,out,&uStack_40334);
   if (bVar7) {
     puStack_40308 = GStack_402e8.pos;
     uStack_402d0 = 0xffffffffffffffff;
@@ -7362,39 +7376,39 @@ R_AddBspSurfaces<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts
     bStack_40357 = 0;
     iStack_40330 = 0;
     iStack_40340 = 0;
-    bVar26 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
+    bVar21 = g_frontEndStats.dumpBspSurfsFileSuffix != (char *)0x0;
     iStack_4034c = 0;
-    uVar18 = param_4->dataLimit + uStack_40334;
-    if (uStack_40334 < uVar18) {
-      pGVar13 = pGStack_402a0 + uStack_40334;
-      uVar22 = (ulonglong)(uVar18 - uStack_40334);
+    uVar16 = out->dataLimit + uStack_40334;
+    if (uStack_40334 < uVar16) {
+      pGVar12 = pGStack_402a0 + uStack_40334;
+      uVar19 = (ulonglong)(uVar16 - uStack_40334);
       do {
         uStack_40278 = 0;
         uStack_40270 = 0;
-        pGVar13->indexCountPerInstance = 0;
-        pGVar13->instanceCount = 0;
-        pGVar13->startIndexLocation = 0;
-        pGVar13->baseVertexLocation = 0;
-        pGVar13->startInstanceLocation = 0xfffffffe;
-        pGVar13 = pGVar13 + 1;
-        uVar22 = uVar22 - 1;
-      } while (uVar22 != 0);
+        pGVar12->indexCountPerInstance = 0;
+        pGVar12->instanceCount = 0;
+        pGVar12->startIndexLocation = 0;
+        pGVar12->baseVertexLocation = 0;
+        pGVar12->startInstanceLocation = 0xfffffffe;
+        pGVar12 = pGVar12 + 1;
+        uVar19 = uVar19 - 1;
+      } while (uVar19 != 0);
     }
-    uVar29 = 0xffffffffffffffff;
-    uVar30 = 0xffffffffffffffff;
-    pBVar19 = (BitArrayIterator *)&param_1->_padding_;
-    puVar23 = GStack_402e8.pos;
-    uVar18 = 0;
+    uVar24 = 0xffffffffffffffff;
+    uVar25 = 0xffffffffffffffff;
+    iter = (BitArrayIterator *)&userData->_padding_;
+    puVar20 = GStack_402e8.pos;
+    uVar16 = 0;
 LAB_1421f6ca7:
-    bVar8 = BitArrayIterator::Advance(pBVar19);
+    bVar8 = BitArrayIterator::Advance(iter);
     if (bVar8) {
-      uVar25 = (int)param_1->_padding_ + pBVar19->index;
-      uVar22 = (ulonglong)uVar25;
-      uStack_402c0 = uVar25;
-      if ((*(uint *)((longlong)&param_1->_padding_ + 4) <= uVar25) &&
-         (uVar25 < (uint)param_1->_padding_)) {
-        if ((*(uint *)(param_1->_padding_ + (ulonglong)(uVar25 >> 5) * 4) &
-            0x80000000U >> ((byte)uVar25 & 0x1f)) == 0) {
+      surfIndex = (int)userData->_padding_ + iter->index;
+      uVar19 = (ulonglong)surfIndex;
+      uStack_402c0 = surfIndex;
+      if ((*(uint *)((longlong)&userData->_padding_ + 4) <= surfIndex) &&
+         (surfIndex < (uint)userData->_padding_)) {
+        if ((*(uint *)(userData->_padding_ + (ulonglong)(surfIndex >> 5) * 4) &
+            0x80000000U >> ((byte)surfIndex & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x3df,
                              ASSERT_TYPE_ASSERT,
@@ -7403,78 +7417,78 @@ LAB_1421f6ca7:
         if (rg.drawUmbraOccluders != 0) {
           pGVar2 = ((rgp.world)->surfaces).surfaces;
           if (rg.drawUmbraOccluders == 1) {
-            GVar9 = ~pGVar2[uVar22].flags;
+            GVar9 = ~pGVar2[uVar19].flags;
           }
           else {
             if (rg.drawUmbraOccluders != 2) goto LAB_1421f6d6a;
-            GVar9 = pGVar2[uVar22].flags;
+            GVar9 = pGVar2[uVar19].flags;
           }
           if ((GVar9 & GFX_SURF_IS_UMBRA_OCCLUDER) != 0) goto LAB_1421f6ca7;
         }
 LAB_1421f6d6a:
-        bVar8 = R_ShouldDrawTransientZoneSurface(uVar25,&param_4->missingTransient);
+        bVar8 = R_ShouldDrawTransientZoneSurface(surfIndex,&out->missingTransient);
         if (bVar8) {
-          if ((uVar25 < uStack_402ac) || (uStack_402b0 <= uVar25)) {
+          if ((surfIndex < uStack_402ac) || (uStack_402b0 <= surfIndex)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x236,
                                ASSERT_TYPE_ASSERT,"(iter >= iterBegin && iter < iterEnd)","%s");
           }
-          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar22;
-          pMVar14 = pGVar2->material;
-          lStack_40280 = uVar22 * 0x18;
-          pMStack_402b8 = pMVar14;
+          pGVar2 = ((rgp.world)->surfaces).surfaces + uVar19;
+          pMVar13 = pGVar2->material;
+          lStack_40280 = uVar19 * 0x18;
+          pMStack_402b8 = pMVar13;
           if (((r_showCullBSP->current).enabled != false) &&
-             (param_1->sceneViewType == (r_showCull->current).integer)) {
+             (userData->sceneViewType == (r_showCull->current).integer)) {
             R_AddDebugBox(&frontEndDataOut->debugGlobals,
-                          &((rgp.world)->surfaces).surfaceBounds[uVar22].bounds,&colorGreen,
+                          &((rgp.world)->surfaces).surfaceBounds[uVar19].bounds,&colorGreen,
                           (r_showCullMode->current).integer != 0);
           }
           if (rg.distortion == false) {
-            if (pMVar14 == (Material *)0x0) {
+            if (pMVar13 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x28e,ASSERT_TYPE_ASSERT,"(material)","%s");
             }
-            if (pMVar14->techniqueSet == (MaterialTechniqueSet *)0x0) {
+            if (pMVar13->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h"
                                  ,0x28f,ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
             }
-            pBVar19 = (BitArrayIterator *)&param_1->_padding_;
-            param_4 = pGStack_40320;
-            if ((pMVar14->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f6ca7;
+            iter = (BitArrayIterator *)&userData->_padding_;
+            out = pGStack_40320;
+            if ((pMVar13->techniqueSet->flags >> 0x23 & 1) != 0) goto LAB_1421f6ca7;
           }
-          GStack_402f8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40288[uVar25].packed;
-          auVar28 = ZEXT1664((undefined1  [16])GStack_402f8);
-          uStack_40188 = *(undefined8 *)&param_1->sceneViewType;
-          uVar22 = GStack_402f8.packed.p1;
+          GStack_402f8 = (GfxDrawSurf)*(GfxDrawSurf *)&pGStack_40288[surfIndex].packed;
+          auVar23 = ZEXT1664((undefined1  [16])GStack_402f8);
+          uStack_40188 = *(undefined8 *)&userData->sceneViewType;
+          uVar19 = GStack_402f8.packed.p1;
           GStack_40298 = GStack_402f8;
-          uVar27 = GStack_402f8.packed.p0;
+          uVar22 = GStack_402f8.packed.p0;
           if (((uint)GStack_402f8.packed.p1 & 0x70000) == 0x30000) {
             if (rg.tessellation == 0) {
-              uVar20 = uVar22 & 0xfffffffffffaffff | 0x20000;
+              uVar17 = uVar19 & 0xfffffffffffaffff | 0x20000;
             }
             else {
               if (rg.enableNoTessBuckets != false) goto LAB_1421f6f77;
-              iVar21 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,uVar25);
-              uVar27 = auVar28._0_8_;
-              if (iVar21 == 0) {
-                uVar20 = uVar22 & 0xfffffffffff9ffff | 0x10000;
+              iVar18 = R_SurfaceHasTessellationCutoff((GfxSceneViewType)uStack_40188,surfIndex);
+              uVar22 = auVar23._0_8_;
+              if (iVar18 == 0) {
+                uVar17 = uVar19 & 0xfffffffffff9ffff | 0x10000;
               }
               else {
-                uVar20 = uVar22 & 0xfffffffffffaffff | 0x20000;
+                uVar17 = uVar19 & 0xfffffffffffaffff | 0x20000;
               }
             }
-            GStack_402f8.packed.p1 = uVar20;
+            GStack_402f8.packed.p1 = uVar17;
           }
 LAB_1421f6f77:
           bVar8 = false;
           uVar6 = GStack_402f8._8_8_;
-          uVar22 = GStack_402f8._8_8_ & 0x1f807ffff;
+          uVar19 = GStack_402f8._8_8_ & 0x1f807ffff;
           auVar4._8_8_ = 0;
-          auVar4._0_8_ = uVar22;
+          auVar4._0_8_ = uVar19;
           GStack_402f8 = (GfxDrawSurf)(auVar4 << 0x40);
-          uVar11 = (uint)uVar22;
+          uVar11 = (uint)uVar19;
           if ((uVar11 & 0x70000) == 0x40000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_add_bsp.cpp",0x24e,
@@ -7482,10 +7496,10 @@ LAB_1421f6f77:
                                "(drawSurf.fields.tessellation != TESSELLATION_NO_TESS_BUCKET)","%s")
             ;
           }
-          pBVar19 = pBStack_402c8;
-          param_4 = pGStack_40320;
-          param_1 = pGStack_40318;
-          if ((uVar27 & 0x1000000000000000) != 0) {
+          iter = pBStack_402c8;
+          out = pGStack_40320;
+          userData = pGStack_40318;
+          if ((uVar22 & 0x1000000000000000) != 0) {
             if (rgp.materialCount <= GStack_40298.fields.materialSortedIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
@@ -7494,13 +7508,13 @@ LAB_1421f6f77:
                                  "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)"
                                 );
             }
-            pMVar14 = DB_GetMaterialAtIndex
+            pMVar13 = DB_GetMaterialAtIndex
                                 ((uint)rgp.sortedMaterials[GStack_40298.fields.materialSortedIndex])
             ;
-            bVar10 = Material_HasAnimatedOpacity(pMVar14);
-            pBVar19 = pBStack_402c8;
-            param_4 = pGStack_40320;
-            param_1 = pGStack_40318;
+            bVar10 = Material_HasAnimatedOpacity(pMVar13);
+            iter = pBStack_402c8;
+            out = pGStack_40320;
+            userData = pGStack_40318;
             if (!bVar10) {
               if ((((pGVar2->tris).baseIndex == uStack_4033c + uStack_4032c) &&
                   (pGVar2->surfDataIndex == uStack_40338)) &&
@@ -7510,7 +7524,7 @@ LAB_1421f6f77:
               else {
                 bVar10 = true;
               }
-              if ((((uVar22 != uStack_402d0) || (uStack_40250 != 0)) ||
+              if ((((uVar19 != uStack_402d0) || (uStack_40250 != 0)) ||
                   ((bVar7 && ((pGVar2->tris).posOffset != uStack_40310)))) ||
                  (pGVar2->transientZone != uStack_40348)) {
 LAB_1421f70c8:
@@ -7526,27 +7540,27 @@ LAB_1421f7117:
                   goto LAB_1421f70cb;
                 }
 LAB_1421f70cf:
-                if ((uVar18 == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f7117;
+                if ((uVar16 == 0) || ((!bVar8 && (!bVar10)))) goto LAB_1421f7117;
                 bVar10 = true;
-                uVar15 = (ulonglong)uStack_40354;
-                pGStack_402a0[uVar15].indexCountPerInstance = uStack_4033c;
-                pGStack_402a0[uVar15].instanceCount = 1;
-                pGStack_402a0[uVar15].startIndexLocation = uStack_4032c;
-                pGStack_402a0[uVar15].baseVertexLocation = uStack_40338;
-                pGStack_402a0[uVar15].startInstanceLocation = uStack_40344 & 0xffff;
+                uVar14 = (ulonglong)uStack_40354;
+                pGStack_402a0[uVar14].indexCountPerInstance = uStack_4033c;
+                pGStack_402a0[uVar14].instanceCount = 1;
+                pGStack_402a0[uVar14].startIndexLocation = uStack_4032c;
+                pGStack_402a0[uVar14].baseVertexLocation = uStack_40338;
+                pGStack_402a0[uVar14].startInstanceLocation = uStack_40344 & 0xffff;
                 uStack_40354 = uStack_40354 + 1;
               }
               if (bVar8) {
-                if (GStack_402e8.end <= puVar23) {
+                if (GStack_402e8.end <= puVar20) {
                   R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
                   goto LAB_1421f7431;
                 }
-                if (uVar18 != 0) {
+                if (uVar16 != 0) {
                   if (!bVar7) {
-                    uVar18 = uStack_40354 - uStack_40350;
+                    uVar16 = uStack_40354 - uStack_40350;
                   }
-                  GStack_40298.packed.p1 = uVar30;
-                  GStack_40298.packed.p0 = uVar29;
+                  GStack_40298.packed.p1 = uVar25;
+                  GStack_40298.packed.p0 = uVar24;
                   auStack_40218._0_8_ = pGStack_40318->_padding_;
                   auStack_40218._8_8_ = pGStack_40318->_padding_;
                   auStack_40218._16_8_ = pGStack_40318->_padding_;
@@ -7559,10 +7573,10 @@ LAB_1421f70cf:
                   auStack_40218._68_4_ = *(undefined4 *)&pGStack_40318->field_0x44;
                   R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData>
                             ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,
-                             &GStack_40298,(uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar18
+                             &GStack_40298,(uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar16
                              ,uStack_40350);
-                  puVar23 = GStack_402e8.pos;
-                  if ((uStack_402d0 == uVar22) && (uStack_40250 == 0)) {
+                  puVar20 = GStack_402e8.pos;
+                  if ((uStack_402d0 == uVar19) && (uStack_40250 == 0)) {
                     bStack_40357 = 0;
                     bStack_40356 = 0;
                   }
@@ -7572,15 +7586,15 @@ LAB_1421f70cf:
                     iStack_40340 = iStack_40340 + 1;
                     if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
                       if ((uVar11 & 0x70000) == 0x30000) {
-                        if (((uVar22 ^ uStack_402d0) & 0x1f8000000) != 0) {
+                        if (((uVar19 ^ uStack_402d0) & 0x1f8000000) != 0) {
                           R_CopyNoTessBspSurfs(puStack_40308,&GStack_402e8);
                           puStack_40308 = GStack_402e8.pos;
-                          puVar23 = GStack_402e8.pos;
+                          puVar20 = GStack_402e8.pos;
                         }
                       }
                       else {
                         R_CopyNoTessBspSurfs(puStack_40308,&GStack_402e8);
-                        puVar23 = GStack_402e8.pos;
+                        puVar20 = GStack_402e8.pos;
                       }
                     }
                     else if ((uVar11 & 0x70000) == 0x30000) {
@@ -7598,40 +7612,40 @@ LAB_1421f724e:
                 }
                 uStack_40250 = GStack_402f8._0_8_;
                 uStack_40248 = GStack_402f8._8_8_;
-                uVar18 = 0;
+                uVar16 = 0;
                 uStack_40310 = (pGVar2->tris).posOffset;
                 uStack_40348 = pGVar2->transientZone;
                 bVar7 = (uVar6 & 0x50000) != 0;
                 uStack_40350 = uStack_40354;
                 uStack_402d0 = GStack_402f8._8_8_;
-                uVar29 = GStack_402f8._0_8_;
-                uVar30 = GStack_402f8._8_8_;
-                uStack_40328 = uVar25;
+                uVar24 = GStack_402f8._0_8_;
+                uVar25 = GStack_402f8._8_8_;
+                uStack_40328 = surfIndex;
               }
-              else if (uVar18 == 0) goto LAB_1421f724e;
-              pMVar14 = pMStack_402b8;
-              if ((bVar10) || (uVar18 == 0)) {
+              else if (uVar16 == 0) goto LAB_1421f724e;
+              pMVar13 = pMStack_402b8;
+              if ((bVar10) || (uVar16 == 0)) {
                 uStack_4032c = (pGVar2->tris).baseIndex;
                 uStack_40338 = pGVar2->surfDataIndex;
                 uStack_40344 = (uint)pGVar2->lightmapIndex;
                 uStack_4033c = 0;
               }
               uStack_4033c = uStack_4033c + (uint)(pGVar2->tris).triCount * 3;
-              uVar18 = uVar18 + 1;
-              uStack_402bc = uVar18;
+              uVar16 = uVar16 + 1;
+              uStack_402bc = uVar16;
               if (pMStack_402a8 != pMStack_402b8) {
                 R_AccumulateMaterialRenderTechflags
                           (pMStack_402b8,&GStack_4030c,
                            (vec3_t *)
                            ((longlong)&((((rgp.world)->surfaces).surfaceBounds)->bounds).midPoint +
                            lStack_40280));
-                pMStack_402a8 = pMVar14;
+                pMStack_402a8 = pMVar13;
               }
               iStack_40330 = iStack_40330 + 1;
-              pBVar19 = pBStack_402c8;
-              param_4 = pGStack_40320;
-              param_1 = pGStack_40318;
-              if (bVar26) {
+              iter = pBStack_402c8;
+              out = pGStack_40320;
+              userData = pGStack_40318;
+              if (bVar21) {
                 if (iStack_4034c == 0) {
                   Com_sprintfPos_truncate
                             (acStack_40078,0x40000,&iStack_4034c,
@@ -7641,10 +7655,10 @@ LAB_1421f724e:
                 Com_sprintfPos_truncate
                           (acStack_40078,0x40000,&iStack_4034c,
                            "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-                pBVar19 = pBStack_402c8;
-                param_4 = pGStack_40320;
-                param_1 = pGStack_40318;
-                uVar18 = uStack_402bc;
+                iter = pBStack_402c8;
+                out = pGStack_40320;
+                userData = pGStack_40318;
+                uVar16 = uStack_402bc;
               }
             }
           }
@@ -7654,21 +7668,21 @@ LAB_1421f724e:
     }
 LAB_1421f7431:
     R_UpdateViewMaterialRenderTechflags(&GStack_4030c);
-    iVar21 = iStack_40340;
-    if (uVar18 != 0) {
-      if (puVar23 < GStack_402e8.end) {
+    iVar18 = iStack_40340;
+    if (uVar16 != 0) {
+      if (puVar20 < GStack_402e8.end) {
         if (!bVar7) {
-          uVar22 = (ulonglong)uStack_40354;
-          pGStack_402a0[uVar22].indexCountPerInstance = uStack_4033c;
-          pGStack_402a0[uVar22].instanceCount = 1;
-          pGStack_402a0[uVar22].startIndexLocation = uStack_4032c;
-          pGStack_402a0[uVar22].baseVertexLocation = uStack_40338;
-          pGStack_402a0[uVar22].startInstanceLocation = uStack_40344 & 0xffff;
+          uVar19 = (ulonglong)uStack_40354;
+          pGStack_402a0[uVar19].indexCountPerInstance = uStack_4033c;
+          pGStack_402a0[uVar19].instanceCount = 1;
+          pGStack_402a0[uVar19].startIndexLocation = uStack_4032c;
+          pGStack_402a0[uVar19].baseVertexLocation = uStack_40338;
+          pGStack_402a0[uVar19].startInstanceLocation = uStack_40344 & 0xffff;
           uStack_40354 = uStack_40354 + 1;
-          uVar18 = uStack_40354 - uStack_40350;
+          uVar16 = uStack_40354 - uStack_40350;
         }
-        GStack_40298.packed.p1 = uVar30;
-        GStack_40298.packed.p0 = uVar29;
+        GStack_40298.packed.p1 = uVar25;
+        GStack_40298.packed.p0 = uVar24;
         auStack_40218._0_8_ = pGStack_40318->_padding_;
         auStack_40218._8_8_ = pGStack_40318->_padding_;
         auStack_40218._16_8_ = pGStack_40318->_padding_;
@@ -7681,39 +7695,39 @@ LAB_1421f7431:
         auStack_40218._68_4_ = *(undefined4 *)&pGStack_40318->field_0x44;
         R_EmitBspSurf<GfxGetSunShadowBspSurfListInterface_SlowShadow_NonAnimatedVerts,GfxGetSunShadowBspSurfListData>
                   ((GfxGetSunShadowBspSurfListData *)auStack_40218,&GStack_402e8,&GStack_40298,
-                   (uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar18,uStack_40350);
+                   (uint)bStack_40357,(uint)bStack_40356,uStack_40328,uVar16,uStack_40350);
         if (((uint)uStack_402d0 & 0x70000) == 0x30000) {
           R_CopyNoTessBspSurfs(puStack_40308,&GStack_402e8);
         }
         *GStack_402e8.pos = 0xffffffffffffffff;
-        puVar23 = GStack_402e8.pos + 1;
-        iVar21 = iStack_40340 + (uint)bStack_40357;
+        puVar20 = GStack_402e8.pos + 1;
+        iVar18 = iStack_40340 + (uint)bStack_40357;
       }
       else {
         R_WarnOncePerFrame(R_WARN_BSPSURF_DATA_LIMIT);
-        *puVar23 = 0xffffffffffffffff;
-        puVar23 = puVar23 + 1;
-        iVar21 = iStack_40340;
+        *puVar20 = 0xffffffffffffffff;
+        puVar20 = puVar20 + 1;
+        iVar18 = iStack_40340;
       }
     }
-    lVar24 = (longlong)puVar23 - (longlong)GStack_402e8.start >> 3;
-    uVar18 = truncate_cast<unsigned_int,__int64>(lVar24);
+    val = (longlong)puVar20 - (longlong)GStack_402e8.start >> 3;
+    uVar16 = truncate_cast<unsigned_int,__int64>(val);
     pGVar5 = pGStack_40320;
-    if (uVar18 != 0) {
+    if (uVar16 != 0) {
       pGVar3 = pGStack_40320->bspSurfList;
-      pGVar3->count = uVar18;
+      pGVar3->count = uVar16;
       pGVar3->stream = GStack_402e8.start;
     }
     if (rg.stats != (trStatistics_t *)0x0) {
       GVar1 = pGStack_40320->drawlistType;
       (rg.stats)->numBSPSurfsSource[(int)GVar1] = iStack_40330;
-      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)lVar24;
+      (rg.stats)->numBSPSurfsEmit[(int)GVar1] = (int)val;
       (rg.stats)->numBSPIndirectArgs[(int)GVar1] = uStack_40354 - uStack_40334;
       (rg.stats)->numBSPSurfsLimit[(int)GVar1] = pGStack_40320->dataLimit;
       (rg.stats)->numBSPPrepassBatches[(int)GVar1] = 0;
-      (rg.stats)->numBSPBatches[(int)GVar1] = iVar21;
+      (rg.stats)->numBSPBatches[(int)GVar1] = iVar18;
     }
-    if (bVar26) {
+    if (bVar21) {
       Com_sprintfPos_truncate
                 (acStack_40078,0x40000,&iStack_4034c,
                  "Summary: Source surfs=%d, Emitted Surfs=%d, Emitted IndirectArgs=%d, Prepass Batches=%d, Forward/Shadow Batches=%d\n"
@@ -7724,14 +7738,14 @@ LAB_1421f7431:
                 );
       R_GetDrawListTypeName(pGVar5->drawlistType);
       Com_sprintf<256>(&acStack_40178,"r_stats_bsp_%s_%s.csv");
-      fVar16 = FS_FOpenFileWrite(acStack_40178);
-      if (fVar16.handle.handle == -1) {
+      h = FS_FOpenFileWrite(acStack_40178);
+      if (h.handle.handle == -1) {
         Com_Printf(8,"gfx_stats bsp: Could not open file: %s\n");
       }
       else {
         Com_Printf(8,"gfx_stats bsp: Written to file: %s\n");
-        FS_Write(acStack_40078,(longlong)iStack_4034c,fVar16);
-        FS_FCloseFile(fVar16);
+        FS_Write(acStack_40078,(longlong)iStack_4034c,h);
+        FS_FCloseFile(h);
       }
     }
   }
@@ -7749,22 +7763,22 @@ LAB_1421f7431:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Material_HasAnimatedOpacity(Material *param_1)
+bool __cdecl Material_HasAnimatedOpacity(Material *material)
 
 {
   ulonglong uVar1;
   
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2a4,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_1->techniqueSet == (MaterialTechniqueSet *)0x0) {
+  if (material->techniqueSet == (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",0x2a5,
                        ASSERT_TYPE_ASSERT,"(material->techniqueSet)","%s");
   }
-  uVar1 = param_1->techniqueSet->flags;
+  uVar1 = material->techniqueSet->flags;
   if (((uVar1 & 0x106) == 0) && (((byte)uVar1 & 0xc0) != 0xc0)) {
     return false;
   }
@@ -7808,7 +7822,7 @@ bool __cdecl Material_HasAnimatedOpacity(Material *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __cdecl R_AddAllBspDrawSurfacesCamera(void *param_1)
+void __cdecl R_AddAllBspDrawSurfacesCamera(void *cmd)
 
 {
   longlong lVar1;
@@ -7828,7 +7842,7 @@ void __cdecl R_AddAllBspDrawSurfacesCamera(void *param_1)
   
   local_18 = 0xfffffffffffffffe;
   Profile_Begin(0x221);
-  lVar1 = *(longlong *)param_1;
+  lVar1 = *(longlong *)cmd;
   local_b8 = ((rgp.world)->dpvs).surfaceVisData[0];
   uStack_80 = (uint)(sm_debugFastSunShadow->current).color[0];
   local_78 = g_worldDpvs->surfaceCastsSunShadow;
@@ -7918,14 +7932,14 @@ void __cdecl R_AddAllBspDrawSurfacesCamera(void *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_AddAllBspDrawSurfacesCameraNonlit(uint param_1,uint param_2,GfxBspSurfListOut *param_3)
+R_AddAllBspDrawSurfacesCameraNonlit(uint beginSurface,uint endSurface,GfxBspSurfListOut *out)
 
 {
   uint *local_48 [9];
   
   local_48[0] = ((rgp.world)->dpvs).surfaceVisData[0];
   R_AddBspSurfaces<GfxAddBspSurfacesCameraNonlitInterface,GfxGetBspSurfListCameraNonlitData_&,0,0>
-            ((GfxGetBspSurfListCameraNonlitData *)local_48,param_1,param_2,param_3);
+            ((GfxGetBspSurfListCameraNonlitData *)local_48,beginSurface,endSurface,out);
   return;
 }
 
@@ -7992,7 +8006,7 @@ R_AddAllBspDrawSurfacesCameraNonlit(uint param_1,uint param_2,GfxBspSurfListOut 
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_AddAllBspDrawSurfacesSunShadow(void *param_1)
+void __cdecl R_AddAllBspDrawSurfacesSunShadow(void *cmd)
 
 {
   byte bVar1;
@@ -8028,7 +8042,7 @@ void __cdecl R_AddAllBspDrawSurfacesSunShadow(void *param_1)
   local_c8 = 0;
   local_c0 = (uint *)0x0;
   local_b8 = 0x59;
-  lVar4 = *(longlong *)param_1;
+  lVar4 = *(longlong *)cmd;
   Profile_Begin(0x222);
   if (rgp.world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8302,7 +8316,9 @@ LAB_1421fb125:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_AddAllBspDrawSurfacesSpotShadow(GfxViewInfo *param_1,uint param_2,uint param_3)
+void __cdecl
+R_AddAllBspDrawSurfacesSpotShadow
+          (GfxViewInfo *viewInfo,uint spotShadowUpdateIndex,uint primaryLightIndex)
 
 {
   GfxShadowGeometry *pGVar1;
@@ -8320,31 +8336,31 @@ void __cdecl R_AddAllBspDrawSurfacesSpotShadow(GfxViewInfo *param_1,uint param_2
   local_58.bspSurfList = (GfxBspSurfList *)0x0;
   local_58.drawlistType = DRAWLIST_BACKEND_COUNT;
   if ((rgp.world)->shadowGeomOptimized != (GfxShadowGeometry *)0x0) {
-    local_30 = param_2 + SCENE_VIEW_COUNT_PRIMARY;
-    pGVar1 = (rgp.world)->shadowGeomOptimized + param_3;
+    local_30 = spotShadowUpdateIndex + SCENE_VIEW_COUNT_PRIMARY;
+    pGVar1 = (rgp.world)->shadowGeomOptimized + primaryLightIndex;
     pGVar2 = frontEndDataOut->spotShadowUpdates;
     pGStack_38 = pGVar1;
-    if (frontEndDataOut->spotShadowUpdates[param_2].needsDynamicShadows != 0) {
-      local_58.drawlistType = param_2 + DRAWLIST_SPOTSHADOW_0_DYNAMIC;
+    if (frontEndDataOut->spotShadowUpdates[spotShadowUpdateIndex].needsDynamicShadows != 0) {
+      local_58.drawlistType = spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_DYNAMIC;
       local_28._20_4_ = uStack_2c;
       local_28.sceneViewType = local_30;
-      local_58.bspSurfList = &param_1->drawList[(int)local_58.drawlistType].bspSurfList;
+      local_58.bspSurfList = &viewInfo->drawList[(int)local_58.drawlistType].bspSurfList;
       local_28.shadowGeom = pGVar1;
       R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_AnimatedVerts,GfxGetSpotShadowBspSurfListData,0,0>
                 (&local_28,0,(uint)pGVar1->surfaceCount,&local_58);
     }
-    bVar3 = R_SpotShadow_NeedsBSPSurfs(pGVar2 + param_2);
+    bVar3 = R_SpotShadow_NeedsBSPSurfs(pGVar2 + spotShadowUpdateIndex);
     if (bVar3) {
-      local_58.drawlistType = param_2 + DRAWLIST_SPOTSHADOW_0_STATIC;
+      local_58.drawlistType = spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_STATIC;
       local_28._padding_ = local_40;
       local_28.shadowGeom = pGStack_38;
       local_28._20_4_ = uStack_2c;
       local_28.sceneViewType = local_30;
-      local_58.bspSurfList = &param_1->drawList[(int)local_58.drawlistType].bspSurfList;
+      local_58.bspSurfList = &viewInfo->drawList[(int)local_58.drawlistType].bspSurfList;
       R_AddBspSurfaces<GfxGetSpotShadowBspSurfListInterface_NonAnimatedVerts,GfxGetSpotShadowBspSurfListData,0,0>
                 (&local_28,0,(uint)pGVar1->surfaceCount,&local_58);
     }
-    pGVar2[param_2].missingTransientBSP = (ushort)local_58.missingTransient;
+    pGVar2[spotShadowUpdateIndex].missingTransientBSP = (ushort)local_58.missingTransient;
   }
   return;
 }
@@ -8360,18 +8376,18 @@ void __cdecl R_AddAllBspDrawSurfacesSpotShadow(GfxViewInfo *param_1,uint param_2
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_GetSortedBspSurfListIndirect(GfxSurface **param_1,uint param_2,GfxBspSurfListOut *param_3)
+R_GetSortedBspSurfListIndirect(GfxSurface **surfArray,uint surfArraySize,GfxBspSurfListOut *out)
 
 {
   less<void> local_res10;
   GfxGetSortedBspSurfListData local_18;
   
   Sys_ProfBeginNamedEvent(0xff708090,"bsp surf list indirect");
-  local_18.surfArray = param_1;
+  local_18.surfArray = surfArray;
   std::_Sort_unchecked<GfxSurface_*_*,std::less<void>_>
-            (param_1,param_1 + param_2,(ulonglong)param_2,local_res10);
+            (surfArray,surfArray + surfArraySize,(ulonglong)surfArraySize,local_res10);
   R_AddBspSurfaces<GfxGetSortedBspSurfListInterface,GfxGetSortedBspSurfListData,0,0>
-            (&local_18,0,param_2,param_3);
+            (&local_18,0,surfArraySize,out);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -8387,32 +8403,31 @@ R_GetSortedBspSurfListIndirect(GfxSurface **param_1,uint param_2,GfxBspSurfListO
 
 void __cdecl
 std::_Pop_heap_hole_by_index<GfxSurface_*_*,GfxSurface_*,std::less<void>_>
-          (GfxSurface **param_1,long64 param_2,long64 param_3,GfxSurface **param_4,
-          less<void> param_5)
+          (GfxSurface **_First,long64 _Hole,long64 _Bottom,GfxSurface **_Val,less<void> _Pred)
 
 {
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
   
-  lVar2 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar2 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar2) {
-    lVar3 = (2 - (ulonglong)(param_1[lVar1 * 2 + 2] < param_1[lVar1 * 2 + 1])) + lVar1 * 2;
-    param_1[lVar1] = param_1[lVar3];
+    lVar3 = (2 - (ulonglong)(_First[lVar1 * 2 + 2] < _First[lVar1 * 2 + 1])) + lVar1 * 2;
+    _First[lVar1] = _First[lVar3];
     lVar1 = lVar3;
   }
-  if ((lVar1 == lVar2) && ((param_3 & 1U) == 0)) {
-    param_1[lVar1] = param_1[param_3 + -1];
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar2) && ((_Bottom & 1U) == 0)) {
+    _First[lVar1] = _First[_Bottom + -1];
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar2 = lVar1 + -1 >> 1;
-    if (*param_4 <= param_1[lVar2]) break;
-    param_1[lVar1] = param_1[lVar2];
+    if (*_Val <= _First[lVar2]) break;
+    _First[lVar1] = _First[lVar2];
     lVar1 = lVar2;
   }
-  param_1[lVar1] = *param_4;
+  _First[lVar1] = *_Val;
   return;
 }
 
@@ -8427,7 +8442,7 @@ std::_Pop_heap_hole_by_index<GfxSurface_*_*,GfxSurface_*,std::less<void>_>
 
 void __cdecl
 std::_Guess_median_unchecked<GfxSurface_*_*,std::less<void>_>
-          (GfxSurface **param_1,GfxSurface **param_2,GfxSurface **param_3,less<void> param_4)
+          (GfxSurface **_First,GfxSurface **_Mid,GfxSurface **_Last,less<void> _Pred)
 
 {
   GfxSurface *pGVar1;
@@ -8436,88 +8451,88 @@ std::_Guess_median_unchecked<GfxSurface_*_*,std::less<void>_>
   GfxSurface *pGVar4;
   GfxSurface **ppGVar5;
   
-  lVar2 = (longlong)param_3 - (longlong)param_1 >> 3;
+  lVar2 = (longlong)_Last - (longlong)_First >> 3;
   if (lVar2 < 0x29) {
-    pGVar4 = *param_2;
-    if (pGVar4 < *param_1) {
-      *param_2 = *param_1;
-      *param_1 = pGVar4;
-      pGVar4 = *param_2;
+    pGVar4 = *_Mid;
+    if (pGVar4 < *_First) {
+      *_Mid = *_First;
+      *_First = pGVar4;
+      pGVar4 = *_Mid;
     }
-    pGVar1 = *param_3;
+    pGVar1 = *_Last;
     if (pGVar1 < pGVar4) {
-      *param_3 = pGVar4;
-      *param_2 = pGVar1;
-      if (pGVar1 < *param_1) {
-        *param_2 = *param_1;
-        *param_1 = pGVar1;
+      *_Last = pGVar4;
+      *_Mid = pGVar1;
+      if (pGVar1 < *_First) {
+        *_Mid = *_First;
+        *_First = pGVar1;
         return;
       }
     }
   }
   else {
     lVar2 = lVar2 + 1 >> 3;
-    pGVar4 = param_1[lVar2];
-    if (pGVar4 < *param_1) {
-      param_1[lVar2] = *param_1;
-      *param_1 = pGVar4;
-      pGVar4 = param_1[lVar2];
+    pGVar4 = _First[lVar2];
+    if (pGVar4 < *_First) {
+      _First[lVar2] = *_First;
+      *_First = pGVar4;
+      pGVar4 = _First[lVar2];
     }
-    pGVar1 = param_1[lVar2 * 2];
+    pGVar1 = _First[lVar2 * 2];
     if (pGVar1 < pGVar4) {
-      param_1[lVar2 * 2] = pGVar4;
-      param_1[lVar2] = pGVar1;
-      if (pGVar1 < *param_1) {
-        param_1[lVar2] = *param_1;
-        *param_1 = pGVar1;
+      _First[lVar2 * 2] = pGVar4;
+      _First[lVar2] = pGVar1;
+      if (pGVar1 < *_First) {
+        _First[lVar2] = *_First;
+        *_First = pGVar1;
       }
     }
-    pGVar4 = *param_2;
-    ppGVar3 = param_2 + -lVar2;
+    pGVar4 = *_Mid;
+    ppGVar3 = _Mid + -lVar2;
     if (pGVar4 < *ppGVar3) {
-      *param_2 = *ppGVar3;
+      *_Mid = *ppGVar3;
       *ppGVar3 = pGVar4;
-      pGVar4 = *param_2;
+      pGVar4 = *_Mid;
     }
-    pGVar1 = param_2[lVar2];
+    pGVar1 = _Mid[lVar2];
     if (pGVar1 < pGVar4) {
-      param_2[lVar2] = pGVar4;
-      *param_2 = pGVar1;
+      _Mid[lVar2] = pGVar4;
+      *_Mid = pGVar1;
       if (pGVar1 < *ppGVar3) {
-        *param_2 = *ppGVar3;
+        *_Mid = *ppGVar3;
         *ppGVar3 = pGVar1;
       }
     }
-    ppGVar5 = param_3 + lVar2 * -2;
-    ppGVar3 = param_3 + -lVar2;
+    ppGVar5 = _Last + lVar2 * -2;
+    ppGVar3 = _Last + -lVar2;
     pGVar4 = *ppGVar3;
     if (pGVar4 < *ppGVar5) {
       *ppGVar3 = *ppGVar5;
       *ppGVar5 = pGVar4;
       pGVar4 = *ppGVar3;
     }
-    pGVar1 = *param_3;
+    pGVar1 = *_Last;
     if (pGVar1 < pGVar4) {
-      *param_3 = pGVar4;
+      *_Last = pGVar4;
       *ppGVar3 = pGVar1;
       if (pGVar1 < *ppGVar5) {
         *ppGVar3 = *ppGVar5;
         *ppGVar5 = pGVar1;
       }
     }
-    pGVar4 = *param_2;
-    if (pGVar4 < param_1[lVar2]) {
-      *param_2 = param_1[lVar2];
-      param_1[lVar2] = pGVar4;
-      pGVar4 = *param_2;
+    pGVar4 = *_Mid;
+    if (pGVar4 < _First[lVar2]) {
+      *_Mid = _First[lVar2];
+      _First[lVar2] = pGVar4;
+      pGVar4 = *_Mid;
     }
     pGVar1 = *ppGVar3;
     if (pGVar1 < pGVar4) {
       *ppGVar3 = pGVar4;
-      *param_2 = pGVar1;
-      if (pGVar1 < param_1[lVar2]) {
-        *param_2 = param_1[lVar2];
-        param_1[lVar2] = pGVar1;
+      *_Mid = pGVar1;
+      if (pGVar1 < _First[lVar2]) {
+        *_Mid = _First[lVar2];
+        _First[lVar2] = pGVar1;
       }
     }
   }
@@ -8535,7 +8550,7 @@ std::_Guess_median_unchecked<GfxSurface_*_*,std::less<void>_>
 
 void __cdecl
 std::_Sort_unchecked<GfxSurface_*_*,std::less<void>_>
-          (GfxSurface **param_1,GfxSurface **param_2,long64 param_3,less<void> param_4)
+          (GfxSurface **_First,GfxSurface **_Last,long64 _Ideal,less<void> _Pred)
 
 {
   longlong lVar1;
@@ -8543,185 +8558,184 @@ std::_Sort_unchecked<GfxSurface_*_*,std::less<void>_>
   GfxSurface *pGVar3;
   longlong lVar4;
   GfxSurface **ppGVar5;
+  GfxSurface **_Last_00;
   GfxSurface **ppGVar6;
-  GfxSurface **ppGVar7;
+  GfxSurface **_First_00;
+  longlong lVar7;
   GfxSurface **ppGVar8;
   longlong lVar9;
-  GfxSurface **ppGVar10;
-  longlong lVar11;
-  ulonglong uVar12;
+  ulonglong uVar10;
   GfxSurface *local_res8;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
-    lVar9 = lVar4 >> 3;
-    if (lVar9 < 0x21) {
+    lVar7 = lVar4 >> 3;
+    if (lVar7 < 0x21) {
 LAB_1421fa295:
-      if ((1 < lVar9) && (ppGVar7 = param_1, param_1 != param_2)) {
-        while (ppGVar10 = ppGVar7 + 1, ppGVar10 != param_2) {
-          pGVar2 = *ppGVar10;
-          if (pGVar2 < *param_1) {
-            memmove((void *)((longlong)ppGVar10 + (8 - ((longlong)ppGVar10 - (longlong)param_1))),
-                    param_1,(longlong)ppGVar10 - (longlong)param_1);
-            *param_1 = pGVar2;
-            ppGVar7 = ppGVar10;
+      if ((1 < lVar7) && (ppGVar6 = _First, _First != _Last)) {
+        while (ppGVar8 = ppGVar6 + 1, ppGVar8 != _Last) {
+          pGVar2 = *ppGVar8;
+          if (pGVar2 < *_First) {
+            memmove((void *)((longlong)ppGVar8 + (8 - ((longlong)ppGVar8 - (longlong)_First))),
+                    _First,(longlong)ppGVar8 - (longlong)_First);
+            *_First = pGVar2;
+            ppGVar6 = ppGVar8;
           }
           else {
-            pGVar3 = *ppGVar7;
-            ppGVar7 = ppGVar10;
+            pGVar3 = *ppGVar6;
+            ppGVar6 = ppGVar8;
             while (pGVar2 < pGVar3) {
-              *ppGVar7 = pGVar3;
-              pGVar3 = ppGVar7[-2];
-              ppGVar7 = ppGVar7 + -1;
+              *ppGVar6 = pGVar3;
+              pGVar3 = ppGVar6[-2];
+              ppGVar6 = ppGVar6 + -1;
             }
-            *ppGVar7 = pGVar2;
-            ppGVar7 = ppGVar10;
+            *ppGVar6 = pGVar2;
+            ppGVar6 = ppGVar8;
           }
         }
       }
       return;
     }
-    if (param_3 < 1) {
-      if (0x20 < lVar9) {
-        uVar12 = (longlong)param_2 - (longlong)param_1 >> 3;
-        lVar4 = (longlong)param_2 - (longlong)param_1 >> 4;
+    if (_Ideal < 1) {
+      if (0x20 < lVar7) {
+        uVar10 = (longlong)_Last - (longlong)_First >> 3;
+        lVar4 = (longlong)_Last - (longlong)_First >> 4;
         if (0 < lVar4) {
-          lVar9 = (longlong)(uVar12 - 1) >> 1;
+          lVar7 = (longlong)(uVar10 - 1) >> 1;
           do {
-            pGVar2 = param_1[lVar4 + -1];
+            pGVar2 = _First[lVar4 + -1];
             lVar4 = lVar4 + -1;
             lVar1 = lVar4;
-            while (lVar1 < lVar9) {
-              lVar11 = (2 - (ulonglong)(param_1[lVar1 * 2 + 2] < param_1[lVar1 * 2 + 1])) +
-                       lVar1 * 2;
-              param_1[lVar1] = param_1[lVar11];
-              lVar1 = lVar11;
+            while (lVar1 < lVar7) {
+              lVar9 = (2 - (ulonglong)(_First[lVar1 * 2 + 2] < _First[lVar1 * 2 + 1])) + lVar1 * 2;
+              _First[lVar1] = _First[lVar9];
+              lVar1 = lVar9;
             }
-            if ((lVar1 == lVar9) && ((uVar12 & 1) == 0)) {
-              param_1[lVar1] = param_1[uVar12 - 1];
-              lVar1 = uVar12 - 1;
+            if ((lVar1 == lVar7) && ((uVar10 & 1) == 0)) {
+              _First[lVar1] = _First[uVar10 - 1];
+              lVar1 = uVar10 - 1;
             }
             while (lVar4 < lVar1) {
-              lVar11 = lVar1 + -1 >> 1;
-              if (pGVar2 <= param_1[lVar11]) break;
-              param_1[lVar1] = param_1[lVar11];
-              lVar1 = lVar11;
+              lVar9 = lVar1 + -1 >> 1;
+              if (pGVar2 <= _First[lVar9]) break;
+              _First[lVar1] = _First[lVar9];
+              lVar1 = lVar9;
             }
-            param_1[lVar1] = pGVar2;
+            _First[lVar1] = pGVar2;
           } while (0 < lVar4);
         }
-        if ((longlong)uVar12 < 2) {
+        if ((longlong)uVar10 < 2) {
           return;
         }
-        ppGVar7 = param_2 + -1;
+        ppGVar6 = _Last + -1;
         do {
-          if (1 < (longlong)uVar12) {
-            local_res8 = *ppGVar7;
-            *ppGVar7 = *param_1;
+          if (1 < (longlong)uVar10) {
+            local_res8 = *ppGVar6;
+            *ppGVar6 = *_First;
             _Pop_heap_hole_by_index<GfxSurface_*_*,GfxSurface_*,std::less<void>_>
-                      (param_1,0,(longlong)ppGVar7 - (longlong)param_1 >> 3,&local_res8,param_4);
+                      (_First,0,(longlong)ppGVar6 - (longlong)_First >> 3,&local_res8,_Pred);
           }
-          ppGVar7 = ppGVar7 + -1;
-          uVar12 = (8 - (longlong)param_1) + (longlong)ppGVar7 >> 3;
-        } while (1 < (longlong)uVar12);
+          ppGVar6 = ppGVar6 + -1;
+          uVar10 = (8 - (longlong)_First) + (longlong)ppGVar6 >> 3;
+        } while (1 < (longlong)uVar10);
         return;
       }
       goto LAB_1421fa295;
     }
-    ppGVar10 = param_1 + (lVar4 >> 4);
-    _Guess_median_unchecked<GfxSurface_*_*,std::less<void>_>(param_1,ppGVar10,param_2 + -1,param_4);
-    ppGVar7 = ppGVar10 + 1;
-    for (; ((param_1 < ppGVar10 && (*ppGVar10 <= ppGVar10[-1])) && (ppGVar10[-1] == *ppGVar10));
-        ppGVar10 = ppGVar10 + -1) {
+    ppGVar8 = _First + (lVar4 >> 4);
+    _Guess_median_unchecked<GfxSurface_*_*,std::less<void>_>(_First,ppGVar8,_Last + -1,_Pred);
+    ppGVar6 = ppGVar8 + 1;
+    for (; ((_First < ppGVar8 && (*ppGVar8 <= ppGVar8[-1])) && (ppGVar8[-1] == *ppGVar8));
+        ppGVar8 = ppGVar8 + -1) {
     }
-    ppGVar8 = ppGVar7;
-    ppGVar6 = ppGVar10;
-    if (ppGVar7 < param_2) {
+    _First_00 = ppGVar6;
+    _Last_00 = ppGVar8;
+    if (ppGVar6 < _Last) {
       do {
-        ppGVar8 = ppGVar7;
-        if ((*ppGVar7 < *ppGVar10) || (*ppGVar7 != *ppGVar10)) break;
-        ppGVar7 = ppGVar7 + 1;
-        ppGVar8 = ppGVar7;
-      } while (ppGVar7 < param_2);
+        _First_00 = ppGVar6;
+        if ((*ppGVar6 < *ppGVar8) || (*ppGVar6 != *ppGVar8)) break;
+        ppGVar6 = ppGVar6 + 1;
+        _First_00 = ppGVar6;
+      } while (ppGVar6 < _Last);
     }
 joined_r0x0001421fa159:
-    ppGVar5 = ppGVar10;
-    if (ppGVar7 < param_2) {
-      pGVar2 = *ppGVar7;
-      if (pGVar2 <= *ppGVar6) {
-        if (*ppGVar6 != pGVar2) goto joined_r0x0001421fa183;
-        if (ppGVar8 != ppGVar7) {
-          pGVar3 = *ppGVar8;
-          *ppGVar8 = pGVar2;
-          *ppGVar7 = pGVar3;
+    ppGVar5 = ppGVar8;
+    if (ppGVar6 < _Last) {
+      pGVar2 = *ppGVar6;
+      if (pGVar2 <= *_Last_00) {
+        if (*_Last_00 != pGVar2) goto joined_r0x0001421fa183;
+        if (_First_00 != ppGVar6) {
+          pGVar3 = *_First_00;
+          *_First_00 = pGVar2;
+          *ppGVar6 = pGVar3;
         }
-        ppGVar8 = ppGVar8 + 1;
+        _First_00 = _First_00 + 1;
       }
-      ppGVar7 = ppGVar7 + 1;
+      ppGVar6 = ppGVar6 + 1;
       goto joined_r0x0001421fa159;
     }
 joined_r0x0001421fa183:
-    for (; param_1 < ppGVar10; ppGVar10 = ppGVar10 + -1) {
+    for (; _First < ppGVar8; ppGVar8 = ppGVar8 + -1) {
       ppGVar5 = ppGVar5 + -1;
       pGVar2 = *ppGVar5;
-      if (*ppGVar6 <= pGVar2) {
-        if (pGVar2 != *ppGVar6) break;
-        ppGVar6 = ppGVar6 + -1;
-        if (ppGVar6 != ppGVar5) {
-          pGVar3 = *ppGVar6;
-          *ppGVar6 = pGVar2;
+      if (*_Last_00 <= pGVar2) {
+        if (pGVar2 != *_Last_00) break;
+        _Last_00 = _Last_00 + -1;
+        if (_Last_00 != ppGVar5) {
+          pGVar3 = *_Last_00;
+          *_Last_00 = pGVar2;
           *ppGVar5 = pGVar3;
         }
       }
     }
-    if (ppGVar10 != param_1) {
-      ppGVar10 = ppGVar10 + -1;
-      if (ppGVar7 == param_2) {
-        ppGVar6 = ppGVar6 + -1;
-        if (ppGVar10 != ppGVar6) {
-          pGVar2 = *ppGVar10;
-          *ppGVar10 = *ppGVar6;
-          *ppGVar6 = pGVar2;
+    if (ppGVar8 != _First) {
+      ppGVar8 = ppGVar8 + -1;
+      if (ppGVar6 == _Last) {
+        _Last_00 = _Last_00 + -1;
+        if (ppGVar8 != _Last_00) {
+          pGVar2 = *ppGVar8;
+          *ppGVar8 = *_Last_00;
+          *_Last_00 = pGVar2;
         }
-        pGVar2 = *ppGVar6;
-        *ppGVar6 = ppGVar8[-1];
-        ppGVar8[-1] = pGVar2;
-        ppGVar8 = ppGVar8 + -1;
+        pGVar2 = *_Last_00;
+        *_Last_00 = _First_00[-1];
+        _First_00[-1] = pGVar2;
+        _First_00 = _First_00 + -1;
       }
       else {
-        pGVar2 = *ppGVar7;
-        *ppGVar7 = *ppGVar10;
-        ppGVar7 = ppGVar7 + 1;
-        *ppGVar10 = pGVar2;
-      }
-      goto joined_r0x0001421fa159;
-    }
-    if (ppGVar7 != param_2) {
-      if (ppGVar8 != ppGVar7) {
         pGVar2 = *ppGVar6;
         *ppGVar6 = *ppGVar8;
+        ppGVar6 = ppGVar6 + 1;
         *ppGVar8 = pGVar2;
       }
-      pGVar2 = *ppGVar6;
-      *ppGVar6 = *ppGVar7;
-      *ppGVar7 = pGVar2;
-      ppGVar7 = ppGVar7 + 1;
-      ppGVar8 = ppGVar8 + 1;
-      ppGVar6 = ppGVar6 + 1;
       goto joined_r0x0001421fa159;
     }
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)ppGVar6 - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)param_2 - (longlong)ppGVar8 & 0xfffffffffffffff8U)) {
-      _Sort_unchecked<GfxSurface_*_*,std::less<void>_>(param_1,ppGVar6,param_3,param_4);
-      ppGVar6 = param_2;
-      param_1 = ppGVar8;
+    if (ppGVar6 != _Last) {
+      if (_First_00 != ppGVar6) {
+        pGVar2 = *_Last_00;
+        *_Last_00 = *_First_00;
+        *_First_00 = pGVar2;
+      }
+      pGVar2 = *_Last_00;
+      *_Last_00 = *ppGVar6;
+      *ppGVar6 = pGVar2;
+      ppGVar6 = ppGVar6 + 1;
+      _First_00 = _First_00 + 1;
+      _Last_00 = _Last_00 + 1;
+      goto joined_r0x0001421fa159;
+    }
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)_Last_00 - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last - (longlong)_First_00 & 0xfffffffffffffff8U)) {
+      _Sort_unchecked<GfxSurface_*_*,std::less<void>_>(_First,_Last_00,_Ideal,_Pred);
+      _Last_00 = _Last;
+      _First = _First_00;
     }
     else {
-      _Sort_unchecked<GfxSurface_*_*,std::less<void>_>(ppGVar8,param_2,param_3,param_4);
+      _Sort_unchecked<GfxSurface_*_*,std::less<void>_>(_First_00,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)ppGVar6 - (longlong)param_1;
-    param_2 = ppGVar6;
+    lVar4 = (longlong)_Last_00 - (longlong)_First;
+    _Last = _Last_00;
   } while( true );
 }
 

@@ -3,11 +3,11 @@
 // 142EE8320  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/bodyid/hknpbodyidviewer.cpp:19)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpBodyIdViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpBodyIdViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Body IDs",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Rigid Bodies/Body IDs",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -17,7 +17,7 @@ void __cdecl hknpBodyIdViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpBodyIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpBodyIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -31,7 +31,7 @@ hknpBodyIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *p
   phVar2 = (hknpBodyIdViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hknpBodyIdViewer *)0x0;
   if (phVar2 != (hknpBodyIdViewer *)0x0) {
-    phVar3 = hknpBodyIdViewer(phVar2,param_1);
+    phVar3 = hknpBodyIdViewer(phVar2,contexts);
   }
   phVar2 = (hknpBodyIdViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpBodyIdViewer *)0x0) {
@@ -45,13 +45,13 @@ hknpBodyIdViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *p
 
 hknpBodyIdViewer * __thiscall
 hknpBodyIdViewer::hknpBodyIdViewer
-          (hknpBodyIdViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hknpBodyIdViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -66,7 +66,7 @@ hknpBodyIdViewer::hknpBodyIdViewer
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpBodyIdViewer::step(hknpBodyIdViewer *this,float param_1)
+void __thiscall hknpBodyIdViewer::step(hknpBodyIdViewer *this,float deltaTime)
 
 {
   longlong lVar1;
@@ -117,7 +117,7 @@ void __thiscall hknpBodyIdViewer::step(hknpBodyIdViewer *this,float param_1)
   ulonglong local_58;
   
   auVar19._4_60_ = in_register_00001244;
-  auVar19._0_4_ = param_1;
+  auVar19._0_4_ = deltaTime;
   local_58 = __security_cookie ^ (ulonglong)auStack_1a8;
   auVar19 = ZEXT1664(auVar19._0_16_);
   local_140 = this;
@@ -304,27 +304,26 @@ int __thiscall hknpBodyIdViewer::getProcessTag(hknpBodyIdViewer *this)
 
 // 142EE8110  Pack<unsigned___int64,unsigned_int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
-ulong64 __cdecl hkPack::Pack<unsigned___int64,unsigned_int>(uint *param_1)
+ulong64 __cdecl hkPack::Pack<unsigned___int64,unsigned_int>(uint *head)
 
 {
   ulong64 uVar1;
   
   uVar1 = Pack<unsigned___int64>();
-  return uVar1 + *param_1;
+  return uVar1 + *head;
 }
 
 
 // 142EE8130  Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/util/hkpack.h:250)
 
 ulong64 __cdecl
-hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>
-          (hkPackInt<4> *param_1,uint *param_2)
+hkPack::Pack<unsigned___int64,hkPack::hkPackInt<4>,unsigned_int>(hkPackInt<4> *head,uint *<tail_0>)
 
 {
   ulong64 uVar1;
   
-  uVar1 = Pack<unsigned___int64,unsigned_int>(param_2);
-  return uVar1 + (param_1->m_value << 0x20);
+  uVar1 = Pack<unsigned___int64,unsigned_int>(<tail_0>);
+  return uVar1 + (head->m_value << 0x20);
 }
 
 

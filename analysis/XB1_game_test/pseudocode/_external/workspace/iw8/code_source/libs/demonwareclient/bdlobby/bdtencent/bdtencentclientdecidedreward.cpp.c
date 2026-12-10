@@ -27,27 +27,28 @@ bdTencentClientDecidedReward::bdTencentClientDecidedReward(bdTencentClientDecide
 
 bool __thiscall
 bdTencentClientDecidedReward::deserialize
-          (bdTencentClientDecidedReward *this,bdStructBufferDeserializer *param_1)
+          (bdTencentClientDecidedReward *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_eventCode);
+                    (deserializer,1,(bdStructBufferSerializable *)&this->m_eventCode);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32(param_1,2,&this->m_rewardID);
+    bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,2,&this->m_rewardID);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readBool(param_1,3,&this->m_repeatable);
+      bVar1 = bdStructBufferDeserializer::readBool(deserializer,3,&this->m_repeatable);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt32(param_1,4,&this->m_minLevel);
+        bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,4,&this->m_minLevel);
         if (bVar1) {
-          bVar1 = bdStructBufferDeserializer::readUInt32(param_1,5,&this->m_maxLevel);
+          bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,5,&this->m_maxLevel);
           if (bVar1) {
-            bVar1 = bdStructBufferDeserializer::readUByte8(param_1,6,&this->m_claimInterval);
+            bVar1 = bdStructBufferDeserializer::readUByte8(deserializer,6,&this->m_claimInterval);
             if (bVar1) {
-              bVar1 = bdStructBufferDeserializer::readUInt32(param_1,7,&this->m_intervalMultiplier);
+              bVar1 = bdStructBufferDeserializer::readUInt32
+                                (deserializer,7,&this->m_intervalMultiplier);
               if (bVar1) {
-                bVar1 = bdStructBufferDeserializer::readUInt32(param_1,8,&this->m_error);
+                bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,8,&this->m_error);
                 if (bVar1) {
                   return true;
                 }

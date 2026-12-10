@@ -5,7 +5,7 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hkMemoryStatisticsProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hkMemoryStatisticsProcess::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -91,7 +91,7 @@ int __thiscall hkMemoryStatisticsProcess::getProcessTag(hkMemoryStatisticsProces
 
 // 142C4BC50  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/process/hkmemorystatisticsprocess.cpp:37)
 
-void __thiscall hkMemoryStatisticsProcess::step(hkMemoryStatisticsProcess *this,float param_1)
+void __thiscall hkMemoryStatisticsProcess::step(hkMemoryStatisticsProcess *this,float frameTimeInMs)
 
 {
   int iVar1;

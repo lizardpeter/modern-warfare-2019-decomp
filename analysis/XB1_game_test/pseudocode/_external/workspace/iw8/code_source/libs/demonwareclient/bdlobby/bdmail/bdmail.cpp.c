@@ -4,12 +4,13 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMail * __thiscall bdMail::bdMail(bdMail *this,bdRemoteTaskManager *param_1,char *param_2)
+bdMail * __thiscall
+bdMail::bdMail(bdMail *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -33,73 +34,73 @@ void __thiscall bdMail::~bdMail(bdMail *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdMail::getMailCountByCategory
-          (bdMail *this,bdMailCategoryCount *param_1,uint param_2,bdUserAccountID *param_3)
+          (bdMail *this,bdMailCategoryCount *mailCounts,uint numCategories,bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
   longlong lVar2;
-  bdReference<bdTaskByteBuffer> bVar3;
-  bool bVar4;
-  uint uVar5;
-  bdLobbyErrorCode bVar6;
-  void *pvVar7;
-  bdTaskByteBuffer *pbVar8;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
   undefined4 in_register_00000084;
-  int iVar9;
-  uint uVar10;
+  int iVar8;
+  uint uVar9;
   bdTaskByteBuffer *local_res8;
   bdMailCategoryCount *local_res10;
   bdReference<bdTaskByteBuffer> in_stack_00000028;
   
-  pbVar8 = (bdTaskByteBuffer *)0x0;
-  uVar5 = 0;
-  *(undefined8 *)param_1 = 0;
-  _Buf = this->m_context;
-  uVar10 = uVar5;
-  local_res10 = param_1;
-  if (_Buf != (char *)0x0) {
-    pvVar7 = memchr(_Buf,0,0x10);
-    iVar9 = 0x10;
-    if (pvVar7 != (void *)0x0) {
-      iVar9 = (int)pvVar7 - (int)_Buf;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *(undefined8 *)mailCounts = 0;
+  s = this->m_context;
+  uVar9 = uVar4;
+  local_res10 = mailCounts;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar8 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar8 = (int)pvVar6 - (int)s;
     }
-    uVar10 = iVar9 + 2;
+    uVar9 = iVar8 + 2;
   }
-  bVar3.m_ptr = in_stack_00000028.m_ptr;
+  userID_00.m_ptr = in_stack_00000028.m_ptr;
   if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar5 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000028.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000028.m_ptr);
   }
   local_res8 = bdMemory::allocate(0x58);
   if (local_res8 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar10 + 0x4d + uVar5,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar9 + 0x4d + uVar4,true);
   }
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000028.m_ptr = pbVar8;
+  in_stack_00000028.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000028,'\x1d','\x01');
-  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000028.m_ptr,_Buf,0x10);
-  if ((bVar4) &&
-     (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000028.m_ptr,(uint)param_3),
-     bVar4)) {
-    bVar4 = true;
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000028.m_ptr,s,0x10);
+  if ((bVar3) &&
+     (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000028.m_ptr,(uint)userID), bVar3
+     )) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  if (bVar3.m_ptr == (bdTaskByteBuffer *)0x0) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
 LAB_143661cff:
-    if (bVar4 != false) {
-      bVar6 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+    if (bVar3 != false) {
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailCounts,
                          &stack0x00000028);
-      if (bVar6 == BD_NO_ERROR) {
+      if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-                   (uint)param_3);
+                  (*(bdRemoteTask **)mailCounts,
+                   (bdTaskResult *)CONCAT44(in_register_00000084,numCategories),(uint)userID);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -109,15 +110,15 @@ LAB_143661cff:
       goto LAB_143661db0;
     }
   }
-  else if (bVar4 != false) {
+  else if (bVar3 != false) {
     local_res8 = in_stack_00000028.m_ptr;
     if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000028.m_ptr)->_padding_ = (int)(in_stack_00000028.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar4 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)bVar3.m_ptr);
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)userID_00.m_ptr);
     goto LAB_143661cff;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -134,7 +135,7 @@ LAB_143661db0:
       (**(code **)(in_stack_00000028.m_ptr)->_padding_)(in_stack_00000028.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailCounts;
 }
 
 
@@ -143,77 +144,78 @@ LAB_143661db0:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMail::getMailInfo(bdMail *this,bdMailInfo *param_1,uint param_2,uint param_3,bool param_4,
-                   bdUserAccountID *param_5)
+bdMail::getMailInfo(bdMail *this,bdMailInfo *mailInfos,uint startIndex,uint numMails,
+                   bool newestFirst,bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
   longlong lVar2;
-  bdReference<bdTaskByteBuffer> bVar3;
-  bool bVar4;
-  uint uVar5;
-  bdLobbyErrorCode bVar6;
-  void *pvVar7;
-  bdTaskByteBuffer *pbVar8;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
   undefined4 in_register_00000084;
-  int iVar9;
-  uint uVar10;
+  int iVar8;
+  uint uVar9;
   bdTaskByteBuffer *local_res8;
   bdMailInfo *local_res10;
   undefined3 in_stack_00000029;
   bdReference<bdTaskByteBuffer> in_stack_00000038;
   
-  pbVar8 = (bdTaskByteBuffer *)0x0;
-  uVar5 = 0;
-  *(undefined8 *)param_1 = 0;
-  _Buf = this->m_context;
-  uVar10 = uVar5;
-  local_res10 = param_1;
-  if (_Buf != (char *)0x0) {
-    pvVar7 = memchr(_Buf,0,0x10);
-    iVar9 = 0x10;
-    if (pvVar7 != (void *)0x0) {
-      iVar9 = (int)pvVar7 - (int)_Buf;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *(undefined8 *)mailInfos = 0;
+  s = this->m_context;
+  uVar9 = uVar4;
+  local_res10 = mailInfos;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar8 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar8 = (int)pvVar6 - (int)s;
     }
-    uVar10 = iVar9 + 2;
+    uVar9 = iVar8 + 2;
   }
-  bVar3.m_ptr = in_stack_00000038.m_ptr;
+  userID_00.m_ptr = in_stack_00000038.m_ptr;
   if (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar5 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000038.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000038.m_ptr);
   }
   local_res8 = bdMemory::allocate(0x58);
   if (local_res8 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar10 + 0x54 + uVar5,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar9 + 0x54 + uVar4,true);
   }
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000038.m_ptr = pbVar8;
+  in_stack_00000038.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000038,'\x1d','\n');
-  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000038.m_ptr,_Buf,0x10);
-  if ((((bVar4) &&
-       (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000038.m_ptr,param_3), bVar4))
-      && (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000038.m_ptr,_param_4), bVar4
-         )) && (bVar4 = bdByteBuffer::writeBool
-                                  ((bdByteBuffer *)in_stack_00000038.m_ptr,param_5._0_1_), bVar4)) {
-    bVar4 = true;
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000038.m_ptr,s,0x10);
+  if ((((bVar3) &&
+       (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000038.m_ptr,numMails), bVar3))
+      && (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000038.m_ptr,_newestFirst),
+         bVar3)) &&
+     (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)in_stack_00000038.m_ptr,userID._0_1_), bVar3))
+  {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  if (bVar3.m_ptr == (bdTaskByteBuffer *)0x0) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
 LAB_143662022:
-    if (bVar4 != false) {
-      bVar6 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+    if (bVar3 != false) {
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailInfos,
                          &stack0x00000038);
-      if (bVar6 == BD_NO_ERROR) {
+      if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-                   _param_4);
+                  (*(bdRemoteTask **)mailInfos,
+                   (bdTaskResult *)CONCAT44(in_register_00000084,startIndex),_newestFirst);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -223,15 +225,15 @@ LAB_143662022:
       goto LAB_1436620d3;
     }
   }
-  else if (bVar4 != false) {
+  else if (bVar3 != false) {
     local_res8 = in_stack_00000038.m_ptr;
     if (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000038.m_ptr)->_padding_ = (int)(in_stack_00000038.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar4 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)bVar3.m_ptr);
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)userID_00.m_ptr);
     goto LAB_143662022;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -248,7 +250,7 @@ LAB_1436620d3:
       (**(code **)(in_stack_00000038.m_ptr)->_padding_)(in_stack_00000038.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailInfos;
 }
 
 
@@ -258,24 +260,24 @@ LAB_1436620d3:
 
 bdReference<bdRemoteTask> __thiscall
 bdMail::getMailInfoForCategories
-          (bdMail *this,bdMailInfo *param_1,uint param_2,uint param_3,ushort *param_4,uint param_5,
-          bool param_6,bdUserAccountID *param_7)
+          (bdMail *this,bdMailInfo *mailInfos,uint startIndex,uint numMails,ushort *mailCategories,
+          uint numCategories,bool newestFirst,bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
   longlong lVar2;
-  bdReference<bdTaskByteBuffer> bVar3;
-  bool bVar4;
-  uint uVar5;
-  bdLobbyErrorCode bVar6;
-  void *pvVar7;
-  bdTaskByteBuffer *pbVar8;
-  ulonglong uVar9;
-  ushort *puVar10;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
+  ulonglong uVar8;
+  ushort *puVar9;
   undefined4 in_register_00000084;
-  int iVar11;
-  uint uVar12;
+  int iVar10;
+  uint uVar11;
   undefined4 in_stack_00000034;
   undefined3 in_stack_00000039;
   bdReference<bdTaskByteBuffer> in_stack_00000048;
@@ -283,81 +285,81 @@ bdMail::getMailInfoForCategories
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  pbVar8 = (bdTaskByteBuffer *)0x0;
-  uVar5 = 0;
-  *(undefined8 *)param_1 = 0;
-  _Buf = this->m_context;
-  uVar12 = uVar5;
-  if (_Buf != (char *)0x0) {
-    pvVar7 = memchr(_Buf,0,0x10);
-    iVar11 = 0x10;
-    if (pvVar7 != (void *)0x0) {
-      iVar11 = (int)pvVar7 - (int)_Buf;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *(undefined8 *)mailInfos = 0;
+  s = this->m_context;
+  uVar11 = uVar4;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar10 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar10 = (int)pvVar6 - (int)s;
     }
-    uVar12 = iVar11 + 2;
+    uVar11 = iVar10 + 2;
   }
-  bVar3.m_ptr = in_stack_00000048.m_ptr;
+  userID_00.m_ptr = in_stack_00000048.m_ptr;
   if (in_stack_00000048.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar5 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000048.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000048.m_ptr);
   }
-  uVar9 = (ulonglong)_param_6;
+  uVar8 = (ulonglong)_newestFirst;
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer
-                       (local_50,uVar12 + (_param_6 + 0x1c) * 3 + uVar5,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer
+                       (local_50,uVar11 + (_newestFirst + 0x1c) * 3 + uVar4,true);
   }
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000048.m_ptr = pbVar8;
+  in_stack_00000048.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000048,'\x1d','\v');
-  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000048.m_ptr,_Buf,0x10);
-  if (((bVar4) &&
-      (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,param_3), bVar4))
-     && (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,(uint)param_4),
-        bVar4)) {
-    bVar4 = true;
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000048.m_ptr,s,0x10);
+  if (((bVar3) &&
+      (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,numMails), bVar3))
+     && (bVar3 = bdByteBuffer::writeUInt32
+                           ((bdByteBuffer *)in_stack_00000048.m_ptr,(uint)mailCategories), bVar3)) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000048.m_ptr,'\x06',_param_6,2);
-  if (_param_6 != 0) {
-    puVar10 = (ushort *)CONCAT44(in_stack_00000034,param_5);
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000048.m_ptr,'\x06',_newestFirst,2);
+  if (_newestFirst != 0) {
+    puVar9 = (ushort *)CONCAT44(in_stack_00000034,numCategories);
     do {
-      if ((bVar4) &&
-         (bVar4 = bdByteBuffer::writeUInt16((bdByteBuffer *)in_stack_00000048.m_ptr,*puVar10), bVar4
-         )) {
-        bVar4 = true;
+      if ((bVar3) &&
+         (bVar3 = bdByteBuffer::writeUInt16((bdByteBuffer *)in_stack_00000048.m_ptr,*puVar9), bVar3)
+         ) {
+        bVar3 = true;
       }
       else {
-        bVar4 = false;
+        bVar3 = false;
       }
-      puVar10 = puVar10 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      puVar9 = puVar9 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)in_stack_00000048.m_ptr);
-  if ((bVar4) &&
-     (bVar4 = bdByteBuffer::writeBool((bdByteBuffer *)in_stack_00000048.m_ptr,param_7._0_1_), bVar4)
-     ) {
-    bVar4 = true;
+  if ((bVar3) &&
+     (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)in_stack_00000048.m_ptr,userID._0_1_), bVar3))
+  {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  if (bVar3.m_ptr == (bdTaskByteBuffer *)0x0) {
-    if (bVar4) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
+    if (bVar3) {
 LAB_14366282c:
-      bVar6 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailInfos,
                          &stack0x00000048);
-      if (bVar6 == BD_NO_ERROR) {
+      if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-                   (uint)param_4);
+                  (*(bdRemoteTask **)mailInfos,
+                   (bdTaskResult *)CONCAT44(in_register_00000084,startIndex),(uint)mailCategories);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -367,16 +369,16 @@ LAB_14366282c:
       goto LAB_1436627d4;
     }
   }
-  else if (bVar4) {
+  else if (bVar3) {
     local_50 = in_stack_00000048.m_ptr;
     if (in_stack_00000048.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000048.m_ptr)->_padding_ = (int)(in_stack_00000048.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar4 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_50,(bdUserAccountID *)bVar3.m_ptr);
-    if (bVar4) goto LAB_14366282c;
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_50,(bdUserAccountID *)userID_00.m_ptr);
+    if (bVar3) goto LAB_14366282c;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
@@ -392,7 +394,7 @@ LAB_1436627d4:
       (**(code **)(in_stack_00000048.m_ptr)->_padding_)(in_stack_00000048.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailInfos;
 }
 
 
@@ -402,24 +404,24 @@ LAB_1436627d4:
 
 bdReference<bdRemoteTask> __thiscall
 bdMail::getMailInfoAndBodiesForCategories
-          (bdMail *this,bdMailInfoAndBody *param_1,uint param_2,uint param_3,ushort *param_4,
-          uint param_5,bool param_6,bdUserAccountID *param_7)
+          (bdMail *this,bdMailInfoAndBody *mailInfoAndBodies,uint startIndex,uint numMails,
+          ushort *mailCategories,uint numCategories,bool newestFirst,bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
   longlong lVar2;
-  bdReference<bdTaskByteBuffer> bVar3;
-  bool bVar4;
-  uint uVar5;
-  bdLobbyErrorCode bVar6;
-  void *pvVar7;
-  bdTaskByteBuffer *pbVar8;
-  ulonglong uVar9;
-  ushort *puVar10;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
+  ulonglong uVar8;
+  ushort *puVar9;
   undefined4 in_register_00000084;
-  int iVar11;
-  uint uVar12;
+  int iVar10;
+  uint uVar11;
   undefined4 in_stack_00000034;
   undefined3 in_stack_00000039;
   bdReference<bdTaskByteBuffer> in_stack_00000048;
@@ -427,81 +429,81 @@ bdMail::getMailInfoAndBodiesForCategories
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  pbVar8 = (bdTaskByteBuffer *)0x0;
-  uVar5 = 0;
-  *(undefined8 *)param_1 = 0;
-  _Buf = this->m_context;
-  uVar12 = uVar5;
-  if (_Buf != (char *)0x0) {
-    pvVar7 = memchr(_Buf,0,0x10);
-    iVar11 = 0x10;
-    if (pvVar7 != (void *)0x0) {
-      iVar11 = (int)pvVar7 - (int)_Buf;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *(undefined8 *)mailInfoAndBodies = 0;
+  s = this->m_context;
+  uVar11 = uVar4;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar10 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar10 = (int)pvVar6 - (int)s;
     }
-    uVar12 = iVar11 + 2;
+    uVar11 = iVar10 + 2;
   }
-  bVar3.m_ptr = in_stack_00000048.m_ptr;
+  userID_00.m_ptr = in_stack_00000048.m_ptr;
   if (in_stack_00000048.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar5 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000048.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000048.m_ptr);
   }
-  uVar9 = (ulonglong)_param_6;
+  uVar8 = (ulonglong)_newestFirst;
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer
-                       (local_50,uVar12 + (_param_6 + 0x1c) * 3 + uVar5,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer
+                       (local_50,uVar11 + (_newestFirst + 0x1c) * 3 + uVar4,true);
   }
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000048.m_ptr = pbVar8;
+  in_stack_00000048.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000048,'\x1d','\f');
-  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000048.m_ptr,_Buf,0x10);
-  if (((bVar4) &&
-      (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,param_3), bVar4))
-     && (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,(uint)param_4),
-        bVar4)) {
-    bVar4 = true;
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000048.m_ptr,s,0x10);
+  if (((bVar3) &&
+      (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,numMails), bVar3))
+     && (bVar3 = bdByteBuffer::writeUInt32
+                           ((bdByteBuffer *)in_stack_00000048.m_ptr,(uint)mailCategories), bVar3)) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000048.m_ptr,'\x06',_param_6,2);
-  if (_param_6 != 0) {
-    puVar10 = (ushort *)CONCAT44(in_stack_00000034,param_5);
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000048.m_ptr,'\x06',_newestFirst,2);
+  if (_newestFirst != 0) {
+    puVar9 = (ushort *)CONCAT44(in_stack_00000034,numCategories);
     do {
-      if ((bVar4) &&
-         (bVar4 = bdByteBuffer::writeUInt16((bdByteBuffer *)in_stack_00000048.m_ptr,*puVar10), bVar4
-         )) {
-        bVar4 = true;
+      if ((bVar3) &&
+         (bVar3 = bdByteBuffer::writeUInt16((bdByteBuffer *)in_stack_00000048.m_ptr,*puVar9), bVar3)
+         ) {
+        bVar3 = true;
       }
       else {
-        bVar4 = false;
+        bVar3 = false;
       }
-      puVar10 = puVar10 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      puVar9 = puVar9 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)in_stack_00000048.m_ptr);
-  if ((bVar4) &&
-     (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,(uint)(byte)param_7)
-     , bVar4)) {
-    bVar4 = true;
+  if ((bVar3) &&
+     (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000048.m_ptr,(uint)(byte)userID),
+     bVar3)) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  if (bVar3.m_ptr == (bdTaskByteBuffer *)0x0) {
-    if (bVar4) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
+    if (bVar3) {
 LAB_14366245c:
-      bVar6 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailInfoAndBodies,
                          &stack0x00000048);
-      if (bVar6 == BD_NO_ERROR) {
+      if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-                   (uint)param_4);
+                  (*(bdRemoteTask **)mailInfoAndBodies,
+                   (bdTaskResult *)CONCAT44(in_register_00000084,startIndex),(uint)mailCategories);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -512,16 +514,16 @@ LAB_14366245c:
       goto LAB_143662404;
     }
   }
-  else if (bVar4) {
+  else if (bVar3) {
     local_50 = in_stack_00000048.m_ptr;
     if (in_stack_00000048.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000048.m_ptr)->_padding_ = (int)(in_stack_00000048.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar4 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_50,(bdUserAccountID *)bVar3.m_ptr);
-    if (bVar4) goto LAB_14366245c;
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_50,(bdUserAccountID *)userID_00.m_ptr);
+    if (bVar3) goto LAB_14366245c;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
@@ -538,7 +540,7 @@ LAB_143662404:
       (**(code **)(in_stack_00000048.m_ptr)->_padding_)(in_stack_00000048.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailInfoAndBodies;
 }
 
 
@@ -547,97 +549,98 @@ LAB_143662404:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMail::getMail(bdMail *this,ulong64 *param_1,uint param_2,bdMailBody *param_3,bool param_4,
-               bdUserAccountID *param_5)
+bdMail::getMail(bdMail *this,ulong64 *mailIDs,uint numMailIDs,bdMailBody *mails,bool deleteOnRead,
+               bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  bdReference<bdTaskByteBuffer> bVar4;
-  bool bVar5;
-  uint uVar6;
-  bdLobbyErrorCode bVar7;
-  void *pvVar8;
-  bdTaskByteBuffer *pbVar9;
-  ulonglong uVar10;
-  ulong64 *puVar11;
+  uint numElements;
+  longlong lVar2;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
+  ulonglong uVar8;
+  ulong64 *puVar9;
   undefined4 in_register_00000084;
-  int iVar12;
-  uint uVar13;
+  int iVar10;
+  uint uVar11;
   bdTaskByteBuffer *local_res8;
   ulong64 *local_res10;
   undefined7 in_stack_00000029;
   bdReference<bdTaskByteBuffer> in_stack_00000038;
   
-  puVar11 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
-  uVar10 = (ulonglong)param_3 & 0xffffffff;
-  pbVar9 = (bdTaskByteBuffer *)0x0;
-  uVar6 = 0;
-  *param_1 = 0;
-  _Buf = this->m_context;
-  uVar13 = uVar6;
-  local_res10 = param_1;
-  if (_Buf != (char *)0x0) {
-    pvVar8 = memchr(_Buf,0,0x10);
-    iVar12 = 0x10;
-    if (pvVar8 != (void *)0x0) {
-      iVar12 = (int)pvVar8 - (int)_Buf;
+  puVar9 = (ulong64 *)CONCAT44(in_register_00000084,numMailIDs);
+  uVar8 = (ulonglong)mails & 0xffffffff;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *mailIDs = 0;
+  s = this->m_context;
+  uVar11 = uVar4;
+  local_res10 = mailIDs;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar10 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar10 = (int)pvVar6 - (int)s;
     }
-    uVar13 = iVar12 + 2;
+    uVar11 = iVar10 + 2;
   }
-  bVar4.m_ptr = in_stack_00000038.m_ptr;
+  userID_00.m_ptr = in_stack_00000038.m_ptr;
   if (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar6 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000038.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000038.m_ptr);
   }
-  uVar2 = (uint)param_3;
+  numElements = (uint)mails;
   local_res8 = bdMemory::allocate(0x58);
   if (local_res8 != (bdTaskByteBuffer *)0x0) {
-    pbVar9 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar13 + uVar2 * 9 + 0x4a + uVar6,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer
+                       (local_res8,uVar11 + numElements * 9 + 0x4a + uVar4,true);
   }
-  if (pbVar9 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000038.m_ptr = pbVar9;
+  in_stack_00000038.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000038,'\x1d','\x04');
-  bVar5 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000038.m_ptr,_Buf,0x10);
-  if ((bVar5) &&
-     (bVar5 = bdByteBuffer::writeBool((bdByteBuffer *)in_stack_00000038.m_ptr,param_5._0_1_), bVar5)
-     ) {
-    bVar5 = true;
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000038.m_ptr,s,0x10);
+  if ((bVar3) &&
+     (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)in_stack_00000038.m_ptr,userID._0_1_), bVar3))
+  {
+    bVar3 = true;
   }
   else {
-    bVar5 = false;
+    bVar3 = false;
   }
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000038.m_ptr,'\n',uVar2,8);
-  if (uVar2 != 0) {
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000038.m_ptr,'\n',numElements,8);
+  if (numElements != 0) {
     do {
-      if ((bVar5) &&
-         (bVar5 = bdByteBuffer::writeUInt64((bdByteBuffer *)in_stack_00000038.m_ptr,*puVar11), bVar5
-         )) {
-        bVar5 = true;
+      if ((bVar3) &&
+         (bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)in_stack_00000038.m_ptr,*puVar9), bVar3)
+         ) {
+        bVar3 = true;
       }
       else {
-        bVar5 = false;
+        bVar3 = false;
       }
-      puVar11 = puVar11 + 1;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      puVar9 = puVar9 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)in_stack_00000038.m_ptr);
-  if (bVar4.m_ptr == (bdTaskByteBuffer *)0x0) {
-    if (bVar5) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
+    if (bVar3) {
 LAB_143661a80:
-      bVar7 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailIDs,
                          &stack0x00000038);
-      if (bVar7 == BD_NO_ERROR) {
+      if (bVar5 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  ((bdRemoteTask *)*param_1,(bdTaskResult *)CONCAT71(in_stack_00000029,param_4),
-                   uVar2);
+                  ((bdRemoteTask *)*mailIDs,(bdTaskResult *)CONCAT71(in_stack_00000029,deleteOnRead)
+                   ,numElements);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -647,16 +650,16 @@ LAB_143661a80:
       goto LAB_143661a28;
     }
   }
-  else if (bVar5) {
+  else if (bVar3) {
     local_res8 = in_stack_00000038.m_ptr;
     if (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000038.m_ptr)->_padding_ = (int)(in_stack_00000038.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar5 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)bVar4.m_ptr);
-    if (bVar5) goto LAB_143661a80;
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)userID_00.m_ptr);
+    if (bVar3) goto LAB_143661a80;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
@@ -665,14 +668,14 @@ LAB_143661a28:
   if (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(in_stack_00000038.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (in_stack_00000038.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(in_stack_00000038.m_ptr)->_padding_)(in_stack_00000038.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailIDs;
 }
 
 
@@ -681,84 +684,85 @@ LAB_143661a28:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMail::deleteMail(bdMail *this,ulong64 *param_1,uint param_2,bdUserAccountID *param_3)
+bdMail::deleteMail(bdMail *this,ulong64 *mailIDs,uint numMailIDs,bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  bdReference<bdTaskByteBuffer> bVar4;
-  bool bVar5;
-  uint uVar6;
-  bdLobbyErrorCode bVar7;
-  void *pvVar8;
-  bdTaskByteBuffer *pbVar9;
-  ulonglong uVar10;
-  ulong64 *puVar11;
+  uint numElements;
+  longlong lVar2;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
+  ulonglong uVar8;
+  ulong64 *puVar9;
   undefined4 in_register_00000084;
-  int iVar12;
-  uint uVar13;
+  int iVar10;
+  uint uVar11;
   bdReference<bdTaskByteBuffer> in_stack_00000028;
   bdTaskByteBuffer *local_50;
   undefined8 local_48;
   
-  puVar11 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
+  puVar9 = (ulong64 *)CONCAT44(in_register_00000084,numMailIDs);
   local_48 = 0xfffffffffffffffe;
-  uVar10 = (ulonglong)param_3 & 0xffffffff;
-  pbVar9 = (bdTaskByteBuffer *)0x0;
-  uVar6 = 0;
-  *param_1 = 0;
-  _Buf = this->m_context;
-  uVar13 = uVar6;
-  if (_Buf != (char *)0x0) {
-    pvVar8 = memchr(_Buf,0,0x10);
-    iVar12 = 0x10;
-    if (pvVar8 != (void *)0x0) {
-      iVar12 = (int)pvVar8 - (int)_Buf;
+  uVar8 = (ulonglong)userID & 0xffffffff;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *mailIDs = 0;
+  s = this->m_context;
+  uVar11 = uVar4;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar10 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar10 = (int)pvVar6 - (int)s;
     }
-    uVar13 = iVar12 + 2;
+    uVar11 = iVar10 + 2;
   }
-  bVar4.m_ptr = in_stack_00000028.m_ptr;
+  userID_00.m_ptr = in_stack_00000028.m_ptr;
   if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar6 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000028.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000028.m_ptr);
   }
-  uVar2 = (uint)param_3;
+  numElements = (uint)userID;
   local_50 = bdMemory::allocate(0x58);
   if (local_50 != (bdTaskByteBuffer *)0x0) {
-    pbVar9 = bdTaskByteBuffer::bdTaskByteBuffer(local_50,uVar13 + (uVar2 + 8) * 9 + uVar6,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer
+                       (local_50,uVar11 + (numElements + 8) * 9 + uVar4,true);
   }
-  if (pbVar9 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000028.m_ptr = pbVar9;
+  in_stack_00000028.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000028,'\x1d','\x05');
-  bVar5 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000028.m_ptr,_Buf,0x10);
-  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000028.m_ptr,'\n',uVar2,8);
-  if (uVar2 != 0) {
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000028.m_ptr,s,0x10);
+  bdByteBuffer::writeArrayStart((bdByteBuffer *)in_stack_00000028.m_ptr,'\n',numElements,8);
+  if (numElements != 0) {
     do {
-      if ((bVar5 == false) ||
-         (bVar5 = bdByteBuffer::writeUInt64((bdByteBuffer *)in_stack_00000028.m_ptr,*puVar11),
-         !bVar5)) {
-        bVar5 = false;
+      if ((bVar3 == false) ||
+         (bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)in_stack_00000028.m_ptr,*puVar9), !bVar3
+         )) {
+        bVar3 = false;
       }
       else {
-        bVar5 = true;
+        bVar3 = true;
       }
-      puVar11 = puVar11 + 1;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      puVar9 = puVar9 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   bdByteBuffer::writeArrayEnd((bdByteBuffer *)in_stack_00000028.m_ptr);
-  if (bVar4.m_ptr == (bdTaskByteBuffer *)0x0) {
-    if (bVar5 != false) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
+    if (bVar3 != false) {
 LAB_14366171a:
-      bVar7 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailIDs,
                          &stack0x00000028);
-      if (bVar7 != BD_NO_ERROR) {
+      if (bVar5 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
                      ,"bdMail::deleteMail",0x151,"Failed to start task: Error %d");
@@ -766,16 +770,16 @@ LAB_14366171a:
       goto LAB_1436616c2;
     }
   }
-  else if (bVar5 != false) {
+  else if (bVar3 != false) {
     local_50 = in_stack_00000028.m_ptr;
     if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000028.m_ptr)->_padding_ = (int)(in_stack_00000028.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar5 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_50,(bdUserAccountID *)bVar4.m_ptr);
-    if (bVar5) goto LAB_14366171a;
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_50,(bdUserAccountID *)userID_00.m_ptr);
+    if (bVar3) goto LAB_14366171a;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
@@ -784,14 +788,14 @@ LAB_1436616c2:
   if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(in_stack_00000028.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(in_stack_00000028.m_ptr)->_padding_)(in_stack_00000028.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailIDs;
 }
 
 
@@ -800,74 +804,74 @@ LAB_1436616c2:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMail::setMessageReadStatus(bdMail *this,ulong64 param_1,bool param_2,bdUserAccountID *param_3)
+bdMail::setMessageReadStatus(bdMail *this,ulong64 mailID,bool status,bdUserAccountID *userID)
 
 {
-  char *_Buf;
+  char *s;
   longlong *plVar1;
   longlong lVar2;
-  bdReference<bdTaskByteBuffer> bVar3;
-  bool bVar4;
-  uint uVar5;
-  bdLobbyErrorCode bVar6;
-  void *pvVar7;
-  bdTaskByteBuffer *pbVar8;
+  bdReference<bdTaskByteBuffer> userID_00;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  bdTaskByteBuffer *pbVar7;
   undefined7 in_register_00000081;
-  int iVar9;
-  uint uVar10;
+  int iVar8;
+  uint uVar9;
   bdTaskByteBuffer *local_res8;
   ulong64 local_res10;
   bdReference<bdTaskByteBuffer> in_stack_00000028;
   
-  pbVar8 = (bdTaskByteBuffer *)0x0;
-  uVar5 = 0;
-  *(undefined8 *)param_1 = 0;
-  _Buf = this->m_context;
-  uVar10 = uVar5;
-  local_res10 = param_1;
-  if (_Buf != (char *)0x0) {
-    pvVar7 = memchr(_Buf,0,0x10);
-    iVar9 = 0x10;
-    if (pvVar7 != (void *)0x0) {
-      iVar9 = (int)pvVar7 - (int)_Buf;
+  pbVar7 = (bdTaskByteBuffer *)0x0;
+  uVar4 = 0;
+  *(undefined8 *)mailID = 0;
+  s = this->m_context;
+  uVar9 = uVar4;
+  local_res10 = mailID;
+  if (s != (char *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar8 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar8 = (int)pvVar6 - (int)s;
     }
-    uVar10 = iVar9 + 2;
+    uVar9 = iVar8 + 2;
   }
-  bVar3.m_ptr = in_stack_00000028.m_ptr;
+  userID_00.m_ptr = in_stack_00000028.m_ptr;
   if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
-    uVar5 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000028.m_ptr);
+    uVar4 = ContextSerialization::getUserIDSize((bdUserAccountID *)in_stack_00000028.m_ptr);
   }
   local_res8 = bdMemory::allocate(0x58);
   if (local_res8 != (bdTaskByteBuffer *)0x0) {
-    pbVar8 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar10 + 0x5b + uVar5,true);
+    pbVar7 = bdTaskByteBuffer::bdTaskByteBuffer(local_res8,uVar9 + 0x5b + uVar4,true);
   }
-  if (pbVar8 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar7 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+    *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
     UNLOCK();
   }
-  in_stack_00000028.m_ptr = pbVar8;
+  in_stack_00000028.m_ptr = pbVar7;
   bdRemoteTaskManager::initTaskBuffer(&stack0x00000028,'\x1d','\b');
-  bVar4 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000028.m_ptr,_Buf,0x10);
-  if ((((bVar4) &&
-       (bVar4 = bdByteBuffer::writeUInt64
+  bVar3 = bdByteBuffer::writeString((bdByteBuffer *)in_stack_00000028.m_ptr,s,0x10);
+  if ((((bVar3) &&
+       (bVar3 = bdByteBuffer::writeUInt64
                           ((bdByteBuffer *)in_stack_00000028.m_ptr,
-                           CONCAT71(in_register_00000081,param_2)), bVar4)) &&
-      (bVar4 = bdByteBuffer::writeUInt32
-                         ((bdByteBuffer *)in_stack_00000028.m_ptr,(uint)(byte)param_3), bVar4)) &&
-     (bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000028.m_ptr,0), bVar4)) {
-    bVar4 = true;
+                           CONCAT71(in_register_00000081,status)), bVar3)) &&
+      (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000028.m_ptr,(uint)(byte)userID)
+      , bVar3)) &&
+     (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)in_stack_00000028.m_ptr,0), bVar3)) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  if (bVar3.m_ptr == (bdTaskByteBuffer *)0x0) {
+  if (userID_00.m_ptr == (bdTaskByteBuffer *)0x0) {
 LAB_143662f88:
-    if (bVar4 != false) {
-      bVar6 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+    if (bVar3 != false) {
+      bVar5 = bdRemoteTaskManager::startTask
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)mailID,
                          &stack0x00000028);
-      if (bVar6 != BD_NO_ERROR) {
+      if (bVar5 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
                      ,"bdMail::setMessageReadStatus",0x17d,"Failed to start task: Error %d");
@@ -875,15 +879,15 @@ LAB_143662f88:
       goto LAB_14366302d;
     }
   }
-  else if (bVar4 != false) {
+  else if (bVar3 != false) {
     local_res8 = in_stack_00000028.m_ptr;
     if (in_stack_00000028.m_ptr != (bdTaskByteBuffer *)0x0) {
       LOCK();
       *(int *)&(in_stack_00000028.m_ptr)->_padding_ = (int)(in_stack_00000028.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar4 = ContextSerialization::writeUserID
-                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)bVar3.m_ptr);
+    bVar3 = ContextSerialization::writeUserID
+                      ((bdByteBuffer *)&local_res8,(bdUserAccountID *)userID_00.m_ptr);
     goto LAB_143662f88;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","mail",
@@ -900,7 +904,7 @@ LAB_14366302d:
       (**(code **)(in_stack_00000028.m_ptr)->_padding_)(in_stack_00000028.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)mailID;
 }
 
 
@@ -909,8 +913,8 @@ LAB_14366302d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMail::sendMail(bdMail *this,void *param_1,uint param_2,ushort param_3,bdUserAccountID *param_4,
-                uint param_5,bdUserAccountID *param_6)
+bdMail::sendMail(bdMail *this,void *message,uint messageSize,ushort mailCategory,
+                bdUserAccountID *userIDs,uint numUserIDs,bdUserAccountID *senderID)
 
 {
   undefined4 in_stack_ffffffffffffffc8;
@@ -918,11 +922,11 @@ bdMail::sendMail(bdMail *this,void *param_1,uint param_2,ushort param_3,bdUserAc
   undefined4 in_stack_ffffffffffffffec;
   
   sendMailWithDuration
-            (this,param_1,param_2,param_3,
-             CONCAT22((short)((uint)in_stack_ffffffffffffffc8 >> 0x10),param_4._0_2_),false,
-             (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffffd9 << 8),param_5,
-             (bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffec,param_6._0_4_));
-  return (bdReference<bdRemoteTask>)param_1;
+            (this,message,messageSize,mailCategory,
+             CONCAT22((short)((uint)in_stack_ffffffffffffffc8 >> 0x10),userIDs._0_2_),false,
+             (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffffd9 << 8),numUserIDs,
+             (bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffec,senderID._0_4_));
+  return (bdReference<bdRemoteTask>)message;
 }
 
 
@@ -932,27 +936,28 @@ bdMail::sendMail(bdMail *this,void *param_1,uint param_2,ushort param_3,bdUserAc
 
 bdReference<bdRemoteTask> __thiscall
 bdMail::sendMailWithDuration
-          (bdMail *this,void *param_1,uint param_2,ushort param_3,uint param_4,bool param_5,
-          bdUserAccountID *param_6,uint param_7,bdUserAccountID *param_8)
+          (bdMail *this,void *message,uint messageSize,ushort mailCategory,uint messageDuration,
+          bool returnOnExpiration,bdUserAccountID *userIDs,uint numUserIDs,bdUserAccountID *senderID
+          )
 
 {
   longlong *plVar1;
-  bdUserAccountID *pbVar2;
-  longlong lVar3;
-  uchar uVar4;
-  bool bVar5;
-  uint uVar6;
-  bdLobbyErrorCode bVar7;
-  void *pvVar8;
-  int iVar9;
+  bdUserAccountID *userID;
+  longlong lVar2;
+  uchar taskID;
+  bool bVar3;
+  uint uVar4;
+  bdLobbyErrorCode bVar5;
+  void *pvVar6;
+  int iVar7;
+  uint uVar8;
+  bdTaskByteBuffer *pbVar9;
   uint uVar10;
-  bdTaskByteBuffer *pbVar11;
-  uint uVar12;
-  bdUserAccountID *pbVar13;
+  bdUserAccountID *userID_00;
   undefined4 in_register_00000084;
   undefined6 in_register_0000008a;
-  ulonglong uVar14;
-  bdTaskByteBuffer *_Buf;
+  ulonglong uVar11;
+  bdTaskByteBuffer *s;
   undefined3 in_stack_00000031;
   undefined4 in_stack_00000044;
   undefined4 in_stack_00000050;
@@ -963,73 +968,74 @@ bdMail::sendMailWithDuration
   undefined8 local_58;
   
   local_58 = 0xfffffffffffffffe;
-  pbVar11 = (bdTaskByteBuffer *)0x0;
-  iVar9 = 0;
-  *(undefined8 *)param_1 = 0;
-  pbVar2 = (bdUserAccountID *)CONCAT44(in_stack_00000054,in_stack_00000050);
-  uVar4 = '\t';
-  if (pbVar2 != (bdUserAccountID *)0x0) {
-    uVar4 = '\a';
+  pbVar9 = (bdTaskByteBuffer *)0x0;
+  iVar7 = 0;
+  *(undefined8 *)message = 0;
+  userID = (bdUserAccountID *)CONCAT44(in_stack_00000054,in_stack_00000050);
+  taskID = '\t';
+  if (userID != (bdUserAccountID *)0x0) {
+    taskID = '\a';
   }
-  uVar12 = (uint)CONCAT62(in_register_0000008a,param_3);
-  uVar10 = 0x400;
-  if (uVar12 < 0x400) {
-    uVar10 = uVar12;
+  uVar10 = (uint)CONCAT62(in_register_0000008a,mailCategory);
+  uVar8 = 0x400;
+  if (uVar10 < 0x400) {
+    uVar8 = uVar10;
   }
-  if (uVar10 < uVar12) {
+  if (uVar8 < uVar10) {
     bdLogMessage(BD_LOG_ERROR,"err/","mail",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
                  ,"bdMail::sendMailWithDuration",0x1a2,
                  "Exceeded maximum mail size, data will be truncated.");
   }
-  _Buf = (bdTaskByteBuffer *)this->m_context;
-  local_60 = _Buf;
-  if (_Buf != (bdTaskByteBuffer *)0x0) {
-    pvVar8 = memchr(_Buf,0,0x10);
-    iVar9 = 0x10;
-    if (pvVar8 != (void *)0x0) {
-      iVar9 = (int)pvVar8 - (int)_Buf;
+  s = (bdTaskByteBuffer *)this->m_context;
+  local_60 = s;
+  if (s != (bdTaskByteBuffer *)0x0) {
+    pvVar6 = memchr(s,0,0x10);
+    iVar7 = 0x10;
+    if (pvVar6 != (void *)0x0) {
+      iVar7 = (int)pvVar6 - (int)s;
     }
-    iVar9 = iVar9 + 2;
+    iVar7 = iVar7 + 2;
   }
-  uVar14 = (ulonglong)param_8 & 0xffffffff;
-  uVar12 = iVar9 + (uint)param_8 * 9 + 0x5d + uVar10;
-  if (pbVar2 != (bdUserAccountID *)0x0) {
-    uVar6 = ContextSerialization::getUserIDSize(pbVar2);
-    uVar12 = uVar12 + uVar6;
+  uVar11 = (ulonglong)senderID & 0xffffffff;
+  uVar10 = iVar7 + (uint)senderID * 9 + 0x5d + uVar8;
+  if (userID != (bdUserAccountID *)0x0) {
+    uVar4 = ContextSerialization::getUserIDSize(userID);
+    uVar10 = uVar10 + uVar4;
   }
-  if ((uint)param_8 != 0) {
-    pbVar13 = (bdUserAccountID *)CONCAT44(in_stack_00000044,param_7);
+  if ((uint)senderID != 0) {
+    userID_00 = (bdUserAccountID *)CONCAT44(in_stack_00000044,numUserIDs);
     do {
-      uVar6 = ContextSerialization::getUserIDSize(pbVar13);
-      uVar12 = uVar12 + uVar6;
-      pbVar13 = pbVar13 + 1;
-      uVar14 = uVar14 - 1;
-      _Buf = local_60;
-    } while (uVar14 != 0);
+      uVar4 = ContextSerialization::getUserIDSize(userID_00);
+      uVar10 = uVar10 + uVar4;
+      userID_00 = userID_00 + 1;
+      uVar11 = uVar11 - 1;
+      s = local_60;
+    } while (uVar11 != 0);
   }
   local_60 = bdMemory::allocate(0x58);
-  local_70.m_ptr = pbVar11;
+  local_70.m_ptr = pbVar9;
   if (local_60 != (bdTaskByteBuffer *)0x0) {
-    local_70.m_ptr = bdTaskByteBuffer::bdTaskByteBuffer(local_60,uVar12,true);
+    local_70.m_ptr = bdTaskByteBuffer::bdTaskByteBuffer(local_60,uVar10,true);
   }
   if (local_70.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     *(int *)&(local_70.m_ptr)->_padding_ = (int)(local_70.m_ptr)->_padding_ + 1;
     UNLOCK();
   }
-  bdRemoteTaskManager::initTaskBuffer(&local_70,'\x1d',uVar4);
-  if (pbVar2 == (bdUserAccountID *)0x0) {
+  bdRemoteTaskManager::initTaskBuffer(&local_70,'\x1d',taskID);
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_143662b88:
-    bVar5 = bdByteBuffer::writeString((bdByteBuffer *)local_70.m_ptr,(char *)_Buf,0x10);
-    if ((bVar5) &&
-       (bVar5 = bdByteBuffer::writeBlob
+    bVar3 = bdByteBuffer::writeString((bdByteBuffer *)local_70.m_ptr,(char *)s,0x10);
+    if ((bVar3) &&
+       (bVar3 = bdByteBuffer::writeBlob
                           ((bdByteBuffer *)local_70.m_ptr,
-                           (void *)CONCAT44(in_register_00000084,param_2),uVar10), bVar5)) {
-      bVar5 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_70.m_ptr,(ushort)param_4);
-      if ((bVar5) &&
-         (bVar5 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_70.m_ptr,(uint)param_8), bVar5)) {
-        bVar5 = true;
+                           (void *)CONCAT44(in_register_00000084,messageSize),uVar8), bVar3)) {
+      bVar3 = bdByteBuffer::writeUInt16((bdByteBuffer *)local_70.m_ptr,(ushort)messageDuration);
+      if ((bVar3) &&
+         (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_70.m_ptr,(uint)senderID), bVar3))
+      {
+        bVar3 = true;
         goto LAB_143662bd9;
       }
     }
@@ -1041,40 +1047,40 @@ LAB_143662b88:
       *(int *)&(local_70.m_ptr)->_padding_ = (int)(local_70.m_ptr)->_padding_ + 1;
       UNLOCK();
     }
-    bVar5 = ContextSerialization::writeUserID((bdByteBuffer *)&local_68,pbVar2);
-    if (bVar5) goto LAB_143662b88;
+    bVar3 = ContextSerialization::writeUserID((bdByteBuffer *)&local_68,userID);
+    if (bVar3) goto LAB_143662b88;
   }
-  bVar5 = false;
+  bVar3 = false;
 LAB_143662bd9:
-  if ((uint)param_8 != 0) {
+  if ((uint)senderID != 0) {
     do {
-      if (bVar5) {
+      if (bVar3) {
         local_60 = local_70.m_ptr;
         if (local_70.m_ptr != (bdTaskByteBuffer *)0x0) {
           LOCK();
           *(int *)&(local_70.m_ptr)->_padding_ = (int)(local_70.m_ptr)->_padding_ + 1;
           UNLOCK();
         }
-        bVar5 = ContextSerialization::writeUserID
+        bVar3 = ContextSerialization::writeUserID
                           ((bdByteBuffer *)&local_60,
                            (bdUserAccountID *)
-                           (CONCAT44(in_stack_00000044,param_7) + (longlong)pbVar11 * 0x48));
-        if (!bVar5) goto LAB_143662c1b;
-        bVar5 = true;
+                           (CONCAT44(in_stack_00000044,numUserIDs) + (longlong)pbVar9 * 0x48));
+        if (!bVar3) goto LAB_143662c1b;
+        bVar3 = true;
       }
       else {
 LAB_143662c1b:
-        bVar5 = false;
+        bVar3 = false;
       }
-      uVar10 = (int)pbVar11 + 1;
-      pbVar11 = (bdTaskByteBuffer *)(ulonglong)uVar10;
-    } while (uVar10 < (uint)param_8);
+      uVar8 = (int)pbVar9 + 1;
+      pbVar9 = (bdTaskByteBuffer *)(ulonglong)uVar8;
+    } while (uVar8 < (uint)senderID);
   }
-  if (((bVar5) &&
-      (bVar5 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_70.m_ptr,_param_5), bVar5)) &&
-     (bVar5 = bdByteBuffer::writeBool((bdByteBuffer *)local_70.m_ptr,param_6._0_1_), bVar5)) {
-    bVar7 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,param_1,&local_70);
-    if (bVar7 != BD_NO_ERROR) {
+  if (((bVar3) &&
+      (bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_70.m_ptr,_returnOnExpiration), bVar3)
+      ) && (bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_70.m_ptr,userIDs._0_1_), bVar3)) {
+    bVar5 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,message,&local_70);
+    if (bVar5 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","mail",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmail\\bdmail.cpp"
                    ,"bdMail::sendMailWithDuration",0x1d0,"Failed to start task: Error %d");
@@ -1088,14 +1094,14 @@ LAB_143662c1b:
   if (local_70.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_70.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (local_70.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (local_70.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_70.m_ptr)->_padding_)(local_70.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)param_1;
+  return (bdReference<bdRemoteTask>)message;
 }
 
 

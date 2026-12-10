@@ -2,17 +2,17 @@
 
 // 1437B9F20  mp_karatsuba_mul  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_karatsuba_mul.c:48)
 
-int __cdecl mp_karatsuba_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_karatsuba_mul(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
   int iVar2;
   uint *puVar3;
   uint *puVar4;
+  uint size;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  int iVar8;
+  ulonglong uVar6;
+  int iVar7;
   mp_int local_c8;
   mp_int local_b0;
   mp_int local_98;
@@ -21,67 +21,67 @@ int __cdecl mp_karatsuba_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
   mp_int local_50;
   mp_int local_38;
   
-  iVar1 = param_1->used;
-  if (param_2->used <= param_1->used) {
-    iVar1 = param_2->used;
+  iVar1 = a->used;
+  if (b->used <= a->used) {
+    iVar1 = b->used;
   }
-  iVar8 = -2;
-  uVar5 = iVar1 >> 1;
-  iVar1 = mp_init_size(&local_b0,uVar5);
+  iVar7 = -2;
+  size = iVar1 >> 1;
+  iVar1 = mp_init_size(&local_b0,size);
   if (iVar1 == 0) {
-    iVar1 = mp_init_size(&local_50,param_1->used - uVar5);
+    iVar1 = mp_init_size(&local_50,a->used - size);
     if (iVar1 == 0) {
-      iVar1 = mp_init_size(&local_98,uVar5);
+      iVar1 = mp_init_size(&local_98,size);
       if (iVar1 == 0) {
-        iVar1 = mp_init_size(&local_68,param_2->used - uVar5);
+        iVar1 = mp_init_size(&local_68,b->used - size);
         if (iVar1 == 0) {
-          iVar1 = uVar5 * 2;
+          iVar1 = size * 2;
           iVar2 = mp_init_size(&local_c8,iVar1);
           if (iVar2 == 0) {
             iVar2 = mp_init_size(&local_38,iVar1);
             if (iVar2 == 0) {
               iVar2 = mp_init_size(&local_80,iVar1);
               if (iVar2 == 0) {
-                iVar2 = param_1->used;
-                puVar4 = param_1->dp;
-                local_50.used = iVar2 - uVar5;
-                puVar3 = param_2->dp;
-                local_68.used = param_2->used - uVar5;
-                if (0 < (int)uVar5) {
-                  uVar7 = (ulonglong)uVar5;
+                iVar2 = a->used;
+                puVar4 = a->dp;
+                local_50.used = iVar2 - size;
+                puVar3 = b->dp;
+                local_68.used = b->used - size;
+                if (0 < (int)size) {
+                  uVar6 = (ulonglong)size;
                   do {
-                    uVar6 = *puVar4;
+                    uVar5 = *puVar4;
                     puVar4 = puVar4 + 1;
-                    *local_b0.dp = uVar6;
+                    *local_b0.dp = uVar5;
                     local_b0.dp = local_b0.dp + 1;
-                    uVar6 = *puVar3;
+                    uVar5 = *puVar3;
                     puVar3 = puVar3 + 1;
-                    *local_98.dp = uVar6;
+                    *local_98.dp = uVar5;
                     local_98.dp = local_98.dp + 1;
-                    uVar7 = uVar7 - 1;
-                  } while (uVar7 != 0);
-                  iVar2 = param_1->used;
+                    uVar6 = uVar6 - 1;
+                  } while (uVar6 != 0);
+                  iVar2 = a->used;
                 }
-                uVar6 = uVar5;
-                if ((int)uVar5 < iVar2) {
+                uVar5 = size;
+                if ((int)size < iVar2) {
                   do {
-                    uVar6 = uVar6 + 1;
+                    uVar5 = uVar5 + 1;
                     *local_50.dp = *puVar4;
                     local_50.dp = local_50.dp + 1;
                     puVar4 = puVar4 + 1;
-                  } while ((int)uVar6 < param_1->used);
+                  } while ((int)uVar5 < a->used);
                 }
-                uVar6 = uVar5;
-                if ((int)uVar5 < param_2->used) {
+                uVar5 = size;
+                if ((int)size < b->used) {
                   do {
-                    uVar6 = uVar6 + 1;
+                    uVar5 = uVar5 + 1;
                     *local_68.dp = *puVar3;
                     local_68.dp = local_68.dp + 1;
                     puVar3 = puVar3 + 1;
-                  } while ((int)uVar6 < param_2->used);
+                  } while ((int)uVar5 < b->used);
                 }
-                local_b0.used = uVar5;
-                local_98.used = uVar5;
+                local_b0.used = size;
+                local_98.used = size;
                 mp_clamp(&local_b0);
                 mp_clamp(&local_98);
                 iVar2 = mp_mul(&local_b0,&local_98,&local_38);
@@ -91,13 +91,13 @@ int __cdecl mp_karatsuba_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
                       (iVar2 = mp_mul(&local_c8,&local_b0,&local_c8), iVar2 == 0)))) &&
                     ((iVar2 = mp_add(&local_38,&local_80,&local_b0), iVar2 == 0 &&
                      ((iVar2 = s_mp_sub(&local_c8,&local_b0,&local_c8), iVar2 == 0 &&
-                      (iVar2 = mp_lshd(&local_c8,uVar5), iVar2 == 0)))))) &&
+                      (iVar2 = mp_lshd(&local_c8,size), iVar2 == 0)))))) &&
                    ((iVar1 = mp_lshd(&local_80,iVar1), iVar1 == 0 &&
                     (iVar1 = mp_add(&local_38,&local_c8,&local_c8), iVar1 == 0)))) {
-                  iVar1 = mp_add(&local_c8,&local_80,param_3);
-                  iVar8 = -2;
+                  iVar1 = mp_add(&local_c8,&local_80,c);
+                  iVar7 = -2;
                   if (iVar1 == 0) {
-                    iVar8 = 0;
+                    iVar7 = 0;
                   }
                 }
                 mp_clear(&local_80);
@@ -114,6 +114,6 @@ int __cdecl mp_karatsuba_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
     }
     mp_clear(&local_b0);
   }
-  return iVar8;
+  return iVar7;
 }
 

@@ -45,9 +45,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 CG_DrawDebug_DrawBlendSpaces_r
-          (LocalClientNum_t param_1,XAnimTree *param_2,ushort param_3,
-          fixed_set<unsigned_int,4,ntl::less<unsigned_int,unsigned_int>_> *param_4,float param_5,
-          float param_6,bool param_7,uint *param_8)
+          (LocalClientNum_t localClientNum,XAnimTree *tree,ushort infoIndex,
+          fixed_set<unsigned_int,4,ntl::less<unsigned_int,unsigned_int>_> *animSet,float overlayX,
+          float overlayY,bool showCoverage,uint *outCell)
 
 {
   uint *puVar1;
@@ -56,35 +56,35 @@ CG_DrawDebug_DrawBlendSpaces_r
   uint uVar4;
   undefined1 *puVar5;
   vec2_t vVar6;
-  ushort uVar7;
-  LocalClientNum_t LVar8;
-  bool bVar9;
-  XAnimInfo *pXVar10;
-  XAnim_s *pXVar11;
-  XAnimNodeTypeInfo *pXVar12;
-  float *pfVar13;
-  ScreenPlacement *pSVar14;
-  XAnimInfo *pXVar15;
-  XAnimFieldArray<float> *pXVar16;
-  uint *puVar17;
+  ushort infoIndex_00;
+  LocalClientNum_t localClientNum_00;
+  bool bVar7;
+  XAnimInfo *pXVar8;
+  XAnim_s *anims;
+  XAnimNodeTypeInfo *pXVar9;
+  float *pfVar10;
+  ScreenPlacement *pSVar11;
+  XAnimInfo *pXVar12;
+  XAnimFieldArray<float> *coords;
+  uint *puVar13;
+  float fVar14;
+  uint uVar15;
+  red_black_tree_node_base *prVar16;
+  red_black_tree_node_base *prVar17;
   float fVar18;
-  uint uVar19;
-  red_black_tree_node_base *prVar20;
+  XAnimFieldArray<unsigned_int> *pXVar19;
+  longlong lVar20;
   red_black_tree_node_base *prVar21;
   float fVar22;
-  XAnimFieldArray<unsigned_int> *pXVar23;
-  longlong lVar24;
-  red_black_tree_node_base *prVar25;
+  float fVar23;
+  float fVar24;
+  undefined4 uVar25;
   float fVar26;
   float fVar27;
   float fVar28;
-  undefined4 uVar29;
+  float fVar29;
   float fVar30;
   float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
   undefined1 auStackY_19d8 [32];
   float local_1978;
   float local_1974;
@@ -107,48 +107,48 @@ CG_DrawDebug_DrawBlendSpaces_r
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_19d8;
-  local_1940 = param_8;
-  if (3 < *param_8) {
+  local_1940 = outCell;
+  if (3 < *outCell) {
     return;
   }
-  if (param_3 == 0) {
+  if (infoIndex == 0) {
     return;
   }
-  local_1950 = param_1;
-  local_1938 = param_2;
+  local_1950 = localClientNum;
+  local_1938 = tree;
   local_1928 = (red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-                *)param_4;
-  pXVar10 = XAnimGetAnimInfo(param_3);
-  local_1958 = pXVar10;
-  if (pXVar10 == (XAnimInfo *)0x0) {
+                *)animSet;
+  pXVar8 = XAnimGetAnimInfo(infoIndex);
+  local_1958 = pXVar8;
+  if (pXVar8 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                        ,0x48,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  pXVar11 = XAnimGetSubTreeAnims(param_2,pXVar10->subTreeID);
-  if (pXVar11 == (XAnim_s *)0x0) {
+  anims = XAnimGetSubTreeAnims(tree,pXVar8->subTreeID);
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  bVar9 = XAnimIsCustomNode(pXVar11,pXVar10);
-  if (!bVar9) goto LAB_1418e9008;
-  pXVar12 = XAnimGetCustomNodeTypeInfo(pXVar11,pXVar10);
-  if (pXVar12 == (XAnimNodeTypeInfo *)0x0) {
+  bVar7 = XAnimIsCustomNode(anims,pXVar8);
+  if (!bVar7) goto LAB_1418e9008;
+  pXVar9 = XAnimGetCustomNodeTypeInfo(anims,pXVar8);
+  if (pXVar9 == (XAnimNodeTypeInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                        ,0x50,ASSERT_TYPE_ASSERT,"(nodeTypeInfo)","%s");
   }
-  sVar3 = *pXVar12->name;
+  sVar3 = *pXVar9->name;
   if ((sVar3 != scr_const.xanimBlendSpace1D) && (sVar3 != scr_const.xanimBlendSpace2D))
   goto LAB_1418e9008;
-  prVar25 = (red_black_tree_node_base *)&param_4->field_0xa8;
-  bVar9 = sVar3 == scr_const.xanimBlendSpace2D;
-  uVar19 = (uint)pXVar10->animIndex;
-  local_1930 = (float *)prVar25;
-  puVar5 = *(undefined1 **)&param_4->field_0xb0;
+  prVar21 = (red_black_tree_node_base *)&animSet->field_0xa8;
+  bVar7 = sVar3 == scr_const.xanimBlendSpace2D;
+  uVar15 = (uint)pXVar8->animIndex;
+  local_1930 = (float *)prVar21;
+  puVar5 = *(undefined1 **)&animSet->field_0xb0;
   while (puVar5 != (undefined1 *)0x0) {
-    if (*(uint *)(puVar5 + 0x20) < uVar19) {
+    if (*(uint *)(puVar5 + 0x20) < uVar15) {
       puVar5 = *(undefined1 **)(puVar5 + 0x18);
     }
     else {
@@ -156,377 +156,377 @@ CG_DrawDebug_DrawBlendSpaces_r
       puVar5 = *(undefined1 **)(puVar5 + 0x10);
     }
   }
-  if (((red_black_tree_node_base *)local_1930 != prVar25) &&
-     (uVar19 < *(uint *)((longlong)local_1930 + 0x20))) {
-    local_1930 = (float *)prVar25;
+  if (((red_black_tree_node_base *)local_1930 != prVar21) &&
+     (uVar15 < *(uint *)((longlong)local_1930 + 0x20))) {
+    local_1930 = (float *)prVar21;
   }
-  if ((red_black_tree_node_base *)local_1930 != prVar25) {
+  if ((red_black_tree_node_base *)local_1930 != prVar21) {
     return;
   }
-  local_1948 = prVar25;
-  pfVar13 = XAnimGetCustomNodeData(pXVar11,pXVar10,uVar19);
-  local_1930 = pfVar13;
-  if (bVar9) {
-    if (pfVar13 == (float *)0x0) {
+  local_1948 = prVar21;
+  pfVar10 = XAnimGetCustomNodeData(anims,pXVar8,uVar15);
+  local_1930 = pfVar10;
+  if (bVar7) {
+    if (pfVar10 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                          ,0xcb,ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    if (*(char *)(pfVar13 + 0xd) == '\0') {
+    if (*(char *)(pfVar10 + 0xd) == '\0') {
       return;
     }
-    fVar32 = param_6;
+    fVar28 = overlayY;
     if (1 < *local_1940) {
-      fVar32 = param_6 + 120.0;
+      fVar28 = overlayY + 120.0;
     }
-    fVar33 = 310.0;
-    fVar34 = 10.0;
-    fVar31 = (float)(*local_1940 & 1) * 310.0 + 10.0 + param_5;
-    pXVar16 = XAnimNode_GetFloatFieldArray((scr_string_t)pfVar13[6]);
-    if (pXVar16 == (XAnimFieldArray<float> *)0x0) {
+    fVar29 = 310.0;
+    fVar30 = 10.0;
+    fVar27 = (float)(*local_1940 & 1) * 310.0 + 10.0 + overlayX;
+    coords = XAnimNode_GetFloatFieldArray((scr_string_t)pfVar10[6]);
+    if (coords == (XAnimFieldArray<float> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                          ,0xd5,ASSERT_TYPE_ASSERT,"(coords)","%s");
     }
-    fVar18 = pfVar13[0xc];
-    fVar22 = 0.0;
+    fVar14 = pfVar10[0xc];
+    fVar18 = 0.0;
     local_1918 = (vec2_t)0x0;
-    local_1968 = (XAnimFieldArray<float> *)CONCAT44(local_1968._4_4_,fVar18);
-    if (fVar18 != 0.0) {
-      local_1918 = (vec2_t)XAnimNode_GetUIntFieldArray((scr_string_t)fVar18);
+    local_1968 = (XAnimFieldArray<float> *)CONCAT44(local_1968._4_4_,fVar14);
+    if (fVar14 != 0.0) {
+      local_1918 = (vec2_t)XAnimNode_GetUIntFieldArray((scr_string_t)fVar14);
     }
-    XAnimGetAnimDebugName(pXVar11,(uint)pXVar10->animIndex);
+    XAnimGetAnimDebugName(anims,(uint)pXVar8->animIndex);
     Com_sprintf(local_18f8,0x1800,"B2D \'%s%s%s\':  x:(%f), y(%f)\n");
-    pSVar14 = ScrPlace_GetActivePlacement(param_1);
-    local_1960 = (XAnimFieldArray<unsigned_int> *)UI_GetFontHandle(pSVar14,6,0.2);
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)local_1960,fVar31,fVar32 - 110.0,1,1,0.16,
+    pSVar11 = ScrPlace_GetActivePlacement(localClientNum);
+    local_1960 = (XAnimFieldArray<unsigned_int> *)UI_GetFontHandle(pSVar11,6,0.2);
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)local_1960,fVar27,fVar28 - 110.0,1,1,0.16,
                 &colorWhite,3);
-    fVar32 = fVar32 + fVar34;
-    fVar34 = *pfVar13;
-    fVar18 = pfVar13[2];
-    fVar33 = fVar33 / (pfVar13[1] - fVar34);
-    fVar28 = 3.0;
-    fVar26 = pfVar13[3] - fVar18;
-    fVar35 = -110.0 / fVar26;
-    fVar27 = ABS(pfVar13[1] - fVar34) * fVar33 + fVar31;
-    local_1978 = fVar18;
-    local_1970 = fVar34;
-    local_1920.v[0] = fVar27;
-    CG_Draw2DLine(pSVar14,fVar31,fVar32,fVar27,fVar32,3.0,1,1,&colorWhite,cgMedia.whiteMaterial);
-    fVar26 = ABS(fVar26) * fVar35 + fVar32;
-    local_1974 = fVar26;
-    CG_Draw2DLine(pSVar14,fVar31,fVar26,fVar27,fVar26,fVar28,1,1,&colorWhite,cgMedia.whiteMaterial);
-    CG_Draw2DLine(pSVar14,fVar31,fVar32,fVar31,fVar26,fVar28,1,1,&colorWhite,cgMedia.whiteMaterial);
-    CG_Draw2DLine(pSVar14,fVar27,fVar32,fVar27,fVar26,fVar28,1,1,&colorWhite,cgMedia.whiteMaterial);
+    fVar28 = fVar28 + fVar30;
+    fVar30 = *pfVar10;
+    fVar14 = pfVar10[2];
+    fVar29 = fVar29 / (pfVar10[1] - fVar30);
+    fVar24 = 3.0;
+    fVar22 = pfVar10[3] - fVar14;
+    fVar31 = -110.0 / fVar22;
+    fVar23 = ABS(pfVar10[1] - fVar30) * fVar29 + fVar27;
+    local_1978 = fVar14;
+    local_1970 = fVar30;
+    local_1920.v[0] = fVar23;
+    CG_Draw2DLine(pSVar11,fVar27,fVar28,fVar23,fVar28,3.0,1,1,&colorWhite,cgMedia.whiteMaterial);
+    fVar22 = ABS(fVar22) * fVar31 + fVar28;
+    local_1974 = fVar22;
+    CG_Draw2DLine(pSVar11,fVar27,fVar22,fVar23,fVar22,fVar24,1,1,&colorWhite,cgMedia.whiteMaterial);
+    CG_Draw2DLine(pSVar11,fVar27,fVar28,fVar27,fVar22,fVar24,1,1,&colorWhite,cgMedia.whiteMaterial);
+    CG_Draw2DLine(pSVar11,fVar23,fVar28,fVar23,fVar22,fVar24,1,1,&colorWhite,cgMedia.whiteMaterial);
     Com_sprintf(local_18f8,0x1800,"(%.2f, %.2f)\n");
-    pXVar23 = local_1960;
-    fVar30 = 0.11;
-    fVar27 = fVar32 + 5.0;
-    fVar26 = fVar31 - 15.0;
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)local_1960,fVar26,fVar27,1,1,0.11,&colorYellow,
+    pXVar19 = local_1960;
+    fVar26 = 0.11;
+    fVar23 = fVar28 + 5.0;
+    fVar22 = fVar27 - 15.0;
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)local_1960,fVar22,fVar23,1,1,0.11,&colorYellow,
                 3);
     Com_sprintf(local_18f8,0x1800,"(%.2f, %.2f)\n");
-    fVar28 = local_1920.v[0] - 15.0;
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar23,fVar28,fVar27,1,1,fVar30,&colorYellow,3
+    fVar24 = local_1920.v[0] - 15.0;
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar19,fVar24,fVar23,1,1,fVar26,&colorYellow,3
                );
     Com_sprintf(local_18f8,0x1800,"(%.2f, %.2f)\n");
-    fVar27 = local_1974 - 2.0;
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar23,fVar26,fVar27,1,1,fVar30,&colorYellow,3
+    fVar23 = local_1974 - 2.0;
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar19,fVar22,fVar23,1,1,fVar26,&colorYellow,3
                );
     Com_sprintf(local_18f8,0x1800,"(%.2f, %.2f)\n");
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar23,fVar28,fVar27,1,1,fVar30,&colorYellow,3
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar19,fVar24,fVar23,1,1,fVar26,&colorYellow,3
                );
-    fVar28 = 1.0;
-    fVar27 = fVar18 * fVar35;
-    fVar26 = 0.0;
-    fVar30 = -(fVar34 * fVar33);
-    if ((0.0 <= fVar27) && (fVar27 <= 110.0)) {
-      fVar26 = 0.0;
-      CG_Draw2DLine(pSVar14,fVar31,fVar32 - fVar27,local_1920.v[0],fVar32 - fVar27,1.0,1,1,
+    fVar24 = 1.0;
+    fVar23 = fVar14 * fVar31;
+    fVar22 = 0.0;
+    fVar26 = -(fVar30 * fVar29);
+    if ((0.0 <= fVar23) && (fVar23 <= 110.0)) {
+      fVar22 = 0.0;
+      CG_Draw2DLine(pSVar11,fVar27,fVar28 - fVar23,local_1920.v[0],fVar28 - fVar23,1.0,1,1,
                     &colorBlue,cgMedia.whiteMaterial);
     }
-    if ((fVar26 <= fVar30) && (fVar30 <= 310.0)) {
-      CG_Draw2DLine(pSVar14,fVar30 + fVar31,fVar32,fVar30 + fVar31,local_1974,fVar28,1,1,&colorBlue,
+    if ((fVar22 <= fVar26) && (fVar26 <= 310.0)) {
+      CG_Draw2DLine(pSVar11,fVar26 + fVar27,fVar28,fVar26 + fVar27,local_1974,fVar24,1,1,&colorBlue,
                     cgMedia.whiteMaterial);
     }
-    pXVar10 = local_1958;
-    local_1974 = (float)(pXVar16->size >> 1);
+    pXVar8 = local_1958;
+    local_1974 = (float)(coords->size >> 1);
     vVar6 = local_1918;
     if (local_1974 != 0.0) {
       do {
-        fVar26 = XAnimBlendSpace2D_GetXCoord(pXVar16,(uint)fVar22);
-        fVar27 = XAnimBlendSpace2D_GetYCoord(pXVar16,(uint)fVar22);
-        fVar27 = (fVar27 - fVar18) * fVar35;
-        fVar26 = (fVar26 - fVar34) * fVar33;
-        CG_Draw2DRect(pSVar14,(fVar26 + fVar31) - 2.0,(fVar27 + fVar32) - 2.0,4.0,4.0,1,1,&colorRed,
+        fVar22 = XAnimBlendSpace2D_GetXCoord(coords,(uint)fVar18);
+        fVar23 = XAnimBlendSpace2D_GetYCoord(coords,(uint)fVar18);
+        fVar23 = (fVar23 - fVar14) * fVar31;
+        fVar22 = (fVar22 - fVar30) * fVar29;
+        CG_Draw2DRect(pSVar11,(fVar22 + fVar27) - 2.0,(fVar23 + fVar28) - 2.0,4.0,4.0,1,1,&colorRed,
                       cgMedia.whiteMaterial);
         if (local_1968._0_4_ == 0.0) {
-          uVar19 = XAnimGetChildAt(pXVar11,(uint)pXVar10->animIndex,(uint)fVar22);
+          uVar15 = XAnimGetChildAt(anims,(uint)pXVar8->animIndex,(uint)fVar18);
         }
         else {
-          uVar19 = *(uint *)(vVar6.v + 4);
+          uVar15 = *(uint *)(vVar6.v + 4);
         }
-        if (uVar19 != 0) {
-          XAnimGetAnimDebugName(pXVar11,uVar19);
+        if (uVar15 != 0) {
+          XAnimGetAnimDebugName(anims,uVar15);
           Com_sprintf(local_18f8,0x1800,"%s\n");
-          UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)local_1960,fVar31 + 3.0 + fVar26,
-                      fVar27 + fVar32,1,1,0.11,&colorGreen,3);
+          UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)local_1960,fVar27 + 3.0 + fVar22,
+                      fVar23 + fVar28,1,1,0.11,&colorGreen,3);
           Com_sprintf(local_18f8,0x1800,"(%.2f, %.2f)\n");
-          UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)local_1960,(fVar26 + fVar31) - 15.0,
-                      fVar32 + 6.0 + fVar27,1,1,0.11,&colorWhite,3);
+          UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)local_1960,(fVar22 + fVar27) - 15.0,
+                      fVar28 + 6.0 + fVar23,1,1,0.11,&colorWhite,3);
         }
-        fVar22 = (float)((int)fVar22 + 1);
-        pfVar13 = local_1930;
-        prVar25 = local_1948;
+        fVar18 = (float)((int)fVar18 + 1);
+        pfVar10 = local_1930;
+        prVar21 = local_1948;
         vVar6.v = vVar6.v + 4;
-      } while ((uint)fVar22 < (uint)local_1974);
+      } while ((uint)fVar18 < (uint)local_1974);
     }
-    uVar19 = 0;
-    if (pfVar13[7] != 0.0) {
-      puVar17 = (uint *)SL_ConvertToString((scr_string_t)pfVar13[7]);
-      if (puVar17 == (uint *)0x0) {
+    uVar15 = 0;
+    if (pfVar10[7] != 0.0) {
+      puVar13 = (uint *)SL_ConvertToString((scr_string_t)pfVar10[7]);
+      if (puVar13 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                            ,0x142,ASSERT_TYPE_ASSERT,"(triangleCoords)","%s");
       }
-      uVar4 = *puVar17;
+      uVar4 = *puVar13;
       if (uVar4 / 3 != 0) {
         do {
-          if (*puVar17 <= uVar19 * 3) {
+          if (*puVar13 <= uVar15 * 3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace.h"
                                ,0x8d,ASSERT_TYPE_ASSERT,
                                "(unsigned)( index * 3 ) < (unsigned)( triangleCoord->size )",
                                "index * 3 doesn\'t index triangleCoord->size\n\t%i not in [0, %i)");
           }
-          puVar1 = puVar17 + (ulonglong)(uVar19 * 3) + 1;
+          puVar1 = puVar13 + (ulonglong)(uVar15 * 3) + 1;
           if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                                ,0x148,ASSERT_TYPE_ASSERT,"(coordIndexes)","%s");
           }
-          fVar22 = XAnimBlendSpace2D_GetXCoord(pXVar16,*puVar1);
-          fVar26 = (fVar22 - fVar34) * fVar33;
-          fVar22 = XAnimBlendSpace2D_GetYCoord(pXVar16,*puVar1);
-          fVar27 = (fVar22 - fVar18) * fVar35;
-          fVar22 = XAnimBlendSpace2D_GetXCoord(pXVar16,puVar1[1]);
-          fVar22 = (fVar22 - fVar34) * fVar33;
-          fVar28 = XAnimBlendSpace2D_GetYCoord(pXVar16,puVar1[1]);
-          fVar28 = (fVar28 - fVar18) * fVar35;
-          fVar30 = XAnimBlendSpace2D_GetXCoord(pXVar16,puVar1[2]);
-          fVar34 = (fVar30 - fVar34) * fVar33;
-          local_1974 = fVar34;
-          fVar30 = XAnimBlendSpace2D_GetYCoord(pXVar16,puVar1[2]);
-          fVar18 = (fVar30 - fVar18) * fVar35;
-          local_1968 = (XAnimFieldArray<float> *)CONCAT44(local_1968._4_4_,fVar18);
-          if (param_7) {
-            local_1910.v[0] = fVar26 + fVar31;
-            local_1920.v[0] = fVar22 + fVar31;
-            local_1910.v[1] = fVar27 + fVar32;
-            local_1920.v[1] = fVar28 + fVar32;
+          fVar18 = XAnimBlendSpace2D_GetXCoord(coords,*puVar1);
+          fVar22 = (fVar18 - fVar30) * fVar29;
+          fVar18 = XAnimBlendSpace2D_GetYCoord(coords,*puVar1);
+          fVar23 = (fVar18 - fVar14) * fVar31;
+          fVar18 = XAnimBlendSpace2D_GetXCoord(coords,puVar1[1]);
+          fVar18 = (fVar18 - fVar30) * fVar29;
+          fVar24 = XAnimBlendSpace2D_GetYCoord(coords,puVar1[1]);
+          fVar24 = (fVar24 - fVar14) * fVar31;
+          fVar26 = XAnimBlendSpace2D_GetXCoord(coords,puVar1[2]);
+          fVar30 = (fVar26 - fVar30) * fVar29;
+          local_1974 = fVar30;
+          fVar26 = XAnimBlendSpace2D_GetYCoord(coords,puVar1[2]);
+          fVar14 = (fVar26 - fVar14) * fVar31;
+          local_1968 = (XAnimFieldArray<float> *)CONCAT44(local_1968._4_4_,fVar14);
+          if (showCoverage) {
+            local_1910.v[0] = fVar22 + fVar27;
+            local_1920.v[0] = fVar18 + fVar27;
+            local_1910.v[1] = fVar23 + fVar28;
+            local_1920.v[1] = fVar24 + fVar28;
             local_1908._0_8_ = 0x3f8000003f800000;
             local_1908._8_8_ = 0x3e8000003f800000;
-            local_1918._4_4_ = fVar18 + fVar32;
-            local_1918._0_4_ = fVar34 + fVar31;
-            CG_Draw2DTri(pSVar14,&local_1910,&local_1920,(vec2_t *)&local_1918,1,1,&local_1908,
+            local_1918._4_4_ = fVar14 + fVar28;
+            local_1918._0_4_ = fVar30 + fVar27;
+            CG_Draw2DTri(pSVar11,&local_1910,&local_1920,(vec2_t *)&local_1918,1,1,&local_1908,
                          cgMedia.whiteMaterial);
           }
-          fVar22 = fVar22 + fVar31;
-          fVar27 = fVar27 + fVar32;
-          fVar26 = fVar26 + fVar31;
-          fVar28 = fVar28 + fVar32;
-          CG_Draw2DLine(pSVar14,fVar26,fVar27,fVar22,fVar28,1.0,1,1,&colorLtOrange,
+          fVar18 = fVar18 + fVar27;
+          fVar23 = fVar23 + fVar28;
+          fVar22 = fVar22 + fVar27;
+          fVar24 = fVar24 + fVar28;
+          CG_Draw2DLine(pSVar11,fVar22,fVar23,fVar18,fVar24,1.0,1,1,&colorLtOrange,
                         cgMedia.whiteMaterial);
-          fVar34 = fVar31 + local_1974;
-          fVar18 = fVar32 + local_1968._0_4_;
-          CG_Draw2DLine(pSVar14,fVar22,fVar28,fVar34,fVar18,1.0,1,1,&colorLtOrange,
+          fVar30 = fVar27 + local_1974;
+          fVar14 = fVar28 + local_1968._0_4_;
+          CG_Draw2DLine(pSVar11,fVar18,fVar24,fVar30,fVar14,1.0,1,1,&colorLtOrange,
                         cgMedia.whiteMaterial);
-          CG_Draw2DLine(pSVar14,fVar34,fVar18,fVar26,fVar27,1.0,1,1,&colorLtOrange,
+          CG_Draw2DLine(pSVar11,fVar30,fVar14,fVar22,fVar23,1.0,1,1,&colorLtOrange,
                         cgMedia.whiteMaterial);
-          uVar19 = uVar19 + 1;
-          pfVar13 = local_1930;
-          prVar25 = local_1948;
-          fVar34 = local_1970;
-          fVar18 = local_1978;
-        } while (uVar19 < uVar4 / 3);
+          uVar15 = uVar15 + 1;
+          pfVar10 = local_1930;
+          prVar21 = local_1948;
+          fVar30 = local_1970;
+          fVar14 = local_1978;
+        } while (uVar15 < uVar4 / 3);
       }
     }
-    fVar32 = (pfVar13[0xb] - fVar18) * fVar35 + fVar32;
-    fVar31 = (pfVar13[10] - fVar34) * fVar33 + fVar31;
-    CG_Draw2DRect(pSVar14,fVar31 - 2.0,fVar32 - 2.0,4.0,4.0,1,1,&colorBlue,cgMedia.whiteMaterial);
+    fVar28 = (pfVar10[0xb] - fVar14) * fVar31 + fVar28;
+    fVar27 = (pfVar10[10] - fVar30) * fVar29 + fVar27;
+    CG_Draw2DRect(pSVar11,fVar27 - 2.0,fVar28 - 2.0,4.0,4.0,1,1,&colorBlue,cgMedia.whiteMaterial);
     Com_sprintf(local_18f8,0x1800,"(%.2f, %.2f)\n");
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)local_1960,fVar31 - 15.0,fVar32,1,1,0.11,
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)local_1960,fVar27 - 15.0,fVar28,1,1,0.11,
                 &colorBlue,3);
-    pXVar10 = local_1958;
+    pXVar8 = local_1958;
   }
   else {
-    if (pfVar13 == (float *)0x0) {
+    if (pfVar10 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                          ,0x69,ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    if (*(char *)(pfVar13 + 8) == '\0') {
+    if (*(char *)(pfVar10 + 8) == '\0') {
       return;
     }
-    fVar32 = param_6;
+    fVar28 = overlayY;
     if (1 < *local_1940) {
-      fVar32 = param_6 + 120.0;
+      fVar28 = overlayY + 120.0;
     }
-    fVar34 = 310.0;
-    fVar33 = 10.0;
-    fVar31 = (float)(*local_1940 & 1) * 310.0 + 10.0 + param_5;
-    local_1968 = XAnimNode_GetFloatFieldArray((scr_string_t)pfVar13[3]);
+    fVar30 = 310.0;
+    fVar29 = 10.0;
+    fVar27 = (float)(*local_1940 & 1) * 310.0 + 10.0 + overlayX;
+    local_1968 = XAnimNode_GetFloatFieldArray((scr_string_t)pfVar10[3]);
     if (local_1968 == (XAnimFieldArray<float> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
                          ,0x73,ASSERT_TYPE_ASSERT,"(coords)","%s");
     }
-    local_1978 = pfVar13[7];
-    fVar18 = 0.0;
+    local_1978 = pfVar10[7];
+    fVar14 = 0.0;
     local_1960 = (XAnimFieldArray<unsigned_int> *)0x0;
     if (local_1978 != 0.0) {
       local_1960 = XAnimNode_GetUIntFieldArray((scr_string_t)local_1978);
     }
-    XAnimGetAnimDebugName(pXVar11,(uint)pXVar10->animIndex);
+    XAnimGetAnimDebugName(anims,(uint)pXVar8->animIndex);
     Com_sprintf(local_18f8,0x1800,"B1D \'%s%s%s\':  Value:(%f)\n");
-    pSVar14 = ScrPlace_GetActivePlacement(param_1);
-    pXVar15 = (XAnimInfo *)UI_GetFontHandle(pSVar14,6,0.2);
-    local_1958 = pXVar15;
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar15,fVar31,fVar32 - 110.0,1,1,0.16,
+    pSVar11 = ScrPlace_GetActivePlacement(localClientNum);
+    pXVar12 = (XAnimInfo *)UI_GetFontHandle(pSVar11,6,0.2);
+    local_1958 = pXVar12;
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar12,fVar27,fVar28 - 110.0,1,1,0.16,
                 &colorWhite,3);
-    local_1920.v[0] = *pfVar13;
-    fVar32 = fVar32 - 55.0;
-    fVar34 = fVar34 / (pfVar13[1] - local_1920.v[0]);
-    fVar22 = ABS(pfVar13[1] - local_1920.v[0]) * fVar34 + fVar31;
-    CG_Draw2DLine(pSVar14,fVar31,fVar32,fVar22,fVar32,3.0,1,1,&colorWhite,cgMedia.whiteMaterial);
+    local_1920.v[0] = *pfVar10;
+    fVar28 = fVar28 - 55.0;
+    fVar30 = fVar30 / (pfVar10[1] - local_1920.v[0]);
+    fVar18 = ABS(pfVar10[1] - local_1920.v[0]) * fVar30 + fVar27;
+    CG_Draw2DLine(pSVar11,fVar27,fVar28,fVar18,fVar28,3.0,1,1,&colorWhite,cgMedia.whiteMaterial);
     Com_sprintf(local_18f8,0x1800,"%.2f\n");
-    fVar26 = 0.11;
-    fVar27 = fVar32 - fVar33;
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar15,fVar31 - fVar33,fVar27,1,1,0.11,
+    fVar22 = 0.11;
+    fVar23 = fVar28 - fVar29;
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar12,fVar27 - fVar29,fVar23,1,1,0.11,
                 &colorYellow,3);
     Com_sprintf(local_18f8,0x1800,"%.2f\n");
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar15,fVar22 - fVar33,fVar27,1,1,fVar26,
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar12,fVar18 - fVar29,fVar23,1,1,fVar22,
                 &colorYellow,3);
-    fVar28 = 2.0;
-    fVar27 = 4.0;
-    fVar33 = (pfVar13[6] - local_1920.v[0]) * fVar34 + fVar31;
-    uVar29 = local_1920.v[0];
-    CG_Draw2DRect(pSVar14,fVar33 - 2.0,fVar32 - 2.0,4.0,4.0,1,1,&colorBlue,cgMedia.whiteMaterial);
+    fVar24 = 2.0;
+    fVar23 = 4.0;
+    fVar29 = (pfVar10[6] - local_1920.v[0]) * fVar30 + fVar27;
+    uVar25 = local_1920.v[0];
+    CG_Draw2DRect(pSVar11,fVar29 - 2.0,fVar28 - 2.0,4.0,4.0,1,1,&colorBlue,cgMedia.whiteMaterial);
     Com_sprintf(local_18f8,0x1800,"%.2f\n");
-    pXVar15 = local_1958;
-    fVar22 = 5.0;
-    UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)local_1958,fVar33 - 5.0,fVar32,1,1,fVar26,
+    pXVar12 = local_1958;
+    fVar18 = 5.0;
+    UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)local_1958,fVar29 - 5.0,fVar28,1,1,fVar22,
                 &colorYellow,3);
     local_1970 = (float)local_1968->size;
     if (local_1970 != 0.0) {
-      fVar30 = 15.0;
-      fVar33 = fVar32 - fVar28;
-      lVar24 = (longlong)local_1968 - (longlong)local_1960;
-      pXVar23 = local_1960;
+      fVar26 = 15.0;
+      fVar29 = fVar28 - fVar24;
+      lVar20 = (longlong)local_1968 - (longlong)local_1960;
+      pXVar19 = local_1960;
       do {
-        pXVar23 = (XAnimFieldArray<unsigned_int> *)pXVar23->values;
-        fVar35 = (*(float *)(lVar24 + (longlong)pXVar23) - (float)uVar29) * fVar34 + fVar31;
-        CG_Draw2DRect(pSVar14,fVar35 - fVar28,fVar33,fVar27,fVar27,1,1,&colorRed,
+        pXVar19 = (XAnimFieldArray<unsigned_int> *)pXVar19->values;
+        fVar31 = (*(float *)(lVar20 + (longlong)pXVar19) - (float)uVar25) * fVar30 + fVar27;
+        CG_Draw2DRect(pSVar11,fVar31 - fVar24,fVar29,fVar23,fVar23,1,1,&colorRed,
                       cgMedia.whiteMaterial);
         Com_sprintf(local_18f8,0x1800,"%.2f\n");
-        UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar15,fVar35 - fVar22,fVar32 - fVar27,1,1
-                    ,fVar26,&colorWhite,3);
+        UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar12,fVar31 - fVar18,fVar28 - fVar23,1,1
+                    ,fVar22,&colorWhite,3);
         if (local_1978 == 0.0) {
-          uVar19 = XAnimGetChildAt(pXVar11,(uint)pXVar10->animIndex,(uint)fVar18);
+          uVar15 = XAnimGetChildAt(anims,(uint)pXVar8->animIndex,(uint)fVar14);
         }
         else {
-          uVar19 = *(uint *)pXVar23;
+          uVar15 = *(uint *)pXVar19;
         }
-        if (uVar19 != 0) {
-          XAnimGetAnimDebugName(pXVar11,uVar19);
+        if (uVar15 != 0) {
+          XAnimGetAnimDebugName(anims,uVar15);
           Com_sprintf(local_18f8,0x1800,"%s\n");
-          UI_DrawText(pSVar14,local_18f8,0x1800,(GfxFont *)pXVar15,fVar35 - fVar30,
-                      (float)(uint)fVar18 * fVar22 + fVar32 + fVar22,1,1,fVar26,&colorGreen,3);
+          UI_DrawText(pSVar11,local_18f8,0x1800,(GfxFont *)pXVar12,fVar31 - fVar26,
+                      (float)(uint)fVar14 * fVar18 + fVar28 + fVar18,1,1,fVar22,&colorGreen,3);
         }
-        fVar18 = (float)((int)fVar18 + 1);
-        fVar33 = fVar32 - fVar28;
-        prVar25 = local_1948;
-        uVar29 = local_1920.v[0];
-      } while ((uint)fVar18 < (uint)local_1970);
+        fVar14 = (float)((int)fVar14 + 1);
+        fVar29 = fVar28 - fVar24;
+        prVar21 = local_1948;
+        uVar25 = local_1920.v[0];
+      } while ((uint)fVar14 < (uint)local_1970);
     }
   }
-  param_4 = (fixed_set<unsigned_int,4,ntl::less<unsigned_int,unsigned_int>_> *)local_1928;
-  param_8 = local_1940;
-  bVar9 = true;
+  animSet = (fixed_set<unsigned_int,4,ntl::less<unsigned_int,unsigned_int>_> *)local_1928;
+  outCell = local_1940;
+  bVar7 = true;
   *local_1940 = *local_1940 + 1;
-  local_1978 = (float)(uint)pXVar10->animIndex;
-  prVar21 = (local_1928->m_endNodeBase).mp_parent;
-  while (prVar21 != (red_black_tree_node_base *)0x0) {
-    bVar9 = (uint)local_1978 < prVar21[1].m_color;
-    prVar25 = prVar21;
-    if (bVar9) {
-      prVar21 = prVar21->mp_left;
+  local_1978 = (float)(uint)pXVar8->animIndex;
+  prVar17 = (local_1928->m_endNodeBase).mp_parent;
+  while (prVar17 != (red_black_tree_node_base *)0x0) {
+    bVar7 = (uint)local_1978 < prVar17[1].m_color;
+    prVar21 = prVar17;
+    if (bVar7) {
+      prVar17 = prVar17->mp_left;
     }
     else {
-      prVar21 = prVar21->mp_right;
+      prVar17 = prVar17->mp_right;
     }
   }
-  prVar21 = prVar25;
-  if (bVar9) {
-    if (prVar25 != (local_1928->m_endNodeBase).mp_left) {
-      if (prVar25 == (red_black_tree_node_base *)0x0) {
+  prVar17 = prVar21;
+  if (bVar7) {
+    if (prVar21 != (local_1928->m_endNodeBase).mp_left) {
+      if (prVar21 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x6c,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((prVar25->m_color == RB_NODE_COLOR_RED) && (prVar25->mp_parent->mp_parent == prVar25)) {
-        prVar21 = prVar25->mp_right;
+      if ((prVar21->m_color == RB_NODE_COLOR_RED) && (prVar21->mp_parent->mp_parent == prVar21)) {
+        prVar17 = prVar21->mp_right;
       }
       else {
-        prVar21 = prVar25->mp_left;
-        if (prVar21 == (red_black_tree_node_base *)0x0) {
-          prVar21 = prVar25->mp_parent;
-          prVar20 = prVar21;
-          if (prVar25 == prVar21->mp_left) {
+        prVar17 = prVar21->mp_left;
+        if (prVar17 == (red_black_tree_node_base *)0x0) {
+          prVar17 = prVar21->mp_parent;
+          prVar16 = prVar17;
+          if (prVar21 == prVar17->mp_left) {
             do {
-              prVar21 = prVar20->mp_parent;
-              bVar9 = prVar20 == prVar21->mp_left;
-              prVar20 = prVar21;
-            } while (bVar9);
+              prVar17 = prVar16->mp_parent;
+              bVar7 = prVar16 == prVar17->mp_left;
+              prVar16 = prVar17;
+            } while (bVar7);
           }
         }
         else {
-          for (prVar20 = prVar21->mp_right; prVar20 != (red_black_tree_node_base *)0x0;
-              prVar20 = prVar20->mp_right) {
-            prVar21 = prVar20;
+          for (prVar16 = prVar17->mp_right; prVar16 != (red_black_tree_node_base *)0x0;
+              prVar16 = prVar16->mp_right) {
+            prVar17 = prVar16;
           }
         }
       }
       goto LAB_1418e8fad;
     }
-    bVar9 = true;
+    bVar7 = true;
   }
   else {
 LAB_1418e8fad:
-    if (prVar21 == (red_black_tree_node_base *)0x0) {
+    if (prVar17 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    param_2 = local_1938;
-    if ((uint)pXVar10->animIndex <= prVar21[1].m_color) goto LAB_1418e9008;
-    bVar9 = false;
+    tree = local_1938;
+    if ((uint)pXVar8->animIndex <= prVar17[1].m_color) goto LAB_1418e9008;
+    bVar7 = false;
   }
   ntl::
   red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-  ::insert_node(local_1928,(red_black_tree_node_base *)&local_1928,&prVar25->m_color,
-                SUB81(&local_1978,0),bVar9);
-  param_2 = local_1938;
+  ::insert_node(local_1928,(red_black_tree_node_base *)&local_1928,&prVar21->m_color,
+                SUB81(&local_1978,0),bVar7);
+  tree = local_1938;
 LAB_1418e9008:
-  LVar8 = local_1950;
-  uVar7 = pXVar10->children;
+  localClientNum_00 = local_1950;
+  infoIndex_00 = pXVar8->children;
   while( true ) {
-    if (uVar7 == 0) {
+    if (infoIndex_00 == 0) {
       return;
     }
-    if ((short)uVar7 < 0) {
-      uVar19 = (uVar7 & 0xffff7fff) << 5;
-      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar19) {
+    if ((short)infoIndex_00 < 0) {
+      uVar15 = (infoIndex_00 & 0xffff7fff) << 5;
+      if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                            ASSERT_TYPE_ASSERT,
@@ -534,10 +534,10 @@ LAB_1418e9008:
                            "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                           );
       }
-      pXVar10 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar19);
+      pXVar8 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar15);
     }
     else {
-      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar7) {
+      if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)infoIndex_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x61,
                            ASSERT_TYPE_ASSERT,
@@ -546,12 +546,13 @@ LAB_1418e9008:
                            "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                           );
       }
-      pXVar10 = g_xanimMemoryGlobals.infoPool + uVar7;
+      pXVar8 = g_xanimMemoryGlobals.infoPool + infoIndex_00;
     }
-    if (pXVar10 == (XAnimInfo *)0x0) break;
-    uVar2 = pXVar10->next;
-    CG_DrawDebug_DrawBlendSpaces_r(LVar8,param_2,uVar7,param_4,param_5,param_6,param_7,param_8);
-    uVar7 = uVar2;
+    if (pXVar8 == (XAnimInfo *)0x0) break;
+    uVar2 = pXVar8->next;
+    CG_DrawDebug_DrawBlendSpaces_r
+              (localClientNum_00,tree,infoIndex_00,animSet,overlayX,overlayY,showCoverage,outCell);
+    infoIndex_00 = uVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_blendspace_debug.cpp"
@@ -576,14 +577,14 @@ LAB_1418e9008:
 
 void __cdecl
 CG_DrawDebug_DrawBlendSpaces
-          (LocalClientNum_t param_1,int param_2,float param_3,float param_4,bool param_5)
+          (LocalClientNum_t localClientNum,int handle,float startX,float startY,bool showCoverage)
 
 {
   short sVar1;
-  XAnimTree *pXVar2;
+  XAnimTree *tree;
+  red_black_tree_node_base *prVar2;
   red_black_tree_node_base *prVar3;
-  red_black_tree_node_base *prVar4;
-  uint uVar5;
+  uint uVar4;
   undefined1 auStackY_178 [32];
   uint local_138 [2];
   undefined8 local_130;
@@ -595,28 +596,28 @@ CG_DrawDebug_DrawBlendSpaces
   
   local_130 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (0x9e4 < (uint)param_2) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar5 = param_1 * 0x9e5 + param_2;
-  if (0x13c9 < uVar5) {
+  uVar4 = localClientNum * 0x9e5 + handle;
+  if (0x13c9 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                        ASSERT_TYPE_ASSERT,
                        "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  sVar1 = clientObjMap[(int)uVar5];
+  sVar1 = clientObjMap[(int)uVar4];
   if (sVar1 != 0) {
     if (s_objCount <= (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
@@ -633,36 +634,36 @@ CG_DrawDebug_DrawBlendSpaces
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      if (0x7ff < (uint)param_2) {
+      if (0x7ff < (uint)handle) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                            "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
       }
-      if ((CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[param_2].flags & 1) != 0)
-      {
-        prVar3 = (red_black_tree_node_base *)(local_128 + 0x78);
-        prVar4 = (red_black_tree_node_base *)&local_88;
+      if ((CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[handle].flags & 1)
+          != 0) {
+        prVar2 = (red_black_tree_node_base *)(local_128 + 0x78);
+        prVar3 = (red_black_tree_node_base *)&local_88;
         do {
-          local_88 = prVar3;
-          *(red_black_tree_node_base **)local_88 = prVar4;
-          prVar3 = (red_black_tree_node_base *)&local_88[-2].mp_right;
-          prVar4 = local_88;
+          local_88 = prVar2;
+          *(red_black_tree_node_base **)local_88 = prVar3;
+          prVar2 = (red_black_tree_node_base *)&local_88[-2].mp_right;
+          prVar3 = local_88;
         } while (local_128 < local_88);
         if (local_88 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -675,23 +676,23 @@ CG_DrawDebug_DrawBlendSpaces
         local_80.mp_parent = (red_black_tree_node_base *)0x0;
         local_80.mp_left = &local_80;
         local_80.mp_right = &local_80;
-        pXVar2 = *(XAnimTree **)s_objBuf[(uint)(int)sVar1];
-        if ((pXVar2 != (XAnimTree *)0x0) && (pXVar2->children != 0)) {
+        tree = *(XAnimTree **)s_objBuf[(uint)(int)sVar1];
+        if ((tree != (XAnimTree *)0x0) && (tree->children != 0)) {
           local_138[0] = 0;
           CG_DrawDebug_DrawBlendSpaces_r
-                    (param_1,pXVar2,pXVar2->children,
+                    (localClientNum,tree,tree->children,
                      (fixed_set<unsigned_int,4,ntl::less<unsigned_int,unsigned_int>_> *)local_128,
-                     param_3,param_4 + 150.0,param_5,local_138);
-          prVar3 = local_80.mp_parent;
+                     startX,startY + 150.0,showCoverage,local_138);
+          prVar2 = local_80.mp_parent;
           if (local_60 != 0) {
-            while (prVar3 != (red_black_tree_node_base *)0x0) {
+            while (prVar2 != (red_black_tree_node_base *)0x0) {
               ntl::
               red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
               ::erase_tree((red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-                            *)local_128,(red_black_tree_node<unsigned_int> *)prVar3->mp_right);
-              *(red_black_tree_node_base **)prVar3 = local_88;
-              local_88 = prVar3;
-              prVar3 = prVar3->mp_left;
+                            *)local_128,(red_black_tree_node<unsigned_int> *)prVar2->mp_right);
+              *(red_black_tree_node_base **)prVar2 = local_88;
+              local_88 = prVar2;
+              prVar2 = prVar2->mp_left;
             }
           }
         }
@@ -734,16 +735,17 @@ CG_DrawDebug_DrawBlendSpaces
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawDebug_DrawVMBlendSpaces(LocalClientNum_t param_1,float param_2,float param_3,bool param_4)
+CG_DrawDebug_DrawVMBlendSpaces
+          (LocalClientNum_t localClientNum,float startX,float startY,bool showCoverage)
 
 {
   cg_t *pcVar1;
-  XAnimTree *pXVar2;
-  red_black_tree_node_base *prVar3;
-  Weapon *pWVar4;
-  uint uVar5;
-  red_black_tree_node_base *prVar6;
-  WeaponHand *pWVar7;
+  XAnimTree *tree;
+  red_black_tree_node_base *prVar2;
+  Weapon *pWVar3;
+  uint uVar4;
+  red_black_tree_node_base *prVar5;
+  WeaponHand *pWVar6;
   undefined1 auStackY_178 [32];
   uint local_138 [2];
   undefined8 local_130;
@@ -755,13 +757,13 @@ CG_DrawDebug_DrawVMBlendSpaces(LocalClientNum_t param_1,float param_2,float para
   
   local_130 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_178;
-  prVar3 = (red_black_tree_node_base *)(local_128 + 0x78);
-  prVar6 = (red_black_tree_node_base *)&local_88;
+  prVar2 = (red_black_tree_node_base *)(local_128 + 0x78);
+  prVar5 = (red_black_tree_node_base *)&local_88;
   do {
-    local_88 = prVar3;
-    *(red_black_tree_node_base **)local_88 = prVar6;
-    prVar3 = (red_black_tree_node_base *)&local_88[-2].mp_right;
-    prVar6 = local_88;
+    local_88 = prVar2;
+    *(red_black_tree_node_base **)local_88 = prVar5;
+    prVar2 = (red_black_tree_node_base *)&local_88[-2].mp_right;
+    prVar5 = local_88;
   } while (local_128 < local_88);
   if (local_88 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -769,13 +771,13 @@ CG_DrawDebug_DrawVMBlendSpaces(LocalClientNum_t param_1,float param_2,float para
                        ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                        "This container was memset to zero");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   local_60 = 0;
   local_80.m_color = RB_NODE_COLOR_RED;
   local_80.mp_parent = (red_black_tree_node_base *)0x0;
   local_80.mp_left = &local_80;
   local_80.mp_right = &local_80;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -783,7 +785,7 @@ CG_DrawDebug_DrawVMBlendSpaces(LocalClientNum_t param_1,float param_2,float para
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -797,39 +799,39 @@ CG_DrawDebug_DrawVMBlendSpaces(LocalClientNum_t param_1,float param_2,float para
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar1 = cg_t::ms_cgArray[(int)param_1];
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar4 = BG_GetViewmodelWeapon
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
+  pWVar3 = BG_GetViewmodelWeapon
+                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
                       &pcVar1->predictedPlayerState);
-  if ((pWVar4->weaponIdx != 0) &&
+  if ((pWVar3->weaponIdx != 0) &&
      (local_138[0] = 0, -1 < (int)(pcVar1->predictedPlayerState).weapCommon.lastWeaponHand)) {
-    pWVar7 = pcVar1->m_weaponHand;
+    pWVar6 = pcVar1->m_weaponHand;
     do {
-      if (1 < uVar5) {
+      if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b7,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )",
                            "handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
       }
-      if (pWVar7->viewModelDObj != (DObj *)0x0) {
-        pXVar2 = pWVar7->viewModelDObj->tree;
-        if ((pXVar2 == (XAnimTree *)0x0) || (pXVar2->children == 0)) break;
-        prVar3 = local_80.mp_parent;
+      if (pWVar6->viewModelDObj != (DObj *)0x0) {
+        tree = pWVar6->viewModelDObj->tree;
+        if ((tree == (XAnimTree *)0x0) || (tree->children == 0)) break;
+        prVar2 = local_80.mp_parent;
         if (local_60 != 0) {
-          while (prVar3 != (red_black_tree_node_base *)0x0) {
+          while (prVar2 != (red_black_tree_node_base *)0x0) {
             ntl::
             red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
             ::erase_tree((red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-                          *)local_128,(red_black_tree_node<unsigned_int> *)prVar3->mp_right);
-            *(red_black_tree_node_base **)prVar3 = local_88;
-            local_88 = prVar3;
-            prVar3 = prVar3->mp_left;
+                          *)local_128,(red_black_tree_node<unsigned_int> *)prVar2->mp_right);
+            *(red_black_tree_node_base **)prVar2 = local_88;
+            local_88 = prVar2;
+            prVar2 = prVar2->mp_left;
           }
           local_80.mp_parent = (red_black_tree_node_base *)0x0;
           local_80.mp_left = &local_80;
@@ -837,24 +839,24 @@ CG_DrawDebug_DrawVMBlendSpaces(LocalClientNum_t param_1,float param_2,float para
           local_60 = 0;
         }
         CG_DrawDebug_DrawBlendSpaces_r
-                  (param_1,pXVar2,pXVar2->children,
+                  (localClientNum,tree,tree->children,
                    (fixed_set<unsigned_int,4,ntl::less<unsigned_int,unsigned_int>_> *)local_128,
-                   param_2,param_3,param_4,local_138);
+                   startX,startY,showCoverage,local_138);
       }
-      uVar5 = uVar5 + 1;
-      pWVar7 = pWVar7 + 1;
-    } while ((int)uVar5 <= (int)(pcVar1->predictedPlayerState).weapCommon.lastWeaponHand);
+      uVar4 = uVar4 + 1;
+      pWVar6 = pWVar6 + 1;
+    } while ((int)uVar4 <= (int)(pcVar1->predictedPlayerState).weapCommon.lastWeaponHand);
   }
-  prVar3 = local_80.mp_parent;
+  prVar2 = local_80.mp_parent;
   if (local_60 != 0) {
-    while (prVar3 != (red_black_tree_node_base *)0x0) {
+    while (prVar2 != (red_black_tree_node_base *)0x0) {
       ntl::
       red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
       ::erase_tree((red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-                    *)local_128,(red_black_tree_node<unsigned_int> *)prVar3->mp_right);
-      *(red_black_tree_node_base **)prVar3 = local_88;
-      local_88 = prVar3;
-      prVar3 = prVar3->mp_left;
+                    *)local_128,(red_black_tree_node<unsigned_int> *)prVar2->mp_right);
+      *(red_black_tree_node_base **)prVar2 = local_88;
+      local_88 = prVar2;
+      prVar2 = prVar2->mp_left;
     }
   }
   return;
@@ -868,18 +870,19 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<unsigned_int>,unsi
 ntl::
 red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,uint *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,uint *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
   uint uVar2;
-  red_black_tree_node_base *prVar3;
+  red_black_tree_node_base *p_node;
   undefined7 in_register_00000089;
   char in_stack_00000030;
   uint uStack_44;
   undefined4 uStack_24;
   
-  if (param_2 == (uint *)0x0) {
+  if (r_element == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -897,37 +900,38 @@ red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_blac
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  prVar3 = (red_black_tree_node_base *)*plVar1;
-  *plVar1 = *(longlong *)prVar3;
-  uVar2 = *(uint *)CONCAT71(in_register_00000089,param_3);
-  *(ulonglong *)prVar3 = (ulonglong)uStack_44 << 0x20;
-  prVar3->mp_parent = (red_black_tree_node_base *)param_2;
-  prVar3->mp_left = (red_black_tree_node_base *)0x0;
-  prVar3->mp_right = (red_black_tree_node_base *)0x0;
-  *(ulonglong *)(prVar3 + 1) = CONCAT44(uStack_24,uVar2);
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = prVar3;
-    (this->m_endNodeBase).mp_parent = prVar3;
+  p_node = (red_black_tree_node_base *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar2 = *(uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  *(ulonglong *)p_node = (ulonglong)uStack_44 << 0x20;
+  p_node->mp_parent = (red_black_tree_node_base *)r_element;
+  p_node->mp_left = (red_black_tree_node_base *)0x0;
+  p_node->mp_right = (red_black_tree_node_base *)0x0;
+  *(ulonglong *)(p_node + 1) = CONCAT44(uStack_24,uVar2);
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = p_node;
+    (this->m_endNodeBase).mp_parent = p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || (*(uint *)CONCAT71(in_register_00000089,param_3) < param_2[8])))) {
-      *(red_black_tree_node_base **)(param_2 + 4) = prVar3;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = prVar3;
+       ((hintInsertLessElement ||
+        (*(uint *)CONCAT71(in_register_00000089,hintElementLessInsert) < r_element[8])))) {
+      *(red_black_tree_node_base **)(r_element + 4) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = p_node;
       }
       goto LAB_1418e9e91;
     }
-    *(red_black_tree_node_base **)(param_2 + 6) = prVar3;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1418e9e91;
+    *(red_black_tree_node_base **)(r_element + 6) = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1418e9e91;
   }
-  (this->m_endNodeBase).mp_right = prVar3;
+  (this->m_endNodeBase).mp_right = p_node;
 LAB_1418e9e91:
-  red_black_tree_node_base::rebalance(prVar3,&(this->m_endNodeBase).mp_parent);
+  red_black_tree_node_base::rebalance(p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(red_black_tree_node_base **)param_1 = prVar3;
+  *(red_black_tree_node_base **)p_insert = p_node;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<unsigned_int>,unsigned_int_*,unsigned_int_&>
-          )(red_black_tree_node<unsigned_int> *)param_1;
+          )(red_black_tree_node<unsigned_int> *)p_insert;
 }
 
 
@@ -937,17 +941,17 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,unsigned_int,ntl::fixed_pool_allocator<ntl::red_black_tree_node<unsigned_int>,4,8>,ntl::return_input<unsigned_int>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<unsigned_int> *param_1)
+             *this,red_black_tree_node<unsigned_int> *p_node)
 
 {
   red_black_tree_node<unsigned_int> *prVar1;
   
-  while (param_1 != (red_black_tree_node<unsigned_int> *)0x0) {
-    erase_tree(this,(red_black_tree_node<unsigned_int> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<unsigned_int> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<unsigned_int> *)0x0) {
+    erase_tree(this,(red_black_tree_node<unsigned_int> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<unsigned_int> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

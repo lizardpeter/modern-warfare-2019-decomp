@@ -53,7 +53,7 @@ void __cdecl AIScheduler::Init(void)
   s_AIScheduler.m_PathFindBucket.m_fnTaskUpdate = AI_ScheduledPathFind;
   s_AIScheduler.m_PathFindBucket.m_fnTaskGet = AI_ScheduledPathFind_Get;
   s_AIScheduler.m_PathFindBucket.m_Name = "PathFind";
-  s_AIScheduler.m_ReEvalPathBucket._64_4_ = level.frameDuration * 5;
+  s_AIScheduler.m_ReEvalPathBucket._64_4_ = ::level.frameDuration * 5;
   s_AIScheduler.m_ReEvalPathBucket._72_8_ = s_PathReEval;
   s_AIScheduler.m_ThreatBucket._padding_ = (longlong)AI_ScheduledThreatUpdate;
   s_AIScheduler.m_ThreatBucket._padding_ = (longlong)AI_ScheduledThreatUpdate_Get;
@@ -63,8 +63,8 @@ void __cdecl AIScheduler::Init(void)
   s_AIScheduler.m_CoverFindBucket.m_TaskList.pPrev = (AITask *)0x0;
   s_AIScheduler.m_CoverFindBucket.m_MaxUpdatesPerFrame = 1;
   s_AIScheduler.m_ThreatBucket.m_NumFramesInWhichToCrunch =
-       (int)(400 / (longlong)level.frameDuration) + 1;
-  s_AIScheduler.m_CoverFindBucket.m_MinTimeBetweenUpdates = level.frameDuration;
+       (int)(400 / (longlong)::level.frameDuration) + 1;
+  s_AIScheduler.m_CoverFindBucket.m_MinTimeBetweenUpdates = ::level.frameDuration;
   s_AIScheduler.m_CoverFindBucket.m_TimeOfLastUpdate = 0;
   s_AIScheduler.m_PathFindBucket.m_TaskList.pNext = (AITask *)0x0;
   s_AIScheduler.m_PathFindBucket.m_TaskList.pPrev = (AITask *)0x0;
@@ -72,7 +72,7 @@ void __cdecl AIScheduler::Init(void)
   s_AIScheduler.m_PathFindBucket.m_TaskList.timestamp = 0;
   s_AIScheduler.m_PathFindBucket.m_TaskList.status = NONE;
   s_AIScheduler.m_PathFindBucket.m_MaxUpdatesPerFrame = 1;
-  s_AIScheduler.m_PathFindBucket.m_MinTimeBetweenUpdates = level.frameDuration;
+  s_AIScheduler.m_PathFindBucket.m_MinTimeBetweenUpdates = ::level.frameDuration;
   s_AIScheduler.m_PathFindBucket.m_TimeOfLastUpdate = 0;
   s_AIScheduler.m_ReEvalPathBucket._24_16_ = (undefined1  [16])0x0;
   s_AIScheduler.m_ReEvalPathBucket._12_8_ = 0x7ff;
@@ -84,7 +84,7 @@ void __cdecl AIScheduler::Init(void)
   s_AIScheduler.m_ThreatBucket._12_8_ = 0x7ff;
   s_AIScheduler.m_ThreatBucket._padding_._0_1_ = 0;
   s_AIScheduler.m_ThreatBucket._padding_._4_4_ = 4;
-  s_AIScheduler.m_ThreatBucket._padding_._0_4_ = level.frameDuration;
+  s_AIScheduler.m_ThreatBucket._padding_._0_4_ = ::level.frameDuration;
   s_AIScheduler.m_ThreatBucket._padding_._0_4_ = 0;
   s_AIScheduler.m_ThreatBucket.m_MinDesiredTimeBetweenTaskUpdates = 400;
   s_AIScheduler.m_ThreatBucket.m_MaxDesiredTimeBetweenTaskUpdates = 800;
@@ -100,9 +100,9 @@ void __cdecl AIScheduler::Update(void)
 
 {
   dvar_t *pdVar1;
+  bool bOtherStuffWasDone;
   bool bVar2;
   bool bVar3;
-  bool bVar4;
   
   pdVar1 = DVARBOOL_ai_showScheduler;
   s_AIScheduler.m_Y = 0.0;
@@ -117,10 +117,11 @@ void __cdecl AIScheduler::Update(void)
     s_AIScheduler.m_Y = s_AIScheduler.m_Y + 18.0;
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"AISchedulerUpdate");
-  bVar2 = AITaskBucket::Update(&s_AIScheduler.m_CoverFindBucket,false);
-  bVar3 = AITaskBucket::Update(&s_AIScheduler.m_PathFindBucket,bVar2);
-  bVar4 = AITaskBucket::Update((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,bVar2 || bVar3);
-  AITaskBucket_Spread::Update(&s_AIScheduler.m_ThreatBucket,(bVar2 || bVar3) || bVar4);
+  bOtherStuffWasDone = AITaskBucket::Update(&s_AIScheduler.m_CoverFindBucket,false);
+  bVar2 = AITaskBucket::Update(&s_AIScheduler.m_PathFindBucket,bOtherStuffWasDone);
+  bVar3 = AITaskBucket::Update
+                    ((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,bOtherStuffWasDone || bVar2);
+  AITaskBucket_Spread::Update(&s_AIScheduler.m_ThreatBucket,(bOtherStuffWasDone || bVar2) || bVar3);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -142,80 +143,80 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1409FD520  AddCoverFindTask  (game/ai/ai_scheduler.cpp:45)
 
-void __cdecl AIScheduler::AddCoverFindTask(AITask *param_1)
+void __cdecl AIScheduler::AddCoverFindTask(AITask *pTask)
 
 {
-  AITaskBucket::AddTask(&s_AIScheduler.m_CoverFindBucket,param_1);
+  AITaskBucket::AddTask(&s_AIScheduler.m_CoverFindBucket,pTask);
   return;
 }
 
 
 // 1409FDD10  RemoveCoverFindTask  (game/ai/ai_scheduler.cpp:50)
 
-void __cdecl AIScheduler::RemoveCoverFindTask(AITask *param_1)
+void __cdecl AIScheduler::RemoveCoverFindTask(AITask *pTask)
 
 {
-  AITaskBucket::RemoveTask(&s_AIScheduler.m_CoverFindBucket,param_1);
+  AITaskBucket::RemoveTask(&s_AIScheduler.m_CoverFindBucket,pTask);
   return;
 }
 
 
 // 1409FD630  AddPathFindTask  (game/ai/ai_scheduler.cpp:55)
 
-void __cdecl AIScheduler::AddPathFindTask(AITask *param_1)
+void __cdecl AIScheduler::AddPathFindTask(AITask *pTask)
 
 {
-  AITaskBucket::AddTask(&s_AIScheduler.m_PathFindBucket,param_1);
+  AITaskBucket::AddTask(&s_AIScheduler.m_PathFindBucket,pTask);
   return;
 }
 
 
 // 1409FDD30  RemovePathFindTask  (game/ai/ai_scheduler.cpp:60)
 
-void __cdecl AIScheduler::RemovePathFindTask(AITask *param_1)
+void __cdecl AIScheduler::RemovePathFindTask(AITask *pTask)
 
 {
-  AITaskBucket::RemoveTask(&s_AIScheduler.m_PathFindBucket,param_1);
+  AITaskBucket::RemoveTask(&s_AIScheduler.m_PathFindBucket,pTask);
   return;
 }
 
 
 // 1409FD650  AddReevalPathTask  (game/ai/ai_scheduler.cpp:65)
 
-void __cdecl AIScheduler::AddReevalPathTask(AITask *param_1)
+void __cdecl AIScheduler::AddReevalPathTask(AITask *pTask)
 
 {
-  AITaskBucket::AddTask((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,param_1);
+  AITaskBucket::AddTask((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,pTask);
   return;
 }
 
 
 // 1409FDD50  RemoveReevalPathTask  (game/ai/ai_scheduler.cpp:70)
 
-void __cdecl AIScheduler::RemoveReevalPathTask(AITask *param_1)
+void __cdecl AIScheduler::RemoveReevalPathTask(AITask *pTask)
 
 {
-  AITaskBucket::RemoveTask((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,param_1);
+  AITaskBucket::RemoveTask((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,pTask);
   return;
 }
 
 
 // 1409FD860  AddThreatTask  (game/ai/ai_scheduler.cpp:75)
 
-void __cdecl AIScheduler::AddThreatTask(AITask *param_1)
+void __cdecl AIScheduler::AddThreatTask(AITask *pTask)
 
 {
-  AITaskBucket::AddTask((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,param_1);
+  AITaskBucket::AddTask((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,pTask);
   return;
 }
 
 
 // 1409FDF80  RemoveThreatTask  (game/ai/ai_scheduler.cpp:80)
 
-void __cdecl AIScheduler::RemoveThreatTask(AITask *param_1)
+void __cdecl AIScheduler::RemoveThreatTask(AITask *pTask)
 
 {
-  AITaskBucket::RemoveTask((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,param_1);
+  AITaskBucket::RemoveTask((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,pTask);
   return;
 }
 
@@ -223,7 +224,7 @@ void __cdecl AIScheduler::RemoveThreatTask(AITask *param_1)
 // 1409FD540  AddDebugString  (game/ai/ai_scheduler.cpp:86)
 // global DVARBOOL_ai_showScheduler 14a626d68 HighGlobal dvar_t * (8)
 
-void __thiscall AIScheduler::AddDebugString(AIScheduler *this,char *param_1)
+void __thiscall AIScheduler::AddDebugString(AIScheduler *this,char *s)
 
 {
   dvar_t *pdVar1;
@@ -236,7 +237,7 @@ void __thiscall AIScheduler::AddDebugString(AIScheduler *this,char *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_showScheduler);
   if ((pdVar1->current).enabled != false) {
-    G_Main_AddDebugString2D(30.0,this->m_Y + 50.0,&colorYellow,1.0,param_1);
+    G_Main_AddDebugString2D(30.0,this->m_Y + 50.0,&colorYellow,1.0,s);
     this->m_Y = this->m_Y + 18.0;
   }
   return;
@@ -246,26 +247,26 @@ void __thiscall AIScheduler::AddDebugString(AIScheduler *this,char *param_1)
 // 1409FE670  Write  (game/ai/ai_scheduler.cpp:106)
 // global s_AIScheduler 1450827b8 HighGlobal int (4)
 
-void __cdecl AIScheduler::Write(MemoryFile *param_1)
+void __cdecl AIScheduler::Write(MemoryFile *memFile)
 
 {
   int local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  AITaskBucket::Write(&s_AIScheduler.m_CoverFindBucket,param_1);
-  AITaskBucket::Write(&s_AIScheduler.m_PathFindBucket,param_1);
-  AITaskBucket::Write((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,param_1);
+  AITaskBucket::Write(&s_AIScheduler.m_CoverFindBucket,memFile);
+  AITaskBucket::Write(&s_AIScheduler.m_PathFindBucket,memFile);
+  AITaskBucket::Write((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,memFile);
   local_res8[0] = s_AIScheduler.m_ThreatBucket.m_MinDesiredTimeBetweenTaskUpdates;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = s_AIScheduler.m_ThreatBucket.m_MaxDesiredTimeBetweenTaskUpdates;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = s_AIScheduler.m_ThreatBucket.m_NumFramesInWhichToCrunch;
-  MemFile_WriteData(param_1,4,local_res8);
-  AITaskBucket::Write((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,param_1);
+  MemFile_WriteData(memFile,4,local_res8);
+  AITaskBucket::Write((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,memFile);
   return;
 }
 
@@ -273,26 +274,26 @@ void __cdecl AIScheduler::Write(MemoryFile *param_1)
 // 1409FDC00  Read  (game/ai/ai_scheduler.cpp:115)
 // global s_AIScheduler 1450827b8 HighGlobal int (4)
 
-void __cdecl AIScheduler::Read(MemoryFile *param_1)
+void __cdecl AIScheduler::Read(MemoryFile *memFile)
 
 {
   int local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  AITaskBucket::Read(&s_AIScheduler.m_CoverFindBucket,param_1);
-  AITaskBucket::Read(&s_AIScheduler.m_PathFindBucket,param_1);
-  AITaskBucket::Read((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,param_1);
-  MemFile_ReadData(param_1,4,local_res8);
+  AITaskBucket::Read(&s_AIScheduler.m_CoverFindBucket,memFile);
+  AITaskBucket::Read(&s_AIScheduler.m_PathFindBucket,memFile);
+  AITaskBucket::Read((AITaskBucket *)&s_AIScheduler.m_ReEvalPathBucket,memFile);
+  MemFile_ReadData(memFile,4,local_res8);
   s_AIScheduler.m_ThreatBucket.m_MinDesiredTimeBetweenTaskUpdates = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   s_AIScheduler.m_ThreatBucket.m_MaxDesiredTimeBetweenTaskUpdates = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   s_AIScheduler.m_ThreatBucket.m_NumFramesInWhichToCrunch = local_res8[0];
-  AITaskBucket::Read((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,param_1);
+  AITaskBucket::Read((AITaskBucket *)&s_AIScheduler.m_ThreatBucket,memFile);
   return;
 }
 
@@ -300,25 +301,26 @@ void __cdecl AIScheduler::Read(MemoryFile *param_1)
 // 1409FDAC0  Init  (game/ai/ai_scheduler.cpp:125)
 
 void __thiscall
-AITaskBucket::Init(AITaskBucket *this,char *param_1,_func___cdecl_bool_AITask_ptr *param_2,
-                  _func___cdecl_AITask_ptr_int *param_3,int param_4,int param_5)
+AITaskBucket::Init(AITaskBucket *this,char *name,_func___cdecl_bool_AITask_ptr *pUpdateFn,
+                  _func___cdecl_AITask_ptr_int *pGetTaskFn,int maxUpdatesPerFrame,
+                  int minTimeBetweenUpdates)
 
 {
-  if (param_2 == (_func___cdecl_bool_AITask_ptr *)0x0) {
+  if (pUpdateFn == (_func___cdecl_bool_AITask_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"( pUpdateFn )","%s");
   }
-  this->m_MaxUpdatesPerFrame = param_4;
-  this->m_fnTaskGet = param_3;
-  this->m_Name = param_1;
-  this->m_MinTimeBetweenUpdates = param_5;
+  this->m_MaxUpdatesPerFrame = maxUpdatesPerFrame;
+  this->m_fnTaskGet = pGetTaskFn;
+  this->m_Name = name;
+  this->m_MinTimeBetweenUpdates = minTimeBetweenUpdates;
   (this->m_TaskList).pNext = (AITask *)0x0;
   (this->m_TaskList).pPrev = (AITask *)0x0;
   (this->m_TaskList).entNum = 0x7ff;
   (this->m_TaskList).timestamp = 0;
   (this->m_TaskList).status = NONE;
-  this->m_fnTaskUpdate = param_2;
+  this->m_fnTaskUpdate = pUpdateFn;
   this->m_TimeOfLastUpdate = 0;
   return;
 }
@@ -353,25 +355,25 @@ AITaskBucket::Init(AITaskBucket *this,char *param_1,_func___cdecl_bool_AITask_pt
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AITaskBucket::AddTask(AITaskBucket *this,AITask *param_1)
+void __thiscall AITaskBucket::AddTask(AITaskBucket *this,AITask *pTask)
 
 {
-  if (param_1 == (AITask *)0x0) {
+  if (pTask == (AITask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"( pTask )","%s");
   }
-  if (param_1->pNext != (AITask *)0x0) {
+  if (pTask->pNext != (AITask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"( !pTask->pNext )","%s");
   }
-  if (param_1->pPrev != (AITask *)0x0) {
+  if (pTask->pPrev != (AITask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"( !pTask->pPrev )","%s");
   }
-  if (param_1->status == PENDING) {
+  if (pTask->status == PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"( pTask->status != AITaskStatus::PENDING )","%s");
@@ -382,67 +384,67 @@ void __thiscall AITaskBucket::AddTask(AITaskBucket *this,AITask *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0x98,
                          ASSERT_TYPE_ASSERT,"( !m_TaskList.pPrev )","%s");
     }
-    (this->m_TaskList).pNext = param_1;
-    (this->m_TaskList).pPrev = param_1;
-    param_1->pNext = &this->m_TaskList;
-    param_1->pPrev = &this->m_TaskList;
+    (this->m_TaskList).pNext = pTask;
+    (this->m_TaskList).pPrev = pTask;
+    pTask->pNext = &this->m_TaskList;
+    pTask->pPrev = &this->m_TaskList;
   }
   else {
-    param_1->pNext = &this->m_TaskList;
-    param_1->pPrev = (this->m_TaskList).pPrev;
-    ((this->m_TaskList).pPrev)->pNext = param_1;
-    (this->m_TaskList).pPrev = param_1;
+    pTask->pNext = &this->m_TaskList;
+    pTask->pPrev = (this->m_TaskList).pPrev;
+    ((this->m_TaskList).pPrev)->pNext = pTask;
+    (this->m_TaskList).pPrev = pTask;
   }
-  param_1->status = PENDING;
-  param_1->timestamp = level.time;
+  pTask->status = PENDING;
+  pTask->timestamp = ::level.time;
   return;
 }
 
 
 // 1409FDD70  RemoveTask  (game/ai/ai_scheduler.cpp:173)
 
-void __thiscall AITaskBucket::RemoveTask(AITaskBucket *this,AITask *param_1)
+void __thiscall AITaskBucket::RemoveTask(AITaskBucket *this,AITask *pTask)
 
 {
   AITask **ppAVar1;
   
-  if (param_1 == (AITask *)0x0) {
+  if (pTask == (AITask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"( pTask )","%s");
   }
-  ppAVar1 = &param_1->pPrev;
-  if ((param_1->pNext == (AITask *)0x0) || (*ppAVar1 == (AITask *)0x0)) {
+  ppAVar1 = &pTask->pPrev;
+  if ((pTask->pNext == (AITask *)0x0) || (*ppAVar1 == (AITask *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"( pTask->pNext && pTask->pPrev )","%s");
   }
-  if (param_1->status != PENDING) {
+  if (pTask->status != PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"( pTask->status == AITaskStatus::PENDING )","%s");
   }
-  if ((param_1->pNext == &this->m_TaskList) && (param_1->pPrev == &this->m_TaskList)) {
+  if ((pTask->pNext == &this->m_TaskList) && (pTask->pPrev == &this->m_TaskList)) {
     (this->m_TaskList).pPrev = (AITask *)0x0;
     (this->m_TaskList).pNext = (AITask *)0x0;
   }
   else {
-    if (param_1->pNext->pPrev != param_1) {
+    if (pTask->pNext->pPrev != pTask) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0xb9,
                          ASSERT_TYPE_ASSERT,"( pTask->pNext->pPrev == pTask )","%s");
     }
-    param_1->pNext->pPrev = *ppAVar1;
-    if ((*ppAVar1)->pNext != param_1) {
+    pTask->pNext->pPrev = *ppAVar1;
+    if ((*ppAVar1)->pNext != pTask) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scheduler.cpp",0xbc,
                          ASSERT_TYPE_ASSERT,"( pTask->pPrev->pNext == pTask )","%s");
     }
-    (*ppAVar1)->pNext = param_1->pNext;
+    (*ppAVar1)->pNext = pTask->pNext;
   }
   *ppAVar1 = (AITask *)0x0;
-  param_1->pNext = (AITask *)0x0;
-  param_1->status = NONE;
+  pTask->pNext = (AITask *)0x0;
+  pTask->status = NONE;
   return;
 }
 
@@ -490,10 +492,10 @@ void __thiscall AITaskBucket::InitTaskList(AITaskBucket *this)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AITaskBucket::ShouldUpdate(AITaskBucket *this,bool param_1)
+bool __thiscall AITaskBucket::ShouldUpdate(AITaskBucket *this,bool bOtherStuffWasDone)
 
 {
-  return this->m_MinTimeBetweenUpdates + this->m_TimeOfLastUpdate <= level.time;
+  return this->m_MinTimeBetweenUpdates + this->m_TimeOfLastUpdate <= ::level.time;
 }
 
 
@@ -526,11 +528,12 @@ bool __thiscall AITaskBucket::ShouldUpdate(AITaskBucket *this,bool param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AITaskBucket_Lazy::ShouldUpdate(AITaskBucket_Lazy *this,bool param_1)
+bool __thiscall AITaskBucket_Lazy::ShouldUpdate(AITaskBucket_Lazy *this,bool bOtherStuffWasDone)
 
 {
   if (((*(longlong *)&this->field_0x18 != 0) || (*(longlong *)&this->field_0x20 != 0)) &&
-     ((*(int *)&this->field_0x40 + *(int *)&this->field_0x38 <= level.time || (!param_1)))) {
+     ((*(int *)&this->field_0x40 + *(int *)&this->field_0x38 <= ::level.time ||
+      (!bOtherStuffWasDone)))) {
     return true;
   }
   return false;
@@ -570,7 +573,7 @@ bool __thiscall AITaskBucket_Lazy::ShouldUpdate(AITaskBucket_Lazy *this,bool par
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AITaskBucket::Update(AITaskBucket *this,bool param_1)
+bool __thiscall AITaskBucket::Update(AITaskBucket *this,bool bOtherStuffWasDone)
 
 {
   dvar_t *pdVar1;
@@ -586,7 +589,7 @@ bool __thiscall AITaskBucket::Update(AITaskBucket *this,bool param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_258;
   iVar6 = 0;
-  cVar2 = (**(code **)this->_padding_)(this,CONCAT71(in_register_00000011,param_1));
+  cVar2 = (**(code **)this->_padding_)(this,CONCAT71(in_register_00000011,bOtherStuffWasDone));
   if (cVar2 != '\0') {
     pAVar4 = (this->m_TaskList).pNext;
     while ((pAVar4 != (AITask *)0x0 && (iVar6 < this->m_MaxUpdatesPerFrame))) {
@@ -600,7 +603,7 @@ bool __thiscall AITaskBucket::Update(AITaskBucket *this,bool param_1)
       pAVar4->status = COMPLETE;
       pAVar4 = (this->m_TaskList).pNext;
     }
-    this->m_TimeOfLastUpdate = level.time;
+    this->m_TimeOfLastUpdate = ::level.time;
   }
   pAVar4 = (this->m_TaskList).pNext;
   iVar5 = 0;
@@ -686,14 +689,18 @@ int __thiscall AITaskBucket::Count(AITaskBucket *this)
 
 void __thiscall
 AITaskBucket_Spread::Init
-          (AITaskBucket_Spread *this,char *param_1,_func___cdecl_bool_AITask_ptr *param_2,
-          _func___cdecl_AITask_ptr_int *param_3,int param_4,int param_5,int param_6,int param_7)
+          (AITaskBucket_Spread *this,char *name,_func___cdecl_bool_AITask_ptr *pUpdateFn,
+          _func___cdecl_AITask_ptr_int *pGetFn,int maxUpdatesPerFrame,int minTimeBetweenUpdates,
+          int minDesiredTimeBetweenTaskUpdates,int maxDesiredTimeBetweenTaskUpdates)
 
 {
-  AITaskBucket::Init((AITaskBucket *)this,param_1,param_2,param_3,param_4,param_5);
-  this->m_MaxDesiredTimeBetweenTaskUpdates = param_7;
-  this->m_MinDesiredTimeBetweenTaskUpdates = param_6;
-  this->m_NumFramesInWhichToCrunch = (param_7 - param_6) / level.frameDuration + 1;
+  AITaskBucket::Init((AITaskBucket *)this,name,pUpdateFn,pGetFn,maxUpdatesPerFrame,
+                     minTimeBetweenUpdates);
+  this->m_MaxDesiredTimeBetweenTaskUpdates = maxDesiredTimeBetweenTaskUpdates;
+  this->m_MinDesiredTimeBetweenTaskUpdates = minDesiredTimeBetweenTaskUpdates;
+  this->m_NumFramesInWhichToCrunch =
+       (maxDesiredTimeBetweenTaskUpdates - minDesiredTimeBetweenTaskUpdates) / ::level.frameDuration
+       + 1;
   return;
 }
 
@@ -731,90 +738,90 @@ AITaskBucket_Spread::Init
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __thiscall AITaskBucket_Spread::Update(AITaskBucket_Spread *this,bool param_1)
+bool __thiscall AITaskBucket_Spread::Update(AITaskBucket_Spread *this,bool bOtherStuffWasDone)
 
 {
-  AITask *pAVar1;
-  dvar_t *pdVar2;
-  char cVar3;
-  int iVar4;
-  undefined1 *puVar5;
-  int iVar6;
+  AITask *pTask;
+  dvar_t *pdVar1;
+  char cVar2;
+  int iVar3;
+  undefined1 *puVar4;
+  int iVar5;
   undefined7 in_register_00000011;
-  AITask *pAVar7;
+  AITask *pAVar6;
+  int iVar7;
   int iVar8;
-  int iVar9;
   undefined1 auStackY_268 [32];
   char local_228 [512];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_268;
-  iVar8 = 0;
-  iVar6 = 0;
-  cVar3 = (**(code **)this->_padding_)(this,CONCAT71(in_register_00000011,param_1));
-  iVar4 = iVar8;
-  if (cVar3 != '\0') {
-    pAVar1 = (AITask *)this->_padding_;
-    iVar9 = 0;
-    iVar4 = iVar6;
-    if ((pAVar1 != (AITask *)0x0) && (pAVar7 = pAVar1, pAVar1 != (AITask *)&this->_padding_)) {
+  iVar7 = 0;
+  iVar5 = 0;
+  cVar2 = (**(code **)this->_padding_)(this,CONCAT71(in_register_00000011,bOtherStuffWasDone));
+  iVar3 = iVar7;
+  if (cVar2 != '\0') {
+    pTask = (AITask *)this->_padding_;
+    iVar8 = 0;
+    iVar3 = iVar5;
+    if ((pTask != (AITask *)0x0) && (pAVar6 = pTask, pTask != (AITask *)&this->_padding_)) {
       do {
-        if (this->m_MaxDesiredTimeBetweenTaskUpdates + level.time <
-            pAVar7->timestamp + this->m_MaxDesiredTimeBetweenTaskUpdates) break;
-        pAVar7 = pAVar7->pNext;
-        iVar9 = iVar9 + 1;
-      } while (pAVar7 != (AITask *)&this->_padding_);
-      if ((0 < iVar9) &&
-         ((this->m_NumFramesInWhichToCrunch <= iVar9 ||
-          (pAVar1->timestamp + this->m_MinDesiredTimeBetweenTaskUpdates <= level.time)))) {
-        iVar6 = *(int *)((longlong)&this->_padding_ + 4);
-        iVar4 = (int)((float)iVar9 / (float)this->m_NumFramesInWhichToCrunch + 0.5);
-        iVar9 = 1;
-        if (1 < iVar4) {
-          iVar9 = iVar4;
+        if (this->m_MaxDesiredTimeBetweenTaskUpdates + ::level.time <
+            pAVar6->timestamp + this->m_MaxDesiredTimeBetweenTaskUpdates) break;
+        pAVar6 = pAVar6->pNext;
+        iVar8 = iVar8 + 1;
+      } while (pAVar6 != (AITask *)&this->_padding_);
+      if ((0 < iVar8) &&
+         ((this->m_NumFramesInWhichToCrunch <= iVar8 ||
+          (pTask->timestamp + this->m_MinDesiredTimeBetweenTaskUpdates <= ::level.time)))) {
+        iVar5 = *(int *)((longlong)&this->_padding_ + 4);
+        iVar3 = (int)((float)iVar8 / (float)this->m_NumFramesInWhichToCrunch + 0.5);
+        iVar8 = 1;
+        if (1 < iVar3) {
+          iVar8 = iVar3;
         }
-        iVar4 = iVar8;
-        if (iVar9 < iVar6) {
-          iVar6 = iVar9;
+        iVar3 = iVar7;
+        if (iVar8 < iVar5) {
+          iVar5 = iVar8;
         }
-        while ((pAVar1 != (AITask *)0x0 && (iVar4 < iVar6))) {
-          pAVar1->status = UPDATING;
-          cVar3 = (*(code *)this->_padding_)(pAVar1);
-          if (cVar3 != '\0') {
-            iVar4 = iVar4 + 1;
+        while ((pTask != (AITask *)0x0 && (iVar3 < iVar5))) {
+          pTask->status = UPDATING;
+          cVar2 = (*(code *)this->_padding_)(pTask);
+          if (cVar2 != '\0') {
+            iVar3 = iVar3 + 1;
           }
-          pAVar1->status = PENDING;
-          AITaskBucket::RemoveTask((AITaskBucket *)this,pAVar1);
-          pAVar1->status = COMPLETE;
-          pAVar1 = (AITask *)this->_padding_;
+          pTask->status = PENDING;
+          AITaskBucket::RemoveTask((AITaskBucket *)this,pTask);
+          pTask->status = COMPLETE;
+          pTask = (AITask *)this->_padding_;
         }
-        *(int *)&this->_padding_ = level.time;
+        *(int *)&this->_padding_ = ::level.time;
       }
     }
   }
-  puVar5 = (undefined1 *)this->_padding_;
-  iVar6 = 0;
-  if (puVar5 != (undefined1 *)0x0) {
+  puVar4 = (undefined1 *)this->_padding_;
+  iVar5 = 0;
+  if (puVar4 != (undefined1 *)0x0) {
     do {
-      if ((longlong *)puVar5 == &this->_padding_) break;
-      puVar5 = *(undefined1 **)(puVar5 + 0x10);
-      iVar6 = iVar6 + 1;
-    } while (puVar5 != (undefined1 *)0x0);
+      if ((longlong *)puVar4 == &this->_padding_) break;
+      puVar4 = *(undefined1 **)(puVar4 + 0x10);
+      iVar5 = iVar5 + 1;
+    } while (puVar4 != (undefined1 *)0x0);
   }
-  if (iVar6 == 0) {
+  if (iVar5 == 0) {
     Com_sprintf(local_228,0x200,"%s pending: %d   processed: %d");
   }
   else {
     Com_sprintf(local_228,0x200,"%s pending: %d   processed: %d   oldest: %d");
   }
-  pdVar2 = DVARBOOL_ai_showScheduler;
+  pdVar1 = DVARBOOL_ai_showScheduler;
   if (DVARBOOL_ai_showScheduler != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_ai_showScheduler);
-    if ((pdVar2->current).enabled != false) {
+    if ((pdVar1->current).enabled != false) {
       G_Main_AddDebugString2D(30.0,s_AIScheduler.m_Y + 50.0,&colorYellow,1.0,local_228);
       s_AIScheduler.m_Y = s_AIScheduler.m_Y + 18.0;
     }
-    return 0 < iVar4;
+    return 0 < iVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -824,29 +831,29 @@ bool __thiscall AITaskBucket_Spread::Update(AITaskBucket_Spread *this,bool param
 
 // 1409FCFA0  Write  (game/ai/ai_scheduler.cpp:356)
 
-void __thiscall AITaskBucket::Write(AITaskBucket *this,MemoryFile *param_1)
+void __thiscall AITaskBucket::Write(AITaskBucket *this,MemoryFile *memFile)
 
 {
   AITask *pAVar1;
   int local_res8 [2];
   
   local_res8[0] = this->m_TimeOfLastUpdate;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_MaxUpdatesPerFrame;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_MinTimeBetweenUpdates;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   pAVar1 = (this->m_TaskList).pNext;
   if (pAVar1 != (AITask *)0x0) {
     do {
       if (pAVar1 == &this->m_TaskList) break;
       local_res8[0] = CONCAT22(local_res8[0]._2_2_,(short)pAVar1->entNum);
-      MemFile_WriteData(param_1,2,local_res8);
+      MemFile_WriteData(memFile,2,local_res8);
       pAVar1 = pAVar1->pNext;
     } while (pAVar1 != (AITask *)0x0);
   }
   local_res8[0] = CONCAT22(local_res8[0]._2_2_,0x7ff);
-  MemFile_WriteData(param_1,2,local_res8);
+  MemFile_WriteData(memFile,2,local_res8);
   return;
 }
 
@@ -870,7 +877,7 @@ void __thiscall AITaskBucket::Write(AITaskBucket *this,MemoryFile *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AITaskBucket::Read(AITaskBucket *this,MemoryFile *param_1)
+void __thiscall AITaskBucket::Read(AITaskBucket *this,MemoryFile *memFile)
 
 {
   AITask *pAVar1;
@@ -889,13 +896,13 @@ void __thiscall AITaskBucket::Read(AITaskBucket *this,MemoryFile *param_1)
   (this->m_TaskList).pNext = (AITask *)0x0;
   (this->m_TaskList).pPrev = (AITask *)0x0;
   pAVar1->status = NONE;
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_TimeOfLastUpdate = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_MaxUpdatesPerFrame = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_MinTimeBetweenUpdates = local_res8[0];
-  MemFile_ReadData(param_1,2,local_res8);
+  MemFile_ReadData(memFile,2,local_res8);
   while( true ) {
     if ((ushort)local_res8[0] == 0x7ff) {
       if (pAVar1 != &this->m_TaskList) {
@@ -926,7 +933,7 @@ void __thiscall AITaskBucket::Read(AITaskBucket *this,MemoryFile *param_1)
     pAVar1->pNext = pAVar2;
     pAVar2->pPrev = pAVar1;
     pAVar1 = pAVar1->pNext;
-    MemFile_ReadData(param_1,2,local_res18);
+    MemFile_ReadData(memFile,2,local_res18);
     local_res8[0]._0_2_ = local_res18[0];
   }
                     /* WARNING: Subroutine does not return */
@@ -938,36 +945,36 @@ void __thiscall AITaskBucket::Read(AITaskBucket *this,MemoryFile *param_1)
 
 // 1409FD400  Write  (game/ai/ai_scheduler.cpp:404)
 
-void __thiscall AITaskBucket_Spread::Write(AITaskBucket_Spread *this,MemoryFile *param_1)
+void __thiscall AITaskBucket_Spread::Write(AITaskBucket_Spread *this,MemoryFile *memFile)
 
 {
   int local_res8 [2];
   
   local_res8[0] = this->m_MinDesiredTimeBetweenTaskUpdates;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_MaxDesiredTimeBetweenTaskUpdates;
-  MemFile_WriteData(param_1,4,local_res8);
+  MemFile_WriteData(memFile,4,local_res8);
   local_res8[0] = this->m_NumFramesInWhichToCrunch;
-  MemFile_WriteData(param_1,4,local_res8);
-  AITaskBucket::Write((AITaskBucket *)this,param_1);
+  MemFile_WriteData(memFile,4,local_res8);
+  AITaskBucket::Write((AITaskBucket *)this,memFile);
   return;
 }
 
 
 // 1409FD490  Read  (game/ai/ai_scheduler.cpp:413)
 
-void __thiscall AITaskBucket_Spread::Read(AITaskBucket_Spread *this,MemoryFile *param_1)
+void __thiscall AITaskBucket_Spread::Read(AITaskBucket_Spread *this,MemoryFile *memFile)
 
 {
   int local_res8 [2];
   
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_MinDesiredTimeBetweenTaskUpdates = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_MaxDesiredTimeBetweenTaskUpdates = local_res8[0];
-  MemFile_ReadData(param_1,4,local_res8);
+  MemFile_ReadData(memFile,4,local_res8);
   this->m_NumFramesInWhichToCrunch = local_res8[0];
-  AITaskBucket::Read((AITaskBucket *)this,param_1);
+  AITaskBucket::Read((AITaskBucket *)this,memFile);
   return;
 }
 

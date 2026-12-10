@@ -175,15 +175,15 @@ ntl::red_black_tree_node_base::get_next(red_black_tree_node_base *this)
 
 void __thiscall
 DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          GetAllXAssetFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          GetAllXAssetFunctor *functor)
 
 {
   uint uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x7e,
                        ASSERT_TYPE_ASSERT,
@@ -191,9 +191,9 @@ DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar1 = (int)LZCOUNT(param_2) + param_3;
+      uVar1 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -219,7 +219,7 @@ DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
+      if (((flags->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x87,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -229,23 +229,23 @@ DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                            ,0x166,ASSERT_TYPE_ASSERT,"( index < m_data.size() )","%s");
       }
-      if ((uint)(byte)(&(this->m_pool).field_0x11)[(ulonglong)uVar1 * 0x14] == param_4->type) {
-        if (param_4->assets != (XAssetHeader *)0x0) {
-          if ((uint)param_4->maxCount <= (uint)param_4->assetCount) {
+      if ((uint)(byte)(&(this->m_pool).field_0x11)[(ulonglong)uVar1 * 0x14] == functor->type) {
+        if (functor->assets != (XAssetHeader *)0x0) {
+          if ((uint)functor->maxCount <= (uint)functor->assetCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetenum.h",0x79
                                ,ASSERT_TYPE_ASSERT,
                                "(unsigned)( assetCount ) < (unsigned)( maxCount )",
                                "assetCount doesn\'t index maxCount\n\t%i not in [0, %i)");
           }
-          param_4->assets[param_4->assetCount] =
+          functor->assets[functor->assetCount] =
                *(XAssetHeader *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14);
         }
-        param_4->assetCount = param_4->assetCount + 1;
+        functor->assetCount = functor->assetCount + 1;
       }
-      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar3 = uVar2 != param_2;
-      param_2 = param_2 ^ uVar2;
+      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar3 = uVar2 != blockData;
+      blockData = blockData ^ uVar2;
     } while (bVar3);
   }
   return;
@@ -279,115 +279,115 @@ void __cdecl _dynamic_initializer_for__g_animsetStateMaps__(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Animset_Register(Animset *param_1)
+void __cdecl Animset_Register(Animset *pAnimset)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  AnimsetState *pAVar3;
+  scr_string_t stringValue;
+  int iVar1;
+  AnimsetState *pAVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  longlong lVar7;
-  AnimsetStateCache *pAVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  longlong lVar6;
+  AnimsetStateCache *pAVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  AnimsetState *pAVar10;
   AnimsetState *pAVar11;
-  AnimsetState *pAVar12;
-  uint uVar13;
-  bool bVar14;
+  uint uVar12;
+  bool bVar13;
   ASM_Mode local_38 [2];
   Animset *local_30;
   
-  local_38[0] = SL_GetRawHash(param_1->constName);
-  bVar14 = true;
-  pAVar3 = (AnimsetState *)&g_animsetCache.field_0xc08;
-  pAVar12 = (AnimsetState *)g_animsetCache._3088_8_;
-  while (pAVar12 != (AnimsetState *)0x0) {
-    bVar14 = local_38[0] < pAVar12->numBlendtreeAliases;
-    pAVar3 = pAVar12;
-    if (bVar14) {
-      pAVar12 = *(AnimsetState **)&pAVar12->numAnimAliases;
+  local_38[0] = SL_GetRawHash(pAnimset->constName);
+  bVar13 = true;
+  pAVar2 = (AnimsetState *)&g_animsetCache.field_0xc08;
+  pAVar11 = (AnimsetState *)g_animsetCache._3088_8_;
+  while (pAVar11 != (AnimsetState *)0x0) {
+    bVar13 = local_38[0] < pAVar11->numBlendtreeAliases;
+    pAVar2 = pAVar11;
+    if (bVar13) {
+      pAVar11 = *(AnimsetState **)&pAVar11->numAnimAliases;
     }
     else {
-      pAVar12 = (AnimsetState *)pAVar12->blendtreeAliases;
+      pAVar11 = (AnimsetState *)pAVar11->blendtreeAliases;
     }
   }
-  pAVar12 = pAVar3;
-  local_30 = param_1;
-  if (bVar14) {
-    if (pAVar3 != (AnimsetState *)g_animsetCache._3096_8_) {
-      if (pAVar3 == (AnimsetState *)0x0) {
+  pAVar11 = pAVar2;
+  local_30 = pAnimset;
+  if (bVar13) {
+    if (pAVar2 != (AnimsetState *)g_animsetCache._3096_8_) {
+      if (pAVar2 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x6c,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((pAVar3->name == 0) &&
+      if ((pAVar2->name == 0) &&
          ((AnimsetState *)
-          *(pair<unsigned_int,Animset_*> **)&((Animset *)pAVar3->animAliases)->constName == pAVar3))
+          *(pair<unsigned_int,Animset_*> **)&((Animset *)pAVar2->animAliases)->constName == pAVar2))
       {
-        pAVar12 = (AnimsetState *)pAVar3->blendtreeAliases;
+        pAVar11 = (AnimsetState *)pAVar2->blendtreeAliases;
       }
       else {
-        pAVar12 = *(AnimsetState **)&pAVar3->numAnimAliases;
-        if (pAVar12 == (AnimsetState *)0x0) {
-          pAVar12 = (AnimsetState *)pAVar3->animAliases;
-          pAVar11 = pAVar12;
-          if (pAVar3 == (AnimsetState *)*(Animset **)&pAVar12->numAnimAliases) {
+        pAVar11 = *(AnimsetState **)&pAVar2->numAnimAliases;
+        if (pAVar11 == (AnimsetState *)0x0) {
+          pAVar11 = (AnimsetState *)pAVar2->animAliases;
+          pAVar10 = pAVar11;
+          if (pAVar2 == (AnimsetState *)*(Animset **)&pAVar11->numAnimAliases) {
             do {
-              pAVar12 = (AnimsetState *)pAVar11->animAliases;
-              bVar14 = pAVar11 == *(AnimsetState **)&pAVar12->numAnimAliases;
-              pAVar11 = pAVar12;
-            } while (bVar14);
+              pAVar11 = (AnimsetState *)pAVar10->animAliases;
+              bVar13 = pAVar10 == *(AnimsetState **)&pAVar11->numAnimAliases;
+              pAVar10 = pAVar11;
+            } while (bVar13);
           }
         }
         else {
-          for (pAVar11 = (AnimsetState *)pAVar12->blendtreeAliases; pAVar11 != (AnimsetState *)0x0;
-              pAVar11 = (AnimsetState *)pAVar11->blendtreeAliases) {
-            pAVar12 = pAVar11;
+          for (pAVar10 = (AnimsetState *)pAVar11->blendtreeAliases; pAVar10 != (AnimsetState *)0x0;
+              pAVar10 = (AnimsetState *)pAVar10->blendtreeAliases) {
+            pAVar11 = pAVar10;
           }
         }
       }
       goto LAB_14025154d;
     }
-    bVar14 = true;
+    bVar13 = true;
   }
   else {
 LAB_14025154d:
-    if (pAVar12 == (AnimsetState *)0x0) {
+    if (pAVar11 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (local_38[0] <= pAVar12->numBlendtreeAliases) goto LAB_1402515a5;
-    bVar14 = false;
+    if (local_38[0] <= pAVar11->numBlendtreeAliases) goto LAB_1402515a5;
+    bVar13 = false;
   }
   ntl::
   red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
   ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
                  *)&g_animsetCache,(red_black_tree_node_base *)&stack0x00000008,
-                (pair<unsigned_int,Animset_*> *)pAVar3,SUB81(local_38,0),bVar14);
+                (pair<unsigned_int,Animset_*> *)pAVar2,SUB81(local_38,0),bVar13);
 LAB_1402515a5:
-  uVar13 = 0;
-  pAVar8 = g_animsetStateMaps;
-  uVar6 = 0xffffffff;
-  uVar5 = uVar13;
+  uVar12 = 0;
+  pAVar7 = g_animsetStateMaps;
+  uVar5 = 0xffffffff;
+  uVar4 = uVar12;
   do {
-    if (((pAVar8->animsetName != 0) || (uVar4 = uVar5, -1 < (int)uVar6)) &&
-       (uVar4 = uVar6, pAVar8->animsetName == param_1->constName)) {
+    if (((pAVar7->animsetName != 0) || (uVar3 = uVar4, -1 < (int)uVar5)) &&
+       (uVar3 = uVar5, pAVar7->animsetName == pAnimset->constName)) {
       return;
     }
-    uVar6 = uVar4;
-    uVar5 = uVar5 + 1;
-    pAVar8 = pAVar8 + 1;
-  } while ((int)uVar5 < 0x44);
-  if ((int)uVar6 < 0) {
+    uVar5 = uVar3;
+    uVar4 = uVar4 + 1;
+    pAVar7 = pAVar7 + 1;
+  } while ((int)uVar4 < 0x44);
+  if ((int)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(iEmptyAnimset >= 0)",
                        "%s\n\tRan out of room in g_aiAnimsetStateMaps");
   }
-  if (0x43 < uVar6) {
+  if (0x43 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,
@@ -395,50 +395,50 @@ LAB_1402515a5:
                        "iEmptyAnimset doesn\'t index MAX_ANIMSETS_ALL_MODES_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  lVar7 = (longlong)(int)uVar6;
-  lVar9 = lVar7 * 0x2008;
-  g_animsetStateMaps[lVar7].animsetName = param_1->constName;
-  if (g_animsetStateMaps[lVar7].isEmpty == false) {
+  lVar6 = (longlong)(int)uVar5;
+  lVar8 = lVar6 * 0x2008;
+  g_animsetStateMaps[lVar6].animsetName = pAnimset->constName;
+  if (g_animsetStateMaps[lVar6].isEmpty == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(g_animsetStateMaps[ iEmptyAnimset ].isEmpty)",
                        "%s\n\tAttemping to use animset that was not properly cleaned up.");
   }
-  if (param_1->numStates != 0) {
+  if (pAnimset->numStates != 0) {
     do {
-      sVar1 = param_1->states[uVar13].name;
-      if ((int)uVar13 < 0) {
+      stringValue = pAnimset->states[uVar12].name;
+      if ((int)uVar12 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x65,
                            ASSERT_TYPE_ASSERT,"(state >= 0)","%s");
       }
-      if ((sVar1 != 0) && (sVar1 << 4 < 0x800000)) {
-        uVar6 = SL_GetRawHash(sVar1);
-        uVar6 = uVar6 & 0x3ff;
-        uVar10 = (ulonglong)uVar6;
-        iVar2 = *(int *)(lVar9 + 0x1489b94e8 + (ulonglong)uVar6 * 8);
-        uVar5 = uVar6;
-        while (iVar2 != -1) {
-          if (*(scr_string_t *)(lVar9 + 0x1489b94e4 + (ulonglong)uVar5 * 8) == sVar1) {
-            *(uint *)(lVar9 + 0x1489b94e8 + (ulonglong)uVar5 * 8) = uVar13;
+      if ((stringValue != 0) && (stringValue << 4 < 0x800000)) {
+        uVar5 = SL_GetRawHash(stringValue);
+        uVar5 = uVar5 & 0x3ff;
+        uVar9 = (ulonglong)uVar5;
+        iVar1 = *(int *)(lVar8 + 0x1489b94e8 + (ulonglong)uVar5 * 8);
+        uVar4 = uVar5;
+        while (iVar1 != -1) {
+          if (*(scr_string_t *)(lVar8 + 0x1489b94e4 + (ulonglong)uVar4 * 8) == stringValue) {
+            *(uint *)(lVar8 + 0x1489b94e8 + (ulonglong)uVar4 * 8) = uVar12;
             goto LAB_14025176c;
           }
-          uVar5 = (int)uVar10 + 1U & 0x3ff;
-          uVar10 = (ulonglong)uVar5;
-          if (uVar5 == uVar6) {
+          uVar4 = (int)uVar9 + 1U & 0x3ff;
+          uVar9 = (ulonglong)uVar4;
+          if (uVar4 == uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                                0x77,ASSERT_TYPE_ASSERT,"","AnimsetStateCache is full");
           }
-          iVar2 = *(int *)(lVar9 + 0x1489b94e8 + uVar10 * 8);
+          iVar1 = *(int *)(lVar8 + 0x1489b94e8 + uVar9 * 8);
         }
-        *(scr_string_t *)(lVar9 + 0x1489b94e4 + uVar10 * 8) = sVar1;
-        *(uint *)(lVar9 + 0x1489b94e8 + uVar10 * 8) = uVar13;
-        g_animsetStateMaps[lVar7].isEmpty = false;
+        *(scr_string_t *)(lVar8 + 0x1489b94e4 + uVar9 * 8) = stringValue;
+        *(uint *)(lVar8 + 0x1489b94e8 + uVar9 * 8) = uVar12;
+        g_animsetStateMaps[lVar6].isEmpty = false;
       }
 LAB_14025176c:
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < param_1->numStates);
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < pAnimset->numStates);
   }
   return;
 }
@@ -452,7 +452,7 @@ LAB_14025176c:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Animset * __cdecl Animset_Find(scr_string_t param_1)
+Animset * __cdecl Animset_Find(scr_string_t name)
 
 {
   uint uVar1;
@@ -460,7 +460,7 @@ Animset * __cdecl Animset_Find(scr_string_t param_1)
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(name);
   lVar2 = 0x1489b94a8;
   lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -520,34 +520,34 @@ Animset * __cdecl Animset_FindDefault(void)
 
 void __cdecl
 ntl::red_black_tree_node_base::rotate_left
-          (red_black_tree_node_base *param_1,red_black_tree_node_base **param_2)
+          (red_black_tree_node_base *p_node,red_black_tree_node_base **pp_root)
 
 {
   red_black_tree_node_base *prVar1;
   red_black_tree_node_base *prVar2;
   
-  prVar1 = param_1->mp_right;
-  param_1->mp_right = prVar1->mp_left;
+  prVar1 = p_node->mp_right;
+  p_node->mp_right = prVar1->mp_left;
   if (prVar1->mp_left != (red_black_tree_node_base *)0x0) {
-    prVar1->mp_left->mp_parent = param_1;
+    prVar1->mp_left->mp_parent = p_node;
   }
-  prVar1->mp_parent = param_1->mp_parent;
-  if (param_1 == *param_2) {
-    *param_2 = prVar1;
-    prVar1->mp_left = param_1;
-    param_1->mp_parent = prVar1;
+  prVar1->mp_parent = p_node->mp_parent;
+  if (p_node == *pp_root) {
+    *pp_root = prVar1;
+    prVar1->mp_left = p_node;
+    p_node->mp_parent = prVar1;
     return;
   }
-  prVar2 = param_1->mp_parent;
-  if (param_1 == prVar2->mp_left) {
+  prVar2 = p_node->mp_parent;
+  if (p_node == prVar2->mp_left) {
     prVar2->mp_left = prVar1;
-    prVar1->mp_left = param_1;
-    param_1->mp_parent = prVar1;
+    prVar1->mp_left = p_node;
+    p_node->mp_parent = prVar1;
     return;
   }
   prVar2->mp_right = prVar1;
-  prVar1->mp_left = param_1;
-  param_1->mp_parent = prVar1;
+  prVar1->mp_left = p_node;
+  p_node->mp_parent = prVar1;
   return;
 }
 
@@ -556,34 +556,34 @@ ntl::red_black_tree_node_base::rotate_left
 
 void __cdecl
 ntl::red_black_tree_node_base::rotate_right
-          (red_black_tree_node_base *param_1,red_black_tree_node_base **param_2)
+          (red_black_tree_node_base *p_node,red_black_tree_node_base **pp_root)
 
 {
   red_black_tree_node_base *prVar1;
   red_black_tree_node_base *prVar2;
   
-  prVar1 = param_1->mp_left;
-  param_1->mp_left = prVar1->mp_right;
+  prVar1 = p_node->mp_left;
+  p_node->mp_left = prVar1->mp_right;
   if (prVar1->mp_right != (red_black_tree_node_base *)0x0) {
-    prVar1->mp_right->mp_parent = param_1;
+    prVar1->mp_right->mp_parent = p_node;
   }
-  prVar1->mp_parent = param_1->mp_parent;
-  if (param_1 == *param_2) {
-    *param_2 = prVar1;
-    prVar1->mp_right = param_1;
-    param_1->mp_parent = prVar1;
+  prVar1->mp_parent = p_node->mp_parent;
+  if (p_node == *pp_root) {
+    *pp_root = prVar1;
+    prVar1->mp_right = p_node;
+    p_node->mp_parent = prVar1;
     return;
   }
-  prVar2 = param_1->mp_parent;
-  if (param_1 == prVar2->mp_right) {
+  prVar2 = p_node->mp_parent;
+  if (p_node == prVar2->mp_right) {
     prVar2->mp_right = prVar1;
-    prVar1->mp_right = param_1;
-    param_1->mp_parent = prVar1;
+    prVar1->mp_right = p_node;
+    p_node->mp_parent = prVar1;
     return;
   }
   prVar2->mp_left = prVar1;
-  prVar1->mp_right = param_1;
-  param_1->mp_parent = prVar1;
+  prVar1->mp_right = p_node;
+  p_node->mp_parent = prVar1;
   return;
 }
 
@@ -597,7 +597,7 @@ ntl::red_black_tree_node_base::rotate_right
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Animset_Release(Animset *param_1,bool param_2)
+void __cdecl Animset_Release(Animset *pAnimset,bool unloadPackFileData)
 
 {
   AnimsetAlias *pAVar1;
@@ -615,8 +615,8 @@ void __cdecl Animset_Release(Animset *param_1,bool param_2)
   ulonglong uVar12;
   uint uVar13;
   
-  if (param_2) {
-    EVar3 = SL_GetRawHash(param_1->constName);
+  if (unloadPackFileData) {
+    EVar3 = SL_GetRawHash(pAnimset->constName);
     this = (red_black_tree_node_base *)&g_animsetCache.field_0xc08;
     prVar8 = (red_black_tree_node_base *)g_animsetCache._3088_8_;
     if (g_animsetCache._3088_8_ != 0) {
@@ -671,7 +671,7 @@ void __cdecl Animset_Release(Animset *param_1,bool param_2)
     pAVar4 = g_animsetStateMaps;
     iVar6 = 0;
     do {
-      if (pAVar4->animsetName == param_1->constName) {
+      if (pAVar4->animsetName == pAnimset->constName) {
         g_animsetStateMaps[iVar6].animsetName = 0;
         memset(g_animsetStateMaps[iVar6].nameToStateMap,0xff,0x2000);
         g_animsetStateMaps[iVar6].isEmpty = true;
@@ -680,9 +680,9 @@ void __cdecl Animset_Release(Animset *param_1,bool param_2)
       iVar6 = iVar6 + 1;
       pAVar4 = pAVar4 + 1;
     } while ((longlong)pAVar4 < 0x148a41700);
-    if ((param_1->mode == ASM_MODE_PLAYER) && (uVar13 = 0, param_1->numStates != 0)) {
+    if ((pAnimset->mode == ASM_MODE_PLAYER) && (uVar13 = 0, pAnimset->numStates != 0)) {
       do {
-        pAVar7 = param_1->states;
+        pAVar7 = pAnimset->states;
         uVar12 = 0;
         if (pAVar7[uVar13].numAnimAliases != 0) {
           do {
@@ -699,14 +699,14 @@ void __cdecl Animset_Release(Animset *param_1,bool param_2)
                 uVar10 = (int)uVar11 + 1;
                 uVar11 = (ulonglong)uVar10;
               } while (uVar10 < (pPVar5->patchInfo).numStrings);
-              pAVar7 = param_1->states;
+              pAVar7 = pAnimset->states;
             }
             uVar10 = (int)uVar12 + 1;
             uVar12 = (ulonglong)uVar10;
           } while (uVar10 < pAVar7[uVar13].numAnimAliases);
         }
         uVar13 = uVar13 + 1;
-      } while (uVar13 < param_1->numStates);
+      } while (uVar13 < pAnimset->numStates);
     }
   }
   return;
@@ -717,7 +717,7 @@ void __cdecl Animset_Release(Animset *param_1,bool param_2)
 
 void __cdecl
 ntl::red_black_tree_node_base::rebalance
-          (red_black_tree_node_base *param_1,red_black_tree_node_base **param_2)
+          (red_black_tree_node_base *p_node,red_black_tree_node_base **pp_root)
 
 {
   red_black_tree_node_base **pprVar1;
@@ -727,16 +727,16 @@ ntl::red_black_tree_node_base::rebalance
   red_black_tree_node_base **pprVar5;
   red_black_tree_node_base *prVar6;
   
-  if (param_1->m_color != RB_NODE_COLOR_RED) {
+  if (p_node->m_color != RB_NODE_COLOR_RED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree_node.h",0x100
                        ,ASSERT_TYPE_ASSERT,"( p_node->m_color == RB_NODE_COLOR_RED )","%s");
   }
-  prVar4 = *param_2;
-  if (param_1 != prVar4) {
+  prVar4 = *pp_root;
+  if (p_node != prVar4) {
     do {
-      prVar6 = param_1->mp_parent;
-      pprVar5 = &param_1->mp_parent;
+      prVar6 = p_node->mp_parent;
+      pprVar5 = &p_node->mp_parent;
       if (prVar6->m_color != RB_NODE_COLOR_RED) break;
       pprVar1 = &prVar6->mp_parent;
       prVar4 = prVar6->mp_parent->mp_left;
@@ -746,19 +746,19 @@ ntl::red_black_tree_node_base::rebalance
         goto LAB_140257723;
         prVar4 = prVar6->mp_right;
         prVar3 = prVar6;
-        if (param_1 == prVar4) {
+        if (p_node == prVar4) {
           prVar6->mp_right = prVar4->mp_left;
           if (prVar4->mp_left != (red_black_tree_node_base *)0x0) {
             prVar4->mp_left->mp_parent = prVar6;
           }
           prVar4->mp_parent = *pprVar1;
           prVar3 = prVar4;
-          if (prVar6 == *param_2) {
-            *param_2 = prVar4;
+          if (prVar6 == *pp_root) {
+            *pp_root = prVar4;
             prVar4->mp_left = prVar6;
             *pprVar1 = prVar4;
             pprVar5 = pprVar1;
-            param_1 = prVar6;
+            p_node = prVar6;
           }
           else {
             prVar2 = *pprVar1;
@@ -767,14 +767,14 @@ ntl::red_black_tree_node_base::rebalance
               prVar4->mp_left = prVar6;
               *pprVar1 = prVar4;
               pprVar5 = pprVar1;
-              param_1 = prVar6;
+              p_node = prVar6;
             }
             else {
               prVar2->mp_right = prVar4;
               prVar4->mp_left = prVar6;
               *pprVar1 = prVar4;
               pprVar5 = pprVar1;
-              param_1 = prVar6;
+              p_node = prVar6;
             }
           }
         }
@@ -787,8 +787,8 @@ ntl::red_black_tree_node_base::rebalance
           prVar6->mp_right->mp_parent = prVar4;
         }
         prVar6->mp_parent = prVar4->mp_parent;
-        if (prVar4 == *param_2) {
-          *param_2 = prVar6;
+        if (prVar4 == *pp_root) {
+          *pp_root = prVar6;
           prVar6->mp_right = prVar4;
         }
         else {
@@ -809,14 +809,14 @@ LAB_1402577f1:
         if ((prVar4 == (red_black_tree_node_base *)0x0) || (prVar4->m_color != RB_NODE_COLOR_RED)) {
           prVar4 = prVar6->mp_left;
           prVar3 = prVar6;
-          if (param_1 == prVar4) {
+          if (p_node == prVar4) {
             prVar6->mp_left = prVar4->mp_right;
             if (prVar4->mp_right != (red_black_tree_node_base *)0x0) {
               prVar4->mp_right->mp_parent = prVar6;
             }
             prVar4->mp_parent = *pprVar1;
-            if (prVar6 == *param_2) {
-              *param_2 = prVar4;
+            if (prVar6 == *pp_root) {
+              *pp_root = prVar4;
             }
             else {
               prVar3 = *pprVar1;
@@ -831,7 +831,7 @@ LAB_1402577f1:
             *pprVar1 = prVar4;
             prVar3 = prVar4;
             pprVar5 = pprVar1;
-            param_1 = prVar6;
+            p_node = prVar6;
           }
           prVar3->m_color = RB_NODE_COLOR_BLACK;
           (*pprVar5)->mp_parent->m_color = RB_NODE_COLOR_RED;
@@ -842,8 +842,8 @@ LAB_1402577f1:
             prVar6->mp_left->mp_parent = prVar4;
           }
           prVar6->mp_parent = prVar4->mp_parent;
-          if (prVar4 == *param_2) {
-            *param_2 = prVar6;
+          if (prVar4 == *pp_root) {
+            *pp_root = prVar6;
           }
           else {
             prVar3 = prVar4->mp_parent;
@@ -861,10 +861,10 @@ LAB_140257723:
         prVar6->m_color = RB_NODE_COLOR_BLACK;
         prVar4->m_color = RB_NODE_COLOR_BLACK;
         (*pprVar5)->mp_parent->m_color = RB_NODE_COLOR_RED;
-        param_1 = (*pprVar5)->mp_parent;
+        p_node = (*pprVar5)->mp_parent;
       }
-      prVar4 = *param_2;
-    } while (param_1 != prVar4);
+      prVar4 = *pp_root;
+    } while (p_node != prVar4);
   }
   prVar4->m_color = RB_NODE_COLOR_BLACK;
   return;
@@ -883,7 +883,7 @@ LAB_140257723:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
+AnimsetState * __cdecl Animset_FindState(Animset *pAnimset,scr_string_t stateName)
 
 {
   uint uVar1;
@@ -894,7 +894,7 @@ AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
   ulonglong uVar6;
   longlong lVar7;
   
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
@@ -902,7 +902,7 @@ AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
   uVar6 = 0;
   pAVar2 = g_animsetStateMaps;
   uVar5 = uVar6;
-  while (iVar3 = (int)uVar5, pAVar2->animsetName != param_1->constName) {
+  while (iVar3 = (int)uVar5, pAVar2->animsetName != pAnimset->constName) {
     uVar5 = (ulonglong)(iVar3 + 1);
     pAVar2 = pAVar2 + 1;
     if (0x148a416ff < (longlong)pAVar2) {
@@ -918,11 +918,11 @@ AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
                        ASSERT_TYPE_ASSERT,"(!g_animsetStateMaps[iMap].isEmpty)",
                        "%s\n\tNo state entries for animset %s");
   }
-  if ((param_2 != 0) && (param_2 << 4 < 0x800000)) {
-    uVar1 = SL_GetRawHash(param_2);
+  if ((stateName != 0) && (stateName << 4 < 0x800000)) {
+    uVar1 = SL_GetRawHash(stateName);
     uVar1 = uVar1 & 0x3ff;
     uVar5 = (ulonglong)uVar1;
-    if (*(scr_string_t *)(lVar7 + 0x1489b94e4 + (ulonglong)uVar1 * 8) == param_2) {
+    if (*(scr_string_t *)(lVar7 + 0x1489b94e4 + (ulonglong)uVar1 * 8) == stateName) {
       s_animSetHit = s_animSetHit + 1;
       uVar1 = *(uint *)(lVar7 + 0x1489b94e8 + (ulonglong)uVar1 * 8);
     }
@@ -936,7 +936,7 @@ AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
           s_animSetNotFound = s_animSetNotFound + 1;
           return (AnimsetState *)0x0;
         }
-      } while (*(scr_string_t *)(lVar7 + 0x1489b94e4 + uVar5 * 8) != param_2);
+      } while (*(scr_string_t *)(lVar7 + 0x1489b94e4 + uVar5 * 8) != stateName);
       if (s_animSetMaxLinearSearch < uVar6) {
         s_animSetMaxLinearSearch = uVar6;
       }
@@ -944,14 +944,14 @@ AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
       uVar1 = *(uint *)(lVar7 + 0x1489b94e8 + uVar5 * 8);
     }
     if (-1 < (int)uVar1) {
-      if (param_1->numStates <= uVar1) {
+      if (pAnimset->numStates <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x112,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                            "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
       }
-      return param_1->states + (int)uVar1;
+      return pAnimset->states + (int)uVar1;
     }
   }
   return (AnimsetState *)0x0;
@@ -960,10 +960,10 @@ AnimsetState * __cdecl Animset_FindState(Animset *param_1,scr_string_t param_2)
 
 // 14024F9D0  Core_strcpy<64>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<64>(char (*param_1) [64],char *param_2)
+void __cdecl Core_strcpy<64>(char (*dest) [64],char *src)
 
 {
-  Core_strcpy(*param_1,0x40,param_2);
+  Core_strcpy(*dest,0x40,src);
   return;
 }
 
@@ -972,8 +972,8 @@ void __cdecl Core_strcpy<64>(char (*param_1) [64],char *param_2)
 
 void __cdecl
 ntl::red_black_tree_node_base::rebalance_for_erase
-          (red_black_tree_node_base *param_1,red_black_tree_node_base **param_2,
-          red_black_tree_node_base **param_3,red_black_tree_node_base **param_4)
+          (red_black_tree_node_base *p_node,red_black_tree_node_base **pp_root,
+          red_black_tree_node_base **pp_leftmost,red_black_tree_node_base **pp_rightmost)
 
 {
   ENodeColor EVar1;
@@ -983,12 +983,12 @@ ntl::red_black_tree_node_base::rebalance_for_erase
   red_black_tree_node_base *prVar5;
   red_black_tree_node_base *prVar6;
   
-  prVar4 = param_1->mp_left;
+  prVar4 = p_node->mp_left;
   if (prVar4 == (red_black_tree_node_base *)0x0) {
-    prVar6 = param_1->mp_right;
+    prVar6 = p_node->mp_right;
   }
   else {
-    prVar5 = param_1->mp_right;
+    prVar5 = p_node->mp_right;
     prVar6 = prVar4;
     if (prVar5 != (red_black_tree_node_base *)0x0) {
       for (prVar6 = prVar5->mp_left; prVar6 != (red_black_tree_node_base *)0x0;
@@ -996,11 +996,11 @@ ntl::red_black_tree_node_base::rebalance_for_erase
         prVar5 = prVar6;
       }
       prVar6 = prVar5->mp_right;
-      if (prVar5 != param_1) {
+      if (prVar5 != p_node) {
         prVar4->mp_parent = prVar5;
-        prVar5->mp_left = param_1->mp_left;
+        prVar5->mp_left = p_node->mp_left;
         prVar4 = prVar5;
-        if (prVar5 != param_1->mp_right) {
+        if (prVar5 != p_node->mp_right) {
           prVar4 = prVar5->mp_parent;
           prVar3 = prVar4;
           if (prVar6 != (red_black_tree_node_base *)0x0) {
@@ -1008,48 +1008,48 @@ ntl::red_black_tree_node_base::rebalance_for_erase
             prVar3 = prVar5->mp_parent;
           }
           prVar3->mp_left = prVar6;
-          prVar5->mp_right = param_1->mp_right;
-          param_1->mp_right->mp_parent = prVar5;
+          prVar5->mp_right = p_node->mp_right;
+          p_node->mp_right->mp_parent = prVar5;
         }
-        if (*param_2 == param_1) {
-          *param_2 = prVar5;
+        if (*pp_root == p_node) {
+          *pp_root = prVar5;
         }
         else {
-          prVar3 = param_1->mp_parent;
-          if (prVar3->mp_left == param_1) {
+          prVar3 = p_node->mp_parent;
+          if (prVar3->mp_left == p_node) {
             prVar3->mp_left = prVar5;
           }
           else {
             prVar3->mp_right = prVar5;
           }
         }
-        prVar5->mp_parent = param_1->mp_parent;
+        prVar5->mp_parent = p_node->mp_parent;
         EVar1 = prVar5->m_color;
-        prVar5->m_color = param_1->m_color;
-        param_1->m_color = EVar1;
+        prVar5->m_color = p_node->m_color;
+        p_node->m_color = EVar1;
         goto LAB_140257a0f;
       }
     }
   }
-  prVar4 = param_1->mp_parent;
+  prVar4 = p_node->mp_parent;
   if (prVar6 != (red_black_tree_node_base *)0x0) {
     prVar6->mp_parent = prVar4;
   }
-  if (*param_2 == param_1) {
-    *param_2 = prVar6;
+  if (*pp_root == p_node) {
+    *pp_root = prVar6;
   }
   else {
-    prVar5 = param_1->mp_parent;
-    if (prVar5->mp_left == param_1) {
+    prVar5 = p_node->mp_parent;
+    if (prVar5->mp_left == p_node) {
       prVar5->mp_left = prVar6;
     }
     else {
       prVar5->mp_right = prVar6;
     }
   }
-  if (*param_3 == param_1) {
-    if (param_1->mp_right == (red_black_tree_node_base *)0x0) {
-      *param_3 = param_1->mp_parent;
+  if (*pp_leftmost == p_node) {
+    if (p_node->mp_right == (red_black_tree_node_base *)0x0) {
+      *pp_leftmost = p_node->mp_parent;
     }
     else {
       prVar3 = prVar6->mp_left;
@@ -1058,12 +1058,12 @@ ntl::red_black_tree_node_base::rebalance_for_erase
         prVar5 = prVar2;
         prVar3 = prVar2->mp_left;
       }
-      *param_3 = prVar5;
+      *pp_leftmost = prVar5;
     }
   }
-  if (*param_4 == param_1) {
-    if (param_1->mp_left == (red_black_tree_node_base *)0x0) {
-      *param_4 = param_1->mp_parent;
+  if (*pp_rightmost == p_node) {
+    if (p_node->mp_left == (red_black_tree_node_base *)0x0) {
+      *pp_rightmost = p_node->mp_parent;
     }
     else {
       prVar3 = prVar6->mp_right;
@@ -1072,12 +1072,12 @@ ntl::red_black_tree_node_base::rebalance_for_erase
         prVar5 = prVar2;
         prVar3 = prVar2->mp_right;
       }
-      *param_4 = prVar5;
+      *pp_rightmost = prVar5;
     }
   }
 LAB_140257a0f:
-  if (param_1->m_color != RB_NODE_COLOR_RED) {
-    if (prVar6 != *param_2) {
+  if (p_node->m_color != RB_NODE_COLOR_RED) {
+    if (prVar6 != *pp_root) {
       do {
         prVar5 = prVar4;
         if ((prVar6 != (red_black_tree_node_base *)0x0) && (prVar6->m_color != RB_NODE_COLOR_BLACK))
@@ -1094,8 +1094,8 @@ LAB_140257a0f:
               prVar4->mp_left->mp_parent = prVar5;
             }
             prVar4->mp_parent = prVar5->mp_parent;
-            if (prVar5 == *param_2) {
-              *param_2 = prVar4;
+            if (prVar5 == *pp_root) {
+              *pp_root = prVar4;
             }
             else {
               prVar3 = prVar5->mp_parent;
@@ -1121,7 +1121,7 @@ LAB_140257a0f:
                 prVar3->m_color = RB_NODE_COLOR_BLACK;
               }
               prVar4->m_color = RB_NODE_COLOR_RED;
-              rotate_right(prVar4,param_2);
+              rotate_right(prVar4,pp_root);
               prVar4 = prVar5->mp_right;
             }
             prVar4->m_color = prVar5->m_color;
@@ -1129,7 +1129,7 @@ LAB_140257a0f:
             if (prVar4->mp_right != (red_black_tree_node_base *)0x0) {
               prVar4->mp_right->m_color = RB_NODE_COLOR_BLACK;
             }
-            rotate_left(prVar5,param_2);
+            rotate_left(prVar5,pp_root);
             break;
           }
         }
@@ -1143,8 +1143,8 @@ LAB_140257a0f:
               prVar4->mp_right->mp_parent = prVar5;
             }
             prVar4->mp_parent = prVar5->mp_parent;
-            if (prVar5 == *param_2) {
-              *param_2 = prVar4;
+            if (prVar5 == *pp_root) {
+              *pp_root = prVar4;
             }
             else {
               prVar3 = prVar5->mp_parent;
@@ -1170,7 +1170,7 @@ LAB_140257a0f:
                 prVar3->m_color = RB_NODE_COLOR_BLACK;
               }
               prVar4->m_color = RB_NODE_COLOR_RED;
-              rotate_left(prVar4,param_2);
+              rotate_left(prVar4,pp_root);
               prVar4 = prVar5->mp_left;
             }
             prVar4->m_color = prVar5->m_color;
@@ -1178,14 +1178,14 @@ LAB_140257a0f:
             if (prVar4->mp_left != (red_black_tree_node_base *)0x0) {
               prVar4->mp_left->m_color = RB_NODE_COLOR_BLACK;
             }
-            rotate_right(prVar5,param_2);
+            rotate_right(prVar5,pp_root);
             break;
           }
         }
         prVar4->m_color = RB_NODE_COLOR_RED;
         prVar4 = prVar5->mp_parent;
         prVar6 = prVar5;
-      } while (prVar5 != *param_2);
+      } while (prVar5 != *pp_root);
     }
     if (prVar6 != (red_black_tree_node_base *)0x0) {
       prVar6->m_color = RB_NODE_COLOR_BLACK;
@@ -1227,7 +1227,7 @@ LAB_140257a0f:
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-Animset * __cdecl PlayerAnimset_FindPatchAnimset(Animset *param_1)
+Animset * __cdecl PlayerAnimset_FindPatchAnimset(Animset *baseAnimSet)
 
 {
   PhysicsAsset *pPVar1;
@@ -1245,12 +1245,12 @@ Animset * __cdecl PlayerAnimset_FindPatchAnimset(Animset *param_1)
   PhysicsAsset *pPVar3;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (param_1 == (Animset *)0x0) {
+  if (baseAnimSet == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(baseAnimSet)","%s");
   }
-  if ((((param_1->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch == 0) {
+  if ((((baseAnimSet->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch == 0) {
     local_258.assets = local_238;
     pPVar1 = (PhysicsAsset *)0x0;
     local_258.assetCount = 0;
@@ -1277,10 +1277,10 @@ Animset * __cdecl PlayerAnimset_FindPatchAnimset(Animset *param_1)
       do {
         pPVar3 = pXVar6->physicsAsset;
         if (((*(ASM_Mode *)&pPVar3->simulationCategories == ASM_MODE_PLAYER) &&
-            (param_1->constName ==
+            (baseAnimSet->constName ==
              (((Animset_Union *)&pPVar3->sfxEventAssets)->m_AIAnimset->coverLeftCrouchOffset).
              leanPitch)) && (bVar8 = pPVar1 != (PhysicsAsset *)0x0, pPVar1 = pPVar3, bVar8)) {
-          SL_ConvertToString(param_1->constName);
+          SL_ConvertToString(baseAnimSet->constName);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9aa90);
         }
         pXVar6 = pXVar6 + 1;
@@ -1303,7 +1303,7 @@ Animset * __cdecl PlayerAnimset_FindPatchAnimset(Animset *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 AnimsetAlias * __cdecl
-PlayerAnimset_FindPatchAlias(Animset *param_1,scr_string_t param_2,scr_string_t param_3)
+PlayerAnimset_FindPatchAlias(Animset *animset,scr_string_t stateName,scr_string_t aliasName)
 
 {
   AnimsetState *pAVar1;
@@ -1311,33 +1311,33 @@ PlayerAnimset_FindPatchAlias(Animset *param_1,scr_string_t param_2,scr_string_t 
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_1 == (Animset *)0x0) {
+  if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(animset)","%s");
   }
-  if (param_2 == 0) {
+  if (stateName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(stateName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_3 == 0) {
+  if (aliasName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(aliasName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if ((((param_1->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch != 0) {
+  if ((((animset->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch != 0) {
     uVar4 = 0;
-    if (param_1->numStates != 0) {
-      pAVar1 = param_1->states;
+    if (animset->numStates != 0) {
+      pAVar1 = animset->states;
       do {
-        if (pAVar1[uVar4].name == param_2) {
+        if (pAVar1[uVar4].name == stateName) {
           uVar3 = 0;
           if (pAVar1[uVar4].numAnimAliases != 0) {
             do {
-              if (pAVar1[uVar4].animAliases[uVar3].name == param_3) {
+              if (pAVar1[uVar4].animAliases[uVar3].name == aliasName) {
                 return pAVar1[uVar4].animAliases + uVar3;
               }
               uVar2 = (int)uVar3 + 1;
@@ -1347,7 +1347,7 @@ PlayerAnimset_FindPatchAlias(Animset *param_1,scr_string_t param_2,scr_string_t 
         }
         uVar2 = (int)uVar4 + 1;
         uVar4 = (ulonglong)uVar2;
-      } while (uVar2 < param_1->numStates);
+      } while (uVar2 < animset->numStates);
     }
     return (AnimsetAlias *)0x0;
   }
@@ -1366,23 +1366,23 @@ PlayerAnimset_FindPatchAlias(Animset *param_1,scr_string_t param_2,scr_string_t 
 
 void __cdecl
 PlayerAnimSet_SetString
-          (AnimsetAlias *param_1,scr_string_t *param_2,scr_string_t param_3,uint *param_4)
+          (AnimsetAlias *alias,scr_string_t *to,scr_string_t from,uint *inoutStringRefCount)
 
 {
-  if (param_1 == (AnimsetAlias *)0x0) {
+  if (alias == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(alias)","%s");
   }
-  if ((param_3 != 0) && (*param_2 != param_3)) {
-    if (0x23 < *param_4) {
-      SL_ConvertToString(param_1->name);
+  if ((from != 0) && (*to != from)) {
+    if (0x23 < *inoutStringRefCount) {
+      SL_ConvertToString(alias->name);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
     }
-    SL_AddRefToString(param_3);
-    *param_2 = param_3;
-    (((param_1->u).m_PlayerAnimsetAlias)->patchInfo).strings[*param_4] = param_3;
-    *param_4 = *param_4 + 1;
+    SL_AddRefToString(from);
+    *to = from;
+    (((alias->u).m_PlayerAnimsetAlias)->patchInfo).strings[*inoutStringRefCount] = from;
+    *inoutStringRefCount = *inoutStringRefCount + 1;
   }
   return;
 }
@@ -1397,7 +1397,7 @@ PlayerAnimSet_SetString
 
 void __cdecl
 PlayerAnimset_PatchAlias
-          (Animset *param_1,Animset *param_2,AnimsetAlias *param_3,AnimsetAlias *param_4)
+          (Animset *toAnimset,Animset *fromAnimset,AnimsetAlias *toAlias,AnimsetAlias *fromAliasC)
 
 {
   scr_string_t sVar1;
@@ -1419,49 +1419,49 @@ PlayerAnimset_PatchAlias
   float fVar17;
   uint local_res8 [2];
   
-  if (param_4 == (AnimsetAlias *)0x0) {
+  if (fromAliasC == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"(fromAliasC)","%s");
   }
-  if (param_3 == (AnimsetAlias *)0x0) {
+  if (toAlias == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x1ac,
                        ASSERT_TYPE_ASSERT,"(toAlias)","%s");
   }
-  if (param_2 == (Animset *)0x0) {
+  if (fromAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(fromAnimset)","%s");
   }
-  if (param_1 != (Animset *)0x0) {
-    if (param_2->animTree != param_1->animTree) {
-      SL_ConvertToString(param_2->constName);
-      SL_ConvertToString(param_1->constName);
+  if (toAnimset != (Animset *)0x0) {
+    if (fromAnimset->animTree != toAnimset->animTree) {
+      SL_ConvertToString(fromAnimset->constName);
+      SL_ConvertToString(toAnimset->constName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ad70);
     }
-    if (param_4->numAnims != 0) {
+    if (fromAliasC->numAnims != 0) {
       local_res8[0] = 0;
-      PlayerAnimSet_SetString(param_3,&param_3->animAlias,param_4->animAlias,local_res8);
-      param_3->blendtime = param_4->blendtime;
-      if (param_4->numAddons != 0) {
-        SL_ConvertToString(param_2->constName);
-        SL_ConvertToString(param_1->constName);
+      PlayerAnimSet_SetString(toAlias,&toAlias->animAlias,fromAliasC->animAlias,local_res8);
+      toAlias->blendtime = fromAliasC->blendtime;
+      if (fromAliasC->numAddons != 0) {
+        SL_ConvertToString(fromAnimset->constName);
+        SL_ConvertToString(toAnimset->constName);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ade0);
       }
-      if (((param_4->u).m_PlayerAnimsetAlias)->numAliasAddons != 0) {
-        SL_ConvertToString(param_2->constName);
-        SL_ConvertToString(param_1->constName);
+      if (((fromAliasC->u).m_PlayerAnimsetAlias)->numAliasAddons != 0) {
+        SL_ConvertToString(fromAnimset->constName);
+        SL_ConvertToString(toAnimset->constName);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ae40);
       }
-      PlayerAnimSet_SetString(param_3,&param_3->curveName,param_4->curveName,local_res8);
-      if (1 < param_4->numAnims) {
+      PlayerAnimSet_SetString(toAlias,&toAlias->curveName,fromAliasC->curveName,local_res8);
+      if (1 < fromAliasC->numAnims) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x1d0,
                            ASSERT_TYPE_ASSERT,"( fromAlias->numAnims ) <= ( (1) )",
                            "%s <= %s\n\t%i, %i");
       }
-      if (param_3->numAnims != 1) {
+      if (toAlias->numAnims != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x1d1,
                            ASSERT_TYPE_ASSERT,"( toAlias->numAnims ) == ( (1) )",
@@ -1470,48 +1470,48 @@ PlayerAnimset_PatchAlias
       fVar17 = 0.0;
       fVar16 = 0.0;
       uVar15 = local_res8[0];
-      if (param_4->numAnims != 0) {
-        pAVar12 = param_3->anims;
+      if (fromAliasC->numAnims != 0) {
+        pAVar12 = toAlias->anims;
         uVar9 = 0;
         fVar16 = 0.0;
         fVar17 = 0.0;
         do {
-          sVar1 = param_4->anims[uVar9].aimsetName;
+          sVar1 = fromAliasC->anims[uVar9].aimsetName;
           if ((sVar1 != 0) && (pAVar12[uVar9].aimsetName != sVar1)) {
             if (0x23 < uVar15) {
-              SL_ConvertToString(param_3->name);
+              SL_ConvertToString(toAlias->name);
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
             }
             SL_AddRefToString(sVar1);
             pAVar12[uVar9].aimsetName = sVar1;
             uVar8 = (ulonglong)uVar15;
             uVar15 = uVar15 + 1;
-            (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar8] = sVar1;
+            (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar8] = sVar1;
           }
-          pAVar12 = param_3->anims;
-          sVar1 = param_4->anims[uVar9].name;
+          pAVar12 = toAlias->anims;
+          sVar1 = fromAliasC->anims[uVar9].name;
           if ((sVar1 != 0) && (pAVar12[uVar9].name != sVar1)) {
             if (0x23 < uVar15) {
-              SL_ConvertToString(param_3->name);
+              SL_ConvertToString(toAlias->name);
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
             }
             SL_AddRefToString(sVar1);
             pAVar12[uVar9].name = sVar1;
             uVar8 = (ulonglong)uVar15;
             uVar15 = uVar15 + 1;
-            (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar8] = sVar1;
+            (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar8] = sVar1;
           }
           uVar13 = (int)uVar9 + 1;
-          param_3->anims[uVar9].weight = param_4->anims[uVar9].weight;
-          pAVar12 = param_3->anims;
+          toAlias->anims[uVar9].weight = fromAliasC->anims[uVar9].weight;
+          pAVar12 = toAlias->anims;
           fVar16 = fVar16 + pAVar12[uVar9].weight;
           uVar9 = (ulonglong)uVar13;
-        } while (uVar13 < param_4->numAnims);
+        } while (uVar13 < fromAliasC->numAnims);
       }
       uVar9 = 0;
-      if (param_3->numAnims != 0) {
+      if (toAlias->numAnims != 0) {
         do {
-          pAVar12 = param_3->anims;
+          pAVar12 = toAlias->anims;
           if ((fVar16 == fVar17) || (pAVar12[uVar9].name == 0)) {
             pAVar12[uVar9].weight = 0.0;
           }
@@ -1520,73 +1520,74 @@ PlayerAnimset_PatchAlias
           }
           uVar13 = (int)uVar9 + 1;
           uVar9 = (ulonglong)uVar13;
-        } while (uVar13 < param_3->numAnims);
+        } while (uVar13 < toAlias->numAnims);
       }
-      if (3 < param_4->numFuncs) {
+      if (3 < fromAliasC->numFuncs) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x1ec,
                            ASSERT_TYPE_ASSERT,"( fromAlias->numFuncs ) <= ( (3) )",
                            "%s <= %s\n\t%i, %i");
       }
-      uVar13 = param_4->numFuncs;
-      param_3->numFuncs = uVar13;
+      uVar13 = fromAliasC->numFuncs;
+      toAlias->numFuncs = uVar13;
       local_res8[0] = 0;
       if (uVar13 != 0) {
-        pAVar10 = param_3->funcs;
+        pAVar10 = toAlias->funcs;
         do {
           uVar9 = (ulonglong)local_res8[0];
-          pAVar10[uVar9].m_bBuiltin = param_4->funcs[uVar9].m_bBuiltin;
-          param_3->funcs[uVar9].m_bNegate = param_4->funcs[uVar9].m_bNegate;
-          param_3->funcs[uVar9].m_Flags = param_4->funcs[uVar9].m_Flags;
-          param_3->funcs[uVar9].m_FuncID = param_4->funcs[uVar9].m_FuncID;
-          if (8 < param_3->funcs[uVar9].m_NumParams) {
+          pAVar10[uVar9].m_bBuiltin = fromAliasC->funcs[uVar9].m_bBuiltin;
+          toAlias->funcs[uVar9].m_bNegate = fromAliasC->funcs[uVar9].m_bNegate;
+          toAlias->funcs[uVar9].m_Flags = fromAliasC->funcs[uVar9].m_Flags;
+          toAlias->funcs[uVar9].m_FuncID = fromAliasC->funcs[uVar9].m_FuncID;
+          if (8 < toAlias->funcs[uVar9].m_NumParams) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                                0x1f6,ASSERT_TYPE_ASSERT,
                                "(toAlias->funcs[funcIndex].m_NumParams <= (8))","%s");
           }
           iVar14 = 0;
-          param_3->funcs[uVar9].m_NumParams = param_4->funcs[uVar9].m_NumParams;
-          pAVar10 = param_3->funcs;
+          toAlias->funcs[uVar9].m_NumParams = fromAliasC->funcs[uVar9].m_NumParams;
+          pAVar10 = toAlias->funcs;
           if (0 < pAVar10[uVar9].m_NumParams) {
             lVar11 = 0;
             do {
               *(undefined4 *)((longlong)&(pAVar10[uVar9].m_Params)->m_Type + lVar11) =
-                   *(undefined4 *)((longlong)&(param_4->funcs[uVar9].m_Params)->m_Type + lVar11);
-              pAVar10 = param_3->funcs;
-              pAVar2 = param_4->funcs[uVar9].m_Params;
+                   *(undefined4 *)((longlong)&(fromAliasC->funcs[uVar9].m_Params)->m_Type + lVar11);
+              pAVar10 = toAlias->funcs;
+              pAVar2 = fromAliasC->funcs[uVar9].m_Params;
               if (*(int *)((longlong)&(pAVar10[uVar9].m_Params)->m_Type + lVar11) == 2) {
                 sVar1 = *(scr_string_t *)((longlong)&pAVar2->u + lVar11);
                 pAVar2 = pAVar10[uVar9].m_Params;
                 if ((sVar1 != 0) && (*(scr_string_t *)((longlong)&pAVar2->u + lVar11) != sVar1)) {
                   if (0x23 < uVar15) {
-                    SL_ConvertToString(param_3->name);
+                    SL_ConvertToString(toAlias->name);
                     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
                   }
                   SL_AddRefToString(sVar1);
                   *(scr_string_t *)((longlong)&pAVar2->u + lVar11) = sVar1;
                   uVar8 = (ulonglong)uVar15;
                   uVar15 = uVar15 + 1;
-                  (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar8] = sVar1;
+                  (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar8] = sVar1;
                 }
               }
               else {
                 *(undefined4 *)((longlong)&(pAVar10[uVar9].m_Params)->u + lVar11) =
                      *(undefined4 *)((longlong)&pAVar2->u + lVar11);
               }
-              pAVar10 = param_3->funcs;
+              pAVar10 = toAlias->funcs;
               iVar14 = iVar14 + 1;
               lVar11 = lVar11 + 8;
             } while (iVar14 < pAVar10[uVar9].m_NumParams);
           }
           local_res8[0] = local_res8[0] + 1;
-        } while (local_res8[0] < param_3->numFuncs);
+        } while (local_res8[0] < toAlias->numFuncs);
       }
-      ((param_3->u).m_PlayerAnimsetAlias)->duration = ((param_4->u).m_PlayerAnimsetAlias)->duration;
-      ((param_3->u).m_PlayerAnimsetAlias)->rate = ((param_4->u).m_PlayerAnimsetAlias)->rate;
-      ((param_3->u).m_PlayerAnimsetAlias)->flags = ((param_4->u).m_PlayerAnimsetAlias)->flags;
-      pPVar3 = (param_4->u).m_PlayerAnimsetAlias;
-      pPVar4 = (param_3->u).m_PlayerAnimsetAlias;
+      ((toAlias->u).m_PlayerAnimsetAlias)->duration =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->duration;
+      ((toAlias->u).m_PlayerAnimsetAlias)->rate = ((fromAliasC->u).m_PlayerAnimsetAlias)->rate;
+      ((toAlias->u).m_PlayerAnimsetAlias)->flags = ((fromAliasC->u).m_PlayerAnimsetAlias)->flags;
+      pPVar3 = (fromAliasC->u).m_PlayerAnimsetAlias;
+      pPVar4 = (toAlias->u).m_PlayerAnimsetAlias;
       uVar5 = *(undefined8 *)(pPVar3->moveTypes + 2);
       uVar6 = *(undefined8 *)(pPVar3->moveTypes + 4);
       uVar7 = *(undefined8 *)(pPVar3->moveTypes + 6);
@@ -1594,68 +1595,68 @@ PlayerAnimset_PatchAlias
       *(undefined8 *)(pPVar4->moveTypes + 2) = uVar5;
       *(undefined8 *)(pPVar4->moveTypes + 4) = uVar6;
       *(undefined8 *)(pPVar4->moveTypes + 6) = uVar7;
-      pPVar3 = (param_3->u).m_PlayerAnimsetAlias;
-      sVar1 = ((param_4->u).m_PlayerAnimsetAlias)->aimState;
+      pPVar3 = (toAlias->u).m_PlayerAnimsetAlias;
+      sVar1 = ((fromAliasC->u).m_PlayerAnimsetAlias)->aimState;
       if ((sVar1 != 0) && (pPVar3->aimState != sVar1)) {
         if (0x23 < uVar15) {
-          SL_ConvertToString(param_3->name);
+          SL_ConvertToString(toAlias->name);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
         }
         SL_AddRefToString(sVar1);
         pPVar3->aimState = sVar1;
         uVar9 = (ulonglong)uVar15;
         uVar15 = uVar15 + 1;
-        (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar9] = sVar1;
+        (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar9] = sVar1;
       }
-      pPVar3 = (param_3->u).m_PlayerAnimsetAlias;
-      sVar1 = ((param_4->u).m_PlayerAnimsetAlias)->aimAlias;
+      pPVar3 = (toAlias->u).m_PlayerAnimsetAlias;
+      sVar1 = ((fromAliasC->u).m_PlayerAnimsetAlias)->aimAlias;
       if ((sVar1 != 0) && (pPVar3->aimAlias != sVar1)) {
         if (0x23 < uVar15) {
-          SL_ConvertToString(param_3->name);
+          SL_ConvertToString(toAlias->name);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
         }
         SL_AddRefToString(sVar1);
         pPVar3->aimAlias = sVar1;
         uVar9 = (ulonglong)uVar15;
         uVar15 = uVar15 + 1;
-        (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar9] = sVar1;
+        (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar9] = sVar1;
       }
-      pPVar3 = (param_3->u).m_PlayerAnimsetAlias;
-      sVar1 = ((param_4->u).m_PlayerAnimsetAlias)->moveTurnState;
+      pPVar3 = (toAlias->u).m_PlayerAnimsetAlias;
+      sVar1 = ((fromAliasC->u).m_PlayerAnimsetAlias)->moveTurnState;
       if ((sVar1 != 0) && (pPVar3->moveTurnState != sVar1)) {
         if (0x23 < uVar15) {
-          SL_ConvertToString(param_3->name);
+          SL_ConvertToString(toAlias->name);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
         }
         SL_AddRefToString(sVar1);
         pPVar3->moveTurnState = sVar1;
         uVar9 = (ulonglong)uVar15;
         uVar15 = uVar15 + 1;
-        (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar9] = sVar1;
+        (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar9] = sVar1;
       }
-      pPVar3 = (param_3->u).m_PlayerAnimsetAlias;
-      sVar1 = ((param_4->u).m_PlayerAnimsetAlias)->moveTurnAlias;
+      pPVar3 = (toAlias->u).m_PlayerAnimsetAlias;
+      sVar1 = ((fromAliasC->u).m_PlayerAnimsetAlias)->moveTurnAlias;
       if ((sVar1 != 0) && (pPVar3->moveTurnAlias != sVar1)) {
         if (0x23 < uVar15) {
-          SL_ConvertToString(param_3->name);
+          SL_ConvertToString(toAlias->name);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9ac60);
         }
         SL_AddRefToString(sVar1);
         pPVar3->moveTurnAlias = sVar1;
-        (((param_3->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar15] = sVar1;
+        (((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).strings[uVar15] = sVar1;
       }
-      ((param_3->u).m_PlayerAnimsetAlias)->aimBlendTime =
-           ((param_4->u).m_PlayerAnimsetAlias)->aimBlendTime;
-      ((param_3->u).m_PlayerAnimsetAlias)->moveTurnBlendTime =
-           ((param_4->u).m_PlayerAnimsetAlias)->moveTurnBlendTime;
-      ((param_3->u).m_PlayerAnimsetAlias)->lerpStrengthMin =
-           ((param_4->u).m_PlayerAnimsetAlias)->lerpStrengthMin;
-      ((param_3->u).m_PlayerAnimsetAlias)->lerpStrengthMax =
-           ((param_4->u).m_PlayerAnimsetAlias)->lerpStrengthMax;
-      ((param_3->u).m_PlayerAnimsetAlias)->customAnimHandlerType =
-           ((param_4->u).m_PlayerAnimsetAlias)->customAnimHandlerType;
-      ((param_3->u).m_PlayerAnimsetAlias)->fingerPoseSlot =
-           ((param_4->u).m_PlayerAnimsetAlias)->fingerPoseSlot;
+      ((toAlias->u).m_PlayerAnimsetAlias)->aimBlendTime =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->aimBlendTime;
+      ((toAlias->u).m_PlayerAnimsetAlias)->moveTurnBlendTime =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->moveTurnBlendTime;
+      ((toAlias->u).m_PlayerAnimsetAlias)->lerpStrengthMin =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->lerpStrengthMin;
+      ((toAlias->u).m_PlayerAnimsetAlias)->lerpStrengthMax =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->lerpStrengthMax;
+      ((toAlias->u).m_PlayerAnimsetAlias)->customAnimHandlerType =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->customAnimHandlerType;
+      ((toAlias->u).m_PlayerAnimsetAlias)->fingerPoseSlot =
+           ((fromAliasC->u).m_PlayerAnimsetAlias)->fingerPoseSlot;
     }
     return;
   }
@@ -1674,8 +1675,8 @@ PlayerAnimset_PatchAlias
 
 void __cdecl
 Animset_InitAliasList
-          (char *param_1,Animset *param_2,AnimsetState *param_3,AnimsetAlias *param_4,int param_5,
-          Animset *param_6)
+          (char *defaultAnimtreeName,Animset *pAnimset,AnimsetState *pState,AnimsetAlias *aliasList,
+          int user,Animset *patchAnimset)
 
 {
   scr_string_t sVar1;
@@ -1684,22 +1685,22 @@ Animset_InitAliasList
   bool bVar4;
   uint uVar5;
   ulonglong uVar6;
-  char *pcVar7;
-  ulonglong uVar8;
-  char *pcVar9;
-  AIAnimsetAlias *pAVar10;
-  AnimsetAlias *pAVar11;
-  AnimsetAlias *pAVar12;
+  char *filename;
+  ulonglong uVar7;
+  char *pcVar8;
+  AIAnimsetAlias *pAVar9;
+  AnimsetAlias *toAlias;
+  AnimsetAlias *fromAliasC;
   uint local_58;
   
   uVar6 = 0;
   local_58 = 0;
-  if (param_3->numAnimAliases != 0) {
+  if (pState->numAnimAliases != 0) {
     do {
-      pAVar11 = param_4 + uVar6;
-      pcVar7 = param_1;
-      if (pAVar11->blenderIndex != 0xffffffff) {
-        if (param_3->numBlendtreeAliases <= (uint)pAVar11->blenderIndex) {
+      toAlias = aliasList + uVar6;
+      filename = defaultAnimtreeName;
+      if (toAlias->blenderIndex != 0xffffffff) {
+        if (pState->numBlendtreeAliases <= (uint)toAlias->blenderIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                              0x226,ASSERT_TYPE_ASSERT,
@@ -1708,32 +1709,32 @@ Animset_InitAliasList
                              "alias->blenderIndex doesn\'t index pState->numBlendtreeAliases\n\t%i not in [0, %i)"
                             );
         }
-        sVar1 = param_3->blendtreeAliases[pAVar11->blenderIndex].blendtreeName;
+        sVar1 = pState->blendtreeAliases[toAlias->blenderIndex].blendtreeName;
         if (sVar1 != 0) {
-          pcVar7 = SL_ConvertToString(sVar1);
+          filename = SL_ConvertToString(sVar1);
         }
       }
-      if ((param_2->mode == ASM_MODE_PLAYER) &&
-         ((((pAVar11->u).m_PlayerAnimsetAlias)->patchInfo).isPatchable != false)) {
+      if ((pAnimset->mode == ASM_MODE_PLAYER) &&
+         ((((toAlias->u).m_PlayerAnimsetAlias)->patchInfo).isPatchable != false)) {
         bVar4 = true;
       }
       else {
         bVar4 = false;
       }
-      if ((param_6 != (Animset *)0x0) && (bVar4)) {
-        if (param_3->name == 0) {
+      if ((patchAnimset != (Animset *)0x0) && (bVar4)) {
+        if (pState->name == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                              0x17b,ASSERT_TYPE_ASSERT,
                              "(stateName != ( static_cast< scr_string_t >( 0 ) ))","%s");
         }
-        if (pAVar11->name == 0) {
+        if (toAlias->name == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                              0x17c,ASSERT_TYPE_ASSERT,
                              "(aliasName != ( static_cast< scr_string_t >( 0 ) ))","%s");
         }
-        if ((((param_6->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch == 0) {
+        if ((((patchAnimset->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                              0x17d,ASSERT_TYPE_ASSERT,
@@ -1741,68 +1742,68 @@ Animset_InitAliasList
                              ,"%s");
         }
         uVar6 = 0;
-        if (param_6->numStates != 0) {
-          pAVar2 = param_6->states;
+        if (patchAnimset->numStates != 0) {
+          pAVar2 = patchAnimset->states;
           do {
-            if (pAVar2[uVar6].name == param_3->name) {
-              uVar8 = 0;
+            if (pAVar2[uVar6].name == pState->name) {
+              uVar7 = 0;
               if (pAVar2[uVar6].numAnimAliases != 0) {
                 do {
-                  pAVar12 = pAVar2[uVar6].animAliases + uVar8;
-                  if (pAVar12->name == pAVar11->name) {
-                    if (pAVar12 != (AnimsetAlias *)0x0) {
-                      PlayerAnimset_PatchAlias(param_2,param_6,pAVar11,pAVar12);
+                  fromAliasC = pAVar2[uVar6].animAliases + uVar7;
+                  if (fromAliasC->name == toAlias->name) {
+                    if (fromAliasC != (AnimsetAlias *)0x0) {
+                      PlayerAnimset_PatchAlias(pAnimset,patchAnimset,toAlias,fromAliasC);
                     }
                     goto LAB_140250c00;
                   }
-                  uVar5 = (int)uVar8 + 1;
-                  uVar8 = (ulonglong)uVar5;
+                  uVar5 = (int)uVar7 + 1;
+                  uVar7 = (ulonglong)uVar5;
                 } while (uVar5 < pAVar2[uVar6].numAnimAliases);
               }
             }
             uVar5 = (int)uVar6 + 1;
             uVar6 = (ulonglong)uVar5;
-          } while (uVar5 < param_6->numStates);
+          } while (uVar5 < patchAnimset->numStates);
         }
       }
 LAB_140250c00:
       uVar6 = 0;
-      if (pAVar11->numAnims != 0) {
+      if (toAlias->numAnims != 0) {
         do {
-          pAVar3 = pAVar11->anims;
+          pAVar3 = toAlias->anims;
           sVar1 = pAVar3[uVar6].name;
           if ((!bVar4) || (sVar1 != 0)) {
-            pcVar9 = SL_ConvertToString(sVar1);
-            Scr_FindAnim(pcVar7,pcVar9,&pAVar3[uVar6].anim,param_5);
-            if ((pAVar11->animAlias != 0) && (pAVar11->anims[uVar6].name != 0)) {
-              Scr_RegisterAlias(pcVar7,pAVar11->animAlias,sVar1,param_5);
+            pcVar8 = SL_ConvertToString(sVar1);
+            Scr_FindAnim(filename,pcVar8,&pAVar3[uVar6].anim,user);
+            if ((toAlias->animAlias != 0) && (toAlias->anims[uVar6].name != 0)) {
+              Scr_RegisterAlias(filename,toAlias->animAlias,sVar1,user);
             }
           }
           uVar5 = (int)uVar6 + 1;
           uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < pAVar11->numAnims);
+        } while (uVar5 < toAlias->numAnims);
       }
-      if (param_2->mode == ASM_MODE_AI) {
-        pAVar10 = (pAVar11->u).m_AIAnimsetAlias;
+      if (pAnimset->mode == ASM_MODE_AI) {
+        pAVar9 = (toAlias->u).m_AIAnimsetAlias;
         uVar6 = 0;
-        if (pAVar10->numRedAnims != 0) {
+        if (pAVar9->numRedAnims != 0) {
           do {
-            pAVar3 = pAVar10->redAnims;
-            pcVar9 = SL_ConvertToString(pAVar3[uVar6].name);
-            Scr_FindAnim(pcVar7,pcVar9,&pAVar3[uVar6].anim,param_5);
-            if ((pAVar11->animAlias != 0) &&
-               (sVar1 = ((pAVar11->u).m_AIAnimsetAlias)->redAnims[uVar6].name, sVar1 != 0)) {
-              Scr_RegisterAlias(pcVar7,pAVar11->animAlias,sVar1,param_5);
+            pAVar3 = pAVar9->redAnims;
+            pcVar8 = SL_ConvertToString(pAVar3[uVar6].name);
+            Scr_FindAnim(filename,pcVar8,&pAVar3[uVar6].anim,user);
+            if ((toAlias->animAlias != 0) &&
+               (sVar1 = ((toAlias->u).m_AIAnimsetAlias)->redAnims[uVar6].name, sVar1 != 0)) {
+              Scr_RegisterAlias(filename,toAlias->animAlias,sVar1,user);
             }
-            pAVar10 = (pAVar11->u).m_AIAnimsetAlias;
+            pAVar9 = (toAlias->u).m_AIAnimsetAlias;
             uVar5 = (int)uVar6 + 1;
             uVar6 = (ulonglong)uVar5;
-          } while (uVar5 < pAVar10->numRedAnims);
+          } while (uVar5 < pAVar9->numRedAnims);
         }
       }
       local_58 = local_58 + 1;
       uVar6 = (ulonglong)local_58;
-    } while (local_58 < param_3->numAnimAliases);
+    } while (local_58 < pState->numAnimAliases);
   }
   return;
 }
@@ -1844,32 +1845,32 @@ LAB_140250c00:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Animset_InitAnims(int param_1,bool param_2)
+void __cdecl Animset_InitAnims(int user,bool isFullInit)
 
 {
-  Animset *pAVar1;
-  AnimsetBlendtreeAlias *pAVar2;
-  scr_string_t sVar3;
+  Animset *pAnimset;
+  AnimsetBlendtreeAlias *pAVar1;
+  scr_string_t sVar2;
   DB_AssetEntryPool *this;
-  char *pcVar4;
-  char *pcVar5;
+  char *defaultAnimtreeName;
+  char *pcVar3;
   red_black_tree_node_base *this_00;
-  scrContext_t *psVar6;
-  longlong lVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  XAssetHeader *pXVar12;
-  AnimsetState *pAVar13;
-  longlong lVar14;
-  uint uVar15;
-  longlong lVar16;
-  PhysicsAsset *pPVar17;
-  PhysicsAsset *pPVar18;
-  DB_AssetEntryFlags *pDVar19;
-  int iVar20;
-  bool bVar21;
+  scrContext_t *psVar4;
+  longlong lVar5;
+  longlong lVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  XAssetHeader *pXVar10;
+  AnimsetState *pState;
+  longlong lVar11;
+  uint uVar12;
+  longlong lVar13;
+  PhysicsAsset *pPVar14;
+  PhysicsAsset *patchAnimset;
+  DB_AssetEntryFlags *pDVar15;
+  int animsetIndex;
+  bool bVar16;
   undefined1 auStackY_298 [32];
   GetAllXAssetFunctor local_250;
   XAssetHeader local_238 [64];
@@ -1884,199 +1885,201 @@ void __cdecl Animset_InitAnims(int param_1,bool param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      pAVar1 = (Animset *)this_00[1].mp_parent;
-      pPVar17 = (PhysicsAsset *)0x0;
-      pPVar18 = pPVar17;
-      if (((param_2) && (pAVar1->mode == ASM_MODE_PLAYER)) &&
-         ((((pAVar1->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch == 0)) {
+      pAnimset = (Animset *)this_00[1].mp_parent;
+      pPVar14 = (PhysicsAsset *)0x0;
+      patchAnimset = pPVar14;
+      if (((isFullInit) && (pAnimset->mode == ASM_MODE_PLAYER)) &&
+         ((((pAnimset->u).m_AIAnimset)->coverLeftCrouchOffset).leanPitch == 0)) {
         local_250.assets = local_238;
         local_250.type = ASSET_TYPE_ANIMSET;
         local_250.assetCount = 0;
         local_250.maxCount = 0x40;
         DB_LockHashRead();
         this = DB_GetAssetEntryPool();
-        uVar11 = 0;
-        pDVar19 = &s_assetManager.table.m_headEntries;
-        uVar15 = 0;
+        uVar9 = 0;
+        pDVar15 = &s_assetManager.table.m_headEntries;
+        uVar12 = 0;
         do {
           DB_AssetEntryPool::MutableForEachInBlock<GetAllXAssetFunctor>
-                    (this,&s_assetManager.table.m_headEntries,(pDVar19->m_flags).m_data[0],uVar11,
+                    (this,&s_assetManager.table.m_headEntries,(pDVar15->m_flags).m_data[0],uVar9,
                      &local_250);
-          uVar11 = uVar11 + 0x40;
-          uVar15 = uVar15 + 1;
-          pDVar19 = (DB_AssetEntryFlags *)((pDVar19->m_flags).m_data + 1);
-        } while (uVar15 < 0x1768);
+          uVar9 = uVar9 + 0x40;
+          uVar12 = uVar12 + 1;
+          pDVar15 = (DB_AssetEntryFlags *)((pDVar15->m_flags).m_data + 1);
+        } while (uVar12 < 0x1768);
         DB_UnlockHashRead();
-        pPVar18 = (PhysicsAsset *)0x0;
+        patchAnimset = (PhysicsAsset *)0x0;
         if (local_250.assetCount != 0) {
-          pXVar12 = local_238;
-          uVar10 = (ulonglong)(uint)local_250.assetCount;
-          pPVar18 = pPVar17;
+          pXVar10 = local_238;
+          uVar8 = (ulonglong)(uint)local_250.assetCount;
+          patchAnimset = pPVar14;
           do {
-            pPVar17 = pXVar12->physicsAsset;
-            if (((*(int *)&pPVar17->simulationCategories == 1) &&
-                (pAVar1->constName == *(scr_string_t *)((longlong)pPVar17->sfxEventAssets + 0x1c)))
-               && (bVar21 = pPVar18 != (PhysicsAsset *)0x0, pPVar18 = pPVar17, bVar21)) {
-              SL_ConvertToString(pAVar1->constName);
+            pPVar14 = pXVar10->physicsAsset;
+            if (((*(int *)&pPVar14->simulationCategories == 1) &&
+                (pAnimset->constName == *(scr_string_t *)((longlong)pPVar14->sfxEventAssets + 0x1c))
+                ) && (bVar16 = patchAnimset != (PhysicsAsset *)0x0, patchAnimset = pPVar14, bVar16))
+            {
+              SL_ConvertToString(pAnimset->constName);
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9aa90);
             }
-            pXVar12 = pXVar12 + 1;
-            uVar10 = uVar10 - 1;
-          } while (uVar10 != 0);
+            pXVar10 = pXVar10 + 1;
+            uVar8 = uVar8 - 1;
+          } while (uVar8 != 0);
         }
       }
-      pcVar4 = SL_ConvertToString(pAVar1->animTree);
-      uVar10 = 0;
-      if (pAVar1->numStates != 0) {
+      defaultAnimtreeName = SL_ConvertToString(pAnimset->animTree);
+      uVar8 = 0;
+      if (pAnimset->numStates != 0) {
         do {
-          pAVar13 = pAVar1->states + uVar10;
+          pState = pAnimset->states + uVar8;
           Animset_InitAliasList
-                    (pcVar4,pAVar1,pAVar13,pAVar13->animAliases,param_1,(Animset *)pPVar18);
-          uVar9 = 0;
-          if (pAVar13->numBlendtreeAliases != 0) {
+                    (defaultAnimtreeName,pAnimset,pState,pState->animAliases,user,
+                     (Animset *)patchAnimset);
+          uVar7 = 0;
+          if (pState->numBlendtreeAliases != 0) {
             do {
-              pAVar2 = pAVar13->blendtreeAliases;
-              sVar3 = pAVar2[uVar9].graftNode;
-              if (sVar3 != 0) {
-                pcVar5 = SL_ConvertToString(sVar3);
-                Scr_FindAnim(pcVar4,pcVar5,&pAVar2[uVar9].graftAnim,param_1);
+              pAVar1 = pState->blendtreeAliases;
+              sVar2 = pAVar1[uVar7].graftNode;
+              if (sVar2 != 0) {
+                pcVar3 = SL_ConvertToString(sVar2);
+                Scr_FindAnim(defaultAnimtreeName,pcVar3,&pAVar1[uVar7].graftAnim,user);
               }
-              uVar11 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar11;
-            } while (uVar11 < pAVar13->numBlendtreeAliases);
+              uVar9 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar9;
+            } while (uVar9 < pState->numBlendtreeAliases);
           }
-          if (pAVar13->aimsetRoot != 0) {
-            pcVar5 = SL_ConvertToString(pAVar13->aimsetRoot);
-            Scr_FindAnim(pcVar4,pcVar5,&pAVar13->aimsetRootAnim,param_1);
+          if (pState->aimsetRoot != 0) {
+            pcVar3 = SL_ConvertToString(pState->aimsetRoot);
+            Scr_FindAnim(defaultAnimtreeName,pcVar3,&pState->aimsetRootAnim,user);
           }
-          if ((pAVar13->isAimset != false) && (pAVar13->numAnimAliases == 5)) {
-            uVar9 = 0;
+          if ((pState->isAimset != false) && (pState->numAnimAliases == 5)) {
+            uVar7 = 0;
             do {
-              if (((int)uVar9 != 2) && (pAVar13->animAliases[uVar9].numAnims != 1)) {
+              if (((int)uVar7 != 2) && (pState->animAliases[uVar7].numAnims != 1)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp"
                                    ,0x286,ASSERT_TYPE_ASSERT,
                                    "(state->animAliases[iAlias].numAnims == 1)","%s");
               }
-              uVar11 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar11;
-            } while (uVar11 < pAVar13->numAnimAliases);
+              uVar9 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar9;
+            } while (uVar9 < pState->numAnimAliases);
           }
-          uVar11 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar11;
-        } while (uVar11 < pAVar1->numStates);
+          uVar9 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar9;
+        } while (uVar9 < pAnimset->numStates);
       }
       this_00 = ntl::red_black_tree_node_base::get_next(this_00);
     } while (this_00 != (red_black_tree_node_base *)&g_animsetCache.field_0xc08);
   }
-  psVar6 = ScriptContext_GetFromAnimUser(param_1);
-  iVar20 = 0;
+  psVar4 = ScriptContext_GetFromAnimUser(user);
+  animsetIndex = 0;
   do {
-    sVar3 = BG_AnimationState_GetAnimsetNameByIndex(iVar20);
-    if (sVar3 != 0) {
-      uVar11 = SL_GetRawHash(sVar3);
-      lVar16 = 0x1489b94a8;
-      lVar7 = g_animsetCache._3088_8_;
+    sVar2 = BG_AnimationState_GetAnimsetNameByIndex(animsetIndex);
+    if (sVar2 != 0) {
+      uVar9 = SL_GetRawHash(sVar2);
+      lVar13 = 0x1489b94a8;
+      lVar5 = g_animsetCache._3088_8_;
       if (g_animsetCache._3088_8_ == 0) {
 LAB_1402511a7:
-        lVar7 = 0;
+        lVar5 = 0;
       }
       else {
         do {
-          if (*(uint *)(lVar7 + 0x20) < uVar11) {
-            lVar8 = *(longlong *)(lVar7 + 0x18);
+          if (*(uint *)(lVar5 + 0x20) < uVar9) {
+            lVar6 = *(longlong *)(lVar5 + 0x18);
           }
           else {
-            lVar8 = *(longlong *)(lVar7 + 0x10);
-            lVar16 = lVar7;
+            lVar6 = *(longlong *)(lVar5 + 0x10);
+            lVar13 = lVar5;
           }
-          lVar7 = lVar8;
-        } while (lVar8 != 0);
-        if ((lVar16 == 0x1489b94a8) || (uVar11 < *(uint *)(lVar16 + 0x20))) goto LAB_1402511a7;
-        lVar7 = *(longlong *)(lVar16 + 0x28);
+          lVar5 = lVar6;
+        } while (lVar6 != 0);
+        if ((lVar13 == 0x1489b94a8) || (uVar9 < *(uint *)(lVar13 + 0x20))) goto LAB_1402511a7;
+        lVar5 = *(longlong *)(lVar13 + 0x28);
       }
-      Scr_RegisterSharedParameterAIASMTreeName(psVar6,*(scr_string_t *)(lVar7 + 0xc));
-      uVar10 = 0;
-      if (*(int *)(lVar7 + 0x18) != 0) {
-        lVar16 = *(longlong *)(lVar7 + 0x10);
+      Scr_RegisterSharedParameterAIASMTreeName(psVar4,*(scr_string_t *)(lVar5 + 0xc));
+      uVar8 = 0;
+      if (*(int *)(lVar5 + 0x18) != 0) {
+        lVar13 = *(longlong *)(lVar5 + 0x10);
         do {
-          uVar9 = 0;
-          lVar14 = uVar10 * 0x70;
-          lVar8 = lVar16;
-          if (*(int *)(lVar16 + 0x20 + lVar14) != 0) {
+          uVar7 = 0;
+          lVar11 = uVar8 * 0x70;
+          lVar6 = lVar13;
+          if (*(int *)(lVar13 + 0x20 + lVar11) != 0) {
             do {
-              sVar3 = *(scr_string_t *)(*(longlong *)(lVar16 + 0x18 + lVar14) + 8 + uVar9 * 0x38);
-              if (sVar3 != 0) {
-                Scr_RegisterSharedParameterAIASMTreeName(psVar6,sVar3);
-                lVar16 = *(longlong *)(lVar7 + 0x10);
-                lVar8 = lVar16;
+              sVar2 = *(scr_string_t *)(*(longlong *)(lVar13 + 0x18 + lVar11) + 8 + uVar7 * 0x38);
+              if (sVar2 != 0) {
+                Scr_RegisterSharedParameterAIASMTreeName(psVar4,sVar2);
+                lVar13 = *(longlong *)(lVar5 + 0x10);
+                lVar6 = lVar13;
               }
-              uVar11 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar11;
-            } while (uVar11 < *(uint *)(lVar16 + 0x20 + lVar14));
+              uVar9 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar9;
+            } while (uVar9 < *(uint *)(lVar13 + 0x20 + lVar11));
           }
-          uVar11 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar11;
-          lVar16 = lVar8;
-        } while (uVar11 < *(uint *)(lVar7 + 0x18));
+          uVar9 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar9;
+          lVar13 = lVar6;
+        } while (uVar9 < *(uint *)(lVar5 + 0x18));
       }
     }
-    iVar20 = iVar20 + 1;
-  } while (iVar20 < 0x40);
-  psVar6 = ScriptContext_GetFromAnimUser(param_1);
-  uVar11 = 0;
+    animsetIndex = animsetIndex + 1;
+  } while (animsetIndex < 0x40);
+  psVar4 = ScriptContext_GetFromAnimUser(user);
+  uVar9 = 0;
   do {
-    sVar3 = BG_PlayerASM_GetAnimsetNameByIndexNetConst(uVar11);
-    if (sVar3 != 0) {
-      uVar15 = SL_GetRawHash(sVar3);
-      lVar16 = 0x1489b94a8;
-      lVar7 = g_animsetCache._3088_8_;
+    sVar2 = BG_PlayerASM_GetAnimsetNameByIndexNetConst(uVar9);
+    if (sVar2 != 0) {
+      uVar12 = SL_GetRawHash(sVar2);
+      lVar13 = 0x1489b94a8;
+      lVar5 = g_animsetCache._3088_8_;
       if (g_animsetCache._3088_8_ == 0) {
 LAB_14025126b:
-        lVar7 = 0;
+        lVar5 = 0;
       }
       else {
         do {
-          if (*(uint *)(lVar7 + 0x20) < uVar15) {
-            lVar8 = *(longlong *)(lVar7 + 0x18);
+          if (*(uint *)(lVar5 + 0x20) < uVar12) {
+            lVar6 = *(longlong *)(lVar5 + 0x18);
           }
           else {
-            lVar8 = *(longlong *)(lVar7 + 0x10);
-            lVar16 = lVar7;
+            lVar6 = *(longlong *)(lVar5 + 0x10);
+            lVar13 = lVar5;
           }
-          lVar7 = lVar8;
-        } while (lVar8 != 0);
-        if ((lVar16 == 0x1489b94a8) || (uVar15 < *(uint *)(lVar16 + 0x20))) goto LAB_14025126b;
-        lVar7 = *(longlong *)(lVar16 + 0x28);
+          lVar5 = lVar6;
+        } while (lVar6 != 0);
+        if ((lVar13 == 0x1489b94a8) || (uVar12 < *(uint *)(lVar13 + 0x20))) goto LAB_14025126b;
+        lVar5 = *(longlong *)(lVar13 + 0x28);
       }
-      Scr_RegisterSharedParameterPlayerTreeName(psVar6,*(scr_string_t *)(lVar7 + 0xc));
-      uVar10 = 0;
-      if (*(int *)(lVar7 + 0x18) != 0) {
-        lVar16 = *(longlong *)(lVar7 + 0x10);
+      Scr_RegisterSharedParameterPlayerTreeName(psVar4,*(scr_string_t *)(lVar5 + 0xc));
+      uVar8 = 0;
+      if (*(int *)(lVar5 + 0x18) != 0) {
+        lVar13 = *(longlong *)(lVar5 + 0x10);
         do {
-          uVar9 = 0;
-          lVar14 = uVar10 * 0x70;
-          lVar8 = lVar16;
-          if (*(int *)(lVar14 + 0x20 + lVar16) != 0) {
+          uVar7 = 0;
+          lVar11 = uVar8 * 0x70;
+          lVar6 = lVar13;
+          if (*(int *)(lVar11 + 0x20 + lVar13) != 0) {
             do {
-              sVar3 = *(scr_string_t *)(uVar9 * 0x38 + 8 + *(longlong *)(lVar14 + 0x18 + lVar16));
-              if (sVar3 != 0) {
-                Scr_RegisterSharedParameterPlayerTreeName(psVar6,sVar3);
-                lVar16 = *(longlong *)(lVar7 + 0x10);
-                lVar8 = lVar16;
+              sVar2 = *(scr_string_t *)(uVar7 * 0x38 + 8 + *(longlong *)(lVar11 + 0x18 + lVar13));
+              if (sVar2 != 0) {
+                Scr_RegisterSharedParameterPlayerTreeName(psVar4,sVar2);
+                lVar13 = *(longlong *)(lVar5 + 0x10);
+                lVar6 = lVar13;
               }
-              uVar15 = (int)uVar9 + 1;
-              uVar9 = (ulonglong)uVar15;
-            } while (uVar15 < *(uint *)(lVar14 + 0x20 + lVar16));
+              uVar12 = (int)uVar7 + 1;
+              uVar7 = (ulonglong)uVar12;
+            } while (uVar12 < *(uint *)(lVar11 + 0x20 + lVar13));
           }
-          uVar15 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar15;
-          lVar16 = lVar8;
-        } while (uVar15 < *(uint *)(lVar7 + 0x18));
+          uVar12 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar12;
+          lVar13 = lVar6;
+        } while (uVar12 < *(uint *)(lVar5 + 0x18));
       }
     }
-    uVar11 = uVar11 + 1;
-    if (0x3f < (int)uVar11) {
+    uVar9 = uVar9 + 1;
+    if (0x3f < (int)uVar9) {
       return;
     }
   } while( true );
@@ -2162,23 +2165,23 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,pair<unsigned_int,Animset_*> *param_2,
-             bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<unsigned_int,Animset_*> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  Animset *pAVar2;
+  Animset *p_node;
+  uint uVar2;
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
   undefined7 in_register_00000089;
-  uint *puVar7;
+  uint *puVar6;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar7 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<unsigned_int,Animset_*> *)0x0) {
+  puVar6 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<unsigned_int,Animset_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -2196,43 +2199,44 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_al
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pAVar2 = (Animset *)*plVar1;
-  *plVar1 = (longlong)pAVar2->name;
-  uVar3 = puVar7[0];
-  uVar4 = puVar7[1];
-  uVar5 = puVar7[2];
-  uVar6 = puVar7[3];
-  pAVar2->name = (char *)((ulonglong)uStack_44 << 0x20);
-  *(pair<unsigned_int,Animset_*> **)&pAVar2->constName = param_2;
-  pAVar2->states = (AnimsetState *)0x0;
-  *(red_black_tree_node_base **)&pAVar2->numStates = (red_black_tree_node_base *)0x0;
-  pAVar2->mode = uVar3;
-  pAVar2->startStateName = uVar4;
-  pAVar2->startAliasName = uVar5;
-  pAVar2->clearStateName = uVar6;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pAVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pAVar2;
+  p_node = (Animset *)*plVar1;
+  *plVar1 = (longlong)p_node->name;
+  uVar2 = puVar6[0];
+  uVar3 = puVar6[1];
+  uVar4 = puVar6[2];
+  uVar5 = puVar6[3];
+  p_node->name = (char *)((ulonglong)uStack_44 << 0x20);
+  *(pair<unsigned_int,Animset_*> **)&p_node->constName = r_element;
+  p_node->states = (AnimsetState *)0x0;
+  *(red_black_tree_node_base **)&p_node->numStates = (red_black_tree_node_base *)0x0;
+  p_node->mode = uVar2;
+  p_node->startStateName = uVar3;
+  p_node->startAliasName = uVar4;
+  p_node->clearStateName = uVar5;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*puVar7 < param_2[2].first)))) {
-      *(Animset **)(param_2 + 1) = pAVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pAVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*puVar6 < r_element[2].first))))
+    {
+      *(Animset **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_1402574f9;
     }
-    param_2[1].second = pAVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1402574f9;
+    r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1402574f9;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pAVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_1402574f9:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pAVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(Animset **)param_1 = pAVar2;
+  *(Animset **)p_insert = p_node;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,ntl::pair<unsigned_int,Animset_*>_*,ntl::pair<unsigned_int,Animset_*>_&>
-          )(red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)p_insert;
 }
 
 
@@ -2248,23 +2252,23 @@ LAB_1402574f9:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Animset_FindAnimTreesPerMode(ASM_Mode param_1,int param_2)
+void __cdecl Animset_FindAnimTreesPerMode(ASM_Mode mode,int animUser)
 
 {
   scr_string_t sVar1;
   uint uVar2;
   BgStatic *pBVar3;
   longlong lVar4;
-  scrContext_t *psVar5;
-  char *pcVar6;
-  scr_animtree_t sVar7;
-  undefined8 uVar8;
-  longlong lVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  uint uVar13;
-  undefined8 *puVar14;
+  scrContext_t *scrContext;
+  char *pcVar5;
+  scr_animtree_t sVar6;
+  undefined8 uVar7;
+  longlong lVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  uint animsetIndex;
+  undefined8 *puVar12;
   undefined1 auStackY_b8 [32];
   char local_78 [64];
   ulonglong local_38;
@@ -2277,19 +2281,19 @@ void __cdecl Animset_FindAnimTreesPerMode(ASM_Mode param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x2d5,
                        ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
   }
-  psVar5 = ScriptContext_GetFromAnimUser(param_2);
-  puVar14 = (undefined8 *)(lVar4 + 0x4a48);
-  uVar13 = 0;
+  scrContext = ScriptContext_GetFromAnimUser(animUser);
+  puVar12 = (undefined8 *)(lVar4 + 0x4a48);
+  animsetIndex = 0;
   do {
-    if (param_1 == ASM_MODE_AI) {
-      sVar1 = BG_AnimationState_GetAnimsetNameByIndex(uVar13);
+    if (mode == ASM_MODE_AI) {
+      sVar1 = BG_AnimationState_GetAnimsetNameByIndex(animsetIndex);
     }
     else {
-      sVar1 = BG_PlayerASM_GetAnimsetNameByIndexNetConst(uVar13);
+      sVar1 = BG_PlayerASM_GetAnimsetNameByIndexNetConst(animsetIndex);
     }
     if (sVar1 != 0) {
       uVar2 = SL_GetRawHash(sVar1);
-      lVar9 = 0x1489b94a8;
+      lVar8 = 0x1489b94a8;
       lVar4 = g_animsetCache._3088_8_;
       if (g_animsetCache._3088_8_ == 0) {
 LAB_1402502c7:
@@ -2298,59 +2302,59 @@ LAB_1402502c7:
       else {
         do {
           if (*(uint *)(lVar4 + 0x20) < uVar2) {
-            lVar12 = *(longlong *)(lVar4 + 0x18);
+            lVar11 = *(longlong *)(lVar4 + 0x18);
           }
           else {
-            lVar12 = *(longlong *)(lVar4 + 0x10);
-            lVar9 = lVar4;
+            lVar11 = *(longlong *)(lVar4 + 0x10);
+            lVar8 = lVar4;
           }
-          lVar4 = lVar12;
-        } while (lVar12 != 0);
-        if ((lVar9 == 0x1489b94a8) || (uVar2 < *(uint *)(lVar9 + 0x20))) goto LAB_1402502c7;
-        lVar4 = *(longlong *)(lVar9 + 0x28);
+          lVar4 = lVar11;
+        } while (lVar11 != 0);
+        if ((lVar8 == 0x1489b94a8) || (uVar2 < *(uint *)(lVar8 + 0x20))) goto LAB_1402502c7;
+        lVar4 = *(longlong *)(lVar8 + 0x28);
       }
       if (*(scr_string_t *)(lVar4 + 0xc) == 0) {
         Core_strcpy(local_78,0x40,"generic_human");
       }
       else {
-        pcVar6 = SL_ConvertToString(*(scr_string_t *)(lVar4 + 0xc));
-        Core_strcpy(local_78,0x40,pcVar6);
-        pcVar6 = strstr(local_78,".atr");
-        if (pcVar6 != (char *)0x0) {
-          *pcVar6 = '\0';
+        pcVar5 = SL_ConvertToString(*(scr_string_t *)(lVar4 + 0xc));
+        Core_strcpy(local_78,0x40,pcVar5);
+        pcVar5 = strstr(local_78,".atr");
+        if (pcVar5 != (char *)0x0) {
+          *pcVar5 = '\0';
         }
       }
-      sVar7 = Scr_FindAnimTree(psVar5,local_78);
-      if (param_1 == ASM_MODE_AI) {
-        puVar14[-0x80] = sVar7.anims;
+      sVar6 = Scr_FindAnimTree(scrContext,local_78);
+      if (mode == ASM_MODE_AI) {
+        puVar12[-0x80] = sVar6.anims;
       }
       else {
         uVar2 = SL_GetRawHash(sVar1);
-        lVar9 = 0x1489b94a8;
+        lVar8 = 0x1489b94a8;
         lVar4 = g_animsetCache._3088_8_;
         if (g_animsetCache._3088_8_ == 0) {
 LAB_140250387:
-          uVar8 = 0;
+          uVar7 = 0;
         }
         else {
           do {
             if (*(uint *)(lVar4 + 0x20) < uVar2) {
-              lVar12 = *(longlong *)(lVar4 + 0x18);
+              lVar11 = *(longlong *)(lVar4 + 0x18);
             }
             else {
-              lVar12 = *(longlong *)(lVar4 + 0x10);
-              lVar9 = lVar4;
+              lVar11 = *(longlong *)(lVar4 + 0x10);
+              lVar8 = lVar4;
             }
-            lVar4 = lVar12;
-          } while (lVar12 != 0);
-          if ((lVar9 == 0x1489b94a8) || (uVar2 < *(uint *)(lVar9 + 0x20))) goto LAB_140250387;
-          uVar8 = *(undefined8 *)(lVar9 + 0x28);
+            lVar4 = lVar11;
+          } while (lVar11 != 0);
+          if ((lVar8 == 0x1489b94a8) || (uVar2 < *(uint *)(lVar8 + 0x20))) goto LAB_140250387;
+          uVar7 = *(undefined8 *)(lVar8 + 0x28);
         }
-        *puVar14 = uVar8;
-        puVar14[-0x40] = sVar7.anims;
+        *puVar12 = uVar7;
+        puVar12[-0x40] = sVar6.anims;
       }
       uVar2 = SL_GetRawHash(sVar1);
-      lVar9 = 0x1489b94a8;
+      lVar8 = 0x1489b94a8;
       lVar4 = g_animsetCache._3088_8_;
       if (g_animsetCache._3088_8_ == 0) {
 LAB_1402503ef:
@@ -2360,41 +2364,41 @@ LAB_1402503ef:
       }
       do {
         if (*(uint *)(lVar4 + 0x20) < uVar2) {
-          lVar12 = *(longlong *)(lVar4 + 0x18);
+          lVar11 = *(longlong *)(lVar4 + 0x18);
         }
         else {
-          lVar12 = *(longlong *)(lVar4 + 0x10);
-          lVar9 = lVar4;
+          lVar11 = *(longlong *)(lVar4 + 0x10);
+          lVar8 = lVar4;
         }
-        lVar4 = lVar12;
-      } while (lVar12 != 0);
-      if (((lVar9 == 0x1489b94a8) || (uVar2 < *(uint *)(lVar9 + 0x20))) ||
-         (lVar4 = *(longlong *)(lVar9 + 0x28), lVar4 == 0)) goto LAB_1402503ef;
+        lVar4 = lVar11;
+      } while (lVar11 != 0);
+      if (((lVar8 == 0x1489b94a8) || (uVar2 < *(uint *)(lVar8 + 0x20))) ||
+         (lVar4 = *(longlong *)(lVar8 + 0x28), lVar4 == 0)) goto LAB_1402503ef;
       uVar2 = 0;
       if (*(int *)(lVar4 + 0x18) != 0) {
         do {
-          uVar11 = 0;
-          lVar9 = (ulonglong)uVar2 * 0x70 + *(longlong *)(lVar4 + 0x10);
-          if (*(int *)(lVar9 + 0x20) != 0) {
+          uVar10 = 0;
+          lVar8 = (ulonglong)uVar2 * 0x70 + *(longlong *)(lVar4 + 0x10);
+          if (*(int *)(lVar8 + 0x20) != 0) {
             do {
-              lVar12 = uVar11 * 0x38 + *(longlong *)(lVar9 + 0x18);
-              sVar1 = *(scr_string_t *)(lVar12 + 8);
+              lVar11 = uVar10 * 0x38 + *(longlong *)(lVar8 + 0x18);
+              sVar1 = *(scr_string_t *)(lVar11 + 8);
               if (sVar1 != 0) {
-                pcVar6 = SL_ConvertToString(sVar1);
-                sVar7 = Scr_FindAnimTree(psVar5,pcVar6);
-                *(XAnim_s **)(lVar12 + 0x28) = sVar7.anims;
+                pcVar5 = SL_ConvertToString(sVar1);
+                sVar6 = Scr_FindAnimTree(scrContext,pcVar5);
+                *(XAnim_s **)(lVar11 + 0x28) = sVar6.anims;
               }
-              uVar10 = (int)uVar11 + 1;
-              uVar11 = (ulonglong)uVar10;
-            } while (uVar10 < *(uint *)(lVar9 + 0x20));
+              uVar9 = (int)uVar10 + 1;
+              uVar10 = (ulonglong)uVar9;
+            } while (uVar9 < *(uint *)(lVar8 + 0x20));
           }
           uVar2 = uVar2 + 1;
         } while (uVar2 < *(uint *)(lVar4 + 0x18));
       }
     }
-    uVar13 = uVar13 + 1;
-    puVar14 = puVar14 + 1;
-    if (0x3f < (int)uVar13) {
+    animsetIndex = animsetIndex + 1;
+    puVar12 = puVar12 + 1;
+    if (0x3f < (int)animsetIndex) {
       return;
     }
   } while( true );
@@ -2412,17 +2416,17 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2435,46 +2439,46 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_al
 
 void __cdecl
 PlayerAnimset_ValidateFacialAnimNodes
-          (XAnim_s *param_1,scr_string_t param_2,XAnimParameterBinding *param_3,void *param_4)
+          (XAnim_s *anims,scr_string_t gameParameterName,XAnimParameterBinding *binding,
+          void *funcData)
 
 {
   ushort uVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_3 == (XAnimParameterBinding *)0x0) {
+  if (binding == (XAnimParameterBinding *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x30c,
                        ASSERT_TYPE_ASSERT,"(binding)","%s");
   }
-  if (param_1 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x30d,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_4 == (void *)0x0) {
+  if (funcData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x30e,
                        ASSERT_TYPE_ASSERT,"(funcData)","%s");
   }
-  uVar1 = param_3->destAnimIndex;
-  if (param_1->entries + uVar1 == (XAnimEntry *)0x0) {
+  uVar1 = binding->destAnimIndex;
+  if (anims->entries + uVar1 == (XAnimEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(animEntry)","%s");
   }
-  bVar2 = XAnimIsCustomNodeType(param_1->entries[uVar1].nodeType);
+  bVar2 = XAnimIsCustomNodeType(anims->entries[uVar1].nodeType);
   if (bVar2) {
-    iVar3 = XAnimIsLeafNode(param_1,(uint)uVar1);
+    iVar3 = XAnimIsLeafNode(anims,(uint)uVar1);
     if ((iVar3 == 0) &&
-       (iVar3 = XAnimGetNumChildren(param_1,(uint)uVar1), iVar3 < *(int *)((longlong)param_4 + 8)))
-    {
-      if (*(longlong *)param_4 == 0) {
+       (iVar3 = XAnimGetNumChildren(anims,(uint)uVar1), iVar3 < *(int *)((longlong)funcData + 8))) {
+      if (*(longlong *)funcData == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x31b,
                            ASSERT_TYPE_ASSERT,"(facialFuncData->suitDef)","%s");
       }
-      XAnimGetAnimDebugName(param_1,(uint)uVar1);
+      XAnimGetAnimDebugName(anims,(uint)uVar1);
       Com_PrintError(0x13,
                      "PlayerASM facial node \'%s\' in \'%s\' tree has only (%d) child anim(s) but found facial type index (%d) in suit \'%s\'. Check the suit definition or add more child animations.\n"
                     );
@@ -2493,77 +2497,78 @@ PlayerAnimset_ValidateFacialAnimNodes
 
 void __cdecl
 PlayerAnimset_ValidateAddons
-          (uint param_1,Animset *param_2,XAnim_s *param_3,uint param_4,AnimsetAlias *param_5)
+          (uint animClassIndex,Animset *pAnimset,XAnim_s *anims,uint stateIndex,AnimsetAlias *alias)
 
 {
   ushort uVar1;
   scr_string_t sVar2;
-  scr_string_t sVar3;
-  PlayerAnimsetAlias *pPVar4;
-  bool bVar5;
-  int iVar6;
-  uint uVar7;
-  AnimsetState *pAVar8;
-  ulonglong uVar9;
-  AnimsetAlias *pAVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  scr_string_t stateName;
+  PlayerAnimsetAlias *pPVar3;
+  bool bVar4;
+  int iVar5;
+  uint uVar6;
+  AnimsetState *pAVar7;
+  ulonglong uVar8;
+  AnimsetAlias *pAVar9;
+  uint uVar10;
+  ulonglong uVar11;
   int local_res18 [2];
   uint local_res20;
   AnimsetState *local_58 [3];
   
-  local_res20 = param_4;
-  if (param_2 == (Animset *)0x0) {
+  local_res20 = stateIndex;
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x328,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_3 == (XAnim_s *)0x0) {
+  if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x329,
                        ASSERT_TYPE_ASSERT,"(anims)","%s");
   }
-  if (param_5 == (AnimsetAlias *)0x0) {
+  if (alias == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x32a,
                        ASSERT_TYPE_ASSERT,"(alias)","%s");
   }
-  pPVar4 = (param_5->u).m_PlayerAnimsetAlias;
-  if (pPVar4 != (PlayerAnimsetAlias *)0x0) {
-    uVar11 = 0;
-    if (pPVar4->numAliasAddons != 0) {
+  pPVar3 = (alias->u).m_PlayerAnimsetAlias;
+  if (pPVar3 != (PlayerAnimsetAlias *)0x0) {
+    uVar10 = 0;
+    if (pPVar3->numAliasAddons != 0) {
       do {
-        sVar2 = pPVar4->aliasAddons[uVar11].aliasName;
-        if ((((sVar2 != 0) && (sVar3 = pPVar4->aliasAddons[uVar11].stateName, sVar3 != 0)) &&
-            (bVar5 = BG_PlayerASM_GetStateInfoByName(param_1,sVar3,local_58,local_res18), bVar5)) &&
-           (uVar12 = 0, pAVar8 = local_58[0], local_58[0]->numAnimAliases != 0)) {
+        sVar2 = pPVar3->aliasAddons[uVar10].aliasName;
+        if ((((sVar2 != 0) && (stateName = pPVar3->aliasAddons[uVar10].stateName, stateName != 0))
+            && (bVar4 = BG_PlayerASM_GetStateInfoByName
+                                  (animClassIndex,stateName,local_58,local_res18), bVar4)) &&
+           (uVar11 = 0, pAVar7 = local_58[0], local_58[0]->numAnimAliases != 0)) {
           do {
-            pAVar10 = pAVar8->animAliases + uVar12;
-            if ((pAVar10->name == sVar2) && (uVar9 = 0, pAVar10->numAnims != 0)) {
+            pAVar9 = pAVar7->animAliases + uVar11;
+            if ((pAVar9->name == sVar2) && (uVar8 = 0, pAVar9->numAnims != 0)) {
               do {
-                uVar1 = pAVar10->anims[uVar9].anim.field0_0x0._s_0.index;
+                uVar1 = pAVar9->anims[uVar8].anim.field0_0x0._s_0.index;
                 if (uVar1 != 0) {
-                  iVar6 = XAnimIsLeafNode(param_3,(uint)uVar1);
-                  if (((iVar6 != 0) && (uVar7 = XAnimGetTreeParent(param_3,(uint)uVar1), uVar7 != 0)
-                      ) && (bVar5 = XAnimBlendSpace_IsBlendspaceNode(param_3,uVar7), bVar5)) {
-                    SL_ConvertToString(pAVar10->name);
-                    SL_ConvertToString(param_5->name);
-                    SL_ConvertToString(param_2->states[local_res20].name);
+                  iVar5 = XAnimIsLeafNode(anims,(uint)uVar1);
+                  if (((iVar5 != 0) && (uVar6 = XAnimGetTreeParent(anims,(uint)uVar1), uVar6 != 0))
+                     && (bVar4 = XAnimBlendSpace_IsBlendspaceNode(anims,uVar6), bVar4)) {
+                    SL_ConvertToString(pAVar9->name);
+                    SL_ConvertToString(alias->name);
+                    SL_ConvertToString(pAnimset->states[local_res20].name);
                     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c9b4a0);
                     return;
                   }
                 }
-                uVar7 = (int)uVar9 + 1;
-                uVar9 = (ulonglong)uVar7;
-                pAVar8 = local_58[0];
-              } while (uVar7 < pAVar10->numAnims);
+                uVar6 = (int)uVar8 + 1;
+                uVar8 = (ulonglong)uVar6;
+                pAVar7 = local_58[0];
+              } while (uVar6 < pAVar9->numAnims);
             }
-            uVar7 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar7;
-          } while (uVar7 < pAVar8->numAnimAliases);
+            uVar6 = (int)uVar11 + 1;
+            uVar11 = (ulonglong)uVar6;
+          } while (uVar6 < pAVar7->numAnimAliases);
         }
-        uVar11 = uVar11 + 1;
-      } while (uVar11 < pPVar4->numAliasAddons);
+        uVar10 = uVar10 + 1;
+      } while (uVar10 < pPVar3->numAliasAddons);
     }
     return;
   }
@@ -2597,74 +2602,75 @@ PlayerAnimset_ValidateAddons
 void __cdecl PlayerAnimset_ValidateAnimTrees(void)
 
 {
-  XAnim_s *pXVar1;
-  Animset *pAVar2;
-  bool bVar3;
-  BgStatic *pBVar4;
-  longlong lVar5;
-  AnimsetState *pAVar6;
-  longlong *plVar7;
-  uint uVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  uint uVar11;
+  XAnim_s *anims;
+  Animset *pAnimset;
+  bool bVar1;
+  BgStatic *pBVar2;
+  longlong lVar3;
+  AnimsetState *pAVar4;
+  longlong *plVar5;
+  uint stateIndex;
+  uint uVar6;
+  ulonglong uVar7;
+  uint animClassIndex;
   SuitDef *local_38;
   int local_30;
   
-  bVar3 = PlayerASM_IsEnabled();
-  if (bVar3) {
-    pBVar4 = BgStatic::GetActiveStatics();
-    lVar5 = (**(code **)((longlong)*pBVar4 + 0x10))(pBVar4);
-    if (lVar5 == 0) {
+  bVar1 = PlayerASM_IsEnabled();
+  if (bVar1) {
+    pBVar2 = BgStatic::GetActiveStatics();
+    lVar3 = (**(code **)((longlong)*pBVar2 + 0x10))(pBVar2);
+    if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x36f,
                          ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
     }
     local_30 = BG_GetSuitMaxFacialTypes(&local_38);
-    uVar11 = 0;
-    plVar7 = (longlong *)(lVar5 + 0x4a48);
+    animClassIndex = 0;
+    plVar5 = (longlong *)(lVar3 + 0x4a48);
     do {
-      pXVar1 = (XAnim_s *)plVar7[-0x40];
-      if (pXVar1 != (XAnim_s *)0x0) {
+      anims = (XAnim_s *)plVar5[-0x40];
+      if (anims != (XAnim_s *)0x0) {
         XAnimCustomNodeVisitBindingsByParameterName
-                  (pXVar1,scr_const.playerASM_facial_type,DYNAMIC,
+                  (anims,scr_const.playerASM_facial_type,DYNAMIC,
                    PlayerAnimset_ValidateFacialAnimNodes,&local_38);
-        if (*plVar7 != 0) {
-          if (*(int *)(*plVar7 + 0x20) != 1) {
+        if (*plVar5 != 0) {
+          if (*(int *)(*plVar5 + 0x20) != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                                0x386,ASSERT_TYPE_ASSERT,
                                "(bgameAnim->playerAnimset[animClassIndex]->mode == ASM_MODE_PLAYER)"
                                ,"%s");
           }
-          pAVar2 = (Animset *)*plVar7;
-          uVar8 = 0;
-          if (pAVar2->numStates != 0) {
+          pAnimset = (Animset *)*plVar5;
+          stateIndex = 0;
+          if (pAnimset->numStates != 0) {
             do {
-              pAVar6 = pAVar2->states;
-              uVar10 = 0;
-              if (pAVar6[uVar8].numAnimAliases != 0) {
+              pAVar4 = pAnimset->states;
+              uVar7 = 0;
+              if (pAVar4[stateIndex].numAnimAliases != 0) {
                 do {
-                  if (pAVar6[uVar8].animAliases + uVar10 == (AnimsetAlias *)0x0) {
+                  if (pAVar4[stateIndex].animAliases + uVar7 == (AnimsetAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp"
                                        ,0x38f,ASSERT_TYPE_ASSERT,"(alias)","%s");
                   }
                   PlayerAnimset_ValidateAddons
-                            (uVar11,pAVar2,pXVar1,uVar8,pAVar6[uVar8].animAliases + uVar10);
-                  pAVar6 = pAVar2->states;
-                  uVar9 = (int)uVar10 + 1;
-                  uVar10 = (ulonglong)uVar9;
-                } while (uVar9 < pAVar6[uVar8].numAnimAliases);
+                            (animClassIndex,pAnimset,anims,stateIndex,
+                             pAVar4[stateIndex].animAliases + uVar7);
+                  pAVar4 = pAnimset->states;
+                  uVar6 = (int)uVar7 + 1;
+                  uVar7 = (ulonglong)uVar6;
+                } while (uVar6 < pAVar4[stateIndex].numAnimAliases);
               }
-              uVar8 = uVar8 + 1;
-            } while (uVar8 < pAVar2->numStates);
+              stateIndex = stateIndex + 1;
+            } while (stateIndex < pAnimset->numStates);
           }
         }
       }
-      plVar7 = plVar7 + 1;
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < 0x40);
+      plVar5 = plVar5 + 1;
+      animClassIndex = animClassIndex + 1;
+    } while (animClassIndex < 0x40);
   }
   return;
 }
@@ -2672,11 +2678,11 @@ void __cdecl PlayerAnimset_ValidateAnimTrees(void)
 
 // 140250190  Animset_FindAnimTrees  (bgame/bg_animset_util.cpp:927)
 
-void __cdecl Animset_FindAnimTrees(int param_1)
+void __cdecl Animset_FindAnimTrees(int animUser)
 
 {
-  Animset_FindAnimTreesPerMode(ASM_MODE_AI,param_1);
-  Animset_FindAnimTreesPerMode(ASM_MODE_PLAYER,param_1);
+  Animset_FindAnimTreesPerMode(ASM_MODE_AI,animUser);
+  Animset_FindAnimTreesPerMode(ASM_MODE_PLAYER,animUser);
   return;
 }
 
@@ -2690,31 +2696,31 @@ void __cdecl Animset_FindAnimTrees(int param_1)
 
 bool __cdecl
 Animset_GetAnimInfo_Internal
-          (Animset *param_1,AnimsetState *param_2,scr_string_t param_3,AnimsetAlias **param_4)
+          (Animset *animset,AnimsetState *pState,scr_string_t aliasName,AnimsetAlias **outAlias)
 
 {
   AnimsetAlias *pAVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_4 == (AnimsetAlias **)0x0) {
+  if (outAlias == (AnimsetAlias **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3a7,
                        ASSERT_TYPE_ASSERT,"(outAlias)","%s");
   }
-  if (param_2 != (AnimsetState *)0x0) {
+  if (pState != (AnimsetState *)0x0) {
     uVar3 = 0;
-    if (param_2->numAnimAliases != 0) {
+    if (pState->numAnimAliases != 0) {
       do {
-        pAVar1 = param_2->animAliases + uVar3;
-        if (pAVar1->name == param_3) goto LAB_140250981;
+        pAVar1 = pState->animAliases + uVar3;
+        if (pAVar1->name == aliasName) goto LAB_140250981;
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
-      } while (uVar2 < param_2->numAnimAliases);
+      } while (uVar2 < pState->numAnimAliases);
     }
     pAVar1 = (AnimsetAlias *)0x0;
 LAB_140250981:
-    *param_4 = pAVar1;
+    *outAlias = pAVar1;
     if (pAVar1 != (AnimsetAlias *)0x0) {
       return true;
     }
@@ -2733,44 +2739,45 @@ LAB_140250981:
 
 bool __cdecl
 BG_Animset_GetCompleteAliasInfo
-          (scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,AnimsetAlias **param_4)
+          (scr_string_t animsetName,scr_string_t stateName,scr_string_t aliasName,
+          AnimsetAlias **outAlias)
 
 {
-  Animset *pAVar1;
-  bool bVar2;
-  uint uVar3;
-  AnimsetState *pAVar4;
+  Animset *pAnimset;
+  bool bVar1;
+  uint uVar2;
+  AnimsetState *pState;
+  longlong lVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  longlong lVar7;
   
-  if (param_4 == (AnimsetAlias **)0x0) {
+  if (outAlias == (AnimsetAlias **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3c5,
                        ASSERT_TYPE_ASSERT,"(outAlias)","%s");
   }
-  uVar3 = SL_GetRawHash(param_1);
-  lVar7 = 0x1489b94a8;
-  lVar5 = g_animsetCache._3088_8_;
+  uVar2 = SL_GetRawHash(animsetName);
+  lVar5 = 0x1489b94a8;
+  lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar5 + 0x20) < uVar3) {
-        lVar6 = *(longlong *)(lVar5 + 0x18);
+      if (*(uint *)(lVar3 + 0x20) < uVar2) {
+        lVar4 = *(longlong *)(lVar3 + 0x18);
       }
       else {
-        lVar6 = *(longlong *)(lVar5 + 0x10);
-        lVar7 = lVar5;
+        lVar4 = *(longlong *)(lVar3 + 0x10);
+        lVar5 = lVar3;
       }
-      lVar5 = lVar6;
-    } while (lVar6 != 0);
-    if (((lVar7 != 0x1489b94a8) && (*(uint *)(lVar7 + 0x20) <= uVar3)) &&
-       (pAVar1 = *(Animset **)(lVar7 + 0x28), pAVar1 != (Animset *)0x0)) {
+      lVar3 = lVar4;
+    } while (lVar4 != 0);
+    if (((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar2)) &&
+       (pAnimset = *(Animset **)(lVar5 + 0x28), pAnimset != (Animset *)0x0)) {
       Profile_Begin(0x122);
-      if (param_4 != (AnimsetAlias **)0x0) {
-        pAVar4 = Animset_FindState(pAVar1,param_2);
-        bVar2 = Animset_GetAnimInfo_Internal(pAVar1,pAVar4,param_3,param_4);
+      if (outAlias != (AnimsetAlias **)0x0) {
+        pState = Animset_FindState(pAnimset,stateName);
+        bVar1 = Animset_GetAnimInfo_Internal(pAnimset,pState,aliasName,outAlias);
         Profile_EndInternal((double *)0x0);
-        return bVar2;
+        return bVar1;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3bd,
@@ -2790,18 +2797,18 @@ BG_Animset_GetCompleteAliasInfo
 
 bool __cdecl
 BG_Animset_GetCompleteAliasInfo
-          (Animset *param_1,AnimsetState *param_2,scr_string_t param_3,AnimsetAlias **param_4)
+          (Animset *pAnimset,AnimsetState *pState,scr_string_t aliasName,AnimsetAlias **outAlias)
 
 {
   bool bVar1;
   
-  if (param_4 == (AnimsetAlias **)0x0) {
+  if (outAlias == (AnimsetAlias **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(outAlias)","%s");
   }
   Profile_Begin(0x122);
-  bVar1 = Animset_GetAnimInfo_Internal(param_1,param_2,param_3,param_4);
+  bVar1 = Animset_GetAnimInfo_Internal(pAnimset,pState,aliasName,outAlias);
   Profile_EndInternal((double *)0x0);
   return bVar1;
 }
@@ -2816,27 +2823,27 @@ BG_Animset_GetCompleteAliasInfo
 
 bool __cdecl
 BG_Animset_GetStateInfoByName
-          (Animset *param_1,scr_string_t param_2,AnimsetState **param_3,int *param_4)
+          (Animset *animset,scr_string_t stateName,AnimsetState **outState,int *pOutStateIndex)
 
 {
   AnimsetState *pAVar1;
   bool bVar2;
   
-  if (param_3 == (AnimsetState **)0x0) {
+  if (outState == (AnimsetState **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3de,
                        ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
-  if (param_1 == (Animset *)0x0) {
+  if (animset == (Animset *)0x0) {
     bVar2 = false;
   }
   else {
-    pAVar1 = Animset_FindState(param_1,param_2);
-    *param_3 = pAVar1;
-    if ((param_4 != (int *)0x0) && (pAVar1 != (AnimsetState *)0x0)) {
-      *param_4 = (int)(((longlong)pAVar1 - (longlong)param_1->states) / 0x70);
+    pAVar1 = Animset_FindState(animset,stateName);
+    *outState = pAVar1;
+    if ((pOutStateIndex != (int *)0x0) && (pAVar1 != (AnimsetState *)0x0)) {
+      *pOutStateIndex = (int)(((longlong)pAVar1 - (longlong)animset->states) / 0x70);
     }
-    bVar2 = *param_3 != (AnimsetState *)0x0;
+    bVar2 = *outState != (AnimsetState *)0x0;
   }
   return bVar2;
 }
@@ -2852,23 +2859,24 @@ BG_Animset_GetStateInfoByName
 
 bool __cdecl
 BG_Animset_GetStateInfoByName
-          (scr_string_t param_1,scr_string_t param_2,AnimsetState **param_3,int *param_4)
+          (scr_string_t animsetName,scr_string_t stateName,AnimsetState **outState,
+          int *pOutStateIndex)
 
 {
   bool bVar1;
   uint uVar2;
   longlong lVar3;
   longlong lVar4;
-  Animset *pAVar5;
-  longlong lVar6;
+  Animset *animset;
+  longlong lVar5;
   
-  if (param_3 == (AnimsetState **)0x0) {
+  if (outState == (AnimsetState **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3ec,
                        ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
-  uVar2 = SL_GetRawHash(param_1);
-  lVar6 = 0x1489b94a8;
+  uVar2 = SL_GetRawHash(animsetName);
+  lVar5 = 0x1489b94a8;
   lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
@@ -2877,18 +2885,18 @@ BG_Animset_GetStateInfoByName
       }
       else {
         lVar4 = *(longlong *)(lVar3 + 0x10);
-        lVar6 = lVar3;
+        lVar5 = lVar3;
       }
       lVar3 = lVar4;
     } while (lVar4 != 0);
-    if ((lVar6 != 0x1489b94a8) && (*(uint *)(lVar6 + 0x20) <= uVar2)) {
-      pAVar5 = *(Animset **)(lVar6 + 0x28);
+    if ((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar2)) {
+      animset = *(Animset **)(lVar5 + 0x28);
       goto LAB_140255389;
     }
   }
-  pAVar5 = (Animset *)0x0;
+  animset = (Animset *)0x0;
 LAB_140255389:
-  bVar1 = BG_Animset_GetStateInfoByName(pAVar5,param_2,param_3,param_4);
+  bVar1 = BG_Animset_GetStateInfoByName(animset,stateName,outState,pOutStateIndex);
   return bVar1;
 }
 
@@ -2901,18 +2909,19 @@ LAB_140255389:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_GetStateInfoByIndex(scr_string_t param_1,int param_2,AnimsetState **param_3)
+bool __cdecl
+BG_Animset_GetStateInfoByIndex(scr_string_t animsetName,int stateIndex,AnimsetState **outState)
 
 {
   bool bVar1;
   uint uVar2;
   longlong lVar3;
   longlong lVar4;
-  Animset *pAVar5;
-  longlong lVar6;
+  Animset *pAnimset;
+  longlong lVar5;
   
-  uVar2 = SL_GetRawHash(param_1);
-  lVar6 = 0x1489b94a8;
+  uVar2 = SL_GetRawHash(animsetName);
+  lVar5 = 0x1489b94a8;
   lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
@@ -2921,18 +2930,18 @@ bool __cdecl BG_Animset_GetStateInfoByIndex(scr_string_t param_1,int param_2,Ani
       }
       else {
         lVar4 = *(longlong *)(lVar3 + 0x10);
-        lVar6 = lVar3;
+        lVar5 = lVar3;
       }
       lVar3 = lVar4;
     } while (lVar4 != 0);
-    if ((lVar6 != 0x1489b94a8) && (*(uint *)(lVar6 + 0x20) <= uVar2)) {
-      pAVar5 = *(Animset **)(lVar6 + 0x28);
+    if ((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar2)) {
+      pAnimset = *(Animset **)(lVar5 + 0x28);
       goto LAB_1402551aa;
     }
   }
-  pAVar5 = (Animset *)0x0;
+  pAnimset = (Animset *)0x0;
 LAB_1402551aa:
-  bVar1 = BG_Animset_GetStateInfoByIndex(pAVar5,param_2,param_3);
+  bVar1 = BG_Animset_GetStateInfoByIndex(pAnimset,stateIndex,outState);
   return bVar1;
 }
 
@@ -2944,25 +2953,26 @@ LAB_1402551aa:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_GetStateInfoByIndex(Animset *param_1,int param_2,AnimsetState **param_3)
+bool __cdecl
+BG_Animset_GetStateInfoByIndex(Animset *pAnimset,int stateIndex,AnimsetState **outState)
 
 {
-  if (param_3 == (AnimsetState **)0x0) {
+  if (outState == (AnimsetState **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
     return false;
   }
-  if (param_1->numStates <= (uint)param_2) {
+  if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                        "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  *param_3 = param_1->states + param_2;
+  *outState = pAnimset->states + stateIndex;
   return true;
 }
 
@@ -2970,7 +2980,7 @@ bool __cdecl BG_Animset_GetStateInfoByIndex(Animset *param_1,int param_2,Animset
 // 1402557C0  BG_Animset_IsLoaded  (bgame/bg_animset_util.cpp:1030)
 // global g_animsetCache 1489b94b0 HighGlobal undefined8 (8)
 
-bool __cdecl BG_Animset_IsLoaded(scr_string_t param_1)
+bool __cdecl BG_Animset_IsLoaded(scr_string_t animsetName)
 
 {
   uint uVar1;
@@ -2978,7 +2988,7 @@ bool __cdecl BG_Animset_IsLoaded(scr_string_t param_1)
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar4 = 0x1489b94a8;
   lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -3006,7 +3016,7 @@ bool __cdecl BG_Animset_IsLoaded(scr_string_t param_1)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-scr_string_t __cdecl BG_Animset_GetAnimTree(scr_string_t param_1)
+scr_string_t __cdecl BG_Animset_GetAnimTree(scr_string_t animsetName)
 
 {
   uint uVar1;
@@ -3014,7 +3024,7 @@ scr_string_t __cdecl BG_Animset_GetAnimTree(scr_string_t param_1)
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar2 = 0x1489b94a8;
   lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -3045,7 +3055,8 @@ scr_string_t __cdecl BG_Animset_GetAnimTree(scr_string_t param_1)
 
 void __cdecl
 BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-          (Animset *param_1,int param_2,int param_3,AnimsetAlias **param_4,AnimsetAnim **param_5)
+          (Animset *pAnimset,int stateIndex,int entryIndex,AnimsetAlias **ppOutAlias,
+          AnimsetAnim **ppOutAnim)
 
 {
   ushort uVar1;
@@ -3053,38 +3064,38 @@ BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
   AnimsetState *pAVar3;
   AnimsetAlias *pAVar4;
   
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_4 == (AnimsetAlias **)0x0) {
+  if (ppOutAlias == (AnimsetAlias **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x414,
                        ASSERT_TYPE_ASSERT,"(ppOutAlias)","%s");
   }
-  if (param_5 == (AnimsetAnim **)0x0) {
+  if (ppOutAnim == (AnimsetAnim **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(ppOutAnim)","%s");
   }
-  if (param_1->numStates <= (uint)param_2) {
+  if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x416,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                        "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  pAVar3 = param_1->states + param_2;
+  pAVar3 = pAnimset->states + stateIndex;
   if (pAVar3->animEntryMap == (AnimsetStateEntryMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x419,
                        ASSERT_TYPE_ASSERT,"(pState->animEntryMap)","%s");
   }
-  if (-1 < param_3) {
-    iVar2 = BG_Animset_GetNumEntriesForStateIndex(param_1,param_2);
-    if (param_3 < iVar2) {
-      uVar1 = pAVar3->animEntryMap[param_3].aliasIndex;
+  if (-1 < entryIndex) {
+    iVar2 = BG_Animset_GetNumEntriesForStateIndex(pAnimset,stateIndex);
+    if (entryIndex < iVar2) {
+      uVar1 = pAVar3->animEntryMap[entryIndex].aliasIndex;
       if (pAVar3->numAnimAliases <= (uint)uVar1) {
         SL_ConvertToString(pAVar3->name);
                     /* WARNING: Subroutine does not return */
@@ -3094,7 +3105,7 @@ BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
                            "%d not in [0, %d): animset %s state %s");
       }
       pAVar4 = pAVar3->animAliases + uVar1;
-      uVar1 = pAVar3->animEntryMap[param_3].aliasAnimEntryIndex;
+      uVar1 = pAVar3->animEntryMap[entryIndex].aliasAnimEntryIndex;
       if (pAVar4->numAnims <= (uint)uVar1) {
         SL_ConvertToString(pAVar4->name);
         SL_ConvertToString(pAVar3->name);
@@ -3104,13 +3115,13 @@ BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
                            "( animEntryIndex >= 0 && animEntryIndex < pAlias->numAnims )",
                            "%d not in [0, %d): animset %s state %s alias %s");
       }
-      *param_4 = pAVar4;
-      *param_5 = pAVar4->anims + uVar1;
+      *ppOutAlias = pAVar4;
+      *ppOutAnim = pAVar4->anims + uVar1;
       return;
     }
   }
   SL_ConvertToString(pAVar3->name);
-  BG_Animset_GetNumEntriesForStateIndex(param_1,param_2);
+  BG_Animset_GetNumEntriesForStateIndex(pAnimset,stateIndex);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x41b,
                      ASSERT_TYPE_ASSERT,
@@ -3127,34 +3138,34 @@ BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_IsAnimEntryValid(scr_string_t param_1,uint param_2,uint param_3)
+bool __cdecl BG_Animset_IsAnimEntryValid(scr_string_t animsetName,uint stateIndex,uint entryIndex)
 
 {
-  Animset *pAVar1;
-  uint uVar2;
+  Animset *animset;
+  uint uVar1;
+  longlong lVar2;
   longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  uVar2 = SL_GetRawHash(param_1);
-  lVar5 = 0x1489b94a8;
-  lVar3 = g_animsetCache._3088_8_;
+  uVar1 = SL_GetRawHash(animsetName);
+  lVar4 = 0x1489b94a8;
+  lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar3 + 0x20) < uVar2) {
-        lVar4 = *(longlong *)(lVar3 + 0x18);
+      if (*(uint *)(lVar2 + 0x20) < uVar1) {
+        lVar3 = *(longlong *)(lVar2 + 0x18);
       }
       else {
-        lVar4 = *(longlong *)(lVar3 + 0x10);
-        lVar5 = lVar3;
+        lVar3 = *(longlong *)(lVar2 + 0x10);
+        lVar4 = lVar2;
       }
-      lVar3 = lVar4;
-    } while (lVar4 != 0);
-    if (((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar2)) &&
-       (pAVar1 = *(Animset **)(lVar5 + 0x28), pAVar1 != (Animset *)0x0)) {
-      if (param_2 < pAVar1->numStates) {
-        uVar2 = BG_Animset_GetNumEntriesForStateIndex(pAVar1,param_2);
-        return param_3 < uVar2;
+      lVar2 = lVar3;
+    } while (lVar3 != 0);
+    if (((lVar4 != 0x1489b94a8) && (*(uint *)(lVar4 + 0x20) <= uVar1)) &&
+       (animset = *(Animset **)(lVar4 + 0x28), animset != (Animset *)0x0)) {
+      if (stateIndex < animset->numStates) {
+        uVar1 = BG_Animset_GetNumEntriesForStateIndex(animset,stateIndex);
+        return entryIndex < uVar1;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x42d,
@@ -3176,28 +3187,28 @@ bool __cdecl BG_Animset_IsAnimEntryValid(scr_string_t param_1,uint param_2,uint 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(Animset *param_1,int param_2)
+scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(Animset *pAnimset,int index)
 
 {
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x435,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_1->numStates <= (uint)param_2) {
+  if (pAnimset->numStates <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x436,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( pAnimset->numStates )",
                        "index doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  return param_1->states[param_2].name;
+  return pAnimset->states[index].name;
 }
 
 
 // 1402554C0  BG_Animset_GetStateNameFromIndex  (bgame/bg_animset_util.cpp:1084)
 // global g_animsetCache 1489b94b0 HighGlobal undefined8 (8)
 
-scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(scr_string_t param_1,int param_2)
+scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(scr_string_t animsetName,int index)
 
 {
   uint uVar1;
@@ -3205,7 +3216,7 @@ scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(scr_string_t param_1,int p
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar4 = 0x1489b94a8;
   lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -3221,8 +3232,8 @@ scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(scr_string_t param_1,int p
     } while (lVar3 != 0);
     if (((lVar4 != 0x1489b94a8) && (*(uint *)(lVar4 + 0x20) <= uVar1)) &&
        (lVar2 = *(longlong *)(lVar4 + 0x28), lVar2 != 0)) {
-      if ((uint)param_2 < *(uint *)(lVar2 + 0x18)) {
-        return *(scr_string_t *)((longlong)param_2 * 0x70 + *(longlong *)(lVar2 + 0x10));
+      if ((uint)index < *(uint *)(lVar2 + 0x18)) {
+        return *(scr_string_t *)((longlong)index * 0x70 + *(longlong *)(lVar2 + 0x10));
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x436,
@@ -3231,7 +3242,7 @@ scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(scr_string_t param_1,int p
                          "index doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
     }
   }
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(animsetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x43e,
                      ASSERT_TYPE_ASSERT,"(pAnimset)","%s\n\tunable to find animset by name %s");
@@ -3245,7 +3256,7 @@ scr_string_t __cdecl BG_Animset_GetStateNameFromIndex(scr_string_t param_1,int p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_anim_t __cdecl BG_Animset_GetAnimFromIndex(Animset *param_1,scr_string_t param_2,int param_3)
+scr_anim_t __cdecl BG_Animset_GetAnimFromIndex(Animset *animset,scr_string_t stateName,int index)
 
 {
   AnimsetAlias *pAVar1;
@@ -3253,8 +3264,8 @@ scr_anim_t __cdecl BG_Animset_GetAnimFromIndex(Animset *param_1,scr_string_t par
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_1 != (Animset *)0x0) {
-    pAVar2 = Animset_FindState(param_1,param_2);
+  if (animset != (Animset *)0x0) {
+    pAVar2 = Animset_FindState(animset,stateName);
     if (pAVar2 != (AnimsetState *)0x0) {
       if (pAVar2 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3265,10 +3276,10 @@ scr_anim_t __cdecl BG_Animset_GetAnimFromIndex(Animset *param_1,scr_string_t par
       if (pAVar2->numAnimAliases != 0) {
         pAVar1 = pAVar2->animAliases;
         do {
-          if (param_3 < (int)pAVar1[uVar4].numAnims) {
-            return (scr_anim_t)pAVar1[uVar4].anims[param_3].anim.field0_0x0.linkPointer;
+          if (index < (int)pAVar1[uVar4].numAnims) {
+            return (scr_anim_t)pAVar1[uVar4].anims[index].anim.field0_0x0.linkPointer;
           }
-          param_3 = param_3 - pAVar1[uVar4].numAnims;
+          index = index - pAVar1[uVar4].numAnims;
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
         } while (uVar3 < pAVar2->numAnimAliases);
@@ -3288,7 +3299,7 @@ scr_anim_t __cdecl BG_Animset_GetAnimFromIndex(Animset *param_1,scr_string_t par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 scr_anim_t __cdecl
-BG_Animset_GetAnimFromIndex(scr_string_t param_1,scr_string_t param_2,int param_3)
+BG_Animset_GetAnimFromIndex(scr_string_t animsetName,scr_string_t stateName,int index)
 
 {
   AnimsetAlias *pAVar1;
@@ -3299,7 +3310,7 @@ BG_Animset_GetAnimFromIndex(scr_string_t param_1,scr_string_t param_2,int param_
   ulonglong uVar6;
   longlong lVar7;
   
-  uVar2 = SL_GetRawHash(param_1);
+  uVar2 = SL_GetRawHash(animsetName);
   lVar7 = 0x1489b94a8;
   lVar4 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -3315,7 +3326,7 @@ BG_Animset_GetAnimFromIndex(scr_string_t param_1,scr_string_t param_2,int param_
     } while (lVar5 != 0);
     if ((((lVar7 != 0x1489b94a8) && (*(uint *)(lVar7 + 0x20) <= uVar2)) &&
         (*(Animset **)(lVar7 + 0x28) != (Animset *)0x0)) &&
-       (pAVar3 = Animset_FindState(*(Animset **)(lVar7 + 0x28),param_2),
+       (pAVar3 = Animset_FindState(*(Animset **)(lVar7 + 0x28),stateName),
        pAVar3 != (AnimsetState *)0x0)) {
       if (pAVar3 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3326,10 +3337,10 @@ BG_Animset_GetAnimFromIndex(scr_string_t param_1,scr_string_t param_2,int param_
       if (pAVar3->numAnimAliases != 0) {
         pAVar1 = pAVar3->animAliases;
         do {
-          if (param_3 < (int)pAVar1[uVar6].numAnims) {
-            return (scr_anim_t)pAVar1[uVar6].anims[param_3].anim.field0_0x0.linkPointer;
+          if (index < (int)pAVar1[uVar6].numAnims) {
+            return (scr_anim_t)pAVar1[uVar6].anims[index].anim.field0_0x0.linkPointer;
           }
-          param_3 = param_3 - pAVar1[uVar6].numAnims;
+          index = index - pAVar1[uVar6].numAnims;
           uVar2 = (int)uVar6 + 1;
           uVar6 = (ulonglong)uVar2;
         } while (uVar2 < pAVar3->numAnimAliases);
@@ -3350,8 +3361,8 @@ BG_Animset_GetAnimFromIndex(scr_string_t param_1,scr_string_t param_2,int param_
 
 void __cdecl
 BG_Animset_GetAnimIndexFromStateIndexAndEntry
-          (Animset *param_1,int param_2,int param_3,uint *param_4,uint *param_5,
-          XAnimSubTreeID *param_6,XAnimCurveID *param_7)
+          (Animset *pAnimset,int stateIndex,int entryIndex,uint *pOutAnimIndex,uint *pOutGraftNode,
+          XAnimSubTreeID *pOutAnimSubtreeID,XAnimCurveID *pOutAnimCurveID)
 
 {
   undefined4 uVar1;
@@ -3360,33 +3371,35 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
   uint *puVar4;
   XAnimSubTreeID *pXVar5;
   
-  pXVar5 = param_6;
-  puVar4 = param_5;
-  if (param_4 == (uint *)0x0) {
+  pXVar5 = pOutAnimSubtreeID;
+  puVar4 = pOutGraftNode;
+  if (pOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x465,
                        ASSERT_TYPE_ASSERT,"(pOutAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pOutGraftNode == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(pOutGraftNode)","%s");
   }
-  if (param_6 == (XAnimSubTreeID *)0x0) {
+  if (pOutAnimSubtreeID == (XAnimSubTreeID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x467,
                        ASSERT_TYPE_ASSERT,"(pOutAnimSubtreeID)","%s");
   }
-  *param_5 = 0;
-  *param_6 = XANIM_SUBTREE_DEFAULT;
-  if (param_7 != (XAnimCurveID *)0x0) {
-    *param_7 = DEFAULT;
+  *pOutGraftNode = 0;
+  *pOutAnimSubtreeID = XANIM_SUBTREE_DEFAULT;
+  if (pOutAnimCurveID != (XAnimCurveID *)0x0) {
+    *pOutAnimCurveID = DEFAULT;
   }
   BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-            (param_1,param_2,param_3,(AnimsetAlias **)&param_6,(AnimsetAnim **)&param_5);
-  *param_4 = (uint)(ushort)param_5[4];
-  if (*(undefined4 *)(param_6 + 0x1c) != 0xffffffff) {
-    if (param_1->states[param_2].numBlendtreeAliases <= (uint)*(undefined4 *)(param_6 + 0x1c)) {
+            (pAnimset,stateIndex,entryIndex,(AnimsetAlias **)&pOutAnimSubtreeID,
+             (AnimsetAnim **)&pOutGraftNode);
+  *pOutAnimIndex = (uint)(ushort)pOutGraftNode[4];
+  if (*(undefined4 *)(pOutAnimSubtreeID + 0x1c) != 0xffffffff) {
+    if (pAnimset->states[stateIndex].numBlendtreeAliases <=
+        (uint)*(undefined4 *)(pOutAnimSubtreeID + 0x1c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x477,
                          ASSERT_TYPE_ASSERT,
@@ -3395,8 +3408,8 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
                          "pAlias->blenderIndex doesn\'t index pState->numBlendtreeAliases\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = *(undefined4 *)(param_6 + 0x1c);
-    pAVar2 = param_1->states[param_2].blendtreeAliases;
+    uVar1 = *(undefined4 *)(pOutAnimSubtreeID + 0x1c);
+    pAVar2 = pAnimset->states[stateIndex].blendtreeAliases;
     *puVar4 = (uint)pAVar2[(int)uVar1].graftAnim.field0_0x0._s_0.index;
     pXVar3 = pAVar2[(int)uVar1].blendtree.anims;
     if (pXVar3 != (XAnim_s *)0x0) {
@@ -3418,8 +3431,8 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
 
 void __cdecl
 BG_Animset_GetAnimIndexFromStateIndexAndEntry
-          (scr_string_t param_1,int param_2,int param_3,uint *param_4,uint *param_5,
-          XAnimSubTreeID *param_6,XAnimCurveID *param_7)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,uint *pOutAnimIndex,
+          uint *pOutGraftNode,XAnimSubTreeID *pOutAnimSubtreeID,XAnimCurveID *pOutAnimCurveID)
 
 {
   undefined4 uVar1;
@@ -3430,14 +3443,14 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
   uint uVar6;
   longlong lVar7;
   longlong lVar8;
-  Animset *pAVar9;
-  longlong lVar10;
+  Animset *pAnimset;
+  longlong lVar9;
   
-  uVar6 = SL_GetRawHash(param_1);
-  pXVar5 = param_6;
-  puVar4 = param_5;
-  pAVar9 = (Animset *)0x0;
-  lVar10 = 0x1489b94a8;
+  uVar6 = SL_GetRawHash(animsetName);
+  pXVar5 = pOutAnimSubtreeID;
+  puVar4 = pOutGraftNode;
+  pAnimset = (Animset *)0x0;
+  lVar9 = 0x1489b94a8;
   lVar7 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
@@ -3446,35 +3459,37 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
       }
       else {
         lVar8 = *(longlong *)(lVar7 + 0x10);
-        lVar10 = lVar7;
+        lVar9 = lVar7;
       }
       lVar7 = lVar8;
     } while (lVar8 != 0);
-    if ((lVar10 != 0x1489b94a8) && (*(uint *)(lVar10 + 0x20) <= uVar6)) {
-      pAVar9 = *(Animset **)(lVar10 + 0x28);
+    if ((lVar9 != 0x1489b94a8) && (*(uint *)(lVar9 + 0x20) <= uVar6)) {
+      pAnimset = *(Animset **)(lVar9 + 0x28);
     }
   }
-  if (param_4 == (uint *)0x0) {
+  if (pOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x465,
                        ASSERT_TYPE_ASSERT,"(pOutAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pOutGraftNode == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(pOutGraftNode)","%s");
   }
-  if (param_6 != (XAnimSubTreeID *)0x0) {
-    *param_5 = 0;
-    *param_6 = XANIM_SUBTREE_DEFAULT;
-    if (param_7 != (XAnimCurveID *)0x0) {
-      *param_7 = DEFAULT;
+  if (pOutAnimSubtreeID != (XAnimSubTreeID *)0x0) {
+    *pOutGraftNode = 0;
+    *pOutAnimSubtreeID = XANIM_SUBTREE_DEFAULT;
+    if (pOutAnimCurveID != (XAnimCurveID *)0x0) {
+      *pOutAnimCurveID = DEFAULT;
     }
     BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-              (pAVar9,param_2,param_3,(AnimsetAlias **)&param_6,(AnimsetAnim **)&param_5);
-    *param_4 = (uint)(ushort)param_5[4];
-    if (*(undefined4 *)(param_6 + 0x1c) != 0xffffffff) {
-      if (pAVar9->states[param_2].numBlendtreeAliases <= (uint)*(undefined4 *)(param_6 + 0x1c)) {
+              (pAnimset,stateIndex,entryIndex,(AnimsetAlias **)&pOutAnimSubtreeID,
+               (AnimsetAnim **)&pOutGraftNode);
+    *pOutAnimIndex = (uint)(ushort)pOutGraftNode[4];
+    if (*(undefined4 *)(pOutAnimSubtreeID + 0x1c) != 0xffffffff) {
+      if (pAnimset->states[stateIndex].numBlendtreeAliases <=
+          (uint)*(undefined4 *)(pOutAnimSubtreeID + 0x1c)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x477,
                            ASSERT_TYPE_ASSERT,
@@ -3483,8 +3498,8 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
                            "pAlias->blenderIndex doesn\'t index pState->numBlendtreeAliases\n\t%i not in [0, %i)"
                           );
       }
-      uVar1 = *(undefined4 *)(param_6 + 0x1c);
-      pAVar2 = pAVar9->states[param_2].blendtreeAliases;
+      uVar1 = *(undefined4 *)(pOutAnimSubtreeID + 0x1c);
+      pAVar2 = pAnimset->states[stateIndex].blendtreeAliases;
       *puVar4 = (uint)pAVar2[(int)uVar1].graftAnim.field0_0x0._s_0.index;
       pXVar3 = pAVar2[(int)uVar1].blendtree.anims;
       if (pXVar3 != (XAnim_s *)0x0) {
@@ -3508,7 +3523,8 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
 
 void __cdecl
 BG_Animset_GetAnimIndexFromStateIndexAndEntry
-          (Animset *param_1,int param_2,int param_3,uint *param_4,uint *param_5,XAnim_s **param_6)
+          (Animset *pAnimset,int stateIndex,int entryIndex,uint *pOutAnimIndex,uint *pOutGraftNode,
+          XAnim_s **pSubtreeAnims)
 
 {
   int iVar1;
@@ -3516,30 +3532,31 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
   uint *puVar3;
   XAnim_s **ppXVar4;
   
-  ppXVar4 = param_6;
-  puVar3 = param_5;
-  if (param_4 == (uint *)0x0) {
+  ppXVar4 = pSubtreeAnims;
+  puVar3 = pOutGraftNode;
+  if (pOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(pOutAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pOutGraftNode == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x48b,
                        ASSERT_TYPE_ASSERT,"(pOutGraftNode)","%s");
   }
-  if (param_6 == (XAnim_s **)0x0) {
+  if (pSubtreeAnims == (XAnim_s **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x48c,
                        ASSERT_TYPE_ASSERT,"(pSubtreeAnims)","%s");
   }
-  *param_5 = 0;
-  *param_6 = (XAnim_s *)0x0;
+  *pOutGraftNode = 0;
+  *pSubtreeAnims = (XAnim_s *)0x0;
   BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-            (param_1,param_2,param_3,(AnimsetAlias **)&param_6,(AnimsetAnim **)&param_5);
-  *param_4 = (uint)(ushort)param_5[4];
-  if (*(uint *)(param_6 + 7) != 0xffffffff) {
-    if (param_1->states[param_2].numBlendtreeAliases <= *(uint *)(param_6 + 7)) {
+            (pAnimset,stateIndex,entryIndex,(AnimsetAlias **)&pSubtreeAnims,
+             (AnimsetAnim **)&pOutGraftNode);
+  *pOutAnimIndex = (uint)(ushort)pOutGraftNode[4];
+  if (*(uint *)(pSubtreeAnims + 7) != 0xffffffff) {
+    if (pAnimset->states[stateIndex].numBlendtreeAliases <= *(uint *)(pSubtreeAnims + 7)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x49a,
                          ASSERT_TYPE_ASSERT,
@@ -3548,8 +3565,8 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
                          "pAlias->blenderIndex doesn\'t index pState->numBlendtreeAliases\n\t%i not in [0, %i)"
                         );
     }
-    iVar1 = *(int *)(param_6 + 7);
-    pAVar2 = param_1->states[param_2].blendtreeAliases;
+    iVar1 = *(int *)(pSubtreeAnims + 7);
+    pAVar2 = pAnimset->states[stateIndex].blendtreeAliases;
     *puVar3 = (uint)pAVar2[iVar1].graftAnim.field0_0x0._s_0.index;
     *ppXVar4 = pAVar2[iVar1].blendtree.anims;
   }
@@ -3567,8 +3584,8 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
 
 void __cdecl
 BG_Animset_GetAnimIndexFromStateIndexAndEntry
-          (scr_string_t param_1,int param_2,int param_3,uint *param_4,uint *param_5,
-          XAnim_s **param_6)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,uint *pOutAnimIndex,
+          uint *pOutGraftNode,XAnim_s **pSubtreeAnims)
 
 {
   int iVar1;
@@ -3578,13 +3595,13 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
   uint uVar5;
   longlong lVar6;
   longlong lVar7;
-  Animset *pAVar8;
-  longlong lVar9;
+  Animset *pAnimset;
+  longlong lVar8;
   
-  uVar5 = SL_GetRawHash(param_1);
-  ppXVar4 = param_6;
-  puVar3 = param_5;
-  lVar9 = 0x1489b94a8;
+  uVar5 = SL_GetRawHash(animsetName);
+  ppXVar4 = pSubtreeAnims;
+  puVar3 = pOutGraftNode;
+  lVar8 = 0x1489b94a8;
   lVar6 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
@@ -3593,39 +3610,40 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
       }
       else {
         lVar7 = *(longlong *)(lVar6 + 0x10);
-        lVar9 = lVar6;
+        lVar8 = lVar6;
       }
       lVar6 = lVar7;
     } while (lVar7 != 0);
-    if ((lVar9 != 0x1489b94a8) && (*(uint *)(lVar9 + 0x20) <= uVar5)) {
-      pAVar8 = *(Animset **)(lVar9 + 0x28);
+    if ((lVar8 != 0x1489b94a8) && (*(uint *)(lVar8 + 0x20) <= uVar5)) {
+      pAnimset = *(Animset **)(lVar8 + 0x28);
       goto LAB_140253c8c;
     }
   }
-  pAVar8 = (Animset *)0x0;
+  pAnimset = (Animset *)0x0;
 LAB_140253c8c:
-  if (param_4 == (uint *)0x0) {
+  if (pOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(pOutAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pOutGraftNode == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x48b,
                        ASSERT_TYPE_ASSERT,"(pOutGraftNode)","%s");
   }
-  if (param_6 == (XAnim_s **)0x0) {
+  if (pSubtreeAnims == (XAnim_s **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x48c,
                        ASSERT_TYPE_ASSERT,"(pSubtreeAnims)","%s");
   }
-  *param_5 = 0;
-  *param_6 = (XAnim_s *)0x0;
+  *pOutGraftNode = 0;
+  *pSubtreeAnims = (XAnim_s *)0x0;
   BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-            (pAVar8,param_2,param_3,(AnimsetAlias **)&param_6,(AnimsetAnim **)&param_5);
-  *param_4 = (uint)(ushort)param_5[4];
-  if (*(uint *)(param_6 + 7) != 0xffffffff) {
-    if (pAVar8->states[param_2].numBlendtreeAliases <= *(uint *)(param_6 + 7)) {
+            (pAnimset,stateIndex,entryIndex,(AnimsetAlias **)&pSubtreeAnims,
+             (AnimsetAnim **)&pOutGraftNode);
+  *pOutAnimIndex = (uint)(ushort)pOutGraftNode[4];
+  if (*(uint *)(pSubtreeAnims + 7) != 0xffffffff) {
+    if (pAnimset->states[stateIndex].numBlendtreeAliases <= *(uint *)(pSubtreeAnims + 7)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x49a,
                          ASSERT_TYPE_ASSERT,
@@ -3634,8 +3652,8 @@ LAB_140253c8c:
                          "pAlias->blenderIndex doesn\'t index pState->numBlendtreeAliases\n\t%i not in [0, %i)"
                         );
     }
-    iVar1 = *(int *)(param_6 + 7);
-    pAVar2 = pAVar8->states[param_2].blendtreeAliases;
+    iVar1 = *(int *)(pSubtreeAnims + 7);
+    pAVar2 = pAnimset->states[stateIndex].blendtreeAliases;
     *puVar3 = (uint)pAVar2[iVar1].graftAnim.field0_0x0._s_0.index;
     *ppXVar4 = pAVar2[iVar1].blendtree.anims;
   }
@@ -3653,8 +3671,9 @@ LAB_140253c8c:
 
 void __cdecl
 BG_Animset_GetAnimIndexFromStateIndexAndEntry
-          (Animset *param_1,int param_2,int param_3,uint *param_4,uint *param_5,
-          XAnimSubTreeID *param_6,XAnimCurveID *param_7,int *param_8,int param_9)
+          (Animset *pAnimset,int stateIndex,int entryIndex,uint *pOutAnimIndex,uint *pOutGraftNode,
+          XAnimSubTreeID *pOutAnimSubtreeID,XAnimCurveID *pOutAnimCurveID,int *pOutAnimtreeIndex,
+          int user)
 
 {
   undefined4 uVar1;
@@ -3665,40 +3684,42 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
   int *piVar6;
   int iVar7;
   
-  piVar6 = param_8;
-  pXVar5 = param_6;
-  puVar4 = param_5;
-  if (param_4 == (uint *)0x0) {
+  piVar6 = pOutAnimtreeIndex;
+  pXVar5 = pOutAnimSubtreeID;
+  puVar4 = pOutGraftNode;
+  if (pOutAnimIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x4ac,
                        ASSERT_TYPE_ASSERT,"(pOutAnimIndex)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pOutGraftNode == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,"(pOutGraftNode)","%s");
   }
-  if (param_6 == (XAnimSubTreeID *)0x0) {
+  if (pOutAnimSubtreeID == (XAnimSubTreeID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x4ae,
                        ASSERT_TYPE_ASSERT,"(pOutAnimSubtreeID)","%s");
   }
-  if (param_8 == (int *)0x0) {
+  if (pOutAnimtreeIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x4af,
                        ASSERT_TYPE_ASSERT,"(pOutAnimtreeIndex)","%s");
   }
-  *param_5 = 0;
-  *param_6 = XANIM_SUBTREE_DEFAULT;
-  if (param_7 != (XAnimCurveID *)0x0) {
-    *param_7 = DEFAULT;
+  *pOutGraftNode = 0;
+  *pOutAnimSubtreeID = XANIM_SUBTREE_DEFAULT;
+  if (pOutAnimCurveID != (XAnimCurveID *)0x0) {
+    *pOutAnimCurveID = DEFAULT;
   }
-  *param_8 = -1;
+  *pOutAnimtreeIndex = -1;
   BG_Animset_GetAliasAndAnimFromStateIndexAndEntry
-            (param_1,param_2,param_3,(AnimsetAlias **)&param_6,(AnimsetAnim **)&param_5);
-  *param_4 = (uint)(ushort)param_5[4];
-  if (*(undefined4 *)(param_6 + 0x1c) != 0xffffffff) {
-    if (param_1->states[param_2].numBlendtreeAliases <= (uint)*(undefined4 *)(param_6 + 0x1c)) {
+            (pAnimset,stateIndex,entryIndex,(AnimsetAlias **)&pOutAnimSubtreeID,
+             (AnimsetAnim **)&pOutGraftNode);
+  *pOutAnimIndex = (uint)(ushort)pOutGraftNode[4];
+  if (*(undefined4 *)(pOutAnimSubtreeID + 0x1c) != 0xffffffff) {
+    if (pAnimset->states[stateIndex].numBlendtreeAliases <=
+        (uint)*(undefined4 *)(pOutAnimSubtreeID + 0x1c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x4c0,
                          ASSERT_TYPE_ASSERT,
@@ -3707,13 +3728,13 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
                          "pAlias->blenderIndex doesn\'t index pState->numBlendtreeAliases\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = *(undefined4 *)(param_6 + 0x1c);
-    pAVar2 = param_1->states[param_2].blendtreeAliases;
+    uVar1 = *(undefined4 *)(pOutAnimSubtreeID + 0x1c);
+    pAVar2 = pAnimset->states[stateIndex].blendtreeAliases;
     *puVar4 = (uint)pAVar2[(int)uVar1].graftAnim.field0_0x0._s_0.index;
     pXVar3 = pAVar2[(int)uVar1].blendtree.anims;
     if (pXVar3 != (XAnim_s *)0x0) {
       *pXVar5 = pXVar3->subTreeID;
-      iVar7 = Scr_GetAnimsIndex(pAVar2[(int)uVar1].blendtree.anims,param_9);
+      iVar7 = Scr_GetAnimsIndex(pAVar2[(int)uVar1].blendtree.anims,user);
       *piVar6 = iVar7;
     }
   }
@@ -3732,18 +3753,19 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
 
 void __cdecl
 BG_Animset_GetAnimIndexFromStateIndexAndEntry
-          (scr_string_t param_1,int param_2,int param_3,uint *param_4,uint *param_5,
-          XAnimSubTreeID *param_6,XAnimCurveID *param_7,int *param_8,int param_9)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,uint *pOutAnimIndex,
+          uint *pOutGraftNode,XAnimSubTreeID *pOutAnimSubtreeID,XAnimCurveID *pOutAnimCurveID,
+          int *pOutAnimtreeIndex,int user)
 
 {
   uint uVar1;
   longlong lVar2;
   longlong lVar3;
-  Animset *pAVar4;
-  longlong lVar5;
+  Animset *pAnimset;
+  longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
-  lVar5 = 0x1489b94a8;
+  uVar1 = SL_GetRawHash(animsetName);
+  lVar4 = 0x1489b94a8;
   lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
@@ -3752,19 +3774,20 @@ BG_Animset_GetAnimIndexFromStateIndexAndEntry
       }
       else {
         lVar3 = *(longlong *)(lVar2 + 0x10);
-        lVar5 = lVar2;
+        lVar4 = lVar2;
       }
       lVar2 = lVar3;
     } while (lVar3 != 0);
-    if ((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar1)) {
-      pAVar4 = *(Animset **)(lVar5 + 0x28);
+    if ((lVar4 != 0x1489b94a8) && (*(uint *)(lVar4 + 0x20) <= uVar1)) {
+      pAnimset = *(Animset **)(lVar4 + 0x28);
       goto LAB_1402541aa;
     }
   }
-  pAVar4 = (Animset *)0x0;
+  pAnimset = (Animset *)0x0;
 LAB_1402541aa:
   BG_Animset_GetAnimIndexFromStateIndexAndEntry
-            (pAVar4,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9);
+            (pAnimset,stateIndex,entryIndex,pOutAnimIndex,pOutGraftNode,pOutAnimSubtreeID,
+             pOutAnimCurveID,pOutAnimtreeIndex,user);
   return;
 }
 
@@ -3779,7 +3802,8 @@ LAB_1402541aa:
 
 int __cdecl
 BG_Animset_GetAllAnimIndicesForAlias
-          (scr_string_t param_1,scr_string_t param_2,scr_string_t param_3,int *param_4,uint param_5)
+          (scr_string_t animsetName,scr_string_t stateName,scr_string_t aliasName,int *pIndices,
+          uint maxIndices)
 
 {
   uint uVar1;
@@ -3792,7 +3816,7 @@ BG_Animset_GetAllAnimIndicesForAlias
   ulonglong uVar8;
   longlong lVar9;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar9 = 0x1489b94a8;
   lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -3808,7 +3832,7 @@ BG_Animset_GetAllAnimIndicesForAlias
     } while (lVar4 != 0);
     if ((((lVar9 != 0x1489b94a8) && (*(uint *)(lVar9 + 0x20) <= uVar1)) &&
         (*(Animset **)(lVar9 + 0x28) != (Animset *)0x0)) &&
-       (pAVar2 = Animset_FindState(*(Animset **)(lVar9 + 0x28),param_2),
+       (pAVar2 = Animset_FindState(*(Animset **)(lVar9 + 0x28),stateName),
        pAVar2 != (AnimsetState *)0x0)) {
       uVar6 = 0;
       if (pAVar2->numAnimAliases != 0) {
@@ -3816,15 +3840,15 @@ BG_Animset_GetAllAnimIndicesForAlias
         uVar8 = uVar6;
         do {
           pAVar7 = pAVar2->animAliases + uVar5;
-          if (pAVar7->name == param_3) {
-            if (param_5 < pAVar7->numAnims) {
+          if (pAVar7->name == aliasName) {
+            if (maxIndices < pAVar7->numAnims) {
               return -1;
             }
             if (pAVar7->numAnims == 0) {
               return 0;
             }
             do {
-              param_4[uVar6] = (int)uVar6 + (int)uVar8;
+              pIndices[uVar6] = (int)uVar6 + (int)uVar8;
               uVar1 = (int)uVar6 + 1;
               uVar6 = (ulonglong)uVar1;
             } while (uVar1 < pAVar7->numAnims);
@@ -3849,7 +3873,7 @@ BG_Animset_GetAllAnimIndicesForAlias
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BG_Animset_GetNumEntriesForState(scr_string_t param_1,scr_string_t param_2)
+int __cdecl BG_Animset_GetNumEntriesForState(scr_string_t animsetName,scr_string_t stateName)
 
 {
   undefined1 auVar1 [16];
@@ -3872,7 +3896,7 @@ int __cdecl BG_Animset_GetNumEntriesForState(scr_string_t param_1,scr_string_t p
   iVar10 = 0;
   iVar11 = 0;
   iVar9 = 0;
-  uVar2 = SL_GetRawHash(param_1);
+  uVar2 = SL_GetRawHash(animsetName);
   lVar5 = 0x1489b94a8;
   lVar6 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -3888,7 +3912,7 @@ int __cdecl BG_Animset_GetNumEntriesForState(scr_string_t param_1,scr_string_t p
     } while (lVar3 != 0);
     if (((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar2)) &&
        (*(Animset **)(lVar5 + 0x28) != (Animset *)0x0)) {
-      pAVar4 = Animset_FindState(*(Animset **)(lVar5 + 0x28),param_2);
+      pAVar4 = Animset_FindState(*(Animset **)(lVar5 + 0x28),stateName);
       if (pAVar4 != (AnimsetState *)0x0) {
         if (pAVar4 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3953,22 +3977,22 @@ int __cdecl BG_Animset_GetNumEntriesForState(scr_string_t param_1,scr_string_t p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BG_Animset_GetNumEntriesForStateIndex(Animset *param_1,int param_2)
+int __cdecl BG_Animset_GetNumEntriesForStateIndex(Animset *animset,int stateIndex)
 
 {
-  if (param_1 == (Animset *)0x0) {
+  if (animset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x505,
                        ASSERT_TYPE_ASSERT,"(animset)","%s");
   }
-  if (param_1->numStates <= (uint)param_2) {
+  if (animset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x506,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( animset->numStates )",
                        "stateIndex doesn\'t index animset->numStates\n\t%i not in [0, %i)");
   }
-  return param_1->states[param_2].numAnims;
+  return animset->states[stateIndex].numAnims;
 }
 
 
@@ -3980,7 +4004,7 @@ int __cdecl BG_Animset_GetNumEntriesForStateIndex(Animset *param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BG_Animset_GetNumEntriesForStateIndex(scr_string_t param_1,int param_2)
+int __cdecl BG_Animset_GetNumEntriesForStateIndex(scr_string_t animsetName,int stateIndex)
 
 {
   uint uVar1;
@@ -3989,7 +4013,7 @@ int __cdecl BG_Animset_GetNumEntriesForStateIndex(scr_string_t param_1,int param
   longlong lVar4;
   longlong lVar5;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar5 = 0x1489b94a8;
   lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -4004,11 +4028,11 @@ int __cdecl BG_Animset_GetNumEntriesForStateIndex(scr_string_t param_1,int param
       lVar3 = lVar4;
     } while (lVar4 != 0);
     if ((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar1)) {
-      iVar2 = BG_Animset_GetNumEntriesForStateIndex(*(Animset **)(lVar5 + 0x28),param_2);
+      iVar2 = BG_Animset_GetNumEntriesForStateIndex(*(Animset **)(lVar5 + 0x28),stateIndex);
       return iVar2;
     }
   }
-  iVar2 = BG_Animset_GetNumEntriesForStateIndex((Animset *)0x0,param_2);
+  iVar2 = BG_Animset_GetNumEntriesForStateIndex((Animset *)0x0,stateIndex);
   return iVar2;
 }
 
@@ -4016,7 +4040,7 @@ int __cdecl BG_Animset_GetNumEntriesForStateIndex(scr_string_t param_1,int param
 // 140254DC0  BG_Animset_GetNumStates  (bgame/bg_animset_util.cpp:1300)
 // global g_animsetCache 1489b94b0 HighGlobal undefined8 (8)
 
-int __cdecl BG_Animset_GetNumStates(scr_string_t param_1)
+int __cdecl BG_Animset_GetNumStates(scr_string_t animsetName)
 
 {
   uint uVar1;
@@ -4024,7 +4048,7 @@ int __cdecl BG_Animset_GetNumStates(scr_string_t param_1)
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar4 = 0x1489b94a8;
   lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -4052,7 +4076,7 @@ int __cdecl BG_Animset_GetNumStates(scr_string_t param_1)
 // 140253200  BG_Animset_GetAnimController  (bgame/bg_animset_util.cpp:1307)
 // global g_animsetCache 1489b94b0 HighGlobal undefined8 (8)
 
-AnimationController __cdecl BG_Animset_GetAnimController(scr_string_t param_1)
+AnimationController __cdecl BG_Animset_GetAnimController(scr_string_t animsetName)
 
 {
   uint uVar1;
@@ -4060,7 +4084,7 @@ AnimationController __cdecl BG_Animset_GetAnimController(scr_string_t param_1)
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar4 = 0x1489b94a8;
   lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -4093,73 +4117,74 @@ AnimationController __cdecl BG_Animset_GetAnimController(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl BG_Animset_GetStartStateAndEntry(scr_string_t param_1,int *param_2,int *param_3)
+void __cdecl
+BG_Animset_GetStartStateAndEntry(scr_string_t animsetName,int *pOutStartState,int *pOutStartEntry)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  uint uVar3;
+  scr_string_t stateName;
+  bool bVar1;
+  uint uVar2;
+  longlong lVar3;
+  Animset *animset;
   longlong lVar4;
-  Animset *pAVar5;
-  longlong lVar6;
-  AnimsetAlias *pAVar7;
-  Animset *pAVar8;
-  longlong lVar9;
-  longlong lVar10;
+  AnimsetAlias *pAVar5;
+  Animset *pAVar6;
+  longlong lVar7;
+  longlong lVar8;
   AnimsetState *local_res10;
   
-  uVar3 = SL_GetRawHash(param_1);
-  pAVar8 = (Animset *)0x0;
-  lVar10 = 0x1489b94a8;
-  lVar9 = g_animsetCache._3088_8_;
+  uVar2 = SL_GetRawHash(animsetName);
+  pAVar6 = (Animset *)0x0;
+  lVar8 = 0x1489b94a8;
+  lVar7 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar9 + 0x20) < uVar3) {
-        lVar6 = *(longlong *)(lVar9 + 0x18);
+      if (*(uint *)(lVar7 + 0x20) < uVar2) {
+        lVar4 = *(longlong *)(lVar7 + 0x18);
       }
       else {
-        lVar6 = *(longlong *)(lVar9 + 0x10);
-        lVar10 = lVar9;
+        lVar4 = *(longlong *)(lVar7 + 0x10);
+        lVar8 = lVar7;
       }
-      lVar9 = lVar6;
-    } while (lVar6 != 0);
-    if (((lVar10 != 0x1489b94a8) && (*(uint *)(lVar10 + 0x20) <= uVar3)) &&
-       (lVar9 = *(longlong *)(lVar10 + 0x28), lVar9 != 0)) {
-      *param_2 = 0;
-      *param_3 = 0;
-      sVar1 = *(scr_string_t *)(lVar9 + 0x24);
-      if (sVar1 != 0) {
+      lVar7 = lVar4;
+    } while (lVar4 != 0);
+    if (((lVar8 != 0x1489b94a8) && (*(uint *)(lVar8 + 0x20) <= uVar2)) &&
+       (lVar7 = *(longlong *)(lVar8 + 0x28), lVar7 != 0)) {
+      *pOutStartState = 0;
+      *pOutStartEntry = 0;
+      stateName = *(scr_string_t *)(lVar7 + 0x24);
+      if (stateName != 0) {
         local_res10 = (AnimsetState *)0x0;
-        uVar3 = SL_GetRawHash(param_1);
-        lVar6 = 0x1489b94a8;
-        pAVar5 = pAVar8;
-        lVar10 = g_animsetCache._3088_8_;
+        uVar2 = SL_GetRawHash(animsetName);
+        lVar4 = 0x1489b94a8;
+        animset = pAVar6;
+        lVar8 = g_animsetCache._3088_8_;
         if (g_animsetCache._3088_8_ != 0) {
           do {
-            if (*(uint *)(lVar10 + 0x20) < uVar3) {
-              lVar4 = *(longlong *)(lVar10 + 0x18);
+            if (*(uint *)(lVar8 + 0x20) < uVar2) {
+              lVar3 = *(longlong *)(lVar8 + 0x18);
             }
             else {
-              lVar4 = *(longlong *)(lVar10 + 0x10);
-              lVar6 = lVar10;
+              lVar3 = *(longlong *)(lVar8 + 0x10);
+              lVar4 = lVar8;
             }
-            lVar10 = lVar4;
-          } while (lVar4 != 0);
-          if ((lVar6 != 0x1489b94a8) && (*(uint *)(lVar6 + 0x20) <= uVar3)) {
-            pAVar5 = *(Animset **)(lVar6 + 0x28);
+            lVar8 = lVar3;
+          } while (lVar3 != 0);
+          if ((lVar4 != 0x1489b94a8) && (*(uint *)(lVar4 + 0x20) <= uVar2)) {
+            animset = *(Animset **)(lVar4 + 0x28);
           }
         }
-        bVar2 = BG_Animset_GetStateInfoByName(pAVar5,sVar1,&local_res10,param_2);
-        if (((bVar2) && (*(int *)(lVar9 + 0x28) != 0)) && (local_res10->numAnimAliases != 0)) {
+        bVar1 = BG_Animset_GetStateInfoByName(animset,stateName,&local_res10,pOutStartState);
+        if (((bVar1) && (*(int *)(lVar7 + 0x28) != 0)) && (local_res10->numAnimAliases != 0)) {
           do {
-            pAVar7 = local_res10->animAliases + (longlong)pAVar8;
-            if (pAVar7->name == *(scr_string_t *)(lVar9 + 0x28)) {
+            pAVar5 = local_res10->animAliases + (longlong)pAVar6;
+            if (pAVar5->name == *(scr_string_t *)(lVar7 + 0x28)) {
               return;
             }
-            uVar3 = (int)pAVar8 + 1;
-            pAVar8 = (Animset *)(ulonglong)uVar3;
-            *param_3 = *param_3 + pAVar7->numAnims;
-          } while (uVar3 < local_res10->numAnimAliases);
+            uVar2 = (int)pAVar6 + 1;
+            pAVar6 = (Animset *)(ulonglong)uVar2;
+            *pOutStartEntry = *pOutStartEntry + pAVar5->numAnims;
+          } while (uVar2 < local_res10->numAnimAliases);
         }
       }
       return;
@@ -4179,47 +4204,47 @@ void __cdecl BG_Animset_GetStartStateAndEntry(scr_string_t param_1,int *param_2,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_Animset_GetClearKnob(scr_string_t param_1)
+uint __cdecl BG_Animset_GetClearKnob(scr_string_t animsetName)
 
 {
-  Animset *pAVar1;
-  AnimsetAlias *pAVar2;
-  uint uVar3;
-  AnimsetState *pAVar4;
+  Animset *pAnimset;
+  AnimsetAlias *pAVar1;
+  uint uVar2;
+  AnimsetState *pAVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  ulonglong uVar6;
+  longlong lVar7;
   
-  uVar3 = SL_GetRawHash(param_1);
-  lVar8 = 0x1489b94a8;
-  lVar5 = g_animsetCache._3088_8_;
+  uVar2 = SL_GetRawHash(animsetName);
+  lVar7 = 0x1489b94a8;
+  lVar4 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar5 + 0x20) < uVar3) {
-        lVar6 = *(longlong *)(lVar5 + 0x18);
+      if (*(uint *)(lVar4 + 0x20) < uVar2) {
+        lVar5 = *(longlong *)(lVar4 + 0x18);
       }
       else {
-        lVar6 = *(longlong *)(lVar5 + 0x10);
-        lVar8 = lVar5;
+        lVar5 = *(longlong *)(lVar4 + 0x10);
+        lVar7 = lVar4;
       }
-      lVar5 = lVar6;
-    } while (lVar6 != 0);
-    if (((lVar8 != 0x1489b94a8) && (*(uint *)(lVar8 + 0x20) <= uVar3)) &&
-       (pAVar1 = *(Animset **)(lVar8 + 0x28), pAVar1 != (Animset *)0x0)) {
-      if (((pAVar1->clearStateName != 0) && (pAVar1->clearAliasName != 0)) &&
-         (pAVar4 = Animset_FindState(pAVar1,pAVar1->clearStateName), pAVar4 != (AnimsetState *)0x0))
-      {
-        uVar7 = 0;
-        if (pAVar4->numAnimAliases != 0) {
-          pAVar2 = pAVar4->animAliases;
+      lVar4 = lVar5;
+    } while (lVar5 != 0);
+    if (((lVar7 != 0x1489b94a8) && (*(uint *)(lVar7 + 0x20) <= uVar2)) &&
+       (pAnimset = *(Animset **)(lVar7 + 0x28), pAnimset != (Animset *)0x0)) {
+      if (((pAnimset->clearStateName != 0) && (pAnimset->clearAliasName != 0)) &&
+         (pAVar3 = Animset_FindState(pAnimset,pAnimset->clearStateName),
+         pAVar3 != (AnimsetState *)0x0)) {
+        uVar6 = 0;
+        if (pAVar3->numAnimAliases != 0) {
+          pAVar1 = pAVar3->animAliases;
           do {
-            if ((pAVar2[uVar7].name == pAVar1->clearAliasName) && (pAVar2[uVar7].numAnims != 0)) {
-              return (uint)((pAVar2[uVar7].anims)->anim).field0_0x0._s_0.index;
+            if ((pAVar1[uVar6].name == pAnimset->clearAliasName) && (pAVar1[uVar6].numAnims != 0)) {
+              return (uint)((pAVar1[uVar6].anims)->anim).field0_0x0._s_0.index;
             }
-            uVar3 = (int)uVar7 + 1;
-            uVar7 = (ulonglong)uVar3;
-          } while (uVar3 < pAVar4->numAnimAliases);
+            uVar2 = (int)uVar6 + 1;
+            uVar6 = (ulonglong)uVar2;
+          } while (uVar2 < pAVar3->numAnimAliases);
         }
       }
       return 0;
@@ -4238,7 +4263,7 @@ uint __cdecl BG_Animset_GetClearKnob(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl BG_Animset_GetClearKnob(Animset *param_1)
+uint __cdecl BG_Animset_GetClearKnob(Animset *pAnimset)
 
 {
   AnimsetAlias *pAVar1;
@@ -4246,19 +4271,19 @@ uint __cdecl BG_Animset_GetClearKnob(Animset *param_1)
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x54c,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if ((param_1->clearStateName != 0) && (param_1->clearAliasName != 0)) {
-    pAVar2 = Animset_FindState(param_1,param_1->clearStateName);
+  if ((pAnimset->clearStateName != 0) && (pAnimset->clearAliasName != 0)) {
+    pAVar2 = Animset_FindState(pAnimset,pAnimset->clearStateName);
     if (pAVar2 != (AnimsetState *)0x0) {
       uVar4 = 0;
       if (pAVar2->numAnimAliases != 0) {
         pAVar1 = pAVar2->animAliases;
         do {
-          if ((pAVar1[uVar4].name == param_1->clearAliasName) && (pAVar1[uVar4].numAnims != 0)) {
+          if ((pAVar1[uVar4].name == pAnimset->clearAliasName) && (pAVar1[uVar4].numAnims != 0)) {
             return (uint)((pAVar1[uVar4].anims)->anim).field0_0x0._s_0.index;
           }
           uVar3 = (int)uVar4 + 1;
@@ -4279,41 +4304,41 @@ uint __cdecl BG_Animset_GetClearKnob(Animset *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_GetAlwaysOnState(scr_string_t param_1,int *param_2)
+bool __cdecl BG_Animset_GetAlwaysOnState(scr_string_t animsetName,int *pOutAlwaysOnState)
 
 {
-  Animset *pAVar1;
-  uint uVar2;
-  AnimsetState *pAVar3;
+  Animset *pAnimset;
+  uint uVar1;
+  AnimsetState *pAVar2;
+  longlong lVar3;
   longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   
-  uVar2 = SL_GetRawHash(param_1);
-  lVar6 = 0x1489b94a8;
-  lVar4 = g_animsetCache._3088_8_;
+  uVar1 = SL_GetRawHash(animsetName);
+  lVar5 = 0x1489b94a8;
+  lVar3 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar4 + 0x20) < uVar2) {
-        lVar5 = *(longlong *)(lVar4 + 0x18);
+      if (*(uint *)(lVar3 + 0x20) < uVar1) {
+        lVar4 = *(longlong *)(lVar3 + 0x18);
       }
       else {
-        lVar5 = *(longlong *)(lVar4 + 0x10);
-        lVar6 = lVar4;
+        lVar4 = *(longlong *)(lVar3 + 0x10);
+        lVar5 = lVar3;
       }
-      lVar4 = lVar5;
-    } while (lVar5 != 0);
-    if (((lVar6 != 0x1489b94a8) && (*(uint *)(lVar6 + 0x20) <= uVar2)) &&
-       (pAVar1 = *(Animset **)(lVar6 + 0x28), pAVar1 != (Animset *)0x0)) {
-      if (pAVar1->alwaysOnStateName != 0) {
-        pAVar3 = Animset_FindState(pAVar1,pAVar1->alwaysOnStateName);
-        if (param_2 != (int *)0x0) {
-          if (pAVar3 == (AnimsetState *)0x0) {
+      lVar3 = lVar4;
+    } while (lVar4 != 0);
+    if (((lVar5 != 0x1489b94a8) && (*(uint *)(lVar5 + 0x20) <= uVar1)) &&
+       (pAnimset = *(Animset **)(lVar5 + 0x28), pAnimset != (Animset *)0x0)) {
+      if (pAnimset->alwaysOnStateName != 0) {
+        pAVar2 = Animset_FindState(pAnimset,pAnimset->alwaysOnStateName);
+        if (pOutAlwaysOnState != (int *)0x0) {
+          if (pAVar2 == (AnimsetState *)0x0) {
             return false;
           }
-          *param_2 = (int)(((longlong)pAVar3 - (longlong)pAVar1->states) / 0x70);
+          *pOutAlwaysOnState = (int)(((longlong)pAVar2 - (longlong)pAnimset->states) / 0x70);
         }
-        if (pAVar3 != (AnimsetState *)0x0) {
+        if (pAVar2 != (AnimsetState *)0x0) {
           return true;
         }
       }
@@ -4333,23 +4358,23 @@ bool __cdecl BG_Animset_GetAlwaysOnState(scr_string_t param_1,int *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_GetAlwaysOnState(Animset *param_1,int *param_2)
+bool __cdecl BG_Animset_GetAlwaysOnState(Animset *pAnimset,int *pOutAlwaysOnState)
 
 {
   AnimsetState *pAVar1;
   
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x56d,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_1->alwaysOnStateName != 0) {
-    pAVar1 = Animset_FindState(param_1,param_1->alwaysOnStateName);
-    if (param_2 != (int *)0x0) {
+  if (pAnimset->alwaysOnStateName != 0) {
+    pAVar1 = Animset_FindState(pAnimset,pAnimset->alwaysOnStateName);
+    if (pOutAlwaysOnState != (int *)0x0) {
       if (pAVar1 == (AnimsetState *)0x0) {
         return false;
       }
-      *param_2 = (int)(((longlong)pAVar1 - (longlong)param_1->states) / 0x70);
+      *pOutAlwaysOnState = (int)(((longlong)pAVar1 - (longlong)pAnimset->states) / 0x70);
     }
     if (pAVar1 != (AnimsetState *)0x0) {
       return true;
@@ -4367,23 +4392,23 @@ bool __cdecl BG_Animset_GetAlwaysOnState(Animset *param_1,int *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_GetAlwaysOnInDeathState(Animset *param_1,int *param_2)
+bool __cdecl BG_Animset_GetAlwaysOnInDeathState(Animset *pAnimset,int *pOutAlwaysOnInDeathState)
 
 {
   AnimsetState *pAVar1;
   
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x57b,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_1 != (Animset *)0x0) {
-    pAVar1 = Animset_FindState(param_1,scr_const.always_on_in_death);
-    if (param_2 != (int *)0x0) {
+  if (pAnimset != (Animset *)0x0) {
+    pAVar1 = Animset_FindState(pAnimset,scr_const.always_on_in_death);
+    if (pOutAlwaysOnInDeathState != (int *)0x0) {
       if (pAVar1 == (AnimsetState *)0x0) {
         return false;
       }
-      *param_2 = (int)(((longlong)pAVar1 - (longlong)param_1->states) / 0x70);
+      *pOutAlwaysOnInDeathState = (int)(((longlong)pAVar1 - (longlong)pAnimset->states) / 0x70);
     }
     if (pAVar1 != (AnimsetState *)0x0) {
       return true;
@@ -4397,7 +4422,8 @@ bool __cdecl BG_Animset_GetAlwaysOnInDeathState(Animset *param_1,int *param_2)
 // global g_animsetCache 1489b94b0 HighGlobal undefined8 (8)
 // global scr_const 14c9b3e98 HighGlobal scr_string_t (4)
 
-AIAnimsetNodeOffset * __cdecl BG_Animset_GetNodeOffset(scr_string_t param_1,scr_string_t param_2)
+AIAnimsetNodeOffset * __cdecl
+BG_Animset_GetNodeOffset(scr_string_t animsetName,scr_string_t nodeType)
 
 {
   uint uVar1;
@@ -4405,7 +4431,7 @@ AIAnimsetNodeOffset * __cdecl BG_Animset_GetNodeOffset(scr_string_t param_1,scr_
   longlong lVar3;
   longlong lVar4;
   
-  uVar1 = SL_GetRawHash(param_1);
+  uVar1 = SL_GetRawHash(animsetName);
   lVar4 = 0x1489b94a8;
   lVar2 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
@@ -4431,21 +4457,21 @@ LAB_1402547f0:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x586,
                        ASSERT_TYPE_ASSERT,"(pAnimset->mode == ASM_MODE_AI)","%s");
   }
-  if (param_2 == scr_const.cover_left_cc) {
+  if (nodeType == scr_const.cover_left_cc) {
     return *(AIAnimsetNodeOffset **)(lVar2 + 0x38);
   }
-  if (param_2 == scr_const.cover_left_crouch_cc) {
+  if (nodeType == scr_const.cover_left_crouch_cc) {
     return (AIAnimsetNodeOffset *)(*(longlong *)(lVar2 + 0x38) + 0x10);
   }
-  if (param_2 == scr_const.cover_right_cc) {
+  if (nodeType == scr_const.cover_right_cc) {
     return (AIAnimsetNodeOffset *)(*(longlong *)(lVar2 + 0x38) + 0x20);
   }
-  if (param_2 == scr_const.cover_right_crouch_cc) {
+  if (nodeType == scr_const.cover_right_crouch_cc) {
     return (AIAnimsetNodeOffset *)(*(longlong *)(lVar2 + 0x38) + 0x30);
   }
-  if (((param_2 != scr_const.cover_crouch_cc) && (param_2 != scr_const.cover_crouch_window_cc)) &&
-     (param_2 != scr_const.conceal_crouch_cc)) {
-    if ((param_2 != scr_const.cover_stand_cc) && (param_2 != scr_const.conceal_stand_cc)) {
+  if (((nodeType != scr_const.cover_crouch_cc) && (nodeType != scr_const.cover_crouch_window_cc)) &&
+     (nodeType != scr_const.conceal_crouch_cc)) {
+    if ((nodeType != scr_const.cover_stand_cc) && (nodeType != scr_const.conceal_stand_cc)) {
       return (AIAnimsetNodeOffset *)0x0;
     }
     return (AIAnimsetNodeOffset *)(*(longlong *)(lVar2 + 0x38) + 0x50);
@@ -4456,13 +4482,13 @@ LAB_1402547f0:
 
 // 140254700  BG_Animset_GetNodeHideYawOffset  (bgame/bg_animset_util.cpp:1434)
 
-float __cdecl BG_Animset_GetNodeHideYawOffset(scr_string_t param_1,scr_string_t param_2)
+float __cdecl BG_Animset_GetNodeHideYawOffset(scr_string_t animsetName,scr_string_t nodeType)
 
 {
   AIAnimsetNodeOffset *pAVar1;
   undefined1 auVar2 [12];
   
-  pAVar1 = BG_Animset_GetNodeOffset(param_1,param_2);
+  pAVar1 = BG_Animset_GetNodeOffset(animsetName,nodeType);
   auVar2 = ZEXT812(0);
   if (pAVar1 != (AIAnimsetNodeOffset *)0x0) {
     auVar2._4_8_ = auVar2._4_8_;
@@ -4474,13 +4500,13 @@ float __cdecl BG_Animset_GetNodeHideYawOffset(scr_string_t param_1,scr_string_t 
 
 // 140254950  BG_Animset_GetNodeSnapYawOffset  (bgame/bg_animset_util.cpp:1442)
 
-float __cdecl BG_Animset_GetNodeSnapYawOffset(scr_string_t param_1,scr_string_t param_2)
+float __cdecl BG_Animset_GetNodeSnapYawOffset(scr_string_t animsetName,scr_string_t nodeType)
 
 {
   AIAnimsetNodeOffset *pAVar1;
   undefined1 auVar2 [12];
   
-  pAVar1 = BG_Animset_GetNodeOffset(param_1,param_2);
+  pAVar1 = BG_Animset_GetNodeOffset(animsetName,nodeType);
   auVar2 = ZEXT812(0);
   if (pAVar1 != (AIAnimsetNodeOffset *)0x0) {
     auVar2._4_8_ = auVar2._4_8_;
@@ -4492,13 +4518,13 @@ float __cdecl BG_Animset_GetNodeSnapYawOffset(scr_string_t param_1,scr_string_t 
 
 // 140254760  BG_Animset_GetNodeLeanAimYawOffset  (bgame/bg_animset_util.cpp:1450)
 
-float __cdecl BG_Animset_GetNodeLeanAimYawOffset(scr_string_t param_1,scr_string_t param_2)
+float __cdecl BG_Animset_GetNodeLeanAimYawOffset(scr_string_t animsetName,scr_string_t nodeType)
 
 {
   AIAnimsetNodeOffset *pAVar1;
   undefined1 auVar2 [12];
   
-  pAVar1 = BG_Animset_GetNodeOffset(param_1,param_2);
+  pAVar1 = BG_Animset_GetNodeOffset(animsetName,nodeType);
   auVar2 = ZEXT812(0);
   if (pAVar1 != (AIAnimsetNodeOffset *)0x0) {
     auVar2._4_8_ = auVar2._4_8_;
@@ -4510,13 +4536,13 @@ float __cdecl BG_Animset_GetNodeLeanAimYawOffset(scr_string_t param_1,scr_string
 
 // 140254730  BG_Animset_GetNodeLeanAimPitchOffset  (bgame/bg_animset_util.cpp:1458)
 
-float __cdecl BG_Animset_GetNodeLeanAimPitchOffset(scr_string_t param_1,scr_string_t param_2)
+float __cdecl BG_Animset_GetNodeLeanAimPitchOffset(scr_string_t animsetName,scr_string_t nodeType)
 
 {
   AIAnimsetNodeOffset *pAVar1;
   undefined1 auVar2 [12];
   
-  pAVar1 = BG_Animset_GetNodeOffset(param_1,param_2);
+  pAVar1 = BG_Animset_GetNodeOffset(animsetName,nodeType);
   auVar2 = ZEXT812(0);
   if (pAVar1 != (AIAnimsetNodeOffset *)0x0) {
     auVar2._4_8_ = auVar2._4_8_;
@@ -4534,33 +4560,33 @@ float __cdecl BG_Animset_GetNodeLeanAimPitchOffset(scr_string_t param_1,scr_stri
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 AnimsetAlias * __cdecl
-BG_Animset_GetAliasFromStateByEntryIndex(Animset *param_1,AnimsetState *param_2,int param_3)
+BG_Animset_GetAliasFromStateByEntryIndex(Animset *pAnimset,AnimsetState *pState,int entryIndex)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x5bb,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_2 == (AnimsetState *)0x0) {
+  if (pState == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x5bc,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
   uVar2 = 0;
-  if (param_2->numAnimAliases != 0) {
+  if (pState->numAnimAliases != 0) {
     do {
-      uVar1 = param_2->animAliases[uVar2].numAnims;
-      if (param_3 < (int)uVar1) {
-        return param_2->animAliases + uVar2;
+      uVar1 = pState->animAliases[uVar2].numAnims;
+      if (entryIndex < (int)uVar1) {
+        return pState->animAliases + uVar2;
       }
-      param_3 = param_3 - uVar1;
+      entryIndex = entryIndex - uVar1;
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_2->numAnimAliases);
+    } while (uVar1 < pState->numAnimAliases);
   }
   return (AnimsetAlias *)0x0;
 }
@@ -4576,120 +4602,123 @@ BG_Animset_GetAliasFromStateByEntryIndex(Animset *param_1,AnimsetState *param_2,
 
 bool __cdecl
 BG_Animset_GetAddonAnimFromBlendtree
-          (scr_string_t param_1,int param_2,int param_3,AnimsetStateType param_4,
-          scr_string_t param_5,scr_string_t param_6,scr_anim_t *param_7,XAnimSubTreeID *param_8)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,AnimsetStateType addonType,
+          scr_string_t alias,scr_string_t blendtreeName,scr_anim_t *outAnim,
+          XAnimSubTreeID *outSubtreeID)
 
 {
-  scr_string_t sVar1;
-  Animset *pAVar2;
+  scr_string_t stateName;
+  Animset *pAnimset;
+  AnimsetAlias *pAVar1;
+  uint uVar2;
   AnimsetAlias *pAVar3;
-  uint uVar4;
-  AnimsetAlias *pAVar5;
-  AnimsetState *pAVar6;
-  longlong lVar7;
-  longlong lVar8;
-  ulonglong uVar9;
+  AnimsetState *pAVar4;
+  longlong lVar5;
+  longlong lVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  uint uVar9;
   ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
+  longlong lVar11;
   
-  uVar4 = SL_GetRawHash(param_1);
-  lVar13 = 0x1489b94a8;
-  lVar7 = g_animsetCache._3088_8_;
+  uVar2 = SL_GetRawHash(animsetName);
+  lVar11 = 0x1489b94a8;
+  lVar5 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar7 + 0x20) < uVar4) {
-        lVar8 = *(longlong *)(lVar7 + 0x18);
+      if (*(uint *)(lVar5 + 0x20) < uVar2) {
+        lVar6 = *(longlong *)(lVar5 + 0x18);
       }
       else {
-        lVar8 = *(longlong *)(lVar7 + 0x10);
-        lVar13 = lVar7;
+        lVar6 = *(longlong *)(lVar5 + 0x10);
+        lVar11 = lVar5;
       }
-      lVar7 = lVar8;
-    } while (lVar8 != 0);
-    if (((lVar13 != 0x1489b94a8) && (*(uint *)(lVar13 + 0x20) <= uVar4)) &&
-       (pAVar2 = *(Animset **)(lVar13 + 0x28), pAVar2 != (Animset *)0x0)) {
-      if (pAVar2->numStates <= (uint)param_2) {
+      lVar5 = lVar6;
+    } while (lVar6 != 0);
+    if (((lVar11 != 0x1489b94a8) && (*(uint *)(lVar11 + 0x20) <= uVar2)) &&
+       (pAnimset = *(Animset **)(lVar11 + 0x28), pAnimset != (Animset *)0x0)) {
+      if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3ff,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                            "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
       }
-      if (pAVar2->states + param_2 == (AnimsetState *)0x0) {
+      if (pAnimset->states + stateIndex == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x5d6,
                            ASSERT_TYPE_ASSERT,"(pState)","%s");
       }
-      pAVar5 = BG_Animset_GetAliasFromStateByEntryIndex(pAVar2,pAVar2->states + param_2,param_3);
-      if ((pAVar5 != (AnimsetAlias *)0x0) && (uVar10 = 0, pAVar5->numAddons != 0)) {
+      pAVar3 = BG_Animset_GetAliasFromStateByEntryIndex
+                         (pAnimset,pAnimset->states + stateIndex,entryIndex);
+      if ((pAVar3 != (AnimsetAlias *)0x0) && (uVar8 = 0, pAVar3->numAddons != 0)) {
         do {
-          sVar1 = pAVar5->addons[uVar10];
-          uVar4 = SL_GetRawHash(param_1);
-          lVar13 = 0x1489b94a8;
-          lVar7 = g_animsetCache._3088_8_;
+          stateName = pAVar3->addons[uVar8];
+          uVar2 = SL_GetRawHash(animsetName);
+          lVar11 = 0x1489b94a8;
+          lVar5 = g_animsetCache._3088_8_;
           if (g_animsetCache._3088_8_ != 0) {
             do {
-              if (*(uint *)(lVar7 + 0x20) < uVar4) {
-                lVar8 = *(longlong *)(lVar7 + 0x18);
+              if (*(uint *)(lVar5 + 0x20) < uVar2) {
+                lVar6 = *(longlong *)(lVar5 + 0x18);
               }
               else {
-                lVar8 = *(longlong *)(lVar7 + 0x10);
-                lVar13 = lVar7;
+                lVar6 = *(longlong *)(lVar5 + 0x10);
+                lVar11 = lVar5;
               }
-              lVar7 = lVar8;
-            } while (lVar8 != 0);
-            if (((lVar13 != 0x1489b94a8) && (*(uint *)(lVar13 + 0x20) <= uVar4)) &&
-               ((*(Animset **)(lVar13 + 0x28) != (Animset *)0x0 &&
-                (pAVar6 = Animset_FindState(*(Animset **)(lVar13 + 0x28),sVar1),
-                pAVar6 != (AnimsetState *)0x0)))) {
-              if (pAVar6 == (AnimsetState *)0x0) {
+              lVar5 = lVar6;
+            } while (lVar6 != 0);
+            if (((lVar11 != 0x1489b94a8) && (*(uint *)(lVar11 + 0x20) <= uVar2)) &&
+               ((*(Animset **)(lVar11 + 0x28) != (Animset *)0x0 &&
+                (pAVar4 = Animset_FindState(*(Animset **)(lVar11 + 0x28),stateName),
+                pAVar4 != (AnimsetState *)0x0)))) {
+              if (pAVar4 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp"
                                    ,0x5e0,ASSERT_TYPE_ASSERT,"(pAddon)","%s");
               }
-              if (pAVar6->stateType == param_4) {
-                if (pAVar6->numBlendtreeAliases == 0) {
+              if (pAVar4->stateType == addonType) {
+                if (pAVar4->numBlendtreeAliases == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp"
                                      ,0x5e3,ASSERT_TYPE_ASSERT,"(pAddon->numBlendtreeAliases > 0)",
                                      "%s");
                 }
-                uVar4 = pAVar6->numBlendtreeAliases;
-                uVar12 = 0;
-                if (uVar4 != 0) {
+                uVar2 = pAVar4->numBlendtreeAliases;
+                uVar10 = 0;
+                if (uVar2 != 0) {
                   do {
-                    if (pAVar6->blendtreeAliases[uVar12].name == param_6) break;
-                    uVar11 = (int)uVar12 + 1;
-                    uVar12 = (ulonglong)uVar11;
-                  } while (uVar11 < uVar4);
+                    if (pAVar4->blendtreeAliases[uVar10].name == blendtreeName) break;
+                    uVar9 = (int)uVar10 + 1;
+                    uVar10 = (ulonglong)uVar9;
+                  } while (uVar9 < uVar2);
                 }
-                if ((uint)uVar12 == uVar4) {
+                if ((uint)uVar10 == uVar2) {
                   return false;
                 }
-                uVar9 = 0;
-                if (pAVar6->numAnimAliases != 0) {
-                  pAVar3 = pAVar6->animAliases;
+                uVar7 = 0;
+                if (pAVar4->numAnimAliases != 0) {
+                  pAVar1 = pAVar4->animAliases;
                   do {
-                    if ((pAVar3[uVar9].name == param_5) &&
-                       (pAVar3[uVar9].blenderIndex == (uint)uVar12)) {
-                      param_7->field0_0x0 = ((pAVar3[uVar9].anims)->anim).field0_0x0;
-                      if (param_8 != (XAnimSubTreeID *)0x0) {
-                        *param_8 = (pAVar6->blendtreeAliases[uVar12].blendtree.anims)->subTreeID;
+                    if ((pAVar1[uVar7].name == alias) &&
+                       (pAVar1[uVar7].blenderIndex == (uint)uVar10)) {
+                      outAnim->field0_0x0 = ((pAVar1[uVar7].anims)->anim).field0_0x0;
+                      if (outSubtreeID != (XAnimSubTreeID *)0x0) {
+                        *outSubtreeID =
+                             (pAVar4->blendtreeAliases[uVar10].blendtree.anims)->subTreeID;
                       }
                       return true;
                     }
-                    uVar4 = (int)uVar9 + 1;
-                    uVar9 = (ulonglong)uVar4;
-                  } while (uVar4 < pAVar6->numAnimAliases);
+                    uVar2 = (int)uVar7 + 1;
+                    uVar7 = (ulonglong)uVar2;
+                  } while (uVar2 < pAVar4->numAnimAliases);
                 }
               }
             }
           }
-          uVar4 = (int)uVar10 + 1;
-          uVar10 = (ulonglong)uVar4;
-        } while (uVar4 < pAVar5->numAddons);
+          uVar2 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar2;
+        } while (uVar2 < pAVar3->numAddons);
       }
     }
   }
@@ -4707,74 +4736,75 @@ BG_Animset_GetAddonAnimFromBlendtree
 
 bool __cdecl
 BG_Animset_GetAddonAnimFromState
-          (scr_string_t param_1,int param_2,int param_3,AnimsetStateType param_4,
-          scr_string_t param_5,scr_anim_t *param_6)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,AnimsetStateType addonType,
+          scr_string_t alias,scr_anim_t *outAnim)
 
 {
-  Animset *pAVar1;
+  Animset *pAnimset;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  AnimsetAlias *pAVar4;
-  AnimsetState *pAVar5;
-  ulonglong uVar6;
+  AnimsetAlias *pAVar3;
+  AnimsetState *pAVar4;
+  ulonglong uVar5;
+  longlong lVar6;
   longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   
-  uVar2 = SL_GetRawHash(param_1);
-  lVar9 = 0x1489b94a8;
-  lVar7 = g_animsetCache._3088_8_;
+  uVar1 = SL_GetRawHash(animsetName);
+  lVar8 = 0x1489b94a8;
+  lVar6 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar7 + 0x20) < uVar2) {
-        lVar8 = *(longlong *)(lVar7 + 0x18);
+      if (*(uint *)(lVar6 + 0x20) < uVar1) {
+        lVar7 = *(longlong *)(lVar6 + 0x18);
       }
       else {
-        lVar8 = *(longlong *)(lVar7 + 0x10);
-        lVar9 = lVar7;
+        lVar7 = *(longlong *)(lVar6 + 0x10);
+        lVar8 = lVar6;
       }
-      lVar7 = lVar8;
-    } while (lVar8 != 0);
-    if (((lVar9 != 0x1489b94a8) && (*(uint *)(lVar9 + 0x20) <= uVar2)) &&
-       (pAVar1 = *(Animset **)(lVar9 + 0x28), pAVar1 != (Animset *)0x0)) {
-      if (pAVar1->numStates <= (uint)param_2) {
+      lVar6 = lVar7;
+    } while (lVar7 != 0);
+    if (((lVar8 != 0x1489b94a8) && (*(uint *)(lVar8 + 0x20) <= uVar1)) &&
+       (pAnimset = *(Animset **)(lVar8 + 0x28), pAnimset != (Animset *)0x0)) {
+      if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3ff,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                            "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
       }
-      if (pAVar1->states + param_2 == (AnimsetState *)0x0) {
+      if (pAnimset->states + stateIndex == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x60f,
                            ASSERT_TYPE_ASSERT,"(pState)","%s");
       }
-      pAVar4 = BG_Animset_GetAliasFromStateByEntryIndex(pAVar1,pAVar1->states + param_2,param_3);
-      if ((pAVar4 != (AnimsetAlias *)0x0) && (uVar2 = 0, pAVar4->numAddons != 0)) {
+      pAVar3 = BG_Animset_GetAliasFromStateByEntryIndex
+                         (pAnimset,pAnimset->states + stateIndex,entryIndex);
+      if ((pAVar3 != (AnimsetAlias *)0x0) && (uVar1 = 0, pAVar3->numAddons != 0)) {
         do {
-          pAVar5 = Animset_FindState(pAVar1,pAVar4->addons[uVar2]);
-          if (pAVar5 != (AnimsetState *)0x0) {
-            if (pAVar5 == (AnimsetState *)0x0) {
+          pAVar4 = Animset_FindState(pAnimset,pAVar3->addons[uVar1]);
+          if (pAVar4 != (AnimsetState *)0x0) {
+            if (pAVar4 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                                  0x619,ASSERT_TYPE_ASSERT,"(pAddon)","%s");
             }
-            if (pAVar5->stateType == param_4) {
-              uVar6 = 0;
-              if (pAVar5->numAnimAliases != 0) {
+            if (pAVar4->stateType == addonType) {
+              uVar5 = 0;
+              if (pAVar4->numAnimAliases != 0) {
                 do {
-                  if (pAVar5->animAliases[uVar6].name == param_5) {
-                    param_6->field0_0x0 = ((pAVar5->animAliases[uVar6].anims)->anim).field0_0x0;
+                  if (pAVar4->animAliases[uVar5].name == alias) {
+                    outAnim->field0_0x0 = ((pAVar4->animAliases[uVar5].anims)->anim).field0_0x0;
                     return true;
                   }
-                  uVar3 = (int)uVar6 + 1;
-                  uVar6 = (ulonglong)uVar3;
-                } while (uVar3 < pAVar5->numAnimAliases);
+                  uVar2 = (int)uVar5 + 1;
+                  uVar5 = (ulonglong)uVar2;
+                } while (uVar2 < pAVar4->numAnimAliases);
               }
             }
           }
-          uVar2 = uVar2 + 1;
-        } while (uVar2 < pAVar4->numAddons);
+          uVar1 = uVar1 + 1;
+        } while (uVar1 < pAVar3->numAddons);
       }
     }
   }
@@ -4791,8 +4821,8 @@ BG_Animset_GetAddonAnimFromState
 
 bool __cdecl
 BG_Animset_GetAddonFromState
-          (Animset *param_1,AnimsetState *param_2,int param_3,AnimsetStateType param_4,
-          AnimsetState **param_5)
+          (Animset *pAnimset,AnimsetState *pState,int entryIndex,AnimsetStateType addonType,
+          AnimsetState **outState)
 
 {
   AnimsetAlias *pAVar1;
@@ -4800,34 +4830,34 @@ BG_Animset_GetAddonFromState
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_5 == (AnimsetState **)0x0) {
+  if (outState == (AnimsetState **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x62f,
                        ASSERT_TYPE_ASSERT,"(outState)","%s");
   }
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x630,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_2 == (AnimsetState *)0x0) {
+  if (pState == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x631,
                        ASSERT_TYPE_ASSERT,"(pState)","%s");
   }
-  pAVar1 = BG_Animset_GetAliasFromStateByEntryIndex(param_1,param_2,param_3);
+  pAVar1 = BG_Animset_GetAliasFromStateByEntryIndex(pAnimset,pState,entryIndex);
   if ((pAVar1 != (AnimsetAlias *)0x0) && (uVar4 = 0, pAVar1->numAddons != 0)) {
     do {
-      if ((param_1 != (Animset *)0x0) &&
-         (pAVar2 = Animset_FindState(param_1,pAVar1->addons[uVar4]), pAVar2 != (AnimsetState *)0x0))
-      {
+      if ((pAnimset != (Animset *)0x0) &&
+         (pAVar2 = Animset_FindState(pAnimset,pAVar1->addons[uVar4]), pAVar2 != (AnimsetState *)0x0)
+         ) {
         if (pAVar2 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                              0x63b,ASSERT_TYPE_ASSERT,"(pAddon)","%s");
         }
-        if (pAVar2->stateType == param_4) {
-          *param_5 = pAVar2;
+        if (pAVar2->stateType == addonType) {
+          *outState = pAVar2;
           return true;
         }
       }
@@ -4843,15 +4873,15 @@ BG_Animset_GetAddonFromState
 
 bool __cdecl
 BG_Animset_GetAddonAnimsFromState
-          (scr_string_t param_1,int param_2,int param_3,AnimsetStateType param_4,
-          scr_string_t *param_5,int param_6,int *param_7)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,AnimsetStateType addonType,
+          scr_string_t *aliases,int numAliases,int *outAnimIndices)
 
 {
   bool bVar1;
   
   bVar1 = BG_Animset_GetAddonAnimsFromState
-                    (param_1,param_2,param_3,param_4,false,XANIM_SUBTREE_DEFAULT,param_5,param_6,
-                     param_7);
+                    (animsetName,stateIndex,entryIndex,addonType,false,XANIM_SUBTREE_DEFAULT,aliases
+                     ,numAliases,outAnimIndices);
   return bVar1;
 }
 
@@ -4866,82 +4896,84 @@ BG_Animset_GetAddonAnimsFromState
 
 bool __cdecl
 BG_Animset_GetAddonAnimsFromState
-          (scr_string_t param_1,int param_2,int param_3,AnimsetStateType param_4,bool param_5,
-          XAnimSubTreeID param_6,scr_string_t *param_7,int param_8,int *param_9)
+          (scr_string_t animsetName,int stateIndex,int entryIndex,AnimsetStateType addonType,
+          bool bMatchSubtree,XAnimSubTreeID subtreeID,scr_string_t *aliases,int numAliases,
+          int *outAnimIndices)
 
 {
-  Animset *pAVar1;
-  XAnim_s *pXVar2;
-  XAnimSubTreeID XVar3;
-  uint uVar4;
-  AnimsetAlias *pAVar5;
-  AnimsetState *pAVar6;
+  Animset *pAnimset;
+  XAnim_s *anims;
+  XAnimSubTreeID XVar1;
+  uint uVar2;
+  AnimsetAlias *pAVar3;
+  AnimsetState *pAVar4;
+  longlong lVar5;
+  ulonglong uVar6;
   longlong lVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  longlong lVar10;
+  longlong lVar8;
   
-  if (param_7 == (scr_string_t *)0x0) {
+  if (aliases == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x64f,
                        ASSERT_TYPE_ASSERT,"(aliases)","%s");
   }
-  if (param_9 == (int *)0x0) {
+  if (outAnimIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x650,
                        ASSERT_TYPE_ASSERT,"(outAnimIndices)","%s");
   }
-  uVar4 = SL_GetRawHash(param_1);
-  lVar9 = 0x1489b94a8;
-  lVar10 = g_animsetCache._3088_8_;
+  uVar2 = SL_GetRawHash(animsetName);
+  lVar7 = 0x1489b94a8;
+  lVar8 = g_animsetCache._3088_8_;
   if (g_animsetCache._3088_8_ != 0) {
     do {
-      if (*(uint *)(lVar10 + 0x20) < uVar4) {
-        lVar7 = *(longlong *)(lVar10 + 0x18);
+      if (*(uint *)(lVar8 + 0x20) < uVar2) {
+        lVar5 = *(longlong *)(lVar8 + 0x18);
       }
       else {
-        lVar7 = *(longlong *)(lVar10 + 0x10);
-        lVar9 = lVar10;
+        lVar5 = *(longlong *)(lVar8 + 0x10);
+        lVar7 = lVar8;
       }
-      lVar10 = lVar7;
-    } while (lVar7 != 0);
-    if (((lVar9 != 0x1489b94a8) && (*(uint *)(lVar9 + 0x20) <= uVar4)) &&
-       (pAVar1 = *(Animset **)(lVar9 + 0x28), pAVar1 != (Animset *)0x0)) {
-      if (pAVar1->numStates <= (uint)param_2) {
+      lVar8 = lVar5;
+    } while (lVar5 != 0);
+    if (((lVar7 != 0x1489b94a8) && (*(uint *)(lVar7 + 0x20) <= uVar2)) &&
+       (pAnimset = *(Animset **)(lVar7 + 0x28), pAnimset != (Animset *)0x0)) {
+      if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x3ff,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                            "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
       }
-      if (pAVar1->states + param_2 == (AnimsetState *)0x0) {
+      if (pAnimset->states + stateIndex == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x659,
                            ASSERT_TYPE_ASSERT,"(pState)","%s");
       }
-      pAVar5 = BG_Animset_GetAliasFromStateByEntryIndex(pAVar1,pAVar1->states + param_2,param_3);
-      if ((pAVar5 != (AnimsetAlias *)0x0) && (uVar8 = 0, pAVar5->numAddons != 0)) {
+      pAVar3 = BG_Animset_GetAliasFromStateByEntryIndex
+                         (pAnimset,pAnimset->states + stateIndex,entryIndex);
+      if ((pAVar3 != (AnimsetAlias *)0x0) && (uVar6 = 0, pAVar3->numAddons != 0)) {
         do {
-          pAVar6 = Animset_FindState(pAVar1,pAVar5->addons[uVar8]);
-          if (pAVar6 != (AnimsetState *)0x0) {
-            if (pAVar6 == (AnimsetState *)0x0) {
+          pAVar4 = Animset_FindState(pAnimset,pAVar3->addons[uVar6]);
+          if (pAVar4 != (AnimsetState *)0x0) {
+            if (pAVar4 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                                  0x663,ASSERT_TYPE_ASSERT,"(pAddon)","%s");
             }
-            if (pAVar6->stateType == param_4) {
-              lVar10 = (longlong)param_8;
-              if (0 < lVar10) {
-                lVar9 = (longlong)param_7 - (longlong)param_9;
+            if (pAVar4->stateType == addonType) {
+              lVar8 = (longlong)numAliases;
+              if (0 < lVar8) {
+                lVar7 = (longlong)aliases - (longlong)outAnimIndices;
                 do {
-                  *param_9 = 0xffffffff;
-                  uVar8 = 0;
-                  if (pAVar6->numAnimAliases != 0) {
+                  *outAnimIndices = 0xffffffff;
+                  uVar6 = 0;
+                  if (pAVar4->numAnimAliases != 0) {
                     do {
-                      pAVar5 = pAVar6->animAliases + uVar8;
-                      if (pAVar5->name == *(scr_string_t *)(lVar9 + (longlong)param_9)) {
-                        if ((param_5) && (pAVar5->blenderIndex != 0xffffffff)) {
-                          if (pAVar6->numBlendtreeAliases <= (uint)pAVar5->blenderIndex) {
+                      pAVar3 = pAVar4->animAliases + uVar6;
+                      if (pAVar3->name == *(scr_string_t *)(lVar7 + (longlong)outAnimIndices)) {
+                        if ((bMatchSubtree) && (pAVar3->blenderIndex != 0xffffffff)) {
+                          if (pAVar4->numBlendtreeAliases <= (uint)pAVar3->blenderIndex) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp"
                                                ,0x670,ASSERT_TYPE_ASSERT,
@@ -4950,27 +4982,27 @@ BG_Animset_GetAddonAnimsFromState
                                                "pAddonAlias->blenderIndex doesn\'t index pAddon->numBlendtreeAliases\n\t%i not in [0, %i)"
                                               );
                           }
-                          pXVar2 = pAVar6->blendtreeAliases[pAVar5->blenderIndex].blendtree.anims;
-                          if ((pXVar2 != (XAnim_s *)0x0) &&
-                             (XVar3 = XAnimGetSubTreeID(pXVar2), XVar3 != param_6)) break;
+                          anims = pAVar4->blendtreeAliases[pAVar3->blenderIndex].blendtree.anims;
+                          if ((anims != (XAnim_s *)0x0) &&
+                             (XVar1 = XAnimGetSubTreeID(anims), XVar1 != subtreeID)) break;
                         }
-                        *param_9 = (uint)(pAVar5->anims->anim).field0_0x0._s_0.index;
+                        *outAnimIndices = (uint)(pAVar3->anims->anim).field0_0x0._s_0.index;
                         break;
                       }
-                      uVar4 = (int)uVar8 + 1;
-                      uVar8 = (ulonglong)uVar4;
-                    } while (uVar4 < pAVar6->numAnimAliases);
+                      uVar2 = (int)uVar6 + 1;
+                      uVar6 = (ulonglong)uVar2;
+                    } while (uVar2 < pAVar4->numAnimAliases);
                   }
-                  param_9 = param_9 + 1;
-                  lVar10 = lVar10 + -1;
-                } while (lVar10 != 0);
+                  outAnimIndices = outAnimIndices + 1;
+                  lVar8 = lVar8 + -1;
+                } while (lVar8 != 0);
               }
               return true;
             }
           }
-          uVar4 = (int)uVar8 + 1;
-          uVar8 = (ulonglong)uVar4;
-        } while (uVar4 < pAVar5->numAddons);
+          uVar2 = (int)uVar6 + 1;
+          uVar6 = (ulonglong)uVar2;
+        } while (uVar2 < pAVar3->numAddons);
       }
     }
   }
@@ -4985,22 +5017,22 @@ BG_Animset_GetAddonAnimsFromState
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_IsStateExecutionAttacker(Animset *param_1,int param_2)
+bool __cdecl BG_Animset_IsStateExecutionAttacker(Animset *pAnimset,int stateIndex)
 
 {
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x685,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_1->numStates <= (uint)param_2) {
+  if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x686,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                        "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  return param_1->states[param_2].stateType == ANIMSTATE_EXECUTION_ATTACKER;
+  return pAnimset->states[stateIndex].stateType == ANIMSTATE_EXECUTION_ATTACKER;
 }
 
 
@@ -5011,22 +5043,22 @@ bool __cdecl BG_Animset_IsStateExecutionAttacker(Animset *param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl BG_Animset_IsStateExecutionVictim(Animset *param_1,int param_2)
+bool __cdecl BG_Animset_IsStateExecutionVictim(Animset *pAnimset,int stateIndex)
 
 {
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x68c,
                        ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if (param_1->numStates <= (uint)param_2) {
+  if (pAnimset->numStates <= (uint)stateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x68d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stateIndex ) < (unsigned)( pAnimset->numStates )",
                        "stateIndex doesn\'t index pAnimset->numStates\n\t%i not in [0, %i)");
   }
-  return param_1->states[param_2].stateType == ANIMSTATE_EXECUTION_VICTIM;
+  return pAnimset->states[stateIndex].stateType == ANIMSTATE_EXECUTION_VICTIM;
 }
 
 

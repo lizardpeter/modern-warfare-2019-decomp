@@ -40,38 +40,38 @@ void __cdecl _dynamic_initializer_for__s_menuPages__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Cbuf_InsertSuperUserText(LocalClientNum_t param_1,char *param_2)
+void __cdecl Cbuf_InsertSuperUserText(LocalClientNum_t localClientNum,char *text)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
-  ulong64 uVar4;
+  ulong64 val;
   
   Sys_EnterCriticalSection(CRITSECT_CBUF);
-  uVar4 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_2[uVar4] != '\0');
-  iVar2 = truncate_cast<int,unsigned___int64>(uVar4);
+    val = val + 1;
+  } while (text[val] != '\0');
+  iVar2 = truncate_cast<int,unsigned___int64>(val);
   iVar1 = iVar2 + 1;
-  if (s_cmd_superUser_textArray[(int)param_1].maxsize <
-      s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1) {
+  if (s_cmd_superUser_textArray[(int)localClientNum].maxsize <
+      s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1) {
     Com_PrintError(1,"Cbuf_InsertText overflowed\n");
   }
   else {
-    lVar3 = (longlong)(s_cmd_superUser_textArray[(int)param_1].cmdsize + -1);
+    lVar3 = (longlong)(s_cmd_superUser_textArray[(int)localClientNum].cmdsize + -1);
     if (-1 < lVar3) {
       do {
-        s_cmd_superUser_textArray[(int)param_1].data[lVar3 + iVar1] =
-             s_cmd_superUser_textArray[(int)param_1].data[lVar3];
+        s_cmd_superUser_textArray[(int)localClientNum].data[lVar3 + iVar1] =
+             s_cmd_superUser_textArray[(int)localClientNum].data[lVar3];
         lVar3 = lVar3 + -1;
       } while (-1 < lVar3);
     }
-    memcpy(s_cmd_superUser_textArray[(int)param_1].data,param_2,(longlong)iVar2);
-    s_cmd_superUser_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-    s_cmd_superUser_textArray[(int)param_1].cmdsize =
-         s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1;
+    memcpy(s_cmd_superUser_textArray[(int)localClientNum].data,text,(longlong)iVar2);
+    s_cmd_superUser_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+    s_cmd_superUser_textArray[(int)localClientNum].cmdsize =
+         s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1;
   }
   Sys_LeaveCriticalSection(CRITSECT_CBUF);
   return;
@@ -99,7 +99,7 @@ void __cdecl _dynamic_initializer_for__s_createFxCommandHeap__(void)
 
 // 141C387F0  init  (cgame/cg_createfx.cpp:538)
 
-void __thiscall CreateFxAssetPalette::init(CreateFxAssetPalette *this,char *param_1)
+void __thiscall CreateFxAssetPalette::init(CreateFxAssetPalette *this,char *name)
 
 {
   undefined1 *puVar1;
@@ -107,7 +107,7 @@ void __thiscall CreateFxAssetPalette::init(CreateFxAssetPalette *this,char *para
   undefined8 *puVar3;
   undefined8 *puVar4;
   
-  this->m_name = param_1;
+  this->m_name = name;
   puVar4 = (undefined8 *)&(this->m_assetToIndexMap).field_0x4008;
   this->m_count = 0;
   puVar1 = &(this->m_assetToIndexMap).field_0x6040;
@@ -142,22 +142,22 @@ void __thiscall CreateFxAssetPalette::init(CreateFxAssetPalette *this,char *para
 
 // 141C38650  getAliasForIndex  (cgame/cg_createfx.cpp:547)
 
-char * __thiscall CreateFxAssetPalette::getAliasForIndex(CreateFxAssetPalette *this,ushort param_1)
+char * __thiscall CreateFxAssetPalette::getAliasForIndex(CreateFxAssetPalette *this,ushort index)
 
 {
-  if (this->m_count <= param_1) {
+  if (this->m_count <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x224,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_count )",
                        "index doesn\'t index m_count\n\t%i not in [0, %i)");
   }
-  return this->m_aliases[param_1];
+  return this->m_aliases[index];
 }
 
 
 // 141C38200  containsAsset  (cgame/cg_createfx.cpp:573)
 
-bool __thiscall CreateFxAssetPalette::containsAsset(CreateFxAssetPalette *this,char *param_1)
+bool __thiscall CreateFxAssetPalette::containsAsset(CreateFxAssetPalette *this,char *asset)
 
 {
   undefined8 *puVar1;
@@ -166,13 +166,13 @@ bool __thiscall CreateFxAssetPalette::containsAsset(CreateFxAssetPalette *this,c
   uint uVar4;
   
   uVar4 = 0;
-  if (param_1 != (char *)0x0) {
-    cVar2 = *param_1;
+  if (asset != (char *)0x0) {
+    cVar2 = *asset;
     uVar4 = 0;
     while (cVar2 != '\0') {
-      param_1 = param_1 + 1;
+      asset = asset + 1;
       uVar4 = uVar4 * 0x1f + (int)cVar2;
-      cVar2 = *param_1;
+      cVar2 = *asset;
     }
   }
   if (0x406 < (ulonglong)uVar4 % 0x407) {
@@ -197,7 +197,7 @@ LAB_141c382ed:
 
 // 141C37DA0  add  (cgame/cg_createfx.cpp:580)
 
-bool __thiscall CreateFxAssetPalette::add(CreateFxAssetPalette *this,char *param_1,char *param_2)
+bool __thiscall CreateFxAssetPalette::add(CreateFxAssetPalette *this,char *asset,char *alias)
 
 {
   char *pcVar1;
@@ -210,14 +210,14 @@ bool __thiscall CreateFxAssetPalette::add(CreateFxAssetPalette *this,char *param
   uint uVar8;
   undefined2 uStackX_e;
   
-  if (param_1 == (char *)0x0) {
+  if (asset == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
   uVar8 = 0;
-  cVar4 = *param_1;
-  pcVar1 = param_1;
+  cVar4 = *asset;
+  pcVar1 = asset;
   while (cVar4 != '\0') {
     pcVar1 = pcVar1 + 1;
     uVar8 = uVar8 * 0x1f + (int)cVar4;
@@ -244,9 +244,9 @@ bool __thiscall CreateFxAssetPalette::add(CreateFxAssetPalette *this,char *param
   uVar5 = this->m_count;
   if (uVar5 < 0x400) {
     uVar8 = 0;
-    if (param_1 != (char *)0x0) {
-      cVar4 = *param_1;
-      pcVar1 = param_1;
+    if (asset != (char *)0x0) {
+      cVar4 = *asset;
+      pcVar1 = asset;
       while (cVar4 != '\0') {
         pcVar1 = pcVar1 + 1;
         uVar8 = uVar8 * 0x1f + (int)cVar4;
@@ -290,11 +290,11 @@ bool __thiscall CreateFxAssetPalette::add(CreateFxAssetPalette *this,char *param
     puVar2 = &(this->m_assetToIndexMap).field_0x6040;
     *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
 LAB_141c380d4:
-    this->m_assets[this->m_count] = param_1;
-    if (param_2 != (char *)0x0) {
-      param_1 = param_2;
+    this->m_assets[this->m_count] = asset;
+    if (alias != (char *)0x0) {
+      asset = alias;
     }
-    this->m_aliases[this->m_count] = param_1;
+    this->m_aliases[this->m_count] = asset;
     bVar7 = true;
     this->m_count = this->m_count + 1;
   }
@@ -308,7 +308,7 @@ LAB_141c380d4:
 
 // 141C38350  filter  (cgame/cg_createfx.cpp:600)
 
-void __thiscall CreateFxAssetPalette::filter(CreateFxAssetPalette *this,char *param_1,uint param_2)
+void __thiscall CreateFxAssetPalette::filter(CreateFxAssetPalette *this,char *str,uint len)
 
 {
   ushort uVar1;
@@ -320,7 +320,7 @@ void __thiscall CreateFxAssetPalette::filter(CreateFxAssetPalette *this,char *pa
   this->m_filteredCount = 0;
   if (uVar1 != 0) {
     do {
-      if (param_2 < 3) {
+      if (len < 3) {
 LAB_141c383e4:
         this->m_filtered[this->m_filteredCount] = uVar3;
         this->m_filteredCount = this->m_filteredCount + 1;
@@ -332,7 +332,7 @@ LAB_141c383e4:
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_count )",
                              "index doesn\'t index m_count\n\t%i not in [0, %i)");
         }
-        pcVar2 = I_strstr(this->m_aliases[uVar3],param_1);
+        pcVar2 = I_strstr(this->m_aliases[uVar3],str);
         if (pcVar2 != (char *)0x0) goto LAB_141c383e4;
       }
       uVar1 = this->m_count;
@@ -346,23 +346,23 @@ LAB_141c383e4:
 // 141C38700  getAssetForFiltered  (cgame/cg_createfx.cpp:623)
 
 char * __thiscall
-CreateFxAssetPalette::getAssetForFiltered(CreateFxAssetPalette *this,ushort param_1)
+CreateFxAssetPalette::getAssetForFiltered(CreateFxAssetPalette *this,ushort filteredIndex)
 
 {
-  if (this->m_filteredCount <= param_1) {
+  if (this->m_filteredCount <= filteredIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x270,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( filteredIndex ) < (unsigned)( m_filteredCount )",
                        "filteredIndex doesn\'t index m_filteredCount\n\t%i not in [0, %i)");
   }
-  if (this->m_count <= this->m_filtered[param_1]) {
+  if (this->m_count <= this->m_filtered[filteredIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_count )",
                        "index doesn\'t index m_count\n\t%i not in [0, %i)");
   }
-  return this->m_assets[this->m_filtered[param_1]];
+  return this->m_assets[this->m_filtered[filteredIndex]];
 }
 
 
@@ -370,7 +370,7 @@ CreateFxAssetPalette::getAssetForFiltered(CreateFxAssetPalette *this,ushort para
 
 /* WARNING: Removing unreachable block (ram,0x000141c385ae) */
 
-char * __thiscall CreateFxAssetPalette::getAliasForAsset(CreateFxAssetPalette *this,char *param_1)
+char * __thiscall CreateFxAssetPalette::getAliasForAsset(CreateFxAssetPalette *this,char *asset)
 
 {
   undefined8 *puVar1;
@@ -379,14 +379,14 @@ char * __thiscall CreateFxAssetPalette::getAliasForAsset(CreateFxAssetPalette *t
   undefined8 *puVar4;
   uint uVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (asset == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x277,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
   uVar5 = 0;
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *asset;
+  pcVar3 = asset;
   while (cVar2 != '\0') {
     pcVar3 = pcVar3 + 1;
     uVar5 = uVar5 * 0x1f + (int)cVar2;
@@ -413,13 +413,13 @@ LAB_141c3858c:
     return pcVar3;
   }
   Com_PrintWarning(0,"WARNING: getAliasForAsset failed to find \'%s\'\n");
-  return param_1;
+  return asset;
 }
 
 
 // 141C38940  modifyNumber  (cgame/cg_createfx.cpp:729)
 
-void __thiscall CreateFxEditBuffer::modifyNumber(CreateFxEditBuffer *this,float param_1)
+void __thiscall CreateFxEditBuffer::modifyNumber(CreateFxEditBuffer *this,float delta)
 
 {
   longlong lVar1;
@@ -448,7 +448,7 @@ void __thiscall CreateFxEditBuffer::modifyNumber(CreateFxEditBuffer *this,float 
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __thiscall CreateFxEditBuffer::remove(CreateFxEditBuffer *this,keyNum_t param_1)
+bool __thiscall CreateFxEditBuffer::remove(CreateFxEditBuffer *this,keyNum_t key)
 
 {
   int iVar1;
@@ -456,7 +456,7 @@ bool __thiscall CreateFxEditBuffer::remove(CreateFxEditBuffer *this,keyNum_t par
   int iVar3;
   char *pcVar4;
   
-  if ((param_1 != K_BACKSPACE) && (param_1 != K_DEL)) {
+  if ((key != K_BACKSPACE) && (key != K_DEL)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2e6,
                        ASSERT_TYPE_ASSERT,"(key == K_BACKSPACE || key == K_DEL)","%s");
@@ -475,12 +475,12 @@ bool __thiscall CreateFxEditBuffer::remove(CreateFxEditBuffer *this,keyNum_t par
   }
   iVar1 = this->m_bufferCount;
   if (iVar1 != 0) {
-    if (param_1 == K_BACKSPACE) {
+    if (key == K_BACKSPACE) {
       if (this->m_cursor != 0) {
 LAB_141c38b2c:
         iVar3 = this->m_cursor;
         iVar2 = iVar3 + -1;
-        if (param_1 != K_BACKSPACE) {
+        if (key != K_BACKSPACE) {
           iVar2 = iVar3;
         }
         if (iVar2 < iVar1) {
@@ -494,7 +494,7 @@ LAB_141c38b2c:
           iVar3 = this->m_cursor;
         }
         this->m_bufferCount = iVar1 + -1;
-        if (param_1 == K_BACKSPACE) {
+        if (key == K_BACKSPACE) {
           this->m_cursor = iVar3 + -1;
         }
         this->m_buffer[(longlong)iVar1 + -1] = '\0';
@@ -506,7 +506,7 @@ LAB_141c38b2c:
                            ASSERT_TYPE_ASSERT,"(m_cursor >=0 && m_cursor <= m_bufferCount)","%s");
       }
     }
-    else if ((param_1 != K_DEL) || (this->m_cursor != iVar1)) goto LAB_141c38b2c;
+    else if ((key != K_DEL) || (this->m_cursor != iVar1)) goto LAB_141c38b2c;
   }
   return false;
 }
@@ -809,44 +809,44 @@ void __thiscall CreateFxDeleteCommand::Do(CreateFxDeleteCommand *this)
 void __thiscall CreateFxDeleteCommand::Undo(CreateFxDeleteCommand *this)
 
 {
-  uint uVar1;
-  CreateFxEffectType CVar2;
-  scr_string_t sVar3;
-  CreateFxTool *pCVar4;
+  uint storageIndex;
+  CreateFxEffectType effectType;
+  scr_string_t sVar1;
+  CreateFxTool *pCVar2;
   
-  uVar1 = this->m_effectIndex;
-  CVar2 = this->m_effectType;
-  if (0x3fff < uVar1) {
+  storageIndex = this->m_effectIndex;
+  effectType = this->m_effectType;
+  if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x67f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  if (s_createFxTool->scratchDataState[(int)uVar1].effectType != None) {
+  if (s_createFxTool->scratchDataState[(int)storageIndex].effectType != None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x680,
                        ASSERT_TYPE_ASSERT,
                        "(s_createFxTool->scratchDataState[storageIndex].effectType == CreateFxEffectType::None)"
                        ,"%s");
   }
-  CG_CreateFx_SetEffectData(uVar1,CVar2,&this->m_effectData);
-  if (CVar2 == Exploder) {
-    sVar3 = *(scr_string_t *)((longlong)&this->m_effectData + 0x38);
-    if (sVar3 != 0) {
-      SL_AddRefToString(sVar3);
+  CG_CreateFx_SetEffectData(storageIndex,effectType,&this->m_effectData);
+  if (effectType == Exploder) {
+    sVar1 = *(scr_string_t *)((longlong)&this->m_effectData + 0x38);
+    if (sVar1 != 0) {
+      SL_AddRefToString(sVar1);
     }
-    sVar3 = *(scr_string_t *)((longlong)&this->m_effectData + 0x5c);
-    if (sVar3 != 0) {
-      SL_AddRefToString(sVar3);
+    sVar1 = *(scr_string_t *)((longlong)&this->m_effectData + 0x5c);
+    if (sVar1 != 0) {
+      SL_AddRefToString(sVar1);
     }
-    sVar3 = *(scr_string_t *)((longlong)&this->m_effectData + 0x60);
-    if (sVar3 != 0) {
-      SL_AddRefToString(sVar3);
+    sVar1 = *(scr_string_t *)((longlong)&this->m_effectData + 0x60);
+    if (sVar1 != 0) {
+      SL_AddRefToString(sVar1);
     }
   }
-  pCVar4 = s_createFxTool;
-  if (s_createFxTool->freeEffectList[s_createFxTool->freeEffectListIndex] != uVar1) {
+  pCVar2 = s_createFxTool;
+  if (s_createFxTool->freeEffectList[s_createFxTool->freeEffectListIndex] != storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x686,
                        ASSERT_TYPE_ASSERT,
@@ -854,7 +854,7 @@ void __thiscall CreateFxDeleteCommand::Undo(CreateFxDeleteCommand *this)
                        ,"%s");
   }
   s_createFxTool->freeEffectListIndex = s_createFxTool->freeEffectListIndex + 1;
-  if (0x3fff < (uint)pCVar4->usedEffectTotal) {
+  if (0x3fff < (uint)pCVar2->usedEffectTotal) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x689,
                        ASSERT_TYPE_ASSERT,
@@ -863,8 +863,8 @@ void __thiscall CreateFxDeleteCommand::Undo(CreateFxDeleteCommand *this)
                        "s_createFxTool->usedEffectTotal doesn\'t index ARRAY_COUNT( s_createFxTool->usedEffectList )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar4->usedEffectList[pCVar4->usedEffectTotal] = uVar1;
-  pCVar4->usedEffectTotal = pCVar4->usedEffectTotal + 1;
+  pCVar2->usedEffectList[pCVar2->usedEffectTotal] = storageIndex;
+  pCVar2->usedEffectTotal = pCVar2->usedEffectTotal + 1;
   CG_CreateFx_SetEffectLayer(this->m_effectIndex,this->m_effectLayer);
   return;
 }
@@ -894,13 +894,13 @@ void __thiscall CreateFxDeleteCommand::Undo(CreateFxDeleteCommand *this)
 void __thiscall CreateFxEditCommand::Do(CreateFxEditCommand *this)
 
 {
-  int iVar1;
+  int storageIndex;
   
   CG_CreateFx_SetEffectData(this->m_effectIndex,this->m_afterEffectType,&this->m_afterEffectData);
   CG_CreateFx_UpdateEffectAlias(this->m_effectIndex);
-  iVar1 = this->m_effectIndex;
-  CG_CreateFx_FreeSoundIndex(iVar1);
-  CG_CreateFx_AllocSoundIndex(iVar1);
+  storageIndex = this->m_effectIndex;
+  CG_CreateFx_FreeSoundIndex(storageIndex);
+  CG_CreateFx_AllocSoundIndex(storageIndex);
   CG_CreateFx_SetEffectLayer(this->m_effectIndex,this->m_afterEffectLayer);
   Com_Printf_NoFilter("[CreateFx] Edit %d,%s\n");
   s_createFxTool->needToExport = true;
@@ -928,13 +928,13 @@ void __thiscall CreateFxEditCommand::Do(CreateFxEditCommand *this)
 void __thiscall CreateFxEditCommand::Undo(CreateFxEditCommand *this)
 
 {
-  int iVar1;
+  int storageIndex;
   
   CG_CreateFx_SetEffectData(this->m_effectIndex,this->m_beforeEffectType,&this->m_beforeEffectData);
   CG_CreateFx_UpdateEffectAlias(this->m_effectIndex);
-  iVar1 = this->m_effectIndex;
-  CG_CreateFx_FreeSoundIndex(iVar1);
-  CG_CreateFx_AllocSoundIndex(iVar1);
+  storageIndex = this->m_effectIndex;
+  CG_CreateFx_FreeSoundIndex(storageIndex);
+  CG_CreateFx_AllocSoundIndex(storageIndex);
   CG_CreateFx_SetEffectLayer(this->m_effectIndex,this->m_beforeEffectLayer);
   return;
 }
@@ -964,19 +964,19 @@ void __thiscall CreateFxEditCommand::Undo(CreateFxEditCommand *this)
 void __thiscall CreateFxDropToGroundCommand::Do(CreateFxDropToGroundCommand *this)
 
 {
-  uint uVar1;
+  uint storageIndex;
   
   CG_CreateFx_SetScratchEffectOrigin(this->m_effectIndex,&this->m_groundOrigin);
-  uVar1 = this->m_effectIndex;
-  if (0x3fff < uVar1) {
+  storageIndex = this->m_effectIndex;
+  if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x662,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CG_CreateFx_StopEffect(uVar1);
-  CG_CreateFx_StartEffect(uVar1);
+  CG_CreateFx_StopEffect(storageIndex);
+  CG_CreateFx_StartEffect(storageIndex);
   Com_Printf_NoFilter("[CreateFx] Drop %d\n");
   s_createFxTool->needToExport = true;
   return;
@@ -988,19 +988,19 @@ void __thiscall CreateFxDropToGroundCommand::Do(CreateFxDropToGroundCommand *thi
 void __thiscall CreateFxDropToGroundCommand::Undo(CreateFxDropToGroundCommand *this)
 
 {
-  uint uVar1;
+  uint storageIndex;
   
   CG_CreateFx_SetScratchEffectOrigin(this->m_effectIndex,&this->m_oldOrigin);
-  uVar1 = this->m_effectIndex;
-  if (0x3fff < uVar1) {
+  storageIndex = this->m_effectIndex;
+  if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x662,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CG_CreateFx_StopEffect(uVar1);
-  CG_CreateFx_StartEffect(uVar1);
+  CG_CreateFx_StopEffect(storageIndex);
+  CG_CreateFx_StartEffect(storageIndex);
   return;
 }
 
@@ -1035,7 +1035,9 @@ void __thiscall CreateFxDropToGroundCommand::Undo(CreateFxDropToGroundCommand *t
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_EditVec3Update(LocalClientNum_t param_1,bool param_2,vec3_t *param_3)
+void __cdecl
+CG_CreateFx_EditVec3Update
+          (LocalClientNum_t localClientNum,bool cameraRelativeEditing,vec3_t *outValue)
 
 {
   int iVar1;
@@ -1046,72 +1048,76 @@ void __cdecl CG_CreateFx_EditVec3Update(LocalClientNum_t param_1,bool param_2,ve
   float fVar6;
   
   fVar4 = s_createFxEditRates[s_createFxEditRateIndex];
-  iVar1 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
+  iVar1 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
   bVar3 = iVar1 == 0;
-  if (param_2) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+  if (cameraRelativeEditing) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     fVar5 = *(float *)&(pcVar2->refdef).view.axis;
     fVar6 = *(float *)((longlong)&(pcVar2->refdef).view.axis + 4);
-    iVar1 = CL_Keys_IsKeyDown(param_1,0x14);
-    if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(param_1,0x84), iVar1 != 0)))) {
-      param_3->v[0] = fVar5 * fVar4 + param_3->v[0];
-      fVar5 = fVar6 * fVar4 + param_3->v[1];
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,0x14);
+    if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x84), iVar1 != 0)))) {
+      outValue->v[0] = fVar5 * fVar4 + outValue->v[0];
+      fVar5 = fVar6 * fVar4 + outValue->v[1];
 LAB_141c21f2c:
-      param_3->v[1] = fVar5;
+      outValue->v[1] = fVar5;
     }
     else {
-      iVar1 = CL_Keys_IsKeyDown(param_1,0x15);
-      if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(param_1,0x85), iVar1 != 0)))) {
-        param_3->v[0] = param_3->v[0] - fVar5 * fVar4;
-        fVar5 = param_3->v[1] - fVar6 * fVar4;
+      iVar1 = CL_Keys_IsKeyDown(localClientNum,0x15);
+      if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x85), iVar1 != 0))))
+      {
+        outValue->v[0] = outValue->v[0] - fVar5 * fVar4;
+        fVar5 = outValue->v[1] - fVar6 * fVar4;
         goto LAB_141c21f2c;
       }
     }
     fVar5 = *(float *)((longlong)&(pcVar2->refdef).view.axis + 0xc);
     fVar6 = *(float *)((longlong)&(pcVar2->refdef).view.axis + 0x10);
-    iVar1 = CL_Keys_IsKeyDown(param_1,0x16);
-    if ((iVar1 == 0) && (iVar1 = CL_Keys_IsKeyDown(param_1,0x86), iVar1 == 0)) {
-      iVar1 = CL_Keys_IsKeyDown(param_1,0x17);
-      if ((iVar1 == 0) && (iVar1 = CL_Keys_IsKeyDown(param_1,0x87), iVar1 == 0)) goto LAB_141c22075;
-      param_3->v[0] = param_3->v[0] - fVar5 * fVar4;
-      fVar5 = param_3->v[1] - fVar6 * fVar4;
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,0x16);
+    if ((iVar1 == 0) && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x86), iVar1 == 0)) {
+      iVar1 = CL_Keys_IsKeyDown(localClientNum,0x17);
+      if ((iVar1 == 0) && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x87), iVar1 == 0))
+      goto LAB_141c22075;
+      outValue->v[0] = outValue->v[0] - fVar5 * fVar4;
+      fVar5 = outValue->v[1] - fVar6 * fVar4;
     }
     else {
-      param_3->v[0] = fVar5 * fVar4 + param_3->v[0];
-      fVar5 = fVar6 * fVar4 + param_3->v[1];
+      outValue->v[0] = fVar5 * fVar4 + outValue->v[0];
+      fVar5 = fVar6 * fVar4 + outValue->v[1];
     }
   }
   else {
-    iVar1 = CL_Keys_IsKeyDown(param_1,0x14);
-    if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(param_1,0x84), iVar1 != 0)))) {
-      param_3->v[0] = fVar4 + param_3->v[0];
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,0x14);
+    if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x84), iVar1 != 0)))) {
+      outValue->v[0] = fVar4 + outValue->v[0];
     }
     else {
-      iVar1 = CL_Keys_IsKeyDown(param_1,0x15);
-      if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(param_1,0x85), iVar1 != 0)))) {
-        param_3->v[0] = param_3->v[0] - fVar4;
+      iVar1 = CL_Keys_IsKeyDown(localClientNum,0x15);
+      if ((iVar1 != 0) || ((bVar3 && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x85), iVar1 != 0))))
+      {
+        outValue->v[0] = outValue->v[0] - fVar4;
       }
     }
-    iVar1 = CL_Keys_IsKeyDown(param_1,0x16);
-    if ((iVar1 == 0) && (iVar1 = CL_Keys_IsKeyDown(param_1,0x86), iVar1 == 0)) {
-      iVar1 = CL_Keys_IsKeyDown(param_1,0x17);
-      if ((iVar1 != 0) || (iVar1 = CL_Keys_IsKeyDown(param_1,0x87), iVar1 != 0)) {
-        param_3->v[1] = fVar4 + param_3->v[1];
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,0x16);
+    if ((iVar1 == 0) && (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x86), iVar1 == 0)) {
+      iVar1 = CL_Keys_IsKeyDown(localClientNum,0x17);
+      if ((iVar1 != 0) || (iVar1 = CL_Keys_IsKeyDown(localClientNum,0x87), iVar1 != 0)) {
+        outValue->v[1] = fVar4 + outValue->v[1];
       }
       goto LAB_141c22075;
     }
-    fVar5 = param_3->v[1] - fVar4;
+    fVar5 = outValue->v[1] - fVar4;
   }
-  param_3->v[1] = fVar5;
+  outValue->v[1] = fVar5;
 LAB_141c22075:
   if ((s_createFxTool->keyNeedsRelease[2] != false) ||
-     (iVar1 = CL_Keys_IsKeyDown(param_1,2), iVar1 == 0)) {
-    iVar1 = CL_Keys_IsKeyDown(param_1,4);
-    if ((iVar1 != 0) || ((iVar1 = CL_Keys_IsKeyDown(param_1,0x84), iVar1 != 0 && (!bVar3)))) {
-      param_3->v[2] = fVar4 + param_3->v[2];
+     (iVar1 = CL_Keys_IsKeyDown(localClientNum,2), iVar1 == 0)) {
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,4);
+    if ((iVar1 != 0) || ((iVar1 = CL_Keys_IsKeyDown(localClientNum,0x84), iVar1 != 0 && (!bVar3))))
+    {
+      outValue->v[2] = fVar4 + outValue->v[2];
       return;
     }
-    iVar1 = CL_Keys_IsKeyDown(param_1,0x85);
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,0x85);
     if (iVar1 == 0) {
       return;
     }
@@ -1119,7 +1125,7 @@ LAB_141c22075:
       return;
     }
   }
-  param_3->v[2] = param_3->v[2] - fVar4;
+  outValue->v[2] = outValue->v[2] - fVar4;
   return;
 }
 
@@ -1147,32 +1153,32 @@ LAB_141c22075:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFX_StopFX(int param_1,bool param_2)
+void __cdecl CG_CreateFX_StopFX(int storageIndex,bool kill)
 
 {
   ParticleSystemHandle *pPVar1;
   ParticleSystemHandle PVar2;
   ulonglong uVar3;
-  ParticleSystem *pPVar4;
+  ParticleSystem *pSystem;
   
-  pPVar1 = &s_createFxTool->scratchDataState[param_1].effectHandle;
+  pPVar1 = &s_createFxTool->scratchDataState[storageIndex].effectHandle;
   PVar2 = *pPVar1;
   if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
     uVar3 = 0;
     if (g_particleSystemsGeneration[0][PVar2 & 0xfff].__all32 == PVar2) {
       uVar3 = (ulonglong)PVar2 & 0xffffffff00000fff;
     }
-    pPVar4 = (ParticleSystem *)0x0;
+    pSystem = (ParticleSystem *)0x0;
     if ((ParticleSystem *)0xfff < g_particleSystems[0][uVar3]) {
-      pPVar4 = g_particleSystems[0][uVar3];
+      pSystem = g_particleSystems[0][uVar3];
     }
-    if (pPVar4 != (ParticleSystem *)0x0) {
-      if (param_2) {
-        ParticleManager::KillSystem(g_particleManager,pPVar4);
+    if (pSystem != (ParticleSystem *)0x0) {
+      if (kill) {
+        ParticleManager::KillSystem(g_particleManager,pSystem);
         *pPVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
         return;
       }
-      ParticleManager::StopSystem(g_particleManager,pPVar4);
+      ParticleManager::StopSystem(g_particleManager,pSystem);
     }
   }
   *pPVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
@@ -1201,7 +1207,7 @@ void __cdecl CG_CreateFX_StopFX(int param_1,bool param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ParticleSystemHandle __cdecl
-CG_CreateFX_PlayFXFromDef(FxCombinedDef *param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+CG_CreateFX_PlayFXFromDef(FxCombinedDef *fxDef,vec3_t *origin,vec3_t *angles,int startMsec)
 
 {
   ParticleSystemHandle PVar1;
@@ -1211,11 +1217,11 @@ CG_CreateFX_PlayFXFromDef(FxCombinedDef *param_1,vec3_t *param_2,vec3_t *param_3
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_48.m_particleSystemDef = param_1->particleSystemDef;
+  local_48.m_particleSystemDef = fxDef->particleSystemDef;
   PVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
   if (local_48.m_particleSystemDef != (ParticleSystemDef *)0x0) {
-    AnglesToAxis(param_3,&local_40);
-    PVar1 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_48,param_4,param_2,&local_40);
+    AnglesToAxis(angles,&local_40);
+    PVar1 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_48,startMsec,origin,&local_40);
   }
   return PVar1;
 }
@@ -1244,34 +1250,35 @@ CG_CreateFX_PlayFXFromDef(FxCombinedDef *param_1,vec3_t *param_2,vec3_t *param_3
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_StartEffect(int param_1)
+void __cdecl CG_CreateFx_StartEffect(int storageIndex)
 
 {
-  vec3_t *pvVar1;
-  CreateFxTool *pCVar2;
-  ParticleSystemHandle PVar3;
+  vec3_t *origin;
+  CreateFxTool *pCVar1;
+  ParticleSystemHandle PVar2;
   
-  pCVar2 = s_createFxTool;
-  if (0x3fff < (uint)param_1) {
+  pCVar1 = s_createFxTool;
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x62f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  if (s_createFxTool->scratchDataState[param_1].effectHandle != PARTICLE_SYSTEM_INVALID_HANDLE) {
+  if (s_createFxTool->scratchDataState[storageIndex].effectHandle != PARTICLE_SYSTEM_INVALID_HANDLE)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x630,
                        ASSERT_TYPE_ASSERT,"( !CG_CreateFx_IsEffectStarted( storageIndex ) )",
                        "Start effect with CG_CreateFx_StartEffect before calling CG_CreateFX_StopFX"
                       );
   }
-  if (s_createFxTool->scratchDataState[param_1].effectType == OneshotEffect) {
-    pvVar1 = (vec3_t *)(s_createFxTool->scratchData + param_1);
-    PVar3 = CG_CreateFX_PlayFXFromDef
-                      ((FxCombinedDef *)((longlong)pvVar1 + 0x20),pvVar1,pvVar1 + 1,
-                       *(int *)((longlong)pvVar1 + 0x1c));
-    pCVar2->scratchDataState[param_1].effectHandle = PVar3;
+  if (s_createFxTool->scratchDataState[storageIndex].effectType == OneshotEffect) {
+    origin = (vec3_t *)(s_createFxTool->scratchData + storageIndex);
+    PVar2 = CG_CreateFX_PlayFXFromDef
+                      ((FxCombinedDef *)((longlong)origin + 0x20),origin,origin + 1,
+                       *(int *)((longlong)origin + 0x1c));
+    pCVar1->scratchDataState[storageIndex].effectHandle = PVar2;
   }
   return;
 }
@@ -1336,18 +1343,18 @@ int __cdecl CG_CreateFx_AllocateEffectIndex(void)
 
 // 141C31FC0  CG_CreateFx_RestartEffect  (cgame/cg_createfx.cpp:1633)
 
-void __cdecl CG_CreateFx_RestartEffect(int param_1)
+void __cdecl CG_CreateFx_RestartEffect(int storageIndex)
 
 {
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x662,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CG_CreateFx_StopEffect(param_1);
-  CG_CreateFx_StartEffect(param_1);
+  CG_CreateFx_StopEffect(storageIndex);
+  CG_CreateFx_StartEffect(storageIndex);
   return;
 }
 
@@ -1374,7 +1381,8 @@ void __cdecl CG_CreateFx_RestartEffect(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_SetEffectData(int param_1,CreateFxEffectType param_2,CreateFXDataUnion *param_3)
+CG_CreateFx_SetEffectData
+          (int storageIndex,CreateFxEffectType effectType,CreateFXDataUnion *effectData)
 
 {
   CreateFXDataUnion *pCVar1;
@@ -1388,50 +1396,50 @@ CG_CreateFx_SetEffectData(int param_1,CreateFxEffectType param_2,CreateFXDataUni
   longlong lVar9;
   longlong lVar10;
   
-  lVar10 = (longlong)param_1;
-  if (0x3fff < (uint)param_1) {
+  lVar10 = (longlong)storageIndex;
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x66b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CG_CreateFx_StopEffect(param_1);
-  CG_CreateFx_SetEffectType(param_1,param_2);
+  CG_CreateFx_StopEffect(storageIndex);
+  CG_CreateFx_SetEffectType(storageIndex,effectType);
   pCVar8 = s_createFxTool;
-  uVar3 = *(undefined8 *)((longlong)&(param_3->oneShotFxDef).origin + 8);
-  uVar4 = *(undefined8 *)((longlong)&(param_3->oneShotFxDef).angles + 4);
-  pcVar5 = (param_3->intervalSoundsDef).effectSound.name;
+  uVar3 = *(undefined8 *)((longlong)&(effectData->oneShotFxDef).origin + 8);
+  uVar4 = *(undefined8 *)((longlong)&(effectData->oneShotFxDef).angles + 4);
+  pcVar5 = (effectData->intervalSoundsDef).effectSound.name;
   lVar9 = lVar10 * 0x68;
   pCVar1 = s_createFxTool->scratchData + lVar10;
-  *(undefined8 *)pCVar1 = *(undefined8 *)param_3;
+  *(undefined8 *)pCVar1 = *(undefined8 *)effectData;
   *(undefined8 *)((longlong)pCVar1 + 8) = uVar3;
   *(undefined8 *)((longlong)pCVar1 + 0x10) = uVar4;
   *(char **)((longlong)pCVar1 + 0x18) = pcVar5;
-  pcVar5 = (param_3->oneShotFxDef).effectSound.name;
-  pSVar6 = (param_3->oneShotFxDef).aliasList;
-  uVar3 = *(undefined8 *)&(param_3->explodersDef).client.name;
+  pcVar5 = (effectData->oneShotFxDef).effectSound.name;
+  pSVar6 = (effectData->oneShotFxDef).aliasList;
+  uVar3 = *(undefined8 *)&(effectData->explodersDef).client.name;
   puVar2 = (undefined8 *)((longlong)pCVar8->scratchData + lVar9 + 0x20);
-  *puVar2 = (param_3->oneShotFxDef).effect.particleSystemDef;
+  *puVar2 = (effectData->oneShotFxDef).effect.particleSystemDef;
   puVar2[1] = pcVar5;
   puVar2[2] = pSVar6;
   puVar2[3] = uVar3;
-  uVar3 = *(undefined8 *)((longlong)&(param_3->explodersDef).server.origin + 8);
-  uVar4 = *(undefined8 *)&(param_3->explodersDef).server.damageAmount;
-  uVar7 = *(undefined8 *)&(param_3->explodersDef).server.name;
+  uVar3 = *(undefined8 *)((longlong)&(effectData->explodersDef).server.origin + 8);
+  uVar4 = *(undefined8 *)&(effectData->explodersDef).server.damageAmount;
+  uVar7 = *(undefined8 *)&(effectData->explodersDef).server.name;
   puVar2 = (undefined8 *)((longlong)pCVar8->scratchData + lVar9 + 0x40);
-  *puVar2 = *(undefined8 *)&(param_3->explodersDef).server.origin;
+  *puVar2 = *(undefined8 *)&(effectData->explodersDef).server.origin;
   puVar2[1] = uVar3;
   puVar2[2] = uVar4;
   puVar2[3] = uVar7;
   *(undefined8 *)((longlong)pCVar8->scratchData + lVar9 + 0x60) =
-       *(undefined8 *)&(param_3->explodersDef).server.rumbleName;
+       *(undefined8 *)&(effectData->explodersDef).server.rumbleName;
   pCVar8->scratchDataState[lVar10].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
   pCVar8->scratchDataState[lVar10].nextTime = 0;
-  CG_CreateFx_UpdateEffectAlias(param_1);
-  CG_CreateFx_FreeSoundIndex(param_1);
-  CG_CreateFx_AllocSoundIndex(param_1);
-  CG_CreateFx_StartEffect(param_1);
+  CG_CreateFx_UpdateEffectAlias(storageIndex);
+  CG_CreateFx_FreeSoundIndex(storageIndex);
+  CG_CreateFx_AllocSoundIndex(storageIndex);
+  CG_CreateFx_StartEffect(storageIndex);
   return;
 }
 
@@ -1463,7 +1471,7 @@ CG_CreateFx_SetEffectData(int param_1,CreateFxEffectType param_2,CreateFXDataUni
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_CalculateSelectionCenter(vec3_t *param_1)
+void __cdecl CG_CreateFx_CalculateSelectionCenter(vec3_t *outCenter)
 
 {
   longlong lVar1;
@@ -1497,9 +1505,9 @@ void __cdecl CG_CreateFx_CalculateSelectionCenter(vec3_t *param_1)
       } while (iVar2 < s_createFxTool->selectedEffectTotal);
     }
     fVar3 = 1.0 / (float)s_createFxTool->selectedEffectTotal;
-    param_1->v[0] = fVar4 * fVar3;
-    param_1->v[2] = fVar6 * fVar3;
-    param_1->v[1] = fVar5 * fVar3;
+    outCenter->v[0] = fVar4 * fVar3;
+    outCenter->v[2] = fVar6 * fVar3;
+    outCenter->v[1] = fVar5 * fVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1648,7 +1656,7 @@ void __cdecl CG_CreateFx_ClearSelection(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_ClearActiveExploderIndex(int param_1)
+void __cdecl CG_CreateFx_ClearActiveExploderIndex(int storageIndex)
 
 {
   CreateFxTool *pCVar1;
@@ -1667,7 +1675,7 @@ void __cdecl CG_CreateFx_ClearActiveExploderIndex(int param_1)
       piVar3 = s_createFxTool->activeExploderIndices;
       piVar4 = piVar3;
       do {
-        if (*piVar4 == param_1) {
+        if (*piVar4 == storageIndex) {
           sVar5 = sVar5 + 1;
         }
         else {
@@ -1709,7 +1717,7 @@ void __cdecl CG_CreateFx_ClearActiveExploderIndex(int param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_DeleteEffect(int param_1)
+void __cdecl CG_CreateFx_DeleteEffect(int storageIndex)
 
 {
   CreateFxDataState *pCVar1;
@@ -1723,8 +1731,8 @@ void __cdecl CG_CreateFx_DeleteEffect(int param_1)
   longlong lVar9;
   longlong lVar10;
   
-  lVar9 = (longlong)param_1;
-  if (0x3fff < (uint)param_1) {
+  lVar9 = (longlong)storageIndex;
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x6d7,
                        ASSERT_TYPE_ASSERT,
@@ -1735,15 +1743,15 @@ void __cdecl CG_CreateFx_DeleteEffect(int param_1)
     s_interruptCommandActive = true;
     CG_CreateFx_OnEditEnd();
   }
-  CG_CreateFx_StopEffect(param_1);
-  CG_CreateFx_DeselectFx(param_1);
+  CG_CreateFx_StopEffect(storageIndex);
+  CG_CreateFx_DeselectFx(storageIndex);
   pCVar5 = s_createFxTool;
   lVar10 = lVar9 * 0x68;
   CVar2 = s_createFxTool->scratchDataState[lVar9].effectType;
   if (CVar2 == Exploder) {
-    CG_CreateFx_ClearActiveExploderIndex(param_1);
+    CG_CreateFx_ClearActiveExploderIndex(storageIndex);
   }
-  CG_CreateFx_FreeSoundIndex(param_1);
+  CG_CreateFx_FreeSoundIndex(storageIndex);
   if (CVar2 == Exploder) {
     sVar3 = *(scr_string_t *)((longlong)pCVar5->scratchData + lVar10 + 0x38);
     if (sVar3 != 0) {
@@ -1776,7 +1784,7 @@ void __cdecl CG_CreateFx_DeleteEffect(int param_1)
     piVar6 = pCVar5->usedEffectList;
     uVar8 = uVar7;
     do {
-      if (*piVar6 == param_1) {
+      if (*piVar6 == storageIndex) {
         pCVar5->usedEffectList[(int)uVar8] =
              pCVar5->usedEffectList[(longlong)pCVar5->usedEffectTotal + -1];
         break;
@@ -1791,21 +1799,21 @@ void __cdecl CG_CreateFx_DeleteEffect(int param_1)
   pCVar5->usedEffectList[(longlong)iVar4 + -1] = -1;
   iVar4 = pCVar5->freeEffectListIndex;
   pCVar5->freeEffectListIndex = iVar4 + -1;
-  pCVar5->freeEffectList[(longlong)iVar4 + -1] = param_1;
+  pCVar5->freeEffectList[(longlong)iVar4 + -1] = storageIndex;
   return;
 }
 
 
 // 141C26290  CG_CreateFx_GetRootName  (cgame/cg_createfx.cpp:1822)
 
-char * __cdecl CG_CreateFx_GetRootName(ClientRootDef *param_1)
+char * __cdecl CG_CreateFx_GetRootName(ClientRootDef *root)
 
 {
   char *pcVar1;
   char *pcVar2;
   ulonglong uVar3;
   
-  pcVar1 = SL_ConvertToStringSafe(param_1->path);
+  pcVar1 = SL_ConvertToStringSafe(root->path);
   pcVar2 = I_strstr(pcVar1,"prefabs/");
   if (pcVar2 != pcVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144280bb0);
@@ -1859,7 +1867,7 @@ char * __cdecl CG_CreateFx_GetRootName(ClientRootDef *param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_EnterRoot(char *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl CG_CreateFx_EnterRoot(char *rootName,vec3_t *rootOrigin,vec3_t *rootAngles)
 
 {
   int iVar1;
@@ -1869,10 +1877,10 @@ void __cdecl CG_CreateFx_EnterRoot(char *param_1,vec3_t *param_2,vec3_t *param_3
   bool bVar5;
   int iVar6;
   dvar_t *pdVar7;
-  char *pcVar8;
-  longlong lVar9;
+  char *fmt;
+  longlong lVar8;
   
-  bVar5 = I_strempty(param_1);
+  bVar5 = I_strempty(rootName);
   if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x738,
@@ -1901,14 +1909,14 @@ void __cdecl CG_CreateFx_EnterRoot(char *param_1,vec3_t *param_2,vec3_t *param_3
       Com_PrintError(1,"Cbuf_InsertText overflowed\n");
     }
     else {
-      lVar9 = (longlong)(s_cmd_superUser_textArray[0].cmdsize + -1);
+      lVar8 = (longlong)(s_cmd_superUser_textArray[0].cmdsize + -1);
       if (-1 < s_cmd_superUser_textArray[0].cmdsize + -1) {
         do {
-          lVar2 = iVar1 + lVar9;
-          puVar3 = s_cmd_superUser_textArray[0].data + lVar9;
-          lVar9 = lVar9 + -1;
+          lVar2 = iVar1 + lVar8;
+          puVar3 = s_cmd_superUser_textArray[0].data + lVar8;
+          lVar8 = lVar8 + -1;
           s_cmd_superUser_textArray[0].data[lVar2] = *puVar3;
-        } while (-1 < lVar9);
+        } while (-1 < lVar8);
       }
       memcpy(s_cmd_superUser_textArray[0].data,"exec createfx2_enter\n",(longlong)iVar6);
       s_cmd_superUser_textArray[0].data[(longlong)iVar1 + -1] = '\n';
@@ -1919,9 +1927,9 @@ void __cdecl CG_CreateFx_EnterRoot(char *param_1,vec3_t *param_2,vec3_t *param_3
   CG_CreateFx_InitializeIfNeeded();
   if ((s_createFxTool == (CreateFxTool *)0x0) || (s_createFxTool->hasBeenEnabled == false)) {
     s_createFxTool->imported = false;
-    bVar5 = CG_CreateFx_Import(param_1,param_2,param_3);
+    bVar5 = CG_CreateFx_Import(rootName,rootOrigin,rootAngles);
     if (!bVar5) {
-      pcVar8 = "[CreateFx] Import FAILED\n";
+      fmt = "[CreateFx] Import FAILED\n";
       goto LAB_141c23730;
     }
   }
@@ -1938,7 +1946,7 @@ void __cdecl CG_CreateFx_EnterRoot(char *param_1,vec3_t *param_2,vec3_t *param_3
   s_createFxTool->autosaveIntervalDvar = pdVar7;
   Dvar_SetBool_Internal(DVARBOOL_createfx_enabled,true);
   pCVar4 = s_createFxTool;
-  pcVar8 = "[CreateFx] Ready\n";
+  fmt = "[CreateFx] Ready\n";
   s_createFxTool->nextAutosaveTime = 0;
   pCVar4->exportLayerStackCount = 0;
   pCVar4->lastExportTime = 0;
@@ -1946,7 +1954,7 @@ void __cdecl CG_CreateFx_EnterRoot(char *param_1,vec3_t *param_2,vec3_t *param_3
   pCVar4->hasBeenEnabled = true;
   pCVar4->enabled = true;
 LAB_141c23730:
-  Com_Printf_NoFilter(pcVar8);
+  Com_Printf_NoFilter(fmt);
   return;
 }
 
@@ -1998,9 +2006,9 @@ void __cdecl CG_CreateFx_Enter_f(void)
   char *pcVar4;
   char *pcVar5;
   ulonglong uVar6;
-  vec3_t *pvVar7;
-  ClientRootDef *pCVar8;
-  vec3_t *pvVar9;
+  vec3_t *rootOrigin;
+  ClientRootDef *pCVar7;
+  vec3_t *rootAngles;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -2027,8 +2035,8 @@ void __cdecl CG_CreateFx_Enter_f(void)
     this = CgClientSideEffectsSystem::GetClientSideEffectsSystem(LOCAL_CLIENT_0);
     iVar3 = CgClientSideEffectsSystem::GetRootLookAt(this);
     if (iVar3 != -1) {
-      pCVar8 = ((cm.mapEnts)->clientSideEffects).roots + iVar3;
-      pcVar4 = SL_ConvertToStringSafe(pCVar8->path);
+      pCVar7 = ((cm.mapEnts)->clientSideEffects).roots + iVar3;
+      pcVar4 = SL_ConvertToStringSafe(pCVar7->path);
       pcVar5 = I_strstr(pcVar4,"prefabs/");
       if (pcVar5 == pcVar4) {
         uVar6 = 0xffffffffffffffff;
@@ -2043,8 +2051,8 @@ void __cdecl CG_CreateFx_Enter_f(void)
         else {
           *pcVar4 = '\0';
           if (rootName[0] != '\0') {
-            pvVar9 = &pCVar8->angles;
-            pvVar7 = &pCVar8->origin;
+            rootAngles = &pCVar7->angles;
+            rootOrigin = &pCVar7->origin;
             pcVar4 = rootName;
             goto LAB_141c239f4;
           }
@@ -2069,11 +2077,11 @@ void __cdecl CG_CreateFx_Enter_f(void)
   local_68.v[0] = 0.0;
   local_68.v[1] = 0.0;
   local_68.v[2] = 0.0;
-  pvVar9 = &local_78;
-  pvVar7 = &local_68;
+  rootAngles = &local_78;
+  rootOrigin = &local_68;
   pcVar4 = local_58;
 LAB_141c239f4:
-  CG_CreateFx_EnterRoot(pcVar4,pvVar7,pvVar9);
+  CG_CreateFx_EnterRoot(pcVar4,rootOrigin,rootAngles);
   return;
 }
 
@@ -2213,7 +2221,7 @@ CreateFxMenuPage * __cdecl CG_CreateFx_GetCurrentMenu(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_GotoMenu(CreateFxMenuNames param_1)
+void __cdecl CG_CreateFx_GotoMenu(CreateFxMenuNames menuIndex)
 
 {
   if (7 < s_menuPathCount + 1) {
@@ -2223,7 +2231,7 @@ void __cdecl CG_CreateFx_GotoMenu(CreateFxMenuNames param_1)
                        "ERROR: Create FX menu history is to long");
   }
   s_menuPathCount = s_menuPathCount + 1;
-  s_menuPath[s_menuPathCount] = s_menuPages + (int)param_1;
+  s_menuPath[s_menuPathCount] = s_menuPages + (int)menuIndex;
   return;
 }
 
@@ -2335,8 +2343,8 @@ void __cdecl CG_CreateFx_OnEditBegin(void)
 
 bool __cdecl
 CG_CreateFx_EffectsAreEqual
-          (CreateFxDataState *param_1,CreateFXDataUnion *param_2,CreateFxDataState *param_3,
-          CreateFXDataUnion *param_4)
+          (CreateFxDataState *leftState,CreateFXDataUnion *leftData,CreateFxDataState *rightState,
+          CreateFXDataUnion *rightData)
 
 {
   CreateFxEffectType CVar1;
@@ -2372,69 +2380,69 @@ CG_CreateFx_EffectsAreEqual
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  CVar1 = param_1->effectType;
+  CVar1 = leftState->effectType;
   if (CVar1 == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x7e9,
                        ASSERT_TYPE_ASSERT,"(leftType != CreateFxEffectType::None)","%s");
   }
-  if (param_3->effectType == None) {
+  if (rightState->effectType == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x7ea,
                        ASSERT_TYPE_ASSERT,"(rightType != CreateFxEffectType::None)","%s");
   }
-  if (CVar1 != param_3->effectType) {
+  if (CVar1 != rightState->effectType) {
     return false;
   }
-  if (param_1->layer == (CreateFxMapLayerDef *)0x0) {
+  if (leftState->layer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x7f0,
                        ASSERT_TYPE_ASSERT,"(leftState.layer)","%s");
   }
-  if (param_3->layer == (CreateFxMapLayerDef *)0x0) {
+  if (rightState->layer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x7f1,
                        ASSERT_TYPE_ASSERT,"(rightState.layer)","%s");
   }
-  if (param_1->layer != param_3->layer) {
+  if (leftState->layer != rightState->layer) {
     return false;
   }
-  local_98 = (param_2->oneShotFxDef).effect.particleSystemDef;
-  pcStack_90 = (param_2->oneShotFxDef).effectSound.name;
-  pSStack_88 = (param_2->oneShotFxDef).aliasList;
-  uStack_80 = *(undefined8 *)&(param_2->explodersDef).client.name;
-  local_b8 = *(undefined8 *)param_2;
-  uStack_b0 = *(undefined8 *)((longlong)&(param_2->oneShotFxDef).origin + 8);
-  uStack_a8 = *(undefined8 *)((longlong)&(param_2->oneShotFxDef).angles + 4);
-  pcStack_a0 = (param_2->intervalSoundsDef).effectSound.name;
-  local_78 = *(undefined8 *)&(param_2->explodersDef).server.origin;
-  uStack_70 = *(undefined8 *)((longlong)&(param_2->explodersDef).server.origin + 8);
-  uStack_68._0_4_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->damageAmount;
-  uStack_68._4_4_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->damageRadius;
-  uStack_60._0_4_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->name;
-  uStack_60._4_4_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->earthquakeName;
-  local_58._0_4_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->rumbleName;
-  local_58._4_1_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->damageEnvironmentOnly;
-  local_58._5_1_ = ((ServerExploderDef *)((longlong)param_2 + 0x40))->damageDoOcclusionTraces;
-  local_58._6_2_ = *(undefined2 *)&((ServerExploderDef *)((longlong)param_2 + 0x40))->field_0x26;
-  local_128 = *(undefined8 *)param_4;
-  uStack_120 = *(undefined8 *)((longlong)&(param_4->oneShotFxDef).origin + 8);
-  uStack_118 = *(undefined8 *)((longlong)&(param_4->oneShotFxDef).angles + 4);
-  pcStack_110 = (param_4->intervalSoundsDef).effectSound.name;
-  local_108 = (param_4->oneShotFxDef).effect.particleSystemDef;
-  pcStack_100 = (param_4->oneShotFxDef).effectSound.name;
-  pSStack_f8 = (param_4->oneShotFxDef).aliasList;
-  uStack_f0 = *(undefined8 *)&(param_4->explodersDef).client.name;
-  local_e8 = *(undefined8 *)&(param_4->explodersDef).server.origin;
-  uStack_e0 = *(undefined8 *)((longlong)&(param_4->explodersDef).server.origin + 8);
-  uStack_d8._0_4_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->damageAmount;
-  uStack_d8._4_4_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->damageRadius;
-  uStack_d0._0_4_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->name;
-  uStack_d0._4_4_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->earthquakeName;
-  local_c8._0_4_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->rumbleName;
-  local_c8._4_1_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->damageEnvironmentOnly;
-  local_c8._5_1_ = ((ServerExploderDef *)((longlong)param_4 + 0x40))->damageDoOcclusionTraces;
-  local_c8._6_2_ = *(undefined2 *)&((ServerExploderDef *)((longlong)param_4 + 0x40))->field_0x26;
+  local_98 = (leftData->oneShotFxDef).effect.particleSystemDef;
+  pcStack_90 = (leftData->oneShotFxDef).effectSound.name;
+  pSStack_88 = (leftData->oneShotFxDef).aliasList;
+  uStack_80 = *(undefined8 *)&(leftData->explodersDef).client.name;
+  local_b8 = *(undefined8 *)leftData;
+  uStack_b0 = *(undefined8 *)((longlong)&(leftData->oneShotFxDef).origin + 8);
+  uStack_a8 = *(undefined8 *)((longlong)&(leftData->oneShotFxDef).angles + 4);
+  pcStack_a0 = (leftData->intervalSoundsDef).effectSound.name;
+  local_78 = *(undefined8 *)&(leftData->explodersDef).server.origin;
+  uStack_70 = *(undefined8 *)((longlong)&(leftData->explodersDef).server.origin + 8);
+  uStack_68._0_4_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->damageAmount;
+  uStack_68._4_4_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->damageRadius;
+  uStack_60._0_4_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->name;
+  uStack_60._4_4_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->earthquakeName;
+  local_58._0_4_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->rumbleName;
+  local_58._4_1_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->damageEnvironmentOnly;
+  local_58._5_1_ = ((ServerExploderDef *)((longlong)leftData + 0x40))->damageDoOcclusionTraces;
+  local_58._6_2_ = *(undefined2 *)&((ServerExploderDef *)((longlong)leftData + 0x40))->field_0x26;
+  local_128 = *(undefined8 *)rightData;
+  uStack_120 = *(undefined8 *)((longlong)&(rightData->oneShotFxDef).origin + 8);
+  uStack_118 = *(undefined8 *)((longlong)&(rightData->oneShotFxDef).angles + 4);
+  pcStack_110 = (rightData->intervalSoundsDef).effectSound.name;
+  local_108 = (rightData->oneShotFxDef).effect.particleSystemDef;
+  pcStack_100 = (rightData->oneShotFxDef).effectSound.name;
+  pSStack_f8 = (rightData->oneShotFxDef).aliasList;
+  uStack_f0 = *(undefined8 *)&(rightData->explodersDef).client.name;
+  local_e8 = *(undefined8 *)&(rightData->explodersDef).server.origin;
+  uStack_e0 = *(undefined8 *)((longlong)&(rightData->explodersDef).server.origin + 8);
+  uStack_d8._0_4_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->damageAmount;
+  uStack_d8._4_4_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->damageRadius;
+  uStack_d0._0_4_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->name;
+  uStack_d0._4_4_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->earthquakeName;
+  local_c8._0_4_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->rumbleName;
+  local_c8._4_1_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->damageEnvironmentOnly;
+  local_c8._5_1_ = ((ServerExploderDef *)((longlong)rightData + 0x40))->damageDoOcclusionTraces;
+  local_c8._6_2_ = *(undefined2 *)&((ServerExploderDef *)((longlong)rightData + 0x40))->field_0x26;
   if (CVar1 != OneshotEffect) {
     if (CVar1 == LoopSound) {
       _Size = 0x28;
@@ -2560,22 +2568,22 @@ void __cdecl CG_CreateFx_OnEditAbandon(void)
 void __cdecl CG_CreateFx_OnEditEnd(void)
 
 {
-  CreateFXDataUnion *pCVar1;
-  CreateFxDataState *pCVar2;
-  CreateFxDataState *pCVar3;
-  CreateFXDataUnion *pCVar4;
-  int iVar5;
-  CreateFxCommand CVar6;
-  CreateFxCommand CVar7;
-  CreateFxCommand CVar8;
-  bool bVar9;
-  ulonglong uVar10;
-  CreateFxCommand *pCVar11;
-  int iVar12;
-  int iVar13;
-  longlong lVar14;
-  longlong lVar15;
-  longlong lVar16;
+  CreateFXDataUnion *leftData;
+  CreateFxDataState *leftState;
+  CreateFxDataState *rightState;
+  CreateFXDataUnion *rightData;
+  int iVar1;
+  CreateFxCommand CVar2;
+  CreateFxCommand CVar3;
+  CreateFxCommand CVar4;
+  bool bVar5;
+  ulonglong uVar6;
+  CreateFxCommand *command;
+  int iVar7;
+  int iVar8;
+  longlong lVar9;
+  longlong lVar10;
+  longlong lVar11;
   int local_res8;
   
   if ((s_createFxTool->editBuffer).effectTotal < 1) {
@@ -2584,110 +2592,110 @@ void __cdecl CG_CreateFx_OnEditEnd(void)
                        ASSERT_TYPE_ASSERT,"(CG_CreateFx_IsEditPending())","%s");
   }
   if ((s_createFxTool->editBuffer).effectTotal == s_createFxTool->selectedEffectTotal) {
-    iVar12 = 0;
-    iVar13 = 0;
+    iVar7 = 0;
+    iVar8 = 0;
     local_res8 = 0;
     if (s_createFxTool->selectedEffectTotal < 1) {
       (s_createFxTool->editBuffer).effectTotal = 0;
       return;
     }
-    lVar14 = 0x6e00dc;
-    lVar15 = 0;
-    lVar16 = 0x240098;
+    lVar9 = 0x6e00dc;
+    lVar10 = 0;
+    lVar11 = 0x240098;
     do {
-      iVar5 = *(int *)(&s_createFxTool->inited + lVar14);
-      pCVar2 = (CreateFxDataState *)
-               (&(s_createFxTool->editBuffer).effectDataState[0].selected + lVar15);
-      pCVar1 = (CreateFXDataUnion *)(&s_createFxTool->inited + lVar16);
-      pCVar3 = s_createFxTool->scratchDataState + iVar5;
-      pCVar4 = s_createFxTool->scratchData + iVar5;
-      bVar9 = CG_CreateFx_EffectsAreEqual(pCVar2,pCVar1,pCVar3,pCVar4);
-      if (!bVar9) {
+      iVar1 = *(int *)(&s_createFxTool->inited + lVar9);
+      leftState = (CreateFxDataState *)
+                  (&(s_createFxTool->editBuffer).effectDataState[0].selected + lVar10);
+      leftData = (CreateFXDataUnion *)(&s_createFxTool->inited + lVar11);
+      rightState = s_createFxTool->scratchDataState + iVar1;
+      rightData = s_createFxTool->scratchData + iVar1;
+      bVar5 = CG_CreateFx_EffectsAreEqual(leftState,leftData,rightState,rightData);
+      if (!bVar5) {
         CG_CreateFx_ClearRedoStack();
-        uVar10 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
-        while (uVar10 < 0xf8) {
+        uVar6 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
+        while (uVar6 < 0xf8) {
           CG_CreateFx_DiscardUndoSequence();
-          uVar10 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
+          uVar6 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
         }
-        pCVar11 = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0xf8,4,true);
-        if (pCVar11 == (CreateFxCommand *)0x0) {
+        command = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0xf8,4,true);
+        if (command == (CreateFxCommand *)0x0) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144286130);
         }
-        *(int *)(pCVar11 + 1) = iVar5;
-        *pCVar11 = (CreateFxCommand)&CreateFxEditCommand::_vftable_;
-        *(undefined4 *)&pCVar11[1].field_0x4 = 0;
-        *(undefined4 *)(pCVar11 + 0x10) = 0;
-        if (pCVar2->effectType == None) {
+        *(int *)(command + 1) = iVar1;
+        *command = (CreateFxCommand)&CreateFxEditCommand::_vftable_;
+        *(undefined4 *)&command[1].field_0x4 = 0;
+        *(undefined4 *)(command + 0x10) = 0;
+        if (leftState->effectType == None) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x562,
                              ASSERT_TYPE_ASSERT,
                              "(beforeState.effectType != CreateFxEffectType::None)","%s");
         }
-        *(CreateFxEffectType *)&pCVar11[1].field_0x4 = pCVar2->effectType;
-        pCVar11[0xf] = (CreateFxCommand)pCVar2->layer;
-        CVar6 = *(CreateFxCommand *)((longlong)&(pCVar1->oneShotFxDef).origin + 8);
-        CVar7 = *(CreateFxCommand *)((longlong)&(pCVar1->oneShotFxDef).angles + 4);
-        CVar8 = (CreateFxCommand)(pCVar1->intervalSoundsDef).effectSound.name;
-        pCVar11[2] = *(CreateFxCommand *)pCVar1;
-        pCVar11[3] = CVar6;
-        pCVar11[4] = CVar7;
-        pCVar11[5] = CVar8;
-        CVar6 = (CreateFxCommand)(pCVar1->oneShotFxDef).effectSound.name;
-        CVar7 = (CreateFxCommand)(pCVar1->oneShotFxDef).aliasList;
-        CVar8 = *(CreateFxCommand *)&(pCVar1->explodersDef).client.name;
-        pCVar11[6] = (CreateFxCommand)(pCVar1->oneShotFxDef).effect.particleSystemDef;
-        pCVar11[7] = CVar6;
-        pCVar11[8] = CVar7;
-        pCVar11[9] = CVar8;
-        CVar6 = *(CreateFxCommand *)((longlong)&(pCVar1->explodersDef).server.origin + 8);
-        CVar7 = *(CreateFxCommand *)&(pCVar1->explodersDef).server.damageAmount;
-        CVar8 = *(CreateFxCommand *)&(pCVar1->explodersDef).server.name;
-        pCVar11[10] = *(CreateFxCommand *)&(pCVar1->explodersDef).server.origin;
-        pCVar11[0xb] = CVar6;
-        pCVar11[0xc] = CVar7;
-        pCVar11[0xd] = CVar8;
-        pCVar11[0xe] = *(CreateFxCommand *)&(pCVar1->explodersDef).server.rumbleName;
-        if (pCVar3->effectType == None) {
+        *(CreateFxEffectType *)&command[1].field_0x4 = leftState->effectType;
+        command[0xf] = (CreateFxCommand)leftState->layer;
+        CVar2 = *(CreateFxCommand *)((longlong)&(leftData->oneShotFxDef).origin + 8);
+        CVar3 = *(CreateFxCommand *)((longlong)&(leftData->oneShotFxDef).angles + 4);
+        CVar4 = (CreateFxCommand)(leftData->intervalSoundsDef).effectSound.name;
+        command[2] = *(CreateFxCommand *)leftData;
+        command[3] = CVar2;
+        command[4] = CVar3;
+        command[5] = CVar4;
+        CVar2 = (CreateFxCommand)(leftData->oneShotFxDef).effectSound.name;
+        CVar3 = (CreateFxCommand)(leftData->oneShotFxDef).aliasList;
+        CVar4 = *(CreateFxCommand *)&(leftData->explodersDef).client.name;
+        command[6] = (CreateFxCommand)(leftData->oneShotFxDef).effect.particleSystemDef;
+        command[7] = CVar2;
+        command[8] = CVar3;
+        command[9] = CVar4;
+        CVar2 = *(CreateFxCommand *)((longlong)&(leftData->explodersDef).server.origin + 8);
+        CVar3 = *(CreateFxCommand *)&(leftData->explodersDef).server.damageAmount;
+        CVar4 = *(CreateFxCommand *)&(leftData->explodersDef).server.name;
+        command[10] = *(CreateFxCommand *)&(leftData->explodersDef).server.origin;
+        command[0xb] = CVar2;
+        command[0xc] = CVar3;
+        command[0xd] = CVar4;
+        command[0xe] = *(CreateFxCommand *)&(leftData->explodersDef).server.rumbleName;
+        if (rightState->effectType == None) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x567,
                              ASSERT_TYPE_ASSERT,
                              "(afterState.effectType != CreateFxEffectType::None)","%s");
         }
-        *(CreateFxEffectType *)(pCVar11 + 0x10) = pCVar3->effectType;
-        pCVar11[0x1e] = (CreateFxCommand)pCVar3->layer;
-        CVar6 = *(CreateFxCommand *)((longlong)&(pCVar4->oneShotFxDef).origin + 8);
-        CVar7 = *(CreateFxCommand *)((longlong)&(pCVar4->oneShotFxDef).angles + 4);
-        CVar8 = (CreateFxCommand)(pCVar4->intervalSoundsDef).effectSound.name;
-        pCVar11[0x11] = *(CreateFxCommand *)pCVar4;
-        pCVar11[0x12] = CVar6;
-        pCVar11[0x13] = CVar7;
-        pCVar11[0x14] = CVar8;
-        CVar6 = (CreateFxCommand)(pCVar4->oneShotFxDef).effectSound.name;
-        CVar7 = (CreateFxCommand)(pCVar4->oneShotFxDef).aliasList;
-        CVar8 = *(CreateFxCommand *)&(pCVar4->explodersDef).client.name;
-        pCVar11[0x15] = (CreateFxCommand)(pCVar4->oneShotFxDef).effect.particleSystemDef;
-        pCVar11[0x16] = CVar6;
-        pCVar11[0x17] = CVar7;
-        pCVar11[0x18] = CVar8;
-        CVar6 = *(CreateFxCommand *)((longlong)&(pCVar4->explodersDef).server.origin + 8);
-        CVar7 = *(CreateFxCommand *)&(pCVar4->explodersDef).server.damageAmount;
-        CVar8 = *(CreateFxCommand *)&(pCVar4->explodersDef).server.name;
-        pCVar11[0x19] = *(CreateFxCommand *)&(pCVar4->explodersDef).server.origin;
-        pCVar11[0x1a] = CVar6;
-        pCVar11[0x1b] = CVar7;
-        pCVar11[0x1c] = CVar8;
-        pCVar11[0x1d] = *(CreateFxCommand *)&(pCVar4->explodersDef).server.rumbleName;
-        CG_CreateFx_PushUndoCommand(pCVar11);
-        iVar12 = local_res8 + 1;
-        local_res8 = iVar12;
+        *(CreateFxEffectType *)(command + 0x10) = rightState->effectType;
+        command[0x1e] = (CreateFxCommand)rightState->layer;
+        CVar2 = *(CreateFxCommand *)((longlong)&(rightData->oneShotFxDef).origin + 8);
+        CVar3 = *(CreateFxCommand *)((longlong)&(rightData->oneShotFxDef).angles + 4);
+        CVar4 = (CreateFxCommand)(rightData->intervalSoundsDef).effectSound.name;
+        command[0x11] = *(CreateFxCommand *)rightData;
+        command[0x12] = CVar2;
+        command[0x13] = CVar3;
+        command[0x14] = CVar4;
+        CVar2 = (CreateFxCommand)(rightData->oneShotFxDef).effectSound.name;
+        CVar3 = (CreateFxCommand)(rightData->oneShotFxDef).aliasList;
+        CVar4 = *(CreateFxCommand *)&(rightData->explodersDef).client.name;
+        command[0x15] = (CreateFxCommand)(rightData->oneShotFxDef).effect.particleSystemDef;
+        command[0x16] = CVar2;
+        command[0x17] = CVar3;
+        command[0x18] = CVar4;
+        CVar2 = *(CreateFxCommand *)((longlong)&(rightData->explodersDef).server.origin + 8);
+        CVar3 = *(CreateFxCommand *)&(rightData->explodersDef).server.damageAmount;
+        CVar4 = *(CreateFxCommand *)&(rightData->explodersDef).server.name;
+        command[0x19] = *(CreateFxCommand *)&(rightData->explodersDef).server.origin;
+        command[0x1a] = CVar2;
+        command[0x1b] = CVar3;
+        command[0x1c] = CVar4;
+        command[0x1d] = *(CreateFxCommand *)&(rightData->explodersDef).server.rumbleName;
+        CG_CreateFx_PushUndoCommand(command);
+        iVar7 = local_res8 + 1;
+        local_res8 = iVar7;
       }
-      iVar13 = iVar13 + 1;
-      lVar14 = lVar14 + 4;
-      lVar16 = lVar16 + 0x68;
-      lVar15 = lVar15 + 0x28;
-      if (s_createFxTool->selectedEffectTotal <= iVar13) {
-        if (0 < iVar12) {
-          CG_CreateFx_PushUndoSequence((ushort)iVar12);
+      iVar8 = iVar8 + 1;
+      lVar9 = lVar9 + 4;
+      lVar11 = lVar11 + 0x68;
+      lVar10 = lVar10 + 0x28;
+      if (s_createFxTool->selectedEffectTotal <= iVar8) {
+        if (0 < iVar7) {
+          CG_CreateFx_PushUndoSequence((ushort)iVar7);
         }
         (s_createFxTool->editBuffer).effectTotal = 0;
         return;
@@ -2714,21 +2722,21 @@ void __cdecl CG_CreateFx_OnEditEnd(void)
 void __cdecl CG_CreateFx_RegisterCommonDvars(void)
 
 {
-  float fVar1;
+  float devguistep;
   
   Dvar_BeginPermanentRegistration();
   createfx_menuFontSize =
        Dvar_RegisterFloat("MORLRLTTTN",0.8,0.1,6.0,0.1,0,"Createfx native font size");
-  fVar1 = 5.0;
+  devguistep = 5.0;
   createfx_menuTextXOrigin =
        Dvar_RegisterFloat("LLONRQQTKM",10.0,0.0,3000.0,5.0,0,"Createfx text origin X");
   createfx_menuTextYOrigin =
-       Dvar_RegisterFloat("MSTTNLOORL",10.0,0.0,3000.0,fVar1,0,"Createfx text origin Y");
+       Dvar_RegisterFloat("MSTTNLOORL",10.0,0.0,3000.0,devguistep,0,"Createfx text origin Y");
   createfx_drawdist =
        Dvar_RegisterFloat("OLKQQMLKTO",1000.0,100.0,50000.0,100.0,0,
                           "Createfx draw distance for the tool");
   createfx_worldIconSize =
-       Dvar_RegisterFloat("MKMSNKTKTQ",12.0,fVar1,30.0,1.0,0,"The size of world icons for fx");
+       Dvar_RegisterFloat("MKMSNKTKTQ",12.0,devguistep,30.0,1.0,0,"The size of world icons for fx");
   createfx_hintLevel =
        Dvar_RegisterEnum("LNTRLONRST",s_CreateFxHintLevelStrings,0,0,"Createfx hint level");
   createfx_mapnamefilter =
@@ -2741,7 +2749,7 @@ void __cdecl CG_CreateFx_RegisterCommonDvars(void)
 
 // 141C26240  CG_CreateFx_GetNameForPath  (cgame/cg_createfx.cpp:2188)
 
-char * __cdecl CG_CreateFx_GetNameForPath(char *param_1)
+char * __cdecl CG_CreateFx_GetNameForPath(char *path)
 
 {
   uint uVar1;
@@ -2752,22 +2760,22 @@ char * __cdecl CG_CreateFx_GetNameForPath(char *param_1)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
+  } while (path[lVar2] != '\0');
   uVar1 = (int)lVar2 - 1;
   uVar3 = (ulonglong)uVar1;
   if (uVar1 != 0) {
-    pcVar4 = param_1 + uVar1;
+    pcVar4 = path + uVar1;
     while (*pcVar4 != '/') {
       pcVar4 = pcVar4 + -1;
       uVar1 = (int)uVar3 - 1;
       uVar3 = (ulonglong)uVar1;
       if (uVar1 == 0) {
-        return param_1;
+        return path;
       }
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
   }
-  return param_1 + uVar3;
+  return path + uVar3;
 }
 
 
@@ -3258,7 +3266,7 @@ void __cdecl CG_CreateFx_OnMapRestart(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_CreateDevGui(LocalClientNum_t param_1)
+void __cdecl CG_CreateFx_CreateDevGui(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -3279,23 +3287,24 @@ void __cdecl CG_CreateFx_CreateDevGui(LocalClientNum_t param_1)
     Sys_EnterCriticalSection(CRITSECT_CBUF);
     iVar2 = truncate_cast<int,unsigned___int64>(0x15);
     iVar1 = iVar2 + 1;
-    if (s_cmd_superUser_textArray[(int)param_1].maxsize <
-        s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1) {
+    if (s_cmd_superUser_textArray[(int)localClientNum].maxsize <
+        s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1) {
       Com_PrintError(1,"Cbuf_InsertText overflowed\n");
     }
     else {
-      lVar3 = (longlong)(s_cmd_superUser_textArray[(int)param_1].cmdsize + -1);
+      lVar3 = (longlong)(s_cmd_superUser_textArray[(int)localClientNum].cmdsize + -1);
       if (-1 < lVar3) {
         do {
-          s_cmd_superUser_textArray[(int)param_1].data[lVar3 + iVar1] =
-               s_cmd_superUser_textArray[(int)param_1].data[lVar3];
+          s_cmd_superUser_textArray[(int)localClientNum].data[lVar3 + iVar1] =
+               s_cmd_superUser_textArray[(int)localClientNum].data[lVar3];
           lVar3 = lVar3 + -1;
         } while (-1 < lVar3);
       }
-      memcpy(s_cmd_superUser_textArray[(int)param_1].data,"exec devgui_createfx\n",(longlong)iVar2);
-      s_cmd_superUser_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-      s_cmd_superUser_textArray[(int)param_1].cmdsize =
-           s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1;
+      memcpy(s_cmd_superUser_textArray[(int)localClientNum].data,"exec devgui_createfx\n",
+             (longlong)iVar2);
+      s_cmd_superUser_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+      s_cmd_superUser_textArray[(int)localClientNum].cmdsize =
+           s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1;
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
     s_createFxDevGuiCreated = true;
@@ -3462,7 +3471,7 @@ void __cdecl CG_CreateFx_EvaluateSelectionHomogeneity(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_DeselectFx(int param_1)
+void __cdecl CG_CreateFx_DeselectFx(int storageIndex)
 
 {
   CreateFxMenuPage *pCVar1;
@@ -3471,7 +3480,7 @@ void __cdecl CG_CreateFx_DeselectFx(int param_1)
   CreateFxFocusStates CVar4;
   int iVar5;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xa3d,
                        ASSERT_TYPE_ASSERT,
@@ -3495,8 +3504,8 @@ void __cdecl CG_CreateFx_DeselectFx(int param_1)
   if (0 < (int)CVar4) {
     piVar3 = s_createFxTool->selectedEffectList;
     do {
-      if (*piVar3 == param_1) {
-        s_createFxTool->scratchDataState[param_1].selected = false;
+      if (*piVar3 == storageIndex) {
+        s_createFxTool->scratchDataState[storageIndex].selected = false;
         pCVar2->selectedEffectList[iVar5] =
              pCVar2->selectedEffectList[(longlong)pCVar2->selectedEffectTotal + -1];
         pCVar2->selectedEffectList[(longlong)pCVar2->selectedEffectTotal + -1] = -1;
@@ -3558,7 +3567,7 @@ void __cdecl CG_CreateFx_DeselectFx(int param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SelectFx(int param_1,bool param_2)
+void __cdecl CG_CreateFx_SelectFx(int storageIndex,bool multiSelect)
 
 {
   CreateFxMenuPage *pCVar1;
@@ -3566,7 +3575,7 @@ void __cdecl CG_CreateFx_SelectFx(int param_1,bool param_2)
   int *piVar3;
   longlong lVar4;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xa53,
                        ASSERT_TYPE_ASSERT,
@@ -3581,20 +3590,20 @@ void __cdecl CG_CreateFx_SelectFx(int param_1,bool param_2)
     lVar4 = 0;
     piVar3 = s_createFxTool->selectedEffectList;
     do {
-      if (*piVar3 == param_1) {
-        CG_CreateFx_DeselectFx(param_1);
+      if (*piVar3 == storageIndex) {
+        CG_CreateFx_DeselectFx(storageIndex);
         return;
       }
       lVar4 = lVar4 + 1;
       piVar3 = piVar3 + 1;
     } while (lVar4 < s_createFxTool->selectedEffectTotal);
   }
-  if (!param_2) {
+  if (!multiSelect) {
     CG_CreateFx_ClearSelection();
   }
   pCVar2 = s_createFxTool;
-  s_createFxTool->scratchDataState[param_1].selected = true;
-  pCVar2->selectedEffectList[pCVar2->selectedEffectTotal] = param_1;
+  s_createFxTool->scratchDataState[storageIndex].selected = true;
+  pCVar2->selectedEffectList[pCVar2->selectedEffectTotal] = storageIndex;
   piVar3 = &pCVar2->selectedEffectTotal;
   *piVar3 = *piVar3 + 1;
   pCVar1 = s_menuPath[s_menuPathCount];
@@ -3623,35 +3632,35 @@ void __cdecl CG_CreateFx_SelectFx(int param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_UpdateLoopSound(int param_1,SndAliasList *param_2,vec3_t *param_3)
+void __cdecl CG_CreateFx_UpdateLoopSound(int soundIndex,SndAliasList *aliasList,vec3_t *origin)
 
 {
   CgSoundSystem *this;
   float fVar1;
   float fVar2;
   
-  if (0xd00 < param_1 + 0x801) {
+  if (0xd00 < soundIndex + 0x801) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xa6f,
                        ASSERT_TYPE_ASSERT,
                        "(soundClientEntIndex < ( ( ( ( 2048 ) ) ) + ( 1 ) ) + ( 1024 ) + ( 128 ) + ( 128 ))"
                        ,"%s");
   }
-  if (param_2 == (SndAliasList *)0x0) {
+  if (aliasList == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xa71,
                        ASSERT_TYPE_ASSERT,"(aliasList)","%s");
   }
-  if (param_2->head == (SndAlias *)0x0) {
+  if (aliasList->head == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xa72,
                        ASSERT_TYPE_ASSERT,"(aliasList->head)","%s");
   }
-  fVar2 = param_2->head->distMax;
-  fVar1 = SND_DistSqToNearestListener(param_3);
+  fVar2 = aliasList->head->distMax;
+  fVar1 = SND_DistSqToNearestListener(origin);
   if (fVar1 <= fVar2 * fVar2) {
     this = CgSoundSystem::GetSoundSystem(LOCAL_CLIENT_0);
-    CgSoundSystem::PlaySoundAliasAsync(this,param_1 + 0x801,param_3,param_2);
+    CgSoundSystem::PlaySoundAliasAsync(this,soundIndex + 0x801,origin,aliasList);
   }
   return;
 }
@@ -3682,91 +3691,90 @@ void __cdecl CG_CreateFx_UpdateLoopSound(int param_1,SndAliasList *param_2,vec3_
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_UpdatePendingExploders(uint param_1)
+void __cdecl CG_CreateFx_UpdatePendingExploders(uint timeNow)
 
 {
   ushort *puVar1;
-  vec3_t *pvVar2;
-  uint uVar3;
-  uint uVar4;
-  bool bVar5;
-  ParticleSystemHandle PVar6;
-  longlong lVar7;
-  SndAliasList *pSVar8;
+  vec3_t *origin;
+  uint startMsec;
+  uint uVar2;
+  bool bVar3;
+  ParticleSystemHandle PVar4;
+  longlong lVar5;
+  SndAliasList *aliasList;
   CgSoundSystem *this;
-  char *pcVar9;
-  longlong lVar10;
-  longlong lVar11;
-  CreateFxTool *pCVar12;
-  CreateFxTool *pCVar13;
-  float fVar14;
+  char *text;
+  longlong lVar6;
+  longlong lVar7;
+  CreateFxTool *pCVar8;
+  CreateFxTool *pCVar9;
+  float fVar10;
   undefined1 auStackY_f8 [32];
   FXRegisteredDef local_98;
   tmat33_t<vec3_t> local_90;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  lVar10 = (ulonglong)s_createFxTool->pendingExploderCount - 1;
-  if (-1 < lVar10) {
-    fVar14 = 0.0;
-    pCVar13 = s_createFxTool;
+  lVar6 = (ulonglong)s_createFxTool->pendingExploderCount - 1;
+  if (-1 < lVar6) {
+    fVar10 = 0.0;
+    pCVar9 = s_createFxTool;
     do {
-      uVar3 = pCVar13->pendingExploders[lVar10].startTime;
-      if (uVar3 < param_1) {
-        uVar4 = pCVar13->pendingExploders[lVar10].exploderIndex;
-        if (pCVar13->scratchDataState[uVar4].effectType == Exploder) {
-          lVar7 = (longlong)(int)uVar4;
-          lVar11 = lVar7 * 0x68;
-          pvVar2 = (vec3_t *)(pCVar13->scratchData + lVar7);
-          PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          pCVar12 = pCVar13;
-          if (*(ParticleSystemDef **)((longlong)pvVar2 + 0x20) != (ParticleSystemDef *)0x0) {
-            local_98.m_particleSystemDef = *(ParticleSystemDef **)((longlong)pvVar2 + 0x20);
-            AnglesToAxis(pvVar2 + 1,&local_90);
-            PVar6 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_98,uVar3,pvVar2,&local_90);
-            pCVar12 = s_createFxTool;
+      startMsec = pCVar9->pendingExploders[lVar6].startTime;
+      if (startMsec < timeNow) {
+        uVar2 = pCVar9->pendingExploders[lVar6].exploderIndex;
+        if (pCVar9->scratchDataState[uVar2].effectType == Exploder) {
+          lVar5 = (longlong)(int)uVar2;
+          lVar7 = lVar5 * 0x68;
+          origin = (vec3_t *)(pCVar9->scratchData + lVar5);
+          PVar4 = PARTICLE_SYSTEM_INVALID_HANDLE;
+          pCVar8 = pCVar9;
+          if (*(ParticleSystemDef **)((longlong)origin + 0x20) != (ParticleSystemDef *)0x0) {
+            local_98.m_particleSystemDef = *(ParticleSystemDef **)((longlong)origin + 0x20);
+            AnglesToAxis(origin + 1,&local_90);
+            PVar4 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_98,startMsec,origin,&local_90);
+            pCVar8 = s_createFxTool;
           }
-          pCVar13->scratchDataState[lVar7].effectHandle = PVar6;
-          pSVar8 = *(SndAliasList **)(pvVar2 + 4);
-          if (((pSVar8 != (SndAliasList *)0x0) ||
-              (pSVar8 = SND_TryFindAlias(*(char **)((longlong)pvVar2 + 0x28)),
-              pCVar12 = s_createFxTool, pSVar8 != (SndAliasList *)0x0)) &&
-             (pSVar8->head != (SndAlias *)0x0)) {
-            bVar5 = Com_IsSoundAliasLooping(pSVar8);
-            pCVar12 = s_createFxTool;
-            if (bVar5) {
+          pCVar9->scratchDataState[lVar5].effectHandle = PVar4;
+          aliasList = *(SndAliasList **)(origin + 4);
+          if (((aliasList != (SndAliasList *)0x0) ||
+              (aliasList = SND_TryFindAlias(*(char **)((longlong)origin + 0x28)),
+              pCVar8 = s_createFxTool, aliasList != (SndAliasList *)0x0)) &&
+             (aliasList->head != (SndAlias *)0x0)) {
+            bVar3 = Com_IsSoundAliasLooping(aliasList);
+            pCVar8 = s_createFxTool;
+            if (bVar3) {
               if (s_createFxTool->activeExploderCount < 0x400) {
-                s_createFxTool->activeExploderIndices[s_createFxTool->activeExploderCount] = uVar4;
-                puVar1 = &pCVar12->activeExploderCount;
+                s_createFxTool->activeExploderIndices[s_createFxTool->activeExploderCount] = uVar2;
+                puVar1 = &pCVar8->activeExploderCount;
                 *puVar1 = *puVar1 + 1;
               }
               else {
                 Com_PrintWarning(0,"WARNING: too many active exploders!\n");
-                pCVar12 = s_createFxTool;
+                pCVar8 = s_createFxTool;
               }
             }
             else {
               this = CgSoundSystem::GetSoundSystem(LOCAL_CLIENT_0);
-              CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,pvVar2,pSVar8);
-              pCVar12 = s_createFxTool;
+              CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,origin,aliasList);
+              pCVar8 = s_createFxTool;
             }
           }
-          if (((*(float *)((longlong)pCVar12->scratchData + lVar11 + 0x50) != fVar14) &&
-              (fVar14 != *(float *)((longlong)pCVar12->scratchData + lVar11 + 0x54))) ||
-             ((*(int *)((longlong)pCVar12->scratchData + lVar11 + 0x5c) != 0 ||
-              (pCVar13 = pCVar12, *(int *)((longlong)pCVar12->scratchData + lVar11 + 0x60) != 0))))
-          {
-            pcVar9 = va("cfx_exploder %g %g %g %f %f %f %d %d %u %u");
-            Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,pcVar9);
-            pCVar13 = s_createFxTool;
+          if (((*(float *)((longlong)pCVar8->scratchData + lVar7 + 0x50) != fVar10) &&
+              (fVar10 != *(float *)((longlong)pCVar8->scratchData + lVar7 + 0x54))) ||
+             ((*(int *)((longlong)pCVar8->scratchData + lVar7 + 0x5c) != 0 ||
+              (pCVar9 = pCVar8, *(int *)((longlong)pCVar8->scratchData + lVar7 + 0x60) != 0)))) {
+            text = va("cfx_exploder %g %g %g %f %f %f %d %d %u %u");
+            Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,text);
+            pCVar9 = s_createFxTool;
           }
         }
-        pCVar13->pendingExploders[lVar10] =
-             pCVar13->pendingExploders[(ulonglong)pCVar13->pendingExploderCount - 1];
-        pCVar13->pendingExploderCount = pCVar13->pendingExploderCount - 1;
+        pCVar9->pendingExploders[lVar6] =
+             pCVar9->pendingExploders[(ulonglong)pCVar9->pendingExploderCount - 1];
+        pCVar9->pendingExploderCount = pCVar9->pendingExploderCount - 1;
       }
-      lVar10 = lVar10 + -1;
-    } while (-1 < lVar10);
+      lVar6 = lVar6 + -1;
+    } while (-1 < lVar6);
   }
   return;
 }
@@ -3956,7 +3964,8 @@ LAB_141c1c922:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+CG_CreateFx_CopySoundEntityOrientation
+          (int clientSoundEntIndex,vec3_t *origin_out,tmat33_t<vec3_t> *axis_out)
 
 {
   uint uVar1;
@@ -3966,12 +3975,12 @@ CG_CreateFx_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<vec3
   longlong lVar5;
   
   pCVar3 = s_createFxTool;
-  uVar1 = (s_createFxTool->soundIndexUsage).soundIndexToEffectMap[param_1];
+  uVar1 = (s_createFxTool->soundIndexUsage).soundIndexToEffectMap[clientSoundEntIndex];
   lVar4 = (longlong)(int)uVar1;
   if ((uVar1 == 0xffffffff) || (s_createFxTool->scratchDataState[lVar4].effectType == None)) {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
-    AxisClear(param_3);
+    *(undefined8 *)origin_out = 0;
+    origin_out->v[2] = 0.0;
+    AxisClear(axis_out);
   }
   else {
     if (0x3fff < uVar1) {
@@ -3984,10 +3993,10 @@ CG_CreateFx_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<vec3
     CVar2 = s_createFxTool->scratchDataState[lVar4].effectType;
     lVar5 = lVar4 * 0x68;
     if (((CVar2 == OneshotEffect) || (CVar2 == LoopSound)) || (CVar2 == Exploder)) {
-      param_2->v[0] = *(float *)(s_createFxTool->scratchData + lVar4);
-      param_2->v[1] = *(float *)((longlong)pCVar3->scratchData + lVar5 + 4);
-      param_2->v[2] = *(float *)((longlong)pCVar3->scratchData + lVar5 + 8);
-      AnglesToAxis((vec3_t *)((longlong)pCVar3->scratchData + lVar5 + 0xc),param_3);
+      origin_out->v[0] = *(float *)(s_createFxTool->scratchData + lVar4);
+      origin_out->v[1] = *(float *)((longlong)pCVar3->scratchData + lVar5 + 4);
+      origin_out->v[2] = *(float *)((longlong)pCVar3->scratchData + lVar5 + 8);
+      AnglesToAxis((vec3_t *)((longlong)pCVar3->scratchData + lVar5 + 0xc),axis_out);
     }
     else if (CVar2 == IntervalSound) {
       Com_PrintWarning(0,"WARNING: CopySoundEntityOrientation request for IntervalSound\n");
@@ -4027,38 +4036,38 @@ CG_CreateFx_CopySoundEntityOrientation(int param_1,vec3_t *param_2,tmat33_t<vec3
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_ActivateIndividualExploderImmediately(int param_1,int param_2)
+void __cdecl CG_CreateFx_ActivateIndividualExploderImmediately(int effectIndex,int startTimeMsec)
 
 {
-  vec3_t *pvVar1;
-  CreateFxTool *pCVar2;
-  bool bVar3;
-  ParticleSystemHandle PVar4;
-  SndAliasList *pSVar5;
+  vec3_t *origin;
+  CreateFxTool *pCVar1;
+  bool bVar2;
+  ParticleSystemHandle PVar3;
+  SndAliasList *aliasList;
   CgSoundSystem *this;
-  char *pcVar6;
-  longlong lVar7;
-  longlong lVar8;
+  char *text;
+  longlong lVar4;
+  longlong lVar5;
   
-  pCVar2 = s_createFxTool;
-  lVar8 = (longlong)param_1;
-  lVar7 = lVar8 * 0x68;
-  pvVar1 = (vec3_t *)(s_createFxTool->scratchData + lVar8);
-  PVar4 = CG_CreateFX_PlayFXFromDef
-                    ((FxCombinedDef *)((longlong)pvVar1 + 0x20),pvVar1,pvVar1 + 1,param_2);
-  pCVar2->scratchDataState[lVar8].effectHandle = PVar4;
-  pSVar5 = *(SndAliasList **)(pvVar1 + 4);
-  if (pSVar5 == (SndAliasList *)0x0) {
-    pSVar5 = SND_TryFindAlias(*(char **)((longlong)pvVar1 + 0x28));
-    if (pSVar5 == (SndAliasList *)0x0) goto LAB_141c1c2f7;
+  pCVar1 = s_createFxTool;
+  lVar5 = (longlong)effectIndex;
+  lVar4 = lVar5 * 0x68;
+  origin = (vec3_t *)(s_createFxTool->scratchData + lVar5);
+  PVar3 = CG_CreateFX_PlayFXFromDef
+                    ((FxCombinedDef *)((longlong)origin + 0x20),origin,origin + 1,startTimeMsec);
+  pCVar1->scratchDataState[lVar5].effectHandle = PVar3;
+  aliasList = *(SndAliasList **)(origin + 4);
+  if (aliasList == (SndAliasList *)0x0) {
+    aliasList = SND_TryFindAlias(*(char **)((longlong)origin + 0x28));
+    if (aliasList == (SndAliasList *)0x0) goto LAB_141c1c2f7;
   }
-  if (pSVar5->head != (SndAlias *)0x0) {
-    bVar3 = Com_IsSoundAliasLooping(pSVar5);
-    pCVar2 = s_createFxTool;
-    if (bVar3) {
+  if (aliasList->head != (SndAlias *)0x0) {
+    bVar2 = Com_IsSoundAliasLooping(aliasList);
+    pCVar1 = s_createFxTool;
+    if (bVar2) {
       if (s_createFxTool->activeExploderCount < 0x400) {
-        s_createFxTool->activeExploderIndices[s_createFxTool->activeExploderCount] = param_1;
-        pCVar2->activeExploderCount = pCVar2->activeExploderCount + 1;
+        s_createFxTool->activeExploderIndices[s_createFxTool->activeExploderCount] = effectIndex;
+        pCVar1->activeExploderCount = pCVar1->activeExploderCount + 1;
       }
       else {
         Com_PrintWarning(0,"WARNING: too many active exploders!\n");
@@ -4066,16 +4075,16 @@ void __cdecl CG_CreateFx_ActivateIndividualExploderImmediately(int param_1,int p
     }
     else {
       this = CgSoundSystem::GetSoundSystem(LOCAL_CLIENT_0);
-      CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,pvVar1,pSVar5);
+      CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,origin,aliasList);
     }
   }
 LAB_141c1c2f7:
-  if ((((*(float *)((longlong)s_createFxTool->scratchData + lVar7 + 0x50) != 0.0) &&
-       (*(float *)((longlong)s_createFxTool->scratchData + lVar7 + 0x54) != 0.0)) ||
-      (*(int *)((longlong)s_createFxTool->scratchData + lVar7 + 0x5c) != 0)) ||
-     (*(int *)((longlong)s_createFxTool->scratchData + lVar7 + 0x60) != 0)) {
-    pcVar6 = va("cfx_exploder %g %g %g %f %f %f %d %d %u %u");
-    Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,pcVar6);
+  if ((((*(float *)((longlong)s_createFxTool->scratchData + lVar4 + 0x50) != 0.0) &&
+       (*(float *)((longlong)s_createFxTool->scratchData + lVar4 + 0x54) != 0.0)) ||
+      (*(int *)((longlong)s_createFxTool->scratchData + lVar4 + 0x5c) != 0)) ||
+     (*(int *)((longlong)s_createFxTool->scratchData + lVar4 + 0x60) != 0)) {
+    text = va("cfx_exploder %g %g %g %f %f %f %d %d %u %u");
+    Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,text);
   }
   return;
 }
@@ -4103,7 +4112,7 @@ LAB_141c1c2f7:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_AddPendingExploder(int param_1,int param_2)
+void __cdecl CG_CreateFx_AddPendingExploder(int storageIndex,int startTimeMsec)
 
 {
   ushort *puVar1;
@@ -4113,8 +4122,8 @@ void __cdecl CG_CreateFx_AddPendingExploder(int param_1,int param_2)
   pCVar3 = s_createFxTool;
   uVar2 = s_createFxTool->pendingExploderCount;
   if (uVar2 < 0x200) {
-    s_createFxTool->pendingExploders[uVar2].exploderIndex = param_1;
-    pCVar3->pendingExploders[uVar2].startTime = param_2;
+    s_createFxTool->pendingExploders[uVar2].exploderIndex = storageIndex;
+    pCVar3->pendingExploders[uVar2].startTime = startTimeMsec;
     puVar1 = &pCVar3->pendingExploderCount;
     *puVar1 = *puVar1 + 1;
     return;
@@ -4148,7 +4157,7 @@ void __cdecl CG_CreateFx_AddPendingExploder(int param_1,int param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_ActivateIndividualExploder(int param_1,int param_2)
+void __cdecl CG_CreateFx_ActivateIndividualExploder(int effectIndex,int startTimeMsec)
 
 {
   ushort uVar1;
@@ -4157,27 +4166,27 @@ void __cdecl CG_CreateFx_ActivateIndividualExploder(int param_1,int param_2)
   CreateFxTool *pCVar4;
   
   pCVar4 = s_createFxTool;
-  if (s_createFxTool->scratchDataState[param_1].effectType != Exploder) {
+  if (s_createFxTool->scratchDataState[effectIndex].effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xb72,
                        ASSERT_TYPE_ASSERT,
                        "(s_createFxTool->scratchDataState[effectIndex].effectType == CreateFxEffectType::Exploder)"
                        ,"%s");
   }
-  iVar2 = *(int *)((longlong)s_createFxTool->scratchData + (longlong)param_1 * 0x68 + 0x18);
+  iVar2 = *(int *)((longlong)s_createFxTool->scratchData + (longlong)effectIndex * 0x68 + 0x18);
   if (0 < iVar2) {
     uVar1 = s_createFxTool->pendingExploderCount;
     if (uVar1 < 0x200) {
       pPVar3 = s_createFxTool->pendingExploders;
-      pPVar3[uVar1].exploderIndex = param_1;
-      pPVar3[uVar1].startTime = iVar2 + param_2;
+      pPVar3[uVar1].exploderIndex = effectIndex;
+      pPVar3[uVar1].startTime = iVar2 + startTimeMsec;
       pCVar4->pendingExploderCount = pCVar4->pendingExploderCount + 1;
       return;
     }
     Com_PrintWarning(0,"WARNING: too many pending exploders!\n");
     return;
   }
-  CG_CreateFx_ActivateIndividualExploderImmediately(param_1,param_2);
+  CG_CreateFx_ActivateIndividualExploderImmediately(effectIndex,startTimeMsec);
   return;
 }
 
@@ -4203,47 +4212,47 @@ void __cdecl CG_CreateFx_ActivateIndividualExploder(int param_1,int param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_ActivateExploder(scr_string_t param_1,int param_2)
+void __cdecl CG_CreateFx_ActivateExploder(scr_string_t exploderName,int time)
 
 {
   ushort uVar1;
-  uint uVar2;
-  int iVar3;
-  CreateFxTool *pCVar4;
-  longlong lVar5;
-  int iVar6;
-  longlong lVar7;
+  uint effectIndex;
+  int iVar2;
+  CreateFxTool *pCVar3;
+  longlong lVar4;
+  int iVar5;
+  longlong lVar6;
   
-  iVar6 = 0;
+  iVar5 = 0;
   if (0 < s_createFxTool->usedEffectTotal) {
-    lVar7 = 0x6c00d4;
-    pCVar4 = s_createFxTool;
+    lVar6 = 0x6c00d4;
+    pCVar3 = s_createFxTool;
     do {
-      uVar2 = *(uint *)(&pCVar4->inited + lVar7);
-      if ((pCVar4->scratchDataState[(int)uVar2].effectType == Exploder) &&
-         (lVar5 = (longlong)(int)uVar2 * 0x68,
-         *(scr_string_t *)((longlong)pCVar4->scratchData + lVar5 + 0x38) == param_1)) {
-        iVar3 = *(int *)((longlong)pCVar4->scratchData + lVar5 + 0x18);
-        if (iVar3 < 1) {
-          CG_CreateFx_ActivateIndividualExploderImmediately(uVar2,param_2);
-          pCVar4 = s_createFxTool;
+      effectIndex = *(uint *)(&pCVar3->inited + lVar6);
+      if ((pCVar3->scratchDataState[(int)effectIndex].effectType == Exploder) &&
+         (lVar4 = (longlong)(int)effectIndex * 0x68,
+         *(scr_string_t *)((longlong)pCVar3->scratchData + lVar4 + 0x38) == exploderName)) {
+        iVar2 = *(int *)((longlong)pCVar3->scratchData + lVar4 + 0x18);
+        if (iVar2 < 1) {
+          CG_CreateFx_ActivateIndividualExploderImmediately(effectIndex,time);
+          pCVar3 = s_createFxTool;
         }
         else {
-          uVar1 = pCVar4->pendingExploderCount;
+          uVar1 = pCVar3->pendingExploderCount;
           if (uVar1 < 0x200) {
-            pCVar4->pendingExploders[uVar1].exploderIndex = uVar2;
-            pCVar4->pendingExploders[uVar1].startTime = iVar3 + param_2;
-            pCVar4->pendingExploderCount = pCVar4->pendingExploderCount + 1;
+            pCVar3->pendingExploders[uVar1].exploderIndex = effectIndex;
+            pCVar3->pendingExploders[uVar1].startTime = iVar2 + time;
+            pCVar3->pendingExploderCount = pCVar3->pendingExploderCount + 1;
           }
           else {
             Com_PrintWarning(0,"WARNING: too many pending exploders!\n");
-            pCVar4 = s_createFxTool;
+            pCVar3 = s_createFxTool;
           }
         }
       }
-      iVar6 = iVar6 + 1;
-      lVar7 = lVar7 + 4;
-    } while (iVar6 < pCVar4->usedEffectTotal);
+      iVar5 = iVar5 + 1;
+      lVar6 = lVar6 + 4;
+    } while (iVar5 < pCVar3->usedEffectTotal);
   }
   return;
 }
@@ -4272,57 +4281,57 @@ void __cdecl CG_CreateFx_ActivateExploder(scr_string_t param_1,int param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_DeactivateExploder(scr_string_t param_1,bool param_2)
+void __cdecl CG_CreateFx_DeactivateExploder(scr_string_t exploderName,bool kill)
 
 {
-  int iVar1;
-  ushort uVar2;
+  int storageIndex;
+  ushort uVar1;
+  int *piVar2;
   int *piVar3;
-  int *piVar4;
-  longlong lVar5;
-  int iVar6;
-  CreateFxTool *pCVar7;
-  short sVar8;
-  int iVar9;
+  longlong lVar4;
+  int iVar5;
+  CreateFxTool *pCVar6;
+  short sVar7;
+  int iVar8;
   
-  iVar6 = 0;
+  iVar5 = 0;
   if (0 < s_createFxTool->usedEffectTotal) {
-    lVar5 = 0x6c00d4;
-    pCVar7 = s_createFxTool;
+    lVar4 = 0x6c00d4;
+    pCVar6 = s_createFxTool;
     do {
-      iVar1 = *(int *)(&pCVar7->inited + lVar5);
-      if ((pCVar7->scratchDataState[iVar1].effectType == Exploder) &&
-         (*(scr_string_t *)((longlong)pCVar7->scratchData + (longlong)iVar1 * 0x68 + 0x38) ==
-          param_1)) {
-        CG_CreateFX_StopFX(iVar1,param_2);
-        pCVar7 = s_createFxTool;
+      storageIndex = *(int *)(&pCVar6->inited + lVar4);
+      if ((pCVar6->scratchDataState[storageIndex].effectType == Exploder) &&
+         (*(scr_string_t *)((longlong)pCVar6->scratchData + (longlong)storageIndex * 0x68 + 0x38) ==
+          exploderName)) {
+        CG_CreateFX_StopFX(storageIndex,kill);
+        pCVar6 = s_createFxTool;
         if (s_createFxTool->activeExploderCount != 0) {
-          sVar8 = 0;
-          iVar9 = 0;
-          uVar2 = 0;
+          sVar7 = 0;
+          iVar8 = 0;
+          uVar1 = 0;
           if (s_createFxTool->activeExploderCount != 0) {
-            piVar3 = s_createFxTool->activeExploderIndices;
-            piVar4 = piVar3;
-            sVar8 = 0;
+            piVar2 = s_createFxTool->activeExploderIndices;
+            piVar3 = piVar2;
+            sVar7 = 0;
             do {
-              if (*piVar4 == iVar1) {
-                sVar8 = sVar8 + 1;
+              if (*piVar3 == storageIndex) {
+                sVar7 = sVar7 + 1;
               }
               else {
-                *piVar3 = *piVar4;
-                piVar3 = piVar3 + 1;
+                *piVar2 = *piVar3;
+                piVar2 = piVar2 + 1;
               }
-              uVar2 = pCVar7->activeExploderCount;
-              iVar9 = iVar9 + 1;
-              piVar4 = piVar4 + 1;
-            } while (iVar9 < (int)(uint)uVar2);
+              uVar1 = pCVar6->activeExploderCount;
+              iVar8 = iVar8 + 1;
+              piVar3 = piVar3 + 1;
+            } while (iVar8 < (int)(uint)uVar1);
           }
-          pCVar7->activeExploderCount = uVar2 - sVar8;
+          pCVar6->activeExploderCount = uVar1 - sVar7;
         }
       }
-      iVar6 = iVar6 + 1;
-      lVar5 = lVar5 + 4;
-    } while (iVar6 < pCVar7->usedEffectTotal);
+      iVar5 = iVar5 + 1;
+      lVar4 = lVar4 + 4;
+    } while (iVar5 < pCVar6->usedEffectTotal);
   }
   return;
 }
@@ -4359,63 +4368,63 @@ void __cdecl CG_CreateFx_DeactivateExploder(scr_string_t param_1,bool param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_PlayReactiveSounds(vec3_t *param_1,float param_2,float param_3)
+void __cdecl CG_CreateFx_PlayReactiveSounds(vec3_t *eventOrigin,float eventRadius,float timeDelay)
 
 {
-  vec3_t *pvVar1;
-  uint uVar2;
-  int iVar3;
-  ParticleSystemHandle PVar4;
-  cg_t *pcVar5;
-  SndAliasList *pSVar6;
+  vec3_t *origin;
+  uint uVar1;
+  int iVar2;
+  ParticleSystemHandle PVar3;
+  cg_t *pcVar4;
+  SndAliasList *aliasList;
   CgSoundSystem *this;
-  CreateFxTool *pCVar7;
-  CreateFxTool *pCVar8;
-  int iVar9;
-  longlong lVar10;
+  CreateFxTool *pCVar5;
+  CreateFxTool *pCVar6;
+  int iVar7;
+  longlong lVar8;
   undefined1 auStackY_98 [32];
   FXRegisteredDef local_68;
   tmat33_t<vec3_t> local_60;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  pcVar5 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  iVar9 = 0;
-  uVar2 = pcVar5->time;
+  pcVar4 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+  iVar7 = 0;
+  uVar1 = pcVar4->time;
   if (0 < s_createFxTool->usedEffectTotal) {
-    lVar10 = 0x6c00d4;
-    pCVar7 = s_createFxTool;
+    lVar8 = 0x6c00d4;
+    pCVar5 = s_createFxTool;
     do {
-      iVar3 = *(int *)(&pCVar7->inited + lVar10);
-      pCVar8 = pCVar7;
-      if (((pCVar7->scratchDataState[iVar3].effectType == ReactiveEnt) &&
-          (pvVar1 = (vec3_t *)(pCVar7->scratchData + iVar3),
-          pCVar7->scratchDataState[iVar3].nextTime <= uVar2)) &&
-         ((param_1->v[1] - pvVar1->v[1]) * (param_1->v[1] - pvVar1->v[1]) +
-          (param_1->v[0] - pvVar1->v[0]) * (param_1->v[0] - pvVar1->v[0]) +
-          (param_1->v[2] - pvVar1->v[2]) * (param_1->v[2] - pvVar1->v[2]) <=
-          (param_2 + pvVar1[4].v[0]) * (param_2 + pvVar1[4].v[0]))) {
-        pSVar6 = *(SndAliasList **)((longlong)pvVar1 + 0x28);
-        if ((pSVar6 != (SndAliasList *)0x0) ||
-           (pSVar6 = SND_TryFindAlias(*(char **)((longlong)pvVar1 + 0x20)),
-           pSVar6 != (SndAliasList *)0x0)) {
+      iVar2 = *(int *)(&pCVar5->inited + lVar8);
+      pCVar6 = pCVar5;
+      if (((pCVar5->scratchDataState[iVar2].effectType == ReactiveEnt) &&
+          (origin = (vec3_t *)(pCVar5->scratchData + iVar2),
+          pCVar5->scratchDataState[iVar2].nextTime <= uVar1)) &&
+         ((eventOrigin->v[1] - origin->v[1]) * (eventOrigin->v[1] - origin->v[1]) +
+          (eventOrigin->v[0] - origin->v[0]) * (eventOrigin->v[0] - origin->v[0]) +
+          (eventOrigin->v[2] - origin->v[2]) * (eventOrigin->v[2] - origin->v[2]) <=
+          (eventRadius + origin[4].v[0]) * (eventRadius + origin[4].v[0]))) {
+        aliasList = *(SndAliasList **)((longlong)origin + 0x28);
+        if ((aliasList != (SndAliasList *)0x0) ||
+           (aliasList = SND_TryFindAlias(*(char **)((longlong)origin + 0x20)),
+           aliasList != (SndAliasList *)0x0)) {
           this = CgSoundSystem::GetSoundSystem(LOCAL_CLIENT_0);
-          CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,pvVar1,pSVar6);
+          CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,origin,aliasList);
         }
-        PVar4 = PARTICLE_SYSTEM_INVALID_HANDLE;
-        if (*(ParticleSystemDef **)(pvVar1 + 2) != (ParticleSystemDef *)0x0) {
-          local_68.m_particleSystemDef = *(ParticleSystemDef **)(pvVar1 + 2);
-          AnglesToAxis(pvVar1 + 1,&local_60);
-          PVar4 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_68,0,pvVar1,&local_60);
+        PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
+        if (*(ParticleSystemDef **)(origin + 2) != (ParticleSystemDef *)0x0) {
+          local_68.m_particleSystemDef = *(ParticleSystemDef **)(origin + 2);
+          AnglesToAxis(origin + 1,&local_60);
+          PVar3 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_68,0,origin,&local_60);
         }
-        pCVar8 = s_createFxTool;
-        pCVar7->scratchDataState[iVar3].effectHandle = PVar4;
-        pCVar7->scratchDataState[iVar3].nextTime = uVar2 + 3000;
+        pCVar6 = s_createFxTool;
+        pCVar5->scratchDataState[iVar2].effectHandle = PVar3;
+        pCVar5->scratchDataState[iVar2].nextTime = uVar1 + 3000;
       }
-      iVar9 = iVar9 + 1;
-      lVar10 = lVar10 + 4;
-      pCVar7 = pCVar8;
-    } while (iVar9 < pCVar8->usedEffectTotal);
+      iVar7 = iVar7 + 1;
+      lVar8 = lVar8 + 4;
+      pCVar5 = pCVar6;
+    } while (iVar7 < pCVar6->usedEffectTotal);
   }
   return;
 }
@@ -4438,21 +4447,22 @@ void __cdecl CG_CreateFx_PlayReactiveSounds(vec3_t *param_1,float param_2,float 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl CG_CreateFx_IsEffectDefValid(CreateFXDataUnion *param_1,CreateFxEffectType param_2)
+bool __cdecl
+CG_CreateFx_IsEffectDefValid(CreateFXDataUnion *effectData,CreateFxEffectType effectType)
 
 {
   bool bVar1;
   SndAliasList *pSVar2;
   
-  if (param_2 == OneshotEffect) {
-    bVar1 = (param_1->intervalSoundsDef).aliasList == (SndAliasList *)0x0;
+  if (effectType == OneshotEffect) {
+    bVar1 = (effectData->intervalSoundsDef).aliasList == (SndAliasList *)0x0;
 LAB_141c2829a:
     return !bVar1;
   }
-  if (param_2 == LoopSound) {
-    pSVar2 = (param_1->intervalSoundsDef).aliasList;
+  if (effectType == LoopSound) {
+    pSVar2 = (effectData->intervalSoundsDef).aliasList;
     if ((pSVar2 == (SndAliasList *)0x0) &&
-       (pSVar2 = SND_TryFindAlias((param_1->intervalSoundsDef).effectSound.name),
+       (pSVar2 = SND_TryFindAlias((effectData->intervalSoundsDef).effectSound.name),
        pSVar2 == (SndAliasList *)0x0)) {
       return false;
     }
@@ -4461,28 +4471,28 @@ LAB_141c2829a:
     }
   }
   else {
-    if (param_2 == Exploder) {
-      return (param_1->explodersDef).client.name != 0;
+    if (effectType == Exploder) {
+      return (effectData->explodersDef).client.name != 0;
     }
-    if (param_2 == IntervalSound) {
+    if (effectType == IntervalSound) {
       bVar1 = false;
-      if ((param_1->intervalSoundsDef).aliasList == (SndAliasList *)0x0) {
-        pSVar2 = SND_TryFindAlias((param_1->intervalSoundsDef).effectSound.name);
+      if ((effectData->intervalSoundsDef).aliasList == (SndAliasList *)0x0) {
+        pSVar2 = SND_TryFindAlias((effectData->intervalSoundsDef).effectSound.name);
         return pSVar2 != (SndAliasList *)0x0;
       }
       goto LAB_141c2829a;
     }
-    if (param_2 != ReactiveEnt) {
+    if (effectType != ReactiveEnt) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc01,
                          ASSERT_TYPE_ASSERT,"",
                          "CG_CreateFx_IsEffectDefValid: unhandled effect type \'%d\'");
     }
-    pSVar2 = (param_1->reactiveEntDef).aliasList;
+    pSVar2 = (effectData->reactiveEntDef).aliasList;
     if (pSVar2 == (SndAliasList *)0x0) {
-      pSVar2 = SND_TryFindAlias((char *)(param_1->intervalSoundsDef).aliasList);
+      pSVar2 = SND_TryFindAlias((char *)(effectData->intervalSoundsDef).aliasList);
     }
-    if (((param_1->intervalSoundsDef).effectSound.name != (char *)0x0) ||
+    if (((effectData->intervalSoundsDef).effectSound.name != (char *)0x0) ||
        (pSVar2 != (SndAliasList *)0x0)) {
       return true;
     }
@@ -4509,20 +4519,21 @@ LAB_141c2829a:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_GetEffectOrigin(CreateFXDataUnion *param_1,CreateFxEffectType param_2,vec3_t *param_3)
+CG_CreateFx_GetEffectOrigin
+          (CreateFXDataUnion *effectData,CreateFxEffectType effectType,vec3_t *outOrigin)
 
 {
-  if ((((param_2 != OneshotEffect) && (param_2 != LoopSound)) && (param_2 != Exploder)) &&
-     ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))) {
+  if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder)) &&
+     ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc31,
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_GetEffectOrigin: unhandled effect type \'%d\'");
   }
-  if (param_1 != (CreateFXDataUnion *)0x0) {
-    param_3->v[0] = *(float *)param_1;
-    param_3->v[1] = (param_1->oneShotFxDef).origin.v[1];
-    param_3->v[2] = (param_1->oneShotFxDef).origin.v[2];
+  if (effectData != (CreateFXDataUnion *)0x0) {
+    outOrigin->v[0] = *(float *)effectData;
+    outOrigin->v[1] = (effectData->oneShotFxDef).origin.v[1];
+    outOrigin->v[2] = (effectData->oneShotFxDef).origin.v[2];
   }
   return;
 }
@@ -4550,26 +4561,26 @@ CG_CreateFx_GetEffectOrigin(CreateFXDataUnion *param_1,CreateFxEffectType param_
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_GetScratchEffectOrigin(int param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_GetScratchEffectOrigin(int storageIndex,vec3_t *outOrigin)
 
 {
   CreateFxEffectType *pCVar1;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc3e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  pCVar1 = &s_createFxTool->scratchDataState[param_1].effectType;
+  pCVar1 = &s_createFxTool->scratchDataState[storageIndex].effectType;
   if (*pCVar1 == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc43,
                        ASSERT_TYPE_ASSERT,"(effectState.effectType != CreateFxEffectType::None)",
                        "%s");
   }
-  CG_CreateFx_GetEffectOrigin(s_createFxTool->scratchData + param_1,*pCVar1,param_2);
+  CG_CreateFx_GetEffectOrigin(s_createFxTool->scratchData + storageIndex,*pCVar1,outOrigin);
   return;
 }
 
@@ -4592,20 +4603,21 @@ void __cdecl CG_CreateFx_GetScratchEffectOrigin(int param_1,vec3_t *param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_SetEffectOrigin(CreateFXDataUnion *param_1,CreateFxEffectType param_2,vec3_t *param_3)
+CG_CreateFx_SetEffectOrigin
+          (CreateFXDataUnion *effectData,CreateFxEffectType effectType,vec3_t *newOrigin)
 
 {
-  if ((((param_2 != OneshotEffect) && (param_2 != LoopSound)) && (param_2 != Exploder)) &&
-     ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))) {
+  if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder)) &&
+     ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc64,
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_SetEffectOrigin: unhandled effect type \'%d\'");
   }
-  if (param_1 != (CreateFXDataUnion *)0x0) {
-    *(float *)param_1 = param_3->v[0];
-    (param_1->oneShotFxDef).origin.v[1] = param_3->v[1];
-    (param_1->oneShotFxDef).origin.v[2] = param_3->v[2];
+  if (effectData != (CreateFXDataUnion *)0x0) {
+    *(float *)effectData = newOrigin->v[0];
+    (effectData->oneShotFxDef).origin.v[1] = newOrigin->v[1];
+    (effectData->oneShotFxDef).origin.v[2] = newOrigin->v[2];
   }
   return;
 }
@@ -4633,26 +4645,26 @@ CG_CreateFx_SetEffectOrigin(CreateFXDataUnion *param_1,CreateFxEffectType param_
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetScratchEffectOrigin(int param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_SetScratchEffectOrigin(int storageIndex,vec3_t *newOrigin)
 
 {
   CreateFxEffectType *pCVar1;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc71,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  pCVar1 = &s_createFxTool->scratchDataState[param_1].effectType;
+  pCVar1 = &s_createFxTool->scratchDataState[storageIndex].effectType;
   if (*pCVar1 == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc76,
                        ASSERT_TYPE_ASSERT,"(effectState.effectType != CreateFxEffectType::None)",
                        "%s");
   }
-  CG_CreateFx_SetEffectOrigin(s_createFxTool->scratchData + param_1,*pCVar1,param_2);
+  CG_CreateFx_SetEffectOrigin(s_createFxTool->scratchData + storageIndex,*pCVar1,newOrigin);
   return;
 }
 
@@ -4675,20 +4687,21 @@ void __cdecl CG_CreateFx_SetScratchEffectOrigin(int param_1,vec3_t *param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_GetEffectAngles(CreateFXDataUnion *param_1,CreateFxEffectType param_2,vec3_t *param_3)
+CG_CreateFx_GetEffectAngles
+          (CreateFXDataUnion *effectData,CreateFxEffectType effectType,vec3_t *outAngles)
 
 {
-  if ((((param_2 != OneshotEffect) && (param_2 != LoopSound)) && (param_2 != Exploder)) &&
-     ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))) {
+  if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder)) &&
+     ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc97,
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_GetEffectAngles: unhandled effect type \'%d\'");
   }
-  if (&(param_1->oneShotFxDef).angles != (vec3_t *)0x0) {
-    param_3->v[0] = (param_1->oneShotFxDef).angles.v[0];
-    param_3->v[1] = (param_1->oneShotFxDef).angles.v[1];
-    param_3->v[2] = (param_1->oneShotFxDef).angles.v[2];
+  if (&(effectData->oneShotFxDef).angles != (vec3_t *)0x0) {
+    outAngles->v[0] = (effectData->oneShotFxDef).angles.v[0];
+    outAngles->v[1] = (effectData->oneShotFxDef).angles.v[1];
+    outAngles->v[2] = (effectData->oneShotFxDef).angles.v[2];
   }
   return;
 }
@@ -4716,26 +4729,26 @@ CG_CreateFx_GetEffectAngles(CreateFXDataUnion *param_1,CreateFxEffectType param_
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_GetScratchEffectAngles(int param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_GetScratchEffectAngles(int storageIndex,vec3_t *outAngles)
 
 {
   CreateFxEffectType *pCVar1;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xca4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  pCVar1 = &s_createFxTool->scratchDataState[param_1].effectType;
+  pCVar1 = &s_createFxTool->scratchDataState[storageIndex].effectType;
   if (*pCVar1 == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xca9,
                        ASSERT_TYPE_ASSERT,"(effectState.effectType != CreateFxEffectType::None)",
                        "%s");
   }
-  CG_CreateFx_GetEffectAngles(s_createFxTool->scratchData + param_1,*pCVar1,param_2);
+  CG_CreateFx_GetEffectAngles(s_createFxTool->scratchData + storageIndex,*pCVar1,outAngles);
   return;
 }
 
@@ -4758,20 +4771,21 @@ void __cdecl CG_CreateFx_GetScratchEffectAngles(int param_1,vec3_t *param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_SetEffectAngles(CreateFXDataUnion *param_1,CreateFxEffectType param_2,vec3_t *param_3)
+CG_CreateFx_SetEffectAngles
+          (CreateFXDataUnion *effectData,CreateFxEffectType effectType,vec3_t *newAngles)
 
 {
-  if ((((param_2 != OneshotEffect) && (param_2 != LoopSound)) && (param_2 != Exploder)) &&
-     ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))) {
+  if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder)) &&
+     ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xcca,
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_SetEffectAngles: unhandled effect type \'%d\'");
   }
-  if (&(param_1->oneShotFxDef).angles != (vec3_t *)0x0) {
-    (param_1->oneShotFxDef).angles.v[0] = param_3->v[0];
-    (param_1->oneShotFxDef).angles.v[1] = param_3->v[1];
-    (param_1->oneShotFxDef).angles.v[2] = param_3->v[2];
+  if (&(effectData->oneShotFxDef).angles != (vec3_t *)0x0) {
+    (effectData->oneShotFxDef).angles.v[0] = newAngles->v[0];
+    (effectData->oneShotFxDef).angles.v[1] = newAngles->v[1];
+    (effectData->oneShotFxDef).angles.v[2] = newAngles->v[2];
   }
   return;
 }
@@ -4799,26 +4813,26 @@ CG_CreateFx_SetEffectAngles(CreateFXDataUnion *param_1,CreateFxEffectType param_
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetScratchEffectAngles(int param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_SetScratchEffectAngles(int storageIndex,vec3_t *newAngles)
 
 {
   CreateFxEffectType *pCVar1;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xcd7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  pCVar1 = &s_createFxTool->scratchDataState[param_1].effectType;
+  pCVar1 = &s_createFxTool->scratchDataState[storageIndex].effectType;
   if (*pCVar1 == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xcdc,
                        ASSERT_TYPE_ASSERT,"(effectState.effectType != CreateFxEffectType::None)",
                        "%s");
   }
-  CG_CreateFx_SetEffectAngles(s_createFxTool->scratchData + param_1,*pCVar1,param_2);
+  CG_CreateFx_SetEffectAngles(s_createFxTool->scratchData + storageIndex,*pCVar1,newAngles);
   return;
 }
 
@@ -4840,17 +4854,18 @@ void __cdecl CG_CreateFx_SetScratchEffectAngles(int param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-uchar * __cdecl CG_CreateFx_GetEffectBytes(CreateFXDataUnion *param_1,CreateFxEffectType param_2)
+uchar * __cdecl
+CG_CreateFx_GetEffectBytes(CreateFXDataUnion *effectData,CreateFxEffectType effectType)
 
 {
-  if ((((param_2 != OneshotEffect) && (param_2 != LoopSound)) && (param_2 != Exploder)) &&
-     ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))) {
+  if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder)) &&
+     ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xcfd,
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_GetEffectBytes: unhandled effect type \'%d\'");
   }
-  return (uchar *)param_1;
+  return (uchar *)effectData;
 }
 
 
@@ -4872,26 +4887,26 @@ uchar * __cdecl CG_CreateFx_GetEffectBytes(CreateFXDataUnion *param_1,CreateFxEf
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 char * __cdecl
-CG_CreateFx_GetEffectSoundAliasName(CreateFXDataUnion *param_1,CreateFxEffectType param_2)
+CG_CreateFx_GetEffectSoundAliasName(CreateFXDataUnion *effectData,CreateFxEffectType effectType)
 
 {
-  if (param_2 != OneshotEffect) {
-    if (param_2 != LoopSound) {
-      if (param_2 == Exploder) goto LAB_141c25ece;
-      if (param_2 != IntervalSound) {
-        if (param_2 != ReactiveEnt) {
+  if (effectType != OneshotEffect) {
+    if (effectType != LoopSound) {
+      if (effectType == Exploder) goto LAB_141c25ece;
+      if (effectType != IntervalSound) {
+        if (effectType != ReactiveEnt) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xd20,
                              ASSERT_TYPE_ASSERT,"",
                              "CG_CreateFx_GetEffectSoundAliasName: unhandled effect type \'%d\'");
         }
-        return (char *)(param_1->intervalSoundsDef).aliasList;
+        return (char *)(effectData->intervalSoundsDef).aliasList;
       }
     }
-    return (param_1->intervalSoundsDef).effectSound.name;
+    return (effectData->intervalSoundsDef).effectSound.name;
   }
 LAB_141c25ece:
-  return (char *)(param_1->reactiveEntDef).aliasList;
+  return (char *)(effectData->reactiveEntDef).aliasList;
 }
 
 
@@ -4923,7 +4938,7 @@ LAB_141c25ece:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_UpdateEffectAlias(int param_1)
+void __cdecl CG_CreateFx_UpdateEffectAlias(int storageIndex)
 
 {
   CreateFxEffectType CVar1;
@@ -4937,7 +4952,7 @@ void __cdecl CG_CreateFx_UpdateEffectAlias(int param_1)
   if (s_createFxTool->imported == false) {
     return;
   }
-  lVar5 = (longlong)param_1;
+  lVar5 = (longlong)storageIndex;
   pcVar6 = "(null)";
   CVar1 = s_createFxTool->scratchDataState[lVar5].effectType;
   if (CVar1 == OneshotEffect) {
@@ -5004,74 +5019,74 @@ LAB_141c351f7:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_TransmuteEffectData(int param_1,CreateFxEffectType param_2)
+void __cdecl CG_CreateFx_TransmuteEffectData(int storageIndex,CreateFxEffectType newEffectType)
 
 {
   CreateFXDataUnion *_Dst;
   bool bVar1;
+  SndAliasList *aliasList;
+  char *name;
   SndAliasList *pSVar2;
-  char *pcVar3;
-  SndAliasList *pSVar4;
-  undefined8 uVar5;
+  undefined8 uVar3;
+  undefined4 uVar4;
+  undefined4 uVar5;
   undefined4 uVar6;
   undefined4 uVar7;
   undefined4 uVar8;
   undefined4 uVar9;
-  undefined4 uVar10;
-  undefined4 uVar11;
   
-  pSVar4 = (SndAliasList *)0x0;
-  uVar5 = 0;
-  pcVar3 = (char *)0x0;
-  if (param_2 == None) {
+  pSVar2 = (SndAliasList *)0x0;
+  uVar3 = 0;
+  name = (char *)0x0;
+  if (newEffectType == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xd8f,
                        ASSERT_TYPE_ASSERT,"(newEffectType != CreateFxEffectType::None)","%s");
   }
-  _Dst = s_createFxTool->scratchData + param_1;
-  switch(s_createFxTool->scratchDataState[param_1].effectType) {
+  _Dst = s_createFxTool->scratchData + storageIndex;
+  switch(s_createFxTool->scratchDataState[storageIndex].effectType) {
   case None:
+    uVar4 = 0;
+    uVar5 = 0;
     uVar6 = 0;
     uVar7 = 0;
     uVar8 = 0;
     uVar9 = 0;
-    uVar10 = 0;
-    uVar11 = 0;
     break;
   case OneshotEffect:
   case Exploder:
-    uVar6 = *(undefined4 *)_Dst;
-    uVar7 = *(undefined4 *)((longlong)_Dst + 4);
-    uVar8 = *(undefined4 *)((longlong)_Dst + 8);
-    uVar9 = *(undefined4 *)((longlong)_Dst + 0xc);
-    uVar10 = *(undefined4 *)((longlong)_Dst + 0x10);
-    uVar11 = *(undefined4 *)((longlong)_Dst + 0x14);
-    uVar5 = *(undefined8 *)((longlong)_Dst + 0x20);
-    pcVar3 = *(char **)((longlong)_Dst + 0x28);
-    pSVar4 = *(SndAliasList **)((longlong)_Dst + 0x30);
+    uVar4 = *(undefined4 *)_Dst;
+    uVar5 = *(undefined4 *)((longlong)_Dst + 4);
+    uVar6 = *(undefined4 *)((longlong)_Dst + 8);
+    uVar7 = *(undefined4 *)((longlong)_Dst + 0xc);
+    uVar8 = *(undefined4 *)((longlong)_Dst + 0x10);
+    uVar9 = *(undefined4 *)((longlong)_Dst + 0x14);
+    uVar3 = *(undefined8 *)((longlong)_Dst + 0x20);
+    name = *(char **)((longlong)_Dst + 0x28);
+    pSVar2 = *(SndAliasList **)((longlong)_Dst + 0x30);
     break;
   case LoopSound:
   case IntervalSound:
-    uVar6 = *(undefined4 *)_Dst;
-    uVar7 = *(undefined4 *)((longlong)_Dst + 4);
-    uVar8 = *(undefined4 *)((longlong)_Dst + 8);
-    uVar9 = *(undefined4 *)((longlong)_Dst + 0xc);
-    uVar10 = *(undefined4 *)((longlong)_Dst + 0x10);
-    uVar11 = *(undefined4 *)((longlong)_Dst + 0x14);
-    pcVar3 = *(char **)((longlong)_Dst + 0x18);
-    pSVar4 = *(SndAliasList **)((longlong)_Dst + 0x20);
-    uVar5 = 0;
+    uVar4 = *(undefined4 *)_Dst;
+    uVar5 = *(undefined4 *)((longlong)_Dst + 4);
+    uVar6 = *(undefined4 *)((longlong)_Dst + 8);
+    uVar7 = *(undefined4 *)((longlong)_Dst + 0xc);
+    uVar8 = *(undefined4 *)((longlong)_Dst + 0x10);
+    uVar9 = *(undefined4 *)((longlong)_Dst + 0x14);
+    name = *(char **)((longlong)_Dst + 0x18);
+    pSVar2 = *(SndAliasList **)((longlong)_Dst + 0x20);
+    uVar3 = 0;
     break;
   case ReactiveEnt:
-    uVar6 = *(undefined4 *)_Dst;
-    uVar7 = *(undefined4 *)((longlong)_Dst + 4);
-    uVar8 = *(undefined4 *)((longlong)_Dst + 8);
-    uVar9 = *(undefined4 *)((longlong)_Dst + 0xc);
-    uVar10 = *(undefined4 *)((longlong)_Dst + 0x10);
-    uVar11 = *(undefined4 *)((longlong)_Dst + 0x14);
-    pcVar3 = *(char **)((longlong)_Dst + 0x20);
-    pSVar4 = *(SndAliasList **)((longlong)_Dst + 0x28);
-    uVar5 = *(undefined8 *)((longlong)_Dst + 0x18);
+    uVar4 = *(undefined4 *)_Dst;
+    uVar5 = *(undefined4 *)((longlong)_Dst + 4);
+    uVar6 = *(undefined4 *)((longlong)_Dst + 8);
+    uVar7 = *(undefined4 *)((longlong)_Dst + 0xc);
+    uVar8 = *(undefined4 *)((longlong)_Dst + 0x10);
+    uVar9 = *(undefined4 *)((longlong)_Dst + 0x14);
+    name = *(char **)((longlong)_Dst + 0x20);
+    pSVar2 = *(SndAliasList **)((longlong)_Dst + 0x28);
+    uVar3 = *(undefined8 *)((longlong)_Dst + 0x18);
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -5081,65 +5096,65 @@ void __cdecl CG_CreateFx_TransmuteEffectData(int param_1,CreateFxEffectType para
                       );
   }
   memset(_Dst,0,0x68);
-  if (param_2 == OneshotEffect) {
-    *(undefined4 *)_Dst = uVar6;
-    *(undefined4 *)((longlong)_Dst + 4) = uVar7;
-    *(undefined4 *)((longlong)_Dst + 8) = uVar8;
-    *(undefined4 *)((longlong)_Dst + 0xc) = uVar9;
-    *(undefined4 *)((longlong)_Dst + 0x10) = uVar10;
-    *(undefined4 *)((longlong)_Dst + 0x14) = uVar11;
+  if (newEffectType == OneshotEffect) {
+    *(undefined4 *)_Dst = uVar4;
+    *(undefined4 *)((longlong)_Dst + 4) = uVar5;
+    *(undefined4 *)((longlong)_Dst + 8) = uVar6;
+    *(undefined4 *)((longlong)_Dst + 0xc) = uVar7;
+    *(undefined4 *)((longlong)_Dst + 0x10) = uVar8;
+    *(undefined4 *)((longlong)_Dst + 0x14) = uVar9;
     *(undefined4 *)((longlong)_Dst + 0x1c) = 0xfffff060;
   }
   else {
-    if (param_2 == LoopSound) {
-      *(undefined4 *)_Dst = uVar6;
-      *(undefined4 *)((longlong)_Dst + 4) = uVar7;
-      *(undefined4 *)((longlong)_Dst + 8) = uVar8;
-      *(undefined4 *)((longlong)_Dst + 0xc) = uVar9;
-      *(undefined4 *)((longlong)_Dst + 0x10) = uVar10;
-      *(undefined4 *)((longlong)_Dst + 0x14) = uVar11;
-      pSVar2 = pSVar4;
-      if (pSVar4 == (SndAliasList *)0x0) {
-        pSVar2 = SND_TryFindAlias(pcVar3);
-      }
+    if (newEffectType == LoopSound) {
+      *(undefined4 *)_Dst = uVar4;
+      *(undefined4 *)((longlong)_Dst + 4) = uVar5;
+      *(undefined4 *)((longlong)_Dst + 8) = uVar6;
+      *(undefined4 *)((longlong)_Dst + 0xc) = uVar7;
+      *(undefined4 *)((longlong)_Dst + 0x10) = uVar8;
+      *(undefined4 *)((longlong)_Dst + 0x14) = uVar9;
+      aliasList = pSVar2;
       if (pSVar2 == (SndAliasList *)0x0) {
+        aliasList = SND_TryFindAlias(name);
+      }
+      if (aliasList == (SndAliasList *)0x0) {
         return;
       }
-      if (pSVar2->head == (SndAlias *)0x0) {
+      if (aliasList->head == (SndAlias *)0x0) {
         return;
       }
-      bVar1 = Com_IsSoundAliasLooping(pSVar2);
+      bVar1 = Com_IsSoundAliasLooping(aliasList);
       if (!bVar1) {
         return;
       }
-      *(char **)((longlong)_Dst + 0x18) = pcVar3;
-      *(SndAliasList **)((longlong)_Dst + 0x20) = pSVar4;
+      *(char **)((longlong)_Dst + 0x18) = name;
+      *(SndAliasList **)((longlong)_Dst + 0x20) = pSVar2;
       return;
     }
-    if (param_2 != Exploder) {
-      if (param_2 == IntervalSound) {
-        *(undefined4 *)_Dst = uVar6;
-        *(undefined4 *)((longlong)_Dst + 4) = uVar7;
-        *(undefined4 *)((longlong)_Dst + 8) = uVar8;
-        *(undefined4 *)((longlong)_Dst + 0xc) = uVar9;
-        *(undefined4 *)((longlong)_Dst + 0x10) = uVar10;
-        *(undefined4 *)((longlong)_Dst + 0x14) = uVar11;
-        *(char **)((longlong)_Dst + 0x18) = pcVar3;
-        *(SndAliasList **)((longlong)_Dst + 0x20) = pSVar4;
+    if (newEffectType != Exploder) {
+      if (newEffectType == IntervalSound) {
+        *(undefined4 *)_Dst = uVar4;
+        *(undefined4 *)((longlong)_Dst + 4) = uVar5;
+        *(undefined4 *)((longlong)_Dst + 8) = uVar6;
+        *(undefined4 *)((longlong)_Dst + 0xc) = uVar7;
+        *(undefined4 *)((longlong)_Dst + 0x10) = uVar8;
+        *(undefined4 *)((longlong)_Dst + 0x14) = uVar9;
+        *(char **)((longlong)_Dst + 0x18) = name;
+        *(SndAliasList **)((longlong)_Dst + 0x20) = pSVar2;
         *(undefined4 *)((longlong)_Dst + 0x28) = 0x2ee;
         *(undefined4 *)((longlong)_Dst + 0x2c) = 2000;
         return;
       }
-      if (param_2 == ReactiveEnt) {
-        *(undefined4 *)_Dst = uVar6;
-        *(undefined4 *)((longlong)_Dst + 4) = uVar7;
-        *(undefined4 *)((longlong)_Dst + 8) = uVar8;
-        *(undefined4 *)((longlong)_Dst + 0xc) = uVar9;
-        *(undefined4 *)((longlong)_Dst + 0x10) = uVar10;
-        *(undefined4 *)((longlong)_Dst + 0x14) = uVar11;
-        *(undefined8 *)((longlong)_Dst + 0x18) = uVar5;
-        *(char **)((longlong)_Dst + 0x20) = pcVar3;
-        *(SndAliasList **)((longlong)_Dst + 0x28) = pSVar4;
+      if (newEffectType == ReactiveEnt) {
+        *(undefined4 *)_Dst = uVar4;
+        *(undefined4 *)((longlong)_Dst + 4) = uVar5;
+        *(undefined4 *)((longlong)_Dst + 8) = uVar6;
+        *(undefined4 *)((longlong)_Dst + 0xc) = uVar7;
+        *(undefined4 *)((longlong)_Dst + 0x10) = uVar8;
+        *(undefined4 *)((longlong)_Dst + 0x14) = uVar9;
+        *(undefined8 *)((longlong)_Dst + 0x18) = uVar3;
+        *(char **)((longlong)_Dst + 0x20) = name;
+        *(SndAliasList **)((longlong)_Dst + 0x28) = pSVar2;
         *(undefined4 *)((longlong)_Dst + 0x30) = 0x43af0000;
         return;
       }
@@ -5149,18 +5164,18 @@ void __cdecl CG_CreateFx_TransmuteEffectData(int param_1,CreateFxEffectType para
                          "CG_CreateFx_TransmuteEffectData: cannot write data to unhandled effect type \'%d\'"
                         );
     }
-    *(undefined4 *)_Dst = uVar6;
-    *(undefined4 *)((longlong)_Dst + 4) = uVar7;
-    *(undefined4 *)((longlong)_Dst + 8) = uVar8;
-    *(undefined4 *)((longlong)_Dst + 0xc) = uVar9;
-    *(undefined4 *)((longlong)_Dst + 0x10) = uVar10;
-    *(undefined4 *)((longlong)_Dst + 0x14) = uVar11;
+    *(undefined4 *)_Dst = uVar4;
+    *(undefined4 *)((longlong)_Dst + 4) = uVar5;
+    *(undefined4 *)((longlong)_Dst + 8) = uVar6;
+    *(undefined4 *)((longlong)_Dst + 0xc) = uVar7;
+    *(undefined4 *)((longlong)_Dst + 0x10) = uVar8;
+    *(undefined4 *)((longlong)_Dst + 0x14) = uVar9;
     *(undefined4 *)((longlong)_Dst + 0x18) = 0;
     *(undefined4 *)((longlong)_Dst + 0x38) = 0;
   }
-  *(SndAliasList **)((longlong)_Dst + 0x30) = pSVar4;
-  *(char **)((longlong)_Dst + 0x28) = pcVar3;
-  *(undefined8 *)((longlong)_Dst + 0x20) = uVar5;
+  *(SndAliasList **)((longlong)_Dst + 0x30) = pSVar2;
+  *(char **)((longlong)_Dst + 0x28) = name;
+  *(undefined8 *)((longlong)_Dst + 0x20) = uVar3;
   return;
 }
 
@@ -5189,13 +5204,13 @@ void __cdecl CG_CreateFx_TransmuteEffectData(int param_1,CreateFxEffectType para
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_FreeSoundIndex(int param_1)
+void __cdecl CG_CreateFx_FreeSoundIndex(int storageIndex)
 
 {
   ushort uVar1;
   CreateFxTool *pCVar2;
   
-  uVar1 = (s_createFxTool->soundIndexUsage).effectToSoundIndexMap[param_1];
+  uVar1 = (s_createFxTool->soundIndexUsage).effectToSoundIndexMap[storageIndex];
   if (uVar1 != 0xffff) {
     if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5208,7 +5223,7 @@ void __cdecl CG_CreateFx_FreeSoundIndex(int param_1)
     }
     (s_createFxTool->soundIndexUsage).soundIndexToEffectMap[uVar1] = -1;
     pCVar2 = s_createFxTool;
-    if (0x3fff < (uint)param_1) {
+    if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xe39,
                          ASSERT_TYPE_ASSERT,
@@ -5217,8 +5232,8 @@ void __cdecl CG_CreateFx_FreeSoundIndex(int param_1)
                          "storageIndex doesn\'t index ARRAY_COUNT( s_createFxTool->scratchDataState )\n\t%i not in [0, %i)"
                         );
     }
-    (s_createFxTool->soundIndexUsage).effectToSoundIndexMap[param_1] = 0xffff;
-    if (pCVar2->scratchDataState[param_1].effectType - OneshotEffect < 3) {
+    (s_createFxTool->soundIndexUsage).effectToSoundIndexMap[storageIndex] = 0xffff;
+    if (pCVar2->scratchDataState[storageIndex].effectType - OneshotEffect < 3) {
       if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xe43,
@@ -5261,7 +5276,7 @@ void __cdecl CG_CreateFx_FreeSoundIndex(int param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_AllocSoundIndex(int param_1)
+void __cdecl CG_CreateFx_AllocSoundIndex(int storageIndex)
 
 {
   CreateFxEffectType CVar1;
@@ -5269,11 +5284,11 @@ void __cdecl CG_CreateFx_AllocSoundIndex(int param_1)
   bool bVar3;
   ushort uVar4;
   longlong lVar5;
-  char *pcVar6;
+  char *name;
   bool local_res8 [8];
   SndAliasList *local_res10;
   
-  lVar5 = (longlong)param_1;
+  lVar5 = (longlong)storageIndex;
   if ((s_createFxTool->soundIndexUsage).effectToSoundIndexMap[lVar5] != 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xe87,
@@ -5281,7 +5296,7 @@ void __cdecl CG_CreateFx_AllocSoundIndex(int param_1)
                        "( s_createFxTool->soundIndexUsage.effectToSoundIndexMap[storageIndex] == CREATEFX_UNASSIGNED_SOUND_INDEX )"
                        ,"Effect %d already has a sound index allocated");
   }
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xe8b,
                        ASSERT_TYPE_ASSERT,
@@ -5301,7 +5316,7 @@ void __cdecl CG_CreateFx_AllocSoundIndex(int param_1)
   if (2 < CVar1 - OneshotEffect) {
     return;
   }
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xe52,
                        ASSERT_TYPE_ASSERT,
@@ -5314,7 +5329,7 @@ void __cdecl CG_CreateFx_AllocSoundIndex(int param_1)
   if (CVar1 != OneshotEffect) {
     if (CVar1 == LoopSound) {
       local_res10 = *(SndAliasList **)((longlong)s_createFxTool->scratchData + lVar5 * 0x68 + 0x20);
-      pcVar6 = *(char **)((longlong)s_createFxTool->scratchData + lVar5 * 0x68 + 0x18);
+      name = *(char **)((longlong)s_createFxTool->scratchData + lVar5 * 0x68 + 0x18);
       goto LAB_141c1cc33;
     }
     if (CVar1 != Exploder) {
@@ -5322,10 +5337,10 @@ void __cdecl CG_CreateFx_AllocSoundIndex(int param_1)
     }
   }
   local_res10 = *(SndAliasList **)((longlong)s_createFxTool->scratchData + lVar5 * 0x68 + 0x30);
-  pcVar6 = *(char **)((longlong)s_createFxTool->scratchData + lVar5 * 0x68 + 0x28);
+  name = *(char **)((longlong)s_createFxTool->scratchData + lVar5 * 0x68 + 0x28);
 LAB_141c1cc33:
-  if ((local_res10 == (SndAliasList *)0x0) && (pcVar6 != (char *)0x0)) {
-    SND_TryFindAliasForCaching(pcVar6,&local_res10,local_res8);
+  if ((local_res10 == (SndAliasList *)0x0) && (name != (char *)0x0)) {
+    SND_TryFindAliasForCaching(name,&local_res10,local_res8);
   }
   if (((local_res10 == (SndAliasList *)0x0) || (local_res10->head == (SndAlias *)0x0)) ||
      (bVar3 = Com_IsSoundAliasLooping(local_res10), pCVar2 = s_createFxTool, !bVar3)) {
@@ -5341,7 +5356,7 @@ LAB_141c1cc33:
         }
         (pCVar2->soundIndexUsage).effectToSoundIndexMap[lVar5] = uVar4;
         if (uVar4 < 0x400) {
-          (pCVar2->soundIndexUsage).soundIndexToEffectMap[uVar4] = param_1;
+          (pCVar2->soundIndexUsage).soundIndexToEffectMap[uVar4] = storageIndex;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -5384,12 +5399,12 @@ LAB_141c1cc33:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetEffectType(int param_1,CreateFxEffectType param_2)
+void __cdecl CG_CreateFx_SetEffectType(int storageIndex,CreateFxEffectType newEffectType)
 
 {
   CreateFxEffectType *pCVar1;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xec0,
                        ASSERT_TYPE_ASSERT,
@@ -5398,13 +5413,13 @@ void __cdecl CG_CreateFx_SetEffectType(int param_1,CreateFxEffectType param_2)
                        "storageIndex doesn\'t index ARRAY_COUNT( s_createFxTool->scratchDataState )\n\t%i not in [0, %i)"
                       );
   }
-  pCVar1 = &s_createFxTool->scratchDataState[param_1].effectType;
-  if (*pCVar1 != param_2) {
-    CG_CreateFx_TransmuteEffectData(param_1,param_2);
-    *pCVar1 = param_2;
-    CG_CreateFx_UpdateEffectAlias(param_1);
-    CG_CreateFx_FreeSoundIndex(param_1);
-    CG_CreateFx_AllocSoundIndex(param_1);
+  pCVar1 = &s_createFxTool->scratchDataState[storageIndex].effectType;
+  if (*pCVar1 != newEffectType) {
+    CG_CreateFx_TransmuteEffectData(storageIndex,newEffectType);
+    *pCVar1 = newEffectType;
+    CG_CreateFx_UpdateEffectAlias(storageIndex);
+    CG_CreateFx_FreeSoundIndex(storageIndex);
+    CG_CreateFx_AllocSoundIndex(storageIndex);
   }
   return;
 }
@@ -5431,10 +5446,10 @@ void __cdecl CG_CreateFx_SetEffectType(int param_1,CreateFxEffectType param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetEffectLayer(int param_1,CreateFxMapLayerDef *param_2)
+void __cdecl CG_CreateFx_SetEffectLayer(int storageIndex,CreateFxMapLayerDef *newLayer)
 
 {
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xed4,
                        ASSERT_TYPE_ASSERT,
@@ -5443,12 +5458,12 @@ void __cdecl CG_CreateFx_SetEffectLayer(int param_1,CreateFxMapLayerDef *param_2
                        "storageIndex doesn\'t index ARRAY_COUNT( s_createFxTool->scratchDataState )\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (CreateFxMapLayerDef *)0x0) {
+  if (newLayer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xed5,
                        ASSERT_TYPE_ASSERT,"(newLayer)","%s");
   }
-  s_createFxTool->scratchDataState[param_1].layer = param_2;
+  s_createFxTool->scratchDataState[storageIndex].layer = newLayer;
   return;
 }
 
@@ -5457,47 +5472,47 @@ void __cdecl CG_CreateFx_SetEffectLayer(int param_1,CreateFxMapLayerDef *param_2
 
 void __cdecl
 CG_CreateFx_GetEffectColor
-          (CreateFxEffectType param_1,bool param_2,bool param_3,bool param_4,bool param_5,
-          bool param_6,vec4_t *param_7,vec4_t *param_8)
+          (CreateFxEffectType effectType,bool isSelected,bool isHighlighted,bool isInOtherLayer,
+          bool isInvalid,bool isOccluded,vec4_t *errorColor,vec4_t *outColor)
 
 {
   float fVar1;
   
-  if (param_4) {
-    param_8->v[0] = 0.5;
-    param_8->v[1] = 0.5;
-    param_8->v[2] = 0.5;
-    param_8->v[3] = 0.5;
+  if (isInOtherLayer) {
+    outColor->v[0] = 0.5;
+    outColor->v[1] = 0.5;
+    outColor->v[2] = 0.5;
+    outColor->v[3] = 0.5;
     return;
   }
-  if (param_5) {
-    param_8->v[0] = param_7->v[0];
-    param_8->v[1] = param_7->v[1];
-    param_8->v[2] = param_7->v[2];
-    param_8->v[3] = param_7->v[3];
+  if (isInvalid) {
+    outColor->v[0] = errorColor->v[0];
+    outColor->v[1] = errorColor->v[1];
+    outColor->v[2] = errorColor->v[2];
+    outColor->v[3] = errorColor->v[3];
     return;
   }
-  if (param_2) {
-    param_8->v[0] = s_effectTypeColors[(int)param_1].selectedColor.v[0];
-    param_8->v[1] = s_effectTypeColors[(int)param_1].selectedColor.v[1];
-    param_8->v[2] = s_effectTypeColors[(int)param_1].selectedColor.v[2];
-    fVar1 = s_effectTypeColors[(int)param_1].selectedColor.v[3];
+  if (isSelected) {
+    outColor->v[0] = s_effectTypeColors[(int)effectType].selectedColor.v[0];
+    outColor->v[1] = s_effectTypeColors[(int)effectType].selectedColor.v[1];
+    outColor->v[2] = s_effectTypeColors[(int)effectType].selectedColor.v[2];
+    fVar1 = s_effectTypeColors[(int)effectType].selectedColor.v[3];
   }
-  else if (param_3) {
-    param_8->v[0] = s_effectTypeColors[(int)param_1].highlightedColor.v[0];
-    param_8->v[1] = s_effectTypeColors[(int)param_1].highlightedColor.v[1];
-    param_8->v[2] = s_effectTypeColors[(int)param_1].highlightedColor.v[2];
-    fVar1 = s_effectTypeColors[(int)param_1].highlightedColor.v[3];
+  else if (isHighlighted) {
+    outColor->v[0] = s_effectTypeColors[(int)effectType].highlightedColor.v[0];
+    outColor->v[1] = s_effectTypeColors[(int)effectType].highlightedColor.v[1];
+    outColor->v[2] = s_effectTypeColors[(int)effectType].highlightedColor.v[2];
+    fVar1 = s_effectTypeColors[(int)effectType].highlightedColor.v[3];
   }
   else {
-    param_8->v[0] = s_effectTypeColors[(int)param_1].defaultColor.v[0];
-    param_8->v[1] = s_effectTypeColors[(int)param_1].defaultColor.v[1];
-    param_8->v[2] = s_effectTypeColors[(int)param_1].defaultColor.v[2];
-    fVar1 = s_effectTypeColors[(int)param_1].defaultColor.v[3];
+    outColor->v[0] = s_effectTypeColors[(int)effectType].defaultColor.v[0];
+    outColor->v[1] = s_effectTypeColors[(int)effectType].defaultColor.v[1];
+    outColor->v[2] = s_effectTypeColors[(int)effectType].defaultColor.v[2];
+    fVar1 = s_effectTypeColors[(int)effectType].defaultColor.v[3];
   }
-  param_8->v[3] = fVar1;
-  if (param_6) {
-    param_8->v[3] = fVar1 * 0.5;
+  outColor->v[3] = fVar1;
+  if (isOccluded) {
+    outColor->v[3] = fVar1 * 0.5;
   }
   return;
 }
@@ -5505,7 +5520,7 @@ CG_CreateFx_GetEffectColor
 
 // 141C37950  GetDotProductFromView  (cgame/cg_createfx.cpp:3839)
 
-float __cdecl GetDotProductFromView(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+float __cdecl GetDotProductFromView(vec3_t *targetOrigin,vec3_t *viewOrigin,vec3_t *viewForward)
 
 {
   undefined1 auVar1 [16];
@@ -5515,9 +5530,9 @@ float __cdecl GetDotProductFromView(vec3_t *param_1,vec3_t *param_2,vec3_t *para
   undefined1 auVar5 [16];
   float fVar6;
   
-  fVar2 = param_1->v[1] - param_2->v[1];
-  fVar3 = param_1->v[0] - param_2->v[0];
-  fVar4 = param_1->v[2] - param_2->v[2];
+  fVar2 = targetOrigin->v[1] - viewOrigin->v[1];
+  fVar3 = targetOrigin->v[0] - viewOrigin->v[0];
+  fVar4 = targetOrigin->v[2] - viewOrigin->v[2];
   if (((fVar3 == 0.0) && (fVar2 == 0.0)) && (fVar4 == 0.0)) {
     return 1.0;
   }
@@ -5525,8 +5540,8 @@ float __cdecl GetDotProductFromView(vec3_t *param_1,vec3_t *param_2,vec3_t *para
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar6 = 1.0 / auVar1._0_4_;
-  return fVar2 * fVar6 * param_3->v[1] + fVar3 * fVar6 * param_3->v[0] +
-         fVar4 * fVar6 * param_3->v[2];
+  return fVar2 * fVar6 * viewForward->v[1] + fVar3 * fVar6 * viewForward->v[0] +
+         fVar4 * fVar6 * viewForward->v[2];
 }
 
 
@@ -5544,12 +5559,12 @@ float __cdecl GetDotProductFromView(vec3_t *param_1,vec3_t *param_2,vec3_t *para
 
 void __cdecl
 CG_CreateFx_Draw3DIcon
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,float param_4,
-          vec4_t *param_5,CreateFxEffectType param_6)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *origin,
+          float worldDistance,vec4_t *color,CreateFxEffectType type)
 
 {
   dvar_t *pdVar1;
-  float fVar2;
+  float w;
   undefined1 auStackY_98 [32];
   vec2_t local_48;
   ulonglong local_40;
@@ -5562,11 +5577,11 @@ CG_CreateFx_Draw3DIcon
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(createfx_worldIconSize);
-  fVar2 = ((pdVar1->current).value * 1100.0) / param_4;
-  CG_WorldPosToScreenPosReal(param_1,param_2,param_3,&local_48);
-  local_48.v[0] = fVar2 * -0.5 + local_48.v[0];
-  local_48.v[1] = local_48.v[1] - fVar2;
-  if (Root < param_6) {
+  w = ((pdVar1->current).value * 1100.0) / worldDistance;
+  CG_WorldPosToScreenPosReal(localClientNum,scrPlace,origin,&local_48);
+  local_48.v[0] = w * -0.5 + local_48.v[0];
+  local_48.v[1] = local_48.v[1] - w;
+  if (Root < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xf18,
                        ASSERT_TYPE_ASSERT,
@@ -5576,8 +5591,8 @@ CG_CreateFx_Draw3DIcon
                       );
   }
   CL_DrawStretchPicPhysical
-            (local_48.v[0],local_48.v[1],fVar2,fVar2,0.0,0.0,1.0,1.0,param_5,
-             s_effectTypeMaterials[(int)param_6]);
+            (local_48.v[0],local_48.v[1],w,w,0.0,0.0,1.0,1.0,color,s_effectTypeMaterials[(int)type])
+  ;
   return;
 }
 
@@ -5604,8 +5619,8 @@ CG_CreateFx_Draw3DIcon
 
 void __cdecl
 CG_CreateFx_Draw3DText
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,float param_4,
-          vec4_t *param_5,bool param_6,char *param_7)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *origin,
+          float worldDistance,vec4_t *color,bool isSelected,char *text)
 
 {
   int iVar1;
@@ -5619,21 +5634,21 @@ CG_CreateFx_Draw3DText
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if ((param_7 != (char *)0x0) && (*param_7 != '\0')) {
+  if ((text != (char *)0x0) && (*text != '\0')) {
     fVar6 = Dvar_GetFloat_Internal(createfx_worldIconSize);
     fVar6 = fVar6 * 0.035;
     iVar1 = R_TextHeight(cls.bigDevFont);
-    local_38.v[0] = param_3->v[0];
-    local_38.v[1] = param_3->v[1];
-    local_38.v[2] = param_3->v[2] - (float)iVar1 * fVar6;
+    local_38.v[0] = origin->v[0];
+    local_38.v[1] = origin->v[1];
+    local_38.v[2] = origin->v[2] - (float)iVar1 * fVar6;
     lVar4 = -1;
     do {
       lVar4 = lVar4 + 1;
-    } while (param_7[lVar4] != '\0');
+    } while (text[lVar4] != '\0');
     uVar2 = (int)lVar4 - 1;
     uVar3 = 0;
     if (uVar2 != 0) {
-      pcVar5 = param_7 + uVar2;
+      pcVar5 = text + uVar2;
       do {
         if (*pcVar5 == '/') {
           uVar3 = uVar2 + 1;
@@ -5645,7 +5660,7 @@ CG_CreateFx_Draw3DText
       uVar3 = 0;
     }
 LAB_141c207c4:
-    CL_AddDebugStringCentered(&local_38,param_5,fVar6,param_7 + uVar3,0,0);
+    CL_AddDebugStringCentered(&local_38,color,fVar6,text + uVar3,0,0);
   }
   return;
 }
@@ -5686,31 +5701,31 @@ LAB_141c207c4:
 
 void __cdecl
 CG_CreateFx_Draw3DEmitter
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,vec3_t *param_4,
-          float param_5,char *param_6,CreateFxEffectType param_7,bool param_8,int param_9)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *origin,vec3_t *viewPos,
+          float maxDistance,char *text,CreateFxEffectType type,bool isSpatiallyActive,int rootIndex)
 
 {
   bool bVar1;
   bool bVar2;
-  char *pcVar3;
-  bool bVar4;
+  char *text_00;
+  bool bVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 auStackY_b8 [32];
   vec4_t local_70;
   vec3_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  fVar6 = SQRT((param_4->v[1] - param_3->v[1]) * (param_4->v[1] - param_3->v[1]) +
-               (param_4->v[0] - param_3->v[0]) * (param_4->v[0] - param_3->v[0]) +
-               (param_4->v[2] - param_3->v[2]) * (param_4->v[2] - param_3->v[2]));
-  if ((fVar6 <= param_5) && (0.0 < fVar6)) {
-    if ((param_6 == (char *)0x0) || (*param_6 == '\0')) {
-      bVar4 = true;
+  fVar5 = SQRT((viewPos->v[1] - origin->v[1]) * (viewPos->v[1] - origin->v[1]) +
+               (viewPos->v[0] - origin->v[0]) * (viewPos->v[0] - origin->v[0]) +
+               (viewPos->v[2] - origin->v[2]) * (viewPos->v[2] - origin->v[2]));
+  if ((fVar5 <= maxDistance) && (0.0 < fVar5)) {
+    if ((text == (char *)0x0) || (*text == '\0')) {
+      bVar3 = true;
     }
     else {
-      bVar4 = false;
+      bVar3 = false;
     }
     if ((s_createFxTool == (CreateFxTool *)0x0) || (s_createFxTool->enabled == false)) {
       bVar1 = false;
@@ -5718,42 +5733,42 @@ CG_CreateFx_Draw3DEmitter
     else {
       bVar1 = true;
     }
-    if ((!param_8) || (bVar1)) {
+    if ((!isSpatiallyActive) || (bVar1)) {
       bVar2 = false;
     }
     else {
       bVar2 = true;
     }
-    fVar5 = Dvar_GetFloat_Internal(createfx_drawdist);
+    fVar4 = Dvar_GetFloat_Internal(createfx_drawdist);
     local_70 = ___xmm_3f0000003f0000003f0000003f000000;
-    if ((!bVar1) && (local_70 = colorRed, !bVar4)) {
+    if ((!bVar1) && (local_70 = colorRed, !bVar3)) {
       if (bVar2) {
-        local_70 = s_effectTypeColors[(int)param_7].highlightedColor;
+        local_70 = s_effectTypeColors[(int)type].highlightedColor;
       }
       else {
-        local_70 = s_effectTypeColors[(int)param_7].defaultColor;
+        local_70 = s_effectTypeColors[(int)type].defaultColor;
       }
     }
-    if (fVar6 < fVar5) {
-      CG_CreateFx_Draw3DIcon(param_1,param_2,param_3,fVar6,&local_70,param_7);
-      if (!bVar4) {
-        CG_CreateFx_Draw3DText(param_1,param_2,param_3,fVar6,&local_70,false,param_6);
+    if (fVar5 < fVar4) {
+      CG_CreateFx_Draw3DIcon(localClientNum,scrPlace,origin,fVar5,&local_70,type);
+      if (!bVar3) {
+        CG_CreateFx_Draw3DText(localClientNum,scrPlace,origin,fVar5,&local_70,false,text);
       }
-      if (param_9 != -1) {
-        local_60.v[0] = param_3->v[0];
-        local_60.v[1] = param_3->v[1];
-        local_60.v[2] = param_3->v[2] - 10.0;
-        pcVar3 = SL_ConvertToStringSafe(((cm.mapEnts)->clientSideEffects).roots[param_9].path);
-        CG_CreateFx_Draw3DText(param_1,param_2,&local_60,fVar6,&local_70,false,pcVar3);
+      if (rootIndex != -1) {
+        local_60.v[0] = origin->v[0];
+        local_60.v[1] = origin->v[1];
+        local_60.v[2] = origin->v[2] - 10.0;
+        text_00 = SL_ConvertToStringSafe(((cm.mapEnts)->clientSideEffects).roots[rootIndex].path);
+        CG_CreateFx_Draw3DText(localClientNum,scrPlace,&local_60,fVar5,&local_70,false,text_00);
       }
     }
     else {
-      local_60.v[0] = param_3->v[0];
-      local_60.v[1] = param_3->v[1];
-      local_60.v[2] = param_3->v[2];
-      fVar6 = Dvar_GetFloat_Internal(createfx_worldIconSize);
-      local_60.v[2] = fVar6 + local_60.v[2];
-      CG_DebugLine(param_3,&local_60,&local_70,0,0);
+      local_60.v[0] = origin->v[0];
+      local_60.v[1] = origin->v[1];
+      local_60.v[2] = origin->v[2];
+      fVar5 = Dvar_GetFloat_Internal(createfx_worldIconSize);
+      local_60.v[2] = fVar5 + local_60.v[2];
+      CG_DebugLine(origin,&local_60,&local_70,0,0);
     }
   }
   return;
@@ -5801,30 +5816,30 @@ CG_CreateFx_Draw3DEmitter
 
 void __cdecl
 CG_CreateFx_Draw3DRepresentation
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,vec3_t *param_4,
-          vec4_t *param_5,CreateFxDataState *param_6,CreateFXDataUnion *param_7,char *param_8,
-          bool param_9)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *fxOrigin,
+          vec3_t *fxAngles,vec4_t *color,CreateFxDataState *fxState,CreateFXDataUnion *data,
+          char *text,bool isGhost)
 
 {
-  CreateFxEffectType CVar1;
-  undefined1 auVar2 [16];
-  float fVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  cg_t *pcVar7;
-  char *pcVar8;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  FXRegisteredDef *pFVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
+  CreateFxEffectType type;
+  undefined1 auVar1 [16];
+  float fVar2;
+  dvar_t *pdVar3;
+  bool isSelected;
+  int iVar4;
+  cg_t *pcVar5;
+  char *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  FXRegisteredDef *def;
+  undefined1 auVar9 [16];
+  float fVar10;
+  float fVar11;
+  undefined4 uVar12;
+  undefined4 uVar13;
+  float scale;
   float fVar14;
-  undefined4 uVar15;
-  undefined4 uVar16;
-  float fVar17;
-  float fVar18;
-  float fVar19;
+  float fVar15;
   undefined1 auStackY_168 [32];
   vec3_t local_120;
   vec3_t *local_110;
@@ -5836,73 +5851,73 @@ CG_CreateFx_Draw3DRepresentation
   
   local_100 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_108 = param_7;
-  local_110 = param_4;
-  if (param_2 == (ScreenPlacement *)0x0) {
+  local_108 = data;
+  local_110 = fxAngles;
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xf6a,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  if (param_8 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xf6b,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pdVar4 = createfx_worldIconSize;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar3 = createfx_worldIconSize;
   if (createfx_worldIconSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x288,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(createfx_worldIconSize);
-  fVar18 = (pdVar4->current).value;
-  fVar17 = fVar18 * 0.035;
-  iVar6 = R_TextHeight(cls.bigDevFont);
-  fVar19 = (float)iVar6 * fVar17 * 0.6;
-  RefdefView_GetOrg(&(pcVar7->refdef).view,&local_120);
-  fVar14 = SQRT((param_3->v[1] - local_120.v[1]) * (param_3->v[1] - local_120.v[1]) +
-                (param_3->v[0] - local_120.v[0]) * (param_3->v[0] - local_120.v[0]) +
-                (param_3->v[2] - local_120.v[2]) * (param_3->v[2] - local_120.v[2]));
-  fVar13 = 0.0;
-  if (0.0 < fVar14) {
-    CVar1 = param_6->effectType;
-    if ((param_9) || (param_6->selected == false)) {
-      uVar15 = local_120.v[0];
-      uVar16 = local_120.v[1];
+  fVar14 = (pdVar3->current).value;
+  scale = fVar14 * 0.035;
+  iVar4 = R_TextHeight(cls.bigDevFont);
+  fVar15 = (float)iVar4 * scale * 0.6;
+  RefdefView_GetOrg(&(pcVar5->refdef).view,&local_120);
+  fVar11 = SQRT((fxOrigin->v[1] - local_120.v[1]) * (fxOrigin->v[1] - local_120.v[1]) +
+                (fxOrigin->v[0] - local_120.v[0]) * (fxOrigin->v[0] - local_120.v[0]) +
+                (fxOrigin->v[2] - local_120.v[2]) * (fxOrigin->v[2] - local_120.v[2]));
+  fVar10 = 0.0;
+  if (0.0 < fVar11) {
+    type = fxState->effectType;
+    if ((isGhost) || (fxState->selected == false)) {
+      uVar12 = local_120.v[0];
+      uVar13 = local_120.v[1];
       if (s_createFxTool->menuDrawMode != NO_ICON) {
-        CG_CreateFx_Draw3DIcon(param_1,param_2,param_3,fVar14,param_5,CVar1);
+        CG_CreateFx_Draw3DIcon(localClientNum,scrPlace,fxOrigin,fVar11,color,type);
       }
     }
     else {
-      pFVar11 = &s_createFxTool->anglesModelHandle;
+      def = &s_createFxTool->anglesModelHandle;
       if (s_createFxTool->editRotation == false) {
-        pFVar11 = &s_createFxTool->axisModelHandle;
+        def = &s_createFxTool->axisModelHandle;
       }
       AnglesToAxis(local_110,&local_e8);
-      if ((256.0 < fVar14) || (param_6->occluded != false)) {
-        CL_AddOrientedDebugStar(param_3,&local_e8,param_5,fVar14 * 0.0035,0,0);
-        uVar15 = local_120.v[0];
-        uVar16 = local_120.v[1];
+      if ((256.0 < fVar11) || (fxState->occluded != false)) {
+        CL_AddOrientedDebugStar(fxOrigin,&local_e8,color,fVar11 * 0.0035,0,0);
+        uVar12 = local_120.v[0];
+        uVar13 = local_120.v[1];
       }
       else {
-        FX_PlayOrientedEffect(LOCAL_CLIENT_0,pFVar11,0,param_3,&local_e8);
-        uVar15 = local_120.v[0];
-        uVar16 = local_120.v[1];
+        FX_PlayOrientedEffect(LOCAL_CLIENT_0,def,0,fxOrigin,&local_e8);
+        uVar12 = local_120.v[0];
+        uVar13 = local_120.v[1];
       }
     }
     if (((s_createFxTool->menuDrawMode & ~NO_ICON) == TEXT_AND_ICONS) ||
-       (param_6->visualState != DEFAULT)) {
-      if ((param_6->visualState == SELECTED) ||
-         ((s_createFxTool->selectedEffectTotal == 0 && (param_6->visualState == HIGHLIGHTED)))) {
-        bVar5 = true;
+       (fxState->visualState != DEFAULT)) {
+      if ((fxState->visualState == SELECTED) ||
+         ((s_createFxTool->selectedEffectTotal == 0 && (fxState->visualState == HIGHLIGHTED)))) {
+        isSelected = true;
       }
       else {
-        bVar5 = false;
+        isSelected = false;
       }
-      CG_CreateFx_Draw3DText(param_1,param_2,param_3,fVar14,param_5,bVar5,param_8);
-      if ((param_6->visualState != DEFAULT) && (!param_9)) {
-        if (Root < CVar1) {
+      CG_CreateFx_Draw3DText(localClientNum,scrPlace,fxOrigin,fVar11,color,isSelected,text);
+      if ((fxState->visualState != DEFAULT) && (!isGhost)) {
+        if (Root < type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xf9d,
                              ASSERT_TYPE_ASSERT,
@@ -5911,38 +5926,38 @@ CG_CreateFx_Draw3DRepresentation
                              "typeIndex doesn\'t index ARRAY_COUNT( createFxEffectTypeStrings )\n\t%i not in [0, %i)"
                             );
         }
-        fVar14 = param_3->v[0] - (float)uVar15;
-        fVar3 = param_3->v[1] - (float)uVar16;
-        if (((fVar14 != fVar13) || (fVar3 != fVar13)) || (param_3->v[2] - local_120.v[2] != fVar13))
-        {
-          auVar12 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar14 * fVar14));
-          auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-          auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-          fVar13 = 1.0 / auVar2._0_4_;
-          local_f8.v[0] = fVar3 * fVar13 * fVar18 + param_3->v[0];
-          local_f8.v[1] = param_3->v[1] - fVar14 * fVar13 * fVar18;
-          local_f8.v[2] = fVar19 * 3.0 + param_3->v[2];
-          CL_AddDebugString(&local_f8,param_5,fVar17,createFxEffectTypeStrings[(int)CVar1],0,0);
-          local_f8.v[2] = local_f8.v[2] - fVar19;
-          pcVar8 = va("Origin: (%.1f, %.1f, %.1f)");
-          CL_AddDebugString(&local_f8,&colorWhite,fVar17,pcVar8,0,0);
-          local_f8.v[2] = local_f8.v[2] - fVar19;
-          pcVar8 = va("Angles: (%.1f, %.1f, %.1f)");
-          CL_AddDebugString(&local_f8,&colorWhite,fVar17,pcVar8,0,0);
-          local_f8.v[2] = local_f8.v[2] - fVar19;
-          if (param_6->effectType == Exploder) {
+        fVar11 = fxOrigin->v[0] - (float)uVar12;
+        fVar2 = fxOrigin->v[1] - (float)uVar13;
+        if (((fVar11 != fVar10) || (fVar2 != fVar10)) || (fxOrigin->v[2] - local_120.v[2] != fVar10)
+           ) {
+          auVar9 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar11 * fVar11));
+          auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+          auVar1 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+          fVar10 = 1.0 / auVar1._0_4_;
+          local_f8.v[0] = fVar2 * fVar10 * fVar14 + fxOrigin->v[0];
+          local_f8.v[1] = fxOrigin->v[1] - fVar11 * fVar10 * fVar14;
+          local_f8.v[2] = fVar15 * 3.0 + fxOrigin->v[2];
+          CL_AddDebugString(&local_f8,color,scale,createFxEffectTypeStrings[(int)type],0,0);
+          local_f8.v[2] = local_f8.v[2] - fVar15;
+          pcVar6 = va("Origin: (%.1f, %.1f, %.1f)");
+          CL_AddDebugString(&local_f8,&colorWhite,scale,pcVar6,0,0);
+          local_f8.v[2] = local_f8.v[2] - fVar15;
+          pcVar6 = va("Angles: (%.1f, %.1f, %.1f)");
+          CL_AddDebugString(&local_f8,&colorWhite,scale,pcVar6,0,0);
+          local_f8.v[2] = local_f8.v[2] - fVar15;
+          if (fxState->effectType == Exploder) {
             SL_ConvertToString((local_108->explodersDef).client.name);
-            pcVar8 = va("Group: %s");
-            CL_AddDebugString(&local_f8,&colorWhite,fVar17,pcVar8,0,0);
+            pcVar6 = va("Group: %s");
+            CL_AddDebugString(&local_f8,&colorWhite,scale,pcVar6,0,0);
           }
         }
       }
     }
   }
-  pvVar10 = &local_120;
-  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-    *(undefined1 *)pvVar10 = 0;
-    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+  pvVar8 = &local_120;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
   }
   return;
 }
@@ -5972,8 +5987,8 @@ CG_CreateFx_Draw3DRepresentation
 
 void __cdecl
 CG_CreateFx_Menu_DrawGetData
-          (CreateFxMenuDrawPage *param_1,CreateFxMenuPage *param_2,ScreenPlacement *param_3,
-          CreateFxHintText *param_4,int param_5,CreateFxHintText *param_6,int param_7)
+          (CreateFxMenuDrawPage *data,CreateFxMenuPage *page,ScreenPlacement *scrPlace,
+          CreateFxHintText *hints,int hintCount,CreateFxHintText *hints2,int hintCount2)
 
 {
   float fVar1;
@@ -5987,24 +6002,24 @@ CG_CreateFx_Menu_DrawGetData
   int iVar9;
   float fVar10;
   
-  if (((param_2 == (CreateFxMenuPage *)0x0) || (param_3 == (ScreenPlacement *)0x0)) ||
-     (param_4 == (CreateFxHintText *)0x0)) {
+  if (((page == (CreateFxMenuPage *)0x0) || (scrPlace == (ScreenPlacement *)0x0)) ||
+     (hints == (CreateFxHintText *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xfdc,
                        ASSERT_TYPE_ASSERT,"(page && scrPlace && hints)","%s");
   }
-  param_1->hintCount = param_5;
-  param_1->hints2 = param_6;
-  param_1->hintCount2 = param_7;
-  param_1->page = param_2;
-  param_1->hints = param_4;
+  data->hintCount = hintCount;
+  data->hints2 = hints2;
+  data->hintCount2 = hintCount2;
+  data->page = page;
+  data->hints = hints;
   if ((createfx_hintLevel->current).integer != 0) {
     if ((createfx_hintLevel->current).integer != 2) goto LAB_141c2a1d6;
-    param_1->hintCount = 0;
+    data->hintCount = 0;
   }
-  param_1->hintCount2 = 0;
+  data->hintCount2 = 0;
 LAB_141c2a1d6:
-  (param_1->font).font = cls.consoleFont;
+  (data->font).font = cls.consoleFont;
   pdVar8 = createfx_menuFontSize;
   if (createfx_menuFontSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6013,22 +6028,22 @@ LAB_141c2a1d6:
   }
   Dvar_CheckFrontendServerThread(createfx_menuFontSize);
   fVar1 = (pdVar8->current).value;
-  (param_1->font).fontScaleHeader = fVar1 * 1.6;
-  (param_1->font).fontScale = fVar1;
-  (param_1->font).fontScaleHint = fVar1;
-  iVar9 = R_TextHeight((param_1->font).font);
-  (param_1->font).fontStyle = 0;
+  (data->font).fontScaleHeader = fVar1 * 1.6;
+  (data->font).fontScale = fVar1;
+  (data->font).fontScaleHint = fVar1;
+  iVar9 = R_TextHeight((data->font).font);
+  (data->font).fontStyle = 0;
   fVar10 = (float)iVar9;
-  fVar1 = fVar10 * (param_1->font).fontScale;
-  (param_1->font).rowHeightHeader = fVar10 * (param_1->font).fontScaleHeader * 1.1;
-  (param_1->font).fontHeight = fVar10;
-  (param_1->font).spaceBetweenHeaderAndBody = fVar1 * 0.3;
-  (param_1->font).spaceBetweenBodyAndHints = fVar1;
-  (param_1->font).rowHeight = fVar1 * 1.1;
-  (param_1->font).rowHeightHint = fVar10 * (param_1->font).fontScaleHint * 1.1;
-  fVar1 = (param_1->font).fontScale;
-  param_1->frameWidth = fVar1 * 470.0;
-  param_1->frameBorder = fVar1 * 5.0;
+  fVar1 = fVar10 * (data->font).fontScale;
+  (data->font).rowHeightHeader = fVar10 * (data->font).fontScaleHeader * 1.1;
+  (data->font).fontHeight = fVar10;
+  (data->font).spaceBetweenHeaderAndBody = fVar1 * 0.3;
+  (data->font).spaceBetweenBodyAndHints = fVar1;
+  (data->font).rowHeight = fVar1 * 1.1;
+  (data->font).rowHeightHint = fVar10 * (data->font).fontScaleHint * 1.1;
+  fVar1 = (data->font).fontScale;
+  data->frameWidth = fVar1 * 470.0;
+  data->frameBorder = fVar1 * 5.0;
   pdVar8 = createfx_menuTextXOrigin;
   if (createfx_menuTextXOrigin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6036,7 +6051,7 @@ LAB_141c2a1d6:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(createfx_menuTextXOrigin);
-  param_1->frameX = (float)(pdVar8->current).integer;
+  data->frameX = (float)(pdVar8->current).integer;
   pdVar8 = createfx_menuTextYOrigin;
   if (createfx_menuTextYOrigin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6045,23 +6060,23 @@ LAB_141c2a1d6:
   }
   Dvar_CheckFrontendServerThread(createfx_menuTextYOrigin);
   fVar1 = (pdVar8->current).value;
-  fVar10 = param_1->frameBorder;
-  fVar4 = fVar10 + param_1->frameX;
-  fVar5 = fVar10 + fVar1 + (param_1->font).rowHeightHeader;
-  fVar6 = fVar5 + (param_1->font).spaceBetweenHeaderAndBody;
-  param_1->frameY = fVar1;
-  fVar7 = (float)param_2->selectionIndexMax * (param_1->font).rowHeight + fVar6 +
-          (param_1->font).spaceBetweenBodyAndHints;
-  fVar2 = (param_1->font).rowHeight;
-  param_1->firstHintY = fVar7 + (param_1->font).rowHeightHint;
-  param_1->firstRowX = fVar10 * 6.0 + param_1->frameX;
-  fVar3 = (param_1->font).rowHeightHint;
-  param_1->firstRowY = fVar6 + fVar2;
-  param_1->frameHeight =
-       (((float)(param_1->hintCount2 + param_1->hintCount) * fVar3 + fVar7) - fVar1) + fVar10 * 2.0;
-  param_1->headerX = fVar4;
-  param_1->headerY = fVar5;
-  param_1->firstHintX = fVar4;
+  fVar10 = data->frameBorder;
+  fVar4 = fVar10 + data->frameX;
+  fVar5 = fVar10 + fVar1 + (data->font).rowHeightHeader;
+  fVar6 = fVar5 + (data->font).spaceBetweenHeaderAndBody;
+  data->frameY = fVar1;
+  fVar7 = (float)page->selectionIndexMax * (data->font).rowHeight + fVar6 +
+          (data->font).spaceBetweenBodyAndHints;
+  fVar2 = (data->font).rowHeight;
+  data->firstHintY = fVar7 + (data->font).rowHeightHint;
+  data->firstRowX = fVar10 * 6.0 + data->frameX;
+  fVar3 = (data->font).rowHeightHint;
+  data->firstRowY = fVar6 + fVar2;
+  data->frameHeight =
+       (((float)(data->hintCount2 + data->hintCount) * fVar3 + fVar7) - fVar1) + fVar10 * 2.0;
+  data->headerX = fVar4;
+  data->headerY = fVar5;
+  data->firstHintX = fVar4;
   return;
 }
 
@@ -6100,23 +6115,22 @@ LAB_141c2a1d6:
 
 void __cdecl
 CG_CreateFx_Menu_DrawHint
-          (CreateFxMenuDrawPage *param_1,CreateFxHintText param_2,float param_3,float param_4,
-          float param_5)
+          (CreateFxMenuDrawPage *data,CreateFxHintText hint,float x,float y,float scale)
 
 {
   uint uVar1;
   bool bVar2;
   bool bVar3;
-  GfxFont *pGVar4;
-  int iVar5;
-  vec4_t *pvVar6;
-  char *pcVar7;
-  vec4_t *pvVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
-  float fVar11;
+  GfxFont *font;
+  int iVar4;
+  vec4_t *pvVar5;
+  char *text;
+  vec4_t *color;
+  undefined1 auVar6 [64];
+  float fVar7;
+  float x_00;
   
-  if (TOGGLE_EXPLODER_LINES < param_2) {
+  if (TOGGLE_EXPLODER_LINES < hint) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1014,
                        ASSERT_TYPE_ASSERT,
@@ -6127,32 +6141,32 @@ CG_CreateFx_Menu_DrawHint
   }
   bVar3 = false;
   bVar2 = false;
-  fVar10 = param_5 * 100.0 + param_3;
-  fVar11 = param_5 * 200.0 + param_3;
-  if (((s_createFXHints[(int)param_2].flags & 0x100U) != 0) &&
-     (iVar5 = CL_Keys_IsModifierKeyDown(LOCAL_CLIENT_0,KMOD_SHIFT), iVar5 == 0)) {
+  fVar7 = scale * 100.0 + x;
+  x_00 = scale * 200.0 + x;
+  if (((s_createFXHints[(int)hint].flags & 0x100U) != 0) &&
+     (iVar4 = CL_Keys_IsModifierKeyDown(LOCAL_CLIENT_0,KMOD_SHIFT), iVar4 == 0)) {
     bVar3 = true;
   }
-  if (((s_createFXHints[(int)param_2].flags & 1) != 0) &&
-     (iVar5 = CL_Keys_IsModifierKeyDown(LOCAL_CLIENT_0,KMOD_CTRL), iVar5 == 0)) {
+  if (((s_createFXHints[(int)hint].flags & 1) != 0) &&
+     (iVar4 = CL_Keys_IsModifierKeyDown(LOCAL_CLIENT_0,KMOD_CTRL), iVar4 == 0)) {
     bVar3 = true;
   }
-  if (((s_createFXHints[(int)param_2].flags & 2) != 0) &&
-     (iVar5 = CL_Keys_IsModifierKeyDown(LOCAL_CLIENT_0,KMOD_CTRL), iVar5 != 0)) {
+  if (((s_createFXHints[(int)hint].flags & 2) != 0) &&
+     (iVar4 = CL_Keys_IsModifierKeyDown(LOCAL_CLIENT_0,KMOD_CTRL), iVar4 != 0)) {
     bVar3 = true;
   }
-  if ((s_createFXHints[(int)param_2].flags & 4) != 0) {
-    iVar5 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,5);
+  if ((s_createFXHints[(int)hint].flags & 4) != 0) {
+    iVar4 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,5);
     bVar2 = false;
-    if (iVar5 == 0) {
+    if (iVar4 == 0) {
       bVar2 = true;
     }
   }
-  if (((s_createFXHints[(int)param_2].flags & 8) != 0) &&
-     (iVar5 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,5), iVar5 != 0)) {
+  if (((s_createFXHints[(int)hint].flags & 8) != 0) &&
+     (iVar4 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,5), iVar4 != 0)) {
     bVar2 = true;
   }
-  uVar1 = s_createFXHints[(int)param_2].flags;
+  uVar1 = s_createFXHints[(int)hint].flags;
   if (((uVar1 & 0x10) != 0) && (s_createFxTool->selectedEffectTotal == 0)) {
     bVar3 = true;
     bVar2 = true;
@@ -6173,98 +6187,97 @@ CG_CreateFx_Menu_DrawHint
     bVar3 = true;
     bVar2 = true;
   }
-  pvVar8 = &colorWhiteMoreFaded;
-  pvVar6 = &colorWhite;
+  color = &colorWhiteMoreFaded;
+  pvVar5 = &colorWhite;
   if (bVar2) {
-    pvVar6 = &colorWhiteMoreFaded;
+    pvVar5 = &colorWhiteMoreFaded;
   }
-  CL_DrawTextPhysical(s_createFXHints[(int)param_2].buttons,0x7fffffff,cls.consoleFont,param_3,
-                      param_4,param_5,param_5,pvVar6,0);
-  pvVar6 = &colorWhite;
+  CL_DrawTextPhysical(s_createFXHints[(int)hint].buttons,0x7fffffff,cls.consoleFont,x,y,scale,scale,
+                      pvVar5,0);
+  pvVar5 = &colorWhite;
   if (bVar3) {
-    pvVar6 = &colorWhiteMoreFaded;
+    pvVar5 = &colorWhiteMoreFaded;
   }
-  CL_DrawTextPhysical(s_createFXHints[(int)param_2].keys,0x7fffffff,cls.consoleFont,fVar10,param_4,
-                      param_5,param_5,pvVar6,0);
-  if ((!bVar3) || (pvVar6 = &colorWhiteMoreFaded, !bVar2)) {
-    pvVar6 = &colorWhite;
+  CL_DrawTextPhysical(s_createFXHints[(int)hint].keys,0x7fffffff,cls.consoleFont,fVar7,y,scale,scale
+                      ,pvVar5,0);
+  if ((!bVar3) || (pvVar5 = &colorWhiteMoreFaded, !bVar2)) {
+    pvVar5 = &colorWhite;
   }
-  CL_DrawTextPhysical(s_createFXHints[(int)param_2].action,0x7fffffff,cls.consoleFont,fVar11,param_4
-                      ,param_5,param_5,pvVar6,0);
-  pGVar4 = cls.consoleFont;
-  pcVar7 = s_createFXHints[(int)param_2].value;
-  if (((uint *)pcVar7 == (uint *)0x0) && (s_createFXHints[(int)param_2].valueDvar == (dvar_t *)0x0))
-  {
+  CL_DrawTextPhysical(s_createFXHints[(int)hint].action,0x7fffffff,cls.consoleFont,x_00,y,scale,
+                      scale,pvVar5,0);
+  font = cls.consoleFont;
+  text = s_createFXHints[(int)hint].value;
+  if (((uint *)text == (uint *)0x0) && (s_createFXHints[(int)hint].valueDvar == (dvar_t *)0x0)) {
     return;
   }
-  if (s_createFXHints[(int)param_2].valueType == NONE) {
+  if (s_createFXHints[(int)hint].valueType == NONE) {
     return;
   }
-  fVar10 = param_5 * 390.0 + param_3;
-  auVar9 = ZEXT464((uint)fVar10);
-  switch(s_createFXHints[(int)param_2].valueType) {
+  fVar7 = scale * 390.0 + x;
+  auVar6 = ZEXT464((uint)fVar7);
+  switch(s_createFXHints[(int)hint].valueType) {
   case BOOL:
     if ((!bVar3) || (!bVar2)) {
-      pvVar8 = &colorWhite;
+      color = &colorWhite;
     }
-    uVar1 = *(uint *)pcVar7;
-    pcVar7 = "Off";
+    uVar1 = *(uint *)text;
+    text = "Off";
     if ((char)uVar1 != '\0') {
-      pcVar7 = "On";
+      text = "On";
     }
     break;
   case FLOAT:
     if ((!bVar3) || (!bVar2)) {
-      pvVar8 = &colorWhite;
+      color = &colorWhite;
     }
-    pcVar7 = va("%g");
-    fVar10 = auVar9._0_4_;
+    text = va("%g");
+    fVar7 = auVar6._0_4_;
     break;
   case INT:
     if ((!bVar3) || (!bVar2)) {
-      pvVar8 = &colorWhite;
+      color = &colorWhite;
     }
-    pcVar7 = va("%d");
-    fVar10 = auVar9._0_4_;
+    text = va("%d");
+    fVar7 = auVar6._0_4_;
     break;
   case STRING:
     if ((!bVar3) || (!bVar2)) {
-      pvVar8 = &colorWhite;
+      color = &colorWhite;
     }
     break;
   case ENUM:
-    uVar1 = *(uint *)pcVar7;
-    if ((uint)s_createFXHints[(int)param_2].valueEnumStrCount <= uVar1) {
-      iVar5 = 0x1080;
+    uVar1 = *(uint *)text;
+    if ((uint)s_createFXHints[(int)hint].valueEnumStrCount <= uVar1) {
+      iVar4 = 0x1080;
 LAB_141c2a90e:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",iVar5,
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",iVar4,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( valueInt ) < (unsigned)( info.valueEnumStrCount )",
                          "valueInt doesn\'t index info.valueEnumStrCount\n\t%i not in [0, %i)");
     }
     goto LAB_141c2a93e;
   case DVAR:
-    if (s_createFXHints[(int)param_2].valueDvar == (dvar_t *)0x0) {
+    if (s_createFXHints[(int)hint].valueDvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1075,
                          ASSERT_TYPE_ASSERT,"(info.valueDvar)","%s");
     }
-    uVar1 = ((s_createFXHints[(int)param_2].valueDvar)->current).unsignedInt;
-    if ((uint)s_createFXHints[(int)param_2].valueEnumStrCount <= uVar1) {
-      iVar5 = 0x1077;
+    uVar1 = ((s_createFXHints[(int)hint].valueDvar)->current).unsignedInt;
+    if ((uint)s_createFXHints[(int)hint].valueEnumStrCount <= uVar1) {
+      iVar4 = 0x1077;
       goto LAB_141c2a90e;
     }
 LAB_141c2a93e:
     if ((!bVar3) || (!bVar2)) {
-      pvVar8 = &colorWhite;
+      color = &colorWhite;
     }
-    pcVar7 = s_createFXHints[(int)param_2].valueEnumStr[(int)uVar1];
+    text = s_createFXHints[(int)hint].valueEnumStr[(int)uVar1];
     break;
   default:
     goto switchD_141c2a7f6_default;
   }
-  CL_DrawTextPhysical(pcVar7,0x7fffffff,pGVar4,fVar10,param_4,param_5,param_5,pvVar8,0);
+  CL_DrawTextPhysical(text,0x7fffffff,font,fVar7,y,scale,scale,color,0);
 switchD_141c2a7f6_default:
   return;
 }
@@ -6282,92 +6295,90 @@ switchD_141c2a7f6_default:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_CreateFx_Menu_DrawFrame(CreateFxMenuDrawPage *param_1,char *param_2,int param_3,int param_4)
+CG_CreateFx_Menu_DrawFrame(CreateFxMenuDrawPage *data,char *strHeader,int pageNum,int pageCount)
 
 {
   int iVar1;
   GfxFont *pGVar2;
-  Material *pMVar3;
-  char *pcVar4;
+  Material *material;
+  char *text;
+  ulonglong uVar3;
+  uint uVar4;
   ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  ulonglong uVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   
-  pMVar3 = s_effectTypeMaterials[0];
-  if (param_1->page == (CreateFxMenuPage *)0x0) {
+  material = s_effectTypeMaterials[0];
+  if (data->page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x108f,
                        ASSERT_TYPE_ASSERT,"(data.page)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    fVar9 = 1.0;
-    fVar10 = 0.0;
+  if (strHeader != (char *)0x0) {
+    fVar7 = 1.0;
+    fVar8 = 0.0;
     CL_DrawStretchPicPhysical
-              (param_1->frameX,param_1->frameY,param_1->frameWidth,param_1->frameHeight,0.0,0.0,1.0,
-               1.0,&colorBlackFaded,s_effectTypeMaterials[0]);
-    fVar11 = (param_1->font).fontScaleHeader;
-    pGVar2 = (param_1->font).font;
-    iVar1 = (param_1->font).fontStyle;
+              (data->frameX,data->frameY,data->frameWidth,data->frameHeight,0.0,0.0,1.0,1.0,
+               &colorBlackFaded,s_effectTypeMaterials[0]);
+    fVar9 = (data->font).fontScaleHeader;
+    pGVar2 = (data->font).font;
+    iVar1 = (data->font).fontStyle;
     if (s_menuFocus - MENU < 2) {
-      CL_DrawTextPhysical(param_2,0x7fffffff,pGVar2,param_1->headerX,param_1->headerY,fVar11,fVar11,
+      CL_DrawTextPhysical(strHeader,0x7fffffff,pGVar2,data->headerX,data->headerY,fVar9,fVar9,
                           &colorYellow,iVar1);
-      iVar1 = param_1->page->selectionIndexMax;
+      iVar1 = data->page->selectionIndexMax;
       if (0 < iVar1) {
         CL_DrawStretchPicPhysical
-                  (fVar9 + param_1->frameX,param_1->firstRowY - (param_1->font).rowHeight,4.0,
-                   (float)iVar1 * (param_1->font).rowHeight,fVar10,fVar10,fVar9,fVar9,&colorYellow,
-                   pMVar3);
+                  (fVar7 + data->frameX,data->firstRowY - (data->font).rowHeight,4.0,
+                   (float)iVar1 * (data->font).rowHeight,fVar8,fVar8,fVar7,fVar7,&colorYellow,
+                   material);
       }
     }
     else {
-      CL_DrawTextPhysical(param_2,0x7fffffff,pGVar2,param_1->headerX,param_1->headerY,fVar11,fVar11,
+      CL_DrawTextPhysical(strHeader,0x7fffffff,pGVar2,data->headerX,data->headerY,fVar9,fVar9,
                           &colorWhite,iVar1);
     }
-    if (0 < param_4) {
-      if (param_4 <= param_3) {
+    if (0 < pageCount) {
+      if (pageCount <= pageNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x10a9,
                            ASSERT_TYPE_ASSERT,"(pageNum < pageCount)","%s");
       }
-      fVar9 = param_1->frameWidth * 0.75 + param_1->frameX;
-      iVar1 = (param_1->font).fontStyle;
-      fVar11 = (param_1->font).fontScaleHint;
-      fVar10 = (param_1->font).rowHeightHint + param_1->frameY;
-      pGVar2 = (param_1->font).font;
-      pcVar4 = va("Page %d / %d");
-      CL_DrawTextPhysical(pcVar4,0x7fffffff,pGVar2,fVar9,fVar10,fVar11,fVar11,&colorWhite,iVar1);
+      fVar7 = data->frameWidth * 0.75 + data->frameX;
+      iVar1 = (data->font).fontStyle;
+      fVar9 = (data->font).fontScaleHint;
+      fVar8 = (data->font).rowHeightHint + data->frameY;
+      pGVar2 = (data->font).font;
+      text = va("Page %d / %d");
+      CL_DrawTextPhysical(text,0x7fffffff,pGVar2,fVar7,fVar8,fVar9,fVar9,&colorWhite,iVar1);
     }
-    uVar5 = 0;
-    uVar7 = uVar5;
-    uVar8 = uVar5;
-    if (0 < param_1->hintCount) {
+    uVar3 = 0;
+    uVar5 = uVar3;
+    uVar6 = uVar3;
+    if (0 < data->hintCount) {
       do {
         CG_CreateFx_Menu_DrawHint
-                  (param_1,*(CreateFxHintText *)(uVar8 + (longlong)param_1->hints),
-                   param_1->firstHintX,
-                   (float)(int)uVar7 * (param_1->font).rowHeightHint + param_1->firstHintY,
-                   (param_1->font).fontScaleHint);
-        uVar6 = (int)uVar7 + 1;
-        uVar7 = (ulonglong)uVar6;
-        uVar8 = uVar8 + 4;
-      } while ((int)uVar6 < param_1->hintCount);
+                  (data,*(CreateFxHintText *)(uVar6 + (longlong)data->hints),data->firstHintX,
+                   (float)(int)uVar5 * (data->font).rowHeightHint + data->firstHintY,
+                   (data->font).fontScaleHint);
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        uVar6 = uVar6 + 4;
+      } while ((int)uVar4 < data->hintCount);
     }
-    uVar7 = uVar5;
-    if (0 < param_1->hintCount2) {
+    uVar5 = uVar3;
+    if (0 < data->hintCount2) {
       do {
         CG_CreateFx_Menu_DrawHint
-                  (param_1,*(CreateFxHintText *)(uVar7 + (longlong)param_1->hints2),
-                   param_1->firstHintX,
-                   (float)(param_1->hintCount + (int)uVar5) * (param_1->font).rowHeightHint +
-                   param_1->firstHintY,(param_1->font).fontScaleHint);
-        uVar6 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar6;
-        uVar7 = uVar7 + 4;
-      } while ((int)uVar6 < param_1->hintCount2);
+                  (data,*(CreateFxHintText *)(uVar5 + (longlong)data->hints2),data->firstHintX,
+                   (float)(data->hintCount + (int)uVar3) * (data->font).rowHeightHint +
+                   data->firstHintY,(data->font).fontScaleHint);
+        uVar4 = (int)uVar3 + 1;
+        uVar3 = (ulonglong)uVar4;
+        uVar5 = uVar5 + 4;
+      } while ((int)uVar4 < data->hintCount2);
     }
     return;
   }
@@ -6386,62 +6397,62 @@ CG_CreateFx_Menu_DrawFrame(CreateFxMenuDrawPage *param_1,char *param_2,int param
 
 void __cdecl
 CG_CreateFx_Menu_DrawRow
-          (CreateFxMenuDrawPage *param_1,int param_2,char *param_3,char *param_4,int param_5,
-          bool param_6)
+          (CreateFxMenuDrawPage *data,int row,char *strKey,char *strValue,int cursor,bool isDisabled
+          )
 
 {
   float fVar1;
-  int iVar2;
-  GfxFont *pGVar3;
-  bool bVar4;
-  vec4_t *pvVar5;
-  vec4_t *pvVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  int style;
+  GfxFont *font;
+  bool bVar2;
+  vec4_t *color;
+  vec4_t *color_00;
+  float fVar3;
+  float x;
+  float y;
+  float x_00;
   undefined1 auStackY_f8 [32];
   char local_98 [24];
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1->page == (CreateFxMenuPage *)0x0) {
+  if (data->page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x10db,
                        ASSERT_TYPE_ASSERT,"(data.page)","%s");
   }
-  if (param_1->page->selectionIndexMax < 1) {
+  if (data->page->selectionIndexMax < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x10dc,
                        ASSERT_TYPE_ASSERT,"(data.page->selectionIndexMax > 0)","%s");
   }
-  if ((uint)param_1->page->selectionIndexMax <= (uint)param_2) {
+  if ((uint)data->page->selectionIndexMax <= (uint)row) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x10dd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( row ) < (unsigned)( data.page->selectionIndexMax )",
                        "row doesn\'t index data.page->selectionIndexMax\n\t%i not in [0, %i)");
   }
-  if (param_3 != (char *)0x0) {
-    if ((s_menuFocus - MENU < 2) && (param_2 == param_1->page->selectionIndex)) {
-      bVar4 = true;
+  if (strKey != (char *)0x0) {
+    if ((s_menuFocus - MENU < 2) && (row == data->page->selectionIndex)) {
+      bVar2 = true;
     }
     else {
-      bVar4 = false;
+      bVar2 = false;
     }
-    if (param_6) {
-      pvVar5 = &colorRed;
+    if (isDisabled) {
+      color = &colorRed;
     }
     else {
-      pvVar5 = &colorWhite;
-      if (bVar4) {
-        pvVar5 = &colorYellow;
+      color = &colorWhite;
+      if (bVar2) {
+        color = &colorYellow;
       }
     }
-    fVar7 = (param_1->font).fontScale;
-    fVar8 = param_1->firstRowX;
-    fVar10 = fVar7 * 170.0 + fVar8;
-    fVar9 = (float)param_2 * (param_1->font).rowHeight + param_1->firstRowY;
+    fVar3 = (data->font).fontScale;
+    x = data->firstRowX;
+    x_00 = fVar3 * 170.0 + x;
+    y = (float)row * (data->font).rowHeight + data->firstRowY;
     local_98[0] = '\0';
     local_98[1] = '\0';
     local_98[2] = '\0';
@@ -6463,26 +6474,26 @@ CG_CreateFx_Menu_DrawRow
     local_98[0x12] = '\0';
     local_98[0x13] = '\0';
     Com_sprintf(local_98,0x14,"%d.");
-    fVar1 = (param_1->font).fontScale;
-    CL_DrawTextPhysical(local_98,0x7fffffff,(param_1->font).font,fVar8,fVar9,fVar1,fVar1,pvVar5,
-                        (param_1->font).fontStyle);
-    fVar1 = (param_1->font).fontScale;
-    CL_DrawTextPhysical(param_3,0x7fffffff,(param_1->font).font,fVar7 * 25.0 + fVar8,fVar9,fVar1,
-                        fVar1,pvVar5,(param_1->font).fontStyle);
-    if (param_4 != (char *)0x0) {
-      pvVar6 = pvVar5;
-      if ((bVar4) && (pvVar6 = &colorOrange, s_menuFocus != EDIT)) {
-        pvVar6 = pvVar5;
+    fVar1 = (data->font).fontScale;
+    CL_DrawTextPhysical(local_98,0x7fffffff,(data->font).font,x,y,fVar1,fVar1,color,
+                        (data->font).fontStyle);
+    fVar1 = (data->font).fontScale;
+    CL_DrawTextPhysical(strKey,0x7fffffff,(data->font).font,fVar3 * 25.0 + x,y,fVar1,fVar1,color,
+                        (data->font).fontStyle);
+    if (strValue != (char *)0x0) {
+      color_00 = color;
+      if ((bVar2) && (color_00 = &colorOrange, s_menuFocus != EDIT)) {
+        color_00 = color;
       }
-      iVar2 = (param_1->font).fontStyle;
-      pGVar3 = (param_1->font).font;
-      fVar7 = (param_1->font).fontScale;
-      if (param_5 == -1) {
-        CL_DrawTextPhysical(param_4,0x7fffffff,pGVar3,fVar10,fVar9,fVar7,fVar7,pvVar6,iVar2);
+      style = (data->font).fontStyle;
+      font = (data->font).font;
+      fVar3 = (data->font).fontScale;
+      if (cursor == -1) {
+        CL_DrawTextPhysical(strValue,0x7fffffff,font,x_00,y,fVar3,fVar3,color_00,style);
       }
       else {
         CL_DrawTextPhysicalWithCursor
-                  (param_4,0x7fffffff,pGVar3,fVar10,fVar9,fVar7,fVar7,pvVar6,iVar2,param_5,'|');
+                  (strValue,0x7fffffff,font,x_00,y,fVar3,fVar3,color_00,style,cursor,'|');
       }
     }
     return;
@@ -6514,7 +6525,7 @@ CG_CreateFx_Menu_DrawRow
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetAssetListCount(int param_1)
+void __cdecl CG_CreateFx_SetAssetListCount(int newCount)
 
 {
   CreateFxTool *pCVar1;
@@ -6523,8 +6534,8 @@ void __cdecl CG_CreateFx_SetAssetListCount(int param_1)
   pCVar1 = s_createFxTool;
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)((float)param_1 * 0.11111111)),2);
-  (s_createFxTool->m_assetList).m_count = param_1;
+  auVar2 = vroundss_avx(auVar2,ZEXT416((uint)((float)newCount * 0.11111111)),2);
+  (s_createFxTool->m_assetList).m_count = newCount;
   if ((int)auVar2._0_4_ <= (pCVar1->m_assetList).m_page) {
     (pCVar1->m_assetList).m_page = 0;
   }
@@ -6561,8 +6572,8 @@ void __cdecl CG_CreateFx_SetAssetListCount(int param_1)
 
 void __cdecl
 CG_CreateFx_OpenAssetListWithPalette
-          (char *param_1,_func___cdecl_void_CreateFxMenuPage_ptr_int *param_2,
-          CreateFxEffectFieldType param_3,CreateFxAssetPalette *param_4)
+          (char *title,_func___cdecl_void_CreateFxMenuPage_ptr_int *onSelected,
+          CreateFxEffectFieldType fieldType,CreateFxAssetPalette *palette)
 
 {
   CreateFxAssetPalette *pCVar1;
@@ -6572,17 +6583,17 @@ CG_CreateFx_OpenAssetListWithPalette
   undefined1 auVar5 [16];
   
   pCVar2 = s_createFxTool;
-  if (param_1 == (char *)0x0) {
+  if (title == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1131,
                        ASSERT_TYPE_ASSERT,"(title)","%s");
   }
-  if (param_2 == (_func___cdecl_void_CreateFxMenuPage_ptr_int *)0x0) {
+  if (onSelected == (_func___cdecl_void_CreateFxMenuPage_ptr_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1132,
                        ASSERT_TYPE_ASSERT,"(onSelected)","%s");
   }
-  if (param_4 == (CreateFxAssetPalette *)0x0) {
+  if (palette == (CreateFxAssetPalette *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1133,
                        ASSERT_TYPE_ASSERT,"(palette)","%s");
@@ -6593,14 +6604,14 @@ CG_CreateFx_OpenAssetListWithPalette
                        ASSERT_TYPE_ASSERT,"(currentPage)","%s");
   }
   pCVar1 = (s_createFxTool->m_assetList).m_palette;
-  if (pCVar1 != param_4) {
+  if (pCVar1 != palette) {
     memset(&s_createFxTool->m_assetFilter,0,0x400);
     (pCVar2->m_assetFilter).m_bufferCount = 0;
     (pCVar2->m_assetFilter).m_cursor = 0;
   }
   CreateFxAssetPalette::filter
-            (param_4,(pCVar2->m_assetFilter).m_buffer,(pCVar2->m_assetFilter).m_bufferCount);
-  iVar3 = CG_CreateFx_FindEffectFieldIndex(s_createFxTool->editEffectType,param_3);
+            (palette,(pCVar2->m_assetFilter).m_buffer,(pCVar2->m_assetFilter).m_bufferCount);
+  iVar3 = CG_CreateFx_FindEffectFieldIndex(s_createFxTool->editEffectType,fieldType);
   pCVar2 = s_createFxTool;
   if (iVar3 == -1) {
                     /* WARNING: Subroutine does not return */
@@ -6609,18 +6620,18 @@ CG_CreateFx_OpenAssetListWithPalette
   }
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
-  (s_createFxTool->m_assetList).m_title = param_1;
-  (pCVar2->m_assetList).m_onSelected = param_2;
-  (pCVar2->m_assetList).m_palette = param_4;
+  (s_createFxTool->m_assetList).m_title = title;
+  (pCVar2->m_assetList).m_onSelected = onSelected;
+  (pCVar2->m_assetList).m_palette = palette;
   (pCVar2->m_assetList).m_enumStrings = (char **)0x0;
   (pCVar2->m_assetList).m_propertyIndex = iVar3;
-  auVar5 = vroundss_avx(auVar5,ZEXT416((uint)((float)param_4->m_filteredCount * 0.11111111)),2);
-  (pCVar2->m_assetList).m_count = (uint)param_4->m_filteredCount;
+  auVar5 = vroundss_avx(auVar5,ZEXT416((uint)((float)palette->m_filteredCount * 0.11111111)),2);
+  (pCVar2->m_assetList).m_count = (uint)palette->m_filteredCount;
   if ((int)auVar5._0_4_ <= (pCVar2->m_assetList).m_page) {
     (pCVar2->m_assetList).m_page = 0;
   }
   CG_CreateFx_GotoMenu(HUD_ASSET_LIST);
-  if (pCVar1 != param_4) {
+  if (pCVar1 != palette) {
     lVar4 = (longlong)s_menuPathCount;
     (s_createFxTool->m_assetList).m_page = 0;
     CG_CreateFx_MenuAssetList_SetCursorIndex(s_menuPath[lVar4],0);
@@ -6655,35 +6666,36 @@ CG_CreateFx_OpenAssetListWithPalette
 
 void __cdecl
 CG_CreateFx_OpenAssetListWithEnum
-          (char *param_1,_func___cdecl_void_CreateFxMenuPage_ptr_int *param_2,
-          CreateFxEffectFieldType param_3,char **param_4,int param_5,bool param_6,int param_7)
+          (char *title,_func___cdecl_void_CreateFxMenuPage_ptr_int *onSelected,
+          CreateFxEffectFieldType fieldType,char **enumStrings,int enumCount,bool skipFirst,
+          int selectionCurrent)
 
 {
   CreateFxTool *pCVar1;
   int iVar2;
   undefined1 auVar3 [16];
   
-  if (param_1 == (char *)0x0) {
+  if (title == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1158,
                        ASSERT_TYPE_ASSERT,"(title)","%s");
   }
-  if (param_2 == (_func___cdecl_void_CreateFxMenuPage_ptr_int *)0x0) {
+  if (onSelected == (_func___cdecl_void_CreateFxMenuPage_ptr_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1159,
                        ASSERT_TYPE_ASSERT,"(onSelected)","%s");
   }
-  if (param_4 == (char **)0x0) {
+  if (enumStrings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x115a,
                        ASSERT_TYPE_ASSERT,"(enumStrings)","%s");
   }
-  if (param_5 < 1) {
+  if (enumCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x115b,
                        ASSERT_TYPE_ASSERT,"(enumCount > 0)","%s");
   }
-  if (param_7 < 0) {
+  if (selectionCurrent < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x115c,
                        ASSERT_TYPE_ASSERT,"(selectionCurrent >= 0)","%s");
@@ -6693,7 +6705,7 @@ CG_CreateFx_OpenAssetListWithEnum
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x115f,
                        ASSERT_TYPE_ASSERT,"(currentPage)","%s");
   }
-  iVar2 = CG_CreateFx_FindEffectFieldIndex(s_createFxTool->editEffectType,param_3);
+  iVar2 = CG_CreateFx_FindEffectFieldIndex(s_createFxTool->editEffectType,fieldType);
   pCVar1 = s_createFxTool;
   if (iVar2 == -1) {
                     /* WARNING: Subroutine does not return */
@@ -6702,29 +6714,29 @@ CG_CreateFx_OpenAssetListWithEnum
   }
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((float)param_5 * 0.11111111)),2);
-  (s_createFxTool->m_assetList).m_title = param_1;
-  (pCVar1->m_assetList).m_onSelected = param_2;
+  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((float)enumCount * 0.11111111)),2);
+  (s_createFxTool->m_assetList).m_title = title;
+  (pCVar1->m_assetList).m_onSelected = onSelected;
   (pCVar1->m_assetList).m_palette = (CreateFxAssetPalette *)0x0;
-  (pCVar1->m_assetList).m_enumStrings = param_4;
+  (pCVar1->m_assetList).m_enumStrings = enumStrings;
   (pCVar1->m_assetList).m_propertyIndex = iVar2;
-  (pCVar1->m_assetList).m_count = param_5;
+  (pCVar1->m_assetList).m_count = enumCount;
   if ((int)auVar3._0_4_ <= (pCVar1->m_assetList).m_page) {
     (pCVar1->m_assetList).m_page = 0;
   }
   (pCVar1->m_assetList).m_page = 0;
-  if (param_6) {
-    (pCVar1->m_assetList).m_enumStrings = param_4 + 1;
-    (pCVar1->m_assetList).m_count = param_5 + -1;
-    if (param_7 < 1) {
+  if (skipFirst) {
+    (pCVar1->m_assetList).m_enumStrings = enumStrings + 1;
+    (pCVar1->m_assetList).m_count = enumCount + -1;
+    if (selectionCurrent < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1171,
                          ASSERT_TYPE_ASSERT,"(selectionCurrent > 0)","%s");
     }
-    param_7 = param_7 + -1;
+    selectionCurrent = selectionCurrent + -1;
   }
   CG_CreateFx_GotoMenu(HUD_ASSET_LIST);
-  CG_CreateFx_MenuAssetList_SetCursorIndex(s_menuPath[s_menuPathCount],param_7);
+  CG_CreateFx_MenuAssetList_SetCursorIndex(s_menuPath[s_menuPathCount],selectionCurrent);
   return;
 }
 
@@ -6763,7 +6775,7 @@ CG_CreateFx_OpenAssetListWithEnum
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_BuildDrawList(vec3_t *param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_BuildDrawList(vec3_t *drawOrigin,vec3_t *drawForward)
 
 {
   CreateFxDataState *pCVar1;
@@ -6812,7 +6824,7 @@ void __cdecl CG_CreateFx_BuildDrawList(vec3_t *param_1,vec3_t *param_2)
   pCVar10 = s_createFxTool;
   if (0 < s_createFxTool->usedEffectTotal) {
     lVar11 = 0x6c00d4;
-    local_158 = SUB84(param_2,0);
+    local_158 = SUB84(drawForward,0);
     auVar21 = ZEXT464(0x3f800000);
     auVar24 = ZEXT464(0x80000000);
     fVar19 = 0.0;
@@ -6838,20 +6850,21 @@ void __cdecl CG_CreateFx_BuildDrawList(vec3_t *param_1,vec3_t *param_2)
           local_158 = *(float *)((longlong)pCVar2 + 8);
         }
         if ((pCVar1->selected != false) ||
-           ((fVar17 - param_1->v[1]) * (fVar17 - param_1->v[1]) +
-            (fVar18 - param_1->v[0]) * (fVar18 - param_1->v[0]) +
-            (local_158 - param_1->v[2]) * (local_158 - param_1->v[2]) <= fVar23)) {
-          fVar5 = fVar18 - param_1->v[0];
-          fVar6 = fVar17 - param_1->v[1];
-          fVar7 = local_158 - param_1->v[2];
+           ((fVar17 - drawOrigin->v[1]) * (fVar17 - drawOrigin->v[1]) +
+            (fVar18 - drawOrigin->v[0]) * (fVar18 - drawOrigin->v[0]) +
+            (local_158 - drawOrigin->v[2]) * (local_158 - drawOrigin->v[2]) <= fVar23)) {
+          fVar5 = fVar18 - drawOrigin->v[0];
+          fVar6 = fVar17 - drawOrigin->v[1];
+          fVar7 = local_158 - drawOrigin->v[2];
           auVar20 = auVar21._0_16_;
           if ((fVar5 != fVar19) || ((fVar6 != fVar19 || (fVar7 != fVar19)))) {
             auVar16 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7));
             auVar14 = vcmpss_avx(auVar16,auVar24._0_16_,2);
             auVar20 = vblendvps_avx(auVar16,auVar20,auVar14);
             fVar15 = auVar21._0_4_ / auVar20._0_4_;
-            auVar20 = ZEXT416((uint)(fVar6 * fVar15 * param_2->v[1] + fVar5 * fVar15 * param_2->v[0]
-                                    + fVar7 * fVar15 * param_2->v[2]));
+            auVar20 = ZEXT416((uint)(fVar6 * fVar15 * drawForward->v[1] +
+                                     fVar5 * fVar15 * drawForward->v[0] +
+                                    fVar7 * fVar15 * drawForward->v[2]));
           }
           if (pCVar10->scratchDataState[iVar3].effectType == None) {
                     /* WARNING: Subroutine does not return */
@@ -6867,9 +6880,9 @@ void __cdecl CG_CreateFx_BuildDrawList(vec3_t *param_1,vec3_t *param_2)
           }
           pCVar1->visualState = (uint)(pCVar1->selected != false);
           pcVar9 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-          fVar5 = param_1->v[0] - fVar18;
-          fVar6 = param_1->v[1] - fVar17;
-          fVar7 = param_1->v[2] - local_158;
+          fVar5 = drawOrigin->v[0] - fVar18;
+          fVar6 = drawOrigin->v[1] - fVar17;
+          fVar7 = drawOrigin->v[2] - local_158;
           auVar14 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7));
           auVar20 = vcmpss_avx(auVar14,auVar24._0_16_,2);
           auVar20 = vblendvps_avx(auVar14,auVar21._0_16_,auVar20);
@@ -6878,7 +6891,7 @@ void __cdecl CG_CreateFx_BuildDrawList(vec3_t *param_1,vec3_t *param_2)
           local_150[0]._8_4_ = local_158 + fVar7 * fVar15;
           local_150[0]._4_4_ = fVar6 * fVar15 + fVar17;
           PhysicsQuery_LegacyTrace
-                    (PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_138,param_1,local_150,&bounds_origin,
+                    (PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_138,drawOrigin,local_150,&bounds_origin,
                      (pcVar9->predictedPlayerState).clientNum,0,0x2806931,0,(uchar *)0x0,All);
           pCVar1->occluded = local_138.fraction != auVar21._0_4_;
           s_createFxDrawList[s_createFxDrawCount] = iVar3;
@@ -6938,14 +6951,14 @@ void __cdecl CG_CreateFx_BuildDrawList(vec3_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_UpdateCursor(LocalClientNum_t param_1)
+void __cdecl CG_CreateFx_UpdateCursor(LocalClientNum_t localClientNum)
 
 {
-  vec3_t *pvVar1;
-  CreateFxTool *pCVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  float fVar5;
+  vec3_t *start;
+  CreateFxTool *pCVar1;
+  bool bVar2;
+  cg_t *pcVar3;
+  float fVar4;
   undefined1 auStackY_a8 [32];
   vec3_t local_48;
   vec3_t local_38;
@@ -6953,38 +6966,37 @@ void __cdecl CG_CreateFx_UpdateCursor(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar3 = Com_GameMode_SupportsFeature(CLIENT_SIDE_EFFECTS);
-  if (((bVar3) && (s_createFxTool != (CreateFxTool *)0x0)) && (s_createFxTool->enabled != false)) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    RefdefView_GetOrg(&(pcVar4->refdef).view,&local_48);
-    local_38.v[0] = *(float *)&(pcVar4->refdef).view.axis * 750.0 + local_48.v[0];
-    local_38.v[1] = *(float *)((longlong)&(pcVar4->refdef).view.axis + 4) * 750.0 + local_48.v[1];
-    local_38.v[2] = *(float *)((longlong)&(pcVar4->refdef).view.axis + 8) * 750.0 + local_48.v[2];
+  bVar2 = Com_GameMode_SupportsFeature(CLIENT_SIDE_EFFECTS);
+  if (((bVar2) && (s_createFxTool != (CreateFxTool *)0x0)) && (s_createFxTool->enabled != false)) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    RefdefView_GetOrg(&(pcVar3->refdef).view,&local_48);
+    local_38.v[0] = *(float *)&(pcVar3->refdef).view.axis * 750.0 + local_48.v[0];
+    local_38.v[1] = *(float *)((longlong)&(pcVar3->refdef).view.axis + 4) * 750.0 + local_48.v[1];
+    local_38.v[2] = *(float *)((longlong)&(pcVar3->refdef).view.axis + 8) * 750.0 + local_48.v[2];
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&(s_createFxTool->clipboard).cursorTrace
-               ,&local_48,&local_38,&bounds_origin,(pcVar4->predictedPlayerState).clientNum,0,
-               0x2806931,0,(uchar *)0x0,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
+               &(s_createFxTool->clipboard).cursorTrace,&local_48,&local_38,&bounds_origin,
+               (pcVar3->predictedPlayerState).clientNum,0,0x2806931,0,(uchar *)0x0,All);
     if ((s_createFxTool->clipboard).cursorTrace.fraction < 1.0) {
-      fVar5 = AngleDelta((pcVar4->predictedPlayerState).viewangles.v[1],
+      fVar4 = AngleDelta((pcVar3->predictedPlayerState).viewangles.v[1],
                          (s_createFxTool->clipboard).vPlayerAngles.v[1]);
-      pCVar2 = s_createFxTool;
-      (s_createFxTool->clipboard).yawDelta = fVar5;
-      pvVar1 = &(pCVar2->clipboard).cursorTrace.position;
-      (pCVar2->clipboard).vCentroidToCursor.v[0] = pvVar1->v[0] - (pCVar2->clipboard).vCentroid.v[0]
-      ;
-      (pCVar2->clipboard).vCentroidToCursor.v[1] =
-           (pCVar2->clipboard).cursorTrace.position.v[1] - (pCVar2->clipboard).vCentroid.v[1];
-      (pCVar2->clipboard).vCentroidToCursor.v[2] =
-           (pCVar2->clipboard).cursorTrace.position.v[2] - (pCVar2->clipboard).vCentroid.v[2];
-      if ((int)(pCVar2->clipboard)._padding_ < 1) {
-        local_28.v[0] = (pCVar2->clipboard).cursorTrace.normal.v[0] * 10.0 + pvVar1->v[0];
+      pCVar1 = s_createFxTool;
+      (s_createFxTool->clipboard).yawDelta = fVar4;
+      start = &(pCVar1->clipboard).cursorTrace.position;
+      (pCVar1->clipboard).vCentroidToCursor.v[0] = start->v[0] - (pCVar1->clipboard).vCentroid.v[0];
+      (pCVar1->clipboard).vCentroidToCursor.v[1] =
+           (pCVar1->clipboard).cursorTrace.position.v[1] - (pCVar1->clipboard).vCentroid.v[1];
+      (pCVar1->clipboard).vCentroidToCursor.v[2] =
+           (pCVar1->clipboard).cursorTrace.position.v[2] - (pCVar1->clipboard).vCentroid.v[2];
+      if ((int)(pCVar1->clipboard)._padding_ < 1) {
+        local_28.v[0] = (pCVar1->clipboard).cursorTrace.normal.v[0] * 10.0 + start->v[0];
         local_28.v[1] =
-             (pCVar2->clipboard).cursorTrace.normal.v[1] * 10.0 +
-             (pCVar2->clipboard).cursorTrace.position.v[1];
+             (pCVar1->clipboard).cursorTrace.normal.v[1] * 10.0 +
+             (pCVar1->clipboard).cursorTrace.position.v[1];
         local_28.v[2] =
-             (pCVar2->clipboard).cursorTrace.normal.v[2] * 10.0 +
-             (pCVar2->clipboard).cursorTrace.position.v[2];
-        CL_AddDebugLine(pvVar1,&local_28,&colorYellow,0,0,0);
+             (pCVar1->clipboard).cursorTrace.normal.v[2] * 10.0 +
+             (pCVar1->clipboard).cursorTrace.position.v[2];
+        CL_AddDebugLine(start,&local_28,&colorYellow,0,0,0);
       }
     }
   }
@@ -7017,7 +7029,7 @@ void __cdecl CG_CreateFx_UpdateCursor(LocalClientNum_t param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_StopEffect(int param_1)
+void __cdecl CG_CreateFx_StopEffect(int storageIndex)
 
 {
   CreateFxEffectType CVar1;
@@ -7027,17 +7039,17 @@ void __cdecl CG_CreateFx_StopEffect(int param_1)
   ParticleSystem *pPVar5;
   
   pCVar4 = s_createFxTool;
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x11f7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CVar1 = s_createFxTool->scratchDataState[param_1].effectType;
+  CVar1 = s_createFxTool->scratchDataState[storageIndex].effectType;
   if (CVar1 != OneshotEffect) {
     if (CVar1 == Exploder) {
-      PVar2 = s_createFxTool->scratchDataState[param_1].effectHandle;
+      PVar2 = s_createFxTool->scratchDataState[storageIndex].effectHandle;
       if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
         PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
         if (g_particleSystemsGeneration[0][PVar2 & 0xfff].__all32 == PVar2) {
@@ -7051,15 +7063,15 @@ void __cdecl CG_CreateFx_StopEffect(int param_1)
           ParticleManager::KillSystem(g_particleManager,pPVar5);
         }
       }
-      pCVar4->scratchDataState[param_1].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
-      CG_CreateFx_ClearActiveExploderIndex(param_1);
+      pCVar4->scratchDataState[storageIndex].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
+      CG_CreateFx_ClearActiveExploderIndex(storageIndex);
       return;
     }
     if (CVar1 != ReactiveEnt) {
       return;
     }
   }
-  PVar2 = s_createFxTool->scratchDataState[param_1].effectHandle;
+  PVar2 = s_createFxTool->scratchDataState[storageIndex].effectHandle;
   if (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE) {
     PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
     if (g_particleSystemsGeneration[0][PVar2 & 0xfff].__all32 == PVar2) {
@@ -7073,7 +7085,7 @@ void __cdecl CG_CreateFx_StopEffect(int param_1)
       ParticleManager::KillSystem(g_particleManager,pPVar5);
     }
   }
-  pCVar4->scratchDataState[param_1].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
+  pCVar4->scratchDataState[storageIndex].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
   return;
 }
 
@@ -7100,38 +7112,38 @@ void __cdecl CG_CreateFx_StopEffect(int param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetEffectFx(int param_1,char *param_2)
+void __cdecl CG_CreateFx_SetEffectFx(int storageIndex,char *newEffectPath)
 
 {
-  bool *pbVar1;
-  CreateFxEffectType CVar2;
-  longlong lVar3;
+  bool *outDef;
+  CreateFxEffectType CVar1;
+  longlong lVar2;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x120f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  if (param_2 != (char *)0x0) {
-    CVar2 = s_createFxTool->scratchDataState[param_1].effectType;
-    if ((CVar2 == OneshotEffect) || (CVar2 == Exploder)) {
-      lVar3 = 0x4800f0;
+  if (newEffectPath != (char *)0x0) {
+    CVar1 = s_createFxTool->scratchDataState[storageIndex].effectType;
+    if ((CVar1 == OneshotEffect) || (CVar1 == Exploder)) {
+      lVar2 = 0x4800f0;
     }
     else {
-      if (CVar2 != ReactiveEnt) {
+      if (CVar1 != ReactiveEnt) {
         return;
       }
-      lVar3 = 0x4800e8;
+      lVar2 = 0x4800e8;
     }
-    pbVar1 = &s_createFxTool->inited + lVar3 + (longlong)param_1 * 0x68;
-    if (pbVar1 != (bool *)0x0) {
-      *(ParticleSystemDef **)pbVar1 = (ParticleSystemDef *)0x0;
-      if (*param_2 != '\0') {
-        FX_LoadEffectCombinedDef(param_2,(FxCombinedDef *)pbVar1);
+    outDef = &s_createFxTool->inited + lVar2 + (longlong)storageIndex * 0x68;
+    if (outDef != (bool *)0x0) {
+      *(ParticleSystemDef **)outDef = (ParticleSystemDef *)0x0;
+      if (*newEffectPath != '\0') {
+        FX_LoadEffectCombinedDef(newEffectPath,(FxCombinedDef *)outDef);
       }
-      CG_CreateFx_UpdateEffectAlias(param_1);
+      CG_CreateFx_UpdateEffectAlias(storageIndex);
     }
     return;
   }
@@ -7173,7 +7185,7 @@ void __cdecl CG_CreateFx_SetEffectFx(int param_1,char *param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetEffectSoundalias(int param_1,char *param_2)
+void __cdecl CG_CreateFx_SetEffectSoundalias(int storageIndex,char *newAliasName)
 
 {
   CreateFxEffectType CVar1;
@@ -7187,26 +7199,26 @@ void __cdecl CG_CreateFx_SetEffectSoundalias(int param_1,char *param_2)
   longlong lVar9;
   longlong lVar10;
   uint uVar11;
-  char *pcVar12;
-  longlong lVar13;
-  ulonglong uVar14;
+  char *dest;
+  longlong lVar12;
+  ulonglong uVar13;
   bool local_res8 [8];
   SndAliasList *local_res10;
   
-  lVar13 = (longlong)param_1;
-  if (0x3fff < (uint)param_1) {
+  lVar12 = (longlong)storageIndex;
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1239,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (newAliasName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x123a,
                        ASSERT_TYPE_ASSERT,"(newAliasName)","%s");
   }
-  CVar1 = s_createFxTool->scratchDataState[lVar13].effectType;
+  CVar1 = s_createFxTool->scratchDataState[lVar12].effectType;
   if (CVar1 == OneshotEffect) {
 LAB_141c32f9d:
     lVar8 = 0x4800f8;
@@ -7230,29 +7242,29 @@ LAB_141c32f9d:
 LAB_141c32fa7:
   pbVar3 = &s_createFxTool->inited;
   pbVar4 = &s_createFxTool->inited;
-  if (pbVar4 + lVar10 + lVar13 * 0x68 == (bool *)0x0) {
+  if (pbVar4 + lVar10 + lVar12 * 0x68 == (bool *)0x0) {
     return;
   }
-  if (pbVar3 + lVar8 + lVar13 * 0x68 == (bool *)0x0) {
+  if (pbVar3 + lVar8 + lVar12 * 0x68 == (bool *)0x0) {
     return;
   }
-  pcVar12 = (char *)0x0;
-  uVar14 = 0xffffffffffffffff;
+  dest = (char *)0x0;
+  uVar13 = 0xffffffffffffffff;
   lVar9 = -1;
   local_res10 = (SndAliasList *)0x0;
   uVar11 = 0;
   do {
     lVar9 = lVar9 + 1;
-  } while (param_2[lVar9] != '\0');
+  } while (newAliasName[lVar9] != '\0');
   if ((int)lVar9 != 0) {
-    bVar6 = SND_TryFindAliasForCaching(param_2,&local_res10,local_res8);
+    bVar6 = SND_TryFindAliasForCaching(newAliasName,&local_res10,local_res8);
     if (bVar6) {
       if (local_res10 == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1274,
                            ASSERT_TYPE_ASSERT,"(newAliasList != nullptr)","%s");
       }
-      pcVar12 = local_res10->aliasName;
+      dest = local_res10->aliasName;
       if (local_res8[0] == false) {
         Com_Printf(0,
                    "[CreateFx] entity %d reference to sound %s can\'t be cached (transient bank)\n")
@@ -7268,26 +7280,26 @@ LAB_141c32fa7:
         return;
       }
       do {
-        uVar14 = uVar14 + 1;
-      } while (param_2[uVar14] != '\0');
-      uVar14 = uVar14 & 0xffffffff;
+        uVar13 = uVar13 + 1;
+      } while (newAliasName[uVar13] != '\0');
+      uVar13 = uVar13 & 0xffffffff;
       if (0 < s_createFxTool->missingSoundCount) {
         lVar9 = 0x80b3c0;
         do {
-          uVar11 = (uint)pcVar12;
-          iVar7 = I_strncmp(*(char **)(&s_createFxTool->inited + lVar9),param_2,uVar14);
+          uVar11 = (uint)dest;
+          iVar7 = I_strncmp(*(char **)(&s_createFxTool->inited + lVar9),newAliasName,uVar13);
           if (iVar7 == 0) break;
           uVar11 = uVar11 + 1;
-          pcVar12 = (char *)(ulonglong)uVar11;
+          dest = (char *)(ulonglong)uVar11;
           lVar9 = lVar9 + 8;
         } while ((int)uVar11 < s_createFxTool->missingSoundCount);
       }
       uVar2 = s_createFxTool->missingSoundCount;
       if ((int)uVar11 < (int)uVar2) {
-        pcVar12 = s_createFxTool->missingSoundNames[(int)uVar11];
+        dest = s_createFxTool->missingSoundNames[(int)uVar11];
       }
       else {
-        if (0xffe < s_createFxTool->missingSoundNext + uVar14) {
+        if (0xffe < s_createFxTool->missingSoundNext + uVar13) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144282f90);
           return;
         }
@@ -7301,22 +7313,22 @@ LAB_141c32fa7:
                              ASSERT_TYPE_ASSERT,
                              "(missingSoundIndex == s_createFxTool->missingSoundCount)","%s");
         }
-        pcVar12 = s_createFxTool->missingSoundBuffer + s_createFxTool->missingSoundNext;
-        Core_strcpy(pcVar12,0x1000 - s_createFxTool->missingSoundNext,param_2);
+        dest = s_createFxTool->missingSoundBuffer + s_createFxTool->missingSoundNext;
+        Core_strcpy(dest,0x1000 - s_createFxTool->missingSoundNext,newAliasName);
         pCVar5 = s_createFxTool;
-        pcVar12[uVar14] = '\0';
-        pCVar5->missingSoundNext = pCVar5->missingSoundNext + uVar14 + 1;
+        dest[uVar13] = '\0';
+        pCVar5->missingSoundNext = pCVar5->missingSoundNext + uVar13 + 1;
         pCVar5->missingSoundCount = pCVar5->missingSoundCount + 1;
-        pCVar5->missingSoundNames[(int)uVar11] = pcVar12;
+        pCVar5->missingSoundNames[(int)uVar11] = dest;
         Com_PrintWarning(0,"[CreateFx] found missing sound %s while parsing map.\n");
       }
     }
   }
-  *(SndAliasList **)(pbVar4 + lVar10 + lVar13 * 0x68) = local_res10;
-  *(char **)(pbVar3 + lVar8 + lVar13 * 0x68) = pcVar12;
-  CG_CreateFx_UpdateEffectAlias(param_1);
-  CG_CreateFx_FreeSoundIndex(param_1);
-  CG_CreateFx_AllocSoundIndex(param_1);
+  *(SndAliasList **)(pbVar4 + lVar10 + lVar12 * 0x68) = local_res10;
+  *(char **)(pbVar3 + lVar8 + lVar12 * 0x68) = dest;
+  CG_CreateFx_UpdateEffectAlias(storageIndex);
+  CG_CreateFx_FreeSoundIndex(storageIndex);
+  CG_CreateFx_AllocSoundIndex(storageIndex);
   return;
 }
 
@@ -7511,40 +7523,40 @@ void __cdecl CG_CreateFx_ResetExportStatus(void)
 void __cdecl CG_CreateFx_UpdateExportProgress(void)
 
 {
-  bool bVar1;
-  int iVar2;
-  uint uVar3;
-  CreateFxMapLayerDef *pCVar4;
-  dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  CreateFxTool *pCVar7;
-  cg_t *pcVar8;
-  char *pcVar9;
+  bool isAutosave;
+  int iVar1;
+  uint uVar2;
+  CreateFxMapLayerDef *layerDef;
+  dvar_t *pdVar3;
+  dvar_t *pdVar4;
+  CreateFxTool *pCVar5;
+  cg_t *pcVar6;
+  char *pcVar7;
   
-  pcVar8 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  pdVar5 = DVARSTR_launcher_movefile_success;
-  iVar2 = pcVar8->time;
+  pcVar6 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+  pdVar3 = DVARSTR_launcher_movefile_success;
+  iVar1 = pcVar6->time;
   if (DVARSTR_launcher_movefile_success == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARSTR_launcher_movefile_success);
-  pdVar6 = DVARSTR_launcher_movefile_fail;
-  if (((pdVar5->current).string == (char *)0x0) || (*(pdVar5->current).string == '\0')) {
+  pdVar4 = DVARSTR_launcher_movefile_fail;
+  if (((pdVar3->current).string == (char *)0x0) || (*(pdVar3->current).string == '\0')) {
     if (DVARSTR_launcher_movefile_fail == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_launcher_movefile_fail);
-    if (((pdVar6->current).string == (char *)0x0) || (*(pdVar6->current).string == '\0')) {
+    if (((pdVar4->current).string == (char *)0x0) || (*(pdVar4->current).string == '\0')) {
       if (s_createFxTool->lastExportInProgress == false) {
         if (0 < s_createFxTool->exportLayerStackCount) {
-          bVar1 = s_createFxTool->lastExportAutosave;
+          isAutosave = s_createFxTool->lastExportAutosave;
           Com_Printf(0,"[CreateFx] exportLayerStack %s\n");
-          uVar3 = s_createFxTool->exportLayerStackCount;
-          if (uVar3 <= uVar3 - 1) {
+          uVar2 = s_createFxTool->exportLayerStackCount;
+          if (uVar2 <= uVar2 - 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x13a7
                                ,ASSERT_TYPE_ASSERT,
@@ -7553,25 +7565,25 @@ void __cdecl CG_CreateFx_UpdateExportProgress(void)
                                "exportLayerStackIndex doesn\'t index s_createFxTool->exportLayerStackCount\n\t%i not in [0, %i)"
                               );
           }
-          pCVar4 = s_createFxTool->exportLayerStack[(longlong)(int)uVar3 + -1];
-          if (pCVar4 == (CreateFxMapLayerDef *)0x0) {
+          layerDef = s_createFxTool->exportLayerStack[(longlong)(int)uVar2 + -1];
+          if (layerDef == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x13a9
                                ,ASSERT_TYPE_ASSERT,"(layer)","%s");
           }
-          if (pCVar4->filtered == false) {
-            CG_CreateFx_ExportLayer(pCVar4,bVar1);
+          if (layerDef->filtered == false) {
+            CG_CreateFx_ExportLayer(layerDef,isAutosave);
           }
           s_createFxTool->exportLayerStackCount = s_createFxTool->exportLayerStackCount + -1;
         }
       }
-      else if (s_createFxTool->lastExportTime < iVar2 + -20000) {
+      else if (s_createFxTool->lastExportTime < iVar1 + -20000) {
         Com_Printf_NoFilter("[CreateFx] %s timed out\n");
         CG_CreateFx_PrintMessageInternal("NxLauncher Missing",&colorRed);
-        pCVar7 = s_createFxTool;
+        pCVar5 = s_createFxTool;
         s_createFxTool->lastExportTime = 0;
-        pCVar7->lastExportAutosave = false;
-        pCVar7->lastExportInProgress = false;
+        pCVar5->lastExportAutosave = false;
+        pCVar5->lastExportInProgress = false;
       }
       else if (s_createFxTool->lastExportAutosave == false) {
         CG_CreateFx_PrintMessageInternal("Saving...",&colorYellow);
@@ -7582,22 +7594,22 @@ void __cdecl CG_CreateFx_UpdateExportProgress(void)
     }
     else {
       Com_Printf_NoFilter("[CreateFx] Save Failed %s\n");
-      pcVar9 = va("ERROR:(%s): see launcher output for more details");
-      CG_CreateFx_PrintMessageInternal(pcVar9,&colorRed);
+      pcVar7 = va("ERROR:(%s): see launcher output for more details");
+      CG_CreateFx_PrintMessageInternal(pcVar7,&colorRed);
       CG_CreateFx_ResetExportStatus();
     }
   }
   else {
     Com_Printf_NoFilter("[CreateFx] Saved %s\n");
-    pcVar9 = va("Saved %s");
-    pcVar8 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pCVar7 = s_createFxTool;
-    s_createFxTool->statusMessageTimeout = pcVar8->time + 3000;
-    (pCVar7->statusMessageColor).v[0] = 1.0;
-    (pCVar7->statusMessageColor).v[1] = 1.0;
-    (pCVar7->statusMessageColor).v[2] = 1.0;
-    (pCVar7->statusMessageColor).v[3] = 1.0;
-    Core_strcpy(pCVar7->statusMessageBuffer,0x100,pcVar9);
+    pcVar7 = va("Saved %s");
+    pcVar6 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    pCVar5 = s_createFxTool;
+    s_createFxTool->statusMessageTimeout = pcVar6->time + 3000;
+    (pCVar5->statusMessageColor).v[0] = 1.0;
+    (pCVar5->statusMessageColor).v[1] = 1.0;
+    (pCVar5->statusMessageColor).v[2] = 1.0;
+    (pCVar5->statusMessageColor).v[3] = 1.0;
+    Core_strcpy(pCVar5->statusMessageBuffer,0x100,pcVar7);
     CG_CreateFx_ResetExportStatus();
   }
   return;
@@ -7652,7 +7664,7 @@ void __cdecl CG_CreateFx_UpdateExportProgress(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_Frame(cg_t *param_1)
+void __cdecl CG_CreateFx_Frame(cg_t *cgameGlob)
 
 {
   dvar_t *pdVar1;
@@ -7695,7 +7707,7 @@ void __cdecl CG_CreateFx_Frame(cg_t *param_1)
     }
     if (s_createFxTool != (CreateFxTool *)0x0) {
       if (s_createFxTool->hasBeenEnabled != false) {
-        CG_CreateFx_UpdatePendingExploders(param_1->time);
+        CG_CreateFx_UpdatePendingExploders(cgameGlob->time);
         CG_CreateFx_AddSounds();
       }
       if ((s_createFxTool != (CreateFxTool *)0x0) && (s_createFxTool->enabled != false)) {
@@ -7737,8 +7749,8 @@ void __cdecl CG_CreateFx_Frame(cg_t *param_1)
           (*s_createFxTool->deferredCommand)();
           s_createFxTool->deferredCommand = (_func___cdecl_void *)0x0;
         }
-        RefdefView_GetOrg(&(param_1->refdef).view,local_20);
-        CG_CreateFx_BuildDrawList(local_20,(param_1->refdef).view.axis.m);
+        RefdefView_GetOrg(&(cgameGlob->refdef).view,local_20);
+        CG_CreateFx_BuildDrawList(local_20,(cgameGlob->refdef).view.axis.m);
         if (((((0 < s_createFxTool->selectedEffectTotal) && (bVar2 = DevGui_IsActive(), !bVar2)) &&
              (bVar2 = Con_IsActive(LOCAL_CLIENT_0), !bVar2)) &&
             ((s_interruptCommandActive == false &&
@@ -7899,7 +7911,7 @@ bool __cdecl CG_CreateFx_IsEnabled(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_CalculateClipboardEntityOrigin(vec3_t *param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_CalculateClipboardEntityOrigin(vec3_t *originalOrigin,vec3_t *outOrigin)
 
 {
   CreateFxTool *pCVar1;
@@ -7912,24 +7924,24 @@ void __cdecl CG_CreateFx_CalculateClipboardEntityOrigin(vec3_t *param_1,vec3_t *
   pCVar1 = s_createFxTool;
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   if ((int)(s_createFxTool->clipboard)._padding_ < 2) {
-    param_2->v[0] = param_1->v[0];
-    param_2->v[1] = param_1->v[1];
-    fVar2 = param_1->v[2];
+    outOrigin->v[0] = originalOrigin->v[0];
+    outOrigin->v[1] = originalOrigin->v[1];
+    fVar2 = originalOrigin->v[2];
   }
   else {
-    local_38.v[0] = param_1->v[0] - (s_createFxTool->clipboard).vCentroid.v[0];
-    local_38.v[1] = param_1->v[1] - (s_createFxTool->clipboard).vCentroid.v[1];
-    local_38.v[2] = param_1->v[2] - (s_createFxTool->clipboard).vCentroid.v[2];
+    local_38.v[0] = originalOrigin->v[0] - (s_createFxTool->clipboard).vCentroid.v[0];
+    local_38.v[1] = originalOrigin->v[1] - (s_createFxTool->clipboard).vCentroid.v[1];
+    local_38.v[2] = originalOrigin->v[2] - (s_createFxTool->clipboard).vCentroid.v[2];
     RotatePointAroundVector(&local_28,&VEC3_UP,&local_38,(s_createFxTool->clipboard).yawDelta);
     pCVar1 = s_createFxTool;
-    param_2->v[0] = local_28.v[0] + (s_createFxTool->clipboard).vCentroid.v[0];
-    param_2->v[1] = local_28.v[1] + (pCVar1->clipboard).vCentroid.v[1];
+    outOrigin->v[0] = local_28.v[0] + (s_createFxTool->clipboard).vCentroid.v[0];
+    outOrigin->v[1] = local_28.v[1] + (pCVar1->clipboard).vCentroid.v[1];
     fVar2 = local_28.v[2] + (pCVar1->clipboard).vCentroid.v[2];
   }
-  param_2->v[2] = fVar2;
-  param_2->v[0] = param_2->v[0] + (pCVar1->clipboard).vCentroidToCursor.v[0];
-  param_2->v[1] = (pCVar1->clipboard).vCentroidToCursor.v[1] + param_2->v[1];
-  param_2->v[2] = (pCVar1->clipboard).vCentroidToCursor.v[2] + param_2->v[2];
+  outOrigin->v[2] = fVar2;
+  outOrigin->v[0] = outOrigin->v[0] + (pCVar1->clipboard).vCentroidToCursor.v[0];
+  outOrigin->v[1] = (pCVar1->clipboard).vCentroidToCursor.v[1] + outOrigin->v[1];
+  outOrigin->v[2] = (pCVar1->clipboard).vCentroidToCursor.v[2] + outOrigin->v[2];
   return;
 }
 
@@ -7996,43 +8008,43 @@ void __cdecl CG_CreateFx_CalculateClipboardEntityOrigin(vec3_t *param_1,vec3_t *
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_DrawInfo(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl CG_CreateFx_DrawInfo(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
-  CreateFXDataUnion *pCVar1;
-  CreateFxDataState *pCVar2;
-  float *pfVar3;
-  CreateFxEffectType CVar4;
+  CreateFXDataUnion *data;
+  CreateFxDataState *pCVar1;
+  float *pfVar2;
+  CreateFxEffectType CVar3;
+  CreateFxMapLayerDef *pCVar4;
   CreateFxMapLayerDef *pCVar5;
-  CreateFxMapLayerDef *pCVar6;
-  _func___cdecl_void_CreateFxMenuPage_ptr_ScreenPlacement_ptr *p_Var7;
-  Material *pMVar8;
-  CreateFxTool *pCVar9;
-  vec4_t vVar10;
-  vec4_t vVar11;
-  undefined8 uVar12;
-  bool bVar13;
-  int iVar14;
-  cg_t *pcVar15;
-  longlong lVar16;
-  char *pcVar17;
-  OcclusionShape *pOVar18;
-  SndAliasList *pSVar19;
-  SndAlias *pSVar20;
-  vec4_t *pvVar21;
-  int iVar22;
-  longlong lVar23;
-  longlong lVar24;
-  CreateFxEffectType CVar25;
-  float fVar26;
+  _func___cdecl_void_CreateFxMenuPage_ptr_ScreenPlacement_ptr *p_Var6;
+  Material *material;
+  CreateFxTool *pCVar7;
+  vec4_t vVar8;
+  vec4_t vVar9;
+  undefined8 effectData;
+  bool bVar10;
+  int iVar11;
+  cg_t *pcVar12;
+  longlong lVar13;
+  char *pcVar14;
+  OcclusionShape *pOVar15;
+  SndAliasList *pSVar16;
+  SndAlias *pSVar17;
+  vec4_t *color;
+  int iVar18;
+  longlong lVar19;
+  longlong lVar20;
+  CreateFxEffectType CVar21;
+  float fVar22;
+  float fVar23;
+  undefined1 auVar24 [8];
+  undefined8 uVar25;
+  uint uVar26;
   float fVar27;
-  undefined1 auVar28 [8];
-  undefined8 uVar29;
-  uint uVar30;
-  float fVar31;
-  float fVar32;
-  undefined1 auVar33 [64];
-  float fVar34;
+  float fVar28;
+  undefined1 auVar29 [64];
+  float fVar30;
   undefined1 auStackY_208 [32];
   longlong local_198;
   bool local_188 [4];
@@ -8063,52 +8075,52 @@ void __cdecl CG_CreateFx_DrawInfo(LocalClientNum_t param_1,ScreenPlacement *para
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_208;
   if ((s_createFxTool != (CreateFxTool *)0x0) && (s_createFxTool->enabled != false)) {
-    local_180 = param_1;
-    _local_128 = param_2;
-    if (param_2 == (ScreenPlacement *)0x0) {
+    local_180 = localClientNum;
+    _local_128 = scrPlace;
+    if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1487,
                          ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
     }
-    auVar33 = ZEXT464(0x3f800000);
-    fVar27 = 0.0;
+    auVar29 = ZEXT464(0x3f800000);
+    fVar23 = 0.0;
     _local_148 = ZEXT812(0x3f800000);
-    pcVar15 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    fVar26 = sinf((float)pcVar15->time * 0.0062831854);
-    fVar26 = I_fclamp(fVar26 * 0.25 + 0.75,0.0,auVar33._0_4_);
-    vVar10 = _local_148;
-    fVar34 = 0.5;
-    fStack_13c = fVar26;
-    vVar11 = _local_148;
+    pcVar12 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    fVar22 = sinf((float)pcVar12->time * 0.0062831854);
+    fVar22 = I_fclamp(fVar22 * 0.25 + 0.75,0.0,auVar29._0_4_);
+    vVar8 = _local_148;
+    fVar30 = 0.5;
+    fStack_13c = fVar22;
+    vVar9 = _local_148;
     local_184 = 0;
     if (0 < s_createFxDrawCount) {
-      local_148 = vVar10._0_8_;
-      _fStack_140 = vVar11._8_8_;
-      uVar30 = 0x80000000;
+      local_148 = vVar8._0_8_;
+      _fStack_140 = vVar9._8_8_;
+      uVar26 = 0x80000000;
       local_198 = 0;
-      auVar28 = local_148;
-      uVar29 = _fStack_140;
-      _local_148 = vVar11;
+      auVar24 = local_148;
+      uVar25 = _fStack_140;
+      _local_148 = vVar9;
       do {
-        pCVar9 = s_createFxTool;
-        lVar16 = (longlong)s_createFxDrawList[local_198];
-        lVar24 = lVar16 * 0x68;
-        CVar25 = s_createFxTool->scratchDataState[lVar16].effectType;
-        pCVar2 = s_createFxTool->scratchDataState + lVar16;
-        pCVar5 = s_createFxTool->activeLayer;
-        pCVar6 = pCVar2->layer;
-        local_108._0_8_ = s_createFxTool->scratchData + lVar16;
-        local_17c = CVar25;
-        if ((pCVar2->visualState != DEFAULT) ||
-           (bVar13 = CG_CreateFx_IsEffectDefValid((CreateFXDataUnion *)local_108._0_8_,CVar25),
-           bVar13)) {
-          bVar13 = false;
+        pCVar7 = s_createFxTool;
+        lVar13 = (longlong)s_createFxDrawList[local_198];
+        lVar20 = lVar13 * 0x68;
+        CVar21 = s_createFxTool->scratchDataState[lVar13].effectType;
+        pCVar1 = s_createFxTool->scratchDataState + lVar13;
+        pCVar4 = s_createFxTool->activeLayer;
+        pCVar5 = pCVar1->layer;
+        local_108._0_8_ = s_createFxTool->scratchData + lVar13;
+        local_17c = CVar21;
+        if ((pCVar1->visualState != DEFAULT) ||
+           (bVar10 = CG_CreateFx_IsEffectDefValid((CreateFXDataUnion *)local_108._0_8_,CVar21),
+           bVar10)) {
+          bVar10 = false;
         }
         else {
-          bVar13 = true;
+          bVar10 = true;
         }
-        if ((((CVar25 != OneshotEffect) && (CVar25 != LoopSound)) && (CVar25 != Exploder)) &&
-           ((CVar25 != IntervalSound && (CVar25 != ReactiveEnt)))) {
+        if ((((CVar21 != OneshotEffect) && (CVar21 != LoopSound)) && (CVar21 != Exploder)) &&
+           ((CVar21 != IntervalSound && (CVar21 != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc31,
                              ASSERT_TYPE_ASSERT,"",
@@ -8116,49 +8128,49 @@ void __cdecl CG_CreateFx_DrawInfo(LocalClientNum_t param_1,ScreenPlacement *para
         }
         if ((CreateFXDataUnion *)local_108._0_8_ != (CreateFXDataUnion *)0x0) {
           local_170[0]._0_4_ = *(undefined4 *)local_108._0_8_;
-          local_170[0]._4_4_ = *(float *)((longlong)pCVar9->scratchData + lVar24 + 4);
-          local_170[0]._8_4_ = *(float *)((longlong)pCVar9->scratchData + lVar24 + 8);
+          local_170[0]._4_4_ = *(float *)((longlong)pCVar7->scratchData + lVar20 + 4);
+          local_170[0]._8_4_ = *(float *)((longlong)pCVar7->scratchData + lVar20 + 8);
         }
-        if (((CVar25 != OneshotEffect) && (CVar25 != LoopSound)) &&
-           ((CVar25 != Exploder && ((CVar25 != IntervalSound && (CVar25 != ReactiveEnt)))))) {
+        if (((CVar21 != OneshotEffect) && (CVar21 != LoopSound)) &&
+           ((CVar21 != Exploder && ((CVar21 != IntervalSound && (CVar21 != ReactiveEnt)))))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc97,
                              ASSERT_TYPE_ASSERT,"",
                              "CG_CreateFx_GetEffectAngles: unhandled effect type \'%d\'");
         }
-        pfVar3 = (float *)((longlong)pCVar9->scratchData + lVar24 + 0xc);
-        if (pfVar3 != (float *)0x0) {
-          local_c8.v[0] = *pfVar3;
-          local_c8.v[1] = pfVar3[1];
-          local_c8.v[2] = pfVar3[2];
+        pfVar2 = (float *)((longlong)pCVar7->scratchData + lVar20 + 0xc);
+        if (pfVar2 != (float *)0x0) {
+          local_c8.v[0] = *pfVar2;
+          local_c8.v[1] = pfVar2[1];
+          local_c8.v[2] = pfVar2[2];
         }
-        if (pCVar6 == pCVar5) {
-          _local_158 = auVar28;
-          _uStack_150 = uVar29;
-          if (!bVar13) {
-            if (pCVar2->visualState == SELECTED) {
+        if (pCVar5 == pCVar4) {
+          _local_158 = auVar24;
+          _uStack_150 = uVar25;
+          if (!bVar10) {
+            if (pCVar1->visualState == SELECTED) {
               uStack_150 = *(undefined4 *)
-                            ((longlong)&s_effectTypeColors[(int)CVar25].selectedColor + 8);
-              fStack_154 = s_effectTypeColors[(int)CVar25].selectedColor.v[1];
-              local_158 = s_effectTypeColors[(int)CVar25].selectedColor.v[0];
-              fStack_14c = s_effectTypeColors[(int)CVar25].selectedColor.v[3];
+                            ((longlong)&s_effectTypeColors[(int)CVar21].selectedColor + 8);
+              fStack_154 = s_effectTypeColors[(int)CVar21].selectedColor.v[1];
+              local_158 = s_effectTypeColors[(int)CVar21].selectedColor.v[0];
+              fStack_14c = s_effectTypeColors[(int)CVar21].selectedColor.v[3];
             }
-            else if (pCVar2->visualState == HIGHLIGHTED) {
+            else if (pCVar1->visualState == HIGHLIGHTED) {
               uStack_150 = *(undefined4 *)
-                            ((longlong)&s_effectTypeColors[(int)CVar25].highlightedColor + 8);
-              fStack_154 = s_effectTypeColors[(int)CVar25].highlightedColor.v[1];
-              local_158 = s_effectTypeColors[(int)CVar25].highlightedColor.v[0];
-              fStack_14c = s_effectTypeColors[(int)CVar25].highlightedColor.v[3];
+                            ((longlong)&s_effectTypeColors[(int)CVar21].highlightedColor + 8);
+              fStack_154 = s_effectTypeColors[(int)CVar21].highlightedColor.v[1];
+              local_158 = s_effectTypeColors[(int)CVar21].highlightedColor.v[0];
+              fStack_14c = s_effectTypeColors[(int)CVar21].highlightedColor.v[3];
             }
             else {
               uStack_150 = *(undefined4 *)
-                            ((longlong)&s_effectTypeColors[(int)CVar25].defaultColor + 8);
-              fStack_154 = s_effectTypeColors[(int)CVar25].defaultColor.v[1];
-              local_158 = s_effectTypeColors[(int)CVar25].defaultColor.v[0];
-              fStack_14c = s_effectTypeColors[(int)CVar25].defaultColor.v[3];
+                            ((longlong)&s_effectTypeColors[(int)CVar21].defaultColor + 8);
+              fStack_154 = s_effectTypeColors[(int)CVar21].defaultColor.v[1];
+              local_158 = s_effectTypeColors[(int)CVar21].defaultColor.v[0];
+              fStack_14c = s_effectTypeColors[(int)CVar21].defaultColor.v[3];
             }
-            if (pCVar2->occluded != false) {
-              fStack_14c = fStack_14c * fVar34;
+            if (pCVar1->occluded != false) {
+              fStack_14c = fStack_14c * fVar30;
             }
           }
         }
@@ -8166,220 +8178,220 @@ void __cdecl CG_CreateFx_DrawInfo(LocalClientNum_t param_1,ScreenPlacement *para
           _local_158 = 0x3f0000003f000000;
           _uStack_150 = 0x3f0000003f000000;
         }
-        if (pCVar2->aliasString == (char *)0x0) {
+        if (pCVar1->aliasString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xd07,
                              ASSERT_TYPE_ASSERT,"(effectState.aliasString)","%s");
         }
-        pcVar17 = pCVar2->aliasString;
-        if (pCVar2->selected != false) {
-          CVar4 = pCVar2->effectType;
-          if (CVar4 == LoopSound) {
-            pSVar19 = *(SndAliasList **)((longlong)pCVar9->scratchData + lVar24 + 0x20);
-            if (((pSVar19 != (SndAliasList *)0x0) ||
-                (pSVar19 = SND_TryFindAlias(*(char **)((longlong)pCVar9->scratchData + lVar24 + 0x18
-                                                      )), pSVar19 != (SndAliasList *)0x0)) &&
-               (pSVar20 = pSVar19->head, pSVar20 != (SndAlias *)0x0)) {
+        pcVar14 = pCVar1->aliasString;
+        if (pCVar1->selected != false) {
+          CVar3 = pCVar1->effectType;
+          if (CVar3 == LoopSound) {
+            pSVar16 = *(SndAliasList **)((longlong)pCVar7->scratchData + lVar20 + 0x20);
+            if (((pSVar16 != (SndAliasList *)0x0) ||
+                (pSVar16 = SND_TryFindAlias(*(char **)((longlong)pCVar7->scratchData + lVar20 + 0x18
+                                                      )), pSVar16 != (SndAliasList *)0x0)) &&
+               (pSVar17 = pSVar16->head, pSVar17 != (SndAlias *)0x0)) {
 LAB_141c20f1a:
-              CG_DebugSphere(local_170,pSVar20->distMin,&colorRed,1,0);
-              fVar26 = pSVar19->head->distMax;
+              CG_DebugSphere(local_170,pSVar17->distMin,&colorRed,1,0);
+              fVar22 = pSVar16->head->distMax;
               goto LAB_141c20cb7;
             }
           }
-          else if (CVar4 == Exploder) {
-            pSVar19 = *(SndAliasList **)((longlong)pCVar9->scratchData + lVar24 + 0x30);
-            if (((pSVar19 != (SndAliasList *)0x0) ||
-                (pSVar19 = SND_TryFindAlias(*(char **)((longlong)pCVar9->scratchData + lVar24 + 0x28
-                                                      )), pSVar19 != (SndAliasList *)0x0)) &&
-               (pSVar19->head != (SndAlias *)0x0)) {
-              CG_DebugSphere(local_170,pSVar19->head->distMin,&colorRed,1,0);
-              CG_DebugSphere(local_170,pSVar19->head->distMax,&colorGreen,1,0);
+          else if (CVar3 == Exploder) {
+            pSVar16 = *(SndAliasList **)((longlong)pCVar7->scratchData + lVar20 + 0x30);
+            if (((pSVar16 != (SndAliasList *)0x0) ||
+                (pSVar16 = SND_TryFindAlias(*(char **)((longlong)pCVar7->scratchData + lVar20 + 0x28
+                                                      )), pSVar16 != (SndAliasList *)0x0)) &&
+               (pSVar16->head != (SndAlias *)0x0)) {
+              CG_DebugSphere(local_170,pSVar16->head->distMin,&colorRed,1,0);
+              CG_DebugSphere(local_170,pSVar16->head->distMax,&colorGreen,1,0);
             }
-            if ((fVar27 != *(float *)((longlong)pCVar9->scratchData + lVar24 + 0x50)) &&
-               (fVar26 = *(float *)((longlong)pCVar9->scratchData + lVar24 + 0x54), fVar26 != fVar27
+            if ((fVar23 != *(float *)((longlong)pCVar7->scratchData + lVar20 + 0x50)) &&
+               (fVar22 = *(float *)((longlong)pCVar7->scratchData + lVar20 + 0x54), fVar22 != fVar23
                )) {
-              CG_DebugSphere(local_170,fVar26,&colorOrange,1,0);
+              CG_DebugSphere(local_170,fVar22,&colorOrange,1,0);
             }
             if (s_createFxTool->drawExploderLines != false) {
-              iVar22 = *(int *)((longlong)pCVar9->scratchData + lVar24 + 0x38);
-              iVar14 = 0;
-              lVar16 = 0;
+              iVar18 = *(int *)((longlong)pCVar7->scratchData + lVar20 + 0x38);
+              iVar11 = 0;
+              lVar13 = 0;
               if (0 < s_createFxDrawCount) {
                 do {
-                  if (((lVar16 != local_198) &&
-                      (lVar24 = (longlong)s_createFxDrawList[lVar16], lVar23 = lVar24 * 0x68,
-                      s_createFxTool->scratchDataState[lVar24].effectType == Exploder)) &&
-                     (*(int *)((longlong)s_createFxTool->scratchData + lVar23 + 0x38) == iVar22)) {
-                    local_d8.v[0] = (float)*(undefined4 *)(s_createFxTool->scratchData + lVar24);
-                    local_d8.v[1] = *(float *)((longlong)s_createFxTool->scratchData + lVar23 + 4);
-                    local_d8.v[2] = *(float *)((longlong)s_createFxTool->scratchData + lVar23 + 8);
+                  if (((lVar13 != local_198) &&
+                      (lVar20 = (longlong)s_createFxDrawList[lVar13], lVar19 = lVar20 * 0x68,
+                      s_createFxTool->scratchDataState[lVar20].effectType == Exploder)) &&
+                     (*(int *)((longlong)s_createFxTool->scratchData + lVar19 + 0x38) == iVar18)) {
+                    local_d8.v[0] = (float)*(undefined4 *)(s_createFxTool->scratchData + lVar20);
+                    local_d8.v[1] = *(float *)((longlong)s_createFxTool->scratchData + lVar19 + 4);
+                    local_d8.v[2] = *(float *)((longlong)s_createFxTool->scratchData + lVar19 + 8);
                     CL_AddDebugLine(local_170,&local_d8,(vec4_t *)&local_158,0,0,0);
                   }
-                  iVar14 = iVar14 + 1;
-                  lVar16 = lVar16 + 1;
-                  CVar25 = local_17c;
-                } while (iVar14 < s_createFxDrawCount);
+                  iVar11 = iVar11 + 1;
+                  lVar13 = lVar13 + 1;
+                  CVar21 = local_17c;
+                } while (iVar11 < s_createFxDrawCount);
               }
             }
           }
           else {
-            if (CVar4 == IntervalSound) {
-              pSVar19 = *(SndAliasList **)((longlong)pCVar9->scratchData + lVar24 + 0x20);
-              if (((pSVar19 != (SndAliasList *)0x0) ||
-                  (pSVar19 = SND_TryFindAlias(*(char **)((longlong)pCVar9->scratchData +
-                                                        lVar24 + 0x18)),
-                  pSVar19 != (SndAliasList *)0x0)) &&
-                 (pSVar20 = pSVar19->head, pSVar20 != (SndAlias *)0x0)) goto LAB_141c20f1a;
+            if (CVar3 == IntervalSound) {
+              pSVar16 = *(SndAliasList **)((longlong)pCVar7->scratchData + lVar20 + 0x20);
+              if (((pSVar16 != (SndAliasList *)0x0) ||
+                  (pSVar16 = SND_TryFindAlias(*(char **)((longlong)pCVar7->scratchData +
+                                                        lVar20 + 0x18)),
+                  pSVar16 != (SndAliasList *)0x0)) &&
+                 (pSVar17 = pSVar16->head, pSVar17 != (SndAlias *)0x0)) goto LAB_141c20f1a;
             }
-            else if (CVar4 != ReactiveEnt) goto LAB_141c20cca;
-            fVar26 = *(float *)((longlong)s_createFxTool->scratchData + lVar24 + 0x30);
+            else if (CVar3 != ReactiveEnt) goto LAB_141c20cca;
+            fVar22 = *(float *)((longlong)s_createFxTool->scratchData + lVar20 + 0x30);
 LAB_141c20cb7:
-            CG_DebugSphere(local_170,fVar26,&colorGreen,1,0);
+            CG_DebugSphere(local_170,fVar22,&colorGreen,1,0);
           }
         }
 LAB_141c20cca:
-        uVar12 = local_108._0_8_;
-        param_2 = (ScreenPlacement *)_local_128;
+        effectData = local_108._0_8_;
+        scrPlace = (ScreenPlacement *)_local_128;
         if (((s_createFxTool->menuDrawMode != ONLY_SHOW_HOVER_AND_SELECTED) ||
-            (pCVar2->visualState != DEFAULT)) &&
+            (pCVar1->visualState != DEFAULT)) &&
            ((((CG_CreateFx_Draw3DRepresentation
                          (local_180,(ScreenPlacement *)_local_128,local_170,&local_c8,
-                          (vec4_t *)&local_158,pCVar2,(CreateFXDataUnion *)local_108._0_8_,pcVar17,
-                          false), pCVar2->visualState == SELECTED &&
-              ((pcVar17 = CG_CreateFx_GetEffectSoundAliasName((CreateFXDataUnion *)uVar12,CVar25),
-               pcVar17 != (char *)0x0 &&
-               (bVar13 = SND_TryFindAliasForCaching(pcVar17,&local_178,local_188), bVar13)))) &&
+                          (vec4_t *)&local_158,pCVar1,(CreateFXDataUnion *)local_108._0_8_,pcVar14,
+                          false), pCVar1->visualState == SELECTED &&
+              ((pcVar14 = CG_CreateFx_GetEffectSoundAliasName
+                                    ((CreateFXDataUnion *)effectData,CVar21), pcVar14 != (char *)0x0
+               && (bVar10 = SND_TryFindAliasForCaching(pcVar14,&local_178,local_188), bVar10)))) &&
              (local_178 != (SndAliasList *)0x0)) &&
             ((((local_178->count != 0 && (local_178->head != (SndAlias *)0x0)) &&
-              (pOVar18 = SND_GetOcclusionShapeById(local_178->head->occlusionShape),
-              pOVar18 != (OcclusionShape *)0x0)) && (pOVar18->id != g_snd.defaultHash)))))) {
-          CG_CreateFx_GetEffectAngles((CreateFXDataUnion *)uVar12,CVar25,&local_118);
-          local_118.v[0] = local_118.v[0] + pOVar18->pitchOffsetAngle;
-          local_118.v[1] = local_118.v[1] + pOVar18->yawOffsetAngle;
+              (pOVar15 = SND_GetOcclusionShapeById(local_178->head->occlusionShape),
+              pOVar15 != (OcclusionShape *)0x0)) && (pOVar15->id != g_snd.defaultHash)))))) {
+          CG_CreateFx_GetEffectAngles((CreateFXDataUnion *)effectData,CVar21,&local_118);
+          local_118.v[0] = local_118.v[0] + pOVar15->pitchOffsetAngle;
+          local_118.v[1] = local_118.v[1] + pOVar15->yawOffsetAngle;
           AngleVectors(&local_118,&local_b8,(vec3_t *)0x0,(vec3_t *)0x0);
-          CG_CreateFx_GetEffectOrigin((CreateFXDataUnion *)uVar12,CVar25,&local_138);
-          fVar26 = local_178->head->distMax;
-          local_e8.v[0] = fVar26 * local_b8.v[0] + local_138.v[0];
-          local_e8.v[1] = fVar26 * local_b8.v[1] + local_138.v[1];
-          local_e8.v[2] = fVar26 * local_b8.v[2] + local_138.v[2];
-          local_f8.v[1] = (float)((uint)local_b8.v[1] ^ uVar30);
+          CG_CreateFx_GetEffectOrigin((CreateFXDataUnion *)effectData,CVar21,&local_138);
+          fVar22 = local_178->head->distMax;
+          local_e8.v[0] = fVar22 * local_b8.v[0] + local_138.v[0];
+          local_e8.v[1] = fVar22 * local_b8.v[1] + local_138.v[1];
+          local_e8.v[2] = fVar22 * local_b8.v[2] + local_138.v[2];
+          local_f8.v[1] = (float)((uint)local_b8.v[1] ^ uVar26);
           _local_148 = colorMagenta;
-          local_f8.v[0] = (float)((uint)local_b8.v[0] ^ uVar30);
-          local_f8.v[2] = (float)((uint)local_b8.v[2] ^ uVar30);
-          CG_DebugCone(&local_e8,&local_f8,pOVar18->outerAngleVolume,local_178->head->distMax,
+          local_f8.v[0] = (float)((uint)local_b8.v[0] ^ uVar26);
+          local_f8.v[2] = (float)((uint)local_b8.v[2] ^ uVar26);
+          CG_DebugCone(&local_e8,&local_f8,pOVar15->outerAngleVolume,local_178->head->distMax,
                        (vec4_t *)local_148,0,0);
-          vVar10 = _local_148;
-          local_148._4_4_ = fVar34 * (float)local_148._4_4_;
-          local_148._0_4_ = fVar34 * (float)local_148._0_4_;
-          fStack_13c = vVar10.v[3];
-          fStack_140 = fVar34 * fStack_140;
-          CG_DebugCone(&local_e8,&local_f8,pOVar18->innerAngleVolume,local_178->head->distMax,
+          vVar8 = _local_148;
+          local_148._4_4_ = fVar30 * (float)local_148._4_4_;
+          local_148._0_4_ = fVar30 * (float)local_148._0_4_;
+          fStack_13c = vVar8.v[3];
+          fStack_140 = fVar30 * fStack_140;
+          CG_DebugCone(&local_e8,&local_f8,pOVar15->innerAngleVolume,local_178->head->distMax,
                        (vec4_t *)local_148,0,0);
         }
         local_198 = local_198 + 1;
         local_184 = local_184 + 1;
-        param_1 = local_180;
+        localClientNum = local_180;
       } while (local_184 < s_createFxDrawCount);
     }
-    if (((s_createFxTool->clipboard).cursorTrace.fraction < auVar33._0_4_) &&
+    if (((s_createFxTool->clipboard).cursorTrace.fraction < auVar29._0_4_) &&
        (0 < (int)(s_createFxTool->clipboard)._padding_)) {
-      iVar22 = 0;
-      lVar16 = 0;
+      iVar18 = 0;
+      lVar13 = 0;
       do {
-        pCVar1 = (CreateFXDataUnion *)
-                 (&(s_createFxTool->clipboard)._padding_ + (longlong)iVar22 * 0xd);
-        pCVar2 = (CreateFxDataState *)((longlong)&(s_createFxTool->clipboard)._padding_ + lVar16);
-        CVar25 = pCVar2->effectType;
-        if (((CVar25 != OneshotEffect) && (CVar25 != LoopSound)) &&
-           ((CVar25 != Exploder && ((CVar25 != IntervalSound && (CVar25 != ReactiveEnt)))))) {
+        data = (CreateFXDataUnion *)
+               (&(s_createFxTool->clipboard)._padding_ + (longlong)iVar18 * 0xd);
+        pCVar1 = (CreateFxDataState *)((longlong)&(s_createFxTool->clipboard)._padding_ + lVar13);
+        CVar21 = pCVar1->effectType;
+        if (((CVar21 != OneshotEffect) && (CVar21 != LoopSound)) &&
+           ((CVar21 != Exploder && ((CVar21 != IntervalSound && (CVar21 != ReactiveEnt)))))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc31,
                              ASSERT_TYPE_ASSERT,"",
                              "CG_CreateFx_GetEffectOrigin: unhandled effect type \'%d\'");
         }
-        if (pCVar1 != (CreateFXDataUnion *)0x0) {
-          local_138.v[0] = (float)*(undefined4 *)pCVar1;
-          local_138.v[1] = (pCVar1->oneShotFxDef).origin.v[1];
-          local_138.v[2] = (pCVar1->oneShotFxDef).origin.v[2];
+        if (data != (CreateFXDataUnion *)0x0) {
+          local_138.v[0] = (float)*(undefined4 *)data;
+          local_138.v[1] = (data->oneShotFxDef).origin.v[1];
+          local_138.v[2] = (data->oneShotFxDef).origin.v[2];
         }
         CG_CreateFx_CalculateClipboardEntityOrigin(&local_138,&local_108);
-        if (pCVar2->aliasString == (char *)0x0) {
+        if (pCVar1->aliasString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xd07,
                              ASSERT_TYPE_ASSERT,"(effectState.aliasString)","%s");
         }
-        fStack_124 = fVar27;
-        local_128 = fVar27;
-        local_120 = fVar27;
+        fStack_124 = fVar23;
+        local_128 = fVar23;
+        local_120 = fVar23;
         CG_CreateFx_Draw3DRepresentation
-                  (param_1,param_2,&local_108,(vec3_t *)&local_128,&colorRedFaded,pCVar2,pCVar1,
-                   pCVar2->aliasString,true);
-        iVar22 = iVar22 + 1;
-        lVar16 = lVar16 + 0x28;
-      } while (iVar22 < (int)(s_createFxTool->clipboard)._padding_);
+                  (localClientNum,scrPlace,&local_108,(vec3_t *)&local_128,&colorRedFaded,pCVar1,
+                   data,pCVar1->aliasString,true);
+        iVar18 = iVar18 + 1;
+        lVar13 = lVar13 + 0x28;
+      } while (iVar18 < (int)(s_createFxTool->clipboard)._padding_);
     }
-    bVar13 = CL_Keys_IsCatcherActive(param_1,-1);
-    if (!bVar13) {
-      p_Var7 = s_menuPath[s_menuPathCount]->menuDrawFunction;
-      if (p_Var7 != (_func___cdecl_void_CreateFxMenuPage_ptr_ScreenPlacement_ptr *)0x0) {
-        (*p_Var7)(s_menuPath[s_menuPathCount],param_2);
+    bVar10 = CL_Keys_IsCatcherActive(localClientNum,-1);
+    if (!bVar10) {
+      p_Var6 = s_menuPath[s_menuPathCount]->menuDrawFunction;
+      if (p_Var6 != (_func___cdecl_void_CreateFxMenuPage_ptr_ScreenPlacement_ptr *)0x0) {
+        (*p_Var6)(s_menuPath[s_menuPathCount],scrPlace);
       }
-      pMVar8 = s_effectTypeMaterials[0];
-      pvVar21 = &colorWhiteFaded;
-      fVar26 = -8.0;
+      material = s_effectTypeMaterials[0];
+      color = &colorWhiteFaded;
+      fVar22 = -8.0;
       if (s_createFxTool->highlightedEffectIndex != -1) {
-        pvVar21 = &colorYellow;
+        color = &colorYellow;
       }
-      fVar31 = auVar33._0_4_;
-      CL_DrawStretchPic(param_2,-8.0,-8.0,3.0,fVar31,2,2,fVar27,fVar27,fVar31,fVar31,pvVar21,
+      fVar27 = auVar29._0_4_;
+      CL_DrawStretchPic(scrPlace,-8.0,-8.0,3.0,fVar27,2,2,fVar23,fVar23,fVar27,fVar27,color,
                         s_effectTypeMaterials[0]);
-      fVar31 = 16.0;
-      fVar32 = auVar33._0_4_;
-      CL_DrawStretchPic(param_2,fVar26,fVar26,fVar32,16.0,2,2,fVar27,fVar27,fVar32,fVar32,pvVar21,
-                        pMVar8);
-      fVar32 = auVar33._0_4_;
-      CL_DrawStretchPic(param_2,6.0,fVar26,3.0,fVar32,2,2,fVar27,fVar27,fVar32,fVar32,pvVar21,pMVar8
-                       );
-      fVar32 = auVar33._0_4_;
-      CL_DrawStretchPic(param_2,9.0,fVar26,fVar32,fVar31,2,2,fVar27,fVar27,fVar32,fVar32,pvVar21,
-                        pMVar8);
+      fVar27 = 16.0;
+      fVar28 = auVar29._0_4_;
+      CL_DrawStretchPic(scrPlace,fVar22,fVar22,fVar28,16.0,2,2,fVar23,fVar23,fVar28,fVar28,color,
+                        material);
+      fVar28 = auVar29._0_4_;
+      CL_DrawStretchPic(scrPlace,6.0,fVar22,3.0,fVar28,2,2,fVar23,fVar23,fVar28,fVar28,color,
+                        material);
+      fVar28 = auVar29._0_4_;
+      CL_DrawStretchPic(scrPlace,9.0,fVar22,fVar28,fVar27,2,2,fVar23,fVar23,fVar28,fVar28,color,
+                        material);
     }
-    iVar22 = R_TextHeight(cls.consoleFont);
-    fVar27 = (float)iVar22;
-    fVar26 = (float)cls.vidConfig.displayHeight - fVar27;
-    pcVar17 = va("Version %s Rate:%g Snap2Angle:%d Snap2Normal:%s");
-    lVar16 = -1;
+    iVar18 = R_TextHeight(cls.consoleFont);
+    fVar23 = (float)iVar18;
+    fVar22 = (float)cls.vidConfig.displayHeight - fVar23;
+    pcVar14 = va("Version %s Rate:%g Snap2Angle:%d Snap2Normal:%s");
+    lVar13 = -1;
     do {
-      lVar16 = lVar16 + 1;
-    } while (pcVar17[lVar16] != '\0');
-    CL_DrawTextPhysical(pcVar17,(int)lVar16,cls.consoleFont,fVar27,fVar26,auVar33._0_4_,
-                        auVar33._0_4_,&colorWhite,0);
-    bVar13 = NET_RemoteDbgHostConsoleConnected();
-    fVar26 = 50.0;
-    if ((!bVar13) ||
-       (pcVar15 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0),
-       s_createFxTool->lastProbeSuccess < pcVar15->time + -15000)) {
-      iVar22 = R_TextHeight(cls.bigDevFont);
-      iVar14 = R_TextWidth("NX Launcher Missing",0x7fffffff,cls.bigDevFont,iVar22 * 2);
+      lVar13 = lVar13 + 1;
+    } while (pcVar14[lVar13] != '\0');
+    CL_DrawTextPhysical(pcVar14,(int)lVar13,cls.consoleFont,fVar23,fVar22,auVar29._0_4_,
+                        auVar29._0_4_,&colorWhite,0);
+    bVar10 = NET_RemoteDbgHostConsoleConnected();
+    fVar22 = 50.0;
+    if ((!bVar10) ||
+       (pcVar12 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0),
+       s_createFxTool->lastProbeSuccess < pcVar12->time + -15000)) {
+      iVar18 = R_TextHeight(cls.bigDevFont);
+      iVar11 = R_TextWidth("NX Launcher Missing",0x7fffffff,cls.bigDevFont,iVar18 * 2);
       CL_DrawTextPhysical("NX Launcher Missing",0x13,cls.bigDevFont,
-                          ((param_2->realViewportSize).v[0] - (float)iVar14) * fVar34,
-                          (float)(iVar22 * 2) + fVar26,auVar33._0_4_,auVar33._0_4_,&colorRed,0);
+                          ((scrPlace->realViewportSize).v[0] - (float)iVar11) * fVar30,
+                          (float)(iVar18 * 2) + fVar22,auVar29._0_4_,auVar29._0_4_,&colorRed,0);
     }
-    pcVar15 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pCVar9 = s_createFxTool;
-    if ((pcVar15->time < s_createFxTool->statusMessageTimeout) &&
+    pcVar12 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    pCVar7 = s_createFxTool;
+    if ((pcVar12->time < s_createFxTool->statusMessageTimeout) &&
        (s_createFxTool->statusMessageBuffer[0] != '\0')) {
-      iVar22 = R_TextHeight(cls.bigDevFont);
-      iVar22 = R_TextWidth(pCVar9->statusMessageBuffer,0x7fffffff,cls.bigDevFont,iVar22);
-      lVar16 = -1;
+      iVar18 = R_TextHeight(cls.bigDevFont);
+      iVar18 = R_TextWidth(pCVar7->statusMessageBuffer,0x7fffffff,cls.bigDevFont,iVar18);
+      lVar13 = -1;
       do {
-        lVar23 = lVar16 + 1;
-        lVar24 = lVar16 + 1;
-        lVar16 = lVar23;
-      } while (pCVar9->statusMessageBuffer[lVar24] != '\0');
-      CL_DrawTextPhysical(pCVar9->statusMessageBuffer,(int)lVar23,cls.bigDevFont,
-                          ((param_2->realViewportSize).v[0] - (float)iVar22) * fVar34,fVar26,
-                          auVar33._0_4_,auVar33._0_4_,&s_createFxTool->statusMessageColor,0);
+        lVar19 = lVar13 + 1;
+        lVar20 = lVar13 + 1;
+        lVar13 = lVar19;
+      } while (pCVar7->statusMessageBuffer[lVar20] != '\0');
+      CL_DrawTextPhysical(pCVar7->statusMessageBuffer,(int)lVar19,cls.bigDevFont,
+                          ((scrPlace->realViewportSize).v[0] - (float)iVar18) * fVar30,fVar22,
+                          auVar29._0_4_,auVar29._0_4_,&s_createFxTool->statusMessageColor,0);
     }
   }
   return;
@@ -8390,7 +8402,7 @@ LAB_141c20cca:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_HandleMouseEvents(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl CG_CreateFx_HandleMouseEvents(LocalClientNum_t localClientNum,int dx,int dy)
 
 {
   return;
@@ -8427,32 +8439,32 @@ void __cdecl CG_CreateFx_ClearRedoStack(void)
   uint *puVar1;
   ushort uVar2;
   uint uVar3;
-  CreateFxCommand *pCVar4;
-  CreateFxTool *pCVar5;
-  ulonglong uVar6;
+  CreateFxCommand *p_addr;
+  CreateFxTool *pCVar4;
+  ulonglong uVar5;
   
   uVar3 = (s_createFxTool->redoCount).m_count;
-  pCVar5 = s_createFxTool;
+  pCVar4 = s_createFxTool;
   do {
     if (uVar3 == 0) {
-      s_createFxTool = pCVar5;
+      s_createFxTool = pCVar4;
       return;
     }
-    s_createFxTool = pCVar5;
-    if ((pCVar5->redoCount).m_count == 0) {
+    s_createFxTool = pCVar4;
+    if ((pCVar4->redoCount).m_count == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1fe,
                          ASSERT_TYPE_ASSERT,"(!empty())","%s");
     }
-    puVar1 = &(pCVar5->redoCount).m_top;
+    puVar1 = &(pCVar4->redoCount).m_top;
     *puVar1 = *puVar1 - 1;
-    puVar1 = &(pCVar5->redoCount).m_count;
+    puVar1 = &(pCVar4->redoCount).m_count;
     *puVar1 = *puVar1 - 1;
-    uVar2 = (pCVar5->redoCount).pool[(pCVar5->redoCount).m_top & 0x3fff];
+    uVar2 = (pCVar4->redoCount).pool[(pCVar4->redoCount).m_top & 0x3fff];
     if (uVar2 != 0) {
-      uVar6 = (ulonglong)uVar2;
+      uVar5 = (ulonglong)uVar2;
       do {
-        pCVar5 = s_createFxTool;
+        pCVar4 = s_createFxTool;
         if ((s_createFxTool->redoBuffer).m_count == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1fe,
@@ -8460,20 +8472,20 @@ void __cdecl CG_CreateFx_ClearRedoStack(void)
         }
         puVar1 = &(s_createFxTool->redoBuffer).m_top;
         *puVar1 = *puVar1 - 1;
-        puVar1 = &(pCVar5->redoBuffer).m_count;
+        puVar1 = &(pCVar4->redoBuffer).m_count;
         *puVar1 = *puVar1 - 1;
-        pCVar4 = (pCVar5->redoBuffer).pool[(ushort)(pCVar5->redoBuffer).m_top];
-        if (pCVar4 == (CreateFxCommand *)0x0) {
+        p_addr = (pCVar4->redoBuffer).pool[(ushort)(pCVar4->redoBuffer).m_top];
+        if (p_addr == (CreateFxCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x154b,
                              ASSERT_TYPE_ASSERT,"(redoCommand)","%s");
         }
-        ntl::nxheap::free((nxheap *)&s_createFxCommandHeap,pCVar4);
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        ntl::nxheap::free((nxheap *)&s_createFxCommandHeap,p_addr);
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
     uVar3 = (s_createFxTool->redoCount).m_count;
-    pCVar5 = s_createFxTool;
+    pCVar4 = s_createFxTool;
   } while( true );
 }
 
@@ -8776,11 +8788,11 @@ void __cdecl CG_CreateFx_DiscardUndoSequence(void)
 {
   uint *puVar1;
   uint uVar2;
-  CreateFxCommand *pCVar3;
-  CreateFxTool *pCVar4;
-  ushort uVar5;
+  CreateFxCommand *p_addr;
+  CreateFxTool *pCVar3;
+  ushort uVar4;
   
-  pCVar4 = s_createFxTool;
+  pCVar3 = s_createFxTool;
   if ((s_createFxTool->undoCount).m_count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1580,
@@ -8790,29 +8802,29 @@ void __cdecl CG_CreateFx_DiscardUndoSequence(void)
     uVar2 = (s_createFxTool->undoCount).m_bottom;
     puVar1 = &(s_createFxTool->undoCount).m_count;
     *puVar1 = *puVar1 - 1;
-    (pCVar4->undoCount).m_bottom = uVar2 + 1;
-    uVar5 = (pCVar4->undoCount).pool[uVar2 & 0x3fff];
-    pCVar4 = s_createFxTool;
+    (pCVar3->undoCount).m_bottom = uVar2 + 1;
+    uVar4 = (pCVar3->undoCount).pool[uVar2 & 0x3fff];
+    pCVar3 = s_createFxTool;
     while( true ) {
-      if (uVar5 == 0) {
-        s_createFxTool = pCVar4;
+      if (uVar4 == 0) {
+        s_createFxTool = pCVar3;
         return;
       }
-      s_createFxTool = pCVar4;
-      if ((pCVar4->undoBuffer).m_count == 0) break;
-      uVar2 = (pCVar4->undoBuffer).m_bottom;
-      puVar1 = &(pCVar4->undoBuffer).m_count;
+      s_createFxTool = pCVar3;
+      if ((pCVar3->undoBuffer).m_count == 0) break;
+      uVar2 = (pCVar3->undoBuffer).m_bottom;
+      puVar1 = &(pCVar3->undoBuffer).m_count;
       *puVar1 = *puVar1 - 1;
-      (pCVar4->undoBuffer).m_bottom = uVar2 + 1;
-      pCVar3 = (pCVar4->undoBuffer).pool[uVar2 & 0xffff];
-      if (pCVar3 == (CreateFxCommand *)0x0) {
+      (pCVar3->undoBuffer).m_bottom = uVar2 + 1;
+      p_addr = (pCVar3->undoBuffer).pool[uVar2 & 0xffff];
+      if (p_addr == (CreateFxCommand *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1586,
                            ASSERT_TYPE_ASSERT,"(oldestCommand)","%s");
       }
-      ntl::nxheap::free((nxheap *)&s_createFxCommandHeap,pCVar3);
-      uVar5 = uVar5 - 1;
-      pCVar4 = s_createFxTool;
+      ntl::nxheap::free((nxheap *)&s_createFxCommandHeap,p_addr);
+      uVar4 = uVar4 - 1;
+      pCVar3 = s_createFxTool;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1ed,
@@ -8848,7 +8860,7 @@ void __cdecl CG_CreateFx_DiscardUndoSequence(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_PushUndoSequence(ushort param_1)
+void __cdecl CG_CreateFx_PushUndoSequence(ushort commandCount)
 
 {
   uint *puVar1;
@@ -8863,7 +8875,7 @@ void __cdecl CG_CreateFx_PushUndoSequence(ushort param_1)
     }
   }
   pCVar2 = s_createFxTool;
-  (s_createFxTool->undoCount).pool[(s_createFxTool->undoCount).m_top & 0x3fff] = param_1;
+  (s_createFxTool->undoCount).pool[(s_createFxTool->undoCount).m_top & 0x3fff] = commandCount;
   puVar1 = &(pCVar2->undoCount).m_top;
   *puVar1 = *puVar1 + 1;
   puVar1 = &(pCVar2->undoCount).m_count;
@@ -8897,7 +8909,7 @@ void __cdecl CG_CreateFx_PushUndoSequence(ushort param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_PushUndoCommand(CreateFxCommand *param_1)
+void __cdecl CG_CreateFx_PushUndoCommand(CreateFxCommand *command)
 
 {
   uint *puVar1;
@@ -8917,7 +8929,7 @@ void __cdecl CG_CreateFx_PushUndoCommand(CreateFxCommand *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(!full())","%s");
   }
-  (s_createFxTool->undoBuffer).pool[(ushort)(s_createFxTool->undoBuffer).m_top] = param_1;
+  (s_createFxTool->undoBuffer).pool[(ushort)(s_createFxTool->undoBuffer).m_top] = command;
   puVar1 = &(pCVar2->undoBuffer).m_top;
   *puVar1 = *puVar1 + 1;
   puVar1 = &(pCVar2->undoBuffer).m_count;
@@ -8947,7 +8959,7 @@ void __cdecl CG_CreateFx_PushUndoCommand(CreateFxCommand *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SaveSelectionToBuffer(CreateFxEffectBuffer_t *param_1)
+void __cdecl CG_CreateFx_SaveSelectionToBuffer(CreateFxEffectBuffer_t *buffer)
 
 {
   CreateFXDataUnion *pCVar1;
@@ -8975,7 +8987,7 @@ void __cdecl CG_CreateFx_SaveSelectionToBuffer(CreateFxEffectBuffer_t *param_1)
   
   pCVar16 = s_createFxTool;
   iVar21 = s_createFxTool->selectedEffectTotal;
-  param_1->effectTotal = iVar21;
+  buffer->effectTotal = iVar21;
   if (0 < iVar21) {
     piVar20 = pCVar16->selectedEffectList;
     iVar21 = 0;
@@ -8988,7 +9000,7 @@ void __cdecl CG_CreateFx_SaveSelectionToBuffer(CreateFxEffectBuffer_t *param_1)
       uVar5 = *(undefined8 *)((longlong)pCVar1 + 8);
       uVar6 = *(undefined8 *)((longlong)pCVar1 + 0x10);
       uVar7 = *(undefined8 *)((longlong)pCVar1 + 0x18);
-      pCVar18 = param_1->effectData + iVar21;
+      pCVar18 = buffer->effectData + iVar21;
       *(undefined8 *)pCVar18 = *(undefined8 *)pCVar1;
       *(undefined8 *)((longlong)pCVar18 + 8) = uVar5;
       *(undefined8 *)((longlong)pCVar18 + 0x10) = uVar6;
@@ -9019,7 +9031,7 @@ void __cdecl CG_CreateFx_SaveSelectionToBuffer(CreateFxEffectBuffer_t *param_1)
       uVar14 = *(undefined4 *)&pCVar3->field_0xc;
       pcVar8 = pCVar3->aliasString;
       pCVar9 = pCVar3->layer;
-      pCVar4 = param_1->effectDataState + iVar21;
+      pCVar4 = buffer->effectDataState + iVar21;
       pCVar4->selected = pCVar3->selected;
       pCVar4->occluded = bVar10;
       *(undefined2 *)&pCVar4->field_0x2 = uVar11;
@@ -9029,10 +9041,10 @@ void __cdecl CG_CreateFx_SaveSelectionToBuffer(CreateFxEffectBuffer_t *param_1)
       pCVar4->aliasString = pcVar8;
       pCVar4->layer = pCVar9;
       uVar15 = pCVar3->nextTime;
-      param_1->effectDataState[iVar21].effectHandle = pCVar3->effectHandle;
-      param_1->effectDataState[iVar21].nextTime = uVar15;
+      buffer->effectDataState[iVar21].effectHandle = pCVar3->effectHandle;
+      buffer->effectDataState[iVar21].nextTime = uVar15;
       iVar21 = iVar22;
-    } while (iVar22 < param_1->effectTotal);
+    } while (iVar22 < buffer->effectTotal);
   }
   return;
 }
@@ -9148,7 +9160,7 @@ void __cdecl CG_CreateFx_InsertNewFx(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_CopyToClipboard(LocalClientNum_t param_1)
+void __cdecl CG_CreateFx_CopyToClipboard(LocalClientNum_t localClientNum)
 
 {
   longlong *plVar1;
@@ -9245,20 +9257,20 @@ void __cdecl CG_CreateFx_CopyToClipboard(LocalClientNum_t param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_PasteClipboard(vec3_t *param_1)
+void __cdecl CG_CreateFx_PasteClipboard(vec3_t *pasteOrigin)
 
 {
-  CreateFXDataUnion *pCVar1;
-  longlong *plVar2;
-  int iVar3;
+  CreateFXDataUnion *effectData;
+  longlong *plVar1;
+  int iVar2;
+  CreateFxCommand CVar3;
   CreateFxCommand CVar4;
   CreateFxCommand CVar5;
-  CreateFxCommand CVar6;
-  CreateFxTool *pCVar7;
-  ulonglong uVar8;
-  CreateFxCommand *pCVar9;
-  int iVar10;
-  longlong lVar11;
+  CreateFxTool *pCVar6;
+  ulonglong uVar7;
+  CreateFxCommand *command;
+  int iVar8;
+  longlong lVar9;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -9266,92 +9278,92 @@ void __cdecl CG_CreateFx_PasteClipboard(vec3_t *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
   CG_CreateFx_ClearSelection();
-  iVar10 = 0;
+  iVar8 = 0;
   if (0 < (int)(s_createFxTool->clipboard)._padding_) {
-    lVar11 = 0;
+    lVar9 = 0;
     do {
-      pCVar7 = s_createFxTool;
-      iVar3 = *(int *)((longlong)&(s_createFxTool->clipboard)._padding_ + lVar11);
-      plVar2 = &(s_createFxTool->clipboard)._padding_ + (longlong)iVar10 * 0xd;
-      if ((((iVar3 != 1) && (iVar3 != 2)) && (iVar3 != 3)) && ((iVar3 != 4 && (iVar3 != 5)))) {
+      pCVar6 = s_createFxTool;
+      iVar2 = *(int *)((longlong)&(s_createFxTool->clipboard)._padding_ + lVar9);
+      plVar1 = &(s_createFxTool->clipboard)._padding_ + (longlong)iVar8 * 0xd;
+      if ((((iVar2 != 1) && (iVar2 != 2)) && (iVar2 != 3)) && ((iVar2 != 4 && (iVar2 != 5)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc31,
                            ASSERT_TYPE_ASSERT,"",
                            "CG_CreateFx_GetEffectOrigin: unhandled effect type \'%d\'");
       }
-      if (plVar2 != (longlong *)0x0) {
-        local_58.v[0] = (float)*(undefined4 *)plVar2;
-        local_58.v[1] = *(float *)((longlong)plVar2 + 4);
-        local_58.v[2] = (float)*(undefined4 *)(plVar2 + 1);
+      if (plVar1 != (longlong *)0x0) {
+        local_58.v[0] = (float)*(undefined4 *)plVar1;
+        local_58.v[1] = *(float *)((longlong)plVar1 + 4);
+        local_58.v[2] = (float)*(undefined4 *)(plVar1 + 1);
       }
       CG_CreateFx_CalculateClipboardEntityOrigin(&local_58,&local_48);
       CG_CreateFx_ClearRedoStack();
-      uVar8 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
-      while (uVar8 < 0x80) {
+      uVar7 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
+      while (uVar7 < 0x80) {
         CG_CreateFx_DiscardUndoSequence();
-        uVar8 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
+        uVar7 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
       }
-      pCVar9 = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x80,4,true);
-      if (pCVar9 == (CreateFxCommand *)0x0) {
+      command = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x80,4,true);
+      if (command == (CreateFxCommand *)0x0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144286130);
       }
-      *(undefined4 *)(pCVar9 + 1) = 0xffffffff;
-      *pCVar9 = (CreateFxCommand)&CreateFxInsertEffectCopyCommand::_vftable_;
-      pCVar1 = (CreateFXDataUnion *)(pCVar9 + 2);
-      *(undefined4 *)&pCVar9[1].field_0x4 =
-           *(undefined4 *)((longlong)&(pCVar7->clipboard)._padding_ + lVar11);
-      CVar4 = *(CreateFxCommand *)(plVar2 + 1);
-      CVar5 = *(CreateFxCommand *)(plVar2 + 2);
-      CVar6 = *(CreateFxCommand *)(plVar2 + 3);
-      *(longlong *)pCVar1 = *plVar2;
-      pCVar9[3] = CVar4;
-      pCVar9[4] = CVar5;
-      pCVar9[5] = CVar6;
-      CVar4 = *(CreateFxCommand *)(plVar2 + 5);
-      CVar5 = *(CreateFxCommand *)(plVar2 + 6);
-      CVar6 = *(CreateFxCommand *)(plVar2 + 7);
-      pCVar9[6] = *(CreateFxCommand *)(plVar2 + 4);
-      pCVar9[7] = CVar4;
-      pCVar9[8] = CVar5;
-      pCVar9[9] = CVar6;
-      CVar4 = *(CreateFxCommand *)(plVar2 + 9);
-      CVar5 = *(CreateFxCommand *)(plVar2 + 10);
-      CVar6 = *(CreateFxCommand *)(plVar2 + 0xb);
-      pCVar9[10] = *(CreateFxCommand *)(plVar2 + 8);
-      pCVar9[0xb] = CVar4;
-      pCVar9[0xc] = CVar5;
-      pCVar9[0xd] = CVar6;
-      pCVar9[0xe] = *(CreateFxCommand *)(plVar2 + 0xc);
-      iVar3 = *(int *)&pCVar9[1].field_0x4;
-      if (((iVar3 != 1) && (iVar3 != 2)) && ((iVar3 != 3 && ((iVar3 != 4 && (iVar3 != 5)))))) {
+      *(undefined4 *)(command + 1) = 0xffffffff;
+      *command = (CreateFxCommand)&CreateFxInsertEffectCopyCommand::_vftable_;
+      effectData = (CreateFXDataUnion *)(command + 2);
+      *(undefined4 *)&command[1].field_0x4 =
+           *(undefined4 *)((longlong)&(pCVar6->clipboard)._padding_ + lVar9);
+      CVar3 = *(CreateFxCommand *)(plVar1 + 1);
+      CVar4 = *(CreateFxCommand *)(plVar1 + 2);
+      CVar5 = *(CreateFxCommand *)(plVar1 + 3);
+      *(longlong *)effectData = *plVar1;
+      command[3] = CVar3;
+      command[4] = CVar4;
+      command[5] = CVar5;
+      CVar3 = *(CreateFxCommand *)(plVar1 + 5);
+      CVar4 = *(CreateFxCommand *)(plVar1 + 6);
+      CVar5 = *(CreateFxCommand *)(plVar1 + 7);
+      command[6] = *(CreateFxCommand *)(plVar1 + 4);
+      command[7] = CVar3;
+      command[8] = CVar4;
+      command[9] = CVar5;
+      CVar3 = *(CreateFxCommand *)(plVar1 + 9);
+      CVar4 = *(CreateFxCommand *)(plVar1 + 10);
+      CVar5 = *(CreateFxCommand *)(plVar1 + 0xb);
+      command[10] = *(CreateFxCommand *)(plVar1 + 8);
+      command[0xb] = CVar3;
+      command[0xc] = CVar4;
+      command[0xd] = CVar5;
+      command[0xe] = *(CreateFxCommand *)(plVar1 + 0xc);
+      iVar2 = *(int *)&command[1].field_0x4;
+      if (((iVar2 != 1) && (iVar2 != 2)) && ((iVar2 != 3 && ((iVar2 != 4 && (iVar2 != 5)))))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc64,
                            ASSERT_TYPE_ASSERT,"",
                            "CG_CreateFx_SetEffectOrigin: unhandled effect type \'%d\'");
       }
-      if (pCVar1 != (CreateFXDataUnion *)0x0) {
-        *(float *)pCVar1 = local_48.v[0];
-        *(float *)(pCVar9 + 3) = local_48.v[2];
-        *(float *)&pCVar9[2].field_0x4 = local_48.v[1];
+      if (effectData != (CreateFXDataUnion *)0x0) {
+        *(float *)effectData = local_48.v[0];
+        *(float *)(command + 3) = local_48.v[2];
+        *(float *)&command[2].field_0x4 = local_48.v[1];
       }
-      CG_CreateFx_OrientEffect(pCVar1,*(CreateFxEffectType *)&pCVar9[1].field_0x4);
+      CG_CreateFx_OrientEffect(effectData,*(CreateFxEffectType *)&command[1].field_0x4);
       if (s_createFxTool->activeLayer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x23e1,
                            ASSERT_TYPE_ASSERT,"(s_createFxTool->activeLayer)","%s");
       }
-      pCVar9[0xf] = (CreateFxCommand)s_createFxTool->activeLayer;
-      (**(code **)*pCVar9)(pCVar9);
-      CG_CreateFx_PushUndoCommand(pCVar9);
-      if (*(int *)(pCVar9 + 1) == -1) {
+      command[0xf] = (CreateFxCommand)s_createFxTool->activeLayer;
+      (**(code **)*command)(command);
+      CG_CreateFx_PushUndoCommand(command);
+      if (*(int *)(command + 1) == -1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x51e,
                            ASSERT_TYPE_ASSERT,"(m_effectIndex != INVALID_EFFECT_INDEX)","%s");
       }
-      CG_CreateFx_SelectFx(*(int *)(pCVar9 + 1),true);
-      iVar10 = iVar10 + 1;
-      lVar11 = lVar11 + 0x28;
-    } while (iVar10 < (int)(s_createFxTool->clipboard)._padding_);
+      CG_CreateFx_SelectFx(*(int *)(command + 1),true);
+      iVar8 = iVar8 + 1;
+      lVar9 = lVar9 + 0x28;
+    } while (iVar8 < (int)(s_createFxTool->clipboard)._padding_);
   }
   CG_CreateFx_PushUndoSequence((ushort)(s_createFxTool->clipboard)._padding_);
   return;
@@ -9395,9 +9407,9 @@ void __cdecl CG_CreateFx_DeleteSelection(void)
   int iVar6;
   CreateFxTool *pCVar7;
   ulonglong uVar8;
-  CreateFxCommand *pCVar9;
+  CreateFxCommand *command;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
   if (0 < (s_createFxTool->editBuffer).effectTotal) {
     s_interruptCommandActive = true;
@@ -9411,53 +9423,53 @@ void __cdecl CG_CreateFx_DeleteSelection(void)
       return;
     }
     iVar2 = s_createFxTool->selectedEffectList[0];
-    lVar11 = (longlong)iVar2;
+    lVar10 = (longlong)iVar2;
     CG_CreateFx_ClearRedoStack();
     uVar8 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
     while (uVar8 < 0x80) {
       CG_CreateFx_DiscardUndoSequence();
       uVar8 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
     }
-    pCVar9 = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x80,4,true);
-    if (pCVar9 == (CreateFxCommand *)0x0) {
+    command = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x80,4,true);
+    if (command == (CreateFxCommand *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144286130);
     }
     pCVar7 = s_createFxTool;
-    *pCVar9 = (CreateFxCommand)&CreateFxDeleteCommand::_vftable_;
-    *(undefined4 *)&pCVar9[1].field_0x4 = 0;
-    *(int *)(pCVar9 + 1) = iVar2;
-    if (pCVar7->scratchDataState[lVar11].effectType == None) break;
-    *(CreateFxEffectType *)&pCVar9[1].field_0x4 = pCVar7->scratchDataState[lVar11].effectType;
-    pCVar9[0xf] = (CreateFxCommand)pCVar7->scratchDataState[lVar11].layer;
+    *command = (CreateFxCommand)&CreateFxDeleteCommand::_vftable_;
+    *(undefined4 *)&command[1].field_0x4 = 0;
+    *(int *)(command + 1) = iVar2;
+    if (pCVar7->scratchDataState[lVar10].effectType == None) break;
+    *(CreateFxEffectType *)&command[1].field_0x4 = pCVar7->scratchDataState[lVar10].effectType;
+    command[0xf] = (CreateFxCommand)pCVar7->scratchDataState[lVar10].layer;
     pCVar7 = s_createFxTool;
-    lVar10 = lVar11 * 0x68;
-    pCVar1 = (CreateFxCommand *)(s_createFxTool->scratchData + lVar11);
+    lVar9 = lVar10 * 0x68;
+    pCVar1 = (CreateFxCommand *)(s_createFxTool->scratchData + lVar10);
     CVar3 = pCVar1[1];
     CVar4 = pCVar1[2];
     CVar5 = pCVar1[3];
-    pCVar9[2] = *pCVar1;
-    pCVar9[3] = CVar3;
-    pCVar9[4] = CVar4;
-    pCVar9[5] = CVar5;
-    pCVar1 = (CreateFxCommand *)((longlong)pCVar7->scratchData + lVar10 + 0x20);
+    command[2] = *pCVar1;
+    command[3] = CVar3;
+    command[4] = CVar4;
+    command[5] = CVar5;
+    pCVar1 = (CreateFxCommand *)((longlong)pCVar7->scratchData + lVar9 + 0x20);
     CVar3 = pCVar1[1];
     CVar4 = pCVar1[2];
     CVar5 = pCVar1[3];
-    pCVar9[6] = *pCVar1;
-    pCVar9[7] = CVar3;
-    pCVar9[8] = CVar4;
-    pCVar9[9] = CVar5;
-    pCVar1 = (CreateFxCommand *)((longlong)pCVar7->scratchData + lVar10 + 0x40);
+    command[6] = *pCVar1;
+    command[7] = CVar3;
+    command[8] = CVar4;
+    command[9] = CVar5;
+    pCVar1 = (CreateFxCommand *)((longlong)pCVar7->scratchData + lVar9 + 0x40);
     CVar3 = pCVar1[1];
     CVar4 = pCVar1[2];
     CVar5 = pCVar1[3];
-    pCVar9[10] = *pCVar1;
-    pCVar9[0xb] = CVar3;
-    pCVar9[0xc] = CVar4;
-    pCVar9[0xd] = CVar5;
-    pCVar9[0xe] = *(CreateFxCommand *)((longlong)pCVar7->scratchData + lVar10 + 0x60);
-    (**(code **)*pCVar9)(pCVar9);
-    CG_CreateFx_PushUndoCommand(pCVar9);
+    command[10] = *pCVar1;
+    command[0xb] = CVar3;
+    command[0xc] = CVar4;
+    command[0xd] = CVar5;
+    command[0xe] = *(CreateFxCommand *)((longlong)pCVar7->scratchData + lVar9 + 0x60);
+    (**(code **)*command)(command);
+    CG_CreateFx_PushUndoCommand(command);
     iVar2 = s_createFxTool->selectedEffectTotal;
   }
                     /* WARNING: Subroutine does not return */
@@ -9492,7 +9504,7 @@ void __cdecl CG_CreateFx_DeleteSelection(void)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_OrientEffect(CreateFXDataUnion *param_1,CreateFxEffectType param_2)
+void __cdecl CG_CreateFx_OrientEffect(CreateFXDataUnion *effectData,CreateFxEffectType effectType)
 
 {
   undefined1 auStackY_58 [32];
@@ -9504,18 +9516,18 @@ void __cdecl CG_CreateFx_OrientEffect(CreateFXDataUnion *param_1,CreateFxEffectT
      ((s_createFxTool->clipboard).cursorTrace.fraction < 1.0)) {
     vectoangles(&(s_createFxTool->clipboard).cursorTrace.normal,&local_28);
     local_28.v[0] = AngleNormalize360(local_28.v[0] + 90.0);
-    if (((param_2 != OneshotEffect) &&
-        (((param_2 != LoopSound && (param_2 != Exploder)) && (param_2 != IntervalSound)))) &&
-       (param_2 != ReactiveEnt)) {
+    if (((effectType != OneshotEffect) &&
+        (((effectType != LoopSound && (effectType != Exploder)) && (effectType != IntervalSound))))
+       && (effectType != ReactiveEnt)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xcca,
                          ASSERT_TYPE_ASSERT,"",
                          "CG_CreateFx_SetEffectAngles: unhandled effect type \'%d\'");
     }
-    if (&(param_1->oneShotFxDef).angles != (vec3_t *)0x0) {
-      (param_1->oneShotFxDef).angles.v[0] = local_28.v[0];
-      (param_1->oneShotFxDef).angles.v[1] = local_28.v[1];
-      (param_1->oneShotFxDef).angles.v[2] = local_28.v[2];
+    if (&(effectData->oneShotFxDef).angles != (vec3_t *)0x0) {
+      (effectData->oneShotFxDef).angles.v[0] = local_28.v[0];
+      (effectData->oneShotFxDef).angles.v[1] = local_28.v[1];
+      (effectData->oneShotFxDef).angles.v[2] = local_28.v[2];
     }
   }
   return;
@@ -9551,17 +9563,17 @@ void __cdecl CG_CreateFx_OrientEffect(CreateFXDataUnion *param_1,CreateFxEffectT
 void __cdecl CG_CreateFx_MoveSelectionToCursor(void)
 
 {
-  CreateFXDataUnion *pCVar1;
-  uint uVar2;
-  CreateFxEffectType CVar3;
-  CreateFxTool *pCVar4;
-  int iVar5;
-  longlong lVar6;
+  CreateFXDataUnion *effectData;
+  uint storageIndex;
+  CreateFxEffectType effectType;
+  CreateFxTool *pCVar1;
+  int iVar2;
+  longlong lVar3;
+  float fVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
   float local_res8;
   
   if (1.0 <= (s_createFxTool->clipboard).cursorTrace.fraction) {
@@ -9574,61 +9586,62 @@ void __cdecl CG_CreateFx_MoveSelectionToCursor(void)
     s_interruptCommandActive = true;
     CG_CreateFx_OnEditEnd();
   }
-  pCVar4 = s_createFxTool;
+  pCVar1 = s_createFxTool;
   CG_CreateFx_SaveSelectionToBuffer(&s_createFxTool->editBuffer);
-  fVar9 = (pCVar4->clipboard).cursorTrace.position.v[0] - (pCVar4->selectionCenter).v[0];
-  fVar11 = (pCVar4->clipboard).cursorTrace.position.v[2] - (pCVar4->selectionCenter).v[2];
-  fVar10 = (pCVar4->clipboard).cursorTrace.position.v[1] - (pCVar4->selectionCenter).v[1];
-  iVar5 = 0;
-  if (0 < pCVar4->selectedEffectTotal) {
-    lVar6 = 0x6e00dc;
-    fVar7 = local_res8;
-    fVar8 = local_res8;
+  fVar6 = (pCVar1->clipboard).cursorTrace.position.v[0] - (pCVar1->selectionCenter).v[0];
+  fVar8 = (pCVar1->clipboard).cursorTrace.position.v[2] - (pCVar1->selectionCenter).v[2];
+  fVar7 = (pCVar1->clipboard).cursorTrace.position.v[1] - (pCVar1->selectionCenter).v[1];
+  iVar2 = 0;
+  if (0 < pCVar1->selectedEffectTotal) {
+    lVar3 = 0x6e00dc;
+    fVar4 = local_res8;
+    fVar5 = local_res8;
     do {
-      uVar2 = *(uint *)(&pCVar4->inited + lVar6);
-      pCVar1 = pCVar4->scratchData + (int)uVar2;
-      CVar3 = pCVar4->scratchDataState[(int)uVar2].effectType;
-      if ((((CVar3 != OneshotEffect) && (CVar3 != LoopSound)) && (CVar3 != Exploder)) &&
-         ((CVar3 != IntervalSound && (CVar3 != ReactiveEnt)))) {
+      storageIndex = *(uint *)(&pCVar1->inited + lVar3);
+      effectData = pCVar1->scratchData + (int)storageIndex;
+      effectType = pCVar1->scratchDataState[(int)storageIndex].effectType;
+      if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder))
+         && ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc31,
                            ASSERT_TYPE_ASSERT,"",
                            "CG_CreateFx_GetEffectOrigin: unhandled effect type \'%d\'");
       }
-      if (pCVar1 != (CreateFXDataUnion *)0x0) {
-        fVar8 = *(float *)pCVar1;
-        local_res8 = (pCVar1->oneShotFxDef).origin.v[1];
-        fVar7 = (pCVar1->oneShotFxDef).origin.v[2];
+      if (effectData != (CreateFXDataUnion *)0x0) {
+        fVar5 = *(float *)effectData;
+        local_res8 = (effectData->oneShotFxDef).origin.v[1];
+        fVar4 = (effectData->oneShotFxDef).origin.v[2];
       }
-      fVar8 = fVar8 + fVar9;
-      local_res8 = local_res8 + fVar10;
-      fVar7 = fVar7 + fVar11;
-      if (((CVar3 != OneshotEffect) && (CVar3 != LoopSound)) &&
-         ((CVar3 != Exploder && ((CVar3 != IntervalSound && (CVar3 != ReactiveEnt)))))) {
+      fVar5 = fVar5 + fVar6;
+      local_res8 = local_res8 + fVar7;
+      fVar4 = fVar4 + fVar8;
+      if (((effectType != OneshotEffect) && (effectType != LoopSound)) &&
+         ((effectType != Exploder && ((effectType != IntervalSound && (effectType != ReactiveEnt))))
+         )) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc64,
                            ASSERT_TYPE_ASSERT,"",
                            "CG_CreateFx_SetEffectOrigin: unhandled effect type \'%d\'");
       }
-      if (pCVar1 != (CreateFXDataUnion *)0x0) {
-        *(float *)pCVar1 = fVar8;
-        (pCVar1->oneShotFxDef).origin.v[1] = local_res8;
-        (pCVar1->oneShotFxDef).origin.v[2] = fVar7;
+      if (effectData != (CreateFXDataUnion *)0x0) {
+        *(float *)effectData = fVar5;
+        (effectData->oneShotFxDef).origin.v[1] = local_res8;
+        (effectData->oneShotFxDef).origin.v[2] = fVar4;
       }
-      CG_CreateFx_OrientEffect(pCVar1,CVar3);
-      if (0x3fff < uVar2) {
+      CG_CreateFx_OrientEffect(effectData,effectType);
+      if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x662,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                            "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
       }
-      CG_CreateFx_StopEffect(uVar2);
-      CG_CreateFx_StartEffect(uVar2);
-      iVar5 = iVar5 + 1;
-      lVar6 = lVar6 + 4;
-      pCVar4 = s_createFxTool;
-    } while (iVar5 < s_createFxTool->selectedEffectTotal);
+      CG_CreateFx_StopEffect(storageIndex);
+      CG_CreateFx_StartEffect(storageIndex);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 4;
+      pCVar1 = s_createFxTool;
+    } while (iVar2 < s_createFxTool->selectedEffectTotal);
   }
   CG_CreateFx_OnEditEnd();
   return;
@@ -9637,14 +9650,14 @@ void __cdecl CG_CreateFx_MoveSelectionToCursor(void)
 
 // 141C280C0  CG_CreateFx_IsEditKey  (cgame/cg_createfx.cpp:5787)
 
-bool __cdecl CG_CreateFx_IsEditKey(int param_1)
+bool __cdecl CG_CreateFx_IsEditKey(int key)
 
 {
   int *piVar1;
   
   piVar1 = s_editKeysList;
   do {
-    if (param_1 == *piVar1) {
+    if (key == *piVar1) {
       return true;
     }
     piVar1 = piVar1 + 1;
@@ -9773,8 +9786,8 @@ bool __cdecl CG_CreateFx_IsEditKeyDown(void)
 
 bool __cdecl
 CG_CreateFx_ResolveCommand
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,bool param_5,bool param_6,
-          bool param_7)
+          (LocalClientNum_t localClientNum,int key,int down,int repeats,bool ctrlDown,bool shiftDown
+          ,bool leftShoulderDown)
 
 {
   uint *puVar1;
@@ -9789,51 +9802,51 @@ CG_CreateFx_ResolveCommand
   bool bVar10;
   ushort uVar11;
   int iVar12;
-  char *pcVar13;
-  cg_t *pcVar14;
-  CreateFxTool *pCVar15;
-  ParticleSystem *pPVar16;
+  char *src;
+  cg_t *pcVar13;
+  CreateFxTool *pCVar14;
+  ParticleSystem *pPVar15;
+  int *piVar16;
+  ParticleSystem *pSystem;
   int *piVar17;
-  ParticleSystem *pPVar18;
-  int *piVar19;
-  ulonglong uVar20;
-  longlong lVar21;
-  longlong lVar22;
-  int iVar23;
-  int iVar24;
-  CreateFxDrawMode CVar25;
-  ParticleSystem *pPVar26;
-  longlong lVar27;
-  uint uVar28;
-  short sVar29;
-  ParticleSystem *pPVar30;
+  ulonglong uVar18;
+  longlong lVar19;
+  longlong lVar20;
+  int iVar21;
+  int iVar22;
+  CreateFxDrawMode CVar23;
+  ParticleSystem *pPVar24;
+  longlong lVar25;
+  uint uVar26;
+  short sVar27;
+  ParticleSystem *pPVar28;
   undefined1 auStackY_88 [32];
   vec3_t vStack_48;
   ulonglong local_38;
   
-  pCVar15 = s_createFxTool;
+  pCVar14 = s_createFxTool;
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_3 == 0) {
+  if (down == 0) {
     return false;
   }
-  if (param_4 != 1) {
+  if (repeats != 1) {
     return false;
   }
-  if ((param_2 == 0xe) || (param_2 == 0x9a)) {
+  if ((key == 0xe) || (key == 0x9a)) {
     if (createfx_hintLevel != (dvar_t *)0x0) {
       iVar12 = (createfx_hintLevel->current).integer + 1;
-      iVar23 = 0;
+      iVar21 = 0;
       if (iVar12 < 3) {
-        iVar23 = iVar12;
+        iVar21 = iVar12;
       }
-      Dvar_SetInt_Internal(createfx_hintLevel,iVar23);
+      Dvar_SetInt_Internal(createfx_hintLevel,iVar21);
       return true;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x9e8,
                        ASSERT_TYPE_ASSERT,"(createfx_hintLevel)","%s");
   }
-  if (param_2 == 0x9b) {
+  if (key == 0x9b) {
     CVar7 = s_createFxTool->menuDrawMode;
     if (CVar7 == TEXT_AND_ICONS) {
       s_createFxTool->menuDrawMode = NO_TEXT;
@@ -9843,28 +9856,28 @@ CG_CreateFx_ResolveCommand
       s_createFxTool->menuDrawMode = NO_ICON;
       return true;
     }
-    CVar25 = TEXT_AND_ICONS;
+    CVar23 = TEXT_AND_ICONS;
     if (CVar7 == NO_ICON) {
-      CVar25 = ONLY_SHOW_HOVER_AND_SELECTED;
+      CVar23 = ONLY_SHOW_HOVER_AND_SELECTED;
     }
-    s_createFxTool->menuDrawMode = CVar25;
+    s_createFxTool->menuDrawMode = CVar23;
     return true;
   }
   if ((s_menuPath[s_menuPathCount] != (CreateFxMenuPage *)0x0) &&
      (s_menuPath[s_menuPathCount]->menuName == HUD_ASSET_LIST)) {
     return false;
   }
-  iVar23 = s_createFxTool->selectedEffectTotal;
-  if (((param_5) && (param_2 == 0x7a)) || ((param_7 && (param_2 == 0x16)))) {
+  iVar21 = s_createFxTool->selectedEffectTotal;
+  if (((ctrlDown) && (key == 0x7a)) || ((leftShoulderDown && (key == 0x16)))) {
     CG_CreateFx_Undo();
     return true;
   }
-  if (((param_5) && (param_2 == 0x79)) || ((param_7 && (param_2 == 0x17)))) {
+  if (((ctrlDown) && (key == 0x79)) || ((leftShoulderDown && (key == 0x17)))) {
     if (0 < (s_createFxTool->editBuffer).effectTotal) {
       s_interruptCommandActive = true;
       CG_CreateFx_OnEditEnd();
     }
-    pCVar15 = s_createFxTool;
+    pCVar14 = s_createFxTool;
     if ((s_createFxTool->redoCount).m_count == 0) {
       return true;
     }
@@ -9875,54 +9888,54 @@ CG_CreateFx_ResolveCommand
     }
     puVar1 = &(s_createFxTool->redoCount).m_top;
     *puVar1 = *puVar1 - 1;
-    puVar1 = &(pCVar15->redoCount).m_count;
+    puVar1 = &(pCVar14->redoCount).m_count;
     *puVar1 = *puVar1 - 1;
-    uVar11 = (pCVar15->redoCount).pool[(pCVar15->redoCount).m_top & 0x3fff];
+    uVar11 = (pCVar14->redoCount).pool[(pCVar14->redoCount).m_top & 0x3fff];
     if (uVar11 != 0) {
-      uVar20 = (ulonglong)uVar11;
+      uVar18 = (ulonglong)uVar11;
       do {
-        if ((pCVar15->redoBuffer).m_count == 0) {
+        if ((pCVar14->redoBuffer).m_count == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1fe,
                              ASSERT_TYPE_ASSERT,"(!empty())","%s");
         }
-        puVar1 = &(pCVar15->redoBuffer).m_top;
+        puVar1 = &(pCVar14->redoBuffer).m_top;
         *puVar1 = *puVar1 - 1;
-        puVar1 = &(pCVar15->redoBuffer).m_count;
+        puVar1 = &(pCVar14->redoBuffer).m_count;
         *puVar1 = *puVar1 - 1;
-        pCVar8 = (pCVar15->redoBuffer).pool[(ushort)(pCVar15->redoBuffer).m_top];
+        pCVar8 = (pCVar14->redoBuffer).pool[(ushort)(pCVar14->redoBuffer).m_top];
         (**(code **)*pCVar8)(pCVar8);
-        pCVar15 = s_createFxTool;
+        pCVar14 = s_createFxTool;
         if ((s_createFxTool->undoBuffer).m_count == 0x10000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f6,
                              ASSERT_TYPE_ASSERT,"(!full())","%s");
         }
         (s_createFxTool->undoBuffer).pool[(ushort)(s_createFxTool->undoBuffer).m_top] = pCVar8;
-        puVar1 = &(pCVar15->undoBuffer).m_top;
+        puVar1 = &(pCVar14->undoBuffer).m_top;
         *puVar1 = *puVar1 + 1;
-        puVar1 = &(pCVar15->undoBuffer).m_count;
+        puVar1 = &(pCVar14->undoBuffer).m_count;
         *puVar1 = *puVar1 + 1;
-        uVar20 = uVar20 - 1;
-      } while (uVar20 != 0);
+        uVar18 = uVar18 - 1;
+      } while (uVar18 != 0);
     }
     CG_CreateFx_PushUndoSequence(uVar11);
     return true;
   }
-  if (((param_5) && (param_2 == 99)) || ((param_2 == 0x10 && (!param_7)))) {
-    if (0 < iVar23) {
-      CG_CreateFx_CopyToClipboard(param_1);
+  if (((ctrlDown) && (key == 99)) || ((key == 0x10 && (!leftShoulderDown)))) {
+    if (0 < iVar21) {
+      CG_CreateFx_CopyToClipboard(localClientNum);
       return true;
     }
   }
-  else if (((param_5) && (param_2 == 0x78)) || ((param_2 == 0x10 && (param_7)))) {
-    if (0 < iVar23) {
-      CG_CreateFx_CopyToClipboard(param_1);
+  else if (((ctrlDown) && (key == 0x78)) || ((key == 0x10 && (leftShoulderDown)))) {
+    if (0 < iVar21) {
+      CG_CreateFx_CopyToClipboard(localClientNum);
       CG_CreateFx_DeleteSelection();
       return true;
     }
   }
-  else if (((param_5) && (param_2 == 0x76)) || ((param_2 == 0x11 && (!param_7)))) {
+  else if (((ctrlDown) && (key == 0x76)) || ((key == 0x11 && (!leftShoulderDown)))) {
     if ((((s_createFxTool->clipboard).cursorTrace.fraction < 1.0) &&
         (iVar12 = (int)(s_createFxTool->clipboard)._padding_, 0 < iVar12)) &&
        (iVar12 <= 0x4000 - s_createFxTool->usedEffectTotal)) {
@@ -9930,35 +9943,35 @@ CG_CreateFx_ResolveCommand
       return true;
     }
   }
-  else if ((param_5) && (param_2 == 0x61)) {
+  else if ((ctrlDown) && (key == 0x61)) {
     CG_CreateFx_ClearSelection();
-    iVar23 = 0;
+    iVar21 = 0;
     if (s_createFxTool->usedEffectTotal < 1) {
       return true;
     }
-    lVar21 = 0x6c00d4;
-    pCVar15 = s_createFxTool;
+    lVar19 = 0x6c00d4;
+    pCVar14 = s_createFxTool;
     do {
-      iVar12 = *(int *)(&pCVar15->inited + lVar21);
-      if (pCVar15->scratchDataState[iVar12].effectType == None) {
+      iVar12 = *(int *)(&pCVar14->inited + lVar19);
+      if (pCVar14->scratchDataState[iVar12].effectType == None) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x167e,
                            ASSERT_TYPE_ASSERT,
                            "(s_createFxTool->scratchDataState[storageIndex].effectType != CreateFxEffectType::None)"
                            ,"%s");
       }
-      if (pCVar15->scratchDataState[iVar12].layer == pCVar15->activeLayer) {
+      if (pCVar14->scratchDataState[iVar12].layer == pCVar14->activeLayer) {
         CG_CreateFx_SelectFx(iVar12,true);
-        pCVar15 = s_createFxTool;
+        pCVar14 = s_createFxTool;
       }
-      iVar23 = iVar23 + 1;
-      lVar21 = lVar21 + 4;
-    } while (iVar23 < pCVar15->usedEffectTotal);
+      iVar21 = iVar21 + 1;
+      lVar19 = lVar19 + 4;
+    } while (iVar21 < pCVar14->usedEffectTotal);
     return true;
   }
-  if ((param_2 == 0x78) || (param_2 == 0x1b)) {
+  if ((key == 0x78) || (key == 0x1b)) {
 LAB_141c3100e:
-    if (0 < iVar23) {
+    if (0 < iVar21) {
       CG_CreateFx_ClearSelection();
       return true;
     }
@@ -9967,42 +9980,42 @@ LAB_141c3100e:
       return true;
     }
 LAB_141c31037:
-    if (param_2 == 0x95) {
-      if (0 < iVar23) {
+    if (key == 0x95) {
+      if (0 < iVar21) {
         CG_CreateFx_DeleteSelection();
         return true;
       }
     }
     else {
-      if (param_2 == 0x94) {
+      if (key == 0x94) {
         CG_CreateFx_InsertNewFx();
         return true;
       }
-      if (param_2 == 0x6f) {
+      if (key == 0x6f) {
         s_createFxTool->editCameraRelative = s_createFxTool->editCameraRelative == false;
         return true;
       }
     }
   }
   else {
-    if (param_2 != 0x11) goto LAB_141c31037;
-    if (param_7) goto LAB_141c3100e;
+    if (key != 0x11) goto LAB_141c31037;
+    if (leftShoulderDown) goto LAB_141c3100e;
   }
   if (s_menuFocus == WORLD) {
-    if (param_2 == 0xd) {
+    if (key == 0xd) {
       s_menuFocus = MENU;
       return true;
     }
-    if (param_2 != 3) goto LAB_141c310aa;
-    if (!param_7) {
+    if (key != 3) goto LAB_141c310aa;
+    if (!leftShoulderDown) {
       s_menuFocus = MENU;
       return true;
     }
   }
   else {
 LAB_141c310aa:
-    if ((((param_2 == 0x99) || (param_2 == 0x6c)) || ((param_2 == 0x15 && (param_7)))) &&
-       (0 < iVar23)) {
+    if ((((key == 0x99) || (key == 0x6c)) || ((key == 0x15 && (leftShoulderDown)))) && (0 < iVar21))
+    {
       if (s_createFxTool->deferredCommand == (_func___cdecl_void *)0x0) {
         s_createFxTool->deferredCommand = CG_CreateFx_DropSelectionToGround;
         return true;
@@ -10012,37 +10025,37 @@ LAB_141c310aa:
                          ASSERT_TYPE_ASSERT,"(s_createFxTool->deferredCommand == nullptr)","%s");
     }
   }
-  switch(param_2) {
+  switch(key) {
   case 1:
   case 0xbb:
-    iVar23 = s_createFxTool->highlightedEffectIndex;
-    if (iVar23 == -1) {
+    iVar21 = s_createFxTool->highlightedEffectIndex;
+    if (iVar21 == -1) {
       return false;
     }
-    if ((!param_5) && (!param_7)) {
-      CG_CreateFx_SelectFx(iVar23,false);
+    if ((!ctrlDown) && (!leftShoulderDown)) {
+      CG_CreateFx_SelectFx(iVar21,false);
       return true;
     }
-    CG_CreateFx_SelectFx(iVar23,true);
+    CG_CreateFx_SelectFx(iVar21,true);
     return true;
   case 2:
-    if (iVar23 < 1) {
+    if (iVar21 < 1) {
       return false;
     }
-    if (param_7) {
+    if (leftShoulderDown) {
       CG_CreateFx_DeleteSelection();
       return true;
     }
     return true;
   case 3:
-    if (!param_7) {
+    if (!leftShoulderDown) {
       return false;
     }
   case 0x72:
     s_createFxTool->editRotation = s_createFxTool->editRotation == false;
     return true;
   case 4:
-    if (param_7) {
+    if (leftShoulderDown) {
       CG_CreateFx_InsertNewFx();
       return true;
     }
@@ -10050,43 +10063,43 @@ LAB_141c310aa:
   default:
     return false;
   case 6:
-    if (param_7) {
+    if (leftShoulderDown) {
       CG_CreateFx_GotoSelected();
       return true;
     }
   case 9:
-    if ((0 < iVar23) && ((s_createFxTool->clipboard).cursorTrace.fraction < 1.0)) {
+    if ((0 < iVar21) && ((s_createFxTool->clipboard).cursorTrace.fraction < 1.0)) {
       CG_CreateFx_MoveSelectionToCursor();
       return true;
     }
     break;
   case 0x13:
-    if (!param_7) {
+    if (!leftShoulderDown) {
       return false;
     }
-    if (iVar23 < 1) {
+    if (iVar21 < 1) {
       CG_CreateFx_TriggerReactiveEntsNearCursor();
       return true;
     }
     goto LAB_141c313a6;
   case 0x14:
-    if (!param_7) {
+    if (!leftShoulderDown) {
       return false;
     }
   case 0x70:
-    if (0 < iVar23) {
+    if (0 < iVar21) {
       if (0 < (s_createFxTool->editBuffer).effectTotal) {
         s_interruptCommandActive = true;
         CG_CreateFx_OnEditEnd();
       }
-      pCVar15 = s_createFxTool;
+      pCVar14 = s_createFxTool;
       CG_CreateFx_SaveSelectionToBuffer(&s_createFxTool->editBuffer);
-      iVar23 = 0;
-      if (0 < pCVar15->selectedEffectTotal) {
-        lVar21 = 0x6e00dc;
+      iVar21 = 0;
+      if (0 < pCVar14->selectedEffectTotal) {
+        lVar19 = 0x6e00dc;
         do {
-          uVar28 = *(uint *)(&pCVar15->inited + lVar21);
-          CVar4 = pCVar15->scratchDataState[(int)uVar28].effectType;
+          uVar26 = *(uint *)(&pCVar14->inited + lVar19);
+          CVar4 = pCVar14->scratchDataState[(int)uVar26].effectType;
           if ((((CVar4 != OneshotEffect) && (CVar4 != LoopSound)) && (CVar4 != Exploder)) &&
              ((CVar4 != IntervalSound && (CVar4 != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
@@ -10095,24 +10108,24 @@ LAB_141c310aa:
                                "CG_CreateFx_SetEffectAngles: unhandled effect type \'%d\'");
           }
           puVar2 = (undefined8 *)
-                   ((longlong)pCVar15->scratchData + (longlong)(int)uVar28 * 0x68 + 0xc);
+                   ((longlong)pCVar14->scratchData + (longlong)(int)uVar26 * 0x68 + 0xc);
           if (puVar2 != (undefined8 *)0x0) {
             *puVar2 = 0;
             *(undefined4 *)(puVar2 + 1) = 0;
           }
-          if (0x3fff < uVar28) {
+          if (0x3fff < uVar26) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x662,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                                "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
           }
-          CG_CreateFx_StopEffect(uVar28);
-          CG_CreateFx_StartEffect(uVar28);
-          iVar23 = iVar23 + 1;
-          lVar21 = lVar21 + 4;
-          pCVar15 = s_createFxTool;
-        } while (iVar23 < s_createFxTool->selectedEffectTotal);
+          CG_CreateFx_StopEffect(uVar26);
+          CG_CreateFx_StartEffect(uVar26);
+          iVar21 = iVar21 + 1;
+          lVar19 = lVar19 + 4;
+          pCVar14 = s_createFxTool;
+        } while (iVar21 < s_createFxTool->selectedEffectTotal);
       }
 LAB_141c312fd:
       CG_CreateFx_OnEditEnd();
@@ -10120,45 +10133,45 @@ LAB_141c312fd:
     }
     break;
   case 0x20:
-    if (iVar23 < 1) {
+    if (iVar21 < 1) {
       return false;
     }
 LAB_141c313a6:
-    CG_CreateFx_TriggerSelectedExploders(!param_6);
+    CG_CreateFx_TriggerSelectedExploders(!shiftDown);
     return true;
   case 0x2c:
-    iVar23 = s_createFxTool->usedEffectTotal;
+    iVar21 = s_createFxTool->usedEffectTotal;
     iVar12 = 1;
-    if (0 < iVar23) {
+    if (0 < iVar21) {
       do {
-        iVar23 = (s_createFxTool->invalidEntityIndex + iVar12) % iVar23;
-        uVar28 = s_createFxTool->usedEffectList[iVar23];
-        if (0x3fff < uVar28) {
+        iVar21 = (s_createFxTool->invalidEntityIndex + iVar12) % iVar21;
+        uVar26 = s_createFxTool->usedEffectList[iVar21];
+        if (0x3fff < uVar26) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc0b,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                              "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
         }
-        if (s_createFxTool->scratchDataState[(int)uVar28].effectType == None) {
+        if (s_createFxTool->scratchDataState[(int)uVar26].effectType == None) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc10,
                              ASSERT_TYPE_ASSERT,
                              "(effectState.effectType != CreateFxEffectType::None)","%s");
         }
         bVar10 = CG_CreateFx_IsEffectDefValid
-                           (s_createFxTool->scratchData + (int)uVar28,
-                            s_createFxTool->scratchDataState[(int)uVar28].effectType);
+                           (s_createFxTool->scratchData + (int)uVar26,
+                            s_createFxTool->scratchDataState[(int)uVar26].effectType);
         if (!bVar10) {
-          s_createFxTool->invalidEntityIndex = iVar23;
+          s_createFxTool->invalidEntityIndex = iVar21;
           CG_CreateFx_ClearSelection();
-          CG_CreateFx_SelectFx(uVar28,false);
+          CG_CreateFx_SelectFx(uVar26,false);
           CG_CreateFx_GotoSelected();
           return true;
         }
         iVar12 = iVar12 + 1;
-        iVar23 = s_createFxTool->usedEffectTotal;
-      } while (iVar12 <= iVar23);
+        iVar21 = s_createFxTool->usedEffectTotal;
+      } while (iVar12 <= iVar21);
       return true;
     }
     break;
@@ -10169,18 +10182,18 @@ LAB_141c313a6:
     }
     return true;
   case 0x3d:
-    iVar23 = 8;
+    iVar21 = 8;
     if (s_createFxEditRateIndex + 1 < 8) {
-      iVar23 = s_createFxEditRateIndex + 1;
+      iVar21 = s_createFxEditRateIndex + 1;
     }
-    s_createFxEditRateIndex = iVar23;
+    s_createFxEditRateIndex = iVar21;
     return true;
   case 0x65:
-    if (param_5) {
+    if (ctrlDown) {
       s_createFxTool->drawExploderLines = s_createFxTool->drawExploderLines == false;
       return true;
     }
-    if (iVar23 < 1) {
+    if (iVar21 < 1) {
       return false;
     }
     CG_CreateFx_ReduceSelectionToEffectType(OneshotEffect);
@@ -10191,14 +10204,14 @@ LAB_141c313a6:
       s_interruptCommandActive = true;
       CG_CreateFx_OnEditEnd();
     }
-    pCVar15 = s_createFxTool;
+    pCVar14 = s_createFxTool;
     CG_CreateFx_SaveSelectionToBuffer(&s_createFxTool->editBuffer);
-    iVar23 = 0;
-    if (0 < pCVar15->selectedEffectTotal) {
-      lVar21 = 0x6e00dc;
+    iVar21 = 0;
+    if (0 < pCVar14->selectedEffectTotal) {
+      lVar19 = 0x6e00dc;
       do {
-        iVar12 = *(int *)(&pCVar15->inited + lVar21);
-        if (pCVar15->scratchDataState[iVar12].effectType != OneshotEffect) {
+        iVar12 = *(int *)(&pCVar14->inited + lVar19);
+        if (pCVar14->scratchDataState[iVar12].effectType != OneshotEffect) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2612,
                              ASSERT_TYPE_ASSERT,"(effectType == CreateFxEffectType::OneshotEffect)",
@@ -10206,10 +10219,10 @@ LAB_141c313a6:
         }
         CG_CreateFx_StopEffect(iVar12);
         CG_CreateFx_SetEffectType(iVar12,Exploder);
-        iVar23 = iVar23 + 1;
-        lVar21 = lVar21 + 4;
-        pCVar15 = s_createFxTool;
-      } while (iVar23 < s_createFxTool->selectedEffectTotal);
+        iVar21 = iVar21 + 1;
+        lVar19 = lVar19 + 4;
+        pCVar14 = s_createFxTool;
+      } while (iVar21 < s_createFxTool->selectedEffectTotal);
     }
     CG_CreateFx_OnEditEnd();
     pCVar9 = s_menuPath[s_menuPathCount];
@@ -10238,155 +10251,155 @@ LAB_141c313a6:
     }
     return true;
   case 0x67:
-    if (param_5) {
+    if (ctrlDown) {
       CG_CreateFx_TriggerReactiveEntsNearCursor();
       return true;
     }
-    if (param_6) {
-      if ((0 < iVar23) || (s_createFxTool->highlightedEffectIndex != -1)) {
+    if (shiftDown) {
+      if ((0 < iVar21) || (s_createFxTool->highlightedEffectIndex != -1)) {
         CG_CreateFx_GotoSelected();
         return true;
       }
     }
-    else if (0 < iVar23) {
+    else if (0 < iVar21) {
       CG_CreateFx_ReduceSelectionToEffectType(Exploder);
       return true;
     }
     break;
   case 0x68:
-    if (0 < iVar23) {
-      iVar24 = 0;
-      piVar17 = s_createFxTool->selectedEffectList;
+    if (0 < iVar21) {
+      iVar22 = 0;
+      piVar16 = s_createFxTool->selectedEffectList;
       iVar12 = 0;
-      while ((s_createFxTool->scratchDataState[*piVar17].effectType != Exploder ||
+      while ((s_createFxTool->scratchDataState[*piVar16].effectType != Exploder ||
              (iVar6 = *(int *)((longlong)s_createFxTool->scratchData +
-                              (longlong)*piVar17 * 0x68 + 0x38), iVar6 == 0))) {
+                              (longlong)*piVar16 * 0x68 + 0x38), iVar6 == 0))) {
         iVar12 = iVar12 + 1;
-        piVar17 = piVar17 + 1;
-        if (iVar23 <= iVar12) {
-          pcVar13 = va("ERROR: %s");
-          pcVar14 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-          pCVar15 = s_createFxTool;
-          s_createFxTool->statusMessageTimeout = pcVar14->time + 3000;
-          (pCVar15->statusMessageColor).v[0] = 1.0;
-          (pCVar15->statusMessageColor).v[1] = 0.0;
-          (pCVar15->statusMessageColor).v[2] = 0.0;
-          (pCVar15->statusMessageColor).v[3] = 1.0;
-          Core_strcpy(pCVar15->statusMessageBuffer,0x100,pcVar13);
+        piVar16 = piVar16 + 1;
+        if (iVar21 <= iVar12) {
+          src = va("ERROR: %s");
+          pcVar13 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+          pCVar14 = s_createFxTool;
+          s_createFxTool->statusMessageTimeout = pcVar13->time + 3000;
+          (pCVar14->statusMessageColor).v[0] = 1.0;
+          (pCVar14->statusMessageColor).v[1] = 0.0;
+          (pCVar14->statusMessageColor).v[2] = 0.0;
+          (pCVar14->statusMessageColor).v[3] = 1.0;
+          Core_strcpy(pCVar14->statusMessageBuffer,0x100,src);
           return true;
         }
       }
       CG_CreateFx_ClearSelection();
       if (0 < s_createFxTool->usedEffectTotal) {
-        lVar21 = 0x6c00d4;
-        pCVar15 = s_createFxTool;
+        lVar19 = 0x6c00d4;
+        pCVar14 = s_createFxTool;
         do {
-          iVar23 = *(int *)(&pCVar15->inited + lVar21);
-          if ((pCVar15->scratchDataState[iVar23].effectType == Exploder) &&
-             (*(int *)((longlong)pCVar15->scratchData + (longlong)iVar23 * 0x68 + 0x38) == iVar6)) {
-            CG_CreateFx_SelectFx(iVar23,true);
-            pCVar15 = s_createFxTool;
+          iVar21 = *(int *)(&pCVar14->inited + lVar19);
+          if ((pCVar14->scratchDataState[iVar21].effectType == Exploder) &&
+             (*(int *)((longlong)pCVar14->scratchData + (longlong)iVar21 * 0x68 + 0x38) == iVar6)) {
+            CG_CreateFx_SelectFx(iVar21,true);
+            pCVar14 = s_createFxTool;
           }
-          iVar24 = iVar24 + 1;
-          lVar21 = lVar21 + 4;
-        } while (iVar24 < pCVar15->usedEffectTotal);
+          iVar22 = iVar22 + 1;
+          lVar19 = lVar19 + 4;
+        } while (iVar22 < pCVar14->usedEffectTotal);
         return true;
       }
     }
     break;
   case 0x6b:
-    if ((param_5) && (pPVar26 = (ParticleSystem *)0x0, 0 < s_createFxTool->usedEffectTotal)) {
-      lVar21 = 0x6c00d4;
-      pPVar30 = pPVar26;
+    if ((ctrlDown) && (pPVar24 = (ParticleSystem *)0x0, 0 < s_createFxTool->usedEffectTotal)) {
+      lVar19 = 0x6c00d4;
+      pPVar28 = pPVar24;
       do {
-        iVar23 = *(int *)(&pCVar15->inited + lVar21);
-        if (pCVar15->scratchDataState[iVar23].effectType == Exploder) {
-          pPVar3 = &pCVar15->scratchDataState[iVar23].effectHandle;
+        iVar21 = *(int *)(&pCVar14->inited + lVar19);
+        if (pCVar14->scratchDataState[iVar21].effectType == Exploder) {
+          pPVar3 = &pCVar14->scratchDataState[iVar21].effectHandle;
           PVar5 = *pPVar3;
           if (PVar5 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-            pPVar16 = pPVar26;
+            pPVar15 = pPVar24;
             if (g_particleSystemsGeneration[0][PVar5 & 0xfff].__all32 == PVar5) {
-              pPVar16 = (ParticleSystem *)((ulonglong)PVar5 & 0xffffffff00000fff);
+              pPVar15 = (ParticleSystem *)((ulonglong)PVar5 & 0xffffffff00000fff);
             }
-            pPVar18 = pPVar26;
-            if ((ParticleSystem *)0xfff < g_particleSystems[0][(longlong)pPVar16]) {
-              pPVar18 = g_particleSystems[0][(longlong)pPVar16];
+            pSystem = pPVar24;
+            if ((ParticleSystem *)0xfff < g_particleSystems[0][(longlong)pPVar15]) {
+              pSystem = g_particleSystems[0][(longlong)pPVar15];
             }
-            if (pPVar18 != (ParticleSystem *)0x0) {
-              ParticleManager::KillSystem(g_particleManager,pPVar18);
-              pCVar15 = s_createFxTool;
+            if (pSystem != (ParticleSystem *)0x0) {
+              ParticleManager::KillSystem(g_particleManager,pSystem);
+              pCVar14 = s_createFxTool;
             }
           }
           *pPVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
-          if (pCVar15->activeExploderCount != 0) {
-            sVar29 = 0;
+          if (pCVar14->activeExploderCount != 0) {
+            sVar27 = 0;
             uVar11 = 0;
-            if (pCVar15->activeExploderCount != 0) {
-              piVar17 = pCVar15->activeExploderIndices;
-              piVar19 = piVar17;
-              pPVar16 = pPVar26;
+            if (pCVar14->activeExploderCount != 0) {
+              piVar16 = pCVar14->activeExploderIndices;
+              piVar17 = piVar16;
+              pPVar15 = pPVar24;
               do {
-                if (*piVar19 == iVar23) {
-                  sVar29 = sVar29 + 1;
+                if (*piVar17 == iVar21) {
+                  sVar27 = sVar27 + 1;
                 }
                 else {
-                  *piVar17 = *piVar19;
-                  piVar17 = piVar17 + 1;
+                  *piVar16 = *piVar17;
+                  piVar16 = piVar16 + 1;
                 }
-                uVar11 = pCVar15->activeExploderCount;
-                uVar28 = (int)pPVar16 + 1;
-                pPVar16 = (ParticleSystem *)(ulonglong)uVar28;
-                piVar19 = piVar19 + 1;
-              } while ((int)uVar28 < (int)(uint)uVar11);
+                uVar11 = pCVar14->activeExploderCount;
+                uVar26 = (int)pPVar15 + 1;
+                pPVar15 = (ParticleSystem *)(ulonglong)uVar26;
+                piVar17 = piVar17 + 1;
+              } while ((int)uVar26 < (int)(uint)uVar11);
             }
-            pCVar15->activeExploderCount = uVar11 - sVar29;
+            pCVar14->activeExploderCount = uVar11 - sVar27;
           }
         }
-        uVar28 = (int)pPVar30 + 1;
-        pPVar30 = (ParticleSystem *)(ulonglong)uVar28;
-        lVar21 = lVar21 + 4;
-      } while ((int)uVar28 < pCVar15->usedEffectTotal);
+        uVar26 = (int)pPVar28 + 1;
+        pPVar28 = (ParticleSystem *)(ulonglong)uVar26;
+        lVar19 = lVar19 + 4;
+      } while ((int)uVar26 < pCVar14->usedEffectTotal);
       return true;
     }
     break;
   case 0x6e:
-    if (param_5) {
+    if (ctrlDown) {
       s_createFxTool->snapToNormal = s_createFxTool->snapToNormal == false;
       return true;
     }
     break;
   case 0x74:
     s_createFxTool->snapToAngleIndex = s_createFxTool->snapToAngleIndex + 1;
-    if (3 < (uint)pCVar15->snapToAngleIndex) {
-      pCVar15->snapToAngleIndex = 0;
+    if (3 < (uint)pCVar14->snapToAngleIndex) {
+      pCVar14->snapToAngleIndex = 0;
       return true;
     }
     break;
   case 0x76:
-    if (iVar23 < 1) {
+    if (iVar21 < 1) {
       return false;
     }
-    if (iVar23 < 2) {
+    if (iVar21 < 2) {
       return true;
     }
-    lVar21 = (longlong)iVar23 + -1;
+    lVar19 = (longlong)iVar21 + -1;
     CG_CreateFx_GetScratchEffectAngles
-              (s_createFxTool->selectedEffectList[(longlong)iVar23 + -1],&vStack_48);
+              (s_createFxTool->selectedEffectList[(longlong)iVar21 + -1],&vStack_48);
     if (0 < (s_createFxTool->editBuffer).effectTotal) {
       s_interruptCommandActive = true;
       CG_CreateFx_OnEditEnd();
     }
-    pCVar15 = s_createFxTool;
+    pCVar14 = s_createFxTool;
     CG_CreateFx_SaveSelectionToBuffer(&s_createFxTool->editBuffer);
-    if (0 < lVar21) {
-      lVar27 = 0;
-      lVar22 = 0x6e00dc;
+    if (0 < lVar19) {
+      lVar25 = 0;
+      lVar20 = 0x6e00dc;
       do {
-        CG_CreateFx_SetScratchEffectAngles(*(int *)(&pCVar15->inited + lVar22),&vStack_48);
-        lVar27 = lVar27 + 1;
-        lVar22 = lVar22 + 4;
-        pCVar15 = s_createFxTool;
-      } while (lVar27 < lVar21);
+        CG_CreateFx_SetScratchEffectAngles(*(int *)(&pCVar14->inited + lVar20),&vStack_48);
+        lVar25 = lVar25 + 1;
+        lVar20 = lVar20 + 4;
+        pCVar14 = s_createFxTool;
+      } while (lVar25 < lVar19);
     }
     goto LAB_141c312fd;
   case 0x9e:
@@ -10432,8 +10445,7 @@ LAB_141c313a6:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_CreateFx_HandleKeyEvents
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,uint param_5)
+CG_CreateFx_HandleKeyEvents(LocalClientNum_t localClientNum,int key,int down,int repeats,uint time)
 
 {
   _func___cdecl_bool_CreateFxMenuPage_ptr_LocalClientNum_t_int_int_uint *p_Var1;
@@ -10445,22 +10457,22 @@ CG_CreateFx_HandleKeyEvents
   cg_t *pcVar7;
   
   if ((((s_createFxTool != (CreateFxTool *)0x0) && (s_createFxTool->enabled != false)) &&
-      (bVar2 = DevGui_IsActive(), !bVar2)) && (param_2 != 0x60)) {
-    if ((param_3 == 0) && (s_createFxTool->keyNeedsRelease[param_2] != false)) {
-      if (0xff < (uint)param_2) {
+      (bVar2 = DevGui_IsActive(), !bVar2)) && (key != 0x60)) {
+    if ((down == 0) && (s_createFxTool->keyNeedsRelease[key] != false)) {
+      if (0xff < (uint)key) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x185b,
                            ASSERT_TYPE_ASSERT,"(unsigned)( key ) < (unsigned)( 256 )",
                            "key doesn\'t index MAX_KEYS\n\t%i not in [0, %i)");
       }
-      s_createFxTool->keyNeedsRelease[param_2] = false;
+      s_createFxTool->keyNeedsRelease[key] = false;
     }
     if (s_menuFocus == WORLD) {
       piVar6 = s_editKeysList;
       do {
-        if (param_2 == *piVar6) {
+        if (key == *piVar6) {
           if (0 < (s_createFxTool->editBuffer).effectTotal) {
-            if (param_3 == 0) {
+            if (down == 0) {
               bVar2 = CG_CreateFx_IsEditKeyDown();
               if (bVar2) {
                 return false;
@@ -10470,7 +10482,7 @@ CG_CreateFx_HandleKeyEvents
             }
             goto LAB_141c27063;
           }
-          if (param_3 == 0) {
+          if (down == 0) {
             return false;
           }
           CG_CreateFx_OnEditBegin();
@@ -10479,20 +10491,20 @@ CG_CreateFx_HandleKeyEvents
         piVar6 = piVar6 + 1;
       } while ((longlong)piVar6 < 0x14427f908);
     }
-    if (param_3 != 0) {
+    if (down != 0) {
 LAB_141c27063:
       p_Var1 = s_menuPath[s_menuPathCount]->menuInputFunction;
       if ((p_Var1 == (_func___cdecl_bool_CreateFxMenuPage_ptr_LocalClientNum_t_int_int_uint *)0x0)
-         || ((bVar2 = (*p_Var1)(s_menuPath[s_menuPathCount],param_1,param_2,param_3,param_5), !bVar2
-             && (s_menuFocus != EDIT)))) {
-        s_createFxLastInputTime[param_2] = param_5;
-        iVar3 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
-        iVar4 = CL_Keys_IsModifierKeyDown(param_1,KMOD_SHIFT);
-        iVar5 = CL_Keys_IsKeyDown(param_1,5);
+         || ((bVar2 = (*p_Var1)(s_menuPath[s_menuPathCount],localClientNum,key,down,time), !bVar2 &&
+             (s_menuFocus != EDIT)))) {
+        s_createFxLastInputTime[key] = time;
+        iVar3 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
+        iVar4 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_SHIFT);
+        iVar5 = CL_Keys_IsKeyDown(localClientNum,5);
         bVar2 = CG_CreateFx_ResolveCommand
-                          (param_1,param_2,param_3,param_4,iVar3 != 0,iVar4 != 0,iVar5 != 0);
-        if ((!bVar2) && ((s_menuFocus == WORLD || (param_3 == 0)))) {
-          switch(param_2) {
+                          (localClientNum,key,down,repeats,iVar3 != 0,iVar4 != 0,iVar5 != 0);
+        if ((!bVar2) && ((s_menuFocus == WORLD || (down == 0)))) {
+          switch(key) {
           case 5:
           case 0x11:
           case 0x14:
@@ -10516,7 +10528,7 @@ LAB_141c27063:
           case 0xc1:
             break;
           default:
-            if ((8 < param_2 - 0x31U) && (8 < param_2 - 0xa9U)) {
+            if ((8 < key - 0x31U) && (8 < key - 0xa9U)) {
               return false;
             }
             break;
@@ -10542,7 +10554,7 @@ LAB_141c27063:
 
 void __cdecl
 CG_CreateFx_HandleGamepadEvents
-          (LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,float forward,float side,float pitch,float yaw)
 
 {
   return;
@@ -10574,17 +10586,17 @@ CG_CreateFx_HandleGamepadEvents
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "CreateFxEffectFieldType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_MainMenu_ConfirmSelection(CreateFxMenuPage *param_1)
+void __cdecl CG_CreateFx_MainMenu_ConfirmSelection(CreateFxMenuPage *page)
 
 {
   int iVar1;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x188f,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  iVar1 = param_1->selectionIndex;
+  iVar1 = page->selectionIndex;
   if (iVar1 == 0) {
     CG_CreateFx_OpenAssetListWithPalette
               ("CREATE FX: Layer",CG_CreateFx_OnPaletteSelected_Layer,FXLAYER,
@@ -10650,21 +10662,21 @@ void __cdecl CG_CreateFx_MainMenu_ConfirmSelection(CreateFxMenuPage *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_MainMenu_Draw(CreateFxMenuPage *param_1,ScreenPlacement *param_2)
+void __cdecl CG_CreateFx_MainMenu_Draw(CreateFxMenuPage *page,ScreenPlacement *scrPlace)
 
 {
   CreateFxMapLayerDef *pCVar1;
   cg_t *pcVar2;
-  undefined1 uVar3;
-  int iVar4;
+  undefined1 isDisabled;
+  int iVar3;
+  char *pcVar4;
   char *pcVar5;
   char *pcVar6;
-  char *pcVar7;
-  CreateFxHintText *pCVar8;
-  bool bVar9;
+  CreateFxHintText *hints;
+  bool bVar7;
   undefined1 auStackY_168 [32];
-  CreateFxHintText *pCVar10;
-  int iVar11;
+  CreateFxHintText *hints2;
+  int hintCount2;
   CreateFxHintText local_128 [4];
   CreateFxMenuDrawPage local_118;
   char *local_88 [4];
@@ -10674,7 +10686,7 @@ void __cdecl CG_CreateFx_MainMenu_Draw(CreateFxMenuPage *param_1,ScreenPlacement
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x18ac,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
@@ -10684,37 +10696,37 @@ void __cdecl CG_CreateFx_MainMenu_Draw(CreateFxMenuPage *param_1,ScreenPlacement
   local_88[2] = "Filter";
   local_88[3] = "Quit";
   pCVar1 = CG_CreateFx_GetActiveLayer();
-  pcVar5 = (char *)0x0;
+  pcVar4 = (char *)0x0;
   if (s_createFxTool->lastExportInProgress == false) {
-    bVar9 = NET_RemoteDbgHostConsoleConnected();
-    if ((!bVar9) ||
-       (pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0), pcVar6 = pcVar5,
+    bVar7 = NET_RemoteDbgHostConsoleConnected();
+    if ((!bVar7) ||
+       (pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0), pcVar5 = pcVar4,
        s_createFxTool->lastProbeSuccess < pcVar2->time + -15000)) {
-      pcVar6 = "Launcher Missing";
+      pcVar5 = "Launcher Missing";
     }
   }
   else {
-    pcVar6 = "Saving...";
+    pcVar5 = "Saving...";
   }
-  bVar9 = s_menuFocus != EDIT;
+  bVar7 = s_menuFocus != EDIT;
   local_68[0] = pCVar1->pathString;
   local_58 = (undefined1  [16])0x0;
-  param_1->selectionIndexMax = 4;
-  local_68[1] = pcVar6;
-  if (bVar9) {
+  page->selectionIndexMax = 4;
+  local_68[1] = pcVar5;
+  if (bVar7) {
     if (s_menuFocus == MENU) {
-      iVar11 = 2;
-      pCVar10 = s_hintsMenuCommon;
-      pCVar8 = local_128;
-      iVar4 = 2;
+      hintCount2 = 2;
+      hints2 = s_hintsMenuCommon;
+      hints = local_128;
+      iVar3 = 2;
       local_128[0] = TOGGLE_HINTS;
       local_128[1] = 0x1d;
     }
     else {
-      iVar11 = 0xd;
-      pCVar10 = s_hintsWorldCommon;
-      pCVar8 = local_48;
-      iVar4 = 9;
+      hintCount2 = 0xd;
+      hints2 = s_hintsWorldCommon;
+      hints = local_48;
+      iVar3 = 9;
       local_48[0] = TOGGLE_HINTS;
       local_48[1] = MENU_ENTER;
       local_48[2] = TOGGLE_DRAWING;
@@ -10725,24 +10737,24 @@ void __cdecl CG_CreateFx_MainMenu_Draw(CreateFxMenuPage *param_1,ScreenPlacement
       local_48[7] = GOTO_NEXT_ERROR;
       local_48[8] = 0x35;
     }
-    CG_CreateFx_Menu_DrawGetData(&local_118,param_1,param_2,pCVar8,iVar4,pCVar10,iVar11);
+    CG_CreateFx_Menu_DrawGetData(&local_118,page,scrPlace,hints,iVar3,hints2,hintCount2);
     CG_CreateFx_Menu_DrawFrame(&local_118,"CREATE FX",0,0);
-    pcVar7 = pcVar5;
-    if (0 < param_1->selectionIndexMax) {
+    pcVar6 = pcVar4;
+    if (0 < page->selectionIndexMax) {
       do {
-        iVar4 = (int)pcVar5;
-        if ((iVar4 == 1) && (pcVar6 != (char *)0x0)) {
-          uVar3 = SUB81(pcVar5,0);
+        iVar3 = (int)pcVar4;
+        if ((iVar3 == 1) && (pcVar5 != (char *)0x0)) {
+          isDisabled = SUB81(pcVar4,0);
         }
         else {
-          uVar3 = false;
+          isDisabled = false;
         }
         CG_CreateFx_Menu_DrawRow
-                  (&local_118,iVar4,*(char **)((longlong)local_88 + (longlong)pcVar7),
-                   *(char **)((longlong)local_68 + (longlong)pcVar7),-1,(bool)uVar3);
-        pcVar5 = (char *)(ulonglong)(iVar4 + 1U);
-        pcVar7 = pcVar7 + 8;
-      } while ((int)(iVar4 + 1U) < param_1->selectionIndexMax);
+                  (&local_118,iVar3,*(char **)((longlong)local_88 + (longlong)pcVar6),
+                   *(char **)((longlong)local_68 + (longlong)pcVar6),-1,(bool)isDisabled);
+        pcVar4 = (char *)(ulonglong)(iVar3 + 1U);
+        pcVar6 = pcVar6 + 8;
+      } while ((int)(iVar3 + 1U) < page->selectionIndexMax);
     }
     return;
   }
@@ -10775,16 +10787,15 @@ void __cdecl CG_CreateFx_MainMenu_Draw(CreateFxMenuPage *param_1,ScreenPlacement
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 int __cdecl
-CG_CreateFx_Handle_KeyJump
-          (CreateFxMenuPage *param_1,LocalClientNum_t param_2,int param_3,int param_4)
+CG_CreateFx_Handle_KeyJump(CreateFxMenuPage *page,LocalClientNum_t localClientNum,int key,int down)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_4 == 0) {
-    return param_3;
+  if (down == 0) {
+    return key;
   }
   if ((((s_createFxTool->m_assetList).m_palette == (CreateFxAssetPalette *)0x0) ||
       (s_menuPath[s_menuPathCount] == (CreateFxMenuPage *)0x0)) ||
@@ -10794,16 +10805,16 @@ CG_CreateFx_Handle_KeyJump
   else {
     bVar1 = false;
   }
-  if ((param_3 - 0x31U < 9) &&
-     ((bVar1 || (iVar2 = CL_Keys_IsModifierKeyDown(param_2,KMOD_CTRL), iVar2 != 0)))) {
-    param_3 = param_3 + 0x78;
+  if ((key - 0x31U < 9) &&
+     ((bVar1 || (iVar2 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL), iVar2 != 0)))) {
+    key = key + 0x78;
   }
-  uVar3 = param_3 - 0xa9;
+  uVar3 = key - 0xa9;
   if (9 < uVar3) {
-    return param_3;
+    return key;
   }
-  if ((int)uVar3 < param_1->selectionIndexMax) {
-    param_1->selectionIndex = uVar3;
+  if ((int)uVar3 < page->selectionIndexMax) {
+    page->selectionIndex = uVar3;
   }
   return 0xd;
 }
@@ -10837,27 +10848,27 @@ CG_CreateFx_Handle_KeyJump
 
 bool __cdecl
 CG_CreateFx_MainMenu_Input
-          (CreateFxMenuPage *param_1,LocalClientNum_t param_2,int param_3,int param_4,uint param_5)
+          (CreateFxMenuPage *page,LocalClientNum_t localClientNum,int key,int down,uint time)
 
 {
   int iVar1;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1911,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  iVar1 = CG_CreateFx_Handle_KeyJump(param_1,param_2,param_3,param_4);
-  if ((s_menuFocus == MENU) && (param_4 != 0)) {
+  iVar1 = CG_CreateFx_Handle_KeyJump(page,localClientNum,key,down);
+  if ((s_menuFocus == MENU) && (down != 0)) {
     switch(iVar1) {
     case 1:
     case 0xd:
-      if (param_1 == (CreateFxMenuPage *)0x0) {
+      if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x188f,
                            ASSERT_TYPE_ASSERT,"(page)","%s");
       }
-      iVar1 = param_1->selectionIndex;
+      iVar1 = page->selectionIndex;
       if (iVar1 == 0) {
         CG_CreateFx_OpenAssetListWithPalette
                   ("CREATE FX: Layer",CG_CreateFx_OnPaletteSelected_Layer,FXLAYER,
@@ -10900,19 +10911,19 @@ CG_CreateFx_MainMenu_Input
       goto switchD_141c288d6_caseD_3;
     case 0x14:
     case 0x84:
-      if (param_1->selectionIndex < 1) {
+      if (page->selectionIndex < 1) {
         return false;
       }
-      iVar1 = param_1->selectionIndex + -1;
+      iVar1 = page->selectionIndex + -1;
       break;
     case 0x15:
     case 0x85:
-      iVar1 = param_1->selectionIndex + 1;
-      if (param_1->selectionIndexMax <= iVar1) {
+      iVar1 = page->selectionIndex + 1;
+      if (page->selectionIndexMax <= iVar1) {
         return false;
       }
     }
-    param_1->selectionIndex = iVar1;
+    page->selectionIndex = iVar1;
   }
 switchD_141c288d6_caseD_3:
   return false;
@@ -10924,18 +10935,18 @@ switchD_141c288d6_caseD_3:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_FilterSettings_ConfirmSelection(CreateFxMenuPage *param_1)
+void __cdecl CG_CreateFx_FilterSettings_ConfirmSelection(CreateFxMenuPage *page)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x194b,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  iVar1 = param_1->selectionIndex;
+  iVar1 = page->selectionIndex;
   if (iVar1 == 0) {
     s_createFxFilter[1] = !s_createFxFilter[0];
     s_createFxFilter[2] = s_createFxFilter[1];
@@ -10964,33 +10975,33 @@ void __cdecl CG_CreateFx_FilterSettings_ConfirmSelection(CreateFxMenuPage *param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_FilterSettings_Draw(CreateFxMenuPage *param_1,ScreenPlacement *param_2)
+void __cdecl CG_CreateFx_FilterSettings_Draw(CreateFxMenuPage *page,ScreenPlacement *scrPlace)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char **ppcVar3;
-  char *pcVar4;
+  char *strValue;
+  int row;
+  char **ppcVar1;
+  char *strKey;
   CreateFxHintText local_res8 [2];
   CreateFxMenuDrawPage local_a8;
   
-  if (param_1 != (CreateFxMenuPage *)0x0) {
+  if (page != (CreateFxMenuPage *)0x0) {
     local_res8[0] = MENU_TOGGLE;
-    CG_CreateFx_Menu_DrawGetData(&local_a8,param_1,param_2,local_res8,1,s_hintsMenuCommon,2);
+    CG_CreateFx_Menu_DrawGetData(&local_a8,page,scrPlace,local_res8,1,s_hintsMenuCommon,2);
     CG_CreateFx_Menu_DrawFrame(&local_a8,"FILTER",0,0);
-    iVar2 = 0;
-    if (0 < param_1->selectionIndexMax) {
-      ppcVar3 = createFxEffectTypeStrings;
+    row = 0;
+    if (0 < page->selectionIndexMax) {
+      ppcVar1 = createFxEffectTypeStrings;
       do {
-        pcVar4 = "Show All";
-        if (iVar2 != 0) {
-          pcVar4 = *ppcVar3;
+        strKey = "Show All";
+        if (row != 0) {
+          strKey = *ppcVar1;
         }
-        pcVar1 = va("%d");
-        CG_CreateFx_Menu_DrawRow(&local_a8,iVar2,pcVar4,pcVar1,-1,false);
-        iVar2 = iVar2 + 1;
-        ppcVar3 = ppcVar3 + 1;
-      } while (iVar2 < param_1->selectionIndexMax);
+        strValue = va("%d");
+        CG_CreateFx_Menu_DrawRow(&local_a8,row,strKey,strValue,-1,false);
+        row = row + 1;
+        ppcVar1 = ppcVar1 + 1;
+      } while (row < page->selectionIndexMax);
     }
     return;
   }
@@ -11008,28 +11019,28 @@ void __cdecl CG_CreateFx_FilterSettings_Draw(CreateFxMenuPage *param_1,ScreenPla
 
 bool __cdecl
 CG_CreateFx_FilterSettings_Input
-          (CreateFxMenuPage *param_1,LocalClientNum_t param_2,int param_3,int param_4,uint param_5)
+          (CreateFxMenuPage *page,LocalClientNum_t localClientNum,int key,int down,uint time)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1986,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  iVar1 = CG_CreateFx_Handle_KeyJump(param_1,param_2,param_3,param_4);
+  iVar1 = CG_CreateFx_Handle_KeyJump(page,localClientNum,key,down);
   switch(iVar1) {
   case 1:
   case 0xd:
-    if ((s_menuFocus == MENU) && (param_4 != 0)) {
-      if (param_1 == (CreateFxMenuPage *)0x0) {
+    if ((s_menuFocus == MENU) && (down != 0)) {
+      if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x194b,
                            ASSERT_TYPE_ASSERT,"(page)","%s");
       }
-      iVar1 = param_1->selectionIndex;
+      iVar1 = page->selectionIndex;
       if (iVar1 == 0) {
         s_createFxFilter[1] = s_createFxFilter[0] == false;
         s_createFxFilter[2] = s_createFxFilter[1];
@@ -11055,7 +11066,7 @@ CG_CreateFx_FilterSettings_Input
     break;
   case 2:
   case 0x1b:
-    if ((s_menuFocus == MENU) && (param_4 != 0)) {
+    if ((s_menuFocus == MENU) && (down != 0)) {
       CG_CreateFx_MenuMoveBack();
       return true;
     }
@@ -11065,28 +11076,28 @@ CG_CreateFx_FilterSettings_Input
     if (s_menuFocus != MENU) {
       return false;
     }
-    if (param_1->selectionIndex < 1) {
+    if (page->selectionIndex < 1) {
       return false;
     }
-    if (param_4 == 0) {
+    if (down == 0) {
       return false;
     }
-    iVar1 = param_1->selectionIndex + -1;
+    iVar1 = page->selectionIndex + -1;
     goto LAB_141c24e8b;
   case 0x15:
   case 0x85:
     if (s_menuFocus != MENU) {
       return false;
     }
-    iVar1 = param_1->selectionIndex + 1;
-    if (param_1->selectionIndexMax <= iVar1) {
+    iVar1 = page->selectionIndex + 1;
+    if (page->selectionIndexMax <= iVar1) {
       return false;
     }
-    if (param_4 == 0) {
+    if (down == 0) {
       return false;
     }
 LAB_141c24e8b:
-    param_1->selectionIndex = iVar1;
+    page->selectionIndex = iVar1;
   }
   return false;
 }
@@ -11113,7 +11124,8 @@ LAB_141c24e8b:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_GetSelectedInfo(int param_1,int param_2,CreateFxSelectedInfo *param_3)
+void __cdecl
+CG_CreateFx_GetSelectedInfo(int effectSelection,int fieldSelection,CreateFxSelectedInfo *out_info)
 
 {
   uint uVar1;
@@ -11124,28 +11136,28 @@ void __cdecl CG_CreateFx_GetSelectedInfo(int param_1,int param_2,CreateFxSelecte
   CreateFxTool *pCVar6;
   
   pCVar6 = s_createFxTool;
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)effectSelection) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x19cd,
                        ASSERT_TYPE_ASSERT,
                        "(effectSelection >= 0 && effectSelection < CREATEFX_MAX_FX)","%s");
   }
-  param_3->m_storageIndex = param_1;
-  CVar3 = pCVar6->scratchDataState[param_1].effectType;
-  uVar4 = *(undefined4 *)&pCVar6->scratchDataState[param_1].layer;
-  param_3->m_effectType = CVar3;
-  uVar5 = *(undefined4 *)((longlong)&pCVar6->scratchDataState[param_1].layer + 4);
-  *(undefined4 *)&param_3->m_layer = uVar4;
-  *(undefined4 *)((longlong)&param_3->m_layer + 4) = uVar5;
+  out_info->m_storageIndex = effectSelection;
+  CVar3 = pCVar6->scratchDataState[effectSelection].effectType;
+  uVar4 = *(undefined4 *)&pCVar6->scratchDataState[effectSelection].layer;
+  out_info->m_effectType = CVar3;
+  uVar5 = *(undefined4 *)((longlong)&pCVar6->scratchDataState[effectSelection].layer + 4);
+  *(undefined4 *)&out_info->m_layer = uVar4;
+  *(undefined4 *)((longlong)&out_info->m_layer + 4) = uVar5;
   if (CVar3 < Root) {
     uVar2 = s_createFxEffectFieldCount[(int)CVar3];
-    param_3->m_fields = s_createFxEffectFields[(int)CVar3];
-    uVar1 = param_2 - 2;
-    param_3->m_fieldCount = uVar2;
-    param_3->m_fieldIndex = uVar1;
+    out_info->m_fields = s_createFxEffectFields[(int)CVar3];
+    uVar1 = fieldSelection - 2;
+    out_info->m_fieldCount = uVar2;
+    out_info->m_fieldIndex = uVar1;
     if ((-1 < (int)uVar1) && ((int)uVar1 < (int)uVar2)) {
       if (uVar1 < uVar2) {
-        param_3->m_fieldType = param_3->m_fields[param_3->m_fieldIndex].type;
+        out_info->m_fieldType = out_info->m_fields[out_info->m_fieldIndex].type;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -11156,7 +11168,7 @@ void __cdecl CG_CreateFx_GetSelectedInfo(int param_1,int param_2,CreateFxSelecte
                          "out_info.m_fieldIndex doesn\'t index out_info.m_fieldCount\n\t%i not in [0, %i)"
                         );
     }
-    param_3->m_fieldType = param_2;
+    out_info->m_fieldType = fieldSelection;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -11176,8 +11188,8 @@ void __cdecl CG_CreateFx_GetSelectedInfo(int param_1,int param_2,CreateFxSelecte
 
 bool __cdecl
 CG_CreateFx_BufferInput
-          (CreateFxEditBuffer *param_1,LocalClientNum_t param_2,int param_3,int param_4,uint param_5
-          ,bool param_6,bool param_7,bool param_8)
+          (CreateFxEditBuffer *buffer,LocalClientNum_t localClientNum,int key,int down,uint time,
+          bool allowNumbers,bool allowLetters,bool allowPathSep)
 
 {
   int *piVar1;
@@ -11189,18 +11201,18 @@ CG_CreateFx_BufferInput
   char cVar7;
   char *pcVar8;
   
-  cVar7 = (char)param_3;
-  switch(param_3) {
+  cVar7 = (char)key;
+  switch(key) {
   case 0x75:
-    iVar4 = CL_Keys_IsModifierKeyDown(param_2,KMOD_CTRL);
+    iVar4 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
     if (iVar4 != 0) {
-      memset(param_1,0,0x400);
-      param_1->m_bufferCount = 0;
-      param_1->m_cursor = 0;
+      memset(buffer,0,0x400);
+      buffer->m_bufferCount = 0;
+      buffer->m_cursor = 0;
       return true;
     }
   default:
-    if (((!param_7) && (param_6)) || ((cVar7 != ' ' && (cVar7 != '-')))) {
+    if (((!allowLetters) && (allowNumbers)) || ((cVar7 != ' ' && (cVar7 != '-')))) {
       if ((0x19 < (byte)(cVar7 + 0x9fU)) && (cVar7 != '_')) {
         bVar3 = false;
         goto LAB_141c1d603;
@@ -11211,45 +11223,46 @@ CG_CreateFx_BufferInput
     }
     bVar3 = true;
 LAB_141c1d603:
-    if ((param_3 - 0x30U < 10) || ((byte)(cVar7 - 0x2dU) < 2)) {
+    if ((key - 0x30U < 10) || ((byte)(cVar7 - 0x2dU) < 2)) {
       bVar2 = true;
     }
     else {
       bVar2 = false;
     }
-    if ((((param_6) && (bVar2)) || ((param_7 && (bVar3)))) || ((param_8 && (param_3 == 0x2f)))) {
-      if ((param_1->m_cursor < 0) || (param_1->m_bufferCount < param_1->m_cursor)) {
+    if ((((allowNumbers) && (bVar2)) || ((allowLetters && (bVar3)))) ||
+       ((allowPathSep && (key == 0x2f)))) {
+      if ((buffer->m_cursor < 0) || (buffer->m_bufferCount < buffer->m_cursor)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2b7,
                            ASSERT_TYPE_ASSERT,"(m_cursor >=0 && m_cursor <= m_bufferCount)","%s");
       }
-      if (0x3ff < (uint)param_1->m_bufferCount) {
+      if (0x3ff < (uint)buffer->m_bufferCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2b8,
                            ASSERT_TYPE_ASSERT,
                            "(m_bufferCount >= 0 && m_bufferCount <= CREATEFX_FILTER_BUFFER_COUNT_MAX_MINUS_NULLTERM)"
                            ,"%s");
       }
-      iVar4 = param_1->m_bufferCount;
+      iVar4 = buffer->m_bufferCount;
       if (iVar4 < 0x3ff) {
-        iVar5 = param_1->m_cursor;
+        iVar5 = buffer->m_cursor;
         iVar6 = iVar4 + -1;
         if (iVar5 < iVar4) {
-          pcVar8 = param_1->m_buffer + (longlong)iVar6 + 1;
+          pcVar8 = buffer->m_buffer + (longlong)iVar6 + 1;
           do {
             iVar6 = iVar6 + -1;
             *pcVar8 = pcVar8[-1];
             pcVar8 = pcVar8 + -1;
-            iVar5 = param_1->m_cursor;
+            iVar5 = buffer->m_cursor;
           } while (iVar5 <= iVar6);
         }
-        param_1->m_buffer[iVar5] = cVar7;
-        iVar4 = param_1->m_bufferCount;
-        param_1->m_bufferCount = iVar4 + 1;
-        param_1->m_buffer[(longlong)iVar4 + 1] = '\0';
-        piVar1 = &param_1->m_cursor;
+        buffer->m_buffer[iVar5] = cVar7;
+        iVar4 = buffer->m_bufferCount;
+        buffer->m_bufferCount = iVar4 + 1;
+        buffer->m_buffer[(longlong)iVar4 + 1] = '\0';
+        piVar1 = &buffer->m_cursor;
         *piVar1 = *piVar1 + 1;
-        if ((-1 < *piVar1) && (param_1->m_cursor <= param_1->m_bufferCount)) {
+        if ((-1 < *piVar1) && (buffer->m_cursor <= buffer->m_bufferCount)) {
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -11259,18 +11272,18 @@ LAB_141c1d603:
     }
     return false;
   case 0x7f:
-    bVar3 = CreateFxEditBuffer::remove(param_1,K_BACKSPACE);
+    bVar3 = CreateFxEditBuffer::remove(buffer,K_BACKSPACE);
     return bVar3;
   case 0x86:
-    if ((param_1->m_cursor < 0) || (param_1->m_bufferCount < param_1->m_cursor)) {
+    if ((buffer->m_cursor < 0) || (buffer->m_bufferCount < buffer->m_cursor)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x31d,
                          ASSERT_TYPE_ASSERT,"(m_cursor >=0 && m_cursor <= m_bufferCount)","%s");
     }
-    if (0 < param_1->m_cursor) {
-      iVar4 = param_1->m_cursor + -1;
-      param_1->m_cursor = iVar4;
-      if ((-1 < iVar4) && (iVar4 <= param_1->m_bufferCount)) {
+    if (0 < buffer->m_cursor) {
+      iVar4 = buffer->m_cursor + -1;
+      buffer->m_cursor = iVar4;
+      if ((-1 < iVar4) && (iVar4 <= buffer->m_bufferCount)) {
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -11279,15 +11292,15 @@ LAB_141c1d603:
     }
     break;
   case 0x87:
-    if ((param_1->m_cursor < 0) || (param_1->m_bufferCount < param_1->m_cursor)) {
+    if ((buffer->m_cursor < 0) || (buffer->m_bufferCount < buffer->m_cursor)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x310,
                          ASSERT_TYPE_ASSERT,"(m_cursor >=0 && m_cursor <= m_bufferCount)","%s");
     }
-    if (param_1->m_cursor < param_1->m_bufferCount) {
-      iVar4 = param_1->m_cursor + 1;
-      param_1->m_cursor = iVar4;
-      if ((-1 < iVar4) && (iVar4 <= param_1->m_bufferCount)) {
+    if (buffer->m_cursor < buffer->m_bufferCount) {
+      iVar4 = buffer->m_cursor + 1;
+      buffer->m_cursor = iVar4;
+      if ((-1 < iVar4) && (iVar4 <= buffer->m_bufferCount)) {
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -11296,19 +11309,19 @@ LAB_141c1d603:
     }
     break;
   case 0x95:
-    bVar3 = CreateFxEditBuffer::remove(param_1,K_DEL);
+    bVar3 = CreateFxEditBuffer::remove(buffer,K_DEL);
     return bVar3;
   case 0x98:
   case 0xa9:
-    if (param_1->m_cursor != 0) {
-      param_1->m_cursor = 0;
+    if (buffer->m_cursor != 0) {
+      buffer->m_cursor = 0;
       return true;
     }
     break;
   case 0x99:
   case 0xaf:
-    if (param_1->m_cursor != param_1->m_bufferCount) {
-      param_1->m_cursor = param_1->m_bufferCount;
+    if (buffer->m_cursor != buffer->m_bufferCount) {
+      buffer->m_cursor = buffer->m_bufferCount;
       return true;
     }
   }
@@ -11337,13 +11350,13 @@ LAB_141c1d603:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl CG_CreateFx_IsFirstPress(int param_1)
+bool __cdecl CG_CreateFx_IsFirstPress(int key)
 
 {
   int iVar1;
   
-  iVar1 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,param_1);
-  if ((iVar1 != 0) && (s_createFxTool->keyNeedsRelease[param_1] == false)) {
+  iVar1 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,key);
+  if ((iVar1 != 0) && (s_createFxTool->keyNeedsRelease[key] == false)) {
     return true;
   }
   return false;
@@ -11379,7 +11392,7 @@ bool __cdecl CG_CreateFx_IsFirstPress(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_GetSnapMovement(LocalClientNum_t param_1,vec3_t *param_2)
+void __cdecl CG_CreateFx_GetSnapMovement(LocalClientNum_t localClientNum,vec3_t *outValue)
 
 {
   CreateFxTool *pCVar1;
@@ -11388,7 +11401,7 @@ void __cdecl CG_CreateFx_GetSnapMovement(LocalClientNum_t param_1,vec3_t *param_
   bool bVar4;
   float fVar5;
   
-  iVar3 = CL_Keys_IsModifierKeyDown(param_1,KMOD_CTRL);
+  iVar3 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_CTRL);
   bVar4 = iVar3 == 0;
   fVar5 = (float)""[s_createFxTool->snapToAngleIndex];
   iVar3 = CL_Keys_IsKeyDown(LOCAL_CLIENT_0,0x14);
@@ -11407,7 +11420,7 @@ void __cdecl CG_CreateFx_GetSnapMovement(LocalClientNum_t param_1,vec3_t *param_
     else {
 LAB_141c26a06:
       pCVar1 = s_createFxTool;
-      param_2->v[0] = param_2->v[0] - fVar5;
+      outValue->v[0] = outValue->v[0] - fVar5;
       pCVar1->keyNeedsRelease[0x15] = true;
       pCVar1->keyNeedsRelease[0x85] = true;
     }
@@ -11415,7 +11428,7 @@ LAB_141c26a06:
   else {
 LAB_141c269a9:
     pCVar1 = s_createFxTool;
-    param_2->v[0] = fVar5 + param_2->v[0];
+    outValue->v[0] = fVar5 + outValue->v[0];
     pCVar1->keyNeedsRelease[0x14] = true;
     pCVar1->keyNeedsRelease[0x84] = true;
   }
@@ -11423,7 +11436,7 @@ LAB_141c269a9:
   if ((iVar3 != 0) && (s_createFxTool->keyNeedsRelease[0x16] == false)) {
 LAB_141c26a60:
     pCVar1 = s_createFxTool;
-    param_2->v[1] = param_2->v[1] - fVar5;
+    outValue->v[1] = outValue->v[1] - fVar5;
     pCVar1->keyNeedsRelease[0x16] = true;
     pCVar1->keyNeedsRelease[0x86] = true;
     return;
@@ -11434,7 +11447,7 @@ LAB_141c26a60:
   if ((iVar3 != 0) && (s_createFxTool->keyNeedsRelease[0x17] == false)) {
 LAB_141c26acd:
     pCVar1 = s_createFxTool;
-    param_2->v[1] = fVar5 + param_2->v[1];
+    outValue->v[1] = fVar5 + outValue->v[1];
     pCVar1->keyNeedsRelease[0x17] = true;
     pCVar1->keyNeedsRelease[0x87] = true;
     return;
@@ -11445,7 +11458,7 @@ LAB_141c26acd:
   if (bVar2) {
 LAB_141c26b68:
     pCVar1 = s_createFxTool;
-    param_2->v[2] = param_2->v[2] - fVar5;
+    outValue->v[2] = outValue->v[2] - fVar5;
     pCVar1->keyNeedsRelease[2] = true;
     pCVar1->keyNeedsRelease[0x85] = true;
   }
@@ -11458,7 +11471,7 @@ LAB_141c26b68:
     if (bVar2) {
 LAB_141c26b38:
       pCVar1 = s_createFxTool;
-      param_2->v[2] = fVar5 + param_2->v[2];
+      outValue->v[2] = fVar5 + outValue->v[2];
       pCVar1->keyNeedsRelease[4] = true;
       pCVar1->keyNeedsRelease[0x84] = true;
       return;
@@ -11629,93 +11642,93 @@ void __cdecl CG_CreateFx_UpdateWorldMove(void)
 
 {
   CreateFXDataUnion *pCVar1;
-  uint uVar2;
-  CreateFxEffectType CVar3;
-  int iVar4;
-  longlong lVar5;
-  float fVar6;
-  undefined1 auVar7 [16];
-  float fVar9;
+  uint storageIndex;
+  CreateFxEffectType CVar2;
+  int iVar3;
+  longlong lVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
+  float fVar8;
+  undefined4 uVar9;
   undefined4 uVar10;
   undefined4 uVar11;
-  undefined4 uVar12;
   undefined1 auStackY_f8 [32];
   float local_b8;
   vec3_t local_a0;
   ulonglong local_90;
-  undefined1 auVar8 [64];
+  undefined1 auVar7 [64];
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_f8;
   if (s_createFxTool->editRotation != false) {
     CG_CreateFx_WorldMoveRotation();
     return;
   }
-  auVar7._0_12_ = ZEXT812(0);
-  auVar7._12_4_ = 0;
-  auVar8 = ZEXT1664(auVar7);
-  auVar7 = vunpcklps_avx(auVar7,auVar7);
-  local_a0._0_8_ = auVar7._0_8_;
+  auVar6._0_12_ = ZEXT812(0);
+  auVar6._12_4_ = 0;
+  auVar7 = ZEXT1664(auVar6);
+  auVar6 = vunpcklps_avx(auVar6,auVar6);
+  local_a0._0_8_ = auVar6._0_8_;
   local_a0.v[2] = 0.0;
   CG_CreateFx_EditVec3Update(LOCAL_CLIENT_0,s_createFxTool->editCameraRelative,&local_a0);
-  fVar6 = auVar8._0_4_;
-  if ((((local_a0.v[0] != fVar6) || (local_a0.v[1] != fVar6)) || (local_a0.v[2] != fVar6)) &&
-     (iVar4 = 0, 0 < s_createFxTool->selectedEffectTotal)) {
-    lVar5 = 0x6e00dc;
-    fVar6 = local_b8;
-    fVar9 = local_b8;
-    uVar10 = local_a0.v[2];
-    uVar11 = local_a0.v[1];
-    uVar12 = local_a0.v[0];
+  fVar5 = auVar7._0_4_;
+  if ((((local_a0.v[0] != fVar5) || (local_a0.v[1] != fVar5)) || (local_a0.v[2] != fVar5)) &&
+     (iVar3 = 0, 0 < s_createFxTool->selectedEffectTotal)) {
+    lVar4 = 0x6e00dc;
+    fVar5 = local_b8;
+    fVar8 = local_b8;
+    uVar9 = local_a0.v[2];
+    uVar10 = local_a0.v[1];
+    uVar11 = local_a0.v[0];
     do {
-      uVar2 = *(uint *)(&s_createFxTool->inited + lVar5);
-      if (0x3fff < uVar2) {
+      storageIndex = *(uint *)(&s_createFxTool->inited + lVar4);
+      if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1adf,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                            "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
       }
-      pCVar1 = s_createFxTool->scratchData + (int)uVar2;
-      CVar3 = s_createFxTool->scratchDataState[(int)uVar2].effectType;
-      if (((CVar3 != OneshotEffect) && (CVar3 != LoopSound)) &&
-         ((CVar3 != Exploder && ((CVar3 != IntervalSound && (CVar3 != ReactiveEnt)))))) {
+      pCVar1 = s_createFxTool->scratchData + (int)storageIndex;
+      CVar2 = s_createFxTool->scratchDataState[(int)storageIndex].effectType;
+      if (((CVar2 != OneshotEffect) && (CVar2 != LoopSound)) &&
+         ((CVar2 != Exploder && ((CVar2 != IntervalSound && (CVar2 != ReactiveEnt)))))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc31,
                            ASSERT_TYPE_ASSERT,"",
                            "CG_CreateFx_GetEffectOrigin: unhandled effect type \'%d\'");
       }
       if (pCVar1 != (CreateFXDataUnion *)0x0) {
-        fVar6 = *(float *)pCVar1;
+        fVar5 = *(float *)pCVar1;
         local_b8 = *(float *)((longlong)pCVar1 + 4);
-        fVar9 = *(float *)((longlong)pCVar1 + 8);
+        fVar8 = *(float *)((longlong)pCVar1 + 8);
       }
-      fVar6 = fVar6 + (float)uVar12;
-      local_b8 = local_b8 + (float)uVar11;
-      fVar9 = fVar9 + (float)uVar10;
-      if ((((CVar3 != OneshotEffect) && (CVar3 != LoopSound)) && (CVar3 != Exploder)) &&
-         ((CVar3 != IntervalSound && (CVar3 != ReactiveEnt)))) {
+      fVar5 = fVar5 + (float)uVar11;
+      local_b8 = local_b8 + (float)uVar10;
+      fVar8 = fVar8 + (float)uVar9;
+      if ((((CVar2 != OneshotEffect) && (CVar2 != LoopSound)) && (CVar2 != Exploder)) &&
+         ((CVar2 != IntervalSound && (CVar2 != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xc64,
                            ASSERT_TYPE_ASSERT,"",
                            "CG_CreateFx_SetEffectOrigin: unhandled effect type \'%d\'");
       }
       if (pCVar1 != (CreateFXDataUnion *)0x0) {
-        *(float *)pCVar1 = fVar6;
+        *(float *)pCVar1 = fVar5;
         *(float *)((longlong)pCVar1 + 4) = local_b8;
-        *(float *)((longlong)pCVar1 + 8) = fVar9;
+        *(float *)((longlong)pCVar1 + 8) = fVar8;
       }
-      if (0x3fff < uVar2) {
+      if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x662,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                            "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
       }
-      CG_CreateFx_StopEffect(uVar2);
-      CG_CreateFx_StartEffect(uVar2);
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 4;
-    } while (iVar4 < s_createFxTool->selectedEffectTotal);
+      CG_CreateFx_StopEffect(storageIndex);
+      CG_CreateFx_StartEffect(storageIndex);
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 4;
+    } while (iVar3 < s_createFxTool->selectedEffectTotal);
   }
   return;
 }
@@ -11750,20 +11763,20 @@ void __cdecl CG_CreateFx_UpdateWorldMove(void)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "CreateFxEffectFieldType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *param_1,ScreenPlacement *param_2)
+void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *page,ScreenPlacement *scrPlace)
 
 {
   CreateFxTool *pCVar1;
-  CreateFxEditBuffer *pCVar2;
-  CreateFxEffectFieldInfo *pCVar3;
-  ulonglong uVar4;
-  int iVar5;
-  CreateFxHintText *pCVar6;
-  char *pcVar7;
+  CreateFxEditBuffer *strValue;
+  CreateFxEffectFieldInfo *fieldInfo;
+  ulonglong uVar2;
+  int row;
+  CreateFxHintText *hints;
+  char *strValue_00;
   undefined1 auStackY_178 [32];
-  int iVar8;
-  CreateFxHintText *pCVar9;
-  int iVar10;
+  int hintCount;
+  CreateFxHintText *hints2;
+  int iVar3;
   CreateFxSelectedInfo local_138;
   CreateFxMenuDrawPage local_108;
   CreateFxHintText local_78 [6];
@@ -11777,27 +11790,27 @@ void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *param_1,ScreenP
   undefined4 local_2c;
   ulonglong local_28;
   
-  pCVar6 = local_78;
+  hints = local_78;
   local_28 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1af6,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  CG_CreateFx_GetSelectedInfo
-            (s_createFxTool->selectedEffectList[0],param_1->selectionIndex,&local_138);
-  uVar4 = (ulonglong)(uint)local_138.m_fieldCount;
-  if ((int)(local_138.m_fieldCount + 2U) <= param_1->selectionIndex) {
-    param_1->selectionIndex = 0;
+  CG_CreateFx_GetSelectedInfo(s_createFxTool->selectedEffectList[0],page->selectionIndex,&local_138)
+  ;
+  uVar2 = (ulonglong)(uint)local_138.m_fieldCount;
+  if ((int)(local_138.m_fieldCount + 2U) <= page->selectionIndex) {
+    page->selectionIndex = 0;
   }
   pCVar1 = s_createFxTool;
-  iVar5 = 2;
-  param_1->selectionIndexMax = 2;
-  iVar10 = 2;
+  row = 2;
+  page->selectionIndexMax = 2;
+  iVar3 = 2;
   if (pCVar1->selectionHomogeneous != false) {
-    iVar10 = local_138.m_fieldCount + 2U;
+    iVar3 = local_138.m_fieldCount + 2U;
   }
-  param_1->selectionIndexMax = iVar10;
+  page->selectionIndexMax = iVar3;
   if (s_menuFocus == EDIT) {
     if (1 < local_138.m_fieldType - FLOAT) {
                     /* WARNING: Subroutine does not return */
@@ -11805,29 +11818,29 @@ void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *param_1,ScreenP
                          ASSERT_TYPE_ASSERT,
                          "(CG_CreateFx_ObjectProperties_IsNumber( info.m_fieldType ))","%s");
     }
-    iVar10 = 0;
-    pCVar9 = (CreateFxHintText *)0x0;
+    iVar3 = 0;
+    hints2 = (CreateFxHintText *)0x0;
     local_78[0] = TOGGLE_HINTS;
     local_78[1] = MENU_EDIT_NUMBER;
     local_78[2] = MENU_EDIT_SPEED;
     local_78[3] = MENU_EDIT_CLEAR;
-    iVar8 = 6;
+    hintCount = 6;
     local_78[4] = 0x20;
     local_78[5] = 0x21;
   }
   else if (s_menuFocus == MENU) {
-    iVar10 = 2;
-    pCVar9 = s_hintsMenuCommon;
+    iVar3 = 2;
+    hints2 = s_hintsMenuCommon;
     if (local_138.m_fieldType == BOOL) {
       local_78[0] = TOGGLE_HINTS;
       local_78[1] = MENU_TOGGLE;
-      iVar8 = 2;
+      hintCount = 2;
     }
     else {
       local_78[0] = TOGGLE_HINTS;
       local_78[1] = MENU_CLEAR;
       local_78[2] = 0x1e;
-      iVar8 = 3;
+      hintCount = 3;
     }
   }
   else {
@@ -11839,10 +11852,10 @@ void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *param_1,ScreenP
       local_60 = 0x300000001e;
       uStack_58 = 0x3200000031;
     }
-    iVar10 = 0xd;
-    pCVar9 = s_hintsWorldCommon;
-    pCVar6 = (CreateFxHintText *)&local_60;
-    iVar8 = 0xe;
+    iVar3 = 0xd;
+    hints2 = s_hintsWorldCommon;
+    hints = (CreateFxHintText *)&local_60;
+    hintCount = 0xe;
     uStack_50 = 0x1200000017;
     uStack_48 = 0x1600000014;
     local_40 = 0x1500000003;
@@ -11850,33 +11863,35 @@ void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *param_1,ScreenP
     local_30 = 0x1b;
     local_2c = 0x1c;
   }
-  CG_CreateFx_Menu_DrawGetData(&local_108,param_1,param_2,pCVar6,iVar8,pCVar9,iVar10);
+  CG_CreateFx_Menu_DrawGetData(&local_108,page,scrPlace,hints,hintCount,hints2,iVar3);
   CG_CreateFx_Menu_DrawFrame(&local_108,"PROPERTIES",0,0);
   if (s_createFxTool->selectionHomogeneous == false) {
-    pcVar7 = "Multiple Selected";
+    strValue_00 = "Multiple Selected";
   }
   else {
-    pcVar7 = createFxEffectTypeStrings[(int)local_138.m_effectType];
+    strValue_00 = createFxEffectTypeStrings[(int)local_138.m_effectType];
   }
-  CG_CreateFx_Menu_DrawRow(&local_108,0,"Type",pcVar7,-1,false);
+  CG_CreateFx_Menu_DrawRow(&local_108,0,"Type",strValue_00,-1,false);
   CG_CreateFx_Menu_DrawRow(&local_108,1,"Layer",(local_138.m_layer)->pathString,-1,false);
   if ((s_createFxTool->selectionHomogeneous != false) &&
-     (pCVar3 = local_138.m_fields, 0 < local_138.m_fieldCount)) {
+     (fieldInfo = local_138.m_fields, 0 < local_138.m_fieldCount)) {
     do {
       if ((s_menuFocus == EDIT) &&
-         ((iVar5 == (local_108.page)->selectionIndex && (pCVar3->type - FLOAT < 2)))) {
-        iVar10 = (s_createFxTool->m_numberEdit).m_cursor;
-        pCVar2 = &s_createFxTool->m_numberEdit;
+         ((row == (local_108.page)->selectionIndex && (fieldInfo->type - FLOAT < 2)))) {
+        iVar3 = (s_createFxTool->m_numberEdit).m_cursor;
+        strValue = &s_createFxTool->m_numberEdit;
       }
       else {
-        pCVar2 = (CreateFxEditBuffer *)CG_CreateFx_EffectField_Get(local_138.m_storageIndex,pCVar3);
-        iVar10 = -1;
+        strValue = (CreateFxEditBuffer *)
+                   CG_CreateFx_EffectField_Get(local_138.m_storageIndex,fieldInfo);
+        iVar3 = -1;
       }
-      CG_CreateFx_Menu_DrawRow(&local_108,iVar5,pCVar3->description,pCVar2->m_buffer,iVar10,false);
-      iVar5 = iVar5 + 1;
-      pCVar3 = pCVar3 + 1;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      CG_CreateFx_Menu_DrawRow(&local_108,row,fieldInfo->description,strValue->m_buffer,iVar3,false)
+      ;
+      row = row + 1;
+      fieldInfo = fieldInfo + 1;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -11921,7 +11936,7 @@ void __cdecl CG_CreateFx_ObjectProperties_Draw(CreateFxMenuPage *param_1,ScreenP
 
 bool __cdecl
 CG_CreateFx_ObjectProperties_Input
-          (CreateFxMenuPage *param_1,LocalClientNum_t param_2,int param_3,int param_4,uint param_5)
+          (CreateFxMenuPage *page,LocalClientNum_t localClientNum,int key,int down,uint time)
 
 {
   longlong lVar1;
@@ -11933,32 +11948,32 @@ CG_CreateFx_ObjectProperties_Input
   uint uVar7;
   longlong lVar8;
   char *pcVar10;
-  float fVar11;
+  float delta;
   CreateFxSelectedInfo local_58;
   longlong lVar9;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1b8e,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  if (param_4 == 0) {
+  if (down == 0) {
     return false;
   }
   if (s_menuFocus != MENU) {
     if (s_menuFocus != EDIT) {
       return false;
     }
-    fVar11 = s_createFxEditRates[s_createFxEditRateIndex];
+    delta = s_createFxEditRates[s_createFxEditRateIndex];
     CG_CreateFx_GetSelectedInfo
-              (s_createFxTool->selectedEffectList[0],param_1->selectionIndex,&local_58);
+              (s_createFxTool->selectedEffectList[0],page->selectionIndex,&local_58);
     if (local_58.m_fieldType - FLOAT < 2) {
       if ((s_createFxTool->editBuffer).effectTotal < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1bf8,
                            ASSERT_TYPE_ASSERT,"(CG_CreateFx_IsEditPending())","%s");
       }
-      switch(param_3) {
+      switch(key) {
       case 1:
       case 0xd:
         CG_CreateFx_EffectField_SetForSelected
@@ -11979,16 +11994,16 @@ CG_CreateFx_ObjectProperties_Input
         return true;
       default:
         bVar3 = CG_CreateFx_BufferInput
-                          (&s_createFxTool->m_numberEdit,param_2,param_3,param_4,param_5,true,false,
+                          (&s_createFxTool->m_numberEdit,localClientNum,key,down,time,true,false,
                            false);
         return bVar3;
       case 0x14:
       case 0x84:
-        CreateFxEditBuffer::modifyNumber(&s_createFxTool->m_numberEdit,fVar11);
+        CreateFxEditBuffer::modifyNumber(&s_createFxTool->m_numberEdit,delta);
         return true;
       case 0x15:
       case 0x85:
-        CreateFxEditBuffer::modifyNumber(&s_createFxTool->m_numberEdit,-fVar11);
+        CreateFxEditBuffer::modifyNumber(&s_createFxTool->m_numberEdit,-delta);
         return true;
       case 0x16:
         s_createFxEditRateIndex = s_createFxEditRateIndex + -1;
@@ -12012,7 +12027,7 @@ CG_CreateFx_ObjectProperties_Input
                        ASSERT_TYPE_ASSERT,
                        "(CG_CreateFx_ObjectProperties_IsNumber( info.m_fieldType ))","%s");
   }
-  iVar4 = CG_CreateFx_Handle_KeyJump(param_1,param_2,param_3,param_4);
+  iVar4 = CG_CreateFx_Handle_KeyJump(page,localClientNum,key,down);
   switch(iVar4) {
   case 1:
   case 0xd:
@@ -12022,7 +12037,7 @@ CG_CreateFx_ObjectProperties_Input
                          ASSERT_TYPE_ASSERT,"(!CG_CreateFx_IsEditPending())","%s");
     }
     CG_CreateFx_GetSelectedInfo
-              (s_createFxTool->selectedEffectList[0],param_1->selectionIndex,&local_58);
+              (s_createFxTool->selectedEffectList[0],page->selectionIndex,&local_58);
     if (local_58.m_fieldType != BOOL) {
       CG_CreateFx_OnEditBegin();
       CG_CreateFx_EffectField_BeginEdit(local_58.m_fieldType);
@@ -12080,15 +12095,15 @@ CG_CreateFx_ObjectProperties_Input
     break;
   case 0x14:
   case 0x84:
-    if (0 < param_1->selectionIndex) {
-      param_1->selectionIndex = param_1->selectionIndex + -1;
+    if (0 < page->selectionIndex) {
+      page->selectionIndex = page->selectionIndex + -1;
       return true;
     }
     break;
   case 0x15:
   case 0x85:
-    if (param_1->selectionIndex < param_1->selectionIndexMax + -1) {
-      param_1->selectionIndex = param_1->selectionIndex + 1;
+    if (page->selectionIndex < page->selectionIndexMax + -1) {
+      page->selectionIndex = page->selectionIndex + 1;
       return true;
     }
     break;
@@ -12097,7 +12112,7 @@ CG_CreateFx_ObjectProperties_Input
       return false;
     }
     CG_CreateFx_GetSelectedInfo
-              (s_createFxTool->selectedEffectList[0],param_1->selectionIndex,&local_58);
+              (s_createFxTool->selectedEffectList[0],page->selectionIndex,&local_58);
     if ((int)local_58.m_fieldType < 2) {
       return true;
     }
@@ -12135,15 +12150,16 @@ switchD_141c2bb1f_caseD_3d:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-CreateFxEffectType __cdecl CG_CreateFx_GetSelectedEffectType(CreateFxMenuPage *param_1,int param_2)
+CreateFxEffectType __cdecl
+CG_CreateFx_GetSelectedEffectType(CreateFxMenuPage *page,int elementIndex)
 
 {
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c4d,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
-  if ((uint)param_1->selectionIndexMax <= (uint)param_2) {
+  if ((uint)page->selectionIndexMax <= (uint)elementIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c4e,
                        ASSERT_TYPE_ASSERT,
@@ -12155,12 +12171,12 @@ CreateFxEffectType __cdecl CG_CreateFx_GetSelectedEffectType(CreateFxMenuPage *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c4f,
                        ASSERT_TYPE_ASSERT,"(s_createFxTool->m_assetList.m_enumStrings)","%s");
   }
-  if (param_2 + OneshotEffect == None) {
+  if (elementIndex + OneshotEffect == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c52,
                        ASSERT_TYPE_ASSERT,"(selectedEffectType != CreateFxEffectType::None)","%s");
   }
-  return param_2 + OneshotEffect;
+  return elementIndex + OneshotEffect;
 }
 
 
@@ -12189,13 +12205,13 @@ CreateFxEffectType __cdecl CG_CreateFx_GetSelectedEffectType(CreateFxMenuPage *p
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetEffectLayerForSelected(CreateFxMapLayerDef *param_1)
+void __cdecl CG_CreateFx_SetEffectLayerForSelected(CreateFxMapLayerDef *layerDef)
 
 {
   longlong lVar1;
   int iVar2;
   
-  if (param_1 == (CreateFxMapLayerDef *)0x0) {
+  if (layerDef == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c68,
                        ASSERT_TYPE_ASSERT,"(layerDef)","%s");
@@ -12204,18 +12220,18 @@ void __cdecl CG_CreateFx_SetEffectLayerForSelected(CreateFxMapLayerDef *param_1)
   if (0 < s_createFxTool->selectedEffectTotal) {
     lVar1 = 0x6e00dc;
     do {
-      CG_CreateFx_SetEffectLayer(*(int *)(&s_createFxTool->inited + lVar1),param_1);
+      CG_CreateFx_SetEffectLayer(*(int *)(&s_createFxTool->inited + lVar1),layerDef);
       lVar1 = lVar1 + 4;
       iVar2 = iVar2 + 1;
     } while (iVar2 < s_createFxTool->selectedEffectTotal);
   }
-  if (s_createFxTool->activeLayer != param_1) {
-    if (param_1 == (CreateFxMapLayerDef *)0x0) {
+  if (s_createFxTool->activeLayer != layerDef) {
+    if (layerDef == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x23d9,
                          ASSERT_TYPE_ASSERT,"(newActiveLayer)","%s");
     }
-    s_createFxTool->activeLayer = param_1;
+    s_createFxTool->activeLayer = layerDef;
     Com_Printf_NoFilter("[CreateFx] SetActiveLayer %s\n");
   }
   return;
@@ -12245,27 +12261,27 @@ void __cdecl CG_CreateFx_SetEffectLayerForSelected(CreateFxMapLayerDef *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_OnPaletteSelected_EffectType(CreateFxMenuPage *param_1,int param_2)
+void __cdecl CG_CreateFx_OnPaletteSelected_EffectType(CreateFxMenuPage *page,int elementIndex)
 
 {
-  int iVar1;
-  CreateFxEffectType CVar2;
-  longlong lVar3;
-  int iVar4;
+  int storageIndex;
+  CreateFxEffectType newEffectType;
+  longlong lVar1;
+  int iVar2;
   
-  CVar2 = CG_CreateFx_GetSelectedEffectType(param_1,param_2);
-  if (CVar2 != None) {
-    iVar4 = 0;
+  newEffectType = CG_CreateFx_GetSelectedEffectType(page,elementIndex);
+  if (newEffectType != None) {
+    iVar2 = 0;
     if (0 < s_createFxTool->selectedEffectTotal) {
-      lVar3 = 0x6e00dc;
+      lVar1 = 0x6e00dc;
       do {
-        iVar1 = *(int *)(&s_createFxTool->inited + lVar3);
-        CG_CreateFx_StopEffect(iVar1);
-        CG_CreateFx_SetEffectType(iVar1,CVar2);
-        CG_CreateFx_StartEffect(iVar1);
-        lVar3 = lVar3 + 4;
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < s_createFxTool->selectedEffectTotal);
+        storageIndex = *(int *)(&s_createFxTool->inited + lVar1);
+        CG_CreateFx_StopEffect(storageIndex);
+        CG_CreateFx_SetEffectType(storageIndex,newEffectType);
+        CG_CreateFx_StartEffect(storageIndex);
+        lVar1 = lVar1 + 4;
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < s_createFxTool->selectedEffectTotal);
     }
     CG_CreateFx_EvaluateSelectionHomogeneity();
     return;
@@ -12281,18 +12297,18 @@ void __cdecl CG_CreateFx_OnPaletteSelected_EffectType(CreateFxMenuPage *param_1,
 /* WARNING: Enum "CreateFxEffectFieldType": Some values do not have unique names */
 
 int __cdecl
-CG_CreateFx_FindEffectFieldIndex(CreateFxEffectType param_1,CreateFxEffectFieldType param_2)
+CG_CreateFx_FindEffectFieldIndex(CreateFxEffectType effectType,CreateFxEffectFieldType fieldType)
 
 {
   ulonglong uVar1;
   CreateFxEffectFieldInfo *pCVar2;
   ulonglong uVar3;
   
-  if ((int)param_2 < 2) {
-    return param_2;
+  if ((int)fieldType < 2) {
+    return fieldType;
   }
-  if (param_1 != None) {
-    if (ReactiveEnt < param_1) {
+  if (effectType != None) {
+    if (ReactiveEnt < effectType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c8c,
                          ASSERT_TYPE_ASSERT,
@@ -12302,17 +12318,17 @@ CG_CreateFx_FindEffectFieldIndex(CreateFxEffectType param_1,CreateFxEffectFieldT
                         );
     }
     uVar1 = 0;
-    pCVar2 = s_createFxEffectFields[(int)param_1];
+    pCVar2 = s_createFxEffectFields[(int)effectType];
     uVar3 = uVar1;
-    if (0 < (longlong)s_createFxEffectFieldCount[(int)param_1]) {
+    if (0 < (longlong)s_createFxEffectFieldCount[(int)effectType]) {
       do {
-        if (pCVar2->type == param_2) {
+        if (pCVar2->type == fieldType) {
           return (int)uVar3 + 2;
         }
         uVar1 = uVar1 + 1;
         pCVar2 = pCVar2 + 1;
         uVar3 = (ulonglong)((int)uVar3 + 1);
-      } while ((longlong)uVar1 < (longlong)s_createFxEffectFieldCount[(int)param_1]);
+      } while ((longlong)uVar1 < (longlong)s_createFxEffectFieldCount[(int)effectType]);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1c99,
@@ -12352,41 +12368,41 @@ CG_CreateFx_FindEffectFieldIndex(CreateFxEffectType param_1,CreateFxEffectFieldT
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "CreateFxEffectFieldType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_OnPaletteSelected_EffectTypeNew(CreateFxMenuPage *param_1,int param_2)
+void __cdecl CG_CreateFx_OnPaletteSelected_EffectTypeNew(CreateFxMenuPage *page,int elementIndex)
 
 {
   CreateFxTool *pCVar1;
   CreateFxEffectType CVar2;
   ulonglong uVar3;
-  CreateFxCommand *pCVar4;
-  CreateFxCommand CVar5;
-  CreateFxEffectFieldType CVar6;
+  CreateFxCommand *command;
+  CreateFxCommand CVar4;
+  CreateFxEffectFieldType type;
   
-  CVar2 = CG_CreateFx_GetSelectedEffectType(param_1,param_2);
+  CVar2 = CG_CreateFx_GetSelectedEffectType(page,elementIndex);
   CG_CreateFx_ClearRedoStack();
   uVar3 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
   while (uVar3 < 0x28) {
     CG_CreateFx_DiscardUndoSequence();
     uVar3 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
   }
-  CVar6 = FXID;
-  pCVar4 = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x28,4,true);
-  if (pCVar4 == (CreateFxCommand *)0x0) {
+  type = FXID;
+  command = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x28,4,true);
+  if (command == (CreateFxCommand *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144286130);
   }
-  *(undefined4 *)(pCVar4 + 1) = 0xffffffff;
-  *pCVar4 = (CreateFxCommand)&CreateFxInsertNewEffectCommand::_vftable_;
-  pCVar4[2] = (CreateFxCommand)0x0;
-  *(undefined4 *)(pCVar4 + 3) = 0;
-  *(CreateFxEffectType *)&pCVar4[1].field_0x4 = CVar2;
-  CVar5 = (CreateFxCommand)CG_CreateFx_GetActiveLayer();
+  *(undefined4 *)(command + 1) = 0xffffffff;
+  *command = (CreateFxCommand)&CreateFxInsertNewEffectCommand::_vftable_;
+  command[2] = (CreateFxCommand)0x0;
+  *(undefined4 *)(command + 3) = 0;
+  *(CreateFxEffectType *)&command[1].field_0x4 = CVar2;
+  CVar4 = (CreateFxCommand)CG_CreateFx_GetActiveLayer();
   pCVar1 = s_createFxTool;
-  pCVar4[4] = CVar5;
-  *(float *)(pCVar4 + 2) = (pCVar1->clipboard).cursorTrace.position.v[0];
-  *(float *)&pCVar4[2].field_0x4 = (pCVar1->clipboard).cursorTrace.position.v[1];
-  *(float *)(pCVar4 + 3) = (pCVar1->clipboard).cursorTrace.position.v[2];
-  (**(code **)*pCVar4)(pCVar4);
-  CG_CreateFx_PushUndoCommand(pCVar4);
+  command[4] = CVar4;
+  *(float *)(command + 2) = (pCVar1->clipboard).cursorTrace.position.v[0];
+  *(float *)&command[2].field_0x4 = (pCVar1->clipboard).cursorTrace.position.v[1];
+  *(float *)(command + 3) = (pCVar1->clipboard).cursorTrace.position.v[2];
+  (**(code **)*command)(command);
+  CG_CreateFx_PushUndoCommand(command);
   CG_CreateFx_PushUndoSequence(1);
   if (s_menuPathCount < 1) {
                     /* WARNING: Subroutine does not return */
@@ -12412,10 +12428,10 @@ void __cdecl CG_CreateFx_OnPaletteSelected_EffectTypeNew(CreateFxMenuPage *param
         return;
       }
     }
-    CVar6 = SOUNDALIAS;
+    type = SOUNDALIAS;
   }
 LAB_141c2c7c1:
-  CG_CreateFx_EffectField_BeginEdit(CVar6);
+  CG_CreateFx_EffectField_BeginEdit(type);
   s_menuFocus = MENU;
   return;
 }
@@ -12446,14 +12462,14 @@ LAB_141c2c7c1:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_OnPaletteSelected_Field(CreateFxMenuPage *param_1,int param_2)
+void __cdecl CG_CreateFx_OnPaletteSelected_Field(CreateFxMenuPage *page,int elementIndex)
 
 {
   CreateFxAssetPalette *this;
-  ushort uVar1;
-  char *pcVar2;
+  ushort filteredIndex;
+  char *asset;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1cd8,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
@@ -12469,16 +12485,16 @@ void __cdecl CG_CreateFx_OnPaletteSelected_Field(CreateFxMenuPage *param_1,int p
                        ASSERT_TYPE_ASSERT,"(s_createFxTool->selectionHomogeneous)","%s");
   }
   this = (s_createFxTool->m_assetList).m_palette;
-  uVar1 = truncate_cast<unsigned_short,int>(param_2);
-  pcVar2 = CreateFxAssetPalette::getAssetForFiltered(this,uVar1);
-  if (pcVar2 == (char *)0x0) {
+  filteredIndex = truncate_cast<unsigned_short,int>(elementIndex);
+  asset = CreateFxAssetPalette::getAssetForFiltered(this,filteredIndex);
+  if (asset == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1cdd,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
   CG_CreateFx_EffectField_SetForSelected
-            (s_createFxTool->editEffectType,(s_createFxTool->m_assetList).m_propertyIndex + -2,
-             pcVar2,false);
+            (s_createFxTool->editEffectType,(s_createFxTool->m_assetList).m_propertyIndex + -2,asset
+             ,false);
   return;
 }
 
@@ -12510,87 +12526,87 @@ void __cdecl CG_CreateFx_OnPaletteSelected_Field(CreateFxMenuPage *param_1,int p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_OnPaletteSelected_Layer(CreateFxMenuPage *param_1,int param_2)
+void __cdecl CG_CreateFx_OnPaletteSelected_Layer(CreateFxMenuPage *page,int elementIndex)
 
 {
   byte bVar1;
   byte bVar2;
   CreateFxAssetPalette *this;
-  ushort uVar3;
-  char *pcVar4;
-  ulonglong uVar5;
+  ushort filteredIndex;
+  char *pcVar3;
+  ulonglong uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  byte *pbVar8;
-  int iVar9;
+  byte *pbVar7;
+  int iVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  CreateFxMapLayerDef *pCVar12;
+  CreateFxMapLayerDef *newActiveLayer;
   
   this = (s_createFxTool->m_assetList).m_palette;
-  uVar3 = truncate_cast<unsigned_short,int>(param_2);
-  pcVar4 = CreateFxAssetPalette::getAssetForFiltered(this,uVar3);
-  iVar9 = 0;
+  filteredIndex = truncate_cast<unsigned_short,int>(elementIndex);
+  pcVar3 = CreateFxAssetPalette::getAssetForFiltered(this,filteredIndex);
+  iVar8 = 0;
   if (s_createFxTool->layerListTotal < 1) {
 LAB_141c2cb86:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1ce6,
                        ASSERT_TYPE_ASSERT,"(layerDef)","%s");
   }
-  lVar11 = 0x800a90;
+  lVar10 = 0x800a90;
 LAB_141c2ca92:
-  pCVar12 = (CreateFxMapLayerDef *)(&s_createFxTool->inited + lVar11);
-  uVar5 = 0xffffffffffffffff;
+  newActiveLayer = (CreateFxMapLayerDef *)(&s_createFxTool->inited + lVar10);
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar5 + 1;
-  } while (pcVar4[uVar5] != '\0');
-  pbVar8 = (byte *)pCVar12->pathString;
-  if (pcVar4 == (char *)0x0) {
+    uVar4 = uVar4 + 1;
+  } while (pcVar3[uVar4] != '\0');
+  pbVar7 = (byte *)newActiveLayer->pathString;
+  if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar8 == (byte *)0x0) {
+  if (pbVar7 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar10 = (longlong)pcVar4 - (longlong)pbVar8;
-  uVar5 = uVar5 & 0xffffffff;
+  lVar9 = (longlong)pcVar3 - (longlong)pbVar7;
+  uVar4 = uVar4 & 0xffffffff;
   do {
-    bVar1 = pbVar8[lVar10];
-    uVar7 = (uint)bVar1;
-    bVar2 = *pbVar8;
-    pbVar8 = pbVar8 + 1;
-    if (uVar5 == 0) goto LAB_141c2cbba;
+    bVar1 = pbVar7[lVar9];
+    uVar6 = (uint)bVar1;
+    bVar2 = *pbVar7;
+    pbVar7 = pbVar7 + 1;
+    if (uVar4 == 0) goto LAB_141c2cbba;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar7 = bVar1 + 0x20;
+      uVar6 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar7 = (uint)bVar1;
+        uVar6 = (uint)bVar1;
       }
-      uVar6 = bVar2 + 0x20;
+      uVar5 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar6 = (uint)bVar2;
+        uVar5 = (uint)bVar2;
       }
-      if (uVar7 != uVar6) break;
+      if (uVar6 != uVar5) break;
     }
-    uVar5 = uVar5 - 1;
-    if (uVar7 == 0) {
+    uVar4 = uVar4 - 1;
+    if (uVar6 == 0) {
 LAB_141c2cbba:
       if (0 < s_createFxTool->selectedEffectTotal) {
-        CG_CreateFx_SetEffectLayerForSelected(pCVar12);
+        CG_CreateFx_SetEffectLayerForSelected(newActiveLayer);
         return;
       }
-      CG_CreateFx_SetActiveLayer(pCVar12);
+      CG_CreateFx_SetActiveLayer(newActiveLayer);
       for (; 0 < s_menuPathCount; s_menuPathCount = s_menuPathCount + -1) {
       }
       s_menuFocus = WORLD;
       return;
     }
   } while( true );
-  iVar9 = iVar9 + 1;
-  lVar11 = lVar11 + 0x130;
-  if (s_createFxTool->layerListTotal <= iVar9) goto LAB_141c2cb86;
+  iVar8 = iVar8 + 1;
+  lVar10 = lVar10 + 0x130;
+  if (s_createFxTool->layerListTotal <= iVar8) goto LAB_141c2cb86;
   goto LAB_141c2ca92;
 }
 
@@ -12634,7 +12650,7 @@ LAB_141c2cbba:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_MenuAssetList_Draw(CreateFxMenuPage *param_1,ScreenPlacement *param_2)
+void __cdecl CG_CreateFx_MenuAssetList_Draw(CreateFxMenuPage *page,ScreenPlacement *scrPlace)
 
 {
   CreateFxAssetPalette *this;
@@ -12642,16 +12658,16 @@ void __cdecl CG_CreateFx_MenuAssetList_Draw(CreateFxMenuPage *param_1,ScreenPlac
   char *pcVar2;
   int iVar3;
   int iVar4;
-  int iVar5;
-  undefined1 auVar6 [16];
-  float fVar7;
+  int row;
+  undefined1 auVar5 [16];
+  float fVar6;
   undefined1 auStackY_158 [32];
   CreateFxMenuDrawPage local_f8;
   CreateFxHintText local_68 [4];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d23,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
@@ -12661,37 +12677,37 @@ void __cdecl CG_CreateFx_MenuAssetList_Draw(CreateFxMenuPage *param_1,ScreenPlac
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d24,
                        ASSERT_TYPE_ASSERT,"(s_menuFocus == CreateFxFocusStates::MENU)","%s");
   }
-  iVar5 = 0;
-  iVar3 = iVar5;
-  iVar4 = iVar5;
+  row = 0;
+  iVar3 = row;
+  iVar4 = row;
   do {
     if ((s_createFxTool->m_assetList).m_count <= (s_createFxTool->m_assetList).m_page * 9 + iVar3)
     break;
     iVar4 = iVar4 + 1;
     iVar3 = iVar3 + 1;
   } while (iVar3 < 9);
-  param_1->selectionIndexMax = iVar4;
+  page->selectionIndexMax = iVar4;
   local_68[0] = MENU_LEFT_RIGHT;
   local_68[1] = 0x29;
   local_68[2] = 0x20;
-  CG_CreateFx_Menu_DrawGetData(&local_f8,param_1,param_2,local_68,3,s_hintsMenuCommon,2);
+  CG_CreateFx_Menu_DrawGetData(&local_f8,page,scrPlace,local_68,3,s_hintsMenuCommon,2);
   if ((s_createFxTool->m_assetList).m_palette != (CreateFxAssetPalette *)0x0) {
     local_f8.frameHeight = local_f8.font.rowHeight + local_f8.frameHeight;
     local_f8.firstHintY = local_f8.font.rowHeight + local_f8.firstHintY;
     local_f8.firstRowY = local_f8.firstRowY + local_f8.font.rowHeight;
   }
-  auVar6._0_12_ = ZEXT812(0);
-  auVar6._12_4_ = 0;
-  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)((float)(s_createFxTool->m_assetList).m_count *
+  auVar5._0_12_ = ZEXT812(0);
+  auVar5._12_4_ = 0;
+  auVar5 = vroundss_avx(auVar5,ZEXT416((uint)((float)(s_createFxTool->m_assetList).m_count *
                                              0.11111111)),2);
-  fVar7 = local_f8.firstRowY;
+  fVar6 = local_f8.firstRowY;
   CG_CreateFx_Menu_DrawFrame
             (&local_f8,(s_createFxTool->m_assetList).m_title,(s_createFxTool->m_assetList).m_page,
-             (int)auVar6._0_4_);
+             (int)auVar5._0_4_);
   if ((s_createFxTool->m_assetList).m_palette != (CreateFxAssetPalette *)0x0) {
-    fVar7 = fVar7 - local_f8.font.rowHeight;
+    fVar6 = fVar6 - local_f8.font.rowHeight;
     CL_DrawStretchPicPhysical
-              (local_f8.headerX,fVar7 - local_f8.font.rowHeight,
+              (local_f8.headerX,fVar6 - local_f8.font.rowHeight,
                local_f8.frameWidth - local_f8.frameBorder * 2.0,local_f8.font.rowHeight,0.0,0.0,1.0,
                1.0,&colorBlackFaded,s_effectTypeMaterials[0]);
     if ((s_createFxTool->m_assetFilter).m_buffer[0] == '\0') {
@@ -12699,20 +12715,20 @@ void __cdecl CG_CreateFx_MenuAssetList_Draw(CreateFxMenuPage *param_1,ScreenPlac
       if ((s_createFxTool->m_assetList).m_palette != &s_createFX_paletteSounds) {
         pcVar2 = "<type to filter>";
       }
-      CL_DrawTextPhysical(pcVar2,0x7fffffff,local_f8.font.font,local_f8.headerX,fVar7,
+      CL_DrawTextPhysical(pcVar2,0x7fffffff,local_f8.font.font,local_f8.headerX,fVar6,
                           local_f8.font.fontScale,local_f8.font.fontScale,&colorWhite,
                           local_f8.font.fontStyle);
     }
     else {
       CL_DrawTextPhysicalWithCursor
                 ((s_createFxTool->m_assetFilter).m_buffer,0x7fffffff,local_f8.font.font,
-                 local_f8.headerX,fVar7,local_f8.font.fontScale,local_f8.font.fontScale,&colorYellow
+                 local_f8.headerX,fVar6,local_f8.font.fontScale,local_f8.font.fontScale,&colorYellow
                  ,local_f8.font.fontStyle,(s_createFxTool->m_assetFilter).m_cursor,'|');
     }
   }
-  if (0 < param_1->selectionIndexMax) {
+  if (0 < page->selectionIndexMax) {
     do {
-      uVar1 = iVar5 + (s_createFxTool->m_assetList).m_page * 9;
+      uVar1 = row + (s_createFxTool->m_assetList).m_page * 9;
       if ((uint)(s_createFxTool->m_assetList).m_count <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d43,
@@ -12757,9 +12773,9 @@ LAB_141c29033:
                              ASSERT_TYPE_ASSERT,"(assetString)","%s");
         }
       }
-      CG_CreateFx_Menu_DrawRow(&local_f8,iVar5,pcVar2,(char *)0x0,-1,false);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < param_1->selectionIndexMax);
+      CG_CreateFx_Menu_DrawRow(&local_f8,row,pcVar2,(char *)0x0,-1,false);
+      row = row + 1;
+    } while (row < page->selectionIndexMax);
   }
   return;
 }
@@ -12787,37 +12803,37 @@ LAB_141c29033:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_MenuAssetList_SetCursorIndex(CreateFxMenuPage *param_1,int param_2)
+void __cdecl CG_CreateFx_MenuAssetList_SetCursorIndex(CreateFxMenuPage *page,int newCursorIndex)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d58,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
   }
   iVar2 = (s_createFxTool->m_assetList).m_count;
   if (iVar2 == 0) {
-    param_1->selectionIndex = 0;
+    page->selectionIndex = 0;
   }
   else {
-    if (param_1 == (CreateFxMenuPage *)0x0) {
+    if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d07,
                          ASSERT_TYPE_ASSERT,"(page)","%s");
     }
     iVar2 = iVar2 + (s_createFxTool->m_assetList).m_page * -9;
-    iVar1 = param_1->selectionIndexMax;
-    if (iVar2 <= param_1->selectionIndexMax) {
+    iVar1 = page->selectionIndexMax;
+    if (iVar2 <= page->selectionIndexMax) {
       iVar1 = iVar2 + -1;
     }
     iVar2 = iVar1;
-    if ((-1 < param_2) && (iVar2 = param_2, iVar1 < param_2)) {
+    if ((-1 < newCursorIndex) && (iVar2 = newCursorIndex, iVar1 < newCursorIndex)) {
       iVar2 = 0;
     }
-    param_1->selectionIndex = iVar2;
+    page->selectionIndex = iVar2;
   }
   return;
 }
@@ -12877,28 +12893,28 @@ void __cdecl CG_CreateFx_MenuAssetList_SetCursorIndex(CreateFxMenuPage *param_1,
 
 bool __cdecl
 CG_CreateFx_MenuAssetList_Input
-          (CreateFxMenuPage *param_1,LocalClientNum_t param_2,int param_3,int param_4,uint param_5)
+          (CreateFxMenuPage *page,LocalClientNum_t localClientNum,int key,int down,uint time)
 
 {
   CreateFxEffectType CVar1;
   bool bVar2;
   int iVar3;
   longlong lVar4;
-  CreateFxMapLayerDef *pCVar5;
-  CreateFxTool *pCVar6;
-  CreateFxAssetPalette *pCVar7;
-  int iVar8;
-  longlong lVar9;
-  char *pcVar10;
-  longlong lVar11;
-  ushort uVar12;
-  uint uVar13;
-  bool bVar14;
-  undefined1 auVar15 [16];
+  CreateFxMapLayerDef *layerDef;
+  CreateFxTool *pCVar5;
+  CreateFxAssetPalette *pCVar6;
+  int iVar7;
+  longlong lVar8;
+  char *pcVar9;
+  longlong lVar10;
+  ushort uVar11;
+  uint uVar12;
+  bool bVar13;
+  undefined1 auVar14 [16];
   vec3_t local_38;
   vec3_t local_28;
   
-  if (param_1 == (CreateFxMenuPage *)0x0) {
+  if (page == (CreateFxMenuPage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d76,
                        ASSERT_TYPE_ASSERT,"(page)","%s");
@@ -12908,10 +12924,10 @@ CG_CreateFx_MenuAssetList_Input
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1d77,
                        ASSERT_TYPE_ASSERT,"(s_menuFocus == CreateFxFocusStates::MENU)","%s");
   }
-  if (param_4 == 0) {
+  if (down == 0) {
     return false;
   }
-  if ((param_3 == 0x1b) || (param_3 == 2)) {
+  if ((key == 0x1b) || (key == 2)) {
     if (0 < (s_createFxTool->editBuffer).effectTotal) {
       s_interruptCommandActive = true;
       CG_CreateFx_OnEditEnd();
@@ -12925,12 +12941,12 @@ CG_CreateFx_MenuAssetList_Input
     s_menuPathCount = s_menuPathCount + -1;
     return true;
   }
-  uVar13 = 0;
+  uVar12 = 0;
   if ((s_createFxTool->m_assetList).m_count < 1) {
-    pCVar6 = s_createFxTool;
-    if ((param_3 == 1) || (param_3 == 0xd)) {
-      iVar8 = (s_createFxTool->m_assetList).m_propertyIndex;
-      if (iVar8 == 1) {
+    pCVar5 = s_createFxTool;
+    if ((key == 1) || (key == 0xd)) {
+      iVar7 = (s_createFxTool->m_assetList).m_propertyIndex;
+      if (iVar7 == 1) {
         if (s_createFxTool->layerListTotal < 0x80) {
           local_38.v[0] = 0.0;
           local_38.v[1] = 0.0;
@@ -12938,26 +12954,26 @@ CG_CreateFx_MenuAssetList_Input
           local_28.v[0] = 0.0;
           local_28.v[1] = 0.0;
           local_28.v[2] = 0.0;
-          pCVar5 = CG_CreateFx_AddLayer
-                             ((s_createFxTool->m_assetFilter).m_buffer,"",&local_28,&local_38);
-          if (pCVar5 == (CreateFxMapLayerDef *)0x0) {
+          layerDef = CG_CreateFx_AddLayer
+                               ((s_createFxTool->m_assetFilter).m_buffer,"",&local_28,&local_38);
+          if (layerDef == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1ddb
                                ,ASSERT_TYPE_ASSERT,"(newLayer)","%s");
           }
           s_createFxTool->needToExportRootLayer = true;
-          pcVar10 = pCVar5->pathString;
-          if ((pcVar10 != (char *)0x0) &&
-             (bVar2 = CreateFxAssetPalette::containsAsset(&s_createFX_paletteLayers,pcVar10), !bVar2
-             )) {
-            CreateFxAssetPalette::add(&s_createFX_paletteLayers,pcVar10,(char *)0x0);
+          pcVar9 = layerDef->pathString;
+          if ((pcVar9 != (char *)0x0) &&
+             (bVar2 = CreateFxAssetPalette::containsAsset(&s_createFX_paletteLayers,pcVar9), !bVar2)
+             ) {
+            CreateFxAssetPalette::add(&s_createFX_paletteLayers,pcVar9,(char *)0x0);
           }
-          CG_CreateFx_SetEffectLayerForSelected(pCVar5);
-          iVar8 = (s_createFxTool->editBuffer).effectTotal;
-          bVar2 = iVar8 < 0;
-          bVar14 = iVar8 == 0;
+          CG_CreateFx_SetEffectLayerForSelected(layerDef);
+          iVar7 = (s_createFxTool->editBuffer).effectTotal;
+          bVar2 = iVar7 < 0;
+          bVar13 = iVar7 == 0;
 LAB_141c296ba:
-          if (!bVar14 && !bVar2) {
+          if (!bVar13 && !bVar2) {
             s_interruptCommandActive = true;
             CG_CreateFx_OnEditEnd();
           }
@@ -12965,14 +12981,14 @@ LAB_141c296ba:
           return true;
         }
       }
-      else if (1 < iVar8) {
+      else if (1 < iVar7) {
         bVar2 = CG_CreateFx_EffectField_SetForSelected
-                          (s_createFxTool->editEffectType,iVar8 + -2,
+                          (s_createFxTool->editEffectType,iVar7 + -2,
                            (s_createFxTool->m_assetFilter).m_buffer,true);
         if (bVar2) {
-          iVar8 = (s_createFxTool->editBuffer).effectTotal;
-          bVar2 = iVar8 < 0;
-          bVar14 = iVar8 == 0;
+          iVar7 = (s_createFxTool->editBuffer).effectTotal;
+          bVar2 = iVar7 < 0;
+          bVar13 = iVar7 == 0;
           goto LAB_141c296ba;
         }
         goto switchD_141c29349_caseD_2;
@@ -12980,13 +12996,13 @@ LAB_141c296ba:
     }
   }
   else {
-    param_3 = CG_CreateFx_Handle_KeyJump(param_1,param_2,param_3,param_4);
-    pCVar6 = s_createFxTool;
-    switch(param_3) {
+    key = CG_CreateFx_Handle_KeyJump(page,localClientNum,key,down);
+    pCVar5 = s_createFxTool;
+    switch(key) {
     case 1:
     case 0xd:
-      uVar13 = (s_createFxTool->m_assetList).m_page * 9 + param_1->selectionIndex;
-      if ((uint)(s_createFxTool->m_assetList).m_count <= uVar13) {
+      uVar12 = (s_createFxTool->m_assetList).m_page * 9 + page->selectionIndex;
+      if ((uint)(s_createFxTool->m_assetList).m_count <= uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1dbe,
                            ASSERT_TYPE_ASSERT,
@@ -12995,112 +13011,112 @@ LAB_141c296ba:
                            "assetIndex doesn\'t index s_createFxTool->m_assetList.m_count\n\t%i not in [0, %i)"
                           );
       }
-      pcVar10 = (s_createFxTool->m_assetList).m_title;
-      (*(s_createFxTool->m_assetList).m_onSelected)(param_1,uVar13);
+      pcVar9 = (s_createFxTool->m_assetList).m_title;
+      (*(s_createFxTool->m_assetList).m_onSelected)(page,uVar12);
       if (s_menuPath[s_menuPathCount] == (CreateFxMenuPage *)0x0) {
         return true;
       }
       if (s_menuPath[s_menuPathCount]->menuName != HUD_ASSET_LIST) {
         return true;
       }
-      if ((s_createFxTool->m_assetList).m_title != pcVar10) {
+      if ((s_createFxTool->m_assetList).m_title != pcVar9) {
         return true;
       }
-      iVar8 = (s_createFxTool->editBuffer).effectTotal;
-      bVar2 = iVar8 < 0;
-      bVar14 = iVar8 == 0;
+      iVar7 = (s_createFxTool->editBuffer).effectTotal;
+      bVar2 = iVar7 < 0;
+      bVar13 = iVar7 == 0;
       goto LAB_141c296ba;
     default:
       goto switchD_141c29349_caseD_2;
     case 0x14:
     case 0x84:
     case 0xaa:
-      iVar8 = param_1->selectionIndex + -1;
+      iVar7 = page->selectionIndex + -1;
       break;
     case 0x15:
     case 0x85:
     case 0xb0:
-      iVar8 = param_1->selectionIndex + 1;
+      iVar7 = page->selectionIndex + 1;
       break;
     case 0x16:
     case 0x86:
     case 0xac:
-      iVar8 = (s_createFxTool->m_assetList).m_page + -1;
-      if (iVar8 < 0) {
-        iVar8 = 0;
+      iVar7 = (s_createFxTool->m_assetList).m_page + -1;
+      if (iVar7 < 0) {
+        iVar7 = 0;
       }
-      (s_createFxTool->m_assetList).m_page = iVar8;
+      (s_createFxTool->m_assetList).m_page = iVar7;
       goto LAB_141c2935e;
     case 0x17:
     case 0x87:
     case 0xae:
-      auVar15._0_12_ = ZEXT812(0);
-      auVar15._12_4_ = 0;
+      auVar14._0_12_ = ZEXT812(0);
+      auVar14._12_4_ = 0;
       iVar3 = (s_createFxTool->m_assetList).m_page + 1;
-      auVar15 = vroundss_avx(auVar15,ZEXT416((uint)((float)(s_createFxTool->m_assetList).m_count *
+      auVar14 = vroundss_avx(auVar14,ZEXT416((uint)((float)(s_createFxTool->m_assetList).m_count *
                                                    0.11111111)),2);
-      iVar8 = (int)auVar15._0_4_ + -1;
-      if (iVar3 < iVar8) {
-        iVar8 = iVar3;
+      iVar7 = (int)auVar14._0_4_ + -1;
+      if (iVar3 < iVar7) {
+        iVar7 = iVar3;
       }
-      (s_createFxTool->m_assetList).m_page = iVar8;
-      iVar8 = param_1->selectionIndex;
+      (s_createFxTool->m_assetList).m_page = iVar7;
+      iVar7 = page->selectionIndex;
     }
-    CG_CreateFx_MenuAssetList_SetCursorIndex(param_1,iVar8);
+    CG_CreateFx_MenuAssetList_SetCursorIndex(page,iVar7);
 switchD_141c29349_caseD_2:
-    pCVar6 = s_createFxTool;
+    pCVar5 = s_createFxTool;
   }
 LAB_141c2935e:
-  if (((pCVar6->m_assetList).m_palette == (CreateFxAssetPalette *)0x0) ||
+  if (((pCVar5->m_assetList).m_palette == (CreateFxAssetPalette *)0x0) ||
      (bVar2 = CG_CreateFx_BufferInput
-                        (&pCVar6->m_assetFilter,param_2,param_3,param_4,param_5,true,true,true),
-     !bVar2)) {
+                        (&pCVar5->m_assetFilter,localClientNum,key,down,time,true,true,true), !bVar2
+     )) {
     return false;
   }
-  pCVar7 = (s_createFxTool->m_assetList).m_palette;
-  pCVar6 = s_createFxTool;
-  if (pCVar7 == &s_createFX_paletteSounds) {
+  pCVar6 = (s_createFxTool->m_assetList).m_palette;
+  pCVar5 = s_createFxTool;
+  if (pCVar6 == &s_createFX_paletteSounds) {
     if (((s_createFxTool->m_assetFilter).m_bufferCount != 0) &&
        ((s_createFxTool->m_assetFilter).m_buffer[0] == '/')) {
-      lVar11 = -1;
+      lVar10 = -1;
       do {
-        lVar4 = lVar11 + 1;
-        lVar9 = lVar11 + 2;
-        lVar11 = lVar4;
-      } while ((&s_createFxTool->m_numberEdit)[1].m_buffer[lVar9] != '\0');
+        lVar4 = lVar10 + 1;
+        lVar8 = lVar10 + 2;
+        lVar10 = lVar4;
+      } while ((&s_createFxTool->m_numberEdit)[1].m_buffer[lVar8] != '\0');
       if (3 < (uint)lVar4) {
         CreateFxAssetPalette::init(&s_createFX_paletteSounds,"sounds");
         SND_BankEnumAliasLists(CG_CreateFX_SearchSoundAlias);
-        pCVar6 = s_createFxTool;
-        pCVar7 = (s_createFxTool->m_assetList).m_palette;
-        pCVar7->m_filteredCount = 0;
-        if (pCVar7->m_count != 0) {
+        pCVar5 = s_createFxTool;
+        pCVar6 = (s_createFxTool->m_assetList).m_palette;
+        pCVar6->m_filteredCount = 0;
+        if (pCVar6->m_count != 0) {
           do {
-            pCVar7->m_filtered[pCVar7->m_filteredCount] = (ushort)uVar13;
-            uVar12 = (ushort)uVar13 + 1;
-            uVar13 = (uint)uVar12;
-            pCVar7->m_filteredCount = pCVar7->m_filteredCount + 1;
-          } while (uVar12 < pCVar7->m_count);
+            pCVar6->m_filtered[pCVar6->m_filteredCount] = (ushort)uVar12;
+            uVar11 = (ushort)uVar12 + 1;
+            uVar12 = (uint)uVar11;
+            pCVar6->m_filteredCount = pCVar6->m_filteredCount + 1;
+          } while (uVar11 < pCVar6->m_count);
         }
-        pCVar6->soundPaletteContainsSearchResults = true;
+        pCVar5->soundPaletteContainsSearchResults = true;
       }
       goto LAB_141c29816;
     }
     if (s_createFxTool->soundPaletteContainsSearchResults != false) {
       CreateFxAssetPalette::init(&s_createFX_paletteSounds,"sounds");
-      pCVar6 = s_createFxTool;
+      pCVar5 = s_createFxTool;
       if (0 < s_createFxTool->usedEffectTotal) {
-        lVar11 = 0x6c00d4;
+        lVar10 = 0x6c00d4;
         do {
-          lVar9 = (longlong)*(int *)(&pCVar6->inited + lVar11) * 0x68;
-          CVar1 = pCVar6->scratchDataState[*(int *)(&pCVar6->inited + lVar11)].effectType;
+          lVar8 = (longlong)*(int *)(&pCVar5->inited + lVar10) * 0x68;
+          CVar1 = pCVar5->scratchDataState[*(int *)(&pCVar5->inited + lVar10)].effectType;
           if (CVar1 == OneshotEffect) {
 LAB_141c29798:
-            pcVar10 = *(char **)((longlong)pCVar6->scratchData + lVar9 + 0x28);
+            pcVar9 = *(char **)((longlong)pCVar5->scratchData + lVar8 + 0x28);
           }
           else if (CVar1 == LoopSound) {
 LAB_141c2978e:
-            pcVar10 = *(char **)((longlong)pCVar6->scratchData + lVar9 + 0x18);
+            pcVar9 = *(char **)((longlong)pCVar5->scratchData + lVar8 + 0x18);
           }
           else {
             if (CVar1 == Exploder) goto LAB_141c29798;
@@ -13112,30 +13128,30 @@ LAB_141c2978e:
                                  "CG_CreateFx_GetEffectSoundAliasName: unhandled effect type \'%d\'"
                                 );
             }
-            pcVar10 = *(char **)((longlong)pCVar6->scratchData + lVar9 + 0x20);
+            pcVar9 = *(char **)((longlong)pCVar5->scratchData + lVar8 + 0x20);
           }
-          if ((pcVar10 != (char *)0x0) &&
-             (bVar2 = CreateFxAssetPalette::containsAsset(&s_createFX_paletteSounds,pcVar10),
-             pCVar6 = s_createFxTool, !bVar2)) {
-            CreateFxAssetPalette::add(&s_createFX_paletteSounds,pcVar10,(char *)0x0);
-            pCVar6 = s_createFxTool;
+          if ((pcVar9 != (char *)0x0) &&
+             (bVar2 = CreateFxAssetPalette::containsAsset(&s_createFX_paletteSounds,pcVar9),
+             pCVar5 = s_createFxTool, !bVar2)) {
+            CreateFxAssetPalette::add(&s_createFX_paletteSounds,pcVar9,(char *)0x0);
+            pCVar5 = s_createFxTool;
           }
-          uVar13 = uVar13 + 1;
-          lVar11 = lVar11 + 4;
-        } while ((int)uVar13 < pCVar6->usedEffectTotal);
+          uVar12 = uVar12 + 1;
+          lVar10 = lVar10 + 4;
+        } while ((int)uVar12 < pCVar5->usedEffectTotal);
       }
-      pCVar6->soundPaletteContainsSearchResults = false;
+      pCVar5->soundPaletteContainsSearchResults = false;
     }
-    uVar13 = (pCVar6->m_assetFilter).m_bufferCount;
-    pCVar7 = (pCVar6->m_assetList).m_palette;
+    uVar12 = (pCVar5->m_assetFilter).m_bufferCount;
+    pCVar6 = (pCVar5->m_assetList).m_palette;
   }
   else {
-    uVar13 = (s_createFxTool->m_assetFilter).m_bufferCount;
+    uVar12 = (s_createFxTool->m_assetFilter).m_bufferCount;
   }
-  CreateFxAssetPalette::filter(pCVar7,(pCVar6->m_assetFilter).m_buffer,uVar13);
-  pCVar6 = s_createFxTool;
+  CreateFxAssetPalette::filter(pCVar6,(pCVar5->m_assetFilter).m_buffer,uVar12);
+  pCVar5 = s_createFxTool;
 LAB_141c29816:
-  CG_CreateFx_SetAssetListCount((uint)((pCVar6->m_assetList).m_palette)->m_filteredCount);
+  CG_CreateFx_SetAssetListCount((uint)((pCVar5->m_assetList).m_palette)->m_filteredCount);
   return true;
 }
 
@@ -13166,7 +13182,7 @@ LAB_141c29816:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *param_2)
+char * __cdecl CG_CreateFx_EffectField_Get(int storageIndex,CreateFxEffectFieldInfo *fieldInfo)
 
 {
   longlong lVar1;
@@ -13176,21 +13192,21 @@ char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *
   undefined8 *puVar5;
   scr_string_t *psVar6;
   
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1e19,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  if ((int)param_2->type < 2) {
+  if ((int)fieldInfo->type < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1e1a,
                        ASSERT_TYPE_ASSERT,
                        "(fieldInfo.type >= CreateFxEffectFieldType::VARIABLE_BEGIN)","%s");
   }
-  CVar2 = s_createFxTool->scratchDataState[param_1].effectType;
-  lVar1 = (longlong)param_1 * 0x68 + 0x4800d0;
+  CVar2 = s_createFxTool->scratchDataState[storageIndex].effectType;
+  lVar1 = (longlong)storageIndex * 0x68 + 0x4800d0;
   if ((((CVar2 != OneshotEffect) && (CVar2 != LoopSound)) && (CVar2 != Exploder)) &&
      ((CVar2 != IntervalSound && (CVar2 != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
@@ -13198,13 +13214,14 @@ char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_GetEffectBytes: unhandled effect type \'%d\'");
   }
-  switch(param_2->type) {
+  switch(fieldInfo->type) {
   case FLOAT:
     break;
   case DELAY:
     break;
   case FXID:
-    plVar4 = (longlong *)((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0);
+    plVar4 = (longlong *)
+             ((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0);
     if (plVar4 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1e38,
@@ -13218,7 +13235,7 @@ char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *
     return pcVar3;
   case SOUNDALIAS:
     puVar5 = (undefined8 *)
-             ((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0);
+             ((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0);
     if (puVar5 != (undefined8 *)0x0) {
       return (char *)*puVar5;
     }
@@ -13229,7 +13246,7 @@ char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *
   case EARTHQUAKE_GROUP:
   case RUMBLE_GROUP:
     psVar6 = (scr_string_t *)
-             ((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0);
+             ((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0);
     if (psVar6 != (scr_string_t *)0x0) {
       pcVar3 = SL_ConvertToString(*psVar6);
       return pcVar3;
@@ -13239,8 +13256,8 @@ char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *
                        ASSERT_TYPE_ASSERT,"(stringValue)","%s");
   case BOOL:
     pcVar3 = "false";
-    if (*(char *)((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0) != '\0')
-    {
+    if (*(char *)((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0) !=
+        '\0') {
       pcVar3 = "true";
     }
     return pcVar3;
@@ -13281,7 +13298,8 @@ char * __cdecl CG_CreateFx_EffectField_Get(int param_1,CreateFxEffectFieldInfo *
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_EffectField_Set(int param_1,CreateFxEffectFieldInfo *param_2,char *param_3)
+void __cdecl
+CG_CreateFx_EffectField_Set(int storageIndex,CreateFxEffectFieldInfo *fieldInfo,char *asset)
 
 {
   longlong lVar1;
@@ -13291,7 +13309,7 @@ void __cdecl CG_CreateFx_EffectField_Set(int param_1,CreateFxEffectFieldInfo *pa
   double dVar5;
   
   pCVar3 = s_createFxTool;
-  if (param_3 == (char *)0x0) {
+  if (asset == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1e5e,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
@@ -13301,15 +13319,15 @@ void __cdecl CG_CreateFx_EffectField_Set(int param_1,CreateFxEffectFieldInfo *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1e5f,
                        ASSERT_TYPE_ASSERT,"(s_createFxTool->imported)","%s");
   }
-  if (0x3fff < (uint)param_1) {
+  if (0x3fff < (uint)storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1e60,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CVar2 = s_createFxTool->scratchDataState[param_1].effectType;
-  lVar1 = (longlong)param_1 * 0x68 + 0x4800d0;
+  CVar2 = s_createFxTool->scratchDataState[storageIndex].effectType;
+  lVar1 = (longlong)storageIndex * 0x68 + 0x4800d0;
   if ((((CVar2 != OneshotEffect) && (CVar2 != LoopSound)) && (CVar2 != Exploder)) &&
      ((CVar2 != IntervalSound && (CVar2 != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
@@ -13317,39 +13335,41 @@ void __cdecl CG_CreateFx_EffectField_Set(int param_1,CreateFxEffectFieldInfo *pa
                        ASSERT_TYPE_ASSERT,"",
                        "CG_CreateFx_GetEffectBytes: unhandled effect type \'%d\'");
   }
-  switch(param_2->type) {
+  switch(fieldInfo->type) {
   case FLOAT:
-    dVar5 = atof(param_3);
-    *(float *)((longlong)pCVar3->scratchData + param_2->ofs + lVar1 + -0x4800d0) = (float)dVar5;
+    dVar5 = atof(asset);
+    *(float *)((longlong)pCVar3->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0) = (float)dVar5;
     break;
   case DELAY:
-    dVar5 = atof(param_3);
-    *(int *)((longlong)pCVar3->scratchData + param_2->ofs + lVar1 + -0x4800d0) =
+    dVar5 = atof(asset);
+    *(int *)((longlong)pCVar3->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0) =
          (int)((float)dVar5 * 1000.0);
     break;
   case FXID:
-    CG_CreateFx_SetEffectFx(param_1,param_3);
+    CG_CreateFx_SetEffectFx(storageIndex,asset);
     break;
   case SOUNDALIAS:
-    CG_CreateFx_SetEffectSoundalias(param_1,param_3);
+    CG_CreateFx_SetEffectSoundalias(storageIndex,asset);
     break;
   case EXPLODER_GROUP:
   case EARTHQUAKE_GROUP:
   case RUMBLE_GROUP:
     sVar4 = *(scr_string_t *)
-             ((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0);
+             ((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0);
     if (sVar4 != 0) {
       SL_RemoveRefToString(sVar4);
     }
-    sVar4 = SL_GetString(param_3,0);
-    *(scr_string_t *)((longlong)pCVar3->scratchData + param_2->ofs + lVar1 + -0x4800d0) = sVar4;
+    sVar4 = SL_GetString(asset,0);
+    *(scr_string_t *)((longlong)pCVar3->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0) = sVar4;
     break;
   case BOOL:
-    if ((*param_3 == '1') || (*param_3 == 't')) {
-      *(undefined1 *)((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0) = 1;
+    if ((*asset == '1') || (*asset == 't')) {
+      *(undefined1 *)((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0) =
+           1;
     }
     else {
-      *(undefined1 *)((longlong)s_createFxTool->scratchData + param_2->ofs + lVar1 + -0x4800d0) = 0;
+      *(undefined1 *)((longlong)s_createFxTool->scratchData + fieldInfo->ofs + lVar1 + -0x4800d0) =
+           0;
     }
     break;
   default:
@@ -13386,7 +13406,7 @@ void __cdecl CG_CreateFx_EffectField_Set(int param_1,CreateFxEffectFieldInfo *pa
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_EffectField_BeginEdit(CreateFxEffectFieldType param_1)
+void __cdecl CG_CreateFx_EffectField_BeginEdit(CreateFxEffectFieldType type)
 
 {
   if (s_createFxTool->imported == false) {
@@ -13394,8 +13414,8 @@ void __cdecl CG_CreateFx_EffectField_BeginEdit(CreateFxEffectFieldType param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1ea9,
                        ASSERT_TYPE_ASSERT,"(s_createFxTool->imported)","%s");
   }
-  if (param_1 != BOOL) {
-    switch(param_1) {
+  if (type != BOOL) {
+    switch(type) {
     case FXTYPE:
       CG_CreateFx_OpenAssetListWithEnum
                 ("PROPERTIES: Type",CG_CreateFx_OnPaletteSelected_EffectType,FXTYPE,
@@ -13469,15 +13489,15 @@ void __cdecl CG_CreateFx_EffectField_BeginEdit(CreateFxEffectFieldType param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 char * __cdecl
-CG_CreateFx_EffectField_AddNewScriptStringToPalette(CreateFxAssetPalette *param_1,char *param_2)
+CG_CreateFx_EffectField_AddNewScriptStringToPalette(CreateFxAssetPalette *palette,char *asset)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  char *pcVar4;
+  scr_string_t stringValue;
+  char *asset_00;
+  char *pcVar2;
   
-  if (param_2 == (char *)0x0) {
+  if (asset == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1eea,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
@@ -13487,14 +13507,14 @@ CG_CreateFx_EffectField_AddNewScriptStringToPalette(CreateFxAssetPalette *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1eeb,
                        ASSERT_TYPE_ASSERT,"(s_createFxTool->imported)","%s");
   }
-  sVar2 = SL_GetString(param_2,0);
-  pcVar3 = SL_ConvertToString(sVar2);
-  bVar1 = CreateFxAssetPalette::add(param_1,pcVar3,(char *)0x0);
-  pcVar4 = (char *)0x0;
+  stringValue = SL_GetString(asset,0);
+  asset_00 = SL_ConvertToString(stringValue);
+  bVar1 = CreateFxAssetPalette::add(palette,asset_00,(char *)0x0);
+  pcVar2 = (char *)0x0;
   if (bVar1) {
-    pcVar4 = pcVar3;
+    pcVar2 = asset_00;
   }
-  return pcVar4;
+  return pcVar2;
 }
 
 
@@ -13526,35 +13546,35 @@ CG_CreateFx_EffectField_AddNewScriptStringToPalette(CreateFxAssetPalette *param_
 
 bool __cdecl
 CG_CreateFx_EffectField_SetForSelected
-          (CreateFxEffectType param_1,int param_2,char *param_3,bool param_4)
+          (CreateFxEffectType effectType,int fieldIndex,char *asset,bool isNewAssetName)
 
 {
   CreateFxEffectFieldInfo *pCVar1;
-  int iVar2;
-  bool bVar3;
-  CreateFxAssetPalette *pCVar4;
-  int iVar5;
-  longlong lVar6;
+  int storageIndex;
+  bool bVar2;
+  CreateFxAssetPalette *palette;
+  int iVar3;
+  longlong lVar4;
   bool abStackX_20 [8];
   SndAliasList *pSStack_48;
   CreateFxEffectFieldInfo local_40;
   
-  if (param_1 == None) {
+  if (effectType == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f36,
                        ASSERT_TYPE_ASSERT,"(effectType != CreateFxEffectType::None)","%s");
   }
-  if (param_2 < 0) {
+  if (fieldIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f37,
                        ASSERT_TYPE_ASSERT,"(fieldIndex >= 0)","%s");
   }
-  if (param_1 == None) {
+  if (effectType == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x19ba,
                        ASSERT_TYPE_ASSERT,"(effectType != CreateFxEffectType::None)","%s");
   }
-  if (ReactiveEnt < param_1) {
+  if (ReactiveEnt < effectType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x19be,
                        ASSERT_TYPE_ASSERT,
@@ -13563,26 +13583,26 @@ CG_CreateFx_EffectField_SetForSelected
                        "effectTypeIndex doesn\'t index ARRAY_COUNT( s_createFxEffectFields )\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)s_createFxEffectFieldCount[(int)param_1] <= (uint)param_2) {
+  if ((uint)s_createFxEffectFieldCount[(int)effectType] <= (uint)fieldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x19c4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( fieldIndex ) < (unsigned)( fieldCount )",
                        "fieldIndex doesn\'t index fieldCount\n\t%i not in [0, %i)");
   }
-  pCVar1 = s_createFxEffectFields[(int)param_1] + param_2;
+  pCVar1 = s_createFxEffectFields[(int)effectType] + fieldIndex;
   local_40.type = pCVar1->type;
   local_40._4_4_ = *(undefined4 *)&pCVar1->field_0x4;
   local_40.ofs._0_4_ = (undefined4)pCVar1->ofs;
   local_40.ofs._4_4_ = *(undefined4 *)((longlong)&pCVar1->ofs + 4);
-  local_40.description = s_createFxEffectFields[(int)param_1][param_2].description;
+  local_40.description = s_createFxEffectFields[(int)effectType][fieldIndex].description;
   if (local_40.type == FXTYPE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f3b,
                        ASSERT_TYPE_ASSERT,"(fieldInfo.type != CreateFxEffectFieldType::FXTYPE)","%s"
                       );
   }
-  if (!param_4) goto LAB_141c22fdf;
-  if (param_3 == (char *)0x0) {
+  if (!isNewAssetName) goto LAB_141c22fdf;
+  if (asset == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1efb,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
@@ -13610,50 +13630,50 @@ CG_CreateFx_EffectField_SetForSelected
                        "CG_CreateFx_EffectField_AttemptToAddNewAssetToPalette: unhandled field type \'%d\'"
                       );
   case SOUNDALIAS:
-    bVar3 = SND_TryFindAliasForCaching(param_3,&pSStack_48,abStackX_20);
-    if (!bVar3) {
+    bVar2 = SND_TryFindAliasForCaching(asset,&pSStack_48,abStackX_20);
+    if (!bVar2) {
       return false;
     }
-    bVar3 = CreateFxAssetPalette::add(&s_createFX_paletteSounds,pSStack_48->aliasName,(char *)0x0);
-    if (!bVar3) {
+    bVar2 = CreateFxAssetPalette::add(&s_createFX_paletteSounds,pSStack_48->aliasName,(char *)0x0);
+    if (!bVar2) {
       return false;
     }
-    param_3 = pSStack_48->aliasName;
+    asset = pSStack_48->aliasName;
     goto LAB_141c22fd6;
   case EXPLODER_GROUP:
-    pCVar4 = &s_createFX_paletteExploderGroups;
+    palette = &s_createFX_paletteExploderGroups;
     break;
   case EARTHQUAKE_GROUP:
-    pCVar4 = &s_createFX_paletteEarthquakeGroups;
+    palette = &s_createFX_paletteEarthquakeGroups;
     break;
   case RUMBLE_GROUP:
-    pCVar4 = &s_createFX_paletteRumbleGroups;
+    palette = &s_createFX_paletteRumbleGroups;
   }
-  param_3 = CG_CreateFx_EffectField_AddNewScriptStringToPalette(pCVar4,param_3);
+  asset = CG_CreateFx_EffectField_AddNewScriptStringToPalette(palette,asset);
 LAB_141c22fd6:
-  if (param_3 == (char *)0x0) {
+  if (asset == (char *)0x0) {
 switchD_141c22f6a_caseD_0:
     return false;
   }
 LAB_141c22fdf:
-  iVar5 = 0;
+  iVar3 = 0;
   if (0 < s_createFxTool->selectedEffectTotal) {
-    lVar6 = 0x6e00dc;
+    lVar4 = 0x6e00dc;
     do {
-      iVar2 = *(int *)(&s_createFxTool->inited + lVar6);
-      if (s_createFxTool->scratchDataState[iVar2].effectType != param_1) {
+      storageIndex = *(int *)(&s_createFxTool->inited + lVar4);
+      if (s_createFxTool->scratchDataState[storageIndex].effectType != effectType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f49,
                            ASSERT_TYPE_ASSERT,
                            "(s_createFxTool->scratchDataState[storageIndex].effectType == effectType)"
                            ,"%s");
       }
-      CG_CreateFx_StopEffect(iVar2);
-      CG_CreateFx_EffectField_Set(iVar2,&local_40,param_3);
-      CG_CreateFx_StartEffect(iVar2);
-      iVar5 = iVar5 + 1;
-      lVar6 = lVar6 + 4;
-    } while (iVar5 < s_createFxTool->selectedEffectTotal);
+      CG_CreateFx_StopEffect(storageIndex);
+      CG_CreateFx_EffectField_Set(storageIndex,&local_40,asset);
+      CG_CreateFx_StartEffect(storageIndex);
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 4;
+    } while (iVar3 < s_createFxTool->selectedEffectTotal);
   }
   return true;
 }
@@ -13661,7 +13681,7 @@ LAB_141c22fdf:
 
 // 141C36010  CG_CreateFx_Vec3FixSubEpsilonValues  (cgame/cg_createfx.cpp:8020)
 
-void __cdecl CG_CreateFx_Vec3FixSubEpsilonValues(vec3_t *param_1)
+void __cdecl CG_CreateFx_Vec3FixSubEpsilonValues(vec3_t *vec)
 
 {
   uint uVar1;
@@ -13675,7 +13695,7 @@ void __cdecl CG_CreateFx_Vec3FixSubEpsilonValues(vec3_t *param_1)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (param_1->v[0] != 0.0) {
+    if (vec->v[0] != 0.0) {
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -13683,7 +13703,7 @@ void __cdecl CG_CreateFx_Vec3FixSubEpsilonValues(vec3_t *param_1)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (ABS(param_1->v[0]) < 0.001) {
+      if (ABS(vec->v[0]) < 0.001) {
         if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -13691,11 +13711,11 @@ void __cdecl CG_CreateFx_Vec3FixSubEpsilonValues(vec3_t *param_1)
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        param_1->v[0] = 0.0;
+        vec->v[0] = 0.0;
       }
     }
     uVar1 = uVar1 + 1;
-    param_1 = (vec3_t *)(param_1->v + 1);
+    vec = (vec3_t *)(vec->v + 1);
   } while ((int)uVar1 < 3);
   return;
 }
@@ -13735,7 +13755,7 @@ void __cdecl CG_CreateFx_Vec3FixSubEpsilonValues(vec3_t *param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_WriteEffectToFile(int param_1,fileHandle_t *param_2)
+void __cdecl CG_CreateFx_WriteEffectToFile(int storageIndex,fileHandle_t *outFile)
 
 {
   float fVar1;
@@ -13773,7 +13793,7 @@ void __cdecl CG_CreateFx_WriteEffectToFile(int param_1,fileHandle_t *param_2)
   
   pCVar8 = s_createFxTool;
   local_70 = __security_cookie ^ (ulonglong)auStackY_168;
-  lVar10 = (longlong)param_1;
+  lVar10 = (longlong)storageIndex;
   CVar4 = s_createFxTool->scratchDataState[lVar10].effectType;
   pCVar7 = s_createFxTool->scratchData;
   if (ReactiveEnt < CVar4) {
@@ -13785,7 +13805,7 @@ void __cdecl CG_CreateFx_WriteEffectToFile(int param_1,fileHandle_t *param_2)
                        "effectTypeIndex doesn\'t index ARRAY_COUNT( s_createFxEffectClassname )\n\t%i not in [0, %i)"
                       );
   }
-  FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+  FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
   if ((((CVar4 != OneshotEffect) && (CVar4 != LoopSound)) && (CVar4 != Exploder)) &&
      ((CVar4 != IntervalSound && (CVar4 != ReactiveEnt)))) {
                     /* WARNING: Subroutine does not return */
@@ -13821,7 +13841,7 @@ void __cdecl CG_CreateFx_WriteEffectToFile(int param_1,fileHandle_t *param_2)
     local_100.v[2] = local_f0.v[2] - (s_createFxTool->rootOrigin).v[2];
   }
   CG_CreateFx_Vec3FixSubEpsilonValues(&local_100);
-  FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%g %g %g\"\n");
+  FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%g %g %g\"\n");
   if (((CVar4 != OneshotEffect) && (CVar4 != LoopSound)) &&
      ((CVar4 != Exploder && ((CVar4 != IntervalSound && (CVar4 != ReactiveEnt)))))) {
                     /* WARNING: Subroutine does not return */
@@ -13857,8 +13877,8 @@ void __cdecl CG_CreateFx_WriteEffectToFile(int param_1,fileHandle_t *param_2)
   local_e0.v[0] = local_124 - fVar1;
   local_e0.v[2] = fVar18 - fVar3;
   AnglesNormalize360(&local_e0,&local_e0);
-  FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%g %g %g\"\n");
-  FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+  FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%g %g %g\"\n");
+  FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
   pfVar13 = (float *)0x0;
   local_108 = (float *)0x0;
   pfVar16 = (float *)0x0;
@@ -13881,7 +13901,7 @@ LAB_141c36b34:
     pfVar15 = pfVar13;
     if ((&pCVar8->inited + lVar9 + lVar10 * 0x68 != (bool *)0x0) &&
        (*(longlong *)(&pCVar8->inited + lVar9 + lVar10 * 0x68) != 0)) {
-      FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+      FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
     }
   }
   else {
@@ -13928,45 +13948,45 @@ LAB_141c36b63:
   pfVar13 = pfVar12;
   pfVar12 = local_108;
   if ((pcVar11 != (char *)0x0) && (*pcVar11 != '\0')) {
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
   }
 LAB_141c36b93:
   if (pfVar17 != (float *)0x0) {
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%.3g\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%.3g\"\n");
   }
   if (pfVar12 != (float *)0x0) {
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%.3g\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%.3g\"\n");
   }
   if (pfVar14 != (float *)0x0) {
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%.3g\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%.3g\"\n");
   }
   if (pfVar13 != (float *)0x0) {
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%g\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%g\"\n");
   }
   if (local_120 != 0) {
     SL_ConvertToString(local_120);
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
   }
   if (local_11c != 0) {
     SL_ConvertToString(local_11c);
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
   }
   if (local_124 != 0.0) {
     SL_ConvertToString((scr_string_t)local_124);
-    FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%s\"\n");
+    FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%s\"\n");
   }
   if (bVar6) {
     if (pfVar16 != (float *)0x0) {
-      FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%g\"\n");
+      FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%g\"\n");
     }
     if (pfVar15 != (float *)0x0) {
-      FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%g\"\n");
+      FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%g\"\n");
     }
     if (local_f0._0_8_ != 0) {
-      FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%i\"\n");
+      FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%i\"\n");
     }
     if (local_100._0_8_ != 0) {
-      FS_Printf((fileHandle_t)(param_2->handle).handle,"\t\"%s\" \"%i\"\n");
+      FS_Printf((fileHandle_t)(outFile->handle).handle,"\t\"%s\" \"%i\"\n");
     }
   }
   return;
@@ -14010,18 +14030,18 @@ LAB_141c36b93:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl CG_CreateFx_ExportLayer(CreateFxMapLayerDef *param_1,bool param_2)
+int __cdecl CG_CreateFx_ExportLayer(CreateFxMapLayerDef *layerDef,bool isAutosave)
 
 {
-  int iVar1;
-  fileHandle_t fVar2;
-  char *pcVar3;
-  cg_t *pcVar4;
-  CreateFxTool *pCVar5;
+  int storageIndex;
+  fileHandle_t h;
+  char *pcVar1;
+  cg_t *pcVar2;
+  CreateFxTool *pCVar3;
+  int iVar4;
+  longlong lVar5;
   int iVar6;
-  longlong lVar7;
-  int iVar8;
-  int iVar9;
+  int iVar7;
   undefined1 auStackY_4d8 [32];
   fileHandle_t local_490;
   char local_488 [272];
@@ -14031,17 +14051,17 @@ int __cdecl CG_CreateFx_ExportLayer(CreateFxMapLayerDef *param_1,bool param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  if (param_1 == (CreateFxMapLayerDef *)0x0) {
+  if (layerDef == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2082,
                        ASSERT_TYPE_ASSERT,"(layerDef)","%s");
   }
-  if (param_1->pathString == (char *)0x0) {
+  if (layerDef->pathString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2083,
                        ASSERT_TYPE_ASSERT,"(layerDef->pathString)","%s");
   }
-  if (param_1->filtered != false) {
+  if (layerDef->filtered != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2084,
                        ASSERT_TYPE_ASSERT,"(!layerDef->filtered)","%s");
@@ -14052,92 +14072,92 @@ int __cdecl CG_CreateFx_ExportLayer(CreateFxMapLayerDef *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(!s_createFxTool->lastExportInProgress)","%s");
   }
   Com_sprintf(local_488,0x104,"%s%s");
-  fVar2 = FS_FOpenFileWriteToDir(local_488,"main");
-  local_490 = fVar2;
-  if (fVar2.handle.handle == -1) {
-    pcVar3 = va("Couldn\'t open temp file \'%s\'");
+  h = FS_FOpenFileWriteToDir(local_488,"main");
+  local_490 = h;
+  if (h.handle.handle == -1) {
+    pcVar1 = va("Couldn\'t open temp file \'%s\'");
     Com_PrintError(1,"ERROR: %s\n");
-    CG_CreateFx_PrintError(pcVar3);
+    CG_CreateFx_PrintError(pcVar1);
     s_createFxTool->lastExportInProgress = false;
-    iVar9 = 0;
+    iVar7 = 0;
   }
   else {
-    FS_Printf(fVar2,"iwmap %d\n");
-    FS_Printf(fVar2,"layers\n");
-    FS_Printf(fVar2,"{\n");
-    FS_Printf(fVar2,"\t\"The Map\"\n");
-    FS_Printf(fVar2,"\t\"000_Global\" flags active\n");
-    FS_Printf(fVar2,"}\n");
-    FS_Printf(fVar2,"entity 0\n");
-    FS_Printf(fVar2,"{\n");
-    FS_Printf(fVar2,"\t\"origin\" \"0 0 0\"\n");
-    FS_Printf(fVar2,"\t\"classname\" \"worldspawn\"\n");
-    FS_Printf(fVar2,"\t\"createfxversion\" \"%s\"\n");
-    FS_Printf(fVar2,"}\n");
-    iVar9 = 0;
-    iVar8 = 1;
-    iVar6 = 0;
-    pCVar5 = s_createFxTool;
+    FS_Printf(h,"iwmap %d\n");
+    FS_Printf(h,"layers\n");
+    FS_Printf(h,"{\n");
+    FS_Printf(h,"\t\"The Map\"\n");
+    FS_Printf(h,"\t\"000_Global\" flags active\n");
+    FS_Printf(h,"}\n");
+    FS_Printf(h,"entity 0\n");
+    FS_Printf(h,"{\n");
+    FS_Printf(h,"\t\"origin\" \"0 0 0\"\n");
+    FS_Printf(h,"\t\"classname\" \"worldspawn\"\n");
+    FS_Printf(h,"\t\"createfxversion\" \"%s\"\n");
+    FS_Printf(h,"}\n");
+    iVar7 = 0;
+    iVar6 = 1;
+    iVar4 = 0;
+    pCVar3 = s_createFxTool;
     if (0 < s_createFxTool->usedEffectTotal) {
-      lVar7 = 0x6c00d4;
+      lVar5 = 0x6c00d4;
       do {
-        iVar1 = *(int *)(&pCVar5->inited + lVar7);
-        if (pCVar5->scratchDataState[iVar1].layer == param_1) {
-          FS_Printf(fVar2,"entity %d\n");
-          FS_Printf(fVar2,"{\n");
-          CG_CreateFx_WriteEffectToFile(iVar1,&local_490);
-          fVar2.handle.handle = local_490.handle.handle;
+        storageIndex = *(int *)(&pCVar3->inited + lVar5);
+        if (pCVar3->scratchDataState[storageIndex].layer == layerDef) {
+          FS_Printf(h,"entity %d\n");
+          FS_Printf(h,"{\n");
+          CG_CreateFx_WriteEffectToFile(storageIndex,&local_490);
+          h.handle.handle = local_490.handle.handle;
           FS_Printf(local_490,"}\n");
-          iVar9 = iVar9 + 1;
-          pCVar5 = s_createFxTool;
+          iVar7 = iVar7 + 1;
+          pCVar3 = s_createFxTool;
         }
-        iVar6 = iVar6 + 1;
-        lVar7 = lVar7 + 4;
-      } while (iVar6 < pCVar5->usedEffectTotal);
+        iVar4 = iVar4 + 1;
+        lVar5 = lVar5 + 4;
+      } while (iVar4 < pCVar3->usedEffectTotal);
     }
-    if (pCVar5->layerListTotal < 1) {
+    if (pCVar3->layerListTotal < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x20b5,
                          ASSERT_TYPE_ASSERT,"(s_createFxTool->layerListTotal > 0)","%s");
     }
-    if (param_1->path == pCVar5->layerList[0].path) {
-      if (1 < pCVar5->layerListTotal) {
-        lVar7 = 0x800bc0;
+    if (layerDef->path == pCVar3->layerList[0].path) {
+      if (1 < pCVar3->layerListTotal) {
+        lVar5 = 0x800bc0;
         do {
-          FS_Printf(fVar2,"entity %d\n");
-          FS_Printf(fVar2,"{\n");
-          pCVar5 = s_createFxTool;
+          FS_Printf(h,"entity %d\n");
+          FS_Printf(h,"{\n");
+          pCVar3 = s_createFxTool;
           Com_sprintf(local_158,0x104,"%s%s%s");
-          FS_Printf(fVar2,"\t\"footprint_mask_group\" \"default\"\n");
-          FS_Printf(fVar2,"\t\"%s\" \"%s\"\n");
+          FS_Printf(h,"\t\"footprint_mask_group\" \"default\"\n");
+          FS_Printf(h,"\t\"%s\" \"%s\"\n");
           if (s_createFxTool->rootHasOffset == false) {
-            FS_Printf(fVar2,"\t\"%s\" \"%g %g %g\"\n");
-            FS_Printf(fVar2,"\t\"%s\" \"%g %g %g\"\n");
+            FS_Printf(h,"\t\"%s\" \"%g %g %g\"\n");
+            FS_Printf(h,"\t\"%s\" \"%g %g %g\"\n");
           }
           else {
-            FS_Printf(fVar2,"\t\"%s\" \"0 0 0\"\n");
-            FS_Printf(fVar2,"\t\"%s\" \"0 0 0\"\n");
+            FS_Printf(h,"\t\"%s\" \"0 0 0\"\n");
+            FS_Printf(h,"\t\"%s\" \"0 0 0\"\n");
           }
-          pcVar3 = (char *)((longlong)&(pCVar5->clipboard)._padding_ + lVar7);
-          if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-            FS_Printf(fVar2,"\t\"%s\" \"%s\"\n");
+          pcVar1 = (char *)((longlong)&(pCVar3->clipboard)._padding_ + lVar5);
+          if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
+            FS_Printf(h,"\t\"%s\" \"%s\"\n");
           }
-          FS_Printf(fVar2,"\t\"%s\" \"%s\"\n");
-          FS_Printf(fVar2,"}\n");
-          iVar8 = iVar8 + 1;
-          lVar7 = lVar7 + 0x130;
-        } while (iVar8 < s_createFxTool->layerListTotal);
+          FS_Printf(h,"\t\"%s\" \"%s\"\n");
+          FS_Printf(h,"}\n");
+          iVar6 = iVar6 + 1;
+          lVar5 = lVar5 + 0x130;
+        } while (iVar6 < s_createFxTool->layerListTotal);
       }
-      FS_Printf(fVar2,"entity %d\n");
-      FS_Printf(fVar2,"{\n");
-      FS_Printf(fVar2,"\t\"%s\" \"%s\"\n");
-      FS_Printf(fVar2,"\t\"%s\" \"%s%s%s\"\n");
-      FS_Printf(fVar2,"\t\"%s\" \"%s\"\n");
-      FS_Printf(fVar2,"\t\"%s\" \"0 0 0\"\n");
-      FS_Printf(fVar2,"\t\"%s\" \"0 0 0\"\n");
-      FS_Printf(fVar2,"}\n");
+      FS_Printf(h,"entity %d\n");
+      FS_Printf(h,"{\n");
+      FS_Printf(h,"\t\"%s\" \"%s\"\n");
+      FS_Printf(h,"\t\"%s\" \"%s%s%s\"\n");
+      FS_Printf(h,"\t\"%s\" \"%s\"\n");
+      FS_Printf(h,"\t\"%s\" \"0 0 0\"\n");
+      FS_Printf(h,"\t\"%s\" \"0 0 0\"\n");
+      FS_Printf(h,"}\n");
     }
-    FS_FCloseFile(fVar2);
+    FS_FCloseFile(h);
     Com_sprintf(local_268,0x104,"/%s/%s");
     Com_sprintf(local_378,0x104,"/map_source/%s%s%s%s");
     Com_Printf_NoFilter("[CreateFx] Wrote %s to %s\n");
@@ -14145,12 +14165,12 @@ int __cdecl CG_CreateFx_ExportLayer(CreateFxMapLayerDef *param_1,bool param_2)
     Dvar_SetBoolByName("unattended",false);
     Com_Printf_NoFilter("LAUNCHERPRINTLN:GAMEPRINTMOVEFILE:%s:%s%s>%s\n");
     s_createFxTool->lastExportInProgress = true;
-    pcVar4 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pCVar5 = s_createFxTool;
-    s_createFxTool->lastExportTime = pcVar4->time;
-    pCVar5->lastExportAutosave = param_2;
+    pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    pCVar3 = s_createFxTool;
+    s_createFxTool->lastExportTime = pcVar2->time;
+    pCVar3->lastExportAutosave = isAutosave;
   }
-  return iVar9;
+  return iVar7;
 }
 
 
@@ -14181,7 +14201,7 @@ int __cdecl CG_CreateFx_ExportLayer(CreateFxMapLayerDef *param_1,bool param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_Export(bool param_1)
+void __cdecl CG_CreateFx_Export(bool isAutosave)
 
 {
   CreateFxMapLayerDef *pCVar1;
@@ -14201,7 +14221,7 @@ void __cdecl CG_CreateFx_Export(bool param_1)
     if (pCVar1->filtered == false) {
       if (s_createFxTool->needToExportAllLayers == false) {
         if ((s_createFxTool->needToExportRootLayer == false) || (pCVar4 == pCVar1)) {
-          CG_CreateFx_ExportLayer(pCVar1,param_1);
+          CG_CreateFx_ExportLayer(pCVar1,isAutosave);
           pCVar2 = s_createFxTool;
         }
         else {
@@ -14223,7 +14243,7 @@ void __cdecl CG_CreateFx_Export(bool param_1)
           } while (-1 < iVar3);
         }
       }
-      if (!param_1) {
+      if (!isAutosave) {
         pCVar2->needToExport = false;
         pCVar2->needToExportRootLayer = false;
         pCVar2->needToExportAllLayers = false;
@@ -14873,16 +14893,16 @@ void __cdecl CG_CreateFx_AllocateCommandHeap(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CreateFxMapLayerDef * __cdecl
-CG_CreateFx_AddLayer(char *param_1,char *param_2,vec3_t *param_3,vec3_t *param_4)
+CG_CreateFx_AddLayer(char *layerPath,char *layerFilter,vec3_t *layerOrigin,vec3_t *layerAngles)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  CreateFxMapLayerDef *pCVar3;
-  char *pcVar4;
-  ulonglong uVar5;
+  scr_string_t stringValue;
+  int iVar1;
+  CreateFxMapLayerDef *pCVar2;
+  char *pcVar3;
+  ulonglong uVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   
   if (0x7f < (uint)s_createFxTool->layerListTotal) {
                     /* WARNING: Subroutine does not return */
@@ -14891,48 +14911,48 @@ CG_CreateFx_AddLayer(char *param_1,char *param_2,vec3_t *param_3,vec3_t *param_4
                        "(s_createFxTool->layerListTotal < ( sizeof( *array_counter( s_createFxTool->layerList ) ) + 0 ))"
                        ,"%s");
   }
-  sVar1 = SL_GetString(param_1,0);
-  lVar7 = (longlong)s_createFxTool->layerListTotal;
-  if (0 < lVar7) {
-    lVar6 = 0;
-    pCVar3 = s_createFxTool->layerList;
+  stringValue = SL_GetString(layerPath,0);
+  lVar6 = (longlong)s_createFxTool->layerListTotal;
+  if (0 < lVar6) {
+    lVar5 = 0;
+    pCVar2 = s_createFxTool->layerList;
     do {
-      if (pCVar3->path == sVar1) {
-        return pCVar3;
+      if (pCVar2->path == stringValue) {
+        return pCVar2;
       }
-      lVar6 = lVar6 + 1;
-      pCVar3 = pCVar3 + 1;
-    } while (lVar6 < lVar7);
+      lVar5 = lVar5 + 1;
+      pCVar2 = pCVar2 + 1;
+    } while (lVar5 < lVar6);
   }
-  pCVar3 = s_createFxTool->layerList + lVar7;
-  pCVar3->path = sVar1;
-  pcVar4 = SL_ConvertToString(sVar1);
-  pCVar3->pathString = pcVar4;
-  *(undefined8 *)&pCVar3->origin = *(undefined8 *)param_3;
-  (pCVar3->origin).v[2] = param_3->v[2];
-  *(undefined8 *)&pCVar3->angles = *(undefined8 *)param_4;
-  (pCVar3->angles).v[2] = param_4->v[2];
-  pCVar3->filtered = false;
-  pCVar3->filterString[0] = '\0';
-  if ((((param_2 != (char *)0x0) && (*param_2 != '\0')) &&
-      (Core_strcpy(pCVar3->filterString,0x104,param_2), createfx_mapnamefilter != (dvar_t *)0x0)) &&
-     ((pcVar4 = (createfx_mapnamefilter->current).string, pcVar4 != (char *)0x0 && (*pcVar4 != '\0')
-      ))) {
-    uVar5 = 0xffffffffffffffff;
+  pCVar2 = s_createFxTool->layerList + lVar6;
+  pCVar2->path = stringValue;
+  pcVar3 = SL_ConvertToString(stringValue);
+  pCVar2->pathString = pcVar3;
+  *(undefined8 *)&pCVar2->origin = *(undefined8 *)layerOrigin;
+  (pCVar2->origin).v[2] = layerOrigin->v[2];
+  *(undefined8 *)&pCVar2->angles = *(undefined8 *)layerAngles;
+  (pCVar2->angles).v[2] = layerAngles->v[2];
+  pCVar2->filtered = false;
+  pCVar2->filterString[0] = '\0';
+  if ((((layerFilter != (char *)0x0) && (*layerFilter != '\0')) &&
+      (Core_strcpy(pCVar2->filterString,0x104,layerFilter), createfx_mapnamefilter != (dvar_t *)0x0)
+      ) && ((pcVar3 = (createfx_mapnamefilter->current).string, pcVar3 != (char *)0x0 &&
+            (*pcVar3 != '\0')))) {
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (param_2[uVar5] != '\0');
-    iVar2 = I_strncmp(pCVar3->filterString,pcVar4,uVar5 & 0xffffffff);
-    pCVar3->filtered = iVar2 != 0;
+      uVar4 = uVar4 + 1;
+    } while (layerFilter[uVar4] != '\0');
+    iVar1 = I_strncmp(pCVar2->filterString,pcVar3,uVar4 & 0xffffffff);
+    pCVar2->filtered = iVar1 != 0;
   }
   Com_Printf_NoFilter("[CreateFx] AddLayer %s (%d total)\n");
-  if (pCVar3->filtered != false) {
+  if (pCVar2->filtered != false) {
     Com_Printf_NoFilter(
                        "[CreateFx] AddLayer %s [filtered because layer specifies %s and dvar specifies %s]\n"
                        );
   }
   s_createFxTool->layerListTotal = s_createFxTool->layerListTotal + 1;
-  return pCVar3;
+  return pCVar2;
 }
 
 
@@ -14958,7 +14978,7 @@ CG_CreateFx_AddLayer(char *param_1,char *param_2,vec3_t *param_3,vec3_t *param_4
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CG_CreateFx_ParsePrefab(char *param_1)
+char * __cdecl CG_CreateFx_ParsePrefab(char *buffer)
 
 {
   byte *pbVar1;
@@ -14990,7 +15010,7 @@ char * __cdecl CG_CreateFx_ParsePrefab(char *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_418;
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x226b,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
@@ -15001,29 +15021,29 @@ char * __cdecl CG_CreateFx_ParsePrefab(char *param_1)
   local_3d0 = 0.0;
   _local_3e8 = 0;
   local_3e0 = 0.0;
-  if (param_1 != (char *)0x0) {
-    bVar4 = *param_1;
+  if (buffer != (char *)0x0) {
+    bVar4 = *buffer;
 LAB_141c2f342:
     if (bVar4 != 0) {
       while (((8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0))) {
-        pbVar10 = (byte *)(param_1 + 1);
-        param_1 = param_1 + 1;
+        pbVar10 = (byte *)(buffer + 1);
+        buffer = buffer + 1;
         bVar4 = *pbVar10;
       }
-      if ((byte *)param_1 == (byte *)0x0) {
+      if ((byte *)buffer == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
       lVar9 = 1;
-      pbVar10 = (byte *)param_1;
+      pbVar10 = (byte *)buffer;
 LAB_141c2f3b6:
-      pbVar1 = pbVar10 + ((longlong)&s__ - (longlong)param_1);
+      pbVar1 = pbVar10 + ((longlong)&s__ - (longlong)buffer);
       bVar4 = *pbVar10;
       pbVar10 = pbVar10 + 1;
       if (lVar9 == 0) goto LAB_141c2f3d9;
       if (*pbVar1 == bVar4) goto code_r0x000141c2f3d5;
-      iVar5 = sscanf_s(param_1,"\"%[^\"]\" \"%[^\"]\"");
+      iVar5 = sscanf_s(buffer,"\"%[^\"]\" \"%[^\"]\"");
       if (iVar5 == 2) {
         uVar8 = 0xffffffffffffffff;
         do {
@@ -15053,17 +15073,16 @@ LAB_141c2f3b6:
     }
   }
 LAB_141c2f526:
-  if ((byte *)param_1 != (byte *)0x0) {
-    bVar4 = *param_1;
+  if ((byte *)buffer != (byte *)0x0) {
+    bVar4 = *buffer;
     while (((bVar4 != 10 && (bVar4 != 0xd)) && (bVar4 != 0))) {
-      pbVar10 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
+      pbVar10 = (byte *)(buffer + 1);
+      buffer = buffer + 1;
       bVar4 = *pbVar10;
     }
-    for (; ((bVar4 = *param_1, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar4 = *buffer, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); buffer = buffer + 1) {
     }
-    return (char *)(byte *)param_1;
+    return (char *)(byte *)buffer;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2208,
@@ -15168,18 +15187,18 @@ LAB_141c2f74f:
     local_3d0 = local_3c0;
   }
 LAB_141c2f650:
-  if ((byte *)param_1 == (byte *)0x0) {
+  if ((byte *)buffer == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2208,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
   }
-  bVar4 = *param_1;
+  bVar4 = *buffer;
   while (((bVar4 != 10 && (bVar4 != 0xd)) && (bVar4 != 0))) {
-    pbVar10 = (byte *)(param_1 + 1);
-    param_1 = param_1 + 1;
+    pbVar10 = (byte *)(buffer + 1);
+    buffer = buffer + 1;
     bVar4 = *pbVar10;
   }
-  for (; ((bVar4 = *param_1, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); param_1 = param_1 + 1) {
+  for (; ((bVar4 = *buffer, 8 < bVar4 && (bVar4 < 0x21)) && (bVar4 != 0)); buffer = buffer + 1) {
   }
   goto LAB_141c2f342;
   while( true ) {
@@ -15242,40 +15261,40 @@ LAB_141c2f7dc:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CG_CreateFx_ParseEntity(char *param_1,CreateFxEffectType param_2)
+char * __cdecl CG_CreateFx_ParseEntity(char *buffer,CreateFxEffectType effectType)
 
 {
   byte *pbVar1;
-  bool *pbVar2;
-  CreateFxDataState *pCVar3;
-  char *pcVar4;
-  float *pfVar5;
+  bool *outDef;
+  CreateFxDataState *pCVar2;
+  char *pcVar3;
+  float *pfVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  CreateFxEffectType CVar9;
-  CreateFxTool *pCVar10;
-  byte bVar11;
-  uint uVar12;
-  int iVar13;
-  scr_string_t sVar14;
-  CreateFxMapLayerDef *pCVar15;
-  ulonglong uVar16;
+  CreateFxEffectType CVar8;
+  CreateFxTool *pCVar9;
+  byte bVar10;
+  uint storageIndex;
+  int iVar11;
+  scr_string_t sVar12;
+  CreateFxMapLayerDef *newLayer;
+  ulonglong uVar13;
+  longlong lVar14;
+  ulonglong uVar15;
+  vec3_t *point;
+  byte *pbVar16;
+  vec3_t *pivotPoint;
+  tmat33_t<vec3_t> *rotation;
+  ulonglong n;
   longlong lVar17;
-  ulonglong uVar18;
-  vec3_t *pvVar19;
-  byte *pbVar20;
-  vec3_t *pvVar21;
-  tmat33_t<vec3_t> *ptVar22;
-  ulonglong uVar23;
-  longlong lVar24;
-  longlong lVar25;
-  bool bVar26;
-  undefined4 uVar27;
-  undefined4 uVar28;
-  float fVar29;
+  longlong lVar18;
+  bool bVar19;
+  undefined4 uVar20;
+  undefined4 uVar21;
+  float fVar22;
   undefined1 auStackY_2c8 [32];
-  char *pcVar30;
+  char *pcVar23;
   float local_278;
   int local_274;
   int local_270;
@@ -15294,303 +15313,303 @@ char * __cdecl CG_CreateFx_ParseEntity(char *param_1,CreateFxEffectType param_2)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x22c2,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_2 == None) {
+  if (effectType == None) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x22c3,
                        ASSERT_TYPE_ASSERT,"(effectType != CreateFxEffectType::None)","%s");
   }
-  pCVar15 = CG_CreateFx_GetActiveLayer();
-  uVar12 = CG_CreateFx_AllocateEffectIndex();
-  pCVar10 = s_createFxTool;
-  lVar24 = (longlong)(int)uVar12;
-  if (0x3fff < uVar12) {
+  newLayer = CG_CreateFx_GetActiveLayer();
+  storageIndex = CG_CreateFx_AllocateEffectIndex();
+  pCVar9 = s_createFxTool;
+  lVar17 = (longlong)(int)storageIndex;
+  if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2237,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  pCVar3 = s_createFxTool->scratchDataState + lVar24;
-  pCVar3->selected = false;
-  pCVar3->occluded = false;
-  *(undefined2 *)&pCVar3->field_0x2 = 0;
-  pCVar3->visualState = DEFAULT;
-  *(undefined8 *)&pCVar10->scratchDataState[lVar24].effectType = 0;
-  pCVar10->scratchDataState[lVar24].aliasString = (char *)0x0;
-  pCVar10->scratchDataState[lVar24].layer = (CreateFxMapLayerDef *)0x0;
-  pCVar10->scratchDataState[lVar24].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
-  pCVar10->scratchDataState[lVar24].nextTime = 0;
-  CG_CreateFx_SetEffectType(uVar12,param_2);
-  CG_CreateFx_SetEffectLayer(uVar12,pCVar15);
-  pCVar10 = s_createFxTool;
-  lVar25 = lVar24 * 0x68;
-  bVar26 = param_2 == Root;
-  if (param_1 != (char *)0x0) {
-    bVar11 = *param_1;
-    fVar29 = 1000.0;
-    uVar27 = 0;
+  pCVar2 = s_createFxTool->scratchDataState + lVar17;
+  pCVar2->selected = false;
+  pCVar2->occluded = false;
+  *(undefined2 *)&pCVar2->field_0x2 = 0;
+  pCVar2->visualState = DEFAULT;
+  *(undefined8 *)&pCVar9->scratchDataState[lVar17].effectType = 0;
+  pCVar9->scratchDataState[lVar17].aliasString = (char *)0x0;
+  pCVar9->scratchDataState[lVar17].layer = (CreateFxMapLayerDef *)0x0;
+  pCVar9->scratchDataState[lVar17].effectHandle = PARTICLE_SYSTEM_INVALID_HANDLE;
+  pCVar9->scratchDataState[lVar17].nextTime = 0;
+  CG_CreateFx_SetEffectType(storageIndex,effectType);
+  CG_CreateFx_SetEffectLayer(storageIndex,newLayer);
+  pCVar9 = s_createFxTool;
+  lVar18 = lVar17 * 0x68;
+  bVar19 = effectType == Root;
+  if (buffer != (char *)0x0) {
+    bVar10 = *buffer;
+    fVar22 = 1000.0;
+    uVar20 = 0;
 LAB_141c2d629:
-    if (bVar11 != 0) {
-      while (((8 < bVar11 && (bVar11 < 0x21)) && (bVar11 != 0))) {
-        pbVar20 = (byte *)(param_1 + 1);
-        param_1 = param_1 + 1;
-        bVar11 = *pbVar20;
+    if (bVar10 != 0) {
+      while (((8 < bVar10 && (bVar10 < 0x21)) && (bVar10 != 0))) {
+        pbVar16 = (byte *)(buffer + 1);
+        buffer = buffer + 1;
+        bVar10 = *pbVar16;
       }
-      if ((byte *)param_1 == (byte *)0x0) {
+      if ((byte *)buffer == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar20 = (byte *)param_1;
-      lVar17 = 1;
+      pbVar16 = (byte *)buffer;
+      lVar14 = 1;
       while( true ) {
-        pbVar1 = pbVar20 + ((longlong)&s__ - (longlong)param_1);
-        bVar11 = *pbVar20;
-        pbVar20 = pbVar20 + 1;
-        if (lVar17 == 0) goto LAB_141c2d6dd;
-        if (*pbVar1 != bVar11) break;
-        lVar17 = lVar17 + -1;
+        pbVar1 = pbVar16 + ((longlong)&s__ - (longlong)buffer);
+        bVar10 = *pbVar16;
+        pbVar16 = pbVar16 + 1;
+        if (lVar14 == 0) goto LAB_141c2d6dd;
+        if (*pbVar1 != bVar10) break;
+        lVar14 = lVar14 + -1;
         if (*pbVar1 == 0) goto LAB_141c2d6dd;
       }
-      iVar13 = sscanf(param_1,"\"%[^\"]\" \"%[^\"]\"");
-      uVar28 = uVar27;
-      if (iVar13 == 2) {
-        uVar18 = 0xffffffffffffffff;
+      iVar11 = sscanf(buffer,"\"%[^\"]\" \"%[^\"]\"");
+      uVar21 = uVar20;
+      if (iVar11 == 2) {
+        uVar15 = 0xffffffffffffffff;
         do {
-          uVar16 = uVar18 + 1;
-          lVar17 = uVar18 + 1;
-          uVar18 = uVar16;
-        } while (local_1b8[lVar17] != '\0');
-        uVar23 = uVar16 & 0xffffffff;
-        lVar17 = 0;
-        uVar18 = uVar16 & 0xffffffff;
+          uVar13 = uVar15 + 1;
+          lVar14 = uVar15 + 1;
+          uVar15 = uVar13;
+        } while (local_1b8[lVar14] != '\0');
+        n = uVar13 & 0xffffffff;
+        lVar14 = 0;
+        uVar15 = uVar13 & 0xffffffff;
         do {
-          pcVar30 = local_1b8 + lVar17;
-          pcVar4 = "origin" + lVar17;
-          lVar17 = lVar17 + 1;
-          if (uVar18 == 0) break;
-          if (*pcVar30 != *pcVar4) {
-            lVar17 = 0;
-            uVar18 = uVar23;
+          pcVar23 = local_1b8 + lVar14;
+          pcVar3 = "origin" + lVar14;
+          lVar14 = lVar14 + 1;
+          if (uVar15 == 0) break;
+          if (*pcVar23 != *pcVar3) {
+            lVar14 = 0;
+            uVar15 = n;
             goto LAB_141c2d962;
           }
-          uVar18 = uVar18 - 1;
-        } while (*pcVar30 != '\0');
+          uVar15 = uVar15 - 1;
+        } while (*pcVar23 != '\0');
         goto LAB_141c2d82e;
       }
       goto LAB_141c2e431;
     }
   }
 LAB_141c2d6dd:
-  if ((!bVar26) && (s_createFxTool->needToExportAllLayers == false)) {
+  if ((!bVar19) && (s_createFxTool->needToExportAllLayers == false)) {
     Com_Printf_NoFilter(
                        "[CreateFx] Detected missing data in .map file, marking all layers for export\n"
                        );
-    pCVar10 = s_createFxTool;
+    pCVar9 = s_createFxTool;
     s_createFxTool->needToExportAllLayers = true;
-    pCVar10->needToExport = true;
+    pCVar9->needToExport = true;
   }
-  if ((byte *)param_1 != (byte *)0x0) {
-    bVar11 = *param_1;
-    while (((bVar11 != 10 && (bVar11 != 0xd)) && (bVar11 != 0))) {
-      pbVar20 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
-      bVar11 = *pbVar20;
+  if ((byte *)buffer != (byte *)0x0) {
+    bVar10 = *buffer;
+    while (((bVar10 != 10 && (bVar10 != 0xd)) && (bVar10 != 0))) {
+      pbVar16 = (byte *)(buffer + 1);
+      buffer = buffer + 1;
+      bVar10 = *pbVar16;
     }
-    for (; ((bVar11 = *param_1, 8 < bVar11 && (bVar11 < 0x21)) && (bVar11 != 0));
-        param_1 = param_1 + 1) {
+    for (; ((bVar10 = *buffer, 8 < bVar10 && (bVar10 < 0x21)) && (bVar10 != 0)); buffer = buffer + 1
+        ) {
     }
-    return (char *)(byte *)param_1;
+    return (char *)(byte *)buffer;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2208,
                      ASSERT_TYPE_ASSERT,"(line)","%s");
   while( true ) {
-    if (*pcVar30 != *pcVar4) {
-      lVar17 = 0;
-      uVar18 = uVar23;
+    if (*pcVar23 != *pcVar3) {
+      lVar14 = 0;
+      uVar15 = n;
       goto LAB_141c2d997;
     }
-    uVar18 = uVar18 - 1;
-    if (*pcVar30 == '\0') break;
+    uVar15 = uVar15 - 1;
+    if (*pcVar23 == '\0') break;
 LAB_141c2d962:
-    pcVar30 = local_1b8 + lVar17;
-    pcVar4 = "angles" + lVar17;
-    lVar17 = lVar17 + 1;
-    if (uVar18 == 0) break;
+    pcVar23 = local_1b8 + lVar14;
+    pcVar3 = "angles" + lVar14;
+    lVar14 = lVar14 + 1;
+    if (uVar15 == 0) break;
   }
 LAB_141c2d82e:
-  iVar13 = sscanf(local_178,"%g %g %g");
-  uVar28 = uVar27;
-  if (iVar13 == 3) {
-    uVar18 = 0xffffffffffffffff;
+  iVar11 = sscanf(local_178,"%g %g %g");
+  uVar21 = uVar20;
+  if (iVar11 == 3) {
+    uVar15 = 0xffffffffffffffff;
     do {
-      uVar16 = uVar18 + 1;
-      lVar17 = uVar18 + 1;
-      uVar18 = uVar16;
-    } while (local_1b8[lVar17] != '\0');
-    lVar17 = 0;
-    uVar18 = uVar16 & 0xffffffff;
+      uVar13 = uVar15 + 1;
+      lVar14 = uVar15 + 1;
+      uVar15 = uVar13;
+    } while (local_1b8[lVar14] != '\0');
+    lVar14 = 0;
+    uVar15 = uVar13 & 0xffffffff;
     do {
-      pcVar30 = local_1b8 + lVar17;
-      pcVar4 = "origin" + lVar17;
-      lVar17 = lVar17 + 1;
-      if (uVar18 == 0) break;
-      if (*pcVar30 != *pcVar4) {
-        lVar17 = 0;
-        uVar18 = uVar16 & 0xffffffff;
+      pcVar23 = local_1b8 + lVar14;
+      pcVar3 = "origin" + lVar14;
+      lVar14 = lVar14 + 1;
+      if (uVar15 == 0) break;
+      if (*pcVar23 != *pcVar3) {
+        lVar14 = 0;
+        uVar15 = uVar13 & 0xffffffff;
         goto LAB_141c2e298;
       }
-      uVar18 = uVar18 - 1;
-    } while (*pcVar30 != '\0');
-    if (pCVar15 == (CreateFxMapLayerDef *)0x0) {
+      uVar15 = uVar15 - 1;
+    } while (*pcVar23 != '\0');
+    if (newLayer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f61,
                          ASSERT_TYPE_ASSERT,"(layerDef)","%s");
     }
     if (s_createFxTool->rootHasOffset == false) {
-      pvVar21 = &pCVar15->origin;
-      local_220.v[0] = local_260 + pvVar21->v[0];
-      local_220.v[1] = local_25c + (pCVar15->origin).v[1];
-      local_220.v[2] = local_258 + (pCVar15->origin).v[2];
-      AnglesToAxis(&pCVar15->angles,&local_1e8);
-      ptVar22 = &local_1e8;
-      pvVar19 = &local_220;
+      pivotPoint = &newLayer->origin;
+      local_220.v[0] = local_260 + pivotPoint->v[0];
+      local_220.v[1] = local_25c + (newLayer->origin).v[1];
+      local_220.v[2] = local_258 + (newLayer->origin).v[2];
+      AnglesToAxis(&newLayer->angles,&local_1e8);
+      rotation = &local_1e8;
+      point = &local_220;
     }
     else {
       local_230.v[0] = local_260 + (s_createFxTool->rootOrigin).v[0];
       local_230.v[1] = local_25c + (s_createFxTool->rootOrigin).v[1];
       local_230.v[2] = local_258 + (s_createFxTool->rootOrigin).v[2];
       AnglesToAxis(&s_createFxTool->rootAngles,&local_210);
-      ptVar22 = &local_210;
-      pvVar21 = &s_createFxTool->rootOrigin;
-      pvVar19 = &local_230;
+      rotation = &local_210;
+      pivotPoint = &s_createFxTool->rootOrigin;
+      point = &local_230;
     }
-    RotatePointAroundPoint(&local_240,pvVar19,pvVar21,ptVar22);
+    RotatePointAroundPoint(&local_240,point,pivotPoint,rotation);
     CG_CreateFx_Vec3FixSubEpsilonValues(&local_240);
-    if ((((param_2 != OneshotEffect) && (param_2 != LoopSound)) && (param_2 != Exploder)) &&
-       ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))) {
-      pcVar30 = "CG_CreateFx_SetEffectOrigin: unhandled effect type \'%d\'";
-      iVar13 = 0xc64;
+    if ((((effectType != OneshotEffect) && (effectType != LoopSound)) && (effectType != Exploder))
+       && ((effectType != IntervalSound && (effectType != ReactiveEnt)))) {
+      pcVar23 = "CG_CreateFx_SetEffectOrigin: unhandled effect type \'%d\'";
+      iVar11 = 0xc64;
       goto LAB_141c2e41b;
     }
-    uVar28 = uVar27;
-    if (pCVar10->scratchData + lVar24 != (CreateFXDataUnion *)0x0) {
-      *(float *)(pCVar10->scratchData + lVar24) = local_240.v[0];
-      *(float *)((longlong)pCVar10->scratchData + lVar25 + 8) = local_240.v[2];
-      *(float *)((longlong)pCVar10->scratchData + lVar25 + 4) = local_240.v[1];
+    uVar21 = uVar20;
+    if (pCVar9->scratchData + lVar17 != (CreateFXDataUnion *)0x0) {
+      *(float *)(pCVar9->scratchData + lVar17) = local_240.v[0];
+      *(float *)((longlong)pCVar9->scratchData + lVar18 + 8) = local_240.v[2];
+      *(float *)((longlong)pCVar9->scratchData + lVar18 + 4) = local_240.v[1];
     }
   }
 LAB_141c2e431:
-  if ((byte *)param_1 == (byte *)0x0) {
+  if ((byte *)buffer == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2208,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
   }
-  bVar11 = *param_1;
-  while (((bVar11 != 10 && (bVar11 != 0xd)) && (bVar11 != 0))) {
-    pbVar20 = (byte *)(param_1 + 1);
-    param_1 = param_1 + 1;
-    bVar11 = *pbVar20;
+  bVar10 = *buffer;
+  while (((bVar10 != 10 && (bVar10 != 0xd)) && (bVar10 != 0))) {
+    pbVar16 = (byte *)(buffer + 1);
+    buffer = buffer + 1;
+    bVar10 = *pbVar16;
   }
-  for (; ((bVar11 = *param_1, uVar27 = uVar28, 8 < bVar11 && (bVar11 < 0x21)) && (bVar11 != 0));
-      param_1 = param_1 + 1) {
+  for (; ((bVar10 = *buffer, uVar20 = uVar21, 8 < bVar10 && (bVar10 < 0x21)) && (bVar10 != 0));
+      buffer = buffer + 1) {
   }
   goto LAB_141c2d629;
   while( true ) {
-    if (*pcVar30 != *pcVar4) {
-      lVar17 = 0;
-      uVar18 = uVar23;
+    if (*pcVar23 != *pcVar3) {
+      lVar14 = 0;
+      uVar15 = n;
       goto LAB_141c2da4c;
     }
-    uVar18 = uVar18 - 1;
-    if (*pcVar30 == '\0') break;
+    uVar15 = uVar15 - 1;
+    if (*pcVar23 == '\0') break;
 LAB_141c2d997:
-    pcVar30 = local_1b8 + lVar17;
-    pcVar4 = &s_fxid + lVar17;
-    lVar17 = lVar17 + 1;
-    if (uVar18 == 0) break;
+    pcVar23 = local_1b8 + lVar14;
+    pcVar3 = &s_fxid + lVar14;
+    lVar14 = lVar14 + 1;
+    if (uVar15 == 0) break;
   }
-  if (0x3fff < uVar12) {
+  if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x120f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  CVar9 = s_createFxTool->scratchDataState[lVar24].effectType;
-  if ((CVar9 == OneshotEffect) || (CVar9 == Exploder)) {
-    lVar17 = 0x4800f0;
+  CVar8 = s_createFxTool->scratchDataState[lVar17].effectType;
+  if ((CVar8 == OneshotEffect) || (CVar8 == Exploder)) {
+    lVar14 = 0x4800f0;
   }
   else {
-    if (CVar9 != ReactiveEnt) goto LAB_141c2e431;
-    lVar17 = 0x4800e8;
+    if (CVar8 != ReactiveEnt) goto LAB_141c2e431;
+    lVar14 = 0x4800e8;
   }
-  pbVar2 = &s_createFxTool->inited + lVar17 + lVar25;
-  if (pbVar2 != (bool *)0x0) {
-    *(ParticleSystemDef **)pbVar2 = (ParticleSystemDef *)0x0;
+  outDef = &s_createFxTool->inited + lVar14 + lVar18;
+  if (outDef != (bool *)0x0) {
+    *(ParticleSystemDef **)outDef = (ParticleSystemDef *)0x0;
     if (local_178[0] != '\0') {
-      FX_LoadEffectCombinedDef(local_178,(FxCombinedDef *)pbVar2);
+      FX_LoadEffectCombinedDef(local_178,(FxCombinedDef *)outDef);
     }
-    CG_CreateFx_UpdateEffectAlias(uVar12);
-    uVar28 = uVar27;
+    CG_CreateFx_UpdateEffectAlias(storageIndex);
+    uVar21 = uVar20;
   }
   goto LAB_141c2e431;
   while( true ) {
-    if (*pcVar30 != *pcVar4) {
-      if (bVar26) goto LAB_141c2dac3;
-      lVar17 = 0;
-      uVar18 = uVar23;
+    if (*pcVar23 != *pcVar3) {
+      if (bVar19) goto LAB_141c2dac3;
+      lVar14 = 0;
+      uVar15 = n;
       goto LAB_141c2da92;
     }
-    uVar18 = uVar18 - 1;
-    if (*pcVar30 == '\0') break;
+    uVar15 = uVar15 - 1;
+    if (*pcVar23 == '\0') break;
 LAB_141c2da4c:
-    pcVar30 = local_1b8 + lVar17;
-    pcVar4 = "soundalias" + lVar17;
-    lVar17 = lVar17 + 1;
-    if (uVar18 == 0) break;
+    pcVar23 = local_1b8 + lVar14;
+    pcVar3 = "soundalias" + lVar14;
+    lVar14 = lVar14 + 1;
+    if (uVar15 == 0) break;
   }
-  CG_CreateFx_SetEffectSoundalias(uVar12,local_178);
-  uVar28 = uVar27;
+  CG_CreateFx_SetEffectSoundalias(storageIndex,local_178);
+  uVar21 = uVar20;
   goto LAB_141c2e431;
   while( true ) {
-    if (*pcVar30 != *pcVar4) goto LAB_141c2dac3;
-    uVar18 = uVar18 - 1;
-    if (*pcVar30 == '\0') break;
+    if (*pcVar23 != *pcVar3) goto LAB_141c2dac3;
+    uVar15 = uVar15 - 1;
+    if (*pcVar23 == '\0') break;
 LAB_141c2da92:
-    pcVar30 = local_1b8 + lVar17;
-    pcVar4 = "target" + lVar17;
-    lVar17 = lVar17 + 1;
-    if (uVar18 == 0) break;
+    pcVar23 = local_1b8 + lVar14;
+    pcVar3 = "target" + lVar14;
+    lVar14 = lVar14 + 1;
+    if (uVar15 == 0) break;
   }
-  bVar26 = true;
+  bVar19 = true;
   goto LAB_141c2e431;
 LAB_141c2dac3:
-  lVar17 = 0;
-  uVar18 = uVar23;
+  lVar14 = 0;
+  uVar15 = n;
 LAB_141c2dac9:
-  pcVar30 = local_1b8 + lVar17;
-  pcVar4 = "reactive_radius" + lVar17;
-  lVar17 = lVar17 + 1;
-  if (uVar18 != 0) {
-    if (*pcVar30 == *pcVar4) goto code_r0x000141c2daeb;
-    iVar13 = I_strncmp(local_1b8,"exploder",uVar23);
-    if (iVar13 == 0) {
-      if (param_2 != Exploder) {
+  pcVar23 = local_1b8 + lVar14;
+  pcVar3 = "reactive_radius" + lVar14;
+  lVar14 = lVar14 + 1;
+  if (uVar15 != 0) {
+    if (*pcVar23 == *pcVar3) goto code_r0x000141c2daeb;
+    iVar11 = I_strncmp(local_1b8,"exploder",n);
+    if (iVar11 == 0) {
+      if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2310,
                            ASSERT_TYPE_ASSERT,"(effectType == CreateFxEffectType::Exploder)","%s");
       }
-      sVar14 = SL_GetString(local_178,0);
-      *(scr_string_t *)((longlong)pCVar10->scratchData + lVar25 + 0x38) = sVar14;
-      uVar28 = uVar27;
-      if (sVar14 == 0) {
+      sVar12 = SL_GetString(local_178,0);
+      *(scr_string_t *)((longlong)pCVar9->scratchData + lVar18 + 0x38) = sVar12;
+      uVar21 = uVar20;
+      if (sVar12 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2313,
                            ASSERT_TYPE_ASSERT,
@@ -15599,114 +15618,114 @@ LAB_141c2dac9:
       }
     }
     else {
-      uVar18 = 0xffffffffffffffff;
+      uVar15 = 0xffffffffffffffff;
       do {
-        uVar16 = uVar18 + 1;
-        lVar17 = uVar18 + 1;
-        uVar18 = uVar16;
-      } while (local_1b8[lVar17] != '\0');
-      iVar13 = I_strncmp(local_1b8,"delay",uVar16 & 0xffffffff);
-      if (iVar13 == 0) {
-        iVar13 = sscanf(local_178,"%g");
-        uVar28 = uVar27;
-        if (iVar13 == 1) {
-          if (0x3fff < uVar12) {
+        uVar13 = uVar15 + 1;
+        lVar14 = uVar15 + 1;
+        uVar15 = uVar13;
+      } while (local_1b8[lVar14] != '\0');
+      iVar11 = I_strncmp(local_1b8,"delay",uVar13 & 0xffffffff);
+      if (iVar11 == 0) {
+        iVar11 = sscanf(local_178,"%g");
+        uVar21 = uVar20;
+        if (iVar11 == 1) {
+          if (0x3fff < storageIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x12c7
                                ,ASSERT_TYPE_ASSERT,
                                "(unsigned)( storageIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                                "storageIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
           }
-          CVar9 = s_createFxTool->scratchDataState[lVar24].effectType;
-          if (CVar9 == OneshotEffect) {
-            lVar17 = 0x4800ec;
+          CVar8 = s_createFxTool->scratchDataState[lVar17].effectType;
+          if (CVar8 == OneshotEffect) {
+            lVar14 = 0x4800ec;
           }
           else {
-            if (CVar9 != Exploder) goto LAB_141c2e431;
-            lVar17 = 0x4800e8;
+            if (CVar8 != Exploder) goto LAB_141c2e431;
+            lVar14 = 0x4800e8;
           }
-          if (&s_createFxTool->inited + lVar17 + lVar25 != (bool *)0x0) {
-            *(int *)(&s_createFxTool->inited + lVar17 + lVar25) = (int)(fVar29 * local_278);
+          if (&s_createFxTool->inited + lVar14 + lVar18 != (bool *)0x0) {
+            *(int *)(&s_createFxTool->inited + lVar14 + lVar18) = (int)(fVar22 * local_278);
           }
         }
       }
       else {
-        uVar18 = 0xffffffffffffffff;
+        uVar15 = 0xffffffffffffffff;
         do {
-          uVar16 = uVar18 + 1;
-          lVar17 = uVar18 + 1;
-          uVar18 = uVar16;
-        } while (local_1b8[lVar17] != '\0');
-        iVar13 = I_strncmp(local_1b8,"delay_min",uVar16 & 0xffffffff);
-        if (iVar13 != 0) {
-          uVar18 = 0xffffffffffffffff;
+          uVar13 = uVar15 + 1;
+          lVar14 = uVar15 + 1;
+          uVar15 = uVar13;
+        } while (local_1b8[lVar14] != '\0');
+        iVar11 = I_strncmp(local_1b8,"delay_min",uVar13 & 0xffffffff);
+        if (iVar11 != 0) {
+          uVar15 = 0xffffffffffffffff;
           do {
-            uVar16 = uVar18 + 1;
-            lVar17 = uVar18 + 1;
-            uVar18 = uVar16;
-          } while (local_1b8[lVar17] != '\0');
-          iVar13 = I_strncmp(local_1b8,"delay_max",uVar16 & 0xffffffff);
-          if (iVar13 != 0) {
-            uVar18 = 0xffffffffffffffff;
+            uVar13 = uVar15 + 1;
+            lVar14 = uVar15 + 1;
+            uVar15 = uVar13;
+          } while (local_1b8[lVar14] != '\0');
+          iVar11 = I_strncmp(local_1b8,"delay_max",uVar13 & 0xffffffff);
+          if (iVar11 != 0) {
+            uVar15 = 0xffffffffffffffff;
             do {
-              uVar16 = uVar18 + 1;
-              lVar17 = uVar18 + 1;
-              uVar18 = uVar16;
-            } while (local_1b8[lVar17] != '\0');
-            iVar13 = I_strncmp(local_1b8,"damage",uVar16 & 0xffffffff);
-            if (iVar13 == 0) {
-              if (param_2 != Exploder) {
+              uVar13 = uVar15 + 1;
+              lVar14 = uVar15 + 1;
+              uVar15 = uVar13;
+            } while (local_1b8[lVar14] != '\0');
+            iVar11 = I_strncmp(local_1b8,"damage",uVar13 & 0xffffffff);
+            if (iVar11 == 0) {
+              if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",
                                    0x2334,ASSERT_TYPE_ASSERT,
                                    "(effectType == CreateFxEffectType::Exploder)","%s");
               }
-              uVar28 = uVar27;
-              iVar13 = sscanf(local_178,"%g");
-              if (iVar13 == 1) {
-                *(undefined4 *)((longlong)pCVar10->scratchData + lVar25 + 0x50) = uVar27;
+              uVar21 = uVar20;
+              iVar11 = sscanf(local_178,"%g");
+              if (iVar11 == 1) {
+                *(undefined4 *)((longlong)pCVar9->scratchData + lVar18 + 0x50) = uVar20;
               }
             }
             else {
-              uVar18 = 0xffffffffffffffff;
+              uVar15 = 0xffffffffffffffff;
               do {
-                uVar16 = uVar18 + 1;
-                lVar17 = uVar18 + 1;
-                uVar18 = uVar16;
-              } while (local_1b8[lVar17] != '\0');
-              iVar13 = I_strncmp(local_1b8,"damage_radius",uVar16 & 0xffffffff);
-              if (iVar13 == 0) {
-                if (param_2 != Exploder) {
+                uVar13 = uVar15 + 1;
+                lVar14 = uVar15 + 1;
+                uVar15 = uVar13;
+              } while (local_1b8[lVar14] != '\0');
+              iVar11 = I_strncmp(local_1b8,"damage_radius",uVar13 & 0xffffffff);
+              if (iVar11 == 0) {
+                if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",
                                      0x233e,ASSERT_TYPE_ASSERT,
                                      "(effectType == CreateFxEffectType::Exploder)","%s");
                 }
-                uVar28 = uVar27;
-                iVar13 = sscanf(local_178,"%g");
-                if (iVar13 == 1) {
-                  *(undefined4 *)((longlong)pCVar10->scratchData + lVar25 + 0x54) = uVar27;
+                uVar21 = uVar20;
+                iVar11 = sscanf(local_178,"%g");
+                if (iVar11 == 1) {
+                  *(undefined4 *)((longlong)pCVar9->scratchData + lVar18 + 0x54) = uVar20;
                 }
               }
               else {
-                uVar18 = 0xffffffffffffffff;
+                uVar15 = 0xffffffffffffffff;
                 do {
-                  uVar16 = uVar18 + 1;
-                  lVar17 = uVar18 + 1;
-                  uVar18 = uVar16;
-                } while (local_1b8[lVar17] != '\0');
-                iVar13 = I_strncmp(local_1b8,"earthquake",uVar16 & 0xffffffff);
-                if (iVar13 == 0) {
-                  if (param_2 != Exploder) {
+                  uVar13 = uVar15 + 1;
+                  lVar14 = uVar15 + 1;
+                  uVar15 = uVar13;
+                } while (local_1b8[lVar14] != '\0');
+                iVar11 = I_strncmp(local_1b8,"earthquake",uVar13 & 0xffffffff);
+                if (iVar11 == 0) {
+                  if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp"
                                        ,0x2348,ASSERT_TYPE_ASSERT,
                                        "(effectType == CreateFxEffectType::Exploder)","%s");
                   }
-                  sVar14 = SL_GetString(local_178,0);
-                  *(scr_string_t *)((longlong)pCVar10->scratchData + lVar25 + 0x5c) = sVar14;
-                  uVar28 = uVar27;
-                  if (sVar14 == 0) {
+                  sVar12 = SL_GetString(local_178,0);
+                  *(scr_string_t *)((longlong)pCVar9->scratchData + lVar18 + 0x5c) = sVar12;
+                  uVar21 = uVar20;
+                  if (sVar12 == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp"
                                        ,0x234a,ASSERT_TYPE_ASSERT,
@@ -15715,24 +15734,24 @@ LAB_141c2dac9:
                   }
                 }
                 else {
-                  uVar18 = 0xffffffffffffffff;
+                  uVar15 = 0xffffffffffffffff;
                   do {
-                    uVar16 = uVar18 + 1;
-                    lVar17 = uVar18 + 1;
-                    uVar18 = uVar16;
-                  } while (local_1b8[lVar17] != '\0');
-                  iVar13 = I_strncmp(local_1b8,"rumble",uVar16 & 0xffffffff);
-                  if (iVar13 == 0) {
-                    if (param_2 != Exploder) {
+                    uVar13 = uVar15 + 1;
+                    lVar14 = uVar15 + 1;
+                    uVar15 = uVar13;
+                  } while (local_1b8[lVar14] != '\0');
+                  iVar11 = I_strncmp(local_1b8,"rumble",uVar13 & 0xffffffff);
+                  if (iVar11 == 0) {
+                    if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp"
                                          ,0x234e,ASSERT_TYPE_ASSERT,
                                          "(effectType == CreateFxEffectType::Exploder)","%s");
                     }
-                    sVar14 = SL_GetString(local_178,0);
-                    *(scr_string_t *)((longlong)pCVar10->scratchData + lVar25 + 0x60) = sVar14;
-                    uVar28 = uVar27;
-                    if (sVar14 == 0) {
+                    sVar12 = SL_GetString(local_178,0);
+                    *(scr_string_t *)((longlong)pCVar9->scratchData + lVar18 + 0x60) = sVar12;
+                    uVar21 = uVar20;
+                    if (sVar12 == 0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp"
                                          ,0x2350,ASSERT_TYPE_ASSERT,
@@ -15741,47 +15760,46 @@ LAB_141c2dac9:
                     }
                   }
                   else {
-                    uVar18 = 0xffffffffffffffff;
+                    uVar15 = 0xffffffffffffffff;
                     do {
-                      uVar16 = uVar18 + 1;
-                      lVar17 = uVar18 + 1;
-                      uVar18 = uVar16;
-                    } while (local_1b8[lVar17] != '\0');
-                    iVar13 = I_strncmp(local_1b8,"envonly",uVar16 & 0xffffffff);
-                    if (iVar13 == 0) {
-                      if (param_2 != Exploder) {
+                      uVar13 = uVar15 + 1;
+                      lVar14 = uVar15 + 1;
+                      uVar15 = uVar13;
+                    } while (local_1b8[lVar14] != '\0');
+                    iVar11 = I_strncmp(local_1b8,"envonly",uVar13 & 0xffffffff);
+                    if (iVar11 == 0) {
+                      if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp"
                                            ,0x2354,ASSERT_TYPE_ASSERT,
                                            "(effectType == CreateFxEffectType::Exploder)","%s");
                       }
-                      iVar13 = sscanf(local_178,"%d");
-                      uVar28 = uVar27;
-                      if (iVar13 == 1) {
-                        *(bool *)((longlong)pCVar10->scratchData + lVar25 + 100) = local_274 != 0;
+                      iVar11 = sscanf(local_178,"%d");
+                      uVar21 = uVar20;
+                      if (iVar11 == 1) {
+                        *(bool *)((longlong)pCVar9->scratchData + lVar18 + 100) = local_274 != 0;
                       }
                     }
                     else {
-                      uVar18 = 0xffffffffffffffff;
+                      uVar15 = 0xffffffffffffffff;
                       do {
-                        uVar16 = uVar18 + 1;
-                        lVar17 = uVar18 + 1;
-                        uVar18 = uVar16;
-                      } while (local_1b8[lVar17] != '\0');
-                      iVar13 = I_strncmp(local_1b8,"dotraces",uVar16 & 0xffffffff);
-                      uVar28 = uVar27;
-                      if (iVar13 == 0) {
-                        if (param_2 != Exploder) {
+                        uVar13 = uVar15 + 1;
+                        lVar14 = uVar15 + 1;
+                        uVar15 = uVar13;
+                      } while (local_1b8[lVar14] != '\0');
+                      iVar11 = I_strncmp(local_1b8,"dotraces",uVar13 & 0xffffffff);
+                      uVar21 = uVar20;
+                      if (iVar11 == 0) {
+                        if (effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp"
                                              ,0x235e,ASSERT_TYPE_ASSERT,
                                              "(effectType == CreateFxEffectType::Exploder)","%s");
                         }
-                        iVar13 = sscanf(local_178,"%d");
-                        uVar28 = uVar27;
-                        if (iVar13 == 1) {
-                          *(bool *)((longlong)pCVar10->scratchData + lVar25 + 0x65) = local_270 != 0
-                          ;
+                        iVar11 = sscanf(local_178,"%d");
+                        uVar21 = uVar20;
+                        if (iVar11 == 1) {
+                          *(bool *)((longlong)pCVar9->scratchData + lVar18 + 0x65) = local_270 != 0;
                         }
                       }
                     }
@@ -15792,44 +15810,44 @@ LAB_141c2dac9:
             goto LAB_141c2e431;
           }
         }
-        if (param_2 != IntervalSound) {
+        if (effectType != IntervalSound) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2320,
                              ASSERT_TYPE_ASSERT,"(effectType == CreateFxEffectType::IntervalSound)",
                              "%s");
         }
-        iVar13 = sscanf(local_178,"%g");
-        uVar28 = uVar27;
-        if (iVar13 == 1) {
-          fVar6 = fVar29 * local_26c;
-          uVar18 = 0xffffffffffffffff;
+        iVar11 = sscanf(local_178,"%g");
+        uVar21 = uVar20;
+        if (iVar11 == 1) {
+          fVar5 = fVar22 * local_26c;
+          uVar15 = 0xffffffffffffffff;
           do {
-            uVar16 = uVar18 + 1;
-            lVar17 = uVar18 + 1;
-            uVar18 = uVar16;
-          } while (local_1b8[lVar17] != '\0');
-          iVar13 = I_strncmp(local_1b8,"delay_min",uVar16 & 0xffffffff);
-          if (iVar13 == 0) {
-            *(int *)((longlong)pCVar10->scratchData + lVar25 + 0x28) = (int)fVar6;
-            uVar28 = uVar27;
+            uVar13 = uVar15 + 1;
+            lVar14 = uVar15 + 1;
+            uVar15 = uVar13;
+          } while (local_1b8[lVar14] != '\0');
+          iVar11 = I_strncmp(local_1b8,"delay_min",uVar13 & 0xffffffff);
+          if (iVar11 == 0) {
+            *(int *)((longlong)pCVar9->scratchData + lVar18 + 0x28) = (int)fVar5;
+            uVar21 = uVar20;
           }
           else {
-            uVar18 = 0xffffffffffffffff;
+            uVar15 = 0xffffffffffffffff;
             do {
-              uVar16 = uVar18 + 1;
-              lVar17 = uVar18 + 1;
-              uVar18 = uVar16;
-            } while (local_1b8[lVar17] != '\0');
-            iVar13 = I_strncmp(local_1b8,"delay_max",uVar16 & 0xffffffff);
-            if (iVar13 != 0) {
+              uVar13 = uVar15 + 1;
+              lVar14 = uVar15 + 1;
+              uVar15 = uVar13;
+            } while (local_1b8[lVar14] != '\0');
+            iVar11 = I_strncmp(local_1b8,"delay_max",uVar13 & 0xffffffff);
+            if (iVar11 != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",
                                  0x232d,ASSERT_TYPE_ASSERT,
                                  "(!I_strncmp( key, CREATEFX_ENT_DELAY_MAX_KEY, I_strlen( key ) ))",
                                  "%s");
             }
-            *(int *)((longlong)pCVar10->scratchData + lVar25 + 0x2c) = (int)fVar6;
-            uVar28 = uVar27;
+            *(int *)((longlong)pCVar9->scratchData + lVar18 + 0x2c) = (int)fVar5;
+            uVar21 = uVar20;
           }
         }
       }
@@ -15838,69 +15856,69 @@ LAB_141c2dac9:
   }
   goto LAB_141c2daef;
 code_r0x000141c2daeb:
-  uVar18 = uVar18 - 1;
-  if (*pcVar30 == '\0') goto LAB_141c2daef;
+  uVar15 = uVar15 - 1;
+  if (*pcVar23 == '\0') goto LAB_141c2daef;
   goto LAB_141c2dac9;
 LAB_141c2daef:
-  if (param_2 != ReactiveEnt) {
+  if (effectType != ReactiveEnt) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2306,
                        ASSERT_TYPE_ASSERT,"(effectType == CreateFxEffectType::ReactiveEnt)","%s");
   }
-  iVar13 = sscanf(local_178,"%g");
-  if (iVar13 == 1) {
-    *(undefined4 *)((longlong)pCVar10->scratchData + lVar25 + 0x30) = uVar27;
+  iVar11 = sscanf(local_178,"%g");
+  if (iVar11 == 1) {
+    *(undefined4 *)((longlong)pCVar9->scratchData + lVar18 + 0x30) = uVar20;
   }
   goto LAB_141c2e431;
   while( true ) {
-    if (*pcVar30 != *pcVar4) {
+    if (*pcVar23 != *pcVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x22f0,
                          ASSERT_TYPE_ASSERT,
                          "(!I_strncmp( key, CREATEFX_ENT_ANGLES_KEY, I_strlen( key ) ))","%s");
     }
-    uVar18 = uVar18 - 1;
-    if (*pcVar30 == '\0') break;
+    uVar15 = uVar15 - 1;
+    if (*pcVar23 == '\0') break;
 LAB_141c2e298:
-    pcVar30 = local_1b8 + lVar17;
-    pcVar4 = "angles" + lVar17;
-    lVar17 = lVar17 + 1;
-    if (uVar18 == 0) break;
+    pcVar23 = local_1b8 + lVar14;
+    pcVar3 = "angles" + lVar14;
+    lVar14 = lVar14 + 1;
+    if (uVar15 == 0) break;
   }
-  if (pCVar15 == (CreateFxMapLayerDef *)0x0) {
+  if (newLayer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x1f7e,
                        ASSERT_TYPE_ASSERT,"(layerDef)","%s");
   }
   if (s_createFxTool->rootHasOffset == false) {
-    fVar6 = (pCVar15->angles).v[0];
-    fVar7 = (pCVar15->angles).v[1];
-    fVar8 = (pCVar15->angles).v[2];
+    fVar5 = (newLayer->angles).v[0];
+    fVar6 = (newLayer->angles).v[1];
+    fVar7 = (newLayer->angles).v[2];
   }
   else {
-    fVar6 = (s_createFxTool->rootAngles).v[0];
-    fVar7 = (s_createFxTool->rootAngles).v[1];
-    fVar8 = (s_createFxTool->rootAngles).v[2];
+    fVar5 = (s_createFxTool->rootAngles).v[0];
+    fVar6 = (s_createFxTool->rootAngles).v[1];
+    fVar7 = (s_createFxTool->rootAngles).v[2];
   }
-  local_250.v[1] = local_25c + fVar7;
-  local_250.v[0] = local_260 + fVar6;
-  local_250.v[2] = local_258 + fVar8;
+  local_250.v[1] = local_25c + fVar6;
+  local_250.v[0] = local_260 + fVar5;
+  local_250.v[2] = local_258 + fVar7;
   AnglesNormalize360(&local_250,&local_250);
-  if (((param_2 != OneshotEffect) && (param_2 != LoopSound)) &&
-     ((param_2 != Exploder && ((param_2 != IntervalSound && (param_2 != ReactiveEnt)))))) {
-    pcVar30 = "CG_CreateFx_SetEffectAngles: unhandled effect type \'%d\'";
-    iVar13 = 0xcca;
+  if (((effectType != OneshotEffect) && (effectType != LoopSound)) &&
+     ((effectType != Exploder && ((effectType != IntervalSound && (effectType != ReactiveEnt)))))) {
+    pcVar23 = "CG_CreateFx_SetEffectAngles: unhandled effect type \'%d\'";
+    iVar11 = 0xcca;
 LAB_141c2e41b:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",iVar13,
-                       ASSERT_TYPE_ASSERT,"",pcVar30);
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",iVar11,
+                       ASSERT_TYPE_ASSERT,"",pcVar23);
   }
-  pfVar5 = (float *)((longlong)pCVar10->scratchData + lVar25 + 0xc);
-  uVar28 = uVar27;
-  if (pfVar5 != (float *)0x0) {
-    *pfVar5 = local_250.v[0];
-    pfVar5[2] = local_250.v[2];
-    pfVar5[1] = local_250.v[1];
+  pfVar4 = (float *)((longlong)pCVar9->scratchData + lVar18 + 0xc);
+  uVar21 = uVar20;
+  if (pfVar4 != (float *)0x0) {
+    *pfVar4 = local_250.v[0];
+    pfVar4[2] = local_250.v[2];
+    pfVar4[1] = local_250.v[1];
   }
   goto LAB_141c2e431;
 }
@@ -15911,7 +15929,8 @@ LAB_141c2e41b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_CreateFx_GetImportEntityClassname(char *param_1,char *param_2,ulong64 param_3)
+void __cdecl
+CG_CreateFx_GetImportEntityClassname(char *buffer,char *outClassname,ulong64 outClassnameMaxSize)
 
 {
   byte *pbVar1;
@@ -15924,31 +15943,31 @@ void __cdecl CG_CreateFx_GetImportEntityClassname(char *param_1,char *param_2,ul
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x237c,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outClassname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x237d,
                        ASSERT_TYPE_ASSERT,"(outClassname)","%s");
   }
-  for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1) {
+  for (; ((bVar2 = *buffer, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); buffer = buffer + 1) {
   }
   while( true ) {
     if (bVar2 == 0) {
       return;
     }
-    if ((byte *)param_1 == (byte *)0x0) {
+    if ((byte *)buffer == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
     lVar4 = 1;
-    pbVar5 = (byte *)param_1;
+    pbVar5 = (byte *)buffer;
     while( true ) {
-      pbVar1 = pbVar5 + ((longlong)&s__ - (longlong)param_1);
+      pbVar1 = pbVar5 + ((longlong)&s__ - (longlong)buffer);
       bVar2 = *pbVar5;
       pbVar5 = pbVar5 + 1;
       if (lVar4 == 0) {
@@ -15960,24 +15979,23 @@ void __cdecl CG_CreateFx_GetImportEntityClassname(char *param_1,char *param_2,ul
         return;
       }
     }
-    for (; ((bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar2 = *buffer, 8 < bVar2 && (bVar2 < 0x21)) && (bVar2 != 0)); buffer = buffer + 1) {
     }
-    iVar3 = sscanf(param_1,"\"classname\" \"%[^\"]\"");
+    iVar3 = sscanf(buffer,"\"classname\" \"%[^\"]\"");
     if (iVar3 == 1) break;
-    bVar2 = *param_1;
+    bVar2 = *buffer;
     while (((bVar2 != 10 && (bVar2 != 0xd)) && (bVar2 != 0))) {
-      pbVar5 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
+      pbVar5 = (byte *)(buffer + 1);
+      buffer = buffer + 1;
       bVar2 = *pbVar5;
     }
-    for (; (bVar2 = *param_1, 8 < bVar2 && (bVar2 < 0x21)); param_1 = param_1 + 1) {
+    for (; (bVar2 = *buffer, 8 < bVar2 && (bVar2 < 0x21)); buffer = buffer + 1) {
       if (bVar2 == 0) {
         return;
       }
     }
   }
-  Core_strcpy(param_2,param_3,local_88);
+  Core_strcpy(outClassname,outClassnameMaxSize,local_88);
   return;
 }
 
@@ -15987,7 +16005,7 @@ void __cdecl CG_CreateFx_GetImportEntityClassname(char *param_1,char *param_2,ul
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_CreateFx_ParseMapFileBuffer(char *param_1,bool param_2)
+void __cdecl CG_CreateFx_ParseMapFileBuffer(char *buffer,bool isRoot)
 
 {
   char *pcVar1;
@@ -15997,31 +16015,31 @@ void __cdecl CG_CreateFx_ParseMapFileBuffer(char *param_1,bool param_2)
   ulonglong uVar5;
   ulonglong uVar6;
   byte bVar7;
-  CreateFxEffectType CVar8;
-  longlong lVar9;
-  byte *pbVar10;
-  ulonglong uVar11;
+  CreateFxEffectType effectType;
+  longlong lVar8;
+  byte *pbVar9;
+  ulonglong n;
   undefined1 auStackY_a8 [32];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x23b1,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
 joined_r0x000141c2ed3f:
   do {
-    if (((byte *)param_1 == (byte *)0x0) || (bVar7 = *param_1, bVar7 == 0)) {
+    if (((byte *)buffer == (byte *)0x0) || (bVar7 = *buffer, bVar7 == 0)) {
       return;
     }
-    pbVar10 = (byte *)param_1;
-    lVar9 = 6;
+    pbVar9 = (byte *)buffer;
+    lVar8 = 6;
     while( true ) {
-      bVar3 = pbVar10[(longlong)"entity" - (longlong)param_1];
-      pbVar10 = pbVar10 + 1;
-      if (lVar9 == 0) break;
+      bVar3 = pbVar9[(longlong)"entity" - (longlong)buffer];
+      pbVar9 = pbVar9 + 1;
+      if (lVar8 == 0) break;
       if (bVar3 != bVar7) {
         iVar4 = 1;
         if ((char)bVar3 < (char)bVar7) {
@@ -16030,30 +16048,30 @@ joined_r0x000141c2ed3f:
         goto LAB_141c2edeb;
       }
       if (bVar3 == 0) break;
-      bVar7 = *pbVar10;
-      lVar9 = lVar9 + -1;
+      bVar7 = *pbVar9;
+      lVar8 = lVar8 + -1;
     }
     iVar4 = 0;
 LAB_141c2edeb:
     if ((iVar4 == 0) &&
-       (CG_CreateFx_GetImportEntityClassname(param_1,local_78,0x40), local_78[0] != '\0')) {
+       (CG_CreateFx_GetImportEntityClassname(buffer,local_78,0x40), local_78[0] != '\0')) {
       uVar6 = 0xffffffffffffffff;
       do {
         uVar5 = uVar6 + 1;
-        lVar9 = uVar6 + 1;
+        lVar8 = uVar6 + 1;
         uVar6 = uVar5;
-      } while (local_78[lVar9] != '\0');
-      uVar11 = uVar5 & 0xffffffff;
-      lVar9 = 0;
+      } while (local_78[lVar8] != '\0');
+      n = uVar5 & 0xffffffff;
+      lVar8 = 0;
       uVar6 = uVar5 & 0xffffffff;
       do {
-        pcVar2 = local_78 + lVar9;
-        pcVar1 = "client_effect_oneshot" + lVar9;
-        lVar9 = lVar9 + 1;
+        pcVar2 = local_78 + lVar8;
+        pcVar1 = "client_effect_oneshot" + lVar8;
+        lVar8 = lVar8 + 1;
         if (uVar6 == 0) break;
         if (*pcVar2 != *pcVar1) {
-          lVar9 = 0;
-          uVar6 = uVar11;
+          lVar8 = 0;
+          uVar6 = n;
           goto LAB_141c2eef2;
         }
         uVar6 = uVar6 - 1;
@@ -16061,138 +16079,137 @@ LAB_141c2edeb:
       goto LAB_141c2ee4e;
     }
 LAB_141c2f106:
-    bVar7 = *param_1;
+    bVar7 = *buffer;
     while (((bVar7 != 10 && (bVar7 != 0xd)) && (bVar7 != 0))) {
-      pbVar10 = (byte *)(param_1 + 1);
-      param_1 = param_1 + 1;
-      bVar7 = *pbVar10;
+      pbVar9 = (byte *)(buffer + 1);
+      buffer = buffer + 1;
+      bVar7 = *pbVar9;
     }
-    for (; ((bVar7 = *param_1, 8 < bVar7 && (bVar7 < 0x21)) && (bVar7 != 0)); param_1 = param_1 + 1)
-    {
+    for (; ((bVar7 = *buffer, 8 < bVar7 && (bVar7 < 0x21)) && (bVar7 != 0)); buffer = buffer + 1) {
     }
   } while( true );
   while( true ) {
     if (*pcVar2 != *pcVar1) {
-      lVar9 = 0;
-      uVar6 = uVar11;
+      lVar8 = 0;
+      uVar6 = n;
       goto LAB_141c2ef22;
     }
     uVar6 = uVar6 - 1;
     if (*pcVar2 == '\0') break;
 LAB_141c2eef2:
-    pcVar2 = local_78 + lVar9;
-    pcVar1 = "client_effect_reactive" + lVar9;
-    lVar9 = lVar9 + 1;
+    pcVar2 = local_78 + lVar8;
+    pcVar1 = "client_effect_reactive" + lVar8;
+    lVar8 = lVar8 + 1;
     if (uVar6 == 0) break;
   }
   goto LAB_141c2ee4e;
   while( true ) {
     if (*pcVar2 != *pcVar1) {
-      lVar9 = 0;
-      uVar6 = uVar11;
+      lVar8 = 0;
+      uVar6 = n;
       goto LAB_141c2ef52;
     }
     uVar6 = uVar6 - 1;
     if (*pcVar2 == '\0') break;
 LAB_141c2ef22:
-    pcVar2 = local_78 + lVar9;
-    pcVar1 = "client_effect_exploder" + lVar9;
-    lVar9 = lVar9 + 1;
+    pcVar2 = local_78 + lVar8;
+    pcVar1 = "client_effect_exploder" + lVar8;
+    lVar8 = lVar8 + 1;
     if (uVar6 == 0) break;
   }
   goto LAB_141c2ee4e;
   while( true ) {
     if (*pcVar2 != *pcVar1) {
-      lVar9 = 0;
-      uVar6 = uVar11;
+      lVar8 = 0;
+      uVar6 = n;
       goto LAB_141c2ef82;
     }
     uVar6 = uVar6 - 1;
     if (*pcVar2 == '\0') break;
 LAB_141c2ef52:
-    pcVar2 = local_78 + lVar9;
-    pcVar1 = "client_sound_interval" + lVar9;
-    lVar9 = lVar9 + 1;
+    pcVar2 = local_78 + lVar8;
+    pcVar1 = "client_sound_interval" + lVar8;
+    lVar8 = lVar8 + 1;
     if (uVar6 == 0) break;
   }
   goto LAB_141c2ee4e;
   while( true ) {
     if (*pcVar2 != *pcVar1) {
-      iVar4 = I_strnicmp(local_78,"misc_prefab",uVar11);
+      iVar4 = I_strnicmp(local_78,"misc_prefab",n);
       if (iVar4 != 0) goto LAB_141c2f106;
-      if (!param_2) {
+      if (!isRoot) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144285a00);
       }
-      param_1 = CG_CreateFx_ParsePrefab(param_1);
+      buffer = CG_CreateFx_ParsePrefab(buffer);
       goto joined_r0x000141c2ed3f;
     }
     uVar6 = uVar6 - 1;
     if (*pcVar2 == '\0') break;
 LAB_141c2ef82:
-    pcVar2 = local_78 + lVar9;
-    pcVar1 = "client_sound_looping" + lVar9;
-    lVar9 = lVar9 + 1;
+    pcVar2 = local_78 + lVar8;
+    pcVar1 = "client_sound_looping" + lVar8;
+    lVar8 = lVar8 + 1;
     if (uVar6 == 0) break;
   }
 LAB_141c2ee4e:
   uVar6 = 0xffffffffffffffff;
   do {
     uVar5 = uVar6 + 1;
-    lVar9 = uVar6 + 1;
+    lVar8 = uVar6 + 1;
     uVar6 = uVar5;
-  } while (local_78[lVar9] != '\0');
-  lVar9 = 0;
+  } while (local_78[lVar8] != '\0');
+  lVar8 = 0;
   uVar6 = uVar5 & 0xffffffff;
   do {
-    pcVar2 = local_78 + lVar9;
-    pcVar1 = "client_effect_oneshot" + lVar9;
-    lVar9 = lVar9 + 1;
+    pcVar2 = local_78 + lVar8;
+    pcVar1 = "client_effect_oneshot" + lVar8;
+    lVar8 = lVar8 + 1;
     if (uVar6 == 0) break;
     if (*pcVar2 != *pcVar1) {
       iVar4 = I_strncmp(local_78,"client_effect_reactive",uVar5 & 0xffffffff);
       if (iVar4 == 0) {
-        CVar8 = ReactiveEnt;
+        effectType = ReactiveEnt;
       }
       else {
         uVar6 = 0xffffffffffffffff;
         do {
           uVar5 = uVar6 + 1;
-          lVar9 = uVar6 + 1;
+          lVar8 = uVar6 + 1;
           uVar6 = uVar5;
-        } while (local_78[lVar9] != '\0');
+        } while (local_78[lVar8] != '\0');
         iVar4 = I_strncmp(local_78,"client_effect_exploder",uVar5 & 0xffffffff);
         if (iVar4 == 0) {
-          CVar8 = Exploder;
+          effectType = Exploder;
         }
         else {
           uVar6 = 0xffffffffffffffff;
           do {
             uVar5 = uVar6 + 1;
-            lVar9 = uVar6 + 1;
+            lVar8 = uVar6 + 1;
             uVar6 = uVar5;
-          } while (local_78[lVar9] != '\0');
+          } while (local_78[lVar8] != '\0');
           iVar4 = I_strncmp(local_78,"client_sound_interval",uVar5 & 0xffffffff);
           if (iVar4 == 0) {
-            CVar8 = IntervalSound;
+            effectType = IntervalSound;
           }
           else {
             uVar6 = 0xffffffffffffffff;
             do {
               uVar5 = uVar6 + 1;
-              lVar9 = uVar6 + 1;
+              lVar8 = uVar6 + 1;
               uVar6 = uVar5;
-            } while (local_78[lVar9] != '\0');
+            } while (local_78[lVar8] != '\0');
             iVar4 = I_strncmp(local_78,"client_sound_looping",uVar5 & 0xffffffff);
             if (iVar4 == 0) {
-              CVar8 = LoopSound;
+              effectType = LoopSound;
             }
             else {
               uVar6 = 0xffffffffffffffff;
               do {
                 uVar5 = uVar6 + 1;
-                lVar9 = uVar6 + 1;
+                lVar8 = uVar6 + 1;
                 uVar6 = uVar5;
-              } while (local_78[lVar9] != '\0');
+              } while (local_78[lVar8] != '\0');
               iVar4 = I_strncmp(local_78,"client_createfx_root",uVar5 & 0xffffffff);
               if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -16201,7 +16218,7 @@ LAB_141c2ee4e:
                                    "CG_CreateFx_GetEffectTypeForClassname: failed to resolve effect type for classname \'%s\'"
                                   );
               }
-              CVar8 = Root;
+              effectType = Root;
             }
           }
         }
@@ -16210,9 +16227,9 @@ LAB_141c2ee4e:
     }
     uVar6 = uVar6 - 1;
   } while (*pcVar2 != '\0');
-  CVar8 = OneshotEffect;
+  effectType = OneshotEffect;
 LAB_141c2ee92:
-  param_1 = CG_CreateFx_ParseEntity(param_1,CVar8);
+  buffer = CG_CreateFx_ParseEntity(buffer,effectType);
   goto joined_r0x000141c2ed3f;
 }
 
@@ -16238,15 +16255,15 @@ LAB_141c2ee92:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_SetActiveLayer(CreateFxMapLayerDef *param_1)
+void __cdecl CG_CreateFx_SetActiveLayer(CreateFxMapLayerDef *newActiveLayer)
 
 {
-  if (param_1 == (CreateFxMapLayerDef *)0x0) {
+  if (newActiveLayer == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x23d9,
                        ASSERT_TYPE_ASSERT,"(newActiveLayer)","%s");
   }
-  s_createFxTool->activeLayer = param_1;
+  s_createFxTool->activeLayer = newActiveLayer;
   Com_Printf_NoFilter("[CreateFx] SetActiveLayer %s\n");
   return;
 }
@@ -16289,27 +16306,27 @@ CreateFxMapLayerDef * __cdecl CG_CreateFx_GetActiveLayer(void)
 // 141C2EA50  CG_CreateFx_ParseMapFile  (cgame/cg_createfx.cpp:9191)
 // global DCONST_DVARBOOL_developer_looseScriptLoadConsole 14cdc9f28 HighGlobal dvar_t * (8)
 
-bool __cdecl CG_CreateFx_ParseMapFile(char *param_1,bool param_2)
+bool __cdecl CG_CreateFx_ParseMapFile(char *filepath,bool isRoot)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   char *pcVar3;
-  ulong64 uVar4;
+  ulong64 len;
   fileHandle_t local_res8;
   
-  bVar2 = I_strempty(param_1);
+  bVar2 = I_strempty(filepath);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x23e8,
                        ASSERT_TYPE_ASSERT,"(!I_strempty( filepath ))","%s");
   }
-  pcVar3 = I_strstr(param_1,".map");
+  pcVar3 = I_strstr(filepath,".map");
   if (pcVar3 == (char *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144285b50);
   }
-  pcVar3 = I_strstr(param_1,"maps/prefabs/");
-  if (pcVar3 != param_1) {
+  pcVar3 = I_strstr(filepath,"maps/prefabs/");
+  if (pcVar3 != filepath) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144285bb0);
   }
   Dvar_SetBoolByName("NOKSRMNQ",true);
@@ -16327,20 +16344,20 @@ bool __cdecl CG_CreateFx_ParseMapFile(char *param_1,bool param_2)
                        "(Dvar_GetBool_Internal_DebugName( DCONST_DVARBOOL_developer_looseScriptLoadConsole, \"developer_looseScriptLoadConsole\" ))"
                        ,"%s");
   }
-  uVar4 = FS_FOpenFileReadScriptLoose(param_1,&local_res8);
-  if (-1 < (longlong)uVar4) {
-    pcVar3 = Mem_Virtual_Alloc(uVar4 + 1,"CreateFx_AllocMem",TRACK_DEBUG);
-    FS_Read(pcVar3,uVar4,local_res8);
-    pcVar3[uVar4] = '\0';
+  len = FS_FOpenFileReadScriptLoose(filepath,&local_res8);
+  if (-1 < (longlong)len) {
+    pcVar3 = Mem_Virtual_Alloc(len + 1,"CreateFx_AllocMem",TRACK_DEBUG);
+    FS_Read(pcVar3,len,local_res8);
+    pcVar3[len] = '\0';
     FS_FCloseFile(local_res8);
     Com_Printf_NoFilter("[CreateFx] ParseMapFile %s\n");
-    CG_CreateFx_ParseMapFileBuffer(pcVar3,param_2);
+    CG_CreateFx_ParseMapFileBuffer(pcVar3,isRoot);
     Mem_Virtual_Free(pcVar3);
   }
   else {
     Com_PrintError(1,"[CreateFx] file not found: %s\n");
   }
-  return -1 < (longlong)uVar4;
+  return -1 < (longlong)len;
 }
 
 
@@ -16373,22 +16390,22 @@ bool __cdecl CG_CreateFx_ParseMapFile(char *param_1,bool param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __cdecl CG_CreateFx_Import(char *param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl CG_CreateFx_Import(char *rootName,vec3_t *rootOrigin,vec3_t *rootAngles)
 
 {
-  CreateFxMapLayerDef *pCVar1;
-  int iVar2;
-  longlong lVar3;
-  bool bVar4;
-  CgClientSideEffectsSystem *pCVar5;
-  CreateFxMapLayerDef *pCVar6;
-  char *pcVar7;
-  ulonglong uVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  CreateFxTool *pCVar11;
-  int iVar12;
-  longlong lVar13;
+  CreateFxMapLayerDef *newActiveLayer;
+  int storageIndex;
+  longlong lVar1;
+  bool bVar2;
+  CgClientSideEffectsSystem *pCVar3;
+  CreateFxMapLayerDef *newActiveLayer_00;
+  char *pcVar4;
+  ulonglong uVar5;
+  char *pcVar6;
+  ulonglong uVar7;
+  CreateFxTool *pCVar8;
+  int iVar9;
+  longlong lVar10;
   undefined1 auStackY_188 [32];
   vec3_t local_158;
   vec3_t local_148;
@@ -16397,125 +16414,125 @@ bool __cdecl CG_CreateFx_Import(char *param_1,vec3_t *param_2,vec3_t *param_3)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_188;
-  pCVar5 = CgClientSideEffectsSystem::GetClientSideEffectsSystem(LOCAL_CLIENT_0);
-  CgClientSideEffectsSystem::Shutdown(pCVar5);
-  pCVar11 = s_createFxTool;
-  if ((((param_2->v[0] == 0.0) && (param_2->v[1] == 0.0)) && (param_2->v[2] == 0.0)) &&
-     (((param_3->v[0] == 0.0 && (param_3->v[1] == 0.0)) && (param_3->v[2] == 0.0)))) {
-    bVar4 = false;
+  pCVar3 = CgClientSideEffectsSystem::GetClientSideEffectsSystem(LOCAL_CLIENT_0);
+  CgClientSideEffectsSystem::Shutdown(pCVar3);
+  pCVar8 = s_createFxTool;
+  if ((((rootOrigin->v[0] == 0.0) && (rootOrigin->v[1] == 0.0)) && (rootOrigin->v[2] == 0.0)) &&
+     (((rootAngles->v[0] == 0.0 && (rootAngles->v[1] == 0.0)) && (rootAngles->v[2] == 0.0)))) {
+    bVar2 = false;
   }
   else {
-    bVar4 = true;
+    bVar2 = true;
   }
   local_158.v[0] = 0.0;
-  s_createFxTool->rootHasOffset = bVar4;
-  (pCVar11->rootOrigin).v[0] = param_2->v[0];
-  (pCVar11->rootOrigin).v[1] = param_2->v[1];
-  (pCVar11->rootOrigin).v[2] = param_2->v[2];
-  (pCVar11->rootAngles).v[0] = param_3->v[0];
-  (pCVar11->rootAngles).v[1] = param_3->v[1];
-  (pCVar11->rootAngles).v[2] = param_3->v[2];
+  s_createFxTool->rootHasOffset = bVar2;
+  (pCVar8->rootOrigin).v[0] = rootOrigin->v[0];
+  (pCVar8->rootOrigin).v[1] = rootOrigin->v[1];
+  (pCVar8->rootOrigin).v[2] = rootOrigin->v[2];
+  (pCVar8->rootAngles).v[0] = rootAngles->v[0];
+  (pCVar8->rootAngles).v[1] = rootAngles->v[1];
+  (pCVar8->rootAngles).v[2] = rootAngles->v[2];
   local_158.v[1] = 0.0;
   local_158.v[2] = 0.0;
   local_148.v[0] = 0.0;
   local_148.v[1] = 0.0;
   local_148.v[2] = 0.0;
-  pCVar6 = CG_CreateFx_AddLayer(param_1,"",&local_148,&local_158);
-  CG_CreateFx_SetActiveLayer(pCVar6);
-  pcVar7 = I_strstr(param_1,"maps/prefabs/");
-  if (pcVar7 == param_1) {
-    Core_strcpy(local_138,0x104,param_1);
+  newActiveLayer_00 = CG_CreateFx_AddLayer(rootName,"",&local_148,&local_158);
+  CG_CreateFx_SetActiveLayer(newActiveLayer_00);
+  pcVar4 = I_strstr(rootName,"maps/prefabs/");
+  if (pcVar4 == rootName) {
+    Core_strcpy(local_138,0x104,rootName);
   }
   else {
     Com_sprintf(local_138,0x104,"%s%s");
   }
-  pcVar7 = I_strstr(local_138,".map");
-  if (pcVar7 != (char *)0x0) {
-    uVar10 = 0xffffffffffffffff;
+  pcVar4 = I_strstr(local_138,".map");
+  if (pcVar4 != (char *)0x0) {
+    uVar7 = 0xffffffffffffffff;
     do {
-      uVar8 = uVar10 + 1;
-      lVar13 = uVar10 + 1;
-      uVar10 = uVar8;
-    } while (local_138[lVar13] != '\0');
-    if (*(int *)((longlong)&iStack_13c + (uVar8 & 0xffffffff)) == 0x70616d2e) goto LAB_141c2761d;
+      uVar5 = uVar7 + 1;
+      lVar10 = uVar7 + 1;
+      uVar7 = uVar5;
+    } while (local_138[lVar10] != '\0');
+    if (*(int *)((longlong)&iStack_13c + (uVar5 & 0xffffffff)) == 0x70616d2e) goto LAB_141c2761d;
   }
   Com_sprintf(local_138,0x104,"%s%s");
 LAB_141c2761d:
-  bVar4 = CG_CreateFx_ParseMapFile(local_138,true);
-  iVar12 = 1;
+  bVar2 = CG_CreateFx_ParseMapFile(local_138,true);
+  iVar9 = 1;
   if (1 < s_createFxTool->layerListTotal) {
-    lVar13 = 0x800bc0;
-    pCVar11 = s_createFxTool;
+    lVar10 = 0x800bc0;
+    pCVar8 = s_createFxTool;
     do {
-      if (bVar4 == false) goto LAB_141c2772c;
-      pCVar1 = (CreateFxMapLayerDef *)(&pCVar11->inited + lVar13);
-      if (pCVar1->filtered == false) {
-        CG_CreateFx_SetActiveLayer(pCVar1);
-        pcVar7 = pCVar1->pathString;
-        pcVar9 = I_strstr(pcVar7,"maps/prefabs/");
-        if (pcVar9 == pcVar7) {
-          Core_strcpy(local_138,0x104,pcVar7);
+      if (bVar2 == false) goto LAB_141c2772c;
+      newActiveLayer = (CreateFxMapLayerDef *)(&pCVar8->inited + lVar10);
+      if (newActiveLayer->filtered == false) {
+        CG_CreateFx_SetActiveLayer(newActiveLayer);
+        pcVar4 = newActiveLayer->pathString;
+        pcVar6 = I_strstr(pcVar4,"maps/prefabs/");
+        if (pcVar6 == pcVar4) {
+          Core_strcpy(local_138,0x104,pcVar4);
         }
         else {
           Com_sprintf(local_138,0x104,"%s%s");
         }
-        pcVar7 = I_strstr(local_138,".map");
-        if (pcVar7 == (char *)0x0) {
+        pcVar4 = I_strstr(local_138,".map");
+        if (pcVar4 == (char *)0x0) {
 LAB_141c276e0:
           Com_sprintf(local_138,0x104,"%s%s");
         }
         else {
-          uVar10 = 0xffffffffffffffff;
+          uVar7 = 0xffffffffffffffff;
           do {
-            uVar8 = uVar10 + 1;
-            lVar3 = uVar10 + 1;
-            uVar10 = uVar8;
-          } while (local_138[lVar3] != '\0');
-          if (*(int *)((longlong)&iStack_13c + (uVar8 & 0xffffffff)) != 0x70616d2e)
+            uVar5 = uVar7 + 1;
+            lVar1 = uVar7 + 1;
+            uVar7 = uVar5;
+          } while (local_138[lVar1] != '\0');
+          if (*(int *)((longlong)&iStack_13c + (uVar5 & 0xffffffff)) != 0x70616d2e)
           goto LAB_141c276e0;
         }
-        bVar4 = CG_CreateFx_ParseMapFile(local_138,false);
-        pCVar11 = s_createFxTool;
+        bVar2 = CG_CreateFx_ParseMapFile(local_138,false);
+        pCVar8 = s_createFxTool;
       }
-      iVar12 = iVar12 + 1;
-      lVar13 = lVar13 + 0x130;
-    } while (iVar12 < pCVar11->layerListTotal);
+      iVar9 = iVar9 + 1;
+      lVar10 = lVar10 + 0x130;
+    } while (iVar9 < pCVar8->layerListTotal);
   }
-  if (bVar4 == false) {
+  if (bVar2 == false) {
 LAB_141c2772c:
     Com_Printf_NoFilter("[CreateFx] Import FAILED\n");
     CG_CreateFx_ClearEffectsData();
-    pCVar5 = CgClientSideEffectsSystem::GetClientSideEffectsSystem(LOCAL_CLIENT_0);
-    CgClientSideEffectsSystem::Restart(pCVar5);
-    bVar4 = false;
+    pCVar3 = CgClientSideEffectsSystem::GetClientSideEffectsSystem(LOCAL_CLIENT_0);
+    CgClientSideEffectsSystem::Restart(pCVar3);
+    bVar2 = false;
   }
   else {
     CG_CreateFX_RegisterPalettes();
     s_createFxTool->imported = true;
     Com_Printf_NoFilter("[CreateFx] Import DONE\n");
-    iVar12 = 0;
+    iVar9 = 0;
     if (0 < s_createFxTool->usedEffectTotal) {
-      lVar13 = 0x6c00d4;
+      lVar10 = 0x6c00d4;
       do {
-        iVar2 = *(int *)(&s_createFxTool->inited + lVar13);
-        CG_CreateFx_UpdateEffectAlias(iVar2);
-        CG_CreateFx_FreeSoundIndex(iVar2);
-        CG_CreateFx_AllocSoundIndex(iVar2);
-        CG_CreateFx_StartEffect(iVar2);
-        lVar13 = lVar13 + 4;
-        iVar12 = iVar12 + 1;
-      } while (iVar12 < s_createFxTool->usedEffectTotal);
+        storageIndex = *(int *)(&s_createFxTool->inited + lVar10);
+        CG_CreateFx_UpdateEffectAlias(storageIndex);
+        CG_CreateFx_FreeSoundIndex(storageIndex);
+        CG_CreateFx_AllocSoundIndex(storageIndex);
+        CG_CreateFx_StartEffect(storageIndex);
+        lVar10 = lVar10 + 4;
+        iVar9 = iVar9 + 1;
+      } while (iVar9 < s_createFxTool->usedEffectTotal);
     }
-    if (pCVar6 == (CreateFxMapLayerDef *)0x0) {
+    if (newActiveLayer_00 == (CreateFxMapLayerDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x23d9,
                          ASSERT_TYPE_ASSERT,"(newActiveLayer)","%s");
     }
-    s_createFxTool->activeLayer = pCVar6;
+    s_createFxTool->activeLayer = newActiveLayer_00;
     Com_Printf_NoFilter("[CreateFx] SetActiveLayer %s\n");
-    bVar4 = true;
+    bVar2 = true;
   }
-  return bVar4;
+  return bVar2;
 }
 
 
@@ -16559,15 +16576,15 @@ LAB_141c2772c:
 void __cdecl CG_CreateFx_DropSelectionToGround(void)
 
 {
+  int storageIndex;
   int iVar1;
-  int iVar2;
-  ulonglong uVar3;
-  CreateFxCommand *pCVar4;
-  cg_t *pcVar5;
-  int iVar6;
-  longlong lVar7;
-  float fVar8;
-  float fVar9;
+  ulonglong uVar2;
+  CreateFxCommand *command;
+  cg_t *pcVar3;
+  int iVar4;
+  longlong lVar5;
+  float fVar6;
+  float fVar7;
   undefined1 auStackY_148 [32];
   vec3_t local_e0;
   vec3_t local_d0 [2];
@@ -16579,54 +16596,54 @@ void __cdecl CG_CreateFx_DropSelectionToGround(void)
     s_interruptCommandActive = true;
     CG_CreateFx_OnEditEnd();
   }
-  iVar2 = s_createFxTool->selectedEffectTotal;
-  iVar6 = 0;
+  iVar1 = s_createFxTool->selectedEffectTotal;
+  iVar4 = 0;
   if (0 < s_createFxTool->selectedEffectTotal) {
-    lVar7 = 0x6e00dc;
-    fVar8 = 1.0;
-    fVar9 = 16384.0;
+    lVar5 = 0x6e00dc;
+    fVar6 = 1.0;
+    fVar7 = 16384.0;
     do {
-      iVar1 = *(int *)(&s_createFxTool->inited + lVar7);
+      storageIndex = *(int *)(&s_createFxTool->inited + lVar5);
       CG_CreateFx_ClearRedoStack();
-      uVar3 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
-      while (uVar3 < 0x28) {
+      uVar2 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
+      while (uVar2 < 0x28) {
         CG_CreateFx_DiscardUndoSequence();
-        uVar3 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
+        uVar2 = ntl::nxheap::largest_free_block((nxheap *)&s_createFxCommandHeap);
       }
-      pCVar4 = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x28,4,true);
-      if (pCVar4 == (CreateFxCommand *)0x0) {
+      command = ntl::nxheap::allocate((nxheap *)&s_createFxCommandHeap,0x28,4,true);
+      if (command == (CreateFxCommand *)0x0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144286130);
       }
-      *pCVar4 = (CreateFxCommand)&CreateFxDropToGroundCommand::_vftable_;
-      *(int *)(pCVar4 + 1) = iVar1;
-      CG_CreateFx_GetScratchEffectOrigin(iVar1,(vec3_t *)&pCVar4[1].field_0x4);
-      pcVar5 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-      local_e0.v[0] = (float)*(undefined4 *)&pCVar4[1].field_0x4;
-      local_e0.v[1] = (float)*(undefined4 *)(pCVar4 + 2);
-      local_d0[0]._8_4_ = fVar8 + *(float *)&pCVar4[2].field_0x4;
-      local_e0.v[2] = *(float *)&pCVar4[2].field_0x4 - fVar9;
+      *command = (CreateFxCommand)&CreateFxDropToGroundCommand::_vftable_;
+      *(int *)(command + 1) = storageIndex;
+      CG_CreateFx_GetScratchEffectOrigin(storageIndex,(vec3_t *)&command[1].field_0x4);
+      pcVar3 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+      local_e0.v[0] = (float)*(undefined4 *)&command[1].field_0x4;
+      local_e0.v[1] = (float)*(undefined4 *)(command + 2);
+      local_d0[0]._8_4_ = fVar6 + *(float *)&command[2].field_0x4;
+      local_e0.v[2] = *(float *)&command[2].field_0x4 - fVar7;
       local_d0[0]._0_4_ = local_e0.v[0];
       local_d0[0]._4_4_ = local_e0.v[1];
       PhysicsQuery_LegacyTrace
                 (PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_b8,local_d0,&local_e0,&bounds_origin,
-                 (pcVar5->predictedPlayerState).clientNum,0,0x2806931,0,(uchar *)0x0,All);
-      if (fVar8 <= local_b8.fraction) {
-        *(undefined4 *)(pCVar4 + 3) = *(undefined4 *)&pCVar4[1].field_0x4;
-        *(undefined4 *)&pCVar4[3].field_0x4 = *(undefined4 *)(pCVar4 + 2);
-        *(undefined4 *)(pCVar4 + 4) = *(undefined4 *)&pCVar4[2].field_0x4;
+                 (pcVar3->predictedPlayerState).clientNum,0,0x2806931,0,(uchar *)0x0,All);
+      if (fVar6 <= local_b8.fraction) {
+        *(undefined4 *)(command + 3) = *(undefined4 *)&command[1].field_0x4;
+        *(undefined4 *)&command[3].field_0x4 = *(undefined4 *)(command + 2);
+        *(undefined4 *)(command + 4) = *(undefined4 *)&command[2].field_0x4;
       }
       else {
-        *(float *)(pCVar4 + 3) = local_b8.position.v[0];
-        *(float *)(pCVar4 + 4) = local_b8.position.v[2];
-        *(float *)&pCVar4[3].field_0x4 = local_b8.position.v[1];
+        *(float *)(command + 3) = local_b8.position.v[0];
+        *(float *)(command + 4) = local_b8.position.v[2];
+        *(float *)&command[3].field_0x4 = local_b8.position.v[1];
       }
-      (**(code **)*pCVar4)(pCVar4);
-      CG_CreateFx_PushUndoCommand(pCVar4);
-      iVar6 = iVar6 + 1;
-      lVar7 = lVar7 + 4;
-    } while (iVar6 < s_createFxTool->selectedEffectTotal);
+      (**(code **)*command)(command);
+      CG_CreateFx_PushUndoCommand(command);
+      iVar4 = iVar4 + 1;
+      lVar5 = lVar5 + 4;
+    } while (iVar4 < s_createFxTool->selectedEffectTotal);
   }
-  CG_CreateFx_PushUndoSequence((ushort)iVar2);
+  CG_CreateFx_PushUndoSequence((ushort)iVar1);
   return;
 }
 
@@ -16678,30 +16695,30 @@ void __cdecl CG_CreateFx_DropSelectionToGround(void)
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_TriggerSelectedExploders(bool param_1)
+void __cdecl CG_CreateFx_TriggerSelectedExploders(bool restartExploders)
 
 {
   int *piVar1;
   ParticleSystemHandle *pPVar2;
-  int iVar3;
-  ParticleSystemHandle PVar4;
-  CreateFxTool *pCVar5;
-  ushort uVar6;
-  cg_t *pcVar7;
+  int effectIndex;
+  ParticleSystemHandle PVar3;
+  CreateFxTool *pCVar4;
+  ushort uVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  ParticleSystem *pPVar11;
-  int *piVar12;
-  int *piVar13;
-  int iVar14;
-  longlong lVar15;
-  int *piVar16;
-  int iVar17;
-  short sVar18;
-  uint uVar19;
-  longlong lVar20;
-  ulonglong uVar21;
+  ulonglong uVar9;
+  ParticleSystem *pSystem;
+  int *piVar10;
+  int *piVar11;
+  int iVar12;
+  longlong lVar13;
+  int *piVar14;
+  int iVar15;
+  short sVar16;
+  uint uVar17;
+  longlong lVar18;
+  ulonglong uVar19;
   undefined1 auStackY_2088 [32];
   int local_2060 [6];
   int local_2048 [2048];
@@ -16711,188 +16728,188 @@ void __cdecl CG_CreateFx_TriggerSelectedExploders(bool param_1)
   
   local_30 = 0x141c344d4;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2088;
-  uVar10 = 0;
+  uVar9 = 0;
   local_48 = 0;
-  uVar21 = uVar10;
+  uVar19 = uVar9;
   if (0 < s_createFxTool->selectedEffectTotal) {
-    lVar20 = 0x6e00dc;
+    lVar18 = 0x6e00dc;
     do {
-      if (s_createFxTool->scratchDataState[*(int *)(&s_createFxTool->inited + lVar20)].effectType ==
+      if (s_createFxTool->scratchDataState[*(int *)(&s_createFxTool->inited + lVar18)].effectType ==
           Exploder) {
-        piVar16 = (int *)((longlong)s_createFxTool->scratchData +
-                         (longlong)*(int *)(&s_createFxTool->inited + lVar20) * 0x68 + 0x38);
-        piVar12 = local_2048;
-        lVar15 = (longlong)(uVar21 * 4) >> 2;
-        if (0 < lVar15) {
-          lVar9 = lVar15;
+        piVar14 = (int *)((longlong)s_createFxTool->scratchData +
+                         (longlong)*(int *)(&s_createFxTool->inited + lVar18) * 0x68 + 0x38);
+        piVar10 = local_2048;
+        lVar13 = (longlong)(uVar19 * 4) >> 2;
+        if (0 < lVar13) {
+          lVar8 = lVar13;
           do {
-            lVar8 = lVar9 >> 1;
-            if (piVar12[lVar8] < *piVar16) {
-              piVar12 = piVar12 + lVar8 + 1;
-              lVar8 = lVar9 + (-1 - lVar8);
+            lVar7 = lVar8 >> 1;
+            if (piVar10[lVar7] < *piVar14) {
+              piVar10 = piVar10 + lVar7 + 1;
+              lVar7 = lVar8 + (-1 - lVar7);
             }
-            lVar9 = lVar8;
+            lVar8 = lVar7;
+          } while (0 < lVar7);
+        }
+        piVar11 = local_2060 + uVar19 + 6;
+        if (piVar10 != piVar11) {
+          if (*piVar14 < *piVar10) {
+            piVar10 = piVar11;
+          }
+          if (piVar10 != piVar11) goto LAB_141c3483c;
+        }
+        piVar10 = local_2048;
+        if (0 < lVar13) {
+          do {
+            lVar8 = lVar13 >> 1;
+            if (piVar10[lVar8] < *piVar14) {
+              piVar10 = piVar10 + lVar8 + 1;
+              lVar8 = lVar13 + (-1 - lVar8);
+            }
+            lVar13 = lVar8;
           } while (0 < lVar8);
         }
-        piVar13 = local_2060 + uVar21 + 6;
-        if (piVar12 != piVar13) {
-          if (*piVar16 < *piVar12) {
-            piVar12 = piVar13;
-          }
-          if (piVar12 != piVar13) goto LAB_141c3483c;
-        }
-        piVar12 = local_2048;
-        if (0 < lVar15) {
-          do {
-            lVar9 = lVar15 >> 1;
-            if (piVar12[lVar9] < *piVar16) {
-              piVar12 = piVar12 + lVar9 + 1;
-              lVar9 = lVar15 + (-1 - lVar9);
-            }
-            lVar15 = lVar9;
-          } while (0 < lVar9);
-        }
-        if ((piVar12 == piVar13) || (*piVar16 < *piVar12)) {
-          if (uVar21 == 0x800) {
+        if ((piVar10 == piVar11) || (*piVar14 < *piVar10)) {
+          if (uVar19 == 0x800) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )","%s");
           }
-          if ((piVar12 < local_2048) || (local_2060 + uVar21 + 6 < piVar12)) {
+          if ((piVar10 < local_2048) || (local_2060 + uVar19 + 6 < piVar10)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x1ee,ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )"
                                ,"%s");
           }
-          if ((piVar12 <= piVar16) && (piVar16 < local_2060 + uVar21 + 6)) {
+          if ((piVar10 <= piVar14) && (piVar14 < local_2060 + uVar19 + 6)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0x120,ASSERT_TYPE_ASSERT,
                                "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )","%s");
           }
-          piVar13 = local_2060 + uVar21 + 6;
-          if (piVar12 != piVar13) {
-            piVar1 = local_2060 + uVar21 + 7;
-            if (piVar12 == piVar1) {
+          piVar11 = local_2060 + uVar19 + 6;
+          if (piVar10 != piVar11) {
+            piVar1 = local_2060 + uVar19 + 7;
+            if (piVar10 == piVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
             }
-            if (piVar13 == piVar1) {
+            if (piVar11 == piVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
             }
-            if (piVar13 < piVar12) {
+            if (piVar11 < piVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
             }
-            if (piVar12 < piVar13) {
-              lVar15 = (longlong)piVar1 - (longlong)piVar13;
+            if (piVar10 < piVar11) {
+              lVar13 = (longlong)piVar1 - (longlong)piVar11;
               do {
-                piVar13 = piVar13 + -1;
-                *(int *)(lVar15 + (longlong)piVar13) = *piVar13;
-                uVar21 = local_48;
-              } while (piVar12 < piVar13);
+                piVar11 = piVar11 + -1;
+                *(int *)(lVar13 + (longlong)piVar11) = *piVar11;
+                uVar19 = local_48;
+              } while (piVar10 < piVar11);
             }
           }
-          local_48 = uVar21 + 1;
-          *piVar12 = *piVar16;
-          uVar21 = local_48;
+          local_48 = uVar19 + 1;
+          *piVar10 = *piVar14;
+          uVar19 = local_48;
         }
       }
 LAB_141c3483c:
-      uVar19 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar19;
-      lVar20 = lVar20 + 4;
-    } while ((int)uVar19 < s_createFxTool->selectedEffectTotal);
-    if ((uVar21 != 0) && (iVar14 = 0, 0 < s_createFxTool->usedEffectTotal)) {
-      lVar20 = 0x6c00d4;
+      uVar17 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar17;
+      lVar18 = lVar18 + 4;
+    } while ((int)uVar17 < s_createFxTool->selectedEffectTotal);
+    if ((uVar19 != 0) && (iVar12 = 0, 0 < s_createFxTool->usedEffectTotal)) {
+      lVar18 = 0x6c00d4;
       do {
-        iVar3 = *(int *)(&s_createFxTool->inited + lVar20);
-        lVar15 = (longlong)iVar3;
-        if (s_createFxTool->scratchDataState[lVar15].effectType == Exploder) {
-          piVar16 = (int *)((longlong)s_createFxTool->scratchData + lVar15 * 0x68 + 0x38);
-          piVar12 = local_2048;
-          lVar9 = (longlong)(uVar21 * 4) >> 2;
-          if (0 < lVar9) {
+        effectIndex = *(int *)(&s_createFxTool->inited + lVar18);
+        lVar13 = (longlong)effectIndex;
+        if (s_createFxTool->scratchDataState[lVar13].effectType == Exploder) {
+          piVar14 = (int *)((longlong)s_createFxTool->scratchData + lVar13 * 0x68 + 0x38);
+          piVar10 = local_2048;
+          lVar8 = (longlong)(uVar19 * 4) >> 2;
+          if (0 < lVar8) {
             do {
-              lVar8 = lVar9 >> 1;
-              if (piVar12[lVar8] < *piVar16) {
-                piVar12 = piVar12 + lVar8 + 1;
-                lVar8 = lVar9 + (-1 - lVar8);
+              lVar7 = lVar8 >> 1;
+              if (piVar10[lVar7] < *piVar14) {
+                piVar10 = piVar10 + lVar7 + 1;
+                lVar7 = lVar8 + (-1 - lVar7);
               }
-              lVar9 = lVar8;
-            } while (0 < lVar8);
+              lVar8 = lVar7;
+            } while (0 < lVar7);
           }
-          piVar13 = local_2060 + uVar21 + 6;
-          if (piVar12 != piVar13) {
-            if (*piVar16 < *piVar12) {
-              piVar12 = piVar13;
+          piVar11 = local_2060 + uVar19 + 6;
+          if (piVar10 != piVar11) {
+            if (*piVar14 < *piVar10) {
+              piVar10 = piVar11;
             }
-            if (piVar12 != piVar13) {
-              pPVar2 = &s_createFxTool->scratchDataState[lVar15].effectHandle;
-              PVar4 = *pPVar2;
-              if (PVar4 != PARTICLE_SYSTEM_INVALID_HANDLE) {
-                uVar10 = 0;
-                if (g_particleSystemsGeneration[0][PVar4 & 0xfff].__all32 == PVar4) {
-                  uVar10 = (ulonglong)(PVar4 & 0xfff);
+            if (piVar10 != piVar11) {
+              pPVar2 = &s_createFxTool->scratchDataState[lVar13].effectHandle;
+              PVar3 = *pPVar2;
+              if (PVar3 != PARTICLE_SYSTEM_INVALID_HANDLE) {
+                uVar9 = 0;
+                if (g_particleSystemsGeneration[0][PVar3 & 0xfff].__all32 == PVar3) {
+                  uVar9 = (ulonglong)(PVar3 & 0xfff);
                 }
-                pPVar11 = (ParticleSystem *)0x0;
-                if ((ParticleSystem *)0xfff < g_particleSystems[0][uVar10]) {
-                  pPVar11 = g_particleSystems[0][uVar10];
+                pSystem = (ParticleSystem *)0x0;
+                if ((ParticleSystem *)0xfff < g_particleSystems[0][uVar9]) {
+                  pSystem = g_particleSystems[0][uVar9];
                 }
-                if (pPVar11 != (ParticleSystem *)0x0) {
-                  ParticleManager::KillSystem(g_particleManager,pPVar11);
+                if (pSystem != (ParticleSystem *)0x0) {
+                  ParticleManager::KillSystem(g_particleManager,pSystem);
                 }
               }
               *pPVar2 = PARTICLE_SYSTEM_INVALID_HANDLE;
-              pCVar5 = s_createFxTool;
+              pCVar4 = s_createFxTool;
               if (s_createFxTool->activeExploderCount != 0) {
-                sVar18 = 0;
-                iVar17 = 0;
-                uVar6 = 0;
+                sVar16 = 0;
+                iVar15 = 0;
+                uVar5 = 0;
                 if (s_createFxTool->activeExploderCount != 0) {
-                  piVar12 = s_createFxTool->activeExploderIndices;
-                  piVar16 = piVar12;
+                  piVar10 = s_createFxTool->activeExploderIndices;
+                  piVar14 = piVar10;
                   do {
-                    if (*piVar16 == iVar3) {
-                      sVar18 = sVar18 + 1;
+                    if (*piVar14 == effectIndex) {
+                      sVar16 = sVar16 + 1;
                     }
                     else {
-                      *piVar12 = *piVar16;
-                      piVar12 = piVar12 + 1;
+                      *piVar10 = *piVar14;
+                      piVar10 = piVar10 + 1;
                     }
-                    iVar17 = iVar17 + 1;
-                    piVar16 = piVar16 + 1;
-                    uVar6 = pCVar5->activeExploderCount;
-                  } while (iVar17 < (int)(uint)uVar6);
+                    iVar15 = iVar15 + 1;
+                    piVar14 = piVar14 + 1;
+                    uVar5 = pCVar4->activeExploderCount;
+                  } while (iVar15 < (int)(uint)uVar5);
                 }
-                pCVar5->activeExploderCount = uVar6 - sVar18;
+                pCVar4->activeExploderCount = uVar5 - sVar16;
               }
-              if (param_1) {
-                pcVar7 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-                CG_CreateFx_ActivateIndividualExploder(iVar3,pcVar7->time);
+              if (restartExploders) {
+                pcVar6 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+                CG_CreateFx_ActivateIndividualExploder(effectIndex,pcVar6->time);
               }
             }
           }
         }
-        iVar14 = iVar14 + 1;
-        lVar20 = lVar20 + 4;
-      } while (iVar14 < s_createFxTool->usedEffectTotal);
+        iVar12 = iVar12 + 1;
+        lVar18 = lVar18 + 4;
+      } while (iVar12 < s_createFxTool->usedEffectTotal);
     }
   }
-  uVar10 = 0;
-  if (uVar21 != 0) {
+  uVar9 = 0;
+  if (uVar19 != 0) {
     do {
-      if (0x7ff < uVar10) {
+      if (0x7ff < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < uVar21);
+      uVar9 = uVar9 + 1;
+    } while (uVar9 < uVar19);
   }
   return;
 }
@@ -16922,7 +16939,7 @@ LAB_141c3483c:
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_ReduceSelectionToEffectType(CreateFxEffectType param_1)
+void __cdecl CG_CreateFx_ReduceSelectionToEffectType(CreateFxEffectType targetType)
 
 {
   uint uVar1;
@@ -16943,7 +16960,7 @@ void __cdecl CG_CreateFx_ReduceSelectionToEffectType(CreateFxEffectType param_1)
     pCVar3 = s_createFxTool;
     do {
       uVar1 = *(uint *)(&pCVar3->inited + lVar10);
-      if (pCVar3->scratchDataState[(int)uVar1].effectType != param_1) {
+      if (pCVar3->scratchDataState[(int)uVar1].effectType != targetType) {
         if (0x3fff < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0xa3d,
@@ -17057,19 +17074,19 @@ void __cdecl CG_CreateFx_ReduceSelectionToEffectType(CreateFxEffectType param_1)
 void __cdecl CG_CreateFx_TriggerReactiveEntsNearCursor(void)
 
 {
-  vec3_t *pvVar1;
-  uint uVar2;
-  int iVar3;
-  ParticleSystemHandle PVar4;
-  cg_t *pcVar5;
-  SndAliasList *pSVar6;
+  vec3_t *origin;
+  uint uVar1;
+  int iVar2;
+  ParticleSystemHandle PVar3;
+  cg_t *pcVar4;
+  SndAliasList *aliasList;
   CgSoundSystem *this;
-  CreateFxTool *pCVar7;
-  CreateFxTool *pCVar8;
-  int iVar9;
-  longlong lVar10;
-  float fVar11;
-  float fVar12;
+  CreateFxTool *pCVar5;
+  CreateFxTool *pCVar6;
+  int iVar7;
+  longlong lVar8;
+  float fVar9;
+  float radius;
   undefined1 auStackY_a8 [32];
   FXRegisteredDef local_78;
   vec3_t local_70;
@@ -17080,49 +17097,49 @@ void __cdecl CG_CreateFx_TriggerReactiveEntsNearCursor(void)
   if ((s_createFxTool->clipboard).cursorTrace.fraction < 1.0) {
     local_70._0_8_ = *(undefined8 *)&(s_createFxTool->clipboard).cursorTrace.position;
     local_70.v[2] = (s_createFxTool->clipboard).cursorTrace.position.v[2];
-    pcVar5 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    iVar9 = 0;
-    fVar11 = 256.0;
-    uVar2 = pcVar5->time;
-    fVar12 = 256.0;
+    pcVar4 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    iVar7 = 0;
+    fVar9 = 256.0;
+    uVar1 = pcVar4->time;
+    radius = 256.0;
     if (0 < s_createFxTool->usedEffectTotal) {
-      lVar10 = 0x6c00d4;
-      pCVar7 = s_createFxTool;
+      lVar8 = 0x6c00d4;
+      pCVar5 = s_createFxTool;
       do {
-        iVar3 = *(int *)(&pCVar7->inited + lVar10);
-        pCVar8 = pCVar7;
-        if ((pCVar7->scratchDataState[iVar3].effectType == ReactiveEnt) &&
-           (pvVar1 = (vec3_t *)(pCVar7->scratchData + iVar3),
-           pCVar7->scratchDataState[iVar3].nextTime <= uVar2)) {
-          if ((local_70.v[1] - pvVar1->v[1]) * (local_70.v[1] - pvVar1->v[1]) +
-              (local_70.v[0] - pvVar1->v[0]) * (local_70.v[0] - pvVar1->v[0]) +
-              (local_70.v[2] - pvVar1->v[2]) * (local_70.v[2] - pvVar1->v[2]) <=
-              (fVar11 + pvVar1[4].v[0]) * (fVar11 + pvVar1[4].v[0])) {
-            pSVar6 = *(SndAliasList **)((longlong)pvVar1 + 0x28);
-            if ((pSVar6 != (SndAliasList *)0x0) ||
-               (pSVar6 = SND_TryFindAlias(*(char **)((longlong)pvVar1 + 0x20)),
-               pSVar6 != (SndAliasList *)0x0)) {
+        iVar2 = *(int *)(&pCVar5->inited + lVar8);
+        pCVar6 = pCVar5;
+        if ((pCVar5->scratchDataState[iVar2].effectType == ReactiveEnt) &&
+           (origin = (vec3_t *)(pCVar5->scratchData + iVar2),
+           pCVar5->scratchDataState[iVar2].nextTime <= uVar1)) {
+          if ((local_70.v[1] - origin->v[1]) * (local_70.v[1] - origin->v[1]) +
+              (local_70.v[0] - origin->v[0]) * (local_70.v[0] - origin->v[0]) +
+              (local_70.v[2] - origin->v[2]) * (local_70.v[2] - origin->v[2]) <=
+              (fVar9 + origin[4].v[0]) * (fVar9 + origin[4].v[0])) {
+            aliasList = *(SndAliasList **)((longlong)origin + 0x28);
+            if ((aliasList != (SndAliasList *)0x0) ||
+               (aliasList = SND_TryFindAlias(*(char **)((longlong)origin + 0x20)),
+               aliasList != (SndAliasList *)0x0)) {
               this = CgSoundSystem::GetSoundSystem(LOCAL_CLIENT_0);
-              CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,pvVar1,pSVar6);
+              CgSoundSystem::PlaySoundAliasAsync(this,0x7fe,origin,aliasList);
             }
-            PVar4 = PARTICLE_SYSTEM_INVALID_HANDLE;
-            if (*(ParticleSystemDef **)(pvVar1 + 2) != (ParticleSystemDef *)0x0) {
-              local_78.m_particleSystemDef = *(ParticleSystemDef **)(pvVar1 + 2);
-              AnglesToAxis(pvVar1 + 1,&local_60);
-              PVar4 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_78,0,pvVar1,&local_60);
+            PVar3 = PARTICLE_SYSTEM_INVALID_HANDLE;
+            if (*(ParticleSystemDef **)(origin + 2) != (ParticleSystemDef *)0x0) {
+              local_78.m_particleSystemDef = *(ParticleSystemDef **)(origin + 2);
+              AnglesToAxis(origin + 1,&local_60);
+              PVar3 = FX_PlayOrientedEffect(LOCAL_CLIENT_0,&local_78,0,origin,&local_60);
             }
-            pCVar8 = s_createFxTool;
-            pCVar7->scratchDataState[iVar3].effectHandle = PVar4;
-            pCVar7->scratchDataState[iVar3].nextTime = uVar2 + 3000;
+            pCVar6 = s_createFxTool;
+            pCVar5->scratchDataState[iVar2].effectHandle = PVar3;
+            pCVar5->scratchDataState[iVar2].nextTime = uVar1 + 3000;
           }
         }
-        iVar9 = iVar9 + 1;
-        lVar10 = lVar10 + 4;
-        pCVar7 = pCVar8;
-        fVar12 = fVar11;
-      } while (iVar9 < pCVar8->usedEffectTotal);
+        iVar7 = iVar7 + 1;
+        lVar8 = lVar8 + 4;
+        pCVar5 = pCVar6;
+        radius = fVar9;
+      } while (iVar7 < pCVar6->usedEffectTotal);
     }
-    CG_DebugSphere(&local_70,fVar12,&colorGreen,0,0x3c);
+    CG_DebugSphere(&local_70,radius,&colorGreen,0,0x3c);
   }
   return;
 }
@@ -17165,10 +17182,10 @@ void __cdecl CG_CreateFx_GotoSelected(void)
 
 {
   cg_t *pcVar1;
-  char *pcVar2;
+  char *text;
+  undefined4 uVar2;
   undefined4 uVar3;
   undefined4 uVar4;
-  undefined4 uVar5;
   undefined1 auStackY_118 [32];
   vec3_t local_e8;
   vec3_t local_d8;
@@ -17197,17 +17214,17 @@ void __cdecl CG_CreateFx_GotoSelected(void)
   local_c8.v[0] = local_d8.v[0] - local_e8.v[0];
   local_c8.v[1] = local_d8.v[1] - local_e8.v[1];
   local_c8.v[2] = local_d8.v[2] - local_e8.v[2];
-  uVar3 = local_e8.v[2];
-  uVar4 = local_e8.v[1];
-  uVar5 = local_e8.v[0];
+  uVar2 = local_e8.v[2];
+  uVar3 = local_e8.v[1];
+  uVar4 = local_e8.v[0];
   vectoangles(&local_c8,&local_88);
   AngleVectors(&local_88,&local_b8,(vec3_t *)0x0,(vec3_t *)0x0);
-  local_a8.v[0] = (float)uVar5 - (local_b8.v[0] * 200.0 + (float)uVar5);
-  local_a8.v[2] = (float)uVar3 - (local_b8.v[2] * 200.0 + (float)uVar3);
-  local_a8.v[1] = (float)uVar4 - (local_b8.v[1] * 200.0 + (float)uVar4);
+  local_a8.v[0] = (float)uVar4 - (local_b8.v[0] * 200.0 + (float)uVar4);
+  local_a8.v[2] = (float)uVar2 - (local_b8.v[2] * 200.0 + (float)uVar2);
+  local_a8.v[1] = (float)uVar3 - (local_b8.v[1] * 200.0 + (float)uVar3);
   vectoangles(&local_a8,&local_98);
-  pcVar2 = va("setviewpos %g %g %g %d %d");
-  Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,pcVar2);
+  text = va("setviewpos %g %g %g %d %d");
+  Cbuf_InsertSuperUserText(LOCAL_CLIENT_0,text);
   return;
 }
 
@@ -17358,7 +17375,7 @@ void __cdecl CG_CreateFx_FreeStrings(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_PrintMessageInternal(char *param_1,vec4_t *param_2)
+void __cdecl CG_CreateFx_PrintMessageInternal(char *msg,vec4_t *color)
 
 {
   CreateFxTool *pCVar1;
@@ -17367,11 +17384,11 @@ void __cdecl CG_CreateFx_PrintMessageInternal(char *param_1,vec4_t *param_2)
   pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
   pCVar1 = s_createFxTool;
   s_createFxTool->statusMessageTimeout = pcVar2->time + 3000;
-  (pCVar1->statusMessageColor).v[0] = param_2->v[0];
-  (pCVar1->statusMessageColor).v[1] = param_2->v[1];
-  (pCVar1->statusMessageColor).v[2] = param_2->v[2];
-  (pCVar1->statusMessageColor).v[3] = param_2->v[3];
-  Core_strcpy(pCVar1->statusMessageBuffer,0x100,param_1);
+  (pCVar1->statusMessageColor).v[0] = color->v[0];
+  (pCVar1->statusMessageColor).v[1] = color->v[1];
+  (pCVar1->statusMessageColor).v[2] = color->v[2];
+  (pCVar1->statusMessageColor).v[3] = color->v[3];
+  Core_strcpy(pCVar1->statusMessageBuffer,0x100,msg);
   return;
 }
 
@@ -17405,22 +17422,22 @@ void __cdecl CG_CreateFx_PrintMessageInternal(char *param_1,vec4_t *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFx_PrintError(char *param_1)
+void __cdecl CG_CreateFx_PrintError(char *msg)
 
 {
   CreateFxTool *pCVar1;
-  char *pcVar2;
-  cg_t *pcVar3;
+  char *src;
+  cg_t *pcVar2;
   
-  pcVar2 = va("ERROR: %s");
-  pcVar3 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+  src = va("ERROR: %s");
+  pcVar2 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
   pCVar1 = s_createFxTool;
-  s_createFxTool->statusMessageTimeout = pcVar3->time + 3000;
+  s_createFxTool->statusMessageTimeout = pcVar2->time + 3000;
   (pCVar1->statusMessageColor).v[0] = 1.0;
   (pCVar1->statusMessageColor).v[1] = 0.0;
   (pCVar1->statusMessageColor).v[2] = 0.0;
   (pCVar1->statusMessageColor).v[3] = 1.0;
-  Core_strcpy(pCVar1->statusMessageBuffer,0x100,pcVar2);
+  Core_strcpy(pCVar1->statusMessageBuffer,0x100,src);
   return;
 }
 
@@ -17447,25 +17464,25 @@ void __cdecl CG_CreateFx_PrintError(char *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ClientExploderDef * __cdecl CG_CreateFx_GetExploderDef(uint param_1)
+ClientExploderDef * __cdecl CG_CreateFx_GetExploderDef(uint exploderIndex)
 
 {
-  if (0x3fff < param_1) {
+  if (0x3fff < exploderIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2647,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( exploderIndex ) < (unsigned)( CREATEFX_MAX_FX )",
                        "exploderIndex doesn\'t index CREATEFX_MAX_FX\n\t%i not in [0, %i)");
   }
-  if (s_createFxTool->scratchDataState[param_1].effectType != Exploder) {
+  if (s_createFxTool->scratchDataState[exploderIndex].effectType != Exploder) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x264b,
                        ASSERT_TYPE_ASSERT,"(effectState.effectType == CreateFxEffectType::Exploder)"
                        ,"%s");
   }
-  CG_CreateFx_FreeSoundIndex(param_1);
-  CG_CreateFx_AllocSoundIndex(param_1);
-  return (ClientExploderDef *)(s_createFxTool->scratchData + param_1);
+  CG_CreateFx_FreeSoundIndex(exploderIndex);
+  CG_CreateFx_AllocSoundIndex(exploderIndex);
+  return (ClientExploderDef *)(s_createFxTool->scratchData + exploderIndex);
 }
 
 
@@ -17492,37 +17509,37 @@ ClientExploderDef * __cdecl CG_CreateFx_GetExploderDef(uint param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CreateFX_SearchSoundAlias(SndAliasList *param_1)
+void __cdecl CG_CreateFX_SearchSoundAlias(SndAliasList *aliasList)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  longlong lVar3;
-  char *pcVar4;
+  char *s0;
+  bool bVar1;
+  longlong lVar2;
+  char *pcVar3;
   
-  if (param_1 == (SndAliasList *)0x0) {
+  if (aliasList == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x2656,
                        ASSERT_TYPE_ASSERT,"(aliasList)","%s");
   }
-  if ((s_createFX_paletteSounds.m_count < 0x400) &&
-     (pcVar1 = param_1->aliasName, pcVar1 != (char *)0x0)) {
-    lVar3 = -1;
+  if ((s_createFX_paletteSounds.m_count < 0x400) && (s0 = aliasList->aliasName, s0 != (char *)0x0))
+  {
+    lVar2 = -1;
     do {
-      lVar3 = lVar3 + 1;
-    } while (pcVar1[lVar3] != '\0');
-    if (3 < (int)lVar3) {
+      lVar2 = lVar2 + 1;
+    } while (s0[lVar2] != '\0');
+    if (3 < (int)lVar2) {
       if ((s_createFxTool->m_assetFilter).m_bufferCount < 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_createfx.cpp",0x266b,
                            ASSERT_TYPE_ASSERT,"(s_createFxTool->m_assetFilter.m_bufferCount >= 5)",
                            "%s");
       }
-      pcVar4 = I_strstr(pcVar1,(s_createFxTool->m_assetFilter).m_buffer + 1);
-      if (pcVar4 != (char *)0x0) {
-        bVar2 = CreateFxAssetPalette::containsAsset(&s_createFX_paletteSounds,pcVar1);
-        if (!bVar2) {
-          CreateFxAssetPalette::add(&s_createFX_paletteSounds,pcVar1,(char *)0x0);
+      pcVar3 = I_strstr(s0,(s_createFxTool->m_assetFilter).m_buffer + 1);
+      if (pcVar3 != (char *)0x0) {
+        bVar1 = CreateFxAssetPalette::containsAsset(&s_createFX_paletteSounds,s0);
+        if (!bVar1) {
+          CreateFxAssetPalette::add(&s_createFX_paletteSounds,s0,(char *)0x0);
         }
       }
     }
@@ -17683,7 +17700,7 @@ void __cdecl CG_CreateFx_InitializeIfNeeded(void)
 
 // 141C370F0  ClassNameValueToCreateFxEffectType  (cgame/cg_createfx.cpp:9935)
 
-CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
+CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *value)
 
 {
   byte bVar1;
@@ -17694,14 +17711,14 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
   longlong lVar6;
   
   pcVar5 = "client_effect_oneshot";
-  if (param_1 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 0x7fffffff;
   do {
-    bVar1 = (param_1 + -0x144280118)[(longlong)pcVar5];
+    bVar1 = (value + -0x144280118)[(longlong)pcVar5];
     uVar4 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -17719,14 +17736,14 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
       }
       if (uVar4 != uVar3) {
         pcVar5 = "client_sound_looping";
-        if (param_1 == (char *)0x0) {
+        if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
         lVar6 = 0x7fffffff;
         do {
-          bVar1 = (param_1 + -0x144280138)[(longlong)pcVar5];
+          bVar1 = (value + -0x144280138)[(longlong)pcVar5];
           uVar4 = (uint)bVar1;
           bVar2 = *pcVar5;
           pcVar5 = pcVar5 + 1;
@@ -17744,14 +17761,14 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
             }
             if (uVar4 != uVar3) {
               pcVar5 = "client_sound_interval";
-              if (param_1 == (char *)0x0) {
+              if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                    ASSERT_TYPE_SANITY,"( s0 )","%s");
               }
               lVar6 = 0x7fffffff;
               do {
-                bVar1 = (param_1 + -0x144280178)[(longlong)pcVar5];
+                bVar1 = (value + -0x144280178)[(longlong)pcVar5];
                 uVar4 = (uint)bVar1;
                 bVar2 = *pcVar5;
                 pcVar5 = pcVar5 + 1;
@@ -17769,14 +17786,14 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
                   }
                   if (uVar4 != uVar3) {
                     pcVar5 = "client_effect_reactive";
-                    if (param_1 == (char *)0x0) {
+                    if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xd4,ASSERT_TYPE_SANITY,"( s0 )","%s");
                     }
                     lVar6 = 0x7fffffff;
                     do {
-                      bVar1 = (param_1 + -0x144280198)[(longlong)pcVar5];
+                      bVar1 = (value + -0x144280198)[(longlong)pcVar5];
                       uVar4 = (uint)bVar1;
                       bVar2 = *pcVar5;
                       pcVar5 = pcVar5 + 1;
@@ -17794,14 +17811,14 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
                         }
                         if (uVar4 != uVar3) {
                           pcVar5 = "client_effect_exploder";
-                          if (param_1 == (char *)0x0) {
+                          if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
                                                ,0xd4,ASSERT_TYPE_SANITY,"( s0 )","%s");
                           }
                           lVar6 = 0x7fffffff;
                           do {
-                            bVar1 = (param_1 + -0x144280158)[(longlong)pcVar5];
+                            bVar1 = (value + -0x144280158)[(longlong)pcVar5];
                             uVar4 = (uint)bVar1;
                             bVar2 = *pcVar5;
                             pcVar5 = pcVar5 + 1;
@@ -17819,7 +17836,7 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
                               }
                               if (uVar4 != uVar3) {
                                 pcVar5 = "client_createfx_root";
-                                if (param_1 == (char *)0x0) {
+                                if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                                   CoreAssert_Handler(
                                                   "c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h"
@@ -17827,7 +17844,7 @@ CreateFxEffectType __cdecl ClassNameValueToCreateFxEffectType(char *param_1)
                                 }
                                 lVar6 = 0x7fffffff;
                                 do {
-                                  bVar1 = (param_1 + -0x144280b88)[(longlong)pcVar5];
+                                  bVar1 = (value + -0x144280b88)[(longlong)pcVar5];
                                   uVar4 = (uint)bVar1;
                                   bVar2 = *pcVar5;
                                   pcVar5 = pcVar5 + 1;

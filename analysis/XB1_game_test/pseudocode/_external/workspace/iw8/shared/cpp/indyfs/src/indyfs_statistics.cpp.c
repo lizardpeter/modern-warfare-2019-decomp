@@ -6,28 +6,29 @@
 // ptradd PTRSUB 156782710 160 1
 // ptradd PTRSUB 156782710 16 1
 
-int __cdecl indyfs_statistics_init(bool param_1,char *param_2,void *param_3,ulong64 param_4)
+int __cdecl
+indyfs_statistics_init(bool enabled,char *csvFile,void *memoryBlock,ulong64 memoryBlockSize)
 
 {
   IndyFsStatistics *pIVar1;
   int iVar2;
   
-  s_statisticsEnabled = param_1;
-  if (!param_1) {
+  s_statisticsEnabled = enabled;
+  if (!enabled) {
     s_statistics = (IndyFsStatistics *)0x0;
     return 0;
   }
-  if (param_4 < 0x4b0) {
+  if (memoryBlockSize < 0x4b0) {
     indyfs_log_message(Error,
                        "Failed to init Statistics - Memory block too small. Required: >%zu  Given: %zu"
                       );
     return -1;
   }
-  s_statistics = param_3;
-  *(longlong *)param_3 = (longlong)param_3 + 0xb0;
-  *(ulong64 *)((longlong)param_3 + 8) = param_4 - 0xb0;
-  indyfs_mutex_init((IndyFsMutex *)((longlong)param_3 + 0x20));
-  iVar2 = indyfs_fopen(&s_statistics->file,param_2,Truncate|Create|Write);
+  s_statistics = memoryBlock;
+  *(longlong *)memoryBlock = (longlong)memoryBlock + 0xb0;
+  *(ulong64 *)((longlong)memoryBlock + 8) = memoryBlockSize - 0xb0;
+  indyfs_mutex_init((IndyFsMutex *)((longlong)memoryBlock + 0x20));
+  iVar2 = indyfs_fopen(&s_statistics->file,csvFile,Truncate|Create|Write);
   pIVar1 = s_statistics;
   if (iVar2 == -1) {
     indyfs_log_message(Error,"Failed to init Statistics - Statistics file cannot be opened.");
@@ -96,14 +97,14 @@ void __cdecl indyfs_statistics_term(void)
 
 // 143885700  indyfs_statistics_size  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:91)
 
-ulong64 __cdecl indyfs_statistics_size(bool param_1,ulong64 param_2)
+ulong64 __cdecl indyfs_statistics_size(bool enabled,ulong64 bufferSize)
 
 {
-  if (param_1) {
-    if (param_2 < 0x400) {
-      param_2 = 0x400;
+  if (enabled) {
+    if (bufferSize < 0x400) {
+      bufferSize = 0x400;
     }
-    return param_2 + 0xb0;
+    return bufferSize + 0xb0;
   }
   return 0;
 }
@@ -120,17 +121,17 @@ ulong64 __cdecl indyfs_statistics_size(bool param_1,ulong64 param_2)
 void __cdecl indyfs_statistics_file_close(void)
 
 {
-  IndyFsMutex *pIVar1;
+  IndyFsMutex *mutex;
   
   if (s_statisticsEnabled) {
-    pIVar1 = &s_statistics->lock;
-    indyfs_mutex_lock(pIVar1);
+    mutex = &s_statistics->lock;
+    indyfs_mutex_lock(mutex);
     if (s_statistics->fileClosed == false) {
       statistics_flush();
       indyfs_fclose(s_statistics->file);
       s_statistics->fileClosed = true;
     }
-    indyfs_mutex_unlock(pIVar1);
+    indyfs_mutex_unlock(mutex);
   }
   return;
 }
@@ -153,7 +154,7 @@ void __cdecl indyfs_statistics_file_close(void)
 // ptradd PTRSUB 156782710 8 1
 // ptradd PTRSUB 156782710 16 1
 
-long64 __cdecl statistics_write_message(char *param_1)
+long64 __cdecl statistics_write_message(char *message)
 
 {
   ulong64 uVar1;
@@ -164,19 +165,19 @@ long64 __cdecl statistics_write_message(char *param_1)
   ulong64 *puVar6;
   ulonglong uVar7;
   ulonglong uVar8;
-  IndyFsMutex *pIVar9;
-  long64 lVar10;
+  IndyFsMutex *mutex;
+  long64 lVar9;
   undefined1 local_res10 [24];
   
-  pIVar9 = &s_statistics->lock;
-  indyfs_mutex_lock(pIVar9);
+  mutex = &s_statistics->lock;
+  indyfs_mutex_lock(mutex);
   if (s_statistics->fileClosed == false) {
     uVar1 = s_statistics->bufferSize;
     uVar2 = s_statistics->offset;
     pcVar3 = s_statistics->buffer;
     uVar4 = s_statistics->offset;
     puVar6 = __local_stdio_printf_options();
-    iVar5 = __stdio_common_vsprintf(*puVar6 | 2,pcVar3 + uVar4,uVar1 - uVar2,param_1,0,local_res10);
+    iVar5 = __stdio_common_vsprintf(*puVar6 | 2,pcVar3 + uVar4,uVar1 - uVar2,message,0,local_res10);
     if (iVar5 < 0) {
       iVar5 = -1;
     }
@@ -186,13 +187,13 @@ long64 __cdecl statistics_write_message(char *param_1)
       do {
         if (uVar8 <= (uVar7 - s_statistics->offset) - 1) {
           s_statistics->offset = s_statistics->offset + uVar8;
-          lVar10 = (long64)iVar5;
+          lVar9 = (long64)iVar5;
           goto LAB_143885999;
         }
         statistics_flush();
         iVar5 = __stdio_common_vsprintf
                           (*puVar6 | 2,s_statistics->buffer + s_statistics->offset,
-                           s_statistics->bufferSize - s_statistics->offset,param_1,0,local_res10);
+                           s_statistics->bufferSize - s_statistics->offset,message,0,local_res10);
         if (iVar5 < 0) {
           iVar5 = -1;
         }
@@ -203,21 +204,21 @@ long64 __cdecl statistics_write_message(char *param_1)
     indyfs_log_message(Error,
                        "Statistics encoding error - Internal buffer is too small. Buffer size: %zu  Required size: %d"
                       );
-    lVar10 = -1;
+    lVar9 = -1;
   }
   else {
-    lVar10 = 0;
+    lVar9 = 0;
   }
 LAB_143885999:
-  indyfs_mutex_unlock(pIVar9);
-  return lVar10;
+  indyfs_mutex_unlock(mutex);
+  return lVar9;
 }
 
 
 // 143885290  indyfs_statistics_internal_add_duration  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:152)
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
-void __cdecl indyfs_statistics_internal_add_duration(char *param_1,char *param_2,double param_3)
+void __cdecl indyfs_statistics_internal_add_duration(char *category,char *name,double duration)
 
 {
   if (s_statisticsEnabled) {
@@ -231,7 +232,7 @@ void __cdecl indyfs_statistics_internal_add_duration(char *param_1,char *param_2
 // 143885260  indyfs_statistics_internal_add_count  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:162)
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
-void __cdecl indyfs_statistics_internal_add_count(char *param_1,char *param_2,ulong64 param_3)
+void __cdecl indyfs_statistics_internal_add_count(char *category,char *name,ulong64 count)
 
 {
   if (s_statisticsEnabled) {
@@ -245,8 +246,7 @@ void __cdecl indyfs_statistics_internal_add_count(char *param_1,char *param_2,ul
 // 1438852C0  indyfs_statistics_internal_add_file_cache_hit  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:172)
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
-void __cdecl
-indyfs_statistics_internal_add_file_cache_hit(char *param_1,uchar *param_2,ulong64 param_3)
+void __cdecl indyfs_statistics_internal_add_file_cache_hit(char *type,uchar *sha1,ulong64 size)
 
 {
   if (s_statisticsEnabled) {
@@ -262,7 +262,7 @@ indyfs_statistics_internal_add_file_cache_hit(char *param_1,uchar *param_2,ulong
 // 1438854B0  indyfs_statistics_internal_add_file_cache_miss  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:182)
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
-void __cdecl indyfs_statistics_internal_add_file_cache_miss(uchar *param_1,ulong64 param_2)
+void __cdecl indyfs_statistics_internal_add_file_cache_miss(uchar *sha1,ulong64 size)
 
 {
   if (s_statisticsEnabled) {
@@ -278,8 +278,7 @@ void __cdecl indyfs_statistics_internal_add_file_cache_miss(uchar *param_1,ulong
 // 143885080  indyfs_statistics_internal_add_chunk_read  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:192)
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
-void __cdecl
-indyfs_statistics_internal_add_chunk_read(uchar *param_1,ulong64 param_2,double param_3)
+void __cdecl indyfs_statistics_internal_add_chunk_read(uchar *sha1,ulong64 size,double duration)
 
 {
   if (s_statisticsEnabled) {
@@ -297,8 +296,8 @@ indyfs_statistics_internal_add_chunk_read(uchar *param_1,ulong64 param_2,double 
 
 void __cdecl
 indyfs_statistics_internal_add_chunk_download
-          (uchar *param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4,double param_5,
-          char *param_6,ulong64 param_7)
+          (uchar *sha1,ulong64 chunkSize,ulong64 offset,ulong64 downloadSize,double duration,
+          char *cacheStatus,ulong64 taskId)
 
 {
   if (s_statisticsEnabled) {
@@ -315,7 +314,8 @@ indyfs_statistics_internal_add_chunk_download
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
 void __cdecl
-indyfs_statistics_internal_record_caching_info(IndyFsArkVersion param_1,IndyFsLocalCaching param_2)
+indyfs_statistics_internal_record_caching_info
+          (IndyFsArkVersion arkVersion,IndyFsLocalCaching cachingBehavior)
 
 {
   if (s_statisticsEnabled) {
@@ -330,7 +330,7 @@ indyfs_statistics_internal_record_caching_info(IndyFsArkVersion param_1,IndyFsLo
 // global s_statisticsEnabled 156782718 HighGlobal bool (1)
 
 void __cdecl
-indyfs_statistics_internal_add_user_read_request(char *param_1,ulong64 param_2,ulong64 param_3)
+indyfs_statistics_internal_add_user_read_request(char *path,ulong64 offset,ulong64 size)
 
 {
   if (s_statisticsEnabled) {
@@ -344,13 +344,13 @@ indyfs_statistics_internal_add_user_read_request(char *param_1,ulong64 param_2,u
 // 143884BE0  IndyFsScopedDuration  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_statistics.cpp:242)
 
 IndyFsScopedDuration * __thiscall
-IndyFsScopedDuration::IndyFsScopedDuration(IndyFsScopedDuration *this,char *param_1,char *param_2)
+IndyFsScopedDuration::IndyFsScopedDuration(IndyFsScopedDuration *this,char *category_,char *name_)
 
 {
   double dVar1;
   
-  indyfs_strlcpy(this->category,param_1,0x104);
-  indyfs_strlcpy(this->name,param_2,0x104);
+  indyfs_strlcpy(this->category,category_,0x104);
+  indyfs_strlcpy(this->name,name_,0x104);
   dVar1 = indyfs_time_now_us();
   this->start = dVar1;
   return this;

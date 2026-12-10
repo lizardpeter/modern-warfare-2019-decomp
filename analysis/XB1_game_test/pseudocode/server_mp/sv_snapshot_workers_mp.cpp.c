@@ -31,20 +31,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 BuildServerSnapRequest * __cdecl
 SV_SnapWorkersMP_FindServerSnapshotRequestForTime
-          (BuildServerSnapshotsCmd *param_1,SvSnapshotIdentifier *param_2)
+          (BuildServerSnapshotsCmd *cmd,SvSnapshotIdentifier *requestBuildInfo)
 
 {
   bool bVar1;
   BuildServerSnapRequest *pBVar2;
   BitArrayIterator local_28;
   
-  if (param_1 == (BuildServerSnapshotsCmd *)0x0) {
+  if (cmd == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"( cmd )","%s");
   }
-  if (param_2 != (SvSnapshotIdentifier *)0x0) {
-    local_28.bitArray = param_1->snapBuildRequests;
+  if (requestBuildInfo != (SvSnapshotIdentifier *)0x0) {
+    local_28.bitArray = cmd->snapBuildRequests;
     local_28.wordCount = 7;
     local_28.wordIndex = 0;
     local_28.bits = *local_28.bitArray;
@@ -55,8 +55,8 @@ SV_SnapWorkersMP_FindServerSnapshotRequestForTime
       }
       if ((uint)g_svSnapshotData.maxSnapBuildRequests <= local_28.index) break;
       pBVar2 = g_svSnapshotData.snapBuildRequests + local_28.index;
-      if ((pBVar2->buildInfo).serverTime == param_2->serverTime) {
-        if ((param_2->storageType == FULL) && ((pBVar2->buildInfo).storageType != FULL)) {
+      if ((pBVar2->buildInfo).serverTime == requestBuildInfo->serverTime) {
+        if ((requestBuildInfo->storageType == FULL) && ((pBVar2->buildInfo).storageType != FULL)) {
           (pBVar2->buildInfo).storageType = FULL;
           return pBVar2;
         }
@@ -94,19 +94,19 @@ SV_SnapWorkersMP_FindServerSnapshotRequestForTime
 
 BuildServerSnapRequest * __cdecl
 SV_SnapWorkersMP_CreateServerSnapshotRequest
-          (BuildServerSnapshotsCmd *param_1,SvSnapshotIdentifier *param_2)
+          (BuildServerSnapshotsCmd *buildCmd,SvSnapshotIdentifier *requestedBuildInfo)
 
 {
   int iVar1;
   BuildServerSnapRequest *_Dst;
   
   iVar1 = g_svSnapshotData.numSnapBuildRequests;
-  if (param_1 == (BuildServerSnapshotsCmd *)0x0) {
+  if (buildCmd == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x53,ASSERT_TYPE_ASSERT,"( buildCmd )","%s");
   }
-  if (param_2 == (SvSnapshotIdentifier *)0x0) {
+  if (requestedBuildInfo == (SvSnapshotIdentifier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x54,ASSERT_TYPE_ASSERT,"( requestedBuildInfo )","%s");
@@ -122,12 +122,12 @@ SV_SnapWorkersMP_CreateServerSnapshotRequest
   }
   _Dst = g_svSnapshotData.snapBuildRequests + (uint)g_svSnapshotData.numSnapBuildRequests;
   memset(_Dst,0,0xf0);
-  _Dst->buildInfo = *param_2;
-  param_1->snapBuildRequests[(uint)iVar1 >> 5] =
-       param_1->snapBuildRequests[(uint)iVar1 >> 5] | 0x80000000U >> ((byte)iVar1 & 0x1f);
-  param_1->snapBuildCount = param_1->snapBuildCount + 1;
-  param_1->snapTransientCount =
-       param_1->snapTransientCount + (uint)(param_2->storageType == TRANSIENT);
+  _Dst->buildInfo = *requestedBuildInfo;
+  buildCmd->snapBuildRequests[(uint)iVar1 >> 5] =
+       buildCmd->snapBuildRequests[(uint)iVar1 >> 5] | 0x80000000U >> ((byte)iVar1 & 0x1f);
+  buildCmd->snapBuildCount = buildCmd->snapBuildCount + 1;
+  buildCmd->snapTransientCount =
+       buildCmd->snapTransientCount + (uint)(requestedBuildInfo->storageType == TRANSIENT);
   g_svSnapshotData.numSnapBuildRequests = g_svSnapshotData.numSnapBuildRequests + 1;
   if (g_svSnapshotData.maxSnapBuildRequests < g_svSnapshotData.numSnapBuildRequests) {
                     /* WARNING: Subroutine does not return */
@@ -165,52 +165,53 @@ SV_SnapWorkersMP_CreateServerSnapshotRequest
 
 void __cdecl
 SV_SnapWorkersMP_RequestServerSnapshotBuild
-          (SvClientMP *param_1,BuildServerSnapshotsCmd *param_2,BuildServerSnapshotsCmd *param_3)
+          (SvClientMP *client,BuildServerSnapshotsCmd *cmdCurrent,
+          BuildServerSnapshotsCmd *cmdArchived)
 
 {
+  uint currentTime;
   uint uVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  int iVar7;
-  SvPersistentGlobalsMP *pSVar8;
-  BuildServerSnapRequest *pBVar9;
+  dvar_t *pdVar2;
+  bool archiveUsePOTG;
+  bool bVar3;
+  uint clientNum;
+  int iVar4;
+  SvPersistentGlobalsMP *pSVar5;
+  BuildServerSnapRequest *pBVar6;
   SvSnapshotIdentifier local_res18;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0xa7,ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (param_2 == (BuildServerSnapshotsCmd *)0x0) {
+  if (cmdCurrent == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0xa8,ASSERT_TYPE_ASSERT,"( cmdCurrent )","%s");
   }
-  if (param_3 == (BuildServerSnapshotsCmd *)0x0) {
+  if (cmdArchived == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0xa9,ASSERT_TYPE_ASSERT,"( cmdArchived )","%s");
   }
-  uVar6 = SV_Client_GetMpClientIndex(param_1);
-  pSVar8 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  uVar1 = pSVar8->time;
-  bVar4 = G_MainMP_IsClientArchivePOTG(uVar6);
-  pSVar8 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  iVar7 = pSVar8->time;
-  local_res18.serverTime = G_MainMP_GetClientArchiveTime(uVar6);
-  local_res18.serverTime = iVar7 - local_res18.serverTime;
+  clientNum = SV_Client_GetMpClientIndex(client);
+  pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  currentTime = pSVar5->time;
+  archiveUsePOTG = G_MainMP_IsClientArchivePOTG(clientNum);
+  pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  iVar4 = pSVar5->time;
+  local_res18.serverTime = G_MainMP_GetClientArchiveTime(clientNum);
+  local_res18.serverTime = iVar4 - local_res18.serverTime;
   if (local_res18.serverTime < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0xb4,ASSERT_TYPE_ASSERT,"( snapshotId.serverTime ) > ( 0 )",
                        "snapshotId.serverTime > 0\n\t%i, %i");
   }
-  bVar5 = SV_SnapshotMP_IsValidArchiveTime(uVar1,&local_res18.serverTime,bVar4);
-  uVar2 = param_3->snapTransientCount;
-  if (param_1 == (SvClientMP *)0x0) {
+  bVar3 = SV_SnapshotMP_IsValidArchiveTime(currentTime,&local_res18.serverTime,archiveUsePOTG);
+  uVar1 = cmdArchived->snapTransientCount;
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x6d,ASSERT_TYPE_ASSERT,"( client )","%s");
@@ -220,55 +221,55 @@ LAB_1415c72ff:
     local_res18.storageType = FULL;
   }
   else {
-    iVar7 = SV_SnapshotMP_GetRemoteClientSendDelay();
-    pdVar3 = DCONST_DVARINT_sv_snapshot_transientStorageMaxAllowedSendMsec;
+    iVar4 = SV_SnapshotMP_GetRemoteClientSendDelay();
+    pdVar2 = DCONST_DVARINT_sv_snapshot_transientStorageMaxAllowedSendMsec;
     if (DCONST_DVARINT_sv_snapshot_transientStorageMaxAllowedSendMsec == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_sv_snapshot_transientStorageMaxAllowedSendMsec);
-    if ((((pdVar3->current).integer < iVar7) || (param_1->deltaMessage < 0)) ||
-       (param_1->hasAckedBaselineData == false)) goto LAB_1415c72ff;
-    if (g_svSnapshotData.m_packetTransientStorageInterval * iVar7 < 0) {
+    if ((((pdVar2->current).integer < iVar4) || (client->deltaMessage < 0)) ||
+       (client->hasAckedBaselineData == false)) goto LAB_1415c72ff;
+    if (g_svSnapshotData.m_packetTransientStorageInterval * iVar4 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x87,ASSERT_TYPE_ASSERT,"( transientStorageAllowedInterval ) >= ( 0 )",
                          "transientStorageAllowedInterval >= 0\n\t%i, %i");
     }
-    if (((uint)(g_svSnapshotData.m_packetTransientStorageInterval * iVar7 +
-               param_1->lastFullSnapshotSentTime) < uVar1) ||
-       ((bVar5 && ((int)(g_svSnapshotData.clientCount + 3 +
-                        (g_svSnapshotData.clientCount + 3 >> 0x1f & 3U)) >> 2 <= (int)uVar2))))
+    if (((uint)(g_svSnapshotData.m_packetTransientStorageInterval * iVar4 +
+               client->lastFullSnapshotSentTime) < currentTime) ||
+       ((bVar3 && ((int)(g_svSnapshotData.clientCount + 3 +
+                        (g_svSnapshotData.clientCount + 3 >> 0x1f & 3U)) >> 2 <= (int)uVar1))))
     goto LAB_1415c72ff;
     local_res18.storageType = TRANSIENT;
   }
-  local_res18.archiveUsePOTG = bVar4;
-  if (bVar5) {
-    pBVar9 = SV_SnapWorkersMP_FindServerSnapshotRequestForTime(param_3,&local_res18);
-    if (pBVar9 != (BuildServerSnapRequest *)0x0) goto LAB_1415c73f3;
-    pBVar9 = SV_SnapWorkersMP_CreateServerSnapshotRequest(param_3,&local_res18);
+  local_res18.archiveUsePOTG = archiveUsePOTG;
+  if (bVar3) {
+    pBVar6 = SV_SnapWorkersMP_FindServerSnapshotRequestForTime(cmdArchived,&local_res18);
+    if (pBVar6 != (BuildServerSnapRequest *)0x0) goto LAB_1415c73f3;
+    pBVar6 = SV_SnapWorkersMP_CreateServerSnapshotRequest(cmdArchived,&local_res18);
   }
   else {
     SV_SnapshotMP_CreateBaselineIfNeeded();
-    pBVar9 = SV_SnapWorkersMP_FindServerSnapshotRequestForTime(param_2,&local_res18);
-    if (pBVar9 == (BuildServerSnapRequest *)0x0) {
-      pBVar9 = SV_SnapWorkersMP_CreateServerSnapshotRequest(param_2,&local_res18);
+    pBVar6 = SV_SnapWorkersMP_FindServerSnapshotRequestForTime(cmdCurrent,&local_res18);
+    if (pBVar6 == (BuildServerSnapRequest *)0x0) {
+      pBVar6 = SV_SnapWorkersMP_CreateServerSnapshotRequest(cmdCurrent,&local_res18);
     }
-    if (param_2->snapBuildCount != 1) {
+    if (cmdCurrent->snapBuildCount != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0xd4,ASSERT_TYPE_ASSERT,"( cmdCurrent->snapBuildCount ) == ( 1 )",
                          "cmdCurrent->snapBuildCount == 1\n\t%i, %i");
     }
   }
-  if (pBVar9 == (BuildServerSnapRequest *)0x0) {
+  if (pBVar6 == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0xd8,ASSERT_TYPE_ASSERT,"( builder != nullptr )","%s");
   }
 LAB_1415c73f3:
-  if (199 < pBVar9->clientCount) {
+  if (199 < pBVar6->clientCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,
@@ -277,10 +278,10 @@ LAB_1415c73f3:
                        "builder->clientCount doesn\'t index ARRAY_COUNT( builder->clients )\n\t%i not in [0, %i)"
                       );
   }
-  pBVar9->clients[pBVar9->clientCount] = (byte)uVar6;
-  pBVar9->clientCount = pBVar9->clientCount + '\x01';
+  pBVar6->clients[pBVar6->clientCount] = (byte)clientNum;
+  pBVar6->clientCount = pBVar6->clientCount + '\x01';
   if (local_res18.storageType == TRANSIENT) {
-    if (6 < uVar6 >> 5) {
+    if (6 < clientNum >> 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0xe0,ASSERT_TYPE_ASSERT,
@@ -289,8 +290,8 @@ LAB_1415c73f3:
                          "clientIndex >> 5 doesn\'t index ARRAY_COUNT( builder->clientTransientMask )\n\t%i not in [0, %i)"
                         );
     }
-    pBVar9->clientTransientMask[uVar6 >> 5] =
-         pBVar9->clientTransientMask[uVar6 >> 5] | 0x80000000U >> ((byte)uVar6 & 0x1f);
+    pBVar6->clientTransientMask[clientNum >> 5] =
+         pBVar6->clientTransientMask[clientNum >> 5] | 0x80000000U >> ((byte)clientNum & 0x1f);
   }
   return;
 }
@@ -312,12 +313,12 @@ LAB_1415c73f3:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_StartClientMessageBuild(BuildClientMessageRequest *param_1)
+void __cdecl SV_SnapWorkersMP_StartClientMessageBuild(BuildClientMessageRequest *buildRequest)
 
 {
-  BuildClientMessageCmd *pBVar1;
-  int iVar2;
-  ulonglong uVar3;
+  BuildClientMessageCmd *cmdInfo;
+  int iVar1;
+  ulonglong uVar2;
   
   if (199 < (uint)s_numClientMessageBuildCmds) {
                     /* WARNING: Subroutine does not return */
@@ -329,27 +330,27 @@ void __cdecl SV_SnapWorkersMP_StartClientMessageBuild(BuildClientMessageRequest 
                       );
   }
   LOCK();
-  iVar2 = s_numClientMessageBuildCmds + 1;
+  iVar1 = s_numClientMessageBuildCmds + 1;
   UNLOCK();
-  uVar3 = (ulonglong)s_numClientMessageBuildCmds;
-  s_numClientMessageBuildCmds = iVar2;
-  if (uVar3 < 200) {
-    pBVar1 = s_clientMessageBuildCmds + uVar3;
-    if (pBVar1 == (BuildClientMessageCmd *)0x0) {
+  uVar2 = (ulonglong)s_numClientMessageBuildCmds;
+  s_numClientMessageBuildCmds = iVar1;
+  if (uVar2 < 200) {
+    cmdInfo = s_clientMessageBuildCmds + uVar2;
+    if (cmdInfo == (BuildClientMessageCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0xe8,ASSERT_TYPE_ASSERT,"( outBuildCmd )","%s");
     }
-    pBVar1->clientIndex = param_1->clientIndex;
-    if (pBVar1 != (BuildClientMessageCmd *)0x0) {
+    cmdInfo->clientIndex = buildRequest->clientIndex;
+    if (cmdInfo != (BuildClientMessageCmd *)0x0) {
       if (g_svSnapshotData.snapDeferMessageBuild != false) {
         return;
       }
       if (g_svSnapshotData.snapBuildOnWorker != false) {
-        Sys_AddWorkerCmd(WRKCMD_BUILD_CLIENT_MESSAGE,pBVar1);
+        Sys_AddWorkerCmd(WRKCMD_BUILD_CLIENT_MESSAGE,cmdInfo);
         return;
       }
-      SV_SnapWorkersMP_BuildClientMessageCmd(pBVar1);
+      SV_SnapWorkersMP_BuildClientMessageCmd(cmdInfo);
       return;
     }
   }
@@ -377,26 +378,26 @@ void __cdecl SV_SnapWorkersMP_StartClientMessageBuild(BuildClientMessageRequest 
 void __cdecl SV_SnapWorkersMP_StartBuildDeferedClientMessages(void)
 
 {
-  BuildClientMessageCmd *pBVar1;
-  ulonglong uVar2;
+  BuildClientMessageCmd *cmdInfo;
+  ulonglong uVar1;
   
   if (g_svSnapshotData.snapDeferMessageBuild) {
     Sys_WaitWorkerCmdsOfType(WRKCMD_BUILD_CURRENT_SERVER_SNAPSHOTS);
     Sys_WaitWorkerCmdsOfType(WRKCMD_BUILD_ARCHIVED_SERVER_SNAPSHOTS);
     Sys_WaitWorkerCmdsOfType(WRKCMD_BUILD_SERVER_MESSAGE);
     if (0 < s_numClientMessageBuildCmds) {
-      pBVar1 = s_clientMessageBuildCmds;
-      uVar2 = (ulonglong)(uint)s_numClientMessageBuildCmds;
+      cmdInfo = s_clientMessageBuildCmds;
+      uVar1 = (ulonglong)(uint)s_numClientMessageBuildCmds;
       do {
         if (g_svSnapshotData.snapBuildOnWorker == false) {
-          SV_SnapWorkersMP_BuildClientMessageCmd(pBVar1);
+          SV_SnapWorkersMP_BuildClientMessageCmd(cmdInfo);
         }
         else {
-          Sys_AddWorkerCmd(WRKCMD_BUILD_CLIENT_MESSAGE,pBVar1);
+          Sys_AddWorkerCmd(WRKCMD_BUILD_CLIENT_MESSAGE,cmdInfo);
         }
-        pBVar1 = pBVar1 + 1;
-        uVar2 = uVar2 - 1;
-      } while (uVar2 != 0);
+        cmdInfo = cmdInfo + 1;
+        uVar1 = uVar1 - 1;
+      } while (uVar1 != 0);
     }
   }
   return;
@@ -417,7 +418,8 @@ void __cdecl SV_SnapWorkersMP_StartBuildDeferedClientMessages(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *param_1,int param_2,int param_3)
+void __cdecl
+SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *client,int currentTime,int snapTime)
 
 {
   bool bVar1;
@@ -425,22 +427,22 @@ void __cdecl SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *param_1,int 
   int iVar3;
   clientSnapshot_t *local_res8;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x137,ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (-1 < param_1->deltaMessage) {
+  if (-1 < client->deltaMessage) {
     if (g_svSnapshotData.m_packetBackupCount < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp.h",0x299,
                          ASSERT_TYPE_ASSERT,"( g_svSnapshotData.m_packetBackupCount ) > ( 0 )",
                          "g_svSnapshotData.m_packetBackupCount > 0\n\t%i, %i");
     }
-    if ((param_1->netchan).outgoingSequence - param_1->deltaMessage <
+    if ((client->netchan).outgoingSequence - client->deltaMessage <
         g_svSnapshotData.m_packetBackupCount) {
       bVar1 = SvClientMP::GetValidSnapshotForSentSequenceConst
-                        (param_1,param_1->deltaMessage,&local_res8);
+                        (client,client->deltaMessage,&local_res8);
       if (bVar1) {
         if (local_res8 == (clientSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -467,18 +469,18 @@ void __cdecl SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *param_1,int 
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                ,0x158,ASSERT_TYPE_ASSERT,"( prevSnap->baselineSnap )","%s");
           }
-          if (param_1->hasAckedBaselineData == false) {
-            (param_1->bandwidthMonitoring).baseLineAckedTime = param_2;
+          if (client->hasAckedBaselineData == false) {
+            (client->bandwidthMonitoring).baseLineAckedTime = currentTime;
           }
-          param_1->hasAckedBaselineData = true;
+          client->hasAckedBaselineData = true;
         }
         else if (local_res8->baselineSnap != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                              ,0x165,ASSERT_TYPE_ASSERT,"( !prevSnap->baselineSnap )","%s");
         }
-        if (local_res8->serverTime == param_3) {
-          uVar2 = SV_Client_GetMpClientIndex(param_1);
+        if (local_res8->serverTime == snapTime) {
+          uVar2 = SV_Client_GetMpClientIndex(client);
           iVar3 = SV_ClientMP_IsTestClient(uVar2);
           if (iVar3 == 0) {
             Com_PrintError(0xf,
@@ -487,8 +489,8 @@ void __cdecl SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *param_1,int 
           }
         }
       }
-      else if (param_1->hasAckedBaselineData == false) {
-        uVar2 = SV_Client_GetMpClientIndex(param_1);
+      else if (client->hasAckedBaselineData == false) {
+        uVar2 = SV_Client_GetMpClientIndex(client);
         iVar3 = SV_ClientMP_IsTestClient(uVar2);
         if (iVar3 == 0) {
           Com_PrintWarning(0xf,
@@ -498,8 +500,8 @@ void __cdecl SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *param_1,int 
         }
       }
     }
-    else if (param_1->hasAckedBaselineData == false) {
-      uVar2 = SV_Client_GetMpClientIndex(param_1);
+    else if (client->hasAckedBaselineData == false) {
+      uVar2 = SV_Client_GetMpClientIndex(client);
       iVar3 = SV_ClientMP_IsTestClient(uVar2);
       if (iVar3 == 0) {
         Com_PrintWarning(0xf,
@@ -522,15 +524,15 @@ void __cdecl SV_SnapWorkersMP_UpdateBaselineAcknowledge(SvClientMP *param_1,int 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_UpdateScriptableAcknowledge(SvClientMP *param_1,uint param_2)
+void __cdecl SV_SnapWorkersMP_UpdateScriptableAcknowledge(SvClientMP *client,uint clientIndex)
 
 {
   bool bVar1;
   SvClientFrameInfo *local_res18 [2];
   
-  bVar1 = SvClientMP::GetValidAcknowledgedFrameInfoConst(param_1,local_res18);
+  bVar1 = SvClientMP::GetValidAcknowledgedFrameInfoConst(client,local_res18);
   if (bVar1) {
-    ScriptableMsgWrite_AcknowledgeIndex(param_2,local_res18[0]->scriptableWriteIndex);
+    ScriptableMsgWrite_AcknowledgeIndex(clientIndex,local_res18[0]->scriptableWriteIndex);
   }
   return;
 }
@@ -572,7 +574,7 @@ void __cdecl SV_SnapWorkersMP_UpdateScriptableAcknowledge(SvClientMP *param_1,ui
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-BuildClientMessageRequest * __cdecl SV_SnapWorkersMP_InitClientMessageRequest(int param_1)
+BuildClientMessageRequest * __cdecl SV_SnapWorkersMP_InitClientMessageRequest(int clientIndex)
 
 {
   int iVar1;
@@ -580,7 +582,7 @@ BuildClientMessageRequest * __cdecl SV_SnapWorkersMP_InitClientMessageRequest(in
   bool bVar3;
   int iVar4;
   int iVar5;
-  SvClientMP *this;
+  SvClientMP *client;
   SvPersistentGlobalsMP *pSVar6;
   SvClient *pSVar7;
   BuildClientMessageFlags BVar8;
@@ -592,28 +594,28 @@ BuildClientMessageRequest * __cdecl SV_SnapWorkersMP_InitClientMessageRequest(in
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  pBVar9 = g_svSnapshotData.clientMsgRequest + param_1;
+  client = (SvClientMP *)SvClient::GetCommonClient(clientIndex);
+  pBVar9 = g_svSnapshotData.clientMsgRequest + clientIndex;
   pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   iVar5 = pSVar6->time;
   pSVar6 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   iVar1 = pSVar6->time;
-  iVar4 = G_MainMP_GetClientArchiveTime(param_1);
-  SV_SnapWorkersMP_UpdateBaselineAcknowledge(this,iVar5,iVar1 - iVar4);
-  bVar3 = SvClientMP::GetValidAcknowledgedFrameInfoConst(this,&local_res10);
+  iVar4 = G_MainMP_GetClientArchiveTime(clientIndex);
+  SV_SnapWorkersMP_UpdateBaselineAcknowledge(client,iVar5,iVar1 - iVar4);
+  bVar3 = SvClientMP::GetValidAcknowledgedFrameInfoConst(client,&local_res10);
   if (bVar3) {
-    ScriptableMsgWrite_AcknowledgeIndex(param_1,local_res10->scriptableWriteIndex);
+    ScriptableMsgWrite_AcknowledgeIndex(clientIndex,local_res10->scriptableWriteIndex);
   }
-  pBVar9->clientIndex = param_1;
+  pBVar9->clientIndex = clientIndex;
   pBVar9->serverTime = iVar5;
-  pSVar7 = SvClient::GetCommonClient(param_1);
+  pSVar7 = SvClient::GetCommonClient(clientIndex);
   pBVar9->connState = pSVar7->state;
-  pBVar9->commandSequence = this->commandSequence;
-  pBVar9->reliableSequence = this->reliableSequence;
-  pBVar9->reliableAcknowledge = this->reliableAcknowledge;
-  pBVar9->hasAckedBaselineData = this->hasAckedBaselineData;
-  pBVar9->deltaMessage = this->deltaMessage;
-  bVar3 = SV_SnapshotMP_IsClientThrottled(this);
+  pBVar9->commandSequence = client->commandSequence;
+  pBVar9->reliableSequence = client->reliableSequence;
+  pBVar9->reliableAcknowledge = client->reliableAcknowledge;
+  pBVar9->hasAckedBaselineData = client->hasAckedBaselineData;
+  pBVar9->deltaMessage = client->deltaMessage;
+  bVar3 = SV_SnapshotMP_IsClientThrottled(client);
   BVar8 = CLIENT_MSG_EMPTY_FLAG;
   pBVar9->throttled = bVar3;
   pBVar9->serverMessageSize = 0;
@@ -621,23 +623,23 @@ BuildClientMessageRequest * __cdecl SV_SnapWorkersMP_InitClientMessageRequest(in
   iVar5 = SV_MainMP_GetDeterministicSystemTime();
   pBVar9->deterministicPacketTime = iVar5;
   pBVar9->buildFlags = CLIENT_MSG_EMPTY_FLAG;
-  if (0 < this->largeCommandSequence - this->reliableAcknowledge) {
+  if (0 < client->largeCommandSequence - client->reliableAcknowledge) {
     BVar8 = CLIENT_MSG_LARGE_COMMANDS;
     pBVar9->buildFlags = CLIENT_MSG_LARGE_COMMANDS;
   }
-  if (this->hasAckedBaselineData != false) {
+  if (client->hasAckedBaselineData != false) {
     BVar8 = BVar8 | CLIENT_MSG_BASELINE_ACKED;
     pBVar9->buildFlags = BVar8;
   }
-  if (this->sendCodcasterClientMatchData != false) {
+  if (client->sendCodcasterClientMatchData != false) {
     BVar8 = BVar8 | CLIENT_MSG_WRITE_CASTER_DATA;
     pBVar9->buildFlags = BVar8;
   }
-  if (this->sendMatchData != false) {
+  if (client->sendMatchData != false) {
     BVar8 = BVar8 | CLIENT_MSG_WRITE_MATCH_DATA;
     pBVar9->buildFlags = BVar8;
   }
-  if (this->cmdNoDelta != false) {
+  if (client->cmdNoDelta != false) {
     pBVar9->buildFlags = BVar8 | CLIENT_MSG_NO_DELTA_CMD;
   }
   pdVar2 = DVARINT_sv_useExtraCompress;
@@ -685,7 +687,7 @@ BuildClientMessageRequest * __cdecl SV_SnapWorkersMP_InitClientMessageRequest(in
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_SnapWorkersMP_IsBaselineExpected(int param_1)
+bool __cdecl SV_SnapWorkersMP_IsBaselineExpected(int clientIndex)
 
 {
   int iVar1;
@@ -697,10 +699,10 @@ bool __cdecl SV_SnapWorkersMP_IsBaselineExpected(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientIndex);
   if (((char)pSVar2[0x25a].lastUsercmd.weapon.weaponIdx != '\0') &&
      (0 < pSVar2[0x25a].lastUsercmd.inputTime)) {
-    pSVar3 = SvClient::GetCommonClient(param_1);
+    pSVar3 = SvClient::GetCommonClient(clientIndex);
     if (pSVar3->state == CS_ACTIVE) {
       iVar1 = SV_SnapshotMP_GetPacketBackupCount();
       if ((int)pSVar2[0x283].lastUsercmd.buttons - pSVar2[0x25a].lastUsercmd.inputTime < iVar1) {
@@ -732,7 +734,7 @@ bool __cdecl SV_SnapWorkersMP_IsBaselineExpected(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl SV_SnapWorkersMP_GetSnapshotSizeEstimate(int param_1)
+int __cdecl SV_SnapWorkersMP_GetSnapshotSizeEstimate(int clientIndex)
 
 {
   int iVar1;
@@ -744,10 +746,10 @@ int __cdecl SV_SnapWorkersMP_GetSnapshotSizeEstimate(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientIndex);
   if (((((char)pSVar2[0x25a].lastUsercmd.weapon.weaponIdx != '\0') &&
        (0 < pSVar2[0x25a].lastUsercmd.inputTime)) &&
-      (pSVar3 = SvClient::GetCommonClient(param_1), pSVar3->state == CS_ACTIVE)) &&
+      (pSVar3 = SvClient::GetCommonClient(clientIndex), pSVar3->state == CS_ACTIVE)) &&
      (iVar1 = SV_SnapshotMP_GetPacketBackupCount(),
      (int)pSVar2[0x283].lastUsercmd.buttons - pSVar2[0x25a].lastUsercmd.inputTime < iVar1)) {
     return g_svSnapshotData.deltaSizeEstimate;
@@ -778,7 +780,7 @@ int __cdecl SV_SnapWorkersMP_GetSnapshotSizeEstimate(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_SnapshotMP_TrackClientSilence(SvClientMP *param_1,int param_2)
+void __cdecl SV_SnapshotMP_TrackClientSilence(SvClientMP *client,int serverTime)
 
 {
   bool bVar1;
@@ -819,26 +821,26 @@ void __cdecl SV_SnapshotMP_TrackClientSilence(SvClientMP *param_1,int param_2)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_148;
-  if (param_1->lastPacketTime == 0) {
+  if (client->lastPacketTime == 0) {
     return;
   }
-  iVar5 = param_2 - param_1->lastSnapshotSentTime;
+  iVar5 = serverTime - client->lastSnapshotSentTime;
   pcVar9 = (char *)0x0;
   uVar7 = 0;
-  iVar10 = param_2 - param_1->lastPacketTime;
+  iVar10 = serverTime - client->lastPacketTime;
   if (g_svSnapshotData.clientSilenceThresholdSend <= iVar5) {
     uVar7 = 2;
   }
   uVar7 = uVar7 | g_svSnapshotData.clientSilenceThresholdRecv <= iVar10;
   if (uVar7 == 0) {
-    param_1->silenceMask = 0;
-    param_1->silencePeriod = 0;
+    client->silenceMask = 0;
+    client->silencePeriod = 0;
     return;
   }
   if (uVar7 != 1) {
     if (uVar7 == 2) {
-      if ((param_1->silenceMask & 2) == 0) {
-        param_1->silenceThreshold = g_svSnapshotData.clientSilenceThresholdSend;
+      if ((client->silenceMask & 2) == 0) {
+        client->silenceThreshold = g_svSnapshotData.clientSilenceThresholdSend;
       }
       pcVar9 = "send";
       iVar6 = iVar5;
@@ -847,62 +849,62 @@ void __cdecl SV_SnapshotMP_TrackClientSilence(SvClientMP *param_1,int param_2)
     iVar6 = 0;
     if (uVar7 != 3) goto LAB_1415c8ac1;
   }
-  if ((param_1->silenceMask & 1) == 0) {
-    param_1->silenceThreshold = g_svSnapshotData.clientSilenceThresholdRecv;
+  if ((client->silenceMask & 1) == 0) {
+    client->silenceThreshold = g_svSnapshotData.clientSilenceThresholdRecv;
   }
   pcVar9 = "recv";
   iVar6 = iVar10;
 LAB_1415c8ac1:
-  param_1->silencePeriod = iVar6;
-  if (param_1->silenceThreshold <= iVar6) {
-    local_b0 = SV_Client_GetMpClientIndex(param_1);
+  client->silencePeriod = iVar6;
+  if (client->silenceThreshold <= iVar6) {
+    local_b0 = SV_Client_GetMpClientIndex(client);
     local_b8 = Sys_Milliseconds();
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)client->_padding_ == '\0') {
       pcVar8 = va("%d");
     }
     else {
-      pcVar8 = param_1->name;
+      pcVar8 = client->name;
     }
     Core_strcpy(local_90,0x24,pcVar8);
-    if ((char)param_1->_padding_ == '\0') {
+    if ((char)client->_padding_ == '\0') {
       local_a0 = "";
     }
     else {
-      local_a0 = param_1->playerGuid;
+      local_a0 = client->playerGuid;
     }
     iVar2 = NET_GetRecvQueueLength();
     dVar12 = (double)((float)iVar2 * 0.0009765625);
     iVar2 = NET_GetSendQueueLength();
     dVar11 = (double)((float)iVar2 * 0.0009765625);
-    local_98 = NetConnection::GetString(&param_1->clientConnection);
-    if (param_1->hasAckedBaselineData == false) {
+    local_98 = NetConnection::GetString(&client->clientConnection);
+    if (client->hasAckedBaselineData == false) {
       pcVar8 = "baseline";
     }
     else {
       pcVar8 = "delta";
-      if (param_1->noDeltaSequence != 0) {
+      if (client->noDeltaSequence != 0) {
         pcVar8 = "no-delta";
       }
     }
-    local_ac = (param_1->netchan).outgoingSequence - param_1->deltaMessage;
-    local_a8 = param_1->ping;
-    bVar1 = NetConnection::IsOpened(&param_1->clientConnection);
+    local_ac = (client->netchan).outgoingSequence - client->deltaMessage;
+    local_a8 = client->ping;
+    bVar1 = NetConnection::IsOpened(&client->clientConnection);
     if (bVar1) {
-      local_b4 = NetConnection::GetLastRecv(&param_1->clientConnection);
+      local_b4 = NetConnection::GetLastRecv(&client->clientConnection);
       local_b4 = local_b8 - local_b4;
     }
     else {
       local_b4 = 0;
     }
-    bVar1 = NetConnection::IsOpened(&param_1->clientConnection);
+    bVar1 = NetConnection::IsOpened(&client->clientConnection);
     if (bVar1) {
-      iVar2 = NetConnection::GetLastSent(&param_1->clientConnection);
+      iVar2 = NetConnection::GetLastSent(&client->clientConnection);
       local_b8 = local_b8 - iVar2;
     }
     else {
       local_b8 = 0;
     }
-    pcVar3 = NetConnection::GetStateString(&param_1->clientConnection);
+    pcVar3 = NetConnection::GetStateString(&client->clientConnection);
     pSVar4 = SvClient::GetCommonClient(local_b0);
     switch(pSVar4->state) {
     case CS_FREE:
@@ -942,14 +944,14 @@ LAB_1415c8ac1:
     Com_Printf(0x2000f,
                "[Snapshot] Client \'%s\' %s no activity (%s) for %dms: state=%s / %s, snapshot=%dms, ack=%dms, send=%dms, recv=%dms, ping=%dms, backup=%d, msg=%s, addr=%s, sendq=%.1fKB, recvq=%.1fKB\n"
               );
-    iVar5 = param_1->silenceThreshold;
+    iVar5 = client->silenceThreshold;
     iVar10 = iVar5;
     if (5000 < iVar5) {
       iVar10 = 5000;
     }
-    param_1->silenceThreshold = iVar10 + iVar5;
+    client->silenceThreshold = iVar10 + iVar5;
   }
-  param_1->silenceMask = uVar7;
+  client->silenceMask = uVar7;
   return;
 }
 
@@ -984,35 +986,36 @@ LAB_1415c8ac1:
 
 void __cdecl
 SV_SnapWorkersMP_InitSnapshotBuildWorkers
-          (bool *param_1,BuildServerSnapshotsCmd *param_2,BuildServerSnapshotsCmd *param_3)
+          (bool *outClientHasMessage,BuildServerSnapshotsCmd *outCmdCurrent,
+          BuildServerSnapshotsCmd *outCmdArchived)
 
 {
   SvClientConnectionState SVar1;
+  int serverTime;
   int iVar2;
-  int iVar3;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
+  bool bVar5;
+  int iVar6;
+  SvPersistentGlobalsMP *pSVar7;
   SvPersistentGlobalsMP *pSVar8;
-  SvPersistentGlobalsMP *pSVar9;
-  SvClientMP *pSVar10;
-  SvClient *pSVar11;
-  SvClient *pSVar12;
-  SvGameGlobalsMP *pSVar13;
-  BuildClientMessageRequest *pBVar14;
+  SvClientMP *client;
+  SvClient *pSVar9;
+  SvClient *pSVar10;
+  SvGameGlobalsMP *pSVar11;
+  BuildClientMessageRequest *buildRequest;
+  uint uVar12;
+  uint uVar13;
+  int size;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
-  int iVar17;
-  uint uVar18;
-  uint uVar19;
   
-  if (param_2 == (BuildServerSnapshotsCmd *)0x0) {
+  if (outCmdCurrent == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x277,ASSERT_TYPE_ASSERT,"( outCmdCurrent )","%s");
   }
-  if (param_3 == (BuildServerSnapshotsCmd *)0x0) {
+  if (outCmdArchived == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x278,ASSERT_TYPE_ASSERT,"( outCmdArchived )","%s");
@@ -1023,12 +1026,12 @@ SV_SnapWorkersMP_InitSnapshotBuildWorkers
                        ,0x279,ASSERT_TYPE_ASSERT,"( g_svSnapshotData.snapBuildRequests != nullptr )"
                        ,"%s");
   }
+  pSVar7 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   pSVar8 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  pSVar9 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  pdVar4 = DVARBOOL_sv_snapshotWorkersDeferMessageBuild;
-  iVar2 = pSVar9->time;
-  uVar19 = 0;
-  uVar18 = 0;
+  pdVar3 = DVARBOOL_sv_snapshotWorkersDeferMessageBuild;
+  serverTime = pSVar8->time;
+  uVar15 = 0;
+  uVar14 = 0;
   s_numClientMessageBuildCmds = 0;
   if (DVARBOOL_sv_snapshotWorkersDeferMessageBuild == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1036,30 +1039,30 @@ SV_SnapWorkersMP_InitSnapshotBuildWorkers
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_sv_snapshotWorkersDeferMessageBuild);
-  pdVar5 = DVARINT_sv_snapshotWorkersDeferMessageBuildForClientCount;
-  if ((pdVar4->current).enabled == false) {
+  pdVar4 = DVARINT_sv_snapshotWorkersDeferMessageBuildForClientCount;
+  if ((pdVar3->current).enabled == false) {
     if (DVARINT_sv_snapshotWorkersDeferMessageBuildForClientCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_snapshotWorkersDeferMessageBuildForClientCount);
-    iVar3 = (pdVar5->current).integer;
-    if (0 < iVar3) {
-      uVar15 = uVar19;
-      uVar16 = uVar19;
+    iVar2 = (pdVar4->current).integer;
+    if (0 < iVar2) {
+      uVar12 = uVar15;
+      uVar13 = uVar15;
       if (0 < (int)SvClient::ms_clientCount) {
         do {
-          pSVar11 = SvClient::GetCommonClient(uVar15);
-          uVar18 = uVar16 + 1;
-          if (pSVar11->state < CS_CONNECTED) {
-            uVar18 = uVar16;
+          pSVar9 = SvClient::GetCommonClient(uVar12);
+          uVar14 = uVar13 + 1;
+          if (pSVar9->state < CS_CONNECTED) {
+            uVar14 = uVar13;
           }
-          uVar15 = uVar15 + 1;
-          uVar16 = uVar18;
-        } while ((int)uVar15 < (int)SvClient::ms_clientCount);
+          uVar12 = uVar12 + 1;
+          uVar13 = uVar14;
+        } while ((int)uVar12 < (int)SvClient::ms_clientCount);
       }
-      if (iVar3 < (int)uVar18) {
+      if (iVar2 < (int)uVar14) {
         g_svSnapshotData.snapDeferMessageBuild = true;
         goto LAB_1415c66bc;
       }
@@ -1072,103 +1075,101 @@ SV_SnapWorkersMP_InitSnapshotBuildWorkers
 LAB_1415c66bc:
   g_svSnapshotData.snapBuildError = (char *)0x0;
   g_svSnapshotData.numSnapBuildRequests = 0;
-  param_2->serverTime = 0;
-  param_2->snapTransientCount = 0;
-  param_2->snapBuildCount = 0;
-  param_2->snapBuildRequests[0] = 0;
-  param_2->snapBuildRequests[1] = 0;
-  param_2->snapBuildRequests[2] = 0;
-  param_2->snapBuildRequests[3] = 0;
-  param_2->snapBuildRequests[4] = 0;
-  param_2->snapBuildRequests[5] = 0;
-  param_2->snapBuildRequests[6] = 0;
-  param_3->serverTime = 0;
-  param_3->snapTransientCount = 0;
-  param_3->snapBuildCount = 0;
-  param_3->snapBuildRequests[0] = 0;
-  param_3->snapBuildRequests[1] = 0;
-  param_3->snapBuildRequests[2] = 0;
-  param_3->snapBuildRequests[3] = 0;
-  param_3->snapBuildRequests[4] = 0;
-  param_3->snapBuildRequests[5] = 0;
-  param_3->snapBuildRequests[6] = 0;
-  memset(param_1,0,200);
-  param_2->serverTime = iVar2;
-  param_3->serverTime = iVar2;
-  iVar3 = g_svSnapshotData.firstClientSendIndex;
-  uVar18 = SvClient::ms_clientCount;
+  outCmdCurrent->serverTime = 0;
+  outCmdCurrent->snapTransientCount = 0;
+  outCmdCurrent->snapBuildCount = 0;
+  outCmdCurrent->snapBuildRequests[0] = 0;
+  outCmdCurrent->snapBuildRequests[1] = 0;
+  outCmdCurrent->snapBuildRequests[2] = 0;
+  outCmdCurrent->snapBuildRequests[3] = 0;
+  outCmdCurrent->snapBuildRequests[4] = 0;
+  outCmdCurrent->snapBuildRequests[5] = 0;
+  outCmdCurrent->snapBuildRequests[6] = 0;
+  outCmdArchived->serverTime = 0;
+  outCmdArchived->snapTransientCount = 0;
+  outCmdArchived->snapBuildCount = 0;
+  outCmdArchived->snapBuildRequests[0] = 0;
+  outCmdArchived->snapBuildRequests[1] = 0;
+  outCmdArchived->snapBuildRequests[2] = 0;
+  outCmdArchived->snapBuildRequests[3] = 0;
+  outCmdArchived->snapBuildRequests[4] = 0;
+  outCmdArchived->snapBuildRequests[5] = 0;
+  outCmdArchived->snapBuildRequests[6] = 0;
+  memset(outClientHasMessage,0,200);
+  outCmdCurrent->serverTime = serverTime;
+  outCmdArchived->serverTime = serverTime;
+  iVar2 = g_svSnapshotData.firstClientSendIndex;
+  uVar14 = SvClient::ms_clientCount;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      uVar15 = (int)(iVar3 + uVar19) % (int)uVar18;
+      uVar12 = (int)(iVar2 + uVar15) % (int)uVar14;
       if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar10 = (SvClientMP *)SvClient::GetCommonClient(uVar15);
-      pSVar11 = SvClient::GetCommonClient(uVar15);
-      SVar1 = pSVar11->state;
-      bVar6 = SV_SnapshotMP_ShouldGenerateSnapshotForClient(pSVar10);
-      if (((((bVar6) &&
-            (SV_SnapshotMP_TrackClientSilence(pSVar10,iVar2), (SVar1 & ~CS_RECONNECTING) != CS_FREE)
-            ) && (pSVar10->nextSnapshotTime <= pSVar8->time)) &&
-          (((pSVar10->deltaMessage < 0 || (-1 < pSVar10->deltaMessage - pSVar10->noDeltaSequence))
-           || (g_svSnapshotData.snapshotDelayNoDelta <= pSVar8->time - pSVar10->lastSnapshotSentTime
-              )))) &&
-         ((bVar6 = NetConnection::IsLocal(&pSVar10->clientConnection), !bVar6 ||
-          (pSVar8->time <= pSVar8->loopbackProcessStopTime)))) {
+      client = (SvClientMP *)SvClient::GetCommonClient(uVar12);
+      pSVar9 = SvClient::GetCommonClient(uVar12);
+      SVar1 = pSVar9->state;
+      bVar5 = SV_SnapshotMP_ShouldGenerateSnapshotForClient(client);
+      if (((((bVar5) &&
+            (SV_SnapshotMP_TrackClientSilence(client,serverTime),
+            (SVar1 & ~CS_RECONNECTING) != CS_FREE)) && (client->nextSnapshotTime <= pSVar7->time))
+          && (((client->deltaMessage < 0 || (-1 < client->deltaMessage - client->noDeltaSequence))
+              || (g_svSnapshotData.snapshotDelayNoDelta <=
+                  pSVar7->time - client->lastSnapshotSentTime)))) &&
+         ((bVar5 = NetConnection::IsLocal(&client->clientConnection), !bVar5 ||
+          (pSVar7->time <= pSVar7->loopbackProcessStopTime)))) {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar11 = SvClient::GetCommonClient(uVar15);
-        if (((((char)pSVar11[0x25a].lastUsercmd.weapon.weaponIdx == '\0') ||
-             (pSVar11[0x25a].lastUsercmd.inputTime < 1)) ||
-            (pSVar12 = SvClient::GetCommonClient(uVar15), pSVar12->state != CS_ACTIVE)) ||
-           (iVar7 = SV_SnapshotMP_GetPacketBackupCount(),
-           iVar17 = g_svSnapshotData.deltaSizeEstimate,
-           iVar7 <= (int)pSVar11[0x283].lastUsercmd.buttons - pSVar11[0x25a].lastUsercmd.inputTime))
-        {
-          iVar17 = g_svSnapshotData.baselineSizeEstimate;
+        pSVar9 = SvClient::GetCommonClient(uVar12);
+        if (((((char)pSVar9[0x25a].lastUsercmd.weapon.weaponIdx == '\0') ||
+             (pSVar9[0x25a].lastUsercmd.inputTime < 1)) ||
+            (pSVar10 = SvClient::GetCommonClient(uVar12), pSVar10->state != CS_ACTIVE)) ||
+           (iVar6 = SV_SnapshotMP_GetPacketBackupCount(), size = g_svSnapshotData.deltaSizeEstimate,
+           iVar6 <= (int)pSVar9[0x283].lastUsercmd.buttons - pSVar9[0x25a].lastUsercmd.inputTime)) {
+          size = g_svSnapshotData.baselineSizeEstimate;
         }
         Profile_Begin(0x14e);
-        pSVar13 = SvGameGlobalsMP::GetSvGameGlobalsMP();
-        if (pSVar13->rateLimitExceeded != false) {
+        pSVar11 = SvGameGlobalsMP::GetSvGameGlobalsMP();
+        if (pSVar11->rateLimitExceeded != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                              ,0x1f6,ASSERT_TYPE_ASSERT,"(!sv->rateLimitExceeded)",
                              "%s\n\tAttempting to reserve when bandwidth limit is already exceeded")
           ;
         }
-        bVar6 = SvBandwidthLimiter::Request(&pSVar13->bandwidthLimiter,iVar17);
-        if (!bVar6) {
-          g_svSnapshotData.firstClientSendIndex = uVar15;
-          pSVar13->rateLimitExceeded = true;
-          SvBandwidthLimiter::GetQuota(&pSVar13->bandwidthLimiter);
+        bVar5 = SvBandwidthLimiter::Request(&pSVar11->bandwidthLimiter,size);
+        if (!bVar5) {
+          g_svSnapshotData.firstClientSendIndex = uVar12;
+          pSVar11->rateLimitExceeded = true;
+          SvBandwidthLimiter::GetQuota(&pSVar11->bandwidthLimiter);
           Com_Printf(0x19,"[NET] Rate limit exceeded (quota %dB, needed %uB), first client is %u\n")
           ;
         }
         Profile_EndInternal((double *)0x0);
-        if (!bVar6) {
+        if (!bVar5) {
           return;
         }
-        pSVar10->snapshotSizeEstimate = iVar17;
-        param_1[(int)uVar15] = true;
-        if (pSVar10->testClient != TC_NONE) {
-          pSVar10->reliableAcknowledge = pSVar10->reliableSequence;
+        client->snapshotSizeEstimate = size;
+        outClientHasMessage[(int)uVar12] = true;
+        if (client->testClient != TC_NONE) {
+          client->reliableAcknowledge = client->reliableSequence;
         }
-        pBVar14 = SV_SnapWorkersMP_InitClientMessageRequest(uVar15);
+        buildRequest = SV_SnapWorkersMP_InitClientMessageRequest(uVar12);
         if ((SVar1 - CS_ZOMBIE & 0xfb) == 0) {
-          pSVar10->reliableSent = pSVar10->reliableSequence;
-          SV_SnapWorkersMP_RequestServerSnapshotBuild(pSVar10,param_2,param_3);
+          client->reliableSent = client->reliableSequence;
+          SV_SnapWorkersMP_RequestServerSnapshotBuild(client,outCmdCurrent,outCmdArchived);
         }
         else {
-          SV_SnapWorkersMP_StartClientMessageBuild(pBVar14);
+          SV_SnapWorkersMP_StartClientMessageBuild(buildRequest);
         }
       }
-      uVar19 = uVar19 + 1;
-    } while ((int)uVar19 < (int)uVar18);
+      uVar15 = uVar15 + 1;
+    } while ((int)uVar15 < (int)uVar14);
   }
   return;
 }
@@ -1220,7 +1221,7 @@ int __cdecl SV_SnapshotMP_GetPacketBackupCount(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_BuildSnapshotForClientCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_BuildSnapshotForClientCmd(void *cmdInfo)
 
 {
   SvClientMP *this;
@@ -1231,10 +1232,10 @@ void __cdecl SV_SnapWorkersMP_BuildSnapshotForClientCmd(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(*(uint *)param_1);
+  this = (SvClientMP *)SvClient::GetCommonClient(*(uint *)cmdInfo);
   SvClientMP::UpdatePing(this);
   SV_BuildClientSnapshot_InitClientSnapshotForClient
-            (this,*(int *)((longlong)param_1 + 4),(SvSnapshotIdentifier *)((longlong)param_1 + 8));
+            (this,*(int *)((longlong)cmdInfo + 4),(SvSnapshotIdentifier *)((longlong)cmdInfo + 8));
   SV_Timing_EndWorkerContext();
   return;
 }
@@ -1267,7 +1268,7 @@ void __cdecl SV_SnapWorkersMP_BuildSnapshotForClientCmd(void *param_1)
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_ProcessRequests(BuildServerSnapshotsCmd *param_1)
+void __cdecl SV_SnapWorkersMP_ProcessRequests(BuildServerSnapshotsCmd *requestCmd)
 
 {
   byte bVar1;
@@ -1288,12 +1289,12 @@ void __cdecl SV_SnapWorkersMP_ProcessRequests(BuildServerSnapshotsCmd *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == (BuildServerSnapshotsCmd *)0x0) {
+  if (requestCmd == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x316,ASSERT_TYPE_ASSERT,"( requestCmd )","%s");
   }
-  uVar9 = param_1->snapBuildRequests[0];
+  uVar9 = requestCmd->snapBuildRequests[0];
   uVar4 = 0;
   local_58 = 0;
   while( true ) {
@@ -1303,7 +1304,7 @@ void __cdecl SV_SnapWorkersMP_ProcessRequests(BuildServerSnapshotsCmd *param_1)
       if (6 < local_58) {
         return;
       }
-      uVar9 = param_1->snapBuildRequests[uVar4];
+      uVar9 = requestCmd->snapBuildRequests[uVar4];
     }
     uVar5 = LZCOUNT(uVar9);
     uVar7 = (int)uVar4 * 0x20 + uVar5;
@@ -1389,21 +1390,21 @@ void __cdecl SV_SnapWorkersMP_ProcessRequests(BuildServerSnapshotsCmd *param_1)
 
 void __cdecl
 SV_SnapWorkersMP_StartBuildClientSnapshots
-          (BuildServerSnapshotsCmd *param_1,BuildServerSnapshotsCmd *param_2)
+          (BuildServerSnapshotsCmd *requestCurrentCmd,BuildServerSnapshotsCmd *requestArchivedCmd)
 
 {
-  if (param_1 == (BuildServerSnapshotsCmd *)0x0) {
+  if (requestCurrentCmd == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x345,ASSERT_TYPE_ASSERT,"( requestCurrentCmd )","%s");
   }
-  if (param_2 == (BuildServerSnapshotsCmd *)0x0) {
+  if (requestArchivedCmd == (BuildServerSnapshotsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x346,ASSERT_TYPE_ASSERT,"( requestArchivedCmd )","%s");
   }
-  SV_SnapWorkersMP_ProcessRequests(param_1);
-  SV_SnapWorkersMP_ProcessRequests(param_2);
+  SV_SnapWorkersMP_ProcessRequests(requestCurrentCmd);
+  SV_SnapWorkersMP_ProcessRequests(requestArchivedCmd);
   return;
 }
 
@@ -1421,27 +1422,27 @@ SV_SnapWorkersMP_StartBuildClientSnapshots
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 serverSnapshot_t * __cdecl
-SV_SnapWorkersMP_FindExistingServerSnapshot(SvSnapshotIdentifier *param_1)
+SV_SnapWorkersMP_FindExistingServerSnapshot(SvSnapshotIdentifier *snapshotRequested)
 
 {
   int *piVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (SvSnapshotIdentifier *)0x0) {
+  if (snapshotRequested == (SvSnapshotIdentifier *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x34f,ASSERT_TYPE_ASSERT,"( snapshotRequested )","%s");
   }
   uVar3 = 0;
-  if (param_1->serverTime < 1) {
+  if (snapshotRequested->serverTime < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x350,ASSERT_TYPE_ASSERT,"( snapshotRequested->serverTime ) > ( 0 )",
                        "snapshotRequested->serverTime > 0\n\t%i, %i");
   }
   piVar1 = g_svSnapshotData.serverSnapshotTimes;
-  while (param_1->serverTime != *piVar1) {
+  while (snapshotRequested->serverTime != *piVar1) {
     uVar2 = (int)uVar3 + 1;
     uVar3 = (ulonglong)uVar2;
     piVar1 = piVar1 + 1;
@@ -1450,7 +1451,7 @@ SV_SnapWorkersMP_FindExistingServerSnapshot(SvSnapshotIdentifier *param_1)
     }
   }
   if ((g_svSnapshotData.snapshots[uVar3].entries.m_storageType != FULL) &&
-     (param_1->storageType != TRANSIENT)) {
+     (snapshotRequested->storageType != TRANSIENT)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x35a,ASSERT_TYPE_ASSERT,
@@ -1483,8 +1484,9 @@ SV_SnapWorkersMP_FindExistingServerSnapshot(SvSnapshotIdentifier *param_1)
 
 void __cdecl
 SV_SnapWorkersMP_GetClientSnapshotDelta
-          (BuildClientMessageRequest *param_1,clientSnapshot_t *param_2,SvSnapshotDelta *param_3,
-          SvSnapshotEntries *param_4,SvSnapshotEntries *param_5)
+          (BuildClientMessageRequest *clientMessageRequest,clientSnapshot_t *newSnapshot,
+          SvSnapshotDelta *outSnapDelta,SvSnapshotEntries *outOldEntries,
+          SvSnapshotEntries *outNewEntries)
 
 {
   uint uVar1;
@@ -1495,70 +1497,70 @@ SV_SnapWorkersMP_GetClientSnapshotDelta
   undefined8 uVar6;
   undefined8 uVar7;
   bool bVar8;
-  SvClientMP *pSVar9;
-  clientSnapshot_t *pcVar10;
+  SvClientMP *client;
+  clientSnapshot_t *pcVar9;
   int local_res8 [2];
   BandwidthMonitoringEventTypes local_res10 [2];
   
-  if (param_1 == (BuildClientMessageRequest *)0x0) {
+  if (clientMessageRequest == (BuildClientMessageRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x3c4,ASSERT_TYPE_ASSERT,"( clientMessageRequest != nullptr )","%s");
   }
-  if (param_2 == (clientSnapshot_t *)0x0) {
+  if (newSnapshot == (clientSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x3c5,ASSERT_TYPE_ASSERT,"( newSnapshot != nullptr )","%s");
   }
-  if (param_3 == (SvSnapshotDelta *)0x0) {
+  if (outSnapDelta == (SvSnapshotDelta *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x3c6,ASSERT_TYPE_ASSERT,"( outSnapDelta != nullptr )","%s");
   }
-  if (param_4 == (SvSnapshotEntries *)0x0) {
+  if (outOldEntries == (SvSnapshotEntries *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x3c7,ASSERT_TYPE_ASSERT,"( outOldEntries != nullptr )","%s");
   }
-  if (param_5 == (SvSnapshotEntries *)0x0) {
+  if (outNewEntries == (SvSnapshotEntries *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x3c8,ASSERT_TYPE_ASSERT,"( outNewEntries != nullptr )","%s");
   }
-  param_3->snapshotType = NONE;
-  param_3->oldServerTime = 0;
-  param_3->newServerTime = 0;
-  param_3->oldTimeDelta = 0;
-  param_3->newTimeDelta = 0;
-  param_4->m_storageType = FULL;
-  memset(param_4->m_first,0,0x50);
-  param_4->m_count[0] = 0;
-  param_4->m_count[1] = 0;
-  param_4->m_count[2] = 0;
-  param_4->m_count[3] = 0;
-  param_4->m_count[4] = 0;
-  param_4->m_count[5] = 0;
-  param_4->m_count[6] = 0;
-  param_4->m_count[7] = 0;
-  param_4->m_count[8] = 0;
-  param_4->m_count[9] = 0;
-  param_5->m_storageType = FULL;
-  memset(param_5->m_first,0,0x50);
-  param_5->m_count[0] = 0;
-  param_5->m_count[1] = 0;
-  param_5->m_count[2] = 0;
-  param_5->m_count[3] = 0;
-  param_5->m_count[4] = 0;
-  param_5->m_count[5] = 0;
-  param_5->m_count[6] = 0;
-  param_5->m_count[7] = 0;
-  param_5->m_count[8] = 0;
-  param_5->m_count[9] = 0;
-  if (param_2->baselineSnap != false) {
-    param_3->snapshotType = BASELINE;
-    param_3->newServerTime = param_2->serverTime;
-    param_3->newTimeDelta = param_2->timeDelta;
-    SV_SnapshotMP_AssignBaselineIndices(param_5);
+  outSnapDelta->snapshotType = NONE;
+  outSnapDelta->oldServerTime = 0;
+  outSnapDelta->newServerTime = 0;
+  outSnapDelta->oldTimeDelta = 0;
+  outSnapDelta->newTimeDelta = 0;
+  outOldEntries->m_storageType = FULL;
+  memset(outOldEntries->m_first,0,0x50);
+  outOldEntries->m_count[0] = 0;
+  outOldEntries->m_count[1] = 0;
+  outOldEntries->m_count[2] = 0;
+  outOldEntries->m_count[3] = 0;
+  outOldEntries->m_count[4] = 0;
+  outOldEntries->m_count[5] = 0;
+  outOldEntries->m_count[6] = 0;
+  outOldEntries->m_count[7] = 0;
+  outOldEntries->m_count[8] = 0;
+  outOldEntries->m_count[9] = 0;
+  outNewEntries->m_storageType = FULL;
+  memset(outNewEntries->m_first,0,0x50);
+  outNewEntries->m_count[0] = 0;
+  outNewEntries->m_count[1] = 0;
+  outNewEntries->m_count[2] = 0;
+  outNewEntries->m_count[3] = 0;
+  outNewEntries->m_count[4] = 0;
+  outNewEntries->m_count[5] = 0;
+  outNewEntries->m_count[6] = 0;
+  outNewEntries->m_count[7] = 0;
+  outNewEntries->m_count[8] = 0;
+  outNewEntries->m_count[9] = 0;
+  if (newSnapshot->baselineSnap != false) {
+    outSnapDelta->snapshotType = BASELINE;
+    outSnapDelta->newServerTime = newSnapshot->serverTime;
+    outSnapDelta->newTimeDelta = newSnapshot->timeDelta;
+    SV_SnapshotMP_AssignBaselineIndices(outNewEntries);
     return;
   }
   if (SvClient::ms_allocatedType != MP) {
@@ -1566,18 +1568,19 @@ SV_SnapWorkersMP_GetClientSnapshotDelta
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar9 = (SvClientMP *)SvClient::GetCommonClient(param_1->clientIndex);
-  uVar1 = (pSVar9->netchan).outgoingSequence;
+  client = (SvClientMP *)SvClient::GetCommonClient(clientMessageRequest->clientIndex);
+  uVar1 = (client->netchan).outgoingSequence;
   if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x41e,
                        ASSERT_TYPE_ASSERT,"( sequence ) >= ( 0 )","sequence >= 0\n\t%i, %i");
   }
   bVar8 = SV_SnapshotMP_ShouldWriteBlindDelta
-                    (pSVar9,param_1->serverTime,param_1->deltaMessage,param_1->hasAckedBaselineData,
-                     pSVar9->m_frameInfo[uVar1 & 0x3f].snapshotClientStorageType,local_res8);
+                    (client,clientMessageRequest->serverTime,clientMessageRequest->deltaMessage,
+                     clientMessageRequest->hasAckedBaselineData,
+                     client->m_frameInfo[uVar1 & 0x3f].snapshotClientStorageType,local_res8);
   if (bVar8) {
-    if (local_res8[0] <= param_1->deltaMessage) {
+    if (local_res8[0] <= clientMessageRequest->deltaMessage) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x3df,ASSERT_TYPE_ASSERT,
@@ -1587,77 +1590,81 @@ SV_SnapWorkersMP_GetClientSnapshotDelta
   }
   else {
     local_res8[0] =
-         SV_SnapshotMP_UpdateDeltaMessageSequence(pSVar9,param_1->deltaMessage,false,false);
+         SV_SnapshotMP_UpdateDeltaMessageSequence
+                   (client,clientMessageRequest->deltaMessage,false,false);
   }
-  pcVar10 = SV_SnapshotMP_FindClientDeltaSnapshot
-                      (param_1->clientIndex,local_res8[0],param_1->connState,
-                       param_1->hasAckedBaselineData,param_2,local_res10);
-  if (pcVar10 == (clientSnapshot_t *)0x0) {
+  pcVar9 = SV_SnapshotMP_FindClientDeltaSnapshot
+                     (clientMessageRequest->clientIndex,local_res8[0],
+                      clientMessageRequest->connState,clientMessageRequest->hasAckedBaselineData,
+                      newSnapshot,local_res10);
+  if (pcVar9 == (clientSnapshot_t *)0x0) {
     SV_BandwidthProfile_RecordEvent(-1,"nodelta:client %d,event %d");
-    param_3->snapshotType = NODELTA;
-    param_3->newServerTime = param_2->serverTime;
-    param_3->newTimeDelta = param_2->timeDelta;
-    SV_SnapshotMP_AssignBaselineIndices(param_4);
+    outSnapDelta->snapshotType = NODELTA;
+    outSnapDelta->newServerTime = newSnapshot->serverTime;
+    outSnapDelta->newTimeDelta = newSnapshot->timeDelta;
+    SV_SnapshotMP_AssignBaselineIndices(outOldEntries);
   }
   else {
-    param_3->snapshotType = DELTA;
-    param_3->oldServerTime = pcVar10->serverTime;
-    param_3->newServerTime = param_2->serverTime;
-    param_3->oldTimeDelta = pcVar10->timeDelta;
-    param_3->newTimeDelta = param_2->timeDelta;
-    param_4->m_storageType = (pcVar10->serverEntries).m_storageType;
-    lVar2 = (pcVar10->serverEntries).m_first[1];
-    lVar3 = (pcVar10->serverEntries).m_first[2];
-    lVar4 = (pcVar10->serverEntries).m_first[3];
-    param_4->m_first[0] = (pcVar10->serverEntries).m_first[0];
-    param_4->m_first[1] = lVar2;
-    param_4->m_first[2] = lVar3;
-    param_4->m_first[3] = lVar4;
-    lVar2 = (pcVar10->serverEntries).m_first[5];
-    lVar3 = (pcVar10->serverEntries).m_first[6];
-    lVar4 = (pcVar10->serverEntries).m_first[7];
-    param_4->m_first[4] = (pcVar10->serverEntries).m_first[4];
-    param_4->m_first[5] = lVar2;
-    param_4->m_first[6] = lVar3;
-    param_4->m_first[7] = lVar4;
-    lVar2 = (pcVar10->serverEntries).m_first[9];
-    param_4->m_first[8] = (pcVar10->serverEntries).m_first[8];
-    param_4->m_first[9] = lVar2;
-    uVar5 = *(undefined8 *)((pcVar10->serverEntries).m_count + 2);
-    uVar6 = *(undefined8 *)((pcVar10->serverEntries).m_count + 4);
-    uVar7 = *(undefined8 *)((pcVar10->serverEntries).m_count + 6);
-    *(undefined8 *)param_4->m_count = *(undefined8 *)(pcVar10->serverEntries).m_count;
-    *(undefined8 *)(param_4->m_count + 2) = uVar5;
-    *(undefined8 *)(param_4->m_count + 4) = uVar6;
-    *(undefined8 *)(param_4->m_count + 6) = uVar7;
-    *(undefined8 *)(param_4->m_count + 8) = *(undefined8 *)((pcVar10->serverEntries).m_count + 8);
+    outSnapDelta->snapshotType = DELTA;
+    outSnapDelta->oldServerTime = pcVar9->serverTime;
+    outSnapDelta->newServerTime = newSnapshot->serverTime;
+    outSnapDelta->oldTimeDelta = pcVar9->timeDelta;
+    outSnapDelta->newTimeDelta = newSnapshot->timeDelta;
+    outOldEntries->m_storageType = (pcVar9->serverEntries).m_storageType;
+    lVar2 = (pcVar9->serverEntries).m_first[1];
+    lVar3 = (pcVar9->serverEntries).m_first[2];
+    lVar4 = (pcVar9->serverEntries).m_first[3];
+    outOldEntries->m_first[0] = (pcVar9->serverEntries).m_first[0];
+    outOldEntries->m_first[1] = lVar2;
+    outOldEntries->m_first[2] = lVar3;
+    outOldEntries->m_first[3] = lVar4;
+    lVar2 = (pcVar9->serverEntries).m_first[5];
+    lVar3 = (pcVar9->serverEntries).m_first[6];
+    lVar4 = (pcVar9->serverEntries).m_first[7];
+    outOldEntries->m_first[4] = (pcVar9->serverEntries).m_first[4];
+    outOldEntries->m_first[5] = lVar2;
+    outOldEntries->m_first[6] = lVar3;
+    outOldEntries->m_first[7] = lVar4;
+    lVar2 = (pcVar9->serverEntries).m_first[9];
+    outOldEntries->m_first[8] = (pcVar9->serverEntries).m_first[8];
+    outOldEntries->m_first[9] = lVar2;
+    uVar5 = *(undefined8 *)((pcVar9->serverEntries).m_count + 2);
+    uVar6 = *(undefined8 *)((pcVar9->serverEntries).m_count + 4);
+    uVar7 = *(undefined8 *)((pcVar9->serverEntries).m_count + 6);
+    *(undefined8 *)outOldEntries->m_count = *(undefined8 *)(pcVar9->serverEntries).m_count;
+    *(undefined8 *)(outOldEntries->m_count + 2) = uVar5;
+    *(undefined8 *)(outOldEntries->m_count + 4) = uVar6;
+    *(undefined8 *)(outOldEntries->m_count + 6) = uVar7;
+    *(undefined8 *)(outOldEntries->m_count + 8) =
+         *(undefined8 *)((pcVar9->serverEntries).m_count + 8);
   }
-  param_5->m_storageType = (param_2->serverEntries).m_storageType;
-  lVar2 = (param_2->serverEntries).m_first[1];
-  lVar3 = (param_2->serverEntries).m_first[2];
-  lVar4 = (param_2->serverEntries).m_first[3];
-  param_5->m_first[0] = (param_2->serverEntries).m_first[0];
-  param_5->m_first[1] = lVar2;
-  param_5->m_first[2] = lVar3;
-  param_5->m_first[3] = lVar4;
-  lVar2 = (param_2->serverEntries).m_first[5];
-  lVar3 = (param_2->serverEntries).m_first[6];
-  lVar4 = (param_2->serverEntries).m_first[7];
-  param_5->m_first[4] = (param_2->serverEntries).m_first[4];
-  param_5->m_first[5] = lVar2;
-  param_5->m_first[6] = lVar3;
-  param_5->m_first[7] = lVar4;
-  lVar2 = (param_2->serverEntries).m_first[9];
-  param_5->m_first[8] = (param_2->serverEntries).m_first[8];
-  param_5->m_first[9] = lVar2;
-  uVar5 = *(undefined8 *)((param_2->serverEntries).m_count + 2);
-  uVar6 = *(undefined8 *)((param_2->serverEntries).m_count + 4);
-  uVar7 = *(undefined8 *)((param_2->serverEntries).m_count + 6);
-  *(undefined8 *)param_5->m_count = *(undefined8 *)(param_2->serverEntries).m_count;
-  *(undefined8 *)(param_5->m_count + 2) = uVar5;
-  *(undefined8 *)(param_5->m_count + 4) = uVar6;
-  *(undefined8 *)(param_5->m_count + 6) = uVar7;
-  *(undefined8 *)(param_5->m_count + 8) = *(undefined8 *)((param_2->serverEntries).m_count + 8);
+  outNewEntries->m_storageType = (newSnapshot->serverEntries).m_storageType;
+  lVar2 = (newSnapshot->serverEntries).m_first[1];
+  lVar3 = (newSnapshot->serverEntries).m_first[2];
+  lVar4 = (newSnapshot->serverEntries).m_first[3];
+  outNewEntries->m_first[0] = (newSnapshot->serverEntries).m_first[0];
+  outNewEntries->m_first[1] = lVar2;
+  outNewEntries->m_first[2] = lVar3;
+  outNewEntries->m_first[3] = lVar4;
+  lVar2 = (newSnapshot->serverEntries).m_first[5];
+  lVar3 = (newSnapshot->serverEntries).m_first[6];
+  lVar4 = (newSnapshot->serverEntries).m_first[7];
+  outNewEntries->m_first[4] = (newSnapshot->serverEntries).m_first[4];
+  outNewEntries->m_first[5] = lVar2;
+  outNewEntries->m_first[6] = lVar3;
+  outNewEntries->m_first[7] = lVar4;
+  lVar2 = (newSnapshot->serverEntries).m_first[9];
+  outNewEntries->m_first[8] = (newSnapshot->serverEntries).m_first[8];
+  outNewEntries->m_first[9] = lVar2;
+  uVar5 = *(undefined8 *)((newSnapshot->serverEntries).m_count + 2);
+  uVar6 = *(undefined8 *)((newSnapshot->serverEntries).m_count + 4);
+  uVar7 = *(undefined8 *)((newSnapshot->serverEntries).m_count + 6);
+  *(undefined8 *)outNewEntries->m_count = *(undefined8 *)(newSnapshot->serverEntries).m_count;
+  *(undefined8 *)(outNewEntries->m_count + 2) = uVar5;
+  *(undefined8 *)(outNewEntries->m_count + 4) = uVar6;
+  *(undefined8 *)(outNewEntries->m_count + 6) = uVar7;
+  *(undefined8 *)(outNewEntries->m_count + 8) =
+       *(undefined8 *)((newSnapshot->serverEntries).m_count + 8);
   return;
 }
 
@@ -1684,19 +1691,19 @@ SV_SnapWorkersMP_GetClientSnapshotDelta
 
 clientSnapshot_t * __cdecl
 SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap
-          (int param_1,serverSnapshot_t *param_2,BuildServerSnapRequest *param_3)
+          (int clientIndex,serverSnapshot_t *serverSnap,BuildServerSnapRequest *buildRequest)
 
 {
   SvClientMP *this;
-  clientSnapshot_t *pcVar1;
+  clientSnapshot_t *outNextSnap;
   SvSnapshotIdentifier local_res18;
   
-  if (param_3 == (BuildServerSnapRequest *)0x0) {
+  if (buildRequest == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x40d,ASSERT_TYPE_ASSERT,"( buildRequest != nullptr )","%s");
   }
-  if (6 < (uint)(param_1 >> 5)) {
+  if (6 < (uint)(clientIndex >> 5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x40e,ASSERT_TYPE_ASSERT,
@@ -1710,10 +1717,10 @@ SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  local_res18 = param_3->buildInfo;
-  if ((param_3->clientTransientMask[(longlong)param_1 >> 5] & 0x80000000U >> ((byte)param_1 & 0x1f))
-      == 0) {
+  this = (SvClientMP *)SvClient::GetCommonClient(clientIndex);
+  local_res18 = buildRequest->buildInfo;
+  if ((buildRequest->clientTransientMask[(longlong)clientIndex >> 5] &
+      0x80000000U >> ((byte)clientIndex & 0x1f)) == 0) {
     if (local_res18.storageType != FULL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
@@ -1725,9 +1732,10 @@ SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap
   else {
     local_res18.storageType = TRANSIENT;
   }
-  pcVar1 = SvClientMP::GetUnsentSnapshotForSequence(this,(this->netchan).outgoingSequence);
-  SV_BuildClientSnapshot_PopulateClientSnapWithServerSnap(param_1,param_2,&local_res18,pcVar1);
-  return pcVar1;
+  outNextSnap = SvClientMP::GetUnsentSnapshotForSequence(this,(this->netchan).outgoingSequence);
+  SV_BuildClientSnapshot_PopulateClientSnapWithServerSnap
+            (clientIndex,serverSnap,&local_res18,outNextSnap);
+  return outNextSnap;
 }
 
 
@@ -1737,8 +1745,8 @@ SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap
 
 bool __cdecl
 SV_SnapWorkersMP_FindServerMessageRequest
-          (int param_1,SvSnapshotDelta *param_2,SvSnapshotEntries *param_3,
-          SvSnapshotEntries *param_4,BuildServerMessageCmd *param_5,int param_6)
+          (int clientIndex,SvSnapshotDelta *snapDelta,SvSnapshotEntries *oldEntries,
+          SvSnapshotEntries *newEntries,BuildServerMessageCmd *builders,int numBuilders)
 
 {
   longlong lVar1;
@@ -1749,18 +1757,18 @@ SV_SnapWorkersMP_FindServerMessageRequest
   uint uVar6;
   BuildServerMessageCmd *pBVar7;
   
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x427,ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 200 )",
                        "clientIndex doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
   }
-  if (param_5 == (BuildServerMessageCmd *)0x0) {
+  if (builders == (BuildServerMessageCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x428,ASSERT_TYPE_ASSERT,"( builders != nullptr )","%s");
   }
-  if (10 < param_6) {
+  if (10 < numBuilders) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x429,ASSERT_TYPE_ASSERT,"( numBuilders ) <= ( 10 )",
@@ -1768,18 +1776,18 @@ SV_SnapWorkersMP_FindServerMessageRequest
   }
   uVar6 = 0;
   iVar5 = 0;
-  if (0 < param_6) {
+  if (0 < numBuilders) {
     do {
-      pBVar7 = param_5 + iVar5;
+      pBVar7 = builders + iVar5;
       lVar1._0_4_ = (pBVar7->snapDelta).snapshotType;
       lVar1._4_4_ = (pBVar7->snapDelta).oldServerTime;
-      lVar2._0_4_ = param_2->snapshotType;
-      lVar2._4_4_ = param_2->oldServerTime;
+      lVar2._0_4_ = snapDelta->snapshotType;
+      lVar2._4_4_ = snapDelta->oldServerTime;
       if (((lVar1 == lVar2) &&
           (lVar3._0_4_ = (pBVar7->snapDelta).newServerTime,
-          lVar3._4_4_ = (pBVar7->snapDelta).oldTimeDelta, lVar4._0_4_ = param_2->newServerTime,
-          lVar4._4_4_ = param_2->oldTimeDelta, lVar3 == lVar4)) &&
-         ((pBVar7->snapDelta).newTimeDelta == param_2->newTimeDelta)) {
+          lVar3._4_4_ = (pBVar7->snapDelta).oldTimeDelta, lVar4._0_4_ = snapDelta->newServerTime,
+          lVar4._4_4_ = snapDelta->oldTimeDelta, lVar3 == lVar4)) &&
+         ((pBVar7->snapDelta).newTimeDelta == snapDelta->newTimeDelta)) {
         if (199 < pBVar7->clientCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
@@ -1789,7 +1797,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
                              "builder->clientCount doesn\'t index ARRAY_COUNT( builder->clients )\n\t%i not in [0, %i)"
                             );
         }
-        pBVar7->clients[pBVar7->clientCount] = (uchar)param_1;
+        pBVar7->clients[pBVar7->clientCount] = (uchar)clientIndex;
         pBVar7->clientCount = pBVar7->clientCount + '\x01';
         while( true ) {
           if (9 < uVar6) {
@@ -1801,7 +1809,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
                                "typeIndex doesn\'t index ARRAY_COUNT( m_first )\n\t%i not in [0, %i)"
                               );
           }
-          if ((pBVar7->oldEntries).m_first[(int)uVar6] != param_3->m_first[(int)uVar6]) {
+          if ((pBVar7->oldEntries).m_first[(int)uVar6] != oldEntries->m_first[(int)uVar6]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                ,0x43e,ASSERT_TYPE_ASSERT,
@@ -1826,7 +1834,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
                                "typeIndex doesn\'t index ARRAY_COUNT( m_first )\n\t%i not in [0, %i)"
                               );
           }
-          if ((pBVar7->newEntries).m_first[(int)uVar6] != param_4->m_first[(int)uVar6]) {
+          if ((pBVar7->newEntries).m_first[(int)uVar6] != newEntries->m_first[(int)uVar6]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                ,0x43f,ASSERT_TYPE_ASSERT,
@@ -1851,7 +1859,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
                                "typeIndex doesn\'t index ARRAY_COUNT( m_count )\n\t%i not in [0, %i)"
                               );
           }
-          if ((pBVar7->oldEntries).m_count[(int)uVar6] != param_3->m_count[(int)uVar6]) break;
+          if ((pBVar7->oldEntries).m_count[(int)uVar6] != oldEntries->m_count[(int)uVar6]) break;
           if (9 < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp_types.h"
@@ -1870,7 +1878,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
                                "typeIndex doesn\'t index ARRAY_COUNT( m_count )\n\t%i not in [0, %i)"
                               );
           }
-          if ((pBVar7->newEntries).m_count[(int)uVar6] != param_4->m_count[(int)uVar6]) {
+          if ((pBVar7->newEntries).m_count[(int)uVar6] != newEntries->m_count[(int)uVar6]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                ,0x441,ASSERT_TYPE_ASSERT,
@@ -1889,7 +1897,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
                            ,"%s\n\t( bufferType ) = %i");
       }
       iVar5 = iVar5 + 1;
-    } while (iVar5 < param_6);
+    } while (iVar5 < numBuilders);
   }
   return false;
 }
@@ -1915,7 +1923,7 @@ SV_SnapWorkersMP_FindServerMessageRequest
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl SV_Client_GetMpClientIndex(SvClientMP *param_1)
+uint __cdecl SV_Client_GetMpClientIndex(SvClientMP *client)
 
 {
   uint uVar1;
@@ -1927,7 +1935,7 @@ uint __cdecl SV_Client_GetMpClientIndex(SvClientMP *param_1)
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
   pSVar2 = SvClient::GetCommonClient(0);
-  uVar1 = (uint)(((longlong)param_1 - (longlong)pSVar2) / 0x5ca60);
+  uVar1 = (uint)(((longlong)client - (longlong)pSVar2) / 0x5ca60);
   if (199 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x430,
@@ -1958,43 +1966,43 @@ uint __cdecl SV_Client_GetMpClientIndex(SvClientMP *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl SV_SnapWorkersMP_StartBuildServerMessage(BuildServerMessageCmd *param_1)
+bool __cdecl SV_SnapWorkersMP_StartBuildServerMessage(BuildServerMessageCmd *builder)
 
 {
   byte bVar1;
   long lVar2;
   int iVar3;
   bool bVar4;
-  BuildClientMessageRequest *pBVar5;
-  uint uVar6;
-  longlong lVar7;
+  BuildClientMessageRequest *buildRequest;
+  uint uVar5;
+  longlong lVar6;
   uint local_res8 [2];
   
   lVar2 = s_numAllocatedServerMessages;
-  if (param_1 == (BuildServerMessageCmd *)0x0) {
+  if (builder == (BuildServerMessageCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x47f,ASSERT_TYPE_ASSERT,"( builder )","%s");
   }
-  if (g_svSnapshotData.snapServerMessageMinClients <= (int)(uint)param_1->clientCount) {
+  if (g_svSnapshotData.snapServerMessageMinClients <= (int)(uint)builder->clientCount) {
     LOCK();
     UNLOCK();
     if (s_numAllocatedServerMessages < g_svSnapshotData.maxServerMessages) {
       iVar3 = s_numAllocatedServerMessages + 1;
-      param_1->bufferIndex = s_numAllocatedServerMessages;
+      builder->bufferIndex = s_numAllocatedServerMessages;
       s_numAllocatedServerMessages = iVar3;
       if (g_svSnapshotData.snapBuildOnWorker != false) {
-        Sys_AddWorkerCmd(WRKCMD_BUILD_SERVER_MESSAGE,param_1);
+        Sys_AddWorkerCmd(WRKCMD_BUILD_SERVER_MESSAGE,builder);
         return true;
       }
       if ((uint)lVar2 < (uint)g_svSnapshotData.maxServerMessages) {
         SV_Timing_StartWorkerContext();
         bVar4 = SV_SnapshotMP_WriteServerMessage
-                          (&param_1->snapDelta,&param_1->oldEntries,&param_1->newEntries,
-                           param_1->bufferIndex,local_res8);
-        lVar7 = 0;
+                          (&builder->snapDelta,&builder->oldEntries,&builder->newEntries,
+                           builder->bufferIndex,local_res8);
+        lVar6 = 0;
         if (bVar4) {
-          uVar6 = param_1->bufferIndex;
+          uVar5 = builder->bufferIndex;
           if (local_res8[0] == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
@@ -2003,24 +2011,24 @@ bool __cdecl SV_SnapWorkersMP_StartBuildServerMessage(BuildServerMessageCmd *par
           }
         }
         else {
-          uVar6 = 0xffffffff;
+          uVar5 = 0xffffffff;
           local_res8[0] = 0;
         }
-        bVar1 = param_1->clientCount;
+        bVar1 = builder->clientCount;
         if ((ulonglong)bVar1 != 0) {
           do {
-            pBVar5 = g_svSnapshotData.clientMsgRequest + param_1->clients[lVar7];
-            if ((uint)param_1->clients[lVar7] != pBVar5->clientIndex) {
+            buildRequest = g_svSnapshotData.clientMsgRequest + builder->clients[lVar6];
+            if ((uint)builder->clients[lVar6] != buildRequest->clientIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                  ,0x57a,ASSERT_TYPE_ASSERT,
                                  "( clientIndex == clientBuildRequest->clientIndex )","%s");
             }
-            pBVar5->serverMessageIndex = uVar6;
-            pBVar5->serverMessageSize = local_res8[0];
-            SV_SnapWorkersMP_StartClientMessageBuild(pBVar5);
-            lVar7 = lVar7 + 1;
-          } while (lVar7 < (longlong)(ulonglong)bVar1);
+            buildRequest->serverMessageIndex = uVar5;
+            buildRequest->serverMessageSize = local_res8[0];
+            SV_SnapWorkersMP_StartClientMessageBuild(buildRequest);
+            lVar6 = lVar6 + 1;
+          } while (lVar6 < (longlong)(ulonglong)bVar1);
         }
         SV_Timing_EndWorkerContext();
         return true;
@@ -2061,19 +2069,19 @@ bool __cdecl SV_SnapWorkersMP_StartBuildServerMessage(BuildServerMessageCmd *par
 
 void __cdecl
 SV_SnapWorkersMP_BuildServerMessagesFromServerSnap
-          (serverSnapshot_t *param_1,BuildServerSnapRequest *param_2)
+          (serverSnapshot_t *serverSnap,BuildServerSnapRequest *buildRequest)
 
 {
   byte bVar1;
   byte bVar2;
   bool bVar3;
-  clientSnapshot_t *pcVar4;
-  BuildClientMessageRequest *pBVar5;
-  uint *puVar6;
-  uchar *puVar7;
-  longlong lVar8;
-  uchar *puVar9;
-  int iVar10;
+  clientSnapshot_t *newSnapshot;
+  BuildClientMessageRequest *pBVar4;
+  uint *puVar5;
+  uchar *puVar6;
+  longlong lVar7;
+  uchar *puVar8;
+  int iVar9;
   undefined1 auStackY_14b8 [32];
   SvSnapshotDelta local_1478;
   SvSnapshotEntries local_1458;
@@ -2082,12 +2090,12 @@ SV_SnapWorkersMP_BuildServerMessagesFromServerSnap
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_14b8;
-  if (param_1 == (serverSnapshot_t *)0x0) {
+  if (serverSnap == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x4a1,ASSERT_TYPE_ASSERT,"( serverSnap )","%s");
   }
-  if (param_2 == (BuildServerSnapRequest *)0x0) {
+  if (buildRequest == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x4a2,ASSERT_TYPE_ASSERT,"( buildRequest )","%s");
@@ -2099,18 +2107,20 @@ SV_SnapWorkersMP_BuildServerMessagesFromServerSnap
                        "g_svSnapshotData.maxServerMessages not in [0, MAX_SERVER_MESSAGES]\n\t%u not in [0, %u]"
                       );
   }
-  bVar1 = param_2->clientCount;
-  iVar10 = 0;
+  bVar1 = buildRequest->clientCount;
+  iVar9 = 0;
   if ((ulonglong)bVar1 != 0) {
-    lVar8 = 0;
-    puVar6 = local_1358[0].oldEntries.m_count;
+    lVar7 = 0;
+    puVar5 = local_1358[0].oldEntries.m_count;
     do {
-      bVar2 = param_2->clients[lVar8];
-      pBVar5 = g_svSnapshotData.clientMsgRequest + bVar2;
-      pcVar4 = SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap((uint)bVar2,param_1,param_2);
-      SV_SnapWorkersMP_GetClientSnapshotDelta(pBVar5,pcVar4,&local_1478,&local_1458,&local_13d8);
+      bVar2 = buildRequest->clients[lVar7];
+      pBVar4 = g_svSnapshotData.clientMsgRequest + bVar2;
+      newSnapshot = SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap
+                              ((uint)bVar2,serverSnap,buildRequest);
+      SV_SnapWorkersMP_GetClientSnapshotDelta
+                (pBVar4,newSnapshot,&local_1478,&local_1458,&local_13d8);
       bVar3 = SV_SnapWorkersMP_FindServerMessageRequest
-                        ((uint)bVar2,&local_1478,&local_1458,&local_13d8,local_1358,iVar10);
+                        ((uint)bVar2,&local_1478,&local_1458,&local_13d8,local_1358,iVar9);
       if (!bVar3) {
         if (199 < bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2127,83 +2137,83 @@ SV_SnapWorkersMP_BuildServerMessagesFromServerSnap
                              "g_svSnapshotData.maxServerMessages not in [0, MAX_SERVER_MESSAGES]\n\t%u not in [0, %u]"
                             );
         }
-        if (iVar10 < 10) {
-          *(undefined8 *)(puVar6 + -0x1c) = local_1478._0_8_;
-          *(undefined8 *)(puVar6 + -0x1a) = local_1478._8_8_;
-          puVar6[-0x18] = local_1478.newTimeDelta;
-          memset(puVar6 + 0x2a,0,200);
-          iVar10 = iVar10 + 1;
-          ((SvSnapshotEntries *)(puVar6 + -0x16))->m_storageType = local_1458.m_storageType;
-          *(long64 *)(puVar6 + -0x14) = local_1458.m_first[0];
-          *(long64 *)(puVar6 + -0x12) = local_1458.m_first[1];
-          *(long64 *)(puVar6 + -0x10) = local_1458.m_first[2];
-          *(long64 *)(puVar6 + -0xe) = local_1458.m_first[3];
-          *(long64 *)(puVar6 + -0xc) = local_1458.m_first[4];
-          *(long64 *)(puVar6 + -10) = local_1458.m_first[5];
-          *(long64 *)(puVar6 + -8) = local_1458.m_first[6];
-          *(long64 *)(puVar6 + -6) = local_1458.m_first[7];
-          *(long64 *)(puVar6 + -4) = local_1458.m_first[8];
-          *(long64 *)(puVar6 + -2) = local_1458.m_first[9];
-          *(undefined8 *)puVar6 = local_1458.m_count._0_8_;
-          *(undefined8 *)(puVar6 + 2) = local_1458.m_count._8_8_;
-          *(undefined8 *)(puVar6 + 4) = local_1458.m_count._16_8_;
-          *(undefined8 *)(puVar6 + 6) = local_1458.m_count._24_8_;
-          *(undefined8 *)(puVar6 + 8) = local_1458.m_count._32_8_;
-          *(SvSnapshotStorageType *)(puVar6 + 10) = local_13d8.m_storageType;
-          *(long64 *)(puVar6 + 0xc) = local_13d8.m_first[0];
-          *(long64 *)(puVar6 + 0xe) = local_13d8.m_first[1];
-          *(long64 *)(puVar6 + 0x10) = local_13d8.m_first[2];
-          *(long64 *)(puVar6 + 0x12) = local_13d8.m_first[3];
-          *(long64 *)(puVar6 + 0x14) = local_13d8.m_first[4];
-          *(long64 *)(puVar6 + 0x16) = local_13d8.m_first[5];
-          *(long64 *)(puVar6 + 0x18) = local_13d8.m_first[6];
-          *(long64 *)(puVar6 + 0x1a) = local_13d8.m_first[7];
-          *(long64 *)(puVar6 + 0x1c) = local_13d8.m_first[8];
-          *(long64 *)(puVar6 + 0x1e) = local_13d8.m_first[9];
-          *(undefined8 *)(puVar6 + 0x20) = local_13d8.m_count._0_8_;
-          *(undefined8 *)(puVar6 + 0x22) = local_13d8.m_count._8_8_;
-          *(undefined8 *)(puVar6 + 0x24) = local_13d8.m_count._16_8_;
-          *(undefined8 *)(puVar6 + 0x26) = local_13d8.m_count._24_8_;
-          *(undefined8 *)(puVar6 + 0x28) = local_13d8.m_count._32_8_;
-          *(undefined1 *)(puVar6 + 0x5c) = 0;
-          *(byte *)(puVar6 + 0x2a) = bVar2;
-          *(char *)(puVar6 + 0x5c) = *(char *)(puVar6 + 0x5c) + '\x01';
-          puVar6 = puVar6 + 0x7a;
+        if (iVar9 < 10) {
+          *(undefined8 *)(puVar5 + -0x1c) = local_1478._0_8_;
+          *(undefined8 *)(puVar5 + -0x1a) = local_1478._8_8_;
+          puVar5[-0x18] = local_1478.newTimeDelta;
+          memset(puVar5 + 0x2a,0,200);
+          iVar9 = iVar9 + 1;
+          ((SvSnapshotEntries *)(puVar5 + -0x16))->m_storageType = local_1458.m_storageType;
+          *(long64 *)(puVar5 + -0x14) = local_1458.m_first[0];
+          *(long64 *)(puVar5 + -0x12) = local_1458.m_first[1];
+          *(long64 *)(puVar5 + -0x10) = local_1458.m_first[2];
+          *(long64 *)(puVar5 + -0xe) = local_1458.m_first[3];
+          *(long64 *)(puVar5 + -0xc) = local_1458.m_first[4];
+          *(long64 *)(puVar5 + -10) = local_1458.m_first[5];
+          *(long64 *)(puVar5 + -8) = local_1458.m_first[6];
+          *(long64 *)(puVar5 + -6) = local_1458.m_first[7];
+          *(long64 *)(puVar5 + -4) = local_1458.m_first[8];
+          *(long64 *)(puVar5 + -2) = local_1458.m_first[9];
+          *(undefined8 *)puVar5 = local_1458.m_count._0_8_;
+          *(undefined8 *)(puVar5 + 2) = local_1458.m_count._8_8_;
+          *(undefined8 *)(puVar5 + 4) = local_1458.m_count._16_8_;
+          *(undefined8 *)(puVar5 + 6) = local_1458.m_count._24_8_;
+          *(undefined8 *)(puVar5 + 8) = local_1458.m_count._32_8_;
+          *(SvSnapshotStorageType *)(puVar5 + 10) = local_13d8.m_storageType;
+          *(long64 *)(puVar5 + 0xc) = local_13d8.m_first[0];
+          *(long64 *)(puVar5 + 0xe) = local_13d8.m_first[1];
+          *(long64 *)(puVar5 + 0x10) = local_13d8.m_first[2];
+          *(long64 *)(puVar5 + 0x12) = local_13d8.m_first[3];
+          *(long64 *)(puVar5 + 0x14) = local_13d8.m_first[4];
+          *(long64 *)(puVar5 + 0x16) = local_13d8.m_first[5];
+          *(long64 *)(puVar5 + 0x18) = local_13d8.m_first[6];
+          *(long64 *)(puVar5 + 0x1a) = local_13d8.m_first[7];
+          *(long64 *)(puVar5 + 0x1c) = local_13d8.m_first[8];
+          *(long64 *)(puVar5 + 0x1e) = local_13d8.m_first[9];
+          *(undefined8 *)(puVar5 + 0x20) = local_13d8.m_count._0_8_;
+          *(undefined8 *)(puVar5 + 0x22) = local_13d8.m_count._8_8_;
+          *(undefined8 *)(puVar5 + 0x24) = local_13d8.m_count._16_8_;
+          *(undefined8 *)(puVar5 + 0x26) = local_13d8.m_count._24_8_;
+          *(undefined8 *)(puVar5 + 0x28) = local_13d8.m_count._32_8_;
+          *(undefined1 *)(puVar5 + 0x5c) = 0;
+          *(byte *)(puVar5 + 0x2a) = bVar2;
+          *(char *)(puVar5 + 0x5c) = *(char *)(puVar5 + 0x5c) + '\x01';
+          puVar5 = puVar5 + 0x7a;
         }
         else {
-          pBVar5->serverMessageIndex = -1;
-          pBVar5->serverMessageSize = 0;
-          SV_SnapWorkersMP_StartClientMessageBuild(pBVar5);
+          pBVar4->serverMessageIndex = -1;
+          pBVar4->serverMessageSize = 0;
+          SV_SnapWorkersMP_StartClientMessageBuild(pBVar4);
         }
       }
-      lVar8 = lVar8 + 1;
-    } while (lVar8 < (longlong)(ulonglong)bVar1);
-    if (10 < iVar10) {
+      lVar7 = lVar7 + 1;
+    } while (lVar7 < (longlong)(ulonglong)bVar1);
+    if (10 < iVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x4c7,ASSERT_TYPE_ASSERT,"( numServerMessages ) <= ( 10 )",
                          "numServerMessages not in [0, MAX_SERVER_MESSAGES]\n\t%u not in [0, %u]");
     }
   }
-  lVar8 = (longlong)iVar10;
-  if (0 < lVar8) {
-    puVar7 = &local_1358[0].clientCount;
+  lVar7 = (longlong)iVar9;
+  if (0 < lVar7) {
+    puVar6 = &local_1358[0].clientCount;
     do {
-      bVar3 = SV_SnapWorkersMP_StartBuildServerMessage((BuildServerMessageCmd *)(puVar7 + -0x1e0));
-      if ((!bVar3) && (iVar10 = 0, *puVar7 != 0)) {
-        puVar9 = puVar7 + -200;
+      bVar3 = SV_SnapWorkersMP_StartBuildServerMessage((BuildServerMessageCmd *)(puVar6 + -0x1e0));
+      if ((!bVar3) && (iVar9 = 0, *puVar6 != 0)) {
+        puVar8 = puVar6 + -200;
         do {
-          pBVar5 = g_svSnapshotData.clientMsgRequest + *puVar9;
-          pBVar5->serverMessageIndex = -1;
-          pBVar5->serverMessageSize = 0;
-          SV_SnapWorkersMP_StartClientMessageBuild(pBVar5);
-          puVar9 = puVar9 + 1;
-          iVar10 = iVar10 + 1;
-        } while (iVar10 < (int)(uint)*puVar7);
+          pBVar4 = g_svSnapshotData.clientMsgRequest + *puVar8;
+          pBVar4->serverMessageIndex = -1;
+          pBVar4->serverMessageSize = 0;
+          SV_SnapWorkersMP_StartClientMessageBuild(pBVar4);
+          puVar8 = puVar8 + 1;
+          iVar9 = iVar9 + 1;
+        } while (iVar9 < (int)(uint)*puVar6);
       }
-      puVar7 = puVar7 + 0x1e8;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      puVar6 = puVar6 + 0x1e8;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
   return;
 }
@@ -2225,29 +2235,29 @@ SV_SnapWorkersMP_BuildServerMessagesFromServerSnap
 
 void __cdecl
 SV_SnapWorkersMP_BuildClientMessagesFromServerSnap
-          (serverSnapshot_t *param_1,BuildServerSnapRequest *param_2)
+          (serverSnapshot_t *serverSnap,BuildServerSnapRequest *buildRequest)
 
 {
   byte bVar1;
-  BuildClientMessageRequest *pBVar2;
-  longlong lVar3;
+  BuildClientMessageRequest *buildRequest_00;
+  longlong lVar2;
   
-  if (param_1 == (serverSnapshot_t *)0x0) {
+  if (serverSnap == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x4de,ASSERT_TYPE_ASSERT,"( serverSnap )","%s");
   }
-  if (param_2 != (BuildServerSnapRequest *)0x0) {
-    bVar1 = param_2->clientCount;
+  if (buildRequest != (BuildServerSnapRequest *)0x0) {
+    bVar1 = buildRequest->clientCount;
     if ((ulonglong)bVar1 != 0) {
-      lVar3 = 0;
+      lVar2 = 0;
       do {
-        pBVar2 = g_svSnapshotData.clientMsgRequest + param_2->clients[lVar3];
+        buildRequest_00 = g_svSnapshotData.clientMsgRequest + buildRequest->clients[lVar2];
         SV_SnapWorkersMP_BuildClientSnapshotFromServerSnap
-                  ((uint)param_2->clients[lVar3],param_1,param_2);
-        SV_SnapWorkersMP_StartClientMessageBuild(pBVar2);
-        lVar3 = lVar3 + 1;
-      } while (lVar3 < (longlong)(ulonglong)bVar1);
+                  ((uint)buildRequest->clients[lVar2],serverSnap,buildRequest);
+        SV_SnapWorkersMP_StartClientMessageBuild(buildRequest_00);
+        lVar2 = lVar2 + 1;
+      } while (lVar2 < (longlong)(ulonglong)bVar1);
     }
     return;
   }
@@ -2274,17 +2284,17 @@ SV_SnapWorkersMP_BuildClientMessagesFromServerSnap
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(void *cmdInfo)
 
 {
+  int currentTime;
   int iVar1;
-  int iVar2;
-  serverSnapshot_t *psVar3;
+  serverSnapshot_t *serverFrame;
+  uint uVar2;
+  ulonglong uVar3;
   uint uVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  BuildServerSnapRequest *pBVar7;
-  uint uVar8;
+  BuildServerSnapRequest *buildRequest;
+  uint uVar5;
   
   if (g_svSnapshotData.snapBuildRequests == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2303,53 +2313,54 @@ void __cdecl SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(void *param
   }
   Profile_Begin(0x147);
   SV_Timing_StartWorkerContext();
-  uVar4 = *(uint *)((longlong)param_1 + 0xc);
-  uVar5 = 0;
+  uVar2 = *(uint *)((longlong)cmdInfo + 0xc);
+  uVar3 = 0;
   while( true ) {
-    while (uVar4 == 0) {
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-      if (6 < uVar4) {
+    while (uVar2 == 0) {
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      if (6 < uVar2) {
         SV_Timing_EndWorkerContext();
         Profile_EndInternal((double *)0x0);
         return;
       }
-      uVar4 = *(uint *)((longlong)param_1 + uVar5 * 4 + 0xc);
+      uVar2 = *(uint *)((longlong)cmdInfo + uVar3 * 4 + 0xc);
     }
-    uVar8 = LZCOUNT(uVar4);
-    uVar6 = (int)uVar5 * 0x20 + uVar8;
-    if (0x1f < uVar8) {
+    uVar5 = LZCOUNT(uVar2);
+    uVar4 = (int)uVar3 * 0x20 + uVar5;
+    if (0x1f < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
-    if ((uVar8 & uVar4) == 0) {
+    uVar5 = 0x80000000 >> ((byte)uVar5 & 0x1f);
+    if ((uVar5 & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar4 = uVar4 & ~uVar8;
-    if ((uint)g_svSnapshotData.numSnapBuildRequests <= uVar6) break;
-    iVar1 = *(int *)param_1;
-    pBVar7 = g_svSnapshotData.snapBuildRequests + uVar6;
-    if (pBVar7 == (BuildServerSnapRequest *)0x0) {
+    uVar2 = uVar2 & ~uVar5;
+    if ((uint)g_svSnapshotData.numSnapBuildRequests <= uVar4) break;
+    currentTime = *(int *)cmdInfo;
+    buildRequest = g_svSnapshotData.snapBuildRequests + uVar4;
+    if (buildRequest == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x368,ASSERT_TYPE_ASSERT,"( snapshotRequested )","%s");
     }
-    psVar3 = SV_SnapWorkersMP_FindExistingServerSnapshot(&pBVar7->buildInfo);
-    iVar2 = SV_BuildClientSnapshot_IsInvalidFrame(psVar3);
-    if (iVar2 != 0) {
-      if (psVar3 != (serverSnapshot_t *)0x0) {
-        g_svSnapshotData.serverSnapshotTimes[(longlong)(psVar3 + -0x29d28af) >> 7] = 0;
-        SV_BuildClientSnapshot_PrintIsInvalidFrame(psVar3,(pBVar7->buildInfo).serverTime);
+    serverFrame = SV_SnapWorkersMP_FindExistingServerSnapshot(&buildRequest->buildInfo);
+    iVar1 = SV_BuildClientSnapshot_IsInvalidFrame(serverFrame);
+    if (iVar1 != 0) {
+      if (serverFrame != (serverSnapshot_t *)0x0) {
+        g_svSnapshotData.serverSnapshotTimes[(longlong)(serverFrame + -0x29d28af) >> 7] = 0;
+        SV_BuildClientSnapshot_PrintIsInvalidFrame(serverFrame,(buildRequest->buildInfo).serverTime)
+        ;
       }
-      SV_BuildServerSnapshot_SaveSnapshotForTime(iVar1,&pBVar7->buildInfo);
-      psVar3 = SV_SnapWorkersMP_FindExistingServerSnapshot(&pBVar7->buildInfo);
+      SV_BuildServerSnapshot_SaveSnapshotForTime(currentTime,&buildRequest->buildInfo);
+      serverFrame = SV_SnapWorkersMP_FindExistingServerSnapshot(&buildRequest->buildInfo);
     }
-    if (psVar3 == (serverSnapshot_t *)0x0) {
+    if (serverFrame == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x50a,ASSERT_TYPE_ASSERT,"","Failed to build snapshot for server time: %d"
@@ -2357,10 +2368,10 @@ void __cdecl SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(void *param
     }
     if (g_svSnapshotData.snapBuildError == (char *)0x0) {
       if (g_svSnapshotData.snapServerMessageBuild == false) {
-        SV_SnapWorkersMP_BuildClientMessagesFromServerSnap(psVar3,pBVar7);
+        SV_SnapWorkersMP_BuildClientMessagesFromServerSnap(serverFrame,buildRequest);
       }
       else {
-        SV_SnapWorkersMP_BuildServerMessagesFromServerSnap(psVar3,pBVar7);
+        SV_SnapWorkersMP_BuildServerMessagesFromServerSnap(serverFrame,buildRequest);
       }
     }
   }
@@ -2391,18 +2402,18 @@ void __cdecl SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(void *param
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(void *cmdInfo)
 
 {
-  int iVar1;
-  bool bVar2;
-  int iVar3;
-  serverSnapshot_t *psVar4;
+  int currentTime;
+  bool bVar1;
+  int iVar2;
+  serverSnapshot_t *serverFrame;
+  uint uVar3;
+  ulonglong uVar4;
   uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  BuildServerSnapRequest *pBVar8;
-  uint uVar9;
+  BuildServerSnapRequest *buildRequest;
+  uint uVar6;
   
   if (g_svSnapshotData.snapBuildRequests == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2421,60 +2432,62 @@ void __cdecl SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(void *para
   }
   Profile_Begin(0x148);
   SV_Timing_StartWorkerContext();
-  uVar5 = *(uint *)((longlong)param_1 + 0xc);
-  uVar6 = 0;
+  uVar3 = *(uint *)((longlong)cmdInfo + 0xc);
+  uVar4 = 0;
   while( true ) {
-    while (uVar5 == 0) {
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-      if (6 < uVar5) {
+    while (uVar3 == 0) {
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+      if (6 < uVar3) {
         SV_Timing_EndWorkerContext();
         Profile_EndInternal((double *)0x0);
         return;
       }
-      uVar5 = *(uint *)((longlong)param_1 + uVar6 * 4 + 0xc);
+      uVar3 = *(uint *)((longlong)cmdInfo + uVar4 * 4 + 0xc);
     }
-    uVar9 = LZCOUNT(uVar5);
-    uVar7 = (int)uVar6 * 0x20 + uVar9;
-    if (0x1f < uVar9) {
+    uVar6 = LZCOUNT(uVar3);
+    uVar5 = (int)uVar4 * 0x20 + uVar6;
+    if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar9 = 0x80000000 >> ((byte)uVar9 & 0x1f);
-    if ((uVar9 & uVar5) == 0) {
+    uVar6 = 0x80000000 >> ((byte)uVar6 & 0x1f);
+    if ((uVar6 & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar5 = uVar5 & ~uVar9;
-    if ((uint)g_svSnapshotData.numSnapBuildRequests <= uVar7) break;
-    iVar1 = *(int *)param_1;
-    pBVar8 = g_svSnapshotData.snapBuildRequests + uVar7;
-    if (pBVar8 == (BuildServerSnapRequest *)0x0) {
+    uVar3 = uVar3 & ~uVar6;
+    if ((uint)g_svSnapshotData.numSnapBuildRequests <= uVar5) break;
+    currentTime = *(int *)cmdInfo;
+    buildRequest = g_svSnapshotData.snapBuildRequests + uVar5;
+    if (buildRequest == (BuildServerSnapRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x382,ASSERT_TYPE_ASSERT,"( snapshotRequested )","%s");
     }
-    psVar4 = SV_SnapWorkersMP_FindExistingServerSnapshot(&pBVar8->buildInfo);
-    iVar3 = SV_BuildClientSnapshot_IsInvalidFrame(psVar4);
-    if (iVar3 != 0) {
-      if (psVar4 != (serverSnapshot_t *)0x0) {
-        g_svSnapshotData.serverSnapshotTimes[(longlong)(psVar4 + -0x29d28af) >> 7] = 0;
-        SV_BuildClientSnapshot_PrintIsInvalidFrame(psVar4,(pBVar8->buildInfo).serverTime);
+    serverFrame = SV_SnapWorkersMP_FindExistingServerSnapshot(&buildRequest->buildInfo);
+    iVar2 = SV_BuildClientSnapshot_IsInvalidFrame(serverFrame);
+    if (iVar2 != 0) {
+      if (serverFrame != (serverSnapshot_t *)0x0) {
+        g_svSnapshotData.serverSnapshotTimes[(longlong)(serverFrame + -0x29d28af) >> 7] = 0;
+        SV_BuildClientSnapshot_PrintIsInvalidFrame(serverFrame,(buildRequest->buildInfo).serverTime)
+        ;
       }
-      bVar2 = SV_BuildServerSnapshot_SaveSnapshotForArchivedTime(iVar1,&pBVar8->buildInfo);
-      if (!bVar2) {
+      bVar1 = SV_BuildServerSnapshot_SaveSnapshotForArchivedTime
+                        (currentTime,&buildRequest->buildInfo);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                            ,0x38f,ASSERT_TYPE_ASSERT,
                            "(SV_BuildServerSnapshot_SaveSnapshotForArchivedTime( serverTime, snapshotRequested ))"
                            ,"%s");
       }
-      psVar4 = SV_SnapWorkersMP_FindExistingServerSnapshot(&pBVar8->buildInfo);
+      serverFrame = SV_SnapWorkersMP_FindExistingServerSnapshot(&buildRequest->buildInfo);
     }
-    if (psVar4 == (serverSnapshot_t *)0x0) {
+    if (serverFrame == (serverSnapshot_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                          ,0x53f,ASSERT_TYPE_ASSERT,"","Failed to build snapshot for server time: %d"
@@ -2482,10 +2495,10 @@ void __cdecl SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(void *para
     }
     if (g_svSnapshotData.snapBuildError == (char *)0x0) {
       if (g_svSnapshotData.snapServerMessageBuild == false) {
-        SV_SnapWorkersMP_BuildClientMessagesFromServerSnap(psVar4,pBVar8);
+        SV_SnapWorkersMP_BuildClientMessagesFromServerSnap(serverFrame,buildRequest);
       }
       else {
-        SV_SnapWorkersMP_BuildServerMessagesFromServerSnap(psVar4,pBVar8);
+        SV_SnapWorkersMP_BuildServerMessagesFromServerSnap(serverFrame,buildRequest);
       }
     }
   }
@@ -2514,23 +2527,23 @@ void __cdecl SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(void *para
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_BuildServerMessageCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_BuildServerMessageCmd(void *cmdInfo)
 
 {
   byte bVar1;
   byte bVar2;
   bool bVar3;
-  BuildClientMessageRequest *pBVar4;
-  int iVar5;
-  longlong lVar6;
+  BuildClientMessageRequest *buildRequest;
+  int iVar4;
+  longlong lVar5;
   uint local_res8 [2];
   
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x561,ASSERT_TYPE_ASSERT,"( cmd != nullptr )","%s");
   }
-  if ((uint)g_svSnapshotData.maxServerMessages <= *(uint *)((longlong)param_1 + 0x1e4)) {
+  if ((uint)g_svSnapshotData.maxServerMessages <= *(uint *)((longlong)cmdInfo + 0x1e4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x562,ASSERT_TYPE_ASSERT,
@@ -2541,12 +2554,12 @@ void __cdecl SV_SnapWorkersMP_BuildServerMessageCmd(void *param_1)
   }
   SV_Timing_StartWorkerContext();
   bVar3 = SV_SnapshotMP_WriteServerMessage
-                    (param_1,(SvSnapshotEntries *)((longlong)param_1 + 0x18),
-                     (SvSnapshotEntries *)((longlong)param_1 + 0x98),
-                     *(uint *)((longlong)param_1 + 0x1e4),local_res8);
-  lVar6 = 0;
+                    (cmdInfo,(SvSnapshotEntries *)((longlong)cmdInfo + 0x18),
+                     (SvSnapshotEntries *)((longlong)cmdInfo + 0x98),
+                     *(uint *)((longlong)cmdInfo + 0x1e4),local_res8);
+  lVar5 = 0;
   if (bVar3) {
-    iVar5 = *(int *)((longlong)param_1 + 0x1e4);
+    iVar4 = *(int *)((longlong)cmdInfo + 0x1e4);
     if (local_res8[0] == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
@@ -2555,25 +2568,25 @@ void __cdecl SV_SnapWorkersMP_BuildServerMessageCmd(void *param_1)
     }
   }
   else {
-    iVar5 = -1;
+    iVar4 = -1;
     local_res8[0] = 0;
   }
-  bVar1 = *(byte *)((longlong)param_1 + 0x1e0);
+  bVar1 = *(byte *)((longlong)cmdInfo + 0x1e0);
   if ((ulonglong)bVar1 != 0) {
     do {
-      bVar2 = *(byte *)((longlong)param_1 + lVar6 + 0x118);
-      pBVar4 = g_svSnapshotData.clientMsgRequest + bVar2;
-      if ((uint)bVar2 != pBVar4->clientIndex) {
+      bVar2 = *(byte *)((longlong)cmdInfo + lVar5 + 0x118);
+      buildRequest = g_svSnapshotData.clientMsgRequest + bVar2;
+      if ((uint)bVar2 != buildRequest->clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                            ,0x57a,ASSERT_TYPE_ASSERT,
                            "( clientIndex == clientBuildRequest->clientIndex )","%s");
       }
-      pBVar4->serverMessageIndex = iVar5;
-      pBVar4->serverMessageSize = local_res8[0];
-      SV_SnapWorkersMP_StartClientMessageBuild(pBVar4);
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < (longlong)(ulonglong)bVar1);
+      buildRequest->serverMessageIndex = iVar4;
+      buildRequest->serverMessageSize = local_res8[0];
+      SV_SnapWorkersMP_StartClientMessageBuild(buildRequest);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < (longlong)(ulonglong)bVar1);
   }
   SV_Timing_EndWorkerContext();
   return;
@@ -2605,15 +2618,15 @@ void __cdecl SV_SnapWorkersMP_BuildServerMessageCmd(void *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_BuildClientMessageCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_BuildClientMessageCmd(void *cmdInfo)
 
 {
   BuildClientMessageFlags BVar1;
   int iVar2;
-  SvClientMP *pSVar3;
-  SvGameGlobalsMP *pSVar4;
-  BuildClientMessageRequest *pBVar5;
-  BandwidthMonitoringEventTypes BVar6;
+  SvClientMP *client;
+  SvGameGlobalsMP *pSVar3;
+  BuildClientMessageRequest *pBVar4;
+  BandwidthMonitoringEventTypes AnEventType;
   msg_t mStack_24548;
   ClientSnapshotInfo CStack_24508;
   SvWriteSnapshotResult SStack_24498;
@@ -2621,19 +2634,19 @@ void __cdecl SV_SnapWorkersMP_BuildClientMessageCmd(void *param_1)
   
   Profile_Begin(0x14f);
   SV_Timing_StartWorkerContext();
-  pBVar5 = g_svSnapshotData.clientMsgRequest + *(uint *)param_1;
+  pBVar4 = g_svSnapshotData.clientMsgRequest + *(uint *)cmdInfo;
   if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar3 = (SvClientMP *)SvClient::GetCommonClient(*(uint *)param_1);
+  client = (SvClientMP *)SvClient::GetCommonClient(*(uint *)cmdInfo);
   if (g_svSnapshotData.clientMsgRequest == (BuildClientMessageRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x5a0,ASSERT_TYPE_ASSERT,"( g_svSnapshotData.clientMsgRequest )","%s");
   }
-  if ((uint)g_svSnapshotData.numClientMessages <= *(uint *)param_1) {
+  if ((uint)g_svSnapshotData.numClientMessages <= *(uint *)cmdInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x5a1,ASSERT_TYPE_ASSERT,
@@ -2643,14 +2656,14 @@ void __cdecl SV_SnapWorkersMP_BuildClientMessageCmd(void *param_1)
                       );
   }
   iVar2 = 0;
-  pSVar3->buildMessageFailed = false;
-  if (pBVar5 == (BuildClientMessageRequest *)0x0) {
+  client->buildMessageFailed = false;
+  if (pBVar4 == (BuildClientMessageRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x39a,ASSERT_TYPE_ASSERT,"( buildRequest )","%s");
   }
   memset(&CStack_24508,0,0x70);
-  BVar1 = pBVar5->buildFlags;
+  BVar1 = pBVar4->buildFlags;
   CStack_24508.hasAckedBaseline = (bool)((byte)(BVar1 >> 4) & 1);
   CStack_24508.isCompressedSnap = (bool)((byte)(BVar1 >> 3) & 1);
   CStack_24508.useFastAdjustTime = (bool)((byte)(BVar1 >> 6) & 1);
@@ -2661,42 +2674,42 @@ void __cdecl SV_SnapWorkersMP_BuildClientMessageCmd(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  CStack_24508.client = (SvClientMP *)SvClient::GetCommonClient(pBVar5->clientIndex);
-  CStack_24508.connState = pBVar5->connState;
-  CStack_24508.serverTime = pBVar5->serverTime;
-  CStack_24508.deltaMessage = pBVar5->deltaMessage;
-  CStack_24508.commandAcknowledge = pBVar5->commandSequence;
-  CStack_24508.reliableAcknowledge = pBVar5->reliableAcknowledge;
-  CStack_24508.reliableSequence = pBVar5->reliableSequence;
+  CStack_24508.client = (SvClientMP *)SvClient::GetCommonClient(pBVar4->clientIndex);
+  CStack_24508.connState = pBVar4->connState;
+  CStack_24508.serverTime = pBVar4->serverTime;
+  CStack_24508.deltaMessage = pBVar4->deltaMessage;
+  CStack_24508.commandAcknowledge = pBVar4->commandSequence;
+  CStack_24508.reliableAcknowledge = pBVar4->reliableAcknowledge;
+  CStack_24508.reliableSequence = pBVar4->reliableSequence;
   CStack_24508.isDemoBaseline = false;
-  CStack_24508.serverMessageIndex = pBVar5->serverMessageIndex;
-  CStack_24508.serverMessageSize = pBVar5->serverMessageSize;
-  SV_SnapshotMP_RecordDemoMessage(pSVar3,&CStack_24508,auStack_24418);
+  CStack_24508.serverMessageIndex = pBVar4->serverMessageIndex;
+  CStack_24508.serverMessageSize = pBVar4->serverMessageSize;
+  SV_SnapshotMP_RecordDemoMessage(client,&CStack_24508,auStack_24418);
   SV_EnablePacketData();
   SV_SnapshotMP_BeginClientSnapshot(&CStack_24508,&mStack_24548,auStack_24418);
-  BVar6 = EVENT_NONE;
-  if ((pBVar5->connState - CS_ZOMBIE & 0xfb) == 0) {
+  AnEventType = EVENT_NONE;
+  if ((pBVar4->connState - CS_ZOMBIE & 0xfb) == 0) {
     SV_SnapshotMP_WriteSnapshotToClient
-              (&CStack_24508,(bool)(~(char)pBVar5->buildFlags & 1),&mStack_24548,&SStack_24498);
-    SvWriteSnapshotResult::CopyToClient(&SStack_24498,pSVar3);
-    BVar6 = SStack_24498.currentPacketBuiltEvent;
+              (&CStack_24508,(bool)(~(char)pBVar4->buildFlags & 1),&mStack_24548,&SStack_24498);
+    SvWriteSnapshotResult::CopyToClient(&SStack_24498,client);
+    AnEventType = SStack_24498.currentPacketBuiltEvent;
   }
   SV_SnapshotMP_EndClientSnapshot(&CStack_24508,&mStack_24548,auStack_24418);
   SV_DisablePacketData();
   if (mStack_24548.overflowed == 0) {
     iVar2 = SV_SnapshotMP_SendMessageToClient
-                      (pSVar3,pBVar5->serverTime,pBVar5->deterministicPacketTime,
-                       pBVar5->connState == CS_ACTIVE,pBVar5->throttled,&mStack_24548);
-    pSVar3->sendMessageError = iVar2;
-    pSVar3->demoWriteMessage = true;
+                      (client,pBVar4->serverTime,pBVar4->deterministicPacketTime,
+                       pBVar4->connState == CS_ACTIVE,pBVar4->throttled,&mStack_24548);
+    client->sendMessageError = iVar2;
+    client->demoWriteMessage = true;
   }
   else {
-    pSVar3->buildMessageFailed = true;
+    client->buildMessageFailed = true;
   }
-  pSVar4 = SvGameGlobalsMP::GetSvGameGlobalsMP();
-  SvBandwidthLimiter::Track(&pSVar4->bandwidthLimiter,iVar2 - pSVar3->snapshotSizeEstimate);
-  if ((pSVar3->noDeltaSequence == 0) && (BVar6 != EVENT_NONE)) {
-    SV_LogBandwidthEvent(BVar6,pSVar3,pBVar5->serverTime);
+  pSVar3 = SvGameGlobalsMP::GetSvGameGlobalsMP();
+  SvBandwidthLimiter::Track(&pSVar3->bandwidthLimiter,iVar2 - client->snapshotSizeEstimate);
+  if ((client->noDeltaSequence == 0) && (AnEventType != EVENT_NONE)) {
+    SV_LogBandwidthEvent(AnEventType,client,pBVar4->serverTime);
   }
   SV_Timing_EndWorkerContext();
   Profile_EndInternal((double *)0x0);
@@ -2730,28 +2743,28 @@ void __cdecl SV_SnapWorkersMP_BuildClientMessageCmd(void *param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodePlayerStateCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodePlayerStateCmd(void *cmdInfo)
 
 {
   uint uVar1;
   cachedPlayerState_t *pcVar2;
   long lVar3;
-  int iVar4;
-  long lVar5;
-  bool bVar6;
-  longlong lVar7;
-  cachedPlayerState_t *pcVar8;
+  int serverTime;
+  long lVar4;
+  bool bVar5;
+  longlong lVar6;
+  cachedPlayerState_t *fromCachedPs;
   msg_t mStack_24448;
   uchar auStack_24408 [148464];
   
   SV_Timing_StartWorkerContext();
-  iVar4 = g_svSnapshotData.archivePlayerStateCacheTime;
-  if (param_1 == (void *)0x0) {
+  serverTime = g_svSnapshotData.archivePlayerStateCacheTime;
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x615,ASSERT_TYPE_ASSERT,"( cmd != nullptr )","%s");
   }
-  if ((uint)g_svSnapshotData.numCachedSnapshotPlayerStatesWrite <= *(uint *)param_1) {
+  if ((uint)g_svSnapshotData.numCachedSnapshotPlayerStatesWrite <= *(uint *)cmdInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x616,ASSERT_TYPE_ASSERT,
@@ -2776,20 +2789,20 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodePlayerStateCmd(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x61d,ASSERT_TYPE_ASSERT,"( writeFramePlayerStates != nullptr )","%s");
   }
-  uVar1 = *(uint *)param_1;
-  pcVar8 = (cachedPlayerState_t *)0x0;
+  uVar1 = *(uint *)cmdInfo;
+  fromCachedPs = (cachedPlayerState_t *)0x0;
   if ((g_svSnapshotData.archivePlayerStateCacheBuffer == CACHED_SNAP_PLAYERSTATE_DELTA) &&
      ((g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite[0].playerStateValid[uVar1 >> 5] &
       0x80000000U >> ((byte)uVar1 & 0x1f)) != 0)) {
-    pcVar8 = g_svSnapshotData.cachedSnapshotPlayerStatesWrite[0] + uVar1;
+    fromCachedPs = g_svSnapshotData.cachedSnapshotPlayerStatesWrite[0] + uVar1;
   }
   MSG_Init(&mStack_24448,auStack_24408,0x243d8);
-  bVar6 = SV_SnapshotArchiveMP_EncodeCachedPlayerState
-                    (&mStack_24448,*(uint *)param_1,iVar4,pcVar8,pcVar2 + uVar1);
+  bVar5 = SV_SnapshotArchiveMP_EncodeCachedPlayerState
+                    (&mStack_24448,*(uint *)cmdInfo,serverTime,fromCachedPs,pcVar2 + uVar1);
   lVar3 = s_archivePlayerStateSize;
-  lVar5 = s_archivePlayerStateSize;
-  if (bVar6) {
-    uVar1 = *(uint *)param_1;
+  lVar4 = s_archivePlayerStateSize;
+  if (bVar5) {
+    uVar1 = *(uint *)cmdInfo;
     if (g_svSnapshotData.archive.archivedPlayerStatesPerFrameCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
@@ -2801,17 +2814,17 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodePlayerStateCmd(void *param_1)
     }
     LOCK();
     UNLOCK();
-    lVar5 = s_archivePlayerStateSize + mStack_24448.cursize;
+    lVar4 = s_archivePlayerStateSize + mStack_24448.cursize;
     if (mStack_24448.cursize + s_archivePlayerStateSize < 0x10001) {
-      lVar7 = (longlong)s_archivePlayerStateSize;
+      lVar6 = (longlong)s_archivePlayerStateSize;
       s_archivePlayerStateSize = s_archivePlayerStateSize + mStack_24448.cursize;
-      memcpy(g_svSnapshotData.archivePlayerStateMsgData + lVar7,mStack_24448.data,
+      memcpy(g_svSnapshotData.archivePlayerStateMsgData + lVar6,mStack_24448.data,
              (longlong)mStack_24448.cursize);
       g_svSnapshotData.archivePlayerStateOffsetData[uVar1] = lVar3;
       goto LAB_1415c30da;
     }
   }
-  s_archivePlayerStateSize = lVar5;
+  s_archivePlayerStateSize = lVar4;
   g_svSnapshotData.snapArchiveEncodeError = true;
 LAB_1415c30da:
   SV_Timing_EndWorkerContext();
@@ -2840,20 +2853,20 @@ LAB_1415c30da:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(void *cmdInfo)
 
 {
   bool bVar1;
   SvClient *pSVar2;
-  cachedPlayerState_t *pcVar3;
+  cachedPlayerState_t *toCachedPs;
   
   SV_Timing_StartWorkerContext();
-  if (param_1 == (void *)0x0) {
+  if (cmdInfo == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x644,ASSERT_TYPE_ASSERT,"( cmd != nullptr )","%s");
   }
-  if ((uint)g_svSnapshotData.numCachedSnapshotPlayerStatesWrite <= *(uint *)param_1) {
+  if ((uint)g_svSnapshotData.numCachedSnapshotPlayerStatesWrite <= *(uint *)cmdInfo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x645,ASSERT_TYPE_ASSERT,
@@ -2872,8 +2885,8 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(void *param_1)
                       );
   }
   if ((g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite
-       [(int)g_svSnapshotData.archivePlayerStateCacheBuffer].playerStateValid[*(uint *)param_1 >> 5]
-      & 0x80000000U >> ((byte)*(uint *)param_1 & 0x1f)) == 0) {
+       [(int)g_svSnapshotData.archivePlayerStateCacheBuffer].playerStateValid[*(uint *)cmdInfo >> 5]
+      & 0x80000000U >> ((byte)*(uint *)cmdInfo & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x64b,ASSERT_TYPE_ASSERT,
@@ -2886,12 +2899,12 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                        ,0x64e,ASSERT_TYPE_ASSERT,"( writeFramePlayerStates != nullptr )","%s");
   }
-  pcVar3 = g_svSnapshotData.cachedSnapshotPlayerStatesWrite
-           [(int)g_svSnapshotData.archivePlayerStateCacheBuffer] + *(uint *)param_1;
+  toCachedPs = g_svSnapshotData.cachedSnapshotPlayerStatesWrite
+               [(int)g_svSnapshotData.archivePlayerStateCacheBuffer] + *(uint *)cmdInfo;
   bVar1 = SV_SnapshotArchiveMP_WriteCachedPlayerState
-                    (*(uint *)param_1,
+                    (*(uint *)cmdInfo,
                      g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite +
-                     (int)g_svSnapshotData.archivePlayerStateCacheBuffer,pcVar3);
+                     (int)g_svSnapshotData.archivePlayerStateCacheBuffer,toCachedPs);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
@@ -2904,9 +2917,9 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar2 = SvClient::GetCommonClient(*(uint *)param_1);
+  pSVar2 = SvClient::GetCommonClient(*(uint *)cmdInfo);
   bVar1 = SV_SnapshotArchiveMP_WriteCachedPlayerStateTransforms
-                    (*(uint *)param_1,pcVar3,(vec3_t *)&pSVar2[0x45c].state,
+                    (*(uint *)cmdInfo,toCachedPs,(vec3_t *)&pSVar2[0x45c].state,
                      (vec3_t *)((longlong)&pSVar2[0x45c].lastUsercmd.buttons + 4));
   if (bVar1) {
     *(undefined4 *)((longlong)&pSVar2[0x45c]._padding_ + 4) = 1;
@@ -2929,15 +2942,15 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(void *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodeWeaponMapCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodeWeaponMapCmd(void *cmdInfo)
 
 {
   SV_Timing_StartWorkerContext();
-  MSG_Init(*(msg_t **)param_1,*(uchar **)((longlong)param_1 + 0x10),
-           *(int *)((longlong)param_1 + 0x18));
-  SV_SnapshotMP_ArchiveSnapshotEncodeWeaponMap(*(msg_t **)param_1,*(bool **)((longlong)param_1 + 8))
+  MSG_Init(*(msg_t **)cmdInfo,*(uchar **)((longlong)cmdInfo + 0x10),
+           *(int *)((longlong)cmdInfo + 0x18));
+  SV_SnapshotMP_ArchiveSnapshotEncodeWeaponMap(*(msg_t **)cmdInfo,*(bool **)((longlong)cmdInfo + 8))
   ;
-  if (**(int **)param_1 != 0) {
+  if (**(int **)cmdInfo != 0) {
     g_svSnapshotData.snapArchiveEncodeError = true;
   }
   SV_Timing_EndWorkerContext();
@@ -2958,15 +2971,15 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodeWeaponMapCmd(void *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodeWorldStateCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodeWorldStateCmd(void *cmdInfo)
 
 {
   SV_Timing_StartWorkerContext();
-  MSG_Init(*(msg_t **)param_1,*(uchar **)((longlong)param_1 + 0x10),
-           *(int *)((longlong)param_1 + 0x18));
+  MSG_Init(*(msg_t **)cmdInfo,*(uchar **)((longlong)cmdInfo + 0x10),
+           *(int *)((longlong)cmdInfo + 0x18));
   SV_SnapshotMP_ArchiveSnapshotEncodeWorldState
-            (*(msg_t **)param_1,*(bool **)((longlong)param_1 + 8));
-  if (**(int **)param_1 != 0) {
+            (*(msg_t **)cmdInfo,*(bool **)((longlong)cmdInfo + 8));
+  if (**(int **)cmdInfo != 0) {
     g_svSnapshotData.snapArchiveEncodeError = true;
   }
   SV_Timing_EndWorkerContext();
@@ -2989,7 +3002,7 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotEncodeWorldStateCmd(void *param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddArchiveCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddArchiveCmd(void *cmdInfo)
 
 {
   bool bVar1;
@@ -3004,8 +3017,8 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddArchiveCmd(void *param_1)
                         );
     }
     bVar1 = SV_SnapshotMP_ArchiveSnapshotAddToArchive
-                      (g_svSnapshotData.archivePlayerStateMsgData,s_archivePlayerStateSize,param_1,
-                       (SVSnapshotArchiveEncodeData *)((longlong)param_1 + 0x20));
+                      (g_svSnapshotData.archivePlayerStateMsgData,s_archivePlayerStateSize,cmdInfo,
+                       (SVSnapshotArchiveEncodeData *)((longlong)cmdInfo + 0x20));
     g_svSnapshotData.snapArchiveCommitError = !bVar1;
   }
   SV_Timing_EndWorkerContext();
@@ -3015,11 +3028,11 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddArchiveCmd(void *param_1)
 
 // 1415C2B40  SV_SnapWorkersMP_ArchiveSnapshotAddPOTGArchiveCmd  (server_mp/sv_snapshot_workers_mp.cpp:1689)
 
-void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddPOTGArchiveCmd(void *param_1)
+void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddPOTGArchiveCmd(void *cmdInfo)
 
 {
   SV_Timing_StartWorkerContext();
-  SV_SnapshotMP_ArchiveSavePOTG(*(int *)param_1);
+  SV_SnapshotMP_ArchiveSavePOTG(*(int *)cmdInfo);
   SV_Timing_EndWorkerContext();
   return;
 }
@@ -3038,10 +3051,10 @@ void __cdecl SV_SnapWorkersMP_ArchiveSnapshotAddPOTGArchiveCmd(void *param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_SetSnapshotBuildError(char *param_1)
+void __cdecl SV_SnapWorkersMP_SetSnapshotBuildError(char *errorMsg)
 
 {
-  g_svSnapshotData.snapBuildError = param_1;
+  g_svSnapshotData.snapBuildError = errorMsg;
   return;
 }
 
@@ -3060,14 +3073,14 @@ void __cdecl SV_SnapWorkersMP_SetSnapshotBuildError(char *param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_StartBuildCurrentServerSnapshots(BuildServerSnapshotsCmd *param_1)
+void __cdecl SV_SnapWorkersMP_StartBuildCurrentServerSnapshots(BuildServerSnapshotsCmd *cmd)
 
 {
   if (g_svSnapshotData.snapBuildOnWorker) {
-    Sys_AddWorkerCmd(WRKCMD_BUILD_CURRENT_SERVER_SNAPSHOTS,param_1);
+    Sys_AddWorkerCmd(WRKCMD_BUILD_CURRENT_SERVER_SNAPSHOTS,cmd);
     return;
   }
-  SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(param_1);
+  SV_SnapWorkersMP_BuildCurrentServerSnapshotForClientCmd(cmd);
   return;
 }
 
@@ -3086,14 +3099,14 @@ void __cdecl SV_SnapWorkersMP_StartBuildCurrentServerSnapshots(BuildServerSnapsh
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl SV_SnapWorkersMP_StartBuildArchivedServerSnapshots(BuildServerSnapshotsCmd *param_1)
+void __cdecl SV_SnapWorkersMP_StartBuildArchivedServerSnapshots(BuildServerSnapshotsCmd *cmd)
 
 {
   if (g_svSnapshotData.snapBuildOnWorker) {
-    Sys_AddWorkerCmd(WRKCMD_BUILD_ARCHIVED_SERVER_SNAPSHOTS,param_1);
+    Sys_AddWorkerCmd(WRKCMD_BUILD_ARCHIVED_SERVER_SNAPSHOTS,cmd);
     return;
   }
-  SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(param_1);
+  SV_SnapWorkersMP_BuildArchivedServerSnapshotForClientCmd(cmd);
   return;
 }
 
@@ -3131,15 +3144,15 @@ void __cdecl SV_SnapWorkersMP_StartBuildArchivedServerSnapshots(BuildServerSnaps
 void __cdecl SV_SnapWorkersMP_StartSnapshotArchiveEncode(void)
 
 {
-  cachedSnapshotPlayerState_t *pcVar1;
-  int iVar2;
-  SvPersistentGlobalsMP *pSVar3;
-  SvClient *pSVar4;
-  ulonglong uVar5;
+  cachedSnapshotPlayerState_t *data;
+  int iVar1;
+  SvPersistentGlobalsMP *pSVar2;
+  SvClient *pSVar3;
+  ulonglong uVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  ulonglong uVar7;
+  uint uVar8;
   uint local_res8 [2];
   SVSnapshotArchiveEncodeData local_a8;
   SVSnapshotArchiveEncodeData local_88;
@@ -3148,8 +3161,8 @@ void __cdecl SV_SnapWorkersMP_StartSnapshotArchiveEncode(void)
   local_a8 = g_svSnapshotData.weaponMapEncodeData;
   local_88 = g_svSnapshotData.worldStateEncodeData;
   g_svSnapshotData.snapArchiveEncodeError = false;
-  pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  g_svSnapshotData.archivePlayerStateCacheTime = pSVar3->time;
+  pSVar2 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  g_svSnapshotData.archivePlayerStateCacheTime = pSVar2->time;
   g_svSnapshotData.archivePlayerStateCacheBuffer =
        SV_SnapshotArchiveMP_UpdatePlayerStateWriteCache();
   if (CACHED_SNAP_PLAYERSTATE_DELTA < g_svSnapshotData.archivePlayerStateCacheBuffer) {
@@ -3161,13 +3174,13 @@ void __cdecl SV_SnapWorkersMP_StartSnapshotArchiveEncode(void)
                        "g_svSnapshotData.archivePlayerStateCacheBuffer doesn\'t index ARRAY_COUNT( g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite )\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite +
-           (int)g_svSnapshotData.archivePlayerStateCacheBuffer;
+  data = g_svSnapshotData.cachedSnapshotPlayerStateFramesWrite +
+         (int)g_svSnapshotData.archivePlayerStateCacheBuffer;
   MSG_Init(&local_68,g_svSnapshotData.archivePlayerStateMsgData,0x10000);
-  MSG_WriteData(&local_68,pcVar1,0x28);
-  uVar5 = 0;
+  MSG_WriteData(&local_68,data,0x28);
+  uVar4 = 0;
   s_archivePlayerStateSize = local_68.cursize;
-  uVar8 = uVar5;
+  uVar7 = uVar4;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
       if (SvClient::ms_allocatedType != MP) {
@@ -3175,16 +3188,16 @@ void __cdecl SV_SnapWorkersMP_StartSnapshotArchiveEncode(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar4 = SvClient::GetCommonClient((uint)uVar8);
-      uVar7 = (uint)uVar8 + 1;
-      *(undefined8 *)((longlong)&pSVar4[0x45c]._padding_ + 4) = 0;
-      *(undefined8 *)&pSVar4[0x45c].field_0xc = 0;
-      *(undefined8 *)((longlong)&pSVar4[0x45c].lastUsercmd.buttons + 4) = 0;
-      pSVar4[0x45c].lastUsercmd.serverTime = 0;
-      uVar8 = (ulonglong)uVar7;
-    } while ((int)uVar7 < (int)SvClient::ms_clientCount);
+      pSVar3 = SvClient::GetCommonClient((uint)uVar7);
+      uVar6 = (uint)uVar7 + 1;
+      *(undefined8 *)((longlong)&pSVar3[0x45c]._padding_ + 4) = 0;
+      *(undefined8 *)&pSVar3[0x45c].field_0xc = 0;
+      *(undefined8 *)((longlong)&pSVar3[0x45c].lastUsercmd.buttons + 4) = 0;
+      pSVar3[0x45c].lastUsercmd.serverTime = 0;
+      uVar7 = (ulonglong)uVar6;
+    } while ((int)uVar6 < (int)SvClient::ms_clientCount);
   }
-  uVar7 = pcVar1->playerStateValid[0];
+  uVar6 = data->playerStateValid[0];
   if (g_svSnapshotData.snapArchiveOnWorker == false) {
     SV_Timing_StartWorkerContext();
     MSG_Init(local_a8.archiveMsg,local_a8.archiveDataBuffer,local_a8.archiveBufferSize);
@@ -3201,94 +3214,94 @@ void __cdecl SV_SnapWorkersMP_StartSnapshotArchiveEncode(void)
     }
     SV_Timing_EndWorkerContext();
     while( true ) {
-      while (uVar7 != 0) {
-        uVar9 = LZCOUNT(uVar7);
-        uVar6 = (int)uVar5 * 0x20 + uVar9;
-        if (0x1f < uVar9) {
+      while (uVar6 != 0) {
+        uVar8 = LZCOUNT(uVar6);
+        uVar5 = (int)uVar4 * 0x20 + uVar8;
+        if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar9 = 0x80000000 >> ((byte)uVar9 & 0x1f);
-        if ((uVar9 & uVar7) == 0) {
+        uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
+        if ((uVar8 & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar7 = uVar7 & ~uVar9;
-        local_res8[0] = uVar6;
-        pSVar4 = SvClient::GetCommonClient(uVar6);
-        if (pSVar4->state < CS_CONNECTED) {
+        uVar6 = uVar6 & ~uVar8;
+        local_res8[0] = uVar5;
+        pSVar3 = SvClient::GetCommonClient(uVar5);
+        if (pSVar3->state < CS_CONNECTED) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                              ,0x708,ASSERT_TYPE_ASSERT,
                              "( SvClient::GetConnectionState( playerStateIter.index ) >= SvClientConnectionState::CS_CONNECTED )"
                              ,"%s");
         }
-        iVar2 = G_ActiveMP_GetFollowPlayerState(uVar6,(playerState_s *)0x0);
-        if (iVar2 == 0) {
+        iVar1 = G_ActiveMP_GetFollowPlayerState(uVar5,(playerState_s *)0x0);
+        if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                              ,0x709,ASSERT_TYPE_ASSERT,
                              "( G_ActiveMP_GetFollowPlayerState( playerStateIter.index, nullptr ) )"
                              ,"%s");
         }
-        g_svSnapshotData.archivePlayerStateOffsetData[uVar6] = -1;
+        g_svSnapshotData.archivePlayerStateOffsetData[uVar5] = -1;
         SV_SnapWorkersMP_ArchiveSnapshotCachePlayerStateCmd(local_res8);
         SV_SnapWorkersMP_ArchiveSnapshotEncodePlayerStateCmd(local_res8);
       }
-      uVar7 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar7;
-      if (6 < uVar7) break;
-      uVar7 = pcVar1->playerStateValid[uVar5];
+      uVar6 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar6;
+      if (6 < uVar6) break;
+      uVar6 = data->playerStateValid[uVar4];
     }
   }
   else {
     Sys_AddWorkerCmd(WRKCMD_ARCHIVE_SNAPSHOT_ENCODE_WEAPONMAP,&local_a8);
     Sys_AddWorkerCmd(WRKCMD_ARCHIVE_SNAPSHOT_ENCODE_WORLDSTATE,&local_88);
     while( true ) {
-      while (uVar7 != 0) {
-        uVar9 = LZCOUNT(uVar7);
-        uVar6 = (int)uVar5 * 0x20 + uVar9;
-        if (0x1f < uVar9) {
+      while (uVar6 != 0) {
+        uVar8 = LZCOUNT(uVar6);
+        uVar5 = (int)uVar4 * 0x20 + uVar8;
+        if (0x1f < uVar8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar9 = 0x80000000 >> ((byte)uVar9 & 0x1f);
-        if ((uVar9 & uVar7) == 0) {
+        uVar8 = 0x80000000 >> ((byte)uVar8 & 0x1f);
+        if ((uVar8 & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar7 = uVar7 & ~uVar9;
-        local_res8[0] = uVar6;
-        pSVar4 = SvClient::GetCommonClient(uVar6);
-        if (pSVar4->state < CS_CONNECTED) {
+        uVar6 = uVar6 & ~uVar8;
+        local_res8[0] = uVar5;
+        pSVar3 = SvClient::GetCommonClient(uVar5);
+        if (pSVar3->state < CS_CONNECTED) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                              ,0x6f5,ASSERT_TYPE_ASSERT,
                              "( SvClient::GetConnectionState( playerStateIter.index ) >= SvClientConnectionState::CS_CONNECTED )"
                              ,"%s");
         }
-        iVar2 = G_ActiveMP_GetFollowPlayerState(uVar6,(playerState_s *)0x0);
-        if (iVar2 == 0) {
+        iVar1 = G_ActiveMP_GetFollowPlayerState(uVar5,(playerState_s *)0x0);
+        if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                              ,0x6f6,ASSERT_TYPE_ASSERT,
                              "( G_ActiveMP_GetFollowPlayerState( playerStateIter.index, nullptr ) )"
                              ,"%s");
         }
-        g_svSnapshotData.archivePlayerStateOffsetData[uVar6] = -1;
+        g_svSnapshotData.archivePlayerStateOffsetData[uVar5] = -1;
         Sys_AddWorkerCmd(WRKCMD_ARCHIVE_SNAPSHOT_CACHE_PLAYERSTATE,local_res8);
         Sys_AddWorkerCmd(WRKCMD_ARCHIVE_SNAPSHOT_ENCODE_PLAYERSTATE,local_res8);
       }
-      uVar7 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar7;
-      if (6 < uVar7) break;
-      uVar7 = pcVar1->playerStateValid[uVar5];
+      uVar6 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar6;
+      if (6 < uVar6) break;
+      uVar6 = data->playerStateValid[uVar4];
     }
   }
   return;
@@ -3560,12 +3573,12 @@ void __cdecl SV_SnapWorkersMP_FinishSnapshotWorkers(void)
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  uint uVar4;
+  int sendError;
+  uint uVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  SvClientMP *pSVar7;
-  uint uVar8;
+  SvClientMP *drop;
+  uint clientNum;
   
   if (g_svSnapshotData.snapBuildOnWorker) {
     Sys_WaitWorkerCmdsOfType(WRKCMD_BUILD_ARCHIVED_SERVER_SNAPSHOTS);
@@ -3575,7 +3588,7 @@ void __cdecl SV_SnapWorkersMP_FinishSnapshotWorkers(void)
   }
   SV_SwapClientPacketData();
   SV_BandwidthProfile_ReleaseAllServerMessages();
-  pdVar5 = DCONST_DVARBOOL_sv_snapshotWorkersEnabled;
+  pdVar4 = DCONST_DVARBOOL_sv_snapshotWorkersEnabled;
   s_numAllocatedServerMessages = 0;
   if (DCONST_DVARBOOL_sv_snapshotWorkersEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3583,38 +3596,38 @@ void __cdecl SV_SnapWorkersMP_FinishSnapshotWorkers(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_snapshotWorkersEnabled);
-  pdVar6 = DCONST_DVARBOOL_sv_snapshotWorkersEnabled;
-  g_svSnapshotData.snapBuildOnWorker = (pdVar5->current).enabled;
+  pdVar5 = DCONST_DVARBOOL_sv_snapshotWorkersEnabled;
+  g_svSnapshotData.snapBuildOnWorker = (pdVar4->current).enabled;
   if (DCONST_DVARBOOL_sv_snapshotWorkersEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_snapshotWorkersEnabled);
-  pdVar5 = DCONST_DVARBOOL_sv_snapshotServerMessageEnabled;
-  g_svSnapshotData.snapArchiveOnWorker = (pdVar6->current).enabled;
+  pdVar4 = DCONST_DVARBOOL_sv_snapshotServerMessageEnabled;
+  g_svSnapshotData.snapArchiveOnWorker = (pdVar5->current).enabled;
   if (DCONST_DVARBOOL_sv_snapshotServerMessageEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_snapshotServerMessageEnabled);
-    pdVar6 = DCONST_DVARINT_sv_snapshotServerMessageMinClients;
-    g_svSnapshotData.snapServerMessageBuild = (pdVar5->current).enabled;
+    pdVar5 = DCONST_DVARINT_sv_snapshotServerMessageMinClients;
+    g_svSnapshotData.snapServerMessageBuild = (pdVar4->current).enabled;
     if (DCONST_DVARINT_sv_snapshotServerMessageMinClients == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_sv_snapshotServerMessageMinClients);
-    pdVar5 = DVARINT_sv_forceNetfieldLoD;
-    g_svSnapshotData.snapServerMessageMinClients = (pdVar6->current).integer;
+    pdVar4 = DVARINT_sv_forceNetfieldLoD;
+    g_svSnapshotData.snapServerMessageMinClients = (pdVar5->current).integer;
     if (DVARINT_sv_forceNetfieldLoD == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_forceNetfieldLoD);
-    g_svSnapshotData.forceNetfieldLoD = (pdVar5->current).integer;
+    g_svSnapshotData.forceNetfieldLoD = (pdVar4->current).integer;
     g_svSnapshotData.constBaselineIsValid = SV_NetConstBaselines_GetBaselineValidState();
-    uVar4 = SvClient::ms_clientCount;
-    uVar8 = 0;
+    uVar3 = SvClient::ms_clientCount;
+    clientNum = 0;
     if (SvClient::ms_clientCount != 0) {
       do {
         if (SvClient::ms_allocatedType != MP) {
@@ -3622,22 +3635,22 @@ void __cdecl SV_SnapWorkersMP_FinishSnapshotWorkers(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar7 = (SvClientMP *)SvClient::GetCommonClient(uVar8);
-        if ((char)pSVar7->_padding_ != '\0') {
-          iVar3 = pSVar7->sendMessageError;
-          bVar1 = pSVar7->buildMessageFailed;
-          bVar2 = pSVar7->addEntitiesFailed;
-          pSVar7->sendMessageError = 0;
-          pSVar7->addEntitiesFailed = false;
-          pSVar7->buildMessageFailed = false;
-          if (pSVar7->dropReason != (char *)0x0) {
-            SV_ClientMP_DropClient(pSVar7,pSVar7->dropReason,true);
-            if (pSVar7->dropReason != (char *)0x0) {
+        drop = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+        if ((char)drop->_padding_ != '\0') {
+          sendError = drop->sendMessageError;
+          bVar1 = drop->buildMessageFailed;
+          bVar2 = drop->addEntitiesFailed;
+          drop->sendMessageError = 0;
+          drop->addEntitiesFailed = false;
+          drop->buildMessageFailed = false;
+          if (drop->dropReason != (char *)0x0) {
+            SV_ClientMP_DropClient(drop,drop->dropReason,true);
+            if (drop->dropReason != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                  ,0x7d2,ASSERT_TYPE_ASSERT,"( !client->dropReason )","%s");
             }
-            if (1 < (byte)pSVar7->_padding_) {
+            if (1 < (byte)drop->_padding_) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_workers_mp.cpp"
                                  ,0x7d3,ASSERT_TYPE_ASSERT,
@@ -3648,13 +3661,13 @@ void __cdecl SV_SnapWorkersMP_FinishSnapshotWorkers(void)
           if (bVar1 != false) {
             Com_PrintWarning(0x2000f,
                              "[Snapshot] WARNING: client disconnected for msg overflow: %s\n");
-            NetConnection::SendUnreliable(&pSVar7->clientConnection,"disconnect");
-            SV_ClientMP_DropClient(pSVar7,"EXE/SERVERMESSAGEOVERFLOW",true);
+            NetConnection::SendUnreliable(&drop->clientConnection,"disconnect");
+            SV_ClientMP_DropClient(drop,"EXE/SERVERMESSAGEOVERFLOW",true);
           }
-          if (iVar3 < 0) {
-            SV_SnapshotMP_TransmissionError(pSVar7,iVar3);
+          if (sendError < 0) {
+            SV_SnapshotMP_TransmissionError(drop,sendError);
           }
-          pdVar5 = DCONST_DVARBOOL_sv_errorOnMaxSnapshotEntities;
+          pdVar4 = DCONST_DVARBOOL_sv_errorOnMaxSnapshotEntities;
           if (bVar2 != false) {
             if (DCONST_DVARBOOL_sv_errorOnMaxSnapshotEntities == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3663,14 +3676,14 @@ void __cdecl SV_SnapWorkersMP_FinishSnapshotWorkers(void)
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_errorOnMaxSnapshotEntities);
-            if ((pdVar5->current).enabled != false) {
-              G_Debug_PrintEntityDebugInfoToConsole(false,uVar8);
+            if ((pdVar4->current).enabled != false) {
+              G_Debug_PrintEntityDebugInfoToConsole(false,clientNum);
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440bfff0);
             }
           }
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < uVar4);
+        clientNum = clientNum + 1;
+      } while (clientNum < uVar3);
     }
     return;
   }

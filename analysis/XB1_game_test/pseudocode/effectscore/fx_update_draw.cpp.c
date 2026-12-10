@@ -13,7 +13,8 @@
 
 void __cdecl
 FX_FillGenerateVertsCmd
-          (LocalClientNum_t param_1,GfxCodeSurfListType param_2,FxGenerateVertsCmd *param_3)
+          (LocalClientNum_t localClientNum,GfxCodeSurfListType outList,
+          FxGenerateVertsCmd *genVertsCmd)
 
 {
   FxSystem *pFVar1;
@@ -21,22 +22,22 @@ FX_FillGenerateVertsCmd
   FxPostLightInfo *pFVar3;
   FxSpriteSet *pFVar4;
   
-  if (param_3 == (FxGenerateVertsCmd *)0x0) {
+  if (genVertsCmd == (FxGenerateVertsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_draw.cpp",0x13,
                        ASSERT_TYPE_ASSERT,"(genVertsCmd)","%s");
   }
-  pFVar1 = FX_GetSystem(param_1);
-  param_3->system = pFVar1;
+  pFVar1 = FX_GetSystem(localClientNum);
+  genVertsCmd->system = pFVar1;
   pFVar2 = FX_Beam_GetInfo();
-  param_3->beamInfo = pFVar2;
+  genVertsCmd->beamInfo = pFVar2;
   pFVar3 = FX_PostLight_GetInfo();
-  param_3->postLightInfo = pFVar3;
+  genVertsCmd->postLightInfo = pFVar3;
   pFVar4 = FX_GetSpriteSet();
-  param_3->spriteSet = pFVar4;
-  param_3->localClientNum = param_1;
-  FxCamera::operator=(&param_3->camera,&param_3->system->camera);
-  param_3->outSurfListType = param_2;
+  genVertsCmd->spriteSet = pFVar4;
+  genVertsCmd->localClientNum = localClientNum;
+  FxCamera::operator=(&genVertsCmd->camera,&genVertsCmd->system->camera);
+  genVertsCmd->outSurfListType = outList;
   return;
 }
 
@@ -51,28 +52,28 @@ FX_FillGenerateVertsCmd
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_FillGenerateMarkVertsCmd(FxCmd *param_1,FxGenerateMarkVertsCmd *param_2)
+void __cdecl FX_FillGenerateMarkVertsCmd(FxCmd *cmd,FxGenerateMarkVertsCmd *genMarkVertsCmd)
 
 {
   FxSystem *pFVar1;
   FxMarksSystem *pFVar2;
   
-  if (param_1 == (FxCmd *)0x0) {
+  if (cmd == (FxCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_draw.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_2 == (FxGenerateMarkVertsCmd *)0x0) {
+  if (genMarkVertsCmd == (FxGenerateMarkVertsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_draw.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(genMarkVertsCmd)","%s");
   }
-  pFVar1 = FX_GetSystem(param_1->localClientNum);
-  param_2->system = pFVar1;
-  pFVar2 = FX_GetMarksSystem(param_1->localClientNum);
-  param_2->marksSystem = pFVar2;
-  param_2->localClientNum = param_1->localClientNum;
-  FxCamera::operator=(&param_2->camera,&param_2->system->command->camera);
+  pFVar1 = FX_GetSystem(cmd->localClientNum);
+  genMarkVertsCmd->system = pFVar1;
+  pFVar2 = FX_GetMarksSystem(cmd->localClientNum);
+  genMarkVertsCmd->marksSystem = pFVar2;
+  genMarkVertsCmd->localClientNum = cmd->localClientNum;
+  FxCamera::operator=(&genMarkVertsCmd->camera,&genMarkVertsCmd->system->command->camera);
   return;
 }
 
@@ -104,26 +105,27 @@ void __cdecl FX_FillGenerateMarkVertsCmd(FxCmd *param_1,FxGenerateMarkVertsCmd *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl FX_FillGenerateGlassVertsCmd(FxGenerateGlassVertsCmd *param_1,GfxBackEndData *param_2)
+void __cdecl
+FX_FillGenerateGlassVertsCmd(FxGenerateGlassVertsCmd *genGlassVertsCmd,GfxBackEndData *backendData)
 
 {
   FxGlassVisInfo *pFVar1;
   
-  if (param_1 == (FxGenerateGlassVertsCmd *)0x0) {
+  if (genGlassVertsCmd == (FxGenerateGlassVertsCmd *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_draw.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(genGlassVertsCmd)","%s");
   }
-  if (param_2 == (GfxBackEndData *)0x0) {
+  if (backendData == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_update_draw.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(backendData)","%s");
   }
-  param_1->glassGlobals = &fxWorld.glassGlob;
-  param_1->shatteredScale = (float)(glass_shattered_scale->current).integer;
+  genGlassVertsCmd->glassGlobals = &fxWorld.glassGlob;
+  genGlassVertsCmd->shatteredScale = (float)(glass_shattered_scale->current).integer;
   pFVar1 = FX_GetGlassVisInfo();
-  param_1->visInfo = pFVar1;
-  param_1->backendData = param_2;
+  genGlassVertsCmd->visInfo = pFVar1;
+  genGlassVertsCmd->backendData = backendData;
   return;
 }
 

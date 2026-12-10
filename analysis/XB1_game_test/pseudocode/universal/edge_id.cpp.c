@@ -13,10 +13,10 @@ void __thiscall EdgeId::Clear(EdgeId *this)
 
 // 141879650  Set  (universal/edge_id.cpp:14)
 
-void __thiscall EdgeId::Set(EdgeId *this,uint param_1)
+void __thiscall EdgeId::Set(EdgeId *this,uint edgeIndex)
 
 {
-  this->m_edgeIndex = param_1;
+  this->m_edgeIndex = edgeIndex;
   this->m_entityIndex = 0x7ff;
   return;
 }
@@ -24,18 +24,18 @@ void __thiscall EdgeId::Set(EdgeId *this,uint param_1)
 
 // 141879660  Set  (universal/edge_id.cpp:21)
 
-void __thiscall EdgeId::Set(EdgeId *this,uint param_1,uint param_2)
+void __thiscall EdgeId::Set(EdgeId *this,uint edgeIndex,uint entityIndex)
 
 {
-  if (0x7a91f < param_2) {
+  if (0x7a91f < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_id.cpp",0x16,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entityIndex ) < (unsigned)( ( SCRIPTABLE_MAX_INSTANCE_COUNT + ( 2048 ) ) )"
                        ,"entityIndex doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)");
   }
-  this->m_edgeIndex = param_1;
-  this->m_entityIndex = param_2;
+  this->m_edgeIndex = edgeIndex;
+  this->m_entityIndex = entityIndex;
   return;
 }
 

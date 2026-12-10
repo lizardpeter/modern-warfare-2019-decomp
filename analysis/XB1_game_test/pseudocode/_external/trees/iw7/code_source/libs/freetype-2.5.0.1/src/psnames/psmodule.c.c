@@ -2,89 +2,89 @@
 
 // 1430E4050  ps_unicode_value  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/psmodule.c:48)
 
-uint __cdecl ps_unicode_value(char *param_1)
+uint __cdecl ps_unicode_value(char *glyph_name)
 
 {
   char cVar1;
   byte bVar2;
-  char *pcVar3;
-  uint uVar4;
-  ulong uVar5;
-  uint uVar6;
-  byte *pbVar7;
-  int iVar8;
-  uint uVar9;
-  byte *pbVar10;
+  char *limit;
+  uint uVar3;
+  ulong uVar4;
+  uint uVar5;
+  byte *pbVar6;
+  int iVar7;
+  uint uVar8;
+  byte *pbVar9;
   
-  cVar1 = *param_1;
-  pcVar3 = param_1;
+  cVar1 = *glyph_name;
+  limit = glyph_name;
   if (cVar1 == 'u') {
-    pbVar10 = (byte *)(param_1 + 1);
-    uVar6 = 0;
-    if ((*pbVar10 == 0x6e) && (param_1[2] == 'i')) {
-      pbVar7 = (byte *)(param_1 + 3);
-      iVar8 = 4;
-      uVar9 = 0;
+    pbVar9 = (byte *)(glyph_name + 1);
+    uVar5 = 0;
+    if ((*pbVar9 == 0x6e) && (glyph_name[2] == 'i')) {
+      pbVar6 = (byte *)(glyph_name + 3);
+      iVar7 = 4;
+      uVar8 = 0;
       do {
-        bVar2 = *pbVar7;
-        uVar4 = bVar2 - 0x30;
-        if (9 < uVar4) {
+        bVar2 = *pbVar6;
+        uVar3 = bVar2 - 0x30;
+        if (9 < uVar3) {
           if (5 < bVar2 - 0x41) break;
-          uVar4 = bVar2 - 0x37;
+          uVar3 = bVar2 - 0x37;
         }
-        if (0xf < uVar4) break;
-        iVar8 = iVar8 + -1;
-        uVar9 = uVar9 * 0x10 + uVar4;
-        pbVar7 = pbVar7 + 1;
-      } while (0 < iVar8);
-      if (iVar8 == 0) {
-        if (*pbVar7 == 0) {
-          return uVar9;
+        if (0xf < uVar3) break;
+        iVar7 = iVar7 + -1;
+        uVar8 = uVar8 * 0x10 + uVar3;
+        pbVar6 = pbVar6 + 1;
+      } while (0 < iVar7);
+      if (iVar7 == 0) {
+        if (*pbVar6 == 0) {
+          return uVar8;
         }
-        if (*pbVar7 == 0x2e) {
-          return uVar9 | 0x80000000;
+        if (*pbVar6 == 0x2e) {
+          return uVar8 | 0x80000000;
         }
       }
     }
-    iVar8 = 6;
+    iVar7 = 6;
     do {
-      bVar2 = *pbVar10;
-      uVar9 = bVar2 - 0x30;
-      if (9 < uVar9) {
+      bVar2 = *pbVar9;
+      uVar8 = bVar2 - 0x30;
+      if (9 < uVar8) {
         if (5 < bVar2 - 0x41) break;
-        uVar9 = bVar2 - 0x37;
+        uVar8 = bVar2 - 0x37;
       }
-      if (0xf < uVar9) break;
-      iVar8 = iVar8 + -1;
-      uVar6 = uVar6 * 0x10 + uVar9;
-      pbVar10 = pbVar10 + 1;
-    } while (0 < iVar8);
-    if (iVar8 < 3) {
-      if (*pbVar10 != 0) {
-        if (*pbVar10 != 0x2e) goto joined_r0x0001430e4133;
-        uVar6 = uVar6 | 0x80000000;
+      if (0xf < uVar8) break;
+      iVar7 = iVar7 + -1;
+      uVar5 = uVar5 * 0x10 + uVar8;
+      pbVar9 = pbVar9 + 1;
+    } while (0 < iVar7);
+    if (iVar7 < 3) {
+      if (*pbVar9 != 0) {
+        if (*pbVar9 != 0x2e) goto joined_r0x0001430e4133;
+        uVar5 = uVar5 | 0x80000000;
       }
-      return uVar6;
+      return uVar5;
     }
   }
 joined_r0x0001430e4133:
   while( true ) {
     if (cVar1 == '\0') {
-      uVar5 = ft_get_adobe_glyph_index(param_1,pcVar3);
-      return uVar5;
+      uVar4 = ft_get_adobe_glyph_index(glyph_name,limit);
+      return uVar4;
     }
-    if ((cVar1 == '.') && (param_1 < pcVar3)) break;
-    cVar1 = pcVar3[1];
-    pcVar3 = pcVar3 + 1;
+    if ((cVar1 == '.') && (glyph_name < limit)) break;
+    cVar1 = limit[1];
+    limit = limit + 1;
   }
-  uVar5 = ft_get_adobe_glyph_index(param_1,pcVar3);
-  return uVar5 | 0x80000000;
+  uVar4 = ft_get_adobe_glyph_index(glyph_name,limit);
+  return uVar4 | 0x80000000;
 }
 
 
 // 1430E4710  compare_uni_maps  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/psmodule.c:171)
 
-int __cdecl compare_uni_maps(void *param_1,void *param_2)
+int __cdecl compare_uni_maps(void *a,void *b)
 
 {
   uint uVar1;
@@ -93,8 +93,8 @@ int __cdecl compare_uni_maps(void *param_1,void *param_2)
   uint uVar4;
   bool bVar5;
   
-  uVar1 = *(uint *)param_1;
-  uVar2 = *(uint *)param_2;
+  uVar1 = *(uint *)a;
+  uVar2 = *(uint *)b;
   uVar3 = uVar1 & 0x7fffffff;
   uVar4 = uVar2 & 0x7fffffff;
   if (uVar3 == uVar4) {
@@ -114,7 +114,7 @@ LAB_1430e4737:
 
 // 1430E48D0  ps_check_extra_glyph_name  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/psmodule.c:256)
 
-void __cdecl ps_check_extra_glyph_name(char *param_1,uint param_2,uint *param_3,uint *param_4)
+void __cdecl ps_check_extra_glyph_name(char *gname,uint glyph,uint *extra_glyphs,uint *states)
 
 {
   char cVar1;
@@ -129,7 +129,7 @@ void __cdecl ps_check_extra_glyph_name(char *param_1,uint param_2,uint *param_3,
   uVar6 = 0;
   do {
     pcVar3 = "Delta" + *piVar7;
-    lVar4 = (longlong)param_1 - (longlong)pcVar3;
+    lVar4 = (longlong)gname - (longlong)pcVar3;
     do {
       cVar1 = *pcVar3;
       cVar2 = pcVar3[lVar4];
@@ -137,11 +137,11 @@ void __cdecl ps_check_extra_glyph_name(char *param_1,uint param_2,uint *param_3,
       pcVar3 = pcVar3 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) {
-      if (param_4[uVar6] != 0) {
+      if (states[uVar6] != 0) {
         return;
       }
-      param_4[uVar6] = 1;
-      param_3[uVar6] = param_2;
+      states[uVar6] = 1;
+      extra_glyphs[uVar6] = glyph;
       return;
     }
     uVar5 = (int)uVar6 + 1;
@@ -156,7 +156,7 @@ void __cdecl ps_check_extra_glyph_name(char *param_1,uint param_2,uint *param_3,
 
 // 1430E4990  ps_check_extra_glyph_unicode  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/psmodule.c:281)
 
-void __cdecl ps_check_extra_glyph_unicode(uint param_1,uint *param_2)
+void __cdecl ps_check_extra_glyph_unicode(uint uni_char,uint *states)
 
 {
   uint uVar1;
@@ -166,8 +166,8 @@ void __cdecl ps_check_extra_glyph_unicode(uint param_1,uint *param_2)
   uVar2 = 0;
   puVar3 = ft_extra_glyph_unicodes;
   do {
-    if (param_1 == *puVar3) {
-      param_2[uVar2] = 2;
+    if (uni_char == *puVar3) {
+      states[uVar2] = 2;
       return;
     }
     uVar1 = (int)uVar2 + 1;
@@ -183,18 +183,18 @@ void __cdecl ps_check_extra_glyph_unicode(uint param_1,uint *param_2)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-ps_unicodes_init(FT_MemoryRec_ *param_1,PS_UnicodesRec_ *param_2,uint param_3,
-                _func___cdecl_char_ptr_void_ptr_uint *param_4,
-                _func___cdecl_void_void_ptr_char_ptr *param_5,void *param_6)
+ps_unicodes_init(FT_MemoryRec_ *memory,PS_UnicodesRec_ *table,uint num_glyphs,
+                _func___cdecl_char_ptr_void_ptr_uint *get_glyph_name,
+                _func___cdecl_void_void_ptr_char_ptr *free_glyph_name,void *glyph_data)
 
 {
-  PS_UniMap_ *pPVar1;
-  _func___cdecl_char_ptr_void_ptr_uint *p_Var2;
-  uint uVar3;
-  PS_UniMap_ *pPVar4;
-  char *pcVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  PS_UniMap_ *block;
+  _func___cdecl_char_ptr_void_ptr_uint *p_Var1;
+  uint uni_char;
+  PS_UniMap_ *pPVar2;
+  char *gname;
+  ulonglong uVar3;
+  uint uVar4;
   int local_res18 [2];
   _func___cdecl_char_ptr_void_ptr_uint *local_res20;
   uint local_98 [11];
@@ -208,9 +208,9 @@ ps_unicodes_init(FT_MemoryRec_ *param_1,PS_UnicodesRec_ *param_2,uint param_3,
   uint local_50;
   uint local_4c;
   
-  uVar7 = 0;
-  param_2->num_maps = 0;
-  param_2->maps = (PS_UniMap_ *)0x0;
+  uVar4 = 0;
+  table->num_maps = 0;
+  table->maps = (PS_UniMap_ *)0x0;
   local_98[0] = 0;
   local_98[1] = 0;
   local_98[2] = 0;
@@ -221,99 +221,99 @@ ps_unicodes_init(FT_MemoryRec_ *param_1,PS_UnicodesRec_ *param_2,uint param_3,
   local_98[7] = 0;
   local_98[8] = 0;
   local_98[9] = 0;
-  local_res20 = param_4;
-  pPVar4 = ft_mem_realloc(param_1,8,0,param_3 + 10,(void *)0x0,local_res18);
-  p_Var2 = local_res20;
-  param_2->maps = pPVar4;
+  local_res20 = get_glyph_name;
+  pPVar2 = ft_mem_realloc(memory,8,0,num_glyphs + 10,(void *)0x0,local_res18);
+  p_Var1 = local_res20;
+  table->maps = pPVar2;
   if (local_res18[0] == 0) {
-    if (param_3 != 0) {
+    if (num_glyphs != 0) {
       do {
-        pcVar5 = (*p_Var2)(param_6,uVar7);
-        if (pcVar5 != (char *)0x0) {
-          ps_check_extra_glyph_name(pcVar5,uVar7,local_98 + 10,local_98);
-          uVar3 = ps_unicode_value(pcVar5);
-          if ((uVar3 & 0x7fffffff) != 0) {
-            ps_check_extra_glyph_unicode(uVar3,local_98);
-            pPVar4->unicode = uVar3;
-            pPVar4->glyph_index = uVar7;
-            pPVar4 = pPVar4 + 1;
+        gname = (*p_Var1)(glyph_data,uVar4);
+        if (gname != (char *)0x0) {
+          ps_check_extra_glyph_name(gname,uVar4,local_98 + 10,local_98);
+          uni_char = ps_unicode_value(gname);
+          if ((uni_char & 0x7fffffff) != 0) {
+            ps_check_extra_glyph_unicode(uni_char,local_98);
+            pPVar2->unicode = uni_char;
+            pPVar2->glyph_index = uVar4;
+            pPVar2 = pPVar2 + 1;
           }
-          if (param_5 != (_func___cdecl_void_void_ptr_char_ptr *)0x0) {
-            (*param_5)(param_6,pcVar5);
+          if (free_glyph_name != (_func___cdecl_void_void_ptr_char_ptr *)0x0) {
+            (*free_glyph_name)(glyph_data,gname);
           }
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < param_3);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < num_glyphs);
       if (local_98[0] == 1) {
-        pPVar4->glyph_index = local_98[10];
-        pPVar4->unicode = 0x394;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->glyph_index = local_98[10];
+        pPVar2->unicode = 0x394;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[1] == 1) {
-        pPVar4->unicode = 0x3a9;
-        pPVar4->glyph_index = local_6c;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x3a9;
+        pPVar2->glyph_index = local_6c;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[2] == 1) {
-        pPVar4->unicode = 0x2215;
-        pPVar4->glyph_index = local_68;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x2215;
+        pPVar2->glyph_index = local_68;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[3] == 1) {
-        pPVar4->unicode = 0xad;
-        pPVar4->glyph_index = local_64;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0xad;
+        pPVar2->glyph_index = local_64;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[4] == 1) {
-        pPVar4->unicode = 0x2c9;
-        pPVar4->glyph_index = local_60;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x2c9;
+        pPVar2->glyph_index = local_60;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[5] == 1) {
-        pPVar4->unicode = 0x3bc;
-        pPVar4->glyph_index = local_5c;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x3bc;
+        pPVar2->glyph_index = local_5c;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[6] == 1) {
-        pPVar4->unicode = 0x2219;
-        pPVar4->glyph_index = local_58;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x2219;
+        pPVar2->glyph_index = local_58;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[7] == 1) {
-        pPVar4->unicode = 0xa0;
-        pPVar4->glyph_index = local_54;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0xa0;
+        pPVar2->glyph_index = local_54;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[8] == 1) {
-        pPVar4->unicode = 0x21a;
-        pPVar4->glyph_index = local_50;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x21a;
+        pPVar2->glyph_index = local_50;
+        pPVar2 = pPVar2 + 1;
       }
       if (local_98[9] == 1) {
-        pPVar4->unicode = 0x21b;
-        pPVar4->glyph_index = local_4c;
-        pPVar4 = pPVar4 + 1;
+        pPVar2->unicode = 0x21b;
+        pPVar2->glyph_index = local_4c;
+        pPVar2 = pPVar2 + 1;
       }
     }
-    pPVar1 = param_2->maps;
-    uVar6 = (longlong)pPVar4 - (longlong)pPVar1 >> 3;
-    uVar7 = (uint)uVar6;
-    if (uVar7 == 0) {
-      ft_mem_free(param_1,pPVar1);
-      param_2->maps = (PS_UniMap_ *)0x0;
+    block = table->maps;
+    uVar3 = (longlong)pPVar2 - (longlong)block >> 3;
+    uVar4 = (uint)uVar3;
+    if (uVar4 == 0) {
+      ft_mem_free(memory,block);
+      table->maps = (PS_UniMap_ *)0x0;
       if (local_res18[0] == 0) {
         local_res18[0] = 0xa3;
       }
     }
     else {
-      if (uVar7 < param_3 >> 1) {
-        pPVar4 = ft_mem_realloc(param_1,8,param_3,uVar7,pPVar1,local_res18);
-        param_2->maps = pPVar4;
+      if (uVar4 < num_glyphs >> 1) {
+        pPVar2 = ft_mem_realloc(memory,8,num_glyphs,uVar4,block,local_res18);
+        table->maps = pPVar2;
         local_res18[0] = 0;
       }
-      qsort(param_2->maps,uVar6 & 0xffffffff,8,compare_uni_maps);
+      qsort(table->maps,uVar3 & 0xffffffff,8,compare_uni_maps);
     }
-    param_2->num_maps = uVar7;
+    table->num_maps = uVar4;
   }
   return local_res18[0];
 }
@@ -323,7 +323,7 @@ ps_unicodes_init(FT_MemoryRec_ *param_1,PS_UnicodesRec_ *param_2,uint param_3,
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl ps_unicodes_char_index(PS_UnicodesRec_ *param_1,uint param_2)
+uint __cdecl ps_unicodes_char_index(PS_UnicodesRec_ *table,uint unicode)
 
 {
   PS_UniMap_ *pPVar1;
@@ -334,22 +334,22 @@ uint __cdecl ps_unicodes_char_index(PS_UnicodesRec_ *param_1,uint param_2)
   PS_UniMap_ *pPVar6;
   PS_UniMap_ *pPVar7;
   
-  pPVar2 = param_1->maps;
+  pPVar2 = table->maps;
   pPVar6 = (PS_UniMap_ *)0x0;
-  pPVar5 = pPVar2 + ((ulonglong)param_1->num_maps - 1);
+  pPVar5 = pPVar2 + ((ulonglong)table->num_maps - 1);
   if (pPVar2 <= pPVar5) {
     do {
       lVar4 = (longlong)pPVar5 - (longlong)pPVar2 >> 4;
       pPVar1 = pPVar2 + lVar4;
       pPVar7 = pPVar1;
-      if (pPVar2[lVar4].unicode == param_2) break;
+      if (pPVar2[lVar4].unicode == unicode) break;
       uVar3 = pPVar2[lVar4].unicode & 0x7fffffff;
       pPVar7 = pPVar6;
-      if (uVar3 == param_2) {
+      if (uVar3 == unicode) {
         pPVar7 = pPVar1;
       }
       if (pPVar2 == pPVar5) break;
-      if (uVar3 < param_2) {
+      if (uVar3 < unicode) {
         pPVar2 = pPVar1 + 1;
       }
       else {
@@ -369,7 +369,7 @@ uint __cdecl ps_unicodes_char_index(PS_UnicodesRec_ *param_1,uint param_2)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-uint __cdecl ps_unicodes_char_next(PS_UnicodesRec_ *param_1,uint *param_2)
+uint __cdecl ps_unicodes_char_next(PS_UnicodesRec_ *table,uint *unicode)
 
 {
   PS_UniMap_ *pPVar1;
@@ -381,16 +381,16 @@ uint __cdecl ps_unicodes_char_next(PS_UnicodesRec_ *param_1,uint *param_2)
   uint uVar7;
   
   uVar7 = 0;
-  uVar6 = param_1->num_maps;
-  uVar5 = *param_2 + 1;
+  uVar6 = table->num_maps;
+  uVar5 = *unicode + 1;
   uVar4 = 0;
   if (uVar6 != 0) {
-    pPVar1 = param_1->maps;
+    pPVar1 = table->maps;
     do {
       uVar3 = (uVar6 - (int)uVar4 >> 1) + (int)uVar4;
       if (pPVar1[uVar3].unicode == uVar5) {
         uVar6 = pPVar1[uVar3].glyph_index;
-        *param_2 = uVar5;
+        *unicode = uVar5;
         return uVar6;
       }
       uVar2 = pPVar1[uVar3].unicode & 0x7fffffff;
@@ -404,41 +404,41 @@ uint __cdecl ps_unicodes_char_next(PS_UnicodesRec_ *param_1,uint *param_2)
       uVar6 = uVar3;
     } while ((uint)uVar4 < uVar6);
     if (uVar7 != 0) {
-      *param_2 = uVar5;
+      *unicode = uVar5;
       return uVar7;
     }
   }
-  if (param_1->num_maps <= (uint)uVar4) {
-    *param_2 = 0;
+  if (table->num_maps <= (uint)uVar4) {
+    *unicode = 0;
     return 0;
   }
-  uVar6 = param_1->maps[uVar4].glyph_index;
-  *param_2 = param_1->maps[uVar4].unicode & 0x7fffffff;
+  uVar6 = table->maps[uVar4].glyph_index;
+  *unicode = table->maps[uVar4].unicode & 0x7fffffff;
   return uVar6;
 }
 
 
 // 1430E46A0  ps_get_macintosh_name  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/psmodule.c:506)
 
-char * __cdecl ps_get_macintosh_name(uint param_1)
+char * __cdecl ps_get_macintosh_name(uint name_index)
 
 {
-  if (0x101 < param_1) {
-    param_1 = 0;
+  if (0x101 < name_index) {
+    name_index = 0;
   }
-  return ".null" + ft_mac_names[param_1];
+  return ".null" + ft_mac_names[name_index];
 }
 
 
 // 1430E46D0  ps_get_standard_strings  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/psmodule.c:516)
 
-char * __cdecl ps_get_standard_strings(uint param_1)
+char * __cdecl ps_get_standard_strings(uint sid)
 
 {
-  if (0x186 < param_1) {
+  if (0x186 < sid) {
     return (char *)0x0;
   }
-  return ".null" + ft_sid_names[param_1];
+  return ".null" + ft_sid_names[sid];
 }
 
 
@@ -446,19 +446,19 @@ char * __cdecl ps_get_standard_strings(uint param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void * __cdecl psnames_get_service(FT_ModuleRec_ *param_1,char *param_2)
+void * __cdecl psnames_get_service(FT_ModuleRec_ *module,char *service_id)
 
 {
   void *pvVar1;
   
-  pvVar1 = ft_service_list_lookup(pscmaps_services,param_2);
+  pvVar1 = ft_service_list_lookup(pscmaps_services,service_id);
   return pvVar1;
 }
 
 
 // 1430E4750  ft_get_adobe_glyph_index  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/psnames/pstables.h:4078)
 
-ulong __cdecl ft_get_adobe_glyph_index(char *param_1,char *param_2)
+ulong __cdecl ft_get_adobe_glyph_index(char *name,char *limit)
 
 {
   byte *pbVar1;
@@ -468,10 +468,10 @@ ulong __cdecl ft_get_adobe_glyph_index(char *param_1,char *param_2)
   uint uVar5;
   int iVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
     return 0;
   }
-  if (param_2 <= param_1) {
+  if (limit <= name) {
     return 0;
   }
   iVar4 = 0;
@@ -480,8 +480,8 @@ ulong __cdecl ft_get_adobe_glyph_index(char *param_1,char *param_2)
     iVar3 = iVar6 + iVar4 >> 1;
     pbVar1 = "" + ((longlong)(int)((uint)""[(longlong)(iVar3 * 2) + 2] << 8) |
                   (ulonglong)""[(longlong)(iVar3 * 2) + 3]);
-    if ((*pbVar1 & 0x7f) == (int)*param_1) break;
-    if ((int)(*pbVar1 & 0x7f) < (int)*param_1) {
+    if ((*pbVar1 & 0x7f) == (int)*name) break;
+    if ((int)(*pbVar1 & 0x7f) < (int)*name) {
       iVar4 = iVar3 + 1;
       iVar3 = iVar6;
     }
@@ -490,7 +490,7 @@ ulong __cdecl ft_get_adobe_glyph_index(char *param_1,char *param_2)
       return 0;
     }
   }
-  while (param_1 = param_1 + 1, param_1 < param_2) {
+  while (name = name + 1, name < limit) {
     if ((*pbVar1 & 0x80) == 0) {
       pbVar2 = pbVar1 + 1;
       uVar5 = pbVar1[1] & 0x7f;
@@ -503,7 +503,7 @@ ulong __cdecl ft_get_adobe_glyph_index(char *param_1,char *param_2)
           return 0;
         }
         pbVar1 = "" + ((longlong)(int)((uint)*pbVar2 << 8) | (ulonglong)pbVar2[1]);
-        if ((int)*param_1 == (*pbVar1 & 0x7f)) break;
+        if ((int)*name == (*pbVar1 & 0x7f)) break;
         uVar5 = uVar5 - 1;
         pbVar2 = pbVar2 + 2;
       }
@@ -511,7 +511,7 @@ ulong __cdecl ft_get_adobe_glyph_index(char *param_1,char *param_2)
     else {
       pbVar2 = pbVar1 + 1;
       pbVar1 = pbVar1 + 1;
-      if ((int)*param_1 != (*pbVar2 & 0x7f)) {
+      if ((int)*name != (*pbVar2 & 0x7f)) {
         return 0;
       }
     }

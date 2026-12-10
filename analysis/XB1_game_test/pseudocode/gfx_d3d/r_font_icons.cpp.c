@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14210E970  FontIcons_IsButtonCodePoint  (gfx_d3d/r_font_icons.cpp:67)
 
-bool __cdecl FontIcons_IsButtonCodePoint(int param_1)
+bool __cdecl FontIcons_IsButtonCodePoint(int letter)
 
 {
-  return param_1 - 0x7daU < 0x18;
+  return letter - 0x7daU < 0x18;
 }
 
 
@@ -42,9 +42,9 @@ void __cdecl FontIcons_Init(void)
   char *pcVar3;
   GfxImage *pGVar4;
   char *pcVar5;
-  int iVar6;
-  ulonglong uVar7;
-  double dVar8;
+  int row;
+  ulonglong uVar6;
+  double dVar7;
   StringTable *local_res8;
   
   StringTable_GetAsset("fontIcons.csv",&local_res8);
@@ -56,32 +56,32 @@ void __cdecl FontIcons_Init(void)
                        ASSERT_TYPE_ASSERT,"(fontIconsTableRowCount <= 128)","%s");
   }
   memset(s_fontIconsTable,0,0x1800);
-  uVar7 = 0;
+  uVar6 = 0;
   if (uVar1 != 0) {
     do {
-      iVar6 = (int)uVar7;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6,1);
+      row = (int)uVar6;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,1);
       uVar1 = atoi(pcVar3);
-      s_fontIconsTable[uVar7].unicodeCodePoint = uVar1;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6,2);
+      s_fontIconsTable[uVar6].unicodeCodePoint = uVar1;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,2);
       if (*pcVar3 != '\0') {
         pGVar4 = Image_Register(pcVar3,IMAGE_TRACK_MISC);
-        s_fontIconsTable[uVar7].image = pGVar4;
-        pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6,8);
-        dVar8 = atof(pcVar3);
-        s_fontIconsTable[uVar7].verticalAlignment = (float)dVar8;
-        pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6,6);
-        dVar8 = atof(pcVar3);
-        s_fontIconsTable[uVar7].scale = (float)dVar8;
-        pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6,0);
-        s_fontIconsTable[uVar7].stringRef = pcVar3;
-        pcVar5 = StringTable_GetColumnValueForRow(local_res8,iVar6,4);
-        pcVar3 = s_fontIconsTable[uVar7].stringRef;
-        s_fontIconsTable[uVar7].keyboardKeyName = pcVar5;
+        s_fontIconsTable[uVar6].image = pGVar4;
+        pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,8);
+        dVar7 = atof(pcVar3);
+        s_fontIconsTable[uVar6].verticalAlignment = (float)dVar7;
+        pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,6);
+        dVar7 = atof(pcVar3);
+        s_fontIconsTable[uVar6].scale = (float)dVar7;
+        pcVar3 = StringTable_GetColumnValueForRow(local_res8,row,0);
+        s_fontIconsTable[uVar6].stringRef = pcVar3;
+        pcVar5 = StringTable_GetColumnValueForRow(local_res8,row,4);
+        pcVar3 = s_fontIconsTable[uVar6].stringRef;
+        s_fontIconsTable[uVar6].keyboardKeyName = pcVar5;
         iVar2 = strcmp(pcVar3,"left_stick_forward");
         if (iVar2 == 0) {
-          ICON_LEFT_STICK_FORWARD = s_fontIconsTable[uVar7].unicodeCodePoint;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6 + 1,0);
+          ICON_LEFT_STICK_FORWARD = s_fontIconsTable[uVar6].unicodeCodePoint;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row + 1,0);
           iVar2 = strcmp(pcVar3,"right_stick_forward");
           if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -90,12 +90,12 @@ void __cdecl FontIcons_Init(void)
                                "(strcmp( StringTable_GetColumnValueForRow( table, rowIndex + 1, 0 ), \"right_stick_forward\" ) == 0)"
                                ,"%s");
           }
-          pcVar3 = s_fontIconsTable[uVar7].stringRef;
+          pcVar3 = s_fontIconsTable[uVar6].stringRef;
         }
         iVar2 = strcmp(pcVar3,"left_stick_centered");
         if (iVar2 == 0) {
-          ICON_LEFT_STICK_CENTERED = s_fontIconsTable[uVar7].unicodeCodePoint;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6 + 1,0);
+          ICON_LEFT_STICK_CENTERED = s_fontIconsTable[uVar6].unicodeCodePoint;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row + 1,0);
           iVar2 = strcmp(pcVar3,"right_stick_centered");
           if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -104,12 +104,12 @@ void __cdecl FontIcons_Init(void)
                                "(strcmp( StringTable_GetColumnValueForRow( table, rowIndex + 1, 0 ), \"right_stick_centered\" ) == 0)"
                                ,"%s");
           }
-          pcVar3 = s_fontIconsTable[uVar7].stringRef;
+          pcVar3 = s_fontIconsTable[uVar6].stringRef;
         }
         iVar2 = strcmp(pcVar3,"right_stick_centered");
         if (iVar2 == 0) {
-          ICON_RIGHT_STICK_CENTERED = s_fontIconsTable[uVar7].unicodeCodePoint;
-          pcVar3 = StringTable_GetColumnValueForRow(local_res8,iVar6 + -1,0);
+          ICON_RIGHT_STICK_CENTERED = s_fontIconsTable[uVar6].unicodeCodePoint;
+          pcVar3 = StringTable_GetColumnValueForRow(local_res8,row + -1,0);
           iVar2 = strcmp(pcVar3,"left_stick_centered");
           if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -120,8 +120,8 @@ void __cdecl FontIcons_Init(void)
           }
         }
       }
-      uVar7 = (ulonglong)(iVar6 + 1U);
-    } while (iVar6 + 1U < fontIconsTableRowCount);
+      uVar6 = (ulonglong)(row + 1U);
+    } while (row + 1U < fontIconsTableRowCount);
   }
   s_fontIconsPCKeyImageBackground = Image_Register("ui_keybind_backing",IMAGE_TRACK_MISC);
   s_fontIconsPCKeyImageUnboundBackground =
@@ -136,7 +136,7 @@ void __cdecl FontIcons_Init(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl FontIcons_IsCodePointAnIcon(uint param_1)
+bool __cdecl FontIcons_IsCodePointAnIcon(uint unicodeCodePoint)
 
 {
   uint uVar1;
@@ -146,7 +146,7 @@ bool __cdecl FontIcons_IsCodePointAnIcon(uint param_1)
   if (fontIconsTableRowCount != 0) {
     pFVar2 = s_fontIconsTable;
     do {
-      if ((pFVar2->unicodeCodePoint != 0) && (pFVar2->unicodeCodePoint == param_1)) {
+      if ((pFVar2->unicodeCodePoint != 0) && (pFVar2->unicodeCodePoint == unicodeCodePoint)) {
         return true;
       }
       uVar1 = uVar1 + 1;
@@ -159,10 +159,11 @@ bool __cdecl FontIcons_IsCodePointAnIcon(uint param_1)
 
 // 14210DA40  FontIcons_DoesRequireBacking  (gfx_d3d/r_font_icons.cpp:162)
 
-bool __cdecl FontIcons_DoesRequireBacking(uint param_1)
+bool __cdecl FontIcons_DoesRequireBacking(uint unicodeCodePoint)
 
 {
-  if ((0x1f < param_1) && ((param_1 - 0x7da < 4 || (0x13f < param_1 - 0x7c0)))) {
+  if ((0x1f < unicodeCodePoint) &&
+     ((unicodeCodePoint - 0x7da < 4 || (0x13f < unicodeCodePoint - 0x7c0)))) {
     return true;
   }
   return false;
@@ -176,7 +177,8 @@ bool __cdecl FontIcons_DoesRequireBacking(uint param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 bool __cdecl
-FontIcons_GetIcon(uint param_1,int param_2,float param_3,int param_4,FontIconRenderInfo *param_5)
+FontIcons_GetIcon(uint unicodeCodePoint,int fontHeight,float fontScale,int noMinSize,
+                 FontIconRenderInfo *outIcon)
 
 {
   ushort uVar1;
@@ -192,8 +194,8 @@ FontIcons_GetIcon(uint param_1,int param_2,float param_3,int param_4,FontIconRen
   float fVar10;
   
   auVar9._4_60_ = in_register_00001284;
-  auVar9._0_4_ = param_3;
-  if (param_5 == (FontIconRenderInfo *)0x0) {
+  auVar9._0_4_ = fontScale;
+  if (outIcon == (FontIconRenderInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font_icons.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(outIcon)","%s");
@@ -208,31 +210,31 @@ FontIcons_GetIcon(uint param_1,int param_2,float param_3,int param_4,FontIconRen
     do {
       uVar4 = pFVar6->unicodeCodePoint;
       if (uVar4 != 0) {
-        if (uVar4 == param_1) {
+        if (uVar4 == unicodeCodePoint) {
           pGVar3 = s_fontIconsTable[uVar5].image;
           if (pGVar3 == (GfxImage *)0x0) {
             return false;
           }
-          param_5->image = pGVar3;
+          outIcon->image = pGVar3;
           uVar1 = pGVar3->width;
           uVar2 = pGVar3->height;
-          fVar10 = (float)param_2;
-          if ((param_4 != 0) || (20.0 <= fVar10 * s_fontIconsTable[uVar5].scale * auVar8._0_4_)) {
+          fVar10 = (float)fontHeight;
+          if ((noMinSize != 0) || (20.0 <= fVar10 * s_fontIconsTable[uVar5].scale * auVar8._0_4_)) {
             fVar7 = fVar10 * s_fontIconsTable[uVar5].scale;
           }
           else {
             fVar7 = 20.0 / auVar8._0_4_;
           }
-          param_5->height = fVar7;
+          outIcon->height = fVar7;
           fVar7 = fVar7 * ((float)uVar1 / (float)uVar2);
-          param_5->width = fVar7;
-          param_5->xOffset = 0.0;
-          param_5->yOffset =
-               (fVar10 - param_5->height) * s_fontIconsTable[uVar5].verticalAlignment - fVar10;
-          param_5->advance = fVar7;
+          outIcon->width = fVar7;
+          outIcon->xOffset = 0.0;
+          outIcon->yOffset =
+               (fVar10 - outIcon->height) * s_fontIconsTable[uVar5].verticalAlignment - fVar10;
+          outIcon->advance = fVar7;
           return true;
         }
-        if (param_1 <= uVar4) {
+        if (unicodeCodePoint <= uVar4) {
           return false;
         }
       }
@@ -255,11 +257,12 @@ FontIcons_GetIcon(uint param_1,int param_2,float param_3,int param_4,FontIconRen
 
 bool __cdecl
 FontIcons_GetIconNameForDirective
-          (LocalClientNum_t param_1,char *param_2,ulong64 param_3,char *param_4)
+          (LocalClientNum_t localClientNum,char *directive,ulong64 outIconNameSize,char *outIconName
+          )
 
 {
   bool bVar1;
-  uint uVar2;
+  uint unicodeCodePoint;
   undefined1 auStackY_88 [32];
   int local_58 [2];
   FontIconRenderInfo local_50;
@@ -267,12 +270,12 @@ FontIcons_GetIconNameForDirective
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  UI_ReplaceDirective(param_1,param_2,(char *)local_30,6,false);
-  uVar2 = GetGlyphFromUTF8(local_30,local_58);
+  UI_ReplaceDirective(localClientNum,directive,(char *)local_30,6,false);
+  unicodeCodePoint = GetGlyphFromUTF8(local_30,local_58);
   if (0 < local_58[0]) {
-    bVar1 = FontIcons_GetIcon(uVar2,0x10,1.0,0,&local_50);
+    bVar1 = FontIcons_GetIcon(unicodeCodePoint,0x10,1.0,0,&local_50);
     if (bVar1) {
-      Core_strcpy(param_4,param_3,(local_50.image)->name);
+      Core_strcpy(outIconName,outIconNameSize,(local_50.image)->name);
     }
     return bVar1;
   }
@@ -291,48 +294,48 @@ FontIcons_GetIconNameForDirective
 
 bool __cdecl
 FontIcons_GetIconNameForBindButton
-          (LocalClientNum_t param_1,int param_2,ulong64 param_3,char *param_4)
+          (LocalClientNum_t localClientNum,int bindButton,ulong64 outIconNameSize,char *outIconName)
 
 {
   int iVar1;
   uint uVar2;
   ulonglong uVar3;
   FontIcon *pFVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  uint keynum;
+  ulonglong uVar5;
   
-  uVar5 = 1;
+  keynum = 1;
   do {
-    iVar1 = CL_Keys_GetActiveBinding(param_1,uVar5);
-    if ((iVar1 == param_2) && (uVar6 = 0, fontIconsTableRowCount != 0)) {
+    iVar1 = CL_Keys_GetActiveBinding(localClientNum,keynum);
+    if ((iVar1 == bindButton) && (uVar5 = 0, fontIconsTableRowCount != 0)) {
       do {
-        if ((s_fontIconsTable[uVar6].unicodeCodePoint != 0) &&
-           (s_fontIconsTable[uVar6].unicodeCodePoint == uVar5)) {
+        if ((s_fontIconsTable[uVar5].unicodeCodePoint != 0) &&
+           (s_fontIconsTable[uVar5].unicodeCodePoint == keynum)) {
           uVar3 = 0;
           pFVar4 = s_fontIconsTable;
           do {
             uVar2 = pFVar4->unicodeCodePoint;
             if (uVar2 != 0) {
-              if (uVar2 == uVar5) {
+              if (uVar2 == keynum) {
                 if (s_fontIconsTable[uVar3].image != (GfxImage *)0x0) {
-                  Core_strcpy(param_4,param_3,(s_fontIconsTable[uVar3].image)->name);
+                  Core_strcpy(outIconName,outIconNameSize,(s_fontIconsTable[uVar3].image)->name);
                   return true;
                 }
                 break;
               }
-              if (uVar5 < uVar2) break;
+              if (keynum < uVar2) break;
             }
             uVar2 = (int)uVar3 + 1;
             uVar3 = (ulonglong)uVar2;
             pFVar4 = pFVar4 + 1;
           } while (uVar2 < fontIconsTableRowCount);
         }
-        uVar2 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar2;
+        uVar2 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar2;
       } while (uVar2 < fontIconsTableRowCount);
     }
-    uVar5 = uVar5 + 1;
-    if (0xdd < uVar5) {
+    keynum = keynum + 1;
+    if (0xdd < keynum) {
       return false;
     }
   } while( true );
@@ -349,8 +352,8 @@ FontIcons_GetIconNameForBindButton
 
 bool __cdecl
 FontIcons_GetIconReference
-          (LocalClientNum_t param_1,char *param_2,InputContext param_3,ulong64 param_4,char *param_5
-          )
+          (LocalClientNum_t localClientNum,char *name,InputContext inputContext,
+          ulong64 resultBufferSize,char *outResult)
 
 {
   char cVar1;
@@ -368,14 +371,14 @@ FontIcons_GetIconReference
   longlong lVar13;
   uint uVar14;
   
-  memset(param_5,0,param_4);
+  memset(outResult,0,resultBufferSize);
   uVar11 = 0;
   uVar14 = fontIconsTableRowCount;
   if (fontIconsTableRowCount != 0) {
     do {
       pcVar8 = s_fontIconsTable[uVar11].stringRef;
       if (pcVar8 != (char *)0x0) {
-        lVar13 = (longlong)param_2 - (longlong)pcVar8;
+        lVar13 = (longlong)name - (longlong)pcVar8;
         do {
           cVar1 = *pcVar8;
           cVar2 = pcVar8[lVar13];
@@ -383,38 +386,38 @@ FontIcons_GetIconReference
           pcVar8 = pcVar8 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          bVar3 = CL_Input_IsGamepadActiveForContext(param_1,param_3);
+          bVar3 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
           if ((!bVar3) && (*s_fontIconsTable[uVar11].keyboardKeyName != '\0')) {
             pcVar8 = SEH_StringEd_GetString(s_fontIconsTable[uVar11].keyboardKeyName);
             if (pcVar8 == (char *)0x0) {
               pcVar8 = s_fontIconsTable[uVar11].keyboardKeyName;
             }
-            UI_ReplaceDirective(param_1,pcVar8,param_5,param_4,false);
+            UI_ReplaceDirective(localClientNum,pcVar8,outResult,resultBufferSize,false);
             return true;
           }
           iVar12 = 0;
-          iVar6 = strcmp(param_2,"left_stick_forward");
+          iVar6 = strcmp(name,"left_stick_forward");
           if (iVar6 == 0) {
-            iVar6 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,1);
+            iVar6 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,1);
             iVar12 = 0;
             if (iVar6 == 1) {
               iVar12 = 1;
             }
           }
           else {
-            iVar6 = strcmp(param_2,"left_stick_centered");
+            iVar6 = strcmp(name,"left_stick_centered");
             if (iVar6 == 0) {
-              iVar6 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,0);
+              iVar6 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,0);
               iVar12 = 0;
               if (iVar6 == 0) {
                 iVar12 = 1;
               }
             }
             else {
-              iVar6 = strcmp(param_2,"right_stick_centered");
+              iVar6 = strcmp(name,"right_stick_centered");
               if (iVar6 == 0) {
-                iVar6 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,3);
-                iVar7 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,2);
+                iVar6 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,3);
+                iVar7 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,2);
                 if ((iVar6 == 3) && (iVar12 = 0, iVar7 == 2)) {
                   iVar12 = -1;
                 }
@@ -431,35 +434,35 @@ FontIcons_GetIconReference
             }
             bVar9 = (byte)uVar10;
             if ((int)uVar10 < 0x80) {
-              if (param_4 != 0) {
-                *param_5 = bVar9 & 0x7f;
+              if (resultBufferSize != 0) {
+                *outResult = bVar9 & 0x7f;
                 return true;
               }
             }
             else {
               bVar4 = (byte)((int)uVar10 >> 6);
               if ((int)uVar10 < 0x800) {
-                if (1 < param_4) {
-                  *param_5 = (bVar4 & 0x1f) - 0x40;
-                  param_5[1] = (bVar9 & 0x3f) + 0x80;
+                if (1 < resultBufferSize) {
+                  *outResult = (bVar4 & 0x1f) - 0x40;
+                  outResult[1] = (bVar9 & 0x3f) + 0x80;
                   return true;
                 }
               }
               else {
                 bVar5 = (byte)((int)uVar10 >> 0xc);
                 if ((int)uVar10 < 0x10000) {
-                  if (2 < param_4) {
-                    *param_5 = (bVar5 & 0xf) - 0x20;
-                    param_5[1] = (bVar4 & 0x3f) + 0x80;
-                    param_5[2] = (bVar9 & 0x3f) + 0x80;
+                  if (2 < resultBufferSize) {
+                    *outResult = (bVar5 & 0xf) - 0x20;
+                    outResult[1] = (bVar4 & 0x3f) + 0x80;
+                    outResult[2] = (bVar9 & 0x3f) + 0x80;
                     return true;
                   }
                 }
-                else if (((int)uVar10 < 0x200000) && (3 < param_4)) {
-                  *param_5 = ((byte)((int)uVar10 >> 0x12) & 7) - 0x10;
-                  param_5[1] = (bVar5 & 0x3f) + 0x80;
-                  param_5[2] = (bVar4 & 0x3f) + 0x80;
-                  param_5[3] = (bVar9 & 0x3f) + 0x80;
+                else if (((int)uVar10 < 0x200000) && (3 < resultBufferSize)) {
+                  *outResult = ((byte)((int)uVar10 >> 0x12) & 7) - 0x10;
+                  outResult[1] = (bVar5 & 0x3f) + 0x80;
+                  outResult[2] = (bVar4 & 0x3f) + 0x80;
+                  outResult[3] = (bVar9 & 0x3f) + 0x80;
                   return true;
                 }
               }
@@ -488,7 +491,8 @@ FontIcons_GetIconReference
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl FontIcons_HasIconReference(LocalClientNum_t param_1,char *param_2,InputContext param_3)
+bool __cdecl
+FontIcons_HasIconReference(LocalClientNum_t localClientNum,char *name,InputContext inputContext)
 
 {
   char cVar1;
@@ -509,7 +513,7 @@ bool __cdecl FontIcons_HasIconReference(LocalClientNum_t param_1,char *param_2,I
     do {
       pcVar6 = s_fontIconsTable[uVar8].stringRef;
       if (pcVar6 != (char *)0x0) {
-        lVar10 = (longlong)param_2 - (longlong)pcVar6;
+        lVar10 = (longlong)name - (longlong)pcVar6;
         do {
           cVar1 = *pcVar6;
           cVar2 = pcVar6[lVar10];
@@ -517,34 +521,34 @@ bool __cdecl FontIcons_HasIconReference(LocalClientNum_t param_1,char *param_2,I
           pcVar6 = pcVar6 + 1;
         } while (cVar2 != '\0');
         if (cVar1 == cVar2) {
-          bVar3 = CL_Input_IsGamepadActiveForContext(param_1,param_3);
+          bVar3 = CL_Input_IsGamepadActiveForContext(localClientNum,inputContext);
           if ((!bVar3) && (*s_fontIconsTable[uVar8].keyboardKeyName != '\0')) {
             SEH_StringEd_GetString(s_fontIconsTable[uVar8].keyboardKeyName);
             return true;
           }
           iVar9 = 0;
-          iVar4 = strcmp(param_2,"left_stick_forward");
+          iVar4 = strcmp(name,"left_stick_forward");
           if (iVar4 == 0) {
-            iVar4 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,1);
+            iVar4 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,1);
             iVar9 = 0;
             if (iVar4 == 1) {
               iVar9 = 1;
             }
           }
           else {
-            iVar4 = strcmp(param_2,"left_stick_centered");
+            iVar4 = strcmp(name,"left_stick_centered");
             if (iVar4 == 0) {
-              iVar4 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,0);
+              iVar4 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,0);
               iVar9 = 0;
               if (iVar4 == 0) {
                 iVar9 = 1;
               }
             }
             else {
-              iVar4 = strcmp(param_2,"right_stick_centered");
+              iVar4 = strcmp(name,"right_stick_centered");
               if (iVar4 == 0) {
-                iVar4 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,3);
-                iVar5 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,2);
+                iVar4 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,3);
+                iVar5 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,2);
                 if ((iVar4 == 3) && (iVar9 = 0, iVar5 == 2)) {
                   iVar9 = -1;
                 }
@@ -572,12 +576,12 @@ bool __cdecl FontIcons_HasIconReference(LocalClientNum_t param_1,char *param_2,I
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl FontIcons_GetPCKeyImages(GfxImage **param_1,bool param_2)
+bool __cdecl FontIcons_GetPCKeyImages(GfxImage **background,bool isUnbound)
 
 {
   GfxImage *pGVar1;
   
-  if (param_1 == (GfxImage **)0x0) {
+  if (background == (GfxImage **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font_icons.cpp",0x1e7,
                        ASSERT_TYPE_ASSERT,"(background)","%s");
@@ -592,13 +596,13 @@ bool __cdecl FontIcons_GetPCKeyImages(GfxImage **param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_font_icons.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,"(s_fontIconsPCKeyImageUnboundBackground)","%s");
   }
-  if (param_1 != (GfxImage **)0x0) {
+  if (background != (GfxImage **)0x0) {
     pGVar1 = s_fontIconsPCKeyImageUnboundBackground;
-    if (!param_2) {
+    if (!isUnbound) {
       pGVar1 = s_fontIconsPCKeyImageBackground;
     }
     if (pGVar1 != (GfxImage *)0x0) {
-      *param_1 = pGVar1;
+      *background = pGVar1;
       return true;
     }
   }

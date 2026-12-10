@@ -2,7 +2,7 @@
 
 // 143521980  silk_resampler_private_up2_HQ  (<external>/trees/iw8/code_source/external/opus/1.3/silk/resampler_private_up2_hq.c:44)
 
-void __cdecl silk_resampler_private_up2_HQ(int *param_1,short *param_2,short *param_3,int param_4)
+void __cdecl silk_resampler_private_up2_HQ(int *S,short *out,short *in,int len)
 
 {
   short sVar1;
@@ -13,20 +13,20 @@ void __cdecl silk_resampler_private_up2_HQ(int *param_1,short *param_2,short *pa
   int iVar6;
   longlong lVar7;
   
-  if (0 < param_4) {
+  if (0 < len) {
     lVar7 = 0;
     do {
-      iVar4 = param_3[lVar7] * 0x400;
-      iVar2 = (int)((ulonglong)((longlong)(iVar4 - *param_1) * 0x6d2) >> 0x10);
-      iVar5 = *param_1 + iVar2;
-      *param_1 = iVar2 + iVar4;
-      iVar3 = (int)((ulonglong)((longlong)(iVar5 - param_1[1]) * 0x3a8a) >> 0x10);
-      iVar6 = param_1[1] + iVar3;
-      iVar2 = param_1[2];
-      param_1[1] = iVar5 + iVar3;
+      iVar4 = in[lVar7] * 0x400;
+      iVar2 = (int)((ulonglong)((longlong)(iVar4 - *S) * 0x6d2) >> 0x10);
+      iVar5 = *S + iVar2;
+      *S = iVar2 + iVar4;
+      iVar3 = (int)((ulonglong)((longlong)(iVar5 - S[1]) * 0x3a8a) >> 0x10);
+      iVar6 = S[1] + iVar3;
+      iVar2 = S[2];
+      S[1] = iVar5 + iVar3;
       iVar3 = iVar6 - iVar2;
       iVar3 = (int)((ulonglong)((longlong)iVar3 * -0x6755) >> 0x10) + iVar3;
-      param_1[2] = iVar6 + iVar3;
+      S[2] = iVar6 + iVar3;
       iVar2 = (iVar2 + iVar3 >> 9) + 1 >> 1;
       if (iVar2 < 0x8000) {
         sVar1 = (short)iVar2;
@@ -37,17 +37,17 @@ void __cdecl silk_resampler_private_up2_HQ(int *param_1,short *param_2,short *pa
       else {
         sVar1 = 0x7fff;
       }
-      param_2[lVar7 * 2] = sVar1;
-      iVar2 = (int)((ulonglong)((longlong)(iVar4 - param_1[3]) * 0x1ac6) >> 0x10);
-      iVar5 = param_1[3] + iVar2;
-      param_1[3] = iVar2 + iVar4;
-      iVar3 = (int)((ulonglong)((longlong)(iVar5 - param_1[4]) * 0x64a9) >> 0x10);
-      iVar4 = param_1[4] + iVar3;
-      iVar2 = param_1[5];
-      param_1[4] = iVar5 + iVar3;
+      out[lVar7 * 2] = sVar1;
+      iVar2 = (int)((ulonglong)((longlong)(iVar4 - S[3]) * 0x1ac6) >> 0x10);
+      iVar5 = S[3] + iVar2;
+      S[3] = iVar2 + iVar4;
+      iVar3 = (int)((ulonglong)((longlong)(iVar5 - S[4]) * 0x64a9) >> 0x10);
+      iVar4 = S[4] + iVar3;
+      iVar2 = S[5];
+      S[4] = iVar5 + iVar3;
       iVar3 = iVar4 - iVar2;
       iVar3 = (int)((ulonglong)((longlong)iVar3 * -0x270a) >> 0x10) + iVar3;
-      param_1[5] = iVar4 + iVar3;
+      S[5] = iVar4 + iVar3;
       iVar2 = (iVar2 + iVar3 >> 9) + 1 >> 1;
       if (iVar2 < 0x8000) {
         sVar1 = (short)iVar2;
@@ -58,9 +58,9 @@ void __cdecl silk_resampler_private_up2_HQ(int *param_1,short *param_2,short *pa
       else {
         sVar1 = 0x7fff;
       }
-      param_2[lVar7 * 2 + 1] = sVar1;
+      out[lVar7 * 2 + 1] = sVar1;
       lVar7 = lVar7 + 1;
-    } while (lVar7 < param_4);
+    } while (lVar7 < len);
   }
   return;
 }
@@ -68,8 +68,7 @@ void __cdecl silk_resampler_private_up2_HQ(int *param_1,short *param_2,short *pa
 
 // 143521B50  silk_resampler_private_up2_HQ_wrapper  (<external>/trees/iw8/code_source/external/opus/1.3/silk/resampler_private_up2_hq.c:110)
 
-void __cdecl
-silk_resampler_private_up2_HQ_wrapper(void *param_1,short *param_2,short *param_3,int param_4)
+void __cdecl silk_resampler_private_up2_HQ_wrapper(void *SS,short *out,short *in,int len)
 
 {
   short sVar1;
@@ -80,21 +79,20 @@ silk_resampler_private_up2_HQ_wrapper(void *param_1,short *param_2,short *param_
   int iVar6;
   longlong lVar7;
   
-  if (0 < param_4) {
+  if (0 < len) {
     lVar7 = 0;
     do {
-      iVar4 = param_3[lVar7] * 0x400;
-      iVar2 = (int)((ulonglong)((longlong)(iVar4 - *(int *)param_1) * 0x6d2) >> 0x10);
-      iVar5 = *(int *)param_1 + iVar2;
-      *(int *)param_1 = iVar2 + iVar4;
-      iVar3 = (int)((ulonglong)((longlong)(iVar5 - *(int *)((longlong)param_1 + 4)) * 0x3a8a) >>
-                   0x10);
-      iVar6 = *(int *)((longlong)param_1 + 4) + iVar3;
-      iVar2 = *(int *)((longlong)param_1 + 8);
-      *(int *)((longlong)param_1 + 4) = iVar5 + iVar3;
+      iVar4 = in[lVar7] * 0x400;
+      iVar2 = (int)((ulonglong)((longlong)(iVar4 - *(int *)SS) * 0x6d2) >> 0x10);
+      iVar5 = *(int *)SS + iVar2;
+      *(int *)SS = iVar2 + iVar4;
+      iVar3 = (int)((ulonglong)((longlong)(iVar5 - *(int *)((longlong)SS + 4)) * 0x3a8a) >> 0x10);
+      iVar6 = *(int *)((longlong)SS + 4) + iVar3;
+      iVar2 = *(int *)((longlong)SS + 8);
+      *(int *)((longlong)SS + 4) = iVar5 + iVar3;
       iVar3 = iVar6 - iVar2;
       iVar3 = (int)((ulonglong)((longlong)iVar3 * -0x6755) >> 0x10) + iVar3;
-      *(int *)((longlong)param_1 + 8) = iVar6 + iVar3;
+      *(int *)((longlong)SS + 8) = iVar6 + iVar3;
       iVar2 = (iVar2 + iVar3 >> 9) + 1 >> 1;
       if (iVar2 < 0x8000) {
         sVar1 = (short)iVar2;
@@ -105,19 +103,18 @@ silk_resampler_private_up2_HQ_wrapper(void *param_1,short *param_2,short *param_
       else {
         sVar1 = 0x7fff;
       }
-      param_2[lVar7 * 2] = sVar1;
-      iVar2 = (int)((ulonglong)((longlong)(iVar4 - *(int *)((longlong)param_1 + 0xc)) * 0x1ac6) >>
-                   0x10);
-      iVar5 = *(int *)((longlong)param_1 + 0xc) + iVar2;
-      *(int *)((longlong)param_1 + 0xc) = iVar2 + iVar4;
-      iVar3 = (int)((ulonglong)((longlong)(iVar5 - *(int *)((longlong)param_1 + 0x10)) * 0x64a9) >>
-                   0x10);
-      iVar4 = *(int *)((longlong)param_1 + 0x10) + iVar3;
-      iVar2 = *(int *)((longlong)param_1 + 0x14);
-      *(int *)((longlong)param_1 + 0x10) = iVar5 + iVar3;
+      out[lVar7 * 2] = sVar1;
+      iVar2 = (int)((ulonglong)((longlong)(iVar4 - *(int *)((longlong)SS + 0xc)) * 0x1ac6) >> 0x10);
+      iVar5 = *(int *)((longlong)SS + 0xc) + iVar2;
+      *(int *)((longlong)SS + 0xc) = iVar2 + iVar4;
+      iVar3 = (int)((ulonglong)((longlong)(iVar5 - *(int *)((longlong)SS + 0x10)) * 0x64a9) >> 0x10)
+      ;
+      iVar4 = *(int *)((longlong)SS + 0x10) + iVar3;
+      iVar2 = *(int *)((longlong)SS + 0x14);
+      *(int *)((longlong)SS + 0x10) = iVar5 + iVar3;
       iVar3 = iVar4 - iVar2;
       iVar3 = (int)((ulonglong)((longlong)iVar3 * -0x270a) >> 0x10) + iVar3;
-      *(int *)((longlong)param_1 + 0x14) = iVar4 + iVar3;
+      *(int *)((longlong)SS + 0x14) = iVar4 + iVar3;
       iVar2 = (iVar2 + iVar3 >> 9) + 1 >> 1;
       if (iVar2 < 0x8000) {
         sVar1 = (short)iVar2;
@@ -128,9 +125,9 @@ silk_resampler_private_up2_HQ_wrapper(void *param_1,short *param_2,short *param_
       else {
         sVar1 = 0x7fff;
       }
-      param_2[lVar7 * 2 + 1] = sVar1;
+      out[lVar7 * 2 + 1] = sVar1;
       lVar7 = lVar7 + 1;
-    } while (lVar7 < param_4);
+    } while (lVar7 < len);
   }
   return;
 }

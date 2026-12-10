@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdStats * __thiscall bdStats::bdStats(bdStats *this,bdRemoteTaskManager *param_1)
+bdStats * __thiscall bdStats::bdStats(bdStats *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -29,7 +29,7 @@ void __thiscall bdStats::~bdStats(bdStats *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStats::writeStats(bdStats *this,bdStatsInfo **param_1,uint param_2)
+bdStats::writeStats(bdStats *this,bdStatsInfo **stats,uint numStats)
 
 {
   bdLobbyErrorCode bVar1;
@@ -39,9 +39,9 @@ bdStats::writeStats(bdStats *this,bdStatsInfo **param_1,uint param_2)
   uint in_R9D;
   bdTaskParams local_58;
   
-  plVar2 = (longlong *)CONCAT44(in_register_00000084,param_2);
+  plVar2 = (longlong *)CONCAT44(in_register_00000084,numStats);
   uVar3 = (ulonglong)in_R9D;
-  *param_1 = (bdStatsInfo *)0x0;
+  *stats = (bdStatsInfo *)0x0;
   bdTaskParams::bdTaskParams(&local_58,'\x04','\x01',0x400,0xffff);
   if (in_R9D != 0) {
     do {
@@ -52,14 +52,14 @@ bdStats::writeStats(bdStats *this,bdStatsInfo **param_1,uint param_2)
     } while (uVar3 != 0);
   }
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)stats,&local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::writeStats",0x31,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)stats;
 }
 
 
@@ -69,18 +69,18 @@ bdStats::writeStats(bdStats *this,bdStatsInfo **param_1,uint param_2)
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::writeMultipleServerValidatedStats
-          (bdStats *this,bdValidationTokenResult *param_1,uint param_2)
+          (bdStats *this,bdValidationTokenResult *tokens,uint numTokens)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  bdLobbyErrorCode bVar4;
-  uchar *puVar5;
-  ulonglong uVar6;
+  uint length;
+  bdLobbyErrorCode bVar3;
+  uchar *data;
+  ulonglong uVar4;
   bdValidationTokenResult *this_00;
   undefined4 in_register_00000084;
-  undefined7 uVar7;
+  undefined7 uVar5;
   uint in_R9D;
   undefined1 local_68 [16];
   bool local_58;
@@ -88,12 +88,12 @@ bdStats::writeMultipleServerValidatedStats
   bool local_48;
   int local_44;
   
-  this_00 = (bdValidationTokenResult *)CONCAT44(in_register_00000084,param_2);
-  uVar6 = (ulonglong)in_R9D;
-  *(undefined8 *)param_1 = 0;
-  uVar7 = (undefined7)((ulonglong)this_00 >> 8);
+  this_00 = (bdValidationTokenResult *)CONCAT44(in_register_00000084,numTokens);
+  uVar4 = (ulonglong)in_R9D;
+  *(undefined8 *)tokens = 0;
+  uVar5 = (undefined7)((ulonglong)this_00 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x0f',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -108,24 +108,24 @@ bdStats::writeMultipleServerValidatedStats
 LAB_1435e25d2:
   if (in_R9D != 0) {
     do {
-      uVar3 = bdValidationTokenResult::getValidationTokenSize(this_00);
-      puVar5 = bdValidationTokenResult::getValidationToken(this_00);
-      bdBufferParams::addBlob((bdBufferParams *)local_68,puVar5,uVar3);
+      length = bdValidationTokenResult::getValidationTokenSize(this_00);
+      data = bdValidationTokenResult::getValidationToken(this_00);
+      bdBufferParams::addBlob((bdBufferParams *)local_68,data,length);
       this_00 = this_00 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+  bVar3 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)tokens,
                      (bdTaskParams *)local_68);
-  if (bVar4 != BD_NO_ERROR) {
+  if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::writeMultipleServerValidatedStats",0x47,
                  "Failed to start task writeMultipleServerValidatedStats: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tokens;
 }
 
 
@@ -134,30 +134,30 @@ LAB_1435e25d2:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStats::writeServerValidatedStats(bdStats *this,bdValidationTokenResult *param_1)
+bdStats::writeServerValidatedStats(bdStats *this,bdValidationTokenResult *token)
 
 {
-  uint uVar1;
-  bdLobbyErrorCode bVar2;
-  uchar *puVar3;
+  uint length;
+  bdLobbyErrorCode bVar1;
+  uchar *data;
   bdValidationTokenResult *in_R8;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)token = 0;
   bdTaskParams::bdTaskParams(&local_58,'\x04','\x0e',0x400,0xffff);
-  uVar1 = bdValidationTokenResult::getValidationTokenSize(in_R8);
-  puVar3 = bdValidationTokenResult::getValidationToken(in_R8);
-  bdBufferParams::addBlob((bdBufferParams *)&local_58,puVar3,uVar1);
-  bVar2 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
-  if (bVar2 != BD_NO_ERROR) {
+  length = bdValidationTokenResult::getValidationTokenSize(in_R8);
+  data = bdValidationTokenResult::getValidationToken(in_R8);
+  bdBufferParams::addBlob((bdBufferParams *)&local_58,data,length);
+  bVar1 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)token,&local_58);
+  if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::writeServerValidatedStats",0x57,
                  "Failed to start task writeServerValidatedStats: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)token;
 }
 
 
@@ -169,12 +169,12 @@ bdStats::writeServerValidatedStats(bdStats *this,bdValidationTokenResult *param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStats::writeServerValidatedStats(bdStats *this,uchar *param_1,uint param_2)
+bdStats::writeServerValidatedStats(bdStats *this,uchar *tokenData,uint tokenSize)
 
 {
-  uint uVar1;
-  bdLobbyErrorCode bVar2;
-  uchar *puVar3;
+  uint length;
+  bdLobbyErrorCode bVar1;
+  uchar *data;
   undefined4 in_register_00000084;
   uint in_R9D;
   undefined1 auStackY_2928 [32];
@@ -204,23 +204,23 @@ bdStats::writeServerValidatedStats(bdStats *this,uchar *param_1,uint param_2)
   if (in_R9D < 0x2800) {
     local_2878._10272_4_ = in_R9D;
   }
-  memcpy(local_2878 + 0x20,(void *)CONCAT44(in_register_00000084,param_2),
+  memcpy(local_2878 + 0x20,(void *)CONCAT44(in_register_00000084,tokenSize),
          (ulonglong)(uint)local_2878._10272_4_);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  tokenData[0] = '\0';
+  tokenData[1] = '\0';
+  tokenData[2] = '\0';
+  tokenData[3] = '\0';
+  tokenData[4] = '\0';
+  tokenData[5] = '\0';
+  tokenData[6] = '\0';
+  tokenData[7] = '\0';
   bdTaskParams::bdTaskParams(&local_28c8,'\x04','\x0e',0x400,0xffff);
-  uVar1 = bdValidationTokenResult::getValidationTokenSize((bdValidationTokenResult *)local_2878);
-  puVar3 = bdValidationTokenResult::getValidationToken((bdValidationTokenResult *)local_2878);
-  bdBufferParams::addBlob((bdBufferParams *)&local_28c8,puVar3,uVar1);
-  bVar2 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_28c8);
-  if (bVar2 != BD_NO_ERROR) {
+  length = bdValidationTokenResult::getValidationTokenSize((bdValidationTokenResult *)local_2878);
+  data = bdValidationTokenResult::getValidationToken((bdValidationTokenResult *)local_2878);
+  bdBufferParams::addBlob((bdBufferParams *)&local_28c8,data,length);
+  bVar1 = bdRemoteTaskManager::startTask
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)tokenData,&local_28c8);
+  if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::writeServerValidatedStats",0x57,
@@ -230,7 +230,7 @@ bdStats::writeServerValidatedStats(bdStats *this,uchar *param_1,uint param_2)
   bdValidationTokenResult::~bdValidationTokenResult
             ((bdValidationTokenResult *)&stack0xffffffffffffffb0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffb0);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tokenData;
 }
 
 
@@ -240,8 +240,8 @@ bdStats::writeServerValidatedStats(bdStats *this,uchar *param_1,uint param_2)
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByRank
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 firstRank,bdStatsInfo *stats,uint maxResults,
+          char **excludedColumns,uint numExclColumns)
 
 {
   undefined4 in_register_00000014;
@@ -249,9 +249,10 @@ bdStats::readStatsByRank
   undefined4 in_stack_ffffffffffffffdc;
   
   startTaskStatReadLeaderboardByRank
-            (this,param_1,param_2,param_3,(bdStatsInfo **)CONCAT44(in_stack_0000002c,param_4),0,
-             (char **)CONCAT44(in_stack_ffffffffffffffdc,param_5._0_4_),param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,firstRank,stats,
+             (bdStatsInfo **)CONCAT44(in_stack_0000002c,maxResults),0,
+             (char **)CONCAT44(in_stack_ffffffffffffffdc,excludedColumns._0_4_),numExclColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -261,17 +262,17 @@ bdStats::readStatsByRank
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByRank
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo **param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 firstRank,bdStatsInfo **stats,uint maxResults,
+          char **excludedColumns,uint numExclColumns)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffdc;
   
   startTaskStatReadLeaderboardByRank
-            (this,param_1,param_2,(bdStatsInfo *)param_3,(bdStatsInfo **)0x0,param_4,
-             (char **)CONCAT44(in_stack_ffffffffffffffdc,param_5._0_4_),param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,firstRank,(bdStatsInfo *)stats,(bdStatsInfo **)0x0,maxResults,
+             (char **)CONCAT44(in_stack_ffffffffffffffdc,excludedColumns._0_4_),numExclColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -281,24 +282,24 @@ bdStats::readStatsByRank
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::startTaskStatReadLeaderboardByRank
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,bdStatsInfo **param_4,
-          uint param_5,char **param_6,uint param_7)
+          (bdStats *this,uint leaderBoardID,ulong64 firstRank,bdStatsInfo *stats,
+          bdStatsInfo **statPtrs,uint maxResults,char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
-  char *pcVar4;
+  char *function;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  undefined8 *puVar6;
-  ulonglong uVar7;
-  undefined7 uVar8;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_00000034;
   undefined4 in_stack_00000044;
   uint in_stack_00000048;
-  uint uVar9;
-  char *pcVar10;
+  uint line;
+  char *format;
   undefined1 local_68 [16];
   bool local_58;
   bdReference<bdByteBuffer> local_50;
@@ -308,17 +309,17 @@ bdStats::startTaskStatReadLeaderboardByRank
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar5->_padding_ = 0;
-  uVar8 = (undefined7)(param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)(firstRank >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x04',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar8,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)firstRank);
       local_58 = true;
       if (bVar2) goto LAB_1435e1e32;
     }
@@ -331,7 +332,7 @@ LAB_1435e1e32:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e1e70;
     }
@@ -344,7 +345,7 @@ LAB_1435e1e70:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_6);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e1eb0;
     }
@@ -352,7 +353,7 @@ LAB_1435e1e70:
   }
 LAB_1435e1eb0:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar7 = (ulonglong)in_stack_00000048;
+  uVar5 = (ulonglong)in_stack_00000048;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -366,50 +367,50 @@ LAB_1435e1eb0:
   }
 LAB_1435e1ef0:
   if (in_stack_00000048 != 0) {
-    puVar6 = (undefined8 *)CONCAT44(in_stack_00000044,param_7);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_00000044,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar6,0x41);
-      puVar6 = puVar6 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  if (param_4 == (bdStatsInfo **)0x0) {
-    if ((bdTaskResult **)CONCAT44(in_stack_00000034,param_5) == (bdTaskResult **)0x0) {
+  if (statPtrs == (bdStatsInfo **)0x0) {
+    if ((bdTaskResult **)CONCAT44(in_stack_00000034,maxResults) == (bdTaskResult **)0x0) {
       bdHandleAssert(false,"false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                      ,"bdStats::startTaskStatReadLeaderboardByRank",0xab,"Missing params");
       goto LAB_1435e2021;
     }
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_28 = (uint)param_6;
-      local_30 = (bdTaskResult **)CONCAT44(in_stack_00000034,param_5);
+      local_28 = (uint)excludedColumns;
+      local_30 = (bdTaskResult **)CONCAT44(in_stack_00000034,maxResults);
       goto LAB_1435e2021;
     }
-    pcVar10 = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
-    uVar9 = 0x35;
-    pcVar4 = "bdTaskParams::bindResultRefs";
+    format = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x35;
+    function = "bdTaskParams::bindResultRefs";
   }
   else {
-    bdHandleAssert(CONCAT44(in_stack_00000034,param_5) == 0,"statPtrs == BD_NULL",
+    bdHandleAssert(CONCAT44(in_stack_00000034,maxResults) == 0,"statPtrs == BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                    ,"bdStats::startTaskStatReadLeaderboardByRank",0xa2,
                    "Invalid params (duplicate result bindings)");
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_38 = (bdTaskResult *)param_4;
-      local_28 = (uint)param_6;
+      local_38 = (bdTaskResult *)statPtrs;
+      local_28 = (uint)excludedColumns;
       goto LAB_1435e2021;
     }
-    pcVar10 = "bindResults() failed; only specify task result(s) destination ONCE per task.";
-    uVar9 = 0x25;
-    pcVar4 = "bdTaskParams::bindResults";
+    format = "bindResults() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x25;
+    function = "bdTaskParams::bindResults";
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
-               ,pcVar4,uVar9,pcVar10);
+               ,function,line,format);
   local_58 = false;
 LAB_1435e2021:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -418,7 +419,7 @@ LAB_1435e2021:
                  "Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -428,8 +429,8 @@ LAB_1435e2021:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByRankIncludedColumns
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 firstRank,bdStatsInfo *stats,uint maxResults,
+          char **includedColumns,uint numIncludedColumns)
 
 {
   undefined4 in_register_00000014;
@@ -437,9 +438,10 @@ bdStats::readStatsByRankIncludedColumns
   undefined4 in_stack_ffffffffffffffdc;
   
   startTaskStatReadLeaderboardByRankIncludedColumns
-            (this,param_1,param_2,param_3,(bdStatsInfo **)CONCAT44(in_stack_0000002c,param_4),0,
-             (char **)CONCAT44(in_stack_ffffffffffffffdc,param_5._0_4_),param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,firstRank,stats,
+             (bdStatsInfo **)CONCAT44(in_stack_0000002c,maxResults),0,
+             (char **)CONCAT44(in_stack_ffffffffffffffdc,includedColumns._0_4_),numIncludedColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -449,17 +451,17 @@ bdStats::readStatsByRankIncludedColumns
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByRankIncludedColumns
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo **param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 firstRank,bdStatsInfo **stats,uint maxResults,
+          char **includedColumns,uint numIncludedColumns)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffdc;
   
   startTaskStatReadLeaderboardByRankIncludedColumns
-            (this,param_1,param_2,(bdStatsInfo *)param_3,(bdStatsInfo **)0x0,param_4,
-             (char **)CONCAT44(in_stack_ffffffffffffffdc,param_5._0_4_),param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,firstRank,(bdStatsInfo *)stats,(bdStatsInfo **)0x0,maxResults,
+             (char **)CONCAT44(in_stack_ffffffffffffffdc,includedColumns._0_4_),numIncludedColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -469,24 +471,24 @@ bdStats::readStatsByRankIncludedColumns
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::startTaskStatReadLeaderboardByRankIncludedColumns
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,bdStatsInfo **param_4,
-          uint param_5,char **param_6,uint param_7)
+          (bdStats *this,uint leaderBoardID,ulong64 firstRank,bdStatsInfo *stats,
+          bdStatsInfo **statPtrs,uint maxResults,char **includedColumns,uint numIncludedColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
-  char *pcVar4;
+  char *function;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  undefined8 *puVar6;
-  ulonglong uVar7;
-  undefined7 uVar8;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_00000034;
   undefined4 in_stack_00000044;
   uint in_stack_00000048;
-  uint uVar9;
-  char *pcVar10;
+  uint line;
+  char *format;
   undefined1 local_68 [16];
   bool local_58;
   bdReference<bdByteBuffer> local_50;
@@ -496,17 +498,17 @@ bdStats::startTaskStatReadLeaderboardByRankIncludedColumns
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar5->_padding_ = 0;
-  uVar8 = (undefined7)(param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)(firstRank >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x11',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar8,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)firstRank);
       local_58 = true;
       if (bVar2) goto LAB_1435e2200;
     }
@@ -519,7 +521,7 @@ LAB_1435e2200:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e223e;
     }
@@ -532,7 +534,7 @@ LAB_1435e223e:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_6);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)includedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e227e;
     }
@@ -540,7 +542,7 @@ LAB_1435e223e:
   }
 LAB_1435e227e:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar7 = (ulonglong)in_stack_00000048;
+  uVar5 = (ulonglong)in_stack_00000048;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -554,15 +556,15 @@ LAB_1435e227e:
   }
 LAB_1435e22be:
   if (in_stack_00000048 != 0) {
-    puVar6 = (undefined8 *)CONCAT44(in_stack_00000044,param_7);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_00000044,numIncludedColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar6,0x41);
-      puVar6 = puVar6 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  if (param_4 == (bdStatsInfo **)0x0) {
-    if ((bdTaskResult **)CONCAT44(in_stack_00000034,param_5) == (bdTaskResult **)0x0) {
+  if (statPtrs == (bdStatsInfo **)0x0) {
+    if ((bdTaskResult **)CONCAT44(in_stack_00000034,maxResults) == (bdTaskResult **)0x0) {
       bdHandleAssert(false,"false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                      ,"bdStats::startTaskStatReadLeaderboardByRankIncludedColumns",0xfd,
@@ -570,35 +572,35 @@ LAB_1435e22be:
       goto LAB_1435e23ef;
     }
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_28 = (uint)param_6;
-      local_30 = (bdTaskResult **)CONCAT44(in_stack_00000034,param_5);
+      local_28 = (uint)includedColumns;
+      local_30 = (bdTaskResult **)CONCAT44(in_stack_00000034,maxResults);
       goto LAB_1435e23ef;
     }
-    pcVar10 = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
-    uVar9 = 0x35;
-    pcVar4 = "bdTaskParams::bindResultRefs";
+    format = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x35;
+    function = "bdTaskParams::bindResultRefs";
   }
   else {
-    bdHandleAssert(CONCAT44(in_stack_00000034,param_5) == 0,"statPtrs == BD_NULL",
+    bdHandleAssert(CONCAT44(in_stack_00000034,maxResults) == 0,"statPtrs == BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                    ,"bdStats::startTaskStatReadLeaderboardByRankIncludedColumns",0xf4,
                    "Invalid params (duplicate result bindings)");
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_38 = (bdTaskResult *)param_4;
-      local_28 = (uint)param_6;
+      local_38 = (bdTaskResult *)statPtrs;
+      local_28 = (uint)includedColumns;
       goto LAB_1435e23ef;
     }
-    pcVar10 = "bindResults() failed; only specify task result(s) destination ONCE per task.";
-    uVar9 = 0x25;
-    pcVar4 = "bdTaskParams::bindResults";
+    format = "bindResults() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x25;
+    function = "bdTaskParams::bindResults";
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
-               ,pcVar4,uVar9,pcVar10);
+               ,function,line,format);
   local_58 = false;
 LAB_1435e23ef:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -607,7 +609,7 @@ LAB_1435e23ef:
                  "Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -617,40 +619,40 @@ LAB_1435e23ef:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByMultipleRanks
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4)
+          (bdStats *this,uint leaderBoardID,ulong64 *ranks,uint numRanks,bdStatsInfo *stats)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  ulong64 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  ulong64 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_register_0000008c;
   bdTaskParams local_68;
   
-  puVar5 = (ulong64 *)CONCAT44(in_register_0000008c,param_3);
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  puVar4 = (ulong64 *)CONCAT44(in_register_0000008c,numRanks);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)ranks >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x04','\a',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)ranks);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435e0040;
     }
     local_68._padding_._0_1_ = '\0';
   }
 LAB_1435e0040:
-  if ((uint)param_4 != 0) {
-    uVar6 = (ulonglong)param_4 & 0xffffffff;
+  if ((uint)stats != 0) {
+    uVar5 = (ulonglong)stats & 0xffffffff;
     do {
       cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,1);
       if (cVar1 != '\0') {
@@ -658,20 +660,20 @@ LAB_1435e0040:
           local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
         }
         if ((char)local_68._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,*puVar5);
+          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,*puVar4);
           local_68._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435e0087;
         }
         local_68._padding_._0_1_ = '\0';
       }
 LAB_1435e0087:
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_68.m_taskResults == (bdTaskResult *)0x0) &&
      (local_68.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_68.m_maxResults = (uint)param_4;
+    local_68.m_maxResults = (uint)stats;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -681,14 +683,14 @@ LAB_1435e0087:
     local_68._padding_._0_1_ = '\0';
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::readStatsByMultipleRanks",0x124,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -698,40 +700,40 @@ LAB_1435e0087:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByMultipleRanks
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo **param_4)
+          (bdStats *this,uint leaderBoardID,ulong64 *ranks,uint numRanks,bdStatsInfo **stats)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  ulong64 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  ulong64 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_register_0000008c;
   bdTaskParams local_68;
   
-  puVar5 = (ulong64 *)CONCAT44(in_register_0000008c,param_3);
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  puVar4 = (ulong64 *)CONCAT44(in_register_0000008c,numRanks);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)ranks >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x04','\a',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)ranks);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435dfdf0;
     }
     local_68._padding_._0_1_ = '\0';
   }
 LAB_1435dfdf0:
-  if ((uint)param_4 != 0) {
-    uVar6 = (ulonglong)param_4 & 0xffffffff;
+  if ((uint)stats != 0) {
+    uVar5 = (ulonglong)stats & 0xffffffff;
     do {
       cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,1);
       if (cVar1 != '\0') {
@@ -739,20 +741,20 @@ LAB_1435dfdf0:
           local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
         }
         if ((char)local_68._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,*puVar5);
+          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,*puVar4);
           local_68._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435dfe37;
         }
         local_68._padding_._0_1_ = '\0';
       }
 LAB_1435dfe37:
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_68.m_taskResults == (bdTaskResult *)0x0) &&
      (local_68.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_68.m_maxResults = (uint)param_4;
+    local_68.m_maxResults = (uint)stats;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -762,14 +764,14 @@ LAB_1435dfe37:
     local_68._padding_._0_1_ = '\0';
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::readStatsByMultipleRanks",0x143,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -779,18 +781,18 @@ LAB_1435dfe37:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByPivot
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 entityID,bdStatsInfo *stats,uint maxResults,
+          char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -803,17 +805,17 @@ bdStats::readStatsByPivot
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)(param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)(entityID >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x05',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)entityID);
       local_58 = true;
       if (bVar2) goto LAB_1435e0bb0;
     }
@@ -826,7 +828,7 @@ LAB_1435e0bb0:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e0bee;
     }
@@ -839,7 +841,7 @@ LAB_1435e0bee:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e0c2e;
     }
@@ -847,7 +849,7 @@ LAB_1435e0bee:
   }
 LAB_1435e0c2e:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
+  uVar5 = (ulonglong)in_stack_00000040;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -861,16 +863,16 @@ LAB_1435e0c2e:
   }
 LAB_1435e0c6e:
   if (in_stack_00000040 != 0) {
-    puVar5 = (undefined8 *)CONCAT44(in_stack_0000003c,param_6);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_0000003c,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_38 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
-    local_28 = (uint)param_5;
+    local_38 = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxResults);
+    local_28 = (uint)excludedColumns;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -880,7 +882,7 @@ LAB_1435e0c6e:
     local_58 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -888,7 +890,7 @@ LAB_1435e0c6e:
                  ,"bdStats::readStatsByPivot",0x168,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -898,18 +900,18 @@ LAB_1435e0c6e:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByPivot
-          (bdStats *this,uint param_1,ulong64 param_2,bdStatsInfo **param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 entityID,bdStatsInfo **stats,uint maxResults,
+          char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -922,17 +924,17 @@ bdStats::readStatsByPivot
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)(param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)(entityID >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x05',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)entityID);
       local_58 = true;
       if (bVar2) goto LAB_1435e08b0;
     }
@@ -945,7 +947,7 @@ LAB_1435e08b0:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e08ee;
     }
@@ -958,7 +960,7 @@ LAB_1435e08ee:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e092e;
     }
@@ -966,7 +968,7 @@ LAB_1435e08ee:
   }
 LAB_1435e092e:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
+  uVar5 = (ulonglong)in_stack_00000040;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -980,16 +982,16 @@ LAB_1435e092e:
   }
 LAB_1435e096e:
   if (in_stack_00000040 != 0) {
-    puVar5 = (undefined8 *)CONCAT44(in_stack_0000003c,param_6);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_0000003c,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_30 = (bdTaskResult **)CONCAT44(in_stack_0000002c,param_4);
-    local_28 = (uint)param_5;
+    local_30 = (bdTaskResult **)CONCAT44(in_stack_0000002c,maxResults);
+    local_28 = (uint)excludedColumns;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -999,7 +1001,7 @@ LAB_1435e096e:
     local_58 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1007,7 +1009,7 @@ LAB_1435e096e:
                  ,"bdStats::readStatsByPivot",0x18d,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1017,18 +1019,18 @@ LAB_1435e096e:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByRating
-          (bdStats *this,uint param_1,long64 param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,long64 rating,bdStatsInfo *stats,uint maxResults,
+          char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -1041,17 +1043,17 @@ bdStats::readStatsByRating
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)rating >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x06',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)rating);
       local_58 = true;
       if (bVar2) goto LAB_1435e1370;
     }
@@ -1064,7 +1066,7 @@ LAB_1435e1370:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,(long64)param_3);
+      bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,(long64)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e13ae;
     }
@@ -1077,7 +1079,7 @@ LAB_1435e13ae:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e13ee;
     }
@@ -1085,7 +1087,7 @@ LAB_1435e13ae:
   }
 LAB_1435e13ee:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
+  uVar5 = (ulonglong)in_stack_00000040;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1099,16 +1101,16 @@ LAB_1435e13ee:
   }
 LAB_1435e142e:
   if (in_stack_00000040 != 0) {
-    puVar5 = (undefined8 *)CONCAT44(in_stack_0000003c,param_6);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_0000003c,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_38 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
-    local_28 = (uint)param_5;
+    local_38 = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxResults);
+    local_28 = (uint)excludedColumns;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1118,7 +1120,7 @@ LAB_1435e142e:
     local_58 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1126,7 +1128,7 @@ LAB_1435e142e:
                  ,"bdStats::readStatsByRating",0x1b2,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1136,18 +1138,18 @@ LAB_1435e142e:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByRating
-          (bdStats *this,uint param_1,long64 param_2,bdStatsInfo **param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,long64 rating,bdStatsInfo **stats,uint maxResults,
+          char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -1160,17 +1162,17 @@ bdStats::readStatsByRating
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)rating >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x06',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)rating);
       local_58 = true;
       if (bVar2) goto LAB_1435e1070;
     }
@@ -1183,7 +1185,7 @@ LAB_1435e1070:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,(long64)param_3);
+      bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,(long64)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e10ae;
     }
@@ -1196,7 +1198,7 @@ LAB_1435e10ae:
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e10ee;
     }
@@ -1204,7 +1206,7 @@ LAB_1435e10ae:
   }
 LAB_1435e10ee:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
+  uVar5 = (ulonglong)in_stack_00000040;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1218,16 +1220,16 @@ LAB_1435e10ee:
   }
 LAB_1435e112e:
   if (in_stack_00000040 != 0) {
-    puVar5 = (undefined8 *)CONCAT44(in_stack_0000003c,param_6);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_0000003c,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_30 = (bdTaskResult **)CONCAT44(in_stack_0000002c,param_4);
-    local_28 = (uint)param_5;
+    local_30 = (bdTaskResult **)CONCAT44(in_stack_0000002c,maxResults);
+    local_28 = (uint)excludedColumns;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1237,7 +1239,7 @@ LAB_1435e112e:
     local_58 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1245,7 +1247,7 @@ LAB_1435e112e:
                  ,"bdStats::readStatsByRating",0x1d7,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1255,18 +1257,18 @@ LAB_1435e112e:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByMultipleRatings
-          (bdStats *this,uint param_1,long64 *param_2,bdStatsInfo *param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,long64 *ratings,bdStatsInfo *stats,uint numRatings,
+          char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -1279,17 +1281,17 @@ bdStats::readStatsByMultipleRatings
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)ratings >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\f',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)ratings);
       local_58 = true;
       if (bVar2) goto LAB_1435e05a0;
     }
@@ -1297,20 +1299,20 @@ bdStats::readStatsByMultipleRatings
   }
 LAB_1435e05a0:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)param_5 & 0xffffffff;
+  uVar5 = (ulonglong)excludedColumns & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e05e0;
     }
     local_58 = false;
   }
 LAB_1435e05e0:
-  if ((uint)param_5 != 0) {
+  if ((uint)excludedColumns != 0) {
     do {
       cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
       if (cVar1 != '\0') {
@@ -1318,19 +1320,19 @@ LAB_1435e05e0:
           local_44 = local_44 + -1;
         }
         if (local_58 != false) {
-          bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,*(long64 *)param_3);
+          bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,*(long64 *)stats);
           local_58 = true;
           if (bVar2) goto LAB_1435e0625;
         }
         local_58 = false;
       }
 LAB_1435e0625:
-      param_3 = (bdStatsInfo *)&param_3->field_0x8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      stats = (bdStatsInfo *)&stats->field_0x8;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
+  uVar5 = (ulonglong)in_stack_00000040;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1344,16 +1346,16 @@ LAB_1435e0625:
   }
 LAB_1435e066f:
   if (in_stack_00000040 != 0) {
-    puVar5 = (undefined8 *)CONCAT44(in_stack_0000003c,param_6);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_0000003c,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_38 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
-    local_28 = (uint)param_5;
+    local_38 = (bdTaskResult *)CONCAT44(in_stack_0000002c,numRatings);
+    local_28 = (uint)excludedColumns;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1363,7 +1365,7 @@ LAB_1435e066f:
     local_58 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1371,7 +1373,7 @@ LAB_1435e066f:
                  ,"bdStats::readStatsByMultipleRatings",0x1ff,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1381,18 +1383,18 @@ LAB_1435e066f:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByMultipleRatings
-          (bdStats *this,uint param_1,long64 *param_2,bdStatsInfo **param_3,uint param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderboardID,long64 *ratings,bdStatsInfo **stats,uint numRatings,
+          char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -1405,17 +1407,17 @@ bdStats::readStatsByMultipleRatings
   bdTaskResult **local_30;
   uint local_28;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderboardID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)ratings >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\f',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)ratings);
       local_58 = true;
       if (bVar2) goto LAB_1435e0290;
     }
@@ -1423,20 +1425,20 @@ bdStats::readStatsByMultipleRatings
   }
 LAB_1435e0290:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)param_5 & 0xffffffff;
+  uVar5 = (ulonglong)excludedColumns & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_5);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)excludedColumns);
       local_58 = true;
       if (bVar2) goto LAB_1435e02d0;
     }
     local_58 = false;
   }
 LAB_1435e02d0:
-  if ((uint)param_5 != 0) {
+  if ((uint)excludedColumns != 0) {
     do {
       cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
       if (cVar1 != '\0') {
@@ -1444,19 +1446,19 @@ LAB_1435e02d0:
           local_44 = local_44 + -1;
         }
         if (local_58 != false) {
-          bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,(long64)*param_3);
+          bVar2 = bdByteBuffer::writeInt64(local_50.m_ptr,(long64)*stats);
           local_58 = true;
           if (bVar2) goto LAB_1435e0315;
         }
         local_58 = false;
       }
 LAB_1435e0315:
-      param_3 = param_3 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      stats = stats + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
+  uVar5 = (ulonglong)in_stack_00000040;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1470,16 +1472,16 @@ LAB_1435e0315:
   }
 LAB_1435e035f:
   if (in_stack_00000040 != 0) {
-    puVar5 = (undefined8 *)CONCAT44(in_stack_0000003c,param_6);
+    puVar4 = (undefined8 *)CONCAT44(in_stack_0000003c,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-    local_30 = (bdTaskResult **)CONCAT44(in_stack_0000002c,param_4);
-    local_28 = (uint)param_5;
+    local_30 = (bdTaskResult **)CONCAT44(in_stack_0000002c,numRatings);
+    local_28 = (uint)excludedColumns;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1489,7 +1491,7 @@ LAB_1435e035f:
     local_58 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1497,7 +1499,7 @@ LAB_1435e035f:
                  ,"bdStats::readStatsByMultipleRatings",0x227,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1507,18 +1509,18 @@ LAB_1435e035f:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByEntityID
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo *stats,
+          char **excludedColumns,uint numExclColumns)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffcc;
   
   startTaskStatReadByEntityIDV2
-            (this,param_1,param_2,param_3,
-             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_),
-             (bdStatsInfo **)param_5,(char **)0x0,param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,entityIDs,numEntityIDs,
+             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,stats._0_4_),
+             (bdStatsInfo **)excludedColumns,(char **)0x0,numExclColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -1528,18 +1530,18 @@ bdStats::readStatsByEntityID
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByEntityID
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo **param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo **stats
+          ,char **excludedColumns,uint numExclColumns)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffcc;
   
   startTaskStatReadByEntityIDV2
-            (this,param_1,param_2,param_3,
-             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_),(bdStatsInfo **)0x0,
-             param_5,param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,entityIDs,numEntityIDs,
+             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,stats._0_4_),(bdStatsInfo **)0x0,
+             excludedColumns,numExclColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -1549,25 +1551,25 @@ bdStats::readStatsByEntityID
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::startTaskStatReadByEntityIDV2
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4,
-          bdStatsInfo **param_5,char **param_6,uint param_7)
+          (bdStats *this,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo *stats,
+          bdStatsInfo **statPtrs,char **excludedColumns,uint numExclColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
-  char *pcVar4;
+  char *function;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  ulong64 *puVar6;
-  undefined8 *puVar7;
-  ulonglong uVar8;
-  undefined7 uVar9;
+  bdRemoteTask *newTask;
+  ulong64 *puVar4;
+  undefined8 *puVar5;
+  ulonglong uVar6;
+  undefined7 uVar7;
   undefined4 in_register_0000008c;
   undefined4 in_stack_00000044;
   uint in_stack_00000048;
-  uint uVar10;
-  char *pcVar11;
+  uint line;
+  char *format;
   undefined1 local_68 [16];
   bool local_58;
   bdReference<bdByteBuffer> local_50;
@@ -1577,18 +1579,18 @@ bdStats::startTaskStatReadByEntityIDV2
   bdTaskResult **local_30;
   uint local_28;
   
-  puVar6 = (ulong64 *)CONCAT44(in_register_0000008c,param_3);
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar5->_padding_ = 0;
-  uVar9 = (undefined7)((ulonglong)param_2 >> 8);
+  puVar4 = (ulong64 *)CONCAT44(in_register_0000008c,numEntityIDs);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar7 = (undefined7)((ulonglong)entityIDs >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\r',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar9,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)entityIDs);
       local_58 = true;
       if (bVar2) goto LAB_1435e1670;
     }
@@ -1596,20 +1598,20 @@ bdStats::startTaskStatReadByEntityIDV2
   }
 LAB_1435e1670:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar8 = (ulonglong)param_4 & 0xffffffff;
+  uVar6 = (ulonglong)stats & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e16b0;
     }
     local_58 = false;
   }
 LAB_1435e16b0:
-  if ((uint)param_4 != 0) {
+  if ((uint)stats != 0) {
     do {
       cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
       if (cVar1 != '\0') {
@@ -1617,19 +1619,19 @@ LAB_1435e16b0:
           local_44 = local_44 + -1;
         }
         if (local_58 != false) {
-          bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,*puVar6);
+          bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,*puVar4);
           local_58 = true;
           if (bVar2) goto LAB_1435e16f5;
         }
         local_58 = false;
       }
 LAB_1435e16f5:
-      puVar6 = puVar6 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      puVar4 = puVar4 + 1;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar8 = (ulonglong)in_stack_00000048;
+  uVar6 = (ulonglong)in_stack_00000048;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1643,50 +1645,50 @@ LAB_1435e16f5:
   }
 LAB_1435e173f:
   if (in_stack_00000048 != 0) {
-    puVar7 = (undefined8 *)CONCAT44(in_stack_00000044,param_7);
+    puVar5 = (undefined8 *)CONCAT44(in_stack_00000044,numExclColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar7,0x41);
-      puVar7 = puVar7 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
+      puVar5 = puVar5 + 1;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
-  if (param_5 == (bdStatsInfo **)0x0) {
-    if (param_6 == (char **)0x0) {
+  if (statPtrs == (bdStatsInfo **)0x0) {
+    if (excludedColumns == (char **)0x0) {
       bdHandleAssert(false,"false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                      ,"bdStats::startTaskStatReadByEntityIDV2",0x274,"Missing params");
       goto LAB_1435e1870;
     }
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_30 = (bdTaskResult **)param_6;
-      local_28 = (uint)param_4;
+      local_30 = (bdTaskResult **)excludedColumns;
+      local_28 = (uint)stats;
       goto LAB_1435e1870;
     }
-    pcVar11 = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
-    uVar10 = 0x35;
-    pcVar4 = "bdTaskParams::bindResultRefs";
+    format = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x35;
+    function = "bdTaskParams::bindResultRefs";
   }
   else {
-    bdHandleAssert(param_6 == (char **)0x0,"statPtrs == BD_NULL",
+    bdHandleAssert(excludedColumns == (char **)0x0,"statPtrs == BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                    ,"bdStats::startTaskStatReadByEntityIDV2",0x26b,
                    "Invalid params (duplicate result bindings)");
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_38 = (bdTaskResult *)param_5;
-      local_28 = (uint)param_4;
+      local_38 = (bdTaskResult *)statPtrs;
+      local_28 = (uint)stats;
       goto LAB_1435e1870;
     }
-    pcVar11 = "bindResults() failed; only specify task result(s) destination ONCE per task.";
-    uVar10 = 0x25;
-    pcVar4 = "bdTaskParams::bindResults";
+    format = "bindResults() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x25;
+    function = "bdTaskParams::bindResults";
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
-               ,pcVar4,uVar10,pcVar11);
+               ,function,line,format);
   local_58 = false;
 LAB_1435e1870:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1694,7 +1696,7 @@ LAB_1435e1870:
                  ,"bdStats::startTaskStatReadByEntityIDV2",0x27c,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1704,18 +1706,18 @@ LAB_1435e1870:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByEntityIDIncludedColumns
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo *stats,
+          char **includedColumns,uint numIncludedColumns)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffcc;
   
   startTaskStatReadByEntityIDV2IncludedColumns
-            (this,param_1,param_2,param_3,
-             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_),
-             (bdStatsInfo **)param_5,(char **)0x0,param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,entityIDs,numEntityIDs,
+             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,stats._0_4_),
+             (bdStatsInfo **)includedColumns,(char **)0x0,numIncludedColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -1725,18 +1727,18 @@ bdStats::readStatsByEntityIDIncludedColumns
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByEntityIDIncludedColumns
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo **param_4,
-          char **param_5,uint param_6)
+          (bdStats *this,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo **stats
+          ,char **includedColumns,uint numIncludedColumns)
 
 {
   undefined4 in_register_00000014;
   undefined4 in_stack_ffffffffffffffcc;
   
   startTaskStatReadByEntityIDV2IncludedColumns
-            (this,param_1,param_2,param_3,
-             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,param_4._0_4_),(bdStatsInfo **)0x0,
-             param_5,param_6);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+            (this,leaderBoardID,entityIDs,numEntityIDs,
+             (bdStatsInfo *)CONCAT44(in_stack_ffffffffffffffcc,stats._0_4_),(bdStatsInfo **)0x0,
+             includedColumns,numIncludedColumns);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
 }
 
 
@@ -1746,25 +1748,25 @@ bdStats::readStatsByEntityIDIncludedColumns
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::startTaskStatReadByEntityIDV2IncludedColumns
-          (bdStats *this,uint param_1,ulong64 *param_2,uint param_3,bdStatsInfo *param_4,
-          bdStatsInfo **param_5,char **param_6,uint param_7)
+          (bdStats *this,uint leaderBoardID,ulong64 *entityIDs,uint numEntityIDs,bdStatsInfo *stats,
+          bdStatsInfo **statPtrs,char **includedColumns,uint numIncludedColumns)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
-  char *pcVar4;
+  char *function;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar5;
-  ulong64 *puVar6;
-  undefined8 *puVar7;
-  ulonglong uVar8;
-  undefined7 uVar9;
+  bdRemoteTask *newTask;
+  ulong64 *puVar4;
+  undefined8 *puVar5;
+  ulonglong uVar6;
+  undefined7 uVar7;
   undefined4 in_register_0000008c;
   undefined4 in_stack_00000044;
   uint in_stack_00000048;
-  uint uVar10;
-  char *pcVar11;
+  uint line;
+  char *format;
   undefined1 local_68 [16];
   bool local_58;
   bdReference<bdByteBuffer> local_50;
@@ -1774,18 +1776,18 @@ bdStats::startTaskStatReadByEntityIDV2IncludedColumns
   bdTaskResult **local_30;
   uint local_28;
   
-  puVar6 = (ulong64 *)CONCAT44(in_register_0000008c,param_3);
-  pbVar5 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar5->_padding_ = 0;
-  uVar9 = (undefined7)((ulonglong)param_2 >> 8);
+  puVar4 = (ulong64 *)CONCAT44(in_register_0000008c,numEntityIDs);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar7 = (undefined7)((ulonglong)entityIDs >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x04','\x10',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar9,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)entityIDs);
       local_58 = true;
       if (bVar2) goto LAB_1435e1a50;
     }
@@ -1793,20 +1795,20 @@ bdStats::startTaskStatReadByEntityIDV2IncludedColumns
   }
 LAB_1435e1a50:
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar8 = (ulonglong)param_4 & 0xffffffff;
+  uVar6 = (ulonglong)stats & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)stats);
       local_58 = true;
       if (bVar2) goto LAB_1435e1a90;
     }
     local_58 = false;
   }
 LAB_1435e1a90:
-  if ((uint)param_4 != 0) {
+  if ((uint)stats != 0) {
     do {
       cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
       if (cVar1 != '\0') {
@@ -1814,19 +1816,19 @@ LAB_1435e1a90:
           local_44 = local_44 + -1;
         }
         if (local_58 != false) {
-          bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,*puVar6);
+          bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,*puVar4);
           local_58 = true;
           if (bVar2) goto LAB_1435e1ad5;
         }
         local_58 = false;
       }
 LAB_1435e1ad5:
-      puVar6 = puVar6 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      puVar4 = puVar4 + 1;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
-  uVar8 = (ulonglong)in_stack_00000048;
+  uVar6 = (ulonglong)in_stack_00000048;
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -1840,15 +1842,15 @@ LAB_1435e1ad5:
   }
 LAB_1435e1b1f:
   if (in_stack_00000048 != 0) {
-    puVar7 = (undefined8 *)CONCAT44(in_stack_00000044,param_7);
+    puVar5 = (undefined8 *)CONCAT44(in_stack_00000044,numIncludedColumns);
     do {
-      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar7,0x41);
-      puVar7 = puVar7 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_68,(char *)*puVar5,0x41);
+      puVar5 = puVar5 + 1;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
-  if (param_5 == (bdStatsInfo **)0x0) {
-    if (param_6 == (char **)0x0) {
+  if (statPtrs == (bdStatsInfo **)0x0) {
+    if (includedColumns == (char **)0x0) {
       bdHandleAssert(false,"false",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                      ,"bdStats::startTaskStatReadByEntityIDV2IncludedColumns",0x2c9,"Missing params"
@@ -1856,35 +1858,35 @@ LAB_1435e1b1f:
       goto LAB_1435e1c50;
     }
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_30 = (bdTaskResult **)param_6;
-      local_28 = (uint)param_4;
+      local_30 = (bdTaskResult **)includedColumns;
+      local_28 = (uint)stats;
       goto LAB_1435e1c50;
     }
-    pcVar11 = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
-    uVar10 = 0x35;
-    pcVar4 = "bdTaskParams::bindResultRefs";
+    format = "bindResultRefs() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x35;
+    function = "bdTaskParams::bindResultRefs";
   }
   else {
-    bdHandleAssert(param_6 == (char **)0x0,"statPtrs == BD_NULL",
+    bdHandleAssert(includedColumns == (char **)0x0,"statPtrs == BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                    ,"bdStats::startTaskStatReadByEntityIDV2IncludedColumns",0x2c0,
                    "Invalid params (duplicate result bindings)");
     if ((local_38 == (bdTaskResult *)0x0) && (local_30 == (bdTaskResult **)0x0)) {
-      local_38 = (bdTaskResult *)param_5;
-      local_28 = (uint)param_4;
+      local_38 = (bdTaskResult *)statPtrs;
+      local_28 = (uint)stats;
       goto LAB_1435e1c50;
     }
-    pcVar11 = "bindResults() failed; only specify task result(s) destination ONCE per task.";
-    uVar10 = 0x25;
-    pcVar4 = "bdTaskParams::bindResults";
+    format = "bindResults() failed; only specify task result(s) destination ONCE per task.";
+    line = 0x25;
+    function = "bdTaskParams::bindResults";
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
-               ,pcVar4,uVar10,pcVar11);
+               ,function,line,format);
   local_58 = false;
 LAB_1435e1c50:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar5,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -1893,7 +1895,7 @@ LAB_1435e1c50:
                  "Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)pbVar5;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1901,23 +1903,23 @@ LAB_1435e1c50:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdStats::deleteStats(bdStats *this,uint param_1)
+bdReference<bdRemoteTask> __thiscall bdStats::deleteStats(bdStats *this,uint leaderBoardID)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
+  bdRemoteTask *newTask;
   undefined8 in_R8;
-  undefined7 uVar5;
+  undefined7 uVar4;
   bdTaskParams local_58;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar5 = (undefined7)((ulonglong)in_R8 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,leaderBoardID);
+  newTask->_padding_ = 0;
+  uVar4 = (undefined7)((ulonglong)in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'\x04','\x02',0x400,0xffff);
-  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_58._padding_ != '\0') {
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
@@ -1931,14 +1933,14 @@ bdReference<bdRemoteTask> __thiscall bdStats::deleteStats(bdStats *this,uint par
   }
 LAB_1435deccb:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::deleteStats",0x2e6,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1947,7 +1949,7 @@ LAB_1435deccb:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStats::deleteCSFileStats(bdStats *this,ulong64 param_1,uint param_2)
+bdStats::deleteCSFileStats(bdStats *this,ulong64 fileID,uint leaderBoardID)
 
 {
   char cVar1;
@@ -1958,8 +1960,8 @@ bdStats::deleteCSFileStats(bdStats *this,ulong64 param_1,uint param_2)
   uint in_R9D;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  uVar4 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  *(undefined8 *)fileID = 0;
+  uVar4 = (undefined7)(CONCAT44(in_register_00000084,leaderBoardID) >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\\','\x01',0x400,0xffff);
   cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
@@ -1968,7 +1970,8 @@ bdStats::deleteCSFileStats(bdStats *this,ulong64 param_1,uint param_2)
     }
     if ((char)local_68._padding_ != '\0') {
       bVar2 = bdByteBuffer::writeUInt64
-                        ((bdByteBuffer *)local_68._padding_,CONCAT44(in_register_00000084,param_2));
+                        ((bdByteBuffer *)local_68._padding_,
+                         CONCAT44(in_register_00000084,leaderBoardID));
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435deb1c;
     }
@@ -1989,14 +1992,14 @@ LAB_1435deb1c:
   }
 LAB_1435deb59:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)fileID,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::deleteCSFileStats",0x2fc,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)fileID;
 }
 
 
@@ -2005,29 +2008,30 @@ LAB_1435deb59:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdStats::readExternalTitleStats(bdStats *this,uint param_1,uint param_2,bdStatsInfo *param_3)
+bdStats::readExternalTitleStats
+          (bdStats *this,uint externalTitleID,uint leaderboardID,bdStatsInfo *stats)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
+  bdRemoteTask *newTask;
   undefined4 in_register_00000084;
-  undefined7 uVar5;
+  undefined7 uVar4;
   bdTaskParams local_68;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,externalTitleID);
+  newTask->_padding_ = 0;
+  uVar4 = (undefined7)(CONCAT44(in_register_00000084,leaderboardID) >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x04','\b',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_2);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,leaderboardID);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435df09b;
     }
@@ -2040,7 +2044,7 @@ LAB_1435df09b:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,(uint)stats);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435df0d8;
     }
@@ -2059,14 +2063,14 @@ LAB_1435df0d8:
     local_68._padding_._0_1_ = '\0';
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                  ,"bdStats::readExternalTitleStats",0x318,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -2076,18 +2080,18 @@ LAB_1435df0d8:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readExternalTitleNamedStats
-          (bdStats *this,uint param_1,char *param_2,char **param_3,uint param_4,
-          bdTaskResult *param_5)
+          (bdStats *this,uint externalTitleID,char *parentKey,char **statsToRead,uint numStatsToRead
+          ,bdTaskResult *stats)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
-  undefined8 *puVar5;
-  ulonglong uVar6;
-  undefined7 uVar7;
+  bdRemoteTask *newTask;
+  undefined8 *puVar4;
+  ulonglong uVar5;
+  undefined7 uVar6;
   undefined4 in_stack_0000002c;
   undefined1 local_58 [16];
   bool local_48;
@@ -2098,35 +2102,35 @@ bdStats::readExternalTitleNamedStats
   bdTaskResult **local_20;
   uint local_18;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar7 = (undefined7)((ulonglong)param_2 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,externalTitleID);
+  newTask->_padding_ = 0;
+  uVar6 = (undefined7)((ulonglong)parentKey >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\x04','\n',0x400,0xffff);
-  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
     }
     if (local_48 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_40.m_ptr,(uint)parentKey);
       local_48 = true;
       if (bVar2) goto LAB_1435dee33;
     }
     local_48 = false;
   }
 LAB_1435dee33:
-  if (param_3 != (char **)0x0) {
-    bdBufferParams::addString((bdBufferParams *)local_58,(char *)param_3,0x41);
+  if (statsToRead != (char **)0x0) {
+    bdBufferParams::addString((bdBufferParams *)local_58,(char *)statsToRead,0x41);
   }
-  if ((((int)param_5 != 0) &&
-      (puVar5 = (undefined8 *)CONCAT44(in_stack_0000002c,param_4), puVar5 != (undefined8 *)0x0)) &&
-     ((int)param_5 != 0)) {
-    uVar6 = (ulonglong)param_5 & 0xffffffff;
+  if ((((int)stats != 0) &&
+      (puVar4 = (undefined8 *)CONCAT44(in_stack_0000002c,numStatsToRead),
+      puVar4 != (undefined8 *)0x0)) && ((int)stats != 0)) {
+    uVar5 = (ulonglong)stats & 0xffffffff;
     do {
-      bdBufferParams::addString((bdBufferParams *)local_58,(char *)*puVar5,0x41);
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      bdBufferParams::addString((bdBufferParams *)local_58,(char *)*puVar4,0x41);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
@@ -2139,7 +2143,7 @@ LAB_1435dee33:
     local_48 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,
                      (bdTaskParams *)local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
@@ -2147,7 +2151,7 @@ LAB_1435dee33:
                  ,"bdStats::readExternalTitleNamedStats",0x340,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -2157,20 +2161,22 @@ LAB_1435dee33:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByLeaderboardIDs
-          (bdStats *this,ulong64 param_1,uint *param_2,bdStatsInfoEx **param_3,uint param_4)
+          (bdStats *this,ulong64 entityID,uint *leaderboardIDs,bdStatsInfoEx **statsResults,
+          uint numLeaderBoards)
 
 {
   uint *local_res18 [2];
   uint in_stack_00000030;
   
-  local_res18[0] = param_2;
+  local_res18[0] = leaderboardIDs;
   bdLogMessage(BD_LOG_INFO,"info/","stats",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
                ,"bdStats::readStatsByLeaderboardIDs",0x34b,
                "This function is deprecated, use readStatsByLeaderboardIDsAndEntityIDs() instead.");
   readStatsByLeaderboardIDsAndEntityIDs
-            (this,(ulong64 *)param_1,(uint *)local_res18,param_3,param_4,in_stack_00000030);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+            (this,(ulong64 *)entityID,(uint *)local_res18,statsResults,numLeaderBoards,
+             in_stack_00000030);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -2180,8 +2186,8 @@ bdStats::readStatsByLeaderboardIDs
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByLeaderboardIDsAndEntityIDs
-          (bdStats *this,ulong64 *param_1,uint *param_2,bdStatsInfoEx **param_3,uint param_4,
-          uint param_5)
+          (bdStats *this,ulong64 *entityIDs,uint *leaderboardIDs,bdStatsInfoEx **statsResults,
+          uint numLeaderBoards,uint numEntityIDs)
 
 {
   char cVar1;
@@ -2198,8 +2204,8 @@ bdStats::readStatsByLeaderboardIDsAndEntityIDs
   bdTaskParams local_88;
   
   uVar4 = 0;
-  *param_1 = 0;
-  uVar9 = (undefined7)((ulonglong)param_2 >> 8);
+  *entityIDs = 0;
+  uVar9 = (undefined7)((ulonglong)leaderboardIDs >> 8);
   bdTaskParams::bdTaskParams(&local_88,'\x04','\v',0x400,0xffff);
   cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,4,CONCAT71(uVar9,1));
   uVar8 = (ulonglong)in_stack_00000038;
@@ -2223,14 +2229,15 @@ LAB_1435dfa02:
           local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
         }
         if ((char)local_88._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_88._padding_,*(ulong64 *)param_2);
+          bVar2 = bdByteBuffer::writeUInt64
+                            ((bdByteBuffer *)local_88._padding_,*(ulong64 *)leaderboardIDs);
           local_88._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435dfa48;
         }
         local_88._padding_._0_1_ = '\0';
       }
 LAB_1435dfa48:
-      param_2 = (uint *)((longlong)param_2 + 8);
+      leaderboardIDs = (uint *)((longlong)leaderboardIDs + 8);
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
@@ -2240,16 +2247,16 @@ LAB_1435dfa48:
       local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
     }
     if ((char)local_88._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,param_5);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,numEntityIDs);
       local_88._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435dfa92;
     }
     local_88._padding_._0_1_ = '\0';
   }
 LAB_1435dfa92:
-  ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_0000002c,param_4);
+  ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_0000002c,numLeaderBoards);
   uVar7 = uVar4;
-  if (param_5 != 0) {
+  if (numEntityIDs != 0) {
     do {
       cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,4,1);
       if (cVar1 != '\0') {
@@ -2257,7 +2264,8 @@ LAB_1435dfa92:
           local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
         }
         if ((char)local_88._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,*(uint *)param_3);
+          bVar2 = bdByteBuffer::writeUInt32
+                            ((bdByteBuffer *)local_88._padding_,*(uint *)statsResults);
           local_88._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435dfade;
         }
@@ -2278,13 +2286,13 @@ LAB_1435dfade:
       }
       uVar4 = (**(code **)(**(longlong **)(*ppbVar6 + 1) + 8))();
       uVar7 = uVar7 + 1;
-      param_3 = (bdStatsInfoEx **)((longlong)param_3 + 4);
+      statsResults = (bdStatsInfoEx **)((longlong)statsResults + 4);
       ppbVar6 = ppbVar6 + 1;
-    } while (uVar7 < param_5);
+    } while (uVar7 < numEntityIDs);
   }
   if ((local_88.m_taskResults != (bdTaskResult *)0x0) ||
-     (ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_0000002c,param_4),
-     uVar4 = param_5 * in_stack_00000038, local_88.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_0000002c,numLeaderBoards),
+     uVar4 = numEntityIDs * in_stack_00000038, local_88.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResultRefs",0x35,
@@ -2296,7 +2304,7 @@ LAB_1435dfade:
   local_88.m_maxResults = uVar4;
   local_88.m_taskResultRefs = ppbVar6;
   bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_88);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityIDs,&local_88);
   if (bVar5 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
@@ -2305,7 +2313,7 @@ LAB_1435dfade:
   }
 LAB_1435dfc5b:
   bdTaskParams::~bdTaskParams(&local_88);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityIDs;
 }
 
 
@@ -2315,8 +2323,8 @@ LAB_1435dfc5b:
 
 bdReference<bdRemoteTask> __thiscall
 bdStats::readStatsByLeaderboardIDsAndEntityIDs
-          (bdStats *this,ulong64 *param_1,uint *param_2,ulong64 *param_3,bdStatsInfoEx **param_4,
-          uint param_5,uint param_6)
+          (bdStats *this,ulong64 *entityIDs,uint *leaderboardIDs,ulong64 *subLeaderboardIDs,
+          bdStatsInfoEx **statsResults,uint numLeaderboards,uint numEntityIDs)
 
 {
   char cVar1;
@@ -2333,8 +2341,8 @@ bdStats::readStatsByLeaderboardIDsAndEntityIDs
   bdTaskParams local_88;
   
   uVar4 = 0;
-  *param_1 = 0;
-  uVar9 = (undefined7)((ulonglong)param_2 >> 8);
+  *entityIDs = 0;
+  uVar9 = (undefined7)((ulonglong)leaderboardIDs >> 8);
   bdTaskParams::bdTaskParams(&local_88,'[','\v',0x400,0xffff);
   cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,4,CONCAT71(uVar9,1));
   uVar8 = (ulonglong)in_stack_00000040;
@@ -2358,34 +2366,35 @@ LAB_1435df552:
           local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
         }
         if ((char)local_88._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_88._padding_,*(ulong64 *)param_2);
+          bVar2 = bdByteBuffer::writeUInt64
+                            ((bdByteBuffer *)local_88._padding_,*(ulong64 *)leaderboardIDs);
           local_88._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435df598;
         }
         local_88._padding_._0_1_ = '\0';
       }
 LAB_1435df598:
-      param_2 = (uint *)((longlong)param_2 + 8);
+      leaderboardIDs = (uint *)((longlong)leaderboardIDs + 8);
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
   cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,4,1);
-  uVar8 = (ulonglong)param_6;
+  uVar8 = (ulonglong)numEntityIDs;
   if (cVar1 != '\0') {
     if ((char)local_88._padding_ != '\0') {
       local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
     }
     if ((char)local_88._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,param_6);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,numEntityIDs);
       local_88._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435df5e2;
     }
     local_88._padding_._0_1_ = '\0';
   }
 LAB_1435df5e2:
-  ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_00000034,param_5);
+  ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_00000034,numLeaderboards);
   uVar7 = uVar4;
-  if (param_6 != 0) {
+  if (numEntityIDs != 0) {
     do {
       cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,4,1);
       if (cVar1 != '\0') {
@@ -2393,7 +2402,8 @@ LAB_1435df5e2:
           local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
         }
         if ((char)local_88._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,(uint)*param_3);
+          bVar2 = bdByteBuffer::writeUInt32
+                            ((bdByteBuffer *)local_88._padding_,(uint)*subLeaderboardIDs);
           local_88._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435df62e;
         }
@@ -2414,9 +2424,9 @@ LAB_1435df62e:
       }
       uVar4 = (**(code **)(**(longlong **)(*ppbVar6 + 1) + 8))();
       uVar7 = uVar7 + 1;
-      param_3 = (ulong64 *)((longlong)param_3 + 4);
+      subLeaderboardIDs = (ulong64 *)((longlong)subLeaderboardIDs + 4);
       ppbVar6 = ppbVar6 + 1;
-    } while (uVar7 < param_6);
+    } while (uVar7 < numEntityIDs);
   }
   cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,4,1);
   if (cVar1 != '\0') {
@@ -2424,14 +2434,14 @@ LAB_1435df62e:
       local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
     }
     if ((char)local_88._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,param_6);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_88._padding_,numEntityIDs);
       local_88._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1435df6a4;
     }
     local_88._padding_._0_1_ = '\0';
   }
 LAB_1435df6a4:
-  if (param_6 != 0) {
+  if (numEntityIDs != 0) {
     do {
       cVar1 = (**(code **)(local_88._padding_ + 8))(&local_88,8,1);
       if (cVar1 != '\0') {
@@ -2439,20 +2449,21 @@ LAB_1435df6a4:
           local_88._padding_._4_4_ = local_88._padding_._4_4_ + -1;
         }
         if ((char)local_88._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_88._padding_,(ulong64)*param_4);
+          bVar2 = bdByteBuffer::writeUInt64
+                            ((bdByteBuffer *)local_88._padding_,(ulong64)*statsResults);
           local_88._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_1435df6ed;
         }
         local_88._padding_._0_1_ = '\0';
       }
 LAB_1435df6ed:
-      param_4 = param_4 + 1;
+      statsResults = statsResults + 1;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
   if ((local_88.m_taskResults != (bdTaskResult *)0x0) ||
-     (ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_00000034,param_5),
-     uVar4 = param_6 * in_stack_00000040, local_88.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (ppbVar6 = (bdTaskResult **)CONCAT44(in_stack_00000034,numLeaderboards),
+     uVar4 = numEntityIDs * in_stack_00000040, local_88.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResultRefs",0x35,
@@ -2464,7 +2475,7 @@ LAB_1435df6ed:
   local_88.m_maxResults = uVar4;
   local_88.m_taskResultRefs = ppbVar6;
   bVar5 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_88);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityIDs,&local_88);
   if (bVar5 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","stats",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdstats\\bdstats.cpp"
@@ -2473,7 +2484,7 @@ LAB_1435df6ed:
   }
 LAB_1435df83f:
   bdTaskParams::~bdTaskParams(&local_88);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityIDs;
 }
 
 

@@ -9,7 +9,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Transition_InputSystemAutomated(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl Transition_InputSystemAutomated(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   dvar_t *pdVar1;
@@ -19,8 +19,8 @@ bool __cdecl Transition_InputSystemAutomated(LocalClientNum_t param_1,uint *para
   float fVar5;
   float fVar6;
   
-  bVar2 = ATClient_IsTargetingEnemy(param_1);
-  bVar3 = ATClient_IsLocalClientWounded(param_1);
+  bVar2 = ATClient_IsTargetingEnemy(localClientNum);
+  bVar3 = ATClient_IsLocalClientWounded(localClientNum);
   pdVar1 = DVARFLT_ATClient_ChanceShootAtEnemiesInLoS;
   fVar6 = 3.051851e-05;
   if (bVar2) {
@@ -45,7 +45,7 @@ bool __cdecl Transition_InputSystemAutomated(LocalClientNum_t param_1,uint *para
     fVar5 = (pdVar1->current).value;
     iVar4 = rand();
     if ((float)iVar4 * fVar6 < fVar5) {
-      *param_2 = 3;
+      *outNewState = 3;
       return true;
     }
   }
@@ -60,7 +60,7 @@ bool __cdecl Transition_InputSystemAutomated(LocalClientNum_t param_1,uint *para
   iVar4 = rand();
   pdVar1 = DVARFLT_ATClient_ChanceRandomShoot;
   if ((float)iVar4 * fVar6 < fVar5) {
-    *param_2 = 1;
+    *outNewState = 1;
     return true;
   }
   if (DVARFLT_ATClient_ChanceRandomShoot == (dvar_t *)0x0) {
@@ -82,13 +82,13 @@ bool __cdecl Transition_InputSystemAutomated(LocalClientNum_t param_1,uint *para
     fVar5 = (pdVar1->current).value;
     iVar4 = rand();
     if ((float)iVar4 * fVar6 < fVar5) {
-      *param_2 = 4;
+      *outNewState = 4;
       return true;
     }
     return false;
   }
 LAB_14023544b:
-  *param_2 = 2;
+  *outNewState = 2;
   return true;
 }
 
@@ -114,7 +114,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_StateMachineInGameRandomWalkChooseActionTransition(LocalClientNum_t param_1,uint *param_2)
+ATClient_StateMachineInGameRandomWalkChooseActionTransition
+          (LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   dvar_t *pdVar1;
@@ -122,7 +123,7 @@ ATClient_StateMachineInGameRandomWalkChooseActionTransition(LocalClientNum_t par
   int iVar3;
   float fVar4;
   
-  bVar2 = Transition_InputSystemAutomated(param_1,param_2);
+  bVar2 = Transition_InputSystemAutomated(localClientNum,outNewState);
   pdVar1 = DVARFLT_ATClient_ChanceKillstreak;
   if (!bVar2) {
     if (DVARFLT_ATClient_ChanceKillstreak == (dvar_t *)0x0) {
@@ -147,10 +148,10 @@ ATClient_StateMachineInGameRandomWalkChooseActionTransition(LocalClientNum_t par
       if (fVar4 <= (float)iVar3 * 3.051851e-05) {
         return false;
       }
-      *param_2 = 5;
+      *outNewState = 5;
     }
     else {
-      *param_2 = 6;
+      *outNewState = 6;
     }
   }
   return true;

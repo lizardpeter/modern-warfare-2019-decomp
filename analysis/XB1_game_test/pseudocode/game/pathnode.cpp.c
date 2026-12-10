@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14121AB90  Path_NodeMaxNumTeamOwners  (game/pathnode.h:348)
 
-int __cdecl Path_NodeMaxNumTeamOwners(pathnode_t *param_1)
+int __cdecl Path_NodeMaxNumTeamOwners(pathnode_t *node)
 
 {
   int iVar1;
   char *pcVar2;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -40,7 +40,7 @@ int __cdecl Path_NodeMaxNumTeamOwners(pathnode_t *param_1)
 
 // 14121AC40  Path_NodeOwnerSentHandle  (game/pathnode.h:363)
 
-SentientHandle * __cdecl Path_NodeOwnerSentHandle(pathnode_t *param_1,int param_2)
+SentientHandle * __cdecl Path_NodeOwnerSentHandle(pathnode_t *node,int nodeTeam)
 
 {
   int iVar1;
@@ -61,9 +61,9 @@ SentientHandle * __cdecl Path_NodeOwnerSentHandle(pathnode_t *param_1,int param_
     bVar4 = uVar3 == 0;
   }
   if (bVar4) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x16e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -80,8 +80,8 @@ SentientHandle * __cdecl Path_NodeOwnerSentHandle(pathnode_t *param_1,int param_
     }
     uVar3 = (uVar3 != 0) + 1;
   }
-  if (uVar3 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar3 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -98,13 +98,13 @@ SentientHandle * __cdecl Path_NodeOwnerSentHandle(pathnode_t *param_1,int param_
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  return (param_1->dynamic).pOwners + param_2;
+  return (node->dynamic).pOwners + nodeTeam;
 }
 
 
 // 14121AEA0  Path_NodeOwnerSentHandleConst  (game/pathnode.h:374)
 
-SentientHandle * __cdecl Path_NodeOwnerSentHandleConst(pathnode_t *param_1,int param_2)
+SentientHandle * __cdecl Path_NodeOwnerSentHandleConst(pathnode_t *node,int nodeTeam)
 
 {
   int iVar1;
@@ -125,9 +125,9 @@ SentientHandle * __cdecl Path_NodeOwnerSentHandleConst(pathnode_t *param_1,int p
     bVar4 = uVar3 == 0;
   }
   if (bVar4) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -144,8 +144,8 @@ SentientHandle * __cdecl Path_NodeOwnerSentHandleConst(pathnode_t *param_1,int p
     }
     uVar3 = (uVar3 != 0) + 1;
   }
-  if (uVar3 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar3 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -162,13 +162,13 @@ SentientHandle * __cdecl Path_NodeOwnerSentHandleConst(pathnode_t *param_1,int p
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  return (param_1->dynamic).pOwners + param_2;
+  return (node->dynamic).pOwners + nodeTeam;
 }
 
 
 // 141209680  Path_AddToNumClaimedOverlapNodes  (game/pathnode.h:385)
 
-void __cdecl Path_AddToNumClaimedOverlapNodes(pathnode_t *param_1,int param_2,int param_3)
+void __cdecl Path_AddToNumClaimedOverlapNodes(pathnode_t *node,int nodeTeam,int amount)
 
 {
   uchar uVar1;
@@ -190,9 +190,9 @@ void __cdecl Path_AddToNumClaimedOverlapNodes(pathnode_t *param_1,int param_2,in
     bVar5 = uVar4 == 0;
   }
   if (bVar5) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x185,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -209,8 +209,8 @@ void __cdecl Path_AddToNumClaimedOverlapNodes(pathnode_t *param_1,int param_2,in
     }
     uVar4 = (uVar4 != 0) + 1;
   }
-  if (uVar4 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar4 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -227,21 +227,21 @@ void __cdecl Path_AddToNumClaimedOverlapNodes(pathnode_t *param_1,int param_2,in
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  iVar2 = (uint)(param_1->dynamic).wOverlapCount[param_2] + param_3;
+  iVar2 = (uint)(node->dynamic).wOverlapCount[nodeTeam] + amount;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x189,
                        ASSERT_TYPE_ASSERT,"( newAmount ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
   uVar1 = truncate_cast<unsigned_char,int>(iVar2);
-  (param_1->dynamic).wOverlapCount[param_2] = uVar1;
+  (node->dynamic).wOverlapCount[nodeTeam] = uVar1;
   return;
 }
 
 
 // 14121A600  Path_NodeGetFreeTime  (game/pathnode.h:410)
 
-int __cdecl Path_NodeGetFreeTime(pathnode_t *param_1,int param_2)
+int __cdecl Path_NodeGetFreeTime(pathnode_t *node,int nodeTeam)
 
 {
   int iVar1;
@@ -262,9 +262,9 @@ int __cdecl Path_NodeGetFreeTime(pathnode_t *param_1,int param_2)
     bVar4 = uVar3 == 0;
   }
   if (bVar4) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x19d,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -281,8 +281,8 @@ int __cdecl Path_NodeGetFreeTime(pathnode_t *param_1,int param_2)
     }
     uVar3 = (uVar3 != 0) + 1;
   }
-  if (uVar3 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar3 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -299,13 +299,13 @@ int __cdecl Path_NodeGetFreeTime(pathnode_t *param_1,int param_2)
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  return (param_1->dynamic).iFreeTime[param_2];
+  return (node->dynamic).iFreeTime[nodeTeam];
 }
 
 
 // 14121B2D0  Path_NodeSetFreeTime  (game/pathnode.h:421)
 
-void __cdecl Path_NodeSetFreeTime(pathnode_t *param_1,int param_2,int param_3)
+void __cdecl Path_NodeSetFreeTime(pathnode_t *node,int nodeTeam,int time)
 
 {
   int iVar1;
@@ -326,9 +326,9 @@ void __cdecl Path_NodeSetFreeTime(pathnode_t *param_1,int param_2,int param_3)
     bVar4 = uVar3 == 0;
   }
   if (bVar4) {
-    param_2 = 0;
+    nodeTeam = 0;
   }
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1a8,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -345,8 +345,8 @@ void __cdecl Path_NodeSetFreeTime(pathnode_t *param_1,int param_2,int param_3)
     }
     uVar3 = (uVar3 != 0) + 1;
   }
-  if (uVar3 <= (uint)param_2) {
-    if (param_1 == (pathnode_t *)0x0) {
+  if (uVar3 <= (uint)nodeTeam) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -363,22 +363,22 @@ void __cdecl Path_NodeSetFreeTime(pathnode_t *param_1,int param_2,int param_3)
                        "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                       );
   }
-  (param_1->dynamic).iFreeTime[param_2] = param_3;
+  (node->dynamic).iFreeTime[nodeTeam] = time;
   return;
 }
 
 
 // 14121B550  Path_NodeSetFreeTime_Claimed  (game/pathnode.h:432)
 
-void __cdecl Path_NodeSetFreeTime_Claimed(pathnode_t *param_1,int param_2)
+void __cdecl Path_NodeSetFreeTime_Claimed(pathnode_t *node,int nodeTeam)
 
 {
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1b1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  Path_NodeSetFreeTime(param_1,param_2,0x7fffffff);
+  Path_NodeSetFreeTime(node,nodeTeam,0x7fffffff);
   return;
 }
 
@@ -391,22 +391,22 @@ void __cdecl Path_NodeSetFreeTime_Claimed(pathnode_t *param_1,int param_2)
 void __cdecl Path_PrintAllNodeErrors(void)
 
 {
-  pathnode_t *ppVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  pathnode_t *node;
+  uint uVar1;
+  ulonglong uVar2;
   
   Path_ParentNameToParentIndex();
-  uVar3 = 0;
+  uVar2 = 0;
   if (pathData.nodeCount != 0) {
     do {
-      ppVar1 = pathData.nodes + uVar3;
-      if (((ppVar1->constant).field11_0x3c.error != PNERR_NONE) &&
-         (PrintPathNodeError(ppVar1), (ppVar1->constant).field11_0x3c.error == PNERR_NOPEEKOUT)) {
-        Path_DrawDebugPeekOuts(ppVar1);
+      node = pathData.nodes + uVar2;
+      if (((node->constant).field11_0x3c.error != PNERR_NONE) &&
+         (PrintPathNodeError(node), (node->constant).field11_0x3c.error == PNERR_NOPEEKOUT)) {
+        Path_DrawDebugPeekOuts(node);
       }
-      uVar2 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < pathData.nodeCount);
+      uVar1 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+    } while (uVar1 < pathData.nodeCount);
   }
   return;
 }
@@ -418,7 +418,7 @@ void __cdecl Path_PrintAllNodeErrors(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl PrintPathNodeError(pathnode_t *param_1)
+void __cdecl PrintPathNodeError(pathnode_t *node)
 
 {
   bool bVar1;
@@ -428,38 +428,38 @@ void __cdecl PrintPathNodeError(pathnode_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (((param_1->constant).spawnflags & 0x4000) != 0) {
-    if ((param_1->constant).field11_0x3c.error < NUM_PATH_NODE_ERRORS) {
+  if (((node->constant).spawnflags & 0x4000) != 0) {
+    if ((node->constant).field11_0x3c.error < NUM_PATH_NODE_ERRORS) {
       bVar1 = Nav_MeshLoaded();
       if (((!bVar1) && (bVar1 = Nav_MeshWillBeLoaded(), !bVar1)) ||
-         ((param_1->constant).field11_0x3c.error != PNERR_NOLINK)) {
-        if (((param_1->constant).parent.index == 0) || (pathData.parentIndexResolved != false)) {
-          pathnode_t::GetPos(param_1,&local_48);
-          sVar2 = GetParentNameFromParentIndex(param_1);
+         ((node->constant).field11_0x3c.error != PNERR_NOLINK)) {
+        if (((node->constant).parent.index == 0) || (pathData.parentIndexResolved != false)) {
+          pathnode_t::GetPos(node,&local_48);
+          sVar2 = GetParentNameFromParentIndex(node);
           if (sVar2 != 0) {
-            sVar2 = GetParentNameFromParentIndex(param_1);
+            sVar2 = GetParentNameFromParentIndex(node);
             SL_ConvertToString(sVar2);
           }
-          GetParentNameFromParentIndex(param_1);
+          GetParentNameFromParentIndex(node);
           vtos(&local_48);
-          Path_ConvertNodeToIndex(param_1);
+          Path_ConvertNodeToIndex(node);
           Com_PrintError(0x12,"ERROR: Pathnode %d (%s) at %s %s. %s%s\n");
         }
         else {
-          local_48.v[0] = (param_1->constant).vLocalOrigin.v[0];
-          local_48.v[1] = (param_1->constant).vLocalOrigin.v[1];
-          sVar2 = (param_1->constant).parent.name;
-          local_48.v[2] = (param_1->constant).vLocalOrigin.v[2];
+          local_48.v[0] = (node->constant).vLocalOrigin.v[0];
+          local_48.v[1] = (node->constant).vLocalOrigin.v[1];
+          sVar2 = (node->constant).parent.name;
+          local_48.v[2] = (node->constant).vLocalOrigin.v[2];
           if (sVar2 != 0) {
             SL_ConvertToString(sVar2);
           }
           vtos(&local_48);
-          Path_ConvertNodeToIndex(param_1);
+          Path_ConvertNodeToIndex(node);
           Com_PrintError(0x12,"ERROR: Pathnode %d (%s) at local pos %s %s. %s%s\n");
         }
       }
@@ -480,16 +480,16 @@ void __cdecl PrintPathNodeError(pathnode_t *param_1)
 
 // 141208D70  PathNodeError  (game/pathnode.cpp:525)
 
-void __cdecl PathNodeError(pathnode_t *param_1,PathNodeErrorCode param_2)
+void __cdecl PathNodeError(pathnode_t *node,PathNodeErrorCode error)
 
 {
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  (param_1->constant).spawnflags = (param_1->constant).spawnflags | 0x4000;
-  (param_1->constant).field11_0x3c.error = param_2;
+  (node->constant).spawnflags = (node->constant).spawnflags | 0x4000;
+  (node->constant).field11_0x3c.error = error;
   return;
 }
 
@@ -585,7 +585,7 @@ gentity_s * __thiscall pathnode_t::GetParent(pathnode_t *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::GetPos(pathnode_t *this,vec3_t *param_1)
+void __thiscall pathnode_t::GetPos(pathnode_t *this,vec3_t *pos)
 
 {
   gentity_s *pgVar1;
@@ -595,16 +595,16 @@ void __thiscall pathnode_t::GetPos(pathnode_t *this,vec3_t *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  param_1->v[0] = (this->constant).vLocalOrigin.v[0];
-  param_1->v[1] = (this->constant).vLocalOrigin.v[1];
-  param_1->v[2] = (this->constant).vLocalOrigin.v[2];
+  pos->v[0] = (this->constant).vLocalOrigin.v[0];
+  pos->v[1] = (this->constant).vLocalOrigin.v[1];
+  pos->v[2] = (this->constant).vLocalOrigin.v[2];
   pgVar1 = GetParent(this);
   if (pgVar1 != (gentity_s *)0x0) {
     AnglesToAxis(&(pgVar1->r).currentAngles,&local_38);
-    MatrixTransformVector(param_1,&local_38,&local_48);
-    param_1->v[0] = local_48.v[0] + (pgVar1->r).currentOrigin.v[0];
-    param_1->v[1] = local_48.v[1] + (pgVar1->r).currentOrigin.v[1];
-    param_1->v[2] = local_48.v[2] + (pgVar1->r).currentOrigin.v[2];
+    MatrixTransformVector(pos,&local_38,&local_48);
+    pos->v[0] = local_48.v[0] + (pgVar1->r).currentOrigin.v[0];
+    pos->v[1] = local_48.v[1] + (pgVar1->r).currentOrigin.v[1];
+    pos->v[2] = local_48.v[2] + (pgVar1->r).currentOrigin.v[2];
   }
   return;
 }
@@ -629,7 +629,7 @@ void __thiscall pathnode_t::GetPos(pathnode_t *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::SetWorldPos(pathnode_t *this,vec3_t *param_1)
+void __thiscall pathnode_t::SetWorldPos(pathnode_t *this,vec3_t *worldPos)
 
 {
   gentity_s *pgVar1;
@@ -641,14 +641,14 @@ void __thiscall pathnode_t::SetWorldPos(pathnode_t *this,vec3_t *param_1)
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
   pgVar1 = GetParent(this);
   if (pgVar1 == (gentity_s *)0x0) {
-    (this->constant).vLocalOrigin.v[0] = param_1->v[0];
-    (this->constant).vLocalOrigin.v[1] = param_1->v[1];
-    (this->constant).vLocalOrigin.v[2] = param_1->v[2];
+    (this->constant).vLocalOrigin.v[0] = worldPos->v[0];
+    (this->constant).vLocalOrigin.v[1] = worldPos->v[1];
+    (this->constant).vLocalOrigin.v[2] = worldPos->v[2];
   }
   else {
-    local_48.v[0] = param_1->v[0] - (pgVar1->r).currentOrigin.v[0];
-    local_48.v[1] = param_1->v[1] - (pgVar1->r).currentOrigin.v[1];
-    local_48.v[2] = param_1->v[2] - (pgVar1->r).currentOrigin.v[2];
+    local_48.v[0] = worldPos->v[0] - (pgVar1->r).currentOrigin.v[0];
+    local_48.v[1] = worldPos->v[1] - (pgVar1->r).currentOrigin.v[1];
+    local_48.v[2] = worldPos->v[2] - (pgVar1->r).currentOrigin.v[2];
     MatrixRotationZ(&local_38,-(pgVar1->r).currentAngles.v[1]);
     MatrixTransformVector(&local_48,&local_38,&(this->constant).vLocalOrigin);
   }
@@ -675,7 +675,7 @@ void __thiscall pathnode_t::SetWorldPos(pathnode_t *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::SetWorldAngles(pathnode_t *this,vec3_t *param_1)
+void __thiscall pathnode_t::SetWorldAngles(pathnode_t *this,vec3_t *worldAngles)
 
 {
   gentity_s *pgVar1;
@@ -695,15 +695,15 @@ void __thiscall pathnode_t::SetWorldAngles(pathnode_t *this,vec3_t *param_1)
   pgVar1 = GetParent(this);
   if (pgVar1 == (gentity_s *)0x0) {
     if ((1 << ((byte)(this->constant).type & 0x1f) & 0x62700000U) == 0) {
-      (this->constant).field9_0x2c.yaw_orient.fLocalAngle = param_1->v[1];
-      AngleVectors(param_1,&local_b8,(vec3_t *)0x0,(vec3_t *)0x0);
+      (this->constant).field9_0x2c.yaw_orient.fLocalAngle = worldAngles->v[1];
+      AngleVectors(worldAngles,&local_b8,(vec3_t *)0x0,(vec3_t *)0x0);
       *(float *)((longlong)&(this->constant).field9_0x2c + 4) = local_b8.v[0];
       *(float *)((longlong)&(this->constant).field9_0x2c + 8) = local_b8.v[1];
     }
     else {
-      (this->constant).field9_0x2c.yaw_orient.fLocalAngle = param_1->v[0];
-      *(float *)((longlong)&(this->constant).field9_0x2c + 4) = param_1->v[1];
-      *(float *)((longlong)&(this->constant).field9_0x2c + 8) = param_1->v[2];
+      (this->constant).field9_0x2c.yaw_orient.fLocalAngle = worldAngles->v[0];
+      *(float *)((longlong)&(this->constant).field9_0x2c + 4) = worldAngles->v[1];
+      *(float *)((longlong)&(this->constant).field9_0x2c + 8) = worldAngles->v[2];
     }
   }
   else {
@@ -711,7 +711,7 @@ void __thiscall pathnode_t::SetWorldAngles(pathnode_t *this,vec3_t *param_1)
     fVar2 = -local_e8.v[0];
     fVar4 = -local_e8.v[2];
     fVar3 = -local_e8.v[1];
-    AnglesToQuat(param_1,&local_d8);
+    AnglesToQuat(worldAngles,&local_d8);
     local_c8.v[0] =
          (local_d8.v[3] * fVar2 + local_d8.v[0] * local_e8.v[3] + local_d8.v[2] * fVar3) -
          local_d8.v[1] * fVar4;
@@ -778,7 +778,7 @@ float __thiscall pathnode_t::GetAngle(pathnode_t *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::GetAngles(pathnode_t *this,vec3_t *param_1)
+void __thiscall pathnode_t::GetAngles(pathnode_t *this,vec3_t *vector)
 
 {
   undefined1 auVar1 [16];
@@ -805,23 +805,23 @@ void __thiscall pathnode_t::GetAngles(pathnode_t *this,vec3_t *param_1)
   }
   pgVar3 = GetParent(this);
   if (pgVar3 == (gentity_s *)0x0) {
-    param_1->v[0] = local_a8.v[0];
-    param_1->v[2] = local_a8.v[2];
-    param_1->v[1] = local_a8.v[1];
+    vector->v[0] = local_a8.v[0];
+    vector->v[2] = local_a8.v[2];
+    vector->v[1] = local_a8.v[1];
   }
   else {
     AnglesToAxis(&(pgVar3->r).currentAngles,&local_98);
     AnglesToAxis(&local_a8,&local_70);
     MatrixMultiply(&local_70,&local_98,&local_48);
-    AxisToAngles(&local_48,param_1);
+    AxisToAngles(&local_48,vector);
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
-    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[0] * 0.0027777778 + 0.5)),1);
-    auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[1] * 0.0027777778 + 0.5)),1);
-    param_1->v[0] = (param_1->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
-    param_1->v[1] = (param_1->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
-    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[2] * 0.0027777778 + 0.5)),1);
-    param_1->v[2] = (param_1->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(vector->v[0] * 0.0027777778 + 0.5)),1);
+    auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(vector->v[1] * 0.0027777778 + 0.5)),1);
+    vector->v[0] = (vector->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    vector->v[1] = (vector->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
+    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(vector->v[2] * 0.0027777778 + 0.5)),1);
+    vector->v[2] = (vector->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
   }
   return;
 }
@@ -846,7 +846,7 @@ void __thiscall pathnode_t::GetAngles(pathnode_t *this,vec3_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::GetForward(pathnode_t *this,vec2_t *param_1)
+void __thiscall pathnode_t::GetForward(pathnode_t *this,vec2_t *forward)
 
 {
   undefined1 auVar1 [16];
@@ -863,8 +863,8 @@ void __thiscall pathnode_t::GetForward(pathnode_t *this,vec2_t *param_1)
   if ((1 << ((byte)(this->constant).type & 0x1f) & 0x62700000U) == 0) {
     pgVar2 = GetParent(this);
     if (pgVar2 == (gentity_s *)0x0) {
-      param_1->v[0] = *(float *)((longlong)&(this->constant).field9_0x2c + 4);
-      param_1->v[1] = *(float *)((longlong)&(this->constant).field9_0x2c + 8);
+      forward->v[0] = *(float *)((longlong)&(this->constant).field9_0x2c + 4);
+      forward->v[1] = *(float *)((longlong)&(this->constant).field9_0x2c + 8);
       return;
     }
     GetAngles(this,&local_48);
@@ -880,8 +880,8 @@ void __thiscall pathnode_t::GetForward(pathnode_t *this,vec2_t *param_1)
     local_28.v[0] = local_38.v[0] * fVar3;
     local_28.v[1] = local_38.v[1] * fVar3;
   }
-  param_1->v[1] = local_28.v[1];
-  param_1->v[0] = local_28.v[0];
+  forward->v[1] = local_28.v[1];
+  forward->v[0] = local_28.v[0];
   return;
 }
 
@@ -905,7 +905,7 @@ void __thiscall pathnode_t::GetForward(pathnode_t *this,vec2_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::WorldifyPosFromParent(pathnode_t *this,vec3_t *param_1)
+void __thiscall pathnode_t::WorldifyPosFromParent(pathnode_t *this,vec3_t *pos)
 
 {
   gentity_s *pgVar1;
@@ -918,10 +918,10 @@ void __thiscall pathnode_t::WorldifyPosFromParent(pathnode_t *this,vec3_t *param
   pgVar1 = GetParent(this);
   if (pgVar1 != (gentity_s *)0x0) {
     AnglesToAxis(&(pgVar1->r).currentAngles,&local_38);
-    MatrixTransformVector(param_1,&local_38,&local_48);
-    param_1->v[0] = local_48.v[0] + (pgVar1->r).currentOrigin.v[0];
-    param_1->v[1] = local_48.v[1] + (pgVar1->r).currentOrigin.v[1];
-    param_1->v[2] = local_48.v[2] + (pgVar1->r).currentOrigin.v[2];
+    MatrixTransformVector(pos,&local_38,&local_48);
+    pos->v[0] = local_48.v[0] + (pgVar1->r).currentOrigin.v[0];
+    pos->v[1] = local_48.v[1] + (pgVar1->r).currentOrigin.v[1];
+    pos->v[2] = local_48.v[2] + (pgVar1->r).currentOrigin.v[2];
   }
   return;
 }
@@ -946,7 +946,7 @@ void __thiscall pathnode_t::WorldifyPosFromParent(pathnode_t *this,vec3_t *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::LocalizePosToParent(pathnode_t *this,vec3_t *param_1)
+void __thiscall pathnode_t::LocalizePosToParent(pathnode_t *this,vec3_t *pos)
 
 {
   gentity_s *pgVar1;
@@ -959,12 +959,12 @@ void __thiscall pathnode_t::LocalizePosToParent(pathnode_t *this,vec3_t *param_1
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
   pgVar1 = GetParent(this);
   if (pgVar1 != (gentity_s *)0x0) {
-    local_78.v[0] = param_1->v[0] - (pgVar1->r).currentOrigin.v[0];
-    local_78.v[1] = param_1->v[1] - (pgVar1->r).currentOrigin.v[1];
-    local_78.v[2] = param_1->v[2] - (pgVar1->r).currentOrigin.v[2];
+    local_78.v[0] = pos->v[0] - (pgVar1->r).currentOrigin.v[0];
+    local_78.v[1] = pos->v[1] - (pgVar1->r).currentOrigin.v[1];
+    local_78.v[2] = pos->v[2] - (pgVar1->r).currentOrigin.v[2];
     AnglesToAxis(&(pgVar1->r).currentAngles,&local_68);
     MatrixInverse(&local_68,&local_40);
-    MatrixTransformVector(&local_78,&local_40,param_1);
+    MatrixTransformVector(&local_78,&local_40,pos);
   }
   return;
 }
@@ -989,7 +989,7 @@ void __thiscall pathnode_t::LocalizePosToParent(pathnode_t *this,vec3_t *param_1
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall pathnode_t::LocalizeDirToParent(pathnode_t *this,vec2_t *param_1)
+void __thiscall pathnode_t::LocalizeDirToParent(pathnode_t *this,vec2_t *dir)
 
 {
   gentity_s *pgVar1;
@@ -1003,12 +1003,12 @@ void __thiscall pathnode_t::LocalizeDirToParent(pathnode_t *this,vec2_t *param_1
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
   pgVar1 = GetParent(this);
   if (pgVar1 != (gentity_s *)0x0) {
-    fVar2 = param_1->v[1];
-    fVar3 = param_1->v[0];
+    fVar2 = dir->v[1];
+    fVar3 = dir->v[0];
     AnglesToAxis(&(pgVar1->r).currentAngles,&local_60);
     MatrixInverse(&local_60,&local_88);
-    param_1->v[1] = fVar2 * (float)local_88._16_4_ + fVar3 * (float)local_88._4_4_;
-    param_1->v[0] = fVar3 * (float)local_88._0_4_ + fVar2 * (float)local_88._12_4_;
+    dir->v[1] = fVar2 * (float)local_88._16_4_ + fVar3 * (float)local_88._4_4_;
+    dir->v[0] = fVar3 * (float)local_88._0_4_ + fVar2 * (float)local_88._12_4_;
   }
   return;
 }
@@ -1055,27 +1055,27 @@ void __thiscall pathnode_t::LocalizeDirToParent(pathnode_t *this,vec2_t *param_1
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_FreePathnode(pathnode_t *param_1)
+void __cdecl Scr_FreePathnode(pathnode_t *node)
 
 {
   longlong lVar1;
   ushort uVar2;
   int iVar3;
   byte *pbVar4;
-  scrContext_t *psVar5;
+  scrContext_t *scrContext;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
+  ulonglong uVar8;
   ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  bool bVar12;
+  bool bVar11;
   
-  uVar10 = 0;
-  uVar9 = uVar10;
-  uVar11 = uVar10;
+  uVar9 = 0;
+  uVar8 = uVar9;
+  uVar10 = uVar9;
   do {
-    if (param_1 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -1086,22 +1086,45 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
     }
     else {
       pbVar4 = (byte *)SV_GameMP_GetGameType();
-      uVar6 = *pbVar4 - 0x62;
-      if ((uVar6 == 0) && (uVar6 = pbVar4[1] - 0x72, uVar6 == 0)) {
-        uVar6 = (uint)pbVar4[2];
+      uVar5 = *pbVar4 - 0x62;
+      if ((uVar5 == 0) && (uVar5 = pbVar4[1] - 0x72, uVar5 == 0)) {
+        uVar5 = (uint)pbVar4[2];
       }
-      iVar3 = (uVar6 != 0) + 1;
+      iVar3 = (uVar5 != 0) + 1;
     }
-    uVar6 = (uint)uVar9;
-    if (iVar3 <= (int)uVar6) {
-      psVar5 = ScriptContext_Server();
-      uVar2 = Path_ConvertNodeToIndex(param_1);
-      Scr_FreeEntityNum(psVar5,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+    uVar5 = (uint)uVar8;
+    if (iVar3 <= (int)uVar5) {
+      scrContext = ScriptContext_Server();
+      uVar2 = Path_ConvertNodeToIndex(node);
+      Scr_FreeEntityNum(scrContext,(uint)uVar2,ENTITY_CLASS_PATHNODE);
       return;
     }
     iVar3 = BG_BotSystemEnabled();
     if (iVar3 == 0) {
-      bVar12 = true;
+      bVar11 = true;
+    }
+    else {
+      pbVar4 = (byte *)SV_GameMP_GetGameType();
+      uVar6 = *pbVar4 - 0x62;
+      if ((uVar6 == 0) && (uVar6 = pbVar4[1] - 0x72, uVar6 == 0)) {
+        uVar6 = (uint)pbVar4[2];
+      }
+      bVar11 = uVar6 == 0;
+    }
+    uVar6 = uVar5;
+    uVar8 = uVar10;
+    if (bVar11) {
+      uVar6 = 0;
+      uVar8 = uVar9;
+    }
+    if (node == (pathnode_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
+                         ASSERT_TYPE_ASSERT,"(node)","%s");
+    }
+    iVar3 = BG_BotSystemEnabled();
+    if (iVar3 == 0) {
+      uVar7 = 1;
     }
     else {
       pbVar4 = (byte *)SV_GameMP_GetGameType();
@@ -1109,33 +1132,10 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
       if ((uVar7 == 0) && (uVar7 = pbVar4[1] - 0x72, uVar7 == 0)) {
         uVar7 = (uint)pbVar4[2];
       }
-      bVar12 = uVar7 == 0;
+      uVar7 = (uVar7 != 0) + 1;
     }
-    uVar7 = uVar6;
-    uVar9 = uVar11;
-    if (bVar12) {
-      uVar7 = 0;
-      uVar9 = uVar10;
-    }
-    if (param_1 == (pathnode_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
-                         ASSERT_TYPE_ASSERT,"(node)","%s");
-    }
-    iVar3 = BG_BotSystemEnabled();
-    if (iVar3 == 0) {
-      uVar8 = 1;
-    }
-    else {
-      pbVar4 = (byte *)SV_GameMP_GetGameType();
-      uVar8 = *pbVar4 - 0x62;
-      if ((uVar8 == 0) && (uVar8 = pbVar4[1] - 0x72, uVar8 == 0)) {
-        uVar8 = (uint)pbVar4[2];
-      }
-      uVar8 = (uVar8 != 0) + 1;
-    }
-    if (uVar8 <= uVar7) {
-      if (param_1 != (pathnode_t *)0x0) {
+    if (uVar7 <= uVar6) {
+      if (node != (pathnode_t *)0x0) {
         iVar3 = BG_BotSystemEnabled();
         if (iVar3 != 0) {
           SV_GameMP_GetGameType();
@@ -1152,7 +1152,7 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    uVar2 = (param_1->dynamic).pOwners[uVar9].number;
+    uVar2 = (node->dynamic).pOwners[uVar8].number;
     if (uVar2 != 0) {
       if (level.sentients[(ulonglong)uVar2 - 1].ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1160,7 +1160,7 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
                            ASSERT_TYPE_ASSERT,"( ( !number || level.sentients[number - 1].ent ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      uVar2 = (param_1->dynamic).pOwners[uVar9].number;
+      uVar2 = (node->dynamic).pOwners[uVar8].number;
       if (uVar2 != 0) {
         if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1201,7 +1201,7 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
                              "( ( !number || G_IsEntityInUse( G_GetEntityIndex( level.sentients[number - 1].ent ) ) ) )"
                              ,"%s\n\t( number - 1 ) = %i");
         }
-        if ((param_1->dynamic).pOwners[uVar9].number != 0) {
+        if ((node->dynamic).pOwners[uVar8].number != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x4eb,
                              ASSERT_TYPE_ASSERT,
@@ -1210,8 +1210,8 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
         }
       }
     }
-    uVar9 = (ulonglong)(uVar6 + 1);
-    uVar11 = uVar11 + 1;
+    uVar8 = (ulonglong)(uVar5 + 1);
+    uVar10 = uVar10 + 1;
   } while( true );
 }
 
@@ -1226,15 +1226,15 @@ void __cdecl Scr_FreePathnode(pathnode_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_AddPathnode(pathnode_t *param_1)
+void __cdecl Scr_AddPathnode(pathnode_t *node)
 
 {
   ushort uVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  uVar1 = Path_ConvertNodeToIndex(param_1);
-  Scr_AddEntityNum(psVar2,(uint)uVar1,ENTITY_CLASS_PATHNODE);
+  scrContext = ScriptContext_Server();
+  uVar1 = Path_ConvertNodeToIndex(node);
+  Scr_AddEntityNum(scrContext,(uint)uVar1,ENTITY_CLASS_PATHNODE);
   return;
 }
 
@@ -1248,7 +1248,7 @@ void __cdecl Scr_AddPathnode(pathnode_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetNodePriority(scrContext_t *param_1)
+void __cdecl Scr_SetNodePriority(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -1258,13 +1258,13 @@ void __cdecl Scr_SetNodePriority(scrContext_t *param_1)
   char **ppcVar5;
   longlong lVar6;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
-    Scr_Error(COM_ERR_2452,param_1,"Illegal call to setnodepriority");
+    Scr_Error(COM_ERR_2452,scrContext,"Illegal call to setnodepriority");
     return;
   }
-  ppVar3 = Scr_GetPathnode(param_1,0);
-  iVar2 = Scr_GetInt(param_1,1);
+  ppVar3 = Scr_GetPathnode(scrContext,0);
+  iVar2 = Scr_GetInt(scrContext,1);
   pNVar4 = priorityAllowedNodes;
   uVar1 = 0;
   do {
@@ -1272,12 +1272,12 @@ void __cdecl Scr_SetNodePriority(scrContext_t *param_1)
     uVar1 = uVar1 + 1;
     pNVar4 = pNVar4 + 1;
   } while (uVar1 < 0xc);
-  Scr_Error(COM_ERR_2453,param_1,
+  Scr_Error(COM_ERR_2453,scrContext,
             "Cannot enable disable priority for this node type. Priority can only be set for :");
   ppcVar5 = &priorityAllowedNodes[0].name;
   lVar6 = 0xc;
   do {
-    Scr_Error(COM_ERR_2454,param_1,*ppcVar5);
+    Scr_Error(COM_ERR_2454,scrContext,*ppcVar5);
     ppcVar5 = ppcVar5 + 2;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
@@ -1294,15 +1294,15 @@ LAB_1412263cf:
 
 // 14121EA00  Path_SetNodeTypeError  (game/pathnode.cpp:1355)
 
-void __cdecl Path_SetNodeTypeError(pathnode_t *param_1)
+void __cdecl Path_SetNodeTypeError(pathnode_t *node)
 
 {
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x54c,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  (param_1->constant).type = 0;
+  (node->constant).type = 0;
   return;
 }
 
@@ -1340,27 +1340,27 @@ void __cdecl Path_SetNodeTypeError(pathnode_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Scr_IsNodeOccupied(scrContext_t *param_1)
+void __cdecl Scr_IsNodeOccupied(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  pathnode_t *ppVar3;
+  pathnode_t *node;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2455,param_1,"illegal call to isnodeoccupied()");
+    Scr_Error(COM_ERR_2455,scrContext,"illegal call to isnodeoccupied()");
     return;
   }
-  ppVar3 = Scr_GetPathnode(param_1,0);
-  iVar2 = Path_NodeMaxNumTeamOwners(ppVar3);
+  node = Scr_GetPathnode(scrContext,0);
+  iVar2 = Path_NodeMaxNumTeamOwners(node);
   if (1 < iVar2) {
-    Scr_Error(COM_ERR_5294,param_1,
+    Scr_Error(COM_ERR_5294,scrContext,
               "IsNodeOccupied needs to be modified to work with node team ownership");
     return;
   }
-  iVar2 = Path_NodeGetFreeTime(ppVar3,0);
-  Scr_AddBool(param_1,(uint)(level.time < iVar2));
+  iVar2 = Path_NodeGetFreeTime(node,0);
+  Scr_AddBool(scrContext,(uint)(level.time < iVar2));
   return;
 }
 
@@ -1386,7 +1386,7 @@ void __cdecl Scr_IsNodeOccupied(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_SetTurretNode(scrContext_t *param_1)
+void __cdecl Scr_SetTurretNode(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -1394,19 +1394,19 @@ void __cdecl Scr_SetTurretNode(scrContext_t *param_1)
   pathnode_t *ppVar3;
   gentity_s *pgVar4;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 2) {
-    Scr_Error(COM_ERR_2456,param_1,"Wrong number of arguments to setturretnode");
+    Scr_Error(COM_ERR_2456,scrContext,"Wrong number of arguments to setturretnode");
     return;
   }
-  ppVar3 = Scr_GetPathnode(param_1,0);
+  ppVar3 = Scr_GetPathnode(scrContext,0);
   if ((ppVar3->constant).type != 0x12) {
-    Scr_Error(COM_ERR_2457,param_1,"Can only set arc angle for node_turret");
+    Scr_Error(COM_ERR_2457,scrContext,"Can only set arc angle for node_turret");
     return;
   }
   pgVar4 = GScr_GetEntity(1);
   if ((pgVar4->turretHandle).m_objIndex == 0) {
-    Scr_Error(COM_ERR_2458,param_1,"Entity is not a turret");
+    Scr_Error(COM_ERR_2458,scrContext,"Entity is not a turret");
   }
   uVar1 = truncate_cast<unsigned_short,int>((int)(pgVar4->s).number);
   (ppVar3->dynamic).field4_0x1e.coverMultiType = uVar1;
@@ -1423,20 +1423,20 @@ void __cdecl Scr_SetTurretNode(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_UnsetTurretNode(scrContext_t *param_1)
+void __cdecl Scr_UnsetTurretNode(scrContext_t *scrContext)
 
 {
   uint uVar1;
   pathnode_t *ppVar2;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_2459,param_1," USAGE : Must have a node_turret as a parameter.");
+    Scr_Error(COM_ERR_2459,scrContext," USAGE : Must have a node_turret as a parameter.");
     return;
   }
-  ppVar2 = Scr_GetPathnode(param_1,0);
+  ppVar2 = Scr_GetPathnode(scrContext,0);
   if ((ppVar2->constant).type != 0x12) {
-    Scr_Error(COM_ERR_2460,param_1,"Can only do this call for node_turret");
+    Scr_Error(COM_ERR_2460,scrContext,"Can only do this call for node_turret");
     return;
   }
   (ppVar2->dynamic).field4_0x1e.turretEntNumber = -1;
@@ -1465,7 +1465,7 @@ void __cdecl Scr_UnsetTurretNode(scrContext_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl TurretNode_GetAngles(pathnode_t *param_1,float *param_2,float *param_3)
+void __cdecl TurretNode_GetAngles(pathnode_t *node,float *angleMin,float *angleMax)
 
 {
   ushort uVar1;
@@ -1474,30 +1474,30 @@ void __cdecl TurretNode_GetAngles(pathnode_t *param_1,float *param_2,float *para
   uint uVar4;
   float fVar5;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x5bf,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (angleMin == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x5c0,
                        ASSERT_TYPE_ASSERT,"( angleMin )","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (angleMax == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x5c1,
                        ASSERT_TYPE_ASSERT,"( angleMax )","%s");
   }
-  if ((param_1->constant).type != 0x12) {
+  if ((node->constant).type != 0x12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x5c2,
                        ASSERT_TYPE_ASSERT,"( node->constant.type == NODE_TURRET )","%s");
   }
-  uVar1 = (param_1->dynamic).field4_0x1e.coverMultiType;
+  uVar1 = (node->dynamic).field4_0x1e.coverMultiType;
   if ((short)uVar1 < 0) {
-    *param_2 = 315.0;
-    *param_3 = 45.0;
+    *angleMin = 315.0;
+    *angleMax = 45.0;
   }
   else {
     if (0x7ff < uVar1) {
@@ -1508,7 +1508,7 @@ void __cdecl TurretNode_GetAngles(pathnode_t *param_1,float *param_2,float *para
                          "node->dynamic.turretEntNumber doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                         );
     }
-    sVar2 = (param_1->dynamic).field4_0x1e.turretEntNumber;
+    sVar2 = (node->dynamic).field4_0x1e.turretEntNumber;
     if (g_entities[sVar2].turretHandle.m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_object_handle.h",0x24,
@@ -1537,9 +1537,9 @@ void __cdecl TurretNode_GetAngles(pathnode_t *param_1,float *param_2,float *para
     }
     pGVar3 = GTurret::ms_turretArray[uVar4];
     fVar5 = AngleNormalize360((pGVar3->m_data).arcmin.v[1]);
-    *param_2 = fVar5;
+    *angleMin = fVar5;
     fVar5 = AngleNormalize360((pGVar3->m_data).arcmax.v[1]);
-    *param_3 = fVar5;
+    *angleMax = fVar5;
   }
   return;
 }
@@ -1552,12 +1552,12 @@ void __cdecl TurretNode_GetAngles(pathnode_t *param_1,float *param_2,float *para
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 ushort __cdecl
-G_SpawnCoverNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_string_t param_5,
-                scr_string_t param_6,bool param_7)
+G_SpawnCoverNode(vec3_t *origin,vec3_t *angles,int nodeType,uint spawnflags,scr_string_t targetname,
+                scr_string_t parentname,bool calledFromScript)
 
 {
-  ushort uVar1;
-  pathnode_t *ppVar2;
+  ushort index;
+  pathnode_t *node;
   undefined1 auStackY_f8 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -1565,38 +1565,38 @@ G_SpawnCoverNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_st
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_c8.v[0] = param_1->v[0];
-  local_c8.v[1] = param_1->v[1];
-  local_c8.v[2] = param_1->v[2] + 12.0;
-  local_b8.v[2] = param_1->v[2] - 36.0;
+  local_c8.v[0] = origin->v[0];
+  local_c8.v[1] = origin->v[1];
+  local_c8.v[2] = origin->v[2] + 12.0;
+  local_b8.v[2] = origin->v[2] - 36.0;
   local_b8.v[0] = local_c8.v[0];
   local_b8.v[1] = local_c8.v[1];
   G_Main_TraceCapsule(&local_a8,&local_c8,&local_b8,&actorBox,0x7ff,0x20011);
   if ((local_a8.startsolid == false) && (local_a8.allsolid == false)) {
-    if ((1 << ((byte)param_3 & 0x1f) & 0x1e300000U) == 0) {
-      if ((1.0 <= local_a8.fraction) && (param_7)) {
-        vtos(param_1);
+    if ((1 << ((byte)nodeType & 0x1f) & 0x1e300000U) == 0) {
+      if ((1.0 <= local_a8.fraction) && (calledFromScript)) {
+        vtos(origin);
         Com_PrintError(0x10,
                        "SpawnCoverNode: unable to find anything solid underneath pos %s within %.0f."
                       );
         return 0xffff;
       }
-      param_1->v[0] = (local_b8.v[0] - local_c8.v[0]) * local_a8.fraction + local_c8.v[0];
-      param_1->v[1] = (local_b8.v[1] - local_c8.v[1]) * local_a8.fraction + local_c8.v[1];
-      param_1->v[2] = (local_b8.v[2] - local_c8.v[2]) * local_a8.fraction + local_c8.v[2];
+      origin->v[0] = (local_b8.v[0] - local_c8.v[0]) * local_a8.fraction + local_c8.v[0];
+      origin->v[1] = (local_b8.v[1] - local_c8.v[1]) * local_a8.fraction + local_c8.v[1];
+      origin->v[2] = (local_b8.v[2] - local_c8.v[2]) * local_a8.fraction + local_c8.v[2];
     }
-    uVar1 = Path_SpawnNode(param_1,param_2,param_3,param_4,param_5,param_6);
-    if ((uVar1 != 0xffff) && (param_7)) {
-      ppVar2 = Path_ConvertIndexToNode(uVar1);
-      Scr_AddPathnode(ppVar2);
+    index = Path_SpawnNode(origin,angles,nodeType,spawnflags,targetname,parentname);
+    if ((index != 0xffff) && (calledFromScript)) {
+      node = Path_ConvertIndexToNode(index);
+      Scr_AddPathnode(node);
     }
   }
   else {
-    vtos(param_1);
+    vtos(origin);
     Com_PrintError(0x10,"SpawnCoverNode: pos %s is inside a solid.");
-    uVar1 = 0xffff;
+    index = 0xffff;
   }
-  return uVar1;
+  return index;
 }
 
 
@@ -1609,15 +1609,15 @@ G_SpawnCoverNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_st
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetNodeIndex(scrContext_t *param_1)
+void __cdecl Scr_GetNodeIndex(scrContext_t *scrContext)
 
 {
   ushort uVar1;
-  pathnode_t *ppVar2;
+  pathnode_t *node;
   
-  ppVar2 = Scr_GetPathnode(param_1,0);
-  uVar1 = Path_ConvertNodeToIndex(ppVar2);
-  Scr_AddInt(param_1,(uint)uVar1);
+  node = Scr_GetPathnode(scrContext,0);
+  uVar1 = Path_ConvertNodeToIndex(node);
+  Scr_AddInt(scrContext,(uint)uVar1);
   return;
 }
 
@@ -1632,23 +1632,23 @@ void __cdecl Scr_GetNodeIndex(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetNodeByIndex(scrContext_t *param_1)
+void __cdecl Scr_GetNodeByIndex(scrContext_t *scrContext)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
-  pathnode_t *ppVar4;
-  scrContext_t *psVar5;
+  int val;
+  pathnode_t *node;
+  scrContext_t *scrContext_00;
   
-  iVar3 = Scr_GetInt(param_1,0);
-  uVar2 = truncate_cast<unsigned_short,int>(iVar3);
+  val = Scr_GetInt(scrContext,0);
+  uVar2 = truncate_cast<unsigned_short,int>(val);
   bVar1 = Path_NodeValid(uVar2);
   if (bVar1) {
-    ppVar4 = Path_ConvertIndexToNode(uVar2);
-    psVar5 = ScriptContext_Server();
-    uVar2 = Path_ConvertNodeToIndex(ppVar4);
-    Scr_AddEntityNum(psVar5,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+    node = Path_ConvertIndexToNode(uVar2);
+    scrContext_00 = ScriptContext_Server();
+    uVar2 = Path_ConvertNodeToIndex(node);
+    Scr_AddEntityNum(scrContext_00,(uint)uVar2,ENTITY_CLASS_PATHNODE);
   }
   return;
 }
@@ -1675,32 +1675,32 @@ void __cdecl Scr_GetNodeByIndex(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetNodeOwner(scrContext_t *param_1)
+void __cdecl Scr_GetNodeOwner(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  pathnode_t *ppVar3;
+  pathnode_t *node;
   SentientHandle *this;
-  sentient_s *psVar4;
+  sentient_s *psVar3;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
-    Scr_Error(COM_ERR_5295,param_1,"illegal call to GetNodeOwner()");
+    Scr_Error(COM_ERR_5295,scrContext,"illegal call to GetNodeOwner()");
     return;
   }
-  ppVar3 = Scr_GetPathnode(param_1,0);
-  iVar2 = Path_NodeMaxNumTeamOwners(ppVar3);
+  node = Scr_GetPathnode(scrContext,0);
+  iVar2 = Path_NodeMaxNumTeamOwners(node);
   if (1 < iVar2) {
-    Scr_Error(COM_ERR_5296,param_1,
+    Scr_Error(COM_ERR_5296,scrContext,
               "GetNodeOwner needs to be modified to work with node team ownership");
     return;
   }
-  this = Path_NodeOwnerSentHandleConst(ppVar3,0);
+  this = Path_NodeOwnerSentHandleConst(node,0);
   iVar2 = SentientHandle::isDefined(this);
   if (iVar2 != 0) {
-    psVar4 = SentientHandle::sentient(this);
-    GScr_AddEntity(psVar4->ent);
+    psVar3 = SentientHandle::sentient(this);
+    GScr_AddEntity(psVar3->ent);
   }
   return;
 }
@@ -1719,24 +1719,24 @@ void __cdecl Scr_GetNodeOwner(scrContext_t *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_SpawnCoverNode(scrContext_t *param_1)
+void __cdecl Scr_SpawnCoverNode(scrContext_t *scrContext)
 
 {
   byte bVar1;
   byte bVar2;
   VariableType VVar3;
+  ushort index;
   ushort uVar4;
-  ushort uVar5;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  byte *pbVar8;
-  char *pcVar9;
-  pathnode_t *ppVar10;
-  scrContext_t *psVar11;
-  byte *pbVar12;
-  longlong lVar13;
-  int iVar14;
-  longlong *plVar15;
+  byte *pbVar7;
+  char *pcVar8;
+  pathnode_t *ppVar9;
+  scrContext_t *scrContext_00;
+  byte *pbVar10;
+  longlong lVar11;
+  int nodeType;
+  longlong *plVar12;
   undefined1 auStackY_128 [32];
   scr_string_t local_f8;
   scr_string_t local_f4;
@@ -1752,73 +1752,73 @@ void __cdecl Scr_SpawnCoverNode(scrContext_t *param_1)
   local_f8 = 0;
   local_f4 = 0;
   local_f0 = 0;
-  Scr_GetVector(param_1,0,&local_e8);
-  Scr_GetVector(param_1,1,&local_b8);
-  pbVar8 = (byte *)Scr_GetString(param_1,2);
-  plVar15 = (longlong *)&nodeStringTable;
-  iVar14 = 0;
+  Scr_GetVector(scrContext,0,&local_e8);
+  Scr_GetVector(scrContext,1,&local_b8);
+  pbVar7 = (byte *)Scr_GetString(scrContext,2);
+  plVar12 = (longlong *)&nodeStringTable;
+  nodeType = 0;
   do {
-    if (*plVar15 == 0) {
+    if (*plVar12 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pbVar8 == (byte *)0x0) {
+    if (pbVar7 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pbVar12 = pbVar8;
-    lVar13 = 0x7fffffff;
+    pbVar10 = pbVar7;
+    lVar11 = 0x7fffffff;
     while( true ) {
-      bVar1 = pbVar12[*plVar15 - (longlong)pbVar8];
-      uVar6 = (uint)bVar1;
-      bVar2 = *pbVar12;
-      pbVar12 = pbVar12 + 1;
-      if (lVar13 == 0) goto LAB_141226786;
+      bVar1 = pbVar10[*plVar12 - (longlong)pbVar7];
+      uVar5 = (uint)bVar1;
+      bVar2 = *pbVar10;
+      pbVar10 = pbVar10 + 1;
+      if (lVar11 == 0) goto LAB_141226786;
       if ((uint)bVar1 != (uint)bVar2) break;
 LAB_141226782:
-      lVar13 = lVar13 + -1;
-      if (uVar6 == 0) {
+      lVar11 = lVar11 + -1;
+      if (uVar5 == 0) {
 LAB_141226786:
-        if (iVar14 != -1) goto LAB_1412267cd;
+        if (nodeType != -1) goto LAB_1412267cd;
         goto LAB_1412267ae;
       }
     }
-    uVar6 = bVar1 + 0x20;
+    uVar5 = bVar1 + 0x20;
     if (0x19 < bVar1 - 0x41) {
-      uVar6 = (uint)bVar1;
+      uVar5 = (uint)bVar1;
     }
-    uVar7 = bVar2 + 0x20;
+    uVar6 = bVar2 + 0x20;
     if (0x19 < bVar2 - 0x41) {
-      uVar7 = (uint)bVar2;
+      uVar6 = (uint)bVar2;
     }
-    if (uVar6 == uVar7) goto LAB_141226782;
-    iVar14 = iVar14 + 1;
-    plVar15 = plVar15 + 1;
-  } while ((longlong)plVar15 < 0x147ec07f0);
-  iVar14 = -1;
+    if (uVar5 == uVar6) goto LAB_141226782;
+    nodeType = nodeType + 1;
+    plVar12 = plVar12 + 1;
+  } while ((longlong)plVar12 < 0x147ec07f0);
+  nodeType = -1;
 LAB_1412267ae:
-  pcVar9 = va("SpawnCoverNode: Unrecognized node type %s.");
-  Scr_Error(COM_ERR_2461,param_1,pcVar9);
+  pcVar8 = va("SpawnCoverNode: Unrecognized node type %s.");
+  Scr_Error(COM_ERR_2461,scrContext,pcVar8);
 LAB_1412267cd:
-  uVar6 = Scr_GetNumParam(param_1);
-  if (((int)uVar6 < 4) || (VVar3 = Scr_GetType(param_1,3), VVar3 == VAR_UNDEFINED)) {
-    uVar7 = 0;
+  uVar5 = Scr_GetNumParam(scrContext);
+  if (((int)uVar5 < 4) || (VVar3 = Scr_GetType(scrContext,3), VVar3 == VAR_UNDEFINED)) {
+    uVar6 = 0;
   }
   else {
-    uVar7 = Scr_GetInt(param_1,3);
+    uVar6 = Scr_GetInt(scrContext,3);
   }
-  if ((4 < (int)uVar6) && (VVar3 = Scr_GetType(param_1,4), VVar3 != VAR_UNDEFINED)) {
-    local_f8 = Scr_GetConstString(param_1,4);
+  if ((4 < (int)uVar5) && (VVar3 = Scr_GetType(scrContext,4), VVar3 != VAR_UNDEFINED)) {
+    local_f8 = Scr_GetConstString(scrContext,4);
   }
-  if ((5 < (int)uVar6) && (VVar3 = Scr_GetType(param_1,5), VVar3 != VAR_UNDEFINED)) {
-    local_f4 = Scr_GetConstString(param_1,5);
+  if ((5 < (int)uVar5) && (VVar3 = Scr_GetType(scrContext,5), VVar3 != VAR_UNDEFINED)) {
+    local_f4 = Scr_GetConstString(scrContext,5);
   }
-  if ((iVar14 == 0x10) &&
-     (((int)uVar6 < 7 || (local_f0 = Scr_GetConstString(param_1,6), local_f0 == 0)))) {
-    pcVar9 = va("SpawnCoverNode: node type %s must have the \'animscript\' parameter passed-in.");
-    Scr_Error(COM_ERR_2462,param_1,pcVar9);
+  if ((nodeType == 0x10) &&
+     (((int)uVar5 < 7 || (local_f0 = Scr_GetConstString(scrContext,6), local_f0 == 0)))) {
+    pcVar8 = va("SpawnCoverNode: node type %s must have the \'animscript\' parameter passed-in.");
+    Scr_Error(COM_ERR_2462,scrContext,pcVar8);
   }
   local_d8.v[2] = local_e8.v[2] + 12.0;
   local_c8.v[2] = local_e8.v[2] - 36.0;
@@ -1828,7 +1828,7 @@ LAB_1412267cd:
   local_c8.v[1] = local_e8.v[1];
   G_Main_TraceCapsule(&local_a8,&local_d8,&local_c8,&actorBox,0x7ff,0x20011);
   if ((local_a8.startsolid == false) && (local_a8.allsolid == false)) {
-    if ((1 << ((byte)iVar14 & 0x1f) & 0x1e300000U) == 0) {
+    if ((1 << ((byte)nodeType & 0x1f) & 0x1e300000U) == 0) {
       if (1.0 <= local_a8.fraction) {
         vtos(&local_e8);
         Com_PrintError(0x10,
@@ -1840,15 +1840,15 @@ LAB_1412267cd:
       local_e8.v[1] = (local_c8.v[1] - local_d8.v[1]) * local_a8.fraction + local_d8.v[1];
       local_e8.v[2] = (local_c8.v[2] - local_d8.v[2]) * local_a8.fraction + local_d8.v[2];
     }
-    uVar4 = Path_SpawnNode(&local_e8,&local_b8,iVar14,uVar7,local_f8,local_f4);
-    if (uVar4 != 0xffff) {
-      ppVar10 = Path_ConvertIndexToNode(uVar4);
-      psVar11 = ScriptContext_Server();
-      uVar5 = Path_ConvertNodeToIndex(ppVar10);
-      Scr_AddEntityNum(psVar11,(uint)uVar5,ENTITY_CLASS_PATHNODE);
-      if (iVar14 == 0x10) {
-        ppVar10 = Path_ConvertIndexToNode(uVar4);
-        Scr_SetString(&(ppVar10->constant).animscript,local_f0);
+    index = Path_SpawnNode(&local_e8,&local_b8,nodeType,uVar6,local_f8,local_f4);
+    if (index != 0xffff) {
+      ppVar9 = Path_ConvertIndexToNode(index);
+      scrContext_00 = ScriptContext_Server();
+      uVar4 = Path_ConvertNodeToIndex(ppVar9);
+      Scr_AddEntityNum(scrContext_00,(uint)uVar4,ENTITY_CLASS_PATHNODE);
+      if (nodeType == 0x10) {
+        ppVar9 = Path_ConvertIndexToNode(index);
+        Scr_SetString(&(ppVar9->constant).animscript,local_f0);
       }
     }
   }
@@ -1871,31 +1871,31 @@ LAB_1412267cd:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DespawnCoverNode(scrContext_t *param_1)
+void __cdecl Scr_DespawnCoverNode(scrContext_t *scrContext)
 
 {
-  ushort uVar1;
-  pathnode_t *ppVar2;
-  char *pcVar3;
-  int iVar4;
+  ushort nodeIndex;
+  pathnode_t *node;
+  char *error;
+  int iVar1;
   
-  ppVar2 = Scr_GetPathnode(param_1,0);
-  uVar1 = Path_ConvertNodeToIndex(ppVar2);
-  if ((uint)uVar1 != g_path.actualNodeCount - pathData.zoneCount &&
-      (int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)uVar1) {
-    pcVar3 = va("DespawnCoverNode: invalid node index %d.");
-    Scr_Error(COM_ERR_2463,param_1,pcVar3);
+  node = Scr_GetPathnode(scrContext,0);
+  nodeIndex = Path_ConvertNodeToIndex(node);
+  if ((uint)nodeIndex != g_path.actualNodeCount - pathData.zoneCount &&
+      (int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)nodeIndex) {
+    error = va("DespawnCoverNode: invalid node index %d.");
+    Scr_Error(COM_ERR_2463,scrContext,error);
   }
-  iVar4 = (g_path.actualNodeCount - pathData.maxDynamicSpawnedNodeCount) - pathData.zoneCount;
-  if (iVar4 < 0) {
-    iVar4 = 0;
+  iVar1 = (g_path.actualNodeCount - pathData.maxDynamicSpawnedNodeCount) - pathData.zoneCount;
+  if (iVar1 < 0) {
+    iVar1 = 0;
   }
-  if ((int)(uint)uVar1 < iVar4) {
-    Scr_Error(COM_ERR_2464,param_1,
+  if ((int)(uint)nodeIndex < iVar1) {
+    Scr_Error(COM_ERR_2464,scrContext,
               "DespawnCoverNode: Attempting to delete a node that was not spawned with SpawnCoverNode()."
              );
   }
-  Path_DespawnNode(uVar1);
+  Path_DespawnNode(nodeIndex);
   return;
 }
 
@@ -1904,7 +1904,7 @@ void __cdecl Scr_DespawnCoverNode(scrContext_t *param_1)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 // global pathData 14c8f1818 HighGlobal int (4)
 
-ushort __cdecl Path_GetSpawnedNodeIndex(ushort param_1)
+ushort __cdecl Path_GetSpawnedNodeIndex(ushort nodeIndex)
 
 {
   short sVar1;
@@ -1914,12 +1914,12 @@ ushort __cdecl Path_GetSpawnedNodeIndex(ushort param_1)
   if (iVar2 < 0) {
     iVar2 = 0;
   }
-  if ((int)(uint)param_1 < iVar2) {
+  if ((int)(uint)nodeIndex < iVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x6d1,
                        ASSERT_TYPE_ASSERT,"(nodeIndex >= Path_FixedNodeCount())","%s");
   }
-  if ((int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)param_1) {
+  if ((int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x6d2,
                        ASSERT_TYPE_ASSERT,"(nodeIndex < Path_NodeCount())","%s");
@@ -1932,7 +1932,7 @@ ushort __cdecl Path_GetSpawnedNodeIndex(ushort param_1)
   if (iVar2 < 0) {
     iVar2 = 0;
   }
-  if ((uint)param_1 - iVar2 != (uint)(ushort)(param_1 - sVar1)) {
+  if ((uint)nodeIndex - iVar2 != (uint)(ushort)(nodeIndex - sVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x6d3,
                        ASSERT_TYPE_ASSERT,
@@ -1943,44 +1943,44 @@ ushort __cdecl Path_GetSpawnedNodeIndex(ushort param_1)
   if (iVar2 < 0) {
     iVar2 = 0;
   }
-  return param_1 - (short)iVar2;
+  return nodeIndex - (short)iVar2;
 }
 
 
 // 141214970  Path_InitSpawnNode  (game/pathnode.cpp:1752)
 
-void __cdecl Path_InitSpawnNode(pathnode_t *param_1)
+void __cdecl Path_InitSpawnNode(pathnode_t *pNode)
 
 {
-  if (param_1 == (pathnode_t *)0x0) {
+  if (pNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x6d9,
                        ASSERT_TYPE_ASSERT,"(pNode)","%s");
   }
-  memset(param_1,0,0x58);
-  (param_1->constant).spawnflags = 0x8000;
-  (param_1->constant).wOverlapNode[0] = 0xffff;
-  (param_1->constant).wOverlapNode[1] = 0xffff;
-  (param_1->dynamic).pOwners[0].number = 0;
-  (param_1->dynamic).pOwners[0].infoIndex = 0;
-  (param_1->dynamic).pOwners[1].number = 0;
-  (param_1->dynamic).pOwners[1].infoIndex = 0;
-  (param_1->dynamic).iFreeTime[0] = 0;
-  (param_1->dynamic).iFreeTime[1] = 0;
-  (param_1->dynamic).iValidTime[0] = 0;
-  (param_1->dynamic).iValidTime[1] = 0;
-  *(undefined8 *)((param_1->dynamic).iValidTime + 2) = 0;
-  *(undefined8 *)&(param_1->dynamic).bInactive = 0;
-  *(undefined8 *)((longlong)&(param_1->dynamic).field7_0x24 + 4) = 0;
-  (param_1->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
-  *(undefined8 *)&param_1->transient = 0;
-  (param_1->transient).pNextOpen = (pathnode_t *)0x0;
-  (param_1->transient).pPrevOpen = (pathnode_t *)0x0;
-  (param_1->transient).pParent = (pathnode_t *)0x0;
-  (param_1->transient).fCost = 0.0;
-  (param_1->transient).fHeuristic = 0.0;
-  *(undefined8 *)&(param_1->transient).field6_0x28 = 0;
-  (param_1->dynamic).field4_0x1e.turretEntNumber = -1;
+  memset(pNode,0,0x58);
+  (pNode->constant).spawnflags = 0x8000;
+  (pNode->constant).wOverlapNode[0] = 0xffff;
+  (pNode->constant).wOverlapNode[1] = 0xffff;
+  (pNode->dynamic).pOwners[0].number = 0;
+  (pNode->dynamic).pOwners[0].infoIndex = 0;
+  (pNode->dynamic).pOwners[1].number = 0;
+  (pNode->dynamic).pOwners[1].infoIndex = 0;
+  (pNode->dynamic).iFreeTime[0] = 0;
+  (pNode->dynamic).iFreeTime[1] = 0;
+  (pNode->dynamic).iValidTime[0] = 0;
+  (pNode->dynamic).iValidTime[1] = 0;
+  *(undefined8 *)((pNode->dynamic).iValidTime + 2) = 0;
+  *(undefined8 *)&(pNode->dynamic).bInactive = 0;
+  *(undefined8 *)((longlong)&(pNode->dynamic).field7_0x24 + 4) = 0;
+  (pNode->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
+  *(undefined8 *)&pNode->transient = 0;
+  (pNode->transient).pNextOpen = (pathnode_t *)0x0;
+  (pNode->transient).pPrevOpen = (pathnode_t *)0x0;
+  (pNode->transient).pParent = (pathnode_t *)0x0;
+  (pNode->transient).fCost = 0.0;
+  (pNode->transient).fHeuristic = 0.0;
+  *(undefined8 *)&(pNode->transient).field6_0x28 = 0;
+  (pNode->dynamic).field4_0x1e.turretEntNumber = -1;
   return;
 }
 
@@ -2028,8 +2028,8 @@ void __cdecl Path_InitSpawnNode(pathnode_t *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 ushort __cdecl
-Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_string_t param_5,
-              scr_string_t param_6)
+Path_SpawnNode(vec3_t *origin,vec3_t *angles,int nodeType,uint additionalSpawnflags,
+              scr_string_t targetname,scr_string_t parentname)
 
 {
   vec3_t *pvVar1;
@@ -2039,7 +2039,7 @@ Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_stri
   ushort uVar5;
   uint uVar6;
   ushort uVar7;
-  pathnode_t *this;
+  pathnode_t *pNode;
   uint uVar8;
   float fVar9;
   float fVar10;
@@ -2058,7 +2058,7 @@ Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_stri
   }
   uVar5 = (ushort)uVar4;
   uVar7 = (short)pathData.maxDynamicSpawnedNodeCount + uVar5;
-  local_b0[0] = param_2;
+  local_b0[0] = angles;
   while( true ) {
     if (uVar7 <= uVar5) {
       return 0xffff;
@@ -2069,10 +2069,10 @@ Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_stri
     uVar5 = uVar5 + 1;
     uVar4 = (ulonglong)uVar5;
   }
-  this = pathData.nodes + (uVar4 & 0xffff);
-  Path_InitSpawnNode(this);
-  (this->constant).parent.index = 0;
-  if ((param_6 != 0) && (0 < level.num_entities)) {
+  pNode = pathData.nodes + (uVar4 & 0xffff);
+  Path_InitSpawnNode(pNode);
+  (pNode->constant).parent.index = 0;
+  if ((parentname != 0) && (0 < level.num_entities)) {
     do {
       if (0x7ff < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -2092,35 +2092,35 @@ Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_stri
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      param_2 = local_b0[0];
+      angles = local_b0[0];
       if ((g_entityIsInUse[(int)uVar8] != '\0') &&
-         (level.gentities[(int)uVar8].targetname == param_5)) {
-        (this->constant).parent.index = (ushort)uVar8;
+         (level.gentities[(int)uVar8].targetname == targetname)) {
+        (pNode->constant).parent.index = (ushort)uVar8;
         break;
       }
       uVar8 = uVar8 + 1;
     } while ((int)uVar8 < level.num_entities);
   }
-  Scr_SetString(&(this->constant).targetname,param_5);
-  (this->constant).spawnflags = (this->constant).spawnflags | param_4;
-  if (0x1f < (uint)param_3) {
+  Scr_SetString(&(pNode->constant).targetname,targetname);
+  (pNode->constant).spawnflags = (pNode->constant).spawnflags | additionalSpawnflags;
+  if (0x1f < (uint)nodeType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x705,
                        ASSERT_TYPE_ASSERT,"(unsigned)( nodeType ) < (unsigned)( NODE_NUMTYPES )",
                        "nodeType doesn\'t index NODE_NUMTYPES\n\t%i not in [0, %i)");
   }
-  (this->constant).type = (ushort)param_3;
-  pgVar3 = pathnode_t::GetParent(this);
-  pvVar1 = &(this->constant).vLocalOrigin;
+  (pNode->constant).type = (ushort)nodeType;
+  pgVar3 = pathnode_t::GetParent(pNode);
+  pvVar1 = &(pNode->constant).vLocalOrigin;
   if (pgVar3 == (gentity_s *)0x0) {
-    pvVar1->v[0] = param_1->v[0];
-    (this->constant).vLocalOrigin.v[1] = param_1->v[1];
-    fVar9 = param_1->v[2];
+    pvVar1->v[0] = origin->v[0];
+    (pNode->constant).vLocalOrigin.v[1] = origin->v[1];
+    fVar9 = origin->v[2];
   }
   else {
-    fVar9 = param_1->v[0] - (pgVar3->r).currentOrigin.v[0];
-    fVar10 = param_1->v[1] - (pgVar3->r).currentOrigin.v[1];
-    fVar11 = param_1->v[2] - (pgVar3->r).currentOrigin.v[2];
+    fVar9 = origin->v[0] - (pgVar3->r).currentOrigin.v[0];
+    fVar10 = origin->v[1] - (pgVar3->r).currentOrigin.v[1];
+    fVar11 = origin->v[2] - (pgVar3->r).currentOrigin.v[2];
     MatrixRotationZ(&local_a0,-(pgVar3->r).currentAngles.v[1]);
     if ((vec3_t *)local_b0 == pvVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2129,14 +2129,14 @@ Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_stri
     }
     pvVar1->v[0] = fVar10 * (float)local_a0._12_4_ + fVar9 * (float)local_a0._0_4_ +
                    fVar11 * (float)local_a0._24_4_;
-    (this->constant).vLocalOrigin.v[1] =
+    (pNode->constant).vLocalOrigin.v[1] =
          fVar10 * (float)local_a0._16_4_ + fVar9 * (float)local_a0._4_4_ +
          fVar11 * (float)local_a0._28_4_;
     fVar9 = fVar10 * (float)local_a0._20_4_ + fVar9 * (float)local_a0._8_4_ +
             fVar11 * (float)local_a0._32_4_;
   }
-  (this->constant).vLocalOrigin.v[2] = fVar9;
-  pathnode_t::SetWorldAngles(this,param_2);
+  (pNode->constant).vLocalOrigin.v[2] = fVar9;
+  pathnode_t::SetWorldAngles(pNode,angles);
   uVar7 = Path_GetSpawnedNodeIndex(uVar5);
   if (uVar7 < 0x40) {
     uVar4 = 0x8000000000000000 >> ((byte)uVar7 & 0x3f);
@@ -2199,26 +2199,26 @@ Path_SpawnNode(vec3_t *param_1,vec3_t *param_2,int param_3,uint param_4,scr_stri
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SpawnedNode_Dissociate(ushort param_1)
+void __cdecl SpawnedNode_Dissociate(ushort nodeIndex)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   ulonglong uVar4;
-  actor_s *paVar5;
-  gentity_s *pgVar6;
-  uint uVar7;
+  actor_s *pActor;
+  gentity_s *pgVar5;
+  uint uVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  pathnode_t *ppVar10;
+  pathnode_t *pNode;
   undefined1 local_a8 [32];
   AIAgentInterface local_88;
   AICommonInterface local_68;
   AICommonInterface local_50;
   AICommonInterface *local_38;
   
-  if (pathData.nodeCount <= param_1) {
+  if (pathData.nodeCount <= nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x718,
                        ASSERT_TYPE_ASSERT,
@@ -2226,55 +2226,55 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
                        "nodeIndex doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)");
   }
   uVar4 = 0;
-  ppVar10 = pathData.nodes + param_1;
-  uVar7 = level.maxSentients;
+  pNode = pathData.nodes + nodeIndex;
+  uVar6 = level.maxSentients;
   if (level.maxSentients != 0) {
     do {
       if (level.sentients[uVar4].inuse != false) {
-        Sentient_DissociateNode(level.sentients + uVar4,ppVar10);
-        uVar7 = level.maxSentients;
+        Sentient_DissociateNode(level.sentients + uVar4,pNode);
+        uVar6 = level.maxSentients;
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < uVar7);
+    } while (uVar3 < uVar6);
   }
   bVar1 = Com_GameMode_SupportsFeature(ACTORS);
   if (bVar1) {
-    lVar9 = 0;
-    lVar8 = 0x26;
+    lVar8 = 0;
+    lVar7 = 0x26;
     do {
-      paVar5 = (actor_s *)((longlong)&(level.actors)->_padding_ + lVar9);
-      if (paVar5->inuse != false) {
+      pActor = (actor_s *)((longlong)&(level.actors)->_padding_ + lVar8);
+      if (pActor->inuse != false) {
         AIActorInterface::AIActorInterface((AIActorInterface *)local_a8);
         AIAgentInterface::AIAgentInterface(&local_88);
         local_88._padding_ = (longlong)&AINewAgentInterface::_vftable_;
-        if (paVar5->_padding_ == 0) {
+        if (pActor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x29,
                              ASSERT_TYPE_ASSERT,"( pActor->ent )","%s");
         }
-        if (paVar5->_padding_ == 0) {
+        if (pActor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x2a,
                              ASSERT_TYPE_ASSERT,"( pActor->sentientInfo )","%s");
         }
-        AIActorInterface::SetActor((AIActorInterface *)local_a8,paVar5);
+        AIActorInterface::SetActor((AIActorInterface *)local_a8,pActor);
         local_68._padding_ = (longlong)local_a8;
-        (**(code **)(local_a8._0_8_ + 0x38))(local_a8,ppVar10);
+        (**(code **)(local_a8._0_8_ + 0x38))(local_a8,pNode);
       }
-      lVar9 = lVar9 + 0xee0;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      lVar8 = lVar8 + 0xee0;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
   bVar1 = Com_GameMode_SupportsFeature(AGENTS);
-  if ((bVar1) && (uVar7 = 0, 0 < level.maxagents)) {
+  if ((bVar1) && (uVar6 = 0, 0 < level.maxagents)) {
     do {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x74,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar7) {
+      if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar6) {
         if (ComCharacterLimits::ms_isGameDataValid != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -2293,7 +2293,7 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0xa8,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      uVar3 = ComCharacterLimits::ms_gameData.m_clientCount + uVar7;
+      uVar3 = ComCharacterLimits::ms_gameData.m_clientCount + uVar6;
       if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -2313,8 +2313,8 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
                            "%s");
       }
       if (g_entityIsInUse[(int)uVar3] != '\0') {
-        pgVar6 = g_entities + (int)uVar3;
-        if (pgVar6->agent == (gagent_s *)0x0) {
+        pgVar5 = g_entities + (int)uVar3;
+        if (pgVar5->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x73b,
                              ASSERT_TYPE_ASSERT,"(pEnt->agent)","%s");
@@ -2327,23 +2327,23 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
         AICommonInterface::AICommonInterface(&local_50);
         local_38 = (AICommonInterface *)0x0;
         local_50._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-        AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar6);
+        AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar5);
         if (local_38 == (AICommonInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x73e,
                              ASSERT_TYPE_ASSERT,"(pAI)","%s");
         }
-        (**(code **)(local_38->_padding_ + 0x38))(local_38,ppVar10);
+        (**(code **)(local_38->_padding_ + 0x38))(local_38,pNode);
       }
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar7 < level.maxagents);
+      uVar6 = uVar6 + 1;
+    } while ((int)uVar6 < level.maxagents);
   }
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
-  if ((bVar1) && (uVar7 = 0, level.maxclients != 0)) {
+  if ((bVar1) && (uVar6 = 0, level.maxclients != 0)) {
     do {
-      iVar2 = SV_BotIsBot(uVar7);
+      iVar2 = SV_BotIsBot(uVar6);
       if (iVar2 != 0) {
-        if (0x7ff < uVar7) {
+        if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -2354,15 +2354,15 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[(int)uVar7].r.isInUse != g_entityIsInUse[(int)uVar7]) {
+        if (g_entities[(int)uVar6].r.isInUse != g_entityIsInUse[(int)uVar6]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[(int)uVar7] != '\0') {
-          pgVar6 = g_entities + uVar7;
+        if (g_entityIsInUse[(int)uVar6] != '\0') {
+          pgVar5 = g_entities + uVar6;
           AIActorInterface::AIActorInterface((AIActorInterface *)local_a8);
           AIAgentInterface::AIAgentInterface(&local_88);
           local_88._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -2371,17 +2371,17 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
           AICommonInterface::AICommonInterface(&local_50);
           local_38 = (AICommonInterface *)0x0;
           local_50._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
-          AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar6);
+          AICommonWrapper::Setup((AICommonWrapper *)local_a8,pgVar5);
           if (local_38 == (AICommonInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x74d,
                                ASSERT_TYPE_ASSERT,"(pAI)","%s");
           }
-          (**(code **)(local_38->_padding_ + 0x38))(local_38,ppVar10);
+          (**(code **)(local_38->_padding_ + 0x38))(local_38,pNode);
         }
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < (uint)level.maxclients);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < (uint)level.maxclients);
   }
   return;
 }
@@ -2391,21 +2391,21 @@ void __cdecl SpawnedNode_Dissociate(ushort param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-void __cdecl Path_DespawnNode(ushort param_1)
+void __cdecl Path_DespawnNode(ushort nodeIndex)
 
 {
   bool bVar1;
   ushort uVar2;
-  pathnode_t *ppVar3;
+  pathnode_t *node;
   
-  bVar1 = Path_NodeValid(param_1);
+  bVar1 = Path_NodeValid(nodeIndex);
   if (bVar1) {
-    SpawnedNode_Dissociate(param_1);
-    ppVar3 = pathData.nodes + param_1;
-    Scr_SetString(&(ppVar3->constant).targetname,0);
-    Scr_SetString(&(ppVar3->constant).animscript,0);
-    Scr_FreePathnode(ppVar3);
-    uVar2 = Path_GetSpawnedNodeIndex(param_1);
+    SpawnedNode_Dissociate(nodeIndex);
+    node = pathData.nodes + nodeIndex;
+    Scr_SetString(&(node->constant).targetname,0);
+    Scr_SetString(&(node->constant).animscript,0);
+    Scr_FreePathnode(node);
+    uVar2 = Path_GetSpawnedNodeIndex(nodeIndex);
     if (0x3f < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0x9f,
@@ -2438,11 +2438,11 @@ void __cdecl G_Spawn_SpawnableNodes(void)
 // 141214A70  Path_IsDynamicSpawnNode  (game/pathnode.cpp:1910)
 // global pathData 14c8f1828 HighGlobal int (4)
 
-bool __cdecl Path_IsDynamicSpawnNode(ushort param_1)
+bool __cdecl Path_IsDynamicSpawnNode(ushort nodeIndex)
 
 {
-  if ((pathData.fixedNodeCount <= (int)(uint)param_1) &&
-     ((int)(uint)param_1 < pathData.fixedNodeCount + pathData.maxDynamicSpawnedNodeCount)) {
+  if ((pathData.fixedNodeCount <= (int)(uint)nodeIndex) &&
+     ((int)(uint)nodeIndex < pathData.fixedNodeCount + pathData.maxDynamicSpawnedNodeCount)) {
     return true;
   }
   return false;
@@ -2458,28 +2458,28 @@ bool __cdecl Path_IsDynamicSpawnNode(ushort param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Path_NonNegativeFloat(scrContext_t *param_1,pathnode_t *param_2,int param_3)
+void __cdecl Path_NonNegativeFloat(scrContext_t *scrContext,pathnode_t *node,int offset)
 
 {
   char *pcVar1;
   float fVar2;
   
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   if (fVar2 < 0.0) {
     fVar2 = 0.0;
-    if ((param_2->constant).targetname == 0) {
+    if ((node->constant).targetname == 0) {
       SL_ConvertToString(0);
-      SL_ConvertToString(*fields[param_3].name);
+      SL_ConvertToString(*fields[offset].name);
       pcVar1 = va("pathnode property \'%s\' must be non-negative for pathnode \'%s\'\n");
-      Scr_Error(COM_ERR_2467,param_1,pcVar1);
+      Scr_Error(COM_ERR_2467,scrContext,pcVar1);
     }
     else {
-      SL_ConvertToString(*fields[param_3].name);
+      SL_ConvertToString(*fields[offset].name);
       pcVar1 = va("pathnode property \'%s\' must be non-negative\n");
-      Scr_Error(COM_ERR_2466,param_1,pcVar1);
+      Scr_Error(COM_ERR_2466,scrContext,pcVar1);
     }
   }
-  *(float *)((longlong)(param_2->constant).wOverlapNode + fields[param_3].ofs + -0x40) = fVar2;
+  *(float *)((longlong)(node->constant).wOverlapNode + fields[offset].ofs + -0x40) = fVar2;
   return;
 }
 
@@ -2493,14 +2493,14 @@ void __cdecl Path_NonNegativeFloat(scrContext_t *param_1,pathnode_t *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Path_GetType(scrContext_t *param_1,pathnode_t *param_2,int param_3)
+void __cdecl Path_GetType(scrContext_t *scrContext,pathnode_t *node,int offset)
 
 {
   ushort uVar1;
   
-  uVar1 = (param_2->constant).type;
+  uVar1 = (node->constant).type;
   if (uVar1 == 0x1f) {
-    uVar1 = (param_2->dynamic).field4_0x1e.coverMultiType;
+    uVar1 = (node->dynamic).field4_0x1e.coverMultiType;
   }
   if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2508,7 +2508,7 @@ void __cdecl Path_GetType(scrContext_t *param_1,pathnode_t *param_2,int param_3)
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( NODE_NUMTYPES )",
                        "type doesn\'t index NODE_NUMTYPES\n\t%i not in [0, %i)");
   }
-  Scr_AddString(param_1,*(char **)(&nodeStringTable + (ulonglong)uVar1 * 8));
+  Scr_AddString(scrContext,*(char **)(&nodeStringTable + (ulonglong)uVar1 * 8));
   return;
 }
 
@@ -2524,7 +2524,7 @@ void __cdecl Path_GetType(scrContext_t *param_1,pathnode_t *param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Path_GetOrigin(scrContext_t *param_1,pathnode_t *param_2,int param_3)
+void __cdecl Path_GetOrigin(scrContext_t *scrContext,pathnode_t *node,int offset)
 
 {
   undefined1 auStack_48 [32];
@@ -2532,8 +2532,8 @@ void __cdecl Path_GetOrigin(scrContext_t *param_1,pathnode_t *param_2,int param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  pathnode_t::GetPos(param_2,&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  pathnode_t::GetPos(node,&local_28);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -2549,7 +2549,7 @@ void __cdecl Path_GetOrigin(scrContext_t *param_1,pathnode_t *param_2,int param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Path_GetAngles(scrContext_t *param_1,pathnode_t *param_2,int param_3)
+void __cdecl Path_GetAngles(scrContext_t *scrContext,pathnode_t *node,int offset)
 
 {
   undefined1 auStack_48 [32];
@@ -2557,8 +2557,8 @@ void __cdecl Path_GetAngles(scrContext_t *param_1,pathnode_t *param_2,int param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  pathnode_t::GetAngles(param_2,&local_28);
-  Scr_AddVector(param_1,local_28.v);
+  pathnode_t::GetAngles(node,&local_28);
+  Scr_AddVector(scrContext,local_28.v);
   return;
 }
 
@@ -2583,21 +2583,21 @@ void __cdecl Path_GetAngles(scrContext_t *param_1,pathnode_t *param_2,int param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl GetParentNameFromParentIndex(pathnode_t *param_1)
+scr_string_t __cdecl GetParentNameFromParentIndex(pathnode_t *node)
 
 {
   ushort uVar1;
   
   if (!pathData.parentIndexResolved) {
-    return (param_1->constant).parent.name;
+    return (node->constant).parent.name;
   }
-  if (0x7fd < (param_1->constant).parent.index) {
+  if (0x7fd < (node->constant).parent.index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x7c0,
                        ASSERT_TYPE_ASSERT,"(node->constant.parent.index < ENTITYNUM_ORDINARY_END)",
                        "%s");
   }
-  uVar1 = (param_1->constant).parent.index;
+  uVar1 = (node->constant).parent.index;
   if (uVar1 != 0) {
     return g_entities[uVar1].targetname;
   }
@@ -2614,15 +2614,15 @@ scr_string_t __cdecl GetParentNameFromParentIndex(pathnode_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Path_GetParentName(scrContext_t *param_1,pathnode_t *param_2,int param_3)
+void __cdecl Path_GetParentName(scrContext_t *scrContext,pathnode_t *node,int offset)
 
 {
   scr_string_t sVar1;
   
-  sVar1 = GetParentNameFromParentIndex(param_2);
+  sVar1 = GetParentNameFromParentIndex(node);
   if (sVar1 != 0) {
-    sVar1 = GetParentNameFromParentIndex(param_2);
-    Scr_AddConstString(param_1,sVar1);
+    sVar1 = GetParentNameFromParentIndex(node);
+    Scr_AddConstString(scrContext,sVar1);
   }
   return;
 }
@@ -2637,25 +2637,25 @@ void __cdecl Path_GetParentName(scrContext_t *param_1,pathnode_t *param_2,int pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetPathnodeField(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl Scr_SetPathnodeField(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (0xb < (uint)param_3) {
+  if (0xb < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x7d6,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)","%s");
   }
-  if (0xfffe < (uint)param_2) {
+  if (0xfffe < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x7d7,
                        ASSERT_TYPE_ASSERT,"((unsigned)entnum < 65535)","%s");
   }
-  SL_ConvertToString(*fields[param_3].name);
-  pcVar1 = va("pathnode property \'%s\' is read-only");
-  Scr_Error(COM_ERR_2465,param_1,pcVar1);
+  SL_ConvertToString(*fields[offset].name);
+  error = va("pathnode property \'%s\' is read-only");
+  Scr_Error(COM_ERR_2465,scrContext,error);
   return;
 }
 
@@ -2672,31 +2672,31 @@ void __cdecl Scr_SetPathnodeField(scrContext_t *param_1,int param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetPathnodeField(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl Scr_GetPathnodeField(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  if (0xb < (uint)param_3) {
+  if (0xb < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x7e2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( offset ) < (unsigned)( ( sizeof( *array_counter( fields ) ) + 0 ) - 1 )"
                        ,"offset doesn\'t index ARRAY_COUNT( fields ) - 1\n\t%i not in [0, %i)");
   }
-  if (g_path.actualNodeCount <= (uint)param_2) {
+  if (g_path.actualNodeCount <= (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x7e3,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entnum ) < (unsigned)( g_path.actualNodeCount )",
                        "entnum doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
   }
-  if (fields[param_3].getter != (_func___cdecl_void_scrContext_t_ptr_pathnode_t_ptr_int *)0x0) {
+  if (fields[offset].getter != (_func___cdecl_void_scrContext_t_ptr_pathnode_t_ptr_int *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014122395c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*fields[param_3].getter)(param_1,pathData.nodes + param_2,param_3);
+    (*fields[offset].getter)(scrContext,pathData.nodes + entnum,offset);
     return;
   }
-  Scr_GetGenericField(param_1,(uchar *)(pathData.nodes + param_2),fields[param_3].type,
-                      fields[param_3].ofs);
+  Scr_GetGenericField(scrContext,(uchar *)(pathData.nodes + entnum),fields[offset].type,
+                      fields[offset].ofs);
   return;
 }
 
@@ -2708,14 +2708,14 @@ void __cdecl Scr_GetPathnodeField(scrContext_t *param_1,int param_2,int param_3)
 // ptradd PTRSUB 14c8f17c0 0 1
 
 void __cdecl
-Path_CallFunctionForNodes(_func___cdecl_void_pathnode_t_ptr_void_ptr *param_1,void *param_2)
+Path_CallFunctionForNodes(_func___cdecl_void_pathnode_t_ptr_void_ptr *function,void *data)
 
 {
   uint uVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  if (param_1 != (_func___cdecl_void_pathnode_t_ptr_void_ptr *)0x0) {
+  if (function != (_func___cdecl_void_pathnode_t_ptr_void_ptr *)0x0) {
     uVar1 = pathData.fixedNodeCount;
     if (pathData.fixedNodeCount == 0) {
       uVar1 = pathData.nodeCount;
@@ -2724,8 +2724,8 @@ Path_CallFunctionForNodes(_func___cdecl_void_pathnode_t_ptr_void_ptr *param_1,vo
       lVar2 = 0;
       uVar3 = (ulonglong)uVar1;
       do {
-        (*param_1)((pathnode_t *)
-                   ((longlong)((pathData.nodes)->constant).wOverlapNode + lVar2 + -0x40),param_2);
+        (*function)((pathnode_t *)
+                    ((longlong)((pathData.nodes)->constant).wOverlapNode + lVar2 + -0x40),data);
         lVar2 = lVar2 + 0xc0;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
@@ -2749,13 +2749,13 @@ Path_CallFunctionForNodes(_func___cdecl_void_pathnode_t_ptr_void_ptr *param_1,vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_SetDynamicPathnodeField(scrContext_t *param_1,pathnode_t *param_2,uint param_3)
+void __cdecl GScr_SetDynamicPathnodeField(scrContext_t *scrContext,pathnode_t *node,uint index)
 
 {
   ushort uVar1;
   
-  uVar1 = Path_ConvertNodeToIndex(param_2);
-  Scr_SetDynamicEntityField(param_1,LOCAL_CLIENT_0,(uint)uVar1,ENTITY_CLASS_PATHNODE,param_3);
+  uVar1 = Path_ConvertNodeToIndex(node);
+  Scr_SetDynamicEntityField(scrContext,LOCAL_CLIENT_0,(uint)uVar1,ENTITY_CLASS_PATHNODE,index);
   return;
 }
 
@@ -2763,7 +2763,7 @@ void __cdecl GScr_SetDynamicPathnodeField(scrContext_t *param_1,pathnode_t *para
 // 141208E20  PathNode_UpdateStringField  (game/pathnode.cpp:2117)
 
 void __cdecl
-PathNode_UpdateStringField(char *param_1,scr_string_t *param_2,char *param_3,char *param_4)
+PathNode_UpdateStringField(char *destKey,scr_string_t *destScrString,char *key,char *value)
 
 {
   char cVar1;
@@ -2773,26 +2773,26 @@ PathNode_UpdateStringField(char *param_1,scr_string_t *param_2,char *param_3,cha
   char *pcVar5;
   longlong lVar6;
   
-  if (param_3 == (char *)0x0) {
+  if (key == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x848,
                        ASSERT_TYPE_ASSERT,"(key)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (destKey == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x849,
                        ASSERT_TYPE_ASSERT,"(destKey)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x84a,
                        ASSERT_TYPE_ASSERT,"(value)","%s");
   }
-  iVar3 = I_stricmp(param_3,param_1);
+  iVar3 = I_stricmp(key,destKey);
   if (iVar3 == 0) {
-    pcVar5 = SL_ConvertToString(*param_2);
+    pcVar5 = SL_ConvertToString(*destScrString);
     if (pcVar5 != (char *)0x0) {
-      lVar6 = (longlong)param_4 - (longlong)pcVar5;
+      lVar6 = (longlong)value - (longlong)pcVar5;
       do {
         cVar1 = *pcVar5;
         cVar2 = pcVar5[lVar6];
@@ -2803,8 +2803,8 @@ PathNode_UpdateStringField(char *param_1,scr_string_t *param_2,char *param_3,cha
         return;
       }
     }
-    sVar4 = SL_GetString(param_4,1);
-    *param_2 = sVar4;
+    sVar4 = SL_GetString(value,1);
+    *destScrString = sVar4;
   }
   return;
 }
@@ -2851,23 +2851,23 @@ PathNode_UpdateStringField(char *param_1,scr_string_t *param_2,char *param_3,cha
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl G_ParsePathnodeScriptFields(pathnode_t *param_1)
+void __cdecl G_ParsePathnodeScriptFields(pathnode_t *node)
 
 {
   node_field_t *pnVar1;
-  char *_String;
-  char *pcVar2;
-  scr_string_t *psVar3;
-  ushort uVar4;
-  int iVar5;
-  scr_string_t sVar6;
-  uint uVar7;
-  scrContext_t *psVar8;
-  node_field_t *pnVar9;
-  int iVar10;
-  char *(*papcVar11) [2];
-  double dVar12;
-  float fVar13;
+  char *value;
+  char *key;
+  scr_string_t *psVar2;
+  ushort uVar3;
+  int iVar4;
+  scr_string_t sVar5;
+  uint uVar6;
+  scrContext_t *scrContext;
+  node_field_t *pnVar7;
+  int iVar8;
+  char *(*papcVar9) [2];
+  double dVar10;
+  float fVar11;
   undefined1 auStackY_98 [32];
   VariableType local_68 [8];
   float local_60;
@@ -2881,61 +2881,58 @@ void __cdecl G_ParsePathnodeScriptFields(pathnode_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x8ac,
                        ASSERT_TYPE_ASSERT,"(level.spawnVar.spawnVarsValid)","%s");
   }
-  iVar10 = 0;
+  iVar8 = 0;
   if (0 < level.spawnVar.numSpawnVars) {
-    papcVar11 = level.spawnVar.spawnVars;
-    fVar13 = 0.010000001;
+    papcVar9 = level.spawnVar.spawnVars;
+    fVar11 = 0.010000001;
     do {
-      _String = (*papcVar11)[1];
-      pcVar2 = (*papcVar11)[0];
-      PathNode_UpdateStringField("target",&(param_1->constant).target,pcVar2,_String);
-      PathNode_UpdateStringField("targetname",&(param_1->constant).targetname,pcVar2,_String);
-      PathNode_UpdateStringField
-                ("script_linkname",&(param_1->constant).script_linkName,pcVar2,_String);
-      PathNode_UpdateStringField
-                ("script_noteworthy",&(param_1->constant).script_noteworthy,pcVar2,_String);
-      PathNode_UpdateStringField("parentname",&(param_1->constant).parent.name,pcVar2,_String);
-      if ((param_1->constant).parent.name != 0) {
+      value = (*papcVar9)[1];
+      key = (*papcVar9)[0];
+      PathNode_UpdateStringField("target",&(node->constant).target,key,value);
+      PathNode_UpdateStringField("targetname",&(node->constant).targetname,key,value);
+      PathNode_UpdateStringField("script_linkname",&(node->constant).script_linkName,key,value);
+      PathNode_UpdateStringField("script_noteworthy",&(node->constant).script_noteworthy,key,value);
+      PathNode_UpdateStringField("parentname",&(node->constant).parent.name,key,value);
+      if ((node->constant).parent.name != 0) {
         pathData.parentIndexResolved = false;
       }
-      if (((((1 << ((byte)(param_1->constant).type & 0x1f) & 0x62700000U) == 0) &&
-           (iVar5 = I_stricmp(pcVar2,"origin"), iVar5 == 0)) &&
-          (((param_1->constant).spawnflags & 0x4000) == 0)) &&
-         ((param_1->constant).parent.index == 0)) {
-        pathnode_t::GetPos(param_1,&local_50);
-        iVar5 = sscanf(_String,"%f %f %f");
-        if (iVar5 != 3) {
+      if (((((1 << ((byte)(node->constant).type & 0x1f) & 0x62700000U) == 0) &&
+           (iVar4 = I_stricmp(key,"origin"), iVar4 == 0)) &&
+          (((node->constant).spawnflags & 0x4000) == 0)) && ((node->constant).parent.index == 0)) {
+        pathnode_t::GetPos(node,&local_50);
+        iVar4 = sscanf(value,"%f %f %f");
+        if (iVar4 != 3) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa2c48);
         }
-        if ((fVar13 < (local_60 - local_50.v[0]) * (local_60 - local_50.v[0])) ||
-           (fVar13 < (local_5c - local_50.v[1]) * (local_5c - local_50.v[1]))) {
+        if ((fVar11 < (local_60 - local_50.v[0]) * (local_60 - local_50.v[0])) ||
+           (fVar11 < (local_5c - local_50.v[1]) * (local_5c - local_50.v[1]))) {
           g_path.originErrors = g_path.originErrors + 1;
         }
       }
-      sVar6 = SL_FindString(pcVar2);
-      pnVar9 = fields;
-      psVar3 = fields[0].name;
-      while (psVar3 != (scr_string_t *)0x0) {
-        if (*psVar3 == sVar6) goto LAB_141206ec2;
-        pnVar1 = pnVar9 + 1;
-        pnVar9 = pnVar9 + 1;
-        psVar3 = pnVar1->name;
+      sVar5 = SL_FindString(key);
+      pnVar7 = fields;
+      psVar2 = fields[0].name;
+      while (psVar2 != (scr_string_t *)0x0) {
+        if (*psVar2 == sVar5) goto LAB_141206ec2;
+        pnVar1 = pnVar7 + 1;
+        pnVar7 = pnVar7 + 1;
+        psVar2 = pnVar1->name;
       }
-      uVar7 = SL_GetCanonicalString(pcVar2);
-      psVar8 = ScriptContext_Server();
-      uVar7 = Scr_FindField(psVar8,uVar7,local_68);
-      if (uVar7 != 0) {
+      uVar6 = SL_GetCanonicalString(key);
+      scrContext = ScriptContext_Server();
+      uVar6 = Scr_FindField(scrContext,uVar6,local_68);
+      if (uVar6 != 0) {
         if (local_68[0] == VAR_STRING) {
-          Scr_AddString(psVar8,_String);
+          Scr_AddString(scrContext,value);
         }
         else if (local_68[0] == VAR_VECTOR) {
-          Scr_Error(COM_ERR_2468,psVar8,
+          Scr_Error(COM_ERR_2468,scrContext,
                     "G_SetPathnodeScriptVariable: vector is an unsupported script variable type for pathnodes"
                    );
         }
         else if (local_68[0] == VAR_END_REF) {
-          dVar12 = atof(_String);
-          Scr_AddFloat(psVar8,(float)dVar12);
+          dVar10 = atof(value);
+          Scr_AddFloat(scrContext,(float)dVar10);
         }
         else {
           if (local_68[0] != VAR_INTEGER) {
@@ -2943,16 +2940,17 @@ void __cdecl G_ParsePathnodeScriptFields(pathnode_t *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x826,
                                ASSERT_TYPE_ASSERT,"","G_SetPathnodeScriptVariable: bad case %d");
           }
-          iVar5 = atoi(_String);
-          Scr_AddInt(psVar8,iVar5);
+          iVar4 = atoi(value);
+          Scr_AddInt(scrContext,iVar4);
         }
-        uVar4 = Path_ConvertNodeToIndex(param_1);
-        Scr_SetDynamicEntityField(psVar8,LOCAL_CLIENT_0,(uint)uVar4,ENTITY_CLASS_PATHNODE,uVar7);
+        uVar3 = Path_ConvertNodeToIndex(node);
+        Scr_SetDynamicEntityField(scrContext,LOCAL_CLIENT_0,(uint)uVar3,ENTITY_CLASS_PATHNODE,uVar6)
+        ;
       }
 LAB_141206ec2:
-      iVar10 = iVar10 + 1;
-      papcVar11 = papcVar11 + 1;
-    } while (iVar10 < level.spawnVar.numSpawnVars);
+      iVar8 = iVar8 + 1;
+      papcVar9 = papcVar9 + 1;
+    } while (iVar8 < level.spawnVar.numSpawnVars);
   }
   return;
 }
@@ -2988,7 +2986,7 @@ void __cdecl G_UpdateTrackExtraNodes(void)
 // 141220360  Path_ZoneIsTraversalIsland  (game/pathnode.cpp:2661)
 // global pathData 14c8f17f8 HighGlobal bool (1)
 
-int __cdecl Path_ZoneIsTraversalIsland(int param_1)
+int __cdecl Path_ZoneIsTraversalIsland(int zoneIndex)
 
 {
   pathnode_t *ppVar1;
@@ -2998,7 +2996,7 @@ int __cdecl Path_ZoneIsTraversalIsland(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xa66,
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
-  ppVar1 = Path_ConvertZoneIndexToZone(param_1);
+  ppVar1 = Path_ConvertZoneIndexToZone(zoneIndex);
   return (ppVar1->constant).spawnflags >> 8 & 1;
 }
 
@@ -3010,65 +3008,65 @@ int __cdecl Path_ZoneIsTraversalIsland(int param_1)
 // global pathData 14c8f1820 HighGlobal uchar * (8)
 // ptradd PTRADD 14c8f1820 -1 1
 
-float __cdecl Path_ZoneGetIndoorPercent(int param_1)
+float __cdecl Path_ZoneGetIndoorPercent(int zoneNum)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint nodeIndex;
+  int iVar3;
   int iVar4;
+  ushort iNode;
   int iVar5;
-  ushort uVar6;
-  int iVar7;
   
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xa6e,
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
-  if (param_1 == 0xff) {
+  if (zoneNum == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xa6f,
                        ASSERT_TYPE_ASSERT,"( zoneNum != 255 )","%s");
   }
+  iVar4 = 0;
+  iVar3 = g_path.actualNodeCount - pathData.zoneCount;
   iVar5 = 0;
-  iVar4 = g_path.actualNodeCount - pathData.zoneCount;
-  iVar7 = 0;
-  uVar6 = 0;
-  if (0 < iVar4) {
-    uVar3 = 0;
+  iNode = 0;
+  if (0 < iVar3) {
+    nodeIndex = 0;
     do {
-      bVar1 = Path_NodeValid(uVar6);
+      bVar1 = Path_NodeValid(iNode);
       if (bVar1) {
         if (pathData.pathZones == (uchar *)0x0) {
           uVar2 = 0xff;
         }
         else {
-          if ((uint)pathData.zonesBytes <= uVar3) {
+          if ((uint)pathData.zonesBytes <= nodeIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x213e,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( nodeIndex ) < (unsigned)( pathData.zonesBytes )",
                                "nodeIndex doesn\'t index pathData.zonesBytes\n\t%i not in [0, %i)");
           }
-          uVar2 = (uint)pathData.pathZones[uVar3];
+          uVar2 = (uint)pathData.pathZones[nodeIndex];
         }
-        if (uVar2 == param_1) {
-          bVar1 = Path_IsNodeIndexExposedSkyBase(uVar3,0);
+        if (uVar2 == zoneNum) {
+          bVar1 = Path_IsNodeIndexExposedSkyBase(nodeIndex,0);
           if (bVar1) {
-            iVar7 = iVar7 + 1;
+            iVar5 = iVar5 + 1;
           }
           else {
-            iVar5 = iVar5 + 1;
+            iVar4 = iVar4 + 1;
           }
         }
       }
-      uVar6 = uVar6 + 1;
-      uVar3 = (uint)uVar6;
-    } while ((int)uVar3 < iVar4);
+      iNode = iNode + 1;
+      nodeIndex = (uint)iNode;
+    } while ((int)nodeIndex < iVar3);
   }
-  if (0 < iVar7 + iVar5) {
-    return (float)iVar5 / (float)(iVar7 + iVar5);
+  if (0 < iVar5 + iVar4) {
+    return (float)iVar4 / (float)(iVar5 + iVar4);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xa84,
@@ -3097,8 +3095,8 @@ void __cdecl G_SpawnPathnodeDynamic(void)
   int iVar3;
   short sVar4;
   ulonglong uVar5;
-  pathnode_t *ppVar6;
-  ushort uVar7;
+  pathnode_t *node;
+  ushort uVar6;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -3126,7 +3124,7 @@ void __cdecl G_SpawnPathnodeDynamic(void)
   if (g_path.actualNodeCount - pathData.zoneCount !=
       pathData.nodeCount - pathData.maxDynamicSpawnedNodeCount) {
     g_path.actualNodeCount = g_path.actualNodeCount + 1;
-    ppVar6 = pathData.nodes + uVar5;
+    node = pathData.nodes + uVar5;
     if (pathData.nodeCount < g_path.actualNodeCount) {
       if (0 < pathData.zoneCount) {
                     /* WARNING: Subroutine does not return */
@@ -3135,47 +3133,47 @@ void __cdecl G_SpawnPathnodeDynamic(void)
                            "G_SpawnPathnodeDynamic(): Additional nodes may not be spawned when using node zones"
                           );
       }
-      (ppVar6->dynamic).pOwners[0].number = 0;
-      (ppVar6->dynamic).pOwners[0].infoIndex = 0;
-      (ppVar6->dynamic).pOwners[1].number = 0;
-      (ppVar6->dynamic).pOwners[1].infoIndex = 0;
-      (ppVar6->dynamic).iFreeTime[0] = 0;
-      (ppVar6->dynamic).iFreeTime[1] = 0;
-      (ppVar6->dynamic).iValidTime[0] = 0;
-      (ppVar6->dynamic).iValidTime[1] = 0;
-      *(undefined8 *)((ppVar6->dynamic).iValidTime + 2) = 0;
-      *(undefined8 *)&(ppVar6->dynamic).bInactive = 0;
-      *(undefined8 *)((longlong)&(ppVar6->dynamic).field7_0x24 + 4) = 0;
-      (ppVar6->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
-      *(undefined8 *)&ppVar6->transient = 0;
-      (ppVar6->transient).pNextOpen = (pathnode_t *)0x0;
-      (ppVar6->transient).pPrevOpen = (pathnode_t *)0x0;
-      (ppVar6->transient).pParent = (pathnode_t *)0x0;
-      (ppVar6->transient).fCost = 0.0;
-      (ppVar6->transient).fHeuristic = 0.0;
-      *(undefined8 *)&(ppVar6->transient).field6_0x28 = 0;
+      (node->dynamic).pOwners[0].number = 0;
+      (node->dynamic).pOwners[0].infoIndex = 0;
+      (node->dynamic).pOwners[1].number = 0;
+      (node->dynamic).pOwners[1].infoIndex = 0;
+      (node->dynamic).iFreeTime[0] = 0;
+      (node->dynamic).iFreeTime[1] = 0;
+      (node->dynamic).iValidTime[0] = 0;
+      (node->dynamic).iValidTime[1] = 0;
+      *(undefined8 *)((node->dynamic).iValidTime + 2) = 0;
+      *(undefined8 *)&(node->dynamic).bInactive = 0;
+      *(undefined8 *)((longlong)&(node->dynamic).field7_0x24 + 4) = 0;
+      (node->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
+      *(undefined8 *)&node->transient = 0;
+      (node->transient).pNextOpen = (pathnode_t *)0x0;
+      (node->transient).pPrevOpen = (pathnode_t *)0x0;
+      (node->transient).pParent = (pathnode_t *)0x0;
+      (node->transient).fCost = 0.0;
+      (node->transient).fHeuristic = 0.0;
+      *(undefined8 *)&(node->transient).field6_0x28 = 0;
     }
-    if (((ppVar6->constant).spawnflags & 0x4000) != 0) {
-      PrintPathNodeError(ppVar6);
+    if (((node->constant).spawnflags & 0x4000) != 0) {
+      PrintPathNodeError(node);
     }
-    G_ParsePathnodeScriptFields(ppVar6);
-    uVar7 = (ppVar6->constant).type;
-    if ((1 << ((byte)uVar7 & 0x1f) & 0x62700000U) == 0) {
-      YawVectors((ppVar6->constant).field9_0x2c.yaw_orient.fLocalAngle,&local_28,(vec3_t *)0x0);
-      *(float *)((longlong)&(ppVar6->constant).field9_0x2c + 4) = local_28.v[0];
-      *(float *)((longlong)&(ppVar6->constant).field9_0x2c + 8) = local_28.v[1];
-      uVar7 = (ppVar6->constant).type;
+    G_ParsePathnodeScriptFields(node);
+    uVar6 = (node->constant).type;
+    if ((1 << ((byte)uVar6 & 0x1f) & 0x62700000U) == 0) {
+      YawVectors((node->constant).field9_0x2c.yaw_orient.fLocalAngle,&local_28,(vec3_t *)0x0);
+      *(float *)((longlong)&(node->constant).field9_0x2c + 4) = local_28.v[0];
+      *(float *)((longlong)&(node->constant).field9_0x2c + 8) = local_28.v[1];
+      uVar6 = (node->constant).type;
     }
-    if (uVar7 < 0x20) {
-      if (uVar7 == 0x12) {
-        (ppVar6->dynamic).field4_0x1e.turretEntNumber = -1;
+    if (uVar6 < 0x20) {
+      if (uVar6 == 0x12) {
+        (node->dynamic).field4_0x1e.turretEntNumber = -1;
       }
-      else if (0x1c < uVar7) {
-        if (uVar7 < 0x1f) {
+      else if (0x1c < uVar6) {
+        if (uVar6 < 0x1f) {
           g_path.qbUsingJumpNodes = 1;
         }
-        else if (uVar7 == 0x1f) {
-          uVar1 = (ppVar6->constant).spawnflags;
+        else if (uVar6 == 0x1f) {
+          uVar1 = (node->constant).spawnflags;
           sVar4 = 0;
           if ((uVar1 >> 0x14 & 1) == 0) {
             if ((uVar1 >> 9 & 1) == 0) {
@@ -3183,18 +3181,18 @@ void __cdecl G_SpawnPathnodeDynamic(void)
                 if (((uVar1 >> 0xb & 1) != 0) || ((uVar1 >> 0x16 & 1) != 0)) {
                   sVar4 = 6;
                 }
-                (ppVar6->dynamic).field4_0x1e.turretEntNumber = sVar4;
+                (node->dynamic).field4_0x1e.turretEntNumber = sVar4;
               }
               else {
-                (ppVar6->dynamic).field4_0x1e.turretEntNumber = 7;
+                (node->dynamic).field4_0x1e.turretEntNumber = 7;
               }
             }
             else {
-              (ppVar6->dynamic).field4_0x1e.turretEntNumber = 2;
+              (node->dynamic).field4_0x1e.turretEntNumber = 2;
             }
           }
           else {
-            (ppVar6->dynamic).field4_0x1e.turretEntNumber = 3;
+            (node->dynamic).field4_0x1e.turretEntNumber = 3;
           }
         }
       }
@@ -3221,7 +3219,7 @@ void __cdecl G_SpawnPathnodeDynamic(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForPathnode(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForPathnode(scrContext_t *scrContext)
 
 {
   scr_string_t *psVar1;
@@ -3238,7 +3236,7 @@ void __cdecl GScr_AddFieldsForPathnode(scrContext_t *param_1)
     uVar2 = (longlong)&pnVar3[-0x832b394].getter / 0x28;
     uVar4 = uVar2 & 0xffff;
     if (uVar2 != uVar4) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_PATHNODE,*pnVar3->name,pnVar3->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_PATHNODE,*pnVar3->name,pnVar3->canonicalString,
                       (uint)uVar4);
     pnVar3 = pnVar3 + 1;
     psVar1 = pnVar3->name;
@@ -3263,7 +3261,7 @@ void __cdecl GScr_AddFieldsForPathnode(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetNode(scrContext_t *param_1)
+void __cdecl Scr_GetNode(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -3271,14 +3269,14 @@ void __cdecl Scr_GetNode(scrContext_t *param_1)
   scr_string_t sVar3;
   uint uVar4;
   scr_string_t sVar5;
-  char *pcVar6;
-  scrContext_t *psVar7;
-  pathnode_t *ppVar8;
-  pathnode_t *ppVar9;
+  char *name;
+  scrContext_t *scrContext_00;
+  pathnode_t *node;
+  pathnode_t *node_00;
   
-  sVar3 = Scr_GetConstString(param_1,0);
-  pcVar6 = Scr_GetString(param_1,1);
-  uVar4 = Scr_GetOffset(param_1,ENTITY_CLASS_PATHNODE,pcVar6);
+  sVar3 = Scr_GetConstString(scrContext,0);
+  name = Scr_GetString(scrContext,1);
+  uVar4 = Scr_GetOffset(scrContext,ENTITY_CLASS_PATHNODE,name);
   if (-1 < (int)uVar4) {
     if (0xb < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -3288,33 +3286,33 @@ void __cdecl Scr_GetNode(scrContext_t *param_1)
                          ,"offset doesn\'t index ARRAY_COUNT( fields ) - 1\n\t%i not in [0, %i)");
     }
     if (fields[(int)uVar4].type != F_STRING) {
-      Scr_ParamError(COM_ERR_2469,param_1,1,"key is not internally a string");
+      Scr_ParamError(COM_ERR_2469,scrContext,1,"key is not internally a string");
     }
-    ppVar9 = (pathnode_t *)0x0;
-    ppVar8 = pathData.nodes;
+    node_00 = (pathnode_t *)0x0;
+    node = pathData.nodes;
     if (pathData.nodes != pathData.nodes + g_path.actualNodeCount) {
       do {
-        uVar2 = Path_ConvertNodeToIndex(ppVar8);
+        uVar2 = Path_ConvertNodeToIndex(node);
         bVar1 = Path_NodeValid(uVar2);
         if (bVar1) {
           if (fields[(int)uVar4].getter == Path_GetParentName) {
-            sVar5 = GetParentNameFromParentIndex(ppVar8);
+            sVar5 = GetParentNameFromParentIndex(node);
           }
           else {
             sVar5 = *(scr_string_t *)
-                     ((longlong)(ppVar8->constant).wOverlapNode + fields[(int)uVar4].ofs + -0x40);
+                     ((longlong)(node->constant).wOverlapNode + fields[(int)uVar4].ofs + -0x40);
           }
           if (((sVar5 != 0) && (sVar5 == sVar3)) &&
-             (bVar1 = ppVar9 != (pathnode_t *)0x0, ppVar9 = ppVar8, bVar1)) {
-            Scr_Error(COM_ERR_2470,param_1,"getnode used with more than one node");
+             (bVar1 = node_00 != (pathnode_t *)0x0, node_00 = node, bVar1)) {
+            Scr_Error(COM_ERR_2470,scrContext,"getnode used with more than one node");
           }
         }
-        ppVar8 = ppVar8 + 1;
-      } while (ppVar8 != pathData.nodes + g_path.actualNodeCount);
-      if (ppVar9 != (pathnode_t *)0x0) {
-        psVar7 = ScriptContext_Server();
-        uVar2 = Path_ConvertNodeToIndex(ppVar9);
-        Scr_AddEntityNum(psVar7,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+        node = node + 1;
+      } while (node != pathData.nodes + g_path.actualNodeCount);
+      if (node_00 != (pathnode_t *)0x0) {
+        scrContext_00 = ScriptContext_Server();
+        uVar2 = Path_ConvertNodeToIndex(node_00);
+        Scr_AddEntityNum(scrContext_00,(uint)uVar2,ENTITY_CLASS_PATHNODE);
       }
     }
   }
@@ -3336,7 +3334,7 @@ void __cdecl Scr_GetNode(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetNodeArray(scrContext_t *param_1)
+void __cdecl Scr_GetNodeArray(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -3345,43 +3343,43 @@ void __cdecl Scr_GetNodeArray(scrContext_t *param_1)
   uint uVar4;
   scr_string_t sVar5;
   char *pcVar6;
-  scrContext_t *psVar7;
-  pathnode_t *ppVar8;
+  scrContext_t *scrContext_00;
+  pathnode_t *node;
   
-  sVar3 = Scr_GetConstString(param_1,0);
-  pcVar6 = Scr_GetString(param_1,1);
-  uVar4 = Scr_GetOffset(param_1,ENTITY_CLASS_PATHNODE,pcVar6);
+  sVar3 = Scr_GetConstString(scrContext,0);
+  pcVar6 = Scr_GetString(scrContext,1);
+  uVar4 = Scr_GetOffset(scrContext,ENTITY_CLASS_PATHNODE,pcVar6);
   if ((int)uVar4 < 0) {
     pcVar6 = va("key \'%s\' does not internally belong to nodes");
-    Scr_ParamError(COM_ERR_2471,param_1,1,pcVar6);
+    Scr_ParamError(COM_ERR_2471,scrContext,1,pcVar6);
   }
   if (uVar4 < 0xc) {
     if (fields[(int)uVar4].type != F_STRING) {
-      Scr_ParamError(COM_ERR_2472,param_1,1,"key is not internally a string");
+      Scr_ParamError(COM_ERR_2472,scrContext,1,"key is not internally a string");
     }
-    Scr_MakeArray(param_1);
-    ppVar8 = pathData.nodes;
+    Scr_MakeArray(scrContext);
+    node = pathData.nodes;
     if (pathData.nodes != pathData.nodes + g_path.actualNodeCount) {
       do {
-        uVar2 = Path_ConvertNodeToIndex(ppVar8);
+        uVar2 = Path_ConvertNodeToIndex(node);
         bVar1 = Path_NodeValid(uVar2);
         if (bVar1) {
           if (fields[(int)uVar4].getter == Path_GetParentName) {
-            sVar5 = GetParentNameFromParentIndex(ppVar8);
+            sVar5 = GetParentNameFromParentIndex(node);
           }
           else {
             sVar5 = *(scr_string_t *)
-                     ((longlong)(ppVar8->constant).wOverlapNode + fields[(int)uVar4].ofs + -0x40);
+                     ((longlong)(node->constant).wOverlapNode + fields[(int)uVar4].ofs + -0x40);
           }
           if ((sVar5 != 0) && (sVar5 == sVar3)) {
-            psVar7 = ScriptContext_Server();
-            uVar2 = Path_ConvertNodeToIndex(ppVar8);
-            Scr_AddEntityNum(psVar7,(uint)uVar2,ENTITY_CLASS_PATHNODE);
-            Scr_AddArray(param_1);
+            scrContext_00 = ScriptContext_Server();
+            uVar2 = Path_ConvertNodeToIndex(node);
+            Scr_AddEntityNum(scrContext_00,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+            Scr_AddArray(scrContext);
           }
         }
-        ppVar8 = ppVar8 + 1;
-      } while (ppVar8 != pathData.nodes + g_path.actualNodeCount);
+        node = node + 1;
+      } while (node != pathData.nodes + g_path.actualNodeCount);
     }
     return;
   }
@@ -3407,35 +3405,35 @@ void __cdecl Scr_GetNodeArray(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetAllNodes(scrContext_t *param_1)
+void __cdecl Scr_GetAllNodes(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
   bool bVar3;
   ushort uVar4;
-  scrContext_t *psVar5;
-  ushort uVar6;
-  uint uVar7;
-  pathnode_t *ppVar8;
+  scrContext_t *scrContext_00;
+  ushort iNode;
+  uint uVar5;
+  pathnode_t *node;
   
   iVar2 = pathData.zoneCount;
   uVar1 = g_path.actualNodeCount;
-  uVar7 = g_path.actualNodeCount - pathData.zoneCount;
-  Scr_MakeArray(param_1);
-  uVar6 = 0;
+  uVar5 = g_path.actualNodeCount - pathData.zoneCount;
+  Scr_MakeArray(scrContext);
+  iNode = 0;
   if (uVar1 != iVar2) {
     do {
-      bVar3 = Path_NodeValid(uVar6);
+      bVar3 = Path_NodeValid(iNode);
       if (bVar3) {
-        ppVar8 = pathData.nodes + uVar6;
-        psVar5 = ScriptContext_Server();
-        uVar4 = Path_ConvertNodeToIndex(ppVar8);
-        Scr_AddEntityNum(psVar5,(uint)uVar4,ENTITY_CLASS_PATHNODE);
-        Scr_AddArray(param_1);
+        node = pathData.nodes + iNode;
+        scrContext_00 = ScriptContext_Server();
+        uVar4 = Path_ConvertNodeToIndex(node);
+        Scr_AddEntityNum(scrContext_00,(uint)uVar4,ENTITY_CLASS_PATHNODE);
+        Scr_AddArray(scrContext);
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < uVar7);
+      iNode = iNode + 1;
+    } while (iNode < uVar5);
   }
   return;
 }
@@ -3468,7 +3466,7 @@ void __cdecl Scr_GetAllNodes(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GetNodesInRadius(scrContext_t *param_1,int param_2)
+void __cdecl GetNodesInRadius(scrContext_t *scrContext,int sorted)
 
 {
   byte bVar1;
@@ -3481,24 +3479,24 @@ void __cdecl GetNodesInRadius(scrContext_t *param_1,int param_2)
   uint uVar8;
   int iVar9;
   uint uVar10;
-  byte *pbVar11;
-  gentity_s *pgVar12;
-  scrContext_t *psVar13;
-  uint uVar14;
-  uint uVar15;
-  byte *pbVar16;
-  longlong lVar17;
-  ushort uVar18;
-  longlong *plVar19;
-  float fVar20;
+  byte *s1;
+  gentity_s *pgVar11;
+  scrContext_t *scrContext_00;
+  uint uVar12;
+  uint uVar13;
+  byte *pbVar14;
+  longlong lVar15;
+  ushort iNode;
+  longlong *plVar16;
+  float fVar17;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  float fVar21;
+  float fVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
   float fVar22;
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
-  float fVar25;
-  float fVar26;
+  float fVar23;
   undefined1 auStackY_1118 [32];
   vec3_t local_10c8;
   tmat33_t<vec3_t> local_10b8;
@@ -3506,50 +3504,50 @@ void __cdecl GetNodesInRadius(scrContext_t *param_1,int param_2)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1118;
-  auVar23 = ZEXT464(0x44000000);
+  auVar20 = ZEXT464(0x44000000);
   iVar9 = -1;
-  Scr_GetVector(param_1,0,&local_10c8);
-  auVar24._0_4_ = Scr_GetFloat(param_1,1);
-  auVar24._4_60_ = extraout_var;
-  auVar24 = ZEXT1664(auVar24._0_16_);
-  fVar20 = Scr_GetFloat(param_1,2);
-  fVar20 = fVar20 * fVar20;
-  uVar8 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_10c8);
+  auVar21._0_4_ = Scr_GetFloat(scrContext,1);
+  auVar21._4_60_ = extraout_var;
+  auVar21 = ZEXT1664(auVar21._0_16_);
+  fVar17 = Scr_GetFloat(scrContext,2);
+  fVar17 = fVar17 * fVar17;
+  uVar8 = Scr_GetNumParam(scrContext);
   if (3 < uVar8) {
-    auVar23._0_4_ = Scr_GetFloat(param_1,3);
-    auVar23._4_60_ = extraout_var_00;
-    auVar23 = ZEXT1664(auVar23._0_16_);
+    auVar20._0_4_ = Scr_GetFloat(scrContext,3);
+    auVar20._4_60_ = extraout_var_00;
+    auVar20 = ZEXT1664(auVar20._0_16_);
   }
-  uVar8 = Scr_GetNumParam(param_1);
-  uVar18 = 0;
+  uVar8 = Scr_GetNumParam(scrContext);
+  iNode = 0;
   if (4 < uVar8) {
-    pbVar11 = (byte *)Scr_GetString(param_1,4);
-    iVar9 = I_stricmp("Cover",(char *)pbVar11);
+    s1 = (byte *)Scr_GetString(scrContext,4);
+    iVar9 = I_stricmp("Cover",(char *)s1);
     if (iVar9 == 0) {
       iVar9 = -0x7d9be104;
     }
     else {
-      plVar19 = (longlong *)&nodeStringTable;
-      uVar7 = uVar18;
+      plVar16 = (longlong *)&nodeStringTable;
+      uVar7 = iNode;
       do {
-        if (*plVar19 == 0) {
+        if (*plVar16 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (pbVar11 == (byte *)0x0) {
+        if (s1 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar16 = pbVar11;
-        lVar17 = 0x7fffffff;
+        pbVar14 = s1;
+        lVar15 = 0x7fffffff;
         while( true ) {
-          bVar1 = pbVar16[*plVar19 - (longlong)pbVar11];
+          bVar1 = pbVar14[*plVar16 - (longlong)s1];
           uVar8 = (uint)bVar1;
-          bVar2 = *pbVar16;
-          pbVar16 = pbVar16 + 1;
-          if (lVar17 == 0) goto LAB_141207f8b;
+          bVar2 = *pbVar14;
+          pbVar14 = pbVar14 + 1;
+          if (lVar15 == 0) goto LAB_141207f8b;
           if ((uint)bVar1 == (uint)bVar2) goto LAB_141207f87;
           uVar8 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
@@ -3561,7 +3559,7 @@ void __cdecl GetNodesInRadius(scrContext_t *param_1,int param_2)
           }
           if (uVar8 != uVar10) break;
 LAB_141207f87:
-          lVar17 = lVar17 + -1;
+          lVar15 = lVar15 + -1;
           if (uVar8 == 0) {
 LAB_141207f8b:
             iVar9 = 1 << ((byte)uVar7 & 0x1f);
@@ -3569,68 +3567,68 @@ LAB_141207f8b:
           }
         }
         uVar7 = uVar7 + 1;
-        plVar19 = plVar19 + 1;
-      } while ((longlong)plVar19 < 0x147ec07f0);
+        plVar16 = plVar16 + 1;
+      } while ((longlong)plVar16 < 0x147ec07f0);
       iVar9 = -1;
     }
   }
 LAB_141207fbe:
-  uVar8 = Scr_GetNumParam(param_1);
-  fVar21 = auVar24._0_4_;
-  fVar26 = auVar23._0_4_;
+  uVar8 = Scr_GetNumParam(scrContext);
+  fVar18 = auVar21._0_4_;
+  fVar23 = auVar20._0_4_;
   if (uVar8 < 6) {
     uVar8 = 7;
   }
   else {
-    uVar8 = Scr_GetInt(param_1,5);
-    fVar21 = auVar24._0_4_;
-    fVar26 = auVar23._0_4_;
+    uVar8 = Scr_GetInt(scrContext,5);
+    fVar18 = auVar21._0_4_;
+    fVar23 = auVar20._0_4_;
   }
   uVar10 = Path_NodesInCylinder
-                     (&local_10c8,(vec3_t *)0x0,fVar21,fVar26,local_1088,0x100,iVar9,false);
-  if (param_2 != 0) {
+                     (&local_10c8,(vec3_t *)0x0,fVar18,fVar23,local_1088,0x100,iVar9,false);
+  if (sorted != 0) {
     std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
               (local_1088,local_1088 + uVar10,(ulonglong)uVar10,Path_CompareNodesIncreasing);
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   if (uVar10 != 0) {
-    fVar26 = 0.0;
+    fVar23 = 0.0;
     do {
-      bVar6 = Path_NodeValid(uVar18);
+      bVar6 = Path_NodeValid(iNode);
       if (bVar6) {
-        ppVar4 = local_1088[uVar18].node;
-        fVar21 = (ppVar4->constant).vLocalOrigin.v[0];
-        fVar22 = (ppVar4->constant).vLocalOrigin.v[1];
-        fVar25 = (ppVar4->constant).vLocalOrigin.v[2];
-        pgVar12 = pathnode_t::GetParent(ppVar4);
-        if (pgVar12 != (gentity_s *)0x0) {
-          AnglesToAxis(&(pgVar12->r).currentAngles,&local_10b8);
-          fVar5 = fVar21 * (float)local_10b8._4_4_;
-          fVar21 = fVar21 * (float)local_10b8._0_4_ + fVar22 * (float)local_10b8._12_4_ +
-                   fVar25 * (float)local_10b8._24_4_ + (pgVar12->r).currentOrigin.v[0];
-          fVar22 = fVar22 * (float)local_10b8._16_4_ + fVar5 + fVar25 * (float)local_10b8._28_4_ +
-                   (pgVar12->r).currentOrigin.v[1];
+        ppVar4 = local_1088[iNode].node;
+        fVar18 = (ppVar4->constant).vLocalOrigin.v[0];
+        fVar19 = (ppVar4->constant).vLocalOrigin.v[1];
+        fVar22 = (ppVar4->constant).vLocalOrigin.v[2];
+        pgVar11 = pathnode_t::GetParent(ppVar4);
+        if (pgVar11 != (gentity_s *)0x0) {
+          AnglesToAxis(&(pgVar11->r).currentAngles,&local_10b8);
+          fVar5 = fVar18 * (float)local_10b8._4_4_;
+          fVar18 = fVar18 * (float)local_10b8._0_4_ + fVar19 * (float)local_10b8._12_4_ +
+                   fVar22 * (float)local_10b8._24_4_ + (pgVar11->r).currentOrigin.v[0];
+          fVar19 = fVar19 * (float)local_10b8._16_4_ + fVar5 + fVar22 * (float)local_10b8._28_4_ +
+                   (pgVar11->r).currentOrigin.v[1];
         }
-        if ((fVar20 == fVar26) ||
-           (fVar20 <= (fVar22 - local_10c8.v[1]) * (fVar22 - local_10c8.v[1]) +
-                      (fVar21 - local_10c8.v[0]) * (fVar21 - local_10c8.v[0]))) {
-          ppVar4 = local_1088[uVar18].node;
+        if ((fVar17 == fVar23) ||
+           (fVar17 <= (fVar19 - local_10c8.v[1]) * (fVar19 - local_10c8.v[1]) +
+                      (fVar18 - local_10c8.v[0]) * (fVar18 - local_10c8.v[0]))) {
+          ppVar4 = local_1088[iNode].node;
           if (ppVar4 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2822,
                                ASSERT_TYPE_ASSERT,"(node)","%s");
           }
           uVar3 = (ppVar4->constant).spawnflags;
-          uVar14 = ~(uVar3 >> 2) & 1;
-          uVar15 = uVar14 | 4;
+          uVar12 = ~(uVar3 >> 2) & 1;
+          uVar13 = uVar12 | 4;
           if ((uVar3 & 8) == 0) {
-            uVar15 = uVar14 | 6;
+            uVar13 = uVar12 | 6;
           }
-          uVar14 = uVar15 & 0xfffffffb;
+          uVar12 = uVar13 & 0xfffffffb;
           if ((uVar3 & 0x10) == 0) {
-            uVar14 = uVar15;
+            uVar12 = uVar13;
           }
-          if (uVar14 == 0) {
+          if (uVar12 == 0) {
             vtos(&(ppVar4->constant).vLocalOrigin);
             Path_ConvertNodeToIndex(ppVar4);
                     /* WARNING: Subroutine does not return */
@@ -3638,9 +3636,9 @@ LAB_141207fbe:
                                ASSERT_TYPE_ASSERT,"( eAllowedStances )",
                                "Node %d at %s has no valid stances.  Spawnflags: %d");
           }
-          if ((uVar14 == 7) || ((uVar8 & uVar14) != 0)) {
+          if ((uVar12 == 7) || ((uVar8 & uVar12) != 0)) {
             iVar9 = g_path.actualNodeCount - pathData.zoneCount;
-            uVar7 = Path_ConvertNodeToIndex(local_1088[uVar18].node);
+            uVar7 = Path_ConvertNodeToIndex(local_1088[iNode].node);
             if (iVar9 <= (int)(uint)uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xc86,
@@ -3648,16 +3646,16 @@ LAB_141207fbe:
                                  "(Path_ConvertNodeToIndex( nodes[i].node ) < Path_NodeCount())",
                                  "%s");
             }
-            ppVar4 = local_1088[uVar18].node;
-            psVar13 = ScriptContext_Server();
+            ppVar4 = local_1088[iNode].node;
+            scrContext_00 = ScriptContext_Server();
             uVar7 = Path_ConvertNodeToIndex(ppVar4);
-            Scr_AddEntityNum(psVar13,(uint)uVar7,ENTITY_CLASS_PATHNODE);
-            Scr_AddArray(param_1);
+            Scr_AddEntityNum(scrContext_00,(uint)uVar7,ENTITY_CLASS_PATHNODE);
+            Scr_AddArray(scrContext);
           }
         }
       }
-      uVar18 = uVar18 + 1;
-    } while (uVar18 < uVar10);
+      iNode = iNode + 1;
+    } while (iNode < uVar10);
   }
   return;
 }
@@ -3692,7 +3690,7 @@ LAB_141207fbe:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetNodesInTrigger(scrContext_t *param_1)
+void __cdecl Scr_GetNodesInTrigger(scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -3705,13 +3703,13 @@ void __cdecl Scr_GetNodesInTrigger(scrContext_t *param_1)
   int iVar8;
   uint uVar9;
   int iVar10;
+  gentity_s *ent;
   gentity_s *pgVar11;
-  gentity_s *pgVar12;
-  scrContext_t *psVar13;
-  ushort uVar14;
+  scrContext_t *scrContext_00;
+  ushort iNode;
   pathnode_t *this;
-  uint uVar15;
-  bool bVar16;
+  uint uVar12;
+  bool bVar13;
   undefined1 auStackY_108 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -3724,23 +3722,23 @@ void __cdecl Scr_GetNodesInTrigger(scrContext_t *param_1)
   iVar10 = pathData.zoneCount;
   uVar9 = g_path.actualNodeCount;
   local_78 = __security_cookie ^ (ulonglong)auStackY_108;
-  uVar15 = g_path.actualNodeCount - pathData.zoneCount;
-  pgVar11 = GScr_GetEntity(0);
-  bVar16 = false;
-  uVar7 = Scr_GetNumParam(param_1);
-  if ((1 < uVar7) && (VVar4 = Scr_GetType(param_1,1), VVar4 != VAR_UNDEFINED)) {
-    iVar8 = Scr_GetInt(param_1,1);
-    bVar16 = iVar8 != 0;
+  uVar12 = g_path.actualNodeCount - pathData.zoneCount;
+  ent = GScr_GetEntity(0);
+  bVar13 = false;
+  uVar7 = Scr_GetNumParam(scrContext);
+  if ((1 < uVar7) && (VVar4 = Scr_GetType(scrContext,1), VVar4 != VAR_UNDEFINED)) {
+    iVar8 = Scr_GetInt(scrContext,1);
+    bVar13 = iVar8 != 0;
   }
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   uVar7 = 0;
-  uVar14 = 0;
+  iNode = 0;
   if (uVar9 != iVar10) {
     do {
       this = (pathnode_t *)0x0;
-      bVar5 = Path_NodeValid(uVar14);
+      bVar5 = Path_NodeValid(iNode);
       if (bVar5) {
-        if (uVar14 != 0xffff) {
+        if (iNode != 0xffff) {
           if (g_path.actualNodeCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14db,
@@ -3748,29 +3746,29 @@ void __cdecl Scr_GetNodesInTrigger(scrContext_t *param_1)
                                "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                                "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
           }
-          this = pathData.nodes + uVar14;
+          this = pathData.nodes + iNode;
         }
         local_c8.v[0] = (this->constant).vLocalOrigin.v[0];
         local_c8.v[1] = (this->constant).vLocalOrigin.v[1];
         local_c8.v[2] = (this->constant).vLocalOrigin.v[2];
-        pgVar12 = pathnode_t::GetParent(this);
-        if (pgVar12 != (gentity_s *)0x0) {
-          AnglesToAxis(&(pgVar12->r).currentAngles,&local_a0);
+        pgVar11 = pathnode_t::GetParent(this);
+        if (pgVar11 != (gentity_s *)0x0) {
+          AnglesToAxis(&(pgVar11->r).currentAngles,&local_a0);
           fVar1 = local_c8.v[0] * (float)local_a0._4_4_;
           fVar2 = local_c8.v[0] * (float)local_a0._8_4_;
           fVar3 = local_c8.v[1] * (float)local_a0._20_4_;
           local_c8.v[0] =
                local_c8.v[1] * (float)local_a0._12_4_ + local_c8.v[0] * (float)local_a0._0_4_ +
-               local_c8.v[2] * (float)local_a0._24_4_ + (pgVar12->r).currentOrigin.v[0];
+               local_c8.v[2] * (float)local_a0._24_4_ + (pgVar11->r).currentOrigin.v[0];
           local_c8.v[1] =
                local_c8.v[1] * (float)local_a0._16_4_ + fVar1 +
-               local_c8.v[2] * (float)local_a0._28_4_ + (pgVar12->r).currentOrigin.v[1];
+               local_c8.v[2] * (float)local_a0._28_4_ + (pgVar11->r).currentOrigin.v[1];
           local_c8.v[2] =
                local_c8.v[2] * (float)local_a0._32_4_ + fVar2 + fVar3 +
-               (pgVar12->r).currentOrigin.v[2];
+               (pgVar11->r).currentOrigin.v[2];
         }
-        uVar9 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar11);
-        if (bVar16) {
+        uVar9 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,ent);
+        if (bVar13) {
           local_b8.v[0] = local_c8.v[0] + 0.0;
           local_b8.v[1] = local_c8.v[1] + 0.0;
           local_b8.v[2] = local_c8.v[2] + 35.0;
@@ -3778,22 +3776,22 @@ void __cdecl Scr_GetNodesInTrigger(scrContext_t *param_1)
           local_a4 = 0x420c0000;
           local_a8 = 0x41700000;
           iVar10 = PhysicsQuery_LegacyEntityContactCapsule
-                             (PHYSICS_WORLD_ID_FIRST,(Bounds *)&local_b8._s_1,uVar9,pgVar11);
+                             (PHYSICS_WORLD_ID_FIRST,(Bounds *)&local_b8._s_1,uVar9,ent);
         }
         else {
-          iVar10 = PhysicsQuery_LegacyEntityContactPoint
-                             (PHYSICS_WORLD_ID_FIRST,&local_c8,uVar9,pgVar11);
+          iVar10 = PhysicsQuery_LegacyEntityContactPoint(PHYSICS_WORLD_ID_FIRST,&local_c8,uVar9,ent)
+          ;
         }
         if (iVar10 != 0) {
-          psVar13 = ScriptContext_Server();
+          scrContext_00 = ScriptContext_Server();
           uVar6 = Path_ConvertNodeToIndex(this);
-          Scr_AddEntityNum(psVar13,(uint)uVar6,ENTITY_CLASS_PATHNODE);
-          Scr_AddArray(param_1);
+          Scr_AddEntityNum(scrContext_00,(uint)uVar6,ENTITY_CLASS_PATHNODE);
+          Scr_AddArray(scrContext);
         }
       }
-      uVar14 = uVar14 + 1;
-      uVar7 = (uint)uVar14;
-    } while (uVar14 < uVar15);
+      iNode = iNode + 1;
+      uVar7 = (uint)iNode;
+    } while (iNode < uVar12);
   }
   return;
 }
@@ -3810,10 +3808,10 @@ void __cdecl Scr_GetNodesInTrigger(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetNodeCount(scrContext_t *param_1)
+void __cdecl Scr_GetNodeCount(scrContext_t *scrContext)
 
 {
-  Scr_AddInt(param_1,g_path.actualNodeCount - pathData.zoneCount);
+  Scr_AddInt(scrContext,g_path.actualNodeCount - pathData.zoneCount);
   return;
 }
 
@@ -3833,7 +3831,7 @@ void __cdecl Scr_GetNodeCount(scrContext_t *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl Scr_GetRandomNodeDestination(scrContext_t *param_1)
+void __cdecl Scr_GetRandomNodeDestination(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -3846,17 +3844,17 @@ void __cdecl Scr_GetRandomNodeDestination(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (1 < uVar3) {
-    VVar1 = Scr_GetType(param_1,0);
+    VVar1 = Scr_GetType(scrContext,0);
     if (VVar1 != VAR_UNDEFINED) {
-      VVar1 = Scr_GetType(param_1,1);
+      VVar1 = Scr_GetType(scrContext,1);
       if (VVar1 != VAR_UNDEFINED) {
-        Scr_GetVector(param_1,0,&local_38);
-        Scr_GetVector(param_1,1,&local_48);
+        Scr_GetVector(scrContext,0,&local_38);
+        Scr_GetVector(scrContext,1,&local_48);
         bVar2 = SV_BotFindRandomGoal((bot_data_t *)0x0,&local_38,&local_48,&local_28);
         if (bVar2) {
-          Scr_AddVector(param_1,local_28.v);
+          Scr_AddVector(scrContext,local_28.v);
         }
       }
     }
@@ -3875,45 +3873,46 @@ void __cdecl Scr_GetRandomNodeDestination(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_NodesVisible(scrContext_t *param_1)
+void __cdecl Scr_NodesVisible(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  pathnode_t *ppVar3;
-  pathnode_t *ppVar4;
+  pathnode_t *node0;
+  pathnode_t *node1;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 2) {
-    Scr_Error(COM_ERR_2473,param_1,"NodesVisible() requires pathnodes nodeA and nodeB");
-    Scr_AddBool(param_1,0);
+    Scr_Error(COM_ERR_2473,scrContext,"NodesVisible() requires pathnodes nodeA and nodeB");
+    Scr_AddBool(scrContext,0);
     return;
   }
-  ppVar3 = Scr_GetPathnode(param_1,0);
-  ppVar4 = Scr_GetPathnode(param_1,1);
-  if ((ppVar3 == (pathnode_t *)0x0) || (ppVar4 == (pathnode_t *)0x0)) {
-    Scr_Error(COM_ERR_2474,param_1,"NodesVisible() requires two valid pathnodes nodeA and nodeB");
+  node0 = Scr_GetPathnode(scrContext,0);
+  node1 = Scr_GetPathnode(scrContext,1);
+  if ((node0 == (pathnode_t *)0x0) || (node1 == (pathnode_t *)0x0)) {
+    Scr_Error(COM_ERR_2474,scrContext,"NodesVisible() requires two valid pathnodes nodeA and nodeB")
+    ;
     iVar2 = 0;
   }
   else {
-    uVar1 = Scr_GetNumParam(param_1);
+    uVar1 = Scr_GetNumParam(scrContext);
     if (2 < uVar1) {
-      iVar2 = Scr_GetInt(param_1,2);
+      iVar2 = Scr_GetInt(scrContext,2);
       if (iVar2 != 0) {
         if (pathData.usePathExtraData == false) {
-          Scr_Error(COM_ERR_5730,param_1,
+          Scr_Error(COM_ERR_5730,scrContext,
                     "NodesVisible() with the <nopeek> option requires extra path data to be compiled for this map"
                    );
           return;
         }
-        iVar2 = Path_NodesVisibleNoPeek(ppVar3,ppVar4);
+        iVar2 = Path_NodesVisibleNoPeek(node0,node1);
         goto LAB_141225995;
       }
     }
-    iVar2 = Path_NodesVisible(ppVar3,ppVar4);
+    iVar2 = Path_NodesVisible(node0,node1);
   }
 LAB_141225995:
-  Scr_AddBool(param_1,iVar2);
+  Scr_AddBool(scrContext,iVar2);
   return;
 }
 
@@ -3925,8 +3924,8 @@ LAB_141225995:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-FindSimplePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *param_4,
-              pathnode_t *param_5,int param_6)
+FindSimplePath(path_t *path,vec3_t *start,vec3_t *end,pathnode_t *startNode,pathnode_t *endNode,
+              int traceMask)
 
 {
   bool bVar1;
@@ -3942,32 +3941,32 @@ FindSimplePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *param
   local_158.bAllowJumpLinks = 0;
   local_158.bAllowLadderNodes = 0;
   memset(&local_158.avoidExpStances,0,0xe0);
-  if (param_1 == (path_t *)0x0) {
+  if (path == (path_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xd44,
                        ASSERT_TYPE_ASSERT,"( path )","%s");
   }
-  local_158.pPath = param_1;
+  local_158.pPath = path;
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   uVar3 = 0xca;
   if (bVar1) {
     uVar3 = 4;
   }
   *(undefined4 *)&(local_158.pPath)->eTeam = uVar3;
-  (local_158.pPath)->iTraceMask = param_6;
+  (local_158.pPath)->iTraceMask = traceMask;
   local_158.useChokePoints = 0;
-  if (param_4 != (pathnode_t *)0x0) {
-    local_158.pNodeFrom = param_4;
+  if (startNode != (pathnode_t *)0x0) {
+    local_158.pNodeFrom = startNode;
   }
-  param_1->fLookaheadAmount = 0.0;
+  path->fLookaheadAmount = 0.0;
   local_158.badplacePercent = 0.0;
-  if (param_5 != (pathnode_t *)0x0) {
-    local_158.pNodeTo = param_5;
+  if (endNode != (pathnode_t *)0x0) {
+    local_158.pNodeTo = endNode;
   }
   local_158.bAllowNegotiationLinks = 1;
   local_158.searchEntNum = 0x7ff;
-  local_158.vStartPos = param_2;
-  local_158.vGoalPos = param_3;
+  local_158.vStartPos = start;
+  local_158.vGoalPos = end;
   iVar2 = Path_FindPath(&local_158);
   return iVar2;
 }
@@ -3989,18 +3988,18 @@ FindSimplePath(path_t *param_1,vec3_t *param_2,vec3_t *param_3,pathnode_t *param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetNodesOnPath(scrContext_t *param_1)
+void __cdecl Scr_GetNodesOnPath(scrContext_t *scrContext)
 
 {
   bool bVar1;
   ushort uVar2;
   uint uVar3;
   int iVar4;
-  char *pcVar5;
-  scrContext_t *psVar6;
-  longlong lVar7;
-  ushort *puVar8;
-  pathnode_t *ppVar9;
+  char *error;
+  scrContext_t *scrContext_00;
+  longlong lVar5;
+  ushort *puVar6;
+  pathnode_t *node;
   undefined1 auStackY_4a8 [32];
   path_t local_468;
   vec3_t local_58;
@@ -4008,43 +4007,43 @@ void __cdecl Scr_GetNodesOnPath(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 2) {
-    Scr_Error(COM_ERR_2475,param_1,"GetNodesOnPath() requires vectors <start> and <end>");
+    Scr_Error(COM_ERR_2475,scrContext,"GetNodesOnPath() requires vectors <start> and <end>");
   }
   else {
-    Scr_GetVector(param_1,0,&local_48);
-    Scr_GetVector(param_1,1,&local_58);
+    Scr_GetVector(scrContext,0,&local_48);
+    Scr_GetVector(scrContext,1,&local_58);
     Path_Begin(&local_468);
     iVar4 = FindSimplePath(&local_468,&local_48,&local_58,(pathnode_t *)0x0,(pathnode_t *)0x0,
                            0x2020011);
     if (iVar4 != 0) {
-      lVar7 = (longlong)(local_468.wPathLen + -1);
+      lVar5 = (longlong)(local_468.wPathLen + -1);
       if (-1 < local_468.wPathLen + -1) {
-        puVar8 = &local_468.pts[lVar7].iNodeNum;
+        puVar6 = &local_468.pts[lVar5].iNodeNum;
         do {
-          bVar1 = Path_NodeValid(*puVar8);
+          bVar1 = Path_NodeValid(*puVar6);
           if (!bVar1) {
             iVar4 = (int)local_468.wPathLen;
             while (iVar4 = iVar4 + -1, -1 < iVar4) {
               Com_Printf(0x12,"newPath.pts[%i].iNodeNum = %i\n");
             }
-            pcVar5 = va(
-                       "GetNodesOnPath() found an invalid node in the newPath of length %i, see array output above.\n"
-                       );
-            Scr_Error(COM_ERR_6131,param_1,pcVar5);
+            error = va(
+                      "GetNodesOnPath() found an invalid node in the newPath of length %i, see array output above.\n"
+                      );
+            Scr_Error(COM_ERR_6131,scrContext,error);
             return;
           }
-          puVar8 = puVar8 + -0xe;
-          lVar7 = lVar7 + -1;
-        } while (-1 < lVar7);
+          puVar6 = puVar6 + -0xe;
+          lVar5 = lVar5 + -1;
+        } while (-1 < lVar5);
       }
-      Scr_MakeArray(param_1);
-      lVar7 = (longlong)(local_468.wPathLen + -1);
+      Scr_MakeArray(scrContext);
+      lVar5 = (longlong)(local_468.wPathLen + -1);
       if (-1 < local_468.wPathLen + -1) {
-        puVar8 = &local_468.pts[lVar7].iNodeNum;
+        puVar6 = &local_468.pts[lVar5].iNodeNum;
         do {
-          uVar2 = *puVar8;
+          uVar2 = *puVar6;
           bVar1 = Path_NodeValid(uVar2);
           if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -4064,15 +4063,15 @@ LAB_141223540:
                                "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                                "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
           }
-          ppVar9 = pathData.nodes + uVar2;
-          if (ppVar9 == (pathnode_t *)0x0) goto LAB_141223540;
-          psVar6 = ScriptContext_Server();
-          uVar2 = Path_ConvertNodeToIndex(ppVar9);
-          Scr_AddEntityNum(psVar6,(uint)uVar2,ENTITY_CLASS_PATHNODE);
-          Scr_AddArray(param_1);
-          puVar8 = puVar8 + -0xe;
-          lVar7 = lVar7 + -1;
-        } while (-1 < lVar7);
+          node = pathData.nodes + uVar2;
+          if (node == (pathnode_t *)0x0) goto LAB_141223540;
+          scrContext_00 = ScriptContext_Server();
+          uVar2 = Path_ConvertNodeToIndex(node);
+          Scr_AddEntityNum(scrContext_00,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+          Scr_AddArray(scrContext);
+          puVar6 = puVar6 + -0xe;
+          lVar5 = lVar5 + -1;
+        } while (-1 < lVar5);
       }
     }
     Path_Clear(&local_468);
@@ -4095,13 +4094,13 @@ LAB_141223540:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetZoneNearest(scrContext_t *param_1)
+void __cdecl Scr_GetZoneNearest(scrContext_t *scrContext)
 
 {
   bool bVar1;
   ushort uVar2;
-  int iVar3;
-  pathnode_t *ppVar4;
+  int value;
+  pathnode_t *node;
   undefined1 auStackY_98 [32];
   int local_68 [2];
   NearestNodeInput local_60;
@@ -4115,7 +4114,7 @@ void __cdecl Scr_GetZoneNearest(scrContext_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xdc3,
                          ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
     }
-    Scr_GetVector(param_1,0,&local_28);
+    Scr_GetVector(scrContext,0,&local_28);
     local_60.typeFlags = -2;
     local_60.vOrigin = &local_28;
     local_60.heightCheck = NEAREST_NODE_DO_HEIGHT_CHECK;
@@ -4131,16 +4130,16 @@ void __cdecl Scr_GetZoneNearest(scrContext_t *param_1)
     if (bVar1) {
       local_60.baseBounds = (Bounds *)0x0;
     }
-    ppVar4 = Path_NearestNodeExtended(&local_60,g_nearestNodes,0x40,local_68,false);
-    if ((ppVar4 == (pathnode_t *)0x0) &&
-       (ppVar4 = Path_NearestNodeByDistanceOnly(&local_28,2000.0), ppVar4 == (pathnode_t *)0x0)) {
+    node = Path_NearestNodeExtended(&local_60,g_nearestNodes,0x40,local_68,false);
+    if ((node == (pathnode_t *)0x0) &&
+       (node = Path_NearestNodeByDistanceOnly(&local_28,2000.0), node == (pathnode_t *)0x0)) {
       return;
     }
     if (pathData.pathZones != (uchar *)0x0) {
-      uVar2 = Path_ConvertNodeToIndex(ppVar4);
-      iVar3 = Path_NodeZoneFromIndex((uint)uVar2);
-      if (iVar3 != 0xff) {
-        Scr_AddInt(param_1,iVar3);
+      uVar2 = Path_ConvertNodeToIndex(node);
+      value = Path_NodeZoneFromIndex((uint)uVar2);
+      if (value != 0xff) {
+        Scr_AddInt(scrContext,value);
       }
     }
   }
@@ -4160,12 +4159,12 @@ void __cdecl Scr_GetZoneNearest(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetNodeZone(scrContext_t *param_1)
+void __cdecl Scr_GetNodeZone(scrContext_t *scrContext)
 
 {
   ushort uVar1;
-  int iVar2;
-  pathnode_t *ppVar3;
+  int value;
+  pathnode_t *node;
   
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
@@ -4173,20 +4172,20 @@ void __cdecl Scr_GetNodeZone(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
   if (pathData.zoneCount < 1) {
-    Scr_Error(COM_ERR_2477,param_1,"Invalid call to GetNodeZone() in map without zones");
+    Scr_Error(COM_ERR_2477,scrContext,"Invalid call to GetNodeZone() in map without zones");
     return;
   }
-  ppVar3 = Scr_GetPathnode(param_1,0);
-  if (ppVar3 == (pathnode_t *)0x0) {
+  node = Scr_GetPathnode(scrContext,0);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xdeb,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
   if (pathData.pathZones != (uchar *)0x0) {
-    uVar1 = Path_ConvertNodeToIndex(ppVar3);
-    iVar2 = Path_NodeZoneFromIndex((uint)uVar1);
-    if (iVar2 != 0xff) {
-      Scr_AddInt(param_1,iVar2);
+    uVar1 = Path_ConvertNodeToIndex(node);
+    value = Path_NodeZoneFromIndex((uint)uVar1);
+    if (value != 0xff) {
+      Scr_AddInt(scrContext,value);
     }
   }
   return;
@@ -4203,10 +4202,10 @@ void __cdecl Scr_GetNodeZone(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetZoneCount(scrContext_t *param_1)
+void __cdecl Scr_GetZoneCount(scrContext_t *scrContext)
 
 {
-  Scr_AddInt(param_1,pathData.zoneCount);
+  Scr_AddInt(scrContext,pathData.zoneCount);
   return;
 }
 
@@ -4224,13 +4223,13 @@ void __cdecl Scr_GetZoneCount(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetZoneOrigin(scrContext_t *param_1)
+void __cdecl Scr_GetZoneOrigin(scrContext_t *scrContext)
 
 {
-  int iVar1;
+  int zoneIndex;
   pathnode_t *this;
-  ComErrorCode CVar2;
-  char *pcVar3;
+  ComErrorCode uniqueErrorCode;
+  char *error;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -4242,26 +4241,26 @@ void __cdecl Scr_GetZoneOrigin(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
   if (pathData.zoneCount < 1) {
-    pcVar3 = "Invalid call to GetZoneOrigin() in map without zones";
-    CVar2 = COM_ERR_2478;
+    error = "Invalid call to GetZoneOrigin() in map without zones";
+    uniqueErrorCode = COM_ERR_2478;
   }
   else {
-    iVar1 = Scr_GetInt(param_1,0);
-    if ((-1 < iVar1) && (iVar1 < pathData.zoneCount)) {
-      this = Path_ConvertZoneIndexToZone(iVar1);
+    zoneIndex = Scr_GetInt(scrContext,0);
+    if ((-1 < zoneIndex) && (zoneIndex < pathData.zoneCount)) {
+      this = Path_ConvertZoneIndexToZone(zoneIndex);
       if (this != (pathnode_t *)0x0) {
         pathnode_t::GetPos(this,&local_28);
-        Scr_AddVector(param_1,local_28.v);
+        Scr_AddVector(scrContext,local_28.v);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xe22,
                          ASSERT_TYPE_ASSERT,"( node )","%s");
     }
-    pcVar3 = va("Invalid zone for GetZoneOrigin(zone:%d)");
-    CVar2 = COM_ERR_2479;
+    error = va("Invalid zone for GetZoneOrigin(zone:%d)");
+    uniqueErrorCode = COM_ERR_2479;
   }
-  Scr_Error(CVar2,param_1,pcVar3);
+  Scr_Error(uniqueErrorCode,scrContext,error);
   return;
 }
 
@@ -4286,84 +4285,84 @@ void __cdecl Scr_GetZoneOrigin(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
+void __cdecl Scr_GetZoneNodes(scrContext_t *scrContext)
 
 {
   ushort uVar1;
-  int iVar2;
-  uint uVar3;
+  int zoneIndex;
+  uint uVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
+  pathnode_t *ppVar5;
   pathnode_t *ppVar6;
-  pathnode_t *ppVar7;
-  scrContext_t *psVar8;
-  char *pcVar9;
-  uint uVar10;
-  int iVar11;
-  byte bVar12;
-  pathnode_t *ppVar13;
+  scrContext_t *scrContext_00;
+  char *error;
+  uint uVar7;
+  int zoneIndex_00;
+  byte bVar8;
+  pathnode_t *ppVar9;
+  pathnode_t *ppVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  int iVar13;
   pathnode_t *ppVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  int iVar17;
-  pathnode_t *ppVar18;
-  pathnode_t *ppVar19;
+  pathnode_t *ppVar15;
   undefined1 auStackY_a8 [32];
   byte local_58 [32];
   ulonglong local_38;
   
-  iVar5 = pathData.zoneCount;
+  iVar4 = pathData.zoneCount;
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xe44,
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
-  iVar17 = g_path.actualNodeCount - pathData.zoneCount;
+  iVar13 = g_path.actualNodeCount - pathData.zoneCount;
   if (pathData.zoneCount < 1) {
-    Scr_Error(COM_ERR_2480,param_1,"Invalid call to GetZoneNodes() in map without zones");
+    Scr_Error(COM_ERR_2480,scrContext,"Invalid call to GetZoneNodes() in map without zones");
   }
   else {
-    iVar2 = Scr_GetInt(param_1,0);
-    if (iVar2 == 0xff) {
+    zoneIndex = Scr_GetInt(scrContext,0);
+    if (zoneIndex == 0xff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xe50,
                          ASSERT_TYPE_ASSERT,"( zone != 255 )","%s");
     }
-    uVar3 = Scr_GetNumParam(param_1);
-    if (uVar3 < 2) {
-      iVar4 = 0;
+    uVar2 = Scr_GetNumParam(scrContext);
+    if (uVar2 < 2) {
+      iVar3 = 0;
     }
     else {
-      iVar4 = Scr_GetInt(param_1,1);
+      iVar3 = Scr_GetInt(scrContext,1);
     }
-    if ((iVar2 < 0) || (iVar5 <= iVar2)) {
-      pcVar9 = va("Invalid zone for GetZoneNodes(zone:%d, maxSteps:%d)");
-      Scr_Error(COM_ERR_2481,param_1,pcVar9);
+    if ((zoneIndex < 0) || (iVar4 <= zoneIndex)) {
+      error = va("Invalid zone for GetZoneNodes(zone:%d, maxSteps:%d)");
+      Scr_Error(COM_ERR_2481,scrContext,error);
     }
     else {
-      iVar11 = 0;
-      if (0 < iVar5) {
+      zoneIndex_00 = 0;
+      if (0 < iVar4) {
         do {
-          ppVar6 = Path_ConvertZoneIndexToZone(iVar11);
-          iVar11 = iVar11 + 1;
-          *(undefined8 *)&ppVar6->transient = 0;
-          (ppVar6->transient).pNextOpen = (pathnode_t *)0x0;
-          (ppVar6->transient).pPrevOpen = (pathnode_t *)0x0;
-          (ppVar6->transient).pParent = (pathnode_t *)0x0;
-          (ppVar6->transient).fCost = 0.0;
-          (ppVar6->transient).fHeuristic = 0.0;
-          *(undefined8 *)&(ppVar6->transient).field6_0x28 = 0;
-          (ppVar6->transient).iSearchFrame = -1;
-        } while (iVar11 < iVar5);
+          ppVar5 = Path_ConvertZoneIndexToZone(zoneIndex_00);
+          zoneIndex_00 = zoneIndex_00 + 1;
+          *(undefined8 *)&ppVar5->transient = 0;
+          (ppVar5->transient).pNextOpen = (pathnode_t *)0x0;
+          (ppVar5->transient).pPrevOpen = (pathnode_t *)0x0;
+          (ppVar5->transient).pParent = (pathnode_t *)0x0;
+          (ppVar5->transient).fCost = 0.0;
+          (ppVar5->transient).fHeuristic = 0.0;
+          *(undefined8 *)&(ppVar5->transient).field6_0x28 = 0;
+          (ppVar5->transient).iSearchFrame = -1;
+        } while (zoneIndex_00 < iVar4);
       }
-      ppVar6 = Path_ConvertZoneIndexToZone(iVar2);
-      if (ppVar6 == (pathnode_t *)0x0) {
+      ppVar5 = Path_ConvertZoneIndexToZone(zoneIndex);
+      if (ppVar5 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xe65,
                            ASSERT_TYPE_ASSERT,"( nodeCur )","%s");
       }
-      (ppVar6->transient).iSearchFrame = iVar4;
+      (ppVar5->transient).iSearchFrame = iVar3;
       local_58[0] = 0;
       local_58[1] = 0;
       local_58[2] = 0;
@@ -4380,7 +4379,7 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
       local_58[0xd] = 0;
       local_58[0xe] = 0;
       local_58[0xf] = 0;
-      ppVar18 = (pathnode_t *)0x0;
+      ppVar14 = (pathnode_t *)0x0;
       local_58[0x10] = 0;
       local_58[0x11] = 0;
       local_58[0x12] = 0;
@@ -4397,19 +4396,19 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
       local_58[0x1d] = 0;
       local_58[0x1e] = 0;
       local_58[0x1f] = 0;
-      ppVar19 = ppVar6;
+      ppVar15 = ppVar5;
       do {
         if (pathData.pathZones == (uchar *)0x0) {
-          iVar5 = 0xff;
+          iVar4 = 0xff;
         }
         else {
-          uVar1 = Path_ConvertNodeToIndex(ppVar6);
-          iVar5 = Path_NodeZoneFromIndex((uint)uVar1);
+          uVar1 = Path_ConvertNodeToIndex(ppVar5);
+          iVar4 = Path_NodeZoneFromIndex((uint)uVar1);
         }
-        uVar10 = iVar5 >> 0x1f & 7;
-        uVar3 = iVar5 + uVar10;
-        uVar16 = (int)uVar3 >> 3;
-        if (0x1f < uVar16) {
+        uVar7 = iVar4 >> 0x1f & 7;
+        uVar2 = iVar4 + uVar7;
+        uVar12 = (int)uVar2 >> 3;
+        if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xe6e,
                              ASSERT_TYPE_ASSERT,
@@ -4417,14 +4416,14 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
                              "nodeCurZone / 8 doesn\'t index BOT_ZONE_STACK_VISIT_MAX\n\t%i not in [0, %i)"
                             );
         }
-        local_58[(int)uVar16] = local_58[(int)uVar16] | (byte)(1 << ((uVar3 & 7) - uVar10 & 0x1f));
-        if (((iVar4 < 0) || (0 < (ppVar6->transient).iSearchFrame)) &&
-           (ppVar13 = ppVar18, ppVar14 = ppVar18, 0 < (ppVar6->dynamic).wLinkCount)) {
+        local_58[(int)uVar12] = local_58[(int)uVar12] | (byte)(1 << ((uVar2 & 7) - uVar7 & 0x1f));
+        if (((iVar3 < 0) || (0 < (ppVar5->transient).iSearchFrame)) &&
+           (ppVar9 = ppVar14, ppVar10 = ppVar14, 0 < (ppVar5->dynamic).wLinkCount)) {
           do {
             uVar1 = *(ushort *)
-                     ((longlong)&(ppVar14->constant).targetname + (longlong)(ppVar6->constant).Links
+                     ((longlong)&(ppVar10->constant).targetname + (longlong)(ppVar5->constant).Links
                      );
-            ppVar7 = ppVar18;
+            ppVar6 = ppVar14;
             if (uVar1 != 0xffff) {
               if (g_path.actualNodeCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -4434,30 +4433,30 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
                                    "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)"
                                   );
               }
-              ppVar7 = pathData.nodes + uVar1;
+              ppVar6 = pathData.nodes + uVar1;
             }
-            if ((ppVar7->transient).iSearchFrame == -1) {
-              (ppVar7->transient).iSearchFrame = (ppVar6->transient).iSearchFrame + -1;
-              (ppVar19->transient).pNextOpen = ppVar7;
-              ppVar19 = ppVar7;
+            if ((ppVar6->transient).iSearchFrame == -1) {
+              (ppVar6->transient).iSearchFrame = (ppVar5->transient).iSearchFrame + -1;
+              (ppVar15->transient).pNextOpen = ppVar6;
+              ppVar15 = ppVar6;
             }
-            uVar3 = (int)ppVar13 + 1;
-            ppVar13 = (pathnode_t *)(ulonglong)uVar3;
-            ppVar14 = (pathnode_t *)&(ppVar14->constant).script_noteworthy;
-          } while ((int)uVar3 < (int)(ppVar6->dynamic).wLinkCount);
+            uVar2 = (int)ppVar9 + 1;
+            ppVar9 = (pathnode_t *)(ulonglong)uVar2;
+            ppVar10 = (pathnode_t *)&(ppVar10->constant).script_noteworthy;
+          } while ((int)uVar2 < (int)(ppVar5->dynamic).wLinkCount);
         }
-        ppVar6 = (ppVar6->transient).pNextOpen;
-      } while (ppVar6 != (pathnode_t *)0x0);
-      Scr_MakeArray(param_1);
-      uVar15 = 0;
-      if (0 < iVar17) {
+        ppVar5 = (ppVar5->transient).pNextOpen;
+      } while (ppVar5 != (pathnode_t *)0x0);
+      Scr_MakeArray(scrContext);
+      uVar11 = 0;
+      if (0 < iVar13) {
         do {
           if (pathData.pathZones == (uchar *)0x0) {
-            bVar12 = 7;
-            uVar3 = 0x1f;
+            bVar8 = 7;
+            uVar2 = 0x1f;
           }
           else {
-            if ((uint)pathData.zonesBytes <= (uint)uVar15) {
+            if ((uint)pathData.zonesBytes <= (uint)uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x213e,
                                  ASSERT_TYPE_ASSERT,
@@ -4465,9 +4464,9 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
                                  "nodeIndex doesn\'t index pathData.zonesBytes\n\t%i not in [0, %i)"
                                 );
             }
-            uVar3 = pathData.pathZones[uVar15] / 8;
-            bVar12 = pathData.pathZones[uVar15] % 8;
-            if (0x1f < uVar3) {
+            uVar2 = pathData.pathZones[uVar11] / 8;
+            bVar8 = pathData.pathZones[uVar11] % 8;
+            if (0x1f < uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xe87,
                                  ASSERT_TYPE_ASSERT,
@@ -4476,10 +4475,10 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
                                 );
             }
           }
-          if (((byte)(1 << bVar12) & local_58[(int)uVar3]) != 0) {
-            ppVar6 = (pathnode_t *)0x0;
-            if ((short)uVar15 != -1) {
-              if (g_path.actualNodeCount <= (uint)uVar15) {
+          if (((byte)(1 << bVar8) & local_58[(int)uVar2]) != 0) {
+            ppVar5 = (pathnode_t *)0x0;
+            if ((short)uVar11 != -1) {
+              if (g_path.actualNodeCount <= (uint)uVar11) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14db
                                    ,ASSERT_TYPE_ASSERT,
@@ -4487,16 +4486,16 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
                                    "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)"
                                   );
               }
-              ppVar6 = pathData.nodes + uVar15;
+              ppVar5 = pathData.nodes + uVar11;
             }
-            psVar8 = ScriptContext_Server();
-            uVar1 = Path_ConvertNodeToIndex(ppVar6);
-            Scr_AddEntityNum(psVar8,(uint)uVar1,ENTITY_CLASS_PATHNODE);
-            Scr_AddArray(param_1);
+            scrContext_00 = ScriptContext_Server();
+            uVar1 = Path_ConvertNodeToIndex(ppVar5);
+            Scr_AddEntityNum(scrContext_00,(uint)uVar1,ENTITY_CLASS_PATHNODE);
+            Scr_AddArray(scrContext);
           }
-          uVar1 = (short)uVar15 + 1;
-          uVar15 = (ulonglong)uVar1;
-        } while ((int)(uint)uVar1 < iVar17);
+          uVar1 = (short)uVar11 + 1;
+          uVar11 = (ulonglong)uVar1;
+        } while ((int)(uint)uVar1 < iVar13);
       }
     }
   }
@@ -4524,89 +4523,89 @@ void __cdecl Scr_GetZoneNodes(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
+void __cdecl Scr_GetZoneNodesByDist(scrContext_t *scrContext)
 
 {
   float fVar1;
   ushort uVar2;
-  int iVar3;
-  uint uVar4;
+  int zoneIndex;
+  uint uVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
+  pathnode_t *ppVar6;
+  scrContext_t *scrContext_00;
+  char *error;
   pathnode_t *ppVar7;
-  scrContext_t *psVar8;
-  char *pcVar9;
+  uint uVar8;
+  int zoneIndex_00;
+  byte bVar9;
   pathnode_t *ppVar10;
-  uint uVar11;
-  int iVar12;
-  byte bVar13;
-  pathnode_t *ppVar14;
+  pathnode_t *ppVar11;
+  ulonglong uVar12;
+  uint uVar13;
+  int iVar14;
   pathnode_t *ppVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  int iVar18;
-  pathnode_t *ppVar19;
-  pathnode_t *ppVar20;
-  float fVar21;
-  float fVar22;
+  pathnode_t *ppVar16;
+  float fVar17;
+  float fVar18;
   undefined1 auStackY_c8 [32];
   byte local_78 [32];
   ulonglong local_58;
   
-  iVar6 = pathData.zoneCount;
+  iVar5 = pathData.zoneCount;
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xeac,
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
-  iVar18 = g_path.actualNodeCount - pathData.zoneCount;
+  iVar14 = g_path.actualNodeCount - pathData.zoneCount;
   if (pathData.zoneCount < 1) {
-    Scr_Error(COM_ERR_2482,param_1,"Invalid call to GetZoneNodesByDist() in map without zones");
+    Scr_Error(COM_ERR_2482,scrContext,"Invalid call to GetZoneNodesByDist() in map without zones");
   }
   else {
-    iVar3 = Scr_GetInt(param_1,0);
-    if (iVar3 == 0xff) {
+    zoneIndex = Scr_GetInt(scrContext,0);
+    if (zoneIndex == 0xff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xeb8,
                          ASSERT_TYPE_ASSERT,"( zone != 255 )","%s");
     }
-    fVar21 = Scr_GetFloat(param_1,1);
-    if ((iVar3 < 0) || (iVar6 <= iVar3)) {
-      pcVar9 = va("Invalid zone for GetZoneNodesByDist(zone:%d, dist:%f)");
-      Scr_Error(COM_ERR_2483,param_1,pcVar9);
+    fVar17 = Scr_GetFloat(scrContext,1);
+    if ((zoneIndex < 0) || (iVar5 <= zoneIndex)) {
+      error = va("Invalid zone for GetZoneNodesByDist(zone:%d, dist:%f)");
+      Scr_Error(COM_ERR_2483,scrContext,error);
     }
     else {
-      uVar4 = Scr_GetNumParam(param_1);
-      iVar12 = 0;
-      if (uVar4 < 3) {
-        iVar5 = 0;
+      uVar3 = Scr_GetNumParam(scrContext);
+      zoneIndex_00 = 0;
+      if (uVar3 < 3) {
+        iVar4 = 0;
       }
       else {
-        iVar5 = Scr_GetInt(param_1,2);
+        iVar4 = Scr_GetInt(scrContext,2);
       }
-      if (0 < iVar6) {
+      if (0 < iVar5) {
         do {
-          ppVar7 = Path_ConvertZoneIndexToZone(iVar12);
-          iVar12 = iVar12 + 1;
-          *(undefined8 *)&ppVar7->transient = 0;
-          (ppVar7->transient).pNextOpen = (pathnode_t *)0x0;
-          (ppVar7->transient).pPrevOpen = (pathnode_t *)0x0;
-          (ppVar7->transient).pParent = (pathnode_t *)0x0;
-          (ppVar7->transient).fCost = 0.0;
-          (ppVar7->transient).fHeuristic = 0.0;
-          *(undefined8 *)&(ppVar7->transient).field6_0x28 = 0;
-          (ppVar7->transient).fCost = 1.1754944e-38;
-        } while (iVar12 < iVar6);
+          ppVar6 = Path_ConvertZoneIndexToZone(zoneIndex_00);
+          zoneIndex_00 = zoneIndex_00 + 1;
+          *(undefined8 *)&ppVar6->transient = 0;
+          (ppVar6->transient).pNextOpen = (pathnode_t *)0x0;
+          (ppVar6->transient).pPrevOpen = (pathnode_t *)0x0;
+          (ppVar6->transient).pParent = (pathnode_t *)0x0;
+          (ppVar6->transient).fCost = 0.0;
+          (ppVar6->transient).fHeuristic = 0.0;
+          *(undefined8 *)&(ppVar6->transient).field6_0x28 = 0;
+          (ppVar6->transient).fCost = 1.1754944e-38;
+        } while (zoneIndex_00 < iVar5);
       }
-      ppVar7 = Path_ConvertZoneIndexToZone(iVar3);
-      if (ppVar7 == (pathnode_t *)0x0) {
+      ppVar6 = Path_ConvertZoneIndexToZone(zoneIndex);
+      if (ppVar6 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xecf,
                            ASSERT_TYPE_ASSERT,"( nodeCur )","%s");
       }
-      (ppVar7->transient).fCost = fVar21;
-      fVar21 = 1.1754944e-38;
+      (ppVar6->transient).fCost = fVar17;
+      fVar17 = 1.1754944e-38;
       local_78[0] = 0;
       local_78[1] = 0;
       local_78[2] = 0;
@@ -4615,7 +4614,7 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
       local_78[5] = 0;
       local_78[6] = 0;
       local_78[7] = 0;
-      ppVar19 = (pathnode_t *)0x0;
+      ppVar15 = (pathnode_t *)0x0;
       local_78[8] = 0;
       local_78[9] = 0;
       local_78[10] = 0;
@@ -4640,21 +4639,21 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
       local_78[0x1d] = 0;
       local_78[0x1e] = 0;
       local_78[0x1f] = 0;
-      fVar22 = 0.0;
-      ppVar20 = ppVar7;
+      fVar18 = 0.0;
+      ppVar16 = ppVar6;
       do {
-        if ((iVar5 != 0) || (fVar22 < (ppVar7->transient).fCost)) {
+        if ((iVar4 != 0) || (fVar18 < (ppVar6->transient).fCost)) {
           if (pathData.pathZones == (uchar *)0x0) {
-            iVar6 = 0xff;
+            iVar5 = 0xff;
           }
           else {
-            uVar2 = Path_ConvertNodeToIndex(ppVar7);
-            iVar6 = Path_NodeZoneFromIndex((uint)uVar2);
+            uVar2 = Path_ConvertNodeToIndex(ppVar6);
+            iVar5 = Path_NodeZoneFromIndex((uint)uVar2);
           }
-          uVar11 = iVar6 >> 0x1f & 7;
-          uVar4 = iVar6 + uVar11;
-          uVar17 = (int)uVar4 >> 3;
-          if (0x1f < uVar17) {
+          uVar8 = iVar5 >> 0x1f & 7;
+          uVar3 = iVar5 + uVar8;
+          uVar13 = (int)uVar3 >> 3;
+          if (0x1f < uVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xeda,
                                ASSERT_TYPE_ASSERT,
@@ -4662,16 +4661,15 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
                                "nodeCurZone / 8 doesn\'t index BOT_ZONE_STACK_VISIT_MAX\n\t%i not in [0, %i)"
                               );
           }
-          fVar1 = (ppVar7->transient).fCost;
-          local_78[(int)uVar17] = local_78[(int)uVar17] | (byte)(1 << ((uVar4 & 7) - uVar11 & 0x1f))
-          ;
-          if ((fVar22 < fVar1) &&
-             (ppVar14 = ppVar19, ppVar15 = ppVar19, 0 < (ppVar7->dynamic).wLinkCount)) {
+          fVar1 = (ppVar6->transient).fCost;
+          local_78[(int)uVar13] = local_78[(int)uVar13] | (byte)(1 << ((uVar3 & 7) - uVar8 & 0x1f));
+          if ((fVar18 < fVar1) &&
+             (ppVar10 = ppVar15, ppVar11 = ppVar15, 0 < (ppVar6->dynamic).wLinkCount)) {
             do {
               uVar2 = *(ushort *)
-                       ((longlong)&(ppVar15->constant).targetname +
-                       (longlong)(ppVar7->constant).Links);
-              ppVar10 = ppVar19;
+                       ((longlong)&(ppVar11->constant).targetname +
+                       (longlong)(ppVar6->constant).Links);
+              ppVar7 = ppVar15;
               if (uVar2 != 0xffff) {
                 if (g_path.actualNodeCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -4681,34 +4679,34 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
                                      "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)"
                                     );
                 }
-                ppVar10 = pathData.nodes + uVar2;
+                ppVar7 = pathData.nodes + uVar2;
               }
-              if (fVar21 == (ppVar10->transient).fCost) {
-                (ppVar10->transient).fCost =
-                     (ppVar7->transient).fCost -
-                     *(float *)(((ppVar7->constant).Links)->ubBadPlaceCount +
-                               (longlong)(&ppVar15->constant + -1) + 0x4f);
-                (ppVar20->transient).pNextOpen = ppVar10;
-                ppVar20 = ppVar10;
+              if (fVar17 == (ppVar7->transient).fCost) {
+                (ppVar7->transient).fCost =
+                     (ppVar6->transient).fCost -
+                     *(float *)(((ppVar6->constant).Links)->ubBadPlaceCount +
+                               (longlong)(&ppVar11->constant + -1) + 0x4f);
+                (ppVar16->transient).pNextOpen = ppVar7;
+                ppVar16 = ppVar7;
               }
-              uVar4 = (int)ppVar14 + 1;
-              ppVar14 = (pathnode_t *)(ulonglong)uVar4;
-              ppVar15 = (pathnode_t *)&(ppVar15->constant).script_noteworthy;
-            } while ((int)uVar4 < (int)(ppVar7->dynamic).wLinkCount);
+              uVar3 = (int)ppVar10 + 1;
+              ppVar10 = (pathnode_t *)(ulonglong)uVar3;
+              ppVar11 = (pathnode_t *)&(ppVar11->constant).script_noteworthy;
+            } while ((int)uVar3 < (int)(ppVar6->dynamic).wLinkCount);
           }
         }
-        ppVar7 = (ppVar7->transient).pNextOpen;
-      } while (ppVar7 != (pathnode_t *)0x0);
-      Scr_MakeArray(param_1);
-      uVar16 = 0;
-      if (0 < iVar18) {
+        ppVar6 = (ppVar6->transient).pNextOpen;
+      } while (ppVar6 != (pathnode_t *)0x0);
+      Scr_MakeArray(scrContext);
+      uVar12 = 0;
+      if (0 < iVar14) {
         do {
           if (pathData.pathZones == (uchar *)0x0) {
-            bVar13 = 7;
-            uVar4 = 0x1f;
+            bVar9 = 7;
+            uVar3 = 0x1f;
           }
           else {
-            if ((uint)pathData.zonesBytes <= (uint)uVar16) {
+            if ((uint)pathData.zonesBytes <= (uint)uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x213e,
                                  ASSERT_TYPE_ASSERT,
@@ -4716,9 +4714,9 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
                                  "nodeIndex doesn\'t index pathData.zonesBytes\n\t%i not in [0, %i)"
                                 );
             }
-            uVar4 = pathData.pathZones[uVar16] / 8;
-            bVar13 = pathData.pathZones[uVar16] % 8;
-            if (0x1f < uVar4) {
+            uVar3 = pathData.pathZones[uVar12] / 8;
+            bVar9 = pathData.pathZones[uVar12] % 8;
+            if (0x1f < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xef4,
                                  ASSERT_TYPE_ASSERT,
@@ -4727,12 +4725,12 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
                                 );
             }
           }
-          if (((byte)(1 << bVar13) & local_78[(int)uVar4]) != 0) {
-            if ((short)uVar16 == -1) {
-              ppVar7 = (pathnode_t *)0x0;
+          if (((byte)(1 << bVar9) & local_78[(int)uVar3]) != 0) {
+            if ((short)uVar12 == -1) {
+              ppVar6 = (pathnode_t *)0x0;
             }
             else {
-              if (g_path.actualNodeCount <= (uint)uVar16) {
+              if (g_path.actualNodeCount <= (uint)uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14db
                                    ,ASSERT_TYPE_ASSERT,
@@ -4740,16 +4738,16 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
                                    "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)"
                                   );
               }
-              ppVar7 = pathData.nodes + uVar16;
+              ppVar6 = pathData.nodes + uVar12;
             }
-            psVar8 = ScriptContext_Server();
-            uVar2 = Path_ConvertNodeToIndex(ppVar7);
-            Scr_AddEntityNum(psVar8,(uint)uVar2,ENTITY_CLASS_PATHNODE);
-            Scr_AddArray(param_1);
+            scrContext_00 = ScriptContext_Server();
+            uVar2 = Path_ConvertNodeToIndex(ppVar6);
+            Scr_AddEntityNum(scrContext_00,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+            Scr_AddArray(scrContext);
           }
-          uVar2 = (short)uVar16 + 1;
-          uVar16 = (ulonglong)uVar2;
-        } while ((int)(uint)uVar2 < iVar18);
+          uVar2 = (short)uVar12 + 1;
+          uVar12 = (ulonglong)uVar2;
+        } while ((int)(uint)uVar2 < iVar14);
       }
     }
   }
@@ -4769,13 +4767,13 @@ void __cdecl Scr_GetZoneNodesByDist(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetZoneNodeForIndex(scrContext_t *param_1)
+void __cdecl Scr_GetZoneNodeForIndex(scrContext_t *scrContext)
 
 {
   ushort uVar1;
-  int iVar2;
-  pathnode_t *ppVar3;
-  scrContext_t *psVar4;
+  int zoneIndex;
+  pathnode_t *node;
+  scrContext_t *scrContext_00;
   
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
@@ -4783,19 +4781,19 @@ void __cdecl Scr_GetZoneNodeForIndex(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
   if (pathData.zoneCount < 1) {
-    Scr_Error(COM_ERR_2484,param_1,"Invalid call to GetZoneNodeForIndex() in map without zones");
+    Scr_Error(COM_ERR_2484,scrContext,"Invalid call to GetZoneNodeForIndex() in map without zones");
     return;
   }
-  iVar2 = Scr_GetInt(param_1,0);
-  if (iVar2 == 0xff) {
+  zoneIndex = Scr_GetInt(scrContext,0);
+  if (zoneIndex == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xf17,
                        ASSERT_TYPE_ASSERT,"( zone != 255 )","%s");
   }
-  ppVar3 = Path_ConvertZoneIndexToZone(iVar2);
-  psVar4 = ScriptContext_Server();
-  uVar1 = Path_ConvertNodeToIndex(ppVar3);
-  Scr_AddEntityNum(psVar4,(uint)uVar1,ENTITY_CLASS_PATHNODE);
+  node = Path_ConvertZoneIndexToZone(zoneIndex);
+  scrContext_00 = ScriptContext_Server();
+  uVar1 = Path_ConvertNodeToIndex(node);
+  Scr_AddEntityNum(scrContext_00,(uint)uVar1,ENTITY_CLASS_PATHNODE);
   return;
 }
 
@@ -4814,16 +4812,16 @@ void __cdecl Scr_GetZoneNodeForIndex(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_GetZonePath(scrContext_t *param_1)
+void __cdecl Scr_GetZonePath(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  int iVar3;
+  int value;
   pathnode_t *this;
-  char *pcVar4;
+  char *pcVar3;
   pathnode_t *this_00;
-  ushort *puVar5;
+  ushort *puVar4;
   undefined1 auStackY_488 [32];
   vec3_t local_458;
   vec3_t local_448;
@@ -4837,29 +4835,29 @@ void __cdecl Scr_GetZonePath(scrContext_t *param_1)
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
   if (pathData.zoneCount < 1) {
-    Scr_Error(COM_ERR_2485,param_1,"Invalid call to GetZonePath() in map without zones");
+    Scr_Error(COM_ERR_2485,scrContext,"Invalid call to GetZonePath() in map without zones");
   }
   else {
-    uVar1 = Scr_GetNumParam(param_1);
+    uVar1 = Scr_GetNumParam(scrContext);
     if (uVar1 < 2) {
-      Scr_Error(COM_ERR_2486,param_1,
+      Scr_Error(COM_ERR_2486,scrContext,
                 "GetZonePath() requires <zone_index_start> and <zone_index_end>");
     }
     else {
-      iVar2 = Scr_GetInt(param_1,0);
+      iVar2 = Scr_GetInt(scrContext,0);
       this = Path_ConvertZoneIndexToZone(iVar2);
       if (this == (pathnode_t *)0x0) {
-        Scr_GetInt(param_1,0);
-        pcVar4 = va("GetZonePath(): Invalid <zone_index_start> %d");
-        Scr_Error(COM_ERR_2487,param_1,pcVar4);
+        Scr_GetInt(scrContext,0);
+        pcVar3 = va("GetZonePath(): Invalid <zone_index_start> %d");
+        Scr_Error(COM_ERR_2487,scrContext,pcVar3);
       }
       else {
-        iVar2 = Scr_GetInt(param_1,1);
+        iVar2 = Scr_GetInt(scrContext,1);
         this_00 = Path_ConvertZoneIndexToZone(iVar2);
         if (this_00 == (pathnode_t *)0x0) {
-          Scr_GetInt(param_1,1);
-          pcVar4 = va("GetZonePath(): Invalid <zone_index_end> %d");
-          Scr_Error(COM_ERR_2488,param_1,pcVar4);
+          Scr_GetInt(scrContext,1);
+          pcVar3 = va("GetZonePath(): Invalid <zone_index_end> %d");
+          Scr_Error(COM_ERR_2488,scrContext,pcVar3);
         }
         else {
           Path_Begin(&local_438);
@@ -4867,20 +4865,20 @@ void __cdecl Scr_GetZonePath(scrContext_t *param_1)
           pathnode_t::GetPos(this_00,&local_458);
           iVar2 = FindSimplePath(&local_438,&local_448,&local_458,this,this_00,0);
           if (iVar2 != 0) {
-            Scr_MakeArray(param_1);
+            Scr_MakeArray(scrContext);
             iVar2 = local_438.wPathLen + -1;
             if (-1 < iVar2) {
-              puVar5 = &local_438.pts[iVar2].iNodeNum;
+              puVar4 = &local_438.pts[iVar2].iNodeNum;
               do {
-                iVar3 = Path_NodeZoneFromIndex((uint)*puVar5);
-                if (iVar3 == 0xff) {
+                value = Path_NodeZoneFromIndex((uint)*puVar4);
+                if (value == 0xff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",
                                      0xf5f,ASSERT_TYPE_ASSERT,"( currentNodeZone != 255 )","%s");
                 }
-                Scr_AddInt(param_1,iVar3);
-                Scr_AddArray(param_1);
-                puVar5 = puVar5 + -0xe;
+                Scr_AddInt(scrContext,value);
+                Scr_AddArray(scrContext);
+                puVar4 = puVar4 + -0xe;
                 iVar2 = iVar2 + -1;
               } while (-1 < iVar2);
             }
@@ -4910,14 +4908,14 @@ void __cdecl Scr_GetZonePath(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_FindEntrances(scrContext_t *param_1)
+void __cdecl Scr_FindEntrances(scrContext_t *scrContext)
 
 {
   ushort uVar1;
   int iVar2;
-  scrContext_t *psVar3;
-  pathnode_t *ppVar4;
-  longlong lVar5;
+  scrContext_t *scrContext_00;
+  pathnode_t *node;
+  longlong lVar3;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   ushort local_78 [32];
@@ -4929,7 +4927,7 @@ void __cdecl Scr_FindEntrances(scrContext_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xf7e,
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
-  Scr_GetVector(param_1,0,&local_88);
+  Scr_GetVector(scrContext,0,&local_88);
   local_78[0] = 0;
   local_78[1] = 0;
   local_78[2] = 0;
@@ -4963,13 +4961,13 @@ void __cdecl Scr_FindEntrances(scrContext_t *param_1)
   local_78[0x1e] = 0;
   local_78[0x1f] = 0;
   iVar2 = AI_FindEntrances(&local_88,local_78,0x20);
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   if (0 < iVar2) {
-    lVar5 = 0;
+    lVar3 = 0;
     do {
-      uVar1 = local_78[lVar5];
+      uVar1 = local_78[lVar3];
       if (uVar1 == 0xffff) {
-        ppVar4 = (pathnode_t *)0x0;
+        node = (pathnode_t *)0x0;
       }
       else {
         if (g_path.actualNodeCount <= uVar1) {
@@ -4979,14 +4977,14 @@ void __cdecl Scr_FindEntrances(scrContext_t *param_1)
                              "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                              "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
         }
-        ppVar4 = pathData.nodes + uVar1;
+        node = pathData.nodes + uVar1;
       }
-      psVar3 = ScriptContext_Server();
-      uVar1 = Path_ConvertNodeToIndex(ppVar4);
-      Scr_AddEntityNum(psVar3,(uint)uVar1,ENTITY_CLASS_PATHNODE);
-      Scr_AddArray(param_1);
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < iVar2);
+      scrContext_00 = ScriptContext_Server();
+      uVar1 = Path_ConvertNodeToIndex(node);
+      Scr_AddEntityNum(scrContext_00,(uint)uVar1,ENTITY_CLASS_PATHNODE);
+      Scr_AddArray(scrContext);
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < iVar2);
   }
   return;
 }
@@ -5002,7 +5000,7 @@ void __cdecl Scr_FindEntrances(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_NodeExposedToSky(scrContext_t *param_1)
+void __cdecl Scr_NodeExposedToSky(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
@@ -5010,36 +5008,36 @@ void __cdecl Scr_NodeExposedToSky(scrContext_t *param_1)
   ushort uVar3;
   uint uVar4;
   int iVar5;
-  pathnode_t *ppVar6;
-  int iVar7;
+  pathnode_t *node;
+  int value;
   
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",3999,
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
-  ppVar6 = Scr_GetPathnode(param_1,0);
-  if (ppVar6 == (pathnode_t *)0x0) {
+  node = Scr_GetPathnode(scrContext,0);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xfa2,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  uVar4 = Scr_GetNumParam(param_1);
-  iVar7 = 1;
-  if (((uVar4 < 2) || (VVar1 = Scr_GetType(param_1,1), VVar1 == VAR_UNDEFINED)) ||
-     (iVar5 = Scr_GetInt(param_1,1), iVar5 == 0)) {
-    uVar3 = Path_ConvertNodeToIndex(ppVar6);
+  uVar4 = Scr_GetNumParam(scrContext);
+  value = 1;
+  if (((uVar4 < 2) || (VVar1 = Scr_GetType(scrContext,1), VVar1 == VAR_UNDEFINED)) ||
+     (iVar5 = Scr_GetInt(scrContext,1), iVar5 == 0)) {
+    uVar3 = Path_ConvertNodeToIndex(node);
     bVar2 = Path_IsNodeIndexExposedSkyBase((uint)uVar3,0);
     if (bVar2) goto LAB_141225144;
   }
   else {
-    uVar3 = Path_ConvertNodeToIndex(ppVar6);
+    uVar3 = Path_ConvertNodeToIndex(node);
     bVar2 = Path_IsNodeIndexExposedSkyBase((uint)uVar3,1);
     if (bVar2) goto LAB_141225144;
   }
-  iVar7 = 0;
+  value = 0;
 LAB_141225144:
-  Scr_AddInt(param_1,iVar7);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -5074,7 +5072,7 @@ LAB_141225144:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_NodeToEntitySightTest(scrContext_t *param_1)
+void __cdecl Scr_NodeToEntitySightTest(scrContext_t *scrContext)
 
 {
   float fVar1;
@@ -5111,10 +5109,10 @@ void __cdecl Scr_NodeToEntitySightTest(scrContext_t *param_1)
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_6108;
   pgVar8 = GScr_GetEntity(0);
-  uVar5 = BGScr_Main_GetArrayObject(param_1,1);
-  uVar6 = BGScr_Main_GetArrayObject(param_1,2);
-  fVar21 = Scr_GetFloat(param_1,3);
-  fVar22 = Scr_GetFloat(param_1,4);
+  uVar5 = BGScr_Main_GetArrayObject(scrContext,1);
+  uVar6 = BGScr_Main_GetArrayObject(scrContext,2);
+  fVar21 = Scr_GetFloat(scrContext,3);
+  fVar22 = Scr_GetFloat(scrContext,4);
   uVar14 = 0;
   uVar13 = 0;
   uVar18 = 0;
@@ -5172,19 +5170,19 @@ void __cdecl Scr_NodeToEntitySightTest(scrContext_t *param_1)
       uVar19 = uVar20;
     } while (uVar15 != 0);
   }
-  for (uVar5 = FindFirstSibling(param_1,uVar5); uVar5 != 0; uVar5 = FindNextSibling(param_1,uVar5))
-  {
-    uVar7 = FindObject(param_1,uVar5);
+  for (uVar5 = FindFirstSibling(scrContext,uVar5); uVar5 != 0;
+      uVar5 = FindNextSibling(scrContext,uVar5)) {
+    uVar7 = FindObject(scrContext,uVar5);
     if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0xff9,
                          ASSERT_TYPE_ASSERT,"( objectIdPathNode )","%s");
     }
-    VVar3 = GetObjectType(param_1,uVar7);
+    VVar3 = GetObjectType(scrContext,uVar7);
     if (VVar3 == VAR_ENTITY) {
-      sVar10 = Scr_GetEntityIdRef(param_1,uVar7);
+      sVar10 = Scr_GetEntityIdRef(scrContext,uVar7);
       if (sVar10.entclass != ENTITY_CLASS_PATHNODE) {
-        Scr_ParamError(COM_ERR_2494,param_1,uVar7,
+        Scr_ParamError(COM_ERR_2494,scrContext,uVar7,
                        "close list included an index that is not a pathnode");
       }
       if (g_path.actualNodeCount - pathData.zoneCount <= sVar10.entnum) {
@@ -5221,19 +5219,19 @@ void __cdecl Scr_NodeToEntitySightTest(scrContext_t *param_1)
       }
     }
   }
-  for (uVar5 = FindFirstSibling(param_1,uVar6); uVar5 != 0; uVar5 = FindNextSibling(param_1,uVar5))
-  {
-    uVar6 = FindObject(param_1,uVar5);
+  for (uVar5 = FindFirstSibling(scrContext,uVar6); uVar5 != 0;
+      uVar5 = FindNextSibling(scrContext,uVar5)) {
+    uVar6 = FindObject(scrContext,uVar5);
     if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1021,
                          ASSERT_TYPE_ASSERT,"( objectIdPathNode )","%s");
     }
-    VVar3 = GetObjectType(param_1,uVar6);
+    VVar3 = GetObjectType(scrContext,uVar6);
     if (VVar3 == VAR_ENTITY) {
-      sVar10 = Scr_GetEntityIdRef(param_1,uVar6);
+      sVar10 = Scr_GetEntityIdRef(scrContext,uVar6);
       if (sVar10.entclass != ENTITY_CLASS_PATHNODE) {
-        Scr_ParamError(COM_ERR_2495,param_1,uVar6,
+        Scr_ParamError(COM_ERR_2495,scrContext,uVar6,
                        "far list included an index that is not a pathnode");
       }
       if (g_path.actualNodeCount - pathData.zoneCount <= sVar10.entnum) {
@@ -5271,7 +5269,7 @@ void __cdecl Scr_NodeToEntitySightTest(scrContext_t *param_1)
     }
   }
 LAB_1412256fd:
-  Scr_AddFloat(param_1,fVar21);
+  Scr_AddFloat(scrContext,fVar21);
   return;
 LAB_141225591:
   fVar21 = 0.5;
@@ -5289,13 +5287,13 @@ LAB_141225591:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "LOSPrecomputeStates": Some values do not have unique names */
 
-void __cdecl Scr_GetIsLOSDataFileLoaded(scrContext_t *param_1)
+void __cdecl Scr_GetIsLOSDataFileLoaded(scrContext_t *scrContext)
 
 {
   bool bVar1;
   
   bVar1 = LOSPrecomputeSystem::IsDataLoaded(&g_losPrecomputeData);
-  Scr_AddBool(param_1,(uint)bVar1);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -5318,7 +5316,7 @@ void __cdecl Scr_GetIsLOSDataFileLoaded(scrContext_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl LogNoPathNodesAroundUser(gentity_s *param_1,float param_2)
+void __cdecl LogNoPathNodesAroundUser(gentity_s *pEntity,float radiusDistance)
 
 {
   int iVar1;
@@ -5352,7 +5350,7 @@ void __cdecl LogNoPathNodesAroundUser(gentity_s *param_1,float param_2)
 /* WARNING: Enum "LOSPrecomputeStates": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *param_1)
+void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -5367,13 +5365,13 @@ void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1078;
-  uVar4 = BGScr_Main_GetArrayObject(param_1,0);
-  uVar5 = GetArraySize(param_1,uVar4);
+  uVar4 = BGScr_Main_GetArrayObject(scrContext,0);
+  uVar5 = GetArraySize(scrContext,uVar4);
   if (uVar5 < 0x801) {
     if ((uVar5 == 0) || (bVar1 = LOSPrecomputeSystem::IsSystemEnabled(&g_losPrecomputeData), !bVar1)
        ) {
       LOSPrecomputeSystem::IsSystemEnabled(&g_losPrecomputeData);
-      GetArraySize(param_1,uVar4);
+      GetArraySize(scrContext,uVar4);
       Com_Printf(0x10,
                  "Scr_CacheSpawnPathNodesInCode exiting due to array size %d or system enabled == %s\n"
                 );
@@ -5381,20 +5379,20 @@ void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *param_1)
     else {
       uVar7 = 0;
       memset(local_1038,0,0x1000);
-      uVar4 = FindFirstSibling(param_1,uVar4);
+      uVar4 = FindFirstSibling(scrContext,uVar4);
       if (uVar4 != 0) {
         do {
-          uVar5 = FindObject(param_1,uVar4);
+          uVar5 = FindObject(scrContext,uVar4);
           if (uVar5 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x109d,
                                ASSERT_TYPE_ASSERT,"( objectIdPathNode )","%s");
           }
-          VVar2 = GetObjectType(param_1,uVar5);
+          VVar2 = GetObjectType(scrContext,uVar5);
           if (VVar2 == VAR_ENTITY) {
-            sVar6 = Scr_GetEntityIdRef(param_1,uVar5);
+            sVar6 = Scr_GetEntityIdRef(scrContext,uVar5);
             if (sVar6.entclass != ENTITY_CLASS_PATHNODE) {
-              Scr_ParamError(COM_ERR_2497,param_1,uVar5,
+              Scr_ParamError(COM_ERR_2497,scrContext,uVar5,
                              "path node list included an index that is not a pathnode");
             }
             if (g_path.actualNodeCount - pathData.zoneCount <= sVar6.entnum) {
@@ -5411,7 +5409,7 @@ void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *param_1)
               uVar7 = (ulonglong)((uint)uVar7 + 1);
             }
           }
-          uVar4 = FindNextSibling(param_1,uVar4);
+          uVar4 = FindNextSibling(scrContext,uVar4);
         } while (uVar4 != 0);
         if ((uint)uVar7 != 0) {
           LOSPrecomputeSystem::CacheSpawnNodeList(&g_losPrecomputeData,local_1038,(uint)uVar7);
@@ -5420,7 +5418,7 @@ void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *param_1)
     }
   }
   else {
-    Scr_Error(COM_ERR_2496,param_1,
+    Scr_Error(COM_ERR_2496,scrContext,
               "spawnPointNodes parameter too large to buffer, increase MAX_SPAWN_PATHNODE_LIST or reduce the number of spawn points in this map!"
              );
   }
@@ -5438,65 +5436,66 @@ void __cdecl Scr_CacheSpawnPathNodesInCode(scrContext_t *param_1)
 
 void __cdecl
 GetPathNodeListForSightToPathNodeCheck
-          (vec3_t *param_1,float param_2,ushort *param_3,ulong64 param_4,uint *param_5)
+          (vec3_t *position,float maxRadius,ushort *pathNodeIndexListOut,
+          ulong64 maxPathNodeListItems,uint *pathNodeListOutCount)
 
 {
   ushort uVar1;
   uint uVar2;
-  pathnode_t *ppVar3;
-  int iVar4;
-  uint uVar5;
-  pathsort_s *ppVar6;
+  pathnode_t *node;
+  int iVar3;
+  uint uVar4;
+  pathsort_s *ppVar5;
   undefined1 auStackY_2098 [32];
   pathsort_s local_2058 [512];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2098;
-  if (param_3 == (ushort *)0x0) {
+  if (pathNodeIndexListOut == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x10ce,
                        ASSERT_TYPE_ASSERT,"(pathNodeIndexListOut)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (pathNodeListOutCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x10cf,
                        ASSERT_TYPE_ASSERT,"(pathNodeListOutCount)","%s");
   }
-  uVar5 = 0;
-  *param_5 = 0;
+  uVar4 = 0;
+  *pathNodeListOutCount = 0;
   Profile_Begin(0x304);
-  ppVar3 = Path_NearestNodeForLineOfSight(param_1,0x10001,(PathBlockPlanes *)0x0);
+  node = Path_NearestNodeForLineOfSight(position,0x10001,(PathBlockPlanes *)0x0);
   Profile_EndInternal((double *)0x0);
-  if (ppVar3 != (pathnode_t *)0x0) {
-    uVar1 = Path_ConvertNodeToIndex(ppVar3);
-    param_3[*param_5] = uVar1;
-    *param_5 = *param_5 + 1;
+  if (node != (pathnode_t *)0x0) {
+    uVar1 = Path_ConvertNodeToIndex(node);
+    pathNodeIndexListOut[*pathNodeListOutCount] = uVar1;
+    *pathNodeListOutCount = *pathNodeListOutCount + 1;
   }
-  if (*param_5 == 0) {
+  if (*pathNodeListOutCount == 0) {
     Profile_Begin(0x305);
-    uVar2 = Path_NodesInCylinder(param_1,(vec3_t *)0x0,param_2,256.0,local_2058,0x200,-1,false);
+    uVar2 = Path_NodesInCylinder(position,(vec3_t *)0x0,maxRadius,256.0,local_2058,0x200,-1,false);
     Profile_EndInternal((double *)0x0);
     if (uVar2 != 0) {
-      ppVar6 = local_2058;
+      ppVar5 = local_2058;
       do {
-        if (param_4 <= uVar5) {
+        if (maxPathNodeListItems <= uVar4) {
           return;
         }
-        iVar4 = g_path.actualNodeCount - pathData.zoneCount;
-        uVar1 = Path_ConvertNodeToIndex(ppVar6->node);
-        if (iVar4 <= (int)(uint)uVar1) {
+        iVar3 = g_path.actualNodeCount - pathData.zoneCount;
+        uVar1 = Path_ConvertNodeToIndex(ppVar5->node);
+        if (iVar3 <= (int)(uint)uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x10f6,
                              ASSERT_TYPE_ASSERT,
                              "(Path_ConvertNodeToIndex( nodesAroundEntity[nodeIndex].node ) < Path_NodeCount())"
                              ,"%s");
         }
-        uVar1 = Path_ConvertNodeToIndex(ppVar6->node);
-        uVar5 = uVar5 + 1;
-        ppVar6 = ppVar6 + 1;
-        param_3[*param_5] = uVar1;
-        *param_5 = *param_5 + 1;
-      } while (uVar5 < uVar2);
+        uVar1 = Path_ConvertNodeToIndex(ppVar5->node);
+        uVar4 = uVar4 + 1;
+        ppVar5 = ppVar5 + 1;
+        pathNodeIndexListOut[*pathNodeListOutCount] = uVar1;
+        *pathNodeListOutCount = *pathNodeListOutCount + 1;
+      } while (uVar4 < uVar2);
     }
   }
   return;
@@ -5532,49 +5531,49 @@ GetPathNodeListForSightToPathNodeCheck
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetNearNodeListForSightToPathNodeCheck(scrContext_t *param_1,gentity_s *param_2)
+void __cdecl Scr_GetNearNodeListForSightToPathNodeCheck(scrContext_t *scrContext,gentity_s *pEntity)
 
 {
   ushort uVar1;
   ushort uVar2;
-  scrContext_t *psVar3;
-  int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  pathnode_t *ppVar7;
-  float fVar8;
+  scrContext_t *scrContext_00;
+  int iVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  pathnode_t *node;
+  float maxRadius;
   undefined1 auStackY_498 [32];
   uint local_468 [4];
   ushort local_458 [512];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_498;
-  fVar8 = Scr_GetFloat(param_1,0);
+  maxRadius = Scr_GetFloat(scrContext,0);
   memset(local_458,0,0x400);
   GetPathNodeListForSightToPathNodeCheck
-            (&(param_2->r).currentOrigin,fVar8,local_458,0x200,local_468);
-  Scr_MakeArray(param_1);
-  uVar6 = 0;
+            (&(pEntity->r).currentOrigin,maxRadius,local_458,0x200,local_468);
+  Scr_MakeArray(scrContext);
+  uVar5 = 0;
   if (local_468[0] != 0) {
     do {
-      uVar2 = local_458[uVar6];
-      iVar4 = g_path.actualNodeCount - pathData.zoneCount;
+      uVar2 = local_458[uVar5];
+      iVar3 = g_path.actualNodeCount - pathData.zoneCount;
       uVar1 = Path_ConvertNodeToIndex(pathData.nodes + uVar2);
-      if (iVar4 <= (int)(uint)uVar1) {
+      if (iVar3 <= (int)(uint)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1112,
                            ASSERT_TYPE_ASSERT,
                            "(Path_ConvertNodeToIndex( &pathData.nodes[ pathNodeIndexList[i] ] ) < Path_NodeCount())"
                            ,"%s");
       }
-      ppVar7 = pathData.nodes + uVar2;
-      psVar3 = ScriptContext_Server();
-      uVar2 = Path_ConvertNodeToIndex(ppVar7);
-      Scr_AddEntityNum(psVar3,(uint)uVar2,ENTITY_CLASS_PATHNODE);
-      Scr_AddArray(param_1);
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < local_468[0]);
+      node = pathData.nodes + uVar2;
+      scrContext_00 = ScriptContext_Server();
+      uVar2 = Path_ConvertNodeToIndex(node);
+      Scr_AddEntityNum(scrContext_00,(uint)uVar2,ENTITY_CLASS_PATHNODE);
+      Scr_AddArray(scrContext);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < local_468[0]);
   }
   return;
 }
@@ -5599,7 +5598,7 @@ void __cdecl Scr_GetNearNodeListForSightToPathNodeCheck(scrContext_t *param_1,ge
 /* WARNING: Enum "LOSPrecomputeStates": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
+void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -5613,7 +5612,7 @@ void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
   ulonglong uVar9;
   ulonglong uVar10;
   float fVar11;
-  float fVar12;
+  float value;
   undefined1 auStackY_24a8 [32];
   uint local_2468;
   ushort local_2458 [512];
@@ -5621,18 +5620,18 @@ void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_24a8;
-  uVar5 = BGScr_Main_GetArrayObject(param_1,0);
-  uVar6 = BGScr_Main_GetArrayObject(param_1,1);
-  uVar7 = GetArraySize(param_1,uVar5);
+  uVar5 = BGScr_Main_GetArrayObject(scrContext,0);
+  uVar6 = BGScr_Main_GetArrayObject(scrContext,1);
+  uVar7 = GetArraySize(scrContext,uVar5);
   if (uVar7 == 0) {
-    Scr_Error(COM_ERR_2498,param_1,
+    Scr_Error(COM_ERR_2498,scrContext,
               "precomputedlosdatatest requires non empty node lists, this means a entity in the map has no path node nearby!"
              );
   }
   else {
-    uVar7 = GetArraySize(param_1,uVar6);
+    uVar7 = GetArraySize(scrContext,uVar6);
     if (uVar7 == 0) {
-      Scr_Error(COM_ERR_2499,param_1,
+      Scr_Error(COM_ERR_2499,scrContext,
                 "precomputedlosdatatest requires non empty node lists, this means a spawn point in the map has no path node nearby!"
                );
     }
@@ -5645,21 +5644,21 @@ void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
           memset(local_2058,0,0x2000);
           memset(local_2058,0,0x400);
           memset(local_2458,0,0x400);
-          uVar5 = FindFirstSibling(param_1,uVar5);
+          uVar5 = FindFirstSibling(scrContext,uVar5);
           uVar10 = 0;
           while (uVar5 != 0) {
-            uVar7 = FindObject(param_1,uVar5);
+            uVar7 = FindObject(scrContext,uVar5);
             if (uVar7 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1165,
                                  ASSERT_TYPE_ASSERT,"( objectIdPathNode )","%s");
             }
-            VVar2 = GetObjectType(param_1,uVar7);
+            VVar2 = GetObjectType(scrContext,uVar7);
             uVar9 = uVar10;
             if (VVar2 == VAR_ENTITY) {
-              sVar8 = Scr_GetEntityIdRef(param_1,uVar7);
+              sVar8 = Scr_GetEntityIdRef(scrContext,uVar7);
               if (sVar8.entclass != ENTITY_CLASS_PATHNODE) {
-                Scr_ParamError(COM_ERR_2502,param_1,uVar7,
+                Scr_ParamError(COM_ERR_2502,scrContext,uVar7,
                                "entity path node list included an index that is not a pathnode");
               }
               if (g_path.actualNodeCount - pathData.zoneCount <= sVar8.entnum) {
@@ -5676,23 +5675,23 @@ void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
               local_2458[uVar10] = uVar4;
             }
             local_2468 = (uint)uVar9;
-            uVar5 = FindNextSibling(param_1,uVar5);
+            uVar5 = FindNextSibling(scrContext,uVar5);
             uVar10 = uVar9;
           }
           uVar10 = 0;
-          for (uVar5 = FindFirstSibling(param_1,uVar6); uVar5 != 0;
-              uVar5 = FindNextSibling(param_1,uVar5)) {
-            uVar6 = FindObject(param_1,uVar5);
+          for (uVar5 = FindFirstSibling(scrContext,uVar6); uVar5 != 0;
+              uVar5 = FindNextSibling(scrContext,uVar5)) {
+            uVar6 = FindObject(scrContext,uVar5);
             if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1180,
                                  ASSERT_TYPE_ASSERT,"( objectIdPathNode )","%s");
             }
-            VVar2 = GetObjectType(param_1,uVar6);
+            VVar2 = GetObjectType(scrContext,uVar6);
             if (VVar2 == VAR_ENTITY) {
-              sVar8 = Scr_GetEntityIdRef(param_1,uVar6);
+              sVar8 = Scr_GetEntityIdRef(scrContext,uVar6);
               if (sVar8.entclass != ENTITY_CLASS_PATHNODE) {
-                Scr_ParamError(COM_ERR_2503,param_1,uVar6,
+                Scr_ParamError(COM_ERR_2503,scrContext,uVar6,
                                "spawn point path node list included an index that is not a pathnode"
                               );
               }
@@ -5714,23 +5713,23 @@ void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
                             (&g_losPrecomputeData,local_2058,(uint)uVar10,local_2458,local_2468);
           bVar3 = truncate_cast<unsigned_char,int>((uint)(uVar4 >> 8));
           fVar11 = 255.0;
-          fVar12 = (255.0 - (float)bVar3) * 0.003921569;
+          value = (255.0 - (float)bVar3) * 0.003921569;
           bVar3 = truncate_cast<unsigned_char,int>(uVar4 & 0xff);
           fVar11 = fVar11 - (float)bVar3;
-          Scr_MakeArray(param_1);
-          Scr_AddFloat(param_1,fVar11 * 0.003921569);
-          Scr_AddArray(param_1);
-          Scr_AddFloat(param_1,fVar12);
-          Scr_AddArray(param_1);
+          Scr_MakeArray(scrContext);
+          Scr_AddFloat(scrContext,fVar11 * 0.003921569);
+          Scr_AddArray(scrContext);
+          Scr_AddFloat(scrContext,value);
+          Scr_AddArray(scrContext);
         }
         else {
-          Scr_Error(COM_ERR_2501,param_1,
+          Scr_Error(COM_ERR_2501,scrContext,
                     "precomputedlosdatatest requires a generated data file for LOS data, this map appears to not have one, script should call GetIsLOSDataFileLoaded before precomputedlosdatatest!"
                    );
         }
       }
       else {
-        Scr_Error(COM_ERR_2500,param_1,
+        Scr_Error(COM_ERR_2500,scrContext,
                   "precomputedlosdatatest requires the system to be enabled with dvar sv_usePrecomputedLOSData set via the playlist"
                  );
       }
@@ -5755,41 +5754,41 @@ void __cdecl Scr_PrecomputedLOSDataSightTest(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_PathSightTest(scrContext_t *param_1)
+void __cdecl Scr_PathSightTest(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   uint uVar2;
   uint uVar3;
+  uint id;
   uint uVar4;
-  uint uVar5;
-  int iVar6;
-  scr_entref_t sVar7;
-  int iVar8;
-  pathnode_t *ppVar9;
+  int iVar5;
+  scr_entref_t sVar6;
+  int value;
+  pathnode_t *node0;
   
-  uVar2 = BGScr_Main_GetArrayObject(param_1,0);
-  uVar3 = GetArraySize(param_1,uVar2);
-  iVar8 = 1;
-  uVar4 = BGScr_Main_GetArrayObject(param_1,1);
-  uVar5 = GetArraySize(param_1,uVar4);
-  if ((uVar3 != 0) && (uVar5 != 0)) {
-    for (uVar2 = FindFirstSibling(param_1,uVar2); uVar2 != 0; uVar2 = FindNextSibling(param_1,uVar2)
-        ) {
-      uVar3 = FindObject(param_1,uVar2);
+  uVar2 = BGScr_Main_GetArrayObject(scrContext,0);
+  uVar3 = GetArraySize(scrContext,uVar2);
+  value = 1;
+  id = BGScr_Main_GetArrayObject(scrContext,1);
+  uVar4 = GetArraySize(scrContext,id);
+  if ((uVar3 != 0) && (uVar4 != 0)) {
+    for (uVar2 = FindFirstSibling(scrContext,uVar2); uVar2 != 0;
+        uVar2 = FindNextSibling(scrContext,uVar2)) {
+      uVar3 = FindObject(scrContext,uVar2);
       if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x11c8,
                            ASSERT_TYPE_ASSERT,"( objectId_A )","%s");
       }
-      VVar1 = GetObjectType(param_1,uVar3);
+      VVar1 = GetObjectType(scrContext,uVar3);
       if (VVar1 == VAR_ENTITY) {
-        sVar7 = Scr_GetEntityIdRef(param_1,uVar3);
-        if (sVar7.entclass != ENTITY_CLASS_PATHNODE) {
-          Scr_ParamError(COM_ERR_2504,param_1,uVar3,
+        sVar6 = Scr_GetEntityIdRef(scrContext,uVar3);
+        if (sVar6.entclass != ENTITY_CLASS_PATHNODE) {
+          Scr_ParamError(COM_ERR_2504,scrContext,uVar3,
                          "list A included an index that is not a pathnode");
         }
-        if (g_path.actualNodeCount - pathData.zoneCount <= sVar7.entnum) {
+        if (g_path.actualNodeCount - pathData.zoneCount <= sVar6.entnum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x11d4,
                              ASSERT_TYPE_ASSERT,
@@ -5797,23 +5796,23 @@ void __cdecl Scr_PathSightTest(scrContext_t *param_1)
                              "entRef_A.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)")
           ;
         }
-        ppVar9 = pathData.nodes + ((ulonglong)sVar7 & 0xffffffff);
-        for (uVar3 = FindFirstSibling(param_1,uVar4); uVar3 != 0;
-            uVar3 = FindNextSibling(param_1,uVar3)) {
-          uVar5 = FindObject(param_1,uVar3);
-          if (uVar5 == 0) {
+        node0 = pathData.nodes + ((ulonglong)sVar6 & 0xffffffff);
+        for (uVar3 = FindFirstSibling(scrContext,id); uVar3 != 0;
+            uVar3 = FindNextSibling(scrContext,uVar3)) {
+          uVar4 = FindObject(scrContext,uVar3);
+          if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x11da,
                                ASSERT_TYPE_ASSERT,"( objectId_B )","%s");
           }
-          VVar1 = GetObjectType(param_1,uVar5);
+          VVar1 = GetObjectType(scrContext,uVar4);
           if (VVar1 == VAR_ENTITY) {
-            sVar7 = Scr_GetEntityIdRef(param_1,uVar5);
-            if (sVar7.entclass != ENTITY_CLASS_PATHNODE) {
-              Scr_ParamError(COM_ERR_2505,param_1,uVar5,
+            sVar6 = Scr_GetEntityIdRef(scrContext,uVar4);
+            if (sVar6.entclass != ENTITY_CLASS_PATHNODE) {
+              Scr_ParamError(COM_ERR_2505,scrContext,uVar4,
                              "list B included an index that is not a pathnode");
             }
-            if (g_path.actualNodeCount - pathData.zoneCount <= sVar7.entnum) {
+            if (g_path.actualNodeCount - pathData.zoneCount <= sVar6.entnum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x11e6,
                                  ASSERT_TYPE_ASSERT,
@@ -5821,16 +5820,16 @@ void __cdecl Scr_PathSightTest(scrContext_t *param_1)
                                  "entRef_B.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)"
                                 );
             }
-            iVar6 = Path_NodesVisible(ppVar9,pathData.nodes + ((ulonglong)sVar7 & 0xffffffff));
-            if (iVar6 != 0) goto LAB_141225c81;
+            iVar5 = Path_NodesVisible(node0,pathData.nodes + ((ulonglong)sVar6 & 0xffffffff));
+            if (iVar5 != 0) goto LAB_141225c81;
           }
         }
       }
     }
   }
-  iVar8 = 0;
+  value = 0;
 LAB_141225c81:
-  Scr_AddBool(param_1,iVar8);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -5844,10 +5843,10 @@ LAB_141225c81:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetNodesInRadius(scrContext_t *param_1)
+void __cdecl Scr_GetNodesInRadius(scrContext_t *scrContext)
 
 {
-  GetNodesInRadius(param_1,0);
+  GetNodesInRadius(scrContext,0);
   return;
 }
 
@@ -5861,10 +5860,10 @@ void __cdecl Scr_GetNodesInRadius(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetNodesInRadiusSorted(scrContext_t *param_1)
+void __cdecl Scr_GetNodesInRadiusSorted(scrContext_t *scrContext)
 
 {
-  GetNodesInRadius(param_1,1);
+  GetNodesInRadius(scrContext,1);
   return;
 }
 
@@ -5881,26 +5880,26 @@ void __cdecl Scr_GetNodesInRadiusSorted(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetClosestNodeInSight(scrContext_t *param_1)
+void __cdecl Scr_GetClosestNodeInSight(scrContext_t *scrContext)
 
 {
   ushort uVar1;
-  pathnode_t *ppVar2;
-  scrContext_t *psVar3;
+  pathnode_t *node;
+  scrContext_t *scrContext_00;
   undefined1 auStack_48 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  Scr_GetVector(param_1,0,&local_28);
-  ppVar2 = Path_NearestNodeForLineOfSight(&local_28,0x2020011,(PathBlockPlanes *)0x0);
-  if (ppVar2 == (pathnode_t *)0x0) {
-    Scr_AddUndefined(param_1);
+  Scr_GetVector(scrContext,0,&local_28);
+  node = Path_NearestNodeForLineOfSight(&local_28,0x2020011,(PathBlockPlanes *)0x0);
+  if (node == (pathnode_t *)0x0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    psVar3 = ScriptContext_Server();
-    uVar1 = Path_ConvertNodeToIndex(ppVar2);
-    Scr_AddEntityNum(psVar3,(uint)uVar1,ENTITY_CLASS_PATHNODE);
+    scrContext_00 = ScriptContext_Server();
+    uVar1 = Path_ConvertNodeToIndex(node);
+    Scr_AddEntityNum(scrContext_00,(uint)uVar1,ENTITY_CLASS_PATHNODE);
   }
   return;
 }
@@ -5918,33 +5917,33 @@ void __cdecl Scr_GetClosestNodeInSight(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_GetLinkedNodes(scrContext_t *param_1)
+void __cdecl Scr_GetLinkedNodes(scrContext_t *scrContext)
 
 {
   ushort uVar1;
   pathnode_t *ppVar2;
-  scrContext_t *psVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  pathnode_t *ppVar7;
+  scrContext_t *scrContext_00;
+  ulonglong uVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  pathnode_t *node;
   
-  ppVar2 = Scr_GetPathnode(param_1,0);
-  Scr_MakeArray(param_1);
-  uVar4 = 0;
-  uVar6 = uVar4;
+  ppVar2 = Scr_GetPathnode(scrContext,0);
+  Scr_MakeArray(scrContext);
+  uVar3 = 0;
+  uVar5 = uVar3;
   if ((ppVar2->constant).totalLinkCount != 0) {
     do {
-      ppVar7 = pathData.nodes +
-               *(ushort *)(((ppVar2->constant).Links)->ubBadPlaceCount + (uVar4 - 5));
-      psVar3 = ScriptContext_Server();
-      uVar1 = Path_ConvertNodeToIndex(ppVar7);
-      Scr_AddEntityNum(psVar3,(uint)uVar1,ENTITY_CLASS_PATHNODE);
-      Scr_AddArray(param_1);
-      uVar4 = uVar4 + 0xc;
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < (int)(uint)(ppVar2->constant).totalLinkCount);
+      node = pathData.nodes + *(ushort *)(((ppVar2->constant).Links)->ubBadPlaceCount + (uVar3 - 5))
+      ;
+      scrContext_00 = ScriptContext_Server();
+      uVar1 = Path_ConvertNodeToIndex(node);
+      Scr_AddEntityNum(scrContext_00,(uint)uVar1,ENTITY_CLASS_PATHNODE);
+      Scr_AddArray(scrContext);
+      uVar3 = uVar3 + 0xc;
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while ((int)uVar4 < (int)(uint)(ppVar2->constant).totalLinkCount);
   }
   return;
 }
@@ -5965,52 +5964,52 @@ void __cdecl Scr_GetLinkedNodes(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_GetValidCoverPeekOuts(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_GetValidCoverPeekOuts(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   bool bVar2;
-  ushort uVar3;
-  pathnode_t *ppVar4;
+  ushort iNode;
+  pathnode_t *ppVar3;
   
-  if (param_2.entclass == ENTITY_CLASS_PATHNODE) {
-    if (g_path.actualNodeCount - pathData.zoneCount <= param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_PATHNODE) {
+    if (g_path.actualNodeCount - pathData.zoneCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1266,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entref.entnum ) < (unsigned)( Path_NodeCount() )",
                          "entref.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
     }
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
-    bVar2 = Path_NodeValid(uVar3);
+    iNode = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
+    bVar2 = Path_NodeValid(iNode);
     if (!bVar2) {
-      Scr_Error(COM_ERR_2506,param_1,"GetValidCoverPeekOuts: called on despawned pathnode.");
+      Scr_Error(COM_ERR_2506,scrContext,"GetValidCoverPeekOuts: called on despawned pathnode.");
       return;
     }
-    ppVar4 = pathData.nodes + ((ulonglong)param_2 & 0xffffffff);
-    Scr_MakeArray(param_1);
-    uVar1 = (ppVar4->constant).spawnflags;
+    ppVar3 = pathData.nodes + ((ulonglong)entref & 0xffffffff);
+    Scr_MakeArray(scrContext);
+    uVar1 = (ppVar3->constant).spawnflags;
     if ((((uVar1 >> 0x14 & 1) != 0) && ((uVar1 & 8) == 0)) ||
        (((uVar1 >> 9 & 1) != 0 && ((uVar1 & 4) == 0)))) {
-      Scr_AddConstString(param_1,scr_const.over);
-      Scr_AddArray(param_1);
+      Scr_AddConstString(scrContext,scr_const.over);
+      Scr_AddArray(scrContext);
     }
-    uVar1 = (ppVar4->constant).spawnflags;
+    uVar1 = (ppVar3->constant).spawnflags;
     if ((((uVar1 >> 0x15 & 1) != 0) && ((uVar1 & 8) == 0)) ||
        (((uVar1 >> 10 & 1) != 0 && ((uVar1 & 0x204) == 0)))) {
-      Scr_AddConstString(param_1,scr_const.left);
-      Scr_AddArray(param_1);
+      Scr_AddConstString(scrContext,scr_const.left);
+      Scr_AddArray(scrContext);
     }
-    uVar1 = (ppVar4->constant).spawnflags;
+    uVar1 = (ppVar3->constant).spawnflags;
     if ((((uVar1 >> 0x16 & 1) != 0) && ((uVar1 & 8) == 0)) ||
        (((uVar1 >> 0xb & 1) != 0 && ((uVar1 & 0x204) == 0)))) {
-      Scr_AddConstString(param_1,scr_const.right);
-      Scr_AddArray(param_1);
+      Scr_AddConstString(scrContext,scr_const.right);
+      Scr_AddArray(scrContext);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_2507,param_1,"GetValidCoverPeekOuts not called on pathnode. ");
+    Scr_Error(COM_ERR_2507,scrContext,"GetValidCoverPeekOuts not called on pathnode. ");
   }
   return;
 }
@@ -6031,71 +6030,72 @@ void __cdecl ScrCmd_GetValidCoverPeekOuts(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrCmd_GetValidCoverMultiNodeTypes(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_GetValidCoverMultiNodeTypes(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  pathnode_t *ppVar5;
+  ushort iNode;
+  ulonglong uVar2;
+  uint uVar3;
+  pathnode_t *ppVar4;
   
-  if (param_2.entclass == ENTITY_CLASS_PATHNODE) {
-    if (g_path.actualNodeCount - pathData.zoneCount <= param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_PATHNODE) {
+    if (g_path.actualNodeCount - pathData.zoneCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x12a9,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entref.entnum ) < (unsigned)( Path_NodeCount() )",
                          "entref.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
     }
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
-    bVar1 = Path_NodeValid(uVar2);
+    iNode = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
+    bVar1 = Path_NodeValid(iNode);
     if (!bVar1) {
-      Scr_Error(COM_ERR_2508,param_1,"GetValidCoverMultiNodeTypes: called on despawned pathnode.");
+      Scr_Error(COM_ERR_2508,scrContext,"GetValidCoverMultiNodeTypes: called on despawned pathnode."
+               );
       return;
     }
-    ppVar5 = pathData.nodes + ((ulonglong)param_2 & 0xffffffff);
-    if ((ppVar5->constant).type != 0x1f) {
-      Scr_Error(COM_ERR_2509,param_1,"GetValidCoverMultiNodeTypes: not called on Cover Multi node.")
-      ;
+    ppVar4 = pathData.nodes + ((ulonglong)entref & 0xffffffff);
+    if ((ppVar4->constant).type != 0x1f) {
+      Scr_Error(COM_ERR_2509,scrContext,
+                "GetValidCoverMultiNodeTypes: not called on Cover Multi node.");
       return;
     }
-    Scr_MakeArray(param_1);
-    uVar4 = (ppVar5->constant).spawnflags;
-    if (((uVar4 >> 0x14 & 1) != 0) && ((uVar4 & 8) == 0)) {
-      Scr_AddConstString(param_1,scr_const.cover_crouch_cc);
-      Scr_AddArray(param_1);
-      uVar4 = (ppVar5->constant).spawnflags;
+    Scr_MakeArray(scrContext);
+    uVar3 = (ppVar4->constant).spawnflags;
+    if (((uVar3 >> 0x14 & 1) != 0) && ((uVar3 & 8) == 0)) {
+      Scr_AddConstString(scrContext,scr_const.cover_crouch_cc);
+      Scr_AddArray(scrContext);
+      uVar3 = (ppVar4->constant).spawnflags;
     }
-    uVar3 = (ulonglong)uVar4;
-    if (((uVar4 >> 9 & 1) != 0) && ((uVar4 & 4) == 0)) {
-      Scr_AddConstString(param_1,scr_const.cover_stand_cc);
-      Scr_AddArray(param_1);
-      uVar3 = (ulonglong)(ppVar5->constant).spawnflags;
+    uVar2 = (ulonglong)uVar3;
+    if (((uVar3 >> 9 & 1) != 0) && ((uVar3 & 4) == 0)) {
+      Scr_AddConstString(scrContext,scr_const.cover_stand_cc);
+      Scr_AddArray(scrContext);
+      uVar2 = (ulonglong)(ppVar4->constant).spawnflags;
     }
-    if (((uVar3 >> 0x15 & 1) != 0) && ((uVar3 & 8) == 0)) {
-      Scr_AddConstString(param_1,scr_const.cover_left_crouch_cc);
-      Scr_AddArray(param_1);
-      uVar3 = (ulonglong)(ppVar5->constant).spawnflags;
+    if (((uVar2 >> 0x15 & 1) != 0) && ((uVar2 & 8) == 0)) {
+      Scr_AddConstString(scrContext,scr_const.cover_left_crouch_cc);
+      Scr_AddArray(scrContext);
+      uVar2 = (ulonglong)(ppVar4->constant).spawnflags;
     }
-    if (((uVar3 >> 10 & 1) != 0) && ((uVar3 & 0x204) == 0)) {
-      Scr_AddConstString(param_1,scr_const.cover_left_cc);
-      Scr_AddArray(param_1);
-      uVar3 = (ulonglong)(ppVar5->constant).spawnflags;
+    if (((uVar2 >> 10 & 1) != 0) && ((uVar2 & 0x204) == 0)) {
+      Scr_AddConstString(scrContext,scr_const.cover_left_cc);
+      Scr_AddArray(scrContext);
+      uVar2 = (ulonglong)(ppVar4->constant).spawnflags;
     }
-    if (((uVar3 >> 0x16 & 1) != 0) && ((uVar3 & 8) == 0)) {
-      Scr_AddConstString(param_1,scr_const.cover_right_crouch_cc);
-      Scr_AddArray(param_1);
-      uVar3 = (ulonglong)(ppVar5->constant).spawnflags;
+    if (((uVar2 >> 0x16 & 1) != 0) && ((uVar2 & 8) == 0)) {
+      Scr_AddConstString(scrContext,scr_const.cover_right_crouch_cc);
+      Scr_AddArray(scrContext);
+      uVar2 = (ulonglong)(ppVar4->constant).spawnflags;
     }
-    if (((uVar3 >> 0xb & 1) != 0) && ((uVar3 & 0x204) == 0)) {
-      Scr_AddConstString(param_1,scr_const.cover_right_cc);
-      Scr_AddArray(param_1);
+    if (((uVar2 >> 0xb & 1) != 0) && ((uVar2 & 0x204) == 0)) {
+      Scr_AddConstString(scrContext,scr_const.cover_right_cc);
+      Scr_AddArray(scrContext);
       return;
     }
   }
   else {
-    Scr_Error(COM_ERR_2510,param_1,"GetValidCoverMultiNodeTypes: not called on pathnode. ");
+    Scr_Error(COM_ERR_2510,scrContext,"GetValidCoverMultiNodeTypes: not called on pathnode. ");
   }
   return;
 }
@@ -6115,34 +6115,34 @@ void __cdecl ScrCmd_GetValidCoverMultiNodeTypes(scrContext_t *param_1,scr_entref
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_IsNodeLMGMountable(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_IsNodeLMGMountable(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort iNode;
   
-  if (param_2.entclass != ENTITY_CLASS_PATHNODE) {
-    Scr_Error(COM_ERR_2512,param_1,"IsNodeLMGMountable not called on pathnode. ");
+  if (entref.entclass != ENTITY_CLASS_PATHNODE) {
+    Scr_Error(COM_ERR_2512,scrContext,"IsNodeLMGMountable not called on pathnode. ");
     return;
   }
-  if (g_path.actualNodeCount - pathData.zoneCount <= param_2.entnum) {
+  if (g_path.actualNodeCount - pathData.zoneCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x12f6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entref.entnum ) < (unsigned)( Path_NodeCount() )",
                        "entref.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
-  bVar1 = Path_NodeValid(uVar2);
+  iNode = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
+  bVar1 = Path_NodeValid(iNode);
   if (!bVar1) {
-    Scr_Error(COM_ERR_2511,param_1,"IsNodeLMGMountable: called on despawned pathnode.");
+    Scr_Error(COM_ERR_2511,scrContext,"IsNodeLMGMountable: called on despawned pathnode.");
     return;
   }
-  if ((pathData.nodes[(ulonglong)param_2 & 0xffffffff].constant.spawnflags & 0x10000) != 0) {
-    Scr_AddBool(param_1,1);
+  if ((pathData.nodes[(ulonglong)entref & 0xffffffff].constant.spawnflags & 0x10000) != 0) {
+    Scr_AddBool(scrContext,1);
     return;
   }
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -6150,7 +6150,7 @@ void __cdecl ScrCmd_IsNodeLMGMountable(scrContext_t *param_1,scr_entref_t param_
 // 14120E2D0  Path_DoesNodeAllowStance  (game/pathnode.cpp:4879)
 // global scr_const 14c9b4288 HighGlobal scr_string_t (4)
 
-bool __cdecl Path_DoesNodeAllowStance(pathnode_t *param_1,scr_string_t param_2)
+bool __cdecl Path_DoesNodeAllowStance(pathnode_t *node,scr_string_t stance)
 
 {
   ushort uVar1;
@@ -6158,45 +6158,45 @@ bool __cdecl Path_DoesNodeAllowStance(pathnode_t *param_1,scr_string_t param_2)
   uint uVar3;
   ushort uVar4;
   
-  if (param_2 == scr_const.stand) {
+  if (stance == scr_const.stand) {
     uVar3 = 4;
   }
-  else if (param_2 == scr_const.crouch) {
+  else if (stance == scr_const.crouch) {
     uVar3 = 8;
   }
   else {
     uVar3 = 0;
-    if (param_2 == scr_const.prone) {
+    if (stance == scr_const.prone) {
       uVar3 = 0x10;
     }
   }
-  uVar2 = (param_1->constant).spawnflags;
+  uVar2 = (node->constant).spawnflags;
   if ((uVar3 & uVar2) != 0) {
     return false;
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (node->constant).type;
   if ((1 << ((byte)uVar1 & 0x1f) & 0x82641efcU) == 0) {
     return true;
   }
   uVar4 = uVar1;
   if (uVar1 == 0x1f) {
-    uVar4 = (param_1->dynamic).field4_0x1e.turretEntNumber;
+    uVar4 = (node->dynamic).field4_0x1e.turretEntNumber;
   }
   if (uVar4 == 7) {
-    if (param_2 == scr_const.stand) {
+    if (stance == scr_const.stand) {
       uVar3 = 0x400;
     }
     else {
-      if (param_2 != scr_const.crouch) goto LAB_14120e3c4;
+      if (stance != scr_const.crouch) goto LAB_14120e3c4;
       uVar3 = 0x200000;
     }
   }
   else if (uVar4 == 6) {
-    if (param_2 == scr_const.stand) {
+    if (stance == scr_const.stand) {
       uVar3 = 0x800;
     }
     else {
-      if (param_2 != scr_const.crouch) goto LAB_14120e3c4;
+      if (stance != scr_const.crouch) goto LAB_14120e3c4;
       uVar3 = 0x400000;
     }
   }
@@ -6206,7 +6206,7 @@ bool __cdecl Path_DoesNodeAllowStance(pathnode_t *param_1,scr_string_t param_2)
     }
     else {
       if (uVar4 != 2) {
-        if ((uVar4 == 5) && (param_2 != scr_const.prone)) {
+        if ((uVar4 == 5) && (stance != scr_const.prone)) {
           return false;
         }
         goto LAB_14120e3c4;
@@ -6222,7 +6222,7 @@ bool __cdecl Path_DoesNodeAllowStance(pathnode_t *param_1,scr_string_t param_2)
     return false;
   }
 LAB_14120e3c4:
-  if (((param_2 == scr_const.stand) && ((ushort)(uVar4 - 6) < 2)) && ((uVar2 >> 9 & 1) != 0)) {
+  if (((stance == scr_const.stand) && ((ushort)(uVar4 - 6) < 2)) && ((uVar2 >> 9 & 1) != 0)) {
     return false;
   }
   return true;
@@ -6232,7 +6232,7 @@ LAB_14120e3c4:
 // 141213C00  Path_GetHighestNodeStance  (game/pathnode.cpp:4955)
 // global scr_const 14c9b4288 HighGlobal scr_string_t (4)
 
-scr_string_t __cdecl Path_GetHighestNodeStance(pathnode_t *param_1)
+scr_string_t __cdecl Path_GetHighestNodeStance(pathnode_t *node)
 
 {
   bool bVar1;
@@ -6240,13 +6240,13 @@ scr_string_t __cdecl Path_GetHighestNodeStance(pathnode_t *param_1)
   scr_string_t sVar3;
   
   sVar3 = scr_const.stand;
-  bVar1 = Path_DoesNodeAllowStance(param_1,scr_const.stand);
+  bVar1 = Path_DoesNodeAllowStance(node,scr_const.stand);
   sVar2 = scr_const.crouch;
   if (!bVar1) {
-    bVar1 = Path_DoesNodeAllowStance(param_1,scr_const.crouch);
+    bVar1 = Path_DoesNodeAllowStance(node,scr_const.crouch);
     sVar3 = sVar2;
     if (!bVar1) {
-      bVar1 = Path_DoesNodeAllowStance(param_1,scr_const.prone);
+      bVar1 = Path_DoesNodeAllowStance(node,scr_const.prone);
       sVar2 = 0;
       if (bVar1) {
         sVar2 = scr_const.prone;
@@ -6264,13 +6264,13 @@ scr_string_t __cdecl Path_GetHighestNodeStance(pathnode_t *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl GetNodeExposedOffset(pathnode_t *param_1,vec3_t *param_2)
+void __cdecl GetNodeExposedOffset(pathnode_t *inNode,vec3_t *outOffset)
 
 {
   undefined4 uVar1;
-  scr_string_t sVar2;
-  ai_stance_e aVar3;
-  ushort uVar4;
+  scr_string_t stance;
+  ai_stance_e stance_00;
+  ushort nodeType;
   undefined1 auStackY_98 [32];
   vec3_t local_68;
   tmat33_t<vec3_t> local_58;
@@ -6278,38 +6278,38 @@ void __cdecl GetNodeExposedOffset(pathnode_t *param_1,vec3_t *param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
-  sVar2 = Path_GetHighestNodeStance(param_1);
-  if (sVar2 == 0) {
-    sVar2 = scr_const.crouch;
+  *(undefined8 *)outOffset = 0;
+  outOffset->v[2] = 0.0;
+  stance = Path_GetHighestNodeStance(inNode);
+  if (stance == 0) {
+    stance = scr_const.crouch;
   }
-  aVar3 = AI_StringToStance(sVar2);
-  uVar4 = (param_1->constant).type;
-  if (uVar4 == 0x1f) {
-    uVar4 = (param_1->dynamic).field4_0x1e.coverMultiType;
+  stance_00 = AI_StringToStance(stance);
+  nodeType = (inNode->constant).type;
+  if (nodeType == 0x1f) {
+    nodeType = (inNode->dynamic).field4_0x1e.coverMultiType;
   }
-  GetNodeExposedEyeOffset(uVar4,aVar3,&local_68);
+  GetNodeExposedEyeOffset(nodeType,stance_00,&local_68);
   uVar1 = local_68.v[0];
   local_68.v[0] = local_68.v[1];
   local_68.v[1] = (float)uVar1;
-  pathnode_t::GetAngles(param_1,&local_30);
+  pathnode_t::GetAngles(inNode,&local_30);
   AnglesToAxis(&local_30,&local_58);
   local_58._12_4_ = -(float)local_58._12_4_;
   local_58._16_4_ = -(float)local_58._16_4_;
   local_58._20_4_ = -(float)local_58._20_4_;
-  if (&local_68 == param_2) {
+  if (&local_68 == outOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  param_2->v[0] =
+  outOffset->v[0] =
        (float)local_58._12_4_ * local_68.v[1] + local_68.v[0] * (float)local_58._0_4_ +
        local_68.v[2] * (float)local_58._24_4_;
-  param_2->v[1] =
+  outOffset->v[1] =
        local_68.v[0] * (float)local_58._4_4_ + (float)local_58._16_4_ * local_68.v[1] +
        local_68.v[2] * (float)local_58._28_4_;
-  param_2->v[2] =
+  outOffset->v[2] =
        local_68.v[0] * (float)local_58._8_4_ + (float)local_58._20_4_ * local_68.v[1] +
        local_68.v[2] * (float)local_58._32_4_;
   return;
@@ -6333,17 +6333,17 @@ void __cdecl GetNodeExposedOffset(pathnode_t *param_1,vec3_t *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_GetNodeOffset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_GetNodeOffset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   undefined4 uVar1;
   bool bVar2;
   ushort uVar3;
-  scr_string_t sVar4;
-  ai_stance_e aVar5;
-  ComErrorCode CVar6;
-  pathnode_t *this;
-  char *pcVar7;
+  scr_string_t stance;
+  ai_stance_e stance_00;
+  ComErrorCode uniqueErrorCode;
+  pathnode_t *node;
+  char *error;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   float local_58;
@@ -6354,39 +6354,39 @@ void __cdecl ScrCmd_GetNodeOffset(scrContext_t *param_1,scr_entref_t param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2.entclass == ENTITY_CLASS_PATHNODE) {
-    if (g_path.actualNodeCount - pathData.zoneCount <= param_2.entnum) {
+  if (entref.entclass == ENTITY_CLASS_PATHNODE) {
+    if (g_path.actualNodeCount - pathData.zoneCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x13a0,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entref.entnum ) < (unsigned)( Path_NodeCount() )",
                          "entref.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
     }
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
     bVar2 = Path_NodeValid(uVar3);
     if (bVar2) {
-      this = pathData.nodes + ((ulonglong)param_2 & 0xffffffff);
-      if ((this->constant).type == 0x15) {
-        Scr_Error(COM_ERR_6499,param_1,
+      node = pathData.nodes + ((ulonglong)entref & 0xffffffff);
+      if ((node->constant).type == 0x15) {
+        Scr_Error(COM_ERR_6499,scrContext,
                   "nodes of type NODE_COVER_3D are not currently supported by GetNodeOffset_Code.");
       }
       local_58 = 0.0;
       local_54 = 0.0;
       local_50 = 0.0;
-      sVar4 = Path_GetHighestNodeStance(this);
-      if (sVar4 == 0) {
-        sVar4 = scr_const.crouch;
+      stance = Path_GetHighestNodeStance(node);
+      if (stance == 0) {
+        stance = scr_const.crouch;
       }
-      aVar5 = AI_StringToStance(sVar4);
-      uVar3 = (this->constant).type;
+      stance_00 = AI_StringToStance(stance);
+      uVar3 = (node->constant).type;
       if (uVar3 == 0x1f) {
-        uVar3 = (this->dynamic).field4_0x1e.coverMultiType;
+        uVar3 = (node->dynamic).field4_0x1e.coverMultiType;
       }
-      GetNodeExposedEyeOffset(uVar3,aVar5,&local_68);
+      GetNodeExposedEyeOffset(uVar3,stance_00,&local_68);
       uVar1 = local_68.v[0];
       local_68.v[0] = local_68.v[1];
       local_68.v[1] = (float)uVar1;
-      pathnode_t::GetAngles(this,&local_20);
+      pathnode_t::GetAngles(node,&local_20);
       AnglesToAxis(&local_20,&local_48);
       local_58 = ((float)local_48._0_4_ * local_68.v[0] - (float)local_48._12_4_ * local_68.v[1]) +
                  local_68.v[2] * (float)local_48._24_4_;
@@ -6394,17 +6394,17 @@ void __cdecl ScrCmd_GetNodeOffset(scrContext_t *param_1,scr_entref_t param_2)
                  local_68.v[2] * (float)local_48._28_4_;
       local_50 = ((float)local_48._8_4_ * local_68.v[0] - (float)local_48._20_4_ * local_68.v[1]) +
                  local_68.v[2] * (float)local_48._32_4_;
-      Scr_AddVector(param_1,&local_58);
+      Scr_AddVector(scrContext,&local_58);
       return;
     }
-    pcVar7 = "GetNodeOffset_Code: called on despawned pathnode.";
-    CVar6 = COM_ERR_6497;
+    error = "GetNodeOffset_Code: called on despawned pathnode.";
+    uniqueErrorCode = COM_ERR_6497;
   }
   else {
-    pcVar7 = "GetNodeOffset_Code not called on pathnode.";
-    CVar6 = COM_ERR_6498;
+    error = "GetNodeOffset_Code not called on pathnode.";
+    uniqueErrorCode = COM_ERR_6498;
   }
-  Scr_Error(CVar6,param_1,pcVar7);
+  Scr_Error(uniqueErrorCode,scrContext,error);
   return;
 }
 
@@ -6424,35 +6424,35 @@ void __cdecl ScrCmd_GetNodeOffset(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_GetHighestNodeStance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_GetHighestNodeStance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  ushort uVar2;
-  scr_string_t sVar3;
+  ushort iNode;
+  scr_string_t value;
   
-  if (param_2.entclass != ENTITY_CLASS_PATHNODE) {
-    Scr_Error(COM_ERR_2514,param_1,"GetHighestNodeStance not called on pathnode.");
+  if (entref.entclass != ENTITY_CLASS_PATHNODE) {
+    Scr_Error(COM_ERR_2514,scrContext,"GetHighestNodeStance not called on pathnode.");
     return;
   }
-  if (g_path.actualNodeCount - pathData.zoneCount <= param_2.entnum) {
+  if (g_path.actualNodeCount - pathData.zoneCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x13ce,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entref.entnum ) < (unsigned)( Path_NodeCount() )",
                        "entref.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
-  bVar1 = Path_NodeValid(uVar2);
+  iNode = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
+  bVar1 = Path_NodeValid(iNode);
   if (!bVar1) {
-    Scr_Error(COM_ERR_2513,param_1,"GetHighestNodeStance: called on despawned pathnode.");
+    Scr_Error(COM_ERR_2513,scrContext,"GetHighestNodeStance: called on despawned pathnode.");
     return;
   }
-  sVar3 = Path_GetHighestNodeStance(pathData.nodes + ((ulonglong)param_2 & 0xffffffff));
-  if (sVar3 == 0) {
-    sVar3 = scr_const.crouch;
+  value = Path_GetHighestNodeStance(pathData.nodes + ((ulonglong)entref & 0xffffffff));
+  if (value == 0) {
+    value = scr_const.crouch;
   }
-  Scr_AddConstString(param_1,sVar3);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -6471,35 +6471,35 @@ void __cdecl ScrCmd_GetHighestNodeStance(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_DoesNodeAllowStance(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_DoesNodeAllowStance(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  ushort uVar2;
-  scr_string_t sVar3;
-  pathnode_t *ppVar4;
+  ushort iNode;
+  scr_string_t stance;
+  pathnode_t *node;
   
-  if (param_2.entclass != ENTITY_CLASS_PATHNODE) {
-    Scr_Error(COM_ERR_2517,param_1,"DoesNodeAllowStance not called on pathnode.");
+  if (entref.entclass != ENTITY_CLASS_PATHNODE) {
+    Scr_Error(COM_ERR_2517,scrContext,"DoesNodeAllowStance not called on pathnode.");
     return;
   }
-  if (g_path.actualNodeCount - pathData.zoneCount <= param_2.entnum) {
+  if (g_path.actualNodeCount - pathData.zoneCount <= entref.entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x13f8,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entref.entnum ) < (unsigned)( Path_NodeCount() )",
                        "entref.entnum doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
   }
-  uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
-  bVar1 = Path_NodeValid(uVar2);
+  iNode = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
+  bVar1 = Path_NodeValid(iNode);
   if (!bVar1) {
-    Scr_Error(COM_ERR_2516,param_1,"DoesNodeAllowStance: called on despawned pathnode.");
+    Scr_Error(COM_ERR_2516,scrContext,"DoesNodeAllowStance: called on despawned pathnode.");
     return;
   }
-  ppVar4 = pathData.nodes + ((ulonglong)param_2 & 0xffffffff);
-  sVar3 = Scr_GetConstString(param_1,0);
-  bVar1 = Path_DoesNodeAllowStance(ppVar4,sVar3);
-  Scr_AddBool(param_1,(uint)bVar1);
+  node = pathData.nodes + ((ulonglong)entref & 0xffffffff);
+  stance = Scr_GetConstString(scrContext,0);
+  bVar1 = Path_DoesNodeAllowStance(node,stance);
+  Scr_AddBool(scrContext,(uint)bVar1);
   return;
 }
 
@@ -6514,13 +6514,13 @@ void __cdecl ScrCmd_DoesNodeAllowStance(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ScrCmd_IsCoverMultiNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_IsCoverMultiNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   pathnode_t *ppVar1;
   
-  ppVar1 = Path_GetNodeFromEntref(param_1,param_2);
-  Scr_AddBool(param_1,(uint)((ppVar1->constant).type == 0x1f));
+  ppVar1 = Path_GetNodeFromEntref(scrContext,entref);
+  Scr_AddBool(scrContext,(uint)((ppVar1->constant).type == 0x1f));
   return;
 }
 
@@ -6535,10 +6535,10 @@ void __cdecl ScrCmd_IsCoverMultiNode(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrCmd_ReEvaluateMultiNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_ReEvaluateMultiNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  Scr_Error(COM_ERR_2518,param_1,"Dynamic Peekouts disabled");
+  Scr_Error(COM_ERR_2518,scrContext,"Dynamic Peekouts disabled");
   return;
 }
 
@@ -6554,39 +6554,39 @@ void __cdecl ScrCmd_ReEvaluateMultiNode(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl ScrCmd_SetCoverMultiNodeType(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl ScrCmd_SetCoverMultiNodeType(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  scr_string_t sVar1;
-  pathnode_t *ppVar2;
-  char *pcVar3;
+  scr_string_t stringValue;
+  pathnode_t *ppVar1;
+  char *error;
   
-  ppVar2 = Path_GetNodeFromEntref(param_1,param_2);
-  if ((ppVar2->constant).type != 0x1f) {
-    Scr_Error(COM_ERR_2519,param_1,
+  ppVar1 = Path_GetNodeFromEntref(scrContext,entref);
+  if ((ppVar1->constant).type != 0x1f) {
+    Scr_Error(COM_ERR_2519,scrContext,
               "SetCoverMultiNodeType : This function must be called only on cover multi nodes.");
     return;
   }
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.cover_stand_cc) {
-    (ppVar2->dynamic).field4_0x1e.turretEntNumber = 2;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.cover_stand_cc) {
+    (ppVar1->dynamic).field4_0x1e.turretEntNumber = 2;
     return;
   }
-  if (sVar1 == scr_const.cover_crouch_cc) {
-    (ppVar2->dynamic).field4_0x1e.turretEntNumber = 3;
+  if (stringValue == scr_const.cover_crouch_cc) {
+    (ppVar1->dynamic).field4_0x1e.turretEntNumber = 3;
     return;
   }
-  if (sVar1 == scr_const.cover_left_cc) {
-    (ppVar2->dynamic).field4_0x1e.turretEntNumber = 7;
+  if (stringValue == scr_const.cover_left_cc) {
+    (ppVar1->dynamic).field4_0x1e.turretEntNumber = 7;
     return;
   }
-  if (sVar1 == scr_const.cover_right_cc) {
-    (ppVar2->dynamic).field4_0x1e.turretEntNumber = 6;
+  if (stringValue == scr_const.cover_right_cc) {
+    (ppVar1->dynamic).field4_0x1e.turretEntNumber = 6;
     return;
   }
-  SL_ConvertToString(sVar1);
-  pcVar3 = va("SetCoverMultiNodeType : Unsupported node type : %s");
-  Scr_Error(COM_ERR_2520,param_1,pcVar3);
+  SL_ConvertToString(stringValue);
+  error = va("SetCoverMultiNodeType : Unsupported node type : %s");
+  Scr_Error(COM_ERR_2520,scrContext,error);
   return;
 }
 
@@ -6604,26 +6604,26 @@ void __cdecl ScrCmd_SetCoverMultiNodeType(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-pathnode_t * __cdecl Path_GetNodeFromEntref(scrContext_t *param_1,scr_entref_t param_2)
+pathnode_t * __cdecl Path_GetNodeFromEntref(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  ushort uVar2;
-  pathnode_t *ppVar3;
+  ushort iNode;
+  pathnode_t *ppVar2;
   
-  if (param_2.entclass == ENTITY_CLASS_PATHNODE) {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2.entnum);
-    bVar1 = Path_NodeValid(uVar2);
+  if (entref.entclass == ENTITY_CLASS_PATHNODE) {
+    iNode = truncate_cast<unsigned_short,unsigned_int>(entref.entnum);
+    bVar1 = Path_NodeValid(iNode);
     if ((!bVar1) &&
        (((pathData.usePathExtraData == false ||
-         ((int)(uint)uVar2 < (int)(g_path.actualNodeCount - pathData.zoneCount))) ||
-        ((int)(g_path.actualNodeCount - 1) < (int)(uint)uVar2)))) {
-      Scr_Error(COM_ERR_2521,param_1,"GetNodeFromEntref: called on despawned node.");
+         ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount))) ||
+        ((int)(g_path.actualNodeCount - 1) < (int)(uint)iNode)))) {
+      Scr_Error(COM_ERR_2521,scrContext,"GetNodeFromEntref: called on despawned node.");
     }
-    ppVar3 = Path_ConvertIndexToNode(uVar2);
-    return ppVar3;
+    ppVar2 = Path_ConvertIndexToNode(iNode);
+    return ppVar2;
   }
-  Scr_Error(COM_ERR_2522,param_1,"Not a pathnode");
+  Scr_Error(COM_ERR_2522,scrContext,"Not a pathnode");
   return (pathnode_t *)0x0;
 }
 
@@ -6641,28 +6641,28 @@ pathnode_t * __cdecl Path_GetNodeFromEntref(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-pathnode_t * __cdecl Scr_GetPathnode(scrContext_t *param_1,uint param_2)
+pathnode_t * __cdecl Scr_GetPathnode(scrContext_t *scrContext,uint index)
 
 {
   bool bVar1;
-  ushort uVar2;
-  scr_entref_t sVar3;
-  pathnode_t *ppVar4;
+  ushort iNode;
+  scr_entref_t sVar2;
+  pathnode_t *ppVar3;
   
-  sVar3 = Scr_GetEntityRef(param_1,param_2);
-  if (sVar3.entclass == ENTITY_CLASS_PATHNODE) {
-    uVar2 = truncate_cast<unsigned_short,unsigned_int>(sVar3.entnum);
-    bVar1 = Path_NodeValid(uVar2);
+  sVar2 = Scr_GetEntityRef(scrContext,index);
+  if (sVar2.entclass == ENTITY_CLASS_PATHNODE) {
+    iNode = truncate_cast<unsigned_short,unsigned_int>(sVar2.entnum);
+    bVar1 = Path_NodeValid(iNode);
     if ((!bVar1) &&
        (((pathData.usePathExtraData == false ||
-         ((int)(uint)uVar2 < (int)(g_path.actualNodeCount - pathData.zoneCount))) ||
-        ((int)(g_path.actualNodeCount - 1) < (int)(uint)uVar2)))) {
-      Scr_Error(COM_ERR_2523,param_1,"GetPathnode: called on despawned node.");
+         ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount))) ||
+        ((int)(g_path.actualNodeCount - 1) < (int)(uint)iNode)))) {
+      Scr_Error(COM_ERR_2523,scrContext,"GetPathnode: called on despawned node.");
     }
-    ppVar4 = Path_ConvertIndexToNode(uVar2);
-    return ppVar4;
+    ppVar3 = Path_ConvertIndexToNode(iNode);
+    return ppVar3;
   }
-  Scr_ParamError(COM_ERR_2524,param_1,param_2,"not a pathnode");
+  Scr_ParamError(COM_ERR_2524,scrContext,index,"not a pathnode");
   return (pathnode_t *)0x0;
 }
 
@@ -6680,31 +6680,31 @@ pathnode_t * __cdecl Scr_GetPathnode(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-pathnode_t * __cdecl Scr_GetPathnodeAllowNull(scrContext_t *param_1,uint param_2)
+pathnode_t * __cdecl Scr_GetPathnodeAllowNull(scrContext_t *scrContext,uint index)
 
 {
   VariableType VVar1;
   bool bVar2;
-  ushort uVar3;
-  scr_entref_t sVar4;
-  pathnode_t *ppVar5;
+  ushort iNode;
+  scr_entref_t sVar3;
+  pathnode_t *ppVar4;
   
-  VVar1 = Scr_GetType(param_1,param_2);
+  VVar1 = Scr_GetType(scrContext,index);
   if (VVar1 != VAR_UNDEFINED) {
-    sVar4 = Scr_GetEntityRef(param_1,param_2);
-    if (sVar4.entclass == ENTITY_CLASS_PATHNODE) {
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(sVar4.entnum);
-      bVar2 = Path_NodeValid(uVar3);
+    sVar3 = Scr_GetEntityRef(scrContext,index);
+    if (sVar3.entclass == ENTITY_CLASS_PATHNODE) {
+      iNode = truncate_cast<unsigned_short,unsigned_int>(sVar3.entnum);
+      bVar2 = Path_NodeValid(iNode);
       if ((!bVar2) &&
          (((pathData.usePathExtraData == false ||
-           ((int)(uint)uVar3 < (int)(g_path.actualNodeCount - pathData.zoneCount))) ||
-          ((int)(g_path.actualNodeCount - 1) < (int)(uint)uVar3)))) {
-        Scr_Error(COM_ERR_2525,param_1,"GetPathnode: called on despawned node.");
+           ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount))) ||
+          ((int)(g_path.actualNodeCount - 1) < (int)(uint)iNode)))) {
+        Scr_Error(COM_ERR_2525,scrContext,"GetPathnode: called on despawned node.");
       }
-      ppVar5 = Path_ConvertIndexToNode(uVar3);
-      return ppVar5;
+      ppVar4 = Path_ConvertIndexToNode(iNode);
+      return ppVar4;
     }
-    Scr_ParamError(COM_ERR_2526,param_1,param_2,"not a pathnode");
+    Scr_ParamError(COM_ERR_2526,scrContext,index,"not a pathnode");
   }
   return (pathnode_t *)0x0;
 }
@@ -6761,28 +6761,28 @@ void __cdecl G_FreePathnodesScriptInfo(void)
   longlong lVar1;
   longlong lVar2;
   int iVar3;
-  scrContext_t *psVar4;
-  byte *pbVar5;
+  scrContext_t *scrContext;
+  byte *pbVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  ushort uVar8;
-  uint uVar9;
-  pathnode_t *ppVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  bool bVar13;
+  ushort uVar7;
+  uint uVar8;
+  pathnode_t *ppVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  bool bVar12;
   uint local_res8;
   
   Path_ShutdownBadPlaces();
-  psVar4 = ScriptContext_Server();
-  uVar11 = 0;
+  scrContext = ScriptContext_Server();
+  uVar10 = 0;
   local_res8 = 0;
   if (g_path.actualNodeCount != 0) {
     do {
-      uVar9 = 0;
-      lVar12 = 0;
+      uVar8 = 0;
+      lVar11 = 0;
       while( true ) {
-        if (pathData.nodes + uVar11 == (pathnode_t *)0x0) {
+        if (pathData.nodes + uVar10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -6792,52 +6792,52 @@ void __cdecl G_FreePathnodesScriptInfo(void)
           iVar3 = 1;
         }
         else {
-          pbVar5 = (byte *)SV_GameMP_GetGameType();
-          uVar6 = *pbVar5 - 0x62;
-          if ((uVar6 == 0) && (uVar6 = pbVar5[1] - 0x72, uVar6 == 0)) {
-            uVar6 = (uint)pbVar5[2];
+          pbVar4 = (byte *)SV_GameMP_GetGameType();
+          uVar5 = *pbVar4 - 0x62;
+          if ((uVar5 == 0) && (uVar5 = pbVar4[1] - 0x72, uVar5 == 0)) {
+            uVar5 = (uint)pbVar4[2];
           }
-          iVar3 = (uVar6 != 0) + 1;
+          iVar3 = (uVar5 != 0) + 1;
         }
-        if (iVar3 <= (int)uVar9) break;
-        ppVar10 = pathData.nodes + uVar11;
+        if (iVar3 <= (int)uVar8) break;
+        ppVar9 = pathData.nodes + uVar10;
         iVar3 = BG_BotSystemEnabled();
         if (iVar3 == 0) {
-          bVar13 = true;
+          bVar12 = true;
         }
         else {
-          pbVar5 = (byte *)SV_GameMP_GetGameType();
-          uVar6 = *pbVar5 - 0x62;
-          if ((uVar6 == 0) && (uVar6 = pbVar5[1] - 0x72, uVar6 == 0)) {
-            uVar6 = (uint)pbVar5[2];
+          pbVar4 = (byte *)SV_GameMP_GetGameType();
+          uVar5 = *pbVar4 - 0x62;
+          if ((uVar5 == 0) && (uVar5 = pbVar4[1] - 0x72, uVar5 == 0)) {
+            uVar5 = (uint)pbVar4[2];
           }
-          bVar13 = uVar6 == 0;
+          bVar12 = uVar5 == 0;
         }
-        uVar6 = uVar9;
-        lVar2 = lVar12;
-        if (bVar13) {
-          uVar6 = 0;
+        uVar5 = uVar8;
+        lVar2 = lVar11;
+        if (bVar12) {
+          uVar5 = 0;
           lVar2 = 0;
         }
-        if (ppVar10 == (pathnode_t *)0x0) {
+        if (ppVar9 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
         iVar3 = BG_BotSystemEnabled();
         if (iVar3 == 0) {
-          uVar7 = 1;
+          uVar6 = 1;
         }
         else {
-          pbVar5 = (byte *)SV_GameMP_GetGameType();
-          uVar7 = *pbVar5 - 0x62;
-          if ((uVar7 == 0) && (uVar7 = pbVar5[1] - 0x72, uVar7 == 0)) {
-            uVar7 = (uint)pbVar5[2];
+          pbVar4 = (byte *)SV_GameMP_GetGameType();
+          uVar6 = *pbVar4 - 0x62;
+          if ((uVar6 == 0) && (uVar6 = pbVar4[1] - 0x72, uVar6 == 0)) {
+            uVar6 = (uint)pbVar4[2];
           }
-          uVar7 = (uVar7 != 0) + 1;
+          uVar6 = (uVar6 != 0) + 1;
         }
-        if (uVar7 <= uVar6) {
-          if (ppVar10 != (pathnode_t *)0x0) {
+        if (uVar6 <= uVar5) {
+          if (ppVar9 != (pathnode_t *)0x0) {
             iVar3 = BG_BotSystemEnabled();
             if (iVar3 != 0) {
               SV_GameMP_GetGameType();
@@ -6854,23 +6854,23 @@ void __cdecl G_FreePathnodesScriptInfo(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        uVar8 = (ppVar10->dynamic).pOwners[lVar2].number;
-        if (uVar8 != 0) {
-          if (level.sentients[(ulonglong)uVar8 - 1].ent == (gentity_s *)0x0) {
+        uVar7 = (ppVar9->dynamic).pOwners[lVar2].number;
+        if (uVar7 != 0) {
+          if (level.sentients[(ulonglong)uVar7 - 1].ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x88,
                                ASSERT_TYPE_ASSERT,
                                "( ( !number || level.sentients[number - 1].ent ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          uVar8 = (ppVar10->dynamic).pOwners[lVar2].number;
-          if (uVar8 != 0) {
+          uVar7 = (ppVar9->dynamic).pOwners[lVar2].number;
+          if (uVar7 != 0) {
             if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar1 = ((longlong)level.sentients[(ulonglong)uVar8 - 1].ent - (longlong)g_entities) /
+            lVar1 = ((longlong)level.sentients[(ulonglong)uVar7 - 1].ent - (longlong)g_entities) /
                     0x5b0;
             if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
@@ -6878,8 +6878,8 @@ void __cdecl G_FreePathnodesScriptInfo(void)
                                  ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                  "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
             }
-            uVar8 = (ushort)lVar1;
-            if (0x7ff < uVar8) {
+            uVar7 = (ushort)lVar1;
+            if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                  ASSERT_TYPE_ASSERT,
@@ -6891,21 +6891,21 @@ void __cdecl G_FreePathnodesScriptInfo(void)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            if (g_entities[(short)uVar8].r.isInUse != g_entityIsInUse[(short)uVar8]) {
+            if (g_entities[(short)uVar7].r.isInUse != g_entityIsInUse[(short)uVar7]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                  ASSERT_TYPE_ASSERT,
                                  "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                  ,"%s");
             }
-            if (g_entityIsInUse[(short)uVar8] == '\0') {
+            if (g_entityIsInUse[(short)uVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x89,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( !number || G_IsEntityInUse( G_GetEntityIndex( level.sentients[number - 1].ent ) ) ) )"
                                  ,"%s\n\t( number - 1 ) = %i");
             }
-            if ((ppVar10->dynamic).pOwners[lVar2].number != 0) {
+            if ((ppVar9->dynamic).pOwners[lVar2].number != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14ab,
                                  ASSERT_TYPE_ASSERT,
@@ -6914,12 +6914,12 @@ void __cdecl G_FreePathnodesScriptInfo(void)
             }
           }
         }
-        uVar9 = uVar9 + 1;
-        lVar12 = lVar12 + 1;
+        uVar8 = uVar8 + 1;
+        lVar11 = lVar11 + 1;
       }
-      Scr_FreeEntityNum(psVar4,local_res8,ENTITY_CLASS_PATHNODE);
+      Scr_FreeEntityNum(scrContext,local_res8,ENTITY_CLASS_PATHNODE);
       local_res8 = local_res8 + 1;
-      uVar11 = (ulonglong)local_res8;
+      uVar10 = (ulonglong)local_res8;
     } while (local_res8 < g_path.actualNodeCount);
   }
   return;
@@ -6928,22 +6928,22 @@ void __cdecl G_FreePathnodesScriptInfo(void)
 
 // 14120D500  Path_CompareNodesIncreasingDistOnly  (game/pathnode.cpp:5301)
 
-bool __cdecl Path_CompareNodesIncreasingDistOnly(pathsort_s *param_1,pathsort_s *param_2)
+bool __cdecl Path_CompareNodesIncreasingDistOnly(pathsort_s *ps1,pathsort_s *ps2)
 
 {
-  return param_1->metric < param_2->metric;
+  return ps1->metric < ps2->metric;
 }
 
 
 // 14120D4C0  Path_CompareNodesIncreasing  (game/pathnode.cpp:5306)
 
-bool __cdecl Path_CompareNodesIncreasing(pathsort_s *param_1,pathsort_s *param_2)
+bool __cdecl Path_CompareNodesIncreasing(pathsort_s *ps1,pathsort_s *ps2)
 
 {
   short sVar1;
   
-  sVar1 = (param_2->node->dynamic).wLinkCount;
-  if ((param_1->node->dynamic).wLinkCount == 0) {
+  sVar1 = (ps2->node->dynamic).wLinkCount;
+  if ((ps1->node->dynamic).wLinkCount == 0) {
     if (sVar1 != 0) {
       return false;
     }
@@ -6951,7 +6951,7 @@ bool __cdecl Path_CompareNodesIncreasing(pathsort_s *param_1,pathsort_s *param_2
   else if (sVar1 == 0) {
     return true;
   }
-  return param_1->metric < param_2->metric;
+  return ps1->metric < ps2->metric;
 }
 
 
@@ -6959,18 +6959,18 @@ bool __cdecl Path_CompareNodesIncreasing(pathsort_s *param_1,pathsort_s *param_2
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 
-ushort __cdecl Path_ConvertNodeToIndex(pathnode_t *param_1)
+ushort __cdecl Path_ConvertNodeToIndex(pathnode_t *node)
 
 {
   longlong lVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14ce,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)pathData.nodes) / 6 +
-          ((longlong)param_1 - (longlong)pathData.nodes >> 0x3f);
+  lVar1 = ((longlong)node - (longlong)pathData.nodes) / 6 +
+          ((longlong)node - (longlong)pathData.nodes >> 0x3f);
   lVar1 = (lVar1 >> 5) - (lVar1 >> 0x3f);
   if (g_path.actualNodeCount <= (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
@@ -6988,20 +6988,20 @@ ushort __cdecl Path_ConvertNodeToIndex(pathnode_t *param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-pathnode_t * __cdecl Path_ConvertIndexToNode(ushort param_1)
+pathnode_t * __cdecl Path_ConvertIndexToNode(ushort index)
 
 {
-  if (param_1 == 0xffff) {
+  if (index == 0xffff) {
     return (pathnode_t *)0x0;
   }
-  if (g_path.actualNodeCount <= param_1) {
+  if (g_path.actualNodeCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14db,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                        "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
   }
-  return pathData.nodes + param_1;
+  return pathData.nodes + index;
 }
 
 
@@ -7047,23 +7047,23 @@ bool __cdecl Path_UsePathExtraData(void)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 // global pathData 14c8f1818 HighGlobal int (4)
 
-bool __cdecl Path_NodeValid(ushort param_1)
+bool __cdecl Path_NodeValid(ushort iNode)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 != 0xffff) {
+  if (iNode != 0xffff) {
     uVar1 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
     uVar2 = (ulonglong)uVar1;
     if ((int)uVar1 < 0) {
       uVar2 = 0;
     }
-    if (param_1 < (ushort)uVar2) {
+    if (iNode < (ushort)uVar2) {
       return true;
     }
-    if ((int)(uint)param_1 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
-      uVar2 = (ulonglong)param_1 - (uVar2 & 0xffff);
+    if ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
+      uVar2 = (ulonglong)iNode - (uVar2 & 0xffff);
       if (0x3f < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0x9f,
@@ -7082,13 +7082,13 @@ bool __cdecl Path_NodeValid(ushort param_1)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 // global pathData 14c8f1818 HighGlobal int (4)
 
-bool __cdecl Path_ZoneNodeValid(ushort param_1)
+bool __cdecl Path_ZoneNodeValid(ushort iNode)
 
 {
   if (pathData.usePathExtraData) {
-    if (((int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)param_1) &&
-       ((uint)param_1 == g_path.actualNodeCount - 1 ||
-        (int)(uint)param_1 < (int)(g_path.actualNodeCount - 1))) {
+    if (((int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)iNode) &&
+       ((uint)iNode == g_path.actualNodeCount - 1 ||
+        (int)(uint)iNode < (int)(g_path.actualNodeCount - 1))) {
       return true;
     }
   }
@@ -7338,14 +7338,14 @@ void __cdecl Path_LogStrandedNodes(void)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Path_Init(int param_1,bool param_2)
+void __cdecl Path_Init(int restart,bool enforceDataExists)
 
 {
   char *pcVar1;
   XAssetHeader XVar2;
   
   Nav_InitNavPower();
-  if (param_2) {
+  if (enforceDataExists) {
     pcVar1 = SV_Game_GetMapName();
     pcVar1 = Com_GetCompileBSPFilename(pcVar1);
     XVar2 = DB_FindXAssetHeader(ASSET_TYPE_PATHDATA,pcVar1,1);
@@ -7490,7 +7490,7 @@ void __cdecl Path_ParentIndexToParentNameUsingMap(void)
   bool bVar2;
   ulonglong uVar3;
   uint uVar4;
-  ushort uVar6;
+  ushort iNode;
   ulonglong uVar5;
   
   if (!pathData.parentIndexResolved) {
@@ -7507,15 +7507,15 @@ void __cdecl Path_ParentIndexToParentNameUsingMap(void)
     s_bNeedToMapParentIndexToParentName = false;
     return;
   }
-  uVar6 = 0;
+  iNode = 0;
   if ((int)(g_path.actualNodeCount - pathData.zoneCount) < 1) {
     s_bNeedToMapParentIndexToParentName = false;
     return;
   }
   do {
-    bVar2 = Path_NodeValid(uVar6);
+    bVar2 = Path_NodeValid(iNode);
     if (bVar2) {
-      uVar1 = pathData.nodes[uVar6].constant.parent.index;
+      uVar1 = pathData.nodes[iNode].constant.parent.index;
       if (uVar1 != 0) {
         uVar4 = 0;
         uVar3 = 0;
@@ -7524,7 +7524,7 @@ void __cdecl Path_ParentIndexToParentNameUsingMap(void)
           do {
             uVar4 = (uint)uVar5;
             if (s_pathParentMapping[uVar3].parentIndex == uVar1) {
-              pathData.nodes[uVar6].constant.parent =
+              pathData.nodes[iNode].constant.parent =
                    (PathNodeParentUnion)s_pathParentMapping[uVar3].parentName;
               break;
             }
@@ -7540,8 +7540,8 @@ void __cdecl Path_ParentIndexToParentNameUsingMap(void)
         }
       }
     }
-    uVar6 = uVar6 + 1;
-    if ((int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)uVar6) {
+    iNode = iNode + 1;
+    if ((int)(g_path.actualNodeCount - pathData.zoneCount) <= (int)(uint)iNode) {
       s_bNeedToMapParentIndexToParentName = false;
       return;
     }
@@ -7684,7 +7684,7 @@ void __cdecl Path_PreShutdown(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Path_Shutdown(bool param_1)
+void __cdecl Path_Shutdown(bool bDoExtraCleanup)
 
 {
   scr_string_t sVar1;
@@ -7695,27 +7695,27 @@ void __cdecl Path_Shutdown(bool param_1)
   uint uVar6;
   uint uVar7;
   ushort uVar8;
-  ushort uVar9;
-  uint uVar10;
-  pathnode_t *ppVar11;
-  ushort uVar12;
+  ushort iNode;
+  uint uVar9;
+  pathnode_t *ppVar10;
+  ushort uVar11;
   
   Path_ShutdownBadPlaces();
-  uVar10 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
-  uVar9 = 0;
-  if ((int)uVar10 < 0) {
-    uVar10 = 0;
+  uVar9 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
+  iNode = 0;
+  if ((int)uVar9 < 0) {
+    uVar9 = 0;
   }
-  uVar8 = (ushort)uVar10;
-  uVar12 = (short)pathData.maxDynamicSpawnedNodeCount + uVar8;
-  while (uVar8 < uVar12) {
-    uVar8 = (ushort)uVar10;
+  uVar8 = (ushort)uVar9;
+  uVar11 = (short)pathData.maxDynamicSpawnedNodeCount + uVar8;
+  while (uVar8 < uVar11) {
+    uVar8 = (ushort)uVar9;
     bVar2 = Path_NodeValid(uVar8);
     if (bVar2) {
       Path_DespawnNode(uVar8);
     }
     uVar8 = uVar8 + 1;
-    uVar10 = (uint)uVar8;
+    uVar9 = (uint)uVar8;
   }
   g_path.spawnedNodesValid.m_data[0] = (ulong64  [1])0;
   if (s_bNeedToMapParentIndexToParentName != false) {
@@ -7731,14 +7731,14 @@ void __cdecl Path_Shutdown(bool param_1)
     }
     if ((0 < s_numPathParentMaps) && (0 < (int)(g_path.actualNodeCount - pathData.zoneCount))) {
       do {
-        bVar2 = Path_NodeValid(uVar9);
-        if ((bVar2) && (uVar8 = pathData.nodes[uVar9].constant.parent.index, uVar8 != 0)) {
+        bVar2 = Path_NodeValid(iNode);
+        if ((bVar2) && (uVar8 = pathData.nodes[iNode].constant.parent.index, uVar8 != 0)) {
           iVar5 = 0;
           lVar3 = 0;
           if (0 < s_numPathParentMaps) {
             do {
               if (s_pathParentMapping[lVar3].parentIndex == uVar8) {
-                pathData.nodes[uVar9].constant.parent =
+                pathData.nodes[iNode].constant.parent =
                      (PathNodeParentUnion)s_pathParentMapping[lVar3].parentName;
                 break;
               }
@@ -7752,46 +7752,46 @@ void __cdecl Path_Shutdown(bool param_1)
                                ASSERT_TYPE_ASSERT,"(iMap != s_numPathParentMaps)","%s");
           }
         }
-        uVar9 = uVar9 + 1;
-      } while ((int)(uint)uVar9 < (int)(g_path.actualNodeCount - pathData.zoneCount));
+        iNode = iNode + 1;
+      } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
     }
     s_bNeedToMapParentIndexToParentName = false;
     pathData.parentIndexResolved = false;
   }
-  ppVar11 = pathData.nodes;
+  ppVar10 = pathData.nodes;
   if (pathData.nodes != pathData.nodes + g_path.actualNodeCount) {
     do {
-      sVar1 = (ppVar11->constant).target;
-      if ((sVar1 != 0) && ((uVar10 = SL_GetUser(sVar1), uVar10 == 0 || ((uVar10 & 1) != 0)))) {
-        (ppVar11->constant).target = 0;
+      sVar1 = (ppVar10->constant).target;
+      if ((sVar1 != 0) && ((uVar9 = SL_GetUser(sVar1), uVar9 == 0 || ((uVar9 & 1) != 0)))) {
+        (ppVar10->constant).target = 0;
       }
-      sVar1 = (ppVar11->constant).targetname;
-      if ((sVar1 != 0) && ((uVar10 = SL_GetUser(sVar1), uVar10 == 0 || ((uVar10 & 1) != 0)))) {
-        (ppVar11->constant).targetname = 0;
+      sVar1 = (ppVar10->constant).targetname;
+      if ((sVar1 != 0) && ((uVar9 = SL_GetUser(sVar1), uVar9 == 0 || ((uVar9 & 1) != 0)))) {
+        (ppVar10->constant).targetname = 0;
       }
-      sVar1 = (ppVar11->constant).script_linkName;
-      if ((sVar1 != 0) && ((uVar10 = SL_GetUser(sVar1), uVar10 == 0 || ((uVar10 & 1) != 0)))) {
-        (ppVar11->constant).script_linkName = 0;
+      sVar1 = (ppVar10->constant).script_linkName;
+      if ((sVar1 != 0) && ((uVar9 = SL_GetUser(sVar1), uVar9 == 0 || ((uVar9 & 1) != 0)))) {
+        (ppVar10->constant).script_linkName = 0;
       }
-      sVar1 = (ppVar11->constant).script_noteworthy;
-      if ((sVar1 != 0) && ((uVar10 = SL_GetUser(sVar1), uVar10 == 0 || ((uVar10 & 1) != 0)))) {
-        (ppVar11->constant).script_noteworthy = 0;
+      sVar1 = (ppVar10->constant).script_noteworthy;
+      if ((sVar1 != 0) && ((uVar9 = SL_GetUser(sVar1), uVar9 == 0 || ((uVar9 & 1) != 0)))) {
+        (ppVar10->constant).script_noteworthy = 0;
       }
-      sVar1 = (ppVar11->constant).parent.name;
-      if ((sVar1 != 0) && ((uVar10 = SL_GetUser(sVar1), uVar10 == 0 || ((uVar10 & 1) != 0)))) {
-        (ppVar11->constant).parent.name = 0;
+      sVar1 = (ppVar10->constant).parent.name;
+      if ((sVar1 != 0) && ((uVar9 = SL_GetUser(sVar1), uVar9 == 0 || ((uVar9 & 1) != 0)))) {
+        (ppVar10->constant).parent.name = 0;
       }
-      ppVar11 = ppVar11 + 1;
-    } while (ppVar11 != pathData.nodes + g_path.actualNodeCount);
+      ppVar10 = ppVar10 + 1;
+    } while (ppVar10 != pathData.nodes + g_path.actualNodeCount);
   }
   g_path.extraNodes = 0;
   g_path.originErrors = 0;
-  if ((param_1) &&
-     (ppVar11 = pathData.nodes, pathData.nodes != pathData.nodes + g_path.actualNodeCount)) {
+  if ((bDoExtraCleanup) &&
+     (ppVar10 = pathData.nodes, pathData.nodes != pathData.nodes + g_path.actualNodeCount)) {
     do {
-      uVar10 = 0;
+      uVar9 = 0;
       while( true ) {
-        if (ppVar11 == (pathnode_t *)0x0) {
+        if (ppVar10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -7808,7 +7808,7 @@ void __cdecl Path_Shutdown(bool param_1)
           }
           iVar5 = (uVar6 != 0) + 1;
         }
-        if (iVar5 <= (int)uVar10) break;
+        if (iVar5 <= (int)uVar9) break;
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 == 0) {
           bVar2 = true;
@@ -7821,11 +7821,11 @@ void __cdecl Path_Shutdown(bool param_1)
           }
           bVar2 = uVar6 == 0;
         }
-        uVar6 = uVar10;
+        uVar6 = uVar9;
         if (bVar2) {
           uVar6 = 0;
         }
-        if (ppVar11 == (pathnode_t *)0x0) {
+        if (ppVar10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x16e,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -7843,7 +7843,7 @@ void __cdecl Path_Shutdown(bool param_1)
           uVar7 = (uVar7 != 0) + 1;
         }
         if (uVar7 <= uVar6) {
-          if (ppVar11 != (pathnode_t *)0x0) {
+          if (ppVar10 != (pathnode_t *)0x0) {
             iVar5 = BG_BotSystemEnabled();
             if (iVar5 != 0) {
               SV_GameMP_GetGameType();
@@ -7860,18 +7860,18 @@ void __cdecl Path_Shutdown(bool param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        SentientHandle::setSentient((ppVar11->dynamic).pOwners + (int)uVar6,(sentient_s *)0x0);
-        uVar10 = uVar10 + 1;
+        SentientHandle::setSentient((ppVar10->dynamic).pOwners + (int)uVar6,(sentient_s *)0x0);
+        uVar9 = uVar9 + 1;
       }
-      ppVar11 = ppVar11 + 1;
-    } while (ppVar11 != pathData.nodes + g_path.actualNodeCount);
+      ppVar10 = ppVar10 + 1;
+    } while (ppVar10 != pathData.nodes + g_path.actualNodeCount);
   }
-  ppVar11 = pathData.nodes;
+  ppVar10 = pathData.nodes;
   if (pathData.nodes != pathData.nodes + g_path.actualNodeCount) {
     do {
-      Scr_FreePathnode(ppVar11);
-      ppVar11 = ppVar11 + 1;
-    } while (ppVar11 != pathData.nodes + g_path.actualNodeCount);
+      Scr_FreePathnode(ppVar10);
+      ppVar10 = ppVar10 + 1;
+    } while (ppVar10 != pathData.nodes + g_path.actualNodeCount);
   }
   g_path.actualNodeCount = 0;
   debugPath = (path_t *)0x0;
@@ -7890,7 +7890,8 @@ void __cdecl Path_Shutdown(bool param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-Path_NodesInCylinder_Evaluate(pathnode_t *param_1,float *param_2,bool param_3,bool param_4)
+Path_NodesInCylinder_Evaluate
+          (pathnode_t *pathNode,float *outDistSq,bool bDoHeightCheck,bool allowDontLinkNodes)
 
 {
   float fVar1;
@@ -7906,10 +7907,10 @@ Path_NodesInCylinder_Evaluate(pathnode_t *param_1,float *param_2,bool param_3,bo
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  fVar6 = (param_1->constant).vLocalOrigin.v[0];
-  fVar7 = (param_1->constant).vLocalOrigin.v[1];
-  fVar1 = (param_1->constant).vLocalOrigin.v[2];
-  if (((ushort)((param_1->constant).type - 0x1d) < 2) && ((param_1->constant).target != 0)) {
+  fVar6 = (pathNode->constant).vLocalOrigin.v[0];
+  fVar7 = (pathNode->constant).vLocalOrigin.v[1];
+  fVar1 = (pathNode->constant).vLocalOrigin.v[2];
+  if (((ushort)((pathNode->constant).type - 0x1d) < 2) && ((pathNode->constant).target != 0)) {
     fVar4 = fVar1 - g_path.circle.origin.v[2];
     fVar5 = (fVar7 - g_path.circle.origin.v[1]) * (fVar7 - g_path.circle.origin.v[1]) +
             (fVar6 - g_path.circle.origin.v[0]) * (fVar6 - g_path.circle.origin.v[0]);
@@ -7919,32 +7920,32 @@ Path_NodesInCylinder_Evaluate(pathnode_t *param_1,float *param_2,bool param_3,bo
     fVar5 = (fVar7 - g_path.circle.origin.v[1]) * (fVar7 - g_path.circle.origin.v[1]);
     fVar4 = (fVar6 - g_path.circle.origin.v[0]) * (fVar6 - g_path.circle.origin.v[0]);
   }
-  if (param_2 == (float *)0x0) {
+  if (outDistSq == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1699,
                        ASSERT_TYPE_ASSERT,"(outDistSq)","%s");
   }
-  *param_2 = fVar5 + fVar4;
+  *outDistSq = fVar5 + fVar4;
   if (fVar5 + fVar4 <= g_path.circle.maxDistSq) {
-    uVar2 = (param_1->constant).type;
+    uVar2 = (pathNode->constant).type;
     uVar3 = 1 << ((byte)uVar2 & 0x1f);
     if (((uVar3 & g_path.circle.typeFlags) != 0) &&
-       ((((param_4 || (((param_1->constant).spawnflags & 1) == 0)) ||
+       ((((allowDontLinkNodes || (((pathNode->constant).spawnflags & 1) == 0)) ||
          ((g_path.circle.typeFlags & 1U) != 0)) &&
-        ((!param_3 ||
+        ((!bDoHeightCheck ||
          (fVar1 = fVar1 - g_path.circle.origin.v[2], fVar1 * fVar1 <= g_path.circle.maxHeightSq)))))
        ) {
       if ((g_path.circle.checkEnemyPos != 0) && ((uVar2 != 0x19 && (uVar2 != 0x14)))) {
         if ((uVar3 & 0x62700000) == 0) {
           fVar6 = (g_path.circle.enemyPos.v[1] - fVar7) *
-                  *(float *)((longlong)&(param_1->constant).field9_0x2c + 8) +
+                  *(float *)((longlong)&(pathNode->constant).field9_0x2c + 8) +
                   (g_path.circle.enemyPos.v[0] - fVar6) *
-                  *(float *)((longlong)&(param_1->constant).field9_0x2c + 4);
+                  *(float *)((longlong)&(pathNode->constant).field9_0x2c + 4);
         }
         else {
-          local_78.v[0] = (param_1->constant).field9_0x2c.yaw_orient.fLocalAngle;
-          local_78.v[1] = *(float *)((longlong)&(param_1->constant).field9_0x2c + 4);
-          local_78.v[2] = *(float *)((longlong)&(param_1->constant).field9_0x2c + 8);
+          local_78.v[0] = (pathNode->constant).field9_0x2c.yaw_orient.fLocalAngle;
+          local_78.v[1] = *(float *)((longlong)&(pathNode->constant).field9_0x2c + 4);
+          local_78.v[2] = *(float *)((longlong)&(pathNode->constant).field9_0x2c + 8);
           AngleVectors(&local_78,&local_68,(vec3_t *)0x0,(vec3_t *)0x0);
           fVar6 = (g_path.circle.enemyPos.v[0] - fVar6) * local_68.v[0] +
                   (g_path.circle.enemyPos.v[1] - fVar7) * local_68.v[1];
@@ -7969,67 +7970,67 @@ Path_NodesInCylinder_Evaluate(pathnode_t *param_1,float *param_2,bool param_3,bo
 // ptradd PTRADD 14c8e1ee0 -1 16
 // ptradd PTRADD 14c8e1ee0 -1 16
 
-void __cdecl Path_NodesInCylinder_r(pathnode_tree_t *param_1,bool param_2)
+void __cdecl Path_NodesInCylinder_r(pathnode_tree_t *tree,bool allowDontLinkNodes)
 
 {
-  bool bVar1;
-  float fVar2;
-  bool bVar3;
-  pathnode_tree_t *ppVar4;
-  ushort *puVar5;
-  int iVar6;
+  bool bDoHeightCheck;
+  float fVar1;
+  bool bVar2;
+  pathnode_tree_t *ppVar3;
+  ushort *puVar4;
+  int iVar5;
+  uint uVar6;
+  pathnode_t *pathNode;
   uint uVar7;
-  pathnode_t *ppVar8;
-  uint uVar9;
   float local_res8 [2];
   
-  uVar7 = param_1->axis;
-  if (-1 < (int)uVar7) {
-    uVar9 = 0x80000000;
-    ppVar4 = param_1;
+  uVar6 = tree->axis;
+  if (-1 < (int)uVar6) {
+    uVar7 = 0x80000000;
+    ppVar3 = tree;
     do {
-      if (2 < uVar7) {
+      if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar2 = (((<unnamed_type_circle> *)(&g_path.spawnedNodesValid + 1))->origin).v[(int)uVar7] -
-              ppVar4->dist;
-      if (g_path.circle.maxDist < fVar2) {
+      fVar1 = (((<unnamed_type_circle> *)(&g_path.spawnedNodesValid + 1))->origin).v[(int)uVar6] -
+              ppVar3->dist;
+      if (g_path.circle.maxDist < fVar1) {
 LAB_14121c603:
-        param_1 = (ppVar4->u).child[1];
+        tree = (ppVar3->u).child[1];
       }
       else {
-        param_1 = (ppVar4->u).child[0];
-        if ((float)((uint)g_path.circle.maxDist ^ uVar9) <= fVar2) {
-          Path_NodesInCylinder_r(param_1,param_2);
+        tree = (ppVar3->u).child[0];
+        if ((float)((uint)g_path.circle.maxDist ^ uVar7) <= fVar1) {
+          Path_NodesInCylinder_r(tree,allowDontLinkNodes);
           goto LAB_14121c603;
         }
       }
-      uVar7 = param_1->axis;
-      ppVar4 = param_1;
-    } while (-1 < (int)uVar7);
+      uVar6 = tree->axis;
+      ppVar3 = tree;
+    } while (-1 < (int)uVar6);
   }
-  bVar1 = g_path.circle.maxHeightSq < 1e+12;
-  puVar5 = (param_1->u).s.nodes;
-  iVar6 = 0;
-  if (0 < (param_1->u).s.nodeCount) {
+  bDoHeightCheck = g_path.circle.maxHeightSq < 1e+12;
+  puVar4 = (tree->u).s.nodes;
+  iVar5 = 0;
+  if (0 < (tree->u).s.nodeCount) {
     do {
-      ppVar8 = pathData.nodes + *puVar5;
-      bVar3 = Path_NodesInCylinder_Evaluate(ppVar8,local_res8,bVar1,param_2);
-      if (bVar3) {
+      pathNode = pathData.nodes + *puVar4;
+      bVar2 = Path_NodesInCylinder_Evaluate(pathNode,local_res8,bDoHeightCheck,allowDontLinkNodes);
+      if (bVar2) {
         if (g_path.circle.nodeCount == g_path.circle.maxNodes) {
           return;
         }
-        g_path.circle.nodes[g_path.circle.nodeCount].node = ppVar8;
+        g_path.circle.nodes[g_path.circle.nodeCount].node = pathNode;
         g_path.circle.nodes[g_path.circle.nodeCount].metric = local_res8[0];
         g_path.circle.nodeCount = g_path.circle.nodeCount + 1;
       }
-      iVar6 = iVar6 + 1;
-      puVar5 = puVar5 + 1;
-    } while (iVar6 < (param_1->u).s.nodeCount);
+      iVar5 = iVar5 + 1;
+      puVar4 = puVar4 + 1;
+    } while (iVar5 < (tree->u).s.nodeCount);
   }
   return;
 }
@@ -8039,13 +8040,13 @@ LAB_14121c603:
 
 int __cdecl
 Path_NodesInCylinder
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,pathsort_s *param_5,
-          int param_6,int param_7)
+          (vec3_t *origin,vec3_t *enemyPos,float maxDist,float maxHeight,pathsort_s *nodes,
+          int maxNodes,int typeFlags)
 
 {
   int iVar1;
   
-  iVar1 = Path_NodesInCylinder(param_1,param_2,param_3,param_4,param_5,param_6,param_7,false);
+  iVar1 = Path_NodesInCylinder(origin,enemyPos,maxDist,maxHeight,nodes,maxNodes,typeFlags,false);
   return iVar1;
 }
 
@@ -8091,8 +8092,8 @@ Path_NodesInCylinder
 
 int __cdecl
 Path_NodesInCylinder
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,pathsort_s *param_5,
-          int param_6,int param_7,bool param_8)
+          (vec3_t *origin,vec3_t *enemyPos,float maxDist,float maxHeight,pathsort_s *nodes,
+          int maxNodes,int typeFlags,bool allowDontLinkNodes)
 
 {
   float fVar1;
@@ -8105,9 +8106,9 @@ Path_NodesInCylinder
   ulonglong uVar8;
   int iVar9;
   pathsort_s *ppVar10;
-  pathnode_t *ppVar11;
-  ulonglong uVar12;
-  longlong lVar13;
+  pathnode_t *pathNode;
+  ulonglong uVar11;
+  longlong lVar12;
   undefined1 auStackY_178 [32];
   float local_138 [2];
   pathsort_s *local_130;
@@ -8117,30 +8118,30 @@ Path_NodesInCylinder
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_178;
-  g_path.circle.origin.v[0] = (float)*(undefined4 *)param_1;
-  local_130 = param_5;
-  g_path.circle.origin.v[1] = param_1->v[1];
-  g_path.circle.origin.v[2] = param_1->v[2];
-  if (param_2 == (vec3_t *)0x0) {
+  g_path.circle.origin.v[0] = (float)*(undefined4 *)origin;
+  local_130 = nodes;
+  g_path.circle.origin.v[1] = origin->v[1];
+  g_path.circle.origin.v[2] = origin->v[2];
+  if (enemyPos == (vec3_t *)0x0) {
     g_path.circle.enemyPos.v[0] = 0.0;
     g_path.circle.enemyPos.v[1] = 0.0;
   }
   else {
-    g_path.circle.enemyPos.v[0] = param_2->v[0];
-    g_path.circle.enemyPos.v[1] = param_2->v[1];
+    g_path.circle.enemyPos.v[0] = enemyPos->v[0];
+    g_path.circle.enemyPos.v[1] = enemyPos->v[1];
   }
-  g_path.circle.checkEnemyPos = (int)(param_2 != (vec3_t *)0x0);
+  g_path.circle.checkEnemyPos = (int)(enemyPos != (vec3_t *)0x0);
   iVar9 = 0;
-  local_128 = param_1;
+  local_128 = origin;
   if (pathData.nodeTree != (pathnode_tree_t *)0x0) {
-    g_path.circle.maxDistSq = param_3 * param_3;
-    g_path.circle.maxHeightSq = param_4 * param_4;
-    g_path.circle.typeFlags = param_7;
-    g_path.circle.nodes = param_5;
+    g_path.circle.maxDistSq = maxDist * maxDist;
+    g_path.circle.maxHeightSq = maxHeight * maxHeight;
+    g_path.circle.typeFlags = typeFlags;
+    g_path.circle.nodes = nodes;
     g_path.circle.nodeCount = 0;
-    g_path.circle.maxNodes = param_6;
-    g_path.circle.maxDist = param_3;
-    Path_NodesInCylinder_r(pathData.nodeTree,param_8);
+    g_path.circle.maxNodes = maxNodes;
+    g_path.circle.maxDist = maxDist;
+    Path_NodesInCylinder_r(pathData.nodeTree,allowDontLinkNodes);
     iVar9 = g_path.circle.nodeCount;
   }
   uVar7 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
@@ -8149,34 +8150,34 @@ Path_NodesInCylinder
     uVar8 = 0;
   }
   if ((int)((uint)uVar8 & 0xffff) < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
-    lVar13 = (longlong)iVar9;
-    ppVar10 = local_130 + lVar13;
+    lVar12 = (longlong)iVar9;
+    ppVar10 = local_130 + lVar12;
     do {
-      param_5 = local_130;
-      if (param_6 <= lVar13) break;
+      nodes = local_130;
+      if (maxNodes <= lVar12) break;
       bVar5 = Path_NodeValid((ushort)uVar8);
       if (bVar5) {
-        ppVar11 = pathData.nodes + (uVar8 & 0xffff);
-        bVar5 = Path_NodesInCylinder_Evaluate(ppVar11,local_138,true,param_8);
+        pathNode = pathData.nodes + (uVar8 & 0xffff);
+        bVar5 = Path_NodesInCylinder_Evaluate(pathNode,local_138,true,allowDontLinkNodes);
         if (bVar5) {
           iVar9 = iVar9 + 1;
-          ppVar10->node = ppVar11;
-          lVar13 = lVar13 + 1;
+          ppVar10->node = pathNode;
+          lVar12 = lVar12 + 1;
           ppVar10->metric = local_138[0];
           ppVar10 = ppVar10 + 1;
         }
       }
       uVar6 = (ushort)uVar8 + 1;
       uVar8 = (ulonglong)uVar6;
-      param_5 = local_130;
+      nodes = local_130;
     } while ((int)(uint)uVar6 < (int)(g_path.actualNodeCount - pathData.zoneCount));
   }
   uVar8 = 0;
   if (((0 < pathData.dynamicNodeGroupCount) && (pathData.parentIndexResolved != false)) &&
-     (uVar12 = uVar8, 0 < pathData.dynamicNodeGroupCount)) {
+     (uVar11 = uVar8, 0 < pathData.dynamicNodeGroupCount)) {
     do {
       pgVar4 = g_entities;
-      uVar6 = *(ushort *)((longlong)&(pathData.dynamicNodeGroups)->parentIndex + uVar12);
+      uVar6 = *(ushort *)((longlong)&(pathData.dynamicNodeGroups)->parentIndex + uVar11);
       if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -8202,7 +8203,7 @@ Path_NodesInCylinder
                            "(G_IsEntityInUse( pathData.dynamicNodeGroups[ iNodeGroup ].parentIndex ))"
                            ,"%s");
       }
-      uVar6 = *(ushort *)((longlong)&(pathData.dynamicNodeGroups)->parentIndex + uVar12);
+      uVar6 = *(ushort *)((longlong)&(pathData.dynamicNodeGroups)->parentIndex + uVar11);
       AnglesToAxis(&g_entities[uVar6].r.currentAngles,&local_f8);
       MatrixInverse(&local_f8,&local_120);
       fVar1 = local_128->v[0] - pgVar4[uVar6].r.currentOrigin.v[0];
@@ -8217,10 +8218,10 @@ Path_NodesInCylinder
       g_path.circle.origin.v[2] =
            fVar1 * (float)local_120._8_4_ + fVar2 * (float)local_120._20_4_ +
            fVar3 * (float)local_120._32_4_;
-      if (param_2 != (vec3_t *)0x0) {
-        fVar1 = param_2->v[0] - pgVar4[uVar6].r.currentOrigin.v[0];
-        fVar2 = param_2->v[1] - pgVar4[uVar6].r.currentOrigin.v[1];
-        fVar3 = param_2->v[2] - pgVar4[uVar6].r.currentOrigin.v[2];
+      if (enemyPos != (vec3_t *)0x0) {
+        fVar1 = enemyPos->v[0] - pgVar4[uVar6].r.currentOrigin.v[0];
+        fVar2 = enemyPos->v[1] - pgVar4[uVar6].r.currentOrigin.v[1];
+        fVar3 = enemyPos->v[2] - pgVar4[uVar6].r.currentOrigin.v[2];
         g_path.circle.enemyPos.v[0] =
              fVar1 * (float)local_120._0_4_ + fVar2 * (float)local_120._12_4_ +
              fVar3 * (float)local_120._24_4_;
@@ -8228,16 +8229,16 @@ Path_NodesInCylinder
              fVar1 * (float)local_120._4_4_ + fVar2 * (float)local_120._16_4_ +
              fVar3 * (float)local_120._28_4_;
       }
-      g_path.circle.nodes = param_5 + iVar9;
+      g_path.circle.nodes = nodes + iVar9;
       g_path.circle.nodeCount = 0;
-      g_path.circle.maxNodes = param_6 - iVar9;
+      g_path.circle.maxNodes = maxNodes - iVar9;
       Path_NodesInCylinder_r
-                (*(pathnode_tree_t **)((longlong)&(pathData.dynamicNodeGroups)->nodeTree + uVar12),
-                 param_8);
+                (*(pathnode_tree_t **)((longlong)&(pathData.dynamicNodeGroups)->nodeTree + uVar11),
+                 allowDontLinkNodes);
       iVar9 = iVar9 + g_path.circle.nodeCount;
       uVar7 = (int)uVar8 + 1;
       uVar8 = (ulonglong)uVar7;
-      uVar12 = uVar12 + 0x10;
+      uVar11 = uVar11 + 0x10;
     } while ((int)uVar7 < pathData.dynamicNodeGroupCount);
   }
   g_path.circle.nodes = (pathsort_s *)0x0;
@@ -8250,13 +8251,15 @@ Path_NodesInCylinder
 // 14121C770  Path_NodesInRadius  (game/pathnode.cpp:6013)
 
 int __cdecl
-Path_NodesInRadius(vec3_t *param_1,float param_2,pathsort_s *param_3,int param_4,int param_5,
-                  bool param_6)
+Path_NodesInRadius(vec3_t *origin,float maxDist,pathsort_s *nodes,int maxNodes,int typeFlags,
+                  bool allowDontLinkNodes)
 
 {
   int iVar1;
   
-  iVar1 = Path_NodesInCylinder(param_1,(vec3_t *)0x0,param_2,1e+09,param_3,param_4,param_5,param_6);
+  iVar1 = Path_NodesInCylinder
+                    (origin,(vec3_t *)0x0,maxDist,1e+09,nodes,maxNodes,typeFlags,allowDontLinkNodes)
+  ;
   return iVar1;
 }
 
@@ -8264,12 +8267,12 @@ Path_NodesInRadius(vec3_t *param_1,float param_2,pathsort_s *param_3,int param_4
 // 14121C730  Path_NodesInRadius  (game/pathnode.cpp:6020)
 
 int __cdecl
-Path_NodesInRadius(vec3_t *param_1,float param_2,pathsort_s *param_3,int param_4,int param_5)
+Path_NodesInRadius(vec3_t *origin,float maxDist,pathsort_s *nodes,int maxNodes,int typeFlags)
 
 {
   int iVar1;
   
-  iVar1 = Path_NodesInCylinder(param_1,(vec3_t *)0x0,param_2,1e+09,param_3,param_4,param_5,false);
+  iVar1 = Path_NodesInCylinder(origin,(vec3_t *)0x0,maxDist,1e+09,nodes,maxNodes,typeFlags,false);
   return iVar1;
 }
 
@@ -8278,7 +8281,7 @@ Path_NodesInRadius(vec3_t *param_1,float param_2,pathsort_s *param_3,int param_4
 // global pathData 14c8f17f0 HighGlobal PathDynamicNodeGroup * (8)
 // global pathData 14c8f17e8 HighGlobal int (4)
 
-bool __cdecl Path_EntIsNodeParent(int param_1)
+bool __cdecl Path_EntIsNodeParent(int entNum)
 
 {
   int iVar1;
@@ -8288,7 +8291,7 @@ bool __cdecl Path_EntIsNodeParent(int param_1)
   pPVar2 = pathData.dynamicNodeGroups;
   if (0 < pathData.dynamicNodeGroupCount) {
     do {
-      if ((uint)pPVar2->parentIndex == param_1) {
+      if ((uint)pPVar2->parentIndex == entNum) {
         return true;
       }
       iVar1 = iVar1 + 1;
@@ -8316,44 +8319,43 @@ bool __cdecl Path_EntIsNodeParent(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Path_IsDynamicBlockingEntity(gentity_s *param_1)
+int __cdecl Path_IsDynamicBlockingEntity(gentity_s *ent)
 
 {
-  return (param_1->flags).m_flags[0] >> 6 & 1;
+  return (ent->flags).m_flags[0] >> 6 & 1;
 }
 
 
 // 141215930  Path_LinkCompare  (game/pathnode.cpp:6046)
 
-int __cdecl Path_LinkCompare(void *param_1,void *param_2)
+int __cdecl Path_LinkCompare(void *link0,void *link1)
 
 {
-  return (uint)*(ushort *)((longlong)param_1 + 4) - (uint)*(ushort *)((longlong)param_2 + 4);
+  return (uint)*(ushort *)((longlong)link0 + 4) - (uint)*(ushort *)((longlong)link1 + 4);
 }
 
 
 // 1412192F0  Path_NodeCompareCost  (game/pathnode.cpp:6053)
 
-int __cdecl Path_NodeCompareCost(void *param_1,void *param_2)
+int __cdecl Path_NodeCompareCost(void *node0,void *node1)
 
 {
-  return (int)*(float *)(*(longlong *)param_1 + 0xb0) - (int)*(float *)(*(longlong *)param_2 + 0xb0)
-  ;
+  return (int)*(float *)(*(longlong *)node0 + 0xb0) - (int)*(float *)(*(longlong *)node1 + 0xb0);
 }
 
 
 // 141213AE0  Path_GetActorBounds  (game/pathnode.cpp:6060)
 
-Bounds * __cdecl Path_GetActorBounds(pathnode_t *param_1)
+Bounds * __cdecl Path_GetActorBounds(pathnode_t *pNode)
 
 {
   uint uVar1;
   
-  if ((param_1 == (pathnode_t *)0x0) ||
-     (uVar1 = 1 << ((byte)(param_1->constant).type & 0x1f), uVar1 != (uVar1 & 0x78130002))) {
+  if ((pNode == (pathnode_t *)0x0) ||
+     (uVar1 = 1 << ((byte)(pNode->constant).type & 0x1f), uVar1 != (uVar1 & 0x78130002))) {
     return &actorBox;
   }
-  uVar1 = (param_1->constant).spawnflags & 0x5c;
+  uVar1 = (pNode->constant).spawnflags & 0x5c;
   if (uVar1 != 0x44) {
     if (uVar1 == 0x4c) {
       return &actorBoxProne;
@@ -8368,7 +8370,7 @@ Bounds * __cdecl Path_GetActorBounds(pathnode_t *param_1)
 
 // 141214740  Path_InitLinkCount  (game/pathnode.cpp:6135)
 
-void __cdecl Path_InitLinkCount(pathnode_t *param_1)
+void __cdecl Path_InitLinkCount(pathnode_t *node)
 
 {
   ushort uVar1;
@@ -8376,28 +8378,28 @@ void __cdecl Path_InitLinkCount(pathnode_t *param_1)
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x17fb,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).totalLinkCount;
-  (param_1->dynamic).wLinkCount = uVar1;
+  uVar1 = (node->constant).totalLinkCount;
+  (node->dynamic).wLinkCount = uVar1;
   uVar2 = 0;
   uVar4 = 0;
   if (uVar1 != 0) {
     do {
       uVar3 = (int)uVar4 + 1;
-      (param_1->constant).Links[uVar4].ubBadPlaceCount[0] = '\0';
-      (param_1->constant).Links[uVar4].ubBadPlaceCount[1] = '\0';
-      (param_1->constant).Links[uVar4].ubBadPlaceCount[2] = '\0';
-      uVar2 = (param_1->constant).totalLinkCount;
+      (node->constant).Links[uVar4].ubBadPlaceCount[0] = '\0';
+      (node->constant).Links[uVar4].ubBadPlaceCount[1] = '\0';
+      (node->constant).Links[uVar4].ubBadPlaceCount[2] = '\0';
+      uVar2 = (node->constant).totalLinkCount;
       uVar4 = (ulonglong)uVar3;
     } while (uVar3 < uVar2);
   }
                     /* WARNING: Could not recover jumptable at 0x0001412147d7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  qsort((param_1->constant).Links,(ulonglong)uVar2,0xc,Path_LinkCompare);
+  qsort((node->constant).Links,(ulonglong)uVar2,0xc,Path_LinkCompare);
   return;
 }
 
@@ -8489,21 +8491,21 @@ void __cdecl Path_AutoDisconnectPaths(void)
 
 {
   nav_space_s *pnVar1;
-  gentity_s *pgVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar6;
-  undefined1 auVar7 [64];
+  gentity_s *pEnt;
+  ulonglong uVar2;
+  uint uVar3;
   ulonglong uVar5;
+  undefined1 auVar6 [64];
+  ulonglong uVar4;
   
-  uVar3 = 0;
+  uVar2 = 0;
   if (0 < level.num_entities) {
-    auVar7 = ZEXT464(0x41700000);
-    uVar5 = uVar3;
-    uVar6 = uVar3;
+    auVar6 = ZEXT464(0x41700000);
+    uVar4 = uVar2;
+    uVar5 = uVar2;
     do {
-      pgVar2 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar6);
-      if (0x7ff < (uint)uVar5) {
+      pEnt = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar5);
+      if (0x7ff < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -8514,40 +8516,40 @@ void __cdecl Path_AutoDisconnectPaths(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar6] != g_entityIsInUse[uVar3]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar5] != g_entityIsInUse[uVar2]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[uVar3] != '\0') &&
-         (uVar4 = (pgVar2->flags).m_flags[0], ((byte)uVar4 & 0xc0) == 0xc0)) {
-        if ((uVar4 >> 6 & 1) == 0) {
+      if ((g_entityIsInUse[uVar2] != '\0') &&
+         (uVar3 = (pEnt->flags).m_flags[0], ((byte)uVar3 & 0xc0) == 0xc0)) {
+        if ((uVar3 >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2895,
                              ASSERT_TYPE_ASSERT,"(Path_IsDynamicBlockingEntity( ent ))","%s");
         }
-        Nav_DestroyObstacleByEnt(pgVar2);
-        if (((pgVar2->flags).m_flags[0] >> 6 & 1) == 0) {
+        Nav_DestroyObstacleByEnt(pEnt);
+        if (((pEnt->flags).m_flags[0] >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x284f,
                              ASSERT_TYPE_ASSERT,"(Path_IsDynamicBlockingEntity( ent ))","%s");
         }
-        (pgVar2->flags).m_flags[0] = (pgVar2->flags).m_flags[0] | 0x100;
-        pnVar1 = Nav_GetSpaceByEntity(pgVar2);
-        pnVar1 = Nav_FindMostLikelySpace(&(pgVar2->r).currentOrigin,NAV_LAYER_DOG,pnVar1);
+        (pEnt->flags).m_flags[0] = (pEnt->flags).m_flags[0] | 0x100;
+        pnVar1 = Nav_GetSpaceByEntity(pEnt);
+        pnVar1 = Nav_FindMostLikelySpace(&(pEnt->r).currentOrigin,NAV_LAYER_DOG,pnVar1);
         if (pnVar1 != (nav_space_s *)0x0) {
-          Nav_CreateObstacleByEnt(pnVar1,pgVar2,auVar7._0_4_,0xffffffff,0xffffe07f,true,0);
+          Nav_CreateObstacleByEnt(pnVar1,pEnt,auVar6._0_4_,0xffffffff,0xffffe07f,true,0);
         }
-        (pgVar2->flags).m_flags[0] = (pgVar2->flags).m_flags[0] & 0xfffffeff;
-        pgVar2->iDisconnectTime = level.time;
+        (pEnt->flags).m_flags[0] = (pEnt->flags).m_flags[0] & 0xfffffeff;
+        pEnt->iDisconnectTime = level.time;
       }
-      uVar4 = (uint)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar3 = uVar3 + 1;
-      uVar6 = uVar6 + 0x5b0;
-    } while ((int)uVar4 < level.num_entities);
+      uVar3 = (uint)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar2 = uVar2 + 1;
+      uVar5 = uVar5 + 0x5b0;
+    } while ((int)uVar3 < level.num_entities);
   }
   return;
 }
@@ -8674,26 +8676,26 @@ void __cdecl Path_ParentNameToParentIndex(void)
   int *piVar2;
   bool bVar3;
   ushort uVar4;
-  ushort uVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  ushort iNode;
+  ulonglong uVar6;
+  uint uVar7;
   ulonglong uVar5;
   
   if (!pathData.parentIndexResolved) {
-    uVar7 = 0;
     uVar6 = 0;
+    iNode = 0;
     pathData.parentIndexResolved = true;
     if (pathData.version < 0x14) {
       if (0 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
         do {
-          bVar3 = Path_NodeValid(uVar6);
-          if ((bVar3) && (pathData.nodes[uVar6].constant.parent.index != 0)) {
-            uVar7 = 1;
-            pathData.nodes[uVar6].constant.parent.index = 0;
+          bVar3 = Path_NodeValid(iNode);
+          if ((bVar3) && (pathData.nodes[iNode].constant.parent.index != 0)) {
+            uVar6 = 1;
+            pathData.nodes[iNode].constant.parent.index = 0;
           }
-          uVar6 = uVar6 + 1;
-        } while ((int)(uint)uVar6 < (int)(g_path.actualNodeCount - pathData.zoneCount));
-        if ((int)uVar7 != 0) {
+          iNode = iNode + 1;
+        } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
+        if ((int)uVar6 != 0) {
           g_platformWarning = 1;
           return;
         }
@@ -8702,26 +8704,26 @@ void __cdecl Path_ParentNameToParentIndex(void)
     else {
       if (0 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
         do {
-          if (pathData.nodes[uVar6].constant.parent.index != 0) {
+          if (pathData.nodes[iNode].constant.parent.index != 0) {
             uVar5 = 0;
             if (0 < level.num_entities) {
               do {
-                if (g_entities[uVar5].targetname == pathData.nodes[uVar6].constant.parent.name) {
-                  pathData.nodes[uVar6].constant.parent.index = (ushort)uVar5;
+                if (g_entities[uVar5].targetname == pathData.nodes[iNode].constant.parent.name) {
+                  pathData.nodes[iNode].constant.parent.index = (ushort)uVar5;
                   goto LAB_14121d433;
                 }
                 uVar4 = (ushort)uVar5 + 1;
                 uVar5 = (ulonglong)uVar4;
               } while ((int)(uint)uVar4 < level.num_entities);
             }
-            SL_ConvertToString(pathData.nodes[uVar6].constant.parent.name);
+            SL_ConvertToString(pathData.nodes[iNode].constant.parent.name);
             Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143fa5038);
           }
 LAB_14121d433:
-          uVar6 = uVar6 + 1;
-        } while ((int)(uint)uVar6 < (int)(g_path.actualNodeCount - pathData.zoneCount));
+          iNode = iNode + 1;
+        } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
       }
-      uVar5 = uVar7;
+      uVar5 = uVar6;
       if (0 < pathData.dynamicNodeGroupCount) {
         do {
           piVar2 = *(int **)((longlong)&(pathData.dynamicNodeGroups)->nodeTree + uVar5);
@@ -8735,12 +8737,12 @@ LAB_14121d433:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x18b2,
                                ASSERT_TYPE_ASSERT,"(tree->u.s.nodeCount)","%s");
           }
-          uVar8 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar8;
+          uVar7 = (int)uVar6 + 1;
+          uVar6 = (ulonglong)uVar7;
           *(ushort *)((longlong)&(pathData.dynamicNodeGroups)->parentIndex + uVar5) =
                pathData.nodes[**(ushort **)(piVar2 + 4)].constant.parent.index;
           uVar5 = uVar5 + 0x10;
-        } while ((int)uVar8 < pathData.dynamicNodeGroupCount);
+        } while ((int)uVar7 < pathData.dynamicNodeGroupCount);
       }
     }
   }
@@ -8802,26 +8804,26 @@ void __cdecl Path_ResolveParentIndices(void)
   int *piVar2;
   bool bVar3;
   ushort uVar4;
-  ushort uVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  ushort iNode;
+  ulonglong uVar6;
+  uint uVar7;
   ulonglong uVar5;
   
   if (!pathData.parentIndexResolved) {
-    uVar7 = 0;
     uVar6 = 0;
+    iNode = 0;
     pathData.parentIndexResolved = true;
     if (pathData.version < 0x14) {
       if (0 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
         do {
-          bVar3 = Path_NodeValid(uVar6);
-          if ((bVar3) && (pathData.nodes[uVar6].constant.parent.index != 0)) {
-            uVar7 = 1;
-            pathData.nodes[uVar6].constant.parent.index = 0;
+          bVar3 = Path_NodeValid(iNode);
+          if ((bVar3) && (pathData.nodes[iNode].constant.parent.index != 0)) {
+            uVar6 = 1;
+            pathData.nodes[iNode].constant.parent.index = 0;
           }
-          uVar6 = uVar6 + 1;
-        } while ((int)(uint)uVar6 < (int)(g_path.actualNodeCount - pathData.zoneCount));
-        if ((int)uVar7 != 0) {
+          iNode = iNode + 1;
+        } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
+        if ((int)uVar6 != 0) {
           g_platformWarning = 1;
           return;
         }
@@ -8830,26 +8832,26 @@ void __cdecl Path_ResolveParentIndices(void)
     else {
       if (0 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
         do {
-          if (pathData.nodes[uVar6].constant.parent.index != 0) {
+          if (pathData.nodes[iNode].constant.parent.index != 0) {
             uVar5 = 0;
             if (0 < level.num_entities) {
               do {
-                if (g_entities[uVar5].targetname == pathData.nodes[uVar6].constant.parent.name) {
-                  pathData.nodes[uVar6].constant.parent.index = (ushort)uVar5;
+                if (g_entities[uVar5].targetname == pathData.nodes[iNode].constant.parent.name) {
+                  pathData.nodes[iNode].constant.parent.index = (ushort)uVar5;
                   goto LAB_14121d433;
                 }
                 uVar4 = (ushort)uVar5 + 1;
                 uVar5 = (ulonglong)uVar4;
               } while ((int)(uint)uVar4 < level.num_entities);
             }
-            SL_ConvertToString(pathData.nodes[uVar6].constant.parent.name);
+            SL_ConvertToString(pathData.nodes[iNode].constant.parent.name);
             Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143fa5038);
           }
 LAB_14121d433:
-          uVar6 = uVar6 + 1;
-        } while ((int)(uint)uVar6 < (int)(g_path.actualNodeCount - pathData.zoneCount));
+          iNode = iNode + 1;
+        } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
       }
-      uVar5 = uVar7;
+      uVar5 = uVar6;
       if (0 < pathData.dynamicNodeGroupCount) {
         do {
           piVar2 = *(int **)((longlong)&(pathData.dynamicNodeGroups)->nodeTree + uVar5);
@@ -8863,12 +8865,12 @@ LAB_14121d433:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x18b2,
                                ASSERT_TYPE_ASSERT,"(tree->u.s.nodeCount)","%s");
           }
-          uVar8 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar8;
+          uVar7 = (int)uVar6 + 1;
+          uVar6 = (ulonglong)uVar7;
           *(ushort *)((longlong)&(pathData.dynamicNodeGroups)->parentIndex + uVar5) =
                pathData.nodes[**(ushort **)(piVar2 + 4)].constant.parent.index;
           uVar5 = uVar5 + 0x10;
-        } while ((int)uVar8 < pathData.dynamicNodeGroupCount);
+        } while ((int)uVar7 < pathData.dynamicNodeGroupCount);
       }
     }
   }
@@ -8878,10 +8880,10 @@ LAB_14121d433:
 
 // 14121D5B0  Path_PostSpawnInitPaths  (game/pathnode.cpp:6340)
 
-void __cdecl Path_PostSpawnInitPaths(bool param_1,bool param_2)
+void __cdecl Path_PostSpawnInitPaths(bool snapNodesToMesh,bool bSaveLoad)
 
 {
-  Nav_PostSpawnInit(param_1,param_2);
+  Nav_PostSpawnInit(snapNodesToMesh,bSaveLoad);
   Nav_InitStaticNavigatorData();
   return;
 }
@@ -8909,7 +8911,7 @@ void __cdecl Path_InitPaths(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Path_DrawDebugNoLinks(pathnode_t *param_1,vec4_t *param_2,int param_3)
+void __cdecl Path_DrawDebugNoLinks(pathnode_t *node,vec4_t *color,int duration)
 
 {
   float fVar1;
@@ -8921,7 +8923,7 @@ void __cdecl Path_DrawDebugNoLinks(pathnode_t *param_1,vec4_t *param_2,int param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pathnode_t::GetPos(param_1,&local_68);
+  pathnode_t::GetPos(node,&local_68);
   fVar2 = local_68.v[2] + 1.0;
   fVar1 = 6.928203;
   local_78.v[0] = local_68.v[0] + 6.928203;
@@ -8930,14 +8932,14 @@ void __cdecl Path_DrawDebugNoLinks(pathnode_t *param_1,vec4_t *param_2,int param
   local_88.v[0] = local_68.v[0] - 6.928203;
   local_88.v[2] = fVar2;
   local_78.v[2] = fVar2;
-  G_DebugLineWithDuration(&local_78,&local_88,param_2,0,param_3);
+  G_DebugLineWithDuration(&local_78,&local_88,color,0,duration);
   local_78.v[0] = local_68.v[0] - 4.0;
   local_78.v[1] = local_68.v[1] + fVar1;
   local_88.v[0] = local_68.v[0] - -4.0;
   local_88.v[1] = local_68.v[1] - fVar1;
   local_88.v[2] = fVar2;
   local_78.v[2] = fVar2;
-  G_DebugLineWithDuration(&local_78,&local_88,param_2,0,param_3);
+  G_DebugLineWithDuration(&local_78,&local_88,color,0,duration);
   return;
 }
 
@@ -8951,7 +8953,7 @@ void __cdecl Path_DrawDebugNoLinks(pathnode_t *param_1,vec4_t *param_2,int param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Path_DrawDebugLink(pathnode_t *param_1,int param_2,bool param_3)
+void __cdecl Path_DrawDebugLink(pathnode_t *node,int i,bool bShowAll)
 
 {
   uchar uVar1;
@@ -8989,11 +8991,11 @@ void __cdecl Path_DrawDebugLink(pathnode_t *param_1,int param_2,bool param_3)
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStack_138;
-  uVar2 = (param_1->constant).Links[param_2].nodeNum;
+  uVar2 = (node->constant).Links[i].nodeNum;
   this = pathData.nodes + uVar2;
-  pathnode_t::GetPos(param_1,&local_108);
+  pathnode_t::GetPos(node,&local_108);
   pathnode_t::GetPos(this,&local_118);
-  pathnode_t::GetAngles(param_1,&local_b8);
+  pathnode_t::GetAngles(node,&local_b8);
   AngleVectors(&local_b8,(vec3_t *)0x0,(vec3_t *)0x0,&local_e8);
   fVar18 = 16.0;
   local_108.v[0] = local_e8.v[0] * 16.0 + local_108.v[0];
@@ -9004,7 +9006,7 @@ void __cdecl Path_DrawDebugLink(pathnode_t *param_1,int param_2,bool param_3)
   local_118.v[0] = fVar18 * local_e8.v[0] + local_118.v[0];
   local_118.v[1] = fVar18 * local_e8.v[1] + local_118.v[1];
   local_118.v[2] = fVar18 * local_e8.v[2] + local_118.v[2];
-  if (param_3) {
+  if (bShowAll) {
     uVar6 = (uint)(this->constant).totalLinkCount;
   }
   else {
@@ -9017,11 +9019,11 @@ void __cdecl Path_DrawDebugLink(pathnode_t *param_1,int param_2,bool param_3)
     puVar9 = &ppVar3->nodeNum;
     lVar15 = lVar10;
     do {
-      if (param_1 == pathData.nodes + *puVar9) {
-        if (param_1 <= this) {
+      if (node == pathData.nodes + *puVar9) {
+        if (node <= this) {
           return;
         }
-        ppVar4 = (param_1->constant).Links;
+        ppVar4 = (node->constant).Links;
         lVar12 = 2;
         lVar8 = 2;
         goto LAB_141211c32;
@@ -9030,15 +9032,15 @@ void __cdecl Path_DrawDebugLink(pathnode_t *param_1,int param_2,bool param_3)
       puVar9 = puVar9 + 6;
     } while (lVar15 < (int)uVar6);
   }
-  ppVar3 = (param_1->constant).Links;
+  ppVar3 = (node->constant).Links;
   iVar11 = 2;
   lVar15 = 2;
   do {
-    if (ppVar3[param_2].ubBadPlaceCount[lVar15] != '\0') break;
+    if (ppVar3[i].ubBadPlaceCount[lVar15] != '\0') break;
     iVar11 = iVar11 + -1;
     lVar15 = lVar15 + -1;
   } while (-1 < lVar15);
-  iVar7 = Path_IsNegotiationLink(param_1,pathData.nodes + ppVar3[param_2].nodeNum);
+  iVar7 = Path_IsNegotiationLink(node,pathData.nodes + ppVar3[i].nodeNum);
   if (iVar7 == 0) {
     pvVar13 = &colorRed;
     pvVar14 = &colorMagenta;
@@ -9073,7 +9075,7 @@ void __cdecl Path_DrawDebugLink(pathnode_t *param_1,int param_2,bool param_3)
   return;
   while (lVar8 = lVar8 + -1, -1 < lVar8) {
 LAB_141211c32:
-    if (ppVar4[param_2].ubBadPlaceCount[lVar8] != '\0') {
+    if (ppVar4[i].ubBadPlaceCount[lVar8] != '\0') {
       uVar16 = 1;
       break;
     }
@@ -9086,12 +9088,12 @@ LAB_141211c32:
     lVar12 = lVar12 + -1;
   } while (-1 < lVar12);
   if (uVar16 == 0) {
-    uVar1 = ppVar4[param_2].flags;
+    uVar1 = ppVar4[i].flags;
     pvVar13 = &colorCyan;
     if (uVar1 != '\0') {
       pvVar13 = &colorGreen;
     }
-    puVar9 = (param_1->constant).wOverlapNode;
+    puVar9 = (node->constant).wOverlapNode;
     do {
       if (*puVar9 == uVar2) {
         pvVar14 = &colorLtOrange;
@@ -9189,20 +9191,20 @@ void __cdecl Path_DebugDrawJumpNodeLinks(void)
   bool bVar2;
   int iVar3;
   cg_t *pcVar4;
-  vec3_t *pvVar5;
-  vec3_t *pvVar6;
-  ushort uVar7;
+  vec3_t *start;
+  vec3_t *end;
+  ushort iNode;
   pathnode_t *this;
-  vec4_t *pvVar8;
-  ushort uVar9;
-  ushort uVar10;
+  vec4_t *color;
+  ushort iNode_00;
+  ushort uVar5;
   pathnode_t *this_00;
+  float fVar6;
+  float fVar7;
+  float fVar8;
+  uint uVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  uint uVar14;
-  float fVar15;
-  float fVar16;
   undefined1 auStackY_1a8 [32];
   vec3_t local_178;
   vec3_t local_168;
@@ -9217,106 +9219,106 @@ void __cdecl Path_DebugDrawJumpNodeLinks(void)
   local_98 = __security_cookie ^ (ulonglong)auStackY_1a8;
   CL_GetViewPos(LOCAL_CLIENT_0,&local_168);
   pcVar4 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  uVar9 = 0;
+  iNode_00 = 0;
   local_158.v[0] = *(float *)&(pcVar4->refdef).view.axis * 16000.0 + local_168.v[0];
   local_158.v[1] = *(float *)((longlong)&(pcVar4->refdef).view.axis + 4) * 16000.0 + local_168.v[1];
   local_158.v[2] = *(float *)((longlong)&(pcVar4->refdef).view.axis + 8) * 16000.0 + local_168.v[2];
   G_Main_TraceCapsule(&local_f8,&local_168,&local_158,&bounds_origin,0,0x2020011);
-  uVar10 = 0xffff;
-  uVar7 = 0;
-  fVar11 = 2.56e+08;
-  fVar13 = (local_158.v[0] - local_168.v[0]) * local_f8.fraction + local_168.v[0];
-  fVar15 = (local_158.v[1] - local_168.v[1]) * local_f8.fraction + local_168.v[1];
-  fVar16 = (local_158.v[2] - local_168.v[2]) * local_f8.fraction + local_168.v[2];
+  uVar5 = 0xffff;
+  iNode = 0;
+  fVar6 = 2.56e+08;
+  fVar8 = (local_158.v[0] - local_168.v[0]) * local_f8.fraction + local_168.v[0];
+  fVar10 = (local_158.v[1] - local_168.v[1]) * local_f8.fraction + local_168.v[1];
+  fVar11 = (local_158.v[2] - local_168.v[2]) * local_f8.fraction + local_168.v[2];
   if (0 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
     do {
-      bVar2 = Path_NodeValid(uVar7);
-      if ((bVar2) && ((ushort)(pathData.nodes[uVar7].constant.type - 0x1d) < 2)) {
-        pathnode_t::GetPos(pathData.nodes + uVar7,&local_178);
-        fVar12 = (local_178.v[1] - fVar15) * (local_178.v[1] - fVar15) +
-                 (local_178.v[0] - fVar13) * (local_178.v[0] - fVar13) +
-                 (local_178.v[2] - fVar16) * (local_178.v[2] - fVar16);
-        if (fVar12 < fVar11) {
-          uVar10 = uVar7;
-          fVar11 = fVar12;
+      bVar2 = Path_NodeValid(iNode);
+      if ((bVar2) && ((ushort)(pathData.nodes[iNode].constant.type - 0x1d) < 2)) {
+        pathnode_t::GetPos(pathData.nodes + iNode,&local_178);
+        fVar7 = (local_178.v[1] - fVar10) * (local_178.v[1] - fVar10) +
+                (local_178.v[0] - fVar8) * (local_178.v[0] - fVar8) +
+                (local_178.v[2] - fVar11) * (local_178.v[2] - fVar11);
+        if (fVar7 < fVar6) {
+          uVar5 = iNode;
+          fVar6 = fVar7;
         }
       }
-      uVar7 = uVar7 + 1;
-    } while ((int)(uint)uVar7 < (int)(g_path.actualNodeCount - pathData.zoneCount));
-    if (((uVar10 != 0xffff) &&
-        (this_00 = pathData.nodes + uVar10, (ushort)((this_00->constant).type - 0x1d) < 2)) &&
+      iNode = iNode + 1;
+    } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
+    if (((uVar5 != 0xffff) &&
+        (this_00 = pathData.nodes + uVar5, (ushort)((this_00->constant).type - 0x1d) < 2)) &&
        (0 < (int)(g_path.actualNodeCount - pathData.zoneCount))) {
-      uVar14 = 0x7fffffff;
-      fVar13 = 10000.0;
-      fVar15 = 32.0;
-      fVar16 = 262144.0;
-      fVar11 = 264.0;
+      uVar9 = 0x7fffffff;
+      fVar8 = 10000.0;
+      fVar10 = 32.0;
+      fVar11 = 262144.0;
+      fVar6 = 264.0;
       do {
-        bVar2 = Path_NodeValid(uVar9);
-        if (((bVar2) && (this = pathData.nodes + uVar9, uVar9 != uVar10)) &&
+        bVar2 = Path_NodeValid(iNode_00);
+        if (((bVar2) && (this = pathData.nodes + iNode_00, iNode_00 != uVar5)) &&
            ((ushort)((this->constant).type - 0x1d) < 2)) {
           pathnode_t::GetPos(this_00,&local_178);
           pathnode_t::GetPos(this,&local_148);
-          fVar12 = local_148.v[2] - local_178.v[2];
-          if ((fVar12 <= fVar11) &&
+          fVar7 = local_148.v[2] - local_178.v[2];
+          if ((fVar7 <= fVar6) &&
              (fVar1 = (local_148.v[1] - local_178.v[1]) * (local_148.v[1] - local_178.v[1]) +
                       (local_148.v[0] - local_178.v[0]) * (local_148.v[0] - local_178.v[0]) +
-                      fVar12 * fVar12, fVar1 < fVar16)) {
-            if (fVar1 <= fVar13) {
-              pvVar8 = &colorRed;
+                      fVar7 * fVar7, fVar1 < fVar11)) {
+            if (fVar1 <= fVar8) {
+              color = &colorRed;
 LAB_14120de73:
-              pvVar5 = &local_178;
-              pvVar6 = &local_148;
+              start = &local_178;
+              end = &local_148;
             }
             else {
               iVar3 = Path_IsOrientedNodeUpright(this_00);
               if (((iVar3 == 0) || (iVar3 = Path_IsOrientedNodeUpright(this), iVar3 == 0)) ||
-                 (fVar15 <= (float)((uint)fVar12 & uVar14))) {
+                 (fVar10 <= (float)((uint)fVar7 & uVar9))) {
                 iVar3 = Path_CheckValidJumpAngles(this_00,this);
                 if (iVar3 == 0) {
-                  pvVar8 = &colorRedFaded;
+                  color = &colorRedFaded;
                   goto LAB_14120de73;
                 }
                 iVar3 = Path_AttemptAccurateTrajectoryJumpLink
                                   (this_00,this,(PathJumpLinkWorkData *)&local_138._s_1);
                 if (iVar3 == 0) {
                   G_DebugLine(&local_138,local_120,&colorMagenta,0);
-                  pvVar8 = &colorMagenta;
-                  pvVar6 = &local_12c;
-                  pvVar5 = local_120;
+                  color = &colorMagenta;
+                  end = &local_12c;
+                  start = local_120;
                 }
                 else {
                   G_DebugLine(&local_138,local_120,&colorCyan,0);
-                  pvVar8 = &colorCyan;
-                  pvVar6 = &local_12c;
-                  pvVar5 = local_120;
+                  color = &colorCyan;
+                  end = &local_12c;
+                  start = local_120;
                 }
               }
               else {
                 iVar3 = Path_AttemptInPlaneJumpLink(this_00,this);
                 if (iVar3 == 0) {
-                  pvVar5 = &local_178;
-                  pvVar8 = &colorLtOrange;
-                  pvVar6 = &local_148;
+                  start = &local_178;
+                  color = &colorLtOrange;
+                  end = &local_148;
                 }
                 else {
                   iVar3 = Path_AttemptAccurateTrajectoryJumpLink
                                     (this_00,this,(PathJumpLinkWorkData *)&local_138._s_1);
-                  pvVar8 = &colorCyan;
+                  color = &colorCyan;
                   if (iVar3 == 0) {
-                    pvVar8 = &colorYellow;
+                    color = &colorYellow;
                   }
-                  G_DebugLine(&local_138,local_120,pvVar8,0);
-                  pvVar5 = local_120;
-                  pvVar6 = &local_12c;
+                  G_DebugLine(&local_138,local_120,color,0);
+                  start = local_120;
+                  end = &local_12c;
                 }
               }
             }
-            G_DebugLine(pvVar5,pvVar6,pvVar8,0);
+            G_DebugLine(start,end,color,0);
           }
         }
-        uVar9 = uVar9 + 1;
-      } while ((int)(uint)uVar9 < (int)(g_path.actualNodeCount - pathData.zoneCount));
+        iNode_00 = iNode_00 + 1;
+      } while ((int)(uint)iNode_00 < (int)(g_path.actualNodeCount - pathData.zoneCount));
     }
   }
   return;
@@ -9341,7 +9343,7 @@ LAB_14120de73:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl Path_GetDebugStringScale(vec3_t *param_1,vec3_t *param_2)
+float __cdecl Path_GetDebugStringScale(vec3_t *cameraPos,vec3_t *origin)
 
 {
   float fVar1;
@@ -9349,10 +9351,10 @@ float __cdecl Path_GetDebugStringScale(vec3_t *param_1,vec3_t *param_2)
   
   pgVar2 = G_Utils_FindEntity((gentity_s *)0x0,0x17c,scr_const.player);
   if (pgVar2 != (gentity_s *)0x0) {
-    fVar1 = (param_1->v[2] - param_2->v[2]) + (pgVar2->client->ps).viewHeightCurrent;
-    return SQRT((param_1->v[1] - param_2->v[1]) * (param_1->v[1] - param_2->v[1]) +
-                (param_1->v[0] - param_2->v[0]) * (param_1->v[0] - param_2->v[0]) + fVar1 * fVar1) *
-           0.0022222223;
+    fVar1 = (cameraPos->v[2] - origin->v[2]) + (pgVar2->client->ps).viewHeightCurrent;
+    return SQRT((cameraPos->v[1] - origin->v[1]) * (cameraPos->v[1] - origin->v[1]) +
+                (cameraPos->v[0] - origin->v[0]) * (cameraPos->v[0] - origin->v[0]) + fVar1 * fVar1)
+           * 0.0022222223;
   }
   return 1.0;
 }
@@ -9364,7 +9366,7 @@ float __cdecl Path_GetDebugStringScale(vec3_t *param_1,vec3_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Path_DrawDebugNodeBoxWithParams(pathnode_t *param_1,vec4_t *param_2,float param_3,int param_4)
+Path_DrawDebugNodeBoxWithParams(pathnode_t *node,vec4_t *color,float width,int duration)
 
 {
   undefined1 auStackY_128 [32];
@@ -9384,40 +9386,40 @@ Path_DrawDebugNodeBoxWithParams(pathnode_t *param_1,vec4_t *param_2,float param_
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1a6c,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  pathnode_t::GetPos(param_1,&local_d0);
-  local_b0.v[2] = param_3 * 0.5;
+  pathnode_t::GetPos(node,&local_d0);
+  local_b0.v[2] = width * 0.5;
   local_b0.v[0] = 0.0;
   local_b0.v[1] = 0.0;
-  local_a4 = param_3;
-  local_a0 = param_3;
+  local_a4 = width;
+  local_a0 = width;
   local_9c = local_b0.v[2];
-  if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x62700000U) == 0) {
-    pathnode_t::GetAngles(param_1,&local_c0);
-    G_DebugBox(&local_d0,(Bounds *)&local_b0._s_1,local_c0.v[1],param_2,1,param_4);
+  if ((1 << ((byte)(node->constant).type & 0x1f) & 0x62700000U) == 0) {
+    pathnode_t::GetAngles(node,&local_c0);
+    G_DebugBox(&local_d0,(Bounds *)&local_b0._s_1,local_c0.v[1],color,1,duration);
   }
   else {
-    pathnode_t::GetAngles(param_1,&local_c0);
+    pathnode_t::GetAngles(node,&local_c0);
     AnglesToAxis(&local_c0,&local_78);
-    G_DebugBoxOriented(&local_d0,(Bounds *)&local_b0._s_1,&local_78,param_2,1,param_4);
+    G_DebugBoxOriented(&local_d0,(Bounds *)&local_b0._s_1,&local_78,color,1,duration);
   }
-  if (((param_1->constant).spawnflags & 0x8000) != 0) {
-    if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x62700000U) == 0) {
+  if (((node->constant).spawnflags & 0x8000) != 0) {
+    if ((1 << ((byte)(node->constant).type & 0x1f) & 0x62700000U) == 0) {
       local_f0.v[0] = local_b0.v[0] + local_d0.v[0];
       local_f0.v[1] = local_b0.v[1] + local_d0.v[1];
       local_f0.v[2] = local_d0.v[2] + local_b0.v[2];
-      pathnode_t::GetAngles(param_1,&local_c0);
+      pathnode_t::GetAngles(node,&local_c0);
       FastSinCos(local_c0.v[1] * 0.017453292,&local_f4,&local_f8);
       local_e0.v[0] = local_a4 * local_f8 + local_f0.v[0];
       local_e0.v[1] = local_a4 * local_f4 + local_f0.v[1];
       local_e0.v[2] = local_f0.v[2];
     }
     else {
-      pathnode_t::GetAngles(param_1,&local_c0);
+      pathnode_t::GetAngles(node,&local_c0);
       AngleVectors(&local_c0,(vec3_t *)0x0,(vec3_t *)0x0,&local_98);
       local_f0.v[0] = local_b0.v[2] * local_98.v[0] + local_d0.v[0];
       local_f0.v[1] = local_b0.v[2] * local_98.v[1] + local_d0.v[1];
@@ -9425,13 +9427,13 @@ Path_DrawDebugNodeBoxWithParams(pathnode_t *param_1,vec4_t *param_2,float param_
       local_e0.v[0] = local_9c * local_98.v[0] + local_f0.v[0];
       local_e0.v[1] = local_9c * local_98.v[1] + local_f0.v[1];
       local_e0.v[2] = local_9c * local_98.v[2] + local_f0.v[2];
-      G_DebugLineWithDuration(&local_f0,&local_e0,param_2,1,param_4);
+      G_DebugLineWithDuration(&local_f0,&local_e0,color,1,duration);
       AngleVectors(&local_c0,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
       local_e0.v[0] = local_a4 * local_88.v[0] + local_f0.v[0];
       local_e0.v[1] = local_a4 * local_88.v[1] + local_f0.v[1];
       local_e0.v[2] = local_a4 * local_88.v[2] + local_f0.v[2];
     }
-    G_DebugLineWithDuration(&local_f0,&local_e0,param_2,1,param_4);
+    G_DebugLineWithDuration(&local_f0,&local_e0,color,1,duration);
   }
   return;
 }
@@ -9439,10 +9441,10 @@ Path_DrawDebugNodeBoxWithParams(pathnode_t *param_1,vec4_t *param_2,float param_
 
 // 1412129B0  Path_DrawDebugNodeBox  (game/pathnode.cpp:6832)
 
-void __cdecl Path_DrawDebugNodeBox(pathnode_t *param_1)
+void __cdecl Path_DrawDebugNodeBox(pathnode_t *node)
 
 {
-  Path_DrawDebugNodeBoxWithParams(param_1,nodeColorTable + (param_1->constant).type,16.0,0);
+  Path_DrawDebugNodeBoxWithParams(node,nodeColorTable + (node->constant).type,16.0,0);
   return;
 }
 
@@ -9488,7 +9490,7 @@ void __cdecl Path_DrawDebugNodeBox(pathnode_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
+void __cdecl Path_DrawDebugClaimedNode(pathnode_t *node,float scale)
 
 {
   SentientHandle *this;
@@ -9516,10 +9518,10 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_d8;
-  auVar18 = ZEXT464((uint)(param_2 * 0.7));
-  pathnode_t::GetPos(param_1,&local_98);
+  auVar18 = ZEXT464((uint)(scale * 0.7));
+  pathnode_t::GetPos(node,&local_98);
   uVar16 = 0;
-  iVar3 = Path_NodeMaxNumTeamOwners(param_1);
+  iVar3 = Path_NodeMaxNumTeamOwners(node);
   lVar17 = (longlong)iVar3;
   fVar19 = auVar18._0_4_ * 12.0;
   uVar11 = uVar16;
@@ -9545,7 +9547,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
         uVar10 = 0;
         uVar11 = uVar16;
       }
-      if (param_1 == (pathnode_t *)0x0) {
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -9563,7 +9565,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
         uVar8 = (uVar8 != 0) + 1;
       }
       if (uVar8 <= uVar10) {
-        if (param_1 != (pathnode_t *)0x0) {
+        if (node != (pathnode_t *)0x0) {
           iVar3 = BG_BotSystemEnabled();
           if (iVar3 != 0) {
             SV_GameMP_GetGameType();
@@ -9580,7 +9582,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      this = (param_1->dynamic).pOwners + uVar11;
+      this = (node->dynamic).pOwners + uVar11;
       iVar3 = SentientHandle::isDefined(this);
       if (iVar3 != 0) {
         if (level.maxSentients <= this->number - 1) {
@@ -9701,7 +9703,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
       uVar11 = (ulonglong)(uVar12 + 1);
     } while ((longlong)uVar13 < lVar17);
   }
-  piVar14 = (param_1->dynamic).iValidTime;
+  piVar14 = (node->dynamic).iValidTime;
   uVar11 = uVar16;
   iVar3 = level.time;
   do {
@@ -9717,7 +9719,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
   } while (uVar10 < 3);
   iVar3 = BG_ActorOrAgentSystemEnabled();
   if (iVar3 != 0) {
-    ppVar15 = &(param_1->dynamic).field7_0x24;
+    ppVar15 = &(node->dynamic).field7_0x24;
     uVar11 = uVar16;
     iVar3 = level.time;
     do {
@@ -9755,7 +9757,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
         uVar10 = 0;
         uVar11 = uVar16;
       }
-      if (param_1 == (pathnode_t *)0x0) {
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x19d,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -9773,7 +9775,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
         uVar8 = (uVar8 != 0) + 1;
       }
       if (uVar8 <= uVar10) {
-        if (param_1 != (pathnode_t *)0x0) {
+        if (node != (pathnode_t *)0x0) {
           iVar3 = BG_BotSystemEnabled();
           if (iVar3 != 0) {
             SV_GameMP_GetGameType();
@@ -9790,13 +9792,13 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      iVar3 = (param_1->dynamic).iFreeTime[uVar11];
-      if (param_1 == (pathnode_t *)0x0) {
+      iVar3 = (node->dynamic).iFreeTime[uVar11];
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1bc,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      iVar4 = Path_NodeGetFreeTime(param_1,uVar12);
+      iVar4 = Path_NodeGetFreeTime(node,uVar12);
       if ((iVar4 != 0x7fffffff) && (level.time < iVar3)) {
         if (lVar17 < 2) {
           pcVar6 = va("Delay: %2.1f");
@@ -9869,7 +9871,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::BOTS ))",
                          "%s\n\tAccess to pathnode_dynamic::bots");
     }
-    if ((param_1->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink != '\0') {
+    if ((node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink != '\0') {
       G_Main_AddDebugString(&local_98,&colorRed,auVar18._0_4_,"badplace link");
     }
   }
@@ -9882,8 +9884,7 @@ void __cdecl Path_DrawDebugClaimedNode(pathnode_t *param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Path_GetPeekOutLine(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl Path_GetPeekOutLine(pathnode_t *node,vec3_t *offset,vec3_t *outStart,vec3_t *outEnd)
 
 {
   float fVar1;
@@ -9895,28 +9896,28 @@ Path_GetPeekOutLine(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1b12,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (((param_1->constant).spawnflags & 0x8000) == 0) {
+  if (((node->constant).spawnflags & 0x8000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1b13,
                        ASSERT_TYPE_ASSERT,"(node->constant.spawnflags & PNF_ANGLEVALID)","%s");
   }
-  pathnode_t::GetPos(param_1,&local_88);
-  pathnode_t::GetAngles(param_1,&local_68);
+  pathnode_t::GetPos(node,&local_88);
+  pathnode_t::GetAngles(node,&local_68);
   AngleVectors(&local_68,&local_78,(vec3_t *)0x0,(vec3_t *)0x0);
   AnglesToAxis(&local_68,&local_58);
-  MatrixTransformVector(param_2,&local_58,param_3);
-  fVar1 = param_3->v[0];
-  param_3->v[1] = local_88.v[1] + param_3->v[1];
-  param_3->v[2] = local_88.v[2] + param_3->v[2];
-  param_3->v[0] = local_88.v[0] + fVar1;
-  param_4->v[0] = local_78.v[0] * 32.0 + local_88.v[0] + fVar1;
-  param_4->v[1] = local_78.v[1] * 32.0 + param_3->v[1];
-  param_4->v[2] = local_78.v[2] * 32.0 + param_3->v[2];
+  MatrixTransformVector(offset,&local_58,outStart);
+  fVar1 = outStart->v[0];
+  outStart->v[1] = local_88.v[1] + outStart->v[1];
+  outStart->v[2] = local_88.v[2] + outStart->v[2];
+  outStart->v[0] = local_88.v[0] + fVar1;
+  outEnd->v[0] = local_78.v[0] * 32.0 + local_88.v[0] + fVar1;
+  outEnd->v[1] = local_78.v[1] * 32.0 + outStart->v[1];
+  outEnd->v[2] = local_78.v[2] * 32.0 + outStart->v[2];
   return;
 }
 
@@ -9927,7 +9928,7 @@ Path_GetPeekOutLine(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Path_DrawDebugPeekOutOffset(pathnode_t *param_1,vec3_t *param_2,vec4_t *param_3,char *param_4)
+Path_DrawDebugPeekOutOffset(pathnode_t *node,vec3_t *offset,vec4_t *color,char *traceEndDebugStr)
 
 {
   float fVar1;
@@ -9942,44 +9943,44 @@ Path_DrawDebugPeekOutOffset(pathnode_t *param_1,vec3_t *param_2,vec4_t *param_3,
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (((param_2->v[0] != 0.0) || (param_2->v[1] != 0.0)) || (param_2->v[2] != 0.0)) {
-    pathnode_t::GetPos(param_1,&local_60);
-    if (param_1 == (pathnode_t *)0x0) {
+  if (((offset->v[0] != 0.0) || (offset->v[1] != 0.0)) || (offset->v[2] != 0.0)) {
+    pathnode_t::GetPos(node,&local_60);
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1b12,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    if (((param_1->constant).spawnflags & 0x8000) == 0) {
+    if (((node->constant).spawnflags & 0x8000) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1b13,
                          ASSERT_TYPE_ASSERT,"(node->constant.spawnflags & PNF_ANGLEVALID)","%s");
     }
-    pathnode_t::GetPos(param_1,&local_b8);
-    pathnode_t::GetAngles(param_1,&local_70);
+    pathnode_t::GetPos(node,&local_b8);
+    pathnode_t::GetAngles(node,&local_70);
     AngleVectors(&local_70,&local_a8,(vec3_t *)0x0,(vec3_t *)0x0);
     AnglesToAxis(&local_70,&local_98);
-    if (param_2 == &local_d8) {
+    if (offset == &local_d8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                          ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
     }
-    fVar1 = param_2->v[1];
+    fVar1 = offset->v[1];
     local_d8.v[0] =
-         fVar1 * (float)local_98._12_4_ + (float)local_98._0_4_ * param_2->v[0] +
-         (float)local_98._24_4_ * param_2->v[2] + local_b8.v[0];
+         fVar1 * (float)local_98._12_4_ + (float)local_98._0_4_ * offset->v[0] +
+         (float)local_98._24_4_ * offset->v[2] + local_b8.v[0];
     local_d8.v[1] =
-         fVar1 * (float)local_98._16_4_ + (float)local_98._4_4_ * param_2->v[0] +
-         (float)local_98._28_4_ * param_2->v[2] + local_b8.v[1];
+         fVar1 * (float)local_98._16_4_ + (float)local_98._4_4_ * offset->v[0] +
+         (float)local_98._28_4_ * offset->v[2] + local_b8.v[1];
     local_d8.v[2] =
-         fVar1 * (float)local_98._20_4_ + (float)local_98._8_4_ * param_2->v[0] +
-         (float)local_98._32_4_ * param_2->v[2] + local_b8.v[2];
+         fVar1 * (float)local_98._20_4_ + (float)local_98._8_4_ * offset->v[0] +
+         (float)local_98._32_4_ * offset->v[2] + local_b8.v[2];
     local_c8.v[0] = local_a8.v[0] * 32.0 + local_d8.v[0];
     local_c8.v[1] = local_a8.v[1] * 32.0 + local_d8.v[1];
     local_c8.v[2] = local_a8.v[2] * 32.0 + local_d8.v[2];
-    G_DebugLine(&local_60,&local_d8,param_3,1);
-    G_DebugLine(&local_d8,&local_c8,param_3,1);
-    if (param_4 != (char *)0x0) {
-      G_Main_AddDebugString(&local_c8,param_3,0.15,param_4);
+    G_DebugLine(&local_60,&local_d8,color,1);
+    G_DebugLine(&local_d8,&local_c8,color,1);
+    if (traceEndDebugStr != (char *)0x0) {
+      G_Main_AddDebugString(&local_c8,color,0.15,traceEndDebugStr);
     }
   }
   return;
@@ -9988,49 +9989,49 @@ Path_DrawDebugPeekOutOffset(pathnode_t *param_1,vec3_t *param_2,vec4_t *param_3,
 
 // 141213140  Path_DrawDebugPeekOuts  (game/pathnode.cpp:6976)
 
-void __cdecl Path_DrawDebugPeekOuts(pathnode_t *param_1)
+void __cdecl Path_DrawDebugPeekOuts(pathnode_t *node)
 
 {
   uint uVar1;
   longlong lVar2;
   uint *puVar3;
-  vec3_t *pvVar4;
-  vec4_t *pvVar5;
-  char *pcVar6;
+  vec3_t *offset;
+  vec4_t *color;
+  char *traceEndDebugStr;
   
-  pvVar4 = nodePeekOutOffsets[(param_1->constant).type];
-  if (pvVar4 != (vec3_t *)0x0) {
+  offset = nodePeekOutOffsets[(node->constant).type];
+  if (offset != (vec3_t *)0x0) {
     lVar2 = 6;
     puVar3 = nodeConstPeekOutFlags;
     do {
       uVar1 = *puVar3;
-      if (((uVar1 & 0xe00) == 0) || (((param_1->constant).spawnflags & 4) == 0)) {
-        if (((uVar1 & 0x700000) == 0) || (((param_1->constant).spawnflags & 8) == 0)) {
-          if (((uVar1 & 0xc00) == 0) || (((param_1->constant).spawnflags >> 9 & 1) == 0)) {
-            if (((param_1->constant).spawnflags & uVar1) == 0) {
-              pvVar5 = &colorRed;
+      if (((uVar1 & 0xe00) == 0) || (((node->constant).spawnflags & 4) == 0)) {
+        if (((uVar1 & 0x700000) == 0) || (((node->constant).spawnflags & 8) == 0)) {
+          if (((uVar1 & 0xc00) == 0) || (((node->constant).spawnflags >> 9 & 1) == 0)) {
+            if (((node->constant).spawnflags & uVar1) == 0) {
+              color = &colorRed;
             }
             else {
-              pvVar5 = nodeColorTable + (param_1->constant).type;
+              color = nodeColorTable + (node->constant).type;
             }
-            pcVar6 = (char *)0x0;
+            traceEndDebugStr = (char *)0x0;
           }
           else {
-            pvVar5 = &colorWhiteFaded;
-            pcVar6 = "NOCOVER";
+            color = &colorWhiteFaded;
+            traceEndDebugStr = "NOCOVER";
           }
         }
         else {
-          pvVar5 = &colorWhiteFaded;
-          pcVar6 = "DONTCROUCH";
+          color = &colorWhiteFaded;
+          traceEndDebugStr = "DONTCROUCH";
         }
       }
       else {
-        pvVar5 = &colorWhiteFaded;
-        pcVar6 = "DONTSTAND";
+        color = &colorWhiteFaded;
+        traceEndDebugStr = "DONTSTAND";
       }
-      Path_DrawDebugPeekOutOffset(param_1,pvVar4,pvVar5,pcVar6);
-      pvVar4 = pvVar4 + 1;
+      Path_DrawDebugPeekOutOffset(node,offset,color,traceEndDebugStr);
+      offset = offset + 1;
       puVar3 = puVar3 + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
@@ -10041,10 +10042,10 @@ void __cdecl Path_DrawDebugPeekOuts(pathnode_t *param_1)
 
 // 14120E030  Path_DebugNodeColor  (game/pathnode.cpp:7023)
 
-vec4_t * __cdecl Path_DebugNodeColor(pathnode_t *param_1)
+vec4_t * __cdecl Path_DebugNodeColor(pathnode_t *node)
 
 {
-  return nodeColorTable + (param_1->constant).type;
+  return nodeColorTable + (node->constant).type;
 }
 
 
@@ -10072,7 +10073,7 @@ vec4_t * __cdecl Path_DebugNodeColor(pathnode_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_DrawDebugNode(vec3_t *param_1,pathnode_t *param_2)
+void __cdecl Path_DrawDebugNode(vec3_t *cameraPos,pathnode_t *node)
 
 {
   uint uVar1;
@@ -10080,9 +10081,9 @@ void __cdecl Path_DrawDebugNode(vec3_t *param_1,pathnode_t *param_2)
   ushort uVar3;
   gentity_s *pgVar4;
   char *pcVar5;
-  vec4_t *pvVar6;
-  bool bVar7;
-  float fVar8;
+  vec4_t *color;
+  bool bVar6;
+  float fVar7;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -10090,7 +10091,7 @@ void __cdecl Path_DrawDebugNode(vec3_t *param_1,pathnode_t *param_2)
   
   pdVar2 = DVARINT_ai_showNodesFilter;
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1ba4,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -10104,69 +10105,69 @@ void __cdecl Path_DrawDebugNode(vec3_t *param_1,pathnode_t *param_2)
   if ((pdVar2->current).integer == 0) goto switchD_1412123af_default;
   switch((pdVar2->current).integer) {
   case 1:
-    uVar1 = 1 << ((byte)(param_2->constant).type & 0x1f) & 0x806400fc;
+    uVar1 = 1 << ((byte)(node->constant).type & 0x1f) & 0x806400fc;
     goto LAB_14121244b;
   case 2:
-    bVar7 = (1 << ((byte)(param_2->constant).type & 0x1f) & 0x806400fcU) == 0;
+    bVar6 = (1 << ((byte)(node->constant).type & 0x1f) & 0x806400fcU) == 0;
     break;
   case 3:
-    bVar7 = (param_2->constant).type == 6;
+    bVar6 = (node->constant).type == 6;
     break;
   case 4:
-    bVar7 = (param_2->constant).type == 7;
+    bVar6 = (node->constant).type == 7;
     break;
   case 5:
-    uVar3 = (param_2->constant).type;
+    uVar3 = (node->constant).type;
     if ((uVar3 != 2) && (uVar3 != 0x16)) {
       return;
     }
     goto switchD_1412123af_default;
   case 6:
-    bVar7 = (param_2->constant).type == 3;
+    bVar6 = (node->constant).type == 3;
     break;
   case 7:
-    bVar7 = (param_2->constant).type == 4;
+    bVar6 = (node->constant).type == 4;
     break;
   case 8:
-    bVar7 = (param_2->constant).type == 5;
+    bVar6 = (node->constant).type == 5;
     break;
   case 9:
-    bVar7 = (param_2->constant).type == 0x1f;
+    bVar6 = (node->constant).type == 0x1f;
     break;
   case 10:
-    bVar7 = (param_2->constant).type - 10 < 3;
+    bVar6 = (node->constant).type - 10 < 3;
     break;
   case 0xb:
-    uVar1 = 1 << ((byte)(param_2->constant).type & 0x1f) & 0x78030000;
+    uVar1 = 1 << ((byte)(node->constant).type & 0x1f) & 0x78030000;
 LAB_14121244b:
-    bVar7 = uVar1 != 0;
+    bVar6 = uVar1 != 0;
     break;
   default:
     goto switchD_1412123af_default;
   }
-  if (!bVar7) {
+  if (!bVar6) {
     return;
   }
 switchD_1412123af_default:
-  Path_DrawDebugNodeBoxWithParams(param_2,nodeColorTable + (param_2->constant).type,16.0,0);
-  if ((((param_2->constant).spawnflags & 0x4000) != 0) &&
-     ((param_2->constant).field11_0x3c.error == PNERR_NOPEEKOUT)) {
-    Path_DrawDebugPeekOuts(param_2);
+  Path_DrawDebugNodeBoxWithParams(node,nodeColorTable + (node->constant).type,16.0,0);
+  if ((((node->constant).spawnflags & 0x4000) != 0) &&
+     ((node->constant).field11_0x3c.error == PNERR_NOPEEKOUT)) {
+    Path_DrawDebugPeekOuts(node);
   }
-  pathnode_t::GetPos(param_2,&local_78);
+  pathnode_t::GetPos(node,&local_78);
   local_88.v[2] = local_78.v[2] + 8.0;
-  fVar8 = 1.0;
+  fVar7 = 1.0;
   local_88.v[0] = local_78.v[0];
   local_88.v[1] = local_78.v[1];
   pgVar4 = G_Utils_FindEntity((gentity_s *)0x0,0x17c,scr_const.player);
   pdVar2 = DVARINT_path_nodeInfoType;
   if (pgVar4 != (gentity_s *)0x0) {
-    fVar8 = (param_1->v[2] - local_88.v[2]) + (pgVar4->client->ps).viewHeightCurrent;
-    fVar8 = SQRT((param_1->v[1] - local_88.v[1]) * (param_1->v[1] - local_88.v[1]) +
-                 (param_1->v[0] - local_88.v[0]) * (param_1->v[0] - local_88.v[0]) + fVar8 * fVar8)
-            * 0.0022222223;
+    fVar7 = (cameraPos->v[2] - local_88.v[2]) + (pgVar4->client->ps).viewHeightCurrent;
+    fVar7 = SQRT((cameraPos->v[1] - local_88.v[1]) * (cameraPos->v[1] - local_88.v[1]) +
+                 (cameraPos->v[0] - local_88.v[0]) * (cameraPos->v[0] - local_88.v[0]) +
+                 fVar7 * fVar7) * 0.0022222223;
   }
-  fVar8 = fVar8 * 0.75;
+  fVar7 = fVar7 * 0.75;
   if (DVARINT_path_nodeInfoType == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -10175,90 +10176,90 @@ switchD_1412123af_default:
   Dvar_CheckFrontendServerThread(DVARINT_path_nodeInfoType);
   switch((pdVar2->current).integer) {
   case 0:
-    uVar3 = Path_ConvertNodeToIndex(param_2);
+    uVar3 = Path_ConvertNodeToIndex(node);
     if (((int)(uint)uVar3 < pathData.fixedNodeCount) ||
        (pcVar5 = "%d*",
        pathData.fixedNodeCount + pathData.maxDynamicSpawnedNodeCount <= (int)(uint)uVar3)) {
       pcVar5 = "%d";
     }
     pcVar5 = va(pcVar5);
-    pvVar6 = &colorYellow;
+    color = &colorYellow;
     break;
   case 1:
-    uVar3 = (param_2->constant).type;
-    if (((param_2->constant).spawnflags & 0x20) == 0) {
+    uVar3 = (node->constant).type;
+    if (((node->constant).spawnflags & 0x20) == 0) {
       if (uVar3 == 0x1f) {
         pcVar5 = va("%s:%s");
-        pvVar6 = &colorYellow;
+        color = &colorYellow;
       }
       else {
-        pvVar6 = &colorYellow;
+        color = &colorYellow;
         pcVar5 = *(char **)(&nodeStringTable + (ulonglong)uVar3 * 8);
       }
     }
     else {
       pcVar5 = va("%s:Choke");
-      pvVar6 = &colorYellow;
+      color = &colorYellow;
     }
     break;
   case 2:
     pcVar5 = va("(%0.f %0.f %0.f)");
-    pvVar6 = &colorYellow;
+    color = &colorYellow;
     break;
   case 3:
     if (pathData.usePathExtraData == false) {
-      uVar1 = (param_2->constant).spawnflags;
+      uVar1 = (node->constant).spawnflags;
       if ((uVar1 >> 0xd & 1) != 0) goto LAB_14121270a;
       pcVar5 = "Transition";
       if ((uVar1 & 2) == 0) {
         pcVar5 = "Out";
       }
-      pvVar6 = &colorYellow;
+      color = &colorYellow;
     }
     else {
-      uVar3 = Path_ConvertNodeToIndex(param_2);
-      bVar7 = Path_IsNodeIndexExposedSkyBase((uint)uVar3,0);
-      if (bVar7) {
-        uVar3 = Path_ConvertNodeToIndex(param_2);
-        bVar7 = Path_IsNodeIndexExposedSkyBase((uint)uVar3,1);
+      uVar3 = Path_ConvertNodeToIndex(node);
+      bVar6 = Path_IsNodeIndexExposedSkyBase((uint)uVar3,0);
+      if (bVar6) {
+        uVar3 = Path_ConvertNodeToIndex(node);
+        bVar6 = Path_IsNodeIndexExposedSkyBase((uint)uVar3,1);
         pcVar5 = "SkyStrict";
-        if (!bVar7) {
+        if (!bVar6) {
           pcVar5 = "Sky";
         }
-        pvVar6 = &colorYellow;
+        color = &colorYellow;
       }
       else {
 LAB_14121270a:
         pcVar5 = "In";
-        pvVar6 = &colorYellow;
+        color = &colorYellow;
       }
     }
     break;
   case 4:
-    Path_DrawDebugClaimedNode(param_2,fVar8);
+    Path_DrawDebugClaimedNode(node,fVar7);
     return;
   case 5:
-    Path_DrawDebugPeekOuts(param_2);
+    Path_DrawDebugPeekOuts(node);
     return;
   case 6:
-    uVar1 = (param_2->constant).spawnflags;
+    uVar1 = (node->constant).spawnflags;
     if ((uVar1 >> 0x10 & 1) == 0) {
       pcVar5 = "%s:DONT LMG";
       if (-1 < (char)uVar1) {
         pcVar5 = "%s:Not Mountable";
       }
       pcVar5 = va(pcVar5);
-      pvVar6 = &colorRed;
+      color = &colorRed;
     }
     else {
       pcVar5 = va("%s:LMG Mountable");
-      pvVar6 = &colorYellow;
+      color = &colorYellow;
     }
     break;
   default:
     goto switchD_1412125c4_default;
   }
-  G_Main_AddDebugString(&local_88,pvVar6,fVar8,pcVar5);
+  G_Main_AddDebugString(&local_88,color,fVar7,pcVar5);
 switchD_1412125c4_default:
   return;
 }
@@ -10303,9 +10304,9 @@ void __cdecl Path_DrawVisData(void)
   gentity_s *pgVar4;
   pathnode_t *this;
   pathnode_t *this_00;
-  ushort uVar5;
-  vec4_t *pvVar6;
-  uint uVar7;
+  ushort iNode;
+  vec4_t *color;
+  uint uVar5;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   vec3_t local_58;
@@ -10335,13 +10336,13 @@ void __cdecl Path_DrawVisData(void)
       pathnode_t::GetPos(this,&local_58);
       CL_GetViewPos(LOCAL_CLIENT_0,&local_48);
       Path_DrawDebugNode(&local_48,this);
-      uVar5 = 0;
-      uVar7 = g_path.actualNodeCount - pathData.zoneCount;
+      iNode = 0;
+      uVar5 = g_path.actualNodeCount - pathData.zoneCount;
       if (g_path.actualNodeCount != pathData.zoneCount) {
         do {
-          bVar2 = Path_NodeValid(uVar5);
+          bVar2 = Path_NodeValid(iNode);
           pdVar1 = DVARINT_ai_showVisData;
-          if ((bVar2) && (this_00 = pathData.nodes + uVar5, this_00 != this)) {
+          if ((bVar2) && (this_00 = pathData.nodes + iNode, this_00 != this)) {
             if (DVARINT_ai_showVisData == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -10380,11 +10381,11 @@ void __cdecl Path_DrawVisData(void)
                       goto LAB_14121363a;
                     }
                     Path_DrawDebugNode(&local_48,this_00);
-                    pvVar6 = &colorRed;
+                    color = &colorRed;
                   }
                   else {
                     Path_DrawDebugNode(&local_48,this_00);
-                    pvVar6 = &colorGreen;
+                    color = &colorGreen;
                   }
                 }
                 else {
@@ -10393,19 +10394,19 @@ void __cdecl Path_DrawVisData(void)
                   iVar3 = Path_NodesVisibleNoPeek(this,this_00);
                   if (iVar3 == 0) {
 LAB_14121362e:
-                    pvVar6 = &colorYellow;
+                    color = &colorYellow;
                   }
                   else {
-                    pvVar6 = &colorRed;
+                    color = &colorRed;
                   }
                 }
-                G_DebugLine(&local_58,&local_68,pvVar6,0);
+                G_DebugLine(&local_58,&local_68,color,0);
               }
             }
           }
 LAB_14121363a:
-          uVar5 = uVar5 + 1;
-        } while (uVar5 < uVar7);
+          iNode = iNode + 1;
+        } while (iNode < uVar5);
       }
     }
   }
@@ -10415,10 +10416,10 @@ LAB_14121363a:
 
 // 141220100  Path_ZoneColor  (game/pathnode.cpp:7328)
 
-vec4_t * __cdecl Path_ZoneColor(int param_1)
+vec4_t * __cdecl Path_ZoneColor(int zone)
 
 {
-  return zoneColor[param_1 & 7];
+  return zoneColor[zone & 7];
 }
 
 
@@ -10468,19 +10469,19 @@ void __cdecl Path_NavTests(void)
   bool bVar10;
   cg_t *pcVar11;
   nav_space_s *pnVar12;
-  vec3_t *pvVar13;
-  vec4_t *pvVar14;
-  char *pcVar15;
+  vec3_t *origin;
+  vec4_t *color;
+  char *string;
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [16];
   float fVar16;
   float fVar17;
-  undefined1 auVar18 [16];
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
   undefined1 auStackY_1f8 [32];
   Path3DSpec local_1b0;
   float local_1a0;
@@ -10520,9 +10521,9 @@ void __cdecl Path_NavTests(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_ai_testNav3DReachable);
-  fVar21 = (pdVar8->current).value;
-  fVar25 = 0.0;
-  if ((iVar1 < 1) && (fVar21 <= 0.0)) {
+  fVar18 = (pdVar8->current).value;
+  fVar22 = 0.0;
+  if ((iVar1 < 1) && (fVar18 <= 0.0)) {
     return;
   }
   bVar9 = Nav_MeshLoaded();
@@ -10534,13 +10535,13 @@ void __cdecl Path_NavTests(void)
   local_170.v[0] = (float)*(undefined4 *)&(pcVar11->refdef).view.axis;
   local_170.v[1] = *(float *)((longlong)&(pcVar11->refdef).view.axis + 4);
   local_168 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 8);
-  fVar16 = vectoyaw(&local_170);
-  local_194 = fVar16;
+  fVar13 = vectoyaw(&local_170);
+  local_194 = fVar13;
   pcVar11 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  fVar20 = 2.5;
-  fVar22 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x18);
-  fVar24 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x1c);
-  fVar19 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x20);
+  fVar17 = 2.5;
+  fVar19 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x18);
+  fVar21 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x1c);
+  fVar16 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 0x20);
   local_1b0.m_volumeUsageFlags = 0xffffffff;
   local_1b0.m_applyPenaltyFlags = 0xffffffff;
   local_e8.v[0] = 0.0;
@@ -10549,48 +10550,48 @@ void __cdecl Path_NavTests(void)
   local_dc = 0x40200000;
   local_d8 = 0x40200000;
   local_d4 = 0x40200000;
-  local_1b0.m_maxSearchDist = fVar25;
+  local_1b0.m_maxSearchDist = fVar22;
   if (iVar1 < 1) goto LAB_1412165bd;
   pnVar12 = Nav_GetDefaultSpace();
   bVar9 = Nav3D_GetClosestPointOnMesh(pnVar12,&local_1b0,&local_180,&local_160);
   if (bVar9) {
     if (((local_180.v[0] != local_160.v[0]) || (local_180.v[1] != local_160.v[1])) ||
        (local_180.v[2] != local_160.v[2])) {
-      local_190.v[0] = (local_170.v[0] * 10.0 + local_180.v[0]) - fVar22 * fVar20;
-      local_190.v[1] = (local_170.v[1] * 10.0 + local_180.v[1]) - fVar24 * fVar20;
-      local_190.v[2] = (local_168 * 10.0 + local_180.v[2]) - fVar19 * fVar20;
+      local_190.v[0] = (local_170.v[0] * 10.0 + local_180.v[0]) - fVar19 * fVar17;
+      local_190.v[1] = (local_170.v[1] * 10.0 + local_180.v[1]) - fVar21 * fVar17;
+      local_190.v[2] = (local_168 * 10.0 + local_180.v[2]) - fVar16 * fVar17;
       G_DebugLine(&local_190,&local_160,&colorRed,1);
-      pvVar13 = &local_160;
+      origin = &local_160;
       goto LAB_141216598;
     }
     local_190.v[0] = local_170.v[0] * 15.0 + local_180.v[0];
     local_190.v[1] = local_170.v[1] * 15.0 + local_180.v[1];
     local_190.v[2] = local_168 * 15.0 + local_180.v[2];
-    pvVar14 = &colorBlue;
-    pvVar13 = &local_190;
+    color = &colorBlue;
+    origin = &local_190;
   }
   else {
     local_190.v[0] = local_170.v[0] * 15.0 + local_180.v[0];
     local_190.v[1] = local_170.v[1] * 15.0 + local_180.v[1];
     local_190.v[2] = local_168 * 15.0 + local_180.v[2];
-    pvVar13 = &local_190;
+    origin = &local_190;
 LAB_141216598:
-    pvVar14 = &colorRed;
+    color = &colorRed;
   }
-  G_DebugBox(pvVar13,(Bounds *)&local_e8._s_1,fVar16,pvVar14,1,1);
+  G_DebugBox(origin,(Bounds *)&local_e8._s_1,fVar13,color,1,1);
 LAB_1412165bd:
-  if (fVar25 < fVar21) {
-    local_190.v[0] = fVar21 * local_170.v[0] + local_180.v[0];
-    local_190.v[1] = fVar21 * local_170.v[1] + local_180.v[1];
-    local_190.v[2] = fVar21 * local_168 + local_180.v[2];
-    local_180.v[0] = fVar22 * -3.0 + local_180.v[0];
-    local_180.v[1] = fVar24 * -3.0 + local_180.v[1];
-    local_180.v[2] = fVar19 * -3.0 + local_180.v[2];
+  if (fVar22 < fVar18) {
+    local_190.v[0] = fVar18 * local_170.v[0] + local_180.v[0];
+    local_190.v[1] = fVar18 * local_170.v[1] + local_180.v[1];
+    local_190.v[2] = fVar18 * local_168 + local_180.v[2];
+    local_180.v[0] = fVar19 * -3.0 + local_180.v[0];
+    local_180.v[1] = fVar21 * -3.0 + local_180.v[1];
+    local_180.v[2] = fVar16 * -3.0 + local_180.v[2];
     pnVar12 = Nav_GetDefaultSpace();
     bVar9 = Nav3D_IsStraightLineReachable(pnVar12,&local_180,&local_190,&local_1b0);
     if (bVar9) {
       G_DebugLine(&local_180,&local_190,&colorBlue,1);
-      G_DebugBox(&local_190,(Bounds *)&local_e8._s_1,fVar16,&colorBlue,1,1);
+      G_DebugBox(&local_190,(Bounds *)&local_e8._s_1,fVar13,&colorBlue,1,1);
     }
     else {
       pnVar12 = Nav_GetDefaultSpace();
@@ -10601,74 +10602,74 @@ LAB_1412165bd:
       if (bVar9) {
         pnVar12 = Nav_GetDefaultSpace();
         Nav_Trace3D(pnVar12,&local_180,&local_190,&local_1b0,&local_d0);
-        fVar21 = local_190.v[0] - local_180.v[0];
-        fVar22 = local_190.v[1] - local_180.v[1];
-        fVar24 = local_190.v[2] - local_180.v[2];
-        auVar18 = ZEXT416((uint)SQRT(fVar22 * fVar22 + fVar21 * fVar21 + fVar24 * fVar24));
-        auVar3 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
-        auVar3 = vblendvps_avx(auVar18,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-        fVar19 = 1.0 / auVar3._0_4_;
-        fVar2 = fVar21 * fVar19 * local_d0.m_DistTraveled + local_180.v[0];
-        fVar16 = -90.0;
-        fVar23 = fVar22 * fVar19 * local_d0.m_DistTraveled + local_180.v[1];
-        fVar20 = fVar24 * fVar19 * local_d0.m_DistTraveled + local_180.v[2];
+        fVar18 = local_190.v[0] - local_180.v[0];
+        fVar19 = local_190.v[1] - local_180.v[1];
+        fVar21 = local_190.v[2] - local_180.v[2];
+        auVar15 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar18 * fVar18 + fVar21 * fVar21));
+        auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
+        auVar3 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+        fVar16 = 1.0 / auVar3._0_4_;
+        fVar2 = fVar18 * fVar16 * local_d0.m_DistTraveled + local_180.v[0];
+        fVar13 = -90.0;
+        fVar20 = fVar19 * fVar16 * local_d0.m_DistTraveled + local_180.v[1];
+        fVar17 = fVar21 * fVar16 * local_d0.m_DistTraveled + local_180.v[2];
         local_160.v[0] = -90.0;
-        local_19c = fVar23;
-        local_198 = fVar20;
-        local_160.v[1] = fVar25;
-        local_160.v[2] = fVar25;
+        local_19c = fVar20;
+        local_198 = fVar17;
+        local_160.v[1] = fVar22;
+        local_160.v[2] = fVar22;
         AnglesToAxis(&local_160,&local_150);
-        fVar21 = local_d0.m_Normal.v[0] * (float)local_150._0_4_ +
-                 local_d0.m_Normal.v[1] * (float)local_150._4_4_ +
-                 local_d0.m_Normal.v[2] * (float)local_150._8_4_;
-        fVar22 = local_d0.m_Normal.v[0] * (float)local_150._12_4_ +
-                 local_d0.m_Normal.v[1] * (float)local_150._16_4_ +
-                 local_d0.m_Normal.v[2] * (float)local_150._20_4_;
-        fVar24 = local_d0.m_Normal.v[0] * (float)local_150._24_4_ +
-                 local_d0.m_Normal.v[1] * (float)local_150._28_4_ +
-                 local_d0.m_Normal.v[2] * (float)local_150._32_4_;
-        local_1a0 = fVar21;
-        local_160.v[0] = fVar25;
-        local_160.v[1] = fVar16;
-        local_160.v[2] = fVar25;
-        AnglesToAxis(&local_160,&local_150);
-        fVar25 = local_d0.m_Normal.v[0] * (float)local_150._0_4_ +
+        fVar18 = local_d0.m_Normal.v[0] * (float)local_150._0_4_ +
                  local_d0.m_Normal.v[1] * (float)local_150._4_4_ +
                  local_d0.m_Normal.v[2] * (float)local_150._8_4_;
         fVar19 = local_d0.m_Normal.v[0] * (float)local_150._12_4_ +
                  local_d0.m_Normal.v[1] * (float)local_150._16_4_ +
                  local_d0.m_Normal.v[2] * (float)local_150._20_4_;
-        fVar16 = local_d0.m_Normal.v[0] * (float)local_150._24_4_ +
+        fVar21 = local_d0.m_Normal.v[0] * (float)local_150._24_4_ +
                  local_d0.m_Normal.v[1] * (float)local_150._28_4_ +
                  local_d0.m_Normal.v[2] * (float)local_150._32_4_;
-        fVar17 = SQRT((local_190.v[1] - local_180.v[1]) * (local_190.v[1] - local_180.v[1]) +
+        local_1a0 = fVar18;
+        local_160.v[0] = fVar22;
+        local_160.v[1] = fVar13;
+        local_160.v[2] = fVar22;
+        AnglesToAxis(&local_160,&local_150);
+        fVar22 = local_d0.m_Normal.v[0] * (float)local_150._0_4_ +
+                 local_d0.m_Normal.v[1] * (float)local_150._4_4_ +
+                 local_d0.m_Normal.v[2] * (float)local_150._8_4_;
+        fVar16 = local_d0.m_Normal.v[0] * (float)local_150._12_4_ +
+                 local_d0.m_Normal.v[1] * (float)local_150._16_4_ +
+                 local_d0.m_Normal.v[2] * (float)local_150._20_4_;
+        fVar13 = local_d0.m_Normal.v[0] * (float)local_150._24_4_ +
+                 local_d0.m_Normal.v[1] * (float)local_150._28_4_ +
+                 local_d0.m_Normal.v[2] * (float)local_150._32_4_;
+        fVar14 = SQRT((local_190.v[1] - local_180.v[1]) * (local_190.v[1] - local_180.v[1]) +
                       (local_190.v[0] - local_180.v[0]) * (local_190.v[0] - local_180.v[0]) +
                       (local_190.v[2] - local_180.v[2]) * (local_190.v[2] - local_180.v[2])) * 0.25;
-        fVar21 = fVar21 * fVar17 + fVar2;
-        fVar4 = fVar25 * fVar17;
-        fVar20 = fVar24 * fVar17 + fVar20;
-        fVar23 = fVar17 * fVar22 + fVar23;
-        fVar5 = fVar16 * fVar17;
-        fVar6 = fVar19 * fVar17;
-        fVar17 = -fVar17;
-        local_118.v[0] = fVar4 + fVar21;
-        local_118.v[1] = fVar6 + fVar23;
-        fVar25 = fVar25 * fVar17;
-        fVar19 = fVar19 * fVar17;
-        local_f8.v[0] = fVar25 + fVar21;
-        fVar16 = fVar16 * fVar17;
-        local_118.v[2] = fVar5 + fVar20;
-        local_f8.v[1] = fVar19 + fVar23;
-        fVar2 = fVar17 * local_1a0 + fVar2;
-        local_f8.v[2] = fVar16 + fVar20;
-        fVar21 = fVar17 * fVar22 + local_19c;
-        fVar22 = fVar24 * fVar17 + local_198;
-        local_128.v[1] = fVar19 + fVar21;
-        local_128.v[0] = fVar25 + fVar2;
+        fVar18 = fVar18 * fVar14 + fVar2;
+        fVar4 = fVar22 * fVar14;
+        fVar17 = fVar21 * fVar14 + fVar17;
+        fVar20 = fVar14 * fVar19 + fVar20;
+        fVar5 = fVar13 * fVar14;
+        fVar6 = fVar16 * fVar14;
+        fVar14 = -fVar14;
+        local_118.v[0] = fVar4 + fVar18;
+        local_118.v[1] = fVar6 + fVar20;
+        fVar22 = fVar22 * fVar14;
+        fVar16 = fVar16 * fVar14;
+        local_f8.v[0] = fVar22 + fVar18;
+        fVar13 = fVar13 * fVar14;
+        local_118.v[2] = fVar5 + fVar17;
+        local_f8.v[1] = fVar16 + fVar20;
+        fVar2 = fVar14 * local_1a0 + fVar2;
+        local_f8.v[2] = fVar13 + fVar17;
+        fVar18 = fVar14 * fVar19 + local_19c;
+        fVar19 = fVar21 * fVar14 + local_198;
+        local_128.v[1] = fVar16 + fVar18;
+        local_128.v[0] = fVar22 + fVar2;
         local_108.v[0] = fVar4 + fVar2;
-        local_128.v[2] = fVar16 + fVar22;
-        local_108.v[2] = fVar5 + fVar22;
-        local_108.v[1] = fVar6 + fVar21;
+        local_128.v[2] = fVar13 + fVar19;
+        local_108.v[2] = fVar5 + fVar19;
+        local_108.v[1] = fVar6 + fVar18;
         G_DebugLine(&local_118,&local_f8,&colorRed,1);
         G_DebugLine(&local_f8,&local_128,&colorRed,1);
         G_DebugLine(&local_128,&local_108,&colorRed,1);
@@ -10679,15 +10680,15 @@ LAB_1412165bd:
           G_DebugBox(&local_190,(Bounds *)&local_e8._s_1,local_194,&colorRed,1,1);
           return;
         }
-        pcVar15 = "End pos off mesh";
+        string = "End pos off mesh";
       }
       else {
-        pcVar15 = "Start and End pos off mesh";
+        string = "Start and End pos off mesh";
         if (bVar10) {
-          pcVar15 = "Start pos off mesh";
+          string = "Start pos off mesh";
         }
       }
-      G_DebugStarWithText(&local_190,&colorRed,&colorRed,pcVar15,0.2);
+      G_DebugStarWithText(&local_190,&colorRed,&colorRed,string,0.2);
     }
   }
   return;
@@ -10716,7 +10717,7 @@ LAB_1412165bd:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-Path_NodeInOrNearPlayerView(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4)
+Path_NodeInOrNearPlayerView(pathnode_t *node,vec3_t *viewPos,vec3_t *viewDir,float viewFovDot)
 
 {
   undefined1 auVar1 [16];
@@ -10738,22 +10739,21 @@ Path_NodeInOrNearPlayerView(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1d38,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  iVar3 = (int)(param_1->dynamic).wLinkCount;
+  iVar3 = (int)(node->dynamic).wLinkCount;
   iVar4 = 0;
   if (0 < iVar3 + 1) {
     auVar13 = ZEXT464(0x80000000);
     auVar12 = ZEXT464(0x3f800000);
     lVar5 = 0;
     do {
-      this = param_1;
+      this = node;
       if (iVar4 < (short)iVar3) {
-        this = pathData.nodes +
-               *(ushort *)(((param_1->constant).Links)->ubBadPlaceCount + lVar5 + -5);
+        this = pathData.nodes + *(ushort *)(((node->constant).Links)->ubBadPlaceCount + lVar5 + -5);
       }
       fVar7 = (this->constant).vLocalOrigin.v[0];
       fVar11 = (this->constant).vLocalOrigin.v[1];
@@ -10770,19 +10770,19 @@ Path_NodeInOrNearPlayerView(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,
         fVar10 = fVar8 * (float)local_b8._8_4_ + fVar9 * (float)local_b8._20_4_ +
                  fVar10 * (float)local_b8._32_4_ + (pgVar2->r).currentOrigin.v[2];
       }
-      fVar7 = fVar7 - param_2->v[0];
-      fVar11 = fVar11 - param_2->v[1];
-      fVar10 = fVar10 - param_2->v[2];
+      fVar7 = fVar7 - viewPos->v[0];
+      fVar11 = fVar11 - viewPos->v[1];
+      fVar10 = fVar10 - viewPos->v[2];
       auVar6 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar7 * fVar7 + fVar10 * fVar10));
       auVar1 = vcmpss_avx(auVar6,auVar13._0_16_,2);
       auVar1 = vblendvps_avx(auVar6,auVar12._0_16_,auVar1);
       fVar8 = auVar12._0_4_ / auVar1._0_4_;
-      if (param_4 <=
-          fVar8 * fVar11 * param_3->v[1] + fVar8 * fVar7 * param_3->v[0] +
-          fVar8 * fVar10 * param_3->v[2]) {
+      if (viewFovDot <=
+          fVar8 * fVar11 * viewDir->v[1] + fVar8 * fVar7 * viewDir->v[0] +
+          fVar8 * fVar10 * viewDir->v[2]) {
         return true;
       }
-      iVar3 = (int)(param_1->dynamic).wLinkCount;
+      iVar3 = (int)(node->dynamic).wLinkCount;
       iVar4 = iVar4 + 1;
       lVar5 = lVar5 + 0xc;
     } while (iVar4 < iVar3 + 1);
@@ -10886,28 +10886,28 @@ void __cdecl Path_DrawDebug(void)
   uint uVar15;
   vec4_t *pvVar16;
   ulonglong uVar17;
-  sentient_s *psVar18;
-  gclient_s *pgVar19;
+  sentient_s *pSelf;
+  gclient_s *pgVar18;
+  uint uVar19;
   uint uVar20;
-  uint uVar21;
+  ulonglong uVar21;
   ulonglong uVar22;
-  ulonglong uVar23;
-  longlong lVar24;
-  ushort uVar25;
-  vec3_t *pvVar26;
+  longlong _Ideal;
+  ushort uVar23;
+  vec3_t *pvVar24;
+  float fVar25;
+  float fVar26;
   float fVar27;
   float fVar28;
   float fVar29;
-  float fVar30;
+  undefined1 auVar30 [64];
   float fVar31;
-  undefined1 auVar32 [64];
-  float fVar33;
+  float fVar32;
+  undefined1 auVar33 [64];
   float fVar34;
-  undefined1 auVar35 [64];
-  float fVar36;
+  float fVar35;
+  undefined1 auVar36 [64];
   float fVar37;
-  undefined1 auVar38 [64];
-  float fVar39;
   undefined1 auStackY_50f8 [32];
   ushort local_50b8;
   uint local_50b4;
@@ -10946,8 +10946,8 @@ void __cdecl Path_DrawDebug(void)
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_50f8;
-  uVar22 = (ulonglong)_tls_index;
-  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar22 * 8) + 0x6ec) <
+  uVar21 = (ulonglong)_tls_index;
+  if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar21 * 8) + 0x6ec) <
        DAT_14c8e241c) && (_Init_thread_header(&DAT_14c8e241c), DAT_14c8e241c == -1)) {
     VIEW_FOV_DOT = 0.7402181;
     _Init_thread_footer(&DAT_14c8e241c);
@@ -10959,12 +10959,12 @@ void __cdecl Path_DrawDebug(void)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_ai_showNodesDist);
-  fVar27 = (float)(pdVar6->current).integer;
+  fVar25 = (float)(pdVar6->current).integer;
   if ((((SvStaticGlobals::ms_svStaticGlobals.state == SS_GAME) &&
        ((level.gentities)->client != (gclient_s *)0x0)) &&
       (((level.gentities)->client->sess).connected == CON_CONNECTED)) &&
      (0 < cg_t::ms_allocatedCount)) {
-    fVar29 = fVar27;
+    fVar27 = fVar25;
     Path_NavTests();
     if (g_platformWarning != 0) {
       Com_PrintWarning(1,
@@ -10978,17 +10978,17 @@ void __cdecl Path_DrawDebug(void)
     local_4fc8.v[2] = *(float *)((longlong)&(pcVar11->refdef).view.axis + 8);
     iVar9 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
     iVar10 = pathData.zoneCount;
-    uVar21 = g_path.actualNodeCount;
-    auVar35 = ZEXT464(0x3f000000);
-    fVar31 = 60.0;
-    fVar30 = 90.0;
-    uVar23 = 0;
+    uVar20 = g_path.actualNodeCount;
+    auVar33 = ZEXT464(0x3f000000);
+    fVar29 = 60.0;
+    fVar28 = 90.0;
+    uVar22 = 0;
     if (iVar9 == 0) {
-      auVar32 = ZEXT864(0);
+      auVar30 = ZEXT864(0);
     }
     else {
-      uVar20 = g_path.actualNodeCount - pathData.zoneCount;
-      uVar17 = uVar23;
+      uVar19 = g_path.actualNodeCount - pathData.zoneCount;
+      uVar17 = uVar22;
       if (g_path.actualNodeCount != 0) {
         do {
           ppVar14 = pathData.nodes;
@@ -11004,45 +11004,45 @@ void __cdecl Path_DrawDebug(void)
         } while (uVar15 < g_path.actualNodeCount);
       }
       local_50b4 = 0;
-      uVar25 = 0;
-      auVar32 = ZEXT864(0);
-      uVar17 = uVar23;
-      if (uVar21 != iVar10) {
+      uVar23 = 0;
+      auVar30 = ZEXT864(0);
+      uVar17 = uVar22;
+      if (uVar20 != iVar10) {
         do {
-          bVar8 = Path_NodeValid(uVar25);
-          uVar23 = uVar17;
+          bVar8 = Path_NodeValid(uVar23);
+          uVar22 = uVar17;
           if (bVar8) {
-            ppVar14 = pathData.nodes + uVar25;
+            ppVar14 = pathData.nodes + uVar23;
             pathnode_t::GetPos(ppVar14,&local_50a8);
-            fVar34 = (local_5048.v[1] - local_50a8.v[1]) * (local_5048.v[1] - local_50a8.v[1]) +
+            fVar32 = (local_5048.v[1] - local_50a8.v[1]) * (local_5048.v[1] - local_50a8.v[1]) +
                      (local_5048.v[0] - local_50a8.v[0]) * (local_5048.v[0] - local_50a8.v[0]) +
                      (local_5048.v[2] - local_50a8.v[2]) * (local_5048.v[2] - local_50a8.v[2]);
-            (ppVar14->transient).fCost = fVar34;
-            if (((fVar29 == auVar32._0_4_) || (fVar34 <= fVar29 * fVar29)) &&
+            (ppVar14->transient).fCost = fVar32;
+            if (((fVar27 == auVar30._0_4_) || (fVar32 <= fVar27 * fVar27)) &&
                (bVar8 = Path_NodeInOrNearPlayerView(ppVar14,&local_5048,&local_4fc8,VIEW_FOV_DOT),
                bVar8)) {
-              uVar23 = (ulonglong)((int)uVar17 + 1);
+              uVar22 = (ulonglong)((int)uVar17 + 1);
               local_3f98[uVar17] = ppVar14;
             }
           }
-          uVar25 = uVar25 + 1;
-          uVar17 = uVar23;
-        } while (uVar25 < uVar20);
-        local_50b4 = (uint)uVar23;
+          uVar23 = uVar23 + 1;
+          uVar17 = uVar22;
+        } while (uVar23 < uVar19);
+        local_50b4 = (uint)uVar22;
       }
-      qsort(local_3f98,uVar23,8,Path_NodeCompareCost);
+      qsort(local_3f98,uVar22,8,Path_NodeCompareCost);
       local_50b8 = 0;
-      auVar38 = ZEXT464(0x42200000);
-      if ((int)uVar23 != 0) {
-        fVar34 = 20.0;
-        fVar29 = 25.0;
-        fVar30 = 70.0;
-        fVar36 = 10.0;
-        fVar37 = 11.0;
-        fVar39 = -45.0;
+      auVar36 = ZEXT464(0x42200000);
+      if ((int)uVar22 != 0) {
+        fVar32 = 20.0;
+        fVar27 = 25.0;
+        fVar28 = 70.0;
+        fVar34 = 10.0;
+        fVar35 = 11.0;
+        fVar37 = -45.0;
         do {
-          uVar22 = 0;
-          fVar33 = 0.003921569;
+          uVar21 = 0;
+          fVar31 = 0.003921569;
           ppVar14 = (pathnode_t *)local_3f98[local_50b8];
           pathnode_t::GetPos(ppVar14,&local_50a8);
           pdVar6 = DVARINT_ai_showNodes;
@@ -11051,9 +11051,9 @@ LAB_14120f33e:
             iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
             if (iVar10 == 0x10) {
               if (((ppVar14->constant).spawnflags & 0x40000) != 0) {
-                uVar25 = (ppVar14->constant).totalLinkCount;
-                uVar23 = uVar22;
-                if (uVar25 == 0) {
+                uVar23 = (ppVar14->constant).totalLinkCount;
+                uVar22 = uVar21;
+                if (uVar23 == 0) {
 LAB_14120f43f:
                   Path_DrawDebugNoLinks(ppVar14,&colorRed,0);
                 }
@@ -11062,14 +11062,14 @@ LAB_14120f43f:
                     ppVar13 = Path_ConvertIndexToNode
                                         (*(ushort *)
                                           (((ppVar14->constant).Links)->ubBadPlaceCount +
-                                          (uVar23 - 5)));
+                                          (uVar22 - 5)));
                     if (((ppVar13->constant).spawnflags & 0x40000) != 0) {
-                      Path_DrawDebugLink(ppVar14,(int)uVar22,false);
+                      Path_DrawDebugLink(ppVar14,(int)uVar21,false);
                     }
-                    uVar21 = (int)uVar22 + 1;
-                    uVar22 = (ulonglong)uVar21;
-                    uVar23 = uVar23 + 0xc;
-                  } while (uVar21 < uVar25);
+                    uVar20 = (int)uVar21 + 1;
+                    uVar21 = (ulonglong)uVar20;
+                    uVar22 = uVar22 + 0xc;
+                  } while (uVar20 < uVar23);
                 }
               }
             }
@@ -11086,18 +11086,18 @@ LAB_14120f43f:
                 }
                 iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
                 if (iVar10 < 3) {
-                  uVar21 = (uint)(ppVar14->dynamic).wLinkCount;
+                  uVar20 = (uint)(ppVar14->dynamic).wLinkCount;
                 }
                 else {
-                  uVar21 = (uint)(ppVar14->constant).totalLinkCount;
+                  uVar20 = (uint)(ppVar14->constant).totalLinkCount;
                 }
-                if (uVar21 == 0) goto LAB_14120f43f;
-                if (uVar21 != 0) {
+                if (uVar20 == 0) goto LAB_14120f43f;
+                if (uVar20 != 0) {
                   do {
-                    Path_DrawDebugLink(ppVar14,(int)uVar22,2 < iVar10);
-                    uVar20 = (int)uVar22 + 1;
-                    uVar22 = (ulonglong)uVar20;
-                  } while (uVar20 < uVar21);
+                    Path_DrawDebugLink(ppVar14,(int)uVar21,2 < iVar10);
+                    uVar19 = (int)uVar21 + 1;
+                    uVar21 = (ulonglong)uVar19;
+                  } while (uVar19 < uVar20);
                 }
               }
             }
@@ -11119,12 +11119,12 @@ LAB_14120f0d1:
                   (iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes"),
                   iVar10 != 0xc)))) goto LAB_14120f33e;
               if (pathData.pathZones != (uchar *)0x0) {
-                uVar25 = Path_ConvertNodeToIndex(ppVar14);
-                uVar21 = Path_NodeZoneFromIndex((uint)uVar25);
-                if (uVar21 != 0xff) {
+                uVar23 = Path_ConvertNodeToIndex(ppVar14);
+                uVar20 = Path_NodeZoneFromIndex((uint)uVar23);
+                if (uVar20 != 0xff) {
                   iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
                   if (iVar10 == 0xc) {
-                    iVar10 = Path_ZoneIsTraversalIsland(uVar21);
+                    iVar10 = Path_ZoneIsTraversalIsland(uVar20);
                     if (iVar10 == 0) {
                       local_4ff0 = colorBlue;
                     }
@@ -11133,36 +11133,36 @@ LAB_14120f0d1:
                     }
                   }
                   else {
-                    local_4ff0 = *zoneColor[uVar21 & 7];
+                    local_4ff0 = *zoneColor[uVar20 & 7];
                   }
                   pcVar12 = va("%i");
-                  G_Main_AddDebugString(&local_50a8,&local_4ff0,auVar35._0_4_,pcVar12);
+                  G_Main_AddDebugString(&local_50a8,&local_4ff0,auVar33._0_4_,pcVar12);
                   if ((ppVar14->constant).totalLinkCount != 0) {
-                    fVar29 = 15.0;
+                    fVar27 = 15.0;
                     do {
-                      uVar25 = (ppVar14->constant).Links[uVar22].nodeNum;
-                      ppVar13 = Path_ConvertIndexToNode(uVar25);
+                      uVar23 = (ppVar14->constant).Links[uVar21].nodeNum;
+                      ppVar13 = Path_ConvertIndexToNode(uVar23);
                       pathnode_t::GetPos(ppVar13,&local_5038);
-                      fVar33 = auVar35._0_4_;
-                      fVar30 = (local_50a8.v[0] - local_5038.v[0]) * fVar33 + local_5038.v[0];
-                      fVar31 = (local_50a8.v[1] - local_5038.v[1]) * fVar33 + local_5038.v[1];
-                      fVar33 = (local_50a8.v[2] - local_5038.v[2]) * fVar33 + local_5038.v[2];
-                      local_5038.v[0] = fVar30;
-                      local_5038.v[1] = fVar31;
-                      local_5038.v[2] = fVar33;
-                      uVar20 = Path_NodeZoneFromIndex((uint)uVar25);
-                      if (uVar20 != 0xff) {
+                      fVar31 = auVar33._0_4_;
+                      fVar28 = (local_50a8.v[0] - local_5038.v[0]) * fVar31 + local_5038.v[0];
+                      fVar29 = (local_50a8.v[1] - local_5038.v[1]) * fVar31 + local_5038.v[1];
+                      fVar31 = (local_50a8.v[2] - local_5038.v[2]) * fVar31 + local_5038.v[2];
+                      local_5038.v[0] = fVar28;
+                      local_5038.v[1] = fVar29;
+                      local_5038.v[2] = fVar31;
+                      uVar19 = Path_NodeZoneFromIndex((uint)uVar23);
+                      if (uVar19 != 0xff) {
                         local_5000.v[1] = local_50a8.v[1];
-                        local_5000.v[2] = fVar29 + local_50a8.v[2];
-                        local_5010.v[2] = fVar33 + fVar29;
+                        local_5000.v[2] = fVar27 + local_50a8.v[2];
+                        local_5010.v[2] = fVar31 + fVar27;
                         local_5000.v[0] = local_50a8.v[0];
-                        local_5010.v[0] = fVar30;
-                        local_5010.v[1] = fVar31;
+                        local_5010.v[0] = fVar28;
+                        local_5010.v[1] = fVar29;
                         iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes")
                         ;
                         if (iVar10 == 0xb) {
-                          if (uVar20 == uVar21) {
-                            local_4ff0 = *zoneColor[uVar21 & 7];
+                          if (uVar19 == uVar20) {
+                            local_4ff0 = *zoneColor[uVar20 & 7];
                           }
                           else {
                             local_4ff0 = colorDkGrey;
@@ -11170,12 +11170,12 @@ LAB_14120f0d1:
                         }
                         G_DebugLine(&local_5000,&local_5010,&local_4ff0,1);
                       }
-                      uVar20 = (int)uVar22 + 1;
-                      uVar22 = (ulonglong)uVar20;
-                    } while (uVar20 < (ppVar14->constant).totalLinkCount);
-                    fVar31 = 60.0;
-                    fVar29 = 25.0;
-                    fVar30 = 70.0;
+                      uVar19 = (int)uVar21 + 1;
+                      uVar21 = (ulonglong)uVar19;
+                    } while (uVar19 < (ppVar14->constant).totalLinkCount);
+                    fVar29 = 60.0;
+                    fVar27 = 25.0;
+                    fVar28 = 70.0;
                   }
                 }
               }
@@ -11194,27 +11194,27 @@ LAB_14120f0d1:
               local_5068.v[2] = 0.0;
               if (pathData.pathExposure != (uchar *)0x0) {
                 do {
-                  uVar21 = 0;
-                  iVar10 = (int)uVar22;
-                  bVar1 = (byte)uVar22 & 0x1f;
+                  uVar20 = 0;
+                  iVar10 = (int)uVar21;
+                  bVar1 = (byte)uVar21 & 0x1f;
                   do {
-                    local_5068.v[1] = (float)uVar21 * 45.0 - 22.5;
+                    local_5068.v[1] = (float)uVar20 * 45.0 - 22.5;
                     AngleVectors(&local_5068,&local_5058,(vec3_t *)0x0,(vec3_t *)0x0);
-                    local_5098.v[0] = fVar34 * local_5058.v[0] + local_50a8.v[0];
-                    local_5098.v[1] = fVar34 * local_5058.v[1] + local_50a8.v[1];
-                    local_5098.v[2] = fVar34 * local_5058.v[2] + local_50a8.v[2];
-                    if (uVar21 == 0) {
-                      local_5068.v[1] = fVar39 + local_5068.v[1];
+                    local_5098.v[0] = fVar32 * local_5058.v[0] + local_50a8.v[0];
+                    local_5098.v[1] = fVar32 * local_5058.v[1] + local_50a8.v[1];
+                    local_5098.v[2] = fVar32 * local_5058.v[2] + local_50a8.v[2];
+                    if (uVar20 == 0) {
+                      local_5068.v[1] = fVar37 + local_5068.v[1];
                       AngleVectors(&local_5068,&local_5058,(vec3_t *)0x0,(vec3_t *)0x0);
-                      fStack_5074 = fVar34 * local_5058.v[1] + local_50a8.v[1];
-                      local_5078 = fVar34 * local_5058.v[0] + local_50a8.v[0];
-                      local_5070 = fVar34 * local_5058.v[2] + local_50a8.v[2];
+                      fStack_5074 = fVar32 * local_5058.v[1] + local_50a8.v[1];
+                      local_5078 = fVar32 * local_5058.v[0] + local_50a8.v[0];
+                      local_5070 = fVar32 * local_5058.v[2] + local_50a8.v[2];
                     }
-                    uVar20 = Path_NodeExposureGetRawMax
+                    uVar19 = Path_NodeExposureGetRawMax
                                        (ppVar14,local_5068.v[1],1 << bVar1 | 1U >> 0x20 - bVar1);
                     pdVar6 = DVARINT_ai_showNodes;
                     if (iVar10 == 0) {
-                      local_5098.v[2] = fVar31 + local_50a8.v[2];
+                      local_5098.v[2] = fVar29 + local_50a8.v[2];
                       local_5070 = local_5098.v[2];
                       if (DVARINT_ai_showNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11226,13 +11226,13 @@ LAB_14120f0d1:
                       if ((pdVar6->current).integer != 5) goto LAB_14120edae;
 LAB_14120eeaf:
                       pvVar16 = &colorOrange;
-                      if (uVar20 < 3) {
+                      if (uVar19 < 3) {
                         pvVar16 = &colorBlue;
                       }
                       G_DebugLine(&local_5098,(vec3_t *)&local_5078,pvVar16,1);
                     }
                     else if (iVar10 == 1) {
-                      fVar4 = auVar38._0_4_;
+                      fVar4 = auVar36._0_4_;
 LAB_14120ed48:
                       local_5098.v[2] = fVar4 + local_50a8.v[2];
                       local_5070 = local_5098.v[2];
@@ -11256,17 +11256,17 @@ LAB_14120edae:
                       if ((pdVar6->current).integer == 6) {
                         pcVar12 = va("%X");
                         pvVar16 = &colorOrange;
-                        if (uVar20 < 3) {
+                        if (uVar19 < 3) {
                           pvVar16 = &colorBlue;
                         }
-                        G_Main_AddDebugString(&local_5098,pvVar16,auVar35._0_4_,pcVar12);
+                        G_Main_AddDebugString(&local_5098,pvVar16,auVar33._0_4_,pcVar12);
                       }
                     }
                     else {
-                      fVar4 = fVar37;
+                      fVar4 = fVar35;
                       if (iVar10 == 2) goto LAB_14120ed48;
                       if (iVar10 == 3) {
-                        local_5098.v[2] = fVar36 + local_50a8.v[2];
+                        local_5098.v[2] = fVar34 + local_50a8.v[2];
                         local_5070 = local_5098.v[2];
                         if (DVARINT_ai_showNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11278,28 +11278,28 @@ LAB_14120edae:
                         if ((pdVar6->current).integer == 7) {
                           auVar3 = vsubps_avx((undefined1  [16])colorRed,
                                               (undefined1  [16])colorOrange);
-                          auVar2 = vshufps_avx(ZEXT416((uint)((float)uVar20 * fVar33)),
-                                               ZEXT416((uint)((float)uVar20 * fVar33)),0);
+                          auVar2 = vshufps_avx(ZEXT416((uint)((float)uVar19 * fVar31)),
+                                               ZEXT416((uint)((float)uVar19 * fVar31)),0);
                           local_4fe0._0_4_ = auVar3._0_4_ * auVar2._0_4_ + colorOrange.v[0];
                           local_4fe0._4_4_ = auVar3._4_4_ * auVar2._4_4_ + colorOrange.v[1];
                           fStack_4fd8 = auVar3._8_4_ * auVar2._8_4_ + colorOrange.v[2];
                           fStack_4fd4 = auVar3._12_4_ * auVar2._12_4_ + colorOrange.v[3];
-                          if (uVar20 == 0) {
+                          if (uVar19 == 0) {
                             _local_4fe0 = colorGreen;
                           }
                           pcVar12 = va("%X");
                           G_Main_AddDebugString
-                                    (&local_5098,(vec4_t *)local_4fe0,auVar35._0_4_,pcVar12);
-                          fVar33 = 0.003921569;
+                                    (&local_5098,(vec4_t *)local_4fe0,auVar33._0_4_,pcVar12);
+                          fVar31 = 0.003921569;
                         }
                       }
                     }
                     pdVar6 = DVARINT_ai_showNodes;
                     _local_5078 = CONCAT44(local_5098.v[1],local_5098.v[0]);
                     local_5070 = local_5098.v[2];
-                    uVar21 = uVar21 + 1;
-                  } while (uVar21 < 8);
-                  uVar22 = (ulonglong)(iVar10 + 1U);
+                    uVar20 = uVar20 + 1;
+                  } while (uVar20 < 8);
+                  uVar21 = (ulonglong)(iVar10 + 1U);
                 } while (iVar10 + 1U < 4);
                 if (DVARINT_ai_showNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11309,70 +11309,70 @@ LAB_14120edae:
                 }
                 Dvar_CheckFrontendServerThread(DVARINT_ai_showNodes);
                 if ((pdVar6->current).integer == 7) {
-                  uVar21 = Path_NodeExposureGetTraffic(ppVar14);
+                  uVar20 = Path_NodeExposureGetTraffic(ppVar14);
                   auVar3 = vsubps_avx((undefined1  [16])colorRed,(undefined1  [16])colorOrange);
-                  auVar2 = vshufps_avx(ZEXT416((uint)((float)uVar21 * fVar33)),
-                                       ZEXT416((uint)((float)uVar21 * fVar33)),0);
-                  auVar32 = ZEXT1664(auVar2);
+                  auVar2 = vshufps_avx(ZEXT416((uint)((float)uVar20 * fVar31)),
+                                       ZEXT416((uint)((float)uVar20 * fVar31)),0);
+                  auVar30 = ZEXT1664(auVar2);
                   local_5028._0_4_ = auVar3._0_4_ * auVar2._0_4_ + colorOrange.v[0];
                   local_5028._4_4_ = auVar3._4_4_ * auVar2._4_4_ + colorOrange.v[1];
                   local_5028._8_4_ = auVar3._8_4_ * auVar2._8_4_ + colorOrange.v[2];
                   local_5028._12_4_ = auVar3._12_4_ * auVar2._12_4_ + colorOrange.v[3];
-                  if (uVar21 == 0) {
+                  if (uVar20 == 0) {
                     local_5028 = colorGreen;
                   }
-                  local_5088.v[2] = fVar36 + local_50a8.v[2];
+                  local_5088.v[2] = fVar34 + local_50a8.v[2];
                   local_5088.v[0] = local_50a8.v[0];
                   local_5088.v[1] = local_50a8.v[1];
                   pcVar12 = va("%X");
-                  G_Main_AddDebugString(&local_5088,&local_5028,auVar35._0_4_,pcVar12);
-                  if (uVar21 != 0) {
-                    uVar22 = 0;
+                  G_Main_AddDebugString(&local_5088,&local_5028,auVar33._0_4_,pcVar12);
+                  if (uVar20 != 0) {
+                    uVar21 = 0;
                     auVar2 = vsubps_avx((undefined1  [16])colorRed,(undefined1  [16])colorOrange);
-                    local_5028._0_4_ = auVar2._0_4_ * auVar32._0_4_ + colorOrange.v[0];
-                    local_5028._4_4_ = auVar2._4_4_ * auVar32._4_4_ + colorOrange.v[1];
-                    local_5028._8_4_ = auVar2._8_4_ * auVar32._8_4_ + colorOrange.v[2];
-                    local_5028._12_4_ = auVar2._12_4_ * auVar32._12_4_ + colorOrange.v[3];
+                    local_5028._0_4_ = auVar2._0_4_ * auVar30._0_4_ + colorOrange.v[0];
+                    local_5028._4_4_ = auVar2._4_4_ * auVar30._4_4_ + colorOrange.v[1];
+                    local_5028._8_4_ = auVar2._8_4_ * auVar30._8_4_ + colorOrange.v[2];
+                    local_5028._12_4_ = auVar2._12_4_ * auVar30._12_4_ + colorOrange.v[3];
                     if ((ppVar14->constant).totalLinkCount != 0) {
-                      auVar32 = ZEXT464(0x3f800000);
+                      auVar30 = ZEXT464(0x3f800000);
                       do {
-                        ppVar13 = Path_ConvertIndexToNode((ppVar14->constant).Links[uVar22].nodeNum)
+                        ppVar13 = Path_ConvertIndexToNode((ppVar14->constant).Links[uVar21].nodeNum)
                         ;
-                        uVar21 = Path_NodeExposureGetTraffic(ppVar13);
+                        uVar20 = Path_NodeExposureGetTraffic(ppVar13);
                         pathnode_t::GetPos(ppVar13,&local_4fb8);
-                        if (uVar21 != 0) {
-                          fVar33 = local_4fb8.v[0] - local_50a8.v[0];
+                        if (uVar20 != 0) {
+                          fVar31 = local_4fb8.v[0] - local_50a8.v[0];
                           fVar4 = local_4fb8.v[1] - local_50a8.v[1];
                           fVar5 = local_4fb8.v[2] - local_50a8.v[2];
-                          fVar29 = SQRT(fVar4 * fVar4 + fVar33 * fVar33 + fVar5 * fVar5);
-                          auVar2 = vcmpss_avx(ZEXT416((uint)fVar29),ZEXT416(0x80000000),2);
-                          auVar2 = vblendvps_avx(ZEXT416((uint)fVar29),auVar32._0_16_,auVar2);
-                          fVar28 = auVar32._0_4_ / auVar2._0_4_;
-                          fVar29 = fVar29 * auVar35._0_4_;
-                          local_4fa8.v[0] = fVar28 * fVar33 * fVar29 + local_5088.v[0];
-                          local_4fa8.v[1] = fVar28 * fVar4 * fVar29 + local_5088.v[1];
-                          local_4fa8.v[2] = fVar28 * fVar5 * fVar29 + local_5088.v[2];
+                          fVar27 = SQRT(fVar4 * fVar4 + fVar31 * fVar31 + fVar5 * fVar5);
+                          auVar2 = vcmpss_avx(ZEXT416((uint)fVar27),ZEXT416(0x80000000),2);
+                          auVar2 = vblendvps_avx(ZEXT416((uint)fVar27),auVar30._0_16_,auVar2);
+                          fVar26 = auVar30._0_4_ / auVar2._0_4_;
+                          fVar27 = fVar27 * auVar33._0_4_;
+                          local_4fa8.v[0] = fVar26 * fVar31 * fVar27 + local_5088.v[0];
+                          local_4fa8.v[1] = fVar26 * fVar4 * fVar27 + local_5088.v[1];
+                          local_4fa8.v[2] = fVar26 * fVar5 * fVar27 + local_5088.v[2];
                           G_DebugLine(&local_5088,&local_4fa8,&local_5028,1);
                         }
-                        uVar21 = (int)uVar22 + 1;
-                        uVar22 = (ulonglong)uVar21;
-                      } while (uVar21 < (ppVar14->constant).totalLinkCount);
-                      auVar38 = ZEXT464(0x42200000);
-                      fVar29 = 25.0;
+                        uVar20 = (int)uVar21 + 1;
+                        uVar21 = (ulonglong)uVar20;
+                      } while (uVar20 < (ppVar14->constant).totalLinkCount);
+                      auVar36 = ZEXT464(0x42200000);
+                      fVar27 = 25.0;
                     }
                   }
                 }
                 else {
                   iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
                   if (iVar10 == 6) {
-                    local_5098.v[2] = fVar34 + local_50a8.v[2];
+                    local_5098.v[2] = fVar32 + local_50a8.v[2];
                     local_5098.v[0] = local_50a8.v[0];
                     local_5098.v[1] = local_50a8.v[1];
-                    uVar25 = Path_ConvertNodeToIndex(ppVar14);
-                    bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar25,0);
+                    uVar23 = Path_ConvertNodeToIndex(ppVar14);
+                    bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar23,0);
                     if (bVar8) {
-                      uVar25 = Path_ConvertNodeToIndex(ppVar14);
-                      bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar25,1);
+                      uVar23 = Path_ConvertNodeToIndex(ppVar14);
+                      bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar23,1);
                       if (bVar8) {
                         pvVar16 = &colorOrange;
                         pcVar12 = "skyStrict";
@@ -11387,32 +11387,32 @@ LAB_14120edae:
                       pcVar12 = "top";
                     }
                     pcVar12 = va(pcVar12);
-                    G_Main_AddDebugString(&local_5098,pvVar16,auVar35._0_4_,pcVar12);
+                    G_Main_AddDebugString(&local_5098,pvVar16,auVar33._0_4_,pcVar12);
                   }
                   else {
                     iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
                     if (iVar10 == 5) {
                       local_5068.v[1] = -90.0;
                       AngleVectors(&local_5068,&local_5058,(vec3_t *)0x0,(vec3_t *)0x0);
-                      fStack_5074 = fVar29 * local_5058.v[1] + local_50a8.v[1];
-                      local_5078 = fVar29 * local_5058.v[0] + local_50a8.v[0];
-                      local_5070 = fVar29 * local_5058.v[2] + local_50a8.v[2];
-                      uVar21 = 0;
+                      fStack_5074 = fVar27 * local_5058.v[1] + local_50a8.v[1];
+                      local_5078 = fVar27 * local_5058.v[0] + local_50a8.v[0];
+                      local_5070 = fVar27 * local_5058.v[2] + local_50a8.v[2];
+                      uVar20 = 0;
                       do {
-                        local_5068.v[1] = (float)uVar21 * 90.0;
+                        local_5068.v[1] = (float)uVar20 * 90.0;
                         AngleVectors(&local_5068,&local_5058,(vec3_t *)0x0,(vec3_t *)0x0);
-                        local_5098.v[0] = fVar29 * local_5058.v[0] + local_50a8.v[0];
-                        local_5098.v[1] = fVar29 * local_5058.v[1] + local_50a8.v[1];
-                        local_5098.v[2] = fVar30 + local_50a8.v[2];
+                        local_5098.v[0] = fVar27 * local_5058.v[0] + local_50a8.v[0];
+                        local_5098.v[1] = fVar27 * local_5058.v[1] + local_50a8.v[1];
+                        local_5098.v[2] = fVar28 + local_50a8.v[2];
                         local_5070 = local_5098.v[2];
-                        uVar25 = Path_ConvertNodeToIndex(ppVar14);
-                        bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar25,1);
+                        uVar23 = Path_ConvertNodeToIndex(ppVar14);
+                        bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar23,1);
                         if (bVar8) {
                           pvVar16 = &colorOrange;
                         }
                         else {
-                          uVar25 = Path_ConvertNodeToIndex(ppVar14);
-                          bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar25,0);
+                          uVar23 = Path_ConvertNodeToIndex(ppVar14);
+                          bVar8 = Path_IsNodeIndexExposedSkyBase((uint)uVar23,0);
                           pvVar16 = &colorYellow;
                           if (!bVar8) {
                             pvVar16 = &colorBlue;
@@ -11420,9 +11420,9 @@ LAB_14120edae:
                         }
                         G_DebugLine(&local_5098,(vec3_t *)&local_5078,pvVar16,1);
                         _local_5078 = CONCAT44(local_5098.v[1],local_5098.v[0]);
-                        uVar21 = uVar21 + 1;
+                        uVar20 = uVar20 + 1;
                         local_5070 = local_5098.v[2];
-                      } while (uVar21 < 4);
+                      } while (uVar20 < 4);
                     }
                   }
                 }
@@ -11431,10 +11431,10 @@ LAB_14120edae:
           }
           local_50b8 = local_50b8 + 1;
         } while (local_50b8 < local_50b4);
-        fVar30 = 90.0;
-        uVar22 = (ulonglong)_tls_index;
-        auVar32 = ZEXT1264(ZEXT812(0));
-        fVar29 = fVar27;
+        fVar28 = 90.0;
+        uVar21 = (ulonglong)_tls_index;
+        auVar30 = ZEXT1264(ZEXT812(0));
+        fVar27 = fVar25;
       }
       bVar8 = Com_GameMode_SupportsFeature(BOTS);
       if (((bVar8) &&
@@ -11480,26 +11480,26 @@ LAB_14120edae:
           iVar10 == 0xb ||
           (iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes"),
           iVar10 == 0xc)))) {
-        fVar27 = 32.0;
+        fVar25 = 32.0;
         local_4fd0 = 32.0;
         local_4fcc = 32.0;
         _local_4fe0 = ___xmm_42000000000000000000000000000000;
-        uVar23 = 0;
+        uVar22 = 0;
         if (pathData.zoneCount != 0) {
           do {
-            ppVar14 = Path_ConvertZoneIndexToZone((int)uVar23);
+            ppVar14 = Path_ConvertZoneIndexToZone((int)uVar22);
             if (ppVar14 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1eb7,
                                  ASSERT_TYPE_ASSERT,"(node)","%s");
             }
             pathnode_t::GetPos(ppVar14,&local_50a8);
-            local_50a8.v[2] = fVar27 + local_50a8.v[2];
-            if (((fVar29 == auVar32._0_4_) ||
+            local_50a8.v[2] = fVar25 + local_50a8.v[2];
+            if (((fVar27 == auVar30._0_4_) ||
                 ((local_5048.v[1] - local_50a8.v[1]) * (local_5048.v[1] - local_50a8.v[1]) +
                  (local_5048.v[0] - local_50a8.v[0]) * (local_5048.v[0] - local_50a8.v[0]) +
                  (local_5048.v[2] - local_50a8.v[2]) * (local_5048.v[2] - local_50a8.v[2]) <=
-                 fVar29 * fVar29)) &&
+                 fVar27 * fVar27)) &&
                (bVar8 = Path_NodeInOrNearPlayerView(ppVar14,&local_5048,&local_4fc8,VIEW_FOV_DOT),
                bVar8)) {
               if (pathData.pathZones == (uchar *)0x0) {
@@ -11508,12 +11508,12 @@ LAB_14120f6b1:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1ec7
                                    ,ASSERT_TYPE_ASSERT,"( nodeZone != 255 )","%s");
               }
-              uVar25 = Path_ConvertNodeToIndex(ppVar14);
-              uVar21 = Path_NodeZoneFromIndex((uint)uVar25);
-              if (uVar21 == 0xff) goto LAB_14120f6b1;
+              uVar23 = Path_ConvertNodeToIndex(ppVar14);
+              uVar20 = Path_NodeZoneFromIndex((uint)uVar23);
+              if (uVar20 == 0xff) goto LAB_14120f6b1;
               iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
               if (iVar10 == 0xc) {
-                iVar10 = Path_ZoneIsTraversalIsland(uVar21);
+                iVar10 = Path_ZoneIsTraversalIsland(uVar20);
                 if (iVar10 == 0) {
                   local_5028 = colorBlue;
                 }
@@ -11522,47 +11522,47 @@ LAB_14120f6b1:
                 }
               }
               else {
-                local_5028 = *zoneColor[uVar21 & 7];
+                local_5028 = *zoneColor[uVar20 & 7];
               }
-              G_DebugBox(&local_50a8,(Bounds *)local_4fe0,auVar32._0_4_,&local_5028,0,0);
-              uVar22 = 0;
+              G_DebugBox(&local_50a8,(Bounds *)local_4fe0,auVar30._0_4_,&local_5028,0,0);
+              uVar21 = 0;
               if ((ppVar14->dynamic).wLinkCount != 0) {
                 do {
-                  ppVar13 = Path_ConvertIndexToNode((ppVar14->constant).Links[uVar22].nodeNum);
+                  ppVar13 = Path_ConvertIndexToNode((ppVar14->constant).Links[uVar21].nodeNum);
                   pathnode_t::GetPos(ppVar13,&local_5088);
-                  fVar34 = auVar35._0_4_;
-                  local_5088.v[0] = (local_50a8.v[0] - local_5088.v[0]) * fVar34 + local_5088.v[0];
-                  local_5088.v[1] = (local_50a8.v[1] - local_5088.v[1]) * fVar34 + local_5088.v[1];
+                  fVar32 = auVar33._0_4_;
+                  local_5088.v[0] = (local_50a8.v[0] - local_5088.v[0]) * fVar32 + local_5088.v[0];
+                  local_5088.v[1] = (local_50a8.v[1] - local_5088.v[1]) * fVar32 + local_5088.v[1];
                   local_5088.v[2] =
-                       (local_50a8.v[2] - (fVar27 + local_5088.v[2])) * fVar34 +
-                       fVar27 + local_5088.v[2];
+                       (local_50a8.v[2] - (fVar25 + local_5088.v[2])) * fVar32 +
+                       fVar25 + local_5088.v[2];
                   G_DebugLine(&local_50a8,&local_5088,&local_5028,0);
-                  uVar21 = (int)uVar22 + 1;
-                  uVar22 = (ulonglong)uVar21;
-                } while (uVar21 < (uint)(int)(ppVar14->dynamic).wLinkCount);
+                  uVar20 = (int)uVar21 + 1;
+                  uVar21 = (ulonglong)uVar20;
+                } while (uVar20 < (uint)(int)(ppVar14->dynamic).wLinkCount);
               }
             }
-            uVar21 = (int)uVar23 + 1;
-            uVar23 = (ulonglong)uVar21;
-          } while (uVar21 < (uint)pathData.zoneCount);
-          uVar22 = (ulonglong)_tls_index;
+            uVar20 = (int)uVar22 + 1;
+            uVar22 = (ulonglong)uVar20;
+          } while (uVar20 < (uint)pathData.zoneCount);
+          uVar21 = (ulonglong)_tls_index;
         }
       }
       iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
       if (iVar10 == 0xe) {
-        fVar27 = 1.5;
-        G_Main_AddDebugString2D(auVar38._0_4_,fVar31,&colorYellow,1.5,"Path Extra Data Size");
+        fVar25 = 1.5;
+        G_Main_AddDebugString2D(auVar36._0_4_,fVar29,&colorYellow,1.5,"Path Extra Data Size");
         Com_sprintf((char *)&local_4f98,0x200,"Num path nodes (for reference): %i");
-        G_Main_AddDebugString2D(auVar38._0_4_,114.0,&colorYellow,fVar27,(char *)&local_4f98);
+        G_Main_AddDebugString2D(auVar36._0_4_,114.0,&colorYellow,fVar25,(char *)&local_4f98);
         Com_sprintf((char *)&local_4f98,0x200,"Path Zones bytes: %d (%d K)");
-        G_Main_AddDebugString2D(auVar38._0_4_,141.0,&colorYellow,fVar27,(char *)&local_4f98);
+        G_Main_AddDebugString2D(auVar36._0_4_,141.0,&colorYellow,fVar25,(char *)&local_4f98);
         Com_sprintf((char *)&local_4f98,0x200,"Path Exposure bytes: %d (%d K)");
-        G_Main_AddDebugString2D(auVar38._0_4_,168.0,&colorYellow,fVar27,(char *)&local_4f98);
+        G_Main_AddDebugString2D(auVar36._0_4_,168.0,&colorYellow,fVar25,(char *)&local_4f98);
         Com_sprintf((char *)&local_4f98,0x200,"No Peek Vis bytes: %d (%d K)");
-        G_Main_AddDebugString2D(auVar38._0_4_,195.0,&colorYellow,fVar27,(char *)&local_4f98);
+        G_Main_AddDebugString2D(auVar36._0_4_,195.0,&colorYellow,fVar25,(char *)&local_4f98);
       }
     }
-    uVar23 = 0;
+    uVar22 = 0;
     Nav_SetDebugDrawFlags();
     iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showNodes,"ai_showNodes");
     if (iVar10 == 0xf) {
@@ -11576,36 +11576,36 @@ LAB_14120f6b1:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1c0a,
                            ASSERT_TYPE_ASSERT,"(numNodes)","%s");
       }
-      fVar27 = Dvar_GetFloat_Internal_DebugName(DVARFLT_ai_showNodesDist,"ai_showNodesDist");
+      fVar25 = Dvar_GetFloat_Internal_DebugName(DVARFLT_ai_showNodesDist,"ai_showNodesDist");
       iVar9 = Path_NodesInCylinder
-                        (&local_5048,(vec3_t *)0x0,fVar27,1e+09,(pathsort_s *)&local_4f98._s_1,0x100
+                        (&local_5048,(vec3_t *)0x0,fVar25,1e+09,(pathsort_s *)&local_4f98._s_1,0x100
                          ,-1,false);
-      lVar24 = (longlong)iVar9;
+      _Ideal = (longlong)iVar9;
       std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
                 ((pathsort_s *)&local_4f98._s_1,
-                 (pathsort_s *)((longlong)&local_4f98 + lVar24 * 0x10),lVar24,
+                 (pathsort_s *)((longlong)&local_4f98 + _Ideal * 0x10),_Ideal,
                  Path_CompareNodesIncreasingDistOnly);
-      if (0 < lVar24) {
-        pvVar26 = &local_4f98;
-        uVar17 = uVar23;
+      if (0 < _Ideal) {
+        pvVar24 = &local_4f98;
+        uVar17 = uVar22;
         do {
           if ((longlong)iVar10 <= (longlong)uVar17) break;
-          Path_DrawDebugNode(&local_5048,*(pathnode_t **)pvVar26);
+          Path_DrawDebugNode(&local_5048,*(pathnode_t **)pvVar24);
           uVar17 = uVar17 + 1;
-          pvVar26 = (vec3_t *)((longlong)pvVar26 + 0x10);
-        } while ((longlong)uVar17 < lVar24);
+          pvVar24 = (vec3_t *)((longlong)pvVar24 + 0x10);
+        } while ((longlong)uVar17 < _Ideal);
       }
     }
     bVar8 = Dvar_GetBool_Internal_DebugName(DVARBOOL_ai_showPathFindNodes,"ai_showPathFindNodes");
-    uVar25 = 0;
+    uVar23 = 0;
     if ((bVar8) && (0 < (int)(g_path.actualNodeCount - pathData.zoneCount))) {
       do {
-        bVar8 = Path_NodeValid(uVar25);
-        if ((bVar8) && (pathData.nodes[uVar25].transient.iSearchFrame == level.iSearchFrame)) {
-          Path_DrawDebugNode(&local_5048,pathData.nodes + uVar25);
+        bVar8 = Path_NodeValid(uVar23);
+        if ((bVar8) && (pathData.nodes[uVar23].transient.iSearchFrame == level.iSearchFrame)) {
+          Path_DrawDebugNode(&local_5048,pathData.nodes + uVar23);
         }
-        uVar25 = uVar25 + 1;
-      } while ((int)(uint)uVar25 < (int)(g_path.actualNodeCount - pathData.zoneCount));
+        uVar23 = uVar23 + 1;
+      } while ((int)(uint)uVar23 < (int)(g_path.actualNodeCount - pathData.zoneCount));
     }
     bVar8 = Dvar_GetBool_Internal_DebugName(DVARBOOL_ai_showNearestNodes,"ai_showNearestNodes");
     if (bVar8) {
@@ -11614,20 +11614,20 @@ LAB_14120f6b1:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1c2b,
                            ASSERT_TYPE_ASSERT,"(level.sentients != 0)","%s");
       }
-      uVar17 = uVar23;
+      uVar17 = uVar22;
       if (level.maxSentients != 0) {
         do {
-          psVar18 = level.sentients + uVar17;
-          if (((psVar18->inuse != false) && ((psVar18->ent->s).eType != ET_INVISIBLE)) &&
-             (ppVar14 = Sentient_NearestNode(psVar18), ppVar14 != (pathnode_t *)0x0)) {
-            Sentient_GetDebugEyePosition(psVar18,&local_5010);
+          pSelf = level.sentients + uVar17;
+          if (((pSelf->inuse != false) && ((pSelf->ent->s).eType != ET_INVISIBLE)) &&
+             (ppVar14 = Sentient_NearestNode(pSelf), ppVar14 != (pathnode_t *)0x0)) {
+            Sentient_GetDebugEyePosition(pSelf,&local_5010);
             pathnode_t::GetPos(ppVar14,&local_5000);
             G_DebugLine(&local_5010,&local_5000,nodeColorTable + (ppVar14->constant).type,1);
             Path_DrawDebugNode(&local_5048,ppVar14);
           }
-          uVar21 = (int)uVar17 + 1;
-          uVar17 = (ulonglong)uVar21;
-        } while (uVar21 < level.maxSentients);
+          uVar20 = (int)uVar17 + 1;
+          uVar17 = (ulonglong)uVar20;
+        } while (uVar20 < level.maxSentients);
       }
     }
     iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_showVisData,"ai_showVisData");
@@ -11638,64 +11638,64 @@ LAB_14120f6b1:
     if ((bVar8) &&
        (iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_searchDebug,"ai_searchDebug"), 0 < iVar10
        )) {
-      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar22 * 8) + 0x6ec) <
+      if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar21 * 8) + 0x6ec) <
            DAT_14c8e2424) && (_Init_thread_header(&DAT_14c8e2424), DAT_14c8e2424 == -1)) {
         s_aiSearchDebug_LastTime = level.time + -15000;
         _Init_thread_footer(&DAT_14c8e2424);
       }
-      uVar21 = level.time - s_aiSearchDebug_LastTime >> 0x1f;
-      if (20000 < (int)((level.time - s_aiSearchDebug_LastTime ^ uVar21) - uVar21)) {
+      uVar20 = level.time - s_aiSearchDebug_LastTime >> 0x1f;
+      if (20000 < (int)((level.time - s_aiSearchDebug_LastTime ^ uVar20) - uVar20)) {
         local_5018 = 0x41700000;
         local_5014 = 0x42380000;
         local_5028 = (vec4_t)(ZEXT816(0x4170000042380000) << 0x40);
-        pgVar19 = level.clients + ((level.gentities)->s).number;
+        pgVar18 = level.clients + ((level.gentities)->s).number;
         if ((level.gentities)->client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1f25,
                              ASSERT_TYPE_ASSERT,"( localEnt && localEnt->client )","%s");
         }
-        if (pgVar19 == (gclient_s *)0x0) {
+        if (pgVar18 == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1f26,
                              ASSERT_TYPE_ASSERT,"( ps )","%s");
         }
-        AngleVectors(&(pgVar19->ps).viewangles,&local_5038,(vec3_t *)0x0,(vec3_t *)0x0);
-        pvVar26 = &(pgVar19->ps).origin;
-        local_4f98.v[0] = pvVar26->v[0];
-        local_4f98.v[1] = (pgVar19->ps).origin.v[1];
-        local_4f98.v[2] = (pgVar19->ps).origin.v[2];
+        AngleVectors(&(pgVar18->ps).viewangles,&local_5038,(vec3_t *)0x0,(vec3_t *)0x0);
+        pvVar24 = &(pgVar18->ps).origin;
+        local_4f98.v[0] = pvVar24->v[0];
+        local_4f98.v[1] = (pgVar18->ps).origin.v[1];
+        local_4f98.v[2] = (pgVar18->ps).origin.v[2];
         iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_searchDebug,"ai_searchDebug");
-        local_4f88 = Path_NearestNodeByDistanceOnly(pvVar26,(float)iVar10 * 127.5);
+        local_4f88 = Path_NearestNodeByDistanceOnly(pvVar24,(float)iVar10 * 127.5);
         if (local_4f88 == (pathnode_t *)0x0) {
           return;
         }
-        fVar27 = (pgVar19->ps).velocity.v[0];
-        fVar29 = (pgVar19->ps).velocity.v[1];
-        fVar34 = (pgVar19->ps).velocity.v[2];
-        fVar27 = SQRT(fVar27 * fVar27 + fVar29 * fVar29 + fVar34 * fVar34);
-        local_4f74 = auVar35._0_4_;
+        fVar25 = (pgVar18->ps).velocity.v[0];
+        fVar27 = (pgVar18->ps).velocity.v[1];
+        fVar32 = (pgVar18->ps).velocity.v[2];
+        fVar25 = SQRT(fVar25 * fVar25 + fVar27 * fVar27 + fVar32 * fVar32);
+        local_4f74 = auVar33._0_4_;
         local_4f70 = 0x3f400000;
         iVar10 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_searchDebug,"ai_searchDebug");
-        AI_BuildSearchArea((ai_search_t *)&local_4f98._s_1,&local_5038,fVar27,iVar10 * 1000,
+        AI_BuildSearchArea((ai_search_t *)&local_4f98._s_1,&local_5038,fVar25,iVar10 * 1000,
                            (ai_common_t *)0x0,false,AI_SEARCH_THOROUGH);
-        G_DebugBox(pvVar26,(Bounds *)&local_5028._s_1,auVar32._0_4_,&colorBlue,1,0x168);
-        local_5010.v[0] = pvVar26->v[0];
-        local_5010.v[1] = (pgVar19->ps).origin.v[1];
-        local_5000.v[0] = fVar30 * local_5038.v[0] + local_5010.v[0];
-        local_5010.v[2] = (pgVar19->ps).origin.v[2] + 50.0;
-        local_5000.v[1] = fVar30 * local_5038.v[1] + local_5010.v[1];
-        local_5038.v[2] = (float)auVar32._0_4_;
+        G_DebugBox(pvVar24,(Bounds *)&local_5028._s_1,auVar30._0_4_,&colorBlue,1,0x168);
+        local_5010.v[0] = pvVar24->v[0];
+        local_5010.v[1] = (pgVar18->ps).origin.v[1];
+        local_5000.v[0] = fVar28 * local_5038.v[0] + local_5010.v[0];
+        local_5010.v[2] = (pgVar18->ps).origin.v[2] + 50.0;
+        local_5000.v[1] = fVar28 * local_5038.v[1] + local_5010.v[1];
+        local_5038.v[2] = (float)auVar30._0_4_;
         local_5000.v[2] = local_5010.v[2];
         G_DebugLineWithDuration(&local_5010,&local_5000,&colorBlue,1,0x168);
-        local_5088.v[0] = pvVar26->v[0];
-        local_5088.v[1] = (pgVar19->ps).origin.v[1];
-        local_5088.v[2] = fVar31 + (pgVar19->ps).origin.v[2];
+        local_5088.v[0] = pvVar24->v[0];
+        local_5088.v[1] = (pgVar18->ps).origin.v[1];
+        local_5088.v[2] = fVar29 + (pgVar18->ps).origin.v[2];
         pcVar12 = va("%f");
-        CL_AddDebugString(&local_5088,&colorBlue,auVar35._0_4_,pcVar12,1,0x168);
+        CL_AddDebugString(&local_5088,&colorBlue,auVar33._0_4_,pcVar12,1,0x168);
         if (local_4f7e != 0) {
-          fVar27 = 0.001;
+          fVar25 = 0.001;
           do {
-            if (0x7f < (uint)uVar23) {
+            if (0x7f < (uint)uVar22) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1f4e,
                                  ASSERT_TYPE_ASSERT,
@@ -11703,31 +11703,31 @@ LAB_14120f6b1:
                                  "searchNodesIndex doesn\'t index PATH_MAX_AI_SEARCH_NODES\n\t%i not in [0, %i)"
                                 );
             }
-            ppVar14 = Path_ConvertIndexToNode(auStack_4f68[uVar23 * 3]);
+            ppVar14 = Path_ConvertIndexToNode(auStack_4f68[uVar22 * 3]);
             pathnode_t::GetPos(ppVar14,&local_5068);
             auVar3 = vsubps_avx((undefined1  [16])colorGreen,(undefined1  [16])colorRed);
-            auVar2 = vshufps_avx(ZEXT416((uint)((float)auStack_4f68[uVar23 * 3 + 1] * fVar27)),
-                                 ZEXT416((uint)((float)auStack_4f68[uVar23 * 3 + 1] * fVar27)),0);
+            auVar2 = vshufps_avx(ZEXT416((uint)((float)auStack_4f68[uVar22 * 3 + 1] * fVar25)),
+                                 ZEXT416((uint)((float)auStack_4f68[uVar22 * 3 + 1] * fVar25)),0);
             local_4fe0._4_4_ = auVar3._4_4_ * auVar2._4_4_ + colorRed.v[1];
             local_4fe0._0_4_ = auVar3._0_4_ * auVar2._0_4_ + colorRed.v[0];
             fStack_4fd8 = auVar3._8_4_ * auVar2._8_4_ + colorRed.v[2];
             fStack_4fd4 = auVar3._12_4_ * auVar2._12_4_ + colorRed.v[3];
-            fVar29 = pathnode_t::GetAngle(ppVar14);
-            G_DebugBox(&local_5068,(Bounds *)&local_5028._s_1,fVar29,(vec4_t *)local_4fe0,1,0x168);
-            local_5088.v[2] = fVar31 + local_5068.v[2];
+            fVar27 = pathnode_t::GetAngle(ppVar14);
+            G_DebugBox(&local_5068,(Bounds *)&local_5028._s_1,fVar27,(vec4_t *)local_4fe0,1,0x168);
+            local_5088.v[2] = fVar29 + local_5068.v[2];
             local_5088.v[0] = local_5068.v[0];
             local_5088.v[1] = local_5068.v[1];
             pcVar12 = va("%i");
-            CL_AddDebugString(&local_5088,(vec4_t *)local_4fe0,auVar35._0_4_,pcVar12,1,0x168);
-            uVar21 = (uint)uVar23 + 1;
-            uVar23 = (ulonglong)uVar21;
-          } while (uVar21 < local_4f7e);
+            CL_AddDebugString(&local_5088,(vec4_t *)local_4fe0,auVar33._0_4_,pcVar12,1,0x168);
+            uVar20 = (uint)uVar22 + 1;
+            uVar22 = (ulonglong)uVar20;
+          } while (uVar20 < local_4f7e);
         }
         s_aiSearchDebug_LastTime = level.time;
       }
     }
-    fVar27 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_ai_shownavdist,"ai_shownavdist");
-    Nav_DrawUpdate(&local_5048,&local_4fc8,fVar27,84.5);
+    fVar25 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_ai_shownavdist,"ai_shownavdist");
+    Nav_DrawUpdate(&local_5048,&local_4fc8,fVar25,84.5);
   }
                     /* WARNING: Read-only address (ram,0x000143fa6ce0) is written */
                     /* WARNING: Read-only address (ram,0x00014468d8d8) is written */
@@ -11744,12 +11744,12 @@ LAB_14120f6b1:
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-int __cdecl Path_IsNodeIndex(pathnode_t *param_1,ushort param_2)
+int __cdecl Path_IsNodeIndex(pathnode_t *node,ushort nodeIndexToCheck)
 
 {
   ushort uVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1f6f,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -11757,12 +11757,12 @@ int __cdecl Path_IsNodeIndex(pathnode_t *param_1,ushort param_2)
   uVar1 = 0;
   if (g_path.actualNodeCount != 0) {
     do {
-      if (pathData.nodes + uVar1 == param_1) break;
+      if (pathData.nodes + uVar1 == node) break;
       uVar1 = uVar1 + 1;
     } while (uVar1 < g_path.actualNodeCount);
   }
   if (uVar1 != g_path.actualNodeCount) {
-    return (int)(uVar1 == param_2);
+    return (int)(uVar1 == nodeIndexToCheck);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1f76,
@@ -11789,7 +11789,7 @@ int __cdecl Path_IsNodeIndex(pathnode_t *param_1,ushort param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl Path_IsNodeFacingToward(pathnode_t *param_1,vec3_t *param_2,float param_3)
+bool __cdecl Path_IsNodeFacingToward(pathnode_t *node,vec3_t *origin,float dotLimit)
 
 {
   undefined1 auVar1 [16];
@@ -11807,48 +11807,48 @@ bool __cdecl Path_IsNodeFacingToward(pathnode_t *param_1,vec3_t *param_2,float p
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1f87,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  pathnode_t::GetPos(param_1,&local_88);
-  if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x62700000U) == 0) {
-    fVar9 = param_2->v[1] - local_88.v[1];
-    fVar8 = param_2->v[0] - local_88.v[0];
+  pathnode_t::GetPos(node,&local_88);
+  if ((1 << ((byte)(node->constant).type & 0x1f) & 0x62700000U) == 0) {
+    fVar9 = origin->v[1] - local_88.v[1];
+    fVar8 = origin->v[0] - local_88.v[0];
     auVar6 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar8 * fVar8));
     auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar5 = 1.0 / auVar1._0_4_;
     fVar8 = fVar8 * fVar5;
     fVar9 = fVar9 * fVar5;
-    pgVar2 = pathnode_t::GetParent(param_1);
+    pgVar2 = pathnode_t::GetParent(node);
     if (pgVar2 == (gentity_s *)0x0) {
-      local_88.v[0] = *(float *)((longlong)&(param_1->constant).field9_0x2c + 4);
-      local_88.v[1] = *(float *)((longlong)&(param_1->constant).field9_0x2c + 8);
+      local_88.v[0] = *(float *)((longlong)&(node->constant).field9_0x2c + 4);
+      local_88.v[1] = *(float *)((longlong)&(node->constant).field9_0x2c + 8);
     }
     else {
-      pathnode_t::GetAngles(param_1,&local_78);
+      pathnode_t::GetAngles(node,&local_78);
       YawVectors(local_78.v[1],&local_88,(vec3_t *)0x0);
     }
     fVar8 = fVar9 * local_88.v[1] + fVar8 * local_88.v[0];
-    bVar4 = fVar8 == param_3;
-    bVar3 = fVar8 < param_3;
+    bVar4 = fVar8 == dotLimit;
+    bVar3 = fVar8 < dotLimit;
   }
   else {
-    fVar8 = param_2->v[1] - local_88.v[1];
-    fVar9 = param_2->v[0] - local_88.v[0];
-    fVar5 = param_2->v[2] - local_88.v[2];
+    fVar8 = origin->v[1] - local_88.v[1];
+    fVar9 = origin->v[0] - local_88.v[0];
+    fVar5 = origin->v[2] - local_88.v[2];
     auVar6 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar5 * fVar5));
     auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar7 = 1.0 / auVar1._0_4_;
-    pathnode_t::GetAngles(param_1,&local_78);
+    pathnode_t::GetAngles(node,&local_78);
     AngleVectors(&local_78,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
     fVar8 = fVar8 * fVar7 * local_88.v[1] + fVar9 * fVar7 * local_88.v[0] +
             fVar5 * fVar7 * local_88.v[2];
-    bVar4 = fVar8 == param_3;
-    bVar3 = fVar8 < param_3;
+    bVar4 = fVar8 == dotLimit;
+    bVar3 = fVar8 < dotLimit;
   }
   return !bVar3 && !bVar4;
 }
@@ -11856,18 +11856,18 @@ bool __cdecl Path_IsNodeFacingToward(pathnode_t *param_1,vec3_t *param_2,float p
 
 // 141219230  Path_NodeActorAngleYawOffset  (game/pathnode.cpp:8109)
 
-float __cdecl Path_NodeActorAngleYawOffset(pathnode_t *param_1)
+float __cdecl Path_NodeActorAngleYawOffset(pathnode_t *node)
 
 {
   undefined1 auVar1 [16];
   uint uVar2;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x1fae,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar2 = 1 << ((byte)(param_1->constant).type & 0x1f);
+  uVar2 = 1 << ((byte)(node->constant).type & 0x1f);
   if ((uVar2 & 0xc0) == 0) {
     return 0.0;
   }
@@ -11881,7 +11881,7 @@ float __cdecl Path_NodeActorAngleYawOffset(pathnode_t *param_1)
 // global pathData 14c8f1800 HighGlobal uchar * (8)
 // global pathData 14c8f17fc HighGlobal int (4)
 
-uint __cdecl Path_NodeExposureGetTraffic(pathnode_t *param_1)
+uint __cdecl Path_NodeExposureGetTraffic(pathnode_t *node)
 
 {
   uchar *puVar1;
@@ -11905,7 +11905,7 @@ uint __cdecl Path_NodeExposureGetTraffic(pathnode_t *param_1)
     uVar3 = 0;
   }
   else {
-    uVar2 = Path_ConvertNodeToIndex(param_1);
+    uVar2 = Path_ConvertNodeToIndex(node);
     uVar4 = (uint)uVar2 * 0x21 + 0x20;
     if (uVar3 <= uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -11922,7 +11922,7 @@ uint __cdecl Path_NodeExposureGetTraffic(pathnode_t *param_1)
 // global pathData 14c8f1800 HighGlobal uchar * (8)
 // global pathData 14c8f17fc HighGlobal int (4)
 
-uint __cdecl Path_NodeExposureGetRawMax(pathnode_t *param_1,float param_2,int param_3)
+uint __cdecl Path_NodeExposureGetRawMax(pathnode_t *node,float yaw,int exposeFlags)
 
 {
   uchar *puVar1;
@@ -11947,12 +11947,12 @@ uint __cdecl Path_NodeExposureGetRawMax(pathnode_t *param_1,float param_2,int pa
   }
   else {
     auVar6._4_8_ = SUB128(ZEXT812(0),4);
-    auVar6._0_4_ = param_2 * 0.0027777778 + 0.5;
+    auVar6._0_4_ = yaw * 0.0027777778 + 0.5;
     auVar6._12_4_ = 0;
     auVar6 = vroundss_avx(ZEXT816(0),auVar6,1);
     uVar4 = 0;
-    uVar2 = Path_ConvertNodeToIndex(param_1);
-    uVar5 = (0xb4U - (int)((param_2 * 0.0027777778 - auVar6._0_4_) * -360.0)) / 0x2d +
+    uVar2 = Path_ConvertNodeToIndex(node);
+    uVar5 = (0xb4U - (int)((yaw * 0.0027777778 - auVar6._0_4_) * -360.0)) / 0x2d +
             (uint)uVar2 * 0x21;
     if (uVar3 <= uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -11966,21 +11966,21 @@ uint __cdecl Path_NodeExposureGetRawMax(pathnode_t *param_1,float param_2,int pa
                          "(( offset + ( ( PATH_EXPOSE_MAX - 1 ) * ( ( uint(8) ) ) ) ) < expSize)",
                          "%s");
     }
-    if ((param_3 & 1U) != 0) {
+    if ((exposeFlags & 1U) != 0) {
       uVar4 = (uint)puVar1[uVar5];
     }
     uVar3 = uVar4;
-    if (((param_3 & 2U) != 0) && (uVar3 = (uint)puVar1[uVar5 + 8], puVar1[uVar5 + 8] < uVar4)) {
+    if (((exposeFlags & 2U) != 0) && (uVar3 = (uint)puVar1[uVar5 + 8], puVar1[uVar5 + 8] < uVar4)) {
       uVar3 = uVar4;
     }
     uVar4 = uVar3;
-    if (((param_3 & 4U) != 0) && (uVar4 = (uint)puVar1[uVar5 + 0x10], puVar1[uVar5 + 0x10] < uVar3))
-    {
+    if (((exposeFlags & 4U) != 0) &&
+       (uVar4 = (uint)puVar1[uVar5 + 0x10], puVar1[uVar5 + 0x10] < uVar3)) {
       uVar4 = uVar3;
     }
     uVar3 = uVar4;
-    if (((param_3 & 8U) != 0) && (uVar3 = (uint)puVar1[uVar5 + 0x18], puVar1[uVar5 + 0x18] < uVar4))
-    {
+    if (((exposeFlags & 8U) != 0) &&
+       (uVar3 = (uint)puVar1[uVar5 + 0x18], puVar1[uVar5 + 0x18] < uVar4)) {
       uVar3 = uVar4;
     }
   }
@@ -11990,13 +11990,13 @@ uint __cdecl Path_NodeExposureGetRawMax(pathnode_t *param_1,float param_2,int pa
 
 // 141214AA0  Path_IsExposedSky  (game/pathnode.cpp:8322)
 
-bool __cdecl Path_IsExposedSky(pathnode_t *param_1)
+bool __cdecl Path_IsExposedSky(pathnode_t *node)
 
 {
   bool bVar1;
   ushort uVar2;
   
-  uVar2 = Path_ConvertNodeToIndex(param_1);
+  uVar2 = Path_ConvertNodeToIndex(node);
   bVar1 = Path_IsNodeIndexExposedSkyBase((uint)uVar2,0);
   return bVar1;
 }
@@ -12004,13 +12004,13 @@ bool __cdecl Path_IsExposedSky(pathnode_t *param_1)
 
 // 141214AC0  Path_IsExposedSkyStrict  (game/pathnode.cpp:8330)
 
-bool __cdecl Path_IsExposedSkyStrict(pathnode_t *param_1)
+bool __cdecl Path_IsExposedSkyStrict(pathnode_t *node)
 
 {
   bool bVar1;
   ushort uVar2;
   
-  uVar2 = Path_ConvertNodeToIndex(param_1);
+  uVar2 = Path_ConvertNodeToIndex(node);
   bVar1 = Path_IsNodeIndexExposedSkyBase((uint)uVar2,1);
   return bVar1;
 }
@@ -12022,7 +12022,7 @@ bool __cdecl Path_IsExposedSkyStrict(pathnode_t *param_1)
 // global pathData 14c8f17b8 HighGlobal uint (4)
 // ptradd PTRADD 14c8f1800 -1 1
 
-bool __cdecl Path_IsNodeIndexExposedSkyBase(int param_1,int param_2)
+bool __cdecl Path_IsNodeIndexExposedSkyBase(int nodeIndex,int bufferBit)
 
 {
   uint uVar1;
@@ -12031,7 +12031,7 @@ bool __cdecl Path_IsNodeIndexExposedSkyBase(int param_1,int param_2)
   int iVar4;
   uint uVar5;
   
-  if (1 < param_2) {
+  if (1 < bufferBit) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2097,
                        ASSERT_TYPE_ASSERT,"(bufferBit < ( 2 ))","%s");
@@ -12043,9 +12043,9 @@ bool __cdecl Path_IsNodeIndexExposedSkyBase(int param_1,int param_2)
     if ((int)(uVar2 + uVar3) <= pathData.exposureBytes) {
       uVar2 = Path_ExposureSizeNodes();
       if (pathData.pathExposure + uVar2 != (uchar *)0x0) {
-        uVar3 = param_1 >> 0x1f & 7;
-        iVar4 = param_1 + uVar3;
-        uVar5 = (pathData.nodeCount + 7 >> 3) * param_2 + (iVar4 >> 3);
+        uVar3 = nodeIndex >> 0x1f & 7;
+        iVar4 = nodeIndex + uVar3;
+        uVar5 = (pathData.nodeCount + 7 >> 3) * bufferBit + (iVar4 >> 3);
         if (uVar5 < uVar1) {
           return ((pathData.pathExposure + uVar2)[uVar5] &
                  (byte)(1 << (((byte)iVar4 & 7) - (char)uVar3 & 0x1f))) != 0;
@@ -12063,24 +12063,24 @@ bool __cdecl Path_IsNodeIndexExposedSkyBase(int param_1,int param_2)
 
 // 141215120  Path_IsNodeIndexExposedSky  (game/pathnode.cpp:8357)
 
-bool __cdecl Path_IsNodeIndexExposedSky(int param_1)
+bool __cdecl Path_IsNodeIndexExposedSky(int nodeIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Path_IsNodeIndexExposedSkyBase(param_1,0);
+  bVar1 = Path_IsNodeIndexExposedSkyBase(nodeIndex,0);
   return bVar1;
 }
 
 
 // 1412152B0  Path_IsNodeIndexExposedSkyStrict  (game/pathnode.cpp:8364)
 
-bool __cdecl Path_IsNodeIndexExposedSkyStrict(int param_1)
+bool __cdecl Path_IsNodeIndexExposedSkyStrict(int nodeIndex)
 
 {
   bool bVar1;
   
-  bVar1 = Path_IsNodeIndexExposedSkyBase(param_1,1);
+  bVar1 = Path_IsNodeIndexExposedSkyBase(nodeIndex,1);
   return bVar1;
 }
 
@@ -12089,7 +12089,7 @@ bool __cdecl Path_IsNodeIndexExposedSkyStrict(int param_1)
 // global pathData 14c8f1800 HighGlobal uchar * (8)
 // global pathData 14c8f17fc HighGlobal int (4)
 
-uint __cdecl Path_NodeExposureSum360(pathnode_t *param_1,path_exposure_e param_2)
+uint __cdecl Path_NodeExposureSum360(pathnode_t *node,path_exposure_e exposeStance)
 
 {
   uchar *puVar1;
@@ -12114,8 +12114,8 @@ uint __cdecl Path_NodeExposureSum360(pathnode_t *param_1,path_exposure_e param_2
     uVar3 = 0;
   }
   else {
-    uVar2 = Path_ConvertNodeToIndex(param_1);
-    uVar4 = (uint)uVar2 * 0x21 + param_2 * 8;
+    uVar2 = Path_ConvertNodeToIndex(node);
+    uVar4 = (uint)uVar2 * 0x21 + exposeStance * 8;
     if (uVar3 - 8 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x20c2,
@@ -12131,30 +12131,30 @@ uint __cdecl Path_NodeExposureSum360(pathnode_t *param_1,path_exposure_e param_2
 
 // 141219680  Path_NodeExposureGeneral  (game/pathnode.cpp:8395)
 
-uint __cdecl Path_NodeExposureGeneral(pathnode_t *param_1,int param_2)
+uint __cdecl Path_NodeExposureGeneral(pathnode_t *node,int exposeFlags)
 
 {
   uint uVar1;
   uint uVar2;
   
   uVar1 = 0;
-  if ((param_2 & 1U) != 0) {
-    uVar1 = Path_NodeExposureSum360(param_1,PATH_EXPOSE_STAND);
+  if ((exposeFlags & 1U) != 0) {
+    uVar1 = Path_NodeExposureSum360(node,PATH_EXPOSE_STAND);
   }
   uVar2 = uVar1;
-  if (((param_2 & 2U) != 0) &&
-     (uVar2 = Path_NodeExposureSum360(param_1,PATH_EXPOSE_CROUCH), uVar2 < uVar1)) {
+  if (((exposeFlags & 2U) != 0) &&
+     (uVar2 = Path_NodeExposureSum360(node,PATH_EXPOSE_CROUCH), uVar2 < uVar1)) {
     uVar2 = uVar1;
   }
   uVar1 = uVar2;
-  if (((param_2 & 4U) != 0) &&
-     (uVar1 = Path_NodeExposureSum360(param_1,PATH_EXPOSE_PRONE), uVar1 < uVar2)) {
+  if (((exposeFlags & 4U) != 0) &&
+     (uVar1 = Path_NodeExposureSum360(node,PATH_EXPOSE_PRONE), uVar1 < uVar2)) {
     uVar1 = uVar2;
   }
-  if ((param_2 & 8U) == 0) {
+  if ((exposeFlags & 8U) == 0) {
     return uVar1;
   }
-  uVar2 = Path_NodeExposureSum360(param_1,PATH_EXPOSE_TRAFFIC);
+  uVar2 = Path_NodeExposureSum360(node,PATH_EXPOSE_TRAFFIC);
   if (uVar2 < uVar1) {
     uVar2 = uVar1;
   }
@@ -12167,7 +12167,7 @@ uint __cdecl Path_NodeExposureGeneral(pathnode_t *param_1,int param_2)
 // global pathData 14c8f17fc HighGlobal int (4)
 
 uint __cdecl
-Path_NodeExposureGetRawArcMax(pathnode_t *param_1,float param_2,float param_3,int param_4)
+Path_NodeExposureGetRawArcMax(pathnode_t *node,float arcYaw,float coneAngle,int exposeFlags)
 
 {
   float fVar1;
@@ -12187,8 +12187,8 @@ Path_NodeExposureGetRawArcMax(pathnode_t *param_1,float param_2,float param_3,in
   float fVar15;
   
   uVar8 = 0;
-  fVar11 = param_2 + param_3;
-  fVar10 = param_2 - param_3;
+  fVar11 = arcYaw + coneAngle;
+  fVar10 = arcYaw - coneAngle;
   if (fVar10 <= fVar11) {
     fVar12 = 45.0;
     fVar13 = 0.0027777778;
@@ -12212,7 +12212,7 @@ Path_NodeExposureGetRawArcMax(pathnode_t *param_1,float param_2,float param_3,in
         auVar9._12_4_ = 0;
         auVar9 = vroundss_avx(ZEXT816(0),auVar9,1);
         fVar1 = (fVar10 * fVar13 - auVar9._0_4_) * fVar15;
-        uVar3 = Path_ConvertNodeToIndex(param_1);
+        uVar3 = Path_ConvertNodeToIndex(node);
         uVar7 = (0xb4U - (int)fVar1) / 0x2d + (uint)uVar3 * 0x21;
         if (uVar4 <= uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -12226,20 +12226,21 @@ Path_NodeExposureGetRawArcMax(pathnode_t *param_1,float param_2,float param_3,in
                              "(( offset + ( ( PATH_EXPOSE_MAX - 1 ) * ( ( uint(8) ) ) ) ) < expSize)"
                              ,"%s");
         }
-        if ((param_4 & 1U) != 0) {
+        if ((exposeFlags & 1U) != 0) {
           uVar5 = (uint)puVar2[uVar7];
         }
         uVar4 = uVar5;
-        if (((param_4 & 2U) != 0) && (uVar4 = (uint)puVar2[uVar7 + 8], puVar2[uVar7 + 8] < uVar5)) {
+        if (((exposeFlags & 2U) != 0) &&
+           (uVar4 = (uint)puVar2[uVar7 + 8], puVar2[uVar7 + 8] < uVar5)) {
           uVar4 = uVar5;
         }
         uVar6 = uVar4;
-        if (((param_4 & 4U) != 0) &&
+        if (((exposeFlags & 4U) != 0) &&
            (uVar6 = (uint)puVar2[uVar7 + 0x10], puVar2[uVar7 + 0x10] < uVar4)) {
           uVar6 = uVar4;
         }
         uVar5 = uVar6;
-        if (((param_4 & 8U) != 0) &&
+        if (((exposeFlags & 8U) != 0) &&
            (uVar5 = (uint)puVar2[uVar7 + 0x18], puVar2[uVar7 + 0x18] < uVar6)) {
           uVar5 = uVar6;
         }
@@ -12260,7 +12261,7 @@ Path_NodeExposureGetRawArcMax(pathnode_t *param_1,float param_2,float param_3,in
 // global pathData 14c8f17fc HighGlobal int (4)
 
 uint __cdecl
-Path_NodeExposureGetRawArcMin(pathnode_t *param_1,float param_2,float param_3,int param_4)
+Path_NodeExposureGetRawArcMin(pathnode_t *node,float arcYaw,float coneAngle,int exposeFlags)
 
 {
   float fVar1;
@@ -12279,8 +12280,8 @@ Path_NodeExposureGetRawArcMin(pathnode_t *param_1,float param_2,float param_3,in
   float fVar14;
   float fVar15;
   
-  fVar11 = param_2 + param_3;
-  fVar10 = param_2 - param_3;
+  fVar11 = arcYaw + coneAngle;
+  fVar10 = arcYaw - coneAngle;
   uVar8 = 0xff;
   if (fVar10 <= fVar11) {
     fVar12 = 45.0;
@@ -12305,7 +12306,7 @@ Path_NodeExposureGetRawArcMin(pathnode_t *param_1,float param_2,float param_3,in
         auVar9._12_4_ = 0;
         auVar9 = vroundss_avx(ZEXT816(0),auVar9,1);
         fVar1 = (fVar10 * fVar13 - auVar9._0_4_) * fVar15;
-        uVar3 = Path_ConvertNodeToIndex(param_1);
+        uVar3 = Path_ConvertNodeToIndex(node);
         uVar7 = (0xb4U - (int)fVar1) / 0x2d + (uint)uVar3 * 0x21;
         if (uVar4 <= uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -12319,20 +12320,21 @@ Path_NodeExposureGetRawArcMin(pathnode_t *param_1,float param_2,float param_3,in
                              "(( offset + ( ( PATH_EXPOSE_MAX - 1 ) * ( ( uint(8) ) ) ) ) < expSize)"
                              ,"%s");
         }
-        if ((param_4 & 1U) != 0) {
+        if ((exposeFlags & 1U) != 0) {
           uVar5 = (uint)puVar2[uVar7];
         }
         uVar4 = uVar5;
-        if (((param_4 & 2U) != 0) && (uVar4 = (uint)puVar2[uVar7 + 8], puVar2[uVar7 + 8] < uVar5)) {
+        if (((exposeFlags & 2U) != 0) &&
+           (uVar4 = (uint)puVar2[uVar7 + 8], puVar2[uVar7 + 8] < uVar5)) {
           uVar4 = uVar5;
         }
         uVar6 = uVar4;
-        if (((param_4 & 4U) != 0) &&
+        if (((exposeFlags & 4U) != 0) &&
            (uVar6 = (uint)puVar2[uVar7 + 0x10], puVar2[uVar7 + 0x10] < uVar4)) {
           uVar6 = uVar4;
         }
         uVar5 = uVar6;
-        if (((param_4 & 8U) != 0) &&
+        if (((exposeFlags & 8U) != 0) &&
            (uVar5 = (uint)puVar2[uVar7 + 0x18], puVar2[uVar7 + 0x18] < uVar6)) {
           uVar5 = uVar6;
         }
@@ -12353,7 +12355,7 @@ Path_NodeExposureGetRawArcMin(pathnode_t *param_1,float param_2,float param_3,in
 // global pathData 14c8f17fc HighGlobal int (4)
 
 uint __cdecl
-Path_NodeExposureGetRawArcSum(pathnode_t *param_1,float param_2,float param_3,int param_4)
+Path_NodeExposureGetRawArcSum(pathnode_t *node,float arcYaw,float coneAngle,int exposeFlags)
 
 {
   float fVar1;
@@ -12373,8 +12375,8 @@ Path_NodeExposureGetRawArcSum(pathnode_t *param_1,float param_2,float param_3,in
   float fVar15;
   
   uVar8 = 0;
-  fVar11 = param_2 + param_3;
-  fVar10 = param_2 - param_3;
+  fVar11 = arcYaw + coneAngle;
+  fVar10 = arcYaw - coneAngle;
   if (fVar10 <= fVar11) {
     fVar12 = 45.0;
     fVar13 = 0.0027777778;
@@ -12398,7 +12400,7 @@ Path_NodeExposureGetRawArcSum(pathnode_t *param_1,float param_2,float param_3,in
         auVar9._12_4_ = 0;
         auVar9 = vroundss_avx(ZEXT816(0),auVar9,1);
         fVar1 = (fVar10 * fVar13 - auVar9._0_4_) * fVar15;
-        uVar3 = Path_ConvertNodeToIndex(param_1);
+        uVar3 = Path_ConvertNodeToIndex(node);
         uVar7 = (0xb4U - (int)fVar1) / 0x2d + (uint)uVar3 * 0x21;
         if (uVar4 <= uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -12412,20 +12414,21 @@ Path_NodeExposureGetRawArcSum(pathnode_t *param_1,float param_2,float param_3,in
                              "(( offset + ( ( PATH_EXPOSE_MAX - 1 ) * ( ( uint(8) ) ) ) ) < expSize)"
                              ,"%s");
         }
-        if ((param_4 & 1U) != 0) {
+        if ((exposeFlags & 1U) != 0) {
           uVar5 = (uint)puVar2[uVar7];
         }
         uVar4 = uVar5;
-        if (((param_4 & 2U) != 0) && (uVar4 = (uint)puVar2[uVar7 + 8], puVar2[uVar7 + 8] < uVar5)) {
+        if (((exposeFlags & 2U) != 0) &&
+           (uVar4 = (uint)puVar2[uVar7 + 8], puVar2[uVar7 + 8] < uVar5)) {
           uVar4 = uVar5;
         }
         uVar6 = uVar4;
-        if (((param_4 & 4U) != 0) &&
+        if (((exposeFlags & 4U) != 0) &&
            (uVar6 = (uint)puVar2[uVar7 + 0x10], puVar2[uVar7 + 0x10] < uVar4)) {
           uVar6 = uVar4;
         }
         uVar5 = uVar6;
-        if (((param_4 & 8U) != 0) &&
+        if (((exposeFlags & 8U) != 0) &&
            (uVar5 = (uint)puVar2[uVar7 + 0x18], puVar2[uVar7 + 0x18] < uVar6)) {
           uVar5 = uVar6;
         }
@@ -12440,12 +12443,12 @@ Path_NodeExposureGetRawArcSum(pathnode_t *param_1,float param_2,float param_3,in
 
 // 1412197A0  Path_NodeExposureGetRangeMax  (game/pathnode.cpp:8447)
 
-float __cdecl Path_NodeExposureGetRangeMax(pathnode_t *param_1,float param_2,int param_3)
+float __cdecl Path_NodeExposureGetRangeMax(pathnode_t *node,float yaw,int exposeFlags)
 
 {
   uint uVar1;
   
-  uVar1 = Path_NodeExposureGetRawMax(param_1,param_2,param_3);
+  uVar1 = Path_NodeExposureGetRawMax(node,yaw,exposeFlags);
   return (float)uVar1 * 100.0;
 }
 
@@ -12453,12 +12456,12 @@ float __cdecl Path_NodeExposureGetRangeMax(pathnode_t *param_1,float param_2,int
 // 141219740  Path_NodeExposureGetRangeArcMax  (game/pathnode.cpp:8453)
 
 float __cdecl
-Path_NodeExposureGetRangeArcMax(pathnode_t *param_1,float param_2,float param_3,int param_4)
+Path_NodeExposureGetRangeArcMax(pathnode_t *node,float arcYaw,float coneAngle,int exposeFlags)
 
 {
   uint uVar1;
   
-  uVar1 = Path_NodeExposureGetRawArcMax(param_1,param_2,param_3,param_4);
+  uVar1 = Path_NodeExposureGetRawArcMax(node,arcYaw,coneAngle,exposeFlags);
   return (float)uVar1 * 100.0;
 }
 
@@ -12466,12 +12469,12 @@ Path_NodeExposureGetRangeArcMax(pathnode_t *param_1,float param_2,float param_3,
 // 141219770  Path_NodeExposureGetRangeArcSum  (game/pathnode.cpp:8459)
 
 float __cdecl
-Path_NodeExposureGetRangeArcSum(pathnode_t *param_1,float param_2,float param_3,int param_4)
+Path_NodeExposureGetRangeArcSum(pathnode_t *node,float arcYaw,float coneAngle,int exposeFlags)
 
 {
   uint uVar1;
   
-  uVar1 = Path_NodeExposureGetRawArcSum(param_1,param_2,param_3,param_4);
+  uVar1 = Path_NodeExposureGetRawArcSum(node,arcYaw,coneAngle,exposeFlags);
   return (float)uVar1 * 100.0;
 }
 
@@ -12481,7 +12484,7 @@ Path_NodeExposureGetRangeArcSum(pathnode_t *param_1,float param_2,float param_3,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Path_NodeExposedToPoint(pathnode_t *param_1,vec3_t *param_2,int param_3)
+int __cdecl Path_NodeExposedToPoint(pathnode_t *node,vec3_t *point,int exposeFlags)
 
 {
   undefined1 auVar1 [16];
@@ -12498,10 +12501,10 @@ int __cdecl Path_NodeExposedToPoint(pathnode_t *param_1,vec3_t *param_2,int para
   undefined1 auVar7 [64];
   
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
-  pathnode_t::GetPos(param_1,&local_58);
-  fVar4 = param_2->v[0] - local_58.v[0];
-  fVar2 = param_2->v[1] - local_58.v[1];
-  local_40 = param_2->v[2] - local_58.v[2];
+  pathnode_t::GetPos(node,&local_58);
+  fVar4 = point->v[0] - local_58.v[0];
+  fVar2 = point->v[1] - local_58.v[1];
+  local_40 = point->v[2] - local_58.v[2];
   auVar6 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar4 * fVar4 + local_40 * local_40));
   auVar7 = ZEXT1664(auVar6);
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
@@ -12511,7 +12514,7 @@ int __cdecl Path_NodeExposedToPoint(pathnode_t *param_1,vec3_t *param_2,int para
   local_40 = local_40 * fVar5;
   local_48.v[1] = fVar2 * fVar5;
   fVar4 = vectoyaw(&local_48);
-  uVar3 = Path_NodeExposureGetRawMax(param_1,fVar4,param_3);
+  uVar3 = Path_NodeExposureGetRawMax(node,fVar4,exposeFlags);
   return (int)(auVar7._0_4_ <= (float)uVar3 * 100.0);
 }
 
@@ -12519,7 +12522,7 @@ int __cdecl Path_NodeExposedToPoint(pathnode_t *param_1,vec3_t *param_2,int para
 // 141219480  Path_NodeExposedToPoint_Fast  (game/pathnode.cpp:8486)
 
 int __cdecl
-Path_NodeExposedToPoint_Fast(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+Path_NodeExposedToPoint_Fast(pathnode_t *node,vec3_t *nodeWorldOrigin,vec3_t *point,int exposeFlags)
 
 {
   undefined1 auVar1 [16];
@@ -12532,14 +12535,14 @@ Path_NodeExposedToPoint_Fast(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3
   float fVar8;
   undefined1 auVar9 [16];
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2127,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  fVar8 = param_3->v[0] - param_2->v[0];
-  fVar7 = param_3->v[2] - param_2->v[2];
-  fVar6 = param_3->v[1] - param_2->v[1];
+  fVar8 = point->v[0] - nodeWorldOrigin->v[0];
+  fVar7 = point->v[2] - nodeWorldOrigin->v[2];
+  fVar6 = point->v[1] - nodeWorldOrigin->v[1];
   fVar4 = ABS(fVar6) + 1e-10;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
@@ -12561,7 +12564,7 @@ Path_NodeExposedToPoint_Fast(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3
   fVar4 = auVar1._0_4_ * 57.295776;
   auVar1 = vcmpss_avx(auVar5,ZEXT416((uint)fVar4),2);
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x43b40000),0),auVar5,auVar1);
-  uVar2 = Path_NodeExposureGetRawMax(param_1,auVar1._0_4_ + fVar4,param_4);
+  uVar2 = Path_NodeExposureGetRawMax(node,auVar1._0_4_ + fVar4,exposeFlags);
   return (int)(fVar6 * fVar6 + fVar8 * fVar8 + fVar7 * fVar7 <=
               (float)uVar2 * (float)uVar2 * 10000.0);
 }
@@ -12572,34 +12575,34 @@ Path_NodeExposedToPoint_Fast(pathnode_t *param_1,vec3_t *param_2,vec3_t *param_3
 // global pathData 14c8f181c HighGlobal int (4)
 // ptradd PTRADD 14c8f1820 -1 1
 
-int __cdecl Path_NodeZoneFromIndex(int param_1)
+int __cdecl Path_NodeZoneFromIndex(int nodeIndex)
 
 {
   if (pathData.pathZones == (uchar *)0x0) {
     return 0xff;
   }
-  if ((uint)pathData.zonesBytes <= (uint)param_1) {
+  if ((uint)pathData.zonesBytes <= (uint)nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x213e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( nodeIndex ) < (unsigned)( pathData.zonesBytes )",
                        "nodeIndex doesn\'t index pathData.zonesBytes\n\t%i not in [0, %i)");
   }
-  return (int)pathData.pathZones[param_1];
+  return (int)pathData.pathZones[nodeIndex];
 }
 
 
 // 14121BA80  Path_NodeZoneFromNode  (game/pathnode.cpp:8519)
 // global pathData 14c8f1820 HighGlobal uchar * (8)
 
-int __cdecl Path_NodeZoneFromNode(pathnode_t *param_1)
+int __cdecl Path_NodeZoneFromNode(pathnode_t *node)
 
 {
   ushort uVar1;
   int iVar2;
   
   if (pathData.pathZones != (uchar *)0x0) {
-    uVar1 = Path_ConvertNodeToIndex(param_1);
+    uVar1 = Path_ConvertNodeToIndex(node);
     iVar2 = Path_NodeZoneFromIndex((uint)uVar1);
     return iVar2;
   }
@@ -12623,13 +12626,13 @@ int __cdecl Path_ZoneCount(void)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // global pathData 14c8f17b8 HighGlobal uint (4)
 
-int __cdecl Path_ConvertZoneToZoneIndex(pathnode_t *param_1)
+int __cdecl Path_ConvertZoneToZoneIndex(pathnode_t *zoneNode)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (zoneNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x215c,
                        ASSERT_TYPE_ASSERT,"(zoneNode)","%s");
@@ -12644,8 +12647,8 @@ int __cdecl Path_ConvertZoneToZoneIndex(pathnode_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x215f,
                        ASSERT_TYPE_ASSERT,"(g_path.extraNodes == 0)","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)pathData.nodes) / 6 +
-          ((longlong)param_1 - (longlong)pathData.nodes >> 0x3f);
+  lVar1 = ((longlong)zoneNode - (longlong)pathData.nodes) / 6 +
+          ((longlong)zoneNode - (longlong)pathData.nodes >> 0x3f);
   uVar2 = (((int)(lVar1 >> 5) - (int)(lVar1 >> 0x3f)) - pathData.nodeCount) + pathData.zoneCount;
   if ((uint)pathData.zoneCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -12665,7 +12668,7 @@ int __cdecl Path_ConvertZoneToZoneIndex(pathnode_t *param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-pathnode_t * __cdecl Path_ConvertZoneIndexToZone(int param_1)
+pathnode_t * __cdecl Path_ConvertZoneIndexToZone(int zoneIndex)
 
 {
   uint uVar1;
@@ -12675,12 +12678,12 @@ pathnode_t * __cdecl Path_ConvertZoneIndexToZone(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x216c,
                        ASSERT_TYPE_ASSERT,"(pathData.zoneCount)","%s");
   }
-  if (param_1 == 0xff) {
+  if (zoneIndex == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x216d,
                        ASSERT_TYPE_ASSERT,"(zoneIndex != 255)","%s");
   }
-  if ((uint)pathData.zoneCount <= (uint)param_1) {
+  if ((uint)pathData.zoneCount <= (uint)zoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x216e,
                        ASSERT_TYPE_ASSERT,
@@ -12692,7 +12695,7 @@ pathnode_t * __cdecl Path_ConvertZoneIndexToZone(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2170,
                        ASSERT_TYPE_ASSERT,"(g_path.extraNodes == 0)","%s");
   }
-  uVar1 = (pathData.nodeCount - pathData.zoneCount) + param_1;
+  uVar1 = (pathData.nodeCount - pathData.zoneCount) + zoneIndex;
   if (g_path.actualNodeCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2174,
@@ -12712,37 +12715,37 @@ pathnode_t * __cdecl Path_ConvertZoneIndexToZone(int param_1)
 void __cdecl G_SpawnPathnodeZone(void)
 
 {
-  pathnode_t *ppVar1;
-  ulonglong uVar2;
+  pathnode_t *node;
+  ulonglong uVar1;
   
-  uVar2 = (ulonglong)g_path.actualNodeCount;
+  uVar1 = (ulonglong)g_path.actualNodeCount;
   if (0xfffe < g_path.actualNodeCount) {
     Com_Printf(0x12,"PATH_MAX_NODES (%i) exceeded.  Nodecount: %d\n");
     return;
   }
   g_path.actualNodeCount = g_path.actualNodeCount + 1;
-  ppVar1 = pathData.nodes + uVar2;
-  (ppVar1->dynamic).pOwners[0].number = 0;
-  (ppVar1->dynamic).pOwners[0].infoIndex = 0;
-  (ppVar1->dynamic).pOwners[1].number = 0;
-  (ppVar1->dynamic).pOwners[1].infoIndex = 0;
-  (ppVar1->dynamic).iFreeTime[0] = 0;
-  (ppVar1->dynamic).iFreeTime[1] = 0;
-  (ppVar1->dynamic).iValidTime[0] = 0;
-  (ppVar1->dynamic).iValidTime[1] = 0;
-  *(undefined8 *)((ppVar1->dynamic).iValidTime + 2) = 0;
-  *(undefined8 *)&(ppVar1->dynamic).bInactive = 0;
-  *(undefined8 *)((longlong)&(ppVar1->dynamic).field7_0x24 + 4) = 0;
-  (ppVar1->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
-  *(undefined8 *)&ppVar1->transient = 0;
-  (ppVar1->transient).pNextOpen = (pathnode_t *)0x0;
-  (ppVar1->transient).pPrevOpen = (pathnode_t *)0x0;
-  (ppVar1->transient).pParent = (pathnode_t *)0x0;
-  (ppVar1->transient).fCost = 0.0;
-  (ppVar1->transient).fHeuristic = 0.0;
-  *(undefined8 *)&(ppVar1->transient).field6_0x28 = 0;
-  (ppVar1->dynamic).field4_0x1e.turretEntNumber = -1;
-  Path_InitLinkCount(ppVar1);
+  node = pathData.nodes + uVar1;
+  (node->dynamic).pOwners[0].number = 0;
+  (node->dynamic).pOwners[0].infoIndex = 0;
+  (node->dynamic).pOwners[1].number = 0;
+  (node->dynamic).pOwners[1].infoIndex = 0;
+  (node->dynamic).iFreeTime[0] = 0;
+  (node->dynamic).iFreeTime[1] = 0;
+  (node->dynamic).iValidTime[0] = 0;
+  (node->dynamic).iValidTime[1] = 0;
+  *(undefined8 *)((node->dynamic).iValidTime + 2) = 0;
+  *(undefined8 *)&(node->dynamic).bInactive = 0;
+  *(undefined8 *)((longlong)&(node->dynamic).field7_0x24 + 4) = 0;
+  (node->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
+  *(undefined8 *)&node->transient = 0;
+  (node->transient).pNextOpen = (pathnode_t *)0x0;
+  (node->transient).pPrevOpen = (pathnode_t *)0x0;
+  (node->transient).pParent = (pathnode_t *)0x0;
+  (node->transient).fCost = 0.0;
+  (node->transient).fHeuristic = 0.0;
+  *(undefined8 *)&(node->transient).field6_0x28 = 0;
+  (node->dynamic).field4_0x1e.turretEntNumber = -1;
+  Path_InitLinkCount(node);
   return;
 }
 
@@ -12759,8 +12762,8 @@ void __cdecl Path_SpawnZoneNodes(void)
 
 {
   ulonglong uVar1;
-  pathnode_t *ppVar2;
-  int iVar3;
+  pathnode_t *node;
+  int iVar2;
   
   if (!pathData.usePathExtraData) {
                     /* WARNING: Subroutine does not return */
@@ -12768,40 +12771,40 @@ void __cdecl Path_SpawnZoneNodes(void)
                        ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
   }
   if (g_path.actualNodeCount == pathData.nodeCount - pathData.zoneCount) {
-    iVar3 = 0;
+    iVar2 = 0;
     if (0 < pathData.zoneCount) {
       do {
         if (g_path.actualNodeCount < 0xffff) {
           uVar1 = (ulonglong)g_path.actualNodeCount;
           g_path.actualNodeCount = g_path.actualNodeCount + 1;
-          ppVar2 = pathData.nodes + uVar1;
-          (ppVar2->dynamic).pOwners[0].number = 0;
-          (ppVar2->dynamic).pOwners[0].infoIndex = 0;
-          (ppVar2->dynamic).pOwners[1].number = 0;
-          (ppVar2->dynamic).pOwners[1].infoIndex = 0;
-          (ppVar2->dynamic).iFreeTime[0] = 0;
-          (ppVar2->dynamic).iFreeTime[1] = 0;
-          (ppVar2->dynamic).iValidTime[0] = 0;
-          (ppVar2->dynamic).iValidTime[1] = 0;
-          *(undefined8 *)((ppVar2->dynamic).iValidTime + 2) = 0;
-          *(undefined8 *)&(ppVar2->dynamic).bInactive = 0;
-          *(undefined8 *)((longlong)&(ppVar2->dynamic).field7_0x24 + 4) = 0;
-          (ppVar2->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
-          *(undefined8 *)&ppVar2->transient = 0;
-          (ppVar2->transient).pNextOpen = (pathnode_t *)0x0;
-          (ppVar2->transient).pPrevOpen = (pathnode_t *)0x0;
-          (ppVar2->transient).pParent = (pathnode_t *)0x0;
-          (ppVar2->transient).fCost = 0.0;
-          (ppVar2->transient).fHeuristic = 0.0;
-          *(undefined8 *)&(ppVar2->transient).field6_0x28 = 0;
-          (ppVar2->dynamic).field4_0x1e.turretEntNumber = -1;
-          Path_InitLinkCount(ppVar2);
+          node = pathData.nodes + uVar1;
+          (node->dynamic).pOwners[0].number = 0;
+          (node->dynamic).pOwners[0].infoIndex = 0;
+          (node->dynamic).pOwners[1].number = 0;
+          (node->dynamic).pOwners[1].infoIndex = 0;
+          (node->dynamic).iFreeTime[0] = 0;
+          (node->dynamic).iFreeTime[1] = 0;
+          (node->dynamic).iValidTime[0] = 0;
+          (node->dynamic).iValidTime[1] = 0;
+          *(undefined8 *)((node->dynamic).iValidTime + 2) = 0;
+          *(undefined8 *)&(node->dynamic).bInactive = 0;
+          *(undefined8 *)((longlong)&(node->dynamic).field7_0x24 + 4) = 0;
+          (node->dynamic).field7_0x24.actors.inPlayerLOSTime = 0;
+          *(undefined8 *)&node->transient = 0;
+          (node->transient).pNextOpen = (pathnode_t *)0x0;
+          (node->transient).pPrevOpen = (pathnode_t *)0x0;
+          (node->transient).pParent = (pathnode_t *)0x0;
+          (node->transient).fCost = 0.0;
+          (node->transient).fHeuristic = 0.0;
+          *(undefined8 *)&(node->transient).field6_0x28 = 0;
+          (node->dynamic).field4_0x1e.turretEntNumber = -1;
+          Path_InitLinkCount(node);
         }
         else {
           Com_Printf(0x12,"PATH_MAX_NODES (%i) exceeded.  Nodecount: %d\n");
         }
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < pathData.zoneCount);
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < pathData.zoneCount);
     }
     return;
   }
@@ -12818,36 +12821,37 @@ void __cdecl Path_SpawnZoneNodes(void)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 // global pathData 14c8f1818 HighGlobal int (4)
 
-int __cdecl Path_NodesVisible(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Path_NodesVisible(pathnode_t *node0,pathnode_t *node1)
 
 {
   bool bVar1;
-  ushort uVar2;
-  ushort uVar3;
+  ushort iNode;
+  ushort iNode_00;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node0 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21bf,
                        ASSERT_TYPE_ASSERT,"(node0)","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21c0,
                        ASSERT_TYPE_ASSERT,"(node1)","%s");
   }
-  uVar2 = Path_ConvertNodeToIndex(param_1);
-  uVar3 = Path_ConvertNodeToIndex(param_2);
-  if (g_path.actualNodeCount - pathData.zoneCount <= (uint)uVar2) {
+  iNode = Path_ConvertNodeToIndex(node0);
+  iNode_00 = Path_ConvertNodeToIndex(node1);
+  if (g_path.actualNodeCount - pathData.zoneCount <= (uint)iNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21c5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( nodeIndex0 ) < (unsigned)( Path_NodeCount() )",
                        "nodeIndex0 doesn\'t index Path_NodeCount()\n\t%i not in [0, %i)");
   }
-  if ((uint)uVar3 < g_path.actualNodeCount - pathData.zoneCount) {
-    bVar1 = Path_NodeValid(uVar2);
-    if (((bVar1) && (bVar1 = Path_NodeValid(uVar3), bVar1)) && (bVar1 = TacGraph_Exists(), bVar1)) {
-      bVar1 = TacVisGraph_HasVis(param_1,param_2);
+  if ((uint)iNode_00 < g_path.actualNodeCount - pathData.zoneCount) {
+    bVar1 = Path_NodeValid(iNode);
+    if (((bVar1) && (bVar1 = Path_NodeValid(iNode_00), bVar1)) && (bVar1 = TacGraph_Exists(), bVar1)
+       ) {
+      bVar1 = TacVisGraph_HasVis(node0,node1);
       return (uint)bVar1;
     }
     return 0;
@@ -12864,32 +12868,32 @@ int __cdecl Path_NodesVisible(pathnode_t *param_1,pathnode_t *param_2)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-int __cdecl Path_NodesVisibleAreaNoPeek(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Path_NodesVisibleAreaNoPeek(pathnode_t *pNodeArea,pathnode_t *pNodeEye)
 
 {
   ushort uVar1;
   int iVar2;
-  pathnode_t *ppVar3;
-  uint uVar4;
-  pathnode_t *ppVar5;
+  pathnode_t *node0;
+  uint uVar3;
+  pathnode_t *ppVar4;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (pNodeArea == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21db,
                        ASSERT_TYPE_ASSERT,"( pNodeArea )","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (pNodeEye == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21dc,
                        ASSERT_TYPE_ASSERT,"( pNodeEye )","%s");
   }
-  iVar2 = Path_NodesVisibleNoPeek(param_1,param_2);
+  iVar2 = Path_NodesVisibleNoPeek(pNodeArea,pNodeEye);
   if (iVar2 == 0) {
-    ppVar5 = (pathnode_t *)0x0;
-    if ((param_1->constant).totalLinkCount != 0) {
+    ppVar4 = (pathnode_t *)0x0;
+    if ((pNodeArea->constant).totalLinkCount != 0) {
       do {
-        uVar1 = (param_1->constant).Links[(longlong)ppVar5].nodeNum;
-        ppVar3 = (pathnode_t *)0x0;
+        uVar1 = (pNodeArea->constant).Links[(longlong)ppVar4].nodeNum;
+        node0 = (pathnode_t *)0x0;
         if (uVar1 != 0xffff) {
           if (g_path.actualNodeCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -12898,13 +12902,13 @@ int __cdecl Path_NodesVisibleAreaNoPeek(pathnode_t *param_1,pathnode_t *param_2)
                                "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                                "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
           }
-          ppVar3 = pathData.nodes + uVar1;
+          node0 = pathData.nodes + uVar1;
         }
-        iVar2 = Path_NodesVisibleNoPeek(ppVar3,param_2);
+        iVar2 = Path_NodesVisibleNoPeek(node0,pNodeEye);
         if (iVar2 != 0) goto LAB_14121cae6;
-        uVar4 = (int)ppVar5 + 1;
-        ppVar5 = (pathnode_t *)(ulonglong)uVar4;
-      } while (uVar4 < (param_1->constant).totalLinkCount);
+        uVar3 = (int)ppVar4 + 1;
+        ppVar4 = (pathnode_t *)(ulonglong)uVar3;
+      } while (uVar3 < (pNodeArea->constant).totalLinkCount);
     }
     iVar2 = 0;
   }
@@ -12922,7 +12926,7 @@ LAB_14121cae6:
 // global pathData 14c8f17b8 HighGlobal uint (4)
 // ptradd PTRADD 14c8f1810 -1 1
 
-int __cdecl Path_NodesVisibleNoPeek(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Path_NodesVisibleNoPeek(pathnode_t *node0,pathnode_t *node1)
 
 {
   ushort uVar1;
@@ -12934,12 +12938,12 @@ int __cdecl Path_NodesVisibleNoPeek(pathnode_t *param_1,pathnode_t *param_2)
   int iVar7;
   
   puVar3 = pathData.pathNoPeekVis;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node0 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21f2,
                        ASSERT_TYPE_ASSERT,"( node0 )","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node1 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x21f3,
                        ASSERT_TYPE_ASSERT,"( node1 )","%s");
@@ -12952,8 +12956,8 @@ int __cdecl Path_NodesVisibleNoPeek(pathnode_t *param_1,pathnode_t *param_2)
                          "( pathData.noPeekVisBytes >= static_cast<int>( pathData.nodeCount * sizeof( pathnode_id ) ) )"
                          ,"%s");
     }
-    uVar4 = Path_ConvertNodeToIndex(param_1);
-    uVar5 = Path_ConvertNodeToIndex(param_2);
+    uVar4 = Path_ConvertNodeToIndex(node0);
+    uVar5 = Path_ConvertNodeToIndex(node1);
     uVar1 = *(ushort *)(puVar3 + (ulonglong)uVar4 * 2);
     uVar2 = *(ushort *)(puVar3 + (ulonglong)uVar5 * 2);
     iVar6 = Path_NoPeekVisSizeTable();
@@ -12966,7 +12970,7 @@ int __cdecl Path_NodesVisibleNoPeek(pathnode_t *param_1,pathnode_t *param_2)
                     (byte)(1 << ((byte)uVar5 & 7))) != 0);
     }
   }
-  iVar6 = Path_NodesVisible(param_1,param_2);
+  iVar6 = Path_NodesVisible(node0,node1);
   return iVar6;
 }
 
@@ -12976,7 +12980,7 @@ int __cdecl Path_NodesVisibleNoPeek(pathnode_t *param_1,pathnode_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Path_NodeSafeFrom(pathnode_t *param_1,pathnode_t *param_2)
+bool __cdecl Path_NodeSafeFrom(pathnode_t *node0,pathnode_t *node1)
 
 {
   bool bVar1;
@@ -12986,16 +12990,16 @@ bool __cdecl Path_NodeSafeFrom(pathnode_t *param_1,pathnode_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  iVar2 = Path_NodesVisible(param_1,param_2);
+  iVar2 = Path_NodesVisible(node0,node1);
   if (iVar2 == 0) {
     bVar1 = true;
   }
-  else if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x806400fcU) == 0) {
+  else if ((1 << ((byte)(node0->constant).type & 0x1f) & 0x806400fcU) == 0) {
     bVar1 = false;
   }
   else {
-    pathnode_t::GetPos(param_2,&local_28);
-    bVar1 = Path_IsNodeFacingToward(param_1,&local_28,0.5);
+    pathnode_t::GetPos(node1,&local_28);
+    bVar1 = Path_IsNodeFacingToward(node0,&local_28,0.5);
   }
   return bVar1;
 }
@@ -13003,36 +13007,36 @@ bool __cdecl Path_NodeSafeFrom(pathnode_t *param_1,pathnode_t *param_2)
 
 // 14121B1A0  Path_NodeSafeFrom  (game/pathnode.cpp:8748)
 
-bool __cdecl Path_NodeSafeFrom(pathnode_t *param_1,tacpoint_t *param_2)
+bool __cdecl Path_NodeSafeFrom(pathnode_t *pNode,tacpoint_t *pPoint)
 
 {
   bool bVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (pNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x222d,
                        ASSERT_TYPE_ASSERT,"(pNode)","%s");
   }
-  if (param_2 == (tacpoint_t *)0x0) {
+  if (pPoint == (tacpoint_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x222e,
                        ASSERT_TYPE_ASSERT,"(pPoint)","%s");
   }
-  bVar1 = TacGraph_HasVis(param_2,param_1);
+  bVar1 = TacGraph_HasVis(pPoint,pNode);
   if (!bVar1) {
     return true;
   }
-  if ((1 << ((byte)(param_1->constant).type & 0x1f) & 0x806400fcU) == 0) {
+  if ((1 << ((byte)(pNode->constant).type & 0x1f) & 0x806400fcU) == 0) {
     return false;
   }
-  bVar1 = Path_IsNodeFacingToward(param_1,&param_2->m_Pos,0.5);
+  bVar1 = Path_IsNodeFacingToward(pNode,&pPoint->m_Pos,0.5);
   return bVar1;
 }
 
 
 // 141216D80  Path_NearestNode  (game/pathnode.cpp:8763)
 
-pathnode_t * __cdecl Path_NearestNode(vec3_t *param_1,int param_2,PathBlockPlanes *param_3)
+pathnode_t * __cdecl Path_NearestNode(vec3_t *vOrigin,int traceMask,PathBlockPlanes *blockPlanes)
 
 {
   bool bVar1;
@@ -13047,9 +13051,9 @@ pathnode_t * __cdecl Path_NearestNode(vec3_t *param_1,int param_2,PathBlockPlane
   local_48.bAllowCrouch = true;
   local_48.bAllowProne = true;
   local_48.bAllowFailedUnuseable = true;
-  local_48.vOrigin = param_1;
-  local_48.traceMask = param_2;
-  local_48.blockPlanes = param_3;
+  local_48.vOrigin = vOrigin;
+  local_48.traceMask = traceMask;
+  local_48.blockPlanes = blockPlanes;
   bVar1 = Com_GameMode_SupportsFeature(PATH_STANCE);
   local_48.baseBounds = &actorBox;
   if (bVar1) {
@@ -13066,7 +13070,7 @@ pathnode_t * __cdecl Path_NearestNode(vec3_t *param_1,int param_2,PathBlockPlane
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 pathnode_t * __cdecl
-Path_NearestNodeForLineOfSight(vec3_t *param_1,int param_2,PathBlockPlanes *param_3)
+Path_NearestNodeForLineOfSight(vec3_t *vOrigin,int traceMask,PathBlockPlanes *blockPlanes)
 
 {
   pathnode_t *ppVar1;
@@ -13080,9 +13084,9 @@ Path_NearestNodeForLineOfSight(vec3_t *param_1,int param_2,PathBlockPlanes *para
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_98;
-  local_34 = param_1->v[1];
+  local_34 = vOrigin->v[1];
   local_70.fMaxDist = 192.0;
-  local_38 = param_1->v[0];
+  local_38 = vOrigin->v[0];
   local_70.typeFlags = -2;
   local_70.vOrigin = (vec3_t *)&local_38;
   local_70.heightCheck = NEAREST_NODE_DO_HEIGHT_CHECK;
@@ -13090,14 +13094,14 @@ Path_NearestNodeForLineOfSight(vec3_t *param_1,int param_2,PathBlockPlanes *para
   local_70.bAllowCrouch = true;
   local_70.bAllowProne = true;
   local_70.bAllowFailedUnuseable = true;
-  local_30 = param_1->v[2] + 11.0;
+  local_30 = vOrigin->v[2] + 11.0;
   local_70.baseBounds = (Bounds *)local_28;
   local_28._0_8_ = 0;
   local_28._8_8_ = 0;
   local_28._16_4_ = 0.0;
   local_28._20_4_ = 0.0;
-  local_70.traceMask = param_2;
-  local_70.blockPlanes = param_3;
+  local_70.traceMask = traceMask;
+  local_70.blockPlanes = blockPlanes;
   ppVar1 = Path_NearestNodeForLineOfSightSystem(&local_70,g_nearestNodes,0x40,local_78);
   return ppVar1;
 }
@@ -13125,8 +13129,8 @@ Path_NearestNodeForLineOfSight(vec3_t *param_1,int param_2,PathBlockPlanes *para
 
 pathnode_t * __cdecl
 Path_NearestNodeOriented
-          (vec3_t *param_1,int param_2,pathsort_s *param_3,int param_4,int param_5,float param_6,
-          float param_7,vec3_t *param_8,int *param_9)
+          (vec3_t *vOrigin,int traceMask,pathsort_s *nodes,int maxNodes,int typeFlags,float fMaxDist
+          ,float boundsRadius,vec3_t *normal,int *returnCount)
 
 {
   pathnode_t *this;
@@ -13153,21 +13157,22 @@ Path_NearestNodeOriented
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_188;
   Profile_Begin(0x127);
-  iVar3 = Path_NodesInCylinder(param_1,(vec3_t *)0x0,param_6,param_6,param_3,param_4,param_5,false);
+  iVar3 = Path_NodesInCylinder
+                    (vOrigin,(vec3_t *)0x0,fMaxDist,fMaxDist,nodes,maxNodes,typeFlags,false);
   std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-            (param_3,param_3 + iVar3,(longlong)iVar3,Path_CompareNodesIncreasing);
-  *param_9 = iVar3;
+            (nodes,nodes + iVar3,(longlong)iVar3,Path_CompareNodesIncreasing);
+  *returnCount = iVar3;
   uVar6 = 0;
-  fVar13 = param_7 * param_7;
+  fVar13 = boundsRadius * boundsRadius;
   if (0 < iVar3) {
     fVar12 = 0.85;
     fVar11 = 10.0;
     do {
-      this = param_3[uVar6].node;
+      this = nodes[uVar6].node;
       pathnode_t::GetAngles(this,&local_e8);
       AngleVectors(&local_e8,(vec3_t *)0x0,(vec3_t *)0x0,&local_140);
-      if (fVar12 <= local_140.v[0] * param_8->v[0] + local_140.v[1] * param_8->v[1] +
-                    local_140.v[2] * param_8->v[2]) {
+      if (fVar12 <= local_140.v[0] * normal->v[0] + local_140.v[1] * normal->v[1] +
+                    local_140.v[2] * normal->v[2]) {
         fVar7 = (this->constant).vLocalOrigin.v[0];
         fVar10 = (this->constant).vLocalOrigin.v[1];
         fVar8 = (this->constant).vLocalOrigin.v[2];
@@ -13183,23 +13188,23 @@ Path_NearestNodeOriented
           fVar8 = fVar1 + fVar9 * (float)local_110._8_4_ + fVar8 * (float)local_110._32_4_ +
                   (pgVar5->r).currentOrigin.v[2];
         }
-        fVar1 = fVar10 - param_1->v[1];
-        fVar9 = fVar7 - param_1->v[0];
-        fVar2 = fVar8 - param_1->v[2];
+        fVar1 = fVar10 - vOrigin->v[1];
+        fVar9 = fVar7 - vOrigin->v[0];
+        fVar2 = fVar8 - vOrigin->v[2];
         if (fVar1 * fVar1 + fVar9 * fVar9 + fVar2 * fVar2 < fVar13) {
 LAB_1412190e7:
           Profile_EndInternal((double *)0x0);
           return this;
         }
-        local_120.v[0] = fVar11 * param_8->v[0] + param_1->v[0];
-        local_120.v[1] = fVar11 * param_8->v[1] + param_1->v[1];
-        local_120.v[2] = fVar11 * param_8->v[2] + param_1->v[2];
-        local_130.v[0] = fVar11 * param_8->v[0] + fVar7;
-        local_130.v[1] = fVar11 * param_8->v[1] + fVar10;
-        local_130.v[2] = fVar11 * param_8->v[2] + fVar8;
+        local_120.v[0] = fVar11 * normal->v[0] + vOrigin->v[0];
+        local_120.v[1] = fVar11 * normal->v[1] + vOrigin->v[1];
+        local_120.v[2] = fVar11 * normal->v[2] + vOrigin->v[2];
+        local_130.v[0] = fVar11 * normal->v[0] + fVar7;
+        local_130.v[1] = fVar11 * normal->v[1] + fVar10;
+        local_130.v[2] = fVar11 * normal->v[2] + fVar8;
         iVar4 = PhysicsQuery_LegacySightTrace
                           (PHYSICS_WORLD_ID_FIRST,&local_120,&local_130,&bounds_origin,0x7ff,0x7ff,
-                           param_2 & 0xfdffbfff);
+                           traceMask & 0xfdffbfff);
         if (iVar4 == 0) goto LAB_1412190e7;
       }
       uVar6 = uVar6 + 1;
@@ -13232,7 +13237,8 @@ LAB_1412190e7:
 
 pathnode_t * __cdecl
 Path_NearestNodeExtended
-          (NearestNodeInput *param_1,pathsort_s *param_2,int param_3,int *param_4,bool param_5)
+          (NearestNodeInput *pInput,pathsort_s *nodes,int maxNodes,int *returnCount,
+          bool allowDontLinkNodes)
 
 {
   Bounds **ppBVar1;
@@ -13278,17 +13284,17 @@ Path_NearestNodeExtended
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_9b8;
-  if (param_1 == (NearestNodeInput *)0x0) {
+  if (pInput == (NearestNodeInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x22b3,
                        ASSERT_TYPE_ASSERT,"(pInput)","%s");
   }
-  if (param_1->vOrigin == (vec3_t *)0x0) {
+  if (pInput->vOrigin == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x22b4,
                        ASSERT_TYPE_ASSERT,"(pInput->vOrigin)","%s");
   }
-  if (param_1->traceMask == 0) {
+  if (pInput->traceMask == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x22b5,
                        ASSERT_TYPE_ASSERT,"(pInput->traceMask != 0)","%s");
@@ -13296,20 +13302,20 @@ Path_NearestNodeExtended
   Profile_Begin(0x115);
   uVar20 = 0;
   iVar13 = 0;
-  if (param_1->blockPlanes != (PathBlockPlanes *)0x0) {
-    iVar13 = param_1->blockPlanes->iPlaneCount;
+  if (pInput->blockPlanes != (PathBlockPlanes *)0x0) {
+    iVar13 = pInput->blockPlanes->iPlaneCount;
   }
-  if (param_1->heightCheck == NEAREST_NODE_DO_HEIGHT_CHECK) {
-    pvVar3 = param_1->vOrigin;
+  if (pInput->heightCheck == NEAREST_NODE_DO_HEIGHT_CHECK) {
+    pvVar3 = pInput->vOrigin;
     local_960.v[0] = pvVar3->v[0];
     local_960.v[1] = pvVar3->v[1];
     local_960.v[2] = pvVar3->v[2] - 120.0;
     local_974 = Path_NodesInCylinder
-                          (&local_960,(vec3_t *)0x0,param_1->fMaxDist,184.0,param_2,param_3,
-                           param_1->typeFlags,param_5);
+                          (&local_960,(vec3_t *)0x0,pInput->fMaxDist,184.0,nodes,maxNodes,
+                           pInput->typeFlags,allowDontLinkNodes);
     if (0 < local_974) {
       do {
-        ppVar4 = param_2[uVar20].node;
+        ppVar4 = nodes[uVar20].node;
         fVar22 = (ppVar4->constant).vLocalOrigin.v[0];
         fVar27 = (ppVar4->constant).vLocalOrigin.v[1];
         fVar23 = (ppVar4->constant).vLocalOrigin.v[2];
@@ -13325,9 +13331,9 @@ Path_NearestNodeExtended
           fVar23 = fVar29 + fVar26 * (float)local_938._8_4_ + fVar23 * (float)local_938._32_4_ +
                    (pgVar14->r).currentOrigin.v[2];
         }
-        pvVar3 = param_1->vOrigin;
+        pvVar3 = pInput->vOrigin;
         uVar19 = (short)uVar20 + 1;
-        param_2[uVar20].metric =
+        nodes[uVar20].metric =
              (pvVar3->v[1] - fVar27) * (pvVar3->v[1] - fVar27) +
              (pvVar3->v[0] - fVar22) * (pvVar3->v[0] - fVar22) +
              (pvVar3->v[2] - fVar23) * (pvVar3->v[2] - fVar23);
@@ -13337,12 +13343,12 @@ Path_NearestNodeExtended
   }
   else {
     local_974 = Path_NodesInCylinder
-                          (param_1->vOrigin,(vec3_t *)0x0,param_1->fMaxDist,1e+09,param_2,param_3,
-                           param_1->typeFlags,param_5);
+                          (pInput->vOrigin,(vec3_t *)0x0,pInput->fMaxDist,1e+09,nodes,maxNodes,
+                           pInput->typeFlags,allowDontLinkNodes);
   }
   std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-            (param_2,param_2 + local_974,(longlong)local_974,Path_CompareNodesIncreasing);
-  ppBVar1 = &param_1->baseBounds;
+            (nodes,nodes + local_974,(longlong)local_974,Path_CompareNodesIncreasing);
+  ppBVar1 = &pInput->baseBounds;
   bVar11 = Com_GameMode_SupportsFeature(PATH_STANCE);
   fVar22 = 0.5;
   fVar27 = 0.1;
@@ -13362,7 +13368,7 @@ Path_NearestNodeExtended
     uStack_93c = auVar2._0_4_;
     auStack_944._4_4_ = auStack_944._0_4_;
   }
-  *param_4 = local_974;
+  *returnCount = local_974;
   local_978 = 0;
   uVar19 = 0;
   uVar28 = 0x7fffffff;
@@ -13374,7 +13380,7 @@ Path_NearestNodeExtended
     local_968 = local_8f8;
     do {
       fVar24 = 2.0;
-      ppVar4 = param_2[uVar19].node;
+      ppVar4 = nodes[uVar19].node;
       local_960.v[0] = (ppVar4->constant).vLocalOrigin.v[0];
       local_960.v[1] = (ppVar4->constant).vLocalOrigin.v[1];
       local_960.v[2] = (ppVar4->constant).vLocalOrigin.v[2];
@@ -13416,8 +13422,8 @@ LAB_1412175a7:
           }
           unique0x0000d400 = *(undefined8 *)((longlong)&pBVar18->halfSize + 4);
           _local_950 = *(undefined1 (*) [16])pBVar18;
-          if ((((pBVar18 == &actorBoxCrouch) && (param_1->bAllowCrouch == false)) ||
-              ((pBVar18 == &actorBoxProne && (param_1->bAllowProne == false)))) ||
+          if ((((pBVar18 == &actorBoxCrouch) && (pInput->bAllowCrouch == false)) ||
+              ((pBVar18 == &actorBoxProne && (pInput->bAllowProne == false)))) ||
              (pBVar18 == &actorBox)) {
             pfVar15 = vec3_t::operator[]((vec3_t *)local_950,2);
             *pfVar15 = 44.5;
@@ -13445,9 +13451,9 @@ LAB_1412175a7:
           pfVar15 = vec3_t::operator[]((vec3_t *)(local_950 + 0xc),2);
           *pfVar15 = fVar24;
         }
-        if ((param_1->entNum == 0x7ff) ||
-           (bVar11 = Path_IsNodeUseableBy(ppVar4,param_1->entNum), bVar11)) {
-          pvVar3 = param_1->vOrigin;
+        if ((pInput->entNum == 0x7ff) ||
+           (bVar11 = Path_IsNodeUseableBy(ppVar4,pInput->entNum), bVar11)) {
+          pvVar3 = pInput->vOrigin;
           if (((float)((uint)((float)((uint)(pvVar3->v[0] - local_960.v[0]) & uVar28) - 0.0) &
                       uVar28) <= fVar29 + 15.0) &&
              (((float)((uint)((float)((uint)(pvVar3->v[1] - local_960.v[1]) & uVar28) - 0.0) &
@@ -13460,7 +13466,7 @@ LAB_141217932:
           }
           lVar16 = 0;
           if (0 < (longlong)iVar13) {
-            pPVar5 = param_1->blockPlanes;
+            pPVar5 = pInput->blockPlanes;
             pfVar15 = pPVar5->fDist;
             do {
               if (*pfVar15 <
@@ -13474,10 +13480,10 @@ LAB_141217932:
           uStack_93c = auVar2._0_4_;
           iVar12 = PhysicsQuery_LegacySightTrace
                              (PHYSICS_WORLD_ID_FIRST,pvVar3,&local_960,(Bounds *)local_950,0x7ff,
-                              0x7ff,param_1->traceMask & 0xfdffbfff);
+                              0x7ff,pInput->traceMask & 0xfdffbfff);
           if (iVar12 == 0) goto LAB_141217932;
         }
-        else if (param_1->bAllowFailedUnuseable != false) goto LAB_1412176e8;
+        else if (pInput->bAllowFailedUnuseable != false) goto LAB_1412176e8;
       }
       else {
 LAB_1412176e8:
@@ -13511,8 +13517,8 @@ LAB_141217950:
         }
         unique0x0000d400 = *(undefined8 *)((longlong)&pBVar18->halfSize + 4);
         _local_950 = *(undefined1 (*) [16])pBVar18;
-        if ((((pBVar18 == &actorBoxCrouch) && (param_1->bAllowCrouch == false)) ||
-            ((pBVar18 == &actorBoxProne && (param_1->bAllowProne == false)))) ||
+        if ((((pBVar18 == &actorBoxCrouch) && (pInput->bAllowCrouch == false)) ||
+            ((pBVar18 == &actorBoxProne && (pInput->bAllowProne == false)))) ||
            (pBVar18 == &actorBox)) {
           pfVar15 = vec3_t::operator[]((vec3_t *)local_950,2);
           *pfVar15 = 44.5;
@@ -13535,7 +13541,7 @@ LAB_141217950:
       }
       ppVar4 = (pathnode_t *)local_8f8[uVar19];
       pathnode_t::GetPos(ppVar4,&local_960);
-      pvVar3 = param_1->vOrigin;
+      pvVar3 = pInput->vOrigin;
       bVar11 = false;
       if (((float)((uint)((float)((uint)(pvVar3->v[0] - local_960.v[0]) & uVar28) - 0.0) & uVar28)
            <= fVar29 + 15.0) &&
@@ -13554,8 +13560,8 @@ LAB_141217b61:
       auVar2 = vmaxss_avx(ZEXT416((uint)uStack_93c),ZEXT416((uint)auStack_944._0_4_));
       uStack_93c = auVar2._0_4_;
       iVar13 = PhysicsQuery_LegacySightTrace
-                         (PHYSICS_WORLD_ID_FIRST,param_1->vOrigin,local_910,(Bounds *)local_950,
-                          0x7ff,0x7ff,param_1->traceMask & 0xfdffbfff);
+                         (PHYSICS_WORLD_ID_FIRST,pInput->vOrigin,local_910,(Bounds *)local_950,0x7ff
+                          ,0x7ff,pInput->traceMask & 0xfdffbfff);
       if (iVar13 == 0) goto LAB_141217b61;
       uVar19 = uVar19 + 1;
     } while ((int)(uint)uVar19 < local_978);
@@ -13588,7 +13594,7 @@ LAB_141217b61:
 
 pathnode_t * __cdecl
 Path_NearestNodeForLineOfSightSystem
-          (NearestNodeInput *param_1,pathsort_s *param_2,int param_3,int *param_4)
+          (NearestNodeInput *pInput,pathsort_s *nodes,int maxNodes,int *returnCount)
 
 {
   Bounds **ppBVar1;
@@ -13636,17 +13642,17 @@ Path_NearestNodeForLineOfSightSystem
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_9d8;
-  if (param_1 == (NearestNodeInput *)0x0) {
+  if (pInput == (NearestNodeInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x238a,
                        ASSERT_TYPE_ASSERT,"(pInput)","%s");
   }
-  if (param_1->vOrigin == (vec3_t *)0x0) {
+  if (pInput->vOrigin == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x238b,
                        ASSERT_TYPE_ASSERT,"(pInput->vOrigin)","%s");
   }
-  if (param_1->traceMask == 0) {
+  if (pInput->traceMask == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x238c,
                        ASSERT_TYPE_ASSERT,"(pInput->traceMask != 0)","%s");
@@ -13654,20 +13660,20 @@ Path_NearestNodeForLineOfSightSystem
   Profile_Begin(0x115);
   uVar18 = 0;
   iVar11 = 0;
-  if (param_1->blockPlanes != (PathBlockPlanes *)0x0) {
-    iVar11 = param_1->blockPlanes->iPlaneCount;
+  if (pInput->blockPlanes != (PathBlockPlanes *)0x0) {
+    iVar11 = pInput->blockPlanes->iPlaneCount;
   }
-  if (param_1->heightCheck == NEAREST_NODE_DO_HEIGHT_CHECK) {
-    pvVar3 = param_1->vOrigin;
+  if (pInput->heightCheck == NEAREST_NODE_DO_HEIGHT_CHECK) {
+    pvVar3 = pInput->vOrigin;
     local_958.v[0] = pvVar3->v[0];
     local_958.v[1] = pvVar3->v[1];
     local_958.v[2] = pvVar3->v[2] - 120.0;
     local_994 = Path_NodesInCylinder
-                          (&local_958,(vec3_t *)0x0,param_1->fMaxDist,184.0,param_2,param_3,
-                           param_1->typeFlags,false);
+                          (&local_958,(vec3_t *)0x0,pInput->fMaxDist,184.0,nodes,maxNodes,
+                           pInput->typeFlags,false);
     if (0 < local_994) {
       do {
-        ppVar4 = param_2[uVar18].node;
+        ppVar4 = nodes[uVar18].node;
         fVar21 = (ppVar4->constant).vLocalOrigin.v[0];
         fVar22 = (ppVar4->constant).vLocalOrigin.v[1];
         fVar23 = (ppVar4->constant).vLocalOrigin.v[2];
@@ -13683,9 +13689,9 @@ Path_NearestNodeForLineOfSightSystem
           fVar23 = fVar26 + fVar25 * (float)local_930._8_4_ + fVar23 * (float)local_930._32_4_ +
                    (pgVar12->r).currentOrigin.v[2];
         }
-        pvVar3 = param_1->vOrigin;
+        pvVar3 = pInput->vOrigin;
         uVar17 = (short)uVar18 + 1;
-        param_2[uVar18].metric =
+        nodes[uVar18].metric =
              (pvVar3->v[1] - fVar22) * (pvVar3->v[1] - fVar22) +
              (pvVar3->v[0] - fVar21) * (pvVar3->v[0] - fVar21) +
              (pvVar3->v[2] - fVar23) * (pvVar3->v[2] - fVar23);
@@ -13695,12 +13701,12 @@ Path_NearestNodeForLineOfSightSystem
   }
   else {
     local_994 = Path_NodesInCylinder
-                          (param_1->vOrigin,(vec3_t *)0x0,param_1->fMaxDist,1e+09,param_2,param_3,
-                           param_1->typeFlags,false);
+                          (pInput->vOrigin,(vec3_t *)0x0,pInput->fMaxDist,1e+09,nodes,maxNodes,
+                           pInput->typeFlags,false);
   }
   std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-            (param_2,param_2 + local_994,(longlong)local_994,Path_CompareNodesIncreasingDistOnly);
-  ppBVar1 = &param_1->baseBounds;
+            (nodes,nodes + local_994,(longlong)local_994,Path_CompareNodesIncreasingDistOnly);
+  ppBVar1 = &pInput->baseBounds;
   bVar10 = Com_GameMode_SupportsFeature(PATH_STANCE);
   fVar22 = 0.5;
   fVar21 = 0.1;
@@ -13720,7 +13726,7 @@ Path_NearestNodeForLineOfSightSystem
     uStack_934 = auVar2._0_4_;
     auStack_93c._4_4_ = auStack_93c._0_4_;
   }
-  *param_4 = local_994;
+  *returnCount = local_994;
   uVar17 = 0;
   local_998 = 0;
   uVar27 = 0x7fffffff;
@@ -13734,7 +13740,7 @@ Path_NearestNodeForLineOfSightSystem
     fVar24 = 0.0;
     do {
       fVar19 = 2.0;
-      ppVar4 = param_2[uVar17].node;
+      ppVar4 = nodes[uVar17].node;
       local_958.v[0] = (ppVar4->constant).vLocalOrigin.v[0];
       local_958.v[1] = (ppVar4->constant).vLocalOrigin.v[1];
       local_958.v[2] = (ppVar4->constant).vLocalOrigin.v[2];
@@ -13761,7 +13767,7 @@ Path_NearestNodeForLineOfSightSystem
       local_980.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
       local_980.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
       local_980.phaseSelection = All;
-      local_980.contents = param_1->traceMask & 0xfdffbfff;
+      local_980.contents = pInput->traceMask & 0xfdffbfff;
       local_980.insideHitType = Physics_RaycastInsideHitType_InsideHits;
       local_980.collectInsideHits = false;
       local_980.disableBackFacingTriangleHits = true;
@@ -13792,8 +13798,8 @@ LAB_141218534:
           }
           unique0x0000d400 = *(undefined8 *)((longlong)&pBVar16->halfSize + 4);
           _local_948 = *(undefined1 (*) [16])pBVar16;
-          if ((((pBVar16 == &actorBoxCrouch) && (param_1->bAllowCrouch == false)) ||
-              ((pBVar16 == &actorBoxProne && (param_1->bAllowProne == false)))) ||
+          if ((((pBVar16 == &actorBoxCrouch) && (pInput->bAllowCrouch == false)) ||
+              ((pBVar16 == &actorBoxProne && (pInput->bAllowProne == false)))) ||
              (pBVar16 == &actorBox)) {
             pfVar13 = vec3_t::operator[]((vec3_t *)local_948,2);
             *pfVar13 = 44.5;
@@ -13821,9 +13827,9 @@ LAB_141218534:
           pfVar13 = vec3_t::operator[]((vec3_t *)(local_948 + 0xc),2);
           *pfVar13 = fVar19;
         }
-        if ((param_1->entNum == 0x7ff) ||
-           (bVar10 = Path_IsNodeUseableBy(ppVar4,param_1->entNum), bVar10)) {
-          pvVar3 = param_1->vOrigin;
+        if ((pInput->entNum == 0x7ff) ||
+           (bVar10 = Path_IsNodeUseableBy(ppVar4,pInput->entNum), bVar10)) {
+          pvVar3 = pInput->vOrigin;
           if (((float)((uint)((float)((uint)(pvVar3->v[0] - local_958.v[0]) & uVar27) - 0.0) &
                       uVar27) <= fVar25 + 15.0) &&
              (((float)((uint)((float)((uint)(pvVar3->v[1] - local_958.v[1]) & uVar27) - 0.0) &
@@ -13836,7 +13842,7 @@ LAB_1412188b5:
           }
           lVar14 = 0;
           if (0 < (longlong)iVar11) {
-            pPVar5 = param_1->blockPlanes;
+            pPVar5 = pInput->blockPlanes;
             pfVar13 = pPVar5->fDist;
             do {
               if (*pfVar13 <
@@ -13849,13 +13855,13 @@ LAB_1412188b5:
           auVar2 = vmaxss_avx(ZEXT416((uint)uStack_934),ZEXT416((uint)auStack_93c._0_4_));
           uStack_934 = auVar2._0_4_;
           HavokPhysics_CollisionQueryResult::Reset(this,true);
-          Physics_Raycast(PHYSICS_WORLD_ID_FIRST,param_1->vOrigin,&local_958,&local_980,this);
+          Physics_Raycast(PHYSICS_WORLD_ID_FIRST,pInput->vOrigin,&local_958,&local_980,this);
           bVar10 = HavokPhysics_CollisionQueryResult::HasHit(this);
           if ((!bVar10) ||
              (fVar19 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0),
              fVar28 <= fVar19)) goto LAB_1412188b5;
         }
-        else if (param_1->bAllowFailedUnuseable != false) goto LAB_141218669;
+        else if (pInput->bAllowFailedUnuseable != false) goto LAB_141218669;
       }
       else {
 LAB_141218669:
@@ -13889,8 +13895,8 @@ LAB_1412188d3:
         }
         unique0x0000d400 = *(undefined8 *)((longlong)&pBVar16->halfSize + 4);
         _local_948 = *(undefined1 (*) [16])pBVar16;
-        if ((((pBVar16 == &actorBoxCrouch) && (param_1->bAllowCrouch == false)) ||
-            ((pBVar16 == &actorBoxProne && (param_1->bAllowProne == false)))) ||
+        if ((((pBVar16 == &actorBoxCrouch) && (pInput->bAllowCrouch == false)) ||
+            ((pBVar16 == &actorBoxProne && (pInput->bAllowProne == false)))) ||
            (pBVar16 == &actorBox)) {
           pfVar13 = vec3_t::operator[]((vec3_t *)local_948,2);
           *pfVar13 = 44.5;
@@ -13913,7 +13919,7 @@ LAB_1412188d3:
       }
       ppVar4 = (pathnode_t *)local_8f8[uVar17];
       pathnode_t::GetPos(ppVar4,&local_958);
-      pvVar3 = param_1->vOrigin;
+      pvVar3 = pInput->vOrigin;
       bVar10 = false;
       if (((float)((uint)((float)((uint)(pvVar3->v[0] - local_958.v[0]) & uVar27) - 0.0) & uVar27)
            <= fVar25 + 15.0) &&
@@ -13932,8 +13938,8 @@ LAB_141218acd:
       auVar2 = vmaxss_avx(ZEXT416((uint)uStack_934),ZEXT416((uint)auStack_93c._0_4_));
       uStack_934 = auVar2._0_4_;
       iVar11 = PhysicsQuery_LegacySightTrace
-                         (PHYSICS_WORLD_ID_FIRST,param_1->vOrigin,&local_908,(Bounds *)local_948,
-                          0x7ff,0x7ff,param_1->traceMask & 0xfdffbfff);
+                         (PHYSICS_WORLD_ID_FIRST,pInput->vOrigin,&local_908,(Bounds *)local_948,
+                          0x7ff,0x7ff,pInput->traceMask & 0xfdffbfff);
       if (iVar11 == 0) goto LAB_141218acd;
       uVar17 = uVar17 + 1;
     } while ((int)(uint)uVar17 < local_998);
@@ -13952,7 +13958,7 @@ LAB_141218acd:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-pathnode_t * __cdecl Path_NearestNodeByDistanceOnly(vec3_t *param_1,float param_2)
+pathnode_t * __cdecl Path_NearestNodeByDistanceOnly(vec3_t *vOrigin,float fMaxDist)
 
 {
   float fVar1;
@@ -13960,25 +13966,25 @@ pathnode_t * __cdecl Path_NearestNodeByDistanceOnly(vec3_t *param_1,float param_
   pathnode_t *ppVar3;
   pathnode_t *this;
   pathnode_t *ppVar4;
-  ushort uVar5;
-  pathnode_t *ppVar6;
-  float fVar7;
+  ushort iNode;
+  pathnode_t *ppVar5;
+  float fVar6;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  ppVar6 = (pathnode_t *)0x0;
-  uVar5 = 0;
-  fVar7 = 3.4028235e+38;
-  ppVar3 = ppVar6;
-  ppVar4 = ppVar6;
+  ppVar5 = (pathnode_t *)0x0;
+  iNode = 0;
+  fVar6 = 3.4028235e+38;
+  ppVar3 = ppVar5;
+  ppVar4 = ppVar5;
   if (0 < (int)(g_path.actualNodeCount - pathData.zoneCount)) {
     do {
-      bVar2 = Path_NodeValid(uVar5);
+      bVar2 = Path_NodeValid(iNode);
       if (bVar2) {
-        this = ppVar6;
-        if (uVar5 != 0xffff) {
+        this = ppVar5;
+        if (iNode != 0xffff) {
           if (g_path.actualNodeCount <= (uint)ppVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14db,
@@ -13986,24 +13992,24 @@ pathnode_t * __cdecl Path_NearestNodeByDistanceOnly(vec3_t *param_1,float param_
                                "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                                "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
           }
-          this = pathData.nodes + uVar5;
+          this = pathData.nodes + iNode;
         }
         if (((((this->constant).spawnflags & 1) == 0) &&
             ((this->constant).field11_0x3c.error == PNERR_NONE)) &&
            ((this->constant).totalLinkCount != 0)) {
           pathnode_t::GetPos(this,&local_58);
-          fVar1 = (param_1->v[1] - local_58.v[1]) * (param_1->v[1] - local_58.v[1]) +
-                  (param_1->v[0] - local_58.v[0]) * (param_1->v[0] - local_58.v[0]) +
-                  (param_1->v[2] - local_58.v[2]) * (param_1->v[2] - local_58.v[2]);
-          if ((fVar1 < fVar7) && (fVar1 < param_2 * param_2)) {
+          fVar1 = (vOrigin->v[1] - local_58.v[1]) * (vOrigin->v[1] - local_58.v[1]) +
+                  (vOrigin->v[0] - local_58.v[0]) * (vOrigin->v[0] - local_58.v[0]) +
+                  (vOrigin->v[2] - local_58.v[2]) * (vOrigin->v[2] - local_58.v[2]);
+          if ((fVar1 < fVar6) && (fVar1 < fMaxDist * fMaxDist)) {
             ppVar4 = this;
-            fVar7 = fVar1;
+            fVar6 = fVar1;
           }
         }
       }
-      uVar5 = uVar5 + 1;
-      ppVar3 = (pathnode_t *)(ulonglong)uVar5;
-    } while ((int)(uint)uVar5 < (int)(g_path.actualNodeCount - pathData.zoneCount));
+      iNode = iNode + 1;
+      ppVar3 = (pathnode_t *)(ulonglong)iNode;
+    } while ((int)(uint)iNode < (int)(g_path.actualNodeCount - pathData.zoneCount));
   }
   return ppVar4;
 }
@@ -14068,7 +14074,7 @@ void __cdecl Path_ResetAllNodeTransientLinkIndex(void)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-pathnode_t * __cdecl Path_FirstNode(int param_1)
+pathnode_t * __cdecl Path_FirstNode(int typeFlags)
 
 {
   ushort uVar1;
@@ -14076,7 +14082,7 @@ pathnode_t * __cdecl Path_FirstNode(int param_1)
   uVar1 = 0;
   if (g_path.actualNodeCount != 0) {
     do {
-      if (((uint)param_1 >> ((byte)pathData.nodes[uVar1].constant.type & 0x1f) & 1) != 0) {
+      if (((uint)typeFlags >> ((byte)pathData.nodes[uVar1].constant.type & 0x1f) & 1) != 0) {
         return pathData.nodes + uVar1;
       }
       uVar1 = uVar1 + 1;
@@ -14091,18 +14097,18 @@ pathnode_t * __cdecl Path_FirstNode(int param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-pathnode_t * __cdecl Path_NextNode(pathnode_t *param_1,int param_2)
+pathnode_t * __cdecl Path_NextNode(pathnode_t *prevNode,int typeFlags)
 
 {
   ushort uVar1;
   
-  uVar1 = Path_ConvertNodeToIndex(param_1);
+  uVar1 = Path_ConvertNodeToIndex(prevNode);
   do {
     uVar1 = uVar1 + 1;
     if (g_path.actualNodeCount <= uVar1) {
       return (pathnode_t *)0x0;
     }
-  } while (((uint)param_2 >> ((byte)pathData.nodes[uVar1].constant.type & 0x1f) & 1) == 0);
+  } while (((uint)typeFlags >> ((byte)pathData.nodes[uVar1].constant.type & 0x1f) & 1) == 0);
   return pathData.nodes + uVar1;
 }
 
@@ -14126,74 +14132,74 @@ pathnode_t * __cdecl Path_NextNode(pathnode_t *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl Path_IsOnlyOwner(pathnode_t *param_1,sentient_s *param_2)
+int __cdecl Path_IsOnlyOwner(pathnode_t *node,sentient_s *owner)
 
 {
-  uint uVar1;
-  int iVar2;
-  SentientHandle *pSVar3;
-  sentient_s *psVar4;
-  char *pcVar5;
-  byte *pbVar6;
+  uint nodeTeam;
+  int iVar1;
+  SentientHandle *pSVar2;
+  sentient_s *psVar3;
+  char *pcVar4;
+  byte *pbVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  longlong lVar9;
-  ushort *puVar10;
-  pathnode_t *ppVar11;
-  int iVar12;
+  longlong lVar8;
+  ushort *puVar9;
+  pathnode_t *ppVar10;
+  int iVar11;
   
-  uVar1 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-  if (param_1 == (pathnode_t *)0x0) {
+  nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&owner->eTeam);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x24cb,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  iVar12 = 0;
-  pSVar3 = Path_NodeOwnerSentHandleConst(param_1,uVar1);
-  iVar2 = SentientHandle::isDefined(pSVar3);
-  if (iVar2 != 0) {
-    psVar4 = SentientHandle::sentient(pSVar3);
-    if (psVar4 != param_2) {
+  iVar11 = 0;
+  pSVar2 = Path_NodeOwnerSentHandleConst(node,nodeTeam);
+  iVar1 = SentientHandle::isDefined(pSVar2);
+  if (iVar1 != 0) {
+    psVar3 = SentientHandle::sentient(pSVar2);
+    if (psVar3 != owner) {
       return 0;
     }
-    iVar12 = 1;
+    iVar11 = 1;
   }
-  lVar9 = 0;
-  puVar10 = (param_1->constant).wOverlapNode;
+  lVar8 = 0;
+  puVar9 = (node->constant).wOverlapNode;
   do {
-    if (*puVar10 != 0xffff) {
-      ppVar11 = pathData.nodes + *puVar10;
-      iVar2 = BG_BotSystemEnabled();
-      if ((iVar2 == 0) ||
-         (((pcVar5 = SV_GameMP_GetGameType(), uVar8 = uVar1, *pcVar5 == 'b' && (pcVar5[1] == 'r'))
-          && (pcVar5[2] == '\0')))) {
-        uVar8 = 0;
+    if (*puVar9 != 0xffff) {
+      ppVar10 = pathData.nodes + *puVar9;
+      iVar1 = BG_BotSystemEnabled();
+      if ((iVar1 == 0) ||
+         (((pcVar4 = SV_GameMP_GetGameType(), uVar7 = nodeTeam, *pcVar4 == 'b' && (pcVar4[1] == 'r')
+           ) && (pcVar4[2] == '\0')))) {
+        uVar7 = 0;
       }
-      if (ppVar11 == (pathnode_t *)0x0) {
+      if (ppVar10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      iVar2 = BG_BotSystemEnabled();
-      if (iVar2 == 0) {
-        uVar7 = 1;
+      iVar1 = BG_BotSystemEnabled();
+      if (iVar1 == 0) {
+        uVar6 = 1;
       }
       else {
-        pbVar6 = (byte *)SV_GameMP_GetGameType();
-        uVar7 = *pbVar6 - 0x62;
-        if ((uVar7 == 0) && (uVar7 = pbVar6[1] - 0x72, uVar7 == 0)) {
-          uVar7 = (uint)pbVar6[2];
+        pbVar5 = (byte *)SV_GameMP_GetGameType();
+        uVar6 = *pbVar5 - 0x62;
+        if ((uVar6 == 0) && (uVar6 = pbVar5[1] - 0x72, uVar6 == 0)) {
+          uVar6 = (uint)pbVar5[2];
         }
-        uVar7 = (uVar7 != 0) + 1;
+        uVar6 = (uVar6 != 0) + 1;
       }
-      if (uVar7 <= uVar8) {
-        if (ppVar11 == (pathnode_t *)0x0) {
+      if (uVar6 <= uVar7) {
+        if (ppVar10 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        iVar2 = BG_BotSystemEnabled();
-        if (iVar2 != 0) {
+        iVar1 = BG_BotSystemEnabled();
+        if (iVar1 != 0) {
           SV_GameMP_GetGameType();
         }
                     /* WARNING: Subroutine does not return */
@@ -14204,20 +14210,20 @@ int __cdecl Path_IsOnlyOwner(pathnode_t *param_1,sentient_s *param_2)
                            "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                           );
       }
-      pSVar3 = (ppVar11->dynamic).pOwners + (int)uVar8;
-      iVar2 = SentientHandle::isDefined(pSVar3);
-      if (iVar2 != 0) {
-        psVar4 = SentientHandle::sentient(pSVar3);
-        if (psVar4 != param_2) {
+      pSVar2 = (ppVar10->dynamic).pOwners + (int)uVar7;
+      iVar1 = SentientHandle::isDefined(pSVar2);
+      if (iVar1 != 0) {
+        psVar3 = SentientHandle::sentient(pSVar2);
+        if (psVar3 != owner) {
           return 0;
         }
-        iVar12 = 1;
+        iVar11 = 1;
       }
     }
-    lVar9 = lVar9 + 1;
-    puVar10 = puVar10 + 1;
-    if (1 < lVar9) {
-      return iVar12;
+    lVar8 = lVar8 + 1;
+    puVar9 = puVar9 + 1;
+    if (1 < lVar8) {
+      return iVar11;
     }
   } while( true );
 }
@@ -14227,7 +14233,7 @@ int __cdecl Path_IsOnlyOwner(pathnode_t *param_1,sentient_s *param_2)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-int __cdecl Path_GetNodeOwnerCount(pathnode_t *param_1,int param_2)
+int __cdecl Path_GetNodeOwnerCount(pathnode_t *node,int nodeTeam)
 
 {
   int iVar1;
@@ -14241,14 +14247,14 @@ int __cdecl Path_GetNodeOwnerCount(pathnode_t *param_1,int param_2)
   longlong lVar8;
   bool bVar9;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x24f1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  this = Path_NodeOwnerSentHandleConst(param_1,param_2);
+  this = Path_NodeOwnerSentHandleConst(node,nodeTeam);
   iVar1 = SentientHandle::isDefined(this);
-  puVar6 = (param_1->constant).wOverlapNode;
+  puVar6 = (node->constant).wOverlapNode;
   lVar8 = 2;
   uVar5 = (uint)(iVar1 != 0);
   do {
@@ -14266,7 +14272,7 @@ int __cdecl Path_GetNodeOwnerCount(pathnode_t *param_1,int param_2)
         }
         bVar9 = uVar3 == 0;
       }
-      uVar3 = param_2;
+      uVar3 = nodeTeam;
       if (bVar9) {
         uVar3 = 0;
       }
@@ -14338,7 +14344,7 @@ int __cdecl Path_GetNodeOwnerCount(pathnode_t *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-sentient_s * __cdecl Path_GetNodeOwner(pathnode_t *param_1,int param_2,int param_3)
+sentient_s * __cdecl Path_GetNodeOwner(pathnode_t *node,int ownerIndex,int nodeTeam)
 
 {
   ushort uVar1;
@@ -14346,31 +14352,31 @@ sentient_s * __cdecl Path_GetNodeOwner(pathnode_t *param_1,int param_2,int param
   SentientHandle *this;
   sentient_s *psVar3;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x250c,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)ownerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x250d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( ownerIndex ) < (unsigned)( (2 + 1) )",
                        "ownerIndex doesn\'t index MAX_PATH_NODE_OWNERS\n\t%i not in [0, %i)");
   }
-  if (param_2 != 0) {
-    if (1 < param_2 - 1U) {
+  if (ownerIndex != 0) {
+    if (1 < ownerIndex - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2518,
                          ASSERT_TYPE_ASSERT,"(unsigned)( overlapIndex ) < (unsigned)( 2 )",
                          "overlapIndex doesn\'t index MAX_OVERLAP_NODES\n\t%i not in [0, %i)");
     }
-    uVar1 = (param_1->constant).wOverlapNode[(longlong)param_2 + -1];
+    uVar1 = (node->constant).wOverlapNode[(longlong)ownerIndex + -1];
     if (uVar1 == 0xffff) {
       return (sentient_s *)0x0;
     }
-    param_1 = pathData.nodes + uVar1;
+    node = pathData.nodes + uVar1;
   }
-  this = Path_NodeOwnerSentHandleConst(param_1,param_3);
+  this = Path_NodeOwnerSentHandleConst(node,nodeTeam);
   iVar2 = SentientHandle::isDefined(this);
   if (iVar2 == 0) {
     return (sentient_s *)0x0;
@@ -14397,22 +14403,22 @@ sentient_s * __cdecl Path_GetNodeOwner(pathnode_t *param_1,int param_2,int param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl Path_SentientNearNode(sentient_s *param_1,pathnode_t *param_2)
+int __cdecl Path_SentientNearNode(sentient_s *sentient,pathnode_t *node)
 
 {
   bool bVar1;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x252a,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
   }
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x252b,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  bVar1 = AI_PointNearNode(param_1->ai,&(param_1->ent->r).currentOrigin,param_2);
+  bVar1 = AI_PointNearNode(sentient->ai,&(sentient->ent->r).currentOrigin,node);
   return (int)bVar1;
 }
 
@@ -14442,7 +14448,7 @@ int __cdecl Path_SentientNearNode(sentient_s *param_1,pathnode_t *param_2)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl Path_CanStealPriorityNode(pathnode_t *param_1,sentient_s *param_2)
+bool __cdecl Path_CanStealPriorityNode(pathnode_t *node,sentient_s *claimer)
 
 {
   float fVar1;
@@ -14450,60 +14456,60 @@ bool __cdecl Path_CanStealPriorityNode(pathnode_t *param_1,sentient_s *param_2)
   float fVar3;
   char cVar4;
   int iVar5;
-  uint uVar6;
-  char *pcVar7;
-  byte *pbVar8;
-  sentient_s *psVar9;
-  uint uVar10;
-  float fVar11;
+  uint nodeTeam;
+  char *pcVar6;
+  byte *pbVar7;
+  sentient_s *psVar8;
+  uint uVar9;
+  float fVar10;
   undefined1 auStackY_e8 [32];
   AIWrapper local_a8;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x253b,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (((param_1->constant).spawnflags & 0x40) == 0) {
+  if (((node->constant).spawnflags & 0x40) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x253c,
                        ASSERT_TYPE_ASSERT,"(node->constant.spawnflags & PNF_PRIORITY)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (claimer == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x253d,
                        ASSERT_TYPE_ASSERT,"(claimer)","%s");
   }
   iVar5 = BG_ActorOrAgentSystemEnabled();
   if (iVar5 != 0) {
-    uVar6 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-    iVar5 = Path_GetNodeOwnerCount(param_1,uVar6);
+    nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
+    iVar5 = Path_GetNodeOwnerCount(node,nodeTeam);
     if (iVar5 != 0) {
-      iVar5 = Path_GetNumClaimedOverlapNodes(param_1,uVar6);
+      iVar5 = Path_GetNumClaimedOverlapNodes(node,nodeTeam);
       if (1 < iVar5) {
         iVar5 = BG_BotSystemEnabled();
         if ((iVar5 == 0) ||
-           (((pcVar7 = SV_GameMP_GetGameType(), *pcVar7 == 'b' && (pcVar7[1] == 'r')) &&
-            (pcVar7[2] == '\0')))) {
-          uVar6 = 0;
+           (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 == 'b' && (pcVar6[1] == 'r')) &&
+            (pcVar6[2] == '\0')))) {
+          nodeTeam = 0;
         }
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 == 0) {
-          uVar10 = 1;
+          uVar9 = 1;
         }
         else {
-          pbVar8 = (byte *)SV_GameMP_GetGameType();
-          uVar10 = *pbVar8 - 0x62;
-          if ((uVar10 == 0) && (uVar10 = pbVar8[1] - 0x72, uVar10 == 0)) {
-            uVar10 = (uint)pbVar8[2];
+          pbVar7 = (byte *)SV_GameMP_GetGameType();
+          uVar9 = *pbVar7 - 0x62;
+          if ((uVar9 == 0) && (uVar9 = pbVar7[1] - 0x72, uVar9 == 0)) {
+            uVar9 = (uint)pbVar7[2];
           }
-          uVar10 = (uVar10 != 0) + 1;
+          uVar9 = (uVar9 != 0) + 1;
         }
-        if (uVar6 < uVar10) {
-          iVar5 = SentientHandle::isDefined((param_1->dynamic).pOwners + (int)uVar6);
+        if (nodeTeam < uVar9) {
+          iVar5 = SentientHandle::isDefined((node->dynamic).pOwners + (int)nodeTeam);
           if (iVar5 == 0) {
             return false;
           }
@@ -14525,31 +14531,31 @@ bool __cdecl Path_CanStealPriorityNode(pathnode_t *param_1,sentient_s *param_2)
                            "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                           );
       }
-      fVar11 = 225.0;
+      fVar10 = 225.0;
       iVar5 = 0;
       do {
-        psVar9 = Path_GetNodeOwner(param_1,iVar5,uVar6);
-        if (psVar9 != (sentient_s *)0x0) {
-          AIWrapper::AIWrapper(&local_a8,psVar9->ent);
+        psVar8 = Path_GetNodeOwner(node,iVar5,nodeTeam);
+        if (psVar8 != (sentient_s *)0x0) {
+          AIWrapper::AIWrapper(&local_a8,psVar8->ent);
           if (local_a8.m_pAI == (AIScriptedInterface *)0x0) {
             return false;
           }
-          if (psVar9 != param_2) {
-            if (*(int *)&psVar9->eTeam != *(int *)&param_2->eTeam) {
+          if (psVar8 != claimer) {
+            if (*(int *)&psVar8->eTeam != *(int *)&claimer->eTeam) {
               return false;
             }
             cVar4 = (**(code **)((local_a8.m_pAI)->_padding_ + 0x4b0))();
             if (cVar4 == '\0') {
-              pathnode_t::GetPos(param_1,&local_58);
-              fVar1 = local_58.v[0] - (psVar9->ent->r).currentOrigin.v[0];
-              fVar2 = local_58.v[1] - (psVar9->ent->r).currentOrigin.v[1];
+              pathnode_t::GetPos(node,&local_58);
+              fVar1 = local_58.v[0] - (psVar8->ent->r).currentOrigin.v[0];
+              fVar2 = local_58.v[1] - (psVar8->ent->r).currentOrigin.v[1];
               fVar1 = fVar2 * fVar2 + fVar1 * fVar1;
-              if (fVar1 < fVar11) {
+              if (fVar1 < fVar10) {
                 return false;
               }
-              fVar2 = local_58.v[1] - (param_2->ent->r).currentOrigin.v[1];
-              fVar3 = local_58.v[0] - (param_2->ent->r).currentOrigin.v[0];
-              if (fVar1 <= fVar2 * fVar2 + fVar3 * fVar3 + fVar11) {
+              fVar2 = local_58.v[1] - (claimer->ent->r).currentOrigin.v[1];
+              fVar3 = local_58.v[0] - (claimer->ent->r).currentOrigin.v[0];
+              if (fVar1 <= fVar2 * fVar2 + fVar3 * fVar3 + fVar10) {
                 return false;
               }
             }
@@ -14588,27 +14594,27 @@ bool __cdecl Path_CanStealPriorityNode(pathnode_t *param_1,sentient_s *param_2)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl Path_CanStealNode(pathnode_t *param_1,sentient_s *param_2)
+bool __cdecl Path_CanStealNode(pathnode_t *node,sentient_s *claimer)
 
 {
   bool bVar1;
   char cVar2;
   int iVar3;
-  uint uVar4;
-  int iVar5;
-  char *pcVar6;
-  byte *pbVar7;
-  sentient_s *psVar8;
-  ai_scripted_t *paVar9;
-  uint uVar10;
+  uint nodeTeam;
+  int iVar4;
+  char *pcVar5;
+  byte *pbVar6;
+  sentient_s *sentient;
+  ai_scripted_t *paVar7;
+  uint uVar8;
   AIWrapper local_68;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x259e,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (claimer == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x259f,
                        ASSERT_TYPE_ASSERT,"(claimer)","%s");
@@ -14619,27 +14625,27 @@ bool __cdecl Path_CanStealNode(pathnode_t *param_1,sentient_s *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x25a0,
                        ASSERT_TYPE_ASSERT,"(BG_ActorOrAgentSystemEnabled())","%s");
   }
-  uVar4 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-  iVar3 = Path_GetNodeOwnerCount(param_1,uVar4);
+  nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
+  iVar3 = Path_GetNodeOwnerCount(node,nodeTeam);
   if (iVar3 == 0) {
 LAB_14120abf1:
     bVar1 = true;
   }
   else {
-    iVar3 = Path_GetNumClaimedOverlapNodes(param_1,uVar4);
+    iVar3 = Path_GetNumClaimedOverlapNodes(node,nodeTeam);
     if (iVar3 < 2) {
-      AIWrapper::AIWrapper(&local_68,param_2->ent);
+      AIWrapper::AIWrapper(&local_68,claimer->ent);
       if (((local_68.m_pAI != (AIScriptedInterface *)0x0) &&
-          (param_2->pClaimedNode == (pathnode_t *)0x0)) &&
+          (claimer->pClaimedNode == (pathnode_t *)0x0)) &&
          (cVar2 = (**(code **)((local_68.m_pAI)->_padding_ + 0x428))(), cVar2 == '\0')) {
         iVar3 = 0;
         do {
-          psVar8 = Path_GetNodeOwner(param_1,iVar3,uVar4);
-          if ((psVar8 != (sentient_s *)0x0) &&
-             ((paVar9 = AI_GetAIScripted(psVar8->ent), paVar9 == (ai_scripted_t *)0x0 ||
-              ((psVar8 != param_2 &&
-               ((iVar5 = Path_SentientNearNode(param_2,param_1), iVar5 == 0 ||
-                (iVar5 = Path_SentientNearNode(psVar8,param_1), iVar5 != 0))))))))
+          sentient = Path_GetNodeOwner(node,iVar3,nodeTeam);
+          if ((sentient != (sentient_s *)0x0) &&
+             ((paVar7 = AI_GetAIScripted(sentient->ent), paVar7 == (ai_scripted_t *)0x0 ||
+              ((sentient != claimer &&
+               ((iVar4 = Path_SentientNearNode(claimer,node), iVar4 == 0 ||
+                (iVar4 = Path_SentientNearNode(sentient,node), iVar4 != 0))))))))
           goto LAB_14120ab71;
           iVar3 = iVar3 + 1;
         } while (iVar3 < 3);
@@ -14649,29 +14655,29 @@ LAB_14120abf1:
     else {
       iVar3 = BG_BotSystemEnabled();
       if ((iVar3 == 0) ||
-         (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 == 'b' && (pcVar6[1] == 'r')) &&
-          (pcVar6[2] == '\0')))) {
-        uVar4 = 0;
+         (((pcVar5 = SV_GameMP_GetGameType(), *pcVar5 == 'b' && (pcVar5[1] == 'r')) &&
+          (pcVar5[2] == '\0')))) {
+        nodeTeam = 0;
       }
-      if (param_1 == (pathnode_t *)0x0) {
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
       iVar3 = BG_BotSystemEnabled();
       if (iVar3 == 0) {
-        uVar10 = 1;
+        uVar8 = 1;
       }
       else {
-        pbVar7 = (byte *)SV_GameMP_GetGameType();
-        uVar10 = *pbVar7 - 0x62;
-        if ((uVar10 == 0) && (uVar10 = pbVar7[1] - 0x72, uVar10 == 0)) {
-          uVar10 = (uint)pbVar7[2];
+        pbVar6 = (byte *)SV_GameMP_GetGameType();
+        uVar8 = *pbVar6 - 0x62;
+        if ((uVar8 == 0) && (uVar8 = pbVar6[1] - 0x72, uVar8 == 0)) {
+          uVar8 = (uint)pbVar6[2];
         }
-        uVar10 = (uVar10 != 0) + 1;
+        uVar8 = (uVar8 != 0) + 1;
       }
-      if (uVar10 <= uVar4) {
-        if (param_1 == (pathnode_t *)0x0) {
+      if (uVar8 <= nodeTeam) {
+        if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -14688,7 +14694,7 @@ LAB_14120abf1:
                            "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                           );
       }
-      iVar3 = SentientHandle::isDefined((param_1->dynamic).pOwners + (int)uVar4);
+      iVar3 = SentientHandle::isDefined((node->dynamic).pOwners + (int)nodeTeam);
       if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x25b1,
@@ -14732,33 +14738,33 @@ LAB_14120ab71:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Path_NodeUnclaimedByOther(pathnode_t *param_1,sentient_s *param_2)
+bool __cdecl Path_NodeUnclaimedByOther(pathnode_t *node,sentient_s *claimer)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint nodeTeam;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x25f1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (claimer == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x25f2,
                        ASSERT_TYPE_ASSERT,"(claimer)","%s");
   }
-  iVar2 = Path_IsOnlyOwner(param_1,param_2);
+  iVar2 = Path_IsOnlyOwner(node,claimer);
   if (iVar2 == 0) {
-    uVar3 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-    if (param_1 == (pathnode_t *)0x0) {
+    nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2600,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-    if (bVar1 + 2 <= uVar3) {
+    if (bVar1 + 2 <= nodeTeam) {
       Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2604,
@@ -14768,8 +14774,8 @@ bool __cdecl Path_NodeUnclaimedByOther(pathnode_t *param_1,sentient_s *param_2)
                          "nodeTeam doesn\'t index Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ) ? MAX_NODE_TEAMS_SP : MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)"
                         );
     }
-    if ((param_1->dynamic).iValidTime[(int)uVar3] < level.time) {
-      iVar2 = Path_NodeGetFreeTime(param_1,uVar3);
+    if ((node->dynamic).iValidTime[(int)nodeTeam] < level.time) {
+      iVar2 = Path_NodeGetFreeTime(node,nodeTeam);
       bVar1 = iVar2 <= level.time;
     }
     else {
@@ -14812,19 +14818,19 @@ bool __cdecl Path_NodeUnclaimedByOther(pathnode_t *param_1,sentient_s *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Path_NodeUnclaimedByNodeTeam(pathnode_t *param_1,int param_2)
+bool __cdecl Path_NodeUnclaimedByNodeTeam(pathnode_t *node,int nodeTeam)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2600,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  if (bVar1 + 2 <= (uint)param_2) {
+  if (bVar1 + 2 <= (uint)nodeTeam) {
     Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2604,
@@ -14834,8 +14840,8 @@ bool __cdecl Path_NodeUnclaimedByNodeTeam(pathnode_t *param_1,int param_2)
                        "nodeTeam doesn\'t index Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ) ? MAX_NODE_TEAMS_SP : MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_1->dynamic).iValidTime[param_2] < level.time) {
-    iVar2 = Path_NodeGetFreeTime(param_1,param_2);
+  if ((node->dynamic).iValidTime[nodeTeam] < level.time) {
+    iVar2 = Path_NodeGetFreeTime(node,nodeTeam);
     if (iVar2 <= level.time) {
       return true;
     }
@@ -14873,32 +14879,32 @@ bool __cdecl Path_NodeUnclaimedByNodeTeam(pathnode_t *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Path_CanClaimNode(pathnode_t *param_1,sentient_s *param_2)
+bool __cdecl Path_CanClaimNode(pathnode_t *node,sentient_s *claimer)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  int iVar5;
-  sentient_s *psVar6;
+  uint nodeTeam;
+  int iVar4;
+  sentient_s *claimer_00;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2619,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (claimer == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x261a,
                        ASSERT_TYPE_ASSERT,"(claimer)","%s");
   }
-  iVar3 = Path_IsOnlyOwner(param_1,param_2);
+  iVar3 = Path_IsOnlyOwner(node,claimer);
   if (iVar3 == 0) {
-    uVar4 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
+    nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     iVar3 = 0;
-    if (bVar1 + 2 <= uVar4) {
+    if (bVar1 + 2 <= nodeTeam) {
       Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2624,
@@ -14908,12 +14914,12 @@ bool __cdecl Path_CanClaimNode(pathnode_t *param_1,sentient_s *param_2)
                          "nodeTeam doesn\'t index Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ) ? MAX_NODE_TEAMS_SP : MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)"
                         );
     }
-    if ((param_1->dynamic).iValidTime[(int)uVar4] < level.time) {
-      iVar5 = Path_NodeGetFreeTime(param_1,uVar4);
-      if (iVar5 <= level.time) goto LAB_14120a7e2;
-      iVar5 = SV_BotIsBotEnt(param_2->ent);
-      if (iVar5 == 0) {
-        bVar1 = Path_CanStealNode(param_1,param_2);
+    if ((node->dynamic).iValidTime[(int)nodeTeam] < level.time) {
+      iVar4 = Path_NodeGetFreeTime(node,nodeTeam);
+      if (iVar4 <= level.time) goto LAB_14120a7e2;
+      iVar4 = SV_BotIsBotEnt(claimer->ent);
+      if (iVar4 == 0) {
+        bVar1 = Path_CanStealNode(node,claimer);
         if (bVar1) goto LAB_14120a7a9;
         bVar1 = false;
       }
@@ -14921,20 +14927,20 @@ bool __cdecl Path_CanClaimNode(pathnode_t *param_1,sentient_s *param_2)
 LAB_14120a7a9:
         bVar1 = true;
       }
-      bVar2 = Path_NodeIsClaimed(param_1,uVar4);
+      bVar2 = Path_NodeIsClaimed(node,nodeTeam);
       if ((bVar2) && (bVar1)) {
         do {
-          psVar6 = Path_GetNodeOwner(param_1,iVar3,uVar4);
-          if (psVar6 != (sentient_s *)0x0) {
-            Path_RelinquishNode(psVar6,0);
+          claimer_00 = Path_GetNodeOwner(node,iVar3,nodeTeam);
+          if (claimer_00 != (sentient_s *)0x0) {
+            Path_RelinquishNode(claimer_00,0);
           }
           iVar3 = iVar3 + 1;
         } while (iVar3 < 3);
         goto LAB_14120a7e2;
       }
       iVar3 = BG_ActorOrAgentSystemEnabled();
-      if ((iVar3 != 0) && (((param_1->constant).spawnflags & 0x40) != 0)) {
-        bVar1 = Path_CanStealPriorityNode(param_1,param_2);
+      if ((iVar3 != 0) && (((node->constant).spawnflags & 0x40) != 0)) {
+        bVar1 = Path_CanStealPriorityNode(node,claimer);
         if (bVar1) goto LAB_14120a7e2;
       }
     }
@@ -14970,23 +14976,23 @@ LAB_14120a7e2:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Path_ClaimNodeInternal(pathnode_t *param_1,sentient_s *param_2)
+void __cdecl Path_ClaimNodeInternal(pathnode_t *node,sentient_s *claimer)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (claimer == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2649,
                        ASSERT_TYPE_ASSERT,"(claimer)","%s");
   }
-  if (param_2->ent == (gentity_s *)0x0) {
+  if (claimer->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x264a,
                        ASSERT_TYPE_ASSERT,"(claimer->ent)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_2->ent);
+  AIWrapper::AIWrapper(&local_58,claimer->ent);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
     bVar1 = AIScriptedInterface::KeepClaimedNode(local_58.m_pAI);
     if (bVar1) {
@@ -14995,9 +15001,9 @@ void __cdecl Path_ClaimNodeInternal(pathnode_t *param_1,sentient_s *param_2)
                          ASSERT_TYPE_ASSERT,"(!pAI || !pAI->KeepClaimedNode())","%s");
     }
   }
-  param_2->pClaimedNode = param_1;
-  param_2->banNodeTime = 0;
-  Sentient_BanNearNodes(param_2,false);
+  claimer->pClaimedNode = node;
+  claimer->banNodeTime = 0;
+  Sentient_BanNearNodes(claimer,false);
   return;
 }
 
@@ -15019,25 +15025,25 @@ void __cdecl Path_ClaimNodeInternal(pathnode_t *param_1,sentient_s *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Path_MarkNodeOverlap(pathnode_t *param_1,int param_2)
+void __cdecl Path_MarkNodeOverlap(pathnode_t *node,int nodeTeam)
 
 {
   SentientHandle *this;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2659,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  this = Path_NodeOwnerSentHandle(param_1,param_2);
+  this = Path_NodeOwnerSentHandle(node,nodeTeam);
   SentientHandle::setSentient(this,(sentient_s *)0x0);
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1b1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  Path_NodeSetFreeTime(param_1,param_2,0x7fffffff);
-  Path_AddToNumClaimedOverlapNodes(param_1,param_2,1);
+  Path_NodeSetFreeTime(node,nodeTeam,0x7fffffff);
+  Path_AddToNumClaimedOverlapNodes(node,nodeTeam,1);
   return;
 }
 
@@ -15087,7 +15093,7 @@ void __cdecl Path_MarkNodeOverlap(pathnode_t *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
+void __cdecl Path_ClaimNode(pathnode_t *claimNode,sentient_s *claimer)
 
 {
   uchar uVar1;
@@ -15104,25 +15110,25 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
   uint uVar11;
   uint uVar12;
   ushort uVar13;
-  pathnode_t *ppVar14;
+  pathnode_t *node;
+  longlong lVar14;
   longlong lVar15;
-  longlong lVar16;
   int local_res8;
   longlong local_res18;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (claimNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2669,
                        ASSERT_TYPE_ASSERT,"(claimNode)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (claimer == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x266a,
                        ASSERT_TYPE_ASSERT,"(claimer)","%s");
   }
-  uVar4 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-  lVar16 = (longlong)(int)uVar4;
-  iVar5 = Path_IsOnlyOwner(param_1,param_2);
+  uVar4 = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
+  lVar15 = (longlong)(int)uVar4;
+  iVar5 = Path_IsOnlyOwner(claimNode,claimer);
   uVar10 = 0;
   if (iVar5 == 0) {
     iVar5 = BG_BotSystemEnabled();
@@ -15132,7 +15138,7 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
         (pcVar6[2] != '\0')))) {
       uVar11 = uVar4;
     }
-    if (param_1 == (pathnode_t *)0x0) {
+    if (claimNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x19d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15150,7 +15156,7 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       uVar12 = (uVar12 != 0) + 1;
     }
     if (uVar12 <= uVar11) {
-      if (param_1 != (pathnode_t *)0x0) {
+      if (claimNode != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 != 0) {
           SV_GameMP_GetGameType();
@@ -15167,14 +15173,14 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    if (level.time < (param_1->dynamic).iFreeTime[(int)uVar11]) {
+    if (level.time < (claimNode->dynamic).iFreeTime[(int)uVar11]) {
       iVar5 = BG_BotSystemEnabled();
       if ((iVar5 == 0) ||
          (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 == 'b' && (pcVar6[1] == 'r')) &&
           (pcVar6[2] == '\0')))) {
         uVar4 = uVar10;
       }
-      if (param_1 == (pathnode_t *)0x0) {
+      if (claimNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x19d,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15198,7 +15204,7 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
                            "( ( Path_IsOnlyOwner( claimNode, claimer ) || ( Path_NodeGetFreeTime( claimNode, nodeTeam ) <= level.time ) ) )"
                            ,"( Path_NodeGetFreeTime( claimNode, nodeTeam ) ) = %i");
       }
-      if (param_1 != (pathnode_t *)0x0) {
+      if (claimNode != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 != 0) {
           SV_GameMP_GetGameType();
@@ -15227,29 +15233,29 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
                        "nodeTeam doesn\'t index Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ) ? MAX_NODE_TEAMS_SP : MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)"
                       );
   }
-  iVar5 = Path_GetNodeOwnerCount(param_1,uVar4);
-  if (((iVar5 != 0) && (iVar5 = Path_IsOnlyOwner(param_1,param_2), iVar5 == 0)) &&
-     (level.time <= (param_1->dynamic).iValidTime[lVar16])) {
+  iVar5 = Path_GetNodeOwnerCount(claimNode,uVar4);
+  if (((iVar5 != 0) && (iVar5 = Path_IsOnlyOwner(claimNode,claimer), iVar5 == 0)) &&
+     (level.time <= (claimNode->dynamic).iValidTime[lVar15])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2670,
                        ASSERT_TYPE_ASSERT,
                        "(Path_GetNodeOwnerCount( claimNode, nodeTeam ) == 0 || Path_IsOnlyOwner( claimNode, claimer ) || ( level.time > claimNode->dynamic.iValidTime[nodeTeam] ))"
                        ,"%s");
   }
-  pSVar8 = Path_NodeOwnerSentHandle(param_1,uVar4);
-  SentientHandle::setSentient(pSVar8,param_2);
-  if (param_1 == (pathnode_t *)0x0) {
+  pSVar8 = Path_NodeOwnerSentHandle(claimNode,uVar4);
+  SentientHandle::setSentient(pSVar8,claimer);
+  if (claimNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1b1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  Path_NodeSetFreeTime(param_1,uVar4,0x7fffffff);
+  Path_NodeSetFreeTime(claimNode,uVar4,0x7fffffff);
   local_res8 = 0;
   local_res18 = 0;
   do {
-    uVar13 = (param_1->constant).wOverlapNode[local_res18];
+    uVar13 = (claimNode->constant).wOverlapNode[local_res18];
     if (uVar13 == 0xffff) break;
-    ppVar14 = pathData.nodes + uVar13;
+    node = pathData.nodes + uVar13;
     iVar5 = BG_BotSystemEnabled();
     uVar10 = 0;
     if ((iVar5 == 0) ||
@@ -15261,11 +15267,11 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       bVar3 = false;
       uVar10 = uVar4;
     }
-    lVar15 = lVar16;
+    lVar14 = lVar15;
     if (bVar3) {
-      lVar15 = 0;
+      lVar14 = 0;
     }
-    if (ppVar14 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15283,7 +15289,7 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       uVar11 = (uVar11 != 0) + 1;
     }
     if (uVar11 <= uVar10) {
-      if (ppVar14 != (pathnode_t *)0x0) {
+      if (node != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 != 0) {
           SV_GameMP_GetGameType();
@@ -15300,9 +15306,9 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    pSVar8 = (ppVar14->dynamic).pOwners + lVar15;
+    pSVar8 = (node->dynamic).pOwners + lVar14;
     iVar5 = SentientHandle::isDefined(pSVar8);
-    if ((iVar5 == 0) || (psVar9 = SentientHandle::sentient(pSVar8), psVar9 != param_2)) {
+    if ((iVar5 == 0) || (psVar9 = SentientHandle::sentient(pSVar8), psVar9 != claimer)) {
       bVar3 = false;
     }
     else {
@@ -15319,11 +15325,11 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       bVar2 = false;
       uVar10 = uVar4;
     }
-    lVar15 = lVar16;
+    lVar14 = lVar15;
     if (bVar2) {
-      lVar15 = 0;
+      lVar14 = 0;
     }
-    if (ppVar14 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x192,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15341,7 +15347,7 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       uVar11 = (uVar11 != 0) + 1;
     }
     if (uVar11 <= uVar10) {
-      if (ppVar14 != (pathnode_t *)0x0) {
+      if (node != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 != 0) {
           SV_GameMP_GetGameType();
@@ -15358,16 +15364,16 @@ void __cdecl Path_ClaimNode(pathnode_t *param_1,sentient_s *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    uVar1 = (ppVar14->dynamic).wOverlapCount[lVar15];
-    if (ppVar14 == (pathnode_t *)0x0) {
+    uVar1 = (node->dynamic).wOverlapCount[lVar14];
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1bc,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    iVar5 = Path_NodeGetFreeTime(ppVar14,uVar4);
+    iVar5 = Path_NodeGetFreeTime(node,uVar4);
     if (((!bVar3) && (uVar1 == '\0')) && (iVar5 == 0x7fffffff)) {
       bVar2 = false;
-      iVar5 = Path_NodeMaxNumTeamOwners(param_1);
+      iVar5 = Path_NodeMaxNumTeamOwners(claimNode);
       if (iVar5 < 2) {
 LAB_14120bf16:
         iVar5 = BG_BotSystemEnabled();
@@ -15376,7 +15382,7 @@ LAB_14120bf16:
             (pcVar6[2] == '\0')))) {
           uVar4 = 0;
         }
-        if (ppVar14 == (pathnode_t *)0x0) {
+        if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x19d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15394,7 +15400,7 @@ LAB_14120bf16:
           uVar10 = (uVar10 != 0) + 1;
         }
         if (uVar10 <= uVar4) {
-          if (ppVar14 != (pathnode_t *)0x0) {
+          if (node != (pathnode_t *)0x0) {
             iVar5 = BG_BotSystemEnabled();
             if (iVar5 != 0) {
               SV_GameMP_GetGameType();
@@ -15425,15 +15431,15 @@ LAB_14120bf16:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar16 = ((longlong)level.sentients[(ulonglong)pSVar8->number - 1].ent -
+            lVar15 = ((longlong)level.sentients[(ulonglong)pSVar8->number - 1].ent -
                      (longlong)g_entities) / 0x5b0;
-            if (0x7ff < (uint)lVar16) {
+            if (0x7ff < (uint)lVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                  "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
             }
-            uVar13 = (ushort)lVar16;
+            uVar13 = (ushort)lVar15;
             if (0x7ff < uVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -15480,15 +15486,15 @@ LAB_14120bf16:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                                    ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
               }
-              lVar16 = ((longlong)level.sentients[(ulonglong)pSVar8->number - 1].ent -
+              lVar15 = ((longlong)level.sentients[(ulonglong)pSVar8->number - 1].ent -
                        (longlong)g_entities) / 0x5b0;
-              if (0x7ff < (uint)lVar16) {
+              if (0x7ff < (uint)lVar15) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                                    ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )"
                                    ,"index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
               }
-              uVar13 = (ushort)lVar16;
+              uVar13 = (ushort)lVar15;
               if (0x7ff < uVar13) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -15524,7 +15530,7 @@ LAB_14120bf16:
                            "%s\n\tnode = %zi, owner = %zi, free time = %i");
       }
       uVar10 = 0;
-      iVar5 = Path_NodeMaxNumTeamOwners(ppVar14);
+      iVar5 = Path_NodeMaxNumTeamOwners(node);
       if (iVar5 < 1) goto LAB_14120bf16;
       do {
         if (uVar10 != uVar4) {
@@ -15533,33 +15539,33 @@ LAB_14120bedd:
             bVar2 = true;
           }
           else {
-            this = Path_NodeOwnerSentHandleConst(ppVar14,uVar10);
+            this = Path_NodeOwnerSentHandleConst(node,uVar10);
             iVar5 = SentientHandle::isDefined(this);
             if (iVar5 != 0) goto LAB_14120bedd;
           }
-          if ((bVar3) || (iVar5 = Path_GetNumClaimedOverlapNodes(ppVar14,uVar10), 0 < iVar5)) {
+          if ((bVar3) || (iVar5 = Path_GetNumClaimedOverlapNodes(node,uVar10), 0 < iVar5)) {
             bVar3 = true;
           }
         }
         uVar10 = uVar10 + 1;
-        iVar5 = Path_NodeMaxNumTeamOwners(ppVar14);
+        iVar5 = Path_NodeMaxNumTeamOwners(node);
       } while ((int)uVar10 < iVar5);
       if ((!bVar2) && (!bVar3)) goto LAB_14120bf16;
     }
-    if (ppVar14 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2659,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    pSVar8 = Path_NodeOwnerSentHandle(ppVar14,uVar4);
+    pSVar8 = Path_NodeOwnerSentHandle(node,uVar4);
     SentientHandle::setSentient(pSVar8,(sentient_s *)0x0);
-    if (ppVar14 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1b1,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    Path_NodeSetFreeTime(ppVar14,uVar4,0x7fffffff);
-    Path_AddToNumClaimedOverlapNodes(ppVar14,uVar4,1);
+    Path_NodeSetFreeTime(node,uVar4,0x7fffffff);
+    Path_AddToNumClaimedOverlapNodes(node,uVar4,1);
     iVar5 = BG_BotSystemEnabled();
     if ((iVar5 == 0) ||
        (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 == 'b' && (pcVar6[1] == 'r')) &&
@@ -15571,11 +15577,11 @@ LAB_14120bedd:
       bVar3 = false;
       uVar10 = uVar4;
     }
-    lVar15 = lVar16;
+    lVar14 = lVar15;
     if (bVar3) {
-      lVar15 = 0;
+      lVar14 = 0;
     }
-    if (ppVar14 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x192,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15594,7 +15600,7 @@ LAB_14120bedd:
       uVar12 = (uVar12 != 0) + 1;
     }
     if (uVar12 <= uVar10) {
-      if (ppVar14 != (pathnode_t *)0x0) {
+      if (node != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 != 0) {
           SV_GameMP_GetGameType();
@@ -15611,14 +15617,14 @@ LAB_14120bedd:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    if (2 < (ppVar14->dynamic).wOverlapCount[lVar15]) {
+    if (2 < (node->dynamic).wOverlapCount[lVar14]) {
       iVar5 = BG_BotSystemEnabled();
       if ((iVar5 != 0) &&
          (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 != 'b' || (pcVar6[1] != 'r')) ||
           (pcVar6[2] != '\0')))) {
         uVar11 = uVar4;
       }
-      if (ppVar14 != (pathnode_t *)0x0) {
+      if (node != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 == 0) {
           uVar4 = 1;
@@ -15640,7 +15646,7 @@ LAB_14120bedd:
                              "Path_GetNumClaimedOverlapNodes( overlapNode, nodeTeam ) doesn\'t index ARRAY_COUNT( overlapNode->constant.wOverlapNode ) + 1\n\t%i not in [0, %i)"
                             );
         }
-        if (ppVar14 != (pathnode_t *)0x0) {
+        if (node != (pathnode_t *)0x0) {
           iVar5 = BG_BotSystemEnabled();
           if (iVar5 != 0) {
             SV_GameMP_GetGameType();
@@ -15671,11 +15677,11 @@ LAB_14120bedd:
       bVar3 = false;
       uVar11 = uVar4;
     }
-    lVar15 = lVar16;
+    lVar14 = lVar15;
     if (bVar3) {
-      lVar15 = 0;
+      lVar14 = 0;
     }
-    if (ppVar14 == (pathnode_t *)0x0) {
+    if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x192,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -15693,7 +15699,7 @@ LAB_14120bedd:
       uVar10 = (uVar10 != 0) + 1;
     }
     if (uVar10 <= uVar11) {
-      if (ppVar14 != (pathnode_t *)0x0) {
+      if (node != (pathnode_t *)0x0) {
         iVar5 = BG_BotSystemEnabled();
         if (iVar5 != 0) {
           SV_GameMP_GetGameType();
@@ -15710,7 +15716,7 @@ LAB_14120bedd:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                          ASSERT_TYPE_ASSERT,"(node)","%s");
     }
-    if ((ppVar14->constant).wOverlapNode[(ulonglong)(ppVar14->dynamic).wOverlapCount[lVar15] - 1] ==
+    if ((node->constant).wOverlapNode[(ulonglong)(node->dynamic).wOverlapCount[lVar14] - 1] ==
         0xffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x26a9,
@@ -15721,7 +15727,7 @@ LAB_14120bedd:
     local_res8 = local_res8 + 1;
     local_res18 = local_res18 + 1;
   } while (local_res8 < 2);
-  Path_ClaimNodeInternal(param_1,param_2);
+  Path_ClaimNodeInternal(claimNode,claimer);
   return;
 }
 
@@ -15748,7 +15754,7 @@ LAB_14120bedd:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl Path_RevokeClaim(pathnode_t *param_1,sentient_s *param_2)
+void __cdecl Path_RevokeClaim(pathnode_t *node,sentient_s *pNewClaimer)
 
 {
   bool bVar1;
@@ -15758,8 +15764,8 @@ void __cdecl Path_RevokeClaim(pathnode_t *param_1,sentient_s *param_2)
   sentient_s *psVar4;
   AIWrapper local_58;
   
-  iVar2 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-  this = Path_NodeOwnerSentHandleConst(param_1,iVar2);
+  iVar2 = Path_GetNodeTeam((team_t)*(undefined4 *)&pNewClaimer->eTeam);
+  this = Path_NodeOwnerSentHandleConst(node,iVar2);
   iVar3 = SentientHandle::isDefined(this);
   if (iVar3 != 0) {
     iVar3 = BG_ActorOrAgentSystemEnabled();
@@ -15768,20 +15774,20 @@ void __cdecl Path_RevokeClaim(pathnode_t *param_1,sentient_s *param_2)
       psVar4 = SentientHandle::sentient(this);
       AIWrapper::AIWrapper(&local_58,psVar4->ent);
       if ((local_58.m_pAI == (AIScriptedInterface *)0x0) &&
-         (iVar3 = SV_BotIsBotEnt(param_2->ent), iVar3 == 0)) {
+         (iVar3 = SV_BotIsBotEnt(pNewClaimer->ent), iVar3 == 0)) {
         return;
       }
     }
     psVar4 = SentientHandle::sentient(this);
-    if ((psVar4 != param_2) && (bVar1 = Path_NodeIsClaimed(param_1,iVar2), bVar1)) {
+    if ((psVar4 != pNewClaimer) && (bVar1 = Path_NodeIsClaimed(node,iVar2), bVar1)) {
       psVar4 = SentientHandle::sentient(this);
-      Sentient_NodeClaimRevoked(psVar4,param_1);
-      if (param_1 == (pathnode_t *)0x0) {
+      Sentient_NodeClaimRevoked(psVar4,node);
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x1bc,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      iVar2 = Path_NodeGetFreeTime(param_1,iVar2);
+      iVar2 = Path_NodeGetFreeTime(node,iVar2);
       if (iVar2 == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x26c8,
@@ -15815,55 +15821,55 @@ void __cdecl Path_RevokeClaim(pathnode_t *param_1,sentient_s *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Path_ForceClaimNode(pathnode_t *param_1,sentient_s *param_2)
+void __cdecl Path_ForceClaimNode(pathnode_t *node,sentient_s *claimer)
 
 {
   ushort uVar1;
   bool bVar2;
+  int nodeTeam;
   int iVar3;
-  int iVar4;
   SentientHandle *this;
-  sentient_s *psVar5;
+  sentient_s *psVar4;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x26d1,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  if (param_2 != (sentient_s *)0x0) {
-    iVar3 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_2->eTeam);
-    if ((param_2->pClaimedNode != (pathnode_t *)0x0) && (param_2->pClaimedNode != param_1)) {
-      Path_RelinquishNode(param_2,5000);
+  if (claimer != (sentient_s *)0x0) {
+    nodeTeam = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
+    if ((claimer->pClaimedNode != (pathnode_t *)0x0) && (claimer->pClaimedNode != node)) {
+      Path_RelinquishNode(claimer,5000);
     }
-    this = Path_NodeOwnerSentHandle(param_1,iVar3);
-    iVar4 = SentientHandle::isDefined(this);
-    if ((iVar4 == 0) || (psVar5 = SentientHandle::sentient(this), psVar5 != param_2)) {
-      Path_RevokeClaim(param_1,param_2);
-      uVar1 = (param_1->constant).wOverlapNode[0];
+    this = Path_NodeOwnerSentHandle(node,nodeTeam);
+    iVar3 = SentientHandle::isDefined(this);
+    if ((iVar3 == 0) || (psVar4 = SentientHandle::sentient(this), psVar4 != claimer)) {
+      Path_RevokeClaim(node,claimer);
+      uVar1 = (node->constant).wOverlapNode[0];
       if (uVar1 != 0xffff) {
-        Path_RevokeClaim(pathData.nodes + uVar1,param_2);
-        uVar1 = (param_1->constant).wOverlapNode[1];
+        Path_RevokeClaim(pathData.nodes + uVar1,claimer);
+        uVar1 = (node->constant).wOverlapNode[1];
         if (uVar1 != 0xffff) {
-          Path_RevokeClaim(pathData.nodes + uVar1,param_2);
+          Path_RevokeClaim(pathData.nodes + uVar1,claimer);
         }
       }
-      bVar2 = Path_NodeIsClaimed(param_1,iVar3);
+      bVar2 = Path_NodeIsClaimed(node,nodeTeam);
       if (!bVar2) {
-        SentientHandle::setSentient(this,param_2);
-        Path_NodeSetFreeTime_Claimed(param_1,iVar3);
-        uVar1 = (param_1->constant).wOverlapNode[0];
+        SentientHandle::setSentient(this,claimer);
+        Path_NodeSetFreeTime_Claimed(node,nodeTeam);
+        uVar1 = (node->constant).wOverlapNode[0];
         if (uVar1 != 0xffff) {
-          Path_MarkNodeOverlap(pathData.nodes + uVar1,iVar3);
-          uVar1 = (param_1->constant).wOverlapNode[1];
+          Path_MarkNodeOverlap(pathData.nodes + uVar1,nodeTeam);
+          uVar1 = (node->constant).wOverlapNode[1];
           if (uVar1 != 0xffff) {
-            Path_MarkNodeOverlap(pathData.nodes + uVar1,iVar3);
+            Path_MarkNodeOverlap(pathData.nodes + uVar1,nodeTeam);
           }
         }
-        Path_ClaimNodeInternal(param_1,param_2);
+        Path_ClaimNodeInternal(node,claimer);
       }
     }
-    else if (param_2->pClaimedNode != param_1) {
-      Path_ClaimNode(param_1,param_2);
+    else if (claimer->pClaimedNode != node) {
+      Path_ClaimNode(node,claimer);
     }
     return;
   }
@@ -15890,10 +15896,10 @@ void __cdecl Path_ForceClaimNode(pathnode_t *param_1,sentient_s *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Path_RelinquishNodeNow(sentient_s *param_1)
+void __cdecl Path_RelinquishNodeNow(sentient_s *claimer)
 
 {
-  Path_RelinquishNode(param_1,0);
+  Path_RelinquishNode(claimer,0);
   return;
 }
 
@@ -15915,10 +15921,10 @@ void __cdecl Path_RelinquishNodeNow(sentient_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Path_RelinquishNodeSoon(sentient_s *param_1)
+void __cdecl Path_RelinquishNodeSoon(sentient_s *claimer)
 
 {
-  Path_RelinquishNode(param_1,5000);
+  Path_RelinquishNode(claimer,5000);
   return;
 }
 
@@ -15968,7 +15974,7 @@ void __cdecl Path_RelinquishNodeSoon(sentient_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_RelinquishNode(sentient_s *param_1,int param_2)
+void __cdecl Path_RelinquishNode(sentient_s *claimer,int timeUntilRelinquished)
 
 {
   uint uVar1;
@@ -15987,13 +15993,13 @@ void __cdecl Path_RelinquishNode(sentient_s *param_1,int param_2)
   bool bVar14;
   AIWrapper local_78;
   
-  ppVar11 = param_1->pClaimedNode;
+  ppVar11 = claimer->pClaimedNode;
   if (ppVar11 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2722,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = Path_GetNodeTeam((team_t)*(undefined4 *)&param_1->eTeam);
+  uVar1 = Path_GetNodeTeam((team_t)*(undefined4 *)&claimer->eTeam);
   pSVar5 = Path_NodeOwnerSentHandle(ppVar11,uVar1);
   iVar2 = Path_NodeMaxNumTeamOwners(ppVar11);
   uVar10 = 0;
@@ -16001,7 +16007,7 @@ void __cdecl Path_RelinquishNode(sentient_s *param_1,int param_2)
   uVar8 = uVar1;
   if ((1 < iVar2) &&
      ((iVar2 = SentientHandle::isDefined(pSVar5), iVar2 == 0 ||
-      (psVar6 = SentientHandle::sentient(pSVar5), psVar6 != param_1)))) {
+      (psVar6 = SentientHandle::sentient(pSVar5), psVar6 != claimer)))) {
     while( true ) {
       if (ppVar11 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -16026,7 +16032,7 @@ void __cdecl Path_RelinquishNode(sentient_s *param_1,int param_2)
         pSVar5 = Path_NodeOwnerSentHandle(ppVar11,uVar10);
         psVar6 = SentientHandle::sentient(pSVar5);
         uVar8 = uVar10;
-        if (psVar6 == param_1) break;
+        if (psVar6 == claimer) break;
       }
       uVar10 = uVar10 + 1;
     }
@@ -16038,20 +16044,20 @@ void __cdecl Path_RelinquishNode(sentient_s *param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(nodeOwnerSentHandle->isDefined())","%s");
   }
   psVar6 = SentientHandle::sentient(pSVar5);
-  if (psVar6 != param_1) {
+  if (psVar6 != claimer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x273f,
                        ASSERT_TYPE_ASSERT,"(nodeOwnerSentHandle->sentient() == claimer)","%s");
   }
-  Sentient_SetPrevClaimNode(param_1);
-  param_1->pClaimedNode = (pathnode_t *)0x0;
-  GScr_Notify(param_1->ent,scr_const.node_relinquished,0);
-  AIWrapper::AIWrapper(&local_78,param_1->ent);
+  Sentient_SetPrevClaimNode(claimer);
+  claimer->pClaimedNode = (pathnode_t *)0x0;
+  GScr_Notify(claimer->ent,scr_const.node_relinquished,0);
+  AIWrapper::AIWrapper(&local_78,claimer->ent);
   if (local_78.m_pAI != (AIScriptedInterface *)0x0) {
-    param_1->bNearestNodeValid = '\0';
+    claimer->bNearestNodeValid = '\0';
   }
-  if (0 < param_2) {
-    iVar4 = level.time + param_2;
+  if (0 < timeUntilRelinquished) {
+    iVar4 = level.time + timeUntilRelinquished;
   }
   Path_NodeSetFreeTime(ppVar11,uVar8,iVar4);
   SentientHandle::setSentient(pSVar5,(sentient_s *)0x0);
@@ -16269,43 +16275,43 @@ void __cdecl Path_RelinquishNode(sentient_s *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_MarkNodeInvalid(pathnode_t *param_1,team_t param_2,int param_3)
+void __cdecl Path_MarkNodeInvalid(pathnode_t *node,team_t eTeam,int invalidTime)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint nodeTeam;
+  int iVar2;
   int iVar3;
-  int iVar4;
   SentientHandle *this;
-  sentient_s *psVar5;
-  char *pcVar6;
-  byte *pbVar7;
+  sentient_s *psVar4;
+  char *pcVar5;
+  byte *pbVar6;
   SentientHandle *this_00;
-  uint uVar8;
+  uint uVar7;
   undefined7 in_register_00000011;
-  uint uVar9;
-  longlong lVar10;
-  pathnode_t *ppVar11;
-  int iVar12;
-  ushort *puVar13;
+  uint uVar8;
+  longlong lVar9;
+  pathnode_t *node_00;
+  int iVar10;
+  ushort *puVar11;
   
-  uVar2 = Path_GetNodeTeam(param_2);
-  if (param_1 == (pathnode_t *)0x0) {
+  nodeTeam = Path_GetNodeTeam(eTeam);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2770,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  this = Path_NodeOwnerSentHandleConst(param_1,uVar2);
-  iVar3 = SentientHandle::isDefined(this);
-  iVar12 = (int)CONCAT71(in_register_00000011,param_2);
-  if (((iVar3 != 0) && (psVar5 = SentientHandle::sentient(this), *(int *)&psVar5->eTeam == iVar12))
-     && (psVar5 = SentientHandle::sentient(this), psVar5->pClaimedNode != (pathnode_t *)0x0)) {
-    psVar5 = SentientHandle::sentient(this);
-    Path_RelinquishNode(psVar5,0);
+  this = Path_NodeOwnerSentHandleConst(node,nodeTeam);
+  iVar2 = SentientHandle::isDefined(this);
+  iVar10 = (int)CONCAT71(in_register_00000011,eTeam);
+  if (((iVar2 != 0) && (psVar4 = SentientHandle::sentient(this), *(int *)&psVar4->eTeam == iVar10))
+     && (psVar4 = SentientHandle::sentient(this), psVar4->pClaimedNode != (pathnode_t *)0x0)) {
+    psVar4 = SentientHandle::sentient(this);
+    Path_RelinquishNode(psVar4,0);
   }
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  iVar3 = 0;
-  if (bVar1 + 2 <= uVar2) {
+  iVar2 = 0;
+  if (bVar1 + 2 <= nodeTeam) {
     Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2778,
@@ -16315,54 +16321,54 @@ void __cdecl Path_MarkNodeInvalid(pathnode_t *param_1,team_t param_2,int param_3
                        "nodeTeam doesn\'t index Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ) ? MAX_NODE_TEAMS_SP : MAX_NODE_TEAMS_MP\n\t%i not in [0, %i)"
                       );
   }
-  (param_1->dynamic).iValidTime[(int)uVar2] = level.time + param_3;
-  iVar4 = Path_GetNumClaimedOverlapNodes(param_1,uVar2);
-  if (iVar4 == 0) {
-    Path_NodeSetFreeTime(param_1,uVar2,0);
-    puVar13 = (param_1->constant).wOverlapNode;
+  (node->dynamic).iValidTime[(int)nodeTeam] = level.time + invalidTime;
+  iVar3 = Path_GetNumClaimedOverlapNodes(node,nodeTeam);
+  if (iVar3 == 0) {
+    Path_NodeSetFreeTime(node,nodeTeam,0);
+    puVar11 = (node->constant).wOverlapNode;
     do {
-      if (*puVar13 == 0xffff) break;
-      ppVar11 = pathData.nodes + *puVar13;
-      iVar4 = BG_BotSystemEnabled();
-      if ((iVar4 == 0) ||
-         (((pcVar6 = SV_GameMP_GetGameType(), *pcVar6 == 'b' && (pcVar6[1] == 'r')) &&
-          (pcVar6[2] == '\0')))) {
-        uVar9 = 0;
+      if (*puVar11 == 0xffff) break;
+      node_00 = pathData.nodes + *puVar11;
+      iVar3 = BG_BotSystemEnabled();
+      if ((iVar3 == 0) ||
+         (((pcVar5 = SV_GameMP_GetGameType(), *pcVar5 == 'b' && (pcVar5[1] == 'r')) &&
+          (pcVar5[2] == '\0')))) {
+        uVar8 = 0;
         bVar1 = true;
       }
       else {
         bVar1 = false;
-        uVar9 = uVar2;
+        uVar8 = nodeTeam;
       }
-      lVar10 = (longlong)(int)uVar2;
+      lVar9 = (longlong)(int)nodeTeam;
       if (bVar1) {
-        lVar10 = 0;
+        lVar9 = 0;
       }
-      if (ppVar11 == (pathnode_t *)0x0) {
+      if (node_00 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x192,
                            ASSERT_TYPE_ASSERT,"(node)","%s");
       }
-      iVar4 = BG_BotSystemEnabled();
-      if (iVar4 == 0) {
-        uVar8 = 1;
+      iVar3 = BG_BotSystemEnabled();
+      if (iVar3 == 0) {
+        uVar7 = 1;
       }
       else {
-        pbVar7 = (byte *)SV_GameMP_GetGameType();
-        uVar8 = *pbVar7 - 0x62;
-        if ((uVar8 == 0) && (uVar8 = pbVar7[1] - 0x72, uVar8 == 0)) {
-          uVar8 = (uint)pbVar7[2];
+        pbVar6 = (byte *)SV_GameMP_GetGameType();
+        uVar7 = *pbVar6 - 0x62;
+        if ((uVar7 == 0) && (uVar7 = pbVar6[1] - 0x72, uVar7 == 0)) {
+          uVar7 = (uint)pbVar6[2];
         }
-        uVar8 = (uVar8 != 0) + 1;
+        uVar7 = (uVar7 != 0) + 1;
       }
-      if (uVar8 <= uVar9) {
-        if (ppVar11 == (pathnode_t *)0x0) {
+      if (uVar7 <= uVar8) {
+        if (node_00 == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        iVar3 = BG_BotSystemEnabled();
-        if (iVar3 != 0) {
+        iVar2 = BG_BotSystemEnabled();
+        if (iVar2 != 0) {
           SV_GameMP_GetGameType();
         }
                     /* WARNING: Subroutine does not return */
@@ -16373,22 +16379,22 @@ void __cdecl Path_MarkNodeInvalid(pathnode_t *param_1,team_t param_2,int param_3
                            "nodeTeamAdjusted doesn\'t index Path_NodeMaxNumTeamOwners( node )\n\t%i not in [0, %i)"
                           );
       }
-      if (((ppVar11->dynamic).wOverlapCount[lVar10] == '\0') &&
-         (bVar1 = Path_NodeIsClaimed(ppVar11,uVar2), !bVar1)) {
-        this_00 = Path_NodeOwnerSentHandle(ppVar11,uVar2);
-        iVar4 = SentientHandle::isDefined(this_00);
-        if ((iVar4 != 0) &&
-           (psVar5 = SentientHandle::sentient(this_00), *(int *)&psVar5->eTeam == iVar12)) {
+      if (((node_00->dynamic).wOverlapCount[lVar9] == '\0') &&
+         (bVar1 = Path_NodeIsClaimed(node_00,nodeTeam), !bVar1)) {
+        this_00 = Path_NodeOwnerSentHandle(node_00,nodeTeam);
+        iVar3 = SentientHandle::isDefined(this_00);
+        if ((iVar3 != 0) &&
+           (psVar4 = SentientHandle::sentient(this_00), *(int *)&psVar4->eTeam == iVar10)) {
           SentientHandle::setSentient(this_00,(sentient_s *)0x0);
         }
-        Path_NodeSetFreeTime(ppVar11,uVar2,0);
+        Path_NodeSetFreeTime(node_00,nodeTeam,0);
       }
-      iVar3 = iVar3 + 1;
-      puVar13 = puVar13 + 1;
-    } while (iVar3 < 2);
+      iVar2 = iVar2 + 1;
+      puVar11 = puVar11 + 1;
+    } while (iVar2 < 2);
   }
-  iVar3 = SentientHandle::isDefined(this);
-  if ((iVar3 != 0) && (psVar5 = SentientHandle::sentient(this), *(int *)&psVar5->eTeam == iVar12)) {
+  iVar2 = SentientHandle::isDefined(this);
+  if ((iVar2 != 0) && (psVar4 = SentientHandle::sentient(this), *(int *)&psVar4->eTeam == iVar10)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2794,
                        ASSERT_TYPE_ASSERT,
@@ -16430,7 +16436,7 @@ void __cdecl Path_MarkNodeInvalid(pathnode_t *param_1,team_t param_2,int param_3
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_ActorMarkNodeDangerous(pathnode_t *param_1,team_t param_2)
+void __cdecl Path_ActorMarkNodeDangerous(pathnode_t *node,team_t eTeam)
 
 {
   ushort uVar1;
@@ -16439,8 +16445,8 @@ void __cdecl Path_ActorMarkNodeDangerous(pathnode_t *param_1,team_t param_2)
   ushort *puVar4;
   int iVar5;
   
-  uVar2 = Path_GetNodeTeam(param_2);
-  if (param_1 == (pathnode_t *)0x0) {
+  uVar2 = Path_GetNodeTeam(eTeam);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x279e,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
@@ -16453,10 +16459,10 @@ void __cdecl Path_ActorMarkNodeDangerous(pathnode_t *param_1,team_t param_2)
                          ASSERT_TYPE_ASSERT,"(BG_ActorOrAgentSystemEnabled())",
                          "%s\n\tAccess to pathnode_dynamic_t::actors");
     }
-    puVar4 = (param_1->constant).wOverlapNode;
+    puVar4 = (node->constant).wOverlapNode;
     iVar5 = 0;
     iVar3 = level.time + 15000;
-    *(int *)((param_1->dynamic).wOverlapCount + (longlong)(int)uVar2 * 4 + 3) = iVar3;
+    *(int *)((node->dynamic).wOverlapCount + (longlong)(int)uVar2 * 4 + 3) = iVar3;
     do {
       uVar1 = *puVar4;
       if (uVar1 == 0xffff) {
@@ -16510,7 +16516,7 @@ void __cdecl Path_ActorMarkNodeDangerous(pathnode_t *param_1,team_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *param_1,team_t param_2)
+void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *node,team_t eTeam)
 
 {
   ushort uVar1;
@@ -16522,12 +16528,12 @@ void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *param_1,team_t
   int iVar7;
   bitarray_base<bitarray<224>_> *this;
   int iVar8;
-  pathnode_t *ppVar9;
+  pathnode_t *node_00;
   undefined7 in_register_00000011;
-  longlong lVar10;
+  longlong lVar9;
   
-  uVar4 = Path_GetNodeTeam(param_2);
-  if (param_1 == (pathnode_t *)0x0) {
+  uVar4 = Path_GetNodeTeam(eTeam);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x27b8,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
@@ -16539,7 +16545,7 @@ void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *param_1,team_t
   else {
     this = (bitarray_base<bitarray<224>_> *)Com_TeamsMP_GetAllTeamFlags();
   }
-  bVar3 = bitarray_base<bitarray<224>_>::testBit(this,(uint)CONCAT71(in_register_00000011,param_2));
+  bVar3 = bitarray_base<bitarray<224>_>::testBit(this,(uint)CONCAT71(in_register_00000011,eTeam));
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x27b9,
@@ -16555,18 +16561,18 @@ void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *param_1,team_t
   }
   iVar5 = level.time + 60000;
   if (uVar4 < 3) {
-    iVar6 = Path_ActorIsDangerousNode(param_1,param_2);
+    iVar6 = Path_ActorIsDangerousNode(node,eTeam);
     iVar8 = iVar2 + 15000;
     if (iVar6 != 0) {
       iVar8 = iVar5;
     }
-    *(int *)((param_1->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3) = iVar8;
+    *(int *)((node->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3) = iVar8;
     iVar8 = 0;
-    if ((param_1->constant).totalLinkCount != 0) {
-      lVar10 = 0;
+    if ((node->constant).totalLinkCount != 0) {
+      lVar9 = 0;
       do {
-        ppVar9 = (pathnode_t *)0x0;
-        uVar1 = *(ushort *)(((param_1->constant).Links)->ubBadPlaceCount + lVar10 + -5);
+        node_00 = (pathnode_t *)0x0;
+        uVar1 = *(ushort *)(((node->constant).Links)->ubBadPlaceCount + lVar9 + -5);
         if (uVar1 != 0xffff) {
           if (g_path.actualNodeCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -16575,17 +16581,17 @@ void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *param_1,team_t
                                "(unsigned)( index ) < (unsigned)( g_path.actualNodeCount )",
                                "index doesn\'t index g_path.actualNodeCount\n\t%i not in [0, %i)");
           }
-          ppVar9 = pathData.nodes + uVar1;
+          node_00 = pathData.nodes + uVar1;
         }
-        iVar7 = Path_ActorIsDangerousNode(ppVar9,param_2);
+        iVar7 = Path_ActorIsDangerousNode(node_00,eTeam);
         iVar6 = iVar2 + 15000;
         if (iVar7 != 0) {
           iVar6 = iVar5;
         }
         iVar8 = iVar8 + 1;
-        *(int *)((ppVar9->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3) = iVar6;
-        lVar10 = lVar10 + 0xc;
-      } while (iVar8 < (int)(uint)(param_1->constant).totalLinkCount);
+        *(int *)((node_00->dynamic).wOverlapCount + (longlong)(int)uVar4 * 4 + 3) = iVar6;
+        lVar9 = lVar9 + 0xc;
+      } while (iVar8 < (int)(uint)(node->constant).totalLinkCount);
     }
     return;
   }
@@ -16628,14 +16634,14 @@ void __cdecl Path_ActorMarkAllConnectedNodesDangerous(pathnode_t *param_1,team_t
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Path_ActorIsDangerousNode(pathnode_t *param_1,team_t param_2)
+int __cdecl Path_ActorIsDangerousNode(pathnode_t *node,team_t eTeam)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = Path_GetNodeTeam(param_2);
-  if (param_1 == (pathnode_t *)0x0) {
+  uVar1 = Path_GetNodeTeam(eTeam);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x27d7,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
@@ -16656,8 +16662,8 @@ int __cdecl Path_ActorIsDangerousNode(pathnode_t *param_1,team_t param_2)
                        ASSERT_TYPE_ASSERT,"(BG_ActorOrAgentSystemEnabled())",
                        "%s\n\tAccess to pathnode_dynamic_t::actors");
   }
-  return (uint)(level.time <
-               *(int *)((param_1->dynamic).wOverlapCount + (longlong)(int)uVar1 * 4 + 3));
+  return (uint)(level.time < *(int *)((node->dynamic).wOverlapCount + (longlong)(int)uVar1 * 4 + 3))
+  ;
 }
 
 
@@ -16690,14 +16696,14 @@ int __cdecl Path_ActorIsDangerousNode(pathnode_t *param_1,team_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Path_ActorIsReallyDangerousNode(pathnode_t *param_1,team_t param_2)
+int __cdecl Path_ActorIsReallyDangerousNode(pathnode_t *node,team_t eTeam)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = Path_GetNodeTeam(param_2);
-  if (param_1 == (pathnode_t *)0x0) {
+  uVar1 = Path_GetNodeTeam(eTeam);
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x27e3,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
@@ -16719,23 +16725,23 @@ int __cdecl Path_ActorIsReallyDangerousNode(pathnode_t *param_1,team_t param_2)
                        "%s\n\tAccess to pathnode_dynamic_t::actors");
   }
   return (int)(level.time + 15000 <
-              *(int *)((param_1->dynamic).wOverlapCount + (longlong)(int)uVar1 * 4 + 3));
+              *(int *)((node->dynamic).wOverlapCount + (longlong)(int)uVar1 * 4 + 3));
 }
 
 
 // 1412152C0  Path_IsNodeTraversal  (game/pathnode.cpp:10220)
 
-int __cdecl Path_IsNodeTraversal(pathnode_t *param_1)
+int __cdecl Path_IsNodeTraversal(pathnode_t *node)
 
 {
   ushort uVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x280a,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (node->constant).type;
   if ((1 < (ushort)(uVar1 - 0x10)) && (1 < (ushort)(uVar1 - 0x1b))) {
     return 0;
   }
@@ -16745,32 +16751,32 @@ int __cdecl Path_IsNodeTraversal(pathnode_t *param_1)
 
 // 141215470  Path_IsNodeTraversalOrOverlapsTraversal  (game/pathnode.cpp:10226)
 
-int __cdecl Path_IsNodeTraversalOrOverlapsTraversal(pathnode_t *param_1)
+int __cdecl Path_IsNodeTraversalOrOverlapsTraversal(pathnode_t *node)
 
 {
   int iVar1;
   int iVar2;
-  pathnode_t *ppVar3;
-  ushort *puVar4;
+  pathnode_t *node_00;
+  ushort *puVar3;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x27f3,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  iVar1 = Path_IsNodeTraversal(param_1);
+  iVar1 = Path_IsNodeTraversal(node);
   if (iVar1 == 0) {
     iVar1 = 0;
-    puVar4 = (param_1->constant).wOverlapNode;
+    puVar3 = (node->constant).wOverlapNode;
     while( true ) {
-      if (*puVar4 == 0xffff) {
+      if (*puVar3 == 0xffff) {
         return 0;
       }
-      ppVar3 = Path_ConvertIndexToNode(*puVar4);
-      iVar2 = Path_IsNodeTraversal(ppVar3);
+      node_00 = Path_ConvertIndexToNode(*puVar3);
+      iVar2 = Path_IsNodeTraversal(node_00);
       if (iVar2 != 0) break;
       iVar1 = iVar1 + 1;
-      puVar4 = puVar4 + 1;
+      puVar3 = puVar3 + 1;
       if (1 < iVar1) {
         return 0;
       }
@@ -16783,17 +16789,17 @@ int __cdecl Path_IsNodeTraversalOrOverlapsTraversal(pathnode_t *param_1)
 
 // 141215350  Path_IsNodeTraversalBegin  (game/pathnode.cpp:10249)
 
-int __cdecl Path_IsNodeTraversalBegin(pathnode_t *param_1)
+int __cdecl Path_IsNodeTraversalBegin(pathnode_t *node)
 
 {
   ushort uVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x280a,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (node->constant).type;
   if ((uVar1 != 0x10) && (uVar1 != 0x1b)) {
     return 0;
   }
@@ -16803,17 +16809,17 @@ int __cdecl Path_IsNodeTraversalBegin(pathnode_t *param_1)
 
 // 1412153E0  Path_IsNodeTraversalEnd  (game/pathnode.cpp:10260)
 
-int __cdecl Path_IsNodeTraversalEnd(pathnode_t *param_1)
+int __cdecl Path_IsNodeTraversalEnd(pathnode_t *node)
 
 {
   ushort uVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2815,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).type;
+  uVar1 = (node->constant).type;
   if ((uVar1 != 0x11) && (uVar1 != 0x1c)) {
     return 0;
   }
@@ -16825,7 +16831,7 @@ int __cdecl Path_IsNodeTraversalEnd(pathnode_t *param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 
-ai_stance_e __cdecl Path_AllowedStancesForNode(pathnode_t *param_1)
+ai_stance_e __cdecl Path_AllowedStancesForNode(pathnode_t *node)
 
 {
   uint uVar1;
@@ -16833,12 +16839,12 @@ ai_stance_e __cdecl Path_AllowedStancesForNode(pathnode_t *param_1)
   ai_stance_e aVar3;
   longlong lVar4;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2822,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
   }
-  uVar1 = (param_1->constant).spawnflags;
+  uVar1 = (node->constant).spawnflags;
   aVar3 = ~(uVar1 >> 2) & STANCE_STAND;
   aVar2 = aVar3 | STANCE_PRONE;
   if ((uVar1 & 8) == 0) {
@@ -16849,9 +16855,9 @@ ai_stance_e __cdecl Path_AllowedStancesForNode(pathnode_t *param_1)
     aVar3 = aVar2;
   }
   if (aVar3 == STANCE_BAD) {
-    vtos(&(param_1->constant).vLocalOrigin);
-    lVar4 = ((longlong)param_1 - (longlong)pathData.nodes) / 6 +
-            ((longlong)param_1 - (longlong)pathData.nodes >> 0x3f);
+    vtos(&(node->constant).vLocalOrigin);
+    lVar4 = ((longlong)node - (longlong)pathData.nodes) / 6 +
+            ((longlong)node - (longlong)pathData.nodes >> 0x3f);
     if (g_path.actualNodeCount <= (uint)((int)(lVar4 >> 5) - (int)(lVar4 >> 0x3f))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x14d1,
@@ -16873,16 +16879,16 @@ ai_stance_e __cdecl Path_AllowedStancesForNode(pathnode_t *param_1)
 // global g_path 14c8e1ea4 HighGlobal uint (4)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-ushort __cdecl Path_SaveIndex(pathnode_t *param_1)
+ushort __cdecl Path_SaveIndex(pathnode_t *node)
 
 {
   ushort uVar1;
   
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
     return 0xffff;
   }
-  if ((pathData.nodes <= param_1) && (param_1 < pathData.nodes + g_path.actualNodeCount)) {
-    uVar1 = Path_ConvertNodeToIndex(param_1);
+  if ((pathData.nodes <= node) && (node < pathData.nodes + g_path.actualNodeCount)) {
+    uVar1 = Path_ConvertNodeToIndex(node);
     return uVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -16898,16 +16904,16 @@ ushort __cdecl Path_SaveIndex(pathnode_t *param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-pathnode_t * __cdecl Path_LoadNode(ushort param_1)
+pathnode_t * __cdecl Path_LoadNode(ushort index)
 
 {
-  if (param_1 == 0xffff) {
+  if (index == 0xffff) {
     return (pathnode_t *)0x0;
   }
-  if (g_path.actualNodeCount < param_1) {
+  if (g_path.actualNodeCount < index) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143fa6a78);
   }
-  return pathData.nodes + param_1;
+  return pathData.nodes + index;
 }
 
 
@@ -16928,16 +16934,16 @@ pathnode_t * __cdecl Path_LoadNode(ushort param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Path_ConnectPathsForEntity(gentity_s *param_1)
+void __cdecl Path_ConnectPathsForEntity(gentity_s *ent)
 
 {
-  Nav_DestroyObstacleByEnt(param_1);
-  if (((param_1->flags).m_flags[0] >> 6 & 1) == 0) {
+  Nav_DestroyObstacleByEnt(ent);
+  if (((ent->flags).m_flags[0] >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x284f,
                        ASSERT_TYPE_ASSERT,"(Path_IsDynamicBlockingEntity( ent ))","%s");
   }
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x100;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x100;
   return;
 }
 
@@ -16951,13 +16957,13 @@ void __cdecl Path_ConnectPathsForEntity(gentity_s *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl Path_IsNodeDisconnected(ushort param_1)
+bool __cdecl Path_IsNodeDisconnected(ushort nodeIndex)
 
 {
   bool bVar1;
-  pathnode_t *this;
-  tacpoint_t *ptVar2;
-  AreaHandle *this_00;
+  pathnode_t *pNode;
+  tacpoint_t *pPoint;
+  AreaHandle *this;
   undefined1 auStackY_c8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -16965,22 +16971,22 @@ bool __cdecl Path_IsNodeDisconnected(ushort param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (pathData.nodeCount <= param_1) {
+  if (pathData.nodeCount <= nodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2858,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( nodeIndex ) < (unsigned)( pathData.nodeCount )",
                        "nodeIndex doesn\'t index pathData.nodeCount\n\t%i not in [0, %i)");
   }
-  bVar1 = Path_NodeValid(param_1);
-  if ((bVar1) && (pathData.nodes[param_1].dynamic.bInactive == '\0')) {
-    this = Path_ConvertIndexToNode(param_1);
-    ptVar2 = TacGraph_GetPointForPathnode(this);
-    if (ptVar2 == (tacpoint_t *)0x0) {
-      pathnode_t::GetPos(this,&local_88);
-      ptVar2 = TacGraph_FindClosestPoint(&local_88);
-      if (ptVar2 != (tacpoint_t *)0x0) goto LAB_141214c3f;
-      pathnode_t::GetPos(this,&local_78);
+  bVar1 = Path_NodeValid(nodeIndex);
+  if ((bVar1) && (pathData.nodes[nodeIndex].dynamic.bInactive == '\0')) {
+    pNode = Path_ConvertIndexToNode(nodeIndex);
+    pPoint = TacGraph_GetPointForPathnode(pNode);
+    if (pPoint == (tacpoint_t *)0x0) {
+      pathnode_t::GetPos(pNode,&local_88);
+      pPoint = TacGraph_FindClosestPoint(&local_88);
+      if (pPoint != (tacpoint_t *)0x0) goto LAB_141214c3f;
+      pathnode_t::GetPos(pNode,&local_78);
       Nav_GetClosestVerticalPosInMostLikelySpace
                 (&local_78,NAV_LAYER_DOG,15.0,(PathSpec *)0x0,&local_88,(AreaHandle *)0x0);
       if (225.0 < (local_88.v[1] - local_78.v[1]) * (local_88.v[1] - local_78.v[1]) +
@@ -17000,8 +17006,8 @@ LAB_141214c3f:
       local_68.m_linkUsageFlags = 0xffffffff;
       bfx::PenaltyTable::PenaltyTable(&local_68.m_penaltyTable);
       local_68.m_snapMode = SNAP_CLOSEST;
-      this_00 = TacGraph_GetAreaForPoint(ptVar2);
-      bVar1 = bfx::AreaHandle::IsUsable(this_00,&local_68);
+      this = TacGraph_GetAreaForPoint(pPoint);
+      bVar1 = bfx::AreaHandle::IsUsable(this,&local_68);
       if (!bVar1) goto LAB_141214c1c;
     }
     bVar1 = false;
@@ -17064,30 +17070,30 @@ uint __cdecl Path_GetMaskSolidDisconnectPathMask(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl Path_DisconnectPathsForEntity(gentity_s *param_1,bool param_2)
+void __cdecl Path_DisconnectPathsForEntity(gentity_s *ent,bool bNow)
 
 {
   nav_space_s *pnVar1;
   
-  if (((param_1->flags).m_flags[0] >> 6 & 1) == 0) {
+  if (((ent->flags).m_flags[0] >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2895,
                        ASSERT_TYPE_ASSERT,"(Path_IsDynamicBlockingEntity( ent ))","%s");
   }
-  Nav_DestroyObstacleByEnt(param_1);
-  if (((param_1->flags).m_flags[0] >> 6 & 1) == 0) {
+  Nav_DestroyObstacleByEnt(ent);
+  if (((ent->flags).m_flags[0] >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x284f,
                        ASSERT_TYPE_ASSERT,"(Path_IsDynamicBlockingEntity( ent ))","%s");
   }
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x100;
-  pnVar1 = Nav_GetSpaceByEntity(param_1);
-  pnVar1 = Nav_FindMostLikelySpace(&(param_1->r).currentOrigin,NAV_LAYER_DOG,pnVar1);
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x100;
+  pnVar1 = Nav_GetSpaceByEntity(ent);
+  pnVar1 = Nav_FindMostLikelySpace(&(ent->r).currentOrigin,NAV_LAYER_DOG,pnVar1);
   if (pnVar1 != (nav_space_s *)0x0) {
-    Nav_CreateObstacleByEnt(pnVar1,param_1,15.0,0xffffffff,0xffffe07f,param_2,0);
+    Nav_CreateObstacleByEnt(pnVar1,ent,15.0,0xffffffff,0xffffe07f,bNow,0);
   }
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] & 0xfffffeff;
-  param_1->iDisconnectTime = level.time;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] & 0xfffffeff;
+  ent->iDisconnectTime = level.time;
   return;
 }
 
@@ -17098,7 +17104,7 @@ void __cdecl Path_DisconnectPathsForEntity(gentity_s *param_1,bool param_2)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,int param_3)
+void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *teamflags,int flags,int delta)
 
 {
   pathlink_s *ppVar1;
@@ -17109,8 +17115,8 @@ void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,i
   ulonglong uVar6;
   longlong lVar7;
   uint uVar8;
-  pathnode_t *ppVar9;
-  longlong lVar10;
+  pathnode_t *node;
+  longlong lVar9;
   ushort local_res20;
   int local_68;
   longlong local_60;
@@ -17126,18 +17132,18 @@ void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,i
     do {
       bVar2 = Path_NodeValid(local_res20);
       if (bVar2) {
-        ppVar9 = pathData.nodes + local_res20;
-        iVar3 = Path_BadPlaceAppliesViaFlags(param_2,ppVar9);
+        node = pathData.nodes + local_res20;
+        iVar3 = Path_BadPlaceAppliesViaFlags(flags,node);
         if (iVar3 != 0) {
           local_68 = 0;
-          if ((ppVar9->constant).totalLinkCount != 0) {
+          if ((node->constant).totalLinkCount != 0) {
             local_60 = 0;
             do {
-              ppVar1 = (ppVar9->constant).Links;
+              ppVar1 = (node->constant).Links;
               uVar8 = 1;
               lVar7 = 0;
               uVar6 = 1;
-              lVar10 = 3;
+              lVar9 = 3;
               do {
                 if (0xdf < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -17145,8 +17151,8 @@ void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,i
                                      0x101,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
-                if ((param_1->array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
-                  uVar5 = (uint)ppVar1->ubBadPlaceCount[lVar7 + local_60] + param_3;
+                if ((teamflags->array[uVar6 >> 5] & 0x80000000U >> ((byte)uVar8 & 0x1f)) != 0) {
+                  uVar5 = (uint)ppVar1->ubBadPlaceCount[lVar7 + local_60] + delta;
                   if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",
@@ -17159,11 +17165,11 @@ void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,i
                 uVar8 = uVar8 + 1;
                 uVar6 = uVar6 + 1;
                 lVar7 = lVar7 + 1;
-                lVar10 = lVar10 + -1;
-              } while (lVar10 != 0);
+                lVar9 = lVar9 + -1;
+              } while (lVar9 != 0);
               local_68 = local_68 + 1;
               local_60 = local_60 + 0xc;
-            } while (local_68 < (int)(uint)(ppVar9->constant).totalLinkCount);
+            } while (local_68 < (int)(uint)(node->constant).totalLinkCount);
           }
           bVar2 = Com_GameMode_SupportsFeature(BOTS);
           if (!bVar2) {
@@ -17190,25 +17196,25 @@ void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,i
                               );
           }
           uVar6 = 0;
-          (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink = '\0';
-          if ((ppVar9->constant).totalLinkCount != 0) {
-            ppVar1 = (ppVar9->constant).Links;
+          (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink = '\0';
+          if ((node->constant).totalLinkCount != 0) {
+            ppVar1 = (node->constant).Links;
             do {
               if (ppVar1[uVar6].ubBadPlaceCount[0] != '\0') {
-                (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink =
-                     (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink | 1;
+                (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink =
+                     (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink | 1;
               }
               if (ppVar1[uVar6].ubBadPlaceCount[1] != '\0') {
-                (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink =
-                     (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink | 2;
+                (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink =
+                     (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink | 2;
               }
               if (ppVar1[uVar6].ubBadPlaceCount[2] != '\0') {
-                (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink =
-                     (ppVar9->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink | 4;
+                (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink =
+                     (node->dynamic).field7_0x24.bots.hasGlobalBadPlaceLink | 4;
               }
               uVar8 = (int)uVar6 + 1;
               uVar6 = (ulonglong)uVar8;
-            } while (uVar8 < (ppVar9->constant).totalLinkCount);
+            } while (uVar8 < (node->constant).totalLinkCount);
           }
         }
       }
@@ -17225,54 +17231,54 @@ void __cdecl Path_UpdateGlobalBadPlaceCount(bitarray<224> *param_1,int param_2,i
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRADD 14c8f17c0 -1 192
 
-void __cdecl WriteSpawnedPathNodes(MemoryFile *param_1)
+void __cdecl WriteSpawnedPathNodes(MemoryFile *memFile)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  char *pcVar3;
-  ushort uVar4;
-  int iVar5;
-  pathnode_t *ppVar6;
+  scr_string_t stringValue;
+  bool bVar1;
+  char *string;
+  ushort iNode;
+  int iVar2;
+  pathnode_t *ppVar3;
   uint local_res10 [2];
   
   local_res10[0] = pathData.maxDynamicSpawnedNodeCount;
-  MemFile_WriteData(param_1,4,local_res10);
-  iVar5 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
-  if (iVar5 < 0) {
-    iVar5 = 0;
+  MemFile_WriteData(memFile,4,local_res10);
+  iVar2 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
+  if (iVar2 < 0) {
+    iVar2 = 0;
   }
   if (0 < pathData.maxDynamicSpawnedNodeCount) {
-    uVar4 = (ushort)iVar5;
+    iNode = (ushort)iVar2;
     do {
-      bVar2 = Path_NodeValid(uVar4);
-      if (bVar2) {
+      bVar1 = Path_NodeValid(iNode);
+      if (bVar1) {
         local_res10[0] = CONCAT31(local_res10[0]._1_3_,1);
-        MemFile_WriteData(param_1,1,local_res10);
-        ppVar6 = pathData.nodes + uVar4;
-        MemFile_WriteData(param_1,0xc,&(ppVar6->constant).vLocalOrigin);
-        MemFile_WriteData(param_1,0xc,&(ppVar6->constant).field9_0x2c);
-        local_res10[0] = (uint)(ppVar6->constant).type;
-        MemFile_WriteData(param_1,4,local_res10);
-        local_res10[0] = (ppVar6->constant).spawnflags;
-        MemFile_WriteData(param_1,4,local_res10);
-        local_res10[0] = CONCAT22(local_res10[0]._2_2_,(ppVar6->constant).parent.index);
-        MemFile_WriteData(param_1,2,local_res10);
-        sVar1 = (ppVar6->constant).targetname;
-        if (sVar1 == 0) {
-          MemFile_WriteCString(param_1,"");
+        MemFile_WriteData(memFile,1,local_res10);
+        ppVar3 = pathData.nodes + iNode;
+        MemFile_WriteData(memFile,0xc,&(ppVar3->constant).vLocalOrigin);
+        MemFile_WriteData(memFile,0xc,&(ppVar3->constant).field9_0x2c);
+        local_res10[0] = (uint)(ppVar3->constant).type;
+        MemFile_WriteData(memFile,4,local_res10);
+        local_res10[0] = (ppVar3->constant).spawnflags;
+        MemFile_WriteData(memFile,4,local_res10);
+        local_res10[0] = CONCAT22(local_res10[0]._2_2_,(ppVar3->constant).parent.index);
+        MemFile_WriteData(memFile,2,local_res10);
+        stringValue = (ppVar3->constant).targetname;
+        if (stringValue == 0) {
+          MemFile_WriteCString(memFile,"");
         }
         else {
-          pcVar3 = SL_ConvertToString(sVar1);
-          MemFile_WriteCString(param_1,pcVar3);
+          string = SL_ConvertToString(stringValue);
+          MemFile_WriteCString(memFile,string);
         }
       }
       else {
         local_res10[0] = (uint)local_res10[0]._1_3_ << 8;
-        MemFile_WriteData(param_1,1,local_res10);
+        MemFile_WriteData(memFile,1,local_res10);
       }
-      uVar4 = uVar4 + 1;
-    } while ((int)(uint)(ushort)(uVar4 - (ushort)iVar5) < pathData.maxDynamicSpawnedNodeCount);
+      iNode = iNode + 1;
+    } while ((int)(uint)(ushort)(iNode - (ushort)iVar2) < pathData.maxDynamicSpawnedNodeCount);
   }
   return;
 }
@@ -17284,88 +17290,87 @@ void __cdecl WriteSpawnedPathNodes(MemoryFile *param_1)
 // global pathData 14c8f17c0 HighGlobal pathnode_t * (8)
 // ptradd PTRSUB 14c8f17c0 0 1
 
-void __cdecl ReadSpawnedPathNodes(SaveGame *param_1)
+void __cdecl ReadSpawnedPathNodes(SaveGame *save)
 
 {
   int iVar1;
   scr_string_t sVar2;
-  MemoryFile *pMVar3;
-  char *pcVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  pathnode_t *ppVar7;
-  longlong lVar8;
-  int iVar9;
-  ulonglong uVar10;
-  float fVar11;
+  MemoryFile *memFile;
+  char *str;
+  ulonglong uVar3;
+  longlong lVar4;
+  pathnode_t *pNode;
+  longlong lVar5;
+  int iVar6;
+  ulonglong uVar7;
+  float fVar8;
   char local_res10 [8];
   ushort local_res18 [4];
   int local_res20 [2];
   ushort local_48 [2];
   uint local_44 [3];
   
-  pMVar3 = SaveMemory_GetMemoryFile(param_1);
-  MemFile_ReadData(pMVar3,4,local_res20);
-  lVar6 = (longlong)local_res20[0];
+  memFile = SaveMemory_GetMemoryFile(save);
+  MemFile_ReadData(memFile,4,local_res20);
+  lVar4 = (longlong)local_res20[0];
   if (pathData.maxDynamicSpawnedNodeCount != local_res20[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x292b,
                        ASSERT_TYPE_ASSERT,"(pathData.maxDynamicSpawnedNodeCount == maxSpawnedCount)"
                        ,"%s");
   }
-  iVar9 = 0;
+  iVar6 = 0;
   iVar1 = (g_path.actualNodeCount - pathData.zoneCount) - pathData.maxDynamicSpawnedNodeCount;
   if (0 < local_res20[0]) {
     if (iVar1 < 0) {
       iVar1 = 0;
     }
-    lVar8 = (longlong)iVar1 * 0xc0;
+    lVar5 = (longlong)iVar1 * 0xc0;
     do {
-      MemFile_ReadData(pMVar3,1,local_res10);
+      MemFile_ReadData(memFile,1,local_res10);
       if (local_res10[0] != '\0') {
-        ppVar7 = (pathnode_t *)((longlong)((pathData.nodes)->constant).wOverlapNode + lVar8 + -0x40)
-        ;
-        Path_InitSpawnNode(ppVar7);
-        fVar11 = MemFile_ReadFloat(pMVar3);
-        (ppVar7->constant).vLocalOrigin.v[0] = fVar11;
-        fVar11 = MemFile_ReadFloat(pMVar3);
-        (ppVar7->constant).vLocalOrigin.v[1] = fVar11;
-        fVar11 = MemFile_ReadFloat(pMVar3);
-        (ppVar7->constant).vLocalOrigin.v[2] = fVar11;
-        fVar11 = MemFile_ReadFloat(pMVar3);
-        (ppVar7->constant).field9_0x2c.yaw_orient.fLocalAngle = fVar11;
-        fVar11 = MemFile_ReadFloat(pMVar3);
-        *(float *)((longlong)&(ppVar7->constant).field9_0x2c + 4) = fVar11;
-        fVar11 = MemFile_ReadFloat(pMVar3);
-        *(float *)((longlong)&(ppVar7->constant).field9_0x2c + 8) = fVar11;
-        MemFile_ReadData(pMVar3,4,local_48);
-        (ppVar7->constant).type = local_48[0];
-        MemFile_ReadData(pMVar3,4,local_44);
-        (ppVar7->constant).spawnflags = local_44[0];
-        MemFile_ReadData(pMVar3,2,local_res18);
-        (ppVar7->constant).parent.index = local_res18[0];
-        pcVar4 = MemFile_ReadCString(pMVar3);
-        if (*pcVar4 == '\0') {
+        pNode = (pathnode_t *)((longlong)((pathData.nodes)->constant).wOverlapNode + lVar5 + -0x40);
+        Path_InitSpawnNode(pNode);
+        fVar8 = MemFile_ReadFloat(memFile);
+        (pNode->constant).vLocalOrigin.v[0] = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        (pNode->constant).vLocalOrigin.v[1] = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        (pNode->constant).vLocalOrigin.v[2] = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        (pNode->constant).field9_0x2c.yaw_orient.fLocalAngle = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        *(float *)((longlong)&(pNode->constant).field9_0x2c + 4) = fVar8;
+        fVar8 = MemFile_ReadFloat(memFile);
+        *(float *)((longlong)&(pNode->constant).field9_0x2c + 8) = fVar8;
+        MemFile_ReadData(memFile,4,local_48);
+        (pNode->constant).type = local_48[0];
+        MemFile_ReadData(memFile,4,local_44);
+        (pNode->constant).spawnflags = local_44[0];
+        MemFile_ReadData(memFile,2,local_res18);
+        (pNode->constant).parent.index = local_res18[0];
+        str = MemFile_ReadCString(memFile);
+        if (*str == '\0') {
           sVar2 = 0;
         }
         else {
-          sVar2 = SL_GetString(pcVar4,0);
+          sVar2 = SL_GetString(str,0);
         }
-        (ppVar7->constant).targetname = sVar2;
-        if (0x3f < (ulonglong)(longlong)iVar9) {
+        (pNode->constant).targetname = sVar2;
+        if (0x3f < (ulonglong)(longlong)iVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",
                              0x9f,ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
         }
-        uVar10 = (ulonglong)(longlong)iVar9 >> 6;
-        uVar5 = 0x8000000000000000 >> ((byte)iVar9 & 0x3f);
-        (&g_path.spawnedNodesValid)[uVar10].m_data[0] =
-             ~uVar5 & (&g_path.spawnedNodesValid)[uVar10].m_data[0] | uVar5;
+        uVar7 = (ulonglong)(longlong)iVar6 >> 6;
+        uVar3 = 0x8000000000000000 >> ((byte)iVar6 & 0x3f);
+        (&g_path.spawnedNodesValid)[uVar7].m_data[0] =
+             ~uVar3 & (&g_path.spawnedNodesValid)[uVar7].m_data[0] | uVar3;
       }
-      iVar9 = iVar9 + 1;
-      lVar8 = lVar8 + 0xc0;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      iVar6 = iVar6 + 1;
+      lVar5 = lVar5 + 0xc0;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   return;
 }
@@ -17376,19 +17381,19 @@ void __cdecl ReadSpawnedPathNodes(SaveGame *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Path_CheckValidJumpAngles(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Path_CheckValidJumpAngles(pathnode_t *pNodeFrom,pathnode_t *pNodeTo)
 
 {
-  pathnode_constant_t_u_44 *ppVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
+  pathnode_constant_t_u_44 *angles;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  float fVar3;
+  undefined1 auVar4 [16];
+  float fVar5;
+  undefined1 auVar6 [64];
   undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
+  float fVar8;
   float fVar9;
-  float fVar10;
   undefined1 auStack_d8 [32];
   vec3_t local_b8;
   vec3_t local_a8;
@@ -17396,48 +17401,47 @@ int __cdecl Path_CheckValidJumpAngles(pathnode_t *param_1,pathnode_t *param_2)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_d8;
-  AngleVectors(&(param_1->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_b8);
-  auVar8 = ZEXT464(0x3f800000);
-  auVar7 = ZEXT464(0x80000000);
-  auVar5 = ZEXT416((uint)SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
+  AngleVectors(&(pNodeFrom->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_b8);
+  auVar7 = ZEXT464(0x3f800000);
+  auVar6 = ZEXT464(0x80000000);
+  auVar4 = ZEXT416((uint)SQRT(local_b8.v[0] * local_b8.v[0] + local_b8.v[1] * local_b8.v[1] +
                               local_b8.v[2] * local_b8.v[2]));
-  auVar2 = vcmpss_avx(auVar5,auVar7._0_16_,2);
-  auVar2 = vblendvps_avx(auVar5,auVar8._0_16_,auVar2);
-  fVar6 = 1.0 / auVar2._0_4_;
-  local_b8.v[0] = local_b8.v[0] * fVar6;
-  local_b8.v[2] = local_b8.v[2] * fVar6;
-  local_b8.v[1] = local_b8.v[1] * fVar6;
-  ppVar1 = &(param_2->constant).field9_0x2c;
-  AngleVectors(&ppVar1->angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_a8);
-  auVar5 = ZEXT416((uint)SQRT(local_a8.v[0] * local_a8.v[0] + local_a8.v[1] * local_a8.v[1] +
+  auVar1 = vcmpss_avx(auVar4,auVar6._0_16_,2);
+  auVar1 = vblendvps_avx(auVar4,auVar7._0_16_,auVar1);
+  fVar5 = 1.0 / auVar1._0_4_;
+  local_b8.v[0] = local_b8.v[0] * fVar5;
+  local_b8.v[2] = local_b8.v[2] * fVar5;
+  local_b8.v[1] = local_b8.v[1] * fVar5;
+  angles = &(pNodeTo->constant).field9_0x2c;
+  AngleVectors(&angles->angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_a8);
+  auVar4 = ZEXT416((uint)SQRT(local_a8.v[0] * local_a8.v[0] + local_a8.v[1] * local_a8.v[1] +
                               local_a8.v[2] * local_a8.v[2]));
-  auVar2 = vcmpss_avx(auVar5,auVar7._0_16_,2);
-  auVar2 = vblendvps_avx(auVar5,auVar8._0_16_,auVar2);
-  fVar6 = auVar8._0_4_ / auVar2._0_4_;
-  local_a8.v[0] = local_a8.v[0] * fVar6;
-  local_a8.v[2] = local_a8.v[2] * fVar6;
-  local_a8.v[1] = local_a8.v[1] * fVar6;
-  fVar6 = (param_2->constant).vLocalOrigin.v[0] - (param_1->constant).vLocalOrigin.v[0];
-  fVar10 = (param_2->constant).vLocalOrigin.v[2] - (param_1->constant).vLocalOrigin.v[2];
-  fVar9 = (param_2->constant).vLocalOrigin.v[1] - (param_1->constant).vLocalOrigin.v[1];
-  auVar5 = ZEXT416((uint)SQRT(fVar9 * fVar9 + fVar6 * fVar6 + fVar10 * fVar10));
-  auVar2 = vcmpss_avx(auVar5,auVar7._0_16_,2);
-  auVar2 = vblendvps_avx(auVar5,auVar8._0_16_,auVar2);
-  fVar4 = auVar8._0_4_ / auVar2._0_4_;
-  fVar6 = fVar6 * fVar4;
-  fVar9 = fVar9 * fVar4;
-  fVar10 = fVar10 * fVar4;
-  AngleVectors(&(param_1->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_98);
-  bVar3 = 0.85 < local_98.v[2];
-  AngleVectors(&ppVar1->angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_98);
-  if ((((bVar3) || (0.342 <= fVar6 * local_b8.v[0] + fVar9 * local_b8.v[1] + local_b8.v[2] * fVar10)
-       ) && ((0.85 < local_98.v[2] ||
-             (fVar6 * local_a8.v[0] + fVar9 * local_a8.v[1] + local_a8.v[2] * fVar10 <= -0.342))))
-     && (((bVar3 || (0.85 < local_98.v[2])) ||
-         ((fVar6 = local_a8.v[0] * local_b8.v[0] + local_a8.v[1] * local_b8.v[1] +
-                   local_a8.v[2] * local_b8.v[2], fVar6 <= 0.85 &&
-          (((-0.14999998 <= local_b8.v[2] || (-0.14999998 <= local_a8.v[2])) && (fVar6 < 0.5))))))))
-  {
+  auVar1 = vcmpss_avx(auVar4,auVar6._0_16_,2);
+  auVar1 = vblendvps_avx(auVar4,auVar7._0_16_,auVar1);
+  fVar5 = auVar7._0_4_ / auVar1._0_4_;
+  local_a8.v[0] = local_a8.v[0] * fVar5;
+  local_a8.v[2] = local_a8.v[2] * fVar5;
+  local_a8.v[1] = local_a8.v[1] * fVar5;
+  fVar5 = (pNodeTo->constant).vLocalOrigin.v[0] - (pNodeFrom->constant).vLocalOrigin.v[0];
+  fVar9 = (pNodeTo->constant).vLocalOrigin.v[2] - (pNodeFrom->constant).vLocalOrigin.v[2];
+  fVar8 = (pNodeTo->constant).vLocalOrigin.v[1] - (pNodeFrom->constant).vLocalOrigin.v[1];
+  auVar4 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar5 * fVar5 + fVar9 * fVar9));
+  auVar1 = vcmpss_avx(auVar4,auVar6._0_16_,2);
+  auVar1 = vblendvps_avx(auVar4,auVar7._0_16_,auVar1);
+  fVar3 = auVar7._0_4_ / auVar1._0_4_;
+  fVar5 = fVar5 * fVar3;
+  fVar8 = fVar8 * fVar3;
+  fVar9 = fVar9 * fVar3;
+  AngleVectors(&(pNodeFrom->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_98);
+  bVar2 = 0.85 < local_98.v[2];
+  AngleVectors(&angles->angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_98);
+  if ((((bVar2) || (0.342 <= fVar5 * local_b8.v[0] + fVar8 * local_b8.v[1] + local_b8.v[2] * fVar9))
+      && ((0.85 < local_98.v[2] ||
+          (fVar5 * local_a8.v[0] + fVar8 * local_a8.v[1] + local_a8.v[2] * fVar9 <= -0.342)))) &&
+     (((bVar2 || (0.85 < local_98.v[2])) ||
+      ((fVar5 = local_a8.v[0] * local_b8.v[0] + local_a8.v[1] * local_b8.v[1] +
+                local_a8.v[2] * local_b8.v[2], fVar5 <= 0.85 &&
+       (((-0.14999998 <= local_b8.v[2] || (-0.14999998 <= local_a8.v[2])) && (fVar5 < 0.5)))))))) {
     return 1;
   }
   return 0;
@@ -17452,8 +17456,8 @@ int __cdecl Path_CheckValidJumpAngles(pathnode_t *param_1,pathnode_t *param_2)
 
 int __cdecl
 Path_TrajectoryCanAttemptAccurateJump
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float param_5,
-          float param_6,PathJumpLinkWorkData *param_7)
+          (vec3_t *fromPoint,vec3_t *fromNormal,vec3_t *toPoint,vec3_t *toNormal,float gravity,
+          float speedScale,PathJumpLinkWorkData *workData)
 
 {
   float fVar1;
@@ -17467,47 +17471,47 @@ Path_TrajectoryCanAttemptAccurateJump
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_7 == (PathJumpLinkWorkData *)0x0) {
+  if (workData == (PathJumpLinkWorkData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x29e6,
                        ASSERT_TYPE_ASSERT,"(workData)","%s");
   }
-  (param_7->pointA).v[0] = param_1->v[0];
-  (param_7->pointA).v[1] = param_1->v[1];
-  (param_7->pointA).v[2] = param_1->v[2];
-  (param_7->pointB).v[0] = param_3->v[0];
-  (param_7->pointB).v[1] = param_3->v[1];
-  (param_7->pointB).v[2] = param_3->v[2];
-  fVar3 = param_2->v[2];
-  fVar1 = param_2->v[1];
-  (param_7->pointA).v[0] = param_2->v[0] * 23.0 + (param_7->pointA).v[0];
-  (param_7->pointA).v[1] = fVar1 * 23.0 + (param_7->pointA).v[1];
-  (param_7->pointA).v[2] = fVar3 * 23.0 + (param_7->pointA).v[2];
-  fVar3 = param_4->v[1];
-  fVar1 = param_4->v[2];
-  (param_7->pointB).v[0] = param_4->v[0] * 23.0 + (param_7->pointB).v[0];
-  (param_7->pointB).v[1] = fVar3 * 23.0 + (param_7->pointB).v[1];
-  (param_7->pointB).v[2] = fVar1 * 23.0 + (param_7->pointB).v[2];
-  fVar3 = TrajectoryCalculateMinimumVelocity(&param_7->pointA,&param_7->pointB,param_5);
+  (workData->pointA).v[0] = fromPoint->v[0];
+  (workData->pointA).v[1] = fromPoint->v[1];
+  (workData->pointA).v[2] = fromPoint->v[2];
+  (workData->pointB).v[0] = toPoint->v[0];
+  (workData->pointB).v[1] = toPoint->v[1];
+  (workData->pointB).v[2] = toPoint->v[2];
+  fVar3 = fromNormal->v[2];
+  fVar1 = fromNormal->v[1];
+  (workData->pointA).v[0] = fromNormal->v[0] * 23.0 + (workData->pointA).v[0];
+  (workData->pointA).v[1] = fVar1 * 23.0 + (workData->pointA).v[1];
+  (workData->pointA).v[2] = fVar3 * 23.0 + (workData->pointA).v[2];
+  fVar3 = toNormal->v[1];
+  fVar1 = toNormal->v[2];
+  (workData->pointB).v[0] = toNormal->v[0] * 23.0 + (workData->pointB).v[0];
+  (workData->pointB).v[1] = fVar3 * 23.0 + (workData->pointB).v[1];
+  (workData->pointB).v[2] = fVar1 * 23.0 + (workData->pointB).v[2];
+  fVar3 = TrajectoryCalculateMinimumVelocity(&workData->pointA,&workData->pointB,gravity);
   fVar3 = TrajectoryEstimateDesiredInAirTime
-                    (&param_7->pointA,&param_7->pointB,fVar3 * param_6,param_5);
+                    (&workData->pointA,&workData->pointB,fVar3 * speedScale,gravity);
   local_b8.v[0] = 0.0;
   local_b8.v[1] = 0.0;
-  local_b8.v[2] = -param_5;
-  TrajectoryCalculateInitialVelocity(&param_7->pointA,&param_7->pointB,&local_b8,fVar3,&local_a8);
-  fVar4 = TrajectoryComputeDeltaHeightAtTime(local_a8.v[2],param_5,fVar3 * 0.5);
-  fVar3 = (param_7->pointA).v[2];
-  fVar1 = (param_7->pointB).v[1];
-  fVar2 = (param_7->pointA).v[1];
-  (param_7->pointCenter).v[0] = ((param_7->pointB).v[0] + (param_7->pointA).v[0]) * 0.5;
-  (param_7->pointCenter).v[1] = (fVar1 + fVar2) * 0.5;
-  (param_7->pointCenter).v[2] = fVar4 + fVar3;
-  G_Main_TraceCapsule(&local_98,&param_7->pointA,&param_7->pointCenter,&pathConnectJumpActorBox,
+  local_b8.v[2] = -gravity;
+  TrajectoryCalculateInitialVelocity(&workData->pointA,&workData->pointB,&local_b8,fVar3,&local_a8);
+  fVar4 = TrajectoryComputeDeltaHeightAtTime(local_a8.v[2],gravity,fVar3 * 0.5);
+  fVar3 = (workData->pointA).v[2];
+  fVar1 = (workData->pointB).v[1];
+  fVar2 = (workData->pointA).v[1];
+  (workData->pointCenter).v[0] = ((workData->pointB).v[0] + (workData->pointA).v[0]) * 0.5;
+  (workData->pointCenter).v[1] = (fVar1 + fVar2) * 0.5;
+  (workData->pointCenter).v[2] = fVar4 + fVar3;
+  G_Main_TraceCapsule(&local_98,&workData->pointA,&workData->pointCenter,&pathConnectJumpActorBox,
                       0x7ff,0x211);
   fVar3 = 1.0;
   if ((((1.0 <= local_98.fraction) && (local_98.startsolid == false)) &&
       (local_98.allsolid == false)) &&
-     (((G_Main_TraceCapsule(&local_98,&param_7->pointCenter,&param_7->pointB,
+     (((G_Main_TraceCapsule(&local_98,&workData->pointCenter,&workData->pointB,
                             &pathConnectJumpActorBox,0x7ff,0x211), fVar3 <= local_98.fraction &&
        (local_98.startsolid == false)) && (local_98.allsolid == false)))) {
     return 1;
@@ -17527,7 +17531,7 @@ Path_TrajectoryCanAttemptAccurateJump
 
 int __cdecl
 Path_AttemptAccurateTrajectoryJumpLink
-          (pathnode_t *param_1,pathnode_t *param_2,PathJumpLinkWorkData *param_3)
+          (pathnode_t *pNodeFrom,pathnode_t *pNodeTo,PathJumpLinkWorkData *workData)
 
 {
   undefined1 auVar1 [16];
@@ -17545,13 +17549,13 @@ Path_AttemptAccurateTrajectoryJumpLink
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_3 == (PathJumpLinkWorkData *)0x0) {
+  if (workData == (PathJumpLinkWorkData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.cpp",0x2a1b,
                        ASSERT_TYPE_ASSERT,"(workData)","%s");
   }
-  pathnode_t::GetPos(param_1,&local_58);
-  AngleVectors(&(param_1->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_78);
+  pathnode_t::GetPos(pNodeFrom,&local_58);
+  AngleVectors(&(pNodeFrom->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_78);
   auVar7 = ZEXT464(0x3f800000);
   auVar6 = ZEXT416((uint)SQRT(local_78.v[0] * local_78.v[0] + local_78.v[1] * local_78.v[1] +
                               local_78.v[2] * local_78.v[2]));
@@ -17561,8 +17565,8 @@ Path_AttemptAccurateTrajectoryJumpLink
   local_78.v[0] = local_78.v[0] * fVar5;
   local_78.v[2] = local_78.v[2] * fVar5;
   local_78.v[1] = local_78.v[1] * fVar5;
-  pathnode_t::GetPos(param_2,&local_68);
-  AngleVectors(&(param_2->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_88);
+  pathnode_t::GetPos(pNodeTo,&local_68);
+  AngleVectors(&(pNodeTo->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_88);
   pdVar3 = DVARFLT_agent_jumpWallSpeed;
   pdVar2 = DVARFLT_agent_jumpSpeed;
   auVar6 = ZEXT416((uint)SQRT(local_88.v[0] * local_88.v[0] + local_88.v[1] * local_88.v[1] +
@@ -17601,7 +17605,7 @@ Path_AttemptAccurateTrajectoryJumpLink
   Dvar_CheckFrontendServerThread(pdVar2);
   iVar4 = Path_TrajectoryCanAttemptAccurateJump
                     (&local_58,&local_78,&local_68,&local_88,(pdVar2->current).value,fVar5 * 1.01,
-                     param_3);
+                     workData);
   return iVar4;
 }
 
@@ -17612,7 +17616,7 @@ Path_AttemptAccurateTrajectoryJumpLink
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-int __cdecl Path_AttemptInPlaneJumpLink(pathnode_t *param_1,pathnode_t *param_2)
+int __cdecl Path_AttemptInPlaneJumpLink(pathnode_t *pNodeFrom,pathnode_t *pNodeTo)
 
 {
   undefined1 auVar1 [16];
@@ -17635,8 +17639,8 @@ int __cdecl Path_AttemptInPlaneJumpLink(pathnode_t *param_1,pathnode_t *param_2)
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_198;
-  pathnode_t::GetPos(param_1,&local_160);
-  pathnode_t::GetPos(param_2,&local_140);
+  pathnode_t::GetPos(pNodeFrom,&local_160);
+  pathnode_t::GetPos(pNodeTo,&local_140);
   auVar10 = ZEXT464(0x3f800000);
   fVar9 = 10.0;
   fVar11 = local_140.v[0] - local_160.v[0];
@@ -17689,7 +17693,7 @@ int __cdecl Path_AttemptInPlaneJumpLink(pathnode_t *param_1,pathnode_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Path_IsOrientedNodeUpright(pathnode_t *param_1)
+int __cdecl Path_IsOrientedNodeUpright(pathnode_t *node)
 
 {
   undefined1 auStack_48 [32];
@@ -17697,7 +17701,7 @@ int __cdecl Path_IsOrientedNodeUpright(pathnode_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  AngleVectors(&(param_1->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_28);
+  AngleVectors(&(node->constant).field9_0x2c.angles,(vec3_t *)0x0,(vec3_t *)0x0,&local_28);
   return (int)(0.85 < local_28.v[2]);
 }
 

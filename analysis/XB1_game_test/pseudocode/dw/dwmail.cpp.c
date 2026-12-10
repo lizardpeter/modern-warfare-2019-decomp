@@ -215,7 +215,7 @@ dwMailRateRecorderManager<20,1,60000>::PrivateGetTimeNow
 
 void __thiscall
 dwMailRateRecorderManager<20,1,60000>::PrivateAge
-          (dwMailRateRecorderManager<20,1,60000> *this,uint param_1)
+          (dwMailRateRecorderManager<20,1,60000> *this,uint edgetime_in)
 
 {
   int iVar1;
@@ -227,7 +227,7 @@ dwMailRateRecorderManager<20,1,60000>::PrivateAge
     iVar2 = 0;
     pdVar3 = this->m_siwnetdwraterecorderentry_array;
     if (0 < iVar1) {
-      while (param_1 <= pdVar3->m_time) {
+      while (edgetime_in <= pdVar3->m_time) {
         pdVar3 = pdVar3 + 1;
         iVar2 = iVar2 + 1;
         if (iVar1 <= iVar2) {
@@ -711,10 +711,10 @@ void __cdecl dwMail_PumpStateGetHeaderInit(void)
   int iVar5;
   DWServicesAccess *pDVar6;
   DWMail *this;
-  bdReference<bdRemoteTask> bVar7;
-  int iVar8;
-  dwMailRateRecorderEntry *pdVar9;
-  int iVar10;
+  bdReference<bdRemoteTask> other;
+  int iVar7;
+  dwMailRateRecorderEntry *pdVar8;
+  int iVar9;
   undefined8 *local_res8;
   uint7 in_stack_ffffffffffffffe1;
   
@@ -735,24 +735,24 @@ LAB_1419a363c:
   else {
 LAB_1419a35f4:
     iVar5 = Sys_MillisecondsRaw();
-    pdVar9 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
+    pdVar8 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
              m_siwnetdwraterecorderentry_array;
-    iVar10 = 0;
-    iVar8 = 0;
+    iVar9 = 0;
+    iVar7 = 0;
     if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
       iVar2 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
       if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
         do {
-          iVar2 = iVar8;
-          if (pdVar9->m_time < iVar5 - 60000U) break;
-          iVar10 = iVar10 + pdVar9->m_count;
-          iVar8 = iVar8 + 1;
-          pdVar9 = pdVar9 + 1;
+          iVar2 = iVar7;
+          if (pdVar8->m_time < iVar5 - 60000U) break;
+          iVar9 = iVar9 + pdVar8->m_count;
+          iVar7 = iVar7 + 1;
+          pdVar8 = pdVar8 + 1;
           iVar2 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
-        } while (iVar8 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
+        } while (iVar7 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
       }
       s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples = iVar2;
-      if (0x13 < iVar10) goto LAB_1419a363c;
+      if (0x13 < iVar9) goto LAB_1419a363c;
     }
     s_dwMailManager.dwmailthrottle.m_errortimeamount = 1000;
     iVar5 = Sys_Milliseconds();
@@ -789,10 +789,10 @@ LAB_1419a35f4:
         }
         pDVar6 = DWServicesAccess::GetInstance();
         this = DWServicesAccess::GetMail(pDVar6,s_dwMailManager.controllerindex);
-        bVar7 = DWMail::getMailInfo(this,(bdMailInfo *)&local_res8,0x500d8d88,0,true,
+        other = DWMail::getMailInfo(this,(bdMailInfo *)&local_res8,0x500d8d88,0,true,
                                     (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffffe1 << 8));
         bdReference<bdRemoteTask>::operator=
-                  (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+                  (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)other.m_ptr);
         if (local_res8 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res8 + 1);
@@ -845,24 +845,24 @@ LAB_1419a35f4:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_GetMailHeadersSuccess(int param_1,bdMailInfo *param_2)
+void __cdecl dwMail_GetMailHeadersSuccess(int num_mail_headers_in,bdMailInfo *bdmailheader_in)
 
 {
   int *piVar1;
-  char *pcVar2;
+  char *fmt;
   
   if (s_dwMailManager.verboseflag != 0) {
     Com_Printf(0x19,"dwMail: Done fetching mail headers for controller #%d.\n");
-    if (param_1 < 2) {
-      pcVar2 = "dwMail: Exactly one mail header entry was found.\n";
-      if (param_1 != 1) {
-        pcVar2 = "dwMail: No mail header entries were found.\n";
+    if (num_mail_headers_in < 2) {
+      fmt = "dwMail: Exactly one mail header entry was found.\n";
+      if (num_mail_headers_in != 1) {
+        fmt = "dwMail: No mail header entries were found.\n";
       }
     }
     else {
-      pcVar2 = "dwMail: More than one mail header entry was found.\n";
+      fmt = "dwMail: More than one mail header entry was found.\n";
     }
-    Com_Printf(0x19,pcVar2);
+    Com_Printf(0x19,fmt);
   }
   if (s_dwMailManager.enabled == 0) {
     if (s_dwMailManager.verboseflag != 0) {
@@ -878,13 +878,13 @@ void __cdecl dwMail_GetMailHeadersSuccess(int param_1,bdMailInfo *param_2)
     if (s_dwMailManager.user[s_dwMailManager.controllerindex].newmailcounter < 0) {
       s_dwMailManager.user[s_dwMailManager.controllerindex].newmailcounter = 0;
     }
-    if ((1 < param_1) && (s_dwMailManager.user[s_dwMailManager.controllerindex].newmailcounter < 1))
-    {
+    if ((1 < num_mail_headers_in) &&
+       (s_dwMailManager.user[s_dwMailManager.controllerindex].newmailcounter < 1)) {
       s_dwMailManager.user[s_dwMailManager.controllerindex].newmailcounter = 1;
     }
     Sys_UnlockWrite(&s_dwMailManager.fastcriticalsection);
-    if (0 < param_1) {
-      if (param_2 == (bdMailInfo *)0x0) {
+    if (0 < num_mail_headers_in) {
+      if (bdmailheader_in == (bdMailInfo *)0x0) {
         Com_PrintError(0x19,"dwMail: bdmailheader_in passed in is NULL!!!\n");
         if (s_dwMailManager.dwmailmanagerstate == DWMAILMANAGERSTATE_ERROR) {
           return;
@@ -897,8 +897,8 @@ void __cdecl dwMail_GetMailHeadersSuccess(int param_1,bdMailInfo *param_2)
                      "dwMail: Discovered mail header MailID#%zu (%d bytes) from user %zu \'%s\' for controller #%d\n"
                     );
         }
-        if (param_2->m_size < 0x400) {
-          s_dwMailManager.getmailbody_mailid = param_2->m_mailID;
+        if (bdmailheader_in->m_size < 0x400) {
+          s_dwMailManager.getmailbody_mailid = bdmailheader_in->m_mailID;
           s_dwMailManager.bdmailbody.m_mailBody = s_dwMailManager.bufferdata;
           s_dwMailManager.bdmailbody.m_size = 0x3ff;
           s_dwMailManager.bdmailbody.m_mailID = 0;
@@ -978,10 +978,10 @@ void __cdecl dwMail_PumpStateGetDataInit(void)
   int iVar5;
   DWServicesAccess *pDVar6;
   DWMail *this;
-  bdReference<bdRemoteTask> bVar7;
-  int iVar8;
-  dwMailRateRecorderEntry *pdVar9;
-  int iVar10;
+  bdReference<bdRemoteTask> other;
+  int iVar7;
+  dwMailRateRecorderEntry *pdVar8;
+  int iVar9;
   undefined8 *local_res8 [4];
   uint7 in_stack_ffffffffffffffe1;
   
@@ -1002,24 +1002,24 @@ LAB_1419a335c:
   else {
 LAB_1419a3314:
     iVar5 = Sys_MillisecondsRaw();
-    pdVar9 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
+    pdVar8 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
              m_siwnetdwraterecorderentry_array;
-    iVar10 = 0;
-    iVar8 = 0;
+    iVar9 = 0;
+    iVar7 = 0;
     if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
       iVar2 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
       if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
         do {
-          iVar2 = iVar8;
-          if (pdVar9->m_time < iVar5 - 60000U) break;
-          iVar10 = iVar10 + pdVar9->m_count;
-          iVar8 = iVar8 + 1;
-          pdVar9 = pdVar9 + 1;
+          iVar2 = iVar7;
+          if (pdVar8->m_time < iVar5 - 60000U) break;
+          iVar9 = iVar9 + pdVar8->m_count;
+          iVar7 = iVar7 + 1;
+          pdVar8 = pdVar8 + 1;
           iVar2 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
-        } while (iVar8 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
+        } while (iVar7 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
       }
       s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples = iVar2;
-      if (0x13 < iVar10) goto LAB_1419a335c;
+      if (0x13 < iVar9) goto LAB_1419a335c;
     }
     s_dwMailManager.dwmailthrottle.m_errortimeamount = 1000;
     pDVar6 = DWServicesAccess::GetInstance();
@@ -1036,10 +1036,10 @@ LAB_1419a3314:
     }
     pDVar6 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetMail(pDVar6,s_dwMailManager.controllerindex);
-    bVar7 = DWMail::getMail(this,(ulong64 *)local_res8,0x500d8fe0,(bdMailBody *)0x1,true,
+    other = DWMail::getMail(this,(ulong64 *)local_res8,0x500d8fe0,(bdMailBody *)0x1,true,
                             (bdUserAccountID *)((ulonglong)in_stack_ffffffffffffffe1 << 8));
     bdReference<bdRemoteTask>::operator=
-              (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+              (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8[0] != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8[0] + 1);
@@ -1088,7 +1088,7 @@ LAB_1419a3314:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_GetMailDataSuccess(int param_1,bdMailBody *param_2)
+void __cdecl dwMail_GetMailDataSuccess(int num_mail_bodies_in,bdMailBody *bdmailbody_in)
 
 {
   uint uVar1;
@@ -1101,8 +1101,8 @@ void __cdecl dwMail_GetMailDataSuccess(int param_1,bdMailBody *param_2)
   
   if (s_dwMailManager.verboseflag != 0) {
     Com_Printf(0x19,"dwMail: Done fetching mail bodies for controller #%d\n");
-    if (param_1 < 2) {
-      if (param_1 == 1) {
+    if (num_mail_bodies_in < 2) {
+      if (num_mail_bodies_in == 1) {
         Com_Printf(0x19,"dwMail: Exactly one mail body was found.\n");
         goto LAB_1419a2693;
       }
@@ -1113,7 +1113,7 @@ void __cdecl dwMail_GetMailDataSuccess(int param_1,bdMailBody *param_2)
     }
     Com_Printf(0x19,pcVar5);
   }
-  if (param_1 < 1) {
+  if (num_mail_bodies_in < 1) {
     if (s_dwMailManager.verboseflag != 0) {
       Com_Printf(0x19,"dwMail: No mail data waiting for us.\n");
     }
@@ -1126,7 +1126,7 @@ void __cdecl dwMail_GetMailDataSuccess(int param_1,bdMailBody *param_2)
     return;
   }
 LAB_1419a2693:
-  if (param_2 == (bdMailBody *)0x0) {
+  if (bdmailbody_in == (bdMailBody *)0x0) {
     Com_PrintError(0x19,"dwMail: bdmailbody_in passed in is NULL!!!\n");
     if (s_dwMailManager.dwmailmanagerstate != DWMAILMANAGERSTATE_ERROR) {
       s_dwMailManager.dwmailmanagerstate = DWMAILMANAGERSTATE_ERROR;
@@ -1135,8 +1135,8 @@ LAB_1419a2693:
     }
   }
   else {
-    uVar1 = param_2->m_size;
-    pcVar5 = param_2->m_mailBody;
+    uVar1 = bdmailbody_in->m_size;
+    pcVar5 = bdmailbody_in->m_mailBody;
     if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0x5fc,
@@ -1298,7 +1298,8 @@ void __cdecl dwMail_ProcessingDone(void)
 
 void __cdecl
 dwMail_SendMailInternal
-          (ulong64 param_1,ulong64 *param_2,int param_3,ushort param_4,void *param_5,int param_6)
+          (ulong64 sender_in,ulong64 *bdonlineuserid_in,int bdonlineuseridcount_in,
+          ushort category_in,void *bufferptr_in,int buffersize_in)
 
 {
   longlong lVar1;
@@ -1310,8 +1311,8 @@ dwMail_SendMailInternal
   
   local_88[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_88[0] = param_1;
-  if ((param_5 == (void *)0x0) || (param_6 < 1)) {
+  local_88[0] = sender_in;
+  if ((bufferptr_in == (void *)0x0) || (buffersize_in < 1)) {
     Com_PrintError(0x19,"dwMail: Nothing to send! Let\'s pretend we just sent it.\n");
     dwMail_SendMailSuccess();
   }
@@ -1320,20 +1321,20 @@ dwMail_SendMailInternal
     bdUserAccountID::operator=(&s_dwMailManager.send_sender,(bdUserAccountID *)local_78);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffc0);
     bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffc0);
-    if (0 < param_3) {
+    if (0 < bdonlineuseridcount_in) {
       lVar1 = 0;
       puVar2 = &s_dwMailManager.send_bdonlineuserid[0].m_userID;
       do {
-        *puVar2 = param_2[lVar1];
+        *puVar2 = bdonlineuserid_in[lVar1];
         lVar1 = lVar1 + 1;
         puVar2 = puVar2 + 9;
-      } while (lVar1 < param_3);
+      } while (lVar1 < bdonlineuseridcount_in);
     }
-    s_dwMailManager.send_bufferptr = param_5;
-    s_dwMailManager.send_buffersize = param_6;
+    s_dwMailManager.send_bufferptr = bufferptr_in;
+    s_dwMailManager.send_buffersize = buffersize_in;
     s_dwMailManager.send_expiration = 0;
-    s_dwMailManager.send_bdonlineuseridcount = param_3;
-    s_dwMailManager.send_category = param_4;
+    s_dwMailManager.send_bdonlineuseridcount = bdonlineuseridcount_in;
+    s_dwMailManager.send_category = category_in;
     if (s_dwMailManager.dwmailmanagerstate != DWMAILMANAGERSTATE_SENDINIT) {
       s_dwMailManager.dwmailmanagerstate = DWMAILMANAGERSTATE_SENDINIT;
       s_dwMailManager.time_entered_state = Sys_Milliseconds();
@@ -1348,8 +1349,8 @@ dwMail_SendMailInternal
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-dwMail_SendMail(int param_1,ushort param_2,uint param_3,ulong64 *param_4,int param_5,void *param_6,
-               int param_7)
+dwMail_SendMail(int controllerindex_in,ushort category,uint expiration,ulong64 *bdonlineuserid_in,
+               int bdonlineuseridcount_in,void *bufferptr_in,int buffersize_in)
 
 {
   dwOutgoingMail *_Dst;
@@ -1360,30 +1361,31 @@ dwMail_SendMail(int param_1,ushort param_2,uint param_3,ulong64 *param_4,int par
   longlong lVar4;
   undefined1 local_28 [16];
   
-  s_dwMailManager.user[param_1].outgoingmail.category = param_2;
-  _Dst = &s_dwMailManager.user[param_1].outgoingmail;
-  if (0x400 < (ulonglong)(longlong)param_7) {
+  s_dwMailManager.user[controllerindex_in].outgoingmail.category = category;
+  _Dst = &s_dwMailManager.user[controllerindex_in].outgoingmail;
+  if (0x400 < (ulonglong)(longlong)buffersize_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0x73d,
                        ASSERT_TYPE_ASSERT,"(buffersize_in <= sizeof( mail->message ))","%s");
   }
-  memcpy(_Dst,param_6,(longlong)param_7);
-  s_dwMailManager.user[param_1].outgoingmail.messagesize = param_7;
+  memcpy(_Dst,bufferptr_in,(longlong)buffersize_in);
+  s_dwMailManager.user[controllerindex_in].outgoingmail.messagesize = buffersize_in;
   this = Live_GetXuid((int)local_28);
   uVar2 = XUID::GetUniversalId(this.m_id);
-  lVar4 = (longlong)param_5;
-  s_dwMailManager.user[param_1].outgoingmail.sender = uVar2;
-  if (0 < param_5) {
-    puVar3 = param_4;
+  lVar4 = (longlong)bdonlineuseridcount_in;
+  s_dwMailManager.user[controllerindex_in].outgoingmail.sender = uVar2;
+  if (0 < bdonlineuseridcount_in) {
+    puVar3 = bdonlineuserid_in;
     do {
-      *(ulong64 *)((longlong)_Dst + (0x410 - (longlong)param_4) + (longlong)puVar3) = *puVar3;
+      *(ulong64 *)((longlong)_Dst + (0x410 - (longlong)bdonlineuserid_in) + (longlong)puVar3) =
+           *puVar3;
       puVar3 = puVar3 + 1;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
   }
-  s_dwMailManager.user[param_1].outgoingmail.useridcount = param_5;
-  s_dwMailManager.user[param_1].outgoingmail.expiration = param_3;
-  piVar1 = &s_dwMailManager.user[param_1].outgoingmailcounter;
+  s_dwMailManager.user[controllerindex_in].outgoingmail.useridcount = bdonlineuseridcount_in;
+  s_dwMailManager.user[controllerindex_in].outgoingmail.expiration = expiration;
+  piVar1 = &s_dwMailManager.user[controllerindex_in].outgoingmailcounter;
   *piVar1 = *piVar1 + 1;
   return;
 }
@@ -1410,10 +1412,10 @@ void __cdecl dwMail_PumpStateSendInit(void)
   int iVar6;
   DWServicesAccess *pDVar7;
   DWMail *this;
-  bdReference<bdRemoteTask> bVar8;
-  int iVar9;
-  dwMailRateRecorderEntry *pdVar10;
-  int iVar11;
+  bdReference<bdRemoteTask> other;
+  int iVar8;
+  dwMailRateRecorderEntry *pdVar9;
+  int iVar10;
   undefined8 *local_res8 [4];
   undefined2 in_stack_ffffffffffffffda;
   undefined4 in_stack_ffffffffffffffdc;
@@ -1436,27 +1438,27 @@ LAB_1419a4030:
   else {
 LAB_1419a3fe6:
     iVar6 = Sys_MillisecondsRaw();
-    pdVar10 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
-              m_siwnetdwraterecorderentry_array;
-    iVar9 = 0;
-    iVar11 = 0;
+    pdVar9 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
+             m_siwnetdwraterecorderentry_array;
+    iVar8 = 0;
+    iVar10 = 0;
     if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
-      iVar2 = iVar9;
+      iVar2 = iVar8;
       iVar3 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
       if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
         do {
-          iVar11 = iVar2;
-          iVar3 = iVar9;
-          if (pdVar10->m_time < iVar6 - 60000U) break;
-          iVar11 = iVar11 + pdVar10->m_count;
-          iVar9 = iVar9 + 1;
-          pdVar10 = pdVar10 + 1;
-          iVar2 = iVar11;
+          iVar10 = iVar2;
+          iVar3 = iVar8;
+          if (pdVar9->m_time < iVar6 - 60000U) break;
+          iVar10 = iVar10 + pdVar9->m_count;
+          iVar8 = iVar8 + 1;
+          pdVar9 = pdVar9 + 1;
+          iVar2 = iVar10;
           iVar3 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
-        } while (iVar9 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
+        } while (iVar8 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
       }
       s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples = iVar3;
-      if (0x13 < iVar11) goto LAB_1419a4030;
+      if (0x13 < iVar10) goto LAB_1419a4030;
     }
     s_dwMailManager.dwmailthrottle.m_errortimeamount = 1000;
     pDVar7 = DWServicesAccess::GetInstance();
@@ -1473,14 +1475,14 @@ LAB_1419a3fe6:
     }
     pDVar7 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetMail(pDVar7,s_dwMailManager.controllerindex);
-    bVar8 = DWMail::sendMail(this,local_res8,(uint)s_dwMailManager.send_bufferptr,
+    other = DWMail::sendMail(this,local_res8,(uint)s_dwMailManager.send_bufferptr,
                              (ushort)s_dwMailManager.send_buffersize,
                              (bdUserAccountID *)
                              ((ulonglong)
                               CONCAT42(in_stack_ffffffffffffffdc,in_stack_ffffffffffffffda) << 0x10)
                              ,0x500d9068,(bdUserAccountID *)CONCAT44(in_stack_ffffffffffffffec,1));
     bdReference<bdRemoteTask>::operator=
-              (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+              (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8[0] != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8[0] + 1);
@@ -1595,10 +1597,10 @@ void __cdecl dwMail_PumpStateDeleteInit(void)
   int iVar5;
   DWServicesAccess *pDVar6;
   DWMail *this;
-  bdReference<bdRemoteTask> bVar7;
-  int iVar8;
-  dwMailRateRecorderEntry *pdVar9;
-  int iVar10;
+  bdReference<bdRemoteTask> other;
+  int iVar7;
+  dwMailRateRecorderEntry *pdVar8;
+  int iVar9;
   undefined8 *local_res8 [4];
   
   if (s_dwMailManager.dwmailthrottle.m_errorcondition) {
@@ -1618,24 +1620,24 @@ LAB_1419a309c:
   else {
 LAB_1419a3054:
     iVar5 = Sys_MillisecondsRaw();
-    pdVar9 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
+    pdVar8 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.
              m_siwnetdwraterecorderentry_array;
-    iVar10 = 0;
-    iVar8 = 0;
+    iVar9 = 0;
+    iVar7 = 0;
     if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
       iVar2 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
       if (0 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples) {
         do {
-          iVar2 = iVar8;
-          if (pdVar9->m_time < iVar5 - 60000U) break;
-          iVar10 = iVar10 + pdVar9->m_count;
-          iVar8 = iVar8 + 1;
-          pdVar9 = pdVar9 + 1;
+          iVar2 = iVar7;
+          if (pdVar8->m_time < iVar5 - 60000U) break;
+          iVar9 = iVar9 + pdVar8->m_count;
+          iVar7 = iVar7 + 1;
+          pdVar8 = pdVar8 + 1;
           iVar2 = s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples;
-        } while (iVar8 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
+        } while (iVar7 < s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples);
       }
       s_dwMailManager.dwmailthrottle.m_dwmailraterecordermanager.m_numsamples = iVar2;
-      if (0x13 < iVar10) goto LAB_1419a309c;
+      if (0x13 < iVar9) goto LAB_1419a309c;
     }
     s_dwMailManager.dwmailthrottle.m_errortimeamount = 1000;
     pDVar6 = DWServicesAccess::GetInstance();
@@ -1652,9 +1654,9 @@ LAB_1419a3054:
     }
     pDVar6 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetMail(pDVar6,s_dwMailManager.controllerindex);
-    bVar7 = DWMail::deleteMail(this,(ulong64 *)local_res8,0x500dc8c8,(bdUserAccountID *)0x1);
+    other = DWMail::deleteMail(this,(ulong64 *)local_res8,0x500dc8c8,(bdUserAccountID *)0x1);
     bdReference<bdRemoteTask>::operator=
-              (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+              (&s_dwMailManager.bdremotetaskref,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8[0] != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8[0] + 1);
@@ -1716,50 +1718,52 @@ void __cdecl dwMail_DeleteMailFailure(void)
 
 // 1419A1530  dwMailBufferWriter_Reset  (dw/dwmail.cpp:2199)
 
-void __cdecl dwMailBufferWriter_Reset(dwMailBufferWriter *param_1)
+void __cdecl dwMailBufferWriter_Reset(dwMailBufferWriter *dwmailbufferwriter_in)
 
 {
-  if (param_1 == (dwMailBufferWriter *)0x0) {
+  if (dwmailbufferwriter_in == (dwMailBufferWriter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0x898,
                        ASSERT_TYPE_ASSERT,"(dwmailbufferwriter_in)","%s");
   }
-  param_1->currentptr = param_1->bufferptr;
-  param_1->numbytesleft = param_1->buffersize;
-  param_1->numbyteswritten = 0;
+  dwmailbufferwriter_in->currentptr = dwmailbufferwriter_in->bufferptr;
+  dwmailbufferwriter_in->numbytesleft = dwmailbufferwriter_in->buffersize;
+  dwmailbufferwriter_in->numbyteswritten = 0;
   return;
 }
 
 
 // 1419A15B0  dwMailBufferWriter_WriteData  (dw/dwmail.cpp:2213)
 
-int __cdecl dwMailBufferWriter_WriteData(dwMailBufferWriter *param_1,void *param_2,int param_3)
+int __cdecl
+dwMailBufferWriter_WriteData
+          (dwMailBufferWriter *dwmailbufferwriter_in,void *dataptr_in,int datasize_in)
 
 {
   int iVar1;
   uchar *_Dst;
   
-  if (param_1 == (dwMailBufferWriter *)0x0) {
+  if (dwmailbufferwriter_in == (dwMailBufferWriter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0x8a6,
                        ASSERT_TYPE_ASSERT,"(dwmailbufferwriter_in)","%s");
   }
-  if (0 < param_3) {
-    _Dst = param_1->currentptr;
+  if (0 < datasize_in) {
+    _Dst = dwmailbufferwriter_in->currentptr;
     if (_Dst != (uchar *)0x0) {
-      iVar1 = param_1->numbytesleft;
-      if (iVar1 < param_3) {
+      iVar1 = dwmailbufferwriter_in->numbytesleft;
+      if (iVar1 < datasize_in) {
         return 0;
       }
-      if (param_2 != (void *)0x0) {
-        memcpy(_Dst,param_2,(longlong)param_3);
-        _Dst = param_1->currentptr;
-        iVar1 = param_1->numbytesleft;
+      if (dataptr_in != (void *)0x0) {
+        memcpy(_Dst,dataptr_in,(longlong)datasize_in);
+        _Dst = dwmailbufferwriter_in->currentptr;
+        iVar1 = dwmailbufferwriter_in->numbytesleft;
       }
-      param_1->currentptr = _Dst + param_3;
-      param_1->numbytesleft = iVar1 - param_3;
+      dwmailbufferwriter_in->currentptr = _Dst + datasize_in;
+      dwmailbufferwriter_in->numbytesleft = iVar1 - datasize_in;
     }
-    param_1->numbyteswritten = param_1->numbyteswritten + param_3;
+    dwmailbufferwriter_in->numbyteswritten = dwmailbufferwriter_in->numbyteswritten + datasize_in;
   }
   return 1;
 }
@@ -1804,10 +1808,10 @@ void __cdecl dwMail_Shutdown(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_Enable(int param_1)
+void __cdecl dwMail_Enable(int enable_in)
 
 {
-  s_dwMailManager.enabled = param_1;
+  s_dwMailManager.enabled = enable_in;
   return;
 }
 
@@ -1831,9 +1835,9 @@ int __cdecl dwMail_IsEnabled(void)
 
 int __cdecl
 dwMail_RegisterHandler
-          (int param_1,
-          _func___cdecl_dwMailHandlerReturnCode_t_int_char_ptr_int_bdMailInfo_ptr *param_2,
-          _func___cdecl_dwMailHandlerReturnCode_t *param_3)
+          (int id_in,
+          _func___cdecl_dwMailHandlerReturnCode_t_int_char_ptr_int_bdMailInfo_ptr
+          *dwmailhandlerinspect_in,_func___cdecl_dwMailHandlerReturnCode_t *dwmailhandlerpump_in)
 
 {
   bool bVar1;
@@ -1841,7 +1845,8 @@ dwMail_RegisterHandler
   _func___cdecl_dwMailHandlerReturnCode_t_int_char_ptr_int_bdMailInfo_ptr **pp_Var3;
   int iVar4;
   
-  if (param_2 == (_func___cdecl_dwMailHandlerReturnCode_t_int_char_ptr_int_bdMailInfo_ptr *)0x0) {
+  if (dwmailhandlerinspect_in ==
+      (_func___cdecl_dwMailHandlerReturnCode_t_int_char_ptr_int_bdMailInfo_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0x925,
                        ASSERT_TYPE_ASSERT,"(dwmailhandlerinspect_in != 0)","%s");
@@ -1852,11 +1857,11 @@ dwMail_RegisterHandler
   if (0 < s_dwMailManager.num_handlers) {
     pp_Var3 = &s_dwMailManager.dwmailmailhandlerentryarray[0].dwmailhandlerinspect;
     do {
-      if (((dwMailMailHandlerEntry *)(pp_Var3 + -1))->id == param_1) {
-        *pp_Var3 = param_2;
+      if (((dwMailMailHandlerEntry *)(pp_Var3 + -1))->id == id_in) {
+        *pp_Var3 = dwmailhandlerinspect_in;
         bVar1 = true;
         pp_Var3[1] = (_func___cdecl_dwMailHandlerReturnCode_t_int_char_ptr_int_bdMailInfo_ptr *)
-                     param_3;
+                     dwmailhandlerpump_in;
         iVar2 = s_dwMailManager.num_handlers;
       }
       iVar4 = iVar4 + 1;
@@ -1867,11 +1872,11 @@ dwMail_RegisterHandler
     }
   }
   if (iVar2 < 3) {
-    s_dwMailManager.dwmailmailhandlerentryarray[iVar2].id = param_1;
+    s_dwMailManager.dwmailmailhandlerentryarray[iVar2].id = id_in;
     s_dwMailManager.dwmailmailhandlerentryarray[s_dwMailManager.num_handlers].dwmailhandlerinspect =
-         param_2;
+         dwmailhandlerinspect_in;
     s_dwMailManager.dwmailmailhandlerentryarray[s_dwMailManager.num_handlers].dwmailhandlerpump =
-         param_3;
+         dwmailhandlerpump_in;
     s_dwMailManager.num_handlers = s_dwMailManager.num_handlers + 1;
     return 1;
   }
@@ -1886,7 +1891,7 @@ dwMail_RegisterHandler
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_UnregisterHandler(int param_1)
+void __cdecl dwMail_UnregisterHandler(int id_in)
 
 {
   int iVar1;
@@ -1901,7 +1906,7 @@ void __cdecl dwMail_UnregisterHandler(int param_1)
     pdVar5 = s_dwMailManager.dwmailmailhandlerentryarray;
     iVar1 = s_dwMailManager.num_handlers;
     do {
-      if (pdVar5->id == param_1) {
+      if (pdVar5->id == id_in) {
         iVar2 = (iVar1 - iVar3) + -1;
         if (0 < iVar2) {
           memmove(s_dwMailManager.dwmailmailhandlerentryarray + iVar3,
@@ -2006,7 +2011,7 @@ void __cdecl dwMail_ReplyBufferReset(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwMail_ReplyBufferWriteData(void *param_1,int param_2)
+int __cdecl dwMail_ReplyBufferWriteData(void *dataptr_in,int datasize_in)
 
 {
   if (s_dwMailManager.dwmailmanagerstate != DWMAILMANAGERSTATE_PROCESSING) {
@@ -2016,21 +2021,21 @@ int __cdecl dwMail_ReplyBufferWriteData(void *param_1,int param_2)
                        "(s_dwMailManager.dwmailmanagerstate == DWMAILMANAGERSTATE_PROCESSING)","%s")
     ;
   }
-  if (0 < param_2) {
+  if (0 < datasize_in) {
     if (s_dwMailManager.dwmailbufferwriter.currentptr != (uchar *)0x0) {
-      if (s_dwMailManager.dwmailbufferwriter.numbytesleft < param_2) {
+      if (s_dwMailManager.dwmailbufferwriter.numbytesleft < datasize_in) {
         return 0;
       }
-      if (param_1 != (void *)0x0) {
-        memcpy(s_dwMailManager.dwmailbufferwriter.currentptr,param_1,(longlong)param_2);
+      if (dataptr_in != (void *)0x0) {
+        memcpy(s_dwMailManager.dwmailbufferwriter.currentptr,dataptr_in,(longlong)datasize_in);
       }
       s_dwMailManager.dwmailbufferwriter.currentptr =
-           s_dwMailManager.dwmailbufferwriter.currentptr + param_2;
+           s_dwMailManager.dwmailbufferwriter.currentptr + datasize_in;
       s_dwMailManager.dwmailbufferwriter.numbytesleft =
-           s_dwMailManager.dwmailbufferwriter.numbytesleft - param_2;
+           s_dwMailManager.dwmailbufferwriter.numbytesleft - datasize_in;
     }
     s_dwMailManager.dwmailbufferwriter.numbyteswritten =
-         s_dwMailManager.dwmailbufferwriter.numbyteswritten + param_2;
+         s_dwMailManager.dwmailbufferwriter.numbyteswritten + datasize_in;
   }
   return 1;
 }
@@ -2041,7 +2046,7 @@ int __cdecl dwMail_ReplyBufferWriteData(void *param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwMail_ReplyBufferWriteString(char *param_1)
+int __cdecl dwMail_ReplyBufferWriteString(char *string_in)
 
 {
   int iVar1;
@@ -2054,7 +2059,7 @@ int __cdecl dwMail_ReplyBufferWriteString(char *param_1)
                        "(s_dwMailManager.dwmailmanagerstate == DWMAILMANAGERSTATE_PROCESSING)","%s")
     ;
   }
-  if (param_1 == (char *)0x0) {
+  if (string_in == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0x8c6,
                        ASSERT_TYPE_ASSERT,"(string_in)","%s");
@@ -2062,8 +2067,8 @@ int __cdecl dwMail_ReplyBufferWriteString(char *param_1)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
-  iVar1 = dwMailBufferWriter_WriteData(&s_dwMailManager.dwmailbufferwriter,param_1,(int)lVar2);
+  } while (string_in[lVar2] != '\0');
+  iVar1 = dwMailBufferWriter_WriteData(&s_dwMailManager.dwmailbufferwriter,string_in,(int)lVar2);
   return iVar1;
 }
 
@@ -2132,29 +2137,29 @@ void __cdecl dwMail_Frame(void)
 {
   longlong *plVar1;
   longlong lVar2;
-  uchar *puVar3;
-  dvar_t *pdVar4;
-  uint uVar5;
-  dwMailHandlerReturnCode_t dVar6;
-  int iVar7;
+  uchar *bufferptr_in;
+  dvar_t *pdVar3;
+  uint uVar4;
+  dwMailHandlerReturnCode_t dVar5;
+  int iVar6;
   XUID this;
-  ulong64 uVar8;
+  ulong64 sender_in;
   undefined1 auStackX_8 [8];
   
-  pdVar4 = DVARBOOL_online_mail_enabled;
+  pdVar3 = DVARBOOL_online_mail_enabled;
   if (DVARBOOL_online_mail_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_mail_enabled);
-  if ((pdVar4->current).enabled == false) {
+  if ((pdVar3->current).enabled == false) {
     return;
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"dwMail_Frame");
   Profile2_UpdateEntry(6);
-  iVar7 = s_dwMailManager.dwmailbufferwriter.numbyteswritten;
-  puVar3 = s_dwMailManager.dwmailbufferwriter.bufferptr;
+  iVar6 = s_dwMailManager.dwmailbufferwriter.numbyteswritten;
+  bufferptr_in = s_dwMailManager.dwmailbufferwriter.bufferptr;
   LOCK();
   g_prof2_begin_count[6] = g_prof2_begin_count[6] + 1;
   UNLOCK();
@@ -2167,10 +2172,10 @@ void __cdecl dwMail_Frame(void)
     break;
   case DWMAILMANAGERSTATE_GETHEADERS:
     if (s_dwMailManager.bdremotetaskref.m_ptr != (bdRemoteTask *)0x0) {
-      iVar7 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
-      if (iVar7 != 1) {
-        if (iVar7 == 2) {
-          uVar5 = bdRemoteTask::getNumResults(s_dwMailManager.bdremotetaskref.m_ptr);
+      iVar6 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
+      if (iVar6 != 1) {
+        if (iVar6 == 2) {
+          uVar4 = bdRemoteTask::getNumResults(s_dwMailManager.bdremotetaskref.m_ptr);
           if (s_dwMailManager.bdremotetaskref.m_ptr != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = &(s_dwMailManager.bdremotetaskref.m_ptr)->_padding_;
@@ -2184,7 +2189,7 @@ void __cdecl dwMail_Frame(void)
             }
           }
           s_dwMailManager.bdremotetaskref.m_ptr = (bdRemoteTask *)0x0;
-          dwMail_GetMailHeadersSuccess(uVar5,s_dwMailManager.bdmailheader);
+          dwMail_GetMailHeadersSuccess(uVar4,s_dwMailManager.bdmailheader);
         }
         else {
           Com_PrintError(0x19,"dwMail: getMailHeaders() returned failure (%d)!!!\n");
@@ -2226,10 +2231,10 @@ LAB_1419a1d7c:
       dwMail_GetMailDataFailure();
     }
     else {
-      iVar7 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
-      if (iVar7 != 1) {
-        if (iVar7 == 2) {
-          uVar5 = bdRemoteTask::getNumResults(s_dwMailManager.bdremotetaskref.m_ptr);
+      iVar6 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
+      if (iVar6 != 1) {
+        if (iVar6 == 2) {
+          uVar4 = bdRemoteTask::getNumResults(s_dwMailManager.bdremotetaskref.m_ptr);
           if (s_dwMailManager.bdremotetaskref.m_ptr != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = &(s_dwMailManager.bdremotetaskref.m_ptr)->_padding_;
@@ -2243,7 +2248,7 @@ LAB_1419a1d7c:
             }
           }
           s_dwMailManager.bdremotetaskref.m_ptr = (bdRemoteTask *)0x0;
-          dwMail_GetMailDataSuccess(uVar5,&s_dwMailManager.bdmailbody);
+          dwMail_GetMailDataSuccess(uVar4,&s_dwMailManager.bdmailbody);
         }
         else {
           Com_PrintError(0x19,"dwMail: getMails() returned failure (%d)!!!\n");
@@ -2269,9 +2274,10 @@ LAB_1419a1d7c:
     if (s_dwMailManager.request_send != 0) {
       s_dwMailManager.request_send = 0;
       this = Live_GetXuid((int)auStackX_8);
-      uVar8 = XUID::GetUniversalId(this.m_id);
+      sender_in = XUID::GetUniversalId(this.m_id);
       dwMail_SendMailInternal
-                (uVar8,&s_dwMailManager.bdmailheader[0].m_senderID.m_userID,1,0,puVar3,iVar7);
+                (sender_in,&s_dwMailManager.bdmailheader[0].m_senderID.m_userID,1,0,bufferptr_in,
+                 iVar6);
       break;
     }
     if (s_dwMailManager.dwmailmailhandlerentry == (dwMailMailHandlerEntry *)0x0) {
@@ -2282,30 +2288,30 @@ LAB_1419a1d7c:
       if ((s_dwMailManager.dwmailmailhandlerentry)->dwmailhandlerpump !=
           (_func___cdecl_dwMailHandlerReturnCode_t *)0x0) {
         if (s_dwMailManager.done_processing == 0) {
-          dVar6 = (*(s_dwMailManager.dwmailmailhandlerentry)->dwmailhandlerpump)();
-          if (dVar6 - DWMAILHANDLERRETURNCODE_PROCESSING < 4) {
+          dVar5 = (*(s_dwMailManager.dwmailmailhandlerentry)->dwmailhandlerpump)();
+          if (dVar5 - DWMAILHANDLERRETURNCODE_PROCESSING < 4) {
             if (s_dwMailManager.verboseflag == 0) {
 LAB_1419a2089:
-              if (dVar6 - DWMAILHANDLERRETURNCODE_PROCESSING_SEND_THEN_CONTINUE < 2)
+              if (dVar5 - DWMAILHANDLERRETURNCODE_PROCESSING_SEND_THEN_CONTINUE < 2)
               goto LAB_1419a2091;
             }
             else {
-              if (dVar6 == DWMAILHANDLERRETURNCODE_PROCESSING_DONE) {
+              if (dVar5 == DWMAILHANDLERRETURNCODE_PROCESSING_DONE) {
                 Com_Printf(0x19,"dwMail: Mail handler pump returned PROCESSING_COMPLETE!\n");
                 s_dwMailManager.done_processing = 1;
                 goto LAB_1419a20bd;
               }
-              if (dVar6 == DWMAILHANDLERRETURNCODE_PROCESSING_SEND_THEN_CONTINUE) {
+              if (dVar5 == DWMAILHANDLERRETURNCODE_PROCESSING_SEND_THEN_CONTINUE) {
                 Com_Printf(0x19,"dwMail: Mail handler pump returned SEND_THEN_CONTINUE!\n");
               }
               else {
-                if (dVar6 != DWMAILHANDLERRETURNCODE_PROCESSING_SEND_THEN_DONE) goto LAB_1419a2089;
+                if (dVar5 != DWMAILHANDLERRETURNCODE_PROCESSING_SEND_THEN_DONE) goto LAB_1419a2089;
                 Com_Printf(0x19,"dwMail: Mail handler pump returned SEND_THEN_COMPLETE!\n");
               }
 LAB_1419a2091:
               s_dwMailManager.request_send = 1;
             }
-            if ((dVar6 - DWMAILHANDLERRETURNCODE_PROCESSING_DONE & 0xfffffffd) == 0) {
+            if ((dVar5 - DWMAILHANDLERRETURNCODE_PROCESSING_DONE & 0xfffffffd) == 0) {
               s_dwMailManager.done_processing = 1;
             }
             else if (s_dwMailManager.done_processing == 0) break;
@@ -2339,9 +2345,9 @@ LAB_1419a20bd:
       dwMail_SendMailFailure();
     }
     else {
-      iVar7 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
-      if (iVar7 != 1) {
-        if (iVar7 == 2) {
+      iVar6 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
+      if (iVar6 != 1) {
+        if (iVar6 == 2) {
           if (s_dwMailManager.bdremotetaskref.m_ptr != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = &(s_dwMailManager.bdremotetaskref.m_ptr)->_padding_;
@@ -2385,9 +2391,9 @@ LAB_1419a20bd:
       Com_PrintError(0x19,"dwMail: bdremotetaskref became NULL! (PumpStateDelete)\n");
       goto LAB_1419a1d7c;
     }
-    iVar7 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
-    if (iVar7 == 1) break;
-    if (iVar7 != 2) {
+    iVar6 = (**(code **)((s_dwMailManager.bdremotetaskref.m_ptr)->_padding_ + 8))();
+    if (iVar6 == 1) break;
+    if (iVar6 != 2) {
       Com_PrintError(0x19,"dwMail: deleteMail() returned failure (%d)!!!\n");
       if (s_dwMailManager.bdremotetaskref.m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
@@ -2424,8 +2430,8 @@ LAB_1419a20bd:
     if (s_dwMailManager.dwmailmanagerstate == DWMAILMANAGERSTATE_IDLE) break;
     goto LAB_1419a22ec;
   case DWMAILMANAGERSTATE_ERROR:
-    iVar7 = Sys_Milliseconds();
-    if (iVar7 < s_dwMailManager.time_entered_state + 2000) break;
+    iVar6 = Sys_Milliseconds();
+    if (iVar6 < s_dwMailManager.time_entered_state + 2000) break;
   default:
     if (s_dwMailManager.dwmailmanagerstate != DWMAILMANAGERSTATE_IDLE) {
 LAB_1419a22ec:
@@ -2464,7 +2470,7 @@ int __cdecl dwMail_IsBusy(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_HandleOnNewMailEvent(int param_1)
+void __cdecl dwMail_HandleOnNewMailEvent(int controllerindex_in)
 
 {
   int *piVar1;
@@ -2472,14 +2478,14 @@ void __cdecl dwMail_HandleOnNewMailEvent(int param_1)
   if (s_dwMailManager.verboseflag != 0) {
     Com_Printf(0x19,"dwMail: dwMail_HandleOnNewMailEvent( %d )\n");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0xa3a,
                        ASSERT_TYPE_ASSERT,
                        "(( controllerindex_in >= 0 ) && ( controllerindex_in < 8 ))","%s");
   }
   Sys_LockWrite(&s_dwMailManager.fastcriticalsection);
-  piVar1 = &s_dwMailManager.user[param_1].newmailcounter;
+  piVar1 = &s_dwMailManager.user[controllerindex_in].newmailcounter;
   *piVar1 = *piVar1 + 1;
   Sys_UnlockWrite(&s_dwMailManager.fastcriticalsection);
   return;
@@ -2491,7 +2497,7 @@ void __cdecl dwMail_HandleOnNewMailEvent(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_UserSignedInToLive(int param_1)
+void __cdecl dwMail_UserSignedInToLive(int controllerindex_in)
 
 {
   int *piVar1;
@@ -2499,15 +2505,15 @@ void __cdecl dwMail_UserSignedInToLive(int param_1)
   if (s_dwMailManager.verboseflag != 0) {
     Com_Printf(0x19,"dwMail: dwMail_UserSignedInToLive( %d )\n");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0xa57,
                        ASSERT_TYPE_ASSERT,
                        "(( controllerindex_in >= 0 ) && ( controllerindex_in < 8 ))","%s");
   }
-  s_dwMailManager.user[param_1].signedin = 1;
+  s_dwMailManager.user[controllerindex_in].signedin = 1;
   Sys_LockWrite(&s_dwMailManager.fastcriticalsection);
-  piVar1 = &s_dwMailManager.user[param_1].newmailcounter;
+  piVar1 = &s_dwMailManager.user[controllerindex_in].newmailcounter;
   *piVar1 = *piVar1 + 1;
   Sys_UnlockWrite(&s_dwMailManager.fastcriticalsection);
   return;
@@ -2519,21 +2525,21 @@ void __cdecl dwMail_UserSignedInToLive(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwMail_UserSignedOut(int param_1)
+void __cdecl dwMail_UserSignedOut(int controllerindex_in)
 
 {
   if (s_dwMailManager.verboseflag != 0) {
     Com_Printf(0x19,"dwMail: dwMail_UserSignedOut( %d )\n");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwmail.cpp",0xa76,
                        ASSERT_TYPE_ASSERT,
                        "(( controllerindex_in >= 0 ) && ( controllerindex_in < 8 ))","%s");
   }
-  s_dwMailManager.user[param_1].signedin = 0;
+  s_dwMailManager.user[controllerindex_in].signedin = 0;
   Sys_LockWrite(&s_dwMailManager.fastcriticalsection);
-  s_dwMailManager.user[param_1].newmailcounter = 0;
+  s_dwMailManager.user[controllerindex_in].newmailcounter = 0;
   Sys_UnlockWrite(&s_dwMailManager.fastcriticalsection);
   return;
 }

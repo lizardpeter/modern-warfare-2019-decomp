@@ -2,7 +2,7 @@
 
 // 143519D00  kf_bfly2  (<external>/trees/iw8/code_source/external/opus/1.3/celt/kiss_fft.c:53)
 
-void __cdecl kf_bfly2(kiss_fft_cpx *param_1,int param_2,int param_3)
+void __cdecl kf_bfly2(kiss_fft_cpx *Fout,int m,int N)
 
 {
   float fVar1;
@@ -14,19 +14,19 @@ void __cdecl kf_bfly2(kiss_fft_cpx *param_1,int param_2,int param_3)
   ulonglong uVar7;
   
   iVar6 = 0;
-  if (3 < param_3) {
-    pkVar5 = param_1 + 5;
-    uVar4 = (param_3 - 4U >> 2) + 1;
+  if (3 < N) {
+    pkVar5 = Fout + 5;
+    uVar4 = (N - 4U >> 2) + 1;
     uVar7 = (ulonglong)uVar4;
     iVar6 = uVar4 * 4;
     do {
       fVar1 = pkVar5[-1].r;
       fVar2 = pkVar5[-1].i;
-      pkVar5[-1].r = param_1->r - fVar1;
+      pkVar5[-1].r = Fout->r - fVar1;
       pkVar5[-1].i = pkVar5[-5].i - fVar2;
-      fVar3 = param_1->r;
+      fVar3 = Fout->r;
       pkVar5[-5].i = fVar2 + pkVar5[-5].i;
-      param_1->r = fVar1 + fVar3;
+      Fout->r = fVar1 + fVar3;
       fVar1 = (pkVar5->i + pkVar5->r) * 0.70710677;
       fVar2 = (pkVar5->i - pkVar5->r) * 0.70710677;
       pkVar5->r = pkVar5[-4].r - fVar1;
@@ -117,16 +117,16 @@ void __cdecl kf_bfly2(kiss_fft_cpx *param_1,int param_2,int param_3)
       fVar2 = (pkVar5[0x1a].i + pkVar5[0x1a].r) * -0.70710677;
       pkVar5[0x1a].r = pkVar5[0x16].r - fVar1;
       pkVar5[0x1a].i = pkVar5[0x16].i - fVar2;
-      param_1 = param_1 + 0x20;
+      Fout = Fout + 0x20;
       pkVar5[0x16].r = fVar1 + pkVar5[0x16].r;
       pkVar5[0x16].i = fVar2 + pkVar5[0x16].i;
       pkVar5 = pkVar5 + 0x20;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  if (iVar6 < param_3) {
-    uVar7 = (ulonglong)(uint)(param_3 - iVar6);
-    pkVar5 = param_1 + 5;
+  if (iVar6 < N) {
+    uVar7 = (ulonglong)(uint)(N - iVar6);
+    pkVar5 = Fout + 5;
     do {
       fVar1 = pkVar5[-1].r;
       fVar2 = pkVar5[-1].i;
@@ -162,9 +162,7 @@ void __cdecl kf_bfly2(kiss_fft_cpx *param_1,int param_2,int param_3)
 
 // 14351A4C0  kf_bfly4  (<external>/trees/iw8/code_source/external/opus/1.3/celt/kiss_fft.c:112)
 
-void __cdecl
-kf_bfly4(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param_4,int param_5,
-        int param_6)
+void __cdecl kf_bfly4(kiss_fft_cpx *Fout,ulong64 fstride,kiss_fft_state *st,int m,int N,int mm)
 
 {
   float fVar1;
@@ -190,89 +188,89 @@ kf_bfly4(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
   longlong lVar21;
   kiss_twiddle_cpx *pkVar22;
   
-  uVar19 = (ulonglong)(uint)param_5;
-  if (param_4 == 1) {
+  uVar19 = (ulonglong)(uint)N;
+  if (m == 1) {
     iVar14 = 0;
-    if (3 < param_5) {
-      uVar10 = (param_5 - 4U >> 2) + 1;
+    if (3 < N) {
+      uVar10 = (N - 4U >> 2) + 1;
       uVar19 = (ulonglong)uVar10;
       iVar14 = uVar10 * 4;
       do {
-        fVar4 = param_1->r - param_1[2].r;
-        fVar1 = param_1->r + param_1[2].r;
-        fVar5 = param_1->i - param_1[2].i;
-        param_1->r = fVar1;
-        param_1->i = param_1->i + param_1[2].i;
-        fVar2 = param_1[1].r + param_1[3].r;
-        fVar3 = param_1[1].i + param_1[3].i;
-        param_1[2].r = fVar1 - fVar2;
-        param_1[2].i = param_1->i - fVar3;
-        param_1->r = fVar2 + param_1->r;
-        param_1->i = fVar3 + param_1->i;
-        fVar1 = param_1[1].r - param_1[3].r;
-        fVar2 = param_1[1].i - param_1[3].i;
-        param_1[1].r = fVar4 + fVar2;
-        param_1[3].r = fVar4 - fVar2;
-        param_1[1].i = fVar5 - fVar1;
-        param_1[3].i = fVar1 + fVar5;
-        fVar4 = param_1[4].r - param_1[6].r;
-        fVar5 = param_1[4].i - param_1[6].i;
-        fVar1 = param_1[4].r + param_1[6].r;
-        param_1[4].r = fVar1;
-        param_1[4].i = param_1[4].i + param_1[6].i;
-        fVar2 = param_1[7].r + param_1[5].r;
-        fVar3 = param_1[7].i + param_1[5].i;
-        param_1[6].r = fVar1 - fVar2;
-        param_1[6].i = param_1[4].i - fVar3;
-        param_1[4].r = fVar2 + param_1[4].r;
-        param_1[4].i = fVar3 + param_1[4].i;
-        fVar1 = param_1[5].r - param_1[7].r;
-        fVar2 = param_1[5].i - param_1[7].i;
-        param_1[5].r = fVar4 + fVar2;
-        param_1[5].i = fVar5 - fVar1;
-        param_1[7].r = fVar4 - fVar2;
-        param_1[7].i = fVar1 + fVar5;
-        fVar1 = param_1[8].r + param_1[10].r;
-        fVar4 = param_1[8].r - param_1[10].r;
-        fVar5 = param_1[8].i - param_1[10].i;
-        param_1[8].r = fVar1;
-        param_1[8].i = param_1[8].i + param_1[10].i;
-        fVar2 = param_1[9].r + param_1[0xb].r;
-        fVar3 = param_1[0xb].i + param_1[9].i;
-        param_1[10].r = fVar1 - fVar2;
-        param_1[10].i = param_1[8].i - fVar3;
-        param_1[8].i = fVar3 + param_1[8].i;
-        param_1[8].r = fVar2 + param_1[8].r;
-        fVar1 = param_1[9].r - param_1[0xb].r;
-        fVar2 = param_1[9].i - param_1[0xb].i;
-        param_1[9].r = fVar2 + fVar4;
-        param_1[0xb].r = fVar4 - fVar2;
-        param_1[9].i = fVar5 - fVar1;
-        param_1[0xb].i = fVar1 + fVar5;
-        fVar4 = param_1[0xc].i - param_1[0xe].i;
-        fVar5 = param_1[0xc].r - param_1[0xe].r;
-        fVar1 = param_1[0xc].r + param_1[0xe].r;
-        param_1[0xc].r = fVar1;
-        param_1[0xc].i = param_1[0xc].i + param_1[0xe].i;
-        fVar2 = param_1[0xf].r + param_1[0xd].r;
-        fVar3 = param_1[0xf].i + param_1[0xd].i;
-        param_1[0xe].r = fVar1 - fVar2;
-        param_1[0xe].i = param_1[0xc].i - fVar3;
-        param_1[0xc].r = fVar2 + param_1[0xc].r;
-        param_1[0xc].i = fVar3 + param_1[0xc].i;
-        fVar1 = param_1[0xd].r - param_1[0xf].r;
-        fVar2 = param_1[0xd].i - param_1[0xf].i;
-        param_1[0xd].r = fVar2 + fVar5;
-        param_1[0xd].i = fVar4 - fVar1;
-        param_1[0xf].r = fVar5 - fVar2;
-        param_1[0xf].i = fVar1 + fVar4;
-        param_1 = param_1 + 0x10;
+        fVar4 = Fout->r - Fout[2].r;
+        fVar1 = Fout->r + Fout[2].r;
+        fVar5 = Fout->i - Fout[2].i;
+        Fout->r = fVar1;
+        Fout->i = Fout->i + Fout[2].i;
+        fVar2 = Fout[1].r + Fout[3].r;
+        fVar3 = Fout[1].i + Fout[3].i;
+        Fout[2].r = fVar1 - fVar2;
+        Fout[2].i = Fout->i - fVar3;
+        Fout->r = fVar2 + Fout->r;
+        Fout->i = fVar3 + Fout->i;
+        fVar1 = Fout[1].r - Fout[3].r;
+        fVar2 = Fout[1].i - Fout[3].i;
+        Fout[1].r = fVar4 + fVar2;
+        Fout[3].r = fVar4 - fVar2;
+        Fout[1].i = fVar5 - fVar1;
+        Fout[3].i = fVar1 + fVar5;
+        fVar4 = Fout[4].r - Fout[6].r;
+        fVar5 = Fout[4].i - Fout[6].i;
+        fVar1 = Fout[4].r + Fout[6].r;
+        Fout[4].r = fVar1;
+        Fout[4].i = Fout[4].i + Fout[6].i;
+        fVar2 = Fout[7].r + Fout[5].r;
+        fVar3 = Fout[7].i + Fout[5].i;
+        Fout[6].r = fVar1 - fVar2;
+        Fout[6].i = Fout[4].i - fVar3;
+        Fout[4].r = fVar2 + Fout[4].r;
+        Fout[4].i = fVar3 + Fout[4].i;
+        fVar1 = Fout[5].r - Fout[7].r;
+        fVar2 = Fout[5].i - Fout[7].i;
+        Fout[5].r = fVar4 + fVar2;
+        Fout[5].i = fVar5 - fVar1;
+        Fout[7].r = fVar4 - fVar2;
+        Fout[7].i = fVar1 + fVar5;
+        fVar1 = Fout[8].r + Fout[10].r;
+        fVar4 = Fout[8].r - Fout[10].r;
+        fVar5 = Fout[8].i - Fout[10].i;
+        Fout[8].r = fVar1;
+        Fout[8].i = Fout[8].i + Fout[10].i;
+        fVar2 = Fout[9].r + Fout[0xb].r;
+        fVar3 = Fout[0xb].i + Fout[9].i;
+        Fout[10].r = fVar1 - fVar2;
+        Fout[10].i = Fout[8].i - fVar3;
+        Fout[8].i = fVar3 + Fout[8].i;
+        Fout[8].r = fVar2 + Fout[8].r;
+        fVar1 = Fout[9].r - Fout[0xb].r;
+        fVar2 = Fout[9].i - Fout[0xb].i;
+        Fout[9].r = fVar2 + fVar4;
+        Fout[0xb].r = fVar4 - fVar2;
+        Fout[9].i = fVar5 - fVar1;
+        Fout[0xb].i = fVar1 + fVar5;
+        fVar4 = Fout[0xc].i - Fout[0xe].i;
+        fVar5 = Fout[0xc].r - Fout[0xe].r;
+        fVar1 = Fout[0xc].r + Fout[0xe].r;
+        Fout[0xc].r = fVar1;
+        Fout[0xc].i = Fout[0xc].i + Fout[0xe].i;
+        fVar2 = Fout[0xf].r + Fout[0xd].r;
+        fVar3 = Fout[0xf].i + Fout[0xd].i;
+        Fout[0xe].r = fVar1 - fVar2;
+        Fout[0xe].i = Fout[0xc].i - fVar3;
+        Fout[0xc].r = fVar2 + Fout[0xc].r;
+        Fout[0xc].i = fVar3 + Fout[0xc].i;
+        fVar1 = Fout[0xd].r - Fout[0xf].r;
+        fVar2 = Fout[0xd].i - Fout[0xf].i;
+        Fout[0xd].r = fVar2 + fVar5;
+        Fout[0xd].i = fVar4 - fVar1;
+        Fout[0xf].r = fVar5 - fVar2;
+        Fout[0xf].i = fVar1 + fVar4;
+        Fout = Fout + 0x10;
         uVar19 = uVar19 - 1;
       } while (uVar19 != 0);
     }
-    if (iVar14 < param_5) {
-      uVar19 = (ulonglong)(uint)(param_5 - iVar14);
-      pfVar11 = &param_1->i;
+    if (iVar14 < N) {
+      uVar19 = (ulonglong)(uint)(N - iVar14);
+      pfVar11 = &Fout->i;
       do {
         fVar1 = *pfVar11;
         fVar4 = fVar1 - pfVar11[4];
@@ -300,16 +298,16 @@ kf_bfly4(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
       } while (uVar19 != 0);
     }
   }
-  else if (0 < param_5) {
-    lVar17 = (longlong)(param_4 * 2);
+  else if (0 < N) {
+    lVar17 = (longlong)(m * 2);
     do {
-      pkVar16 = param_3->twiddles;
-      if (0 < param_4) {
-        pkVar13 = param_1 + lVar17;
-        lVar21 = param_4 - lVar17;
-        lVar12 = param_4 * 3 - lVar17;
-        pkVar15 = param_1;
-        uVar18 = (ulonglong)(uint)param_4;
+      pkVar16 = st->twiddles;
+      if (0 < m) {
+        pkVar13 = Fout + lVar17;
+        lVar21 = m - lVar17;
+        lVar12 = m * 3 - lVar17;
+        pkVar15 = Fout;
+        uVar18 = (ulonglong)(uint)m;
         pkVar20 = pkVar16;
         pkVar22 = pkVar16;
         do {
@@ -336,9 +334,9 @@ kf_bfly4(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
           fVar3 = fVar3 - fVar4;
           pkVar13[lVar21].r = fVar1 + fVar3;
           pkVar13[lVar21].i = fVar9 - fVar6;
-          pkVar20 = pkVar20 + param_2;
-          pkVar22 = pkVar22 + param_2 * 2;
-          pkVar16 = pkVar16 + param_2 * 3;
+          pkVar20 = pkVar20 + fstride;
+          pkVar22 = pkVar22 + fstride * 2;
+          pkVar16 = pkVar16 + fstride * 3;
           pkVar15 = pkVar15 + 1;
           pkVar13[lVar12].r = fVar1 - fVar3;
           pkVar13[lVar12].i = fVar9 + fVar6;
@@ -346,7 +344,7 @@ kf_bfly4(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
           uVar18 = uVar18 - 1;
         } while (uVar18 != 0);
       }
-      param_1 = param_1 + param_6;
+      Fout = Fout + mm;
       uVar19 = uVar19 - 1;
     } while (uVar19 != 0);
   }
@@ -356,9 +354,7 @@ kf_bfly4(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
 
 // 14351AC60  kf_bfly5  (<external>/trees/iw8/code_source/external/opus/1.3/celt/kiss_fft.c:243)
 
-void __cdecl
-kf_bfly5(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param_4,int param_5,
-        int param_6)
+void __cdecl kf_bfly5(kiss_fft_cpx *Fout,ulong64 fstride,kiss_fft_state *st,int m,int N,int mm)
 
 {
   float fVar1;
@@ -396,22 +392,22 @@ kf_bfly5(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
   kiss_twiddle_cpx *pkVar33;
   ulonglong local_118;
   
-  pkVar7 = param_3->twiddles;
-  uVar29 = (ulonglong)(uint)param_5;
-  lVar22 = (longlong)param_4;
-  lVar23 = lVar22 * param_2;
+  pkVar7 = st->twiddles;
+  uVar29 = (ulonglong)(uint)N;
+  lVar22 = (longlong)m;
+  lVar23 = lVar22 * fstride;
   fVar1 = pkVar7[lVar23].r;
   fVar2 = pkVar7[lVar23].i;
   fVar3 = pkVar7[lVar23 * 2].r;
   fVar4 = pkVar7[lVar23 * 2].i;
-  if (0 < param_5) {
-    lVar23 = (longlong)(param_4 * 3);
-    pkVar30 = param_1 + lVar23;
+  if (0 < N) {
+    lVar23 = (longlong)(m * 3);
+    pkVar30 = Fout + lVar23;
     do {
-      if (0 < param_4) {
-        lVar24 = (longlong)(param_4 * 4);
-        lVar25 = (longlong)(param_4 * 2);
-        local_118 = (ulonglong)(uint)param_4;
+      if (0 < m) {
+        lVar24 = (longlong)(m * 4);
+        lVar25 = (longlong)(m * 2);
+        local_118 = (ulonglong)(uint)m;
         pkVar26 = pkVar7;
         pfVar27 = &pkVar30[-lVar23].i;
         pkVar28 = pkVar30;
@@ -447,14 +443,14 @@ kf_bfly5(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
           pfVar27[lVar24 * 2] = fVar14 + fVar16;
           fVar5 = fVar13 * fVar3 + fVar11 * fVar1 + fVar5;
           fVar6 = fVar12 * fVar3 + fVar10 * fVar1 + fVar6;
-          pkVar26 = pkVar26 + param_2;
+          pkVar26 = pkVar26 + fstride;
           fVar8 = fVar21 * fVar2 - fVar8 * fVar4;
           fVar9 = (fVar17 - fVar20) * fVar4 - (fVar18 - fVar19) * fVar2;
           pfVar27[lVar25 * 2] = fVar9 + fVar6;
           pfVar27[lVar25 * 2 + -1] = fVar8 + fVar5;
-          pkVar32 = pkVar32 + param_2 * 2;
-          pkVar31 = pkVar31 + param_2 * 3;
-          pkVar33 = pkVar33 + param_2 * 4;
+          pkVar32 = pkVar32 + fstride * 2;
+          pkVar31 = pkVar31 + fstride * 3;
+          pkVar33 = pkVar33 + fstride * 4;
           local_118 = local_118 - 1;
           pfVar27[lVar23 * 2] = fVar6 - fVar9;
           pkVar28->r = fVar5 - fVar8;
@@ -462,7 +458,7 @@ kf_bfly5(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
           pfVar27 = pfVar27 + 2;
         } while (local_118 != 0);
       }
-      pkVar30 = pkVar30 + param_6;
+      pkVar30 = pkVar30 + mm;
       uVar29 = uVar29 - 1;
     } while (uVar29 != 0);
   }
@@ -475,7 +471,7 @@ kf_bfly5(kiss_fft_cpx *param_1,ulong64 param_2,kiss_fft_state *param_3,int param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl opus_fft_impl(kiss_fft_state *param_1,kiss_fft_cpx *param_2)
+void __cdecl opus_fft_impl(kiss_fft_state *st,kiss_fft_cpx *fout)
 
 {
   short *psVar1;
@@ -509,10 +505,10 @@ void __cdecl opus_fft_impl(kiss_fft_state *param_1,kiss_fft_cpx *param_2)
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
-  psVar1 = param_1->factors + 1;
+  psVar1 = st->factors + 1;
   local_c8[0] = 1;
-  iVar14 = param_1->shift;
-  if (param_1->shift < 1) {
+  iVar14 = st->shift;
+  if (st->shift < 1) {
     iVar14 = 0;
   }
   psVar17 = psVar1;
@@ -523,24 +519,24 @@ void __cdecl opus_fft_impl(kiss_fft_state *param_1,kiss_fft_cpx *param_2)
     psVar17 = psVar17 + 2;
     uVar24 = (ulonglong)iVar25;
     *(int *)(((longlong)local_c8 - (longlong)psVar1) + (longlong)psVar17) =
-         (int)*(short *)((longlong)param_1 + (8 - (longlong)psVar1) + (longlong)psVar17) *
+         (int)*(short *)((longlong)st + (8 - (longlong)psVar1) + (longlong)psVar17) *
          *(int *)((longlong)local_c8 + (-4 - (longlong)psVar1) + (longlong)psVar17);
     iVar19 = iVar25 + 1;
   } while (sVar3 != 1);
   if (-1 < iVar25) {
     lVar16 = uVar24 * 4;
     fVar26 = 0.5;
-    iVar19 = (int)param_1->factors[(longlong)((iVar25 + 1) * 2) + -1];
+    iVar19 = (int)st->factors[(longlong)((iVar25 + 1) * 2) + -1];
     do {
       if ((int)uVar24 == 0) {
         iVar25 = 1;
       }
       else {
-        iVar25 = (int)*(short *)((longlong)param_1->factors + lVar16 + -2);
+        iVar25 = (int)*(short *)((longlong)st->factors + lVar16 + -2);
       }
-      sVar3 = *(short *)((longlong)param_1->factors + lVar16);
+      sVar3 = *(short *)((longlong)st->factors + lVar16);
       if (sVar3 == 2) {
-        kf_bfly2(param_2,iVar19,*(int *)((longlong)local_c8 + lVar16));
+        kf_bfly2(fout,iVar19,*(int *)((longlong)local_c8 + lVar16));
       }
       else {
         bVar11 = (byte)iVar14;
@@ -549,12 +545,12 @@ void __cdecl opus_fft_impl(kiss_fft_state *param_1,kiss_fft_cpx *param_2)
           lVar13 = (longlong)iVar19;
           lVar15 = (longlong)(int)(uVar23 << (bVar11 & 0x1f));
           iVar19 = iVar19 * 2;
-          fVar2 = param_1->twiddles[lVar13 * lVar15].i;
+          fVar2 = st->twiddles[lVar13 * lVar15].i;
           if (0 < (int)uVar23) {
             uVar22 = (ulonglong)uVar23;
-            pkVar18 = param_2;
+            pkVar18 = fout;
             do {
-              pkVar12 = param_1->twiddles;
+              pkVar12 = st->twiddles;
               pkVar10 = pkVar18;
               pkVar20 = pkVar12;
               lVar21 = lVar13;
@@ -586,12 +582,12 @@ void __cdecl opus_fft_impl(kiss_fft_state *param_1,kiss_fft_cpx *param_2)
           }
         }
         else if (sVar3 == 4) {
-          kf_bfly4(param_2,(longlong)(*(int *)((longlong)local_c8 + lVar16) << (bVar11 & 0x1f)),
-                   param_1,iVar19,*(int *)((longlong)local_c8 + lVar16),iVar25);
+          kf_bfly4(fout,(longlong)(*(int *)((longlong)local_c8 + lVar16) << (bVar11 & 0x1f)),st,
+                   iVar19,*(int *)((longlong)local_c8 + lVar16),iVar25);
         }
         else if (sVar3 == 5) {
-          kf_bfly5(param_2,(longlong)(*(int *)((longlong)local_c8 + lVar16) << (bVar11 & 0x1f)),
-                   param_1,iVar19,*(int *)((longlong)local_c8 + lVar16),iVar25);
+          kf_bfly5(fout,(longlong)(*(int *)((longlong)local_c8 + lVar16) << (bVar11 & 0x1f)),st,
+                   iVar19,*(int *)((longlong)local_c8 + lVar16),iVar25);
         }
       }
       lVar16 = lVar16 + -4;
@@ -609,7 +605,7 @@ void __cdecl opus_fft_impl(kiss_fft_state *param_1,kiss_fft_cpx *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl opus_fft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_cpx *param_3)
+void __cdecl opus_fft_c(kiss_fft_state *st,kiss_fft_cpx *fin,kiss_fft_cpx *fout)
 
 {
   short *psVar1;
@@ -647,31 +643,31 @@ void __cdecl opus_fft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_c
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_108;
-  fVar30 = param_1->scale;
+  fVar30 = st->scale;
   iVar25 = 0;
-  if (0 < param_1->nfft) {
+  if (0 < st->nfft) {
     lVar18 = 0;
     do {
       iVar25 = iVar25 + 1;
-      fVar4 = param_2->i;
-      pfVar12 = &param_2->r;
-      param_2 = param_2 + 1;
-      param_3[*(short *)((longlong)param_1->bitrev + lVar18)].r = fVar30 * *pfVar12;
-      param_3[*(short *)((longlong)param_1->bitrev + lVar18)].i = fVar30 * fVar4;
+      fVar4 = fin->i;
+      pfVar12 = &fin->r;
+      fin = fin + 1;
+      fout[*(short *)((longlong)st->bitrev + lVar18)].r = fVar30 * *pfVar12;
+      fout[*(short *)((longlong)st->bitrev + lVar18)].i = fVar30 * fVar4;
       lVar18 = lVar18 + 2;
-    } while (iVar25 < param_1->nfft);
+    } while (iVar25 < st->nfft);
   }
-  psVar1 = param_1->factors + 1;
+  psVar1 = st->factors + 1;
   local_c0[0] = 1;
-  iVar25 = param_1->shift;
-  if (param_1->shift < 1) {
+  iVar25 = st->shift;
+  if (st->shift < 1) {
     iVar25 = 0;
   }
   psVar17 = psVar1;
   iVar22 = 0;
   do {
     iVar29 = iVar22;
-    psVar3 = (short *)((longlong)param_1 + (0xc - (longlong)psVar1) + (longlong)psVar17);
+    psVar3 = (short *)((longlong)st + (0xc - (longlong)psVar1) + (longlong)psVar17);
     piVar2 = (int *)(((longlong)local_c0 - (longlong)psVar1) + (longlong)psVar17);
     sVar5 = *psVar17;
     psVar17 = psVar17 + 2;
@@ -682,17 +678,17 @@ void __cdecl opus_fft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_c
   if (-1 < iVar29) {
     puVar20 = local_c0 + uVar28;
     fVar30 = 0.5;
-    iVar22 = (int)param_1->factors[(longlong)((iVar29 + 1) * 2) + -1];
+    iVar22 = (int)st->factors[(longlong)((iVar29 + 1) * 2) + -1];
     do {
       if ((int)uVar28 == 0) {
         iVar29 = 1;
       }
       else {
-        iVar29 = (int)*(short *)((longlong)param_1 + (10 - (longlong)local_c0) + (longlong)puVar20);
+        iVar29 = (int)*(short *)((longlong)st + (10 - (longlong)local_c0) + (longlong)puVar20);
       }
-      sVar5 = *(short *)((longlong)param_1 + (0xc - (longlong)local_c0) + (longlong)puVar20);
+      sVar5 = *(short *)((longlong)st + (0xc - (longlong)local_c0) + (longlong)puVar20);
       if (sVar5 == 2) {
-        kf_bfly2(param_3,iVar22,*puVar20);
+        kf_bfly2(fout,iVar22,*puVar20);
       }
       else {
         bVar15 = (byte)iVar25;
@@ -701,12 +697,12 @@ void __cdecl opus_fft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_c
           lVar18 = (longlong)iVar22;
           lVar19 = (longlong)(int)(uVar27 << (bVar15 & 0x1f));
           iVar22 = iVar22 * 2;
-          fVar4 = param_1->twiddles[lVar18 * lVar19].i;
+          fVar4 = st->twiddles[lVar18 * lVar19].i;
           if (0 < (int)uVar27) {
             uVar26 = (ulonglong)uVar27;
-            pkVar21 = param_3;
+            pkVar21 = fout;
             do {
-              pkVar16 = param_1->twiddles;
+              pkVar16 = st->twiddles;
               pkVar14 = pkVar21;
               pkVar23 = pkVar16;
               lVar24 = lVar18;
@@ -740,12 +736,10 @@ void __cdecl opus_fft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_c
           }
         }
         else if (sVar5 == 4) {
-          kf_bfly4(param_3,(longlong)(int)(*puVar20 << (bVar15 & 0x1f)),param_1,iVar22,*puVar20,
-                   iVar29);
+          kf_bfly4(fout,(longlong)(int)(*puVar20 << (bVar15 & 0x1f)),st,iVar22,*puVar20,iVar29);
         }
         else if (sVar5 == 5) {
-          kf_bfly5(param_3,(longlong)(int)(*puVar20 << (bVar15 & 0x1f)),param_1,iVar22,*puVar20,
-                   iVar29);
+          kf_bfly5(fout,(longlong)(int)(*puVar20 << (bVar15 & 0x1f)),st,iVar22,*puVar20,iVar29);
         }
       }
       puVar20 = puVar20 + -1;
@@ -763,7 +757,7 @@ void __cdecl opus_fft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_c
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_cpx *param_3)
+void __cdecl opus_ifft_c(kiss_fft_state *st,kiss_fft_cpx *fin,kiss_fft_cpx *fout)
 
 {
   short *psVar1;
@@ -804,33 +798,33 @@ void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_
   undefined1 auVar33 [64];
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_118;
-  iVar21 = param_1->nfft;
+  iVar21 = st->nfft;
   iVar24 = 0;
   if (0 < iVar21) {
     lVar19 = 0;
     do {
       iVar24 = iVar24 + 1;
-      kVar5 = *param_2;
-      param_2 = param_2 + 1;
-      psVar1 = (short *)(lVar19 + (longlong)param_1->bitrev);
+      kVar5 = *fin;
+      fin = fin + 1;
+      psVar1 = (short *)(lVar19 + (longlong)st->bitrev);
       lVar19 = lVar19 + 2;
-      param_3[*psVar1] = kVar5;
-      iVar21 = param_1->nfft;
+      fout[*psVar1] = kVar5;
+      iVar21 = st->nfft;
     } while (iVar24 < iVar21);
   }
   iVar24 = 0;
   auVar33 = ZEXT464(0x80000000);
   uVar32 = 0x80000000;
   if (0 < iVar21) {
-    pfVar15 = &param_3->i;
+    pfVar15 = &fout->i;
     do {
       *pfVar15 = -*pfVar15;
       iVar24 = iVar24 + 1;
       pfVar15 = pfVar15 + 2;
-    } while (iVar24 < param_1->nfft);
+    } while (iVar24 < st->nfft);
   }
-  iVar21 = param_1->shift;
-  psVar1 = param_1->factors + 1;
+  iVar21 = st->shift;
+  psVar1 = st->factors + 1;
   local_d0[0] = 1;
   if (iVar21 < 1) {
     iVar21 = 0;
@@ -839,7 +833,7 @@ void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_
   iVar24 = 0;
   do {
     iVar30 = iVar24;
-    psVar3 = (short *)((longlong)param_1 + (0xc - (longlong)psVar1) + (longlong)psVar18);
+    psVar3 = (short *)((longlong)st + (0xc - (longlong)psVar1) + (longlong)psVar18);
     piVar2 = (int *)(((longlong)local_d0 - (longlong)psVar1) + (longlong)psVar18);
     sVar6 = *psVar18;
     psVar18 = psVar18 + 2;
@@ -850,17 +844,17 @@ void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_
   if (-1 < iVar30) {
     puVar22 = local_d0 + uVar29;
     fVar31 = 0.5;
-    iVar24 = (int)param_1->factors[(longlong)((iVar30 + 1) * 2) + -1];
+    iVar24 = (int)st->factors[(longlong)((iVar30 + 1) * 2) + -1];
     do {
       if ((int)uVar29 == 0) {
         iVar30 = 1;
       }
       else {
-        iVar30 = (int)*(short *)((longlong)param_1 + (10 - (longlong)local_d0) + (longlong)puVar22);
+        iVar30 = (int)*(short *)((longlong)st + (10 - (longlong)local_d0) + (longlong)puVar22);
       }
-      sVar6 = *(short *)((longlong)param_1 + (0xc - (longlong)local_d0) + (longlong)puVar22);
+      sVar6 = *(short *)((longlong)st + (0xc - (longlong)local_d0) + (longlong)puVar22);
       if (sVar6 == 2) {
-        kf_bfly2(param_3,iVar24,*puVar22);
+        kf_bfly2(fout,iVar24,*puVar22);
       }
       else {
         bVar16 = (byte)iVar21;
@@ -869,12 +863,12 @@ void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_
           lVar19 = (longlong)iVar24;
           lVar20 = (longlong)(int)(uVar32 << (bVar16 & 0x1f));
           iVar24 = iVar24 * 2;
-          fVar4 = param_1->twiddles[lVar19 * lVar20].i;
+          fVar4 = st->twiddles[lVar19 * lVar20].i;
           if (0 < (int)uVar32) {
             uVar27 = (ulonglong)uVar32;
-            pkVar23 = param_3;
+            pkVar23 = fout;
             do {
-              pkVar17 = param_1->twiddles;
+              pkVar17 = st->twiddles;
               pkVar14 = pkVar23;
               pkVar25 = pkVar17;
               lVar26 = lVar19;
@@ -908,12 +902,10 @@ void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_
           }
         }
         else if (sVar6 == 4) {
-          kf_bfly4(param_3,(longlong)(int)(*puVar22 << (bVar16 & 0x1f)),param_1,iVar24,*puVar22,
-                   iVar30);
+          kf_bfly4(fout,(longlong)(int)(*puVar22 << (bVar16 & 0x1f)),st,iVar24,*puVar22,iVar30);
         }
         else if (sVar6 == 5) {
-          kf_bfly5(param_3,(longlong)(int)(*puVar22 << (bVar16 & 0x1f)),param_1,iVar24,*puVar22,
-                   iVar30);
+          kf_bfly5(fout,(longlong)(int)(*puVar22 << (bVar16 & 0x1f)),st,iVar24,*puVar22,iVar30);
         }
       }
       uVar32 = auVar33._0_4_;
@@ -924,13 +916,13 @@ void __cdecl opus_ifft_c(kiss_fft_state *param_1,kiss_fft_cpx *param_2,kiss_fft_
     } while (-1 < (int)uVar28);
   }
   iVar21 = 0;
-  if (0 < param_1->nfft) {
-    pfVar15 = &param_3->i;
+  if (0 < st->nfft) {
+    pfVar15 = &fout->i;
     do {
       *pfVar15 = (float)((uint)*pfVar15 ^ uVar32);
       iVar21 = iVar21 + 1;
       pfVar15 = pfVar15 + 2;
-    } while (iVar21 < param_1->nfft);
+    } while (iVar21 < st->nfft);
   }
   return;
 }

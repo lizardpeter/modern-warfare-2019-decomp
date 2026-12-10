@@ -40,26 +40,26 @@ void __cdecl PhysicsCharacterProxy_Shutdown(void)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl PhysicsCharacterProxy_IsCharacterProxy(Physics_WorldId param_1,uint param_2)
+bool __cdecl PhysicsCharacterProxy_IsCharacterProxy(Physics_WorldId worldId,uint bodyId)
 
 {
-  int iVar1;
-  Physics_RefSystem PVar2;
+  int ref;
+  Physics_RefSystem PVar1;
   
-  iVar1 = Physics_GetRef(param_1,param_2);
-  PVar2 = Physics_GetRefSystem(iVar1);
-  return (PVar2 - Physics_RefSystem_GCharacterProxies & 0xfffffffd) == 0;
+  ref = Physics_GetRef(worldId,bodyId);
+  PVar1 = Physics_GetRefSystem(ref);
+  return (PVar1 - Physics_RefSystem_GCharacterProxies & 0xfffffffd) == 0;
 }
 
 
 // 140ED2230  PhysicsCharacterProxy_GetEncapsulatingBounds  (physics/private/core/physicscharacterproxy.cpp:102)
 
-void __cdecl PhysicsCharacterProxy_GetEncapsulatingBounds(Bounds *param_1)
+void __cdecl PhysicsCharacterProxy_GetEncapsulatingBounds(Bounds *bounds)
 
 {
-  *(undefined8 *)&param_1->midPoint = 0;
-  *(undefined8 *)((longlong)&param_1->midPoint + 8) = 0x4280000041a00000;
-  *(undefined8 *)((longlong)&param_1->halfSize + 4) = 0x4250000042800000;
+  *(undefined8 *)&bounds->midPoint = 0;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = 0x4280000041a00000;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) = 0x4250000042800000;
   return;
 }
 
@@ -67,13 +67,13 @@ void __cdecl PhysicsCharacterProxy_GetEncapsulatingBounds(Bounds *param_1)
 // 140ED2250  PhysicsCharacterProxy_GetEncapsulatingBounds  (physics/private/core/physicscharacterproxy.cpp:109)
 
 void __cdecl
-PhysicsCharacterProxy_GetEncapsulatingBounds(Bounds *param_1,XModelCharCollBoundsType param_2)
+PhysicsCharacterProxy_GetEncapsulatingBounds(Bounds *bounds,XModelCharCollBoundsType boundsType)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   
-  if (8 < param_2 - CharCollBoundsType_Human) {
+  if (8 < boundsType - CharCollBoundsType_Human) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscharacterproxy.cpp"
                        ,0x6e,ASSERT_TYPE_ASSERT,
@@ -81,31 +81,31 @@ PhysicsCharacterProxy_GetEncapsulatingBounds(Bounds *param_1,XModelCharCollBound
                        ,"%s");
   }
   uVar2 = *(undefined8 *)
-           ((longlong)&s_physicsCharacterProxy_EncapsulatingBounds[(int)param_2].midPoint + 8);
+           ((longlong)&s_physicsCharacterProxy_EncapsulatingBounds[(int)boundsType].midPoint + 8);
   uVar1 = *(undefined8 *)
-           ((longlong)&s_physicsCharacterProxy_EncapsulatingBounds[(int)param_2].halfSize + 4);
-  *(undefined8 *)&param_1->midPoint =
-       *(undefined8 *)&s_physicsCharacterProxy_EncapsulatingBounds[(int)param_2].midPoint;
-  *(undefined8 *)((longlong)&param_1->midPoint + 8) = uVar2;
-  *(undefined8 *)((longlong)&param_1->halfSize + 4) = uVar1;
+           ((longlong)&s_physicsCharacterProxy_EncapsulatingBounds[(int)boundsType].halfSize + 4);
+  *(undefined8 *)&bounds->midPoint =
+       *(undefined8 *)&s_physicsCharacterProxy_EncapsulatingBounds[(int)boundsType].midPoint;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar2;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) = uVar1;
   return;
 }
 
 
 // 140ED21E0  PhysicsCharacterProxy_GetCollisionBounds  (physics/private/core/physicscharacterproxy.cpp:118)
 
-void __cdecl PhysicsCharacterProxy_GetCollisionBounds(Bounds *param_1,bool param_2)
+void __cdecl PhysicsCharacterProxy_GetCollisionBounds(Bounds *bounds,bool quantized)
 
 {
-  if (param_2) {
-    *(undefined8 *)&param_1->midPoint = 0;
-    *(undefined8 *)((longlong)&param_1->midPoint + 8) = 0;
-    *(undefined8 *)((longlong)&param_1->halfSize + 4) = 0;
+  if (quantized) {
+    *(undefined8 *)&bounds->midPoint = 0;
+    *(undefined8 *)((longlong)&bounds->midPoint + 8) = 0;
+    *(undefined8 *)((longlong)&bounds->halfSize + 4) = 0;
     return;
   }
-  *(undefined8 *)&param_1->midPoint = 0;
-  *(undefined8 *)((longlong)&param_1->midPoint + 8) = 0;
-  *(undefined8 *)((longlong)&param_1->halfSize + 4) = 0;
+  *(undefined8 *)&bounds->midPoint = 0;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = 0;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) = 0;
   return;
 }
 
@@ -114,35 +114,37 @@ void __cdecl PhysicsCharacterProxy_GetCollisionBounds(Bounds *param_1,bool param
 
 void __cdecl
 PhysicsCharacterProxy_GetCollisionBounds
-          (Bounds *param_1,XModelCharCollBoundsType param_2,bool param_3)
+          (Bounds *bounds,XModelCharCollBoundsType boundsType,bool quantized)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  if (8 < param_2 - CharCollBoundsType_Human) {
+  if (8 < boundsType - CharCollBoundsType_Human) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscharacterproxy.cpp"
                        ,0x85,ASSERT_TYPE_ASSERT,
                        "((boundsType > XModelCharCollBoundsType::CharCollBoundsType_None) && (boundsType < XModelCharCollBoundsType::CharCollBoundsType_Num))"
                        ,"%s");
   }
-  if (param_3) {
-    uVar1 = *(undefined8 *)&s_physicsCharacterProxy_BoundsQuantized[(int)param_2].midPoint;
+  if (quantized) {
+    uVar1 = *(undefined8 *)&s_physicsCharacterProxy_BoundsQuantized[(int)boundsType].midPoint;
     uVar2 = *(undefined8 *)
-             ((longlong)&s_physicsCharacterProxy_BoundsQuantized[(int)param_2].midPoint + 8);
+             ((longlong)&s_physicsCharacterProxy_BoundsQuantized[(int)boundsType].midPoint + 8);
     uVar3 = *(undefined8 *)
-             ((longlong)&s_physicsCharacterProxy_BoundsQuantized[(int)param_2].halfSize + 4);
+             ((longlong)&s_physicsCharacterProxy_BoundsQuantized[(int)boundsType].halfSize + 4);
   }
   else {
-    uVar1 = *(undefined8 *)&s_physicsCharacterProxy_Bounds[(int)param_2].midPoint;
-    uVar2 = *(undefined8 *)((longlong)&s_physicsCharacterProxy_Bounds[(int)param_2].midPoint + 8);
-    uVar3 = *(undefined8 *)((longlong)&s_physicsCharacterProxy_Bounds[(int)param_2].halfSize + 4);
+    uVar1 = *(undefined8 *)&s_physicsCharacterProxy_Bounds[(int)boundsType].midPoint;
+    uVar2 = *(undefined8 *)((longlong)&s_physicsCharacterProxy_Bounds[(int)boundsType].midPoint + 8)
+    ;
+    uVar3 = *(undefined8 *)((longlong)&s_physicsCharacterProxy_Bounds[(int)boundsType].halfSize + 4)
+    ;
   }
-  *(undefined8 *)&param_1->midPoint = uVar1;
-  *(undefined8 *)((longlong)&param_1->midPoint + 8) = uVar2;
-  *(undefined8 *)((longlong)&param_1->halfSize + 4) = uVar3;
+  *(undefined8 *)&bounds->midPoint = uVar1;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar2;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) = uVar3;
   return;
 }
 
@@ -150,57 +152,57 @@ PhysicsCharacterProxy_GetCollisionBounds
 // 140ED1DC0  PhysicsCharacterProxy_CalcCapsule  (physics/private/core/physicscharacterproxy.cpp:148)
 
 void __cdecl
-PhysicsCharacterProxy_CalcCapsule(Bounds *param_1,PhysicsCharacterProxy_Capsule *param_2)
+PhysicsCharacterProxy_CalcCapsule(Bounds *entityBounds,PhysicsCharacterProxy_Capsule *capsule)
 
 {
-  vec3_t *pvVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  uint uVar4;
-  int iVar5;
-  uint uVar6;
+  vec3_t *dir;
+  float fVar1;
+  undefined1 auVar2 [16];
+  uint uVar3;
+  int iVar4;
+  uint uVar5;
   
-  if (param_1 == (Bounds *)0x0) {
+  if (entityBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscharacterproxy.cpp"
                        ,0x95,ASSERT_TYPE_ASSERT,"(entityBounds)","%s");
   }
-  if (param_2 == (PhysicsCharacterProxy_Capsule *)0x0) {
+  if (capsule == (PhysicsCharacterProxy_Capsule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscharacterproxy.cpp"
                        ,0x96,ASSERT_TYPE_ASSERT,"(capsule)","%s");
   }
-  pvVar1 = &param_1->halfSize;
-  uVar4 = Vec3MajorAxis(pvVar1);
-  iVar5 = Vec3MinorAxis(pvVar1);
-  uVar6 = (uint)(iVar5 == 0);
-  if ((uVar6 == uVar4) && (uVar6 = 3 - iVar5, iVar5 == 0)) {
-    uVar6 = 2;
+  dir = &entityBounds->halfSize;
+  uVar3 = Vec3MajorAxis(dir);
+  iVar4 = Vec3MinorAxis(dir);
+  uVar5 = (uint)(iVar4 == 0);
+  if ((uVar5 == uVar3) && (uVar5 = 3 - iVar4, iVar4 == 0)) {
+    uVar5 = 2;
   }
-  (param_2->center).v[0] = (param_1->midPoint).v[0];
-  (param_2->center).v[1] = (param_1->midPoint).v[1];
-  (param_2->center).v[2] = (param_1->midPoint).v[2];
-  if (2 < uVar6) {
+  (capsule->center).v[0] = (entityBounds->midPoint).v[0];
+  (capsule->center).v[1] = (entityBounds->midPoint).v[1];
+  (capsule->center).v[2] = (entityBounds->midPoint).v[2];
+  if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  param_2->radius = pvVar1->v[(int)uVar6];
-  if (2 < uVar4) {
+  capsule->radius = dir->v[(int)uVar5];
+  if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar2 = param_2->radius;
-  param_2->halfHeight = pvVar1->v[(int)uVar4] - fVar2;
-  auVar3 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)fVar2),1);
-  auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),ZEXT416((uint)fVar2),auVar3);
-  param_2->majorAxis = uVar4;
-  param_2->radius = auVar3._0_4_;
+  fVar1 = capsule->radius;
+  capsule->halfHeight = dir->v[(int)uVar3] - fVar1;
+  auVar2 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)fVar1),1);
+  auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),ZEXT416((uint)fVar1),auVar2);
+  capsule->majorAxis = uVar3;
+  capsule->radius = auVar2._0_4_;
   return;
 }
 
@@ -209,28 +211,28 @@ PhysicsCharacterProxy_CalcCapsule(Bounds *param_1,PhysicsCharacterProxy_Capsule 
 
 bool __cdecl
 PhysicsCharacterProxy_DoCapsulesVary
-          (PhysicsCharacterProxy_Capsule *param_1,PhysicsCharacterProxy_Capsule *param_2)
+          (PhysicsCharacterProxy_Capsule *capsuleA,PhysicsCharacterProxy_Capsule *capsuleB)
 
 {
   byte bVar1;
   
-  if (param_1 == (PhysicsCharacterProxy_Capsule *)0x0) {
+  if (capsuleA == (PhysicsCharacterProxy_Capsule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscharacterproxy.cpp"
                        ,0xb5,ASSERT_TYPE_ASSERT,"( capsuleA )","%s");
   }
-  if (param_2 == (PhysicsCharacterProxy_Capsule *)0x0) {
+  if (capsuleB == (PhysicsCharacterProxy_Capsule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscharacterproxy.cpp"
                        ,0xb6,ASSERT_TYPE_ASSERT,"( capsuleB )","%s");
   }
   bVar1 = 0;
-  if ((((param_2->center).v[0] != (param_1->center).v[0]) ||
-      ((param_2->center).v[1] != (param_1->center).v[1])) ||
-     ((param_2->center).v[2] != (param_1->center).v[2])) {
+  if ((((capsuleB->center).v[0] != (capsuleA->center).v[0]) ||
+      ((capsuleB->center).v[1] != (capsuleA->center).v[1])) ||
+     ((capsuleB->center).v[2] != (capsuleA->center).v[2])) {
     bVar1 = 1;
   }
-  return (bool)((param_1->majorAxis != param_2->majorAxis || param_2->radius != param_1->radius) |
-                bVar1 | param_2->halfHeight != param_1->halfHeight);
+  return (bool)((capsuleA->majorAxis != capsuleB->majorAxis || capsuleB->radius != capsuleA->radius)
+                | bVar1 | capsuleB->halfHeight != capsuleA->halfHeight);
 }
 

@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 int __cdecl
-BT_ReturnRunning(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_ReturnRunning(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   return 2;
@@ -31,7 +31,7 @@ BT_ReturnRunning(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 int __cdecl
-BT_ReturnSuccess(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_ReturnSuccess(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   return 1;
@@ -43,7 +43,7 @@ BT_ReturnSuccess(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 int __cdecl
-BT_ReturnFailure(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_ReturnFailure(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   return 0;
@@ -54,7 +54,8 @@ BT_ReturnFailure(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl BT_CoinToss(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_CoinToss(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   float fVar1;
@@ -82,16 +83,17 @@ int __cdecl BT_CoinToss(BehaviorTree *param_1,int param_2,int param_3,int param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BT_IsAlive(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_IsAlive(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   gentity_s *pgVar1;
   
-  if (param_4 == 0xffff) {
-    pgVar1 = BT_GetEnt(param_2);
+  if (paramsID == 0xffff) {
+    pgVar1 = BT_GetEnt(entNum);
   }
   else {
-    pgVar1 = BT_Builtin_GetEntParam(param_1,param_3,param_4);
+    pgVar1 = BT_Builtin_GetEntParam(pTree,taskID,paramsID);
   }
   if ((pgVar1 != (gentity_s *)0x0) && (0 < pgVar1->health)) {
     return 1;
@@ -118,13 +120,14 @@ int __cdecl BT_IsAlive(BehaviorTree *param_1,int param_2,int param_3,int param_4
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl BT_IsInCombat(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_IsInCombat(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   
-  pgVar2 = BT_GetEnt(param_2);
+  pgVar2 = BT_GetEnt(entNum);
   if (pgVar2->sentient != (sentient_s *)0x0) {
     iVar1 = EntHandle::isDefined(&pgVar2->sentient->targetEnt);
     if (iVar1 != 0) {
@@ -154,20 +157,20 @@ int __cdecl BT_IsInCombat(BehaviorTree *param_1,int param_2,int param_3,int para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-BT_IsInBadplace(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_IsInBadplace(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  ai_common_t *paVar2;
-  char cVar3;
+  gentity_s *pEnt;
+  ai_common_t *paVar1;
+  char cVar2;
   
-  pgVar1 = BT_GetEnt(param_2);
-  paVar2 = AI_GetAICommon(pgVar1);
-  cVar3 = '\0';
-  if (pgVar1->tagInfo == (EntityTagInfo *)0x0) {
-    cVar3 = (paVar2->navigation).isInBadPlace;
+  pEnt = BT_GetEnt(entNum);
+  paVar1 = AI_GetAICommon(pEnt);
+  cVar2 = '\0';
+  if (pEnt->tagInfo == (EntityTagInfo *)0x0) {
+    cVar2 = (paVar1->navigation).isInBadPlace;
   }
-  return (int)(cVar3 != '\0');
+  return (int)(cVar2 != '\0');
 }
 
 
@@ -195,19 +198,19 @@ BT_IsInBadplace(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_IsAnimscripted(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_IsAnimscripted(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
+  gentity_s *ent;
+  longlong lVar1;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
-    lVar2 = (**(code **)(local_58.m_pAI)->_padding_)();
-    if ((*(int *)(lVar2 + 0x760 + (ulonglong)*(uint *)(lVar2 + 0x790) * 4) - 7U < 2) ||
-       (*(char *)(lVar2 + 0x234) != '\0')) {
+    lVar1 = (**(code **)(local_58.m_pAI)->_padding_)();
+    if ((*(int *)(lVar1 + 0x760 + (ulonglong)*(uint *)(lVar1 + 0x790) * 4) - 7U < 2) ||
+       (*(char *)(lVar1 + 0x234) != '\0')) {
       return 1;
     }
   }
@@ -238,13 +241,14 @@ BT_IsAnimscripted(BehaviorTree *param_1,int param_2,int param_3,int param_4,ucha
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_HasEnemy(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_HasEnemy(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   gentity_s *pgVar1;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
+  pgVar1 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_58,pgVar1);
   pgVar1 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_58.m_pAI);
   return (int)(pgVar1 != (gentity_s *)0x0);
@@ -275,14 +279,14 @@ int __cdecl BT_HasEnemy(BehaviorTree *param_1,int param_2,int param_3,int param_
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_HasLOSToEnemy(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_HasLOSToEnemy(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
+  pgVar2 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_58,pgVar2);
   pgVar2 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_58.m_pAI);
   if (pgVar2 != (gentity_s *)0x0) {
@@ -320,14 +324,14 @@ BT_HasLOSToEnemy(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
 
 int __cdecl
 BT_Reacquire_FlagEnemyUnattackable
-          (BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   AIScriptedInterface::FlagEnemyUnattackable(local_58.m_pAI);
   AIScriptedInterface::SetReacquire(local_58.m_pAI,AI_REACQUIRE_DISABLED,0x7ff);
   AIScriptedInterface::ClearBTGoal(local_58.m_pAI,AI_BT_GOAL_PRIORITY_URGENT);
@@ -371,7 +375,7 @@ BT_Reacquire_FlagEnemyUnattackable
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_ShouldReacquire(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   gentity_s *pgVar1;
@@ -384,16 +388,16 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
   weapClass_t wVar8;
   gentity_s *pgVar9;
   longlong lVar10;
-  sentient_s *psVar11;
-  Weapon *pWVar12;
-  pathnode_t *ppVar13;
-  longlong lVar14;
-  sentient_info_t *psVar15;
-  float fVar16;
+  sentient_s *sentient;
+  Weapon *r_weapon;
+  pathnode_t *ppVar11;
+  longlong lVar12;
+  sentient_info_t *psVar13;
+  float fVar14;
   AIWrapper local_c8;
   AIWrapper local_78;
   
-  pgVar9 = BT_GetEnt(param_2);
+  pgVar9 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_c8,pgVar9);
   if (local_c8.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -410,8 +414,8 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
   if (aVar6 != AI_REACQUIRE_DISABLED) {
     return 1;
   }
-  psVar11 = AICommonInterface::GetTargetSentient((AICommonInterface *)local_c8.m_pAI);
-  if ((((((psVar11 != (sentient_s *)0x0) && (*(char *)(lVar10 + 0x655) == '\0')) &&
+  sentient = AICommonInterface::GetTargetSentient((AICommonInterface *)local_c8.m_pAI);
+  if ((((((sentient != (sentient_s *)0x0) && (*(char *)(lVar10 + 0x655) == '\0')) &&
         (*(int *)(lVar10 + 0xc34) < 0)) &&
        ((*(char *)(lVar10 + 0x238) == '\0' && (*(char *)(lVar10 + 0x237) == '\0')))) &&
       ((((*(char *)(lVar10 + 0x239) == '\0' &&
@@ -424,27 +428,27 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
          ((bVar4 = AIScriptedInterface::IsSniper(local_c8.m_pAI,false), !bVar4 &&
           (iVar7 = (**(code **)((local_c8.m_pAI)->_padding_ + 0x60))(local_c8.m_pAI), iVar7 == 0))))
         )))))) &&
-     (((pWVar12 = (Weapon *)(**(code **)((local_c8.m_pAI)->_padding_ + 0x390))(local_c8.m_pAI),
-       pWVar12->weaponIdx != 0 ||
-       ((wVar8 = BG_GetWeaponClass(pWVar12,false), wVar8 != WEAPCLASS_ROCKETLAUNCHER &&
+     (((r_weapon = (Weapon *)(**(code **)((local_c8.m_pAI)->_padding_ + 0x390))(local_c8.m_pAI),
+       r_weapon->weaponIdx != 0 ||
+       ((wVar8 = BG_GetWeaponClass(r_weapon,false), wVar8 != WEAPCLASS_ROCKETLAUNCHER &&
         (wVar8 != WEAPCLASS_MG)))) &&
-      ((ppVar13 = AIScriptedInterface::GetCoverNode(local_c8.m_pAI), ppVar13 == (pathnode_t *)0x0 ||
+      ((ppVar11 = AIScriptedInterface::GetCoverNode(local_c8.m_pAI), ppVar11 == (pathnode_t *)0x0 ||
        (*(int *)(lVar10 + 0x604) + 4000 <= level.time)))))) {
-    pgVar1 = psVar11->ent;
-    fVar16 = (pgVar9->r).currentOrigin.v[0] - (pgVar1->r).currentOrigin.v[0];
+    pgVar1 = sentient->ent;
+    fVar14 = (pgVar9->r).currentOrigin.v[0] - (pgVar1->r).currentOrigin.v[0];
     fVar2 = (pgVar9->r).currentOrigin.v[1] - (pgVar1->r).currentOrigin.v[1];
     fVar3 = (pgVar9->r).currentOrigin.v[2] - (pgVar1->r).currentOrigin.v[2];
-    fVar16 = SQRT(fVar2 * fVar2 + fVar16 * fVar16 + fVar3 * fVar3);
+    fVar14 = SQRT(fVar2 * fVar2 + fVar14 * fVar14 + fVar3 * fVar3);
     iVar7 = 5000;
-    if ((fVar16 < 256.0) &&
-       (ppVar13 = AIScriptedInterface::GetCoverNode(local_c8.m_pAI), ppVar13 == (pathnode_t *)0x0))
+    if ((fVar14 < 256.0) &&
+       (ppVar11 = AIScriptedInterface::GetCoverNode(local_c8.m_pAI), ppVar11 == (pathnode_t *)0x0))
     {
-      iVar7 = (int)((1.0 - fVar16 * 0.00390625) * 1000.0 + fVar16 * 0.00390625 * 5000.0);
+      iVar7 = (int)((1.0 - fVar14 * 0.00390625) * 1000.0 + fVar14 * 0.00390625 * 5000.0);
     }
     if ((*(int *)(lVar10 + 0x254) + iVar7 <= level.time) && (*(char *)(lVar10 + 0x6d9) == '\0')) {
       cVar5 = *(char *)(lVar10 + 0xd9c);
       iVar7 = AICommonInterface::RecentlySeeSentient
-                        ((AICommonInterface *)local_c8.m_pAI,psVar11,1000);
+                        ((AICommonInterface *)local_c8.m_pAI,sentient,1000);
       if (cVar5 == '\0') {
         if (iVar7 != 0) {
           return 0;
@@ -463,7 +467,7 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
         return 0;
       }
       if (*(char *)(lVar10 + 0x670) == '\0') {
-        pgVar9 = psVar11->ent;
+        pgVar9 = sentient->ent;
         if (pgVar9 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",
@@ -472,11 +476,11 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
         if (pgVar9->client == (gclient_s *)0x0) {
           AIWrapper::AIWrapper(&local_78,pgVar9);
           if (local_78.m_pAI != (AIScriptedInterface *)0x0) {
-            lVar14 = (**(code **)(local_78.m_pAI)->_padding_)();
-            if (0.5 < *(float *)(lVar14 + 0x53c)) {
+            lVar12 = (**(code **)(local_78.m_pAI)->_padding_)();
+            if (0.5 < *(float *)(lVar12 + 0x53c)) {
               return 1;
             }
-            if (*(char *)(lVar14 + 0x239) != '\0') {
+            if (*(char *)(lVar12 + 0x239) != '\0') {
               return 1;
             }
           }
@@ -490,16 +494,16 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
             return 1;
           }
         }
-        psVar15 = Sentient_GetSentientInfo(*(sentient_s **)(lVar10 + 8),psVar11);
-        if (psVar15 == (sentient_info_t *)0x0) {
+        psVar13 = Sentient_GetSentientInfo(*(sentient_s **)(lVar10 + 8),sentient);
+        if (psVar13 == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",
                              0x113,ASSERT_TYPE_ASSERT,"(pInfo)","%s");
         }
-        if (psVar15->lastKnownPosTime < 1) {
+        if (psVar13->lastKnownPosTime < 1) {
           return 0;
         }
-        if (level.time - psVar15->lastKnownPosTime < 0x1b59) {
+        if (level.time - psVar13->lastKnownPosTime < 0x1b59) {
           return 0;
         }
       }
@@ -534,7 +538,7 @@ BT_ShouldReacquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_IsMeleeValid(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_IsMeleeValid(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   ushort uVar1;
@@ -543,54 +547,54 @@ BT_IsMeleeValid(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
   float fVar4;
   char cVar5;
   int iVar6;
-  gentity_s *pgVar7;
-  longlong *plVar8;
-  gentity_s *pgVar9;
-  longlong lVar10;
+  gentity_s *ent;
+  longlong *plVar7;
+  gentity_s *ent_00;
+  longlong lVar8;
   AIWrapper local_d8;
   AIWrapper local_88;
   
-  pgVar7 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_d8,pgVar7);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_d8,ent);
   if (local_d8.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  plVar8 = (longlong *)(**(code **)(local_d8.m_pAI)->_padding_)(local_d8.m_pAI);
-  if (plVar8 != (longlong *)0x0) {
+  plVar7 = (longlong *)(**(code **)(local_d8.m_pAI)->_padding_)(local_d8.m_pAI);
+  if (plVar7 != (longlong *)0x0) {
     cVar5 = (**(code **)((local_d8.m_pAI)->_padding_ + 0x508))(local_d8.m_pAI);
     if (((cVar5 == '\0') &&
         (cVar5 = (**(code **)((local_d8.m_pAI)->_padding_ + 0x4a8))(local_d8.m_pAI), cVar5 == '\0'))
        && (cVar5 = (**(code **)((local_d8.m_pAI)->_padding_ + 0x3f8))(local_d8.m_pAI), cVar5 == '\0'
           )) {
-      if (param_4 == 0xffff) {
-        pgVar9 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_d8.m_pAI);
+      if (paramsID == 0xffff) {
+        ent_00 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_d8.m_pAI);
       }
       else {
-        pgVar9 = BT_Builtin_GetEntParam(param_1,param_3,param_4);
+        ent_00 = BT_Builtin_GetEntParam(pTree,taskID,paramsID);
       }
-      if (((pgVar9 != (gentity_s *)0x0) && (iVar6 = G_EntIsLinked(pgVar7), iVar6 == 0)) &&
-         (iVar6 = G_EntIsLinked(pgVar9), iVar6 == 0)) {
-        lVar10 = *plVar8;
-        fVar2 = *(float *)(lVar10 + 0x130) - (pgVar9->r).currentOrigin.v[0];
-        fVar3 = *(float *)(lVar10 + 0x138) - (pgVar9->r).currentOrigin.v[2];
-        fVar4 = *(float *)(lVar10 + 0x134) - (pgVar9->r).currentOrigin.v[1];
+      if (((ent_00 != (gentity_s *)0x0) && (iVar6 = G_EntIsLinked(ent), iVar6 == 0)) &&
+         (iVar6 = G_EntIsLinked(ent_00), iVar6 == 0)) {
+        lVar8 = *plVar7;
+        fVar2 = *(float *)(lVar8 + 0x130) - (ent_00->r).currentOrigin.v[0];
+        fVar3 = *(float *)(lVar8 + 0x138) - (ent_00->r).currentOrigin.v[2];
+        fVar4 = *(float *)(lVar8 + 0x134) - (ent_00->r).currentOrigin.v[1];
         fVar3 = fVar3 * fVar3;
-        if (fVar3 <= (float)(int)((uint)*(ushort *)(plVar8 + 0xc1) *
-                                 (uint)*(ushort *)(plVar8 + 0xc1))) {
-          uVar1 = *(ushort *)((longlong)plVar8 + 0x60a);
-          if (pgVar9->client != (gclient_s *)0x0) {
-            uVar1 = *(ushort *)((longlong)plVar8 + 0x60c);
+        if (fVar3 <= (float)(int)((uint)*(ushort *)(plVar7 + 0xc1) *
+                                 (uint)*(ushort *)(plVar7 + 0xc1))) {
+          uVar1 = *(ushort *)((longlong)plVar7 + 0x60a);
+          if (ent_00->client != (gclient_s *)0x0) {
+            uVar1 = *(ushort *)((longlong)plVar7 + 0x60c);
           }
           if ((fVar4 * fVar4 + fVar2 * fVar2 + fVar3 < (float)(int)((uint)uVar1 * (uint)uVar1)) &&
-             ((AIWrapper::AIWrapper(&local_88,pgVar9), local_88.m_pAI == (AIScriptedInterface *)0x0
+             ((AIWrapper::AIWrapper(&local_88,ent_00), local_88.m_pAI == (AIScriptedInterface *)0x0
               || (((cVar5 = (**(code **)((local_88.m_pAI)->_padding_ + 0x508))(local_88.m_pAI),
                    cVar5 == '\0' &&
                    (cVar5 = (**(code **)((local_88.m_pAI)->_padding_ + 0x3f8))(local_88.m_pAI),
                    cVar5 == '\0')) &&
-                  ((lVar10 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI),
-                   *(char *)(lVar10 + 0x237) == '\0' && (*(char *)(lVar10 + 0x238) == '\0')))))))) {
+                  ((lVar8 = (**(code **)(local_88.m_pAI)->_padding_)(local_88.m_pAI),
+                   *(char *)(lVar8 + 0x237) == '\0' && (*(char *)(lVar8 + 0x238) == '\0')))))))) {
             return 1;
           }
         }
@@ -628,15 +632,15 @@ BT_IsMeleeValid(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_IsRetreatNeeded(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_IsRetreatNeeded(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
     bVar1 = AIScriptedInterface::IsRetreatNeeded(local_58.m_pAI);
     if (bVar1) {
@@ -671,15 +675,15 @@ BT_IsRetreatNeeded(BehaviorTree *param_1,int param_2,int param_3,int param_4,uch
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_RetreatAttemptMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_RetreatAttemptMove(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x15e,
@@ -725,17 +729,17 @@ BT_RetreatAttemptMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_RetreatMove_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_RetreatMove_Init(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   ai_bt_instance_data *paVar1;
   
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar1 = BT_AllocInstanceData(param_5);
+  paVar1 = BT_AllocInstanceData(pInOutInstIndex);
   if (paVar1 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x16b,
@@ -783,13 +787,14 @@ BT_RetreatMove_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uc
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl BT_RetreatMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_RetreatMove(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  ai_bt_instance_data *paVar4;
+  gentity_s *ent;
+  ai_bt_instance_data *paVar3;
   undefined1 auStackY_a8 [32];
   AIWrapper local_78;
   float local_28;
@@ -798,15 +803,15 @@ int __cdecl BT_RetreatMove(BehaviorTree *param_1,int param_2,int param_3,int par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pgVar3 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_78,pgVar3);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_78,ent);
   if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x177,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  paVar4 = BT_GetInstanceData(*param_5);
-  if (paVar4 == (ai_bt_instance_data *)0x0) {
+  paVar3 = BT_GetInstanceData(*pInOutInstIndex);
+  if (paVar3 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(pData)","%s");
@@ -814,7 +819,7 @@ int __cdecl BT_RetreatMove(BehaviorTree *param_1,int param_2,int param_3,int par
   bVar1 = AIScriptedInterface::IsRetreatNeeded(local_78.m_pAI);
   if (bVar1) {
     (**(code **)((local_78.m_pAI)->_padding_ + 0x10))(local_78.m_pAI,&local_28);
-    if (paVar4->m_TimeStarted < level.time) {
+    if (paVar3->m_TimeStarted < level.time) {
       bVar1 = AICommonInterface::HasPath((AICommonInterface *)local_78.m_pAI);
       if (!bVar1) {
         bVar1 = AIScriptedInterface::PathPending(local_78.m_pAI);
@@ -869,32 +874,33 @@ LAB_1409ed286:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_RetreatMove_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_RetreatMove_Terminate
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
+  gentity_s *ent;
+  longlong lVar2;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
   AIScriptedInterface::ClearBTGoal(local_58.m_pAI,AI_BT_GOAL_PRIORITY_CRITICAL);
   iVar1 = AIScriptedInterface::GetCoverSearchInterval(local_58.m_pAI);
-  *(int *)(lVar3 + 0x4f4) = iVar1 + level.time;
-  if (param_5 == (uchar *)0x0) {
+  *(int *)(lVar2 + 0x4f4) = iVar1 + level.time;
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  *(byte *)(lVar3 + 0xe10) = *(byte *)(lVar3 + 0xe10) & 0xfe;
-  BT_FreeInstanceData(param_5);
+  *(byte *)(lVar2 + 0xe10) = *(byte *)(lVar2 + 0xe10) & 0xfe;
+  BT_FreeInstanceData(pInOutInstIndex);
   return 1;
 }
 
@@ -922,15 +928,16 @@ BT_RetreatMove_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_IsBlocking(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_IsBlocking(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
     bVar1 = AIScriptedInterface::IsCurrentlyBlockingOtherAI(local_58.m_pAI);
     if (bVar1) {
@@ -965,15 +972,16 @@ int __cdecl BT_IsBlocking(BehaviorTree *param_1,int param_2,int param_3,int para
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_BlockingAttemptMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_BlockingAttemptMove
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1aa,
@@ -1019,17 +1027,17 @@ BT_BlockingAttemptMove(BehaviorTree *param_1,int param_2,int param_3,int param_4
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_BlockingMove_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_BlockingMove_Init(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   ai_bt_instance_data *paVar1;
   
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar1 = BT_AllocInstanceData(param_5);
+  paVar1 = BT_AllocInstanceData(pInOutInstIndex);
   if (paVar1 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1b8,
@@ -1078,13 +1086,13 @@ BT_BlockingMove_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,u
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_BlockingMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_BlockingMove(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  ai_bt_instance_data *paVar4;
+  gentity_s *ent;
+  ai_bt_instance_data *paVar3;
   undefined1 auStackY_a8 [32];
   AIWrapper local_78;
   float local_28;
@@ -1092,15 +1100,15 @@ BT_BlockingMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pgVar3 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_78,pgVar3);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_78,ent);
   if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  paVar4 = BT_GetInstanceData(*param_5);
-  if (paVar4 == (ai_bt_instance_data *)0x0) {
+  paVar3 = BT_GetInstanceData(*pInOutInstIndex);
+  if (paVar3 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(pData)","%s");
@@ -1108,7 +1116,7 @@ BT_BlockingMove(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
   bVar1 = AIScriptedInterface::IsCurrentlyBlockingOtherAI(local_78.m_pAI);
   if (bVar1) {
     (**(code **)((local_78.m_pAI)->_padding_ + 0x10))(local_78.m_pAI,&local_28);
-    if (paVar4->m_TimeStarted < level.time) {
+    if (paVar3->m_TimeStarted < level.time) {
       bVar1 = AICommonInterface::HasPath((AICommonInterface *)local_78.m_pAI);
       if (!bVar1) {
         bVar1 = AIScriptedInterface::PathPending(local_78.m_pAI);
@@ -1150,29 +1158,30 @@ LAB_1409ecdb5:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_BlockingMove_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_BlockingMove_Terminate
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
+  gentity_s *ent;
+  longlong lVar1;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  lVar1 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
   AIScriptedInterface::ClearBTGoal(local_58.m_pAI,AI_BT_GOAL_PRIORITY_CRITICAL);
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1dd,
                        ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  *(undefined1 *)(lVar2 + 0xbae) = 0;
-  BT_FreeInstanceData(param_5);
+  *(undefined1 *)(lVar1 + 0xbae) = 0;
+  BT_FreeInstanceData(pInOutInstIndex);
   return 1;
 }
 
@@ -1200,14 +1209,15 @@ BT_BlockingMove_Terminate(BehaviorTree *param_1,int param_2,int param_3,int para
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_CanExecute(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_CanExecute(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   char cVar1;
   gentity_s *pgVar2;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
+  pgVar2 = BT_GetEnt(entNum);
   AIWrapper::AIWrapper(&local_58,pgVar2);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1252,33 +1262,33 @@ int __cdecl BT_CanExecute(BehaviorTree *param_1,int param_2,int param_3,int para
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_DoExecute_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_DoExecute_Init(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
+  gentity_s *ent;
   gentity_s *pgVar1;
-  gentity_s *pgVar2;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  if (pgVar1->agent == (gagent_s *)0x0) {
+  ent = BT_GetEnt(entNum);
+  if (ent->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"( pEnt->agent )","AI executions only work on agents.");
   }
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1fb,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  pgVar2 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_58.m_pAI);
-  if (pgVar2 == (gentity_s *)0x0) {
+  pgVar1 = AICommonInterface::GetTargetEntity((AICommonInterface *)local_58.m_pAI);
+  if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(pTarget)","%s");
   }
-  if ((pgVar1->agent->playerState).equippedExecution != 0xff) {
-    (**(code **)((local_58.m_pAI)->_padding_ + 0x408))(local_58.m_pAI,pgVar2);
+  if ((ent->agent->playerState).equippedExecution != 0xff) {
+    (**(code **)((local_58.m_pAI)->_padding_ + 0x408))(local_58.m_pAI,pgVar1);
   }
   return 1;
 }
@@ -1307,15 +1317,16 @@ BT_DoExecute_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,ucha
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_DoExecute(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_DoExecute(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   char cVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x209,
@@ -1349,15 +1360,16 @@ int __cdecl BT_DoExecute(BehaviorTree *param_1,int param_2,int param_3,int param
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-int __cdecl BT_MayShoot(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+int __cdecl
+BT_MayShoot(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin.cpp",0x214,

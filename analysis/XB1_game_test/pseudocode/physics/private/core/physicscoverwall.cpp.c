@@ -182,7 +182,7 @@ void __cdecl PhysicsCoverWall_Init(void)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hknpCompoundShape::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hknpCompoundShape::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -190,18 +190,18 @@ void __cdecl hknpCompoundShape::operator_delete(void *param_1,ulong64 param_2)
   uint uVar3;
   undefined8 uVar4;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar4 = 0xfffffffffffffffe;
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
     hVar1 = *phVar2->m_heap;
-    uVar3 = (uint)param_2;
-    if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-      uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+    uVar3 = (uint)nbytes;
+    if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+      uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
     }
-    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   }
   return;
 }
@@ -273,7 +273,7 @@ void __cdecl PhysicsCoverWall_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl PhysicsCoverWall_Write(MemoryFile *param_1)
+void __cdecl PhysicsCoverWall_Write(MemoryFile *memFile)
 
 {
   hkMonitorStream *this;
@@ -401,10 +401,10 @@ void __cdecl PhysicsCoverWall_Write(MemoryFile *param_1)
     local_1a = (s_physicsCoverWallGEntities[0xf]->s).number;
   }
   local_40 = this;
-  MemFile_WriteData(param_1,0x20,&local_38);
-  MemFile_WriteData(param_1,0x40,s_physicsCoverWallGInstances);
-  MemFile_WriteData(param_1,0x40,s_physicsCoverWallGDetailInstances);
-  MemFile_WriteData(param_1,0x40,s_physicsCoverWallGPlayerClipInstances);
+  MemFile_WriteData(memFile,0x20,&local_38);
+  MemFile_WriteData(memFile,0x40,s_physicsCoverWallGInstances);
+  MemFile_WriteData(memFile,0x40,s_physicsCoverWallGDetailInstances);
+  MemFile_WriteData(memFile,0x40,s_physicsCoverWallGPlayerClipInstances);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -431,7 +431,7 @@ void __cdecl PhysicsCoverWall_Write(MemoryFile *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-PhysicsCoverWall_WriteShapeData(MemoryFile *param_1,Physics_WorldId param_2,uint param_3)
+PhysicsCoverWall_WriteShapeData(MemoryFile *memFile,Physics_WorldId worldId,uint instanceId)
 
 {
   ulonglong uVar1;
@@ -441,7 +441,7 @@ PhysicsCoverWall_WriteShapeData(MemoryFile *param_1,Physics_WorldId param_2,uint
   int iVar5;
   uint local_res10 [2];
   
-  if (PHYSICS_WORLD_ID_SERVER_DETAIL < param_2) {
+  if (PHYSICS_WORLD_ID_SERVER_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x19c,ASSERT_TYPE_ASSERT,
@@ -451,17 +451,17 @@ PhysicsCoverWall_WriteShapeData(MemoryFile *param_1,Physics_WorldId param_2,uint
   uVar4 = 0;
   uVar1 = uVar4;
   uVar2 = uVar4;
-  if (param_2 == PHYSICS_WORLD_ID_FIRST) {
+  if (worldId == PHYSICS_WORLD_ID_FIRST) {
     puVar3 = s_physicsCoverWallGInstances;
   }
   else {
     iVar5 = -1;
-    if (param_2 != PHYSICS_WORLD_ID_SERVER_DETAIL) goto LAB_140ed7916;
+    if (worldId != PHYSICS_WORLD_ID_SERVER_DETAIL) goto LAB_140ed7916;
     puVar3 = s_physicsCoverWallGDetailInstances;
   }
   do {
     iVar5 = (int)uVar2;
-    if (param_3 == puVar3[uVar1]) break;
+    if (instanceId == puVar3[uVar1]) break;
     uVar1 = uVar1 + 1;
     uVar2 = (ulonglong)((int)uVar2 + 1);
     iVar5 = -1;
@@ -477,7 +477,7 @@ LAB_140ed7916:
     if (puVar3 != (uint *)0x0) {
       do {
         local_res10[0] = puVar3[uVar4];
-        MemFile_WriteData(param_1,4,local_res10);
+        MemFile_WriteData(memFile,4,local_res10);
         uVar4 = uVar4 + 1;
       } while ((longlong)uVar4 < 7);
       return;
@@ -511,7 +511,8 @@ LAB_140ed7916:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-PhysicsCoverWall_WriteShapeData_PlayerClip(MemoryFile *param_1,Physics_WorldId param_2,uint param_3)
+PhysicsCoverWall_WriteShapeData_PlayerClip
+          (MemoryFile *memFile,Physics_WorldId worldId,uint instanceId)
 
 {
   uint *puVar1;
@@ -520,7 +521,7 @@ PhysicsCoverWall_WriteShapeData_PlayerClip(MemoryFile *param_1,Physics_WorldId p
   int iVar4;
   uint local_res10 [2];
   
-  if (param_2 != PHYSICS_WORLD_ID_FIRST) {
+  if (worldId != PHYSICS_WORLD_ID_FIRST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x1be,ASSERT_TYPE_ASSERT,"(worldId == PHYSICS_WORLD_ID_SERVER_MAIN)","%s");
@@ -530,7 +531,7 @@ PhysicsCoverWall_WriteShapeData_PlayerClip(MemoryFile *param_1,Physics_WorldId p
   uVar2 = uVar3;
   do {
     iVar4 = (int)uVar2;
-    if (param_3 == *puVar1) break;
+    if (instanceId == *puVar1) break;
     uVar2 = (ulonglong)((int)uVar2 + 1);
     puVar1 = puVar1 + 1;
     iVar4 = -1;
@@ -545,7 +546,7 @@ PhysicsCoverWall_WriteShapeData_PlayerClip(MemoryFile *param_1,Physics_WorldId p
     if (puVar1 != (uint *)0x0) {
       do {
         local_res10[0] = puVar1[uVar3];
-        MemFile_WriteData(param_1,4,local_res10);
+        MemFile_WriteData(memFile,4,local_res10);
         uVar3 = uVar3 + 1;
       } while ((longlong)uVar3 < 7);
       return;
@@ -565,7 +566,7 @@ PhysicsCoverWall_WriteShapeData_PlayerClip(MemoryFile *param_1,Physics_WorldId p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hknpShape * __cdecl PhysicsCoverWall_ReadShapeData(MemoryFile *param_1)
+hknpShape * __cdecl PhysicsCoverWall_ReadShapeData(MemoryFile *memFile)
 
 {
   hknpCompoundShape *phVar1;
@@ -578,7 +579,7 @@ hknpShape * __cdecl PhysicsCoverWall_ReadShapeData(MemoryFile *param_1)
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
   lVar2 = 0;
   do {
-    MemFile_ReadData(param_1,4,local_38);
+    MemFile_ReadData(memFile,4,local_38);
     local_30[lVar2] = local_38[0];
     lVar2 = lVar2 + 1;
   } while (lVar2 < 7);
@@ -592,18 +593,18 @@ hknpShape * __cdecl PhysicsCoverWall_ReadShapeData(MemoryFile *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hknpShape * __cdecl PhysicsCoverWall_ReadShapeData_PlayerClip(MemoryFile *param_1)
+hknpShape * __cdecl PhysicsCoverWall_ReadShapeData_PlayerClip(MemoryFile *memFile)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   hknpShape *phVar3;
-  int iVar4;
+  int gridXCoord;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  int iVar7;
-  float fVar8;
-  float fVar9;
+  int gridZCoord;
+  float fVar6;
+  float sagAnimWeight;
   undefined1 auStackY_d8 [32];
   uint local_a8 [2];
   vec3_t local_a0;
@@ -614,30 +615,30 @@ hknpShape * __cdecl PhysicsCoverWall_ReadShapeData_PlayerClip(MemoryFile *param_
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar6 = 0;
-  uVar5 = uVar6;
+  uVar5 = 0;
+  uVar4 = uVar5;
   do {
-    MemFile_ReadData(param_1,4,local_a8);
-    local_60[uVar5] = local_a8[0];
-    uVar5 = uVar5 + 1;
-  } while ((longlong)uVar5 < 7);
-  fVar8 = 5000.0;
-  fVar9 = 1.0;
+    MemFile_ReadData(memFile,4,local_a8);
+    local_60[uVar4] = local_a8[0];
+    uVar4 = uVar4 + 1;
+  } while ((longlong)uVar4 < 7);
+  fVar6 = 5000.0;
+  sagAnimWeight = 1.0;
   local_90.v[0] = 5000.0;
   local_90.v[1] = 5000.0;
   local_90.v[2] = 5000.0;
   local_a0.v[0] = -5000.0;
   local_a0.v[1] = -5000.0;
   local_a0.v[2] = -5000.0;
-  iVar7 = -4;
+  gridZCoord = -4;
   do {
-    iVar4 = -6;
+    gridXCoord = -6;
     do {
-      bVar2 = BG_CoverWall_GetGridPos(local_60,iVar4,0,iVar7);
+      bVar2 = BG_CoverWall_GetGridPos(local_60,gridXCoord,0,gridZCoord);
       if (bVar2) {
-        uVar6 = (ulonglong)((int)uVar6 + 1);
-        BG_CoverWall_GridPosToLocalPos(iVar4,0,iVar7,fVar9,&local_80);
-        BG_CoverWall_CalcNoiseForPosition(iVar4,0,iVar7,&local_70);
+        uVar5 = (ulonglong)((int)uVar5 + 1);
+        BG_CoverWall_GridPosToLocalPos(gridXCoord,0,gridZCoord,sagAnimWeight,&local_80);
+        BG_CoverWall_CalcNoiseForPosition(gridXCoord,0,gridZCoord,&local_70);
         local_80.v[0] = local_70.v[0] + local_80.v[0];
         local_80.v[1] = local_70.v[1] + local_80.v[1];
         local_80.v[2] = local_80.v[2] + local_70.v[2];
@@ -660,29 +661,29 @@ hknpShape * __cdecl PhysicsCoverWall_ReadShapeData_PlayerClip(MemoryFile *param_
         auVar1 = vblendvps_avx(ZEXT416((uint)local_a0.v[2]),ZEXT416((uint)local_80.v[2]),auVar1);
         local_a0.v[2] = (float)auVar1._0_4_;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 7);
-    iVar7 = iVar7 + 1;
-  } while (iVar7 < 10);
-  if ((ABS(local_90.v[0]) <= fVar8) && (ABS(local_90.v[1]) <= fVar8)) {
-    if ((ABS(local_a0.v[0]) <= fVar8) && (ABS(local_a0.v[1]) <= fVar8)) {
-      if ((int)uVar6 < 1) {
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
+    gridZCoord = gridZCoord + 1;
+  } while (gridZCoord < 10);
+  if ((ABS(local_90.v[0]) <= fVar6) && (ABS(local_90.v[1]) <= fVar6)) {
+    if ((ABS(local_a0.v[0]) <= fVar6) && (ABS(local_a0.v[1]) <= fVar6)) {
+      if ((int)uVar5 < 1) {
         local_90.v[0] = -1.0;
         local_90.v[1] = -1.0;
         local_90.v[2] = -1.0;
-        local_a0.v[0] = fVar9;
-        local_a0.v[1] = fVar9;
-        local_a0.v[2] = fVar9;
+        local_a0.v[0] = sagAnimWeight;
+        local_a0.v[1] = sagAnimWeight;
+        local_a0.v[2] = sagAnimWeight;
       }
       else {
-        fVar8 = BG_CoverWall_GetCollisionRadius();
-        fVar8 = fVar8 + 0.5;
-        local_90.v[0] = local_90.v[0] - fVar8;
-        local_90.v[1] = local_90.v[1] - fVar8;
-        local_90.v[2] = local_90.v[2] - fVar8;
-        local_a0.v[0] = fVar8 + local_a0.v[0];
-        local_a0.v[1] = fVar8 + local_a0.v[1];
-        local_a0.v[2] = fVar8 + local_a0.v[2];
+        fVar6 = BG_CoverWall_GetCollisionRadius();
+        fVar6 = fVar6 + 0.5;
+        local_90.v[0] = local_90.v[0] - fVar6;
+        local_90.v[1] = local_90.v[1] - fVar6;
+        local_90.v[2] = local_90.v[2] - fVar6;
+        local_a0.v[0] = fVar6 + local_a0.v[0];
+        local_a0.v[1] = fVar6 + local_a0.v[1];
+        local_a0.v[2] = fVar6 + local_a0.v[2];
       }
       phVar3 = Physics_CreateShapeConvexHullFromAABB(&local_90,&local_a0);
       return phVar3;
@@ -755,20 +756,20 @@ hknpShape * __cdecl PhysicsCoverWall_ReadShapeData_PlayerClip(MemoryFile *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
+void __cdecl PhysicsCoverWall_Load(SaveGame *save)
 
 {
+  uint bodyId;
+  uint bodyId_00;
   uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  hknpBodyId hVar4;
+  hknpBodyId hVar2;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
   undefined4 extraout_var_01;
-  hknpShape *phVar5;
+  hknpShape *phVar3;
+  longlong lVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  longlong lVar8;
   undefined1 auStackY_b8 [32];
   undefined1 local_78 [4];
   undefined1 local_74 [4];
@@ -801,8 +802,8 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
   if (local_58 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(local_58,"TtPhysicsCoverWall_Load");
   }
-  SaveMemory_LoadRead(&local_50,0x20,param_1);
-  lVar7 = 0;
+  SaveMemory_LoadRead(&local_50,0x20,save);
+  lVar5 = 0;
   if (local_50 == 0x7ff) {
     s_physicsCoverWallGEntities[0] = (gentity_s *)0x0;
   }
@@ -899,14 +900,14 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
   else {
     s_physicsCoverWallGEntities[0xf] = g_entities + local_32;
   }
-  SaveMemory_LoadRead(s_physicsCoverWallGInstances,0x40,param_1);
-  SaveMemory_LoadRead(s_physicsCoverWallGDetailInstances,0x40,param_1);
-  SaveMemory_LoadRead(s_physicsCoverWallGPlayerClipInstances,0x40,param_1);
-  lVar6 = 0x10;
-  lVar8 = lVar7;
+  SaveMemory_LoadRead(s_physicsCoverWallGInstances,0x40,save);
+  SaveMemory_LoadRead(s_physicsCoverWallGDetailInstances,0x40,save);
+  SaveMemory_LoadRead(s_physicsCoverWallGPlayerClipInstances,0x40,save);
+  lVar4 = 0x10;
+  lVar6 = lVar5;
   do {
-    if ((*(longlong *)((longlong)s_physicsCoverWallGEntities + lVar8) != 0) &&
-       (uVar3 = *(uint *)((longlong)s_physicsCoverWallGInstances + lVar7), uVar3 != 0xffffffff)) {
+    if ((*(longlong *)((longlong)s_physicsCoverWallGEntities + lVar6) != 0) &&
+       (uVar1 = *(uint *)((longlong)s_physicsCoverWallGInstances + lVar5), uVar1 != 0xffffffff)) {
       if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
@@ -914,7 +915,7 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Number of Rigid Bodies when system is not initialized"
                           );
       }
-      if (uVar3 == 0xffffffff) {
+      if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x49,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -930,7 +931,7 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Number of Rigid Bodies in server world %i when server worlds have not been set up"
                           );
       }
-      if (uVar3 == 0xffffffff) {
+      if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                            ,0x7c,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -943,9 +944,9 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            ,0x80,ASSERT_TYPE_ASSERT,"(havokPhysicsWorld->world)",
                            "%s\n\tHavokPhysics Get rigid Body count %i: world is NULL");
       }
-      uVar3 = HavokPhysicsInstanceManager_GetBodyCount
-                        (&g_havokPhysicsWorlds[0].instanceManager,uVar3);
-      if (uVar3 != 1) {
+      uVar1 = HavokPhysicsInstanceManager_GetBodyCount
+                        (&g_havokPhysicsWorlds[0].instanceManager,uVar1);
+      if (uVar1 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                            ,0xe6,ASSERT_TYPE_ASSERT,
@@ -959,7 +960,7 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (*(uint *)((longlong)s_physicsCoverWallGInstances + lVar7) == 0xffffffff) {
+      if (*(uint *)((longlong)s_physicsCoverWallGInstances + lVar5) == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -975,11 +976,11 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID
+      hVar2 = HavokPhysics_GetRigidBodyID
                         ((Physics_WorldId)local_78,0,
-                         *(uint *)((longlong)s_physicsCoverWallGInstances + lVar7));
-      uVar3 = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
-      if ((uVar3 & 0xffffff) == 0xffffff) {
+                         *(uint *)((longlong)s_physicsCoverWallGInstances + lVar5));
+      uVar1 = *(uint *)CONCAT44(extraout_var,hVar2.m_serialAndIndex);
+      if ((uVar1 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                            ,0xe8,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyIdMain ))",
@@ -992,7 +993,7 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (*(uint *)((longlong)s_physicsCoverWallGDetailInstances + lVar7) == 0xffffffff) {
+      if (*(uint *)((longlong)s_physicsCoverWallGDetailInstances + lVar5) == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -1008,11 +1009,11 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID
+      hVar2 = HavokPhysics_GetRigidBodyID
                         ((Physics_WorldId)local_74,1,
-                         *(uint *)((longlong)s_physicsCoverWallGDetailInstances + lVar7));
-      uVar1 = *(uint *)CONCAT44(extraout_var_00,hVar4.m_serialAndIndex);
-      if ((uVar1 & 0xffffff) == 0xffffff) {
+                         *(uint *)((longlong)s_physicsCoverWallGDetailInstances + lVar5));
+      bodyId = *(uint *)CONCAT44(extraout_var_00,hVar2.m_serialAndIndex);
+      if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                            ,0xea,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyIdDetail ))",
@@ -1025,7 +1026,7 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                           );
       }
-      if (*(uint *)((longlong)s_physicsCoverWallGPlayerClipInstances + lVar7) == 0xffffffff) {
+      if (*(uint *)((longlong)s_physicsCoverWallGPlayerClipInstances + lVar5) == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                            ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
@@ -1041,30 +1042,30 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
                            "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                           );
       }
-      hVar4 = HavokPhysics_GetRigidBodyID
+      hVar2 = HavokPhysics_GetRigidBodyID
                         ((Physics_WorldId)local_70,0,
-                         *(uint *)((longlong)s_physicsCoverWallGPlayerClipInstances + lVar7));
-      uVar2 = *(uint *)CONCAT44(extraout_var_01,hVar4.m_serialAndIndex);
-      if ((uVar2 & 0xffffff) == 0xffffff) {
+                         *(uint *)((longlong)s_physicsCoverWallGPlayerClipInstances + lVar5));
+      bodyId_00 = *(uint *)CONCAT44(extraout_var_01,hVar2.m_serialAndIndex);
+      if ((bodyId_00 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                            ,0xec,ASSERT_TYPE_ASSERT,
                            "(Physics_IsRigidBodyIdValid( bodyIdPlayerClip ))","%s");
       }
-      phVar5 = Physics_GetShape(PHYSICS_WORLD_ID_FIRST,uVar3);
-      *(hknpShape **)((longlong)s_physicsCoverWallGCompoundShapes[0] + lVar8) = phVar5;
-      Physics_AddShapeReference(phVar5);
-      phVar5 = Physics_GetShape(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar1);
-      *(hknpShape **)((longlong)s_physicsCoverWallGCompoundShapes[1] + lVar8) = phVar5;
-      Physics_AddShapeReference(phVar5);
-      phVar5 = Physics_GetShape(PHYSICS_WORLD_ID_FIRST,uVar2);
-      *(hknpShape **)((longlong)s_physicsCoverWallGPlayerClipShapes + lVar8) = phVar5;
-      Physics_AddShapeReference(phVar5);
+      phVar3 = Physics_GetShape(PHYSICS_WORLD_ID_FIRST,uVar1);
+      *(hknpShape **)((longlong)s_physicsCoverWallGCompoundShapes[0] + lVar6) = phVar3;
+      Physics_AddShapeReference(phVar3);
+      phVar3 = Physics_GetShape(PHYSICS_WORLD_ID_SERVER_DETAIL,bodyId);
+      *(hknpShape **)((longlong)s_physicsCoverWallGCompoundShapes[1] + lVar6) = phVar3;
+      Physics_AddShapeReference(phVar3);
+      phVar3 = Physics_GetShape(PHYSICS_WORLD_ID_FIRST,bodyId_00);
+      *(hknpShape **)((longlong)s_physicsCoverWallGPlayerClipShapes + lVar6) = phVar3;
+      Physics_AddShapeReference(phVar3);
     }
-    lVar7 = lVar7 + 4;
-    lVar8 = lVar8 + 8;
-    lVar6 = lVar6 + -1;
-    if (lVar6 == 0) {
+    lVar5 = lVar5 + 4;
+    lVar6 = lVar6 + 8;
+    lVar4 = lVar4 + -1;
+    if (lVar4 == 0) {
       if (local_68 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(local_68,"Et");
       }
@@ -1079,17 +1080,17 @@ void __cdecl PhysicsCoverWall_Load(SaveGame *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hknpConvexShape * __cdecl PhysicsCoverWall_CreatePlayerClipShape(uint *param_1)
+hknpConvexShape * __cdecl PhysicsCoverWall_CreatePlayerClipShape(uint *coverGrid)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   hknpConvexShape *phVar3;
+  int gridXCoord;
+  int gridZCoord;
   int iVar4;
-  int iVar5;
-  int iVar6;
-  float fVar7;
-  float fVar8;
+  float fVar5;
+  float sagAnimWeight;
   undefined1 auStackY_c8 [32];
   vec3_t local_98;
   vec3_t local_88;
@@ -1098,24 +1099,24 @@ hknpConvexShape * __cdecl PhysicsCoverWall_CreatePlayerClipShape(uint *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  fVar7 = 5000.0;
-  fVar8 = 1.0;
+  fVar5 = 5000.0;
+  sagAnimWeight = 1.0;
   local_88.v[0] = 5000.0;
   local_88.v[1] = 5000.0;
   local_88.v[2] = 5000.0;
   local_98.v[0] = -5000.0;
   local_98.v[1] = -5000.0;
   local_98.v[2] = -5000.0;
-  iVar6 = 0;
-  iVar5 = -4;
+  iVar4 = 0;
+  gridZCoord = -4;
   do {
-    iVar4 = -6;
+    gridXCoord = -6;
     do {
-      bVar2 = BG_CoverWall_GetGridPos(param_1,iVar4,0,iVar5);
+      bVar2 = BG_CoverWall_GetGridPos(coverGrid,gridXCoord,0,gridZCoord);
       if (bVar2) {
-        iVar6 = iVar6 + 1;
-        BG_CoverWall_GridPosToLocalPos(iVar4,0,iVar5,fVar8,&local_78);
-        BG_CoverWall_CalcNoiseForPosition(iVar4,0,iVar5,&local_68);
+        iVar4 = iVar4 + 1;
+        BG_CoverWall_GridPosToLocalPos(gridXCoord,0,gridZCoord,sagAnimWeight,&local_78);
+        BG_CoverWall_CalcNoiseForPosition(gridXCoord,0,gridZCoord,&local_68);
         local_78.v[0] = local_68.v[0] + local_78.v[0];
         local_78.v[1] = local_68.v[1] + local_78.v[1];
         local_78.v[2] = local_78.v[2] + local_68.v[2];
@@ -1138,29 +1139,29 @@ hknpConvexShape * __cdecl PhysicsCoverWall_CreatePlayerClipShape(uint *param_1)
         auVar1 = vblendvps_avx(ZEXT416((uint)local_98.v[2]),ZEXT416((uint)local_78.v[2]),auVar1);
         local_98.v[2] = (float)auVar1._0_4_;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 7);
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 10);
-  if ((ABS(local_88.v[0]) <= fVar7) && (ABS(local_88.v[1]) <= fVar7)) {
-    if ((ABS(local_98.v[0]) <= fVar7) && (ABS(local_98.v[1]) <= fVar7)) {
-      if (iVar6 < 1) {
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
+    gridZCoord = gridZCoord + 1;
+  } while (gridZCoord < 10);
+  if ((ABS(local_88.v[0]) <= fVar5) && (ABS(local_88.v[1]) <= fVar5)) {
+    if ((ABS(local_98.v[0]) <= fVar5) && (ABS(local_98.v[1]) <= fVar5)) {
+      if (iVar4 < 1) {
         local_88.v[0] = -1.0;
         local_88.v[1] = -1.0;
         local_88.v[2] = -1.0;
-        local_98.v[0] = fVar8;
-        local_98.v[1] = fVar8;
-        local_98.v[2] = fVar8;
+        local_98.v[0] = sagAnimWeight;
+        local_98.v[1] = sagAnimWeight;
+        local_98.v[2] = sagAnimWeight;
       }
       else {
-        fVar7 = BG_CoverWall_GetCollisionRadius();
-        fVar7 = fVar7 + 0.5;
-        local_88.v[0] = local_88.v[0] - fVar7;
-        local_88.v[1] = local_88.v[1] - fVar7;
-        local_88.v[2] = local_88.v[2] - fVar7;
-        local_98.v[0] = fVar7 + local_98.v[0];
-        local_98.v[1] = fVar7 + local_98.v[1];
-        local_98.v[2] = fVar7 + local_98.v[2];
+        fVar5 = BG_CoverWall_GetCollisionRadius();
+        fVar5 = fVar5 + 0.5;
+        local_88.v[0] = local_88.v[0] - fVar5;
+        local_88.v[1] = local_88.v[1] - fVar5;
+        local_88.v[2] = local_88.v[2] - fVar5;
+        local_98.v[0] = fVar5 + local_98.v[0];
+        local_98.v[1] = fVar5 + local_98.v[1];
+        local_98.v[2] = fVar5 + local_98.v[2];
       }
       phVar3 = (hknpConvexShape *)Physics_CreateShapeConvexHullFromAABB(&local_88,&local_98);
       return phVar3;
@@ -1188,7 +1189,7 @@ hknpConvexShape * __cdecl PhysicsCoverWall_CreatePlayerClipShape(uint *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *param_1)
+hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *coverGrid)
 
 {
   undefined1 *puVar1;
@@ -1198,18 +1199,18 @@ hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *pa
   undefined8 uVar5;
   bool bVar6;
   int iVar7;
-  hknpShape *this;
+  hknpShape *shape;
   hkMemoryAllocator *phVar8;
   hkMemoryRouter *phVar9;
   hknpCompoundShape *phVar10;
   hknpShapeInstance *phVar11;
   longlong lVar12;
-  int iVar13;
-  hkRefPtr<hknpShape_const_> *phVar14;
-  undefined1 auVar15 [16];
-  undefined4 uVar16;
-  float fVar17;
-  float fVar18;
+  int gridXCoord;
+  hkRefPtr<hknpShape_const_> *phVar13;
+  undefined1 auVar14 [16];
+  undefined4 uVar15;
+  float fVar16;
+  float sagAnimWeight;
   undefined1 auStackY_148 [32];
   hknpShapeInstance *local_118;
   uint local_110;
@@ -1229,27 +1230,27 @@ hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *pa
   
   local_108 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar16 = 0;
+  uVar15 = 0;
   local_d8.v[0] = 0.0;
   local_d8.v[1] = 0.0;
   local_d8.v[2] = 0.0;
   local_cc = BG_CoverWall_GetCollisionRadius();
-  this = Physics_CreateShapeSphere(&local_d8,local_cc,(char *)0x0,0);
+  shape = Physics_CreateShapeSphere(&local_d8,local_cc,(char *)0x0,0);
   iVar7 = BG_CoverWall_GetSurfaceType();
-  this->m_userData = (longlong)iVar7;
+  shape->m_userData = (longlong)iVar7;
   phVar10 = (hknpCompoundShape *)0x0;
   local_118 = (hknpShapeInstance *)0x0;
   local_110 = 0;
   local_10c = 0x80000000;
-  local_a8.m128_f32[3] = (float)uVar16;
+  local_a8.m128_f32[3] = (float)uVar15;
   iVar7 = -4;
-  fVar18 = 1.0;
-  fVar17 = 0.03125;
+  sagAnimWeight = 1.0;
+  fVar16 = 0.03125;
   do {
-    iVar13 = -6;
+    gridXCoord = -6;
     do {
-      BG_CoverWall_GridPosToLocalPos(iVar13,0,iVar7,fVar18,(vec3_t *)&local_c8);
-      BG_CoverWall_CalcNoiseForPosition(iVar13,0,iVar7,&local_b8);
+      BG_CoverWall_GridPosToLocalPos(gridXCoord,0,iVar7,sagAnimWeight,(vec3_t *)&local_c8);
+      BG_CoverWall_CalcNoiseForPosition(gridXCoord,0,iVar7,&local_b8);
       fVar2 = local_c8 + local_b8.v[0];
       fStack_c4 = fStack_c4 + local_b8.v[1];
       local_c8 = fVar2;
@@ -1260,10 +1261,10 @@ hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *pa
       local_98._24_8_ = g_vectorfConstants[0x21].m128_u64[1];
       local_98._40_8_ = g_vectorfConstants[0x22].m128_u64[1];
       local_98._32_8_ = g_vectorfConstants[0x22].m128_u64[0];
-      auVar15._4_12_ = local_a8._4_12_;
-      auVar15._0_4_ = fVar2 * fVar17;
-      auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(fStack_c4 * fVar17)),0x10);
-      local_a8 = (__m128)vinsertps_avx(auVar15,ZEXT416((uint)((float)local_c0 * fVar17)),0x20);
+      auVar14._4_12_ = local_a8._4_12_;
+      auVar14._0_4_ = fVar2 * fVar16;
+      auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(fStack_c4 * fVar16)),0x10);
+      local_a8 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)((float)local_c0 * fVar16)),0x20);
       local_68 = local_a8;
       phVar8 = hkMemHeapAllocator();
       if (local_110 == (local_10c & 0x3fffffff)) {
@@ -1298,20 +1299,20 @@ hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *pa
       }
       phVar11 = local_118 + (int)local_110;
       local_110 = local_110 + 1;
-      hknpShapeInstance::setShape(phVar11,this);
+      hknpShapeInstance::setShape(phVar11,shape);
       hknpShapeInstance::setTransform(phVar11,(hkTransformf *)local_98);
-      bVar6 = BG_CoverWall_GetGridPos(param_1,iVar13,0,iVar7);
+      bVar6 = BG_CoverWall_GetGridPos(coverGrid,gridXCoord,0,iVar7);
       if (!bVar6) {
         puVar1 = &(phVar11->m_transform).m_rotation.field_0xc;
         *(uint *)puVar1 = *(uint *)puVar1 & 0xffffffbf;
         puVar1 = &(phVar11->m_transform).m_rotation.field_0xc;
         *(uint *)puVar1 = *(uint *)puVar1 | 0x3f000000;
       }
-      iVar13 = iVar13 + 1;
-    } while (iVar13 < 7);
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
     iVar7 = iVar7 + 1;
   } while (iVar7 < 10);
-  hkReferencedObject::removeReference((hkReferencedObject *)this);
+  hkReferencedObject::removeReference((hkReferencedObject *)shape);
   hknpCompoundShapeCinfo::hknpCompoundShapeCinfo(&local_100,local_118,local_110,(MassConfig *)0x0);
   phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar9 == (hkMemoryRouter *)0x0) {
@@ -1324,12 +1325,12 @@ hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *pa
   phVar8 = hkMemHeapAllocator();
   lVar12 = (longlong)(int)(local_110 - 1);
   if (-1 < (int)(local_110 - 1)) {
-    phVar14 = &local_118[lVar12].m_shape;
+    phVar13 = &local_118[lVar12].m_shape;
     do {
-      if (phVar14->m_ptr != (hknpShape *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)phVar14->m_ptr);
+      if (phVar13->m_ptr != (hknpShape *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)phVar13->m_ptr);
       }
-      phVar14 = phVar14 + -0xe;
+      phVar13 = phVar13 + -0xe;
       lVar12 = lVar12 + -1;
     } while (-1 < lVar12);
   }
@@ -1364,19 +1365,19 @@ hknpCompoundShape * __cdecl PhysicsCoverWall_CreateDynamicCompoundShape(uint *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl PhysicsCoverWall_IsCoverWall(Physics_WorldId param_1,int param_2)
+bool __cdecl PhysicsCoverWall_IsCoverWall(Physics_WorldId worldId,int ref)
 
 {
   bool bVar1;
   ushort uVar2;
   Physics_RefSystem PVar3;
   LocalClientNum_t LVar4;
-  gentity_s *pgVar5;
-  uint uVar6;
+  gentity_s *es;
+  uint uVar5;
   
-  uVar2 = Physics_GetRefId(param_2);
-  uVar6 = (uint)uVar2;
-  PVar3 = Physics_GetRefSystem(param_2);
+  uVar2 = Physics_GetRefId(ref);
+  uVar5 = (uint)uVar2;
+  PVar3 = Physics_GetRefSystem(ref);
   if (PVar3 == Physics_RefSystem_GEntities) {
     if (0x7ff < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1384,7 +1385,7 @@ bool __cdecl PhysicsCoverWall_IsCoverWall(Physics_WorldId param_1,int param_2)
                          ,0x17e,ASSERT_TYPE_ASSERT,"(unsigned)( refId ) < (unsigned)( ( 2048 ) )",
                          "refId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    pgVar5 = g_entities + uVar6;
+    es = g_entities + uVar5;
   }
   else {
     if (PVar3 != Physics_RefSystem_CEntities) {
@@ -1396,7 +1397,7 @@ bool __cdecl PhysicsCoverWall_IsCoverWall(Physics_WorldId param_1,int param_2)
                          ,0x186,ASSERT_TYPE_ASSERT,"(unsigned)( refId ) < (unsigned)( ( 2048 ) )",
                          "refId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    LVar4 = Physics_GetLocalClientForWorld(param_1);
+    LVar4 = Physics_GetLocalClientForWorld(worldId);
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1418,17 +1419,17 @@ bool __cdecl PhysicsCoverWall_IsCoverWall(Physics_WorldId param_1,int param_2)
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    if (0x7ff < uVar6) {
+    if (0x7ff < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
-    pgVar5 = (gentity_s *)
-             &CgEntitySystem::ms_entitySystemArray[(int)LVar4]->m_entities[uVar6].nextState;
+    es = (gentity_s *)&CgEntitySystem::ms_entitySystemArray[(int)LVar4]->m_entities[uVar5].nextState
+    ;
   }
-  bVar1 = BG_CoverWall_IsCoverWall(&pgVar5->s);
+  bVar1 = BG_CoverWall_IsCoverWall(&es->s);
   return bVar1;
 }
 
@@ -1438,25 +1439,25 @@ bool __cdecl PhysicsCoverWall_IsCoverWall(Physics_WorldId param_1,int param_2)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-G_PhysicsCoverWall_InstanceIdIsCoverWall(Physics_WorldId param_1,uint param_2,int *param_3)
+G_PhysicsCoverWall_InstanceIdIsCoverWall(Physics_WorldId worldId,uint id,int *outEntityId)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   uint *puVar3;
   
-  if (PHYSICS_WORLD_ID_SERVER_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_SERVER_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x19c,ASSERT_TYPE_ASSERT,
                        "(worldId == PHYSICS_WORLD_ID_SERVER_MAIN || worldId == PHYSICS_WORLD_ID_SERVER_DETAIL)"
                        ,"%s");
   }
-  if (param_1 == PHYSICS_WORLD_ID_FIRST) {
+  if (worldId == PHYSICS_WORLD_ID_FIRST) {
     puVar3 = s_physicsCoverWallGInstances;
   }
   else {
-    if (param_1 != PHYSICS_WORLD_ID_SERVER_DETAIL) {
+    if (worldId != PHYSICS_WORLD_ID_SERVER_DETAIL) {
       return false;
     }
     puVar3 = s_physicsCoverWallGDetailInstances;
@@ -1464,9 +1465,9 @@ G_PhysicsCoverWall_InstanceIdIsCoverWall(Physics_WorldId param_1,uint param_2,in
   uVar1 = 0;
   uVar2 = uVar1;
   do {
-    if (param_2 == puVar3[uVar1]) {
-      if (param_3 != (int *)0x0) {
-        *param_3 = (int)uVar2;
+    if (id == puVar3[uVar1]) {
+      if (outEntityId != (int *)0x0) {
+        *outEntityId = (int)uVar2;
       }
       return true;
     }
@@ -1482,14 +1483,13 @@ G_PhysicsCoverWall_InstanceIdIsCoverWall(Physics_WorldId param_1,uint param_2,in
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-G_PhysicsCoverWall_InstanceIdIsCoverWallPlayerClip
-          (Physics_WorldId param_1,uint param_2,int *param_3)
+G_PhysicsCoverWall_InstanceIdIsCoverWallPlayerClip(Physics_WorldId worldId,uint id,int *outEntityId)
 
 {
   uint *puVar1;
   int iVar2;
   
-  if (param_1 != PHYSICS_WORLD_ID_FIRST) {
+  if (worldId != PHYSICS_WORLD_ID_FIRST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x1be,ASSERT_TYPE_ASSERT,"(worldId == PHYSICS_WORLD_ID_SERVER_MAIN)","%s");
@@ -1497,9 +1497,9 @@ G_PhysicsCoverWall_InstanceIdIsCoverWallPlayerClip
   iVar2 = 0;
   puVar1 = s_physicsCoverWallGPlayerClipInstances;
   do {
-    if (param_2 == *puVar1) {
-      if (param_3 != (int *)0x0) {
-        *param_3 = iVar2;
+    if (id == *puVar1) {
+      if (outEntityId != (int *)0x0) {
+        *outEntityId = iVar2;
       }
       return true;
     }
@@ -1528,7 +1528,7 @@ G_PhysicsCoverWall_InstanceIdIsCoverWallPlayerClip
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsCoverWall_IsRegestered(gentity_s *param_1)
+bool __cdecl G_PhysicsCoverWall_IsRegestered(gentity_s *entity)
 
 {
   hkMonitorStream *this;
@@ -1540,7 +1540,7 @@ bool __cdecl G_PhysicsCoverWall_IsRegestered(gentity_s *param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_IsRegestered");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x1dc,ASSERT_TYPE_ASSERT,"(entity)","%s");
@@ -1548,7 +1548,7 @@ bool __cdecl G_PhysicsCoverWall_IsRegestered(gentity_s *param_1)
   uVar2 = 0;
   ppgVar1 = s_physicsCoverWallGEntities;
   do {
-    if (*ppgVar1 == param_1) {
+    if (*ppgVar1 == entity) {
       bVar3 = true;
       goto LAB_140ed4b5d;
     }
@@ -1585,16 +1585,16 @@ LAB_140ed4b5d:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_CreatePhysics(uint param_1)
+void __cdecl G_PhysicsCoverWall_CreatePhysics(uint entityId)
 
 {
-  gentity_s *pgVar1;
-  ushort uVar2;
-  int iVar3;
-  uint uVar4;
+  gentity_s *ent;
+  ushort id;
+  int ref;
+  uint uVar1;
   hkMonitorStream *this;
-  uint *puVar5;
-  hknpCompoundShape *phVar6;
+  uint *coverGrid;
+  hknpCompoundShape *phVar2;
   undefined1 auStackY_c8 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -1606,65 +1606,65 @@ void __cdecl G_PhysicsCoverWall_CreatePhysics(uint param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_CreatePhysics");
   }
-  if (0xf < param_1) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,499,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  pgVar1 = s_physicsCoverWallGEntities[param_1];
-  if (pgVar1 == (gentity_s *)0x0) {
+  ent = s_physicsCoverWallGEntities[entityId];
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x1f7,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  puVar5 = G_CoverWall_GetCoverGrid(pgVar1);
-  if (puVar5 == (uint *)0x0) {
+  coverGrid = G_CoverWall_GetCoverGrid(ent);
+  if (coverGrid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x1fb,ASSERT_TYPE_ASSERT,"(coverGrid)","%s");
   }
-  phVar6 = PhysicsCoverWall_CreateDynamicCompoundShape(puVar5);
-  s_physicsCoverWallGCompoundShapes[0][param_1] = phVar6;
-  phVar6 = PhysicsCoverWall_CreateDynamicCompoundShape(puVar5);
-  s_physicsCoverWallGCompoundShapes[1][param_1] = phVar6;
-  uVar2 = truncate_cast<unsigned_short,short>((pgVar1->s).number);
-  iVar3 = Physics_MakeRef(Physics_RefSystem_GEntities,Physics_RelationshipSystem_None,'\0',uVar2);
-  local_58.v[0] = (pgVar1->r).currentOrigin.v[0];
-  local_58.v[1] = (pgVar1->r).currentOrigin.v[1];
-  local_58.v[2] = (pgVar1->r).currentOrigin.v[2];
-  local_48.v[0] = (pgVar1->r).currentAngles.v[0];
-  local_48.v[1] = (pgVar1->r).currentAngles.v[1];
-  local_48.v[2] = (pgVar1->r).currentAngles.v[2];
+  phVar2 = PhysicsCoverWall_CreateDynamicCompoundShape(coverGrid);
+  s_physicsCoverWallGCompoundShapes[0][entityId] = phVar2;
+  phVar2 = PhysicsCoverWall_CreateDynamicCompoundShape(coverGrid);
+  s_physicsCoverWallGCompoundShapes[1][entityId] = phVar2;
+  id = truncate_cast<unsigned_short,short>((ent->s).number);
+  ref = Physics_MakeRef(Physics_RefSystem_GEntities,Physics_RelationshipSystem_None,'\0',id);
+  local_58.v[0] = (ent->r).currentOrigin.v[0];
+  local_58.v[1] = (ent->r).currentOrigin.v[1];
+  local_58.v[2] = (ent->r).currentOrigin.v[2];
+  local_48.v[0] = (ent->r).currentAngles.v[0];
+  local_48.v[1] = (ent->r).currentAngles.v[1];
+  local_48.v[2] = (ent->r).currentAngles.v[2];
   AnglesToQuat(&local_48,&local_38);
-  if (s_physicsCoverWallGInstances[param_1] != 0xffffffff) {
+  if (s_physicsCoverWallGInstances[entityId] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x208,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallGInstances[entityId] == 0xFFFFFFFF)","%s");
   }
-  uVar4 = Physics_InstantiateKeyframedBody
+  uVar1 = Physics_InstantiateKeyframedBody
                     (PHYSICS_WORLD_ID_FIRST,
-                     (hknpShape *)s_physicsCoverWallGCompoundShapes[0][param_1],iVar3,
-                     "dynamic cover","PM_Plaster",1,&local_58,&local_38,true,true,false);
-  s_physicsCoverWallGInstances[param_1] = uVar4;
-  if (uVar4 == 0xffffffff) {
+                     (hknpShape *)s_physicsCoverWallGCompoundShapes[0][entityId],ref,"dynamic cover"
+                     ,"PM_Plaster",1,&local_58,&local_38,true,true,false);
+  s_physicsCoverWallGInstances[entityId] = uVar1;
+  if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x20a,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallGInstances[entityId] != 0xFFFFFFFF)","%s");
   }
-  if (s_physicsCoverWallGDetailInstances[param_1] != 0xffffffff) {
+  if (s_physicsCoverWallGDetailInstances[entityId] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x20c,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallGDetailInstances[entityId] == 0xFFFFFFFF)","%s");
   }
-  uVar4 = Physics_InstantiateKeyframedBody
+  uVar1 = Physics_InstantiateKeyframedBody
                     (PHYSICS_WORLD_ID_SERVER_DETAIL,
-                     (hknpShape *)s_physicsCoverWallGCompoundShapes[1][param_1],iVar3,
-                     "dynamic cover","PM_Plaster",1,&local_58,&local_38,true,true,false);
-  s_physicsCoverWallGDetailInstances[param_1] = uVar4;
-  if (uVar4 == 0xffffffff) {
+                     (hknpShape *)s_physicsCoverWallGCompoundShapes[1][entityId],ref,"dynamic cover"
+                     ,"PM_Plaster",1,&local_58,&local_38,true,true,false);
+  s_physicsCoverWallGDetailInstances[entityId] = uVar1;
+  if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x20e,ASSERT_TYPE_ASSERT,
@@ -1699,17 +1699,17 @@ void __cdecl G_PhysicsCoverWall_CreatePhysics(uint param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_CreatePlayerClip(uint param_1)
+void __cdecl G_PhysicsCoverWall_CreatePlayerClip(uint entityId)
 
 {
-  gentity_s *pgVar1;
-  dvar_t *pdVar2;
-  ushort uVar3;
-  int iVar4;
-  uint uVar5;
+  gentity_s *ent;
+  dvar_t *pdVar1;
+  ushort id;
+  int ref;
+  uint uVar2;
   hkMonitorStream *this;
-  uint *puVar6;
-  hknpConvexShape *phVar7;
+  uint *coverGrid;
+  hknpConvexShape *phVar3;
   undefined1 auStackY_c8 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -1721,8 +1721,8 @@ void __cdecl G_PhysicsCoverWall_CreatePlayerClip(uint param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_CreatePlayerClip");
   }
-  pdVar2 = DCONST_DVARMPSPBOOL_g_coverWall_usePlayerClip;
-  if (0xf < param_1) {
+  pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_usePlayerClip;
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x21b,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
@@ -1733,48 +1733,48 @@ void __cdecl G_PhysicsCoverWall_CreatePlayerClip(uint param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_usePlayerClip);
-  if ((pdVar2->current).enabled != false) {
-    pgVar1 = s_physicsCoverWallGEntities[param_1];
-    if (pgVar1 == (gentity_s *)0x0) {
+  if ((pdVar1->current).enabled != false) {
+    ent = s_physicsCoverWallGEntities[entityId];
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x224,ASSERT_TYPE_ASSERT,"(entity)","%s");
     }
-    puVar6 = G_CoverWall_GetCoverGrid(pgVar1);
-    if (puVar6 == (uint *)0x0) {
+    coverGrid = G_CoverWall_GetCoverGrid(ent);
+    if (coverGrid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x228,ASSERT_TYPE_ASSERT,"(coverGrid)","%s");
     }
-    phVar7 = PhysicsCoverWall_CreatePlayerClipShape(puVar6);
-    s_physicsCoverWallGPlayerClipShapes[param_1] = phVar7;
-    if (phVar7 == (hknpConvexShape *)0x0) {
+    phVar3 = PhysicsCoverWall_CreatePlayerClipShape(coverGrid);
+    s_physicsCoverWallGPlayerClipShapes[entityId] = phVar3;
+    if (phVar3 == (hknpConvexShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x22c,ASSERT_TYPE_ASSERT,"(s_physicsCoverWallGPlayerClipShapes[entityId])"
                          ,"%s");
     }
-    uVar3 = truncate_cast<unsigned_short,short>((pgVar1->s).number);
-    iVar4 = Physics_MakeRef(Physics_RefSystem_GEntities,Physics_RelationshipSystem_None,'\0',uVar3);
-    local_48.v[0] = (pgVar1->r).currentOrigin.v[0];
-    local_48.v[1] = (pgVar1->r).currentOrigin.v[1];
-    local_48.v[2] = (pgVar1->r).currentOrigin.v[2];
-    local_58.v[0] = (pgVar1->r).currentAngles.v[0];
-    local_58.v[1] = (pgVar1->r).currentAngles.v[1];
-    local_58.v[2] = (pgVar1->r).currentAngles.v[2];
+    id = truncate_cast<unsigned_short,short>((ent->s).number);
+    ref = Physics_MakeRef(Physics_RefSystem_GEntities,Physics_RelationshipSystem_None,'\0',id);
+    local_48.v[0] = (ent->r).currentOrigin.v[0];
+    local_48.v[1] = (ent->r).currentOrigin.v[1];
+    local_48.v[2] = (ent->r).currentOrigin.v[2];
+    local_58.v[0] = (ent->r).currentAngles.v[0];
+    local_58.v[1] = (ent->r).currentAngles.v[1];
+    local_58.v[2] = (ent->r).currentAngles.v[2];
     AnglesToQuat(&local_58,&local_38);
-    if (s_physicsCoverWallGPlayerClipInstances[param_1] != 0xffffffff) {
+    if (s_physicsCoverWallGPlayerClipInstances[entityId] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x234,ASSERT_TYPE_ASSERT,
                          "(s_physicsCoverWallGPlayerClipInstances[entityId] == 0xFFFFFFFF)","%s");
     }
-    uVar5 = Physics_InstantiateKeyframedBody
+    uVar2 = Physics_InstantiateKeyframedBody
                       (PHYSICS_WORLD_ID_FIRST,
-                       (hknpShape *)s_physicsCoverWallGPlayerClipShapes[param_1],iVar4,
+                       (hknpShape *)s_physicsCoverWallGPlayerClipShapes[entityId],ref,
                        "dynamic cover","PM_Plaster",0x10000,&local_48,&local_38,true,true,false);
-    s_physicsCoverWallGPlayerClipInstances[param_1] = uVar5;
-    if (uVar5 == 0xffffffff) {
+    s_physicsCoverWallGPlayerClipInstances[entityId] = uVar2;
+    if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x236,ASSERT_TYPE_ASSERT,
@@ -1805,39 +1805,39 @@ void __cdecl G_PhysicsCoverWall_CreatePlayerClip(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_AddCoverWall(gentity_s *param_1)
+void __cdecl G_PhysicsCoverWall_AddCoverWall(gentity_s *entity)
 
 {
   bool bVar1;
   gentity_s **ppgVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  uint entityId;
+  ulonglong uVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x23c,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  bVar1 = BG_CoverWall_IsCoverWall(&param_1->s);
+  bVar1 = BG_CoverWall_IsCoverWall(&entity->s);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x23e,ASSERT_TYPE_ASSERT,"(G_PhysicsCoverWall_IsEntityCoverWall( entity ))",
                        "%s");
   }
-  uVar4 = 0;
+  uVar3 = 0;
   ppgVar2 = s_physicsCoverWallGEntities;
   do {
-    uVar3 = (uint)uVar4;
+    entityId = (uint)uVar3;
     if (*ppgVar2 == (gentity_s *)0x0) {
-      s_physicsCoverWallGEntities[uVar4] = param_1;
-      G_PhysicsCoverWall_CreatePhysics(uVar3);
-      G_PhysicsCoverWall_CreatePlayerClip(uVar3);
+      s_physicsCoverWallGEntities[uVar3] = entity;
+      G_PhysicsCoverWall_CreatePhysics(entityId);
+      G_PhysicsCoverWall_CreatePlayerClip(entityId);
       return;
     }
-    uVar4 = (ulonglong)(uVar3 + 1);
+    uVar3 = (ulonglong)(entityId + 1);
     ppgVar2 = ppgVar2 + 1;
-  } while (uVar3 + 1 < 0x10);
+  } while (entityId + 1 < 0x10);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                      ,0x24d,ASSERT_TYPE_ASSERT,"",
@@ -1850,7 +1850,7 @@ void __cdecl G_PhysicsCoverWall_AddCoverWall(gentity_s *param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_RemovePhysics(uint param_1)
+void __cdecl G_PhysicsCoverWall_RemovePhysics(uint entityId)
 
 {
   hkMonitorStream *this;
@@ -1859,15 +1859,15 @@ void __cdecl G_PhysicsCoverWall_RemovePhysics(uint param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_RemovePhysics");
   }
-  if (0xf < param_1) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x255,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  if (s_physicsCoverWallGInstances[param_1] != 0xffffffff) {
-    Physics_DestroyInstance(PHYSICS_WORLD_ID_FIRST,s_physicsCoverWallGInstances[param_1],false);
-    s_physicsCoverWallGInstances[param_1] = 0xffffffff;
-    if (s_physicsCoverWallGCompoundShapes[0][param_1] == (hknpCompoundShape *)0x0) {
+  if (s_physicsCoverWallGInstances[entityId] != 0xffffffff) {
+    Physics_DestroyInstance(PHYSICS_WORLD_ID_FIRST,s_physicsCoverWallGInstances[entityId],false);
+    s_physicsCoverWallGInstances[entityId] = 0xffffffff;
+    if (s_physicsCoverWallGCompoundShapes[0][entityId] == (hknpCompoundShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x262,ASSERT_TYPE_ASSERT,
@@ -1875,19 +1875,19 @@ void __cdecl G_PhysicsCoverWall_RemovePhysics(uint param_1)
                          ,"%s");
     }
     Physics_ReleaseShape
-              (PHYSICS_WORLD_ID_FIRST,(hknpShape *)s_physicsCoverWallGCompoundShapes[0][param_1],
+              (PHYSICS_WORLD_ID_FIRST,(hknpShape *)s_physicsCoverWallGCompoundShapes[0][entityId],
                true);
-    s_physicsCoverWallGCompoundShapes[0][param_1] = (hknpCompoundShape *)0x0;
-    if (s_physicsCoverWallGDetailInstances[param_1] == 0xffffffff) {
+    s_physicsCoverWallGCompoundShapes[0][entityId] = (hknpCompoundShape *)0x0;
+    if (s_physicsCoverWallGDetailInstances[entityId] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x267,ASSERT_TYPE_ASSERT,
                          "(s_physicsCoverWallGDetailInstances[entityId] != 0xFFFFFFFF)","%s");
     }
     Physics_DestroyInstance
-              (PHYSICS_WORLD_ID_SERVER_DETAIL,s_physicsCoverWallGDetailInstances[param_1],false);
-    s_physicsCoverWallGDetailInstances[param_1] = 0xffffffff;
-    if (s_physicsCoverWallGCompoundShapes[1][param_1] == (hknpCompoundShape *)0x0) {
+              (PHYSICS_WORLD_ID_SERVER_DETAIL,s_physicsCoverWallGDetailInstances[entityId],false);
+    s_physicsCoverWallGDetailInstances[entityId] = 0xffffffff;
+    if (s_physicsCoverWallGCompoundShapes[1][entityId] == (hknpCompoundShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x26b,ASSERT_TYPE_ASSERT,
@@ -1896,8 +1896,8 @@ void __cdecl G_PhysicsCoverWall_RemovePhysics(uint param_1)
     }
     Physics_ReleaseShape
               (PHYSICS_WORLD_ID_SERVER_DETAIL,
-               (hknpShape *)s_physicsCoverWallGCompoundShapes[1][param_1],true);
-    s_physicsCoverWallGCompoundShapes[1][param_1] = (hknpCompoundShape *)0x0;
+               (hknpShape *)s_physicsCoverWallGCompoundShapes[1][entityId],true);
+    s_physicsCoverWallGCompoundShapes[1][entityId] = (hknpCompoundShape *)0x0;
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -1911,7 +1911,7 @@ void __cdecl G_PhysicsCoverWall_RemovePhysics(uint param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_RemovePlayerClip(uint param_1)
+void __cdecl G_PhysicsCoverWall_RemovePlayerClip(uint entityId)
 
 {
   hkMonitorStream *this;
@@ -1920,25 +1920,25 @@ void __cdecl G_PhysicsCoverWall_RemovePlayerClip(uint param_1)
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_RemovePlayerClip");
   }
-  if (0xf < param_1) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x275,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  if (s_physicsCoverWallGPlayerClipInstances[param_1] != 0xffffffff) {
+  if (s_physicsCoverWallGPlayerClipInstances[entityId] != 0xffffffff) {
     Physics_DestroyInstance
-              (PHYSICS_WORLD_ID_FIRST,s_physicsCoverWallGPlayerClipInstances[param_1],false);
-    s_physicsCoverWallGPlayerClipInstances[param_1] = 0xffffffff;
-    if (s_physicsCoverWallGPlayerClipShapes[param_1] == (hknpConvexShape *)0x0) {
+              (PHYSICS_WORLD_ID_FIRST,s_physicsCoverWallGPlayerClipInstances[entityId],false);
+    s_physicsCoverWallGPlayerClipInstances[entityId] = 0xffffffff;
+    if (s_physicsCoverWallGPlayerClipShapes[entityId] == (hknpConvexShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x282,ASSERT_TYPE_ASSERT,"(s_physicsCoverWallGPlayerClipShapes[entityId])"
                          ,"%s");
     }
     Physics_ReleaseShape
-              (PHYSICS_WORLD_ID_FIRST,(hknpShape *)s_physicsCoverWallGPlayerClipShapes[param_1],true
-              );
-    s_physicsCoverWallGPlayerClipShapes[param_1] = (hknpConvexShape *)0x0;
+              (PHYSICS_WORLD_ID_FIRST,(hknpShape *)s_physicsCoverWallGPlayerClipShapes[entityId],
+               true);
+    s_physicsCoverWallGPlayerClipShapes[entityId] = (hknpConvexShape *)0x0;
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -1965,36 +1965,36 @@ void __cdecl G_PhysicsCoverWall_RemovePlayerClip(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_RemoveCoverWall(gentity_s *param_1)
+void __cdecl G_PhysicsCoverWall_RemoveCoverWall(gentity_s *entity)
 
 {
   hkMonitorStream *this;
   gentity_s **ppgVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  uint entityId;
+  ulonglong uVar2;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_Remove");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x28d,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  uVar3 = 0;
+  uVar2 = 0;
   ppgVar1 = s_physicsCoverWallGEntities;
   do {
-    uVar2 = (uint)uVar3;
-    if (*ppgVar1 == param_1) {
-      G_PhysicsCoverWall_RemovePhysics(uVar2);
-      G_PhysicsCoverWall_RemovePlayerClip(uVar2);
-      s_physicsCoverWallGEntities[uVar3] = (gentity_s *)0x0;
+    entityId = (uint)uVar2;
+    if (*ppgVar1 == entity) {
+      G_PhysicsCoverWall_RemovePhysics(entityId);
+      G_PhysicsCoverWall_RemovePlayerClip(entityId);
+      s_physicsCoverWallGEntities[uVar2] = (gentity_s *)0x0;
       break;
     }
-    uVar3 = (ulonglong)(uVar2 + 1);
+    uVar2 = (ulonglong)(entityId + 1);
     ppgVar1 = ppgVar1 + 1;
-  } while (uVar2 + 1 < 0x10);
+  } while (entityId + 1 < 0x10);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -2020,21 +2020,21 @@ void __cdecl G_PhysicsCoverWall_RemoveCoverWall(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_PhysicsCoverWall_UpdatePhysics(uint param_1)
+bool __cdecl G_PhysicsCoverWall_UpdatePhysics(uint entityId)
 
 {
   uint uVar1;
   hknpCompoundShape *this;
   bool bVar2;
   hkMonitorStream *this_00;
-  bool bVar3;
-  uint uVar4;
-  uint *puVar5;
-  longlong lVar6;
+  bool isEnabled;
+  uint uVar3;
+  uint *grid;
+  longlong lVar4;
   hknpCompoundShape *this_01;
-  int iVar7;
-  bool bVar8;
-  int iVar9;
+  int gridXCoord;
+  bool bVar5;
+  int gridZCoord;
   hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant> local_res8 [4];
   uint local_res10;
   int local_res18 [2];
@@ -2051,62 +2051,62 @@ bool __cdecl G_PhysicsCoverWall_UpdatePhysics(uint param_1)
   hkMonitorStream *local_50;
   
   local_58 = 0xfffffffffffffffe;
-  bVar8 = false;
+  bVar5 = false;
   local_50 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_68 = local_50;
   if (local_50 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(local_50,"TtG_PhysicsCoverWall_UpdatePhysics");
   }
-  if (0xf < param_1) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x2ab,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  if (s_physicsCoverWallGEntities[param_1] == (gentity_s *)0x0) {
+  if (s_physicsCoverWallGEntities[entityId] == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x2ae,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  puVar5 = G_CoverWall_GetCoverGrid(s_physicsCoverWallGEntities[param_1]);
-  local_78 = puVar5;
-  if (puVar5 != (uint *)0x0) {
+  grid = G_CoverWall_GetCoverGrid(s_physicsCoverWallGEntities[entityId]);
+  local_78 = grid;
+  if (grid != (uint *)0x0) {
     BG_CoverWall_GetGridExtents
-              (puVar5,local_res18,local_res20,&local_6c,&local_70,&local_88,&local_84);
-    this = s_physicsCoverWallGCompoundShapes[0][param_1];
-    this_01 = s_physicsCoverWallGCompoundShapes[1][param_1];
+              (grid,local_res18,local_res20,&local_6c,&local_70,&local_88,&local_84);
+    this = s_physicsCoverWallGCompoundShapes[0][entityId];
+    this_01 = s_physicsCoverWallGCompoundShapes[1][entityId];
     local_res10 = 0;
     bVar2 = false;
-    iVar9 = -4;
+    gridZCoord = -4;
     local_80 = this_01;
     local_60 = this;
     do {
-      iVar7 = -6;
+      gridXCoord = -6;
       do {
-        uVar4 = local_res10 & 0xffff;
+        uVar3 = local_res10 & 0xffff;
         local_res8[0].m_value = (ushort)local_res10;
         local_res10 = local_res10 + 1;
-        lVar6 = (ulonglong)uVar4 * 0x70;
-        uVar4 = *(uint *)(*(longlong *)&(this->m_instances).m_elements + 0xc + lVar6);
-        uVar1 = *(uint *)(lVar6 + 0xc + *(longlong *)&(this_01->m_instances).m_elements);
-        bVar3 = BG_CoverWall_GetGridPos(puVar5,iVar7,0,iVar9);
-        if (((bool)((byte)((uVar4 & 0xc0ffffff) >> 6) & 1) != bVar3) ||
-           (this_01 = local_80, (bool)((byte)((uVar1 & 0xc0ffffff) >> 6) & 1) != bVar3)) {
-          hknpCompoundShape::setInstancesEnabled(this,local_res8,1,bVar3);
+        lVar4 = (ulonglong)uVar3 * 0x70;
+        uVar3 = *(uint *)(*(longlong *)&(this->m_instances).m_elements + 0xc + lVar4);
+        uVar1 = *(uint *)(lVar4 + 0xc + *(longlong *)&(this_01->m_instances).m_elements);
+        isEnabled = BG_CoverWall_GetGridPos(grid,gridXCoord,0,gridZCoord);
+        if (((bool)((byte)((uVar3 & 0xc0ffffff) >> 6) & 1) != isEnabled) ||
+           (this_01 = local_80, (bool)((byte)((uVar1 & 0xc0ffffff) >> 6) & 1) != isEnabled)) {
+          hknpCompoundShape::setInstancesEnabled(this,local_res8,1,isEnabled);
           this_01 = local_80;
-          hknpCompoundShape::setInstancesEnabled(local_80,local_res8,1,bVar3);
-          if ((bVar8 == false) &&
-             ((((iVar7 <= local_res18[0] || (local_res20[0] <= iVar7)) || (iVar9 <= local_88)) ||
-              (local_84 <= iVar9)))) {
-            bVar8 = true;
+          hknpCompoundShape::setInstancesEnabled(local_80,local_res8,1,isEnabled);
+          if ((bVar5 == false) &&
+             ((((gridXCoord <= local_res18[0] || (local_res20[0] <= gridXCoord)) ||
+               (gridZCoord <= local_88)) || (local_84 <= gridZCoord)))) {
+            bVar5 = true;
           }
           bVar2 = true;
         }
         this_00 = local_68;
-        iVar7 = iVar7 + 1;
-        puVar5 = local_78;
-      } while (iVar7 < 7);
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < 10);
+        gridXCoord = gridXCoord + 1;
+        grid = local_78;
+      } while (gridXCoord < 7);
+      gridZCoord = gridZCoord + 1;
+    } while (gridZCoord < 10);
     if (bVar2) {
       hknpCompoundShape::rebuild(local_60);
       hknpCompoundShape::rebuild(this_01);
@@ -2114,7 +2114,7 @@ bool __cdecl G_PhysicsCoverWall_UpdatePhysics(uint param_1)
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_00,"Et");
     }
-    return bVar8;
+    return bVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
@@ -2140,55 +2140,55 @@ bool __cdecl G_PhysicsCoverWall_UpdatePhysics(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PhysicsCoverWall_UpdateCoverWall(gentity_s *param_1)
+void __cdecl G_PhysicsCoverWall_UpdateCoverWall(gentity_s *entity)
 
 {
   bool bVar1;
   hkMonitorStream *this;
   gentity_s **ppgVar2;
   hkMonitorStream *this_00;
-  uint uVar3;
+  uint entityId;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtG_PhysicsCoverWall_Update");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x2fd,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  bVar1 = BG_CoverWall_IsCoverWall(&param_1->s);
+  bVar1 = BG_CoverWall_IsCoverWall(&entity->s);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x2ff,ASSERT_TYPE_ASSERT,"(G_PhysicsCoverWall_IsEntityCoverWall( entity ))",
                        "%s");
   }
-  uVar3 = 0;
+  entityId = 0;
   ppgVar2 = s_physicsCoverWallGEntities;
-  while (*ppgVar2 != param_1) {
-    uVar3 = uVar3 + 1;
+  while (*ppgVar2 != entity) {
+    entityId = entityId + 1;
     ppgVar2 = ppgVar2 + 1;
-    if (0xf < uVar3) {
+    if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x312,ASSERT_TYPE_ASSERT,"","Failed to find Cover Wall for Update");
     }
   }
-  bVar1 = G_PhysicsCoverWall_UpdatePhysics(uVar3);
+  bVar1 = G_PhysicsCoverWall_UpdatePhysics(entityId);
   if (bVar1) {
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtG_PhysicsCoverWall_UpdatePlayerClip");
     }
-    if (0xf < uVar3) {
+    if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x2f2,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
     }
-    G_PhysicsCoverWall_RemovePlayerClip(uVar3);
-    G_PhysicsCoverWall_CreatePlayerClip(uVar3);
+    G_PhysicsCoverWall_RemovePlayerClip(entityId);
+    G_PhysicsCoverWall_CreatePlayerClip(entityId);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_00,"Et");
     }
@@ -2208,21 +2208,21 @@ void __cdecl G_PhysicsCoverWall_UpdateCoverWall(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsCoverWall_IsRegistered(LocalClientNum_t param_1,centity_t *param_2)
+bool __cdecl CG_PhysicsCoverWall_IsRegistered(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   centity_t **ppcVar1;
   uint uVar2;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x31c,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
   uVar2 = 0;
-  ppcVar1 = s_physicsCoverWallCGEntities[(int)param_1];
+  ppcVar1 = s_physicsCoverWallCGEntities[(int)localClientNum];
   do {
-    if (*ppcVar1 == param_2) {
+    if (*ppcVar1 == entity) {
       return true;
     }
     uVar2 = uVar2 + 1;
@@ -2244,20 +2244,20 @@ bool __cdecl CG_PhysicsCoverWall_IsRegistered(LocalClientNum_t param_1,centity_t
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_CreatePhysics(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_PhysicsCoverWall_CreatePhysics(LocalClientNum_t localClientNum,uint entityId)
 
 {
-  centity_t *pcVar1;
-  int iVar2;
-  ushort uVar3;
-  int iVar4;
-  uint uVar5;
+  centity_t *cent;
+  int iVar1;
+  ushort id;
+  int ref;
+  uint uVar2;
   hkMonitorStream *this;
-  uint *puVar6;
-  hknpCompoundShape *phVar7;
-  ulonglong uVar8;
-  vec3_t *pvVar9;
-  longlong lVar10;
+  uint *coverGrid;
+  hknpCompoundShape *phVar3;
+  ulonglong uVar4;
+  vec3_t *pvVar5;
+  longlong lVar6;
   undefined1 auStackY_e8 [32];
   vec3_t local_88;
   longlong local_78;
@@ -2269,106 +2269,106 @@ void __cdecl CG_PhysicsCoverWall_CreatePhysics(LocalClientNum_t param_1,uint par
   
   local_70 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar8 = (ulonglong)param_2;
+  uVar4 = (ulonglong)entityId;
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_CreatePhysics");
   }
   local_68 = this;
-  if (0xf < param_2) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x332,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  pcVar1 = s_physicsCoverWallCGEntities[(int)param_1][uVar8];
-  if (pcVar1 == (centity_t *)0x0) {
+  cent = s_physicsCoverWallCGEntities[(int)localClientNum][uVar4];
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x336,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  puVar6 = CG_CoverWall_GetCoverGrid(pcVar1);
-  if (puVar6 == (uint *)0x0) {
+  coverGrid = CG_CoverWall_GetCoverGrid(cent);
+  if (coverGrid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x33a,ASSERT_TYPE_ASSERT,"(coverGrid)","%s");
   }
-  phVar7 = PhysicsCoverWall_CreateDynamicCompoundShape(puVar6);
-  iVar2 = param_1 * 3;
-  lVar10 = (longlong)iVar2;
-  s_physicsCoverWallCGCompoundShapes[lVar10][uVar8] = phVar7;
-  phVar7 = PhysicsCoverWall_CreateDynamicCompoundShape(puVar6);
-  local_78 = lVar10 * 0x10 + uVar8;
-  s_physicsCoverWallCGCompoundShapes[lVar10 + 1][uVar8] = phVar7;
-  phVar7 = PhysicsCoverWall_CreateDynamicCompoundShape(puVar6);
-  s_physicsCoverWallCGCompoundShapes[lVar10 + 2][uVar8] = phVar7;
-  uVar3 = truncate_cast<unsigned_short,short>((pcVar1->nextState).number);
-  iVar4 = Physics_MakeRef(Physics_RefSystem_CEntities,Physics_RelationshipSystem_None,'\0',uVar3);
-  CG_GetPoseOrigin(&pcVar1->pose,&local_88);
-  local_60.v[0] = (pcVar1->pose).angles.v[0];
-  local_60.v[1] = (pcVar1->pose).angles.v[1];
-  local_60.v[2] = (pcVar1->pose).angles.v[2];
+  phVar3 = PhysicsCoverWall_CreateDynamicCompoundShape(coverGrid);
+  iVar1 = localClientNum * 3;
+  lVar6 = (longlong)iVar1;
+  s_physicsCoverWallCGCompoundShapes[lVar6][uVar4] = phVar3;
+  phVar3 = PhysicsCoverWall_CreateDynamicCompoundShape(coverGrid);
+  local_78 = lVar6 * 0x10 + uVar4;
+  s_physicsCoverWallCGCompoundShapes[lVar6 + 1][uVar4] = phVar3;
+  phVar3 = PhysicsCoverWall_CreateDynamicCompoundShape(coverGrid);
+  s_physicsCoverWallCGCompoundShapes[lVar6 + 2][uVar4] = phVar3;
+  id = truncate_cast<unsigned_short,short>((cent->nextState).number);
+  ref = Physics_MakeRef(Physics_RefSystem_CEntities,Physics_RelationshipSystem_None,'\0',id);
+  CG_GetPoseOrigin(&cent->pose,&local_88);
+  local_60.v[0] = (cent->pose).angles.v[0];
+  local_60.v[1] = (cent->pose).angles.v[1];
+  local_60.v[2] = (cent->pose).angles.v[2];
   AnglesToQuat(&local_60,&local_50);
-  if (s_physicsCoverWallCGPredInstances[(int)param_1][uVar8] != 0xffffffff) {
+  if (s_physicsCoverWallCGPredInstances[(int)localClientNum][uVar4] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x348,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallCGPredInstances[localClientNum][entityId] == 0xFFFFFFFF)"
                        ,"%s");
   }
-  if (s_physicsCoverWallCGDetailInstances[(int)param_1][uVar8] != 0xffffffff) {
+  if (s_physicsCoverWallCGDetailInstances[(int)localClientNum][uVar4] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x349,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallCGDetailInstances[localClientNum][entityId] == 0xFFFFFFFF)"
                        ,"%s");
   }
-  if (s_physicsCoverWallCGAuthInstances[(int)param_1][uVar8] != 0xffffffff) {
+  if (s_physicsCoverWallCGAuthInstances[(int)localClientNum][uVar4] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x34a,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallCGAuthInstances[localClientNum][entityId] == 0xFFFFFFFF)"
                        ,"%s");
   }
-  uVar5 = Physics_InstantiateKeyframedBody
-                    (iVar2 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
-                     (hknpShape *)s_physicsCoverWallCGCompoundShapes[lVar10][uVar8],iVar4,
+  uVar2 = Physics_InstantiateKeyframedBody
+                    (iVar1 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
+                     (hknpShape *)s_physicsCoverWallCGCompoundShapes[lVar6][uVar4],ref,
                      "dynamic cover","PM_Plaster",1,&local_88,&local_50,true,true,false);
-  s_physicsCoverWallCGPredInstances[(int)param_1][uVar8] = uVar5;
-  uVar5 = Physics_InstantiateKeyframedBody
-                    (iVar2 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,
-                     (hknpShape *)s_physicsCoverWallCGCompoundShapes[1][local_78],iVar4,
+  s_physicsCoverWallCGPredInstances[(int)localClientNum][uVar4] = uVar2;
+  uVar2 = Physics_InstantiateKeyframedBody
+                    (iVar1 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,
+                     (hknpShape *)s_physicsCoverWallCGCompoundShapes[1][local_78],ref,
                      "dynamic cover","PM_Plaster",1,&local_88,&local_50,true,true,false);
-  s_physicsCoverWallCGDetailInstances[(int)param_1][uVar8] = uVar5;
-  uVar5 = Physics_InstantiateKeyframedBody
-                    (iVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
-                     (hknpShape *)s_physicsCoverWallCGCompoundShapes[lVar10 + 2][uVar8],iVar4,
+  s_physicsCoverWallCGDetailInstances[(int)localClientNum][uVar4] = uVar2;
+  uVar2 = Physics_InstantiateKeyframedBody
+                    (iVar1 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
+                     (hknpShape *)s_physicsCoverWallCGCompoundShapes[lVar6 + 2][uVar4],ref,
                      "dynamic cover","PM_Plaster",1,&local_88,&local_50,true,true,false);
-  s_physicsCoverWallCGAuthInstances[(int)param_1][uVar8] = uVar5;
-  if (s_physicsCoverWallCGPredInstances[(int)param_1][uVar8] == 0xffffffff) {
+  s_physicsCoverWallCGAuthInstances[(int)localClientNum][uVar4] = uVar2;
+  if (s_physicsCoverWallCGPredInstances[(int)localClientNum][uVar4] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x34f,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallCGPredInstances[localClientNum][entityId] != 0xFFFFFFFF)"
                        ,"%s");
   }
-  if (s_physicsCoverWallCGDetailInstances[(int)param_1][uVar8] == 0xffffffff) {
+  if (s_physicsCoverWallCGDetailInstances[(int)localClientNum][uVar4] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x350,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallCGDetailInstances[localClientNum][entityId] != 0xFFFFFFFF)"
                        ,"%s");
   }
-  if (s_physicsCoverWallCGAuthInstances[(int)param_1][uVar8] == 0xffffffff) {
+  if (s_physicsCoverWallCGAuthInstances[(int)localClientNum][uVar4] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x351,ASSERT_TYPE_ASSERT,
                        "(s_physicsCoverWallCGAuthInstances[localClientNum][entityId] != 0xFFFFFFFF)"
                        ,"%s");
   }
-  pvVar9 = &local_88;
-  for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-    *(undefined1 *)pvVar9 = 0;
-    pvVar9 = (vec3_t *)((longlong)pvVar9 + 1);
+  pvVar5 = &local_88;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -2390,19 +2390,19 @@ void __cdecl CG_PhysicsCoverWall_CreatePhysics(LocalClientNum_t param_1,uint par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_CreatePlayerClip(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_PhysicsCoverWall_CreatePlayerClip(LocalClientNum_t localClientNum,uint entityId)
 
 {
-  centity_t *pcVar1;
-  dvar_t *pdVar2;
-  ushort uVar3;
-  int iVar4;
-  uint uVar5;
+  centity_t *cent;
+  dvar_t *pdVar1;
+  ushort id;
+  int ref;
+  uint uVar2;
   hkMonitorStream *this;
-  uint *puVar6;
-  hknpConvexShape *phVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
+  uint *coverGrid;
+  hknpConvexShape *phVar3;
+  longlong lVar4;
+  vec3_t *pvVar5;
   undefined1 auStackY_d8 [32];
   vec3_t local_78;
   undefined8 local_68;
@@ -2417,9 +2417,9 @@ void __cdecl CG_PhysicsCoverWall_CreatePlayerClip(LocalClientNum_t param_1,uint 
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_CreatePhysics");
   }
-  pdVar2 = DCONST_DVARMPSPBOOL_g_coverWall_usePlayerClip;
+  pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_usePlayerClip;
   local_60 = this;
-  if (0xf < param_2) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x35d,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
@@ -2430,48 +2430,48 @@ void __cdecl CG_PhysicsCoverWall_CreatePlayerClip(LocalClientNum_t param_1,uint 
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_usePlayerClip);
-  if ((pdVar2->current).enabled != false) {
-    pcVar1 = s_physicsCoverWallCGEntities[(int)param_1][param_2];
-    if (pcVar1 == (centity_t *)0x0) {
+  if ((pdVar1->current).enabled != false) {
+    cent = s_physicsCoverWallCGEntities[(int)localClientNum][entityId];
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x366,ASSERT_TYPE_ASSERT,"(entity)","%s");
     }
-    puVar6 = CG_CoverWall_GetCoverGrid(pcVar1);
-    if (puVar6 == (uint *)0x0) {
+    coverGrid = CG_CoverWall_GetCoverGrid(cent);
+    if (coverGrid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x36a,ASSERT_TYPE_ASSERT,"(coverGrid)","%s");
     }
-    phVar7 = PhysicsCoverWall_CreatePlayerClipShape(puVar6);
-    s_physicsCoverWallCGPlayerClipShapes[(int)param_1][param_2] = phVar7;
-    if (phVar7 == (hknpConvexShape *)0x0) {
+    phVar3 = PhysicsCoverWall_CreatePlayerClipShape(coverGrid);
+    s_physicsCoverWallCGPlayerClipShapes[(int)localClientNum][entityId] = phVar3;
+    if (phVar3 == (hknpConvexShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x36e,ASSERT_TYPE_ASSERT,
                          "(s_physicsCoverWallCGPlayerClipShapes[localClientNum][entityId])","%s");
     }
-    uVar3 = truncate_cast<unsigned_short,short>((pcVar1->nextState).number);
-    iVar4 = Physics_MakeRef(Physics_RefSystem_CEntities,Physics_RelationshipSystem_None,'\0',uVar3);
-    CG_GetPoseOrigin(&pcVar1->pose,&local_78);
-    local_58.v[0] = (pcVar1->pose).angles.v[0];
-    local_58.v[1] = (pcVar1->pose).angles.v[1];
-    local_58.v[2] = (pcVar1->pose).angles.v[2];
+    id = truncate_cast<unsigned_short,short>((cent->nextState).number);
+    ref = Physics_MakeRef(Physics_RefSystem_CEntities,Physics_RelationshipSystem_None,'\0',id);
+    CG_GetPoseOrigin(&cent->pose,&local_78);
+    local_58.v[0] = (cent->pose).angles.v[0];
+    local_58.v[1] = (cent->pose).angles.v[1];
+    local_58.v[2] = (cent->pose).angles.v[2];
     AnglesToQuat(&local_58,&local_48);
-    if (s_physicsCoverWallCGPlayerClipInstances[(int)param_1][param_2] != 0xffffffff) {
+    if (s_physicsCoverWallCGPlayerClipInstances[(int)localClientNum][entityId] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x377,ASSERT_TYPE_ASSERT,
                          "(s_physicsCoverWallCGPlayerClipInstances[localClientNum][entityId] == 0xFFFFFFFF)"
                          ,"%s");
     }
-    uVar5 = Physics_InstantiateKeyframedBody
-                      (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
-                       (hknpShape *)s_physicsCoverWallCGPlayerClipShapes[(int)param_1][param_2],
-                       iVar4,"dynamic cover","PM_Plaster",0x10000,&local_78,&local_48,true,true,
-                       false);
-    s_physicsCoverWallCGPlayerClipInstances[(int)param_1][param_2] = uVar5;
-    if (uVar5 == 0xffffffff) {
+    uVar2 = Physics_InstantiateKeyframedBody
+                      (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,
+                       (hknpShape *)
+                       s_physicsCoverWallCGPlayerClipShapes[(int)localClientNum][entityId],ref,
+                       "dynamic cover","PM_Plaster",0x10000,&local_78,&local_48,true,true,false);
+    s_physicsCoverWallCGPlayerClipInstances[(int)localClientNum][entityId] = uVar2;
+    if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x37b,ASSERT_TYPE_ASSERT,
@@ -2479,10 +2479,10 @@ void __cdecl CG_PhysicsCoverWall_CreatePlayerClip(LocalClientNum_t param_1,uint 
                          ,"%s");
     }
   }
-  pvVar9 = &local_78;
-  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-    *(undefined1 *)pvVar9 = 0;
-    pvVar9 = (vec3_t *)((longlong)pvVar9 + 1);
+  pvVar5 = &local_78;
+  for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+    *(undefined1 *)pvVar5 = 0;
+    pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -2500,45 +2500,45 @@ void __cdecl CG_PhysicsCoverWall_CreatePlayerClip(LocalClientNum_t param_1,uint 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_AddCoverWall(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsCoverWall_AddCoverWall(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   bool bVar1;
   hkMonitorStream *this;
   centity_t **ppcVar2;
-  uint uVar3;
+  uint entityId;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_AddCoverWall");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,899,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  bVar1 = BG_CoverWall_IsCoverWall(&param_2->nextState);
+  bVar1 = BG_CoverWall_IsCoverWall(&entity->nextState);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,900,ASSERT_TYPE_ASSERT,"(BG_CoverWall_IsCoverWall( &entity->nextState ))",
                        "%s");
   }
-  uVar3 = 0;
-  ppcVar2 = s_physicsCoverWallCGEntities[(int)param_1];
+  entityId = 0;
+  ppcVar2 = s_physicsCoverWallCGEntities[(int)localClientNum];
   do {
     if (*ppcVar2 == (centity_t *)0x0) {
-      s_physicsCoverWallCGEntities[(int)param_1][uVar3] = param_2;
-      CG_PhysicsCoverWall_CreatePhysics(param_1,uVar3);
-      CG_PhysicsCoverWall_CreatePlayerClip(param_1,uVar3);
+      s_physicsCoverWallCGEntities[(int)localClientNum][entityId] = entity;
+      CG_PhysicsCoverWall_CreatePhysics(localClientNum,entityId);
+      CG_PhysicsCoverWall_CreatePlayerClip(localClientNum,entityId);
       if (this != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(this,"Et");
       }
       return;
     }
-    uVar3 = uVar3 + 1;
+    entityId = entityId + 1;
     ppcVar2 = ppcVar2 + 1;
-  } while (uVar3 < 0x10);
+  } while (entityId < 0x10);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                      ,0x392,ASSERT_TYPE_ASSERT,"",
@@ -2553,7 +2553,7 @@ void __cdecl CG_PhysicsCoverWall_AddCoverWall(LocalClientNum_t param_1,centity_t
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t localClientNum,uint entityId)
 
 {
   uint *puVar1;
@@ -2567,14 +2567,14 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_RemovePhysics");
   }
-  if (0xf < param_2) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x39a,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  puVar1 = s_physicsCoverWallCGPredInstances[(int)param_1] + param_2;
+  puVar1 = s_physicsCoverWallCGPredInstances[(int)localClientNum] + entityId;
   if (*puVar1 != 0xffffffff) {
-    puVar2 = s_physicsCoverWallCGDetailInstances[(int)param_1] + param_2;
+    puVar2 = s_physicsCoverWallCGDetailInstances[(int)localClientNum] + entityId;
     if (*puVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
@@ -2582,7 +2582,7 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
                          "(s_physicsCoverWallCGDetailInstances[localClientNum][entityId] != 0xFFFFFFFF)"
                          ,"%s");
     }
-    puVar3 = s_physicsCoverWallCGAuthInstances[(int)param_1] + param_2;
+    puVar3 = s_physicsCoverWallCGAuthInstances[(int)localClientNum] + entityId;
     if (*puVar3 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
@@ -2590,14 +2590,14 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
                          "(s_physicsCoverWallCGAuthInstances[localClientNum][entityId] != 0xFFFFFFFF)"
                          ,"%s");
     }
-    iVar5 = param_1 * 3;
+    iVar5 = localClientNum * 3;
     Physics_DestroyInstance(iVar5 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,*puVar2,false);
     Physics_DestroyInstance(iVar5 + PHYSICS_WORLD_ID_CLIENT0_FIRST,*puVar1,false);
     Physics_DestroyInstance(iVar5 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,*puVar3,false);
     *puVar2 = 0xffffffff;
     *puVar1 = 0xffffffff;
     *puVar3 = 0xffffffff;
-    pphVar4 = s_physicsCoverWallCGCompoundShapes[iVar5] + param_2;
+    pphVar4 = s_physicsCoverWallCGCompoundShapes[iVar5] + entityId;
     if (*pphVar4 == (hknpCompoundShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
@@ -2607,7 +2607,7 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
     }
     Physics_ReleaseShape(iVar5 + PHYSICS_WORLD_ID_CLIENT0_FIRST,(hknpShape *)*pphVar4,true);
     *pphVar4 = (hknpCompoundShape *)0x0;
-    pphVar4 = s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 1] + param_2;
+    pphVar4 = s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 1] + entityId;
     if (*pphVar4 == (hknpCompoundShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
@@ -2617,8 +2617,8 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
     }
     Physics_ReleaseShape(iVar5 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,(hknpShape *)*pphVar4,true);
     *pphVar4 = (hknpCompoundShape *)0x0;
-    if (s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 2][param_2] == (hknpCompoundShape *)0x0
-       ) {
+    if (s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 2][entityId] ==
+        (hknpCompoundShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x3b4,ASSERT_TYPE_ASSERT,
@@ -2627,8 +2627,8 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
     }
     Physics_ReleaseShape
               (iVar5 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
-               (hknpShape *)s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 2][param_2],true);
-    s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 2][param_2] = (hknpCompoundShape *)0x0;
+               (hknpShape *)s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 2][entityId],true);
+    s_physicsCoverWallCGCompoundShapes[(longlong)iVar5 + 2][entityId] = (hknpCompoundShape *)0x0;
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -2643,35 +2643,38 @@ void __cdecl CG_PhysicsCoverWall_RemovePhysics(LocalClientNum_t param_1,uint par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_RemovePlayerClip(LocalClientNum_t param_1,uint param_2)
+void __cdecl CG_PhysicsCoverWall_RemovePlayerClip(LocalClientNum_t localClientNum,uint entityId)
 
 {
   hkMonitorStream *this;
-  Physics_WorldId PVar1;
+  Physics_WorldId worldId;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_RemovePlayerClip");
   }
-  if (0xf < param_2) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x3be,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  if (s_physicsCoverWallCGPlayerClipInstances[(int)param_1][param_2] != 0xffffffff) {
-    PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  if (s_physicsCoverWallCGPlayerClipInstances[(int)localClientNum][entityId] != 0xffffffff) {
+    worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
     Physics_DestroyInstance
-              (PVar1,s_physicsCoverWallCGPlayerClipInstances[(int)param_1][param_2],false);
-    s_physicsCoverWallCGPlayerClipInstances[(int)param_1][param_2] = 0xffffffff;
-    if (s_physicsCoverWallCGPlayerClipShapes[(int)param_1][param_2] == (hknpConvexShape *)0x0) {
+              (worldId,s_physicsCoverWallCGPlayerClipInstances[(int)localClientNum][entityId],false)
+    ;
+    s_physicsCoverWallCGPlayerClipInstances[(int)localClientNum][entityId] = 0xffffffff;
+    if (s_physicsCoverWallCGPlayerClipShapes[(int)localClientNum][entityId] ==
+        (hknpConvexShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                          ,0x3c9,ASSERT_TYPE_ASSERT,
                          "(s_physicsCoverWallCGPlayerClipShapes[localClientNum][entityId])","%s");
     }
     Physics_ReleaseShape
-              (PVar1,(hknpShape *)s_physicsCoverWallCGPlayerClipShapes[(int)param_1][param_2],true);
-    s_physicsCoverWallCGPlayerClipShapes[(int)param_1][param_2] = (hknpConvexShape *)0x0;
+              (worldId,(hknpShape *)
+                       s_physicsCoverWallCGPlayerClipShapes[(int)localClientNum][entityId],true);
+    s_physicsCoverWallCGPlayerClipShapes[(int)localClientNum][entityId] = (hknpConvexShape *)0x0;
   }
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
@@ -2688,29 +2691,29 @@ void __cdecl CG_PhysicsCoverWall_RemovePlayerClip(LocalClientNum_t param_1,uint 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_RemoveCoverWall(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsCoverWall_RemoveCoverWall(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   centity_t **ppcVar1;
-  uint uVar2;
+  uint entityId;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x3d1,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  uVar2 = 0;
-  ppcVar1 = s_physicsCoverWallCGEntities[(int)param_1];
+  entityId = 0;
+  ppcVar1 = s_physicsCoverWallCGEntities[(int)localClientNum];
   do {
-    if (*ppcVar1 == param_2) {
-      CG_PhysicsCoverWall_RemovePhysics(param_1,uVar2);
-      CG_PhysicsCoverWall_RemovePlayerClip(param_1,uVar2);
-      s_physicsCoverWallCGEntities[(int)param_1][uVar2] = (centity_t *)0x0;
+    if (*ppcVar1 == entity) {
+      CG_PhysicsCoverWall_RemovePhysics(localClientNum,entityId);
+      CG_PhysicsCoverWall_RemovePlayerClip(localClientNum,entityId);
+      s_physicsCoverWallCGEntities[(int)localClientNum][entityId] = (centity_t *)0x0;
       return;
     }
-    uVar2 = uVar2 + 1;
+    entityId = entityId + 1;
     ppcVar1 = ppcVar1 + 1;
-  } while (uVar2 < 0x10);
+  } while (entityId < 0x10);
   return;
 }
 
@@ -2724,21 +2727,21 @@ void __cdecl CG_PhysicsCoverWall_RemoveCoverWall(LocalClientNum_t param_1,centit
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl CG_PhysicsCoverWall_UpdatePhysics(LocalClientNum_t param_1,uint param_2)
+bool __cdecl CG_PhysicsCoverWall_UpdatePhysics(LocalClientNum_t localClientNum,uint entityId)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   hkMonitorStream *this;
-  bool bVar4;
-  uint uVar5;
-  longlong lVar6;
+  bool isEnabled;
+  uint uVar4;
+  longlong lVar5;
   hknpCompoundShape *this_00;
   hknpCompoundShape *this_01;
-  int iVar7;
-  bool bVar8;
-  int iVar9;
+  int gridXCoord;
+  bool bVar6;
+  int gridZCoord;
   hknpCompoundShape *this_02;
   hkHandle<unsigned_short,65535,hknpShapeInstanceIdDiscriminant> local_res8 [4];
   uint local_res10;
@@ -2762,65 +2765,65 @@ bool __cdecl CG_PhysicsCoverWall_UpdatePhysics(LocalClientNum_t param_1,uint par
   if (local_58 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(local_58,"TtCG_PhysicsCoverWall_UpdatePhysics");
   }
-  if (0xf < param_2) {
+  if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x3eb,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
   }
-  if (s_physicsCoverWallCGEntities[(int)param_1][param_2] == (centity_t *)0x0) {
+  if (s_physicsCoverWallCGEntities[(int)localClientNum][entityId] == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x3ef,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  local_70 = CG_CoverWall_GetCoverGrid(s_physicsCoverWallCGEntities[(int)param_1][param_2]);
+  local_70 = CG_CoverWall_GetCoverGrid(s_physicsCoverWallCGEntities[(int)localClientNum][entityId]);
   if (local_70 != (uint *)0x0) {
     BG_CoverWall_GetGridExtents
               (local_70,local_res18,local_res20,&local_74,&local_78,&local_98,&local_94);
-    lVar6 = (longlong)(int)(param_1 * 3);
-    this_01 = s_physicsCoverWallCGCompoundShapes[lVar6][param_2];
-    this_02 = s_physicsCoverWallCGCompoundShapes[lVar6 + 1][param_2];
-    this_00 = s_physicsCoverWallCGCompoundShapes[lVar6 + 2][param_2];
+    lVar5 = (longlong)(int)(localClientNum * 3);
+    this_01 = s_physicsCoverWallCGCompoundShapes[lVar5][entityId];
+    this_02 = s_physicsCoverWallCGCompoundShapes[lVar5 + 1][entityId];
+    this_00 = s_physicsCoverWallCGCompoundShapes[lVar5 + 2][entityId];
     local_res10 = 0;
     bVar3 = false;
-    bVar8 = false;
-    iVar9 = -4;
+    bVar6 = false;
+    gridZCoord = -4;
     local_90 = this_01;
     local_88 = this_02;
     local_80 = this_00;
     do {
-      iVar7 = -6;
+      gridXCoord = -6;
       do {
-        uVar5 = local_res10 & 0xffff;
+        uVar4 = local_res10 & 0xffff;
         local_res8[0].m_value = (ushort)local_res10;
         local_res10 = local_res10 + 1;
-        lVar6 = (ulonglong)uVar5 * 0x70;
-        uVar5 = *(uint *)((ulonglong)uVar5 * 0x70 + *(longlong *)&(this_01->m_instances).m_elements
+        lVar5 = (ulonglong)uVar4 * 0x70;
+        uVar4 = *(uint *)((ulonglong)uVar4 * 0x70 + *(longlong *)&(this_01->m_instances).m_elements
                          + 0xc);
-        uVar1 = *(uint *)(*(longlong *)&(this_02->m_instances).m_elements + 0xc + lVar6);
-        uVar2 = *(uint *)(lVar6 + 0xc + *(longlong *)&(this_00->m_instances).m_elements);
-        bVar4 = BG_CoverWall_GetGridPos(local_70,iVar7,0,iVar9);
+        uVar1 = *(uint *)(*(longlong *)&(this_02->m_instances).m_elements + 0xc + lVar5);
+        uVar2 = *(uint *)(lVar5 + 0xc + *(longlong *)&(this_00->m_instances).m_elements);
+        isEnabled = BG_CoverWall_GetGridPos(local_70,gridXCoord,0,gridZCoord);
         this_01 = local_90;
-        if ((((bool)((byte)((uVar5 & 0xc0ffffff) >> 6) & 1) != bVar4) ||
-            ((bool)((byte)((uVar1 & 0xc0ffffff) >> 6) & 1) != bVar4)) ||
+        if ((((bool)((byte)((uVar4 & 0xc0ffffff) >> 6) & 1) != isEnabled) ||
+            ((bool)((byte)((uVar1 & 0xc0ffffff) >> 6) & 1) != isEnabled)) ||
            (this_00 = local_80, this_02 = local_88,
-           (bool)((byte)((uVar2 & 0xc0ffffff) >> 6) & 1) != bVar4)) {
-          hknpCompoundShape::setInstancesEnabled(local_90,local_res8,1,bVar4);
+           (bool)((byte)((uVar2 & 0xc0ffffff) >> 6) & 1) != isEnabled)) {
+          hknpCompoundShape::setInstancesEnabled(local_90,local_res8,1,isEnabled);
           this_02 = local_88;
-          hknpCompoundShape::setInstancesEnabled(local_88,local_res8,1,bVar4);
+          hknpCompoundShape::setInstancesEnabled(local_88,local_res8,1,isEnabled);
           this_00 = local_80;
-          hknpCompoundShape::setInstancesEnabled(local_80,local_res8,1,bVar4);
-          if ((bVar8 == false) &&
-             (((iVar7 <= local_res18[0] || (local_res20[0] <= iVar7)) ||
-              ((iVar9 <= local_98 || (local_94 <= iVar9)))))) {
-            bVar8 = true;
+          hknpCompoundShape::setInstancesEnabled(local_80,local_res8,1,isEnabled);
+          if ((bVar6 == false) &&
+             (((gridXCoord <= local_res18[0] || (local_res20[0] <= gridXCoord)) ||
+              ((gridZCoord <= local_98 || (local_94 <= gridZCoord)))))) {
+            bVar6 = true;
           }
           bVar3 = true;
         }
         this = local_68;
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < 7);
-      iVar9 = iVar9 + 1;
-    } while (iVar9 < 10);
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
+      gridZCoord = gridZCoord + 1;
+    } while (gridZCoord < 10);
     if (bVar3) {
       hknpCompoundShape::rebuild(this_01);
       hknpCompoundShape::rebuild(this_02);
@@ -2829,7 +2832,7 @@ bool __cdecl CG_PhysicsCoverWall_UpdatePhysics(LocalClientNum_t param_1,uint par
     if (this != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this,"Et");
     }
-    return bVar8;
+    return bVar6;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
@@ -2846,7 +2849,7 @@ bool __cdecl CG_PhysicsCoverWall_UpdatePhysics(LocalClientNum_t param_1,uint par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_PhysicsCoverWall_UpdateCoverWall(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_PhysicsCoverWall_UpdateCoverWall(LocalClientNum_t localClientNum,centity_t *entity)
 
 {
   bool bVar1;
@@ -2855,22 +2858,22 @@ void __cdecl CG_PhysicsCoverWall_UpdateCoverWall(LocalClientNum_t param_1,centit
   hkMonitorStream *this_00;
   uint uVar3;
   centity_t **ppcVar4;
-  uint uVar5;
+  uint entityId;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_Update");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (entity == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                        ,0x437,ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  uVar5 = 0;
+  entityId = 0;
   uVar3 = 0;
-  ppcVar4 = s_physicsCoverWallCGEntities[(int)param_1];
+  ppcVar4 = s_physicsCoverWallCGEntities[(int)localClientNum];
   ppcVar2 = ppcVar4;
-  while (*ppcVar2 != param_2) {
+  while (*ppcVar2 != entity) {
     uVar3 = uVar3 + 1;
     ppcVar2 = ppcVar2 + 1;
     if (0xf < uVar3) {
@@ -2881,29 +2884,29 @@ void __cdecl CG_PhysicsCoverWall_UpdateCoverWall(LocalClientNum_t param_1,centit
     }
   }
   do {
-    if (*ppcVar4 == param_2) {
-      bVar1 = CG_PhysicsCoverWall_UpdatePhysics(param_1,uVar5);
+    if (*ppcVar4 == entity) {
+      bVar1 = CG_PhysicsCoverWall_UpdatePhysics(localClientNum,entityId);
       if (bVar1) {
         this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
         if (this_00 != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerBegin(this_00,"TtCG_PhysicsCoverWall_UpdatePlayerClip");
         }
-        if (0xf < uVar5) {
+        if (0xf < entityId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicscoverwall.cpp"
                              ,0x42c,ASSERT_TYPE_ASSERT,"(entityId < 16)","%s");
         }
-        CG_PhysicsCoverWall_RemovePlayerClip(param_1,uVar5);
-        CG_PhysicsCoverWall_CreatePlayerClip(param_1,uVar5);
+        CG_PhysicsCoverWall_RemovePlayerClip(localClientNum,entityId);
+        CG_PhysicsCoverWall_CreatePlayerClip(localClientNum,entityId);
         if (this_00 != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerEnd(this_00,"Et");
         }
       }
       break;
     }
-    uVar5 = uVar5 + 1;
+    entityId = entityId + 1;
     ppcVar4 = ppcVar4 + 1;
-  } while (uVar5 < 0x10);
+  } while (entityId < 0x10);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }
@@ -2924,28 +2927,30 @@ void __cdecl CG_PhysicsCoverWall_Clear(void)
 
 {
   hkMonitorStream *this;
-  LocalClientNum_t LVar1;
+  LocalClientNum_t entityId;
+  LocalClientNum_t localClientNum;
+  centity_t *(*papcVar1) [16];
   LocalClientNum_t LVar2;
-  centity_t *(*papcVar3) [16];
-  LocalClientNum_t LVar4;
   
   this = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this,"TtCG_PhysicsCoverWall_Clear");
   }
-  LVar4 = LOCAL_CLIENT_0;
-  papcVar3 = s_physicsCoverWallCGEntities;
-  LVar1 = LVar4;
-  LVar2 = LVar4;
+  LVar2 = LOCAL_CLIENT_0;
+  papcVar1 = s_physicsCoverWallCGEntities;
+  entityId = LVar2;
+  localClientNum = LVar2;
   do {
-    if ((*papcVar3)[0] != (centity_t *)0x0) {
-      CG_PhysicsCoverWall_RemovePhysics(LVar2,LVar1);
-      CG_PhysicsCoverWall_RemovePlayerClip(LVar2,LVar1);
-      (*papcVar3)[0] = (centity_t *)0x0;
+    if ((*papcVar1)[0] != (centity_t *)0x0) {
+      CG_PhysicsCoverWall_RemovePhysics(localClientNum,entityId);
+      CG_PhysicsCoverWall_RemovePlayerClip(localClientNum,entityId);
+      (*papcVar1)[0] = (centity_t *)0x0;
     }
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-    papcVar3 = (centity_t *(*) [16])((longlong)papcVar3 + 8);
-  } while ((LVar1 < 0x10) || (LVar2 = LVar2 + LOCAL_CLIENT_1, LVar1 = LVar4, (int)LVar2 < 2));
+    entityId = entityId + LOCAL_CLIENT_1;
+    papcVar1 = (centity_t *(*) [16])((longlong)papcVar1 + 8);
+  } while ((entityId < 0x10) ||
+          (localClientNum = localClientNum + LOCAL_CLIENT_1, entityId = LVar2,
+          (int)localClientNum < 2));
   if (this != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this,"Et");
   }

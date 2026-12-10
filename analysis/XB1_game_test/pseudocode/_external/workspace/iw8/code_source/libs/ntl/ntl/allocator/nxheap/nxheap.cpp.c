@@ -45,15 +45,15 @@ void __thiscall ntl::nxheap_region::~nxheap_region(nxheap_region *this)
 
 // 1437C1210  init  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:269)
 
-void __thiscall ntl::nxheap_region::init(nxheap_region *this,void *param_1,ulong64 param_2)
+void __thiscall ntl::nxheap_region::init(nxheap_region *this,void *p_address,ulong64 size)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (p_address == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x10e,ASSERT_TYPE_ASSERT,"( p_address )","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x10f,ASSERT_TYPE_ASSERT,"( size )","%s");
@@ -68,8 +68,8 @@ void __thiscall ntl::nxheap_region::init(nxheap_region *this,void *param_1,ulong
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x111,ASSERT_TYPE_ASSERT,"( mp_end_ptr == 0 )","%s");
   }
-  this->mp_start_ptr = param_1;
-  this->mp_end_ptr = (void *)((longlong)param_1 + param_2);
+  this->mp_start_ptr = p_address;
+  this->mp_end_ptr = (void *)((longlong)p_address + size);
   if (this->mp_heap[0] != (nxheap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -137,40 +137,40 @@ void __thiscall ntl::nxheap_region::shutdown(nxheap_region *this)
 
 // 1437C1F00  register_heap  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:314)
 
-void __thiscall ntl::nxheap_region::register_heap(nxheap_region *this,nxheap *param_1)
+void __thiscall ntl::nxheap_region::register_heap(nxheap_region *this,nxheap *r_heap)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  uVar1 = (int)param_1->m_direction >> 1 & 1;
+  uVar1 = (int)r_heap->m_direction >> 1 & 1;
   if (this->mp_heap[uVar1] != (nxheap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x13e,ASSERT_TYPE_ASSERT,"( mp_heap[index] == 0 )",
                        "Attempt to register multiple Allocators");
   }
-  this->mp_heap[uVar1] = param_1;
-  if (param_1->m_direction == DIR_BOTTOM_UP) {
+  this->mp_heap[uVar1] = r_heap;
+  if (r_heap->m_direction == DIR_BOTTOM_UP) {
     pvVar2 = this->mp_start_ptr;
   }
   else {
     pvVar2 = this->mp_end_ptr;
   }
-  param_1->mp_top_ptr = pvVar2;
+  r_heap->mp_top_ptr = pvVar2;
   return;
 }
 
 
 // 1437C2190  unregister_heap  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:331)
 
-void __thiscall ntl::nxheap_region::unregister_heap(nxheap_region *this,nxheap *param_1)
+void __thiscall ntl::nxheap_region::unregister_heap(nxheap_region *this,nxheap *r_heap)
 
 {
   uint uVar1;
   
-  uVar1 = (int)param_1->m_direction >> 1 & 1;
-  if (this->mp_heap[uVar1] != param_1) {
+  uVar1 = (int)r_heap->m_direction >> 1 & 1;
+  if (this->mp_heap[uVar1] != r_heap) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x14f,ASSERT_TYPE_ASSERT,"( mp_heap[index] == &r_heap )",
@@ -183,7 +183,7 @@ void __thiscall ntl::nxheap_region::unregister_heap(nxheap_region *this,nxheap *
 
 // 1437BFD00  allocate  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:346)
 
-void * __thiscall ntl::nxheap_region::allocate(nxheap_region *this,nxheap *param_1,ulong64 param_2)
+void * __thiscall ntl::nxheap_region::allocate(nxheap_region *this,nxheap *r_heap,ulong64 size)
 
 {
   void *pvVar1;
@@ -191,15 +191,15 @@ void * __thiscall ntl::nxheap_region::allocate(nxheap_region *this,nxheap *param
   void *pvVar3;
   void *pvVar4;
   
-  uVar2 = (int)param_1->m_direction >> 1 & 1;
-  if (this->mp_heap[uVar2] != param_1) {
+  uVar2 = (int)r_heap->m_direction >> 1 & 1;
+  if (this->mp_heap[uVar2] != r_heap) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x166,ASSERT_TYPE_ASSERT,"( mp_heap[index] == &r_heap )",
                        "nxheap not currently registered");
   }
-  pvVar3 = param_1->mp_top_ptr;
-  pvVar4 = (void *)((longlong)(int)param_1->m_direction * param_2 + (longlong)pvVar3);
+  pvVar3 = r_heap->mp_top_ptr;
+  pvVar4 = (void *)((longlong)(int)r_heap->m_direction * size + (longlong)pvVar3);
   if (this->mp_heap[(ulonglong)uVar2 ^ 1] == (nxheap *)0x0) {
     if (uVar2 != 0) {
       pvVar1 = this->mp_start_ptr;
@@ -209,8 +209,8 @@ void * __thiscall ntl::nxheap_region::allocate(nxheap_region *this,nxheap *param
       return (void *)0x0;
     }
 LAB_1437bfd8f:
-    param_1->mp_top_ptr = pvVar4;
-    if ((param_1->m_direction & 2) != ~DIR_TOP_DOWN) {
+    r_heap->mp_top_ptr = pvVar4;
+    if ((r_heap->m_direction & 2) != ~DIR_TOP_DOWN) {
       pvVar3 = pvVar4;
     }
   }
@@ -302,7 +302,7 @@ void __thiscall ntl::nxheap::~nxheap(nxheap *this)
 
 // 1437C0E50  init  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:482)
 
-void __thiscall ntl::nxheap::init(nxheap *this,nxheap_region *param_1,nxheap_direction param_2)
+void __thiscall ntl::nxheap::init(nxheap *this,nxheap_region *r_region,nxheap_direction dir)
 
 {
   uint uVar1;
@@ -314,8 +314,8 @@ void __thiscall ntl::nxheap::init(nxheap *this,nxheap_region *param_1,nxheap_dir
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x1e3,ASSERT_TYPE_ASSERT,"( mp_parent_region == 0 )","%s");
   }
-  this->mp_parent_region = param_1;
-  this->m_direction = param_2;
+  this->mp_parent_region = r_region;
+  this->m_direction = dir;
   if (this->mp_top_ptr != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -352,26 +352,26 @@ void __thiscall ntl::nxheap::init(nxheap *this,nxheap_region *param_1,nxheap_dir
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x1ef,ASSERT_TYPE_ASSERT,"( m_free_mem_min == 0 )","%s");
     }
-    pnVar2 = param_1;
-    if (param_1->mp_heap[0] != (nxheap *)0x0) {
-      pnVar2 = (nxheap_region *)&param_1->mp_heap[0]->mp_top_ptr;
+    pnVar2 = r_region;
+    if (r_region->mp_heap[0] != (nxheap *)0x0) {
+      pnVar2 = (nxheap_region *)&r_region->mp_heap[0]->mp_top_ptr;
     }
-    if (param_1->mp_heap[1] == (nxheap *)0x0) {
-      pvVar3 = param_1->mp_end_ptr;
+    if (r_region->mp_heap[1] == (nxheap *)0x0) {
+      pvVar3 = r_region->mp_end_ptr;
     }
     else {
-      pvVar3 = param_1->mp_heap[1]->mp_top_ptr;
+      pvVar3 = r_region->mp_heap[1]->mp_top_ptr;
     }
     if (pnVar2->mp_start_ptr <= pvVar3) {
       uVar1 = (int)this->m_direction >> 1 & 1;
       this->m_free_mem_min = (longlong)pvVar3 - (longlong)pnVar2->mp_start_ptr;
-      if (param_1->mp_heap[uVar1] == (nxheap *)0x0) {
-        param_1->mp_heap[uVar1] = this;
+      if (r_region->mp_heap[uVar1] == (nxheap *)0x0) {
+        r_region->mp_heap[uVar1] = this;
         if (this->m_direction == DIR_BOTTOM_UP) {
-          pvVar3 = param_1->mp_start_ptr;
+          pvVar3 = r_region->mp_start_ptr;
         }
         else {
-          pvVar3 = param_1->mp_end_ptr;
+          pvVar3 = r_region->mp_end_ptr;
         }
         this->mp_top_ptr = pvVar3;
         return;
@@ -454,7 +454,8 @@ void __thiscall ntl::nxheap::clear(nxheap *this)
 
 // 1437BF310  allocate  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:555)
 
-void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 param_2,bool param_3)
+void * __thiscall
+ntl::nxheap::allocate(nxheap *this,ulong64 size,ulong64 alignment,bool assert_on_fail)
 
 {
   longlong lVar1;
@@ -468,23 +469,23 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
   nxheap_block_header *pnVar9;
   ulonglong uVar10;
   nxheap_block_header *pnVar11;
-  ulong64 uVar12;
-  ulonglong uVar13;
-  ulong64 uVar14;
+  ulong64 size_00;
+  ulonglong uVar12;
+  ulong64 uVar13;
   nxheap_block_header *local_res8;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,"( size > 0 )","%s");
   }
-  if (param_2 < 4) {
+  if (alignment < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x22f,ASSERT_TYPE_ASSERT,"( alignment >= MINIMUM_ALIGNMENT )","%s");
   }
-  uVar10 = param_2 - 1;
-  if ((param_2 & uVar10) != 0) {
+  uVar10 = alignment - 1;
+  if ((alignment & uVar10) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x230,ASSERT_TYPE_ASSERT,"( ( alignment & ( alignment - 1 ) ) == 0 )","%s");
@@ -496,23 +497,23 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
                        "Heap region hasn\'t been setup. Did you call reserve() on your ntl::heap_allocator?"
                       );
   }
-  uVar14 = param_1 + 3 & 0xfffffffffffffffc;
+  uVar13 = size + 3 & 0xfffffffffffffffc;
   local_res8 = (nxheap_block_header *)0x0;
   pnVar4 = (nxheap_block_header *)0x0;
   pnVar11 = (nxheap_block_header *)0x0;
-  uVar13 = ~uVar10;
+  uVar12 = ~uVar10;
   pnVar9 = this->mp_free_list;
   if (this->mp_free_list != (nxheap_block_header *)0x0) {
     do {
       pnVar8 = pnVar9;
       pnVar9 = pnVar8 + 1;
-      pnVar6 = (nxheap_block_header *)(uVar10 + (longlong)pnVar9 & uVar13);
+      pnVar6 = (nxheap_block_header *)(uVar10 + (longlong)pnVar9 & uVar12);
       if (pnVar6 < pnVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                            ,0x24d,ASSERT_TYPE_ASSERT,"( allocStart >= blockMemStart )","%s");
       }
-      if (((longlong)pnVar6 + (uVar14 - (longlong)pnVar9) <= pnVar8->m_alloc_size) &&
+      if (((longlong)pnVar6 + (uVar13 - (longlong)pnVar9) <= pnVar8->m_alloc_size) &&
          ((pnVar4 == (nxheap_block_header *)0x0 || (pnVar8->m_alloc_size < pnVar4->m_alloc_size))))
       {
         pnVar4 = pnVar8;
@@ -531,7 +532,7 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
       pnVar11 = pnVar8;
     } while ((pnVar8->field0_0x0).mp_next_free_block != (nxheap_block_header *)0x0);
     if (pnVar4 != (nxheap_block_header *)0x0) {
-      pnVar9 = (nxheap_block_header *)((longlong)&pnVar4->m_pad_size + param_2 + 3 & uVar13);
+      pnVar9 = (nxheap_block_header *)((longlong)&pnVar4->m_pad_size + alignment + 3 & uVar12);
       if (pnVar9 < pnVar4 + 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -572,19 +573,19 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                            ,0x27f,ASSERT_TYPE_ASSERT,"( p_free_block->m_pad_size == 0 )","%s");
       }
-      uVar13 = pnVar4->m_alloc_size;
-      lVar1 = uVar10 + 0x18 + uVar14;
+      uVar12 = pnVar4->m_alloc_size;
+      lVar1 = uVar10 + 0x18 + uVar13;
       uVar7 = (uint)uVar10;
-      if (uVar13 < lVar1 + 0x1cU) {
-        if (uVar13 < uVar10) {
+      if (uVar12 < lVar1 + 0x1cU) {
+        if (uVar12 < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                              ,0x299,ASSERT_TYPE_ASSERT,
                              "( p_free_block->m_alloc_size >= offset_bytes )","%s");
         }
-        uVar13 = pnVar4->m_alloc_size - uVar10;
-        pnVar4->m_alloc_size = uVar13;
-        if (uVar13 < uVar14) {
+        uVar12 = pnVar4->m_alloc_size - uVar10;
+        pnVar4->m_alloc_size = uVar12;
+        if (uVar12 < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                              ,0x29b,ASSERT_TYPE_ASSERT,"( p_free_block->m_alloc_size >= size )",
@@ -607,14 +608,14 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
         }
       }
       else {
-        if (uVar13 - lVar1 < 0x1c) {
+        if (uVar12 - lVar1 < 0x1c) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                              ,0x288,ASSERT_TYPE_ASSERT,
                              "( leftover_size >= ( sizeof( nxheap_block_header ) + MINIMUM_ALLOCATION ) )"
                              ,"%s");
         }
-        pnVar4->m_alloc_size = uVar14;
+        pnVar4->m_alloc_size = uVar13;
         if (0xffffffff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -634,7 +635,7 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
         (pnVar9->field0_0x0).mp_parent_heap = this;
         pnVar9->m_magic_id = 0;
         pnVar9->m_pad_size = 0;
-        pnVar9->m_alloc_size = uVar13 - lVar1;
+        pnVar9->m_alloc_size = uVar12 - lVar1;
         this->m_num_used_blocks = this->m_num_used_blocks + 1;
         free_block(this,pnVar9);
       }
@@ -642,11 +643,11 @@ void * __thiscall ntl::nxheap::allocate(nxheap *this,ulong64 param_1,ulong64 par
     }
   }
   pvVar3 = this->mp_top_ptr;
-  pnVar4 = nxheap_region::allocate(this->mp_parent_region,this,uVar14 + 0x18);
+  pnVar4 = nxheap_region::allocate(this->mp_parent_region,this,uVar13 + 0x18);
   if (pnVar4 == (nxheap_block_header *)0x0) goto LAB_1437bfa8a;
   pnVar9 = pnVar4 + 1;
   if (this->m_direction == DIR_BOTTOM_UP) {
-    pnVar11 = (nxheap_block_header *)((longlong)pnVar9 + uVar10 & uVar13);
+    pnVar11 = (nxheap_block_header *)((longlong)pnVar9 + uVar10 & uVar12);
     if (pnVar11 < pnVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -660,7 +661,7 @@ LAB_1437bfa86:
       this->mp_top_ptr = pvVar3;
 LAB_1437bfa8a:
       mutation_checks(this);
-      if (!param_3) {
+      if (!assert_on_fail) {
         return (void *)0x0;
       }
       debug_print_blocks(this);
@@ -671,24 +672,24 @@ LAB_1437bfa8a:
     }
   }
   else {
-    if (pnVar9 < (nxheap_block_header *)((ulonglong)pnVar9 & uVar13)) {
+    if (pnVar9 < (nxheap_block_header *)((ulonglong)pnVar9 & uVar12)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x2c2,ASSERT_TYPE_ASSERT,"( offset_base >= offset_aligned_down )","%s");
     }
-    uVar12 = (longlong)pnVar9 - (longlong)((ulonglong)pnVar9 & uVar13);
+    size_00 = (longlong)pnVar9 - (longlong)((ulonglong)pnVar9 & uVar12);
     uVar10 = 0;
-    if (uVar12 != 0) {
-      pnVar4 = nxheap_region::allocate(this->mp_parent_region,this,uVar12);
+    if (size_00 != 0) {
+      pnVar4 = nxheap_region::allocate(this->mp_parent_region,this,size_00);
       if (pnVar4 == (nxheap_block_header *)0x0) goto LAB_1437bfa86;
-      uVar14 = uVar14 + uVar12;
+      uVar13 = uVar13 + size_00;
       uVar10 = 0;
     }
   }
   (pnVar4->field0_0x0).mp_parent_heap = this;
   pnVar4->m_magic_id = 0;
   pnVar4->m_pad_size = 0;
-  pnVar4->m_alloc_size = uVar14;
+  pnVar4->m_alloc_size = uVar13;
   if (0xffffffff < uVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -704,7 +705,7 @@ LAB_1437bfa8a:
     *(uint *)((longlong)&pnVar4->m_pad_size + (ulonglong)pnVar4->m_pad_size) = (uint)uVar10;
   }
   this->m_num_used_blocks = this->m_num_used_blocks + 1;
-  this->m_used_mem = this->m_used_mem + uVar10 + 0x18 + uVar14;
+  this->m_used_mem = this->m_used_mem + uVar10 + 0x18 + uVar13;
 LAB_1437bf9e0:
   memset((void *)((longlong)&pnVar4[1].field0_0x0 + (ulonglong)pnVar4->m_pad_size),0x55,
          pnVar4->m_alloc_size);
@@ -717,7 +718,8 @@ LAB_1437bf9e0:
 // 1437C1BA0  reallocate  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:768)
 
 void * __thiscall
-ntl::nxheap::reallocate(nxheap *this,void *param_1,ulong64 param_2,ulong64 param_3,bool param_4)
+ntl::nxheap::reallocate
+          (nxheap *this,void *p_old,ulong64 newSize,ulong64 alignment,bool assertOnFail)
 
 {
   uint uVar1;
@@ -725,20 +727,20 @@ ntl::nxheap::reallocate(nxheap *this,void *param_1,ulong64 param_2,ulong64 param
   ulonglong uVar2;
   longlong *plVar3;
   
-  if (param_3 < 4) {
+  if (alignment < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x306,ASSERT_TYPE_ASSERT,"( alignment >= MINIMUM_ALIGNMENT )","%s");
   }
-  if (param_2 == 0) {
+  if (newSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x307,ASSERT_TYPE_ASSERT,"( newSize )","%s");
   }
   uVar2 = 0;
-  if (param_1 != (void *)0x0) {
-    uVar1 = *(uint *)((longlong)param_1 + -4);
-    plVar3 = (longlong *)((longlong)param_1 + (-0x18 - (ulonglong)uVar1));
+  if (p_old != (void *)0x0) {
+    uVar1 = *(uint *)((longlong)p_old + -4);
+    plVar3 = (longlong *)((longlong)p_old + (-0x18 - (ulonglong)uVar1));
     if (plVar3 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -749,12 +751,12 @@ ntl::nxheap::reallocate(nxheap *this,void *param_1,ulong64 param_2,ulong64 param
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x8b,ASSERT_TYPE_ASSERT,"( p_ret->mp_parent_heap )","%s");
     }
-    if (*(int *)((longlong)param_1 + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)param_1 + -4)) {
+    if (*(int *)((longlong)p_old + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)p_old + -4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x8c,ASSERT_TYPE_ASSERT,"( p_ret->m_pad_size == *p_pad_size )","%s");
     }
-    if (*(int *)((longlong)param_1 + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
+    if (*(int *)((longlong)p_old + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x30e,ASSERT_TYPE_ASSERT,
@@ -766,32 +768,32 @@ ntl::nxheap::reallocate(nxheap *this,void *param_1,ulong64 param_2,ulong64 param
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x30f,ASSERT_TYPE_ASSERT,"( p_old_block->mp_parent_heap == this )","%s");
     }
-    uVar2 = *(ulonglong *)((longlong)param_1 + (-0x10 - (ulonglong)uVar1));
+    uVar2 = *(ulonglong *)((longlong)p_old + (-0x10 - (ulonglong)uVar1));
   }
-  if (uVar2 == param_2) {
-    _Dst = param_1;
-    if (param_1 == (void *)0x0) {
+  if (uVar2 == newSize) {
+    _Dst = p_old;
+    if (p_old == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x31d,ASSERT_TYPE_ASSERT,"( p_ret )","%s");
     }
   }
   else {
-    _Dst = allocate(this,param_2,param_3,param_4);
+    _Dst = allocate(this,newSize,alignment,assertOnFail);
     if (_Dst == (void *)0x0) {
       return (void *)0x0;
     }
-    if (uVar2 < param_2) {
-      param_2 = uVar2;
+    if (uVar2 < newSize) {
+      newSize = uVar2;
     }
-    if (param_2 != 0) {
-      memcpy(_Dst,param_1,param_2);
+    if (newSize != 0) {
+      memcpy(_Dst,p_old,newSize);
     }
-    if (param_1 != (void *)0x0) {
-      free(this,param_1);
+    if (p_old != (void *)0x0) {
+      free(this,p_old);
     }
   }
-  if ((param_3 - 1 & (ulonglong)_Dst) == 0) {
+  if ((alignment - 1 & (ulonglong)_Dst) == 0) {
     return _Dst;
   }
                     /* WARNING: Subroutine does not return */
@@ -803,53 +805,53 @@ ntl::nxheap::reallocate(nxheap *this,void *param_1,ulong64 param_2,ulong64 param
 
 // 1437C0690  free  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:840)
 
-void __thiscall ntl::nxheap::free(nxheap *this,void *param_1)
+void __thiscall ntl::nxheap::free(nxheap *this,void *p_addr)
 
 {
   uint uVar1;
-  nxheap_block_header *pnVar2;
+  nxheap_block_header *p_free_block;
   
-  if (param_1 == (void *)0x0) {
+  if (p_addr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x349,ASSERT_TYPE_ASSERT,"( p_addr )","%s");
   }
-  uVar1 = *(uint *)((longlong)param_1 + -4);
-  pnVar2 = (nxheap_block_header *)((longlong)param_1 + (-0x18 - (ulonglong)uVar1));
-  if (pnVar2 == (nxheap_block_header *)0x0) {
+  uVar1 = *(uint *)((longlong)p_addr + -4);
+  p_free_block = (nxheap_block_header *)((longlong)p_addr + (-0x18 - (ulonglong)uVar1));
+  if (p_free_block == (nxheap_block_header *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8a,ASSERT_TYPE_ASSERT,"( p_ret )","%s");
   }
-  if ((pnVar2->field0_0x0).mp_parent_heap == (nxheap *)0x0) {
+  if ((p_free_block->field0_0x0).mp_parent_heap == (nxheap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"( p_ret->mp_parent_heap )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)param_1 + -4)) {
+  if (*(int *)((longlong)p_addr + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)p_addr + -4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"( p_ret->m_pad_size == *p_pad_size )","%s");
   }
-  if (this != (pnVar2->field0_0x0).mp_parent_heap) {
+  if (this != (p_free_block->field0_0x0).mp_parent_heap) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x34c,ASSERT_TYPE_ASSERT,"( this == p_bheader->mp_parent_heap )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-8 - (ulonglong)uVar1)) == -0x2198e33d) {
+  if (*(int *)((longlong)p_addr + (-8 - (ulonglong)uVar1)) == -0x2198e33d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x34e,ASSERT_TYPE_ASSERT,"( p_bheader->m_magic_id != HEAP_ID_VALID_FREED )",
                        "Freeing Block Twice!");
   }
-  if (*(int *)((longlong)param_1 + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
+  if (*(int *)((longlong)p_addr + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x34f,ASSERT_TYPE_ASSERT,
                        "( p_bheader->m_magic_id == HEAP_ID_VALID_ALLOCATED )",
                        "Freeing Corrupt Block");
   }
-  free_block((pnVar2->field0_0x0).mp_parent_heap,pnVar2);
+  free_block((p_free_block->field0_0x0).mp_parent_heap,p_free_block);
   mutation_checks(this);
   return;
 }
@@ -857,20 +859,20 @@ void __thiscall ntl::nxheap::free(nxheap *this,void *param_1)
 
 // 1437C1430  is_valid_allocation  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:860)
 
-bool __thiscall ntl::nxheap::is_valid_allocation(nxheap *this,void *param_1)
+bool __thiscall ntl::nxheap::is_valid_allocation(nxheap *this,void *p_addr)
 
 {
   uint uVar1;
   bool bVar2;
   longlong *plVar3;
   
-  if (param_1 == (void *)0x0) {
+  if (p_addr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x35d,ASSERT_TYPE_ASSERT,"( p_addr )","%s");
   }
-  uVar1 = *(uint *)((longlong)param_1 + -4);
-  plVar3 = (longlong *)((longlong)param_1 + (-0x18 - (ulonglong)uVar1));
+  uVar1 = *(uint *)((longlong)p_addr + -4);
+  plVar3 = (longlong *)((longlong)p_addr + (-0x18 - (ulonglong)uVar1));
   if (plVar3 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -881,12 +883,12 @@ bool __thiscall ntl::nxheap::is_valid_allocation(nxheap *this,void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"( p_ret->mp_parent_heap )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)param_1 + -4)) {
+  if (*(int *)((longlong)p_addr + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)p_addr + -4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"( p_ret->m_pad_size == *p_pad_size )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-8 - (ulonglong)uVar1)) == -0x307fe01f) {
+  if (*(int *)((longlong)p_addr + (-8 - (ulonglong)uVar1)) == -0x307fe01f) {
     if (this != (nxheap *)*plVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -904,14 +906,14 @@ bool __thiscall ntl::nxheap::is_valid_allocation(nxheap *this,void *param_1)
 
 // 1437C1410  is_ptr_in_region  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:880)
 
-bool __thiscall ntl::nxheap::is_ptr_in_region(nxheap *this,void *param_1)
+bool __thiscall ntl::nxheap::is_ptr_in_region(nxheap *this,void *p_addr)
 
 {
   nxheap_region *pnVar1;
   
   pnVar1 = this->mp_parent_region;
-  if (((pnVar1 != (nxheap_region *)0x0) && (pnVar1->mp_start_ptr <= param_1)) &&
-     (param_1 < pnVar1->mp_end_ptr)) {
+  if (((pnVar1 != (nxheap_region *)0x0) && (pnVar1->mp_start_ptr <= p_addr)) &&
+     (p_addr < pnVar1->mp_end_ptr)) {
     return true;
   }
   return false;
@@ -920,19 +922,19 @@ bool __thiscall ntl::nxheap::is_ptr_in_region(nxheap *this,void *param_1)
 
 // 1437BFE10  allocation_footprint  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:900)
 
-ulong64 __thiscall ntl::nxheap::allocation_footprint(nxheap *this,void *param_1)
+ulong64 __thiscall ntl::nxheap::allocation_footprint(nxheap *this,void *p_addr)
 
 {
   uint uVar1;
   longlong *plVar2;
   
-  if (param_1 == (void *)0x0) {
+  if (p_addr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x385,ASSERT_TYPE_ASSERT,"( p_addr )","%s");
   }
-  uVar1 = *(uint *)((longlong)param_1 + -4);
-  plVar2 = (longlong *)((longlong)param_1 + (-0x18 - (ulonglong)uVar1));
+  uVar1 = *(uint *)((longlong)p_addr + -4);
+  plVar2 = (longlong *)((longlong)p_addr + (-0x18 - (ulonglong)uVar1));
   if (plVar2 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -943,12 +945,12 @@ ulong64 __thiscall ntl::nxheap::allocation_footprint(nxheap *this,void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"( p_ret->mp_parent_heap )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)param_1 + -4)) {
+  if (*(int *)((longlong)p_addr + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)p_addr + -4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"( p_ret->m_pad_size == *p_pad_size )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
+  if (*(int *)((longlong)p_addr + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x389,ASSERT_TYPE_ASSERT,
@@ -960,26 +962,26 @@ ulong64 __thiscall ntl::nxheap::allocation_footprint(nxheap *this,void *param_1)
                        ,0x38a,ASSERT_TYPE_ASSERT,"( this == p_bheader->mp_parent_heap )",
                        "Allocation was made on a different heap");
   }
-  return *(longlong *)((longlong)param_1 + (-0x10 - (ulonglong)uVar1)) + 0x18 +
-         (ulonglong)*(uint *)((longlong)param_1 + (-4 - (ulonglong)uVar1));
+  return *(longlong *)((longlong)p_addr + (-0x10 - (ulonglong)uVar1)) + 0x18 +
+         (ulonglong)*(uint *)((longlong)p_addr + (-4 - (ulonglong)uVar1));
 }
 
 
 // 1437C0040  allocation_size  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:917)
 
-ulong64 __thiscall ntl::nxheap::allocation_size(nxheap *this,void *param_1)
+ulong64 __thiscall ntl::nxheap::allocation_size(nxheap *this,void *p_addr)
 
 {
   uint uVar1;
   longlong *plVar2;
   
-  if (param_1 == (void *)0x0) {
+  if (p_addr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x396,ASSERT_TYPE_ASSERT,"( p_addr )","%s");
   }
-  uVar1 = *(uint *)((longlong)param_1 + -4);
-  plVar2 = (longlong *)((longlong)param_1 + (-0x18 - (ulonglong)uVar1));
+  uVar1 = *(uint *)((longlong)p_addr + -4);
+  plVar2 = (longlong *)((longlong)p_addr + (-0x18 - (ulonglong)uVar1));
   if (plVar2 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -990,12 +992,12 @@ ulong64 __thiscall ntl::nxheap::allocation_size(nxheap *this,void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"( p_ret->mp_parent_heap )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)param_1 + -4)) {
+  if (*(int *)((longlong)p_addr + (-4 - (ulonglong)uVar1)) != *(int *)((longlong)p_addr + -4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"( p_ret->m_pad_size == *p_pad_size )","%s");
   }
-  if (*(int *)((longlong)param_1 + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
+  if (*(int *)((longlong)p_addr + (-8 - (ulonglong)uVar1)) != -0x307fe01f) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x39a,ASSERT_TYPE_ASSERT,
@@ -1007,7 +1009,7 @@ ulong64 __thiscall ntl::nxheap::allocation_size(nxheap *this,void *param_1)
                        ,0x39b,ASSERT_TYPE_ASSERT,"( this == p_bheader->mp_parent_heap )",
                        "Allocation was made on a different heap");
   }
-  return *(ulong64 *)((longlong)param_1 + (-0x10 - (ulonglong)uVar1));
+  return *(ulong64 *)((longlong)p_addr + (-0x10 - (ulonglong)uVar1));
 }
 
 
@@ -1060,7 +1062,7 @@ ulong64 __thiscall ntl::nxheap::largest_free_block(nxheap *this)
 
 // 1437C1620  largest_aligned_free_block  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:973)
 
-ulong64 __thiscall ntl::nxheap::largest_aligned_free_block(nxheap *this,ulong64 param_1)
+ulong64 __thiscall ntl::nxheap::largest_aligned_free_block(nxheap *this,ulong64 alignment)
 
 {
   nxheap_block_header *pnVar1;
@@ -1072,13 +1074,13 @@ ulong64 __thiscall ntl::nxheap::largest_aligned_free_block(nxheap *this,ulong64 
   ulonglong uVar7;
   ulonglong uVar8;
   
-  if (param_1 < 4) {
+  if (alignment < 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x3ce,ASSERT_TYPE_ASSERT,"( alignment >= MINIMUM_ALIGNMENT )","%s");
   }
-  uVar7 = param_1 - 1;
-  if ((param_1 & uVar7) != 0) {
+  uVar7 = alignment - 1;
+  if ((alignment & uVar7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x3cf,ASSERT_TYPE_ASSERT,"( ( alignment & ( alignment - 1 ) ) == 0 )","%s");
@@ -1120,7 +1122,7 @@ ulong64 __thiscall ntl::nxheap::largest_aligned_free_block(nxheap *this,ulong64 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x3f7,ASSERT_TYPE_ASSERT,"( endPtr >= startPtr )","%s");
   }
-  pvVar4 = (void *)((longlong)this->mp_top_ptr + param_1 + 0x17 & ~uVar7);
+  pvVar4 = (void *)((longlong)this->mp_top_ptr + alignment + 0x17 & ~uVar7);
   if ((pvVar4 <= pvVar3) && (uVar7 = (longlong)pvVar3 - (longlong)pvVar4, uVar8 < uVar7)) {
     uVar8 = uVar7;
   }
@@ -1130,44 +1132,44 @@ ulong64 __thiscall ntl::nxheap::largest_aligned_free_block(nxheap *this,ulong64 
 
 // 1437C0920  free_block  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:1040)
 
-void __thiscall ntl::nxheap::free_block(nxheap *this,nxheap_block_header *param_1)
+void __thiscall ntl::nxheap::free_block(nxheap *this,nxheap_block_header *p_free_block)
 
 {
   nxheap_block_header *pnVar1;
   nxheap_block_header *pnVar2;
   nxheap_block_header *pnVar3;
-  int iVar4;
-  void *pvVar5;
-  nxheap_direction nVar6;
-  nxheap_block_header *pnVar7;
+  int line;
+  void *pvVar4;
+  nxheap_direction nVar5;
+  nxheap_block_header *pnVar6;
   
   if (this->mp_parent_region == (nxheap_region *)0x0) {
     return;
   }
-  if (param_1 == (nxheap_block_header *)0x0) {
+  if (p_free_block == (nxheap_block_header *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x41b,ASSERT_TYPE_ASSERT,"( p_free_block )","%s");
   }
-  param_1->m_alloc_size = param_1->m_alloc_size + (ulonglong)param_1->m_pad_size;
-  param_1->m_pad_size = 0;
+  p_free_block->m_alloc_size = p_free_block->m_alloc_size + (ulonglong)p_free_block->m_pad_size;
+  p_free_block->m_pad_size = 0;
   pnVar1 = this->mp_free_list;
-  memset(param_1 + 1,0xbb,param_1->m_alloc_size);
+  memset(p_free_block + 1,0xbb,p_free_block->m_alloc_size);
   this->m_num_free_blocks = this->m_num_free_blocks + 1;
-  this->m_free_fragment_mem = this->m_free_fragment_mem + param_1->m_alloc_size + 0x18;
+  this->m_free_fragment_mem = this->m_free_fragment_mem + p_free_block->m_alloc_size + 0x18;
   if (this->m_num_used_blocks == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x431,ASSERT_TYPE_ASSERT,"( m_num_used_blocks > 0 )","%s");
   }
   this->m_num_used_blocks = this->m_num_used_blocks - 1;
-  if (this->m_used_mem < param_1->m_alloc_size) {
+  if (this->m_used_mem < p_free_block->m_alloc_size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                        ,0x433,ASSERT_TYPE_ASSERT,"( m_used_mem >= p_free_block->m_alloc_size )","%s"
                       );
   }
-  this->m_used_mem = this->m_used_mem - param_1->m_alloc_size;
+  this->m_used_mem = this->m_used_mem - p_free_block->m_alloc_size;
   if (this->m_used_mem < 0x18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -1176,20 +1178,20 @@ void __thiscall ntl::nxheap::free_block(nxheap *this,nxheap_block_header *param_
   }
   this->m_used_mem = this->m_used_mem - 0x18;
   pnVar3 = (nxheap_block_header *)0x0;
-  pnVar7 = (nxheap_block_header *)0x0;
-  while ((pnVar2 = pnVar1, pnVar2 != (nxheap_block_header *)0x0 && (pnVar2 < param_1))) {
-    pnVar3 = pnVar7;
-    pnVar7 = pnVar2;
+  pnVar6 = (nxheap_block_header *)0x0;
+  while ((pnVar2 = pnVar1, pnVar2 != (nxheap_block_header *)0x0 && (pnVar2 < p_free_block))) {
+    pnVar3 = pnVar6;
+    pnVar6 = pnVar2;
     pnVar1 = (pnVar2->field0_0x0).mp_next_free_block;
   }
-  (param_1->field0_0x0).mp_next_free_block = pnVar2;
+  (p_free_block->field0_0x0).mp_next_free_block = pnVar2;
   if ((pnVar2 != (nxheap_block_header *)0x0) &&
      ((nxheap_block_header *)
-      ((longlong)&param_1[1].field0_0x0 + (ulonglong)param_1->m_pad_size + param_1->m_alloc_size) ==
-      pnVar2)) {
-    param_1->field0_0x0 = pnVar2->field0_0x0;
-    param_1->m_alloc_size =
-         (ulonglong)pnVar2->m_pad_size + pnVar2->m_alloc_size + 0x18 + param_1->m_alloc_size;
+      ((longlong)&p_free_block[1].field0_0x0 +
+      (ulonglong)p_free_block->m_pad_size + p_free_block->m_alloc_size) == pnVar2)) {
+    p_free_block->field0_0x0 = pnVar2->field0_0x0;
+    p_free_block->m_alloc_size =
+         (ulonglong)pnVar2->m_pad_size + pnVar2->m_alloc_size + 0x18 + p_free_block->m_alloc_size;
     if (this->m_num_free_blocks == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
@@ -1201,90 +1203,91 @@ void __thiscall ntl::nxheap::free_block(nxheap *this,nxheap_block_header *param_
     pnVar2->m_magic_id = 0xbbbbbbbb;
     pnVar2->m_pad_size = 0xbbbbbbbb;
   }
-  if (pnVar7 == (nxheap_block_header *)0x0) {
-    this->mp_free_list = param_1;
+  if (pnVar6 == (nxheap_block_header *)0x0) {
+    this->mp_free_list = p_free_block;
   }
   else if ((nxheap_block_header *)
-           ((longlong)&pnVar7[1].field0_0x0 + (ulonglong)pnVar7->m_pad_size + pnVar7->m_alloc_size)
-           == param_1) {
-    pnVar7->m_alloc_size =
-         (ulonglong)param_1->m_pad_size + pnVar7->m_alloc_size + 0x18 + param_1->m_alloc_size;
-    pnVar7->field0_0x0 = param_1->field0_0x0;
+           ((longlong)&pnVar6[1].field0_0x0 + (ulonglong)pnVar6->m_pad_size + pnVar6->m_alloc_size)
+           == p_free_block) {
+    pnVar6->m_alloc_size =
+         (ulonglong)p_free_block->m_pad_size + pnVar6->m_alloc_size + 0x18 +
+         p_free_block->m_alloc_size;
+    pnVar6->field0_0x0 = p_free_block->field0_0x0;
     if (this->m_num_free_blocks == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x462,ASSERT_TYPE_ASSERT,"( m_num_free_blocks > 0 )","%s");
     }
     this->m_num_free_blocks = this->m_num_free_blocks - 1;
-    (param_1->field0_0x0).mp_parent_heap = (nxheap *)0xbbbbbbbbbbbbbbbb;
-    param_1->m_alloc_size = 0xbbbbbbbbbbbbbbbb;
-    param_1->m_magic_id = 0xbbbbbbbb;
-    param_1->m_pad_size = 0xbbbbbbbb;
-    param_1 = pnVar7;
-    pnVar7 = pnVar3;
+    (p_free_block->field0_0x0).mp_parent_heap = (nxheap *)0xbbbbbbbbbbbbbbbb;
+    p_free_block->m_alloc_size = 0xbbbbbbbbbbbbbbbb;
+    p_free_block->m_magic_id = 0xbbbbbbbb;
+    p_free_block->m_pad_size = 0xbbbbbbbb;
+    p_free_block = pnVar6;
+    pnVar6 = pnVar3;
   }
   else {
-    (pnVar7->field0_0x0).mp_next_free_block = param_1;
+    (pnVar6->field0_0x0).mp_next_free_block = p_free_block;
   }
   if (this->m_direction == DIR_BOTTOM_UP) {
     if ((pnVar2 != (nxheap_block_header *)0x0) ||
-       (pvVar5 = this->mp_top_ptr,
-       pvVar5 != (void *)((longlong)&param_1[1].field0_0x0 +
-                         (ulonglong)param_1->m_pad_size + param_1->m_alloc_size)))
+       (pvVar4 = this->mp_top_ptr,
+       pvVar4 != (void *)((longlong)&p_free_block[1].field0_0x0 +
+                         (ulonglong)p_free_block->m_pad_size + p_free_block->m_alloc_size)))
     goto LAB_1437c0d18;
-    if (pnVar7 == (nxheap_block_header *)0x0) {
+    if (pnVar6 == (nxheap_block_header *)0x0) {
       this->mp_free_list = (nxheap_block_header *)0x0;
-      nVar6 = DIR_BOTTOM_UP;
+      nVar5 = DIR_BOTTOM_UP;
     }
     else {
-      (pnVar7->field0_0x0).mp_parent_heap = (nxheap *)0x0;
-      nVar6 = this->m_direction;
-      pvVar5 = this->mp_top_ptr;
+      (pnVar6->field0_0x0).mp_parent_heap = (nxheap *)0x0;
+      nVar5 = this->m_direction;
+      pvVar4 = this->mp_top_ptr;
     }
     this->mp_top_ptr =
-         (void *)((longlong)pvVar5 -
-                 ((ulonglong)param_1->m_pad_size + 0x18 + param_1->m_alloc_size) *
-                 (longlong)(int)nVar6);
+         (void *)((longlong)pvVar4 -
+                 ((ulonglong)p_free_block->m_pad_size + 0x18 + p_free_block->m_alloc_size) *
+                 (longlong)(int)nVar5);
     if (this->m_num_free_blocks == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x490,ASSERT_TYPE_ASSERT,"( m_num_free_blocks > 0 )","%s");
     }
     this->m_num_free_blocks = this->m_num_free_blocks - 1;
-    if (this->m_free_fragment_mem < param_1->m_alloc_size) {
-      iVar4 = 0x494;
+    if (this->m_free_fragment_mem < p_free_block->m_alloc_size) {
+      line = 0x494;
 LAB_1437c0cd2:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
-                         ,iVar4,ASSERT_TYPE_ASSERT,
+                         ,line,ASSERT_TYPE_ASSERT,
                          "( m_free_fragment_mem >= p_free_block->m_alloc_size )","%s");
     }
   }
   else {
-    if (((this->m_direction != DIR_TOP_DOWN) || (pnVar7 != (nxheap_block_header *)0x0)) ||
-       (this->mp_top_ptr != param_1)) goto LAB_1437c0d18;
+    if (((this->m_direction != DIR_TOP_DOWN) || (pnVar6 != (nxheap_block_header *)0x0)) ||
+       (this->mp_top_ptr != p_free_block)) goto LAB_1437c0d18;
     this->mp_top_ptr =
          (void *)((longlong)&this->mp_top_ptr[1].field0_0x0 +
-                 param_1->m_alloc_size + (ulonglong)param_1->m_pad_size);
-    this->mp_free_list = (nxheap_block_header *)param_1->field0_0x0;
+                 p_free_block->m_alloc_size + (ulonglong)p_free_block->m_pad_size);
+    this->mp_free_list = (nxheap_block_header *)p_free_block->field0_0x0;
     if (this->m_num_free_blocks == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x4a6,ASSERT_TYPE_ASSERT,"( m_num_free_blocks > 0 )","%s");
     }
     this->m_num_free_blocks = this->m_num_free_blocks - 1;
-    if (this->m_free_fragment_mem < param_1->m_alloc_size) {
-      iVar4 = 0x4aa;
+    if (this->m_free_fragment_mem < p_free_block->m_alloc_size) {
+      line = 0x4aa;
       goto LAB_1437c0cd2;
     }
   }
-  this->m_free_fragment_mem = this->m_free_fragment_mem + (-0x18 - param_1->m_alloc_size);
-  (param_1->field0_0x0).mp_parent_heap = (nxheap *)0xbbbbbbbbbbbbbbbb;
-  param_1->m_alloc_size = 0xbbbbbbbbbbbbbbbb;
-  param_1->m_magic_id = 0xbbbbbbbb;
-  param_1->m_pad_size = 0xbbbbbbbb;
+  this->m_free_fragment_mem = this->m_free_fragment_mem + (-0x18 - p_free_block->m_alloc_size);
+  (p_free_block->field0_0x0).mp_parent_heap = (nxheap *)0xbbbbbbbbbbbbbbbb;
+  p_free_block->m_alloc_size = 0xbbbbbbbbbbbbbbbb;
+  p_free_block->m_magic_id = 0xbbbbbbbb;
+  p_free_block->m_pad_size = 0xbbbbbbbb;
 LAB_1437c0d18:
-  param_1->m_magic_id = 0xde671cc3;
+  p_free_block->m_magic_id = 0xde671cc3;
   return;
 }
 
@@ -1315,7 +1318,7 @@ void * __thiscall ntl::nxheap::max_used_address(nxheap *this)
 
 // 1437C05D0  exists_in_free_list  (<external>/workspace/iw8/code_source/libs/ntl/ntl/allocator/nxheap/nxheap.cpp:1264)
 
-bool __thiscall ntl::nxheap::exists_in_free_list(nxheap *this,nxheap_block_header *param_1)
+bool __thiscall ntl::nxheap::exists_in_free_list(nxheap *this,nxheap_block_header *r_searchBlock)
 
 {
   nxheap_block_header *pnVar1;
@@ -1325,11 +1328,11 @@ bool __thiscall ntl::nxheap::exists_in_free_list(nxheap *this,nxheap_block_heade
     if (pnVar1 == (nxheap_block_header *)0x0) {
       return false;
     }
-    if (param_1 == pnVar1) break;
-    if ((pnVar1 < param_1) &&
-       (param_1 < (nxheap_block_header *)
-                  ((longlong)&pnVar1[1].field0_0x0 +
-                  (ulonglong)pnVar1->m_pad_size + pnVar1->m_alloc_size))) {
+    if (r_searchBlock == pnVar1) break;
+    if ((pnVar1 < r_searchBlock) &&
+       (r_searchBlock <
+        (nxheap_block_header *)
+        ((longlong)&pnVar1[1].field0_0x0 + (ulonglong)pnVar1->m_pad_size + pnVar1->m_alloc_size))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\nxheap\\nxheap.cpp"
                          ,0x4ff,ASSERT_TYPE_ASSERT,

@@ -40,21 +40,21 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
 
 void __cdecl
 hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-::operator_delete(void *param_1,ulong64 param_2)
+::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   undefined8 in_R9;
   undefined8 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar2 = 0xfffffffffffffffe;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     (**(code **)((longlong)*phVar1->m_heap + 0x10))
-              (phVar1->m_heap,param_1,param_2 & 0xffffffff,in_R9,uVar2);
+              (phVar1->m_heap,p,nbytes & 0xffffffff,in_R9,uVar2);
   }
   return;
 }
@@ -66,7 +66,7 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokPhysics_ManifoldCallback_InitForWorld(Physics_WorldId param_1)
+void __cdecl HavokPhysics_ManifoldCallback_InitForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -78,7 +78,7 @@ void __cdecl HavokPhysics_ManifoldCallback_InitForWorld(Physics_WorldId param_1)
   Pair *pPVar5;
   longlong lVar6;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 !=
       (hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -122,7 +122,7 @@ void __cdecl HavokPhysics_ManifoldCallback_InitForWorld(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokPhysics_ManifoldCallback_ShutdownForWorld(Physics_WorldId param_1)
+void __cdecl HavokPhysics_ManifoldCallback_ShutdownForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -132,7 +132,7 @@ void __cdecl HavokPhysics_ManifoldCallback_ShutdownForWorld(Physics_WorldId para
   hkMemoryAllocator *phVar3;
   hkMemoryRouter *phVar4;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 ==
       (hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -165,50 +165,50 @@ void __cdecl HavokPhysics_ManifoldCallback_ShutdownForWorld(Physics_WorldId para
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-HavokPhysics_ManifoldCallback_OnManifoldEvent(hknpEventHandlerInput *param_1,hknpEvent *param_2)
+HavokPhysics_ManifoldCallback_OnManifoldEvent(hknpEventHandlerInput *input,hknpEvent *event)
 
 {
   ushort *puVar1;
   char cVar2;
-  uint uVar3;
-  Physics_WorldId PVar4;
+  uint key;
+  Physics_WorldId PVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  Dummy *pDVar7;
-  longlong lVar8;
-  Pair *pPVar9;
-  uint uVar10;
-  undefined1 *puVar11;
+  Dummy *pDVar6;
+  longlong lVar7;
+  Pair *pPVar8;
+  uint uVar9;
+  undefined1 *puVar10;
   hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-  *phVar12;
+  *phVar11;
   Physics_ManifoldCallback_Data local_48;
   
-  if (*(longlong *)&param_2[5].field_0x2 != 0) {
-    puVar1 = (ushort *)(*(longlong *)&param_2[5].field_0x2 + 0x22);
+  if (*(longlong *)&event[5].field_0x2 != 0) {
+    puVar1 = (ushort *)(*(longlong *)&event[5].field_0x2 + 0x22);
     *puVar1 = *puVar1 | 0xe0;
   }
-  PVar4 = HavokPhysics_GetWorldId(param_1->m_world);
-  uVar3 = *(uint *)(&param_2[1].field_0x2 + (ulonglong)param_1->m_bodiesAreReversed * 4);
-  uVar10 = *(uint *)(&param_2[1].field_0x2 + (ulonglong)(1 - param_1->m_bodiesAreReversed) * 4);
-  puVar11 = &param_1->m_world->field_0x20;
-  iVar5 = (**(code **)(*(longlong *)puVar11 + 0x50))(puVar11,uVar3);
-  puVar11 = &param_1->m_world->field_0x20;
-  iVar6 = (**(code **)(*(longlong *)puVar11 + 0x50))(puVar11,uVar10);
-  if ((iVar5 != 0) && (iVar6 != 0)) {
-    phVar12 = s_callbackMaps[(int)PVar4];
-    pDVar7 = hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-             ::findKey(phVar12,uVar3);
-    if (phVar12->m_hashMod < (int)pDVar7) {
+  PVar3 = HavokPhysics_GetWorldId(input->m_world);
+  key = *(uint *)(&event[1].field_0x2 + (ulonglong)input->m_bodiesAreReversed * 4);
+  uVar9 = *(uint *)(&event[1].field_0x2 + (ulonglong)(1 - input->m_bodiesAreReversed) * 4);
+  puVar10 = &input->m_world->field_0x20;
+  iVar4 = (**(code **)(*(longlong *)puVar10 + 0x50))(puVar10,key);
+  puVar10 = &input->m_world->field_0x20;
+  iVar5 = (**(code **)(*(longlong *)puVar10 + 0x50))(puVar10,uVar9);
+  if ((iVar4 != 0) && (iVar5 != 0)) {
+    phVar11 = s_callbackMaps[(int)PVar3];
+    pDVar6 = hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
+             ::findKey(phVar11,key);
+    if (phVar11->m_hashMod < (int)pDVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                          ,0x5c,ASSERT_TYPE_ASSERT,"( s_callbackMaps[worldId]->isValid( it ) )","%s")
       ;
     }
-    local_48.manifoldCache.m_cache = *(void **)&param_2[5].field_0x2;
-    cVar2 = param_2[2].field_0x4;
-    local_48.worldId = PVar4;
-    local_48.signaledBodyId = uVar3;
-    local_48.otherBodyId = uVar10;
+    local_48.manifoldCache.m_cache = *(void **)&event[5].field_0x2;
+    cVar2 = event[2].field_0x4;
+    local_48.worldId = PVar3;
+    local_48.signaledBodyId = key;
+    local_48.otherBodyId = uVar9;
     if (cVar2 == '\x01') {
       local_48.status = Created;
     }
@@ -226,34 +226,34 @@ HavokPhysics_ManifoldCallback_OnManifoldEvent(hknpEventHandlerInput *param_1,hkn
       }
       local_48.status = Destroyed;
     }
-    phVar12 = s_callbackMaps[(int)PVar4];
-    if ((int)pDVar7 <= phVar12->m_hashMod) {
+    phVar11 = s_callbackMaps[(int)PVar3];
+    if ((int)pDVar6 <= phVar11->m_hashMod) {
 LAB_140f27b20:
-      (*phVar12->m_elem[(int)pDVar7].val.callback)(&local_48);
-      phVar12 = s_callbackMaps[(int)PVar4];
-      uVar10 = (int)pDVar7 + 1;
-      lVar8 = (longlong)(int)uVar10;
-      iVar5 = phVar12->m_hashMod;
+      (*phVar11->m_elem[(int)pDVar6].val.callback)(&local_48);
+      phVar11 = s_callbackMaps[(int)PVar3];
+      uVar9 = (int)pDVar6 + 1;
+      lVar7 = (longlong)(int)uVar9;
+      iVar4 = phVar11->m_hashMod;
       do {
-        if ((int)uVar10 <= iVar5) {
-          pPVar9 = phVar12->m_elem + lVar8;
+        if ((int)uVar9 <= iVar4) {
+          pPVar8 = phVar11->m_elem + lVar7;
           do {
-            if (pPVar9->key == 0xffffffff) {
-              uVar10 = iVar5 + 1;
+            if (pPVar8->key == 0xffffffff) {
+              uVar9 = iVar4 + 1;
 LAB_140f27b80:
-              pDVar7 = (Dummy *)(ulonglong)uVar10;
-              if (iVar5 < (int)uVar10) {
+              pDVar6 = (Dummy *)(ulonglong)uVar9;
+              if (iVar4 < (int)uVar9) {
                 return;
               }
               goto LAB_140f27b20;
             }
-            if (pPVar9->key == uVar3) goto LAB_140f27b80;
-            uVar10 = uVar10 + 1;
-            pPVar9 = pPVar9 + 1;
-          } while ((int)uVar10 <= iVar5);
+            if (pPVar8->key == key) goto LAB_140f27b80;
+            uVar9 = uVar9 + 1;
+            pPVar8 = pPVar8 + 1;
+          } while ((int)uVar9 <= iVar4);
         }
-        uVar10 = 0;
-        lVar8 = 0;
+        uVar9 = 0;
+        lVar7 = 0;
       } while( true );
     }
   }
@@ -268,24 +268,24 @@ LAB_140f27b80:
 
 void __cdecl
 HavokPhysics_ManifoldCallback_RegisterBody
-          (Physics_WorldId param_1,hknpBodyId param_2,
-          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *param_3)
+          (Physics_WorldId worldId,hknpBodyId bodyId,
+          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *callback)
 
 {
   hknpWorld *phVar1;
   
   hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-  ::insert(s_callbackMaps[(int)param_1],param_2.m_serialAndIndex,(ManifoldCallbackEntry)param_3);
-  phVar1 = HavokPhysics_GetWorld(param_1);
+  ::insert(s_callbackMaps[(int)worldId],bodyId.m_serialAndIndex,(ManifoldCallbackEntry)callback);
+  phVar1 = HavokPhysics_GetWorld(worldId);
   if (phVar1 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0x96,ASSERT_TYPE_ASSERT,"( world )","%s");
   }
   (**(code **)(*(longlong *)&phVar1->field_0x18 + 0x150))
-            (&phVar1->field_0x18,param_2.m_serialAndIndex,0x40);
+            (&phVar1->field_0x18,bodyId.m_serialAndIndex,0x40);
   HavokPhysics_SubscribeToEvent
-            (param_1,MANIFOLD,param_2,HavokPhysics_ManifoldCallback_OnManifoldEvent,
+            (worldId,MANIFOLD,bodyId,HavokPhysics_ManifoldCallback_OnManifoldEvent,
              "ManifoldCallback");
   return;
 }
@@ -327,8 +327,8 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
 
 void __cdecl
 HavokPhysics_ManifoldCallback_UnregisterBody
-          (Physics_WorldId param_1,hknpBodyId param_2,
-          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *param_3,bool param_4)
+          (Physics_WorldId worldId,hknpBodyId bodyId,
+          _func___cdecl_void_Physics_ManifoldCallback_Data_ptr *callback,bool allowCantFind)
 
 {
   int iVar1;
@@ -347,20 +347,20 @@ HavokPhysics_ManifoldCallback_UnregisterBody
   uint uVar13;
   ulonglong uVar14;
   
-  phVar2 = s_callbackMaps[(int)param_1];
+  phVar2 = s_callbackMaps[(int)worldId];
   pDVar3 = hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           ::findKey(phVar2,param_2.m_serialAndIndex);
-  if ((!param_4) && (phVar2->m_hashMod < (int)pDVar3)) {
+           ::findKey(phVar2,bodyId.m_serialAndIndex);
+  if ((!allowCantFind) && (phVar2->m_hashMod < (int)pDVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,
                        "( allowCantFind || s_callbackMaps[worldId]->isValid( it ) )","%s");
   }
-  phVar2 = s_callbackMaps[(int)param_1];
+  phVar2 = s_callbackMaps[(int)worldId];
   iVar1 = phVar2->m_hashMod;
   if (iVar1 < (int)pDVar3) {
 LAB_140f27f07:
-    if (!param_4) {
+    if (!allowCantFind) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                          ,0xb8,ASSERT_TYPE_ASSERT,"(allowCantFind)","%s\n\tFailed to find entry");
@@ -370,7 +370,7 @@ LAB_140f27f07:
     pPVar6 = phVar2->m_elem;
 LAB_140f27eb5:
     iVar11 = (int)pDVar3;
-    if (pPVar6[iVar11].val.callback != param_3) {
+    if (pPVar6[iVar11].val.callback != callback) {
       uVar7 = iVar11 + 1;
       lVar4 = (longlong)(int)uVar7;
       do {
@@ -384,7 +384,7 @@ LAB_140f27f00:
               if ((int)uVar7 <= iVar1) goto LAB_140f27eb5;
               goto LAB_140f27f07;
             }
-            if (pPVar5->key == param_2.m_serialAndIndex) goto LAB_140f27f00;
+            if (pPVar5->key == bodyId.m_serialAndIndex) goto LAB_140f27f00;
             uVar7 = uVar7 + 1;
             pPVar5 = pPVar5 + 1;
           } while ((int)uVar7 <= iVar1);
@@ -394,8 +394,8 @@ LAB_140f27f00:
       } while( true );
     }
     HavokPhysics_UnsubscribeFromEvent
-              (param_1,MANIFOLD,param_2,HavokPhysics_ManifoldCallback_OnManifoldEvent);
-    phVar2 = s_callbackMaps[(int)param_1];
+              (worldId,MANIFOLD,bodyId,HavokPhysics_ManifoldCallback_OnManifoldEvent);
+    phVar2 = s_callbackMaps[(int)worldId];
     phVar2->m_numElems = phVar2->m_numElems + -1;
     phVar2->m_elem[(ulonglong)pDVar3 & 0xffffffff].key = 0xffffffff;
     uVar8 = phVar2->m_hashMod;
@@ -465,7 +465,7 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
 void __thiscall
 hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::insert(hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-         *this,uint param_1,ManifoldCallbackEntry param_2)
+         *this,uint key,ManifoldCallbackEntry val)
 
 {
   int iVar1;
@@ -521,103 +521,110 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
     }
   }
   pPVar6 = this->m_elem;
-  uVar7 = (param_1 >> 4) * -0x61c8864f & this->m_hashMod;
+  uVar7 = (key >> 4) * -0x61c8864f & this->m_hashMod;
   uVar5 = pPVar6[uVar7].key;
   while (uVar5 != 0xffffffff) {
     uVar7 = uVar7 + 1 & this->m_hashMod;
     uVar5 = pPVar6[uVar7].key;
   }
   this->m_numElems = this->m_numElems + 1;
-  pPVar6[uVar7].key = param_1;
-  this->m_elem[uVar7].val.callback = param_2.callback;
+  pPVar6[uVar7].key = key;
+  this->m_elem[uVar7].val.callback = val.callback;
   return;
 }
 
 
 // 140F27500  HavokPhysics_ManifoldCache_GetFriction  (physics/private/havok/havokphysicsmanifoldcallback.cpp:189)
 
-float __cdecl HavokPhysics_ManifoldCache_GetFriction(Physics_ManifoldCache *param_1)
+float __cdecl HavokPhysics_ManifoldCache_GetFriction(Physics_ManifoldCache *manifoldCache)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xbe,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  return (float)((int)*(short *)((longlong)param_1->m_cache + 0x34) << 0x10);
+  return (float)((int)*(short *)((longlong)manifoldCache->m_cache + 0x34) << 0x10);
 }
 
 
 // 140F27680  HavokPhysics_ManifoldCache_SetFriction  (physics/private/havok/havokphysicsmanifoldcallback.cpp:197)
 
-void __cdecl HavokPhysics_ManifoldCache_SetFriction(Physics_ManifoldCache *param_1,float param_2)
+void __cdecl
+HavokPhysics_ManifoldCache_SetFriction(Physics_ManifoldCache *manifoldCache,float friction)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xc6,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  *(short *)((longlong)param_1->m_cache + 0x34) = (short)((uint)(param_2 * 1.0039062) >> 0x10);
+  *(short *)((longlong)manifoldCache->m_cache + 0x34) =
+       (short)((uint)(friction * 1.0039062) >> 0x10);
   return;
 }
 
 
 // 140F27600  HavokPhysics_ManifoldCache_GetStaticFrictionExtra  (physics/private/havok/havokphysicsmanifoldcallback.cpp:205)
 
-float __cdecl HavokPhysics_ManifoldCache_GetStaticFrictionExtra(Physics_ManifoldCache *param_1)
+float __cdecl
+HavokPhysics_ManifoldCache_GetStaticFrictionExtra(Physics_ManifoldCache *manifoldCache)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xce,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  return (float)((int)*(short *)((longlong)param_1->m_cache + 0x36) << 0x10);
+  return (float)((int)*(short *)((longlong)manifoldCache->m_cache + 0x36) << 0x10);
 }
 
 
 // 140F277C0  HavokPhysics_ManifoldCache_SetStaticFrictionExtra  (physics/private/havok/havokphysicsmanifoldcallback.cpp:213)
 
 void __cdecl
-HavokPhysics_ManifoldCache_SetStaticFrictionExtra(Physics_ManifoldCache *param_1,float param_2)
+HavokPhysics_ManifoldCache_SetStaticFrictionExtra
+          (Physics_ManifoldCache *manifoldCache,float staticFrictionExtra)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  *(short *)((longlong)param_1->m_cache + 0x36) = (short)((uint)(param_2 * 1.0039062) >> 0x10);
+  *(short *)((longlong)manifoldCache->m_cache + 0x36) =
+       (short)((uint)(staticFrictionExtra * 1.0039062) >> 0x10);
   return;
 }
 
 
 // 140F27580  HavokPhysics_ManifoldCache_GetRestitution  (physics/private/havok/havokphysicsmanifoldcallback.cpp:221)
 
-float __cdecl HavokPhysics_ManifoldCache_GetRestitution(Physics_ManifoldCache *param_1)
+float __cdecl HavokPhysics_ManifoldCache_GetRestitution(Physics_ManifoldCache *manifoldCache)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xde,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  return (float)((int)*(short *)((longlong)param_1->m_cache + 0x38) << 0x10);
+  return (float)((int)*(short *)((longlong)manifoldCache->m_cache + 0x38) << 0x10);
 }
 
 
 // 140F27720  HavokPhysics_ManifoldCache_SetRestitution  (physics/private/havok/havokphysicsmanifoldcallback.cpp:229)
 
-void __cdecl HavokPhysics_ManifoldCache_SetRestitution(Physics_ManifoldCache *param_1,float param_2)
+void __cdecl
+HavokPhysics_ManifoldCache_SetRestitution(Physics_ManifoldCache *manifoldCache,float restitution)
 
 {
-  if (param_1->m_cache == (void *)0x0) {
+  if (manifoldCache->m_cache == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsmanifoldcallback.cpp"
                        ,0xe6,ASSERT_TYPE_ASSERT,"(manifoldCache.m_cache)","%s");
   }
-  *(short *)((longlong)param_1->m_cache + 0x38) = (short)((uint)(param_2 * 1.0039062) >> 0x10);
+  *(short *)((longlong)manifoldCache->m_cache + 0x38) =
+       (short)((uint)(restitution * 1.0039062) >> 0x10);
   return;
 }
 
@@ -629,7 +636,7 @@ void __cdecl HavokPhysics_ManifoldCache_SetRestitution(Physics_ManifoldCache *pa
 Dummy * __thiscall
 hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::findKey(hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-          *this,uint param_1)
+          *this,uint key)
 
 {
   uint uVar1;
@@ -637,13 +644,13 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
   uint uVar3;
   
   uVar1 = this->m_hashMod;
-  uVar3 = (param_1 >> 4) * -0x61c8864f & uVar1;
+  uVar3 = (key >> 4) * -0x61c8864f & uVar1;
   uVar2 = this->m_elem[uVar3].key;
   while( true ) {
     if (uVar2 == 0xffffffff) {
       return (Dummy *)(longlong)(int)(uVar1 + 1);
     }
-    if (uVar2 == param_1) break;
+    if (uVar2 == key) break;
     uVar3 = uVar3 + 1 & uVar1;
     uVar2 = this->m_elem[uVar3].key;
   }
@@ -658,7 +665,7 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
 void __thiscall
 hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::remove(hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-         *this,Dummy *param_1)
+         *this,Dummy *it)
 
 {
   uint uVar1;
@@ -671,27 +678,27 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
   uint uVar8;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffffffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffffffff;
   uVar1 = this->m_hashMod;
   pPVar2 = this->m_elem;
-  uVar6 = uVar1 + (int)param_1 & uVar1;
+  uVar6 = uVar1 + (int)it & uVar1;
   uVar3 = pPVar2[uVar6].key;
   while (uVar3 != 0xffffffff) {
     uVar6 = uVar6 + uVar1 & uVar1;
     uVar3 = pPVar2[uVar6].key;
   }
   uVar5 = uVar6 + 1 & uVar1;
-  uVar6 = (int)param_1 + 1U & uVar1;
+  uVar6 = (int)it + 1U & uVar1;
   uVar7 = (ulonglong)uVar6;
   uVar3 = pPVar2[uVar7].key;
   while (uVar3 != 0xffffffff) {
     uVar3 = (pPVar2[uVar7].key >> 4) * -0x61c8864f & uVar1;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar6 < uVar5) || (uVar3 <= uVar8)) &&
         ((uVar8 <= uVar6 || ((uVar3 <= uVar8 && (uVar6 < uVar3)))))) &&
        ((uVar3 <= uVar8 || (uVar5 <= uVar3)))) {
-      uVar4 = (ulonglong)param_1 & 0xffffffff;
-      param_1 = (Dummy *)(ulonglong)uVar6;
+      uVar4 = (ulonglong)it & 0xffffffff;
+      it = (Dummy *)(ulonglong)uVar6;
       pPVar2[uVar4].key = pPVar2[uVar7].key;
       this->m_elem[uVar4].val.callback = this->m_elem[uVar7].val.callback;
       this->m_elem[uVar7].key = 0xffffffff;
@@ -713,7 +720,7 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
 hkResult __thiscall
 hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::resizeTable(hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-              *this,int param_1)
+              *this,int newcap)
 
 {
   int iVar1;
@@ -734,7 +741,7 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
   phVar3 = hkMemHeapAllocator();
   pPVar4 = (Pair *)(**(code **)((longlong)*phVar3 + 8))(phVar3,in_R8D << 4);
   if (pPVar4 == (Pair *)0x0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
   }
   else {
     uVar7 = 0;
@@ -764,9 +771,9 @@ hkMultiMap<unsigned_int,ManifoldCallbackEntry,hkMultiMapOperations<unsigned_int>
     if (-1 < iVar1) {
       (**(code **)((longlong)*phVar3 + 0x10))(phVar3,pPVar2,iVar8 * 0x10);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 

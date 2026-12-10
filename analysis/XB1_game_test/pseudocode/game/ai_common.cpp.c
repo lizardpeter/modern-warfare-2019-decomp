@@ -34,31 +34,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-ai_common_t * __cdecl AI_GetAICommon(gentity_s *param_1)
+ai_common_t * __cdecl AI_GetAICommon(gentity_s *pEnt)
 
 {
-  uint uVar1;
-  int iVar2;
-  actor_s *paVar3;
-  ai_agent_t *paVar4;
-  SvPersistentGlobalsMP *pSVar5;
+  uint agentIndex;
+  int iVar1;
+  actor_s *paVar2;
+  ai_agent_t *paVar3;
+  SvPersistentGlobalsMP *pSVar4;
   
-  paVar3 = param_1->actor;
-  if (paVar3 == (actor_s *)0x0) {
-    if (param_1->agent != (gagent_s *)0x0) {
-      if (param_1->agent == (gagent_s *)0x0) {
+  paVar2 = pEnt->actor;
+  if (paVar2 == (actor_s *)0x0) {
+    if (pEnt->agent != (gagent_s *)0x0) {
+      if (pEnt->agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_mp.cpp",0xa3,
                            ASSERT_TYPE_ASSERT,"( entity->agent )","%s");
       }
-      uVar1 = ComCharacterLimits::GetAgentIndexFromEntityIndex((int)(param_1->s).number);
-      iVar2 = SV_Agent_IsScripted((int)(param_1->s).number);
-      if (iVar2 != 0) {
-        paVar4 = Agent_GetScriptedAgentInfoByIndex(uVar1);
-        return (ai_common_t *)paVar4;
+      agentIndex = ComCharacterLimits::GetAgentIndexFromEntityIndex((int)(pEnt->s).number);
+      iVar1 = SV_Agent_IsScripted((int)(pEnt->s).number);
+      if (iVar1 != 0) {
+        paVar3 = Agent_GetScriptedAgentInfoByIndex(agentIndex);
+        return (ai_common_t *)paVar3;
       }
-      pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-      if ((uint)pSVar5->agentCount <= uVar1) {
+      pSVar4 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+      if ((uint)pSVar4->agentCount <= agentIndex) {
         SvPersistentGlobalsMP::GetPersistentGlobalsMP();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_mp.cpp",0xad,
@@ -68,17 +68,17 @@ ai_common_t * __cdecl AI_GetAICommon(gentity_s *param_1)
                            "agentIndex doesn\'t index SvPersistentGlobalsMP::GetAgentCount()\n\t%i not in [0, %i)"
                           );
       }
-      return (ai_common_t *)&s_agent_data[(int)uVar1].field1_0x8;
+      return (ai_common_t *)&s_agent_data[(int)agentIndex].field1_0x8;
     }
-    paVar3 = (actor_s *)0x0;
+    paVar2 = (actor_s *)0x0;
   }
-  return (ai_common_t *)paVar3;
+  return (ai_common_t *)paVar2;
 }
 
 
 // 1411F0AB0  VisCache_Copy  (game/ai_common.cpp:45)
 
-void __cdecl VisCache_Copy(vis_cache_t *param_1,vis_cache_t *param_2)
+void __cdecl VisCache_Copy(vis_cache_t *pDstCache,vis_cache_t *pSrcCache)
 
 {
   bool bVar1;
@@ -88,29 +88,29 @@ void __cdecl VisCache_Copy(vis_cache_t *param_1,vis_cache_t *param_2)
   int iVar5;
   int iVar6;
   
-  if (param_1 == (vis_cache_t *)0x0) {
+  if (pDstCache == (vis_cache_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(pDstCache)","%s");
   }
-  if (param_2 == (vis_cache_t *)0x0) {
+  if (pSrcCache == (vis_cache_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(pSrcCache)","%s");
   }
-  bVar1 = param_2->bObscured;
-  bVar2 = param_2->bPeripherallyVisible;
-  uVar3 = param_2->field_0x3;
-  iVar4 = param_2->iLastUpdateTime;
-  iVar5 = param_2->iLastVisTime;
-  iVar6 = param_2->iFirstVisTime;
-  param_1->bVisible = param_2->bVisible;
-  param_1->bObscured = bVar1;
-  param_1->bPeripherallyVisible = bVar2;
-  param_1->field_0x3 = uVar3;
-  param_1->iLastUpdateTime = iVar4;
-  param_1->iLastVisTime = iVar5;
-  param_1->iFirstVisTime = iVar6;
+  bVar1 = pSrcCache->bObscured;
+  bVar2 = pSrcCache->bPeripherallyVisible;
+  uVar3 = pSrcCache->field_0x3;
+  iVar4 = pSrcCache->iLastUpdateTime;
+  iVar5 = pSrcCache->iLastVisTime;
+  iVar6 = pSrcCache->iFirstVisTime;
+  pDstCache->bVisible = pSrcCache->bVisible;
+  pDstCache->bObscured = bVar1;
+  pDstCache->bPeripherallyVisible = bVar2;
+  pDstCache->field_0x3 = uVar3;
+  pDstCache->iLastUpdateTime = iVar4;
+  pDstCache->iLastVisTime = iVar5;
+  pDstCache->iFirstVisTime = iVar6;
   return;
 }
 
@@ -144,26 +144,27 @@ void __cdecl VisCache_Copy(vis_cache_t *param_1,vis_cache_t *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl VisCache_UpdateInternal(vis_cache_t *param_1,int param_2,int param_3,bool param_4)
+void __cdecl
+VisCache_UpdateInternal(vis_cache_t *pCache,int bVisible,int bObscured,bool bPeriphVisible)
 
 {
   int iVar1;
   
-  if (param_1 == (vis_cache_t *)0x0) {
+  if (pCache == (vis_cache_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(pCache)","%s");
   }
-  iVar1 = param_1->iLastUpdateTime;
-  param_1->bPeripherallyVisible = param_4;
-  param_1->bVisible = param_2 != 0;
-  param_1->bObscured = param_3 != 0;
-  param_1->iLastUpdateTime = level.time;
-  if (param_2 != 0) {
-    if ((iVar1 != param_1->iLastVisTime) && (4000 < level.time - param_1->iLastVisTime)) {
-      param_1->iFirstVisTime = level.time;
+  iVar1 = pCache->iLastUpdateTime;
+  pCache->bPeripherallyVisible = bPeriphVisible;
+  pCache->bVisible = bVisible != 0;
+  pCache->bObscured = bObscured != 0;
+  pCache->iLastUpdateTime = level.time;
+  if (bVisible != 0) {
+    if ((iVar1 != pCache->iLastVisTime) && (4000 < level.time - pCache->iLastVisTime)) {
+      pCache->iFirstVisTime = level.time;
     }
-    param_1->iLastVisTime = level.time;
+    pCache->iLastVisTime = level.time;
   }
   return;
 }
@@ -199,34 +200,33 @@ void __cdecl VisCache_UpdateInternal(vis_cache_t *param_1,int param_2,int param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-sentient_info_t * __cdecl Sentient_GetSentientInfo(sentient_s *param_1,sentient_s *param_2)
+sentient_info_t * __cdecl Sentient_GetSentientInfo(sentient_s *self,sentient_s *enemy)
 
 {
   longlong lVar1;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_1->ai == (ai_common_t *)0x0) {
+  if (self->ai == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"( self->ai )","%s");
   }
-  if (param_1->ai->sentientInfo == (sentient_info_t *)0x0) {
+  if (self->ai->sentientInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"( self->ai->sentientInfo )","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"( enemy )","%s");
   }
-  lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_2 - (longlong)level.sentients),8) +
-          ((longlong)param_2 - (longlong)level.sentients);
+  lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)enemy - (longlong)level.sentients)
+                 ,8) + ((longlong)enemy - (longlong)level.sentients);
   if (level.maxSentients <= (uint)((int)(lVar1 >> 7) - (int)(lVar1 >> 0x3f))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x5c,
@@ -235,10 +235,9 @@ sentient_info_t * __cdecl Sentient_GetSentientInfo(sentient_s *param_1,sentient_
                        "enemy - level.sentients doesn\'t index level.maxSentients\n\t%i not in [0, %i)"
                       );
   }
-  lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_2 - (longlong)level.sentients),8) +
-          ((longlong)param_2 - (longlong)level.sentients);
-  return param_1->ai->sentientInfo + ((lVar1 >> 7) - (lVar1 >> 0x3f));
+  lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)enemy - (longlong)level.sentients)
+                 ,8) + ((longlong)enemy - (longlong)level.sentients);
+  return self->ai->sentientInfo + ((lVar1 >> 7) - (lVar1 >> 0x3f));
 }
 
 
@@ -272,46 +271,45 @@ sentient_info_t * __cdecl Sentient_GetSentientInfo(sentient_s *param_1,sentient_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SentientInfo_Clear(sentient_s *param_1,sentient_s *param_2)
+void __cdecl SentientInfo_Clear(sentient_s *self,sentient_s *other)
 
 {
   int iVar1;
   longlong lVar2;
   sentient_info_t *psVar3;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",100,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (other == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"( other )","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (self == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_1->ai == (ai_common_t *)0x0) {
+  if (self->ai == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"( self->ai )","%s");
   }
-  if (param_1->ai->sentientInfo == (sentient_info_t *)0x0) {
+  if (self->ai->sentientInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"( self->ai->sentientInfo )","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (other == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"( enemy )","%s");
   }
-  lVar2 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_2 - (longlong)level.sentients),8) +
-          ((longlong)param_2 - (longlong)level.sentients);
+  lVar2 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)other - (longlong)level.sentients)
+                 ,8) + ((longlong)other - (longlong)level.sentients);
   if (level.maxSentients <= (uint)((int)(lVar2 >> 7) - (int)(lVar2 >> 0x3f))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x5c,
@@ -320,10 +318,10 @@ void __cdecl SentientInfo_Clear(sentient_s *param_1,sentient_s *param_2)
                        "enemy - level.sentients doesn\'t index level.maxSentients\n\t%i not in [0, %i)"
                       );
   }
-  lVar2 = ((longlong)param_2 - (longlong)level.sentients) +
-          SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_2 - (longlong)level.sentients),8);
-  psVar3 = param_1->ai->sentientInfo + ((lVar2 >> 7) - (lVar2 >> 0x3f));
+  lVar2 = ((longlong)other - (longlong)level.sentients) +
+          SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)other - (longlong)level.sentients)
+                 ,8);
+  psVar3 = self->ai->sentientInfo + ((lVar2 >> 7) - (lVar2 >> 0x3f));
   if (psVar3 == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x6a,
@@ -349,9 +347,9 @@ void __cdecl SentientInfo_Clear(sentient_s *param_1,sentient_s *param_2)
   psVar3->surprised = false;
   psVar3->lastKnownReason = '\0';
   psVar3->lastKnownGroundEntNum = 0;
-  iVar1 = SV_BotIsBotEnt(param_1->ent);
+  iVar1 = SV_BotIsBotEnt(self->ent);
   if (iVar1 != 0) {
-    SV_BotClearBotSentientInfo(param_1,param_2);
+    SV_BotClearBotSentientInfo(self,other);
   }
   psVar3->lastKnownGroundEntNum = 0x7ff;
   return;
@@ -360,17 +358,17 @@ void __cdecl SentientInfo_Clear(sentient_s *param_1,sentient_s *param_2)
 
 // 1411F0000  SentientInfo_ForceCopy  (game/ai_common.cpp:119)
 
-void __cdecl SentientInfo_ForceCopy(sentient_info_t *param_1,sentient_info_t *param_2,uchar param_3)
+void __cdecl SentientInfo_ForceCopy(sentient_info_t *pTo,sentient_info_t *pFrom,uchar reason)
 
 {
-  param_1->lastKnownPosTime = param_2->lastKnownPosTime;
-  (param_1->vLastKnownLocalPos).v[0] = (param_2->vLastKnownLocalPos).v[0];
-  (param_1->vLastKnownLocalPos).v[1] = (param_2->vLastKnownLocalPos).v[1];
-  (param_1->vLastKnownLocalPos).v[2] = (param_2->vLastKnownLocalPos).v[2];
-  param_1->lastKnownGroundEntNum = param_2->lastKnownGroundEntNum;
-  param_1->pLastKnownNode = param_2->pLastKnownNode;
-  param_1->lastKnownTacPoint = param_2->lastKnownTacPoint;
-  param_1->lastKnownReason = param_3;
+  pTo->lastKnownPosTime = pFrom->lastKnownPosTime;
+  (pTo->vLastKnownLocalPos).v[0] = (pFrom->vLastKnownLocalPos).v[0];
+  (pTo->vLastKnownLocalPos).v[1] = (pFrom->vLastKnownLocalPos).v[1];
+  (pTo->vLastKnownLocalPos).v[2] = (pFrom->vLastKnownLocalPos).v[2];
+  pTo->lastKnownGroundEntNum = pFrom->lastKnownGroundEntNum;
+  pTo->pLastKnownNode = pFrom->pLastKnownNode;
+  pTo->lastKnownTacPoint = pFrom->lastKnownTacPoint;
+  pTo->lastKnownReason = reason;
   return;
 }
 
@@ -396,7 +394,7 @@ void __cdecl SentientInfo_ForceCopy(sentient_info_t *param_1,sentient_info_t *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SentientInfo_GetLastKnownPos(sentient_info_t *param_1,vec3_t *param_2)
+void __cdecl SentientInfo_GetLastKnownPos(sentient_info_t *pInfo,vec3_t *outLastKnownPos)
 
 {
   short sVar1;
@@ -409,43 +407,43 @@ void __cdecl SentientInfo_GetLastKnownPos(sentient_info_t *param_1,vec3_t *param
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if ((ushort)(param_1->lastKnownGroundEntNum - 0x7feU) < 2) {
-    fVar5 = (param_1->vLastKnownLocalPos).v[0];
-    param_2->v[0] = fVar5;
-    param_2->v[1] = (param_1->vLastKnownLocalPos).v[1];
-    fVar4 = (param_1->vLastKnownLocalPos).v[2];
+  if ((ushort)(pInfo->lastKnownGroundEntNum - 0x7feU) < 2) {
+    fVar5 = (pInfo->vLastKnownLocalPos).v[0];
+    outLastKnownPos->v[0] = fVar5;
+    outLastKnownPos->v[1] = (pInfo->vLastKnownLocalPos).v[1];
+    fVar4 = (pInfo->vLastKnownLocalPos).v[2];
   }
   else {
-    iVar3 = G_IsEntityInUse((int)param_1->lastKnownGroundEntNum);
+    iVar3 = G_IsEntityInUse((int)pInfo->lastKnownGroundEntNum);
     pgVar2 = g_entities;
     if (iVar3 != 0) {
-      sVar1 = param_1->lastKnownGroundEntNum;
+      sVar1 = pInfo->lastKnownGroundEntNum;
       AnglesToAxis(&g_entities[sVar1].r.currentAngles,&local_40);
-      MatrixTransformVector(&param_1->vLastKnownLocalPos,&local_40,param_2);
-      fVar5 = param_2->v[0] + pgVar2[sVar1].r.currentOrigin.v[0];
-      param_2->v[0] = fVar5;
-      param_2->v[1] = pgVar2[sVar1].r.currentOrigin.v[1] + param_2->v[1];
-      param_2->v[2] = pgVar2[sVar1].r.currentOrigin.v[2] + param_2->v[2];
+      MatrixTransformVector(&pInfo->vLastKnownLocalPos,&local_40,outLastKnownPos);
+      fVar5 = outLastKnownPos->v[0] + pgVar2[sVar1].r.currentOrigin.v[0];
+      outLastKnownPos->v[0] = fVar5;
+      outLastKnownPos->v[1] = pgVar2[sVar1].r.currentOrigin.v[1] + outLastKnownPos->v[1];
+      outLastKnownPos->v[2] = pgVar2[sVar1].r.currentOrigin.v[2] + outLastKnownPos->v[2];
       goto LAB_1411f0120;
     }
-    fVar5 = (param_1->vLastKnownLocalPos).v[0];
-    param_2->v[0] = fVar5;
-    param_2->v[1] = (param_1->vLastKnownLocalPos).v[1];
-    fVar4 = (param_1->vLastKnownLocalPos).v[2];
+    fVar5 = (pInfo->vLastKnownLocalPos).v[0];
+    outLastKnownPos->v[0] = fVar5;
+    outLastKnownPos->v[1] = (pInfo->vLastKnownLocalPos).v[1];
+    fVar4 = (pInfo->vLastKnownLocalPos).v[2];
   }
-  param_2->v[2] = fVar4;
+  outLastKnownPos->v[2] = fVar4;
 LAB_1411f0120:
   if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( outLastKnownPos[0] ))","%s");
   }
-  if (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000) {
+  if (((uint)outLastKnownPos->v[1] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( outLastKnownPos[1] ))","%s");
   }
-  if (((uint)param_2->v[2] & 0x7f800000) == 0x7f800000) {
+  if (((uint)outLastKnownPos->v[2] & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( outLastKnownPos[2] ))","%s");
@@ -476,7 +474,7 @@ LAB_1411f0120:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-SentientInfo_SetLastKnownPos(sentient_info_t *param_1,sentient_s *param_2,vec3_t *param_3)
+SentientInfo_SetLastKnownPos(sentient_info_t *pInfo,sentient_s *pSentient,vec3_t *vLastKnownPos)
 
 {
   actor_s *paVar1;
@@ -491,16 +489,16 @@ SentientInfo_SetLastKnownPos(sentient_info_t *param_1,sentient_s *param_2,vec3_t
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (sentient_s *)0x0) {
+  if (pSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(pSentient)","%s");
   }
   pgVar5 = (gentity_s *)0x0;
   sVar4 = 0x7ff;
-  paVar1 = param_2->ent->actor;
+  paVar1 = pSentient->ent->actor;
   if (paVar1 == (actor_s *)0x0) {
-    ppVar3 = G_GetEntityPlayerState(param_2->ent);
+    ppVar3 = G_GetEntityPlayerState(pSentient->ent);
     if (ppVar3 == (playerState_s *)0x0) goto LAB_1411f037a;
     sVar4 = (short)(ppVar3->movingPlatforms).m_movingPlatformEntity;
   }
@@ -515,19 +513,19 @@ SentientInfo_SetLastKnownPos(sentient_info_t *param_1,sentient_s *param_2,vec3_t
   }
 LAB_1411f037a:
   if (pgVar5 == (gentity_s *)0x0) {
-    (param_1->vLastKnownLocalPos).v[0] = param_3->v[0];
-    (param_1->vLastKnownLocalPos).v[1] = param_3->v[1];
-    (param_1->vLastKnownLocalPos).v[2] = param_3->v[2];
-    param_1->lastKnownGroundEntNum = 0x7ff;
+    (pInfo->vLastKnownLocalPos).v[0] = vLastKnownPos->v[0];
+    (pInfo->vLastKnownLocalPos).v[1] = vLastKnownPos->v[1];
+    (pInfo->vLastKnownLocalPos).v[2] = vLastKnownPos->v[2];
+    pInfo->lastKnownGroundEntNum = 0x7ff;
   }
   else {
     AnglesToAxis(&(pgVar5->r).currentAngles,&local_88);
     MatrixInverse(&local_88,&local_60);
-    local_98.v[0] = param_3->v[0] - (pgVar5->r).currentOrigin.v[0];
-    local_98.v[1] = param_3->v[1] - (pgVar5->r).currentOrigin.v[1];
-    local_98.v[2] = param_3->v[2] - (pgVar5->r).currentOrigin.v[2];
-    MatrixTransformVector(&local_98,&local_60,&param_1->vLastKnownLocalPos);
-    param_1->lastKnownGroundEntNum = sVar4;
+    local_98.v[0] = vLastKnownPos->v[0] - (pgVar5->r).currentOrigin.v[0];
+    local_98.v[1] = vLastKnownPos->v[1] - (pgVar5->r).currentOrigin.v[1];
+    local_98.v[2] = vLastKnownPos->v[2] - (pgVar5->r).currentOrigin.v[2];
+    MatrixTransformVector(&local_98,&local_60,&pInfo->vLastKnownLocalPos);
+    pInfo->lastKnownGroundEntNum = sVar4;
   }
   return;
 }
@@ -580,19 +578,19 @@ void __thiscall AICommonInterface::ClearPath(AICommonInterface *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::GetPathFinalGoal(AICommonInterface *this,vec3_t *param_1)
+void __thiscall AICommonInterface::GetPathFinalGoal(AICommonInterface *this,vec3_t *vFinalGoal)
 
 {
-  AINavigator *pAVar1;
-  bool bVar2;
+  AINavigator *pNav;
+  bool bVar1;
   
-  bVar2 = AINavigator::ShouldPathOutOfBounds(this->m_pAI->pNavigator);
-  pAVar1 = this->m_pAI->pNavigator;
-  if (bVar2) {
-    Nav_GetRequestedGoalPos(pAVar1,param_1);
+  bVar1 = AINavigator::ShouldPathOutOfBounds(this->m_pAI->pNavigator);
+  pNav = this->m_pAI->pNavigator;
+  if (bVar1) {
+    Nav_GetRequestedGoalPos(pNav,vFinalGoal);
     return;
   }
-  Nav_GetGoalPos(pAVar1,param_1);
+  Nav_GetGoalPos(pNav,vFinalGoal);
   return;
 }
 
@@ -614,7 +612,7 @@ void __thiscall AICommonInterface::GetPathFinalGoal(AICommonInterface *this,vec3
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::DissociateSentient(AICommonInterface *this,sentient_s *param_1)
+void __thiscall AICommonInterface::DissociateSentient(AICommonInterface *this,sentient_s *other)
 
 {
   gentity_s *pgVar1;
@@ -630,7 +628,7 @@ void __thiscall AICommonInterface::DissociateSentient(AICommonInterface *this,se
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (this->m_pAI->sentient == param_1) {
+  if (this->m_pAI->sentient == other) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient != other)","%s");
@@ -643,13 +641,13 @@ void __thiscall AICommonInterface::DissociateSentient(AICommonInterface *this,se
   psVar2 = this->m_pAI->sentient;
   if (((psVar2 != (sentient_s *)0x0) && (psVar2->ai != (ai_common_t *)0x0)) &&
      (this->m_pAI->ent != (gentity_s *)0x0)) {
-    SentientInfo_Clear(psVar2,param_1);
+    SentientInfo_Clear(psVar2,other);
     psVar2 = GetTargetSentient(this);
-    if (param_1 == psVar2) {
+    if (other == psVar2) {
       Sentient_SetEnemy(this->m_pAI->sentient,(gentity_s *)0x0,1,1);
     }
     pgVar1 = this->m_pAI->ent;
-    if ((param_1->ent->s).number == (pgVar1->s).otherEntityNum) {
+    if ((other->ent->s).number == (pgVar1->s).otherEntityNum) {
       (pgVar1->s).otherEntityNum = 0x7ff;
     }
   }
@@ -679,7 +677,7 @@ void __thiscall AICommonInterface::DissociateSentient(AICommonInterface *this,se
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::GetTargetPosition(AICommonInterface *this,vec3_t *param_1)
+void __thiscall AICommonInterface::GetTargetPosition(AICommonInterface *this,vec3_t *position)
 
 {
   ushort uVar1;
@@ -727,9 +725,9 @@ void __thiscall AICommonInterface::GetTargetPosition(AICommonInterface *this,vec
     }
     if ((psVar2->targetEnt).number != 0) {
       pgVar3 = EntHandle::ent(&this->m_pAI->sentient->targetEnt);
-      param_1->v[0] = (pgVar3->r).currentOrigin.v[0];
-      param_1->v[1] = (pgVar3->r).currentOrigin.v[1];
-      param_1->v[2] = (pgVar3->r).currentOrigin.v[2];
+      position->v[0] = (pgVar3->r).currentOrigin.v[0];
+      position->v[1] = (pgVar3->r).currentOrigin.v[1];
+      position->v[2] = (pgVar3->r).currentOrigin.v[2];
       return;
     }
   }
@@ -857,10 +855,10 @@ bool __thiscall AICommonInterface::AllSecondaryTargetsForward(AICommonInterface 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::GetTargetLookPosition(AICommonInterface *this,vec3_t *param_1)
+void __thiscall AICommonInterface::GetTargetLookPosition(AICommonInterface *this,vec3_t *position)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -872,17 +870,17 @@ void __thiscall AICommonInterface::GetTargetLookPosition(AICommonInterface *this
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x131,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  pgVar1 = GetTargetEntity(this);
-  if (pgVar1 == (gentity_s *)0x0) {
+  ent = GetTargetEntity(this);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x134,
                        ASSERT_TYPE_ASSERT,"(targetEnt)","%s");
   }
-  if (pgVar1->sentient != (sentient_s *)0x0) {
-    Sentient_GetEyePosition(pgVar1->sentient,param_1);
+  if (ent->sentient != (sentient_s *)0x0) {
+    Sentient_GetEyePosition(ent->sentient,position);
     return;
   }
-  G_Utils_EntityCentroid(pgVar1,param_1);
+  G_Utils_EntityCentroid(ent,position);
   return;
 }
 
@@ -911,20 +909,20 @@ void __thiscall AICommonInterface::GetTargetLookPosition(AICommonInterface *this
 
 void __thiscall
 AICommonInterface::NotifyKnownEvent
-          (AICommonInterface *this,gentity_s *param_1,vec3_t *param_2,uchar param_3,int param_4)
+          (AICommonInterface *this,gentity_s *pOther,vec3_t *position,uchar reason,int time)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_AddVector(psVar1,param_2->v);
-  Scr_AddInt(psVar1,param_4);
-  Scr_AddInt(psVar1,(uint)param_3);
-  if (param_1 == (gentity_s *)0x0) {
-    Scr_AddUndefined(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_AddVector(scrContext,position->v);
+  Scr_AddInt(scrContext,time);
+  Scr_AddInt(scrContext,(uint)reason);
+  if (pOther == (gentity_s *)0x0) {
+    Scr_AddUndefined(scrContext);
   }
   else {
-    GScr_AddEntity(param_1);
+    GScr_AddEntity(pOther);
   }
   GScr_Notify(this->m_pAI->ent,scr_const.known_event,4);
   return;
@@ -957,14 +955,14 @@ AICommonInterface::NotifyKnownEvent
 
 void __thiscall
 AICommonInterface::SentientInfo_Copy
-          (AICommonInterface *this,ai_common_t *param_1,int param_2,uchar param_3)
+          (AICommonInterface *this,ai_common_t *pFrom,int index,uchar reason)
 
 {
-  int iVar1;
+  int value;
+  sentient_info_t *psVar1;
   sentient_info_t *psVar2;
-  sentient_info_t *psVar3;
-  gentity_s *pgVar4;
-  scrContext_t *psVar5;
+  gentity_s *ent;
+  scrContext_t *scrContext;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   ulonglong local_38;
@@ -980,34 +978,34 @@ AICommonInterface::SentientInfo_Copy
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"( m_pAI->sentientInfo )","%s");
   }
-  if (param_1 == (ai_common_t *)0x0) {
+  if (pFrom == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"( pFrom )","%s");
   }
-  psVar2 = param_1->sentientInfo;
-  psVar3 = this->m_pAI->sentientInfo;
-  if (psVar3[param_2].lastKnownPosTime < psVar2[param_2].lastKnownPosTime) {
-    psVar3[param_2].lastKnownPosTime = psVar2[param_2].lastKnownPosTime;
-    psVar3[param_2].vLastKnownLocalPos.v[0] = psVar2[param_2].vLastKnownLocalPos.v[0];
-    psVar3[param_2].vLastKnownLocalPos.v[1] = psVar2[param_2].vLastKnownLocalPos.v[1];
-    psVar3[param_2].vLastKnownLocalPos.v[2] = psVar2[param_2].vLastKnownLocalPos.v[2];
-    psVar3[param_2].lastKnownGroundEntNum = psVar2[param_2].lastKnownGroundEntNum;
-    psVar3[param_2].pLastKnownNode = psVar2[param_2].pLastKnownNode;
-    psVar3[param_2].lastKnownTacPoint = psVar2[param_2].lastKnownTacPoint;
-    psVar3[param_2].lastKnownReason = param_3;
-    SentientInfo_GetLastKnownPos(this->m_pAI->sentientInfo + param_2,&local_48);
-    pgVar4 = this->m_pAI->ent;
-    iVar1 = this->m_pAI->sentientInfo[param_2].lastKnownPosTime;
-    psVar5 = ScriptContext_Server();
-    Scr_AddVector(psVar5,local_48.v);
-    Scr_AddInt(psVar5,iVar1);
-    Scr_AddInt(psVar5,(uint)param_3);
-    if (pgVar4 == (gentity_s *)0x0) {
-      Scr_AddUndefined(psVar5);
+  psVar1 = pFrom->sentientInfo;
+  psVar2 = this->m_pAI->sentientInfo;
+  if (psVar2[index].lastKnownPosTime < psVar1[index].lastKnownPosTime) {
+    psVar2[index].lastKnownPosTime = psVar1[index].lastKnownPosTime;
+    psVar2[index].vLastKnownLocalPos.v[0] = psVar1[index].vLastKnownLocalPos.v[0];
+    psVar2[index].vLastKnownLocalPos.v[1] = psVar1[index].vLastKnownLocalPos.v[1];
+    psVar2[index].vLastKnownLocalPos.v[2] = psVar1[index].vLastKnownLocalPos.v[2];
+    psVar2[index].lastKnownGroundEntNum = psVar1[index].lastKnownGroundEntNum;
+    psVar2[index].pLastKnownNode = psVar1[index].pLastKnownNode;
+    psVar2[index].lastKnownTacPoint = psVar1[index].lastKnownTacPoint;
+    psVar2[index].lastKnownReason = reason;
+    SentientInfo_GetLastKnownPos(this->m_pAI->sentientInfo + index,&local_48);
+    ent = this->m_pAI->ent;
+    value = this->m_pAI->sentientInfo[index].lastKnownPosTime;
+    scrContext = ScriptContext_Server();
+    Scr_AddVector(scrContext,local_48.v);
+    Scr_AddInt(scrContext,value);
+    Scr_AddInt(scrContext,(uint)reason);
+    if (ent == (gentity_s *)0x0) {
+      Scr_AddUndefined(scrContext);
     }
     else {
-      GScr_AddEntity(pgVar4);
+      GScr_AddEntity(ent);
     }
     GScr_Notify(this->m_pAI->ent,scr_const.known_event,4);
   }
@@ -1033,18 +1031,18 @@ AICommonInterface::SentientInfo_Copy
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-AI_IsInsideArc(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-              float param_6)
+AI_IsInsideArc(gentity_s *self,vec3_t *origin,float radius,float angle0,float angle1,
+              float halfHeight)
 
 {
   int iVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  iVar1 = IsPosInsideArc(&(param_1->r).currentOrigin,15.0,param_2,param_3,param_4,param_5,param_6);
+  iVar1 = IsPosInsideArc(&(self->r).currentOrigin,15.0,origin,radius,angle0,angle1,halfHeight);
   return iVar1 != 0;
 }
 
@@ -1052,19 +1050,19 @@ AI_IsInsideArc(gentity_s *param_1,vec3_t *param_2,float param_3,float param_4,fl
 // 1411ED440  AI_ComparePointsInternal  (game/ai_common.cpp:378)
 
 bool __cdecl
-AI_ComparePointsInternal(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,bool param_5)
+AI_ComparePointsInternal(vec3_t *vPoint1,vec3_t *vPoint2,float heightDistSQ,float distSQ,bool is3D)
 
 {
-  if (param_5) {
-    return (param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-           (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]) +
-           (param_2->v[2] - param_1->v[2]) * (param_2->v[2] - param_1->v[2]) <= param_4;
+  if (is3D) {
+    return (vPoint2->v[1] - vPoint1->v[1]) * (vPoint2->v[1] - vPoint1->v[1]) +
+           (vPoint2->v[0] - vPoint1->v[0]) * (vPoint2->v[0] - vPoint1->v[0]) +
+           (vPoint2->v[2] - vPoint1->v[2]) * (vPoint2->v[2] - vPoint1->v[2]) <= distSQ;
   }
-  if (param_3 < (param_1->v[2] - param_2->v[2]) * (param_1->v[2] - param_2->v[2])) {
+  if (heightDistSQ < (vPoint1->v[2] - vPoint2->v[2]) * (vPoint1->v[2] - vPoint2->v[2])) {
     return false;
   }
-  return (param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-         (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]) <= param_4;
+  return (vPoint2->v[1] - vPoint1->v[1]) * (vPoint2->v[1] - vPoint1->v[1]) +
+         (vPoint2->v[0] - vPoint1->v[0]) * (vPoint2->v[0] - vPoint1->v[0]) <= distSQ;
 }
 
 
@@ -1087,7 +1085,7 @@ AI_ComparePointsInternal(vec3_t *param_1,vec3_t *param_2,float param_3,float par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl AI_PointNearNode(ai_common_t *param_1,vec3_t *param_2,pathnode_t *param_3)
+bool __cdecl AI_PointNearNode(ai_common_t *self,vec3_t *vPoint,pathnode_t *node)
 
 {
   float fVar1;
@@ -1098,25 +1096,25 @@ bool __cdecl AI_PointNearNode(ai_common_t *param_1,vec3_t *param_2,pathnode_t *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if (((param_1 == (ai_common_t *)0x0) || (param_1->pNavigator == (AINavigator *)0x0)) ||
-     (cVar3 = (**(code **)(param_1->pNavigator->_padding_ + 0x248))(), cVar3 == '\0')) {
+  if (((self == (ai_common_t *)0x0) || (self->pNavigator == (AINavigator *)0x0)) ||
+     (cVar3 = (**(code **)(self->pNavigator->_padding_ + 0x248))(), cVar3 == '\0')) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  pathnode_t::GetPos(param_3,&local_28);
+  pathnode_t::GetPos(node,&local_28);
   if (bVar2) {
-    fVar1 = (local_28.v[1] - param_2->v[1]) * (local_28.v[1] - param_2->v[1]) +
-            (local_28.v[0] - param_2->v[0]) * (local_28.v[0] - param_2->v[0]) +
-            (local_28.v[2] - param_2->v[2]) * (local_28.v[2] - param_2->v[2]);
+    fVar1 = (local_28.v[1] - vPoint->v[1]) * (local_28.v[1] - vPoint->v[1]) +
+            (local_28.v[0] - vPoint->v[0]) * (local_28.v[0] - vPoint->v[0]) +
+            (local_28.v[2] - vPoint->v[2]) * (local_28.v[2] - vPoint->v[2]);
   }
   else {
-    if (6400.0 < (param_2->v[2] - local_28.v[2]) * (param_2->v[2] - local_28.v[2])) {
+    if (6400.0 < (vPoint->v[2] - local_28.v[2]) * (vPoint->v[2] - local_28.v[2])) {
       return false;
     }
-    fVar1 = (local_28.v[1] - param_2->v[1]) * (local_28.v[1] - param_2->v[1]) +
-            (local_28.v[0] - param_2->v[0]) * (local_28.v[0] - param_2->v[0]);
+    fVar1 = (local_28.v[1] - vPoint->v[1]) * (local_28.v[1] - vPoint->v[1]) +
+            (local_28.v[0] - vPoint->v[0]) * (local_28.v[0] - vPoint->v[0]);
   }
   return fVar1 <= 225.0;
 }
@@ -1140,13 +1138,13 @@ bool __cdecl AI_PointNearNode(ai_common_t *param_1,vec3_t *param_2,pathnode_t *p
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::PointNear(AICommonInterface *this,vec3_t *param_1,vec3_t *param_2)
+AICommonInterface::PointNear(AICommonInterface *this,vec3_t *vPoint,vec3_t *vGoalPos)
 
 {
   bool bVar1;
   
   bVar1 = Use3DPathing(this);
-  bVar1 = AI_ComparePointsInternal(param_1,param_2,6400.0,900.0,bVar1);
+  bVar1 = AI_ComparePointsInternal(vPoint,vGoalPos,6400.0,900.0,bVar1);
   return bVar1;
 }
 
@@ -1171,7 +1169,7 @@ AICommonInterface::PointNear(AICommonInterface *this,vec3_t *param_1,vec3_t *par
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::PointNearNode(AICommonInterface *this,vec3_t *param_1,pathnode_t *param_2)
+AICommonInterface::PointNearNode(AICommonInterface *this,vec3_t *vPoint,pathnode_t *node)
 
 {
   AINavigator *pAVar1;
@@ -1191,18 +1189,18 @@ AICommonInterface::PointNearNode(AICommonInterface *this,vec3_t *param_1,pathnod
   else {
     bVar3 = true;
   }
-  pathnode_t::GetPos(param_2,&local_28);
+  pathnode_t::GetPos(node,&local_28);
   if (bVar3) {
-    fVar2 = (local_28.v[1] - param_1->v[1]) * (local_28.v[1] - param_1->v[1]) +
-            (local_28.v[0] - param_1->v[0]) * (local_28.v[0] - param_1->v[0]) +
-            (local_28.v[2] - param_1->v[2]) * (local_28.v[2] - param_1->v[2]);
+    fVar2 = (local_28.v[1] - vPoint->v[1]) * (local_28.v[1] - vPoint->v[1]) +
+            (local_28.v[0] - vPoint->v[0]) * (local_28.v[0] - vPoint->v[0]) +
+            (local_28.v[2] - vPoint->v[2]) * (local_28.v[2] - vPoint->v[2]);
   }
   else {
-    if (6400.0 < (param_1->v[2] - local_28.v[2]) * (param_1->v[2] - local_28.v[2])) {
+    if (6400.0 < (vPoint->v[2] - local_28.v[2]) * (vPoint->v[2] - local_28.v[2])) {
       return false;
     }
-    fVar2 = (local_28.v[1] - param_1->v[1]) * (local_28.v[1] - param_1->v[1]) +
-            (local_28.v[0] - param_1->v[0]) * (local_28.v[0] - param_1->v[0]);
+    fVar2 = (local_28.v[1] - vPoint->v[1]) * (local_28.v[1] - vPoint->v[1]) +
+            (local_28.v[0] - vPoint->v[0]) * (local_28.v[0] - vPoint->v[0]);
   }
   return fVar2 <= 225.0;
 }
@@ -1227,13 +1225,13 @@ AICommonInterface::PointNearNode(AICommonInterface *this,vec3_t *param_1,pathnod
 
 bool __thiscall
 AICommonInterface::PointNearPoint
-          (AICommonInterface *this,vec3_t *param_1,vec3_t *param_2,float param_3)
+          (AICommonInterface *this,vec3_t *vPoint,vec3_t *vGoalPos,float buffer)
 
 {
   bool bVar1;
   
   bVar1 = Use3DPathing(this);
-  bVar1 = AI_ComparePointsInternal(param_1,param_2,6400.0,param_3 * param_3,bVar1);
+  bVar1 = AI_ComparePointsInternal(vPoint,vGoalPos,6400.0,buffer * buffer,bVar1);
   return bVar1;
 }
 
@@ -1257,13 +1255,13 @@ AICommonInterface::PointNearPoint
 
 bool __thiscall
 AICommonInterface::PointNearPointSqDist
-          (AICommonInterface *this,vec3_t *param_1,vec3_t *param_2,float param_3)
+          (AICommonInterface *this,vec3_t *vPoint,vec3_t *vGoalPos,float bufferSq)
 
 {
   bool bVar1;
   
   bVar1 = Use3DPathing(this);
-  bVar1 = AI_ComparePointsInternal(param_1,param_2,6400.0,param_3,bVar1);
+  bVar1 = AI_ComparePointsInternal(vPoint,vGoalPos,6400.0,bufferSq,bVar1);
   return bVar1;
 }
 
@@ -1285,13 +1283,13 @@ AICommonInterface::PointNearPointSqDist
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AICommonInterface::PointAt(AICommonInterface *this,vec3_t *param_1,vec3_t *param_2)
+bool __thiscall AICommonInterface::PointAt(AICommonInterface *this,vec3_t *vPoint,vec3_t *vGoalPos)
 
 {
   bool bVar1;
   
   bVar1 = Use3DPathing(this);
-  bVar1 = AI_ComparePointsInternal(param_1,param_2,6400.0,4.0,bVar1);
+  bVar1 = AI_ComparePointsInternal(vPoint,vGoalPos,6400.0,4.0,bVar1);
   return bVar1;
 }
 
@@ -1315,26 +1313,27 @@ bool __thiscall AICommonInterface::PointAt(AICommonInterface *this,vec3_t *param
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::PointAtGoal(AICommonInterface *this,vec3_t *param_1,ai_goal_t *param_2)
+AICommonInterface::PointAtGoal(AICommonInterface *this,vec3_t *vPoint,ai_goal_t *goal)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  gentity_s *pgVar4;
+  uint physicsInstanceId;
+  gentity_s *ent;
   
   bVar1 = Use3DPathing(this);
   bVar1 = AI_ComparePointsInternal
-                    (param_1,&param_2->pos,param_2->height * param_2->height,
-                     param_2->radius * param_2->radius,bVar1);
+                    (vPoint,&goal->pos,goal->height * goal->height,goal->radius * goal->radius,bVar1
+                    );
   if (!bVar1) {
     return false;
   }
-  iVar2 = EntHandle::isDefined(&param_2->hVolume);
+  iVar2 = EntHandle::isDefined(&goal->hVolume);
   if (iVar2 != 0) {
-    pgVar4 = EntHandle::ent(&param_2->hVolume);
-    uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar4);
-    iVar2 = PhysicsQuery_LegacyEntityContactPoint(PHYSICS_WORLD_ID_FIRST,param_1,uVar3,pgVar4);
+    ent = EntHandle::ent(&goal->hVolume);
+    physicsInstanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,ent);
+    iVar2 = PhysicsQuery_LegacyEntityContactPoint
+                      (PHYSICS_WORLD_ID_FIRST,vPoint,physicsInstanceId,ent);
     if (iVar2 == 0) {
       return false;
     }
@@ -1362,16 +1361,16 @@ AICommonInterface::PointAtGoal(AICommonInterface *this,vec3_t *param_1,ai_goal_t
 
 bool __thiscall
 AICommonInterface::PointNearGoal
-          (AICommonInterface *this,vec3_t *param_1,ai_goal_t *param_2,float param_3)
+          (AICommonInterface *this,vec3_t *vPoint,ai_goal_t *goal,float buffer)
 
 {
   float fVar1;
   bool bVar2;
   
   bVar2 = Use3DPathing(this);
-  fVar1 = param_3 + param_2->radius;
+  fVar1 = buffer + goal->radius;
   bVar2 = AI_ComparePointsInternal
-                    (param_1,&param_2->pos,param_2->height * param_2->height,fVar1 * fVar1,bVar2);
+                    (vPoint,&goal->pos,goal->height * goal->height,fVar1 * fVar1,bVar2);
   return bVar2;
 }
 
@@ -1395,7 +1394,7 @@ AICommonInterface::PointNearGoal
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AICommonInterface::NearClaimNode(AICommonInterface *this,float param_1)
+bool __thiscall AICommonInterface::NearClaimNode(AICommonInterface *this,float dist)
 
 {
   pathnode_t *this_00;
@@ -1427,7 +1426,7 @@ LAB_1411ef4b7:
   }
   else {
     pathnode_t::GetPos(this_00,&local_38);
-    fVar6 = param_1 * param_1;
+    fVar6 = dist * dist;
     pgVar1 = this->m_pAI->ent;
     bVar5 = Use3DPathing(this);
     if (bVar5) {
@@ -1453,7 +1452,7 @@ LAB_1411ef4b7:
 
 void __cdecl
 AICommonInterface::SetGoal
-          (ai_goal_t *param_1,vec3_t *param_2,float param_3,float param_4,bool param_5)
+          (ai_goal_t *goal,vec3_t *vPoint,float fRadius,float fHeight,bool bEnforceMinHeight)
 
 {
   undefined1 auVar1 [16];
@@ -1462,35 +1461,35 @@ AICommonInterface::SetGoal
   undefined1 in_register_000012c4 [12];
   
   auVar1._4_12_ = in_register_00001284;
-  auVar1._0_4_ = param_3;
+  auVar1._0_4_ = fRadius;
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  if (param_1 == (ai_goal_t *)0x0) {
+  auVar2._0_4_ = fHeight;
+  if (goal == (ai_goal_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x1fa,
                        ASSERT_TYPE_ASSERT,"(goal)","%s");
   }
-  (param_1->pos).v[0] = param_2->v[0];
-  (param_1->pos).v[1] = param_2->v[1];
-  (param_1->pos).v[2] = param_2->v[2];
-  if (param_3 < 0.0) {
+  (goal->pos).v[0] = vPoint->v[0];
+  (goal->pos).v[1] = vPoint->v[1];
+  (goal->pos).v[2] = vPoint->v[2];
+  if (fRadius < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"(radius >= 0)","%s");
   }
   auVar1 = vmaxss_avx(auVar1,ZEXT416(0x40800000));
-  param_1->radius = auVar1._0_4_;
-  if (param_4 < 0.0) {
+  goal->radius = auVar1._0_4_;
+  if (fHeight < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(height >= 0)","%s");
   }
-  if (param_5) {
+  if (bEnforceMinHeight) {
     auVar1 = vmaxss_avx(auVar2,ZEXT416(0x42a00000));
-    param_1->height = auVar1._0_4_;
+    goal->height = auVar1._0_4_;
   }
   else {
-    param_1->height = param_4;
+    goal->height = fHeight;
   }
   return;
 }
@@ -1498,56 +1497,56 @@ AICommonInterface::SetGoal
 
 // 1411F0930  SetGoalRadius  (game/ai_common.cpp:515)
 
-void __cdecl AICommonInterface::SetGoalRadius(ai_goal_t *param_1,float param_2)
+void __cdecl AICommonInterface::SetGoalRadius(ai_goal_t *goal,float radius)
 
 {
   undefined1 auVar1 [16];
   undefined1 in_register_00001244 [12];
   
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
-  if (param_1 == (ai_goal_t *)0x0) {
+  auVar1._0_4_ = radius;
+  if (goal == (ai_goal_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x206,
                        ASSERT_TYPE_ASSERT,"(goal)","%s");
   }
-  if (param_2 < 0.0) {
+  if (radius < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"(radius >= 0)","%s");
   }
   auVar1 = vmaxss_avx(auVar1,ZEXT416(0x40800000));
-  param_1->radius = auVar1._0_4_;
+  goal->radius = auVar1._0_4_;
   return;
 }
 
 
 // 1411F0830  SetGoalHeight  (game/ai_common.cpp:529)
 
-void __cdecl AICommonInterface::SetGoalHeight(ai_goal_t *param_1,float param_2,bool param_3)
+void __cdecl AICommonInterface::SetGoalHeight(ai_goal_t *goal,float height,bool bEnforceMin)
 
 {
   undefined1 auVar1 [16];
   undefined1 in_register_00001244 [12];
   
   auVar1._4_12_ = in_register_00001244;
-  auVar1._0_4_ = param_2;
-  if (param_1 == (ai_goal_t *)0x0) {
+  auVar1._0_4_ = height;
+  if (goal == (ai_goal_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(goal)","%s");
   }
-  if (param_2 < 0.0) {
+  if (height < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(height >= 0)","%s");
   }
-  if (param_3) {
+  if (bEnforceMin) {
     auVar1 = vmaxss_avx(auVar1,ZEXT416(0x42a00000));
-    param_1->height = auVar1._0_4_;
+    goal->height = auVar1._0_4_;
   }
   else {
-    param_1->height = param_2;
+    goal->height = height;
   }
   return;
 }
@@ -1572,14 +1571,14 @@ void __cdecl AICommonInterface::SetGoalHeight(ai_goal_t *param_1,float param_2,b
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AI_GetDropToFloorPosition(gentity_s *param_1,vec3_t *param_2)
+int __cdecl AI_GetDropToFloorPosition(gentity_s *ent,vec3_t *inOutPosition)
 
 {
   entityType_s eVar1;
-  gclient_s *pgVar2;
-  EffectiveStance EVar3;
-  int iVar4;
-  float fVar5;
+  gclient_s *ps;
+  EffectiveStance effStance;
+  int contentmask;
+  float fVar2;
   undefined1 auStackY_108 [32];
   vec3_t local_d8;
   vec3_t local_c8;
@@ -1588,20 +1587,20 @@ int __cdecl AI_GetDropToFloorPosition(gentity_s *param_1,vec3_t *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  local_d8.v[0] = param_2->v[0];
-  local_d8.v[1] = param_2->v[1];
-  local_d8.v[2] = param_2->v[2];
-  pgVar2 = param_1->client;
+  local_d8.v[0] = inOutPosition->v[0];
+  local_d8.v[1] = inOutPosition->v[1];
+  local_d8.v[2] = inOutPosition->v[2];
+  ps = ent->client;
   local_c8.v[0] = local_d8.v[0];
   local_c8.v[1] = local_d8.v[1];
   local_c8.v[2] = local_d8.v[2];
-  if (pgVar2 == (gclient_s *)0x0) {
-    eVar1 = (param_1->s).eType;
+  if (ps == (gclient_s *)0x0) {
+    eVar1 = (ent->s).eType;
     if ((2 < (ushort)(eVar1 - ET_ACTOR)) && (eVar1 != ET_SCRIPTMOVER)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x241,
@@ -1609,30 +1608,30 @@ int __cdecl AI_GetDropToFloorPosition(gentity_s *param_1,vec3_t *param_2)
                          "(ent->s.eType == ET_ACTOR || ent->s.eType == ET_ACTOR_CORPSE || ent->s.eType == ET_ACTOR_SPAWNER || ent->s.eType == ET_SCRIPTMOVER)"
                          ,"%s");
     }
-    fVar5 = 72.0;
-    iVar4 = 0x20011;
+    fVar2 = 72.0;
+    contentmask = 0x20011;
   }
   else {
-    EVar3 = PM_GetEffectiveStance(&pgVar2->ps);
-    fVar5 = BG_Suit_GetBoundsHeight(&pgVar2->ps,EVar3);
-    iVar4 = 0x10011;
-    if (fVar5 < 30.0) {
+    effStance = PM_GetEffectiveStance(&ps->ps);
+    fVar2 = BG_Suit_GetBoundsHeight(&ps->ps,effStance);
+    contentmask = 0x10011;
+    if (fVar2 < 30.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x248,
                          ASSERT_TYPE_ASSERT,"(height >= radius * 2.f)","%s");
     }
   }
-  local_d8.v[2] = (fVar5 + local_d8.v[2]) - 30.0;
+  local_d8.v[2] = (fVar2 + local_d8.v[2]) - 30.0;
   local_c8.v[2] = local_c8.v[2] + -800.0;
   local_b8._0_8_ = 0;
   local_b8._8_8_ = 0x4170000041700000;
   local_b8._16_4_ = 15.0;
   local_b8._20_4_ = 15.0;
-  G_Main_TraceCapsule(&local_98,&local_d8,&local_c8,(Bounds *)local_b8,0x7ff,iVar4);
+  G_Main_TraceCapsule(&local_98,&local_d8,&local_c8,(Bounds *)local_b8,0x7ff,contentmask);
   if (local_98.startsolid == false) {
-    param_2->v[0] = (local_c8.v[0] - local_d8.v[0]) * local_98.fraction + local_d8.v[0];
-    param_2->v[1] = (local_c8.v[1] - local_d8.v[1]) * local_98.fraction + local_d8.v[1];
-    param_2->v[2] = (local_c8.v[2] - local_d8.v[2]) * local_98.fraction + local_d8.v[2];
+    inOutPosition->v[0] = (local_c8.v[0] - local_d8.v[0]) * local_98.fraction + local_d8.v[0];
+    inOutPosition->v[1] = (local_c8.v[1] - local_d8.v[1]) * local_98.fraction + local_d8.v[1];
+    inOutPosition->v[2] = (local_c8.v[2] - local_d8.v[2]) * local_98.fraction + local_d8.v[2];
   }
   return (uint)(local_98.startsolid == false);
 }
@@ -1655,17 +1654,17 @@ int __cdecl AI_GetDropToFloorPosition(gentity_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AI_DropToFloor(gentity_s *param_1)
+int __cdecl AI_DropToFloor(gentity_s *ent)
 
 {
   int iVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  iVar1 = AI_GetDropToFloorPosition(param_1,&(param_1->r).currentOrigin);
+  iVar1 = AI_GetDropToFloorPosition(ent,&(ent->r).currentOrigin);
   return iVar1;
 }
 
@@ -1676,8 +1675,7 @@ int __cdecl AI_DropToFloor(gentity_s *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl
-AI_DropPointToFloorInternal(vec3_t *param_1,Bounds *param_2,int param_3,vec3_t *param_4)
+void __cdecl AI_DropPointToFloorInternal(vec3_t *point,Bounds *bounds,int useUp,vec3_t *up)
 
 {
   float fVar1;
@@ -1688,28 +1686,28 @@ AI_DropPointToFloorInternal(vec3_t *param_1,Bounds *param_2,int param_3,vec3_t *
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_b8.v[0] = param_1->v[0];
-  local_b8.v[1] = param_1->v[1];
-  fVar1 = param_1->v[2];
-  if (param_3 == 0) {
+  local_b8.v[0] = point->v[0];
+  local_b8.v[1] = point->v[1];
+  fVar1 = point->v[2];
+  if (useUp == 0) {
     local_b8.v[2] = fVar1 + 18.0;
     local_a8.v[2] = fVar1 - 800.0;
     local_a8.v[0] = local_b8.v[0];
     local_a8.v[1] = local_b8.v[1];
   }
   else {
-    local_b8.v[2] = fVar1 + param_4->v[2] * 18.0;
-    local_a8.v[0] = local_b8.v[0] - param_4->v[0] * 18.0;
-    local_a8.v[1] = local_b8.v[1] - param_4->v[1] * 18.0;
-    local_a8.v[2] = fVar1 - param_4->v[2] * 18.0;
-    local_b8.v[0] = param_4->v[0] * 18.0 + local_b8.v[0];
-    local_b8.v[1] = local_b8.v[1] + param_4->v[1] * 18.0;
+    local_b8.v[2] = fVar1 + up->v[2] * 18.0;
+    local_a8.v[0] = local_b8.v[0] - up->v[0] * 18.0;
+    local_a8.v[1] = local_b8.v[1] - up->v[1] * 18.0;
+    local_a8.v[2] = fVar1 - up->v[2] * 18.0;
+    local_b8.v[0] = up->v[0] * 18.0 + local_b8.v[0];
+    local_b8.v[1] = local_b8.v[1] + up->v[1] * 18.0;
   }
-  G_Main_TraceCapsule(&local_98,&local_b8,&local_a8,param_2,0x7ff,0x20011);
+  G_Main_TraceCapsule(&local_98,&local_b8,&local_a8,bounds,0x7ff,0x20011);
   if ((local_98.allsolid == false) && (local_98.startsolid == false)) {
-    param_1->v[0] = (local_a8.v[0] - local_b8.v[0]) * local_98.fraction + local_b8.v[0];
-    param_1->v[1] = (local_a8.v[1] - local_b8.v[1]) * local_98.fraction + local_b8.v[1];
-    param_1->v[2] = (local_a8.v[2] - local_b8.v[2]) * local_98.fraction + local_b8.v[2];
+    point->v[0] = (local_a8.v[0] - local_b8.v[0]) * local_98.fraction + local_b8.v[0];
+    point->v[1] = (local_a8.v[1] - local_b8.v[1]) * local_98.fraction + local_b8.v[1];
+    point->v[2] = (local_a8.v[2] - local_b8.v[2]) * local_98.fraction + local_b8.v[2];
   }
   return;
 }
@@ -1717,20 +1715,20 @@ AI_DropPointToFloorInternal(vec3_t *param_1,Bounds *param_2,int param_3,vec3_t *
 
 // 1411ED7B0  AI_DropPointToFloor  (game/ai_common.cpp:636)
 
-void __cdecl AI_DropPointToFloor(vec3_t *param_1,Bounds *param_2)
+void __cdecl AI_DropPointToFloor(vec3_t *point,Bounds *bounds)
 
 {
-  AI_DropPointToFloorInternal(param_1,param_2,0,&vec3_origin);
+  AI_DropPointToFloorInternal(point,bounds,0,&vec3_origin);
   return;
 }
 
 
 // 1411ED990  AI_DropPointToFloorNonWorldUp  (game/ai_common.cpp:642)
 
-void __cdecl AI_DropPointToFloorNonWorldUp(vec3_t *param_1,Bounds *param_2,vec3_t *param_3)
+void __cdecl AI_DropPointToFloorNonWorldUp(vec3_t *point,Bounds *bounds,vec3_t *up)
 
 {
-  AI_DropPointToFloorInternal(param_1,param_2,1,param_3);
+  AI_DropPointToFloorInternal(point,bounds,1,up);
   return;
 }
 
@@ -1815,19 +1813,19 @@ gentity_s * __thiscall AICommonInterface::GetTurretUsed(AICommonInterface *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AICommonInterface::RemoveEntRefs(ai_common_t *param_1)
+void __cdecl AICommonInterface::RemoveEntRefs(ai_common_t *self)
 
 {
   EntHandle *this;
   longlong lVar1;
   
-  if (param_1 == (ai_common_t *)0x0) {
+  if (self == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  SentientHandle::setSentient(&(param_1->threat).pFavoriteEnemy,(sentient_s *)0x0);
-  this = &(param_1->threat).secondaryTargets[0].entity;
+  SentientHandle::setSentient(&(self->threat).pFavoriteEnemy,(sentient_s *)0x0);
+  this = &(self->threat).secondaryTargets[0].entity;
   lVar1 = 2;
   do {
     EntHandle::setEnt(this,(gentity_s *)0x0);
@@ -1871,7 +1869,8 @@ void __cdecl AICommonInterface::RemoveEntRefs(ai_common_t *param_1)
 
 void __thiscall
 AICommonInterface::BlendOldVelocityWithMoveDelta
-          (AICommonInterface *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (AICommonInterface *this,vec3_t *myPos,vec3_t *currentMoveDelta,vec3_t *desiredMoveDelta,
+          vec3_t *outBlendedMoveDelta)
 
 {
   float fVar1;
@@ -1911,18 +1910,18 @@ AICommonInterface::BlendOldVelocityWithMoveDelta
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x2af,
                        ASSERT_TYPE_ASSERT,"(Is3D())","%s");
   }
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar1 = param_3->v[1];
-  fVar2 = param_3->v[0];
-  fVar3 = param_3->v[2];
+  fVar1 = desiredMoveDelta->v[1];
+  fVar2 = desiredMoveDelta->v[0];
+  fVar3 = desiredMoveDelta->v[2];
   auVar20 = ZEXT464(0x3f800000);
   auVar21 = ZEXT464(0x80000000);
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)level.frameDuration));
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)::level.frameDuration));
   fVar5 = auVar4._0_4_ * 0.011;
   auVar18 = ZEXT464((uint)fVar5);
   auVar14 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3));
@@ -1938,9 +1937,9 @@ AICommonInterface::BlendOldVelocityWithMoveDelta
     }
     fVar19 = 0.0;
     while( true ) {
-      fVar6 = param_3->v[1] - param_2->v[1];
-      fVar7 = param_3->v[2] - param_2->v[2];
-      fVar8 = param_3->v[0] - param_2->v[0];
+      fVar6 = desiredMoveDelta->v[1] - currentMoveDelta->v[1];
+      fVar7 = desiredMoveDelta->v[2] - currentMoveDelta->v[2];
+      fVar8 = desiredMoveDelta->v[0] - currentMoveDelta->v[0];
       fVar15 = SQRT(fVar6 * fVar6 + fVar8 * fVar8 + fVar7 * fVar7);
       fVar17 = auVar18._0_4_;
       auVar4 = vcmpss_avx(ZEXT416((uint)fVar15),auVar21._0_16_,2);
@@ -1950,9 +1949,9 @@ AICommonInterface::BlendOldVelocityWithMoveDelta
       fVar6 = fVar6 * fVar13;
       fVar7 = fVar7 * fVar13;
       if (fVar15 < fVar17) {
-        param_4->v[0] = param_3->v[0];
-        param_4->v[1] = param_3->v[1];
-        param_4->v[2] = param_3->v[2];
+        outBlendedMoveDelta->v[0] = desiredMoveDelta->v[0];
+        outBlendedMoveDelta->v[1] = desiredMoveDelta->v[1];
+        outBlendedMoveDelta->v[2] = desiredMoveDelta->v[2];
         return;
       }
       if (fVar17 <= fVar19) {
@@ -1968,26 +1967,26 @@ AICommonInterface::BlendOldVelocityWithMoveDelta
                            "( Vec3LengthSq( currentMoveDeltaToDesired ) ) > ( 0.0f )",
                            "%s > %s\n\t%g, %g");
       }
-      fVar13 = fVar8 * fVar17 + param_2->v[0];
-      param_4->v[0] = fVar13;
-      fVar15 = fVar6 * fVar17 + param_2->v[1];
-      param_4->v[1] = fVar15;
-      fVar17 = fVar7 * fVar17 + param_2->v[2];
-      param_4->v[2] = fVar17;
-      fVar8 = param_2->v[0];
-      fVar6 = param_2->v[1];
-      fVar7 = param_2->v[2];
+      fVar13 = fVar8 * fVar17 + currentMoveDelta->v[0];
+      outBlendedMoveDelta->v[0] = fVar13;
+      fVar15 = fVar6 * fVar17 + currentMoveDelta->v[1];
+      outBlendedMoveDelta->v[1] = fVar15;
+      fVar17 = fVar7 * fVar17 + currentMoveDelta->v[2];
+      outBlendedMoveDelta->v[2] = fVar17;
+      fVar8 = currentMoveDelta->v[0];
+      fVar6 = currentMoveDelta->v[1];
+      fVar7 = currentMoveDelta->v[2];
       auVar14 = ZEXT416((uint)SQRT(fVar8 * fVar8 + fVar6 * fVar6 + fVar7 * fVar7));
       auVar4 = vcmpss_avx(auVar14,auVar21._0_16_,2);
       auVar4 = vblendvps_avx(auVar14,auVar20._0_16_,auVar4);
       fVar16 = auVar20._0_4_ / auVar4._0_4_;
       if (0.95 <= fVar8 * fVar16 * fVar2 * fVar12 + fVar6 * fVar16 * fVar1 * fVar12 +
                   fVar7 * fVar16 * fVar3 * fVar12) break;
-      local_f0.v[0] = fVar13 + param_1->v[0];
-      local_f0.v[1] = fVar15 + param_1->v[1];
-      local_f0.v[2] = fVar17 + param_1->v[2];
+      local_f0.v[0] = fVar13 + myPos->v[0];
+      local_f0.v[1] = fVar15 + myPos->v[1];
+      local_f0.v[2] = fVar17 + myPos->v[2];
       bVar10 = Nav3D_IsStraightLineReachable
-                         (*(nav_space_s **)(lVar11 + 0x10),param_1,&local_f0,
+                         (*(nav_space_s **)(lVar11 + 0x10),myPos,&local_f0,
                           (Path3DSpec *)(lVar11 + 0xdc));
       auVar4 = vpcmpeqd_avx(ZEXT416((uint)bVar10),ZEXT416(0));
       auVar4 = vblendvps_avx(auVar18._0_16_,ZEXT416((uint)(auVar18._0_4_ + fVar5)),auVar4);
@@ -2062,14 +2061,14 @@ bool __thiscall AICommonInterface::Use3DPathing(AICommonInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl AI_DissociateAIFromEnt(gentity_s *param_1)
+void __cdecl AI_DissociateAIFromEnt(gentity_s *victim)
 
 {
   sentient_s *psVar1;
   ai_common_t *paVar2;
   bool bVar3;
   bitarray<224> *pbVar4;
-  sentient_s *psVar5;
+  sentient_s *pPrevSentient;
   undefined1 auStackY_108 [32];
   undefined1 local_d8 [32];
   AIAgentInterface local_b8;
@@ -2080,12 +2079,12 @@ void __cdecl AI_DissociateAIFromEnt(gentity_s *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (victim->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_common.cpp",0x2f0,
                        ASSERT_TYPE_ASSERT,"( victim->sentient )","%s");
   }
-  psVar1 = param_1->sentient;
+  psVar1 = victim->sentient;
   bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar3) {
     pbVar4 = Com_TeamsSP_GetAllTeamFlags();
@@ -2097,12 +2096,12 @@ void __cdecl AI_DissociateAIFromEnt(gentity_s *param_1)
   local_58.array._8_8_ = *(undefined8 *)(pbVar4->array + 2);
   local_58.array._16_8_ = *(undefined8 *)(pbVar4->array + 4);
   local_58.array[6] = pbVar4->array[6];
-  psVar5 = Sentient_FirstSentient(&local_58);
+  pPrevSentient = Sentient_FirstSentient(&local_58);
   do {
-    if (psVar5 == (sentient_s *)0x0) {
+    if (pPrevSentient == (sentient_s *)0x0) {
       return;
     }
-    if ((psVar5 != psVar1) && (paVar2 = psVar5->ai, paVar2 != (ai_common_t *)0x0)) {
+    if ((pPrevSentient != psVar1) && (paVar2 = pPrevSentient->ai, paVar2 != (ai_common_t *)0x0)) {
       AIActorInterface::AIActorInterface((AIActorInterface *)local_d8);
       AIAgentInterface::AIAgentInterface(&local_b8);
       local_b8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -2121,7 +2120,7 @@ void __cdecl AI_DissociateAIFromEnt(gentity_s *param_1)
       }
       (**(code **)(local_68->_padding_ + 0x188))(local_68,psVar1);
     }
-    psVar5 = Sentient_NextSentient(psVar5,&local_58);
+    pPrevSentient = Sentient_NextSentient(pPrevSentient,&local_58);
   } while( true );
 }
 
@@ -2129,19 +2128,19 @@ void __cdecl AI_DissociateAIFromEnt(gentity_s *param_1)
 // 1411EDF90  AI_StringToStance  (game/ai_common.cpp:773)
 // global scr_const 14c9b4288 HighGlobal scr_string_t (4)
 
-ai_stance_e __cdecl AI_StringToStance(scr_string_t param_1)
+ai_stance_e __cdecl AI_StringToStance(scr_string_t stance)
 
 {
   ai_stance_e aVar1;
   
-  if (param_1 == scr_const.stand) {
+  if (stance == scr_const.stand) {
     return STANCE_STAND;
   }
-  if (param_1 == scr_const.crouch) {
+  if (stance == scr_const.crouch) {
     return STANCE_CROUCH;
   }
   aVar1 = STANCE_BAD;
-  if (param_1 == scr_const.prone) {
+  if (stance == scr_const.prone) {
     aVar1 = STANCE_PRONE;
   }
   return aVar1;
@@ -2151,19 +2150,19 @@ ai_stance_e __cdecl AI_StringToStance(scr_string_t param_1)
 // 1411EDF50  AI_StanceToString  (game/ai_common.cpp:784)
 // global scr_const 14c9b4288 HighGlobal scr_string_t (4)
 
-scr_string_t __cdecl AI_StanceToString(ai_stance_e param_1)
+scr_string_t __cdecl AI_StanceToString(ai_stance_e eStance)
 
 {
   scr_string_t sVar1;
   
-  if (param_1 == STANCE_STAND) {
+  if (eStance == STANCE_STAND) {
     return scr_const.stand;
   }
-  if (param_1 == STANCE_CROUCH) {
+  if (eStance == STANCE_CROUCH) {
     return scr_const.crouch;
   }
   sVar1 = scr_const._;
-  if (param_1 == STANCE_PRONE) {
+  if (eStance == STANCE_PRONE) {
     sVar1 = scr_const.prone;
   }
   return sVar1;
@@ -2172,7 +2171,7 @@ scr_string_t __cdecl AI_StanceToString(ai_stance_e param_1)
 
 // 1411EEA60  G_GetAngleIndex  (game/ai_common.cpp:797)
 
-int __cdecl G_GetAngleIndex(float param_1,float param_2)
+int __cdecl G_GetAngleIndex(float angle,float threshold)
 
 {
   float fVar1;
@@ -2180,12 +2179,12 @@ int __cdecl G_GetAngleIndex(float param_1,float param_2)
   
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
-  if (0.0 <= param_1) {
-    auVar2 = vroundss_avx(auVar2,ZEXT416((uint)((param_1 + param_2) * 0.022222223 + 4.0)),1);
+  if (0.0 <= angle) {
+    auVar2 = vroundss_avx(auVar2,ZEXT416((uint)((angle + threshold) * 0.022222223 + 4.0)),1);
     fVar1 = auVar2._0_4_;
   }
   else {
-    auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(((param_1 + 180.0) - param_2) * 0.022222223)),2);
+    auVar2 = vroundss_avx(auVar2,ZEXT416((uint)(((angle + 180.0) - threshold) * 0.022222223)),2);
     fVar1 = auVar2._0_4_;
   }
   auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
@@ -2198,7 +2197,8 @@ int __cdecl G_GetAngleIndex(float param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_GetAngleIndices(float param_1,float param_2,int *param_3,uint *param_4)
+void __cdecl
+G_GetAngleIndices(float angle,float threshold,int *outAngleIndices,uint *outAngleIndexCount)
 
 {
   undefined1 auVar1 [16];
@@ -2216,7 +2216,7 @@ void __cdecl G_GetAngleIndices(float param_1,float param_2,int *param_3,uint *pa
   ulonglong local_78;
   
   auVar7._4_60_ = in_register_00001204;
-  auVar7._0_4_ = param_1;
+  auVar7._0_4_ = angle;
   local_78 = __security_cookie ^ (ulonglong)local_a8;
   local_a0[0] = 0xc3340000;
   local_a0[1] = 0xc3070000;
@@ -2229,42 +2229,43 @@ void __cdecl G_GetAngleIndices(float param_1,float param_2,int *param_3,uint *pa
   local_a0[8] = 0x43340000;
   auVar9._0_12_ = ZEXT812(0);
   auVar9._12_4_ = 0;
-  if (0.0 <= param_1) {
+  if (0.0 <= angle) {
     auVar1 = vroundss_avx(ZEXT816(0) << 0x20,
-                          ZEXT416((uint)((param_1 + param_2) * 0.022222223 + 4.0)),1);
+                          ZEXT416((uint)((angle + threshold) * 0.022222223 + 4.0)),1);
     auVar1 = vroundss_avx(auVar9,ZEXT416((uint)(auVar1._0_4_ + 0.5)),1);
     fVar8 = auVar1._0_4_;
   }
   else {
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(((param_1 + 180.0) - param_2) * 0.022222223)),2)
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(((angle + 180.0) - threshold) * 0.022222223)),2)
     ;
     auVar1 = vroundss_avx(auVar9,ZEXT416((uint)(auVar1._0_4_ + 0.5)),1);
     fVar8 = auVar1._0_4_;
   }
   iVar2 = (int)fVar8;
   uVar4 = 1;
-  *param_3 = iVar2;
-  *param_4 = 1;
+  *outAngleIndices = iVar2;
+  *outAngleIndexCount = 1;
   auVar1 = vcmpss_avx(ZEXT416(local_a0[iVar2]),auVar7._0_16_,1);
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xc233999a),0),SUB6416(ZEXT464(0x4233999a),0),auVar1);
-  fVar8 = (auVar1._0_4_ + param_1) * 0.0027777778;
+  fVar8 = (auVar1._0_4_ + angle) * 0.0027777778;
   auVar6 = vroundss_avx(auVar9,ZEXT416((uint)(fVar8 + 0.5)),1);
   fVar8 = (fVar8 - auVar6._0_4_) * 360.0;
   if (0.0 <= fVar8) {
-    auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar8 + param_2) * 0.022222223 + 4.0)),1);
+    auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((fVar8 + threshold) * 0.022222223 + 4.0)),1);
     fVar8 = auVar6._0_4_;
   }
   else {
-    auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(((fVar8 + 180.0) - param_2) * 0.022222223)),2);
+    auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(((fVar8 + 180.0) - threshold) * 0.022222223)),2)
+    ;
     fVar8 = auVar6._0_4_;
   }
   auVar6 = vroundss_avx(auVar9,ZEXT416((uint)(fVar8 + 0.5)),1);
   if (iVar2 != (int)auVar6._0_4_) {
-    param_3[1] = (int)auVar6._0_4_;
-    *param_4 = *param_4 + 1;
-    uVar4 = *param_4;
+    outAngleIndices[1] = (int)auVar6._0_4_;
+    *outAngleIndexCount = *outAngleIndexCount + 1;
+    uVar4 = *outAngleIndexCount;
   }
-  fVar8 = (param_1 - auVar1._0_4_) * 0.0027777778;
+  fVar8 = (angle - auVar1._0_4_) * 0.0027777778;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar6._4_12_ = SUB1612(auVar1 << 0x40,4);
@@ -2272,13 +2273,13 @@ void __cdecl G_GetAngleIndices(float param_1,float param_2,int *param_3,uint *pa
   auVar1 = vroundss_avx(auVar9,auVar6,1);
   fVar8 = (fVar8 - auVar1._0_4_) * 360.0;
   if (0.0 <= fVar8) {
-    auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((param_2 + fVar8) * 0.022222223 + 4.0)),
-                          1);
+    auVar1 = vroundss_avx(ZEXT816(0) << 0x20,
+                          ZEXT416((uint)((threshold + fVar8) * 0.022222223 + 4.0)),1);
     fVar8 = auVar1._0_4_;
   }
   else {
     auVar1 = vroundss_avx(ZEXT816(0) << 0x20,
-                          ZEXT416((uint)(((fVar8 + 180.0) - param_2) * 0.022222223)),2);
+                          ZEXT416((uint)(((fVar8 + 180.0) - threshold) * 0.022222223)),2);
     fVar8 = auVar1._0_4_;
   }
   uVar3 = 0;
@@ -2286,15 +2287,15 @@ void __cdecl G_GetAngleIndices(float param_1,float param_2,int *param_3,uint *pa
   uVar5 = 0;
   if (uVar4 != 0) {
     do {
-      if (param_3[uVar3] == (int)auVar9._0_4_) {
+      if (outAngleIndices[uVar3] == (int)auVar9._0_4_) {
         return;
       }
-      uVar5 = *param_4;
+      uVar5 = *outAngleIndexCount;
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar5);
   }
-  param_3[uVar5] = (int)auVar9._0_4_;
-  *param_4 = *param_4 + 1;
+  outAngleIndices[uVar5] = (int)auVar9._0_4_;
+  *outAngleIndexCount = *outAngleIndexCount + 1;
   return;
 }
 

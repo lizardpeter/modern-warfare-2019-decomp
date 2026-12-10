@@ -9,7 +9,7 @@
 /* WARNING: Removing unreachable block (ram,0x000140f63090) */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_MapLoadErrors_AddMapLoadError(char *param_1,int param_2)
+void __cdecl Com_MapLoadErrors_AddMapLoadError(char *errorLine,int errorLineLen)
 
 {
   int iVar1;
@@ -20,7 +20,7 @@ void __cdecl Com_MapLoadErrors_AddMapLoadError(char *param_1,int param_2)
     Sys_EnterCriticalSection(CRITSECT_MAP_LOAD_ERRORS);
     iVar2 = -s_comMapLoadErrors_textCursor + 0x8000;
     iVar1 = -s_comMapLoadErrors_textCursor + 0x7fa2;
-    if (iVar1 < param_2) {
+    if (iVar1 < errorLineLen) {
       if (-1 < iVar1) {
         Core_strcpy(s_comMapLoadErrors_text + s_comMapLoadErrors_textCursor,(longlong)iVar2,
                     "^1< Error list truncated. Search the console log for \"map load errors:\" for the full list. >\n"
@@ -29,8 +29,9 @@ void __cdecl Com_MapLoadErrors_AddMapLoadError(char *param_1,int param_2)
       }
     }
     else {
-      Core_strcpy(s_comMapLoadErrors_text + s_comMapLoadErrors_textCursor,(longlong)iVar2,param_1);
-      s_comMapLoadErrors_textCursor = s_comMapLoadErrors_textCursor + param_2;
+      Core_strcpy(s_comMapLoadErrors_text + s_comMapLoadErrors_textCursor,(longlong)iVar2,errorLine)
+      ;
+      s_comMapLoadErrors_textCursor = s_comMapLoadErrors_textCursor + errorLineLen;
     }
     LOCK();
     s_comMapLoadErrors_errorCount = s_comMapLoadErrors_errorCount + 1;
@@ -133,12 +134,12 @@ void __cdecl Com_MapLoadErrors_ClearFinalizedCount(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_MapLoadErrors_Finalize(char *param_1)
+void __cdecl Com_MapLoadErrors_Finalize(char *mapName)
 
 {
   int iVar1;
   dvar_t *pdVar2;
-  char *pcVar3;
+  char *fmt;
   
   Sys_EnterCriticalSection(CRITSECT_MAP_LOAD_ERRORS);
   s_comMapLoadErrors_title[0] = '\0';
@@ -157,11 +158,11 @@ void __cdecl Com_MapLoadErrors_Finalize(char *param_1)
                            0x7f,ASSERT_TYPE_ASSERT,"(com_suppressLoadErrors)","%s");
       }
       if ((com_suppressLoadErrors->current).enabled == false) {
-        pcVar3 = "\x1f\"%s\" - %u errors loading this map.";
+        fmt = "\x1f\"%s\" - %u errors loading this map.";
         if (s_comMapLoadErrors_errorCount == 1) {
-          pcVar3 = "\x1f\"%s\" - %u error loading this map.";
+          fmt = "\x1f\"%s\" - %u error loading this map.";
         }
-        Com_sprintf(s_comMapLoadErrors_title,0x100,pcVar3);
+        Com_sprintf(s_comMapLoadErrors_title,0x100,fmt);
         s_comMapLoadErrors_finalizedErrorCount = s_comMapLoadErrors_errorCount;
       }
     }
@@ -180,7 +181,7 @@ void __cdecl Com_MapLoadErrors_Finalize(char *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Com_MapLoadErrors_Reset(bool param_1)
+void __cdecl Com_MapLoadErrors_Reset(bool reportServerErrorsOnly)
 
 {
   Sys_EnterCriticalSection(CRITSECT_MAP_LOAD_ERRORS);

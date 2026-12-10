@@ -56,7 +56,7 @@ void __cdecl R_WarnInit(void)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_WarnOncePerFrameInternal(GfxWarningType param_1,char *param_2,float param_3)
+void __cdecl R_WarnOncePerFrameInternal(GfxWarningType warnType,char *message,float frameRate)
 
 {
   if (r_warningRepeatDelay == (dvar_t *)0x0) {
@@ -64,8 +64,8 @@ void __cdecl R_WarnOncePerFrameInternal(GfxWarningType param_1,char *param_2,flo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_warn.cpp",0x207,
                        ASSERT_TYPE_ASSERT,"(r_warningRepeatDelay)","%s");
   }
-  s_warnCount[(int)param_1] =
-       (int)(param_3 * (r_warningRepeatDelay->current).value) + rg.frontEndFrameCount;
+  s_warnCount[(int)warnType] =
+       (int)(frameRate * (r_warningRepeatDelay->current).value) + rg.frontEndFrameCount;
   Com_PrintWarning(8,"WARNING: %s");
   return;
 }
@@ -79,10 +79,10 @@ void __cdecl R_WarnOncePerFrameInternal(GfxWarningType param_1,char *param_2,flo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_WarnOncePerFrame(GfxWarningType param_1)
+void __cdecl R_WarnOncePerFrame(GfxWarningType warnType)
 
 {
-  float fVar1;
+  float frameRate;
   char local_res10 [24];
   undefined1 auStackY_458 [32];
   char local_428 [1024];
@@ -94,10 +94,10 @@ void __cdecl R_WarnOncePerFrame(GfxWarningType param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_warn.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(r_warningRepeatDelay)","%s");
   }
-  fVar1 = R_UpdateFrameRate();
-  if (s_warnCount[(int)param_1] < rg.frontEndFrameCount) {
-    Com_vsprintf_truncate(local_428,0x400,0x400,s_warnFormat[(int)param_1],local_res10);
-    R_WarnOncePerFrameInternal(param_1,local_428,fVar1);
+  frameRate = R_UpdateFrameRate();
+  if (s_warnCount[(int)warnType] < rg.frontEndFrameCount) {
+    Com_vsprintf_truncate(local_428,0x400,0x400,s_warnFormat[(int)warnType],local_res10);
+    R_WarnOncePerFrameInternal(warnType,local_428,frameRate);
   }
   return;
 }
@@ -105,18 +105,18 @@ void __cdecl R_WarnOncePerFrame(GfxWarningType param_1)
 
 // 1423A86A0  R_MessageStringHash  (gfx_d3d/r_warn.cpp:572)
 
-uint __cdecl R_MessageStringHash(char *param_1)
+uint __cdecl R_MessageStringHash(char *text)
 
 {
   char cVar1;
   uint uVar2;
   
   uVar2 = 0;
-  cVar1 = *param_1;
+  cVar1 = *text;
   while (cVar1 != '\0') {
-    param_1 = param_1 + 1;
+    text = text + 1;
     uVar2 = uVar2 * 0x21 + (int)cVar1;
-    cVar1 = *param_1;
+    cVar1 = *text;
   }
   return uVar2;
 }
@@ -132,7 +132,8 @@ uint __cdecl R_MessageStringHash(char *param_1)
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
 void __cdecl
-R_WarnOncePerFrameUnique(GfxWarningType param_1,uint param_2,uint *param_3,uint param_4)
+R_WarnOncePerFrameUnique
+          (GfxWarningType warnTypeBegin,uint messageLimit,uint *messageHashes,uint messageHash)
 
 {
   char *pcVar1;
@@ -147,20 +148,20 @@ R_WarnOncePerFrameUnique(GfxWarningType param_1,uint param_2,uint *param_3,uint 
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_3 == (uint *)0x0) {
+  if (messageHashes == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_warn.cpp",599,
                        ASSERT_TYPE_ASSERT,"(messageHashes)","%s");
   }
-  if (param_2 == 0) {
+  if (messageLimit == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_warn.cpp",600,
                        ASSERT_TYPE_ASSERT,"(messageLimit > 0)","%s");
   }
   fVar6 = R_UpdateFrameRate();
-  uVar3 = param_4;
-  if (param_4 == 0) {
-    Com_vsprintf_truncate(&local_458,0x400,0x400,s_warnFormat[(int)param_1],&stack0x00000028);
+  uVar3 = messageHash;
+  if (messageHash == 0) {
+    Com_vsprintf_truncate(&local_458,0x400,0x400,s_warnFormat[(int)warnTypeBegin],&stack0x00000028);
     pcVar1 = &local_458;
     uVar3 = 0;
     while (local_458 != '\0') {
@@ -170,20 +171,21 @@ R_WarnOncePerFrameUnique(GfxWarningType param_1,uint param_2,uint *param_3,uint 
     }
   }
   GVar4 = R_WARN_COUNT;
-  if (param_2 != 0) {
-    GVar2 = param_1;
+  if (messageLimit != 0) {
+    GVar2 = warnTypeBegin;
     do {
       GVar5 = GVar2;
-      if (uVar3 == param_3[-param_1 + GVar2]) break;
+      if (uVar3 == messageHashes[-warnTypeBegin + GVar2]) break;
       if ((GVar4 == R_WARN_COUNT) && (s_warnCount[(int)GVar2] < rg.frontEndFrameCount)) {
         GVar4 = GVar2;
       }
       GVar2 = GVar2 + R_WARN_KNOWN_MODELS;
       GVar5 = GVar4;
-    } while (-param_1 + GVar2 != param_2);
+    } while (-warnTypeBegin + GVar2 != messageLimit);
     if ((GVar5 != R_WARN_COUNT) && (s_warnCount[(int)GVar5] < rg.frontEndFrameCount)) {
-      if (param_4 != 0) {
-        Com_vsprintf_truncate(&local_458,0x400,0x400,s_warnFormat[(int)param_1],&stack0x00000028);
+      if (messageHash != 0) {
+        Com_vsprintf_truncate
+                  (&local_458,0x400,0x400,s_warnFormat[(int)warnTypeBegin],&stack0x00000028);
       }
       if (r_warningRepeatDelay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -193,7 +195,7 @@ R_WarnOncePerFrameUnique(GfxWarningType param_1,uint param_2,uint *param_3,uint 
       s_warnCount[(int)GVar5] =
            (int)(fVar6 * (r_warningRepeatDelay->current).value) + rg.frontEndFrameCount;
       Com_PrintWarning(8,"WARNING: %s");
-      param_3[(int)(GVar5 - param_1)] = uVar3;
+      messageHashes[(int)(GVar5 - warnTypeBegin)] = uVar3;
     }
   }
   return;
@@ -218,14 +220,14 @@ void __cdecl R_WarnInitDvars(void)
 // global com_statmon 14cdca4c0 HighGlobal dvar_t * (8)
 // ptradd PTRSUB 14cdca4c0 40 1
 
-void __cdecl R_PerformanceWarning(char *param_1,float param_2)
+void __cdecl R_PerformanceWarning(char *text,float ypos)
 
 {
-  GfxFont *pGVar1;
+  GfxFont *font;
   
   if ((com_statmon->current).enabled != false) {
-    pGVar1 = R_RegisterFont("fonts/fira_mono_regular.ttf",0x12);
-    R_AddCmdDrawText(param_1,0x7fffffff,pGVar1,0x1c,100.0,param_2,1.0,1.0,0.0,&colorRedFaded);
+    font = R_RegisterFont("fonts/fira_mono_regular.ttf",0x12);
+    R_AddCmdDrawText(text,0x7fffffff,font,0x1c,100.0,ypos,1.0,1.0,0.0,&colorRedFaded);
   }
   return;
 }

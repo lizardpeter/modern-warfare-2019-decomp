@@ -40,7 +40,7 @@ bdObjectStoreGetUserObjectsVectorizedResponse::bdObjectStoreGetUserObjectsVector
 bdObjectStoreGetUserObjectsVectorizedResponse * __thiscall
 bdObjectStoreGetUserObjectsVectorizedResponse::bdObjectStoreGetUserObjectsVectorizedResponse
           (bdObjectStoreGetUserObjectsVectorizedResponse *this,
-          bdArray<bdObjectStoreErrorWrappedObject> *param_1)
+          bdArray<bdObjectStoreErrorWrappedObject> *objectList)
 
 {
   int in_R8D;
@@ -62,7 +62,7 @@ bdObjectStoreGetUserObjectsVectorizedResponse::bdObjectStoreGetUserObjectsVector
   (this->m_objectList).m_data = (bdObjectStoreErrorWrappedObject *)0x0;
   (this->m_objectList).m_capacity = 0;
   (this->m_objectList).m_size = 0;
-  bdArray<bdObjectStoreErrorWrappedObject>::operator=(&this->m_objectList,param_1);
+  bdArray<bdObjectStoreErrorWrappedObject>::operator=(&this->m_objectList,objectList);
   return this;
 }
 
@@ -95,10 +95,10 @@ bdObjectStoreGetUserObjectsVectorizedResponse::getObjectList
 void __thiscall
 bdObjectStoreGetUserObjectsVectorizedResponse::setObjectList
           (bdObjectStoreGetUserObjectsVectorizedResponse *this,
-          bdArray<bdObjectStoreErrorWrappedObject> *param_1)
+          bdArray<bdObjectStoreErrorWrappedObject> *objectList)
 
 {
-  bdArray<bdObjectStoreErrorWrappedObject>::operator=(&this->m_objectList,param_1);
+  bdArray<bdObjectStoreErrorWrappedObject>::operator=(&this->m_objectList,objectList);
   return;
 }
 
@@ -107,7 +107,8 @@ bdObjectStoreGetUserObjectsVectorizedResponse::setObjectList
 
 bool __thiscall
 bdObjectStoreGetUserObjectsVectorizedResponse::deserialize
-          (bdObjectStoreGetUserObjectsVectorizedResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreGetUserObjectsVectorizedResponse *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   uint uVar1;
@@ -126,7 +127,7 @@ bdObjectStoreGetUserObjectsVectorizedResponse::deserialize
   local_38 = 0xfffffffffffffffe;
   bdJSONDeserializer::bdJSONDeserializer(&local_58);
   bVar3 = bdObjectStoreJSONResponseBase::getJSONObjectFromJSONResponse
-                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x58,&local_58,param_1,
+                    ((bdObjectStoreJSONResponseBase *)&this[-1].field_0x58,&local_58,deserializer,
                      (char *)0x0);
   bdJSONDeserializer::bdJSONDeserializer(&local_78);
   bdJSONDeserializer::bdJSONDeserializer(&local_98);
@@ -223,85 +224,85 @@ LAB_1435d4426:
 void __thiscall
 bdArray<bdObjectStoreErrorWrappedObject>::operator=
           (bdArray<bdObjectStoreErrorWrappedObject> *this,
-          bdArray<bdObjectStoreErrorWrappedObject> *param_1)
+          bdArray<bdObjectStoreErrorWrappedObject> *a)
 
 {
   bdObjectStoreErrorWrappedObject *pbVar1;
+  uint n;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
+  bdObjectStoreErrorWrappedObject *pbVar4;
   bdObjectStoreErrorWrappedObject *pbVar5;
-  bdObjectStoreErrorWrappedObject *pbVar6;
   
-  if (this != param_1) {
-    uVar2 = param_1->m_size;
-    if (this->m_capacity < uVar2) {
+  if (this != a) {
+    n = a->m_size;
+    if (this->m_capacity < n) {
       clear(this);
       pbVar1 = (bdObjectStoreErrorWrappedObject *)0x0;
-      if (param_1->m_capacity != 0) {
-        pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0xdc8);
-        copyConstructArrayArray(this,pbVar1,param_1->m_data,param_1->m_size);
+      if (a->m_capacity != 0) {
+        pbVar1 = bdMemory::allocate((ulonglong)a->m_capacity * 0xdc8);
+        copyConstructArrayArray(this,pbVar1,a->m_data,a->m_size);
       }
       this->m_data = pbVar1;
-      uVar3 = param_1->m_capacity;
-      this->m_size = uVar2;
-      this->m_capacity = uVar3;
+      uVar2 = a->m_capacity;
+      this->m_size = n;
+      this->m_capacity = uVar2;
       return;
     }
-    uVar3 = this->m_size;
+    uVar2 = this->m_size;
     pbVar1 = (bdObjectStoreErrorWrappedObject *)0x0;
-    if (uVar3 < uVar2) {
-      uVar4 = 0;
-      if (uVar3 != 0) {
+    if (uVar2 < n) {
+      uVar3 = 0;
+      if (uVar2 != 0) {
         do {
-          bdHandleAssert((uint)pbVar1 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar1 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdObjectStoreErrorWrappedObject>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
           bdObjectStoreErrorWrappedObject::operator=
-                    (this->m_data + (longlong)pbVar1,param_1->m_data + (longlong)pbVar1);
-          uVar4 = this->m_size;
-          uVar3 = (uint)pbVar1 + 1;
-          pbVar1 = (bdObjectStoreErrorWrappedObject *)(ulonglong)uVar3;
-        } while (uVar3 < uVar4);
+                    (this->m_data + (longlong)pbVar1,a->m_data + (longlong)pbVar1);
+          uVar3 = this->m_size;
+          uVar2 = (uint)pbVar1 + 1;
+          pbVar1 = (bdObjectStoreErrorWrappedObject *)(ulonglong)uVar2;
+        } while (uVar2 < uVar3);
       }
-      copyConstructArrayArray(this,this->m_data + uVar4,param_1->m_data + uVar4,uVar2 - uVar4);
-      this->m_size = uVar2;
+      copyConstructArrayArray(this,this->m_data + uVar3,a->m_data + uVar3,n - uVar3);
+      this->m_size = n;
     }
     else {
+      pbVar4 = pbVar1;
       pbVar5 = pbVar1;
-      pbVar6 = pbVar1;
-      if (uVar2 != 0) {
+      if (n != 0) {
         do {
-          bdHandleAssert((uint)pbVar5 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar4 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdObjectStoreErrorWrappedObject>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
           bdObjectStoreErrorWrappedObject::operator=
                     ((bdObjectStoreErrorWrappedObject *)
-                     ((pbVar6->m_object).m_metadata.m_context +
+                     ((pbVar5->m_object).m_metadata.m_context +
                      (longlong)&(this->m_data->m_object).m_metadata),
                      (bdObjectStoreErrorWrappedObject *)
-                     ((pbVar6->m_object).m_metadata.m_context +
-                     (longlong)&(param_1->m_data->m_object).m_metadata));
-          uVar3 = (uint)pbVar5 + 1;
-          pbVar5 = (bdObjectStoreErrorWrappedObject *)(ulonglong)uVar3;
-          pbVar6 = pbVar6 + 1;
-        } while (uVar3 < uVar2);
-        uVar3 = this->m_size;
+                     ((pbVar5->m_object).m_metadata.m_context +
+                     (longlong)&(a->m_data->m_object).m_metadata));
+          uVar2 = (uint)pbVar4 + 1;
+          pbVar4 = (bdObjectStoreErrorWrappedObject *)(ulonglong)uVar2;
+          pbVar5 = pbVar5 + 1;
+        } while (uVar2 < n);
+        uVar2 = this->m_size;
       }
-      destruct(this,this->m_data + uVar2,uVar3 - uVar2);
-      uVar3 = this->m_capacity;
-      this->m_size = uVar2;
-      if (uVar2 * 4 < uVar3) {
-        uVar3 = uVar3 - (uVar3 >> 1);
-        this->m_capacity = uVar3;
-        if (uVar3 != 0) {
-          pbVar1 = bdMemory::allocate((ulonglong)uVar3 * 0xdc8);
+      destruct(this,this->m_data + n,uVar2 - n);
+      uVar2 = this->m_capacity;
+      this->m_size = n;
+      if (n * 4 < uVar2) {
+        uVar2 = uVar2 - (uVar2 >> 1);
+        this->m_capacity = uVar2;
+        if (uVar2 != 0) {
+          pbVar1 = bdMemory::allocate((ulonglong)uVar2 * 0xdc8);
           copyConstructArrayArray(this,pbVar1,this->m_data,this->m_size);
-          uVar2 = this->m_size;
+          n = this->m_size;
         }
-        destruct(this,this->m_data,uVar2);
+        destruct(this,this->m_data,n);
         bdMemory::deallocate(this->m_data);
         this->m_data = pbVar1;
       }
@@ -318,7 +319,7 @@ bdArray<bdObjectStoreErrorWrappedObject>::operator=
 
 bdHandleStatus __thiscall
 bdObjectStoreGetUserObjectsVectorizedResponse::handleReplySuccess
-          (bdObjectStoreGetUserObjectsVectorizedResponse *this,bdRESTResponseMessage *param_1)
+          (bdObjectStoreGetUserObjectsVectorizedResponse *this,bdRESTResponseMessage *reply)
 
 {
   uint uVar1;
@@ -326,9 +327,9 @@ bdObjectStoreGetUserObjectsVectorizedResponse::handleReplySuccess
   bool bVar3;
   ulonglong uVar4;
   bdObjectStoreErrorWrappedObject *pbVar5;
-  uint uVar6;
-  uint uVar7;
-  bool bVar8;
+  uint index;
+  uint index_00;
+  bool bVar6;
   uint local_res8 [2];
   bdJSONDeserializer local_b8;
   bdJSONDeserializer local_98;
@@ -338,7 +339,7 @@ bdObjectStoreGetUserObjectsVectorizedResponse::handleReplySuccess
   
   local_38 = 0xfffffffffffffffe;
   bdJSONDeserializer::bdJSONDeserializer(&local_58);
-  bVar3 = bdRESTResponseMessage::getBodyAsJSON(param_1,&local_58);
+  bVar3 = bdRESTResponseMessage::getBodyAsJSON(reply,&local_58);
   if ((bVar3) && (bVar3 = bdJSONDeserializer::isObject(&local_58), bVar3)) {
     bVar3 = true;
   }
@@ -355,15 +356,15 @@ bdObjectStoreGetUserObjectsVectorizedResponse::handleReplySuccess
     bVar3 = false;
   }
   uVar1 = *(uint *)&this->field_0x34;
-  uVar7 = 0;
+  index_00 = 0;
   if ((bVar3) && (local_98.m_count + local_78.m_count == uVar1)) {
     bVar3 = true;
-    uVar6 = uVar7;
+    index = index_00;
     do {
-      if (local_78.m_count <= uVar6) break;
+      if (local_78.m_count <= index) break;
       bdJSONDeserializer::bdJSONDeserializer(&local_b8);
       if ((bVar3 == false) ||
-         (bVar3 = bdJSONDeserializer::getObject(&local_78,uVar6,&local_b8), !bVar3)) {
+         (bVar3 = bdJSONDeserializer::getObject(&local_78,index,&local_b8), !bVar3)) {
         local_res8[0] = 0;
 LAB_1435d46ff:
         bVar3 = false;
@@ -390,15 +391,15 @@ LAB_1435d46ff:
       }
       bdObjectStoreErrorWrappedObject::setDownloadStatus(pbVar5,BD_DOWNLOAD_DONE);
       bdJSONDeserializer::~bdJSONDeserializer(&local_b8);
-      uVar6 = uVar6 + 1;
+      index = index + 1;
     } while (bVar3 != false);
-    bVar8 = true;
+    bVar6 = true;
     if (bVar3 == false) goto LAB_1435d486f;
     do {
-      if (local_98.m_count <= uVar7) break;
+      if (local_98.m_count <= index_00) break;
       bdJSONDeserializer::bdJSONDeserializer(&local_b8);
       if ((bVar3 == false) ||
-         (bVar3 = bdJSONDeserializer::getObject(&local_98,uVar7,&local_b8), !bVar3)) {
+         (bVar3 = bdJSONDeserializer::getObject(&local_98,index_00,&local_b8), !bVar3)) {
         local_res8[0] = 0;
 LAB_1435d484c:
         bVar3 = false;
@@ -419,18 +420,18 @@ LAB_1435d484c:
         bdObjectStoreErrorWrappedObject::setDownloadStatus(pbVar5,BD_DOWNLOAD_FAILED);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_b8);
-      uVar7 = uVar7 + 1;
+      index_00 = index_00 + 1;
     } while (bVar3 != false);
   }
   else {
     bVar3 = false;
   }
-  bVar8 = bVar3 == false;
+  bVar6 = bVar3 == false;
 LAB_1435d486f:
   bdJSONDeserializer::~bdJSONDeserializer(&local_98);
   bdJSONDeserializer::~bdJSONDeserializer(&local_78);
   bdJSONDeserializer::~bdJSONDeserializer(&local_58);
-  return (bdHandleStatus)!bVar8;
+  return (bdHandleStatus)!bVar6;
 }
 
 
@@ -438,7 +439,7 @@ LAB_1435d486f:
 
 bool __thiscall
 bdObjectStoreGetUserObjectsVectorizedResponse::serialize
-          (bdObjectStoreGetUserObjectsVectorizedResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreGetUserObjectsVectorizedResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",
@@ -455,26 +456,26 @@ void __thiscall
 bdArray<bdObjectStoreErrorWrappedObject>::clear(bdArray<bdObjectStoreErrorWrappedObject> *this)
 
 {
-  bdObjectStoreErrorWrappedObject *pbVar1;
-  bdArray<bdObjectStoreTag> *pbVar2;
-  ulonglong uVar3;
+  bdObjectStoreErrorWrappedObject *p;
+  bdArray<bdObjectStoreTag> *pbVar1;
+  ulonglong uVar2;
   
-  pbVar1 = this->m_data;
+  p = this->m_data;
   if (this->m_size != 0) {
-    pbVar2 = &(pbVar1->m_object).m_metadata.m_tags;
-    uVar3 = (ulonglong)this->m_size;
+    pbVar1 = &(p->m_object).m_metadata.m_tags;
+    uVar2 = (ulonglong)this->m_size;
     do {
-      bdMemory::deallocate(pbVar2->m_data);
-      pbVar2->m_data = (bdObjectStoreTag *)0x0;
-      pbVar2->m_capacity = 0;
-      pbVar2->m_size = 0;
-      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar2 + -0xc9));
-      pbVar2 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar2 + 0xdc) + 8);
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
-    pbVar1 = this->m_data;
+      bdMemory::deallocate(pbVar1->m_data);
+      pbVar1->m_data = (bdObjectStoreTag *)0x0;
+      pbVar1->m_capacity = 0;
+      pbVar1->m_size = 0;
+      bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(pbVar1 + -0xc9));
+      pbVar1 = (bdArray<bdObjectStoreTag> *)((longlong)(pbVar1 + 0xdc) + 8);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar1);
+  bdMemory::deallocate(p);
   this->m_data = (bdObjectStoreErrorWrappedObject *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -486,16 +487,16 @@ bdArray<bdObjectStoreErrorWrappedObject>::clear(bdArray<bdObjectStoreErrorWrappe
 
 void __thiscall
 bdArray<bdObjectStoreErrorWrappedObject>::destruct
-          (bdArray<bdObjectStoreErrorWrappedObject> *this,bdObjectStoreErrorWrappedObject *param_1,
-          uint param_2)
+          (bdArray<bdObjectStoreErrorWrappedObject> *this,bdObjectStoreErrorWrappedObject *src,
+          uint n)
 
 {
   bdArray<bdObjectStoreTag> *pbVar1;
   ulonglong uVar2;
   
-  if (param_2 != 0) {
-    pbVar1 = &(param_1->m_object).m_metadata.m_tags;
-    uVar2 = (ulonglong)param_2;
+  if (n != 0) {
+    pbVar1 = &(src->m_object).m_metadata.m_tags;
+    uVar2 = (ulonglong)n;
     do {
       bdMemory::deallocate(pbVar1->m_data);
       pbVar1->m_data = (bdObjectStoreTag *)0x0;
@@ -514,17 +515,17 @@ bdArray<bdObjectStoreErrorWrappedObject>::destruct
 
 bdObjectStoreErrorWrappedObject * __thiscall
 bdObjectStoreErrorWrappedObject::operator=
-          (bdObjectStoreErrorWrappedObject *this,bdObjectStoreErrorWrappedObject *param_1)
+          (bdObjectStoreErrorWrappedObject *this,bdObjectStoreErrorWrappedObject *__that)
 
 {
-  bdObjectStoreMetadata::operator=((bdObjectStoreMetadata *)this,(bdObjectStoreMetadata *)param_1);
-  (this->m_object).m_contentPtr = (param_1->m_object).m_contentPtr;
-  (this->m_object).m_contentSize = (param_1->m_object).m_contentSize;
-  (this->m_object).m_downloadInterceptor = (param_1->m_object).m_downloadInterceptor;
-  this->m_error = param_1->m_error;
-  this->m_hasError = param_1->m_hasError;
-  this->m_modified = param_1->m_modified;
-  this->m_downloadStatus = param_1->m_downloadStatus;
+  bdObjectStoreMetadata::operator=((bdObjectStoreMetadata *)this,(bdObjectStoreMetadata *)__that);
+  (this->m_object).m_contentPtr = (__that->m_object).m_contentPtr;
+  (this->m_object).m_contentSize = (__that->m_object).m_contentSize;
+  (this->m_object).m_downloadInterceptor = (__that->m_object).m_downloadInterceptor;
+  this->m_error = __that->m_error;
+  this->m_hasError = __that->m_hasError;
+  this->m_modified = __that->m_modified;
+  this->m_downloadStatus = __that->m_downloadStatus;
   return this;
 }
 

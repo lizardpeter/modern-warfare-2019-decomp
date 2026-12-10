@@ -35,26 +35,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __cdecl Com_GetClientDObj(int param_1,LocalClientNum_t param_2)
+DObj * __cdecl Com_GetClientDObj(int handle,LocalClientNum_t localClientNum)
 
 {
   short sVar1;
   uint uVar2;
   
-  if (0x9e4 < (uint)param_1) {
+  if (0x9e4 < (uint)handle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                        ASSERT_TYPE_ASSERT,
                        "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                        ,"%s\n\t( handle ) = %i");
   }
-  if (LOCAL_CLIENT_1 < param_2) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                        "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
   }
-  uVar2 = param_1 + param_2 * 0x9e5;
+  uVar2 = handle + localClientNum * 0x9e5;
   if (0x13c9 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -83,14 +83,14 @@ DObj * __cdecl Com_GetClientDObj(int param_1,LocalClientNum_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 scr_string_t __cdecl
-BG_VehicleOccupancy_GetSeatIKTag(XAnimIKType param_1,animScriptVehicleSeat_t param_2)
+BG_VehicleOccupancy_GetSeatIKTag(XAnimIKType ikType,animScriptVehicleSeat_t seat)
 
 {
   uint uVar1;
   undefined7 in_register_00000009;
   
-  uVar1 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == VEHICLE_SEAT_UNUSED) {
+  uVar1 = (uint)CONCAT71(in_register_00000009,ikType);
+  if (seat == VEHICLE_SEAT_UNUSED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x37,
                        ASSERT_TYPE_ASSERT,"( seat ) != ( VEHICLE_SEAT_UNUSED )","%s != %s\n\t%i, %i"
@@ -103,24 +103,24 @@ BG_VehicleOccupancy_GetSeatIKTag(XAnimIKType param_1,animScriptVehicleSeat_t par
                        "(unsigned)( ikType ) < (unsigned)( XANIM_IK_NUM_HAND_TYPES )",
                        "ikType doesn\'t index XANIM_IK_NUM_HAND_TYPES\n\t%i not in [0, %i)");
   }
-  if (VEHICLE_SEAT_9 < param_2) {
+  if (VEHICLE_SEAT_9 < seat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x39,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( seat ) < (unsigned)( NUM_ANIM_COND_VEHICLE_SEAT )",
                        "seat doesn\'t index NUM_ANIM_COND_VEHICLE_SEAT\n\t%i not in [0, %i)");
   }
-  return *SEAT_IK_TAG_MAP[(int)uVar1][(int)param_2];
+  return *SEAT_IK_TAG_MAP[(int)uVar1][(int)seat];
 }
 
 
 // 140347C70  BG_VehicleOccupancy_MapVehicleProfileToVehicleType  (bgame/bg_vehicle_occupancy.cpp:151)
 
 animScriptVehicleType_t __cdecl
-BG_VehicleOccupancy_MapVehicleProfileToVehicleType(VehiclePhysicsAnimProfile param_1)
+BG_VehicleOccupancy_MapVehicleProfileToVehicleType(VehiclePhysicsAnimProfile vehicleProfile)
 
 {
-  if (VEH_ANIMPROFILE_COUNT < param_1) {
+  if (VEH_ANIMPROFILE_COUNT < vehicleProfile) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,
@@ -129,7 +129,7 @@ BG_VehicleOccupancy_MapVehicleProfileToVehicleType(VehiclePhysicsAnimProfile par
                        "static_cast<uint>( vehicleProfile ) not in [0, static_cast<uint>( VEH_ANIMPROFILE_COUNT )]\n\t%u not in [0, %u]"
                       );
   }
-  return s_mapping[param_1];
+  return s_mapping[vehicleProfile];
 }
 
 
@@ -162,48 +162,48 @@ BG_VehicleOccupancy_MapVehicleProfileToVehicleType(VehiclePhysicsAnimProfile par
 
 int __cdecl
 BG_VehicleOccupancy_GetLinkedVehicle
-          (BgHandler *param_1,entityState_t *param_2,characterInfo_t *param_3,
-          animScriptVehicleType_t *param_4,animScriptVehicleSeat_t *param_5)
+          (BgHandler *handler,entityState_t *es,characterInfo_t *ci,
+          animScriptVehicleType_t *outVehicleType,animScriptVehicleSeat_t *outVehicleSeat)
 
 {
-  int iVar1;
-  short sVar2;
-  bool bVar3;
-  char cVar4;
-  scr_string_t sVar5;
+  int entIndex;
+  short sVar1;
+  bool bVar2;
+  char cVar3;
+  scr_string_t sVar4;
+  entityState_t *peVar5;
   entityState_t *peVar6;
-  entityState_t *peVar7;
-  DObj *pDVar8;
-  longlong *plVar9;
-  longlong lVar10;
-  uint uVar11;
-  animScriptVehicleSeat_t aVar12;
+  DObj *obj;
+  longlong *plVar7;
+  longlong lVar8;
+  uint uVar9;
+  animScriptVehicleSeat_t aVar10;
   
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",199,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  *param_4 = VEHICLE_TYPE_UNUSED;
-  *param_5 = VEHICLE_SEAT_UNUSED;
-  bVar3 = BG_IsPlayingVehicleOccupancyAnims(param_3);
-  if ((bVar3) && (0 < param_3->linkedEntNum)) {
-    peVar6 = BG_GetEntityState(param_1,param_3->linkedEntNum + -1);
-    uVar11 = (peVar6->clientLinkInfo).parentId;
-    if (uVar11 != 0) {
-      iVar1 = uVar11 - 1;
-      peVar7 = BG_GetEntityState(param_1,iVar1);
-      if (peVar7->eType == ET_VEHICLE) {
+  *outVehicleType = VEHICLE_TYPE_UNUSED;
+  *outVehicleSeat = VEHICLE_SEAT_UNUSED;
+  bVar2 = BG_IsPlayingVehicleOccupancyAnims(ci);
+  if ((bVar2) && (0 < ci->linkedEntNum)) {
+    peVar5 = BG_GetEntityState(handler,ci->linkedEntNum + -1);
+    uVar9 = (peVar5->clientLinkInfo).parentId;
+    if (uVar9 != 0) {
+      entIndex = uVar9 - 1;
+      peVar6 = BG_GetEntityState(handler,entIndex);
+      if (peVar6->eType == ET_VEHICLE) {
         if (*(longlong *)
              (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110
              ) == 0) {
@@ -211,62 +211,62 @@ BG_VehicleOccupancy_GetLinkedVehicle
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_static.h",0xa9,
                              ASSERT_TYPE_ASSERT,"(ms_activeBgs)","%s");
         }
-        plVar9 = *(longlong **)
+        plVar7 = *(longlong **)
                   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                   0x110);
-        sVar2 = peVar7->number;
-        cVar4 = (**(code **)(*plVar9 + 0xa0))(plVar9);
-        if (cVar4 == '\0') {
-          pDVar8 = (DObj *)(**(code **)(*plVar9 + 0xe8))(plVar9,(int)sVar2);
+        sVar1 = peVar6->number;
+        cVar3 = (**(code **)(*plVar7 + 0xa0))(plVar7);
+        if (cVar3 == '\0') {
+          obj = (DObj *)(**(code **)(*plVar7 + 0xe8))(plVar7,(int)sVar1);
         }
         else {
-          pDVar8 = Com_GetClientDObj((int)sVar2,*(LocalClientNum_t *)(plVar9 + 1));
+          obj = Com_GetClientDObj((int)sVar1,*(LocalClientNum_t *)(plVar7 + 1));
         }
-        plVar9 = (longlong *)(**(code **)((longlong)*param_1 + 0xd0))(param_1);
-        if ((plVar9 == (longlong *)0x0) ||
-           (cVar4 = (**(code **)(*plVar9 + 0x1d8))(plVar9,pDVar8), cVar4 != '\0')) {
-          sVar5 = DObjGetBoneNameScriptString(pDVar8,(&peVar6->clientLinkInfo)->boneIndex);
-          if (sVar5 == scr_const.tag_seat_0) {
-            aVar12 = VEHICLE_SEAT_0;
+        plVar7 = (longlong *)(**(code **)((longlong)*handler + 0xd0))(handler);
+        if ((plVar7 == (longlong *)0x0) ||
+           (cVar3 = (**(code **)(*plVar7 + 0x1d8))(plVar7,obj), cVar3 != '\0')) {
+          sVar4 = DObjGetBoneNameScriptString(obj,(&peVar5->clientLinkInfo)->boneIndex);
+          if (sVar4 == scr_const.tag_seat_0) {
+            aVar10 = VEHICLE_SEAT_0;
           }
-          else if (sVar5 == scr_const.tag_seat_1) {
-            aVar12 = VEHICLE_SEAT_1;
+          else if (sVar4 == scr_const.tag_seat_1) {
+            aVar10 = VEHICLE_SEAT_1;
           }
-          else if (sVar5 == scr_const.tag_seat_2) {
-            aVar12 = VEHICLE_SEAT_2;
+          else if (sVar4 == scr_const.tag_seat_2) {
+            aVar10 = VEHICLE_SEAT_2;
           }
-          else if (sVar5 == scr_const.tag_seat_3) {
-            aVar12 = VEHICLE_SEAT_3;
+          else if (sVar4 == scr_const.tag_seat_3) {
+            aVar10 = VEHICLE_SEAT_3;
           }
-          else if (sVar5 == scr_const.tag_seat_4) {
-            aVar12 = VEHICLE_SEAT_4;
+          else if (sVar4 == scr_const.tag_seat_4) {
+            aVar10 = VEHICLE_SEAT_4;
           }
-          else if (sVar5 == scr_const.tag_seat_5) {
-            aVar12 = VEHICLE_SEAT_5;
+          else if (sVar4 == scr_const.tag_seat_5) {
+            aVar10 = VEHICLE_SEAT_5;
           }
-          else if (sVar5 == scr_const.tag_seat_6) {
-            aVar12 = VEHICLE_SEAT_6;
+          else if (sVar4 == scr_const.tag_seat_6) {
+            aVar10 = VEHICLE_SEAT_6;
           }
-          else if (sVar5 == scr_const.tag_seat_7) {
-            aVar12 = VEHICLE_SEAT_7;
+          else if (sVar4 == scr_const.tag_seat_7) {
+            aVar10 = VEHICLE_SEAT_7;
           }
-          else if (sVar5 == scr_const.tag_seat_8) {
-            aVar12 = VEHICLE_SEAT_8;
+          else if (sVar4 == scr_const.tag_seat_8) {
+            aVar10 = VEHICLE_SEAT_8;
           }
           else {
-            if (sVar5 != scr_const.tag_seat_9) {
+            if (sVar4 != scr_const.tag_seat_9) {
               return 0x7ff;
             }
-            aVar12 = VEHICLE_SEAT_9;
+            aVar10 = VEHICLE_SEAT_9;
           }
-          if (plVar9 == (longlong *)0x0) {
+          if (plVar7 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp"
                                ,0xfb,ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
           }
-          lVar10 = (**(code **)(*plVar9 + 0x158))(plVar9,(int)peVar7->number);
-          if (lVar10 != 0) {
-            if (0x1b < *(uint *)(lVar10 + 0x28)) {
+          lVar8 = (**(code **)(*plVar7 + 0x158))(plVar7,(int)peVar6->number);
+          if (lVar8 != 0) {
+            if (0x1b < *(uint *)(lVar8 + 0x28)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp"
                                  ,0xbd,ASSERT_TYPE_ASSERT,
@@ -275,10 +275,10 @@ BG_VehicleOccupancy_GetLinkedVehicle
                                  "static_cast<uint>( vehicleProfile ) not in [0, static_cast<uint>( VEH_ANIMPROFILE_COUNT )]\n\t%u not in [0, %u]"
                                 );
             }
-            if (s_mapping[*(uint *)(lVar10 + 0x28)] != VEHICLE_TYPE_UNUSED) {
-              *param_4 = s_mapping[*(uint *)(lVar10 + 0x28)];
-              *param_5 = aVar12;
-              return iVar1;
+            if (s_mapping[*(uint *)(lVar8 + 0x28)] != VEHICLE_TYPE_UNUSED) {
+              *outVehicleType = s_mapping[*(uint *)(lVar8 + 0x28)];
+              *outVehicleSeat = aVar10;
+              return entIndex;
             }
           }
         }
@@ -295,31 +295,31 @@ BG_VehicleOccupancy_GetLinkedVehicle
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 animScriptVehicleSide_t __cdecl
-BG_VehicleOccupancy_GetEnterSide(BgHandler *param_1,entityState_t *param_2,int param_3)
+BG_VehicleOccupancy_GetEnterSide(BgHandler *handler,entityState_t *es,int vehicleEntNum)
 
 {
   longlong *plVar1;
   longlong lVar2;
   
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x116
                        ,ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_3 == 0x7ff) {
+  if (vehicleEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x117
                        ,ASSERT_TYPE_ASSERT,"(vehicleEntNum != ENTITYNUM_NONE)","%s");
   }
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x118
                        ,ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  plVar1 = (longlong *)(**(code **)((longlong)*param_1 + 0xd0))(param_1);
+  plVar1 = (longlong *)(**(code **)((longlong)*handler + 0xd0))(handler);
   if (plVar1 != (longlong *)0x0) {
-    lVar2 = (**(code **)(*plVar1 + 0x158))(plVar1,param_3);
-    if ((lVar2 != 0) && (*(int *)(lVar2 + 0x3c) == param_2->clientNum)) {
+    lVar2 = (**(code **)(*plVar1 + 0x158))(plVar1,vehicleEntNum);
+    if ((lVar2 != 0) && (*(int *)(lVar2 + 0x3c) == es->clientNum)) {
       return (*(float *)(lVar2 + 0x40) * 0.0 + *(float *)(lVar2 + 0x44) * 1.0 < 0.0) +
              VEHICLE_SIDE_LEFT;
     }
@@ -335,7 +335,8 @@ BG_VehicleOccupancy_GetEnterSide(BgHandler *param_1,entityState_t *param_2,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-BG_VehicleOccupancy_GetLinkTransform(BgHandler *param_1,int param_2,vec3_t *param_3,vec3_t *param_4)
+BG_VehicleOccupancy_GetLinkTransform
+          (BgHandler *handler,int playerRigEntNum,vec3_t *outLinkPos,vec3_t *outLinkAngles)
 
 {
   undefined1 auVar1 [16];
@@ -350,30 +351,31 @@ BG_VehicleOccupancy_GetLinkTransform(BgHandler *param_1,int param_2,vec3_t *para
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x13b
                        ,ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_2 == 0x7ff) {
+  if (playerRigEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x13c
                        ,ASSERT_TYPE_ASSERT,"(playerRigEntNum != ENTITYNUM_NONE)","%s");
   }
-  cVar3 = (**(code **)((longlong)*param_1 + 0xd8))(param_1,param_2,scr_const.tag_player,&local_68);
+  cVar3 = (**(code **)((longlong)*handler + 0xd8))
+                    (handler,playerRigEntNum,scr_const.tag_player,&local_68);
   if (cVar3 != '\0') {
-    param_3->v[0] = local_78;
-    param_3->v[2] = local_70;
-    param_3->v[1] = local_74;
-    AxisToAngles(&local_68,param_4);
+    outLinkPos->v[0] = local_78;
+    outLinkPos->v[2] = local_70;
+    outLinkPos->v[1] = local_74;
+    AxisToAngles(&local_68,outLinkAngles);
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
-    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_4->v[0] * 0.0027777778 + 0.5)),1);
-    auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(param_4->v[1] * 0.0027777778 + 0.5)),1);
-    param_4->v[0] = (param_4->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
-    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(param_4->v[2] * 0.0027777778 + 0.5)),1);
-    param_4->v[1] = (param_4->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
-    param_4->v[2] = (param_4->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(outLinkAngles->v[0] * 0.0027777778 + 0.5)),1);
+    auVar2 = vroundss_avx(auVar4,ZEXT416((uint)(outLinkAngles->v[1] * 0.0027777778 + 0.5)),1);
+    outLinkAngles->v[0] = (outLinkAngles->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
+    auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(outLinkAngles->v[2] * 0.0027777778 + 0.5)),1);
+    outLinkAngles->v[1] = (outLinkAngles->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
+    outLinkAngles->v[2] = (outLinkAngles->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
   }
   return cVar3 != '\0';
 }
@@ -386,35 +388,35 @@ BG_VehicleOccupancy_GetLinkTransform(BgHandler *param_1,int param_2,vec3_t *para
 
 void __cdecl
 BG_VehicleOccupancy_GetSeatIKTransform
-          (BgHandler *param_1,int param_2,animScriptVehicleSeat_t param_3,
-          BgVehicleSeatIKTransforms *param_4)
+          (BgHandler *handler,int vehicleEntNum,animScriptVehicleSeat_t vehicleSeat,
+          BgVehicleSeatIKTransforms *outSeatIKTransforms)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   float *pfVar3;
   int iVar4;
-  tmat33_t<vec3_t> *ptVar5;
-  bool *pbVar6;
+  tmat33_t<vec3_t> *out;
+  bool *pbVar5;
   
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x151
                        ,ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)vehicleEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x152
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( vehicleEntNum ) < (unsigned)( ( 2048 ) )",
                        "vehicleEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_2 == 0x7ff) {
+  if (vehicleEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x153
                        ,ASSERT_TYPE_ASSERT,"( vehicleEntNum ) != ( ENTITYNUM_NONE )",
                        "%s != %s\n\t%i, %i");
   }
-  if (VEHICLE_SEAT_9 < param_3) {
+  if (VEHICLE_SEAT_9 < vehicleSeat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x154
                        ,ASSERT_TYPE_ASSERT,
@@ -423,29 +425,30 @@ BG_VehicleOccupancy_GetSeatIKTransform
     ;
   }
   iVar4 = 0;
-  if (param_3 == VEHICLE_SEAT_UNUSED) {
+  if (vehicleSeat == VEHICLE_SEAT_UNUSED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x155
                        ,ASSERT_TYPE_ASSERT,"( vehicleSeat ) != ( VEHICLE_SEAT_UNUSED )",
                        "%s != %s\n\t%i, %i");
   }
-  pbVar6 = param_4->hasSeatIK;
-  pfVar3 = param_4->seatIKTagPosWorld[0].v + 2;
-  ptVar5 = param_4->seatIKTagAxisWorld;
+  pbVar5 = outSeatIKTransforms->hasSeatIK;
+  pfVar3 = outSeatIKTransforms->seatIKTagPosWorld[0].v + 2;
+  out = outSeatIKTransforms->seatIKTagAxisWorld;
   do {
-    sVar2 = BG_VehicleOccupancy_GetSeatIKTag((XAnimIKType)iVar4,param_3);
-    bVar1 = (bool)(**(code **)((longlong)*param_1 + 0xd8))(param_1,param_2,sVar2,ptVar5,param_4);
-    *pbVar6 = bVar1;
+    sVar2 = BG_VehicleOccupancy_GetSeatIKTag((XAnimIKType)iVar4,vehicleSeat);
+    bVar1 = (bool)(**(code **)((longlong)*handler + 0xd8))
+                            (handler,vehicleEntNum,sVar2,out,outSeatIKTransforms);
+    *pbVar5 = bVar1;
     if (bVar1 == false) {
       pfVar3[-2] = 0.0;
       pfVar3[-1] = 0.0;
       *pfVar3 = 0.0;
-      MatrixIdentity33(ptVar5);
+      MatrixIdentity33(out);
     }
     iVar4 = iVar4 + 1;
-    param_4 = (BgVehicleSeatIKTransforms *)(param_4->seatIKTagPosWorld + 1);
-    ptVar5 = ptVar5 + 1;
-    pbVar6 = pbVar6 + 1;
+    outSeatIKTransforms = (BgVehicleSeatIKTransforms *)(outSeatIKTransforms->seatIKTagPosWorld + 1);
+    out = out + 1;
+    pbVar5 = pbVar5 + 1;
     pfVar3 = pfVar3 + 3;
   } while (iVar4 < 2);
   return;
@@ -480,8 +483,8 @@ BG_VehicleOccupancy_GetSeatIKTransform
 
 bool __cdecl
 BG_VehicleOccupancy_SetCharacterInfo
-          (BgHandler *param_1,int param_2,animScriptVehicleSeat_t param_3,characterInfo_t *param_4,
-          vec3_t *param_5,vec3_t *param_6,vec3_t *param_7)
+          (BgHandler *handler,int vehicleEntNum,animScriptVehicleSeat_t vehicleSeat,
+          characterInfo_t *ci,vec3_t *viewAngles,vec3_t *outLinkPos,vec3_t *outLinkAngles)
 
 {
   short sVar1;
@@ -519,30 +522,30 @@ BG_VehicleOccupancy_SetCharacterInfo
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1b0 = param_1;
-  if (param_1 == (BgHandler *)0x0) {
+  local_1b0 = handler;
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x166
                        ,ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_4 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x167
                        ,ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  bVar9 = BG_IsPlayingVehicleOccupancyAnims(param_4);
+  bVar9 = BG_IsPlayingVehicleOccupancyAnims(ci);
   if (!bVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x168
                        ,ASSERT_TYPE_ASSERT,"(BG_IsPlayingVehicleOccupancyAnims( ci ))","%s");
   }
-  if (param_4->linkedEntNum < 1) {
+  if (ci->linkedEntNum < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x169
                        ,ASSERT_TYPE_ASSERT,"(ci->linkedEntNum > 0)","%s");
   }
-  iVar17 = param_4->linkedEntNum + -1;
-  if (param_1 == (BgHandler *)0x0) {
+  iVar17 = ci->linkedEntNum + -1;
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x13b
                        ,ASSERT_TYPE_ASSERT,"(handler)","%s");
@@ -552,46 +555,46 @@ BG_VehicleOccupancy_SetCharacterInfo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x13c
                        ,ASSERT_TYPE_ASSERT,"(playerRigEntNum != ENTITYNUM_NONE)","%s");
   }
-  cVar10 = (**(code **)((longlong)*param_1 + 0xd8))(param_1,iVar17,scr_const.tag_player,&local_190);
+  cVar10 = (**(code **)((longlong)*handler + 0xd8))(handler,iVar17,scr_const.tag_player,&local_190);
   if (cVar10 == '\0') {
     bVar9 = false;
   }
   else {
-    param_6->v[0] = (float)local_1a0;
-    param_6->v[2] = local_198;
-    param_6->v[1] = local_1a0._4_4_;
-    AxisToAngles(&local_190,param_7);
+    outLinkPos->v[0] = (float)local_1a0;
+    outLinkPos->v[2] = local_198;
+    outLinkPos->v[1] = local_1a0._4_4_;
+    AxisToAngles(&local_190,outLinkAngles);
     auVar20._0_12_ = ZEXT812(0);
     auVar20._12_4_ = 0;
-    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(param_7->v[0] * 0.0027777778 + 0.5)),1);
-    param_7->v[0] = (param_7->v[0] * 0.0027777778 - auVar6._0_4_) * 360.0;
-    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(param_7->v[1] * 0.0027777778 + 0.5)),1);
-    fVar5 = (param_7->v[1] * 0.0027777778 - auVar6._0_4_) * 360.0;
-    param_7->v[1] = fVar5;
-    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(param_7->v[2] * 0.0027777778 + 0.5)),1);
-    param_7->v[2] = (param_7->v[2] * 0.0027777778 - auVar6._0_4_) * 360.0;
-    param_4->lerpMoveDir = fVar5;
-    (param_4->playerAngles).v[0] = param_7->v[0];
-    (param_4->playerAngles).v[1] = param_7->v[1];
-    (param_4->playerAngles).v[2] = param_7->v[2];
-    (param_4->playerAnglesWorld).v[0] = param_7->v[0];
-    (param_4->playerAnglesWorld).v[1] = param_7->v[1];
-    (param_4->playerAnglesWorld).v[2] = param_7->v[2];
-    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(param_5->v[0] * 0.0027777778 + 0.5)),1);
-    (param_4->vehicleAnimation).viewAngles.v[0] =
-         (param_5->v[0] * 0.0027777778 - auVar6._0_4_) * 360.0;
-    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(param_5->v[1] * 0.0027777778 + 0.5)),1);
-    (param_4->vehicleAnimation).viewAngles.v[1] =
-         (param_5->v[1] * 0.0027777778 - auVar6._0_4_) * 360.0;
-    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(param_5->v[2] * 0.0027777778 + 0.5)),1);
-    (param_4->vehicleAnimation).viewAngles.v[2] =
-         (param_5->v[2] * 0.0027777778 - auVar6._0_4_) * 360.0;
-    sVar1 = *(short *)(param_4->vehicleAnimation).hasSeatIK;
+    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(outLinkAngles->v[0] * 0.0027777778 + 0.5)),1);
+    outLinkAngles->v[0] = (outLinkAngles->v[0] * 0.0027777778 - auVar6._0_4_) * 360.0;
+    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(outLinkAngles->v[1] * 0.0027777778 + 0.5)),1);
+    fVar5 = (outLinkAngles->v[1] * 0.0027777778 - auVar6._0_4_) * 360.0;
+    outLinkAngles->v[1] = fVar5;
+    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(outLinkAngles->v[2] * 0.0027777778 + 0.5)),1);
+    outLinkAngles->v[2] = (outLinkAngles->v[2] * 0.0027777778 - auVar6._0_4_) * 360.0;
+    ci->lerpMoveDir = fVar5;
+    (ci->playerAngles).v[0] = outLinkAngles->v[0];
+    (ci->playerAngles).v[1] = outLinkAngles->v[1];
+    (ci->playerAngles).v[2] = outLinkAngles->v[2];
+    (ci->playerAnglesWorld).v[0] = outLinkAngles->v[0];
+    (ci->playerAnglesWorld).v[1] = outLinkAngles->v[1];
+    (ci->playerAnglesWorld).v[2] = outLinkAngles->v[2];
+    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(viewAngles->v[0] * 0.0027777778 + 0.5)),1);
+    (ci->vehicleAnimation).viewAngles.v[0] =
+         (viewAngles->v[0] * 0.0027777778 - auVar6._0_4_) * 360.0;
+    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(viewAngles->v[1] * 0.0027777778 + 0.5)),1);
+    (ci->vehicleAnimation).viewAngles.v[1] =
+         (viewAngles->v[1] * 0.0027777778 - auVar6._0_4_) * 360.0;
+    auVar6 = vroundss_avx(auVar20,ZEXT416((uint)(viewAngles->v[2] * 0.0027777778 + 0.5)),1);
+    (ci->vehicleAnimation).viewAngles.v[2] =
+         (viewAngles->v[2] * 0.0027777778 - auVar6._0_4_) * 360.0;
+    sVar1 = *(short *)(ci->vehicleAnimation).hasSeatIK;
     BG_VehicleOccupancy_GetSeatIKTransform
-              (param_1,param_2,param_3,(BgVehicleSeatIKTransforms *)local_108);
+              (handler,vehicleEntNum,vehicleSeat,(BgVehicleSeatIKTransforms *)local_108);
     local_1a0 = local_a8;
-    pbVar14 = (param_4->vehicleAnimation).hasSeatIK;
-    pfVar18 = param_4->IKHandPos[0].v + 2;
+    pbVar14 = (ci->vehicleAnimation).hasSeatIK;
+    pfVar18 = ci->IKHandPos[0].v + 2;
     uVar16 = 0;
     do {
       uVar13 = (ulonglong)uVar16;
@@ -600,15 +603,15 @@ BG_VehicleOccupancy_SetCharacterInfo
       }
       else {
         *pbVar14 = true;
-        AnglesToAxis(param_7,(tmat33_t<vec3_t> *)&local_140);
-        local_140._36_4_ = param_6->v[0];
-        local_140._40_4_ = param_6->v[1];
-        local_140._44_4_ = param_6->v[2];
+        AnglesToAxis(outLinkAngles,(tmat33_t<vec3_t> *)&local_140);
+        local_140._36_4_ = outLinkPos->v[0];
+        local_140._40_4_ = outLinkPos->v[1];
+        local_140._44_4_ = outLinkPos->v[2];
         MatrixTransposeTransformVector43((vec3_t *)(local_108 + uVar13 * 0xc),&local_140,&local_1c0)
         ;
         MatrixTranspose((tmat33_t<vec3_t> *)&local_140,&local_190);
         MatrixMultiply((tmat33_t<vec3_t> *)(local_f0 + uVar13 * 0x24),&local_190,&local_168);
-        AxisToAngles(&local_168,param_4->IKHandAng + uVar13);
+        AxisToAngles(&local_168,ci->IKHandAng + uVar13);
         pfVar18[-2] = local_1c0.v[0];
         *pfVar18 = local_1c0.v[2];
         pfVar18[-1] = local_1c0.v[1];
@@ -619,14 +622,14 @@ BG_VehicleOccupancy_SetCharacterInfo
       pbVar14 = pbVar14 + 1;
       pfVar18 = pfVar18 + 3;
     } while (uVar16 < 2);
-    sVar2 = *(short *)(param_4->vehicleAnimation).hasSeatIK;
-    aVar3 = (param_4->vehicleAnimation).seat;
-    param_4->vehicleSeatChanged = param_3 != aVar3;
-    if ((sVar2 != sVar1) || (param_3 != aVar3)) {
-      param_4->dobjDirty = 1;
+    sVar2 = *(short *)(ci->vehicleAnimation).hasSeatIK;
+    aVar3 = (ci->vehicleAnimation).seat;
+    ci->vehicleSeatChanged = vehicleSeat != aVar3;
+    if ((sVar2 != sVar1) || (vehicleSeat != aVar3)) {
+      ci->dobjDirty = 1;
     }
-    (param_4->vehicleAnimation).prevSeat = aVar3;
-    (param_4->vehicleAnimation).seat = param_3;
+    (ci->vehicleAnimation).prevSeat = aVar3;
+    (ci->vehicleAnimation).seat = vehicleSeat;
     pdVar7 = DCONST_DVARINT_animscript_debug_vehicle;
     if (DCONST_DVARINT_animscript_debug_vehicle == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -640,8 +643,8 @@ BG_VehicleOccupancy_SetCharacterInfo
        ((iVar17 == 2 && (cVar10 = (**(code **)((longlong)*pBVar8 + 0x1b8))(pBVar8), cVar10 != '\0'))
        )) {
       (**(code **)((longlong)*pBVar8 + 0x1c0))(pBVar8);
-      AnglesToAxis(param_7,&local_168);
-      (**(code **)((longlong)*pBVar8 + 0x180))(pBVar8,&local_168,param_6,DEBUG_AXIS_LENGTH);
+      AnglesToAxis(outLinkAngles,&local_168);
+      (**(code **)((longlong)*pBVar8 + 0x180))(pBVar8,&local_168,outLinkPos,DEBUG_AXIS_LENGTH);
       pcVar12 = local_a8;
       uVar13 = 0;
       pfVar18 = (float *)(local_108 + 8);
@@ -652,7 +655,7 @@ BG_VehicleOccupancy_SetCharacterInfo
           local_1c0.v[1] = DEBUG_TEXT_HEIGHT_OFFSET * pfVar15[-1] + pfVar18[-1];
           local_1c0.v[2] = DEBUG_TEXT_HEIGHT_OFFSET * *pfVar15 + *pfVar18;
           pcVar4 = *(code **)((longlong)*pBVar8 + 0x138);
-          sVar11 = BG_VehicleOccupancy_GetSeatIKTag((XAnimIKType)uVar13,param_3);
+          sVar11 = BG_VehicleOccupancy_GetSeatIKTag((XAnimIKType)uVar13,vehicleSeat);
           SL_ConvertToString(sVar11);
           (*pcVar4)(pBVar8,&local_1c0,&colorGreen,DEBUG_TEXT_SCALE);
           (**(code **)((longlong)*pBVar8 + 0x170))
@@ -666,7 +669,7 @@ BG_VehicleOccupancy_SetCharacterInfo
         pfVar15 = pfVar15 + 9;
         pfVar18 = pfVar18 + 3;
       } while (uVar16 < 2);
-      switch(param_3) {
+      switch(vehicleSeat) {
       case VEHICLE_SEAT_0:
         sVar11 = scr_const.tag_seat_0;
         break;
@@ -707,7 +710,7 @@ switchD_14034849b_default:
                            0x1cf,ASSERT_TYPE_ASSERT,
                            "(vehicleSeatTag != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      cVar10 = (**(code **)((longlong)*pBVar8 + 0xd8))(pBVar8,param_2,sVar11,&local_190);
+      cVar10 = (**(code **)((longlong)*pBVar8 + 0xd8))(pBVar8,vehicleEntNum,sVar11,&local_190);
       if (cVar10 != '\0') {
         local_1c0.v[0] = DEBUG_TEXT_HEIGHT_OFFSET * (float)local_190._24_4_ + (float)local_1b0;
         local_1c0.v[1] = DEBUG_TEXT_HEIGHT_OFFSET * (float)local_190._28_4_ + local_1b0._4_4_;
@@ -719,23 +722,23 @@ switchD_14034849b_default:
         ;
         (**(code **)((longlong)*pBVar8 + 0x180))(pBVar8,&local_190,&local_1b0,DEBUG_AXIS_LENGTH);
       }
-      fVar5 = (float)local_1b0 - param_6->v[0];
-      fVar19 = local_1b0._4_4_ - param_6->v[1];
-      fStack_1a8 = fStack_1a8 - param_6->v[2];
+      fVar5 = (float)local_1b0 - outLinkPos->v[0];
+      fVar19 = local_1b0._4_4_ - outLinkPos->v[1];
+      fStack_1a8 = fStack_1a8 - outLinkPos->v[2];
       if ((DEBUG_ORIGIN_DELTA_THRESHOLD < fVar19 * fVar19 + fVar5 * fVar5 + fStack_1a8 * fStack_1a8)
          || ((float)local_190._0_4_ * (float)local_168._0_4_ +
              (float)local_168._4_4_ * (float)local_190._4_4_ +
              (float)local_168._8_4_ * (float)local_190._8_4_ < DEBUG_AXIS_DOT_THRESHOLD)) {
         fVar19 = 2.0;
         fVar5 = DEBUG_TEXT_HEIGHT_OFFSET + 2.0;
-        local_1c0.v[0] = fVar5 * (float)local_168._24_4_ + param_6->v[0];
-        local_1c0.v[1] = fVar5 * (float)local_168._28_4_ + param_6->v[1];
-        local_1c0.v[2] = fVar5 * (float)local_168._32_4_ + param_6->v[2];
+        local_1c0.v[0] = fVar5 * (float)local_168._24_4_ + outLinkPos->v[0];
+        local_1c0.v[1] = fVar5 * (float)local_168._28_4_ + outLinkPos->v[1];
+        local_1c0.v[2] = fVar5 * (float)local_168._32_4_ + outLinkPos->v[2];
         (**(code **)((longlong)*pBVar8 + 0x138))(pBVar8,&local_1c0,&colorBlue,DEBUG_TEXT_SCALE);
         (**(code **)((longlong)*pBVar8 + 0x170))
-                  (pBVar8,param_6,fVar19 + DEBUG_SPHERE_RADIUS,&colorBlue);
+                  (pBVar8,outLinkPos,fVar19 + DEBUG_SPHERE_RADIUS,&colorBlue);
         (**(code **)((longlong)*pBVar8 + 0x180))
-                  (pBVar8,&local_168,param_6,fVar19 + DEBUG_AXIS_LENGTH);
+                  (pBVar8,&local_168,outLinkPos,fVar19 + DEBUG_AXIS_LENGTH);
       }
     }
     bVar9 = true;
@@ -751,15 +754,15 @@ switchD_14034849b_default:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_VehicleOccupancy_HideLegs(playerState_s *param_1)
+bool __cdecl BG_VehicleOccupancy_HideLegs(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x1f2
                        ,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  return (param_1->vehicleAnimState).seat - 1U < 10;
+  return (ps->vehicleAnimState).seat - 1U < 10;
 }
 
 
@@ -770,15 +773,15 @@ bool __cdecl BG_VehicleOccupancy_HideLegs(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_VehicleOccupancy_PlayerIsSeated(playerState_s *param_1)
+bool __cdecl BG_VehicleOccupancy_PlayerIsSeated(playerState_s *ps)
 
 {
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_occupancy.cpp",0x1ff
                        ,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_1->pm_type == 1) && ((param_1->vehicleAnimState).seat - 1U < 10)) {
+  if ((ps->pm_type == 1) && ((ps->vehicleAnimState).seat - 1U < 10)) {
     return true;
   }
   return false;

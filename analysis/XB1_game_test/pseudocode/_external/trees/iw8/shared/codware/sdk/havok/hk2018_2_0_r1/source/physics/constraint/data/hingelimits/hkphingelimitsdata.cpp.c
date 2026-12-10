@@ -41,7 +41,8 @@ hkpHingeLimitsData * __thiscall hkpHingeLimitsData::hkpHingeLimitsData(hkpHingeL
 
 void __thiscall
 hkpHingeLimitsData::setInWorldSpace
-          (hkpHingeLimitsData *this,hkTransformf *param_1,hkTransformf *param_2,hkVector4f *param_3)
+          (hkpHingeLimitsData *this,hkTransformf *bodyATransform,hkTransformf *bodyBTransform,
+          hkVector4f *axis)
 
 {
   undefined1 auVar1 [16];
@@ -61,7 +62,7 @@ hkpHingeLimitsData::setInWorldSpace
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_98;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axis->m_quad).m128_f32;
   auVar2 = vpslldq_avx(auVar1,4);
   auVar7 = vpsrldq_avx(auVar2,4);
   auVar4 = vshufps_avx(auVar7,auVar7,0xce);
@@ -112,23 +113,23 @@ hkpHingeLimitsData::setInWorldSpace
   auVar1 = vsubps_avx(auVar4,auVar6);
   local_68 = (__m128)vshufps_avx(auVar1,auVar1,0xc9);
   hkVector4f::setRotatedInverseDir
-            ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationA,(hkMatrix3Impl<float> *)param_1,
-             param_3);
+            ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationA,
+             (hkMatrix3Impl<float> *)bodyATransform,axis);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationA.field_0x10,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_78);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_78);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationA.field_0x20,
-             (hkMatrix3Impl<float> *)param_1,(hkVector4f *)&local_68);
+             (hkMatrix3Impl<float> *)bodyATransform,(hkVector4f *)&local_68);
   hkVector4f::setRotatedInverseDir
-            ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationB,(hkMatrix3Impl<float> *)param_2,
-             param_3);
+            ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationB,
+             (hkMatrix3Impl<float> *)bodyBTransform,axis);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationB.field_0x10,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_78);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_78);
   hkVector4f::setRotatedInverseDir
             ((hkVector4f *)&(this->m_atoms).m_rotations.m_rotationB.field_0x20,
-             (hkMatrix3Impl<float> *)param_2,(hkVector4f *)&local_68);
+             (hkMatrix3Impl<float> *)bodyBTransform,(hkVector4f *)&local_68);
   return;
 }
 
@@ -138,8 +139,8 @@ hkpHingeLimitsData::setInWorldSpace
 
 void __thiscall
 hkpHingeLimitsData::setInBodySpace
-          (hkpHingeLimitsData *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkpHingeLimitsData *this,hkVector4f *axisA,hkVector4f *axisB,hkVector4f *axisAPerp,
+          hkVector4f *axisBPerp)
 
 {
   undefined1 auVar1 [16];
@@ -158,7 +159,7 @@ hkpHingeLimitsData::setInBodySpace
   float fVar14;
   undefined1 auVar15 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisA->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_rotations.m_rotationA = auVar1;
   auVar5 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar3 = vrsqrtps_avx(auVar5);
@@ -182,7 +183,7 @@ hkpHingeLimitsData::setInBodySpace
        (float)(~auVar2._8_4_ & (uint)(auVar5._8_4_ * fVar13 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_rotations.m_rotationA.field_0xc =
        (float)(~auVar2._12_4_ & (uint)(auVar5._12_4_ * fVar14 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisAPerp->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_rotations.m_rotationA.field_0x10 = auVar1;
   auVar5 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar2 = vcmpps_avx(auVar5,auVar15,2);
@@ -204,8 +205,8 @@ hkpHingeLimitsData::setInBodySpace
        (float)(~auVar2._8_4_ & (uint)(auVar5._8_4_ * fVar13 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_rotations.m_rotationA.field_0x1c =
        (float)(~auVar2._12_4_ & (uint)(auVar5._12_4_ * fVar14 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisA->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(axisAPerp->m_quad).m128_f32;
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar9._0_4_ = auVar5._0_4_ * auVar2._0_4_;
   auVar9._4_4_ = auVar5._4_4_ * auVar2._4_4_;
@@ -219,7 +220,7 @@ hkpHingeLimitsData::setInBodySpace
   auVar1 = vsubps_avx(auVar5,auVar9);
   auVar1 = vshufps_avx(auVar1,auVar1,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_rotations.m_rotationA.field_0x20 = auVar1;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisB->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_rotations.m_rotationB = auVar1;
   auVar5 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar2 = vcmpps_avx(auVar5,auVar15,2);
@@ -241,7 +242,7 @@ hkpHingeLimitsData::setInBodySpace
        (float)(~auVar2._8_4_ & (uint)(auVar5._8_4_ * fVar13 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_rotations.m_rotationB.field_0xc =
        (float)(~auVar2._12_4_ & (uint)(auVar5._12_4_ * fVar14 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisBPerp->m_quad).m128_f32;
   *(undefined1 (*) [16])&(this->m_atoms).m_rotations.m_rotationB.field_0x10 = auVar1;
   auVar5 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar2 = vcmpps_avx(auVar5,auVar15,2);
@@ -263,8 +264,8 @@ hkpHingeLimitsData::setInBodySpace
        (float)(~auVar2._8_4_ & (uint)(auVar5._8_4_ * fVar13 * (float)0x3f000000)) * auVar1._8_4_;
   *(float *)&(this->m_atoms).m_rotations.m_rotationB.field_0x1c =
        (float)(~auVar2._12_4_ & (uint)(auVar5._12_4_ * fVar14 * (float)0x3f000000)) * auVar1._12_4_;
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(axisBPerp->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(axisB->m_quad).m128_f32;
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar10._0_4_ = auVar5._0_4_ * auVar2._0_4_;
   auVar10._4_4_ = auVar5._4_4_ * auVar2._4_4_;
@@ -285,10 +286,10 @@ hkpHingeLimitsData::setInBodySpace
 // 14309D3A0  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hingelimits/hkphingelimitsdata.cpp:88)
 
 void __thiscall
-hkpHingeLimitsData::getConstraintInfo(hkpHingeLimitsData *this,ConstraintInfo *param_1)
+hkpHingeLimitsData::getConstraintInfo(hkpHingeLimitsData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,infoOut);
   return;
 }
 
@@ -296,11 +297,11 @@ hkpHingeLimitsData::getConstraintInfo(hkpHingeLimitsData *this,ConstraintInfo *p
 // 14309D3C0  getRuntimeInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hingelimits/hkphingelimitsdata.cpp:93)
 
 void __thiscall
-hkpHingeLimitsData::getRuntimeInfo(hkpHingeLimitsData *this,hkBool param_1,RuntimeInfo *param_2)
+hkpHingeLimitsData::getRuntimeInfo(hkpHingeLimitsData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 3;
-  param_2->m_sizeOfExternalRuntime = 0x1c;
+  infoOut->m_numSolverResults = 3;
+  infoOut->m_sizeOfExternalRuntime = 0x1c;
   return;
 }
 
@@ -339,15 +340,15 @@ int __thiscall hkpHingeLimitsData::getType(hkpHingeLimitsData *this)
 
 void __thiscall
 hkpHingeLimitsData::getAppliedLinearImpulse
-          (hkpHingeLimitsData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpHingeLimitsData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
   
   _Var1._0_12_ = ZEXT812(0);
   _Var1.m128_f32[3] = 0.0;
-  param_4->m_quad = _Var1;
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -356,7 +357,7 @@ hkpHingeLimitsData::getAppliedLinearImpulse
 
 void __thiscall
 hkpHingeLimitsData::getAppliedImpulsesInSolverSpace
-          (hkpHingeLimitsData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpHingeLimitsData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
   undefined1 auVar1 [16];
@@ -365,16 +366,16 @@ hkpHingeLimitsData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_angLimit,(hkpSolverResults *)param_1,param_2,
-             local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_angLimit,(hkpSolverResults *)runtime,impulseOut
+             ,local_res10,local_res8);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_2dAng,(hkpSolverResults *)(param_1 + 0x10),
-             param_2,local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_2dAng,(hkpSolverResults *)(runtime + 0x10),
+             impulseOut,local_res10,local_res8);
   return;
 }
 

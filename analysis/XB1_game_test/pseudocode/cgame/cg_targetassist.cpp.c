@@ -6,7 +6,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgTargetAssist * __cdecl CgTargetAssist::GetInstance(LocalClientNum_t param_1)
+CgTargetAssist * __cdecl CgTargetAssist::GetInstance(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -16,21 +16,21 @@ CgTargetAssist * __cdecl CgTargetAssist::GetInstance(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the target assist system for localClientNum %d but the target assist system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x13,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_instances[(int)param_1] == (CgTargetAssist *)0x0) {
+  if (ms_instances[(int)localClientNum] == (CgTargetAssist *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(ms_instances[localClientNum])",
                        "%s\n\tTrying to access unallocated target assist system for localClientNum %d\n"
                       );
   }
-  return ms_instances[(int)param_1];
+  return ms_instances[(int)localClientNum];
 }
 
 
@@ -47,8 +47,8 @@ CgTargetAssist * __cdecl CgTargetAssist::GetInstance(LocalClientNum_t param_1)
 
 int __thiscall
 CgTargetAssist::FindNextTarget
-          (CgTargetAssist *this,LocalClientNum_t param_1,short param_2,int param_3,int param_4,
-          short *param_5)
+          (CgTargetAssist *this,LocalClientNum_t localClientNum,short attackerEntNum,int currentPos,
+          int gameTime,short *outTargetEntNum)
 
 {
   bool bVar1;
@@ -64,20 +64,20 @@ CgTargetAssist::FindNextTarget
   int local_48;
   uint local_44 [3];
   
-  uVar4 = (uint)param_2;
+  uVar4 = (uint)attackerEntNum;
   if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_5 == (short *)0x0) {
+  if (outTargetEntNum == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x23,
                        ASSERT_TYPE_ASSERT,"(outTargetEntNum)","%s");
   }
   iVar5 = BgTargetAssist::GetTargetCount((BgTargetAssist *)this);
-  iVar10 = param_3 + 1;
+  iVar10 = currentPos + 1;
   if (iVar10 < iVar5) {
     lVar6 = (**(code **)(this->_padding_ + 0x30))(this);
     if (lVar6 == 0) {
@@ -85,7 +85,7 @@ CgTargetAssist::FindNextTarget
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x2f,
                          ASSERT_TYPE_ASSERT,"(targets)","%s");
     }
-    pCVar7 = CgHandler::getHandler(param_1);
+    pCVar7 = CgHandler::getHandler(localClientNum);
     if (pCVar7 == (CgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x38,
@@ -108,7 +108,7 @@ LAB_141d51bad:
                                "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                               );
           }
-          if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+          if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                                ASSERT_TYPE_ASSERT,
@@ -116,7 +116,7 @@ LAB_141d51bad:
                                "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                               );
           }
-          if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+          if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                                ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -131,13 +131,13 @@ LAB_141d51bad:
                                "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          if ((CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(short)*puVar9].flags
-              & 1) != 0) {
-            *param_5 = *puVar9;
+          if ((CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(short)*puVar9]
+               .flags & 1) != 0) {
+            *outTargetEntNum = *puVar9;
             return iVar10;
           }
         }
-        else if ((*puVar9 != param_2) &&
+        else if ((*puVar9 != attackerEntNum) &&
                 (uVar3 = truncate_cast<short,enum_team_t>((team_t)local_48), puVar9[1] != uVar3)) {
           if (!bVar1) {
             bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -153,7 +153,7 @@ LAB_141d51ce2:
       } while (lVar8 < iVar5);
     }
   }
-  *param_5 = 0x7ff;
+  *outTargetEntNum = 0x7ff;
   return 0x7fffffff;
 }
 
@@ -191,41 +191,41 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-CgTargetAssist::CalculateSkeleton(CgTargetAssist *this,short param_1,int param_2,int *param_3)
+CgTargetAssist::CalculateSkeleton(CgTargetAssist *this,short entNum,int boneCount,int *boneIndices)
 
 {
-  cpose_t *pcVar1;
-  DObj *pDVar2;
+  cpose_t *pose;
+  DObj *obj;
   
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_2 < 1) {
+  if (boneCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(boneCount > 0)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (boneIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x73,
                        ASSERT_TYPE_ASSERT,"(boneIndices)","%s");
   }
-  pcVar1 = CG_GetPose(this->m_localClientNum,(int)param_1);
-  if (pcVar1 == (cpose_t *)0x0) {
+  pose = CG_GetPose(this->m_localClientNum,(int)entNum);
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  pDVar2 = Com_GetClientDObj((int)param_1,this->m_localClientNum);
-  if (pDVar2 == (DObj *)0x0) {
+  obj = Com_GetClientDObj((int)entNum,this->m_localClientNum);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  CG_DObjCalcBones(pcVar1,pDVar2,param_2,param_3);
+  CG_DObjCalcBones(pose,obj,boneCount,boneIndices);
   return;
 }
 
@@ -249,31 +249,31 @@ CgTargetAssist::CalculateSkeleton(CgTargetAssist *this,short param_1,int param_2
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-CgTargetAssist::GetWorldBonePos(CgTargetAssist *this,short param_1,int param_2,vec3_t *param_3)
+CgTargetAssist::GetWorldBonePos(CgTargetAssist *this,short entNum,int boneIndex,vec3_t *outPos)
 
 {
-  cpose_t *pcVar1;
-  DObj *pDVar2;
+  cpose_t *pose;
+  DObj *obj;
   
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetPose(this->m_localClientNum,(int)param_1);
-  if (pcVar1 == (cpose_t *)0x0) {
+  pose = CG_GetPose(this->m_localClientNum,(int)entNum);
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  pDVar2 = Com_GetClientDObj((int)param_1,this->m_localClientNum);
-  if (pDVar2 == (DObj *)0x0) {
+  obj = Com_GetClientDObj((int)entNum,this->m_localClientNum);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  CG_DObjGetWorldBonePos(pcVar1,pDVar2,param_2,param_3);
+  CG_DObjGetWorldBonePos(pose,obj,boneIndex,outPos);
   return;
 }
 
@@ -298,31 +298,31 @@ CgTargetAssist::GetWorldBonePos(CgTargetAssist *this,short param_1,int param_2,v
 
 void __thiscall
 CgTargetAssist::GetWorldBoneMatrix
-          (CgTargetAssist *this,short param_1,int param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4)
+          (CgTargetAssist *this,short entNum,int boneIndex,tmat33_t<vec3_t> *outRot,vec3_t *outPos)
 
 {
-  cpose_t *pcVar1;
-  DObj *pDVar2;
+  cpose_t *pose;
+  DObj *obj;
   
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetPose(this->m_localClientNum,(int)param_1);
-  if (pcVar1 == (cpose_t *)0x0) {
+  pose = CG_GetPose(this->m_localClientNum,(int)entNum);
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  pDVar2 = Com_GetClientDObj((int)param_1,this->m_localClientNum);
-  if (pDVar2 == (DObj *)0x0) {
+  obj = Com_GetClientDObj((int)entNum,this->m_localClientNum);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  CG_DObjGetWorldBoneMatrix(pcVar1,pDVar2,param_2,param_3,param_4);
+  CG_DObjGetWorldBoneMatrix(pose,obj,boneIndex,outRot,outPos);
   return;
 }
 
@@ -346,19 +346,19 @@ CgTargetAssist::GetWorldBoneMatrix
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 XModelCharCollBoundsType __thiscall
-CgTargetAssist::GetCollBoundsType(CgTargetAssist *this,short param_1)
+CgTargetAssist::GetCollBoundsType(CgTargetAssist *this,short entNum)
 
 {
   XModel *pXVar1;
   DObj *pDVar2;
   
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pDVar2 = Com_GetClientDObj((int)param_1,this->m_localClientNum);
+  pDVar2 = Com_GetClientDObj((int)entNum,this->m_localClientNum);
   if (pDVar2 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_targetassist.cpp",0xa3,

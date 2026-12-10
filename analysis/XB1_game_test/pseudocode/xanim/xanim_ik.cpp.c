@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -137,7 +137,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
-          (XAnimInfo *param_1,float *param_2,float *param_3,XAnimIKNotetrackLeafFunctor *param_4)
+          (XAnimInfo *info,float *parentNTWeights,float *parentAnimWeights,
+          XAnimIKNotetrackLeafFunctor *calcLeafFunctor)
 
 {
   XAnimIKSettings *pXVar1;
@@ -147,23 +148,23 @@ XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
   bool bVar5;
   byte bVar6;
   int iVar7;
-  XAnimInfo *pXVar8;
-  scr_string_t *psVar9;
+  XAnimInfo *info_00;
+  scr_string_t *psVar8;
+  longlong lVar9;
+  ushort infoIndex;
   longlong lVar10;
-  ushort uVar11;
-  longlong lVar12;
-  byte bVar13;
-  char cVar14;
-  longlong lVar16;
+  byte bVar11;
+  char cVar12;
+  longlong lVar14;
+  float fVar15;
   float fVar17;
+  float fVar18;
   float fVar19;
+  undefined1 auVar16 [16];
   float fVar20;
   float fVar21;
-  undefined1 auVar18 [16];
   float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
   undefined1 auStackY_568 [32];
   longlong local_530;
   float *local_528;
@@ -180,10 +181,10 @@ XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
   float local_2b8 [128];
   char local_b8 [64];
   ulonglong local_78;
-  uint uVar15;
+  uint uVar13;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_568;
-  if (param_1->animToModel == (XAnimToXModel *)0x0) {
+  if (info->animToModel == (XAnimToXModel *)0x0) {
     memset(local_2b8,0,0x200);
     memset(local_4c8 + 4,0,0x200);
     local_4f8 = 0;
@@ -260,21 +261,21 @@ XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
     local_b8[0x3d] = '\0';
     local_b8[0x3e] = '\0';
     local_b8[0x3f] = '\0';
-    iVar7 = IsInfoAdditive(param_1);
-    uVar11 = param_1->children;
+    iVar7 = IsInfoAdditive(info);
+    infoIndex = info->children;
     bVar5 = iVar7 != 0;
     iVar7 = 0;
-    if (uVar11 != 0) {
+    if (infoIndex != 0) {
       local_528 = local_4c8;
       local_530 = 0;
-      fVar17 = (float)local_4f8;
-      fVar19 = local_4f8._4_4_;
-      fVar20 = (float)uStack_4f0;
-      fVar21 = uStack_4f0._4_4_;
-      fVar22 = (float)local_4e8;
-      fVar23 = local_4e8._4_4_;
-      fVar24 = (float)uStack_4e0;
-      fVar25 = uStack_4e0._4_4_;
+      fVar15 = (float)local_4f8;
+      fVar17 = local_4f8._4_4_;
+      fVar18 = (float)uStack_4f0;
+      fVar19 = uStack_4f0._4_4_;
+      fVar20 = (float)local_4e8;
+      fVar21 = local_4e8._4_4_;
+      fVar22 = (float)uStack_4e0;
+      fVar23 = uStack_4e0._4_4_;
       iVar7 = 0;
       do {
         local_528 = local_528 + 4;
@@ -285,16 +286,16 @@ XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
                              "%s\n\tXANIM_WEIGHTS_NUM_CHILDREN exceeded, this value can be increased, but doing so increases stack memory."
                             );
         }
-        pXVar8 = GetAnimInfo(uVar11);
-        if (pXVar8 == (XAnimInfo *)0x0) {
+        info_00 = GetAnimInfo(infoIndex);
+        if (info_00 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_notetrack.h",0x5c,
                              ASSERT_TYPE_ASSERT,"(childInfo)","%s");
         }
-        if ((pXVar8->animToModel == (XAnimToXModel *)0x0) &&
-           (uVar15 = (pXVar8->field12_0x20).animParent.flags, (uVar15 >> 0xe & 1) != 0)) {
-          cVar14 = '\x01';
-          if ((uVar15 & 0x210) == 0) {
+        if ((info_00->animToModel == (XAnimToXModel *)0x0) &&
+           (uVar13 = (info_00->field12_0x20).animParent.flags, (uVar13 >> 0xe & 1) != 0)) {
+          cVar12 = '\x01';
+          if ((uVar13 & 0x210) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x24e,
                                ASSERT_TYPE_ASSERT,"(!isAdditiveIKScale || IsInfoAdditive( info ))",
@@ -302,46 +303,46 @@ XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
           }
         }
         else {
-          cVar14 = '\0';
+          cVar12 = '\0';
         }
-        pXVar2 = pXVar8->animToModel;
-        local_b8[local_530 + 0x20] = cVar14;
+        pXVar2 = info_00->animToModel;
+        local_b8[local_530 + 0x20] = cVar12;
         if (((pXVar2 != (XAnimToXModel *)0x0) ||
-            (((pXVar8->field12_0x20).animParent.flags & 0x210) == 0)) || (cVar14 != '\0')) {
-          local_508.m_ikData = param_4->m_ikData;
-          local_508.m_dObjData = param_4->m_dObjData;
+            (((info_00->field12_0x20).animParent.flags & 0x210) == 0)) || (cVar12 != '\0')) {
+          local_508.m_ikData = calcLeafFunctor->m_ikData;
+          local_508.m_dObjData = calcLeafFunctor->m_dObjData;
           XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
-                    (pXVar8,local_2b8 + (longlong)iVar7 * 4,local_4c8 + (longlong)iVar7 * 4 + 4,
+                    (info_00,local_2b8 + (longlong)iVar7 * 4,local_4c8 + (longlong)iVar7 * 4 + 4,
                      &local_508);
-          if (((pXVar8->animToModel == (XAnimToXModel *)0x0) &&
-              (((pXVar8->field12_0x20).animParent.flags & 0x100) != 0)) &&
-             (param_1->children != uVar11)) {
+          if (((info_00->animToModel == (XAnimToXModel *)0x0) &&
+              (((info_00->field12_0x20).animParent.flags & 0x100) != 0)) &&
+             (info->children != infoIndex)) {
             local_b8[local_530] = '\x01';
           }
-          else if ((cVar14 != '\0') || (bVar5)) {
-            fVar22 = fVar22 + *local_528;
-            fVar23 = fVar23 + local_528[1];
-            fVar24 = fVar24 + local_528[2];
-            fVar25 = fVar25 + local_528[3];
-            local_4e8 = CONCAT44(fVar23,fVar22);
-            uStack_4e0 = CONCAT44(fVar25,fVar24);
+          else if ((cVar12 != '\0') || (bVar5)) {
+            fVar20 = fVar20 + *local_528;
+            fVar21 = fVar21 + local_528[1];
+            fVar22 = fVar22 + local_528[2];
+            fVar23 = fVar23 + local_528[3];
+            local_4e8 = CONCAT44(fVar21,fVar20);
+            uStack_4e0 = CONCAT44(fVar23,fVar22);
           }
           else {
-            fVar17 = fVar17 + *local_528;
-            fVar19 = fVar19 + local_528[1];
-            fVar20 = fVar20 + local_528[2];
-            fVar21 = fVar21 + local_528[3];
-            local_4f8 = CONCAT44(fVar19,fVar17);
-            uStack_4f0 = CONCAT44(fVar21,fVar20);
+            fVar15 = fVar15 + *local_528;
+            fVar17 = fVar17 + local_528[1];
+            fVar18 = fVar18 + local_528[2];
+            fVar19 = fVar19 + local_528[3];
+            local_4f8 = CONCAT44(fVar17,fVar15);
+            uStack_4f0 = CONCAT44(fVar19,fVar18);
           }
         }
         local_530 = local_530 + 1;
-        uVar11 = pXVar8->next;
+        infoIndex = info_00->next;
         iVar7 = iVar7 + 1;
-      } while (uVar11 != 0);
+      } while (infoIndex != 0);
     }
-    lVar10 = 0;
-    bVar6 = ~(byte)((param_1->field12_0x20).animParent.flags >> 5) & 1;
+    lVar9 = 0;
+    bVar6 = ~(byte)((info->field12_0x20).animParent.flags >> 5) & 1;
     if ((float)local_4f8 <= 0.0) {
       local_4f8._0_4_ = 0.0;
     }
@@ -416,100 +417,102 @@ XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
     }
     local_528 = (float *)0x4;
     do {
-      lVar16 = 0;
-      lVar12 = lVar10;
+      lVar14 = 0;
+      lVar10 = lVar9;
       if (0 < (longlong)iVar7) {
         do {
-          fVar17 = *(float *)((longlong)local_2b8 + lVar12);
-          fVar19 = *(float *)((longlong)local_4c8 + lVar12 + 0x10);
-          if (local_b8[lVar16] == '\0') {
-            if ((local_b8[lVar16 + 0x20] != '\0') || (bVar5)) {
-              fVar19 = fVar19 * *(float *)((longlong)&local_4e8 + lVar10);
-              *(float *)((longlong)local_4c8 + lVar10) =
-                   (1.0 - fVar17) * fVar19 + *(float *)((longlong)local_4c8 + lVar10);
+          fVar15 = *(float *)((longlong)local_2b8 + lVar10);
+          fVar17 = *(float *)((longlong)local_4c8 + lVar10 + 0x10);
+          if (local_b8[lVar14] == '\0') {
+            if ((local_b8[lVar14 + 0x20] != '\0') || (bVar5)) {
+              fVar17 = fVar17 * *(float *)((longlong)&local_4e8 + lVar9);
+              *(float *)((longlong)local_4c8 + lVar9) =
+                   (1.0 - fVar15) * fVar17 + *(float *)((longlong)local_4c8 + lVar9);
               if (!bVar5) goto LAB_14196fc1b;
-              fVar20 = fVar19 * (param_1->state).weight;
+              fVar18 = fVar17 * (info->state).weight;
             }
             else {
-              fVar19 = fVar19 * *(float *)((longlong)&local_4f8 + lVar10);
-              fVar20 = fVar19 * (param_1->state).weight;
-              *(float *)((longlong)&local_4d8 + lVar10) =
-                   fVar19 * fVar17 + *(float *)((longlong)&local_4d8 + lVar10);
+              fVar17 = fVar17 * *(float *)((longlong)&local_4f8 + lVar9);
+              fVar18 = fVar17 * (info->state).weight;
+              *(float *)((longlong)&local_4d8 + lVar9) =
+                   fVar17 * fVar15 + *(float *)((longlong)&local_4d8 + lVar9);
             }
-            *(float *)(lVar10 + (longlong)param_3) = fVar20 + *(float *)(lVar10 + (longlong)param_3)
-            ;
+            *(float *)(lVar9 + (longlong)parentAnimWeights) =
+                 fVar18 + *(float *)(lVar9 + (longlong)parentAnimWeights);
           }
           else {
-            *(float *)((longlong)&local_4d8 + lVar10) =
-                 (1.0 - fVar19) * *(float *)((longlong)&local_4d8 + lVar10) + fVar19 * fVar17;
+            *(float *)((longlong)&local_4d8 + lVar9) =
+                 (1.0 - fVar17) * *(float *)((longlong)&local_4d8 + lVar9) + fVar17 * fVar15;
           }
 LAB_14196fc1b:
-          if ((*(uint *)((longlong)&local_4d8 + lVar10) & 0x7f800000) == 0x7f800000) {
+          if ((*(uint *)((longlong)&local_4d8 + lVar9) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_notetrack.h",0xa4
                                ,ASSERT_TYPE_ASSERT,"(!IS_NAN( accumNTWeights[notetrackType] ))","%s"
                               );
           }
-          if ((*(uint *)((longlong)local_4c8 + lVar10) & 0x7f800000) == 0x7f800000) {
+          if ((*(uint *)((longlong)local_4c8 + lVar9) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_notetrack.h",0xa5
                                ,ASSERT_TYPE_ASSERT,
                                "(!IS_NAN( additiveAccumInvNTWeights[notetrackType] ))","%s");
           }
-          lVar16 = lVar16 + 1;
-          lVar12 = lVar12 + 0x10;
-        } while (lVar16 < iVar7);
+          lVar14 = lVar14 + 1;
+          lVar10 = lVar10 + 0x10;
+        } while (lVar14 < iVar7);
       }
-      lVar10 = lVar10 + 4;
+      lVar9 = lVar9 + 4;
       local_528 = (float *)((longlong)local_528 + -1);
     } while (local_528 != (float *)0x0);
     auVar3 = vpcmpeqd_avx(ZEXT416((uint)bVar5),ZEXT416(0));
-    auVar18 = SUB6416(ZEXT464(0x3f800000),0);
-    auVar3 = vblendvps_avx(auVar18,ZEXT416((uint)local_4d8),auVar3);
-    *param_2 = (1.0 - local_4c8[0]) * auVar3._0_4_ + *param_2;
+    auVar16 = SUB6416(ZEXT464(0x3f800000),0);
+    auVar3 = vblendvps_avx(auVar16,ZEXT416((uint)local_4d8),auVar3);
+    *parentNTWeights = (1.0 - local_4c8[0]) * auVar3._0_4_ + *parentNTWeights;
     auVar3 = vpcmpeqd_avx(ZEXT416((uint)bVar5),ZEXT416(0));
-    auVar3 = vblendvps_avx(auVar18,ZEXT416(uStack_4d4),auVar3);
-    param_2[1] = (1.0 - local_4c8[1]) * auVar3._0_4_ + param_2[1];
+    auVar3 = vblendvps_avx(auVar16,ZEXT416(uStack_4d4),auVar3);
+    parentNTWeights[1] = (1.0 - local_4c8[1]) * auVar3._0_4_ + parentNTWeights[1];
     auVar3 = vpcmpeqd_avx(ZEXT416((uint)bVar5),ZEXT416(0));
-    auVar3 = vblendvps_avx(auVar18,ZEXT416((uint)local_4d0),auVar3);
+    auVar3 = vblendvps_avx(auVar16,ZEXT416((uint)local_4d0),auVar3);
     auVar4 = vpcmpeqd_avx(ZEXT416((uint)bVar5),ZEXT416(0));
-    param_2[2] = (1.0 - local_4c8[2]) * auVar3._0_4_ + param_2[2];
-    auVar3 = vblendvps_avx(auVar18,ZEXT416(local_4d0._4_4_),auVar4);
-    param_2[3] = (1.0 - local_4c8[3]) * auVar3._0_4_ + param_2[3];
+    parentNTWeights[2] = (1.0 - local_4c8[2]) * auVar3._0_4_ + parentNTWeights[2];
+    auVar3 = vblendvps_avx(auVar16,ZEXT416(local_4d0._4_4_),auVar4);
+    parentNTWeights[3] = (1.0 - local_4c8[3]) * auVar3._0_4_ + parentNTWeights[3];
   }
   else {
-    if (param_4->m_ikData == (XAnimIKData *)0x0) {
+    if (calcLeafFunctor->m_ikData == (XAnimIKData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x3aa,
                          ASSERT_TYPE_ASSERT,"(m_ikData)","%s");
     }
-    if (param_4->m_dObjData == (XAnimIKDObjData *)0x0) {
+    if (calcLeafFunctor->m_dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x3ab,
                          ASSERT_TYPE_ASSERT,"(m_dObjData)","%s");
     }
-    if ((param_1->field12_0x20).parts == (XAnimParts *)0x0) {
+    if ((info->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x3af,
                          ASSERT_TYPE_ASSERT,"(parts)","%s");
     }
-    bVar6 = ((param_1->field12_0x20).parts)->ikType;
-    pXVar1 = param_4->m_ikData->settingsArray;
-    bVar5 = XAnimIKCalcAnimWeights(param_1,param_4->m_ikData,param_4->m_dObjData,param_3);
+    bVar6 = ((info->field12_0x20).parts)->ikType;
+    pXVar1 = calcLeafFunctor->m_ikData->settingsArray;
+    bVar5 = XAnimIKCalcAnimWeights
+                      (info,calcLeafFunctor->m_ikData,calcLeafFunctor->m_dObjData,parentAnimWeights)
+    ;
     if ((bVar5) && (bVar6 != 0)) {
-      uVar15 = 0;
-      psVar9 = &pXVar1->blendOutStartNotetrack;
-      local_520 = param_2;
+      uVar13 = 0;
+      psVar8 = &pXVar1->blendOutStartNotetrack;
+      local_520 = parentNTWeights;
       do {
-        if ((bVar6 >> (uVar15 & 0x1f) & 1) != 0) {
-          fVar17 = XAnimCalcNotetrackWeight(param_1,psVar9[-2],psVar9[-1],*psVar9,psVar9[1]);
-          *local_520 = fVar17;
+        if ((bVar6 >> (uVar13 & 0x1f) & 1) != 0) {
+          fVar15 = XAnimCalcNotetrackWeight(info,psVar8[-2],psVar8[-1],*psVar8,psVar8[1]);
+          *local_520 = fVar15;
         }
         local_520 = local_520 + 1;
-        bVar13 = (char)uVar15 + 1;
-        uVar15 = (uint)bVar13;
-        psVar9 = psVar9 + 0x18;
-      } while (bVar13 < 4);
+        bVar11 = (char)uVar13 + 1;
+        uVar13 = (uint)bVar11;
+        psVar8 = psVar8 + 0x18;
+      } while (bVar11 < 4);
     }
   }
   return;
@@ -597,8 +600,8 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimIkNodeData>(void)
 void __thiscall
 ntl::internal::slist_head_base<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>::
 remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_> *this,
-            hash_table_node<unsigned_int,XAnimIKDObjData> *param_1,
-            hash_table_node<unsigned_int,XAnimIKDObjData> *param_2)
+            hash_table_node<unsigned_int,XAnimIKDObjData> *p_nodePrev,
+            hash_table_node<unsigned_int,XAnimIKDObjData> *p_deleteNode)
 
 {
   if ((slist_head_base<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_> *)
@@ -607,77 +610,77 @@ remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,XAnimIK
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0x9f,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa0,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev )","%s");
   }
-  if (param_2 == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
+  if (p_deleteNode == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_deleteNode )","%s");
   }
-  if (*(hash_table_node<unsigned_int,XAnimIKDObjData> **)param_1 != param_2) {
+  if (*(hash_table_node<unsigned_int,XAnimIKDObjData> **)p_nodePrev != p_deleteNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa4,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev->mp_next == p_deleteNode )","%s");
   }
-  *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  *(undefined8 *)p_nodePrev = *(undefined8 *)p_deleteNode;
   return;
 }
 
 
 // 14196F560  XAnimIKCheckForegrip  (xanim/xanim_ik.cpp:163)
 
-bool __cdecl XAnimIKCheckForegrip(XAnimIKTagRequest *param_1)
+bool __cdecl XAnimIKCheckForegrip(XAnimIKTagRequest *request)
 
 {
   bool bVar1;
   
-  bVar1 = BG_IsForceForegripIK(&param_1->weapon,param_1->isAlternate);
+  bVar1 = BG_IsForceForegripIK(&request->weapon,request->isAlternate);
   return bVar1;
 }
 
 
 // 14196F570  XAnimIKCheckUnderbarrelShotgun  (xanim/xanim_ik.cpp:173)
 
-bool __cdecl XAnimIKCheckUnderbarrelShotgun(XAnimIKTagRequest *param_1)
+bool __cdecl XAnimIKCheckUnderbarrelShotgun(XAnimIKTagRequest *request)
 
 {
   int iVar1;
   
-  iVar1 = BG_HasUnderbarrelShotgun(&param_1->weapon);
+  iVar1 = BG_HasUnderbarrelShotgun(&request->weapon);
   return iVar1 != 0;
 }
 
 
 // 14196F590  XAnimIKCheckUnderbarrelGL  (xanim/xanim_ik.cpp:179)
 
-bool __cdecl XAnimIKCheckUnderbarrelGL(XAnimIKTagRequest *param_1)
+bool __cdecl XAnimIKCheckUnderbarrelGL(XAnimIKTagRequest *request)
 
 {
   int iVar1;
   
-  iVar1 = BG_HasUnderbarrelGL(&param_1->weapon);
+  iVar1 = BG_HasUnderbarrelGL(&request->weapon);
   return iVar1 != 0;
 }
 
 
 // 14196F5B0  XAnimIKCheckRobotic  (xanim/xanim_ik.cpp:185)
 
-bool __cdecl XAnimIKCheckRobotic(XAnimIKTagRequest *param_1)
+bool __cdecl XAnimIKCheckRobotic(XAnimIKTagRequest *request)
 
 {
-  return param_1->requiresRoboticIK;
+  return request->requiresRoboticIK;
 }
 
 
 // 14196F5C0  XAnimIKCheckAkimbo  (xanim/xanim_ik.cpp:191)
 
-bool __cdecl XAnimIKCheckAkimbo(XAnimIKTagRequest *param_1)
+bool __cdecl XAnimIKCheckAkimbo(XAnimIKTagRequest *request)
 
 {
-  return param_1->requiresAkimboIK;
+  return request->requiresAkimboIK;
 }
 
 
@@ -786,19 +789,19 @@ hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal:
 ::find_and_remove_nodes
           (hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>,744,16>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>,1543>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
            *this,intrusive_slist<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>
-                 *param_1,uint *param_2,integral_constant<bool,1> param_3)
+                 *r_bucket,uint *r_keyVal,integral_constant<bool,1> __formal)
 
 {
   hash_table_node<unsigned_int,XAnimIKDObjData> *phVar1;
   hash_table_node<unsigned_int,XAnimIKDObjData> *phVar2;
-  hash_table_node<unsigned_int,XAnimIKDObjData> *phVar3;
+  hash_table_node<unsigned_int,XAnimIKDObjData> *p_nodePrev;
   
-  phVar1 = (hash_table_node<unsigned_int,XAnimIKDObjData> *)(param_1->m_listHead).m_sentinel.mp_next
-  ;
-  phVar3 = (hash_table_node<unsigned_int,XAnimIKDObjData> *)param_1;
+  phVar1 = (hash_table_node<unsigned_int,XAnimIKDObjData> *)
+           (r_bucket->m_listHead).m_sentinel.mp_next;
+  p_nodePrev = (hash_table_node<unsigned_int,XAnimIKDObjData> *)r_bucket;
   while( true ) {
     phVar2 = phVar1;
-    if (phVar2 == (hash_table_node<unsigned_int,XAnimIKDObjData> *)param_1) {
+    if (phVar2 == (hash_table_node<unsigned_int,XAnimIKDObjData> *)r_bucket) {
       return 0;
     }
     if (phVar2 == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
@@ -806,16 +809,16 @@ hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)&phVar2->field_0x10 == *param_2) break;
+    if (*(uint *)&phVar2->field_0x10 == *r_keyVal) break;
     phVar1 = *(hash_table_node<unsigned_int,XAnimIKDObjData> **)phVar2;
-    phVar3 = phVar2;
+    p_nodePrev = phVar2;
   }
-  if (phVar3 == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x16a,ASSERT_TYPE_ASSERT,"( p_thisNode )","%s");
   }
-  phVar1 = *(hash_table_node<unsigned_int,XAnimIKDObjData> **)&phVar3->field_0x0;
+  phVar1 = *(hash_table_node<unsigned_int,XAnimIKDObjData> **)&p_nodePrev->field_0x0;
   if (phVar1 != (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
     if (*(longlong *)&phVar1->field_0x0 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -823,7 +826,7 @@ hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal:
                          ,0x16e,ASSERT_TYPE_ASSERT,"( p_afterDeleted )","%s");
     }
     slist_head_base<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>::remove_after
-              (&param_1->m_listHead,phVar3,phVar1);
+              (&r_bucket->m_listHead,p_nodePrev,phVar1);
     *(undefined8 *)&phVar1->field_0x0 = 0;
     if (phVar2 != (hash_table_node<unsigned_int,XAnimIKDObjData> *)0x0) {
       *(undefined8 *)phVar2 = *(undefined8 *)&this->field_0x45c00;
@@ -862,8 +865,8 @@ hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal:
 
 void __cdecl
 XAnimIKUpdateBoneFromDelta
-          (XAnimIkSolverParams *param_1,uint param_2,float4 *param_3,float4 *param_4,float4 *param_5
-          ,float4 *param_6,float4 *param_7)
+          (XAnimIkSolverParams *ikParams,uint boneIndex,float4 *quat,float4 *trans,float4 *delta,
+          float4 *weight,float4 *deltaWeighted)
 
 {
   float fVar1;
@@ -885,29 +888,26 @@ XAnimIKUpdateBoneFromDelta
   uint uStack_f4;
   uint uStack_f0;
   
-  fVar1 = (param_3->v).m128_f32[0];
-  fVar2 = (param_3->v).m128_f32[1];
-  fVar3 = (param_3->v).m128_f32[2];
-  fVar4 = (param_3->v).m128_f32[3];
-  auVar7._0_4_ = (param_5->v).m128_f32[0] * g_unit.v._0_4_;
-  auVar7._4_4_ = (param_5->v).m128_f32[1] * g_unit.v._4_4_;
-  auVar7._8_4_ = (param_5->v).m128_f32[2] * g_unit.v._8_4_;
-  auVar7._12_4_ = (param_5->v).m128_f32[3] * g_unit.v._12_4_;
+  fVar1 = (quat->v).m128_f32[0];
+  fVar2 = (quat->v).m128_f32[1];
+  fVar3 = (quat->v).m128_f32[2];
+  fVar4 = (quat->v).m128_f32[3];
+  auVar7._0_4_ = (delta->v).m128_f32[0] * g_unit.v._0_4_;
+  auVar7._4_4_ = (delta->v).m128_f32[1] * g_unit.v._4_4_;
+  auVar7._8_4_ = (delta->v).m128_f32[2] * g_unit.v._8_4_;
+  auVar7._12_4_ = (delta->v).m128_f32[3] * g_unit.v._12_4_;
   auVar7 = vhaddps_avx(auVar7,auVar7);
   auVar7 = vhaddps_avx(auVar7,auVar7);
-  auVar8 = vsubps_avx((undefined1  [16])g_one.v,(undefined1  [16])param_6->v);
+  auVar8 = vsubps_avx((undefined1  [16])g_one.v,(undefined1  [16])weight->v);
   auVar9._0_4_ = (float)(auVar7._0_4_ & g_negativeZero.v._0_4_ | 0x3f800000) *
-                 (param_6->v).m128_f32[0] * (param_5->v).m128_f32[0] + auVar8._0_4_ * g_unit.v._0_4_
-  ;
+                 (weight->v).m128_f32[0] * (delta->v).m128_f32[0] + auVar8._0_4_ * g_unit.v._0_4_;
   auVar9._4_4_ = (float)(auVar7._4_4_ & g_negativeZero.v._4_4_ | 0x3f800000) *
-                 (param_6->v).m128_f32[1] * (param_5->v).m128_f32[1] + auVar8._4_4_ * g_unit.v._4_4_
-  ;
+                 (weight->v).m128_f32[1] * (delta->v).m128_f32[1] + auVar8._4_4_ * g_unit.v._4_4_;
   auVar9._8_4_ = (float)(auVar7._8_4_ & g_negativeZero.v._8_4_ | 0x3f800000) *
-                 (param_6->v).m128_f32[2] * (param_5->v).m128_f32[2] + auVar8._8_4_ * g_unit.v._8_4_
-  ;
+                 (weight->v).m128_f32[2] * (delta->v).m128_f32[2] + auVar8._8_4_ * g_unit.v._8_4_;
   auVar9._12_4_ =
-       (float)(auVar7._12_4_ & g_negativeZero.v._12_4_ | 0x3f800000) * (param_6->v).m128_f32[3] *
-       (param_5->v).m128_f32[3] + auVar8._12_4_ * g_unit.v._12_4_;
+       (float)(auVar7._12_4_ & g_negativeZero.v._12_4_ | 0x3f800000) * (weight->v).m128_f32[3] *
+       (delta->v).m128_f32[3] + auVar8._12_4_ * g_unit.v._12_4_;
   auVar8._0_4_ = auVar9._0_4_ * auVar9._0_4_;
   auVar8._4_4_ = auVar9._4_4_ * auVar9._4_4_;
   auVar8._8_4_ = auVar9._8_4_ * auVar9._8_4_;
@@ -915,10 +915,10 @@ XAnimIKUpdateBoneFromDelta
   auVar7 = vhaddps_avx(auVar8,auVar8);
   auVar7 = vhaddps_avx(auVar7,auVar7);
   auVar7 = vsqrtps_avx(auVar7);
-  uVar5 = (param_4->v).m128_u64[0];
-  uVar6 = (param_4->v).m128_u64[1];
+  uVar5 = (trans->v).m128_u64[0];
+  uVar6 = (trans->v).m128_u64[1];
   auVar7 = vdivps_avx(auVar9,auVar7);
-  *(undefined1 (*) [16])(param_7->v).m128_f32 = auVar7;
+  *(undefined1 (*) [16])(deltaWeighted->v).m128_f32 = auVar7;
   if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) || (((uint)fVar2 & 0x7f800000) == 0x7f800000)) ||
      (((uint)fVar3 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
@@ -944,8 +944,8 @@ XAnimIKUpdateBoneFromDelta
     vinsertps_avx(auVar7,ZEXT416((uint)(((fVar4 * fStack_fc - local_108 * fVar1) -
                                         fStack_104 * fVar2) - fStack_100 * fVar3)),0x30);
     XAnimSetLocalBoneTransform
-              (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,param_2,
-               in_stack_fffffffffffffec8,in_stack_fffffffffffffed0,param_1->weightScale);
+              (ikParams->animCalcInfo,ikParams->obj,ikParams->destBuffer,boneIndex,
+               in_stack_fffffffffffffec8,in_stack_fffffffffffffed0,ikParams->weightScale);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -978,29 +978,29 @@ XAnimIKUpdateBoneFromDelta
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimIKApplyDeltas(XAnimIkSolverParams *param_1,int param_2,XAnimIKData *param_3,int param_4,
-                  XAnimIKDObjData *param_5,float4 *param_6,float4 *param_7)
+XAnimIKApplyDeltas(XAnimIkSolverParams *ikParams,int orientToTarget,XAnimIKData *ikData,int ikType,
+                  XAnimIKDObjData *dObjData,float4 *firstBoneQuatDelta,float4 *secondBoneQuatDelta)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   uint uVar3;
   undefined1 auVar4 [16];
-  XAnimIkSolverParams *pXVar5;
-  float4 *pfVar6;
-  __m128 *p_Var7;
+  XAnimIkSolverParams *v;
+  float4 *quat;
+  __m128 *quat_00;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
+  undefined1 auVar11 [64];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
+  undefined1 auVar13 [64];
   undefined1 auStackY_118 [32];
-  __m128 *p_Var17;
-  __m128 *p_Var18;
+  __m128 *delta;
+  __m128 *weight;
   __m128 local_d8;
   __m128 local_c8;
   __m128 local_b8;
@@ -1010,103 +1010,103 @@ XAnimIKApplyDeltas(XAnimIkSolverParams *param_1,int param_2,XAnimIKData *param_3
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_3 == (XAnimIKData *)0x0) {
+  if (ikData == (XAnimIKData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x23e,
                        ASSERT_TYPE_ASSERT,"(ikData)","%s");
   }
-  fVar1 = param_3->weights[param_4];
+  fVar1 = ikData->weights[ikType];
   if (0.0 < fVar1) {
-    local_a8.m128_u64[0] = (param_7->v).m128_u64[0];
-    local_a8.m128_u64[1] = (param_7->v).m128_u64[1];
-    local_b8 = (param_1->secondBoneQuat).v;
-    local_c8.m128_u64[0] = (param_1->secondBoneTrans).v.m128_u64[0];
-    local_c8.m128_u64[1] = (param_1->secondBoneTrans).v.m128_u64[1];
+    local_a8.m128_u64[0] = (secondBoneQuatDelta->v).m128_u64[0];
+    local_a8.m128_u64[1] = (secondBoneQuatDelta->v).m128_u64[1];
+    local_b8 = (ikParams->secondBoneQuat).v;
+    local_c8.m128_u64[0] = (ikParams->secondBoneTrans).v.m128_u64[0];
+    local_c8.m128_u64[1] = (ikParams->secondBoneTrans).v.m128_u64[1];
     local_d8 = (__m128)vshufps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar1),0);
-    auVar16 = ZEXT1664((undefined1  [16])local_d8);
+    auVar13 = ZEXT1664((undefined1  [16])local_d8);
     XAnimIKUpdateBoneFromDelta
-              (param_1,param_5->boneInfo[param_4].secondBoneIndex,(float4 *)&local_b8,
+              (ikParams,dObjData->boneInfo[ikType].secondBoneIndex,(float4 *)&local_b8,
                (float4 *)&local_c8,(float4 *)&local_a8,(float4 *)&local_d8,(float4 *)&local_98);
-    local_d8 = (param_1->firstBoneQuat).v;
-    uVar3 = param_5->boneInfo[param_4].firstBoneIndex;
-    pfVar6 = (float4 *)(ulonglong)uVar3;
-    p_Var7 = &local_d8;
-    local_c8.m128_u64[0] = (param_6->v).m128_u64[0];
-    local_c8.m128_u64[1] = (param_6->v).m128_u64[1];
-    p_Var18 = &local_b8;
-    p_Var17 = &local_c8;
-    local_a8.m128_u64[0] = (param_1->firstBoneTrans).v.m128_u64[0];
-    local_a8.m128_u64[1] = (param_1->firstBoneTrans).v.m128_u64[1];
-    local_b8 = auVar16._0_16_;
-    pXVar5 = param_1;
+    local_d8 = (ikParams->firstBoneQuat).v;
+    uVar3 = dObjData->boneInfo[ikType].firstBoneIndex;
+    quat = (float4 *)(ulonglong)uVar3;
+    quat_00 = &local_d8;
+    local_c8.m128_u64[0] = (firstBoneQuatDelta->v).m128_u64[0];
+    local_c8.m128_u64[1] = (firstBoneQuatDelta->v).m128_u64[1];
+    weight = &local_b8;
+    delta = &local_c8;
+    local_a8.m128_u64[0] = (ikParams->firstBoneTrans).v.m128_u64[0];
+    local_a8.m128_u64[1] = (ikParams->firstBoneTrans).v.m128_u64[1];
+    local_b8 = auVar13._0_16_;
+    v = ikParams;
     XAnimIKUpdateBoneFromDelta
-              (param_1,uVar3,(float4 *)p_Var7,(float4 *)&local_a8,(float4 *)p_Var17,
-               (float4 *)p_Var18,(float4 *)&local_88);
-    if (param_2 != 0) {
-      auVar2 = *(undefined1 (*) [16])(param_1->targetBoneQuat).v.m128_f32;
-      auVar12 = vshufps_avx(auVar2,auVar2,0xff);
-      auVar15._0_4_ = (param_1->thirdBoneQuat).v.m128_f32[0] * -1.0;
-      auVar15._4_4_ = (param_1->thirdBoneQuat).v.m128_f32[1] * -1.0;
-      auVar15._8_4_ = (param_1->thirdBoneQuat).v.m128_f32[2] * -1.0;
-      auVar15._12_4_ = (param_1->thirdBoneQuat).v.m128_f32[3] * 1.0;
-      auVar11 = vshufps_avx(auVar2,auVar2,0xd2);
-      auVar4 = vshufps_avx(auVar15,auVar15,0xc9);
-      auVar13._0_4_ = auVar4._0_4_ * auVar11._0_4_;
-      auVar13._4_4_ = auVar4._4_4_ * auVar11._4_4_;
-      auVar13._8_4_ = auVar4._8_4_ * auVar11._8_4_;
-      auVar13._12_4_ = auVar4._12_4_ * auVar11._12_4_;
-      auVar11 = vshufps_avx(auVar2,auVar2,0xc9);
-      auVar4 = vshufps_avx(auVar15,auVar15,0xd2);
-      auVar8._0_4_ = auVar4._0_4_ * auVar11._0_4_;
-      auVar8._4_4_ = auVar4._4_4_ * auVar11._4_4_;
-      auVar8._8_4_ = auVar4._8_4_ * auVar11._8_4_;
-      auVar8._12_4_ = auVar4._12_4_ * auVar11._12_4_;
-      auVar8 = vsubps_avx(auVar8,auVar13);
-      auVar11._0_4_ = auVar15._0_4_ * auVar2._0_4_;
-      auVar11._4_4_ = auVar15._4_4_ * auVar2._4_4_;
-      auVar11._8_4_ = auVar15._8_4_ * auVar2._8_4_;
-      auVar11._12_4_ = auVar15._12_4_ * auVar2._12_4_;
-      auVar11 = vinsertps_avx(auVar11,auVar11,8);
-      auVar11 = vhaddps_avx(auVar11,auVar11);
-      auVar11 = vhaddps_avx(auVar11,auVar11);
-      auVar4 = vshufps_avx(auVar15,auVar15,0xff);
-      auVar9._0_4_ = auVar4._0_4_ * auVar12._0_4_;
-      auVar9._4_4_ = auVar4._4_4_ * auVar12._4_4_;
-      auVar9._8_4_ = auVar4._8_4_ * auVar12._8_4_;
-      auVar9._12_4_ = auVar4._12_4_ * auVar12._12_4_;
-      auVar11 = vsubps_avx(auVar9,auVar11);
-      auVar10._0_4_ = auVar8._0_4_ + auVar4._0_4_ * auVar2._0_4_ + auVar15._0_4_ * auVar12._0_4_;
-      auVar10._4_4_ = auVar8._4_4_ + auVar4._4_4_ * auVar2._4_4_ + auVar15._4_4_ * auVar12._4_4_;
-      auVar10._8_4_ = auVar8._8_4_ + auVar4._8_4_ * auVar2._8_4_ + auVar15._8_4_ * auVar12._8_4_;
-      auVar10._12_4_ =
-           auVar8._12_4_ + auVar4._12_4_ * auVar2._12_4_ + auVar15._12_4_ * auVar12._12_4_;
-      auVar2 = vblendps_avx(auVar11,auVar10,7);
-      auVar14 = ZEXT1664(auVar2);
-      Float3RotateQuatAroundOrigin((float4 *)pXVar5,pfVar6,(float4 *)p_Var7,(float4 *)&local_d8);
-      Float3RotateQuatAroundOrigin((float4 *)pXVar5,pfVar6,(float4 *)p_Var7,(float4 *)&local_d8);
-      auVar2 = *(undefined1 (*) [16])(param_1->thirdBoneTrans).v.m128_f32;
-      auVar11 = vsubps_avx((undefined1  [16])local_d8,auVar2);
-      auVar12._0_4_ = auVar11._0_4_ + auVar2._0_4_;
-      auVar12._4_4_ = auVar11._4_4_ + auVar2._4_4_;
-      auVar12._8_4_ = auVar11._8_4_ + auVar2._8_4_;
-      auVar12._12_4_ = auVar11._12_4_ + auVar2._12_4_;
-      auVar2 = vshufps_avx(auVar12,(undefined1  [16])g_unit.v,0xfa);
-      local_b8 = (__m128)vshufps_avx(auVar12,auVar2,0x84);
-      local_c8.m128_u64[0] = (param_1->thirdBoneQuat).v.m128_u64[0];
-      local_c8.m128_u64[1] = (param_1->thirdBoneQuat).v.m128_u64[1];
-      p_Var18 = &local_88;
-      p_Var17 = &local_98;
-      local_88 = auVar16._0_16_;
-      local_98 = auVar14._0_16_;
+              (ikParams,uVar3,(float4 *)quat_00,(float4 *)&local_a8,(float4 *)delta,(float4 *)weight
+               ,(float4 *)&local_88);
+    if (orientToTarget != 0) {
+      auVar2 = *(undefined1 (*) [16])(ikParams->targetBoneQuat).v.m128_f32;
+      auVar9 = vshufps_avx(auVar2,auVar2,0xff);
+      auVar12._0_4_ = (ikParams->thirdBoneQuat).v.m128_f32[0] * -1.0;
+      auVar12._4_4_ = (ikParams->thirdBoneQuat).v.m128_f32[1] * -1.0;
+      auVar12._8_4_ = (ikParams->thirdBoneQuat).v.m128_f32[2] * -1.0;
+      auVar12._12_4_ = (ikParams->thirdBoneQuat).v.m128_f32[3] * 1.0;
+      auVar8 = vshufps_avx(auVar2,auVar2,0xd2);
+      auVar4 = vshufps_avx(auVar12,auVar12,0xc9);
+      auVar10._0_4_ = auVar4._0_4_ * auVar8._0_4_;
+      auVar10._4_4_ = auVar4._4_4_ * auVar8._4_4_;
+      auVar10._8_4_ = auVar4._8_4_ * auVar8._8_4_;
+      auVar10._12_4_ = auVar4._12_4_ * auVar8._12_4_;
+      auVar8 = vshufps_avx(auVar2,auVar2,0xc9);
+      auVar4 = vshufps_avx(auVar12,auVar12,0xd2);
+      auVar5._0_4_ = auVar4._0_4_ * auVar8._0_4_;
+      auVar5._4_4_ = auVar4._4_4_ * auVar8._4_4_;
+      auVar5._8_4_ = auVar4._8_4_ * auVar8._8_4_;
+      auVar5._12_4_ = auVar4._12_4_ * auVar8._12_4_;
+      auVar5 = vsubps_avx(auVar5,auVar10);
+      auVar8._0_4_ = auVar12._0_4_ * auVar2._0_4_;
+      auVar8._4_4_ = auVar12._4_4_ * auVar2._4_4_;
+      auVar8._8_4_ = auVar12._8_4_ * auVar2._8_4_;
+      auVar8._12_4_ = auVar12._12_4_ * auVar2._12_4_;
+      auVar8 = vinsertps_avx(auVar8,auVar8,8);
+      auVar8 = vhaddps_avx(auVar8,auVar8);
+      auVar8 = vhaddps_avx(auVar8,auVar8);
+      auVar4 = vshufps_avx(auVar12,auVar12,0xff);
+      auVar6._0_4_ = auVar4._0_4_ * auVar9._0_4_;
+      auVar6._4_4_ = auVar4._4_4_ * auVar9._4_4_;
+      auVar6._8_4_ = auVar4._8_4_ * auVar9._8_4_;
+      auVar6._12_4_ = auVar4._12_4_ * auVar9._12_4_;
+      auVar8 = vsubps_avx(auVar6,auVar8);
+      auVar7._0_4_ = auVar5._0_4_ + auVar4._0_4_ * auVar2._0_4_ + auVar12._0_4_ * auVar9._0_4_;
+      auVar7._4_4_ = auVar5._4_4_ + auVar4._4_4_ * auVar2._4_4_ + auVar12._4_4_ * auVar9._4_4_;
+      auVar7._8_4_ = auVar5._8_4_ + auVar4._8_4_ * auVar2._8_4_ + auVar12._8_4_ * auVar9._8_4_;
+      auVar7._12_4_ = auVar5._12_4_ + auVar4._12_4_ * auVar2._12_4_ + auVar12._12_4_ * auVar9._12_4_
+      ;
+      auVar2 = vblendps_avx(auVar8,auVar7,7);
+      auVar11 = ZEXT1664(auVar2);
+      Float3RotateQuatAroundOrigin((float4 *)v,quat,(float4 *)quat_00,(float4 *)&local_d8);
+      Float3RotateQuatAroundOrigin((float4 *)v,quat,(float4 *)quat_00,(float4 *)&local_d8);
+      auVar2 = *(undefined1 (*) [16])(ikParams->thirdBoneTrans).v.m128_f32;
+      auVar8 = vsubps_avx((undefined1  [16])local_d8,auVar2);
+      auVar9._0_4_ = auVar8._0_4_ + auVar2._0_4_;
+      auVar9._4_4_ = auVar8._4_4_ + auVar2._4_4_;
+      auVar9._8_4_ = auVar8._8_4_ + auVar2._8_4_;
+      auVar9._12_4_ = auVar8._12_4_ + auVar2._12_4_;
+      auVar2 = vshufps_avx(auVar9,(undefined1  [16])g_unit.v,0xfa);
+      local_b8 = (__m128)vshufps_avx(auVar9,auVar2,0x84);
+      local_c8.m128_u64[0] = (ikParams->thirdBoneQuat).v.m128_u64[0];
+      local_c8.m128_u64[1] = (ikParams->thirdBoneQuat).v.m128_u64[1];
+      weight = &local_88;
+      delta = &local_98;
+      local_88 = auVar13._0_16_;
+      local_98 = auVar11._0_16_;
       XAnimIKUpdateBoneFromDelta
-                (param_1,param_5->boneInfo[param_4].thirdBoneIndex,(float4 *)&local_c8,
-                 (float4 *)&local_b8,(float4 *)p_Var17,(float4 *)p_Var18,(float4 *)&local_a8);
+                (ikParams,dObjData->boneInfo[ikType].thirdBoneIndex,(float4 *)&local_c8,
+                 (float4 *)&local_b8,(float4 *)delta,(float4 *)weight,(float4 *)&local_a8);
     }
-    uVar3 = param_5->boneInfo[param_4].restoreSubmodelBoneIndex;
+    uVar3 = dObjData->boneInfo[ikType].restoreSubmodelBoneIndex;
     if (uVar3 != 0xff) {
       XAnimSetLocalBoneTransform
-                (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,uVar3,(float4 *)p_Var17,
-                 (float4 *)p_Var18,1.0);
+                (ikParams->animCalcInfo,ikParams->obj,ikParams->destBuffer,uVar3,(float4 *)delta,
+                 (float4 *)weight,1.0);
     }
   }
   return;
@@ -1137,7 +1137,7 @@ XAnimIKApplyDeltas(XAnimIkSolverParams *param_1,int param_2,XAnimIKData *param_3
 
 void __cdecl
 XAnimIKCalcFirstBoneRotation
-          (DObj *param_1,float4 *param_2,float4 *param_3,float4 *param_4,float4 *param_5)
+          (DObj *obj,float4 *firstBonePos,float4 *thirdBonePos,float4 *targetBonePos,float4 *delta)
 
 {
   __m128 _Var1;
@@ -1155,8 +1155,8 @@ XAnimIKCalcFirstBoneRotation
   undefined1 auVar13 [64];
   undefined1 auVar14 [16];
   
-  auVar9 = vsubps_avx((undefined1  [16])param_3->v,(undefined1  [16])param_2->v);
-  auVar8 = vsubps_avx((undefined1  [16])param_4->v,(undefined1  [16])param_2->v);
+  auVar9 = vsubps_avx((undefined1  [16])thirdBonePos->v,(undefined1  [16])firstBonePos->v);
+  auVar8 = vsubps_avx((undefined1  [16])targetBonePos->v,(undefined1  [16])firstBonePos->v);
   auVar3._0_4_ = auVar9._0_4_ * auVar9._0_4_;
   auVar3._4_4_ = auVar9._4_4_ * auVar9._4_4_;
   auVar3._8_4_ = auVar9._8_4_ * auVar9._8_4_;
@@ -1232,10 +1232,10 @@ XAnimIKCalcFirstBoneRotation
   _Var1 = (__m128)vdivps_avx(auVar3,auVar9);
   auVar3 = vcmpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,4);
   iVar2 = vmovmskps_avx(auVar3);
-  param_5->v = _Var1;
+  delta->v = _Var1;
   if (iVar2 != 0) {
     Com_Printf(0x13,"==== [ IK CRASH LOG, PLEASE COPY FROM HERE DOWN ] ====\n");
-    DObjDisplayAnim(param_1,"");
+    DObjDisplayAnim(obj,"");
     auVar3 = auVar11._0_16_;
     vshufps_avx(auVar3,auVar3,0x55);
     vshufps_avx(auVar3,auVar3,0xaa);
@@ -1254,7 +1254,7 @@ XAnimIKCalcFirstBoneRotation
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"","!Float4IsNaN( delta ): Please copy log above.");
   }
-  auVar3 = vcmpps_avx((undefined1  [16])param_5->v,(undefined1  [16])param_5->v,4);
+  auVar3 = vcmpps_avx((undefined1  [16])delta->v,(undefined1  [16])delta->v,4);
   iVar2 = vmovmskps_avx(auVar3);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1274,15 +1274,16 @@ XAnimIKCalcFirstBoneRotation
 
 void __cdecl
 XAnimCalcSecondBoneRotation
-          (XAnimIKSettings *param_1,float4 *param_2,float4 *param_3,float4 *param_4,float4 *param_5,
-          float4 *param_6,float4 *param_7,float4 *param_8)
+          (XAnimIKSettings *setting,float4 *hingeAxis,float4 *firstBonePos,float4 *secondBonePos,
+          float4 *thirdBonePos,float4 *targetBonePos,float4 *firstBoneQuat,float4 *delta)
 
 {
   __m128 _Var1;
   int iVar2;
-  float4 *pfVar3;
-  undefined1 auVar4 [16];
-  undefined1 auVar5 [64];
+  float4 *vmin;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
@@ -1290,130 +1291,129 @@ XAnimCalcSecondBoneRotation
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
-  float fVar15;
+  undefined1 auVar13 [64];
+  float fVar14;
+  float fVar17;
   float fVar18;
+  undefined1 auVar15 [16];
   float fVar19;
-  undefined1 auVar16 [16];
-  float fVar20;
+  undefined1 auVar20 [64];
   undefined1 auVar21 [64];
-  undefined1 auVar22 [64];
   undefined1 auStackY_c8 [32];
   __m128 local_98;
   __m128 local_88 [2];
   ulonglong local_68;
-  undefined1 auVar17 [64];
+  undefined1 auVar16 [64];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  auVar7 = vsubps_avx((undefined1  [16])param_4->v,(undefined1  [16])param_3->v);
-  auVar21 = ZEXT1664(auVar7);
-  auVar9._0_4_ = auVar7._0_4_ * auVar7._0_4_;
-  auVar9._4_4_ = auVar7._4_4_ * auVar7._4_4_;
-  auVar9._8_4_ = auVar7._8_4_ * auVar7._8_4_;
-  auVar9._12_4_ = auVar7._12_4_ * auVar7._12_4_;
-  auVar7 = vsubps_avx((undefined1  [16])param_5->v,(undefined1  [16])param_4->v);
-  auVar22 = ZEXT1664(auVar7);
-  auVar16._0_4_ = auVar7._0_4_ * auVar7._0_4_;
-  auVar16._4_4_ = auVar7._4_4_ * auVar7._4_4_;
-  auVar16._8_4_ = auVar7._8_4_ * auVar7._8_4_;
-  auVar16._12_4_ = auVar7._12_4_ * auVar7._12_4_;
-  auVar17 = ZEXT1664(auVar16);
-  auVar4 = vsubps_avx((undefined1  [16])param_6->v,(undefined1  [16])param_3->v);
-  auVar7 = vhaddps_avx(auVar9,auVar9);
-  auVar7 = vhaddps_avx(auVar7,auVar7);
-  auVar6._0_4_ = auVar4._0_4_ * auVar4._0_4_;
-  auVar6._4_4_ = auVar4._4_4_ * auVar4._4_4_;
-  auVar6._8_4_ = auVar4._8_4_ * auVar4._8_4_;
-  auVar6._12_4_ = auVar4._12_4_ * auVar4._12_4_;
-  auVar4 = vhaddps_avx(auVar16,auVar16);
-  auVar4 = vhaddps_avx(auVar4,auVar4);
+  auVar6 = vsubps_avx((undefined1  [16])secondBonePos->v,(undefined1  [16])firstBonePos->v);
+  auVar20 = ZEXT1664(auVar6);
+  auVar8._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+  auVar8._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+  auVar8._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+  auVar8._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+  auVar6 = vsubps_avx((undefined1  [16])thirdBonePos->v,(undefined1  [16])secondBonePos->v);
+  auVar21 = ZEXT1664(auVar6);
+  auVar15._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+  auVar15._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+  auVar15._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+  auVar15._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+  auVar16 = ZEXT1664(auVar15);
+  auVar3 = vsubps_avx((undefined1  [16])targetBonePos->v,(undefined1  [16])firstBonePos->v);
+  auVar6 = vhaddps_avx(auVar8,auVar8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
-  auVar6 = vhaddps_avx(auVar6,auVar6);
-  auVar9 = vhaddps_avx(auVar9,auVar9);
-  auVar9 = vhaddps_avx(auVar9,auVar9);
-  auVar13 = vsqrtps_avx(auVar9);
-  auVar9 = vhaddps_avx(auVar16,auVar16);
-  auVar9 = vhaddps_avx(auVar9,auVar9);
-  auVar9 = vsqrtps_avx(auVar9);
-  auVar10._0_4_ = auVar13._0_4_ * auVar9._0_4_ * g_two.v._0_4_;
-  auVar10._4_4_ = auVar13._4_4_ * auVar9._4_4_ * g_two.v._4_4_;
-  auVar10._8_4_ = auVar13._8_4_ * auVar9._8_4_ * g_two.v._8_4_;
-  auVar10._12_4_ = auVar13._12_4_ * auVar9._12_4_ * g_two.v._12_4_;
-  auVar4 = vsubps_avx(auVar4,auVar6);
-  auVar13._0_4_ = auVar4._0_4_ + auVar7._0_4_;
-  auVar13._4_4_ = auVar4._4_4_ + auVar7._4_4_;
-  auVar13._8_4_ = auVar4._8_4_ + auVar7._8_4_;
-  auVar13._12_4_ = auVar4._12_4_ + auVar7._12_4_;
-  auVar14 = ZEXT864(0) << 0x20;
-  auVar7 = vcmpps_avx(auVar10,ZEXT816(0) << 0x20,0);
-  iVar2 = vmovmskps_avx(auVar7);
+  auVar5._0_4_ = auVar3._0_4_ * auVar3._0_4_;
+  auVar5._4_4_ = auVar3._4_4_ * auVar3._4_4_;
+  auVar5._8_4_ = auVar3._8_4_ * auVar3._8_4_;
+  auVar5._12_4_ = auVar3._12_4_ * auVar3._12_4_;
+  auVar3 = vhaddps_avx(auVar15,auVar15);
+  auVar3 = vhaddps_avx(auVar3,auVar3);
+  auVar5 = vhaddps_avx(auVar5,auVar5);
+  auVar5 = vhaddps_avx(auVar5,auVar5);
+  auVar8 = vhaddps_avx(auVar8,auVar8);
+  auVar8 = vhaddps_avx(auVar8,auVar8);
+  auVar12 = vsqrtps_avx(auVar8);
+  auVar8 = vhaddps_avx(auVar15,auVar15);
+  auVar8 = vhaddps_avx(auVar8,auVar8);
+  auVar8 = vsqrtps_avx(auVar8);
+  auVar9._0_4_ = auVar12._0_4_ * auVar8._0_4_ * g_two.v._0_4_;
+  auVar9._4_4_ = auVar12._4_4_ * auVar8._4_4_ * g_two.v._4_4_;
+  auVar9._8_4_ = auVar12._8_4_ * auVar8._8_4_ * g_two.v._8_4_;
+  auVar9._12_4_ = auVar12._12_4_ * auVar8._12_4_ * g_two.v._12_4_;
+  auVar3 = vsubps_avx(auVar3,auVar5);
+  auVar12._0_4_ = auVar3._0_4_ + auVar6._0_4_;
+  auVar12._4_4_ = auVar3._4_4_ + auVar6._4_4_;
+  auVar12._8_4_ = auVar3._8_4_ + auVar6._8_4_;
+  auVar12._12_4_ = auVar3._12_4_ + auVar6._12_4_;
+  auVar13 = ZEXT864(0) << 0x20;
+  auVar6 = vcmpps_avx(auVar9,ZEXT816(0) << 0x20,0);
+  iVar2 = vmovmskps_avx(auVar6);
   if (iVar2 == 0) {
-    auVar7 = vdivps_avx(auVar13,auVar10);
-    auVar7 = vminps_avx((undefined1  [16])(param_1->cosineMinHingeAngle).v,auVar7);
-    auVar7 = vmaxps_avx((undefined1  [16])(param_1->cosineMaxHingeAngle).v,auVar7);
-    auVar5 = ZEXT1664(auVar7);
-    pfVar3 = param_2;
+    auVar6 = vdivps_avx(auVar12,auVar9);
+    auVar6 = vminps_avx((undefined1  [16])(setting->cosineMinHingeAngle).v,auVar6);
+    auVar6 = vmaxps_avx((undefined1  [16])(setting->cosineMaxHingeAngle).v,auVar6);
+    auVar4 = ZEXT1664(auVar6);
+    vmin = hingeAxis;
     __vdecl_acosf4();
-    auVar5 = ZEXT1664(auVar5._0_16_);
-    auVar4 = vsubps_avx(auVar14._0_16_,auVar21._0_16_);
-    auVar7._0_4_ = auVar4._0_4_ * auVar4._0_4_;
-    auVar7._4_4_ = auVar4._4_4_ * auVar4._4_4_;
-    auVar7._8_4_ = auVar4._8_4_ * auVar4._8_4_;
-    auVar7._12_4_ = auVar4._12_4_ * auVar4._12_4_;
-    auVar7 = vinsertps_avx(auVar7,auVar7,8);
-    auVar7 = vhaddps_avx(auVar7,auVar7);
-    auVar7 = vhaddps_avx(auVar7,auVar7);
-    auVar7 = vsqrtps_avx(auVar7);
-    auVar7 = vdivps_avx(auVar4,auVar7);
-    auVar4 = vinsertps_avx(auVar17._0_16_,auVar17._0_16_,8);
-    auVar4 = vhaddps_avx(auVar4,auVar4);
-    auVar4 = vhaddps_avx(auVar4,auVar4);
-    auVar4 = vsqrtps_avx(auVar4);
-    auVar4 = vdivps_avx(auVar22._0_16_,auVar4);
-    auVar11._0_4_ = auVar4._0_4_ * auVar7._0_4_;
-    auVar11._4_4_ = auVar4._4_4_ * auVar7._4_4_;
-    auVar11._8_4_ = auVar4._8_4_ * auVar7._8_4_;
-    auVar11._12_4_ = auVar4._12_4_ * auVar7._12_4_;
-    auVar7 = vinsertps_avx(auVar11,auVar11,8);
-    auVar7 = vhaddps_avx(auVar7,auVar7);
-    local_98 = (__m128)vhaddps_avx(auVar7,auVar7);
-    vsubps_avx(auVar14._0_16_,(undefined1  [16])g_one.v);
-    Float4Clamp(&param_1->cosineMaxHingeAngle,pfVar3,param_3,(float4 *)&local_98);
-    auVar14 = ZEXT1664((undefined1  [16])local_98);
+    auVar4 = ZEXT1664(auVar4._0_16_);
+    auVar3 = vsubps_avx(auVar13._0_16_,auVar20._0_16_);
+    auVar6._0_4_ = auVar3._0_4_ * auVar3._0_4_;
+    auVar6._4_4_ = auVar3._4_4_ * auVar3._4_4_;
+    auVar6._8_4_ = auVar3._8_4_ * auVar3._8_4_;
+    auVar6._12_4_ = auVar3._12_4_ * auVar3._12_4_;
+    auVar6 = vinsertps_avx(auVar6,auVar6,8);
+    auVar6 = vhaddps_avx(auVar6,auVar6);
+    auVar6 = vhaddps_avx(auVar6,auVar6);
+    auVar6 = vsqrtps_avx(auVar6);
+    auVar6 = vdivps_avx(auVar3,auVar6);
+    auVar3 = vinsertps_avx(auVar16._0_16_,auVar16._0_16_,8);
+    auVar3 = vhaddps_avx(auVar3,auVar3);
+    auVar3 = vhaddps_avx(auVar3,auVar3);
+    auVar3 = vsqrtps_avx(auVar3);
+    auVar3 = vdivps_avx(auVar21._0_16_,auVar3);
+    auVar10._0_4_ = auVar3._0_4_ * auVar6._0_4_;
+    auVar10._4_4_ = auVar3._4_4_ * auVar6._4_4_;
+    auVar10._8_4_ = auVar3._8_4_ * auVar6._8_4_;
+    auVar10._12_4_ = auVar3._12_4_ * auVar6._12_4_;
+    auVar6 = vinsertps_avx(auVar10,auVar10,8);
+    auVar6 = vhaddps_avx(auVar6,auVar6);
+    local_98 = (__m128)vhaddps_avx(auVar6,auVar6);
+    vsubps_avx(auVar13._0_16_,(undefined1  [16])g_one.v);
+    Float4Clamp(&setting->cosineMaxHingeAngle,vmin,firstBonePos,(float4 *)&local_98);
+    auVar13 = ZEXT1664((undefined1  [16])local_98);
     local_88[0].m128_f32 = local_98.m128_f32;
     __vdecl_acosf4();
-    fVar15 = (param_2->v).m128_f32[0];
-    fVar18 = (param_2->v).m128_f32[1];
-    fVar19 = (param_2->v).m128_f32[2];
-    fVar20 = (param_2->v).m128_f32[3];
-    auVar8._0_4_ = fVar15 * fVar15;
-    auVar8._4_4_ = fVar18 * fVar18;
-    auVar8._8_4_ = fVar19 * fVar19;
-    auVar8._12_4_ = fVar20 * fVar20;
-    vsubps_avx(auVar5._0_16_,auVar14._0_16_);
-    auVar7 = vinsertps_avx(auVar8,auVar8,8);
-    auVar7 = vhaddps_avx(auVar7,auVar7);
-    auVar14 = ZEXT1664(auVar7);
-    Float4SinCos(&param_1->cosineMaxHingeAngle,(float4 *)&local_98,(float4 *)local_88);
-    auVar7 = vhaddps_avx(auVar14._0_16_,auVar14._0_16_);
-    auVar7 = vrsqrtps_avx(auVar7);
-    auVar12._0_4_ = auVar7._0_4_ * fVar15 * local_98.m128_f32[0];
-    auVar12._4_4_ = auVar7._4_4_ * fVar18 * local_98.m128_f32[1];
-    auVar12._8_4_ = auVar7._8_4_ * fVar19 * local_98.m128_f32[2];
-    auVar12._12_4_ = auVar7._12_4_ * fVar20 * local_98.m128_f32[3];
-    auVar7 = vblendps_avx(auVar12,(undefined1  [16])local_88[0],8);
-    auVar4._0_4_ = auVar7._0_4_ * auVar7._0_4_;
-    auVar4._4_4_ = auVar7._4_4_ * auVar7._4_4_;
-    auVar4._8_4_ = auVar7._8_4_ * auVar7._8_4_;
-    auVar4._12_4_ = auVar7._12_4_ * auVar7._12_4_;
-    auVar4 = vhaddps_avx(auVar4,auVar4);
-    auVar4 = vhaddps_avx(auVar4,auVar4);
-    auVar4 = vsqrtps_avx(auVar4);
-    _Var1 = (__m128)vdivps_avx(auVar7,auVar4);
-    auVar7 = vcmpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,4);
-    iVar2 = vmovmskps_avx(auVar7);
-    param_8->v = _Var1;
+    fVar14 = (hingeAxis->v).m128_f32[0];
+    fVar17 = (hingeAxis->v).m128_f32[1];
+    fVar18 = (hingeAxis->v).m128_f32[2];
+    fVar19 = (hingeAxis->v).m128_f32[3];
+    auVar7._0_4_ = fVar14 * fVar14;
+    auVar7._4_4_ = fVar17 * fVar17;
+    auVar7._8_4_ = fVar18 * fVar18;
+    auVar7._12_4_ = fVar19 * fVar19;
+    vsubps_avx(auVar4._0_16_,auVar13._0_16_);
+    auVar6 = vinsertps_avx(auVar7,auVar7,8);
+    auVar6 = vhaddps_avx(auVar6,auVar6);
+    auVar13 = ZEXT1664(auVar6);
+    Float4SinCos(&setting->cosineMaxHingeAngle,(float4 *)&local_98,(float4 *)local_88);
+    auVar6 = vhaddps_avx(auVar13._0_16_,auVar13._0_16_);
+    auVar6 = vrsqrtps_avx(auVar6);
+    auVar11._0_4_ = auVar6._0_4_ * fVar14 * local_98.m128_f32[0];
+    auVar11._4_4_ = auVar6._4_4_ * fVar17 * local_98.m128_f32[1];
+    auVar11._8_4_ = auVar6._8_4_ * fVar18 * local_98.m128_f32[2];
+    auVar11._12_4_ = auVar6._12_4_ * fVar19 * local_98.m128_f32[3];
+    auVar6 = vblendps_avx(auVar11,(undefined1  [16])local_88[0],8);
+    auVar3._0_4_ = auVar6._0_4_ * auVar6._0_4_;
+    auVar3._4_4_ = auVar6._4_4_ * auVar6._4_4_;
+    auVar3._8_4_ = auVar6._8_4_ * auVar6._8_4_;
+    auVar3._12_4_ = auVar6._12_4_ * auVar6._12_4_;
+    auVar3 = vhaddps_avx(auVar3,auVar3);
+    auVar3 = vhaddps_avx(auVar3,auVar3);
+    auVar3 = vsqrtps_avx(auVar3);
+    _Var1 = (__m128)vdivps_avx(auVar6,auVar3);
+    auVar6 = vcmpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,4);
+    iVar2 = vmovmskps_avx(auVar6);
+    delta->v = _Var1;
     if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x325,
@@ -1421,7 +1421,7 @@ XAnimCalcSecondBoneRotation
     }
   }
   else {
-    param_8->v = (__m128)g_0001;
+    delta->v = (__m128)g_0001;
   }
   return;
 }
@@ -1448,8 +1448,8 @@ XAnimCalcSecondBoneRotation
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimIKSolve2Bone(DObj *param_1,XAnimIKData *param_2,int param_3,XAnimIKDObjData *param_4,
-                 XAnimIkSolverParams *param_5)
+XAnimIKSolve2Bone(DObj *obj,XAnimIKData *ikData,int ikType,XAnimIKDObjData *dObjData,
+                 XAnimIkSolverParams *ikParams)
 
 {
   __m128 _Var1;
@@ -1457,15 +1457,15 @@ XAnimIKSolve2Bone(DObj *param_1,XAnimIKData *param_2,int param_3,XAnimIKDObjData
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  XAnimIKSettings *pXVar6;
-  __m128 *p_Var7;
-  float4 *pfVar8;
-  XAnimIKSettings *pXVar9;
+  XAnimIKSettings *v;
+  __m128 *hingeAxis;
+  float4 *firstBonePos;
+  XAnimIKSettings *setting;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
   undefined1 auStackY_f8 [32];
   __m128 local_a8;
   float4 local_98;
@@ -1473,66 +1473,67 @@ XAnimIKSolve2Bone(DObj *param_1,XAnimIKData *param_2,int param_3,XAnimIKDObjData
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (XAnimIKData *)0x0) {
+  if (ikData == (XAnimIKData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x330,
                        ASSERT_TYPE_ASSERT,"(ikData)","%s");
   }
-  if (param_4 == (XAnimIKDObjData *)0x0) {
+  if (dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x331,
                        ASSERT_TYPE_ASSERT,"(dObjData)","%s");
   }
-  pXVar9 = param_2->settingsArray + param_3;
-  if (param_4->boneInfo[param_3].allBonesFound != 0) {
-    _Var1 = (param_5->secondBoneQuat).v;
+  setting = ikData->settingsArray + ikType;
+  if (dObjData->boneInfo[ikType].allBonesFound != 0) {
+    _Var1 = (ikParams->secondBoneQuat).v;
     auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
     auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
     auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xd2);
                     /* WARNING: Load size is inaccurate */
-    fVar2.v = *(__m128 *)param_4->hingeAxis[param_3].v.m128_f32;
-    auVar11 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0xd2);
-    auVar12._0_4_ = auVar11._0_4_ * auVar4._0_4_;
-    auVar12._4_4_ = auVar11._4_4_ * auVar4._4_4_;
-    auVar12._8_4_ = auVar11._8_4_ * auVar4._8_4_;
-    auVar12._12_4_ = auVar11._12_4_ * auVar4._12_4_;
-    auVar11 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0xc9);
-    auVar10._0_4_ = auVar11._0_4_ * auVar5._0_4_;
-    auVar10._4_4_ = auVar11._4_4_ * auVar5._4_4_;
-    auVar10._8_4_ = auVar11._8_4_ * auVar5._8_4_;
-    auVar10._12_4_ = auVar11._12_4_ * auVar5._12_4_;
-    auVar11 = vsubps_avx(auVar12,auVar10);
-    auVar14._0_4_ = auVar11._0_4_ + auVar11._0_4_;
-    auVar14._4_4_ = auVar11._4_4_ + auVar11._4_4_;
-    auVar14._8_4_ = auVar11._8_4_ + auVar11._8_4_;
-    auVar14._12_4_ = auVar11._12_4_ + auVar11._12_4_;
-    auVar11 = vshufps_avx(auVar14,auVar14,0xd2);
-    auVar13._0_4_ = auVar11._0_4_ * auVar4._0_4_;
-    auVar13._4_4_ = auVar11._4_4_ * auVar4._4_4_;
-    auVar13._8_4_ = auVar11._8_4_ * auVar4._8_4_;
-    auVar13._12_4_ = auVar11._12_4_ * auVar4._12_4_;
-    auVar4 = vshufps_avx(auVar14,auVar14,0xc9);
-    auVar11._0_4_ = auVar4._0_4_ * auVar5._0_4_;
-    auVar11._4_4_ = auVar4._4_4_ * auVar5._4_4_;
-    auVar11._8_4_ = auVar4._8_4_ * auVar5._8_4_;
-    auVar11._12_4_ = auVar4._12_4_ * auVar5._12_4_;
-    pfVar8 = &param_5->firstBoneTrans;
-    p_Var7 = &local_a8;
-    auVar4 = vsubps_avx(auVar13,auVar11);
-    local_a8.m128_f32[0] = auVar4._0_4_ + auVar3._0_4_ * auVar14._0_4_ + fVar2.v._0_4_;
-    local_a8.m128_f32[1] = auVar4._4_4_ + auVar3._4_4_ * auVar14._4_4_ + fVar2.v._4_4_;
-    local_a8.m128_f32[2] = auVar4._8_4_ + auVar3._8_4_ * auVar14._8_4_ + fVar2.v._8_4_;
-    local_a8.m128_f32[3] = auVar4._12_4_ + auVar3._12_4_ * auVar14._12_4_ + fVar2.v._12_4_;
-    pXVar6 = pXVar9;
+    fVar2.v = *(__m128 *)dObjData->hingeAxis[ikType].v.m128_f32;
+    auVar7 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0xd2);
+    auVar8._0_4_ = auVar7._0_4_ * auVar4._0_4_;
+    auVar8._4_4_ = auVar7._4_4_ * auVar4._4_4_;
+    auVar8._8_4_ = auVar7._8_4_ * auVar4._8_4_;
+    auVar8._12_4_ = auVar7._12_4_ * auVar4._12_4_;
+    auVar7 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0xc9);
+    auVar6._0_4_ = auVar7._0_4_ * auVar5._0_4_;
+    auVar6._4_4_ = auVar7._4_4_ * auVar5._4_4_;
+    auVar6._8_4_ = auVar7._8_4_ * auVar5._8_4_;
+    auVar6._12_4_ = auVar7._12_4_ * auVar5._12_4_;
+    auVar7 = vsubps_avx(auVar8,auVar6);
+    auVar10._0_4_ = auVar7._0_4_ + auVar7._0_4_;
+    auVar10._4_4_ = auVar7._4_4_ + auVar7._4_4_;
+    auVar10._8_4_ = auVar7._8_4_ + auVar7._8_4_;
+    auVar10._12_4_ = auVar7._12_4_ + auVar7._12_4_;
+    auVar7 = vshufps_avx(auVar10,auVar10,0xd2);
+    auVar9._0_4_ = auVar7._0_4_ * auVar4._0_4_;
+    auVar9._4_4_ = auVar7._4_4_ * auVar4._4_4_;
+    auVar9._8_4_ = auVar7._8_4_ * auVar4._8_4_;
+    auVar9._12_4_ = auVar7._12_4_ * auVar4._12_4_;
+    auVar4 = vshufps_avx(auVar10,auVar10,0xc9);
+    auVar7._0_4_ = auVar4._0_4_ * auVar5._0_4_;
+    auVar7._4_4_ = auVar4._4_4_ * auVar5._4_4_;
+    auVar7._8_4_ = auVar4._8_4_ * auVar5._8_4_;
+    auVar7._12_4_ = auVar4._12_4_ * auVar5._12_4_;
+    firstBonePos = &ikParams->firstBoneTrans;
+    hingeAxis = &local_a8;
+    auVar4 = vsubps_avx(auVar9,auVar7);
+    local_a8.m128_f32[0] = auVar4._0_4_ + auVar3._0_4_ * auVar10._0_4_ + fVar2.v._0_4_;
+    local_a8.m128_f32[1] = auVar4._4_4_ + auVar3._4_4_ * auVar10._4_4_ + fVar2.v._4_4_;
+    local_a8.m128_f32[2] = auVar4._8_4_ + auVar3._8_4_ * auVar10._8_4_ + fVar2.v._8_4_;
+    local_a8.m128_f32[3] = auVar4._12_4_ + auVar3._12_4_ * auVar10._12_4_ + fVar2.v._12_4_;
+    v = setting;
     XAnimCalcSecondBoneRotation
-              (pXVar9,(float4 *)p_Var7,pfVar8,&param_5->secondBoneTrans,&param_5->thirdBoneTrans,
-               &param_5->targetBoneTrans,&param_5->firstBoneQuat,&local_98);
+              (setting,(float4 *)hingeAxis,firstBonePos,&ikParams->secondBoneTrans,
+               &ikParams->thirdBoneTrans,&ikParams->targetBoneTrans,&ikParams->firstBoneQuat,
+               &local_98);
     Float3RotateQuatAroundOrigin
-              (&pXVar6->cosineMaxHingeAngle,(float4 *)p_Var7,pfVar8,(float4 *)&local_a8);
+              (&v->cosineMaxHingeAngle,(float4 *)hingeAxis,firstBonePos,(float4 *)&local_a8);
     XAnimIKCalcFirstBoneRotation
-              (param_1,&param_5->firstBoneTrans,(float4 *)&local_a8,&param_5->targetBoneTrans,
+              (obj,&ikParams->firstBoneTrans,(float4 *)&local_a8,&ikParams->targetBoneTrans,
                &local_88);
-    XAnimIKApplyDeltas(param_5,pXVar9->rotateToTarget,param_2,param_3,param_4,&local_88,&local_98);
+    XAnimIKApplyDeltas(ikParams,setting->rotateToTarget,ikData,ikType,dObjData,&local_88,&local_98);
   }
   return;
 }
@@ -1546,7 +1547,7 @@ XAnimIKSolve2Bone(DObj *param_1,XAnimIKData *param_2,int param_3,XAnimIKDObjData
 
 bool __cdecl
 XAnimIKCalcAnimWeights
-          (XAnimInfo *param_1,XAnimIKData *param_2,XAnimIKDObjData *param_3,float *param_4)
+          (XAnimInfo *info,XAnimIKData *ikData,XAnimIKDObjData *dObjData,float *animWeights)
 
 {
   uint uVar1;
@@ -1559,22 +1560,22 @@ XAnimIKCalcAnimWeights
   longlong lVar8;
   float fVar9;
   
-  if ((param_1->field12_0x20).parts == (XAnimParts *)0x0) {
+  if ((info->field12_0x20).parts == (XAnimParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"(parts)","%s");
   }
-  if (param_2 == (XAnimIKData *)0x0) {
+  if (ikData == (XAnimIKData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"(ikData)","%s");
   }
-  if (param_3 == (XAnimIKDObjData *)0x0) {
+  if (dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(dObjData)","%s");
   }
-  pXVar5 = param_1->animToModel;
+  pXVar5 = info->animToModel;
   if (pXVar5 == (XAnimToXModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x36d,
@@ -1582,7 +1583,7 @@ XAnimIKCalcAnimWeights
   }
   bVar6 = false;
   lVar8 = 0;
-  puVar7 = &param_3->boneInfo[0].secondBoneIndex;
+  puVar7 = &dObjData->boneInfo[0].secondBoneIndex;
   do {
     uVar1 = puVar7[-1];
     uVar2 = *puVar7;
@@ -1625,10 +1626,10 @@ XAnimIKCalcAnimWeights
     else {
 LAB_141971b5a:
       bVar6 = true;
-      fVar9 = (param_1->state).weight;
+      fVar9 = (info->state).weight;
     }
     puVar7 = puVar7 + 7;
-    param_4[lVar8] = fVar9;
+    animWeights[lVar8] = fVar9;
     lVar8 = lVar8 + 1;
     if (3 < lVar8) {
       return bVar6;
@@ -1654,18 +1655,19 @@ LAB_141971b5a:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl XAnimIKCalcNeededByBone(DObj *param_1,uint param_2,DObjPartBits *param_3,bool param_4)
+int __cdecl
+XAnimIKCalcNeededByBone(DObj *obj,uint currentBoneIndex,DObjPartBits *partBits,bool checkPartBits)
 
 {
   bool bVar1;
   
-  if ((param_4) &&
+  if ((checkPartBits) &&
      (bVar1 = bitarray_base<bitarray<256>_>::testBit
-                        ((bitarray_base<bitarray<256>_> *)param_3,param_2), !bVar1)) {
+                        ((bitarray_base<bitarray<256>_> *)partBits,currentBoneIndex), !bVar1)) {
     return 0;
   }
   bVar1 = bitarray_base<bitarray<256>_>::testBit
-                    ((bitarray_base<bitarray<256>_> *)&param_1->skel,param_2);
+                    ((bitarray_base<bitarray<256>_> *)&obj->skel,currentBoneIndex);
   if (bVar1) {
     return 0;
   }
@@ -1691,32 +1693,32 @@ int __cdecl XAnimIKCalcNeededByBone(DObj *param_1,uint param_2,DObjPartBits *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-XAnimIKCalcNeeded(DObj *param_1,XAnimIKSettings *param_2,XAnimIKBoneInfo *param_3,
-                 DObjPartBits *param_4,bool param_5)
+XAnimIKCalcNeeded(DObj *obj,XAnimIKSettings *settingsArray,XAnimIKBoneInfo *boneInfo,
+                 DObjPartBits *partBits,bool checkPartBits)
 
 {
   uint uVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_2->typeName == (char *)0x0) {
+  if (settingsArray->typeName == (char *)0x0) {
     return 0;
   }
-  uVar1 = param_3->firstBoneIndex;
-  if (((param_5) &&
+  uVar1 = boneInfo->firstBoneIndex;
+  if (((checkPartBits) &&
       (bVar2 = bitarray_base<bitarray<256>_>::testBit
-                         ((bitarray_base<bitarray<256>_> *)param_4,uVar1), !bVar2)) ||
+                         ((bitarray_base<bitarray<256>_> *)partBits,uVar1), !bVar2)) ||
      (bVar2 = bitarray_base<bitarray<256>_>::testBit
-                        ((bitarray_base<bitarray<256>_> *)&param_1->skel,uVar1), bVar2)) {
-    uVar1 = param_3->secondBoneIndex;
-    if ((((param_5) &&
+                        ((bitarray_base<bitarray<256>_> *)&obj->skel,uVar1), bVar2)) {
+    uVar1 = boneInfo->secondBoneIndex;
+    if ((((checkPartBits) &&
          (bVar2 = bitarray_base<bitarray<256>_>::testBit
-                            ((bitarray_base<bitarray<256>_> *)param_4,uVar1), !bVar2)) ||
+                            ((bitarray_base<bitarray<256>_> *)partBits,uVar1), !bVar2)) ||
         (bVar2 = bitarray_base<bitarray<256>_>::testBit
-                           ((bitarray_base<bitarray<256>_> *)&param_1->skel,uVar1), bVar2)) &&
-       ((iVar3 = XAnimIKCalcNeededByBone(param_1,param_3->thirdBoneIndex,param_4,param_5),
+                           ((bitarray_base<bitarray<256>_> *)&obj->skel,uVar1), bVar2)) &&
+       ((iVar3 = XAnimIKCalcNeededByBone(obj,boneInfo->thirdBoneIndex,partBits,checkPartBits),
         iVar3 == 0 &&
-        (iVar3 = XAnimIKCalcNeededByBone(param_1,param_3->targetBoneIndex,param_4,param_5),
+        (iVar3 = XAnimIKCalcNeededByBone(obj,boneInfo->targetBoneIndex,partBits,checkPartBits),
         iVar3 == 0)))) {
       return 0;
     }
@@ -1727,19 +1729,19 @@ XAnimIKCalcNeeded(DObj *param_1,XAnimIKSettings *param_2,XAnimIKBoneInfo *param_
 
 // 141974060  XAnimIKHasAnyIKBones  (xanim/xanim_ik.cpp:1016)
 
-int __cdecl XAnimIKHasAnyIKBones(XAnimIKDObjData *param_1)
+int __cdecl XAnimIKHasAnyIKBones(XAnimIKDObjData *dObjData)
 
 {
   XAnimIKBoneInfo *pXVar1;
   longlong lVar2;
   
-  if (param_1 == (XAnimIKDObjData *)0x0) {
+  if (dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x3f9,
                        ASSERT_TYPE_ASSERT,"(dObjData)","%s");
   }
   lVar2 = 0;
-  pXVar1 = param_1->boneInfo;
+  pXVar1 = dObjData->boneInfo;
   do {
     if (pXVar1->allBonesFound != 0) {
       return 1;
@@ -1771,9 +1773,10 @@ int __cdecl XAnimIKHasAnyIKBones(XAnimIKDObjData *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 int __cdecl
-XAnimIKGetIKBones(DObj *param_1,scr_string_t param_2,scr_string_t param_3,scr_string_t param_4,
-                 scr_string_t param_5,scr_string_t param_6,scr_string_t param_7,uint *param_8,
-                 uint *param_9,uint *param_10,uint *param_11,uint *param_12,uint *param_13)
+XAnimIKGetIKBones(DObj *obj,scr_string_t first,scr_string_t second,scr_string_t third,
+                 scr_string_t target,scr_string_t restore,scr_string_t floatTrack,uint *firstIndex,
+                 uint *secondIndex,uint *thirdIndex,uint *targetIndex,uint *restoreSubmodelIndex,
+                 uint *outFloatTrackIndex)
 
 {
   scr_string_t sVar1;
@@ -1815,43 +1818,43 @@ XAnimIKGetIKBones(DObj *param_1,scr_string_t param_2,scr_string_t param_3,scr_st
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_cd8;
-  local_c38 = param_12;
-  local_c30 = param_13;
-  local_c58 = param_8;
-  local_c50 = param_9;
-  local_c48 = param_10;
-  local_c40 = param_11;
-  local_c74[0] = param_4;
-  local_c68 = param_2;
-  local_c64 = param_3;
-  local_c60 = param_1;
-  if (param_1 == (DObj *)0x0) {
+  local_c38 = restoreSubmodelIndex;
+  local_c30 = outFloatTrackIndex;
+  local_c58 = firstIndex;
+  local_c50 = secondIndex;
+  local_c48 = thirdIndex;
+  local_c40 = targetIndex;
+  local_c74[0] = third;
+  local_c68 = first;
+  local_c64 = second;
+  local_c60 = obj;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x417,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_8 == (uint *)0x0) {
+  if (firstIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x418,
                        ASSERT_TYPE_ASSERT,"(firstIndex)","%s");
   }
-  if (param_9 == (uint *)0x0) {
+  if (secondIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x419,
                        ASSERT_TYPE_ASSERT,"(secondIndex)","%s");
   }
-  if (param_10 == (uint *)0x0) {
+  if (thirdIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x41a,
                        ASSERT_TYPE_ASSERT,"(thirdIndex)","%s");
   }
-  if (param_11 == (uint *)0x0) {
+  if (targetIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"(targetIndex)","%s");
   }
-  ppXVar2 = param_1->models;
-  local_c7c = (uint)param_1->numModels;
+  ppXVar2 = obj->models;
+  local_c7c = (uint)obj->numModels;
   uVar8 = 0xff;
   uVar6 = 0xff;
   local_c80 = 0xff;
@@ -1906,24 +1909,24 @@ LAB_141973413:
           sVar1 = *(scr_string_t *)(alStack_828[uVar13] + (ulonglong)(iVar14 + uVar4) * 4);
           uVar5 = local_c88[0];
           uVar9 = local_c80;
-          if ((param_2 == sVar1) && (uVar8 == 0xff)) {
+          if ((first == sVar1) && (uVar8 == 0xff)) {
             iVar15 = iVar15 + -1;
             uVar8 = uVar4;
           }
-          else if ((param_3 == sVar1) && (uVar17 == 0xff)) {
+          else if ((second == sVar1) && (uVar17 == 0xff)) {
             iVar15 = iVar15 + -1;
             uVar17 = uVar4;
           }
-          else if ((param_4 == sVar1) && (uVar6 == 0xff)) {
+          else if ((third == sVar1) && (uVar6 == 0xff)) {
             iVar15 = iVar15 + -1;
             uVar6 = uVar4;
           }
-          else if ((param_5 == sVar1) && (uVar18 == 0xff)) {
+          else if ((target == sVar1) && (uVar18 == 0xff)) {
             iVar15 = iVar15 + -1;
             uVar18 = uVar4;
           }
-          else if ((((param_6 != sVar1) || (uVar9 = uVar4, local_c80 != 0xff)) &&
-                   (uVar9 = local_c80, param_7 == sVar1)) &&
+          else if ((((restore != sVar1) || (uVar9 = uVar4, local_c80 != 0xff)) &&
+                   (uVar9 = local_c80, floatTrack == sVar1)) &&
                   ((local_c88[0] == 0xff && (uVar5 = (ushort)uVar12, 0xffff < uVar4)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1943,8 +1946,8 @@ LAB_141973413:
     } while ((longlong)uVar13 < (longlong)(int)local_c7c);
   }
   uVar9 = local_c80;
-  if ((param_7 != 0) && (local_c88[0] == 0xff)) {
-    DObjGetBoneAndModelIndexClient(param_1,param_7,local_c88,(int *)local_c74);
+  if ((floatTrack != 0) && (local_c88[0] == 0xff)) {
+    DObjGetBoneAndModelIndexClient(obj,floatTrack,local_c88,(int *)local_c74);
   }
   if (iVar15 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2005,8 +2008,7 @@ LAB_141973413:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl
-XAnimIKPreCalcInitBones(DObj *param_1,XAnimIKSettings *param_2,XAnimIKDObjData *param_3)
+bool __cdecl XAnimIKPreCalcInitBones(DObj *obj,XAnimIKSettings *settings,XAnimIKDObjData *dObjData)
 
 {
   float fVar1;
@@ -2016,55 +2018,57 @@ XAnimIKPreCalcInitBones(DObj *param_1,XAnimIKSettings *param_2,XAnimIKDObjData *
   vec3_t *pvVar5;
   int iVar6;
   scr_string_t *psVar7;
-  uint *puVar8;
-  longlong lVar9;
-  undefined1 auVar10 [16];
-  float fVar11;
+  uint *restoreSubmodelIndex;
+  longlong lVar8;
+  undefined1 auVar9 [16];
+  float fVar10;
   undefined1 local_68 [16];
   
-  if (param_3 == (XAnimIKDObjData *)0x0) {
+  if (dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x478,
                        ASSERT_TYPE_ASSERT,"(dObjData)","%s");
   }
-  fVar11 = 0.001;
-  lVar9 = 0;
-  puVar8 = &param_3->boneInfo[0].restoreSubmodelBoneIndex;
-  psVar7 = &param_2->secondBoneName;
+  fVar10 = 0.001;
+  lVar8 = 0;
+  restoreSubmodelIndex = &dObjData->boneInfo[0].restoreSubmodelBoneIndex;
+  psVar7 = &settings->secondBoneName;
   do {
-    iVar6 = XAnimIKGetIKBones(param_1,psVar7[-1],*psVar7,psVar7[1],psVar7[2],psVar7[3],psVar7[4],
-                              puVar8 + -4,puVar8 + -3,puVar8 + -2,puVar8 + -1,puVar8,puVar8 + 1);
+    iVar6 = XAnimIKGetIKBones(obj,psVar7[-1],*psVar7,psVar7[1],psVar7[2],psVar7[3],psVar7[4],
+                              restoreSubmodelIndex + -4,restoreSubmodelIndex + -3,
+                              restoreSubmodelIndex + -2,restoreSubmodelIndex + -1,
+                              restoreSubmodelIndex,restoreSubmodelIndex + 1);
     if (iVar6 == 0) {
-      ((XAnimIKBoneInfo *)(puVar8 + -5))->allBonesFound = 0;
+      ((XAnimIKBoneInfo *)(restoreSubmodelIndex + -5))->allBonesFound = 0;
     }
     else {
-      ppXVar4 = param_1->models;
-      ((XAnimIKBoneInfo *)(puVar8 + -5))->allBonesFound = 1;
+      ppXVar4 = obj->models;
+      ((XAnimIKBoneInfo *)(restoreSubmodelIndex + -5))->allBonesFound = 1;
       pvVar5 = (*ppXVar4)->ikHingeAxis;
       if (pvVar5 == (vec3_t *)0x0) {
 LAB_141975567:
         Com_PrintError(1,
                        "XModel %s doesn\'t have an ikHingeAxis, but we\'re expecting it to. Check linker for warnings regarding ik."
                       );
-        ((XAnimIKBoneInfo *)(puVar8 + -5))->allBonesFound = 0;
+        ((XAnimIKBoneInfo *)(restoreSubmodelIndex + -5))->allBonesFound = 0;
         return false;
       }
-      fVar1 = *(float *)(lVar9 + 4 + (longlong)pvVar5);
-      fVar2 = *(float *)(lVar9 + (longlong)pvVar5);
-      fVar3 = *(float *)(lVar9 + 8 + (longlong)pvVar5);
-      if (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < fVar11) goto LAB_141975567;
-      auVar10._4_8_ = local_68._4_8_;
-      auVar10._0_4_ = fVar2;
-      auVar10._12_4_ = 0;
-      auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)fVar1),0x10);
-      local_68 = vinsertps_avx(auVar10,ZEXT416((uint)fVar3),0x20);
-      *(undefined1 (*) [16])param_3->hingeAxis[0].v.m128_f32 = local_68;
+      fVar1 = *(float *)(lVar8 + 4 + (longlong)pvVar5);
+      fVar2 = *(float *)(lVar8 + (longlong)pvVar5);
+      fVar3 = *(float *)(lVar8 + 8 + (longlong)pvVar5);
+      if (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < fVar10) goto LAB_141975567;
+      auVar9._4_8_ = local_68._4_8_;
+      auVar9._0_4_ = fVar2;
+      auVar9._12_4_ = 0;
+      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)fVar1),0x10);
+      local_68 = vinsertps_avx(auVar9,ZEXT416((uint)fVar3),0x20);
+      *(undefined1 (*) [16])dObjData->hingeAxis[0].v.m128_f32 = local_68;
     }
-    puVar8 = puVar8 + 7;
+    restoreSubmodelIndex = restoreSubmodelIndex + 7;
     psVar7 = psVar7 + 0x18;
-    lVar9 = lVar9 + 0xc;
-    param_3 = (XAnimIKDObjData *)(param_3->hingeAxis + 1);
-    if (0x2f < lVar9) {
+    lVar8 = lVar8 + 0xc;
+    dObjData = (XAnimIKDObjData *)(dObjData->hingeAxis + 1);
+    if (0x2f < lVar8) {
       return true;
     }
   } while( true );
@@ -2090,7 +2094,7 @@ LAB_141975567:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimIKDObjData *param_3)
+void __cdecl XAnimIKUpdatePartBits(DObj *obj,XAnimIKSettings *settings,XAnimIKDObjData *dObjData)
 
 {
   DObjPartBits *this;
@@ -2099,93 +2103,93 @@ void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimI
   bool bVar3;
   uint uVar4;
   DObjPartBits *pDVar5;
+  DObjPartBits *partBits;
   DObjPartBits *pDVar6;
-  DObjPartBits *pDVar7;
-  longlong lVar8;
-  XAnimIKBoneInfo *pXVar9;
+  longlong lVar7;
+  XAnimIKBoneInfo *pXVar8;
+  undefined8 uVar9;
   undefined8 uVar10;
-  undefined8 uVar11;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x4b9,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimIKDObjData *)0x0) {
+  if (dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x4ba,
                        ASSERT_TYPE_ASSERT,"(dObjData)","%s");
   }
-  this = &param_3->combinedPartBits;
+  this = &dObjData->combinedPartBits;
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
             ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)this);
+  uVar9 = 0;
   uVar10 = 0;
-  uVar11 = 0;
-  lVar8 = 4;
-  pXVar9 = param_3->boneInfo;
-  pDVar6 = param_3->partBits;
+  lVar7 = 4;
+  pXVar8 = dObjData->boneInfo;
+  partBits = dObjData->partBits;
   do {
     uVar4 = 0;
-    pDVar5 = pDVar6;
+    pDVar5 = partBits;
     do {
-      *(undefined8 *)pDVar5 = uVar10;
-      *(undefined8 *)&pDVar5->field_0x8 = uVar11;
+      *(undefined8 *)pDVar5 = uVar9;
+      *(undefined8 *)&pDVar5->field_0x8 = uVar10;
       pDVar5 = (DObjPartBits *)&pDVar5->field_0x10;
       uVar4 = uVar4 + 1;
     } while (uVar4 < 2);
-    if (((pXVar9->allBonesFound != 0) && (param_2->typeName != (char *)0x0)) &&
+    if (((pXVar8->allBonesFound != 0) && (settings->typeName != (char *)0x0)) &&
        ((bVar3 = bitarray_base<bitarray<256>_>::testBit
-                           ((bitarray_base<bitarray<256>_> *)&param_1->skel,pXVar9->firstBoneIndex),
+                           ((bitarray_base<bitarray<256>_> *)&obj->skel,pXVar8->firstBoneIndex),
         !bVar3 || (((bVar3 = bitarray_base<bitarray<256>_>::testBit
-                                       ((bitarray_base<bitarray<256>_> *)&param_1->skel,
-                                        pXVar9->secondBoneIndex), !bVar3 ||
+                                       ((bitarray_base<bitarray<256>_> *)&obj->skel,
+                                        pXVar8->secondBoneIndex), !bVar3 ||
                     (bVar3 = bitarray_base<bitarray<256>_>::testBit
-                                       ((bitarray_base<bitarray<256>_> *)&param_1->skel,
-                                        pXVar9->thirdBoneIndex), !bVar3)) ||
+                                       ((bitarray_base<bitarray<256>_> *)&obj->skel,
+                                        pXVar8->thirdBoneIndex), !bVar3)) ||
                    (bVar3 = bitarray_base<bitarray<256>_>::testBit
-                                      ((bitarray_base<bitarray<256>_> *)&param_1->skel,
-                                       pXVar9->targetBoneIndex), !bVar3)))))) {
-      uVar4 = pXVar9->targetBoneIndex;
+                                      ((bitarray_base<bitarray<256>_> *)&obj->skel,
+                                       pXVar8->targetBoneIndex), !bVar3)))))) {
+      uVar4 = pXVar8->targetBoneIndex;
       if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
-           *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+      *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+           *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
            0x80000000U >> ((byte)uVar4 & 0x1f);
-      uVar4 = pXVar9->firstBoneIndex;
+      uVar4 = pXVar8->firstBoneIndex;
       if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
-           *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+      *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+           *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
            0x80000000U >> ((byte)uVar4 & 0x1f);
-      uVar4 = pXVar9->secondBoneIndex;
+      uVar4 = pXVar8->secondBoneIndex;
       if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
-           *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+      *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+           *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
            0x80000000U >> ((byte)uVar4 & 0x1f);
-      uVar4 = pXVar9->thirdBoneIndex;
+      uVar4 = pXVar8->thirdBoneIndex;
       if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
-           *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+      *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+           *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
            0x80000000U >> ((byte)uVar4 & 0x1f);
-      uVar4 = pXVar9->restoreSubmodelBoneIndex;
+      uVar4 = pXVar8->restoreSubmodelBoneIndex;
       if (uVar4 != 0xff) {
         if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2193,11 +2197,11 @@ void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimI
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
-             *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+        *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+             *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
              0x80000000U >> ((byte)uVar4 & 0x1f);
       }
-      uVar4 = pXVar9->floatTrackBoneIndex;
+      uVar4 = pXVar8->floatTrackBoneIndex;
       if (uVar4 != 0xff) {
         if ((uVar4 >> 0xf & 1) == 0) {
           if (0xff < uVar4) {
@@ -2206,20 +2210,20 @@ void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimI
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
-               *(uint *)(&pDVar6->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
+          *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) =
+               *(uint *)(&partBits->field_0x0 + (ulonglong)(uVar4 >> 5) * 4) |
                0x80000000U >> ((byte)uVar4 & 0x1f);
         }
         else {
-          *(uint *)&pDVar6->field_0x1c = *(uint *)&pDVar6->field_0x1c | 2;
+          *(uint *)&partBits->field_0x1c = *(uint *)&partBits->field_0x1c | 2;
         }
       }
-      DObjCompleteHierarchyBits(param_1,pDVar6);
+      DObjCompleteHierarchyBits(obj,partBits);
       uVar4 = 0;
-      pDVar7 = this;
+      pDVar6 = this;
       do {
         auVar1 = vlddqu_avx(*(undefined1 (*) [16])
-                             (((longlong)pDVar6 - (longlong)this) + (longlong)pDVar7));
+                             (((longlong)partBits - (longlong)this) + (longlong)pDVar6));
         if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
@@ -2227,7 +2231,7 @@ void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimI
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        auVar2 = vlddqu_avx(*(undefined1 (*) [16])pDVar7);
+        auVar2 = vlddqu_avx(*(undefined1 (*) [16])pDVar6);
         auVar1 = vpor_avx(auVar2,auVar1);
         if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2236,15 +2240,15 @@ void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimI
                              "(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                              "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
         }
-        *(undefined1 (*) [16])pDVar7 = auVar1;
-        pDVar7 = (DObjPartBits *)&pDVar7->field_0x10;
+        *(undefined1 (*) [16])pDVar6 = auVar1;
+        pDVar6 = (DObjPartBits *)&pDVar6->field_0x10;
         uVar4 = uVar4 + 1;
       } while (uVar4 < 2);
     }
-    pXVar9 = pXVar9 + 1;
-    lVar8 = lVar8 + -1;
-    pDVar6 = pDVar5;
-    if (lVar8 == 0) {
+    pXVar8 = pXVar8 + 1;
+    lVar7 = lVar7 + -1;
+    partBits = pDVar5;
+    if (lVar7 == 0) {
       return;
     }
   } while( true );
@@ -2268,17 +2272,17 @@ void __cdecl XAnimIKUpdatePartBits(DObj *param_1,XAnimIKSettings *param_2,XAnimI
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl XAnimIKGetCacheKey(DObj *param_1)
+int __cdecl XAnimIKGetCacheKey(DObj *obj)
 
 {
   int iVar1;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x4e0,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar1 = Com_GetObjBufIndex(param_1);
+  iVar1 = Com_GetObjBufIndex(obj);
   return iVar1;
 }
 
@@ -2318,20 +2322,20 @@ bool __cdecl XAnimIKIsPreCacheEnabled(void)
 // global DCONST_DVARBOOL_xanim_ik_disable 14cdc9f50 HighGlobal dvar_t * (8)
 // global s_ikCacheHashMap 1500c5658 HighGlobal undefined8 (8)
 
-void __cdecl XAnimIKClearPreCacheDObj(int param_1)
+void __cdecl XAnimIKClearPreCacheDObj(int key)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
-  integral_constant<bool,1> iVar3;
-  bool bVar4;
-  ulong64 uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
+  integral_constant<bool,1> __formal;
+  bool bVar3;
+  ulong64 uVar4;
+  longlong lVar5;
+  ulonglong uVar6;
   uint local_res10 [6];
   
   pdVar2 = DCONST_DVARBOOL_xanim_ik_disable;
-  uVar7 = CONCAT44(0,param_1);
+  uVar6 = CONCAT44(0,key);
   if (DCONST_DVARBOOL_xanim_ik_disable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2339,34 +2343,35 @@ void __cdecl XAnimIKClearPreCacheDObj(int param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ik_disable);
   if ((pdVar2->current).enabled == false) {
-    bVar4 = XAnimIKIsPreCacheEnabled();
-    if (bVar4) {
+    bVar3 = XAnimIKIsPreCacheEnabled();
+    if (bVar3) {
       Sys_LockWrite(&s_fastCriticalSection);
       auVar1._8_8_ = 0;
-      auVar1._0_8_ = uVar7;
-      lVar6 = SUB168(ZEXT816(0x53c8eaedea6e7f17) * auVar1,8);
-      uVar7 = uVar7 + ((uVar7 - lVar6 >> 1) + lVar6 >> 10) * -0x607;
-      local_res10[0] = param_1;
-      if (0x606 < uVar7) {
+      auVar1._0_8_ = uVar6;
+      lVar5 = SUB168(ZEXT816(0x53c8eaedea6e7f17) * auVar1,8);
+      uVar6 = uVar6 + ((uVar6 - lVar5 >> 1) + lVar5 >> 10) * -0x607;
+      local_res10[0] = key;
+      if (0x606 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      local_res10[0]._0_1_ = SUB41(param_1,0);
-      iVar3 = local_res10[0]._0_1_;
-      uVar5 = ntl::internal::
+      local_res10[0]._0_1_ = SUB41(key,0);
+      __formal = local_res10[0]._0_1_;
+      uVar4 = ntl::internal::
               hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>,744,16>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>,1543>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
               ::find_and_remove_nodes
                         ((hash_table<unsigned_int,XAnimIKDObjData,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>,744,16>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>,1543>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
                           *)&s_ikCacheHashMap,
                          (intrusive_slist<ntl::internal::hash_table_node<unsigned_int,XAnimIKDObjData>_>
-                          *)((longlong)&s_ikCacheHashMap + uVar7 * 8 + 0x45c10),local_res10,iVar3);
-      if ((ulonglong)s_ikCacheHashMap._298056_8_ < uVar5) {
+                          *)((longlong)&s_ikCacheHashMap + uVar6 * 8 + 0x45c10),local_res10,__formal
+                        );
+      if ((ulonglong)s_ikCacheHashMap._298056_8_ < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\hash_table\\hash_table.h"
                            ,0xc0,ASSERT_TYPE_ASSERT,"( removed <= m_currentNumItems )","%s");
       }
-      s_ikCacheHashMap._298056_8_ = s_ikCacheHashMap._298056_8_ - uVar5;
+      s_ikCacheHashMap._298056_8_ = s_ikCacheHashMap._298056_8_ - uVar4;
       Sys_UnlockWrite(&s_fastCriticalSection);
     }
   }
@@ -2442,29 +2447,29 @@ void __cdecl XAnimIKClearPreCache(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimIKExtractDObjData(DObj *param_1,XAnimIKDObjData *param_2)
+bool __cdecl XAnimIKExtractDObjData(DObj *obj,XAnimIKDObjData *outDObjData)
 
 {
   bool bVar1;
   bool bVar2;
   
   bVar2 = false;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x527,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimIKDObjData *)0x0) {
+  if (outDObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x528,
                        ASSERT_TYPE_ASSERT,"(outDObjData)","%s");
   }
-  memset(param_2,0,0x160);
+  memset(outDObjData,0,0x160);
   Profile_Begin(0x1cf);
   if (g_xanimIKSettings[0].typeName != (char *)0x0) {
-    bVar1 = XAnimIKPreCalcInitBones(param_1,g_xanimIKSettings,param_2);
+    bVar1 = XAnimIKPreCalcInitBones(obj,g_xanimIKSettings,outDObjData);
     if (bVar1) {
-      XAnimIKUpdatePartBits(param_1,g_xanimIKSettings,param_2);
+      XAnimIKUpdatePartBits(obj,g_xanimIKSettings,outDObjData);
       bVar2 = true;
     }
   }
@@ -2495,7 +2500,7 @@ bool __cdecl XAnimIKExtractDObjData(DObj *param_1,XAnimIKDObjData *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl XAnimIKGetDObjDataCache(DObj *param_1,XAnimIKData *param_2,XAnimIKDObjData *param_3)
+bool __cdecl XAnimIKGetDObjDataCache(DObj *obj,XAnimIKData *ikData,XAnimIKDObjData *outDObjData)
 
 {
   undefined1 auVar1 [16];
@@ -2516,30 +2521,30 @@ bool __cdecl XAnimIKGetDObjDataCache(DObj *param_1,XAnimIKData *param_2,XAnimIKD
   bool bVar16;
   
   bVar16 = false;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x544,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimIKData *)0x0) {
+  if (ikData == (XAnimIKData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x545,
                        ASSERT_TYPE_ASSERT,"(ikData)","%s");
   }
-  if (param_3 == (XAnimIKDObjData *)0x0) {
+  if (outDObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x546,
                        ASSERT_TYPE_ASSERT,"(outDObjData)","%s");
   }
-  param_2->weights[0] = 0.0;
-  param_2->weights[1] = 0.0;
-  param_2->weights[2] = 0.0;
-  param_2->weights[3] = 0.0;
-  if ((ushort)(param_1->entnum - 0x9e6) < 0x20) {
-    XAnimIKExtractDObjData(param_1,param_3);
+  ikData->weights[0] = 0.0;
+  ikData->weights[1] = 0.0;
+  ikData->weights[2] = 0.0;
+  ikData->weights[3] = 0.0;
+  if ((ushort)(obj->entnum - 0x9e6) < 0x20) {
+    XAnimIKExtractDObjData(obj,outDObjData);
     return true;
   }
-  uVar9 = Com_GetObjBufIndex(param_1);
+  uVar9 = Com_GetObjBufIndex(obj);
   uVar14 = CONCAT44(0,uVar9);
   if (-1 < (int)uVar9) {
     Profile_Begin(0x1d0);
@@ -2585,7 +2590,7 @@ LAB_141972efa:
       lVar12 = 2;
       puVar8 = puVar15 + 4;
       do {
-        pXVar13 = param_3;
+        pXVar13 = outDObjData;
         puVar11 = puVar8;
         uVar4 = puVar11[1];
         uVar5 = puVar11[2];
@@ -2626,7 +2631,7 @@ LAB_141972efa:
         *(ulong64 *)&pXVar13->boneInfo[1].floatTrackBoneIndex = uVar3;
         lVar12 = lVar12 + -1;
         puVar8 = puVar11 + 0x10;
-        param_3 = (XAnimIKDObjData *)&pXVar13->boneInfo[2].firstBoneIndex;
+        outDObjData = (XAnimIKDObjData *)&pXVar13->boneInfo[2].firstBoneIndex;
       } while (lVar12 != 0);
       uVar2 = puVar11[0x10];
       uVar3 = puVar11[0x11];
@@ -2696,7 +2701,7 @@ LAB_141972efa:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimIKPreCacheDObj(DObj *param_1,int param_2,int param_3)
+void __cdecl XAnimIKPreCacheDObj(DObj *obj,int handle,int key)
 
 {
   undefined8 *puVar1;
@@ -2729,7 +2734,7 @@ void __cdecl XAnimIKPreCacheDObj(DObj *param_1,int param_2,int param_3)
   
   pdVar8 = DCONST_DVARBOOL_xanim_ik_disable;
   local_38 = __security_cookie ^ (ulonglong)auStackY_348;
-  uVar22 = CONCAT44(0,param_3);
+  uVar22 = CONCAT44(0,key);
   if (DCONST_DVARBOOL_xanim_ik_disable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2743,7 +2748,7 @@ void __cdecl XAnimIKPreCacheDObj(DObj *param_1,int param_2,int param_3)
   if (!bVar12) {
     return;
   }
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x575,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -2751,7 +2756,7 @@ void __cdecl XAnimIKPreCacheDObj(DObj *param_1,int param_2,int param_3)
   if (g_xanimIKSettings[0].typeName == (char *)0x0) {
     return;
   }
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x527,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -2759,18 +2764,18 @@ void __cdecl XAnimIKPreCacheDObj(DObj *param_1,int param_2,int param_3)
   memset(&local_308,0,0x160);
   Profile_Begin(0x1cf);
   if ((g_xanimIKSettings[0].typeName != (char *)0x0) &&
-     (bVar12 = XAnimIKPreCalcInitBones(param_1,g_xanimIKSettings,&local_308), bVar12)) {
-    XAnimIKUpdatePartBits(param_1,g_xanimIKSettings,&local_308);
+     (bVar12 = XAnimIKPreCalcInitBones(obj,g_xanimIKSettings,&local_308), bVar12)) {
+    XAnimIKUpdatePartBits(obj,g_xanimIKSettings,&local_308);
   }
   Profile_EndInternal((double *)0x0);
   lVar17 = 0;
-  local_308.handle = param_2;
+  local_308.handle = handle;
   pXVar13 = local_308.boneInfo;
   while (pXVar13->allBonesFound == 0) {
     lVar17 = lVar17 + 1;
     pXVar13 = pXVar13 + 1;
     if (3 < lVar17) {
-      param_1->flags = param_1->flags & 0xfd;
+      obj->flags = obj->flags & 0xfd;
       return;
     }
   }
@@ -2792,13 +2797,13 @@ void __cdecl XAnimIKPreCacheDObj(DObj *param_1,int param_2,int param_3)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)(puVar21 + 2) == param_3) goto LAB_1419749ff;
+    if (*(int *)(puVar21 + 2) == key) goto LAB_1419749ff;
   }
   puVar21 = (undefined8 *)0x0;
 LAB_1419749ff:
   lVar17 = 2;
   if (puVar21 == (undefined8 *)0x0) {
-    local_1a8[0] = param_3;
+    local_1a8[0] = key;
     lVar20 = 2;
     puVar14 = auStack_198;
     pXVar10 = &local_308;
@@ -2870,7 +2875,7 @@ LAB_1419749ff:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                            ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (*(int *)(puVar21 + 2) == param_3) goto LAB_141974d85;
+      if (*(int *)(puVar21 + 2) == key) goto LAB_141974d85;
     }
     if (s_ikCacheHashMap._285696_8_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -3081,7 +3086,7 @@ LAB_1419749ff:
   }
 LAB_141974d85:
   Sys_UnlockWrite(&s_fastCriticalSection);
-  param_1->flags = param_1->flags | 2;
+  obj->flags = obj->flags | 2;
   return;
 }
 
@@ -3109,24 +3114,24 @@ LAB_141974d85:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimIKPreCalc(DObj *param_1,XAnimIKData *param_2,XAnimIKDObjData *param_3,DObjPartBits *param_4)
+XAnimIKPreCalc(DObj *obj,XAnimIKData *data,XAnimIKDObjData *dObjData,DObjPartBits *partBits)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  dvar_t *pdVar3;
-  XAnimIKSettings **ppXVar4;
-  int iVar5;
-  XAnimInfo *pXVar6;
-  XAnimIKData *pXVar7;
-  XAnimIKData *pXVar8;
-  uint *puVar9;
-  XAnimIKBoneInfo *pXVar10;
-  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *pbVar11;
-  longlong lVar12;
-  XAnimIKSettings *pXVar13;
-  bool bVar14;
-  float fVar15;
+  ushort infoIndex;
+  bool bVar1;
+  dvar_t *pdVar2;
+  XAnimIKSettings **ppXVar3;
+  int iVar4;
+  XAnimInfo *info;
+  XAnimIKData *parentNTWeights;
+  XAnimIKData *boneInfo;
+  uint *puVar5;
+  XAnimIKBoneInfo *boneInfo_00;
+  bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *otherBitSet;
+  longlong lVar6;
+  XAnimIKSettings *settingsArray;
+  bool bVar7;
+  float fVar8;
   undefined1 auStackY_e8 [32];
   longlong local_90;
   XAnimIKNotetrackLeafFunctor local_88;
@@ -3135,100 +3140,100 @@ XAnimIKPreCalc(DObj *param_1,XAnimIKData *param_2,XAnimIKDObjData *param_3,DObjP
   undefined8 local_68;
   ulonglong local_60;
   
-  pdVar3 = DCONST_DVARBOOL_xanim_ik_disable;
+  pdVar2 = DCONST_DVARBOOL_xanim_ik_disable;
   local_60 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_70 = param_2;
+  local_70 = data;
   if (DCONST_DVARBOOL_xanim_ik_disable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ik_disable);
-  if ((pdVar3->current).enabled == false) {
-    if (param_4 == (DObjPartBits *)0x0) {
+  if ((pdVar2->current).enabled == false) {
+    if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x5a3,
                          ASSERT_TYPE_ASSERT,"(partBits)","%s");
     }
-    if (param_3 == (XAnimIKDObjData *)0x0) {
+    if (dObjData == (XAnimIKDObjData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x5a4,
                          ASSERT_TYPE_ASSERT,"(dObjData)","%s");
     }
-    bVar14 = g_xanimIKSettings[0].typeName != (char *)0x0;
-    local_78 = &param_2->settingsArray;
-    pXVar13 = g_xanimIKSettings;
+    bVar7 = g_xanimIKSettings[0].typeName != (char *)0x0;
+    local_78 = &data->settingsArray;
+    settingsArray = g_xanimIKSettings;
     *local_78 = g_xanimIKSettings;
-    if (bVar14) {
+    if (bVar7) {
       Profile_Begin(0x1cb);
-      iVar5 = XAnimIKHasAnyIKBones(param_3);
-      if (iVar5 != 0) {
-        puVar9 = (uint *)&param_3->partBits[0].field_0x1c;
-        bVar14 = false;
-        lVar12 = 4;
-        bVar2 = false;
-        pXVar10 = param_3->boneInfo;
+      iVar4 = XAnimIKHasAnyIKBones(dObjData);
+      if (iVar4 != 0) {
+        puVar5 = (uint *)&dObjData->partBits[0].field_0x1c;
+        bVar7 = false;
+        lVar6 = 4;
+        bVar1 = false;
+        boneInfo_00 = dObjData->boneInfo;
         local_90 = 4;
-        local_88.m_ikData = (XAnimIKData *)pXVar10;
+        local_88.m_ikData = (XAnimIKData *)boneInfo_00;
         do {
-          if (pXVar10->allBonesFound != 0) {
-            iVar5 = XAnimIKCalcNeeded(param_1,pXVar13,pXVar10,param_4,true);
-            if ((((bVar14) || (iVar5 != 0)) && (bVar14 = true, iVar5 != 0)) &&
-               ((bVar2 || ((*puVar9 >> 1 & 1) != 0)))) {
-              bVar2 = true;
+          if (boneInfo_00->allBonesFound != 0) {
+            iVar4 = XAnimIKCalcNeeded(obj,settingsArray,boneInfo_00,partBits,true);
+            if ((((bVar7) || (iVar4 != 0)) && (bVar7 = true, iVar4 != 0)) &&
+               ((bVar1 || ((*puVar5 >> 1 & 1) != 0)))) {
+              bVar1 = true;
             }
           }
-          pXVar7 = local_70;
-          pXVar8 = local_88.m_ikData;
-          pXVar13 = pXVar13 + 1;
-          pXVar10 = pXVar10 + 1;
-          puVar9 = puVar9 + 8;
-          lVar12 = lVar12 + -1;
-        } while (lVar12 != 0);
+          parentNTWeights = local_70;
+          boneInfo = local_88.m_ikData;
+          settingsArray = settingsArray + 1;
+          boneInfo_00 = boneInfo_00 + 1;
+          puVar5 = puVar5 + 8;
+          lVar6 = lVar6 + -1;
+        } while (lVar6 != 0);
         if (local_70->calculatedWeights == false) {
           local_70->weights[0] = 0.0;
           local_70->weights[1] = 0.0;
           local_70->weights[2] = 0.0;
           local_70->weights[3] = 0.0;
         }
-        if (bVar14) {
-          if (((local_70->calculatedWeights == false) && (param_1->tree != (XAnimTree *)0x0)) &&
-             (uVar1 = param_1->tree->children, uVar1 != 0)) {
+        if (bVar7) {
+          if (((local_70->calculatedWeights == false) && (obj->tree != (XAnimTree *)0x0)) &&
+             (infoIndex = obj->tree->children, infoIndex != 0)) {
             local_70 = (XAnimIKData *)0x0;
             local_68 = 0;
-            pXVar6 = GetAnimInfo(uVar1);
-            if (pXVar6->next != 0) {
-              GetAnimInfo(pXVar6->next);
+            info = GetAnimInfo(infoIndex);
+            if (info->next != 0) {
+              GetAnimInfo(info->next);
             }
             Profile_Begin(0x1ce);
-            local_88.m_ikData = pXVar7;
-            local_88.m_dObjData = param_3;
+            local_88.m_ikData = parentNTWeights;
+            local_88.m_dObjData = dObjData;
             XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
-                      (pXVar6,pXVar7->weights,(float *)&local_70,&local_88);
+                      (info,parentNTWeights->weights,(float *)&local_70,&local_88);
             Profile_EndInternal((double *)0x0);
-            pXVar7->calculatedWeights = true;
+            parentNTWeights->calculatedWeights = true;
           }
-          ppXVar4 = local_78;
-          lVar12 = 0;
-          pbVar11 = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-                    param_3->partBits;
-          fVar15 = 0.0;
+          ppXVar3 = local_78;
+          lVar6 = 0;
+          otherBitSet = (bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
+                         *)dObjData->partBits;
+          fVar8 = 0.0;
           do {
-            if (((pXVar8->weights[0] != 0.0) && (fVar15 < pXVar7->weights[0])) &&
-               ((bVar2 || (iVar5 = XAnimIKCalcNeeded(param_1,(XAnimIKSettings *)
-                                                             ((longlong)
-                                                              &((*ppXVar4)->cosineMaxHingeAngle).v +
-                                                             lVar12),(XAnimIKBoneInfo *)pXVar8,
-                                                     param_4,true), iVar5 != 0)))) {
+            if (((boneInfo->weights[0] != 0.0) && (fVar8 < parentNTWeights->weights[0])) &&
+               ((bVar1 || (iVar4 = XAnimIKCalcNeeded(obj,(XAnimIKSettings *)
+                                                         ((longlong)
+                                                          &((*ppXVar3)->cosineMaxHingeAngle).v +
+                                                         lVar6),(XAnimIKBoneInfo *)boneInfo,partBits
+                                                     ,true), iVar4 != 0)))) {
               bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
               orAllBits<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
                         ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-                          *)param_4,pbVar11);
+                          *)partBits,otherBitSet);
             }
-            lVar12 = lVar12 + 0x60;
-            pbVar11 = pbVar11 + 1;
-            pXVar8 = (XAnimIKData *)&pXVar8->field_0x1c;
-            pXVar7 = (XAnimIKData *)(pXVar7->weights + 1);
+            lVar6 = lVar6 + 0x60;
+            otherBitSet = otherBitSet + 1;
+            boneInfo = (XAnimIKData *)&boneInfo->field_0x1c;
+            parentNTWeights = (XAnimIKData *)(parentNTWeights->weights + 1);
             local_90 = local_90 + -1;
           } while (local_90 != 0);
         }
@@ -3261,7 +3266,7 @@ XAnimIKPreCalc(DObj *param_1,XAnimIKData *param_2,XAnimIKDObjData *param_3,DObjP
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimIKGetWeights(DObj *param_1,XAnimInfo *param_2,float *param_3,float *param_4)
+void __cdecl XAnimIKGetWeights(DObj *obj,XAnimInfo *info,float *ikWeights,float *animWeights)
 
 {
   bool bVar1;
@@ -3275,21 +3280,21 @@ void __cdecl XAnimIKGetWeights(DObj *param_1,XAnimInfo *param_2,float *param_3,f
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (param_3 == (float *)0x0) {
+  if (ikWeights == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x5f8,
                        ASSERT_TYPE_ASSERT,"(ikWeights)","%s");
   }
-  if (param_4 != (float *)0x0) {
+  if (animWeights != (float *)0x0) {
     local_1c8.settingsArray = g_xanimIKSettings;
     if (g_xanimIKSettings[0].typeName != (char *)0x0) {
       bVar1 = XAnimIKIsPreCacheEnabled();
       if (bVar1) {
-        bVar1 = XAnimIKGetDObjDataCache(param_1,&local_1c8,&local_1a8);
+        bVar1 = XAnimIKGetDObjDataCache(obj,&local_1c8,&local_1a8);
       }
       else {
         bVar1 = false;
-        if (param_1 == (DObj *)0x0) {
+        if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x527,
                              ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -3297,8 +3302,8 @@ void __cdecl XAnimIKGetWeights(DObj *param_1,XAnimInfo *param_2,float *param_3,f
         memset(&local_1a8,0,0x160);
         Profile_Begin(0x1cf);
         if ((g_xanimIKSettings[0].typeName != (char *)0x0) &&
-           (bVar2 = XAnimIKPreCalcInitBones(param_1,g_xanimIKSettings,&local_1a8), bVar2)) {
-          XAnimIKUpdatePartBits(param_1,g_xanimIKSettings,&local_1a8);
+           (bVar2 = XAnimIKPreCalcInitBones(obj,g_xanimIKSettings,&local_1a8), bVar2)) {
+          XAnimIKUpdatePartBits(obj,g_xanimIKSettings,&local_1a8);
           bVar1 = true;
         }
         Profile_EndInternal((double *)0x0);
@@ -3311,7 +3316,7 @@ void __cdecl XAnimIKGetWeights(DObj *param_1,XAnimInfo *param_2,float *param_3,f
             local_1d8.m_ikData = &local_1c8;
             local_1d8.m_dObjData = &local_1a8;
             XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
-                      (param_2,param_3,param_4,&local_1d8);
+                      (info,ikWeights,animWeights,&local_1d8);
             return;
           }
           lVar4 = lVar4 + 1;
@@ -3354,17 +3359,18 @@ void __cdecl XAnimIKGetWeights(DObj *param_1,XAnimInfo *param_2,float *param_3,f
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param_3,float *param_4)
+void __cdecl
+XAnimIKGetWeightsByAnimIndex(DObj *obj,int animIndex,float *ikWeights,float *animWeights)
 
 {
   bool bVar1;
   bool bVar2;
   ushort uVar3;
-  XAnimTree *pXVar4;
-  XAnimIKBoneInfo *pXVar5;
-  longlong lVar6;
-  uint uVar7;
-  XAnimInfo *pXVar8;
+  XAnimTree *tree;
+  XAnimIKBoneInfo *pXVar4;
+  longlong lVar5;
+  uint uVar6;
+  XAnimInfo *info;
   undefined1 auStackY_228 [32];
   XAnimIKNotetrackLeafFunctor local_1e8;
   XAnimIKData local_1d8;
@@ -3372,28 +3378,28 @@ void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_228;
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x60f,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (ikWeights == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x610,
                        ASSERT_TYPE_ASSERT,"(ikWeights)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (animWeights == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x611,
                        ASSERT_TYPE_ASSERT,"(animWeights)","%s");
   }
-  pXVar4 = DObjGetTree(param_1);
-  if (pXVar4 != (XAnimTree *)0x0) {
-    uVar3 = XAnimGetInfoIndex(pXVar4,0,XANIM_SUBTREE_DEFAULT,param_2);
+  tree = DObjGetTree(obj);
+  if (tree != (XAnimTree *)0x0) {
+    uVar3 = XAnimGetInfoIndex(tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
     if (uVar3 != 0) {
       if ((short)uVar3 < 0) {
-        uVar7 = (uVar3 & 0xffff7fff) << 5;
-        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar7) {
+        uVar6 = (uVar3 & 0xffff7fff) << 5;
+        if (g_xanimMemoryGlobals.bucketAllocatorMaxOffset < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_memory.h",0x66,
                              ASSERT_TYPE_ASSERT,
@@ -3401,7 +3407,7 @@ void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param
                              "offset not in [0, g_xanimMemoryGlobals.bucketAllocatorMaxOffset]\n\t%u not in [0, %u]"
                             );
         }
-        pXVar8 = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar7);
+        info = (XAnimInfo *)(g_xanimMemoryGlobals.bucketAllocatorBasePointer + uVar6);
       }
       else {
         if ((uint)g_xanimMemoryGlobals.infoPoolSize <= (uint)uVar3) {
@@ -3413,15 +3419,15 @@ void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param
                              "infoIndex doesn\'t index g_xanimMemoryGlobals.infoPoolSize\n\t%i not in [0, %i)"
                             );
         }
-        pXVar8 = g_xanimMemoryGlobals.infoPool + uVar3;
+        info = g_xanimMemoryGlobals.infoPool + uVar3;
       }
-      if (pXVar8 != (XAnimInfo *)0x0) {
-        if (param_3 == (float *)0x0) {
+      if (info != (XAnimInfo *)0x0) {
+        if (ikWeights == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x5f8,
                              ASSERT_TYPE_ASSERT,"(ikWeights)","%s");
         }
-        if (param_4 == (float *)0x0) {
+        if (animWeights == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x5f9,
                              ASSERT_TYPE_ASSERT,"(animWeights)","%s");
@@ -3430,11 +3436,11 @@ void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param
         if (g_xanimIKSettings[0].typeName != (char *)0x0) {
           bVar1 = XAnimIKIsPreCacheEnabled();
           if (bVar1) {
-            bVar1 = XAnimIKGetDObjDataCache(param_1,&local_1d8,&local_1b8);
+            bVar1 = XAnimIKGetDObjDataCache(obj,&local_1d8,&local_1b8);
           }
           else {
             bVar1 = false;
-            if (param_1 == (DObj *)0x0) {
+            if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x527,
                                  ASSERT_TYPE_ASSERT,"(obj)","%s");
@@ -3442,26 +3448,26 @@ void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param
             memset(&local_1b8,0,0x160);
             Profile_Begin(0x1cf);
             if ((g_xanimIKSettings[0].typeName != (char *)0x0) &&
-               (bVar2 = XAnimIKPreCalcInitBones(param_1,g_xanimIKSettings,&local_1b8), bVar2)) {
-              XAnimIKUpdatePartBits(param_1,g_xanimIKSettings,&local_1b8);
+               (bVar2 = XAnimIKPreCalcInitBones(obj,g_xanimIKSettings,&local_1b8), bVar2)) {
+              XAnimIKUpdatePartBits(obj,g_xanimIKSettings,&local_1b8);
               bVar1 = true;
             }
             Profile_EndInternal((double *)0x0);
           }
           if (bVar1 != false) {
-            lVar6 = 0;
-            pXVar5 = local_1b8.boneInfo;
+            lVar5 = 0;
+            pXVar4 = local_1b8.boneInfo;
             do {
-              if (pXVar5->allBonesFound != 0) {
+              if (pXVar4->allBonesFound != 0) {
                 local_1e8.m_ikData = &local_1d8;
                 local_1e8.m_dObjData = &local_1b8;
                 XAnimCalcNotetrackWeights<4,XAnimIKNotetrackLeafFunctor>
-                          (pXVar8,param_3,param_4,&local_1e8);
+                          (info,ikWeights,animWeights,&local_1e8);
                 return;
               }
-              lVar6 = lVar6 + 1;
-              pXVar5 = pXVar5 + 1;
-            } while (lVar6 < 4);
+              lVar5 = lVar5 + 1;
+              pXVar4 = pXVar4 + 1;
+            } while (lVar5 < 4);
           }
         }
       }
@@ -3479,7 +3485,7 @@ void __cdecl XAnimIKGetWeightsByAnimIndex(DObj *param_1,int param_2,float *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl XAnimIK_GetNotetrackConstString(char *param_1,char *param_2)
+scr_string_t __cdecl XAnimIK_GetNotetrackConstString(char *prefix,char *ikTypeName)
 
 {
   scr_string_t sVar1;
@@ -3488,12 +3494,12 @@ scr_string_t __cdecl XAnimIK_GetNotetrackConstString(char *param_1,char *param_2
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (char *)0x0) {
+  if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x62a,
                        ASSERT_TYPE_ASSERT,"(prefix)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (ikTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x62b,
                        ASSERT_TYPE_ASSERT,"(ikTypeName)","%s");
@@ -3508,7 +3514,7 @@ scr_string_t __cdecl XAnimIK_GetNotetrackConstString(char *param_1,char *param_2
 // global s_xanimIKPreCacheActive 1500c5670 HighGlobal bool (1)
 // global g_xanimIKSettings 15007c880 HighGlobal char * (8)
 
-void __cdecl XAnimIKInit(bool param_1)
+void __cdecl XAnimIKInit(bool preCacheEnabled)
 
 {
   bool bVar1;
@@ -3661,7 +3667,7 @@ void __cdecl XAnimIKInit(bool param_1)
       *(ulonglong *)&pXVar13->blendOutEndNotetrack = CONCAT44(uStack_84,sVar12);
       *(undefined8 *)&pXVar13->field_0x58 = uStack_80;
       pXVar13 = pXVar13 + 1;
-      bVar1 = param_1;
+      bVar1 = preCacheEnabled;
     } while ((longlong)ppcVar14 < 0x1441b30d0);
   }
   s_xanimIKPreCacheActive = bVar1;
@@ -3759,77 +3765,78 @@ void __cdecl XAnimIKShutdown(void)
 
 int __cdecl
 XAnimIKDObjModelsGetBoneIndex
-          (DObjModel *param_1,CharacterModelType *param_2,ushort param_3,CharacterModelType param_4,
-          XModel *param_5,scr_string_t param_6,uchar *param_7,int *param_8)
+          (DObjModel *dobjModels,CharacterModelType *dobjModelTypes,ushort numModels,
+          CharacterModelType modelTypeToMatch,XModel *target,scr_string_t name,uchar *index,
+          int *foundModelIndex)
 
 {
-  XModel *pXVar1;
+  XModel *model;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  uint uVar4;
+  uint offset;
   undefined7 in_register_00000089;
-  undefined4 uVar5;
+  undefined4 uVar3;
   
-  if (param_6 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x69a,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  if (param_7 == (uchar *)0x0) {
+  if (index == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x69b,
                        ASSERT_TYPE_ASSERT,"(index)","%s");
   }
-  if (param_8 == (int *)0x0) {
+  if (foundModelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x69c,
                        ASSERT_TYPE_ASSERT,"(foundModelIndex)","%s");
   }
-  iVar2 = SL_IsLowercaseString(param_6);
-  if (iVar2 == 0) {
-    SL_ConvertToString(param_6);
+  iVar1 = SL_IsLowercaseString(name);
+  if (iVar1 == 0) {
+    SL_ConvertToString(name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x69f,
                        ASSERT_TYPE_ASSERT,"( ( SL_IsLowercaseString( name ) ) )",
                        "( SL_ConvertToString( name ) ) = %s");
   }
-  if (*param_7 == 0xff) {
-    *param_8 = -1;
+  if (*index == 0xff) {
+    *foundModelIndex = -1;
   }
   else {
-    if (param_1 != (DObjModel *)0x0) {
-      uVar4 = 0;
-      iVar2 = 0;
-      if (param_3 != 0) {
+    if (dobjModels != (DObjModel *)0x0) {
+      offset = 0;
+      iVar1 = 0;
+      if (numModels != 0) {
         do {
-          pXVar1 = param_1->model;
-          if (pXVar1 == (XModel *)0x0) {
+          model = dobjModels->model;
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6b4,
                                ASSERT_TYPE_ASSERT,"(model)","%s\n\tInvalid model at index: %i");
           }
-          uVar5 = (undefined4)CONCAT71(in_register_00000089,param_4);
-          if (((0x14 < (int)uVar5) || (*(undefined4 *)param_2 == uVar5)) &&
-             ((param_5 == (XModel *)0x0 || (param_5 == pXVar1)))) {
-            if (0xfd < pXVar1->numBones + uVar4) {
+          uVar3 = (undefined4)CONCAT71(in_register_00000089,modelTypeToMatch);
+          if (((0x14 < (int)uVar3) || (*(undefined4 *)dobjModelTypes == uVar3)) &&
+             ((target == (XModel *)0x0 || (target == model)))) {
+            if (0xfd < model->numBones + offset) {
               Com_PrintError(0x10,"XAnimIKDObjModelsGetBoneIndex: Too many bones for model %s\n");
               break;
             }
-            iVar3 = XModelGetBoneIndex(pXVar1,param_6,uVar4,param_7);
-            if (iVar3 != 0) {
-              *param_8 = iVar2;
+            iVar2 = XModelGetBoneIndex(model,name,offset,index);
+            if (iVar2 != 0) {
+              *foundModelIndex = iVar1;
               return 1;
             }
           }
-          uVar4 = uVar4 + pXVar1->numBones;
-          iVar2 = iVar2 + 1;
-          param_1 = param_1 + 1;
-          param_2 = param_2 + 4;
-        } while (iVar2 < (int)(uint)param_3);
+          offset = offset + model->numBones;
+          iVar1 = iVar1 + 1;
+          dobjModels = dobjModels + 1;
+          dobjModelTypes = dobjModelTypes + 4;
+        } while (iVar1 < (int)(uint)numModels);
       }
     }
-    *param_7 = 0xff;
-    *param_8 = -1;
+    *index = 0xff;
+    *foundModelIndex = -1;
   }
   return 0;
 }
@@ -3840,14 +3847,14 @@ XAnimIKDObjModelsGetBoneIndex
 
 /* WARNING: Enum "XAnimIKType": Some values do not have unique names */
 
-scr_string_t __cdecl XAnimIKGetLocatorTagName(XAnimIKType param_1)
+scr_string_t __cdecl XAnimIKGetLocatorTagName(XAnimIKType hand)
 
 {
   scr_string_t sVar1;
   uint uVar2;
   undefined7 in_register_00000009;
   
-  uVar2 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar2 = (uint)CONCAT71(in_register_00000009,hand);
   if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6d7,
@@ -3883,94 +3890,94 @@ scr_string_t __cdecl XAnimIKGetLocatorTagName(XAnimIKType param_1)
 
 void __cdecl
 XAnimIKAttachTargetToTag
-          (XModel *param_1,scr_string_t param_2,DObjModel *param_3,ushort *param_4,int *param_5,
-          CharacterModelType (*param_6) [128])
+          (XModel *tagIKTargetModel,scr_string_t tagName,DObjModel *dobjModels,ushort *numModels,
+          int *attachedModelIdx,CharacterModelType (*outModelTypes) [128])
 
 {
   CharacterModelType *pCVar1;
   ushort uVar2;
-  XModel *pXVar3;
+  XModel *model;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  uint uVar6;
-  DObjModel *pDVar7;
+  uint offset;
+  DObjModel *pDVar5;
   uchar local_res10 [8];
   undefined4 local_res18;
   
-  if (param_1 == (XModel *)0x0) {
+  if (tagIKTargetModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6df,
                        ASSERT_TYPE_ASSERT,"( ( tagIKTargetModel ) )","( tagIKTargetModel ) = %p");
   }
-  if (param_3 == (DObjModel *)0x0) {
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6e0,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (param_4 == (ushort *)0x0) {
+  if (numModels == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6e1,
                        ASSERT_TYPE_ASSERT,"(numModels)","%s");
   }
-  if (param_5 == (int *)0x0) {
+  if (attachedModelIdx == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6e2,
                        ASSERT_TYPE_ASSERT,"(attachedModelIdx)","%s");
   }
-  uVar2 = *param_4;
+  uVar2 = *numModels;
   local_res10[0] = 0xfe;
   local_res18 = 0xffffffff;
-  if (param_2 == 0) {
+  if (tagName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x69a,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
-  if (iVar4 == 0) {
-    SL_ConvertToString(param_2);
+  iVar3 = SL_IsLowercaseString(tagName);
+  if (iVar3 == 0) {
+    SL_ConvertToString(tagName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x69f,
                        ASSERT_TYPE_ASSERT,"( ( SL_IsLowercaseString( name ) ) )",
                        "( SL_ConvertToString( name ) ) = %s");
   }
   if (local_res10[0] != 0xff) {
-    if (param_3 != (DObjModel *)0x0) {
-      uVar6 = 0;
-      iVar4 = 0;
-      pDVar7 = param_3;
+    if (dobjModels != (DObjModel *)0x0) {
+      offset = 0;
+      iVar3 = 0;
+      pDVar5 = dobjModels;
       if (uVar2 != 0) {
         do {
-          pXVar3 = pDVar7->model;
-          if (pXVar3 == (XModel *)0x0) {
+          model = pDVar5->model;
+          if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x6b4,
                                ASSERT_TYPE_ASSERT,"(model)","%s\n\tInvalid model at index: %i");
           }
-          if (0xfd < pXVar3->numBones + uVar6) {
+          if (0xfd < model->numBones + offset) {
             Com_PrintError(0x10,"XAnimIKDObjModelsGetBoneIndex: Too many bones for model %s\n");
             break;
           }
-          iVar5 = XModelGetBoneIndex(pXVar3,param_2,uVar6,local_res10);
-          if (iVar5 != 0) goto LAB_141970f61;
-          uVar6 = uVar6 + pXVar3->numBones;
-          iVar4 = iVar4 + 1;
-          pDVar7 = pDVar7 + 1;
-        } while (iVar4 < (int)(uint)uVar2);
+          iVar4 = XModelGetBoneIndex(model,tagName,offset,local_res10);
+          if (iVar4 != 0) goto LAB_141970f61;
+          offset = offset + model->numBones;
+          iVar3 = iVar3 + 1;
+          pDVar5 = pDVar5 + 1;
+        } while (iVar3 < (int)(uint)uVar2);
       }
     }
     local_res10[0] = 0xff;
   }
-  SL_ConvertToString(param_2);
+  SL_ConvertToString(tagName);
   Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441b3f98);
 LAB_141970f61:
-  DObjInitModel(param_1,param_2,true,false,(DObjCamoParams *)0x0,param_3 + *param_4);
-  pCVar1 = *param_6 + (ulonglong)*param_4 * 4;
+  DObjInitModel(tagIKTargetModel,tagName,true,false,(DObjCamoParams *)0x0,dobjModels + *numModels);
+  pCVar1 = *outModelTypes + (ulonglong)*numModels * 4;
   pCVar1[0] = CHAR_MODEL_IK_TARGET;
   pCVar1[1] = CHAR_MODEL_UNKNOWN;
   pCVar1[2] = CHAR_MODEL_UNKNOWN;
   pCVar1[3] = CHAR_MODEL_UNKNOWN;
-  *param_5 = (uint)*param_4;
-  *param_4 = *param_4 + 1;
+  *attachedModelIdx = (uint)*numModels;
+  *numModels = *numModels + 1;
   return;
 }
 
@@ -4000,40 +4007,40 @@ LAB_141970f61:
 
 int __cdecl
 XAnimIKAttachTargetToWeapon
-          (XAnimIKType param_1,XModel *param_2,XAnimWeaponIKModelsContainer *param_3,
-          XAnimIKTagRequest *param_4,DObjModel *param_5,ushort *param_6,
-          CharacterModelType (*param_7) [128])
+          (XAnimIKType hand,XModel *tagIKTargetModel,XAnimWeaponIKModelsContainer *weaponModels,
+          XAnimIKTagRequest *tagRequest,DObjModel *dobjModels,ushort *numModels,
+          CharacterModelType (*outModelTypes) [128])
 
 {
   CharacterModelType *pCVar1;
   bool bVar2;
-  XModel *pXVar3;
-  Material **ppMVar4;
+  XModel *target;
+  Material **ppMVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  DObjCamoParams_u_0 DVar9;
-  MaterialOverrideType MVar10;
-  undefined4 uVar11;
-  uchar uVar12;
-  undefined7 uVar13;
-  scr_string_t sVar14;
-  CharacterModelType (*paCVar15) [128];
-  ushort *puVar16;
-  bool bVar17;
-  int iVar18;
-  scr_string_t *psVar19;
-  DObjModel *pDVar20;
+  DObjCamoParams_u_0 DVar8;
+  MaterialOverrideType MVar9;
+  undefined4 uVar10;
+  uchar uVar11;
+  undefined7 uVar12;
+  scr_string_t sVar13;
+  CharacterModelType (*paCVar14) [128];
+  ushort *puVar15;
+  bool bVar16;
+  int iVar17;
+  scr_string_t *psVar18;
+  DObjModel *pDVar19;
   undefined7 in_register_00000009;
-  scr_string_t **ppsVar21;
-  longlong lVar22;
-  int iVar23;
-  ulonglong uVar24;
-  scr_string_t sVar25;
-  longlong lVar26;
-  scr_string_t sVar27;
-  uint uVar28;
+  scr_string_t **ppsVar20;
+  longlong lVar21;
+  int iVar22;
+  ulonglong uVar23;
+  scr_string_t sVar24;
+  longlong lVar25;
+  scr_string_t sVar26;
+  uint uVar27;
   undefined1 auStackY_198 [32];
   uchar local_158 [4];
   int local_154;
@@ -4090,10 +4097,10 @@ XAnimIKAttachTargetToWeapon
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_f0 = param_6;
-  local_118 = param_7;
-  local_154 = (int)CONCAT71(in_register_00000009,param_1);
-  local_110 = param_5;
+  local_f0 = numModels;
+  local_118 = outModelTypes;
+  local_154 = (int)CONCAT71(in_register_00000009,hand);
+  local_110 = dobjModels;
   local_128 = scr_const.tag_ik_loc_le;
   local_12c = 6;
   local_134 = 0xffffffff;
@@ -4133,52 +4140,52 @@ XAnimIKAttachTargetToWeapon
   local_54 = scr_const.tag_ik_loc_le;
   local_50 = 6;
   local_4c = 0xffffffff;
-  local_100 = param_3;
-  local_e8 = param_4;
-  local_e0 = param_2;
-  if (param_2 == (XModel *)0x0) {
+  local_100 = weaponModels;
+  local_e8 = tagRequest;
+  local_e0 = tagIKTargetModel;
+  if (tagIKTargetModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x705,
                        ASSERT_TYPE_ASSERT,"( ( tagIKTargetModel ) )","( tagIKTargetModel ) = %p");
   }
-  if (param_5 == (DObjModel *)0x0) {
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x706,
                        ASSERT_TYPE_ASSERT,"( ( dobjModels ) )","( dobjModels ) = %p");
   }
-  if (param_4 == (XAnimIKTagRequest *)0x0) {
+  if (tagRequest == (XAnimIKTagRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x707,
                        ASSERT_TYPE_ASSERT,"(tagRequest)","%s");
   }
-  if (param_3 != (XAnimWeaponIKModelsContainer *)0x0) {
-    bVar2 = param_4->matchModelHands;
+  if (weaponModels != (XAnimWeaponIKModelsContainer *)0x0) {
+    bVar2 = tagRequest->matchModelHands;
     local_138 = 0x15;
     if (bVar2 != false) {
       local_138 = 0xd - (uint)(local_154 != 0);
     }
-    local_140 = (longlong)param_3->m_numModels;
-    uVar28 = 0;
+    local_140 = (longlong)weaponModels->m_numModels;
+    uVar27 = 0;
     if (0 < local_140) {
       local_120 = local_d8;
-      lVar26 = (longlong)local_154;
-      local_150 = param_3->m_modelHandIndices;
-      local_148 = param_3->m_models;
+      lVar25 = (longlong)local_154;
+      local_150 = weaponModels->m_modelHandIndices;
+      local_148 = weaponModels->m_models;
       local_158[0] = bVar2;
-      local_108 = lVar26;
+      local_108 = lVar25;
       local_f8 = local_140;
       do {
-        if (0xb < uVar28) {
+        if (0xb < uVar27) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x787,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( modelIndex ) < (unsigned)( MAX_WEAPON_IK_MODELS )",
                              "modelIndex doesn\'t index MAX_WEAPON_IK_MODELS\n\t%i not in [0, %i)");
         }
-        if (((int)uVar28 < param_3->m_numModels) && (pXVar3 = *local_148, pXVar3 != (XModel *)0x0))
-        {
+        if (((int)uVar27 < weaponModels->m_numModels) &&
+           (target = *local_148, target != (XModel *)0x0)) {
           if (bVar2 != false) {
-            if (0xb < uVar28) {
+            if (0xb < uVar27) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x794,
                                  ASSERT_TYPE_ASSERT,
@@ -4186,7 +4193,7 @@ XAnimIKAttachTargetToWeapon
                                  "modelIndex doesn\'t index MAX_WEAPON_IK_MODELS\n\t%i not in [0, %i)"
                                 );
             }
-            if ((int)uVar28 < param_3->m_numModels) {
+            if ((int)uVar27 < weaponModels->m_numModels) {
               if (*local_150 == WEAPON_HAND_LEFT) {
                 if (local_154 != 0) goto LAB_1419714c8;
               }
@@ -4197,117 +4204,117 @@ LAB_1419713c8:
               if (local_154 != 1) goto LAB_1419714c8;
             }
           }
-          iVar23 = 0;
-          lVar22 = 0;
-          ppsVar21 = &g_IKTagTable[lVar26][0].tagName;
+          iVar22 = 0;
+          lVar21 = 0;
+          ppsVar20 = &g_IKTagTable[lVar25][0].tagName;
           do {
             local_158[0] = 0xfe;
-            if (*ppsVar21 == (scr_string_t *)0x0) {
+            if (*ppsVar20 == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x733,
                                  ASSERT_TYPE_ASSERT,"(g_IKTagTable[hand][curTag].tagName)",
                                  "%s\n\tXAnimIKAttachTargetToWeapon() called using XAnimIKType (%i) that has no attach tag."
                                 );
             }
-            iVar18 = XAnimIKDObjModelsGetBoneIndex
-                               (local_110,*local_118,*local_f0,(CharacterModelType)local_138,pXVar3,
-                                **ppsVar21,local_158,(int *)&local_130);
-            if ((iVar18 != 0) &&
-               (((_func___cdecl_bool_XAnimIKTagRequest_ptr *)ppsVar21[1] ==
+            iVar17 = XAnimIKDObjModelsGetBoneIndex
+                               (local_110,*local_118,*local_f0,(CharacterModelType)local_138,target,
+                                **ppsVar20,local_158,(int *)&local_130);
+            if ((iVar17 != 0) &&
+               (((_func___cdecl_bool_XAnimIKTagRequest_ptr *)ppsVar20[1] ==
                  (_func___cdecl_bool_XAnimIKTagRequest_ptr *)0x0 ||
-                (bVar17 = (*(code *)ppsVar21[1])(local_e8), bVar17)))) {
+                (bVar16 = (*(code *)ppsVar20[1])(local_e8), bVar16)))) {
               if (local_120 == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x738
                                    ,ASSERT_TYPE_ASSERT,"(searchResult)","%s");
               }
-              sVar25 = *g_IKTagTable[local_108][lVar22].tagName;
-              local_120[1] = g_IKTagTable[local_108][lVar22].priority;
+              sVar24 = *g_IKTagTable[local_108][lVar21].tagName;
+              local_120[1] = g_IKTagTable[local_108][lVar21].priority;
               local_120[2] = local_130;
-              *local_120 = sVar25;
-              param_3 = local_100;
-              lVar26 = local_108;
+              *local_120 = sVar24;
+              weaponModels = local_100;
+              lVar25 = local_108;
               break;
             }
-            iVar23 = iVar23 + 1;
-            lVar22 = lVar22 + 1;
-            ppsVar21 = ppsVar21 + 3;
-            param_3 = local_100;
-          } while (iVar23 < 6);
+            iVar22 = iVar22 + 1;
+            lVar21 = lVar21 + 1;
+            ppsVar20 = ppsVar20 + 3;
+            weaponModels = local_100;
+          } while (iVar22 < 6);
         }
 LAB_1419714c8:
-        puVar16 = local_f0;
-        paCVar15 = local_118;
+        puVar15 = local_f0;
+        paCVar14 = local_118;
         local_150 = local_150 + 1;
         local_148 = local_148 + 1;
         local_120 = local_120 + 3;
-        uVar28 = uVar28 + 1;
+        uVar27 = uVar27 + 1;
         local_140 = local_140 + -1;
       } while (local_140 != 0);
-      psVar19 = local_d8 + 2;
-      sVar27 = local_12c;
-      sVar25 = local_128;
+      psVar18 = local_d8 + 2;
+      sVar26 = local_12c;
+      sVar24 = local_128;
       do {
-        if ((int)psVar19[-1] < (int)sVar27) {
-          local_134 = *psVar19;
-          sVar25 = psVar19[-2];
-          sVar27 = psVar19[-1];
+        if ((int)psVar18[-1] < (int)sVar26) {
+          local_134 = *psVar18;
+          sVar24 = psVar18[-2];
+          sVar26 = psVar18[-1];
         }
-        sVar14 = local_134;
-        psVar19 = psVar19 + 3;
+        sVar13 = local_134;
+        psVar18 = psVar18 + 3;
         local_f8 = local_f8 + -1;
       } while (local_f8 != 0);
-      if ((int)sVar27 < 6) {
+      if ((int)sVar26 < 6) {
         if (0xfd < *local_f0 + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x750,
                              ASSERT_TYPE_ASSERT,"(*numModels + 1 < ( DOBJ_MAX_PARTS ))","%s");
         }
         if (-1 < (int)local_134) {
-          uVar24 = (ulonglong)*local_f0;
-          lVar26 = (longlong)(int)local_134;
-          if (lVar26 < (longlong)uVar24) {
-            pDVar20 = local_110 + uVar24;
+          uVar23 = (ulonglong)*local_f0;
+          lVar25 = (longlong)(int)local_134;
+          if (lVar25 < (longlong)uVar23) {
+            pDVar19 = local_110 + uVar23;
             do {
-              sVar27 = pDVar20->boneName;
-              iVar23 = pDVar20->parentSlot;
-              uVar5 = *(undefined8 *)&pDVar20->offsets;
-              uVar6 = *(undefined8 *)((longlong)&pDVar20->offsets + 8);
-              uVar7 = *(undefined8 *)((longlong)&pDVar20->quat + 4);
-              uVar8 = *(undefined8 *)((longlong)&pDVar20->quat + 0xc);
-              DVar9 = (pDVar20->camoParams).field0_0x0;
-              MVar10 = (pDVar20->camoParams).overrideType;
-              uVar11 = *(undefined4 *)&(pDVar20->camoParams).field_0xc;
-              pDVar20[1].model = pDVar20->model;
-              pDVar20[1].boneName = sVar27;
-              pDVar20[1].parentSlot = iVar23;
-              *(undefined8 *)&pDVar20[1].offsets = uVar5;
-              *(undefined8 *)((longlong)&pDVar20[1].offsets + 8) = uVar6;
-              ppMVar4 = (pDVar20->camoParams).materialOverrideDstWhitelist;
-              uVar12 = (pDVar20->camoParams).materialOverrideDstWhitelistCount;
-              uVar13 = *(undefined7 *)&(pDVar20->camoParams).field_0x19;
-              *(undefined8 *)((longlong)&pDVar20[1].quat + 4) = uVar7;
-              *(undefined8 *)((longlong)&pDVar20[1].quat + 0xc) = uVar8;
-              pDVar20[1].camoParams.field0_0x0 = DVar9;
-              pDVar20[1].camoParams.overrideType = MVar10;
-              *(undefined4 *)&pDVar20[1].camoParams.field_0xc = uVar11;
-              pDVar20[1].camoParams.materialOverrideDstWhitelist = ppMVar4;
-              pDVar20[1].camoParams.materialOverrideDstWhitelistCount = uVar12;
-              *(undefined7 *)&pDVar20[1].camoParams.field_0x19 = uVar13;
-              pDVar20 = pDVar20 + -1;
-              *(undefined4 *)(*local_118 + uVar24 * 4 + 4) =
-                   *(undefined4 *)(*local_118 + uVar24 * 4);
-              uVar24 = uVar24 - 1;
-            } while (lVar26 < (longlong)uVar24);
+              sVar26 = pDVar19->boneName;
+              iVar22 = pDVar19->parentSlot;
+              uVar4 = *(undefined8 *)&pDVar19->offsets;
+              uVar5 = *(undefined8 *)((longlong)&pDVar19->offsets + 8);
+              uVar6 = *(undefined8 *)((longlong)&pDVar19->quat + 4);
+              uVar7 = *(undefined8 *)((longlong)&pDVar19->quat + 0xc);
+              DVar8 = (pDVar19->camoParams).field0_0x0;
+              MVar9 = (pDVar19->camoParams).overrideType;
+              uVar10 = *(undefined4 *)&(pDVar19->camoParams).field_0xc;
+              pDVar19[1].model = pDVar19->model;
+              pDVar19[1].boneName = sVar26;
+              pDVar19[1].parentSlot = iVar22;
+              *(undefined8 *)&pDVar19[1].offsets = uVar4;
+              *(undefined8 *)((longlong)&pDVar19[1].offsets + 8) = uVar5;
+              ppMVar3 = (pDVar19->camoParams).materialOverrideDstWhitelist;
+              uVar11 = (pDVar19->camoParams).materialOverrideDstWhitelistCount;
+              uVar12 = *(undefined7 *)&(pDVar19->camoParams).field_0x19;
+              *(undefined8 *)((longlong)&pDVar19[1].quat + 4) = uVar6;
+              *(undefined8 *)((longlong)&pDVar19[1].quat + 0xc) = uVar7;
+              pDVar19[1].camoParams.field0_0x0 = DVar8;
+              pDVar19[1].camoParams.overrideType = MVar9;
+              *(undefined4 *)&pDVar19[1].camoParams.field_0xc = uVar10;
+              pDVar19[1].camoParams.materialOverrideDstWhitelist = ppMVar3;
+              pDVar19[1].camoParams.materialOverrideDstWhitelistCount = uVar11;
+              *(undefined7 *)&pDVar19[1].camoParams.field_0x19 = uVar12;
+              pDVar19 = pDVar19 + -1;
+              *(undefined4 *)(*local_118 + uVar23 * 4 + 4) =
+                   *(undefined4 *)(*local_118 + uVar23 * 4);
+              uVar23 = uVar23 - 1;
+            } while (lVar25 < (longlong)uVar23);
           }
-          DObjInitModel(local_e0,sVar25,true,false,(DObjCamoParams *)0x0,local_110 + lVar26 + 1);
-          pCVar1 = *paCVar15 + lVar26 * 4 + 4;
+          DObjInitModel(local_e0,sVar24,true,false,(DObjCamoParams *)0x0,local_110 + lVar25 + 1);
+          pCVar1 = *paCVar14 + lVar25 * 4 + 4;
           pCVar1[0] = CHAR_MODEL_IK_TARGET;
           pCVar1[1] = CHAR_MODEL_UNKNOWN;
           pCVar1[2] = CHAR_MODEL_UNKNOWN;
           pCVar1[3] = CHAR_MODEL_UNKNOWN;
-          *puVar16 = *puVar16 + 1;
-          return sVar14;
+          *puVar15 = *puVar15 + 1;
+          return sVar13;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x751,
@@ -4367,14 +4374,14 @@ XAnimWeaponIKModelsContainer::XAnimWeaponIKModelsContainer(XAnimWeaponIKModelsCo
 
 bool __thiscall
 XAnimWeaponIKModelsContainer::AddXModel
-          (XAnimWeaponIKModelsContainer *this,PlayerHandIndex param_1,XModel *param_2)
+          (XAnimWeaponIKModelsContainer *this,PlayerHandIndex hand,XModel *weaponModel)
 
 {
   if (this->m_numModels == 0xc) {
     return false;
   }
-  this->m_models[this->m_numModels] = param_2;
-  this->m_modelHandIndices[this->m_numModels] = param_1;
+  this->m_models[this->m_numModels] = weaponModel;
+  this->m_modelHandIndices[this->m_numModels] = hand;
   this->m_numModels = this->m_numModels + 1;
   return true;
 }
@@ -4400,17 +4407,18 @@ XAnimWeaponIKModelsContainer::AddXModel
 
 void __thiscall
 XAnimWeaponIKModelsContainer::ReplaceXModel
-          (XAnimWeaponIKModelsContainer *this,int param_1,PlayerHandIndex param_2,XModel *param_3)
+          (XAnimWeaponIKModelsContainer *this,int modelIndex,PlayerHandIndex hand,
+          XModel *weaponModel)
 
 {
-  if ((uint)this->m_numModels <= (uint)param_1) {
+  if ((uint)this->m_numModels <= (uint)modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x77e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( m_numModels )",
                        "modelIndex doesn\'t index m_numModels\n\t%i not in [0, %i)");
   }
-  this->m_models[param_1] = param_3;
-  this->m_modelHandIndices[param_1] = param_2;
+  this->m_models[modelIndex] = weaponModel;
+  this->m_modelHandIndices[modelIndex] = hand;
   return;
 }
 
@@ -4434,20 +4442,20 @@ XAnimWeaponIKModelsContainer::ReplaceXModel
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
 XModel * __thiscall
-XAnimWeaponIKModelsContainer::GetXModel(XAnimWeaponIKModelsContainer *this,int param_1)
+XAnimWeaponIKModelsContainer::GetXModel(XAnimWeaponIKModelsContainer *this,int modelIndex)
 
 {
-  if (0xb < (uint)param_1) {
+  if (0xb < (uint)modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x787,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIndex ) < (unsigned)( MAX_WEAPON_IK_MODELS )",
                        "modelIndex doesn\'t index MAX_WEAPON_IK_MODELS\n\t%i not in [0, %i)");
   }
-  if (this->m_numModels <= param_1) {
+  if (this->m_numModels <= modelIndex) {
     return (XModel *)0x0;
   }
-  return this->m_models[param_1];
+  return this->m_models[modelIndex];
 }
 
 
@@ -4470,20 +4478,20 @@ XAnimWeaponIKModelsContainer::GetXModel(XAnimWeaponIKModelsContainer *this,int p
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
 PlayerHandIndex __thiscall
-XAnimWeaponIKModelsContainer::GetHand(XAnimWeaponIKModelsContainer *this,int param_1)
+XAnimWeaponIKModelsContainer::GetHand(XAnimWeaponIKModelsContainer *this,int modelIndex)
 
 {
-  if (0xb < (uint)param_1) {
+  if (0xb < (uint)modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x794,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIndex ) < (unsigned)( MAX_WEAPON_IK_MODELS )",
                        "modelIndex doesn\'t index MAX_WEAPON_IK_MODELS\n\t%i not in [0, %i)");
   }
-  if (this->m_numModels <= param_1) {
+  if (this->m_numModels <= modelIndex) {
     return WEAPON_HAND_DEFAULT;
   }
-  return this->m_modelHandIndices[param_1];
+  return this->m_modelHandIndices[modelIndex];
 }
 
 
@@ -4555,7 +4563,7 @@ void __thiscall XAnimWeaponIKModelsContainer::Reset(XAnimWeaponIKModelsContainer
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimIKDebug_GetAllBonesPartbits(DObj *param_1,DObjPartBits *param_2)
+void __cdecl XAnimIKDebug_GetAllBonesPartbits(DObj *obj,DObjPartBits *partBits)
 
 {
   scr_string_t sVar1;
@@ -4566,53 +4574,53 @@ void __cdecl XAnimIKDebug_GetAllBonesPartbits(DObj *param_1,DObjPartBits *param_
   byte local_res8 [8];
   int local_res10 [2];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x7ae,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x7af,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::resetAllBits
-            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)param_2
-            );
+            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
+             partBits);
   ppcVar3 = &xanimIKChainDefs[0].targetBone;
   do {
     sVar1 = SL_FindString(ppcVar3[-1]);
     if (sVar1 != 0) {
       local_res8[0] = 0xfe;
-      iVar2 = DObjGetBoneIndexInternal(param_1,sVar1,local_res8,local_res10);
+      iVar2 = DObjGetBoneIndexInternal(obj,sVar1,local_res8,local_res10);
       if (iVar2 != 0) {
-        *(uint *)(&param_2->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) =
-             *(uint *)(&param_2->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) |
+        *(uint *)(&partBits->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) =
+             *(uint *)(&partBits->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) |
              0x80000000U >> (local_res8[0] & 0x1f);
       }
     }
     sVar1 = SL_FindString(*ppcVar3);
     if (sVar1 != 0) {
       local_res8[0] = 0xfe;
-      iVar2 = DObjGetBoneIndexInternal(param_1,sVar1,local_res8,local_res10);
+      iVar2 = DObjGetBoneIndexInternal(obj,sVar1,local_res8,local_res10);
       if (iVar2 != 0) {
-        *(uint *)(&param_2->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) =
-             *(uint *)(&param_2->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) |
+        *(uint *)(&partBits->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) =
+             *(uint *)(&partBits->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) |
              0x80000000U >> (local_res8[0] & 0x1f);
       }
     }
     ppcVar3 = ppcVar3 + 9;
   } while ((longlong)ppcVar3 < 0x1441b30e0);
-  DObjCompleteHierarchyBits(param_1,param_2);
+  DObjCompleteHierarchyBits(obj,partBits);
   ppsVar4 = &g_IKTagTable[0][0].tagName;
   do {
     lVar5 = 6;
     do {
       local_res8[0] = 0xfe;
-      iVar2 = DObjGetBoneIndexInternal(param_1,**ppsVar4,local_res8,local_res10);
+      iVar2 = DObjGetBoneIndexInternal(obj,**ppsVar4,local_res8,local_res10);
       if (iVar2 != 0) {
-        *(uint *)(&param_2->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) =
-             *(uint *)(&param_2->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) |
+        *(uint *)(&partBits->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) =
+             *(uint *)(&partBits->field_0x0 + (ulonglong)(local_res8[0] >> 5) * 4) |
              0x80000000U >> (local_res8[0] & 0x1f);
       }
       ppsVar4 = ppsVar4 + 3;
@@ -4673,181 +4681,181 @@ void __cdecl XAnimIK_Register(void)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimIK_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5
-            ,bool param_6,XAnimCalcBuffer *param_7)
+XAnimIK_Calc(void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+            float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
-  XAnimIKData *pXVar1;
-  XAnimIKDObjData *pXVar2;
+  XAnimIKData *ikData;
+  XAnimIKDObjData *dObjData;
   DObjPartBits *this;
+  float fVar1;
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  undefined8 uVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  uint *puVar10;
-  int iVar11;
-  XAnimIKData *pXVar12;
+  undefined8 uVar5;
+  dvar_t *pdVar6;
+  bool bVar7;
+  uint *puVar8;
+  int ikType;
+  XAnimIKData *pXVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  float fVar17;
+  float fVar14;
   undefined1 auStackY_1b8 [32];
   XAnimIkSolverParams local_148;
   ulonglong local_78;
   
-  pdVar8 = DCONST_DVARBOOL_xanim_ik_disable;
+  pdVar6 = DCONST_DVARBOOL_xanim_ik_disable;
   local_78 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  pXVar1 = param_2->ikCalcInfo->ikData;
-  pXVar2 = param_2->ikCalcInfo->dObjData;
+  ikData = animCalcInfo->ikCalcInfo->ikData;
+  dObjData = animCalcInfo->ikCalcInfo->dObjData;
   if (DCONST_DVARBOOL_xanim_ik_disable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ik_disable);
-  if (((pdVar8->current).enabled == false) && (pXVar2 != (XAnimIKDObjData *)0x0)) {
-    XAnimCalcDefaultBlendNode(param_2,param_3,param_4,param_5,param_6,param_7,DEFAULT);
-    if (param_2->partBits == (DObjPartBits *)0x0) {
+  if (((pdVar6->current).enabled == false) && (dObjData != (XAnimIKDObjData *)0x0)) {
+    XAnimCalcDefaultBlendNode(animCalcInfo,obj,animInfo,weightScale,bNormQuat,destBuffer,DEFAULT);
+    if (animCalcInfo->partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x7f7,
                          ASSERT_TYPE_ASSERT,"(animCalcInfo->partBits)","%s");
     }
-    if (pXVar1->settingsArray->typeName != (char *)0x0) {
+    if (ikData->settingsArray->typeName != (char *)0x0) {
       Profile_Begin(0x1cc);
-      iVar11 = 0;
-      puVar10 = &pXVar2->boneInfo[0].targetBoneIndex;
-      fVar17 = 0.0;
-      pXVar12 = pXVar1;
+      ikType = 0;
+      puVar8 = &dObjData->boneInfo[0].targetBoneIndex;
+      fVar14 = 0.0;
+      pXVar9 = ikData;
       do {
-        if ((((uint)pXVar12->weights[0] & 0x7f800000) != 0x7f800000) &&
-           (fVar17 < pXVar12->weights[0])) {
-          if ((pXVar1->settingsArray->typeName == (char *)0x0) ||
-             (((XAnimIKBoneInfo *)(puVar10 + -4))->allBonesFound == 0)) {
+        if ((((uint)pXVar9->weights[0] & 0x7f800000) != 0x7f800000) && (fVar14 < pXVar9->weights[0])
+           ) {
+          if ((ikData->settingsArray->typeName == (char *)0x0) ||
+             (((XAnimIKBoneInfo *)(puVar8 + -4))->allBonesFound == 0)) {
 LAB_14196ef73:
-            bVar9 = false;
+            bVar7 = false;
           }
           else {
-            this = param_2->partBits;
-            bVar9 = bitarray_base<bitarray<256>_>::testBit
-                              ((bitarray_base<bitarray<256>_> *)this,puVar10[-3]);
-            if ((!bVar9) ||
-               (bVar9 = bitarray_base<bitarray<256>_>::testBit
-                                  ((bitarray_base<bitarray<256>_> *)this,*puVar10), !bVar9))
+            this = animCalcInfo->partBits;
+            bVar7 = bitarray_base<bitarray<256>_>::testBit
+                              ((bitarray_base<bitarray<256>_> *)this,puVar8[-3]);
+            if ((!bVar7) ||
+               (bVar7 = bitarray_base<bitarray<256>_>::testBit
+                                  ((bitarray_base<bitarray<256>_> *)this,*puVar8), !bVar7))
             goto LAB_14196ef73;
-            bVar9 = true;
+            bVar7 = true;
           }
-          if (bVar9) {
-            local_148.bNormQuat = param_6;
-            local_148.destBuffer = param_7;
-            local_148.animCalcInfo = param_2;
-            local_148.obj = param_3;
-            local_148.animInfo = param_4;
-            local_148.weightScale = param_5;
+          if (bVar7) {
+            local_148.bNormQuat = bNormQuat;
+            local_148.destBuffer = destBuffer;
+            local_148.animCalcInfo = animCalcInfo;
+            local_148.obj = obj;
+            local_148.animInfo = animInfo;
+            local_148.weightScale = weightScale;
             XAnimGetLocalBoneTransform
-                      (param_2,param_3,param_7,puVar10[-3],&local_148.firstBoneQuat,
+                      (animCalcInfo,obj,destBuffer,puVar8[-3],&local_148.firstBoneQuat,
                        &local_148.firstBoneTrans);
             XAnimGetLocalBoneTransform
-                      (param_2,param_3,param_7,puVar10[-2],&local_148.secondBoneQuat,
+                      (animCalcInfo,obj,destBuffer,puVar8[-2],&local_148.secondBoneQuat,
                        &local_148.secondBoneTrans);
             XAnimGetLocalBoneTransform
-                      (param_2,param_3,param_7,puVar10[-1],&local_148.thirdBoneQuat,
+                      (animCalcInfo,obj,destBuffer,puVar8[-1],&local_148.thirdBoneQuat,
                        &local_148.thirdBoneTrans);
             XAnimGetLocalBoneTransform
-                      (param_2,param_3,param_7,*puVar10,&local_148.targetBoneQuat,
+                      (animCalcInfo,obj,destBuffer,*puVar8,&local_148.targetBoneQuat,
                        &local_148.targetBoneTrans);
-            if (puVar10[1] != 0xff) {
+            if (puVar8[1] != 0xff) {
               XAnimGetLocalBoneTransform
-                        (param_2,param_3,param_7,puVar10[1],&local_148.restoreSubmodelBoneQuat,
+                        (animCalcInfo,obj,destBuffer,puVar8[1],&local_148.restoreSubmodelBoneQuat,
                          &local_148.restoreSubmodelBoneTrans);
             }
-            auVar13._0_4_ =
+            auVar10._0_4_ =
                  local_148.firstBoneQuat.v.m128_f32[0] * local_148.firstBoneQuat.v.m128_f32[0];
-            auVar13._4_4_ =
+            auVar10._4_4_ =
                  local_148.firstBoneQuat.v.m128_f32[1] * local_148.firstBoneQuat.v.m128_f32[1];
-            auVar13._8_4_ =
+            auVar10._8_4_ =
                  local_148.firstBoneQuat.v.m128_f32[2] * local_148.firstBoneQuat.v.m128_f32[2];
-            auVar13._12_4_ =
+            auVar10._12_4_ =
                  local_148.firstBoneQuat.v.m128_f32[3] * local_148.firstBoneQuat.v.m128_f32[3];
-            auVar13 = vhaddps_avx(auVar13,auVar13);
-            auVar13 = vhaddps_avx(auVar13,auVar13);
-            auVar13 = vrsqrtps_avx(auVar13);
+            auVar10 = vhaddps_avx(auVar10,auVar10);
+            auVar10 = vhaddps_avx(auVar10,auVar10);
+            auVar10 = vrsqrtps_avx(auVar10);
             local_148.firstBoneQuat.v.m128_f32[0] =
-                 auVar13._0_4_ * local_148.firstBoneQuat.v.m128_f32[0];
+                 auVar10._0_4_ * local_148.firstBoneQuat.v.m128_f32[0];
             local_148.firstBoneQuat.v.m128_f32[1] =
-                 auVar13._4_4_ * local_148.firstBoneQuat.v.m128_f32[1];
+                 auVar10._4_4_ * local_148.firstBoneQuat.v.m128_f32[1];
             local_148.firstBoneQuat.v.m128_f32[2] =
-                 auVar13._8_4_ * local_148.firstBoneQuat.v.m128_f32[2];
+                 auVar10._8_4_ * local_148.firstBoneQuat.v.m128_f32[2];
             local_148.firstBoneQuat.v.m128_f32[3] =
-                 auVar13._12_4_ * local_148.firstBoneQuat.v.m128_f32[3];
-            auVar14._0_4_ =
+                 auVar10._12_4_ * local_148.firstBoneQuat.v.m128_f32[3];
+            auVar11._0_4_ =
                  local_148.secondBoneQuat.v.m128_f32[0] * local_148.secondBoneQuat.v.m128_f32[0];
-            auVar14._4_4_ =
+            auVar11._4_4_ =
                  local_148.secondBoneQuat.v.m128_f32[1] * local_148.secondBoneQuat.v.m128_f32[1];
-            auVar14._8_4_ =
+            auVar11._8_4_ =
                  local_148.secondBoneQuat.v.m128_f32[2] * local_148.secondBoneQuat.v.m128_f32[2];
-            auVar14._12_4_ =
+            auVar11._12_4_ =
                  local_148.secondBoneQuat.v.m128_f32[3] * local_148.secondBoneQuat.v.m128_f32[3];
-            auVar13 = vhaddps_avx(auVar14,auVar14);
-            auVar13 = vhaddps_avx(auVar13,auVar13);
-            auVar13 = vrsqrtps_avx(auVar13);
+            auVar10 = vhaddps_avx(auVar11,auVar11);
+            auVar10 = vhaddps_avx(auVar10,auVar10);
+            auVar10 = vrsqrtps_avx(auVar10);
             local_148.secondBoneQuat.v.m128_f32[0] =
-                 auVar13._0_4_ * local_148.secondBoneQuat.v.m128_f32[0];
+                 auVar10._0_4_ * local_148.secondBoneQuat.v.m128_f32[0];
             local_148.secondBoneQuat.v.m128_f32[1] =
-                 auVar13._4_4_ * local_148.secondBoneQuat.v.m128_f32[1];
+                 auVar10._4_4_ * local_148.secondBoneQuat.v.m128_f32[1];
             local_148.secondBoneQuat.v.m128_f32[2] =
-                 auVar13._8_4_ * local_148.secondBoneQuat.v.m128_f32[2];
+                 auVar10._8_4_ * local_148.secondBoneQuat.v.m128_f32[2];
             local_148.secondBoneQuat.v.m128_f32[3] =
-                 auVar13._12_4_ * local_148.secondBoneQuat.v.m128_f32[3];
-            auVar15._0_4_ =
+                 auVar10._12_4_ * local_148.secondBoneQuat.v.m128_f32[3];
+            auVar12._0_4_ =
                  local_148.thirdBoneQuat.v.m128_f32[0] * local_148.thirdBoneQuat.v.m128_f32[0];
-            auVar15._4_4_ =
+            auVar12._4_4_ =
                  local_148.thirdBoneQuat.v.m128_f32[1] * local_148.thirdBoneQuat.v.m128_f32[1];
-            auVar15._8_4_ =
+            auVar12._8_4_ =
                  local_148.thirdBoneQuat.v.m128_f32[2] * local_148.thirdBoneQuat.v.m128_f32[2];
-            auVar15._12_4_ =
+            auVar12._12_4_ =
                  local_148.thirdBoneQuat.v.m128_f32[3] * local_148.thirdBoneQuat.v.m128_f32[3];
-            auVar13 = vhaddps_avx(auVar15,auVar15);
-            auVar13 = vhaddps_avx(auVar13,auVar13);
-            auVar13 = vrsqrtps_avx(auVar13);
-            fVar3 = local_148.targetBoneQuat.v._0_4_;
-            auVar16._0_4_ = fVar3 * fVar3;
-            fVar4 = local_148.targetBoneQuat.v._4_4_;
-            auVar16._4_4_ = fVar4 * fVar4;
-            fVar5 = local_148.targetBoneQuat.v._8_4_;
-            auVar16._8_4_ = fVar5 * fVar5;
-            fVar6 = local_148.targetBoneQuat.v._12_4_;
-            auVar16._12_4_ = fVar6 * fVar6;
+            auVar10 = vhaddps_avx(auVar12,auVar12);
+            auVar10 = vhaddps_avx(auVar10,auVar10);
+            auVar10 = vrsqrtps_avx(auVar10);
+            fVar1 = local_148.targetBoneQuat.v._0_4_;
+            auVar13._0_4_ = fVar1 * fVar1;
+            fVar2 = local_148.targetBoneQuat.v._4_4_;
+            auVar13._4_4_ = fVar2 * fVar2;
+            fVar3 = local_148.targetBoneQuat.v._8_4_;
+            auVar13._8_4_ = fVar3 * fVar3;
+            fVar4 = local_148.targetBoneQuat.v._12_4_;
+            auVar13._12_4_ = fVar4 * fVar4;
             local_148.thirdBoneQuat.v.m128_f32[0] =
-                 auVar13._0_4_ * local_148.thirdBoneQuat.v.m128_f32[0];
+                 auVar10._0_4_ * local_148.thirdBoneQuat.v.m128_f32[0];
             local_148.thirdBoneQuat.v.m128_f32[1] =
-                 auVar13._4_4_ * local_148.thirdBoneQuat.v.m128_f32[1];
+                 auVar10._4_4_ * local_148.thirdBoneQuat.v.m128_f32[1];
             local_148.thirdBoneQuat.v.m128_f32[2] =
-                 auVar13._8_4_ * local_148.thirdBoneQuat.v.m128_f32[2];
+                 auVar10._8_4_ * local_148.thirdBoneQuat.v.m128_f32[2];
             local_148.thirdBoneQuat.v.m128_f32[3] =
-                 auVar13._12_4_ * local_148.thirdBoneQuat.v.m128_f32[3];
-            auVar13 = vhaddps_avx(auVar16,auVar16);
-            auVar13 = vhaddps_avx(auVar13,auVar13);
-            auVar13 = vrsqrtps_avx(auVar13);
-            local_148.targetBoneQuat.v._0_4_ = auVar13._0_4_ * fVar3;
-            local_148.targetBoneQuat.v._4_4_ = auVar13._4_4_ * fVar4;
-            local_148.targetBoneQuat.v._8_4_ = auVar13._8_4_ * fVar5;
-            local_148.targetBoneQuat.v._12_4_ = auVar13._12_4_ * fVar6;
+                 auVar10._12_4_ * local_148.thirdBoneQuat.v.m128_f32[3];
+            auVar10 = vhaddps_avx(auVar13,auVar13);
+            auVar10 = vhaddps_avx(auVar10,auVar10);
+            auVar10 = vrsqrtps_avx(auVar10);
+            local_148.targetBoneQuat.v._0_4_ = auVar10._0_4_ * fVar1;
+            local_148.targetBoneQuat.v._4_4_ = auVar10._4_4_ * fVar2;
+            local_148.targetBoneQuat.v._8_4_ = auVar10._8_4_ * fVar3;
+            local_148.targetBoneQuat.v._12_4_ = auVar10._12_4_ * fVar4;
             Sys_ProfBeginNamedEvent(0xff800080,"XAnimIKCalc");
-            XAnimIKSolve2Bone(param_3,pXVar1,iVar11,pXVar2,&local_148);
+            XAnimIKSolve2Bone(obj,ikData,ikType,dObjData,&local_148);
             Sys_ProfEndNamedEvent();
-            uVar7 = *(undefined8 *)(pXVar1->weights + 2);
-            *(undefined8 *)param_1 = *(undefined8 *)pXVar1->weights;
-            *(undefined8 *)((longlong)param_1 + 8) = uVar7;
+            uVar5 = *(undefined8 *)(ikData->weights + 2);
+            *(undefined8 *)nodeData = *(undefined8 *)ikData->weights;
+            *(undefined8 *)((longlong)nodeData + 8) = uVar5;
           }
         }
-        iVar11 = iVar11 + 1;
-        pXVar12 = (XAnimIKData *)(pXVar12->weights + 1);
-        puVar10 = puVar10 + 7;
-      } while (iVar11 < 4);
+        ikType = ikType + 1;
+        pXVar9 = (XAnimIKData *)(pXVar9->weights + 1);
+        puVar8 = puVar8 + 7;
+      } while (ikType < 4);
       Profile_EndInternal((double *)0x0);
     }
   }
@@ -4860,11 +4868,11 @@ LAB_14196ef73:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimIK_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimIK_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
+  *(undefined8 *)nodeData = 0;
+  *(undefined8 *)((longlong)nodeData + 8) = 0;
   return;
 }
 
@@ -4888,12 +4896,12 @@ void __cdecl XAnimIK_Init(void *param_1,XAnim_s *param_2,uint param_3)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimIK_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,
-              bool param_6,XModelNameMap *param_7)
+XAnimIK_Update(void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+              bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
+  *(undefined8 *)nodeData = 0;
+  *(undefined8 *)((longlong)nodeData + 8) = 0;
   return;
 }
 
@@ -4906,67 +4914,66 @@ XAnimIK_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,flo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
 void __cdecl
-XAnimIK_PrintDebug(void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,
-                  int *param_6)
+XAnimIK_PrintDebug(void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
   dvar_t *pdVar1;
   ulonglong uVar2;
   longlong lVar3;
-  ulong64 uVar4;
-  char *pcVar5;
+  ulong64 destSize;
+  char *fmt;
   
   pdVar1 = DCONST_DVARBOOL_xanim_ik_disable;
-  uVar4 = (ulong64)param_4;
-  if (param_1 == (void *)0x0) {
+  destSize = (ulong64)size;
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x840,
                        ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x841,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x842,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (param_6 != (int *)0x0) {
-    if (param_2 == (XAnimInfo *)0x0) {
+  if (inoutPos != (int *)0x0) {
+    if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_ik.cpp",0x844,
                          ASSERT_TYPE_ASSERT,"(animInfo)","%s");
     }
     if (DCONST_DVARBOOL_xanim_ik_disable != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_ik_disable);
-      uVar2 = (ulonglong)(uint)param_5;
+      uVar2 = (ulonglong)(uint)depth;
       if ((pdVar1->current).enabled == false) {
-        if (0 < param_5) {
+        if (0 < depth) {
           do {
-            Com_sprintfPos_truncate(param_3,uVar4,param_6,"  ");
+            Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
             uVar2 = uVar2 - 1;
           } while (uVar2 != 0);
         }
-        Com_sprintfPos_truncate(param_3,uVar4,param_6,"   ^5IkType Weights: ");
+        Com_sprintfPos_truncate(buffer,destSize,inoutPos,"   ^5IkType Weights: ");
         lVar3 = 0;
         do {
-          Com_sprintfPos_truncate(param_3,uVar4,param_6,"%.3f ");
+          Com_sprintfPos_truncate(buffer,destSize,inoutPos,"%.3f ");
           lVar3 = lVar3 + 1;
         } while (lVar3 < 4);
-        pcVar5 = "\n";
+        fmt = "\n";
       }
       else {
-        if (0 < param_5) {
+        if (0 < depth) {
           do {
-            Com_sprintfPos_truncate(param_3,uVar4,param_6,"  ");
+            Com_sprintfPos_truncate(buffer,destSize,inoutPos,"  ");
             uVar2 = uVar2 - 1;
           } while (uVar2 != 0);
         }
-        pcVar5 = "   ^5OFF\n";
+        fmt = "   ^5OFF\n";
       }
-      Com_sprintfPos_truncate(param_3,uVar4,param_6,pcVar5);
+      Com_sprintfPos_truncate(buffer,destSize,inoutPos,fmt);
       return;
     }
                     /* WARNING: Subroutine does not return */

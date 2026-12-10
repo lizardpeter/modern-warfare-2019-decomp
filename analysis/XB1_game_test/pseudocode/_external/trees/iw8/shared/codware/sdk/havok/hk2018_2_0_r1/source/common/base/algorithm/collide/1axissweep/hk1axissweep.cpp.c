@@ -9,7 +9,7 @@
 
 void __cdecl
 hkRadixSort::sort32T<unsigned_int>
-          (SortData32T<unsigned_int> *param_1,int param_2,SortData32T<unsigned_int> *param_3)
+          (SortData32T<unsigned_int> *data,int numObjects,SortData32T<unsigned_int> *buffer)
 
 {
   int *piVar1;
@@ -293,9 +293,9 @@ hkRadixSort::sort32T<unsigned_int>
   local_2078 = local_3018;
   local_2058 = local_3018;
   local_2038 = local_3018;
-  if (0 < param_2) {
-    uVar8 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    pbVar7 = (param_1->field0_0x0).m_keys + 1;
+  if (0 < numObjects) {
+    uVar8 = (ulonglong)((numObjects - 1U >> 2) + 1);
+    pbVar7 = (data->field0_0x0).m_keys + 1;
     do {
       *(int *)(local_3018 + (ulonglong)pbVar7[-1] * 4) =
            *(int *)(local_3018 + (ulonglong)pbVar7[-1] * 4) + 1;
@@ -334,10 +334,10 @@ hkRadixSort::sort32T<unsigned_int>
     } while (uVar8 != 0);
   }
   lVar9 = 0;
-  local_2018 = param_3;
-  local_1818 = param_1;
-  local_1018 = param_3;
-  local_818 = param_1;
+  local_2018 = buffer;
+  local_1818 = data;
+  local_1018 = buffer;
+  local_818 = data;
   lVar11 = lVar9;
   do {
     lVar3 = *(longlong *)((longlong)alStack_1810 + lVar11 + -8);
@@ -355,9 +355,9 @@ hkRadixSort::sort32T<unsigned_int>
     *(longlong *)((longlong)alStack_810 + lVar11) = lVar3 + (longlong)*piVar1 * 8;
     lVar11 = lVar11 + 8;
   } while (lVar9 < 0x3fc);
-  if (0 < param_2) {
-    lVar9 = ((longlong)param_2 - 1U >> 2) + 1;
-    pSVar10 = param_1 + 2;
+  if (0 < numObjects) {
+    lVar9 = ((longlong)numObjects - 1U >> 2) + 1;
+    pSVar10 = data + 2;
     lVar11 = lVar9;
     do {
       bVar2 = pSVar10[-2].field0_0x0.m_keys[0];
@@ -379,7 +379,7 @@ hkRadixSort::sort32T<unsigned_int>
       lVar11 = lVar11 + -1;
       pSVar10 = pSVar10 + 4;
     } while (lVar11 != 0);
-    pbVar7 = param_3[2].field0_0x0.m_keys + 1;
+    pbVar7 = buffer[2].field0_0x0.m_keys + 1;
     lVar11 = lVar9;
     do {
       bVar2 = pbVar7[-0x10];
@@ -401,7 +401,7 @@ hkRadixSort::sort32T<unsigned_int>
       lVar11 = lVar11 + -1;
       pbVar7 = pbVar7 + 0x20;
     } while (lVar11 != 0);
-    pbVar7 = param_1[2].field0_0x0.m_keys + 2;
+    pbVar7 = data[2].field0_0x0.m_keys + 2;
     lVar11 = lVar9;
     do {
       bVar2 = pbVar7[-0x10];
@@ -423,7 +423,7 @@ hkRadixSort::sort32T<unsigned_int>
       lVar11 = lVar11 + -1;
       pbVar7 = pbVar7 + 0x20;
     } while (lVar11 != 0);
-    pbVar7 = param_3[2].field0_0x0.m_keys + 3;
+    pbVar7 = buffer[2].field0_0x0.m_keys + 3;
     do {
       bVar2 = pbVar7[-0x10];
       puVar6 = (undefined8 *)alStack_810[(ulonglong)bVar2 - 1];
@@ -453,8 +453,8 @@ hkRadixSort::sort32T<unsigned_int>
 
 int __cdecl
 hk1AxisSweep::collide
-          (AabbInt *param_1,int param_2,AabbInt *param_3,int param_4,hkKeyPair *param_5,int param_6,
-          int *param_7)
+          (AabbInt *pa,int numA,AabbInt *pb,int numB,hkKeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkipped)
 
 {
   uint *puVar1;
@@ -479,18 +479,18 @@ hk1AxisSweep::collide
   int local_res10;
   int local_res20;
   
-  piVar10 = (int *)&param_1->field_0x18;
-  puVar17 = (uint *)&param_3->field_0xc;
-  phVar2 = param_5 + param_6;
-  *param_7 = 0;
-  phVar8 = param_5;
-  local_res10 = param_2;
-  local_res20 = param_4;
+  piVar10 = (int *)&pa->field_0x18;
+  puVar17 = (uint *)&pb->field_0xc;
+  phVar2 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  phVar8 = pairsOut;
+  local_res10 = numA;
+  local_res20 = numB;
   while( true ) {
     while( true ) {
       if ((uint)piVar10[-6] <= puVar17[-3]) break;
-      local_res20 = param_4 + -1;
-      if (param_4 < 1) goto LAB_1438d77a0;
+      local_res20 = numB + -1;
+      if (numB < 1) goto LAB_1438d77a0;
       uVar3 = puVar17[1];
       if ((uint)piVar10[-6] <= uVar3) {
         piVar11 = piVar10 + -5;
@@ -515,7 +515,7 @@ hk1AxisSweep::collide
                 phVar8 = phVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if ((-1 < (int)uVar18) && ((uint)piVar11[7] <= uVar3)) {
@@ -525,7 +525,7 @@ hk1AxisSweep::collide
                 phVar8 = phVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if ((-1 < (int)uVar15) && ((uint)piVar11[0xf] <= uVar3)) {
@@ -535,7 +535,7 @@ hk1AxisSweep::collide
                 phVar8 = phVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if ((-1 < (int)uVar13) && ((uint)piVar11[0x17] <= uVar3)) {
@@ -545,20 +545,20 @@ hk1AxisSweep::collide
                 phVar8 = phVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
           puVar12 = (uint *)(piVar11 + 0x1f);
           piVar11 = piVar11 + 0x20;
-          param_2 = local_res10;
+          numA = local_res10;
         } while (*puVar12 <= uVar3);
       }
       puVar17 = puVar17 + 8;
-      param_4 = local_res20;
+      numB = local_res20;
     }
-    local_res10 = param_2 + -1;
-    if (param_2 < 1) break;
+    local_res10 = numA + -1;
+    if (numA < 1) break;
     uVar3 = piVar10[-2];
     if (puVar17[-3] <= uVar3) {
       puVar12 = puVar17 + -2;
@@ -582,7 +582,7 @@ hk1AxisSweep::collide
               phVar8 = phVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
           if ((-1 < (int)uVar19) && (puVar12[7] <= uVar3)) {
@@ -592,7 +592,7 @@ hk1AxisSweep::collide
               phVar8 = phVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
           if ((-1 < (int)uVar16) && (puVar12[0xf] <= uVar3)) {
@@ -602,7 +602,7 @@ hk1AxisSweep::collide
               phVar8 = phVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
           if ((-1 < (int)uVar14) && (puVar12[0x17] <= uVar3)) {
@@ -612,20 +612,20 @@ hk1AxisSweep::collide
               phVar8 = phVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
         }
         puVar1 = puVar12 + 0x1f;
         puVar12 = puVar12 + 0x20;
-        param_4 = local_res20;
+        numB = local_res20;
       } while (*puVar1 <= uVar3);
     }
     piVar10 = piVar10 + 8;
-    param_2 = local_res10;
+    numA = local_res10;
   }
 LAB_1438d77a0:
-  return (int)((longlong)phVar8 - (longlong)param_5 >> 3);
+  return (int)((longlong)phVar8 - (longlong)pairsOut >> 3);
 }
 
 
@@ -633,8 +633,8 @@ LAB_1438d77a0:
 
 void __cdecl
 hk1AxisSweep::collide
-          (AabbInt *param_1,int param_2,AabbInt *param_3,int param_4,
-          hkArray<hkKeyPair,hkContainerHeapAllocator> *param_5)
+          (AabbInt *pa,int numA,AabbInt *pb,int numB,
+          hkArray<hkKeyPair,hkContainerHeapAllocator> *pairsOut)
 
 {
   uint *puVar1;
@@ -656,15 +656,15 @@ hk1AxisSweep::collide
   int local_res10;
   int local_res20;
   
-  piVar15 = (int *)&param_1->field_0x18;
-  puVar16 = (undefined4 *)&param_3->field_0xc;
-  local_res10 = param_2;
-  local_res20 = param_4;
+  piVar15 = (int *)&pa->field_0x18;
+  puVar16 = (undefined4 *)&pb->field_0xc;
+  local_res10 = numA;
+  local_res20 = numB;
   while( true ) {
     while( true ) {
       if ((uint)puVar16[-3] < (uint)piVar15[-6]) break;
-      local_res10 = param_2 + -1;
-      if (param_2 < 1) {
+      local_res10 = numA + -1;
+      if (numA < 1) {
         return;
       }
       uVar4 = piVar15[-2];
@@ -685,63 +685,63 @@ hk1AxisSweep::collide
           if (-1 < (int)(uVar13 & uVar14 & uVar10 & uVar12)) {
             if (-1 < (int)uVar12) {
               phVar9 = hkMemHeapAllocator();
-              uVar12 = *(uint *)&param_5->field_0x8;
-              if (uVar12 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar9,param_5,8);
-                uVar12 = *(uint *)&param_5->field_0x8;
+              uVar12 = *(uint *)&pairsOut->field_0x8;
+              if (uVar12 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+                uVar12 = *(uint *)&pairsOut->field_0x8;
               }
-              piVar3 = (int *)(*(longlong *)param_5 + (longlong)(int)uVar12 * 8);
-              *(uint *)&param_5->field_0x8 = uVar12 + 1;
+              piVar3 = (int *)(*(longlong *)pairsOut + (longlong)(int)uVar12 * 8);
+              *(uint *)&pairsOut->field_0x8 = uVar12 + 1;
               piVar3[1] = piVar15[-3];
               *piVar3 = piVar11[2];
             }
             if ((-1 < (int)uVar10) && ((uint)piVar11[7] <= uVar4)) {
               phVar9 = hkMemHeapAllocator();
-              uVar10 = *(uint *)&param_5->field_0x8;
-              if (uVar10 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar9,param_5,8);
-                uVar10 = *(uint *)&param_5->field_0x8;
+              uVar10 = *(uint *)&pairsOut->field_0x8;
+              if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+                uVar10 = *(uint *)&pairsOut->field_0x8;
               }
-              piVar3 = (int *)(*(longlong *)param_5 + (longlong)(int)uVar10 * 8);
-              *(uint *)&param_5->field_0x8 = uVar10 + 1;
+              piVar3 = (int *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+              *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
               piVar3[1] = piVar15[-3];
               *piVar3 = piVar11[10];
             }
             if ((-1 < (int)uVar14) && ((uint)piVar11[0xf] <= uVar4)) {
               phVar9 = hkMemHeapAllocator();
-              uVar10 = *(uint *)&param_5->field_0x8;
-              if (uVar10 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar9,param_5,8);
-                uVar10 = *(uint *)&param_5->field_0x8;
+              uVar10 = *(uint *)&pairsOut->field_0x8;
+              if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+                uVar10 = *(uint *)&pairsOut->field_0x8;
               }
-              piVar3 = (int *)(*(longlong *)param_5 + (longlong)(int)uVar10 * 8);
-              *(uint *)&param_5->field_0x8 = uVar10 + 1;
+              piVar3 = (int *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+              *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
               piVar3[1] = piVar15[-3];
               *piVar3 = piVar11[0x12];
             }
             if ((-1 < (int)uVar13) && ((uint)piVar11[0x17] <= uVar4)) {
               phVar9 = hkMemHeapAllocator();
-              uVar10 = *(uint *)&param_5->field_0x8;
-              if (uVar10 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-                hkArrayUtil::_reserveMore(phVar9,param_5,8);
-                uVar10 = *(uint *)&param_5->field_0x8;
+              uVar10 = *(uint *)&pairsOut->field_0x8;
+              if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+                hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+                uVar10 = *(uint *)&pairsOut->field_0x8;
               }
-              piVar3 = (int *)(*(longlong *)param_5 + (longlong)(int)uVar10 * 8);
-              *(uint *)&param_5->field_0x8 = uVar10 + 1;
+              piVar3 = (int *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+              *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
               piVar3[1] = piVar15[-3];
               *piVar3 = piVar11[0x1a];
             }
           }
           puVar1 = (uint *)(piVar11 + 0x1f);
           piVar11 = piVar11 + 0x20;
-          param_4 = local_res20;
+          numB = local_res20;
         } while (*puVar1 <= uVar4);
       }
       piVar15 = piVar15 + 8;
-      param_2 = local_res10;
+      numA = local_res10;
     }
-    local_res20 = param_4 + -1;
-    if (param_4 < 1) break;
+    local_res20 = numB + -1;
+    if (numB < 1) break;
     uVar4 = puVar16[1];
     if ((uint)piVar15[-6] <= uVar4) {
       piVar11 = piVar15 + -5;
@@ -760,60 +760,60 @@ hk1AxisSweep::collide
         if (-1 < (int)(uVar13 & uVar14 & uVar10 & uVar12)) {
           if (-1 < (int)uVar12) {
             phVar9 = hkMemHeapAllocator();
-            uVar12 = *(uint *)&param_5->field_0x8;
-            if (uVar12 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar9,param_5,8);
-              uVar12 = *(uint *)&param_5->field_0x8;
+            uVar12 = *(uint *)&pairsOut->field_0x8;
+            if (uVar12 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+              uVar12 = *(uint *)&pairsOut->field_0x8;
             }
-            puVar2 = (undefined4 *)(*(longlong *)param_5 + (longlong)(int)uVar12 * 8);
-            *(uint *)&param_5->field_0x8 = uVar12 + 1;
+            puVar2 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar12 * 8);
+            *(uint *)&pairsOut->field_0x8 = uVar12 + 1;
             puVar2[1] = piVar11[2];
             *puVar2 = *puVar16;
           }
           if ((-1 < (int)uVar10) && ((uint)piVar11[7] <= uVar4)) {
             phVar9 = hkMemHeapAllocator();
-            uVar10 = *(uint *)&param_5->field_0x8;
-            if (uVar10 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar9,param_5,8);
-              uVar10 = *(uint *)&param_5->field_0x8;
+            uVar10 = *(uint *)&pairsOut->field_0x8;
+            if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+              uVar10 = *(uint *)&pairsOut->field_0x8;
             }
-            puVar2 = (undefined4 *)(*(longlong *)param_5 + (longlong)(int)uVar10 * 8);
-            *(uint *)&param_5->field_0x8 = uVar10 + 1;
+            puVar2 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+            *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
             puVar2[1] = piVar11[10];
             *puVar2 = *puVar16;
           }
           if ((-1 < (int)uVar14) && ((uint)piVar11[0xf] <= uVar4)) {
             phVar9 = hkMemHeapAllocator();
-            uVar10 = *(uint *)&param_5->field_0x8;
-            if (uVar10 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar9,param_5,8);
-              uVar10 = *(uint *)&param_5->field_0x8;
+            uVar10 = *(uint *)&pairsOut->field_0x8;
+            if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+              uVar10 = *(uint *)&pairsOut->field_0x8;
             }
-            puVar2 = (undefined4 *)(*(longlong *)param_5 + (longlong)(int)uVar10 * 8);
-            *(uint *)&param_5->field_0x8 = uVar10 + 1;
+            puVar2 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+            *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
             puVar2[1] = piVar11[0x12];
             *puVar2 = *puVar16;
           }
           if ((-1 < (int)uVar13) && ((uint)piVar11[0x17] <= uVar4)) {
             phVar9 = hkMemHeapAllocator();
-            uVar10 = *(uint *)&param_5->field_0x8;
-            if (uVar10 == (*(uint *)&param_5->field_0xc & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar9,param_5,8);
-              uVar10 = *(uint *)&param_5->field_0x8;
+            uVar10 = *(uint *)&pairsOut->field_0x8;
+            if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+              hkArrayUtil::_reserveMore(phVar9,pairsOut,8);
+              uVar10 = *(uint *)&pairsOut->field_0x8;
             }
-            puVar2 = (undefined4 *)(*(longlong *)param_5 + (longlong)(int)uVar10 * 8);
-            *(uint *)&param_5->field_0x8 = uVar10 + 1;
+            puVar2 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+            *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
             puVar2[1] = piVar11[0x1a];
             *puVar2 = *puVar16;
           }
         }
         puVar1 = (uint *)(piVar11 + 0x1f);
         piVar11 = piVar11 + 0x20;
-        param_2 = local_res10;
+        numA = local_res10;
       } while (*puVar1 <= uVar4);
     }
     puVar16 = puVar16 + 8;
-    param_4 = local_res20;
+    numB = local_res20;
   }
   return;
 }
@@ -822,7 +822,7 @@ hk1AxisSweep::collide
 // 1438D78A0  collide  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/collide/1axissweep/hk1axissweep.cpp:222)
 
 int __cdecl
-hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_4,int *param_5)
+hk1AxisSweep::collide(AabbInt *pa,int numA,hkKeyPair *pairsOut,int maxNumPairs,int *numPairsSkipped)
 
 {
   hkKeyPair *phVar1;
@@ -839,14 +839,14 @@ hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_
   uint uVar12;
   uint uVar13;
   
-  *param_5 = 0;
-  phVar1 = param_3 + param_4;
-  phVar8 = param_3;
-  while (pAVar7 = param_1, param_2 = param_2 + -1, 0 < param_2) {
-    param_1 = pAVar7 + 1;
+  *numPairsSkipped = 0;
+  phVar1 = pairsOut + maxNumPairs;
+  phVar8 = pairsOut;
+  while (pAVar7 = pa, numA = numA + -1, 0 < numA) {
+    pa = pAVar7 + 1;
     uVar2 = *(uint *)&pAVar7->field_0x10;
-    uVar9 = *(uint *)param_1;
-    pAVar10 = param_1;
+    uVar9 = *(uint *)pa;
+    pAVar10 = pa;
     while (uVar9 <= uVar2) {
       iVar3 = *(int *)&pAVar7->field_0x18;
       iVar4 = *(int *)&pAVar7->field_0x14;
@@ -868,7 +868,7 @@ hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_
             phVar8 = phVar8 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkipped = *numPairsSkipped + 1;
           }
         }
         if ((-1 < (int)uVar12) && (*(uint *)(pAVar10 + 1) <= uVar2)) {
@@ -878,7 +878,7 @@ hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_
             phVar8 = phVar8 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkipped = *numPairsSkipped + 1;
           }
         }
         if ((-1 < (int)uVar11) && (*(uint *)(pAVar10 + 2) <= uVar2)) {
@@ -888,7 +888,7 @@ hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_
             phVar8 = phVar8 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkipped = *numPairsSkipped + 1;
           }
         }
         if ((-1 < (int)uVar13) && (*(uint *)(pAVar10 + 3) <= uVar2)) {
@@ -898,7 +898,7 @@ hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_
             phVar8 = phVar8 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkipped = *numPairsSkipped + 1;
           }
         }
       }
@@ -906,15 +906,14 @@ hk1AxisSweep::collide(AabbInt *param_1,int param_2,hkKeyPair *param_3,int param_
       uVar9 = *(uint *)pAVar10;
     }
   }
-  return (int)((longlong)phVar8 - (longlong)param_3 >> 3);
+  return (int)((longlong)phVar8 - (longlong)pairsOut >> 3);
 }
 
 
 // 1438D80C0  collide  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/collide/1axissweep/hk1axissweep.cpp:244)
 
 void __cdecl
-hk1AxisSweep::collide
-          (AabbInt *param_1,int param_2,hkArray<hkKeyPair,hkContainerHeapAllocator> *param_3)
+hk1AxisSweep::collide(AabbInt *pa,int numA,hkArray<hkKeyPair,hkContainerHeapAllocator> *pairsOut)
 
 {
   undefined4 *puVar1;
@@ -931,11 +930,11 @@ hk1AxisSweep::collide
   uint uVar12;
   uint uVar13;
   
-  while (pAVar7 = param_1, param_2 = param_2 + -1, 0 < param_2) {
-    param_1 = pAVar7 + 1;
+  while (pAVar7 = pa, numA = numA + -1, 0 < numA) {
+    pa = pAVar7 + 1;
     uVar2 = *(uint *)&pAVar7->field_0x10;
-    uVar10 = *(uint *)param_1;
-    pAVar9 = param_1;
+    uVar10 = *(uint *)pa;
+    pAVar9 = pa;
     while (uVar10 <= uVar2) {
       iVar3 = *(int *)&pAVar7->field_0x18;
       iVar4 = *(int *)&pAVar7->field_0x14;
@@ -952,49 +951,49 @@ hk1AxisSweep::collide
       if (-1 < (int)(uVar13 & uVar11 & uVar12 & uVar10)) {
         if (-1 < (int)uVar10) {
           phVar8 = hkMemHeapAllocator();
-          uVar10 = *(uint *)&param_3->field_0x8;
-          if (uVar10 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar8,param_3,8);
-            uVar10 = *(uint *)&param_3->field_0x8;
+          uVar10 = *(uint *)&pairsOut->field_0x8;
+          if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar8,pairsOut,8);
+            uVar10 = *(uint *)&pairsOut->field_0x8;
           }
-          puVar1 = (undefined4 *)(*(longlong *)param_3 + (longlong)(int)uVar10 * 8);
-          *(uint *)&param_3->field_0x8 = uVar10 + 1;
+          puVar1 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+          *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
           puVar1[1] = *(undefined4 *)&pAVar7->field_0xc;
           *puVar1 = *(undefined4 *)&pAVar9->field_0xc;
         }
         if ((-1 < (int)uVar12) && (*(uint *)(pAVar9 + 1) <= uVar2)) {
           phVar8 = hkMemHeapAllocator();
-          uVar10 = *(uint *)&param_3->field_0x8;
-          if (uVar10 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar8,param_3,8);
-            uVar10 = *(uint *)&param_3->field_0x8;
+          uVar10 = *(uint *)&pairsOut->field_0x8;
+          if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar8,pairsOut,8);
+            uVar10 = *(uint *)&pairsOut->field_0x8;
           }
-          puVar1 = (undefined4 *)(*(longlong *)param_3 + (longlong)(int)uVar10 * 8);
-          *(uint *)&param_3->field_0x8 = uVar10 + 1;
+          puVar1 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+          *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
           puVar1[1] = *(undefined4 *)&pAVar7->field_0xc;
           *puVar1 = *(undefined4 *)&pAVar9[1].field_0xc;
         }
         if ((-1 < (int)uVar11) && (*(uint *)(pAVar9 + 2) <= uVar2)) {
           phVar8 = hkMemHeapAllocator();
-          uVar10 = *(uint *)&param_3->field_0x8;
-          if (uVar10 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar8,param_3,8);
-            uVar10 = *(uint *)&param_3->field_0x8;
+          uVar10 = *(uint *)&pairsOut->field_0x8;
+          if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar8,pairsOut,8);
+            uVar10 = *(uint *)&pairsOut->field_0x8;
           }
-          puVar1 = (undefined4 *)(*(longlong *)param_3 + (longlong)(int)uVar10 * 8);
-          *(uint *)&param_3->field_0x8 = uVar10 + 1;
+          puVar1 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+          *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
           puVar1[1] = *(undefined4 *)&pAVar7->field_0xc;
           *puVar1 = *(undefined4 *)&pAVar9[2].field_0xc;
         }
         if ((-1 < (int)uVar13) && (*(uint *)(pAVar9 + 3) <= uVar2)) {
           phVar8 = hkMemHeapAllocator();
-          uVar10 = *(uint *)&param_3->field_0x8;
-          if (uVar10 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar8,param_3,8);
-            uVar10 = *(uint *)&param_3->field_0x8;
+          uVar10 = *(uint *)&pairsOut->field_0x8;
+          if (uVar10 == (*(uint *)&pairsOut->field_0xc & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar8,pairsOut,8);
+            uVar10 = *(uint *)&pairsOut->field_0x8;
           }
-          puVar1 = (undefined4 *)(*(longlong *)param_3 + (longlong)(int)uVar10 * 8);
-          *(uint *)&param_3->field_0x8 = uVar10 + 1;
+          puVar1 = (undefined4 *)(*(longlong *)pairsOut + (longlong)(int)uVar10 * 8);
+          *(uint *)&pairsOut->field_0x8 = uVar10 + 1;
           puVar1[1] = *(undefined4 *)&pAVar7->field_0xc;
           *puVar1 = *(undefined4 *)&pAVar9[3].field_0xc;
         }
@@ -1009,7 +1008,7 @@ hk1AxisSweep::collide
 
 // 1438D8440  sortAabbs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/collide/1axissweep/hk1axissweep.cpp:260)
 
-void __cdecl hk1AxisSweep::sortAabbs(AabbInt *param_1,int param_2)
+void __cdecl hk1AxisSweep::sortAabbs(AabbInt *aabbs,int size)
 
 {
   AabbInt *pAVar1;
@@ -1022,80 +1021,78 @@ void __cdecl hk1AxisSweep::sortAabbs(AabbInt *param_1,int param_2)
   undefined4 uVar8;
   undefined4 uVar9;
   undefined4 uVar10;
+  SortData32T<unsigned_int> *data;
   SortData32T<unsigned_int> *pSVar11;
-  SortData32T<unsigned_int> *pSVar12;
-  SortData32T<unsigned_int> *pSVar13;
+  SortData32T<unsigned_int> *p;
+  uint uVar12;
+  SortData32T<unsigned_int>_u_0 *pSVar13;
   uint uVar14;
-  SortData32T<unsigned_int>_u_0 *pSVar15;
-  uint uVar16;
-  SortData32T<unsigned_int> *pSVar17;
-  uint *puVar18;
-  ulonglong uVar19;
+  SortData32T<unsigned_int> *pSVar15;
+  uint *puVar16;
+  ulonglong uVar17;
   uint local_res8 [2];
   uint local_res10 [2];
   uint local_res18;
   
-  pSVar13 = (SortData32T<unsigned_int> *)0x0;
-  uVar16 = param_2 + 3U & 0xfffffffc;
-  pSVar11 = pSVar13;
-  local_res10[0] = uVar16;
-  if (uVar16 != 0) {
-    pSVar11 = hkMemoryAllocator::bufAlloc2
-                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,8,
-                         (int *)local_res10);
+  p = (SortData32T<unsigned_int> *)0x0;
+  uVar14 = size + 3U & 0xfffffffc;
+  data = p;
+  local_res10[0] = uVar14;
+  if (uVar14 != 0) {
+    data = hkMemoryAllocator::bufAlloc2
+                     ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,8,(int *)local_res10);
   }
   local_res18 = 0x80000000;
   if (local_res10[0] != 0) {
     local_res18 = local_res10[0];
   }
-  pSVar12 = pSVar13;
-  pSVar15 = (SortData32T<unsigned_int>_u_0 *)param_1;
-  pSVar17 = pSVar13;
-  if (0 < (int)uVar16) {
+  pSVar11 = p;
+  pSVar13 = (SortData32T<unsigned_int>_u_0 *)aabbs;
+  pSVar15 = p;
+  if (0 < (int)uVar14) {
     do {
-      SVar2 = *pSVar15;
-      pSVar11[(longlong)pSVar12].m_userData = (uint)pSVar17;
-      pSVar11[(longlong)pSVar12].field0_0x0 = SVar2;
-      pSVar12 = (SortData32T<unsigned_int> *)((longlong)&(pSVar12->field0_0x0).m_key + 1);
-      pSVar15 = pSVar15 + 8;
-      pSVar17 = (SortData32T<unsigned_int> *)(ulonglong)((uint)pSVar17 + 1);
-    } while ((longlong)pSVar12 < (longlong)(int)uVar16);
+      SVar2 = *pSVar13;
+      data[(longlong)pSVar11].m_userData = (uint)pSVar15;
+      data[(longlong)pSVar11].field0_0x0 = SVar2;
+      pSVar11 = (SortData32T<unsigned_int> *)((longlong)&(pSVar11->field0_0x0).m_key + 1);
+      pSVar13 = pSVar13 + 8;
+      pSVar15 = (SortData32T<unsigned_int> *)(ulonglong)((uint)pSVar15 + 1);
+    } while ((longlong)pSVar11 < (longlong)(int)uVar14);
   }
-  pSVar12 = pSVar13;
-  local_res8[0] = uVar16;
-  if (uVar16 != 0) {
-    pSVar12 = hkMemoryAllocator::bufAlloc2
+  pSVar11 = p;
+  local_res8[0] = uVar14;
+  if (uVar14 != 0) {
+    pSVar11 = hkMemoryAllocator::bufAlloc2
                         ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,8,(int *)local_res8
                         );
+  }
+  uVar12 = 0x80000000;
+  if (local_res8[0] != 0) {
+    uVar12 = local_res8[0];
+  }
+  hkRadixSort::sort32T<unsigned_int>(data,uVar14,pSVar11);
+  if (-1 < (int)uVar12) {
+    hkMemoryAllocator::bufFree2
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pSVar11,8,uVar12 & 0x3fffffff
+              );
+  }
+  local_res8[0] = size;
+  if (size != 0) {
+    p = hkMemoryAllocator::bufAlloc2
+                  ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x20,(int *)local_res8);
   }
   uVar14 = 0x80000000;
   if (local_res8[0] != 0) {
     uVar14 = local_res8[0];
   }
-  hkRadixSort::sort32T<unsigned_int>(pSVar11,uVar16,pSVar12);
-  if (-1 < (int)uVar14) {
-    hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pSVar12,8,uVar14 & 0x3fffffff
-              );
-  }
-  local_res8[0] = param_2;
-  if (param_2 != 0) {
-    pSVar13 = hkMemoryAllocator::bufAlloc2
-                        ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,0x20,
-                         (int *)local_res8);
-  }
-  uVar16 = 0x80000000;
-  if (local_res8[0] != 0) {
-    uVar16 = local_res8[0];
-  }
-  if (0 < param_2) {
-    puVar18 = &pSVar11->m_userData;
-    pSVar12 = pSVar13;
-    uVar19 = (longlong)param_2;
+  if (0 < size) {
+    puVar16 = &data->m_userData;
+    pSVar11 = p;
+    uVar17 = (longlong)size;
     do {
-      uVar14 = *puVar18;
-      puVar18 = puVar18 + 2;
-      pAVar1 = param_1 + uVar14;
+      uVar12 = *puVar16;
+      puVar16 = puVar16 + 2;
+      pAVar1 = aabbs + uVar12;
       uVar4 = *(undefined4 *)&pAVar1->field_0x4;
       uVar5 = *(undefined4 *)&pAVar1->field_0x8;
       uVar6 = *(undefined4 *)&pAVar1->field_0xc;
@@ -1103,40 +1100,38 @@ void __cdecl hk1AxisSweep::sortAabbs(AabbInt *param_1,int param_2)
       uVar8 = *(undefined4 *)&pAVar1->field_0x14;
       uVar9 = *(undefined4 *)&pAVar1->field_0x18;
       uVar10 = *(undefined4 *)&pAVar1->field_0x1c;
-      pSVar12->field0_0x0 = (SortData32T<unsigned_int>_u_0)*(undefined4 *)&pAVar1->field_0x0;
-      pSVar12->m_userData = uVar4;
-      pSVar12[1].field0_0x0 = (SortData32T<unsigned_int>_u_0)uVar5;
-      pSVar12[1].m_userData = uVar6;
-      pSVar12[2].field0_0x0 = (SortData32T<unsigned_int>_u_0)uVar7;
-      pSVar12[2].m_userData = uVar8;
-      pSVar12[3].field0_0x0 = (SortData32T<unsigned_int>_u_0)uVar9;
-      pSVar12[3].m_userData = uVar10;
-      uVar19 = uVar19 - 1;
-      pSVar12 = pSVar12 + 4;
-    } while (uVar19 != 0);
+      pSVar11->field0_0x0 = (SortData32T<unsigned_int>_u_0)*(undefined4 *)&pAVar1->field_0x0;
+      pSVar11->m_userData = uVar4;
+      pSVar11[1].field0_0x0 = (SortData32T<unsigned_int>_u_0)uVar5;
+      pSVar11[1].m_userData = uVar6;
+      pSVar11[2].field0_0x0 = (SortData32T<unsigned_int>_u_0)uVar7;
+      pSVar11[2].m_userData = uVar8;
+      pSVar11[3].field0_0x0 = (SortData32T<unsigned_int>_u_0)uVar9;
+      pSVar11[3].m_userData = uVar10;
+      uVar17 = uVar17 - 1;
+      pSVar11 = pSVar11 + 4;
+    } while (uVar17 != 0);
   }
-  uVar19 = ((longlong)param_2 & 0x7ffffffffffffffU) << 1;
-  if ((int)uVar19 != 0) {
-    pSVar12 = pSVar13;
+  uVar17 = ((longlong)size & 0x7ffffffffffffffU) << 1;
+  if ((int)uVar17 != 0) {
+    pSVar11 = p;
     do {
-      SVar3 = pSVar12[1];
-      pSVar17 = (SortData32T<unsigned_int> *)
-                (((longlong)param_1 - (longlong)pSVar13) + (longlong)pSVar12);
-      *pSVar17 = *pSVar12;
-      pSVar17[1] = SVar3;
-      pSVar12 = pSVar12 + 2;
-      uVar14 = (int)uVar19 - 1;
-      uVar19 = (ulonglong)uVar14;
-    } while (uVar14 != 0);
+      SVar3 = pSVar11[1];
+      pSVar15 = (SortData32T<unsigned_int> *)(((longlong)aabbs - (longlong)p) + (longlong)pSVar11);
+      *pSVar15 = *pSVar11;
+      pSVar15[1] = SVar3;
+      pSVar11 = pSVar11 + 2;
+      uVar12 = (int)uVar17 - 1;
+      uVar17 = (ulonglong)uVar12;
+    } while (uVar12 != 0);
   }
-  if (-1 < (int)uVar16) {
+  if (-1 < (int)uVar14) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pSVar13,0x20,
-               uVar16 & 0x3fffffff);
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,p,0x20,uVar14 & 0x3fffffff);
   }
   if (-1 < (int)local_res18) {
     hkMemoryAllocator::bufFree2
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,pSVar11,8,
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,data,8,
                local_res18 & 0x3fffffff);
   }
   return;
@@ -1147,9 +1142,8 @@ void __cdecl hk1AxisSweep::sortAabbs(AabbInt *param_1,int param_2)
 
 void __cdecl
 hk1AxisSweep::sortAabbs
-          (AabbInt *param_1,int param_2,
-          hkArrayBase<hkRadixSort::SortData32T<unsigned_int>_> *param_3,
-          hkArrayBase<hk1AxisSweep::AabbInt> *param_4)
+          (AabbInt *aabbs,int size,hkArrayBase<hkRadixSort::SortData32T<unsigned_int>_> *sortArray,
+          hkArrayBase<hk1AxisSweep::AabbInt> *sortedAabbs)
 
 {
   undefined8 *puVar1;
@@ -1167,13 +1161,13 @@ hk1AxisSweep::sortAabbs
   ulonglong uVar13;
   
   uVar10 = 0;
-  uVar9 = param_2 + 3U & 0xfffffffc;
-  pSVar11 = (SortData32T<unsigned_int>_u_0 *)param_1;
+  uVar9 = size + 3U & 0xfffffffc;
+  pSVar11 = (SortData32T<unsigned_int>_u_0 *)aabbs;
   uVar8 = uVar10;
   uVar13 = uVar10;
   if (0 < (int)uVar9) {
     do {
-      pSVar3 = param_3->m_data;
+      pSVar3 = sortArray->m_data;
       SVar2 = *pSVar11;
       pSVar3[uVar8].m_userData = (uint)uVar13;
       uVar12 = uVar8 + 1;
@@ -1184,36 +1178,36 @@ hk1AxisSweep::sortAabbs
     } while ((longlong)uVar12 < (longlong)(int)uVar9);
   }
   hkRadixSort::sort32T<unsigned_int>
-            (param_3->m_data,uVar9,(SortData32T<unsigned_int> *)param_4->m_data);
+            (sortArray->m_data,uVar9,(SortData32T<unsigned_int> *)sortedAabbs->m_data);
   uVar8 = uVar10;
-  if (0 < param_2) {
+  if (0 < size) {
     do {
-      pSVar3 = param_3->m_data + uVar10;
+      pSVar3 = sortArray->m_data + uVar10;
       uVar10 = uVar10 + 1;
-      pAVar4 = param_1 + pSVar3->m_userData;
+      pAVar4 = aabbs + pSVar3->m_userData;
       uVar5 = *(undefined8 *)&pAVar4->field_0x8;
       uVar6 = *(undefined8 *)&pAVar4->field_0x10;
       uVar7 = *(undefined8 *)&pAVar4->field_0x18;
-      puVar1 = (undefined8 *)(&param_4->m_data->field_0x0 + uVar8);
+      puVar1 = (undefined8 *)(&sortedAabbs->m_data->field_0x0 + uVar8);
       *puVar1 = *(undefined8 *)pAVar4;
       puVar1[1] = uVar5;
       puVar1[2] = uVar6;
       puVar1[3] = uVar7;
       uVar8 = uVar8 + 0x20;
-    } while ((longlong)uVar10 < (longlong)param_2);
+    } while ((longlong)uVar10 < (longlong)size);
   }
-  pAVar4 = param_4->m_data;
-  uVar8 = ((longlong)param_2 & 0x7ffffffffffffffU) << 1;
+  pAVar4 = sortedAabbs->m_data;
+  uVar8 = ((longlong)size & 0x7ffffffffffffffU) << 1;
   uVar9 = (uint)uVar8;
   while (uVar9 != 0) {
     uVar5 = *(undefined8 *)pAVar4;
     uVar6 = *(undefined8 *)&pAVar4->field_0x8;
     pAVar4 = (AabbInt *)&pAVar4->field_0x10;
-    *(undefined8 *)param_1 = uVar5;
-    *(undefined8 *)&param_1->field_0x8 = uVar6;
+    *(undefined8 *)aabbs = uVar5;
+    *(undefined8 *)&aabbs->field_0x8 = uVar6;
     uVar9 = (int)uVar8 - 1;
     uVar8 = (ulonglong)uVar9;
-    param_1 = (AabbInt *)&param_1->field_0x10;
+    aabbs = (AabbInt *)&aabbs->field_0x10;
   }
   return;
 }
@@ -1222,8 +1216,7 @@ hk1AxisSweep::sortAabbs
 // 1438D72D0  IteratorAB  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/collide/1axissweep/hk1axissweep.cpp:341)
 
 IteratorAB * __thiscall
-hk1AxisSweep::IteratorAB::IteratorAB
-          (IteratorAB *this,AabbInt *param_1,int param_2,AabbInt *param_3,int param_4)
+hk1AxisSweep::IteratorAB::IteratorAB(IteratorAB *this,AabbInt *pa,int numA,AabbInt *pb,int numB)
 
 {
   longlong *plVar1;
@@ -1234,40 +1227,40 @@ hk1AxisSweep::IteratorAB::IteratorAB
   longlong lVar6;
   uint uVar7;
   
-  uVar7 = *(uint *)param_3;
-  uVar3 = *(uint *)param_1;
-  this->m_pa = param_1;
+  uVar7 = *(uint *)pb;
+  uVar3 = *(uint *)pa;
+  this->m_pa = pa;
   this->m_aIsBigger = (uint)(uVar7 < uVar3);
-  this->m_pb = param_3;
-  this->m_numA = param_2;
-  this->m_numB = param_4;
+  this->m_pb = pb;
+  this->m_numA = numA;
+  this->m_numB = numB;
   (this->m_originalA).member = (AabbInt *)0x0;
   (this->m_originalB).member = (AabbInt *)0x0;
   this->m_totalNumA = 0;
   this->m_totalNumB = 0;
   uVar7 = this->m_aIsBigger;
   if (uVar7 == 0) {
-    param_3 = param_1;
+    pb = pa;
   }
-  this->m_currentPtr = param_3;
+  this->m_currentPtr = pb;
   if (uVar7 == 0) {
-    param_1 = this->m_pb;
+    pa = this->m_pb;
   }
-  this->m_potentialPtr = param_1;
+  this->m_potentialPtr = pa;
   do {
-    if (*(uint *)param_1 < *(uint *)&param_3->field_0x10) {
+    if (*(uint *)pa < *(uint *)&pb->field_0x10) {
       do {
-        if (-1 < (*(int *)&param_3->field_0x14 - *(int *)&param_1->field_0x4 |
-                  *(int *)&param_3->field_0x18 - *(int *)&param_1->field_0x8 |
-                  *(int *)&param_1->field_0x14 - *(int *)&param_3->field_0x4 |
-                 *(int *)&param_1->field_0x18 - *(int *)&param_3->field_0x8)) {
-          this->m_potentialPtr = param_1;
-          this->m_currentPtr = param_3;
+        if (-1 < (*(int *)&pb->field_0x14 - *(int *)&pa->field_0x4 |
+                  *(int *)&pb->field_0x18 - *(int *)&pa->field_0x8 |
+                  *(int *)&pa->field_0x14 - *(int *)&pb->field_0x4 |
+                 *(int *)&pa->field_0x18 - *(int *)&pb->field_0x8)) {
+          this->m_potentialPtr = pa;
+          this->m_currentPtr = pb;
           this->m_aIsBigger = uVar7;
           return this;
         }
-        param_1 = param_1 + 1;
-      } while (*(uint *)param_1 < *(uint *)&param_3->field_0x10);
+        pa = pa + 1;
+      } while (*(uint *)pa < *(uint *)&pb->field_0x10);
     }
     lVar6 = 0x20;
     if (uVar7 == 0) {
@@ -1281,17 +1274,17 @@ hk1AxisSweep::IteratorAB::IteratorAB
     }
     piVar2 = (int *)((longlong)&this->m_aIsBigger + lVar6);
     *piVar2 = *piVar2 + -1;
-    param_1 = this->m_pa;
+    pa = this->m_pa;
     pAVar5 = this->m_pb;
-    uVar4 = *(uint *)param_1;
+    uVar4 = *(uint *)pa;
     uVar3 = *(uint *)pAVar5;
-    param_3 = pAVar5;
+    pb = pAVar5;
     if (uVar4 <= uVar3) {
-      param_3 = param_1;
+      pb = pa;
     }
     uVar7 = (uint)(uVar3 < uVar4);
     if (uVar4 <= uVar3) {
-      param_1 = pAVar5;
+      pa = pAVar5;
     }
   } while ((0 < this->m_numA) && (0 < this->m_numB));
   return this;
@@ -1302,7 +1295,7 @@ hk1AxisSweep::IteratorAB::IteratorAB
 // global simdSignBit 14888ef20 HighGlobal uint[4] (16)
 // global simdOne 14888ef30 HighGlobal uint (4)
 
-void __thiscall hk1AxisSweep::AabbInt::set(AabbInt *this,hkAabb *param_1,int param_2)
+void __thiscall hk1AxisSweep::AabbInt::set(AabbInt *this,hkAabb *aabbIn,int key)
 
 {
   __m128 _Var1;
@@ -1313,8 +1306,8 @@ void __thiscall hk1AxisSweep::AabbInt::set(AabbInt *this,hkAabb *param_1,int par
   int iVar6;
   undefined1 auVar7 [16];
   
-  _Var1 = (param_1->m_max).m_quad;
-  _Var2 = (param_1->m_min).m_quad;
+  _Var1 = (aabbIn->m_max).m_quad;
+  _Var2 = (aabbIn->m_min).m_quad;
   auVar7 = vpsrad_avx((undefined1  [16])_Var1,0x1f);
   auVar7 = vpor_avx(auVar7,(undefined1  [16])simdSignBit);
   auVar7 = vpsrld_avx(auVar7 ^ (undefined1  [16])_Var1,1);
@@ -1325,8 +1318,8 @@ void __thiscall hk1AxisSweep::AabbInt::set(AabbInt *this,hkAabb *param_1,int par
   auVar7 = vpsrad_avx((undefined1  [16])_Var2,0x1f);
   auVar7 = vpor_avx(auVar7,(undefined1  [16])simdSignBit);
   auVar7 = vpsrld_avx(auVar7 ^ (undefined1  [16])_Var2,1);
-  auVar7 = vpinsrw_avx(auVar7,param_2,6);
-  auVar7 = vpinsrw_avx(auVar7,(uint)param_2 >> 0x10,7);
+  auVar7 = vpinsrw_avx(auVar7,key,6);
+  auVar7 = vpinsrw_avx(auVar7,(uint)key >> 0x10,7);
   *(undefined1 (*) [16])this = auVar7;
   *(int *)&this->field_0x10 = iVar3;
   *(int *)&this->field_0x14 = iVar4;

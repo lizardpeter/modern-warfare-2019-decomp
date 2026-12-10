@@ -3,10 +3,10 @@
 // 1413DEDD0  MSG_SetUsingHighPrecisionPlayerOrigin  (qcommon/msg.cpp:22)
 // global g_usingHighPrecisionPlayerOrigin 14cede860 HighGlobal bool (1)
 
-void __cdecl MSG_SetUsingHighPrecisionPlayerOrigin(bool param_1)
+void __cdecl MSG_SetUsingHighPrecisionPlayerOrigin(bool enabled)
 
 {
-  g_usingHighPrecisionPlayerOrigin = param_1;
+  g_usingHighPrecisionPlayerOrigin = enabled;
   return;
 }
 
@@ -37,13 +37,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1413DB940  MSG_GetOriginExtraPrecisionBitsForField  (qcommon/msg.cpp:34)
 
-uint __cdecl MSG_GetOriginExtraPrecisionBitsForField(int param_1)
+uint __cdecl MSG_GetOriginExtraPrecisionBitsForField(int bits)
 
 {
   uint uVar1;
   
   uVar1 = 3;
-  if (2 < param_1 + 0x27U) {
+  if (2 < bits + 0x27U) {
     uVar1 = 0;
   }
   return uVar1;
@@ -52,26 +52,25 @@ uint __cdecl MSG_GetOriginExtraPrecisionBitsForField(int param_1)
 
 // 1413DB500  MSG_CountExpGolombBits  (qcommon/msg.cpp:57)
 
-int __cdecl MSG_CountExpGolombBits(uint param_1,int param_2)
+int __cdecl MSG_CountExpGolombBits(uint c,int kbits)
 
 {
   int iVar1;
   
-  iVar1 = Q_log2((param_1 >> ((byte)param_2 & 0x1f)) + 1);
-  return param_2 + 1 + iVar1 * 2;
+  iVar1 = Q_log2((c >> ((byte)kbits & 0x1f)) + 1);
+  return kbits + 1 + iVar1 * 2;
 }
 
 
 // 1413DB530  MSG_CountSignedExpGolombBits  (qcommon/msg.cpp:62)
 
-int __cdecl MSG_CountSignedExpGolombBits(int param_1,int param_2)
+int __cdecl MSG_CountSignedExpGolombBits(int c,int kbits)
 
 {
   int iVar1;
   
-  iVar1 = Q_log2(((uint)((param_1 ^ param_1 >> 0x1f) - (param_1 >> 0x1f)) >> ((byte)param_2 & 0x1f))
-                 + 1);
-  return param_2 + 2 + iVar1 * 2;
+  iVar1 = Q_log2(((uint)((c ^ c >> 0x1f) - (c >> 0x1f)) >> ((byte)kbits & 0x1f)) + 1);
+  return kbits + 2 + iVar1 * 2;
 }
 
 
@@ -79,41 +78,41 @@ int __cdecl MSG_CountSignedExpGolombBits(int param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_Init(msg_t *param_1,uchar *param_2,int param_3)
+void __cdecl MSG_Init(msg_t *buf,uchar *data,int length)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (buf == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(buf != nullptr)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
-    if (param_3 != 0) {
+  if (data == (uchar *)0x0) {
+    if (length != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"((data != nullptr) || (length == 0))","%s");
     }
   }
-  else if ((uint)param_3 < 8) {
+  else if ((uint)length < 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"((data == nullptr) || (length >= sizeof( int64_t )))",
                        "%s\n\tTotal message buffer size must be equal to or greater than %llu  bytes"
                       );
   }
-  param_1->overflowed = 0;
-  param_1->readOnly = 0;
-  param_1->cursize = 0;
-  param_1->splitSize = 0;
-  param_1->readcount = 0;
-  param_1->bit = 0;
-  param_1->lastEntityRef = 0;
-  param_1->targetLocalNetID = NS_CLIENT1;
-  *(undefined3 *)&param_1->field_0x31 = 0;
-  param_1->compressionFlags = 0;
-  param_1->data = param_2;
-  param_1->maxsize = param_3;
-  param_1->splitData = (uchar *)0x0;
+  buf->overflowed = 0;
+  buf->readOnly = 0;
+  buf->cursize = 0;
+  buf->splitSize = 0;
+  buf->readcount = 0;
+  buf->bit = 0;
+  buf->lastEntityRef = 0;
+  buf->targetLocalNetID = NS_CLIENT1;
+  *(undefined3 *)&buf->field_0x31 = 0;
+  buf->compressionFlags = 0;
+  buf->data = data;
+  buf->maxsize = length;
+  buf->splitData = (uchar *)0x0;
   return;
 }
 
@@ -143,26 +142,26 @@ uint __cdecl ComCharacterLimits::GetClientBits(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_InitReadOnly(msg_t *param_1,uchar *param_2,int param_3)
+void __cdecl MSG_InitReadOnly(msg_t *buf,uchar *data,int length)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (buf == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(buf != nullptr)","%s");
   }
-  if ((param_2 == (uchar *)0x0) && (param_3 != 0)) {
+  if ((data == (uchar *)0x0) && (length != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"((data != nullptr) || (length == 0))","%s");
   }
-  param_1->data = param_2;
-  param_1->splitData = (uchar *)0x0;
-  param_1->splitSize = 0;
-  param_1->compressionFlags = 0;
-  param_1->maxsize = param_3;
-  param_1->cursize = param_3;
-  param_1->readOnly = 1;
+  buf->data = data;
+  buf->splitData = (uchar *)0x0;
+  buf->splitSize = 0;
+  buf->compressionFlags = 0;
+  buf->maxsize = length;
+  buf->cursize = length;
+  buf->readOnly = 1;
   return;
 }
 
@@ -171,32 +170,31 @@ void __cdecl MSG_InitReadOnly(msg_t *param_1,uchar *param_2,int param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-MSG_InitReadOnlySplit(msg_t *param_1,uchar *param_2,int param_3,uchar *param_4,int param_5)
+void __cdecl MSG_InitReadOnlySplit(msg_t *buf,uchar *data,int length,uchar *data2,int length2)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (buf == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"( buf != nullptr )","%s");
   }
-  if ((param_2 == (uchar *)0x0) && (param_3 != 0)) {
+  if ((data == (uchar *)0x0) && (length != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"( (data != nullptr) || (length == 0) )","%s");
   }
-  if ((param_4 == (uchar *)0x0) && (param_5 != 0)) {
+  if ((data2 == (uchar *)0x0) && (length2 != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"( (data2 != nullptr) || (length2 == 0) )","%s");
   }
-  param_1->data = param_2;
-  param_1->cursize = param_3;
-  param_1->maxsize = param_3 + param_5;
-  param_1->readOnly = 1;
-  param_1->splitData = param_4;
-  param_1->splitSize = param_5;
-  param_1->compressionFlags = 0;
+  buf->data = data;
+  buf->cursize = length;
+  buf->maxsize = length + length2;
+  buf->readOnly = 1;
+  buf->splitData = data2;
+  buf->splitSize = length2;
+  buf->compressionFlags = 0;
   return;
 }
 
@@ -205,18 +203,18 @@ MSG_InitReadOnlySplit(msg_t *param_1,uchar *param_2,int param_3,uchar *param_4,i
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_BeginReading(msg_t *param_1)
+void __cdecl MSG_BeginReading(msg_t *msg)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  param_1->overflowed = 0;
-  param_1->readcount = 0;
-  param_1->bit = 0;
-  param_1->compressionFlags = 0;
+  msg->overflowed = 0;
+  msg->readcount = 0;
+  msg->bit = 0;
+  msg->compressionFlags = 0;
   return;
 }
 
@@ -225,15 +223,15 @@ void __cdecl MSG_BeginReading(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_RestartWriting(msg_t *param_1)
+void __cdecl MSG_RestartWriting(msg_t *msg)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  param_1->overflowed = 0;
+  msg->overflowed = 0;
   return;
 }
 
@@ -271,27 +269,27 @@ MSG_Mark * __cdecl MSG_MarkWrite(MSG_Mark *__return_storage_ptr__,msg_t *param_1
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_RollbackWrite(msg_t *param_1,MSG_Mark *param_2)
+void __cdecl MSG_RollbackWrite(msg_t *msg,MSG_Mark *mark)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  if (param_2->msg != param_1) {
+  if (mark->msg != msg) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"( mark.msg ) == ( msg )","%s == %s\n\t%p, %p");
   }
-  param_1->overflowed = 0;
-  param_1->bit = param_2->bit;
-  param_1->cursize = param_2->cursize;
+  msg->overflowed = 0;
+  msg->bit = mark->bit;
+  msg->cursize = mark->cursize;
   return;
 }
 
@@ -300,16 +298,16 @@ void __cdecl MSG_RollbackWrite(msg_t *param_1,MSG_Mark *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_Truncate(msg_t *param_1)
+void __cdecl MSG_Truncate(msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  param_1->cursize = param_1->readcount;
+  uVar1 = msg->bit;
+  msg->cursize = msg->readcount;
   for (; (uVar1 & 7) != 0; uVar1 = uVar1 + 1) {
-    param_1->data[(longlong)(int)uVar1 >> 3] =
-         param_1->data[(longlong)(int)uVar1 >> 3] & ~(byte)(1 << (uVar1 & 7));
+    msg->data[(longlong)(int)uVar1 >> 3] =
+         msg->data[(longlong)(int)uVar1 >> 3] & ~(byte)(1 << (uVar1 & 7));
   }
   return;
 }
@@ -319,12 +317,12 @@ void __cdecl MSG_Truncate(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_Discard(msg_t *param_1)
+void __cdecl MSG_Discard(msg_t *msg)
 
 {
-  param_1->cursize = param_1->readcount;
-  param_1->overflowed = 1;
-  param_1->splitSize = 0;
+  msg->cursize = msg->readcount;
+  msg->overflowed = 1;
+  msg->splitSize = 0;
   return;
 }
 
@@ -333,10 +331,10 @@ void __cdecl MSG_Discard(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl MSG_WouldWriteOverflow(msg_t *param_1,uint param_2)
+bool __cdecl MSG_WouldWriteOverflow(msg_t *msg,uint bitCount)
 
 {
-  return param_1->maxsize << 3 < (int)(param_2 + param_1->bit);
+  return msg->maxsize << 3 < (int)(bitCount + msg->bit);
 }
 
 
@@ -344,15 +342,15 @@ bool __cdecl MSG_WouldWriteOverflow(msg_t *param_1,uint param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uchar __cdecl MSG_GetWord<unsigned_char>(msg_t *param_1,uint param_2)
+uchar __cdecl MSG_GetWord<unsigned_char>(msg_t *msg,uint dataByteOffset)
 
 {
   uint uVar1;
   ulonglong uVar2;
   uchar local_res10 [8];
   
-  uVar2 = (ulonglong)param_2;
-  if ((longlong)param_1->maxsize - 1U < uVar2) {
+  uVar2 = (ulonglong)dataByteOffset;
+  if ((longlong)msg->maxsize - 1U < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x129,
                        ASSERT_TYPE_ASSERT,
@@ -360,21 +358,20 @@ uchar __cdecl MSG_GetWord<unsigned_char>(msg_t *param_1,uint param_2)
                        "dataByteOffset not in [0, msg->maxsize - sizeof( WordType )]\n\t%u not in [0, %u]"
                       );
   }
-  if ((param_1->splitData == (uchar *)0x0) ||
-     (uVar1 = param_1->cursize, uVar2 + 1 <= (ulonglong)uVar1)) {
-    return param_1->data[uVar2];
+  if ((msg->splitData == (uchar *)0x0) || (uVar1 = msg->cursize, uVar2 + 1 <= (ulonglong)uVar1)) {
+    return msg->data[uVar2];
   }
-  if (uVar1 <= param_2) {
-    return param_1->splitData[param_2 - uVar1];
+  if (uVar1 <= dataByteOffset) {
+    return msg->splitData[dataByteOffset - uVar1];
   }
-  if (uVar1 != param_2) {
+  if (uVar1 != dataByteOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( sizeof( WordType ) )",
                        "%s < %s\n\t%u, %u");
   }
-  memcpy(local_res10,param_1->data + uVar2,0);
-  memcpy(local_res10,param_1->splitData,1);
+  memcpy(local_res10,msg->data + uVar2,0);
+  memcpy(local_res10,msg->splitData,1);
   return local_res10[0];
 }
 
@@ -383,33 +380,33 @@ uchar __cdecl MSG_GetWord<unsigned_char>(msg_t *param_1,uint param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBitsInternal(msg_t *param_1,uint param_2,long64 param_3)
+void __cdecl MSG_WriteBitsInternal(msg_t *msg,uint bitCount,long64 value)
 
 {
   uint uVar1;
   uint uVar2;
   uint uVar3;
   
-  if ((uint)param_1->maxsize < 8) {
+  if ((uint)msg->maxsize < 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"( msg->maxsize ) >= ( sizeof( int64_t ) )",
                        "%s >= %s\n\t%i, %i");
   }
-  uVar2 = param_1->bit >> 3;
-  uVar3 = param_1->maxsize - 8;
+  uVar2 = msg->bit >> 3;
+  uVar3 = msg->maxsize - 8;
   if ((int)uVar2 < (int)uVar3) {
     uVar3 = uVar2;
   }
-  uVar2 = param_1->bit + uVar3 * -8;
+  uVar2 = msg->bit + uVar3 * -8;
   if (0x3f < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x152,
                        ASSERT_TYPE_ASSERT,"( dataBitOffset ) <= ( 63 )",
                        "dataBitOffset not in [0, 63]\n\t%u not in [0, %u]");
   }
-  uVar1 = param_2;
-  if (0x40 - uVar2 < param_2) {
+  uVar1 = bitCount;
+  if (0x40 - uVar2 < bitCount) {
     uVar1 = 0x40 - uVar2;
   }
   if (0x3f < uVar1 - 1) {
@@ -418,20 +415,20 @@ void __cdecl MSG_WriteBitsInternal(msg_t *param_1,uint param_2,long64 param_3)
                        ASSERT_TYPE_ASSERT,"( 1 ) <= ( dataBitCount ) && ( dataBitCount ) <= ( 64 )",
                        "dataBitCount not in [1, 64]\n\t%i not in [%i, %i]");
   }
-  *(ulonglong *)(param_1->data + uVar3) =
-       ~(-1L << ((byte)uVar2 & 0x3f)) & *(ulonglong *)(param_1->data + uVar3) |
-       param_3 << ((byte)uVar2 & 0x3f);
-  if (uVar1 < param_2) {
-    if (7 < param_2 - uVar1) {
+  *(ulonglong *)(msg->data + uVar3) =
+       ~(-1L << ((byte)uVar2 & 0x3f)) & *(ulonglong *)(msg->data + uVar3) |
+       value << ((byte)uVar2 & 0x3f);
+  if (uVar1 < bitCount) {
+    if (7 < bitCount - uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"( bitCount - dataBitCount ) < ( 8 )",
                          "%s < %s\n\t%i, %i");
     }
-    param_1->data[uVar3 + 8] = (uchar)(param_3 >> ((byte)uVar1 & 0x3f));
+    msg->data[uVar3 + 8] = (uchar)(value >> ((byte)uVar1 & 0x3f));
   }
-  param_1->bit = param_1->bit + param_2;
-  param_1->cursize = param_1->bit + 7 >> 3;
+  msg->bit = msg->bit + bitCount;
+  msg->cursize = msg->bit + 7 >> 3;
   return;
 }
 
@@ -440,7 +437,7 @@ void __cdecl MSG_WriteBitsInternal(msg_t *param_1,uint param_2,long64 param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ReadBitsInternal(msg_t *param_1,uint param_2,long64 *param_3)
+void __cdecl MSG_ReadBitsInternal(msg_t *msg,uint bitCount,long64 *value)
 
 {
   uint uVar1;
@@ -450,24 +447,24 @@ void __cdecl MSG_ReadBitsInternal(msg_t *param_1,uint param_2,long64 *param_3)
   uint uVar5;
   ulonglong local_res8;
   
-  uVar3 = param_1->maxsize - 8;
+  uVar3 = msg->maxsize - 8;
   uVar5 = 0;
   if (0 < (int)uVar3) {
     uVar5 = uVar3;
   }
-  uVar3 = param_1->bit >> 3;
+  uVar3 = msg->bit >> 3;
   if ((int)uVar3 < (int)uVar5) {
     uVar5 = uVar3;
   }
-  uVar3 = param_1->bit + uVar5 * -8;
+  uVar3 = msg->bit + uVar5 * -8;
   if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"( dataBitOffset ) <= ( 63 )",
                        "dataBitOffset not in [0, 63]\n\t%u not in [0, %u]");
   }
-  uVar1 = param_2;
-  if (0x40 - uVar3 < param_2) {
+  uVar1 = bitCount;
+  if (0x40 - uVar3 < bitCount) {
     uVar1 = 0x40 - uVar3;
   }
   if (0x3f < uVar1 - 1) {
@@ -476,7 +473,7 @@ void __cdecl MSG_ReadBitsInternal(msg_t *param_1,uint param_2,long64 *param_3)
                        ASSERT_TYPE_ASSERT,"( 1 ) <= ( dataBitCount ) && ( dataBitCount ) <= ( 64 )",
                        "dataBitCount not in [1, 64]\n\t%i not in [%i, %i]");
   }
-  if ((longlong)param_1->maxsize - 8U < (ulonglong)uVar5) {
+  if ((longlong)msg->maxsize - 8U < (ulonglong)uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x129,
                        ASSERT_TYPE_ASSERT,
@@ -484,9 +481,9 @@ void __cdecl MSG_ReadBitsInternal(msg_t *param_1,uint param_2,long64 *param_3)
                        "dataByteOffset not in [0, msg->maxsize - sizeof( WordType )]\n\t%u not in [0, %u]"
                       );
   }
-  if ((param_1->splitData == (uchar *)0x0) ||
-     (uVar4 = param_1->cursize, (ulonglong)uVar5 + 8 <= (ulonglong)uVar4)) {
-    local_res8 = *(ulonglong *)(param_1->data + uVar5);
+  if ((msg->splitData == (uchar *)0x0) ||
+     (uVar4 = msg->cursize, (ulonglong)uVar5 + 8 <= (ulonglong)uVar4)) {
+    local_res8 = *(ulonglong *)(msg->data + uVar5);
   }
   else if (uVar5 < uVar4) {
     uVar4 = uVar4 - uVar5;
@@ -496,40 +493,39 @@ void __cdecl MSG_ReadBitsInternal(msg_t *param_1,uint param_2,long64 *param_3)
                          ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( sizeof( WordType ) )",
                          "%s < %s\n\t%u, %u");
     }
-    memcpy(&local_res8,param_1->data + uVar5,(ulonglong)uVar4);
-    memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar4),param_1->splitData,
-           (ulonglong)(8 - uVar4));
+    memcpy(&local_res8,msg->data + uVar5,(ulonglong)uVar4);
+    memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar4),msg->splitData,(ulonglong)(8 - uVar4))
+    ;
   }
   else {
-    local_res8 = *(ulonglong *)(param_1->splitData + (uVar5 - uVar4));
+    local_res8 = *(ulonglong *)(msg->splitData + (uVar5 - uVar4));
   }
-  *param_3 = local_res8 >> (sbyte)uVar3 & (1L << (byte)uVar1) - 1U;
-  if (uVar1 < param_2) {
-    if (7 < param_2 - uVar1) {
+  *value = local_res8 >> (sbyte)uVar3 & (1L << (byte)uVar1) - 1U;
+  if (uVar1 < bitCount) {
+    if (7 < bitCount - uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x178,
                          ASSERT_TYPE_ASSERT,"( bitCount - dataBitCount ) < ( 8 )",
                          "%s < %s\n\t%i, %i");
     }
-    bVar2 = MSG_GetWord<unsigned_char>(param_1,uVar5 + 8);
-    *param_3 = *param_3 |
-               (~(-1L << ((byte)(param_2 - uVar1) & 0x3f)) & (ulonglong)bVar2) <<
-               ((byte)uVar1 & 0x3f);
+    bVar2 = MSG_GetWord<unsigned_char>(msg,uVar5 + 8);
+    *value = *value | (~(-1L << ((byte)(bitCount - uVar1) & 0x3f)) & (ulonglong)bVar2) <<
+                      ((byte)uVar1 & 0x3f);
   }
-  param_1->bit = param_1->bit + param_2;
-  param_1->readcount = param_1->bit + 7 >> 3;
+  msg->bit = msg->bit + bitCount;
+  msg->readcount = msg->bit + 7 >> 3;
   return;
 }
 
 
 // 1413DA6B0  Core_strncpy_truncate<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:366)
 
-bool __cdecl Core_strncpy_truncate<1024>(char (*param_1) [1024],char *param_2,ulong64 param_3)
+bool __cdecl Core_strncpy_truncate<1024>(char (*dest) [1024],char *src,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strncpy_truncate(*param_1,0x400,param_2,param_3);
+  bVar1 = Core_strncpy_truncate(*dest,0x400,src,count);
   return bVar1;
 }
 
@@ -538,7 +534,7 @@ bool __cdecl Core_strncpy_truncate<1024>(char (*param_1) [1024],char *param_2,ul
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl MSG_ReadValue<short>(msg_t *param_1,short *param_2)
+bool __cdecl MSG_ReadValue<short>(msg_t *msg,short *value)
 
 {
   uint uVar1;
@@ -546,19 +542,19 @@ bool __cdecl MSG_ReadValue<short>(msg_t *param_1,short *param_2)
   long64 local_res8;
   ulonglong uVar2;
   
-  uVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < (int)(uVar1 + 0x10)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < (int)(uVar1 + 0x10)) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
+  else if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_ReadBitsInternal(param_1,0x10,&local_res8);
-      *param_2 = (short)local_res8;
+      MSG_ReadBitsInternal(msg,0x10,&local_res8);
+      *value = (short)local_res8;
       return true;
     }
     uVar1 = (int)uVar1 >> 3;
     uVar2 = (ulonglong)uVar1;
-    if ((longlong)param_1->maxsize - 2U < (ulonglong)uVar1) {
+    if ((longlong)msg->maxsize - 2U < (ulonglong)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x129,
                          ASSERT_TYPE_ASSERT,
@@ -566,9 +562,8 @@ bool __cdecl MSG_ReadValue<short>(msg_t *param_1,short *param_2)
                          "dataByteOffset not in [0, msg->maxsize - sizeof( WordType )]\n\t%u not in [0, %u]"
                         );
     }
-    if ((param_1->splitData == (uchar *)0x0) ||
-       (uVar3 = param_1->cursize, uVar2 + 2 <= (ulonglong)uVar3)) {
-      local_res8._0_2_ = *(short *)(param_1->data + uVar2);
+    if ((msg->splitData == (uchar *)0x0) || (uVar3 = msg->cursize, uVar2 + 2 <= (ulonglong)uVar3)) {
+      local_res8._0_2_ = *(short *)(msg->data + uVar2);
     }
     else if (uVar1 < uVar3) {
       uVar3 = uVar3 - uVar1;
@@ -578,16 +573,16 @@ bool __cdecl MSG_ReadValue<short>(msg_t *param_1,short *param_2)
                            ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( sizeof( WordType ) )",
                            "%s < %s\n\t%u, %u");
       }
-      memcpy(&local_res8,param_1->data + uVar2,(ulonglong)uVar3);
-      memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar3),param_1->splitData,
+      memcpy(&local_res8,msg->data + uVar2,(ulonglong)uVar3);
+      memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar3),msg->splitData,
              (ulonglong)(2 - uVar3));
     }
     else {
-      local_res8._0_2_ = *(short *)(param_1->splitData + (uVar1 - uVar3));
+      local_res8._0_2_ = *(short *)(msg->splitData + (uVar1 - uVar3));
     }
-    *param_2 = (short)local_res8;
-    param_1->bit = param_1->bit + 0x10;
-    param_1->readcount = param_1->readcount + 2;
+    *value = (short)local_res8;
+    msg->bit = msg->bit + 0x10;
+    msg->readcount = msg->readcount + 2;
     return true;
   }
   return false;
@@ -598,7 +593,7 @@ bool __cdecl MSG_ReadValue<short>(msg_t *param_1,short *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl MSG_ReadValue<unsigned_short>(msg_t *param_1,ushort *param_2)
+bool __cdecl MSG_ReadValue<unsigned_short>(msg_t *msg,ushort *value)
 
 {
   uint uVar1;
@@ -606,19 +601,19 @@ bool __cdecl MSG_ReadValue<unsigned_short>(msg_t *param_1,ushort *param_2)
   ushort local_res8 [4];
   ulonglong uVar2;
   
-  uVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < (int)(uVar1 + 0x10)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < (int)(uVar1 + 0x10)) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
+  else if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_ReadBitsInternal(param_1,0x10,(long64 *)local_res8);
-      *param_2 = local_res8[0];
+      MSG_ReadBitsInternal(msg,0x10,(long64 *)local_res8);
+      *value = local_res8[0];
       return true;
     }
     uVar1 = (int)uVar1 >> 3;
     uVar2 = (ulonglong)uVar1;
-    if ((longlong)param_1->maxsize - 2U < (ulonglong)uVar1) {
+    if ((longlong)msg->maxsize - 2U < (ulonglong)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x129,
                          ASSERT_TYPE_ASSERT,
@@ -626,9 +621,8 @@ bool __cdecl MSG_ReadValue<unsigned_short>(msg_t *param_1,ushort *param_2)
                          "dataByteOffset not in [0, msg->maxsize - sizeof( WordType )]\n\t%u not in [0, %u]"
                         );
     }
-    if ((param_1->splitData == (uchar *)0x0) ||
-       (uVar3 = param_1->cursize, uVar2 + 2 <= (ulonglong)uVar3)) {
-      local_res8[0] = *(ushort *)(param_1->data + uVar2);
+    if ((msg->splitData == (uchar *)0x0) || (uVar3 = msg->cursize, uVar2 + 2 <= (ulonglong)uVar3)) {
+      local_res8[0] = *(ushort *)(msg->data + uVar2);
     }
     else if (uVar1 < uVar3) {
       uVar3 = uVar3 - uVar1;
@@ -638,16 +632,16 @@ bool __cdecl MSG_ReadValue<unsigned_short>(msg_t *param_1,ushort *param_2)
                            ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( sizeof( WordType ) )",
                            "%s < %s\n\t%u, %u");
       }
-      memcpy(local_res8,param_1->data + uVar2,(ulonglong)uVar3);
-      memcpy((void *)((longlong)local_res8 + (ulonglong)uVar3),param_1->splitData,
-             (ulonglong)(2 - uVar3));
+      memcpy(local_res8,msg->data + uVar2,(ulonglong)uVar3);
+      memcpy((void *)((longlong)local_res8 + (ulonglong)uVar3),msg->splitData,(ulonglong)(2 - uVar3)
+            );
     }
     else {
-      local_res8[0] = *(ushort *)(param_1->splitData + (uVar1 - uVar3));
+      local_res8[0] = *(ushort *)(msg->splitData + (uVar1 - uVar3));
     }
-    *param_2 = local_res8[0];
-    param_1->bit = param_1->bit + 0x10;
-    param_1->readcount = param_1->readcount + 2;
+    *value = local_res8[0];
+    msg->bit = msg->bit + 0x10;
+    msg->readcount = msg->readcount + 2;
     return true;
   }
   return false;
@@ -658,7 +652,7 @@ bool __cdecl MSG_ReadValue<unsigned_short>(msg_t *param_1,ushort *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl MSG_ReadValue<int>(msg_t *param_1,int *param_2)
+bool __cdecl MSG_ReadValue<int>(msg_t *msg,int *value)
 
 {
   uint uVar1;
@@ -666,19 +660,19 @@ bool __cdecl MSG_ReadValue<int>(msg_t *param_1,int *param_2)
   long64 local_res8;
   ulonglong uVar2;
   
-  uVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < (int)(uVar1 + 0x20)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < (int)(uVar1 + 0x20)) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
+  else if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_ReadBitsInternal(param_1,0x20,&local_res8);
-      *param_2 = (int)local_res8;
+      MSG_ReadBitsInternal(msg,0x20,&local_res8);
+      *value = (int)local_res8;
       return true;
     }
     uVar1 = (int)uVar1 >> 3;
     uVar2 = (ulonglong)uVar1;
-    if ((longlong)param_1->maxsize - 4U < (ulonglong)uVar1) {
+    if ((longlong)msg->maxsize - 4U < (ulonglong)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x129,
                          ASSERT_TYPE_ASSERT,
@@ -686,9 +680,8 @@ bool __cdecl MSG_ReadValue<int>(msg_t *param_1,int *param_2)
                          "dataByteOffset not in [0, msg->maxsize - sizeof( WordType )]\n\t%u not in [0, %u]"
                         );
     }
-    if ((param_1->splitData == (uchar *)0x0) ||
-       (uVar3 = param_1->cursize, uVar2 + 4 <= (ulonglong)uVar3)) {
-      local_res8._0_4_ = *(int *)(param_1->data + uVar2);
+    if ((msg->splitData == (uchar *)0x0) || (uVar3 = msg->cursize, uVar2 + 4 <= (ulonglong)uVar3)) {
+      local_res8._0_4_ = *(int *)(msg->data + uVar2);
     }
     else if (uVar1 < uVar3) {
       uVar3 = uVar3 - uVar1;
@@ -698,16 +691,16 @@ bool __cdecl MSG_ReadValue<int>(msg_t *param_1,int *param_2)
                            ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( sizeof( WordType ) )",
                            "%s < %s\n\t%u, %u");
       }
-      memcpy(&local_res8,param_1->data + uVar2,(ulonglong)uVar3);
-      memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar3),param_1->splitData,
+      memcpy(&local_res8,msg->data + uVar2,(ulonglong)uVar3);
+      memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar3),msg->splitData,
              (ulonglong)(4 - uVar3));
     }
     else {
-      local_res8._0_4_ = *(int *)(param_1->splitData + (uVar1 - uVar3));
+      local_res8._0_4_ = *(int *)(msg->splitData + (uVar1 - uVar3));
     }
-    *param_2 = (int)local_res8;
-    param_1->bit = param_1->bit + 0x20;
-    param_1->readcount = param_1->readcount + 4;
+    *value = (int)local_res8;
+    msg->bit = msg->bit + 0x20;
+    msg->readcount = msg->readcount + 4;
     return true;
   }
   return false;
@@ -718,7 +711,7 @@ bool __cdecl MSG_ReadValue<int>(msg_t *param_1,int *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl MSG_ReadValue<unsigned___int64>(msg_t *param_1,ulong64 *param_2)
+bool __cdecl MSG_ReadValue<unsigned___int64>(msg_t *msg,ulong64 *value)
 
 {
   uint uVar1;
@@ -726,19 +719,19 @@ bool __cdecl MSG_ReadValue<unsigned___int64>(msg_t *param_1,ulong64 *param_2)
   ulong64 local_res8;
   ulonglong uVar2;
   
-  uVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < (int)(uVar1 + 0x40)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < (int)(uVar1 + 0x40)) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
+  else if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_ReadBitsInternal(param_1,0x40,(long64 *)&local_res8);
-      *param_2 = local_res8;
+      MSG_ReadBitsInternal(msg,0x40,(long64 *)&local_res8);
+      *value = local_res8;
       return true;
     }
     uVar1 = (int)uVar1 >> 3;
     uVar2 = (ulonglong)uVar1;
-    if ((longlong)param_1->maxsize - 8U < (ulonglong)uVar1) {
+    if ((longlong)msg->maxsize - 8U < (ulonglong)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x129,
                          ASSERT_TYPE_ASSERT,
@@ -746,9 +739,8 @@ bool __cdecl MSG_ReadValue<unsigned___int64>(msg_t *param_1,ulong64 *param_2)
                          "dataByteOffset not in [0, msg->maxsize - sizeof( WordType )]\n\t%u not in [0, %u]"
                         );
     }
-    if ((param_1->splitData == (uchar *)0x0) ||
-       (uVar3 = param_1->cursize, uVar2 + 8 <= (ulonglong)uVar3)) {
-      local_res8 = *(ulong64 *)(param_1->data + uVar2);
+    if ((msg->splitData == (uchar *)0x0) || (uVar3 = msg->cursize, uVar2 + 8 <= (ulonglong)uVar3)) {
+      local_res8 = *(ulong64 *)(msg->data + uVar2);
     }
     else if (uVar1 < uVar3) {
       uVar3 = uVar3 - uVar1;
@@ -758,16 +750,16 @@ bool __cdecl MSG_ReadValue<unsigned___int64>(msg_t *param_1,ulong64 *param_2)
                            ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( sizeof( WordType ) )",
                            "%s < %s\n\t%u, %u");
       }
-      memcpy(&local_res8,param_1->data + uVar2,(ulonglong)uVar3);
-      memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar3),param_1->splitData,
+      memcpy(&local_res8,msg->data + uVar2,(ulonglong)uVar3);
+      memcpy((void *)((longlong)&local_res8 + (ulonglong)uVar3),msg->splitData,
              (ulonglong)(8 - uVar3));
     }
     else {
-      local_res8 = *(ulong64 *)(param_1->splitData + (uVar1 - uVar3));
+      local_res8 = *(ulong64 *)(msg->splitData + (uVar1 - uVar3));
     }
-    *param_2 = local_res8;
-    param_1->bit = param_1->bit + 0x40;
-    param_1->readcount = param_1->readcount + 8;
+    *value = local_res8;
+    msg->bit = msg->bit + 0x40;
+    msg->readcount = msg->readcount + 8;
     return true;
   }
   return false;
@@ -778,45 +770,45 @@ bool __cdecl MSG_ReadValue<unsigned___int64>(msg_t *param_1,ulong64 *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_CopyBits(msg_t *param_1,msg_t *param_2,uint param_3)
+void __cdecl MSG_CopyBits(msg_t *destMsg,msg_t *srcMsg,uint bitCount)
 
 {
-  uint uVar1;
+  uint bitCount_00;
   long64 local_res8;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (destMsg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(destMsg != nullptr)","%s");
   }
-  if (param_2 != (msg_t *)0x0) {
-    if ((param_2->splitSize + param_2->cursize) * 8 < (int)(param_2->bit + param_3)) {
-      param_2->overflowed = 1;
+  if (srcMsg != (msg_t *)0x0) {
+    if ((srcMsg->splitSize + srcMsg->cursize) * 8 < (int)(srcMsg->bit + bitCount)) {
+      srcMsg->overflowed = 1;
     }
-    else if (param_2->overflowed == 0) {
-      if (param_1->maxsize * 8 < (int)(param_1->bit + param_3)) {
-        param_1->overflowed = 1;
+    else if (srcMsg->overflowed == 0) {
+      if (destMsg->maxsize * 8 < (int)(destMsg->bit + bitCount)) {
+        destMsg->overflowed = 1;
       }
-      else if (param_1->overflowed == 0) {
+      else if (destMsg->overflowed == 0) {
         while( true ) {
-          if (param_3 == 0) {
+          if (bitCount == 0) {
             return;
           }
-          uVar1 = 0x20;
-          if (param_3 < 0x20) {
-            uVar1 = param_3;
+          bitCount_00 = 0x20;
+          if (bitCount < 0x20) {
+            bitCount_00 = bitCount;
           }
-          if ((uint)(param_2->maxsize * 8) < param_2->bit + uVar1) break;
-          MSG_ReadBitsInternal(param_2,uVar1,&local_res8);
-          if ((uint)(param_1->maxsize * 8) < param_1->bit + uVar1) {
+          if ((uint)(srcMsg->maxsize * 8) < srcMsg->bit + bitCount_00) break;
+          MSG_ReadBitsInternal(srcMsg,bitCount_00,&local_res8);
+          if ((uint)(destMsg->maxsize * 8) < destMsg->bit + bitCount_00) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x1e3,
                                ASSERT_TYPE_ASSERT,
                                "( (destMsg->bit + copyBitCount) ) <= ( static_cast<uint32_t>(destMsg->maxsize << 3) )"
                                ,"%s <= %s\n\t%u, %u");
           }
-          MSG_WriteBitsInternal(param_1,uVar1,local_res8);
-          param_3 = param_3 - uVar1;
+          MSG_WriteBitsInternal(destMsg,bitCount_00,local_res8);
+          bitCount = bitCount - bitCount_00;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x1e0,
@@ -840,22 +832,22 @@ void __cdecl MSG_CopyBits(msg_t *param_1,msg_t *param_2,uint param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_PeekByte(msg_t *param_1)
+int __cdecl MSG_PeekByte(msg_t *msg)
 
 {
   int iVar1;
   int iVar2;
   int local_res8 [2];
   
-  iVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < iVar1 + 8) {
-    param_1->overflowed = 1;
+  iVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < iVar1 + 8) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
-    iVar2 = param_1->readcount;
-    MSG_ReadBitsInternal(param_1,8,(long64 *)local_res8);
-    param_1->readcount = iVar2;
-    param_1->bit = iVar1;
+  else if (msg->overflowed == 0) {
+    iVar2 = msg->readcount;
+    MSG_ReadBitsInternal(msg,8,(long64 *)local_res8);
+    msg->readcount = iVar2;
+    msg->bit = iVar1;
     return local_res8[0];
   }
   return 0xff;
@@ -866,24 +858,24 @@ int __cdecl MSG_PeekByte(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_DiscardBits(msg_t *param_1,uint param_2)
+void __cdecl MSG_DiscardBits(msg_t *msg,uint bitCount)
 
 {
   int iVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x202,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  iVar1 = param_1->bit + param_2;
-  if ((param_1->splitSize + param_1->cursize) * 8 < iVar1) {
-    param_1->overflowed = 1;
+  iVar1 = msg->bit + bitCount;
+  if ((msg->splitSize + msg->cursize) * 8 < iVar1) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    param_1->bit = iVar1;
-    param_1->readcount = iVar1 + 7 >> 3;
+  if (msg->overflowed == 0) {
+    msg->bit = iVar1;
+    msg->readcount = iVar1 + 7 >> 3;
   }
   return;
 }
@@ -893,7 +885,7 @@ void __cdecl MSG_DiscardBits(msg_t *param_1,uint param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBitsAtOffset(msg_t *param_1,uint param_2,long64 param_3,uint param_4)
+void __cdecl MSG_WriteBitsAtOffset(msg_t *msg,uint bitOffset,long64 value,uint bitCount)
 
 {
   uint uVar1;
@@ -904,19 +896,19 @@ void __cdecl MSG_WriteBitsAtOffset(msg_t *param_1,uint param_2,long64 param_3,ui
   longlong lVar6;
   ulonglong uVar7;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x211,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if ((uint)param_1->bit < param_2) {
+  if ((uint)msg->bit < bitOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x212,
                        ASSERT_TYPE_ASSERT,"( bitOffset ) <= ( static_cast<uint32_t>(msg->bit) )",
                        "bitOffset not in [0, static_cast<uint32_t>(msg->bit)]\n\t%u not in [0, %u]")
     ;
   }
-  if ((uint)param_1->bit < param_2 + param_4) {
+  if ((uint)msg->bit < bitOffset + bitCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x213,
                        ASSERT_TYPE_ASSERT,
@@ -924,26 +916,26 @@ void __cdecl MSG_WriteBitsAtOffset(msg_t *param_1,uint param_2,long64 param_3,ui
                        "bitOffset + bitCount not in [0, static_cast<uint32_t>(msg->bit)]\n\t%u not in [0, %u]"
                       );
   }
-  uVar1 = param_1->maxsize - 8;
-  if ((int)(param_2 >> 3) < (int)uVar1) {
-    uVar1 = param_2 >> 3;
+  uVar1 = msg->maxsize - 8;
+  if ((int)(bitOffset >> 3) < (int)uVar1) {
+    uVar1 = bitOffset >> 3;
   }
-  if ((uint)param_1->maxsize <= uVar1) {
+  if ((uint)msg->maxsize <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x216,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( dataByteOffset ) < (unsigned)( msg->maxsize )",
                        "dataByteOffset doesn\'t index msg->maxsize\n\t%i not in [0, %i)");
   }
-  uVar3 = param_2 + uVar1 * -8;
+  uVar3 = bitOffset + uVar1 * -8;
   if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x219,
                        ASSERT_TYPE_ASSERT,"( dataBitOffset ) <= ( 63 )",
                        "dataBitOffset not in [0, 63]\n\t%u not in [0, %u]");
   }
-  uVar2 = param_4;
-  if (0x40 - uVar3 < param_4) {
+  uVar2 = bitCount;
+  if (0x40 - uVar3 < bitCount) {
     uVar2 = 0x40 - uVar3;
   }
   if (0x3f < uVar2 - 1) {
@@ -959,7 +951,7 @@ void __cdecl MSG_WriteBitsAtOffset(msg_t *param_1,uint param_2,long64 param_3,ui
     lVar6 = -1;
   }
   uVar7 = lVar6 << ((byte)uVar3 & 0x3f);
-  uVar5 = ~(-1L << ((byte)param_4 & 0x3f)) & param_3;
+  uVar5 = ~(-1L << ((byte)bitCount & 0x3f)) & value;
   uVar4 = uVar5 << ((byte)uVar3 & 0x3f);
   if ((~uVar7 & uVar4) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -967,22 +959,22 @@ void __cdecl MSG_WriteBitsAtOffset(msg_t *param_1,uint param_2,long64 param_3,ui
                        ASSERT_TYPE_ASSERT,
                        "(MSG_AndNot( writeValue << dataBitOffset, writeMask ) == 0)","%s");
   }
-  *(ulonglong *)(param_1->data + uVar1) = ~uVar7 & *(ulonglong *)(param_1->data + uVar1) | uVar4;
-  if (uVar2 < param_4) {
-    if (7 < param_4 - uVar2) {
+  *(ulonglong *)(msg->data + uVar1) = ~uVar7 & *(ulonglong *)(msg->data + uVar1) | uVar4;
+  if (uVar2 < bitCount) {
+    if (7 < bitCount - uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x229,
                          ASSERT_TYPE_ASSERT,"( highBitsCount ) < ( 8 )","%s < %s\n\t%i, %i");
     }
-    if ((uint)param_1->maxsize <= uVar1 + 8) {
+    if ((uint)msg->maxsize <= uVar1 + 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x22c,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( dataByteOffset ) < (unsigned)( msg->maxsize )",
                          "dataByteOffset doesn\'t index msg->maxsize\n\t%i not in [0, %i)");
     }
-    param_1->data[uVar1 + 8] =
-         -1 << ((byte)(param_4 - uVar2) & 0x1f) & param_1->data[uVar1 + 8] |
+    msg->data[uVar1 + 8] =
+         -1 << ((byte)(bitCount - uVar2) & 0x1f) & msg->data[uVar1 + 8] |
          (byte)((longlong)uVar5 >> ((byte)uVar2 & 0x3f));
   }
   return;
@@ -993,10 +985,10 @@ void __cdecl MSG_WriteBitsAtOffset(msg_t *param_1,uint param_2,long64 param_3,ui
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_GetUsedBitCount(msg_t *param_1)
+int __cdecl MSG_GetUsedBitCount(msg_t *msg)
 
 {
-  return param_1->bit;
+  return msg->bit;
 }
 
 
@@ -1004,21 +996,21 @@ int __cdecl MSG_GetUsedBitCount(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBit0(msg_t *param_1)
+void __cdecl MSG_WriteBit0(msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 1)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 1)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    param_1->data[(uint)((int)uVar1 >> 3)] =
-         param_1->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+  if (msg->overflowed == 0) {
+    msg->data[(uint)((int)uVar1 >> 3)] =
+         msg->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
+    msg->bit = msg->bit + 1;
+    msg->cursize = msg->bit + 7 >> 3;
   }
   return;
 }
@@ -1028,21 +1020,21 @@ void __cdecl MSG_WriteBit0(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBit1(msg_t *param_1)
+void __cdecl MSG_WriteBit1(msg_t *msg)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 1)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 1)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    param_1->data[(uint)((int)uVar1 >> 3)] =
-         param_1->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+  if (msg->overflowed == 0) {
+    msg->data[(uint)((int)uVar1 >> 3)] =
+         msg->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
+    msg->bit = msg->bit + 1;
+    msg->cursize = msg->bit + 7 >> 3;
   }
   return;
 }
@@ -1052,7 +1044,7 @@ void __cdecl MSG_WriteBit1(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBool(msg_t *param_1,bool param_2)
+void __cdecl MSG_WriteBool(msg_t *msg,bool b)
 
 {
   uint uVar1;
@@ -1060,31 +1052,31 @@ void __cdecl MSG_WriteBool(msg_t *param_1,bool param_2)
   int iVar3;
   byte *pbVar4;
   
-  uVar1 = param_1->bit;
-  iVar3 = param_1->maxsize << 3;
-  if (param_2) {
+  uVar1 = msg->bit;
+  iVar3 = msg->maxsize << 3;
+  if (b) {
     if (iVar3 < (int)(uVar1 + 1)) {
 LAB_1413dfd9b:
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
       return;
     }
-    if (param_1->overflowed != 0) {
+    if (msg->overflowed != 0) {
       return;
     }
-    pbVar4 = param_1->data + (uint)((int)uVar1 >> 3);
+    pbVar4 = msg->data + (uint)((int)uVar1 >> 3);
     bVar2 = *pbVar4 | (byte)(1 << (uVar1 & 7));
   }
   else {
     if (iVar3 < (int)(uVar1 + 1)) goto LAB_1413dfd9b;
-    if (param_1->overflowed != 0) {
+    if (msg->overflowed != 0) {
       return;
     }
-    pbVar4 = param_1->data + (uint)((int)uVar1 >> 3);
+    pbVar4 = msg->data + (uint)((int)uVar1 >> 3);
     bVar2 = *pbVar4 & ~(byte)(1 << (uVar1 & 7));
   }
   *pbVar4 = bVar2;
-  param_1->bit = param_1->bit + 1;
-  param_1->cursize = param_1->bit + 7 >> 3;
+  msg->bit = msg->bit + 1;
+  msg->cursize = msg->bit + 7 >> 3;
   return;
 }
 
@@ -1093,20 +1085,20 @@ LAB_1413dfd9b:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBits(msg_t *param_1,long64 param_2,uint param_3)
+void __cdecl MSG_WriteBits(msg_t *msg,long64 value,uint width)
 
 {
-  if (0x40 < param_3) {
+  if (0x40 < width) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,"( width ) <= ( 64 )","%s <= %s\n\t%u, %u");
   }
-  if (param_1->maxsize << 3 < (int)(param_1->bit + param_3)) {
-    param_1->overflowed = 1;
+  if (msg->maxsize << 3 < (int)(msg->bit + width)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
-    MSG_WriteBitsInternal(param_1,param_3,~(-1L << ((byte)param_3 & 0x3f)) & param_2);
+  if (msg->overflowed == 0) {
+    MSG_WriteBitsInternal(msg,width,~(-1L << ((byte)width & 0x3f)) & value);
   }
   return;
 }
@@ -1116,24 +1108,24 @@ void __cdecl MSG_WriteBits(msg_t *param_1,long64 param_2,uint param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteByte(msg_t *param_1,long64 param_2)
+void __cdecl MSG_WriteByte(msg_t *msg,long64 value)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 8)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 8)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,8,param_2 & 0xff);
+      MSG_WriteBitsInternal(msg,8,value & 0xff);
       return;
     }
-    param_1->data[(uint)((int)uVar1 >> 3)] = (uchar)param_2;
-    param_1->bit = param_1->bit + 8;
-    param_1->cursize = param_1->cursize + 1;
+    msg->data[(uint)((int)uVar1 >> 3)] = (uchar)value;
+    msg->bit = msg->bit + 8;
+    msg->cursize = msg->cursize + 1;
   }
   return;
 }
@@ -1143,47 +1135,47 @@ void __cdecl MSG_WriteByte(msg_t *param_1,long64 param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteData(msg_t *param_1,void *param_2,int param_3)
+void __cdecl MSG_WriteData(msg_t *msg,void *data,int length)
 
 {
   int iVar1;
   ulonglong uVar2;
   uint uVar3;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x344,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_2 != (void *)0x0) {
-    if (param_1->readOnly == 0) {
-      uVar3 = param_1->bit;
-      if (param_1->maxsize << 3 < (int)(uVar3 + param_3 * 8)) {
-        param_1->overflowed = 1;
+  if (data != (void *)0x0) {
+    if (msg->readOnly == 0) {
+      uVar3 = msg->bit;
+      if (msg->maxsize << 3 < (int)(uVar3 + length * 8)) {
+        msg->overflowed = 1;
       }
-      else if (param_1->overflowed == 0) {
+      else if (msg->overflowed == 0) {
         if ((uVar3 & 7) == 0) {
-          memcpy(param_1->data + (uint)((int)uVar3 >> 3),param_2,(longlong)param_3);
-          param_1->bit = param_1->bit + param_3 * 8;
-          param_1->cursize = param_1->bit + 7 >> 3;
+          memcpy(msg->data + (uint)((int)uVar3 >> 3),data,(longlong)length);
+          msg->bit = msg->bit + length * 8;
+          msg->cursize = msg->bit + 7 >> 3;
         }
         else {
-          uVar2 = (ulonglong)(longlong)param_3 >> 2;
+          uVar2 = (ulonglong)(longlong)length >> 2;
           iVar1 = (int)uVar2;
           if (0 < iVar1) {
             uVar2 = uVar2 & 0xffffffff;
             do {
-              MSG_WriteBitsInternal(param_1,0x20,(longlong)*(int *)param_2);
-              param_2 = (void *)((longlong)param_2 + 4);
+              MSG_WriteBitsInternal(msg,0x20,(longlong)*(int *)data);
+              data = (void *)((longlong)data + 4);
               uVar2 = uVar2 - 1;
             } while (uVar2 != 0);
           }
-          uVar3 = param_3 + iVar1 * -4;
+          uVar3 = length + iVar1 * -4;
           if (0 < (int)uVar3) {
             uVar2 = (ulonglong)uVar3;
             do {
-              MSG_WriteBitsInternal(param_1,8,(ulonglong)*(byte *)param_2);
-              param_2 = (void *)((longlong)param_2 + 1);
+              MSG_WriteBitsInternal(msg,8,(ulonglong)*(byte *)data);
+              data = (void *)((longlong)data + 1);
               uVar2 = uVar2 - 1;
             } while (uVar2 != 0);
           }
@@ -1205,66 +1197,66 @@ void __cdecl MSG_WriteData(msg_t *param_1,void *param_2,int param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteData_Compress(msg_t *param_1,void *param_2,int param_3)
+void __cdecl MSG_WriteData_Compress(msg_t *msg,void *data,int length)
 
 {
   uint uVar1;
+  int maxOutputSize;
   int iVar2;
-  int iVar3;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x36c,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x36d,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (param_1->splitData != (uchar *)0x0) {
+  if (msg->splitData != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x36e,
                        ASSERT_TYPE_ASSERT,"(msg->splitData == nullptr)","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  param_1->bit = param_1->cursize << 3;
-  iVar2 = LZ4_compressBound(param_3);
-  if (iVar2 < 1) {
+  msg->bit = msg->cursize << 3;
+  maxOutputSize = LZ4_compressBound(length);
+  if (maxOutputSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"( compressBound ) > ( 0 )","%s > %s\n\t%i, %i");
   }
-  if (param_1->maxsize << 3 < param_1->bit + 0x20 + iVar2 * 8) {
-    param_1->overflowed = 1;
+  if (msg->maxsize << 3 < msg->bit + 0x20 + maxOutputSize * 8) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
-    if (param_1->bit != param_1->cursize * 8) {
+  else if (msg->overflowed == 0) {
+    if (msg->bit != msg->cursize * 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x380,
                          ASSERT_TYPE_ASSERT,"( msg->bit ) == ( msg->cursize << 3 )",
                          "%s == %s\n\t%i, %i");
     }
-    uVar1 = param_1->cursize;
-    iVar3 = LZ4_compress_default(param_2,(char *)(param_1->data + (uVar1 + 4)),param_3,iVar2);
-    if (iVar3 < 1) {
+    uVar1 = msg->cursize;
+    iVar2 = LZ4_compress_default(data,(char *)(msg->data + (uVar1 + 4)),length,maxOutputSize);
+    if (iVar2 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x388,
                          ASSERT_TYPE_ASSERT,"","MSG_WriteData_Compress: Compression failed");
     }
-    if (iVar2 < iVar3) {
+    if (maxOutputSize < iVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x38d,
                          ASSERT_TYPE_ASSERT,"( writtenBytes ) <= ( compressBound )",
                          "%s <= %s\n\t%i, %i");
     }
-    *(int *)(param_1->data + uVar1) = iVar3;
-    param_1->cursize = param_1->cursize + iVar3 + 4;
-    param_1->bit = param_1->cursize * 8;
+    *(int *)(msg->data + uVar1) = iVar2;
+    msg->cursize = msg->cursize + iVar2 + 4;
+    msg->bit = msg->cursize * 8;
   }
   return;
 }
@@ -1274,24 +1266,24 @@ void __cdecl MSG_WriteData_Compress(msg_t *param_1,void *param_2,int param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteShort(msg_t *param_1,int param_2)
+void __cdecl MSG_WriteShort(msg_t *msg,int value)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 0x10)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 0x10)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,0x10,(longlong)(short)param_2);
+      MSG_WriteBitsInternal(msg,0x10,(longlong)(short)value);
       return;
     }
-    *(short *)(param_1->data + (uint)((int)uVar1 >> 3)) = (short)param_2;
-    param_1->bit = param_1->bit + 0x10;
-    param_1->cursize = param_1->cursize + 2;
+    *(short *)(msg->data + (uint)((int)uVar1 >> 3)) = (short)value;
+    msg->bit = msg->bit + 0x10;
+    msg->cursize = msg->cursize + 2;
   }
   return;
 }
@@ -1301,24 +1293,24 @@ void __cdecl MSG_WriteShort(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteLong(msg_t *param_1,int param_2)
+void __cdecl MSG_WriteLong(msg_t *msg,int value)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 0x20)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 0x20)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,0x20,(longlong)param_2);
+      MSG_WriteBitsInternal(msg,0x20,(longlong)value);
       return;
     }
-    *(int *)(param_1->data + (uint)((int)uVar1 >> 3)) = param_2;
-    param_1->bit = param_1->bit + 0x20;
-    param_1->cursize = param_1->cursize + 4;
+    *(int *)(msg->data + (uint)((int)uVar1 >> 3)) = value;
+    msg->bit = msg->bit + 0x20;
+    msg->cursize = msg->cursize + 4;
   }
   return;
 }
@@ -1328,29 +1320,29 @@ void __cdecl MSG_WriteLong(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteFloat(msg_t *param_1,float param_2)
+void __cdecl MSG_WriteFloat(msg_t *sb,float f)
 
 {
   uint uVar1;
   
-  if (param_2 == -NAN) {
+  if (f == -NAN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x3eb,
                        ASSERT_TYPE_ASSERT,"( dat.l != -1 )","%s");
   }
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 0x20)) {
-    param_1->overflowed = 1;
+  uVar1 = sb->bit;
+  if (sb->maxsize << 3 < (int)(uVar1 + 0x20)) {
+    sb->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (sb->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,0x20,(longlong)(int)param_2);
+      MSG_WriteBitsInternal(sb,0x20,(longlong)(int)f);
       return;
     }
-    *(float *)(param_1->data + (uint)((int)uVar1 >> 3)) = param_2;
-    param_1->bit = param_1->bit + 0x20;
-    param_1->cursize = param_1->cursize + 4;
+    *(float *)(sb->data + (uint)((int)uVar1 >> 3)) = f;
+    sb->bit = sb->bit + 0x20;
+    sb->cursize = sb->cursize + 4;
   }
   return;
 }
@@ -1360,7 +1352,7 @@ void __cdecl MSG_WriteFloat(msg_t *param_1,float param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteVec3(msg_t *param_1,vec3_t *param_2)
+void __cdecl MSG_WriteVec3(msg_t *sb,vec3_t *v)
 
 {
   float fVar1;
@@ -1376,24 +1368,24 @@ void __cdecl MSG_WriteVec3(msg_t *param_1,vec3_t *param_2)
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar1 = param_2->v[0];
+    fVar1 = v->v[0];
     if (fVar1 == -NAN) break;
-    uVar2 = param_1->bit;
-    if (param_1->maxsize << 3 < (int)(uVar2 + 0x20)) {
-      param_1->overflowed = 1;
+    uVar2 = sb->bit;
+    if (sb->maxsize << 3 < (int)(uVar2 + 0x20)) {
+      sb->overflowed = 1;
     }
-    else if (param_1->overflowed == 0) {
+    else if (sb->overflowed == 0) {
       if ((uVar2 & 7) == 0) {
-        *(float *)(param_1->data + (uint)((int)uVar2 >> 3)) = fVar1;
-        param_1->bit = param_1->bit + 0x20;
-        param_1->cursize = param_1->cursize + 4;
+        *(float *)(sb->data + (uint)((int)uVar2 >> 3)) = fVar1;
+        sb->bit = sb->bit + 0x20;
+        sb->cursize = sb->cursize + 4;
       }
       else {
-        MSG_WriteBitsInternal(param_1,0x20,(longlong)(int)fVar1);
+        MSG_WriteBitsInternal(sb,0x20,(longlong)(int)fVar1);
       }
     }
     uVar3 = uVar3 + 1;
-    param_2 = (vec3_t *)(param_2->v + 1);
+    v = (vec3_t *)(v->v + 1);
     if (2 < (int)uVar3) {
       return;
     }
@@ -1408,24 +1400,24 @@ void __cdecl MSG_WriteVec3(msg_t *param_1,vec3_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteInt64(msg_t *param_1,ulong64 param_2)
+void __cdecl MSG_WriteInt64(msg_t *msg,ulong64 value)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 0x40)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if (msg->maxsize << 3 < (int)(uVar1 + 0x40)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,0x40,param_2);
+      MSG_WriteBitsInternal(msg,0x40,value);
       return;
     }
-    *(ulong64 *)(param_1->data + (uint)((int)uVar1 >> 3)) = param_2;
-    param_1->bit = param_1->bit + 0x40;
-    param_1->cursize = param_1->cursize + 8;
+    *(ulong64 *)(msg->data + (uint)((int)uVar1 >> 3)) = value;
+    msg->bit = msg->bit + 0x40;
+    msg->cursize = msg->cursize + 8;
   }
   return;
 }
@@ -1437,30 +1429,30 @@ void __cdecl MSG_WriteInt64(msg_t *param_1,ulong64 param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteString(msg_t *param_1,char *param_2)
+void __cdecl MSG_WriteString(msg_t *sb,char *s)
 
 {
   ulonglong uVar1;
-  int iVar3;
+  int length;
   undefined1 auStackY_468 [32];
   char local_418 [1024];
   ulonglong local_18;
   ulonglong uVar2;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_468;
-  if (param_2 == (char *)0x0) {
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x425,
                        ASSERT_TYPE_ASSERT,"( s )","%s");
   }
-  if (param_1->readOnly == 0) {
+  if (sb->readOnly == 0) {
     uVar1 = 0xffffffffffffffff;
     do {
       uVar2 = uVar1;
       uVar1 = uVar2 + 1;
-    } while (param_2[uVar1] != '\0');
+    } while (s[uVar1] != '\0');
     if (uVar1 < 0x400) {
-      iVar3 = (int)(uVar2 + 2);
+      length = (int)(uVar2 + 2);
       if ((0x7fffffffffffffff < uVar2 + 2) || (0xffffffff < uVar2 + 0x80000002)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1468,12 +1460,12 @@ void __cdecl MSG_WriteString(msg_t *param_1,char *param_2)
       }
     }
     else {
-      Core_strncpy_truncate(local_418,0x400,param_2,0x380);
+      Core_strncpy_truncate(local_418,0x400,s,0x380);
       Com_PrintError(0x19,"MSG_WriteString: MAX_STRING_CHARS for \"%s...\"\n");
-      iVar3 = 1;
-      param_2 = "/0";
+      length = 1;
+      s = "/0";
     }
-    MSG_WriteData(param_1,param_2,iVar3);
+    MSG_WriteData(sb,s,length);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1486,60 +1478,60 @@ void __cdecl MSG_WriteString(msg_t *param_1,char *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteBigString(msg_t *param_1,char *param_2)
+void __cdecl MSG_WriteBigString(msg_t *msg,char *s)
 
 {
   byte bVar1;
   uint uVar2;
   int iVar3;
   
-  if (param_2 == (char *)0x0) {
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,"( s )","%s");
   }
-  if (param_1->readOnly != 0) {
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"( !msg->readOnly )","%s");
   }
-  iVar3 = param_1->overflowed;
+  iVar3 = msg->overflowed;
   do {
     if (iVar3 != 0) {
       return;
     }
-    uVar2 = param_1->bit;
-    bVar1 = *param_2;
-    iVar3 = param_1->maxsize << 3;
+    uVar2 = msg->bit;
+    bVar1 = *s;
+    iVar3 = msg->maxsize << 3;
     if (bVar1 == 0x92) {
       if (iVar3 < (int)(uVar2 + 8)) {
-        param_1->overflowed = 1;
+        msg->overflowed = 1;
       }
       else if ((uVar2 & 7) == 0) {
-        param_1->data[(uint)((int)uVar2 >> 3)] = '\'';
+        msg->data[(uint)((int)uVar2 >> 3)] = '\'';
 LAB_1413df4d3:
-        param_1->bit = param_1->bit + 8;
-        param_1->cursize = param_1->cursize + 1;
+        msg->bit = msg->bit + 8;
+        msg->cursize = msg->cursize + 1;
       }
       else {
-        MSG_WriteBitsInternal(param_1,8,0x27);
+        MSG_WriteBitsInternal(msg,8,0x27);
       }
     }
     else if (iVar3 < (int)(uVar2 + 8)) {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
     }
     else {
       if ((uVar2 & 7) == 0) {
-        param_1->data[(uint)((int)uVar2 >> 3)] = bVar1;
+        msg->data[(uint)((int)uVar2 >> 3)] = bVar1;
         goto LAB_1413df4d3;
       }
-      MSG_WriteBitsInternal(param_1,8,(ulonglong)bVar1);
+      MSG_WriteBitsInternal(msg,8,(ulonglong)bVar1);
     }
-    if (*param_2 == 0) {
+    if (*s == 0) {
       return;
     }
-    iVar3 = param_1->overflowed;
-    param_2 = param_2 + 1;
+    iVar3 = msg->overflowed;
+    s = s + 1;
   } while( true );
 }
 
@@ -1548,29 +1540,29 @@ LAB_1413df4d3:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteAngle(msg_t *param_1,float param_2)
+void __cdecl MSG_WriteAngle(msg_t *sb,float f)
 
 {
   uint uVar1;
   
-  if (param_1->readOnly != 0) {
+  if (sb->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x47a,
                        ASSERT_TYPE_ASSERT,"( !sb->readOnly )","%s");
   }
-  uVar1 = param_1->bit;
-  if (param_1->maxsize << 3 < (int)(uVar1 + 8)) {
-    param_1->overflowed = 1;
+  uVar1 = sb->bit;
+  if (sb->maxsize << 3 < (int)(uVar1 + 8)) {
+    sb->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (sb->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,8,(ulonglong)((int)(param_2 * 0.7111111) & 0xff));
+      MSG_WriteBitsInternal(sb,8,(ulonglong)((int)(f * 0.7111111) & 0xff));
       return;
     }
-    param_1->data[(uint)((int)uVar1 >> 3)] = (uchar)(int)(param_2 * 0.7111111);
-    param_1->bit = param_1->bit + 8;
-    param_1->cursize = param_1->cursize + 1;
+    sb->data[(uint)((int)uVar1 >> 3)] = (uchar)(int)(f * 0.7111111);
+    sb->bit = sb->bit + 8;
+    sb->cursize = sb->cursize + 1;
   }
   return;
 }
@@ -1580,36 +1572,36 @@ void __cdecl MSG_WriteAngle(msg_t *param_1,float param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteAngle16(msg_t *param_1,float param_2)
+void __cdecl MSG_WriteAngle16(msg_t *sb,float f)
 
 {
   uint uVar1;
   short sVar2;
   undefined1 auVar3 [16];
   
-  if (param_1->readOnly != 0) {
+  if (sb->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"( !sb->readOnly )","%s");
   }
-  uVar1 = param_1->bit;
+  uVar1 = sb->bit;
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
-  auVar3._0_4_ = param_2 * 182.04445 + 0.5;
+  auVar3._0_4_ = f * 182.04445 + 0.5;
   auVar3._12_4_ = 0;
   auVar3 = vroundss_avx(ZEXT816(0),auVar3,1);
-  if (param_1->maxsize << 3 < (int)(uVar1 + 0x10)) {
-    param_1->overflowed = 1;
+  if (sb->maxsize << 3 < (int)(uVar1 + 0x10)) {
+    sb->overflowed = 1;
     return;
   }
-  if (param_1->overflowed == 0) {
+  if (sb->overflowed == 0) {
     sVar2 = (short)(int)auVar3._0_4_;
     if ((uVar1 & 7) != 0) {
-      MSG_WriteBitsInternal(param_1,0x10,(longlong)sVar2);
+      MSG_WriteBitsInternal(sb,0x10,(longlong)sVar2);
       return;
     }
-    *(short *)(param_1->data + (uint)((int)uVar1 >> 3)) = sVar2;
-    param_1->bit = param_1->bit + 0x10;
-    param_1->cursize = param_1->cursize + 2;
+    *(short *)(sb->data + (uint)((int)uVar1 >> 3)) = sVar2;
+    sb->bit = sb->bit + 0x10;
+    sb->cursize = sb->cursize + 2;
   }
   return;
 }
@@ -1619,17 +1611,16 @@ void __cdecl MSG_WriteAngle16(msg_t *param_1,float param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-MSG_WriteRangedFloatBits(msg_t *param_1,float param_2,float param_3,float param_4,int param_5)
+void __cdecl MSG_WriteRangedFloatBits(msg_t *sb,float f,float begin,float end,int bits)
 
 {
   uint uVar1;
   uint uVar2;
   float fVar3;
   
-  fVar3 = (float)((1 << ((byte)param_5 & 0x1f)) + -1);
+  fVar3 = (float)((1 << ((byte)bits & 0x1f)) + -1);
   uVar2 = (uint)fVar3;
-  uVar1 = (uint)((fVar3 / (param_4 - param_3)) * (param_2 - param_3) + 0.5);
+  uVar1 = (uint)((fVar3 / (end - begin)) * (f - begin) + 0.5);
   if ((int)uVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
@@ -1641,7 +1632,7 @@ MSG_WriteRangedFloatBits(msg_t *param_1,float param_2,float param_3,float param_
   if ((int)uVar1 < 0) {
     uVar1 = 0;
   }
-  MSG_WriteBits(param_1,(ulonglong)uVar1,param_5);
+  MSG_WriteBits(sb,(ulonglong)uVar1,bits);
   return;
 }
 
@@ -1667,7 +1658,7 @@ MSG_WriteRangedFloatBits(msg_t *param_1,float param_2,float param_3,float param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
+void __cdecl MSG_WriteWeapon(msg_t *msg,Weapon *weapon)
 
 {
   uint uVar1;
@@ -1692,21 +1683,21 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_148 = param_1;
-  if (param_1 == (msg_t *)0x0) {
+  local_148 = msg;
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x4a0,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
   uVar5 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_WEAPON);
   uVar6 = BG_GetNumWeapons();
-  if (param_2->weaponIdx < uVar6) {
-    pWVar8 = BG_WeaponCompleteDef(param_2,false);
+  if (weapon->weaponIdx < uVar6) {
+    pWVar8 = BG_WeaponCompleteDef(weapon,false);
     local_150 = pWVar8;
-    MSG_WriteBits(param_1,(ulonglong)param_2->weaponIdx,uVar5);
+    MSG_WriteBits(msg,(ulonglong)weapon->weaponIdx,uVar5);
     uVar5 = BG_Camo_GetCamoCount();
-    if ((uVar5 == 0) || (bVar3 = BG_WeaponCanAcceptCamo(param_2), !bVar3)) {
-      if (param_2->weaponCamo != '\0') {
+    if ((uVar5 == 0) || (bVar3 = BG_WeaponCanAcceptCamo(weapon), !bVar3)) {
+      if (weapon->weaponCamo != '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x4bd,
                            ASSERT_TYPE_ASSERT,"(weapon.weaponCamo == 0)","%s");
@@ -1723,7 +1714,7 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
                            "camoBitCount not in [1, sizeof( weapon.weaponCamo ) * 8]\n\t%i not in [%i, %i]"
                           );
       }
-      MSG_WriteBits(param_1,(ulonglong)param_2->weaponCamo,uVar5);
+      MSG_WriteBits(msg,(ulonglong)weapon->weaponCamo,uVar5);
     }
     AVar11 = ATT_SLOT_RECEIVER;
     lVar9 = 0;
@@ -1743,32 +1734,32 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
                              "attListBitCount not in [1, static_cast<int>( Com_GetWeaponPrimaryAttachmentSlotSize( slot ) )]\n\t%i not in [%i, %i]"
                             );
         }
-        uVar4 = BG_Weapon_GetPrimaryAttachmentIndex(param_2,local_158);
-        MSG_WriteBits(param_1,(ulonglong)uVar4,uVar5);
-        uVar5 = param_1->bit;
-        iVar7 = param_1->maxsize << 3;
-        if (param_2->attachmentVariationIndices[lVar9] == '\0') {
+        uVar4 = BG_Weapon_GetPrimaryAttachmentIndex(weapon,local_158);
+        MSG_WriteBits(msg,(ulonglong)uVar4,uVar5);
+        uVar5 = msg->bit;
+        iVar7 = msg->maxsize << 3;
+        if (weapon->attachmentVariationIndices[lVar9] == '\0') {
           if (iVar7 < (int)(uVar5 + 1)) {
-            param_1->overflowed = 1;
+            msg->overflowed = 1;
           }
-          else if (param_1->overflowed == 0) {
-            param_1->data[(uint)((int)uVar5 >> 3)] =
-                 param_1->data[(uint)((int)uVar5 >> 3)] & ~(byte)(1 << (uVar5 & 7));
-            param_1->bit = param_1->bit + 1;
-            param_1->cursize = param_1->bit + 7 >> 3;
+          else if (msg->overflowed == 0) {
+            msg->data[(uint)((int)uVar5 >> 3)] =
+                 msg->data[(uint)((int)uVar5 >> 3)] & ~(byte)(1 << (uVar5 & 7));
+            msg->bit = msg->bit + 1;
+            msg->cursize = msg->bit + 7 >> 3;
           }
         }
         else {
           if (iVar7 < (int)(uVar5 + 1)) {
-            param_1->overflowed = 1;
+            msg->overflowed = 1;
           }
-          else if (param_1->overflowed == 0) {
-            param_1->data[(uint)((int)uVar5 >> 3)] =
-                 param_1->data[(uint)((int)uVar5 >> 3)] | (byte)(1 << (uVar5 & 7));
-            param_1->bit = param_1->bit + 1;
-            param_1->cursize = param_1->bit + 7 >> 3;
+          else if (msg->overflowed == 0) {
+            msg->data[(uint)((int)uVar5 >> 3)] =
+                 msg->data[(uint)((int)uVar5 >> 3)] | (byte)(1 << (uVar5 & 7));
+            msg->bit = msg->bit + 1;
+            msg->cursize = msg->bit + 7 >> 3;
           }
-          MSG_WriteBits(param_1,(ulonglong)param_2->attachmentVariationIndices[lVar9],4);
+          MSG_WriteBits(msg,(ulonglong)weapon->attachmentVariationIndices[lVar9],4);
         }
       }
       pWVar8 = local_150;
@@ -1787,7 +1778,7 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
                            "otherBitCount not in [1, sizeof( weapon.weaponOthers ) * 8]\n\t%i not in [%i, %i]"
                           );
       }
-      MSG_WriteBits(param_1,(ulonglong)param_2->weaponOthers,uVar5);
+      MSG_WriteBits(msg,(ulonglong)weapon->weaponOthers,uVar5);
       uVar5 = 0;
       if (pWVar8->attachments[0xd].attachmentCount != 0) {
         do {
@@ -1814,30 +1805,30 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
                                "attachmentId doesn\'t index WEAPON_ATTACHMENT_ID_COUNT\n\t%i not in [0, %i)"
                               );
           }
-          uVar1 = param_1->bit;
-          iVar7 = param_1->maxsize << 3;
-          if (param_2->attachmentVariationIndices[uVar6 & 0xff] == 0) {
+          uVar1 = msg->bit;
+          iVar7 = msg->maxsize << 3;
+          if (weapon->attachmentVariationIndices[uVar6 & 0xff] == 0) {
             if (iVar7 < (int)(uVar1 + 1)) {
-              param_1->overflowed = 1;
+              msg->overflowed = 1;
             }
-            else if (param_1->overflowed == 0) {
-              param_1->data[(uint)((int)uVar1 >> 3)] =
-                   param_1->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
-              param_1->bit = param_1->bit + 1;
-              param_1->cursize = param_1->bit + 7 >> 3;
+            else if (msg->overflowed == 0) {
+              msg->data[(uint)((int)uVar1 >> 3)] =
+                   msg->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
+              msg->bit = msg->bit + 1;
+              msg->cursize = msg->bit + 7 >> 3;
             }
           }
           else {
             if (iVar7 < (int)(uVar1 + 1)) {
-              param_1->overflowed = 1;
+              msg->overflowed = 1;
             }
-            else if (param_1->overflowed == 0) {
-              param_1->data[(uint)((int)uVar1 >> 3)] =
-                   param_1->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
-              param_1->bit = param_1->bit + 1;
-              param_1->cursize = param_1->bit + 7 >> 3;
+            else if (msg->overflowed == 0) {
+              msg->data[(uint)((int)uVar1 >> 3)] =
+                   msg->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
+              msg->bit = msg->bit + 1;
+              msg->cursize = msg->bit + 7 >> 3;
             }
-            MSG_WriteBits(param_1,(ulonglong)param_2->attachmentVariationIndices[uVar6 & 0xff],4);
+            MSG_WriteBits(msg,(ulonglong)weapon->attachmentVariationIndices[uVar6 & 0xff],4);
           }
           uVar5 = uVar5 + 1;
         } while (uVar5 < pWVar8->attachments[0xd].attachmentCount);
@@ -1845,35 +1836,35 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
     }
     uVar5 = 0;
     lVar9 = 4;
-    pWVar13 = param_2;
+    pWVar13 = weapon;
     do {
       pWVar13 = (Weapon *)pWVar13->stickerIndices;
-      uVar6 = param_1->bit;
+      uVar6 = msg->bit;
       uVar4 = *(ushort *)pWVar13;
-      iVar7 = param_1->maxsize << 3;
+      iVar7 = msg->maxsize << 3;
       if (uVar4 == 0) {
         if (iVar7 < (int)(uVar6 + 1)) {
-          param_1->overflowed = 1;
+          msg->overflowed = 1;
         }
-        else if (param_1->overflowed == 0) {
-          param_1->data[(uint)((int)uVar6 >> 3)] =
-               param_1->data[(uint)((int)uVar6 >> 3)] & ~(byte)(1 << (uVar6 & 7));
-          param_1->bit = param_1->bit + 1;
-          param_1->cursize = param_1->bit + 7 >> 3;
+        else if (msg->overflowed == 0) {
+          msg->data[(uint)((int)uVar6 >> 3)] =
+               msg->data[(uint)((int)uVar6 >> 3)] & ~(byte)(1 << (uVar6 & 7));
+          msg->bit = msg->bit + 1;
+          msg->cursize = msg->bit + 7 >> 3;
         }
       }
       else {
         if (iVar7 < (int)(uVar6 + 1)) {
-          param_1->overflowed = 1;
+          msg->overflowed = 1;
         }
-        else if (param_1->overflowed == 0) {
-          param_1->data[(uint)((int)uVar6 >> 3)] =
-               param_1->data[(uint)((int)uVar6 >> 3)] | (byte)(1 << (uVar6 & 7));
-          param_1->bit = param_1->bit + 1;
-          param_1->cursize = param_1->bit + 7 >> 3;
+        else if (msg->overflowed == 0) {
+          msg->data[(uint)((int)uVar6 >> 3)] =
+               msg->data[(uint)((int)uVar6 >> 3)] | (byte)(1 << (uVar6 & 7));
+          msg->bit = msg->bit + 1;
+          msg->cursize = msg->bit + 7 >> 3;
         }
         uVar6 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_STICKER);
-        MSG_WriteBits(param_1,(ulonglong)uVar4,uVar6);
+        MSG_WriteBits(msg,(ulonglong)uVar4,uVar6);
       }
       lVar9 = lVar9 + -1;
     } while (lVar9 != 0);
@@ -1888,9 +1879,9 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
                            "lootVariantBitCount not in [1, sizeof( weapon.weaponLootId ) * 8]\n\t%i not in [%i, %i]"
                           );
       }
-      MSG_WriteBits(param_1,(ulonglong)param_2->weaponLootId,uVar6);
+      MSG_WriteBits(msg,(ulonglong)weapon->weaponLootId,uVar6);
     }
-    uVar6 = BG_GetAllWeaponAttachments(param_2,local_138);
+    uVar6 = BG_GetAllWeaponAttachments(weapon,local_138);
     if (uVar6 != 0) {
       ppWVar12 = local_138;
       uVar10 = (ulonglong)uVar6;
@@ -1903,7 +1894,7 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
         }
         uVar6 = uVar5;
         if (pWVar2->numReticles != 0) {
-          if (pWVar2->numReticles <= (uint)param_2->scopeVariation) {
+          if (pWVar2->numReticles <= (uint)weapon->scopeVariation) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x517,
                                ASSERT_TYPE_ASSERT,
@@ -1932,17 +1923,17 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
                              "reticleBitCount not in [1, sizeof( weapon.scopeVariation ) * 8]\n\t%i not in [%i, %i]"
                             );
         }
-        MSG_WriteBits(local_148,(ulonglong)param_2->scopeVariation,uVar5);
+        MSG_WriteBits(local_148,(ulonglong)weapon->scopeVariation,uVar5);
       }
     }
-    if (param_2->weaponClientLoadout != 0) {
+    if (weapon->weaponClientLoadout != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x528,
                          ASSERT_TYPE_ASSERT,"(weapon.weaponClientLoadout == 0)","%s");
     }
   }
   else {
-    MSG_WriteBits(param_1,0,uVar5);
+    MSG_WriteBits(msg,0,uVar5);
   }
   return;
 }
@@ -1952,38 +1943,38 @@ void __cdecl MSG_WriteWeapon(msg_t *param_1,Weapon *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDeltaWeapon(msg_t *param_1,Weapon *param_2,Weapon *param_3)
+void __cdecl MSG_WriteDeltaWeapon(msg_t *msg,Weapon *from,Weapon *to)
 
 {
   uint uVar1;
   int iVar2;
   int iVar3;
   
-  uVar1 = param_1->bit;
-  iVar3 = param_1->maxsize << 3;
-  iVar2 = memcmp(param_2,param_3,0x3c);
+  uVar1 = msg->bit;
+  iVar3 = msg->maxsize << 3;
+  iVar2 = memcmp(from,to,0x3c);
   if (iVar2 == 0) {
     if (iVar3 < (int)(uVar1 + 1)) {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
     }
-    else if (param_1->overflowed == 0) {
-      param_1->data[(uint)((int)uVar1 >> 3)] =
-           param_1->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
-      param_1->bit = param_1->bit + 1;
-      param_1->cursize = param_1->bit + 7 >> 3;
+    else if (msg->overflowed == 0) {
+      msg->data[(uint)((int)uVar1 >> 3)] =
+           msg->data[(uint)((int)uVar1 >> 3)] & ~(byte)(1 << (uVar1 & 7));
+      msg->bit = msg->bit + 1;
+      msg->cursize = msg->bit + 7 >> 3;
     }
   }
   else {
     if (iVar3 < (int)(uVar1 + 1)) {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
     }
-    else if (param_1->overflowed == 0) {
-      param_1->data[(uint)((int)uVar1 >> 3)] =
-           param_1->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
-      param_1->bit = param_1->bit + 1;
-      param_1->cursize = param_1->bit + 7 >> 3;
+    else if (msg->overflowed == 0) {
+      msg->data[(uint)((int)uVar1 >> 3)] =
+           msg->data[(uint)((int)uVar1 >> 3)] | (byte)(1 << (uVar1 & 7));
+      msg->bit = msg->bit + 1;
+      msg->cursize = msg->bit + 7 >> 3;
     }
-    MSG_WriteWeapon(param_1,param_3);
+    MSG_WriteWeapon(msg,to);
   }
   return;
 }
@@ -1995,7 +1986,7 @@ void __cdecl MSG_WriteDeltaWeapon(msg_t *param_1,Weapon *param_2,Weapon *param_3
 
 void __cdecl
 MSG_WriteDeltaPrimaryWeapon
-          (msg_t *param_1,Weapon *param_2,bool param_3,Weapon *param_4,bool param_5)
+          (msg_t *msg,Weapon *from,bool fromIsAlternate,Weapon *to,bool toIsAlternate)
 
 {
   int iVar1;
@@ -2007,62 +1998,62 @@ MSG_WriteDeltaPrimaryWeapon
   bool bVar7;
   bool bVar8;
   
-  iVar3 = memcmp(param_2,param_4,0x3c);
-  if ((iVar3 == 0) && (param_3 == param_5)) {
+  iVar3 = memcmp(from,to,0x3c);
+  if ((iVar3 == 0) && (fromIsAlternate == toIsAlternate)) {
     bVar7 = false;
   }
   else {
     bVar7 = true;
   }
-  uVar6 = param_1->bit;
-  iVar4 = param_1->maxsize * 8;
+  uVar6 = msg->bit;
+  iVar4 = msg->maxsize * 8;
   iVar3 = uVar6 + 1;
   if (bVar7) {
     if (iVar4 < iVar3) {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
     }
-    else if (param_1->overflowed == 0) {
-      param_1->data[(uint)((int)uVar6 >> 3)] =
-           param_1->data[(uint)((int)uVar6 >> 3)] | (byte)(1 << (uVar6 & 7));
-      param_1->bit = param_1->bit + 1;
-      param_1->cursize = param_1->bit + 7 >> 3;
+    else if (msg->overflowed == 0) {
+      msg->data[(uint)((int)uVar6 >> 3)] =
+           msg->data[(uint)((int)uVar6 >> 3)] | (byte)(1 << (uVar6 & 7));
+      msg->bit = msg->bit + 1;
+      msg->cursize = msg->bit + 7 >> 3;
     }
-    MSG_WriteWeapon(param_1,param_4);
-    uVar6 = param_1->bit;
-    iVar4 = param_1->maxsize * 8;
+    MSG_WriteWeapon(msg,to);
+    uVar6 = msg->bit;
+    iVar4 = msg->maxsize * 8;
     iVar3 = uVar6 + 1;
-    if (param_5) {
+    if (toIsAlternate) {
       if (iVar4 < iVar3) goto LAB_1413e04df;
-      if (param_1->overflowed != 0) {
+      if (msg->overflowed != 0) {
         return;
       }
-      pbVar5 = param_1->data + (uint)((int)uVar6 >> 3);
+      pbVar5 = msg->data + (uint)((int)uVar6 >> 3);
       bVar2 = *pbVar5 | (byte)(1 << (uVar6 & 7));
       goto LAB_1413e050f;
     }
     bVar8 = SBORROW4(iVar3,iVar4);
-    iVar1 = iVar3 + param_1->maxsize * -8;
+    iVar1 = iVar3 + msg->maxsize * -8;
     bVar7 = iVar3 == iVar4;
   }
   else {
     bVar8 = SBORROW4(iVar3,iVar4);
-    iVar1 = iVar3 + param_1->maxsize * -8;
+    iVar1 = iVar3 + msg->maxsize * -8;
     bVar7 = iVar3 == iVar4;
   }
   if (!bVar7 && bVar8 == iVar1 < 0) {
 LAB_1413e04df:
-    param_1->overflowed = 1;
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed != 0) {
+  if (msg->overflowed != 0) {
     return;
   }
-  pbVar5 = param_1->data + (uint)((int)uVar6 >> 3);
+  pbVar5 = msg->data + (uint)((int)uVar6 >> 3);
   bVar2 = *pbVar5 & ~(byte)(1 << (uVar6 & 7));
 LAB_1413e050f:
   *pbVar5 = bVar2;
-  param_1->bit = param_1->bit + 1;
-  param_1->cursize = param_1->bit + 7 >> 3;
+  msg->bit = msg->bit + 1;
+  msg->cursize = msg->bit + 7 >> 3;
   return;
 }
 
@@ -2071,7 +2062,7 @@ LAB_1413e050f:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteRiceGolomb(msg_t *param_1,uint param_2,int param_3)
+void __cdecl MSG_WriteRiceGolomb(msg_t *sb,uint value,int mbits)
 
 {
   int iVar1;
@@ -2079,38 +2070,38 @@ void __cdecl MSG_WriteRiceGolomb(msg_t *param_1,uint param_2,int param_3)
   uint uVar3;
   uint uVar4;
   
-  bVar2 = (byte)param_3 & 0x1f;
-  uVar4 = param_2 >> bVar2;
-  if (param_2 >> bVar2 == 0) {
-    uVar3 = param_1->bit;
+  bVar2 = (byte)mbits & 0x1f;
+  uVar4 = value >> bVar2;
+  if (value >> bVar2 == 0) {
+    uVar3 = sb->bit;
   }
   else {
     do {
-      uVar3 = param_1->bit;
-      if (param_1->maxsize << 3 < (int)(uVar3 + 1)) {
-        param_1->overflowed = 1;
+      uVar3 = sb->bit;
+      if (sb->maxsize << 3 < (int)(uVar3 + 1)) {
+        sb->overflowed = 1;
       }
-      else if (param_1->overflowed == 0) {
-        param_1->data[(uint)((int)uVar3 >> 3)] =
-             param_1->data[(uint)((int)uVar3 >> 3)] | (byte)(1 << (uVar3 & 7));
-        iVar1 = param_1->bit;
+      else if (sb->overflowed == 0) {
+        sb->data[(uint)((int)uVar3 >> 3)] =
+             sb->data[(uint)((int)uVar3 >> 3)] | (byte)(1 << (uVar3 & 7));
+        iVar1 = sb->bit;
         uVar3 = iVar1 + 1;
-        param_1->bit = uVar3;
-        param_1->cursize = iVar1 + 8 >> 3;
+        sb->bit = uVar3;
+        sb->cursize = iVar1 + 8 >> 3;
       }
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
-  if (param_1->maxsize << 3 < (int)(uVar3 + 1)) {
-    param_1->overflowed = 1;
+  if (sb->maxsize << 3 < (int)(uVar3 + 1)) {
+    sb->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
-    param_1->data[(uint)((int)uVar3 >> 3)] =
-         param_1->data[(uint)((int)uVar3 >> 3)] & ~(byte)(1 << (uVar3 & 7));
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+  else if (sb->overflowed == 0) {
+    sb->data[(uint)((int)uVar3 >> 3)] =
+         sb->data[(uint)((int)uVar3 >> 3)] & ~(byte)(1 << (uVar3 & 7));
+    sb->bit = sb->bit + 1;
+    sb->cursize = sb->bit + 7 >> 3;
   }
-  MSG_WriteBits(param_1,(ulonglong)((1 << ((byte)param_3 & 0x1f)) - 1U & param_2),param_3);
+  MSG_WriteBits(sb,(ulonglong)((1 << ((byte)mbits & 0x1f)) - 1U & value),mbits);
   return;
 }
 
@@ -2119,7 +2110,7 @@ void __cdecl MSG_WriteRiceGolomb(msg_t *param_1,uint param_2,int param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteExpGolomb0(msg_t *param_1,uint param_2)
+void __cdecl MSG_WriteExpGolomb0(msg_t *sb,uint value)
 
 {
   int iVar1;
@@ -2127,7 +2118,7 @@ void __cdecl MSG_WriteExpGolomb0(msg_t *param_1,uint param_2)
   ulonglong uVar3;
   uint uVar4;
   
-  uVar4 = param_2 + 1;
+  uVar4 = value + 1;
   if (-LZCOUNT(uVar4) + 0x20 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x56a,
@@ -2137,40 +2128,40 @@ void __cdecl MSG_WriteExpGolomb0(msg_t *param_1,uint param_2)
   uVar3 = (ulonglong)uVar2;
   if (0 < (int)uVar2) {
     do {
-      uVar2 = param_1->bit;
-      iVar1 = param_1->maxsize;
+      uVar2 = sb->bit;
+      iVar1 = sb->maxsize;
       if (iVar1 * 8 < (int)(uVar2 + 1)) {
-        param_1->overflowed = 1;
+        sb->overflowed = 1;
       }
-      else if (param_1->overflowed == 0) {
-        param_1->data[(uint)((int)uVar2 >> 3)] =
-             param_1->data[(uint)((int)uVar2 >> 3)] & ~(byte)(1 << (uVar2 & 7));
-        param_1->bit = param_1->bit + 1;
-        uVar2 = param_1->bit;
-        iVar1 = param_1->maxsize;
-        param_1->cursize = (int)(uVar2 + 7) >> 3;
+      else if (sb->overflowed == 0) {
+        sb->data[(uint)((int)uVar2 >> 3)] =
+             sb->data[(uint)((int)uVar2 >> 3)] & ~(byte)(1 << (uVar2 & 7));
+        sb->bit = sb->bit + 1;
+        uVar2 = sb->bit;
+        iVar1 = sb->maxsize;
+        sb->cursize = (int)(uVar2 + 7) >> 3;
       }
       if (iVar1 * 8 < (int)(uVar2 + 1)) {
-        param_1->overflowed = 1;
+        sb->overflowed = 1;
       }
-      else if (param_1->overflowed == 0) {
-        MSG_WriteBitsInternal(param_1,1,(ulonglong)(uVar4 & 1));
+      else if (sb->overflowed == 0) {
+        MSG_WriteBitsInternal(sb,1,(ulonglong)(uVar4 & 1));
       }
       uVar4 = uVar4 >> 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  uVar4 = param_1->bit;
-  if ((int)(uVar4 + 1) <= param_1->maxsize << 3) {
-    if (param_1->overflowed == 0) {
-      param_1->data[(uint)((int)uVar4 >> 3)] =
-           param_1->data[(uint)((int)uVar4 >> 3)] | (byte)(1 << (uVar4 & 7));
-      param_1->bit = param_1->bit + 1;
-      param_1->cursize = param_1->bit + 7 >> 3;
+  uVar4 = sb->bit;
+  if ((int)(uVar4 + 1) <= sb->maxsize << 3) {
+    if (sb->overflowed == 0) {
+      sb->data[(uint)((int)uVar4 >> 3)] =
+           sb->data[(uint)((int)uVar4 >> 3)] | (byte)(1 << (uVar4 & 7));
+      sb->bit = sb->bit + 1;
+      sb->cursize = sb->bit + 7 >> 3;
     }
     return;
   }
-  param_1->overflowed = 1;
+  sb->overflowed = 1;
   return;
 }
 
@@ -2179,11 +2170,11 @@ void __cdecl MSG_WriteExpGolomb0(msg_t *param_1,uint param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteExpGolomb(msg_t *param_1,uint param_2,int param_3)
+void __cdecl MSG_WriteExpGolomb(msg_t *sb,uint value,int kbits)
 
 {
-  MSG_WriteExpGolomb0(param_1,param_2 >> ((byte)param_3 & 0x1f));
-  MSG_WriteBits(param_1,(ulonglong)((1 << ((byte)param_3 & 0x1f)) - 1U & param_2),param_3);
+  MSG_WriteExpGolomb0(sb,value >> ((byte)kbits & 0x1f));
+  MSG_WriteBits(sb,(ulonglong)((1 << ((byte)kbits & 0x1f)) - 1U & value),kbits);
   return;
 }
 
@@ -2192,7 +2183,7 @@ void __cdecl MSG_WriteExpGolomb(msg_t *param_1,uint param_2,int param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteSignedExpGolomb0(msg_t *param_1,int param_2)
+void __cdecl MSG_WriteSignedExpGolomb0(msg_t *sb,int value)
 
 {
   uint uVar1;
@@ -2200,33 +2191,33 @@ void __cdecl MSG_WriteSignedExpGolomb0(msg_t *param_1,int param_2)
   int iVar3;
   byte *pbVar4;
   
-  MSG_WriteExpGolomb0(param_1,(param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f));
-  if (param_2 != 0) {
-    uVar1 = param_1->bit;
-    iVar3 = param_1->maxsize << 3;
-    if (param_2 < 0) {
+  MSG_WriteExpGolomb0(sb,(value ^ value >> 0x1f) - (value >> 0x1f));
+  if (value != 0) {
+    uVar1 = sb->bit;
+    iVar3 = sb->maxsize << 3;
+    if (value < 0) {
       if (iVar3 < (int)(uVar1 + 1)) {
 LAB_1413e0d47:
-        param_1->overflowed = 1;
+        sb->overflowed = 1;
         return;
       }
-      if (param_1->overflowed != 0) {
+      if (sb->overflowed != 0) {
         return;
       }
-      pbVar4 = param_1->data + (uint)((int)uVar1 >> 3);
+      pbVar4 = sb->data + (uint)((int)uVar1 >> 3);
       bVar2 = *pbVar4 | (byte)(1 << (uVar1 & 7));
     }
     else {
       if (iVar3 < (int)(uVar1 + 1)) goto LAB_1413e0d47;
-      if (param_1->overflowed != 0) {
+      if (sb->overflowed != 0) {
         return;
       }
-      pbVar4 = param_1->data + (uint)((int)uVar1 >> 3);
+      pbVar4 = sb->data + (uint)((int)uVar1 >> 3);
       bVar2 = *pbVar4 & ~(byte)(1 << (uVar1 & 7));
     }
     *pbVar4 = bVar2;
-    param_1->bit = param_1->bit + 1;
-    param_1->cursize = param_1->bit + 7 >> 3;
+    sb->bit = sb->bit + 1;
+    sb->cursize = sb->bit + 7 >> 3;
   }
   return;
 }
@@ -2236,7 +2227,7 @@ LAB_1413e0d47:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteSignedExpGolomb(msg_t *param_1,int param_2,int param_3)
+void __cdecl MSG_WriteSignedExpGolomb(msg_t *sb,int value,int kbits)
 
 {
   byte bVar1;
@@ -2244,37 +2235,37 @@ void __cdecl MSG_WriteSignedExpGolomb(msg_t *param_1,int param_2,int param_3)
   int iVar3;
   byte *pbVar4;
   
-  uVar2 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
-  MSG_WriteExpGolomb0(param_1,uVar2 >> ((byte)param_3 & 0x1f));
-  MSG_WriteBits(param_1,(ulonglong)((1 << ((byte)param_3 & 0x1f)) - 1U & uVar2),param_3);
-  if (param_2 == 0) {
+  uVar2 = (value ^ value >> 0x1f) - (value >> 0x1f);
+  MSG_WriteExpGolomb0(sb,uVar2 >> ((byte)kbits & 0x1f));
+  MSG_WriteBits(sb,(ulonglong)((1 << ((byte)kbits & 0x1f)) - 1U & uVar2),kbits);
+  if (value == 0) {
     return;
   }
-  uVar2 = param_1->bit;
-  iVar3 = param_1->maxsize << 3;
-  if (param_2 < 0) {
+  uVar2 = sb->bit;
+  iVar3 = sb->maxsize << 3;
+  if (value < 0) {
     if (iVar3 < (int)(uVar2 + 1)) {
 LAB_1413e0e47:
-      param_1->overflowed = 1;
+      sb->overflowed = 1;
       return;
     }
-    if (param_1->overflowed != 0) {
+    if (sb->overflowed != 0) {
       return;
     }
-    pbVar4 = param_1->data + (uint)((int)uVar2 >> 3);
+    pbVar4 = sb->data + (uint)((int)uVar2 >> 3);
     bVar1 = *pbVar4 | (byte)(1 << (uVar2 & 7));
   }
   else {
     if (iVar3 < (int)(uVar2 + 1)) goto LAB_1413e0e47;
-    if (param_1->overflowed != 0) {
+    if (sb->overflowed != 0) {
       return;
     }
-    pbVar4 = param_1->data + (uint)((int)uVar2 >> 3);
+    pbVar4 = sb->data + (uint)((int)uVar2 >> 3);
     bVar1 = *pbVar4 & ~(byte)(1 << (uVar2 & 7));
   }
   *pbVar4 = bVar1;
-  param_1->bit = param_1->bit + 1;
-  param_1->cursize = param_1->bit + 7 >> 3;
+  sb->bit = sb->bit + 1;
+  sb->cursize = sb->bit + 7 >> 3;
   return;
 }
 
@@ -2283,7 +2274,7 @@ LAB_1413e0e47:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteSignedNonZeroExpGolomb0(msg_t *param_1,int param_2)
+void __cdecl MSG_WriteSignedNonZeroExpGolomb0(msg_t *sb,int value)
 
 {
   uint uVar1;
@@ -2291,38 +2282,38 @@ void __cdecl MSG_WriteSignedNonZeroExpGolomb0(msg_t *param_1,int param_2)
   byte *pbVar3;
   int iVar4;
   
-  iVar4 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
+  iVar4 = (value ^ value >> 0x1f) - (value >> 0x1f);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x5a0,
                        ASSERT_TYPE_ASSERT,"(absValue > 0)","%s");
   }
-  MSG_WriteExpGolomb0(param_1,iVar4 - 1);
-  uVar1 = param_1->bit;
-  iVar4 = param_1->maxsize << 3;
-  if (param_2 < 0) {
+  MSG_WriteExpGolomb0(sb,iVar4 - 1);
+  uVar1 = sb->bit;
+  iVar4 = sb->maxsize << 3;
+  if (value < 0) {
     if (iVar4 < (int)(uVar1 + 1)) {
 LAB_1413e0f68:
-      param_1->overflowed = 1;
+      sb->overflowed = 1;
       return;
     }
-    if (param_1->overflowed != 0) {
+    if (sb->overflowed != 0) {
       return;
     }
-    pbVar3 = param_1->data + (uint)((int)uVar1 >> 3);
+    pbVar3 = sb->data + (uint)((int)uVar1 >> 3);
     bVar2 = *pbVar3 | (byte)(1 << (uVar1 & 7));
   }
   else {
     if (iVar4 < (int)(uVar1 + 1)) goto LAB_1413e0f68;
-    if (param_1->overflowed != 0) {
+    if (sb->overflowed != 0) {
       return;
     }
-    pbVar3 = param_1->data + (uint)((int)uVar1 >> 3);
+    pbVar3 = sb->data + (uint)((int)uVar1 >> 3);
     bVar2 = *pbVar3 & ~(byte)(1 << (uVar1 & 7));
   }
   *pbVar3 = bVar2;
-  param_1->bit = param_1->bit + 1;
-  param_1->cursize = param_1->bit + 7 >> 3;
+  sb->bit = sb->bit + 1;
+  sb->cursize = sb->bit + 7 >> 3;
   return;
 }
 
@@ -2331,7 +2322,7 @@ LAB_1413e0f68:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteSignedNonZeroExpGolomb(msg_t *param_1,int param_2,int param_3)
+void __cdecl MSG_WriteSignedNonZeroExpGolomb(msg_t *sb,int value,int kbits)
 
 {
   byte bVar1;
@@ -2339,40 +2330,40 @@ void __cdecl MSG_WriteSignedNonZeroExpGolomb(msg_t *param_1,int param_2,int para
   int iVar3;
   uint uVar4;
   
-  iVar3 = (param_2 ^ param_2 >> 0x1f) - (param_2 >> 0x1f);
+  iVar3 = (value ^ value >> 0x1f) - (value >> 0x1f);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x5ad,
                        ASSERT_TYPE_ASSERT,"(absValue > 0)","%s");
   }
   uVar4 = iVar3 - 1;
-  MSG_WriteExpGolomb0(param_1,uVar4 >> ((byte)param_3 & 0x1f));
-  MSG_WriteBits(param_1,(ulonglong)((1 << ((byte)param_3 & 0x1f)) - 1U & uVar4),param_3);
-  uVar4 = param_1->bit;
-  iVar3 = param_1->maxsize << 3;
-  if (param_2 < 0) {
+  MSG_WriteExpGolomb0(sb,uVar4 >> ((byte)kbits & 0x1f));
+  MSG_WriteBits(sb,(ulonglong)((1 << ((byte)kbits & 0x1f)) - 1U & uVar4),kbits);
+  uVar4 = sb->bit;
+  iVar3 = sb->maxsize << 3;
+  if (value < 0) {
     if (iVar3 < (int)(uVar4 + 1)) {
 LAB_1413e10c0:
-      param_1->overflowed = 1;
+      sb->overflowed = 1;
       return;
     }
-    if (param_1->overflowed != 0) {
+    if (sb->overflowed != 0) {
       return;
     }
-    pbVar2 = param_1->data + (uint)((int)uVar4 >> 3);
+    pbVar2 = sb->data + (uint)((int)uVar4 >> 3);
     bVar1 = *pbVar2 | (byte)(1 << (uVar4 & 7));
   }
   else {
     if (iVar3 < (int)(uVar4 + 1)) goto LAB_1413e10c0;
-    if (param_1->overflowed != 0) {
+    if (sb->overflowed != 0) {
       return;
     }
-    pbVar2 = param_1->data + (uint)((int)uVar4 >> 3);
+    pbVar2 = sb->data + (uint)((int)uVar4 >> 3);
     bVar1 = *pbVar2 & ~(byte)(1 << (uVar4 & 7));
   }
   *pbVar2 = bVar1;
-  param_1->bit = param_1->bit + 1;
-  param_1->cursize = param_1->bit + 7 >> 3;
+  sb->bit = sb->bit + 1;
+  sb->cursize = sb->bit + 7 >> 3;
   return;
 }
 
@@ -2381,20 +2372,20 @@ LAB_1413e10c0:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadBit(msg_t *param_1)
+int __cdecl MSG_ReadBit(msg_t *msg)
 
 {
   int iVar1;
   byte bVar2;
   
-  iVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < iVar1 + 1) {
-    param_1->overflowed = 1;
+  iVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < iVar1 + 1) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
-    bVar2 = MSG_GetWord<unsigned_char>(param_1,iVar1 >> 3);
-    param_1->bit = param_1->bit + 1;
-    param_1->readcount = param_1->bit + 7 >> 3;
+  else if (msg->overflowed == 0) {
+    bVar2 = MSG_GetWord<unsigned_char>(msg,iVar1 >> 3);
+    msg->bit = msg->bit + 1;
+    msg->readcount = msg->bit + 7 >> 3;
     return (int)(bVar2 >> ((byte)iVar1 & 7) & 1);
   }
   return -1;
@@ -2405,21 +2396,21 @@ int __cdecl MSG_ReadBit(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-long64 __cdecl MSG_ReadBits(msg_t *param_1,uint param_2)
+long64 __cdecl MSG_ReadBits(msg_t *msg,uint width)
 
 {
   long64 local_res8;
   
-  if (0x40 < param_2) {
+  if (0x40 < width) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x63a,
                        ASSERT_TYPE_ASSERT,"( width ) <= ( 64 )","%s <= %s\n\t%u, %u");
   }
-  if ((param_1->splitSize + param_1->cursize) * 8 < (int)(param_1->bit + param_2)) {
-    param_1->overflowed = 1;
+  if ((msg->splitSize + msg->cursize) * 8 < (int)(msg->bit + width)) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
-    MSG_ReadBitsInternal(param_1,param_2,&local_res8);
+  else if (msg->overflowed == 0) {
+    MSG_ReadBitsInternal(msg,width,&local_res8);
     return local_res8;
   }
   return -1;
@@ -2430,25 +2421,25 @@ long64 __cdecl MSG_ReadBits(msg_t *param_1,uint param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadByte(msg_t *param_1)
+int __cdecl MSG_ReadByte(msg_t *msg)
 
 {
   uint uVar1;
   byte bVar2;
   byte local_res8 [32];
   
-  uVar1 = param_1->bit;
-  if ((param_1->splitSize + param_1->cursize) * 8 < (int)(uVar1 + 8)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  if ((msg->splitSize + msg->cursize) * 8 < (int)(uVar1 + 8)) {
+    msg->overflowed = 1;
   }
-  else if (param_1->overflowed == 0) {
+  else if (msg->overflowed == 0) {
     if ((uVar1 & 7) != 0) {
-      MSG_ReadBitsInternal(param_1,8,(long64 *)local_res8);
+      MSG_ReadBitsInternal(msg,8,(long64 *)local_res8);
       return (int)local_res8[0];
     }
-    bVar2 = MSG_GetWord<unsigned_char>(param_1,(int)uVar1 >> 3);
-    param_1->bit = param_1->bit + 8;
-    param_1->readcount = param_1->readcount + 1;
+    bVar2 = MSG_GetWord<unsigned_char>(msg,(int)uVar1 >> 3);
+    msg->bit = msg->bit + 8;
+    msg->readcount = msg->readcount + 1;
     return (int)bVar2;
   }
   return -1;
@@ -2459,14 +2450,14 @@ int __cdecl MSG_ReadByte(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadShort(msg_t *param_1)
+int __cdecl MSG_ReadShort(msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   short local_res10 [12];
   
-  bVar1 = MSG_ReadValue<short>(param_1,local_res10);
+  bVar1 = MSG_ReadValue<short>(msg,local_res10);
   iVar2 = (int)local_res10[0];
   if (!bVar1) {
     iVar2 = -1;
@@ -2479,14 +2470,14 @@ int __cdecl MSG_ReadShort(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadUnsignedShort(msg_t *param_1)
+int __cdecl MSG_ReadUnsignedShort(msg_t *msg)
 
 {
   bool bVar1;
   uint uVar2;
   ushort local_res10 [12];
   
-  bVar1 = MSG_ReadValue<unsigned_short>(param_1,local_res10);
+  bVar1 = MSG_ReadValue<unsigned_short>(msg,local_res10);
   uVar2 = (uint)local_res10[0];
   if (!bVar1) {
     uVar2 = 0xffffffff;
@@ -2499,14 +2490,14 @@ int __cdecl MSG_ReadUnsignedShort(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadLong(msg_t *param_1)
+int __cdecl MSG_ReadLong(msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   int local_res10 [6];
   
-  bVar1 = MSG_ReadValue<int>(param_1,local_res10);
+  bVar1 = MSG_ReadValue<int>(msg,local_res10);
   iVar2 = -1;
   if (bVar1) {
     iVar2 = local_res10[0];
@@ -2519,17 +2510,17 @@ int __cdecl MSG_ReadLong(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-float __cdecl MSG_ReadFloat(msg_t *param_1)
+float __cdecl MSG_ReadFloat(msg_t *msg)
 
 {
   bool bVar1;
   float local_res10 [6];
   
-  bVar1 = MSG_ReadValue<int>(param_1,(int *)local_res10);
+  bVar1 = MSG_ReadValue<int>(msg,(int *)local_res10);
   if ((bVar1) && (local_res10[0] != -NAN)) {
     return local_res10[0];
   }
-  param_1->overflowed = 1;
+  msg->overflowed = 1;
   return -1.0;
 }
 
@@ -2538,7 +2529,7 @@ float __cdecl MSG_ReadFloat(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ReadVec3(msg_t *param_1,vec3_t *param_2)
+void __cdecl MSG_ReadVec3(msg_t *msg,vec3_t *v)
 
 {
   bool bVar1;
@@ -2551,15 +2542,15 @@ void __cdecl MSG_ReadVec3(msg_t *param_1,vec3_t *param_2)
   fVar4 = -1.0;
   uVar2 = 0;
   while( true ) {
-    bVar1 = MSG_ReadValue<int>(param_1,(int *)local_res18);
+    bVar1 = MSG_ReadValue<int>(msg,(int *)local_res18);
     if ((!bVar1) || (local_res20 = local_res18[0], fVar3 = local_res18[0], local_res18[0] == -NAN))
     {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
       fVar3 = fVar4;
     }
     if (2 < uVar2) break;
-    param_2->v[0] = fVar3;
-    param_2 = (vec3_t *)(param_2->v + 1);
+    v->v[0] = fVar3;
+    v = (vec3_t *)(v->v + 1);
     uVar2 = uVar2 + 1;
     if (2 < (int)uVar2) {
       return;
@@ -2577,14 +2568,14 @@ void __cdecl MSG_ReadVec3(msg_t *param_1,vec3_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-ulong64 __cdecl MSG_ReadInt64(msg_t *param_1)
+ulong64 __cdecl MSG_ReadInt64(msg_t *msg)
 
 {
   bool bVar1;
   ulong64 uVar2;
   ulong64 local_res10 [3];
   
-  bVar1 = MSG_ReadValue<unsigned___int64>(param_1,local_res10);
+  bVar1 = MSG_ReadValue<unsigned___int64>(msg,local_res10);
   uVar2 = 0;
   if (bVar1) {
     uVar2 = local_res10[0];
@@ -2597,7 +2588,7 @@ ulong64 __cdecl MSG_ReadInt64(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-char * __cdecl MSG_ReadString(msg_t *param_1,char *param_2,uint param_3)
+char * __cdecl MSG_ReadString(msg_t *msg,char *string,uint maxChars)
 
 {
   byte bVar1;
@@ -2606,29 +2597,29 @@ char * __cdecl MSG_ReadString(msg_t *param_1,char *param_2,uint param_3)
   ulonglong uVar4;
   byte local_res8 [8];
   
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x729,
                        ASSERT_TYPE_ASSERT,"( string )","%s");
   }
   uVar4 = 0;
   do {
-    uVar2 = param_1->bit;
-    if ((param_1->cursize + param_1->splitSize) * 8 < (int)(uVar2 + 8)) {
-      param_1->overflowed = 1;
+    uVar2 = msg->bit;
+    if ((msg->cursize + msg->splitSize) * 8 < (int)(uVar2 + 8)) {
+      msg->overflowed = 1;
 LAB_1413ddd55:
       uVar2 = 0xffffffff;
     }
     else {
-      if (param_1->overflowed != 0) goto LAB_1413ddd55;
+      if (msg->overflowed != 0) goto LAB_1413ddd55;
       if ((uVar2 & 7) == 0) {
-        bVar1 = MSG_GetWord<unsigned_char>(param_1,(int)uVar2 >> 3);
-        param_1->bit = param_1->bit + 8;
-        param_1->readcount = param_1->readcount + 1;
+        bVar1 = MSG_GetWord<unsigned_char>(msg,(int)uVar2 >> 3);
+        msg->bit = msg->bit + 8;
+        msg->readcount = msg->readcount + 1;
         uVar2 = (uint)bVar1;
       }
       else {
-        MSG_ReadBitsInternal(param_1,8,(long64 *)local_res8);
+        MSG_ReadBitsInternal(msg,8,(long64 *)local_res8);
         uVar2 = (uint)local_res8[0];
       }
     }
@@ -2636,12 +2627,12 @@ LAB_1413ddd55:
     if (uVar2 != 0xffffffff) {
       uVar3 = uVar2;
     }
-    if ((uint)uVar4 < param_3) {
-      param_2[uVar4] = (char)uVar3;
+    if ((uint)uVar4 < maxChars) {
+      string[uVar4] = (char)uVar3;
     }
     if (uVar3 == 0) {
-      param_2[param_3 - 1] = '\0';
-      return param_2;
+      string[maxChars - 1] = '\0';
+      return string;
     }
     uVar4 = (ulonglong)((uint)uVar4 + 1);
   } while( true );
@@ -2653,7 +2644,7 @@ LAB_1413ddd55:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-char * __cdecl MSG_ReadBigString(msg_t *param_1)
+char * __cdecl MSG_ReadBigString(msg_t *msg)
 
 {
   uint uVar1;
@@ -2670,21 +2661,21 @@ char * __cdecl MSG_ReadBigString(msg_t *param_1)
   }
   uVar4 = 0;
   do {
-    uVar1 = param_1->bit;
-    if ((param_1->cursize + param_1->splitSize) * 8 < (int)(uVar1 + 8)) {
-      param_1->overflowed = 1;
+    uVar1 = msg->bit;
+    if ((msg->cursize + msg->splitSize) * 8 < (int)(uVar1 + 8)) {
+      msg->overflowed = 1;
 LAB_1413dc6c5:
       uVar3 = '\0';
     }
     else {
-      if (param_1->overflowed != 0) goto LAB_1413dc6c5;
+      if (msg->overflowed != 0) goto LAB_1413dc6c5;
       if ((uVar1 & 7) == 0) {
-        uVar3 = MSG_GetWord<unsigned_char>(param_1,(int)uVar1 >> 3);
-        param_1->bit = param_1->bit + 8;
-        param_1->readcount = param_1->readcount + 1;
+        uVar3 = MSG_GetWord<unsigned_char>(msg,(int)uVar1 >> 3);
+        msg->bit = msg->bit + 8;
+        msg->readcount = msg->readcount + 1;
       }
       else {
-        MSG_ReadBitsInternal(param_1,8,(long64 *)local_res8);
+        MSG_ReadBitsInternal(msg,8,(long64 *)local_res8);
         uVar3 = local_res8[0];
       }
       if (uVar3 == '%') {
@@ -2707,7 +2698,7 @@ LAB_1413dc6c5:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-char * __cdecl MSG_ReadStringLine(msg_t *param_1,char *param_2,uint param_3)
+char * __cdecl MSG_ReadStringLine(msg_t *msg,char *string,uint maxChars)
 
 {
   uint uVar1;
@@ -2717,21 +2708,21 @@ char * __cdecl MSG_ReadStringLine(msg_t *param_1,char *param_2,uint param_3)
   
   uVar3 = 0;
   do {
-    uVar1 = param_1->bit;
-    if ((param_1->cursize + param_1->splitSize) * 8 < (int)(uVar1 + 8)) {
-      param_1->overflowed = 1;
+    uVar1 = msg->bit;
+    if ((msg->cursize + msg->splitSize) * 8 < (int)(uVar1 + 8)) {
+      msg->overflowed = 1;
 LAB_1413dde95:
       uVar2 = '\0';
     }
     else {
-      if (param_1->overflowed != 0) goto LAB_1413dde95;
+      if (msg->overflowed != 0) goto LAB_1413dde95;
       if ((uVar1 & 7) == 0) {
-        uVar2 = MSG_GetWord<unsigned_char>(param_1,(int)uVar1 >> 3);
-        param_1->bit = param_1->bit + 8;
-        param_1->readcount = param_1->readcount + 1;
+        uVar2 = MSG_GetWord<unsigned_char>(msg,(int)uVar1 >> 3);
+        msg->bit = msg->bit + 8;
+        msg->readcount = msg->readcount + 1;
       }
       else {
-        MSG_ReadBitsInternal(param_1,8,(long64 *)local_res8);
+        MSG_ReadBitsInternal(msg,8,(long64 *)local_res8);
         uVar2 = local_res8[0];
       }
       if (uVar2 == '%') {
@@ -2739,12 +2730,12 @@ LAB_1413dde95:
       }
       else if (uVar2 == '\n') goto LAB_1413dde95;
     }
-    if ((uint)uVar3 < param_3) {
-      param_2[uVar3] = uVar2;
+    if ((uint)uVar3 < maxChars) {
+      string[uVar3] = uVar2;
     }
     if (uVar2 == '\0') {
-      param_2[param_3 - 1] = '\0';
-      return param_2;
+      string[maxChars - 1] = '\0';
+      return string;
     }
     uVar3 = (ulonglong)((uint)uVar3 + 1);
   } while( true );
@@ -2755,14 +2746,14 @@ LAB_1413dde95:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-float __cdecl MSG_ReadAngle16(msg_t *param_1)
+float __cdecl MSG_ReadAngle16(msg_t *msg)
 
 {
   bool bVar1;
   int iVar2;
   short local_res10 [12];
   
-  bVar1 = MSG_ReadValue<short>(param_1,local_res10);
+  bVar1 = MSG_ReadValue<short>(msg,local_res10);
   iVar2 = (int)local_res10[0];
   if (!bVar1) {
     iVar2 = -1;
@@ -2775,21 +2766,20 @@ float __cdecl MSG_ReadAngle16(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-float __cdecl MSG_ReadRangedFloatBits(msg_t *param_1,float param_2,float param_3,int param_4)
+float __cdecl MSG_ReadRangedFloatBits(msg_t *sb,float begin,float end,int bits)
 
 {
   float fVar1;
   long64 lVar2;
   
-  lVar2 = MSG_ReadBits(param_1,param_4);
-  fVar1 = (float)lVar2 * ((param_3 - param_2) / (float)((1 << ((byte)param_4 & 0x1f)) + -1)) +
-          param_2;
-  if (fVar1 < param_2) {
+  lVar2 = MSG_ReadBits(sb,bits);
+  fVar1 = (float)lVar2 * ((end - begin) / (float)((1 << ((byte)bits & 0x1f)) + -1)) + begin;
+  if (fVar1 < begin) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x7ab,
                        ASSERT_TYPE_ASSERT,"(f >= begin)","%s");
   }
-  if (param_3 < fVar1) {
+  if (end < fVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x7ac,
                        ASSERT_TYPE_ASSERT,"(f <= end)","%s");
@@ -3281,7 +3271,7 @@ Weapon * __cdecl MSG_ReadDeltaWeapon(Weapon *__return_storage_ptr__,msg_t *param
 
 void __cdecl
 MSG_ReadDeltaPrimaryWeapon
-          (msg_t *param_1,Weapon *param_2,bool param_3,Weapon *param_4,bool *param_5)
+          (msg_t *msg,Weapon *from,bool fromIsAlternate,Weapon *outWeapon,bool *outIsAlternate)
 
 {
   undefined8 uVar1;
@@ -3301,48 +3291,48 @@ MSG_ReadDeltaPrimaryWeapon
   Weapon *pWVar15;
   Weapon local_58;
   
-  if (param_4 == (Weapon *)0x0) {
+  if (outWeapon == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x864,
                        ASSERT_TYPE_ASSERT,"(outWeapon)","%s");
   }
-  if (param_5 == (bool *)0x0) {
+  if (outIsAlternate == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x865,
                        ASSERT_TYPE_ASSERT,"(outIsAlternate)","%s");
   }
-  iVar14 = MSG_ReadBit(param_1);
+  iVar14 = MSG_ReadBit(msg);
   if (iVar14 == 0) {
-    uVar7 = param_2->stickerIndices[0];
-    uVar8 = param_2->stickerIndices[1];
-    uVar9 = param_2->stickerIndices[2];
-    uVar1 = *(undefined8 *)(param_2->stickerIndices + 3);
-    uVar2 = *(undefined8 *)(param_2->weaponAttachments + 2);
-    uVar3 = *(undefined8 *)(param_2->weaponAttachments + 10);
-    param_4->weaponIdx = param_2->weaponIdx;
-    param_4->stickerIndices[0] = uVar7;
-    param_4->stickerIndices[1] = uVar8;
-    param_4->stickerIndices[2] = uVar9;
-    *(undefined8 *)(param_4->stickerIndices + 3) = uVar1;
-    *(undefined8 *)(param_4->weaponAttachments + 2) = uVar2;
-    *(undefined8 *)(param_4->weaponAttachments + 10) = uVar3;
-    uVar1 = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-    *(undefined8 *)(param_4->attachmentVariationIndices + 5) =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-    *(undefined8 *)(param_4->attachmentVariationIndices + 0xd) = uVar1;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 0x15) =
-         *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
-    uVar10 = param_2->weaponLootId;
-    uVar11 = param_2->scopeVariation;
-    uVar12 = param_2->visualAttachmentHighAddr;
-    param_4->weaponCamo = param_2->weaponCamo;
-    param_4->weaponLootId = uVar10;
-    param_4->scopeVariation = uVar11;
-    param_4->visualAttachmentHighAddr = uVar12;
-    *param_5 = param_3;
+    uVar7 = from->stickerIndices[0];
+    uVar8 = from->stickerIndices[1];
+    uVar9 = from->stickerIndices[2];
+    uVar1 = *(undefined8 *)(from->stickerIndices + 3);
+    uVar2 = *(undefined8 *)(from->weaponAttachments + 2);
+    uVar3 = *(undefined8 *)(from->weaponAttachments + 10);
+    outWeapon->weaponIdx = from->weaponIdx;
+    outWeapon->stickerIndices[0] = uVar7;
+    outWeapon->stickerIndices[1] = uVar8;
+    outWeapon->stickerIndices[2] = uVar9;
+    *(undefined8 *)(outWeapon->stickerIndices + 3) = uVar1;
+    *(undefined8 *)(outWeapon->weaponAttachments + 2) = uVar2;
+    *(undefined8 *)(outWeapon->weaponAttachments + 10) = uVar3;
+    uVar1 = *(undefined8 *)(from->attachmentVariationIndices + 0xd);
+    *(undefined8 *)(outWeapon->attachmentVariationIndices + 5) =
+         *(undefined8 *)(from->attachmentVariationIndices + 5);
+    *(undefined8 *)(outWeapon->attachmentVariationIndices + 0xd) = uVar1;
+    *(undefined8 *)(outWeapon->attachmentVariationIndices + 0x15) =
+         *(undefined8 *)(from->attachmentVariationIndices + 0x15);
+    uVar10 = from->weaponLootId;
+    uVar11 = from->scopeVariation;
+    uVar12 = from->visualAttachmentHighAddr;
+    outWeapon->weaponCamo = from->weaponCamo;
+    outWeapon->weaponLootId = uVar10;
+    outWeapon->scopeVariation = uVar11;
+    outWeapon->visualAttachmentHighAddr = uVar12;
+    *outIsAlternate = fromIsAlternate;
   }
   else {
-    pWVar15 = MSG_ReadWeapon(&local_58,param_1);
+    pWVar15 = MSG_ReadWeapon(&local_58,msg);
     uVar10 = pWVar15->weaponCamo;
     uVar11 = pWVar15->weaponLootId;
     uVar12 = pWVar15->scopeVariation;
@@ -3356,22 +3346,22 @@ MSG_ReadDeltaPrimaryWeapon
     uVar2 = *(undefined8 *)(pWVar15->attachmentVariationIndices + 5);
     uVar3 = *(undefined8 *)(pWVar15->attachmentVariationIndices + 0xd);
     uVar1 = *(undefined8 *)(pWVar15->attachmentVariationIndices + 0x15);
-    param_4->weaponIdx = pWVar15->weaponIdx;
-    param_4->stickerIndices[0] = uVar7;
-    param_4->stickerIndices[1] = uVar8;
-    param_4->stickerIndices[2] = uVar9;
-    *(undefined8 *)(param_4->stickerIndices + 3) = uVar4;
-    *(undefined8 *)(param_4->weaponAttachments + 2) = uVar5;
-    *(undefined8 *)(param_4->weaponAttachments + 10) = uVar6;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 5) = uVar2;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 0xd) = uVar3;
-    *(undefined8 *)(param_4->attachmentVariationIndices + 0x15) = uVar1;
-    param_4->weaponCamo = uVar10;
-    param_4->weaponLootId = uVar11;
-    param_4->scopeVariation = uVar12;
-    param_4->visualAttachmentHighAddr = uVar13;
-    iVar14 = MSG_ReadBit(param_1);
-    *param_5 = iVar14 != 0;
+    outWeapon->weaponIdx = pWVar15->weaponIdx;
+    outWeapon->stickerIndices[0] = uVar7;
+    outWeapon->stickerIndices[1] = uVar8;
+    outWeapon->stickerIndices[2] = uVar9;
+    *(undefined8 *)(outWeapon->stickerIndices + 3) = uVar4;
+    *(undefined8 *)(outWeapon->weaponAttachments + 2) = uVar5;
+    *(undefined8 *)(outWeapon->weaponAttachments + 10) = uVar6;
+    *(undefined8 *)(outWeapon->attachmentVariationIndices + 5) = uVar2;
+    *(undefined8 *)(outWeapon->attachmentVariationIndices + 0xd) = uVar3;
+    *(undefined8 *)(outWeapon->attachmentVariationIndices + 0x15) = uVar1;
+    outWeapon->weaponCamo = uVar10;
+    outWeapon->weaponLootId = uVar11;
+    outWeapon->scopeVariation = uVar12;
+    outWeapon->visualAttachmentHighAddr = uVar13;
+    iVar14 = MSG_ReadBit(msg);
+    *outIsAlternate = iVar14 != 0;
   }
   return;
 }
@@ -3381,7 +3371,7 @@ MSG_ReadDeltaPrimaryWeapon
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uint __cdecl MSG_ReadRiceGolomb(msg_t *param_1,int param_2)
+uint __cdecl MSG_ReadRiceGolomb(msg_t *msg,int mbits)
 
 {
   int iVar1;
@@ -3391,23 +3381,23 @@ uint __cdecl MSG_ReadRiceGolomb(msg_t *param_1,int param_2)
   int iVar5;
   int iVar6;
   
-  iVar5 = param_1->bit;
+  iVar5 = msg->bit;
   iVar6 = 0;
-  while (iVar5 < (param_1->cursize + param_1->splitSize) * 8) {
-    if (param_1->overflowed != 0) goto LAB_1413ddb05;
+  while (iVar5 < (msg->cursize + msg->splitSize) * 8) {
+    if (msg->overflowed != 0) goto LAB_1413ddb05;
     bVar2 = (byte)iVar5;
-    bVar3 = MSG_GetWord<unsigned_char>(param_1,iVar5 >> 3);
-    iVar1 = param_1->bit;
+    bVar3 = MSG_GetWord<unsigned_char>(msg,iVar5 >> 3);
+    iVar1 = msg->bit;
     iVar5 = iVar1 + 1;
-    param_1->bit = iVar5;
-    param_1->readcount = iVar1 + 8 >> 3;
+    msg->bit = iVar5;
+    msg->readcount = iVar1 + 8 >> 3;
     if ((bVar3 >> (bVar2 & 7) & 1) == 0) goto LAB_1413ddb05;
     iVar6 = iVar6 + 1;
   }
-  param_1->overflowed = 1;
+  msg->overflowed = 1;
 LAB_1413ddb05:
-  lVar4 = MSG_ReadBits(param_1,param_2);
-  return (uint)lVar4 | iVar6 << ((byte)param_2 & 0x1f);
+  lVar4 = MSG_ReadBits(msg,mbits);
+  return (uint)lVar4 | iVar6 << ((byte)mbits & 0x1f);
 }
 
 
@@ -3415,7 +3405,7 @@ LAB_1413ddb05:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uint __cdecl MSG_ReadExpGolomb0(msg_t *param_1)
+uint __cdecl MSG_ReadExpGolomb0(msg_t *msg)
 
 {
   byte bVar1;
@@ -3428,47 +3418,47 @@ uint __cdecl MSG_ReadExpGolomb0(msg_t *param_1)
   uint uVar8;
   
   bVar5 = 0;
-  iVar3 = MSG_ReadBit(param_1);
+  iVar3 = MSG_ReadBit(msg);
   if (iVar3 == 1) {
     return 0;
   }
-  iVar3 = param_1->bit;
+  iVar3 = msg->bit;
   uVar8 = 0;
   do {
-    iVar6 = param_1->splitSize;
-    iVar7 = param_1->cursize;
+    iVar6 = msg->splitSize;
+    iVar7 = msg->cursize;
     if ((iVar7 + iVar6) * 8 < iVar3 + 1) {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
 LAB_1413dd758:
       uVar4 = 0xffffffff;
     }
     else {
-      if (param_1->overflowed != 0) goto LAB_1413dd758;
+      if (msg->overflowed != 0) goto LAB_1413dd758;
       bVar1 = (byte)iVar3;
-      bVar2 = MSG_GetWord<unsigned_char>(param_1,iVar3 >> 3);
-      param_1->bit = param_1->bit + 1;
-      iVar3 = param_1->bit;
-      iVar6 = param_1->splitSize;
-      iVar7 = param_1->cursize;
-      param_1->readcount = iVar3 + 7 >> 3;
+      bVar2 = MSG_GetWord<unsigned_char>(msg,iVar3 >> 3);
+      msg->bit = msg->bit + 1;
+      iVar3 = msg->bit;
+      iVar6 = msg->splitSize;
+      iVar7 = msg->cursize;
+      msg->readcount = iVar3 + 7 >> 3;
       uVar4 = (uint)(bVar2 >> (bVar1 & 7) & 1);
     }
     bVar1 = bVar5 & 0x1f;
     bVar5 = bVar5 + 1;
     uVar8 = uVar8 | uVar4 << bVar1;
     if ((iVar7 + iVar6) * 8 < iVar3 + 1) {
-      param_1->overflowed = 1;
+      msg->overflowed = 1;
 LAB_1413dd776:
       uVar4 = 0xffffffff;
     }
     else {
-      if (param_1->overflowed != 0) goto LAB_1413dd776;
+      if (msg->overflowed != 0) goto LAB_1413dd776;
       bVar1 = (byte)iVar3;
-      bVar2 = MSG_GetWord<unsigned_char>(param_1,iVar3 >> 3);
-      iVar6 = param_1->bit;
+      bVar2 = MSG_GetWord<unsigned_char>(msg,iVar3 >> 3);
+      iVar6 = msg->bit;
       iVar3 = iVar6 + 1;
-      param_1->bit = iVar3;
-      param_1->readcount = iVar6 + 8 >> 3;
+      msg->bit = iVar3;
+      msg->readcount = iVar6 + 8 >> 3;
       uVar4 = (uint)(bVar2 >> (bVar1 & 7) & 1);
     }
     if (uVar4 != 0) {
@@ -3482,15 +3472,15 @@ LAB_1413dd776:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-uint __cdecl MSG_ReadExpGolomb(msg_t *param_1,int param_2)
+uint __cdecl MSG_ReadExpGolomb(msg_t *msg,int kbits)
 
 {
   uint uVar1;
   long64 lVar2;
   
-  uVar1 = MSG_ReadExpGolomb0(param_1);
-  lVar2 = MSG_ReadBits(param_1,param_2);
-  return (uint)lVar2 | uVar1 << ((byte)param_2 & 0x1f);
+  uVar1 = MSG_ReadExpGolomb0(msg);
+  lVar2 = MSG_ReadBits(msg,kbits);
+  return (uint)lVar2 | uVar1 << ((byte)kbits & 0x1f);
 }
 
 
@@ -3498,18 +3488,18 @@ uint __cdecl MSG_ReadExpGolomb(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadSignedExpGolomb(msg_t *param_1,int param_2)
+int __cdecl MSG_ReadSignedExpGolomb(msg_t *msg,int kbits)
 
 {
   uint uVar1;
   int iVar2;
   long64 lVar3;
   
-  uVar1 = MSG_ReadExpGolomb0(param_1);
-  lVar3 = MSG_ReadBits(param_1,param_2);
-  uVar1 = (uint)lVar3 | uVar1 << ((byte)param_2 & 0x1f);
+  uVar1 = MSG_ReadExpGolomb0(msg);
+  lVar3 = MSG_ReadBits(msg,kbits);
+  uVar1 = (uint)lVar3 | uVar1 << ((byte)kbits & 0x1f);
   if (uVar1 != 0) {
-    iVar2 = MSG_ReadBit(param_1);
+    iVar2 = MSG_ReadBit(msg);
     if (iVar2 != 0) {
       uVar1 = -uVar1;
     }
@@ -3522,15 +3512,15 @@ int __cdecl MSG_ReadSignedExpGolomb(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadSignedExpGolomb0(msg_t *param_1)
+int __cdecl MSG_ReadSignedExpGolomb0(msg_t *msg)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = MSG_ReadExpGolomb0(param_1);
+  uVar1 = MSG_ReadExpGolomb0(msg);
   if (uVar1 != 0) {
-    iVar2 = MSG_ReadBit(param_1);
+    iVar2 = MSG_ReadBit(msg);
     if (iVar2 != 0) {
       uVar1 = -uVar1;
     }
@@ -3543,7 +3533,7 @@ int __cdecl MSG_ReadSignedExpGolomb0(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadSignedNonZeroExpGolomb(msg_t *param_1,int param_2)
+int __cdecl MSG_ReadSignedNonZeroExpGolomb(msg_t *msg,int kbits)
 
 {
   uint uVar1;
@@ -3551,10 +3541,10 @@ int __cdecl MSG_ReadSignedNonZeroExpGolomb(msg_t *param_1,int param_2)
   long64 lVar3;
   int iVar4;
   
-  uVar1 = MSG_ReadExpGolomb0(param_1);
-  lVar3 = MSG_ReadBits(param_1,param_2);
-  iVar4 = ((uint)lVar3 | uVar1 << ((byte)param_2 & 0x1f)) + 1;
-  iVar2 = MSG_ReadBit(param_1);
+  uVar1 = MSG_ReadExpGolomb0(msg);
+  lVar3 = MSG_ReadBits(msg,kbits);
+  iVar4 = ((uint)lVar3 | uVar1 << ((byte)kbits & 0x1f)) + 1;
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
     iVar4 = -iVar4;
   }
@@ -3566,16 +3556,16 @@ int __cdecl MSG_ReadSignedNonZeroExpGolomb(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadSignedNonZeroExpGolomb0(msg_t *param_1)
+int __cdecl MSG_ReadSignedNonZeroExpGolomb0(msg_t *msg)
 
 {
   uint uVar1;
   int iVar2;
   int iVar3;
   
-  uVar1 = MSG_ReadExpGolomb0(param_1);
+  uVar1 = MSG_ReadExpGolomb0(msg);
   iVar3 = uVar1 + 1;
-  iVar2 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar2 != 0) {
     iVar3 = -iVar3;
   }
@@ -3587,22 +3577,22 @@ int __cdecl MSG_ReadSignedNonZeroExpGolomb0(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_Rewind(msg_t *param_1,int param_2)
+int __cdecl MSG_Rewind(msg_t *msg,int len)
 
 {
   int iVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x8d5,
                        ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  iVar1 = param_1->readcount;
-  if (iVar1 < param_2) {
-    param_2 = iVar1;
+  iVar1 = msg->readcount;
+  if (iVar1 < len) {
+    len = iVar1;
   }
-  param_1->readcount = iVar1 - param_2;
-  return param_2;
+  msg->readcount = iVar1 - len;
+  return len;
 }
 
 
@@ -3610,30 +3600,30 @@ int __cdecl MSG_Rewind(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_SetNextRead(msg_t *param_1,int param_2)
+void __cdecl MSG_SetNextRead(msg_t *msg,int byteOffset)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x8df,
                        ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_1->maxsize <= param_2) {
+  if (msg->maxsize <= byteOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x8e0,
                        ASSERT_TYPE_ASSERT,"( byteOffset < msg->maxsize )","%s");
   }
-  if (param_1->readOnly == 0) {
+  if (msg->readOnly == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x8e1,
                        ASSERT_TYPE_ASSERT,"( msg->readOnly )","%s");
   }
-  if (param_1->maxsize < param_2) {
-    param_1->overflowed = 1;
+  if (msg->maxsize < byteOffset) {
+    msg->overflowed = 1;
     return;
   }
-  param_1->bit = param_2 * 8;
-  param_1->readcount = param_2;
+  msg->bit = byteOffset * 8;
+  msg->readcount = byteOffset;
   return;
 }
 
@@ -3642,7 +3632,7 @@ void __cdecl MSG_SetNextRead(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ReadData(msg_t *param_1,int param_2,void *param_3,int param_4)
+void __cdecl MSG_ReadData(msg_t *msg,int readLen,void *buffer,int bufferSize)
 
 {
   uchar *_Src;
@@ -3653,82 +3643,82 @@ void __cdecl MSG_ReadData(msg_t *param_1,int param_2,void *param_3,int param_4)
   uint uVar5;
   undefined4 local_res8 [2];
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x923,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x924,
                        ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
   }
-  if (param_4 < param_2) {
+  if (bufferSize < readLen) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x928,
                        ASSERT_TYPE_ASSERT,"",
                        "MSG_ReadData is attempting to read too many bytes into a buffer (%d > %d)");
   }
-  uVar1 = param_1->bit;
-  uVar5 = param_1->cursize;
-  if ((int)((param_1->splitSize + uVar5) * 8) < (int)(uVar1 + param_2 * 8)) {
-    param_1->overflowed = 1;
+  uVar1 = msg->bit;
+  uVar5 = msg->cursize;
+  if ((int)((msg->splitSize + uVar5) * 8) < (int)(uVar1 + readLen * 8)) {
+    msg->overflowed = 1;
     return;
   }
-  if (param_1->overflowed != 0) {
+  if (msg->overflowed != 0) {
     return;
   }
   if ((uVar1 & 7) != 0) {
-    uVar4 = (ulonglong)(longlong)param_2 >> 2;
+    uVar4 = (ulonglong)(longlong)readLen >> 2;
     iVar2 = (int)uVar4;
     if (0 < iVar2) {
       uVar4 = uVar4 & 0xffffffff;
       do {
-        MSG_ReadBitsInternal(param_1,0x20,(long64 *)local_res8);
-        *(undefined4 *)param_3 = local_res8[0];
-        param_3 = (void *)((longlong)param_3 + 4);
+        MSG_ReadBitsInternal(msg,0x20,(long64 *)local_res8);
+        *(undefined4 *)buffer = local_res8[0];
+        buffer = (void *)((longlong)buffer + 4);
         uVar4 = uVar4 - 1;
       } while (uVar4 != 0);
     }
-    uVar1 = param_2 + iVar2 * -4;
+    uVar1 = readLen + iVar2 * -4;
     if ((int)uVar1 < 1) {
       return;
     }
     uVar4 = (ulonglong)uVar1;
     do {
-      MSG_ReadBitsInternal(param_1,8,(long64 *)local_res8);
-      *(undefined1 *)param_3 = (undefined1)local_res8[0];
-      param_3 = (void *)((longlong)param_3 + 1);
+      MSG_ReadBitsInternal(msg,8,(long64 *)local_res8);
+      *(undefined1 *)buffer = (undefined1)local_res8[0];
+      buffer = (void *)((longlong)buffer + 1);
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
     return;
   }
   uVar3 = (int)uVar1 >> 3;
-  if ((param_1->splitData == (uchar *)0x0) || (uVar3 + param_2 <= uVar5)) {
-    _Src = param_1->data + uVar3;
+  if ((msg->splitData == (uchar *)0x0) || (uVar3 + readLen <= uVar5)) {
+    _Src = msg->data + uVar3;
   }
   else {
     if (uVar3 <= uVar5) {
       uVar5 = uVar5 - uVar3;
-      if ((uint)param_2 <= uVar5) {
+      if ((uint)readLen <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x957,
                            ASSERT_TYPE_ASSERT,"( dataLowSize ) < ( static_cast<uint32_t>(readLen) )"
                            ,"%s < %s\n\t%u, %u");
       }
-      memcpy(param_3,param_1->data + uVar3,(ulonglong)uVar5);
-      memcpy((void *)((ulonglong)uVar5 + (longlong)param_3),param_1->splitData,
-             (ulonglong)(param_2 - uVar5));
-      uVar1 = param_1->bit;
+      memcpy(buffer,msg->data + uVar3,(ulonglong)uVar5);
+      memcpy((void *)((ulonglong)uVar5 + (longlong)buffer),msg->splitData,
+             (ulonglong)(readLen - uVar5));
+      uVar1 = msg->bit;
       goto LAB_1413dcf7a;
     }
-    _Src = param_1->splitData + (uVar3 - uVar5);
+    _Src = msg->splitData + (uVar3 - uVar5);
   }
-  memcpy(param_3,_Src,(longlong)param_2);
+  memcpy(buffer,_Src,(longlong)readLen);
 LAB_1413dcf7a:
-  iVar2 = uVar1 + param_2 * 8;
-  param_1->bit = iVar2;
-  param_1->readcount = iVar2 + 7 >> 3;
+  iVar2 = uVar1 + readLen * 8;
+  msg->bit = iVar2;
+  msg->readcount = iVar2 + 7 >> 3;
   return;
 }
 
@@ -3738,112 +3728,112 @@ LAB_1413dcf7a:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-MSG_ReadData_Decompress(msg_t *param_1,void *param_2,int param_3,void *param_4,int param_5)
+MSG_ReadData_Decompress(msg_t *msg,void *buffer,int bufferSize,void *tempBuffer,int tempBufferSize)
 
 {
   uint uVar1;
-  int iVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
+  int compressedSize;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
   
-  iVar4 = param_5;
-  if (param_2 == (void *)0x0) {
+  iVar3 = tempBufferSize;
+  if (buffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x96b,
                        ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
   }
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x96c,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_4 == (void *)0x0) {
+  if (tempBuffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x96d,
                        ASSERT_TYPE_ASSERT,"(tempBuffer != nullptr)","%s");
   }
-  if (param_5 < 1) {
+  if (tempBufferSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x96e,
                        ASSERT_TYPE_ASSERT,"(tempBufferSize > 0)","%s");
   }
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0xf5,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  param_1->bit = param_1->readcount << 3;
-  bVar3 = MSG_ReadValue<int>(param_1,&param_5);
-  iVar2 = param_5;
-  if ((bVar3) && (0 < param_5)) {
-    if (iVar4 < param_5) {
+  msg->bit = msg->readcount << 3;
+  bVar2 = MSG_ReadValue<int>(msg,&tempBufferSize);
+  compressedSize = tempBufferSize;
+  if ((bVar2) && (0 < tempBufferSize)) {
+    if (iVar3 < tempBufferSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x97c,
                          ASSERT_TYPE_ASSERT,"",
                          "MSG_ReadData_Decompress required a larger buffer than provided for decompresion %i > %i"
                         );
     }
-    if (param_1->bit + param_5 * 8 <= (param_1->splitSize + param_1->cursize) * 8) {
-      if (param_1->overflowed != 0) {
+    if (msg->bit + tempBufferSize * 8 <= (msg->splitSize + msg->cursize) * 8) {
+      if (msg->overflowed != 0) {
         return -1;
       }
-      if (param_1->bit != param_1->readcount * 8) {
+      if (msg->bit != msg->readcount * 8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x987,
                            ASSERT_TYPE_ASSERT,"( msg->bit ) == ( msg->readcount << 3 )",
                            "%s == %s\n\t%i, %i");
       }
-      uVar1 = param_1->readcount;
-      if ((param_1->splitData == (uchar *)0x0) ||
-         (uVar5 = param_1->cursize, uVar1 + param_5 <= uVar5)) {
-        param_4 = param_1->data + uVar1;
+      uVar1 = msg->readcount;
+      if ((msg->splitData == (uchar *)0x0) ||
+         (uVar4 = msg->cursize, uVar1 + tempBufferSize <= uVar4)) {
+        tempBuffer = msg->data + uVar1;
       }
-      else if (uVar1 < uVar5) {
-        uVar5 = uVar5 - uVar1;
-        if ((uint)param_5 <= uVar5) {
+      else if (uVar1 < uVar4) {
+        uVar4 = uVar4 - uVar1;
+        if ((uint)tempBufferSize <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x99a,
                              ASSERT_TYPE_ASSERT,
                              "( dataLowSize ) < ( static_cast<uint32_t>( compressedSizeBytes ) )",
                              "%s < %s\n\t%u, %u");
         }
-        memcpy(param_4,param_1->data + uVar1,(ulonglong)uVar5);
-        memcpy((void *)((ulonglong)uVar5 + (longlong)param_4),param_1->splitData,
-               (ulonglong)(iVar2 - uVar5));
+        memcpy(tempBuffer,msg->data + uVar1,(ulonglong)uVar4);
+        memcpy((void *)((ulonglong)uVar4 + (longlong)tempBuffer),msg->splitData,
+               (ulonglong)(compressedSize - uVar4));
       }
       else {
-        param_4 = param_1->splitData + (uVar1 - uVar5);
+        tempBuffer = msg->splitData + (uVar1 - uVar4);
       }
-      iVar4 = LZ4_decompress_safe(param_4,param_2,iVar2,param_3);
-      if (iVar4 < 1) {
+      iVar3 = LZ4_decompress_safe(tempBuffer,buffer,compressedSize,bufferSize);
+      if (iVar3 < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9a7,
                            ASSERT_TYPE_ASSERT,"",
                            "MSG_ReadData_Decompress returned an error code from LZ4 %x");
       }
-      if (param_3 < iVar4) {
+      if (bufferSize < iVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9ac,
                            ASSERT_TYPE_ASSERT,"( decompressedBytes ) <= ( bufferSize )",
                            "%s <= %s\n\t%i, %i");
       }
-      param_1->readcount = param_1->readcount + iVar2;
-      param_1->bit = param_1->readcount * 8;
-      return iVar4;
+      msg->readcount = msg->readcount + compressedSize;
+      msg->bit = msg->readcount * 8;
+      return iVar3;
     }
   }
-  param_1->overflowed = 1;
+  msg->overflowed = 1;
   return -1;
 }
 
 
 // 1413DB190  GetMinBitCountForNum  (qcommon/msg.cpp:2487)
 
-int __cdecl GetMinBitCountForNum(uint param_1)
+int __cdecl GetMinBitCountForNum(uint num)
 
 {
-  return 0x20 - LZCOUNT(param_1);
+  return 0x20 - LZCOUNT(num);
 }
 
 
@@ -3854,21 +3844,21 @@ int __cdecl GetMinBitCountForNum(uint param_1)
 // global ms_isGameDataValid 14b88f984 HighGlobal bool (1)
 // global ms_gameData 14b88f998 HighGlobal uint (4)
 
-int __cdecl MSG_GetEventParamBits(int param_1)
+int __cdecl MSG_GetEventParamBits(int eventType)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   
-  if (0xe2 < (uint)param_1) {
+  if (0xe2 < (uint)eventType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9c0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( eventType ) < (unsigned)( EV_MAX_EVENTS )",
                        "eventType doesn\'t index EV_MAX_EVENTS\n\t%i not in [0, %i)");
   }
-  uVar2 = s_paramBits[param_1];
-  switch(s_paramBits[param_1]) {
+  uVar2 = s_paramBits[eventType];
+  switch(s_paramBits[eventType]) {
   case -0x11:
     if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -3932,7 +3922,7 @@ int __cdecl MSG_GetEventParamBits(int param_1)
 
 // 1413DC1F0  MSG_PackSignedFloat  (qcommon/msg.cpp:2543)
 
-int __cdecl MSG_PackSignedFloat(float param_1,float param_2,uint param_3)
+int __cdecl MSG_PackSignedFloat(float value,float maxAbsValueSize,uint bitCount)
 
 {
   uint uVar1;
@@ -3944,29 +3934,29 @@ int __cdecl MSG_PackSignedFloat(float param_1,float param_2,uint param_3)
   undefined1 auVar5 [16];
   
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
-  if (param_3 < 2) {
+  auVar4._0_4_ = maxAbsValueSize;
+  if (bitCount < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9f1,
                        ASSERT_TYPE_ASSERT,"(bitCount > 1)","%s");
   }
-  auVar5._0_8_ = CONCAT44(in_register_00001204._0_4_,param_1) & 0x7fffffff7fffffff;
+  auVar5._0_8_ = CONCAT44(in_register_00001204._0_4_,value) & 0x7fffffff7fffffff;
   auVar5._8_4_ = in_register_00001204._4_4_ & 0x7fffffff;
   auVar5._12_4_ = in_register_00001204._8_4_ & 0x7fffffff;
-  if (param_2 + 0.001 < ABS(param_1)) {
+  if (maxAbsValueSize + 0.001 < ABS(value)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0x9f8,
                        ASSERT_TYPE_ASSERT,"(absValue <= (maxAbsValueSize + 0.001f))","%s");
   }
-  bVar2 = (char)param_3 - 1;
+  bVar2 = (char)bitCount - 1;
   uVar3 = (1 << (bVar2 & 0x1f)) - 1;
   auVar5 = vminss_avx(auVar5,auVar4._0_16_);
-  if (param_2 <= 0.0) {
+  if (maxAbsValueSize <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa03,
                        ASSERT_TYPE_ASSERT,"(maxAbsValueSize > 0.0f)","%s");
   }
-  uVar1 = lroundf((auVar5._0_4_ / param_2) * (float)uVar3);
+  uVar1 = lroundf((auVar5._0_4_ / maxAbsValueSize) * (float)uVar3);
   if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -3977,13 +3967,13 @@ int __cdecl MSG_PackSignedFloat(float param_1,float param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa05,
                        ASSERT_TYPE_ASSERT,"( packedAbs ) <= ( bitMask )","%s <= %s\n\t%u, %u");
   }
-  return uVar1 | (uint)(param_1 < 0.0) << (bVar2 & 0x1f);
+  return uVar1 | (uint)(value < 0.0) << (bVar2 & 0x1f);
 }
 
 
 // 1413DEF70  MSG_UnpackSignedFloat  (qcommon/msg.cpp:2573)
 
-float __cdecl MSG_UnpackSignedFloat(int param_1,float param_2,uint param_3)
+float __cdecl MSG_UnpackSignedFloat(int value,float maxAbsValueSize,uint bitCount)
 
 {
   undefined1 auVar1 [16];
@@ -3992,12 +3982,12 @@ float __cdecl MSG_UnpackSignedFloat(int param_1,float param_2,uint param_3)
   undefined1 auVar4 [16];
   float fVar5;
   
-  if (param_3 < 2) {
+  if (bitCount < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa0f,
                        ASSERT_TYPE_ASSERT,"(bitCount > 1)","%s");
   }
-  bVar2 = (char)param_3 - 1;
+  bVar2 = (char)bitCount - 1;
   uVar3 = (1 << (bVar2 & 0x1f)) - 1;
   fVar5 = (float)uVar3;
   if (fVar5 <= 0.0) {
@@ -4005,12 +3995,12 @@ float __cdecl MSG_UnpackSignedFloat(int param_1,float param_2,uint param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa14,
                        ASSERT_TYPE_ASSERT,"(bitMask > 0.0f)","%s");
   }
-  fVar5 = ((float)(uVar3 & param_1) / fVar5) * param_2;
+  fVar5 = ((float)(uVar3 & value) / fVar5) * maxAbsValueSize;
   auVar4._0_4_ = -fVar5;
   auVar4._4_4_ = 0x80000000;
   auVar4._8_4_ = 0x80000000;
   auVar4._12_4_ = 0x80000000;
-  auVar1 = vpcmpeqd_avx(ZEXT416((uint)(param_1 >> (bVar2 & 0x1f))),ZEXT416(0));
+  auVar1 = vpcmpeqd_avx(ZEXT416((uint)(value >> (bVar2 & 0x1f))),ZEXT416(0));
   auVar1 = vblendvps_avx(auVar4,ZEXT416((uint)fVar5),auVar1);
   return auVar1._0_4_;
 }
@@ -4018,115 +4008,116 @@ float __cdecl MSG_UnpackSignedFloat(int param_1,float param_2,uint param_3)
 
 // 1413DC490  MSG_PackUnsignedFloat  (qcommon/msg.cpp:2592)
 
-int __cdecl MSG_PackUnsignedFloat(float param_1,float param_2,uint param_3)
+int __cdecl MSG_PackUnsignedFloat(float value,float maxAbsValueSize,uint bitCount)
 
 {
   int iVar1;
   
-  if (param_3 == 0) {
+  if (bitCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa21,
                        ASSERT_TYPE_ASSERT,"(bitCount > 0)","%s");
   }
-  if (param_1 < 0.0) {
+  if (value < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa22,
                        ASSERT_TYPE_ASSERT,"(value >= 0.0f)","%s");
   }
-  iVar1 = MSG_PackSignedFloat(param_1,param_2,param_3 + 1);
+  iVar1 = MSG_PackSignedFloat(value,maxAbsValueSize,bitCount + 1);
   return iVar1;
 }
 
 
 // 1413DF0D0  MSG_UnpackUnsignedFloat  (qcommon/msg.cpp:2602)
 
-float __cdecl MSG_UnpackUnsignedFloat(int param_1,float param_2,uint param_3)
+float __cdecl MSG_UnpackUnsignedFloat(int value,float maxAbsValueSize,uint bitCount)
 
 {
   float fVar1;
   
-  if (param_3 == 0) {
+  if (bitCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa2b,
                        ASSERT_TYPE_ASSERT,"(bitCount > 0)","%s");
   }
-  fVar1 = MSG_UnpackSignedFloat(param_1,param_2,param_3 + 1);
+  fVar1 = MSG_UnpackSignedFloat(value,maxAbsValueSize,bitCount + 1);
   return fVar1;
 }
 
 
 // 1413DC0A0  MSG_PackPolarToShort  (qcommon/msg.cpp:2614)
 
-ushort __cdecl MSG_PackPolarToShort(float param_1,float param_2)
+ushort __cdecl MSG_PackPolarToShort(float anglesInDegrees,float radius)
 
 {
   int iVar1;
   int iVar2;
   
-  if (1.0 < param_2) {
+  if (1.0 < radius) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa37,
                        ASSERT_TYPE_ASSERT,"( radius ) <= ( 1.0f )","%s <= %s\n\t%g, %g");
   }
-  if (param_2 < 0.0) {
+  if (radius < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa22,
                        ASSERT_TYPE_ASSERT,"(value >= 0.0f)","%s");
   }
-  iVar1 = MSG_PackSignedFloat(param_2,1.0,6);
-  iVar2 = MSG_PackSignedFloat(param_1,180.0,9);
+  iVar1 = MSG_PackSignedFloat(radius,1.0,6);
+  iVar2 = MSG_PackSignedFloat(anglesInDegrees,180.0,9);
   return (short)iVar2 << 5 | (ushort)iVar1;
 }
 
 
 // 1413DEE40  MSG_UnpackPolarFromShort  (qcommon/msg.cpp:2628)
 
-void __cdecl MSG_UnpackPolarFromShort(ushort param_1,float *param_2,float *param_3)
+void __cdecl
+MSG_UnpackPolarFromShort(ushort compressedPolarCoord,float *outAnglesInDegrees,float *outRadius)
 
 {
   float fVar1;
   
-  if (param_2 == (float *)0x0) {
+  if (outAnglesInDegrees == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa45,
                        ASSERT_TYPE_SANITY,"( outAnglesInDegrees )","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (outRadius == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa46,
                        ASSERT_TYPE_SANITY,"( outRadius )","%s");
   }
-  fVar1 = MSG_UnpackSignedFloat(param_1 & 0x1f,1.0,6);
-  *param_3 = fVar1;
-  fVar1 = MSG_UnpackSignedFloat(param_1 >> 5 & 0x1ff,180.0,9);
-  *param_2 = fVar1;
+  fVar1 = MSG_UnpackSignedFloat(compressedPolarCoord & 0x1f,1.0,6);
+  *outRadius = fVar1;
+  fVar1 = MSG_UnpackSignedFloat(compressedPolarCoord >> 5 & 0x1ff,180.0,9);
+  *outAnglesInDegrees = fVar1;
   return;
 }
 
 
 // 1413DBE40  MSG_PackAndQuantizePolarToShort  (qcommon/msg.cpp:2641)
 
-ushort __cdecl MSG_PackAndQuantizePolarToShort(float *param_1,float *param_2)
+ushort __cdecl MSG_PackAndQuantizePolarToShort(float *inOutAnglesInDegrees,float *inOutRadius)
 
 {
   int iVar1;
   int iVar2;
   ushort uVar3;
   float fVar4;
-  float fVar5;
+  float value;
   
-  if (param_1 == (float *)0x0) {
+  if (inOutAnglesInDegrees == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa52,
                        ASSERT_TYPE_SANITY,"( inOutAnglesInDegrees )","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (inOutRadius == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa53,
                        ASSERT_TYPE_SANITY,"( inOutRadius )","%s");
   }
-  fVar4 = *param_2;
-  fVar5 = *param_1;
+  fVar4 = *inOutRadius;
+  value = *inOutAnglesInDegrees;
   if (1.0 < fVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.cpp",0xa37,
@@ -4138,12 +4129,12 @@ ushort __cdecl MSG_PackAndQuantizePolarToShort(float *param_1,float *param_2)
                        ASSERT_TYPE_ASSERT,"(value >= 0.0f)","%s");
   }
   iVar1 = MSG_PackSignedFloat(fVar4,1.0,6);
-  iVar2 = MSG_PackSignedFloat(fVar5,180.0,9);
+  iVar2 = MSG_PackSignedFloat(value,180.0,9);
   uVar3 = (short)iVar2 << 5 | (ushort)iVar1;
   fVar4 = MSG_UnpackSignedFloat(uVar3 & 0x1f,1.0,6);
-  *param_2 = fVar4;
+  *inOutRadius = fVar4;
   fVar4 = MSG_UnpackSignedFloat(uVar3 >> 5 & 0x1ff,180.0,9);
-  *param_1 = fVar4;
+  *inOutAnglesInDegrees = fVar4;
   return uVar3;
 }
 

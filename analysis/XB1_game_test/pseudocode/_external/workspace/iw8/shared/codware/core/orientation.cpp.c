@@ -2,212 +2,202 @@
 
 // 143554180  OrientationIsOrthogonal  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:17)
 
-bool __cdecl OrientationIsOrthogonal(orientation_t *param_1)
+bool __cdecl OrientationIsOrthogonal(orientation_t *orient)
 
 {
   float fVar1;
   
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   return ABS(ABS(fVar1) - 1.0) < 0.001;
 }
 
 
 // 1435541C0  OrientationPosToWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:23)
 
-void __cdecl OrientationPosToWorldPos(orientation_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl OrientationPosToWorldPos(orientation_t *orient,vec3_t *pos,vec3_t *out)
 
 {
   float fVar1;
   
-  if (param_2 == param_3) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x18,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x19,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  param_3->v[0] =
-       *(float *)&param_1->axis * param_2->v[0] + (param_1->origin).v[0] +
-       *(float *)((longlong)&param_1->axis + 0xc) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x18) * param_2->v[2];
-  param_3->v[1] =
-       *(float *)((longlong)&param_1->axis + 4) * param_2->v[0] + (param_1->origin).v[1] +
-       *(float *)((longlong)&param_1->axis + 0x10) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x1c) * param_2->v[2];
-  param_3->v[2] =
-       *(float *)((longlong)&param_1->axis + 8) * param_2->v[0] + (param_1->origin).v[2] +
-       *(float *)((longlong)&param_1->axis + 0x14) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x20) * param_2->v[2];
+  out->v[0] = *(float *)&orient->axis * pos->v[0] + (orient->origin).v[0] +
+              *(float *)((longlong)&orient->axis + 0xc) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x18) * pos->v[2];
+  out->v[1] = *(float *)((longlong)&orient->axis + 4) * pos->v[0] + (orient->origin).v[1] +
+              *(float *)((longlong)&orient->axis + 0x10) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x1c) * pos->v[2];
+  out->v[2] = *(float *)((longlong)&orient->axis + 8) * pos->v[0] + (orient->origin).v[2] +
+              *(float *)((longlong)&orient->axis + 0x14) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x20) * pos->v[2];
   return;
 }
 
 
 // 143554330  OrientationPosToWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:32)
 
-void __cdecl OrientationPosToWorldPos(orientation_t *param_1,dvec3_t *param_2,dvec3_t *param_3)
+void __cdecl OrientationPosToWorldPos(orientation_t *orient,dvec3_t *pos,dvec3_t *out)
 
 {
   float fVar1;
   
-  if (param_2 == param_3) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x21,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x22,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  (param_3->_s_0).x =
-       (double)*(float *)&param_1->axis * (param_2->_s_0).x + (double)(param_1->origin).v[0] +
-       (double)*(float *)((longlong)&param_1->axis + 0xc) * (param_2->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 0x18) * (param_2->_s_0).z;
-  (param_3->_s_0).y =
-       (double)*(float *)((longlong)&param_1->axis + 4) * (param_2->_s_0).x +
-       (double)(param_1->origin).v[1] +
-       (double)*(float *)((longlong)&param_1->axis + 0x10) * (param_2->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 0x1c) * (param_2->_s_0).z;
-  (param_3->_s_0).z =
-       (double)*(float *)((longlong)&param_1->axis + 8) * (param_2->_s_0).x +
-       (double)(param_1->origin).v[2] +
-       (double)*(float *)((longlong)&param_1->axis + 0x14) * (param_2->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 0x20) * (param_2->_s_0).z;
+  (out->_s_0).x =
+       (double)*(float *)&orient->axis * (pos->_s_0).x + (double)(orient->origin).v[0] +
+       (double)*(float *)((longlong)&orient->axis + 0xc) * (pos->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 0x18) * (pos->_s_0).z;
+  (out->_s_0).y =
+       (double)*(float *)((longlong)&orient->axis + 4) * (pos->_s_0).x +
+       (double)(orient->origin).v[1] +
+       (double)*(float *)((longlong)&orient->axis + 0x10) * (pos->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 0x1c) * (pos->_s_0).z;
+  (out->_s_0).z =
+       (double)*(float *)((longlong)&orient->axis + 8) * (pos->_s_0).x +
+       (double)(orient->origin).v[2] +
+       (double)*(float *)((longlong)&orient->axis + 0x14) * (pos->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 0x20) * (pos->_s_0).z;
   return;
 }
 
 
 // 1435544E0  OrientationDirToWorldDir  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:41)
 
-void __cdecl OrientationDirToWorldDir(orientation_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl OrientationDirToWorldDir(orientation_t *orient,vec3_t *dir,vec3_t *out)
 
 {
   float fVar1;
   
-  if (param_2 == param_3) {
+  if (dir == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x2a,
                        ASSERT_TYPE_SANITY,"( &dir != &out )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x2b,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  param_3->v[0] =
-       *(float *)((longlong)&param_1->axis + 0xc) * param_2->v[1] +
-       *(float *)&param_1->axis * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 0x18) * param_2->v[2];
-  param_3->v[1] =
-       *(float *)((longlong)&param_1->axis + 4) * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 0x10) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x1c) * param_2->v[2];
-  param_3->v[2] =
-       *(float *)((longlong)&param_1->axis + 8) * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 0x14) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x20) * param_2->v[2];
+  out->v[0] = *(float *)((longlong)&orient->axis + 0xc) * dir->v[1] +
+              *(float *)&orient->axis * dir->v[0] +
+              *(float *)((longlong)&orient->axis + 0x18) * dir->v[2];
+  out->v[1] = *(float *)((longlong)&orient->axis + 4) * dir->v[0] +
+              *(float *)((longlong)&orient->axis + 0x10) * dir->v[1] +
+              *(float *)((longlong)&orient->axis + 0x1c) * dir->v[2];
+  out->v[2] = *(float *)((longlong)&orient->axis + 8) * dir->v[0] +
+              *(float *)((longlong)&orient->axis + 0x14) * dir->v[1] +
+              *(float *)((longlong)&orient->axis + 0x20) * dir->v[2];
   return;
 }
 
 
 // 143554640  OrientationDirToWorldDir  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:50)
 
-void __cdecl OrientationDirToWorldDir(orientation_t *param_1,dvec3_t *param_2,dvec3_t *param_3)
+void __cdecl OrientationDirToWorldDir(orientation_t *orient,dvec3_t *dir,dvec3_t *out)
 
 {
   float fVar1;
   
-  if (param_2 == param_3) {
+  if (dir == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x33,
                        ASSERT_TYPE_SANITY,"( &dir != &out )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x34,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal(*orient) )","%s");
   }
-  (param_3->_s_0).x =
-       (double)*(float *)((longlong)&param_1->axis + 0xc) * (param_2->_s_0).y +
-       (double)*(float *)&param_1->axis * (param_2->_s_0).x +
-       (double)*(float *)((longlong)&param_1->axis + 0x18) * (param_2->_s_0).z;
-  (param_3->_s_0).y =
-       (double)*(float *)((longlong)&param_1->axis + 0x10) * (param_2->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 4) * (param_2->_s_0).x +
-       (double)*(float *)((longlong)&param_1->axis + 0x1c) * (param_2->_s_0).z;
-  (param_3->_s_0).z =
-       (double)*(float *)((longlong)&param_1->axis + 0x14) * (param_2->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 8) * (param_2->_s_0).x +
-       (double)*(float *)((longlong)&param_1->axis + 0x20) * (param_2->_s_0).z;
+  (out->_s_0).x =
+       (double)*(float *)((longlong)&orient->axis + 0xc) * (dir->_s_0).y +
+       (double)*(float *)&orient->axis * (dir->_s_0).x +
+       (double)*(float *)((longlong)&orient->axis + 0x18) * (dir->_s_0).z;
+  (out->_s_0).y =
+       (double)*(float *)((longlong)&orient->axis + 0x10) * (dir->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 4) * (dir->_s_0).x +
+       (double)*(float *)((longlong)&orient->axis + 0x1c) * (dir->_s_0).z;
+  (out->_s_0).z =
+       (double)*(float *)((longlong)&orient->axis + 0x14) * (dir->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 8) * (dir->_s_0).x +
+       (double)*(float *)((longlong)&orient->axis + 0x20) * (dir->_s_0).z;
   return;
 }
 
 
 // 1435547C0  OrientationHPosToWorldHPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:59)
 
-void __cdecl OrientationHPosToWorldHPos(orientation_t *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl OrientationHPosToWorldHPos(orientation_t *orient,vec4_t *pos,vec4_t *out)
 
 {
   float fVar1;
   
-  if (param_2 == param_3) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x3c,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x3d,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  param_3->v[0] =
-       (param_1->origin).v[0] * param_2->v[3] + *(float *)&param_1->axis * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 0xc) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x18) * param_2->v[2];
-  param_3->v[1] =
-       *(float *)((longlong)&param_1->axis + 4) * param_2->v[0] +
-       (param_1->origin).v[1] * param_2->v[3] +
-       *(float *)((longlong)&param_1->axis + 0x10) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x1c) * param_2->v[2];
-  param_3->v[2] =
-       *(float *)((longlong)&param_1->axis + 8) * param_2->v[0] +
-       (param_1->origin).v[2] * param_2->v[3] +
-       *(float *)((longlong)&param_1->axis + 0x14) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x20) * param_2->v[2];
-  param_3->v[3] = param_2->v[3];
+  out->v[0] = (orient->origin).v[0] * pos->v[3] + *(float *)&orient->axis * pos->v[0] +
+              *(float *)((longlong)&orient->axis + 0xc) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x18) * pos->v[2];
+  out->v[1] = *(float *)((longlong)&orient->axis + 4) * pos->v[0] +
+              (orient->origin).v[1] * pos->v[3] +
+              *(float *)((longlong)&orient->axis + 0x10) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x1c) * pos->v[2];
+  out->v[2] = *(float *)((longlong)&orient->axis + 8) * pos->v[0] +
+              (orient->origin).v[2] * pos->v[3] +
+              *(float *)((longlong)&orient->axis + 0x14) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x20) * pos->v[2];
+  out->v[3] = pos->v[3];
   return;
 }
 
 
 // 143554950  OrientationPlaneToWorldPlane  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:69)
 
-void __cdecl OrientationPlaneToWorldPlane(orientation_t *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl OrientationPlaneToWorldPlane(orientation_t *orient,vec4_t *plane,vec4_t *out)
 
 {
-  if (param_2 == param_3) {
+  if (plane == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x46,
                        ASSERT_TYPE_SANITY,"( &plane != &out )","%s");
   }
-  OrientationDirToWorldDir(param_1,&param_2->xyz,&param_3->xyz);
-  param_3->v[3] =
-       (param_1->origin).v[1] * param_3->v[1] + (param_1->origin).v[0] * param_3->v[0] +
-       (param_1->origin).v[2] * param_3->v[2] + param_2->v[3];
+  OrientationDirToWorldDir(orient,&plane->xyz,&out->xyz);
+  out->v[3] = (orient->origin).v[1] * out->v[1] + (orient->origin).v[0] * out->v[0] +
+              (orient->origin).v[2] * out->v[2] + plane->v[3];
   return;
 }
 
 
 // 143554A00  OrientationPlaneToWorldPlane  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:77)
 
-void __cdecl OrientationPlaneToWorldPlane(orientation_t *param_1,dvec4_t *param_2,dvec4_t *param_3)
+void __cdecl OrientationPlaneToWorldPlane(orientation_t *orient,dvec4_t *plane,dvec4_t *out)
 
 {
   double dVar1;
@@ -218,145 +208,136 @@ void __cdecl OrientationPlaneToWorldPlane(orientation_t *param_1,dvec4_t *param_
   double dVar6;
   double dVar7;
   
-  if (param_2 == param_3) {
+  if (plane == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x4e,
                        ASSERT_TYPE_SANITY,"( &plane != &out )","%s");
   }
-  dVar5 = (double)(param_1->origin).v[0];
-  dVar6 = (double)(param_1->origin).v[1];
-  dVar7 = (double)(param_1->origin).v[2];
-  if (param_2 == param_3) {
+  dVar5 = (double)(orient->origin).v[0];
+  dVar6 = (double)(orient->origin).v[1];
+  dVar7 = (double)(orient->origin).v[2];
+  if (plane == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x33,
                        ASSERT_TYPE_SANITY,"( &dir != &out )","%s");
   }
-  fVar4 = MatrixDeterminant(&param_1->axis);
+  fVar4 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar4) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x34,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal(*orient) )","%s");
   }
-  dVar1 = (double)*(float *)((longlong)&param_1->axis + 0xc) * param_2->v[1] +
-          (double)*(float *)&param_1->axis * param_2->v[0] +
-          (double)*(float *)((longlong)&param_1->axis + 0x18) * param_2->v[2];
-  param_3->v[0] = dVar1;
-  dVar2 = (double)*(float *)((longlong)&param_1->axis + 4) * param_2->v[0] +
-          (double)*(float *)((longlong)&param_1->axis + 0x10) * param_2->v[1] +
-          (double)*(float *)((longlong)&param_1->axis + 0x1c) * param_2->v[2];
-  param_3->v[1] = dVar2;
-  dVar3 = (double)*(float *)((longlong)&param_1->axis + 8) * param_2->v[0] +
-          (double)*(float *)((longlong)&param_1->axis + 0x14) * param_2->v[1] +
-          (double)*(float *)((longlong)&param_1->axis + 0x20) * param_2->v[2];
-  param_3->v[2] = dVar3;
-  param_3->v[3] = dVar6 * dVar2 + dVar5 * dVar1 + dVar7 * dVar3 + param_2->v[3];
+  dVar1 = (double)*(float *)((longlong)&orient->axis + 0xc) * plane->v[1] +
+          (double)*(float *)&orient->axis * plane->v[0] +
+          (double)*(float *)((longlong)&orient->axis + 0x18) * plane->v[2];
+  out->v[0] = dVar1;
+  dVar2 = (double)*(float *)((longlong)&orient->axis + 4) * plane->v[0] +
+          (double)*(float *)((longlong)&orient->axis + 0x10) * plane->v[1] +
+          (double)*(float *)((longlong)&orient->axis + 0x1c) * plane->v[2];
+  out->v[1] = dVar2;
+  dVar3 = (double)*(float *)((longlong)&orient->axis + 8) * plane->v[0] +
+          (double)*(float *)((longlong)&orient->axis + 0x14) * plane->v[1] +
+          (double)*(float *)((longlong)&orient->axis + 0x20) * plane->v[2];
+  out->v[2] = dVar3;
+  out->v[3] = dVar6 * dVar2 + dVar5 * dVar1 + dVar7 * dVar3 + plane->v[3];
   return;
 }
 
 
 // 143554C30  OrientationPosFromWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:87)
 
-void __cdecl OrientationPosFromWorldPos(orientation_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl OrientationPosFromWorldPos(orientation_t *orient,vec3_t *pos,vec3_t *out)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_2 == param_3) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x5a,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  fVar3 = MatrixDeterminant(&param_1->axis);
+  fVar3 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar3) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x5b,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  fVar3 = param_2->v[0] - (param_1->origin).v[0];
-  fVar1 = param_2->v[1] - (param_1->origin).v[1];
-  fVar2 = param_2->v[2] - (param_1->origin).v[2];
-  param_3->v[0] =
-       fVar1 * *(float *)((longlong)&param_1->axis + 4) + fVar3 * *(float *)&param_1->axis +
-       fVar2 * *(float *)((longlong)&param_1->axis + 8);
-  param_3->v[1] =
-       fVar1 * *(float *)((longlong)&param_1->axis + 0x10) +
-       fVar3 * *(float *)((longlong)&param_1->axis + 0xc) +
-       fVar2 * *(float *)((longlong)&param_1->axis + 0x14);
-  param_3->v[2] =
-       fVar1 * *(float *)((longlong)&param_1->axis + 0x1c) +
-       fVar3 * *(float *)((longlong)&param_1->axis + 0x18) +
-       fVar2 * *(float *)((longlong)&param_1->axis + 0x20);
+  fVar3 = pos->v[0] - (orient->origin).v[0];
+  fVar1 = pos->v[1] - (orient->origin).v[1];
+  fVar2 = pos->v[2] - (orient->origin).v[2];
+  out->v[0] = fVar1 * *(float *)((longlong)&orient->axis + 4) + fVar3 * *(float *)&orient->axis +
+              fVar2 * *(float *)((longlong)&orient->axis + 8);
+  out->v[1] = fVar1 * *(float *)((longlong)&orient->axis + 0x10) +
+              fVar3 * *(float *)((longlong)&orient->axis + 0xc) +
+              fVar2 * *(float *)((longlong)&orient->axis + 0x14);
+  out->v[2] = fVar1 * *(float *)((longlong)&orient->axis + 0x1c) +
+              fVar3 * *(float *)((longlong)&orient->axis + 0x18) +
+              fVar2 * *(float *)((longlong)&orient->axis + 0x20);
   return;
 }
 
 
 // 143554D70  OrientationDirFromWorldDir  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:103)
 
-void __cdecl OrientationDirFromWorldDir(orientation_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl OrientationDirFromWorldDir(orientation_t *orient,vec3_t *dir,vec3_t *out)
 
 {
   float fVar1;
   
-  if (param_2 == param_3) {
+  if (dir == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x68,
                        ASSERT_TYPE_SANITY,"( &dir != &out )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x69,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  param_3->v[0] =
-       *(float *)((longlong)&param_1->axis + 4) * param_2->v[1] +
-       *(float *)&param_1->axis * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 8) * param_2->v[2];
-  param_3->v[1] =
-       *(float *)((longlong)&param_1->axis + 0xc) * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 0x10) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x14) * param_2->v[2];
-  param_3->v[2] =
-       *(float *)((longlong)&param_1->axis + 0x18) * param_2->v[0] +
-       *(float *)((longlong)&param_1->axis + 0x1c) * param_2->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x20) * param_2->v[2];
+  out->v[0] = *(float *)((longlong)&orient->axis + 4) * dir->v[1] +
+              *(float *)&orient->axis * dir->v[0] +
+              *(float *)((longlong)&orient->axis + 8) * dir->v[2];
+  out->v[1] = *(float *)((longlong)&orient->axis + 0xc) * dir->v[0] +
+              *(float *)((longlong)&orient->axis + 0x10) * dir->v[1] +
+              *(float *)((longlong)&orient->axis + 0x14) * dir->v[2];
+  out->v[2] = *(float *)((longlong)&orient->axis + 0x18) * dir->v[0] +
+              *(float *)((longlong)&orient->axis + 0x1c) * dir->v[1] +
+              *(float *)((longlong)&orient->axis + 0x20) * dir->v[2];
   return;
 }
 
 
 // 143554ED0  OrientationHPosFromWorldHPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:113)
 
-void __cdecl OrientationHPosFromWorldHPos(orientation_t *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl OrientationHPosFromWorldHPos(orientation_t *orient,vec4_t *pos,vec4_t *out)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = MatrixDeterminant(&param_1->axis);
+  fVar3 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar3) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x74,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  fVar3 = param_2->v[3];
-  fVar1 = param_2->v[0] - fVar3 * (param_1->origin).v[0];
-  fVar2 = param_2->v[1] - fVar3 * (param_1->origin).v[1];
-  fVar3 = param_2->v[2] - fVar3 * (param_1->origin).v[2];
-  param_3->v[0] =
-       fVar2 * *(float *)((longlong)&param_1->axis + 4) + fVar1 * *(float *)&param_1->axis +
-       fVar3 * *(float *)((longlong)&param_1->axis + 8);
-  param_3->v[1] =
-       fVar2 * *(float *)((longlong)&param_1->axis + 0x10) +
-       fVar1 * *(float *)((longlong)&param_1->axis + 0xc) +
-       fVar3 * *(float *)((longlong)&param_1->axis + 0x14);
-  param_3->v[2] =
-       fVar2 * *(float *)((longlong)&param_1->axis + 0x1c) +
-       fVar1 * *(float *)((longlong)&param_1->axis + 0x18) +
-       fVar3 * *(float *)((longlong)&param_1->axis + 0x20);
-  param_3->v[3] = param_2->v[3];
+  fVar3 = pos->v[3];
+  fVar1 = pos->v[0] - fVar3 * (orient->origin).v[0];
+  fVar2 = pos->v[1] - fVar3 * (orient->origin).v[1];
+  fVar3 = pos->v[2] - fVar3 * (orient->origin).v[2];
+  out->v[0] = fVar2 * *(float *)((longlong)&orient->axis + 4) + fVar1 * *(float *)&orient->axis +
+              fVar3 * *(float *)((longlong)&orient->axis + 8);
+  out->v[1] = fVar2 * *(float *)((longlong)&orient->axis + 0x10) +
+              fVar1 * *(float *)((longlong)&orient->axis + 0xc) +
+              fVar3 * *(float *)((longlong)&orient->axis + 0x14);
+  out->v[2] = fVar2 * *(float *)((longlong)&orient->axis + 0x1c) +
+              fVar1 * *(float *)((longlong)&orient->axis + 0x18) +
+              fVar3 * *(float *)((longlong)&orient->axis + 0x20);
+  out->v[3] = pos->v[3];
   return;
 }
 
@@ -364,23 +345,23 @@ void __cdecl OrientationHPosFromWorldHPos(orientation_t *param_1,vec4_t *param_2
 // 1435550A0  OrientationConcatenate  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:129)
 
 void __cdecl
-OrientationConcatenate(orientation_t *param_1,orientation_t *param_2,orientation_t *param_3)
+OrientationConcatenate(orientation_t *orFirst,orientation_t *orSecond,orientation_t *out)
 
 {
-  if (param_3 == param_1) {
+  if (out == orFirst) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x82,
                        ASSERT_TYPE_SANITY,"( out != orFirst )","%s");
   }
-  if (param_3 == param_2) {
+  if (out == orSecond) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x83,
                        ASSERT_TYPE_SANITY,"( out != orSecond )","%s");
   }
-  OrientationDirToWorldDir(param_2,(param_1->axis).m,(param_3->axis).m);
-  OrientationDirToWorldDir(param_2,(param_1->axis).m + 1,(param_3->axis).m + 1);
-  OrientationDirToWorldDir(param_2,(param_1->axis).m + 2,(param_3->axis).m + 2);
-  OrientationPosToWorldPos(param_2,&param_1->origin,&param_3->origin);
+  OrientationDirToWorldDir(orSecond,(orFirst->axis).m,(out->axis).m);
+  OrientationDirToWorldDir(orSecond,(orFirst->axis).m + 1,(out->axis).m + 1);
+  OrientationDirToWorldDir(orSecond,(orFirst->axis).m + 2,(out->axis).m + 2);
+  OrientationPosToWorldPos(orSecond,&orFirst->origin,&out->origin);
   return;
 }
 
@@ -402,7 +383,7 @@ OrientationConcatenate
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OrientationDelta(orientation_t *param_1,orientation_t *param_2,orientation_t *param_3)
+void __cdecl OrientationDelta(orientation_t *orSrc,orientation_t *orDst,orientation_t *orDelta)
 
 {
   float fVar1;
@@ -422,98 +403,94 @@ void __cdecl OrientationDelta(orientation_t *param_1,orientation_t *param_2,orie
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orSrc->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x9e,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  local_d0 = *(float *)((longlong)&param_1->axis + 4);
-  local_c4 = *(float *)((longlong)&param_1->axis + 8);
-  local_dc = *(float *)&param_1->axis;
-  local_d8 = *(float *)((longlong)&param_1->axis + 0xc);
-  local_cc = *(float *)((longlong)&param_1->axis + 0x10);
-  local_c0 = *(float *)((longlong)&param_1->axis + 0x14);
-  local_d4 = *(float *)((longlong)&param_1->axis + 0x18);
-  local_c8 = *(float *)((longlong)&param_1->axis + 0x1c);
-  local_bc = *(float *)((longlong)&param_1->axis + 0x20);
-  fVar3 = -(param_1->origin).v[0];
-  fVar1 = -(param_1->origin).v[1];
-  fVar2 = -(param_1->origin).v[2];
+  local_d0 = *(float *)((longlong)&orSrc->axis + 4);
+  local_c4 = *(float *)((longlong)&orSrc->axis + 8);
+  local_dc = *(float *)&orSrc->axis;
+  local_d8 = *(float *)((longlong)&orSrc->axis + 0xc);
+  local_cc = *(float *)((longlong)&orSrc->axis + 0x10);
+  local_c0 = *(float *)((longlong)&orSrc->axis + 0x14);
+  local_d4 = *(float *)((longlong)&orSrc->axis + 0x18);
+  local_c8 = *(float *)((longlong)&orSrc->axis + 0x1c);
+  local_bc = *(float *)((longlong)&orSrc->axis + 0x20);
+  fVar3 = -(orSrc->origin).v[0];
+  fVar1 = -(orSrc->origin).v[1];
+  fVar2 = -(orSrc->origin).v[2];
   local_e8.v[0] = fVar1 * local_d0 + fVar3 * local_dc + fVar2 * local_c4;
   local_e8.v[1] = fVar1 * local_cc + fVar3 * local_d8 + fVar2 * local_c0;
   local_e8.v[2] = fVar1 * local_c8 + fVar3 * local_d4 + fVar2 * local_bc;
-  OrientationConcatenate((orientation_t *)&local_e8._s_1,param_2,param_3);
+  OrientationConcatenate((orientation_t *)&local_e8._s_1,orDst,orDelta);
   return;
 }
 
 
 // 1435553D0  OrientationInvert  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:155)
 
-void __cdecl OrientationInvert(orientation_t *param_1,orientation_t *param_2)
+void __cdecl OrientationInvert(orientation_t *orient,orientation_t *out)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x9e,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  *(undefined4 *)&param_2->axis = *(undefined4 *)&param_1->axis;
-  *(undefined4 *)((longlong)&param_2->axis + 4) = *(undefined4 *)((longlong)&param_1->axis + 0xc);
-  *(undefined4 *)((longlong)&param_2->axis + 8) = *(undefined4 *)((longlong)&param_1->axis + 0x18);
-  *(undefined4 *)((longlong)&param_2->axis + 0xc) = *(undefined4 *)((longlong)&param_1->axis + 4);
-  *(undefined4 *)((longlong)&param_2->axis + 0x10) =
-       *(undefined4 *)((longlong)&param_1->axis + 0x10);
-  *(undefined4 *)((longlong)&param_2->axis + 0x14) =
-       *(undefined4 *)((longlong)&param_1->axis + 0x1c);
-  *(undefined4 *)((longlong)&param_2->axis + 0x18) = *(undefined4 *)((longlong)&param_1->axis + 8);
-  *(undefined4 *)((longlong)&param_2->axis + 0x1c) =
-       *(undefined4 *)((longlong)&param_1->axis + 0x14);
-  *(undefined4 *)((longlong)&param_2->axis + 0x20) =
-       *(undefined4 *)((longlong)&param_1->axis + 0x20);
-  fVar3 = -(param_1->origin).v[0];
-  fVar1 = -(param_1->origin).v[1];
-  fVar2 = -(param_1->origin).v[2];
-  (param_2->origin).v[0] =
-       fVar1 * *(float *)((longlong)&param_2->axis + 0xc) + fVar3 * *(float *)&param_2->axis +
-       fVar2 * *(float *)((longlong)&param_2->axis + 0x18);
-  (param_2->origin).v[1] =
-       fVar3 * *(float *)((longlong)&param_2->axis + 4) +
-       fVar1 * *(float *)((longlong)&param_2->axis + 0x10) +
-       fVar2 * *(float *)((longlong)&param_2->axis + 0x1c);
-  (param_2->origin).v[2] =
-       fVar3 * *(float *)((longlong)&param_2->axis + 8) +
-       fVar1 * *(float *)((longlong)&param_2->axis + 0x14) +
-       fVar2 * *(float *)((longlong)&param_2->axis + 0x20);
+  *(undefined4 *)&out->axis = *(undefined4 *)&orient->axis;
+  *(undefined4 *)((longlong)&out->axis + 4) = *(undefined4 *)((longlong)&orient->axis + 0xc);
+  *(undefined4 *)((longlong)&out->axis + 8) = *(undefined4 *)((longlong)&orient->axis + 0x18);
+  *(undefined4 *)((longlong)&out->axis + 0xc) = *(undefined4 *)((longlong)&orient->axis + 4);
+  *(undefined4 *)((longlong)&out->axis + 0x10) = *(undefined4 *)((longlong)&orient->axis + 0x10);
+  *(undefined4 *)((longlong)&out->axis + 0x14) = *(undefined4 *)((longlong)&orient->axis + 0x1c);
+  *(undefined4 *)((longlong)&out->axis + 0x18) = *(undefined4 *)((longlong)&orient->axis + 8);
+  *(undefined4 *)((longlong)&out->axis + 0x1c) = *(undefined4 *)((longlong)&orient->axis + 0x14);
+  *(undefined4 *)((longlong)&out->axis + 0x20) = *(undefined4 *)((longlong)&orient->axis + 0x20);
+  fVar3 = -(orient->origin).v[0];
+  fVar1 = -(orient->origin).v[1];
+  fVar2 = -(orient->origin).v[2];
+  (out->origin).v[0] =
+       fVar1 * *(float *)((longlong)&out->axis + 0xc) + fVar3 * *(float *)&out->axis +
+       fVar2 * *(float *)((longlong)&out->axis + 0x18);
+  (out->origin).v[1] =
+       fVar3 * *(float *)((longlong)&out->axis + 4) +
+       fVar1 * *(float *)((longlong)&out->axis + 0x10) +
+       fVar2 * *(float *)((longlong)&out->axis + 0x1c);
+  (out->origin).v[2] =
+       fVar3 * *(float *)((longlong)&out->axis + 8) +
+       fVar1 * *(float *)((longlong)&out->axis + 0x14) +
+       fVar2 * *(float *)((longlong)&out->axis + 0x20);
   return;
 }
 
 
 // 143555520  OrientationEqualEpsilon  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:180)
 
-bool __cdecl OrientationEqualEpsilon(orientation_t *param_1,orientation_t *param_2)
+bool __cdecl OrientationEqualEpsilon(orientation_t *orient1,orientation_t *orient2)
 
 {
   bool bVar1;
-  float fVar2;
+  float epsilon;
   
-  fVar2 = 0.001;
-  bVar1 = VecNCompareCustomEpsilon((float *)param_1,(float *)param_2,0.001,3);
+  epsilon = 0.001;
+  bVar1 = VecNCompareCustomEpsilon((float *)orient1,(float *)orient2,0.001,3);
   if (bVar1) {
-    bVar1 = VecNCompareCustomEpsilon((float *)&param_1->axis,(float *)&param_2->axis,fVar2,3);
+    bVar1 = VecNCompareCustomEpsilon((float *)&orient1->axis,(float *)&orient2->axis,epsilon,3);
     if (bVar1) {
       bVar1 = VecNCompareCustomEpsilon
-                        ((float *)((longlong)&param_1->axis + 0xc),
-                         (float *)((longlong)&param_2->axis + 0xc),fVar2,3);
+                        ((float *)((longlong)&orient1->axis + 0xc),
+                         (float *)((longlong)&orient2->axis + 0xc),epsilon,3);
       if (bVar1) {
         bVar1 = VecNCompareCustomEpsilon
-                          ((float *)((longlong)&param_1->axis + 0x18),
-                           (float *)((longlong)&param_2->axis + 0x18),fVar2,3);
+                          ((float *)((longlong)&orient1->axis + 0x18),
+                           (float *)((longlong)&orient2->axis + 0x18),epsilon,3);
         if (bVar1) {
           return true;
         }
@@ -526,19 +503,18 @@ bool __cdecl OrientationEqualEpsilon(orientation_t *param_1,orientation_t *param
 
 // 143554FF0  OrientationPlaneFromWorldPlane  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:188)
 
-void __cdecl OrientationPlaneFromWorldPlane(orientation_t *param_1,vec4_t *param_2,vec4_t *param_3)
+void __cdecl OrientationPlaneFromWorldPlane(orientation_t *orient,vec4_t *plane,vec4_t *out)
 
 {
-  if (param_2 == param_3) {
+  if (plane == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xbd,
                        ASSERT_TYPE_SANITY,"( &plane != &out )","%s");
   }
-  OrientationDirFromWorldDir(param_1,&param_2->xyz,&param_3->xyz);
-  param_3->v[3] =
-       param_2->v[3] -
-       ((param_1->origin).v[1] * param_2->v[1] + (param_1->origin).v[0] * param_2->v[0] +
-       (param_1->origin).v[2] * param_2->v[2]);
+  OrientationDirFromWorldDir(orient,&plane->xyz,&out->xyz);
+  out->v[3] = plane->v[3] -
+              ((orient->origin).v[1] * plane->v[1] + (orient->origin).v[0] * plane->v[0] +
+              (orient->origin).v[2] * plane->v[2]);
   return;
 }
 
@@ -546,42 +522,39 @@ void __cdecl OrientationPlaneFromWorldPlane(orientation_t *param_1,vec4_t *param
 // 1435555D0  ScaledOrientationPosToWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:196)
 
 void __cdecl
-ScaledOrientationPosToWorldPos(orientation_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4)
+ScaledOrientationPosToWorldPos(orientation_t *orient,float scale,vec3_t *pos,vec3_t *out)
 
 {
   float fVar1;
   
-  if (param_3 == param_4) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xc5,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  if (param_2 == 0.0) {
+  if (scale == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xc6,
                        ASSERT_TYPE_SANITY,"( scale != 0.0f )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",199,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  param_4->v[0] =
-       (*(float *)((longlong)&param_1->axis + 0xc) * param_3->v[1] +
-        param_3->v[0] * *(float *)&param_1->axis +
-       *(float *)((longlong)&param_1->axis + 0x18) * param_3->v[2]) * param_2 +
-       (param_1->origin).v[0];
-  param_4->v[1] =
-       (*(float *)((longlong)&param_1->axis + 4) * param_3->v[0] +
-        *(float *)((longlong)&param_1->axis + 0x10) * param_3->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x1c) * param_3->v[2]) * param_2 +
-       (param_1->origin).v[1];
-  param_4->v[2] =
-       (*(float *)((longlong)&param_1->axis + 8) * param_3->v[0] +
-        *(float *)((longlong)&param_1->axis + 0x14) * param_3->v[1] +
-       *(float *)((longlong)&param_1->axis + 0x20) * param_3->v[2]) * param_2 +
-       (param_1->origin).v[2];
+  out->v[0] = (*(float *)((longlong)&orient->axis + 0xc) * pos->v[1] +
+               pos->v[0] * *(float *)&orient->axis +
+              *(float *)((longlong)&orient->axis + 0x18) * pos->v[2]) * scale +
+              (orient->origin).v[0];
+  out->v[1] = (*(float *)((longlong)&orient->axis + 4) * pos->v[0] +
+               *(float *)((longlong)&orient->axis + 0x10) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x1c) * pos->v[2]) * scale +
+              (orient->origin).v[1];
+  out->v[2] = (*(float *)((longlong)&orient->axis + 8) * pos->v[0] +
+               *(float *)((longlong)&orient->axis + 0x14) * pos->v[1] +
+              *(float *)((longlong)&orient->axis + 0x20) * pos->v[2]) * scale +
+              (orient->origin).v[2];
   return;
 }
 
@@ -589,30 +562,29 @@ ScaledOrientationPosToWorldPos(orientation_t *param_1,float param_2,vec3_t *para
 // 1435557A0  ScaledOrientationPosToWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:207)
 
 void __cdecl
-ScaledOrientationPosToWorldPos
-          (orientation_t *param_1,double param_2,dvec3_t *param_3,dvec3_t *param_4)
+ScaledOrientationPosToWorldPos(orientation_t *orient,double scale,dvec3_t *pos,dvec3_t *out)
 
 {
-  if (param_3 == param_4) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xd0,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  (param_4->_s_0).x =
-       ((double)*(float *)&param_1->axis * (param_3->_s_0).x +
-        (double)*(float *)((longlong)&param_1->axis + 0xc) * (param_3->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 0x18) * (param_3->_s_0).z) * param_2 +
-       (double)(param_1->origin).v[0];
-  (param_4->_s_0).y =
-       ((double)*(float *)((longlong)&param_1->axis + 4) * (param_3->_s_0).x +
-        (double)*(float *)((longlong)&param_1->axis + 0x10) * (param_3->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 0x1c) * (param_3->_s_0).z) * param_2 +
-       (double)(param_1->origin).v[1];
-  (param_4->_s_0).z =
-       ((double)*(float *)((longlong)&param_1->axis + 8) * (param_3->_s_0).x +
-        (double)*(float *)((longlong)&param_1->axis + 0x14) * (param_3->_s_0).y +
-       (double)*(float *)((longlong)&param_1->axis + 0x20) * (param_3->_s_0).z) * param_2 +
-       (double)(param_1->origin).v[2];
+  (out->_s_0).x =
+       ((double)*(float *)&orient->axis * (pos->_s_0).x +
+        (double)*(float *)((longlong)&orient->axis + 0xc) * (pos->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 0x18) * (pos->_s_0).z) * scale +
+       (double)(orient->origin).v[0];
+  (out->_s_0).y =
+       ((double)*(float *)((longlong)&orient->axis + 4) * (pos->_s_0).x +
+        (double)*(float *)((longlong)&orient->axis + 0x10) * (pos->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 0x1c) * (pos->_s_0).z) * scale +
+       (double)(orient->origin).v[1];
+  (out->_s_0).z =
+       ((double)*(float *)((longlong)&orient->axis + 8) * (pos->_s_0).x +
+        (double)*(float *)((longlong)&orient->axis + 0x14) * (pos->_s_0).y +
+       (double)*(float *)((longlong)&orient->axis + 0x20) * (pos->_s_0).z) * scale +
+       (double)(orient->origin).v[2];
   return;
 }
 
@@ -620,32 +592,30 @@ ScaledOrientationPosToWorldPos
 // 143555900  ScaledOrientationPlaneToWorldPlane  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:215)
 
 void __cdecl
-ScaledOrientationPlaneToWorldPlane
-          (orientation_t *param_1,float param_2,vec4_t *param_3,vec4_t *param_4)
+ScaledOrientationPlaneToWorldPlane(orientation_t *orient,float scale,vec4_t *plane,vec4_t *out)
 
 {
   float fVar1;
   
-  if (param_3 == param_4) {
+  if (plane == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xd8,
                        ASSERT_TYPE_SANITY,"( &plane != &out )","%s");
   }
-  if (param_2 == 0.0) {
+  if (scale == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xd9,
                        ASSERT_TYPE_SANITY,"( scale != 0.0f )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xda,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  OrientationDirToWorldDir(param_1,&param_3->xyz,&param_4->xyz);
-  param_4->v[3] =
-       (param_1->origin).v[1] * param_4->v[1] + (param_1->origin).v[0] * param_4->v[0] +
-       (param_1->origin).v[2] * param_4->v[2] + param_2 * param_3->v[3];
+  OrientationDirToWorldDir(orient,&plane->xyz,&out->xyz);
+  out->v[3] = (orient->origin).v[1] * out->v[1] + (orient->origin).v[0] * out->v[0] +
+              (orient->origin).v[2] * out->v[2] + scale * plane->v[3];
   return;
 }
 
@@ -653,8 +623,7 @@ ScaledOrientationPlaneToWorldPlane
 // 143555A70  ScaledOrientationPosFromWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:225)
 
 void __cdecl
-ScaledOrientationPosFromWorldPos
-          (orientation_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4)
+ScaledOrientationPosFromWorldPos(orientation_t *orient,float scale,vec3_t *pos,vec3_t *out)
 
 {
   float fVar1;
@@ -662,37 +631,34 @@ ScaledOrientationPosFromWorldPos
   float fVar3;
   float fVar4;
   
-  if (param_3 == param_4) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xe2,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  if (param_2 == 0.0) {
+  if (scale == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xe3,
                        ASSERT_TYPE_SANITY,"( scale != 0.0f )","%s");
   }
-  fVar3 = MatrixDeterminant(&param_1->axis);
+  fVar3 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar3) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xe4,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  fVar3 = param_3->v[0] - (param_1->origin).v[0];
-  fVar1 = param_3->v[1] - (param_1->origin).v[1];
-  fVar2 = param_3->v[2] - (param_1->origin).v[2];
-  fVar4 = 1.0 / param_2;
-  param_4->v[0] =
-       (fVar1 * *(float *)((longlong)&param_1->axis + 4) + fVar3 * *(float *)&param_1->axis +
-       fVar2 * *(float *)((longlong)&param_1->axis + 8)) * fVar4;
-  param_4->v[1] =
-       (fVar1 * *(float *)((longlong)&param_1->axis + 0x10) +
-        fVar3 * *(float *)((longlong)&param_1->axis + 0xc) +
-       fVar2 * *(float *)((longlong)&param_1->axis + 0x14)) * fVar4;
-  param_4->v[2] =
-       (fVar1 * *(float *)((longlong)&param_1->axis + 0x1c) +
-        fVar3 * *(float *)((longlong)&param_1->axis + 0x18) +
-       fVar2 * *(float *)((longlong)&param_1->axis + 0x20)) * fVar4;
+  fVar3 = pos->v[0] - (orient->origin).v[0];
+  fVar1 = pos->v[1] - (orient->origin).v[1];
+  fVar2 = pos->v[2] - (orient->origin).v[2];
+  fVar4 = 1.0 / scale;
+  out->v[0] = (fVar1 * *(float *)((longlong)&orient->axis + 4) + fVar3 * *(float *)&orient->axis +
+              fVar2 * *(float *)((longlong)&orient->axis + 8)) * fVar4;
+  out->v[1] = (fVar1 * *(float *)((longlong)&orient->axis + 0x10) +
+               fVar3 * *(float *)((longlong)&orient->axis + 0xc) +
+              fVar2 * *(float *)((longlong)&orient->axis + 0x14)) * fVar4;
+  out->v[2] = (fVar1 * *(float *)((longlong)&orient->axis + 0x1c) +
+               fVar3 * *(float *)((longlong)&orient->axis + 0x18) +
+              fVar2 * *(float *)((longlong)&orient->axis + 0x20)) * fVar4;
   return;
 }
 
@@ -700,33 +666,31 @@ ScaledOrientationPosFromWorldPos
 // 143555C40  ScaledOrientationPlaneFromWorldPlane  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:243)
 
 void __cdecl
-ScaledOrientationPlaneFromWorldPlane
-          (orientation_t *param_1,float param_2,vec4_t *param_3,vec4_t *param_4)
+ScaledOrientationPlaneFromWorldPlane(orientation_t *orient,float scale,vec4_t *plane,vec4_t *out)
 
 {
   float fVar1;
   
-  if (param_3 == param_4) {
+  if (plane == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xf4,
                        ASSERT_TYPE_SANITY,"( &plane != &out )","%s");
   }
-  if (param_2 == 0.0) {
+  if (scale == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xf5,
                        ASSERT_TYPE_SANITY,"( scale != 0.0f )","%s");
   }
-  fVar1 = MatrixDeterminant(&param_1->axis);
+  fVar1 = MatrixDeterminant(&orient->axis);
   if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xf6,
                        ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
   }
-  OrientationDirFromWorldDir(param_1,&param_3->xyz,&param_4->xyz);
-  param_4->v[3] =
-       (param_3->v[3] -
-       ((param_1->origin).v[1] * param_3->v[1] + (param_1->origin).v[0] * param_3->v[0] +
-       (param_1->origin).v[2] * param_3->v[2])) / param_2;
+  OrientationDirFromWorldDir(orient,&plane->xyz,&out->xyz);
+  out->v[3] = (plane->v[3] -
+              ((orient->origin).v[1] * plane->v[1] + (orient->origin).v[0] * plane->v[0] +
+              (orient->origin).v[2] * plane->v[2])) / scale;
   return;
 }
 
@@ -734,39 +698,35 @@ ScaledOrientationPlaneFromWorldPlane
 // 143555DB0  ScaledXYZOrientationPosToWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:253)
 
 void __cdecl
-ScaledXYZOrientationPosToWorldPos
-          (orientation_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+ScaledXYZOrientationPosToWorldPos(orientation_t *orient,vec3_t *scaleXYZ,vec3_t *pos,vec3_t *out)
 
 {
   float fVar1;
   
-  if (param_3 == param_4) {
+  if (pos == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0xfe,
                        ASSERT_TYPE_SANITY,"( &pos != &out )","%s");
   }
-  if (((param_2->v[0] != 0.0) && (param_2->v[1] != 0.0)) && (param_2->v[2] != 0.0)) {
-    fVar1 = MatrixDeterminant(&param_1->axis);
+  if (((scaleXYZ->v[0] != 0.0) && (scaleXYZ->v[1] != 0.0)) && (scaleXYZ->v[2] != 0.0)) {
+    fVar1 = MatrixDeterminant(&orient->axis);
     if (0.001 <= ABS(ABS(fVar1) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x100,
                          ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
     }
-    param_4->v[0] =
-         *(float *)((longlong)&param_1->axis + 0xc) * param_3->v[1] * param_2->v[1] +
-         *(float *)&param_1->axis * param_3->v[0] * param_2->v[0] +
-         *(float *)((longlong)&param_1->axis + 0x18) * param_3->v[2] * param_2->v[2] +
-         (param_1->origin).v[0];
-    param_4->v[1] =
-         *(float *)((longlong)&param_1->axis + 0x10) * param_3->v[1] * param_2->v[1] +
-         *(float *)((longlong)&param_1->axis + 4) * param_3->v[0] * param_2->v[0] +
-         *(float *)((longlong)&param_1->axis + 0x1c) * param_3->v[2] * param_2->v[2] +
-         (param_1->origin).v[1];
-    param_4->v[2] =
-         *(float *)((longlong)&param_1->axis + 0x14) * param_3->v[1] * param_2->v[1] +
-         *(float *)((longlong)&param_1->axis + 8) * param_3->v[0] * param_2->v[0] +
-         *(float *)((longlong)&param_1->axis + 0x20) * param_3->v[2] * param_2->v[2] +
-         (param_1->origin).v[2];
+    out->v[0] = *(float *)((longlong)&orient->axis + 0xc) * pos->v[1] * scaleXYZ->v[1] +
+                *(float *)&orient->axis * pos->v[0] * scaleXYZ->v[0] +
+                *(float *)((longlong)&orient->axis + 0x18) * pos->v[2] * scaleXYZ->v[2] +
+                (orient->origin).v[0];
+    out->v[1] = *(float *)((longlong)&orient->axis + 0x10) * pos->v[1] * scaleXYZ->v[1] +
+                *(float *)((longlong)&orient->axis + 4) * pos->v[0] * scaleXYZ->v[0] +
+                *(float *)((longlong)&orient->axis + 0x1c) * pos->v[2] * scaleXYZ->v[2] +
+                (orient->origin).v[1];
+    out->v[2] = *(float *)((longlong)&orient->axis + 0x14) * pos->v[1] * scaleXYZ->v[1] +
+                *(float *)((longlong)&orient->axis + 8) * pos->v[0] * scaleXYZ->v[0] +
+                *(float *)((longlong)&orient->axis + 0x20) * pos->v[2] * scaleXYZ->v[2] +
+                (orient->origin).v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -779,8 +739,7 @@ ScaledXYZOrientationPosToWorldPos
 // 143555FB0  ScaledXYZOrientationPosFromWorldPos  (<external>/workspace/iw8/shared/codware/core/orientation.cpp:264)
 
 void __cdecl
-ScaledXYZOrientationPosFromWorldPos
-          (orientation_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+ScaledXYZOrientationPosFromWorldPos(orientation_t *orient,vec3_t *scaleXYZ,vec3_t *pos,vec3_t *out)
 
 {
   float fVar1;
@@ -789,29 +748,26 @@ ScaledXYZOrientationPosFromWorldPos
   float fVar4;
   float fVar5;
   
-  if (((param_2->v[0] != 0.0) && (param_2->v[1] != 0.0)) && (param_2->v[2] != 0.0)) {
-    fVar5 = MatrixDeterminant(&param_1->axis);
+  if (((scaleXYZ->v[0] != 0.0) && (scaleXYZ->v[1] != 0.0)) && (scaleXYZ->v[2] != 0.0)) {
+    fVar5 = MatrixDeterminant(&orient->axis);
     if (0.001 <= ABS(ABS(fVar5) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\orientation.cpp",0x10a,
                          ASSERT_TYPE_SANITY,"( OrientationIsOrthogonal( *orient ) )","%s");
     }
-    fVar2 = param_3->v[0] - (param_1->origin).v[0];
-    fVar3 = param_3->v[1] - (param_1->origin).v[1];
-    fVar4 = param_3->v[2] - (param_1->origin).v[2];
-    fVar5 = param_2->v[1];
-    fVar1 = param_2->v[2];
-    param_4->v[0] =
-         (fVar3 * *(float *)((longlong)&param_1->axis + 4) + fVar2 * *(float *)&param_1->axis +
-         fVar4 * *(float *)((longlong)&param_1->axis + 8)) / param_2->v[0];
-    param_4->v[1] =
-         (fVar2 * *(float *)((longlong)&param_1->axis + 0xc) +
-          fVar3 * *(float *)((longlong)&param_1->axis + 0x10) +
-         fVar4 * *(float *)((longlong)&param_1->axis + 0x14)) / fVar5;
-    param_4->v[2] =
-         (fVar2 * *(float *)((longlong)&param_1->axis + 0x18) +
-          fVar3 * *(float *)((longlong)&param_1->axis + 0x1c) +
-         fVar4 * *(float *)((longlong)&param_1->axis + 0x20)) / fVar1;
+    fVar2 = pos->v[0] - (orient->origin).v[0];
+    fVar3 = pos->v[1] - (orient->origin).v[1];
+    fVar4 = pos->v[2] - (orient->origin).v[2];
+    fVar5 = scaleXYZ->v[1];
+    fVar1 = scaleXYZ->v[2];
+    out->v[0] = (fVar3 * *(float *)((longlong)&orient->axis + 4) + fVar2 * *(float *)&orient->axis +
+                fVar4 * *(float *)((longlong)&orient->axis + 8)) / scaleXYZ->v[0];
+    out->v[1] = (fVar2 * *(float *)((longlong)&orient->axis + 0xc) +
+                 fVar3 * *(float *)((longlong)&orient->axis + 0x10) +
+                fVar4 * *(float *)((longlong)&orient->axis + 0x14)) / fVar5;
+    out->v[2] = (fVar2 * *(float *)((longlong)&orient->axis + 0x18) +
+                 fVar3 * *(float *)((longlong)&orient->axis + 0x1c) +
+                fVar4 * *(float *)((longlong)&orient->axis + 0x20)) / fVar1;
     return;
   }
                     /* WARNING: Subroutine does not return */

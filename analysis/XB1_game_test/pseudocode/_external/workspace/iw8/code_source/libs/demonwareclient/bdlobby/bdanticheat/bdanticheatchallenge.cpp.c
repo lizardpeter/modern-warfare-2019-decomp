@@ -19,7 +19,7 @@ bdAntiCheatChallenge::bdAntiCheatChallenge(bdAntiCheatChallenge *this)
 // 1435ABE40  bdAntiCheatChallenge  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallenge.cpp:25)
 
 bdAntiCheatChallenge * __thiscall
-bdAntiCheatChallenge::bdAntiCheatChallenge(bdAntiCheatChallenge *this,bdAntiCheatChallenge *param_1)
+bdAntiCheatChallenge::bdAntiCheatChallenge(bdAntiCheatChallenge *this,bdAntiCheatChallenge *other)
 
 {
   uint uVar1;
@@ -29,18 +29,18 @@ bdAntiCheatChallenge::bdAntiCheatChallenge(bdAntiCheatChallenge *this,bdAntiChea
   ulonglong uVar4;
   
   this->_padding_ = (longlong)&_vftable_;
-  this->m_functionID = param_1->m_functionID;
-  this->m_challengeID = param_1->m_challengeID;
-  (this->m_parameters).m_capacity = (param_1->m_parameters).m_capacity;
-  (this->m_parameters).m_size = (param_1->m_parameters).m_size;
-  uVar1 = (param_1->m_parameters).m_capacity;
+  this->m_functionID = other->m_functionID;
+  this->m_challengeID = other->m_challengeID;
+  (this->m_parameters).m_capacity = (other->m_parameters).m_capacity;
+  (this->m_parameters).m_size = (other->m_parameters).m_size;
+  uVar1 = (other->m_parameters).m_capacity;
   if (uVar1 == 0) {
     (this->m_parameters).m_data = (bdAntiCheatChallengeParam *)0x0;
   }
   else {
     pbVar3 = bdMemory::allocate((ulonglong)uVar1 * 0x18);
-    uVar1 = (param_1->m_parameters).m_size;
-    pbVar2 = (param_1->m_parameters).m_data;
+    uVar1 = (other->m_parameters).m_size;
+    pbVar2 = (other->m_parameters).m_data;
     if (uVar1 != 0) {
       uVar4 = (ulonglong)uVar1;
       this_00 = pbVar3;
@@ -74,7 +74,7 @@ void __thiscall bdAntiCheatChallenge::~bdAntiCheatChallenge(bdAntiCheatChallenge
 // 1435AC0B0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallenge.cpp:34)
 
 bool __thiscall
-bdAntiCheatChallenge::deserialize(bdAntiCheatChallenge *this,bdReference<bdByteBuffer> param_1)
+bdAntiCheatChallenge::deserialize(bdAntiCheatChallenge *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -88,8 +88,8 @@ bdAntiCheatChallenge::deserialize(bdAntiCheatChallenge *this,bdReference<bdByteB
   ulonglong uVar9;
   uint uVar10;
   ulonglong uVar11;
-  uint uVar12;
-  bool bVar13;
+  uint capacity;
+  bool bVar12;
   ushort local_res8 [4];
   bdByteBuffer *local_res10;
   uint local_res18;
@@ -97,14 +97,14 @@ bdAntiCheatChallenge::deserialize(bdAntiCheatChallenge *this,bdReference<bdByteB
   bdAntiCheatChallengeParam local_60;
   
   local_res8[0] = 0;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bdAntiCheatChallengeParam::bdAntiCheatChallengeParam(&local_60);
-  bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_functionID);
+  bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_functionID);
   if (bVar6) {
-    bVar6 = bdByteBuffer::readUInt64
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_challengeID);
+    bVar6 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_challengeID)
+    ;
     if (bVar6) {
-      bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+      bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8);
       if (bVar6) {
         bVar6 = true;
         goto LAB_1435ac128;
@@ -117,17 +117,17 @@ LAB_1435ac128:
   uVar11 = 0;
   if (local_res8[0] != 0) {
     do {
-      bVar13 = bVar6 == false;
+      bVar12 = bVar6 == false;
       bVar6 = false;
-      if (bVar13) break;
+      if (bVar12) break;
       uVar10 = (uint)uVar11;
       if (uVar10 < (this->m_parameters).m_size) {
         bdAntiCheatChallengeParam::operator=((this->m_parameters).m_data + uVar11,&local_60);
-        uVar12 = (this->m_parameters).m_size;
+        capacity = (this->m_parameters).m_size;
       }
       else {
-        uVar12 = uVar10 + 1;
-        bdArray<bdAntiCheatChallengeParam>::ensureCapacity(&this->m_parameters,uVar12);
+        capacity = uVar10 + 1;
+        bdArray<bdAntiCheatChallengeParam>::ensureCapacity(&this->m_parameters,capacity);
         uVar3 = (this->m_parameters).m_size;
         pbVar8 = (this->m_parameters).m_data;
         local_res18 = 0;
@@ -145,15 +145,15 @@ LAB_1435ac128:
         if (pbVar8 + uVar11 != (bdAntiCheatChallengeParam *)0x0) {
           bdAntiCheatChallengeParam::bdAntiCheatChallengeParam(pbVar8 + uVar11,&local_60);
         }
-        (this->m_parameters).m_size = uVar12;
+        (this->m_parameters).m_size = capacity;
       }
-      bdHandleAssert(uVar10 < uVar12,"rangeCheck(i)",
+      bdHandleAssert(uVar10 < capacity,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdAntiCheatChallengeParam>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
       pbVar8 = (this->m_parameters).m_data + uVar11;
       pcVar4 = *(code **)(pbVar8->_padding_ + 8);
-      local_res20 = (param_1.m_ptr)->_padding_;
+      local_res20 = (buffer.m_ptr)->_padding_;
       if (local_res20 != 0) {
         LOCK();
         *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
@@ -165,18 +165,18 @@ LAB_1435ac128:
     } while (uVar10 + 1 < (uint)local_res8[0]);
   }
   bdAntiCheatChallengeParam::~bdAntiCheatChallengeParam(&local_60);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -190,27 +190,27 @@ bdArray<bdAntiCheatChallengeParam>::~bdArray<bdAntiCheatChallengeParam>
           (bdArray<bdAntiCheatChallengeParam> *this)
 
 {
-  bdAntiCheatChallengeParam *pbVar1;
-  ulonglong uVar2;
-  bdAntiCheatChallengeParam *pbVar3;
+  bdAntiCheatChallengeParam *p;
+  ulonglong uVar1;
+  bdAntiCheatChallengeParam *pbVar2;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar4;
+  undefined8 uVar3;
   
-  uVar4 = 0xfffffffffffffffe;
-  pbVar1 = this->m_data;
+  uVar3 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
-    uVar2 = (ulonglong)this->m_size;
-    pbVar3 = pbVar1;
+    uVar1 = (ulonglong)this->m_size;
+    pbVar2 = p;
     do {
-      (**(code **)pbVar1->_padding_)(pbVar3,0,in_R8,in_R9,uVar4);
-      pbVar3 = pbVar3 + 1;
-      pbVar1 = pbVar1 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
-    pbVar1 = this->m_data;
+      (**(code **)p->_padding_)(pbVar2,0,in_R8,in_R9,uVar3);
+      pbVar2 = pbVar2 + 1;
+      p = p + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar1);
+  bdMemory::deallocate(p);
   this->m_data = (bdAntiCheatChallengeParam *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -222,7 +222,7 @@ bdArray<bdAntiCheatChallengeParam>::~bdArray<bdAntiCheatChallengeParam>
 
 void __thiscall
 bdArray<bdAntiCheatChallengeParam>::ensureCapacity
-          (bdArray<bdAntiCheatChallengeParam> *this,uint param_1)
+          (bdArray<bdAntiCheatChallengeParam> *this,uint capacity)
 
 {
   uint uVar1;
@@ -232,13 +232,13 @@ bdArray<bdAntiCheatChallengeParam>::ensureCapacity
   ulonglong uVar5;
   
   uVar1 = this->m_capacity;
-  if (uVar1 < param_1) {
-    if (param_1 - uVar1 <= uVar1) {
-      param_1 = uVar1 * 2;
+  if (uVar1 < capacity) {
+    if (capacity - uVar1 <= uVar1) {
+      capacity = uVar1 * 2;
     }
     pbVar2 = (bdAntiCheatChallengeParam *)0x0;
-    if (param_1 != 0) {
-      pbVar2 = bdMemory::allocate((ulonglong)param_1 * 0x18);
+    if (capacity != 0) {
+      pbVar2 = bdMemory::allocate((ulonglong)capacity * 0x18);
       pbVar4 = this->m_data;
       if (this->m_size != 0) {
         uVar5 = (ulonglong)this->m_size;
@@ -268,7 +268,7 @@ bdArray<bdAntiCheatChallengeParam>::ensureCapacity
     }
     bdMemory::deallocate(pbVar4);
     this->m_data = pbVar2;
-    this->m_capacity = param_1;
+    this->m_capacity = capacity;
   }
   return;
 }

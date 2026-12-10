@@ -3,7 +3,7 @@
 // 1418335D0  Sys_GetProtocolVersion_Internal  (universal/combofile.cpp:18)
 // global DCONST_DVARINT_dev_protocol_version 14cdc9f48 HighGlobal dvar_t * (8)
 
-uint __cdecl Sys_GetProtocolVersion_Internal(int param_1)
+uint __cdecl Sys_GetProtocolVersion_Internal(int isSaveProtocol)
 
 {
   ushort uVar1;

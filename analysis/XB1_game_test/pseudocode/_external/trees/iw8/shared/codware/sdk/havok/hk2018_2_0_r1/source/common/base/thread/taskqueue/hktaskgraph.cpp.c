@@ -10,15 +10,15 @@ int __thiscall hkTaskGraphEx::ensureSingleLeafTask(hkTaskGraphEx *this)
 {
   undefined2 *puVar1;
   ushort uVar2;
-  uint uVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
+  uint numElem;
+  hkMemoryAllocator *phVar3;
+  longlong lVar4;
+  byte bVar5;
   byte bVar6;
-  byte bVar7;
-  uint uVar8;
-  int iVar9;
-  undefined1 *puVar10;
-  uint uVar11;
+  uint uVar7;
+  int iVar8;
+  undefined1 *puVar9;
+  uint uVar10;
   undefined1 auStack_468 [32];
   hkTask local_448;
   undefined1 *local_438;
@@ -29,94 +29,94 @@ int __thiscall hkTaskGraphEx::ensureSingleLeafTask(hkTaskGraphEx *this)
   
   local_28 = __security_cookie ^ (ulonglong)auStack_468;
   local_438 = local_428;
-  uVar11 = *(uint *)&this->field_0x20;
+  uVar10 = *(uint *)&this->field_0x20;
   local_430 = 0;
   local_42c = 0x80000400;
-  phVar4 = hkMemHeapAllocator();
-  if ((int)(local_42c & 0x3fffffff) < (int)uVar11) {
-    uVar8 = (local_42c & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  if ((int)(local_42c & 0x3fffffff) < (int)uVar10) {
+    uVar7 = (local_42c & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    uVar3 = uVar11;
-    if ((int)uVar11 < (int)uVar8) {
-      uVar3 = uVar8;
+    numElem = uVar10;
+    if ((int)uVar10 < (int)uVar7) {
+      numElem = uVar7;
     }
-    hkArrayUtil::_reserve(phVar4,&local_438,uVar3,1);
+    hkArrayUtil::_reserve(phVar3,&local_438,numElem,1);
   }
-  if (0 < (int)(uVar11 - local_430)) {
-    puVar10 = local_438 + (int)local_430;
-    for (lVar5 = (longlong)(int)(uVar11 - local_430); lVar5 != 0; lVar5 = lVar5 + -1) {
-      *puVar10 = 1;
-      puVar10 = puVar10 + 1;
+  if (0 < (int)(uVar10 - local_430)) {
+    puVar9 = local_438 + (int)local_430;
+    for (lVar4 = (longlong)(int)(uVar10 - local_430); lVar4 != 0; lVar4 = lVar4 + -1) {
+      *puVar9 = 1;
+      puVar9 = puVar9 + 1;
     }
   }
-  iVar9 = 0;
-  uVar8 = uVar11;
+  iVar8 = 0;
+  uVar7 = uVar10;
   if (0 < *(int *)&this->field_0x1b0) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      iVar9 = iVar9 + 1;
-      uVar2 = *(ushort *)(lVar5 + *(longlong *)&this->field_0x1a8);
-      bVar7 = local_438[uVar2];
+      iVar8 = iVar8 + 1;
+      uVar2 = *(ushort *)(lVar4 + *(longlong *)&this->field_0x1a8);
+      bVar6 = local_438[uVar2];
       local_438[uVar2] = 0;
-      uVar8 = uVar8 - bVar7;
-      lVar5 = lVar5 + 4;
-    } while (iVar9 < *(int *)&this->field_0x1b0);
+      uVar7 = uVar7 - bVar6;
+      lVar4 = lVar4 + 4;
+    } while (iVar8 < *(int *)&this->field_0x1b0);
   }
-  if (uVar8 == 1) {
-    uVar8 = 0;
+  if (uVar7 == 1) {
+    uVar7 = 0;
     if (0 < (longlong)*(int *)&this->field_0x20) {
-      lVar5 = 0;
+      lVar4 = 0;
       do {
-        local_430 = uVar11;
-        if (local_438[lVar5] != '\0') goto LAB_142b186e4;
-        uVar8 = uVar8 + 1;
-        lVar5 = lVar5 + 1;
-      } while (lVar5 < *(int *)&this->field_0x20);
+        local_430 = uVar10;
+        if (local_438[lVar4] != '\0') goto LAB_142b186e4;
+        uVar7 = uVar7 + 1;
+        lVar4 = lVar4 + 1;
+      } while (lVar4 < *(int *)&this->field_0x20);
     }
-    uVar8 = 0;
-    local_430 = uVar11;
+    uVar7 = 0;
+    local_430 = uVar10;
   }
   else {
-    local_430 = uVar11;
+    local_430 = uVar10;
     hkTaskGraph::addTask((hkTaskGraph *)this,&local_448,LOWEST);
-    bVar6 = 0;
-    iVar9 = 0;
-    bVar7 = bVar6;
+    bVar5 = 0;
+    iVar8 = 0;
+    bVar6 = bVar5;
     if (0 < *(int *)&this->field_0x20 + -1) {
       do {
-        bVar7 = *(byte *)(*(longlong *)&this->field_0x18 + 10 + (longlong)iVar9 * 0x18);
-        if (bVar7 < bVar6) {
-          bVar7 = bVar6;
+        bVar6 = *(byte *)(*(longlong *)&this->field_0x18 + 10 + (longlong)iVar8 * 0x18);
+        if (bVar6 < bVar5) {
+          bVar6 = bVar5;
         }
-        if (local_438[iVar9] != '\0') {
-          phVar4 = hkMemHeapAllocator();
-          uVar11 = *(uint *)&this->field_0x1b0;
-          if (uVar11 == (*(uint *)&this->field_0x1b4 & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar4,&this->field_0x1a8,4);
-            uVar11 = *(uint *)&this->field_0x1b0;
+        if (local_438[iVar8] != '\0') {
+          phVar3 = hkMemHeapAllocator();
+          uVar10 = *(uint *)&this->field_0x1b0;
+          if (uVar10 == (*(uint *)&this->field_0x1b4 & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar3,&this->field_0x1a8,4);
+            uVar10 = *(uint *)&this->field_0x1b0;
           }
-          puVar1 = (undefined2 *)(*(longlong *)&this->field_0x1a8 + (longlong)(int)uVar11 * 4);
-          *(uint *)&this->field_0x1b0 = uVar11 + 1;
-          *puVar1 = (short)iVar9;
+          puVar1 = (undefined2 *)(*(longlong *)&this->field_0x1a8 + (longlong)(int)uVar10 * 4);
+          *(uint *)&this->field_0x1b0 = uVar10 + 1;
+          *puVar1 = (short)iVar8;
           puVar1[1] = local_448._0_2_;
         }
-        iVar9 = iVar9 + 1;
-        bVar6 = bVar7;
-      } while (iVar9 < *(int *)&this->field_0x20 + -1);
+        iVar8 = iVar8 + 1;
+        bVar5 = bVar6;
+      } while (iVar8 < *(int *)&this->field_0x20 + -1);
     }
-    uVar8 = (uint)(ushort)local_448._0_2_;
+    uVar7 = (uint)(ushort)local_448._0_2_;
     *(byte *)(*(longlong *)&this->field_0x18 + 10 + (ulonglong)(ushort)local_448._0_2_ * 0x18) =
-         bVar7;
+         bVar6;
   }
 LAB_142b186e4:
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   local_430 = 0;
   if (-1 < (int)local_42c) {
-    hkMemoryAllocator::bufFree2(phVar4,local_438,1,local_42c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,local_438,1,local_42c & 0x3fffffff);
   }
-  return uVar8;
+  return uVar7;
 }
 
 
@@ -124,37 +124,38 @@ LAB_142b186e4:
 
 void __thiscall
 hkTaskGraph::insertDependency
-          (hkTaskGraph *this,hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_1,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_2,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_3)
+          (hkTaskGraph *this,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> predecessorId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> intermediaryId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> successorId)
 
 {
-  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *phVar1;
-  ushort *puVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  hkInplaceArray<hkTaskGraph::Dependency,16,hkContainerHeapAllocator> *array;
+  ushort *puVar1;
+  hkMemoryAllocator *phVar2;
+  uint uVar3;
   
-  phVar1 = &this->m_dependencies;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = (uint)(this->m_dependencies)._padding_;
-  if (uVar4 == (*(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,phVar1,4);
-    uVar4 = (uint)(this->m_dependencies)._padding_;
+  array = &this->m_dependencies;
+  phVar2 = hkMemHeapAllocator();
+  uVar3 = (uint)(this->m_dependencies)._padding_;
+  if (uVar3 == (*(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar2,array,4);
+    uVar3 = (uint)(this->m_dependencies)._padding_;
   }
-  puVar2 = (ushort *)(phVar1->_padding_ + (longlong)(int)uVar4 * 4);
-  *(uint *)&(this->m_dependencies)._padding_ = uVar4 + 1;
-  *puVar2 = param_1.m_value;
-  puVar2[1] = param_2.m_value;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = (uint)(this->m_dependencies)._padding_;
-  if (uVar4 == (*(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,phVar1,4);
-    uVar4 = (uint)(this->m_dependencies)._padding_;
+  puVar1 = (ushort *)(array->_padding_ + (longlong)(int)uVar3 * 4);
+  *(uint *)&(this->m_dependencies)._padding_ = uVar3 + 1;
+  *puVar1 = predecessorId.m_value;
+  puVar1[1] = intermediaryId.m_value;
+  phVar2 = hkMemHeapAllocator();
+  uVar3 = (uint)(this->m_dependencies)._padding_;
+  if (uVar3 == (*(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar2,array,4);
+    uVar3 = (uint)(this->m_dependencies)._padding_;
   }
-  puVar2 = (ushort *)(phVar1->_padding_ + (longlong)(int)uVar4 * 4);
-  *(uint *)&(this->m_dependencies)._padding_ = uVar4 + 1;
-  *puVar2 = param_2.m_value;
-  puVar2[1] = param_3.m_value;
+  puVar1 = (ushort *)(array->_padding_ + (longlong)(int)uVar3 * 4);
+  *(uint *)&(this->m_dependencies)._padding_ = uVar3 + 1;
+  *puVar1 = intermediaryId.m_value;
+  puVar1[1] = successorId.m_value;
   return;
 }
 
@@ -163,17 +164,18 @@ hkTaskGraph::insertDependency
 
 void __thiscall
 hkTaskGraph::tryInsertDependency
-          (hkTaskGraph *this,hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_1,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_2,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_3)
+          (hkTaskGraph *this,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> predecessorId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> intermediaryId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> successorId)
 
 {
   ushort *puVar1;
   hkMemoryAllocator *phVar2;
   uint uVar3;
   
-  if (param_1.m_value != 0xffff) {
-    if (param_2.m_value == 0xffff) {
+  if (predecessorId.m_value != 0xffff) {
+    if (intermediaryId.m_value == 0xffff) {
       return;
     }
     phVar2 = hkMemHeapAllocator();
@@ -184,10 +186,10 @@ hkTaskGraph::tryInsertDependency
     }
     puVar1 = (ushort *)((this->m_dependencies)._padding_ + (longlong)(int)uVar3 * 4);
     *(uint *)&(this->m_dependencies)._padding_ = uVar3 + 1;
-    *puVar1 = param_1.m_value;
-    puVar1[1] = param_2.m_value;
+    *puVar1 = predecessorId.m_value;
+    puVar1[1] = intermediaryId.m_value;
   }
-  if ((param_2.m_value != 0xffff) && (param_3.m_value != 0xffff)) {
+  if ((intermediaryId.m_value != 0xffff) && (successorId.m_value != 0xffff)) {
     phVar2 = hkMemHeapAllocator();
     uVar3 = (uint)(this->m_dependencies)._padding_;
     if (uVar3 == (*(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff)) {
@@ -196,8 +198,8 @@ hkTaskGraph::tryInsertDependency
     }
     puVar1 = (ushort *)((this->m_dependencies)._padding_ + (longlong)(int)uVar3 * 4);
     *(uint *)&(this->m_dependencies)._padding_ = uVar3 + 1;
-    *puVar1 = param_2.m_value;
-    puVar1[1] = param_3.m_value;
+    *puVar1 = intermediaryId.m_value;
+    puVar1[1] = successorId.m_value;
   }
   return;
 }
@@ -206,29 +208,29 @@ hkTaskGraph::tryInsertDependency
 // 142B17F80  addTask  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskgraph.cpp:82)
 
 hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> __thiscall
-hkTaskGraph::addTask(hkTaskGraph *this,hkTask *param_1,Enum param_2)
+hkTaskGraph::addTask(hkTaskGraph *this,hkTask *task,Enum prio)
 
 {
   undefined8 *puVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *mem;
   undefined4 in_register_00000084;
   undefined1 in_R9B;
-  uint uVar3;
+  uint uVar2;
   
-  *(short *)param_1 = (short)(this->m_nodes)._padding_;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = (uint)(this->m_nodes)._padding_;
-  if (uVar3 == (*(uint *)((longlong)&(this->m_nodes)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_nodes,0x18);
-    uVar3 = (uint)(this->m_nodes)._padding_;
+  *(short *)task = (short)(this->m_nodes)._padding_;
+  mem = hkMemHeapAllocator();
+  uVar2 = (uint)(this->m_nodes)._padding_;
+  if (uVar2 == (*(uint *)((longlong)&(this->m_nodes)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_nodes,0x18);
+    uVar2 = (uint)(this->m_nodes)._padding_;
   }
-  puVar1 = (undefined8 *)((this->m_nodes)._padding_ + (longlong)(int)uVar3 * 0x18);
-  *(uint *)&(this->m_nodes)._padding_ = uVar3 + 1;
+  puVar1 = (undefined8 *)((this->m_nodes)._padding_ + (longlong)(int)uVar2 * 0x18);
+  *(uint *)&(this->m_nodes)._padding_ = uVar2 + 1;
   *(undefined2 *)(puVar1 + 1) = 1;
-  *puVar1 = CONCAT44(in_register_00000084,param_2);
+  *puVar1 = CONCAT44(in_register_00000084,prio);
   *(undefined1 *)((longlong)puVar1 + 10) = in_R9B;
   puVar1[2] = 0;
-  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)param_1;
+  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)task;
 }
 
 
@@ -236,72 +238,72 @@ hkTaskGraph::addTask(hkTaskGraph *this,hkTask *param_1,Enum param_2)
 
 hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> __thiscall
 hkTaskGraph::addTaskWithMultiplicity
-          (hkTaskGraph *this,hkTask *param_1,int param_2,Enum param_3,Enum param_4)
+          (hkTaskGraph *this,hkTask *task,int multiplicity,Enum multiType,Enum priority)
 
 {
   undefined8 *puVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *mem;
   undefined4 in_register_00000084;
-  uint uVar3;
+  uint uVar2;
   undefined1 in_stack_00000030;
   
-  *(short *)param_1 = (short)(this->m_nodes)._padding_;
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = (uint)(this->m_nodes)._padding_;
-  if (uVar3 == (*(uint *)((longlong)&(this->m_nodes)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_nodes,0x18);
-    uVar3 = (uint)(this->m_nodes)._padding_;
+  *(short *)task = (short)(this->m_nodes)._padding_;
+  mem = hkMemHeapAllocator();
+  uVar2 = (uint)(this->m_nodes)._padding_;
+  if (uVar2 == (*(uint *)((longlong)&(this->m_nodes)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_nodes,0x18);
+    uVar2 = (uint)(this->m_nodes)._padding_;
   }
-  puVar1 = (undefined8 *)((this->m_nodes)._padding_ + (longlong)(int)uVar3 * 0x18);
-  *(uint *)&(this->m_nodes)._padding_ = uVar3 + 1;
-  *(undefined1 *)((longlong)puVar1 + 0xb) = (undefined1)param_4;
+  puVar1 = (undefined8 *)((this->m_nodes)._padding_ + (longlong)(int)uVar2 * 0x18);
+  *(uint *)&(this->m_nodes)._padding_ = uVar2 + 1;
+  *(undefined1 *)((longlong)puVar1 + 0xb) = (undefined1)priority;
   *(undefined1 *)((longlong)puVar1 + 10) = in_stack_00000030;
-  *puVar1 = CONCAT44(in_register_00000084,param_2);
-  *(short *)(puVar1 + 1) = (short)param_3;
+  *puVar1 = CONCAT44(in_register_00000084,multiplicity);
+  *(short *)(puVar1 + 1) = (short)multiType;
   puVar1[2] = 0;
-  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)param_1;
+  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)task;
 }
 
 
 // 142B17D40  addReferencedTask  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskgraph.cpp:117)
 
 hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> __thiscall
-hkTaskGraph::addReferencedTask(hkTaskGraph *this,hkReferencedTask *param_1,Enum param_2)
+hkTaskGraph::addReferencedTask(hkTaskGraph *this,hkReferencedTask *task,Enum priority)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  Enum EVar5;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  Enum prio;
   undefined4 in_register_00000084;
   hkReferencedObject *this_00;
   
-  this_00 = (hkReferencedObject *)CONCAT44(in_register_00000084,param_2);
+  this_00 = (hkReferencedObject *)CONCAT44(in_register_00000084,priority);
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this_00);
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_referencedTasks).field_0x8;
-  if (uVar4 == (*(uint *)&(this->m_referencedTasks).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_referencedTasks,8);
-    uVar4 = *(uint *)&(this->m_referencedTasks).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_referencedTasks).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_referencedTasks).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_referencedTasks,8);
+    uVar3 = *(uint *)&(this->m_referencedTasks).field_0x8;
   }
-  puVar2 = (undefined8 *)(*(longlong *)&this->m_referencedTasks + (longlong)(int)uVar4 * 8);
+  puVar2 = (undefined8 *)(*(longlong *)&this->m_referencedTasks + (longlong)(int)uVar3 * 8);
   if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = this_00, this_00 != (hkReferencedObject *)0x0)) {
     hkReferencedObject::addReference(this_00);
   }
   puVar1 = &(this->m_referencedTasks).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  EVar5 = param_2 + LOW;
+  prio = priority + LOW;
   if (this_00 == (hkReferencedObject *)0x0) {
-    EVar5 = LOWEST;
+    prio = LOWEST;
   }
   else {
     hkReferencedObject::removeReference(this_00);
   }
-  addTask(this,(hkTask *)param_1,EVar5);
-  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)param_1;
+  addTask(this,(hkTask *)task,prio);
+  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)task;
 }
 
 
@@ -309,48 +311,49 @@ hkTaskGraph::addReferencedTask(hkTaskGraph *this,hkReferencedTask *param_1,Enum 
 
 hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> __thiscall
 hkTaskGraph::addReferencedTaskWithMultiplicity
-          (hkTaskGraph *this,hkReferencedTask *param_1,int param_2,Enum param_3,Enum param_4)
+          (hkTaskGraph *this,hkReferencedTask *task,int multiplicity,Enum multiplicityMode,
+          Enum priority)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  int iVar5;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  int multiplicity_00;
   undefined4 in_register_00000084;
   hkReferencedObject *this_00;
   
-  this_00 = (hkReferencedObject *)CONCAT44(in_register_00000084,param_2);
+  this_00 = (hkReferencedObject *)CONCAT44(in_register_00000084,multiplicity);
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this_00);
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_referencedTasks).field_0x8;
-  if (uVar4 == (*(uint *)&(this->m_referencedTasks).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_referencedTasks,8);
-    uVar4 = *(uint *)&(this->m_referencedTasks).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_referencedTasks).field_0x8;
+  if (uVar3 == (*(uint *)&(this->m_referencedTasks).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_referencedTasks,8);
+    uVar3 = *(uint *)&(this->m_referencedTasks).field_0x8;
   }
-  puVar2 = (undefined8 *)(*(longlong *)&this->m_referencedTasks + (longlong)(int)uVar4 * 8);
+  puVar2 = (undefined8 *)(*(longlong *)&this->m_referencedTasks + (longlong)(int)uVar3 * 8);
   if ((puVar2 != (undefined8 *)0x0) && (*puVar2 = this_00, this_00 != (hkReferencedObject *)0x0)) {
     hkReferencedObject::addReference(this_00);
   }
   puVar1 = &(this->m_referencedTasks).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  iVar5 = param_2 + 0x20;
+  multiplicity_00 = multiplicity + 0x20;
   if (this_00 == (hkReferencedObject *)0x0) {
-    iVar5 = 0;
+    multiplicity_00 = 0;
   }
   else {
     hkReferencedObject::removeReference(this_00);
   }
-  addTaskWithMultiplicity(this,(hkTask *)param_1,iVar5,param_3,param_4);
-  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)param_1;
+  addTaskWithMultiplicity(this,(hkTask *)task,multiplicity_00,multiplicityMode,priority);
+  return (hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)(ushort)task;
 }
 
 
 // 142B18120  append  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskgraph.cpp:130)
 
-TaskIdMapping __thiscall hkTaskGraph::append(hkTaskGraph *this,hkTaskGraph *param_1)
+TaskIdMapping __thiscall hkTaskGraph::append(hkTaskGraph *this,hkTaskGraph *other)
 
 {
   undefined8 *puVar1;
@@ -482,56 +485,56 @@ TaskIdMapping __thiscall hkTaskGraph::append(hkTaskGraph *this,hkTaskGraph *para
     psVar3 = (short *)(lVar15 + 2 + lVar14 * 4);
     *psVar3 = *psVar3 + sVar16;
   }
-  *(undefined4 *)&param_1->_padding_ = uVar4;
-  return (TaskIdMapping)(int)param_1;
+  *(undefined4 *)&other->_padding_ = uVar4;
+  return (TaskIdMapping)(int)other;
 }
 
 
 // 142B19B30  reserve  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskgraph.cpp:153)
 
-void __thiscall hkTaskGraph::reserve(hkTaskGraph *this,int param_1,int param_2)
+void __thiscall hkTaskGraph::reserve(hkTaskGraph *this,int numTasks,int numDependencies)
 
 {
-  uint uVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  uint numElem;
+  hkMemoryAllocator *phVar1;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)((longlong)&(this->m_nodes)._padding_ + 4) & 0x3fffffff;
-  if ((int)uVar3 < param_1) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  phVar1 = hkMemHeapAllocator();
+  uVar2 = *(uint *)((longlong)&(this->m_nodes)._padding_ + 4) & 0x3fffffff;
+  if ((int)uVar2 < numTasks) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar1 = param_1;
-    if (param_1 < (int)uVar3) {
-      uVar1 = uVar3;
+    numElem = numTasks;
+    if (numTasks < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar2,&this->m_nodes,uVar1,0x18);
+    hkArrayUtil::_reserve(phVar1,&this->m_nodes,numElem,0x18);
   }
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff;
-  if ((int)uVar3 < param_2) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  phVar1 = hkMemHeapAllocator();
+  uVar2 = *(uint *)((longlong)&(this->m_dependencies)._padding_ + 4) & 0x3fffffff;
+  if ((int)uVar2 < numDependencies) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    if (param_2 < (int)uVar3) {
-      param_2 = uVar3;
+    if (numDependencies < (int)uVar2) {
+      numDependencies = uVar2;
     }
-    hkArrayUtil::_reserve(phVar2,&this->m_dependencies,param_2,4);
+    hkArrayUtil::_reserve(phVar1,&this->m_dependencies,numDependencies,4);
   }
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_referencedTasks).field_0xc & 0x3fffffff;
-  if ((int)uVar3 < param_1) {
-    uVar3 = uVar3 * 2;
-    if (0x3ffffffe < uVar3) {
-      uVar3 = 0x3ffffffe;
+  phVar1 = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_referencedTasks).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < numTasks) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    if (param_1 < (int)uVar3) {
-      param_1 = uVar3;
+    if (numTasks < (int)uVar2) {
+      numTasks = uVar2;
     }
-    hkArrayUtil::_reserve(phVar2,&this->m_referencedTasks,param_1,8);
+    hkArrayUtil::_reserve(phVar1,&this->m_referencedTasks,numTasks,8);
   }
   return;
 }
@@ -573,8 +576,8 @@ void __thiscall hkTaskGraph::clear(hkTaskGraph *this)
 
 _Handle * __thiscall
 hkTaskGraph::preallocateTaskQueueHandle
-          (hkTaskGraph *this,hkTaskQueue *param_1,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_2)
+          (hkTaskGraph *this,hkTaskQueue *taskQueue,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> taskId)
 
 {
   undefined8 *puVar1;
@@ -582,10 +585,10 @@ hkTaskGraph::preallocateTaskQueueHandle
   _Handle *p_Var3;
   
   lVar2 = (this->m_nodes)._padding_;
-  puVar1 = (undefined8 *)(lVar2 + 0x10 + (ulonglong)param_2.m_value * 0x18);
-  p_Var3 = *(_Handle **)(lVar2 + 0x10 + (ulonglong)param_2.m_value * 0x18);
+  puVar1 = (undefined8 *)(lVar2 + 0x10 + (ulonglong)taskId.m_value * 0x18);
+  p_Var3 = *(_Handle **)(lVar2 + 0x10 + (ulonglong)taskId.m_value * 0x18);
   if (p_Var3 == (_Handle *)0x0) {
-    (**(code **)((longlong)*param_1 + 8))(param_1,puVar1,1);
+    (**(code **)((longlong)*taskQueue + 8))(taskQueue,puVar1,1);
     p_Var3 = (_Handle *)*puVar1;
   }
   return p_Var3;
@@ -599,7 +602,7 @@ hkTaskGraph::preallocateTaskQueueHandle
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 _Handle * __thiscall
-hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param_2)
+hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *taskQueue,Enum order)
 
 {
   ushort *puVar1;
@@ -614,8 +617,8 @@ hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param
   longlong lVar10;
   uint uVar11;
   ulonglong uVar12;
-  uint uVar13;
-  ulonglong uVar14;
+  uint numElem;
+  ulonglong uVar13;
   undefined1 auStack_1088 [32];
   undefined4 local_1068;
   undefined1 *local_1058;
@@ -654,25 +657,25 @@ hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param
   local_1050 = 0;
   iVar5 = 0;
   if (0x100 < (int)uVar11) {
-    uVar13 = uVar11;
+    numElem = uVar11;
     if ((int)uVar11 < 0x200) {
-      uVar13 = 0x200;
+      numElem = 0x200;
     }
     hkArrayUtil::_reserve
-              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_1058,uVar13,8);
+              ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_1058,numElem,8);
     iVar5 = local_1050;
   }
   local_1050 = iVar5 + uVar11;
-  (**(code **)((longlong)*param_1 + 8))(param_1,local_1058,uVar11,8);
+  (**(code **)((longlong)*taskQueue + 8))(taskQueue,local_1058,uVar11,8);
   uVar8 = uVar12;
-  uVar14 = uVar12;
+  uVar13 = uVar12;
   lVar7 = lVar10;
   if (0 < lVar10) {
     do {
       lVar3 = (this->m_nodes)._padding_;
       if (*(longlong *)(uVar8 + 0x10 + lVar3) == 0) {
-        puVar9 = (undefined8 *)(local_1058 + uVar14);
-        uVar14 = uVar14 + 8;
+        puVar9 = (undefined8 *)(local_1058 + uVar13);
+        uVar13 = uVar13 + 8;
         *(undefined8 *)(uVar8 + 0x10 + lVar3) = *puVar9;
       }
       lVar7 = lVar7 + -1;
@@ -689,12 +692,12 @@ hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param
   if (0 < lVar10) {
     do {
       puVar9 = (undefined8 *)((this->m_nodes)._padding_ + uVar12);
-      (**(code **)((longlong)*param_1 + 0x18))
-                (param_1,puVar9[2],*puVar9,*(undefined1 *)((longlong)puVar9 + 10));
+      (**(code **)((longlong)*taskQueue + 0x18))
+                (taskQueue,puVar9[2],*puVar9,*(undefined1 *)((longlong)puVar9 + 10));
       if (1 < *(ushort *)(puVar9 + 1)) {
-        (**(code **)((longlong)*param_1 + 0x20))
-                  (param_1,puVar9[2],*(ushort *)(puVar9 + 1),*(undefined1 *)((longlong)puVar9 + 0xb)
-                  );
+        (**(code **)((longlong)*taskQueue + 0x20))
+                  (taskQueue,puVar9[2],*(ushort *)(puVar9 + 1),
+                   *(undefined1 *)((longlong)puVar9 + 0xb));
       }
       uVar12 = uVar12 + 0x18;
       lVar10 = lVar10 + -1;
@@ -727,7 +730,7 @@ hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param
       } while (lVar10 < iVar2);
     }
     local_1050 = iVar2;
-    (**(code **)((longlong)*param_1 + 0x30))(param_1,local_1058,iVar2);
+    (**(code **)((longlong)*taskQueue + 0x30))(taskQueue,local_1058,iVar2);
     local_1050 = 0;
     if (-1 < (int)local_104c) {
       hkMemoryAllocator::bufFree2
@@ -737,8 +740,8 @@ hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param
   }
   hkAsyncHeartbeat::beat(0xeb30a1da);
   local_1068 = 0x18;
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,(this->m_nodes)._padding_ + 0x10,(int)(this->m_nodes)._padding_,param_2);
+  (**(code **)((longlong)*taskQueue + 0x38))
+            (taskQueue,(this->m_nodes)._padding_ + 0x10,(int)(this->m_nodes)._padding_,order);
   hkAsyncHeartbeat::beat(0x5707b48f);
   return *(_Handle **)((this->m_nodes)._padding_ + 0x10 + (longlong)iVar4 * 0x18);
 }
@@ -747,18 +750,18 @@ hkTaskGraph::submitToTaskQueue(hkTaskGraph *this,hkTaskQueue *param_1,Enum param
 // 142B1A060  submitToTaskQueueAndWait  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskgraph.cpp:273)
 
 void __thiscall
-hkTaskGraph::submitToTaskQueueAndWait(hkTaskGraph *this,hkTaskQueue *param_1,Enum param_2)
+hkTaskGraph::submitToTaskQueueAndWait(hkTaskGraph *this,hkTaskQueue *taskQueue,Enum order)
 
 {
   _Handle *p_Var1;
   undefined4 local_res8 [2];
   undefined4 local_res10 [2];
   
-  p_Var1 = submitToTaskQueue(this,param_1,param_2);
+  p_Var1 = submitToTaskQueue(this,taskQueue,order);
   local_res10[0] = 0;
   local_res8[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x50))(param_1,local_res10,local_res8,p_Var1);
-  freeTaskQueueHandles(this,param_1);
+  (**(code **)((longlong)*taskQueue + 0x50))(taskQueue,local_res10,local_res8,p_Var1);
+  freeTaskQueueHandles(this,taskQueue);
   (**(code **)(this->_padding_ + 0x18))(this);
   return;
 }
@@ -766,15 +769,15 @@ hkTaskGraph::submitToTaskQueueAndWait(hkTaskGraph *this,hkTaskQueue *param_1,Enu
 
 // 142B187E0  freeTaskQueueHandles  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktaskgraph.cpp:283)
 
-void __thiscall hkTaskGraph::freeTaskQueueHandles(hkTaskGraph *this,hkTaskQueue *param_1)
+void __thiscall hkTaskGraph::freeTaskQueueHandles(hkTaskGraph *this,hkTaskQueue *taskQueue)
 
 {
   ulonglong uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  (**(code **)((longlong)*param_1 + 0x10))
-            (param_1,(this->m_nodes)._padding_ + 0x10,(int)(this->m_nodes)._padding_,0x18);
+  (**(code **)((longlong)*taskQueue + 0x10))
+            (taskQueue,(this->m_nodes)._padding_ + 0x10,(int)(this->m_nodes)._padding_,0x18);
   uVar1 = 0;
   uVar3 = uVar1;
   if (0 < (int)(this->m_nodes)._padding_) {
@@ -793,8 +796,9 @@ void __thiscall hkTaskGraph::freeTaskQueueHandles(hkTaskGraph *this,hkTaskQueue 
 
 bool __thiscall
 hkTaskGraph::hasDependency
-          (hkTaskGraph *this,hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_1,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_2)
+          (hkTaskGraph *this,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> predecessorId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> successorId)
 
 {
   int iVar1;
@@ -806,8 +810,8 @@ hkTaskGraph::hasDependency
     lVar2 = (this->m_dependencies)._padding_;
     lVar3 = 0;
     do {
-      if ((*(ushort *)(lVar2 + lVar3 * 4) == param_1.m_value) &&
-         (*(ushort *)(lVar2 + 2 + lVar3 * 4) == param_2.m_value)) {
+      if ((*(ushort *)(lVar2 + lVar3 * 4) == predecessorId.m_value) &&
+         (*(ushort *)(lVar2 + 2 + lVar3 * 4) == successorId.m_value)) {
         return true;
       }
       lVar3 = lVar3 + 1;
@@ -821,8 +825,9 @@ hkTaskGraph::hasDependency
 
 bool __thiscall
 hkTaskGraph::hasTransitiveDependency
-          (hkTaskGraph *this,hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_1,
-          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> param_2)
+          (hkTaskGraph *this,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> predecessorId,
+          hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant> successorId)
 
 {
   longlong lVar1;
@@ -830,7 +835,7 @@ hkTaskGraph::hasTransitiveDependency
   int iVar3;
   longlong lVar4;
   
-  bVar2 = hasDependency(this,param_1,param_2);
+  bVar2 = hasDependency(this,predecessorId,successorId);
   if (bVar2) {
 LAB_142b18920:
     bVar2 = true;
@@ -841,10 +846,10 @@ LAB_142b18920:
       lVar4 = 0;
       do {
         lVar1 = (this->m_dependencies)._padding_;
-        if (*(ushort *)(lVar4 + lVar1) == param_1.m_value) {
+        if (*(ushort *)(lVar4 + lVar1) == predecessorId.m_value) {
           bVar2 = hasTransitiveDependency
                             (this,(hkHandle<unsigned_short,65535,hkTaskGraph::TaskIdDiscriminant>)
-                                  *(ushort *)(lVar4 + 2 + lVar1),param_2);
+                                  *(ushort *)(lVar4 + 2 + lVar1),successorId);
           if (bVar2) goto LAB_142b18920;
         }
         iVar3 = iVar3 + 1;
@@ -862,13 +867,12 @@ LAB_142b18920:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-`anonymous_namespace'::printTask(Node *param_1,int param_2,hkOstream *param_3,int param_4)
+void __cdecl `anonymous_namespace'::printTask(Node *task,int i,hkOstream *outStream,int nameOffset)
 
 {
   bool bVar1;
   longlong lVar2;
-  char *pcVar3;
+  char *s;
   undefined1 auStack_238 [32];
   void *local_218;
   hkStringBuf local_208;
@@ -880,31 +884,31 @@ void __cdecl
   local_48 = __security_cookie ^ (ulonglong)auStack_238;
   hkStringBuf::hkStringBuf(&local_d8,"NULL");
   hkStringBuf::hkStringBuf(&local_208,"");
-  if (param_1->m_task == (hkTask *)0x0) goto LAB_142b199b1;
-  lVar2 = (**(code **)(*(longlong *)param_1->m_task + 0x18))();
-  hkStringBuf::operator=(&local_d8,(char *)(lVar2 + param_4));
+  if (task->m_task == (hkTask *)0x0) goto LAB_142b199b1;
+  lVar2 = (**(code **)(*(longlong *)task->m_task + 0x18))();
+  hkStringBuf::operator=(&local_d8,(char *)(lVar2 + nameOffset));
   local_178.m_string._padding_ = (longlong)&local_178.m_string.m_storage;
   local_178.m_string._padding_._4_4_ = 0x80000080;
   local_178.m_string._padding_._0_4_ = 1;
   local_178.m_string.m_storage.m_storage.m_storage[0] = '\0';
   local_e8 = 0;
-  (**(code **)(*(longlong *)param_1->m_task + 0x20))(param_1->m_task,&local_178);
+  (**(code **)(*(longlong *)task->m_task + 0x20))(task->m_task,&local_178);
   bVar1 = hkStringBuf::isEmpty(&local_178);
   if (!bVar1) {
     hkStringBuf::appendPrintf(&local_d8,"\\n%s");
   }
   if (local_e8 == 0) {
-    pcVar3 = "fillcolor=\"#e0ffe0\"";
+    s = "fillcolor=\"#e0ffe0\"";
 LAB_142b1997d:
-    hkStringBuf::operator=(&local_208,pcVar3);
+    hkStringBuf::operator=(&local_208,s);
   }
   else {
     if (local_e8 == 1) {
-      pcVar3 = "fillcolor=lightyellow";
+      s = "fillcolor=lightyellow";
       goto LAB_142b1997d;
     }
     if (local_e8 == 2) {
-      pcVar3 = "fillcolor=\"#ff8080\"";
+      s = "fillcolor=\"#ff8080\"";
       goto LAB_142b1997d;
     }
   }
@@ -916,7 +920,7 @@ LAB_142b1997d:
                local_178.m_string._padding_._4_4_ & 0x3fffffff);
   }
 LAB_142b199b1:
-  if (1 < param_1->m_multiplicity) {
+  if (1 < task->m_multiplicity) {
     hkStringBuf::appendPrintf(&local_d8,"\\n(&#215;%i)");
     if (0 < (int)local_208.m_string._padding_ + -1) {
       hkStringBuf::append(&local_208,",",-1);
@@ -924,7 +928,7 @@ LAB_142b199b1:
     hkStringBuf::append(&local_208,"peripheries=2",-1);
   }
   local_218 = (void *)local_208.m_string._padding_;
-  hkOstream::printf(param_3,"\t%i [label=\"%s\",%s]\n");
+  hkOstream::printf(outStream,"\t%i [label=\"%s\",%s]\n");
   local_208.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_208.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -950,29 +954,29 @@ LAB_142b199b1:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkTaskGraph::printDot(hkTaskGraph *this,hkOstream *param_1)
+void __thiscall hkTaskGraph::printDot(hkTaskGraph *this,hkOstream *outStream)
 
 {
   undefined8 *puVar1;
   longlong *plVar2;
-  uint uVar3;
-  hkOstream *phVar4;
-  int iVar5;
-  hkMemoryAllocator *phVar6;
-  char *pcVar7;
-  char *pcVar8;
+  uint numElem;
+  hkOstream *outStream_00;
+  int iVar3;
+  hkMemoryAllocator *phVar4;
+  char *pcVar5;
+  char *pcVar6;
   hkMemoryAllocator *this_00;
+  longlong lVar7;
+  UninitializedStorage<char,128> *b;
+  int iVar8;
   longlong lVar9;
-  UninitializedStorage<char,128> *pUVar10;
-  int iVar11;
-  longlong lVar12;
-  int iVar13;
+  int iVar10;
   hkStringPtr *this_01;
+  uint uVar11;
+  undefined4 *puVar12;
+  uint *puVar13;
   uint uVar14;
-  undefined4 *puVar15;
-  uint *puVar16;
-  uint uVar17;
-  longlong lVar18;
+  longlong lVar15;
   undefined1 auStack_128 [32];
   void *local_108;
   uint local_100;
@@ -986,84 +990,84 @@ void __thiscall hkTaskGraph::printDot(hkTaskGraph *this,hkOstream *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
-  local_e8 = param_1;
-  hkOstream::printf(param_1,"digraph {\n");
-  hkOstream::printf(param_1,
+  local_e8 = outStream;
+  hkOstream::printf(outStream,"digraph {\n");
+  hkOstream::printf(outStream,
                     "\tgraph [fontsize=12,fontname=Helvetica,style=filled,fillcolor=gray90]\n");
-  hkOstream::printf(param_1,
+  hkOstream::printf(outStream,
                     "\tnode [shape=box,fontsize=10,fontname=Helvetica,margin=0.1,height=0,style=filled,fillcolor=white]\n"
                    );
-  uVar17 = (uint)(this->m_nodes)._padding_;
-  lVar18 = 0;
+  uVar14 = (uint)(this->m_nodes)._padding_;
+  lVar15 = 0;
   local_108 = (void *)0x0;
   local_100 = 0;
   local_f8 = (void *)0x0;
   local_f0 = 0;
   local_fc = 0x80000000;
   local_ec = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  if ((int)(local_ec & 0x3fffffff) < (int)uVar17) {
-    uVar14 = (local_ec & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar14) {
-      uVar14 = 0x3ffffffe;
+  phVar4 = hkMemHeapAllocator();
+  if ((int)(local_ec & 0x3fffffff) < (int)uVar14) {
+    uVar11 = (local_ec & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar11) {
+      uVar11 = 0x3ffffffe;
     }
-    uVar3 = uVar17;
-    if ((int)uVar17 < (int)uVar14) {
-      uVar3 = uVar14;
+    numElem = uVar14;
+    if ((int)uVar14 < (int)uVar11) {
+      numElem = uVar11;
     }
-    hkArrayUtil::_reserve(phVar6,&local_f8,uVar3,4);
+    hkArrayUtil::_reserve(phVar4,&local_f8,numElem,4);
   }
-  if (0 < (int)(uVar17 - local_f0)) {
-    puVar15 = (undefined4 *)((longlong)local_f8 + (longlong)(int)local_f0 * 4);
-    for (lVar9 = (longlong)(int)(uVar17 - local_f0); lVar9 != 0; lVar9 = lVar9 + -1) {
-      *puVar15 = 0xffffffff;
-      puVar15 = puVar15 + 1;
+  if (0 < (int)(uVar14 - local_f0)) {
+    puVar12 = (undefined4 *)((longlong)local_f8 + (longlong)(int)local_f0 * 4);
+    for (lVar7 = (longlong)(int)(uVar14 - local_f0); lVar7 != 0; lVar7 = lVar7 + -1) {
+      *puVar12 = 0xffffffff;
+      puVar12 = puVar12 + 1;
     }
   }
-  iVar5 = (int)(this->m_nodes)._padding_;
-  iVar13 = 0;
-  local_f0 = uVar17;
-  if (0 < iVar5) {
-    lVar9 = 0;
+  iVar3 = (int)(this->m_nodes)._padding_;
+  iVar10 = 0;
+  local_f0 = uVar14;
+  if (0 < iVar3) {
+    lVar7 = 0;
     do {
-      plVar2 = *(longlong **)(lVar9 + (this->m_nodes)._padding_);
+      plVar2 = *(longlong **)(lVar7 + (this->m_nodes)._padding_);
       if (plVar2 != (longlong *)0x0) {
-        pcVar7 = (char *)(**(code **)(*plVar2 + 0x18))();
-        pcVar8 = hkString::strChr(pcVar7,0x2f);
-        if (pcVar8 != (char *)0x0) {
+        pcVar5 = (char *)(**(code **)(*plVar2 + 0x18))();
+        pcVar6 = hkString::strChr(pcVar5,0x2f);
+        if (pcVar6 != (char *)0x0) {
           local_d8.m_string._padding_ = (longlong)&local_d8.m_string.m_storage;
           local_d8.m_string._padding_._4_4_ = 0x80000080;
           local_d8.m_string._padding_._0_4_ = 1;
           local_d8.m_string.m_storage.m_storage.m_storage[0] = '\0';
-          hkStringBuf::append(&local_d8,pcVar7,(int)pcVar8 - (int)pcVar7);
-          uVar14 = 0;
-          uVar17 = local_100;
+          hkStringBuf::append(&local_d8,pcVar5,(int)pcVar6 - (int)pcVar5);
+          uVar11 = 0;
+          uVar14 = local_100;
           if (0 < (int)local_100) {
-            lVar12 = 0;
-            pUVar10 = (UninitializedStorage<char,128> *)local_d8.m_string._padding_;
+            lVar9 = 0;
+            b = (UninitializedStorage<char,128> *)local_d8.m_string._padding_;
             do {
-              pcVar7 = (char *)(*(ulonglong *)((longlong)local_108 + lVar12) & 0xfffffffffffffffe);
-              if (pcVar7 == (char *)0x0) {
-                iVar5 = -(uint)(pUVar10 != (UninitializedStorage<char,128> *)0x0);
+              pcVar5 = (char *)(*(ulonglong *)((longlong)local_108 + lVar9) & 0xfffffffffffffffe);
+              if (pcVar5 == (char *)0x0) {
+                iVar3 = -(uint)(b != (UninitializedStorage<char,128> *)0x0);
 LAB_142b193be:
-                if (iVar5 == 0) {
-                  if (-1 < (int)uVar14) goto LAB_142b1945d;
+                if (iVar3 == 0) {
+                  if (-1 < (int)uVar11) goto LAB_142b1945d;
                   break;
                 }
               }
-              else if (pUVar10 != (UninitializedStorage<char,128> *)0x0) {
-                iVar5 = hkString::strCmp(pcVar7,(char *)pUVar10);
-                pUVar10 = (UninitializedStorage<char,128> *)local_d8.m_string._padding_;
-                uVar17 = local_100;
+              else if (b != (UninitializedStorage<char,128> *)0x0) {
+                iVar3 = hkString::strCmp(pcVar5,(char *)b);
+                b = (UninitializedStorage<char,128> *)local_d8.m_string._padding_;
+                uVar14 = local_100;
                 goto LAB_142b193be;
               }
-              uVar14 = uVar14 + 1;
-              lVar12 = lVar12 + 0x18;
-            } while ((int)uVar14 < (int)uVar17);
+              uVar11 = uVar11 + 1;
+              lVar9 = lVar9 + 0x18;
+            } while ((int)uVar11 < (int)uVar14);
           }
-          phVar6 = hkMemHeapAllocator();
+          phVar4 = hkMemHeapAllocator();
           if (local_100 == (local_fc & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar6,&local_108,0x18);
+            hkArrayUtil::_reserveMore(phVar4,&local_108,0x18);
           }
           puVar1 = (undefined8 *)((longlong)local_108 + (longlong)(int)local_100 * 0x18);
           if (puVar1 != (undefined8 *)0x0) {
@@ -1072,21 +1076,21 @@ LAB_142b193be:
             *(undefined4 *)(puVar1 + 2) = 0;
             *(undefined4 *)((longlong)puVar1 + 0x14) = 0x80000000;
           }
-          lVar12 = (longlong)(int)local_100;
+          lVar9 = (longlong)(int)local_100;
           local_100 = local_100 + 1;
-          hkStringPtr::operator=((hkStringPtr *)((longlong)local_108 + lVar12 * 0x18),&local_d8);
-          uVar14 = uVar17;
+          hkStringPtr::operator=((hkStringPtr *)((longlong)local_108 + lVar9 * 0x18),&local_d8);
+          uVar11 = uVar14;
 LAB_142b1945d:
-          plVar2 = (longlong *)((longlong)local_108 + (longlong)(int)uVar14 * 0x18 + 8);
-          phVar6 = hkMemHeapAllocator();
-          uVar17 = *(uint *)(plVar2 + 1);
-          if (uVar17 == (*(uint *)((longlong)plVar2 + 0xc) & 0x3fffffff)) {
-            hkArrayUtil::_reserveMore(phVar6,plVar2,4);
-            uVar17 = *(uint *)(plVar2 + 1);
+          plVar2 = (longlong *)((longlong)local_108 + (longlong)(int)uVar11 * 0x18 + 8);
+          phVar4 = hkMemHeapAllocator();
+          uVar14 = *(uint *)(plVar2 + 1);
+          if (uVar14 == (*(uint *)((longlong)plVar2 + 0xc) & 0x3fffffff)) {
+            hkArrayUtil::_reserveMore(phVar4,plVar2,4);
+            uVar14 = *(uint *)(plVar2 + 1);
           }
-          *(int *)(*plVar2 + (longlong)(int)uVar17 * 4) = iVar13;
+          *(int *)(*plVar2 + (longlong)(int)uVar14 * 4) = iVar10;
           *(int *)(plVar2 + 1) = (int)plVar2[1] + 1;
-          *(uint *)((longlong)local_f8 + lVar18) = uVar14;
+          *(uint *)((longlong)local_f8 + lVar15) = uVar11;
           local_d8.m_string._padding_._0_4_ = 0;
           if (-1 < (int)local_d8.m_string._padding_._4_4_) {
             hkMemoryAllocator::bufFree2
@@ -1096,90 +1100,91 @@ LAB_142b1945d:
           }
         }
       }
-      iVar5 = (int)(this->m_nodes)._padding_;
-      iVar13 = iVar13 + 1;
-      lVar9 = lVar9 + 0x18;
-      lVar18 = lVar18 + 4;
-    } while (iVar13 < iVar5);
+      iVar3 = (int)(this->m_nodes)._padding_;
+      iVar10 = iVar10 + 1;
+      lVar7 = lVar7 + 0x18;
+      lVar15 = lVar15 + 4;
+    } while (iVar10 < iVar3);
   }
-  iVar13 = 0;
+  iVar10 = 0;
   if (0 < (int)local_100) {
     local_e0 = 0;
     do {
-      lVar18 = local_e0;
+      lVar15 = local_e0;
       this_01 = (hkStringPtr *)((longlong)local_108 + local_e0);
-      hkOstream::printf(param_1,"\tsubgraph cluster%i {\n");
-      hkOstream::printf(param_1,"\tlabel=\"%s\";\n");
-      iVar5 = hkStringPtr::getLength(this_01);
-      phVar4 = local_e8;
-      iVar11 = 0;
+      hkOstream::printf(outStream,"\tsubgraph cluster%i {\n");
+      hkOstream::printf(outStream,"\tlabel=\"%s\";\n");
+      iVar3 = hkStringPtr::getLength(this_01);
+      outStream_00 = local_e8;
+      iVar8 = 0;
       if (0 < *(int *)&this_01[2].m_stringAndFlag) {
-        lVar9 = 0;
+        lVar7 = 0;
         do {
           `anonymous_namespace'::printTask
                     ((Node *)((this->m_nodes)._padding_ +
-                             (longlong)*(int *)(this_01[1].m_stringAndFlag + lVar9) * 0x18),
-                     *(int *)(this_01[1].m_stringAndFlag + lVar9),phVar4,iVar5 + 1);
-          iVar11 = iVar11 + 1;
-          lVar9 = lVar9 + 4;
-          lVar18 = local_e0;
-          param_1 = local_e8;
-        } while (iVar11 < *(int *)&this_01[2].m_stringAndFlag);
+                             (longlong)*(int *)(this_01[1].m_stringAndFlag + lVar7) * 0x18),
+                     *(int *)(this_01[1].m_stringAndFlag + lVar7),outStream_00,iVar3 + 1);
+          iVar8 = iVar8 + 1;
+          lVar7 = lVar7 + 4;
+          lVar15 = local_e0;
+          outStream = local_e8;
+        } while (iVar8 < *(int *)&this_01[2].m_stringAndFlag);
       }
-      hkOstream::printf(param_1,"\t}\n");
-      local_e0 = lVar18 + 0x18;
-      iVar13 = iVar13 + 1;
-    } while (iVar13 < (int)local_100);
-    iVar5 = (int)(this->m_nodes)._padding_;
+      hkOstream::printf(outStream,"\t}\n");
+      local_e0 = lVar15 + 0x18;
+      iVar10 = iVar10 + 1;
+    } while (iVar10 < (int)local_100);
+    iVar3 = (int)(this->m_nodes)._padding_;
   }
-  iVar13 = 0;
-  if (0 < iVar5) {
-    lVar18 = 0;
+  iVar10 = 0;
+  if (0 < iVar3) {
+    lVar15 = 0;
     do {
-      if (*(int *)((longlong)local_f8 + lVar18) < 0) {
+      if (*(int *)((longlong)local_f8 + lVar15) < 0) {
         `anonymous_namespace'::printTask
-                  ((Node *)((this->m_nodes)._padding_ + (longlong)iVar13 * 0x18),iVar13,param_1,0);
+                  ((Node *)((this->m_nodes)._padding_ + (longlong)iVar10 * 0x18),iVar10,outStream,0)
+        ;
       }
-      iVar13 = iVar13 + 1;
-      lVar18 = lVar18 + 4;
-    } while (iVar13 < (int)(this->m_nodes)._padding_);
+      iVar10 = iVar10 + 1;
+      lVar15 = lVar15 + 4;
+    } while (iVar10 < (int)(this->m_nodes)._padding_);
   }
-  iVar5 = 0;
+  iVar3 = 0;
   if (0 < (int)(this->m_dependencies)._padding_) {
     do {
-      hkOstream::printf(param_1,"\t%i -> %i\n");
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < (int)(this->m_dependencies)._padding_);
+      hkOstream::printf(outStream,"\t%i -> %i\n");
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < (int)(this->m_dependencies)._padding_);
   }
-  hkOstream::printf(param_1,"}\n");
-  phVar6 = hkMemHeapAllocator();
+  hkOstream::printf(outStream,"}\n");
+  phVar4 = hkMemHeapAllocator();
   local_f0 = 0;
   if (-1 < (int)local_ec) {
-    hkMemoryAllocator::bufFree2(phVar6,local_f8,4,local_ec & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_f8,4,local_ec & 0x3fffffff);
   }
   local_f8 = (void *)0x0;
   local_ec = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
-  lVar18 = (longlong)(int)(local_100 - 1);
+  phVar4 = hkMemHeapAllocator();
+  lVar15 = (longlong)(int)(local_100 - 1);
   if (-1 < (int)(local_100 - 1)) {
-    puVar16 = (uint *)((longlong)local_108 + lVar18 * 0x18 + 0x14);
+    puVar13 = (uint *)((longlong)local_108 + lVar15 * 0x18 + 0x14);
     do {
       this_00 = hkMemHeapAllocator();
-      puVar16[-1] = 0;
-      if (-1 < (int)*puVar16) {
-        hkMemoryAllocator::bufFree2(this_00,*(void **)(puVar16 + -3),4,*puVar16 & 0x3fffffff);
+      puVar13[-1] = 0;
+      if (-1 < (int)*puVar13) {
+        hkMemoryAllocator::bufFree2(this_00,*(void **)(puVar13 + -3),4,*puVar13 & 0x3fffffff);
       }
-      puVar16[-3] = 0;
-      puVar16[-2] = 0;
-      *puVar16 = 0x80000000;
-      hkStringPtr::~hkStringPtr((hkStringPtr *)(puVar16 + -5));
-      puVar16 = puVar16 + -6;
-      lVar18 = lVar18 + -1;
-    } while (-1 < lVar18);
+      puVar13[-3] = 0;
+      puVar13[-2] = 0;
+      *puVar13 = 0x80000000;
+      hkStringPtr::~hkStringPtr((hkStringPtr *)(puVar13 + -5));
+      puVar13 = puVar13 + -6;
+      lVar15 = lVar15 + -1;
+    } while (-1 < lVar15);
   }
   local_100 = 0;
   if (-1 < (int)local_fc) {
-    hkMemoryAllocator::bufFree2(phVar6,local_108,0x18,local_fc & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar4,local_108,0x18,local_fc & 0x3fffffff);
   }
   return;
 }
@@ -1190,7 +1195,7 @@ LAB_142b1945d:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkTaskGraph::printDgml(hkTaskGraph *this,hkOstream *param_1)
+void __thiscall hkTaskGraph::printDgml(hkTaskGraph *this,hkOstream *outStream)
 
 {
   longlong *plVar1;
@@ -1203,8 +1208,8 @@ void __thiscall hkTaskGraph::printDgml(hkTaskGraph *this,hkOstream *param_1)
   hkStringPtr *phVar8;
   int iVar9;
   longlong lVar10;
-  float fVar11;
-  float fVar12;
+  float s;
+  float v;
   undefined1 auStack_308 [32];
   UninitializedStorage<char,128> *local_2e8;
   void *local_2d8;
@@ -1222,11 +1227,11 @@ void __thiscall hkTaskGraph::printDgml(hkTaskGraph *this,hkOstream *param_1)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_308;
-  hkOstream::printf(param_1,"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
-  hkOstream::printf(param_1,
+  hkOstream::printf(outStream,"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
+  hkOstream::printf(outStream,
                     "<DirectedGraph GraphDirection=\"TopToBottom\" xmlns=\"http://schemas.microsoft.com/vs/2009/dgml\">\n"
                    );
-  hkOstream::printf(param_1,"\t<Nodes>\n");
+  hkOstream::printf(outStream,"\t<Nodes>\n");
   iVar9 = 0;
   local_2d8 = (void *)0x0;
   local_2d0 = 0;
@@ -1309,7 +1314,7 @@ void __thiscall hkTaskGraph::printDgml(hkTaskGraph *this,hkOstream *param_1)
       hkStringPtr::~hkStringPtr(local_2c8);
 LAB_142b18de5:
       local_2e8 = (UninitializedStorage<char,128> *)pcVar6;
-      hkOstream::printf(param_1,"\t\t<Node Id=\"N_%u\" Label=\"%s\" Category=\"%s\" />\n");
+      hkOstream::printf(outStream,"\t\t<Node Id=\"N_%u\" Label=\"%s\" Category=\"%s\" />\n");
       local_228.m_string._padding_._0_4_ = 0;
       if (-1 < (int)local_228.m_string._padding_._4_4_) {
         hkMemoryAllocator::bufFree2
@@ -1338,30 +1343,30 @@ LAB_142b18de5:
       lVar10 = lVar10 + 0x18;
     } while (iVar9 < (int)(this->m_nodes)._padding_);
   }
-  hkOstream::printf(param_1,"\t</Nodes>\n");
-  hkOstream::printf(param_1,"\t<Links>\n");
+  hkOstream::printf(outStream,"\t</Nodes>\n");
+  hkOstream::printf(outStream,"\t<Links>\n");
   iVar9 = 0;
   if (0 < (int)(this->m_dependencies)._padding_) {
     do {
-      hkOstream::printf(param_1,"\t\t<Link Source=\"N_%u\" Target=\"N_%u\" />\n");
+      hkOstream::printf(outStream,"\t\t<Link Source=\"N_%u\" Target=\"N_%u\" />\n");
       iVar9 = iVar9 + 1;
     } while (iVar9 < (int)(this->m_dependencies)._padding_);
   }
-  hkOstream::printf(param_1,"\t</Links>\n");
-  hkOstream::printf(param_1,"\t<Categories>\n");
+  hkOstream::printf(outStream,"\t</Links>\n");
+  hkOstream::printf(outStream,"\t<Categories>\n");
   iVar9 = 0;
   if (0 < (int)local_2d0) {
-    fVar11 = 1.0;
-    fVar12 = 0.5;
+    s = 1.0;
+    v = 0.5;
     do {
-      uVar5 = hkColor::rgbFromHSV((float)iVar9 / (float)(int)local_2d0,fVar11,fVar12,fVar11);
+      uVar5 = hkColor::rgbFromHSV((float)iVar9 / (float)(int)local_2d0,s,v,s);
       local_2e8 = (UninitializedStorage<char,128> *)CONCAT44(local_2e8._4_4_,uVar5);
-      hkOstream::printf(param_1,"\t\t<Category Id=\"%s\" Label=\"%s\" Background=\"#%x\" />\n");
+      hkOstream::printf(outStream,"\t\t<Category Id=\"%s\" Label=\"%s\" Background=\"#%x\" />\n");
       iVar9 = iVar9 + 1;
     } while (iVar9 < (int)local_2d0);
   }
-  hkOstream::printf(param_1,"\t</Categories>\n");
-  hkOstream::printf(param_1,"</DirectedGraph>");
+  hkOstream::printf(outStream,"\t</Categories>\n");
+  hkOstream::printf(outStream,"</DirectedGraph>");
   hkMemHeapAllocator();
   iVar9 = local_2d0 - 1;
   if (-1 < iVar9) {

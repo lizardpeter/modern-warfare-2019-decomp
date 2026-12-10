@@ -3,10 +3,10 @@
 // 140309F50  BG_LoadSoundBankList  (bgame/bg_soundbanklist.cpp:8)
 // global s_soundBankList 148ba6c60 HighGlobal SoundBankListDef * (8)
 
-void __cdecl BG_LoadSoundBankList(SoundBankListDef *param_1)
+void __cdecl BG_LoadSoundBankList(SoundBankListDef *soundBankList)
 
 {
-  if (param_1 == (SoundBankListDef *)0x0) {
+  if (soundBankList == (SoundBankListDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",9,
                        ASSERT_TYPE_ASSERT,"(soundBankList)","%s");
@@ -16,7 +16,7 @@ void __cdecl BG_LoadSoundBankList(SoundBankListDef *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",10,
                        ASSERT_TYPE_ASSERT,"(!s_soundBankList)","%s");
   }
-  s_soundBankList = param_1;
+  s_soundBankList = soundBankList;
   return;
 }
 
@@ -24,15 +24,15 @@ void __cdecl BG_LoadSoundBankList(SoundBankListDef *param_1)
 // 14030A0C0  BG_UnloadSoundBankList  (bgame/bg_soundbanklist.cpp:16)
 // global s_soundBankList 148ba6c60 HighGlobal SoundBankListDef * (8)
 
-void __cdecl BG_UnloadSoundBankList(SoundBankListDef *param_1)
+void __cdecl BG_UnloadSoundBankList(SoundBankListDef *soundBankList)
 
 {
-  if (param_1 == (SoundBankListDef *)0x0) {
+  if (soundBankList == (SoundBankListDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(soundBankList)","%s");
   }
-  if (s_soundBankList != param_1) {
+  if (s_soundBankList != soundBankList) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(s_soundBankList == soundBankList)","%s");
@@ -47,13 +47,13 @@ void __cdecl BG_UnloadSoundBankList(SoundBankListDef *param_1)
 // ptradd PTRSUB 148ba6c60 8 1
 // ptradd PTRSUB 148ba6c60 16 1
 
-uint __cdecl BG_SoundBankList_GetSoundBankName(int param_1)
+uint __cdecl BG_SoundBankList_GetSoundBankName(int soundBankListIndex)
 
 {
   if (s_soundBankList == (SoundBankListDef *)0x0) {
     return 0;
   }
-  if ((uint)s_soundBankList->soundBankCount <= (uint)param_1) {
+  if ((uint)s_soundBankList->soundBankCount <= (uint)soundBankListIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,
@@ -62,7 +62,7 @@ uint __cdecl BG_SoundBankList_GetSoundBankName(int param_1)
                        "soundBankListIndex doesn\'t index s_soundBankList->soundBankCount\n\t%i not in [0, %i)"
                       );
   }
-  return s_soundBankList->soundBankNames[param_1];
+  return s_soundBankList->soundBankNames[soundBankListIndex];
 }
 
 
@@ -120,7 +120,7 @@ int __cdecl BG_SoundBankList_GetSoundBankCount(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_SetTransientSoundbank(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_SetTransientSoundbank(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   int iVar1;
@@ -129,79 +129,79 @@ void __cdecl GScr_SetTransientSoundbank(scrContext_t *param_1,scr_entref_t param
   uint uVar4;
   gentity_s *pgVar5;
   byte *pbVar6;
-  char *pcVar7;
+  char *error;
+  byte bVar7;
   byte bVar8;
-  byte bVar9;
-  int iVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  longlong lVar14;
-  ulonglong uVar15;
+  int iVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  uint uVar12;
+  longlong lVar13;
+  ulonglong uVar14;
   
-  pgVar5 = GetEntity(param_2);
+  pgVar5 = GetEntity(entref);
   if (((pgVar5->s).eType != ET_SOUND) || ((pgVar5->s).lerp.u.anonymous.data[0] != 3)) {
-    Scr_Error(COM_ERR_5824,param_1,"Entity is not a sound_transient_soundbanks\n");
+    Scr_Error(COM_ERR_5824,scrContext,"Entity is not a sound_transient_soundbanks\n");
     return;
   }
-  pbVar6 = (byte *)Scr_GetString(param_1,0);
-  uVar12 = 0;
-  if ((pbVar6 == (byte *)0x0) || (bVar8 = *pbVar6, bVar8 == 0)) {
-    iVar10 = 0;
+  pbVar6 = (byte *)Scr_GetString(scrContext,0);
+  uVar11 = 0;
+  if ((pbVar6 == (byte *)0x0) || (bVar7 = *pbVar6, bVar7 == 0)) {
+    iVar9 = 0;
   }
   else {
-    iVar10 = 0x1505;
+    iVar9 = 0x1505;
     do {
       pbVar6 = pbVar6 + 1;
-      bVar9 = bVar8 | 0x20;
-      if (0x19 < (int)(char)bVar8 - 0x41U) {
-        bVar9 = bVar8;
+      bVar8 = bVar7 | 0x20;
+      if (0x19 < (int)(char)bVar7 - 0x41U) {
+        bVar8 = bVar7;
       }
-      iVar10 = (int)(char)bVar9 + iVar10 * 0x1003f;
-      bVar8 = *pbVar6;
-    } while (bVar8 != 0);
-    if (iVar10 == 0) {
-      iVar10 = 1;
+      iVar9 = (int)(char)bVar8 + iVar9 * 0x1003f;
+      bVar7 = *pbVar6;
+    } while (bVar7 != 0);
+    if (iVar9 == 0) {
+      iVar9 = 1;
     }
   }
-  iVar3 = Scr_GetInt(param_1,1);
+  iVar3 = Scr_GetInt(scrContext,1);
   if (s_soundBankList == (SoundBankListDef *)0x0) {
-    Scr_Error(COM_ERR_5791,param_1,"Cannot set transient soundbank without a soundbanklist asset.\n"
-             );
+    Scr_Error(COM_ERR_5791,scrContext,
+              "Cannot set transient soundbank without a soundbanklist asset.\n");
   }
   else {
-    uVar15 = uVar12;
+    uVar14 = uVar11;
     if (s_soundBankList->soundBankCount != 0) {
       do {
-        iVar1 = *(int *)(uVar15 + (longlong)s_soundBankList->soundBankNames);
+        iVar1 = *(int *)(uVar14 + (longlong)s_soundBankList->soundBankNames);
         if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",
                              0x53,ASSERT_TYPE_ASSERT,
                              "(soundBankListName != static_cast< SndStringHash >( 0 ))","%s");
         }
-        if (iVar10 == iVar1) {
-          uVar11 = (pgVar5->s).lerp.u.sound.transientSoundbankBits1;
-          lVar14 = 1L << ((byte)uVar12 & 0x3f);
+        if (iVar9 == iVar1) {
+          uVar10 = (pgVar5->s).lerp.u.sound.transientSoundbankBits1;
+          lVar13 = 1L << ((byte)uVar11 & 0x3f);
           uVar2 = (pgVar5->s).lerp.u.sound.transientSoundbankBits2;
-          uVar4 = (uint)((ulonglong)lVar14 >> 0x20);
-          uVar13 = (uint)lVar14;
+          uVar4 = (uint)((ulonglong)lVar13 >> 0x20);
+          uVar12 = (uint)lVar13;
           if (iVar3 != 0) {
             (pgVar5->s).lerp.u.sound.transientSoundbankBits2 = uVar2 | uVar4;
-            (pgVar5->s).lerp.u.sound.transientSoundbankBits1 = uVar11 | uVar13;
+            (pgVar5->s).lerp.u.sound.transientSoundbankBits1 = uVar10 | uVar12;
             return;
           }
           (pgVar5->s).lerp.u.sound.transientSoundbankBits2 = uVar2 & ~uVar4;
-          (pgVar5->s).lerp.u.sound.transientSoundbankBits1 = uVar11 & ~uVar13;
+          (pgVar5->s).lerp.u.sound.transientSoundbankBits1 = uVar10 & ~uVar12;
           return;
         }
-        uVar11 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar11;
-        uVar15 = uVar15 + 4;
-      } while ((int)uVar11 < (int)(uint)s_soundBankList->soundBankCount);
+        uVar10 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar10;
+        uVar14 = uVar14 + 4;
+      } while ((int)uVar10 < (int)(uint)s_soundBankList->soundBankCount);
     }
-    pcVar7 = va("Transient soundbank \'%s\' not found in soundbanklist asset.\n");
-    Scr_Error(COM_ERR_5792,param_1,pcVar7);
+    error = va("Transient soundbank \'%s\' not found in soundbanklist asset.\n");
+    Scr_Error(COM_ERR_5792,scrContext,error);
   }
   return;
 }

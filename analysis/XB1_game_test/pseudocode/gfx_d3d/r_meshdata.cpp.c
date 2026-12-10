@@ -5,24 +5,25 @@
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-R_InitDynamicMesh(GfxMeshData *param_1,char *param_2,uint param_3,uint param_4,uint param_5,
-                 uint param_6,uint param_7,uint param_8,uint param_9,uint param_10,uint param_11)
+R_InitDynamicMesh(GfxMeshData *mesh,char *debugName,uint indexCount,uint vertCount,uint vertSize,
+                 uint quadCount,uint lightingCount,uint perEmitterDataCount,uint perFlareDataCount,
+                 uint packedAtlasDataCount,uint perGlassVertexDataCount)
 
 {
   uint uVar1;
-  GfxMeshDataLightingInput *pGVar3;
-  GfxSpriteQuad *pGVar4;
-  GfxSpriteEmitter *pGVar5;
-  GfxEffectFlare *pGVar6;
-  GfxPackedAtlasData *pGVar7;
-  GfxGlassVertex *pGVar8;
-  ushort *puVar9;
-  uint uVar10;
-  uint uVar11;
-  char *pcVar12;
-  longlong lVar13;
-  longlong lVar14;
-  GfxMeshDataLightingInput *(*papGVar15) [6];
+  GfxMeshDataLightingInput *data;
+  GfxSpriteQuad *initialData;
+  GfxSpriteEmitter *initialData_00;
+  GfxEffectFlare *initialData_01;
+  GfxPackedAtlasData *initialData_02;
+  GfxGlassVertex *initialData_03;
+  ushort *puVar3;
+  uint uVar4;
+  uint uVar5;
+  char *pcVar6;
+  longlong lVar7;
+  longlong lVar8;
+  GfxMeshDataLightingInput *(*papGVar9) [6];
   longlong local_res8;
   GfxBufferCreationContext local_e8;
   GfxBufferCreationContext local_d8;
@@ -36,98 +37,98 @@ R_InitDynamicMesh(GfxMeshData *param_1,char *param_2,uint param_3,uint param_4,u
   GfxBufferCreationContext local_58;
   int iVar2;
   
-  papGVar15 = param_1->lightingBufferData;
-  param_1->vertSize = param_5;
+  papGVar9 = mesh->lightingBufferData;
+  mesh->vertSize = vertSize;
   local_b8.zoneName = (char *)0x2;
   local_c8.zoneName = (char *)0x0;
   local_res8 = 0x45;
   do {
-    lVar13 = 0;
+    lVar7 = 0;
     local_d8.zoneName = (char *)0x6;
-    uVar10 = 1;
-    pcVar12 = local_c8.zoneName;
-    lVar14 = lVar13;
+    uVar4 = 1;
+    pcVar6 = local_c8.zoneName;
+    lVar8 = lVar7;
     do {
-      if (param_7 == 0) {
-        (*papGVar15)[0] = (GfxMeshDataLightingInput *)0x0;
+      if (lightingCount == 0) {
+        (*papGVar9)[0] = (GfxMeshDataLightingInput *)0x0;
       }
       else {
         local_a8.zoneName = "";
         local_a8.objectName = "lightingBufferData";
-        iVar2 = (int)(0x200 / (longlong)(int)uVar10);
+        iVar2 = (int)(0x200 / (longlong)(int)uVar4);
         uVar1 = iVar2 * iVar2;
         local_88.zoneName = "";
         local_88.objectName = "lightingBufferData";
-        uVar11 = param_7;
-        if (uVar1 < param_7) {
-          uVar11 = uVar1;
+        uVar5 = lightingCount;
+        if (uVar1 < lightingCount) {
+          uVar5 = uVar1;
         }
-        (&param_1->perGlassVertexDataCount)[local_res8 + lVar13] = uVar11;
-        pGVar3 = R_AllocGfxBufferMemory(uVar11 << 5,&local_88);
-        (*papGVar15)[0] = pGVar3;
+        (&mesh->perGlassVertexDataCount)[local_res8 + lVar7] = uVar5;
+        data = R_AllocGfxBufferMemory(uVar5 << 5,&local_88);
+        (*papGVar9)[0] = data;
         local_98.zoneName = "";
         local_78.zoneName = "";
-        local_98.objectName = param_2;
-        local_78.objectName = param_2;
+        local_98.objectName = debugName;
+        local_78.objectName = debugName;
         R_CreateComputeRawBuffer
-                  (uVar11 << 5,0,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pGVar3,
-                   param_1->lightingBuffer[0] + (longlong)(pcVar12 + lVar14),&local_78);
+                  (uVar5 << 5,0,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,data,
+                   mesh->lightingBuffer[0] + (longlong)(pcVar6 + lVar8),&local_78);
         local_e8.zoneName = "";
         local_68.zoneName = "";
-        local_e8.objectName = param_2;
-        local_68.objectName = param_2;
+        local_e8.objectName = debugName;
+        local_68.objectName = debugName;
         R_CreateComputeRawBufferView
-                  (*(ID3D12Resource **)(&param_1->indexCount + (local_res8 + lVar13) * 2),
-                   param_1->lightingView[0] + (longlong)(pcVar12 + lVar14),&local_68);
-        param_1->lightGridBuffers = (GfxMultiLightGridFXLightingBuffers *)0x0;
-        pcVar12 = local_c8.zoneName;
+                  (*(ID3D12Resource **)(&mesh->indexCount + (local_res8 + lVar7) * 2),
+                   mesh->lightingView[0] + (longlong)(pcVar6 + lVar8),&local_68);
+        mesh->lightGridBuffers = (GfxMultiLightGridFXLightingBuffers *)0x0;
+        pcVar6 = local_c8.zoneName;
       }
-      lVar14 = lVar14 + 1;
-      uVar10 = uVar10 << 1 | (uint)((int)uVar10 < 0);
-      lVar13 = lVar13 + 1;
-      papGVar15 = (GfxMeshDataLightingInput *(*) [6])(*papGVar15 + 1);
+      lVar8 = lVar8 + 1;
+      uVar4 = uVar4 << 1 | (uint)((int)uVar4 < 0);
+      lVar7 = lVar7 + 1;
+      papGVar9 = (GfxMeshDataLightingInput *(*) [6])(*papGVar9 + 1);
       local_d8.zoneName = local_d8.zoneName + -1;
     } while (local_d8.zoneName != (char *)0x0);
-    local_c8.zoneName = pcVar12 + 6;
+    local_c8.zoneName = pcVar6 + 6;
     local_res8 = local_res8 + 6;
     local_b8.zoneName = local_b8.zoneName + -1;
   } while (local_b8.zoneName != (char *)0x0);
-  if (param_6 == 0) {
-    param_1->perQuadBufferData = (GfxSpriteQuad *)0x0;
+  if (quadCount == 0) {
+    mesh->perQuadBufferData = (GfxSpriteQuad *)0x0;
   }
   else {
     local_e8.zoneName = "";
     local_e8.objectName = "perQuadBufferData";
-    pGVar4 = R_AllocGfxBufferMemory(param_6 << 7,&local_e8);
-    param_1->perQuadDataLimit = param_6;
-    param_1->perQuadBufferData = pGVar4;
+    initialData = R_AllocGfxBufferMemory(quadCount << 7,&local_e8);
+    mesh->perQuadDataLimit = quadCount;
+    mesh->perQuadBufferData = initialData;
     R_CreateGfxWrappedBuffer
-              (&param_1->perQuadBuffer,GfxWrappedBuffer_Structured,0x80,param_6,
-               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pGVar4,
-               "perQuadDataBuffer");
+              (&mesh->perQuadBuffer,GfxWrappedBuffer_Structured,0x80,quadCount,
+               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+               initialData,"perQuadDataBuffer");
   }
-  if (param_8 == 0) {
-    param_1->perEmitterBufferData = (GfxSpriteEmitter *)0x0;
+  if (perEmitterDataCount == 0) {
+    mesh->perEmitterBufferData = (GfxSpriteEmitter *)0x0;
   }
   else {
     local_e8.zoneName = "";
     local_e8.objectName = "perEmitterBufferData";
     local_98.zoneName = "";
     local_98.objectName = "perEmitterBufferData";
-    pGVar5 = R_AllocGfxBufferMemory(param_8 * 0xc0,&local_98);
-    param_1->perEmitterBufferData = pGVar5;
-    param_1->perEmitterDataCount = 0;
-    param_1->perEmitterDataLimit = param_8;
+    initialData_00 = R_AllocGfxBufferMemory(perEmitterDataCount * 0xc0,&local_98);
+    mesh->perEmitterBufferData = initialData_00;
+    mesh->perEmitterDataCount = 0;
+    mesh->perEmitterDataLimit = perEmitterDataCount;
     R_CreateGfxWrappedBuffer
-              (&param_1->perEmitterBuffer,GfxWrappedBuffer_Structured,0xc0,param_8,
-               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pGVar5,
-               "perEmitterDataBuffer");
+              (&mesh->perEmitterBuffer,GfxWrappedBuffer_Structured,0xc0,perEmitterDataCount,
+               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+               initialData_00,"perEmitterDataBuffer");
   }
-  if (param_9 == 0) {
-    param_1->perFlareData = (GfxEffectFlare *)0x0;
+  if (perFlareDataCount == 0) {
+    mesh->perFlareData = (GfxEffectFlare *)0x0;
   }
   else {
-    if (param_8 != param_9) {
+    if (perEmitterDataCount != perFlareDataCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",99,
                          ASSERT_TYPE_ASSERT,"( perEmitterDataCount ) == ( perFlareDataCount )",
@@ -137,74 +138,74 @@ R_InitDynamicMesh(GfxMeshData *param_1,char *param_2,uint param_3,uint param_4,u
     local_e8.objectName = "perFlareData";
     local_a8.zoneName = "";
     local_a8.objectName = "perFlareData";
-    pGVar6 = R_AllocGfxBufferMemory(param_9 * 0xc,&local_a8);
-    param_1->perFlareData = pGVar6;
-    param_1->perFlareDataCount = 0;
-    param_1->perFlareDataLimit = param_9;
+    initialData_01 = R_AllocGfxBufferMemory(perFlareDataCount * 0xc,&local_a8);
+    mesh->perFlareData = initialData_01;
+    mesh->perFlareDataCount = 0;
+    mesh->perFlareDataLimit = perFlareDataCount;
     R_CreateGfxWrappedBuffer
-              (&param_1->perFlareDataBuffer,GfxWrappedBuffer_Structured,0xc,param_9,
-               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pGVar6,
-               "perFlareDataBuffer");
+              (&mesh->perFlareDataBuffer,GfxWrappedBuffer_Structured,0xc,perFlareDataCount,
+               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+               initialData_01,"perFlareDataBuffer");
   }
-  if (param_10 == 0) {
-    param_1->packedAtlasData = (GfxPackedAtlasData *)0x0;
+  if (packedAtlasDataCount == 0) {
+    mesh->packedAtlasData = (GfxPackedAtlasData *)0x0;
   }
   else {
     local_e8.zoneName = "";
     local_e8.objectName = "packedAtlasData";
     local_b8.zoneName = "";
     local_b8.objectName = "packedAtlasData";
-    pGVar7 = R_AllocGfxBufferMemory(param_10 * 0x18,&local_b8);
-    param_1->packedAtlasData = pGVar7;
-    param_1->packedAtlasDataCount = 0;
-    param_1->packedAtlasDataLimit = param_10;
+    initialData_02 = R_AllocGfxBufferMemory(packedAtlasDataCount * 0x18,&local_b8);
+    mesh->packedAtlasData = initialData_02;
+    mesh->packedAtlasDataCount = 0;
+    mesh->packedAtlasDataLimit = packedAtlasDataCount;
     R_CreateGfxWrappedBuffer
-              (&param_1->packedAtlasBuffer,GfxWrappedBuffer_Structured,0x18,param_10,
-               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pGVar7,
-               "packedAtlasBuffer");
+              (&mesh->packedAtlasBuffer,GfxWrappedBuffer_Structured,0x18,packedAtlasDataCount,
+               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+               initialData_02,"packedAtlasBuffer");
   }
-  if (param_11 == 0) {
-    param_1->perGlassVertexData = (GfxGlassVertex *)0x0;
+  if (perGlassVertexDataCount == 0) {
+    mesh->perGlassVertexData = (GfxGlassVertex *)0x0;
   }
   else {
     local_e8.objectName = "perGlassVertexData";
     local_e8.zoneName = "";
     local_c8.zoneName = "";
     local_c8.objectName = "perGlassVertexData";
-    pGVar8 = R_AllocGfxBufferMemory(param_11 * 0x1c,&local_c8);
-    param_1->perGlassVertexData = pGVar8;
-    param_1->perGlassVertexDataCount = 0;
-    param_1->perGlassVertexDataLimit = param_11;
+    initialData_03 = R_AllocGfxBufferMemory(perGlassVertexDataCount * 0x1c,&local_c8);
+    mesh->perGlassVertexData = initialData_03;
+    mesh->perGlassVertexDataCount = 0;
+    mesh->perGlassVertexDataLimit = perGlassVertexDataCount;
     R_CreateGfxWrappedBuffer
-              (&param_1->perGlassVertexDataBuffer,GfxWrappedBuffer_Structured,0x1c,param_11,
-               GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pGVar8,
-               "glassVertexDataBuffer");
+              (&mesh->perGlassVertexDataBuffer,GfxWrappedBuffer_Structured,0x1c,
+               perGlassVertexDataCount,GFX_DATA_FORMAT_R32_UINT,10,D3D12_RESOURCE_STATE_GENERIC_READ
+               ,(uchar **)0x0,initialData_03,"glassVertexDataBuffer");
   }
-  puVar9 = (ushort *)0x0;
-  if (param_3 == 0) {
-    R_AssignNullBuffer(&param_1->ib);
+  puVar3 = (ushort *)0x0;
+  if (indexCount == 0) {
+    R_AssignNullBuffer(&mesh->ib);
   }
   else {
     local_e8.zoneName = "";
     local_d8.zoneName = "";
-    local_e8.objectName = param_2;
-    local_d8.objectName = param_2;
-    puVar9 = R_AllocDynamicIndexBuffer(&param_1->ib,param_3 * 2,&local_d8);
+    local_e8.objectName = debugName;
+    local_d8.objectName = debugName;
+    puVar3 = R_AllocDynamicIndexBuffer(&mesh->ib,indexCount * 2,&local_d8);
   }
-  param_1->indices = puVar9;
-  param_1->totalIndexCount = param_3;
-  param_1->indexCount = 0;
-  if (param_4 == 0) {
-    R_AssignNullBuffer((ID3D12Resource **)&(param_1->vb).wrappedBuffer);
-    (param_1->vb).total = 0;
+  mesh->indices = puVar3;
+  mesh->totalIndexCount = indexCount;
+  mesh->indexCount = 0;
+  if (vertCount == 0) {
+    R_AssignNullBuffer((ID3D12Resource **)&(mesh->vb).wrappedBuffer);
+    (mesh->vb).total = 0;
   }
   else {
     local_e8.zoneName = "";
     local_58.zoneName = "";
-    local_e8.objectName = param_2;
-    local_58.objectName = param_2;
+    local_e8.objectName = debugName;
+    local_58.objectName = debugName;
     R_InitDynamicVertexBufferState
-              (&param_1->vb,param_4 * param_5,false,D3D12_RESOURCE_STATE_GENERIC_READ,&local_58);
+              (&mesh->vb,vertCount * vertSize,false,D3D12_RESOURCE_STATE_GENERIC_READ,&local_58);
   }
   return;
 }
@@ -240,36 +241,36 @@ void __thiscall Pow2TexturePacker<6,512>::Reset(Pow2TexturePacker<6,512> *this)
 
 // 1422E9A10  R_SetMeshUsedVertexCount  (gfx_d3d/r_meshdata_inline.h:65)
 
-void __cdecl R_SetMeshUsedVertexCount(GfxMeshData *param_1,uint param_2)
+void __cdecl R_SetMeshUsedVertexCount(GfxMeshData *mesh,uint vertCount)
 
 {
   uint uVar1;
   
-  if (param_1->vertSize == 0) {
+  if (mesh->vertSize == 0) {
     uVar1 = 0;
   }
   else {
-    uVar1 = (param_1->vb).total;
-    if (uVar1 % param_1->vertSize != 0) {
+    uVar1 = (mesh->vb).total;
+    if (uVar1 % mesh->vertSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x1c,
                          ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
     }
-    uVar1 = uVar1 / param_1->vertSize;
+    uVar1 = uVar1 / mesh->vertSize;
   }
-  if (uVar1 < param_2) {
+  if (uVar1 < vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x44,
                        ASSERT_TYPE_ASSERT,"(vertCount <= R_GetMeshTotalVertexCount( mesh ))","%s");
   }
-  (param_1->vb).used = param_2 * param_1->vertSize;
+  (mesh->vb).used = vertCount * mesh->vertSize;
   return;
 }
 
 
 // 1422E7A00  UNUSED_VAR<GfxMeshData_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<GfxMeshData_*>(GfxMeshData **param_1)
+void __cdecl UNUSED_VAR<GfxMeshData_*>(GfxMeshData **__formal)
 
 {
   return;
@@ -279,10 +280,10 @@ void __cdecl UNUSED_VAR<GfxMeshData_*>(GfxMeshData **param_1)
 // 1422E79F0  R_BeginWrappedBufferDataWrite<GfxMeshDataPerLightGridEntry>  (gfx_d3d/r_buffers.h:212)
 
 GfxMeshDataPerLightGridEntry * __cdecl
-R_BeginWrappedBufferDataWrite<GfxMeshDataPerLightGridEntry>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<GfxMeshDataPerLightGridEntry>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -292,54 +293,56 @@ R_BeginWrappedBufferDataWrite<GfxMeshDataPerLightGridEntry>(GfxWrappedBuffer *pa
 
 void __cdecl
 R_InitWorldMultiLightGridFXLightingBuffers
-          (GfxMeshData *param_1,GfxMultiLightGridFXLightingBuffers *param_2,uint param_3)
+          (GfxMeshData *mesh,GfxMultiLightGridFXLightingBuffers *lightGridBuffers,
+          uint totalLightGridSampleCount)
 
 {
+  uint numElems;
   uint uVar1;
-  uint uVar2;
-  uint *puVar3;
-  GfxMeshDataPerLightGridEntry *pGVar4;
-  GfxWrappedBuffer *pGVar5;
-  longlong lVar6;
-  GfxMeshDataPerLightGridEntry *(*papGVar7) [6];
-  uint (*pauVar8) [6];
+  uint *puVar2;
+  GfxMeshDataPerLightGridEntry *pGVar3;
+  GfxWrappedBuffer *buffer;
+  longlong lVar4;
+  GfxMeshDataPerLightGridEntry *(*papGVar5) [6];
+  uint (*pauVar6) [6];
   uint *local_res20;
   longlong local_48;
   
-  local_res20 = param_2->lightGridDataLimit;
+  local_res20 = lightGridBuffers->lightGridDataLimit;
   local_48 = 2;
-  pauVar8 = param_1->lightingLimit;
-  papGVar7 = param_2->lightGridLightingElemsPrefixSum;
-  pGVar5 = param_2->lightGridLightingElemsPrefixSumBuffer[0];
+  pauVar6 = mesh->lightingLimit;
+  papGVar5 = lightGridBuffers->lightGridLightingElemsPrefixSum;
+  buffer = lightGridBuffers->lightGridLightingElemsPrefixSumBuffer[0];
   do {
-    lVar6 = 6;
+    lVar4 = 6;
     do {
-      uVar1 = (*pauVar8)[0];
-      uVar2 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
+      numElems = (*pauVar6)[0];
+      uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
       R_CreateGfxWrappedBuffer
-                (pGVar5 + -0xc,GfxWrappedBuffer_Data,uVar2,uVar1,GFX_DATA_FORMAT_R32_UINT,2,
+                (buffer + -0xc,GfxWrappedBuffer_Data,uVar1,numElems,GFX_DATA_FORMAT_R32_UINT,2,
                  D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                  "meshActiveLightGridsBuffer");
       R_CreateGfxWrappedBuffer
-                (pGVar5,GfxWrappedBuffer_Structured,0x50,uVar1 + 0x3f >> 6,GFX_DATA_FORMAT_R32_UINT,
-                 2,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"meshLightingElems");
-      uVar2 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
+                (buffer,GfxWrappedBuffer_Structured,0x50,numElems + 0x3f >> 6,
+                 GFX_DATA_FORMAT_R32_UINT,2,D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,
+                 (void *)0x0,"meshLightingElems");
+      uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
       R_CreateGfxWrappedBuffer
-                (pGVar5 + 0xc,GfxWrappedBuffer_Data,uVar2,uVar1,GFX_DATA_FORMAT_R32_UINT,2,
+                (buffer + 0xc,GfxWrappedBuffer_Data,uVar1,numElems,GFX_DATA_FORMAT_R32_UINT,2,
                  D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                  "meshLightingOffsetBuffer");
-      puVar3 = R_BeginWrappedBufferDataWrite(pGVar5 + -0xc);
-      (*(uint *(*) [6])(papGVar7 + -2))[0] = puVar3;
-      pGVar4 = R_BeginWrappedBufferDataWrite(pGVar5);
-      (*papGVar7)[0] = pGVar4;
-      puVar3 = R_BeginWrappedBufferDataWrite(pGVar5 + 0xc);
-      (*(uint *(*) [6])(papGVar7 + 2))[0] = puVar3;
-      pGVar5 = pGVar5 + 1;
-      papGVar7 = (GfxMeshDataPerLightGridEntry *(*) [6])(*papGVar7 + 1);
-      pauVar8 = (uint (*) [6])(*pauVar8 + 1);
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
-    *local_res20 = param_3;
+      puVar2 = R_BeginWrappedBufferDataWrite(buffer + -0xc);
+      (*(uint *(*) [6])(papGVar5 + -2))[0] = puVar2;
+      pGVar3 = R_BeginWrappedBufferDataWrite(buffer);
+      (*papGVar5)[0] = pGVar3;
+      puVar2 = R_BeginWrappedBufferDataWrite(buffer + 0xc);
+      (*(uint *(*) [6])(papGVar5 + 2))[0] = puVar2;
+      buffer = buffer + 1;
+      papGVar5 = (GfxMeshDataPerLightGridEntry *(*) [6])(*papGVar5 + 1);
+      pauVar6 = (uint (*) [6])(*pauVar6 + 1);
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
+    *local_res20 = totalLightGridSampleCount;
     local_res20 = local_res20 + 1;
     local_48 = local_48 + -1;
   } while (local_48 != 0);
@@ -350,33 +353,33 @@ R_InitWorldMultiLightGridFXLightingBuffers
 // 1422EA150  R_ShutdownWorldMultiLightGridFXLightingBuffers  (gfx_d3d/r_meshdata.cpp:311)
 
 void __cdecl
-R_ShutdownWorldMultiLightGridFXLightingBuffers(GfxMultiLightGridFXLightingBuffers *param_1)
+R_ShutdownWorldMultiLightGridFXLightingBuffers(GfxMultiLightGridFXLightingBuffers *lightGridBuffers)
 
 {
-  GfxWrappedBuffer *pGVar1;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  pGVar1 = param_1->lightGridLightingElemsPrefixSumBuffer[0];
-  lVar2 = 2;
+  buffer = lightGridBuffers->lightGridLightingElemsPrefixSumBuffer[0];
+  lVar1 = 2;
   do {
-    lVar3 = 6;
+    lVar2 = 6;
     do {
-      R_ShutdownGfxWrappedBuffer(pGVar1 + -0xc);
-      R_ShutdownGfxWrappedBuffer(pGVar1);
-      R_ShutdownGfxWrappedBuffer(pGVar1 + 0xc);
-      pGVar1 = pGVar1 + 1;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+      R_ShutdownGfxWrappedBuffer(buffer + -0xc);
+      R_ShutdownGfxWrappedBuffer(buffer);
+      R_ShutdownGfxWrappedBuffer(buffer + 0xc);
+      buffer = buffer + 1;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
 
 // 1422E8B60  R_ReserveMeshVerts  (gfx_d3d/r_meshdata.cpp:621)
 
-bool __cdecl R_ReserveMeshVerts(GfxMeshData *param_1,int param_2,int *param_3)
+bool __cdecl R_ReserveMeshVerts(GfxMeshData *mesh,int vertCount,int *baseVertex)
 
 {
   GfxVertexBufferState *pGVar1;
@@ -384,31 +387,31 @@ bool __cdecl R_ReserveMeshVerts(GfxMeshData *param_1,int param_2,int *param_3)
   bool bVar3;
   int iVar4;
   
-  if (param_2 < 0) {
+  if (vertCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"( ( vertCount >= 0 ) )","( vertCount ) = %i");
   }
-  if (param_3 == (int *)0x0) {
+  if (baseVertex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(baseVertex)","%s");
   }
-  if (param_1->vertSize == 0) {
+  if (mesh->vertSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(mesh->vertSize)","%s");
   }
-  iVar4 = param_2 * param_1->vertSize;
-  pGVar1 = &param_1->vb;
+  iVar4 = vertCount * mesh->vertSize;
+  pGVar1 = &mesh->vb;
   if (((ulonglong)pGVar1 & 3) == 0) {
     LOCK();
     uVar2 = pGVar1->used;
     pGVar1->used = pGVar1->used + iVar4;
     UNLOCK();
-    bVar3 = (int)(uVar2 + iVar4) <= (param_1->vb).total;
+    bVar3 = (int)(uVar2 + iVar4) <= (mesh->vb).total;
     if (bVar3) {
-      *param_3 = uVar2 / param_1->vertSize;
+      *baseVertex = uVar2 / mesh->vertSize;
     }
     return bVar3;
   }
@@ -421,17 +424,16 @@ bool __cdecl R_ReserveMeshVerts(GfxMeshData *param_1,int param_2,int *param_3)
 
 // 1422E80C0  R_GetMeshVerts  (gfx_d3d/r_meshdata.cpp:642)
 
-uchar * __cdecl R_GetMeshVerts(GfxMeshData *param_1,int param_2)
+uchar * __cdecl R_GetMeshVerts(GfxMeshData *mesh,int baseVertex)
 
 {
-  return (uchar *)((ulonglong)(param_1->vertSize * param_2) + (param_1->vb).wrappedBuffer._padding_)
-  ;
+  return (uchar *)((ulonglong)(mesh->vertSize * baseVertex) + (mesh->vb).wrappedBuffer._padding_);
 }
 
 
 // 1422E8CF0  R_ResetMesh  (gfx_d3d/r_meshdata.cpp:648)
 
-void __cdecl R_ResetMesh(GfxMeshData *param_1,GfxMultiLightGridFXLightingBuffers *param_2)
+void __cdecl R_ResetMesh(GfxMeshData *mesh,GfxMultiLightGridFXLightingBuffers *lightGridBuffers)
 
 {
   uint (*pauVar1) [3];
@@ -441,14 +443,14 @@ void __cdecl R_ResetMesh(GfxMeshData *param_1,GfxMultiLightGridFXLightingBuffers
   longlong lVar5;
   longlong lVar6;
   
-  param_1->lightGridBuffers = param_2;
-  R_SetMeshUsedVertexCount(param_1,0);
+  mesh->lightGridBuffers = lightGridBuffers;
+  R_SetMeshUsedVertexCount(mesh,0);
   lVar4 = 0;
   lVar5 = 2;
-  param_1->indexCount = 0;
+  mesh->indexCount = 0;
   lVar3 = 2;
-  puVar2 = param_1->lightingCount[0] + 2;
-  pauVar1 = param_1->lightmapPacker[0].m_offsets;
+  puVar2 = mesh->lightingCount[0] + 2;
+  pauVar1 = mesh->lightmapPacker[0].m_offsets;
   do {
     puVar2[-2] = 0;
     puVar2[-1] = 0;
@@ -479,191 +481,191 @@ void __cdecl R_ResetMesh(GfxMeshData *param_1,GfxMultiLightGridFXLightingBuffers
     lVar3 = lVar3 + -1;
     pauVar1 = pauVar1 + 7;
   } while (lVar3 != 0);
-  if (param_1->lightGridBuffers != (GfxMultiLightGridFXLightingBuffers *)0x0) {
+  if (mesh->lightGridBuffers != (GfxMultiLightGridFXLightingBuffers *)0x0) {
     lVar3 = 0x5a4;
     do {
       lVar6 = 6;
       do {
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[0][5]
-         + lVar3 + 0x4c) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[0][5] +
+         lVar3 + 0x4c) = 0;
         *(undefined4 *)
-         ((longlong)(param_1->lightGridBuffers->lightGridsActiveBuffer + -1) + 0xbc + lVar3) = 0;
+         ((longlong)(mesh->lightGridBuffers->lightGridsActiveBuffer + -1) + 0xbc + lVar3) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[0][5].data + lVar3 + 4) =
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[0][5].data + lVar3 + 4) =
              0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3) = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3)
-             = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 4) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3 + 4)
-             = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ +
-         lVar3 + 4) = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 8) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3)
-             = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0xc) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3 + 4)
-             = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ +
-         lVar3 + 4) = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x10) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3)
-             = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x14) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3 + 4)
-             = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ +
-         lVar3 + 4) = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x18) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0].data + lVar3) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0].data + lVar3) =
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3) =
              0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x1c) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 4) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][0].data + lVar3 + 4) = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3 + 4) = 0
+        ;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][0].data + lVar3 + 4) =
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3 + 4)
+             = 0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 8) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3) =
              0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x20) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0xc) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3) = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3 + 4) = 0
+        ;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3 + 4)
              = 0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x24) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x10) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3 + 4)
-             = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ +
-         lVar3 + 4) = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x28) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3)
-             = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x2c) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3 + 4)
-             = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ +
-         lVar3 + 4) = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x30) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3)
-             = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x34) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3 + 4)
-             = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ +
-         lVar3 + 4) = 0xffffffff;
-        *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x38) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1].data + lVar3) = 0;
-        *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1].data + lVar3) =
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3) =
              0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x3c) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x14) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][1].data + lVar3 + 4) = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0]._padding_ + lVar3 + 4) = 0
+        ;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][1].data + lVar3 + 4) =
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0]._padding_ + lVar3 + 4)
+             = 0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x18) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0].data + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0].data + lVar3) =
              0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x40) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x1c) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][2]._padding_ + lVar3) = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][0].data + lVar3 + 4) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][2]._padding_ + lVar3)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][0].data + lVar3 + 4) =
+             0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x20) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3) =
+             0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x24) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3 + 4) = 0
+        ;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3 + 4)
              = 0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x44) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x28) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][2]._padding_ + lVar3 + 4)
-             = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][2]._padding_ +
-         lVar3 + 4) = 0xffffffff;
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3) =
+             0xffffffff;
         *(undefined4 *)
-         ((longlong)param_1->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0]
-         + lVar3 + 0x48) = 0;
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x2c) = 0;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsActiveBuffer[0][2]._padding_ + lVar3) = 0;
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3 + 4) = 0
+        ;
         *(undefined4 *)
-         ((longlong)&param_1->lightGridBuffers->lightGridsDataOffsetBuffer[1][2]._padding_ + lVar3)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3 + 4)
              = 0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x30) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3) =
+             0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x34) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1]._padding_ + lVar3 + 4) = 0
+        ;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1]._padding_ + lVar3 + 4)
+             = 0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x38) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1].data + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1].data + lVar3) =
+             0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x3c) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][1].data + lVar3 + 4) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][1].data + lVar3 + 4) =
+             0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x40) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][2]._padding_ + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][2]._padding_ + lVar3) =
+             0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x44) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][2]._padding_ + lVar3 + 4) = 0
+        ;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][2]._padding_ + lVar3 + 4)
+             = 0xffffffff;
+        *(undefined4 *)
+         ((longlong)mesh->lightGridBuffers->lightGridLightingElemsPrefixSumBufferLastEntry[1][0] +
+         lVar3 + 0x48) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsActiveBuffer[0][2]._padding_ + lVar3) = 0;
+        *(undefined4 *)
+         ((longlong)&mesh->lightGridBuffers->lightGridsDataOffsetBuffer[1][2]._padding_ + lVar3) =
+             0xffffffff;
         lVar3 = lVar3 + 0x50;
         lVar6 = lVar6 + -1;
       } while (lVar6 != 0);
-      *(undefined4 *)((longlong)param_1->lightGridBuffers->lightGridDataCount + lVar4) = 0;
+      *(undefined4 *)((longlong)mesh->lightGridBuffers->lightGridDataCount + lVar4) = 0;
       lVar4 = lVar4 + 4;
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
   }
-  param_1->perQuadDataCount = 0;
-  param_1->perEmitterDataCount = 0;
-  param_1->perFlareDataCount = 0;
-  param_1->packedAtlasDataCount = 0;
-  param_1->perGlassVertexDataCount = 0;
+  mesh->perQuadDataCount = 0;
+  mesh->perEmitterDataCount = 0;
+  mesh->perFlareDataCount = 0;
+  mesh->packedAtlasDataCount = 0;
+  mesh->perGlassVertexDataCount = 0;
   return;
 }
 
@@ -671,61 +673,60 @@ void __cdecl R_ResetMesh(GfxMeshData *param_1,GfxMultiLightGridFXLightingBuffers
 // 1422E9C60  R_SetQuadMeshData  (gfx_d3d/r_meshdata.cpp:689)
 
 void __cdecl
-R_SetQuadMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,float param_7,float param_8,float param_9,uint param_10,
-                 float param_11)
+R_SetQuadMeshData(GfxMeshData *mesh,float x,float y,float w,float h,float s0,float t0,float s1,
+                 float t1,uint color,float z)
 
 {
   uint uVar1;
   uint uVar2;
   ushort *puVar3;
-  GfxVertex *pGVar4;
-  float fVar5;
-  float fVar6;
+  GfxVertex *vert;
+  float y_00;
+  float x_00;
   
-  if (param_1 == (GfxMeshData *)0x0) {
+  if (mesh == (GfxMeshData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x2b6,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->vertSize != 0x20) {
+  if (mesh->vertSize != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x2b7,
                        ASSERT_TYPE_ASSERT,"( mesh->vertSize ) == ( sizeof( GfxVertex ) )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_1->vertSize != 0) {
-    uVar1 = (param_1->vb).total;
-    if (uVar1 % param_1->vertSize != 0) {
+  if (mesh->vertSize != 0) {
+    uVar1 = (mesh->vb).total;
+    if (uVar1 % mesh->vertSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x1c,
                          ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
     }
-    uVar2 = param_1->vertSize;
+    uVar2 = mesh->vertSize;
     if (uVar1 / uVar2 == 4) {
-      if (param_1->totalIndexCount != 6) {
+      if (mesh->totalIndexCount != 6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x2b9,
                            ASSERT_TYPE_ASSERT,"( R_GetMeshTotalIndexCount( mesh ) ) == ( 6 )",
                            "%s == %s\n\t%i, %i");
       }
-      puVar3 = param_1->indices;
+      puVar3 = mesh->indices;
       puVar3[0] = 3;
       puVar3[1] = 0;
       puVar3[2] = 2;
       puVar3[3] = 2;
       puVar3[4] = 0;
       puVar3[5] = 1;
-      pGVar4 = (GfxVertex *)(param_1->vb).wrappedBuffer._padding_;
-      R_SetVertex3d(pGVar4,param_2,param_3,param_11,param_6,param_7,param_10);
-      fVar6 = param_2 + param_4;
-      R_SetVertex3d(pGVar4 + 1,fVar6,param_3,param_11,param_8,param_7,param_10);
-      fVar5 = param_3 + param_5;
-      R_SetVertex3d(pGVar4 + 2,fVar6,fVar5,param_11,param_8,param_9,param_10);
-      R_SetVertex3d(pGVar4 + 3,param_2,fVar5,param_11,param_6,param_9,param_10);
-      if (5 < param_1->totalIndexCount) {
-        param_1->indexCount = 6;
-        R_SetMeshUsedVertexCount(param_1,4);
+      vert = (GfxVertex *)(mesh->vb).wrappedBuffer._padding_;
+      R_SetVertex3d(vert,x,y,z,s0,t0,color);
+      x_00 = x + w;
+      R_SetVertex3d(vert + 1,x_00,y,z,s1,t0,color);
+      y_00 = y + h;
+      R_SetVertex3d(vert + 2,x_00,y_00,z,s1,t1,color);
+      R_SetVertex3d(vert + 3,x,y_00,z,s0,t1,color);
+      if (5 < mesh->totalIndexCount) {
+        mesh->indexCount = 6;
+        R_SetMeshUsedVertexCount(mesh,4);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -733,7 +734,7 @@ R_SetQuadMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4
                          ASSERT_TYPE_ASSERT,"(indexCount <= R_GetMeshTotalIndexCount( mesh ))","%s")
       ;
     }
-    if ((uVar2 != 0) && ((uint)(param_1->vb).total % uVar2 != 0)) {
+    if ((uVar2 != 0) && ((uint)(mesh->vb).total % uVar2 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x1c,
                          ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
@@ -748,8 +749,7 @@ R_SetQuadMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4
 
 // 1422E80D0  R_GetQuadMeshData  (gfx_d3d/r_meshdata.cpp:734)
 
-void __cdecl
-R_GetQuadMeshData(GfxDevice *param_1,GfxMeshData *param_2,int param_3,int param_4,float param_5)
+void __cdecl R_GetQuadMeshData(GfxDevice *device,GfxMeshData *meshData,int width,int height,float z)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -761,21 +761,20 @@ R_GetQuadMeshData(GfxDevice *param_1,GfxMeshData *param_2,int param_3,int param_
 // 1422E9B00  R_SetQuadMesh  (gfx_d3d/r_meshdata.cpp:757)
 
 void __cdecl
-R_SetQuadMesh(GfxQuadMeshData *param_1,float param_2,float param_3,float param_4,float param_5,
-             float param_6,float param_7,float param_8,float param_9,uint param_10)
+R_SetQuadMesh(GfxQuadMeshData *quadMesh,float x,float y,float w,float h,float s0,float t0,float s1,
+             float t1,uint color)
 
 {
-  if (param_1 == (GfxQuadMeshData *)0x0) {
+  if (quadMesh == (GfxQuadMeshData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x2f6,
                        ASSERT_TYPE_ASSERT,"(quadMesh)","%s");
   }
-  param_1->height = param_5;
-  param_1->x = param_2;
-  param_1->y = param_3;
-  param_1->width = param_4;
-  R_SetQuadMeshData(&param_1->meshData,param_2,param_3,param_4,param_5,param_6,param_7,param_8,
-                    param_9,param_10,0.0);
+  quadMesh->height = h;
+  quadMesh->x = x;
+  quadMesh->y = y;
+  quadMesh->width = w;
+  R_SetQuadMeshData(&quadMesh->meshData,x,y,w,h,s0,t0,s1,t1,color,0.0);
   return;
 }
 
@@ -798,12 +797,12 @@ R_SetQuadMesh(GfxQuadMeshData *param_1,float param_2,float param_3,float param_4
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DrawQuadMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshData *param_3)
+void __cdecl R_DrawQuadMesh(GfxCmdBufContext *context,Material *material,GfxMeshData *quadMesh)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
   undefined1 auStackY_a8 [32];
   GfxCmdBufSourceState *local_58;
   GfxCmdBufState *pGStack_50;
@@ -811,44 +810,44 @@ void __cdecl R_DrawQuadMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshD
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pGVar1 = param_1->state;
-  bVar3 = R_BeginMaterial(pGVar1,param_2,TECHNIQUE_DEFAULT);
-  if (bVar3) {
-    if (pGVar1->vertDeclType != VERTDECL_GENERIC) {
-      pGVar1->pipelineStateDirty = true;
+  state = context->state;
+  bVar1 = R_BeginMaterial(state,material,TECHNIQUE_DEFAULT);
+  if (bVar1) {
+    if (state->vertDeclType != VERTDECL_GENERIC) {
+      state->pipelineStateDirty = true;
     }
-    pGVar2 = param_1->source;
-    pGVar1->vertDeclType = VERTDECL_GENERIC;
-    R_Set2D(pGVar2);
-    if (pGVar2->viewportIsDirty) {
-      R_GetViewport(pGVar2,(GfxViewport *)&local_58);
-      R_SetViewportAndScissorSeparate(pGVar1,(GfxViewport *)&local_58,(GfxViewport *)&local_58);
-      R_UpdateViewport(pGVar2,(GfxViewport *)&local_58);
+    source = context->source;
+    state->vertDeclType = VERTDECL_GENERIC;
+    R_Set2D(source);
+    if (source->viewportIsDirty) {
+      R_GetViewport(source,(GfxViewport *)&local_58);
+      R_SetViewportAndScissorSeparate(state,(GfxViewport *)&local_58,(GfxViewport *)&local_58);
+      R_UpdateViewport(source,(GfxViewport *)&local_58);
     }
-    local_58 = param_1->source;
-    pGStack_50 = param_1->state;
-    bVar3 = R_SetupPass((GfxCmdBufContext *)&local_58);
-    if (bVar3) {
-      local_58 = param_1->source;
-      pGStack_50 = param_1->state;
+    local_58 = context->source;
+    pGStack_50 = context->state;
+    bVar1 = R_SetupPass((GfxCmdBufContext *)&local_58);
+    if (bVar1) {
+      local_58 = context->source;
+      pGStack_50 = context->state;
       R_SetupPassStableArgsInternal
                 ((GfxCmdBufContext *)&local_58,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(795)");
-      R_SetMeshStream(pGVar1,param_3,4);
-      local_58 = param_1->source;
-      pGStack_50 = param_1->state;
+      R_SetMeshStream(state,quadMesh,4);
+      local_58 = context->source;
+      pGStack_50 = context->state;
       R_SetupPassPerObjectArgsInternal
                 ((GfxCmdBufContext *)&local_58,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(799)");
-      local_58 = param_1->source;
-      pGStack_50 = param_1->state;
+      local_58 = context->source;
+      pGStack_50 = context->state;
       R_SetupPassPerPrimArgsInternal
                 ((GfxCmdBufContext *)&local_58,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(800)");
       R_AssignDrawPrimArgsInternal
-                (&local_48,4,2,0,0,((pGVar2->input).data)->endSwapFrame,pGVar2->viewStatsTarget,
+                (&local_48,4,2,0,0,((source->input).data)->endSwapFrame,source->viewStatsTarget,
                  GFX_PRIM_STATS_CODE,GFX_TRI_SOURCE_DYNAMIC);
-      R_DrawIndexedPrimitive(pGVar1,&local_48);
+      R_DrawIndexedPrimitive(state,&local_48);
     }
   }
   return;
@@ -857,7 +856,7 @@ void __cdecl R_DrawQuadMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshD
 
 // 1422E8120  R_InitBatchedQuadMesh  (gfx_d3d/r_meshdata.cpp:808)
 
-void __cdecl R_InitBatchedQuadMesh(GfxMeshData *param_1,int param_2)
+void __cdecl R_InitBatchedQuadMesh(GfxMeshData *mesh,int quadCount)
 
 {
   ushort *puVar1;
@@ -865,9 +864,9 @@ void __cdecl R_InitBatchedQuadMesh(GfxMeshData *param_1,int param_2)
   ushort uVar3;
   longlong lVar4;
   
-  puVar1 = param_1->indices;
+  puVar1 = mesh->indices;
   uVar2 = 0;
-  if (0 < param_2) {
+  if (0 < quadCount) {
     uVar3 = 2;
     lVar4 = 0;
     do {
@@ -880,22 +879,22 @@ void __cdecl R_InitBatchedQuadMesh(GfxMeshData *param_1,int param_2)
       puVar1[lVar4 + 5] = uVar3 - 1;
       uVar3 = uVar3 + 4;
       lVar4 = lVar4 + 6;
-    } while ((int)uVar2 < param_2);
+    } while ((int)uVar2 < quadCount);
   }
-  if (param_1->totalIndexCount < (uint)(param_2 * 6)) {
+  if (mesh->totalIndexCount < (uint)(quadCount * 6)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x36,
                        ASSERT_TYPE_ASSERT,"(indexCount <= R_GetMeshTotalIndexCount( mesh ))","%s");
   }
-  param_1->indexCount = param_2 * 6;
-  R_SetMeshUsedVertexCount(param_1,param_2 * 4);
+  mesh->indexCount = quadCount * 6;
+  R_SetMeshUsedVertexCount(mesh,quadCount * 4);
   return;
 }
 
 
 // 1422E7A10  R_BeginUpdateBatchedQuadMesh  (gfx_d3d/r_meshdata.cpp:836)
 
-void __cdecl R_BeginUpdateBatchedQuadMesh(GfxMeshData *param_1)
+void __cdecl R_BeginUpdateBatchedQuadMesh(GfxMeshData *mesh)
 
 {
   return;
@@ -906,52 +905,48 @@ void __cdecl R_BeginUpdateBatchedQuadMesh(GfxMeshData *param_1)
 
 void __cdecl
 R_UpdateBatchedQuadMesh
-          (GfxMeshData *param_1,int param_2,float param_3,float param_4,float param_5,float param_6,
-          float param_7,float param_8,float param_9,float param_10,uint param_11)
+          (GfxMeshData *mesh,int quadIndex,float x,float y,float w,float h,float s0,float t0,
+          float s1,float t1,uint color)
 
 {
   int iVar1;
   longlong lVar2;
-  float fVar3;
-  float fVar4;
+  float y_00;
+  float x_00;
   
-  if (param_1 == (GfxMeshData *)0x0) {
+  if (mesh == (GfxMeshData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->vertSize != 0x20) {
+  if (mesh->vertSize != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"( mesh->vertSize ) == ( sizeof( GfxVertex ) )",
                        "%s == %s\n\t%i, %i");
   }
-  if ((param_1->vb).total < (param_2 + 1) * 0x80) {
+  if ((mesh->vb).total < (quadIndex + 1) * 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x351,
                        ASSERT_TYPE_ASSERT,
                        "( mesh->vb.total ) >= ( static_cast<int>( sizeof( GfxVertex ) * 4 * ( quadIndex + 1 ) ) )"
                        ,"%s >= %s\n\t%i, %i");
   }
-  lVar2 = (param_1->vb).wrappedBuffer._padding_;
-  iVar1 = param_2 * 4;
-  R_SetVertex2d((GfxVertex *)((longlong)iVar1 * 0x20 + lVar2),param_3,param_4,param_7,param_8,
-                param_11);
-  fVar4 = param_3 + param_5;
-  R_SetVertex2d((GfxVertex *)((longlong)(iVar1 + 1) * 0x20 + lVar2),fVar4,param_4,param_9,param_8,
-                param_11);
-  fVar3 = param_4 + param_6;
-  R_SetVertex2d((GfxVertex *)((longlong)(iVar1 + 2) * 0x20 + lVar2),fVar4,fVar3,param_9,param_10,
-                param_11);
-  R_SetVertex2d((GfxVertex *)((longlong)(iVar1 + 3) * 0x20 + lVar2),param_3,fVar3,param_7,param_10,
-                param_11);
+  lVar2 = (mesh->vb).wrappedBuffer._padding_;
+  iVar1 = quadIndex * 4;
+  R_SetVertex2d((GfxVertex *)((longlong)iVar1 * 0x20 + lVar2),x,y,s0,t0,color);
+  x_00 = x + w;
+  R_SetVertex2d((GfxVertex *)((longlong)(iVar1 + 1) * 0x20 + lVar2),x_00,y,s1,t0,color);
+  y_00 = y + h;
+  R_SetVertex2d((GfxVertex *)((longlong)(iVar1 + 2) * 0x20 + lVar2),x_00,y_00,s1,t1,color);
+  R_SetVertex2d((GfxVertex *)((longlong)(iVar1 + 3) * 0x20 + lVar2),x,y_00,s0,t1,color);
   return;
 }
 
 
 // 1422E80B0  R_EndUpdateBatchedQuadMesh  (gfx_d3d/r_meshdata.cpp:873)
 
-void __cdecl R_EndUpdateBatchedQuadMesh(GfxMeshData *param_1)
+void __cdecl R_EndUpdateBatchedQuadMesh(GfxMeshData *mesh)
 
 {
   return;
@@ -977,12 +972,12 @@ void __cdecl R_EndUpdateBatchedQuadMesh(GfxMeshData *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_DrawBatchedQuadMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshData *param_3,int param_4)
+R_DrawBatchedQuadMesh(GfxCmdBufContext *context,Material *material,GfxMeshData *mesh,int quadCount)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
   undefined1 auStackY_b8 [32];
   GfxCmdBufSourceState *local_68;
   GfxCmdBufState *pGStack_60;
@@ -990,44 +985,44 @@ R_DrawBatchedQuadMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshData *p
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1->source->viewMode == VIEW_MODE_2D) {
-    pGVar1 = param_1->state;
-    bVar3 = R_BeginMaterial(pGVar1,param_2,TECHNIQUE_DEFAULT);
-    if (bVar3) {
-      if (pGVar1->vertDeclType != VERTDECL_GENERIC) {
-        pGVar1->pipelineStateDirty = true;
+  if (context->source->viewMode == VIEW_MODE_2D) {
+    state = context->state;
+    bVar1 = R_BeginMaterial(state,material,TECHNIQUE_DEFAULT);
+    if (bVar1) {
+      if (state->vertDeclType != VERTDECL_GENERIC) {
+        state->pipelineStateDirty = true;
       }
-      pGVar2 = param_1->source;
-      pGVar1->vertDeclType = VERTDECL_GENERIC;
-      if (pGVar2->viewportIsDirty) {
-        R_GetViewport(pGVar2,(GfxViewport *)&local_68);
-        R_SetViewportAndScissorSeparate(pGVar1,(GfxViewport *)&local_68,(GfxViewport *)&local_68);
-        R_UpdateViewport(pGVar2,(GfxViewport *)&local_68);
+      source = context->source;
+      state->vertDeclType = VERTDECL_GENERIC;
+      if (source->viewportIsDirty) {
+        R_GetViewport(source,(GfxViewport *)&local_68);
+        R_SetViewportAndScissorSeparate(state,(GfxViewport *)&local_68,(GfxViewport *)&local_68);
+        R_UpdateViewport(source,(GfxViewport *)&local_68);
       }
-      local_68 = param_1->source;
-      pGStack_60 = param_1->state;
-      bVar3 = R_SetupPass((GfxCmdBufContext *)&local_68);
-      if (bVar3) {
-        local_68 = param_1->source;
-        pGStack_60 = param_1->state;
+      local_68 = context->source;
+      pGStack_60 = context->state;
+      bVar1 = R_SetupPass((GfxCmdBufContext *)&local_68);
+      if (bVar1) {
+        local_68 = context->source;
+        pGStack_60 = context->state;
         R_SetupPassStableArgsInternal
                   ((GfxCmdBufContext *)&local_68,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(907)");
-        R_SetMeshStream(pGVar1,param_3,param_4 * 4);
-        local_68 = param_1->source;
-        pGStack_60 = param_1->state;
+        R_SetMeshStream(state,mesh,quadCount * 4);
+        local_68 = context->source;
+        pGStack_60 = context->state;
         R_SetupPassPerObjectArgsInternal
                   ((GfxCmdBufContext *)&local_68,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(911)");
-        local_68 = param_1->source;
-        pGStack_60 = param_1->state;
+        local_68 = context->source;
+        pGStack_60 = context->state;
         R_SetupPassPerPrimArgsInternal
                   ((GfxCmdBufContext *)&local_68,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(912)");
         R_AssignDrawPrimArgsInternal
-                  (&local_58,param_4 * 4,param_4 * 2,0,0,((pGVar2->input).data)->endSwapFrame,
-                   pGVar2->viewStatsTarget,GFX_PRIM_STATS_CODE,GFX_TRI_SOURCE_DYNAMIC);
-        R_DrawIndexedPrimitive(pGVar1,&local_58);
+                  (&local_58,quadCount * 4,quadCount * 2,0,0,((source->input).data)->endSwapFrame,
+                   source->viewStatsTarget,GFX_PRIM_STATS_CODE,GFX_TRI_SOURCE_DYNAMIC);
+        R_DrawIndexedPrimitive(state,&local_58);
       }
     }
     return;
@@ -1041,51 +1036,50 @@ R_DrawBatchedQuadMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshData *p
 // 1422E9390  R_SetBoxMeshData  (gfx_d3d/r_meshdata.cpp:920)
 
 void __cdecl
-R_SetBoxMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4,float param_5,
-                float param_6,float param_7,float param_8,float param_9,float param_10,
-                float param_11,uint param_12)
+R_SetBoxMeshData(GfxMeshData *mesh,float x,float y,float z,float w,float h,float d,float s0,float t0
+                ,float s1,float t1,uint color)
 
 {
   uint uVar1;
   uint uVar2;
   ushort *puVar3;
-  GfxVertex *pGVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  GfxVertex *vert;
+  float fVar4;
+  float z_00;
+  float z_01;
+  float x_00;
+  float x_01;
   
-  if (param_1 == (GfxMeshData *)0x0) {
+  if (mesh == (GfxMeshData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->vertSize != 0x20) {
+  if (mesh->vertSize != 0x20) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x39e,
                        ASSERT_TYPE_ASSERT,"( mesh->vertSize ) == ( sizeof( GfxVertex ) )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_1->vertSize != 0) {
-    uVar1 = (param_1->vb).total;
-    if (uVar1 % param_1->vertSize != 0) {
+  if (mesh->vertSize != 0) {
+    uVar1 = (mesh->vb).total;
+    if (uVar1 % mesh->vertSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x1c,
                          ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
     }
-    uVar2 = param_1->vertSize;
+    uVar2 = mesh->vertSize;
     if (uVar1 / uVar2 == 8) {
-      if (param_1->totalIndexCount != 0x24) {
+      if (mesh->totalIndexCount != 0x24) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x3a0,
                            ASSERT_TYPE_ASSERT,"( R_GetMeshTotalIndexCount( mesh ) ) == ( 36 )",
                            "%s == %s\n\t%i, %i");
       }
-      puVar3 = param_1->indices;
-      fVar7 = param_4 + param_7;
-      fVar5 = param_3 - param_6;
-      fVar9 = param_2 + param_5;
+      puVar3 = mesh->indices;
+      z_01 = z + d;
+      fVar4 = y - h;
+      x_01 = x + w;
       puVar3[0] = 0;
       puVar3[1] = 2;
       puVar3[2] = 1;
@@ -1122,21 +1116,21 @@ R_SetBoxMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4,
       puVar3[0x21] = 3;
       puVar3[0x22] = 6;
       puVar3[0x23] = 7;
-      pGVar4 = (GfxVertex *)(param_1->vb).wrappedBuffer._padding_;
-      R_SetVertex3d(pGVar4,fVar9,fVar5,fVar7,param_8,param_9,param_12);
-      fVar8 = param_2 - param_5;
-      R_SetVertex3d(pGVar4 + 1,fVar8,fVar5,fVar7,param_10,param_9,param_12);
-      fVar6 = param_4 - param_7;
-      R_SetVertex3d(pGVar4 + 2,fVar9,fVar5,fVar6,param_10,param_11,param_12);
-      R_SetVertex3d(pGVar4 + 3,fVar8,fVar5,fVar6,param_8,param_11,param_12);
-      fVar5 = param_3 + param_6;
-      R_SetVertex3d(pGVar4 + 4,fVar9,fVar5,fVar7,param_8,param_9,param_12);
-      R_SetVertex3d(pGVar4 + 5,fVar8,fVar5,fVar7,param_10,param_9,param_12);
-      R_SetVertex3d(pGVar4 + 6,fVar9,fVar5,fVar6,param_10,param_11,param_12);
-      R_SetVertex3d(pGVar4 + 7,fVar8,fVar5,fVar6,param_8,param_11,param_12);
-      if (0x23 < param_1->totalIndexCount) {
-        param_1->indexCount = 0x24;
-        R_SetMeshUsedVertexCount(param_1,8);
+      vert = (GfxVertex *)(mesh->vb).wrappedBuffer._padding_;
+      R_SetVertex3d(vert,x_01,fVar4,z_01,s0,t0,color);
+      x_00 = x - w;
+      R_SetVertex3d(vert + 1,x_00,fVar4,z_01,s1,t0,color);
+      z_00 = z - d;
+      R_SetVertex3d(vert + 2,x_01,fVar4,z_00,s1,t1,color);
+      R_SetVertex3d(vert + 3,x_00,fVar4,z_00,s0,t1,color);
+      fVar4 = y + h;
+      R_SetVertex3d(vert + 4,x_01,fVar4,z_01,s0,t0,color);
+      R_SetVertex3d(vert + 5,x_00,fVar4,z_01,s1,t0,color);
+      R_SetVertex3d(vert + 6,x_01,fVar4,z_00,s1,t1,color);
+      R_SetVertex3d(vert + 7,x_00,fVar4,z_00,s0,t1,color);
+      if (0x23 < mesh->totalIndexCount) {
+        mesh->indexCount = 0x24;
+        R_SetMeshUsedVertexCount(mesh,8);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -1144,7 +1138,7 @@ R_SetBoxMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4,
                          ASSERT_TYPE_ASSERT,"(indexCount <= R_GetMeshTotalIndexCount( mesh ))","%s")
       ;
     }
-    if ((uVar2 != 0) && ((uint)(param_1->vb).total % uVar2 != 0)) {
+    if ((uVar2 != 0) && ((uint)(mesh->vb).total % uVar2 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata_inline.h",0x1c,
                          ASSERT_TYPE_ASSERT,"(vertexBytes % mesh->vertSize == 0)","%s");
@@ -1160,24 +1154,22 @@ R_SetBoxMeshData(GfxMeshData *param_1,float param_2,float param_3,float param_4,
 // 1422E9280  R_SetBoxMesh  (gfx_d3d/r_meshdata.cpp:1018)
 
 void __cdecl
-R_SetBoxMesh(GfxBoxMeshData *param_1,float param_2,float param_3,float param_4,float param_5,
-            float param_6,float param_7,float param_8,float param_9,float param_10,float param_11,
-            uint param_12)
+R_SetBoxMesh(GfxBoxMeshData *mesh,float x,float y,float z,float w,float h,float d,float s0,float t0,
+            float s1,float t1,uint color)
 
 {
-  if (param_1 == (GfxBoxMeshData *)0x0) {
+  if (mesh == (GfxBoxMeshData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  param_1->height = param_6;
-  param_1->depth = param_7;
-  param_1->x = param_2;
-  param_1->y = param_3;
-  param_1->z = param_4;
-  param_1->width = param_5;
-  R_SetBoxMeshData(&param_1->meshData,param_2,param_3,param_4,param_5,param_6,param_7,param_8,
-                   param_9,param_10,param_11,param_12);
+  mesh->height = h;
+  mesh->depth = d;
+  mesh->x = x;
+  mesh->y = y;
+  mesh->z = z;
+  mesh->width = w;
+  R_SetBoxMeshData(&mesh->meshData,x,y,z,w,h,d,s0,t0,s1,t1,color);
   return;
 }
 
@@ -1201,13 +1193,13 @@ R_SetBoxMesh(GfxBoxMeshData *param_1,float param_2,float param_3,float param_4,f
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-R_DrawBoxMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshData *param_3,
-             MaterialTechniqueType param_4)
+R_DrawBoxMesh(GfxCmdBufContext *context,Material *material,GfxMeshData *mesh,
+             MaterialTechniqueType techType)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxCmdBufSourceState *pGVar2;
-  bool bVar3;
+  GfxCmdBufState *state;
+  GfxCmdBufSourceState *source;
+  bool bVar1;
   undefined1 auStackY_a8 [32];
   GfxCmdBufSourceState *local_58;
   GfxCmdBufState *pGStack_50;
@@ -1215,44 +1207,44 @@ R_DrawBoxMesh(GfxCmdBufContext *param_1,Material *param_2,GfxMeshData *param_3,
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pGVar1 = param_1->state;
-  bVar3 = R_BeginMaterial(pGVar1,param_2,param_4);
-  if (bVar3) {
-    if (pGVar1->vertDeclType != VERTDECL_GENERIC) {
-      pGVar1->pipelineStateDirty = true;
+  state = context->state;
+  bVar1 = R_BeginMaterial(state,material,techType);
+  if (bVar1) {
+    if (state->vertDeclType != VERTDECL_GENERIC) {
+      state->pipelineStateDirty = true;
     }
-    pGVar2 = param_1->source;
-    pGVar1->vertDeclType = VERTDECL_GENERIC;
-    R_Set3D(pGVar2);
-    if (pGVar2->viewportIsDirty) {
-      R_GetViewport(pGVar2,(GfxViewport *)&local_58);
-      R_SetViewportAndScissorSeparate(pGVar1,(GfxViewport *)&local_58,(GfxViewport *)&local_58);
-      R_UpdateViewport(pGVar2,(GfxViewport *)&local_58);
+    source = context->source;
+    state->vertDeclType = VERTDECL_GENERIC;
+    R_Set3D(source);
+    if (source->viewportIsDirty) {
+      R_GetViewport(source,(GfxViewport *)&local_58);
+      R_SetViewportAndScissorSeparate(state,(GfxViewport *)&local_58,(GfxViewport *)&local_58);
+      R_UpdateViewport(source,(GfxViewport *)&local_58);
     }
-    local_58 = param_1->source;
-    pGStack_50 = param_1->state;
-    bVar3 = R_SetupPass((GfxCmdBufContext *)&local_58);
-    if (bVar3) {
-      local_58 = param_1->source;
-      pGStack_50 = param_1->state;
+    local_58 = context->source;
+    pGStack_50 = context->state;
+    bVar1 = R_SetupPass((GfxCmdBufContext *)&local_58);
+    if (bVar1) {
+      local_58 = context->source;
+      pGStack_50 = context->state;
       R_SetupPassStableArgsInternal
                 ((GfxCmdBufContext *)&local_58,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(1058)");
-      R_SetMeshStream(pGVar1,param_3,8);
-      local_58 = param_1->source;
-      pGStack_50 = param_1->state;
+      R_SetMeshStream(state,mesh,8);
+      local_58 = context->source;
+      pGStack_50 = context->state;
       R_SetupPassPerObjectArgsInternal
                 ((GfxCmdBufContext *)&local_58,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(1065)");
-      local_58 = param_1->source;
-      pGStack_50 = param_1->state;
+      local_58 = context->source;
+      pGStack_50 = context->state;
       R_SetupPassPerPrimArgsInternal
                 ((GfxCmdBufContext *)&local_58,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_meshdata.cpp(1066)");
       R_AssignDrawPrimArgsInternal
-                (&local_48,8,0xc,0,0,((pGVar2->input).data)->endSwapFrame,pGVar2->viewStatsTarget,
+                (&local_48,8,0xc,0,0,((source->input).data)->endSwapFrame,source->viewStatsTarget,
                  GFX_PRIM_STATS_CODE,GFX_TRI_SOURCE_DYNAMIC);
-      R_DrawIndexedPrimitive(pGVar1,&local_48);
+      R_DrawIndexedPrimitive(state,&local_48);
     }
   }
   return;

@@ -2,7 +2,7 @@
 
 // 1435297E0  silk_CNG_Reset  (<external>/trees/iw8/code_source/external/opus/1.3/silk/cng.c:65)
 
-void __cdecl silk_CNG_Reset(silk_decoder_state *param_1)
+void __cdecl silk_CNG_Reset(silk_decoder_state *psDec)
 
 {
   int iVar1;
@@ -10,42 +10,42 @@ void __cdecl silk_CNG_Reset(silk_decoder_state *param_1)
   int iVar3;
   int iVar4;
   
-  iVar1 = param_1->LPC_order;
+  iVar1 = psDec->LPC_order;
   iVar3 = 0;
   iVar4 = 0;
   if (0 < iVar1) {
-    psVar2 = (param_1->sCNG).CNG_smth_NLSF_Q15;
+    psVar2 = (psDec->sCNG).CNG_smth_NLSF_Q15;
     do {
       iVar3 = iVar3 + (int)(0x7fff / (longlong)(iVar1 + 1));
       iVar4 = iVar4 + 1;
       *psVar2 = (short)iVar3;
       psVar2 = psVar2 + 1;
-    } while (iVar4 < param_1->LPC_order);
-    (param_1->sCNG).CNG_smth_Gain_Q16 = 0;
-    (param_1->sCNG).rand_seed = 0x307880;
+    } while (iVar4 < psDec->LPC_order);
+    (psDec->sCNG).CNG_smth_Gain_Q16 = 0;
+    (psDec->sCNG).rand_seed = 0x307880;
     return;
   }
-  (param_1->sCNG).CNG_smth_Gain_Q16 = 0;
-  (param_1->sCNG).rand_seed = 0x307880;
+  (psDec->sCNG).CNG_smth_Gain_Q16 = 0;
+  (psDec->sCNG).rand_seed = 0x307880;
   return;
 }
 
 
 // 143529880  silk_SQRT_APPROX  (<external>/trees/iw8/code_source/external/opus/1.3/silk/inlines.h:72)
 
-int __cdecl silk_SQRT_APPROX(int param_1)
+int __cdecl silk_SQRT_APPROX(int x)
 
 {
   byte bVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 < 1) {
+  if (x < 1) {
     return 0;
   }
   iVar2 = 0x1f;
-  if (param_1 != 0) {
-    for (; (uint)param_1 >> iVar2 == 0; iVar2 = iVar2 + -1) {
+  if (x != 0) {
+    for (; (uint)x >> iVar2 == 0; iVar2 = iVar2 + -1) {
     }
   }
   uVar3 = 0x1f - iVar2;
@@ -53,11 +53,11 @@ int __cdecl silk_SQRT_APPROX(int param_1)
   if (iVar2 != 0) {
     if (iVar2 < 0) {
       bVar1 = -(byte)iVar2 & 0x1f;
-      param_1 = param_1 << bVar1 | (uint)param_1 >> 0x20 - bVar1;
+      x = x << bVar1 | (uint)x >> 0x20 - bVar1;
     }
     else {
       bVar1 = (byte)iVar2 & 0x1f;
-      param_1 = (uint)param_1 >> bVar1 | param_1 << 0x20 - bVar1;
+      x = (uint)x >> bVar1 | x << 0x20 - bVar1;
     }
   }
   iVar2 = 0x8000;
@@ -65,7 +65,7 @@ int __cdecl silk_SQRT_APPROX(int param_1)
     iVar2 = 0xb486;
   }
   iVar2 = iVar2 >> ((byte)((int)uVar3 >> 1) & 0x1f);
-  return (int)((ulonglong)(param_1 & 0x7f) * (longlong)iVar2 * 0xd5 >> 0x10) + iVar2;
+  return (int)((ulonglong)(x & 0x7f) * (longlong)iVar2 * 0xd5 >> 0x10) + iVar2;
 }
 
 
@@ -76,7 +76,7 @@ int __cdecl silk_SQRT_APPROX(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_3,int param_4)
+silk_CNG(silk_decoder_state *psDec,silk_decoder_control *psDecCtrl,short *frame,int length)
 
 {
   silk_CNG_struct *_Src;
@@ -124,14 +124,14 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
   
   puVar15 = auStack_88;
   auStack_48[0] = __security_cookie ^ (ulonglong)&local_68;
-  iVar13 = param_1->fs_kHz;
-  _Src = &param_1->sCNG;
+  iVar13 = psDec->fs_kHz;
+  _Src = &psDec->sCNG;
   uVar16 = 0;
-  lVar22 = (longlong)param_4;
-  if (iVar13 != (param_1->sCNG).fs_kHz) {
-    iVar7 = param_1->LPC_order;
+  lVar22 = (longlong)length;
+  if (iVar13 != (psDec->sCNG).fs_kHz) {
+    iVar7 = psDec->LPC_order;
     if (0 < iVar7) {
-      psVar9 = (param_1->sCNG).CNG_smth_NLSF_Q15;
+      psVar9 = (psDec->sCNG).CNG_smth_NLSF_Q15;
       uVar10 = uVar16;
       uVar18 = uVar16;
       do {
@@ -141,32 +141,32 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
         uVar18 = (ulonglong)uVar20;
         *psVar9 = (short)uVar11;
         psVar9 = psVar9 + 1;
-      } while ((int)uVar20 < param_1->LPC_order);
-      iVar13 = param_1->fs_kHz;
+      } while ((int)uVar20 < psDec->LPC_order);
+      iVar13 = psDec->fs_kHz;
     }
-    (param_1->sCNG).CNG_smth_Gain_Q16 = 0;
-    (param_1->sCNG).rand_seed = 0x307880;
-    (param_1->sCNG).fs_kHz = iVar13;
+    (psDec->sCNG).CNG_smth_Gain_Q16 = 0;
+    (psDec->sCNG).rand_seed = 0x307880;
+    (psDec->sCNG).fs_kHz = iVar13;
   }
-  if (param_1->lossCnt == 0) {
-    if (param_1->prevSignalType == 0) {
-      if (0 < param_1->LPC_order) {
-        psVar9 = (param_1->sCNG).CNG_smth_NLSF_Q15;
+  if (psDec->lossCnt == 0) {
+    if (psDec->prevSignalType == 0) {
+      if (0 < psDec->LPC_order) {
+        psVar9 = (psDec->sCNG).CNG_smth_NLSF_Q15;
         uVar10 = uVar16;
         do {
           uVar11 = (int)uVar10 + 1;
           uVar10 = (ulonglong)uVar11;
           *psVar9 = (short)((ulonglong)
-                            (uint)((int)*(short *)((longlong)param_1 + (0x428 - (longlong)_Src) +
+                            (uint)((int)*(short *)((longlong)psDec + (0x428 - (longlong)_Src) +
                                                   (longlong)psVar9) - (int)*psVar9) * 0x3fdc >> 0x10
                            ) + *psVar9;
           psVar9 = psVar9 + 1;
-        } while ((int)uVar11 < param_1->LPC_order);
+        } while ((int)uVar11 < psDec->LPC_order);
       }
-      iVar13 = param_1->nb_subfr;
+      iVar13 = psDec->nb_subfr;
       uVar11 = 0;
       if (0 < iVar13) {
-        piVar14 = param_2->Gains_Q16;
+        piVar14 = psDecCtrl->Gains_Q16;
         uVar10 = uVar16;
         uVar18 = uVar16;
         uVar21 = uVar16;
@@ -188,14 +188,14 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
         } while ((int)uVar17 < iVar13);
       }
       uStack_90 = 0x1435291e0;
-      memmove(_Src->CNG_exc_buf_Q14 + param_1->subfr_length,_Src,
-              (longlong)((iVar13 + -1) * param_1->subfr_length) << 2);
+      memmove(_Src->CNG_exc_buf_Q14 + psDec->subfr_length,_Src,
+              (longlong)((iVar13 + -1) * psDec->subfr_length) << 2);
       uStack_90 = 0x143529201;
-      memcpy(_Src,param_1->exc_Q14 + (int)(param_1->subfr_length * uVar11),
-             (longlong)param_1->subfr_length << 2);
-      if (0 < param_1->nb_subfr) {
-        iVar13 = (param_1->sCNG).CNG_smth_Gain_Q16;
-        piVar14 = param_2->Gains_Q16;
+      memcpy(_Src,psDec->exc_Q14 + (int)(psDec->subfr_length * uVar11),
+             (longlong)psDec->subfr_length << 2);
+      if (0 < psDec->nb_subfr) {
+        iVar13 = (psDec->sCNG).CNG_smth_Gain_Q16;
+        piVar14 = psDecCtrl->Gains_Q16;
         uVar10 = uVar16;
         do {
           iVar7 = *piVar14;
@@ -203,13 +203,13 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
           uVar11 = (int)uVar10 + 1;
           uVar10 = (ulonglong)uVar11;
           iVar13 = iVar13 + (int)((ulonglong)((longlong)(iVar7 - iVar13) * 0x121a) >> 0x10);
-          (param_1->sCNG).CNG_smth_Gain_Q16 = iVar13;
-        } while ((int)uVar11 < param_1->nb_subfr);
+          (psDec->sCNG).CNG_smth_Gain_Q16 = iVar13;
+        } while ((int)uVar11 < psDec->nb_subfr);
       }
     }
-    if (param_1->lossCnt == 0) {
+    if (psDec->lossCnt == 0) {
       uStack_90 = 0x143529645;
-      memset((param_1->sCNG).CNG_synth_state,0,(longlong)param_1->LPC_order << 2);
+      memset((psDec->sCNG).CNG_synth_state,0,(longlong)psDec->LPC_order << 2);
       goto LAB_143529645;
     }
   }
@@ -221,9 +221,9 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
   lVar2 = -(uVar10 & 0xfffffffffffffff0);
   puVar15 = auStack_88 + lVar2;
   iVar13 = (int)((ulonglong)
-                 ((longlong)(param_1->sPLC).prevGain_Q16[1] *
-                 (longlong)(param_1->sPLC).randScale_Q14) >> 0x10);
-  if ((iVar13 < 0x200000) && (iVar7 = (param_1->sCNG).CNG_smth_Gain_Q16, iVar7 < 0x800001)) {
+                 ((longlong)(psDec->sPLC).prevGain_Q16[1] * (longlong)(psDec->sPLC).randScale_Q14)
+                >> 0x10);
+  if ((iVar13 < 0x200000) && (iVar7 = (psDec->sCNG).CNG_smth_Gain_Q16, iVar7 < 0x800001)) {
     *(undefined8 *)(auStack_88 + lVar2 + -8) = 0x1435292c8;
     iVar13 = silk_SQRT_APPROX((int)((ulonglong)((longlong)iVar7 * (longlong)iVar7) >> 0x10) +
                               (int)((ulonglong)((longlong)iVar13 * (longlong)iVar13) >> 0x10) *
@@ -231,18 +231,18 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
     iVar13 = iVar13 << 8;
   }
   else {
-    iVar7 = (int)*(short *)((longlong)&(param_1->sCNG).CNG_smth_Gain_Q16 + 2);
+    iVar7 = (int)*(short *)((longlong)&(psDec->sCNG).CNG_smth_Gain_Q16 + 2);
     *(undefined8 *)(auStack_88 + lVar2 + -8) = 0x1435292eb;
     iVar13 = silk_SQRT_APPROX(iVar7 * iVar7 + (iVar13 >> 0x10) * (iVar13 >> 0x10) * -0x20);
     iVar13 = iVar13 << 0x10;
   }
   iVar7 = 0xff;
-  if (param_4 < 0xff) {
+  if (length < 0xff) {
     do {
       iVar7 = iVar7 >> 1;
-    } while (param_4 < iVar7);
+    } while (length < iVar7);
   }
-  iVar8 = (param_1->sCNG).rand_seed;
+  iVar8 = (psDec->sCNG).rand_seed;
   if (0 < lVar22) {
     piVar14 = (int *)(&stack0xffffffffffffffd8 + lVar2);
     lVar19 = lVar22;
@@ -253,23 +253,23 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
       piVar14 = piVar14 + 1;
     } while (lVar19 != 0);
   }
-  (param_1->sCNG).rand_seed = iVar8;
-  iVar7 = param_1->arch;
-  iVar8 = param_1->LPC_order;
+  (psDec->sCNG).rand_seed = iVar8;
+  iVar7 = psDec->arch;
+  iVar8 = psDec->LPC_order;
   *(undefined8 *)(auStack_88 + lVar2 + -8) = 0x143529366;
-  silk_NLSF2A(&local_68,(param_1->sCNG).CNG_smth_NLSF_Q15,iVar8,iVar7);
-  uVar3 = *(undefined8 *)((param_1->sCNG).CNG_synth_state + 2);
-  uVar4 = *(undefined8 *)((param_1->sCNG).CNG_synth_state + 4);
-  uVar5 = *(undefined8 *)((param_1->sCNG).CNG_synth_state + 6);
-  *(undefined8 *)((longlong)&local_68 + lVar2) = *(undefined8 *)(param_1->sCNG).CNG_synth_state;
+  silk_NLSF2A(&local_68,(psDec->sCNG).CNG_smth_NLSF_Q15,iVar8,iVar7);
+  uVar3 = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 2);
+  uVar4 = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 4);
+  uVar5 = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 6);
+  *(undefined8 *)((longlong)&local_68 + lVar2) = *(undefined8 *)(psDec->sCNG).CNG_synth_state;
   *(undefined8 *)((longlong)&local_60 + lVar2) = uVar3;
   *(undefined8 *)((longlong)&local_58 + lVar2) = uVar4;
   *(undefined8 *)((longlong)&sStack_50 + lVar2) = uVar5;
-  uVar3 = *(undefined8 *)((param_1->sCNG).CNG_synth_state + 10);
-  uVar4 = *(undefined8 *)((param_1->sCNG).CNG_synth_state + 0xc);
-  uVar5 = *(undefined8 *)((param_1->sCNG).CNG_synth_state + 0xe);
-  *(undefined8 *)((longlong)auStack_48 + lVar2) =
-       *(undefined8 *)((param_1->sCNG).CNG_synth_state + 8);
+  uVar3 = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 10);
+  uVar4 = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 0xc);
+  uVar5 = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 0xe);
+  *(undefined8 *)((longlong)auStack_48 + lVar2) = *(undefined8 *)((psDec->sCNG).CNG_synth_state + 8)
+  ;
   *(undefined8 *)((longlong)auStack_48 + lVar2 + 8) = uVar3;
   *(undefined8 *)(&stack0xffffffffffffffc8 + lVar2) = uVar4;
   *(undefined8 *)(&stack0xffffffffffffffd0 + lVar2) = uVar5;
@@ -286,8 +286,8 @@ silk_CNG(silk_decoder_state *param_1,silk_decoder_control *param_2,short *param_
                (int)((ulonglong)((longlong)piVar14[7] * (longlong)local_66) >> 0x10) +
                (int)((ulonglong)((longlong)piVar14[8] * (longlong)local_68) >> 0x10) +
                (int)((ulonglong)((longlong)*piVar14 * (longlong)local_58) >> 0x10) +
-               (param_1->LPC_order >> 1);
-      if (param_1->LPC_order == 0x10) {
+               (psDec->LPC_order >> 1);
+      if (psDec->LPC_order == 0x10) {
         uVar11 = (int)((ulonglong)((longlong)piVar14[-5] * (longlong)sStack_4e) >> 0x10) +
                  (int)((ulonglong)((longlong)piVar14[-7] * (longlong)sStack_4a) >> 0x10) + uVar11 +
                  (int)((ulonglong)((longlong)piVar14[-6] * (longlong)sStack_4c) >> 0x10) +
@@ -355,7 +355,7 @@ LAB_14352955d:
       else {
         iVar8 = 0x7fff;
       }
-      sVar6 = param_3[uVar16];
+      sVar6 = frame[uVar16];
       if (iVar8 + sVar6 < 0x8000) {
         if (iVar7 < 0x8000) {
           iVar8 = iVar7;
@@ -384,7 +384,7 @@ LAB_14352955d:
       else {
         sVar6 = 0x7fff;
       }
-      param_3[uVar16] = sVar6;
+      frame[uVar16] = sVar6;
       piVar14 = piVar14 + 1;
       uVar16 = uVar16 + 1;
     } while ((longlong)uVar16 < lVar22);
@@ -393,18 +393,18 @@ LAB_14352955d:
   uVar3 = puVar1[1];
   uVar4 = puVar1[2];
   uVar5 = puVar1[3];
-  *(undefined8 *)(param_1->sCNG).CNG_synth_state = *puVar1;
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 2) = uVar3;
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 4) = uVar4;
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 6) = uVar5;
+  *(undefined8 *)(psDec->sCNG).CNG_synth_state = *puVar1;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 2) = uVar3;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 4) = uVar4;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 6) = uVar5;
   puVar1 = (undefined8 *)((longlong)auStack_48 + lVar22 * 4 + lVar2);
   uVar3 = puVar1[1];
   uVar4 = puVar1[2];
   uVar5 = puVar1[3];
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 8) = *puVar1;
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 10) = uVar3;
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 0xc) = uVar4;
-  *(undefined8 *)((param_1->sCNG).CNG_synth_state + 0xe) = uVar5;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 8) = *puVar1;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 10) = uVar3;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 0xc) = uVar4;
+  *(undefined8 *)((psDec->sCNG).CNG_synth_state + 0xe) = uVar5;
 LAB_143529645:
   *(undefined8 *)(puVar15 + -8) = 0x143529651;
   return;

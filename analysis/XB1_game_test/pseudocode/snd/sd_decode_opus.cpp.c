@@ -2,7 +2,7 @@
 
 // 1426F1D00  SD_DecoderLockOpus  (snd/sd_decode_opus.cpp:19)
 
-void __cdecl SD_DecoderLockOpus(sd_decoder *param_1)
+void __cdecl SD_DecoderLockOpus(sd_decoder *decoder)
 
 {
   return;
@@ -11,7 +11,7 @@ void __cdecl SD_DecoderLockOpus(sd_decoder *param_1)
 
 // 1426F1DF0  SD_DecoderUnlockOpus  (snd/sd_decode_opus.cpp:26)
 
-void __cdecl SD_DecoderUnlockOpus(sd_decoder *param_1)
+void __cdecl SD_DecoderUnlockOpus(sd_decoder *decoder)
 
 {
   return;
@@ -20,16 +20,16 @@ void __cdecl SD_DecoderUnlockOpus(sd_decoder *param_1)
 
 // 1426F1D10  SD_DecoderQueryAvailableDataOpus  (snd/sd_decode_opus.cpp:33)
 
-uint __cdecl SD_DecoderQueryAvailableDataOpus(sd_decoder *param_1,uint param_2)
+uint __cdecl SD_DecoderQueryAvailableDataOpus(sd_decoder *decoder,uint desired)
 
 {
-  return ((param_1->instance).opus)->outputBufferCount;
+  return ((decoder->instance).opus)->outputBufferCount;
 }
 
 
 // 1426F1320  SD_DecoderBufferCompleteOpus  (snd/sd_decode_opus.cpp:42)
 
-bool __cdecl SD_DecoderBufferCompleteOpus(sd_decoder *param_1,void *param_2)
+bool __cdecl SD_DecoderBufferCompleteOpus(sd_decoder *decoder,void *buffer)
 
 {
   return true;
@@ -38,7 +38,7 @@ bool __cdecl SD_DecoderBufferCompleteOpus(sd_decoder *param_1,void *param_2)
 
 // 1426F1330  SD_DecoderBufferReadyOpus  (snd/sd_decode_opus.cpp:51)
 
-bool __cdecl SD_DecoderBufferReadyOpus(sd_decoder *param_1)
+bool __cdecl SD_DecoderBufferReadyOpus(sd_decoder *decoder)
 
 {
   return true;
@@ -49,8 +49,8 @@ bool __cdecl SD_DecoderBufferReadyOpus(sd_decoder *param_1)
 
 void __cdecl
 SD_DecoderBufferSubmitOpus
-          (sd_decoder *param_1,uchar *param_2,long64 param_3,bool param_4,long64 param_5,
-          long64 param_6,long64 param_7)
+          (sd_decoder *decoder,uchar *data,long64 size,bool eos,long64 decodePos,long64 frameSkip,
+          long64 filePos)
 
 {
   return;
@@ -59,7 +59,7 @@ SD_DecoderBufferSubmitOpus
 
 // 1426F1350  SD_DecoderConsumeOpus  (snd/sd_decode_opus.cpp:71)
 
-void __cdecl SD_DecoderConsumeOpus(sd_decoder *param_1,uint param_2,uint param_3,float *param_4)
+void __cdecl SD_DecoderConsumeOpus(sd_decoder *decoder,uint channelCount,uint count,float *frames)
 
 {
   long *plVar1;
@@ -69,13 +69,13 @@ void __cdecl SD_DecoderConsumeOpus(sd_decoder *param_1,uint param_2,uint param_3
   uint uVar5;
   
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderConsumeOpus");
-  psVar2 = (param_1->instance).opus;
-  if (param_2 != 1) {
+  psVar2 = (decoder->instance).opus;
+  if (channelCount != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(channelCount == 1)","%s");
   }
-  if ((uint)((param_1->instance).opus)->outputBufferCount < param_3) {
+  if ((uint)((decoder->instance).opus)->outputBufferCount < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,
@@ -95,11 +95,11 @@ void __cdecl SD_DecoderConsumeOpus(sd_decoder *param_1,uint param_2,uint param_3
                        "(opus->outputBufferReadHead < ( 2 * (VOICE_CODEC_FRAME_COUNT) ))","%s");
   }
   uVar4 = 0;
-  if (param_3 != 0) {
+  if (count != 0) {
     do {
       uVar3 = 0x780 - psVar2->outputBufferReadHead;
-      uVar5 = param_3 - (int)uVar4;
-      if (param_3 < uVar5) {
+      uVar5 = count - (int)uVar4;
+      if (count < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x58,
                            ASSERT_TYPE_ASSERT,"(toWrite <= count)","%s");
@@ -119,7 +119,7 @@ void __cdecl SD_DecoderConsumeOpus(sd_decoder *param_1,uint param_2,uint param_3
                            ASSERT_TYPE_ASSERT,"(toWrite <= ( 2 * (VOICE_CODEC_FRAME_COUNT) ))","%s")
         ;
       }
-      memcpy(param_4 + uVar4,psVar2->outputBuffer + psVar2->outputBufferReadHead,
+      memcpy(frames + uVar4,psVar2->outputBuffer + psVar2->outputBufferReadHead,
              (ulonglong)uVar3 << 2);
       uVar5 = (int)uVar4 + uVar3;
       uVar4 = (ulonglong)uVar5;
@@ -137,22 +137,22 @@ void __cdecl SD_DecoderConsumeOpus(sd_decoder *param_1,uint param_2,uint param_3
                            ASSERT_TYPE_ASSERT,"(written <= ( 2 * (VOICE_CODEC_FRAME_COUNT) ))","%s")
         ;
       }
-      if (param_3 < uVar5) {
+      if (count < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x69,
                            ASSERT_TYPE_ASSERT,"(written <= count)","%s");
       }
-    } while (uVar5 < param_3);
+    } while (uVar5 < count);
   }
-  param_1->framesDecoded = param_1->framesDecoded + (ulonglong)param_3;
-  if (0x7fffffff < param_3) {
+  decoder->framesDecoded = decoder->framesDecoded + (ulonglong)count;
+  if (0x7fffffff < count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
   if (((ulonglong)plVar1 & 3) == 0) {
     LOCK();
-    *plVar1 = *plVar1 - param_3;
+    *plVar1 = *plVar1 - count;
     UNLOCK();
     if (*plVar1 < 0x781) {
       Sys_ProfEndNamedEvent();
@@ -172,7 +172,7 @@ void __cdecl SD_DecoderConsumeOpus(sd_decoder *param_1,uint param_2,uint param_3
 
 // 1426F0B20  UNUSED_VAR<sd_decoder_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<sd_decoder_*>(sd_decoder **param_1)
+void __cdecl UNUSED_VAR<sd_decoder_*>(sd_decoder **__formal)
 
 {
   return;
@@ -181,7 +181,7 @@ void __cdecl UNUSED_VAR<sd_decoder_*>(sd_decoder **param_1)
 
 // 1426F0B30  UNUSED_VAR<unsigned_char_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<unsigned_char_const_*>(uchar **param_1)
+void __cdecl UNUSED_VAR<unsigned_char_const_*>(uchar **__formal)
 
 {
   return;
@@ -190,7 +190,7 @@ void __cdecl UNUSED_VAR<unsigned_char_const_*>(uchar **param_1)
 
 // 1426F1B50  SD_DecoderFreeOpus  (snd/sd_decode_opus.cpp:118)
 
-sd_decoder_state __cdecl SD_DecoderFreeOpus(sd_decoder *param_1)
+sd_decoder_state __cdecl SD_DecoderFreeOpus(sd_decoder *decoder)
 
 {
   return SD_DECODER_FREED;
@@ -207,13 +207,13 @@ void __cdecl SD_DecoderInitOpus(void)
   VoiceDecoderInputBuffer *pVVar1;
   VoiceDecoderInputBuffer **ppVVar2;
   sd_decoder_instance *psVar3;
-  uint uVar4;
+  uint decoderIndex;
   
-  uVar4 = 0;
+  decoderIndex = 0;
   psVar3 = &g_sd.opusPool[0].instance;
   ppVVar2 = &g_sd.opusInstancePool[0].voiceBuffer;
   do {
-    pVVar1 = VoiceDecode_GetDecoderInputBuffer(uVar4);
+    pVVar1 = VoiceDecode_GetDecoderInputBuffer(decoderIndex);
     *ppVVar2 = pVVar1;
     if (pVVar1 == (VoiceDecoderInputBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -221,14 +221,14 @@ void __cdecl SD_DecoderInitOpus(void)
                          ASSERT_TYPE_ASSERT,"(opus->voiceBuffer)","%s");
     }
     pVVar1 = *ppVVar2;
-    uVar4 = uVar4 + 1;
+    decoderIndex = decoderIndex + 1;
     (pVVar1->encodedPackets).readPos = 0;
     (pVVar1->encodedPackets).writePos = 0;
     (pVVar1->encodedPackets).bufcount = 0;
     psVar3->x360_xma = (sd_decoder_360_xma *)(ppVVar2 + -0x3c2);
     ppVVar2 = ppVVar2 + 0x3c6;
     psVar3 = psVar3 + 0x230;
-  } while (uVar4 < 5);
+  } while (decoderIndex < 5);
   return;
 }
 
@@ -245,45 +245,45 @@ void __cdecl SD_DecoderShutdownOpus(void)
 // 1426F1880  SD_DecoderCreateOpus  (snd/sd_decode_opus.cpp:143)
 // global DVARINT_voice_packetDecodePrebufferCount 156438fb8 HighGlobal dvar_t * (8)
 
-void __cdecl SD_DecoderCreateOpus(sd_decoder *param_1,SndAssetBankEntry *param_2)
+void __cdecl SD_DecoderCreateOpus(sd_decoder *decoder,SndAssetBankEntry *entry)
 
 {
   sd_decoder_opus *_Dst;
   dvar_t *pdVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint decoderIndex;
+  longlong lVar2;
   
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderCreateOpus");
-  if (param_1 == (sd_decoder *)0x0) {
+  if (decoder == (sd_decoder *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(decoder)","%s");
   }
-  if (((param_1->instance).opus)->voiceBuffer == (VoiceDecoderInputBuffer *)0x0) {
+  if (((decoder->instance).opus)->voiceBuffer == (VoiceDecoderInputBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(decoder->instance.opus->voiceBuffer)","%s");
   }
-  if (param_2->frameRate != 16000) {
+  if (entry->frameRate != 16000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(entry->frameRate == 16000)","%s");
   }
-  if (param_2->channelCount != '\x01') {
+  if (entry->channelCount != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(entry->channelCount == 1)","%s");
   }
-  _Dst = (param_1->instance).opus;
+  _Dst = (decoder->instance).opus;
   memset(_Dst,0,0x1e00);
   _Dst->outputBufferReadHead = 0;
   _Dst->outputBufferWriteHead = 0;
   _Dst->outputBufferCount = 0;
-  lVar3 = SUB168(SEXT816(-0x7850902a66d2f2bf) *
+  lVar2 = SUB168(SEXT816(-0x7850902a66d2f2bf) *
                  SEXT816((longlong)(_Dst[-0xb4c71].outputBuffer + 0x70c)),8) +
           (longlong)(_Dst[-0xb4c71].outputBuffer + 0x70c);
-  uVar2 = truncate_cast<unsigned_int,__int64>((lVar3 >> 0xc) - (lVar3 >> 0x3f));
-  VoiceCodec_Decode_Allocate(uVar2);
+  decoderIndex = truncate_cast<unsigned_int,__int64>((lVar2 >> 0xc) - (lVar2 >> 0x3f));
+  VoiceCodec_Decode_Allocate(decoderIndex);
   pdVar1 = DVARINT_voice_packetDecodePrebufferCount;
   if (DVARINT_voice_packetDecodePrebufferCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -306,15 +306,15 @@ void __cdecl SD_DecoderCreateOpus(sd_decoder *param_1,SndAssetBankEntry *param_2
 void __cdecl SD_DecoderFrameOpus(void)
 
 {
-  sd_decoder *psVar1;
+  sd_decoder *decoder;
   
-  psVar1 = g_sd.opusPool;
+  decoder = g_sd.opusPool;
   do {
-    if (psVar1->state == SD_DECODER_RUNNING) {
-      SD_DecoderUpdate(psVar1);
+    if (decoder->state == SD_DECODER_RUNNING) {
+      SD_DecoderUpdate(decoder);
     }
-    psVar1 = psVar1 + 1;
-  } while ((longlong)psVar1 < 0x155137700);
+    decoder = decoder + 1;
+  } while ((longlong)decoder < 0x155137700);
   return;
 }
 
@@ -337,22 +337,22 @@ VoiceChatPacket * __thiscall VoiceCircPacketQueue<40>::Read_Request(VoiceCircPac
 // global DVARBOOL_voice_debug 156438fd8 HighGlobal dvar_t * (8)
 // global DVARINT_voice_packetDecodePrebufferCount 156438fb8 HighGlobal dvar_t * (8)
 
-bool __cdecl SD_DecodeOpusRead(sd_decoder *param_1)
+bool __cdecl SD_DecodeOpusRead(sd_decoder *decoder)
 
 {
   long *plVar1;
   sd_decoder_opus *psVar2;
   VoiceDecoderInputBuffer *pVVar3;
   dvar_t *pdVar4;
-  uint uVar5;
-  int iVar6;
-  uint uVar7;
-  VoiceChatPacket *pVVar8;
-  longlong lVar9;
-  VoiceChatPacket *pVVar10;
+  uint decoderIndex;
+  int iVar5;
+  uint uVar6;
+  VoiceChatPacket *pVVar7;
+  longlong lVar8;
+  VoiceChatPacket *buffer;
   
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecodeOpusRead");
-  psVar2 = (param_1->instance).opus;
+  psVar2 = (decoder->instance).opus;
   if (psVar2 == (sd_decoder_opus *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0xbe,
@@ -363,13 +363,13 @@ bool __cdecl SD_DecodeOpusRead(sd_decoder *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(opus->voiceBuffer)","%s");
   }
-  lVar9 = SUB168(SEXT816(-0x7850902a66d2f2bf) *
+  lVar8 = SUB168(SEXT816(-0x7850902a66d2f2bf) *
                  SEXT816((longlong)(psVar2[-0xb4c71].outputBuffer + 0x70c)),8) +
           (longlong)(psVar2[-0xb4c71].outputBuffer + 0x70c);
-  uVar5 = truncate_cast<unsigned_int,__int64>((lVar9 >> 0xc) - (lVar9 >> 0x3f));
+  decoderIndex = truncate_cast<unsigned_int,__int64>((lVar8 >> 0xc) - (lVar8 >> 0x3f));
   pdVar4 = DVARBOOL_voice_debug;
-  uVar7 = (psVar2->voiceBuffer->encodedPackets).bufcount;
-  if ((uVar7 == 0) && (psVar2->outputBufferCount < 8)) {
+  uVar6 = (psVar2->voiceBuffer->encodedPackets).bufcount;
+  if ((uVar6 == 0) && (psVar2->outputBufferCount < 8)) {
     if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -391,11 +391,11 @@ bool __cdecl SD_DecodeOpusRead(sd_decoder *param_1)
     Dvar_CheckFrontendServerThread(DVARINT_voice_packetDecodePrebufferCount);
     psVar2->requiredVoiceBufferCount = (pdVar4->current).integer;
   }
-  if (uVar7 < psVar2->requiredVoiceBufferCount) {
-    if (uVar7 != 0) {
-      pVVar8 = VoiceCircPacketQueue<40>::Read_Request(&psVar2->voiceBuffer->encodedPackets);
-      iVar6 = Sys_Milliseconds();
-      if (500 < iVar6 - pVVar8->timestamp) {
+  if (uVar6 < psVar2->requiredVoiceBufferCount) {
+    if (uVar6 != 0) {
+      pVVar7 = VoiceCircPacketQueue<40>::Read_Request(&psVar2->voiceBuffer->encodedPackets);
+      iVar5 = Sys_Milliseconds();
+      if (500 < iVar5 - pVVar7->timestamp) {
         psVar2->requiredVoiceBufferCount = 1;
         pdVar4 = DVARBOOL_voice_debug;
         if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
@@ -412,12 +412,12 @@ bool __cdecl SD_DecodeOpusRead(sd_decoder *param_1)
         }
       }
     }
-    if (uVar7 < psVar2->requiredVoiceBufferCount) goto LAB_1426f106b;
+    if (uVar6 < psVar2->requiredVoiceBufferCount) goto LAB_1426f106b;
   }
-  pVVar8 = VoiceCircPacketQueue<40>::Read_Request(&psVar2->voiceBuffer->encodedPackets);
-  uVar7 = pVVar8->dataSize;
-  if (uVar7 != 0xffffffff) {
-    if (0x88 < uVar7) {
+  pVVar7 = VoiceCircPacketQueue<40>::Read_Request(&psVar2->voiceBuffer->encodedPackets);
+  uVar6 = pVVar7->dataSize;
+  if (uVar6 != 0xffffffff) {
+    if (0x88 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode_opus.cpp",0x104,
                          ASSERT_TYPE_ASSERT,"(dataSize <= sizeof( VoiceChatPacket ))","%s");
@@ -431,18 +431,18 @@ bool __cdecl SD_DecodeOpusRead(sd_decoder *param_1)
                            "(opus->outputBufferWriteHead + (VOICE_CODEC_FRAME_COUNT) <= ( 2 * (VOICE_CODEC_FRAME_COUNT) ))"
                            ,"%s");
       }
-      pVVar10 = (VoiceChatPacket *)0x0;
-      if (0 < (int)uVar7) {
-        pVVar10 = pVVar8;
+      buffer = (VoiceChatPacket *)0x0;
+      if (0 < (int)uVar6) {
+        buffer = pVVar7;
       }
       Sys_ProfBeginNamedEvent(0xffff00,"VoiceCodec_Decode_SampleFloat");
-      iVar6 = VoiceCodec_Decode_SampleFloat
-                        (uVar5,pVVar10->data,uVar7,
+      iVar5 = VoiceCodec_Decode_SampleFloat
+                        (decoderIndex,buffer->data,uVar6,
                          psVar2->outputBuffer + psVar2->outputBufferWriteHead,0x3c0);
       Sys_ProfEndNamedEvent();
-      uVar7 = Sys_Milliseconds();
-      psVar2->lastDecodeTime = uVar7;
-      if (iVar6 == 0x3c0) {
+      uVar6 = Sys_Milliseconds();
+      psVar2->lastDecodeTime = uVar6;
+      if (iVar5 == 0x3c0) {
         psVar2->outputBufferWriteHead = (psVar2->outputBufferWriteHead + 0x3c0) % 0x780;
         Sys_InterlockedExchangeAdd(&psVar2->outputBufferCount,0x3c0);
         if (0x780 < psVar2->outputBufferCount) {
@@ -459,7 +459,7 @@ LAB_1426f106b:
     Sys_ProfEndNamedEvent();
     return false;
   }
-  VoiceCodec_Decode_Allocate(uVar5);
+  VoiceCodec_Decode_Allocate(decoderIndex);
   pdVar4 = DVARINT_voice_packetDecodePrebufferCount;
   if (DVARINT_voice_packetDecodePrebufferCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -478,12 +478,12 @@ LAB_1426f106b:
   if ((pdVar4->current).enabled != false) {
     Com_Printf(0x19,"Starting buffering for voice decoder %d due to stream discontinuity\n");
   }
-  uVar7 = Sys_Milliseconds();
-  if (uVar7 - psVar2->lastDiscontinuityTime < 0x960) {
+  uVar6 = Sys_Milliseconds();
+  if (uVar6 - psVar2->lastDiscontinuityTime < 0x960) {
     Com_PrintWarning(0x19,"Possible voice decoder thrashing for decoder %d. Last reset %dms ago.\n")
     ;
   }
-  psVar2->lastDiscontinuityTime = uVar7;
+  psVar2->lastDiscontinuityTime = uVar6;
 LAB_1426f1105:
   pVVar3 = psVar2->voiceBuffer;
   plVar1 = &(pVVar3->encodedPackets).bufcount;
@@ -516,12 +516,12 @@ void __cdecl SD_DecoderThreadUpdateOpus(void)
 {
   sd_decoder_opus *_Dst;
   bool bVar1;
-  sd_decoder *psVar2;
+  sd_decoder *decoder;
   
-  psVar2 = g_sd.opusPool;
+  decoder = g_sd.opusPool;
   do {
-    _Dst = (psVar2->instance).opus;
-    if (psVar2->state == SD_DECODER_FREED) {
+    _Dst = (decoder->instance).opus;
+    if (decoder->state == SD_DECODER_FREED) {
       memset(_Dst,0,0x1e00);
       _Dst->outputBufferReadHead = 0;
       _Dst->outputBufferWriteHead = 0;
@@ -530,22 +530,22 @@ void __cdecl SD_DecoderThreadUpdateOpus(void)
       _Dst->requiredVoiceBufferCount = 0;
       _Dst->lastDecodeTime = 0;
       _Dst->lastDiscontinuityTime = 0;
-      psVar2->state = SD_DECODER_FREE;
+      decoder->state = SD_DECODER_FREE;
     }
-    else if (psVar2->state == SD_DECODER_RUNNING) {
+    else if (decoder->state == SD_DECODER_RUNNING) {
       do {
-        bVar1 = SD_DecodeOpusRead(psVar2);
+        bVar1 = SD_DecodeOpusRead(decoder);
       } while (bVar1);
     }
-    psVar2 = psVar2 + 1;
-  } while ((longlong)psVar2 < 0x155137700);
+    decoder = decoder + 1;
+  } while ((longlong)decoder < 0x155137700);
   return;
 }
 
 
 // 1426F1AF0  SD_DecoderFrameCountOpus  (snd/sd_decode_opus.cpp:338)
 
-uint __cdecl SD_DecoderFrameCountOpus(sd_decoder *param_1)
+uint __cdecl SD_DecoderFrameCountOpus(sd_decoder *decoder)
 
 {
   return 0x20000;
@@ -554,23 +554,23 @@ uint __cdecl SD_DecoderFrameCountOpus(sd_decoder *param_1)
 
 // 1426F1C40  SD_DecoderInterfaceInitOpus  (snd/sd_decode_opus.cpp:344)
 
-void __cdecl SD_DecoderInterfaceInitOpus(sd_decoder_interface *param_1)
+void __cdecl SD_DecoderInterfaceInitOpus(sd_decoder_interface *api)
 
 {
-  param_1->Init = SD_DecoderInitOpus;
-  param_1->Shutdown = SD_DecoderShutdownOpus;
-  param_1->Lock = SD_DecoderLockOpus;
-  param_1->Unlock = SD_DecoderUnlockOpus;
-  param_1->QueryAvailableData = SD_DecoderQueryAvailableDataOpus;
-  param_1->BufferComplete = SD_DecoderBufferCompleteOpus;
-  param_1->BufferReady = SD_DecoderBufferReadyOpus;
-  param_1->BufferSubmit = SD_DecoderBufferSubmitOpus;
-  param_1->Consume = SD_DecoderConsumeOpus;
-  param_1->Free = SD_DecoderFreeOpus;
-  param_1->Create = SD_DecoderCreateOpus;
-  param_1->ThreadUpdate = SD_DecoderThreadUpdateOpus;
-  param_1->Frame = SD_DecoderFrameOpus;
-  param_1->DecodeFrameCount = SD_DecoderFrameCountOpus;
+  api->Init = SD_DecoderInitOpus;
+  api->Shutdown = SD_DecoderShutdownOpus;
+  api->Lock = SD_DecoderLockOpus;
+  api->Unlock = SD_DecoderUnlockOpus;
+  api->QueryAvailableData = SD_DecoderQueryAvailableDataOpus;
+  api->BufferComplete = SD_DecoderBufferCompleteOpus;
+  api->BufferReady = SD_DecoderBufferReadyOpus;
+  api->BufferSubmit = SD_DecoderBufferSubmitOpus;
+  api->Consume = SD_DecoderConsumeOpus;
+  api->Free = SD_DecoderFreeOpus;
+  api->Create = SD_DecoderCreateOpus;
+  api->ThreadUpdate = SD_DecoderThreadUpdateOpus;
+  api->Frame = SD_DecoderFrameOpus;
+  api->DecodeFrameCount = SD_DecoderFrameCountOpus;
   return;
 }
 

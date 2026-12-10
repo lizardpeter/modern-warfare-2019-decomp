@@ -2,13 +2,13 @@
 
 // 141984030  XSurfaceGetVerts  (gfx_d3d/r_xsurface.h:31)
 
-GfxVertexUnion __cdecl XSurfaceGetVerts(XSurface *param_1)
+GfxVertexUnion __cdecl XSurfaceGetVerts(XSurface *surface)
 
 {
-  XSurfaceShared *pXVar1;
-  uchar *puVar2;
+  XSurfaceShared *handle;
+  uchar *puVar1;
   
-  if (param_1->shared->dataSize <= param_1->sharedVertDataOffset) {
+  if (surface->shared->dataSize <= surface->sharedVertDataOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x21,
                        ASSERT_TYPE_ASSERT,
@@ -17,13 +17,13 @@ GfxVertexUnion __cdecl XSurfaceGetVerts(XSurface *param_1)
                        "surface->sharedVertDataOffset doesn\'t index surface->shared->dataSize\n\t%i not in [0, %i)"
                       );
   }
-  pXVar1 = param_1->shared;
-  if ((pXVar1->flags & STREAMED) != NONE) {
-    puVar2 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar1);
-    return (GfxVertexUnion)((ulonglong)param_1->sharedVertDataOffset + (longlong)puVar2);
+  handle = surface->shared;
+  if ((handle->flags & STREAMED) != NONE) {
+    puVar1 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
+    return (GfxVertexUnion)((ulonglong)surface->sharedVertDataOffset + (longlong)puVar1);
   }
   return (GfxVertexUnion)
-         ((ulonglong)param_1->sharedVertDataOffset + (longlong)(pXVar1->data).residentData);
+         ((ulonglong)surface->sharedVertDataOffset + (longlong)(handle->data).residentData);
 }
 
 
@@ -43,13 +43,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141983F50  XSurfaceGetIndices  (gfx_d3d/r_xsurface.h:44)
 
-ushort * __cdecl XSurfaceGetIndices(XSurface *param_1)
+ushort * __cdecl XSurfaceGetIndices(XSurface *surface)
 
 {
-  XSurfaceShared *pXVar1;
-  uchar *puVar2;
+  XSurfaceShared *handle;
+  uchar *puVar1;
   
-  if (param_1->shared->dataSize <= param_1->sharedIndexDataOffset) {
+  if (surface->shared->dataSize <= surface->sharedIndexDataOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x2e,
                        ASSERT_TYPE_ASSERT,
@@ -58,19 +58,19 @@ ushort * __cdecl XSurfaceGetIndices(XSurface *param_1)
                        "surface->sharedIndexDataOffset doesn\'t index surface->shared->dataSize\n\t%i not in [0, %i)"
                       );
   }
-  pXVar1 = param_1->shared;
-  if ((pXVar1->flags & STREAMED) == NONE) {
-    puVar2 = (pXVar1->data).residentData;
+  handle = surface->shared;
+  if ((handle->flags & STREAMED) == NONE) {
+    puVar1 = (handle->data).residentData;
   }
   else {
-    puVar2 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar1);
+    puVar1 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
   }
-  if (((ulonglong)(puVar2 + param_1->sharedIndexDataOffset) & 0xf) != 0) {
+  if (((ulonglong)(puVar1 + surface->sharedIndexDataOffset) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x30,
                        ASSERT_TYPE_ASSERT,"(IsAligned( indices, 16 ))","%s");
   }
-  return (ushort *)(puVar2 + param_1->sharedIndexDataOffset);
+  return (ushort *)(puVar1 + surface->sharedIndexDataOffset);
 }
 
 
@@ -91,18 +91,18 @@ ushort * __cdecl XSurfaceGetIndices(XSurface *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XModelIsLodUsable(XModel *param_1,uint param_2)
+bool __cdecl XModelIsLodUsable(XModel *model,uint lod)
 
 {
   bool bVar1;
   XModelLodInfo *pXVar2;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xe7,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  pXVar2 = XModelGetLodInfo(param_1,param_2);
+  pXVar2 = XModelGetLodInfo(model,lod);
   if (pXVar2->surfs != (XSurface *)0x0) {
     bVar1 = Stream_MeshIsSafeToUse(pXVar2->modelSurfsStaging);
     if (bVar1) {
@@ -143,13 +143,13 @@ bool __cdecl XModelIsLodUsable(XModel *param_1,uint param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 XModel * __cdecl
-XModelPrecache(char *param_1,_func___cdecl_void_ptr_ulong64 *param_2,
-              _func___cdecl_void_ptr_ulong64 *param_3)
+XModelPrecache(char *name,_func___cdecl_void_ptr_ulong64 *Alloc,
+              _func___cdecl_void_ptr_ulong64 *AllocColl)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,name,1);
   return (XModel *)XVar1.physicsLibrary;
 }
 
@@ -171,10 +171,10 @@ XModelPrecache(char *param_1,_func___cdecl_void_ptr_ulong64 *param_2,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t * __cdecl XModelBoneNames(XModel *param_1)
+scr_string_t * __cdecl XModelBoneNames(XModel *model)
 
 {
-  return param_1->boneNames;
+  return model->boneNames;
 }
 
 
@@ -195,10 +195,10 @@ scr_string_t * __cdecl XModelBoneNames(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t * __cdecl XModelClientOnlyBoneNames(XModel *param_1)
+scr_string_t * __cdecl XModelClientOnlyBoneNames(XModel *model)
 
 {
-  return param_1->boneNames + param_1->numBones;
+  return model->boneNames + model->numBones;
 }
 
 
@@ -219,10 +219,10 @@ scr_string_t * __cdecl XModelClientOnlyBoneNames(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XModelGetRadius(XModel *param_1)
+float __cdecl XModelGetRadius(XModel *model)
 
 {
-  return param_1->radius;
+  return model->radius;
 }
 
 
@@ -243,16 +243,16 @@ float __cdecl XModelGetRadius(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XModelGetBounds(XModel *param_1,Bounds *param_2)
+void __cdecl XModelGetBounds(XModel *model,Bounds *bounds)
 
 {
   undefined8 uVar1;
   
-  uVar1 = *(undefined8 *)((longlong)&(param_1->bounds).midPoint + 8);
-  *(undefined8 *)&param_2->midPoint = *(undefined8 *)&(param_1->bounds).midPoint;
-  *(undefined8 *)((longlong)&param_2->midPoint + 8) = uVar1;
-  *(undefined8 *)((longlong)&param_2->halfSize + 4) =
-       *(undefined8 *)((longlong)&(param_1->bounds).halfSize + 4);
+  uVar1 = *(undefined8 *)((longlong)&(model->bounds).midPoint + 8);
+  *(undefined8 *)&bounds->midPoint = *(undefined8 *)&(model->bounds).midPoint;
+  *(undefined8 *)((longlong)&bounds->midPoint + 8) = uVar1;
+  *(undefined8 *)((longlong)&bounds->halfSize + 4) =
+       *(undefined8 *)((longlong)&(model->bounds).halfSize + 4);
   return;
 }
 
@@ -279,8 +279,8 @@ void __cdecl XModelGetBounds(XModel *param_1,Bounds *param_2)
 
 int __cdecl
 XModelTraceLineInternal
-          (XModel *param_1,trace_t *param_2,vec3_t *param_3,vec3_t *param_4,int param_5,bool param_6
-          )
+          (XModel *model,trace_t *results,vec3_t *localStart,vec3_t *localEnd,int contentmask,
+          bool permitDoubleSided)
 
 {
   byte bVar1;
@@ -292,12 +292,12 @@ XModelTraceLineInternal
   int iVar7;
   int iVar8;
   XModelLodInfo *pXVar9;
-  uint uVar10;
-  longlong lVar11;
-  uint uVar12;
-  XSurface *pXVar13;
-  int iVar14;
-  undefined1 auVar15 [64];
+  uint lod;
+  longlong lVar10;
+  uint uVar11;
+  XSurface *surf;
+  int iVar12;
+  undefined1 auVar13 [64];
   undefined1 auStackY_168 [32];
   uint local_10c;
   longlong local_108;
@@ -313,53 +313,53 @@ XModelTraceLineInternal
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
   local_10c = 0xffffffff;
-  if ((param_1->collLod < 6) && (bVar6 = XModelIsLodUsable(param_1,(uint)param_1->collLod), bVar6))
-  {
-    uVar10 = (uint)param_1->collLod;
+  if ((model->collLod < 6) && (bVar6 = XModelIsLodUsable(model,(uint)model->collLod), bVar6)) {
+    lod = (uint)model->collLod;
   }
   else {
-    bVar6 = XModelIsLodUsable(param_1,param_1->numLods - 1);
+    bVar6 = XModelIsLodUsable(model,model->numLods - 1);
     if (!bVar6) {
       return -1;
     }
-    uVar10 = param_1->numLods - 1;
+    lod = model->numLods - 1;
   }
-  uVar12 = 0xffffffff;
-  if (uVar10 != 6) {
-    bVar1 = param_1->numBones;
-    iVar7 = XModelGetSurfaces(param_1,&local_f0,uVar10);
-    pXVar9 = XModelGetLodInfo(param_1,uVar10);
-    if (param_1->numsurfs <= pXVar9->surfIndex) {
+  uVar11 = 0xffffffff;
+  if (lod != 6) {
+    bVar1 = model->numBones;
+    iVar7 = XModelGetSurfaces(model,&local_f0,lod);
+    pXVar9 = XModelGetLodInfo(model,lod);
+    if (model->numsurfs <= pXVar9->surfIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x105,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( lodInfo->surfIndex ) < (unsigned)( model->numsurfs )",
                          "lodInfo->surfIndex doesn\'t index model->numsurfs\n\t%i not in [0, %i)");
     }
-    local_b8.start.v[0] = param_3->v[0];
-    local_b8.start.v[1] = param_3->v[1];
-    local_b8.start.v[2] = param_3->v[2];
-    local_b8.end.v[0] = param_4->v[0];
-    local_e8 = param_1->materialHandles + pXVar9->surfIndex;
-    local_b8.end.v[1] = param_4->v[1];
-    local_b8.end.v[2] = param_4->v[2];
+    local_b8.start.v[0] = localStart->v[0];
+    local_b8.start.v[1] = localStart->v[1];
+    local_b8.start.v[2] = localStart->v[2];
+    local_b8.end.v[0] = localEnd->v[0];
+    local_e8 = model->materialHandles + pXVar9->surfIndex;
+    local_b8.end.v[1] = localEnd->v[1];
+    local_b8.end.v[2] = localEnd->v[2];
     CM_CalcTraceExtents(&local_b8);
     local_c8.v[0] = local_b8.end.v[0] - local_b8.start.v[0];
     local_c8.v[1] = local_b8.end.v[1] - local_b8.start.v[1];
-    local_cc = param_2->fraction;
-    auVar15 = ZEXT464((uint)local_cc);
+    local_cc = results->fraction;
+    auVar13 = ZEXT464((uint)local_cc);
     local_c8.v[2] = local_b8.end.v[2] - local_b8.start.v[2];
-    iVar14 = 0;
+    iVar12 = 0;
     if (0 < iVar7) {
       local_108 = 0;
       local_f8 = 0;
       do {
-        pXVar13 = (XSurface *)((longlong)local_f0->blendVertCounts + local_f8 + -0x10);
-        iVar8 = CM_TraceBox(&local_b8,&pXVar13->surfBounds,auVar15._0_4_);
+        surf = (XSurface *)((longlong)local_f0->blendVertCounts + local_f8 + -0x10);
+        iVar8 = CM_TraceBox(&local_b8,&surf->surfBounds,auVar13._0_4_);
         if ((iVar8 == 0) &&
-           (local_e0 = param_1->materialHandles[local_108], (local_e0->contents & param_5) != 0)) {
-          bVar2 = pXVar13->rigidVertListCount;
-          if (param_6) {
+           (local_e0 = model->materialHandles[local_108], (local_e0->contents & contentmask) != 0))
+        {
+          bVar2 = surf->rigidVertListCount;
+          if (permitDoubleSided) {
             pMVar4 = local_e8[local_108];
             if (pMVar4 == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -389,49 +389,48 @@ LAB_141983c87:
             bVar6 = false;
           }
           iVar8 = 0;
-          lVar11 = 0;
+          lVar10 = 0;
           if (bVar2 != 0) {
             do {
-              pXVar5 = pXVar13->rigidVertLists;
-              if (pXVar5[lVar11].boneIndexOffset < (ushort)bVar1) {
+              pXVar5 = surf->rigidVertLists;
+              if (pXVar5[lVar10].boneIndexOffset < (ushort)bVar1) {
                 XSurfaceTraceLineVerts
-                          (pXVar13,iVar8,&local_b8.start,&local_c8,(xtrace_t *)&local_d8._s_1,bVar6)
-                ;
-                auVar15 = ZEXT464((uint)local_cc);
-                if (local_cc != param_2->fraction) {
-                  uVar3 = pXVar5[lVar11].boneIndexOffset;
-                  param_2->fraction = local_cc;
-                  (param_2->normal).v[0] = local_d8.v[0];
-                  (param_2->normal).v[2] = local_d8.v[2];
-                  (param_2->normal).v[1] = local_d8.v[1];
+                          (surf,iVar8,&local_b8.start,&local_c8,(xtrace_t *)&local_d8._s_1,bVar6);
+                auVar13 = ZEXT464((uint)local_cc);
+                if (local_cc != results->fraction) {
+                  uVar3 = pXVar5[lVar10].boneIndexOffset;
+                  results->fraction = local_cc;
+                  (results->normal).v[0] = local_d8.v[0];
+                  (results->normal).v[2] = local_d8.v[2];
+                  (results->normal).v[1] = local_d8.v[1];
                   local_10c = (uint)uVar3;
-                  param_2->allsolid = false;
-                  param_2->startsolid = false;
-                  param_2->surfaceFlags = local_e0->surfaceFlags;
-                  param_2->contents = local_e0->contents;
-                  param_2->debugHitName = param_1->name;
-                  if (0xff < iVar14 + 0x80U) {
+                  results->allsolid = false;
+                  results->startsolid = false;
+                  results->surfaceFlags = local_e0->surfaceFlags;
+                  results->contents = local_e0->contents;
+                  results->debugHitName = model->name;
+                  if (0xff < iVar12 + 0x80U) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                        0x181,ASSERT_TYPE_ASSERT,"",
                                        "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                   }
-                  param_2->surfaceIndex = (char)iVar14;
+                  results->surfaceIndex = (char)iVar12;
                 }
               }
               iVar8 = iVar8 + 1;
-              lVar11 = lVar11 + 1;
-            } while (lVar11 < (longlong)(ulonglong)bVar2);
+              lVar10 = lVar10 + 1;
+            } while (lVar10 < (longlong)(ulonglong)bVar2);
           }
         }
         local_108 = local_108 + 1;
         local_f8 = local_f8 + 0xc0;
-        iVar14 = iVar14 + 1;
-        uVar12 = local_10c;
-      } while (iVar14 < iVar7);
+        iVar12 = iVar12 + 1;
+        uVar11 = local_10c;
+      } while (iVar12 < iVar7);
     }
   }
-  return uVar12;
+  return uVar11;
 }
 
 
@@ -1090,12 +1089,12 @@ XSurface_IntersectRayWithMeshInternal
 
 {
   ushort uVar1;
-  XSurfaceShared *pXVar2;
-  ulong64 uVar3;
-  uchar *puVar4;
-  ushort *puVar5;
-  GfxVertexUnion GVar6;
-  float4 *pfVar7;
+  XSurfaceShared *handle;
+  ulong64 uVar2;
+  uchar *puVar3;
+  ushort *puVar4;
+  GfxVertexUnion GVar5;
+  float4 *pfVar6;
   __m128 local_58;
   __m128 local_48;
   __m128 local_38;
@@ -1110,14 +1109,14 @@ XSurface_IntersectRayWithMeshInternal
                        "surface->sharedIndexDataOffset doesn\'t index surface->shared->dataSize\n\t%i not in [0, %i)"
                       );
   }
-  pXVar2 = param_1->shared;
-  if ((pXVar2->flags & STREAMED) == NONE) {
-    puVar4 = (pXVar2->data).residentData;
+  handle = param_1->shared;
+  if ((handle->flags & STREAMED) == NONE) {
+    puVar3 = (handle->data).residentData;
   }
   else {
-    puVar4 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar2);
+    puVar3 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
   }
-  if (((ulonglong)(puVar4 + param_1->sharedIndexDataOffset) & 0xf) != 0) {
+  if (((ulonglong)(puVar3 + param_1->sharedIndexDataOffset) & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_xsurface.h",0x30,
                        ASSERT_TYPE_ASSERT,"(IsAligned( indices, 16 ))","%s");
@@ -1128,21 +1127,21 @@ XSurface_IntersectRayWithMeshInternal
                        ASSERT_TYPE_ASSERT,"((surface->triCount & 1) == 0)","%s");
   }
   uVar1 = param_1->triCount;
-  puVar5 = XSurfaceGetIndices(param_1);
-  GVar6 = XSurfaceGetVerts(param_1);
+  puVar4 = XSurfaceGetIndices(param_1);
+  GVar5 = XSurfaceGetVerts(param_1);
   local_48.m128_u64[0] = (param_3->v).m128_u64[0];
   local_48.m128_u64[1] = (param_3->v).m128_u64[1];
   local_58.m128_u64[0] = (param_4->v).m128_u64[0];
   local_58.m128_u64[1] = (param_4->v).m128_u64[1];
   local_38.m128_u64[0] = (param_2->v).m128_u64[0];
   local_38.m128_u64[1] = (param_2->v).m128_u64[1];
-  pfVar7 = XSurface_IntersectRayWithPackedTrianglesT<GfxPackedVertex>
-                     (&local_28,(GfxPackedVertex *)GVar6.field0_0x0,&param_1->surfBounds,puVar5,
-                      puVar5 + (ulonglong)uVar1 * 3,(float4 *)&local_38,(float4 *)&local_48,
+  pfVar6 = XSurface_IntersectRayWithPackedTrianglesT<GfxPackedVertex>
+                     (&local_28,(GfxPackedVertex *)GVar5.field0_0x0,&param_1->surfBounds,puVar4,
+                      puVar4 + (ulonglong)uVar1 * 3,(float4 *)&local_38,(float4 *)&local_48,
                       (float4 *)&local_58,param_5);
-  uVar3 = (pfVar7->v).m128_u64[1];
-  (__return_storage_ptr__->v).m128_u64[0] = (pfVar7->v).m128_u64[0];
-  (__return_storage_ptr__->v).m128_u64[1] = uVar3;
+  uVar2 = (pfVar6->v).m128_u64[1];
+  (__return_storage_ptr__->v).m128_u64[0] = (pfVar6->v).m128_u64[0];
+  (__return_storage_ptr__->v).m128_u64[1] = uVar2;
   return __return_storage_ptr__;
 }
 
@@ -1156,24 +1155,25 @@ XSurface_IntersectRayWithMeshInternal
 
 void __cdecl
 XSurfaceTraceLineVerts
-          (XSurface *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,xtrace_t *param_5,
-          bool param_6)
+          (XSurface *surf,int vertListIndex,vec3_t *start,vec3_t *delta,xtrace_t *results,
+          bool doubleSided)
 
 {
-  Bounds *pBVar1;
+  Bounds *bounds;
+  ushort uVar1;
   ushort uVar2;
-  ushort uVar3;
-  XRigidVertList *pXVar4;
+  XRigidVertList *pXVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  ushort *puVar8;
-  GfxVertexUnion GVar9;
+  ushort *puVar7;
+  GfxVertexUnion GVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
   ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  float fVar14;
+  float fVar13;
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
@@ -1189,240 +1189,239 @@ XSurfaceTraceLineVerts
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
-  float fVar31;
-  undefined1 auVar32 [16];
-  undefined1 auVar34 [64];
-  undefined1 auVar35 [16];
+  float fVar30;
+  undefined1 auVar31 [16];
+  undefined1 auVar33 [64];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [64];
   undefined1 auVar36 [64];
   undefined1 auVar37 [64];
-  undefined1 auVar38 [64];
-  undefined1 auVar39 [16];
+  undefined1 auVar38 [16];
   undefined1 auStackY_198 [32];
   undefined1 local_138 [16];
   __m128 local_128;
   __m128 local_118;
   __m128 local_108;
   ulonglong local_f8;
-  undefined1 auVar33 [64];
+  undefined1 auVar32 [64];
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar31 = 1.0;
-  if ((param_5->fraction < 0.0) || (1.0 < param_5->fraction)) {
+  fVar30 = 1.0;
+  if ((results->fraction < 0.0) || (1.0 < results->fraction)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel.cpp",0x35e,
                        ASSERT_TYPE_ASSERT,
                        "( ( results->fraction >= 0 && results->fraction <= 1.0f ) )",
                        "( results->fraction ) = %g");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((surf->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel.cpp",0x35f,
                        ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_SKINNED ))","%s");
   }
-  pXVar4 = param_1->rigidVertLists;
-  uVar2 = pXVar4[param_2].triCount;
-  uVar12 = (ulonglong)uVar2;
-  puVar8 = XSurfaceGetIndices(param_1);
-  uVar3 = pXVar4[param_2].triOffset;
-  if (uVar2 != 0) {
-    fVar14 = param_5->fraction;
-    auVar32._4_4_ = fVar14;
-    auVar32._0_4_ = fVar14;
-    auVar32._8_4_ = fVar14;
-    auVar32._12_4_ = fVar14;
-    auVar33 = ZEXT1664(auVar32);
-    auVar37 = ZEXT1664(___xmm_3f8000003f8000003f8000003f800000);
-    auVar26._4_8_ = local_138._4_8_;
-    auVar26._0_4_ = param_3->v[0];
-    auVar26._12_4_ = 0;
-    auVar35 = vinsertps_avx(auVar26,ZEXT416((uint)param_3->v[1]),0x10);
-    auVar35 = vinsertps_avx(auVar35,ZEXT416((uint)param_3->v[2]),0x20);
-    auVar38 = ZEXT1664(auVar35);
-    auVar35._4_8_ = auVar35._4_8_;
-    auVar35._0_4_ = param_4->v[0];
-    auVar35._12_4_ = 0;
-    auVar35 = vinsertps_avx(auVar35,ZEXT416((uint)param_4->v[1]),0x10);
-    auVar35 = vinsertps_avx(auVar35,ZEXT416((uint)param_4->v[2]),0x20);
-    auVar36 = ZEXT1664(auVar35);
-    GVar9 = XSurfaceGetVerts(param_1);
-    auVar26 = auVar33._0_16_;
-    auVar35 = auVar37._0_16_;
-    uVar13 = (longlong)(int)(uint)uVar2 * 6;
-    if (0x200 < uVar13) {
-      uVar13 = 0x200;
+  pXVar3 = surf->rigidVertLists;
+  uVar1 = pXVar3[vertListIndex].triCount;
+  uVar11 = (ulonglong)uVar1;
+  puVar7 = XSurfaceGetIndices(surf);
+  uVar2 = pXVar3[vertListIndex].triOffset;
+  if (uVar1 != 0) {
+    fVar13 = results->fraction;
+    auVar31._4_4_ = fVar13;
+    auVar31._0_4_ = fVar13;
+    auVar31._8_4_ = fVar13;
+    auVar31._12_4_ = fVar13;
+    auVar32 = ZEXT1664(auVar31);
+    auVar36 = ZEXT1664(___xmm_3f8000003f8000003f8000003f800000);
+    auVar25._4_8_ = local_138._4_8_;
+    auVar25._0_4_ = start->v[0];
+    auVar25._12_4_ = 0;
+    auVar34 = vinsertps_avx(auVar25,ZEXT416((uint)start->v[1]),0x10);
+    auVar34 = vinsertps_avx(auVar34,ZEXT416((uint)start->v[2]),0x20);
+    auVar37 = ZEXT1664(auVar34);
+    auVar34._4_8_ = auVar34._4_8_;
+    auVar34._0_4_ = delta->v[0];
+    auVar34._12_4_ = 0;
+    auVar34 = vinsertps_avx(auVar34,ZEXT416((uint)delta->v[1]),0x10);
+    auVar34 = vinsertps_avx(auVar34,ZEXT416((uint)delta->v[2]),0x20);
+    auVar35 = ZEXT1664(auVar34);
+    GVar8 = XSurfaceGetVerts(surf);
+    auVar25 = auVar32._0_16_;
+    auVar34 = auVar36._0_16_;
+    uVar12 = (longlong)(int)(uint)uVar1 * 6;
+    if (0x200 < uVar12) {
+      uVar12 = 0x200;
     }
-    uVar11 = 0;
-    uVar10 = uVar11;
-    if (uVar13 != 0) {
+    uVar10 = 0;
+    uVar9 = uVar10;
+    if (uVar12 != 0) {
+      do {
+        uVar9 = uVar9 + 0x40;
+      } while (uVar9 < uVar12);
+    }
+    uVar12 = (ulonglong)pXVar3[vertListIndex].vertCount * 0x14;
+    if (0x200 < uVar12) {
+      uVar12 = 0x200;
+    }
+    if (uVar12 != 0) {
       do {
         uVar10 = uVar10 + 0x40;
-      } while (uVar10 < uVar13);
+      } while (uVar10 < uVar12);
     }
-    uVar13 = (ulonglong)pXVar4[param_2].vertCount * 0x14;
-    if (0x200 < uVar13) {
-      uVar13 = 0x200;
-    }
-    if (uVar13 != 0) {
+    if (uVar1 != 0) {
+      bounds = &surf->surfBounds;
+      puVar7 = puVar7 + (ulonglong)uVar2 * 3 + 1;
+      auVar33 = ZEXT1264(ZEXT812(0));
       do {
-        uVar11 = uVar11 + 0x40;
-      } while (uVar11 < uVar13);
-    }
-    if (uVar2 != 0) {
-      pBVar1 = &param_1->surfBounds;
-      puVar8 = puVar8 + (ulonglong)uVar3 * 3 + 1;
-      auVar34 = ZEXT1264(ZEXT812(0));
-      do {
-        uVar2 = *puVar8;
-        uVar3 = puVar8[1];
+        uVar1 = *puVar7;
+        uVar2 = puVar7[1];
         XSurfaceUnpackPositionToFloat4
-                  (*(PackedPosition *)((longlong)GVar9.field0_0x0 + (ulonglong)puVar8[-1] * 0x14),
-                   pBVar1,(float4 *)&local_128);
+                  (*(PackedPosition *)((longlong)GVar8.field0_0x0 + (ulonglong)puVar7[-1] * 0x14),
+                   bounds,(float4 *)&local_128);
         XSurfaceUnpackPositionToFloat4
-                  (*(PackedPosition *)((longlong)GVar9.field0_0x0 + (ulonglong)uVar2 * 0x14),pBVar1,
+                  (*(PackedPosition *)((longlong)GVar8.field0_0x0 + (ulonglong)uVar1 * 0x14),bounds,
                    (float4 *)&local_118);
         XSurfaceUnpackPositionToFloat4
-                  (*(PackedPosition *)((longlong)GVar9.field0_0x0 + (ulonglong)uVar3 * 0x14),pBVar1,
+                  (*(PackedPosition *)((longlong)GVar8.field0_0x0 + (ulonglong)uVar2 * 0x14),bounds,
                    (float4 *)&local_108);
-        auVar17 = vsubps_avx((undefined1  [16])local_128,(undefined1  [16])local_118);
-        auVar27 = vsubps_avx((undefined1  [16])local_128,(undefined1  [16])local_108);
-        auVar16 = vsubps_avx((undefined1  [16])local_128,auVar38._0_16_);
-        auVar35 = vshufps_avx(auVar17,auVar17,0xc9);
-        auVar26 = vshufps_avx(auVar27,auVar27,0xd2);
-        auVar24._0_4_ = auVar35._0_4_ * auVar26._0_4_;
-        auVar24._4_4_ = auVar35._4_4_ * auVar26._4_4_;
-        auVar24._8_4_ = auVar35._8_4_ * auVar26._8_4_;
-        auVar24._12_4_ = auVar35._12_4_ * auVar26._12_4_;
-        auVar35 = vshufps_avx(auVar27,auVar27,0xc9);
-        auVar26 = vshufps_avx(auVar17,auVar17,0xd2);
-        auVar15._0_4_ = auVar26._0_4_ * auVar35._0_4_;
-        auVar15._4_4_ = auVar26._4_4_ * auVar35._4_4_;
-        auVar15._8_4_ = auVar26._8_4_ * auVar35._8_4_;
-        auVar15._12_4_ = auVar26._12_4_ * auVar35._12_4_;
-        auVar24 = vsubps_avx(auVar15,auVar24);
-        auVar19._0_4_ = auVar36._0_4_ * auVar24._0_4_;
-        auVar19._4_4_ = auVar36._4_4_ * auVar24._4_4_;
-        auVar19._8_4_ = auVar36._8_4_ * auVar24._8_4_;
-        auVar19._12_4_ = auVar36._12_4_ * auVar24._12_4_;
-        auVar35 = vinsertps_avx(auVar19,auVar19,8);
-        auVar35 = vhaddps_avx(auVar35,auVar35);
-        auVar15 = vhaddps_avx(auVar35,auVar35);
-        auVar35 = vrcpps_avx(auVar15);
-        fVar31 = auVar35._0_4_;
-        fVar14 = auVar35._4_4_;
-        fVar5 = auVar35._8_4_;
-        fVar6 = auVar35._12_4_;
-        auVar21._0_4_ = fVar31 * fVar31 * auVar15._0_4_;
-        auVar21._4_4_ = fVar14 * fVar14 * auVar15._4_4_;
-        auVar21._8_4_ = fVar5 * fVar5 * auVar15._8_4_;
-        auVar21._12_4_ = fVar6 * fVar6 * auVar15._12_4_;
-        auVar20._0_4_ = fVar31 + fVar31;
-        auVar20._4_4_ = fVar14 + fVar14;
-        auVar20._8_4_ = fVar5 + fVar5;
-        auVar20._12_4_ = fVar6 + fVar6;
-        auVar26 = vsubps_avx(auVar20,auVar21);
-        auVar23._0_4_ = auVar24._0_4_ * auVar16._0_4_;
-        auVar23._4_4_ = auVar24._4_4_ * auVar16._4_4_;
-        auVar23._8_4_ = auVar24._8_4_ * auVar16._8_4_;
-        auVar23._12_4_ = auVar24._12_4_ * auVar16._12_4_;
-        auVar35 = vinsertps_avx(auVar23,auVar23,8);
-        auVar35 = vhaddps_avx(auVar35,auVar35);
-        auVar23 = vhaddps_avx(auVar35,auVar35);
-        auVar35 = vshufps_avx(auVar16,auVar16,0xd2);
-        auVar39._0_4_ = auVar23._0_4_ * auVar26._0_4_;
-        auVar39._4_4_ = auVar23._4_4_ * auVar26._4_4_;
-        auVar39._8_4_ = auVar23._8_4_ * auVar26._8_4_;
-        auVar39._12_4_ = auVar23._12_4_ * auVar26._12_4_;
-        auVar19 = auVar36._0_16_;
-        auVar26 = vshufps_avx(auVar19,auVar19,0xc9);
-        auVar25._0_4_ = auVar35._0_4_ * auVar26._0_4_;
-        auVar25._4_4_ = auVar35._4_4_ * auVar26._4_4_;
-        auVar25._8_4_ = auVar35._8_4_ * auVar26._8_4_;
-        auVar25._12_4_ = auVar35._12_4_ * auVar26._12_4_;
-        auVar35 = vshufps_avx(auVar16,auVar16,0xc9);
-        auVar26 = vshufps_avx(auVar19,auVar19,0xd2);
-        auVar22._0_4_ = auVar35._0_4_ * auVar26._0_4_;
-        auVar22._4_4_ = auVar35._4_4_ * auVar26._4_4_;
-        auVar22._8_4_ = auVar35._8_4_ * auVar26._8_4_;
-        auVar22._12_4_ = auVar35._12_4_ * auVar26._12_4_;
-        auVar26 = vsubps_avx(auVar25,auVar22);
-        auVar16._0_4_ = auVar17._0_4_ * auVar26._0_4_;
-        auVar16._4_4_ = auVar17._4_4_ * auVar26._4_4_;
-        auVar16._8_4_ = auVar17._8_4_ * auVar26._8_4_;
-        auVar16._12_4_ = auVar17._12_4_ * auVar26._12_4_;
-        auVar35 = vinsertps_avx(auVar16,auVar16,8);
-        auVar35 = vhaddps_avx(auVar35,auVar35);
-        auVar16 = vhaddps_avx(auVar35,auVar35);
-        auVar17._0_4_ = auVar27._0_4_ * auVar26._0_4_;
-        auVar17._4_4_ = auVar27._4_4_ * auVar26._4_4_;
-        auVar17._8_4_ = auVar27._8_4_ * auVar26._8_4_;
-        auVar17._12_4_ = auVar27._12_4_ * auVar26._12_4_;
-        auVar35 = vinsertps_avx(auVar17,auVar17,8);
-        auVar35 = vhaddps_avx(auVar35,auVar35);
-        auVar27 = vhaddps_avx(auVar35,auVar35);
-        auVar19 = vsubps_avx(auVar16,auVar27);
-        auVar35 = vcmpps_avx(auVar19,auVar15,1);
-        auVar20 = auVar34._0_16_;
-        auVar26 = vcmpps_avx(auVar20,auVar16,1);
-        auVar17 = vcmpps_avx(auVar27,auVar20,1);
-        auVar26 = auVar35 | auVar17 | auVar26;
-        auVar29._0_4_ = auVar15._0_4_ * auVar33._0_4_;
-        auVar29._4_4_ = auVar15._4_4_ * auVar33._4_4_;
-        auVar29._8_4_ = auVar15._8_4_ * auVar33._8_4_;
-        auVar29._12_4_ = auVar15._12_4_ * auVar33._12_4_;
-        auVar35 = vcmpps_avx(auVar20,auVar23,1);
-        auVar17 = vcmpps_avx(auVar29,auVar23,1);
-        auVar30._0_4_ = ~auVar26._0_4_ & ~auVar35._0_4_ & auVar17._0_4_;
-        auVar30._4_4_ = ~auVar26._4_4_ & ~auVar35._4_4_ & auVar17._4_4_;
-        auVar30._8_4_ = ~auVar26._8_4_ & ~auVar35._8_4_ & auVar17._8_4_;
-        auVar30._12_4_ = ~auVar26._12_4_ & ~auVar35._12_4_ & auVar17._12_4_;
-        if (param_6) {
-          auVar35 = vcmpps_avx(auVar15,auVar19,1);
-          auVar26 = vcmpps_avx(auVar23,auVar29,1);
-          auVar17 = vcmpps_avx(auVar23,auVar20,1);
-          auVar15 = vcmpps_avx(auVar16,auVar20,1);
-          auVar23 = vcmpps_avx(auVar20,auVar27,1);
-          auVar23 = auVar35 | auVar15 | auVar23;
-          auVar27._0_4_ = ~auVar23._0_4_ & ~auVar17._0_4_ & auVar26._0_4_;
-          auVar27._4_4_ = ~auVar23._4_4_ & ~auVar17._4_4_ & auVar26._4_4_;
-          auVar27._8_4_ = ~auVar23._8_4_ & ~auVar17._8_4_ & auVar26._8_4_;
-          auVar27._12_4_ = ~auVar23._12_4_ & ~auVar17._12_4_ & auVar26._12_4_;
-          auVar30 = auVar27 | auVar30;
+        auVar16 = vsubps_avx((undefined1  [16])local_128,(undefined1  [16])local_118);
+        auVar26 = vsubps_avx((undefined1  [16])local_128,(undefined1  [16])local_108);
+        auVar15 = vsubps_avx((undefined1  [16])local_128,auVar37._0_16_);
+        auVar34 = vshufps_avx(auVar16,auVar16,0xc9);
+        auVar25 = vshufps_avx(auVar26,auVar26,0xd2);
+        auVar23._0_4_ = auVar34._0_4_ * auVar25._0_4_;
+        auVar23._4_4_ = auVar34._4_4_ * auVar25._4_4_;
+        auVar23._8_4_ = auVar34._8_4_ * auVar25._8_4_;
+        auVar23._12_4_ = auVar34._12_4_ * auVar25._12_4_;
+        auVar34 = vshufps_avx(auVar26,auVar26,0xc9);
+        auVar25 = vshufps_avx(auVar16,auVar16,0xd2);
+        auVar14._0_4_ = auVar25._0_4_ * auVar34._0_4_;
+        auVar14._4_4_ = auVar25._4_4_ * auVar34._4_4_;
+        auVar14._8_4_ = auVar25._8_4_ * auVar34._8_4_;
+        auVar14._12_4_ = auVar25._12_4_ * auVar34._12_4_;
+        auVar23 = vsubps_avx(auVar14,auVar23);
+        auVar18._0_4_ = auVar35._0_4_ * auVar23._0_4_;
+        auVar18._4_4_ = auVar35._4_4_ * auVar23._4_4_;
+        auVar18._8_4_ = auVar35._8_4_ * auVar23._8_4_;
+        auVar18._12_4_ = auVar35._12_4_ * auVar23._12_4_;
+        auVar34 = vinsertps_avx(auVar18,auVar18,8);
+        auVar34 = vhaddps_avx(auVar34,auVar34);
+        auVar14 = vhaddps_avx(auVar34,auVar34);
+        auVar34 = vrcpps_avx(auVar14);
+        fVar30 = auVar34._0_4_;
+        fVar13 = auVar34._4_4_;
+        fVar4 = auVar34._8_4_;
+        fVar5 = auVar34._12_4_;
+        auVar20._0_4_ = fVar30 * fVar30 * auVar14._0_4_;
+        auVar20._4_4_ = fVar13 * fVar13 * auVar14._4_4_;
+        auVar20._8_4_ = fVar4 * fVar4 * auVar14._8_4_;
+        auVar20._12_4_ = fVar5 * fVar5 * auVar14._12_4_;
+        auVar19._0_4_ = fVar30 + fVar30;
+        auVar19._4_4_ = fVar13 + fVar13;
+        auVar19._8_4_ = fVar4 + fVar4;
+        auVar19._12_4_ = fVar5 + fVar5;
+        auVar25 = vsubps_avx(auVar19,auVar20);
+        auVar22._0_4_ = auVar23._0_4_ * auVar15._0_4_;
+        auVar22._4_4_ = auVar23._4_4_ * auVar15._4_4_;
+        auVar22._8_4_ = auVar23._8_4_ * auVar15._8_4_;
+        auVar22._12_4_ = auVar23._12_4_ * auVar15._12_4_;
+        auVar34 = vinsertps_avx(auVar22,auVar22,8);
+        auVar34 = vhaddps_avx(auVar34,auVar34);
+        auVar22 = vhaddps_avx(auVar34,auVar34);
+        auVar34 = vshufps_avx(auVar15,auVar15,0xd2);
+        auVar38._0_4_ = auVar22._0_4_ * auVar25._0_4_;
+        auVar38._4_4_ = auVar22._4_4_ * auVar25._4_4_;
+        auVar38._8_4_ = auVar22._8_4_ * auVar25._8_4_;
+        auVar38._12_4_ = auVar22._12_4_ * auVar25._12_4_;
+        auVar18 = auVar35._0_16_;
+        auVar25 = vshufps_avx(auVar18,auVar18,0xc9);
+        auVar24._0_4_ = auVar34._0_4_ * auVar25._0_4_;
+        auVar24._4_4_ = auVar34._4_4_ * auVar25._4_4_;
+        auVar24._8_4_ = auVar34._8_4_ * auVar25._8_4_;
+        auVar24._12_4_ = auVar34._12_4_ * auVar25._12_4_;
+        auVar34 = vshufps_avx(auVar15,auVar15,0xc9);
+        auVar25 = vshufps_avx(auVar18,auVar18,0xd2);
+        auVar21._0_4_ = auVar34._0_4_ * auVar25._0_4_;
+        auVar21._4_4_ = auVar34._4_4_ * auVar25._4_4_;
+        auVar21._8_4_ = auVar34._8_4_ * auVar25._8_4_;
+        auVar21._12_4_ = auVar34._12_4_ * auVar25._12_4_;
+        auVar25 = vsubps_avx(auVar24,auVar21);
+        auVar15._0_4_ = auVar16._0_4_ * auVar25._0_4_;
+        auVar15._4_4_ = auVar16._4_4_ * auVar25._4_4_;
+        auVar15._8_4_ = auVar16._8_4_ * auVar25._8_4_;
+        auVar15._12_4_ = auVar16._12_4_ * auVar25._12_4_;
+        auVar34 = vinsertps_avx(auVar15,auVar15,8);
+        auVar34 = vhaddps_avx(auVar34,auVar34);
+        auVar15 = vhaddps_avx(auVar34,auVar34);
+        auVar16._0_4_ = auVar26._0_4_ * auVar25._0_4_;
+        auVar16._4_4_ = auVar26._4_4_ * auVar25._4_4_;
+        auVar16._8_4_ = auVar26._8_4_ * auVar25._8_4_;
+        auVar16._12_4_ = auVar26._12_4_ * auVar25._12_4_;
+        auVar34 = vinsertps_avx(auVar16,auVar16,8);
+        auVar34 = vhaddps_avx(auVar34,auVar34);
+        auVar26 = vhaddps_avx(auVar34,auVar34);
+        auVar18 = vsubps_avx(auVar15,auVar26);
+        auVar34 = vcmpps_avx(auVar18,auVar14,1);
+        auVar19 = auVar33._0_16_;
+        auVar25 = vcmpps_avx(auVar19,auVar15,1);
+        auVar16 = vcmpps_avx(auVar26,auVar19,1);
+        auVar25 = auVar34 | auVar16 | auVar25;
+        auVar28._0_4_ = auVar14._0_4_ * auVar32._0_4_;
+        auVar28._4_4_ = auVar14._4_4_ * auVar32._4_4_;
+        auVar28._8_4_ = auVar14._8_4_ * auVar32._8_4_;
+        auVar28._12_4_ = auVar14._12_4_ * auVar32._12_4_;
+        auVar34 = vcmpps_avx(auVar19,auVar22,1);
+        auVar16 = vcmpps_avx(auVar28,auVar22,1);
+        auVar29._0_4_ = ~auVar25._0_4_ & ~auVar34._0_4_ & auVar16._0_4_;
+        auVar29._4_4_ = ~auVar25._4_4_ & ~auVar34._4_4_ & auVar16._4_4_;
+        auVar29._8_4_ = ~auVar25._8_4_ & ~auVar34._8_4_ & auVar16._8_4_;
+        auVar29._12_4_ = ~auVar25._12_4_ & ~auVar34._12_4_ & auVar16._12_4_;
+        if (doubleSided) {
+          auVar34 = vcmpps_avx(auVar14,auVar18,1);
+          auVar25 = vcmpps_avx(auVar22,auVar28,1);
+          auVar16 = vcmpps_avx(auVar22,auVar19,1);
+          auVar14 = vcmpps_avx(auVar15,auVar19,1);
+          auVar22 = vcmpps_avx(auVar19,auVar26,1);
+          auVar22 = auVar34 | auVar14 | auVar22;
+          auVar26._0_4_ = ~auVar22._0_4_ & ~auVar16._0_4_ & auVar25._0_4_;
+          auVar26._4_4_ = ~auVar22._4_4_ & ~auVar16._4_4_ & auVar25._4_4_;
+          auVar26._8_4_ = ~auVar22._8_4_ & ~auVar16._8_4_ & auVar25._8_4_;
+          auVar26._12_4_ = ~auVar22._12_4_ & ~auVar16._12_4_ & auVar25._12_4_;
+          auVar29 = auVar26 | auVar29;
         }
-        puVar8 = puVar8 + 3;
-        auVar35 = vblendvps_avx(auVar37._0_16_,auVar24,auVar30);
-        auVar37 = ZEXT1664(auVar35);
-        auVar26 = vblendvps_avx(auVar33._0_16_,auVar39,auVar30);
-        auVar33 = ZEXT1664(auVar26);
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
-      fVar31 = 1.0;
+        puVar7 = puVar7 + 3;
+        auVar34 = vblendvps_avx(auVar36._0_16_,auVar23,auVar29);
+        auVar36 = ZEXT1664(auVar34);
+        auVar25 = vblendvps_avx(auVar32._0_16_,auVar38,auVar29);
+        auVar32 = ZEXT1664(auVar25);
+        uVar11 = uVar11 - 1;
+      } while (uVar11 != 0);
+      fVar30 = 1.0;
     }
-    fVar14 = auVar35._0_4_;
-    auVar18._0_4_ = fVar14 * fVar14;
-    fVar5 = auVar35._4_4_;
-    auVar18._4_4_ = fVar5 * fVar5;
-    fVar6 = auVar35._8_4_;
-    auVar18._8_4_ = fVar6 * fVar6;
-    fVar7 = auVar35._12_4_;
-    auVar18._12_4_ = fVar7 * fVar7;
-    auVar35 = vinsertps_avx(auVar18,auVar18,8);
-    auVar35 = vhaddps_avx(auVar35,auVar35);
-    auVar35 = vhaddps_avx(auVar35,auVar35);
-    auVar17 = vrsqrtps_avx(auVar35);
-    auVar35 = vminps_avx(auVar26,auVar32);
-    auVar28._0_4_ = auVar17._0_4_ * fVar14;
-    auVar28._4_4_ = auVar17._4_4_ * fVar5;
-    auVar28._8_4_ = auVar17._8_4_ * fVar6;
-    auVar28._12_4_ = auVar17._12_4_ * fVar7;
-    (param_5->normal).v[0] = auVar28._0_4_;
-    fVar14 = (float)vextractps_avx(auVar28,1);
-    (param_5->normal).v[1] = fVar14;
-    fVar14 = (float)vextractps_avx(auVar28,2);
-    (param_5->normal).v[2] = fVar14;
-    fVar14 = auVar35._0_4_;
-    param_5->fraction = fVar14;
-    if ((0.0 <= fVar14) && (fVar14 <= fVar31)) {
+    fVar13 = auVar34._0_4_;
+    auVar17._0_4_ = fVar13 * fVar13;
+    fVar4 = auVar34._4_4_;
+    auVar17._4_4_ = fVar4 * fVar4;
+    fVar5 = auVar34._8_4_;
+    auVar17._8_4_ = fVar5 * fVar5;
+    fVar6 = auVar34._12_4_;
+    auVar17._12_4_ = fVar6 * fVar6;
+    auVar34 = vinsertps_avx(auVar17,auVar17,8);
+    auVar34 = vhaddps_avx(auVar34,auVar34);
+    auVar34 = vhaddps_avx(auVar34,auVar34);
+    auVar16 = vrsqrtps_avx(auVar34);
+    auVar34 = vminps_avx(auVar25,auVar31);
+    auVar27._0_4_ = auVar16._0_4_ * fVar13;
+    auVar27._4_4_ = auVar16._4_4_ * fVar4;
+    auVar27._8_4_ = auVar16._8_4_ * fVar5;
+    auVar27._12_4_ = auVar16._12_4_ * fVar6;
+    (results->normal).v[0] = auVar27._0_4_;
+    fVar13 = (float)vextractps_avx(auVar27,1);
+    (results->normal).v[1] = fVar13;
+    fVar13 = (float)vextractps_avx(auVar27,2);
+    (results->normal).v[2] = fVar13;
+    fVar13 = auVar34._0_4_;
+    results->fraction = fVar13;
+    if ((0.0 <= fVar13) && (fVar13 <= fVar30)) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1441,11 +1440,11 @@ XSurfaceTraceLineVerts
 
 void __cdecl
 XSurfaceTraceLineInternal
-          (XSurface *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,xtrace_t *param_5,
-          bool param_6)
+          (XSurface *surf,int vertListIndex,vec3_t *start,vec3_t *delta,xtrace_t *results,
+          bool doubleSided)
 
 {
-  XSurfaceTraceLineVerts(param_1,param_2,param_3,param_4,param_5,param_6);
+  XSurfaceTraceLineVerts(surf,vertListIndex,start,delta,results,doubleSided);
   return;
 }
 

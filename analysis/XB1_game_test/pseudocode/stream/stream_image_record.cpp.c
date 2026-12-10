@@ -2,23 +2,23 @@
 
 // 1417A8CB0  Stream_GetImageFlatPartIndex  (stream/stream_image_record.cpp:165)
 
-uint __cdecl Stream_GetImageFlatPartIndex(uint param_1,uint param_2)
+uint __cdecl Stream_GetImageFlatPartIndex(uint imageIndex,uint imagePartIndex)
 
 {
-  if (0x13fff < param_1) {
+  if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )"
                        ,"imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (3 < param_2) {
+  if (3 < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( imagePartIndex ) < (unsigned)( IMAGE_STREAM_COUNT )",
                        "imagePartIndex doesn\'t index IMAGE_STREAM_COUNT\n\t%i not in [0, %i)");
   }
-  return param_2 + param_1 * 4;
+  return imagePartIndex + imageIndex * 4;
 }
 
 
@@ -91,10 +91,10 @@ bool __cdecl Stream_ImageRecord_AllowReporting(void)
 // 1417AADF0  Stream_ImageRecord_Disable  (stream/stream_image_record.cpp:287)
 // global s_streamImageTracking 14ec62c60 HighGlobal bool (1)
 
-void __cdecl Stream_ImageRecord_Disable(char *param_1)
+void __cdecl Stream_ImageRecord_Disable(char *reason)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (reason == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x120
                        ,ASSERT_TYPE_ASSERT,"(reason)","%s");
@@ -192,8 +192,8 @@ void __cdecl Stream_ImageRecord_InitConfiguration(void)
 
 {
   int iVar1;
-  XAssetHeader XVar2;
-  char *pcVar3;
+  XAssetHeader rawfile;
+  char *s0;
   undefined1 auStack_148 [32];
   char *local_128 [2];
   char local_118 [256];
@@ -201,13 +201,13 @@ void __cdecl Stream_ImageRecord_InitConfiguration(void)
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
   s_streamImageTracking.dataVersionNum = 0;
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"imagereport.txt",0);
-  if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
+  rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,"imagereport.txt",0);
+  if (rawfile.physicsLibrary != (PhysicsLibrary *)0x0) {
     Com_BeginParseSession("imagereport.txt");
-    DB_GetRawBuffer(XVar2.rawfile,local_118,0x100);
+    DB_GetRawBuffer(rawfile.rawfile,local_118,0x100);
     local_128[0] = local_118;
-    pcVar3 = Com_Parse(local_128);
-    iVar1 = I_strcmp(pcVar3,"version");
+    s0 = Com_Parse(local_128);
+    iVar1 = I_strcmp(s0,"version");
     if (iVar1 == 0) {
       s_streamImageTracking.dataVersionNum = Com_ParseInt(local_128);
     }
@@ -220,15 +220,15 @@ void __cdecl Stream_ImageRecord_InitConfiguration(void)
 // 1417AB5D0  Stream_ImageRecord_GetImageName  (stream/stream_image_record.cpp:397)
 // global s_streamImageTracking 14f589494 HighGlobal uint (4)
 
-char * __cdecl Stream_ImageRecord_GetImageName(StreamImageRecord *param_1)
+char * __cdecl Stream_ImageRecord_GetImageName(StreamImageRecord *imageRecord)
 
 {
-  if (param_1 == (StreamImageRecord *)0x0) {
+  if (imageRecord == (StreamImageRecord *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x18e
                        ,ASSERT_TYPE_ASSERT,"(imageRecord)","%s");
   }
-  if (s_streamImageTracking.recordNameBufIndex <= param_1->imageNameOffset) {
+  if (s_streamImageTracking.recordNameBufIndex <= imageRecord->imageNameOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",399,
                        ASSERT_TYPE_ASSERT,
@@ -237,7 +237,7 @@ char * __cdecl Stream_ImageRecord_GetImageName(StreamImageRecord *param_1)
                        "imageRecord->imageNameOffset doesn\'t index s_streamImageTracking.recordNameBufIndex\n\t%i not in [0, %i)"
                       );
   }
-  return s_streamImageTracking.recordNameBuf + param_1->imageNameOffset;
+  return s_streamImageTracking.recordNameBuf + imageRecord->imageNameOffset;
 }
 
 
@@ -254,19 +254,20 @@ void __cdecl Stream_ImageRecord_InputEvent(void)
 
 // 1417AAA70  Stream_ImageRecord_CopyImagePartIteratorCallback  (stream/stream_image_record.cpp:417)
 
-void __cdecl Stream_ImageRecord_CopyImagePartIteratorCallback(uint param_1,StreamDistance param_2)
+void __cdecl
+Stream_ImageRecord_CopyImagePartIteratorCallback(uint imagePartIndex,StreamDistance distSq)
 
 {
-  if (param_2.mValue == 0xffffffff) {
+  if (distSq.mValue == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x1a3
                        ,ASSERT_TYPE_ASSERT,"(distSq.IsSet())","%s");
   }
-  if (param_2.mValue < s_streamImageTracking.curHighestPriority[param_1]) {
-    if (param_2.mValue < 3) {
-      param_2.mValue = 3;
+  if (distSq.mValue < s_streamImageTracking.curHighestPriority[imagePartIndex]) {
+    if (distSq.mValue < 3) {
+      distSq.mValue = 3;
     }
-    s_streamImageTracking.curHighestPriority[param_1] = param_2.mValue;
+    s_streamImageTracking.curHighestPriority[imagePartIndex] = distSq.mValue;
   }
   return;
 }
@@ -275,30 +276,30 @@ void __cdecl Stream_ImageRecord_CopyImagePartIteratorCallback(uint param_1,Strea
 // 1417AA8F0  Stream_ImageRecord_CopyImagePartDistances  (stream/stream_image_record.cpp:433)
 // global s_streamImageTracking 14ec62c62 HighGlobal bool (1)
 
-void __cdecl Stream_ImageRecord_CopyImagePartDistances(StreamSortListFrame *param_1)
+void __cdecl Stream_ImageRecord_CopyImagePartDistances(StreamSortListFrame *sortListFrame)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint imagePartIndex;
+  bool bVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  uint *puVar5;
+  uint *puVar4;
   
-  bVar2 = Stream_ImageRecord_AllowCollection();
-  if (bVar2) {
+  bVar1 = Stream_ImageRecord_AllowCollection();
+  if (bVar1) {
     s_streamImageTracking.transferredPrioritiesSinceLastReport = true;
-    if (param_1 == (StreamSortListFrame *)0x0) {
+    if (sortListFrame == (StreamSortListFrame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x1b7,ASSERT_TYPE_ASSERT,"(sortListFrame != nullptr)","%s");
     }
-    uVar4 = 0;
-    puVar5 = (param_1->imagePartDistance).mValueSet;
+    uVar3 = 0;
+    puVar4 = (sortListFrame->imagePartDistance).mValueSet;
     do {
-      for (uVar3 = *puVar5; uVar3 != 0;
-          uVar3 = uVar3 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar3)) & 0x1f))) {
-        uVar1 = uVar4 + (0x1f - LZCOUNT(uVar3));
-        if (0x4ffff < uVar1) {
+      for (uVar2 = *puVar4; uVar2 != 0;
+          uVar2 = uVar2 & ~(1 << ((byte)(0x1f - LZCOUNT(uVar2)) & 0x1f))) {
+        imagePartIndex = uVar3 + (0x1f - LZCOUNT(uVar2));
+        if (0x4ffff < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162
                              ,ASSERT_TYPE_ASSERT,
@@ -308,13 +309,14 @@ void __cdecl Stream_ImageRecord_CopyImagePartDistances(StreamSortListFrame *para
                             );
         }
         Stream_ImageRecord_CopyImagePartIteratorCallback
-                  (uVar1,(StreamDistance)
-                         *(uint *)((longlong)&(param_1->imagePartDistance)._padding_ +
-                                  (longlong)(int)uVar1 * 4));
+                  (imagePartIndex,
+                   (StreamDistance)
+                   *(uint *)((longlong)&(sortListFrame->imagePartDistance)._padding_ +
+                            (longlong)(int)imagePartIndex * 4));
       }
-      uVar4 = uVar4 + 0x20;
-      puVar5 = puVar5 + 1;
-    } while (uVar4 < 0x50000);
+      uVar3 = uVar3 + 0x20;
+      puVar4 = puVar4 + 1;
+    } while (uVar3 < 0x50000);
   }
   return;
 }
@@ -322,21 +324,21 @@ void __cdecl Stream_ImageRecord_CopyImagePartDistances(StreamSortListFrame *para
 
 // 1417AB8E0  Stream_ImageRecord_MarkImageLoaded  (stream/stream_image_record.cpp:480)
 
-void __cdecl Stream_ImageRecord_MarkImageLoaded(uint param_1)
+void __cdecl Stream_ImageRecord_MarkImageLoaded(uint imageFlatIndex)
 
 {
   bool bVar1;
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    if (0x4ffff < param_1) {
+    if (0x4ffff < imageFlatIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x1e4,ASSERT_TYPE_ASSERT,
                          "(unsigned)( imageFlatIndex ) < (unsigned)( TOTAL_IMAGE_PARTS )",
                          "imageFlatIndex doesn\'t index TOTAL_IMAGE_PARTS\n\t%i not in [0, %i)");
     }
-    if (0x27ff < param_1 >> 5) {
+    if (0x27ff < imageFlatIndex >> 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x1e5,ASSERT_TYPE_ASSERT,
@@ -345,9 +347,9 @@ void __cdecl Stream_ImageRecord_MarkImageLoaded(uint param_1)
                          "imageFlatIndex >> 5 doesn\'t index ARRAY_COUNT( s_streamImageTracking.curLoadedImages )\n\t%i not in [0, %i)"
                         );
     }
-    s_streamImageTracking.curLoadedImages[param_1 >> 5] =
-         s_streamImageTracking.curLoadedImages[param_1 >> 5] | 0x80000000U >> ((byte)param_1 & 0x1f)
-    ;
+    s_streamImageTracking.curLoadedImages[imageFlatIndex >> 5] =
+         s_streamImageTracking.curLoadedImages[imageFlatIndex >> 5] |
+         0x80000000U >> ((byte)imageFlatIndex & 0x1f);
   }
   return;
 }
@@ -355,20 +357,20 @@ void __cdecl Stream_ImageRecord_MarkImageLoaded(uint param_1)
 
 // 1417A9C00  Stream_ImageRecord_CheckPriority  (stream/stream_image_record.cpp:493)
 
-void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
+void __cdecl Stream_ImageRecord_CheckPriority(uint imageIndex)
 
 {
   uint uVar1;
   
-  if (0x13fff < param_1) {
+  if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )"
                        ,"imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1 * 4;
+  uVar1 = imageIndex * 4;
   if (s_streamImageTracking.curHighestPriority[uVar1] < 2) {
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,
@@ -376,7 +378,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                          "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
     }
     if (s_streamImageTracking.curHighestPriority[uVar1 + 1] != 0) {
-      if (0x13fff < param_1) {
+      if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                            0xa6,ASSERT_TYPE_ASSERT,
@@ -391,7 +393,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                            ,"%s");
       }
     }
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,
@@ -399,7 +401,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                          "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
     }
     if (s_streamImageTracking.curHighestPriority[uVar1 + 2] != 0) {
-      if (0x13fff < param_1) {
+      if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                            0xa6,ASSERT_TYPE_ASSERT,
@@ -414,7 +416,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                            ,"%s");
       }
     }
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,
@@ -422,7 +424,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                          "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
     }
     if (s_streamImageTracking.curHighestPriority[uVar1 + 3] != 0) {
-      if (0x13fff < param_1) {
+      if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                            0xa6,ASSERT_TYPE_ASSERT,
@@ -439,7 +441,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
     }
   }
   else {
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,
@@ -453,7 +455,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                          "(s_streamImageTracking.curHighestPriority[Stream_GetImageFlatPartIndex( imageIndex, IMAGE_STREAM_LOW )] != S_STREAM_IMAGE_REPORT_INVALID)"
                          ,"%s");
     }
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,
@@ -467,7 +469,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
                          "(s_streamImageTracking.curHighestPriority[Stream_GetImageFlatPartIndex( imageIndex, IMAGE_STREAM_MIDDLE )] != S_STREAM_IMAGE_REPORT_INVALID)"
                          ,"%s");
     }
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xa6,ASSERT_TYPE_ASSERT,
@@ -491,7 +493,7 @@ void __cdecl Stream_ImageRecord_CheckPriority(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_ImageRecord_SetImageDistancePartNotStreamed(uint param_1,uint param_2)
+void __cdecl Stream_ImageRecord_SetImageDistancePartNotStreamed(uint imageIndex,uint imagePartIndex)
 
 {
   bool bVar1;
@@ -499,21 +501,21 @@ void __cdecl Stream_ImageRecord_SetImageDistancePartNotStreamed(uint param_1,uin
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x207,ASSERT_TYPE_ASSERT,
                          "(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )",
                          "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
     }
-    if (3 < param_2) {
+    if (3 < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x208,ASSERT_TYPE_ASSERT,
                          "(unsigned)( imagePartIndex ) < (unsigned)( IMAGE_STREAM_COUNT )",
                          "imagePartIndex doesn\'t index IMAGE_STREAM_COUNT\n\t%i not in [0, %i)");
     }
-    uVar2 = Stream_GetImageFlatPartIndex(param_1,param_2);
+    uVar2 = Stream_GetImageFlatPartIndex(imageIndex,imagePartIndex);
     if (0x4ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -524,7 +526,7 @@ void __cdecl Stream_ImageRecord_SetImageDistancePartNotStreamed(uint param_1,uin
                         );
     }
     if (s_streamImageTracking.curHighestPriority[uVar2] != 0xffffffff) {
-      DB_GetGfxImageAtIndex(param_1);
+      DB_GetGfxImageAtIndex(imageIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x20e,ASSERT_TYPE_ASSERT,
@@ -544,34 +546,34 @@ void __cdecl Stream_ImageRecord_SetImageDistancePartNotStreamed(uint param_1,uin
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_ImageRecord_SetImageDistanceNotStreamed(uint param_1)
+void __cdecl Stream_ImageRecord_SetImageDistanceNotStreamed(uint imageIndex)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint imagePartIndex;
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x21a,ASSERT_TYPE_ASSERT,
                          "(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )",
                          "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
     }
-    uVar3 = 0;
+    imagePartIndex = 0;
     do {
       bVar1 = Stream_ImageRecord_AllowCollection();
       if (bVar1) {
-        if (0x13fff < param_1) {
+        if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp"
                              ,0x207,ASSERT_TYPE_ASSERT,
                              "(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )",
                              "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
         }
-        if (3 < uVar3) {
+        if (3 < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp"
                              ,0x208,ASSERT_TYPE_ASSERT,
@@ -579,7 +581,7 @@ void __cdecl Stream_ImageRecord_SetImageDistanceNotStreamed(uint param_1)
                              "imagePartIndex doesn\'t index IMAGE_STREAM_COUNT\n\t%i not in [0, %i)"
                             );
         }
-        uVar2 = Stream_GetImageFlatPartIndex(param_1,uVar3);
+        uVar2 = Stream_GetImageFlatPartIndex(imageIndex,imagePartIndex);
         if (0x4ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp"
@@ -590,7 +592,7 @@ void __cdecl Stream_ImageRecord_SetImageDistanceNotStreamed(uint param_1)
                             );
         }
         if (s_streamImageTracking.curHighestPriority[uVar2] != 0xffffffff) {
-          DB_GetGfxImageAtIndex(param_1);
+          DB_GetGfxImageAtIndex(imageIndex);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp"
                              ,0x20e,ASSERT_TYPE_ASSERT,
@@ -601,9 +603,9 @@ void __cdecl Stream_ImageRecord_SetImageDistanceNotStreamed(uint param_1)
         }
         s_streamImageTracking.curHighestPriority[uVar2] = 1;
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < 4);
-    Stream_ImageRecord_CheckPriority(param_1);
+      imagePartIndex = imagePartIndex + 1;
+    } while (imagePartIndex < 4);
+    Stream_ImageRecord_CheckPriority(imageIndex);
   }
   return;
 }
@@ -614,37 +616,37 @@ void __cdecl Stream_ImageRecord_SetImageDistanceNotStreamed(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_ImageRecord_SetImageDistanceAlwaysLoaded(uint param_1)
+void __cdecl Stream_ImageRecord_SetImageDistanceAlwaysLoaded(uint imageFlatIndex)
 
 {
   bool bVar1;
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    if (0x4ffff < param_1) {
+    if (0x4ffff < imageFlatIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x22a,ASSERT_TYPE_ASSERT,
                          "(unsigned)( imageFlatIndex ) < (unsigned)( TOTAL_IMAGE_PARTS )",
                          "imageFlatIndex doesn\'t index TOTAL_IMAGE_PARTS\n\t%i not in [0, %i)");
     }
-    if (0x4ffff < param_1) {
+    if (0x4ffff < imageFlatIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0xb7,ASSERT_TYPE_ASSERT,
                          "(unsigned)( flatIndex ) < (unsigned)( TOTAL_IMAGE_PARTS )",
                          "flatIndex doesn\'t index TOTAL_IMAGE_PARTS\n\t%i not in [0, %i)");
     }
-    Stream_GetImageFlatPartIndex(param_1 >> 2,param_1 & 3);
-    if (s_streamImageTracking.curHighestPriority[param_1] == 1) {
-      DB_GetGfxImageAtIndex(param_1 >> 2);
+    Stream_GetImageFlatPartIndex(imageFlatIndex >> 2,imageFlatIndex & 3);
+    if (s_streamImageTracking.curHighestPriority[imageFlatIndex] == 1) {
+      DB_GetGfxImageAtIndex(imageFlatIndex >> 2);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x231,ASSERT_TYPE_ASSERT,
                          "(s_streamImageTracking.curHighestPriority[imageFlatIndex] != S_STREAM_IMAGE_REPORT_NOT_STREAMED)"
                          ,"%s\n\tImage %s mip %i is not streamed but is now marked always loaded");
     }
-    s_streamImageTracking.curHighestPriority[param_1] = 2;
+    s_streamImageTracking.curHighestPriority[imageFlatIndex] = 2;
   }
   return;
 }
@@ -655,31 +657,31 @@ void __cdecl Stream_ImageRecord_SetImageDistanceAlwaysLoaded(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_ImageRecord_RegisterTracking(uint param_1,GfxImage *param_2)
+void __cdecl Stream_ImageRecord_RegisterTracking(uint imageIndex,GfxImage *image)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
+  uint imagePartIndex;
   
-  if (param_2 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x23a
                        ,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    if (0x13fff < param_1) {
+    if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x247,ASSERT_TYPE_ASSERT,
                          "(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )",
                          "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
     }
-    uVar4 = 0;
+    imagePartIndex = 0;
     do {
-      uVar2 = Stream_GetImageFlatPartIndex(param_1,uVar4);
+      uVar2 = Stream_GetImageFlatPartIndex(imageIndex,imagePartIndex);
       if (0x4ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -699,14 +701,14 @@ void __cdecl Stream_ImageRecord_RegisterTracking(uint param_1,GfxImage *param_2)
                           );
       }
       s_streamImageTracking.curHighestPriority[uVar2] = 0xffffffff;
-      uVar4 = uVar4 + 1;
+      imagePartIndex = imagePartIndex + 1;
       uVar3 = ~(0x80000000U >> ((byte)uVar2 & 0x1f));
       s_streamImageTracking.curLoadedImages[uVar2 >> 5] =
            s_streamImageTracking.curLoadedImages[uVar2 >> 5] & uVar3;
       s_streamImageTracking.curReportedImages[uVar2 >> 5] =
            s_streamImageTracking.curReportedImages[uVar2 >> 5] & uVar3;
-    } while (uVar4 < 4);
-    Stream_ImageRecord_CheckPriority(param_1);
+    } while (imagePartIndex < 4);
+    Stream_ImageRecord_CheckPriority(imageIndex);
   }
   return;
 }
@@ -714,19 +716,19 @@ void __cdecl Stream_ImageRecord_RegisterTracking(uint param_1,GfxImage *param_2)
 
 // 1417AA1D0  Stream_ImageRecord_ClearTracking  (stream/stream_image_record.cpp:604)
 
-void __cdecl Stream_ImageRecord_ClearTracking(uint param_1)
+void __cdecl Stream_ImageRecord_ClearTracking(uint imageIndex)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
+  uint imagePartIndex;
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    uVar4 = 0;
+    imagePartIndex = 0;
     do {
-      uVar2 = Stream_GetImageFlatPartIndex(param_1,uVar4);
+      uVar2 = Stream_GetImageFlatPartIndex(imageIndex,imagePartIndex);
       if (0x4ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -746,14 +748,14 @@ void __cdecl Stream_ImageRecord_ClearTracking(uint param_1)
                           );
       }
       s_streamImageTracking.curHighestPriority[uVar2] = 0;
-      uVar4 = uVar4 + 1;
+      imagePartIndex = imagePartIndex + 1;
       uVar3 = ~(0x80000000U >> ((byte)uVar2 & 0x1f));
       s_streamImageTracking.curLoadedImages[uVar2 >> 5] =
            s_streamImageTracking.curLoadedImages[uVar2 >> 5] & uVar3;
       s_streamImageTracking.curReportedImages[uVar2 >> 5] =
            s_streamImageTracking.curReportedImages[uVar2 >> 5] & uVar3;
-    } while (uVar4 < 4);
-    Stream_ImageRecord_CheckPriority(param_1);
+    } while (imagePartIndex < 4);
+    Stream_ImageRecord_CheckPriority(imageIndex);
   }
   return;
 }
@@ -761,18 +763,18 @@ void __cdecl Stream_ImageRecord_ClearTracking(uint param_1)
 
 // 1417AA770  Stream_ImageRecord_CopyCheck  (stream/stream_image_record.cpp:634)
 
-void __cdecl Stream_ImageRecord_CopyCheck(uint param_1)
+void __cdecl Stream_ImageRecord_CopyCheck(uint fromImageIndex)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint imagePartIndex;
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    uVar3 = 0;
+    imagePartIndex = 0;
     do {
-      uVar2 = Stream_GetImageFlatPartIndex(param_1,uVar3);
+      uVar2 = Stream_GetImageFlatPartIndex(fromImageIndex,imagePartIndex);
       if (0x4ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -789,8 +791,8 @@ void __cdecl Stream_ImageRecord_CopyCheck(uint param_1)
                            "( s_streamImageTracking.curHighestPriority[flatIndex] ) == ( S_STREAM_IMAGE_REPORT_NOT_STREAMED )"
                            ,"%s == %s\n\t%i, %i");
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < 4);
+      imagePartIndex = imagePartIndex + 1;
+    } while (imagePartIndex < 4);
   }
   return;
 }
@@ -798,7 +800,7 @@ void __cdecl Stream_ImageRecord_CopyCheck(uint param_1)
 
 // 1417AD2A0  Stream_ImageRecord_SwapTracking  (stream/stream_image_record.cpp:650)
 
-void __cdecl Stream_ImageRecord_SwapTracking(uint param_1,uint param_2)
+void __cdecl Stream_ImageRecord_SwapTracking(uint fromImageIndex,uint toImageIndex)
 
 {
   uint uVar1;
@@ -810,14 +812,14 @@ void __cdecl Stream_ImageRecord_SwapTracking(uint param_1,uint param_2)
   uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
+  uint imagePartIndex;
   
   bVar3 = Stream_ImageRecord_AllowCollection();
   if (bVar3) {
-    uVar10 = 0;
+    imagePartIndex = 0;
     do {
-      uVar4 = Stream_GetImageFlatPartIndex(param_1,uVar10);
-      uVar5 = Stream_GetImageFlatPartIndex(param_2,uVar10);
+      uVar4 = Stream_GetImageFlatPartIndex(fromImageIndex,imagePartIndex);
+      uVar5 = Stream_GetImageFlatPartIndex(toImageIndex,imagePartIndex);
       if (0x4ffff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -901,9 +903,9 @@ void __cdecl Stream_ImageRecord_SwapTracking(uint param_1,uint param_2)
       else {
         uVar8 = s_streamImageTracking.curReportedImages[uVar2] | uVar8;
       }
-      uVar10 = uVar10 + 1;
+      imagePartIndex = imagePartIndex + 1;
       s_streamImageTracking.curReportedImages[uVar2] = uVar8;
-    } while (uVar10 < 4);
+    } while (imagePartIndex < 4);
   }
   return;
 }
@@ -911,7 +913,7 @@ void __cdecl Stream_ImageRecord_SwapTracking(uint param_1,uint param_2)
 
 // 1417AB9D0  Stream_ImageRecord_MoveTracking  (stream/stream_image_record.cpp:674)
 
-void __cdecl Stream_ImageRecord_MoveTracking(uint param_1,uint param_2)
+void __cdecl Stream_ImageRecord_MoveTracking(uint fromImageIndex,uint toImageIndex)
 
 {
   uint uVar1;
@@ -923,14 +925,14 @@ void __cdecl Stream_ImageRecord_MoveTracking(uint param_1,uint param_2)
   uint uVar7;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
+  uint imagePartIndex;
   
   bVar4 = Stream_ImageRecord_AllowCollection();
   if (bVar4) {
-    uVar10 = 0;
+    imagePartIndex = 0;
     do {
-      uVar5 = Stream_GetImageFlatPartIndex(param_1,uVar10);
-      uVar6 = Stream_GetImageFlatPartIndex(param_2,uVar10);
+      uVar5 = Stream_GetImageFlatPartIndex(fromImageIndex,imagePartIndex);
+      uVar6 = Stream_GetImageFlatPartIndex(toImageIndex,imagePartIndex);
       if (0x4ffff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -1016,16 +1018,16 @@ void __cdecl Stream_ImageRecord_MoveTracking(uint param_1,uint param_2)
       else {
         uVar6 = s_streamImageTracking.curReportedImages[uVar1] | uVar6;
       }
-      uVar10 = uVar10 + 1;
+      imagePartIndex = imagePartIndex + 1;
       s_streamImageTracking.curReportedImages[uVar1] = uVar6;
       s_streamImageTracking.curHighestPriority[uVar5] = 0;
       s_streamImageTracking.curLoadedImages[uVar2] =
            s_streamImageTracking.curLoadedImages[uVar2] & ~uVar9;
       s_streamImageTracking.curReportedImages[uVar2] =
            s_streamImageTracking.curReportedImages[uVar2] & ~uVar9;
-    } while (uVar10 < 4);
-    Stream_ImageRecord_CheckPriority(param_1);
-    Stream_ImageRecord_CheckPriority(param_2);
+    } while (imagePartIndex < 4);
+    Stream_ImageRecord_CheckPriority(fromImageIndex);
+    Stream_ImageRecord_CheckPriority(toImageIndex);
   }
   return;
 }
@@ -1033,19 +1035,19 @@ void __cdecl Stream_ImageRecord_MoveTracking(uint param_1,uint param_2)
 
 // 1417ADD60  Stream_ImageRecord_ValidateOnRelease  (stream/stream_image_record.cpp:707)
 
-void __cdecl Stream_ImageRecord_ValidateOnRelease(uint param_1)
+void __cdecl Stream_ImageRecord_ValidateOnRelease(uint imageIndex)
 
 {
   bool bVar1;
   uint uVar2;
+  uint imagePartIndex;
   uint uVar3;
-  uint uVar4;
   
   bVar1 = Stream_ImageRecord_AllowCollection();
   if (bVar1) {
-    uVar3 = 0;
+    imagePartIndex = 0;
     do {
-      uVar2 = Stream_GetImageFlatPartIndex(param_1,uVar3);
+      uVar2 = Stream_GetImageFlatPartIndex(imageIndex,imagePartIndex);
       if (0x4ffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -1072,24 +1074,24 @@ void __cdecl Stream_ImageRecord_ValidateOnRelease(uint param_1)
                            "( flatIndex >> 5 ) doesn\'t index ARRAY_COUNT( s_streamImageTracking.curLoadedImages )\n\t%i not in [0, %i)"
                           );
       }
-      uVar4 = 0x80000000 >> ((byte)uVar2 & 0x1f);
-      if ((s_streamImageTracking.curLoadedImages[uVar2 >> 5] & uVar4) != 0) {
+      uVar3 = 0x80000000 >> ((byte)uVar2 & 0x1f);
+      if ((s_streamImageTracking.curLoadedImages[uVar2 >> 5] & uVar3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                            0x2d4,ASSERT_TYPE_ASSERT,
                            "(( s_streamImageTracking.curLoadedImages[flatIndex >> 5] & BitShiftMasked( flatIndex ) ) == 0)"
                            ,"%s");
       }
-      if ((s_streamImageTracking.curReportedImages[uVar2 >> 5] & uVar4) != 0) {
+      if ((s_streamImageTracking.curReportedImages[uVar2 >> 5] & uVar3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                            0x2d5,ASSERT_TYPE_ASSERT,
                            "(( s_streamImageTracking.curReportedImages[flatIndex >> 5] & BitShiftMasked( flatIndex ) ) == 0)"
                            ,"%s");
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < 4);
-    Stream_ImageRecord_CheckPriority(param_1);
+      imagePartIndex = imagePartIndex + 1;
+    } while (imagePartIndex < 4);
+    Stream_ImageRecord_CheckPriority(imageIndex);
   }
   return;
 }
@@ -1097,7 +1099,7 @@ void __cdecl Stream_ImageRecord_ValidateOnRelease(uint param_1)
 
 // 1417AB0C0  Stream_ImageRecord_FindExistingRecord  (stream/stream_image_record.cpp:756)
 
-bool __cdecl Stream_ImageRecord_FindExistingRecord(char *param_1,uint *param_2)
+bool __cdecl Stream_ImageRecord_FindExistingRecord(char *imageName,uint *outIndex)
 
 {
   char *pcVar1;
@@ -1107,20 +1109,20 @@ bool __cdecl Stream_ImageRecord_FindExistingRecord(char *param_1,uint *param_2)
   char *pcVar5;
   longlong lVar6;
   
-  if (param_1 == (char *)0x0) {
+  if (imageName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x2f7
                        ,ASSERT_TYPE_ASSERT,"(imageName)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x2f8
                        ,ASSERT_TYPE_ASSERT,"(outIndex)","%s");
   }
   uVar3 = 0;
-  if (param_1 != (char *)0x0) {
-    cVar2 = *param_1;
-    pcVar4 = param_1;
+  if (imageName != (char *)0x0) {
+    cVar2 = *imageName;
+    pcVar4 = imageName;
     uVar3 = 0;
     while (cVar2 != '\0') {
       pcVar4 = pcVar4 + 1;
@@ -1140,7 +1142,7 @@ bool __cdecl Stream_ImageRecord_FindExistingRecord(char *param_1,uint *param_2)
   uVar3 = s_streamImageTracking.recordHashTable[(ulonglong)uVar3 % 0x14009];
   do {
     if (uVar3 == 0xffffffff) {
-      *param_2 = 0xffffffff;
+      *outIndex = 0xffffffff;
       return false;
     }
     if (0x13fff < uVar3) {
@@ -1158,15 +1160,15 @@ bool __cdecl Stream_ImageRecord_FindExistingRecord(char *param_1,uint *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (imageName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar5 = param_1;
+    pcVar5 = imageName;
     lVar6 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar5 + ((longlong)pcVar4 - (longlong)param_1);
+      pcVar1 = pcVar5 + ((longlong)pcVar4 - (longlong)imageName);
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       if (lVar6 == 0) goto LAB_1417ab2fe;
@@ -1174,7 +1176,7 @@ bool __cdecl Stream_ImageRecord_FindExistingRecord(char *param_1,uint *param_2)
       lVar6 = lVar6 + -1;
       if (*pcVar1 == '\0') {
 LAB_1417ab2fe:
-        *param_2 = uVar3;
+        *outIndex = uVar3;
         return true;
       }
     }
@@ -1189,7 +1191,7 @@ LAB_1417ab2fe:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *param_1,uint *param_2)
+bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *image,uint *outRecordIndex)
 
 {
   uint uVar1;
@@ -1199,12 +1201,12 @@ bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *param_1,uint *param_2)
   ulonglong uVar5;
   
   uVar1 = s_streamImageTracking.recordCount;
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x314
                        ,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (outRecordIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x315
                        ,ASSERT_TYPE_ASSERT,"(outRecordIndex)","%s");
@@ -1212,13 +1214,13 @@ bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *param_1,uint *param_2)
   uVar5 = (ulonglong)s_streamImageTracking.recordCount;
   if (s_streamImageTracking.recordCount == 0x14000) {
     Com_PrintError(0x10,"ImageReporting: Not enough record slots. %s is being dropped.\n");
-    *param_2 = 0;
+    *outRecordIndex = 0;
     return false;
   }
   lVar4 = -1;
   do {
     lVar4 = lVar4 + 1;
-  } while (param_1->name[lVar4] != '\0');
+  } while (image->name[lVar4] != '\0');
   if ((uint)lVar4 < 0x500000 - s_streamImageTracking.recordNameBufIndex) {
     uVar3 = s_streamImageTracking.recordCount + 1;
     if (0x13fff < s_streamImageTracking.recordCount) {
@@ -1243,7 +1245,7 @@ bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *param_1,uint *param_2)
     }
     s_streamImageTracking.recordCount = uVar3;
     Core_strcpy(s_streamImageTracking.recordNameBuf + s_streamImageTracking.recordNameBufIndex,
-                (ulonglong)(0x500000 - s_streamImageTracking.recordNameBufIndex),param_1->name);
+                (ulonglong)(0x500000 - s_streamImageTracking.recordNameBufIndex),image->name);
     s_streamImageTracking.record[uVar5].imageNameOffset = s_streamImageTracking.recordNameBufIndex;
     s_streamImageTracking.recordNameBufIndex =
          s_streamImageTracking.recordNameBufIndex + 1 + (uint)lVar4;
@@ -1254,13 +1256,13 @@ bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *param_1,uint *param_2)
                          "( s_streamImageTracking.recordNameBufIndex ) <= ( sizeof( s_streamImageTracking.recordNameBuf ) )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    *param_2 = uVar1;
+    *outRecordIndex = uVar1;
     bVar2 = true;
   }
   else {
     Com_PrintError(0x10,"ImageReporting: Not enough string buffer space. %s is being dropped.\n");
     bVar2 = false;
-    *param_2 = 0;
+    *outRecordIndex = 0;
   }
   return bVar2;
 }
@@ -1271,7 +1273,7 @@ bool __cdecl Stream_ImageRecord_CreateNewRecord(GfxImage *param_1,uint *param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_2)
+bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *image,uint imageIndex)
 
 {
   char *pcVar1;
@@ -1283,36 +1285,36 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
   ulonglong uVar7;
   ulonglong uVar8;
   longlong lVar9;
-  uint uVar10;
-  longlong lVar11;
+  uint imagePartIndex;
+  longlong lVar10;
+  ushort *puVar11;
   ushort *puVar12;
-  ushort *puVar13;
-  StreamImageRecord *pSVar14;
-  StreamImageRecord *pSVar15;
-  uint *puVar16;
+  StreamImageRecord *imageRecord;
+  StreamImageRecord *pSVar13;
+  uint *puVar14;
   uint local_48;
   uint local_44;
   StreamImageRecord *local_40;
   
-  local_44 = param_2;
-  if (0x13fff < param_2) {
+  local_44 = imageIndex;
+  if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x36e
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( imageIndex ) < (unsigned)( IMAGE_POOL_SIZE )",
                        "imageIndex doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x36f
                        ,ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x370
                        ,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  bVar3 = Stream_ImageRecord_FindExistingRecord(param_1->name,&local_48);
+  bVar3 = Stream_ImageRecord_FindExistingRecord(image->name,&local_48);
   if (bVar3) {
     uVar7 = (ulonglong)local_48;
     if (0x13fff < local_48) {
@@ -1326,7 +1328,7 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
     }
     local_40 = s_streamImageTracking.record + uVar7;
     pcVar5 = Stream_ImageRecord_GetImageName(local_40);
-    if (param_1->name == (char *)0x0) {
+    if (image->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1336,10 +1338,10 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar11 = (longlong)param_1->name - (longlong)pcVar5;
+    lVar10 = (longlong)image->name - (longlong)pcVar5;
     lVar9 = 0x7fffffff;
     do {
-      pcVar1 = pcVar5 + lVar11;
+      pcVar1 = pcVar5 + lVar10;
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       if (lVar9 == 0) break;
@@ -1352,19 +1354,19 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
       }
       lVar9 = lVar9 + -1;
     } while (*pcVar1 != '\0');
-    puVar13 = s_streamImageTracking.record[uVar7].texLength;
+    puVar12 = s_streamImageTracking.record[uVar7].texLength;
     lVar9 = 4;
-    puVar12 = &param_1->streams[0].height;
+    puVar11 = &image->streams[0].height;
     do {
-      lVar11 = (longlong)
-               SQRT((float)*puVar12 * (float)*puVar12 + (float)puVar12[-1] * (float)puVar12[-1]);
-      uVar6 = (uint)lVar11;
+      lVar10 = (longlong)
+               SQRT((float)*puVar11 * (float)*puVar11 + (float)puVar11[-1] * (float)puVar11[-1]);
+      uVar6 = (uint)lVar10;
       if (0xffff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (*puVar13 != (ushort)lVar11) {
+      if (*puVar12 != (ushort)lVar10) {
         if (uVar6 < 0x10000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp"
@@ -1376,15 +1378,15 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      puVar13 = puVar13 + 1;
-      puVar12 = puVar12 + 0x14;
+      puVar12 = puVar12 + 1;
+      puVar11 = puVar11 + 0x14;
       lVar9 = lVar9 + -1;
     } while (lVar9 != 0);
     uVar7 = (ulonglong)local_48;
-    pSVar15 = local_40;
+    pSVar13 = local_40;
   }
   else {
-    bVar3 = Stream_ImageRecord_CreateNewRecord(param_1,&local_48);
+    bVar3 = Stream_ImageRecord_CreateNewRecord(image,&local_48);
     if (!bVar3) {
       Com_PrintError(0x10,
                      "*********************************************************************************************\n"
@@ -1407,11 +1409,11 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
                          "recordIndex doesn\'t index ARRAY_COUNT( s_streamImageTracking.record )\n\t%i not in [0, %i)"
                         );
     }
-    pSVar14 = s_streamImageTracking.record + uVar7;
-    local_40 = pSVar14;
-    pcVar5 = Stream_ImageRecord_GetImageName(pSVar14);
-    pSVar15 = local_40;
-    if (param_1->name == (char *)0x0) {
+    imageRecord = s_streamImageTracking.record + uVar7;
+    local_40 = imageRecord;
+    pcVar5 = Stream_ImageRecord_GetImageName(imageRecord);
+    pSVar13 = local_40;
+    if (image->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1421,10 +1423,10 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar11 = (longlong)param_1->name - (longlong)pcVar5;
+    lVar10 = (longlong)image->name - (longlong)pcVar5;
     lVar9 = 0x7fffffff;
     do {
-      pcVar1 = pcVar5 + lVar11;
+      pcVar1 = pcVar5 + lVar10;
       cVar2 = *pcVar5;
       pcVar5 = pcVar5 + 1;
       if (lVar9 == 0) break;
@@ -1437,28 +1439,28 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
       }
       lVar9 = lVar9 + -1;
     } while (*pcVar1 != '\0');
-    if (pSVar14 == (StreamImageRecord *)0x0) {
+    if (imageRecord == (StreamImageRecord *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x33e,ASSERT_TYPE_ASSERT,"(imageRecord)","%s");
     }
-    puVar13 = &param_1->streams[0].height;
+    puVar12 = &image->streams[0].height;
     lVar9 = 4;
-    puVar16 = s_streamImageTracking.record[uVar7].highestPriorities;
-    puVar12 = s_streamImageTracking.record[uVar7].texLength;
+    puVar14 = s_streamImageTracking.record[uVar7].highestPriorities;
+    puVar11 = s_streamImageTracking.record[uVar7].texLength;
     do {
-      *puVar16 = 0xffffffff;
-      lVar11 = (longlong)
-               SQRT((float)puVar13[-1] * (float)puVar13[-1] + (float)*puVar13 * (float)*puVar13);
-      if (0xffff < (uint)lVar11) {
+      *puVar14 = 0xffffffff;
+      lVar10 = (longlong)
+               SQRT((float)puVar12[-1] * (float)puVar12[-1] + (float)*puVar12 * (float)*puVar12);
+      if (0xffff < (uint)lVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *puVar12 = (ushort)lVar11;
-      puVar16 = puVar16 + 1;
-      puVar12 = puVar12 + 1;
-      puVar13 = puVar13 + 0x14;
+      *puVar11 = (ushort)lVar10;
+      puVar14 = puVar14 + 1;
+      puVar11 = puVar11 + 1;
+      puVar12 = puVar12 + 0x14;
       lVar9 = lVar9 + -1;
     } while (lVar9 != 0);
     uVar7 = (ulonglong)local_48;
@@ -1496,10 +1498,10 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
     s_streamImageTracking.recordHashTable[uVar8] = local_48;
   }
   uVar6 = local_44;
-  uVar10 = 0;
-  puVar16 = pSVar15->highestPriorities;
+  imagePartIndex = 0;
+  puVar14 = pSVar13->highestPriorities;
   while( true ) {
-    uVar4 = Stream_GetImageFlatPartIndex(uVar6,uVar10);
+    uVar4 = Stream_GetImageFlatPartIndex(uVar6,imagePartIndex);
     if (0x4ffff < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -1525,16 +1527,16 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
                          "( s_streamImageTracking.curHighestPriority[flatIndex] ) != ( S_STREAM_IMAGE_REPORT_INVALID )"
                          ,"%s != %s\n\t%i, %i");
     }
-    Stream_GetImageFlatPartIndex(uVar6,uVar10);
+    Stream_GetImageFlatPartIndex(uVar6,imagePartIndex);
     if (s_streamImageTracking.curHighestPriority[uVar4] == 1) break;
-    if ((*puVar16 == 1) && (s_streamImageTracking.curHighestPriority[uVar4] != 1)) {
+    if ((*puVar14 == 1) && (s_streamImageTracking.curHighestPriority[uVar4] != 1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x3bd,ASSERT_TYPE_ASSERT,
                          "( s_streamImageTracking.curHighestPriority[flatIndex] ) == ( S_STREAM_IMAGE_REPORT_NOT_STREAMED )"
                          ,"%s == %s\n\t%i, %i");
     }
-    if (3 < uVar10) {
+    if (3 < imagePartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x3c2,ASSERT_TYPE_ASSERT,
@@ -1543,8 +1545,8 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
                          "imagePartIndex doesn\'t index ARRAY_COUNT( imageRecord->highestPriorities )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_streamImageTracking.curHighestPriority[uVar4] < *puVar16) {
-      *puVar16 = s_streamImageTracking.curHighestPriority[uVar4];
+    if (s_streamImageTracking.curHighestPriority[uVar4] < *puVar14) {
+      *puVar14 = s_streamImageTracking.curHighestPriority[uVar4];
       if (0x9ff < (uint)(uVar7 >> 5)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
@@ -1557,11 +1559,11 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
       s_streamImageTracking.recordDirty[uVar7 >> 5] =
            s_streamImageTracking.recordDirty[uVar7 >> 5] | 0x80000000U >> ((byte)uVar7 & 0x1f);
     }
-    uVar10 = uVar10 + 1;
-    puVar16 = puVar16 + 1;
+    imagePartIndex = imagePartIndex + 1;
+    puVar14 = puVar14 + 1;
     s_streamImageTracking.curReportedImages[uVar4 >> 5] =
          s_streamImageTracking.curReportedImages[uVar4 >> 5] | 0x80000000U >> ((byte)uVar4 & 0x1f);
-    if (3 < uVar10) {
+    if (3 < imagePartIndex) {
       return true;
     }
   }
@@ -1579,7 +1581,7 @@ bool __cdecl Stream_ImageRecord_AddImageDataRecord(GfxImage *param_1,uint param_
 
 bool __cdecl
 Stream_ImageRecord_ReportImageToBlackbox
-          (uint param_1,StreamImageRecord *param_2,StreamImageReportHeader *param_3)
+          (uint recordIndex,StreamImageRecord *imageRecord,StreamImageReportHeader *r_header)
 
 {
   dvar_t *pdVar1;
@@ -1587,7 +1589,7 @@ Stream_ImageRecord_ReportImageToBlackbox
   BB_PRINT_REASON BVar3;
   int local_res20;
   
-  if (param_2 == (StreamImageRecord *)0x0) {
+  if (imageRecord == (StreamImageRecord *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x498
                        ,ASSERT_TYPE_ASSERT,"(imageRecord)","%s");
@@ -1606,7 +1608,7 @@ LAB_1417ac151:
      (bVar2 = Stream_ImageRecord_AllowCollection(), bVar2)) {
     bVar2 = BB_IsInitializedAndActive();
     if (bVar2) {
-      Stream_ImageRecord_GetImageName(param_2);
+      Stream_ImageRecord_GetImageName(imageRecord);
       BVar3 = BB_Print(-1,"stream_image_priorities",
                        "version %i name %s platform %u build %u report_id %u sequence_id %u size_base %i pri_base %u load_base %i size_low %i pri_low %u load_low %i size_mid %i pri_mid %u load_mid %i size_hi %i pri_hi %u load_hi %i"
                       );
@@ -1795,8 +1797,8 @@ void __cdecl Stream_ImageRecord_CommitRecords(void)
   bool bVar4;
   int iVar5;
   longlong lVar6;
-  uint uVar7;
-  uint *puVar8;
+  uint recordIndex;
+  uint *puVar7;
   StreamImageReportHeader local_res8 [4];
   
   bVar4 = Stream_ImageRecord_AllowReporting();
@@ -1820,7 +1822,7 @@ void __cdecl Stream_ImageRecord_CommitRecords(void)
         Com_Printf(0x10,
                    "ImageReporting: Starting Blackbox Report. Version %i, Plat %u, Build %u, Report %i\n"
                   );
-        uVar7 = 0;
+        recordIndex = 0;
         if (s_streamImageTracking.recordCount != 0) {
           do {
             bVar4 = Stream_ImageRecord_AllowReporting();
@@ -1831,7 +1833,7 @@ void __cdecl Stream_ImageRecord_CommitRecords(void)
               break;
             }
             bVar4 = Stream_ImageRecord_ReportImageToBlackbox
-                              (uVar7,s_streamImageTracking.record + uVar7,local_res8);
+                              (recordIndex,s_streamImageTracking.record + recordIndex,local_res8);
             if (!bVar4) {
               Com_PrintError(0x10,
                              "*********************************************************************************************\n"
@@ -1844,8 +1846,8 @@ void __cdecl Stream_ImageRecord_CommitRecords(void)
                             );
               break;
             }
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < s_streamImageTracking.recordCount);
+            recordIndex = recordIndex + 1;
+          } while (recordIndex < s_streamImageTracking.recordCount);
         }
         BB_NetworkFlush();
         rdtsc();
@@ -1861,10 +1863,10 @@ void __cdecl Stream_ImageRecord_CommitRecords(void)
     Com_Printf(0x10,"ImageReporting: Skipped commit of %i records\n");
   }
 LAB_1417aa56e:
-  puVar8 = s_streamImageTracking.recordHashTable;
+  puVar7 = s_streamImageTracking.recordHashTable;
   for (lVar6 = 0x14009; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *puVar8 = 0xffffffff;
-    puVar8 = puVar8 + 1;
+    *puVar7 = 0xffffffff;
+    puVar7 = puVar7 + 1;
   }
   memset(s_streamImageTracking.recordDirty,0,0x2800);
   s_streamImageTracking.recordCount = 0;
@@ -2024,34 +2026,34 @@ void __cdecl Stream_ImageRecord_WaitForReportComplete(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_ImageRecord_EnumCallback(XAssetHeader param_1,void *param_2)
+void __cdecl Stream_ImageRecord_EnumCallback(XAssetHeader header,void *data)
 
 {
   uint uVar1;
+  uint imageIndex;
   uint uVar2;
-  uint uVar3;
   
-  uVar2 = DB_GetGfxImageIndex(param_1.image);
-  if (0x13fff < uVar2) {
+  imageIndex = DB_GetGfxImageIndex(header.image);
+  if (0x13fff < imageIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x5cf
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( IMAGE_POOL_SIZE )",
                        "index doesn\'t index IMAGE_POOL_SIZE\n\t%i not in [0, %i)");
   }
-  uVar1 = s_streamImageTracking.curHighestPriority[uVar2 * 4];
-  Stream_ImageRecord_CheckPriority(uVar2);
-  uVar3 = (param_1.mayhem)->numModels >> 6;
+  uVar1 = s_streamImageTracking.curHighestPriority[imageIndex * 4];
+  Stream_ImageRecord_CheckPriority(imageIndex);
+  uVar2 = (header.mayhem)->numModels >> 6;
   if (1 < uVar1) {
-    if ((uVar3 & 1) == 0) {
+    if ((uVar2 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",
                          0x364,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))",
                          "%s\n\tAll reported images should be streamed");
     }
-    Stream_ImageRecord_AddImageDataRecord(param_1.image,uVar2);
+    Stream_ImageRecord_AddImageDataRecord(header.image,imageIndex);
     return;
   }
-  if ((uVar3 & 1) != 0) {
+  if ((uVar2 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x360
                        ,ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))",
@@ -2319,12 +2321,12 @@ void __cdecl Stream_ImageRecord_ErrorCleanup(void)
 /* WARNING: Removing unreachable block (ram,0x0001417ad760) */
 /* WARNING: Removing unreachable block (ram,0x0001417ad71e) */
 
-void __cdecl Stream_ImageRecord_Thread(uint param_1)
+void __cdecl Stream_ImageRecord_Thread(uint threadContext)
 
 {
   bool bVar1;
   
-  if (param_1 != 0x1b) {
+  if (threadContext != 0x1b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_image_record.cpp",0x64a
                        ,ASSERT_TYPE_ASSERT,"( threadContext ) == ( THREAD_CONTEXT_IMAGE_RECORD )",

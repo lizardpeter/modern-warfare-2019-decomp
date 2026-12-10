@@ -2,23 +2,23 @@
 
 // 14153F490  MT_NodeInfoString  (script/scr_memorytree.cpp:128)
 
-char * __cdecl MT_NodeInfoString(uint param_1)
+char * __cdecl MT_NodeInfoString(uint nodeNum)
 
 {
   char *pcVar1;
   RefString *pRVar2;
   
-  if (scrMemTreeDebugGlob.mt_usage[param_1] == '\0') {
+  if (scrMemTreeDebugGlob.mt_usage[nodeNum] == '\0') {
     pcVar1 = "<FREE>";
   }
   else {
-    pRVar2 = GetRefString(param_1);
+    pRVar2 = GetRefString(nodeNum);
     if (pRVar2 == (RefString *)0x0) {
-      SL_DebugConvertToString(param_1);
+      SL_DebugConvertToString(nodeNum);
       pcVar1 = va("%s: \'%s\' (%d)");
     }
     else {
-      SL_DebugConvertToString(param_1);
+      SL_DebugConvertToString(nodeNum);
       pcVar1 = va("%s: \'%s\' (%d, %d)");
     }
   }
@@ -30,20 +30,20 @@ char * __cdecl MT_NodeInfoString(uint param_1)
 // global scrMemTreePub 14d933380 HighGlobal scrMemTreePub_t (8)
 // ptradd PTRADD 14d933380 -1 1
 
-RefString * __cdecl GetRefString(uint param_1)
+RefString * __cdecl GetRefString(uint stringValue)
 
 {
-  if (param_1 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( stringValue )","%s");
   }
-  if (0x7fffff < param_1 << 4) {
+  if (0x7fffff < stringValue << 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                        ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
   }
-  return (RefString *)(scrMemTreePub.mt_buffer + (param_1 << 4));
+  return (RefString *)(scrMemTreePub.mt_buffer + (stringValue << 4));
 }
 
 
@@ -60,8 +60,8 @@ void __cdecl MT_DumpTree(void)
   uchar *puVar2;
   longlong lVar3;
   int iVar4;
-  uint uVar5;
-  int iVar6;
+  uint nodeNum;
+  int iVar5;
   undefined1 auStackY_d8 [32];
   int local_98 [28];
   ulonglong local_28;
@@ -71,15 +71,15 @@ void __cdecl MT_DumpTree(void)
   Com_Printf(0x17,"********************************\n");
   iVar4 = 0;
   puVar2 = scrMemTreeDebugGlob.mt_usage_size;
-  iVar6 = 0;
-  uVar5 = 0;
+  iVar5 = 0;
+  nodeNum = 0;
   do {
     bVar1 = ((scrMemTreeDebugGlob_t *)(puVar2 + -0x80000))->mt_usage[0];
     if (bVar1 != 0) {
-      MT_NodeInfoString(uVar5);
+      MT_NodeInfoString(nodeNum);
       Com_Printf(0x17,"%s\n");
       iVar4 = iVar4 + 1;
-      iVar6 = iVar6 + (1 << (*puVar2 & 0x1f));
+      iVar5 = iVar5 + (1 << (*puVar2 & 0x1f));
       if (0x1b < bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",199,
@@ -88,15 +88,15 @@ void __cdecl MT_DumpTree(void)
       }
       local_98[bVar1] = local_98[bVar1] + (1 << (*puVar2 & 0x1f));
     }
-    uVar5 = uVar5 + 1;
+    nodeNum = nodeNum + 1;
     puVar2 = puVar2 + 1;
-  } while (uVar5 < 0x80000);
+  } while (nodeNum < 0x80000);
   if (scrMemTreeGlob.totalAlloc != iVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"( scrMemTreeGlob.totalAlloc == totalAlloc )","%s");
   }
-  if (scrMemTreeGlob.totalAllocBuckets != iVar6) {
+  if (scrMemTreeGlob.totalAllocBuckets != iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,
@@ -126,32 +126,32 @@ void __cdecl MT_DumpTreeToCSV(void)
 
 {
   byte bVar1;
-  fileHandle_t fVar2;
-  ulonglong uVar3;
-  scr_string_t sVar5;
-  int *piVar6;
-  uchar *puVar7;
-  longlong lVar8;
+  fileHandle_t h;
+  ulonglong uVar2;
+  scr_string_t stringValue;
+  int *piVar4;
+  uchar *puVar5;
+  longlong lVar6;
   undefined1 auStackY_4e8 [32];
   int local_498 [28];
   char local_428 [1024];
   ulonglong local_28;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_4e8;
   Sys_GetTimeAsSeconds();
   Com_sprintf<1024>(&local_428,"memorytree_%i.csv");
   Com_Printf(0xf,"MT_DumpTreeToCSV: Opening file \"%s\" for writing.\n");
-  fVar2 = FS_FOpenTextFileWrite(local_428);
-  if (fVar2.handle.handle == -1) {
+  h = FS_FOpenTextFileWrite(local_428);
+  if (h.handle.handle == -1) {
     Com_PrintError(0xf,"MT_DumpTreeToCSV: Couldn\'t open file \"%s\" for writing.\n");
   }
   else {
     memset(local_498,0,0x70);
-    puVar7 = scrMemTreeDebugGlob.mt_usage_size;
-    sVar5 = 0;
+    puVar5 = scrMemTreeDebugGlob.mt_usage_size;
+    stringValue = 0;
     do {
-      bVar1 = ((scrMemTreeDebugGlob_t *)(puVar7 + -0x80000))->mt_usage[0];
+      bVar1 = ((scrMemTreeDebugGlob_t *)(puVar5 + -0x80000))->mt_usage[0];
       if (bVar1 != 0) {
         if (0x1b < bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -160,7 +160,7 @@ void __cdecl MT_DumpTreeToCSV(void)
                              "(unsigned)( type ) < (unsigned)( MT_TYPE_COUNT )",
                              "type doesn\'t index MT_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        if (0x7ffff < sVar5) {
+        if (0x7ffff < stringValue) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x99
                              ,ASSERT_TYPE_ASSERT,
@@ -169,16 +169,16 @@ void __cdecl MT_DumpTreeToCSV(void)
                              "nodeNum doesn\'t index scrMemTreeDebugGlob.mt_usage\n\t%i not in [0, %i)"
                             );
         }
-        GetRefString(sVar5);
-        SL_DebugConvertToString(sVar5);
+        GetRefString(stringValue);
+        SL_DebugConvertToString(stringValue);
         Com_sprintf_truncate(local_428,0x400,"%s,%s,%d,%d\n");
-        uVar4 = 0xffffffffffffffff;
+        uVar3 = 0xffffffffffffffff;
         do {
-          uVar3 = uVar4 + 1;
-          lVar8 = uVar4 + 1;
-          uVar4 = uVar3;
-        } while (local_428[lVar8] != '\0');
-        FS_Write(local_428,uVar3 & 0xffffffff,fVar2);
+          uVar2 = uVar3 + 1;
+          lVar6 = uVar3 + 1;
+          uVar3 = uVar2;
+        } while (local_428[lVar6] != '\0');
+        FS_Write(local_428,uVar2 & 0xffffffff,h);
         if (0x1b < bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",
@@ -186,26 +186,26 @@ void __cdecl MT_DumpTreeToCSV(void)
                              "(unsigned)( type ) < (unsigned)( MT_TYPE_COUNT )",
                              "type doesn\'t index MT_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        local_498[bVar1] = local_498[bVar1] + (1 << (*puVar7 & 0x1f));
+        local_498[bVar1] = local_498[bVar1] + (1 << (*puVar5 & 0x1f));
       }
-      sVar5 = sVar5 + 1;
-      puVar7 = puVar7 + 1;
-    } while (sVar5 < 0x80000);
-    FS_Printf(fVar2,"********************************\n");
-    piVar6 = local_498;
-    lVar8 = 0x1b;
+      stringValue = stringValue + 1;
+      puVar5 = puVar5 + 1;
+    } while (stringValue < 0x80000);
+    FS_Printf(h,"********************************\n");
+    piVar4 = local_498;
+    lVar6 = 0x1b;
     do {
-      piVar6 = piVar6 + 1;
-      if (*piVar6 != 0) {
-        FS_Printf(fVar2,"allocated,%s,%d,%d\n");
+      piVar4 = piVar4 + 1;
+      if (*piVar4 != 0) {
+        FS_Printf(h,"allocated,%s,%d,%d\n");
       }
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    FS_Printf(fVar2,"********************************\n");
-    FS_Printf(fVar2,"total memory alloc buckets: %d (%d%%) (%d instances)\n");
-    FS_Printf(fVar2,"peak memory alloc buckets: %d (%d%%) (%d instances)\n");
-    FS_Printf(fVar2,"total memory free buckets: %d (%d%%)\n");
-    FS_FCloseFile(fVar2);
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    FS_Printf(h,"********************************\n");
+    FS_Printf(h,"total memory alloc buckets: %d (%d%%) (%d instances)\n");
+    FS_Printf(h,"peak memory alloc buckets: %d (%d%%) (%d instances)\n");
+    FS_Printf(h,"total memory free buckets: %d (%d%%)\n");
+    FS_FCloseFile(h);
     Com_Printf(0xf,"MT_DumpTreeToCSV: Done writing file.\n");
   }
   return;
@@ -305,46 +305,46 @@ void __cdecl MT_Init(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl MT_Error(char *param_1,ulong64 param_2)
+void __cdecl MT_Error(char *funcName,ulong64 numBytes)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   MT_DumpTree();
-  truncate_cast<int,unsigned___int64>(param_2);
+  truncate_cast<int,unsigned___int64>(numBytes);
   Com_Printf(0x17,"%s: failed memory allocation of %d bytes for script usage\n");
   bVar1 = Sys_IsServerThread();
   if (!bVar1) {
-    truncate_cast<int,unsigned___int64>(param_2);
+    truncate_cast<int,unsigned___int64>(numBytes);
     Sys_Error((ObfuscateErrorText)0x14409d410);
     return;
   }
-  psVar2 = ScriptContext_Server();
-  Scr_TerminalError(COM_ERR_3914,psVar2,"failed memory allocation for script usage");
+  scrContext = ScriptContext_Server();
+  Scr_TerminalError(COM_ERR_3914,scrContext,"failed memory allocation for script usage");
   return;
 }
 
 
 // 14153F260  MT_GetSize  (script/scr_memorytree.cpp:432)
 
-uint __cdecl MT_GetSize(ulong64 param_1)
+uint __cdecl MT_GetSize(ulong64 numBytes)
 
 {
   code *pcVar1;
   int iVar2;
   uint uVar3;
   
-  if (param_1 == 0) {
+  if (numBytes == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"( numBytes > 0 )","%s");
   }
-  if (param_1 < 0x20000) {
-    iVar2 = truncate_cast<int,unsigned___int64>((param_1 + 0xf >> 4) - 1);
+  if (numBytes < 0x20000) {
+    iVar2 = truncate_cast<int,unsigned___int64>((numBytes + 0xf >> 4) - 1);
     return 0x20 - LZCOUNT(iVar2);
   }
-  MT_Error("MT_GetSize: max allocation exceeded",param_1);
+  MT_Error("MT_GetSize: max allocation exceeded",numBytes);
   pcVar1 = (code *)swi(3);
   uVar3 = (*pcVar1)();
   return uVar3;
@@ -376,7 +376,7 @@ uint __cdecl MT_GetSize(ulong64 param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl MT_AllocIndex(ulong64 param_1,int param_2)
+uint __cdecl MT_AllocIndex(ulong64 numBytes,int type)
 
 {
   long *plVar1;
@@ -385,16 +385,16 @@ uint __cdecl MT_AllocIndex(ulong64 param_1,int param_2)
   bool bVar4;
   uint uVar5;
   int iVar6;
-  scrContext_t *psVar7;
+  scrContext_t *scrContext;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  int iVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  int iVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  uint uVar12;
   
   Profile_Begin(0x1d5);
-  uVar5 = MT_GetSize(param_1);
+  uVar5 = MT_GetSize(numBytes);
   if (0x13 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x1d6,
@@ -409,97 +409,97 @@ uint __cdecl MT_AllocIndex(ulong64 param_1,int param_2)
                        "offset doesn\'t index MEMORY_NODE_COUNT >> 5\n\t%i not in [0, %i)");
   }
   bVar3 = (byte)uVar5;
-  uVar8 = uVar2;
+  uVar7 = uVar2;
   if (uVar5 == 0) {
     do {
-      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar8;
-      uVar13 = *plVar1;
-      iVar10 = LZCOUNT(uVar13);
-      if (iVar10 != 0x20) {
+      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar7;
+      uVar12 = *plVar1;
+      iVar9 = LZCOUNT(uVar12);
+      if (iVar9 != 0x20) {
         LOCK();
-        uVar9 = *plVar1;
-        if (uVar13 == uVar9) {
-          *plVar1 = ~(0x80000000U >> ((byte)iVar10 & 0x1f)) & uVar13;
+        uVar8 = *plVar1;
+        if (uVar12 == uVar8) {
+          *plVar1 = ~(0x80000000U >> ((byte)iVar9 & 0x1f)) & uVar12;
         }
         UNLOCK();
-        if (uVar13 == uVar9) goto LAB_14153e0bd;
+        if (uVar12 == uVar8) goto LAB_14153e0bd;
       }
-      uVar8 = uVar8 + 1 & 0x3fff;
-    } while (uVar8 != uVar2);
+      uVar7 = uVar7 + 1 & 0x3fff;
+    } while (uVar7 != uVar2);
   }
   else if (uVar5 == 1) {
     do {
-      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar8;
-      uVar13 = *plVar1;
-      iVar10 = LZCOUNT((uVar13 & 0xd5555555) * 2 & uVar13);
-      if (iVar10 != 0x20) {
+      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar7;
+      uVar12 = *plVar1;
+      iVar9 = LZCOUNT((uVar12 & 0xd5555555) * 2 & uVar12);
+      if (iVar9 != 0x20) {
         LOCK();
-        uVar9 = *plVar1;
-        if (uVar13 == uVar9) {
-          *plVar1 = ~(0xc0000000U >> ((byte)iVar10 & 0x1f)) & uVar13;
+        uVar8 = *plVar1;
+        if (uVar12 == uVar8) {
+          *plVar1 = ~(0xc0000000U >> ((byte)iVar9 & 0x1f)) & uVar12;
         }
         UNLOCK();
-        if (uVar13 == uVar9) goto LAB_14153e0bd;
+        if (uVar12 == uVar8) goto LAB_14153e0bd;
       }
-      uVar8 = uVar8 + 1 & 0x3fff;
-    } while (uVar8 != uVar2);
+      uVar7 = uVar7 + 1 & 0x3fff;
+    } while (uVar7 != uVar2);
   }
   else if (uVar5 == 2) {
     do {
-      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar8;
-      uVar13 = *plVar1;
-      uVar9 = uVar13 * 2 & uVar13;
-      iVar10 = LZCOUNT((uVar9 & 0xe2222222) << 2 & uVar9);
-      if (iVar10 != 0x20) {
+      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar7;
+      uVar12 = *plVar1;
+      uVar8 = uVar12 * 2 & uVar12;
+      iVar9 = LZCOUNT((uVar8 & 0xe2222222) << 2 & uVar8);
+      if (iVar9 != 0x20) {
         LOCK();
-        uVar9 = *plVar1;
-        if (uVar13 == uVar9) {
-          *plVar1 = ~(0xf0000000U >> ((byte)iVar10 & 0x1f)) & uVar13;
+        uVar8 = *plVar1;
+        if (uVar12 == uVar8) {
+          *plVar1 = ~(0xf0000000U >> ((byte)iVar9 & 0x1f)) & uVar12;
         }
         UNLOCK();
-        if (uVar13 == uVar9) goto LAB_14153e0bd;
+        if (uVar12 == uVar8) goto LAB_14153e0bd;
       }
-      uVar8 = uVar8 + 1 & 0x3fff;
-    } while (uVar8 != uVar2);
+      uVar7 = uVar7 + 1 & 0x3fff;
+    } while (uVar7 != uVar2);
   }
   else if (uVar5 == 3) {
     do {
-      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar8;
-      uVar13 = *plVar1;
-      uVar9 = uVar13 * 2 & uVar13;
-      uVar9 = uVar9 & uVar9 * 4;
-      iVar10 = LZCOUNT((uVar9 & 0xf8080808) << 4 & uVar9);
-      if (iVar10 != 0x20) {
+      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar7;
+      uVar12 = *plVar1;
+      uVar8 = uVar12 * 2 & uVar12;
+      uVar8 = uVar8 & uVar8 * 4;
+      iVar9 = LZCOUNT((uVar8 & 0xf8080808) << 4 & uVar8);
+      if (iVar9 != 0x20) {
         LOCK();
-        uVar9 = *plVar1;
-        if (uVar13 == uVar9) {
-          *plVar1 = ~(0xff000000U >> ((byte)iVar10 & 0x1f)) & uVar13;
+        uVar8 = *plVar1;
+        if (uVar12 == uVar8) {
+          *plVar1 = ~(0xff000000U >> ((byte)iVar9 & 0x1f)) & uVar12;
         }
         UNLOCK();
-        if (uVar13 == uVar9) goto LAB_14153e0bd;
+        if (uVar12 == uVar8) goto LAB_14153e0bd;
       }
-      uVar8 = uVar8 + 1 & 0x3fff;
-    } while (uVar8 != uVar2);
+      uVar7 = uVar7 + 1 & 0x3fff;
+    } while (uVar7 != uVar2);
   }
   else if (uVar5 == 4) {
     do {
-      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar8;
-      uVar13 = *plVar1;
-      uVar9 = uVar13 * 2 & uVar13;
-      uVar9 = uVar9 & uVar9 * 4;
-      uVar9 = uVar9 & uVar9 << 4;
-      iVar10 = LZCOUNT((uVar9 & 0xff800080) << 8 & uVar9);
-      if (iVar10 != 0x20) {
+      plVar1 = s_scrMemTreeGlobVolatile.nodeBits + uVar7;
+      uVar12 = *plVar1;
+      uVar8 = uVar12 * 2 & uVar12;
+      uVar8 = uVar8 & uVar8 * 4;
+      uVar8 = uVar8 & uVar8 << 4;
+      iVar9 = LZCOUNT((uVar8 & 0xff800080) << 8 & uVar8);
+      if (iVar9 != 0x20) {
         LOCK();
-        uVar9 = *plVar1;
-        if (uVar13 == uVar9) {
-          *plVar1 = ~(0xffff0000U >> ((byte)iVar10 & 0x1f)) & uVar13;
+        uVar8 = *plVar1;
+        if (uVar12 == uVar8) {
+          *plVar1 = ~(0xffff0000U >> ((byte)iVar9 & 0x1f)) & uVar12;
         }
         UNLOCK();
-        if (uVar13 == uVar9) {
+        if (uVar12 == uVar8) {
 LAB_14153e0bd:
-          scrMemTreeGlob.head[uVar5] = uVar8;
-          uVar5 = uVar8 * 0x20 + iVar10;
+          scrMemTreeGlob.head[uVar5] = uVar7;
+          uVar5 = uVar7 * 0x20 + iVar9;
           LOCK();
           scrMemTreeGlob.totalAlloc = scrMemTreeGlob.totalAlloc + 1;
           UNLOCK();
@@ -507,17 +507,17 @@ LAB_14153e0bd:
           scrMemTreeGlob.totalAllocBuckets =
                scrMemTreeGlob.totalAllocBuckets + (1 << (bVar3 & 0x1f));
           UNLOCK();
-          iVar10 = scrMemTreeGlob.totalAlloc;
+          iVar9 = scrMemTreeGlob.totalAlloc;
           if (scrMemTreeGlob.totalAlloc < scrMemTreeGlob.totalAllocMax) {
-            iVar10 = scrMemTreeGlob.totalAllocMax;
+            iVar9 = scrMemTreeGlob.totalAllocMax;
           }
           iVar6 = scrMemTreeGlob.totalAllocBuckets;
           if (scrMemTreeGlob.totalAllocBuckets < scrMemTreeGlob.totalAllocBucketsMax) {
             iVar6 = scrMemTreeGlob.totalAllocBucketsMax;
           }
-          scrMemTreeGlob.totalAllocMax = iVar10;
+          scrMemTreeGlob.totalAllocMax = iVar9;
           scrMemTreeGlob.totalAllocBucketsMax = iVar6;
-          if (param_2 == 0) {
+          if (type == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",
                                0x27e,ASSERT_TYPE_ASSERT,"( type )","%s");
@@ -531,7 +531,7 @@ LAB_14153e0bd:
           }
           if (scrMemTreeDebugGlob.mt_usage[uVar5] == '\0') {
             if (scrMemTreeDebugGlob.mt_usage_size[uVar5] == '\0') {
-              scrMemTreeDebugGlob.mt_usage[uVar5] = (uchar)param_2;
+              scrMemTreeDebugGlob.mt_usage[uVar5] = (uchar)type;
               scrMemTreeDebugGlob.mt_usage_size[uVar5] = bVar3;
               Profile_EndInternal((double *)0x0);
               return uVar5;
@@ -551,63 +551,63 @@ LAB_14153e0bd:
                              "%s\n\t( MT_NodeInfoString( nodeNum ) ) = %s");
         }
       }
-      uVar8 = uVar8 + 1 & 0x3fff;
-    } while (uVar8 != uVar2);
+      uVar7 = uVar7 + 1 & 0x3fff;
+    } while (uVar7 != uVar2);
   }
   else {
-    uVar13 = 1 << (bVar3 - 5 & 0x1f);
-    iVar10 = 0;
+    uVar12 = 1 << (bVar3 - 5 & 0x1f);
+    iVar9 = 0;
     do {
-      uVar11 = 0;
-      uVar9 = uVar8;
-      if (uVar13 != 0) {
+      uVar10 = 0;
+      uVar8 = uVar7;
+      if (uVar12 != 0) {
         do {
-          if (s_scrMemTreeGlobVolatile.nodeBits[uVar9] != -1) goto LAB_14153dc23;
-          uVar11 = uVar11 + 1;
-          uVar9 = uVar9 + 1 & 0x3fff;
-        } while (uVar11 < uVar13);
+          if (s_scrMemTreeGlobVolatile.nodeBits[uVar8] != -1) goto LAB_14153dc23;
+          uVar10 = uVar10 + 1;
+          uVar8 = uVar8 + 1 & 0x3fff;
+        } while (uVar10 < uVar12);
       }
-      uVar12 = 0;
-      uVar9 = uVar8;
+      uVar11 = 0;
+      uVar8 = uVar7;
       while( true ) {
-        uVar11 = (uint)uVar12;
-        if (uVar13 <= uVar11) goto LAB_14153e0bd;
+        uVar10 = (uint)uVar11;
+        if (uVar12 <= uVar10) goto LAB_14153e0bd;
         LOCK();
-        iVar6 = s_scrMemTreeGlobVolatile.nodeBits[uVar9];
+        iVar6 = s_scrMemTreeGlobVolatile.nodeBits[uVar8];
         if (iVar6 == -1) {
-          s_scrMemTreeGlobVolatile.nodeBits[uVar9] = 0;
+          s_scrMemTreeGlobVolatile.nodeBits[uVar8] = 0;
           iVar6 = -1;
         }
         UNLOCK();
         if (iVar6 != -1) break;
-        uVar9 = uVar9 + 1 & 0x3fff;
-        uVar12 = (ulonglong)(uVar11 + 1);
+        uVar8 = uVar8 + 1 & 0x3fff;
+        uVar11 = (ulonglong)(uVar10 + 1);
       }
-      uVar9 = uVar8;
-      if (uVar11 != 0) {
+      uVar8 = uVar7;
+      if (uVar10 != 0) {
         do {
           LOCK();
-          s_scrMemTreeGlobVolatile.nodeBits[uVar9] = -1;
+          s_scrMemTreeGlobVolatile.nodeBits[uVar8] = -1;
           UNLOCK();
-          uVar9 = uVar9 + 1 & 0x3fff;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
+          uVar8 = uVar8 + 1 & 0x3fff;
+          uVar11 = uVar11 - 1;
+        } while (uVar11 != 0);
       }
 LAB_14153dc23:
-      uVar8 = uVar8 + uVar13 & 0x3fff;
-    } while (uVar8 != uVar2);
+      uVar7 = uVar7 + uVar12 & 0x3fff;
+    } while (uVar7 != uVar2);
   }
   Profile_EndInternal((double *)0x0);
   MT_DumpTree();
-  truncate_cast<int,unsigned___int64>(param_1);
+  truncate_cast<int,unsigned___int64>(numBytes);
   Com_Printf(0x17,"%s: failed memory allocation of %d bytes for script usage\n");
   bVar4 = Sys_IsServerThread();
   if (bVar4) {
-    psVar7 = ScriptContext_Server();
-    Scr_TerminalError(COM_ERR_3914,psVar7,"failed memory allocation for script usage");
+    scrContext = ScriptContext_Server();
+    Scr_TerminalError(COM_ERR_3914,scrContext,"failed memory allocation for script usage");
   }
   else {
-    truncate_cast<int,unsigned___int64>(param_1);
+    truncate_cast<int,unsigned___int64>(numBytes);
     Sys_Error((ObfuscateErrorText)0x14409d410);
   }
   return 0;
@@ -622,7 +622,7 @@ LAB_14153dc23:
 /* WARNING: Removing unreachable block (ram,0x00014153f08a) */
 /* WARNING: Removing unreachable block (ram,0x00014153ef10) */
 
-void __cdecl MT_FreeIndex(uint param_1,ulong64 param_2)
+void __cdecl MT_FreeIndex(uint nodeNum,ulong64 numBytes)
 
 {
   int iVar1;
@@ -635,13 +635,13 @@ void __cdecl MT_FreeIndex(uint param_1,ulong64 param_2)
   uint uVar8;
   
   Profile_Begin(0x1d5);
-  uVar2 = MT_GetSize(param_2);
+  uVar2 = MT_GetSize(numBytes);
   if (0x13 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"( size <= MEMORY_NODE_BITS )","%s");
   }
-  if (0x7fffe < param_1 - 1) {
+  if (0x7fffe < nodeNum - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x29f,
                        ASSERT_TYPE_ASSERT,"( nodeNum > 0 && nodeNum < MEMORY_NODE_COUNT )","%s");
@@ -663,28 +663,28 @@ void __cdecl MT_FreeIndex(uint param_1,ulong64 param_2)
   }
   scrMemTreeGlob.totalAllocMax = iVar4;
   scrMemTreeGlob.totalAllocBucketsMax = iVar1;
-  if (scrMemTreeDebugGlob.mt_usage[param_1] == '\0') {
+  if (scrMemTreeDebugGlob.mt_usage[nodeNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,"( scrMemTreeDebugGlob.mt_usage[nodeNum] )","%s");
   }
-  if (scrMemTreeDebugGlob.mt_usage_size[param_1] != uVar2) {
-    MT_NodeInfoString(param_1);
+  if (scrMemTreeDebugGlob.mt_usage_size[nodeNum] != uVar2) {
+    MT_NodeInfoString(nodeNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x2b3,
                        ASSERT_TYPE_ASSERT,
                        "( ( scrMemTreeDebugGlob.mt_usage_size[nodeNum] == size ) )",
                        "%s\n\t( MT_NodeInfoString( nodeNum ) ) = %s");
   }
-  scrMemTreeDebugGlob.mt_usage[param_1] = '\0';
-  uVar8 = param_1 >> 5;
+  scrMemTreeDebugGlob.mt_usage[nodeNum] = '\0';
+  uVar8 = nodeNum >> 5;
   uVar6 = (ulonglong)uVar8;
-  scrMemTreeDebugGlob.mt_usage_size[param_1] = '\0';
+  scrMemTreeDebugGlob.mt_usage_size[nodeNum] = '\0';
   if (uVar2 < 5) {
     LOCK();
     s_scrMemTreeGlobVolatile.nodeBits[uVar6] =
          s_scrMemTreeGlobVolatile.nodeBits[uVar6] |
-         scrMemTreeGlob.sizeBits[uVar2] >> ((byte)param_1 & 0x1f);
+         scrMemTreeGlob.sizeBits[uVar2] >> ((byte)nodeNum & 0x1f);
     UNLOCK();
   }
   else {
@@ -716,24 +716,24 @@ void __cdecl MT_FreeIndex(uint param_1,ulong64 param_2)
 
 // 14153D980  MT_Alloc  (script/scr_memorytree.cpp:736)
 
-void * __cdecl MT_Alloc(ulong64 param_1,int param_2)
+void * __cdecl MT_Alloc(ulong64 numBytes,int type)
 
 {
   uint uVar1;
   
-  uVar1 = MT_AllocIndex(param_1,param_2);
+  uVar1 = MT_AllocIndex(numBytes,type);
   return scrMemTreeGlob.nodes + uVar1;
 }
 
 
 // 14153EDB0  MT_Free  (script/scr_memorytree.cpp:742)
 
-void __cdecl MT_Free(void *param_1,ulong64 param_2)
+void __cdecl MT_Free(void *p,ulong64 numBytes)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (longlong)param_1 + -0x14d933400 >> 4;
+  uVar1 = (longlong)p + -0x14d933400 >> 4;
   if (0x7ffff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_memorytree.cpp",0x2e7,
@@ -741,21 +741,21 @@ void __cdecl MT_Free(void *param_1,ulong64 param_2)
                        "( ( (MemoryNode *) p - scrMemTreeGlob.nodes >= 0 && (MemoryNode *) p - scrMemTreeGlob.nodes < MEMORY_NODE_COUNT ) )"
                        ,"%s\n\t( (MemoryNode *) p - scrMemTreeGlob.nodes ) = 0x%llx");
   }
-  MT_FreeIndex((uint)uVar1,param_2);
+  MT_FreeIndex((uint)uVar1,numBytes);
   return;
 }
 
 
 // 14153F570  MT_Realloc  (script/scr_memorytree.cpp:750)
 
-int __cdecl MT_Realloc(ulong64 param_1,ulong64 param_2)
+int __cdecl MT_Realloc(ulong64 oldNumBytes,ulong64 newNumbytes)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = MT_GetSize(param_1);
-  uVar2 = MT_GetSize(param_2);
+  uVar1 = MT_GetSize(oldNumBytes);
+  uVar2 = MT_GetSize(newNumbytes);
   return (int)(uVar2 <= uVar1);
 }
 

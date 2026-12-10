@@ -18,10 +18,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall dwMultiFileTask::SetContext(dwMultiFileTask *this,char *param_1)
+bool __thiscall dwMultiFileTask::SetContext(dwMultiFileTask *this,char *context)
 
 {
-  Core_strcpy(this->m_context,0x10,param_1);
+  Core_strcpy(this->m_context,0x10,context);
   return true;
 }
 
@@ -30,7 +30,7 @@ bool __thiscall dwMultiFileTask::SetContext(dwMultiFileTask *this,char *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwFetchPublisherFile(overlappedTask *param_1,dwMultiFileTask *param_2)
+int __cdecl dwFetchPublisherFile(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   longlong *plVar1;
@@ -43,38 +43,38 @@ int __cdecl dwFetchPublisherFile(overlappedTask *param_1,dwMultiFileTask *param_
   int iVar7;
   bdReference<bdRemoteTask> local_res8;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
-  if (param_2->m_buffer[0] != (void *)0x0) {
+  if (fileTask->m_buffer[0] != (void *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       iVar7 = 0;
-      param_2->m_fileSize[0] = 0;
-      param_2->m_dataResult[0].m_fileData = param_2->m_buffer[0];
-      param_2->m_dataResult[0].m_fileSize = param_2->m_bufferSize[0];
+      fileTask->m_fileSize[0] = 0;
+      fileTask->m_dataResult[0].m_fileData = fileTask->m_buffer[0];
+      fileTask->m_dataResult[0].m_fileSize = fileTask->m_bufferSize[0];
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetStorageContext(pDVar5,(uint)param_1->controllerIndex,"");
+      this = DWServicesAccess::GetStorageContext(pDVar5,(uint)task->controllerIndex,"");
       DWStorageContext::getPublisherFile
-                (this,(char *)&local_res8,(bdFileData *)param_2->m_fileName[0]);
+                (this,(char *)&local_res8,(bdFileData *)fileTask->m_fileName[0]);
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
       }
       else {
-        ptVar6 = &param_1->u;
+        ptVar6 = &task->u;
         if ((taskShim *)&local_res8 != ptVar6) {
           pbVar2 = (ptVar6->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -109,7 +109,7 @@ int __cdecl dwFetchPublisherFile(overlappedTask *param_1,dwMultiFileTask *param_
       }
       return iVar7;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -122,7 +122,7 @@ int __cdecl dwFetchPublisherFile(overlappedTask *param_1,dwMultiFileTask *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwFetchUserFile(overlappedTask *param_1,dwMultiFileTask *param_2)
+int __cdecl dwFetchUserFile(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   longlong *plVar1;
@@ -136,43 +136,43 @@ int __cdecl dwFetchUserFile(overlappedTask *param_1,dwMultiFileTask *param_2)
   bdReference<bdRemoteTask> local_res8;
   ulong64 local_res10;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x80,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
-  if (param_2->m_buffer[0] != (void *)0x0) {
+  if (fileTask->m_buffer[0] != (void *)0x0) {
     pDVar6 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar6,(uint)task->controllerIndex);
     if (bVar4) {
-      bVar4 = dwGetOnlineUserID((uint)param_1->controllerIndex,&local_res10);
+      bVar4 = dwGetOnlineUserID((uint)task->controllerIndex,&local_res10);
       if (bVar4) {
         iVar5 = 0;
-        param_2->m_fileSize[0] = 0;
-        param_2->m_dataResult[0].m_fileData = param_2->m_buffer[0];
-        param_2->m_dataResult[0].m_fileSize = param_2->m_bufferSize[0];
+        fileTask->m_fileSize[0] = 0;
+        fileTask->m_dataResult[0].m_fileData = fileTask->m_buffer[0];
+        fileTask->m_dataResult[0].m_fileSize = fileTask->m_bufferSize[0];
         pDVar6 = DWServicesAccess::GetInstance();
         this = DWServicesAccess::GetStorageContext
-                         (pDVar6,(uint)param_1->controllerIndex,param_2->m_context);
+                         (pDVar6,(uint)task->controllerIndex,fileTask->m_context);
         DWStorageContext::getFile
-                  (this,(char *)&local_res8,(bdFileData *)param_2->m_fileName[0],
-                   (bdUserAccountID *)param_2->m_dataResult);
+                  (this,(char *)&local_res8,(bdFileData *)fileTask->m_fileName[0],
+                   (bdUserAccountID *)fileTask->m_dataResult);
         if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-          dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+          dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         }
         else {
           Com_Printf(0x19,"dwFetchUserFile: Fetching %s from context %s for user %zu (%s).\n");
-          ptVar7 = &param_1->u;
+          ptVar7 = &task->u;
           if ((taskShim *)&local_res8 != ptVar7) {
             pbVar2 = (ptVar7->remoteTask).m_ptr;
             if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -208,12 +208,12 @@ int __cdecl dwFetchUserFile(overlappedTask *param_1,dwMultiFileTask *param_2)
       }
       else {
         Com_Printf(0x19,"dwFetchUserFile triggering error due to dwGetOnlineUserID failing.\n");
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar5 = 0;
       }
     }
     else {
-      dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+      dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
       iVar5 = 0;
     }
     return iVar5;
@@ -228,60 +228,60 @@ int __cdecl dwFetchUserFile(overlappedTask *param_1,dwMultiFileTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwFetchFileComplete(overlappedTask *param_1,dwMultiFileTask *param_2)
+taskCompleteResults __cdecl dwFetchFileComplete(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  uint uVar5;
-  DWServicesAccess *pDVar6;
-  DWLobbyService *pDVar7;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  uint uVar3;
+  DWServicesAccess *pDVar4;
+  DWLobbyService *pDVar5;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve fetch file status\n");
-    tVar2 = dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    tVar2 = dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return tVar2;
   }
-  pDVar6 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar6 = DWServicesAccess::GetInstance();
-  pDVar7 = DWServicesAccess::GetDWLobbyService(pDVar6,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar7->_padding_ + 8))(pDVar7);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
+  pDVar4 = DWServicesAccess::GetInstance();
+  pDVar5 = DWServicesAccess::GetDWLobbyService(pDVar4,(uint)task->controllerIndex);
+  (**(code **)(pDVar5->_padding_ + 8))(pDVar5);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
   bVar1 = false;
-  param_2->m_error[0] = bVar4;
-  if (bVar3 == BD_DONE) {
-    uVar5 = bdRemoteTask::getNumResults((param_1->u).remoteTask.m_ptr);
-    if (uVar5 == 1) {
+  fileTask->m_error[0] = lobbyError;
+  if (taskStatus == BD_DONE) {
+    uVar3 = bdRemoteTask::getNumResults((task->u).remoteTask.m_ptr);
+    if (uVar3 == 1) {
       bVar1 = true;
-      param_2->m_fileSize[0] = param_2->m_dataResult[0].m_fileSize;
+      fileTask->m_fileSize[0] = fileTask->m_dataResult[0].m_fileSize;
     }
   }
-  if ((bVar4 == BD_NO_ERROR) || (bVar4 == BD_NO_FILE)) {
-    tVar2 = dwTaskStatusConvert(bVar3,bVar4);
-    if ((bVar3 == BD_DONE) && (!bVar1)) {
+  if ((lobbyError == BD_NO_ERROR) || (lobbyError == BD_NO_FILE)) {
+    tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
+    if ((taskStatus == BD_DONE) && (!bVar1)) {
       tVar2 = TASK_ERROR;
     }
   }
   else {
-    tVar2 = dwStorageHandleTaskError(param_1,bVar4);
+    tVar2 = dwStorageHandleTaskError(task,lobbyError);
   }
   return tVar2;
 }
@@ -293,7 +293,7 @@ taskCompleteResults __cdecl dwFetchFileComplete(overlappedTask *param_1,dwMultiF
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwFetchUserFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_2)
+uint __cdecl dwFetchUserFiles(TaskCreateRequest *request,dwMultiFileTask *fileTask)
 
 {
   undefined1 *puVar1;
@@ -301,10 +301,10 @@ uint __cdecl dwFetchUserFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
-  ulonglong uVar7;
+  uint uVar5;
+  ulonglong uVar6;
   undefined1 auStackY_148 [32];
   bdUserAccountID *local_118;
   TaskCreateResult local_110;
@@ -313,55 +313,55 @@ uint __cdecl dwFetchUserFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileCount == 0) {
+  if (fileTask->m_fileCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileCount > 0)","%s");
   }
-  if (param_2->m_fileName[0] != (char *)0x0) {
-    if (param_2->m_buffer[0] == (void *)0x0) {
+  if (fileTask->m_fileName[0] != (char *)0x0) {
+    if (fileTask->m_buffer[0] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xe3,
                          ASSERT_TYPE_ASSERT,"(fileTask->m_buffer[0])","%s");
     }
     pDVar4 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
     if (bVar3) {
-      bVar3 = dwGetOnlineUserID(param_1->m_controllerIndex,local_f8);
+      bVar3 = dwGetOnlineUserID(request->m_controllerIndex,local_f8);
       if (bVar3) {
-        uVar7 = 0;
-        if (param_2->m_fileCount != 0) {
+        uVar6 = 0;
+        if (fileTask->m_fileCount != 0) {
           do {
-            uVar6 = (int)uVar7 + 1;
-            param_2->m_fileSize[uVar7] = 0;
-            param_2->m_queryResult[uVar7].m_fileData = param_2->m_buffer[uVar7];
-            param_2->m_queryResult[uVar7].m_fileSize = param_2->m_bufferSize[uVar7];
-            local_e8[uVar7] = (char *)(param_2->m_userAccountID + uVar7);
-            uVar7 = (ulonglong)uVar6;
-          } while (uVar6 < param_2->m_fileCount);
+            uVar5 = (int)uVar6 + 1;
+            fileTask->m_fileSize[uVar6] = 0;
+            fileTask->m_queryResult[uVar6].m_fileData = fileTask->m_buffer[uVar6];
+            fileTask->m_queryResult[uVar6].m_fileSize = fileTask->m_bufferSize[uVar6];
+            local_e8[uVar6] = (char *)(fileTask->m_userAccountID + uVar6);
+            uVar6 = (ulonglong)uVar5;
+          } while (uVar5 < fileTask->m_fileCount);
         }
         pDVar4 = DWServicesAccess::GetInstance();
-        bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-        uVar6 = 0;
+        bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+        uVar5 = 0;
         if (bVar3) {
           pDVar4 = DWServicesAccess::GetInstance();
           this = DWServicesAccess::GetStorageContext
-                           (pDVar4,param_1->m_controllerIndex,param_2->m_context);
-          bVar5 = DWStorageContext::getFiles
-                            (this,&local_118,local_e8,(bdFileQueryResult *)param_2->m_fileName,
-                             (int)param_2 + 0x3548);
+                           (pDVar4,request->m_controllerIndex,fileTask->m_context);
+          other = DWStorageContext::getFiles
+                            (this,&local_118,local_e8,(bdFileQueryResult *)fileTask->m_fileName,
+                             (int)fileTask + 0x3548);
           bdReference<bdRemoteTask>::operator=
-                    (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                    (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
           if (local_118 != (bdUserAccountID *)0x0) {
             LOCK();
             puVar1 = &local_118->field_0x8;
@@ -372,17 +372,17 @@ uint __cdecl dwFetchUserFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_
               (*(code *)**(undefined8 **)local_118)(local_118,1);
             }
           }
-          if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+          if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
             Com_Printf(0x19,"dwFetchUserFiles2 triggering error due to no dw task returned.\n");
             return 0;
           }
           local_110.m_localTaskId = 0;
           local_110.m_task = (GenericTask *)0x0;
           this_00 = TaskManager::GetInstance();
-          bVar3 = TaskManager::CreateTask(this_00,param_1,&local_110);
+          bVar3 = TaskManager::CreateTask(this_00,request,&local_110);
           if (bVar3) {
-            param_2->m_taskInUse = true;
-            uVar6 = local_110.m_localTaskId;
+            fileTask->m_taskInUse = true;
+            uVar5 = local_110.m_localTaskId;
           }
         }
         Com_Printf(0x19,
@@ -391,14 +391,14 @@ uint __cdecl dwFetchUserFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_
       }
       else {
         Com_Printf(0x19,"dwFetchUserFiles2 triggering error due to dwGetOnlineUserID failing.\n");
-        uVar6 = 0;
+        uVar5 = 0;
       }
     }
     else {
       Com_Printf(0x19,"dwFetchUserFiles2 triggering error due to not being connected.\n");
-      uVar6 = 0;
+      uVar5 = 0;
     }
-    return uVar6;
+    return uVar5;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0xe2,
@@ -410,76 +410,75 @@ uint __cdecl dwFetchUserFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl
-dwCreateFile(overlappedTask *param_1,dwMultiFileTask *param_2,void *param_3,uint param_4)
+int __cdecl dwCreateFile(overlappedTask *task,dwMultiFileTask *fileTask,void *data,uint dataSize)
 
 {
   int *piVar1;
-  bdRemoteTask *pbVar2;
-  bool bVar3;
-  int iVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar2;
+  int iVar3;
+  DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   undefined8 in_stack_ffffffffffffffd0;
-  uint uVar7;
+  uint uVar6;
   
-  uVar7 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  uVar6 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x11a,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
-  if (bVar3) {
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar2 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+  if (bVar2) {
     Com_Printf(0x19,"Starting creation of file: %s.\n");
-    pDVar5 = DWServicesAccess::GetInstance();
+    pDVar4 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetStorageContext
-                     (pDVar5,(uint)param_1->controllerIndex,param_2->m_context);
-    bVar6 = DWStorageContext::uploadFile
-                      (this,(char *)&local_res8,param_2->m_fileName[0],(uint)param_3,param_4,
-                       (bdUserAccountID *)((ulonglong)uVar7 << 0x20),
-                       (bdContextUserStorageFileInfo *)param_2->m_userAccountID);
-    pbVar2 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+                     (pDVar4,(uint)task->controllerIndex,fileTask->m_context);
+    bVar5 = DWStorageContext::uploadFile
+                      (this,(char *)&local_res8,fileTask->m_fileName[0],(uint)data,dataSize,
+                       (bdUserAccountID *)((ulonglong)uVar6 << 0x20),
+                       (bdContextUserStorageFileInfo *)fileTask->m_userAccountID);
+    p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
-      iVar4 = *piVar1;
+      iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if (iVar4 == 1) {
+      if (iVar3 == 1) {
         if (local_res8 != (undefined8 *)0x0) {
           (**(code **)*local_res8)(local_res8,1);
         }
         local_res8 = (undefined8 *)0x0;
       }
     }
-    if (pbVar2 == (bdRemoteTask *)0x0) {
-      dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
-      iVar4 = 0;
+    if (p == (bdRemoteTask *)0x0) {
+      dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
+      iVar3 = 0;
     }
     else {
-      bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar2);
-      iVar4 = 1;
+      bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
+      iVar3 = 1;
     }
   }
   else {
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
-    iVar4 = 0;
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
+    iVar3 = 0;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -487,46 +486,46 @@ dwCreateFile(overlappedTask *param_1,dwMultiFileTask *param_2,void *param_3,uint
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwCreateFileComplete(overlappedTask *param_1,dwMultiFileTask *param_2)
+taskCompleteResults __cdecl dwCreateFileComplete(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve create file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error[0] = bVar4;
-  if (bVar3 == BD_DONE) {
-    param_2->m_fileSize[0] = param_2->m_infoResult[0].m_fileSize;
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  fileTask->m_error[0] = errorCode;
+  if (taskStatus == BD_DONE) {
+    fileTask->m_fileSize[0] = fileTask->m_infoResult[0].m_fileSize;
   }
-  if (bVar4 != BD_NO_ERROR) {
-    tVar2 = dwStorageHandleTaskError(param_1,bVar4);
+  if (errorCode != BD_NO_ERROR) {
+    tVar2 = dwStorageHandleTaskError(task,errorCode);
     return tVar2;
   }
-  tVar2 = dwTaskStatusConvert(bVar3,BD_NO_ERROR);
+  tVar2 = dwTaskStatusConvert(taskStatus,BD_NO_ERROR);
   return tVar2;
 }
 
@@ -535,76 +534,75 @@ taskCompleteResults __cdecl dwCreateFileComplete(overlappedTask *param_1,dwMulti
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl
-dwUpdateFile(overlappedTask *param_1,dwMultiFileTask *param_2,void *param_3,uint param_4)
+int __cdecl dwUpdateFile(overlappedTask *task,dwMultiFileTask *fileTask,void *data,uint dataSize)
 
 {
   int *piVar1;
-  bdRemoteTask *pbVar2;
-  bool bVar3;
-  int iVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar2;
+  int iVar3;
+  DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res8;
   undefined8 in_stack_ffffffffffffffd0;
-  uint uVar7;
+  uint uVar6;
   
-  uVar7 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  uVar6 = (uint)((ulonglong)in_stack_ffffffffffffffd0 >> 0x20);
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x164,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
-  if (bVar3) {
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar2 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+  if (bVar2) {
     Com_Printf(0x19,"Starting update of file: %s.\n");
-    pDVar5 = DWServicesAccess::GetInstance();
+    pDVar4 = DWServicesAccess::GetInstance();
     this = DWServicesAccess::GetStorageContext
-                     (pDVar5,(uint)param_1->controllerIndex,param_2->m_context);
-    bVar6 = DWStorageContext::uploadFile
-                      (this,(char *)&local_res8,param_2->m_fileName[0],(uint)param_3,param_4,
-                       (bdUserAccountID *)((ulonglong)uVar7 << 0x20),
-                       (bdContextUserStorageFileInfo *)param_2->m_userAccountID);
-    pbVar2 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+                     (pDVar4,(uint)task->controllerIndex,fileTask->m_context);
+    bVar5 = DWStorageContext::uploadFile
+                      (this,(char *)&local_res8,fileTask->m_fileName[0],(uint)data,dataSize,
+                       (bdUserAccountID *)((ulonglong)uVar6 << 0x20),
+                       (bdContextUserStorageFileInfo *)fileTask->m_userAccountID);
+    p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
-      iVar4 = *piVar1;
+      iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if (iVar4 == 1) {
+      if (iVar3 == 1) {
         if (local_res8 != (undefined8 *)0x0) {
           (**(code **)*local_res8)(local_res8,1);
         }
         local_res8 = (undefined8 *)0x0;
       }
     }
-    if (pbVar2 == (bdRemoteTask *)0x0) {
-      dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
-      iVar4 = 0;
+    if (p == (bdRemoteTask *)0x0) {
+      dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
+      iVar3 = 0;
     }
     else {
-      bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar2);
-      iVar4 = 1;
+      bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
+      iVar3 = 1;
     }
   }
   else {
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
-    iVar4 = 0;
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
+    iVar3 = 0;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -612,43 +610,43 @@ dwUpdateFile(overlappedTask *param_1,dwMultiFileTask *param_2,void *param_3,uint
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwUpdateFileComplete(overlappedTask *param_1,dwMultiFileTask *param_2)
+taskCompleteResults __cdecl dwUpdateFileComplete(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x180,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error[0] = bVar4;
-  if (bVar4 != BD_NO_ERROR) {
-    tVar2 = dwStorageHandleTaskError(param_1,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  fileTask->m_error[0] = errorCode;
+  if (errorCode != BD_NO_ERROR) {
+    tVar2 = dwStorageHandleTaskError(task,errorCode);
     return tVar2;
   }
-  tVar2 = dwTaskStatusConvert(bVar3,BD_NO_ERROR);
+  tVar2 = dwTaskStatusConvert(taskStatus,BD_NO_ERROR);
   return tVar2;
 }
 
@@ -657,7 +655,7 @@ taskCompleteResults __cdecl dwUpdateFileComplete(overlappedTask *param_1,dwMulti
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwUpdateFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_2)
+uint __cdecl dwUpdateFiles(TaskCreateRequest *request,dwMultiFileTask *fileTask)
 
 {
   int *piVar1;
@@ -665,55 +663,56 @@ uint __cdecl dwUpdateFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_2)
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
+  uint uVar5;
   undefined8 *local_res8;
   ulong64 local_res10;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileCount == 0) {
+  if (fileTask->m_fileCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileCount > 0)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
   if (!bVar3) {
     Com_Printf(0x19,"dwUpdateFiles triggering error due to not being connected.\n");
     return 0;
   }
-  bVar3 = dwGetOnlineUserID(param_1->m_controllerIndex,&local_res10);
+  bVar3 = dwGetOnlineUserID(request->m_controllerIndex,&local_res10);
   if (!bVar3) {
     Com_Printf(0x19,"dwUpdateFiles triggering error due to dwGetOnlineUserID failing.\n");
     return 0;
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-  uVar6 = 0;
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+  uVar5 = 0;
   if (bVar3) {
     pDVar4 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetStorageContext(pDVar4,param_1->m_controllerIndex,param_2->m_context)
+    this = DWServicesAccess::GetStorageContext
+                     (pDVar4,request->m_controllerIndex,fileTask->m_context);
+    other = DWStorageContext::uploadFiles
+                      (this,(dwMultiFileTask *)&local_res8,(bdContextUserStorageFileInfo *)fileTask)
     ;
-    bVar5 = DWStorageContext::uploadFiles
-                      (this,(dwMultiFileTask *)&local_res8,(bdContextUserStorageFileInfo *)param_2);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+              (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -724,21 +723,21 @@ uint __cdecl dwUpdateFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_2)
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       Com_Printf(0x19,"dwUpdateFiles triggering error due to no dw task returned.\n");
       return 0;
     }
     local_38.m_localTaskId = 0;
     local_38.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar3 = TaskManager::CreateTask(this_00,param_1,&local_38);
+    bVar3 = TaskManager::CreateTask(this_00,request,&local_38);
     if (bVar3) {
-      uVar6 = local_38.m_localTaskId;
+      uVar5 = local_38.m_localTaskId;
     }
   }
   Com_Printf(0x19,
              "dwUpdateFiles: Updating %s (and other files) from context %s for user %zu (%s).\n");
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -746,7 +745,7 @@ uint __cdecl dwUpdateFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-uint __cdecl dwUpdateAndValidateFiles(TaskCreateRequest *param_1,dwMultiFileTask *param_2)
+uint __cdecl dwUpdateAndValidateFiles(TaskCreateRequest *request,dwMultiFileTask *fileTask)
 
 {
   int *piVar1;
@@ -754,57 +753,57 @@ uint __cdecl dwUpdateAndValidateFiles(TaskCreateRequest *param_1,dwMultiFileTask
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
-  uint uVar6;
+  uint uVar5;
   undefined8 *local_res8;
   ulong64 local_res10;
   TaskCreateResult local_38;
   
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,"(request)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileCount == 0) {
+  if (fileTask->m_fileCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1dd,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileCount > 0)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x1de,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
   if (!bVar3) {
     Com_Printf(0x19,"dwUpdateAndValidateFiles triggering error due to not being connected.\n");
     return 0;
   }
-  bVar3 = dwGetOnlineUserID(param_1->m_controllerIndex,&local_res10);
+  bVar3 = dwGetOnlineUserID(request->m_controllerIndex,&local_res10);
   if (!bVar3) {
     Com_Printf(0x19,"dwUpdateAndValidateFiles triggering error due to dwGetOnlineUserID failing.\n")
     ;
     return 0;
   }
   pDVar4 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
-  uVar6 = 0;
+  bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
+  uVar5 = 0;
   if (bVar3) {
     pDVar4 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetStorageContext(pDVar4,param_1->m_controllerIndex,param_2->m_context)
-    ;
-    bVar5 = DWStorageContext::uploadAndValidateFiles
+    this = DWServicesAccess::GetStorageContext
+                     (pDVar4,request->m_controllerIndex,fileTask->m_context);
+    other = DWStorageContext::uploadAndValidateFiles
                       (this,(dwMultiFileTask *)&local_res8,
-                       (bdValidatedContextUserStorageFileInfo *)param_2);
+                       (bdValidatedContextUserStorageFileInfo *)fileTask);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+              (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -815,23 +814,23 @@ uint __cdecl dwUpdateAndValidateFiles(TaskCreateRequest *param_1,dwMultiFileTask
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       Com_Printf(0x19,"dwUpdateAndValidateFiles triggering error due to no dw task returned.\n");
       return 0;
     }
     local_38.m_localTaskId = 0;
     local_38.m_task = (GenericTask *)0x0;
     this_00 = TaskManager::GetInstance();
-    bVar3 = TaskManager::CreateTask(this_00,param_1,&local_38);
+    bVar3 = TaskManager::CreateTask(this_00,request,&local_38);
     if (bVar3) {
-      param_2->m_taskInUse = true;
-      uVar6 = local_38.m_localTaskId;
+      fileTask->m_taskInUse = true;
+      uVar5 = local_38.m_localTaskId;
     }
   }
   Com_Printf(0x19,
              "dwUpdateAndValidateFiles: Updating %s (and other files) from context %s for user %zu (%s).\n"
             );
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -839,48 +838,48 @@ uint __cdecl dwUpdateAndValidateFiles(TaskCreateRequest *param_1,dwMultiFileTask
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwFetchFileInfoPersonalStorage(overlappedTask *param_1,dwMultiFileTask *param_2)
+int __cdecl dwFetchFileInfoPersonalStorage(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   int *piVar1;
   int iVar2;
-  bdRemoteTask *pbVar3;
-  bool bVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar6;
-  bdLobbyErrorCode bVar7;
+  bdReference<bdRemoteTask> bVar5;
+  bdLobbyErrorCode errorCode;
   undefined8 *local_res8;
   uint6 in_stack_ffffffffffffffea;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x20f,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x210,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
-  if (bVar4) {
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+  if (bVar3) {
     Com_Printf(0x20019,"Starting fetching info for file file: %s.\n");
-    if (param_2->m_fileName[0] != (char *)0x0) {
-      pDVar5 = DWServicesAccess::GetInstance();
+    if (fileTask->m_fileName[0] != (char *)0x0) {
+      pDVar4 = DWServicesAccess::GetInstance();
       this = DWServicesAccess::GetStorageContext
-                       (pDVar5,(uint)param_1->controllerIndex,param_2->m_context);
-      bVar6 = DWStorageContext::listFilesByOwner
-                        (this,(bdUserAccountID *)&local_res8,(int)param_2 + 0x425b8,
-                         (bdContextUserStorageFileInfo *)0x0,(short)param_2 + 0x188,1,
+                       (pDVar4,(uint)task->controllerIndex,fileTask->m_context);
+      bVar5 = DWStorageContext::listFilesByOwner
+                        (this,(bdUserAccountID *)&local_res8,(int)fileTask + 0x425b8,
+                         (bdContextUserStorageFileInfo *)0x0,(short)fileTask + 0x188,1,
                          (char *)((ulonglong)in_stack_ffffffffffffffea << 0x10));
-      pbVar3 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -894,17 +893,17 @@ int __cdecl dwFetchFileInfoPersonalStorage(overlappedTask *param_1,dwMultiFileTa
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar3 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar3);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return 1;
       }
     }
-    bVar7 = BD_START_TASK_FAILED;
+    errorCode = BD_START_TASK_FAILED;
   }
   else {
-    bVar7 = BD_NOT_CONNECTED;
+    errorCode = BD_NOT_CONNECTED;
   }
-  dwStorageHandleTaskError(param_1,bVar7);
+  dwStorageHandleTaskError(task,errorCode);
   return 0;
 }
 
@@ -913,47 +912,47 @@ int __cdecl dwFetchFileInfoPersonalStorage(overlappedTask *param_1,dwMultiFileTa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwFetchFileInfo(overlappedTask *param_1,dwMultiFileTask *param_2)
+int __cdecl dwFetchFileInfo(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   int *piVar1;
   int iVar2;
-  bdRemoteTask *pbVar3;
-  bool bVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWStorageContext *this;
-  bdReference<bdRemoteTask> bVar6;
-  bdLobbyErrorCode bVar7;
+  bdReference<bdRemoteTask> bVar5;
+  bdLobbyErrorCode errorCode;
   undefined8 *local_res8;
   ulonglong in_stack_ffffffffffffffe0;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x22f,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwMultiFileTask *)0x0) {
+  if (fileTask == (dwMultiFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x230,
                        ASSERT_TYPE_ASSERT,"(fileTask)","%s");
   }
-  if (param_2->m_fileName[0] == (char *)0x0) {
+  if (fileTask->m_fileName[0] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"(fileTask->m_fileName[0])","%s");
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
-  if (bVar4) {
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar3 = DWServicesAccess::isReady(pDVar4,(uint)task->controllerIndex);
+  if (bVar3) {
     Com_Printf(0x20019,"Starting fetching info for file file: %s.\n");
-    if (param_2->m_fileName[0] != (char *)0x0) {
-      pDVar5 = DWServicesAccess::GetInstance();
+    if (fileTask->m_fileName[0] != (char *)0x0) {
+      pDVar4 = DWServicesAccess::GetInstance();
       this = DWServicesAccess::GetStorageContext
-                       (pDVar5,(uint)param_1->controllerIndex,param_2->m_context);
-      bVar6 = DWStorageContext::listAllPublisherFiles
-                        (this,(uint)&local_res8,(bdFileInfo *)0x0,(short)param_2 + 0x1988,1,
+                       (pDVar4,(uint)task->controllerIndex,fileTask->m_context);
+      bVar5 = DWStorageContext::listAllPublisherFiles
+                        (this,(uint)&local_res8,(bdFileInfo *)0x0,(short)fileTask + 0x1988,1,
                          (char *)(in_stack_ffffffffffffffe0 & 0xffffffffffff0000));
-      pbVar3 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+      p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -967,17 +966,17 @@ int __cdecl dwFetchFileInfo(overlappedTask *param_1,dwMultiFileTask *param_2)
           local_res8 = (undefined8 *)0x0;
         }
       }
-      if (pbVar3 != (bdRemoteTask *)0x0) {
-        bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,pbVar3);
+      if (p != (bdRemoteTask *)0x0) {
+        bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
         return 1;
       }
     }
-    bVar7 = BD_START_TASK_FAILED;
+    errorCode = BD_START_TASK_FAILED;
   }
   else {
-    bVar7 = BD_NOT_CONNECTED;
+    errorCode = BD_NOT_CONNECTED;
   }
-  dwStorageHandleTaskError(param_1,bVar7);
+  dwStorageHandleTaskError(task,errorCode);
   return 0;
 }
 
@@ -986,44 +985,43 @@ int __cdecl dwFetchFileInfo(overlappedTask *param_1,dwMultiFileTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl
-dwFetchFileInfoComplete(overlappedTask *param_1,dwMultiFileTask *param_2)
+taskCompleteResults __cdecl dwFetchFileInfoComplete(overlappedTask *task,dwMultiFileTask *fileTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve file info file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error[0] = bVar4;
-  if (bVar4 != BD_NO_ERROR) {
-    tVar2 = dwStorageHandleTaskError(param_1,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  fileTask->m_error[0] = errorCode;
+  if (errorCode != BD_NO_ERROR) {
+    tVar2 = dwStorageHandleTaskError(task,errorCode);
     return tVar2;
   }
-  tVar2 = dwTaskStatusConvert(bVar3,BD_NO_ERROR);
+  tVar2 = dwTaskStatusConvert(taskStatus,BD_NO_ERROR);
   return tVar2;
 }
 
@@ -1035,7 +1033,7 @@ dwFetchFileInfoComplete(overlappedTask *param_1,dwMultiFileTask *param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwStorageHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
+dwStorageHandleTaskError(overlappedTask *task,bdLobbyErrorCode errorCode)
 
 {
   undefined1 auStackY_88 [32];
@@ -1043,14 +1041,14 @@ dwStorageHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
   Com_Printf(0x19,"%s()\n");
-  dwLobbyErrorCodeToString(param_2,local_58,0x40);
-  if (param_2 == BD_NOT_CONNECTED) {
+  dwLobbyErrorCodeToString(errorCode,local_58,0x40);
+  if (errorCode == BD_NOT_CONNECTED) {
     Com_Printf(0x19,
                "\t Task start requested while not connected! DW storage task type %d errorCode %i - \'%s\'\n"
               );
@@ -1058,8 +1056,8 @@ dwStorageHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
   else {
     Com_PrintError(0x19,"\t DW storage task type %d errorCode %i - \'%s\'\n");
   }
-  TaskManager_ClearTask(param_1);
-  if (param_2 == BD_TOO_MANY_TASKS) {
+  TaskManager_ClearTask(task);
+  if (errorCode == BD_TOO_MANY_TASKS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x289,
                        ASSERT_TYPE_ASSERT,"(errorCode != BD_TOO_MANY_TASKS)","%s");
@@ -1072,8 +1070,7 @@ dwStorageHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl
-dwDeleteFile(overlappedTask *param_1,char *param_2,char *param_3,bdUserAccountID *param_4)
+int __cdecl dwDeleteFile(overlappedTask *task,char *filename,char *context,bdUserAccountID *userId)
 
 {
   longlong *plVar1;
@@ -1087,21 +1084,21 @@ dwDeleteFile(overlappedTask *param_1,char *param_2,char *param_3,bdUserAccountID
   bdReference<bdRemoteTask> local_res8;
   ulong64 local_10;
   
-  if (param_1 != (overlappedTask *)0x0) {
+  if (task != (overlappedTask *)0x0) {
     pDVar6 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar6,(uint)task->controllerIndex);
     if (bVar4) {
-      bVar4 = dwGetOnlineUserID((uint)param_1->controllerIndex,&local_10);
+      bVar4 = dwGetOnlineUserID((uint)task->controllerIndex,&local_10);
       if (bVar4) {
         pDVar6 = DWServicesAccess::GetInstance();
-        this = DWServicesAccess::GetStorageContext(pDVar6,(uint)param_1->controllerIndex,param_3);
-        DWStorageContext::removeFile(this,(char *)&local_res8,(bdUserAccountID *)param_2);
+        this = DWServicesAccess::GetStorageContext(pDVar6,(uint)task->controllerIndex,context);
+        DWStorageContext::removeFile(this,(char *)&local_res8,(bdUserAccountID *)filename);
         if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-          dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+          dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
           iVar5 = 0;
         }
         else {
-          ptVar7 = &param_1->u;
+          ptVar7 = &task->u;
           if ((taskShim *)&local_res8 != ptVar7) {
             pbVar2 = (ptVar7->remoteTask).m_ptr;
             if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -1136,12 +1133,12 @@ dwDeleteFile(overlappedTask *param_1,char *param_2,char *param_3,bdUserAccountID
         }
       }
       else {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar5 = 0;
       }
     }
     else {
-      dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+      dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
       iVar5 = 0;
     }
     return iVar5;
@@ -1156,42 +1153,42 @@ dwDeleteFile(overlappedTask *param_1,char *param_2,char *param_3,bdUserAccountID
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwDeleteFileComplete(overlappedTask *param_1,char *param_2)
+taskCompleteResults __cdecl dwDeleteFileComplete(overlappedTask *task,char *context)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x2b1,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve fetch file status\n");
-    tVar2 = dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    tVar2 = dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  if ((bVar4 != BD_NO_ERROR) && (bVar4 != BD_NO_FILE)) {
-    tVar2 = dwStorageHandleTaskError(param_1,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  if ((lobbyError != BD_NO_ERROR) && (lobbyError != BD_NO_FILE)) {
+    tVar2 = dwStorageHandleTaskError(task,lobbyError);
     return tVar2;
   }
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -1200,7 +1197,7 @@ taskCompleteResults __cdecl dwDeleteFileComplete(overlappedTask *param_1,char *p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSGetListing(overlappedTask *param_1,dwCSListTask *param_2)
+int __cdecl dwCSGetListing(overlappedTask *task,dwCSListTask *fsTask)
 
 {
   longlong *plVar1;
@@ -1215,29 +1212,29 @@ int __cdecl dwCSGetListing(overlappedTask *param_1,dwCSListTask *param_2)
   undefined8 in_stack_ffffffffffffffb8;
   undefined6 in_stack_ffffffffffffffd2;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x2da,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSListTask *)0x0) {
+  if (fsTask != (dwCSListTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)task->controllerIndex);
       DWContentStreaming::listFilesByOwner
-                (this,(ulong64)&local_res8,(uint)param_2->m_ownerID,(ushort)param_2->m_startDate,
+                (this,(ulong64)&local_res8,(uint)fsTask->m_ownerID,(ushort)fsTask->m_startDate,
                  (bdFileMetaData *)
-                 CONCAT62((int6)((ulonglong)in_stack_ffffffffffffffb8 >> 0x10),param_2->m_category),
-                 (ushort)param_2->m_descriptors,param_2->m_maxNumResults,
-                 (char *)CONCAT62(in_stack_ffffffffffffffd2,param_2->m_offset));
+                 CONCAT62((int6)((ulonglong)in_stack_ffffffffffffffb8 >> 0x10),fsTask->m_category),
+                 (ushort)fsTask->m_descriptors,fsTask->m_maxNumResults,
+                 (char *)CONCAT62(in_stack_ffffffffffffffd2,fsTask->m_offset));
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar6 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -1272,7 +1269,7 @@ int __cdecl dwCSGetListing(overlappedTask *param_1,dwCSListTask *param_2)
       }
       return iVar6;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -1285,44 +1282,44 @@ int __cdecl dwCSGetListing(overlappedTask *param_1,dwCSListTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwCSGetListingComplete(overlappedTask *param_1,dwCSListTask *param_2)
+taskCompleteResults __cdecl dwCSGetListingComplete(overlappedTask *task,dwCSListTask *fsTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x2f1,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSListTask *)0x0) {
+  if (fsTask == (dwCSListTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"(fsTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  fsTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -1333,7 +1330,7 @@ taskCompleteResults __cdecl dwCSGetListingComplete(overlappedTask *param_1,dwCSL
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSGetDescriptors(overlappedTask *param_1,dwCSDescriptorsTask *param_2)
+int __cdecl dwCSGetDescriptors(overlappedTask *task,dwCSDescriptorsTask *descTask)
 
 {
   taskShim *ptVar1;
@@ -1355,37 +1352,37 @@ int __cdecl dwCSGetDescriptors(overlappedTask *param_1,dwCSDescriptorsTask *para
   
   local_c0 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSDescriptorsTask *)0x0) {
+  if (descTask == (dwCSDescriptorsTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x310,
                        ASSERT_TYPE_ASSERT,"(descTask)","%s");
   }
-  if (param_2->m_descriptors == (bdFileMetaData *)0x0) {
+  if (descTask->m_descriptors == (bdFileMetaData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x311,
                        ASSERT_TYPE_ASSERT,"(descTask->m_descriptors)","%s");
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar5 = DWServicesAccess::isReady(pDVar7,(uint)param_1->controllerIndex);
+  bVar5 = DWServicesAccess::isReady(pDVar7,(uint)task->controllerIndex);
   if (!bVar5) {
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
-  uVar6 = param_2->m_numFiles;
+  uVar6 = descTask->m_numFiles;
   if (uVar6 < 0x15) {
     if (uVar6 == 0) goto LAB_1419a9574;
   }
   else {
     uVar6 = 0x14;
-    param_2->m_numFiles = 0x14;
+    descTask->m_numFiles = 0x14;
   }
   puVar9 = (ulong64 *)&stack0xffffffffffffff48;
-  puVar8 = &param_2->m_fileIDs->m_fileID;
+  puVar8 = &descTask->m_fileIDs->m_fileID;
   uVar11 = (ulonglong)uVar6;
   do {
     *puVar9 = *puVar8;
@@ -1395,16 +1392,16 @@ int __cdecl dwCSGetDescriptors(overlappedTask *param_1,dwCSDescriptorsTask *para
   } while (uVar11 != 0);
 LAB_1419a9574:
   pDVar7 = DWServicesAccess::GetInstance();
-  this = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+  this = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
   DWContentStreaming::getFileMetaDataByID
-            (this,(uint)&local_c8,(ulong64 *)(ulonglong)param_2->m_numFiles,
+            (this,(uint)&local_c8,(ulong64 *)(ulonglong)descTask->m_numFiles,
              (bdFileMetaData *)&stack0xffffffffffffff48);
   if (local_c8.m_ptr == (bdRemoteTask *)0x0) {
-    dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
     iVar10 = 0;
   }
   else {
-    ptVar1 = &param_1->u;
+    ptVar1 = &task->u;
     if ((taskShim *)&local_c8 != ptVar1) {
       pbVar3 = (ptVar1->remoteTask).m_ptr;
       if (pbVar3 != (bdRemoteTask *)0x0) {
@@ -1446,44 +1443,44 @@ LAB_1419a9574:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwCSGetDescriptorsComplete(overlappedTask *param_1,dwCSDescriptorsTask *param_2)
+dwCSGetDescriptorsComplete(overlappedTask *task,dwCSDescriptorsTask *descTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x332,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSDescriptorsTask *)0x0) {
+  if (descTask == (dwCSDescriptorsTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(descTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  descTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -1492,33 +1489,33 @@ dwCSGetDescriptorsComplete(overlappedTask *param_1,dwCSDescriptorsTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSGetProgress(int param_1,uint *param_2,float *param_3)
+int __cdecl dwCSGetProgress(int controllerIndex,uint *bytes,float *dataRate)
 
 {
   bool bVar1;
   DWServicesAccess *pDVar2;
   DWContentStreaming *this;
   
-  if (param_2 == (uint *)0x0) {
+  if (bytes == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x350,
                        ASSERT_TYPE_ASSERT,"(bytes)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (dataRate == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x351,
                        ASSERT_TYPE_ASSERT,"(dataRate)","%s");
   }
   pDVar2 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar2,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar2,controllerIndex);
   if (bVar1) {
     pDVar2 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetContentStreaming(pDVar2,param_1);
-    DWContentStreaming::checkProgress(this,param_2,param_3);
+    this = DWServicesAccess::GetContentStreaming(pDVar2,controllerIndex);
+    DWContentStreaming::checkProgress(this,bytes,dataRate);
   }
   else {
-    *param_2 = 0;
-    *param_3 = 0.0;
+    *bytes = 0;
+    *dataRate = 0.0;
   }
   return (uint)bVar1;
 }
@@ -1528,7 +1525,7 @@ int __cdecl dwCSGetProgress(int param_1,uint *param_2,float *param_3)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSGetLastHTTPError(int param_1)
+int __cdecl dwCSGetLastHTTPError(int controllerIndex)
 
 {
   bool bVar1;
@@ -1537,10 +1534,10 @@ int __cdecl dwCSGetLastHTTPError(int param_1)
   DWContentStreaming *this;
   
   pDVar3 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar3,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar3,controllerIndex);
   if (bVar1) {
     pDVar3 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetContentStreaming(pDVar3,param_1);
+    this = DWServicesAccess::GetContentStreaming(pDVar3,controllerIndex);
     iVar2 = DWContentStreaming::getLastHTTPError(this);
     return iVar2;
   }
@@ -1553,7 +1550,7 @@ int __cdecl dwCSGetLastHTTPError(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSSearch(overlappedTask *param_1,dwCSSearchTask *param_2)
+int __cdecl dwCSSearch(overlappedTask *task,dwCSSearchTask *searchTask)
 
 {
   longlong *plVar1;
@@ -1568,29 +1565,30 @@ int __cdecl dwCSSearch(overlappedTask *param_1,dwCSSearchTask *param_2)
   undefined8 in_stack_ffffffffffffffc0;
   undefined4 in_stack_ffffffffffffffcc;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSSearchTask *)0x0) {
+  if (searchTask != (dwCSSearchTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTagService(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetTagService(pDVar5,(uint)task->controllerIndex);
       DWTags::searchByTags
-                (this,(uint)&local_res8,1,param_2->m_startIndex,SUB41(param_2->m_maxNumResults,0),
+                (this,(uint)&local_res8,1,searchTask->m_startIndex,
+                 SUB41(searchTask->m_maxNumResults,0),
                  (uint)CONCAT71((int7)((ulonglong)in_stack_ffffffffffffffc0 >> 8),
-                                param_2->m_orderNewestFirst),
-                 (bdTag *)CONCAT44(in_stack_ffffffffffffffcc,param_2->m_numTags),
-                 (bdFileID *)param_2->m_tags);
+                                searchTask->m_orderNewestFirst),
+                 (bdTag *)CONCAT44(in_stack_ffffffffffffffcc,searchTask->m_numTags),
+                 (bdFileID *)searchTask->m_tags);
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar6 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -1625,7 +1623,7 @@ int __cdecl dwCSSearch(overlappedTask *param_1,dwCSSearchTask *param_2)
       }
       return iVar6;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -1638,44 +1636,44 @@ int __cdecl dwCSSearch(overlappedTask *param_1,dwCSSearchTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwCSSearchComplete(overlappedTask *param_1,dwCSSearchTask *param_2)
+taskCompleteResults __cdecl dwCSSearchComplete(overlappedTask *task,dwCSSearchTask *searchTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSSearchTask *)0x0) {
+  if (searchTask == (dwCSSearchTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x38b,
                        ASSERT_TYPE_ASSERT,"(searchTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  searchTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -1684,7 +1682,7 @@ taskCompleteResults __cdecl dwCSSearchComplete(overlappedTask *param_1,dwCSSearc
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSReadFile(overlappedTask *param_1,dwCSReadFileTask *param_2)
+int __cdecl dwCSReadFile(overlappedTask *task,dwCSReadFileTask *readTask)
 
 {
   int *piVar1;
@@ -1706,32 +1704,33 @@ int __cdecl dwCSReadFile(overlappedTask *param_1,dwCSReadFileTask *param_2)
   undefined4 uVar13;
   
   uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffffa8 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x3a8,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSReadFileTask *)0x0) {
+  if (readTask == (dwCSReadFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x3a9,
                        ASSERT_TYPE_ASSERT,"(readTask)","%s");
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar6 = DWServicesAccess::isReady(pDVar7,(uint)param_1->controllerIndex);
+  bVar6 = DWServicesAccess::isReady(pDVar7,(uint)task->controllerIndex);
   if (!bVar6) {
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
   pbVar10 = (bdRemoteTask *)0x0;
   iVar12 = 0;
   local_res8.m_ptr = (bdRemoteTask *)0x0;
-  if (param_2->m_downloadHandler == (bdDownloadInterceptor *)0x0) {
+  if (readTask->m_downloadHandler == (bdDownloadInterceptor *)0x0) {
     pDVar7 = DWServicesAccess::GetInstance();
-    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
     bVar9 = DWContentStreaming::download
-                      (pDVar8,(ulong64)local_res18,(void *)param_2->m_fileID,(uint)param_2->m_buffer
-                       ,(bdFileMetaData *)CONCAT44(uVar13,param_2->m_bufferSize),(int)param_2 + 8,0)
-    ;
+                      (pDVar8,(ulong64)local_res18,(void *)readTask->m_fileID,
+                       (uint)readTask->m_buffer,
+                       (bdFileMetaData *)CONCAT44(uVar13,readTask->m_bufferSize),(int)readTask + 8,0
+                      );
     if ((bVar9.m_ptr != (bdRemoteTask *)&local_res8) &&
        (pbVar10 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_, local_res8.m_ptr = pbVar10,
        pbVar10 != (bdRemoteTask *)0x0)) {
@@ -1748,10 +1747,10 @@ int __cdecl dwCSReadFile(overlappedTask *param_1,dwCSReadFileTask *param_2)
   }
   else {
     pDVar7 = DWServicesAccess::GetInstance();
-    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
     bVar9 = DWContentStreaming::download
-                      (pDVar8,(ulong64)&local_res10,(bdDownloadInterceptor *)param_2->m_fileID,
-                       (bdFileMetaData *)param_2->m_downloadHandler,(int)param_2 + 8,0);
+                      (pDVar8,(ulong64)&local_res10,(bdDownloadInterceptor *)readTask->m_fileID,
+                       (bdFileMetaData *)readTask->m_downloadHandler,(int)readTask + 8,0);
     if ((bVar9.m_ptr != (bdRemoteTask *)&local_res8) &&
        (pbVar10 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_, local_res8.m_ptr = pbVar10,
        pbVar10 != (bdRemoteTask *)0x0)) {
@@ -1772,10 +1771,10 @@ int __cdecl dwCSReadFile(overlappedTask *param_1,dwCSReadFileTask *param_2)
   }
 LAB_1419aa3ea:
   if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-    dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
   }
   else {
-    ptVar11 = &param_1->u;
+    ptVar11 = &task->u;
     if ((taskShim *)&local_res8 != ptVar11) {
       pbVar4 = (ptVar11->remoteTask).m_ptr;
       if (pbVar4 != (bdRemoteTask *)0x0) {
@@ -1814,44 +1813,44 @@ LAB_1419aa3ea:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwCSReadFileComplete(overlappedTask *param_1,dwCSReadFileTask *param_2)
+taskCompleteResults __cdecl dwCSReadFileComplete(overlappedTask *task,dwCSReadFileTask *readTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSReadFileTask *)0x0) {
+  if (readTask == (dwCSReadFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x3ca,
                        ASSERT_TYPE_ASSERT,"(readTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  readTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -1860,7 +1859,7 @@ taskCompleteResults __cdecl dwCSReadFileComplete(overlappedTask *param_1,dwCSRea
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSRemoveFile(overlappedTask *param_1,dwCSRemoveFileTask *param_2)
+int __cdecl dwCSRemoveFile(overlappedTask *task,dwCSRemoveFileTask *fsTask)
 
 {
   longlong *plVar1;
@@ -1873,24 +1872,24 @@ int __cdecl dwCSRemoveFile(overlappedTask *param_1,dwCSRemoveFileTask *param_2)
   taskShim *ptVar7;
   bdReference<bdRemoteTask> local_res8;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",999,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSRemoveFileTask *)0x0) {
+  if (fsTask != (dwCSRemoveFileTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)task->controllerIndex);
       DWContentStreaming::removeFile(this,(ushort)&local_res8);
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar6 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -1925,7 +1924,7 @@ int __cdecl dwCSRemoveFile(overlappedTask *param_1,dwCSRemoveFileTask *param_2)
       }
       return iVar6;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -1938,45 +1937,44 @@ int __cdecl dwCSRemoveFile(overlappedTask *param_1,dwCSRemoveFileTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl
-dwCSRemoveFileComplete(overlappedTask *param_1,dwCSRemoveFileTask *param_2)
+taskCompleteResults __cdecl dwCSRemoveFileComplete(overlappedTask *task,dwCSRemoveFileTask *fsTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSRemoveFileTask *)0x0) {
+  if (fsTask == (dwCSRemoveFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x400,
                        ASSERT_TYPE_ASSERT,"(fsTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  fsTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -1985,7 +1983,7 @@ dwCSRemoveFileComplete(overlappedTask *param_1,dwCSRemoveFileTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSWriteFile(overlappedTask *param_1,dwCSWriteFileTask *param_2)
+int __cdecl dwCSWriteFile(overlappedTask *task,dwCSWriteFileTask *writeTask)
 
 {
   int *piVar1;
@@ -2009,36 +2007,36 @@ int __cdecl dwCSWriteFile(overlappedTask *param_1,dwCSWriteFileTask *param_2)
   undefined4 in_stack_ffffffffffffff94;
   
   uVar13 = (uint)((ulonglong)in_stack_ffffffffffffff68 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSWriteFileTask *)0x0) {
+  if (writeTask == (dwCSWriteFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x41e,
                        ASSERT_TYPE_ASSERT,"(writeTask)","%s");
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar6 = DWServicesAccess::isReady(pDVar7,(uint)param_1->controllerIndex);
+  bVar6 = DWServicesAccess::isReady(pDVar7,(uint)task->controllerIndex);
   if (!bVar6) {
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
   pbVar10 = (bdRemoteTask *)0x0;
   local_res8.m_ptr = (bdRemoteTask *)0x0;
   iVar11 = 0;
-  if (param_2->m_uploadHandler == (bdUploadInterceptor *)0x0) {
+  if (writeTask->m_uploadHandler == (bdUploadInterceptor *)0x0) {
     pDVar7 = DWServicesAccess::GetInstance();
-    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
     bVar9 = DWContentStreaming::upload
-                      (pDVar8,(ushort)&local_res18,(void *)(ulonglong)param_2->m_fileSlot,
-                       (uint)param_2->m_fileData,(char *)CONCAT44(uVar13,param_2->m_fileSize),
-                       (ushort)param_2->m_fileName,
-                       (void *)CONCAT62(in_stack_ffffffffffffff7a,param_2->m_category),
-                       (uint)param_2->m_thumbData,param_2->m_thumbDataSize,
-                       (bdTag *)CONCAT44(in_stack_ffffffffffffff94,param_2->m_numTags),
-                       (bdFileID *)param_2->m_tags,(char *)&param_2->m_outFileID);
+                      (pDVar8,(ushort)&local_res18,(void *)(ulonglong)writeTask->m_fileSlot,
+                       (uint)writeTask->m_fileData,(char *)CONCAT44(uVar13,writeTask->m_fileSize),
+                       (ushort)writeTask->m_fileName,
+                       (void *)CONCAT62(in_stack_ffffffffffffff7a,writeTask->m_category),
+                       (uint)writeTask->m_thumbData,writeTask->m_thumbDataSize,
+                       (bdTag *)CONCAT44(in_stack_ffffffffffffff94,writeTask->m_numTags),
+                       (bdFileID *)writeTask->m_tags,(char *)&writeTask->m_outFileID);
     if ((bVar9.m_ptr != (bdRemoteTask *)&local_res8) &&
        (pbVar10 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_, local_res8.m_ptr = pbVar10,
        pbVar10 != (bdRemoteTask *)0x0)) {
@@ -2055,16 +2053,16 @@ int __cdecl dwCSWriteFile(overlappedTask *param_1,dwCSWriteFileTask *param_2)
   }
   else {
     pDVar7 = DWServicesAccess::GetInstance();
-    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
     bVar9 = DWContentStreaming::upload
                       (pDVar8,(ushort)&local_res10,
-                       (bdUploadInterceptor *)(ulonglong)param_2->m_fileSlot,
-                       (uint)param_2->m_uploadHandler,(char *)((ulonglong)uVar13 << 0x20),
-                       (ushort)param_2->m_fileName,
-                       (void *)CONCAT62(in_stack_ffffffffffffff7a,param_2->m_category),
-                       (uint)param_2->m_thumbData,param_2->m_thumbDataSize,
-                       (bdTag *)CONCAT44(in_stack_ffffffffffffff94,param_2->m_numTags),
-                       (bdFileID *)param_2->m_tags,(char *)&param_2->m_outFileID);
+                       (bdUploadInterceptor *)(ulonglong)writeTask->m_fileSlot,
+                       (uint)writeTask->m_uploadHandler,(char *)((ulonglong)uVar13 << 0x20),
+                       (ushort)writeTask->m_fileName,
+                       (void *)CONCAT62(in_stack_ffffffffffffff7a,writeTask->m_category),
+                       (uint)writeTask->m_thumbData,writeTask->m_thumbDataSize,
+                       (bdTag *)CONCAT44(in_stack_ffffffffffffff94,writeTask->m_numTags),
+                       (bdFileID *)writeTask->m_tags,(char *)&writeTask->m_outFileID);
     if ((bVar9.m_ptr != (bdRemoteTask *)&local_res8) &&
        (pbVar10 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_, local_res8.m_ptr = pbVar10,
        pbVar10 != (bdRemoteTask *)0x0)) {
@@ -2085,10 +2083,10 @@ int __cdecl dwCSWriteFile(overlappedTask *param_1,dwCSWriteFileTask *param_2)
   }
 LAB_1419abd70:
   if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-    dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
   }
   else {
-    ptVar12 = &param_1->u;
+    ptVar12 = &task->u;
     if ((taskShim *)&local_res8 != ptVar12) {
       pbVar4 = (ptVar12->remoteTask).m_ptr;
       if (pbVar4 != (bdRemoteTask *)0x0) {
@@ -2127,45 +2125,44 @@ LAB_1419abd70:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl
-dwCSWriteFileComplete(overlappedTask *param_1,dwCSWriteFileTask *param_2)
+taskCompleteResults __cdecl dwCSWriteFileComplete(overlappedTask *task,dwCSWriteFileTask *writeTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x442,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSWriteFileTask *)0x0) {
+  if (writeTask == (dwCSWriteFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x443,
                        ASSERT_TYPE_ASSERT,"(writeTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  writeTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -2174,7 +2171,7 @@ dwCSWriteFileComplete(overlappedTask *param_1,dwCSWriteFileTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSSetTags(overlappedTask *param_1,dwCSTagTask *param_2)
+int __cdecl dwCSSetTags(overlappedTask *task,dwCSTagTask *tagTask)
 
 {
   longlong *plVar1;
@@ -2190,26 +2187,26 @@ int __cdecl dwCSSetTags(overlappedTask *param_1,dwCSTagTask *param_2)
   undefined4 uVar8;
   
   uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSTagTask *)0x0) {
+  if (tagTask != (dwCSTagTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetTagService(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetTagService(pDVar5,(uint)task->controllerIndex);
       DWTags::setTagsForEntityID
-                (this,(uint)&local_res8,1,(uint)param_2->m_entityID,
-                 (bdTag *)CONCAT44(uVar8,param_2->m_numTags));
+                (this,(uint)&local_res8,1,(uint)tagTask->m_entityID,
+                 (bdTag *)CONCAT44(uVar8,tagTask->m_numTags));
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar6 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -2244,7 +2241,7 @@ int __cdecl dwCSSetTags(overlappedTask *param_1,dwCSTagTask *param_2)
       }
       return iVar6;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -2257,44 +2254,44 @@ int __cdecl dwCSSetTags(overlappedTask *param_1,dwCSTagTask *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwCSSetTagsComplete(overlappedTask *param_1,dwCSTagTask *param_2)
+taskCompleteResults __cdecl dwCSSetTagsComplete(overlappedTask *task,dwCSTagTask *tagTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x47a,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSTagTask *)0x0) {
+  if (tagTask == (dwCSTagTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x47b,
                        ASSERT_TYPE_ASSERT,"(tagTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to retrieve update file status\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  tagTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -2303,7 +2300,7 @@ taskCompleteResults __cdecl dwCSSetTagsComplete(overlappedTask *param_1,dwCSTagT
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSCopyFromUserStorage(overlappedTask *param_1,dwCSCopyFileTask *param_2)
+int __cdecl dwCSCopyFromUserStorage(overlappedTask *task,dwCSCopyFileTask *copyTask)
 
 {
   longlong *plVar1;
@@ -2318,31 +2315,31 @@ int __cdecl dwCSCopyFromUserStorage(overlappedTask *param_1,dwCSCopyFileTask *pa
   undefined8 in_stack_ffffffffffffffa0;
   undefined4 in_stack_ffffffffffffffbc;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x498,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSCopyFileTask *)0x0) {
+  if (copyTask != (dwCSCopyFileTask *)0x0) {
     pDVar6 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar6,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar6,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar6 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetContentStreaming(pDVar6,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetContentStreaming(pDVar6,(uint)task->controllerIndex);
       DWContentStreaming::copyFromUserStorage
-                (this,(ulong64)&local_res8,(ushort)param_2->m_userFileID,
-                 (char *)(ulonglong)param_2->m_fileSlot,(ushort)param_2->m_fileName,
+                (this,(ulong64)&local_res8,(ushort)copyTask->m_userFileID,
+                 (char *)(ulonglong)copyTask->m_fileSlot,(ushort)copyTask->m_fileName,
                  (void *)CONCAT62((int6)((ulonglong)in_stack_ffffffffffffffa0 >> 0x10),
-                                  param_2->m_category),(uint)param_2->m_metaData,
-                 param_2->m_metaDataSize,
-                 (bdTag *)CONCAT44(in_stack_ffffffffffffffbc,param_2->m_numTags),
-                 (bdFileID *)param_2->m_tags);
+                                  copyTask->m_category),(uint)copyTask->m_metaData,
+                 copyTask->m_metaDataSize,
+                 (bdTag *)CONCAT44(in_stack_ffffffffffffffbc,copyTask->m_numTags),
+                 (bdFileID *)copyTask->m_tags);
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar5 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -2377,7 +2374,7 @@ int __cdecl dwCSCopyFromUserStorage(overlappedTask *param_1,dwCSCopyFileTask *pa
       }
     }
     else {
-      dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+      dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
       iVar5 = 0;
     }
     return iVar5;
@@ -2393,44 +2390,44 @@ int __cdecl dwCSCopyFromUserStorage(overlappedTask *param_1,dwCSCopyFileTask *pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwCSCopyFromUserStorageComplete(overlappedTask *param_1,dwCSCopyFileTask *param_2)
+dwCSCopyFromUserStorageComplete(overlappedTask *task,dwCSCopyFileTask *copyTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x4b7,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSCopyFileTask *)0x0) {
+  if (copyTask == (dwCSCopyFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x4b8,
                        ASSERT_TYPE_ASSERT,"(copyTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to copy file from another user\'s storage area.\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  copyTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -2439,7 +2436,7 @@ dwCSCopyFromUserStorageComplete(overlappedTask *param_1,dwCSCopyFileTask *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSUploadSummaryMetaData(overlappedTask *param_1,dwCSUploadSummaryTask *param_2)
+int __cdecl dwCSUploadSummaryMetaData(overlappedTask *task,dwCSUploadSummaryTask *summaryTask)
 
 {
   longlong *plVar1;
@@ -2456,28 +2453,29 @@ int __cdecl dwCSUploadSummaryMetaData(overlappedTask *param_1,dwCSUploadSummaryT
   undefined4 in_stack_ffffffffffffffd4;
   
   uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x4d5,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSUploadSummaryTask *)0x0) {
+  if (summaryTask != (dwCSUploadSummaryTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)task->controllerIndex);
       DWContentStreaming::uploadUserSummaryMetaData
-                (this,(ulong64)&local_res8,(void *)param_2->m_fileID,(uint)param_2->m_summaryData,
-                 (void *)CONCAT44(uVar8,param_2->m_summaryDataSize),(uint)param_2->m_metaData,
-                 param_2->m_metaDataSize,
-                 (bdTag *)CONCAT44(in_stack_ffffffffffffffd4,param_2->m_numTags));
+                (this,(ulong64)&local_res8,(void *)summaryTask->m_fileID,
+                 (uint)summaryTask->m_summaryData,
+                 (void *)CONCAT44(uVar8,summaryTask->m_summaryDataSize),
+                 (uint)summaryTask->m_metaData,summaryTask->m_metaDataSize,
+                 (bdTag *)CONCAT44(in_stack_ffffffffffffffd4,summaryTask->m_numTags));
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar6 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -2512,7 +2510,7 @@ int __cdecl dwCSUploadSummaryMetaData(overlappedTask *param_1,dwCSUploadSummaryT
       }
       return iVar6;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -2526,44 +2524,44 @@ int __cdecl dwCSUploadSummaryMetaData(overlappedTask *param_1,dwCSUploadSummaryT
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwCSUploadSummaryMetaDataComplete(overlappedTask *param_1,dwCSUploadSummaryTask *param_2)
+dwCSUploadSummaryMetaDataComplete(overlappedTask *task,dwCSUploadSummaryTask *summaryTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x4f3,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSUploadSummaryTask *)0x0) {
+  if (summaryTask == (dwCSUploadSummaryTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x4f4,
                        ASSERT_TYPE_ASSERT,"(summaryTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to upload summary and meta data.\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  summaryTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -2572,7 +2570,7 @@ dwCSUploadSummaryMetaDataComplete(overlappedTask *param_1,dwCSUploadSummaryTask 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSDownloadSummaryData(overlappedTask *param_1,dwCSDownloadSummaryTask *param_2)
+int __cdecl dwCSDownloadSummaryData(overlappedTask *task,dwCSDownloadSummaryTask *summaryTask)
 
 {
   longlong *plVar1;
@@ -2585,26 +2583,26 @@ int __cdecl dwCSDownloadSummaryData(overlappedTask *param_1,dwCSDownloadSummaryT
   int iVar7;
   bdReference<bdRemoteTask> local_res8;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x511,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSDownloadSummaryTask *)0x0) {
+  if (summaryTask != (dwCSDownloadSummaryTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)task->controllerIndex);
       iVar7 = 0;
       DWContentStreaming::downloadUserSummary
-                (this,(ulong64)&local_res8,(void *)param_2->m_fileID,(uint)param_2->m_summaryData,
-                 param_2->m_summaryDataSize,0);
+                (this,(ulong64)&local_res8,(void *)summaryTask->m_fileID,
+                 (uint)summaryTask->m_summaryData,summaryTask->m_summaryDataSize,0);
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
       }
       else {
-        ptVar6 = &param_1->u;
+        ptVar6 = &task->u;
         if ((taskShim *)&local_res8 != ptVar6) {
           pbVar2 = (ptVar6->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -2639,7 +2637,7 @@ int __cdecl dwCSDownloadSummaryData(overlappedTask *param_1,dwCSDownloadSummaryT
       }
       return iVar7;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -2653,44 +2651,44 @@ int __cdecl dwCSDownloadSummaryData(overlappedTask *param_1,dwCSDownloadSummaryT
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwCSDownloadSummaryComplete(overlappedTask *param_1,dwCSDownloadSummaryTask *param_2)
+dwCSDownloadSummaryComplete(overlappedTask *task,dwCSDownloadSummaryTask *summaryTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x52b,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSDownloadSummaryTask *)0x0) {
+  if (summaryTask == (dwCSDownloadSummaryTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x52c,
                        ASSERT_TYPE_ASSERT,"(summaryTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to upload summary and meta data.\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  summaryTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -2699,7 +2697,7 @@ dwCSDownloadSummaryComplete(overlappedTask *param_1,dwCSDownloadSummaryTask *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSListPublisherFiles(overlappedTask *param_1,dwCSListPublisherFilesTask *param_2)
+int __cdecl dwCSListPublisherFiles(overlappedTask *task,dwCSListPublisherFilesTask *listTask)
 
 {
   longlong *plVar1;
@@ -2713,28 +2711,28 @@ int __cdecl dwCSListPublisherFiles(overlappedTask *param_1,dwCSListPublisherFile
   bdReference<bdRemoteTask> local_res8;
   undefined6 in_stack_ffffffffffffffda;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x548,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 != (dwCSListPublisherFilesTask *)0x0) {
+  if (listTask != (dwCSListPublisherFilesTask *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+    bVar4 = DWServicesAccess::isReady(pDVar5,(uint)task->controllerIndex);
     if (bVar4) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)param_1->controllerIndex);
+      this = DWServicesAccess::GetContentStreaming(pDVar5,(uint)task->controllerIndex);
       DWContentStreaming::listAllPublisherFiles
-                (this,(uint)&local_res8,(ushort)param_2->m_startDate,
-                 (bdFileMetaData *)(ulonglong)param_2->m_category,(ushort)param_2->m_outDescriptors,
-                 param_2->m_maxNumResults,
-                 (char *)CONCAT62(in_stack_ffffffffffffffda,param_2->m_offset));
+                (this,(uint)&local_res8,(ushort)listTask->m_startDate,
+                 (bdFileMetaData *)(ulonglong)listTask->m_category,
+                 (ushort)listTask->m_outDescriptors,listTask->m_maxNumResults,
+                 (char *)CONCAT62(in_stack_ffffffffffffffda,listTask->m_offset));
       if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-        dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+        dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
         iVar6 = 0;
       }
       else {
-        ptVar7 = &param_1->u;
+        ptVar7 = &task->u;
         if ((taskShim *)&local_res8 != ptVar7) {
           pbVar2 = (ptVar7->remoteTask).m_ptr;
           if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -2769,7 +2767,7 @@ int __cdecl dwCSListPublisherFiles(overlappedTask *param_1,dwCSListPublisherFile
       }
       return iVar6;
     }
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
                     /* WARNING: Subroutine does not return */
@@ -2783,44 +2781,44 @@ int __cdecl dwCSListPublisherFiles(overlappedTask *param_1,dwCSListPublisherFile
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwCSListPublisherFilesComplete(overlappedTask *param_1,dwCSListPublisherFilesTask *param_2)
+dwCSListPublisherFilesComplete(overlappedTask *task,dwCSListPublisherFilesTask *listTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x564,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSListPublisherFilesTask *)0x0) {
+  if (listTask == (dwCSListPublisherFilesTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x565,
                        ASSERT_TYPE_ASSERT,"(listTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to upload summary and meta data.\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  listTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -2829,7 +2827,7 @@ dwCSListPublisherFilesComplete(overlappedTask *param_1,dwCSListPublisherFilesTas
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSReadPublisherFile(overlappedTask *param_1,dwCSReadPublisherFileTask *param_2)
+int __cdecl dwCSReadPublisherFile(overlappedTask *task,dwCSReadPublisherFileTask *downloadTask)
 
 {
   int *piVar1;
@@ -2851,32 +2849,33 @@ int __cdecl dwCSReadPublisherFile(overlappedTask *param_1,dwCSReadPublisherFileT
   undefined4 uVar13;
   
   uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffffa8 >> 0x20);
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x581,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSReadPublisherFileTask *)0x0) {
+  if (downloadTask == (dwCSReadPublisherFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x582,
                        ASSERT_TYPE_ASSERT,"(downloadTask)","%s");
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar6 = DWServicesAccess::isReady(pDVar7,(uint)param_1->controllerIndex);
+  bVar6 = DWServicesAccess::isReady(pDVar7,(uint)task->controllerIndex);
   if (!bVar6) {
-    dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return 0;
   }
   pbVar10 = (bdRemoteTask *)0x0;
   iVar12 = 0;
   local_res8.m_ptr = (bdRemoteTask *)0x0;
-  if (param_2->m_downloadHandler == (bdDownloadInterceptor *)0x0) {
+  if (downloadTask->m_downloadHandler == (bdDownloadInterceptor *)0x0) {
     pDVar7 = DWServicesAccess::GetInstance();
-    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
     bVar9 = DWContentStreaming::downloadPublisherFile
-                      (pDVar8,(ulong64)local_res18,(void *)param_2->m_fileID,(uint)param_2->m_buffer
-                       ,(bdFileMetaData *)CONCAT44(uVar13,param_2->m_bufferSize),
-                       (uint)param_2->m_outDescriptors,param_2->m_startByte);
+                      (pDVar8,(ulong64)local_res18,(void *)downloadTask->m_fileID,
+                       (uint)downloadTask->m_buffer,
+                       (bdFileMetaData *)CONCAT44(uVar13,downloadTask->m_bufferSize),
+                       (uint)downloadTask->m_outDescriptors,downloadTask->m_startByte);
     if ((bVar9.m_ptr != (bdRemoteTask *)&local_res8) &&
        (pbVar10 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_, local_res8.m_ptr = pbVar10,
        pbVar10 != (bdRemoteTask *)0x0)) {
@@ -2893,11 +2892,11 @@ int __cdecl dwCSReadPublisherFile(overlappedTask *param_1,dwCSReadPublisherFileT
   }
   else {
     pDVar7 = DWServicesAccess::GetInstance();
-    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)param_1->controllerIndex);
+    pDVar8 = DWServicesAccess::GetContentStreaming(pDVar7,(uint)task->controllerIndex);
     bVar9 = DWContentStreaming::downloadPublisherFile
-                      (pDVar8,(ulong64)&local_res10,(bdDownloadInterceptor *)param_2->m_fileID,
-                       (bdFileMetaData *)param_2->m_downloadHandler,(uint)param_2->m_outDescriptors,
-                       param_2->m_startByte);
+                      (pDVar8,(ulong64)&local_res10,(bdDownloadInterceptor *)downloadTask->m_fileID,
+                       (bdFileMetaData *)downloadTask->m_downloadHandler,
+                       (uint)downloadTask->m_outDescriptors,downloadTask->m_startByte);
     if ((bVar9.m_ptr != (bdRemoteTask *)&local_res8) &&
        (pbVar10 = (bdRemoteTask *)(bVar9.m_ptr)->_padding_, local_res8.m_ptr = pbVar10,
        pbVar10 != (bdRemoteTask *)0x0)) {
@@ -2918,10 +2917,10 @@ int __cdecl dwCSReadPublisherFile(overlappedTask *param_1,dwCSReadPublisherFileT
   }
 LAB_1419aa8f8:
   if (local_res8.m_ptr == (bdRemoteTask *)0x0) {
-    dwStorageHandleTaskError(param_1,BD_START_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_START_TASK_FAILED);
   }
   else {
-    ptVar11 = &param_1->u;
+    ptVar11 = &task->u;
     if ((taskShim *)&local_res8 != ptVar11) {
       pbVar4 = (ptVar11->remoteTask).m_ptr;
       if (pbVar4 != (bdRemoteTask *)0x0) {
@@ -2961,44 +2960,44 @@ LAB_1419aa8f8:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 taskCompleteResults __cdecl
-dwCSReadPublisherFileComplete(overlappedTask *param_1,dwCSReadPublisherFileTask *param_2)
+dwCSReadPublisherFileComplete(overlappedTask *task,dwCSReadPublisherFileTask *downloadTask)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode lobbyError;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x5aa,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_2 == (dwCSReadPublisherFileTask *)0x0) {
+  if (downloadTask == (dwCSReadPublisherFileTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwstorage.cpp",0x5ab,
                        ASSERT_TYPE_ASSERT,"(downloadTask)","%s");
   }
-  if ((param_1->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((task->u).remoteTask.m_ptr == (bdRemoteTask *)0x0) {
     Com_Printf(0x19,"Failed to upload summary and meta data.\n");
-    dwStorageHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwStorageHandleTaskError(task,BD_HANDLE_TASK_FAILED);
     return TASK_ERROR;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
   if (!bVar1) {
-    tVar2 = dwStorageHandleTaskError(param_1,BD_NOT_CONNECTED);
+    tVar2 = dwStorageHandleTaskError(task,BD_NOT_CONNECTED);
     return tVar2;
   }
-  pDVar5 = DWServicesAccess::GetInstance();
-  pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-  (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-  bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-  bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-  param_2->m_error = bVar4;
-  tVar2 = dwTaskStatusConvert(bVar3,bVar4);
+  pDVar3 = DWServicesAccess::GetInstance();
+  pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+  (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+  taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+  lobbyError = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+  downloadTask->m_error = lobbyError;
+  tVar2 = dwTaskStatusConvert(taskStatus,lobbyError);
   return tVar2;
 }
 
@@ -3007,7 +3006,7 @@ dwCSReadPublisherFileComplete(overlappedTask *param_1,dwCSReadPublisherFileTask 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwCSAbortOperation(int param_1)
+int __cdecl dwCSAbortOperation(int controllerIndex)
 
 {
   bool bVar1;
@@ -3015,10 +3014,10 @@ int __cdecl dwCSAbortOperation(int param_1)
   DWContentStreaming *this;
   
   pDVar2 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar2,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar2,controllerIndex);
   if (bVar1) {
     pDVar2 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetContentStreaming(pDVar2,param_1);
+    this = DWServicesAccess::GetContentStreaming(pDVar2,controllerIndex);
     DWContentStreaming::abortHTTPOperation(this,false);
     return 1;
   }
@@ -3031,7 +3030,7 @@ int __cdecl dwCSAbortOperation(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char *param_2)
+int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *request,char *nameSpace)
 
 {
   int *piVar1;
@@ -3039,20 +3038,20 @@ int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char *param_
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWPublisherVariables *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 != (TaskCreateRequest *)0x0) {
+  if (request != (TaskCreateRequest *)0x0) {
     pDVar4 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
     if (bVar3) {
       pDVar4 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetPublisherVariables(pDVar4,param_1->m_controllerIndex);
-      bVar5 = DWPublisherVariables::retrievePublisherVariables(this,(char *)&local_res8);
+      this = DWServicesAccess::GetPublisherVariables(pDVar4,request->m_controllerIndex);
+      other = DWPublisherVariables::retrievePublisherVariables(this,(char *)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3063,11 +3062,11 @@ int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char *param_
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
         local_28.m_localTaskId = 0;
         local_28.m_task = (GenericTask *)0x0;
         this_00 = TaskManager::GetInstance();
-        bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+        bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
         return (int)bVar3;
       }
       dwConnectionErrorHandler(0xc);
@@ -3081,7 +3080,8 @@ int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char *param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char **param_2,ushort param_3)
+int __cdecl
+dwRetrievePublisherVariables(TaskCreateRequest *request,char **nameSpaces,ushort numNameSpaces)
 
 {
   int *piVar1;
@@ -3090,21 +3090,21 @@ int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char **param
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWPublisherVariables *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   char *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
-  if (param_1 != (TaskCreateRequest *)0x0) {
+  if (request != (TaskCreateRequest *)0x0) {
     pDVar5 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar5,request->m_controllerIndex);
     if (bVar3) {
       pDVar5 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetPublisherVariables(pDVar5,param_1->m_controllerIndex);
-      bVar6 = DWPublisherVariables::retrievePublisherVariables(this,&local_res8,(ushort)param_2);
+      this = DWServicesAccess::GetPublisherVariables(pDVar5,request->m_controllerIndex);
+      other = DWPublisherVariables::retrievePublisherVariables(this,&local_res8,(ushort)nameSpaces);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (char *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 8);
@@ -3115,14 +3115,14 @@ int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char **param
           (*(code *)**(undefined8 **)local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
         dwConnectionErrorHandler(0xc);
       }
       else {
         local_28.m_localTaskId = 0;
         local_28.m_task = (GenericTask *)0x0;
         this_00 = TaskManager::GetInstance();
-        bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+        bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
         uVar4 = (uint)bVar3;
       }
     }
@@ -3136,7 +3136,8 @@ int __cdecl dwRetrievePublisherVariables(TaskCreateRequest *param_1,char **param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-dwGetPublisherVariablesIterator(int param_1,char *param_2,bdPublisherVariablesIterator *param_3)
+dwGetPublisherVariablesIterator
+          (int controllerIndex,char *nameSpace,bdPublisherVariablesIterator *iterator)
 
 {
   bool bVar1;
@@ -3146,11 +3147,11 @@ dwGetPublisherVariablesIterator(int param_1,char *param_2,bdPublisherVariablesIt
   
   uVar2 = 0;
   pDVar3 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar3,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar3,controllerIndex);
   if (bVar1) {
     pDVar3 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetPublisherVariables(pDVar3,param_1);
-    bVar1 = DWPublisherVariables::getIterator(this,param_2,param_3);
+    this = DWServicesAccess::GetPublisherVariables(pDVar3,controllerIndex);
+    bVar1 = DWPublisherVariables::getIterator(this,nameSpace,iterator);
     uVar2 = (uint)bVar1;
   }
   return uVar2;
@@ -3163,8 +3164,8 @@ dwGetPublisherVariablesIterator(int param_1,char *param_2,bdPublisherVariablesIt
 
 int __cdecl
 dwGetPublisherVariableKeyValueByIterator
-          (int param_1,bdPublisherVariablesIterator *param_2,char *param_3,uint param_4,
-          char *param_5,uint param_6)
+          (int controllerIndex,bdPublisherVariablesIterator *iterator,char *key,uint keySize,
+          char *value,uint valueSize)
 
 {
   bool bVar1;
@@ -3175,14 +3176,13 @@ dwGetPublisherVariableKeyValueByIterator
   
   uVar2 = 0;
   pDVar3 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar3,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar3,controllerIndex);
   if (bVar1) {
     pDVar3 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetPublisherVariables(pDVar3,param_1);
-    local_18.m_it = param_2->m_it;
-    local_18.m_map = param_2->m_map;
-    bVar1 = DWPublisherVariables::getKeyValueByIterator
-                      (this,&local_18,param_3,param_4,param_5,param_6);
+    this = DWServicesAccess::GetPublisherVariables(pDVar3,controllerIndex);
+    local_18.m_it = iterator->m_it;
+    local_18.m_map = iterator->m_map;
+    bVar1 = DWPublisherVariables::getKeyValueByIterator(this,&local_18,key,keySize,value,valueSize);
     uVar2 = (uint)bVar1;
   }
   return uVar2;
@@ -3194,7 +3194,7 @@ dwGetPublisherVariableKeyValueByIterator
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 int __cdecl
-dwGetPublisherVariable(int param_1,char *param_2,char *param_3,char *param_4,int param_5)
+dwGetPublisherVariable(int controllerIndex,char *nameSpace,char *name,char *value,int size)
 
 {
   bool bVar1;
@@ -3204,11 +3204,11 @@ dwGetPublisherVariable(int param_1,char *param_2,char *param_3,char *param_4,int
   
   uVar2 = 0;
   pDVar3 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar3,param_1);
+  bVar1 = DWServicesAccess::isReady(pDVar3,controllerIndex);
   if (bVar1) {
     pDVar3 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetPublisherVariables(pDVar3,param_1);
-    bVar1 = DWPublisherVariables::getPublisherVariable(this,param_2,param_3,param_4,param_5);
+    this = DWServicesAccess::GetPublisherVariables(pDVar3,controllerIndex);
+    bVar1 = DWPublisherVariables::getPublisherVariable(this,nameSpace,name,value,size);
     uVar2 = (uint)bVar1;
   }
   return uVar2;
@@ -3219,7 +3219,7 @@ dwGetPublisherVariable(int param_1,char *param_2,char *param_3,char *param_4,int
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwPublisherVariableSubscribeToGroup(TaskCreateRequest *param_1,uint param_2)
+int __cdecl dwPublisherVariableSubscribeToGroup(TaskCreateRequest *request,uint group)
 
 {
   int *piVar1;
@@ -3227,20 +3227,20 @@ int __cdecl dwPublisherVariableSubscribeToGroup(TaskCreateRequest *param_1,uint 
   bool bVar3;
   DWServicesAccess *pDVar4;
   DWPublisherVariables *this;
-  bdReference<bdRemoteTask> bVar5;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
-  if (param_1 != (TaskCreateRequest *)0x0) {
+  if (request != (TaskCreateRequest *)0x0) {
     pDVar4 = DWServicesAccess::GetInstance();
-    bVar3 = DWServicesAccess::isReady(pDVar4,param_1->m_controllerIndex);
+    bVar3 = DWServicesAccess::isReady(pDVar4,request->m_controllerIndex);
     if (bVar3) {
       pDVar4 = DWServicesAccess::GetInstance();
-      this = DWServicesAccess::GetPublisherVariables(pDVar4,param_1->m_controllerIndex);
-      bVar5 = DWPublisherVariables::subscribeToGroup(this,(uint)&local_res8);
+      this = DWServicesAccess::GetPublisherVariables(pDVar4,request->m_controllerIndex);
+      other = DWPublisherVariables::subscribeToGroup(this,(uint)&local_res8);
       bdReference<bdRemoteTask>::operator=
-                (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar5.m_ptr);
+                (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar1 = (int *)(local_res8 + 1);
@@ -3251,11 +3251,11 @@ int __cdecl dwPublisherVariableSubscribeToGroup(TaskCreateRequest *param_1,uint 
           (**(code **)*local_res8)(local_res8,1);
         }
       }
-      if ((param_1->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
+      if ((request->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
         local_28.m_localTaskId = 0;
         local_28.m_task = (GenericTask *)0x0;
         this_00 = TaskManager::GetInstance();
-        bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+        bVar3 = TaskManager::CreateTask(this_00,request,&local_28);
         return (int)bVar3;
       }
       dwConnectionErrorHandler(0xc);
@@ -3271,8 +3271,8 @@ int __cdecl dwPublisherVariableSubscribeToGroup(TaskCreateRequest *param_1,uint 
 
 int __cdecl
 dwGetUserObjectsVectorized
-          (TaskCreateRequest *param_1,bdObjectStoreGetUserObjectsVectorizedRequest *param_2,
-          bdObjectStoreGetUserObjectsVectorizedResponse *param_3)
+          (TaskCreateRequest *taskRequest,bdObjectStoreGetUserObjectsVectorizedRequest *request,
+          bdObjectStoreGetUserObjectsVectorizedResponse *response)
 
 {
   int *piVar1;
@@ -3281,22 +3281,22 @@ dwGetUserObjectsVectorized
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWObjectStore *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,taskRequest->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetObjectStore(pDVar5,param_1->m_controllerIndex);
-    bVar6 = DWObjectStore::getUserObjectsVectorized
+    this = DWServicesAccess::GetObjectStore(pDVar5,taskRequest->m_controllerIndex);
+    other = DWObjectStore::getUserObjectsVectorized
                       (this,(bdObjectStoreGetUserObjectsVectorizedRequest *)&local_res8,
-                       (bdObjectStoreGetUserObjectsVectorizedResponse *)param_2);
+                       (bdObjectStoreGetUserObjectsVectorizedResponse *)request);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&taskRequest->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -3307,14 +3307,14 @@ dwGetUserObjectsVectorized
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((taskRequest->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       dwConnectionErrorHandler(0xc);
     }
     else {
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,taskRequest,&local_28);
       uVar4 = (uint)bVar3;
     }
   }
@@ -3328,8 +3328,8 @@ dwGetUserObjectsVectorized
 
 int __cdecl
 dwUploadUserObjectsVectorized
-          (TaskCreateRequest *param_1,bdObjectStoreUploadUserObjectsVectorizedRequest *param_2,
-          bdObjectStoreUploadUserObjectsVectorizedResponse *param_3)
+          (TaskCreateRequest *taskRequest,bdObjectStoreUploadUserObjectsVectorizedRequest *request,
+          bdObjectStoreUploadUserObjectsVectorizedResponse *response)
 
 {
   int *piVar1;
@@ -3338,22 +3338,22 @@ dwUploadUserObjectsVectorized
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWObjectStore *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,taskRequest->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetObjectStore(pDVar5,param_1->m_controllerIndex);
-    bVar6 = DWObjectStore::uploadUserObjectsVectorized
+    this = DWServicesAccess::GetObjectStore(pDVar5,taskRequest->m_controllerIndex);
+    other = DWObjectStore::uploadUserObjectsVectorized
                       (this,(bdObjectStoreUploadUserObjectsVectorizedRequest *)&local_res8,
-                       (bdObjectStoreUploadUserObjectsVectorizedResponse *)param_2);
+                       (bdObjectStoreUploadUserObjectsVectorizedResponse *)request);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&taskRequest->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -3364,14 +3364,14 @@ dwUploadUserObjectsVectorized
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((taskRequest->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       dwConnectionErrorHandler(0xc);
     }
     else {
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,taskRequest,&local_28);
       uVar4 = (uint)bVar3;
     }
   }
@@ -3385,8 +3385,8 @@ dwUploadUserObjectsVectorized
 
 int __cdecl
 dwGetPublisherObjects
-          (TaskCreateRequest *param_1,bdObjectStoreGetPublisherObjectsRequest *param_2,
-          bdObjectStoreGetPublisherObjectsResponse *param_3)
+          (TaskCreateRequest *taskRequest,bdObjectStoreGetPublisherObjectsRequest *request,
+          bdObjectStoreGetPublisherObjectsResponse *response)
 
 {
   int *piVar1;
@@ -3395,22 +3395,22 @@ dwGetPublisherObjects
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWObjectStore *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,taskRequest->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetObjectStore(pDVar5,param_1->m_controllerIndex);
-    bVar6 = DWObjectStore::getPublisherObjects
+    this = DWServicesAccess::GetObjectStore(pDVar5,taskRequest->m_controllerIndex);
+    other = DWObjectStore::getPublisherObjects
                       (this,(bdObjectStoreGetPublisherObjectsRequest *)&local_res8,
-                       (bdObjectStoreGetPublisherObjectsResponse *)param_2);
+                       (bdObjectStoreGetPublisherObjectsResponse *)request);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&taskRequest->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -3421,14 +3421,14 @@ dwGetPublisherObjects
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((taskRequest->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       dwConnectionErrorHandler(0xc);
     }
     else {
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,taskRequest,&local_28);
       uVar4 = (uint)bVar3;
     }
   }
@@ -3442,8 +3442,8 @@ dwGetPublisherObjects
 
 int __cdecl
 dwGetPublisherObjectMetadatas
-          (TaskCreateRequest *param_1,bdObjectStoreGetPublisherObjectsRequest *param_2,
-          bdObjectStoreGetPublisherObjectMetadatasResponse *param_3)
+          (TaskCreateRequest *taskRequest,bdObjectStoreGetPublisherObjectsRequest *request,
+          bdObjectStoreGetPublisherObjectMetadatasResponse *response)
 
 {
   int *piVar1;
@@ -3452,22 +3452,22 @@ dwGetPublisherObjectMetadatas
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWObjectStore *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,taskRequest->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetObjectStore(pDVar5,param_1->m_controllerIndex);
-    bVar6 = DWObjectStore::getPublisherObjectMetadatas
+    this = DWServicesAccess::GetObjectStore(pDVar5,taskRequest->m_controllerIndex);
+    other = DWObjectStore::getPublisherObjectMetadatas
                       (this,(bdObjectStoreGetPublisherObjectsRequest *)&local_res8,
-                       (bdObjectStoreGetPublisherObjectMetadatasResponse *)param_2);
+                       (bdObjectStoreGetPublisherObjectMetadatasResponse *)request);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&taskRequest->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -3478,14 +3478,14 @@ dwGetPublisherObjectMetadatas
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((taskRequest->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       dwConnectionErrorHandler(0xc);
     }
     else {
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,taskRequest,&local_28);
       uVar4 = (uint)bVar3;
     }
   }
@@ -3499,8 +3499,9 @@ dwGetPublisherObjectMetadatas
 
 int __cdecl
 dwListPublisherObjectsByCategory
-          (TaskCreateRequest *param_1,bdObjectStoreListPublisherObjectsByCategoryRequest *param_2,
-          bdObjectStoreListPublisherObjectsByCategoryResponse *param_3)
+          (TaskCreateRequest *taskRequest,
+          bdObjectStoreListPublisherObjectsByCategoryRequest *request,
+          bdObjectStoreListPublisherObjectsByCategoryResponse *response)
 
 {
   int *piVar1;
@@ -3509,22 +3510,22 @@ dwListPublisherObjectsByCategory
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWObjectStore *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,taskRequest->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetObjectStore(pDVar5,param_1->m_controllerIndex);
-    bVar6 = DWObjectStore::listPublisherObjectsByCategory
+    this = DWServicesAccess::GetObjectStore(pDVar5,taskRequest->m_controllerIndex);
+    other = DWObjectStore::listPublisherObjectsByCategory
                       (this,(bdObjectStoreListPublisherObjectsByCategoryRequest *)&local_res8,
-                       (bdObjectStoreListPublisherObjectsByCategoryResponse *)param_2);
+                       (bdObjectStoreListPublisherObjectsByCategoryResponse *)request);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&taskRequest->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -3535,14 +3536,14 @@ dwListPublisherObjectsByCategory
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((taskRequest->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       dwConnectionErrorHandler(0xc);
     }
     else {
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,taskRequest,&local_28);
       uVar4 = (uint)bVar3;
     }
   }
@@ -3556,8 +3557,8 @@ dwListPublisherObjectsByCategory
 
 int __cdecl
 dwListUserObjectsByCategory
-          (TaskCreateRequest *param_1,bdObjectStoreListUserObjectsByCategoryRequest *param_2,
-          bdObjectStoreListUserObjectsByCategoryResponse *param_3)
+          (TaskCreateRequest *taskRequest,bdObjectStoreListUserObjectsByCategoryRequest *request,
+          bdObjectStoreListUserObjectsByCategoryResponse *response)
 
 {
   int *piVar1;
@@ -3566,22 +3567,22 @@ dwListUserObjectsByCategory
   uint uVar4;
   DWServicesAccess *pDVar5;
   DWObjectStore *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_00;
   undefined8 *local_res8;
   TaskCreateResult local_28;
   
   uVar4 = 0;
   pDVar5 = DWServicesAccess::GetInstance();
-  bVar3 = DWServicesAccess::isReady(pDVar5,param_1->m_controllerIndex);
+  bVar3 = DWServicesAccess::isReady(pDVar5,taskRequest->m_controllerIndex);
   if (bVar3) {
     pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetObjectStore(pDVar5,param_1->m_controllerIndex);
-    bVar6 = DWObjectStore::listUserObjectsByCategory
+    this = DWServicesAccess::GetObjectStore(pDVar5,taskRequest->m_controllerIndex);
+    other = DWObjectStore::listUserObjectsByCategory
                       (this,(bdObjectStoreListUserObjectsByCategoryRequest *)&local_res8,
-                       (bdObjectStoreListUserObjectsByCategoryResponse *)param_2);
+                       (bdObjectStoreListUserObjectsByCategoryResponse *)request);
     bdReference<bdRemoteTask>::operator=
-              (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar6.m_ptr);
+              (&taskRequest->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_res8 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res8 + 1);
@@ -3592,14 +3593,14 @@ dwListUserObjectsByCategory
         (**(code **)*local_res8)(local_res8,1);
       }
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((taskRequest->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
       dwConnectionErrorHandler(0xc);
     }
     else {
       local_28.m_localTaskId = 0;
       local_28.m_task = (GenericTask *)0x0;
       this_00 = TaskManager::GetInstance();
-      bVar3 = TaskManager::CreateTask(this_00,param_1,&local_28);
+      bVar3 = TaskManager::CreateTask(this_00,taskRequest,&local_28);
       uVar4 = (uint)bVar3;
     }
   }

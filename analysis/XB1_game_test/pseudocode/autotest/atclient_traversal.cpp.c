@@ -28,7 +28,7 @@ void __cdecl _dynamic_initializer_for__s_randTraverse__(void)
 // 140220FA0  ATCLient_TraverseInitQA  (autotest/atclient_traversal.cpp:270)
 // global s_samplePosUsed 1489b25e4 HighGlobal int (4)
 
-void __cdecl ATCLient_TraverseInitQA(int param_1)
+void __cdecl ATCLient_TraverseInitQA(int angleSelection)
 
 {
   undefined8 uVar1;
@@ -38,17 +38,17 @@ void __cdecl ATCLient_TraverseInitQA(int param_1)
   vec6_t *pvVar5;
   int iVar6;
   
-  if (param_1 == 1) {
+  if (angleSelection == 1) {
     ATClient_TraverseAddReferenceQA(s_sampleAngles);
     ATClient_TraverseAddReferenceQA(s_sampleAngles + 2);
     ATClient_TraverseAddReferenceQA(s_sampleAngles + 4);
     ATClient_TraverseAddReferenceQA(s_sampleAngles + 6);
     return;
   }
-  if (param_1 != 2) {
+  if (angleSelection != 2) {
     pvVar5 = s_samplePosQA + 1;
     iVar6 = s_samplePosUsed;
-    if (param_1 != 3) {
+    if (angleSelection != 3) {
       do {
         uVar2 = *(undefined8 *)((longlong)pvVar5 + -0x10);
         uVar1 = *(undefined8 *)((longlong)pvVar5 + -8);
@@ -107,7 +107,7 @@ void __cdecl ATCLient_TraverseInitQA(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ATCLient_TraverseInitRandom(int param_1,int param_2,bool param_3)
+void __cdecl ATCLient_TraverseInitRandom(int numPointsMax,int angleSelection,bool regenerate)
 
 {
   float fVar1;
@@ -165,7 +165,7 @@ void __cdecl ATCLient_TraverseInitRandom(int param_1,int param_2,bool param_3)
                        0x13b,ASSERT_TYPE_ASSERT,"(zSpan >= 0)","%s");
   }
   iVar10 = s_samplePosUsed;
-  if (param_3) {
+  if (regenerate) {
     iVar10 = 0;
   }
   iVar9 = s_samplePosUseMax;
@@ -290,7 +290,7 @@ void __cdecl ATCLient_TraverseInitRandom(int param_1,int param_2,bool param_3)
 // global s_hasBounds register:00000000 HighGlobal bool (1)
 // global s_initializedTraversal 1489b25e8 HighGlobal bool (1)
 
-void __cdecl ATCLient_TraverseInit(bool param_1)
+void __cdecl ATCLient_TraverseInit(bool regenerate)
 
 {
   dvar_t *pdVar1;
@@ -428,7 +428,7 @@ void __cdecl ATCLient_TraverseInit(bool param_1)
           }
           ATCLient_TraverseInitQA(s_traversalModeAngles);
         }
-        ATCLient_TraverseInitRandom(s_samplePosUseMax,s_traversalModeAngles,param_1);
+        ATCLient_TraverseInitRandom(s_samplePosUseMax,s_traversalModeAngles,regenerate);
       }
       s_initializedTraversal = true;
       return;
@@ -470,7 +470,7 @@ void __cdecl ATClient_TraverseReset(void)
 // 140222010  ATClient_TraverseAddReferenceQA  (autotest/atclient_traversal.cpp:419)
 // global s_samplePosUsed 1489b25e4 HighGlobal int (4)
 
-void __cdecl ATClient_TraverseAddReferenceQA(vec3_t *param_1)
+void __cdecl ATClient_TraverseAddReferenceQA(vec3_t *angle)
 
 {
   undefined8 uVar1;
@@ -484,23 +484,23 @@ void __cdecl ATClient_TraverseAddReferenceQA(vec3_t *param_1)
   
   pvVar5 = s_samplePosQA + 1;
   iVar7 = s_samplePosUsed;
-  if (param_1 != (vec3_t *)0x0) {
+  if (angle != (vec3_t *)0x0) {
     do {
       lVar8 = (longlong)iVar7;
       lVar6 = lVar8 * 0x18;
       uVar2 = *(undefined4 *)((longlong)pvVar5 + -0x10);
       *(undefined8 *)(s_samplePos + lVar8) = *(undefined8 *)(pvVar5 + -1);
       *(undefined4 *)((longlong)s_samplePos + lVar6 + 8) = uVar2;
-      *(undefined8 *)((longlong)s_samplePos + lVar6 + 0xc) = *(undefined8 *)param_1;
+      *(undefined8 *)((longlong)s_samplePos + lVar6 + 0xc) = *(undefined8 *)angle;
       uVar1 = *(undefined8 *)pvVar5;
-      *(float *)((longlong)s_samplePos + lVar6 + 0x14) = param_1->v[2];
+      *(float *)((longlong)s_samplePos + lVar6 + 0x14) = angle->v[2];
       lVar6 = lVar8 * 0x18;
       uVar2 = *(undefined4 *)((longlong)pvVar5 + 8);
       *(undefined8 *)(s_samplePos + lVar8 + 1) = uVar1;
       *(undefined4 *)((longlong)s_samplePos + lVar6 + 0x20) = uVar2;
       pvVar5 = pvVar5 + 2;
-      *(undefined8 *)((longlong)s_samplePos + lVar6 + 0x24) = *(undefined8 *)param_1;
-      *(float *)((longlong)s_samplePos + lVar6 + 0x2c) = param_1->v[2];
+      *(undefined8 *)((longlong)s_samplePos + lVar6 + 0x24) = *(undefined8 *)angle;
+      *(float *)((longlong)s_samplePos + lVar6 + 0x2c) = angle->v[2];
       iVar7 = iVar7 + 2;
     } while ((longlong)pvVar5 < 0x143c79a08);
     return;
@@ -528,7 +528,8 @@ void __cdecl ATClient_TraverseAddReferenceQA(vec3_t *param_1)
 
 // 140222310  ATClient_TraverseGetRandomAngle  (autotest/atclient_traversal.cpp:439)
 
-void __cdecl ATClient_TraverseGetRandomAngle(float param_1,float param_2,vec3_t *param_3)
+void __cdecl
+ATClient_TraverseGetRandomAngle(float minPitchDegrees,float maxPitchDegrees,vec3_t *outAngles)
 
 {
   uint uVar1;
@@ -536,14 +537,14 @@ void __cdecl ATClient_TraverseGetRandomAngle(float param_1,float param_2,vec3_t 
   float fVar3;
   undefined1 auVar4 [16];
   
-  if (param_3 == (vec3_t *)0x0) {
+  if (outAngles == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
                        0x1b8,ASSERT_TYPE_ASSERT,"(outAngles)","%s");
   }
   auVar4._0_12_ = ZEXT412(0);
   auVar4._12_4_ = 0;
-  auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(param_2 - param_1)),1);
+  auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(maxPitchDegrees - minPitchDegrees)),1);
   uVar2 = (uint)auVar4._0_4_;
   if ((int)uVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -557,11 +558,11 @@ void __cdecl ATClient_TraverseGetRandomAngle(float param_1,float param_2,vec3_t 
     uVar1 = bdRandom::nextUInt(&s_randTraverse);
     uVar1 = uVar1 % uVar2;
   }
-  fVar3 = AngleNormalize360((float)(int)uVar1 + param_1);
-  param_3->v[0] = fVar3;
+  fVar3 = AngleNormalize360((float)(int)uVar1 + minPitchDegrees);
+  outAngles->v[0] = fVar3;
   uVar2 = bdRandom::nextUInt(&s_randTraverse);
-  param_3->v[2] = 0.0;
-  param_3->v[1] = (float)(uVar2 % 0x168);
+  outAngles->v[2] = 0.0;
+  outAngles->v[1] = (float)(uVar2 % 0x168);
   return;
 }
 
@@ -571,7 +572,7 @@ void __cdecl ATClient_TraverseGetRandomAngle(float param_1,float param_2,vec3_t 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *boundsMin,vec3_t *boundsMax,vec3_t *outPos)
 
 {
   float fVar1;
@@ -588,14 +589,14 @@ void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_3 == (vec3_t *)0x0) {
+  if (outPos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
                        0x1c9,ASSERT_TYPE_ASSERT,"(outPos)","%s");
   }
   uVar6 = 0;
-  lVar8 = (longlong)&local_40 - (longlong)param_2;
-  lVar7 = (longlong)param_1 - (longlong)param_2;
+  lVar8 = (longlong)&local_40 - (longlong)boundsMax;
+  lVar7 = (longlong)boundsMin - (longlong)boundsMax;
   while( true ) {
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -604,7 +605,7 @@ void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar1 = *(float *)(lVar7 + (longlong)param_2);
+    fVar1 = *(float *)(lVar7 + (longlong)boundsMax);
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -612,8 +613,8 @@ void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar2 = param_2->v[0];
-    fVar3 = *(float *)(lVar7 + (longlong)param_2);
+    fVar2 = boundsMax->v[0];
+    fVar3 = *(float *)(lVar7 + (longlong)boundsMax);
     uVar4 = bdRandom::nextUInt(&s_randTraverse);
     iVar5 = (int)fVar1 + uVar4 % (uint)(int)(fVar2 - fVar3);
     if (2 < uVar6) {
@@ -623,7 +624,7 @@ void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if ((int)param_2->v[0] < iVar5) break;
+    if ((int)boundsMax->v[0] < iVar5) break;
     if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -631,12 +632,12 @@ void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)(lVar8 + (longlong)param_2) = (float)iVar5;
-    param_2 = (vec3_t *)(param_2->v + 1);
+    *(float *)(lVar8 + (longlong)boundsMax) = (float)iVar5;
+    boundsMax = (vec3_t *)(boundsMax->v + 1);
     uVar6 = uVar6 + 1;
     if (2 < (int)uVar6) {
-      *(undefined8 *)param_3 = local_40;
-      param_3->v[2] = local_38;
+      *(undefined8 *)outPos = local_40;
+      outPos->v[2] = local_38;
       return;
     }
   }
@@ -652,7 +653,7 @@ void __cdecl ATClient_TraverseGetRandomInBounds(vec3_t *param_1,vec3_t *param_2,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ATClient_TraverseAddRandomInBounds(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl ATClient_TraverseAddRandomInBounds(vec3_t *min,vec3_t *max,vec3_t *angles)
 
 {
   longlong lVar1;
@@ -662,8 +663,8 @@ void __cdecl ATClient_TraverseAddRandomInBounds(vec3_t *param_1,vec3_t *param_2,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  ATClient_TraverseGetRandomInBounds(param_1,param_2,&local_38);
-  if (param_3 == (vec3_t *)0x0) {
+  ATClient_TraverseGetRandomInBounds(min,max,&local_38);
+  if (angles == (vec3_t *)0x0) {
     ATClient_TraverseGetRandomAngle(-45.0,45.0,&local_28);
     lVar1 = (longlong)s_samplePosUsed;
     *(undefined8 *)(s_samplePos + lVar1) = local_38._0_8_;
@@ -674,8 +675,8 @@ void __cdecl ATClient_TraverseAddRandomInBounds(vec3_t *param_1,vec3_t *param_2,
     lVar1 = (longlong)s_samplePosUsed;
     *(undefined8 *)(s_samplePos + lVar1) = local_38._0_8_;
     *(float *)((longlong)s_samplePos + lVar1 * 0x18 + 8) = local_38.v[2];
-    *(undefined8 *)((longlong)s_samplePos + lVar1 * 0x18 + 0xc) = *(undefined8 *)param_3;
-    local_28.v[2] = param_3->v[2];
+    *(undefined8 *)((longlong)s_samplePos + lVar1 * 0x18 + 0xc) = *(undefined8 *)angles;
+    local_28.v[2] = angles->v[2];
   }
   *(undefined4 *)((longlong)s_samplePos + lVar1 * 0x18 + 0x14) = local_28.v[2];
   s_samplePosUsed = s_samplePosUsed + 1;
@@ -696,23 +697,23 @@ int __cdecl ATCLient_TraverseGetIndexMax(void)
 // 140222220  ATClient_TraverseGetByIndex  (autotest/atclient_traversal.cpp:499)
 // global s_samplePosUsed 1489b25e4 HighGlobal int (4)
 
-bool __cdecl ATClient_TraverseGetByIndex(int param_1,vec3_t *param_2,vec3_t *param_3)
+bool __cdecl ATClient_TraverseGetByIndex(int index,vec3_t *pos,vec3_t *angles)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_1;
-  if ((-1 < param_1) && (param_1 < s_samplePosUsed)) {
-    if (param_2 == (vec3_t *)0x0) {
+  lVar1 = (longlong)index;
+  if ((-1 < index) && (index < s_samplePosUsed)) {
+    if (pos == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
                          0x1f8,ASSERT_TYPE_ASSERT,"(pos)","%s");
     }
-    *(undefined8 *)param_2 = *(undefined8 *)(s_samplePos + lVar1);
-    param_2->v[2] = *(float *)((longlong)s_samplePos + lVar1 * 0x18 + 8);
-    if (param_3 != (vec3_t *)0x0) {
-      *(undefined8 *)param_3 = *(undefined8 *)((longlong)s_samplePos + lVar1 * 0x18 + 0xc);
-      param_3->v[2] = *(float *)((longlong)s_samplePos + lVar1 * 0x18 + 0x14);
+    *(undefined8 *)pos = *(undefined8 *)(s_samplePos + lVar1);
+    pos->v[2] = *(float *)((longlong)s_samplePos + lVar1 * 0x18 + 8);
+    if (angles != (vec3_t *)0x0) {
+      *(undefined8 *)angles = *(undefined8 *)((longlong)s_samplePos + lVar1 * 0x18 + 0xc);
+      angles->v[2] = *(float *)((longlong)s_samplePos + lVar1 * 0x18 + 0x14);
     }
     return true;
   }
@@ -722,19 +723,19 @@ bool __cdecl ATClient_TraverseGetByIndex(int param_1,vec3_t *param_2,vec3_t *par
 
 // 140222170  ATClient_TraverseGetAngle  (autotest/atclient_traversal.cpp:515)
 
-bool __cdecl ATClient_TraverseGetAngle(int param_1,vec3_t *param_2)
+bool __cdecl ATClient_TraverseGetAngle(int index,vec3_t *angles)
 
 {
-  if (9 < (uint)param_1) {
+  if (9 < (uint)index) {
     return false;
   }
-  if (param_2 == (vec3_t *)0x0) {
+  if (angles == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
                        0x208,ASSERT_TYPE_ASSERT,"(angles)","%s");
   }
-  *(undefined8 *)param_2 = *(undefined8 *)(s_sampleAngles + param_1);
-  param_2->v[2] = *(float *)((longlong)s_sampleAngles + (longlong)param_1 * 0xc + 8);
+  *(undefined8 *)angles = *(undefined8 *)(s_sampleAngles + index);
+  angles->v[2] = *(float *)((longlong)s_sampleAngles + (longlong)index * 0xc + 8);
   return true;
 }
 
@@ -764,23 +765,23 @@ void __cdecl ATClient_TraversalNavGeneratePerfPositions(void)
   float fVar2;
   float fVar3;
   bool bVar4;
-  nav_space_s *pnVar5;
-  SpaceHandle SVar6;
-  ulonglong uVar7;
+  nav_space_s *rhs;
+  SpaceHandle SVar5;
+  ulonglong uVar6;
+  int iVar7;
   int iVar8;
   int iVar9;
   int iVar10;
-  int iVar11;
+  float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
+  undefined1 auVar14 [64];
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
-  float fVar21;
   undefined1 auStackY_228 [32];
   SpaceHandle local_1b0;
   SpaceHandle local_1a8 [2];
@@ -798,8 +799,8 @@ void __cdecl ATClient_TraversalNavGeneratePerfPositions(void)
   
   local_198 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_228;
-  pnVar5 = Nav_GetDefaultSpace();
-  bfx::SpaceHandle::SpaceHandle(local_1a8,&pnVar5->hSpace);
+  rhs = Nav_GetDefaultSpace();
+  bfx::SpaceHandle::SpaceHandle(local_1a8,&rhs->hSpace);
   bVar4 = Nav_GetBounds((Bounds *)&local_190._s_1);
   if (bVar4) {
     if (fStack_184 == -3.4028235e+38) {
@@ -815,97 +816,97 @@ void __cdecl ATClient_TraversalNavGeneratePerfPositions(void)
     fVar2 = fStack_184 * 2.0;
     fVar3 = local_180 * 2.0;
     auVar1 = vmaxss_avx(ZEXT416((uint)(fStack_17c * 2.0)),ZEXT416(0x42000000));
-    auVar15 = ZEXT1664(auVar1);
-    iVar11 = (int)(fVar2 * 0.013888889);
-    if (iVar11 < 1) {
-      iVar11 = 1;
-    }
-    if (100 < iVar11) {
-      iVar11 = 100;
-    }
-    iVar10 = (int)(fVar3 * 0.013888889);
+    auVar14 = ZEXT1664(auVar1);
+    iVar10 = (int)(fVar2 * 0.013888889);
     if (iVar10 < 1) {
       iVar10 = 1;
     }
     if (100 < iVar10) {
       iVar10 = 100;
     }
-    if (iVar11 < 1) {
-                    /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
-                         0x244,ASSERT_TYPE_ASSERT,"(samplesX > 0)","%s");
+    iVar9 = (int)(fVar3 * 0.013888889);
+    if (iVar9 < 1) {
+      iVar9 = 1;
+    }
+    if (100 < iVar9) {
+      iVar9 = 100;
     }
     if (iVar10 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
+                         0x244,ASSERT_TYPE_ASSERT,"(samplesX > 0)","%s");
+    }
+    if (iVar9 < 1) {
+                    /* WARNING: Subroutine does not return */
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_traversal.cpp",
                          0x245,ASSERT_TYPE_ASSERT,"(samplesY > 0)","%s");
     }
-    fVar14 = 1.0;
-    s_sampleSizeX = fStack_184 * 2.0 * (1.0 / (float)iVar11);
-    s_sampleSizeY = local_180 * 2.0 * (1.0 / (float)iVar10);
-    s_samplesX = iVar11;
-    s_samplesY = iVar10;
-    if (0 < iVar11) {
-      fVar20 = 0.5;
-      fVar16 = 12.0;
-      fVar17 = 24.0;
-      fVar18 = 120.0;
-      fVar19 = 0.0;
-      iVar9 = 0;
-      fVar12 = fStack_17c + local_190.v[2];
-      fVar13 = fVar3;
+    fVar13 = 1.0;
+    s_sampleSizeX = fStack_184 * 2.0 * (1.0 / (float)iVar10);
+    s_sampleSizeY = local_180 * 2.0 * (1.0 / (float)iVar9);
+    s_samplesX = iVar10;
+    s_samplesY = iVar9;
+    if (0 < iVar10) {
+      fVar19 = 0.5;
+      fVar15 = 12.0;
+      fVar16 = 24.0;
+      fVar17 = 120.0;
+      fVar18 = 0.0;
+      iVar8 = 0;
+      fVar11 = fStack_17c + local_190.v[2];
+      fVar12 = fVar3;
       do {
-        fVar21 = (local_190.v[0] - fStack_184) +
-                 ((float)iVar9 + fVar20) * (1.0 / (float)iVar11) * fVar2;
-        iVar8 = 0;
-        if (0 < iVar10) {
+        fVar20 = (local_190.v[0] - fStack_184) +
+                 ((float)iVar8 + fVar19) * (1.0 / (float)iVar10) * fVar2;
+        iVar7 = 0;
+        if (0 < iVar9) {
           do {
             local_158.v[1] =
                  (local_190.v[1] - local_180) +
-                 ((float)iVar8 + fVar20) * (1.0 / (float)iVar10) * fVar13;
-            local_158.v[0] = fVar21;
-            local_158.v[2] = fVar12;
-            SVar6.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_1b0,local_1a8);
-            bVar4 = Nav_TryFindPointOnMeshBelowPoint(SVar6,0,&local_158,auVar15._0_4_,&local_148);
+                 ((float)iVar7 + fVar19) * (1.0 / (float)iVar9) * fVar12;
+            local_158.v[0] = fVar20;
+            local_158.v[2] = fVar11;
+            SVar5.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_1b0,local_1a8);
+            bVar4 = Nav_TryFindPointOnMeshBelowPoint(SVar5,0,&local_158,auVar14._0_4_,&local_148);
             if (bVar4) {
               do {
-                local_158.v[2] = local_148.v[2] - fVar16;
+                local_158.v[2] = local_148.v[2] - fVar15;
                 local_178.v[0] = local_148.v[0];
                 local_178.v[1] = local_148.v[1];
                 local_168.v[0] = local_148.v[0];
                 local_168.v[1] = local_148.v[1];
-                local_178.v[2] = local_148.v[2] + fVar17;
-                local_168.v[2] = local_148.v[2] - fVar18;
+                local_178.v[2] = local_148.v[2] + fVar16;
+                local_168.v[2] = local_148.v[2] - fVar17;
                 PhysicsQuery_LegacyCapsuleTrace
                           (PHYSICS_WORLD_ID_FIRST,&local_138,&local_178,&local_168,&actorBox,
                            (int *)0x0,0,0x10011,(playerState_s *)0x0,false,(BG_PMove_Cage *)0x0,
                            (PhysicsQuery_ContextSettings *)0x0);
-                if ((fVar19 < local_138.fraction) && (local_138.fraction < fVar14)) {
-                  uVar7 = (ulonglong)s_numPositions;
+                if ((fVar18 < local_138.fraction) && (local_138.fraction < fVar13)) {
+                  uVar6 = (ulonglong)s_numPositions;
                   if (999 < s_numPositions) {
                     Com_PrintWarning(0x14,"Physics Performance Test - too many pmove samples\n");
                     goto LAB_140221d3f;
                   }
-                  s_positions[uVar7].v[0] =
+                  s_positions[uVar6].v[0] =
                        (local_168.v[0] - local_178.v[0]) * local_138.fraction + local_178.v[0];
-                  *(float *)((longlong)s_positions + uVar7 * 0xc + 4) =
+                  *(float *)((longlong)s_positions + uVar6 * 0xc + 4) =
                        (local_168.v[1] - local_178.v[1]) * local_138.fraction + local_178.v[1];
-                  *(float *)((longlong)s_positions + uVar7 * 0xc + 8) =
+                  *(float *)((longlong)s_positions + uVar6 * 0xc + 8) =
                        (local_168.v[2] - local_178.v[2]) * local_138.fraction + local_178.v[2];
                   s_numPositions = s_numPositions + 1;
                 }
-                SVar6.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_1b0,local_1a8);
+                SVar5.m_pProxy = bfx::SpaceHandle::SpaceHandle(&local_1b0,local_1a8);
                 bVar4 = Nav_TryFindPointOnMeshBelowPoint
-                                  (SVar6,0,&local_158,auVar15._0_4_,&local_148);
-                fVar12 = fStack_17c + local_190.v[2];
-                fVar13 = fVar3;
+                                  (SVar5,0,&local_158,auVar14._0_4_,&local_148);
+                fVar11 = fStack_17c + local_190.v[2];
+                fVar12 = fVar3;
               } while (bVar4);
             }
-            iVar8 = iVar8 + 1;
-          } while (iVar8 < iVar10);
+            iVar7 = iVar7 + 1;
+          } while (iVar7 < iVar9);
         }
-        iVar9 = iVar9 + 1;
-      } while (iVar9 < iVar11);
+        iVar8 = iVar8 + 1;
+      } while (iVar8 < iVar10);
     }
   }
 LAB_140221d3f:

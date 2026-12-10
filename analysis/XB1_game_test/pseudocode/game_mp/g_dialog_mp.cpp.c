@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140FC4390  G_PeekDialogQueue  (game_mp/g_dialog_mp.cpp:46)
 
-DialogQueueItem * __cdecl G_PeekDialogQueue(int param_1)
+DialogQueueItem * __cdecl G_PeekDialogQueue(int characterIndex)
 
 {
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,
@@ -28,29 +28,29 @@ DialogQueueItem * __cdecl G_PeekDialogQueue(int param_1)
                        "characterIndex doesn\'t index ARRAY_COUNT( s_dialogQueue )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_dialogQueue[param_1].size == 0) {
+  if (s_dialogQueue[characterIndex].size == 0) {
     return (DialogQueueItem *)0x0;
   }
-  if (0xf < (uint)s_dialogQueue[param_1].front) {
+  if (0xf < (uint)s_dialogQueue[characterIndex].front) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x35,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( front ) < (unsigned)( MAX_DIALOG_QUEUE_ITEMS )",
                        "front doesn\'t index MAX_DIALOG_QUEUE_ITEMS\n\t%i not in [0, %i)");
   }
-  return s_dialogQueue[param_1].items + s_dialogQueue[param_1].front;
+  return s_dialogQueue[characterIndex].items + s_dialogQueue[characterIndex].front;
 }
 
 
 // 140FC4A00  G_PushDialogQueue  (game_mp/g_dialog_mp.cpp:83)
 
-DialogQueueItem * __cdecl G_PushDialogQueue(int param_1)
+DialogQueueItem * __cdecl G_PushDialogQueue(int characterIndex)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x57,
                        ASSERT_TYPE_ASSERT,
@@ -59,16 +59,16 @@ DialogQueueItem * __cdecl G_PushDialogQueue(int param_1)
                        "characterIndex doesn\'t index ARRAY_COUNT( s_dialogQueue )\n\t%i not in [0, %i)"
                       );
   }
-  iVar1 = s_dialogQueue[param_1].size;
+  iVar1 = s_dialogQueue[characterIndex].size;
   if (iVar1 == 0x10) {
     return (DialogQueueItem *)0x0;
   }
-  s_dialogQueue[param_1].size = iVar1 + 1;
-  uVar2 = s_dialogQueue[param_1].front + iVar1 & 0x8000000f;
+  s_dialogQueue[characterIndex].size = iVar1 + 1;
+  uVar2 = s_dialogQueue[characterIndex].front + iVar1 & 0x8000000f;
   if ((int)uVar2 < 0) {
     uVar2 = (uVar2 - 1 | 0xfffffff0) + 1;
   }
-  return s_dialogQueue[param_1].items + (int)uVar2;
+  return s_dialogQueue[characterIndex].items + (int)uVar2;
 }
 
 
@@ -110,24 +110,24 @@ DialogQueueItem * __cdecl G_PushDialogQueue(int param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl G_PlayDialogQueue(int param_1)
+void __cdecl G_PlayDialogQueue(int characterIndex)
 
 {
-  scr_string_t sVar1;
-  longlong lVar2;
-  bool bVar3;
-  int iVar4;
-  DialogQueueItem *pDVar5;
-  SvClient *pSVar6;
-  ushort uVar7;
-  gentity_s *pgVar8;
+  scr_string_t dialog;
+  longlong lVar1;
+  bool bVar2;
+  int iVar3;
+  DialogQueueItem *pDVar4;
+  SvClient *pSVar5;
+  ushort uVar6;
+  gentity_s *ent;
   undefined1 auStackY_4b8 [32];
   msg_t local_478;
   uchar local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
@@ -136,30 +136,30 @@ void __cdecl G_PlayDialogQueue(int param_1)
                        "characterIndex doesn\'t index ARRAY_COUNT( s_dialogQueue )\n\t%i not in [0, %i)"
                       );
   }
-  if (0 < s_dialogQueue[param_1].size) {
-    pDVar5 = G_PeekDialogQueue(param_1);
-    if (pDVar5 == (DialogQueueItem *)0x0) {
+  if (0 < s_dialogQueue[characterIndex].size) {
+    pDVar4 = G_PeekDialogQueue(characterIndex);
+    if (pDVar4 == (DialogQueueItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x98,
                          ASSERT_TYPE_ASSERT,"( item )","%s");
     }
-    sVar1 = pDVar5->dialogName;
-    pDVar5->startTime = level.time;
-    pgVar8 = g_entities + param_1;
+    dialog = pDVar4->dialogName;
+    pDVar4->startTime = level.time;
+    ent = g_entities + characterIndex;
     if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar2 = ((longlong)pgVar8 - (longlong)g_entities) / 0x5b0;
-    if (0x7ff < (uint)lVar2) {
+    lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
+    if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                          "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
     }
-    uVar7 = (ushort)lVar2;
-    if (0x7ff < uVar7) {
+    uVar6 = (ushort)lVar1;
+    if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -170,37 +170,37 @@ void __cdecl G_PlayDialogQueue(int param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(short)uVar7].r.isInUse != g_entityIsInUse[(short)uVar7]) {
+    if (g_entities[(short)uVar6].r.isInUse != g_entityIsInUse[(short)uVar6]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(short)uVar7] == '\0') {
+    if (g_entityIsInUse[(short)uVar6] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x82,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( player ) ) )","%s"
                         );
     }
-    iVar4 = SV_BotIsBotEnt(pgVar8);
-    if ((iVar4 != 0) || (iVar4 = SV_IsAgentEntity(pgVar8), iVar4 != 0)) {
-      Scr_LeaderDialog(pgVar8,sVar1,&pDVar5->location);
+    iVar3 = SV_BotIsBotEnt(ent);
+    if ((iVar3 != 0) || (iVar3 = SV_IsAgentEntity(ent), iVar3 != 0)) {
+      Scr_LeaderDialog(ent,dialog,&pDVar4->location);
     }
-    bVar3 = SV_Game_IsLocalSplitscreenGame();
-    if ((((!bVar3) && (param_1 < level.maxclients)) &&
-        (pSVar6 = SvClient::GetCommonClient(param_1), CS_CLIENTLOADING < pSVar6->state)) &&
-       (pDVar5->soundHash != 0)) {
-      pSVar6 = SvClient::GetCommonClient(param_1);
+    bVar2 = SV_Game_IsLocalSplitscreenGame();
+    if ((((!bVar2) && (characterIndex < level.maxclients)) &&
+        (pSVar5 = SvClient::GetCommonClient(characterIndex), CS_CLIENTLOADING < pSVar5->state)) &&
+       (pDVar4->soundHash != 0)) {
+      pSVar5 = SvClient::GetCommonClient(characterIndex);
       MSG_Init(&local_478,local_438,0x3fc);
       MSG_WriteByte(&local_478,0x43);
-      MSG_WriteLong(&local_478,pDVar5->soundHash);
+      MSG_WriteLong(&local_478,pDVar4->soundHash);
       if (local_478.overflowed != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0xb3,
                            ASSERT_TYPE_ASSERT,"(!msg.overflowed)","%s");
       }
-      SV_Game_SendServerCommandMsg(pSVar6,SV_CMD_RELIABLE,&local_478);
+      SV_Game_SendServerCommandMsg(pSVar5,SV_CMD_RELIABLE,&local_478);
     }
   }
   return;
@@ -241,7 +241,7 @@ void __cdecl G_PlayDialogQueue(int param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl G_StopDialogQueue(int param_1)
+void __cdecl G_StopDialogQueue(int characterIndex)
 
 {
   bool bVar1;
@@ -258,7 +258,7 @@ void __cdecl G_StopDialogQueue(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)param_1) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)characterIndex) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -272,7 +272,7 @@ void __cdecl G_StopDialogQueue(int param_1)
                        "characterIndex doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  if (0xf7 < (uint)param_1) {
+  if (0xf7 < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x27,
                        ASSERT_TYPE_ASSERT,
@@ -281,14 +281,14 @@ void __cdecl G_StopDialogQueue(int param_1)
                        "characterIndex doesn\'t index ARRAY_COUNT( s_dialogQueue )\n\t%i not in [0, %i)"
                       );
   }
-  if (0 < s_dialogQueue[param_1].size) {
+  if (0 < s_dialogQueue[characterIndex].size) {
     bVar1 = SV_Game_IsLocalSplitscreenGame();
-    if ((!bVar1) && (param_1 < level.maxclients)) {
-      pSVar2 = SvClient::GetCommonClient(param_1);
+    if ((!bVar1) && (characterIndex < level.maxclients)) {
+      pSVar2 = SvClient::GetCommonClient(characterIndex);
       if (CS_CLIENTLOADING < pSVar2->state) {
-        pDVar3 = G_PeekDialogQueue(param_1);
+        pDVar3 = G_PeekDialogQueue(characterIndex);
         if (pDVar3->soundHash != 0) {
-          pSVar2 = SvClient::GetCommonClient(param_1);
+          pSVar2 = SvClient::GetCommonClient(characterIndex);
           MSG_Init(&local_458,local_418,0x3fc);
           MSG_WriteByte(&local_458,0x44);
           MSG_WriteLong(&local_458,pDVar3->soundHash);
@@ -335,13 +335,13 @@ void __cdecl G_StopDialogQueue(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_UpdateDialogQueueForPlayer(int param_1)
+void __cdecl G_UpdateDialogQueueForPlayer(int characterIndex)
 
 {
   uint uVar1;
   DialogQueueItem *pDVar2;
   
-  pDVar2 = G_PeekDialogQueue(param_1);
+  pDVar2 = G_PeekDialogQueue(characterIndex);
   if (pDVar2 == (DialogQueueItem *)0x0) {
     return;
   }
@@ -349,7 +349,7 @@ void __cdecl G_UpdateDialogQueueForPlayer(int param_1)
     if (level.time <= pDVar2->duration + pDVar2->startTime) {
       return;
     }
-    if (0xf7 < (uint)param_1) {
+    if (0xf7 < (uint)characterIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x40,
                          ASSERT_TYPE_ASSERT,
@@ -358,23 +358,23 @@ void __cdecl G_UpdateDialogQueueForPlayer(int param_1)
                          "characterIndex doesn\'t index ARRAY_COUNT( s_dialogQueue )\n\t%i not in [0, %i)"
                         );
     }
-    if (s_dialogQueue[param_1].size != 0) {
-      if (0xf < (uint)s_dialogQueue[param_1].front) {
+    if (s_dialogQueue[characterIndex].size != 0) {
+      if (0xf < (uint)s_dialogQueue[characterIndex].front) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x46,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( front ) < (unsigned)( MAX_DIALOG_QUEUE_ITEMS )",
                            "front doesn\'t index MAX_DIALOG_QUEUE_ITEMS\n\t%i not in [0, %i)");
       }
-      uVar1 = s_dialogQueue[param_1].front + 1U & 0x8000000f;
+      uVar1 = s_dialogQueue[characterIndex].front + 1U & 0x8000000f;
       if ((int)uVar1 < 0) {
         uVar1 = (uVar1 - 1 | 0xfffffff0) + 1;
       }
-      s_dialogQueue[param_1].size = s_dialogQueue[param_1].size + -1;
-      s_dialogQueue[param_1].front = uVar1;
+      s_dialogQueue[characterIndex].size = s_dialogQueue[characterIndex].size + -1;
+      s_dialogQueue[characterIndex].front = uVar1;
     }
   }
-  G_PlayDialogQueue(param_1);
+  G_PlayDialogQueue(characterIndex);
   return;
 }
 
@@ -400,8 +400,8 @@ void __cdecl G_UpdateDialogQueueForPlayer(int param_1)
 
 void __cdecl
 G_QueueDialogForPlayer
-          (gentity_s *param_1,scr_string_t param_2,uint param_3,vec3_t *param_4,int param_5,
-          scr_string_t param_6,int param_7)
+          (gentity_s *player,scr_string_t dialogName,uint soundHash,vec3_t *location,int duration,
+          scr_string_t group,int groupOverride)
 
 {
   short sVar1;
@@ -409,20 +409,20 @@ G_QueueDialogForPlayer
   uint uVar3;
   DialogQueueItem *pDVar4;
   DialogQueueItem *pDVar5;
+  int characterIndex;
   int iVar6;
-  int iVar7;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (param_5 < 0) {
+  if (duration < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x100,
                        ASSERT_TYPE_ASSERT,"( duration >= 0 )","%s");
   }
-  sVar1 = (param_1->s).number;
+  sVar1 = (player->s).number;
   if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
@@ -442,8 +442,8 @@ G_QueueDialogForPlayer
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  iVar6 = (int)sVar1;
-  if (param_6 == 0) {
+  characterIndex = (int)sVar1;
+  if (group == 0) {
     pDVar4 = G_PushDialogQueue((int)sVar1);
   }
   else {
@@ -464,40 +464,41 @@ G_QueueDialogForPlayer
                          "( 0 ) <= ( queueSize ) && ( queueSize ) <= ( MAX_DIALOG_QUEUE_ITEMS )",
                          "queueSize not in [0, MAX_DIALOG_QUEUE_ITEMS]\n\t%i not in [%i, %i]");
     }
-    iVar7 = 0;
+    iVar6 = 0;
     if (0 < (int)uVar2) {
       do {
-        uVar3 = s_dialogQueue[sVar1].front + iVar7 & 0x8000000f;
+        uVar3 = s_dialogQueue[sVar1].front + iVar6 & 0x8000000f;
         if ((int)uVar3 < 0) {
           uVar3 = (uVar3 - 1 | 0xfffffff0) + 1;
         }
         pDVar4 = s_dialogQueue[sVar1].items + (int)uVar3;
-        if (s_dialogQueue[sVar1].items[(int)uVar3].soundGroup == param_6) {
-          if ((param_7 != 0) && (pDVar5 = G_PeekDialogQueue(iVar6), pDVar4 == pDVar5)) {
-            G_StopDialogQueue(iVar6);
+        if (s_dialogQueue[sVar1].items[(int)uVar3].soundGroup == group) {
+          if ((groupOverride != 0) && (pDVar5 = G_PeekDialogQueue(characterIndex), pDVar4 == pDVar5)
+             ) {
+            G_StopDialogQueue(characterIndex);
           }
           goto LAB_140fc4da4;
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < (int)uVar2);
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < (int)uVar2);
     }
     pDVar4 = G_PushDialogQueue((int)sVar1);
   }
 LAB_140fc4da4:
   if (pDVar4 == (DialogQueueItem *)0x0) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(dialogName);
     Com_PrintWarning(0xf,"Trying to queue dialog %s but the queue is full.\n");
   }
   else {
-    pDVar4->soundHash = param_3;
-    pDVar4->soundGroup = param_6;
-    pDVar4->dialogName = param_2;
+    pDVar4->soundHash = soundHash;
+    pDVar4->soundGroup = group;
+    pDVar4->dialogName = dialogName;
     pDVar4->startTime = 0;
-    pDVar4->duration = param_5;
-    (pDVar4->location).v[0] = param_4->v[0];
-    (pDVar4->location).v[1] = param_4->v[1];
-    (pDVar4->location).v[2] = param_4->v[2];
-    G_UpdateDialogQueueForPlayer(iVar6);
+    pDVar4->duration = duration;
+    (pDVar4->location).v[0] = location->v[0];
+    (pDVar4->location).v[1] = location->v[1];
+    (pDVar4->location).v[2] = location->v[2];
+    G_UpdateDialogQueueForPlayer(characterIndex);
   }
   return;
 }
@@ -520,15 +521,15 @@ LAB_140fc4da4:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_ClearDialogQueue(gentity_s *param_1)
+void __cdecl G_ClearDialogQueue(gentity_s *player)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (player == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,"( player )","%s");
   }
-  if (0xf7 < (ushort)(param_1->s).number) {
+  if (0xf7 < (ushort)(player->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_dialog_mp.cpp",0x130,
                        ASSERT_TYPE_ASSERT,
@@ -537,7 +538,7 @@ void __cdecl G_ClearDialogQueue(gentity_s *param_1)
                        "player->s.number doesn\'t index ARRAY_COUNT( s_dialogQueue )\n\t%i not in [0, %i)"
                       );
   }
-  memset(s_dialogQueue + (param_1->s).number,0,0x208);
+  memset(s_dialogQueue + (player->s).number,0,0x208);
   return;
 }
 
@@ -565,16 +566,16 @@ void __cdecl G_InitDialogQueues(void)
 void __cdecl G_UpdateDialogQueues(void)
 
 {
-  int iVar1;
-  uint uVar2;
+  int characterIndex;
+  uint uVar1;
   
-  uVar2 = 0;
-  iVar1 = 0;
+  uVar1 = 0;
+  characterIndex = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      G_UpdateDialogQueueForPlayer(iVar1);
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < (int)SvClient::ms_clientCount);
+      G_UpdateDialogQueueForPlayer(characterIndex);
+      characterIndex = characterIndex + 1;
+    } while (characterIndex < (int)SvClient::ms_clientCount);
   }
   while( true ) {
     if (SvPersistentGlobals::ms_allocatedType != MP) {
@@ -589,11 +590,11 @@ void __cdecl G_UpdateDialogQueues(void)
                          "%s\n\tAttempting to access server static data outside of an active server context"
                         );
     }
-    if ((int)SvPersistentGlobals::ms_svPersistent[3]._padding_ <= (int)uVar2) {
+    if ((int)SvPersistentGlobals::ms_svPersistent[3]._padding_ <= (int)uVar1) {
       return;
     }
     if (ComCharacterLimits::ms_isGameDataValid == false) break;
-    if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar2) {
+    if (ComCharacterLimits::ms_gameData.m_agentCount <= uVar1) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -612,8 +613,8 @@ void __cdecl G_UpdateDialogQueues(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0xa8,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    G_UpdateDialogQueueForPlayer(ComCharacterLimits::ms_gameData.m_clientCount + uVar2);
-    uVar2 = uVar2 + 1;
+    G_UpdateDialogQueueForPlayer(ComCharacterLimits::ms_gameData.m_clientCount + uVar1);
+    uVar1 = uVar1 + 1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x74,

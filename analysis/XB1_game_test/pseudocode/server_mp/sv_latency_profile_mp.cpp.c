@@ -18,17 +18,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global DVARBOOL_server_latency_profile_log_enabled 150a51170 HighGlobal dvar_t * (8)
 // global s_svLatencyProfEnabled 14d624fd0 HighGlobal bool (1)
 
-void __cdecl SV_LatencyProfileMP_Init(bool param_1)
+void __cdecl SV_LatencyProfileMP_Init(bool isGameServer)
 
 {
   dvar_t *pdVar1;
-  uint uVar2;
+  uint <args_7>;
   SvGameModeApplication *this;
-  longlong lVar3;
-  char *pcVar4;
+  longlong lVar2;
+  char *<args_3>;
   
   pdVar1 = DVARBOOL_server_latency_profile_log_enabled;
-  if (param_1) {
+  if (isGameServer) {
     if (DVARBOOL_server_latency_profile_log_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -39,13 +39,13 @@ void __cdecl SV_LatencyProfileMP_Init(bool param_1)
       s_svLatencyProfEnabled = true;
       Com_Printf(0xf,"Starting Latency Profile Session\n");
       this = SvGameModeApplication::GetActiveServerApplication();
-      lVar3 = _Xtime_get_ticks();
-      lVar3 = lVar3 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar3),8);
-      uVar2 = SvGameModeApplication::GetFrameDuration(this);
-      pcVar4 = OnlineMatchId::GetMatchIdString();
+      lVar2 = _Xtime_get_ticks();
+      lVar2 = lVar2 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar2),8);
+      <args_7> = SvGameModeApplication::GetFrameDuration(this);
+      <args_3> = OnlineMatchId::GetMatchIdString();
       DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-                (0,"sv_profile_latency_session","status","begin","match_guid",pcVar4,"timestamp",
-                 (lVar3 >> 0x17) - (lVar3 >> 0x3f),"expected_frame_time",uVar2);
+                (0,"sv_profile_latency_session","status","begin","match_guid",<args_3>,"timestamp",
+                 (lVar2 >> 0x17) - (lVar2 >> 0x3f),"expected_frame_time",<args_7>);
       return;
     }
   }
@@ -60,21 +60,21 @@ void __cdecl SV_LatencyProfileMP_Init(bool param_1)
 void __cdecl SV_LatencyProfileMP_Shutdown(void)
 
 {
-  uint uVar1;
+  uint <args_7>;
   SvGameModeApplication *this;
-  longlong lVar2;
-  char *pcVar3;
+  longlong lVar1;
+  char *<args_3>;
   
   if (s_svLatencyProfEnabled) {
     Com_Printf(0xf,"Ending Latency Profile Session\n");
     this = SvGameModeApplication::GetActiveServerApplication();
-    lVar2 = _Xtime_get_ticks();
-    lVar2 = lVar2 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar2),8);
-    uVar1 = SvGameModeApplication::GetFrameDuration(this);
-    pcVar3 = OnlineMatchId::GetMatchIdString();
+    lVar1 = _Xtime_get_ticks();
+    lVar1 = lVar1 + SUB168(SEXT816(-0x29406b2a1a85bd43) * SEXT816(lVar1),8);
+    <args_7> = SvGameModeApplication::GetFrameDuration(this);
+    <args_3> = OnlineMatchId::GetMatchIdString();
     DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,unsigned___int64,char_const_*,unsigned_int>
-              (0,"sv_profile_latency_session","status","end","match_guid",pcVar3,"timestamp",
-               (lVar2 >> 0x17) - (lVar2 >> 0x3f),"expected_frame_time",uVar1);
+              (0,"sv_profile_latency_session","status","end","match_guid",<args_3>,"timestamp",
+               (lVar1 >> 0x17) - (lVar1 >> 0x3f),"expected_frame_time",<args_7>);
   }
   s_svLatencyProfEnabled = false;
   return;
@@ -100,35 +100,37 @@ void __cdecl SV_LatencyProfileMP_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_LatencyProfileMP_RecordLatencyEvent(uint param_1,SvLatencyProfileMetrics *param_2)
+void __cdecl
+SV_LatencyProfileMP_RecordLatencyEvent(uint clientIndex,SvLatencyProfileMetrics *metrics)
 
 {
   OnlineTimeSeriesLog *this;
-  ulong64 uVar1;
-  SvClient *pSVar2;
-  longlong lVar3;
-  char **ppcVar4;
+  ulong64 measurementHandle;
+  SvClient *pSVar1;
+  longlong lVar2;
+  char **ppcVar3;
   
   if (s_svLatencyProfEnabled) {
     this = OnlineTimeSeriesLog::Get();
-    uVar1 = OnlineTimeSeriesLog::BeginMeasurement(this,"server_latency");
-    if (uVar1 != 0xffffffff) {
+    measurementHandle = OnlineTimeSeriesLog::BeginMeasurement(this,"server_latency");
+    if (measurementHandle != 0xffffffff) {
       if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar2 = SvClient::GetCommonClient(param_1);
-      OnlineTimeSeriesLog::AddMetaTag(this,uVar1,"name",pSVar2[4].lastUsercmd.selectedLoc + 1);
-      ppcVar4 = SV_LATENCY_PROFILE_METRIC;
-      lVar3 = 8;
+      pSVar1 = SvClient::GetCommonClient(clientIndex);
+      OnlineTimeSeriesLog::AddMetaTag
+                (this,measurementHandle,"name",pSVar1[4].lastUsercmd.selectedLoc + 1);
+      ppcVar3 = SV_LATENCY_PROFILE_METRIC;
+      lVar2 = 8;
       do {
-        OnlineTimeSeriesLog::AddFieldValue(this,uVar1,*ppcVar4,param_2->value[0]);
-        param_2 = (SvLatencyProfileMetrics *)((longlong)param_2 + 4);
-        ppcVar4 = ppcVar4 + 1;
-        lVar3 = lVar3 + -1;
-      } while (lVar3 != 0);
-      OnlineTimeSeriesLog::EndMeasurement(this,uVar1);
+        OnlineTimeSeriesLog::AddFieldValue(this,measurementHandle,*ppcVar3,metrics->value[0]);
+        metrics = (SvLatencyProfileMetrics *)((longlong)metrics + 4);
+        ppcVar3 = ppcVar3 + 1;
+        lVar2 = lVar2 + -1;
+      } while (lVar2 != 0);
+      OnlineTimeSeriesLog::EndMeasurement(this,measurementHandle);
     }
   }
   return;

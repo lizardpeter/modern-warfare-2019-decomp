@@ -203,7 +203,7 @@ void __thiscall CachedContentCrypto::~CachedContentCrypto(CachedContentCrypto *t
 // 140DEC490  DebugLog  (online/online_system.h:100)
 // global DVARINT_onlineSystemDebugAll 14cdca070 HighGlobal dvar_t * (8)
 
-void __thiscall OnlineSystem::DebugLog(OnlineSystem *this,char *param_1)
+void __thiscall OnlineSystem::DebugLog(OnlineSystem *this,char *msg)
 
 {
   char cVar1;
@@ -316,7 +316,7 @@ bool __thiscall CachedContentCrypto::Hash_SHA256Init(CachedContentCrypto *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-CachedContentCrypto::Hash_SHA256Process(CachedContentCrypto *this,uchar *param_1,uint param_2)
+CachedContentCrypto::Hash_SHA256Process(CachedContentCrypto *this,uchar *data,uint size)
 
 {
   int iVar1;
@@ -327,7 +327,7 @@ CachedContentCrypto::Hash_SHA256Process(CachedContentCrypto *this,uchar *param_1
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
   if (this->m_inUseHash != false) {
-    iVar1 = sha256_process(&this->m_hashState,param_1,param_2);
+    iVar1 = sha256_process(&this->m_hashState,data,size);
     if (iVar1 != 0) {
       Com_sprintf(local_38,0x10,"%d");
       this_00 = Online_ErrorReporting::GetInstancePtr();
@@ -347,7 +347,7 @@ CachedContentCrypto::Hash_SHA256Process(CachedContentCrypto *this,uchar *param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-CachedContentCrypto::Hash_SHA256Done(CachedContentCrypto *this,cccHashValueSHA256_t *param_1)
+CachedContentCrypto::Hash_SHA256Done(CachedContentCrypto *this,cccHashValueSHA256_t *hash)
 
 {
   int iVar1;
@@ -358,7 +358,7 @@ CachedContentCrypto::Hash_SHA256Done(CachedContentCrypto *this,cccHashValueSHA25
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
   if (this->m_inUseHash != false) {
-    iVar1 = sha256_done(&this->m_hashState,param_1->hashBytes);
+    iVar1 = sha256_done(&this->m_hashState,hash->hashBytes);
     this->m_inUseHash = false;
     if (iVar1 != 0) {
       Com_sprintf(local_28,0x10,"%d");
@@ -380,7 +380,7 @@ CachedContentCrypto::Hash_SHA256Done(CachedContentCrypto *this,cccHashValueSHA25
 
 bool __thiscall
 CachedContentCrypto::RSAVerify_SHA256
-          (CachedContentCrypto *this,cccHashValueSHA256_t *param_1,cccRSASignature_t *param_2)
+          (CachedContentCrypto *this,cccHashValueSHA256_t *hash,cccRSASignature_t *signature)
 
 {
   bool bVar1;
@@ -407,8 +407,8 @@ CachedContentCrypto::RSAVerify_SHA256
                        ,ASSERT_TYPE_ASSERT,"( ( result == CRYPT_OK ) )","( result ) = %i");
   }
   local_98[0] = 0;
-  iVar2 = rsa_verify_hash_ex(param_2->signatureBytes,0x100,param_1->hashBytes,0x20,3,iVar2,8,
-                             local_98,&local_88);
+  iVar2 = rsa_verify_hash_ex(signature->signatureBytes,0x100,hash->hashBytes,0x20,3,iVar2,8,local_98
+                             ,&local_88);
   rsa_free(&local_88);
   if ((iVar2 == 0) && (local_98[0] == 1)) {
     bVar1 = true;
@@ -428,7 +428,7 @@ CachedContentCrypto::RSAVerify_SHA256
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall CachedContentCrypto::Cipher_AESInit(CachedContentCrypto *this,cccAESKey_t *param_1)
+bool __thiscall CachedContentCrypto::Cipher_AESInit(CachedContentCrypto *this,cccAESKey_t *inKey)
 
 {
   longlong lVar1;
@@ -446,23 +446,23 @@ bool __thiscall CachedContentCrypto::Cipher_AESInit(CachedContentCrypto *this,cc
                        ,ASSERT_TYPE_ASSERT,"(!m_inUseCipher)","%s");
   }
   this->m_inUseCipher = true;
-  uVar2 = *(undefined8 *)(param_1->keyBytes + 8);
-  uVar3 = *(undefined8 *)(param_1->keyBytes + 0x10);
-  uVar4 = *(undefined8 *)(param_1->keyBytes + 0x18);
-  *(undefined8 *)(this->m_AESKey).keyBytes = *(undefined8 *)param_1->keyBytes;
+  uVar2 = *(undefined8 *)(inKey->keyBytes + 8);
+  uVar3 = *(undefined8 *)(inKey->keyBytes + 0x10);
+  uVar4 = *(undefined8 *)(inKey->keyBytes + 0x18);
+  *(undefined8 *)(this->m_AESKey).keyBytes = *(undefined8 *)inKey->keyBytes;
   *(undefined8 *)((this->m_AESKey).keyBytes + 8) = uVar2;
   *(undefined8 *)((this->m_AESKey).keyBytes + 0x10) = uVar3;
   *(undefined8 *)((this->m_AESKey).keyBytes + 0x18) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->intialVectorBytes + 8);
+  uVar2 = *(undefined8 *)(inKey->intialVectorBytes + 8);
   lVar1 = (this->m_AESEncryptor)._padding_;
-  *(undefined8 *)(this->m_AESKey).intialVectorBytes = *(undefined8 *)param_1->intialVectorBytes;
+  *(undefined8 *)(this->m_AESKey).intialVectorBytes = *(undefined8 *)inKey->intialVectorBytes;
   *(undefined8 *)((this->m_AESKey).intialVectorBytes + 8) = uVar2;
   cVar5 = (**(code **)(lVar1 + 8))();
   if (cVar5 != '\0') {
     return true;
   }
   pOVar7 = Online_CachedContentStreamer::GetInstance();
-  va("Cipher_AESInit: Setup failed\n");
+  ::va("Cipher_AESInit: Setup failed\n");
   iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar6 == 0) {
     cVar5 = (**(code **)(pOVar7->_padding_ + 0x80))(pOVar7);
@@ -546,7 +546,7 @@ void __thiscall CachedContentCrypto::Cipher_AESEnd(CachedContentCrypto *this)
 
 bool __thiscall
 CachedContentCrypto::Cipher_AESDecryptBlock
-          (CachedContentCrypto *this,uchar *param_1,uchar *param_2,uint param_3)
+          (CachedContentCrypto *this,uchar *cipherText,uchar *plainText,uint bufferSize)
 
 {
   char cVar1;
@@ -559,19 +559,19 @@ CachedContentCrypto::Cipher_AESDecryptBlock
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcrypto.cpp",0x20a
                        ,ASSERT_TYPE_ASSERT,"(m_inUseCipher)","%s");
   }
-  if (param_1 == (uchar *)0x0) {
+  if (cipherText == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcrypto.cpp",0x20b
                        ,ASSERT_TYPE_ASSERT,"(cipherText)","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (plainText == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcrypto.cpp",0x20c
                        ,ASSERT_TYPE_ASSERT,"(plainText)","%s");
   }
   if (this->m_inUseCipher == false) {
     pOVar3 = Online_CachedContentStreamer::GetInstance();
-    va("Cipher_AESDecryptBlock: failed\n");
+    ::va("Cipher_AESDecryptBlock: failed\n");
     iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if ((iVar2 != 0) || (cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3), cVar1 != '\0')) {
       Com_Printf(0x19,"%s: %s");
@@ -581,11 +581,11 @@ CachedContentCrypto::Cipher_AESDecryptBlock
     return false;
   }
   cVar1 = (**(code **)((this->m_AESEncryptor)._padding_ + 0x18))
-                    (&this->m_AESEncryptor,(this->m_AESKey).intialVectorBytes,param_1,param_2,
-                     param_3);
+                    (&this->m_AESEncryptor,(this->m_AESKey).intialVectorBytes,cipherText,plainText,
+                     bufferSize);
   if (cVar1 == '\0') {
     pOVar3 = Online_CachedContentStreamer::GetInstance();
-    va("Cipher_AESDecryptBlock: failed\n");
+    ::va("Cipher_AESDecryptBlock: failed\n");
     iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if ((iVar2 != 0) || (cVar1 = (**(code **)(pOVar3->_padding_ + 0x80))(pOVar3), cVar1 != '\0')) {
       Com_Printf(0x19,"%s: %s");
@@ -605,8 +605,8 @@ CachedContentCrypto::Cipher_AESDecryptBlock
 
 bool __thiscall
 CachedContentCrypto::Cipher_AESDecryptStream
-          (CachedContentCrypto *this,cccAESKey_t *param_1,CachedContentIOStreamBase *param_2,
-          CachedContentIOStreamBase *param_3,uint param_4)
+          (CachedContentCrypto *this,cccAESKey_t *inKey,CachedContentIOStreamBase *cipherStream,
+          CachedContentIOStreamBase *plainStream,uint expectedPlainStreamSize)
 
 {
   undefined8 uVar1;
@@ -629,21 +629,21 @@ CachedContentCrypto::Cipher_AESDecryptStream
   Mem_LargeLocal::Mem_LargeLocal(&local_58,0x400,"cccAESBuffer_t inputBufferAES");
   local_res20 = local_58.m_ptr;
   Mem_LargeLocal::Mem_LargeLocal(&local_70,0x400,"cccAESBuffer_t outputBufferAES");
-  if (param_2 == (CachedContentIOStreamBase *)0x0) {
+  if (cipherStream == (CachedContentIOStreamBase *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcrypto.cpp",0x22a
                        ,ASSERT_TYPE_ASSERT,"(cipherStream)","%s");
   }
-  if (param_3 == (CachedContentIOStreamBase *)0x0) {
+  if (plainStream == (CachedContentIOStreamBase *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\cachedcontentcrypto.cpp",0x22b
                        ,ASSERT_TYPE_ASSERT,"(plainStream)","%s");
   }
-  cVar4 = (**(code **)(param_2->_padding_ + 0x18))(param_2,1);
+  cVar4 = (**(code **)(cipherStream->_padding_ + 0x18))(cipherStream,1);
   if (cVar4 != '\0') {
-    cVar4 = (**(code **)(param_3->_padding_ + 0x18))(param_3,2);
+    cVar4 = (**(code **)(plainStream->_padding_ + 0x18))(plainStream,2);
     if (cVar4 != '\0') {
-      cVar4 = (**(code **)(param_2->_padding_ + 0x20))(param_2,local_res18);
+      cVar4 = (**(code **)(cipherStream->_padding_ + 0x20))(cipherStream,local_res18);
       if (cVar4 != '\0') {
         if (this->m_inUseCipher != false) {
                     /* WARNING: Subroutine does not return */
@@ -651,22 +651,21 @@ CachedContentCrypto::Cipher_AESDecryptStream
                              ,0x1ef,ASSERT_TYPE_ASSERT,"(!m_inUseCipher)","%s");
         }
         this->m_inUseCipher = true;
-        uVar1 = *(undefined8 *)(param_1->keyBytes + 8);
-        uVar2 = *(undefined8 *)(param_1->keyBytes + 0x10);
-        uVar3 = *(undefined8 *)(param_1->keyBytes + 0x18);
-        *(undefined8 *)(this->m_AESKey).keyBytes = *(undefined8 *)param_1->keyBytes;
+        uVar1 = *(undefined8 *)(inKey->keyBytes + 8);
+        uVar2 = *(undefined8 *)(inKey->keyBytes + 0x10);
+        uVar3 = *(undefined8 *)(inKey->keyBytes + 0x18);
+        *(undefined8 *)(this->m_AESKey).keyBytes = *(undefined8 *)inKey->keyBytes;
         *(undefined8 *)((this->m_AESKey).keyBytes + 8) = uVar1;
         *(undefined8 *)((this->m_AESKey).keyBytes + 0x10) = uVar2;
         *(undefined8 *)((this->m_AESKey).keyBytes + 0x18) = uVar3;
-        uVar1 = *(undefined8 *)(param_1->intialVectorBytes + 8);
-        *(undefined8 *)(this->m_AESKey).intialVectorBytes =
-             *(undefined8 *)param_1->intialVectorBytes;
+        uVar1 = *(undefined8 *)(inKey->intialVectorBytes + 8);
+        *(undefined8 *)(this->m_AESKey).intialVectorBytes = *(undefined8 *)inKey->intialVectorBytes;
         *(undefined8 *)((this->m_AESKey).intialVectorBytes + 8) = uVar1;
         cVar4 = (**(code **)((this->m_AESEncryptor)._padding_ + 8))
                           (&this->m_AESEncryptor,&this->m_AESKey);
         if (cVar4 == '\0') {
           pOVar8 = Online_CachedContentStreamer::GetInstance();
-          va("Cipher_AESInit: Setup failed\n");
+          ::va("Cipher_AESInit: Setup failed\n");
           iVar6 = Dvar_GetInt_Internal_DebugName
                             (DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
           if (iVar6 == 0) {
@@ -683,30 +682,30 @@ LAB_140debf92:
         uVar12 = 0;
         if (local_res18[0] != 0) {
           do {
-            iVar6 = (**(code **)param_2->_padding_)(param_2,local_res20,0x400);
+            iVar6 = (**(code **)cipherStream->_padding_)(cipherStream,local_res20,0x400);
             uVar12 = uVar12 + iVar6;
             bVar5 = Cipher_AESDecryptBlock(this,local_res20,local_70.m_ptr,0x400);
             if (!bVar5) {
               pOVar8 = Online_CachedContentStreamer::GetInstance();
-              pcVar10 = va(
-                          "CachedContentCrypto::Cipher_AESDecryptStream:  error while encryting. \n"
-                          );
+              pcVar10 = ::va(
+                            "CachedContentCrypto::Cipher_AESDecryptStream:  error while encryting. \n"
+                            );
               OnlineSystem::DebugLog((OnlineSystem *)pOVar8,pcVar10);
               pOVar9 = Online_ErrorReporting::GetInstancePtr();
               Online_ErrorReporting::ReportError(pOVar9,CRYPTO_AES_DECRYPT_STREAM,(char *)0x0);
               bVar5 = false;
               goto LAB_140dec0aa;
             }
-            uVar11 = param_4;
-            if (0x400 < param_4) {
+            uVar11 = expectedPlainStreamSize;
+            if (0x400 < expectedPlainStreamSize) {
               uVar11 = 0x400;
             }
-            uVar7 = (**(code **)(param_3->_padding_ + 8))(param_3,local_70.m_ptr);
+            uVar7 = (**(code **)(plainStream->_padding_ + 8))(plainStream,local_70.m_ptr);
             if (uVar7 != uVar11) {
               pOVar8 = Online_CachedContentStreamer::GetInstance();
-              pcVar10 = va(
-                          "CachedContentCrypto::Cipher_AESDecryptStream: failed to write all of output. \n"
-                          );
+              pcVar10 = ::va(
+                            "CachedContentCrypto::Cipher_AESDecryptStream: failed to write all of output. \n"
+                            );
               OnlineSystem::DebugLog((OnlineSystem *)pOVar8,pcVar10);
               pOVar9 = Online_ErrorReporting::GetInstancePtr();
               Online_ErrorReporting::ReportError(pOVar9,CRYPTO_AES_DECRYPT_STREAM_WRITE,(char *)0x0)
@@ -714,7 +713,7 @@ LAB_140debf92:
               bVar5 = false;
               goto LAB_140dec0aa;
             }
-            param_4 = param_4 - uVar11;
+            expectedPlainStreamSize = expectedPlainStreamSize - uVar11;
           } while (uVar12 < local_res18[0]);
         }
         if (this->m_inUseCipher == false) {
@@ -775,7 +774,7 @@ LAB_140debf92:
         goto LAB_140dec0aa;
       }
       pOVar8 = Online_CachedContentStreamer::GetInstance();
-      va("CachedContentCrypto::Cipher_AESDecryptStream: failed to get input stream size \n");
+      ::va("CachedContentCrypto::Cipher_AESDecryptStream: failed to get input stream size \n");
       iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
       if (iVar6 == 0) {
         cVar4 = (**(code **)(pOVar8->_padding_ + 0x80))(pOVar8);
@@ -791,7 +790,7 @@ LAB_140debea5:
       goto LAB_140dec0aa;
     }
     pOVar8 = Online_CachedContentStreamer::GetInstance();
-    va("CachedContentCrypto::Cipher_AESDecryptStream: invalid output stream.\n");
+    ::va("CachedContentCrypto::Cipher_AESDecryptStream: invalid output stream.\n");
     iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
     if (iVar6 == 0) {
       cVar4 = (**(code **)(pOVar8->_padding_ + 0x80))(pOVar8);
@@ -807,7 +806,7 @@ LAB_140debe19:
     goto LAB_140dec0aa;
   }
   pOVar8 = Online_CachedContentStreamer::GetInstance();
-  va("CachedContentCrypto::Cipher_AESDecryptStream: invalid input stream.\n");
+  ::va("CachedContentCrypto::Cipher_AESDecryptStream: invalid input stream.\n");
   iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_onlineSystemDebugAll,"onlineSystemDebugAll");
   if (iVar6 == 0) {
     cVar4 = (**(code **)(pOVar8->_padding_ + 0x80))(pOVar8);

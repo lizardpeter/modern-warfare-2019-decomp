@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14267B8E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/marketplacestructclasses/bdgetinventoryiteminfo.h:63)
 
-void __cdecl bdGetInventoryItemInfoResponse::operator_delete(void *param_1)
+void __cdecl bdGetInventoryItemInfoResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -83,30 +83,30 @@ void __cdecl `dynamic_initializer_for_'Online_Loot::s_instance__(void)
 
 // 142681B00  SetFenceOnlineLootStatusCode  (online/online_loot.cpp:90)
 
-void __cdecl SetFenceOnlineLootStatusCode(int param_1,FenceOnlineLootStatusCode param_2)
+void __cdecl SetFenceOnlineLootStatusCode(int controllerIndex,FenceOnlineLootStatusCode statusCode)
 
 {
-  s_fenceOnlineLootStatus[param_1] = param_2;
+  s_fenceOnlineLootStatus[controllerIndex] = statusCode;
   return;
 }
 
 
 // 142681AE0  ResetLastFenceOnlineLootErrorCode  (online/online_loot.cpp:112)
 
-void __cdecl ResetLastFenceOnlineLootErrorCode(int param_1)
+void __cdecl ResetLastFenceOnlineLootErrorCode(int controllerIndex)
 
 {
-  s_fenceOnlineLootLastErrorCode[param_1] = NONE;
+  s_fenceOnlineLootLastErrorCode[controllerIndex] = NONE;
   return;
 }
 
 
 // 142681B60  SetLastFenceOnlineLootErrorCode  (online/online_loot.cpp:118)
 
-void __cdecl SetLastFenceOnlineLootErrorCode(int param_1,FenceOnlineLootErrorCode param_2)
+void __cdecl SetLastFenceOnlineLootErrorCode(int controllerIndex,FenceOnlineLootErrorCode errorCode)
 
 {
-  s_fenceOnlineLootLastErrorCode[param_1] = param_2;
+  s_fenceOnlineLootLastErrorCode[controllerIndex] = errorCode;
   return;
 }
 
@@ -156,15 +156,15 @@ void __cdecl CL_GiveLoot(void)
 
 {
   int iVar1;
-  uint uVar2;
+  uint controllerIndex;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 1) {
     Com_Printf(0,"usage: giveloot [id]\n");
     return;
   }
-  uVar2 = Cmd_LocalControllerIndex();
-  if (8 < uVar2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x85,
                        ASSERT_TYPE_ASSERT,
@@ -172,7 +172,7 @@ void __cdecl CL_GiveLoot(void)
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
   iVar1 = Cmd_ArgInt(1);
-  Online_Loot::GiveItemToUser(&Online_Loot::s_instance,uVar2,iVar1);
+  Online_Loot::GiveItemToUser(&Online_Loot::s_instance,controllerIndex,iVar1);
   return;
 }
 
@@ -184,18 +184,18 @@ void __cdecl CL_GiveLoot(void)
 void __cdecl CL_DeleteInventory(void)
 
 {
-  uint uVar1;
+  uint controllerIndex;
   
-  uVar1 = Cmd_LocalControllerIndex();
-  if (8 < uVar1) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( controllerIndex ) && ( controllerIndex ) <= ( 8 )",
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
-  Online_Loot::DeleteInventory(&Online_Loot::s_instance,uVar1);
-  Online_Loot::DeleteBalances(&Online_Loot::s_instance,uVar1);
+  Online_Loot::DeleteInventory(&Online_Loot::s_instance,controllerIndex);
+  Online_Loot::DeleteBalances(&Online_Loot::s_instance,controllerIndex);
   return;
 }
 
@@ -208,16 +208,16 @@ void __cdecl CL_DepositCurrency(void)
 
 {
   int iVar1;
-  uint uVar2;
-  int iVar3;
+  uint controllerIndex;
+  int amount;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
     Com_PrintError(0x19,"DepositCurrency. Usage: DepositCurrency id amount\n");
     return;
   }
-  uVar2 = Cmd_LocalControllerIndex();
-  if (8 < uVar2) {
+  controllerIndex = Cmd_LocalControllerIndex();
+  if (8 < controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,
@@ -225,8 +225,8 @@ void __cdecl CL_DepositCurrency(void)
                        "controllerIndex not in [0, MAX_GPAD_COUNT]\n\t%i not in [%i, %i]");
   }
   iVar1 = Cmd_ArgInt(1);
-  iVar3 = Cmd_ArgInt(2);
-  Online_Loot::DepositCurrency(&Online_Loot::s_instance,uVar2,iVar1,iVar3);
+  amount = Cmd_ArgInt(2);
+  Online_Loot::DepositCurrency(&Online_Loot::s_instance,controllerIndex,iVar1,amount);
   return;
 }
 
@@ -235,7 +235,7 @@ void __cdecl CL_DepositCurrency(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::UpdateInventoryFromAchievements(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::UpdateInventoryFromAchievements(Online_Loot *this,int controllerIndex)
 
 {
   uint *puVar1;
@@ -253,7 +253,7 @@ void __thiscall Online_Loot::UpdateInventoryFromAchievements(Online_Loot *this,i
     uVar7 = 0;
     do {
       uVar3 = *puVar9;
-      LVar4 = CL_Mgr_GetClientFromController(param_1);
+      LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
       iVar2 = this->m_numInventoryItems[(int)LVar4];
       lVar8 = (longlong)iVar2;
       uVar5 = 0;
@@ -290,10 +290,10 @@ LAB_142681d9d:
 
 // 14267D3A0  Fence_OnlineLootDependenciesUpdated  (online/online_loot.cpp:178)
 
-void __cdecl Fence_OnlineLootDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Fence_OnlineLootDependenciesUpdated(int controllerIndex,bool value)
 
 {
-  s_fenceDependenciesMet[param_1] = param_2;
+  s_fenceDependenciesMet[controllerIndex] = value;
   return;
 }
 
@@ -302,13 +302,13 @@ void __cdecl Fence_OnlineLootDependenciesUpdated(int param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::SetNextPageToken(Online_Loot *this,int param_1,char *param_2)
+void __thiscall Online_Loot::SetNextPageToken(Online_Loot *this,int controllerIndex,char *token)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  Core_strcpy(this->m_nextPageToken[(int)LVar1],0x41,param_2);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  Core_strcpy(this->m_nextPageToken[(int)LVar1],0x41,token);
   return;
 }
 
@@ -317,12 +317,12 @@ void __thiscall Online_Loot::SetNextPageToken(Online_Loot *this,int param_1,char
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __thiscall Online_Loot::GetNextPageToken(Online_Loot *this,int param_1)
+char * __thiscall Online_Loot::GetNextPageToken(Online_Loot *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   return this->m_nextPageToken[(int)LVar1];
 }
 
@@ -331,14 +331,14 @@ char * __thiscall Online_Loot::GetNextPageToken(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::ClearResponse(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::ClearResponse(Online_Loot *this,int controllerIndex)
 
 {
   bdGetInventoryItemInfoResponse *pbVar1;
   LocalClientNum_t LVar2;
   longlong lVar3;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   pbVar1 = this->m_inventoryResponse[(int)LVar2];
   if (pbVar1 != (bdGetInventoryItemInfoResponse *)0x0) {
     lVar3 = (longlong)*(int *)(*(longlong *)&pbVar1->field_0x8 + 4);
@@ -354,19 +354,19 @@ void __thiscall Online_Loot::ClearResponse(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::ClearResponseClient(Online_Loot *this,LocalClientNum_t param_1)
+void __thiscall Online_Loot::ClearResponseClient(Online_Loot *this,LocalClientNum_t localClientNum)
 
 {
   bdGetInventoryItemInfoResponse *pbVar1;
   longlong lVar2;
   
-  pbVar1 = this->m_inventoryResponse[(int)param_1];
+  pbVar1 = this->m_inventoryResponse[(int)localClientNum];
   if (pbVar1 != (bdGetInventoryItemInfoResponse *)0x0) {
     lVar2 = (longlong)*(int *)(*(longlong *)&pbVar1->field_0x8 + 4);
     (*(code *)**(undefined8 **)((pbVar1->m_context).m_buffer + lVar2 + -0x60))
               ((pbVar1->m_context).m_buffer + lVar2 + -0x60,1);
   }
-  this->m_inventoryResponse[(int)param_1] = (bdGetInventoryItemInfoResponse *)0x0;
+  this->m_inventoryResponse[(int)localClientNum] = (bdGetInventoryItemInfoResponse *)0x0;
   return;
 }
 
@@ -375,54 +375,54 @@ void __thiscall Online_Loot::ClearResponseClient(Online_Loot *this,LocalClientNu
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Loot::MoveResponseToInventory(Online_Loot *this,int param_1)
+bool __thiscall Online_Loot::MoveResponseToInventory(Online_Loot *this,int controllerIndex)
 
 {
   uint uVar1;
-  uint uVar2;
-  bdGetInventoryItemInfoResponse *pbVar3;
-  LocalClientNum_t LVar4;
-  longlong lVar5;
-  uint uVar6;
-  uint *puVar7;
+  uint quantity;
+  bdGetInventoryItemInfoResponse *pbVar2;
+  LocalClientNum_t LVar3;
+  longlong lVar4;
+  uint uVar5;
+  uint *puVar6;
   
-  LVar4 = CL_Mgr_GetClientFromController(param_1);
-  pbVar3 = this->m_inventoryResponse[(int)LVar4];
-  if (pbVar3 == (bdGetInventoryItemInfoResponse *)0x0) {
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
+  pbVar2 = this->m_inventoryResponse[(int)LVar3];
+  if (pbVar2 == (bdGetInventoryItemInfoResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(response)","%s");
   }
-  uVar1 = (pbVar3->m_inventoryItems).m_size;
-  uVar6 = 0;
+  uVar1 = (pbVar2->m_inventoryItems).m_size;
+  uVar5 = 0;
   if (0 < (int)uVar1) {
-    puVar7 = &(pbVar3->m_inventoryItems).m_elements[0].m_itemId;
+    puVar6 = &(pbVar2->m_inventoryItems).m_elements[0].m_itemId;
     do {
-      bdHandleAssert(uVar6 < (pbVar3->m_inventoryItems).m_size,"i < m_size",
+      bdHandleAssert(uVar5 < (pbVar2->m_inventoryItems).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdMarketplaceInventoryItemInfoV2,1000>::operator []"
                      ,0x4d,"i is out of range");
-      uVar2 = puVar7[1];
-      bdHandleAssert(uVar6 < (pbVar3->m_inventoryItems).m_size,"i < m_size",
+      quantity = puVar6[1];
+      bdHandleAssert(uVar5 < (pbVar2->m_inventoryItems).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,
                      "bdStructFixedSizeArray<class bdMarketplaceInventoryItemInfoV2,1000>::operator []"
                      ,0x4d,"i is out of range");
-      UpdateItemInInventory(&s_instance,param_1,*puVar7,uVar2,true);
-      uVar6 = uVar6 + 1;
-      puVar7 = puVar7 + 0xf4;
-    } while ((int)uVar6 < (int)uVar1);
+      UpdateItemInInventory(&s_instance,controllerIndex,*puVar6,quantity,true);
+      uVar5 = uVar5 + 1;
+      puVar6 = puVar6 + 0xf4;
+    } while ((int)uVar5 < (int)uVar1);
   }
-  lVar5 = -1;
+  lVar4 = -1;
   do {
-    lVar5 = lVar5 + 1;
-  } while (pbVar3->m_nextPageToken[lVar5] != '\0');
-  if ((int)lVar5 == 0) {
+    lVar4 = lVar4 + 1;
+  } while (pbVar2->m_nextPageToken[lVar4] != '\0');
+  if ((int)lVar4 == 0) {
     return false;
   }
-  LVar4 = CL_Mgr_GetClientFromController(param_1);
-  Core_strcpy(s_instance.m_nextPageToken[(int)LVar4],0x41,pbVar3->m_nextPageToken);
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
+  Core_strcpy(s_instance.m_nextPageToken[(int)LVar3],0x41,pbVar2->m_nextPageToken);
   return true;
 }
 
@@ -433,135 +433,137 @@ bool __thiscall Online_Loot::MoveResponseToInventory(Online_Loot *this,int param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnGetInventoryComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnGetInventoryComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  uint uVar2;
-  uint uVar3;
-  bdGetInventoryItemInfoResponse *pbVar4;
-  bool bVar5;
-  LocalClientNum_t LVar6;
-  Online_ErrorReporting *pOVar7;
-  char *pcVar8;
+  int controllerIndex;
+  uint uVar1;
+  uint quantity;
+  bdGetInventoryItemInfoResponse *pbVar2;
+  bool bVar3;
+  LocalClientNum_t LVar4;
+  Online_ErrorReporting *pOVar5;
+  char *pcVar6;
+  longlong lVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  longlong lVar11;
-  uint *puVar12;
-  uint uVar13;
+  uint *puVar10;
+  uint uVar11;
   LocalClientNum_t local_res10 [2];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0xf0,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  iVar1 = param_1->m_controllerIndex;
-  uVar13 = 0;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bVar5 = CL_Mgr_IsControllerMappedToClient(iVar1,local_res10);
-    if (!bVar5) {
-      local_res10[0] = Online_Loot::s_instance.m_requestClient[iVar1];
+  controllerIndex = pTask->m_controllerIndex;
+  uVar11 = 0;
+  if (taskState == TASKSTATE_SUCCESS) {
+    bVar3 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
+    if (!bVar3) {
+      local_res10[0] = Online_Loot::s_instance.m_requestClient[controllerIndex];
       Com_Printf(0x19,
                  "GetInventory: Client %d (Controller %d) has been deactivated. Ignoring inventory call.\n"
                 );
-      lVar11 = (longlong)(int)local_res10[0];
-      pbVar4 = Online_Loot::s_instance.m_inventoryResponse[lVar11];
-      if (pbVar4 != (bdGetInventoryItemInfoResponse *)0x0) {
-        lVar10 = (longlong)*(int *)(*(longlong *)&pbVar4->field_0x8 + 4);
-        (*(code *)**(undefined8 **)((pbVar4->m_context).m_buffer + lVar10 + -0x60))
-                  ((pbVar4->m_context).m_buffer + lVar10 + -0x60,1);
+      lVar9 = (longlong)(int)local_res10[0];
+      pbVar2 = Online_Loot::s_instance.m_inventoryResponse[lVar9];
+      if (pbVar2 != (bdGetInventoryItemInfoResponse *)0x0) {
+        lVar8 = (longlong)*(int *)(*(longlong *)&pbVar2->field_0x8 + 4);
+        (*(code *)**(undefined8 **)((pbVar2->m_context).m_buffer + lVar8 + -0x60))
+                  ((pbVar2->m_context).m_buffer + lVar8 + -0x60,1);
       }
-      Online_Loot::s_instance.m_inventoryResponse[lVar11] = (bdGetInventoryItemInfoResponse *)0x0;
-      Online_Loot::s_instance.m_gettingInventory[iVar1] = false;
-      s_fenceOnlineLootLastErrorCode[iVar1] = DOWNLOAD_FAILED_UNMAPPED_CONTROLLER_INDEX;
-      Online_Loot::s_instance.m_getInventoryRetry[iVar1].m_numRetries = 0;
-      Online_Loot::s_instance.m_getInventoryRetry[iVar1].m_nextRetry = 0;
-      Online_Loot::s_instance.m_getInventoryRetry[iVar1].m_retrying = false;
+      Online_Loot::s_instance.m_inventoryResponse[lVar9] = (bdGetInventoryItemInfoResponse *)0x0;
+      Online_Loot::s_instance.m_gettingInventory[controllerIndex] = false;
+      s_fenceOnlineLootLastErrorCode[controllerIndex] = DOWNLOAD_FAILED_UNMAPPED_CONTROLLER_INDEX;
+      Online_Loot::s_instance.m_getInventoryRetry[controllerIndex].m_numRetries = 0;
+      Online_Loot::s_instance.m_getInventoryRetry[controllerIndex].m_nextRetry = 0;
+      Online_Loot::s_instance.m_getInventoryRetry[controllerIndex].m_retrying = false;
       return;
     }
-    LVar6 = CL_Mgr_GetClientFromController(iVar1);
-    pbVar4 = Online_Loot::s_instance.m_inventoryResponse[(int)LVar6];
-    if (pbVar4 == (bdGetInventoryItemInfoResponse *)0x0) {
+    LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+    pbVar2 = Online_Loot::s_instance.m_inventoryResponse[(int)LVar4];
+    if (pbVar2 == (bdGetInventoryItemInfoResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0xdb,
                          ASSERT_TYPE_ASSERT,"(response)","%s");
     }
-    uVar2 = (pbVar4->m_inventoryItems).m_size;
-    if (0 < (int)uVar2) {
-      puVar12 = &(pbVar4->m_inventoryItems).m_elements[0].m_itemId;
+    uVar1 = (pbVar2->m_inventoryItems).m_size;
+    if (0 < (int)uVar1) {
+      puVar10 = &(pbVar2->m_inventoryItems).m_elements[0].m_itemId;
       do {
-        bdHandleAssert(uVar13 < (pbVar4->m_inventoryItems).m_size,"i < m_size",
+        bdHandleAssert(uVar11 < (pbVar2->m_inventoryItems).m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,
                        "bdStructFixedSizeArray<class bdMarketplaceInventoryItemInfoV2,1000>::operator []"
                        ,0x4d,"i is out of range");
-        uVar3 = puVar12[1];
-        bdHandleAssert(uVar13 < (pbVar4->m_inventoryItems).m_size,"i < m_size",
+        quantity = puVar10[1];
+        bdHandleAssert(uVar11 < (pbVar2->m_inventoryItems).m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,
                        "bdStructFixedSizeArray<class bdMarketplaceInventoryItemInfoV2,1000>::operator []"
                        ,0x4d,"i is out of range");
-        Online_Loot::UpdateItemInInventory(&Online_Loot::s_instance,iVar1,*puVar12,uVar3,true);
-        uVar13 = uVar13 + 1;
-        puVar12 = puVar12 + 0xf4;
-      } while ((int)uVar13 < (int)uVar2);
+        Online_Loot::UpdateItemInInventory
+                  (&Online_Loot::s_instance,controllerIndex,*puVar10,quantity,true);
+        uVar11 = uVar11 + 1;
+        puVar10 = puVar10 + 0xf4;
+      } while ((int)uVar11 < (int)uVar1);
     }
-    lVar11 = -1;
+    lVar9 = -1;
     do {
-      lVar9 = lVar11 + 1;
-      lVar10 = lVar11 + 1;
-      lVar11 = lVar9;
-    } while (pbVar4->m_nextPageToken[lVar10] != '\0');
-    if ((int)lVar9 != 0) {
-      LVar6 = CL_Mgr_GetClientFromController(iVar1);
-      Core_strcpy(Online_Loot::s_instance.m_nextPageToken[(int)LVar6],0x41,pbVar4->m_nextPageToken);
+      lVar7 = lVar9 + 1;
+      lVar8 = lVar9 + 1;
+      lVar9 = lVar7;
+    } while (pbVar2->m_nextPageToken[lVar8] != '\0');
+    if ((int)lVar7 != 0) {
+      LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+      Core_strcpy(Online_Loot::s_instance.m_nextPageToken[(int)LVar4],0x41,pbVar2->m_nextPageToken);
       Com_Printf(0x19,"GetInventory: For controller %d.\n");
-      Online_Loot::ClearResponse(&Online_Loot::s_instance,iVar1);
-      Online_Loot::s_instance.m_getInventoryRetry[iVar1].m_numRetries = 0;
-      Online_Loot::s_instance.m_getInventoryRetry[iVar1].m_nextRetry = 0;
-      Online_Loot::s_instance.m_getInventoryRetry[iVar1].m_retrying = false;
-      bVar5 = Online_Loot::RequestInventoryForUser(&Online_Loot::s_instance,iVar1);
-      s_fenceOnlineLootStatus[iVar1] = REQUEST_NEXT_PAGE_FAILED - bVar5;
+      Online_Loot::ClearResponse(&Online_Loot::s_instance,controllerIndex);
+      Online_Loot::s_instance.m_getInventoryRetry[controllerIndex].m_numRetries = 0;
+      Online_Loot::s_instance.m_getInventoryRetry[controllerIndex].m_nextRetry = 0;
+      Online_Loot::s_instance.m_getInventoryRetry[controllerIndex].m_retrying = false;
+      bVar3 = Online_Loot::RequestInventoryForUser(&Online_Loot::s_instance,controllerIndex);
+      s_fenceOnlineLootStatus[controllerIndex] = REQUEST_NEXT_PAGE_FAILED - bVar3;
       return;
     }
-    Online_Loot::s_instance.m_gettingInventory[iVar1] = false;
-    LVar6 = CL_Mgr_GetClientFromController(iVar1);
-    Online_Loot::s_instance.m_hasInventory[(int)LVar6] = true;
-    (**(code **)(Online_Loot::s_instance._padding_ + 0x78))(&Online_Loot::s_instance,iVar1);
-    s_fenceOnlineLootStatus[iVar1] = DOWNLOAD_SUCCEEDED;
-    s_fenceOnlineLootLastErrorCode[iVar1] = NONE;
+    Online_Loot::s_instance.m_gettingInventory[controllerIndex] = false;
+    LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+    Online_Loot::s_instance.m_hasInventory[(int)LVar4] = true;
+    (**(code **)(Online_Loot::s_instance._padding_ + 0x78))
+              (&Online_Loot::s_instance,controllerIndex);
+    s_fenceOnlineLootStatus[controllerIndex] = DOWNLOAD_SUCCEEDED;
+    s_fenceOnlineLootLastErrorCode[controllerIndex] = NONE;
   }
-  else if (param_2 == TASKSTATE_ERROR) {
-    pOVar7 = Online_ErrorReporting::GetInstancePtr();
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar8 = va("%d");
-    Online_ErrorReporting::ReportError(pOVar7,COMMERCE_LOOT_GET_INVENTORY_COMPLETE_ERROR,pcVar8);
+  else if (taskState == TASKSTATE_ERROR) {
+    pOVar5 = Online_ErrorReporting::GetInstancePtr();
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    pcVar6 = va("%d");
+    Online_ErrorReporting::ReportError(pOVar5,COMMERCE_LOOT_GET_INVENTORY_COMPLETE_ERROR,pcVar6);
     Com_PrintError(0x19,"GetInventory- Error getting inventory for controller %d.\n");
     Online_Retry::SetNextRetry
-              (Online_Loot::s_instance.m_getInventoryRetry + param_1->m_controllerIndex);
-    s_fenceOnlineLootLastErrorCode[param_1->m_controllerIndex] = DOWNLOAD_FAILED_TASK_ERROR;
+              (Online_Loot::s_instance.m_getInventoryRetry + pTask->m_controllerIndex);
+    s_fenceOnlineLootLastErrorCode[pTask->m_controllerIndex] = DOWNLOAD_FAILED_TASK_ERROR;
   }
-  else if (param_2 == TASKSTATE_TERMINAL_SYSTEM_ERROR) {
-    pOVar7 = Online_ErrorReporting::GetInstancePtr();
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar8 = va("%d");
+  else if (taskState == TASKSTATE_TERMINAL_SYSTEM_ERROR) {
+    pOVar5 = Online_ErrorReporting::GetInstancePtr();
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    pcVar6 = va("%d");
     Online_ErrorReporting::ReportError
-              (pOVar7,COMMERCE_LOOT_GET_INVENTORY_COMPLETE_ERROR_TERMINAL,pcVar8);
+              (pOVar5,COMMERCE_LOOT_GET_INVENTORY_COMPLETE_ERROR_TERMINAL,pcVar6);
     Com_PrintError(0x19,"GetInventory- Error getting inventory for controller %d.\n");
     Online_Retry::SetNextRetry
-              (Online_Loot::s_instance.m_getInventoryRetry + param_1->m_controllerIndex);
-    s_fenceOnlineLootLastErrorCode[param_1->m_controllerIndex] =
+              (Online_Loot::s_instance.m_getInventoryRetry + pTask->m_controllerIndex);
+    s_fenceOnlineLootLastErrorCode[pTask->m_controllerIndex] =
          DOWNLOAD_FAILED_TASK_TERMINAL_SYSTEM_ERROR;
   }
-  LVar6 = CL_Mgr_GetClientFromController(iVar1);
-  pbVar4 = Online_Loot::s_instance.m_inventoryResponse[(int)LVar6];
-  if (pbVar4 != (bdGetInventoryItemInfoResponse *)0x0) {
-    lVar11 = (longlong)*(int *)(*(longlong *)&pbVar4->field_0x8 + 4);
-    (*(code *)**(undefined8 **)((pbVar4->m_context).m_buffer + lVar11 + -0x60))
-              ((pbVar4->m_context).m_buffer + lVar11 + -0x60,1);
+  LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+  pbVar2 = Online_Loot::s_instance.m_inventoryResponse[(int)LVar4];
+  if (pbVar2 != (bdGetInventoryItemInfoResponse *)0x0) {
+    lVar9 = (longlong)*(int *)(*(longlong *)&pbVar2->field_0x8 + 4);
+    (*(code *)**(undefined8 **)((pbVar2->m_context).m_buffer + lVar9 + -0x60))
+              ((pbVar2->m_context).m_buffer + lVar9 + -0x60,1);
   }
-  Online_Loot::s_instance.m_inventoryResponse[(int)LVar6] = (bdGetInventoryItemInfoResponse *)0x0;
+  Online_Loot::s_instance.m_inventoryResponse[(int)LVar4] = (bdGetInventoryItemInfoResponse *)0x0;
   return;
 }
 
@@ -635,13 +637,13 @@ void __thiscall Online_Loot::OnUnregistered(Online_Loot *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::OutputCurrentState(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::OutputCurrentState(Online_Loot *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   int iVar2;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   Com_Printf(0x19,"LOOT DUMP START controllerIndex %d\n");
   Com_Printf(0x19,"%s is %.2fkb in size.\n");
   Com_Printf(0x19,"-- Contains %d items --\n");
@@ -664,7 +666,7 @@ void __thiscall Online_Loot::OutputCurrentState(Online_Loot *this,int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Loot::DeleteInventory(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::DeleteInventory(Online_Loot *this,int controllerIndex)
 
 {
   int *piVar1;
@@ -675,7 +677,7 @@ void __thiscall Online_Loot::DeleteInventory(Online_Loot *this,int param_1)
   undefined8 *local_res8;
   
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
   DWMarketplace::deleteInventory(this_01);
   if (local_res8 != (undefined8 *)0x0) {
     LOCK();
@@ -687,7 +689,7 @@ void __thiscall Online_Loot::DeleteInventory(Online_Loot *this,int param_1)
       (**(code **)*local_res8)(local_res8,1);
     }
   }
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
+  LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
   this->m_numInventoryItems[(int)LVar3] = 0;
   return;
 }
@@ -700,7 +702,7 @@ void __thiscall Online_Loot::DeleteInventory(Online_Loot *this,int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Loot::DeleteBalances(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::DeleteBalances(Online_Loot *this,int controllerIndex)
 
 {
   int *piVar1;
@@ -757,7 +759,7 @@ void __thiscall Online_Loot::DeleteBalances(Online_Loot *this,int param_1)
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_1b0);
   bdReferencable::~bdReferencable((bdReferencable *)local_1b0);
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
   DWMarketplace::setBalance
             (this_01,(bdMarketplacePlayerCurrency *)&local_2b0,(char)local_1b0 + '\x18');
   if (local_2b0 != (undefined8 *)0x0) {
@@ -771,7 +773,7 @@ void __thiscall Online_Loot::DeleteBalances(Online_Loot *this,int param_1)
     }
   }
   this_02 = Online_Commerce::GetInstance();
-  Online_Commerce::GetCurrency(this_02,param_1);
+  Online_Commerce::GetCurrency(this_02,controllerIndex);
   _eh_vector_destructor_iterator_
             (local_1b0 + 0x18,0x80,3,bdMarketplacePlayerCurrency::_vbase_destructor_);
   return;
@@ -782,20 +784,20 @@ void __thiscall Online_Loot::DeleteBalances(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnDepositCurrencyComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnDepositCurrencyComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   Online_Commerce *this;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"deposit complete %d.\n");
     this = Online_Commerce::GetInstance();
-    Online_Commerce::GetCurrency(this,param_1->m_controllerIndex);
+    Online_Commerce::GetCurrency(this,pTask->m_controllerIndex);
     return;
   }
-  if (param_2 - TASKSTATE_ERROR < 2) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState - TASKSTATE_ERROR < 2) {
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"deposit - Error %d %zu.\n");
     return;
   }
@@ -810,21 +812,22 @@ void __cdecl OnDepositCurrencyComplete(GenericTask *param_1,eTaskManagerTaskStat
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Loot::DepositCurrency(Online_Loot *this,int param_1,int param_2,int param_3)
+void __thiscall
+Online_Loot::DepositCurrency(Online_Loot *this,int controllerIndex,int id,int amount)
 
 {
   longlong *plVar1;
   undefined8 *puVar2;
-  undefined1 *puVar3;
-  int iVar4;
-  longlong lVar5;
-  bool bVar6;
+  undefined1 *ptr;
+  int iVar3;
+  longlong lVar4;
+  bool bVar5;
   XUID this_00;
   DWServicesAccess *this_01;
   DWMarketplace *this_02;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> bVar6;
   TaskManager *this_03;
-  char *pcVar8;
+  char *fmt;
   undefined1 auStackY_1b8 [32];
   undefined1 local_188 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_160;
@@ -842,7 +845,7 @@ void __thiscall Online_Loot::DepositCurrency(Online_Loot *this,int param_1,int p
   int local_4c;
   ulonglong local_38;
   
-  puVar3 = local_d0 + 0x18;
+  ptr = local_d0 + 0x18;
   local_120 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1b8;
   local_188._24_8_ = (IAsyncInfo *)0x0;
@@ -858,7 +861,7 @@ void __thiscall Online_Loot::DepositCurrency(Online_Loot *this,int param_1,int p
   local_138.m_localTaskId = 0;
   local_138.m_task = (GenericTask *)0x0;
   _eh_vector_vbase_constructor_iterator_
-            (puVar3,0x80,1,bdMarketplacePlayerCurrency::bdMarketplacePlayerCurrency,
+            (ptr,0x80,1,bdMarketplacePlayerCurrency::bdMarketplacePlayerCurrency,
              bdMarketplacePlayerCurrency::_vbase_destructor_);
   this_00 = Live_GetXuid((int)local_118);
   local_140 = (bdTaskResult *)XUID::GetUniversalId((XUID *)this_00.m_id);
@@ -866,23 +869,23 @@ void __thiscall Online_Loot::DepositCurrency(Online_Loot *this,int param_1,int p
   bdUserAccountID::operator=((bdUserAccountID *)(local_d0 + 0x38),(bdUserAccountID *)local_108);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_d0);
   bdReferencable::~bdReferencable((bdReferencable *)local_d0);
-  local_50 = (char)param_2;
-  local_4c = param_3;
+  local_50 = (char)id;
+  local_4c = amount;
   this_01 = DWServicesAccess::GetInstance();
-  this_02 = DWServicesAccess::GetMarketPlace(this_01,param_1);
-  bVar7 = DWMarketplace::deposit(this_02,(bdMarketplacePlayerCurrency *)&local_148,(uchar)puVar3);
-  if (bVar7.m_ptr != (bdRemoteTask *)(local_188 + 0x20)) {
+  this_02 = DWServicesAccess::GetMarketPlace(this_01,controllerIndex);
+  bVar6 = DWMarketplace::deposit(this_02,(bdMarketplacePlayerCurrency *)&local_148,(uchar)ptr);
+  if (bVar6.m_ptr != (bdRemoteTask *)(local_188 + 0x20)) {
     if ((bdRemoteTask *)local_188._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_188._32_8_ + 8);
-      lVar5 = *plVar1;
+      lVar4 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar5 == 1) && ((bdRemoteTask *)local_188._32_8_ != (bdRemoteTask *)0x0)) {
+      if (((int)lVar4 == 1) && ((bdRemoteTask *)local_188._32_8_ != (bdRemoteTask *)0x0)) {
         (**(code **)*(longlong *)local_188._32_8_)(local_188._32_8_,1);
       }
     }
-    local_188._32_8_ = (bVar7.m_ptr)->_padding_;
+    local_188._32_8_ = (bVar6.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_188._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_188._32_8_)->_padding_ =
@@ -893,30 +896,30 @@ void __thiscall Online_Loot::DepositCurrency(Online_Loot *this,int param_1,int p
   if (local_148 != (undefined8 *)0x0) {
     LOCK();
     puVar2 = local_148 + 1;
-    iVar4 = *(int *)puVar2;
+    iVar3 = *(int *)puVar2;
     *(int *)puVar2 = *(int *)puVar2 + -1;
     UNLOCK();
-    if ((iVar4 == 1) && (local_148 != (undefined8 *)0x0)) {
+    if ((iVar3 == 1) && (local_148 != (undefined8 *)0x0)) {
       (**(code **)*local_148)(local_148,1);
     }
   }
   if ((bdRemoteTask *)local_188._32_8_ == (bdRemoteTask *)0x0) {
-    pcVar8 = "bdMarketplace::deposit failed for controllerIndex %d\n";
+    fmt = "bdMarketplace::deposit failed for controllerIndex %d\n";
   }
   else {
-    local_188._0_4_ = param_1;
+    local_188._0_4_ = controllerIndex;
     local_160 = OnDepositCurrencyComplete;
     this_03 = TaskManager::GetInstance();
-    bVar6 = TaskManager::CreateTask(this_03,(TaskCreateRequest *)local_188,&local_138);
-    if (bVar6) {
+    bVar5 = TaskManager::CreateTask(this_03,(TaskCreateRequest *)local_188,&local_138);
+    if (bVar5) {
       Com_Printf(0x19,"DepositCurrency() - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_14267d242;
     }
-    pcVar8 = "DepositCurrency() - CreateTask failed for controllerIndex %d!\n";
+    fmt = "DepositCurrency() - CreateTask failed for controllerIndex %d!\n";
   }
-  Com_PrintError(0x19,pcVar8);
+  Com_PrintError(0x19,fmt);
 LAB_14267d242:
-  _eh_vector_destructor_iterator_(puVar3,0x80,1,bdMarketplacePlayerCurrency::_vbase_destructor_);
+  _eh_vector_destructor_iterator_(ptr,0x80,1,bdMarketplacePlayerCurrency::_vbase_destructor_);
   local_160 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_158 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_188._16_8_ = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -928,10 +931,10 @@ LAB_14267d242:
   if ((bdRemoteTask *)local_188._32_8_ != (bdRemoteTask *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_188._32_8_ + 8);
-    lVar5 = *plVar1;
+    lVar4 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar5 == 1) {
+    if ((int)lVar4 == 1) {
       if ((bdRemoteTask *)local_188._32_8_ != (bdRemoteTask *)0x0) {
         (**(code **)*(longlong *)local_188._32_8_)(local_188._32_8_,1);
       }
@@ -949,20 +952,20 @@ LAB_14267d242:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::GiveItemToUser(Online_Loot *this,int param_1,int param_2)
+void __thiscall Online_Loot::GiveItemToUser(Online_Loot *this,int controllerIndex,int id)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   uint uVar3;
   OnlineChallengesManager *this_00;
-  char *pcVar4;
-  XUID XVar5;
+  char *eventParams;
+  XUID XVar4;
   undefined1 local_res20 [8];
   
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (!bVar1) {
-    DVar2 = dwGetLogOnStatus(param_1);
+    DVar2 = dwGetLogOnStatus(controllerIndex);
     if (DVar2 != DW_LIVE_CONNECTED) {
       Com_PrintError(0x19,
                      "GiveItemToUser() - Called when controlled isn\'t signed into Demonware yet - controllerIndex %d!\n"
@@ -971,11 +974,11 @@ void __thiscall Online_Loot::GiveItemToUser(Online_Loot *this,int param_1,int pa
     }
     this_00 = OnlineChallengesManager::GetInstance();
     uVar3 = LiveStorage_GetUTC();
-    pcVar4 = va("%d,");
-    XVar5 = Live_GetXuid((int)local_res20);
+    eventParams = ::va("%d,");
+    XVar4 = Live_GetXuid((int)local_res20);
                     /* WARNING: Load size is inaccurate */
     OnlineChallengesManager::RecordEventForPlayer
-              (this_00,param_1,(XUID)*XVar5.m_id,"give_loot",pcVar4,(ulonglong)uVar3);
+              (this_00,controllerIndex,(XUID)*XVar4.m_id,"give_loot",eventParams,(ulonglong)uVar3);
   }
   return;
 }
@@ -989,7 +992,7 @@ void __thiscall Online_Loot::GiveItemToUser(Online_Loot *this,int param_1,int pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param_1)
+bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -1000,13 +1003,13 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
   LocalClientNum_t LVar6;
   LocalClientNum_t LVar7;
   DWServicesAccess *pDVar8;
-  char *pcVar9;
-  bdGetInventoryItemInfoResponse *pbVar10;
-  XUID XVar11;
+  char *context;
+  bdGetInventoryItemInfoResponse *pbVar9;
+  XUID xuid;
   DWMarketplace *this_00;
-  bdReference<bdRemoteTask> bVar12;
+  bdReference<bdRemoteTask> bVar10;
   TaskManager *this_01;
-  bool bVar13;
+  bool bVar11;
   undefined1 auStackY_1118 [32];
   bdGetInventoryItemInfoResponse *local_10e8 [2];
   undefined1 local_10d8 [40];
@@ -1035,18 +1038,18 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
   local_1080._1_3_ = 0xffffff;
   local_1080._4_4_ = 0xffffffff;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1118;
-  LVar6 = CL_Mgr_GetClientFromController(param_1);
-  bVar5 = Live_UserIsGuest(param_1);
+  LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar5 = Live_UserIsGuest(controllerIndex);
   if (bVar5) {
-    s_fenceOnlineLootLastErrorCode[param_1] = REQUEST_FAILED_GUEST;
-    bVar13 = false;
+    s_fenceOnlineLootLastErrorCode[controllerIndex] = REQUEST_FAILED_GUEST;
+    bVar11 = false;
   }
   else {
-    bVar5 = Live_IsUserSignedIn(param_1);
+    bVar5 = Live_IsUserSignedIn(controllerIndex);
     if (bVar5) {
-      bVar13 = false;
+      bVar11 = false;
       pDVar8 = DWServicesAccess::GetInstance();
-      bVar5 = DWServicesAccess::isReady(pDVar8,param_1);
+      bVar5 = DWServicesAccess::isReady(pDVar8,controllerIndex);
       if (bVar5) {
         local_10d8._24_8_ = (IAsyncInfo *)0x0;
         local_10d8._0_4_ = -1;
@@ -1060,18 +1063,18 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
         local_109c = 0;
         local_1098.m_localTaskId = 0;
         local_1098.m_task = (GenericTask *)0x0;
-        LVar7 = CL_Mgr_GetClientFromController(param_1);
+        LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
         this->m_hasInventory[(int)LVar7] = false;
-        this->m_gettingInventory[param_1] = true;
+        this->m_gettingInventory[controllerIndex] = true;
         bdGetInventoryItemInfoRequest::bdGetInventoryItemInfoRequest
                   ((bdGetInventoryItemInfoRequest *)local_1068);
         bdGetInventoryItemInfoRequest::reset((bdGetInventoryItemInfoRequest *)local_1068);
         pDVar8 = DWServicesAccess::GetInstance();
         DWServicesAccess::GetTitleID(pDVar8);
-        pcVar9 = va("%u");
+        context = ::va("%u");
         bdGetInventoryItemInfoRequest::setContext
-                  ((bdGetInventoryItemInfoRequest *)local_1068,pcVar9);
-        LVar7 = CL_Mgr_GetClientFromController(param_1);
+                  ((bdGetInventoryItemInfoRequest *)local_1068,context);
+        LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
         bdGetInventoryItemInfoRequest::setPageToken
                   ((bdGetInventoryItemInfoRequest *)local_1068,this->m_nextPageToken[(int)LVar7]);
         bdGetInventoryItemInfoRequest::setItemsPerPage
@@ -1083,20 +1086,20 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
                              "%s");
         }
         local_10e8[0] = bdMemory::allocate(0xee558);
-        pbVar10 = (bdGetInventoryItemInfoResponse *)0x0;
+        pbVar9 = (bdGetInventoryItemInfoResponse *)0x0;
         if (local_10e8[0] != (bdGetInventoryItemInfoResponse *)0x0) {
-          pbVar10 = bdGetInventoryItemInfoResponse::bdGetInventoryItemInfoResponse(local_10e8[0]);
+          pbVar9 = bdGetInventoryItemInfoResponse::bdGetInventoryItemInfoResponse(local_10e8[0]);
         }
-        this->m_inventoryResponse[(int)LVar6] = pbVar10;
-        this->m_requestClient[param_1] = LVar6;
-        XVar11 = Live_GetXuid((int)local_1078);
-        XUID::operator=(this->m_hasInventoryXUID + (int)LVar6,(XUID *)XVar11.m_id);
+        this->m_inventoryResponse[(int)LVar6] = pbVar9;
+        this->m_requestClient[controllerIndex] = LVar6;
+        xuid = Live_GetXuid((int)local_1078);
+        XUID::operator=(this->m_hasInventoryXUID + (int)LVar6,(XUID *)xuid.m_id);
         pDVar8 = DWServicesAccess::GetInstance();
-        this_00 = DWServicesAccess::GetMarketPlace(pDVar8,param_1);
-        bVar12 = DWMarketplace::getInventoryItemInfo
+        this_00 = DWServicesAccess::GetMarketPlace(pDVar8,controllerIndex);
+        bVar10 = DWMarketplace::getInventoryItemInfo
                            (this_00,(bdGetInventoryItemInfoRequest *)local_10e8,
                             (bdGetInventoryItemInfoResponse *)local_1068);
-        if (bVar12.m_ptr != (bdRemoteTask *)(local_10d8 + 0x20)) {
+        if (bVar10.m_ptr != (bdRemoteTask *)(local_10d8 + 0x20)) {
           if ((bdRemoteTask *)local_10d8._32_8_ != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = (longlong *)(local_10d8._32_8_ + 8);
@@ -1107,7 +1110,7 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
               (**(code **)*(longlong *)local_10d8._32_8_)(local_10d8._32_8_,1);
             }
           }
-          local_10d8._32_8_ = (bVar12.m_ptr)->_padding_;
+          local_10d8._32_8_ = (bVar10.m_ptr)->_padding_;
           if ((bdRemoteTask *)local_10d8._32_8_ != (bdRemoteTask *)0x0) {
             LOCK();
             *(int *)&((bdRemoteTask *)local_10d8._32_8_)->_padding_ =
@@ -1127,12 +1130,13 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
         }
         if ((bdRemoteTask *)local_10d8._32_8_ == (bdRemoteTask *)0x0) {
           Com_PrintError(0x19,"bdMarketplace::getInventory failed for controllerIndex %d\n");
-          ClearResponse(this,param_1);
-          Online_Retry::SetNextRetry(this->m_getInventoryRetry + param_1);
-          s_fenceOnlineLootLastErrorCode[param_1] = REQUEST_FAILED_DEMONWARE_TASK_NOT_STARTED;
+          ClearResponse(this,controllerIndex);
+          Online_Retry::SetNextRetry(this->m_getInventoryRetry + controllerIndex);
+          s_fenceOnlineLootLastErrorCode[controllerIndex] =
+               REQUEST_FAILED_DEMONWARE_TASK_NOT_STARTED;
         }
         else {
-          local_10d8._0_4_ = param_1;
+          local_10d8._0_4_ = controllerIndex;
           local_10b0 = OnGetInventoryComplete;
           this_01 = TaskManager::GetInstance();
           bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_10d8,&local_1098);
@@ -1140,18 +1144,18 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
             Com_Printf(0x19,
                        "RequestInventoryForUser() - CreateTask created task id %d controllerIndex %d!\n"
                       );
-            this->m_getInventoryRetry[param_1].m_numRetries = 0;
-            this->m_getInventoryRetry[param_1].m_nextRetry = 0;
-            this->m_getInventoryRetry[param_1].m_retrying = false;
-            bVar13 = true;
+            this->m_getInventoryRetry[controllerIndex].m_numRetries = 0;
+            this->m_getInventoryRetry[controllerIndex].m_nextRetry = 0;
+            this->m_getInventoryRetry[controllerIndex].m_retrying = false;
+            bVar11 = true;
           }
           else {
             Com_PrintError(0x19,
                            "RequestInventoryForUser() - CreateTask failed for controllerIndex %d!\n"
                           );
-            ClearResponse(this,param_1);
-            Online_Retry::SetNextRetry(this->m_getInventoryRetry + param_1);
-            s_fenceOnlineLootLastErrorCode[param_1] = REQUEST_FAILED_TASK_NOT_STARTED;
+            ClearResponse(this,controllerIndex);
+            Online_Retry::SetNextRetry(this->m_getInventoryRetry + controllerIndex);
+            s_fenceOnlineLootLastErrorCode[controllerIndex] = REQUEST_FAILED_TASK_NOT_STARTED;
           }
         }
         bdStructFixedSizeString<16>::~bdStructFixedSizeString<16>
@@ -1162,18 +1166,18 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
         TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_10d8);
       }
       else {
-        s_fenceOnlineLootLastErrorCode[param_1] = REQUEST_FAILED_SERVICES_NOT_READY;
+        s_fenceOnlineLootLastErrorCode[controllerIndex] = REQUEST_FAILED_SERVICES_NOT_READY;
       }
     }
     else {
       Com_PrintError(0x19,
                      "RequestInventoryForUser() - Called when controlled isn\'t signed into Demonware yet - controllerIndex %d!\n"
                     );
-      s_fenceOnlineLootLastErrorCode[param_1] = REQUEST_FAILED_NOT_SIGNEDIN;
-      bVar13 = false;
+      s_fenceOnlineLootLastErrorCode[controllerIndex] = REQUEST_FAILED_NOT_SIGNEDIN;
+      bVar11 = false;
     }
   }
-  return bVar13;
+  return bVar11;
 }
 
 
@@ -1184,7 +1188,7 @@ bool __thiscall Online_Loot::RequestInventoryForUser(Online_Loot *this,int param
 
 void __thiscall
 Online_Loot::AchievementClaimed
-          (Online_Loot *this,int param_1,uint param_2,bdMarketplaceInventory *param_3)
+          (Online_Loot *this,int controllerIndex,uint numItems,bdMarketplaceInventory *updates)
 
 {
   bool bVar1;
@@ -1195,18 +1199,18 @@ Online_Loot::AchievementClaimed
   bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,"loot_item_gained",LUI_luaVM);
   if (bVar1) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
-    LUI_SetTableInt("num",(ulonglong)param_2,LUI_luaVM);
+    LUI_SetTableInt("num",(ulonglong)numItems,LUI_luaVM);
     LUI_BeginTable("items",LUI_luaVM);
     uVar2 = 0;
-    if (param_2 != 0) {
-      puVar3 = &param_3->m_itemId;
+    if (numItems != 0) {
+      puVar3 = &updates->m_itemId;
       do {
         uVar2 = uVar2 + 1;
         lua_pushnumber(LUI_luaVM,(double)uVar2);
         lua_pushnumber(LUI_luaVM,(double)*puVar3);
         lua_settable(LUI_luaVM,-3);
         puVar3 = puVar3 + 0x3a;
-      } while (uVar2 < param_2);
+      } while (uVar2 < numItems);
     }
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -1230,10 +1234,10 @@ bool __thiscall Online_Loot::Init(Online_Loot *this)
   LocalClientNum_t LVar6;
   char *pcVar7;
   char *pcVar8;
-  int iVar9;
-  FenceOnlineLootStatusCode *pFVar10;
-  bool *pbVar11;
-  int iVar12;
+  int controllerIndex;
+  FenceOnlineLootStatusCode *pFVar9;
+  bool *pbVar10;
+  int row;
   StringTable *local_res8;
   
   StringTable_GetAsset("loot/loot_master.csv",&local_res8);
@@ -1244,40 +1248,40 @@ bool __thiscall Online_Loot::Init(Online_Loot *this)
   }
   iVar1 = StringTable_GetRowCount(local_res8);
   if (iVar1 < 0x100) {
-    iVar9 = 0;
+    controllerIndex = 0;
     this->m_numLootRanges = 0;
-    iVar12 = 0;
+    row = 0;
     if (0 < iVar1) {
       do {
-        pcVar7 = StringTable_GetColumnValueForRow(local_res8,iVar12,0);
+        pcVar7 = StringTable_GetColumnValueForRow(local_res8,row,0);
         iVar2 = atoi(pcVar7);
-        pcVar7 = StringTable_GetColumnValueForRow(local_res8,iVar12,1);
+        pcVar7 = StringTable_GetColumnValueForRow(local_res8,row,1);
         iVar3 = atoi(pcVar7);
-        pcVar7 = StringTable_GetColumnValueForRow(local_res8,iVar12,2);
-        pcVar8 = StringTable_GetColumnValueForRow(local_res8,iVar12,4);
+        pcVar7 = StringTable_GetColumnValueForRow(local_res8,row,2);
+        pcVar8 = StringTable_GetColumnValueForRow(local_res8,row,4);
         iVar4 = atoi(pcVar8);
-        pcVar8 = StringTable_GetColumnValueForRow(local_res8,iVar12,8);
+        pcVar8 = StringTable_GetColumnValueForRow(local_res8,row,8);
         iVar5 = atoi(pcVar8);
         this->m_lootRanges[this->m_numLootRanges].start = iVar2;
         this->m_lootRanges[this->m_numLootRanges].end = iVar3;
         this->m_lootRanges[this->m_numLootRanges].ref = pcVar7;
         this->m_lootRanges[this->m_numLootRanges].hidden = iVar4 != 0;
-        iVar12 = iVar12 + 1;
+        row = row + 1;
         this->m_lootRanges[this->m_numLootRanges].breadcrumb = iVar5 != 0;
         this->m_numLootRanges = this->m_numLootRanges + 1;
-      } while (iVar12 < iVar1);
+      } while (row < iVar1);
     }
-    pFVar10 = s_fenceOnlineLootStatus;
-    pbVar11 = this->m_gettingInventory;
+    pFVar9 = s_fenceOnlineLootStatus;
+    pbVar10 = this->m_gettingInventory;
     do {
-      LVar6 = CL_Mgr_GetClientFromController(iVar9);
-      iVar9 = iVar9 + 1;
-      *pFVar10 = RESET_START;
-      pFVar10 = pFVar10 + 1;
+      LVar6 = CL_Mgr_GetClientFromController(controllerIndex);
+      controllerIndex = controllerIndex + 1;
+      *pFVar9 = RESET_START;
+      pFVar9 = pFVar9 + 1;
       this->m_hasInventory[(int)LVar6] = false;
-      *pbVar11 = false;
-      pbVar11 = pbVar11 + 1;
-    } while (iVar9 < 8);
+      *pbVar10 = false;
+      pbVar10 = pbVar10 + 1;
+    } while (controllerIndex < 8);
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -1312,48 +1316,49 @@ void __thiscall Online_Loot::Frame(Online_Loot *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::ControllerFrame(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::ControllerFrame(Online_Loot *this,int controllerIndex)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   LocalClientNum_t LVar3;
   
-  DVar2 = dwGetLogOnStatus(param_1);
+  DVar2 = dwGetLogOnStatus(controllerIndex);
   if (DVar2 == DW_LIVE_CONNECTED) {
-    LVar3 = CL_Mgr_GetClientFromController(param_1);
-    if (((this->m_hasInventory[(int)LVar3] == false) && (this->m_gettingInventory[param_1] == false)
-        ) && (s_fenceDependenciesMet[param_1] != false)) {
-      this->m_getInventoryRetry[param_1].m_numRetries = 0;
-      this->m_getInventoryRetry[param_1].m_nextRetry = 0;
-      this->m_getInventoryRetry[param_1].m_retrying = false;
+    LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
+    if (((this->m_hasInventory[(int)LVar3] == false) &&
+        (this->m_gettingInventory[controllerIndex] == false)) &&
+       (s_fenceDependenciesMet[controllerIndex] != false)) {
+      this->m_getInventoryRetry[controllerIndex].m_numRetries = 0;
+      this->m_getInventoryRetry[controllerIndex].m_nextRetry = 0;
+      this->m_getInventoryRetry[controllerIndex].m_retrying = false;
       Com_Printf(0x19,"GetInventory: For controller %d.\n");
       this->m_numInventoryItems[(int)LVar3] = 0;
-      LVar3 = CL_Mgr_GetClientFromController(param_1);
+      LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
       Core_strcpy(this->m_nextPageToken[(int)LVar3],0x41,"");
-      bVar1 = RequestInventoryForUser(this,param_1);
-      s_fenceOnlineLootStatus[param_1] = REQUEST_FIRST_TIME_FAILED - bVar1;
+      bVar1 = RequestInventoryForUser(this,controllerIndex);
+      s_fenceOnlineLootStatus[controllerIndex] = REQUEST_FIRST_TIME_FAILED - bVar1;
     }
-    bVar1 = Online_Retry::ShouldRetry(this->m_getInventoryRetry + param_1);
+    bVar1 = Online_Retry::ShouldRetry(this->m_getInventoryRetry + controllerIndex);
     if (bVar1) {
       Com_Printf(0x19,"GetInventory: For controller %d.\n");
-      bVar1 = RequestInventoryForUser(this,param_1);
-      s_fenceOnlineLootStatus[param_1] = REQUEST_RETRY_FAILED - bVar1;
+      bVar1 = RequestInventoryForUser(this,controllerIndex);
+      s_fenceOnlineLootStatus[controllerIndex] = REQUEST_RETRY_FAILED - bVar1;
     }
-    if (s_fenceDependenciesMet[param_1] != false) {
+    if (s_fenceDependenciesMet[controllerIndex] != false) {
       if ((this->m_gettingContentCreatorList == false) && (this->m_hasContentCreatorList == false))
       {
         (this->m_getContentCreatorListRetry).m_numRetries = 0;
         (this->m_getContentCreatorListRetry).m_nextRetry = 0;
         (this->m_getContentCreatorListRetry).m_retrying = false;
         this->m_retryingContentCreatorList = false;
-        GetContentCreatorList(this,param_1);
+        GetContentCreatorList(this,controllerIndex);
       }
       bVar1 = Online_Retry::ShouldRetry(&this->m_getContentCreatorListRetry);
       if ((bVar1) && (this->m_retryingContentCreatorList == false)) {
         Com_Printf(0x19,"GetContentCreatorList: For controller %d.\n");
         this->m_retryingContentCreatorList = true;
-        GetContentCreatorList(this,param_1);
+        GetContentCreatorList(this,controllerIndex);
       }
     }
   }
@@ -1365,33 +1370,34 @@ void __thiscall Online_Loot::ControllerFrame(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::OnSignedIn(Online_Loot *this,int param_1,GenericSignInState param_2)
+void __thiscall
+Online_Loot::OnSignedIn(Online_Loot *this,int controllerIndex,GenericSignInState signinState)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  XUID XVar3;
+  XUID xuid;
   undefined1 local_res20 [8];
   
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
-  if ((bVar1) && (param_2 == SignedInToLocalClient)) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
-    bVar1 = Live_IsSignedIn(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
+  if ((bVar1) && (signinState == SignedInToLocalClient)) {
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+    bVar1 = Live_IsSignedIn(controllerIndex);
     if (bVar1) {
-      XVar3 = Live_GetXuid((int)local_res20);
-      bVar1 = XUID::operator!=(this->m_hasInventoryXUID + (int)LVar2,(XUID *)XVar3.m_id);
+      xuid = Live_GetXuid((int)local_res20);
+      bVar1 = XUID::operator!=(this->m_hasInventoryXUID + (int)LVar2,(XUID *)xuid.m_id);
       if (!bVar1) goto LAB_142679d2d;
     }
-    s_fenceOnlineLootStatus[param_1] = RESET_NEW_XUID_SIGNED_IN;
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    s_fenceOnlineLootStatus[controllerIndex] = RESET_NEW_XUID_SIGNED_IN;
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     this->m_hasInventory[(int)LVar2] = false;
   }
 LAB_142679d2d:
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (bVar1) {
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     if (this->m_hasInventory[(int)LVar2] == false) {
-      LVar2 = CL_Mgr_GetClientFromController(param_1);
+      LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
       if (LVar2 == LOCAL_CLIENT_1) {
         this->m_hasInventory[1] = true;
         memcpy(this->m_inventoryClientItems + 1,this->m_inventoryClientItems,120000);
@@ -1407,16 +1413,17 @@ LAB_142679d2d:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::OnSignedOut(Online_Loot *this,int param_1,GenericSignOutState param_2)
+void __thiscall
+Online_Loot::OnSignedOut(Online_Loot *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (bVar1) {
-    s_fenceOnlineLootStatus[param_1] = RESET_SIGNED_OUT;
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
+    s_fenceOnlineLootStatus[controllerIndex] = RESET_SIGNED_OUT;
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
     this->m_hasInventory[(int)LVar2] = false;
   }
   return;
@@ -1427,7 +1434,7 @@ void __thiscall Online_Loot::OnSignedOut(Online_Loot *this,int param_1,GenericSi
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::OnDisconnect(Online_Loot *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Loot::OnDisconnect(Online_Loot *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -1438,13 +1445,14 @@ void __thiscall Online_Loot::OnDisconnect(Online_Loot *this,ONLINE_DISCONNECT pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::SetHasInventory(Online_Loot *this,int param_1,bool param_2)
+void __thiscall
+Online_Loot::SetHasInventory(Online_Loot *this,int controllerIndex,bool has_inventory)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  this->m_hasInventory[(int)LVar1] = param_2;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  this->m_hasInventory[(int)LVar1] = has_inventory;
   return;
 }
 
@@ -1453,12 +1461,12 @@ void __thiscall Online_Loot::SetHasInventory(Online_Loot *this,int param_1,bool 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Loot::HasInventory(Online_Loot *this,int param_1)
+bool __thiscall Online_Loot::HasInventory(Online_Loot *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   return this->m_hasInventory[(int)LVar1];
 }
 
@@ -1467,10 +1475,11 @@ bool __thiscall Online_Loot::HasInventory(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __thiscall Online_Loot::GetOnlineLootFenceStatusCode(Online_Loot *this,int param_1)
+int __thiscall Online_Loot::GetOnlineLootFenceStatusCode(Online_Loot *this,int controllerIndex)
 
 {
-  return s_fenceOnlineLootStatus[param_1] * 100 + s_fenceOnlineLootLastErrorCode[param_1];
+  return s_fenceOnlineLootStatus[controllerIndex] * 100 +
+         s_fenceOnlineLootLastErrorCode[controllerIndex];
 }
 
 
@@ -1478,7 +1487,7 @@ int __thiscall Online_Loot::GetOnlineLootFenceStatusCode(Online_Loot *this,int p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall Online_Loot::GetItemQuantity(Online_Loot *this,int param_1,uint param_2)
+uint __thiscall Online_Loot::GetItemQuantity(Online_Loot *this,int controllerIndex,uint id)
 
 {
   LocalClientNum_t LVar1;
@@ -1487,18 +1496,18 @@ uint __thiscall Online_Loot::GetItemQuantity(Online_Loot *this,int param_1,uint 
   longlong lVar4;
   
   uVar3 = 0;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   if (0 < this->m_numInventoryItems[(int)LVar1]) {
     lVar4 = 0;
     do {
-      LVar2 = CL_Mgr_GetClientFromController(param_1);
+      LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
       if (14999 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x334,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 15000 )",
                            "index doesn\'t index MAX_INVENTORY_RESULTS\n\t%i not in [0, %i)");
       }
-      if (s_instance.m_inventoryClientItems[(int)LVar2][lVar4].m_itemId == param_2) {
+      if (s_instance.m_inventoryClientItems[(int)LVar2][lVar4].m_itemId == id) {
         return s_instance.m_inventoryClientItems[(int)LVar2][lVar4].m_itemQuantity;
       }
       uVar3 = uVar3 + 1;
@@ -1514,7 +1523,7 @@ uint __thiscall Online_Loot::GetItemQuantity(Online_Loot *this,int param_1,uint 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall Online_Loot::GetItemUnlockQuantity(Online_Loot *this,int param_1,uint param_2)
+uint __thiscall Online_Loot::GetItemUnlockQuantity(Online_Loot *this,int controllerIndex,uint id)
 
 {
   dvar_t *pdVar1;
@@ -1530,7 +1539,7 @@ uint __thiscall Online_Loot::GetItemUnlockQuantity(Online_Loot *this,int param_1
   if ((pdVar1->current).enabled == true) {
     return 1;
   }
-  uVar2 = GetItemQuantity(&s_instance,param_1,param_2);
+  uVar2 = GetItemQuantity(&s_instance,controllerIndex,id);
   return uVar2;
 }
 
@@ -1539,19 +1548,19 @@ uint __thiscall Online_Loot::GetItemUnlockQuantity(Online_Loot *this,int param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-LootItem * __thiscall Online_Loot::GetInventoryItem(Online_Loot *this,int param_1,int param_2)
+LootItem * __thiscall Online_Loot::GetInventoryItem(Online_Loot *this,int controllerIndex,int index)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  if (14999 < (uint)param_2) {
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  if (14999 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x334,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 15000 )",
                        "index doesn\'t index MAX_INVENTORY_RESULTS\n\t%i not in [0, %i)");
   }
-  return this->m_inventoryClientItems[(int)LVar1] + param_2;
+  return this->m_inventoryClientItems[(int)LVar1] + index;
 }
 
 
@@ -1559,13 +1568,13 @@ LootItem * __thiscall Online_Loot::GetInventoryItem(Online_Loot *this,int param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::SetNumInventoryItems(Online_Loot *this,int param_1,int param_2)
+void __thiscall Online_Loot::SetNumInventoryItems(Online_Loot *this,int controllerIndex,int num)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  this->m_numInventoryItems[(int)LVar1] = param_2;
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
+  this->m_numInventoryItems[(int)LVar1] = num;
   return;
 }
 
@@ -1574,12 +1583,12 @@ void __thiscall Online_Loot::SetNumInventoryItems(Online_Loot *this,int param_1,
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __thiscall Online_Loot::GetNumInventoryItems(Online_Loot *this,int param_1)
+uint __thiscall Online_Loot::GetNumInventoryItems(Online_Loot *this,int controllerIndex)
 
 {
   LocalClientNum_t LVar1;
   
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
+  LVar1 = CL_Mgr_GetClientFromController(controllerIndex);
   return this->m_numInventoryItems[(int)LVar1];
 }
 
@@ -1588,18 +1597,19 @@ uint __thiscall Online_Loot::GetNumInventoryItems(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::UpdateInventoryFromDWDurable(Online_Loot *this,int param_1,int param_2)
+void __thiscall
+Online_Loot::UpdateInventoryFromDWDurable(Online_Loot *this,int controllerIndex,int id)
 
 {
   uint *puVar1;
   LocalClientNum_t LVar2;
+  uint id_00;
   uint uVar3;
-  uint uVar4;
-  char *pcVar5;
-  longlong lVar6;
+  char *pcVar4;
+  longlong lVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  longlong lVar9;
+  longlong lVar8;
   StringTable *local_res20;
   
   StringTable_GetAsset("loot/dlc_ids.csv",&local_res20);
@@ -1608,77 +1618,78 @@ void __thiscall Online_Loot::UpdateInventoryFromDWDurable(Online_Loot *this,int 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x34f,
                        ASSERT_TYPE_ASSERT,"(dlcTable)","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  iVar7 = 0;
-  iVar8 = s_instance.m_numInventoryItems[(int)LVar2];
-  lVar9 = (longlong)iVar8;
-  if (0 < iVar8) {
-    lVar6 = 0;
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  iVar6 = 0;
+  iVar7 = s_instance.m_numInventoryItems[(int)LVar2];
+  lVar8 = (longlong)iVar7;
+  if (0 < iVar7) {
+    lVar5 = 0;
     do {
-      if (14999 < lVar6) break;
-      if (s_instance.m_inventoryClientItems[(int)LVar2][lVar6].m_itemId == param_2) {
-        puVar1 = &s_instance.m_inventoryClientItems[(int)LVar2][iVar7].m_itemQuantity;
+      if (14999 < lVar5) break;
+      if (s_instance.m_inventoryClientItems[(int)LVar2][lVar5].m_itemId == id) {
+        puVar1 = &s_instance.m_inventoryClientItems[(int)LVar2][iVar6].m_itemQuantity;
         *puVar1 = *puVar1 + 1;
         goto LAB_14268230f;
       }
-      iVar7 = iVar7 + 1;
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar9);
+      iVar6 = iVar6 + 1;
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < lVar8);
   }
-  if (14999 < iVar8) {
+  if (14999 < iVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x4a6,
                        ASSERT_TYPE_ASSERT,"",
                        "Inventory Full. Too many items, please increase MAX_INVENTORY_RESULTS.");
   }
-  s_instance.m_inventoryClientItems[(int)LVar2][lVar9].m_itemId = param_2;
-  s_instance.m_inventoryClientItems[(int)LVar2][lVar9].m_itemQuantity = 1;
+  s_instance.m_inventoryClientItems[(int)LVar2][lVar8].m_itemId = id;
+  s_instance.m_inventoryClientItems[(int)LVar2][lVar8].m_itemQuantity = 1;
   s_instance.m_numInventoryItems[(int)LVar2] = s_instance.m_numInventoryItems[(int)LVar2] + 1;
 LAB_14268230f:
-  iVar8 = 0xc;
+  iVar7 = 0xc;
 LAB_142682314:
   do {
     while( true ) {
-      pcVar5 = va("%d");
-      pcVar5 = StringTable_Lookup(local_res20,0,pcVar5,iVar8);
-      if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
+      pcVar4 = ::va("%d");
+      pcVar4 = StringTable_Lookup(local_res20,0,pcVar4,iVar7);
+      if ((pcVar4 == (char *)0x0) || (*pcVar4 == '\0')) {
         return;
       }
-      uVar3 = atoi(pcVar5);
-      if (0x270e < uVar3 - 400000) break;
-      UpdateInventoryFromBundle(&s_instance,param_1,uVar3,"loot/bundle_ids.csv",0xd,0xe,true,1);
-      iVar8 = iVar8 + 1;
+      id_00 = atoi(pcVar4);
+      if (0x270e < id_00 - 400000) break;
+      UpdateInventoryFromBundle
+                (&s_instance,controllerIndex,id_00,"loot/bundle_ids.csv",0xd,0xe,true,1);
+      iVar7 = iVar7 + 1;
     }
-    uVar4 = GetItemQuantity(&s_instance,param_1,uVar3);
-    if (uVar4 == 0) {
-      AddToLastLootDrops(&s_instance,param_1,uVar3);
+    uVar3 = GetItemQuantity(&s_instance,controllerIndex,id_00);
+    if (uVar3 == 0) {
+      AddToLastLootDrops(&s_instance,controllerIndex,id_00);
     }
-    LVar2 = CL_Mgr_GetClientFromController(param_1);
-    lVar9 = 0;
-    iVar7 = s_instance.m_numInventoryItems[(int)LVar2];
-    lVar6 = (longlong)iVar7;
-    if (0 < iVar7) {
+    LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+    lVar8 = 0;
+    iVar6 = s_instance.m_numInventoryItems[(int)LVar2];
+    lVar5 = (longlong)iVar6;
+    if (0 < iVar6) {
       do {
-        if (14999 < lVar9) break;
-        if (s_instance.m_inventoryClientItems[(int)LVar2][lVar9].m_itemId == uVar3) {
-          puVar1 = &s_instance.m_inventoryClientItems[(int)LVar2][lVar9].m_itemQuantity;
+        if (14999 < lVar8) break;
+        if (s_instance.m_inventoryClientItems[(int)LVar2][lVar8].m_itemId == id_00) {
+          puVar1 = &s_instance.m_inventoryClientItems[(int)LVar2][lVar8].m_itemQuantity;
           *puVar1 = *puVar1 + 1;
-          iVar8 = iVar8 + 1;
+          iVar7 = iVar7 + 1;
           goto LAB_142682314;
         }
-        lVar9 = lVar9 + 1;
-      } while (lVar9 < lVar6);
+        lVar8 = lVar8 + 1;
+      } while (lVar8 < lVar5);
     }
-    if (14999 < iVar7) {
+    if (14999 < iVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x4a6,
                          ASSERT_TYPE_ASSERT,"",
                          "Inventory Full. Too many items, please increase MAX_INVENTORY_RESULTS.");
     }
-    s_instance.m_inventoryClientItems[(int)LVar2][lVar6].m_itemId = uVar3;
-    s_instance.m_inventoryClientItems[(int)LVar2][lVar6].m_itemQuantity = 1;
+    s_instance.m_inventoryClientItems[(int)LVar2][lVar5].m_itemId = id_00;
+    s_instance.m_inventoryClientItems[(int)LVar2][lVar5].m_itemQuantity = 1;
     s_instance.m_numInventoryItems[(int)LVar2] = s_instance.m_numInventoryItems[(int)LVar2] + 1;
-    iVar8 = iVar8 + 1;
+    iVar7 = iVar7 + 1;
   } while( true );
 }
 
@@ -1692,8 +1703,8 @@ LAB_142682314:
 
 void __thiscall
 Online_Loot::UpdateInventoryFromBundle
-          (Online_Loot *this,int param_1,int param_2,char *param_3,int param_4,int param_5,
-          bool param_6,int param_7)
+          (Online_Loot *this,int controllerIndex,int id,char *stringTable,int numItemColumn,
+          int itemStartColumn,bool add_bundle_id,int quantity)
 
 {
   dvar_t *pdVar1;
@@ -1714,52 +1725,52 @@ Online_Loot::UpdateInventoryFromBundle
   ulonglong local_48 [2];
   
   local_48[0] = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_60 = param_3;
-  StringTable_GetAsset(param_3,&local_68);
+  local_60 = stringTable;
+  StringTable_GetAsset(stringTable,&local_68);
   if (local_68 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"(bundleTable)","%s");
   }
-  if (param_2 - 440000U < 10000) {
-    param_2 = param_2 - 40000;
+  if (id - 440000U < 10000) {
+    id = id - 40000;
   }
-  else if (param_2 - 450000U < 10000) {
-    param_2 = param_2 - 20000;
+  else if (id - 450000U < 10000) {
+    id = id - 20000;
   }
-  else if (param_2 - 460000U < 10000) {
-    param_2 = param_2 - 60000;
+  else if (id - 460000U < 10000) {
+    id = id - 60000;
   }
-  if (param_6) {
-    if (param_7 != 1) {
-      uVar2 = GetItemQuantity(&s_instance,param_1,param_2);
+  if (add_bundle_id) {
+    if (quantity != 1) {
+      uVar2 = GetItemQuantity(&s_instance,controllerIndex,id);
       if (uVar2 == 0) goto LAB_142681f21;
     }
-    UpdateItemInInventory(&s_instance,param_1,param_2,param_7,false);
+    UpdateItemInInventory(&s_instance,controllerIndex,id,quantity,false);
   }
 LAB_142681f21:
   puVar6 = (ulonglong *)&local_58;
-  local_58 = param_4;
-  local_54 = param_5;
+  local_58 = numItemColumn;
+  local_54 = itemStartColumn;
   local_50 = 0x18;
   local_4c = 0x19;
   do {
-    pcVar5 = va("%d");
+    pcVar5 = ::va("%d");
     pcVar5 = StringTable_Lookup(local_68,0,pcVar5,(int)*puVar6);
     iVar3 = atoi(pcVar5);
     iVar7 = 0;
     if (0 < iVar3) {
       do {
-        pcVar5 = va("%d");
+        pcVar5 = ::va("%d");
         pcVar5 = StringTable_Lookup(local_68,0,pcVar5,*(int *)((longlong)puVar6 + 4) + iVar7);
         uVar2 = atoi(pcVar5);
         if (uVar2 != 0) {
-          uVar4 = GetItemQuantity(&s_instance,param_1,uVar2);
-          if ((param_7 == 1) || (0 < (int)uVar4)) {
+          uVar4 = GetItemQuantity(&s_instance,controllerIndex,uVar2);
+          if ((quantity == 1) || (0 < (int)uVar4)) {
             if (uVar4 == 0) {
-              AddToLastLootDrops(&s_instance,param_1,uVar2);
+              AddToLastLootDrops(&s_instance,controllerIndex,uVar2);
             }
-            UpdateItemInInventory(&s_instance,param_1,uVar2,param_7,false);
+            UpdateItemInInventory(&s_instance,controllerIndex,uVar2,quantity,false);
           }
           pdVar1 = DVARBOOL_online_challenge_quest_activate_loot;
           if (DVARBOOL_online_challenge_quest_activate_loot == (dvar_t *)0x0) {
@@ -1771,18 +1782,19 @@ LAB_142681f21:
           Dvar_CheckFrontendServerThread(DVARBOOL_online_challenge_quest_activate_loot);
           if (((pdVar1->current).enabled != false) && (uVar2 - 490000 < 10000)) {
             this_00 = OnlineQuests::GetInstance();
-            OnlineQuests::NeedToCheckandActivate(this_00,param_1);
+            OnlineQuests::NeedToCheckandActivate(this_00,controllerIndex);
           }
           if (uVar2 - 400000 < 9999) {
             UpdateInventoryFromBundle
-                      (&s_instance,param_1,uVar2,local_60,param_4,param_5,param_6,param_7);
+                      (&s_instance,controllerIndex,uVar2,local_60,numItemColumn,itemStartColumn,
+                       add_bundle_id,quantity);
             Com_Printf(0x19,"Updating inventory from bundle %d with bundle %d\n");
           }
         }
         iVar7 = iVar7 + 1;
       } while (iVar7 < iVar3);
     }
-    if ((param_5 != 0xe) || (puVar6 = puVar6 + 1, puVar6 == local_48)) {
+    if ((itemStartColumn != 0xe) || (puVar6 = puVar6 + 1, puVar6 == local_48)) {
       return;
     }
   } while( true );
@@ -1795,69 +1807,70 @@ LAB_142681f21:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnPurchaseItemComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnPurchaseItemComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  uint uVar2;
-  lua_State *plVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  bdLobbyErrorCode bVar6;
+  int controllerIndex;
+  uint itemId;
+  lua_State *plVar1;
+  bool bVar2;
+  LocalClientNum_t LVar3;
+  bdLobbyErrorCode bVar4;
   Online_Commerce *this;
-  char *pcVar7;
-  int iVar8;
-  int iVar9;
+  char *stringTable;
+  int numItemColumn;
+  int itemStartColumn;
   
-  if (param_2 != TASKSTATE_SUCCESS) {
-    if (1 < param_2 - TASKSTATE_ERROR) {
+  if (taskState != TASKSTATE_SUCCESS) {
+    if (1 < taskState - TASKSTATE_ERROR) {
       return;
     }
     Com_PrintError(0x19,"purchaseSkus - Error.\n");
-    plVar3 = LUI_luaVM;
-    LVar5 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar4 = LUI_BeginEvent(LVar5,"loot_item_transaction_error",plVar3);
-    plVar3 = LUI_luaVM;
-    if (!bVar4) {
+    plVar1 = LUI_luaVM;
+    LVar3 = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+    bVar2 = LUI_BeginEvent(LVar3,"loot_item_transaction_error",plVar1);
+    plVar1 = LUI_luaVM;
+    if (!bVar2) {
       return;
     }
-    bVar6 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    LUI_SetTableInt("errorCode",(longlong)(int)bVar6,plVar3);
+    bVar4 = bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    LUI_SetTableInt("errorCode",(longlong)(int)bVar4,plVar1);
     LUI_EndEvent(LUI_luaVM);
     return;
   }
   Com_Printf(0x19,"purchaseSkus complete %d.\n");
-  iVar1 = param_1->m_controllerIndex;
-  uVar2 = Online_Loot::s_instance.m_currentPurchaseID[iVar1];
-  if (Online_Loot::s_instance.m_isPurchaseDLC[iVar1] == false) {
-    if (((uVar2 - 400000 < 10000) || (uVar2 - 440000 < 10000)) || (uVar2 - 460000 < 10000)) {
-      pcVar7 = "loot/bundle_ids.csv";
-      bVar4 = true;
-      iVar9 = 0xe;
-      iVar8 = 0xd;
+  controllerIndex = pTask->m_controllerIndex;
+  itemId = Online_Loot::s_instance.m_currentPurchaseID[controllerIndex];
+  if (Online_Loot::s_instance.m_isPurchaseDLC[controllerIndex] == false) {
+    if (((itemId - 400000 < 10000) || (itemId - 440000 < 10000)) || (itemId - 460000 < 10000)) {
+      stringTable = "loot/bundle_ids.csv";
+      bVar2 = true;
+      itemStartColumn = 0xe;
+      numItemColumn = 0xd;
     }
     else {
-      if ((9999 < uVar2 - 430000) && (9999 < uVar2 - 450000)) goto LAB_14267fd34;
-      pcVar7 = "loot/battlepass_ids.csv";
-      bVar4 = false;
-      iVar9 = 0xb;
-      iVar8 = 10;
+      if ((9999 < itemId - 430000) && (9999 < itemId - 450000)) goto LAB_14267fd34;
+      stringTable = "loot/battlepass_ids.csv";
+      bVar2 = false;
+      itemStartColumn = 0xb;
+      numItemColumn = 10;
     }
     Online_Loot::UpdateInventoryFromBundle
-              (&Online_Loot::s_instance,iVar1,uVar2,pcVar7,iVar8,iVar9,bVar4,1);
+              (&Online_Loot::s_instance,controllerIndex,itemId,stringTable,numItemColumn,
+               itemStartColumn,bVar2,1);
   }
   else {
-    Online_Loot::UpdateInventoryFromDWDurable(&Online_Loot::s_instance,iVar1,uVar2);
+    Online_Loot::UpdateInventoryFromDWDurable(&Online_Loot::s_instance,controllerIndex,itemId);
   }
 LAB_14267fd34:
   this = Online_Commerce::GetInstance();
-  Online_Commerce::GetCurrency(this,param_1->m_controllerIndex);
-  Online_Telemetry_SendLootPurchaseEvent(param_1->m_controllerIndex,uVar2);
-  plVar3 = LUI_luaVM;
-  LVar5 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  bVar4 = LUI_BeginEvent(LVar5,"loot_item_transaction_complete",plVar3);
-  if (bVar4) {
-    LUI_SetTableInt("lootItemID",(ulonglong)uVar2,LUI_luaVM);
+  Online_Commerce::GetCurrency(this,pTask->m_controllerIndex);
+  Online_Telemetry_SendLootPurchaseEvent(pTask->m_controllerIndex,itemId);
+  plVar1 = LUI_luaVM;
+  LVar3 = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+  bVar2 = LUI_BeginEvent(LVar3,"loot_item_transaction_complete",plVar1);
+  if (bVar2) {
+    LUI_SetTableInt("lootItemID",(ulonglong)itemId,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
   return;
@@ -1874,7 +1887,8 @@ LAB_14267fd34:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint param_2,bool param_3)
+void __thiscall
+Online_Loot::PurchaseItem(Online_Loot *this,int controllerIndex,uint item_id,bool is_purchase_dlc)
 
 {
   longlong *plVar1;
@@ -1883,24 +1897,24 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
   char *pcVar4;
   int iVar5;
   dvar_t *pdVar6;
-  lua_State *plVar7;
-  bool bVar8;
-  LocalClientNum_t LVar9;
-  longlong lVar10;
-  bdMarketplaceMetadata *pbVar12;
-  DWServicesAccess *pDVar13;
-  DWMarketplace *pDVar14;
+  lua_State *luaVM;
+  bool bVar7;
+  LocalClientNum_t localClient;
+  longlong lVar8;
+  bdMarketplaceMetadata *pbVar10;
+  DWServicesAccess *pDVar11;
+  DWMarketplace *pDVar12;
   XUID this_00;
-  bdUserAccountID *pbVar15;
-  bdReference<bdRemoteTask> bVar16;
+  bdUserAccountID *pbVar13;
+  bdReference<bdRemoteTask> bVar14;
   TaskManager *this_01;
-  ulonglong uVar17;
+  ulonglong uVar15;
   undefined7 in_register_00000089;
-  undefined1 uVar18;
+  undefined1 uVar16;
   undefined1 auStackY_6a8 [32];
-  code *pcVar19;
+  code *pcVar17;
   undefined8 in_stack_fffffffffffff988;
-  undefined4 uVar20;
+  undefined4 uVar18;
   ulonglong in_stack_fffffffffffff990;
   undefined8 in_stack_fffffffffffff9a0;
   undefined1 local_638 [40];
@@ -1926,10 +1940,10 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
   char cStack_2e2;
   char cStack_2e1;
   ulonglong local_48;
-  longlong lVar11;
+  longlong lVar9;
   
   pdVar6 = DVARBOOL_online_commerce_use_influencer_purchase;
-  uVar20 = (undefined4)((ulonglong)in_stack_fffffffffffff988 >> 0x20);
+  uVar18 = (undefined4)((ulonglong)in_stack_fffffffffffff988 >> 0x20);
   local_5c0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_6a8;
   local_638._24_8_ = (IAsyncInfo *)0x0;
@@ -1957,95 +1971,96 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
       cStack_2e3 = '\0';
       cStack_2e2 = '\0';
       cStack_2e1 = '\0';
-      local_2e8 = param_2;
-      bVar8 = GetContentCreatorCode(&s_instance,param_1,&local_5b8,&stack0xffffffffffffff78,0x40);
-      if (bVar8) {
-        pcVar19 = bdMarketplaceMetadata::_vbase_destructor_;
+      local_2e8 = item_id;
+      bVar7 = GetContentCreatorCode
+                        (&s_instance,controllerIndex,&local_5b8,&stack0xffffffffffffff78,0x40);
+      if (bVar7) {
+        pcVar17 = bdMarketplaceMetadata::_vbase_destructor_;
         _eh_vector_vbase_constructor_iterator_
                   (local_438.m_key,0x130,1,bdMarketplaceMetadata::bdMarketplaceMetadata,
                    bdMarketplaceMetadata::_vbase_destructor_);
-        uVar18 = 0;
-        lVar11 = -1;
+        uVar16 = 0;
+        lVar9 = -1;
         do {
-          lVar10 = lVar11 + 1;
-          pcVar4 = &stack0xffffffffffffff79 + lVar11;
-          lVar11 = lVar10;
+          lVar8 = lVar9 + 1;
+          pcVar4 = &stack0xffffffffffffff79 + lVar9;
+          lVar9 = lVar8;
         } while (*pcVar4 != '\0');
-        if ((int)lVar10 == 0) {
+        if ((int)lVar8 == 0) {
           Com_Printf(0x19,"PurchaseItem() No content creator code found\n");
         }
         else {
-          pbVar12 = bdMarketplaceMetadata::bdMarketplaceMetadata
+          pbVar10 = bdMarketplaceMetadata::bdMarketplaceMetadata
                               ((bdMarketplaceMetadata *)local_558,"influencer_code",
                                &stack0xffffffffffffff78);
           bdReferencable::operator=
                     ((bdReferencable *)
                      (local_438.m_key + (longlong)*(int *)(local_438.m_key._8_8_ + 4) + 8),
                      (bdReferencable *)
-                     (pbVar12->m_key + (longlong)*(int *)(*(longlong *)&pbVar12->field_0x8 + 4) + -8
+                     (pbVar10->m_key + (longlong)*(int *)(*(longlong *)&pbVar10->field_0x8 + 4) + -8
                      ));
-          local_438.m_value[0] = pbVar12->m_key[0];
-          local_438.m_value[1] = pbVar12->m_key[1];
-          local_438.m_value[2] = pbVar12->m_key[2];
-          local_438.m_value[3] = pbVar12->m_key[3];
-          local_438.m_value[4] = pbVar12->m_key[4];
-          local_438.m_value[5] = pbVar12->m_key[5];
-          local_438.m_value[6] = pbVar12->m_key[6];
-          local_438.m_value[7] = pbVar12->m_key[7];
-          local_438.m_value[8] = pbVar12->m_key[8];
-          local_438.m_value[9] = pbVar12->m_key[9];
-          local_438.m_value[10] = pbVar12->m_key[10];
-          local_438.m_value[0xb] = pbVar12->m_key[0xb];
-          local_438.m_value[0xc] = pbVar12->m_key[0xc];
-          local_438.m_value[0xd] = pbVar12->m_key[0xd];
-          local_438.m_value[0xe] = pbVar12->m_key[0xe];
-          local_438.m_value[0xf] = pbVar12->m_key[0xf];
-          uVar17 = 0;
+          local_438.m_value[0] = pbVar10->m_key[0];
+          local_438.m_value[1] = pbVar10->m_key[1];
+          local_438.m_value[2] = pbVar10->m_key[2];
+          local_438.m_value[3] = pbVar10->m_key[3];
+          local_438.m_value[4] = pbVar10->m_key[4];
+          local_438.m_value[5] = pbVar10->m_key[5];
+          local_438.m_value[6] = pbVar10->m_key[6];
+          local_438.m_value[7] = pbVar10->m_key[7];
+          local_438.m_value[8] = pbVar10->m_key[8];
+          local_438.m_value[9] = pbVar10->m_key[9];
+          local_438.m_value[10] = pbVar10->m_key[10];
+          local_438.m_value[0xb] = pbVar10->m_key[0xb];
+          local_438.m_value[0xc] = pbVar10->m_key[0xc];
+          local_438.m_value[0xd] = pbVar10->m_key[0xd];
+          local_438.m_value[0xe] = pbVar10->m_key[0xe];
+          local_438.m_value[0xf] = pbVar10->m_key[0xf];
+          uVar15 = 0;
           do {
-            local_438.m_value[uVar17 + 0x10] =
-                 *(char *)((longlong)pbVar12 +
+            local_438.m_value[uVar15 + 0x10] =
+                 *(char *)((longlong)pbVar10 +
                           (longlong)&local_438 +
-                          (uVar17 - (longlong)(local_438.m_value + 0x10)) + 0x50);
-            local_438.m_value[uVar17 + 0x11] =
-                 *(char *)((longlong)pbVar12 +
+                          (uVar15 - (longlong)(local_438.m_value + 0x10)) + 0x50);
+            local_438.m_value[uVar15 + 0x11] =
+                 *(char *)((longlong)pbVar10 +
                           (longlong)&local_438 +
-                          (uVar17 - (longlong)(local_438.m_value + 0x10)) + 0x51);
-            uVar17 = uVar17 + 2;
-          } while (uVar17 < 0x100);
+                          (uVar15 - (longlong)(local_438.m_value + 0x10)) + 0x51);
+            uVar15 = uVar15 + 2;
+          } while (uVar15 < 0x100);
           bdMarketplaceMetadata::~bdMarketplaceMetadata
                     ((bdMarketplaceMetadata *)(local_558 + 0x120));
           bdReferencable::~bdReferencable((bdReferencable *)(local_558 + 0x120));
-          uVar18 = 1;
+          uVar16 = 1;
           Com_Printf(0x19,"PurchaseItem() Using content creator code for the purchase %s\n");
         }
-        pDVar13 = DWServicesAccess::GetInstance();
-        pDVar14 = DWServicesAccess::GetMarketPlace(pDVar13,param_1);
+        pDVar11 = DWServicesAccess::GetInstance();
+        pDVar12 = DWServicesAccess::GetMarketPlace(pDVar11,controllerIndex);
         this_00 = Live_GetXuid((int)local_5b0);
         local_5e0 = XUID::GetUniversalId(this_00.m_id);
-        pbVar15 = bdUserAccountID::bdUserAccountID(&local_5a8,&local_5e0);
-        bVar16 = DWMarketplace::purchaseSkusInfluencer
-                           (pDVar14,(char *)&local_5e8,(bdUserAccountID *)"",(uchar)pbVar15,
+        pbVar13 = bdUserAccountID::bdUserAccountID(&local_5a8,&local_5e0);
+        bVar14 = DWMarketplace::purchaseSkusInfluencer
+                           (pDVar12,(char *)&local_5e8,(bdUserAccountID *)"",(uchar)pbVar13,
                             (bdMarketplacePurchaseSkusSkuOrderV2 *)
-                            CONCAT71((int7)((ulonglong)pcVar19 >> 8),1),
+                            CONCAT71((int7)((ulonglong)pcVar17 >> 8),1),
                             (bdMarketplacePurchaseSkusResultV4 *)&stack0xfffffffffffffd08,
-                            (char)param_1 * -0x28 + '\b' + (char)this,
+                            (char)controllerIndex * -0x28 + '\b' + (char)this,
                             (bdMarketplacePurchaseSkusCouponOrderV2 *)
                             (in_stack_fffffffffffff990 & 0xffffffffffffff00),'\0',
                             (bdMarketplaceMetadata *)
-                            CONCAT71((int7)((ulonglong)in_stack_fffffffffffff9a0 >> 8),uVar18),
+                            CONCAT71((int7)((ulonglong)in_stack_fffffffffffff9a0 >> 8),uVar16),
                             (int)&local_438 + 0x10,false);
-        if (bVar16.m_ptr != (bdRemoteTask *)(local_638 + 0x20)) {
+        if (bVar14.m_ptr != (bdRemoteTask *)(local_638 + 0x20)) {
           if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
             LOCK();
             plVar1 = (longlong *)(local_638._32_8_ + 8);
-            lVar11 = *plVar1;
+            lVar9 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if (((int)lVar11 == 1) && ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0)) {
+            if (((int)lVar9 == 1) && ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0)) {
               (**(code **)*(longlong *)local_638._32_8_)(local_638._32_8_,1);
             }
           }
-          local_638._32_8_ = (bVar16.m_ptr)->_padding_;
+          local_638._32_8_ = (bVar14.m_ptr)->_padding_;
           if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
             LOCK();
             *(int *)&((bdRemoteTask *)local_638._32_8_)->_padding_ =
@@ -2071,10 +2086,10 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
         if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_638._32_8_ + 8);
-          lVar11 = *plVar1;
+          lVar9 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar11 == 1) && ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0)) {
+          if (((int)lVar9 == 1) && ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0)) {
             (**(code **)*(longlong *)local_638._32_8_)(local_638._32_8_,1);
           }
         }
@@ -2086,27 +2101,27 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
     }
     else {
       local_5f8 = 1;
-      local_5f4 = param_2;
-      pDVar13 = DWServicesAccess::GetInstance();
-      pDVar14 = DWServicesAccess::GetMarketPlace(pDVar13,param_1);
-      bVar16 = DWMarketplace::purchaseSkus
-                         (pDVar14,(char *)&local_5f0,0xd7,(uint *)CONCAT71(in_register_00000089,1),
+      local_5f4 = item_id;
+      pDVar11 = DWServicesAccess::GetInstance();
+      pDVar12 = DWServicesAccess::GetMarketPlace(pDVar11,controllerIndex);
+      bVar14 = DWMarketplace::purchaseSkus
+                         (pDVar12,(char *)&local_5f0,0xd7,(uint *)CONCAT71(in_register_00000089,1),
                           &local_5f4,(uint)&local_5f8,
-                          (bdMarketplacePurchaseSkusResult *)CONCAT44(uVar20,1),
-                          (uint *)(this->m_purchaseSkusResult + param_1),(bdUserAccountID *)0x0,
-                          (uchar **)0x0,(uint *)0x0,'\0',false);
-      if (bVar16.m_ptr != (bdRemoteTask *)(local_638 + 0x20)) {
+                          (bdMarketplacePurchaseSkusResult *)CONCAT44(uVar18,1),
+                          (uint *)(this->m_purchaseSkusResult + controllerIndex),
+                          (bdUserAccountID *)0x0,(uchar **)0x0,(uint *)0x0,'\0',false);
+      if (bVar14.m_ptr != (bdRemoteTask *)(local_638 + 0x20)) {
         if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_638._32_8_ + 8);
-          lVar11 = *plVar1;
+          lVar9 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar11 == 1) && ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0)) {
+          if (((int)lVar9 == 1) && ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0)) {
             (**(code **)*(longlong *)local_638._32_8_)(local_638._32_8_,1);
           }
         }
-        local_638._32_8_ = (bVar16.m_ptr)->_padding_;
+        local_638._32_8_ = (bVar14.m_ptr)->_padding_;
         if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
           *(int *)&((bdRemoteTask *)local_638._32_8_)->_padding_ =
@@ -2127,22 +2142,22 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
     }
     if ((bdRemoteTask *)local_638._32_8_ == (bdRemoteTask *)0x0) {
       Com_PrintError(0x19,"bdMarketplace::purchaseSkus failed for controllerIndex %d\n");
-      plVar7 = LUI_luaVM;
-      LVar9 = CL_Mgr_GetClientFromController(param_1);
-      bVar8 = LUI_BeginEvent(LVar9,"loot_item_transaction_error",plVar7);
-      if (bVar8) {
+      luaVM = LUI_luaVM;
+      localClient = CL_Mgr_GetClientFromController(controllerIndex);
+      bVar7 = LUI_BeginEvent(localClient,"loot_item_transaction_error",luaVM);
+      if (bVar7) {
         LUI_SetTableInt("errorCode",5,LUI_luaVM);
         LUI_EndEvent(LUI_luaVM);
       }
     }
     else {
-      local_638._0_4_ = param_1;
+      local_638._0_4_ = controllerIndex;
       local_610 = OnPurchaseItemComplete;
-      this->m_currentPurchaseID[param_1] = param_2;
-      this->m_isPurchaseDLC[param_1] = param_3;
+      this->m_currentPurchaseID[controllerIndex] = item_id;
+      this->m_isPurchaseDLC[controllerIndex] = is_purchase_dlc;
       this_01 = TaskManager::GetInstance();
-      bVar8 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_638,&local_5d8);
-      if (bVar8) {
+      bVar7 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_638,&local_5d8);
+      if (bVar7) {
         Com_Printf(0x19,"PurchaseItem() - CreateTask created task id %d controllerIndex %d!\n");
       }
       else {
@@ -2160,10 +2175,10 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
     if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_638._32_8_ + 8);
-      lVar11 = *plVar1;
+      lVar9 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar11 == 1) {
+      if ((int)lVar9 == 1) {
         if ((bdRemoteTask *)local_638._32_8_ != (bdRemoteTask *)0x0) {
           (**(code **)*(longlong *)local_638._32_8_)(local_638._32_8_,1);
         }
@@ -2185,16 +2200,16 @@ void __thiscall Online_Loot::PurchaseItem(Online_Loot *this,int param_1,uint par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnConsumeItemComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnConsumeItemComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"consumeInventoryItems complete\n");
     return;
   }
-  if (param_2 - TASKSTATE_ERROR < 2) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState - TASKSTATE_ERROR < 2) {
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"consumeInventoryItems - Error %d (%zu)\n");
     return;
   }
@@ -2209,7 +2224,7 @@ void __cdecl OnConsumeItemComplete(GenericTask *param_1,eTaskManagerTaskState pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Loot::Consume(Online_Loot *this,int param_1,uint *param_2,ushort param_3)
+void __thiscall Online_Loot::Consume(Online_Loot *this,int controllerIndex,uint *item_id,ushort num)
 
 {
   longlong *plVar1;
@@ -2219,7 +2234,7 @@ void __thiscall Online_Loot::Consume(Online_Loot *this,int param_1,uint *param_2
   DWMarketplace *this_01;
   bdReference<bdRemoteTask> bVar4;
   TaskManager *this_02;
-  char *pcVar5;
+  char *fmt;
   undefined1 auStackY_118 [32];
   undefined6 in_stack_ffffffffffffff12;
   undefined1 local_d8 [40];
@@ -2250,10 +2265,10 @@ void __thiscall Online_Loot::Consume(Online_Loot *this,int param_1,uint *param_2
   local_88.m_task = (GenericTask *)0x0;
   bdClientTransactionIdHelper::generateTrulyRandomClientTransactionId((char *)local_68,0x19);
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
   bVar4 = DWMarketplace::consumeInventoryItems
-                    (this_01,(char *)&local_98,local_68,param_2,(ushort)local_90,
-                     (bdMarketplaceAuditLogResult *)CONCAT62(in_stack_ffffffffffffff12,param_3));
+                    (this_01,(char *)&local_98,local_68,item_id,(ushort)local_90,
+                     (bdMarketplaceAuditLogResult *)CONCAT62(in_stack_ffffffffffffff12,num));
   if (bVar4.m_ptr != (bdRemoteTask *)(local_d8 + 0x20)) {
     if ((bdRemoteTask *)local_d8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
@@ -2284,10 +2299,10 @@ void __thiscall Online_Loot::Consume(Online_Loot *this,int param_1,uint *param_2
     }
   }
   if ((bdRemoteTask *)local_d8._32_8_ == (bdRemoteTask *)0x0) {
-    pcVar5 = "bdMarketplace::consumeInventoryItems failed for controllerIndex %d\n";
+    fmt = "bdMarketplace::consumeInventoryItems failed for controllerIndex %d\n";
   }
   else {
-    local_d8._0_4_ = param_1;
+    local_d8._0_4_ = controllerIndex;
     local_b0 = OnConsumeItemComplete;
     this_02 = TaskManager::GetInstance();
     bVar3 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_d8,&local_88);
@@ -2295,9 +2310,9 @@ void __thiscall Online_Loot::Consume(Online_Loot *this,int param_1,uint *param_2
       Com_Printf(0x19,"Consume() - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_14267cbd2;
     }
-    pcVar5 = "Consume() - CreateTask failed for controllerIndex %d!\n";
+    fmt = "Consume() - CreateTask failed for controllerIndex %d!\n";
   }
-  Com_PrintError(0x19,pcVar5);
+  Com_PrintError(0x19,fmt);
 LAB_14267cbd2:
   local_b0 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_a8 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -2333,62 +2348,62 @@ LAB_14267cbd2:
 
 void __thiscall
 Online_Loot::UpdateItemInInventory
-          (Online_Loot *this,int param_1,uint param_2,int param_3,bool param_4)
+          (Online_Loot *this,int controllerIndex,uint itemID,int quantity,bool set)
 
 {
   uint uVar1;
   LocalClientNum_t LVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  char *fmt;
+  ulonglong uVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  ulonglong uVar6;
+  longlong lVar7;
   
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  uVar4 = 0;
-  iVar6 = this->m_numInventoryItems[(int)LVar2];
-  lVar8 = (longlong)iVar6;
-  uVar7 = uVar4;
-  if (0 < iVar6) {
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
+  uVar3 = 0;
+  iVar5 = this->m_numInventoryItems[(int)LVar2];
+  lVar7 = (longlong)iVar5;
+  uVar6 = uVar3;
+  if (0 < iVar5) {
     do {
-      if (14999 < (longlong)uVar4) break;
-      iVar5 = (int)uVar7;
-      if (this->m_inventoryClientItems[(int)LVar2][uVar4].m_itemId == param_2) {
-        uVar1 = this->m_inventoryClientItems[(int)LVar2][iVar5].m_itemQuantity;
-        if ((uVar1 != 0) || (-1 < param_3)) {
-          if (!param_4) {
-            param_3 = param_3 + uVar1;
+      if (14999 < (longlong)uVar3) break;
+      iVar4 = (int)uVar6;
+      if (this->m_inventoryClientItems[(int)LVar2][uVar3].m_itemId == itemID) {
+        uVar1 = this->m_inventoryClientItems[(int)LVar2][iVar4].m_itemQuantity;
+        if ((uVar1 != 0) || (-1 < quantity)) {
+          if (!set) {
+            quantity = quantity + uVar1;
           }
-          this->m_inventoryClientItems[(int)LVar2][iVar5].m_itemQuantity = param_3;
+          this->m_inventoryClientItems[(int)LVar2][iVar4].m_itemQuantity = quantity;
           return;
         }
-        pcVar3 = "Removed an item from the Inventory that didn\'t have any quantity";
-        iVar6 = 0x487;
+        fmt = "Removed an item from the Inventory that didn\'t have any quantity";
+        iVar5 = 0x487;
         goto LAB_142682611;
       }
-      uVar4 = uVar4 + 1;
-      uVar7 = (ulonglong)(iVar5 + 1);
-    } while ((longlong)uVar4 < lVar8);
+      uVar3 = uVar3 + 1;
+      uVar6 = (ulonglong)(iVar4 + 1);
+    } while ((longlong)uVar3 < lVar7);
   }
-  if (param_3 < 0) {
-    pcVar3 = "Trying to remove an item from the inventory that doesn\'t exist";
-    iVar6 = 0x49a;
+  if (quantity < 0) {
+    fmt = "Trying to remove an item from the inventory that doesn\'t exist";
+    iVar5 = 0x49a;
   }
   else {
-    if (iVar6 < 15000) {
-      this->m_inventoryClientItems[(int)LVar2][lVar8].m_itemId = param_2;
-      this->m_inventoryClientItems[(int)LVar2][lVar8].m_itemQuantity = param_3;
+    if (iVar5 < 15000) {
+      this->m_inventoryClientItems[(int)LVar2][lVar7].m_itemId = itemID;
+      this->m_inventoryClientItems[(int)LVar2][lVar7].m_itemQuantity = quantity;
       this->m_numInventoryItems[(int)LVar2] = this->m_numInventoryItems[(int)LVar2] + 1;
       return;
     }
-    pcVar3 = "Inventory Full. Too many items, please increase MAX_INVENTORY_RESULTS.";
-    iVar6 = 0x4a6;
+    fmt = "Inventory Full. Too many items, please increase MAX_INVENTORY_RESULTS.";
+    iVar5 = 0x4a6;
   }
 LAB_142682611:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",iVar6,
-                     ASSERT_TYPE_ASSERT,"",pcVar3);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",iVar5,
+                     ASSERT_TYPE_ASSERT,"",fmt);
 }
 
 
@@ -2396,7 +2411,7 @@ LAB_142682611:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __thiscall Online_Loot::GetRangeRef(Online_Loot *this,int param_1)
+char * __thiscall Online_Loot::GetRangeRef(Online_Loot *this,int id)
 
 {
   int *piVar1;
@@ -2408,7 +2423,7 @@ char * __thiscall Online_Loot::GetRangeRef(Online_Loot *this,int param_1)
     piVar1 = &this->m_lootRanges[0].end;
     uVar3 = uVar2;
     do {
-      if ((((LootRange *)(piVar1 + -1))->start <= param_1) && (param_1 <= *piVar1)) {
+      if ((((LootRange *)(piVar1 + -1))->start <= id) && (id <= *piVar1)) {
         return this->m_lootRanges[(int)uVar3].ref;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -2424,7 +2439,7 @@ char * __thiscall Online_Loot::GetRangeRef(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Loot::CanBreadcrumb(Online_Loot *this,int param_1)
+bool __thiscall Online_Loot::CanBreadcrumb(Online_Loot *this,int id)
 
 {
   int *piVar1;
@@ -2436,7 +2451,7 @@ bool __thiscall Online_Loot::CanBreadcrumb(Online_Loot *this,int param_1)
     piVar1 = &this->m_lootRanges[0].end;
     uVar3 = uVar2;
     do {
-      if ((((LootRange *)(piVar1 + -1))->start <= param_1) && (param_1 <= *piVar1)) {
+      if ((((LootRange *)(piVar1 + -1))->start <= id) && (id <= *piVar1)) {
         return this->m_lootRanges[(int)uVar3].breadcrumb;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -2452,7 +2467,7 @@ bool __thiscall Online_Loot::CanBreadcrumb(Online_Loot *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Loot::IsHidden(Online_Loot *this,int param_1)
+bool __thiscall Online_Loot::IsHidden(Online_Loot *this,int id)
 
 {
   int *piVar1;
@@ -2464,7 +2479,7 @@ bool __thiscall Online_Loot::IsHidden(Online_Loot *this,int param_1)
     piVar1 = &this->m_lootRanges[0].end;
     uVar3 = uVar2;
     do {
-      if ((((LootRange *)(piVar1 + -1))->start <= param_1) && (param_1 <= *piVar1)) {
+      if ((((LootRange *)(piVar1 + -1))->start <= id) && (id <= *piVar1)) {
         return this->m_lootRanges[(int)uVar3].hidden;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -2483,7 +2498,7 @@ bool __thiscall Online_Loot::IsHidden(Online_Loot *this,int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,uint param_2)
+void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int controllerIndex,uint itemID)
 
 {
   bool bVar1;
@@ -2493,7 +2508,7 @@ void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,ui
   DDLState *pDVar5;
   longlong lVar6;
   int iVar7;
-  uint uVar8;
+  uint val;
   undefined1 auStackY_198 [32];
   int local_158;
   byte local_154 [4];
@@ -2515,7 +2530,7 @@ void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,ui
     lVar6 = 0;
     piVar3 = &this->m_lootRanges[0].end;
     do {
-      if ((((LootRange *)(piVar3 + -1))->start <= (int)param_2) && ((int)param_2 <= *piVar3)) {
+      if ((((LootRange *)(piVar3 + -1))->start <= (int)itemID) && ((int)itemID <= *piVar3)) {
         if (this->m_lootRanges[iVar7].breadcrumb == false) {
           return;
         }
@@ -2523,14 +2538,15 @@ void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,ui
         local_128._4_4_ = 0;
         local_128._8_4_ = -1;
         local_128._16_16_ = (undefined1  [16])0x0;
-        bVar1 = GetIsNewBitmask(this,param_1,param_2,(DDLState *)local_128,&local_d8,local_150,
-                                (int *)local_154);
+        bVar1 = GetIsNewBitmask(this,controllerIndex,itemID,(DDLState *)local_128,&local_d8,
+                                local_150,(int *)local_154);
         if (bVar1) {
           DDL_SetInt((DDLState *)local_128,&local_d8,local_150[0] | 1 << (local_154[0] & 0x1f));
         }
-        bVar1 = CL_PlayerData_GetDDLBuffer(&local_108,param_1,STATS_ONLINE,STATSGROUP_COMMON);
+        bVar1 = CL_PlayerData_GetDDLBuffer
+                          (&local_108,controllerIndex,STATS_ONLINE,STATSGROUP_COMMON);
         if (bVar1) {
-          pcVar4 = va("commonData.lastLootDropIndex");
+          pcVar4 = ::va("commonData.lastLootDropIndex");
           Com_ParseNavStrings(pcVar4,local_a8,0x10,&local_158);
           pDVar5 = DDL_GetRootState((DDLState *)local_128,local_108.def);
           local_148[0] = pDVar5->isValid;
@@ -2545,12 +2561,12 @@ void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,ui
             DVar2 = DDL_GetType((DDLState *)local_148);
             if (DVar2 == DDL_INT_TYPE) {
               iVar7 = DDL_GetInt((DDLState *)local_148,&local_108);
-              uVar8 = iVar7 + 1U & 0x8000003f;
-              if ((int)uVar8 < 0) {
-                uVar8 = (uVar8 - 1 | 0xffffffc0) + 1;
+              val = iVar7 + 1U & 0x8000003f;
+              if ((int)val < 0) {
+                val = (val - 1 | 0xffffffc0) + 1;
               }
-              DDL_SetInt((DDLState *)local_148,&local_108,uVar8);
-              pcVar4 = va("commonData.lastLootDrops.%d");
+              DDL_SetInt((DDLState *)local_148,&local_108,val);
+              pcVar4 = ::va("commonData.lastLootDrops.%d");
               Com_ParseNavStrings(pcVar4,local_a8,0x10,&local_158);
               pDVar5 = DDL_GetRootState((DDLState *)local_128,local_108.def);
               local_148[0] = pDVar5->isValid;
@@ -2565,7 +2581,7 @@ void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,ui
               if (bVar1) {
                 DVar2 = DDL_GetType((DDLState *)local_148);
                 if (DVar2 == DDL_INT_TYPE) {
-                  DDL_SetInt((DDLState *)local_148,&local_108,param_2);
+                  DDL_SetInt((DDLState *)local_148,&local_108,itemID);
                   Com_Printf(0x19,"AddToLastLootDrops() - ID %d @ Index %d\n");
                   return;
                 }
@@ -2610,8 +2626,8 @@ void __thiscall Online_Loot::AddToLastLootDrops(Online_Loot *this,int param_1,ui
 
 bool __thiscall
 Online_Loot::GetIsNewBitmask
-          (Online_Loot *this,int param_1,int param_2,DDLState *param_3,DDLContext *param_4,
-          uint *param_5,int *param_6)
+          (Online_Loot *this,int controllerIndex,int id,DDLState *state,DDLContext *buffer,
+          uint *bitMaskOut,int *rowOut)
 
 {
   DDLMember *pDVar1;
@@ -2639,13 +2655,13 @@ Online_Loot::GetIsNewBitmask
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_a8 = param_5;
-  if (param_3 == (DDLState *)0x0) {
+  local_a8 = bitMaskOut;
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x510,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_4 == (DDLContext *)0x0) {
+  if (buffer == (DDLContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x511,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
@@ -2656,19 +2672,19 @@ Online_Loot::GetIsNewBitmask
     uVar14 = uVar16;
     uVar15 = uVar16;
     do {
-      if ((((LootRange *)(piVar10 + -1))->start <= param_2) && (param_2 <= *piVar10)) {
+      if ((((LootRange *)(piVar10 + -1))->start <= id) && (id <= *piVar10)) {
         pcVar12 = this->m_lootRanges[(int)uVar15].ref;
         if (pcVar12 != (char *)0x0) {
-          pcVar11 = va("loot/%s_ids.csv");
+          pcVar11 = ::va("loot/%s_ids.csv");
           StringTable_GetAsset(pcVar11,&local_b0);
           if (local_b0 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x51c
                                ,ASSERT_TYPE_ASSERT,"(lootTable)","%s");
           }
-          pcVar11 = va("%d");
+          pcVar11 = ::va("%d");
           iVar6 = StringTable_LookupRowNumForValue(local_b0,0,pcVar11);
-          *param_6 = iVar6;
+          *rowOut = iVar6;
           if (iVar6 != -1) {
             if (0x400 < iVar6) {
               if (0x7ff < iVar6) {
@@ -2690,29 +2706,30 @@ Online_Loot::GetIsNewBitmask
                   uVar16 = uVar14;
                 } while (uVar14 != 8);
               }
-              *param_6 = iVar6 + -0x400;
+              *rowOut = iVar6 + -0x400;
             }
-            bVar5 = CL_PlayerData_GetDDLBuffer(param_4,param_1,STATS_ONLINE,STATSGROUP_NONGAME);
+            bVar5 = CL_PlayerData_GetDDLBuffer
+                              (buffer,controllerIndex,STATS_ONLINE,STATSGROUP_NONGAME);
             if (bVar5) {
-              pcVar12 = va("nonGameData.isNew.%s.unlocks.%d");
+              pcVar12 = ::va("nonGameData.isNew.%s.unlocks.%d");
               Com_ParseNavStrings(pcVar12,local_80,0x10,local_b8);
-              pDVar13 = DDL_GetRootState(&local_a0,param_4->def);
+              pDVar13 = DDL_GetRootState(&local_a0,buffer->def);
               uVar3 = *(undefined3 *)&pDVar13->field_0x1;
               iVar6 = pDVar13->offset;
               iVar7 = pDVar13->arrayIndex;
               uVar4 = *(undefined4 *)&pDVar13->field_0xc;
               pDVar1 = pDVar13->member;
               pDVar2 = pDVar13->ddlDef;
-              param_3->isValid = pDVar13->isValid;
-              *(undefined3 *)&param_3->field_0x1 = uVar3;
-              param_3->offset = iVar6;
-              param_3->arrayIndex = iVar7;
-              *(undefined4 *)&param_3->field_0xc = uVar4;
-              param_3->member = pDVar1;
-              param_3->ddlDef = pDVar2;
-              bVar5 = DDL_MoveToPath(param_3,param_3,local_b8[0],local_80);
-              if ((bVar5) && (DVar8 = DDL_GetType(param_3), DVar8 == DDL_INT_TYPE)) {
-                uVar9 = DDL_GetInt(param_3,param_4);
+              state->isValid = pDVar13->isValid;
+              *(undefined3 *)&state->field_0x1 = uVar3;
+              state->offset = iVar6;
+              state->arrayIndex = iVar7;
+              *(undefined4 *)&state->field_0xc = uVar4;
+              state->member = pDVar1;
+              state->ddlDef = pDVar2;
+              bVar5 = DDL_MoveToPath(state,state,local_b8[0],local_80);
+              if ((bVar5) && (DVar8 = DDL_GetType(state), DVar8 == DDL_INT_TYPE)) {
+                uVar9 = DDL_GetInt(state,buffer);
                 *local_a8 = uVar9;
                 return true;
               }
@@ -2739,7 +2756,7 @@ Online_Loot::GetIsNewBitmask
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::SetNewUnlock(Online_Loot *this,int param_1,int param_2)
+void __thiscall Online_Loot::SetNewUnlock(Online_Loot *this,int controllerIndex,int id)
 
 {
   bool bVar1;
@@ -2752,7 +2769,7 @@ void __thiscall Online_Loot::SetNewUnlock(Online_Loot *this,int param_1,int para
   local_60._4_4_ = 0;
   local_60._8_4_ = -1;
   local_60._16_16_ = (undefined1  [16])0x0;
-  bVar1 = GetIsNewBitmask(this,param_1,param_2,(DDLState *)local_60,&local_40,local_68,
+  bVar1 = GetIsNewBitmask(this,controllerIndex,id,(DDLState *)local_60,&local_40,local_68,
                           (int *)local_res20);
   if (bVar1) {
     DDL_SetInt((DDLState *)local_60,&local_40,local_68[0] | 1 << (local_res20[0] & 0x1f));
@@ -2765,7 +2782,7 @@ void __thiscall Online_Loot::SetNewUnlock(Online_Loot *this,int param_1,int para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall Online_Loot::IsNewUnlock(Online_Loot *this,int param_1,int param_2)
+bool __thiscall Online_Loot::IsNewUnlock(Online_Loot *this,int controllerIndex,int id)
 
 {
   bool bVar1;
@@ -2778,7 +2795,7 @@ bool __thiscall Online_Loot::IsNewUnlock(Online_Loot *this,int param_1,int param
   local_60._4_4_ = 0;
   local_60._8_4_ = -1;
   local_60._16_16_ = (undefined1  [16])0x0;
-  bVar1 = GetIsNewBitmask(this,param_1,param_2,(DDLState *)local_60,&local_40,local_68,
+  bVar1 = GetIsNewBitmask(this,controllerIndex,id,(DDLState *)local_60,&local_40,local_68,
                           (int *)local_res20);
   if (bVar1) {
     return (local_68[0] >> (local_res20[0] & 0x1f) & 1) != 0;
@@ -2791,7 +2808,7 @@ bool __thiscall Online_Loot::IsNewUnlock(Online_Loot *this,int param_1,int param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::ClearNewUnlock(Online_Loot *this,int param_1,int param_2)
+void __thiscall Online_Loot::ClearNewUnlock(Online_Loot *this,int controllerIndex,int id)
 
 {
   bool bVar1;
@@ -2804,7 +2821,7 @@ void __thiscall Online_Loot::ClearNewUnlock(Online_Loot *this,int param_1,int pa
   local_60._4_4_ = 0;
   local_60._8_4_ = -1;
   local_60._16_16_ = (undefined1  [16])0x0;
-  bVar1 = GetIsNewBitmask(this,param_1,param_2,(DDLState *)local_60,&local_40,local_68,
+  bVar1 = GetIsNewBitmask(this,controllerIndex,id,(DDLState *)local_60,&local_40,local_68,
                           (int *)local_res20);
   if (bVar1) {
     DDL_SetInt((DDLState *)local_60,&local_40,local_68[0] & ~(1 << (local_res20[0] & 0x1f)));
@@ -2818,7 +2835,7 @@ void __thiscall Online_Loot::ClearNewUnlock(Online_Loot *this,int param_1,int pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Loot::NewOrClearCategory(Online_Loot *this,int param_1,char *param_2,bool param_3)
+Online_Loot::NewOrClearCategory(Online_Loot *this,int controllerIndex,char *ref,bool clear)
 
 {
   char cVar1;
@@ -2831,9 +2848,9 @@ Online_Loot::NewOrClearCategory(Online_Loot *this,int param_1,char *param_2,bool
   longlong lVar8;
   StringTable *local_38 [2];
   
-  iVar3 = I_strcmp(param_2,"attachment");
-  if ((iVar3 != 0) && (iVar3 = I_strcmp(param_2,"camo"), iVar3 != 0)) {
-    bVar2 = NewOrClearCategoryByRef(this,param_1,param_2,param_3);
+  iVar3 = I_strcmp(ref,"attachment");
+  if ((iVar3 != 0) && (iVar3 = I_strcmp(ref,"camo"), iVar3 != 0)) {
+    bVar2 = NewOrClearCategoryByRef(this,controllerIndex,ref,clear);
     return bVar2;
   }
   StringTable_GetAsset("loot/loot_master.csv",local_38);
@@ -2855,14 +2872,14 @@ joined_r0x00014267eeed:
     uVar5 = I_atoui(pcVar6);
     if (uVar5 == 9) {
       pcVar7 = "attachment";
-      if (param_2 == (char *)0x0) {
+      if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
       lVar8 = 0x7fffffff;
       do {
-        pcVar6 = param_2 + -0x143ce0bd8 + (longlong)pcVar7;
+        pcVar6 = ref + -0x143ce0bd8 + (longlong)pcVar7;
         cVar1 = *pcVar7;
         pcVar7 = pcVar7 + 1;
         if (lVar8 == 0) break;
@@ -2872,14 +2889,14 @@ joined_r0x00014267eeed:
     }
     else {
       if (uVar5 != 0xc) goto joined_r0x00014267eeed;
-      if (param_2 == (char *)0x0) {
+      if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
       lVar8 = 0x7fffffff;
       do {
-        pcVar6 = param_2 + -0x143ca0818 + (longlong)pcVar7;
+        pcVar6 = ref + -0x143ca0818 + (longlong)pcVar7;
         cVar1 = *pcVar7;
         pcVar7 = pcVar7 + 1;
         if (lVar8 == 0) break;
@@ -2888,7 +2905,7 @@ joined_r0x00014267eeed:
       } while (*pcVar6 != '\0');
     }
     pcVar7 = StringTable_GetColumnValueForRow(local_38[0],iVar3,2);
-    bVar2 = NewOrClearCategoryByRef(this,param_1,pcVar7,param_3);
+    bVar2 = NewOrClearCategoryByRef(this,controllerIndex,pcVar7,clear);
     if (bVar2) {
       return true;
     }
@@ -2904,7 +2921,7 @@ joined_r0x00014267eeed:
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 bool __thiscall
-Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int param_1,char *param_2,bool param_3)
+Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int controllerIndex,char *ref,bool clear)
 
 {
   bool bVar1;
@@ -2927,11 +2944,11 @@ Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int param_1,char *param_2
   local_120._0_8_ = ((ulonglong)local_120._0_8_ >> 8 & 0xffffff) << 8;
   local_120._8_4_ = -1;
   auStack_110 = (undefined1  [16])0x0;
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_100,param_1,STATS_ONLINE,STATSGROUP_NONGAME);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_100,controllerIndex,STATS_ONLINE,STATSGROUP_NONGAME);
   if (bVar1) {
     iVar7 = 0;
     do {
-      pcVar3 = va("nonGameData.isNew.%s.unlocks.%d");
+      pcVar3 = ::va("nonGameData.isNew.%s.unlocks.%d");
       Com_ParseNavStrings(pcVar3,local_a8,0x10,local_128);
       pDVar4 = DDL_GetRootState(&local_d0,local_100.def);
       local_120[0] = pDVar4->isValid;
@@ -2943,7 +2960,7 @@ Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int param_1,char *param_2
       auStack_110._8_8_ = pDVar4->ddlDef;
       bVar1 = DDL_MoveToPath((DDLState *)local_120,(DDLState *)local_120,local_128[0],local_a8);
       if (bVar1) {
-        if (param_3) {
+        if (clear) {
           DDL_SetInt((DDLState *)local_120,&local_100,0);
         }
         else {
@@ -2953,16 +2970,16 @@ Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int param_1,char *param_2
           }
         }
       }
-      iVar2 = strcmp(param_2,"playercards");
+      iVar2 = strcmp(ref,"playercards");
       if (iVar2 != 0) {
         lVar5 = 0;
         do {
           lVar6 = lVar5 + 1;
-          if (param_2[lVar5] != "emblems"[lVar5]) goto LAB_14267f2dc;
+          if (ref[lVar5] != "emblems"[lVar5]) goto LAB_14267f2dc;
           lVar5 = lVar6;
         } while (lVar6 != 8);
       }
-      pcVar3 = va("nonGameData.isNew.%s.unlocks.%d");
+      pcVar3 = ::va("nonGameData.isNew.%s.unlocks.%d");
       Com_ParseNavStrings(pcVar3,local_a8,0x10,local_128);
       pDVar4 = DDL_GetRootState(&local_d0,local_100.def);
       local_120[0] = pDVar4->isValid;
@@ -2974,7 +2991,7 @@ Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int param_1,char *param_2
       auStack_110._8_8_ = pDVar4->ddlDef;
       bVar1 = DDL_MoveToPath((DDLState *)local_120,(DDLState *)local_120,local_128[0],local_a8);
       if (bVar1) {
-        if (param_3) {
+        if (clear) {
           DDL_SetInt((DDLState *)local_120,&local_100,0);
         }
         else {
@@ -2987,7 +3004,7 @@ Online_Loot::NewOrClearCategoryByRef(Online_Loot *this,int param_1,char *param_2
 LAB_14267f2dc:
       iVar7 = iVar7 + 1;
     } while (iVar7 < 0x20);
-    if (param_3) {
+    if (clear) {
       return true;
     }
   }
@@ -3002,9 +3019,9 @@ LAB_14267f2dc:
 
 uint __thiscall
 Online_Loot::ValidateInventoryItemsToken
-          (Online_Loot *this,int param_1,char *param_2,bdValidationTokenResult *param_3,
-          bdValidationTokenResult *param_4,
-          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *param_5)
+          (Online_Loot *this,int controllerIndex,char *fileName,bdValidationTokenResult *token,
+          bdValidationTokenResult *validationTokenResult,
+          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *onCompleteCallback)
 
 {
   longlong *plVar1;
@@ -3016,8 +3033,8 @@ Online_Loot::ValidateInventoryItemsToken
   DWMarketplace *this_01;
   bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
-  char *pcVar7;
-  uint uVar8;
+  char *fmt;
+  uint uVar7;
   undefined8 *local_88;
   undefined8 local_80;
   TaskCreateResult local_78;
@@ -3041,9 +3058,9 @@ Online_Loot::ValidateInventoryItemsToken
   local_78.m_localTaskId = 0;
   local_78.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
   bVar6 = DWMarketplace::validateInventoryItemsToken
-                    (this_01,(char *)&local_88,(bdValidationTokenResult *)param_2,param_3);
+                    (this_01,(char *)&local_88,(bdValidationTokenResult *)fileName,token);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
@@ -3074,24 +3091,24 @@ Online_Loot::ValidateInventoryItemsToken
     }
   }
   if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
-    pcVar7 = "bdMarketplace::validateInventoryItemsToken failed for controllerIndex %d\n";
+    fmt = "bdMarketplace::validateInventoryItemsToken failed for controllerIndex %d\n";
   }
   else {
-    local_58._0_4_ = param_1;
-    local_30 = param_5;
+    local_58._0_4_ = controllerIndex;
+    local_30 = onCompleteCallback;
     this_02 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_58,&local_78);
     if (bVar5) {
       Com_Printf(0x19,
                  "ValidateInventoryItemsToken() - CreateTask created task id %d controllerIndex %d!\n"
                 );
-      uVar8 = local_78.m_localTaskId;
+      uVar7 = local_78.m_localTaskId;
       goto LAB_142682bfd;
     }
-    pcVar7 = "ValidateInventoryItemsToken() - CreateTask failed for controllerIndex %d!\n";
+    fmt = "ValidateInventoryItemsToken() - CreateTask failed for controllerIndex %d!\n";
   }
-  Com_PrintError(0x19,pcVar7);
-  uVar8 = 0;
+  Com_PrintError(0x19,fmt);
+  uVar7 = 0;
 LAB_142682bfd:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -3117,7 +3134,7 @@ LAB_142682bfd:
   if ((IAsyncInfo *)local_58._24_8_ != (IAsyncInfo *)0x0) {
     (**(code **)((longlong)*(IAsyncInfo *)local_58._24_8_ + 0x10))();
   }
-  return uVar8;
+  return uVar7;
 }
 
 
@@ -3130,25 +3147,25 @@ LAB_142682bfd:
 
 void __thiscall
 Online_Loot::CheckChallengeAndGiveLoot
-          (Online_Loot *this,int param_1,bdJSONDeserializer *param_2,int param_3)
+          (Online_Loot *this,int controllerIndex,bdJSONDeserializer *json,int kind)
 
 {
   char *pcVar1;
   char *pcVar2;
-  lua_State *plVar3;
-  int iVar4;
-  bool bVar5;
-  uint uVar6;
-  LocalClientNum_t LVar7;
+  lua_State *luaVM;
+  int iVar3;
+  bool bVar4;
+  uint uVar5;
+  LocalClientNum_t localClient;
   Online_Commerce *this_00;
-  ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
+  ulonglong uVar6;
+  int iVar7;
+  uint uVar8;
+  ulonglong uVar9;
   ulonglong uVar11;
+  int narr;
+  longlong lVar12;
   ulonglong uVar13;
-  int iVar14;
-  longlong lVar15;
-  ulonglong uVar16;
   undefined1 auStackY_188 [32];
   uint local_148;
   int local_144;
@@ -3167,48 +3184,48 @@ Online_Loot::CheckChallengeAndGiveLoot
   uint auStack_b8 [16];
   char local_78 [32];
   ulonglong local_58;
-  ulonglong uVar12;
+  ulonglong uVar10;
   
   local_c0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  uVar8 = 0;
-  iVar14 = 0;
+  uVar6 = 0;
+  narr = 0;
   local_130 = 0;
-  iVar9 = 0;
+  iVar7 = 0;
   local_13c = 0;
   local_140 = 0;
   local_138 = 0;
-  if (param_3 == 0x16) {
-    this->m_tournamentRewardAmount[param_1] = 0;
+  if (kind == 0x16) {
+    this->m_tournamentRewardAmount[controllerIndex] = 0;
   }
-  local_124 = param_3;
+  local_124 = kind;
   bdJSONDeserializer::bdJSONDeserializer(&local_100);
-  bVar5 = bdJSONDeserializer::hasKey(param_2,"triggers");
-  if (((!bVar5) || (bVar5 = bdJSONDeserializer::getArray(param_2,"triggers",&local_100), !bVar5)) ||
-     (local_128 = 0, uVar11 = uVar8, uVar13 = uVar8, uVar16 = uVar8, local_100.m_count == 0)) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"triggers");
+  if (((!bVar4) || (bVar4 = bdJSONDeserializer::getArray(json,"triggers",&local_100), !bVar4)) ||
+     (local_128 = 0, uVar9 = uVar6, uVar11 = uVar6, uVar13 = uVar6, local_100.m_count == 0)) {
 LAB_14267c601:
-    lVar15 = 0;
-    (**(code **)(this->_padding_ + 0x78))(this,param_1);
-    iVar4 = local_140;
-    plVar3 = LUI_luaVM;
-    if (((((iVar14 != 0) || (iVar9 != 0)) || (local_140 != 0)) || (local_138 != 0)) &&
-       (param_3 < 0x23)) {
-      pcVar2 = s_ae_challenge_type_events[param_3];
-      LVar7 = CL_Mgr_GetClientFromController(param_1);
-      bVar5 = LUI_BeginEvent(LVar7,pcVar2,plVar3);
-      if (bVar5) {
+    lVar12 = 0;
+    (**(code **)(this->_padding_ + 0x78))(this,controllerIndex);
+    iVar3 = local_140;
+    luaVM = LUI_luaVM;
+    if (((((narr != 0) || (iVar7 != 0)) || (local_140 != 0)) || (local_138 != 0)) && (kind < 0x23))
+    {
+      pcVar2 = s_ae_challenge_type_events[kind];
+      localClient = CL_Mgr_GetClientFromController(controllerIndex);
+      bVar4 = LUI_BeginEvent(localClient,pcVar2,luaVM);
+      if (bVar4) {
         LUI_SetTableBool("immediate",true,LUI_luaVM);
         LUI_SetTableInt("salvage",(longlong)(int)local_13c,LUI_luaVM);
-        LUI_SetTableInt("keys",(longlong)iVar4,LUI_luaVM);
+        LUI_SetTableInt("keys",(longlong)iVar3,LUI_luaVM);
         LUI_SetTableInt("cod_points",(longlong)local_138,LUI_luaVM);
-        LUI_BeginTable("items",iVar14,0,LUI_luaVM);
-        if (0 < iVar14) {
-          iVar9 = 1;
+        LUI_BeginTable("items",narr,0,LUI_luaVM);
+        if (0 < narr) {
+          iVar7 = 1;
           do {
-            LUI_SetTableInt((longlong)iVar9,(longlong)(int)auStack_b8[lVar15],LUI_luaVM);
-            iVar9 = iVar9 + 1;
-            lVar15 = lVar15 + 1;
-          } while (lVar15 < iVar14);
+            LUI_SetTableInt((longlong)iVar7,(longlong)(int)auStack_b8[lVar12],LUI_luaVM);
+            iVar7 = iVar7 + 1;
+            lVar12 = lVar12 + 1;
+          } while (lVar12 < narr);
         }
         LUI_EndTable(LUI_luaVM);
         LUI_EndEvent(LUI_luaVM);
@@ -3218,33 +3235,33 @@ LAB_14267c601:
     return;
   }
 LAB_14267c2fa:
-  uVar12 = 0;
+  uVar10 = 0;
   bdJSONDeserializer::bdJSONDeserializer(&local_120);
-  uVar6 = (uint)uVar8;
-  bdJSONDeserializer::getElementByIndex(&local_100,uVar6,&local_120);
+  uVar5 = (uint)uVar6;
+  bdJSONDeserializer::getElementByIndex(&local_100,uVar5,&local_120);
   bdJSONDeserializer::getString(&local_120,"type",local_78,0x20);
-  uVar8 = uVar12;
-  lVar15 = 0x7fffffff;
+  uVar6 = uVar10;
+  lVar12 = 0x7fffffff;
   do {
-    pcVar2 = local_78 + uVar8;
-    pcVar1 = "GRANT_CURRENCY" + uVar8;
-    uVar8 = uVar8 + 1;
-    if (lVar15 == 0) break;
+    pcVar2 = local_78 + uVar6;
+    pcVar1 = "GRANT_CURRENCY" + uVar6;
+    uVar6 = uVar6 + 1;
+    if (lVar12 == 0) break;
     if (*pcVar2 != *pcVar1) {
-      uVar8 = uVar12;
-      lVar15 = 0x7fffffff;
+      uVar6 = uVar10;
+      lVar12 = 0x7fffffff;
       goto LAB_14267c403;
     }
-    lVar15 = lVar15 + -1;
+    lVar12 = lVar12 + -1;
   } while (*pcVar2 != '\0');
-  bVar5 = bdJSONDeserializer::getInt32(&local_120,"currencyID",&local_134);
-  if ((bVar5) && (bVar5 = bdJSONDeserializer::getInt32(&local_120,"amount",&local_144), bVar5)) {
+  bVar4 = bdJSONDeserializer::getInt32(&local_120,"currencyID",&local_134);
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getInt32(&local_120,"amount",&local_144), bVar4)) {
     Com_Printf(0x19,"Received %d of ID %d from AE\n");
     this_00 = Online_Commerce::GetInstance();
-    Online_Commerce::UpdateCurrency(this_00,param_1,local_134,(longlong)local_144,false);
+    Online_Commerce::UpdateCurrency(this_00,controllerIndex,local_134,(longlong)local_144,false);
     if (local_134 == 0xc) {
-      local_13c = (int)uVar11 + local_144;
-      uVar11 = (ulonglong)local_13c;
+      local_13c = (int)uVar9 + local_144;
+      uVar9 = (ulonglong)local_13c;
     }
     else if (local_134 == 0xb) {
       local_140 = local_140 + local_144;
@@ -3256,13 +3273,13 @@ LAB_14267c2fa:
   goto LAB_14267c5e3;
   while( true ) {
     if (*pcVar2 != *pcVar1) goto LAB_14267c5e3;
-    lVar15 = lVar15 + -1;
+    lVar12 = lVar12 + -1;
     if (*pcVar2 == '\0') break;
 LAB_14267c403:
-    pcVar2 = local_78 + uVar8;
-    pcVar1 = "GRANT_PRODUCT" + uVar8;
-    uVar8 = uVar8 + 1;
-    if (lVar15 == 0) break;
+    pcVar2 = local_78 + uVar6;
+    pcVar1 = "GRANT_PRODUCT" + uVar6;
+    uVar6 = uVar6 + 1;
+    if (lVar12 == 0) break;
   }
   bdJSONDeserializer::getInt32(&local_120,"productID",&local_130);
   bdJSONDeserializer::getObject(&local_120,"inventory",&local_120);
@@ -3270,18 +3287,18 @@ LAB_14267c403:
   if (local_120.m_count != 0) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_e0);
-      bdJSONDeserializer::getElementByIndex(&local_120,(uint)uVar12,&local_e0);
+      bdJSONDeserializer::getElementByIndex(&local_120,(uint)uVar10,&local_e0);
       bdJSONDeserializer::getInt32(&local_e0,"id",(int *)&local_148);
       bdJSONDeserializer::getInt32(&local_e0,"quantity",&local_12c);
-      if ((longlong)uVar16 < 0x10) {
-        auStack_b8[uVar16] = local_148;
-        uVar13 = (ulonglong)((int)uVar13 + 1);
-        uVar16 = uVar16 + 1;
+      if ((longlong)uVar13 < 0x10) {
+        auStack_b8[uVar13] = local_148;
+        uVar11 = (ulonglong)((int)uVar11 + 1);
+        uVar13 = uVar13 + 1;
       }
-      uVar6 = GetItemQuantity(this,param_1,local_148);
-      if ((local_124 == 0x16) && (uVar6 == 0)) {
+      uVar5 = GetItemQuantity(this,controllerIndex,local_148);
+      if ((local_124 == 0x16) && (uVar5 == 0)) {
         Com_Printf(0x19,"New Tournament Item %d from Achievement Engine\n");
-        if (0xf < (uint)this->m_tournamentRewardAmount[param_1]) {
+        if (0xf < (uint)this->m_tournamentRewardAmount[controllerIndex]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x66d,
                              ASSERT_TYPE_ASSERT,
@@ -3290,28 +3307,30 @@ LAB_14267c403:
                              "m_tournamentRewardAmount[controllerIndex] doesn\'t index MAX_TOURNAMENT_REWARDS\n\t%i not in [0, %i)"
                             );
         }
-        this->m_tournamentRewards[param_1][this->m_tournamentRewardAmount[param_1]] = local_148;
-        this->m_tournamentRewardAmount[param_1] = this->m_tournamentRewardAmount[param_1] + 1;
+        this->m_tournamentRewards[controllerIndex][this->m_tournamentRewardAmount[controllerIndex]]
+             = local_148;
+        this->m_tournamentRewardAmount[controllerIndex] =
+             this->m_tournamentRewardAmount[controllerIndex] + 1;
       }
-      if ((local_130 != 0x186a1) && (uVar6 == 0)) {
-        AddToLastLootDrops(this,param_1,local_148);
+      if ((local_130 != 0x186a1) && (uVar5 == 0)) {
+        AddToLastLootDrops(this,controllerIndex,local_148);
       }
       Com_Printf(0x19,"Claiming Item %d (with Quantity %d) from Achievement Engine\n");
-      UpdateItemInInventory(this,param_1,local_148,local_12c,true);
+      UpdateItemInInventory(this,controllerIndex,local_148,local_12c,true);
       bdJSONDeserializer::~bdJSONDeserializer(&local_e0);
-      uVar10 = (uint)uVar12 + 1;
-      uVar12 = (ulonglong)uVar10;
-      uVar6 = local_128;
-    } while (uVar10 < local_120.m_count);
+      uVar8 = (uint)uVar10 + 1;
+      uVar10 = (ulonglong)uVar8;
+      uVar5 = local_128;
+    } while (uVar8 < local_120.m_count);
   }
-  uVar11 = (ulonglong)local_13c;
+  uVar9 = (ulonglong)local_13c;
 LAB_14267c5e3:
-  iVar9 = (int)uVar11;
-  iVar14 = (int)uVar13;
+  iVar7 = (int)uVar9;
+  narr = (int)uVar11;
   bdJSONDeserializer::~bdJSONDeserializer(&local_120);
-  local_128 = uVar6 + 1;
-  uVar8 = (ulonglong)local_128;
-  param_3 = local_124;
+  local_128 = uVar5 + 1;
+  uVar6 = (ulonglong)local_128;
+  kind = local_124;
   if (local_100.m_count <= local_128) goto LAB_14267c601;
   goto LAB_14267c2fa;
 }
@@ -3322,7 +3341,7 @@ LAB_14267c5e3:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Get_DDL_State(DDLState *param_1,DDLState *param_2,char *param_3)
+bool __cdecl Get_DDL_State(DDLState *rootState,DDLState *state,char *nav)
 
 {
   bool bVar1;
@@ -3332,8 +3351,8 @@ bool __cdecl Get_DDL_State(DDLState *param_1,DDLState *param_2,char *param_3)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_148;
-  Com_ParseNavStrings(param_3,local_118,0x20,local_128);
-  bVar1 = DDL_MoveToPath(param_1,param_2,local_128[0],local_118);
+  Com_ParseNavStrings(nav,local_118,0x20,local_128);
+  bVar1 = DDL_MoveToPath(rootState,state,local_128[0],local_118);
   return bVar1;
 }
 
@@ -3348,7 +3367,7 @@ bool __cdecl Get_DDL_State(DDLState *param_1,DDLState *param_2,char *param_3)
 
 void __thiscall
 Online_Loot::RemoveItemFromPlayer
-          (Online_Loot *this,int param_1,char *param_2,char *param_3,char *param_4)
+          (Online_Loot *this,int controllerIndex,char *type,char *ref,char *replacement)
 
 {
   char *pcVar1;
@@ -3395,13 +3414,13 @@ Online_Loot::RemoveItemFromPlayer
   local_1f8._8_4_ = -1;
   local_200[0] = STATSGROUP_RANKEDLOADOUTS;
   local_200[1] = 4;
-  local_204 = param_1;
-  iVar4 = I_strcmp(param_2,"WEAPON");
+  local_204 = controllerIndex;
+  iVar4 = I_strcmp(type,"WEAPON");
   uVar18 = uVar17;
   if (iVar4 == 0) {
     do {
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[uVar18]);
+      SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,controllerIndex,SVar5,local_200[uVar18]);
       if (bVar3) {
         pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
         local_1a8[0] = pDVar7->isValid;
@@ -3414,15 +3433,15 @@ Online_Loot::RemoveItemFromPlayer
         uVar13 = uVar17;
         uVar14 = uVar17;
         do {
-          pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.lootItemID");
+          pcVar8 = ::va("squadMembers.loadouts.%d.weaponSetups.%d.lootItemID");
           Com_ParseNavStrings(pcVar8,local_148,0x20,&local_188);
           bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_188,local_148);
           if (bVar3) {
             iVar4 = DDL_GetInt((DDLState *)local_1f8,&local_1d8);
-            iVar6 = atoi(param_3);
+            iVar6 = atoi(ref);
             if (iVar4 == iVar6) {
               DDL_SetInt((DDLState *)local_1f8,&local_1d8,0);
-              pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.variantID");
+              pcVar8 = ::va("squadMembers.loadouts.%d.weaponSetups.%d.variantID");
               Com_ParseNavStrings(pcVar8,local_148,0x20,&local_184);
               bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_184,local_148
                                     );
@@ -3431,16 +3450,18 @@ Online_Loot::RemoveItemFromPlayer
                 DDL_SetInt((DDLState *)local_1f8,&local_1d8,-1);
               }
               do {
-                pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.attachmentSetup.%d.attachment"
-                           );
+                pcVar8 = ::va(
+                             "squadMembers.loadouts.%d.weaponSetups.%d.attachmentSetup.%d.attachment"
+                             );
                 Com_ParseNavStrings(pcVar8,local_148,0x20,(int *)local_180);
                 bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,(int)local_180[0]
                                        ,local_148);
                 if (bVar3) {
                   DDL_SetString((DDLState *)local_1f8,&local_1d8,"");
                 }
-                pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.attachmentSetup.%d.variantID")
-                ;
+                pcVar8 = ::va(
+                             "squadMembers.loadouts.%d.weaponSetups.%d.attachmentSetup.%d.variantID"
+                             );
                 Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                 bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,
                                        local_148);
@@ -3456,17 +3477,17 @@ Online_Loot::RemoveItemFromPlayer
           uVar13 = (ulonglong)uVar10;
         } while (((int)uVar10 < 2) ||
                 (uVar10 = (int)uVar14 + 1, uVar14 = (ulonglong)uVar10, uVar13 = uVar17,
-                param_1 = local_204, (int)uVar10 < 10));
+                controllerIndex = local_204, (int)uVar10 < 10));
       }
       uVar18 = uVar18 + 1;
     } while ((longlong)uVar18 < 2);
   }
   else {
-    iVar4 = I_strcmp(param_2,"SKIN");
+    iVar4 = I_strcmp(type,"SKIN");
     if (iVar4 == 0) {
       do {
-        SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-        bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[uVar17]);
+        SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+        bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,controllerIndex,SVar5,local_200[uVar17]);
         if (bVar3) {
           pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
           local_1a8[0] = pDVar7->isValid;
@@ -3476,11 +3497,11 @@ Online_Loot::RemoveItemFromPlayer
           local_1a8._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
           auStack_198._0_8_ = pDVar7->member;
           auStack_198._8_8_ = pDVar7->ddlDef;
-          pcVar8 = va("customizationSetup.operatorCustomization.%s.skin");
+          pcVar8 = ::va("customizationSetup.operatorCustomization.%s.skin");
           Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
           bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,local_148);
           if (bVar3) {
-            iVar4 = atoi(param_4);
+            iVar4 = atoi(replacement);
             DDL_SetInt((DDLState *)local_1f8,&local_1d8,iVar4);
           }
         }
@@ -3488,11 +3509,11 @@ Online_Loot::RemoveItemFromPlayer
       } while ((longlong)uVar17 < 2);
     }
     else {
-      iVar4 = I_strcmp(param_2,"ACCESSORY");
+      iVar4 = I_strcmp(type,"ACCESSORY");
       if (iVar4 == 0) {
         do {
-          SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-          bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[uVar17]);
+          SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+          bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,controllerIndex,SVar5,local_200[uVar17]);
           if (bVar3) {
             pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
             local_1a8[0] = pDVar7->isValid;
@@ -3502,14 +3523,14 @@ Online_Loot::RemoveItemFromPlayer
             local_1a8._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
             auStack_198._0_8_ = pDVar7->member;
             auStack_198._8_8_ = pDVar7->ddlDef;
-            pcVar8 = va("customizationSetup.operatorWatch");
+            pcVar8 = ::va("customizationSetup.operatorWatch");
             Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
             bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,local_148);
             if (bVar3) {
               iVar4 = DDL_GetInt((DDLState *)local_1f8,&local_1d8);
-              iVar6 = atoi(param_3);
+              iVar6 = atoi(ref);
               if (iVar4 == iVar6) {
-                iVar4 = atoi(param_4);
+                iVar4 = atoi(replacement);
                 DDL_SetInt((DDLState *)local_1f8,&local_1d8,iVar4);
               }
             }
@@ -3518,15 +3539,15 @@ Online_Loot::RemoveItemFromPlayer
         } while ((longlong)uVar17 < 2);
       }
       else {
-        iVar4 = I_strcmp(param_2,"CHARM");
+        iVar4 = I_strcmp(type,"CHARM");
         if (iVar4 == 0) {
           local_180[0] = (char *)0x0;
           do {
             pcVar8 = local_180[0];
             iVar4 = 0;
-            SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-            bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[(longlong)pcVar8])
-            ;
+            SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+            bVar3 = CL_PlayerData_GetDDLBuffer
+                              (&local_1d8,controllerIndex,SVar5,local_200[(longlong)pcVar8]);
             if (bVar3) {
               pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
               local_1a8[0] = pDVar7->isValid;
@@ -3539,7 +3560,7 @@ Online_Loot::RemoveItemFromPlayer
               do {
                 iVar6 = 0;
                 do {
-                  pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.cosmeticAttachment");
+                  pcVar8 = ::va("squadMembers.loadouts.%d.weaponSetups.%d.cosmeticAttachment");
                   Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                   bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,
                                          local_148);
@@ -3550,15 +3571,15 @@ Online_Loot::RemoveItemFromPlayer
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xb5,ASSERT_TYPE_SANITY,"( s0 )","%s");
                     }
-                    if (param_3 == (char *)0x0) {
+                    if (ref == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",
                                          0xb6,ASSERT_TYPE_SANITY,"( s1 )","%s");
                     }
-                    pcVar12 = param_3;
+                    pcVar12 = ref;
                     lVar15 = 0x7fffffff;
                     do {
-                      pcVar1 = pcVar12 + ((longlong)pcVar8 - (longlong)param_3);
+                      pcVar1 = pcVar12 + ((longlong)pcVar8 - (longlong)ref);
                       cVar2 = *pcVar12;
                       pcVar12 = pcVar12 + 1;
                       if (lVar15 == 0) break;
@@ -3572,17 +3593,17 @@ LAB_142680c74:
                 } while (iVar6 < 2);
                 iVar4 = iVar4 + 1;
                 pcVar8 = local_180[0];
-                param_1 = local_204;
+                controllerIndex = local_204;
               } while (iVar4 < 10);
             }
             local_180[0] = pcVar8 + 1;
           } while ((longlong)local_180[0] < 2);
         }
         else {
-          iVar4 = I_strcmp(param_2,"CARD");
+          iVar4 = I_strcmp(type,"CARD");
           if (iVar4 == 0) {
-            SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-            bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,STATSGROUP_NONGAME);
+            SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+            bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,controllerIndex,SVar5,STATSGROUP_NONGAME);
             if (bVar3) {
               pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
               lVar15 = 0x48;
@@ -3594,18 +3615,18 @@ LAB_142680c74:
               auStack_198._0_8_ = pDVar7->member;
               auStack_198._8_8_ = pDVar7->ddlDef;
               do {
-                pcVar8 = va("nonGameData.customization_background.%d");
+                pcVar8 = ::va("nonGameData.customization_background.%d");
                 Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                 bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,
                                        local_148);
                 if (bVar3) {
                   iVar4 = DDL_GetInt((DDLState *)local_1f8,&local_1d8);
-                  iVar6 = atoi(param_3);
+                  iVar6 = atoi(ref);
                   if (iVar4 == iVar6) {
-                    iVar4 = atoi(param_4);
+                    iVar4 = atoi(replacement);
                     DDL_SetInt((DDLState *)local_1f8,&local_1d8,iVar4);
                     pPVar9 = PlayercardCache_GetPlayercard_ForEdit();
-                    iVar4 = atoi(param_4);
+                    iVar4 = atoi(replacement);
                     *(int *)(pPVar9->name + lVar15 + -0x14) = iVar4;
                   }
                 }
@@ -3616,10 +3637,11 @@ LAB_142680c74:
             }
           }
           else {
-            iVar4 = I_strcmp(param_2,"EMBLEM");
+            iVar4 = I_strcmp(type,"EMBLEM");
             if (iVar4 == 0) {
-              SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-              bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,STATSGROUP_NONGAME);
+              SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+              bVar3 = CL_PlayerData_GetDDLBuffer
+                                (&local_1d8,controllerIndex,SVar5,STATSGROUP_NONGAME);
               if (bVar3) {
                 pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
                 lVar15 = 0x44;
@@ -3631,18 +3653,18 @@ LAB_142680c74:
                 auStack_198._0_8_ = pDVar7->member;
                 auStack_198._8_8_ = pDVar7->ddlDef;
                 do {
-                  pcVar8 = va("nonGameData.customization_patch.%d");
+                  pcVar8 = ::va("nonGameData.customization_patch.%d");
                   Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                   bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,
                                          local_148);
                   if (bVar3) {
                     iVar4 = DDL_GetInt((DDLState *)local_1f8,&local_1d8);
-                    iVar6 = atoi(param_3);
+                    iVar6 = atoi(ref);
                     if (iVar4 == iVar6) {
-                      iVar4 = atoi(param_4);
+                      iVar4 = atoi(replacement);
                       DDL_SetInt((DDLState *)local_1f8,&local_1d8,iVar4);
                       pPVar9 = PlayercardCache_GetPlayercard_ForEdit();
-                      iVar4 = atoi(param_4);
+                      iVar4 = atoi(replacement);
                       *(int *)(pPVar9->name + lVar15 + -0x14) = iVar4;
                     }
                   }
@@ -3653,11 +3675,12 @@ LAB_142680c74:
               }
             }
             else {
-              iVar4 = I_strcmp(param_2,"SPRAY");
+              iVar4 = I_strcmp(type,"SPRAY");
               if (iVar4 == 0) {
                 do {
-                  SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-                  bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[uVar18]);
+                  SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+                  bVar3 = CL_PlayerData_GetDDLBuffer
+                                    (&local_1d8,controllerIndex,SVar5,local_200[uVar18]);
                   if (bVar3) {
                     pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
                     local_1a8[0] = pDVar7->isValid;
@@ -3669,32 +3692,33 @@ LAB_142680c74:
                     auStack_198._8_8_ = pDVar7->ddlDef;
                     uVar13 = uVar17;
                     do {
-                      pcVar8 = va("customizationSetup.radial.%d");
+                      pcVar8 = ::va("customizationSetup.radial.%d");
                       Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                       bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208,
                                              local_148);
                       if (bVar3) {
                         iVar4 = DDL_GetInt((DDLState *)local_1f8,&local_1d8);
-                        iVar6 = atoi(param_3);
+                        iVar6 = atoi(ref);
                         if (iVar4 == iVar6) {
-                          iVar4 = atoi(param_4);
+                          iVar4 = atoi(replacement);
                           DDL_SetInt((DDLState *)local_1f8,&local_1d8,iVar4);
                         }
                       }
                       uVar10 = (int)uVar13 + 1;
                       uVar13 = (ulonglong)uVar10;
-                      param_1 = local_204;
+                      controllerIndex = local_204;
                     } while ((int)uVar10 < 8);
                   }
                   uVar18 = uVar18 + 1;
                 } while ((longlong)uVar18 < 2);
               }
               else {
-                iVar4 = I_strcmp(param_2,"CAMO");
+                iVar4 = I_strcmp(type,"CAMO");
                 if (iVar4 == 0) {
                   do {
-                    SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-                    bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[uVar18]);
+                    SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+                    bVar3 = CL_PlayerData_GetDDLBuffer
+                                      (&local_1d8,controllerIndex,SVar5,local_200[uVar18]);
                     if (bVar3) {
                       pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
                       local_1a8[0] = pDVar7->isValid;
@@ -3707,13 +3731,13 @@ LAB_142680c74:
                       uVar13 = uVar17;
                       uVar14 = uVar17;
                       do {
-                        pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.camo");
+                        pcVar8 = ::va("squadMembers.loadouts.%d.weaponSetups.%d.camo");
                         Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                         bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,local_208
                                                ,local_148);
                         if (bVar3) {
                           pcVar8 = DDL_GetEnum((DDLState *)local_1f8,&local_1d8);
-                          iVar4 = I_strcmp(pcVar8,param_3);
+                          iVar4 = I_strcmp(pcVar8,ref);
                           if (iVar4 == 0) {
                             DDL_SetEnum((DDLState *)local_1f8,&local_1d8,"none");
                           }
@@ -3722,18 +3746,18 @@ LAB_142680c74:
                         uVar13 = (ulonglong)uVar10;
                       } while (((int)uVar10 < 2) ||
                               (uVar10 = (int)uVar14 + 1, uVar14 = (ulonglong)uVar10, uVar13 = uVar17
-                              , param_1 = local_204, (int)uVar10 < 10));
+                              , controllerIndex = local_204, (int)uVar10 < 10));
                     }
                     uVar18 = uVar18 + 1;
                   } while ((longlong)uVar18 < 2);
                 }
                 else {
-                  iVar4 = I_strcmp(param_2,"STICKER");
+                  iVar4 = I_strcmp(type,"STICKER");
                   if (iVar4 == 0) {
                     do {
-                      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-                      bVar3 = CL_PlayerData_GetDDLBuffer(&local_1d8,param_1,SVar5,local_200[uVar18])
-                      ;
+                      SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
+                      bVar3 = CL_PlayerData_GetDDLBuffer
+                                        (&local_1d8,controllerIndex,SVar5,local_200[uVar18]);
                       if (bVar3) {
                         pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
                         local_1a8[0] = pDVar7->isValid;
@@ -3747,13 +3771,13 @@ LAB_142680c74:
                         uVar14 = uVar17;
                         uVar11 = uVar17;
                         do {
-                          pcVar8 = va("squadMembers.loadouts.%d.weaponSetups.%d.sticker.%d");
+                          pcVar8 = ::va("squadMembers.loadouts.%d.weaponSetups.%d.sticker.%d");
                           Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                           bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,
                                                  local_208,local_148);
                           if (bVar3) {
                             pcVar8 = DDL_GetEnum((DDLState *)local_1f8,&local_1d8);
-                            iVar4 = I_strcmp(pcVar8,param_3);
+                            iVar4 = I_strcmp(pcVar8,ref);
                             if (iVar4 == 0) {
                               DDL_SetEnum((DDLState *)local_1f8,&local_1d8,"none");
                             }
@@ -3764,20 +3788,20 @@ LAB_142680c74:
                                  (uVar10 = (int)uVar11 + 1, uVar13 = uVar17,
                                  uVar11 = (ulonglong)uVar10, (int)uVar10 < 2)) ||
                                 (uVar10 = (int)uVar14 + 1, uVar14 = (ulonglong)uVar10,
-                                param_1 = local_204, uVar11 = uVar17, (int)uVar10 < 10));
+                                controllerIndex = local_204, uVar11 = uVar17, (int)uVar10 < 10));
                       }
                       uVar18 = uVar18 + 1;
                     } while ((longlong)uVar18 < 2);
                   }
                   else {
-                    iVar4 = I_strcmp(param_2,"OPERATOR");
+                    iVar4 = I_strcmp(type,"OPERATOR");
                     if (iVar4 == 0) {
                       local_180[0] = "default_western";
                       local_180[1] = "default_eastern";
                       do {
-                        SVar5 = LiveStorage_GetActiveStatsSource(param_1);
+                        SVar5 = LiveStorage_GetActiveStatsSource(controllerIndex);
                         bVar3 = CL_PlayerData_GetDDLBuffer
-                                          (&local_1d8,param_1,SVar5,local_200[uVar18]);
+                                          (&local_1d8,controllerIndex,SVar5,local_200[uVar18]);
                         if (bVar3) {
                           pDVar7 = DDL_GetRootState(&local_170,local_1d8.def);
                           ppcVar16 = local_180;
@@ -3790,13 +3814,13 @@ LAB_142680c74:
                           auStack_198._8_8_ = pDVar7->ddlDef;
                           uVar13 = uVar17;
                           do {
-                            pcVar8 = va("customizationSetup.operators.%d");
+                            pcVar8 = ::va("customizationSetup.operators.%d");
                             Com_ParseNavStrings(pcVar8,local_148,0x20,&local_208);
                             bVar3 = DDL_MoveToPath((DDLState *)local_1a8,(DDLState *)local_1f8,
                                                    local_208,local_148);
                             if (bVar3) {
                               pcVar8 = DDL_GetEnum((DDLState *)local_1f8,&local_1d8);
-                              iVar4 = I_strcmp(pcVar8,param_3);
+                              iVar4 = I_strcmp(pcVar8,ref);
                               if (iVar4 == 0) {
                                 DDL_SetEnum((DDLState *)local_1f8,&local_1d8,*ppcVar16);
                               }
@@ -3804,7 +3828,7 @@ LAB_142680c74:
                             uVar10 = (int)uVar13 + 1;
                             uVar13 = (ulonglong)uVar10;
                             ppcVar16 = ppcVar16 + 1;
-                            param_1 = local_204;
+                            controllerIndex = local_204;
                           } while ((int)uVar10 < 2);
                         }
                         uVar18 = uVar18 + 1;
@@ -3842,27 +3866,27 @@ void __thiscall Online_Loot::ContentCreatorListRetry(Online_Loot *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnContentCreatorListDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnContentCreatorListDownloadComplete(OnlineStorageTask *storageTask)
 
 {
   bool bVar1;
   bdObjectStoreErrorWrappedObject *this;
-  char *pcVar2;
+  char *fmt;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x7b7,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x7b8,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status == SUCCESS) {
+  if (storageTask->status == SUCCESS) {
     this = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                     (param_1->getPublisherStorageResponse);
+                     (storageTask->getPublisherStorageResponse);
     bVar1 = bdObjectStoreErrorWrappedObject::hasError(this);
     if (!bVar1) {
       Com_Printf(0x19,"Content Creator List download successful.\n");
@@ -3870,21 +3894,21 @@ void __cdecl OnContentCreatorListDownloadComplete(OnlineStorageTask *param_1)
       Online_Loot::s_instance.m_gettingContentCreatorList = false;
       goto LAB_14267f520;
     }
-    pcVar2 = "Content Creator List download succeeded, but file had errors.\n";
+    fmt = "Content Creator List download succeeded, but file had errors.\n";
   }
   else {
-    pcVar2 = "Content Creator List download failed.\n";
+    fmt = "Content Creator List download failed.\n";
   }
-  Com_Printf(0x19,pcVar2);
+  Com_Printf(0x19,fmt);
   Online_Retry::SetNextRetry(&Online_Loot::s_instance.m_getContentCreatorListRetry);
   Online_Loot::s_instance.m_retryingContentCreatorList = false;
 LAB_14267f520:
-  if (param_1->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+  if (storageTask->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x7cd,
                        ASSERT_TYPE_ASSERT,"(storageTask->getPublisherStorageResponse)","%s");
   }
-  param_1->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
+  storageTask->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
   return;
 }
 
@@ -3897,14 +3921,14 @@ LAB_14267f520:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Loot::GetContentCreatorList(Online_Loot *this,int param_1)
+void __thiscall Online_Loot::GetContentCreatorList(Online_Loot *this,int controllerIndex)
 
 {
   OnlineStoragePlatform OVar1;
   bool bVar2;
-  XUID XVar3;
-  OnlineStorage *pOVar4;
-  longlong lVar5;
+  XUID xuid;
+  OnlineStorage *pOVar3;
+  longlong lVar4;
   OnlineStorageTaskFileEntry *this_00;
   undefined1 auStack_14b8 [32];
   undefined8 local_1498;
@@ -3916,15 +3940,15 @@ void __thiscall Online_Loot::GetContentCreatorList(Online_Loot *this,int param_1
   local_10 = 0x14267d614;
   local_1498 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_14b8;
-  this->m_gettingContentCreatorListController = param_1;
+  this->m_gettingContentCreatorListController = controllerIndex;
   TaskCreateRequest::TaskCreateRequest(&local_1488.taskCreateRequest);
   this_00 = local_1488.fileEntries;
-  lVar5 = 0x10;
+  lVar4 = 0x10;
   do {
     OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_00);
     this_00 = this_00 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   memset(&local_1488,0,0x6b0);
   local_1488.fileEntryCount = 0;
   local_1488.operation = DOWNLOAD;
@@ -3937,10 +3961,10 @@ void __thiscall Online_Loot::GetContentCreatorList(Online_Loot *this,int param_1
   Core_strcpy_truncate
             (local_1488.fileEntries[local_1488.fileEntryCount].fileName,0x40,
              "contentCreatorList.txt");
-  XVar3 = XUID::NullXUID();
-  XUID::operator=(&local_1488.fileEntries[local_1488.fileEntryCount].xuid,(XUID *)XVar3.m_id);
-  pOVar4 = OnlineStorage::GetInstance();
-  OVar1 = OnlineStorage::GetCurrentPlatform(pOVar4);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&local_1488.fileEntries[local_1488.fileEntryCount].xuid,(XUID *)xuid.m_id);
+  pOVar3 = OnlineStorage::GetInstance();
+  OVar1 = OnlineStorage::GetCurrentPlatform(pOVar3);
   local_1488.fileEntries[local_1488.fileEntryCount].platform = OVar1;
   bdObjectStoreObject::bdObjectStoreObject(&local_dd8,this->m_contentCreatorList,0x1000);
   bdObjectStoreErrorWrappedObject::reset(this->m_responseObjects + local_1488.fileEntryCount);
@@ -3955,8 +3979,8 @@ void __thiscall Online_Loot::GetContentCreatorList(Online_Loot *this,int param_1
   bdObjectStoreGetPublisherObjectsResponse::setObjectList
             (local_1488.getPublisherStorageResponse,this->m_responseObjects,
              local_1488.fileEntryCount);
-  pOVar4 = OnlineStorage::GetInstance();
-  bVar2 = OnlineStorage::EnqueueTask(pOVar4,&local_1488);
+  pOVar3 = OnlineStorage::GetInstance();
+  bVar2 = OnlineStorage::EnqueueTask(pOVar3,&local_1488);
   if (bVar2) {
     this->m_gettingContentCreatorList = true;
   }
@@ -3980,21 +4004,21 @@ void __thiscall Online_Loot::GetContentCreatorList(Online_Loot *this,int param_1
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 CONTENT_CREATOR_ERROR __thiscall
-Online_Loot::ValidateContentCreator(Online_Loot *this,int param_1,char *param_2)
+Online_Loot::ValidateContentCreator(Online_Loot *this,int controllerIndex,char *code)
 
 {
   char *pcVar1;
   char cVar2;
   dvar_t *pdVar3;
   bool bVar4;
-  StatsSource SVar5;
-  int iVar6;
-  uint uVar7;
-  CONTENT_CREATOR_ERROR CVar8;
-  char *pcVar9;
-  DDLState *pDVar10;
-  char *pcVar11;
-  longlong lVar12;
+  StatsSource statsSource;
+  int iVar5;
+  uint uVar6;
+  CONTENT_CREATOR_ERROR CVar7;
+  char *pcVar8;
+  DDLState *pDVar9;
+  char *pcVar10;
+  longlong lVar11;
   undefined1 auStackY_1128 [32];
   int local_10e8 [2];
   undefined1 local_10e0 [32];
@@ -4015,7 +4039,7 @@ Online_Loot::ValidateContentCreator(Online_Loot *this,int param_1,char *param_2)
   local_10c0._8_4_ = -1;
   auStack_10b0 = (undefined1  [16])0x0;
   if (this->m_hasContentCreatorList == false) {
-    CVar8 = CONTENT_CREATOR_ERROR_NO_LIST;
+    CVar7 = CONTENT_CREATOR_ERROR_NO_LIST;
   }
   else {
     if (DVARBOOL_online_content_creator_code_should_do_full_string_compare == (dvar_t *)0x0) {
@@ -4026,38 +4050,39 @@ Online_Loot::ValidateContentCreator(Online_Loot *this,int param_1,char *param_2)
     Dvar_CheckFrontendServerThread
               (DVARBOOL_online_content_creator_code_should_do_full_string_compare);
     if ((pdVar3->current).enabled == false) {
-      pcVar9 = I_strstr((char *)this->m_contentCreatorList,param_2);
-      if (pcVar9 != (char *)0x0) {
+      pcVar8 = I_strstr((char *)this->m_contentCreatorList,code);
+      if (pcVar8 != (char *)0x0) {
 LAB_14268282e:
-        SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-        bVar4 = CL_PlayerData_GetDDLBuffer(&local_10a0,param_1,SVar5,STATSGROUP_NONGAME);
+        statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+        bVar4 = CL_PlayerData_GetDDLBuffer
+                          (&local_10a0,controllerIndex,statsSource,STATSGROUP_NONGAME);
         if (bVar4) {
-          pDVar10 = DDL_GetRootState(&local_1070,local_10a0.def);
-          local_10c0[0] = pDVar10->isValid;
-          local_10c0._1_3_ = *(undefined3 *)&pDVar10->field_0x1;
-          local_10c0._4_4_ = pDVar10->offset;
-          local_10c0._8_4_ = pDVar10->arrayIndex;
-          local_10c0._12_4_ = *(undefined4 *)&pDVar10->field_0xc;
-          auStack_10b0._0_8_ = pDVar10->member;
-          auStack_10b0._8_8_ = pDVar10->ddlDef;
-          pcVar9 = va("nonGameData.influencerCode");
-          Com_ParseNavStrings(pcVar9,local_1048,0x20,local_10e8);
+          pDVar9 = DDL_GetRootState(&local_1070,local_10a0.def);
+          local_10c0[0] = pDVar9->isValid;
+          local_10c0._1_3_ = *(undefined3 *)&pDVar9->field_0x1;
+          local_10c0._4_4_ = pDVar9->offset;
+          local_10c0._8_4_ = pDVar9->arrayIndex;
+          local_10c0._12_4_ = *(undefined4 *)&pDVar9->field_0xc;
+          auStack_10b0._0_8_ = pDVar9->member;
+          auStack_10b0._8_8_ = pDVar9->ddlDef;
+          pcVar8 = ::va("nonGameData.influencerCode");
+          Com_ParseNavStrings(pcVar8,local_1048,0x20,local_10e8);
           bVar4 = DDL_MoveToPath((DDLState *)local_10c0,(DDLState *)local_10e0,local_10e8[0],
                                  local_1048);
           if (bVar4) {
-            DDL_SetString((DDLState *)local_10e0,&local_10a0,param_2);
-            pcVar9 = va("nonGameData.influencerCodeTime");
-            Com_ParseNavStrings(pcVar9,local_1048,0x20,local_10e8);
+            DDL_SetString((DDLState *)local_10e0,&local_10a0,code);
+            pcVar8 = ::va("nonGameData.influencerCodeTime");
+            Com_ParseNavStrings(pcVar8,local_1048,0x20,local_10e8);
             bVar4 = DDL_MoveToPath((DDLState *)local_10c0,(DDLState *)local_10e0,local_10e8[0],
                                    local_1048);
             if (bVar4) {
-              iVar6 = Dvar_GetInt_Internal_DebugName
+              iVar5 = Dvar_GetInt_Internal_DebugName
                                 (DVARINT_online_content_creator_code_expiration_time_seconds,
                                  "online_content_creator_code_expiration_time_seconds");
-              uVar7 = LiveStorage_GetUTC();
-              bVar4 = DDL_SetUInt64((DDLState *)local_10e0,&local_10a0,(ulonglong)(uVar7 + iVar6));
+              uVar6 = LiveStorage_GetUTC();
+              bVar4 = DDL_SetUInt64((DDLState *)local_10e0,&local_10a0,(ulonglong)(uVar6 + iVar5));
               if (bVar4) {
-                LiveStorage_RequestOnlineStatsUpload(param_1);
+                LiveStorage_RequestOnlineStatsUpload(controllerIndex);
                 return CONTENT_CREATOR_ERROR_OK;
               }
               return CONTENT_CREATOR_ERROR_PLAYER_DATA_WRITE_FAILED;
@@ -4069,35 +4094,35 @@ LAB_14268282e:
     }
     else {
       memcpy(local_1048,this->m_contentCreatorList,0x1000);
-      pcVar9 = strtok((char *)local_1048,"\r\n");
-      if (pcVar9 != (char *)0x0) {
+      pcVar8 = strtok((char *)local_1048,"\r\n");
+      if (pcVar8 != (char *)0x0) {
         do {
-          if (param_2 == (char *)0x0) {
+          if (code == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          pcVar11 = param_2;
-          lVar12 = 0x7fffffff;
+          pcVar10 = code;
+          lVar11 = 0x7fffffff;
           while( true ) {
-            pcVar1 = pcVar11 + ((longlong)pcVar9 - (longlong)param_2);
-            cVar2 = *pcVar11;
-            pcVar11 = pcVar11 + 1;
-            if (lVar12 == 0) goto LAB_14268282e;
+            pcVar1 = pcVar10 + ((longlong)pcVar8 - (longlong)code);
+            cVar2 = *pcVar10;
+            pcVar10 = pcVar10 + 1;
+            if (lVar11 == 0) goto LAB_14268282e;
             if (*pcVar1 != cVar2) break;
-            lVar12 = lVar12 + -1;
+            lVar11 = lVar11 + -1;
             if (*pcVar1 == '\0') goto LAB_14268282e;
           }
-          pcVar9 = strtok((char *)0x0,"\r\n");
-          if (pcVar9 == (char *)0x0) {
+          pcVar8 = strtok((char *)0x0,"\r\n");
+          if (pcVar8 == (char *)0x0) {
             return CONTENT_CREATOR_ERROR_INVALID;
           }
         } while( true );
       }
     }
-    CVar8 = CONTENT_CREATOR_ERROR_INVALID;
+    CVar7 = CONTENT_CREATOR_ERROR_INVALID;
   }
-  return CVar8;
+  return CVar7;
 }
 
 
@@ -4108,15 +4133,15 @@ LAB_14268282e:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __thiscall Online_Loot::IsContentCreatorCodeExpired(Online_Loot *this,int param_1)
+bool __thiscall Online_Loot::IsContentCreatorCodeExpired(Online_Loot *this,int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  uint uVar3;
-  DDLState *pDVar4;
-  char *pcVar5;
-  ulong64 uVar6;
+  StatsSource statsSource;
+  uint uVar2;
+  DDLState *pDVar3;
+  char *pcVar4;
+  ulong64 uVar5;
   undefined1 auStack_1d8 [32];
   int local_1b8 [2];
   undefined1 local_1b0 [32];
@@ -4135,26 +4160,26 @@ bool __thiscall Online_Loot::IsContentCreatorCodeExpired(Online_Loot *this,int p
   auStack_180 = (undefined1  [16])0x0;
   local_1b0._8_4_ = -1;
   local_190._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_170,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_170,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
-    pDVar4 = DDL_GetRootState(&local_140,local_170.def);
-    local_190[0] = pDVar4->isValid;
-    local_190._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
-    local_190._4_4_ = pDVar4->offset;
-    local_190._8_4_ = pDVar4->arrayIndex;
-    local_190._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
-    auStack_180._0_8_ = pDVar4->member;
-    auStack_180._8_8_ = pDVar4->ddlDef;
-    pcVar5 = va("nonGameData.influencerCodeTime");
-    Com_ParseNavStrings(pcVar5,local_118,0x20,local_1b8);
+    pDVar3 = DDL_GetRootState(&local_140,local_170.def);
+    local_190[0] = pDVar3->isValid;
+    local_190._1_3_ = *(undefined3 *)&pDVar3->field_0x1;
+    local_190._4_4_ = pDVar3->offset;
+    local_190._8_4_ = pDVar3->arrayIndex;
+    local_190._12_4_ = *(undefined4 *)&pDVar3->field_0xc;
+    auStack_180._0_8_ = pDVar3->member;
+    auStack_180._8_8_ = pDVar3->ddlDef;
+    pcVar4 = ::va("nonGameData.influencerCodeTime");
+    Com_ParseNavStrings(pcVar4,local_118,0x20,local_1b8);
     bVar1 = DDL_MoveToPath((DDLState *)local_190,(DDLState *)local_1b0,local_1b8[0],local_118);
     if (bVar1) {
-      uVar6 = DDL_GetUInt64((DDLState *)local_1b0,&local_170);
-      uVar3 = LiveStorage_GetUTC();
-      if (uVar6 < uVar3) {
-        pcVar5 = va("nonGameData.influencerCode");
-        Com_ParseNavStrings(pcVar5,local_118,0x20,local_1b8);
+      uVar5 = DDL_GetUInt64((DDLState *)local_1b0,&local_170);
+      uVar2 = LiveStorage_GetUTC();
+      if (uVar5 < uVar2) {
+        pcVar4 = ::va("nonGameData.influencerCode");
+        Com_ParseNavStrings(pcVar4,local_118,0x20,local_1b8);
         bVar1 = DDL_MoveToPath((DDLState *)local_190,(DDLState *)local_1b0,local_1b8[0],local_118);
         if (bVar1) {
           DDL_SetString((DDLState *)local_1b0,&local_170,"");
@@ -4176,14 +4201,14 @@ bool __thiscall Online_Loot::IsContentCreatorCodeExpired(Online_Loot *this,int p
 
 bool __thiscall
 Online_Loot::GetContentCreatorCode
-          (Online_Loot *this,int param_1,ulong64 *param_2,char *param_3,int param_4)
+          (Online_Loot *this,int controllerIndex,ulong64 *expiry_time,char *code,int code_length)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  DDLState *pDVar3;
-  char *pcVar4;
-  ulong64 uVar5;
+  StatsSource statsSource;
+  DDLState *pDVar2;
+  char *pcVar3;
+  ulong64 uVar4;
   undefined1 auStackY_1f8 [32];
   int local_1c8 [2];
   undefined1 local_1c0 [32];
@@ -4202,35 +4227,35 @@ Online_Loot::GetContentCreatorCode
   local_1c0._8_4_ = -1;
   auStack_190 = (undefined1  [16])0x0;
   local_1c0._16_16_ = (undefined1  [16])0x0;
-  if (param_3 == (char *)0x0) {
+  if (code == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x863,
                        ASSERT_TYPE_ASSERT,"(code)","%s");
   }
-  *param_2 = 0;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_180,param_1,SVar2,STATSGROUP_NONGAME);
+  *expiry_time = 0;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_180,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
-    pDVar3 = DDL_GetRootState(&local_150,local_180.def);
-    local_1a0[0] = pDVar3->isValid;
-    local_1a0._1_3_ = *(undefined3 *)&pDVar3->field_0x1;
-    local_1a0._4_4_ = pDVar3->offset;
-    local_1a0._8_4_ = pDVar3->arrayIndex;
-    local_1a0._12_4_ = *(undefined4 *)&pDVar3->field_0xc;
-    auStack_190._0_8_ = pDVar3->member;
-    auStack_190._8_8_ = pDVar3->ddlDef;
-    pcVar4 = va("nonGameData.influencerCode");
-    Com_ParseNavStrings(pcVar4,local_128,0x20,local_1c8);
+    pDVar2 = DDL_GetRootState(&local_150,local_180.def);
+    local_1a0[0] = pDVar2->isValid;
+    local_1a0._1_3_ = *(undefined3 *)&pDVar2->field_0x1;
+    local_1a0._4_4_ = pDVar2->offset;
+    local_1a0._8_4_ = pDVar2->arrayIndex;
+    local_1a0._12_4_ = *(undefined4 *)&pDVar2->field_0xc;
+    auStack_190._0_8_ = pDVar2->member;
+    auStack_190._8_8_ = pDVar2->ddlDef;
+    pcVar3 = ::va("nonGameData.influencerCode");
+    Com_ParseNavStrings(pcVar3,local_128,0x20,local_1c8);
     bVar1 = DDL_MoveToPath((DDLState *)local_1a0,(DDLState *)local_1c0,local_1c8[0],local_128);
     if (bVar1) {
-      pcVar4 = DDL_GetString((DDLState *)local_1c0,&local_180);
-      Core_strcpy_truncate(param_3,(longlong)param_4,pcVar4);
-      pcVar4 = va("nonGameData.influencerCodeTime");
-      Com_ParseNavStrings(pcVar4,local_128,0x20,local_1c8);
+      pcVar3 = DDL_GetString((DDLState *)local_1c0,&local_180);
+      Core_strcpy_truncate(code,(longlong)code_length,pcVar3);
+      pcVar3 = ::va("nonGameData.influencerCodeTime");
+      Com_ParseNavStrings(pcVar3,local_128,0x20,local_1c8);
       bVar1 = DDL_MoveToPath((DDLState *)local_1a0,(DDLState *)local_1c0,local_1c8[0],local_128);
       if (bVar1) {
-        uVar5 = DDL_GetUInt64((DDLState *)local_1c0,&local_180);
-        *param_2 = uVar5;
+        uVar4 = DDL_GetUInt64((DDLState *)local_1c0,&local_180);
+        *expiry_time = uVar4;
         return true;
       }
     }
@@ -4243,53 +4268,53 @@ Online_Loot::GetContentCreatorCode
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetInventory(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetInventory(lua_State *luaVM)
 
 {
-  uint uVar1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  double dVar5;
+  uint narray;
+  int iVar1;
+  LocalClientNum_t LVar2;
+  uint n;
+  double dVar3;
   
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 1) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetInventory( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetInventory( <controller> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 == 0) {
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetInventory( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetInventory( <controller> )\n");
   }
-  dVar5 = lua_tonumber(param_1,1);
-  LVar3 = CL_Mgr_GetClientFromController((int)dVar5);
-  uVar1 = Online_Loot::s_instance.m_numInventoryItems[(int)LVar3];
-  lua_createtable(param_1,uVar1,0);
-  uVar4 = 0;
-  if (uVar1 != 0) {
+  dVar3 = lua_tonumber(luaVM,1);
+  LVar2 = CL_Mgr_GetClientFromController((int)dVar3);
+  narray = Online_Loot::s_instance.m_numInventoryItems[(int)LVar2];
+  lua_createtable(luaVM,narray,0);
+  n = 0;
+  if (narray != 0) {
     do {
-      LVar3 = CL_Mgr_GetClientFromController((int)dVar5);
-      if (14999 < uVar4) {
+      LVar2 = CL_Mgr_GetClientFromController((int)dVar3);
+      if (14999 < n) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_loot.cpp",0x334,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 15000 )",
                            "index doesn\'t index MAX_INVENTORY_RESULTS\n\t%i not in [0, %i)");
       }
-      lua_pushinteger(param_1,(ulonglong)
-                              Online_Loot::s_instance.m_inventoryClientItems[(int)LVar3][(int)uVar4]
-                              .m_itemId);
-      uVar4 = uVar4 + 1;
-      lua_rawseti(param_1,-2,uVar4);
-    } while (uVar4 < uVar1);
+      lua_pushinteger(luaVM,(ulonglong)
+                            Online_Loot::s_instance.m_inventoryClientItems[(int)LVar2][(int)n].
+                            m_itemId);
+      n = n + 1;
+      lua_rawseti(luaVM,-2,n);
+    } while (n < narray);
   }
-  iVar2 = lua_gettop(param_1);
-  if (0 < iVar2) {
+  iVar1 = lua_gettop(luaVM);
+  if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -4299,36 +4324,36 @@ int __cdecl LUI_CoD_LuaCall_GetInventory(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GiveLoot(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GiveLoot(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GiveLoot( <controller><total_loot_items> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GiveLoot( <controller><total_loot_items> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GiveLoot( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GiveLoot( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GiveLoot( <id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GiveLoot( <id> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  dVar3 = lua_tonumber(param_1,2);
+  dVar2 = lua_tonumber(luaVM,1);
+  dVar3 = lua_tonumber(luaVM,2);
   Online_Loot::GiveItemToUser(&Online_Loot::s_instance,(int)dVar2,(int)dVar3);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4341,7 +4366,7 @@ int __cdecl LUI_CoD_LuaCall_GiveLoot(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsOwned(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsOwned(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
@@ -4350,23 +4375,23 @@ int __cdecl LUI_CoD_LuaCall_IsOwned(lua_State *param_1)
   double dVar4;
   double dVar5;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Need 2 parameters. USAGE: Loot.IsOwned( <controller><id> )\n");
+    luaL_error(luaVM,"Need 2 parameters. USAGE: Loot.IsOwned( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Param 1 is not a number. USAGE: Loot.IsOwned( <controller><id> )\n");
+    luaL_error(luaVM,"Param 1 is not a number. USAGE: Loot.IsOwned( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"Param 2 is not a number. USAGE: Loot.IsOwned( <controller><id> )\n");
+    luaL_error(luaVM,"Param 2 is not a number. USAGE: Loot.IsOwned( <controller><id> )\n");
   }
-  dVar4 = lua_tonumber(param_1,1);
-  dVar5 = lua_tonumber(param_1,2);
+  dVar4 = lua_tonumber(luaVM,1);
+  dVar5 = lua_tonumber(luaVM,2);
   pdVar1 = DVARBOOL_unlock_all_loot;
   if (DVARBOOL_unlock_all_loot == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4380,12 +4405,12 @@ int __cdecl LUI_CoD_LuaCall_IsOwned(lua_State *param_1)
   else {
     uVar3 = Online_Loot::GetItemQuantity(&Online_Loot::s_instance,(int)dVar4,(uint)(longlong)dVar5);
   }
-  lua_pushnumber(param_1,(double)(int)uVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,(double)(int)uVar3);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4397,43 +4422,43 @@ int __cdecl LUI_CoD_LuaCall_IsOwned(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_PurchaseItem(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_PurchaseItem(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.PurchaseItem( <controller><item_id><dlc> )\n");
+    luaL_error(luaVM,"USAGE: Loot.PurchaseItem( <controller><item_id><dlc> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.PurchaseItem( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.PurchaseItem( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.PurchaseItem( <item_id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.PurchaseItem( <item_id> )\n");
   }
-  iVar1 = lua_type(param_1,3);
+  iVar1 = lua_type(luaVM,3);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.PurchaseItem( <dlc> )\n");
+    luaL_error(luaVM,"USAGE: Loot.PurchaseItem( <dlc> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  dVar3 = lua_tonumber(param_1,2);
-  iVar1 = lua_toboolean(param_1,3);
+  dVar2 = lua_tonumber(luaVM,1);
+  dVar3 = lua_tonumber(luaVM,2);
+  iVar1 = lua_toboolean(luaVM,3);
   Com_Printf(0x19,"PurchaseItem() - Starting to purchase item %d!\n");
   Online_Loot::PurchaseItem(&Online_Loot::s_instance,(int)dVar2,(int)dVar3,iVar1 != 0);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4445,29 +4470,29 @@ int __cdecl LUI_CoD_LuaCall_PurchaseItem(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_DeleteInventory(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_DeleteInventory(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.DeleteInventory( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.DeleteInventory( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.DeleteInventory( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.DeleteInventory( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
+  dVar2 = lua_tonumber(luaVM,1);
   Online_Loot::DeleteInventory(&Online_Loot::s_instance,(int)dVar2);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4477,26 +4502,26 @@ int __cdecl LUI_CoD_LuaCall_DeleteInventory(lua_State *param_1)
 
 // 14267A780  LUI_CoD_LuaCall_UseDoubleXPToken  (online/online_loot.cpp:2322)
 
-int __cdecl LUI_CoD_LuaCall_UseDoubleXPToken(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_UseDoubleXPToken(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.UseDoubleXPToken( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.UseDoubleXPToken( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.UseDoubleXPToken( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.UseDoubleXPToken( <controller> )\n");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4506,18 +4531,18 @@ int __cdecl LUI_CoD_LuaCall_UseDoubleXPToken(lua_State *param_1)
 
 // 14267A810  LUI_CoD_LuaCall_GetCategoryNewIDs  (online/online_loot.cpp:2331)
 
-int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetCategoryNewIDs_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetCategoryNewIDs_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4531,7 +4556,7 @@ int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs_impl(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -4563,24 +4588,24 @@ int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs_impl(lua_State *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_1b0 = param_1;
-  iVar3 = lua_gettop(param_1);
+  local_1b0 = luaVM;
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetCategoryNewIDs( <controller><ref> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetCategoryNewIDs( <controller><ref> )\n");
   }
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetCategoryNewIDs( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetCategoryNewIDs( <controller> )\n");
   }
-  iVar3 = lua_isstring(param_1,2);
+  iVar3 = lua_isstring(luaVM,2);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetCategoryNewIDs( <ref> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetCategoryNewIDs( <ref> )\n");
   }
-  dVar14 = lua_tonumber(param_1,1);
-  pcVar7 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  dVar14 = lua_tonumber(luaVM,1);
+  pcVar7 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   pcVar11 = (char *)0x0;
   local_1a8._0_8_ = ((ulonglong)local_1a8._0_8_ >> 8 & 0xffffff) << 8;
   auStack_198 = (undefined1  [16])0x0;
@@ -4594,7 +4619,7 @@ int __cdecl LUI_CoD_LuaCall_GetCategoryNewIDs_impl(lua_State *param_1)
                        ASSERT_TYPE_ASSERT,"(lootTable)","%s");
   }
   iVar3 = StringTable_GetRowCount(local_1c8);
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   bVar1 = false;
   iVar4 = strcmp(pcVar7,"playercards");
   pcVar8 = pcVar11;
@@ -4645,7 +4670,7 @@ LAB_14267e6a4:
         }
         iVar13 = iVar13 + 1;
         puVar12 = puVar12 + 1;
-        param_1 = local_1b0;
+        luaVM = local_1b0;
       } while (iVar13 < 0x20);
     }
     uVar5 = (uint)pcVar11;
@@ -4666,10 +4691,10 @@ LAB_14267e6a4:
       if ((local_138[iVar13] >> (uVar5 & 0x1f) & 1) != 0) {
         pcVar11 = StringTable_GetColumnValueForRow(local_1c8,uVar5,0);
         iVar13 = atoi(pcVar11);
-        lua_pushinteger(param_1,(longlong)iVar13);
+        lua_pushinteger(luaVM,(longlong)iVar13);
         uVar6 = (int)pcVar7 + 1;
         pcVar7 = (char *)(ulonglong)uVar6;
-        lua_rawseti(param_1,-2,uVar6);
+        lua_rawseti(luaVM,-2,uVar6);
       }
       uVar5 = uVar5 + 1;
       pcVar11 = (char *)(ulonglong)uVar5;
@@ -4690,38 +4715,38 @@ LAB_14267e6a4:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsCategoryNew(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsCategoryNew(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  double dVar4;
+  char *ref;
+  double dVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsCategoryNew( <controller><ref> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsCategoryNew( <controller><ref> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsCategoryNew( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsCategoryNew( <controller> )\n");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsCategoryNew( <ref> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsCategoryNew( <ref> )\n");
   }
-  dVar4 = lua_tonumber(param_1,1);
-  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  bVar1 = Online_Loot::NewOrClearCategory(&Online_Loot::s_instance,(int)dVar4,pcVar3,false);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  dVar3 = lua_tonumber(luaVM,1);
+  ref = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  bVar1 = Online_Loot::NewOrClearCategory(&Online_Loot::s_instance,(int)dVar3,ref,false);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4733,36 +4758,36 @@ int __cdecl LUI_CoD_LuaCall_IsCategoryNew(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_ClearCategoryNew(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ClearCategoryNew(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  double dVar3;
+  char *ref;
+  double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ClearCategoryNew( <controller><ref> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ClearCategoryNew( <controller><ref> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ClearCategoryNew( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ClearCategoryNew( <controller> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ClearCategoryNew( <ref> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ClearCategoryNew( <ref> )\n");
   }
-  dVar3 = lua_tonumber(param_1,1);
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  Online_Loot::NewOrClearCategory(&Online_Loot::s_instance,(int)dVar3,pcVar2,true);
-  iVar1 = lua_gettop(param_1);
+  dVar2 = lua_tonumber(luaVM,1);
+  ref = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  Online_Loot::NewOrClearCategory(&Online_Loot::s_instance,(int)dVar2,ref,true);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4774,53 +4799,53 @@ int __cdecl LUI_CoD_LuaCall_ClearCategoryNew(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsLootNew(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsLootNew(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint b;
+  double dVar3;
   double dVar4;
-  double dVar5;
   uint local_res10 [2];
   uint local_res18 [2];
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsNew( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsNew( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsNew( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsNew( <controller> )\n");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsNew( <id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsNew( <id> )\n");
   }
-  dVar4 = lua_tonumber(param_1,1);
-  dVar5 = lua_tonumber(param_1,2);
+  dVar3 = lua_tonumber(luaVM,1);
+  dVar4 = lua_tonumber(luaVM,2);
   local_58[0] = false;
   local_58._8_4_ = -1;
-  uVar3 = 0;
+  b = 0;
   local_58._4_4_ = 0;
   local_58._16_16_ = (undefined1  [16])0x0;
   bVar1 = Online_Loot::GetIsNewBitmask
-                    (&Online_Loot::s_instance,(int)dVar4,(int)dVar5,(DDLState *)local_58,&local_38,
+                    (&Online_Loot::s_instance,(int)dVar3,(int)dVar4,(DDLState *)local_58,&local_38,
                      local_res18,(int *)local_res10);
   if (bVar1) {
-    uVar3 = (uint)((local_res18[0] >> (local_res10[0] & 0x1f) & 1) != 0);
+    b = (uint)((local_res18[0] >> (local_res10[0] & 0x1f) & 1) != 0);
   }
-  lua_pushboolean(param_1,uVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4832,7 +4857,7 @@ int __cdecl LUI_CoD_LuaCall_IsLootNew(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_ClearLootNew(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ClearLootNew(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -4844,23 +4869,23 @@ int __cdecl LUI_CoD_LuaCall_ClearLootNew(lua_State *param_1)
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ClearNew( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ClearNew( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ClearNew( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ClearNew( <controller> )\n");
   }
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ClearNew( <id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ClearNew( <id> )\n");
   }
-  dVar3 = lua_tonumber(param_1,1);
-  dVar4 = lua_tonumber(param_1,2);
+  dVar3 = lua_tonumber(luaVM,1);
+  dVar4 = lua_tonumber(luaVM,2);
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
@@ -4871,11 +4896,11 @@ int __cdecl LUI_CoD_LuaCall_ClearLootNew(lua_State *param_1)
   if (bVar1) {
     DDL_SetInt((DDLState *)local_58,&local_38,local_res18[0] & ~(1 << (local_res10[0] & 0x1f)));
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4887,36 +4912,36 @@ int __cdecl LUI_CoD_LuaCall_ClearLootNew(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_SetLootAsNew(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetLootAsNew(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.SetAsNew( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.SetAsNew( <controller><id> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.SetAsNew( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.SetAsNew( <controller> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.SetAsNew( <id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.SetAsNew( <id> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  dVar3 = lua_tonumber(param_1,2);
+  dVar2 = lua_tonumber(luaVM,1);
+  dVar3 = lua_tonumber(luaVM,2);
   Online_Loot::AddToLastLootDrops(&Online_Loot::s_instance,(int)dVar2,(int)dVar3);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4927,7 +4952,7 @@ int __cdecl LUI_CoD_LuaCall_SetLootAsNew(lua_State *param_1)
 // 14267AF20  LUI_CoD_LuaCall_InvalidLootError  (online/online_loot.cpp:2551)
 // global DVARBOOL_enable_loot_error_popups 150a513f8 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_CoD_LuaCall_InvalidLootError(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_InvalidLootError(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
@@ -4941,24 +4966,24 @@ int __cdecl LUI_CoD_LuaCall_InvalidLootError(lua_State *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_enable_loot_error_popups);
   if ((pdVar1->current).enabled != false) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     if (iVar2 == 1) {
-      iVar2 = lua_isnumber(param_1,1);
+      iVar2 = lua_isnumber(luaVM,1);
       if (iVar2 != 0) {
-        lui_tointeger32(param_1,1);
+        lui_tointeger32(luaVM,1);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1444b1e88);
         goto LAB_14267afdb;
       }
     }
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.InvalidLootError( <id> )\n");
+    luaL_error(luaVM,"USAGE: Loot.InvalidLootError( <id> )\n");
   }
 LAB_14267afdb:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4968,18 +4993,18 @@ LAB_14267afdb:
 
 // 14267B050  LUI_CoD_LuaCall_GetRangeDetails  (online/online_loot.cpp:2575)
 
-int __cdecl LUI_CoD_LuaCall_GetRangeDetails(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRangeDetails(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_CoD_LuaCall_GetRangeDetails_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_CoD_LuaCall_GetRangeDetails_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4992,7 +5017,7 @@ int __cdecl LUI_CoD_LuaCall_GetRangeDetails(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetRangeDetails_impl(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRangeDetails_impl(lua_State *luaVM)
 
 {
   uint uVar1;
@@ -5004,30 +5029,30 @@ int __cdecl LUI_CoD_LuaCall_GetRangeDetails_impl(lua_State *param_1)
   double dVar7;
   double dVar8;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetRangeDetails( <controller><start><end> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetRangeDetails( <controller><start><end> )\n");
   }
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetRangeDetails( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetRangeDetails( <controller> )\n");
   }
-  iVar3 = lua_isstring(param_1,2);
+  iVar3 = lua_isstring(luaVM,2);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetRangeDetails( <start> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetRangeDetails( <start> )\n");
   }
-  iVar3 = lua_isstring(param_1,3);
+  iVar3 = lua_isstring(luaVM,3);
   if (iVar3 != 0) {
-    dVar6 = lua_tonumber(param_1,1);
-    dVar7 = lua_tonumber(param_1,2);
-    dVar8 = lua_tonumber(param_1,3);
+    dVar6 = lua_tonumber(luaVM,1);
+    dVar7 = lua_tonumber(luaVM,2);
+    dVar8 = lua_tonumber(luaVM,3);
     LVar4 = CL_Mgr_GetClientFromController((int)dVar6);
     iVar3 = 1;
     uVar1 = Online_Loot::s_instance.m_numInventoryItems[(int)LVar4];
-    lua_createtable(param_1,0,0);
+    lua_createtable(luaVM,0,0);
     LUI_BeginTable("items",LUI_luaVM);
     uVar5 = 0;
     if (uVar1 != 0) {
@@ -5041,13 +5066,13 @@ int __cdecl LUI_CoD_LuaCall_GetRangeDetails_impl(lua_State *param_1)
         }
         uVar2 = Online_Loot::s_instance.m_inventoryClientItems[(int)LVar4][(int)uVar5].m_itemId;
         if (((uint)(longlong)dVar7 <= uVar2) && (uVar2 <= (uint)(longlong)dVar8)) {
-          LUI_BeginTable((longlong)iVar3,param_1);
+          LUI_BeginTable((longlong)iVar3,luaVM);
           LUI_SetTableInt("ID",(ulonglong)
                                Online_Loot::s_instance.m_inventoryClientItems[(int)LVar4]
-                               [(int)uVar5].m_itemId,param_1);
+                               [(int)uVar5].m_itemId,luaVM);
           LUI_SetTableInt("Amount",(ulonglong)
                                    Online_Loot::s_instance.m_inventoryClientItems[(int)LVar4]
-                                   [(int)uVar5].m_itemQuantity,param_1);
+                                   [(int)uVar5].m_itemQuantity,luaVM);
           LUI_EndTable(LUI_luaVM);
           iVar3 = iVar3 + 1;
         }
@@ -5058,7 +5083,7 @@ int __cdecl LUI_CoD_LuaCall_GetRangeDetails_impl(lua_State *param_1)
     return 1;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Loot.GetRangeDetails( <end> )\n");
+  luaL_error(luaVM,"USAGE: Loot.GetRangeDetails( <end> )\n");
 }
 
 
@@ -5066,46 +5091,45 @@ int __cdecl LUI_CoD_LuaCall_GetRangeDetails_impl(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetNewTournamentRewards(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetNewTournamentRewards(lua_State *luaVM)
 
 {
-  uint uVar1;
-  int iVar2;
-  uint uVar3;
-  double dVar4;
+  uint narray;
+  int iVar1;
+  uint n;
+  double dVar2;
   
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 != 1) {
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetNewTournamentRewards( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetNewTournamentRewards( <controller> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
-  if (iVar2 != 0) {
-    dVar4 = lua_tonumber(param_1,1);
-    uVar1 = Online_Loot::s_instance.m_tournamentRewardAmount[(int)dVar4];
-    lua_createtable(param_1,uVar1,0);
-    uVar3 = 0;
-    if (uVar1 != 0) {
+  iVar1 = lua_isnumber(luaVM,1);
+  if (iVar1 != 0) {
+    dVar2 = lua_tonumber(luaVM,1);
+    narray = Online_Loot::s_instance.m_tournamentRewardAmount[(int)dVar2];
+    lua_createtable(luaVM,narray,0);
+    n = 0;
+    if (narray != 0) {
       do {
-        lua_pushinteger(param_1,(longlong)
-                                Online_Loot::s_instance.m_tournamentRewards[(int)dVar4][(int)uVar3])
-        ;
-        uVar3 = uVar3 + 1;
-        lua_rawseti(param_1,-2,uVar3);
-      } while (uVar3 < uVar1);
+        lua_pushinteger(luaVM,(longlong)
+                              Online_Loot::s_instance.m_tournamentRewards[(int)dVar2][(int)n]);
+        n = n + 1;
+        lua_rawseti(luaVM,-2,n);
+      } while (n < narray);
     }
-    iVar2 = lua_gettop(param_1);
-    if (0 < iVar2) {
+    iVar1 = lua_gettop(luaVM);
+    if (0 < iVar1) {
       return 1;
     }
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Loot.GetNewTournamentRewards( <controller> )\n");
+  luaL_error(luaVM,"USAGE: Loot.GetNewTournamentRewards( <controller> )\n");
 }
 
 
@@ -5113,38 +5137,38 @@ int __cdecl LUI_CoD_LuaCall_GetNewTournamentRewards(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_ValidateAndStoreContentCreator(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ValidateAndStoreContentCreator(lua_State *luaVM)
 
 {
   int iVar1;
   CONTENT_CREATOR_ERROR CVar2;
-  char *pcVar3;
-  double dVar4;
+  char *code;
+  double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ValidateAndStoreContentCreator( <controller><code> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ValidateAndStoreContentCreator( <controller><code> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ValidateAndStoreContentCreator( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ValidateAndStoreContentCreator( <controller> )\n");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.ValidateAndStoreContentCreator( <code> )\n");
+    luaL_error(luaVM,"USAGE: Loot.ValidateAndStoreContentCreator( <code> )\n");
   }
-  dVar4 = lua_tonumber(param_1,1);
-  pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  CVar2 = Online_Loot::ValidateContentCreator(&Online_Loot::s_instance,(int)dVar4,pcVar3);
-  lua_pushinteger(param_1,(longlong)(int)CVar2);
-  iVar1 = lua_gettop(param_1);
+  dVar3 = lua_tonumber(luaVM,1);
+  code = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  CVar2 = Online_Loot::ValidateContentCreator(&Online_Loot::s_instance,(int)dVar3,code);
+  lua_pushinteger(luaVM,(longlong)(int)CVar2);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5158,18 +5182,18 @@ int __cdecl LUI_CoD_LuaCall_ValidateAndStoreContentCreator(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_IsContentCreatorCodeExpired(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_IsContentCreatorCodeExpired(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  StatsSource SVar3;
-  uint uVar4;
-  DDLState *pDVar5;
-  char *pcVar6;
-  ulong64 uVar7;
-  int iVar8;
-  double dVar9;
+  StatsSource statsSource;
+  uint uVar3;
+  DDLState *pDVar4;
+  char *pcVar5;
+  ulong64 uVar6;
+  int iVar7;
+  double dVar8;
   undefined1 auStack_2d8 [32];
   int local_2b8;
   int local_2b4;
@@ -5183,18 +5207,18 @@ int __cdecl LUI_CoD_LuaCall_IsContentCreatorCodeExpired(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_2d8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsContentCreatorCodeExpired( <controller><code> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsContentCreatorCodeExpired( <controller><code> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.IsContentCreatorCodeExpired( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.IsContentCreatorCodeExpired( <controller> )\n");
   }
-  dVar9 = lua_tonumber(param_1,1);
-  iVar8 = 0;
+  dVar8 = lua_tonumber(luaVM,1);
+  iVar7 = 0;
   local_2b0[0] = false;
   local_2b0._4_4_ = 0;
   local_2b0._16_16_ = (undefined1  [16])0x0;
@@ -5202,28 +5226,28 @@ int __cdecl LUI_CoD_LuaCall_IsContentCreatorCodeExpired(lua_State *param_1)
   local_2b0._8_4_ = -1;
   local_290._0_8_ = ((ulonglong)local_290._0_8_ >> 8 & 0xffffff) << 8;
   local_290._8_4_ = -1;
-  SVar3 = LiveStorage_GetActiveStatsSource((int)dVar9);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_270,(int)dVar9,SVar3,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource((int)dVar8);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_270,(int)dVar8,statsSource,STATSGROUP_NONGAME);
   iVar2 = 0;
   if (bVar1) {
-    pDVar5 = DDL_GetRootState(&local_240,local_270.def);
-    local_290[0] = pDVar5->isValid;
-    local_290._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
-    local_290._4_4_ = pDVar5->offset;
-    local_290._8_4_ = pDVar5->arrayIndex;
-    local_290._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
-    auStack_280._0_8_ = pDVar5->member;
-    auStack_280._8_8_ = pDVar5->ddlDef;
-    pcVar6 = va("nonGameData.influencerCodeTime");
-    Com_ParseNavStrings(pcVar6,local_218,0x20,&local_2b8);
+    pDVar4 = DDL_GetRootState(&local_240,local_270.def);
+    local_290[0] = pDVar4->isValid;
+    local_290._1_3_ = *(undefined3 *)&pDVar4->field_0x1;
+    local_290._4_4_ = pDVar4->offset;
+    local_290._8_4_ = pDVar4->arrayIndex;
+    local_290._12_4_ = *(undefined4 *)&pDVar4->field_0xc;
+    auStack_280._0_8_ = pDVar4->member;
+    auStack_280._8_8_ = pDVar4->ddlDef;
+    pcVar5 = va("nonGameData.influencerCodeTime");
+    Com_ParseNavStrings(pcVar5,local_218,0x20,&local_2b8);
     bVar1 = DDL_MoveToPath((DDLState *)local_290,(DDLState *)local_2b0,local_2b8,local_218);
-    iVar2 = iVar8;
+    iVar2 = iVar7;
     if (bVar1) {
-      uVar7 = DDL_GetUInt64((DDLState *)local_2b0,&local_270);
-      uVar4 = LiveStorage_GetUTC();
-      if (uVar7 < uVar4) {
-        pcVar6 = va("nonGameData.influencerCode");
-        Com_ParseNavStrings(pcVar6,local_118,0x20,&local_2b4);
+      uVar6 = DDL_GetUInt64((DDLState *)local_2b0,&local_270);
+      uVar3 = LiveStorage_GetUTC();
+      if (uVar6 < uVar3) {
+        pcVar5 = va("nonGameData.influencerCode");
+        Com_ParseNavStrings(pcVar5,local_118,0x20,&local_2b4);
         bVar1 = DDL_MoveToPath((DDLState *)local_290,(DDLState *)local_2b0,local_2b4,local_118);
         if (bVar1) {
           DDL_SetString((DDLState *)local_2b0,&local_270,"");
@@ -5232,12 +5256,12 @@ int __cdecl LUI_CoD_LuaCall_IsContentCreatorCodeExpired(lua_State *param_1)
       }
     }
   }
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5251,7 +5275,7 @@ int __cdecl LUI_CoD_LuaCall_IsContentCreatorCodeExpired(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetContentCreatorCode(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetContentCreatorCode(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5264,32 +5288,32 @@ int __cdecl LUI_CoD_LuaCall_GetContentCreatorCode(lua_State *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetContentCreatorCode( <controller><code> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetContentCreatorCode( <controller><code> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Loot.GetContentCreatorCode( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Loot.GetContentCreatorCode( <controller> )\n");
   }
-  dVar4 = lua_tonumber(param_1,1);
+  dVar4 = lua_tonumber(luaVM,1);
   bVar1 = Online_Loot::GetContentCreatorCode
                     (&Online_Loot::s_instance,(int)dVar4,local_68,local_58,0x40);
   if (bVar1) {
-    lua_pushinteger(param_1,local_68[0]);
-    lua_pushstring(param_1,local_58);
+    lua_pushinteger(luaVM,local_68[0]);
+    lua_pushstring(luaVM,local_58);
     iVar2 = 2;
   }
   else {
     iVar2 = 0;
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -5301,11 +5325,11 @@ int __cdecl LUI_CoD_LuaCall_GetContentCreatorCode(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall Online_Loot::RegisterLuaFunctions(Online_Loot *this,lua_State *param_1)
+void __thiscall Online_Loot::RegisterLuaFunctions(Online_Loot *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Loot",Loot_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Loot",Loot_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

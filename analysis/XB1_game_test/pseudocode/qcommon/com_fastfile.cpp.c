@@ -35,7 +35,7 @@ uint __thiscall ComFastFileZoneList::GetCount(ComFastFileZoneList *this)
 
 // 140F4DA40  Add  (qcommon/com_fastfile_zonelist.h:150)
 
-void __thiscall ComFastFileZoneList::Add(ComFastFileZoneList *this,char *param_1,ulong64 param_2)
+void __thiscall ComFastFileZoneList::Add(ComFastFileZoneList *this,char *zoneName,ulong64 estimate)
 
 {
   ComFastFileZoneEntry *pCVar1;
@@ -46,8 +46,8 @@ void __thiscall ComFastFileZoneList::Add(ComFastFileZoneList *this,char *param_1
   do {
     if (((ComFastFileZoneEntry *)pCVar1->name)->name[0] == '\0') {
       if (uVar2 < 3) {
-        Core_strcpy(this->m_zones[uVar2].name,0x40,param_1);
-        this->m_zones[uVar2].sizeEstimate = param_2;
+        Core_strcpy(this->m_zones[uVar2].name,0x40,zoneName);
+        this->m_zones[uVar2].sizeEstimate = estimate;
         return;
       }
       break;
@@ -86,10 +86,10 @@ LAB_140f584ba:
   }
   if (uVar1 != 1) {
     if (uVar1 != 2) {
-      pcVar2 = va("%s,%s,%s");
+      pcVar2 = ::va("%s,%s,%s");
       return pcVar2;
     }
-    pcVar2 = va("%s,%s");
+    pcVar2 = ::va("%s,%s");
     return pcVar2;
   }
   return (char *)this;
@@ -117,10 +117,10 @@ void __cdecl _dynamic_initializer_for__s_fastfileLoadModules__(void)
 
 // 140F50030  Com_FastFile_GetRootModule  (qcommon/com_fastfile.cpp:479)
 
-ComFastFileLoadModule * __cdecl Com_FastFile_GetRootModule(ComFastFileCategory param_1)
+ComFastFileLoadModule * __cdecl Com_FastFile_GetRootModule(ComFastFileCategory category)
 
 {
-  if (GAME < param_1) {
+  if (GAME < category) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,
@@ -129,22 +129,22 @@ ComFastFileLoadModule * __cdecl Com_FastFile_GetRootModule(ComFastFileCategory p
                        "static_cast<uint>( category ) doesn\'t index static_cast<uint>( ComFastFileCategory::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_fastfileRootModules[param_1] == (ComFastFileLoadModule *)0x0) {
+  if (s_fastfileRootModules[category] == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x1e1,
                        ASSERT_TYPE_ASSERT,
                        "(s_fastfileRootModules[static_cast<uint>( category )] != nullptr)","%s");
   }
-  return s_fastfileRootModules[param_1];
+  return s_fastfileRootModules[category];
 }
 
 
 // 140F4FE20  Com_FastFile_GetModule  (qcommon/com_fastfile.cpp:488)
 
-ComFastFileLoadModule * __cdecl Com_FastFile_GetModule(ComFastFileModuleType param_1)
+ComFastFileLoadModule * __cdecl Com_FastFile_GetModule(ComFastFileModuleType moduleType)
 
 {
-  if (PRELOAD_FRONTEND < param_1) {
+  if (PRELOAD_FRONTEND < moduleType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,
@@ -153,7 +153,7 @@ ComFastFileLoadModule * __cdecl Com_FastFile_GetModule(ComFastFileModuleType par
                        "static_cast<uint>( moduleType ) doesn\'t index static_cast<uint>( ComFastFileModuleType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  return s_fastfileLoadModules + param_1;
+  return s_fastfileLoadModules + moduleType;
 }
 
 
@@ -284,18 +284,18 @@ bool __cdecl Com_FastFile_ShouldPauseCommonFastfiles(void)
 
 // 140F510D0  Com_FastFile_LoadError  (qcommon/com_fastfile.cpp:585)
 
-void __cdecl Com_FastFile_LoadError(ComFastFileZoneList *param_1,char *param_2)
+void __cdecl Com_FastFile_LoadError(ComFastFileZoneList *names,char *failureText)
 
 {
   bool bVar1;
   
-  if ((param_2 == (char *)0x0) || (*param_2 == '\0')) {
+  if ((failureText == (char *)0x0) || (*failureText == '\0')) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  ComFastFileZoneList::GetDebugText(param_1);
+  ComFastFileZoneList::GetDebugText(names);
   if (!bVar1) {
     Sys_Error((ObfuscateErrorText)0x143ed8c18);
     return;
@@ -309,32 +309,33 @@ void __cdecl Com_FastFile_LoadError(ComFastFileZoneList *param_1,char *param_2)
 
 void __cdecl
 Com_FastFile_AddLoadZone
-          (DB_FastfileInfo *param_1,ulong64 *param_2,uint *param_3,uint param_4,char *param_5,
-          ulong64 param_6,uint param_7,DB_FastFileFailureMode param_8)
+          (DB_FastfileInfo *requests,ulong64 *requestSizeEstimates,uint *currentRequestCount,
+          uint maxRequestCount,char *zoneName,ulong64 zoneSizeEstimate,uint zoneFlags,
+          DB_FastFileFailureMode failureMode)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (DB_FastfileInfo *)0x0) {
+  if (requests == (DB_FastfileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x2db,
                        ASSERT_TYPE_ASSERT,"(requests)","%s");
   }
-  if (param_2 == (ulong64 *)0x0) {
+  if (requestSizeEstimates == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(requestSizeEstimates)","%s");
   }
-  if (param_4 != 0x14) {
+  if (maxRequestCount != 0x14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x2dd,
                        ASSERT_TYPE_ASSERT,"(maxRequestCount == FASTFILE_MAX_LOAD_REQUESTS)","%s");
   }
-  if (param_7 != 0) {
-    if (((param_7 & 0x100000) == 0) && (uVar2 = 0, *param_3 != 0)) {
+  if (zoneFlags != 0) {
+    if (((zoneFlags & 0x100000) == 0) && (uVar2 = 0, *currentRequestCount != 0)) {
       do {
-        if ((param_1[uVar2].zoneFlags & 0x100000) != 0) {
+        if ((requests[uVar2].zoneFlags & 0x100000) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x2e5
                              ,ASSERT_TYPE_ASSERT,
@@ -344,9 +345,9 @@ Com_FastFile_AddLoadZone
         }
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
-      } while (uVar1 < *param_3);
+      } while (uVar1 < *currentRequestCount);
     }
-    uVar1 = *param_3;
+    uVar1 = *currentRequestCount;
     if (0x13 < uVar1) {
       if (uVar1 != 0x14) {
                     /* WARNING: Subroutine does not return */
@@ -355,18 +356,18 @@ Com_FastFile_AddLoadZone
                            "%s == %s\n\t%i, %i");
       }
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143ed9010);
-      uVar1 = *param_3;
+      uVar1 = *currentRequestCount;
     }
-    param_1[uVar1].name = param_5;
-    param_1[*param_3].zoneFlags = param_7;
-    param_1[*param_3].failureMode = param_8;
+    requests[uVar1].name = zoneName;
+    requests[*currentRequestCount].zoneFlags = zoneFlags;
+    requests[*currentRequestCount].failureMode = failureMode;
     uVar1 = 0xfffc;
-    if ((param_7 & 0x100000) == 0) {
+    if ((zoneFlags & 0x100000) == 0) {
       uVar1 = 0xffff;
     }
-    param_1[*param_3].priority = uVar1;
-    param_2[*param_3] = param_6;
-    *param_3 = *param_3 + 1;
+    requests[*currentRequestCount].priority = uVar1;
+    requestSizeEstimates[*currentRequestCount] = zoneSizeEstimate;
+    *currentRequestCount = *currentRequestCount + 1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -377,7 +378,7 @@ Com_FastFile_AddLoadZone
 
 // 140F517B0  Com_FastFile_OptionalLoadError  (qcommon/com_fastfile.cpp:860)
 
-void __cdecl Com_FastFile_OptionalLoadError(uint param_1,char *param_2)
+void __cdecl Com_FastFile_OptionalLoadError(uint zoneFlags,char *failureText)
 
 {
   char cVar1;
@@ -400,7 +401,7 @@ void __cdecl Com_FastFile_OptionalLoadError(uint param_1,char *param_2)
   lVar8 = 0x14b88faf0;
   lVar7 = 0xb;
   do {
-    if (((*(uint *)(lVar8 + -0x60) & param_1) != 0) &&
+    if (((*(uint *)(lVar8 + -0x60) & zoneFlags) != 0) &&
        (cVar1 = *(char *)(lVar8 + -0x5c), cVar1 != '\0')) {
       if ((cVar1 != '\x01') && (cVar1 != '\x03')) {
                     /* WARNING: Subroutine does not return */
@@ -445,11 +446,11 @@ LAB_140f518e5:
       ComFastFileLoadModule::SetState((ComFastFileLoadModule *)(lVar8 + -0x80),FAILED);
       pcVar5 = (char *)(lVar8 + 0x170);
       *(undefined4 *)(lVar8 + -0x58) = *(undefined4 *)(lVar8 + -0x80);
-      if (param_2 == (char *)0x0) {
+      if (failureText == (char *)0x0) {
         *pcVar5 = '\0';
       }
       else {
-        Core_strcpy(pcVar5,0x400,param_2);
+        Core_strcpy(pcVar5,0x400,failureText);
       }
       if (*(int *)(lVar8 + -0x50) == 0) {
         uVar6 = 0;
@@ -488,12 +489,12 @@ LAB_140f51a49:
 // 140F52D60  Com_FastFile_ResetLevelPreload  (qcommon/com_fastfile.cpp:873)
 // global s_fastfileLoadModules 14b8936e0 HighGlobal char (1)
 
-void __cdecl Com_FastFile_ResetLevelPreload(char *param_1)
+void __cdecl Com_FastFile_ResetLevelPreload(char *mapName)
 
 {
   bool bVar1;
   
-  bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,param_1);
+  bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,mapName);
   if (bVar1) {
     Com_Printf(0x1e,"ComFastFile: ResetLevelPreload()\n");
     ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 10);
@@ -990,7 +991,7 @@ void __thiscall ComFastFileInstallState::UpdateProgress(ComFastFileInstallState 
   dvar_t *pdVar1;
   GameModeType GVar2;
   bool bVar3;
-  char *pcVar4;
+  char *map;
   
   pdVar1 = DCONST_DVARBOOL_fastfileInstallTestEnabled;
   if (DCONST_DVARBOOL_fastfileInstallTestEnabled == (dvar_t *)0x0) {
@@ -1003,13 +1004,13 @@ void __thiscall ComFastFileInstallState::UpdateProgress(ComFastFileInstallState 
     GVar2 = Com_GameMode_GetActiveGameMode();
     if (GVar2 != NONE) {
       if (GVar2 == SP) {
-        pcVar4 = "sp";
+        map = "sp";
       }
       else if (GVar2 == MP) {
         bVar3 = Com_FastFile_IsAltLaunchMode();
-        pcVar4 = "_launch";
+        map = "_launch";
         if (!bVar3) {
-          pcVar4 = "mp";
+          map = "mp";
         }
       }
       else {
@@ -1019,9 +1020,9 @@ void __thiscall ComFastFileInstallState::UpdateProgress(ComFastFileInstallState 
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x446
                              ,ASSERT_TYPE_ASSERT,"","Unknown game mode %i");
         }
-        pcVar4 = "cp";
+        map = "cp";
       }
-      SI_CheckRequestedMap(pcVar4);
+      SI_CheckRequestedMap(map);
     }
     bVar3 = SI_CheckInstall(&this->m_progress,&this->m_secondsRemaining);
     this->m_installationPending = !bVar3;
@@ -1044,14 +1045,14 @@ void __thiscall ComFastFileInstallState::UpdateProgress(ComFastFileInstallState 
 // global s_fastFileInstallation 14b893bd0 HighGlobal long64 (8)
 // global s_fastFileInstallation 14b893bc8 HighGlobal bool (1)
 
-bool __cdecl Com_FastFile_CheckInstallInProgress(float *param_1,long64 *param_2)
+bool __cdecl Com_FastFile_CheckInstallInProgress(float *progress,long64 *secondsRemaining)
 
 {
-  if (param_1 != (float *)0x0) {
-    *param_1 = s_fastFileInstallation.m_progress;
+  if (progress != (float *)0x0) {
+    *progress = s_fastFileInstallation.m_progress;
   }
-  if (param_2 != (long64 *)0x0) {
-    *param_2 = s_fastFileInstallation.m_secondsRemaining;
+  if (secondsRemaining != (long64 *)0x0) {
+    *secondsRemaining = s_fastFileInstallation.m_secondsRemaining;
   }
   return s_fastFileInstallation.m_installationPending;
 }
@@ -1072,7 +1073,7 @@ void __cdecl Com_FastFile_SuspendInstall(void)
 
 // 140F533A0  Com_FastFile_SetGameGlobalModulesPaused  (qcommon/com_fastfile.cpp:1217)
 
-void __cdecl Com_FastFile_SetGameGlobalModulesPaused(bool param_1)
+void __cdecl Com_FastFile_SetGameGlobalModulesPaused(bool isPaused)
 
 {
   bool bVar1;
@@ -1082,7 +1083,7 @@ void __cdecl Com_FastFile_SetGameGlobalModulesPaused(bool param_1)
   longlong lVar5;
   ComFastFileModuleType *pCVar6;
   
-  if (param_1) {
+  if (isPaused) {
     pCVar6 = S_GAMEMODE_COMMON_PAUSABLE_MODULES;
     lVar5 = 4;
     do {
@@ -1120,7 +1121,7 @@ void __cdecl Com_FastFile_SetGameGlobalModulesPaused(bool param_1)
                         );
     }
     uVar3 = (ulonglong)*pCVar6;
-    if (s_fastfileLoadModules[uVar3].m_modulePaused != param_1) {
+    if (s_fastfileLoadModules[uVar3].m_modulePaused != isPaused) {
       pCVar4 = &s_fastfileLoadModules[uVar3].m_requestedZones;
       uVar2 = 0;
       do {
@@ -1142,7 +1143,7 @@ LAB_140f534fa:
       Com_Printf(0x1e,"ComFastFile: (%s) SetModulePaused: %i (was %i) (%s)\n");
     }
     pCVar6 = pCVar6 + 1;
-    *(bool *)(uVar3 * 0x5f0 + 0x14b88faa5) = param_1;
+    *(bool *)(uVar3 * 0x5f0 + 0x14b88faa5) = isPaused;
     lVar5 = lVar5 + -1;
     if (lVar5 == 0) {
       return;
@@ -1153,7 +1154,7 @@ LAB_140f534fa:
 
 // 140F53120  Com_FastFile_SetGameCommonModulesPaused  (qcommon/com_fastfile.cpp:1238)
 
-void __cdecl Com_FastFile_SetGameCommonModulesPaused(bool param_1)
+void __cdecl Com_FastFile_SetGameCommonModulesPaused(bool isPaused)
 
 {
   bool bVar1;
@@ -1163,7 +1164,7 @@ void __cdecl Com_FastFile_SetGameCommonModulesPaused(bool param_1)
   longlong lVar5;
   ComFastFileModuleType *pCVar6;
   
-  if (!param_1) {
+  if (!isPaused) {
     pCVar6 = S_GAMEMODE_GLOBAL_PAUSABLE_MODULES;
     lVar5 = 3;
     do {
@@ -1201,7 +1202,7 @@ void __cdecl Com_FastFile_SetGameCommonModulesPaused(bool param_1)
                         );
     }
     uVar3 = (ulonglong)*pCVar6;
-    if (s_fastfileLoadModules[uVar3].m_modulePaused != param_1) {
+    if (s_fastfileLoadModules[uVar3].m_modulePaused != isPaused) {
       pCVar4 = &s_fastfileLoadModules[uVar3].m_requestedZones;
       uVar2 = 0;
       do {
@@ -1223,7 +1224,7 @@ LAB_140f5327a:
       Com_Printf(0x1e,"ComFastFile: (%s) SetModulePaused: %i (was %i) (%s)\n");
     }
     pCVar6 = pCVar6 + 1;
-    *(bool *)(uVar3 * 0x5f0 + 0x14b88faa5) = param_1;
+    *(bool *)(uVar3 * 0x5f0 + 0x14b88faa5) = isPaused;
     lVar5 = lVar5 + -1;
     if (lVar5 == 0) {
       return;
@@ -1237,7 +1238,7 @@ LAB_140f5327a:
 // global s_fastFileInstallation 14b893bc9 HighGlobal bool (1)
 
 void __cdecl
-Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMode param_2)
+Com_FastFile_RequestGameModeFastFiles(GameModeType gameMode,DB_FastFileFailureMode failureMode)
 
 {
   bool bVar1;
@@ -1246,13 +1247,13 @@ Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMod
   char *pcVar4;
   
   Com_Printf(0x1e,"Com_FastFile_RequestGameModeFastFiles: %d\n");
-  if (param_1 == NONE) {
+  if (gameMode == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x52b,
                        ASSERT_TYPE_ASSERT,"","Should not update the requests for the NONE game mode"
                       );
   }
-  if (param_1 == SP) {
+  if (gameMode == SP) {
     bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 4,"global_sp");
     if (!bVar1) {
       ComFastFileZoneList::GetDebugText(&s_fastfileLoadModules[4].m_requestedZones);
@@ -1276,7 +1277,7 @@ Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMod
     ComFastFileZoneList::Add(&s_fastfileLoadModules[7].m_requestedZones,"common_sp",0x19500000);
     ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 8);
   }
-  else if (param_1 == MP) {
+  else if (gameMode == MP) {
     bVar1 = Com_FastFile_IsAltLaunchMode();
     if (bVar1) {
       bVar1 = ComFastFileLoadModule::RequestEqualsName
@@ -1371,7 +1372,7 @@ Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMod
     ComFastFileZoneList::Add(&s_fastfileLoadModules[8].m_requestedZones,pcVar4,0x33400000);
   }
   else {
-    if (param_1 != CP) {
+    if (gameMode != CP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x52f,
                          ASSERT_TYPE_ASSERT,"","Unsupported mode %i");
@@ -1421,33 +1422,33 @@ Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMod
     s_fastfileLoadModules[8].m_requestedZones.m_zones[2].name[0] = '\0';
     ComFastFileZoneList::Add(&s_fastfileLoadModules[8].m_requestedZones,"common_cp",0x11800000);
   }
-  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 4,param_2);
-  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 5,param_2);
-  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 7,param_2);
-  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 8,param_2);
+  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 4,failureMode);
+  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 5,failureMode);
+  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 7,failureMode);
+  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 8,failureMode);
   ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 9);
   ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 9,ALLOW_MISSING);
-  pcVar4 = Com_FrontEndScene_GetFastFileNameForMode(param_1);
+  pcVar4 = Com_FrontEndScene_GetFastFileNameForMode(gameMode);
   if (pcVar4 == (char *)0x0) {
     ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 6);
   }
   else {
-    uVar3 = Com_FrontEndScene_GetFastFileEstimatedSizeForMode(param_1);
+    uVar3 = Com_FrontEndScene_GetFastFileEstimatedSizeForMode(gameMode);
     ComFastFileLoadModule::SetRequestedZone(s_fastfileLoadModules + 6,pcVar4,(ulonglong)uVar3);
   }
-  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 6,param_2);
+  ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 6,failureMode);
   ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 10);
   ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 10,ALLOW_MISSING);
-  if (param_1 == NONE) {
+  if (gameMode == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x418,
                        ASSERT_TYPE_ASSERT,"","Should not update the requests for the NONE game mode"
                       );
   }
-  if (param_1 == SP) {
+  if (gameMode == SP) {
     SI_RequestMap("sp",(char *)0x0);
   }
-  else if (param_1 == MP) {
+  else if (gameMode == MP) {
     bVar1 = Com_FastFile_IsAltLaunchMode();
     pcVar4 = "_launch";
     if (!bVar1) {
@@ -1456,7 +1457,7 @@ Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMod
     SI_RequestMap(pcVar4,(char *)0x0);
   }
   else {
-    if (param_1 != CP) {
+    if (gameMode != CP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x41c,
                          ASSERT_TYPE_ASSERT,"","Unknown game mode %i");
@@ -1479,10 +1480,10 @@ Com_FastFile_RequestGameModeFastFiles(GameModeType param_1,DB_FastFileFailureMod
 
 // 140F51690  Com_FastFile_OnEnterGameMode  (qcommon/com_fastfile.cpp:1378)
 
-void __cdecl Com_FastFile_OnEnterGameMode(GameModeType param_1)
+void __cdecl Com_FastFile_OnEnterGameMode(GameModeType gameMode)
 
 {
-  Com_FastFile_RequestGameModeFastFiles(param_1,REQUIRED);
+  Com_FastFile_RequestGameModeFastFiles(gameMode,REQUIRED);
   Com_FastFile_FrameInternal(true);
   return;
 }
@@ -1490,7 +1491,7 @@ void __cdecl Com_FastFile_OnEnterGameMode(GameModeType param_1)
 
 // 140F517A0  Com_FastFile_OnExitGameMode  (qcommon/com_fastfile.cpp:1413)
 
-void __cdecl Com_FastFile_OnExitGameMode(GameModeType param_1)
+void __cdecl Com_FastFile_OnExitGameMode(GameModeType gameMode)
 
 {
   Com_FastFile_FrameInternal(true);
@@ -1700,7 +1701,7 @@ void __cdecl Com_FastFile_OnExitFrontEndFastBoot(void)
 // global DCONST_DVARSTR_com_parentFastfileoverride 14cdca3f8 HighGlobal dvar_t * (8)
 // global s_fastfile_mpLevelParentsTable 14b893bf0 HighGlobal StringTable * (8)
 
-char * __cdecl Com_FastFile_GetParentMpFastfile(char *param_1)
+char * __cdecl Com_FastFile_GetParentMpFastfile(char *zoneName)
 
 {
   dvar_t *pdVar1;
@@ -1708,7 +1709,7 @@ char * __cdecl Com_FastFile_GetParentMpFastfile(char *param_1)
   char *pcVar3;
   
   pdVar1 = DCONST_DVARSTR_com_parentFastfileoverride;
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x632,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -1718,7 +1719,7 @@ char * __cdecl Com_FastFile_GetParentMpFastfile(char *param_1)
       Dvar_CheckFrontendServerThread(DCONST_DVARSTR_com_parentFastfileoverride);
       pcVar3 = (pdVar1->current).string;
       if (((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) &&
-         ((pcVar3 = StringTable_Lookup(s_fastfile_mpLevelParentsTable,0,param_1,1),
+         ((pcVar3 = StringTable_Lookup(s_fastfile_mpLevelParentsTable,0,zoneName,1),
           pcVar3 == (char *)0x0 || (*pcVar3 == '\0')))) {
         bVar2 = Com_FastFile_IsAltLaunchMode();
         pcVar3 = "common_core_alt_mp";
@@ -1742,20 +1743,21 @@ char * __cdecl Com_FastFile_GetParentMpFastfile(char *param_1)
 // global DCONST_DVARSTR_com_parentFastfileoverride 14cdca3f8 HighGlobal dvar_t * (8)
 // global s_fastfile_mpLevelParentsTable 14b893bf0 HighGlobal StringTable * (8)
 
-void __cdecl Com_Fastfile_UpdateLevelParentMpInternal(ComFastFileLoadModule *param_1,char *param_2)
+void __cdecl
+Com_Fastfile_UpdateLevelParentMpInternal(ComFastFileLoadModule *commonLevel,char *zoneName)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  char *pcVar3;
+  char *zoneName_00;
   
   pdVar1 = DCONST_DVARSTR_com_parentFastfileoverride;
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (commonLevel == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x653,
                        ASSERT_TYPE_ASSERT,"(commonLevel)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x654,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
@@ -1771,18 +1773,18 @@ void __cdecl Com_Fastfile_UpdateLevelParentMpInternal(ComFastFileLoadModule *par
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARSTR_com_parentFastfileoverride);
-  pcVar3 = (pdVar1->current).string;
-  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
-    pcVar3 = StringTable_Lookup(s_fastfile_mpLevelParentsTable,0,param_2,1);
-    if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
+  zoneName_00 = (pdVar1->current).string;
+  if ((zoneName_00 == (char *)0x0) || (*zoneName_00 == '\0')) {
+    zoneName_00 = StringTable_Lookup(s_fastfile_mpLevelParentsTable,0,zoneName,1);
+    if ((zoneName_00 == (char *)0x0) || (*zoneName_00 == '\0')) {
       bVar2 = Com_FastFile_IsAltLaunchMode();
-      pcVar3 = "common_core_alt_mp";
+      zoneName_00 = "common_core_alt_mp";
       if (!bVar2) {
-        pcVar3 = "common_core_mp";
+        zoneName_00 = "common_core_mp";
       }
     }
   }
-  ComFastFileLoadModule::SetRequestedZone(param_1,pcVar3,0x8200000);
+  ComFastFileLoadModule::SetRequestedZone(commonLevel,zoneName_00,0x8200000);
   return;
 }
 
@@ -1792,15 +1794,15 @@ void __cdecl Com_Fastfile_UpdateLevelParentMpInternal(ComFastFileLoadModule *par
 // global s_fastfileLoadModules 14b891e3c HighGlobal ComFastFileDbRequestType (1)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
-void __cdecl Com_Fastfile_UpdateLevelPreloadRequest(GameModeType param_1)
+void __cdecl Com_Fastfile_UpdateLevelPreloadRequest(GameModeType gameMode)
 
 {
   dvar_t *pdVar1;
   LoadState LVar2;
   bool bVar3;
-  int iVar4;
-  char *pcVar5;
-  ulong64 uVar6;
+  int line;
+  char *zoneName;
+  ulong64 sizeEstimate;
   
   LVar2 = (LoadState)s_fastfileLoadModules[6]._36_8_;
   if (LVar2 == LOADED) {
@@ -1813,7 +1815,7 @@ LAB_140f55e66:
     if (s_fastfileLoadModules[6].m_databaseRequest == NONE) {
       bVar3 = Com_GameMode_SupportsFeature(LEVEL_PRELOADING);
       pdVar1 = DVARSTR_ui_mapname;
-      if (param_1 == MP) {
+      if (gameMode == MP) {
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x6a4
@@ -1821,7 +1823,7 @@ LAB_140f55e66:
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::LEVEL_PRELOADING ))"
                              ,"%s");
         }
-        uVar6 = 0x22600000;
+        sizeEstimate = 0x22600000;
         if (DVARSTR_ui_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -1829,16 +1831,16 @@ LAB_140f55e66:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
-        pcVar5 = (pdVar1->current).string;
-        if (pcVar5 == (char *)0x0) {
-          iVar4 = 0x6a7;
+        zoneName = (pdVar1->current).string;
+        if (zoneName == (char *)0x0) {
+          line = 0x6a7;
 LAB_140f56034:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",iVar4
-                             ,ASSERT_TYPE_ASSERT,"(zoneName)","%s");
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",line,
+                             ASSERT_TYPE_ASSERT,"(zoneName)","%s");
         }
       }
-      else if (param_1 == CP) {
+      else if (gameMode == CP) {
         if (!bVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x6ab
@@ -1846,7 +1848,7 @@ LAB_140f56034:
                              "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::LEVEL_PRELOADING ))"
                              ,"%s");
         }
-        uVar6 = 0x3e800000;
+        sizeEstimate = 0x3e800000;
         if (DVARSTR_ui_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -1854,9 +1856,9 @@ LAB_140f56034:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
-        pcVar5 = (pdVar1->current).string;
-        if (pcVar5 == (char *)0x0) {
-          iVar4 = 0x6ae;
+        zoneName = (pdVar1->current).string;
+        if (zoneName == (char *)0x0) {
+          line = 0x6ae;
           goto LAB_140f56034;
         }
       }
@@ -1868,10 +1870,10 @@ LAB_140f56034:
                              "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::LEVEL_PRELOADING ))"
                              ,"%s");
         }
-        uVar6 = 0;
-        pcVar5 = "";
+        sizeEstimate = 0;
+        zoneName = "";
       }
-      bVar3 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 6,pcVar5);
+      bVar3 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 6,zoneName);
       if (!bVar3) goto LAB_140f56081;
     }
   }
@@ -1887,10 +1889,10 @@ LAB_140f55e2f:
       if (!bVar3) goto LAB_140f55e66;
     }
   }
-  uVar6 = 0;
-  pcVar5 = "";
+  sizeEstimate = 0;
+  zoneName = "";
 LAB_140f56081:
-  ComFastFileLoadModule::SetRequestedZone(s_fastfileLoadModules + 10,pcVar5,uVar6);
+  ComFastFileLoadModule::SetRequestedZone(s_fastfileLoadModules + 10,zoneName,sizeEstimate);
   ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 10,ALLOW_MISSING);
   return;
 }
@@ -2427,12 +2429,12 @@ bool __cdecl Com_Fastfile_ProcessLoadRequests(void)
 {
   uint uVar1;
   uint uVar2;
-  char *pcVar3;
-  ComFastFileZoneList *pCVar4;
+  char *debugName;
+  ComFastFileZoneList *pCVar3;
   ComFastFileZoneList *this;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  uint uVar4;
+  ulonglong uVar5;
+  uint uVar6;
   ComFastFileLoadModule *this_00;
   undefined1 auStackY_308 [32];
   uint local_2c8 [4];
@@ -2443,9 +2445,9 @@ bool __cdecl Com_Fastfile_ProcessLoadRequests(void)
   local_38 = __security_cookie ^ (ulonglong)auStackY_308;
   uVar2 = 0;
   local_2c8[0] = 0;
-  uVar7 = 0;
+  uVar6 = 0;
 LAB_140f54f71:
-  if (10 < (byte)uVar7) {
+  if (10 < (byte)uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,
@@ -2454,17 +2456,17 @@ LAB_140f54f71:
                        "static_cast<uint>( moduleType ) doesn\'t index static_cast<uint>( ComFastFileModuleType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = uVar7 & 0xff;
+  uVar1 = uVar6 & 0xff;
   this_00 = s_fastfileLoadModules + uVar1;
   if ((((s_fastfileLoadModules[uVar1].m_zoneFlags >> 0x14 & 1) == 0) || (uVar2 == 0)) &&
      (s_fastfileLoadModules[uVar1].m_databaseRequest == LOAD)) {
     this = &s_fastfileLoadModules[uVar1].m_activeZones;
     uVar2 = 0;
-    pCVar4 = this;
+    pCVar3 = this;
     do {
-      if (pCVar4->m_zones[0].name[0] == '\0') goto LAB_140f54ff5;
+      if (pCVar3->m_zones[0].name[0] == '\0') goto LAB_140f54ff5;
       uVar2 = uVar2 + 1;
-      pCVar4 = (ComFastFileZoneList *)(pCVar4->m_zones + 1);
+      pCVar3 = (ComFastFileZoneList *)(pCVar3->m_zones + 1);
     } while (uVar2 < 3);
     uVar2 = 3;
 LAB_140f54ff5:
@@ -2477,33 +2479,33 @@ LAB_140f54ff5:
       }
     }
     Com_Printf(0x1e,"ComFastFile: Load Request: %s\n");
-    pcVar3 = ComFastFileLoadModule::GetDebugName(this_00);
-    ComFastFileLoadModule::ValidateDynamicLoadOrder(this_00,pcVar3);
-    uVar6 = 0;
+    debugName = ComFastFileLoadModule::GetDebugName(this_00);
+    ComFastFileLoadModule::ValidateDynamicLoadOrder(this_00,debugName);
+    uVar5 = 0;
     do {
       uVar2 = 0;
-      pCVar4 = this;
+      pCVar3 = this;
       do {
-        if (pCVar4->m_zones[0].name[0] == '\0') goto LAB_140f55080;
+        if (pCVar3->m_zones[0].name[0] == '\0') goto LAB_140f55080;
         uVar2 = uVar2 + 1;
-        pCVar4 = (ComFastFileZoneList *)(pCVar4->m_zones + 1);
+        pCVar3 = (ComFastFileZoneList *)(pCVar3->m_zones + 1);
       } while (uVar2 < 3);
       uVar2 = 3;
 LAB_140f55080:
-      uVar5 = (uint)uVar6;
-      if (uVar2 <= uVar5) goto LAB_140f55109;
+      uVar4 = (uint)uVar5;
+      if (uVar2 <= uVar4) goto LAB_140f55109;
       uVar2 = ComFastFileZoneList::GetCount(this);
-      if (uVar2 <= uVar5) {
+      if (uVar2 <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                            0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                            "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
       }
       Com_FastFile_AddLoadZone
-                (local_218,local_2b8,local_2c8,0x14,this->m_zones[uVar6].name,
-                 this->m_zones[uVar6].sizeEstimate,s_fastfileLoadModules[uVar1].m_zoneFlags,
+                (local_218,local_2b8,local_2c8,0x14,this->m_zones[uVar5].name,
+                 this->m_zones[uVar5].sizeEstimate,s_fastfileLoadModules[uVar1].m_zoneFlags,
                  s_fastfileLoadModules[uVar1].m_failureMode);
-      uVar6 = (ulonglong)(uVar5 + 1);
+      uVar5 = (ulonglong)(uVar4 + 1);
     } while( true );
   }
   goto LAB_140f551bc;
@@ -2531,8 +2533,8 @@ LAB_140f55135:
   s_fastfileLoadModules[uVar1].m_databaseRequest = NONE;
   uVar2 = local_2c8[0];
 LAB_140f551bc:
-  uVar7 = uVar7 + 1;
-  if (10 < uVar7) {
+  uVar6 = uVar6 + 1;
+  if (10 < uVar6) {
     if (uVar2 != 0) {
       rdtsc();
       LoadBar_EstimateFastfiles(local_218,local_2b8,uVar2,0,0);
@@ -2560,15 +2562,15 @@ bool __cdecl Com_Fastfile_ProcessResumeRequests(void)
   uint uVar3;
   ulonglong uVar4;
   ulonglong uVar5;
-  char *pcVar6;
-  ComFastFileZoneList *pCVar7;
+  char *debugName;
+  ComFastFileZoneList *pCVar6;
   ComFastFileZoneList *this;
-  uint uVar8;
+  uint uVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
   ComFastFileLoadModule *this_00;
+  ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
   undefined1 auStackY_318 [32];
   uint local_2d8 [2];
   DB_FastfileInfo local_2d0;
@@ -2577,13 +2579,13 @@ bool __cdecl Com_Fastfile_ProcessResumeRequests(void)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_318;
-  uVar12 = 0;
+  uVar11 = 0;
   local_2d8[0] = 0;
-  uVar10 = uVar12;
-  uVar5 = uVar12;
-  uVar11 = uVar12;
+  uVar9 = uVar11;
+  uVar5 = uVar11;
+  uVar10 = uVar11;
 LAB_140f553d7:
-  if (10 < (byte)uVar10) {
+  if (10 < (byte)uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x1e9,
                        ASSERT_TYPE_ASSERT,
@@ -2592,18 +2594,18 @@ LAB_140f553d7:
                        "static_cast<uint>( moduleType ) doesn\'t index static_cast<uint>( ComFastFileModuleType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = uVar10 & 0xff;
+  uVar4 = uVar9 & 0xff;
   this_00 = s_fastfileLoadModules + uVar4;
   if ((((s_fastfileLoadModules[uVar4].m_zoneFlags >> 0x14 & 1) == 0) || ((int)uVar5 == 0)) &&
      (s_fastfileLoadModules[uVar4].m_databaseRequest == RESUME)) {
     this = &s_fastfileLoadModules[uVar4].m_activeZones;
-    uVar5 = uVar12;
-    pCVar7 = this;
+    uVar5 = uVar11;
+    pCVar6 = this;
     do {
       iVar2 = (int)uVar5;
-      if (pCVar7->m_zones[0].name[0] == '\0') goto LAB_140f5545b;
+      if (pCVar6->m_zones[0].name[0] == '\0') goto LAB_140f5545b;
       uVar5 = (ulonglong)(iVar2 + 1U);
-      pCVar7 = (ComFastFileZoneList *)(pCVar7->m_zones + 1);
+      pCVar6 = (ComFastFileZoneList *)(pCVar6->m_zones + 1);
     } while (iVar2 + 1U < 3);
     iVar2 = 3;
 LAB_140f5545b:
@@ -2616,43 +2618,43 @@ LAB_140f5545b:
       }
     }
     Com_Printf(0x1e,"ComFastFile: Load Request: %s\n");
-    pcVar6 = ComFastFileLoadModule::GetDebugName(this_00);
-    ComFastFileLoadModule::ValidateDynamicLoadOrder(this_00,pcVar6);
-    uVar11 = (ulonglong)((uint)uVar11 | s_fastfileLoadModules[uVar4].m_zoneFlags);
-    uVar5 = uVar12;
-    pCVar7 = this;
-    uVar9 = uVar12;
+    debugName = ComFastFileLoadModule::GetDebugName(this_00);
+    ComFastFileLoadModule::ValidateDynamicLoadOrder(this_00,debugName);
+    uVar10 = (ulonglong)((uint)uVar10 | s_fastfileLoadModules[uVar4].m_zoneFlags);
+    uVar5 = uVar11;
+    pCVar6 = this;
+    uVar8 = uVar11;
 LAB_140f554e0:
     uVar3 = (uint)uVar5;
-    if (pCVar7->m_zones[0].name[0] != '\0') goto code_r0x000140f554e5;
+    if (pCVar6->m_zones[0].name[0] != '\0') goto code_r0x000140f554e5;
     goto LAB_140f554f5;
   }
   goto LAB_140f5562c;
 code_r0x000140f554e5:
   uVar5 = (ulonglong)(uVar3 + 1);
-  pCVar7 = (ComFastFileZoneList *)(pCVar7->m_zones + 1);
+  pCVar6 = (ComFastFileZoneList *)(pCVar6->m_zones + 1);
   if (uVar3 + 1 < 3) goto LAB_140f554e0;
   uVar3 = 3;
 LAB_140f554f5:
-  uVar8 = (uint)uVar9;
-  if (uVar8 < uVar3) {
+  uVar7 = (uint)uVar8;
+  if (uVar7 < uVar3) {
     uVar3 = ComFastFileZoneList::GetCount(this);
-    if (uVar3 <= uVar8) {
+    if (uVar3 <= uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
     Com_FastFile_AddLoadZone
-              (local_218,local_2b8,local_2d8,0x14,this->m_zones[uVar9].name,
-               this->m_zones[uVar9].sizeEstimate,s_fastfileLoadModules[uVar4].m_zoneFlags,
+              (local_218,local_2b8,local_2d8,0x14,this->m_zones[uVar8].name,
+               this->m_zones[uVar8].sizeEstimate,s_fastfileLoadModules[uVar4].m_zoneFlags,
                s_fastfileLoadModules[uVar4].m_failureMode);
-    uVar9 = (ulonglong)(uVar8 + 1);
-    uVar5 = uVar12;
-    pCVar7 = this;
+    uVar8 = (ulonglong)(uVar7 + 1);
+    uVar5 = uVar11;
+    pCVar6 = this;
     goto LAB_140f554e0;
   }
-  uVar5 = uVar12;
+  uVar5 = uVar11;
   if (s_fastfileLoadModules[uVar4].m_databaseRequest != NONE) {
     do {
       iVar2 = (int)uVar5;
@@ -2676,14 +2678,14 @@ LAB_140f555a5:
   uVar5 = (ulonglong)local_2d8[0];
   s_fastfileLoadModules[uVar4].m_databaseRequest = NONE;
 LAB_140f5562c:
-  uVar3 = (int)uVar10 + 1;
-  uVar10 = (ulonglong)uVar3;
+  uVar3 = (int)uVar9 + 1;
+  uVar9 = (ulonglong)uVar3;
   if (10 < uVar3) {
     if ((uint)uVar5 == 0) {
       bVar1 = false;
     }
     else {
-      local_2d0.zoneFlags = (uint)uVar11;
+      local_2d0.zoneFlags = (uint)uVar10;
       if (local_2d0.zoneFlags == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x331,
@@ -2708,7 +2710,7 @@ LAB_140f5562c:
 // 140F51B40  Com_FastFile_ProcessNonLoadRequestsForType  (qcommon/com_fastfile.cpp:2171)
 // global s_fastFile_inDevMap 14b893bc3 HighGlobal bool (1)
 
-bool __cdecl Com_FastFile_ProcessNonLoadRequestsForType(ComFastFileDbRequestType param_1)
+bool __cdecl Com_FastFile_ProcessNonLoadRequestsForType(ComFastFileDbRequestType requestType)
 
 {
   ComFastFileDbRequestType CVar1;
@@ -2717,16 +2719,16 @@ bool __cdecl Com_FastFile_ProcessNonLoadRequestsForType(ComFastFileDbRequestType
   uint uVar4;
   ComFastFileZoneList *pCVar5;
   ComFastFileZoneList *this;
-  char *pcVar6;
-  uint uVar7;
-  uint uVar8;
+  char *fmt;
+  uint zoneFlags;
+  uint uVar6;
   ComFastFileLoadModule *this_00;
   DB_FastfileInfo local_38;
   
-  uVar7 = 0;
-  uVar8 = 0;
+  zoneFlags = 0;
+  uVar6 = 0;
   do {
-    if (10 < (byte)uVar8) {
+    if (10 < (byte)uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x1e9,
                          ASSERT_TYPE_ASSERT,
@@ -2735,16 +2737,16 @@ bool __cdecl Com_FastFile_ProcessNonLoadRequestsForType(ComFastFileDbRequestType
                          "static_cast<uint>( moduleType ) doesn\'t index static_cast<uint>( ComFastFileModuleType::COUNT )\n\t%i not in [0, %i)"
                         );
     }
-    uVar3 = uVar8 & 0xff;
+    uVar3 = uVar6 & 0xff;
     this_00 = s_fastfileLoadModules + uVar3;
-    if (param_1 == LOAD) {
+    if (requestType == LOAD) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xed3,
                          ASSERT_TYPE_ASSERT,"(request != ComFastFileDbRequestType::LOAD)",
                          "%s\n\tLoad requests must be processed via CollectModuleLoadRequests");
     }
-    if (s_fastfileLoadModules[uVar3].m_databaseRequest == param_1) {
-      uVar7 = uVar7 | s_fastfileLoadModules[uVar3].m_zoneFlags;
+    if (s_fastfileLoadModules[uVar3].m_databaseRequest == requestType) {
+      zoneFlags = zoneFlags | s_fastfileLoadModules[uVar3].m_zoneFlags;
       this = &s_fastfileLoadModules[uVar3].m_activeZones;
       uVar4 = 0;
       pCVar5 = this;
@@ -2798,71 +2800,71 @@ LAB_140f51cd9:
         s_fastfileLoadModules[uVar3].m_databaseRequest = NONE;
       }
     }
-    uVar8 = uVar8 + 1;
-    if (10 < uVar8) {
-      if (uVar7 == 0) {
+    uVar6 = uVar6 + 1;
+    if (10 < uVar6) {
+      if (zoneFlags == 0) {
         bVar2 = false;
       }
       else {
-        if (param_1 == CANCEL) {
+        if (requestType == CANCEL) {
           rdtsc();
-          DB_CancelLoadFastfilesByZoneFlags(uVar7);
+          DB_CancelLoadFastfilesByZoneFlags(zoneFlags);
           rdtsc();
-          pcVar6 = "ComFastFile: CancelZones (%x) took %f ms\n";
+          fmt = "ComFastFile: CancelZones (%x) took %f ms\n";
         }
-        else if (param_1 == PAUSE) {
+        else if (requestType == PAUSE) {
           rdtsc();
           local_38.name = (char *)0x0;
           local_38.failureMode = REQUIRED;
           local_38.priority = 0;
-          local_38.zoneFlags = uVar7;
+          local_38.zoneFlags = zoneFlags;
           DB_PauseLoadFastfiles(&local_38,1);
           rdtsc();
-          pcVar6 = "ComFastFile: PauseZones (%x) took %f ms\n";
+          fmt = "ComFastFile: PauseZones (%x) took %f ms\n";
         }
         else {
-          if (param_1 != UNLOAD) {
+          if (requestType != UNLOAD) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",
                                0x89d,ASSERT_TYPE_ASSERT,"","Unexpected request type %i");
           }
           rdtsc();
-          DB_ReleaseZoneExternalReferences(uVar7);
-          if (((uVar7 & 0x10003f) == 0) || ((uVar7 & 0xffefffc0) != 0)) {
-            if (((uVar7 & 0xc0) == 0) || ((uVar7 & 0xffffff3f) != 0)) {
+          DB_ReleaseZoneExternalReferences(zoneFlags);
+          if (((zoneFlags & 0x10003f) == 0) || ((zoneFlags & 0xffefffc0) != 0)) {
+            if (((zoneFlags & 0xc0) == 0) || ((zoneFlags & 0xffffff3f) != 0)) {
               Com_Printf(0x1e,"ComFastFile: FreeZones: Doing sync unload\n");
-              uVar8 = 4;
+              uVar6 = 4;
             }
             else {
               Com_Printf(0x1e,"ComFastFile: FreeZones: Doing frontend unload\n");
-              uVar8 = 8;
+              uVar6 = 8;
             }
           }
           else {
-            if ((uVar7 & 0x3f) != 0) {
+            if ((zoneFlags & 0x3f) != 0) {
               Com_Printf(0x1e,"ComFastFile: FreeZones: Doing async unload of common files\n");
             }
-            uVar8 = 0xd;
+            uVar6 = 0xd;
           }
-          if ((uVar7 & 0x100000) != 0) {
+          if ((zoneFlags & 0x100000) != 0) {
             Com_Printf(0x1e,"Com_FastFile_FreeZones: Freeing PRELOAD_FRONTEND transients\n");
             CL_Transients_OnPreloadFrontendUnload();
           }
-          DB_UnloadFastfilesByZoneFlags(uVar7,uVar8);
-          if ((uVar7 & 0x100000) != 0) {
+          DB_UnloadFastfilesByZoneFlags(zoneFlags,uVar6);
+          if ((zoneFlags & 0x100000) != 0) {
             Sys_HeapOptimize();
           }
-          if ((uVar7 & 0x100100) != 0) {
+          if ((zoneFlags & 0x100100) != 0) {
             IWMem_ProfileTree_PruneTree();
           }
-          if (((uVar7 & 0x100180) != 0) && (s_fastFile_inDevMap == false)) {
+          if (((zoneFlags & 0x100180) != 0) && (s_fastFile_inDevMap == false)) {
             DB_ValidateHasNoPausedFastfiles();
             DB_DynamicHeap_ValidateClear();
           }
           rdtsc();
-          pcVar6 = "ComFastFile: FreeZones (%x) took %f ms\n";
+          fmt = "ComFastFile: FreeZones (%x) took %f ms\n";
         }
-        Com_Printf(0x1e,pcVar6);
+        Com_Printf(0x1e,fmt);
         bVar2 = true;
       }
       return bVar2;
@@ -2890,14 +2892,14 @@ void __cdecl Com_FastFile_UpdatePauseAndLevelRequests(void)
   longlong lVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  GameModeType GVar4;
-  LoadState LVar5;
-  bool bVar6;
-  uint uVar7;
-  CL_TransientsCollisionMP_TransientMode CVar8;
-  int iVar9;
-  vec3_t *pvVar10;
-  ulonglong uVar11;
+  GameModeType gameMode;
+  LoadState LVar4;
+  bool bVar5;
+  uint uVar6;
+  CL_TransientsCollisionMP_TransientMode CVar7;
+  int iVar8;
+  vec3_t *viewOrg;
+  ulonglong uVar9;
   undefined1 auStackY_68 [32];
   vec3_t local_28 [2];
   ulonglong local_10;
@@ -2910,11 +2912,11 @@ void __cdecl Com_FastFile_UpdatePauseAndLevelRequests(void)
     }
     Com_FastFile_SetGameGlobalModulesPaused(false);
   }
-  GVar4 = Com_GameMode_GetActiveGameMode();
-  if (GVar4 != NONE) {
+  gameMode = Com_GameMode_GetActiveGameMode();
+  if (gameMode != NONE) {
     ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 9,ALLOW_MISSING);
     pdVar2 = DVARSTR_ui_mapname;
-    if (GVar4 == MP) {
+    if (gameMode == MP) {
       if (DVARSTR_ui_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -2927,46 +2929,46 @@ void __cdecl Com_FastFile_UpdatePauseAndLevelRequests(void)
     else {
       ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 9);
     }
-    Com_Fastfile_UpdateLevelPreloadRequest(GVar4);
-    LVar5 = (LoadState)s_fastfileLoadModules[10]._36_8_;
-    if (LVar5 == LOADED) {
-      bVar6 = ComFastFileLoadModule::IsRestartRequired(s_fastfileLoadModules + 10);
-      if (bVar6) {
-        LVar5 = (LoadState)s_fastfileLoadModules[10]._36_8_;
+    Com_Fastfile_UpdateLevelPreloadRequest(gameMode);
+    LVar4 = (LoadState)s_fastfileLoadModules[10]._36_8_;
+    if (LVar4 == LOADED) {
+      bVar5 = ComFastFileLoadModule::IsRestartRequired(s_fastfileLoadModules + 10);
+      if (bVar5) {
+        LVar4 = (LoadState)s_fastfileLoadModules[10]._36_8_;
         goto LAB_140f54359;
       }
 LAB_140f54388:
-      bVar6 = s_fastfileLoadModules[10].m_databaseRequest == NONE;
+      bVar5 = s_fastfileLoadModules[10].m_databaseRequest == NONE;
     }
     else {
 LAB_140f54359:
-      if (LVar5 == IDLE) {
-        bVar6 = ComFastFileLoadModule::IsLoadStartupRequired(s_fastfileLoadModules + 10);
-        if (!bVar6) goto LAB_140f54388;
-        LVar5 = (LoadState)s_fastfileLoadModules[10]._36_8_;
+      if (LVar4 == IDLE) {
+        bVar5 = ComFastFileLoadModule::IsLoadStartupRequired(s_fastfileLoadModules + 10);
+        if (!bVar5) goto LAB_140f54388;
+        LVar4 = (LoadState)s_fastfileLoadModules[10]._36_8_;
       }
-      if ((LVar5 == FAILED) &&
-         (bVar6 = ComFastFileLoadModule::IsNewZoneRequested(s_fastfileLoadModules + 10), !bVar6))
+      if ((LVar4 == FAILED) &&
+         (bVar5 = ComFastFileLoadModule::IsNewZoneRequested(s_fastfileLoadModules + 10), !bVar5))
       goto LAB_140f54388;
-      bVar6 = false;
+      bVar5 = false;
     }
     CL_TransientsCollisionMP_ResetGridStreaming();
-    if (bVar6) {
+    if (bVar5) {
       CL_TransientsWorldMP_OnLevelPreloadAllowed();
-      bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_MP_COLLISION);
-      if (bVar6) {
-        uVar7 = CL_TransientsWorldMP_GetLobbyStreamPositions(local_28,2);
-        if (uVar7 != 0) {
-          pvVar10 = local_28;
-          uVar11 = (ulonglong)uVar7;
+      bVar5 = Com_GameMode_SupportsFeature(TRANSIENT_MP_COLLISION);
+      if (bVar5) {
+        uVar6 = CL_TransientsWorldMP_GetLobbyStreamPositions(local_28,2);
+        if (uVar6 != 0) {
+          viewOrg = local_28;
+          uVar9 = (ulonglong)uVar6;
           do {
-            CL_TransientsCollisionMP_AddGridStreamingFrontendPos(pvVar10);
-            pvVar10 = pvVar10 + 1;
-            uVar11 = uVar11 - 1;
-          } while (uVar11 != 0);
+            CL_TransientsCollisionMP_AddGridStreamingFrontendPos(viewOrg);
+            viewOrg = viewOrg + 1;
+            uVar9 = uVar9 - 1;
+          } while (uVar9 != 0);
         }
-        CVar8 = CL_TransientsCollisionMP_GetTransientMode();
-        if (CVar8 == CL_TRANSIENTS_COLLISION_MP_TRANSIENTMODE_NONE) {
+        CVar7 = CL_TransientsCollisionMP_GetTransientMode();
+        if (CVar7 == CL_TRANSIENTS_COLLISION_MP_TRANSIENTMODE_NONE) {
           CL_TransientsCollisionMP_SetTransientMode
                     (CL_TRANSIENTS_COLLISION_MP_TRANSIENTMODE_CLOSEST);
         }
@@ -2979,11 +2981,11 @@ LAB_140f54359:
       CL_TransientsInfilMP_OnLevelPreloadCancel();
     }
   }
-  bVar6 = Com_FastFile_ShouldPauseCommonFastfiles();
+  bVar5 = Com_FastFile_ShouldPauseCommonFastfiles();
   pdVar2 = DCONST_DVARBOOL_fastfile_prStress_enabled;
-  if (bVar6) {
+  if (bVar5) {
 LAB_140f544e9:
-    bVar6 = true;
+    bVar5 = true;
   }
   else {
     if (DCONST_DVARBOOL_fastfile_prStress_enabled == (dvar_t *)0x0) {
@@ -3001,24 +3003,24 @@ LAB_140f544e9:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_fastfile_prStress_frameCount);
-      iVar9 = s_fastFile_prStressCount + 1;
+      iVar8 = s_fastFile_prStressCount + 1;
       lVar1 = (longlong)s_fastFile_prStressCount % (longlong)(pdVar3->current).integer;
       if ((int)lVar1 == 0) {
         s_fastFile_prStressResult = s_fastFile_prStressResult == (bool)(char)lVar1;
       }
-      s_fastFile_prStressCount = iVar9;
+      s_fastFile_prStressCount = iVar8;
       if (s_fastFile_prStressResult != false) goto LAB_140f544e9;
     }
-    bVar6 = false;
+    bVar5 = false;
   }
-  Com_FastFile_SetGameCommonModulesPaused(bVar6);
+  Com_FastFile_SetGameCommonModulesPaused(bVar5);
   return;
 }
 
 
 // 140F545D0  Com_FastFile_UpdateRequests_SyncGameLoad  (qcommon/com_fastfile.cpp:2313)
 
-void __cdecl Com_FastFile_UpdateRequests_SyncGameLoad(char *param_1)
+void __cdecl Com_FastFile_UpdateRequests_SyncGameLoad(char *syncLevelName)
 
 {
   GameModeType GVar1;
@@ -3033,27 +3035,27 @@ void __cdecl Com_FastFile_UpdateRequests_SyncGameLoad(char *param_1)
                        ASSERT_TYPE_ASSERT,"(gameMode != GameModeType::NONE)",
                        "%s\n\tMust have an active game mode before we can sync on fast file load");
   }
-  if (param_1 == (char *)0x0) {
+  if (syncLevelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x67a,
                        ASSERT_TYPE_ASSERT,"(syncZoneName)","%s");
   }
   ComFastFileLoadModule::SetFailureMode(s_fastfileLoadModules + 9,REQUIRED);
   if (GVar1 == MP) {
-    Com_Fastfile_UpdateLevelParentMpInternal(s_fastfileLoadModules + 9,param_1);
+    Com_Fastfile_UpdateLevelParentMpInternal(s_fastfileLoadModules + 9,syncLevelName);
   }
   else {
     ComFastFileLoadModule::ClearRequestedZones(s_fastfileLoadModules + 9);
   }
-  if (param_1 == (char *)0x0) {
+  if (syncLevelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x6d5,
                        ASSERT_TYPE_ASSERT,"(syncZoneName)","%s");
   }
   if ((GVar1 != MP) && (GVar1 != CP)) {
-    param_1 = "";
+    syncLevelName = "";
   }
-  bVar2 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,param_1);
+  bVar2 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,syncLevelName);
   if (!bVar2) {
     Com_Printf(0x1e,"Com_Fastfile_UpdateLevelPreloadRequest_SyncGameLoad: Clearing preload module\n"
               );
@@ -3425,7 +3427,7 @@ LAB_140f54113:
 // global s_fastfile_lastDBAvailableTime register:00000000 HighGlobal int (4)
 // global DCONST_DVARINT_fastFileDatabaseAccessTimeout 14b88fa50 HighGlobal dvar_t * (8)
 
-void __cdecl Com_FastFile_FrameInternal(bool param_1)
+void __cdecl Com_FastFile_FrameInternal(bool updateRequests)
 
 {
   dvar_t *pdVar1;
@@ -3435,7 +3437,7 @@ void __cdecl Com_FastFile_FrameInternal(bool param_1)
   uint uVar4;
   int iVar5;
   
-  if (param_1) {
+  if (updateRequests) {
     Com_FastFile_UpdatePauseAndLevelRequests();
   }
   LoadBar_UpdateProgress();
@@ -3580,7 +3582,7 @@ void __cdecl Com_Fastfile_ErrorCleanup(void)
 
 // 140F53A00  Com_FastFile_SyncLoadComplete  (qcommon/com_fastfile.cpp:2533)
 
-void __cdecl Com_FastFile_SyncLoadComplete(char *param_1)
+void __cdecl Com_FastFile_SyncLoadComplete(char *mapName)
 
 {
   bool bVar1;
@@ -3594,7 +3596,7 @@ void __cdecl Com_FastFile_SyncLoadComplete(char *param_1)
   longlong lVar9;
   
   Com_Fastfile_ClearExternalSystemsForSync();
-  Com_FastFile_UpdateRequests_SyncGameLoad(param_1);
+  Com_FastFile_UpdateRequests_SyncGameLoad(mapName);
   Com_FastFile_UpdateModules_SyncGameLoad();
   uVar8 = 0;
   do {
@@ -3738,13 +3740,13 @@ LAB_140f53c33:
 // global s_fastfileLoadModules 14b8935f4 HighGlobal LoadState (1)
 // global s_fastfileLoadModules 14b8937c0 HighGlobal char (1)
 
-void __cdecl Com_FastFile_SetupForGameStart(char *param_1,bool param_2)
+void __cdecl Com_FastFile_SetupForGameStart(char *mapName,bool playAgain)
 
 {
   bool bVar1;
-  int iVar2;
+  int zoneIndex;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   
   if (s_fastfileLoadModules[10].m_currentState == FAILED) {
     bVar1 = ComFastFileLoadModule::IsNewZoneRequested(s_fastfileLoadModules + 10);
@@ -3754,32 +3756,32 @@ void __cdecl Com_FastFile_SetupForGameStart(char *param_1,bool param_2)
   }
   CL_Transients_OnLobbyToGameStart();
   Com_Fastfile_ClearExternalSystemsForSync();
-  Com_FastFile_UpdateRequests_SyncGameLoad(param_1);
-  if (param_1 == (char *)0x0) {
+  Com_FastFile_UpdateRequests_SyncGameLoad(mapName);
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x9cc,
                        ASSERT_TYPE_ASSERT,"(mapName)","%s");
   }
-  iVar2 = DB_Zones_GetZoneIndexFromName(param_1);
-  if (iVar2 == 0xffff) {
+  zoneIndex = DB_Zones_GetZoneIndexFromName(mapName);
+  if (zoneIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x9ce,
                        ASSERT_TYPE_ASSERT,"( zoneIndex != INVALID_ZONE_INDEX )",
                        "Map \'%s\' not loaded");
   }
-  uVar3 = DB_Zones_GetZoneFlagsFromIndex(iVar2);
-  bVar1 = DB_Zones_IsFinishedLoadingByIndex(iVar2);
+  uVar2 = DB_Zones_GetZoneFlagsFromIndex(zoneIndex);
+  bVar1 = DB_Zones_IsFinishedLoadingByIndex(zoneIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x9d0,
                        ASSERT_TYPE_ASSERT,"( DB_Zones_IsFinishedLoadingByIndex( zoneIndex ) )",
                        "Map \'%s\' not fully loaded");
   }
-  uVar4 = 0x100000;
-  if (param_2) {
-    uVar4 = 0x100;
+  uVar3 = 0x100000;
+  if (playAgain) {
+    uVar3 = 0x100;
   }
-  if (uVar3 != uVar4) {
+  if (uVar2 != uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x9d9,
                        ASSERT_TYPE_ASSERT,"( zoneFlags == expectedZoneFlags )",
@@ -4033,7 +4035,7 @@ bool __cdecl Com_FastFile_IsGameWorkComplete(void)
 
 // 140F50F10  Com_FastFile_IsLevelPreloadComplete  (qcommon/com_fastfile.cpp:2702)
 
-bool __cdecl Com_FastFile_IsLevelPreloadComplete(char *param_1)
+bool __cdecl Com_FastFile_IsLevelPreloadComplete(char *mapname)
 
 {
   bool bVar1;
@@ -4041,8 +4043,8 @@ bool __cdecl Com_FastFile_IsLevelPreloadComplete(char *param_1)
   
   bVar1 = Com_FastFile_IsGameWorkComplete();
   if (bVar1) {
-    bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,param_1);
-    if ((!bVar1) && (bVar1 = DB_Zones_IsFinishedLoading(param_1), !bVar1)) {
+    bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,mapname);
+    if ((!bVar1) && (bVar1 = DB_Zones_IsFinishedLoading(mapname), !bVar1)) {
       return false;
     }
     bVar1 = Com_FrontEnd_IsInFrontEnd();
@@ -4092,14 +4094,14 @@ bool __cdecl Com_FastFile_IsUnloadUiComplete(void)
 
 // 140F4F7C0  Com_FastFile_GameStart_AllowedToStart  (qcommon/com_fastfile.cpp:2747)
 
-bool __cdecl Com_FastFile_GameStart_AllowedToStart(char *param_1)
+bool __cdecl Com_FastFile_GameStart_AllowedToStart(char *mapName)
 
 {
   bool bVar1;
   
-  bVar1 = DB_Zones_IsFinishedLoading(param_1);
+  bVar1 = DB_Zones_IsFinishedLoading(mapName);
   if (bVar1) {
-    bVar1 = DB_Zones_IsPreloadZoneName(param_1);
+    bVar1 = DB_Zones_IsPreloadZoneName(mapName);
     if (!bVar1) {
       Com_Printf(0x1e,"Com_FastFile_GameStart_AllowedToStart: Failed, map %s is already loaded\n");
       return false;
@@ -4113,7 +4115,7 @@ bool __cdecl Com_FastFile_GameStart_AllowedToStart(char *param_1)
 // global s_fastfileLoadModules 14b891e34 HighGlobal LoadState (1)
 // global s_fastfileLoadModules 14b891e3c HighGlobal ComFastFileDbRequestType (1)
 
-bool __cdecl Com_FastFile_GameStart_ReadyForLevel(char *param_1)
+bool __cdecl Com_FastFile_GameStart_ReadyForLevel(char *mapName)
 
 {
   bool bVar1;
@@ -4124,7 +4126,7 @@ bool __cdecl Com_FastFile_GameStart_ReadyForLevel(char *param_1)
     if (bVar1) {
       bVar1 = Stream_DBIsDeferredFastfileUnloadDone();
       if (bVar1) {
-        bVar1 = Com_FastFile_IsLevelPreloadComplete(param_1);
+        bVar1 = Com_FastFile_IsLevelPreloadComplete(mapName);
         if (((bVar1) && (s_fastfileLoadModules[6].m_currentState == IDLE)) &&
            (s_fastfileLoadModules[6].m_databaseRequest == NONE)) {
           return true;
@@ -4143,7 +4145,7 @@ bool __cdecl Com_FastFile_GameStart_ReadyForLevel(char *param_1)
 
 // 140F4F8A0  Com_FastFile_GameStart_ReadyForTransients  (qcommon/com_fastfile.cpp:2785)
 
-bool __cdecl Com_FastFile_GameStart_ReadyForTransients(char *param_1)
+bool __cdecl Com_FastFile_GameStart_ReadyForTransients(char *mapName)
 
 {
   bool bVar1;
@@ -4151,9 +4153,9 @@ bool __cdecl Com_FastFile_GameStart_ReadyForTransients(char *param_1)
   
   bVar1 = Com_FastFile_IsGameWorkComplete();
   if (bVar1) {
-    bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,param_1);
+    bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,mapName);
     if (!bVar1) {
-      bVar1 = DB_Zones_IsFinishedLoading(param_1);
+      bVar1 = DB_Zones_IsFinishedLoading(mapName);
       if (!bVar1) goto LAB_140f4f903;
     }
     bVar1 = Com_FrontEnd_IsInFrontEnd();
@@ -4175,7 +4177,7 @@ bool __cdecl Com_FastFile_GameStart_ReadyForTransients(char *param_1)
         if (bVar1) {
           bVar1 = Stream_DBIsDeferredFastfileUnloadDone();
           if (bVar1) {
-            bVar1 = DB_Zones_IsPreloadZoneName(param_1);
+            bVar1 = DB_Zones_IsPreloadZoneName(mapName);
             if (!bVar1) {
               bVar1 = CL_TransientsInfilMP_AreIntroInfilsLoaded();
               if (bVar1) {
@@ -4204,7 +4206,7 @@ LAB_140f4f903:
 
 // 140F4F9D0  Com_FastFile_GameStart_ReadyToStart  (qcommon/com_fastfile.cpp:2810)
 
-bool __cdecl Com_FastFile_GameStart_ReadyToStart(char *param_1)
+bool __cdecl Com_FastFile_GameStart_ReadyToStart(char *mapName)
 
 {
   bool bVar1;
@@ -4212,9 +4214,9 @@ bool __cdecl Com_FastFile_GameStart_ReadyToStart(char *param_1)
   
   bVar1 = Com_FastFile_IsGameWorkComplete();
   if (bVar1) {
-    bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,param_1);
+    bVar1 = ComFastFileLoadModule::RequestEqualsName(s_fastfileLoadModules + 10,mapName);
     if (!bVar1) {
-      bVar1 = DB_Zones_IsFinishedLoading(param_1);
+      bVar1 = DB_Zones_IsFinishedLoading(mapName);
       if (!bVar1) goto LAB_140f4fa33;
     }
     bVar1 = Com_FrontEnd_IsInFrontEnd();
@@ -4230,7 +4232,7 @@ bool __cdecl Com_FastFile_GameStart_ReadyToStart(char *param_1)
     }
     bVar1 = CL_TransientsInfilMP_AreIntroInfilsLoaded();
     if (bVar1) {
-      bVar1 = DB_Zones_IsPreloadZoneName(param_1);
+      bVar1 = DB_Zones_IsPreloadZoneName(mapName);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xafc,
@@ -4452,7 +4454,7 @@ LAB_140f4f35b:
 // global s_fastfileLoadModules 14b8935f4 HighGlobal LoadState (1)
 // global s_fastfileLoadModules 14b8935fc HighGlobal ComFastFileDbRequestType (1)
 
-bool __cdecl Com_FastFile_GetDebugString(uint *param_1,char *param_2,uint param_3)
+bool __cdecl Com_FastFile_GetDebugString(uint *stringIndex,char *stringbuffer,uint stringBufferLen)
 
 {
   uint uVar1;
@@ -4460,12 +4462,12 @@ bool __cdecl Com_FastFile_GetDebugString(uint *param_1,char *param_2,uint param_
   bool bVar3;
   
   pdVar2 = DCONST_DVARBOOL_fastfileDrawDebugText;
-  if (param_2 == (char *)0x0) {
+  if (stringbuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb12,
                        ASSERT_TYPE_ASSERT,"(stringbuffer)","%s");
   }
-  if (param_3 == 0) {
+  if (stringBufferLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb13,
                        ASSERT_TYPE_ASSERT,"(stringBufferLen)","%s");
@@ -4479,7 +4481,7 @@ bool __cdecl Com_FastFile_GetDebugString(uint *param_1,char *param_2,uint param_
   if ((pdVar2->current).enabled != false) {
     bVar3 = Com_FrontEnd_IsInFrontEnd();
     if ((bVar3) || (bVar3 = Com_GameStart_IsActive(), bVar3)) {
-      uVar1 = *param_1;
+      uVar1 = *stringIndex;
       while (uVar1 < 0xb) {
         if (10 < (byte)uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -4490,29 +4492,31 @@ bool __cdecl Com_FastFile_GetDebugString(uint *param_1,char *param_2,uint param_
                              "static_cast<uint>( moduleType ) doesn\'t index static_cast<uint>( ComFastFileModuleType::COUNT )\n\t%i not in [0, %i)"
                             );
         }
-        *param_1 = *param_1 + 1;
+        *stringIndex = *stringIndex + 1;
         if ((s_fastfileLoadModules[uVar1 & 0xff].m_currentState != LOADED) ||
            (bVar3 = ComFastFileLoadModule::IsRestartRequired(s_fastfileLoadModules + (uVar1 & 0xff))
            , bVar3)) {
           bVar3 = ComFastFileLoadModule::GetDebugString
-                            (s_fastfileLoadModules + (uVar1 & 0xff),param_2,param_3);
+                            (s_fastfileLoadModules + (uVar1 & 0xff),stringbuffer,stringBufferLen);
           return bVar3;
         }
-        uVar1 = *param_1;
+        uVar1 = *stringIndex;
       }
       if (uVar1 == 0xb) {
-        *param_1 = 0xc;
+        *stringIndex = 0xc;
         bVar3 = Com_FastFile_IsCollisionStreamingComplete();
         if (!bVar3) {
-          Com_sprintf_truncate(param_2,(ulonglong)param_3,"collision_preload: unknown");
+          Com_sprintf_truncate(stringbuffer,(ulonglong)stringBufferLen,"collision_preload: unknown")
+          ;
           return true;
         }
       }
     }
-    else if ((*param_1 == 0) &&
-            ((*param_1 = 1, s_fastfileLoadModules[10].m_currentState != IDLE ||
+    else if ((*stringIndex == 0) &&
+            ((*stringIndex = 1, s_fastfileLoadModules[10].m_currentState != IDLE ||
              (s_fastfileLoadModules[10].m_databaseRequest != NONE)))) {
-      bVar3 = ComFastFileLoadModule::GetDebugString(s_fastfileLoadModules + 10,param_2,param_3);
+      bVar3 = ComFastFileLoadModule::GetDebugString
+                        (s_fastfileLoadModules + 10,stringbuffer,stringBufferLen);
       return bVar3;
     }
   }
@@ -4523,15 +4527,15 @@ bool __cdecl Com_FastFile_GetDebugString(uint *param_1,char *param_2,uint param_
 // 140F58750  Init  (qcommon/com_fastfile.cpp:2901)
 
 void __thiscall
-ComFastFileLoadModule::Init(ComFastFileLoadModule *this,uint param_1,TechsetMode param_2)
+ComFastFileLoadModule::Init(ComFastFileLoadModule *this,uint zoneFlags,TechsetMode techsetMode)
 
 {
-  if (param_1 == 0) {
+  if (zoneFlags == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb56,
                        ASSERT_TYPE_ASSERT,"(zoneFlags)","%s");
   }
-  this->m_zoneFlags = param_1;
+  this->m_zoneFlags = zoneFlags;
   this->m_childModule = (ComFastFileLoadModule *)0x0;
   this->m_parent = (ComFastFileLoadModule *)0x0;
   this->m_dependency = (ComFastFileLoadModule *)0x0;
@@ -4547,12 +4551,12 @@ ComFastFileLoadModule::Init(ComFastFileLoadModule *this,uint param_1,TechsetMode
 // 140F59A00  SetParent  (qcommon/com_fastfile.cpp:2921)
 
 void __thiscall
-ComFastFileLoadModule::SetParent(ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+ComFastFileLoadModule::SetParent(ComFastFileLoadModule *this,ComFastFileLoadModule *parent)
 
 {
   char *pcVar1;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (parent == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb6a,
                        ASSERT_TYPE_ASSERT,"(parent)","%s");
@@ -4570,33 +4574,33 @@ ComFastFileLoadModule::SetParent(ComFastFileLoadModule *this,ComFastFileLoadModu
                        ASSERT_TYPE_ASSERT,"(GetDebugName())",
                        "%s\n\tInitialize the zone details first");
   }
-  this->m_parent = param_1;
-  if (param_1->m_childModule != (ComFastFileLoadModule *)0x0) {
+  this->m_parent = parent;
+  if (parent->m_childModule != (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb87,
                        ASSERT_TYPE_ASSERT,"(m_childModule == nullptr)","%s");
   }
-  if (param_1->m_zoneFlags == 0) {
+  if (parent->m_zoneFlags == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb89,
                        ASSERT_TYPE_ASSERT,"(m_zoneFlags)","%s\n\tInitialize the zone details first")
     ;
   }
-  pcVar1 = GetDebugName(param_1);
+  pcVar1 = GetDebugName(parent);
   if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb8b,
                        ASSERT_TYPE_ASSERT,"(GetDebugName())",
                        "%s\n\tInitialize the zone details first");
   }
-  if ((param_1->m_zoneFlags & 0x100000) != 0) {
+  if ((parent->m_zoneFlags & 0x100000) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb8e,
                        ASSERT_TYPE_ASSERT,"((m_zoneFlags & DB_ZONE_PRELOAD_FRONTEND) == 0)",
                        "%s\n\tPreload zone must be at the bottom of the stack, can\'t add child modules"
                       );
   }
-  param_1->m_childModule = this;
+  parent->m_childModule = this;
   return;
 }
 
@@ -4604,10 +4608,10 @@ ComFastFileLoadModule::SetParent(ComFastFileLoadModule *this,ComFastFileLoadModu
 // 140F595F0  SetDepdendency  (qcommon/com_fastfile.cpp:2936)
 
 void __thiscall
-ComFastFileLoadModule::SetDepdendency(ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+ComFastFileLoadModule::SetDepdendency(ComFastFileLoadModule *this,ComFastFileLoadModule *dependency)
 
 {
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (dependency == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb79,
                        ASSERT_TYPE_ASSERT,"(dependency)","%s");
@@ -4634,7 +4638,7 @@ ComFastFileLoadModule::SetDepdendency(ComFastFileLoadModule *this,ComFastFileLoa
                        ASSERT_TYPE_ASSERT,"(GetDebugName())",
                        "%s\n\tInitialize the zone details first");
   }
-  this->m_dependency = param_1;
+  this->m_dependency = dependency;
   return;
 }
 
@@ -4642,12 +4646,12 @@ ComFastFileLoadModule::SetDepdendency(ComFastFileLoadModule *this,ComFastFileLoa
 // 140F59370  SetChild  (qcommon/com_fastfile.cpp:2949)
 
 void __thiscall
-ComFastFileLoadModule::SetChild(ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+ComFastFileLoadModule::SetChild(ComFastFileLoadModule *this,ComFastFileLoadModule *child)
 
 {
   char *pcVar1;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (child == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xb86,
                        ASSERT_TYPE_ASSERT,"(child != nullptr)","%s");
@@ -4677,7 +4681,7 @@ ComFastFileLoadModule::SetChild(ComFastFileLoadModule *this,ComFastFileLoadModul
                        "%s\n\tPreload zone must be at the bottom of the stack, can\'t add child modules"
                       );
   }
-  this->m_childModule = param_1;
+  this->m_childModule = child;
   return;
 }
 
@@ -4686,7 +4690,7 @@ ComFastFileLoadModule::SetChild(ComFastFileLoadModule *this,ComFastFileLoadModul
 
 bool __thiscall
 ComFastFileLoadModule::IsParentOrDependency
-          (ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+          (ComFastFileLoadModule *this,ComFastFileLoadModule *module)
 
 {
   ComFastFileLoadModule *pCVar1;
@@ -4694,10 +4698,10 @@ ComFastFileLoadModule::IsParentOrDependency
   
   pCVar1 = this->m_parent;
   if (pCVar1 != (ComFastFileLoadModule *)0x0) {
-    if (pCVar1 == param_1) {
+    if (pCVar1 == module) {
       return true;
     }
-    bVar2 = IsParentOrDependency(pCVar1,param_1);
+    bVar2 = IsParentOrDependency(pCVar1,module);
     if (bVar2) {
       return true;
     }
@@ -4706,7 +4710,7 @@ ComFastFileLoadModule::IsParentOrDependency
   if (pCVar1 == (ComFastFileLoadModule *)0x0) {
     return false;
   }
-  if ((pCVar1 != param_1) && (bVar2 = IsParentOrDependency(pCVar1,param_1), !bVar2)) {
+  if ((pCVar1 != module) && (bVar2 = IsParentOrDependency(pCVar1,module), !bVar2)) {
     return false;
   }
   return true;
@@ -4794,12 +4798,12 @@ void __thiscall ComFastFileLoadModule::ValidateStaticNode(ComFastFileLoadModule 
 
 void __thiscall
 ComFastFileLoadModule::ValidateStaticLoadOrder
-          (ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+          (ComFastFileLoadModule *this,ComFastFileLoadModule *higherPriorityModule)
 
 {
   ComFastFileLoadModule *pCVar1;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (higherPriorityModule == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbcc,
                        ASSERT_TYPE_ASSERT,"(higherPriorityModule != nullptr)","%s");
@@ -4809,7 +4813,7 @@ ComFastFileLoadModule::ValidateStaticLoadOrder
     if (pCVar1 == (ComFastFileLoadModule *)0x0) {
       return;
     }
-    if (pCVar1 == param_1) break;
+    if (pCVar1 == higherPriorityModule) break;
     pCVar1 = pCVar1->m_childModule;
   }
   if (this->m_debugName != (char *)0x0) {
@@ -4834,28 +4838,28 @@ ComFastFileLoadModule::ValidateStaticLoadOrder
 
 void __thiscall
 ComFastFileLoadModule::ValidateDynamicRelationships
-          (ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+          (ComFastFileLoadModule *this,ComFastFileLoadModule *otherModule)
 
 {
   ComFastFileLoadModule *pCVar1;
   bool bVar2;
   ComFastFileDbRequestType CVar3;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (otherModule == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbda,
                        ASSERT_TYPE_ASSERT,"(otherModule != nullptr)","%s");
   }
-  if (param_1 == this) {
+  if (otherModule == this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbdb,
                        ASSERT_TYPE_ASSERT,"(otherModule != this)","%s");
   }
-  if (this->m_zoneFlags == param_1->m_zoneFlags) {
+  if (this->m_zoneFlags == otherModule->m_zoneFlags) {
     CVar3 = this->m_databaseRequest;
     if ((CVar3 == CANCEL) || (CVar3 == UNLOAD)) {
-      if (param_1->m_currentState != IDLE) {
-        GetDebugName(param_1);
+      if (otherModule->m_currentState != IDLE) {
+        GetDebugName(otherModule);
         GetDebugName(this);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbe3,
@@ -4865,9 +4869,9 @@ ComFastFileLoadModule::ValidateDynamicRelationships
       }
       CVar3 = this->m_databaseRequest;
     }
-    if ((((CVar3 - PAUSE & 0xfd) == 0) && (CVar3 != param_1->m_databaseRequest)) &&
-       ((param_1->m_currentState & ~LOADED) != IDLE)) {
-      GetDebugName(param_1);
+    if ((((CVar3 - PAUSE & 0xfd) == 0) && (CVar3 != otherModule->m_databaseRequest)) &&
+       ((otherModule->m_currentState & ~LOADED) != IDLE)) {
+      GetDebugName(otherModule);
       GetDebugName(this);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbe8,
@@ -4880,28 +4884,29 @@ ComFastFileLoadModule::ValidateDynamicRelationships
   }
   pCVar1 = this->m_parent;
   if ((pCVar1 == (ComFastFileLoadModule *)0x0) ||
-     ((pCVar1 != param_1 && (bVar2 = IsParentOrDependency(pCVar1,param_1), !bVar2)))) {
+     ((pCVar1 != otherModule && (bVar2 = IsParentOrDependency(pCVar1,otherModule), !bVar2)))) {
     pCVar1 = this->m_dependency;
     if (pCVar1 == (ComFastFileLoadModule *)0x0) {
       return;
     }
-    if ((pCVar1 != param_1) && (bVar2 = IsParentOrDependency(pCVar1,param_1), !bVar2)) {
+    if ((pCVar1 != otherModule) && (bVar2 = IsParentOrDependency(pCVar1,otherModule), !bVar2)) {
       return;
     }
   }
-  if ((param_1->m_requestedZones).m_zones[0].name[0] != '\0') {
-    if ((((param_1->m_currentState == FAILED) && (bVar2 = IsNewZoneRequested(param_1), !bVar2)) &&
-        (this->m_currentState == LOADED)) && (bVar2 = IsRestartRequired(this), !bVar2)) {
+  if ((otherModule->m_requestedZones).m_zones[0].name[0] != '\0') {
+    if ((((otherModule->m_currentState == FAILED) &&
+         (bVar2 = IsNewZoneRequested(otherModule), !bVar2)) && (this->m_currentState == LOADED)) &&
+       (bVar2 = IsRestartRequired(this), !bVar2)) {
       GetDebugName(this);
-      GetDebugName(param_1);
+      GetDebugName(otherModule);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbf0,
                          ASSERT_TYPE_ASSERT,"(!this->IsLoaded())",
                          "%s\n\tParent or dependency \'%s\' has failed, but we are loaded (%s)");
     }
-    if ((this->m_failureMode == REQUIRED) && (param_1->m_failureMode != REQUIRED)) {
+    if ((this->m_failureMode == REQUIRED) && (otherModule->m_failureMode != REQUIRED)) {
       GetDebugName(this);
-      GetDebugName(param_1);
+      GetDebugName(otherModule);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbf5,
                          ASSERT_TYPE_ASSERT,
@@ -4909,11 +4914,12 @@ ComFastFileLoadModule::ValidateDynamicRelationships
                          "%s\n\tParent or dependency \'%s\' is optional, but we are not (%s)");
     }
     if ((this->m_currentState == LOADED) && (bVar2 = IsRestartRequired(this), !bVar2)) {
-      if ((param_1->m_currentState == LOADED) && (bVar2 = IsRestartRequired(param_1), !bVar2)) {
+      if ((otherModule->m_currentState == LOADED) &&
+         (bVar2 = IsRestartRequired(otherModule), !bVar2)) {
         return;
       }
       GetDebugName(this);
-      GetDebugName(param_1);
+      GetDebugName(otherModule);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xbfa,
                          ASSERT_TYPE_ASSERT,"(otherModule->IsLoaded())",
@@ -4927,13 +4933,13 @@ ComFastFileLoadModule::ValidateDynamicRelationships
 // 140F5A2E0  ValidateDynamicLoadOrder  (qcommon/com_fastfile.cpp:3073)
 
 void __thiscall
-ComFastFileLoadModule::ValidateDynamicLoadOrder(ComFastFileLoadModule *this,char *param_1)
+ComFastFileLoadModule::ValidateDynamicLoadOrder(ComFastFileLoadModule *this,char *debugName)
 
 {
   while (((byte)(this->m_currentState - LOADING) < 2 ||
          ((this->m_requestedZones).m_zones[0].name[0] == '\0'))) {
     if (this->m_parent != (ComFastFileLoadModule *)0x0) {
-      ValidateDynamicLoadOrder(this->m_parent,param_1);
+      ValidateDynamicLoadOrder(this->m_parent,debugName);
     }
     this = this->m_dependency;
     if (this == (ComFastFileLoadModule *)0x0) {
@@ -4961,10 +4967,10 @@ ComFastFileLoadModule::ValidateDynamicLoadOrder(ComFastFileLoadModule *this,char
 // 140F58310  GetDebugStateName  (qcommon/com_fastfile.cpp:3095)
 
 char * __thiscall
-ComFastFileLoadModule::GetDebugStateName(ComFastFileLoadModule *this,LoadState param_1)
+ComFastFileLoadModule::GetDebugStateName(ComFastFileLoadModule *this,LoadState state)
 
 {
-  return S_STATE_NAMES[param_1];
+  return S_STATE_NAMES[state];
 }
 
 
@@ -4972,24 +4978,25 @@ ComFastFileLoadModule::GetDebugStateName(ComFastFileLoadModule *this,LoadState p
 
 char * __thiscall
 ComFastFileLoadModule::GetDebugRequestName
-          (ComFastFileLoadModule *this,ComFastFileDbRequestType param_1)
+          (ComFastFileLoadModule *this,ComFastFileDbRequestType request)
 
 {
-  return S_REQUEST_NAMES[param_1];
+  return S_REQUEST_NAMES[request];
 }
 
 
 // 140F58330  GetDebugString  (qcommon/com_fastfile.cpp:3127)
 
 bool __thiscall
-ComFastFileLoadModule::GetDebugString(ComFastFileLoadModule *this,char *param_1,uint param_2)
+ComFastFileLoadModule::GetDebugString
+          (ComFastFileLoadModule *this,char *stringbuffer,uint stringBufferLen)
 
 {
   int iVar1;
   ComFastFileZoneList *this_00;
-  char *pcVar2;
+  char *fmt;
   
-  if (param_1 == (char *)0x0) {
+  if (stringbuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xc3b,
                        ASSERT_TYPE_ASSERT,"(stringbuffer)","%s");
@@ -5007,14 +5014,14 @@ ComFastFileLoadModule::GetDebugString(ComFastFileLoadModule *this,char *param_1,
   ComFastFileZoneList::GetDebugText(this_00);
 LAB_140f583aa:
   if (this->m_databaseRequest == NONE) {
-    pcVar2 = "%s: %0.2f %s [p]";
+    fmt = "%s: %0.2f %s [p]";
     if (this->m_modulePaused == false) {
-      pcVar2 = "%s: %0.2f %s";
+      fmt = "%s: %0.2f %s";
     }
-    iVar1 = Com_sprintf_truncate(param_1,(ulonglong)param_2,pcVar2);
+    iVar1 = Com_sprintf_truncate(stringbuffer,(ulonglong)stringBufferLen,fmt);
   }
   else {
-    iVar1 = Com_sprintf_truncate(param_1,(ulonglong)param_2,"%s: %0.2f %s  [%s]");
+    iVar1 = Com_sprintf_truncate(stringbuffer,(ulonglong)stringBufferLen,"%s: %0.2f %s  [%s]");
   }
   return 0 < iVar1;
 }
@@ -5022,10 +5029,10 @@ LAB_140f583aa:
 
 // 140F595E0  SetDebugName  (qcommon/com_fastfile.cpp:3167)
 
-void __thiscall ComFastFileLoadModule::SetDebugName(ComFastFileLoadModule *this,char *param_1)
+void __thiscall ComFastFileLoadModule::SetDebugName(ComFastFileLoadModule *this,char *name)
 
 {
-  this->m_debugName = param_1;
+  this->m_debugName = name;
   return;
 }
 
@@ -5132,49 +5139,51 @@ void __thiscall ComFastFileLoadModule::Restart(ComFastFileLoadModule *this)
 // 140F597B0  SetFailureMode  (qcommon/com_fastfile.cpp:3229)
 
 void __thiscall
-ComFastFileLoadModule::SetFailureMode(ComFastFileLoadModule *this,DB_FastFileFailureMode param_1)
+ComFastFileLoadModule::SetFailureMode
+          (ComFastFileLoadModule *this,DB_FastFileFailureMode failureMode)
 
 {
-  if (this->m_failureMode != param_1) {
+  if (this->m_failureMode != failureMode) {
     ComFastFileZoneList::GetDebugText(&this->m_requestedZones);
     GetDebugName(this);
     Com_Printf(0x1e,"ComFastFile: (%s) SetFailureMode: %i (was %i) (%s)\n");
-    this->m_failureMode = param_1;
+    this->m_failureMode = failureMode;
     return;
   }
-  this->m_failureMode = param_1;
+  this->m_failureMode = failureMode;
   return;
 }
 
 
 // 140F59850  SetModuleActive  (qcommon/com_fastfile.cpp:3241)
 
-void __thiscall ComFastFileLoadModule::SetModuleActive(ComFastFileLoadModule *this,bool param_1)
+void __thiscall ComFastFileLoadModule::SetModuleActive(ComFastFileLoadModule *this,bool isActive)
 
 {
-  if (this->m_moduleActive != param_1) {
+  if (this->m_moduleActive != isActive) {
     ComFastFileZoneList::GetDebugText(&this->m_requestedZones);
     GetDebugName(this);
     Com_Printf(0x1e,"ComFastFile: (%s) SetModuleActive: %i (was %i) (%s)\n");
-    this->m_moduleActive = param_1;
+    this->m_moduleActive = isActive;
     return;
   }
-  this->m_moduleActive = param_1;
+  this->m_moduleActive = isActive;
   return;
 }
 
 
 // 140F59900  SetModuleListActive  (qcommon/com_fastfile.cpp:3252)
 
-void __thiscall ComFastFileLoadModule::SetModuleListActive(ComFastFileLoadModule *this,bool param_1)
+void __thiscall
+ComFastFileLoadModule::SetModuleListActive(ComFastFileLoadModule *this,bool isActive)
 
 {
   ComFastFileLoadModule *this_00;
   
-  SetModuleActive(this,param_1);
+  SetModuleActive(this,isActive);
   for (this_00 = this->m_childModule; this_00 != (ComFastFileLoadModule *)0x0;
       this_00 = this_00->m_childModule) {
-    SetModuleActive(this_00,param_1);
+    SetModuleActive(this_00,isActive);
   }
   return;
 }
@@ -5191,17 +5200,17 @@ bool __thiscall ComFastFileLoadModule::GetModuleActive(ComFastFileLoadModule *th
 
 // 140F59950  SetModulePaused  (qcommon/com_fastfile.cpp:3269)
 
-void __thiscall ComFastFileLoadModule::SetModulePaused(ComFastFileLoadModule *this,bool param_1)
+void __thiscall ComFastFileLoadModule::SetModulePaused(ComFastFileLoadModule *this,bool isPaused)
 
 {
-  if (this->m_modulePaused != param_1) {
+  if (this->m_modulePaused != isPaused) {
     ComFastFileZoneList::GetDebugText(&this->m_requestedZones);
     GetDebugName(this);
     Com_Printf(0x1e,"ComFastFile: (%s) SetModulePaused: %i (was %i) (%s)\n");
-    this->m_modulePaused = param_1;
+    this->m_modulePaused = isPaused;
     return;
   }
-  this->m_modulePaused = param_1;
+  this->m_modulePaused = isPaused;
   return;
 }
 
@@ -5246,17 +5255,18 @@ void __thiscall ComFastFileLoadModule::ClearRequestedZones(ComFastFileLoadModule
 // 140F59C50  SetRequestedZone  (qcommon/com_fastfile.cpp:3312)
 
 void __thiscall
-ComFastFileLoadModule::SetRequestedZone(ComFastFileLoadModule *this,char *param_1,ulong64 param_2)
+ComFastFileLoadModule::SetRequestedZone
+          (ComFastFileLoadModule *this,char *zoneName,ulong64 sizeEstimate)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xcf1,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  bVar1 = RequestEqualsName(this,param_1);
+  bVar1 = RequestEqualsName(this,zoneName);
   if (!bVar1) {
     ComFastFileZoneList::GetDebugText(&this->m_requestedZones);
     GetDebugName(this);
@@ -5265,8 +5275,8 @@ ComFastFileLoadModule::SetRequestedZone(ComFastFileLoadModule *this,char *param_
   (this->m_requestedZones).m_zones[0].name[0] = '\0';
   (this->m_requestedZones).m_zones[1].name[0] = '\0';
   (this->m_requestedZones).m_zones[2].name[0] = '\0';
-  if (param_1 != (char *)0x0) {
-    ComFastFileZoneList::Add(&this->m_requestedZones,param_1,param_2);
+  if (zoneName != (char *)0x0) {
+    ComFastFileZoneList::Add(&this->m_requestedZones,zoneName,sizeEstimate);
   }
   return;
 }
@@ -5275,18 +5285,19 @@ ComFastFileLoadModule::SetRequestedZone(ComFastFileLoadModule *this,char *param_
 // 140F4DCF0  AddRequestedZone  (qcommon/com_fastfile.cpp:3328)
 
 void __thiscall
-ComFastFileLoadModule::AddRequestedZone(ComFastFileLoadModule *this,char *param_1,ulong64 param_2)
+ComFastFileLoadModule::AddRequestedZone
+          (ComFastFileLoadModule *this,char *zoneName,ulong64 sizeEstimate)
 
 {
   uint uVar1;
   ComFastFileZoneList *pCVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd01,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*zoneName == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd02,
                        ASSERT_TYPE_ASSERT,"(zoneName[0])","%s");
@@ -5307,22 +5318,22 @@ ComFastFileLoadModule::AddRequestedZone(ComFastFileLoadModule *this,char *param_
 LAB_140f4dde5:
   if ((uVar1 != 0) && (uVar1 != 1)) {
     if (uVar1 == 2) {
-      va("%s,%s");
+      ::va("%s,%s");
     }
     else {
-      va("%s,%s,%s");
+      ::va("%s,%s,%s");
     }
   }
   GetDebugName(this);
   Com_Printf(0x1e,"ComFastFile: (%s) AddRequestedZone: \'%s\' (added to \'%s\')\n");
-  ComFastFileZoneList::Add(&this->m_requestedZones,param_1,param_2);
+  ComFastFileZoneList::Add(&this->m_requestedZones,zoneName,sizeEstimate);
   return;
 }
 
 
 // 140F59100  RequestEqualsName  (qcommon/com_fastfile.cpp:3340)
 
-bool __thiscall ComFastFileLoadModule::RequestEqualsName(ComFastFileLoadModule *this,char *param_1)
+bool __thiscall ComFastFileLoadModule::RequestEqualsName(ComFastFileLoadModule *this,char *zoneName)
 
 {
   uint uVar1;
@@ -5330,13 +5341,13 @@ bool __thiscall ComFastFileLoadModule::RequestEqualsName(ComFastFileLoadModule *
   ComFastFileZoneList *pCVar3;
   ComFastFileZoneList *this_00;
   
-  if (param_1 == (char *)0x0) {
+  if (zoneName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd0d,
                        ASSERT_TYPE_ASSERT,"(zoneName)","%s");
   }
   this_00 = &this->m_requestedZones;
-  if (*param_1 == '\0') {
+  if (*zoneName == '\0') {
     return this_00->m_zones[0].name[0] == '\0';
   }
   uVar1 = 0;
@@ -5353,7 +5364,7 @@ bool __thiscall ComFastFileLoadModule::RequestEqualsName(ComFastFileLoadModule *
   }
   uVar1 = ComFastFileZoneList::GetCount(this_00);
   if (uVar1 != 0) {
-    iVar2 = I_stricmp(param_1,(char *)this_00);
+    iVar2 = I_stricmp(zoneName,(char *)this_00);
     return iVar2 == 0;
   }
   ComFastFileZoneList::GetCount(this_00);
@@ -5368,7 +5379,7 @@ bool __thiscall ComFastFileLoadModule::RequestEqualsName(ComFastFileLoadModule *
 
 bool __thiscall
 ComFastFileLoadModule::RequestContainsModule
-          (ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+          (ComFastFileLoadModule *this,ComFastFileLoadModule *otherModule)
 
 {
   int iVar1;
@@ -5377,20 +5388,20 @@ ComFastFileLoadModule::RequestContainsModule
   ComFastFileZoneList *pCVar4;
   ulonglong uVar5;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (otherModule == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd1d,
                        ASSERT_TYPE_ASSERT,"(otherModule)","%s");
   }
   uVar5 = 0;
-  pCVar4 = &param_1->m_requestedZones;
+  pCVar4 = &otherModule->m_requestedZones;
   do {
     if (pCVar4->m_zones[0].name[0] == '\0') {
       return true;
     }
     uVar3 = 0;
     while (iVar1 = I_stricmp((this->m_requestedZones).m_zones[uVar3].name,
-                             (param_1->m_requestedZones).m_zones[uVar5].name), iVar1 != 0) {
+                             (otherModule->m_requestedZones).m_zones[uVar5].name), iVar1 != 0) {
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
       if (2 < uVar2) {
@@ -5408,72 +5419,73 @@ ComFastFileLoadModule::RequestContainsModule
 // 140F563E0  CopyRequestFrom  (qcommon/com_fastfile.cpp:3364)
 
 void __thiscall
-ComFastFileLoadModule::CopyRequestFrom(ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+ComFastFileLoadModule::CopyRequestFrom
+          (ComFastFileLoadModule *this,ComFastFileLoadModule *otherModule)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (otherModule == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd25,
                        ASSERT_TYPE_ASSERT,"(otherModule)","%s");
   }
-  uVar1 = *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 8);
-  uVar2 = *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 0x18);
+  uVar1 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 8);
+  uVar2 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 0x10);
+  uVar3 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 0x18);
   *(undefined8 *)(this->m_requestedZones).m_zones[0].name =
-       *(undefined8 *)(param_1->m_requestedZones).m_zones[0].name;
+       *(undefined8 *)(otherModule->m_requestedZones).m_zones[0].name;
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 8) = uVar1;
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 0x10) = uVar2;
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 0x38);
+  uVar1 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 0x28);
+  uVar2 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 0x30);
+  uVar3 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 0x38);
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 0x20) =
-       *(undefined8 *)((param_1->m_requestedZones).m_zones[0].name + 0x20);
+       *(undefined8 *)((otherModule->m_requestedZones).m_zones[0].name + 0x20);
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 0x28) = uVar1;
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 0x30) = uVar2;
   *(undefined8 *)((this->m_requestedZones).m_zones[0].name + 0x38) = uVar3;
   (this->m_requestedZones).m_zones[0].sizeEstimate =
-       (param_1->m_requestedZones).m_zones[0].sizeEstimate;
-  uVar1 = *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 8);
-  uVar2 = *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 0x18);
+       (otherModule->m_requestedZones).m_zones[0].sizeEstimate;
+  uVar1 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 8);
+  uVar2 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 0x10);
+  uVar3 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 0x18);
   *(undefined8 *)(this->m_requestedZones).m_zones[1].name =
-       *(undefined8 *)(param_1->m_requestedZones).m_zones[1].name;
+       *(undefined8 *)(otherModule->m_requestedZones).m_zones[1].name;
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 8) = uVar1;
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 0x10) = uVar2;
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 0x38);
+  uVar1 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 0x28);
+  uVar2 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 0x30);
+  uVar3 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 0x38);
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 0x20) =
-       *(undefined8 *)((param_1->m_requestedZones).m_zones[1].name + 0x20);
+       *(undefined8 *)((otherModule->m_requestedZones).m_zones[1].name + 0x20);
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 0x28) = uVar1;
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 0x30) = uVar2;
   *(undefined8 *)((this->m_requestedZones).m_zones[1].name + 0x38) = uVar3;
   (this->m_requestedZones).m_zones[1].sizeEstimate =
-       (param_1->m_requestedZones).m_zones[1].sizeEstimate;
-  uVar1 = *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 8);
-  uVar2 = *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 0x18);
+       (otherModule->m_requestedZones).m_zones[1].sizeEstimate;
+  uVar1 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 8);
+  uVar2 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 0x10);
+  uVar3 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 0x18);
   *(undefined8 *)(this->m_requestedZones).m_zones[2].name =
-       *(undefined8 *)(param_1->m_requestedZones).m_zones[2].name;
+       *(undefined8 *)(otherModule->m_requestedZones).m_zones[2].name;
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 8) = uVar1;
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 0x10) = uVar2;
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 0x38);
+  uVar1 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 0x28);
+  uVar2 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 0x30);
+  uVar3 = *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 0x38);
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 0x20) =
-       *(undefined8 *)((param_1->m_requestedZones).m_zones[2].name + 0x20);
+       *(undefined8 *)((otherModule->m_requestedZones).m_zones[2].name + 0x20);
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 0x28) = uVar1;
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 0x30) = uVar2;
   *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 0x38) = uVar3;
   (this->m_requestedZones).m_zones[2].sizeEstimate =
-       (param_1->m_requestedZones).m_zones[2].sizeEstimate;
+       (otherModule->m_requestedZones).m_zones[2].sizeEstimate;
   return;
 }
 
@@ -5481,7 +5493,8 @@ ComFastFileLoadModule::CopyRequestFrom(ComFastFileLoadModule *this,ComFastFileLo
 // 140F4DB20  AddRequestFrom  (qcommon/com_fastfile.cpp:3372)
 
 void __thiscall
-ComFastFileLoadModule::AddRequestFrom(ComFastFileLoadModule *this,ComFastFileLoadModule *param_1)
+ComFastFileLoadModule::AddRequestFrom
+          (ComFastFileLoadModule *this,ComFastFileLoadModule *otherModule)
 
 {
   ComFastFileZoneEntry *pCVar1;
@@ -5495,13 +5508,13 @@ ComFastFileLoadModule::AddRequestFrom(ComFastFileLoadModule *this,ComFastFileLoa
   ComFastFileZoneList *this_00;
   ComFastFileZoneList *pCVar9;
   
-  if (param_1 == (ComFastFileLoadModule *)0x0) {
+  if (otherModule == (ComFastFileLoadModule *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd2d,
                        ASSERT_TYPE_ASSERT,"(otherModule)","%s");
   }
   this_00 = &this->m_requestedZones;
-  pCVar9 = &param_1->m_requestedZones;
+  pCVar9 = &otherModule->m_requestedZones;
   lVar8 = 3;
   while( true ) {
     uVar6 = ComFastFileZoneList::GetCount(this_00);
@@ -5550,17 +5563,17 @@ ComFastFileLoadModule::AddRequestFrom(ComFastFileLoadModule *this,ComFastFileLoa
 
 // 140F59D60  SetState  (qcommon/com_fastfile.cpp:3380)
 
-void __thiscall ComFastFileLoadModule::SetState(ComFastFileLoadModule *this,LoadState param_1)
+void __thiscall ComFastFileLoadModule::SetState(ComFastFileLoadModule *this,LoadState nextState)
 
 {
-  if (this->m_currentState != param_1) {
+  if (this->m_currentState != nextState) {
     ComFastFileZoneList::GetDebugText(&this->m_activeZones);
     GetDebugName(this);
     Com_Printf(0x1e,"ComFastFile: State Change: %s -> %s (%s: %s)\'\n");
-    this->m_currentState = param_1;
+    this->m_currentState = nextState;
     return;
   }
-  this->m_currentState = param_1;
+  this->m_currentState = nextState;
   return;
 }
 
@@ -5569,17 +5582,17 @@ void __thiscall ComFastFileLoadModule::SetState(ComFastFileLoadModule *this,Load
 
 void __thiscall
 ComFastFileLoadModule::SetDatabaseRequest
-          (ComFastFileLoadModule *this,ComFastFileDbRequestType param_1)
+          (ComFastFileLoadModule *this,ComFastFileDbRequestType nextRequest)
 
 {
-  if (this->m_databaseRequest != param_1) {
+  if (this->m_databaseRequest != nextRequest) {
     ComFastFileZoneList::GetDebugText(&this->m_activeZones);
     GetDebugName(this);
     Com_Printf(0x1e,"ComFastFile: Request Change: %s -> %s (%s: %s)\'\n");
-    this->m_databaseRequest = param_1;
+    this->m_databaseRequest = nextRequest;
     return;
   }
-  this->m_databaseRequest = param_1;
+  this->m_databaseRequest = nextRequest;
   return;
 }
 
@@ -5588,7 +5601,7 @@ ComFastFileLoadModule::SetDatabaseRequest
 
 bool __thiscall
 ComFastFileLoadModule::IsPreloadModuleOrAllZonesNotPreload
-          (ComFastFileLoadModule *this,ComFastFileZoneList *param_1)
+          (ComFastFileLoadModule *this,ComFastFileZoneList *zones)
 
 {
   bool bVar1;
@@ -5598,7 +5611,7 @@ ComFastFileLoadModule::IsPreloadModuleOrAllZonesNotPreload
   bool bVar5;
   uint uVar6;
   
-  if (param_1->m_zones[0].name[0] == '\0') {
+  if (zones->m_zones[0].name[0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd4b,
                        ASSERT_TYPE_ASSERT,"(!zones.IsEmpty())","%s");
@@ -5610,18 +5623,18 @@ ComFastFileLoadModule::IsPreloadModuleOrAllZonesNotPreload
   bVar5 = false;
   bVar1 = false;
   uVar6 = 0;
-  uVar3 = ComFastFileZoneList::GetCount(param_1);
+  uVar3 = ComFastFileZoneList::GetCount(zones);
   if (uVar3 != 0) {
     do {
-      uVar3 = ComFastFileZoneList::GetCount(param_1);
+      uVar3 = ComFastFileZoneList::GetCount(zones);
       if (uVar3 <= uVar6) {
-        ComFastFileZoneList::GetCount(param_1);
+        ComFastFileZoneList::GetCount(zones);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                            0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                            "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
       }
-      bVar2 = DB_Zones_IsPreloadZoneName(param_1->m_zones[uVar6].name);
+      bVar2 = DB_Zones_IsPreloadZoneName(zones->m_zones[uVar6].name);
       if (bVar2) {
         bVar1 = true;
       }
@@ -5629,22 +5642,22 @@ ComFastFileLoadModule::IsPreloadModuleOrAllZonesNotPreload
         bVar5 = true;
       }
       uVar6 = uVar6 + 1;
-      uVar3 = ComFastFileZoneList::GetCount(param_1);
+      uVar3 = ComFastFileZoneList::GetCount(zones);
     } while (uVar6 < uVar3);
     if ((bVar1) && (bVar5 != false)) {
       do {
-        if (((ComFastFileZoneEntry *)param_1->m_zones[0].name)->name[0] == '\0') goto LAB_140f58bb5;
+        if (((ComFastFileZoneEntry *)zones->m_zones[0].name)->name[0] == '\0') goto LAB_140f58bb5;
         uVar4 = uVar4 + 1;
-        param_1 = (ComFastFileZoneList *)((longlong)param_1 + 0x48);
+        zones = (ComFastFileZoneList *)((longlong)zones + 0x48);
       } while (uVar4 < 3);
       uVar4 = 3;
 LAB_140f58bb5:
       if ((uVar4 != 0) && (uVar4 != 1)) {
         if (uVar4 == 2) {
-          va("%s,%s");
+          ::va("%s,%s");
         }
         else {
-          va("%s,%s,%s");
+          ::va("%s,%s,%s");
         }
       }
                     /* WARNING: Subroutine does not return */
@@ -5681,12 +5694,12 @@ void __thiscall ComFastFileLoadModule::Frame_Idle(ComFastFileLoadModule *this)
   DB_FastfileState DVar15;
   uint uVar16;
   ComFastFileZoneList *pCVar17;
-  ComFastFileZoneList *this_00;
+  ComFastFileZoneList *zones;
   LoadState LVar18;
   uint uVar19;
   ulonglong uVar20;
-  char *pcVar21;
-  uint uVar22;
+  char *expr;
+  uint uVar21;
   undefined1 auStackY_a8 [32];
   DB_FastfileState aDStack_48 [4];
   ulonglong local_38;
@@ -5717,14 +5730,14 @@ void __thiscall ComFastFileLoadModule::Frame_Idle(ComFastFileLoadModule *this)
   if (bVar11) {
     return;
   }
-  this_00 = &this->m_requestedZones;
-  if (this_00->m_zones[0].name[0] == '\0') {
+  zones = &this->m_requestedZones;
+  if (zones->m_zones[0].name[0] == '\0') {
     return;
   }
-  uVar22 = 0;
+  uVar21 = 0;
   uVar19 = 0;
-  while (iVar13 = I_stricmp((this->m_activeZones).m_zones[uVar19].name,this_00->m_zones[uVar19].name
-                           ), iVar13 == 0) {
+  while (iVar13 = I_stricmp((this->m_activeZones).m_zones[uVar19].name,zones->m_zones[uVar19].name),
+        iVar13 == 0) {
     uVar19 = uVar19 + 1;
     if (2 < uVar19) {
                     /* WARNING: Subroutine does not return */
@@ -5732,7 +5745,7 @@ void __thiscall ComFastFileLoadModule::Frame_Idle(ComFastFileLoadModule *this)
                          ASSERT_TYPE_ASSERT,"(IsNewZoneRequested())","%s");
     }
   }
-  if (this_00->m_zones[0].name[0] == '\0') {
+  if (zones->m_zones[0].name[0] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd80,
                        ASSERT_TYPE_ASSERT,"(!m_requestedZones.IsEmpty())","%s");
@@ -5743,7 +5756,7 @@ void __thiscall ComFastFileLoadModule::Frame_Idle(ComFastFileLoadModule *this)
   uVar19 = 0;
   do {
     uVar14 = 0;
-    pCVar17 = this_00;
+    pCVar17 = zones;
     do {
       if (pCVar17->m_zones[0].name[0] == '\0') goto LAB_140f56833;
       uVar14 = uVar14 + 1;
@@ -5757,7 +5770,7 @@ LAB_140f56833:
           uVar19 = 0;
           goto LAB_140f56920;
         }
-        bVar11 = IsPreloadModuleOrAllZonesNotPreload(this,this_00);
+        bVar11 = IsPreloadModuleOrAllZonesNotPreload(this,zones);
         if (bVar11) {
           uVar19 = DB_Zones_GetInUseFlags();
           if ((this->m_zoneFlags & uVar19) == 0) {
@@ -5779,18 +5792,18 @@ LAB_140f56833:
       uVar20 = 0;
       goto LAB_140f56c13;
     }
-    uVar14 = ComFastFileZoneList::GetCount(this_00);
+    uVar14 = ComFastFileZoneList::GetCount(zones);
     if (uVar14 <= uVar19) {
-      ComFastFileZoneList::GetCount(this_00);
+      ComFastFileZoneList::GetCount(zones);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
-    DVar15 = DB_PollFastfileState(this_00->m_zones[uVar19].name);
+    DVar15 = DB_PollFastfileState(zones->m_zones[uVar19].name);
     aDStack_48[uVar19] = DVar15;
     if (DVar15 == LOADED) {
-      bVar12 = DB_Zones_IsFinishedLoading(this_00->m_zones[uVar19].name);
+      bVar12 = DB_Zones_IsFinishedLoading(zones->m_zones[uVar19].name);
       if (!bVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xd91,
@@ -5812,7 +5825,7 @@ LAB_140f56833:
   } while( true );
 LAB_140f56a17:
   uVar14 = 0;
-  pCVar17 = this_00;
+  pCVar17 = zones;
   do {
     if (pCVar17->m_zones[0].name[0] == '\0') goto LAB_140f56a33;
     uVar14 = uVar14 + 1;
@@ -5822,7 +5835,7 @@ LAB_140f56a17:
 LAB_140f56a33:
   if (uVar14 <= uVar19) goto LAB_140f56ace;
   uVar14 = 0;
-  pCVar17 = this_00;
+  pCVar17 = zones;
   do {
     uVar16 = uVar14;
     if (pCVar17->m_zones[0].name[0] == '\0') break;
@@ -5832,10 +5845,10 @@ LAB_140f56a33:
   } while (uVar14 < 3);
   if ((uVar16 != 0) && (uVar16 != 1)) {
     if (uVar16 == 2) {
-      va("%s,%s");
+      ::va("%s,%s");
     }
     else {
-      va("%s,%s,%s");
+      ::va("%s,%s,%s");
     }
   }
   GetDebugName(this);
@@ -5864,10 +5877,10 @@ LAB_140f56ace:
     } while (uVar19 < 3);
     if ((uVar14 != 0) && (uVar14 != 1)) {
       if (uVar14 == 2) {
-        va("%s,%s");
+        ::va("%s,%s");
       }
       else {
-        va("%s,%s,%s");
+        ::va("%s,%s,%s");
       }
     }
     GetDebugName(this);
@@ -5882,7 +5895,7 @@ LAB_140f56ace:
   goto LAB_140f56dd6;
 LAB_140f56c13:
   uVar19 = 0;
-  pCVar17 = this_00;
+  pCVar17 = zones;
   do {
     uVar14 = uVar19;
     if (pCVar17->m_zones[0].name[0] == '\0') break;
@@ -5897,47 +5910,47 @@ LAB_140f56c13:
     uVar19 = 0;
     goto LAB_140f56d40;
   }
-  uVar14 = ComFastFileZoneList::GetCount(this_00);
+  uVar14 = ComFastFileZoneList::GetCount(zones);
   if (uVar14 <= uVar19) {
-    ComFastFileZoneList::GetCount(this_00);
+    ComFastFileZoneList::GetCount(zones);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",0x91
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                        "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
   }
-  DVar15 = DB_PollFastfileState(this_00->m_zones[uVar20].name);
+  DVar15 = DB_PollFastfileState(zones->m_zones[uVar20].name);
   if (DVar15 == PAUSED) {
     GetDebugName(this);
-    pcVar21 = "(ffState != DB_FastfileState::PAUSED)";
+    expr = "(ffState != DB_FastfileState::PAUSED)";
     iVar13 = 0xdcb;
     goto LAB_140f56cf4;
   }
   if (DVar15 == CANCELLED) {
     GetDebugName(this);
-    pcVar21 = "(ffState != DB_FastfileState::CANCELLED)";
+    expr = "(ffState != DB_FastfileState::CANCELLED)";
     iVar13 = 0xdcc;
 LAB_140f56cf4:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",iVar13,
-                       ASSERT_TYPE_ASSERT,pcVar21,"%s\n\t%s Zone is an unexpected state (%s, %x)");
+                       ASSERT_TYPE_ASSERT,expr,"%s\n\t%s Zone is an unexpected state (%s, %x)");
   }
   uVar20 = (ulonglong)(uVar19 + 1);
   goto LAB_140f56c13;
   while( true ) {
     uVar19 = uVar19 + 1;
-    this_00 = (ComFastFileZoneList *)(this_00->m_zones + 1);
+    zones = (ComFastFileZoneList *)(zones->m_zones + 1);
     if (2 < uVar19) break;
 LAB_140f56920:
-    if (this_00->m_zones[0].name[0] == '\0') goto LAB_140f56941;
+    if (zones->m_zones[0].name[0] == '\0') goto LAB_140f56941;
   }
   uVar19 = 3;
 LAB_140f56941:
   if ((uVar19 != 0) && (uVar19 != 1)) {
     if (uVar19 == 2) {
-      va("%s,%s");
+      ::va("%s,%s");
     }
     else {
-      va("%s,%s,%s");
+      ::va("%s,%s,%s");
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -5955,10 +5968,10 @@ LAB_140f56d40:
 LAB_140f56d53:
   if ((uVar19 != 0) && (uVar19 != 1)) {
     if (uVar19 == 2) {
-      va("%s,%s");
+      ::va("%s,%s");
     }
     else {
-      va("%s,%s,%s");
+      ::va("%s,%s,%s");
     }
   }
   GetDebugName(this);
@@ -5977,7 +5990,7 @@ LAB_140f56dd8:
   uVar6 = (this->m_requestedZones).m_zones[1].sizeEstimate;
   uVar7 = *(undefined8 *)(this->m_requestedZones).m_zones[2].name;
   uVar8 = *(undefined8 *)((this->m_requestedZones).m_zones[2].name + 8);
-  *(undefined8 *)pCVar17->m_zones[0].name = *(undefined8 *)this_00->m_zones[0].name;
+  *(undefined8 *)pCVar17->m_zones[0].name = *(undefined8 *)zones->m_zones[0].name;
   *(undefined8 *)((this->m_activeZones).m_zones[0].name + 8) = uVar2;
   *(undefined8 *)((this->m_activeZones).m_zones[0].name + 0x10) = uVar3;
   *(undefined8 *)((this->m_activeZones).m_zones[0].name + 0x18) = uVar4;
@@ -6023,18 +6036,18 @@ LAB_140f56dd8:
   (this->m_activeZones).m_zones[2].sizeEstimate = uVar1;
   if (this->m_currentState != LVar18) {
     do {
-      uVar19 = uVar22;
+      uVar19 = uVar21;
       if (pCVar17->m_zones[0].name[0] == '\0') break;
-      uVar22 = uVar22 + 1;
+      uVar21 = uVar21 + 1;
       pCVar17 = (ComFastFileZoneList *)(pCVar17->m_zones + 1);
       uVar19 = 3;
-    } while (uVar22 < 3);
+    } while (uVar21 < 3);
     if ((uVar19 != 0) && (uVar19 != 1)) {
       if (uVar19 == 2) {
-        va("%s,%s");
+        ::va("%s,%s");
       }
       else {
-        va("%s,%s,%s");
+        ::va("%s,%s,%s");
       }
     }
     GetDebugName(this);
@@ -6050,21 +6063,21 @@ LAB_140f56dd8:
 void __thiscall ComFastFileLoadModule::Frame_Loading(ComFastFileLoadModule *this)
 
 {
-  ComFastFileZoneEntry *pCVar1;
-  ComFastFileLoadModule *pCVar2;
+  ComFastFileZoneEntry *zoneName;
+  ComFastFileLoadModule *pCVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  DB_FastfileState DVar7;
-  int iVar8;
-  ComFastFileZoneList *pCVar10;
-  ComFastFileDbRequestType CVar11;
+  DB_FastfileState DVar6;
+  int iVar7;
+  ComFastFileZoneList *pCVar9;
+  ComFastFileDbRequestType CVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  char *pcVar14;
-  float fVar15;
-  ulonglong uVar9;
+  char *expr;
+  float fVar13;
+  ulonglong uVar8;
   
   if ((this->m_activeZones).m_zones[0].name[0] == '\0') {
                     /* WARNING: Subroutine does not return */
@@ -6078,22 +6091,22 @@ void __thiscall ComFastFileLoadModule::Frame_Loading(ComFastFileLoadModule *this
                        "( ( (m_databaseRequest == ComFastFileDbRequestType::LOAD) || (m_databaseRequest == ComFastFileDbRequestType::RESUME) || (m_databaseRequest == ComFastFileDbRequestType::NONE) ) )"
                        ,"( static_cast<uint>( m_databaseRequest ) ) = %u");
   }
-  uVar13 = 0;
-  bVar4 = true;
-  uVar12 = uVar13;
+  uVar12 = 0;
+  bVar3 = true;
+  uVar11 = uVar12;
   do {
-    pCVar10 = &this->m_activeZones;
-    uVar9 = uVar13;
+    pCVar9 = &this->m_activeZones;
+    uVar8 = uVar12;
     do {
-      uVar6 = (uint)uVar9;
-      if (pCVar10->m_zones[0].name[0] == '\0') break;
-      uVar5 = (uint)uVar9 + 1;
-      uVar9 = (ulonglong)uVar5;
-      pCVar10 = (ComFastFileZoneList *)(pCVar10->m_zones + 1);
-      uVar6 = 3;
-    } while (uVar5 < 3);
-    uVar5 = (uint)uVar12;
-    if (uVar6 <= uVar5) {
+      uVar5 = (uint)uVar8;
+      if (pCVar9->m_zones[0].name[0] == '\0') break;
+      uVar4 = (uint)uVar8 + 1;
+      uVar8 = (ulonglong)uVar4;
+      pCVar9 = (ComFastFileZoneList *)(pCVar9->m_zones + 1);
+      uVar5 = 3;
+    } while (uVar4 < 3);
+    uVar4 = (uint)uVar11;
+    if (uVar5 <= uVar4) {
       if (this->m_currentState == IDLE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xf8e,
@@ -6101,58 +6114,58 @@ void __thiscall ComFastFileLoadModule::Frame_Loading(ComFastFileLoadModule *this
                            "%s\n\tShould not be called when already in the idle state");
       }
       if (((this->m_moduleActive == false) ||
-          ((pCVar2 = this->m_parent, pCVar2 != (ComFastFileLoadModule *)0x0 &&
-           (((pCVar2->m_currentState == FAILED && (bVar3 = IsNewZoneRequested(pCVar2), !bVar3)) ||
-            (bVar3 = HasFailedDependencies(this->m_parent), bVar3)))))) ||
-         ((pCVar2 = this->m_dependency, pCVar2 != (ComFastFileLoadModule *)0x0 &&
-          (((pCVar2->m_currentState == FAILED && (bVar3 = IsNewZoneRequested(pCVar2), !bVar3)) ||
-           (bVar3 = HasFailedDependencies(this->m_dependency), bVar3)))))) break;
+          ((pCVar1 = this->m_parent, pCVar1 != (ComFastFileLoadModule *)0x0 &&
+           (((pCVar1->m_currentState == FAILED && (bVar2 = IsNewZoneRequested(pCVar1), !bVar2)) ||
+            (bVar2 = HasFailedDependencies(this->m_parent), bVar2)))))) ||
+         ((pCVar1 = this->m_dependency, pCVar1 != (ComFastFileLoadModule *)0x0 &&
+          (((pCVar1->m_currentState == FAILED && (bVar2 = IsNewZoneRequested(pCVar1), !bVar2)) ||
+           (bVar2 = HasFailedDependencies(this->m_dependency), bVar2)))))) break;
       goto LAB_140f57aac;
     }
-    uVar6 = ComFastFileZoneList::GetCount(&this->m_activeZones);
-    if (uVar6 <= uVar5) {
+    uVar5 = ComFastFileZoneList::GetCount(&this->m_activeZones);
+    if (uVar5 <= uVar4) {
       ComFastFileZoneList::GetCount(&this->m_activeZones);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
-    pCVar1 = (this->m_activeZones).m_zones + uVar12;
-    DVar7 = DB_PollFastfileState(pCVar1->name);
-    if (DVar7 == CANCELLED) {
-      iVar8 = 0xdee;
-      pcVar14 = "(ffState != DB_FastfileState::CANCELLED)";
+    zoneName = (this->m_activeZones).m_zones + uVar11;
+    DVar6 = DB_PollFastfileState(zoneName->name);
+    if (DVar6 == CANCELLED) {
+      iVar7 = 0xdee;
+      expr = "(ffState != DB_FastfileState::CANCELLED)";
 LAB_140f57999:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",iVar8,
-                         ASSERT_TYPE_ASSERT,pcVar14,"%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",iVar7,
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
-    if (DVar7 == PAUSED) {
+    if (DVar6 == PAUSED) {
       if (this->m_databaseRequest != RESUME) {
-        iVar8 = 0xdef;
-        pcVar14 = 
+        iVar7 = 0xdef;
+        expr = 
         "(( ffState != DB_FastfileState::PAUSED ) || ( m_databaseRequest == ComFastFileDbRequestType::RESUME ))"
         ;
         goto LAB_140f57999;
       }
 LAB_140f579b7:
-      bVar4 = false;
+      bVar3 = false;
     }
     else {
-      if (DVar7 != LOADED) goto LAB_140f579b7;
-      bVar3 = DB_Zones_IsFinishedLoading(pCVar1->name);
-      if (!bVar3) {
+      if (DVar6 != LOADED) goto LAB_140f579b7;
+      bVar2 = DB_Zones_IsFinishedLoading(zoneName->name);
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xdf3,
                            ASSERT_TYPE_ASSERT,"( ( DB_Zones_IsFinishedLoading( zoneName ) ) )",
                            "( zoneName ) = %s");
       }
     }
-    uVar12 = (ulonglong)(uVar5 + 1);
+    uVar11 = (ulonglong)(uVar4 + 1);
   } while( true );
 LAB_140f57b92:
   if (this->m_databaseRequest == LOAD) {
-    uVar6 = 0;
+    uVar5 = 0;
   }
   else {
     if ((this->m_databaseRequest & ~RESUME) != NONE) {
@@ -6162,20 +6175,20 @@ LAB_140f57b92:
                          "( ( m_databaseRequest == ComFastFileDbRequestType::RESUME || m_databaseRequest == ComFastFileDbRequestType::NONE ) )"
                          ,"( static_cast<uint>( m_databaseRequest ) ) = %u");
     }
-    uVar6 = 1;
-    if (bVar4) {
-      uVar6 = 3;
+    uVar5 = 1;
+    if (bVar3) {
+      uVar5 = 3;
     }
   }
-  CVar11 = (ComFastFileDbRequestType)uVar6;
+  CVar10 = (ComFastFileDbRequestType)uVar5;
   goto LAB_140f57be4;
-  while (uVar6 = (int)uVar13 + 1, uVar13 = (ulonglong)uVar6, uVar6 < 3) {
+  while (uVar5 = (int)uVar12 + 1, uVar12 = (ulonglong)uVar5, uVar5 < 3) {
 LAB_140f57aac:
-    iVar8 = I_stricmp((this->m_activeZones).m_zones[uVar13].name,
-                      (this->m_requestedZones).m_zones[uVar13].name);
-    if (iVar8 != 0) goto LAB_140f57b92;
+    iVar7 = I_stricmp((this->m_activeZones).m_zones[uVar12].name,
+                      (this->m_requestedZones).m_zones[uVar12].name);
+    if (iVar7 != 0) goto LAB_140f57b92;
   }
-  if ((bVar4) && (bVar4 = IsPreloadModuleOrAllZonesNotPreload(this,&this->m_activeZones), bVar4)) {
+  if ((bVar3) && (bVar3 = IsPreloadModuleOrAllZonesNotPreload(this,&this->m_activeZones), bVar3)) {
     if (this->m_databaseRequest != LOAD) {
       SetDatabaseRequest(this,NONE);
       SetState(this,LOADED);
@@ -6187,31 +6200,31 @@ LAB_140f57aac:
                        ASSERT_TYPE_ASSERT,"(m_databaseRequest != ComFastFileDbRequestType::LOAD)",
                        "%s\n\tFinished loading without processing our load request?");
   }
-  CVar11 = this->m_databaseRequest;
+  CVar10 = this->m_databaseRequest;
   if (this->m_modulePaused == false) {
-    if (CVar11 == LOAD) {
+    if (CVar10 == LOAD) {
       return;
     }
-    fVar15 = LoadBar_GetLoadedFraction();
-    this->m_loadProgress = fVar15;
+    fVar13 = LoadBar_GetLoadedFraction();
+    this->m_loadProgress = fVar13;
     return;
   }
-  if (CVar11 != LOAD) {
-    if (CVar11 == RESUME) {
-      CVar11 = NONE;
+  if (CVar10 != LOAD) {
+    if (CVar10 == RESUME) {
+      CVar10 = NONE;
     }
     else {
-      fVar15 = LoadBar_GetLoadedFraction();
-      this->m_loadProgress = fVar15;
-      CVar11 = PAUSE;
+      fVar13 = LoadBar_GetLoadedFraction();
+      this->m_loadProgress = fVar13;
+      CVar10 = PAUSE;
     }
-    SetDatabaseRequest(this,CVar11);
+    SetDatabaseRequest(this,CVar10);
     SetState(this,PAUSED);
     return;
   }
-  CVar11 = NONE;
+  CVar10 = NONE;
 LAB_140f57be4:
-  SetDatabaseRequest(this,CVar11);
+  SetDatabaseRequest(this,CVar10);
   Restart(this);
   return;
 }
@@ -6222,19 +6235,19 @@ LAB_140f57be4:
 void __thiscall ComFastFileLoadModule::Frame_Loaded(ComFastFileLoadModule *this)
 
 {
-  ComFastFileZoneEntry *pCVar1;
-  bool bVar2;
+  ComFastFileZoneEntry *zoneName;
+  bool bVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  DB_FastfileState DVar5;
-  int iVar6;
-  ulonglong uVar8;
-  ComFastFileZoneList *this_00;
-  ComFastFileZoneList *pCVar9;
-  ComFastFileLoadModule *pCVar10;
-  ulonglong uVar11;
-  uint uVar12;
+  DB_FastfileState DVar4;
+  int iVar5;
   ulonglong uVar7;
+  ComFastFileZoneList *this_00;
+  ComFastFileZoneList *pCVar8;
+  ComFastFileLoadModule *pCVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  ulonglong uVar6;
   
   this_00 = &this->m_activeZones;
   if ((this->m_activeZones).m_zones[0].name[0] == '\0') {
@@ -6242,32 +6255,32 @@ void __thiscall ComFastFileLoadModule::Frame_Loaded(ComFastFileLoadModule *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe40,
                        ASSERT_TYPE_ASSERT,"(!m_activeZones.IsEmpty())","%s");
   }
-  uVar3 = DB_Zones_GetInUseFlags();
-  uVar7 = 0;
-  uVar12 = 3;
-  uVar8 = uVar7;
-  pCVar9 = this_00;
-  uVar11 = uVar7;
-  if ((this->m_zoneFlags & uVar3) != 0) {
+  uVar2 = DB_Zones_GetInUseFlags();
+  uVar6 = 0;
+  uVar11 = 3;
+  uVar7 = uVar6;
+  pCVar8 = this_00;
+  uVar10 = uVar6;
+  if ((this->m_zoneFlags & uVar2) != 0) {
 LAB_140f572c0:
-    uVar3 = (uint)uVar8;
-    if (pCVar9->m_zones[0].name[0] != '\0') goto code_r0x000140f572c4;
+    uVar2 = (uint)uVar7;
+    if (pCVar8->m_zones[0].name[0] != '\0') goto code_r0x000140f572c4;
     goto LAB_140f572d2;
   }
   do {
-    uVar3 = (uint)uVar7;
+    uVar2 = (uint)uVar6;
     if (this_00->m_zones[0].name[0] == '\0') break;
-    uVar4 = (uint)uVar7 + 1;
-    uVar7 = (ulonglong)uVar4;
+    uVar3 = (uint)uVar6 + 1;
+    uVar6 = (ulonglong)uVar3;
     this_00 = (ComFastFileZoneList *)(this_00->m_zones + 1);
-    uVar3 = uVar12;
-  } while (uVar4 < 3);
-  if ((uVar3 != 0) && (uVar3 != 1)) {
-    if (uVar3 == 2) {
-      va("%s,%s");
+    uVar2 = uVar11;
+  } while (uVar3 < 3);
+  if ((uVar2 != 0) && (uVar2 != 1)) {
+    if (uVar2 == 2) {
+      ::va("%s,%s");
     }
     else {
-      va("%s,%s,%s");
+      ::va("%s,%s,%s");
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -6275,14 +6288,14 @@ LAB_140f572c0:
                      ASSERT_TYPE_ASSERT,"(DB_Zones_GetInUseFlags() & m_zoneFlags)",
                      "%s\n\tZone flags %x missing for zone \'%s\'");
 code_r0x000140f572c4:
-  uVar4 = (uint)uVar8 + 1;
-  uVar8 = (ulonglong)uVar4;
-  pCVar9 = (ComFastFileZoneList *)(pCVar9->m_zones + 1);
-  uVar3 = uVar12;
-  if (2 < uVar4) {
+  uVar3 = (uint)uVar7 + 1;
+  uVar7 = (ulonglong)uVar3;
+  pCVar8 = (ComFastFileZoneList *)(pCVar8->m_zones + 1);
+  uVar2 = uVar11;
+  if (2 < uVar3) {
 LAB_140f572d2:
-    uVar4 = (uint)uVar11;
-    if (uVar3 <= uVar4) {
+    uVar3 = (uint)uVar10;
+    if (uVar2 <= uVar3) {
       if (this->m_databaseRequest != NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe50,
@@ -6297,65 +6310,65 @@ LAB_140f572d2:
                            "%s\n\tShould not be called when already in the idle state");
       }
       if (((this->m_moduleActive == false) ||
-          ((pCVar10 = this->m_parent, pCVar10 != (ComFastFileLoadModule *)0x0 &&
-           (((pCVar10->m_currentState == FAILED && (bVar2 = IsNewZoneRequested(pCVar10), !bVar2)) ||
-            (bVar2 = HasFailedDependencies(this->m_parent), bVar2)))))) ||
-         ((pCVar10 = this->m_dependency, uVar8 = uVar7, pCVar10 != (ComFastFileLoadModule *)0x0 &&
-          (((pCVar10->m_currentState == FAILED && (bVar2 = IsNewZoneRequested(pCVar10), !bVar2)) ||
-           (bVar2 = HasFailedDependencies(this->m_dependency), bVar2)))))) goto LAB_140f575ff;
+          ((pCVar9 = this->m_parent, pCVar9 != (ComFastFileLoadModule *)0x0 &&
+           (((pCVar9->m_currentState == FAILED && (bVar1 = IsNewZoneRequested(pCVar9), !bVar1)) ||
+            (bVar1 = HasFailedDependencies(this->m_parent), bVar1)))))) ||
+         ((pCVar9 = this->m_dependency, uVar7 = uVar6, pCVar9 != (ComFastFileLoadModule *)0x0 &&
+          (((pCVar9->m_currentState == FAILED && (bVar1 = IsNewZoneRequested(pCVar9), !bVar1)) ||
+           (bVar1 = HasFailedDependencies(this->m_dependency), bVar1)))))) goto LAB_140f575ff;
       goto LAB_140f574cd;
     }
-    uVar3 = ComFastFileZoneList::GetCount(this_00);
-    if (uVar3 <= uVar4) {
+    uVar2 = ComFastFileZoneList::GetCount(this_00);
+    if (uVar2 <= uVar3) {
       ComFastFileZoneList::GetCount(this_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
-    pCVar1 = this_00->m_zones + uVar11;
-    DVar5 = DB_PollFastfileState(pCVar1->name);
-    if (DVar5 != LOADED) {
+    zoneName = this_00->m_zones + uVar10;
+    DVar4 = DB_PollFastfileState(zoneName->name);
+    if (DVar4 != LOADED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe4a,
                          ASSERT_TYPE_ASSERT,"( state == DB_FastfileState::LOADED )","%s state is %d"
                         );
     }
-    bVar2 = DB_Zones_IsFinishedLoading(pCVar1->name);
-    if (!bVar2) {
+    bVar1 = DB_Zones_IsFinishedLoading(zoneName->name);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe4b,
                          ASSERT_TYPE_ASSERT,"( ( DB_Zones_IsFinishedLoading( zoneName ) ) )",
                          "( zoneName ) = %s");
     }
     if (((this->m_zoneFlags >> 0x14 & 1) == 0) &&
-       (bVar2 = DB_Zones_IsPreloadZoneName(pCVar1->name), bVar2)) {
+       (bVar1 = DB_Zones_IsPreloadZoneName(zoneName->name), bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe4c,
                          ASSERT_TYPE_ASSERT,
                          "(IsPreloadModule() || !DB_Zones_IsPreloadZoneName( zoneName ))","%s");
     }
-    uVar8 = uVar7;
-    pCVar9 = this_00;
-    uVar11 = (ulonglong)(uVar4 + 1);
+    uVar7 = uVar6;
+    pCVar8 = this_00;
+    uVar10 = (ulonglong)(uVar3 + 1);
   }
   goto LAB_140f572c0;
 LAB_140f575ff:
   if (this->m_databaseRequest != UNLOAD) {
     do {
-      uVar3 = (uint)uVar7;
+      uVar2 = (uint)uVar6;
       if (this_00->m_zones[0].name[0] == '\0') break;
-      uVar4 = (uint)uVar7 + 1;
-      uVar7 = (ulonglong)uVar4;
+      uVar3 = (uint)uVar6 + 1;
+      uVar6 = (ulonglong)uVar3;
       this_00 = (ComFastFileZoneList *)(this_00->m_zones + 1);
-      uVar3 = uVar12;
-    } while (uVar4 < 3);
-    if ((uVar3 != 0) && (uVar3 != 1)) {
-      if (uVar3 == 2) {
-        va("%s,%s");
+      uVar2 = uVar11;
+    } while (uVar3 < 3);
+    if ((uVar2 != 0) && (uVar2 != 1)) {
+      if (uVar2 == 2) {
+        ::va("%s,%s");
       }
       else {
-        va("%s,%s,%s");
+        ::va("%s,%s,%s");
       }
     }
     GetDebugName(this);
@@ -6364,57 +6377,57 @@ LAB_140f575ff:
   this->m_databaseRequest = UNLOAD;
   Restart(this);
   return;
-  while (uVar3 = (int)uVar8 + 1, uVar8 = (ulonglong)uVar3, uVar3 < 3) {
+  while (uVar2 = (int)uVar7 + 1, uVar7 = (ulonglong)uVar2, uVar2 < 3) {
 LAB_140f574cd:
-    iVar6 = I_stricmp(this_00->m_zones[uVar8].name,(this->m_requestedZones).m_zones[uVar8].name);
-    if (iVar6 != 0) goto LAB_140f575ff;
+    iVar5 = I_stricmp(this_00->m_zones[uVar7].name,(this->m_requestedZones).m_zones[uVar7].name);
+    if (iVar5 != 0) goto LAB_140f575ff;
   }
   if ((this->m_currentState != LOADED) || (this->m_moduleActive == false)) goto LAB_140f57538;
-  pCVar10 = this->m_parent;
-  if (pCVar10 != (ComFastFileLoadModule *)0x0) {
-    uVar8 = uVar7;
-    if (pCVar10->m_currentState == FAILED) {
+  pCVar9 = this->m_parent;
+  if (pCVar9 != (ComFastFileLoadModule *)0x0) {
+    uVar7 = uVar6;
+    if (pCVar9->m_currentState == FAILED) {
       do {
-        iVar6 = I_stricmp((pCVar10->m_activeZones).m_zones[uVar8].name,
-                          (pCVar10->m_requestedZones).m_zones[uVar8].name);
-        if (iVar6 != 0) {
-          pCVar10 = this->m_parent;
+        iVar5 = I_stricmp((pCVar9->m_activeZones).m_zones[uVar7].name,
+                          (pCVar9->m_requestedZones).m_zones[uVar7].name);
+        if (iVar5 != 0) {
+          pCVar9 = this->m_parent;
           goto LAB_140f5757d;
         }
-        uVar3 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar3;
-      } while (uVar3 < 3);
+        uVar2 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar2;
+      } while (uVar2 < 3);
       goto LAB_140f57538;
     }
 LAB_140f5757d:
-    bVar2 = HasFailedDependencies(pCVar10);
-    if (bVar2) goto LAB_140f57538;
+    bVar1 = HasFailedDependencies(pCVar9);
+    if (bVar1) goto LAB_140f57538;
   }
-  pCVar10 = this->m_dependency;
-  if (pCVar10 != (ComFastFileLoadModule *)0x0) {
-    uVar8 = uVar7;
-    if (pCVar10->m_currentState == FAILED) {
+  pCVar9 = this->m_dependency;
+  if (pCVar9 != (ComFastFileLoadModule *)0x0) {
+    uVar7 = uVar6;
+    if (pCVar9->m_currentState == FAILED) {
       do {
-        iVar6 = I_stricmp((pCVar10->m_activeZones).m_zones[uVar8].name,
-                          (pCVar10->m_requestedZones).m_zones[uVar8].name);
-        if (iVar6 != 0) {
-          pCVar10 = this->m_dependency;
+        iVar5 = I_stricmp((pCVar9->m_activeZones).m_zones[uVar7].name,
+                          (pCVar9->m_requestedZones).m_zones[uVar7].name);
+        if (iVar5 != 0) {
+          pCVar9 = this->m_dependency;
           goto LAB_140f575c9;
         }
-        uVar3 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar3;
-      } while (uVar3 < 3);
+        uVar2 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar2;
+      } while (uVar2 < 3);
       goto LAB_140f57538;
     }
 LAB_140f575c9:
-    bVar2 = HasFailedDependencies(pCVar10);
-    if (bVar2) goto LAB_140f57538;
+    bVar1 = HasFailedDependencies(pCVar9);
+    if (bVar1) goto LAB_140f57538;
   }
-  while (iVar6 = I_stricmp(this_00->m_zones[uVar7].name,(this->m_requestedZones).m_zones[uVar7].name
-                          ), iVar6 == 0) {
-    uVar3 = (int)uVar7 + 1;
-    uVar7 = (ulonglong)uVar3;
-    if (2 < uVar3) {
+  while (iVar5 = I_stricmp(this_00->m_zones[uVar6].name,(this->m_requestedZones).m_zones[uVar6].name
+                          ), iVar5 == 0) {
+    uVar2 = (int)uVar6 + 1;
+    uVar6 = (ulonglong)uVar2;
+    if (2 < uVar2) {
       return;
     }
   }
@@ -6439,9 +6452,9 @@ void __thiscall ComFastFileLoadModule::Frame_Paused(ComFastFileLoadModule *this)
   int iVar7;
   ComFastFileZoneList *this_00;
   ComFastFileZoneList *pCVar8;
-  ComFastFileDbRequestType CVar9;
+  ComFastFileDbRequestType nextRequest;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
   
   this_00 = &this->m_activeZones;
   if ((this->m_activeZones).m_zones[0].name[0] == '\0') {
@@ -6449,8 +6462,8 @@ void __thiscall ComFastFileLoadModule::Frame_Paused(ComFastFileLoadModule *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe61,
                        ASSERT_TYPE_ASSERT,"(!m_activeZones.IsEmpty())","%s");
   }
+  uVar9 = 0;
   uVar10 = 0;
-  uVar11 = 0;
   uVar1 = 3;
 LAB_140f57d97:
   uVar4 = 0;
@@ -6462,16 +6475,16 @@ LAB_140f57d97:
     pCVar8 = (ComFastFileZoneList *)(pCVar8->m_zones + 1);
     uVar5 = uVar1;
   } while (uVar4 < 3);
-  if (uVar11 < uVar5) {
+  if (uVar10 < uVar5) {
     uVar4 = ComFastFileZoneList::GetCount(this_00);
-    if (uVar4 <= uVar11) {
+    if (uVar4 <= uVar10) {
       ComFastFileZoneList::GetCount(this_00);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
-    DVar6 = DB_PollFastfileState(this_00->m_zones[uVar11].name);
+    DVar6 = DB_PollFastfileState(this_00->m_zones[uVar10].name);
     if (DVar6 == CANCELLED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xe67,
@@ -6479,7 +6492,7 @@ LAB_140f57d97:
                          "(DB_PollFastfileState( m_activeZones.GetZone( i ).name ) != DB_FastfileState::CANCELLED)"
                          ,"%s");
     }
-    uVar11 = uVar11 + 1;
+    uVar10 = uVar10 + 1;
     goto LAB_140f57d97;
   }
   if ((this->m_databaseRequest & ~PAUSE) != NONE) {
@@ -6502,16 +6515,16 @@ LAB_140f57d97:
      ((pCVar2 = this->m_dependency, pCVar2 == (ComFastFileLoadModule *)0x0 ||
       (((pCVar2->m_currentState != FAILED || (bVar3 = IsNewZoneRequested(pCVar2), bVar3)) &&
        (bVar3 = HasFailedDependencies(this->m_dependency), !bVar3)))))) {
-    uVar11 = 0;
-    while (iVar7 = I_stricmp(this_00->m_zones[uVar11].name,
-                             (this->m_requestedZones).m_zones[uVar11].name), iVar7 == 0) {
-      uVar11 = uVar11 + 1;
-      if (2 < uVar11) {
+    uVar10 = 0;
+    while (iVar7 = I_stricmp(this_00->m_zones[uVar10].name,
+                             (this->m_requestedZones).m_zones[uVar10].name), iVar7 == 0) {
+      uVar10 = uVar10 + 1;
+      if (2 < uVar10) {
         if (this->m_modulePaused != false) {
           return;
         }
         if (this->m_databaseRequest == PAUSE) {
-          CVar9 = NONE;
+          nextRequest = NONE;
         }
         else {
           if (this->m_databaseRequest != NONE) {
@@ -6521,47 +6534,47 @@ LAB_140f57d97:
                                "( ( m_databaseRequest == ComFastFileDbRequestType::NONE ) )",
                                "( static_cast<uint>( m_databaseRequest ) ) = %u");
           }
-          CVar9 = RESUME;
+          nextRequest = RESUME;
         }
-        SetDatabaseRequest(this,CVar9);
+        SetDatabaseRequest(this,nextRequest);
         SetState(this,LOADING);
         return;
       }
     }
   }
-  uVar11 = 0;
+  uVar10 = 0;
   pCVar8 = this_00;
   do {
-    uVar4 = uVar11;
+    uVar4 = uVar10;
     if (pCVar8->m_zones[0].name[0] == '\0') break;
-    uVar11 = uVar11 + 1;
+    uVar10 = uVar10 + 1;
     pCVar8 = (ComFastFileZoneList *)(pCVar8->m_zones + 1);
     uVar4 = uVar1;
-  } while (uVar11 < 3);
+  } while (uVar10 < 3);
   if ((uVar4 != 0) && (uVar4 != 1)) {
     if (uVar4 == 2) {
-      va("%s,%s");
+      ::va("%s,%s");
     }
     else {
-      va("%s,%s,%s");
+      ::va("%s,%s,%s");
     }
   }
   GetDebugName(this);
   Com_Printf(0x1e,"ComFastFile: (%s) Canceling (Paused) \'%s\'\n");
   if (this->m_databaseRequest != CANCEL) {
     do {
-      uVar11 = uVar10;
+      uVar10 = uVar9;
       if (this_00->m_zones[0].name[0] == '\0') break;
-      uVar10 = uVar10 + 1;
+      uVar9 = uVar9 + 1;
       this_00 = (ComFastFileZoneList *)(this_00->m_zones + 1);
-      uVar11 = uVar1;
-    } while (uVar10 < 3);
-    if ((uVar11 != 0) && (uVar11 != 1)) {
-      if (uVar11 == 2) {
-        va("%s,%s");
+      uVar10 = uVar1;
+    } while (uVar9 < 3);
+    if ((uVar10 != 0) && (uVar10 != 1)) {
+      if (uVar10 == 2) {
+        ::va("%s,%s");
       }
       else {
-        va("%s,%s,%s");
+        ::va("%s,%s,%s");
       }
     }
     GetDebugName(this);
@@ -6712,24 +6725,24 @@ LAB_140f5a1d5:
 
 void __thiscall
 ComFastFileLoadModule::CollectModuleFlagRequests
-          (ComFastFileLoadModule *this,ComFastFileDbRequestType param_1,uint *param_2)
+          (ComFastFileLoadModule *this,ComFastFileDbRequestType request,uint *requestFlags)
 
 {
   ComFastFileDbRequestType CVar1;
   
-  if (param_2 == (uint *)0x0) {
+  if (requestFlags == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xed2,
                        ASSERT_TYPE_ASSERT,"(requestFlags)","%s");
   }
-  if (param_1 == LOAD) {
+  if (request == LOAD) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xed3,
                        ASSERT_TYPE_ASSERT,"(request != ComFastFileDbRequestType::LOAD)",
                        "%s\n\tLoad requests must be processed via CollectModuleLoadRequests");
   }
-  if (this->m_databaseRequest == param_1) {
-    *param_2 = *param_2 | this->m_zoneFlags;
+  if (this->m_databaseRequest == request) {
+    *requestFlags = *requestFlags | this->m_zoneFlags;
     ComFastFileZoneList::GetDebugText(&this->m_activeZones);
     Com_Printf(0x1e,"ComFastFile: Executing Request \'%s\' (0x%x, %s)\n");
     CVar1 = this->m_databaseRequest;
@@ -6759,75 +6772,76 @@ ComFastFileLoadModule::CollectModuleFlagRequests
 
 void __thiscall
 ComFastFileLoadModule::CollectModuleRequests
-          (ComFastFileLoadModule *this,ComFastFileDbRequestType param_1,DB_FastfileInfo *param_2,
-          ulong64 *param_3,uint *param_4,uint *param_5,uint param_6)
+          (ComFastFileLoadModule *this,ComFastFileDbRequestType requestType,
+          DB_FastfileInfo *requests,ulong64 *requestSizeEstimates,uint *currentRequestCount,
+          uint *outZoneFlags,uint maxRequestcount)
 
 {
-  ComFastFileZoneEntry *pCVar1;
-  uint uVar2;
-  char *pcVar3;
-  ComFastFileZoneList *pCVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ComFastFileZoneEntry *zoneName;
+  uint uVar1;
+  char *debugName;
+  ComFastFileZoneList *pCVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  if (param_2 == (DB_FastfileInfo *)0x0) {
+  if (requests == (DB_FastfileInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xef2,
                        ASSERT_TYPE_ASSERT,"(requests)","%s");
   }
-  if (param_3 == (ulong64 *)0x0) {
+  if (requestSizeEstimates == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xef3,
                        ASSERT_TYPE_ASSERT,"(requestSizeEstimates)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (currentRequestCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xef4,
                        ASSERT_TYPE_ASSERT,"(currentRequestCount)","%s");
   }
-  if (param_5 == (uint *)0x0) {
+  if (outZoneFlags == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xef5,
                        ASSERT_TYPE_ASSERT,"(outZoneFlags)","%s");
   }
-  if ((((this->m_zoneFlags >> 0x14 & 1) != 0) && (*param_4 != 0)) ||
-     (this->m_databaseRequest != param_1)) {
+  if ((((this->m_zoneFlags >> 0x14 & 1) != 0) && (*currentRequestCount != 0)) ||
+     (this->m_databaseRequest != requestType)) {
     return;
   }
   ComFastFileZoneList::GetDebugText(&this->m_activeZones);
   Com_Printf(0x1e,"ComFastFile: Load Request: %s\n");
-  pcVar3 = GetDebugName(this);
-  ValidateDynamicLoadOrder(this,pcVar3);
-  *param_5 = *param_5 | this->m_zoneFlags;
-  uVar6 = 0;
+  debugName = GetDebugName(this);
+  ValidateDynamicLoadOrder(this,debugName);
+  *outZoneFlags = *outZoneFlags | this->m_zoneFlags;
+  uVar4 = 0;
   do {
-    uVar2 = 0;
-    pCVar4 = &this->m_activeZones;
+    uVar1 = 0;
+    pCVar2 = &this->m_activeZones;
     do {
-      if (pCVar4->m_zones[0].name[0] == '\0') goto LAB_140f4e7d5;
-      uVar2 = uVar2 + 1;
-      pCVar4 = (ComFastFileZoneList *)(pCVar4->m_zones + 1);
-    } while (uVar2 < 3);
-    uVar2 = 3;
+      if (pCVar2->m_zones[0].name[0] == '\0') goto LAB_140f4e7d5;
+      uVar1 = uVar1 + 1;
+      pCVar2 = (ComFastFileZoneList *)(pCVar2->m_zones + 1);
+    } while (uVar1 < 3);
+    uVar1 = 3;
 LAB_140f4e7d5:
-    uVar5 = (uint)uVar6;
-    if (uVar2 <= uVar5) {
+    uVar3 = (uint)uVar4;
+    if (uVar1 <= uVar3) {
       SetDatabaseRequest(this,NONE);
       return;
     }
-    uVar2 = ComFastFileZoneList::GetCount(&this->m_activeZones);
-    if (uVar2 <= uVar5) {
+    uVar1 = ComFastFileZoneList::GetCount(&this->m_activeZones);
+    if (uVar1 <= uVar3) {
       ComFastFileZoneList::GetCount(&this->m_activeZones);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
-    pCVar1 = (this->m_activeZones).m_zones + uVar6;
+    zoneName = (this->m_activeZones).m_zones + uVar4;
     Com_FastFile_AddLoadZone
-              (param_2,param_3,param_4,param_6,pCVar1->name,pCVar1->sizeEstimate,this->m_zoneFlags,
-               this->m_failureMode);
-    uVar6 = (ulonglong)(uVar5 + 1);
+              (requests,requestSizeEstimates,currentRequestCount,maxRequestcount,zoneName->name,
+               zoneName->sizeEstimate,this->m_zoneFlags,this->m_failureMode);
+    uVar4 = (ulonglong)(uVar3 + 1);
   } while( true );
 }
 
@@ -6835,13 +6849,13 @@ LAB_140f4e7d5:
 // 140F58DE0  OnLoadError  (qcommon/com_fastfile.cpp:3870)
 
 bool __thiscall
-ComFastFileLoadModule::OnLoadError(ComFastFileLoadModule *this,uint param_1,char *param_2)
+ComFastFileLoadModule::OnLoadError(ComFastFileLoadModule *this,uint zoneFlags,char *failureText)
 
 {
   LoadState LVar1;
   bool bVar2;
   
-  if ((this->m_zoneFlags & param_1) != 0) {
+  if ((this->m_zoneFlags & zoneFlags) != 0) {
     LVar1 = this->m_currentState;
     if (LVar1 != IDLE) {
       if ((LVar1 != LOADING) && (LVar1 != PAUSED)) {
@@ -6870,11 +6884,11 @@ ComFastFileLoadModule::OnLoadError(ComFastFileLoadModule *this,uint param_1,char
       SetDatabaseRequest(this,NONE);
       SetState(this,FAILED);
       this->m_loadProgress = this->LOAD_PROGRESS_NONE;
-      if (param_2 == (char *)0x0) {
+      if (failureText == (char *)0x0) {
         this->m_failureText[0] = '\0';
       }
       else {
-        Core_strcpy(this->m_failureText,0x400,param_2);
+        Core_strcpy(this->m_failureText,0x400,failureText);
       }
       if (this->m_failureMode == REQUIRED) {
         bVar2 = IsNewZoneRequested(this);
@@ -7054,16 +7068,16 @@ LAB_140f58695:
 // 140F4DF00  CheckIsLoadedOrPendingWithDB  (qcommon/com_fastfile.cpp:4051)
 
 void __thiscall
-ComFastFileLoadModule::CheckIsLoadedOrPendingWithDB(ComFastFileLoadModule *this,bool param_1)
+ComFastFileLoadModule::CheckIsLoadedOrPendingWithDB(ComFastFileLoadModule *this,bool allowIdle)
 
 {
   LoadState LVar1;
   uint uVar2;
   DB_FastfileState DVar3;
   ComFastFileZoneList *pCVar4;
-  char *pcVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  char *fmt;
+  uint uVar5;
+  ulonglong uVar6;
   
   if ((this->m_requestedZones).m_zones[0].name[0] == '\0') {
     GetDebugName(this);
@@ -7074,7 +7088,7 @@ ComFastFileLoadModule::CheckIsLoadedOrPendingWithDB(ComFastFileLoadModule *this,
   LVar1 = this->m_currentState;
   if (LVar1 == IDLE) {
     GetDebugName(this);
-    if (param_1) {
+    if (allowIdle) {
       Com_Printf(0x1e,"CheckIsLoadedOrPendingWithDB: \'%s\' is idle, and this is ok.\n");
       return;
     }
@@ -7084,7 +7098,7 @@ ComFastFileLoadModule::CheckIsLoadedOrPendingWithDB(ComFastFileLoadModule *this,
                        "ComFastFileLoadModule \'%s\' is in the idle state, and shouldn\'t be.");
   }
   if (LVar1 == LOADING) {
-    uVar7 = 0;
+    uVar6 = 0;
     do {
       uVar2 = 0;
       pCVar4 = &this->m_requestedZones;
@@ -7095,22 +7109,22 @@ ComFastFileLoadModule::CheckIsLoadedOrPendingWithDB(ComFastFileLoadModule *this,
       } while (uVar2 < 3);
       uVar2 = 3;
 LAB_140f4e0e2:
-      uVar6 = (uint)uVar7;
-      if (uVar2 <= uVar6) {
+      uVar5 = (uint)uVar6;
+      if (uVar2 <= uVar5) {
         return;
       }
       uVar2 = ComFastFileZoneList::GetCount(&this->m_requestedZones);
-      if (uVar2 <= uVar6) {
+      if (uVar2 <= uVar5) {
         ComFastFileZoneList::GetCount(&this->m_requestedZones);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                            0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                            "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
       }
-      DVar3 = DB_PollFastfileState((this->m_requestedZones).m_zones[uVar7].name);
+      DVar3 = DB_PollFastfileState((this->m_requestedZones).m_zones[uVar6].name);
       GetDebugName(this);
       if (DVar3 == LOADING) {
-        pcVar5 = 
+        fmt = 
         "CheckIsLoadedOrPendingWithDB: \'%s\', fastfile \'%s\': DB says it is loading. ComFastFileLoadModule says it is loading.\n"
         ;
       }
@@ -7121,12 +7135,12 @@ LAB_140f4e0e2:
                              ,ASSERT_TYPE_ASSERT,"",
                              "\'%s\': Pending fastfile \'%s\' in a bad DB state \'%d\'");
         }
-        pcVar5 = 
+        fmt = 
         "CheckIsLoadedOrPendingWithDB: \'%s\', fastfile \'%s\': DB says it is loaded. ComFastFileLoadModule says it is loading.\n"
         ;
       }
-      Com_Printf(0x1e,pcVar5);
-      uVar7 = (ulonglong)(uVar6 + 1);
+      Com_Printf(0x1e,fmt);
+      uVar6 = (ulonglong)(uVar5 + 1);
     } while( true );
   }
   if (LVar1 != LOADED) {
@@ -7135,7 +7149,7 @@ LAB_140f4e0e2:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0x100f,
                        ASSERT_TYPE_ASSERT,"","ComFastFileLoadModule \'%s\' in a bad state \'%s\'");
   }
-  uVar7 = 0;
+  uVar6 = 0;
   do {
     uVar2 = 0;
     pCVar4 = &this->m_requestedZones;
@@ -7146,19 +7160,19 @@ LAB_140f4e0e2:
     } while (uVar2 < 3);
     uVar2 = 3;
 LAB_140f4dff5:
-    uVar6 = (uint)uVar7;
-    if (uVar2 <= uVar6) {
+    uVar5 = (uint)uVar6;
+    if (uVar2 <= uVar5) {
       return;
     }
     uVar2 = ComFastFileZoneList::GetCount(&this->m_requestedZones);
-    if (uVar2 <= uVar6) {
+    if (uVar2 <= uVar5) {
       ComFastFileZoneList::GetCount(&this->m_requestedZones);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile_zonelist.h",
                          0x91,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( GetCount() )",
                          "index doesn\'t index GetCount()\n\t%i not in [0, %i)");
     }
-    DVar3 = DB_PollFastfileState((this->m_requestedZones).m_zones[uVar7].name);
+    DVar3 = DB_PollFastfileState((this->m_requestedZones).m_zones[uVar6].name);
     if (DVar3 != LOADED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_fastfile.cpp",0xfe0,
@@ -7170,7 +7184,7 @@ LAB_140f4dff5:
     Com_Printf(0x1e,
                "CheckIsLoadedOrPendingWithDB: \'%s\', fastfile \'%s\': DB says it is loaded. ComFastFileLoadModule says it is loaded.\n"
               );
-    uVar7 = (ulonglong)(uVar6 + 1);
+    uVar6 = (ulonglong)(uVar5 + 1);
   } while( true );
 }
 

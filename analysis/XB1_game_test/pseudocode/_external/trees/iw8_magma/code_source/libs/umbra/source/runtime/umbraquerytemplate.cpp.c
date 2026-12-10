@@ -2,7 +2,7 @@
 
 // 1429A1200  activate  (<external>/trees/iw8_magma/code_source/libs/umbra/source/runtime/umbraquerytemplate.cpp:25)
 
-void __thiscall Umbra::PortalTraverse::activate(PortalTraverse *this,TraverseState *param_1)
+void __thiscall Umbra::PortalTraverse::activate(PortalTraverse *this,TraverseState *state)
 
 {
   int *piVar1;
@@ -34,12 +34,12 @@ void __thiscall Umbra::PortalTraverse::activate(PortalTraverse *this,TraverseSta
   uint local_38;
   uint uStack_34;
   
-  if ((param_1->cell).slot != -1) {
-    iVar8 = (param_1->cell).local;
-    (this->m_currentCellNode).slot = (param_1->cell).slot;
+  if ((state->cell).slot != -1) {
+    iVar8 = (state->cell).local;
+    (this->m_currentCellNode).slot = (state->cell).slot;
     (this->m_currentCellNode).local = iVar8;
-    (this->m_currentCellNode).global = (param_1->cell).global;
-    iVar8 = (param_1->cell).slot;
+    (this->m_currentCellNode).global = (state->cell).global;
+    iVar8 = (state->cell).slot;
     if (this->m_currentTile != iVar8) {
       this_00 = this->m_query;
       if ((this->m_mappedTile).m_tile != (ImpTile *)0x0) {
@@ -163,20 +163,20 @@ void __thiscall Umbra::PortalTraverse::activate(PortalTraverse *this,TraverseSta
         this->m_invLocalScale = _Var23;
       }
     }
-    ArrayMapper::get<Umbra::CellNode>
-              (&this->m_cellNodeMap,&this->m_currentCell,(param_1->cell).local);
+    ArrayMapper::get<Umbra::CellNode>(&this->m_cellNodeMap,&this->m_currentCell,(state->cell).local)
+    ;
     pEVar5 = (this->m_mappedTile).m_extTile;
     if ((pEVar5 != (ExtTile *)0x0) && ((pEVar5->m_extCells).m_offset != 0)) {
       ArrayMapper::get<Umbra::ExtCellNode>
-                (&this->m_extCellNodeMap,&this->m_currentExtCell,(param_1->cell).local);
+                (&this->m_extCellNodeMap,&this->m_currentExtCell,(state->cell).local);
     }
     PortalIteratorT<1>::init
               (&this->m_portalIter,&this->m_mappedTile,&this->m_currentCell,&this->m_currentExtCell)
     ;
-    if (param_1->portals != 0) {
+    if (state->portals != 0) {
       iVar8 = (this->m_portalIter).m_extPortals.m_count;
       iVar6 = (this->m_portalIter).m_iter.m_left;
-      if (iVar6 + iVar8 != param_1->portals) {
+      if (iVar6 + iVar8 != state->portals) {
         do {
           if (iVar6 == 0) {
             if (iVar8 == 0) {
@@ -258,7 +258,7 @@ LAB_1429a16aa:
           this->m_currentPortalTileInternal = bVar9;
           iVar8 = (this->m_portalIter).m_extPortals.m_count;
           iVar6 = (this->m_portalIter).m_iter.m_left;
-        } while (iVar6 + iVar8 != param_1->portals);
+        } while (iVar6 + iVar8 != state->portals);
       }
     }
   }

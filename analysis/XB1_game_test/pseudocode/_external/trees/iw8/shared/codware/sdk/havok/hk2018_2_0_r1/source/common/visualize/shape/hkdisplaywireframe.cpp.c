@@ -32,7 +32,7 @@ hkDisplayWireframe * __thiscall hkDisplayWireframe::hkDisplayWireframe(hkDisplay
 
 void __thiscall
 hkDisplayWireframe::getWireframeGeometry
-          (hkDisplayWireframe *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplayWireframe *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   ulong64 *puVar1;
@@ -44,27 +44,27 @@ hkDisplayWireframe::getWireframeGeometry
   longlong lVar7;
   longlong lVar8;
   uint uVar9;
-  uint uVar10;
+  uint numElem;
   
   iVar2 = *(int *)&(this->m_lines).field_0x8;
   lVar8 = (longlong)iVar2;
   lVar7 = *(longlong *)&this->m_lines;
-  iVar6 = param_1->m_size;
-  uVar4 = param_1->m_capacityAndFlags & 0x3fffffff;
+  iVar6 = lines->m_size;
+  uVar4 = lines->m_capacityAndFlags & 0x3fffffff;
   uVar9 = iVar6 + iVar2;
   if ((int)uVar4 < (int)uVar9) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
       uVar4 = 0x3ffffffe;
     }
-    uVar10 = uVar9;
+    numElem = uVar9;
     if ((int)uVar9 < (int)uVar4) {
-      uVar10 = uVar4;
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(param_2,param_1,uVar10,0x10);
-    iVar6 = param_1->m_size;
+    hkArrayUtil::_reserve(a,lines,numElem,0x10);
+    iVar6 = lines->m_size;
   }
-  phVar5 = param_1->m_data + iVar6;
+  phVar5 = lines->m_data + iVar6;
   if (0 < iVar2) {
     lVar7 = lVar7 - (longlong)phVar5;
     do {
@@ -76,7 +76,7 @@ hkDisplayWireframe::getWireframeGeometry
       lVar8 = lVar8 + -1;
     } while (lVar8 != 0);
   }
-  param_1->m_size = uVar9;
+  lines->m_size = uVar9;
   return;
 }
 

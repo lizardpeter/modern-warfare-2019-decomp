@@ -29,17 +29,17 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ReticleDef * __cdecl Reticle_Register(char *param_1)
+ReticleDef * __cdecl Reticle_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_reticle_load_obj.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_RETICLE,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_RETICLE,name,1);
   return (ReticleDef *)XVar1.physicsLibrary;
 }
 

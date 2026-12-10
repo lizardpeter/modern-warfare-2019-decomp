@@ -40,46 +40,46 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141AF2330  CL_ArchiveMessages  (client_sp/cl_console_sp.cpp:56)
 
-void __cdecl CL_ArchiveMessages(MemoryFile *param_1)
+void __cdecl CL_ArchiveMessages(MemoryFile *memFile)
 
 {
   MessageWindow *pMVar1;
   int iVar2;
-  int *piVar3;
-  int iVar4;
-  char *pcVar5;
-  longlong lVar6;
+  int *data;
+  int bytes;
+  char *data_00;
+  longlong lVar3;
   
-  piVar3 = &con.messageBuffer[0].gamemsgWindows[0].messageIndex;
-  lVar6 = 4;
+  data = &con.messageBuffer[0].gamemsgWindows[0].messageIndex;
+  lVar3 = 4;
   while( true ) {
-    if (param_1 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_console_sp.cpp",0x1e,
                          ASSERT_TYPE_ASSERT,"(memFile)","%s");
     }
-    pMVar1 = (MessageWindow *)(piVar3 + -0xf);
+    pMVar1 = (MessageWindow *)(data + -0xf);
     if (pMVar1 == (MessageWindow *)0x0) break;
-    MemFile_ArchiveData(param_1,4,piVar3 + -1);
-    MemFile_ArchiveData(param_1,4,piVar3 + -2);
-    MemFile_ArchiveData(param_1,4,piVar3);
-    MemFile_ArchiveData(param_1,4,piVar3 + -3);
-    MemFile_ArchiveData(param_1,piVar3[-8] * 0x18,pMVar1->lines);
-    MemFile_ArchiveData(param_1,piVar3[-8] << 3,*(Message **)(piVar3 + -0xd));
-    iVar4 = piVar3[-3];
-    iVar2 = pMVar1->lines[piVar3[-2]].textBufPos;
-    pcVar5 = *(char **)(piVar3 + -0xb) + iVar2;
-    if (iVar2 < iVar4) {
-      iVar4 = iVar4 - iVar2;
+    MemFile_ArchiveData(memFile,4,data + -1);
+    MemFile_ArchiveData(memFile,4,data + -2);
+    MemFile_ArchiveData(memFile,4,data);
+    MemFile_ArchiveData(memFile,4,data + -3);
+    MemFile_ArchiveData(memFile,data[-8] * 0x18,pMVar1->lines);
+    MemFile_ArchiveData(memFile,data[-8] << 3,*(Message **)(data + -0xd));
+    bytes = data[-3];
+    iVar2 = pMVar1->lines[data[-2]].textBufPos;
+    data_00 = *(char **)(data + -0xb) + iVar2;
+    if (iVar2 < bytes) {
+      bytes = bytes - iVar2;
     }
     else {
-      MemFile_ArchiveData(param_1,piVar3[-9] - iVar2,pcVar5);
-      pcVar5 = *(char **)(piVar3 + -0xb);
+      MemFile_ArchiveData(memFile,data[-9] - iVar2,data_00);
+      data_00 = *(char **)(data + -0xb);
     }
-    MemFile_ArchiveData(param_1,iVar4,pcVar5);
-    piVar3 = piVar3 + 0x10;
-    lVar6 = lVar6 + -1;
-    if (lVar6 == 0) {
+    MemFile_ArchiveData(memFile,bytes,data_00);
+    data = data + 0x10;
+    lVar3 = lVar3 + -1;
+    if (lVar3 == 0) {
       return;
     }
   }

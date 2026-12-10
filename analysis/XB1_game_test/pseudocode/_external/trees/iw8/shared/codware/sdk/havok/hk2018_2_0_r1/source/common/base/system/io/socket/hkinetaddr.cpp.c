@@ -13,32 +13,32 @@ hkInetAddr * __thiscall hkInetAddr::hkInetAddr(hkInetAddr *this)
 
 // 142B83730  hkInetAddr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:21)
 
-hkInetAddr * __thiscall hkInetAddr::hkInetAddr(hkInetAddr *this,int param_1,ushort param_2)
+hkInetAddr * __thiscall hkInetAddr::hkInetAddr(hkInetAddr *this,int ipAddressNbo,ushort port)
 
 {
-  this->m_ipAddress = param_1;
-  this->m_port = param_2;
+  this->m_ipAddress = ipAddressNbo;
+  this->m_port = port;
   return this;
 }
 
 
 // 142B83750  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:24)
 
-void __thiscall hkInetAddr::operator=(hkInetAddr *this,hkInetAddr *param_1)
+void __thiscall hkInetAddr::operator=(hkInetAddr *this,hkInetAddr *other)
 
 {
-  this->m_ipAddress = param_1->m_ipAddress;
-  this->m_port = param_1->m_port;
+  this->m_ipAddress = other->m_ipAddress;
+  this->m_port = other->m_port;
   return;
 }
 
 
 // 142B83760  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:30)
 
-int __thiscall hkInetAddr::operator==(hkInetAddr *this,hkInetAddr *param_1)
+int __thiscall hkInetAddr::operator==(hkInetAddr *this,hkInetAddr *other)
 
 {
-  if ((this->m_ipAddress == param_1->m_ipAddress) && (this->m_port == param_1->m_port)) {
+  if ((this->m_ipAddress == other->m_ipAddress) && (this->m_port == other->m_port)) {
     return 1;
   }
   return 0;
@@ -56,26 +56,26 @@ ulong64 __thiscall hkInetAddr::toUint64(hkInetAddr *this)
 
 // 142B83CA0  toString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:40)
 
-char * __thiscall hkInetAddr::toString(hkInetAddr *this,char *param_1,hkBool param_2)
+char * __thiscall hkInetAddr::toString(hkInetAddr *this,char *buf,hkBool includePort)
 
 {
-  if (param_2.m_bool != '\0') {
-    hkString::snPrintf(param_1,0x16,0x16,"%d.%d.%d.%d:%d");
-    return param_1;
+  if (includePort.m_bool != '\0') {
+    hkString::snPrintf(buf,0x16,0x16,"%d.%d.%d.%d:%d");
+    return buf;
   }
-  hkString::snPrintf(param_1,0x16,0x16,"%d.%d.%d.%d");
-  return param_1;
+  hkString::snPrintf(buf,0x16,0x16,"%d.%d.%d.%d");
+  return buf;
 }
 
 
 // 142B83BD0  toLogString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:54)
 
-void __cdecl hkInetAddr::toLogString(Var *param_1,hkStringBuf *param_2,hkStringView *param_3)
+void __cdecl hkInetAddr::toLogString(Var *var,hkStringBuf *sb,hkStringView *extra)
 
 {
-  hkReflect::upCast<hkInetAddr,void>(param_1->m_addr,(param_1->m_type).m_type);
+  hkReflect::upCast<hkInetAddr,void>(var->m_addr,(var->m_type).m_type);
   hkStringBuf::formatL
-            (param_2,"{}.{}.{}.{}:{}",
+            (sb,"{}.{}.{}.{}:{}",
              (VarArgsTypeArray<0> *)
              &hkVarArgs::Detail::
               VarArgsTypesOf<void,unsigned_int,unsigned_int,unsigned_int,unsigned_int,unsigned_short>
@@ -88,21 +88,21 @@ void __cdecl hkInetAddr::toLogString(Var *param_1,hkStringBuf *param_2,hkStringV
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkInetAddr __cdecl hkInetAddr::fromString(char *param_1)
+hkInetAddr __cdecl hkInetAddr::fromString(char *ipAddress)
 
 {
-  char *pcVar1;
-  int iVar2;
-  hkMemoryRouter *phVar3;
-  hkMemoryAllocator *phVar4;
+  char *p;
+  int iVar1;
+  hkMemoryRouter *phVar2;
+  hkMemoryAllocator *phVar3;
   char *in_RDX;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar8;
-  uint uVar9;
+  ulonglong uVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  ushort port;
   ulonglong uVar10;
-  ushort uVar11;
-  ulonglong uVar12;
   char local_res18 [16];
   undefined8 *local_78;
   int local_70;
@@ -115,14 +115,14 @@ hkInetAddr __cdecl hkInetAddr::fromString(char *param_1)
   uint local_4c;
   char *local_48;
   uint local_40;
-  ulonglong uVar7;
+  ulonglong uVar6;
   
-  uVar7 = 0;
-  uVar5 = 0;
+  uVar6 = 0;
+  uVar4 = 0;
   local_6c = 0x80000000;
   local_78 = (undefined8 *)0x0;
   local_70 = 0;
-  uVar11 = 0;
+  port = 0;
   hkString::tokenize(in_RDX,":"," ",(hkArray<hkStringView,hkContainerHeapAllocator> *)&local_78);
   if (local_70 != 0) {
     local_68 = (void *)0x0;
@@ -130,105 +130,105 @@ hkInetAddr __cdecl hkInetAddr::fromString(char *param_1)
     local_5c = 0x80000000;
     hkString::tokenize((char *)*local_78,"."," ",
                        (hkArray<hkStringView,hkContainerHeapAllocator> *)&local_68);
-    uVar5 = 0;
+    uVar4 = 0;
     if (local_60 == 4) {
-      iVar2 = hkString::strLen((char *)*local_78);
+      iVar1 = hkString::strLen((char *)*local_78);
       local_58 = (char *)0x0;
-      uVar5 = iVar2 + 1;
+      uVar4 = iVar1 + 1;
       local_50 = 0;
-      local_40 = uVar5;
-      if (uVar5 == 0) {
+      local_40 = uVar4;
+      if (uVar4 == 0) {
         local_48 = (char *)0x0;
       }
       else {
-        phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar3 == (hkMemoryRouter *)0x0) {
-          phVar3 = hkMemoryRouter::s_fallbackRouter;
+        phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar2 == (hkMemoryRouter *)0x0) {
+          phVar2 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar9 = iVar2 + 0x80U & 0xffffff80;
-        local_48 = (phVar3->m_stack).m_cur;
-        if (((phVar3->m_stack).m_slabSize < (int)uVar9) ||
-           ((phVar3->m_stack).m_end < local_48 + (int)uVar9)) {
-          local_48 = hkLifoAllocator::allocateFromNewSlab(&phVar3->m_stack,uVar9);
+        uVar8 = iVar1 + 0x80U & 0xffffff80;
+        local_48 = (phVar2->m_stack).m_cur;
+        if (((phVar2->m_stack).m_slabSize < (int)uVar8) ||
+           ((phVar2->m_stack).m_end < local_48 + (int)uVar8)) {
+          local_48 = hkLifoAllocator::allocateFromNewSlab(&phVar2->m_stack,uVar8);
         }
         else {
-          (phVar3->m_stack).m_cur = local_48 + (int)uVar9;
+          (phVar2->m_stack).m_cur = local_48 + (int)uVar8;
         }
       }
-      local_4c = uVar5 | 0x80000000;
-      uVar8 = uVar7;
-      uVar10 = uVar7;
-      uVar12 = uVar7;
+      local_4c = uVar4 | 0x80000000;
+      uVar7 = uVar6;
+      uVar9 = uVar6;
+      uVar10 = uVar6;
       local_58 = local_48;
       do {
-        uVar5 = (*(int *)(uVar8 + 8 + (longlong)local_68) - *(int *)(uVar8 + (longlong)local_68)) +
+        uVar4 = (*(int *)(uVar7 + 8 + (longlong)local_68) - *(int *)(uVar7 + (longlong)local_68)) +
                 1;
-        phVar4 = hkMemHeapAllocator();
-        if ((int)(local_4c & 0x3fffffff) < (int)uVar5) {
-          uVar9 = (local_4c & 0x3fffffff) * 2;
-          if (0x3ffffffe < uVar9) {
-            uVar9 = 0x3ffffffe;
+        phVar3 = hkMemHeapAllocator();
+        if ((int)(local_4c & 0x3fffffff) < (int)uVar4) {
+          uVar8 = (local_4c & 0x3fffffff) * 2;
+          if (0x3ffffffe < uVar8) {
+            uVar8 = 0x3ffffffe;
           }
-          uVar6 = uVar5;
-          if ((int)uVar5 < (int)uVar9) {
-            uVar6 = uVar9;
+          uVar5 = uVar4;
+          if ((int)uVar4 < (int)uVar8) {
+            uVar5 = uVar8;
           }
-          hkArrayUtil::_reserve(phVar4,&local_58,uVar6,1);
+          hkArrayUtil::_reserve(phVar3,&local_58,uVar5,1);
         }
-        local_50 = uVar5;
-        hkStringView::copy((hkStringView *)((longlong)local_68 + uVar12),local_res18,(int)local_58,
-                           uVar5);
+        local_50 = uVar4;
+        hkStringView::copy((hkStringView *)((longlong)local_68 + uVar10),local_res18,(int)local_58,
+                           uVar4);
         local_58[(int)(local_50 - 1)] = '\0';
-        uVar5 = hkString::atoi(local_58,0);
-        uVar9 = local_40;
-        pcVar1 = local_48;
-        uVar12 = uVar12 + 0x10;
-        uVar5 = (int)uVar10 + ((uVar5 & 0xff) << ((byte)uVar7 & 0x1f));
-        uVar10 = (ulonglong)uVar5;
-        uVar6 = (int)uVar7 + 8;
-        uVar7 = (ulonglong)uVar6;
-        uVar8 = uVar8 + 0x10;
-      } while ((int)uVar6 < 0x20);
+        uVar4 = hkString::atoi(local_58,0);
+        uVar8 = local_40;
+        p = local_48;
+        uVar10 = uVar10 + 0x10;
+        uVar4 = (int)uVar9 + ((uVar4 & 0xff) << ((byte)uVar6 & 0x1f));
+        uVar9 = (ulonglong)uVar4;
+        uVar5 = (int)uVar6 + 8;
+        uVar6 = (ulonglong)uVar5;
+        uVar7 = uVar7 + 0x10;
+      } while ((int)uVar5 < 0x20);
       if (local_48 == local_58) {
         local_50 = 0;
       }
-      phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar3 == (hkMemoryRouter *)0x0) {
-        phVar3 = hkMemoryRouter::s_fallbackRouter;
+      phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar2 == (hkMemoryRouter *)0x0) {
+        phVar2 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar9 = uVar9 + 0x7f & 0xffffff80;
-      if ((((phVar3->m_stack).m_slabSize < (int)uVar9) ||
-          (pcVar1 + (int)uVar9 != (phVar3->m_stack).m_cur)) ||
-         ((phVar3->m_stack).m_firstNonLifoEnd == pcVar1)) {
-        hkLifoAllocator::slowBlockFree(&phVar3->m_stack,pcVar1,uVar9);
+      uVar8 = uVar8 + 0x7f & 0xffffff80;
+      if ((((phVar2->m_stack).m_slabSize < (int)uVar8) ||
+          (p + (int)uVar8 != (phVar2->m_stack).m_cur)) || ((phVar2->m_stack).m_firstNonLifoEnd == p)
+         ) {
+        hkLifoAllocator::slowBlockFree(&phVar2->m_stack,p,uVar8);
       }
       else {
-        (phVar3->m_stack).m_cur = pcVar1;
+        (phVar2->m_stack).m_cur = p;
       }
-      phVar4 = hkMemHeapAllocator();
+      phVar3 = hkMemHeapAllocator();
       local_50 = 0;
       if (-1 < (int)local_4c) {
-        hkMemoryAllocator::bufFree2(phVar4,local_58,1,local_4c & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar3,local_58,1,local_4c & 0x3fffffff);
       }
     }
-    uVar11 = 0;
+    port = 0;
     if (1 < local_70) {
-      iVar2 = hkString::atoi((char *)local_78[2],0);
-      uVar11 = (ushort)iVar2;
+      iVar1 = hkString::atoi((char *)local_78[2],0);
+      port = (ushort)iVar1;
     }
-    phVar4 = hkMemHeapAllocator();
+    phVar3 = hkMemHeapAllocator();
     local_60 = 0;
     if (-1 < (int)local_5c) {
-      hkMemoryAllocator::bufFree2(phVar4,local_68,0x10,local_5c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar3,local_68,0x10,local_5c & 0x3fffffff);
     }
   }
-  hkInetAddr((hkInetAddr *)param_1,uVar5,uVar11);
-  phVar4 = hkMemHeapAllocator();
+  hkInetAddr((hkInetAddr *)ipAddress,uVar4,port);
+  phVar3 = hkMemHeapAllocator();
   local_70 = 0;
   if (-1 < (int)local_6c) {
-    hkMemoryAllocator::bufFree2(phVar4,local_78,0x10,local_6c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,local_78,0x10,local_6c & 0x3fffffff);
   }
-  return (hkInetAddr)param_1;
+  return (hkInetAddr)ipAddress;
 }
 
 
@@ -246,7 +246,7 @@ hkInetAddr * __thiscall hkReflect::Var::dynCast<hkInetAddr>(Var *this)
 
 // 142B83BA0  getLoopbackAddr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:91)
 
-hkInetAddr __cdecl hkInetAddr::getLoopbackAddr(ushort param_1)
+hkInetAddr __cdecl hkInetAddr::getLoopbackAddr(ushort port)
 
 {
   hkInetAddr hVar1;
@@ -254,27 +254,27 @@ hkInetAddr __cdecl hkInetAddr::getLoopbackAddr(ushort param_1)
   ushort in_DX;
   
   hVar1._2_6_ = in_register_0000000a;
-  hVar1.m_ipAddress._0_2_ = param_1;
-  hkInetAddr((hkInetAddr *)CONCAT62(in_register_0000000a,param_1),0x100007f,in_DX);
+  hVar1.m_ipAddress._0_2_ = port;
+  hkInetAddr((hkInetAddr *)CONCAT62(in_register_0000000a,port),0x100007f,in_DX);
   return hVar1;
 }
 
 
 // 142B83720  upCast<hkInetAddr,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkInetAddr * __cdecl hkReflect::upCast<hkInetAddr,void>(void *param_1,Type *param_2)
+hkInetAddr * __cdecl hkReflect::upCast<hkInetAddr,void>(void *object,Type *srcType)
 
 {
   hkInetAddr *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkInetAddr::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkInetAddr::typeData);
   return phVar1;
 }
 
 
 // 142B83B70  getBroadcastAddr  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/socket/hkinetaddr.cpp:97)
 
-hkInetAddr __cdecl hkInetAddr::getBroadcastAddr(ushort param_1,int param_2)
+hkInetAddr __cdecl hkInetAddr::getBroadcastAddr(ushort port,int subnetNbo)
 
 {
   hkInetAddr hVar1;
@@ -282,8 +282,8 @@ hkInetAddr __cdecl hkInetAddr::getBroadcastAddr(ushort param_1,int param_2)
   int in_R8D;
   
   hVar1._2_6_ = in_register_0000000a;
-  hVar1.m_ipAddress._0_2_ = param_1;
-  hkInetAddr((hkInetAddr *)CONCAT62(in_register_0000000a,param_1),in_R8D,(ushort)param_2);
+  hVar1.m_ipAddress._0_2_ = port;
+  hkInetAddr((hkInetAddr *)CONCAT62(in_register_0000000a,port),in_R8D,(ushort)subnetNbo);
   return hVar1;
 }
 

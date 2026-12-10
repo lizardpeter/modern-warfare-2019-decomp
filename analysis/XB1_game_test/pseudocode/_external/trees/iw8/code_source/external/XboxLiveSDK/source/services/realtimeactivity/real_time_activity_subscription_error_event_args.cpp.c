@@ -9,8 +9,8 @@ real_time_activity_subscription_error_event_args * __thiscall
 xbox::services::real_time_activity::real_time_activity_subscription_error_event_args::
 real_time_activity_subscription_error_event_args
           (real_time_activity_subscription_error_event_args *this,
-          real_time_activity_subscription *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          real_time_activity_subscription *subscription,error_code *errc,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errMessage)
 
 {
   undefined8 *puVar1;
@@ -21,8 +21,8 @@ real_time_activity_subscription_error_event_args
   undefined8 uVar6;
   undefined4 uVar7;
   undefined8 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   real_time_activity_subscription_error_event_args *local_50;
@@ -35,60 +35,60 @@ real_time_activity_subscription_error_event_args
   local_58 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_78;
   (this->m_subscription)._padding_ = (longlong)real_time_activity_subscription::vftable;
-  (this->m_subscription).m_state = param_1->m_state;
+  (this->m_subscription).m_state = subscription->m_state;
   local_50 = this;
-  local_40 = param_1;
-  local_38 = param_3;
+  local_40 = subscription;
+  local_38 = errMessage;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_subscription).m_resourceUri,&param_1->m_resourceUri);
-  (this->m_subscription).m_subscriptionId = param_1->m_subscriptionId;
+            (&(this->m_subscription).m_resourceUri,&subscription->m_resourceUri);
+  (this->m_subscription).m_subscriptionId = subscription->m_subscriptionId;
   local_48 = &(this->m_subscription).m_subscriptionErrorHandler;
   *(undefined8 *)&(this->m_subscription).m_subscriptionErrorHandler.field_0x38 = 0;
-  puVar1 = *(undefined8 **)&(param_1->m_subscriptionErrorHandler).field_0x38;
+  puVar1 = *(undefined8 **)&(subscription->m_subscriptionErrorHandler).field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
     uVar8 = (**(code **)*puVar1)(puVar1,local_48);
     *(undefined8 *)&(this->m_subscription).m_subscriptionErrorHandler.field_0x38 = uVar8;
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_subscription).m_guid,&param_1->m_guid);
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar4 = param_2->_Mycat;
-  (this->m_err)._Myval = param_2->_Myval;
+            (&(this->m_subscription).m_guid,&subscription->m_guid);
+  uVar7 = *(undefined4 *)&errc->field_0x4;
+  peVar4 = errc->_Mycat;
+  (this->m_err)._Myval = errc->_Myval;
   *(undefined4 *)&(this->m_err).field_0x4 = uVar7;
   (this->m_err)._Mycat = peVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar8 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar8 = *(undefined8 *)&errMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar8;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  real_time_activity_subscription::~real_time_activity_subscription(param_1);
-  uVar2 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errMessage->field_0x10 = 0;
+  *(undefined8 *)&errMessage->field_0x18 = 0xf;
+  *(undefined1 *)errMessage = 0;
+  real_time_activity_subscription::~real_time_activity_subscription(subscription);
+  uVar2 = *(ulonglong *)&errMessage->field_0x18;
   if (0xf < uVar2) {
-    uVar10 = uVar2 + 1;
-    pvVar3 = *(void **)param_3;
-    pvVar9 = pvVar3;
-    if (0xfff < uVar10) {
-      uVar10 = uVar2 + 0x28;
-      pvVar9 = *(void **)((longlong)pvVar3 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
+    size = uVar2 + 1;
+    pvVar3 = *(void **)errMessage;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      size = uVar2 + 0x28;
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errMessage->field_0x10 = 0;
+  *(undefined8 *)&errMessage->field_0x18 = 0xf;
+  *(undefined1 *)errMessage = 0;
   return this;
 }
 

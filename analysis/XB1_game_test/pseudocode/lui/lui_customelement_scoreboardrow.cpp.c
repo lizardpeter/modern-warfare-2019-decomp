@@ -24,28 +24,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 ScoreboardRowData * __cdecl
-LUI_LUIElement_AllocateCustomElementData<ScoreboardRowData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<ScoreboardRowData>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   ScoreboardRowData *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x130);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x130);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x130);
   return _Dst;
 }
@@ -55,21 +55,21 @@ LUI_LUIElement_AllocateCustomElementData<ScoreboardRowData>(LUIElement *param_1,
 
 void __cdecl
 LUI_UnrefVerify<int___cdecl(lua_State_*,int)>
-          (lua_State *param_1,int param_2,int param_3,_func___cdecl_int_lua_State_ptr_int *param_4)
+          (lua_State *luaVM,int index,int ref,_func___cdecl_int_lua_State_ptr_int *isFunction)
 
 {
   int iVar1;
   
-  LUI_Tween_Verify_Tween_Metatable_Unref(param_2,param_3);
-  if (param_3 != -1) {
-    lua_rawgeti(param_1,param_2,param_3);
-    iVar1 = (*param_4)(param_1,-1);
+  LUI_Tween_Verify_Tween_Metatable_Unref(index,ref);
+  if (ref != -1) {
+    lua_rawgeti(luaVM,index,ref);
+    iVar1 = (*isFunction)(luaVM,-1);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,ASSERT_TYPE_ASSERT,
                          "(isFunction( luaVM, -1 ))","%s");
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
   }
   return;
 }
@@ -85,32 +85,32 @@ LUI_UnrefVerify<int___cdecl(lua_State_*,int)>
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 ScoreboardRowData * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
 // 140B52C40  LUIElement_ScoreboardRow_SetFieldAndPosition  (lui/lui_customelement_scoreboardrow.cpp:136)
 
-int __cdecl LUIElement_ScoreboardRow_SetFieldAndPosition(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetFieldAndPosition(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_ScoreboardRow_SetFieldAndPosition_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_ScoreboardRow_SetFieldAndPosition_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -127,7 +127,7 @@ int __cdecl LUIElement_ScoreboardRow_SetFieldAndPosition(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetFieldAndPosition_impl(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetFieldAndPosition_impl(lua_State *luaVM)
 
 {
   char *pcVar1;
@@ -135,104 +135,102 @@ int __cdecl LUIElement_ScoreboardRow_SetFieldAndPosition_impl(lua_State *param_1
   bool bVar3;
   int iVar4;
   uint uVar5;
-  LUIElement *pLVar6;
-  ScoreboardRowData *pSVar7;
-  char *pcVar8;
-  char *pcVar9;
-  ScoreboardRowField *pSVar10;
-  longlong lVar11;
-  longlong lVar12;
-  float fVar13;
+  LUIElement *element;
+  ScoreboardRowData *pSVar6;
+  char *str;
+  char *pcVar7;
+  ScoreboardRowField *pSVar8;
+  longlong lVar9;
+  longlong lVar10;
+  float fVar11;
   
-  iVar4 = lua_gettop(param_1);
-  if ((((iVar4 != 5) || (iVar4 = lua_isuserdata(param_1,1), iVar4 == 0)) ||
-      (iVar4 = lua_isnumber(param_1,2), iVar4 == 0)) ||
-     (((iVar4 = lua_isstring(param_1,3), iVar4 == 0 || (iVar4 = lua_isnumber(param_1,4), iVar4 == 0)
-       ) || (iVar4 = lua_isnumber(param_1,5), iVar4 == 0)))) {
+  iVar4 = lua_gettop(luaVM);
+  if ((((iVar4 != 5) || (iVar4 = lua_isuserdata(luaVM,1), iVar4 == 0)) ||
+      (iVar4 = lua_isnumber(luaVM,2), iVar4 == 0)) ||
+     (((iVar4 = lua_isstring(luaVM,3), iVar4 == 0 || (iVar4 = lua_isnumber(luaVM,4), iVar4 == 0)) ||
+      (iVar4 = lua_isnumber(luaVM,5), iVar4 == 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: SetFieldAndPosition( <int>, <string>, <int>, <int> )");
+    luaL_error(luaVM,"USAGE: SetFieldAndPosition( <int>, <string>, <int>, <int> )");
   }
-  iVar4 = lua_gettop(param_1);
-  if (((iVar4 != 5) || (iVar4 = lua_isuserdata(param_1,1), iVar4 == 0)) ||
-     ((iVar4 = lua_isnumber(param_1,2), iVar4 == 0 ||
-      (((iVar4 = lua_isstring(param_1,3), iVar4 == 0 ||
-        (iVar4 = lua_isnumber(param_1,4), iVar4 == 0)) ||
-       (iVar4 = lua_isnumber(param_1,5), iVar4 == 0)))))) {
+  iVar4 = lua_gettop(luaVM);
+  if (((iVar4 != 5) || (iVar4 = lua_isuserdata(luaVM,1), iVar4 == 0)) ||
+     ((iVar4 = lua_isnumber(luaVM,2), iVar4 == 0 ||
+      (((iVar4 = lua_isstring(luaVM,3), iVar4 == 0 || (iVar4 = lua_isnumber(luaVM,4), iVar4 == 0))
+       || (iVar4 = lua_isnumber(luaVM,5), iVar4 == 0)))))) {
     return 0;
   }
-  pLVar6 = LUI_ToElement(param_1,1);
-  pSVar7 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>(pLVar6,param_1);
-  uVar5 = lui_tointeger32(param_1,2);
+  element = LUI_ToElement(luaVM,1);
+  pSVar6 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>(element,luaVM);
+  uVar5 = lui_tointeger32(luaVM,2);
   if (9 < uVar5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"ScoreboardRow: Only fields 0-9 (10 total) are supported.\n");
+    luaL_error(luaVM,"ScoreboardRow: Only fields 0-9 (10 total) are supported.\n");
   }
-  pSVar10 = pSVar7->fields + (int)uVar5;
-  pcVar8 = lua_tolstring(param_1,3,(ulong64 *)0x0);
+  pSVar8 = pSVar6->fields + (int)uVar5;
+  str = lua_tolstring(luaVM,3,(ulong64 *)0x0);
   bVar3 = false;
-  if (pSVar10->stringRef != -2) {
-    lua_rawgeti(param_1,-10000,pSVar10->stringRef);
-    iVar4 = lua_isstring(param_1,-1);
+  if (pSVar8->stringRef != -2) {
+    lua_rawgeti(luaVM,-10000,pSVar8->stringRef);
+    iVar4 = lua_isstring(luaVM,-1);
     if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                          ,0x6d,ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
     }
-    pcVar9 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-    if (pcVar8 != (char *)0x0) {
-      if (pcVar9 == (char *)0x0) {
+    pcVar7 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    if (str != (char *)0x0) {
+      if (pcVar7 == (char *)0x0) {
 LAB_140b547e2:
         bVar3 = true;
-        LUI_UnrefVerify<int___cdecl(lua_State_*,int)>
-                  (param_1,-10000,pSVar10->stringRef,lua_isstring);
-        LUI_Ref_Monitor_RemoveRef(param_1,-10000,pSVar10->stringRef);
+        LUI_UnrefVerify<int___cdecl(lua_State_*,int)>(luaVM,-10000,pSVar8->stringRef,lua_isstring);
+        LUI_Ref_Monitor_RemoveRef(luaVM,-10000,pSVar8->stringRef);
       }
       else {
-        lVar12 = (longlong)pcVar8 - (longlong)pcVar9;
-        lVar11 = 0x7fffffff;
+        lVar10 = (longlong)str - (longlong)pcVar7;
+        lVar9 = 0x7fffffff;
         do {
-          pcVar1 = pcVar9 + lVar12;
-          cVar2 = *pcVar9;
-          pcVar9 = pcVar9 + 1;
-          if (lVar11 == 0) break;
+          pcVar1 = pcVar7 + lVar10;
+          cVar2 = *pcVar7;
+          pcVar7 = pcVar7 + 1;
+          if (lVar9 == 0) break;
           if (*pcVar1 != cVar2) goto LAB_140b547e2;
-          lVar11 = lVar11 + -1;
+          lVar9 = lVar9 + -1;
         } while (*pcVar1 != '\0');
       }
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     if (!bVar3) goto LAB_140b54848;
   }
-  if (pcVar8 != (char *)0x0) {
-    lua_pushstring(param_1,pcVar8);
-    iVar4 = LUI_Ref_Monitor_AddRef(param_1,-10000);
-    pSVar10->stringRef = iVar4;
-    LUI_QuadCache_Element_Invalidate(pLVar6);
+  if (str != (char *)0x0) {
+    lua_pushstring(luaVM,str);
+    iVar4 = LUI_Ref_Monitor_AddRef(luaVM,-10000);
+    pSVar8->stringRef = iVar4;
+    LUI_QuadCache_Element_Invalidate(element);
   }
 LAB_140b54848:
-  fVar13 = lui_tonumber32(param_1,4);
-  pSVar10->offset = fVar13;
-  iVar4 = lui_tointeger32(param_1,5);
-  pSVar10->alignment = (LUIHorizontalAlignment)iVar4;
-  LUI_QuadCache_Element_Invalidate(pLVar6);
+  fVar11 = lui_tonumber32(luaVM,4);
+  pSVar8->offset = fVar11;
+  iVar4 = lui_tointeger32(luaVM,5);
+  pSVar8->alignment = (LUIHorizontalAlignment)iVar4;
+  LUI_QuadCache_Element_Invalidate(element);
   return 0;
 }
 
 
 // 140B52CA0  LUIElement_ScoreboardRow_SetImageData  (lui/lui_customelement_scoreboardrow.cpp:173)
 
-int __cdecl LUIElement_ScoreboardRow_SetImageData(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImageData(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_ScoreboardRow_SetImageData_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_ScoreboardRow_SetImageData_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -249,93 +247,93 @@ int __cdecl LUIElement_ScoreboardRow_SetImageData(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetImageData_impl(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImageData_impl(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   int iVar4;
-  LUIElement *pLVar5;
-  ScoreboardRowData *pSVar6;
-  short sVar7;
+  LUIElement *element;
+  ScoreboardRowData *pSVar5;
+  short sVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 10) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,5);
+            iVar1 = lua_isnumber(luaVM,5);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,6);
+              iVar1 = lua_isnumber(luaVM,6);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,7);
+                iVar1 = lua_isnumber(luaVM,7);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,8);
+                  iVar1 = lua_isnumber(luaVM,8);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,9);
+                    iVar1 = lua_isnumber(luaVM,9);
                     if (iVar1 != 0) {
-                      iVar1 = lua_isnumber(param_1,10);
+                      iVar1 = lua_isnumber(luaVM,10);
                       if (iVar1 != 0) {
-                        iVar1 = lua_gettop(param_1);
+                        iVar1 = lua_gettop(luaVM);
                         if (iVar1 == 10) {
-                          iVar1 = lua_isuserdata(param_1,1);
+                          iVar1 = lua_isuserdata(luaVM,1);
                           if (iVar1 != 0) {
-                            iVar1 = lua_isnumber(param_1,2);
+                            iVar1 = lua_isnumber(luaVM,2);
                             if (iVar1 != 0) {
-                              iVar1 = lua_isnumber(param_1,3);
+                              iVar1 = lua_isnumber(luaVM,3);
                               if (iVar1 != 0) {
-                                iVar1 = lua_isnumber(param_1,4);
+                                iVar1 = lua_isnumber(luaVM,4);
                                 if (iVar1 != 0) {
-                                  iVar1 = lua_isnumber(param_1,5);
+                                  iVar1 = lua_isnumber(luaVM,5);
                                   if (iVar1 != 0) {
-                                    iVar1 = lua_isnumber(param_1,6);
+                                    iVar1 = lua_isnumber(luaVM,6);
                                     if (iVar1 != 0) {
-                                      iVar1 = lua_isnumber(param_1,7);
+                                      iVar1 = lua_isnumber(luaVM,7);
                                       if (iVar1 != 0) {
-                                        iVar1 = lua_isnumber(param_1,8);
+                                        iVar1 = lua_isnumber(luaVM,8);
                                         if (iVar1 != 0) {
-                                          iVar1 = lua_isnumber(param_1,9);
+                                          iVar1 = lua_isnumber(luaVM,9);
                                           if (iVar1 != 0) {
-                                            iVar1 = lua_isnumber(param_1,10);
+                                            iVar1 = lua_isnumber(luaVM,10);
                                             if (iVar1 != 0) {
-                                              pLVar5 = LUI_ToElement(param_1,1);
-                                              pSVar6 = 
+                                              element = LUI_ToElement(luaVM,1);
+                                              pSVar5 = 
                                                   LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
-                                                            (pLVar5,param_1);
-                                              iVar1 = lui_tointeger32(param_1,2);
-                                              iVar2 = lui_tointeger32(param_1,3);
-                                              fVar8 = lui_tonumber32(param_1,4);
-                                              fVar9 = lui_tonumber32(param_1,5);
-                                              fVar10 = lui_tonumber32(param_1,6);
-                                              fVar11 = lui_tonumber32(param_1,7);
-                                              iVar3 = lui_tointeger32(param_1,8);
-                                              iVar4 = lui_tointeger32(param_1,9);
-                                              fVar12 = lui_tonumber32(param_1,10);
-                                              sVar7 = (short)iVar1;
-                                              pSVar6->images[sVar7].left = fVar8;
-                                              pSVar6->images[sVar7].right = fVar9;
-                                              pSVar6->images[sVar7].top = fVar10;
-                                              pSVar6->images[sVar7].bottom = fVar11;
-                                              pSVar6->images[sVar7].imageIndex = (short)iVar2;
-                                              pSVar6->images[sVar7].horizontalAlignment =
+                                                            (element,luaVM);
+                                              iVar1 = lui_tointeger32(luaVM,2);
+                                              iVar2 = lui_tointeger32(luaVM,3);
+                                              fVar7 = lui_tonumber32(luaVM,4);
+                                              fVar8 = lui_tonumber32(luaVM,5);
+                                              fVar9 = lui_tonumber32(luaVM,6);
+                                              fVar10 = lui_tonumber32(luaVM,7);
+                                              iVar3 = lui_tointeger32(luaVM,8);
+                                              iVar4 = lui_tointeger32(luaVM,9);
+                                              fVar11 = lui_tonumber32(luaVM,10);
+                                              sVar6 = (short)iVar1;
+                                              pSVar5->images[sVar6].left = fVar7;
+                                              pSVar5->images[sVar6].right = fVar8;
+                                              pSVar5->images[sVar6].top = fVar9;
+                                              pSVar5->images[sVar6].bottom = fVar10;
+                                              pSVar5->images[sVar6].imageIndex = (short)iVar2;
+                                              pSVar5->images[sVar6].horizontalAlignment =
                                                    (LUIHorizontalAlignment)iVar3;
-                                              pSVar6->images[sVar7].verticalAlignment =
+                                              pSVar5->images[sVar6].verticalAlignment =
                                                    (LUIVerticalAlignment)iVar4;
-                                              pSVar6->images[sVar7].alpha = fVar12;
-                                              pSVar6->images[sVar7].red = 0.9490196;
-                                              pSVar6->images[sVar7].green = 0.9254902;
-                                              pSVar6->images[sVar7].blue = 0.90588236;
+                                              pSVar5->images[sVar6].alpha = fVar11;
+                                              pSVar5->images[sVar6].red = 0.9490196;
+                                              pSVar5->images[sVar6].green = 0.9254902;
+                                              pSVar5->images[sVar6].blue = 0.90588236;
                                             }
                                           }
                                         }
@@ -360,7 +358,7 @@ int __cdecl LUIElement_ScoreboardRow_SetImageData_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: SetImage( <int>, <int>, <float>, <float>, <float>, <float>, <int>, <int>, <float> )"
             );
 }
@@ -375,45 +373,45 @@ int __cdecl LUIElement_ScoreboardRow_SetImageData_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetImageVisibility(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImageVisibility(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  ScoreboardRowData *pSVar3;
-  float fVar4;
+  LUIElement *element;
+  ScoreboardRowData *pSVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  pSVar3 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
-                                     (pLVar2,param_1);
-                  iVar1 = lui_tointeger32(param_1,2);
-                  fVar4 = lui_tonumber32(param_1,3);
-                  pSVar3->images[iVar1].alpha = fVar4;
+                  element = LUI_ToElement(luaVM,1);
+                  pSVar2 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
+                                     (element,luaVM);
+                  iVar1 = lui_tointeger32(luaVM,2);
+                  fVar3 = lui_tonumber32(luaVM,3);
+                  pSVar2->images[iVar1].alpha = fVar3;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -423,7 +421,7 @@ int __cdecl LUIElement_ScoreboardRow_SetImageVisibility(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetImage( <int>, <float> )");
+  luaL_error(luaVM,"USAGE: SetImage( <int>, <float> )");
 }
 
 
@@ -436,45 +434,45 @@ int __cdecl LUIElement_ScoreboardRow_SetImageVisibility(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetImageTexture(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImageTexture(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  ScoreboardRowData *pSVar4;
+  LUIElement *element;
+  ScoreboardRowData *pSVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  iVar1 = lui_tointeger32(param_1,2);
-                  iVar2 = lui_tointeger32(param_1,3);
-                  pLVar3 = LUI_ToElement(param_1,1);
-                  pSVar4 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
-                                     (pLVar3,param_1);
-                  pSVar4->images[(short)iVar1].imageIndex = (short)iVar2;
+                  iVar1 = lui_tointeger32(luaVM,2);
+                  iVar2 = lui_tointeger32(luaVM,3);
+                  element = LUI_ToElement(luaVM,1);
+                  pSVar3 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
+                                     (element,luaVM);
+                  pSVar3->images[(short)iVar1].imageIndex = (short)iVar2;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -484,24 +482,24 @@ int __cdecl LUIElement_ScoreboardRow_SetImageTexture(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetImageTexture( <int>, <float> )");
+  luaL_error(luaVM,"USAGE: SetImageTexture( <int>, <float> )");
 }
 
 
 // 140B52FE0  LUIElement_ScoreboardRow_SetImagePosition  (lui/lui_customelement_scoreboardrow.cpp:259)
 
-int __cdecl LUIElement_ScoreboardRow_SetImagePosition(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImagePosition(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_ScoreboardRow_SetImagePosition_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_ScoreboardRow_SetImagePosition_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -518,59 +516,59 @@ int __cdecl LUIElement_ScoreboardRow_SetImagePosition(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetImagePosition_impl(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImagePosition_impl(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  ScoreboardRowData *pSVar3;
-  short sVar4;
+  LUIElement *element;
+  ScoreboardRowData *pSVar2;
+  short sVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 6) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,5);
+            iVar1 = lua_isnumber(luaVM,5);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,6);
+              iVar1 = lua_isnumber(luaVM,6);
               if (iVar1 != 0) {
-                iVar1 = lua_gettop(param_1);
+                iVar1 = lua_gettop(luaVM);
                 if (iVar1 == 6) {
-                  iVar1 = lua_isuserdata(param_1,1);
+                  iVar1 = lua_isuserdata(luaVM,1);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,2);
+                    iVar1 = lua_isnumber(luaVM,2);
                     if (iVar1 != 0) {
-                      iVar1 = lua_isnumber(param_1,3);
+                      iVar1 = lua_isnumber(luaVM,3);
                       if (iVar1 != 0) {
-                        iVar1 = lua_isnumber(param_1,4);
+                        iVar1 = lua_isnumber(luaVM,4);
                         if (iVar1 != 0) {
-                          iVar1 = lua_isnumber(param_1,5);
+                          iVar1 = lua_isnumber(luaVM,5);
                           if (iVar1 != 0) {
-                            iVar1 = lua_isnumber(param_1,6);
+                            iVar1 = lua_isnumber(luaVM,6);
                             if (iVar1 != 0) {
-                              iVar1 = lui_tointeger32(param_1,2);
-                              fVar5 = lui_tonumber32(param_1,3);
-                              fVar6 = lui_tonumber32(param_1,4);
-                              fVar7 = lui_tonumber32(param_1,5);
-                              fVar8 = lui_tonumber32(param_1,6);
-                              pLVar2 = LUI_ToElement(param_1,1);
-                              pSVar3 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
-                                                 (pLVar2,param_1);
-                              sVar4 = (short)iVar1;
-                              pSVar3->images[sVar4].left = fVar5;
-                              pSVar3->images[sVar4].right = fVar6;
-                              pSVar3->images[sVar4].top = fVar7;
-                              pSVar3->images[sVar4].bottom = fVar8;
+                              iVar1 = lui_tointeger32(luaVM,2);
+                              fVar4 = lui_tonumber32(luaVM,3);
+                              fVar5 = lui_tonumber32(luaVM,4);
+                              fVar6 = lui_tonumber32(luaVM,5);
+                              fVar7 = lui_tonumber32(luaVM,6);
+                              element = LUI_ToElement(luaVM,1);
+                              pSVar2 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
+                                                 (element,luaVM);
+                              sVar3 = (short)iVar1;
+                              pSVar2->images[sVar3].left = fVar4;
+                              pSVar2->images[sVar3].right = fVar5;
+                              pSVar2->images[sVar3].top = fVar6;
+                              pSVar2->images[sVar3].bottom = fVar7;
                             }
                           }
                         }
@@ -587,24 +585,24 @@ int __cdecl LUIElement_ScoreboardRow_SetImagePosition_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetImagePosition( <int> <float>, <float>, <float>, <float> )");
+  luaL_error(luaVM,"USAGE: SetImagePosition( <int> <float>, <float>, <float>, <float> )");
 }
 
 
 // 140B53040  LUIElement_ScoreboardRow_SetImageRGBFromTable  (lui/lui_customelement_scoreboardrow.cpp:288)
 
-int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_ScoreboardRow_SetImageRGBFromTable_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_ScoreboardRow_SetImageRGBFromTable_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -621,64 +619,64 @@ int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable_impl(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  ScoreboardRowData *pSVar5;
-  short sVar6;
+  LUIElement *element;
+  ScoreboardRowData *pSVar4;
+  short sVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 3) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_type(param_1,3);
+        iVar2 = lua_type(luaVM,3);
         if (iVar2 == 5) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(luaVM);
           if (iVar2 == 3) {
-            iVar2 = lua_isuserdata(param_1,1);
+            iVar2 = lua_isuserdata(luaVM,1);
             if (iVar2 != 0) {
-              iVar2 = lua_isnumber(param_1,2);
+              iVar2 = lua_isnumber(luaVM,2);
               if (iVar2 != 0) {
-                iVar2 = lua_type(param_1,3);
+                iVar2 = lua_type(luaVM,3);
                 if (iVar2 == 5) {
-                  pLVar4 = LUI_ToElement(param_1,1);
-                  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+                  element = LUI_ToElement(luaVM,1);
+                  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
                   if (bVar1) {
-                    iVar2 = lui_tointeger32(param_1,2);
-                    pSVar5 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
-                                       (pLVar4,param_1);
+                    iVar2 = lui_tointeger32(luaVM,2);
+                    pSVar4 = LUI_LUIElement_RetrieveCustomElementData<ScoreboardRowData>
+                                       (element,luaVM);
+                    fVar6 = 0.0;
                     fVar7 = 0.0;
                     fVar8 = 0.0;
-                    fVar9 = 0.0;
-                    lua_getfield(param_1,3,"r");
-                    iVar3 = lua_isnumber(param_1,-1);
+                    lua_getfield(luaVM,3,"r");
+                    iVar3 = lua_isnumber(luaVM,-1);
                     if (iVar3 != 0) {
-                      fVar7 = lui_tonumber32(param_1,-1);
+                      fVar6 = lui_tonumber32(luaVM,-1);
                     }
-                    lua_getfield(param_1,3,"g");
-                    iVar3 = lua_isnumber(param_1,-1);
+                    lua_getfield(luaVM,3,"g");
+                    iVar3 = lua_isnumber(luaVM,-1);
                     if (iVar3 != 0) {
-                      fVar8 = lui_tonumber32(param_1,-1);
+                      fVar7 = lui_tonumber32(luaVM,-1);
                     }
-                    lua_getfield(param_1,3,"b");
-                    iVar3 = lua_isnumber(param_1,-1);
+                    lua_getfield(luaVM,3,"b");
+                    iVar3 = lua_isnumber(luaVM,-1);
                     if (iVar3 != 0) {
-                      fVar9 = lui_tonumber32(param_1,-1);
+                      fVar8 = lui_tonumber32(luaVM,-1);
                     }
-                    lua_settop(param_1,-4);
-                    sVar6 = (short)iVar2;
-                    pSVar5->images[sVar6].red = fVar7;
-                    pSVar5->images[sVar6].green = fVar8;
-                    pSVar5->images[sVar6].blue = fVar9;
+                    lua_settop(luaVM,-4);
+                    sVar5 = (short)iVar2;
+                    pSVar4->images[sVar5].red = fVar6;
+                    pSVar4->images[sVar5].green = fVar7;
+                    pSVar4->images[sVar5].blue = fVar8;
                     return 0;
                   }
                   return 0;
@@ -692,7 +690,7 @@ int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable_impl(lua_State *param_
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: SetImagePosition( <int>, <table> )");
+  luaL_error(luaVM,"USAGE: SetImagePosition( <int>, <table> )");
 }
 
 
@@ -705,58 +703,58 @@ int __cdecl LUIElement_ScoreboardRow_SetImageRGBFromTable_impl(lua_State *param_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetFieldColor(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetFieldColor(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
   uint uVar3;
-  LUIElement *pLVar4;
+  LUIElement *element;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetFieldColor( <index>, <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetFieldColor( <index>, <color as int>");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetFieldColor( <index>, <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetFieldColor( <index>, <color as int>");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetFieldColor( <index>, <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetFieldColor( <index>, <color as int>");
   }
-  iVar2 = lua_isnumber(param_1,3);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetFieldColor( <index>, <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetFieldColor( <index>, <color as int>");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  if (pLVar4->customElementData == (void *)0x0) {
+  element = LUI_ToElement(luaVM,1);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = pLVar4->customElementData;
-  uVar3 = lui_tointeger32(param_1,2);
+  pvVar1 = element->customElementData;
+  uVar3 = lui_tointeger32(luaVM,2);
   if (uVar3 < 10) {
-    iVar2 = lui_tointeger32(param_1,3);
+    iVar2 = lui_tointeger32(luaVM,3);
     *(int *)((longlong)pvVar1 + (longlong)(int)uVar3 * 0x10 + 0xc) = iVar2;
-    LUI_QuadCache_Element_Invalidate(pLVar4);
-    iVar2 = lua_gettop(param_1);
+    LUI_QuadCache_Element_Invalidate(element);
+    iVar2 = lua_gettop(luaVM);
     if (iVar2 < 0) {
-      lua_gettop(param_1);
+      lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,
+      luaL_error(luaVM,
                  "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                 );
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"ScoreboardRow: Only fields 0-9 (10 total) are supported.\n");
+  luaL_error(luaVM,"ScoreboardRow: Only fields 0-9 (10 total) are supported.\n");
 }
 
 
@@ -769,36 +767,36 @@ int __cdecl LUIElement_ScoreboardRow_SetFieldColor(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetAllFieldsColor(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetAllFieldsColor(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetAllFieldsColor( <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetAllFieldsColor( <color as int>");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetAllFieldsColor( <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetAllFieldsColor( <color as int>");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetAllFieldsColor( <color as int>");
+    luaL_error(luaVM,"USAGE: self:SetAllFieldsColor( <color as int>");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  if (pLVar3->customElementData == (void *)0x0) {
+  element = LUI_ToElement(luaVM,1);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar1 = pLVar3->customElementData;
-  iVar2 = lui_tointeger32(param_1,2);
+  pvVar1 = element->customElementData;
+  iVar2 = lui_tointeger32(luaVM,2);
   *(int *)((longlong)pvVar1 + 0xc) = iVar2;
   *(int *)((longlong)pvVar1 + 0x1c) = iVar2;
   *(int *)((longlong)pvVar1 + 0x2c) = iVar2;
@@ -809,12 +807,12 @@ int __cdecl LUIElement_ScoreboardRow_SetAllFieldsColor(lua_State *param_1)
   *(int *)((longlong)pvVar1 + 0x7c) = iVar2;
   *(int *)((longlong)pvVar1 + 0x8c) = iVar2;
   *(int *)((longlong)pvVar1 + 0x9c) = iVar2;
-  LUI_QuadCache_Element_Invalidate(pLVar3);
-  iVar2 = lua_gettop(param_1);
+  LUI_QuadCache_Element_Invalidate(element);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -855,38 +853,38 @@ int __cdecl LUIElement_ScoreboardRow_SetAllFieldsColor(lua_State *param_1)
 
 void __cdecl
 LUIElement_ScoreboardRowRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   char cVar1;
   uint uVar2;
   void *pvVar3;
-  GfxImage *pGVar4;
-  float fVar5;
-  bool bVar6;
-  int iVar7;
+  GfxImage *material;
+  float left;
+  bool bVar4;
+  int iVar5;
+  char *text;
+  cg_t *pcVar6;
+  GfxFont *pGVar7;
   char *pcVar8;
-  cg_t *pcVar9;
-  GfxFont *pGVar10;
-  char *pcVar11;
-  float *pfVar12;
-  longlong lVar13;
+  float *pfVar9;
+  longlong lVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float top;
+  float right;
+  float bottom;
   float fVar14;
-  float fVar15;
+  undefined1 auVar15 [64];
   float fVar16;
-  float fVar17;
+  undefined1 auVar17 [64];
   float fVar18;
   float fVar19;
+  float rotation;
+  float uMax;
   float fVar20;
-  undefined1 auVar21 [64];
-  float fVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
   undefined1 auStackY_238 [32];
   int local_1c8;
   float local_1b8;
@@ -902,235 +900,235 @@ LUIElement_ScoreboardRowRender
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_238;
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar3 = param_2->customElementData;
-  auVar21 = ZEXT464((uint)param_2->left);
-  auVar23 = ZEXT464((uint)param_2->bottom);
-  bVar6 = LUIElement_IsTextLike(param_2);
-  if (!bVar6) {
+  pvVar3 = element->customElementData;
+  auVar15 = ZEXT464((uint)element->left);
+  auVar17 = ZEXT464((uint)element->bottom);
+  bVar4 = LUIElement_IsTextLike(element);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                        ,0x1d0,ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
-  pGVar10 = (param_2->field36_0x110).textData.font;
-  fVar28 = param_2->bottom - param_2->top;
+  pGVar7 = (element->field36_0x110).textData.font;
+  fVar20 = element->bottom - element->top;
   local_1c8 = 0;
-  bVar6 = LUI_ElementHasWeakTableEntry(param_2,param_8);
-  if (!bVar6) {
+  bVar4 = LUI_ElementHasWeakTableEntry(element,luaVM);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                        ,0x1da,ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))",
                        "%s");
   }
-  bVar6 = LUI_ElementHasWeakTableEntry(param_2,param_8);
-  fVar24 = auVar23._0_4_;
-  fVar22 = auVar21._0_4_;
-  if (bVar6) {
-    LUI_PutElementOnTopOfStack(param_2,param_8);
-    lua_getfield(param_8,-1,"m_textStyle");
-    iVar7 = lua_type(param_8,-1);
-    if (iVar7 != 0) {
-      iVar7 = lua_isnumber(param_8,-1);
-      if (iVar7 == 0) {
+  bVar4 = LUI_ElementHasWeakTableEntry(element,luaVM);
+  fVar18 = auVar17._0_4_;
+  fVar16 = auVar15._0_4_;
+  if (bVar4) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    lua_getfield(luaVM,-1,"m_textStyle");
+    iVar5 = lua_type(luaVM,-1);
+    if (iVar5 != 0) {
+      iVar5 = lua_isnumber(luaVM,-1);
+      if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_8,"m_textStyle is not an enumerated type!");
+        luaL_error(luaVM,"m_textStyle is not an enumerated type!");
       }
-      local_1c8 = lui_tointeger32(param_8,-1);
+      local_1c8 = lui_tointeger32(luaVM,-1);
     }
-    lua_settop(param_8,-3);
-    fVar24 = auVar23._0_4_;
-    fVar22 = auVar21._0_4_;
+    lua_settop(luaVM,-3);
+    fVar18 = auVar17._0_4_;
+    fVar16 = auVar15._0_4_;
   }
-  fVar27 = 1.0;
-  LUI_CoD_GenerateQuadVerts(fVar22,fVar24 - fVar28,fVar22 + 1.0,fVar24,(vec4_t (*) [4])local_1a8);
-  fVar20 = local_174 - (float)local_1a8[0]._4_4_;
-  fVar24 = (local_178 - (float)local_1a8[0]._0_4_) * cls.vidConfig.aspectRatioDisplayPixel;
-  fVar25 = local_170 - (float)local_1a8[0]._8_4_;
-  fVar14 = LUI_Render_GetCurrentUnitScale();
-  fVar22 = (param_2->field36_0x110).imageData.uMax;
-  fVar26 = 0.0;
-  if (fVar22 == 0.0) {
-    fVar22 = SQRT(fVar24 * fVar24 + fVar20 * fVar20 + fVar25 * fVar25) * (fVar27 / fVar14);
-    (param_2->field36_0x110).imageData.uMax = fVar22;
+  uMax = 1.0;
+  LUI_CoD_GenerateQuadVerts(fVar16,fVar18 - fVar20,fVar16 + 1.0,fVar18,(vec4_t (*) [4])local_1a8);
+  fVar14 = local_174 - (float)local_1a8[0]._4_4_;
+  fVar18 = (local_178 - (float)local_1a8[0]._0_4_) * cls.vidConfig.aspectRatioDisplayPixel;
+  fVar19 = local_170 - (float)local_1a8[0]._8_4_;
+  fVar11 = LUI_Render_GetCurrentUnitScale();
+  fVar16 = (element->field36_0x110).imageData.uMax;
+  rotation = 0.0;
+  if (fVar16 == 0.0) {
+    fVar16 = SQRT(fVar18 * fVar18 + fVar14 * fVar14 + fVar19 * fVar19) * (uMax / fVar11);
+    (element->field36_0x110).imageData.uMax = fVar16;
   }
-  fVar24 = 0.5;
-  fVar20 = 0.003921569;
-  fVar22 = fVar22 * fVar14;
-  pcVar11 = (char *)((longlong)pvVar3 + 8);
-  lVar13 = 10;
+  fVar18 = 0.5;
+  fVar14 = 0.003921569;
+  fVar16 = fVar16 * fVar11;
+  pcVar8 = (char *)((longlong)pvVar3 + 8);
+  lVar10 = 10;
   do {
-    if (*(int *)(pcVar11 + -4) != -2) {
-      lua_rawgeti(param_8,-10000,*(int *)(pcVar11 + -4));
-      iVar7 = lua_isstring(param_8,-1);
-      if (iVar7 == 0) {
+    if (*(int *)(pcVar8 + -4) != -2) {
+      lua_rawgeti(luaVM,-10000,*(int *)(pcVar8 + -4));
+      iVar5 = lua_isstring(luaVM,-1);
+      if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                            ,0x1fe,ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
       }
-      iVar7 = lua_isstring(param_8,-1);
-      if (iVar7 == 0) {
-        pcVar8 = "";
+      iVar5 = lua_isstring(luaVM,-1);
+      if (iVar5 == 0) {
+        text = "";
       }
       else {
-        pcVar8 = lua_tolstring(param_8,-1,(ulong64 *)0x0);
+        text = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
       }
-      lua_settop(param_8,-2);
-      if (*pcVar11 == '\x01') {
-        iVar7 = R_TextWidth(pcVar8,-1,pGVar10);
-        fVar25 = fVar14 * *(float *)(pcVar11 + -8) + param_2->left;
-        fVar15 = fVar25 - (float)iVar7 * fVar24;
-        fVar25 = fVar25 + (float)iVar7 * fVar24;
+      lua_settop(luaVM,-2);
+      if (*pcVar8 == '\x01') {
+        iVar5 = R_TextWidth(text,-1,pGVar7);
+        fVar19 = fVar11 * *(float *)(pcVar8 + -8) + element->left;
+        fVar12 = fVar19 - (float)iVar5 * fVar18;
+        fVar19 = fVar19 + (float)iVar5 * fVar18;
       }
       else {
-        fVar15 = fVar14 * *(float *)(pcVar11 + -8) + param_2->left;
-        fVar25 = param_2->right;
+        fVar12 = fVar11 * *(float *)(pcVar8 + -8) + element->left;
+        fVar19 = element->right;
       }
-      LUI_CoD_GenerateQuadVerts(fVar15,param_2->top,fVar25,param_2->bottom,&local_168);
+      LUI_CoD_GenerateQuadVerts(fVar12,element->top,fVar19,element->bottom,&local_168);
       LUI_CoD_SnapQuadVerts(&local_168);
-      uVar2 = *(uint *)(pcVar11 + 4);
-      fStack_1b4 = (float)((int)uVar2 >> 8 & 0xff) * fVar20 * param_6;
-      local_1b8 = (float)((int)uVar2 >> 0x10 & 0xff) * fVar20 * param_5;
-      fStack_1ac = param_4;
-      fStack_1b0 = (float)(uVar2 & 0xff) * fVar20 * param_7;
-      LUI_Render_DrawText(param_1,param_8,param_2,&local_168,(vec4_t *)&local_1b8,pGVar10,pcVar8,
-                          local_1c8,'\0',fVar26,(int)fVar22,(FontDecodeStyle *)0x0,
+      uVar2 = *(uint *)(pcVar8 + 4);
+      fStack_1b4 = (float)((int)uVar2 >> 8 & 0xff) * fVar14 * green;
+      local_1b8 = (float)((int)uVar2 >> 0x10 & 0xff) * fVar14 * red;
+      fStack_1ac = alpha;
+      fStack_1b0 = (float)(uVar2 & 0xff) * fVar14 * blue;
+      LUI_Render_DrawText(localClientNum,luaVM,element,&local_168,(vec4_t *)&local_1b8,pGVar7,text,
+                          local_1c8,'\0',rotation,(int)fVar16,(FontDecodeStyle *)0x0,
                           (FontGlowStyle *)0x0);
     }
-    pcVar11 = pcVar11 + 0x10;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+    pcVar8 = pcVar8 + 0x10;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
   fStack_1b0 = 0.90588236;
   _local_1b8 = 0x3f6ceced3f72f2f3;
-  fVar15 = LUI_Render_GetCurrentUnitScale();
-  fVar20 = param_2->right - param_2->left;
-  fVar25 = param_2->bottom - param_2->top;
-  pfVar12 = (float *)((longlong)pvVar3 + 0xa8);
-  fVar22 = fVar20 * fVar24;
-  fVar24 = fVar25 * fVar24;
-  lVar13 = 3;
+  fVar12 = LUI_Render_GetCurrentUnitScale();
+  fVar14 = element->right - element->left;
+  fVar19 = element->bottom - element->top;
+  pfVar9 = (float *)((longlong)pvVar3 + 0xa8);
+  fVar16 = fVar14 * fVar18;
+  fVar18 = fVar19 * fVar18;
+  lVar10 = 3;
   do {
-    cVar1 = *(char *)(pfVar12 + 7);
-    fVar5 = fVar15 * pfVar12[-1];
-    fVar18 = fVar15 * *pfVar12;
-    pGVar4 = ScoreboardRowImageCache::cachedIcons[*(short *)(pfVar12 + -2)];
-    fVar17 = fVar15 * pfVar12[1];
-    fVar19 = fVar15 * pfVar12[2];
+    cVar1 = *(char *)(pfVar9 + 7);
+    left = fVar12 * pfVar9[-1];
+    right = fVar12 * *pfVar9;
+    material = ScoreboardRowImageCache::cachedIcons[*(short *)(pfVar9 + -2)];
+    top = fVar12 * pfVar9[1];
+    bottom = fVar12 * pfVar9[2];
     if (cVar1 == '\0') {
-      fVar16 = param_2->left;
+      fVar13 = element->left;
 LAB_140b53f6f:
-      fVar5 = fVar5 + fVar16;
-      fVar18 = fVar18 + fVar16;
+      left = left + fVar13;
+      right = right + fVar13;
     }
     else {
       if (cVar1 == '\x01') {
-        fVar16 = fVar22 + param_2->left;
+        fVar13 = fVar16 + element->left;
         goto LAB_140b53f6f;
       }
       if (cVar1 == '\x02') {
-        fVar16 = fVar20 + param_2->left;
+        fVar13 = fVar14 + element->left;
         goto LAB_140b53f6f;
       }
     }
-    cVar1 = *(char *)((longlong)pfVar12 + 0x1d);
+    cVar1 = *(char *)((longlong)pfVar9 + 0x1d);
     if (cVar1 == '\0') {
-      fVar17 = fVar17 + param_2->top;
-      fVar19 = fVar19 + param_2->top;
+      top = top + element->top;
+      bottom = bottom + element->top;
     }
     else if (cVar1 == '\x01') {
-      fVar16 = fVar24 + param_2->top;
-      fVar17 = fVar17 + fVar16;
-      fVar19 = fVar19 + fVar16;
+      fVar13 = fVar18 + element->top;
+      top = top + fVar13;
+      bottom = bottom + fVar13;
     }
     else if (cVar1 == '\x02') {
-      fVar17 = fVar17 + fVar25;
-      fVar19 = fVar19 + fVar25;
+      top = top + fVar19;
+      bottom = bottom + fVar19;
     }
-    fStack_1ac = pfVar12[6];
-    LUI_CoD_GenerateQuadVerts(fVar5,fVar17,fVar18,fVar19,&local_128);
+    fStack_1ac = pfVar9[6];
+    LUI_CoD_GenerateQuadVerts(left,top,right,bottom,&local_128);
     LUI_CoD_SnapQuadVerts(&local_128);
     LUI_Render_DrawImage
-              (param_1,param_2,param_8,&local_128,fVar26,fVar26,fVar27,fVar27,(vec4_t *)&local_1b8,
-               pGVar4);
-    pfVar12 = pfVar12 + 10;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+              (localClientNum,element,luaVM,&local_128,rotation,rotation,uMax,uMax,
+               (vec4_t *)&local_1b8,material);
+    pfVar9 = pfVar9 + 10;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
   if (*(char *)((longlong)pvVar3 + 0x120) == '\0') {
     return;
   }
-  pcVar11 = SEH_StringEd_GetString("LUA_MENU/YOU");
-  iVar7 = CL_GetLocalClientActiveCount();
-  if (iVar7 < 2) goto LAB_140b541a7;
-  bVar6 = Dvar_GetBoolSafe("OSNMNPLRR");
-  if (!bVar6) {
+  pcVar8 = SEH_StringEd_GetString("LUA_MENU/YOU");
+  iVar5 = CL_GetLocalClientActiveCount();
+  if (iVar5 < 2) goto LAB_140b541a7;
+  bVar4 = Dvar_GetBoolSafe("OSNMNPLRR");
+  if (!bVar4) {
     return;
   }
-  bVar6 = Com_FrontEnd_IsInFrontEnd();
-  if (bVar6) {
+  bVar4 = Com_FrontEnd_IsInFrontEnd();
+  if (bVar4) {
     if (*(int *)((longlong)pvVar3 + 0x128) != 0) {
-      bVar6 = *(int *)((longlong)pvVar3 + 0x128) == 1;
+      bVar4 = *(int *)((longlong)pvVar3 + 0x128) == 1;
       goto LAB_140b54196;
     }
 LAB_140b54077:
-    pcVar11 = "LUA_MENU/YOU_P1";
+    pcVar8 = "LUA_MENU/YOU_P1";
   }
   else {
-    pcVar9 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar9 == (cg_t *)0x0) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                          ,0x23d,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if ((*(int *)((longlong)pvVar3 + 0x124) != pcVar9->clientNum) &&
-       (bVar6 = Com_FrontEnd_IsInFrontEnd(), !bVar6)) {
+    if ((*(int *)((longlong)pvVar3 + 0x124) != pcVar6->clientNum) &&
+       (bVar4 = Com_FrontEnd_IsInFrontEnd(), !bVar4)) {
       return;
     }
-    pcVar9 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    if (pcVar9 == (cg_t *)0x0) {
+    pcVar6 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                          ,0x245,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    iVar7 = pcVar9->clientNum;
-    pcVar9 = CG_GetLocalClientGlobals(LOCAL_CLIENT_1);
-    if (pcVar9 == (cg_t *)0x0) {
+    iVar5 = pcVar6->clientNum;
+    pcVar6 = CG_GetLocalClientGlobals(LOCAL_CLIENT_1);
+    if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scoreboardrow.cpp"
                          ,0x249,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if (*(int *)((longlong)pvVar3 + 0x124) == iVar7) goto LAB_140b54077;
-    bVar6 = *(int *)((longlong)pvVar3 + 0x124) == pcVar9->clientNum;
+    if (*(int *)((longlong)pvVar3 + 0x124) == iVar5) goto LAB_140b54077;
+    bVar4 = *(int *)((longlong)pvVar3 + 0x124) == pcVar6->clientNum;
 LAB_140b54196:
-    if (!bVar6) goto LAB_140b541a7;
-    pcVar11 = "LUA_MENU/YOU_P2";
+    if (!bVar4) goto LAB_140b541a7;
+    pcVar8 = "LUA_MENU/YOU_P2";
   }
-  pcVar11 = SEH_StringEd_GetString(pcVar11);
+  pcVar8 = SEH_StringEd_GetString(pcVar8);
 LAB_140b541a7:
-  fVar28 = fVar28 * 0.05;
-  pGVar10 = R_RegisterFont("fonts/main_regular.ttf",0x10);
-  iVar7 = R_TextWidth(pcVar11,-1,pGVar10);
-  fVar22 = fVar14 * 12.0;
-  fVar24 = fVar14 * 3.0;
-  fVar25 = (float)iVar7;
-  fVar20 = (fVar25 + 5.0) * fVar14;
+  fVar20 = fVar20 * 0.05;
+  pGVar7 = R_RegisterFont("fonts/main_regular.ttf",0x10);
+  iVar5 = R_TextWidth(pcVar8,-1,pGVar7);
+  fVar16 = fVar11 * 12.0;
+  fVar18 = fVar11 * 3.0;
+  fVar19 = (float)iVar5;
+  fVar14 = (fVar19 + 5.0) * fVar11;
   _local_1b8 = 0x3f4bcbcc3f6dedee;
   _fStack_1b0 = 0x3f8000003eacacad;
   LUI_CoD_GenerateQuadVerts
-            ((param_2->left - fVar20) - fVar22,param_2->top,param_2->left - fVar22,param_2->bottom,
+            ((element->left - fVar14) - fVar16,element->top,element->left - fVar16,element->bottom,
              (vec4_t (*) [4])local_1a8);
   LUI_CoD_SnapQuadVerts((vec4_t (*) [4])local_1a8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,(vec4_t (*) [4])local_1a8,fVar26,fVar26,fVar27,fVar27,
+            (localClientNum,element,luaVM,(vec4_t (*) [4])local_1a8,rotation,rotation,uMax,uMax,
              (vec4_t *)&local_1b8,*(GfxImage **)((longlong)pvVar3 + 0x118));
-  fVar22 = ((param_2->left - fVar20) - fVar22) + fVar24;
+  fVar16 = ((element->left - fVar14) - fVar16) + fVar18;
   LUI_CoD_GenerateQuadVerts
-            (fVar22,fVar28 + param_2->top,(fVar25 + fVar22) - fVar24,param_2->bottom - fVar28,
+            (fVar16,fVar20 + element->top,(fVar19 + fVar16) - fVar18,element->bottom - fVar20,
              (vec4_t (*) [4])local_1a8);
-  LUI_Render_DrawText(param_1,param_8,param_2,(vec4_t (*) [4])local_1a8,&colorBlack,pGVar10,pcVar11,
-                      local_1c8,'\0',fVar26,(int)(fVar14 * 16.0),(FontDecodeStyle *)0x0,
+  LUI_Render_DrawText(localClientNum,luaVM,element,(vec4_t (*) [4])local_1a8,&colorBlack,pGVar7,
+                      pcVar8,local_1c8,'\0',rotation,(int)(fVar11 * 16.0),(FontDecodeStyle *)0x0,
                       (FontGlowStyle *)0x0);
   return;
 }
@@ -1145,7 +1143,7 @@ LAB_140b541a7:
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScoreboardRow_SetIsPlayer(lua_State *param_1)
+int __cdecl LUIElement_ScoreboardRow_SetIsPlayer(lua_State *luaVM)
 
 {
   void *pvVar1;
@@ -1153,49 +1151,49 @@ int __cdecl LUIElement_ScoreboardRow_SetIsPlayer(lua_State *param_1)
   LUIElement *pLVar3;
   double dVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetIsPlayer( <self>, <bool>");
+    luaL_error(luaVM,"USAGE: self:SetIsPlayer( <self>, <bool>");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetIsPlayer( <self as LUIElement>");
+    luaL_error(luaVM,"USAGE: self:SetIsPlayer( <self as LUIElement>");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetIsPlayer( isPlayer flag as <bool> ");
+    luaL_error(luaVM,"USAGE: self:SetIsPlayer( isPlayer flag as <bool> ");
   }
-  iVar2 = lua_isnumber(param_1,3);
+  iVar2 = lua_isnumber(luaVM,3);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetIsPlayer( clientNum flag as <int> ");
+    luaL_error(luaVM,"USAGE: self:SetIsPlayer( clientNum flag as <int> ");
   }
-  iVar2 = lua_isnumber(param_1,4);
+  iVar2 = lua_isnumber(luaVM,4);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: self:SetIsPlayer( localClientNum flag as <int> ");
+    luaL_error(luaVM,"USAGE: self:SetIsPlayer( localClientNum flag as <int> ");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
   pvVar1 = pLVar3->customElementData;
-  iVar2 = lua_toboolean(param_1,2);
+  iVar2 = lua_toboolean(luaVM,2);
   *(bool *)((longlong)pvVar1 + 0x120) = iVar2 != 0;
-  dVar4 = lua_tonumber(param_1,3);
+  dVar4 = lua_tonumber(luaVM,3);
   *(int *)((longlong)pvVar1 + 0x124) = (int)dVar4;
-  dVar4 = lua_tonumber(param_1,4);
+  dVar4 = lua_tonumber(luaVM,4);
   *(int *)((longlong)pvVar1 + 0x128) = (int)dVar4;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1212,7 +1210,7 @@ int __cdecl LUIElement_ScoreboardRow_SetIsPlayer(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_GC(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_GC(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1221,7 +1219,7 @@ int __cdecl LUI_LuaCall_LUIElement_GC(lua_State *param_1)
   longlong lVar4;
   int *piVar5;
   
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
@@ -1234,25 +1232,25 @@ int __cdecl LUI_LuaCall_LUIElement_GC(lua_State *param_1)
     if (iVar2 != -2) {
       LUI_Tween_Verify_Tween_Metatable_Unref(-10000,iVar2);
       if (iVar2 != -1) {
-        lua_rawgeti(param_1,-10000,iVar2);
-        iVar1 = lua_isstring(param_1,-1);
+        lua_rawgeti(luaVM,-10000,iVar2);
+        iVar1 = lua_isstring(luaVM,-1);
         if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui.h",0x56,
                              ASSERT_TYPE_ASSERT,"(isFunction( luaVM, -1 ))","%s");
         }
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
       }
-      LUI_Ref_Monitor_RemoveRef(param_1,-10000,iVar2);
+      LUI_Ref_Monitor_RemoveRef(luaVM,-10000,iVar2);
     }
     piVar5 = piVar5 + 4;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1275,18 +1273,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupScoreboardRow__(v
 
 // 140B55280  LUI_LuaCall_LUIElement_SetupScoreboardRow  (lui/lui_customelement_scoreboardrow.cpp:687)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScoreboardRow(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScoreboardRow(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupScoreboardRow_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupScoreboardRow_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1304,43 +1302,43 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScoreboardRow(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScoreboardRow_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScoreboardRow_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   undefined4 *_Dst;
-  GfxImage *pGVar4;
+  GfxImage *pGVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  LUI_LUIElement_RegisterMethods(pLVar3,param_1,s_ScoreboardRowMethods);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_ScoreboardRowMethods);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  _Dst = lua_newuserdata(param_1,0x130);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x130);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x130);
   _Dst[1] = 0xfffffffe;
   *_Dst = 0;
@@ -1363,10 +1361,10 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScoreboardRow_impl(lua_State *param_1)
   *(undefined8 *)(_Dst + 0x23) = 0xffffff;
   _Dst[0x25] = 0xfffffffe;
   _Dst[0x27] = 0xffffff;
-  pGVar4 = Image_Register("hud_scoreboard_player_indicator",IMAGE_TRACK_HUD);
-  *(GfxImage **)(_Dst + 0x46) = pGVar4;
-  pLVar3->renderFunction = LUIElement_ScoreboardRowRender;
-  LUIElement_InitTextLikeElement(pLVar3);
+  pGVar3 = Image_Register("hud_scoreboard_player_indicator",IMAGE_TRACK_HUD);
+  *(GfxImage **)(_Dst + 0x46) = pGVar3;
+  element->renderFunction = LUIElement_ScoreboardRowRender;
+  LUIElement_InitTextLikeElement(element);
   bVar1 = Com_FrontEnd_IsInFrontEnd();
   if (!bVar1) {
     ScoreboardRowImageCache::cachedIcons[0] = Image_Register("hud_ping_1",IMAGE_TRACK_HUD);

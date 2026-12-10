@@ -2,58 +2,58 @@
 
 // 1438A28D0  indyfs_LZ4HC_init  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:97)
 
-void __cdecl indyfs_LZ4HC_init(indyfs_LZ4HC_CCtx_internal *param_1,uchar *param_2)
+void __cdecl indyfs_LZ4HC_init(indyfs_LZ4HC_CCtx_internal *hc4,uchar *start)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  uVar2 = (longlong)param_1->end - (longlong)param_1->base;
+  uVar2 = (longlong)hc4->end - (longlong)hc4->base;
   if (0x40000000 < uVar2) {
-    memset(param_1,0,0x20000);
-    memset(param_1->chainTable,0xff,0x20000);
+    memset(hc4,0,0x20000);
+    memset(hc4->chainTable,0xff,0x20000);
     uVar2 = 0;
   }
-  param_1->end = param_2;
+  hc4->end = start;
   uVar1 = (uint)(uVar2 + 0x10000);
-  param_1->nextToUpdate = uVar1;
-  param_1->dictLimit = uVar1;
-  param_1->base = param_2 + -(uVar2 + 0x10000);
-  param_1->dictBase = param_2 + -(uVar2 + 0x10000);
-  param_1->lowLimit = uVar1;
+  hc4->nextToUpdate = uVar1;
+  hc4->dictLimit = uVar1;
+  hc4->base = start + -(uVar2 + 0x10000);
+  hc4->dictBase = start + -(uVar2 + 0x10000);
+  hc4->lowLimit = uVar1;
   return;
 }
 
 
 // 1438A2840  indyfs_LZ4HC_countPattern  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:156)
 
-uint __cdecl indyfs_LZ4HC_countPattern(uchar *param_1,uchar *param_2,uint param_3)
+uint __cdecl indyfs_LZ4HC_countPattern(uchar *ip,uchar *iEnd,uint pattern32)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   int iVar3;
   
-  uVar1 = (ulonglong)param_3 * 0x100000001;
-  iVar3 = (int)param_1;
+  uVar1 = (ulonglong)pattern32 * 0x100000001;
+  iVar3 = (int)ip;
   while( true ) {
-    if (param_2 + -7 <= param_1) {
-      for (; (param_1 < param_2 && ((char)*(ulonglong *)param_1 == (char)uVar1));
-          param_1 = (uchar *)((longlong)param_1 + 1)) {
+    if (iEnd + -7 <= ip) {
+      for (; (ip < iEnd && ((char)*(ulonglong *)ip == (char)uVar1));
+          ip = (uchar *)((longlong)ip + 1)) {
         uVar1 = uVar1 >> 8;
       }
-      return (int)param_1 - iVar3;
+      return (int)ip - iVar3;
     }
-    uVar2 = *(ulonglong *)param_1 ^ uVar1;
+    uVar2 = *(ulonglong *)ip ^ uVar1;
     if (uVar2 != 0) break;
-    param_1 = (uchar *)((longlong)param_1 + 8);
+    ip = (uchar *)((longlong)ip + 8);
   }
   uVar1 = 0;
   if (uVar2 != 0) {
     for (; (uVar2 >> uVar1 & 1) == 0; uVar1 = uVar1 + 1) {
     }
   }
-  return ((uint)(uVar1 >> 3) & 0x1fffffff) + ((int)param_1 - iVar3);
+  return ((uint)(uVar1 >> 3) & 0x1fffffff) + ((int)ip - iVar3);
 }
 
 
@@ -61,8 +61,8 @@ uint __cdecl indyfs_LZ4HC_countPattern(uchar *param_1,uchar *param_2,uint param_
 
 int __cdecl
 indyfs_LZ4HC_compress_generic_noDictCtx
-          (indyfs_LZ4HC_CCtx_internal *param_1,char *param_2,char *param_3,int *param_4,int param_5,
-          int param_6,limitedOutput_directive_conflict1 param_7)
+          (indyfs_LZ4HC_CCtx_internal *ctx,char *src,char *dst,int *srcSizePtr,int dstCapacity,
+          int cLevel,limitedOutput_directive_conflict1 limit)
 
 {
   uchar *puVar1;
@@ -132,13 +132,13 @@ indyfs_LZ4HC_compress_generic_noDictCtx
   uchar *local_58;
   uint *local_50;
   
-  if (((param_7 == limitedDestSize) && (param_5 < 1)) || (0x7e000000 < (uint)*param_4)) {
+  if (((limit == limitedDestSize) && (dstCapacity < 1)) || (0x7e000000 < (uint)*srcSizePtr)) {
     return 0;
   }
-  param_1->end = param_1->end + *param_4;
+  ctx->end = ctx->end + *srcSizePtr;
   iVar17 = 9;
-  if (0 < param_6) {
-    iVar17 = param_6;
+  if (0 < cLevel) {
+    iVar17 = cLevel;
   }
   if (0xc < iVar17) {
     iVar17 = 0xc;
@@ -147,39 +147,39 @@ indyfs_LZ4HC_compress_generic_noDictCtx
   uVar33 = (uint)((ulonglong)local_68 >> 0x20);
   if ((int)local_68 != 0) {
     iVar17 = indyfs_LZ4HC_compress_optimal
-                       (param_1,param_2,param_3,param_4,param_5,uVar33,
-                        (ulonglong)*(uint *)(&DAT_1447549f8 + (longlong)iVar17 * 0xc),param_7,
-                        (uint)(iVar17 == 0xc),noDictCtx,(uint)(param_1->favorDecSpeed != 0));
+                       (ctx,src,dst,srcSizePtr,dstCapacity,uVar33,
+                        (ulonglong)*(uint *)(&DAT_1447549f8 + (longlong)iVar17 * 0xc),limit,
+                        (uint)(iVar17 == 0xc),noDictCtx,(uint)(ctx->favorDecSpeed != 0));
     return iVar17;
   }
-  iVar17 = *param_4;
-  local_70 = param_2 + iVar17;
+  iVar17 = *srcSizePtr;
+  local_70 = src + iVar17;
   local_a8 = (uint)(0x40 < uVar33);
   local_110 = (ulonglong *)(local_70 + -5);
-  local_f8 = param_3 + param_5 + -5;
-  if (param_7 != limitedDestSize) {
-    local_f8 = param_3 + param_5;
+  local_f8 = dst + dstCapacity + -5;
+  if (limit != limitedDestSize) {
+    local_f8 = dst + dstCapacity;
   }
   local_b8 = (uint *)0x0;
   local_c8 = (uint *)0x0;
   local_d8 = (uint *)0x0;
   local_88 = (uint *)0x0;
   local_a0 = (uint *)0x0;
-  *param_4 = 0;
-  psVar35 = (short *)param_3;
-  local_108 = (uint *)param_2;
-  local_f0 = (uint *)param_2;
-  local_d0 = (short *)param_3;
-  if ((iVar17 < 0xd) || (local_70 + -0xc < param_2)) {
+  *srcSizePtr = 0;
+  psVar35 = (short *)dst;
+  local_108 = (uint *)src;
+  local_f0 = (uint *)src;
+  local_d0 = (short *)dst;
+  if ((iVar17 < 0xd) || (local_70 + -0xc < src)) {
 LAB_14389edb1:
     pcVar37 = local_70 + -(longlong)local_f0;
     pcVar27 = local_f8 + 5;
-    if (param_7 != limitedDestSize) {
+    if (limit != limitedDestSize) {
       pcVar27 = local_f8;
     }
-    if ((param_7 != noLimit) &&
+    if ((limit != noLimit) &&
        (pcVar27 < pcVar37 + (ulonglong)(pcVar37 + 0xf0) / 0xff + 1 + (longlong)psVar35)) {
-      if (param_7 == limitedOutput) {
+      if (limit == limitedOutput) {
         return 0;
       }
       pcVar37 = pcVar27 + ((-1 - (longlong)psVar35) -
@@ -206,44 +206,44 @@ LAB_14389edb1:
       *(char *)psVar35 = (char)pcVar27;
     }
     memcpy((char *)((longlong)psVar35 + 1),local_f0,(size_t)pcVar37);
-    local_res18 = (int)param_3;
-    *param_4 = ((int)pcVar37 + iVar17) - (int)param_2;
+    local_res18 = (int)dst;
+    *srcSizePtr = ((int)pcVar37 + iVar17) - (int)src;
     return (int)pcVar37 + ((int)(char *)((longlong)psVar35 + 1) - local_res18);
   }
-  local_78 = param_1->chainTable;
+  local_78 = ctx->chainTable;
 LAB_14389d187:
   uVar22 = 0;
-  puVar3 = param_1->base;
+  puVar3 = ctx->base;
   uVar16 = (int)local_108 - (int)puVar3;
-  local_118 = param_1->dictLimit;
+  local_118 = ctx->dictLimit;
   uVar33 = *local_108;
-  param_6 = 3;
-  uVar36 = (ulonglong)param_1->nextToUpdate;
+  cLevel = 3;
+  uVar36 = (ulonglong)ctx->nextToUpdate;
   puVar2 = (ulonglong *)(puVar3 + local_118);
-  uVar18 = param_1->lowLimit;
-  if (param_1->lowLimit + 0x10000 <= uVar16) {
+  uVar18 = ctx->lowLimit;
+  if (ctx->lowLimit + 0x10000 <= uVar16) {
     uVar18 = uVar16 - 0xffff;
   }
-  local_98 = (uint *)param_1->dictBase;
+  local_98 = (uint *)ctx->dictBase;
   uVar16 = (int)local_108 - (int)puVar3;
-  if (param_1->nextToUpdate < uVar16) {
+  if (ctx->nextToUpdate < uVar16) {
     piVar25 = (int *)(puVar3 + uVar36);
     do {
       iVar17 = *piVar25;
       piVar25 = (int *)((longlong)piVar25 + 1);
       uVar5 = (uint)(iVar17 * -0x61c8864f) >> 0x11;
       uVar10 = (uint)uVar36;
-      uVar9 = uVar10 - param_1->hashTable[uVar5];
+      uVar9 = uVar10 - ctx->hashTable[uVar5];
       if (0xffff < uVar9) {
         uVar9 = 0xffff;
       }
       local_78[uVar36 & 0xffff] = (ushort)uVar9;
-      param_1->hashTable[uVar5] = uVar10;
+      ctx->hashTable[uVar5] = uVar10;
       uVar36 = (ulonglong)(uVar10 + 1);
     } while (uVar10 + 1 < uVar16);
   }
-  param_1->nextToUpdate = uVar16;
-  uVar16 = param_1->hashTable[*local_108 * -0x61c8864f >> 0x11];
+  ctx->nextToUpdate = uVar16;
+  uVar16 = ctx->hashTable[*local_108 * -0x61c8864f >> 0x11];
   uVar5 = local_118;
   uVar36 = uVar22;
   iVar17 = local_68._4_4_;
@@ -368,15 +368,15 @@ LAB_14389d4fb:
         iVar28 = iVar28 + uVar5;
       }
       uVar5 = local_118;
-      if (param_6 < iVar28) {
+      if (cLevel < iVar28) {
         local_b8 = (uint *)(puVar3 + uVar7);
-        param_6 = iVar28;
+        cLevel = iVar28;
       }
     }
     else {
       puVar32 = (uint *)(puVar3 + uVar7);
-      if ((*(short *)((longlong)param_6 + -1 + (longlong)puVar14) ==
-           *(short *)((longlong)param_6 + -1 + (longlong)puVar32)) && (*puVar32 == uVar33)) {
+      if ((*(short *)((longlong)cLevel + -1 + (longlong)puVar14) ==
+           *(short *)((longlong)cLevel + -1 + (longlong)puVar32)) && (*puVar32 == uVar33)) {
         puVar31 = (ulonglong *)(puVar14 + 1);
         puVar20 = (ulonglong *)((longlong)local_110 - 7);
         puVar19 = (ulonglong *)(puVar32 + 1);
@@ -429,8 +429,8 @@ LAB_14389d2fb:
         }
 LAB_14389d33d:
         uVar5 = local_118;
-        if (param_6 < (int)(uVar9 + 4)) {
-          param_6 = uVar9 + 4;
+        if (cLevel < (int)(uVar9 + 4)) {
+          cLevel = uVar9 + 4;
           local_b8 = puVar32;
         }
       }
@@ -485,10 +485,10 @@ LAB_14389d529:
   }
   goto joined_r0x00014389d26b;
 LAB_14389d6d4:
-  uVar33 = param_6;
+  uVar33 = cLevel;
   puVar32 = local_b8;
   puVar21 = puVar14;
-  if (param_6 < 4) {
+  if (cLevel < 4) {
     local_108 = (uint *)((longlong)puVar14 + 1);
 LAB_14389ed45:
     psVar35 = local_d0;
@@ -501,46 +501,46 @@ LAB_14389ed45:
     local_98 = puVar32;
     local_e0 = uVar33;
     sVar23 = (short)local_b8;
-    pcVar27 = (char *)((longlong)param_6 + (longlong)local_90);
+    pcVar27 = (char *)((longlong)cLevel + (longlong)local_90);
     if (local_70 + -0xc < pcVar27) break;
     puVar14 = (uint *)(pcVar27 + -2);
-    local_100 = param_1->base;
+    local_100 = ctx->base;
     iVar17 = (int)puVar14;
-    uVar33 = param_1->dictLimit;
+    uVar33 = ctx->dictLimit;
     uVar16 = iVar17 - (int)local_100;
     uVar18 = *puVar14;
     puVar2 = (ulonglong *)(local_100 + uVar33);
-    local_c0 = param_1->lowLimit;
-    if (param_1->lowLimit + 0x10000 <= uVar16) {
+    local_c0 = ctx->lowLimit;
+    if (ctx->lowLimit + 0x10000 <= uVar16) {
       local_c0 = uVar16 - 0xffff;
     }
-    local_58 = param_1->dictBase;
+    local_58 = ctx->dictBase;
     uVar22 = 0;
-    uVar36 = (ulonglong)param_1->nextToUpdate;
+    uVar36 = (ulonglong)ctx->nextToUpdate;
     uVar16 = iVar17 - (int)local_100;
     local_e8 = local_68._4_4_;
     local_128 = 0;
     local_b0 = 0;
-    if (param_1->nextToUpdate < uVar16) {
+    if (ctx->nextToUpdate < uVar16) {
       piVar25 = (int *)(local_100 + uVar36);
       do {
         iVar28 = *piVar25;
         piVar25 = (int *)((longlong)piVar25 + 1);
         uVar5 = (uint)(iVar28 * -0x61c8864f) >> 0x11;
         uVar10 = (uint)uVar36;
-        uVar9 = uVar10 - param_1->hashTable[uVar5];
+        uVar9 = uVar10 - ctx->hashTable[uVar5];
         if (0xffff < uVar9) {
           uVar9 = 0xffff;
         }
-        param_1->chainTable[uVar36 & 0xffff] = (ushort)uVar9;
-        param_1->hashTable[uVar5] = uVar10;
+        ctx->chainTable[uVar36 & 0xffff] = (ushort)uVar9;
+        ctx->hashTable[uVar5] = uVar10;
         uVar36 = (ulonglong)(uVar10 + 1);
       } while (uVar10 + 1 < uVar16);
     }
     uVar36 = 0;
-    param_1->nextToUpdate = uVar16;
-    uVar16 = param_1->hashTable[*puVar14 * -0x61c8864f >> 0x11];
-    local_118 = param_6;
+    ctx->nextToUpdate = uVar16;
+    uVar16 = ctx->hashTable[*puVar14 * -0x61c8864f >> 0x11];
+    local_118 = cLevel;
     if (local_c0 <= uVar16) {
       local_80 = (longlong)(iVar17 - (int)local_90);
       do {
@@ -664,12 +664,12 @@ LAB_14389db25:
           }
           iVar6 = 0;
           if (local_80 != 0) {
-            if ((longlong)(local_58 + param_1->lowLimit) - (longlong)puVar1 <
+            if ((longlong)(local_58 + ctx->lowLimit) - (longlong)puVar1 <
                 (longlong)local_108 - (longlong)puVar14) {
               iVar30 = (int)local_90 - iVar17;
             }
             else {
-              iVar30 = (int)(local_58 + param_1->lowLimit) - (int)puVar1;
+              iVar30 = (int)(local_58 + ctx->lowLimit) - (int)puVar1;
             }
             if (iVar30 < 0) {
               puVar12 = puVar1 + -1;
@@ -835,7 +835,7 @@ LAB_14389dcb2:
       } while (local_c0 <= uVar16);
     }
     local_90 = local_c8;
-    if (local_118 == param_6) {
+    if (local_118 == cLevel) {
       sVar23 = (short)local_b8;
       break;
     }
@@ -843,14 +843,14 @@ LAB_14389dcb2:
        (local_c8 < (uint *)((longlong)local_108 + (longlong)(int)local_e0))) {
       local_b8 = local_98;
       local_108 = local_50;
-      param_6 = local_e0;
+      cLevel = local_e0;
     }
     puVar32 = local_108;
     puVar14 = local_88;
-    uVar18 = param_6;
+    uVar18 = cLevel;
     if ((longlong)local_c8 - (longlong)local_108 < 3) {
       local_b8 = local_d8;
-      param_6 = local_118;
+      cLevel = local_118;
       local_108 = local_c8;
       uVar33 = local_e0;
       puVar32 = local_98;
@@ -881,23 +881,23 @@ LAB_14389ddfc:
       uVar16 = local_118;
       local_98 = puVar21;
       if (puVar21 <= local_70 + -0xc) {
-        local_c0 = param_1->dictLimit;
+        local_c0 = ctx->dictLimit;
         puVar24 = (uint *)((longlong)puVar21 - 3);
         iVar17 = (int)puVar24;
-        local_100 = param_1->base;
+        local_100 = ctx->base;
         uVar33 = *puVar24;
         uVar18 = iVar17 - (int)local_100;
         puVar2 = (ulonglong *)(local_100 + local_c0);
-        local_e0 = param_1->lowLimit;
-        if (param_1->lowLimit + 0x10000 <= uVar18) {
+        local_e0 = ctx->lowLimit;
+        if (ctx->lowLimit + 0x10000 <= uVar18) {
           local_e0 = uVar18 - 0xffff;
         }
         local_e8 = local_68._4_4_;
-        local_58 = param_1->dictBase;
+        local_58 = ctx->dictBase;
         uVar5 = iVar17 - (int)local_100;
         uVar36 = 0;
         local_128 = 0;
-        uVar18 = param_1->nextToUpdate;
+        uVar18 = ctx->nextToUpdate;
         local_b0 = 0;
         if (uVar18 < uVar5) {
           piVar25 = (int *)(local_100 + uVar18);
@@ -905,21 +905,21 @@ LAB_14389ddfc:
             iVar28 = *piVar25;
             piVar25 = (int *)((longlong)piVar25 + 1);
             uVar9 = (uint)(iVar28 * -0x61c8864f) >> 0x11;
-            uVar10 = uVar18 - param_1->hashTable[uVar9];
+            uVar10 = uVar18 - ctx->hashTable[uVar9];
             if (0xffff < uVar10) {
               uVar10 = 0xffff;
             }
-            param_1->chainTable[uVar18 & 0xffff] = (ushort)uVar10;
-            param_1->hashTable[uVar9] = uVar18;
+            ctx->chainTable[uVar18 & 0xffff] = (ushort)uVar10;
+            ctx->hashTable[uVar9] = uVar18;
             uVar18 = uVar18 + 1;
           } while (uVar18 < uVar5);
         }
         uVar7 = 0;
-        param_1->nextToUpdate = uVar5;
-        uVar5 = param_1->hashTable[*puVar24 * -0x61c8864f >> 0x11];
+        ctx->nextToUpdate = uVar5;
+        uVar5 = ctx->hashTable[*puVar24 * -0x61c8864f >> 0x11];
         puVar32 = local_108;
         puVar14 = local_88;
-        uVar18 = param_6;
+        uVar18 = cLevel;
         if (local_e0 <= uVar5) {
           local_80 = (longlong)(iVar17 - (int)local_c8);
           local_124 = local_118;
@@ -1046,12 +1046,12 @@ LAB_14389e285:
                 }
                 iVar6 = 0;
                 if (local_80 != 0) {
-                  if ((longlong)(local_58 + param_1->lowLimit) - (longlong)puVar3 <
+                  if ((longlong)(local_58 + ctx->lowLimit) - (longlong)puVar3 <
                       (longlong)local_c8 - (longlong)puVar24) {
                     iVar30 = (int)local_c8 - iVar17;
                   }
                   else {
-                    iVar30 = (int)(local_58 + param_1->lowLimit) - (int)puVar3;
+                    iVar30 = (int)(local_58 + ctx->lowLimit) - (int)puVar3;
                   }
                   if (iVar30 < 0) {
                     puVar14 = puVar21 + -1;
@@ -1247,7 +1247,7 @@ LAB_14389e403:
         }
         uVar22 = (longlong)puVar32 - (longlong)local_f0;
         psVar34 = (short *)((longlong)local_d0 + 1);
-        if ((param_7 == noLimit) ||
+        if ((limit == noLimit) ||
            ((char *)((uVar22 >> 8) + uVar22 + 8 + (longlong)psVar34) <= local_f8)) {
           if (uVar22 < 0xf) {
             *(char *)local_d0 = (char)uVar22 << 4;
@@ -1277,8 +1277,7 @@ LAB_14389e403:
           *psVar29 = sVar23 - (short)local_b8;
           psVar29 = psVar29 + 1;
           uVar22 = (ulonglong)(int)(uVar18 - 4);
-          if ((param_7 == noLimit) || ((char *)((uVar22 >> 8) + 6 + (longlong)psVar29) <= local_f8))
-          {
+          if ((limit == noLimit) || ((char *)((uVar22 >> 8) + 6 + (longlong)psVar29) <= local_f8)) {
             if (uVar22 < 0xf) {
               *(char *)local_d0 = (char)*local_d0 + (char)(uVar18 - 4);
             }
@@ -1306,7 +1305,7 @@ LAB_14389e403:
             psVar34 = (short *)((longlong)psVar29 + 1);
             uVar22 = (longlong)local_c8 - (longlong)local_f0;
             psVar35 = psVar29;
-            if ((param_7 != noLimit) &&
+            if ((limit != noLimit) &&
                (local_f8 < (char *)((uVar22 >> 8) + uVar22 + 8 + (longlong)psVar34)))
             goto LAB_14389ed72;
             if (uVar22 < 0xf) {
@@ -1337,8 +1336,8 @@ LAB_14389e403:
             *psVar26 = (short)local_c8 - (short)local_d8;
             psVar26 = psVar26 + 1;
             uVar22 = (ulonglong)(int)(local_118 - 4);
-            if ((param_7 != noLimit) && (local_f8 < (char *)((uVar22 >> 8) + 6 + (longlong)psVar26))
-               ) goto LAB_14389ed72;
+            if ((limit != noLimit) && (local_f8 < (char *)((uVar22 >> 8) + 6 + (longlong)psVar26)))
+            goto LAB_14389ed72;
             if (uVar22 < 0xf) {
               *(char *)psVar29 = (char)*psVar29 + (char)(local_118 - 4);
               local_108 = (uint *)((longlong)(int)local_118 + (longlong)local_c8);
@@ -1397,7 +1396,7 @@ LAB_14389e403:
         }
         uVar22 = (longlong)puVar32 - (longlong)local_f0;
         psVar34 = (short *)((longlong)local_d0 + 1);
-        if ((param_7 != noLimit) &&
+        if ((limit != noLimit) &&
            (local_f8 < (char *)((longlong)psVar34 + uVar22 + (uVar22 >> 8) + 8)))
         goto LAB_14389ed72;
         if (uVar22 < 0xf) {
@@ -1428,7 +1427,7 @@ LAB_14389e403:
         *psVar26 = sVar23 - (short)local_b8;
         psVar26 = psVar26 + 1;
         uVar22 = (ulonglong)(int)(uVar18 - 4);
-        if ((param_7 != noLimit) && (local_f8 < (char *)((uVar22 >> 8) + 6 + (longlong)psVar26)))
+        if ((limit != noLimit) && (local_f8 < (char *)((uVar22 >> 8) + 6 + (longlong)psVar26)))
         goto LAB_14389ed72;
         if (uVar22 < 0xf) {
           *(char *)local_d0 = (char)*local_d0 + (char)(uVar18 - 4);
@@ -1456,7 +1455,7 @@ LAB_14389e403:
         }
         local_b8 = local_d8;
         local_f0 = (uint *)((longlong)(int)uVar18 + (longlong)puVar32);
-        param_6 = uVar33;
+        cLevel = uVar33;
         local_108 = puVar24;
 LAB_14389e515:
         local_d8 = local_a0;
@@ -1483,7 +1482,7 @@ LAB_14389e515:
       }
       uVar22 = (longlong)puVar32 - (longlong)local_f0;
       psVar34 = (short *)((longlong)local_d0 + 1);
-      if ((param_7 != noLimit) &&
+      if ((limit != noLimit) &&
          (local_f8 < (char *)((longlong)psVar34 + uVar22 + (uVar22 >> 8) + 8))) goto LAB_14389ed72;
       if (uVar22 < 0xf) {
         *(char *)local_d0 = (char)uVar22 << 4;
@@ -1513,7 +1512,7 @@ LAB_14389e515:
       *psVar26 = sVar23 - (short)local_b8;
       psVar26 = psVar26 + 1;
       uVar22 = (ulonglong)(int)(uVar18 - 4);
-      if ((param_7 != noLimit) && (local_f8 < (char *)((uVar22 >> 8) + 6 + (longlong)psVar26)))
+      if ((limit != noLimit) && (local_f8 < (char *)((uVar22 >> 8) + 6 + (longlong)psVar26)))
       goto LAB_14389ed72;
       if (uVar22 < 0xf) {
         *(char *)local_d0 = (char)*local_d0 + (char)(uVar18 - 4);
@@ -1542,7 +1541,7 @@ LAB_14389e515:
       local_f0 = (uint *)((longlong)(int)uVar18 + (longlong)puVar32);
       local_108 = local_88;
       local_b8 = local_a0;
-      param_6 = uVar16;
+      cLevel = uVar16;
       puVar32 = local_d8;
       puVar21 = local_c8;
     }
@@ -1550,7 +1549,7 @@ LAB_14389e515:
   uVar22 = (longlong)local_108 - (longlong)local_f0;
   psVar34 = (short *)((longlong)local_d0 + 1);
   psVar35 = local_d0;
-  if ((param_7 == noLimit) ||
+  if ((limit == noLimit) ||
      (psVar26 = local_d0, (char *)((uVar22 >> 8) + uVar22 + 8 + (longlong)psVar34) <= local_f8)) {
     if (uVar22 < 0xf) {
       *(char *)local_d0 = (char)uVar22 << 4;
@@ -1579,10 +1578,10 @@ LAB_14389e515:
     } while (psVar34 < psVar26);
     *psVar26 = (short)local_108 - sVar23;
     psVar26 = psVar26 + 1;
-    uVar22 = (ulonglong)(param_6 + -4);
-    if ((param_7 == noLimit) || ((char *)((uVar22 >> 8) + 6 + (longlong)psVar26) <= local_f8)) {
+    uVar22 = (ulonglong)(cLevel + -4);
+    if ((limit == noLimit) || ((char *)((uVar22 >> 8) + 6 + (longlong)psVar26) <= local_f8)) {
       if (uVar22 < 0xf) {
-        *(char *)local_d0 = (char)*local_d0 + (char)(param_6 + -4);
+        *(char *)local_d0 = (char)*local_d0 + (char)(cLevel + -4);
       }
       else {
         uVar22 = uVar22 - 0xf;
@@ -1604,7 +1603,7 @@ LAB_14389e515:
         *(char *)psVar26 = (char)uVar22;
         psVar26 = (short *)((longlong)psVar26 + 1);
       }
-      local_108 = (uint *)((longlong)local_108 + (longlong)param_6);
+      local_108 = (uint *)((longlong)local_108 + (longlong)cLevel);
       local_f0 = local_108;
       local_d0 = psVar26;
       goto LAB_14389ed45;
@@ -1612,7 +1611,7 @@ LAB_14389e515:
   }
 LAB_14389ed72:
   local_d0 = psVar26;
-  if (param_7 != limitedDestSize) {
+  if (limit != limitedDestSize) {
     return 0;
   }
   goto LAB_14389edb1;
@@ -1668,8 +1667,8 @@ code_r0x00014389d2ee:
 
 int __cdecl
 indyfs_LZ4HC_compress_generic_dictCtx
-          (indyfs_LZ4HC_CCtx_internal *param_1,char *param_2,char *param_3,int *param_4,int param_5,
-          int param_6,limitedOutput_directive_conflict1 param_7)
+          (indyfs_LZ4HC_CCtx_internal *ctx,char *src,char *dst,int *srcSizePtr,int dstCapacity,
+          int cLevel,limitedOutput_directive_conflict1 limit)
 
 {
   indyfs_LZ4HC_CCtx_internal *piVar1;
@@ -1745,23 +1744,24 @@ indyfs_LZ4HC_compress_generic_dictCtx
   ushort *local_58;
   indyfs_LZ4HC_CCtx_internal *local_50;
   
-  puVar24 = param_1->end + -(ulonglong)param_1->lowLimit;
-  if ((ulonglong)((longlong)puVar24 - (longlong)param_1->base) < 0x10000) {
-    if ((puVar24 == param_1->base) && (0x1000 < *param_4)) {
-      memcpy(param_1,param_1->dictCtx,0x40030);
-      indyfs_LZ4HC_setExternalDict(param_1,(uchar *)param_2);
-      param_1->compressionLevel = (short)param_6;
+  puVar24 = ctx->end + -(ulonglong)ctx->lowLimit;
+  if ((ulonglong)((longlong)puVar24 - (longlong)ctx->base) < 0x10000) {
+    if ((puVar24 == ctx->base) && (0x1000 < *srcSizePtr)) {
+      memcpy(ctx,ctx->dictCtx,0x40030);
+      indyfs_LZ4HC_setExternalDict(ctx,(uchar *)src);
+      ctx->compressionLevel = (short)cLevel;
       iVar4 = indyfs_LZ4HC_compress_generic_noDictCtx
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+                        (ctx,src,dst,srcSizePtr,dstCapacity,cLevel,limit);
     }
-    else if (((param_7 == limitedDestSize) && (param_5 < 1)) || (0x7e000000 < (uint)*param_4)) {
+    else if (((limit == limitedDestSize) && (dstCapacity < 1)) || (0x7e000000 < (uint)*srcSizePtr))
+    {
       iVar4 = 0;
     }
     else {
-      param_1->end = param_1->end + *param_4;
+      ctx->end = ctx->end + *srcSizePtr;
       iVar4 = 9;
-      if (0 < param_6) {
-        iVar4 = param_6;
+      if (0 < cLevel) {
+        iVar4 = cLevel;
       }
       if (0xc < iVar4) {
         iVar4 = 0xc;
@@ -1769,61 +1769,61 @@ indyfs_LZ4HC_compress_generic_dictCtx
       local_68 = *(undefined8 *)(&DAT_1447549f0 + (longlong)iVar4 * 0xc);
       uVar32 = (uint)((ulonglong)local_68 >> 0x20);
       if ((int)local_68 == 0) {
-        iVar4 = *param_4;
-        local_78 = param_2 + iVar4;
+        iVar4 = *srcSizePtr;
+        local_78 = src + iVar4;
         local_98 = (uint)(0x40 < uVar32);
         local_100 = (ulonglong *)(local_78 + -5);
         local_b0 = (ulonglong *)0x0;
-        local_f0 = param_3 + param_5 + -5;
-        if (param_7 != limitedDestSize) {
-          local_f0 = param_3 + param_5;
+        local_f0 = dst + dstCapacity + -5;
+        if (limit != limitedDestSize) {
+          local_f0 = dst + dstCapacity;
         }
         local_c0 = (indyfs_LZ4HC_CCtx_internal *)0x0;
         local_e0 = (ulonglong *)0x0;
         local_80 = (indyfs_LZ4HC_CCtx_internal *)0x0;
         local_a0 = (ulonglong *)0x0;
-        *param_4 = 0;
-        psVar39 = (short *)param_3;
-        local_110 = (indyfs_LZ4HC_CCtx_internal *)param_2;
-        local_d0 = (indyfs_LZ4HC_CCtx_internal *)param_2;
-        local_b8 = (short *)param_3;
-        if ((0xc < iVar4) && (param_2 <= local_78 + -0xc)) {
-          local_58 = param_1->chainTable;
+        *srcSizePtr = 0;
+        psVar39 = (short *)dst;
+        local_110 = (indyfs_LZ4HC_CCtx_internal *)src;
+        local_d0 = (indyfs_LZ4HC_CCtx_internal *)src;
+        local_b8 = (short *)dst;
+        if ((0xc < iVar4) && (src <= local_78 + -0xc)) {
+          local_58 = ctx->chainTable;
           do {
             uVar35 = 0;
-            local_f8 = param_1->base;
+            local_f8 = ctx->base;
             local_e8 = (int)local_110 - (int)local_f8;
-            local_70 = param_1->dictCtx;
-            uVar32 = param_1->dictLimit;
+            local_70 = ctx->dictCtx;
+            uVar32 = ctx->dictLimit;
             uVar29 = local_110->hashTable[0];
-            uVar40 = (ulonglong)param_1->nextToUpdate;
+            uVar40 = (ulonglong)ctx->nextToUpdate;
             puVar23 = (ulonglong *)(local_f8 + uVar32);
-            local_a8 = param_1->dictBase;
-            local_120 = param_1->lowLimit;
-            if (param_1->lowLimit + 0x10000 <= local_e8) {
+            local_a8 = ctx->dictBase;
+            local_120 = ctx->lowLimit;
+            if (ctx->lowLimit + 0x10000 <= local_e8) {
               local_120 = local_e8 - 0xffff;
             }
             uVar28 = (int)local_110 - (int)local_f8;
             local_114 = 3;
             local_118 = local_68._4_4_;
-            if (param_1->nextToUpdate < uVar28) {
+            if (ctx->nextToUpdate < uVar28) {
               piVar25 = (int *)(local_f8 + uVar40);
               do {
                 iVar4 = *piVar25;
                 piVar25 = (int *)((longlong)piVar25 + 1);
                 uVar5 = (uint)(iVar4 * -0x61c8864f) >> 0x11;
                 uVar12 = (uint)uVar40;
-                uVar11 = uVar12 - param_1->hashTable[uVar5];
+                uVar11 = uVar12 - ctx->hashTable[uVar5];
                 if (0xffff < uVar11) {
                   uVar11 = 0xffff;
                 }
-                param_1->chainTable[uVar40 & 0xffff] = (ushort)uVar11;
-                param_1->hashTable[uVar5] = uVar12;
+                ctx->chainTable[uVar40 & 0xffff] = (ushort)uVar11;
+                ctx->hashTable[uVar5] = uVar12;
                 uVar40 = (ulonglong)(uVar12 + 1);
               } while (uVar12 + 1 < uVar28);
             }
-            param_1->nextToUpdate = uVar28;
-            uVar28 = param_1->hashTable[local_110->hashTable[0] * -0x61c8864f >> 0x11];
+            ctx->nextToUpdate = uVar28;
+            uVar28 = ctx->hashTable[local_110->hashTable[0] * -0x61c8864f >> 0x11];
             uVar40 = uVar35;
             local_90 = puVar23;
             uVar5 = local_120;
@@ -2161,15 +2161,15 @@ LAB_14389aa7f:
                 if (local_78 + -0xc < pcVar27) break;
                 local_d8 = (uint *)(pcVar27 + -2);
                 iVar4 = (int)local_d8;
-                local_f8 = param_1->base;
-                local_50 = param_1->dictCtx;
+                local_f8 = ctx->base;
+                local_50 = ctx->dictCtx;
                 local_e8 = iVar4 - (int)local_f8;
-                local_11c = param_1->dictLimit;
-                local_88 = param_1->dictBase;
-                uVar40 = (ulonglong)param_1->nextToUpdate;
+                local_11c = ctx->dictLimit;
+                local_88 = ctx->dictBase;
+                uVar40 = (ulonglong)ctx->nextToUpdate;
                 puVar23 = (ulonglong *)(local_f8 + local_11c);
-                uVar32 = param_1->lowLimit;
-                if (param_1->lowLimit + 0x10000 <= local_e8) {
+                uVar32 = ctx->lowLimit;
+                if (ctx->lowLimit + 0x10000 <= local_e8) {
                   uVar32 = local_e8 - 0xffff;
                 }
                 local_120 = *local_d8;
@@ -2177,25 +2177,25 @@ LAB_14389aa7f:
                 iVar6 = 0;
                 uVar35 = 0;
                 local_108 = local_68._4_4_;
-                if (param_1->nextToUpdate < uVar29) {
+                if (ctx->nextToUpdate < uVar29) {
                   piVar25 = (int *)(local_f8 + uVar40);
                   do {
                     iVar7 = *piVar25;
                     piVar25 = (int *)((longlong)piVar25 + 1);
                     uVar28 = (uint)(iVar7 * -0x61c8864f) >> 0x11;
                     uVar11 = (uint)uVar40;
-                    uVar5 = uVar11 - param_1->hashTable[uVar28];
+                    uVar5 = uVar11 - ctx->hashTable[uVar28];
                     if (0xffff < uVar5) {
                       uVar5 = 0xffff;
                     }
-                    param_1->chainTable[uVar40 & 0xffff] = (ushort)uVar5;
-                    param_1->hashTable[uVar28] = uVar11;
+                    ctx->chainTable[uVar40 & 0xffff] = (ushort)uVar5;
+                    ctx->hashTable[uVar28] = uVar11;
                     uVar40 = (ulonglong)(uVar11 + 1);
                   } while (uVar11 + 1 < uVar29);
                 }
-                param_1->nextToUpdate = uVar29;
+                ctx->nextToUpdate = uVar29;
                 local_a8 = (uchar *)(longlong)(iVar4 - (int)local_110);
-                uVar29 = param_1->hashTable[*local_d8 * -0x61c8864f >> 0x11];
+                uVar29 = ctx->hashTable[*local_d8 * -0x61c8864f >> 0x11];
                 local_118 = uVar32;
                 local_104 = local_114;
                 uVar28 = local_11c;
@@ -2324,12 +2324,12 @@ LAB_14389af7b:
                       }
                       iVar7 = 0;
                       if (local_a8 != (uchar *)0x0) {
-                        if ((longlong)(local_88 + param_1->lowLimit) - (longlong)puVar13 <
+                        if ((longlong)(local_88 + ctx->lowLimit) - (longlong)puVar13 <
                             (longlong)local_110 - (longlong)local_d8) {
                           iVar8 = (int)local_110 - (int)local_d8;
                         }
                         else {
-                          iVar8 = (int)(local_88 + param_1->lowLimit) - (int)puVar13;
+                          iVar8 = (int)(local_88 + ctx->lowLimit) - (int)puVar13;
                         }
                         if (iVar8 < 0) {
                           pcVar27 = (char *)((longlong)puVar13 + -1);
@@ -2642,14 +2642,14 @@ LAB_14389b3cb:
                     puVar20 = (uint *)((longlong)puVar23 - 3);
                     iVar4 = (int)puVar20;
                     local_e8 = local_68._4_4_;
-                    local_d8 = (uint *)param_1->base;
-                    local_50 = param_1->dictCtx;
+                    local_d8 = (uint *)ctx->base;
+                    local_50 = ctx->dictCtx;
                     local_c8 = iVar4 - (int)local_d8;
-                    local_108 = param_1->dictLimit;
-                    local_88 = param_1->dictBase;
+                    local_108 = ctx->dictLimit;
+                    local_88 = ctx->dictBase;
                     puVar30 = (ulonglong *)((longlong)local_d8 + (ulonglong)local_108);
-                    uVar29 = param_1->lowLimit;
-                    if (param_1->lowLimit + 0x10000 <= local_c8) {
+                    uVar29 = ctx->lowLimit;
+                    if (ctx->lowLimit + 0x10000 <= local_c8) {
                       uVar29 = local_c8 - 0xffff;
                     }
                     uVar35 = (ulonglong)uVar29;
@@ -2657,27 +2657,27 @@ LAB_14389b3cb:
                     uVar32 = iVar4 - (int)local_d8;
                     iVar6 = 0;
                     local_f8 = (uchar *)0x0;
-                    uVar40 = (ulonglong)param_1->nextToUpdate;
-                    if (param_1->nextToUpdate < uVar32) {
+                    uVar40 = (ulonglong)ctx->nextToUpdate;
+                    if (ctx->nextToUpdate < uVar32) {
                       piVar25 = (int *)((longlong)local_d8 + uVar40);
                       do {
                         iVar7 = *piVar25;
                         piVar25 = (int *)((longlong)piVar25 + 1);
                         uVar28 = (uint)(iVar7 * -0x61c8864f) >> 0x11;
                         uVar11 = (uint)uVar40;
-                        uVar5 = uVar11 - param_1->hashTable[uVar28];
+                        uVar5 = uVar11 - ctx->hashTable[uVar28];
                         if (0xffff < uVar5) {
                           uVar5 = 0xffff;
                         }
-                        param_1->chainTable[uVar40 & 0xffff] = (ushort)uVar5;
-                        param_1->hashTable[uVar28] = uVar11;
+                        ctx->chainTable[uVar40 & 0xffff] = (ushort)uVar5;
+                        ctx->hashTable[uVar28] = uVar11;
                         uVar40 = (ulonglong)(uVar11 + 1);
                       } while (uVar11 + 1 < uVar32);
                     }
                     puVar24 = (uchar *)0x0;
-                    param_1->nextToUpdate = uVar32;
+                    ctx->nextToUpdate = uVar32;
                     local_a8 = (uchar *)(longlong)(iVar4 - (int)local_c0);
-                    uVar28 = param_1->hashTable[*puVar20 * -0x61c8864f >> 0x11];
+                    uVar28 = ctx->hashTable[*puVar20 * -0x61c8864f >> 0x11];
                     local_120 = uVar29;
                     uVar5 = local_108;
                     if (uVar29 <= uVar28) {
@@ -2809,12 +2809,12 @@ LAB_14389b8e3:
                             }
                             iVar8 = 0;
                             if (local_a8 != (uchar *)0x0) {
-                              if ((longlong)(local_88 + param_1->lowLimit) - (longlong)puVar13 <
+                              if ((longlong)(local_88 + ctx->lowLimit) - (longlong)puVar13 <
                                   (longlong)local_c0 - (longlong)puVar20) {
                                 iVar33 = (int)local_c0 - iVar4;
                               }
                               else {
-                                iVar33 = (int)(local_88 + param_1->lowLimit) - (int)puVar13;
+                                iVar33 = (int)(local_88 + ctx->lowLimit) - (int)puVar13;
                               }
                               if (iVar33 < 0) {
                                 puVar14 = (uint *)((longlong)puVar23 + -4);
@@ -3114,7 +3114,7 @@ LAB_14389bcdb:
                     }
                     uVar40 = (longlong)piVar37 - (longlong)local_d0;
                     psVar38 = (short *)((longlong)local_b8 + 1);
-                    if ((param_7 == noLimit) ||
+                    if ((limit == noLimit) ||
                        ((char *)((uVar40 >> 8) + uVar40 + 8 + (longlong)psVar38) <= local_f0)) {
                       if (uVar40 < 0xf) {
                         *(char *)local_b8 = (char)uVar40 << 4;
@@ -3145,7 +3145,7 @@ LAB_14389bcdb:
                       *psVar31 = (short)piVar37 - (short)local_b0;
                       psVar31 = psVar31 + 1;
                       uVar40 = (ulonglong)(int)(uVar32 - 4);
-                      if ((param_7 != noLimit) &&
+                      if ((limit != noLimit) &&
                          (local_f0 < (char *)((uVar40 >> 8) + 6 + (longlong)psVar31)))
                       goto LAB_14389c54f;
                       if (uVar40 < 0xf) {
@@ -3176,7 +3176,7 @@ LAB_14389bcdb:
                       uVar40 = (longlong)local_c0 - (longlong)local_d0;
                       psVar38 = (short *)((longlong)psVar31 + 1);
                       psVar39 = psVar31;
-                      if ((param_7 != noLimit) &&
+                      if ((limit != noLimit) &&
                          (local_f0 < (char *)((uVar40 >> 8) + uVar40 + 8 + (longlong)psVar38)))
                       goto LAB_14389c54f;
                       if (uVar40 < 0xf) {
@@ -3207,7 +3207,7 @@ LAB_14389bcdb:
                       *psVar26 = (short)local_c0 - (short)local_e0;
                       psVar26 = psVar26 + 1;
                       uVar40 = (ulonglong)(int)(local_104 - 4);
-                      if ((param_7 != noLimit) &&
+                      if ((limit != noLimit) &&
                          (local_f0 < (char *)((uVar40 >> 8) + 6 + (longlong)psVar26)))
                       goto LAB_14389c54f;
                       if (uVar40 < 0xf) {
@@ -3274,7 +3274,7 @@ LAB_14389bcdb:
                     }
                     uVar40 = (longlong)piVar37 - (longlong)local_d0;
                     psVar38 = (short *)((longlong)local_b8 + 1);
-                    if ((param_7 != noLimit) &&
+                    if ((limit != noLimit) &&
                        (local_f0 < (char *)((longlong)psVar38 + uVar40 + (uVar40 >> 8) + 8)))
                     goto LAB_14389c54f;
                     if (uVar40 < 0xf) {
@@ -3306,7 +3306,7 @@ LAB_14389bcdb:
                     *psVar26 = (short)piVar37 - (short)local_b0;
                     psVar26 = psVar26 + 1;
                     uVar40 = (ulonglong)(int)(uVar32 - 4);
-                    if ((param_7 != noLimit) &&
+                    if ((limit != noLimit) &&
                        (local_f0 < (char *)((uVar40 >> 8) + 6 + (longlong)psVar26)))
                     goto LAB_14389c54f;
                     if (uVar40 < 0xf) {
@@ -3365,7 +3365,7 @@ LAB_14389bd01:
                   }
                   uVar40 = (longlong)piVar37 - (longlong)local_d0;
                   psVar38 = (short *)((longlong)local_b8 + 1);
-                  if ((param_7 != noLimit) &&
+                  if ((limit != noLimit) &&
                      (local_f0 < (char *)((longlong)psVar38 + uVar40 + (uVar40 >> 8) + 8)))
                   goto LAB_14389c54f;
                   if (uVar40 < 0xf) {
@@ -3397,7 +3397,7 @@ LAB_14389bd01:
                   *psVar26 = (short)piVar37 - (short)local_b0;
                   psVar26 = psVar26 + 1;
                   uVar40 = (ulonglong)(int)(uVar32 - 4);
-                  if ((param_7 != noLimit) &&
+                  if ((limit != noLimit) &&
                      (local_f0 < (char *)((uVar40 >> 8) + 6 + (longlong)psVar26)))
                   goto LAB_14389c54f;
                   if (uVar40 < 0xf) {
@@ -3437,7 +3437,7 @@ LAB_14389bd01:
               uVar40 = (longlong)local_110 - (longlong)local_d0;
               psVar38 = (short *)((longlong)local_b8 + 1);
               psVar39 = local_b8;
-              if ((param_7 == noLimit) ||
+              if ((limit == noLimit) ||
                  (psVar26 = local_b8,
                  (char *)((uVar40 >> 8) + uVar40 + 8 + (longlong)psVar38) <= local_f0)) {
                 if (uVar40 < 0xf) {
@@ -3468,7 +3468,7 @@ LAB_14389bd01:
                 *psVar26 = (short)local_110 - sVar22;
                 psVar26 = psVar26 + 1;
                 uVar40 = (ulonglong)(int)(local_114 - 4);
-                if ((param_7 == noLimit) ||
+                if ((limit == noLimit) ||
                    ((char *)((uVar40 >> 8) + 6 + (longlong)psVar26) <= local_f0)) {
                   if (uVar40 < 0xf) {
                     *(char *)local_b8 = (char)(local_114 - 4) + (char)*local_b8;
@@ -3502,7 +3502,7 @@ LAB_14389bd01:
               }
 LAB_14389c54f:
               local_b8 = psVar26;
-              if (param_7 != limitedDestSize) {
+              if (limit != limitedDestSize) {
                 return 0;
               }
               break;
@@ -3514,12 +3514,12 @@ LAB_14389c525:
         }
         _Size = local_78 + -(longlong)local_d0;
         pcVar27 = local_f0 + 5;
-        if (param_7 != limitedDestSize) {
+        if (limit != limitedDestSize) {
           pcVar27 = local_f0;
         }
-        if ((param_7 != noLimit) &&
+        if ((limit != noLimit) &&
            (pcVar27 < _Size + (ulonglong)(_Size + 0xf0) / 0xff + 1 + (longlong)psVar39)) {
-          if (param_7 == limitedOutput) {
+          if (limit == limitedOutput) {
             return 0;
           }
           _Size = pcVar27 + ((-1 - (longlong)psVar39) -
@@ -3546,22 +3546,22 @@ LAB_14389c525:
           *(char *)psVar39 = (char)pcVar27;
         }
         memcpy((char *)((longlong)psVar39 + 1),local_d0,(size_t)_Size);
-        local_res18 = (int)param_3;
-        *param_4 = ((int)_Size + iVar4) - (int)param_2;
+        local_res18 = (int)dst;
+        *srcSizePtr = ((int)_Size + iVar4) - (int)src;
         iVar4 = (int)(char *)((longlong)psVar39 + 1) + ((int)_Size - local_res18);
       }
       else {
         iVar4 = indyfs_LZ4HC_compress_optimal
-                          (param_1,param_2,param_3,param_4,param_5,uVar32,
-                           (ulonglong)*(uint *)(&DAT_1447549f8 + (longlong)iVar4 * 0xc),param_7,
-                           (uint)(iVar4 == 0xc),usingDictCtx,(uint)(param_1->favorDecSpeed != 0));
+                          (ctx,src,dst,srcSizePtr,dstCapacity,uVar32,
+                           (ulonglong)*(uint *)(&DAT_1447549f8 + (longlong)iVar4 * 0xc),limit,
+                           (uint)(iVar4 == 0xc),usingDictCtx,(uint)(ctx->favorDecSpeed != 0));
       }
     }
   }
   else {
-    param_1->dictCtx = (indyfs_LZ4HC_CCtx_internal *)0x0;
-    iVar4 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+    ctx->dictCtx = (indyfs_LZ4HC_CCtx_internal *)0x0;
+    iVar4 = indyfs_LZ4HC_compress_generic_noDictCtx(ctx,src,dst,srcSizePtr,dstCapacity,cLevel,limit)
+    ;
   }
   return iVar4;
 code_r0x00014389a62c:
@@ -3640,37 +3640,39 @@ int __cdecl indyfs_LZ4_sizeofStateHC(void)
 
 int __cdecl
 indyfs_LZ4_compress_HC_extStateHC_fastReset
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6)
+          (void *state,char *src,char *dst,int srcSize,int dstCapacity,int compressionLevel)
 
 {
   int iVar1;
   int local_res20 [2];
   
-  if (((ulonglong)param_1 & 7) != 0) {
+  if (((ulonglong)state & 7) != 0) {
     return 0;
   }
-  *(longlong *)((longlong)param_1 + 0x40000) =
-       *(longlong *)((longlong)param_1 + 0x40000) - *(longlong *)((longlong)param_1 + 0x40008);
-  *(undefined8 *)((longlong)param_1 + 0x40008) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40028) = 0;
+  *(longlong *)((longlong)state + 0x40000) =
+       *(longlong *)((longlong)state + 0x40000) - *(longlong *)((longlong)state + 0x40008);
+  *(undefined8 *)((longlong)state + 0x40008) = 0;
+  *(undefined8 *)((longlong)state + 0x40028) = 0;
   iVar1 = 9;
-  if (0 < param_6) {
-    iVar1 = param_6;
+  if (0 < compressionLevel) {
+    iVar1 = compressionLevel;
   }
   if (0xc < iVar1) {
     iVar1 = 0xc;
   }
-  *(short *)((longlong)param_1 + 0x40024) = (short)iVar1;
-  local_res20[0] = param_4;
-  indyfs_LZ4HC_init(param_1,(uchar *)param_2);
-  iVar1 = indyfs_LZ4_compressBound(param_4);
-  if (*(longlong *)((longlong)param_1 + 0x40028) == 0) {
+  *(short *)((longlong)state + 0x40024) = (short)iVar1;
+  local_res20[0] = srcSize;
+  indyfs_LZ4HC_init(state,(uchar *)src);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  if (*(longlong *)((longlong)state + 0x40028) == 0) {
     iVar1 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,local_res20,param_5,param_6,(uint)(param_5 < iVar1));
+                      (state,src,dst,local_res20,dstCapacity,compressionLevel,
+                       (uint)(dstCapacity < iVar1));
   }
   else {
     iVar1 = indyfs_LZ4HC_compress_generic_dictCtx
-                      (param_1,param_2,param_3,local_res20,param_5,param_6,(uint)(param_5 < iVar1));
+                      (state,src,dst,local_res20,dstCapacity,compressionLevel,
+                       (uint)(dstCapacity < iVar1));
   }
   return iVar1;
 }
@@ -3680,37 +3682,39 @@ indyfs_LZ4_compress_HC_extStateHC_fastReset
 
 int __cdecl
 indyfs_LZ4_compress_HC_extStateHC
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6)
+          (void *state,char *src,char *dst,int srcSize,int dstCapacity,int compressionLevel)
 
 {
   int iVar1;
   int local_res8 [2];
   
-  if (((ulonglong)param_1 & 7) != 0) {
+  if (((ulonglong)state & 7) != 0) {
     return 0;
   }
-  *(undefined8 *)((longlong)param_1 + 0x40000) = 0xffffffffffffffff;
-  *(undefined2 *)((longlong)param_1 + 0x40026) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40008) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40028) = 0;
+  *(undefined8 *)((longlong)state + 0x40000) = 0xffffffffffffffff;
+  *(undefined2 *)((longlong)state + 0x40026) = 0;
+  *(undefined8 *)((longlong)state + 0x40008) = 0;
+  *(undefined8 *)((longlong)state + 0x40028) = 0;
   iVar1 = 9;
-  if (0 < param_6) {
-    iVar1 = param_6;
+  if (0 < compressionLevel) {
+    iVar1 = compressionLevel;
   }
   if (0xc < iVar1) {
     iVar1 = 0xc;
   }
-  *(short *)((longlong)param_1 + 0x40024) = (short)iVar1;
-  local_res8[0] = param_4;
-  indyfs_LZ4HC_init(param_1,(uchar *)param_2);
-  iVar1 = indyfs_LZ4_compressBound(param_4);
-  if (*(longlong *)((longlong)param_1 + 0x40028) == 0) {
+  *(short *)((longlong)state + 0x40024) = (short)iVar1;
+  local_res8[0] = srcSize;
+  indyfs_LZ4HC_init(state,(uchar *)src);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  if (*(longlong *)((longlong)state + 0x40028) == 0) {
     iVar1 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,local_res8,param_5,param_6,(uint)(param_5 < iVar1));
+                      (state,src,dst,local_res8,dstCapacity,compressionLevel,
+                       (uint)(dstCapacity < iVar1));
   }
   else {
     iVar1 = indyfs_LZ4HC_compress_generic_dictCtx
-                      (param_1,param_2,param_3,local_res8,param_5,param_6,(uint)(param_5 < iVar1));
+                      (state,src,dst,local_res8,dstCapacity,compressionLevel,
+                       (uint)(dstCapacity < iVar1));
   }
   return iVar1;
 }
@@ -3718,15 +3722,16 @@ indyfs_LZ4_compress_HC_extStateHC
 
 // 1438A3170  indyfs_LZ4_compress_HC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:985)
 
-int __cdecl indyfs_LZ4_compress_HC(char *param_1,char *param_2,int param_3,int param_4,int param_5)
+int __cdecl
+indyfs_LZ4_compress_HC(char *src,char *dst,int srcSize,int dstCapacity,int compressionLevel)
 
 {
   int iVar1;
-  void *_Memory;
+  void *state;
   
-  _Memory = malloc(0x40038);
-  iVar1 = indyfs_LZ4_compress_HC_extStateHC(_Memory,param_1,param_2,param_3,param_4,param_5);
-  free(_Memory);
+  state = malloc(0x40038);
+  iVar1 = indyfs_LZ4_compress_HC_extStateHC(state,src,dst,srcSize,dstCapacity,compressionLevel);
+  free(state);
   return iVar1;
 }
 
@@ -3735,31 +3740,34 @@ int __cdecl indyfs_LZ4_compress_HC(char *param_1,char *param_2,int param_3,int p
 
 int __cdecl
 indyfs_LZ4_compress_HC_destSize
-          (void *param_1,char *param_2,char *param_3,int *param_4,int param_5,int param_6)
+          (void *indyfs_LZ4HC_Data,char *source,char *dest,int *sourceSizePtr,int targetDestSize,
+          int cLevel)
 
 {
   int iVar1;
   
-  *(undefined8 *)((longlong)param_1 + 0x40008) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40028) = 0;
-  *(undefined2 *)((longlong)param_1 + 0x40026) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40000) = 0xffffffffffffffff;
+  *(undefined8 *)((longlong)indyfs_LZ4HC_Data + 0x40008) = 0;
+  *(undefined8 *)((longlong)indyfs_LZ4HC_Data + 0x40028) = 0;
+  *(undefined2 *)((longlong)indyfs_LZ4HC_Data + 0x40026) = 0;
+  *(undefined8 *)((longlong)indyfs_LZ4HC_Data + 0x40000) = 0xffffffffffffffff;
   iVar1 = 9;
-  if (0 < param_6) {
-    iVar1 = param_6;
+  if (0 < cLevel) {
+    iVar1 = cLevel;
   }
   if (0xc < iVar1) {
     iVar1 = 0xc;
   }
-  *(short *)((longlong)param_1 + 0x40024) = (short)iVar1;
-  indyfs_LZ4HC_init(param_1,(uchar *)param_2);
-  if (*(longlong *)((longlong)param_1 + 0x40028) == 0) {
+  *(short *)((longlong)indyfs_LZ4HC_Data + 0x40024) = (short)iVar1;
+  indyfs_LZ4HC_init(indyfs_LZ4HC_Data,(uchar *)source);
+  if (*(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40028) == 0) {
     iVar1 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,param_4,param_5,param_6,limitedDestSize);
+                      (indyfs_LZ4HC_Data,source,dest,sourceSizePtr,targetDestSize,cLevel,
+                       limitedDestSize);
   }
   else {
     iVar1 = indyfs_LZ4HC_compress_generic_dictCtx
-                      (param_1,param_2,param_3,param_4,param_5,param_6,limitedDestSize);
+                      (indyfs_LZ4HC_Data,source,dest,sourceSizePtr,targetDestSize,cLevel,
+                       limitedDestSize);
   }
   return iVar1;
 }
@@ -3787,11 +3795,11 @@ indyfs_LZ4_streamHC_u * __cdecl indyfs_LZ4_createStreamHC(void)
 
 // 1438A3770  indyfs_LZ4_freeStreamHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1023)
 
-int __cdecl indyfs_LZ4_freeStreamHC(indyfs_LZ4_streamHC_u *param_1)
+int __cdecl indyfs_LZ4_freeStreamHC(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr)
 
 {
-  if (param_1 != (indyfs_LZ4_streamHC_u *)0x0) {
-    free(param_1);
+  if (indyfs_LZ4_streamHCPtr != (indyfs_LZ4_streamHC_u *)0x0) {
+    free(indyfs_LZ4_streamHCPtr);
   }
   return 0;
 }
@@ -3799,87 +3807,93 @@ int __cdecl indyfs_LZ4_freeStreamHC(indyfs_LZ4_streamHC_u *param_1)
 
 // 1438A38E0  indyfs_LZ4_resetStreamHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1033)
 
-void __cdecl indyfs_LZ4_resetStreamHC(indyfs_LZ4_streamHC_u *param_1,int param_2)
+void __cdecl
+indyfs_LZ4_resetStreamHC(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,int compressionLevel)
 
 {
   short sVar1;
   int iVar2;
   
-  param_1->table[0x8000] = 0xffffffffffffffff;
-  param_1->table[0x8001] = 0;
-  param_1->table[0x8005] = 0;
-  (param_1->internal_donotuse).favorDecSpeed = 0;
+  indyfs_LZ4_streamHCPtr->table[0x8000] = 0xffffffffffffffff;
+  indyfs_LZ4_streamHCPtr->table[0x8001] = 0;
+  indyfs_LZ4_streamHCPtr->table[0x8005] = 0;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).favorDecSpeed = 0;
   iVar2 = 9;
-  if (0 < param_2) {
-    iVar2 = param_2;
+  if (0 < compressionLevel) {
+    iVar2 = compressionLevel;
   }
   sVar1 = (short)iVar2;
   if (0xc < iVar2) {
     sVar1 = 0xc;
   }
-  (param_1->internal_donotuse).compressionLevel = sVar1;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel = sVar1;
   return;
 }
 
 
 // 1438A3930  indyfs_LZ4_resetStreamHC_fast  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1044)
 
-void __cdecl indyfs_LZ4_resetStreamHC_fast(indyfs_LZ4_streamHC_u *param_1,int param_2)
+void __cdecl
+indyfs_LZ4_resetStreamHC_fast(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,int compressionLevel)
 
 {
   short sVar1;
   int iVar2;
   
-  (param_1->internal_donotuse).end = (param_1->internal_donotuse).end + -param_1->table[0x8001];
-  param_1->table[0x8001] = 0;
-  param_1->table[0x8005] = 0;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).end =
+       (indyfs_LZ4_streamHCPtr->internal_donotuse).end + -indyfs_LZ4_streamHCPtr->table[0x8001];
+  indyfs_LZ4_streamHCPtr->table[0x8001] = 0;
+  indyfs_LZ4_streamHCPtr->table[0x8005] = 0;
   iVar2 = 9;
-  if (0 < param_2) {
-    iVar2 = param_2;
+  if (0 < compressionLevel) {
+    iVar2 = compressionLevel;
   }
   sVar1 = (short)iVar2;
   if (0xc < iVar2) {
     sVar1 = 0xc;
   }
-  (param_1->internal_donotuse).compressionLevel = sVar1;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel = sVar1;
   return;
 }
 
 
 // 1438A3B10  indyfs_LZ4_setCompressionLevel  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1053)
 
-void __cdecl indyfs_LZ4_setCompressionLevel(indyfs_LZ4_streamHC_u *param_1,int param_2)
+void __cdecl
+indyfs_LZ4_setCompressionLevel(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,int compressionLevel)
 
 {
   short sVar1;
   int iVar2;
   
   iVar2 = 9;
-  if (0 < param_2) {
-    iVar2 = param_2;
+  if (0 < compressionLevel) {
+    iVar2 = compressionLevel;
   }
   sVar1 = (short)iVar2;
   if (0xc < iVar2) {
     sVar1 = 0xc;
   }
-  (param_1->internal_donotuse).compressionLevel = sVar1;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel = sVar1;
   return;
 }
 
 
 // 1438A3730  indyfs_LZ4_favorDecompressionSpeed  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1062)
 
-void __cdecl indyfs_LZ4_favorDecompressionSpeed(indyfs_LZ4_streamHC_u *param_1,int param_2)
+void __cdecl
+indyfs_LZ4_favorDecompressionSpeed(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,int favor)
 
 {
-  (param_1->internal_donotuse).favorDecSpeed = (ushort)(param_2 != 0);
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).favorDecSpeed = (ushort)(favor != 0);
   return;
 }
 
 
 // 1438A3790  indyfs_LZ4_loadDictHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1067)
 
-int __cdecl indyfs_LZ4_loadDictHC(indyfs_LZ4_streamHC_u *param_1,char *param_2,int param_3)
+int __cdecl
+indyfs_LZ4_loadDictHC(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,char *dictionary,int dictSize)
 
 {
   longlong lVar1;
@@ -3890,64 +3904,66 @@ int __cdecl indyfs_LZ4_loadDictHC(indyfs_LZ4_streamHC_u *param_1,char *param_2,i
   uint uVar6;
   int *piVar7;
   
-  if (0x10000 < param_3) {
-    iVar3 = param_3 + -0x10000;
-    param_3 = 0x10000;
-    param_2 = param_2 + iVar3;
+  if (0x10000 < dictSize) {
+    iVar3 = dictSize + -0x10000;
+    dictSize = 0x10000;
+    dictionary = dictionary + iVar3;
   }
-  sVar2 = (param_1->internal_donotuse).compressionLevel;
-  param_1->table[0x8000] = 0xffffffffffffffff;
-  param_1->table[0x8001] = 0;
-  param_1->table[0x8005] = 0;
-  (param_1->internal_donotuse).favorDecSpeed = 0;
+  sVar2 = (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel;
+  indyfs_LZ4_streamHCPtr->table[0x8000] = 0xffffffffffffffff;
+  indyfs_LZ4_streamHCPtr->table[0x8001] = 0;
+  indyfs_LZ4_streamHCPtr->table[0x8005] = 0;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).favorDecSpeed = 0;
   if (sVar2 < 1) {
     sVar2 = 9;
   }
   else if (0xc < sVar2) {
     sVar2 = 0xc;
   }
-  (param_1->internal_donotuse).compressionLevel = sVar2;
-  indyfs_LZ4HC_init(&param_1->internal_donotuse,(uchar *)param_2);
-  param_1->table[0x8000] = (ulong64)(param_2 + param_3);
-  if (3 < param_3) {
-    uVar5 = (ulonglong)(param_1->internal_donotuse).nextToUpdate;
-    uVar6 = ((int)(param_2 + param_3) - (int)param_1->table[0x8001]) - 3;
-    if ((param_1->internal_donotuse).nextToUpdate < uVar6) {
-      piVar7 = (int *)(param_1->table[0x8001] + uVar5);
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel = sVar2;
+  indyfs_LZ4HC_init(&indyfs_LZ4_streamHCPtr->internal_donotuse,(uchar *)dictionary);
+  indyfs_LZ4_streamHCPtr->table[0x8000] = (ulong64)(dictionary + dictSize);
+  if (3 < dictSize) {
+    uVar5 = (ulonglong)(indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate;
+    uVar6 = ((int)(dictionary + dictSize) - (int)indyfs_LZ4_streamHCPtr->table[0x8001]) - 3;
+    if ((indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate < uVar6) {
+      piVar7 = (int *)(indyfs_LZ4_streamHCPtr->table[0x8001] + uVar5);
       do {
         iVar3 = *piVar7;
         piVar7 = (int *)((longlong)piVar7 + 1);
         lVar1 = (ulonglong)((uint)(iVar3 * -0x61c8864f) >> 0x11) * 4;
         iVar3 = (int)uVar5;
-        uVar4 = iVar3 - *(int *)(lVar1 + (longlong)param_1);
+        uVar4 = iVar3 - *(int *)(lVar1 + (longlong)indyfs_LZ4_streamHCPtr);
         if (0xffff < uVar4) {
           uVar4 = 0xffff;
         }
-        *(short *)((longlong)param_1 + (uVar5 & 0xffff) * 2 + 0x20000) = (short)uVar4;
-        *(int *)(lVar1 + (longlong)param_1) = iVar3;
+        *(short *)((longlong)indyfs_LZ4_streamHCPtr + (uVar5 & 0xffff) * 2 + 0x20000) = (short)uVar4
+        ;
+        *(int *)(lVar1 + (longlong)indyfs_LZ4_streamHCPtr) = iVar3;
         uVar5 = (ulonglong)(iVar3 + 1U);
       } while (iVar3 + 1U < uVar6);
     }
-    (param_1->internal_donotuse).nextToUpdate = uVar6;
+    (indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate = uVar6;
   }
-  return param_3;
+  return dictSize;
 }
 
 
 // 1438A2AC0  indyfs_LZ4_attach_HC_dictionary  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1084)
 
 void __cdecl
-indyfs_LZ4_attach_HC_dictionary(indyfs_LZ4_streamHC_u *param_1,indyfs_LZ4_streamHC_u *param_2)
+indyfs_LZ4_attach_HC_dictionary
+          (indyfs_LZ4_streamHC_u *working_stream,indyfs_LZ4_streamHC_u *dictionary_stream)
 
 {
-  (param_1->internal_donotuse).dictCtx = (indyfs_LZ4HC_CCtx_internal *)param_2;
+  (working_stream->internal_donotuse).dictCtx = (indyfs_LZ4HC_CCtx_internal *)dictionary_stream;
   return;
 }
 
 
 // 1438A2990  indyfs_LZ4HC_setExternalDict  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1091)
 
-void __cdecl indyfs_LZ4HC_setExternalDict(indyfs_LZ4HC_CCtx_internal *param_1,uchar *param_2)
+void __cdecl indyfs_LZ4HC_setExternalDict(indyfs_LZ4HC_CCtx_internal *ctxPtr,uchar *newBlock)
 
 {
   int iVar1;
@@ -3961,41 +3977,41 @@ void __cdecl indyfs_LZ4HC_setExternalDict(indyfs_LZ4HC_CCtx_internal *param_1,uc
   uchar *puVar9;
   uint uVar10;
   
-  uVar10 = param_1->dictLimit;
-  puVar3 = param_1->base;
-  puVar9 = param_1->end;
+  uVar10 = ctxPtr->dictLimit;
+  puVar3 = ctxPtr->base;
+  puVar9 = ctxPtr->end;
   puVar5 = puVar3;
   if (puVar3 + (ulonglong)uVar10 + 4 <= puVar9) {
-    uVar7 = (ulonglong)param_1->nextToUpdate;
+    uVar7 = (ulonglong)ctxPtr->nextToUpdate;
     uVar4 = ((int)puVar9 - (int)puVar3) - 3;
-    if (param_1->nextToUpdate < uVar4) {
+    if (ctxPtr->nextToUpdate < uVar4) {
       piVar8 = (int *)(puVar3 + uVar7);
       do {
         iVar1 = *piVar8;
         piVar8 = (int *)((longlong)piVar8 + 1);
         uVar10 = (uint)(iVar1 * -0x61c8864f) >> 0x11;
         uVar6 = (uint)uVar7;
-        uVar2 = uVar6 - param_1->hashTable[uVar10];
+        uVar2 = uVar6 - ctxPtr->hashTable[uVar10];
         if (0xffff < uVar2) {
           uVar2 = 0xffff;
         }
-        param_1->chainTable[uVar7 & 0xffff] = (ushort)uVar2;
-        param_1->hashTable[uVar10] = uVar6;
+        ctxPtr->chainTable[uVar7 & 0xffff] = (ushort)uVar2;
+        ctxPtr->hashTable[uVar10] = uVar6;
         uVar7 = (ulonglong)(uVar6 + 1);
       } while (uVar6 + 1 < uVar4);
-      uVar10 = param_1->dictLimit;
-      puVar9 = (uchar *)(ulonglong)*(uint *)&param_1->end;
-      puVar3 = (uchar *)(ulonglong)*(uint *)&param_1->base;
-      puVar5 = param_1->base;
+      uVar10 = ctxPtr->dictLimit;
+      puVar9 = (uchar *)(ulonglong)*(uint *)&ctxPtr->end;
+      puVar3 = (uchar *)(ulonglong)*(uint *)&ctxPtr->base;
+      puVar5 = ctxPtr->base;
     }
   }
   uVar4 = (int)puVar9 - (int)puVar3;
-  param_1->end = param_2;
-  param_1->base = param_2 + -(ulonglong)uVar4;
-  param_1->lowLimit = uVar10;
-  param_1->dictLimit = uVar4;
-  param_1->dictBase = puVar5;
-  param_1->nextToUpdate = uVar4;
+  ctxPtr->end = newBlock;
+  ctxPtr->base = newBlock + -(ulonglong)uVar4;
+  ctxPtr->lowLimit = uVar10;
+  ctxPtr->dictLimit = uVar4;
+  ctxPtr->dictBase = puVar5;
+  ctxPtr->nextToUpdate = uVar4;
   return;
 }
 
@@ -4004,8 +4020,8 @@ void __cdecl indyfs_LZ4HC_setExternalDict(indyfs_LZ4HC_CCtx_internal *param_1,uc
 
 int __cdecl
 indyfs_LZ4_compressHC_continue_generic
-          (indyfs_LZ4_streamHC_u *param_1,char *param_2,char *param_3,int *param_4,int param_5,
-          limitedOutput_directive_conflict1 param_6)
+          (indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,char *src,char *dst,int *srcSizePtr,
+          int dstCapacity,limitedOutput_directive_conflict1 limit)
 
 {
   char *pcVar1;
@@ -4021,14 +4037,14 @@ indyfs_LZ4_compressHC_continue_generic
   uint uVar11;
   int *piVar12;
   
-  uVar6 = param_1->table[0x8001];
+  uVar6 = indyfs_LZ4_streamHCPtr->table[0x8001];
   if (uVar6 == 0) {
-    indyfs_LZ4HC_init(&param_1->internal_donotuse,(uchar *)param_2);
-    uVar6 = param_1->table[0x8001];
+    indyfs_LZ4HC_init(&indyfs_LZ4_streamHCPtr->internal_donotuse,(uchar *)src);
+    uVar6 = indyfs_LZ4_streamHCPtr->table[0x8001];
   }
-  puVar8 = (param_1->internal_donotuse).end;
+  puVar8 = (indyfs_LZ4_streamHCPtr->internal_donotuse).end;
   if (0x80000000 < (longlong)puVar8 - uVar6) {
-    puVar9 = puVar8 + (-uVar6 - (ulonglong)(param_1->internal_donotuse).dictLimit);
+    puVar9 = puVar8 + (-uVar6 - (ulonglong)(indyfs_LZ4_streamHCPtr->internal_donotuse).dictLimit);
     if ((uchar *)0x10000 < puVar9) {
       puVar9 = (uchar *)0x10000;
     }
@@ -4038,50 +4054,52 @@ indyfs_LZ4_compressHC_continue_generic
       puVar9 = (uchar *)0x10000;
       puVar8 = puVar8 + (iVar4 + -0x10000);
     }
-    sVar3 = (param_1->internal_donotuse).compressionLevel;
-    param_1->table[0x8001] = 0;
-    param_1->table[0x8000] = 0xffffffffffffffff;
-    param_1->table[0x8005] = 0;
-    (param_1->internal_donotuse).favorDecSpeed = 0;
+    sVar3 = (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel;
+    indyfs_LZ4_streamHCPtr->table[0x8001] = 0;
+    indyfs_LZ4_streamHCPtr->table[0x8000] = 0xffffffffffffffff;
+    indyfs_LZ4_streamHCPtr->table[0x8005] = 0;
+    (indyfs_LZ4_streamHCPtr->internal_donotuse).favorDecSpeed = 0;
     if (sVar3 < 1) {
       sVar3 = 9;
     }
     else if (0xc < sVar3) {
       sVar3 = 0xc;
     }
-    (param_1->internal_donotuse).compressionLevel = sVar3;
-    indyfs_LZ4HC_init(&param_1->internal_donotuse,puVar8);
-    param_1->table[0x8000] = (ulong64)(puVar8 + (int)puVar9);
+    (indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel = sVar3;
+    indyfs_LZ4HC_init(&indyfs_LZ4_streamHCPtr->internal_donotuse,puVar8);
+    indyfs_LZ4_streamHCPtr->table[0x8000] = (ulong64)(puVar8 + (int)puVar9);
     if (3 < (int)puVar9) {
-      uVar10 = (ulonglong)(param_1->internal_donotuse).nextToUpdate;
-      uVar11 = ((int)(puVar8 + (int)puVar9) - (int)param_1->table[0x8001]) - 3;
-      if ((param_1->internal_donotuse).nextToUpdate < uVar11) {
-        piVar12 = (int *)(param_1->table[0x8001] + uVar10);
+      uVar10 = (ulonglong)(indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate;
+      uVar11 = ((int)(puVar8 + (int)puVar9) - (int)indyfs_LZ4_streamHCPtr->table[0x8001]) - 3;
+      if ((indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate < uVar11) {
+        piVar12 = (int *)(indyfs_LZ4_streamHCPtr->table[0x8001] + uVar10);
         do {
           iVar4 = *piVar12;
           piVar12 = (int *)((longlong)piVar12 + 1);
           lVar2 = (ulonglong)((uint)(iVar4 * -0x61c8864f) >> 0x11) * 4;
           iVar4 = (int)uVar10;
-          uVar5 = iVar4 - *(int *)(lVar2 + (longlong)param_1);
+          uVar5 = iVar4 - *(int *)(lVar2 + (longlong)indyfs_LZ4_streamHCPtr);
           if (0xffff < uVar5) {
             uVar5 = 0xffff;
           }
-          *(short *)((longlong)param_1 + (uVar10 & 0xffff) * 2 + 0x20000) = (short)uVar5;
-          *(int *)(lVar2 + (longlong)param_1) = iVar4;
+          *(short *)((longlong)indyfs_LZ4_streamHCPtr + (uVar10 & 0xffff) * 2 + 0x20000) =
+               (short)uVar5;
+          *(int *)(lVar2 + (longlong)indyfs_LZ4_streamHCPtr) = iVar4;
           uVar10 = (ulonglong)(iVar4 + 1U);
         } while (iVar4 + 1U < uVar11);
       }
-      (param_1->internal_donotuse).nextToUpdate = uVar11;
+      (indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate = uVar11;
     }
   }
-  if (param_2 != (char *)param_1->table[0x8000]) {
-    indyfs_LZ4HC_setExternalDict(&param_1->internal_donotuse,(uchar *)param_2);
+  if (src != (char *)indyfs_LZ4_streamHCPtr->table[0x8000]) {
+    indyfs_LZ4HC_setExternalDict(&indyfs_LZ4_streamHCPtr->internal_donotuse,(uchar *)src);
   }
-  uVar6 = param_1->table[0x8002];
-  uVar11 = (param_1->internal_donotuse).dictLimit;
-  pcVar7 = param_2 + *param_4;
+  uVar6 = indyfs_LZ4_streamHCPtr->table[0x8002];
+  uVar11 = (indyfs_LZ4_streamHCPtr->internal_donotuse).dictLimit;
+  pcVar7 = src + *srcSizePtr;
   pcVar1 = (char *)(uVar6 + uVar11);
-  if (((char *)((param_1->internal_donotuse).lowLimit + uVar6) < pcVar7) && (param_2 < pcVar1)) {
+  if (((char *)((indyfs_LZ4_streamHCPtr->internal_donotuse).lowLimit + uVar6) < pcVar7) &&
+     (src < pcVar1)) {
     iVar4 = (int)pcVar1;
     if (pcVar7 <= pcVar1) {
       iVar4 = (int)pcVar7;
@@ -4090,17 +4108,17 @@ indyfs_LZ4_compressHC_continue_generic
     if (uVar11 - uVar5 < 4) {
       uVar5 = uVar11;
     }
-    (param_1->internal_donotuse).lowLimit = uVar5;
+    (indyfs_LZ4_streamHCPtr->internal_donotuse).lowLimit = uVar5;
   }
-  if (param_1->table[0x8005] == 0) {
+  if (indyfs_LZ4_streamHCPtr->table[0x8005] == 0) {
     iVar4 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (&param_1->internal_donotuse,param_2,param_3,param_4,param_5,
-                       (int)(param_1->internal_donotuse).compressionLevel,param_6);
+                      (&indyfs_LZ4_streamHCPtr->internal_donotuse,src,dst,srcSizePtr,dstCapacity,
+                       (int)(indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel,limit);
     return iVar4;
   }
   iVar4 = indyfs_LZ4HC_compress_generic_dictCtx
-                    (&param_1->internal_donotuse,param_2,param_3,param_4,param_5,
-                     (int)(param_1->internal_donotuse).compressionLevel,param_6);
+                    (&indyfs_LZ4_streamHCPtr->internal_donotuse,src,dst,srcSizePtr,dstCapacity,
+                     (int)(indyfs_LZ4_streamHCPtr->internal_donotuse).compressionLevel,limit);
   return iVar4;
 }
 
@@ -4109,16 +4127,18 @@ indyfs_LZ4_compressHC_continue_generic
 
 int __cdecl
 indyfs_LZ4_compress_HC_continue
-          (indyfs_LZ4_streamHC_u *param_1,char *param_2,char *param_3,int param_4,int param_5)
+          (indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,char *src,char *dst,int srcSize,
+          int dstCapacity)
 
 {
   int iVar1;
   int local_res20 [2];
   
-  local_res20[0] = param_4;
-  iVar1 = indyfs_LZ4_compressBound(param_4);
+  local_res20[0] = srcSize;
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
   iVar1 = indyfs_LZ4_compressHC_continue_generic
-                    (param_1,param_2,param_3,local_res20,param_5,(uint)(param_5 < iVar1));
+                    (indyfs_LZ4_streamHCPtr,src,dst,local_res20,dstCapacity,
+                     (uint)(dstCapacity < iVar1));
   return iVar1;
 }
 
@@ -4127,20 +4147,22 @@ indyfs_LZ4_compress_HC_continue
 
 int __cdecl
 indyfs_LZ4_compress_HC_continue_destSize
-          (indyfs_LZ4_streamHC_u *param_1,char *param_2,char *param_3,int *param_4,int param_5)
+          (indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,char *src,char *dst,int *srcSizePtr,
+          int targetDestSize)
 
 {
   int iVar1;
   
   iVar1 = indyfs_LZ4_compressHC_continue_generic
-                    (param_1,param_2,param_3,param_4,param_5,limitedDestSize);
+                    (indyfs_LZ4_streamHCPtr,src,dst,srcSizePtr,targetDestSize,limitedDestSize);
   return iVar1;
 }
 
 
 // 1438A3A20  indyfs_LZ4_saveDictHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1165)
 
-int __cdecl indyfs_LZ4_saveDictHC(indyfs_LZ4_streamHC_u *param_1,char *param_2,int param_3)
+int __cdecl
+indyfs_LZ4_saveDictHC(indyfs_LZ4_streamHC_u *indyfs_LZ4_streamHCPtr,char *safeBuffer,int dictSize)
 
 {
   int iVar1;
@@ -4150,11 +4172,11 @@ int __cdecl indyfs_LZ4_saveDictHC(indyfs_LZ4_streamHC_u *param_1,char *param_2,i
   int iVar4;
   int iVar5;
   
-  iVar4 = ((int)param_1->table[0x8000] - (int)param_1->table[0x8001]) -
-          (param_1->internal_donotuse).dictLimit;
+  iVar4 = ((int)indyfs_LZ4_streamHCPtr->table[0x8000] - (int)indyfs_LZ4_streamHCPtr->table[0x8001])
+          - (indyfs_LZ4_streamHCPtr->internal_donotuse).dictLimit;
   iVar5 = 0x10000;
-  if (param_3 < 0x10001) {
-    iVar5 = param_3;
+  if (dictSize < 0x10001) {
+    iVar5 = dictSize;
   }
   iVar1 = 0;
   if (3 < iVar5) {
@@ -4164,15 +4186,16 @@ int __cdecl indyfs_LZ4_saveDictHC(indyfs_LZ4_streamHC_u *param_1,char *param_2,i
     iVar4 = iVar1;
   }
   _Size = (size_t)iVar4;
-  memmove(param_2,(param_1->internal_donotuse).end + -_Size,_Size);
-  uVar2 = (int)param_1->table[0x8000] - (int)param_1->table[0x8001];
+  memmove(safeBuffer,(indyfs_LZ4_streamHCPtr->internal_donotuse).end + -_Size,_Size);
+  uVar2 = (int)indyfs_LZ4_streamHCPtr->table[0x8000] - (int)indyfs_LZ4_streamHCPtr->table[0x8001];
   uVar3 = uVar2 - iVar4;
-  (param_1->internal_donotuse).end = (uchar *)(param_2 + _Size);
-  (param_1->internal_donotuse).base = (uchar *)(param_2 + _Size + -(ulonglong)uVar2);
-  (param_1->internal_donotuse).dictLimit = uVar3;
-  (param_1->internal_donotuse).lowLimit = uVar3;
-  if ((param_1->internal_donotuse).nextToUpdate < uVar3) {
-    (param_1->internal_donotuse).nextToUpdate = uVar3;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).end = (uchar *)(safeBuffer + _Size);
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).base =
+       (uchar *)(safeBuffer + _Size + -(ulonglong)uVar2);
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).dictLimit = uVar3;
+  (indyfs_LZ4_streamHCPtr->internal_donotuse).lowLimit = uVar3;
+  if ((indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate < uVar3) {
+    (indyfs_LZ4_streamHCPtr->internal_donotuse).nextToUpdate = uVar3;
   }
   return iVar4;
 }
@@ -4180,38 +4203,38 @@ int __cdecl indyfs_LZ4_saveDictHC(indyfs_LZ4_streamHC_u *param_1,char *param_2,i
 
 // 1438A2AD0  indyfs_LZ4_compressHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1194)
 
-int __cdecl indyfs_LZ4_compressHC(char *param_1,char *param_2,int param_3)
+int __cdecl indyfs_LZ4_compressHC(char *src,char *dst,int srcSize)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_LZ4_compressBound(param_3);
-  iVar1 = indyfs_LZ4_compress_HC(param_1,param_2,param_3,iVar1,0);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  iVar1 = indyfs_LZ4_compress_HC(src,dst,srcSize,iVar1,0);
   return iVar1;
 }
 
 
 // 1438A3030  indyfs_LZ4_compressHC_limitedOutput  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1198)
 
-int __cdecl indyfs_LZ4_compressHC_limitedOutput(char *param_1,char *param_2,int param_3,int param_4)
+int __cdecl indyfs_LZ4_compressHC_limitedOutput(char *src,char *dst,int srcSize,int maxDstSize)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_LZ4_compress_HC(param_1,param_2,param_3,param_4,0);
+  iVar1 = indyfs_LZ4_compress_HC(src,dst,srcSize,maxDstSize,0);
   return iVar1;
 }
 
 
 // 1438A2B30  indyfs_LZ4_compressHC2  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1202)
 
-int __cdecl indyfs_LZ4_compressHC2(char *param_1,char *param_2,int param_3,int param_4)
+int __cdecl indyfs_LZ4_compressHC2(char *src,char *dst,int srcSize,int cLevel)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_LZ4_compressBound(param_3);
-  iVar1 = indyfs_LZ4_compress_HC(param_1,param_2,param_3,iVar1,param_4);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  iVar1 = indyfs_LZ4_compress_HC(src,dst,srcSize,iVar1,cLevel);
   return iVar1;
 }
 
@@ -4219,29 +4242,28 @@ int __cdecl indyfs_LZ4_compressHC2(char *param_1,char *param_2,int param_3,int p
 // 1438A2C00  indyfs_LZ4_compressHC2_limitedOutput  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1206)
 
 int __cdecl
-indyfs_LZ4_compressHC2_limitedOutput
-          (char *param_1,char *param_2,int param_3,int param_4,int param_5)
+indyfs_LZ4_compressHC2_limitedOutput(char *src,char *dst,int srcSize,int maxDstSize,int cLevel)
 
 {
   int iVar1;
-  void *_Memory;
+  void *state;
   
-  _Memory = malloc(0x40038);
-  iVar1 = indyfs_LZ4_compress_HC_extStateHC(_Memory,param_1,param_2,param_3,param_4,param_5);
-  free(_Memory);
+  state = malloc(0x40038);
+  iVar1 = indyfs_LZ4_compress_HC_extStateHC(state,src,dst,srcSize,maxDstSize,cLevel);
+  free(state);
   return iVar1;
 }
 
 
 // 1438A3100  indyfs_LZ4_compressHC_withStateHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1210)
 
-int __cdecl indyfs_LZ4_compressHC_withStateHC(void *param_1,char *param_2,char *param_3,int param_4)
+int __cdecl indyfs_LZ4_compressHC_withStateHC(void *state,char *src,char *dst,int srcSize)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_LZ4_compressBound(param_4);
-  iVar1 = indyfs_LZ4_compress_HC_extStateHC(param_1,param_2,param_3,param_4,iVar1,0);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  iVar1 = indyfs_LZ4_compress_HC_extStateHC(state,src,dst,srcSize,iVar1,0);
   return iVar1;
 }
 
@@ -4250,12 +4272,12 @@ int __cdecl indyfs_LZ4_compressHC_withStateHC(void *param_1,char *param_2,char *
 
 int __cdecl
 indyfs_LZ4_compressHC_limitedOutput_withStateHC
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5)
+          (void *state,char *src,char *dst,int srcSize,int maxDstSize)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_LZ4_compress_HC_extStateHC(param_1,param_2,param_3,param_4,param_5,0);
+  iVar1 = indyfs_LZ4_compress_HC_extStateHC(state,src,dst,srcSize,maxDstSize,0);
   return iVar1;
 }
 
@@ -4263,14 +4285,13 @@ indyfs_LZ4_compressHC_limitedOutput_withStateHC
 // 1438A2C80  indyfs_LZ4_compressHC2_withStateHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1218)
 
 int __cdecl
-indyfs_LZ4_compressHC2_withStateHC
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5)
+indyfs_LZ4_compressHC2_withStateHC(void *state,char *src,char *dst,int srcSize,int cLevel)
 
 {
   int iVar1;
   
-  iVar1 = indyfs_LZ4_compressBound(param_4);
-  iVar1 = indyfs_LZ4_compress_HC_extStateHC(param_1,param_2,param_3,param_4,iVar1,param_5);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  iVar1 = indyfs_LZ4_compress_HC_extStateHC(state,src,dst,srcSize,iVar1,cLevel);
   return iVar1;
 }
 
@@ -4279,37 +4300,37 @@ indyfs_LZ4_compressHC2_withStateHC
 
 int __cdecl
 indyfs_LZ4_compressHC2_limitedOutput_withStateHC
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6)
+          (void *state,char *src,char *dst,int srcSize,int maxDstSize,int cLevel)
 
 {
   int iVar1;
   int aiStackX_8 [2];
   
-  if (((ulonglong)param_1 & 7) != 0) {
+  if (((ulonglong)state & 7) != 0) {
     return 0;
   }
-  *(undefined8 *)((longlong)param_1 + 0x40000) = 0xffffffffffffffff;
-  *(undefined2 *)((longlong)param_1 + 0x40026) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40008) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40028) = 0;
+  *(undefined8 *)((longlong)state + 0x40000) = 0xffffffffffffffff;
+  *(undefined2 *)((longlong)state + 0x40026) = 0;
+  *(undefined8 *)((longlong)state + 0x40008) = 0;
+  *(undefined8 *)((longlong)state + 0x40028) = 0;
   iVar1 = 9;
-  if (0 < param_6) {
-    iVar1 = param_6;
+  if (0 < cLevel) {
+    iVar1 = cLevel;
   }
   if (0xc < iVar1) {
     iVar1 = 0xc;
   }
-  *(short *)((longlong)param_1 + 0x40024) = (short)iVar1;
-  aiStackX_8[0] = param_4;
-  indyfs_LZ4HC_init(param_1,(uchar *)param_2);
-  iVar1 = indyfs_LZ4_compressBound(param_4);
-  if (*(longlong *)((longlong)param_1 + 0x40028) == 0) {
+  *(short *)((longlong)state + 0x40024) = (short)iVar1;
+  aiStackX_8[0] = srcSize;
+  indyfs_LZ4HC_init(state,(uchar *)src);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  if (*(longlong *)((longlong)state + 0x40028) == 0) {
     iVar1 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,aiStackX_8,param_5,param_6,(uint)(param_5 < iVar1));
+                      (state,src,dst,aiStackX_8,maxDstSize,cLevel,(uint)(maxDstSize < iVar1));
   }
   else {
     iVar1 = indyfs_LZ4HC_compress_generic_dictCtx
-                      (param_1,param_2,param_3,aiStackX_8,param_5,param_6,(uint)(param_5 < iVar1));
+                      (state,src,dst,aiStackX_8,maxDstSize,cLevel,(uint)(maxDstSize < iVar1));
   }
   return iVar1;
 }
@@ -4318,19 +4339,18 @@ indyfs_LZ4_compressHC2_limitedOutput_withStateHC
 // 1438A2D00  indyfs_LZ4_compressHC_continue  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1226)
 
 int __cdecl
-indyfs_LZ4_compressHC_continue
-          (indyfs_LZ4_streamHC_u *param_1,char *param_2,char *param_3,int param_4)
+indyfs_LZ4_compressHC_continue(indyfs_LZ4_streamHC_u *ctx,char *src,char *dst,int srcSize)
 
 {
   int iVar1;
   int iVar2;
   int local_res20 [2];
   
-  iVar1 = indyfs_LZ4_compressBound(param_4);
-  local_res20[0] = param_4;
-  iVar2 = indyfs_LZ4_compressBound(param_4);
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
+  local_res20[0] = srcSize;
+  iVar2 = indyfs_LZ4_compressBound(srcSize);
   iVar1 = indyfs_LZ4_compressHC_continue_generic
-                    (param_1,param_2,param_3,local_res20,iVar1,(uint)(iVar1 < iVar2));
+                    (ctx,src,dst,local_res20,iVar1,(uint)(iVar1 < iVar2));
   return iVar1;
 }
 
@@ -4339,16 +4359,16 @@ indyfs_LZ4_compressHC_continue
 
 int __cdecl
 indyfs_LZ4_compressHC_limitedOutput_continue
-          (indyfs_LZ4_streamHC_u *param_1,char *param_2,char *param_3,int param_4,int param_5)
+          (indyfs_LZ4_streamHC_u *ctx,char *src,char *dst,int srcSize,int maxDstSize)
 
 {
   int iVar1;
   int local_res20 [2];
   
-  local_res20[0] = param_4;
-  iVar1 = indyfs_LZ4_compressBound(param_4);
+  local_res20[0] = srcSize;
+  iVar1 = indyfs_LZ4_compressBound(srcSize);
   iVar1 = indyfs_LZ4_compressHC_continue_generic
-                    (param_1,param_2,param_3,local_res20,param_5,(uint)(param_5 < iVar1));
+                    (ctx,src,dst,local_res20,maxDstSize,(uint)(maxDstSize < iVar1));
   return iVar1;
 }
 
@@ -4364,61 +4384,61 @@ int __cdecl indyfs_LZ4_sizeofStreamStateHC(void)
 
 // 1438A3980  indyfs_LZ4_resetStreamStateHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1241)
 
-int __cdecl indyfs_LZ4_resetStreamStateHC(void *param_1,char *param_2)
+int __cdecl indyfs_LZ4_resetStreamStateHC(void *state,char *inputBuffer)
 
 {
   short sVar1;
   
-  if (((ulonglong)param_1 & 7) != 0) {
+  if (((ulonglong)state & 7) != 0) {
     return 1;
   }
-  *(undefined8 *)((longlong)param_1 + 0x40000) = 0xffffffffffffffff;
-  *(undefined8 *)((longlong)param_1 + 0x40008) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40028) = 0;
-  *(undefined2 *)((longlong)param_1 + 0x40026) = 0;
-  sVar1 = *(short *)((longlong)param_1 + 0x40024);
+  *(undefined8 *)((longlong)state + 0x40000) = 0xffffffffffffffff;
+  *(undefined8 *)((longlong)state + 0x40008) = 0;
+  *(undefined8 *)((longlong)state + 0x40028) = 0;
+  *(undefined2 *)((longlong)state + 0x40026) = 0;
+  sVar1 = *(short *)((longlong)state + 0x40024);
   if (sVar1 < 1) {
-    *(undefined2 *)((longlong)param_1 + 0x40024) = 9;
-    indyfs_LZ4HC_init(param_1,(uchar *)param_2);
+    *(undefined2 *)((longlong)state + 0x40024) = 9;
+    indyfs_LZ4HC_init(state,(uchar *)inputBuffer);
     return 0;
   }
   if (0xc < sVar1) {
     sVar1 = 0xc;
   }
-  *(short *)((longlong)param_1 + 0x40024) = sVar1;
-  indyfs_LZ4HC_init(param_1,(uchar *)param_2);
+  *(short *)((longlong)state + 0x40024) = sVar1;
+  indyfs_LZ4HC_init(state,(uchar *)inputBuffer);
   return 0;
 }
 
 
 // 1438A3640  indyfs_LZ4_createHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1251)
 
-void * __cdecl indyfs_LZ4_createHC(char *param_1)
+void * __cdecl indyfs_LZ4_createHC(char *inputBuffer)
 
 {
-  indyfs_LZ4HC_CCtx_internal *piVar1;
+  indyfs_LZ4HC_CCtx_internal *hc4;
   
-  piVar1 = malloc(0x40038);
-  if (piVar1 == (indyfs_LZ4HC_CCtx_internal *)0x0) {
+  hc4 = malloc(0x40038);
+  if (hc4 == (indyfs_LZ4HC_CCtx_internal *)0x0) {
     return (void *)0x0;
   }
-  piVar1->end = (uchar *)0xffffffffffffffff;
-  piVar1->compressionLevel = 9;
-  piVar1->favorDecSpeed = 0;
-  piVar1->base = (uchar *)0x0;
-  piVar1->dictCtx = (indyfs_LZ4HC_CCtx_internal *)0x0;
-  indyfs_LZ4HC_init(piVar1,(uchar *)param_1);
-  return piVar1;
+  hc4->end = (uchar *)0xffffffffffffffff;
+  hc4->compressionLevel = 9;
+  hc4->favorDecSpeed = 0;
+  hc4->base = (uchar *)0x0;
+  hc4->dictCtx = (indyfs_LZ4HC_CCtx_internal *)0x0;
+  indyfs_LZ4HC_init(hc4,(uchar *)inputBuffer);
+  return hc4;
 }
 
 
 // 1438A3750  indyfs_LZ4_freeHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1261)
 
-int __cdecl indyfs_LZ4_freeHC(void *param_1)
+int __cdecl indyfs_LZ4_freeHC(void *indyfs_LZ4HC_Data)
 
 {
-  if (param_1 != (void *)0x0) {
-    free(param_1);
+  if (indyfs_LZ4HC_Data != (void *)0x0) {
+    free(indyfs_LZ4HC_Data);
   }
   return 0;
 }
@@ -4427,20 +4447,20 @@ int __cdecl indyfs_LZ4_freeHC(void *param_1)
 // 1438A2BA0  indyfs_LZ4_compressHC2_continue  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1269)
 
 int __cdecl
-indyfs_LZ4_compressHC2_continue(void *param_1,char *param_2,char *param_3,int param_4,int param_5)
+indyfs_LZ4_compressHC2_continue(void *indyfs_LZ4HC_Data,char *src,char *dst,int srcSize,int cLevel)
 
 {
   int iVar1;
   int local_res20 [2];
   
-  local_res20[0] = param_4;
-  if (*(longlong *)((longlong)param_1 + 0x40028) == 0) {
+  local_res20[0] = srcSize;
+  if (*(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40028) == 0) {
     iVar1 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,local_res20,0,param_5,noLimit);
+                      (indyfs_LZ4HC_Data,src,dst,local_res20,0,cLevel,noLimit);
     return iVar1;
   }
   iVar1 = indyfs_LZ4HC_compress_generic_dictCtx
-                    (param_1,param_2,param_3,local_res20,0,param_5,noLimit);
+                    (indyfs_LZ4HC_Data,src,dst,local_res20,0,cLevel,noLimit);
   return iVar1;
 }
 
@@ -4449,47 +4469,48 @@ indyfs_LZ4_compressHC2_continue(void *param_1,char *param_2,char *param_3,int pa
 
 int __cdecl
 indyfs_LZ4_compressHC2_limitedOutput_continue
-          (void *param_1,char *param_2,char *param_3,int param_4,int param_5,int param_6)
+          (void *indyfs_LZ4HC_Data,char *src,char *dst,int srcSize,int dstCapacity,int cLevel)
 
 {
   int iVar1;
   int local_res20 [2];
   
-  local_res20[0] = param_4;
-  if (*(longlong *)((longlong)param_1 + 0x40028) == 0) {
+  local_res20[0] = srcSize;
+  if (*(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40028) == 0) {
     iVar1 = indyfs_LZ4HC_compress_generic_noDictCtx
-                      (param_1,param_2,param_3,local_res20,param_5,param_6,limitedOutput);
+                      (indyfs_LZ4HC_Data,src,dst,local_res20,dstCapacity,cLevel,limitedOutput);
     return iVar1;
   }
   iVar1 = indyfs_LZ4HC_compress_generic_dictCtx
-                    (param_1,param_2,param_3,local_res20,param_5,param_6,limitedOutput);
+                    (indyfs_LZ4HC_Data,src,dst,local_res20,dstCapacity,cLevel,limitedOutput);
   return iVar1;
 }
 
 
 // 1438A3B60  indyfs_LZ4_slideInputBufferHC  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_lz4hc.c:1279)
 
-char * __cdecl indyfs_LZ4_slideInputBufferHC(void *param_1)
+char * __cdecl indyfs_LZ4_slideInputBufferHC(void *indyfs_LZ4HC_Data)
 
 {
   char *pcVar1;
   short sVar2;
   
-  *(longlong *)((longlong)param_1 + 0x40000) =
-       *(longlong *)((longlong)param_1 + 0x40000) - *(longlong *)((longlong)param_1 + 0x40008);
-  pcVar1 = (char *)((ulonglong)*(uint *)((longlong)param_1 + 0x4001c) +
-                   *(longlong *)((longlong)param_1 + 0x40008));
-  *(undefined8 *)((longlong)param_1 + 0x40008) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x40028) = 0;
-  sVar2 = *(short *)((longlong)param_1 + 0x40024);
+  *(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40000) =
+       *(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40000) -
+       *(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40008);
+  pcVar1 = (char *)((ulonglong)*(uint *)((longlong)indyfs_LZ4HC_Data + 0x4001c) +
+                   *(longlong *)((longlong)indyfs_LZ4HC_Data + 0x40008));
+  *(undefined8 *)((longlong)indyfs_LZ4HC_Data + 0x40008) = 0;
+  *(undefined8 *)((longlong)indyfs_LZ4HC_Data + 0x40028) = 0;
+  sVar2 = *(short *)((longlong)indyfs_LZ4HC_Data + 0x40024);
   if (sVar2 < 1) {
-    *(undefined2 *)((longlong)param_1 + 0x40024) = 9;
+    *(undefined2 *)((longlong)indyfs_LZ4HC_Data + 0x40024) = 9;
     return pcVar1;
   }
   if (0xc < sVar2) {
     sVar2 = 0xc;
   }
-  *(short *)((longlong)param_1 + 0x40024) = sVar2;
+  *(short *)((longlong)indyfs_LZ4HC_Data + 0x40024) = sVar2;
   return pcVar1;
 }
 
@@ -4544,9 +4565,9 @@ char * __cdecl indyfs_LZ4_slideInputBufferHC(void *param_1)
 
 int __cdecl
 indyfs_LZ4HC_compress_optimal
-          (indyfs_LZ4HC_CCtx_internal *param_1,char *param_2,char *param_3,int *param_4,int param_5,
-          int param_6,ulong64 param_7,limitedOutput_directive_conflict1 param_8,int param_9,
-          dictCtx_directive param_10,HCfavor_e param_11)
+          (indyfs_LZ4HC_CCtx_internal *ctx,char *source,char *dst,int *srcSizePtr,int dstCapacity,
+          int nbSearches,ulong64 sufficient_len,limitedOutput_directive_conflict1 limit,
+          int fullUpdate,dictCtx_directive dict,HCfavor_e favorDecSpeed)
 
 {
   uint uVar1;
@@ -4636,50 +4657,50 @@ indyfs_LZ4HC_compress_optimal
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_101b8;
-  piStack_10140 = param_1;
-  piStack_10098 = param_4;
-  pcStack_100b8 = param_2;
-  pcStack_100c0 = param_2 + *param_4;
-  *param_4 = 0;
-  puStack_10160 = (uint *)param_2;
-  puStack_10108 = (uint *)param_2;
-  pcStack_100b0 = param_3;
+  piStack_10140 = ctx;
+  piStack_10098 = srcSizePtr;
+  pcStack_100b8 = source;
+  pcStack_100c0 = source + *srcSizePtr;
+  *srcSizePtr = 0;
+  puStack_10160 = (uint *)source;
+  puStack_10108 = (uint *)source;
+  pcStack_100b0 = dst;
   puStack_10150 = (ulonglong *)(pcStack_100c0 + -5);
   puStack_100c8 = (uint *)(pcStack_100c0 + -0xc);
-  pcStack_100f8 = param_3 + param_5 + -5;
-  if (param_8 != limitedDestSize) {
-    pcStack_100f8 = param_3 + param_5;
+  pcStack_100f8 = dst + dstCapacity + -5;
+  if (limit != limitedDestSize) {
+    pcStack_100f8 = dst + dstCapacity;
   }
-  pcStack_10120 = param_3;
+  pcStack_10120 = dst;
   uStack_100d0 = 0xfff;
-  if (param_7 < 0x1000) {
-    uStack_100d0 = param_7;
+  if (sufficient_len < 0x1000) {
+    uStack_100d0 = sufficient_len;
   }
-  if (pcStack_100c0 + -0xc < param_2) {
+  if (pcStack_100c0 + -0xc < source) {
 LAB_1438a1d5b:
     pcVar37 = pcStack_100b0;
     pcVar36 = pcStack_100b8;
     _Size = pcStack_100c0 + -(longlong)puStack_10108;
     pcVar23 = pcStack_100f8 + 5;
-    if (param_8 != limitedDestSize) {
+    if (limit != limitedDestSize) {
       pcVar23 = pcStack_100f8;
     }
-    if ((param_8 != noLimit) &&
-       (pcVar23 < param_3 + (longlong)(_Size + (ulonglong)(_Size + 0xf0) / 0xff + 1))) {
-      if (param_8 == limitedOutput) {
+    if ((limit != noLimit) &&
+       (pcVar23 < dst + (longlong)(_Size + (ulonglong)(_Size + 0xf0) / 0xff + 1))) {
+      if (limit == limitedOutput) {
         return 0;
       }
-      _Size = pcVar23 + ((-1 - (longlong)param_3) -
-                        (ulonglong)(pcVar23 + (0xef - (longlong)param_3)) / 0xff);
+      _Size = pcVar23 + ((-1 - (longlong)dst) - (ulonglong)(pcVar23 + (0xef - (longlong)dst)) / 0xff
+                        );
     }
     iVar6 = (int)puStack_10108;
-    pcVar23 = param_3 + 1;
+    pcVar23 = dst + 1;
     if (_Size < (char *)0xf) {
-      *param_3 = (char)_Size << 4;
+      *dst = (char)_Size << 4;
     }
     else {
       pcVar28 = _Size + -0xf;
-      *param_3 = -0x10;
+      *dst = -0x10;
       pcVar22 = pcVar23;
       if ((char *)0xfe < pcVar28) {
         uVar16 = (ulonglong)pcVar28 / 0xff;
@@ -4697,9 +4718,9 @@ LAB_1438a1d5b:
     *piStack_10098 = ((int)_Size + iVar6) - (int)pcVar36;
     return (int)_Size + ((int)pcVar23 - (int)pcVar37);
   }
-  puStack_100a8 = param_1->chainTable;
+  puStack_100a8 = ctx->chainTable;
 LAB_14389f79a:
-  param_3 = pcStack_10120;
+  dst = pcStack_10120;
   puStack_10168 = piStack_10140->base;
   iVar6 = (int)puStack_10160;
   uStack_10180 = iVar6 - (int)puStack_10108;
@@ -4747,12 +4768,12 @@ LAB_14389f79a:
   uVar29 = piStack_10140->hashTable[uVar13];
   puStack_10110 = (uchar *)(uVar13 * 4);
   puVar35 = puStack_10100;
-  iStack_10158 = param_6;
+  iStack_10158 = nbSearches;
 joined_r0x00014389f8d8:
   do {
     if ((uVar29 < uStack_10190) || (iStack_10158 == 0)) goto LAB_14389ff2f;
     iStack_10158 = iStack_10158 + -1;
-    if ((param_11 == favorCompressionRatio) || (7 < uStack_10148 - uVar29)) {
+    if ((favorDecSpeed == favorCompressionRatio) || (7 < uStack_10148 - uVar29)) {
       if (uVar29 < uStack_10170) {
         uVar24 = uStack_10198;
         if (*(uint *)(puVar35 + uVar29) != uStack_10194) goto LAB_14389fd10;
@@ -5030,8 +5051,7 @@ LAB_14389fe75:
   goto joined_r0x00014389f8d8;
 LAB_14389ff2f:
   uVar24 = uStack_10198;
-  if ((param_10 == usingDictCtx) && ((iStack_10158 != 0 && (uStack_10148 - uStack_10190 < 0xffff))))
-  {
+  if ((dict == usingDictCtx) && ((iStack_10158 != 0 && (uStack_10148 - uStack_10190 < 0xffff)))) {
     lVar25 = (longlong)piStack_10118->end - (longlong)piStack_10118->base;
     uVar29 = piStack_10118->hashTable[uVar13];
     iVar30 = iStack_10158;
@@ -5112,7 +5132,7 @@ LAB_1438a0061:
     puStack_10128._0_4_ = 0;
   }
   else {
-    if ((param_11 != favorCompressionRatio) && (0x12 < (int)uVar24 && (int)uVar24 < 0x25)) {
+    if ((favorDecSpeed != favorCompressionRatio) && (0x12 < (int)uVar24 && (int)uVar24 < 0x25)) {
       uVar24 = 0x12;
     }
     puStack_10128._0_4_ = iVar6 - (int)puStack_10130;
@@ -5130,7 +5150,7 @@ LAB_1438a0061:
       uVar5 = (undefined2)(int)puStack_10128;
       uVar13 = (longlong)puStack_10160 - (longlong)puStack_10108;
       pcVar36 = pcStack_10120 + 1;
-      if ((param_8 == noLimit) || (pcVar36 + (uVar13 >> 8) + uVar13 + 8 <= pcStack_100f8)) {
+      if ((limit == noLimit) || (pcVar36 + (uVar13 >> 8) + uVar13 + 8 <= pcStack_100f8)) {
         if (uVar13 < 0xf) {
           *pcStack_10120 = (char)uVar13 << 4;
         }
@@ -5160,15 +5180,15 @@ LAB_1438a0061:
         *(undefined2 *)pcVar37 = uVar5;
         iVar6 = iVar6 + -4;
         uVar13 = (ulonglong)iVar6;
-        if ((param_8 == noLimit) || (pcStack_10120 + (uVar13 >> 8) + 6 <= pcStack_100f8)) {
+        if ((limit == noLimit) || (pcStack_10120 + (uVar13 >> 8) + 6 <= pcStack_100f8)) {
           if (uVar13 < 0xf) {
             puStack_10160 = (uint *)((longlong)puStack_10160 + uVar16);
-            *param_3 = (char)iVar6 + *param_3;
+            *dst = (char)iVar6 + *dst;
             puStack_10108 = puStack_10160;
           }
           else {
             uVar13 = uVar13 - 0xf;
-            *param_3 = *param_3 + '\x0f';
+            *dst = *dst + '\x0f';
             if (0x1fd < uVar13) {
               uVar9 = uVar13 / 0x1fe;
               uVar13 = uVar13 % 0x1fe;
@@ -5193,7 +5213,7 @@ LAB_1438a0061:
         }
       }
 LAB_1438a1d36:
-      if (param_8 != limitedDestSize) {
+      if (limit != limitedDestSize) {
         return 0;
       }
       goto LAB_1438a1d5b;
@@ -5274,7 +5294,7 @@ LAB_1438a1d36:
         if (puStack_100c8 < puStack_10178) break;
         lStack_100a0 = (longlong)puStack_10100 * 0x10;
         uVar29 = auStack_10088[(longlong)puStack_10100 * 4];
-        if (param_9 == 0) {
+        if (fullUpdate == 0) {
           if ((int)uVar29 < (int)auStack_10088[(longlong)puStack_10100 * 4 + 4]) goto LAB_1438a051d;
         }
         else if (((int)uVar29 < (int)auStack_10088[(longlong)puStack_10100 * 4 + 4]) ||
@@ -5287,7 +5307,7 @@ LAB_1438a051d:
           uStack_10190 = iVar6 - iVar30;
           uStack_10148 = piStack_10140->dictLimit;
           uStack_10170 = piStack_10140->lowLimit;
-          if (param_9 == 0) {
+          if (fullUpdate == 0) {
             piStack_10118 = (indyfs_LZ4HC_CCtx_internal *)0x0;
             uStack_10198 = uVar24 - iStack_10158;
             puVar21 = (ulonglong *)(puStack_10168 + uStack_10148);
@@ -5302,7 +5322,7 @@ LAB_1438a051d:
             uVar13 = 0;
             uVar16 = (ulonglong)piStack_10140->nextToUpdate;
             uVar29 = iVar6 - iVar30;
-            uStack_10194 = param_6;
+            uStack_10194 = nbSearches;
             if (piStack_10140->nextToUpdate < uVar29) {
               piVar26 = (int *)(puStack_10168 + uVar16);
               do {
@@ -5329,7 +5349,7 @@ LAB_1438a051d:
               do {
                 if (uStack_10194 == 0) break;
                 uStack_10194 = uStack_10194 - 1;
-                if ((param_11 == favorCompressionRatio) || (7 < uVar12 - uVar29)) {
+                if ((favorDecSpeed == favorCompressionRatio) || (7 < uVar12 - uVar29)) {
                   uVar12 = uStack_10190;
                   if (uVar29 < uStack_10148) {
                     puVar34 = (uint *)(puStack_10110 + uVar29);
@@ -5623,8 +5643,8 @@ LAB_1438a149b:
               } while (uStack_10170 <= uVar29);
             }
             iVar6 = (int)puStack_10138;
-            if (((param_10 == usingDictCtx) && (uStack_10194 != 0)) &&
-               (uVar12 - uStack_10170 < 0xffff)) {
+            if (((dict == usingDictCtx) && (uStack_10194 != 0)) && (uVar12 - uStack_10170 < 0xffff))
+            {
               lVar25 = (longlong)piStack_100d8->end - (longlong)piStack_100d8->base;
               uVar24 = piStack_100d8->hashTable[*puStack_10178 * -0x61c8864f >> 0x11];
               uVar12 = uStack_10194;
@@ -5733,7 +5753,7 @@ LAB_1438a16b7:
             puStack_10110 = (uchar *)uStack_100e8;
             if ((int)puStack_10128 < (int)uStack_10198) {
               uVar24 = uStack_10198;
-              if ((param_11 != favorCompressionRatio) &&
+              if ((favorDecSpeed != favorCompressionRatio) &&
                  (0x12 < (int)uStack_10198 && (int)uStack_10198 < 0x25)) {
                 uVar24 = 0x12;
               }
@@ -5756,7 +5776,7 @@ LAB_1438a16b7:
             uVar13 = 0;
             uVar29 = iVar6 - iVar30;
             uVar16 = (ulonglong)piStack_10140->nextToUpdate;
-            uStack_10188 = param_6;
+            uStack_10188 = nbSearches;
             if (piStack_10140->nextToUpdate < uVar29) {
               piVar26 = (int *)(puStack_10168 + uVar16);
               do {
@@ -5784,7 +5804,7 @@ LAB_1438a16b7:
               do {
                 if (uStack_10188 == 0) break;
                 uStack_10188 = uStack_10188 - 1;
-                if ((param_11 == favorCompressionRatio) || (7 < uStack_10190 - uVar29)) {
+                if ((favorDecSpeed == favorCompressionRatio) || (7 < uStack_10190 - uVar29)) {
                   uVar9 = (ulonglong)uVar29;
                   if (uVar29 < uStack_10148) {
                     uVar24 = uStack_10194;
@@ -6071,7 +6091,7 @@ LAB_1438a0bd7:
               } while (uStack_10170 <= uVar29);
             }
             uVar24 = uStack_10194;
-            if (((param_10 == usingDictCtx) && (uStack_10188 != 0)) &&
+            if (((dict == usingDictCtx) && (uStack_10188 != 0)) &&
                (uStack_10190 - uStack_10170 < 0xffff)) {
               lVar25 = (longlong)piStack_100d8->end - (longlong)piStack_100d8->base;
               uVar29 = piStack_100d8->hashTable[uVar16];
@@ -6157,8 +6177,8 @@ LAB_1438a0dcb:
             }
             puStack_10110 = (uchar *)uStack_100e0;
             if (3 < (int)uVar24) {
-              if ((param_11 != favorCompressionRatio) && (0x12 < (int)uVar24 && (int)uVar24 < 0x25))
-              {
+              if ((favorDecSpeed != favorCompressionRatio) &&
+                 (0x12 < (int)uVar24 && (int)uVar24 < 0x25)) {
                 uVar24 = 0x12;
               }
               uStack_100e0 = CONCAT44(uVar24,iVar6 - (int)puStack_10138);
@@ -6266,7 +6286,7 @@ LAB_1438a0dcb:
                   uVar7 = iVar30 + *(int *)((longlong)auStack_10088 + lStack_100a0);
                 }
                 if (((int)(uVar24 + 3) < (int)uVar11) ||
-                   ((int)uVar7 <= (int)(puVar34[-1] - param_11))) {
+                   ((int)uVar7 <= (int)(puVar34[-1] - favorDecSpeed))) {
                   if (lVar25 == lVar31) {
                     bVar3 = (int)uVar24 < (int)uVar11;
                     uVar24 = uVar29;
@@ -6332,7 +6352,7 @@ LAB_1438a1b20:
     iVar6 = 0;
     if (0 < (int)uVar24) {
       do {
-        param_3 = pcStack_10120;
+        dst = pcStack_10120;
         uVar29 = auStack_10088[(longlong)iVar6 * 4 + 2];
         if (uVar29 == 1) {
           puStack_10160 = (uint *)((longlong)puStack_10160 + 1);
@@ -6341,7 +6361,7 @@ LAB_1438a1b20:
           uVar24 = auStack_10088[(longlong)iVar6 * 4 + 1];
           pcVar36 = pcStack_10120 + 1;
           uVar16 = (longlong)puStack_10160 - (longlong)puStack_10108;
-          if ((param_8 != noLimit) && (pcStack_100f8 < pcVar36 + (uVar16 >> 8) + uVar16 + 8))
+          if ((limit != noLimit) && (pcStack_100f8 < pcVar36 + (uVar16 >> 8) + uVar16 + 8))
           goto LAB_1438a1d36;
           if (uVar16 < 0xf) {
             *pcStack_10120 = (char)uVar16 << 4;
@@ -6371,14 +6391,14 @@ LAB_1438a1b20:
           pcStack_10120 = pcVar37 + 2;
           *(short *)pcVar37 = (short)uVar24;
           uVar16 = (ulonglong)(int)(uVar29 - 4);
-          if ((param_8 != noLimit) && (pcStack_100f8 < pcStack_10120 + (uVar16 >> 8) + 6))
+          if ((limit != noLimit) && (pcStack_100f8 < pcStack_10120 + (uVar16 >> 8) + 6))
           goto LAB_1438a1d36;
           if (uVar16 < 0xf) {
-            *param_3 = (char)(uVar29 - 4) + *param_3;
+            *dst = (char)(uVar29 - 4) + *dst;
           }
           else {
             uVar16 = uVar16 - 0xf;
-            *param_3 = *param_3 + '\x0f';
+            *dst = *dst + '\x0f';
             if (0x1fd < uVar16) {
               uVar13 = uVar16 / 0x1fe;
               uVar16 = uVar16 % 0x1fe;
@@ -6406,7 +6426,7 @@ LAB_1438a1b20:
     }
   }
 LAB_1438a1d26:
-  param_3 = pcStack_10120;
+  dst = pcStack_10120;
   if (puStack_100c8 < puStack_10160) goto LAB_1438a1d5b;
   goto LAB_14389f79a;
 code_r0x0001438a0012:

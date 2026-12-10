@@ -4,8 +4,8 @@
 
 short * __cdecl
 silk_resampler_private_down_FIR_INTERPOL
-          (short *param_1,int *param_2,short *param_3,int param_4,int param_5,int param_6,
-          int param_7)
+          (short *out,int *buf,short *FIR_Coefs,int FIR_Order,int FIR_Fracs,int max_index_Q16,
+          int index_increment_Q16)
 
 {
   short *psVar1;
@@ -16,29 +16,29 @@ silk_resampler_private_down_FIR_INTERPOL
   short sVar6;
   int iVar7;
   
-  if (param_4 == 0x12) {
+  if (FIR_Order == 0x12) {
     iVar5 = 0;
-    if (0 < param_6) {
+    if (0 < max_index_Q16) {
       do {
-        piVar3 = param_2 + ((longlong)iVar5 >> 0x10);
-        iVar7 = (int)((ulonglong)(ushort)iVar5 * (longlong)(short)param_5 >> 0x10);
-        psVar1 = param_3 + iVar7 * 9;
-        lVar4 = (longlong)((param_5 - iVar7) * 9);
-        psVar2 = param_3 + lVar4 + -9;
+        piVar3 = buf + ((longlong)iVar5 >> 0x10);
+        iVar7 = (int)((ulonglong)(ushort)iVar5 * (longlong)(short)FIR_Fracs >> 0x10);
+        psVar1 = FIR_Coefs + iVar7 * 9;
+        lVar4 = (longlong)((FIR_Fracs - iVar7) * 9);
+        psVar2 = FIR_Coefs + lVar4 + -9;
         iVar7 = ((int)((ulonglong)((longlong)piVar3[0x11] * (longlong)*psVar2) >> 0x10) +
                  (int)((ulonglong)((longlong)psVar2[7] * (longlong)piVar3[10]) >> 0x10) +
                  (int)((ulonglong)((longlong)psVar2[5] * (longlong)piVar3[0xc]) >> 0x10) +
                  (int)((ulonglong)((longlong)piVar3[0xe] * (longlong)psVar2[3]) >> 0x10) +
-                 (int)((ulonglong)((longlong)piVar3[0xf] * (longlong)param_3[lVar4 + -7]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[8] * (longlong)piVar3[8]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[7] * (longlong)piVar3[7]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[6] * (longlong)piVar3[6]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[5] * (longlong)piVar3[5]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[4] * (longlong)piVar3[4]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[3] * (longlong)piVar3[3]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[2] * (longlong)piVar3[2]) >> 0x10) +
-                 (int)((ulonglong)((longlong)psVar1[1] * (longlong)piVar3[1]) >> 0x10) +
-                 (int)((ulonglong)((longlong)*psVar1 * (longlong)*piVar3) >> 0x10) +
+                 (int)((ulonglong)((longlong)piVar3[0xf] * (longlong)FIR_Coefs[lVar4 + -7]) >> 0x10)
+                 + (int)((ulonglong)((longlong)psVar1[8] * (longlong)piVar3[8]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[7] * (longlong)piVar3[7]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[6] * (longlong)piVar3[6]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[5] * (longlong)piVar3[5]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[4] * (longlong)piVar3[4]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[3] * (longlong)piVar3[3]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[2] * (longlong)piVar3[2]) >> 0x10) +
+                   (int)((ulonglong)((longlong)psVar1[1] * (longlong)piVar3[1]) >> 0x10) +
+                   (int)((ulonglong)((longlong)*psVar1 * (longlong)*piVar3) >> 0x10) +
                  (int)((ulonglong)((longlong)piVar3[0x10] * (longlong)psVar2[1]) >> 0x10) +
                  (int)((ulonglong)((longlong)psVar2[4] * (longlong)piVar3[0xd]) >> 0x10) +
                  (int)((ulonglong)((longlong)psVar2[6] * (longlong)piVar3[0xb]) >> 0x10) +
@@ -53,42 +53,42 @@ silk_resampler_private_down_FIR_INTERPOL
         else {
           sVar6 = 0x7fff;
         }
-        iVar5 = iVar5 + param_7;
-        *param_1 = sVar6;
-        param_1 = param_1 + 1;
-      } while (iVar5 < param_6);
+        iVar5 = iVar5 + index_increment_Q16;
+        *out = sVar6;
+        out = out + 1;
+      } while (iVar5 < max_index_Q16);
     }
   }
-  else if (param_4 == 0x18) {
+  else if (FIR_Order == 0x18) {
     iVar5 = 0;
-    if (0 < param_6) {
+    if (0 < max_index_Q16) {
       do {
-        piVar3 = param_2 + ((longlong)iVar5 >> 0x10);
+        piVar3 = buf + ((longlong)iVar5 >> 0x10);
         iVar7 = ((int)((ulonglong)
-                       ((longlong)(param_2[((longlong)iVar5 >> 0x10) + 0xc] + piVar3[0xb]) *
-                       (longlong)param_3[0xb]) >> 0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0xe] + piVar3[9]) * (longlong)param_3[9]) >>
+                       ((longlong)(buf[((longlong)iVar5 >> 0x10) + 0xc] + piVar3[0xb]) *
+                       (longlong)FIR_Coefs[0xb]) >> 0x10) +
+                 (int)((ulonglong)((longlong)(piVar3[0xe] + piVar3[9]) * (longlong)FIR_Coefs[9]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x10] + piVar3[7]) * (longlong)param_3[7]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x10] + piVar3[7]) * (longlong)FIR_Coefs[7]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x12] + piVar3[5]) * (longlong)param_3[5]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x12] + piVar3[5]) * (longlong)FIR_Coefs[5]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x14] + piVar3[3]) * (longlong)param_3[3]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x14] + piVar3[3]) * (longlong)FIR_Coefs[3]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x16] + piVar3[1]) * (longlong)param_3[1]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x16] + piVar3[1]) * (longlong)FIR_Coefs[1]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0xd] + piVar3[10]) * (longlong)param_3[10]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0xd] + piVar3[10]) * (longlong)FIR_Coefs[10])
+                      >> 0x10) +
+                 (int)((ulonglong)((longlong)(piVar3[0xf] + piVar3[8]) * (longlong)FIR_Coefs[8]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0xf] + piVar3[8]) * (longlong)param_3[8]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x11] + piVar3[6]) * (longlong)FIR_Coefs[6]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x11] + piVar3[6]) * (longlong)param_3[6]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x13] + piVar3[4]) * (longlong)FIR_Coefs[4]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x13] + piVar3[4]) * (longlong)param_3[4]) >>
+                 (int)((ulonglong)((longlong)(piVar3[0x15] + piVar3[2]) * (longlong)FIR_Coefs[2]) >>
                       0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x15] + piVar3[2]) * (longlong)param_3[2]) >>
-                      0x10) +
-                 (int)((ulonglong)((longlong)(piVar3[0x17] + *piVar3) * (longlong)*param_3) >> 0x10)
-                >> 5) + 1 >> 1;
+                 (int)((ulonglong)((longlong)(piVar3[0x17] + *piVar3) * (longlong)*FIR_Coefs) >>
+                      0x10) >> 5) + 1 >> 1;
         if (iVar7 < 0x8000) {
           sVar6 = (short)iVar7;
           if (iVar7 < -0x8000) {
@@ -98,52 +98,53 @@ silk_resampler_private_down_FIR_INTERPOL
         else {
           sVar6 = 0x7fff;
         }
-        *param_1 = sVar6;
-        iVar5 = iVar5 + param_7;
-        param_1 = param_1 + 1;
-      } while (iVar5 < param_6);
-      return param_1;
+        *out = sVar6;
+        iVar5 = iVar5 + index_increment_Q16;
+        out = out + 1;
+      } while (iVar5 < max_index_Q16);
+      return out;
     }
   }
-  else if ((param_4 == 0x24) && (iVar5 = 0, 0 < param_6)) {
+  else if ((FIR_Order == 0x24) && (iVar5 = 0, 0 < max_index_Q16)) {
     do {
-      piVar3 = param_2 + ((longlong)iVar5 >> 0x10);
+      piVar3 = buf + ((longlong)iVar5 >> 0x10);
       iVar7 = ((int)((ulonglong)
-                     ((longlong)(param_2[((longlong)iVar5 >> 0x10) + 0x14] + piVar3[0xf]) *
-                     (longlong)param_3[0xf]) >> 0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x16] + piVar3[0xd]) * (longlong)param_3[0xd]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x18] + piVar3[0xb]) * (longlong)param_3[0xb]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x1a] + piVar3[9]) * (longlong)param_3[9]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x1c] + piVar3[7]) * (longlong)param_3[7]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x1e] + piVar3[5]) * (longlong)param_3[5]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x20] + piVar3[3]) * (longlong)param_3[3]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x22] + piVar3[1]) * (longlong)param_3[1]) >>
-                    0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x12] + piVar3[0x11]) * (longlong)param_3[0x11])
+                     ((longlong)(buf[((longlong)iVar5 >> 0x10) + 0x14] + piVar3[0xf]) *
+                     (longlong)FIR_Coefs[0xf]) >> 0x10) +
+               (int)((ulonglong)((longlong)(piVar3[0x16] + piVar3[0xd]) * (longlong)FIR_Coefs[0xd])
                     >> 0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x13] + piVar3[0x10]) * (longlong)param_3[0x10])
+               (int)((ulonglong)((longlong)(piVar3[0x18] + piVar3[0xb]) * (longlong)FIR_Coefs[0xb])
                     >> 0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x15] + piVar3[0xe]) * (longlong)param_3[0xe]) >>
+               (int)((ulonglong)((longlong)(piVar3[0x1a] + piVar3[9]) * (longlong)FIR_Coefs[9]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x17] + piVar3[0xc]) * (longlong)param_3[0xc]) >>
+               (int)((ulonglong)((longlong)(piVar3[0x1c] + piVar3[7]) * (longlong)FIR_Coefs[7]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x19] + piVar3[10]) * (longlong)param_3[10]) >>
+               (int)((ulonglong)((longlong)(piVar3[0x1e] + piVar3[5]) * (longlong)FIR_Coefs[5]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x1b] + piVar3[8]) * (longlong)param_3[8]) >>
+               (int)((ulonglong)((longlong)(piVar3[0x20] + piVar3[3]) * (longlong)FIR_Coefs[3]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x1d] + piVar3[6]) * (longlong)param_3[6]) >>
+               (int)((ulonglong)((longlong)(piVar3[0x22] + piVar3[1]) * (longlong)FIR_Coefs[1]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x1f] + piVar3[4]) * (longlong)param_3[4]) >>
+               (int)((ulonglong)
+                     ((longlong)(piVar3[0x12] + piVar3[0x11]) * (longlong)FIR_Coefs[0x11]) >> 0x10)
+               + (int)((ulonglong)
+                       ((longlong)(piVar3[0x13] + piVar3[0x10]) * (longlong)FIR_Coefs[0x10]) >> 0x10
+                      ) +
+               (int)((ulonglong)((longlong)(piVar3[0x15] + piVar3[0xe]) * (longlong)FIR_Coefs[0xe])
+                    >> 0x10) +
+               (int)((ulonglong)((longlong)(piVar3[0x17] + piVar3[0xc]) * (longlong)FIR_Coefs[0xc])
+                    >> 0x10) +
+               (int)((ulonglong)((longlong)(piVar3[0x19] + piVar3[10]) * (longlong)FIR_Coefs[10]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x21] + piVar3[2]) * (longlong)param_3[2]) >>
+               (int)((ulonglong)((longlong)(piVar3[0x1b] + piVar3[8]) * (longlong)FIR_Coefs[8]) >>
                     0x10) +
-               (int)((ulonglong)((longlong)(piVar3[0x23] + *piVar3) * (longlong)*param_3) >> 0x10)
+               (int)((ulonglong)((longlong)(piVar3[0x1d] + piVar3[6]) * (longlong)FIR_Coefs[6]) >>
+                    0x10) +
+               (int)((ulonglong)((longlong)(piVar3[0x1f] + piVar3[4]) * (longlong)FIR_Coefs[4]) >>
+                    0x10) +
+               (int)((ulonglong)((longlong)(piVar3[0x21] + piVar3[2]) * (longlong)FIR_Coefs[2]) >>
+                    0x10) +
+               (int)((ulonglong)((longlong)(piVar3[0x23] + *piVar3) * (longlong)*FIR_Coefs) >> 0x10)
               >> 5) + 1 >> 1;
       if (iVar7 < 0x8000) {
         sVar6 = (short)iVar7;
@@ -154,13 +155,13 @@ silk_resampler_private_down_FIR_INTERPOL
       else {
         sVar6 = 0x7fff;
       }
-      *param_1 = sVar6;
-      iVar5 = iVar5 + param_7;
-      param_1 = param_1 + 1;
-    } while (iVar5 < param_6);
-    return param_1;
+      *out = sVar6;
+      iVar5 = iVar5 + index_increment_Q16;
+      out = out + 1;
+    } while (iVar5 < max_index_Q16);
+    return out;
   }
-  return param_1;
+  return out;
 }
 
 
@@ -170,17 +171,16 @@ silk_resampler_private_down_FIR_INTERPOL
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-silk_resampler_private_down_FIR(void *param_1,short *param_2,short *param_3,int param_4)
+void __cdecl silk_resampler_private_down_FIR(void *SS,short *out,short *in,int inLen)
 
 {
-  int *_Dst;
+  int *buf;
   undefined4 uVar1;
   int iVar2;
   longlong lVar3;
   short *psVar4;
   longlong lVar5;
-  void *_Dst_00;
+  void *_Dst;
   ulonglong uVar6;
   ulonglong uVar7;
   int iVar8;
@@ -193,53 +193,52 @@ silk_resampler_private_down_FIR(void *param_1,short *param_2,short *param_3,int 
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)local_48;
-  iVar8 = *(int *)((longlong)param_1 + 0x114);
-  uVar6 = (longlong)(*(int *)((longlong)param_1 + 0x10c) + iVar8) * 4;
+  iVar8 = *(int *)((longlong)SS + 0x114);
+  uVar6 = (longlong)(*(int *)((longlong)SS + 0x10c) + iVar8) * 4;
   uVar7 = uVar6 + 0xf;
   if (uVar7 <= uVar6) {
     uVar7 = 0xffffffffffffff0;
   }
   auStack_90[0] = 0x14352107f;
   lVar5 = -(uVar7 & 0xfffffffffffffff0);
-  _Dst = (int *)((longlong)local_48 + lVar5);
-  local_40 = param_2;
-  local_38 = (void *)((longlong)param_1 + 0x18);
+  buf = (int *)((longlong)local_48 + lVar5);
+  local_40 = out;
+  local_38 = (void *)((longlong)SS + 0x18);
   *(undefined8 *)((longlong)auStack_90 + lVar5) = 0x1435210a1;
-  memcpy(_Dst,(void *)((longlong)param_1 + 0x18),(longlong)iVar8 << 2);
-  lVar3 = *(longlong *)((longlong)param_1 + 0x128);
-  uVar1 = *(undefined4 *)((longlong)param_1 + 0x110);
+  memcpy(buf,(void *)((longlong)SS + 0x18),(longlong)iVar8 << 2);
+  lVar3 = *(longlong *)((longlong)SS + 0x128);
+  uVar1 = *(undefined4 *)((longlong)SS + 0x110);
   while( true ) {
-    psVar4 = *(short **)((longlong)param_1 + 0x128);
-    iVar8 = param_4;
-    if (*(int *)((longlong)param_1 + 0x10c) <= param_4) {
-      iVar8 = *(int *)((longlong)param_1 + 0x10c);
+    psVar4 = *(short **)((longlong)SS + 0x128);
+    iVar8 = inLen;
+    if (*(int *)((longlong)SS + 0x10c) <= inLen) {
+      iVar8 = *(int *)((longlong)SS + 0x10c);
     }
-    iVar2 = *(int *)((longlong)param_1 + 0x114);
+    iVar2 = *(int *)((longlong)SS + 0x114);
     *(int *)((longlong)aiStack_68 + lVar5) = iVar8;
     *(undefined8 *)((longlong)auStack_90 + lVar5) = 0x1435210df;
-    silk_resampler_private_AR2
-              (param_1,_Dst + iVar2,param_3,psVar4,*(int *)((longlong)aiStack_68 + lVar5));
+    silk_resampler_private_AR2(SS,buf + iVar2,in,psVar4,*(int *)((longlong)aiStack_68 + lVar5));
     psVar4 = local_40;
-    iVar2 = *(int *)((longlong)param_1 + 0x114);
+    iVar2 = *(int *)((longlong)SS + 0x114);
     *(undefined4 *)((longlong)aiStack_68 + lVar5 + 0x10) = uVar1;
     *(int *)((longlong)aiStack_68 + lVar5 + 8) = iVar8 << 0x10;
-    *(undefined4 *)((longlong)aiStack_68 + lVar5) = *(undefined4 *)((longlong)param_1 + 0x118);
+    *(undefined4 *)((longlong)aiStack_68 + lVar5) = *(undefined4 *)((longlong)SS + 0x118);
     *(undefined8 *)((longlong)auStack_90 + lVar5) = 0x14352110e;
     local_40 = silk_resampler_private_down_FIR_INTERPOL
-                         (psVar4,_Dst,(short *)(lVar3 + 4),iVar2,
+                         (psVar4,buf,(short *)(lVar3 + 4),iVar2,
                           *(int *)((longlong)aiStack_68 + lVar5),
                           *(int *)((longlong)aiStack_68 + lVar5 + 8),
                           *(int *)((longlong)aiStack_68 + lVar5 + 0x10));
-    _Dst_00 = local_38;
-    param_4 = param_4 - iVar8;
-    _Size = (longlong)*(int *)((longlong)param_1 + 0x114) << 2;
-    param_3 = param_3 + iVar8;
-    if (param_4 < 2) break;
+    _Dst = local_38;
+    inLen = inLen - iVar8;
+    _Size = (longlong)*(int *)((longlong)SS + 0x114) << 2;
+    in = in + iVar8;
+    if (inLen < 2) break;
     *(undefined8 *)((longlong)auStack_90 + lVar5) = 0x143521139;
-    memcpy(_Dst,_Dst + iVar8,_Size);
+    memcpy(buf,buf + iVar8,_Size);
   }
   *(undefined8 *)((longlong)auStack_90 + lVar5) = 0x143521147;
-  memcpy(_Dst_00,_Dst + iVar8,_Size);
+  memcpy(_Dst,buf + iVar8,_Size);
   *(undefined8 *)((longlong)auStack_90 + lVar5) = 0x143521153;
   return;
 }

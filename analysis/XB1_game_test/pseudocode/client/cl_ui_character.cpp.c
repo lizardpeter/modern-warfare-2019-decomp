@@ -18,11 +18,11 @@ void __cdecl CL_UICharacter_Reset(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UICharacter_Reset(LocalClientNum_t param_1)
+void __cdecl CL_UICharacter_Reset(LocalClientNum_t localClientNum)
 
 {
-  memset(&s_clientCharacterState[(int)param_1][0].field_0x2,0,0x17b5e);
-  s_clientCharacterState[(int)param_1][0].entityNum = -1;
+  memset(&s_clientCharacterState[(int)localClientNum][0].field_0x2,0,0x17b5e);
+  s_clientCharacterState[(int)localClientNum][0].entityNum = -1;
   return;
 }
 
@@ -31,24 +31,24 @@ void __cdecl CL_UICharacter_Reset(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-UICharacterState * __cdecl CL_UICharacter_GetState(LocalClientNum_t param_1,uint param_2)
+UICharacterState * __cdecl CL_UICharacter_GetState(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x23,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  return s_clientCharacterState[(int)param_1] + param_2;
+  return s_clientCharacterState[(int)localClientNum] + clientIndex;
 }
 
 
@@ -57,47 +57,49 @@ UICharacterState * __cdecl CL_UICharacter_GetState(LocalClientNum_t param_1,uint
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_UICharacter_SetCharacterModels(LocalClientNum_t param_1,uint param_2,char **param_3,uint param_4)
+CL_UICharacter_SetCharacterModels
+          (LocalClientNum_t localClientNum,uint clientIndex,char **models,uint modelCount)
 
 {
   ulonglong uVar1;
-  UICharacterModelState *pUVar2;
+  UICharacterModelState *dest;
   
-  uVar1 = (ulonglong)param_4;
-  if (param_3 == (char **)0x0) {
+  uVar1 = (ulonglong)modelCount;
+  if (models == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x2b,
                        ASSERT_TYPE_ASSERT,"(models)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x2c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  if (param_4 < 9) {
-    pUVar2 = &s_clientCharacterState[(int)param_1][param_2].modelState;
-    s_clientCharacterState[(int)param_1][param_2].modelState.bodyPartModelCount = param_4;
-    DebugWipe(pUVar2,0x200);
-    if (param_4 != 0) {
+  if (modelCount < 9) {
+    dest = &s_clientCharacterState[(int)localClientNum][clientIndex].modelState;
+    s_clientCharacterState[(int)localClientNum][clientIndex].modelState.bodyPartModelCount =
+         modelCount;
+    DebugWipe(dest,0x200);
+    if (modelCount != 0) {
       do {
-        if (**param_3 == '\0') {
+        if (**models == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",
                              0x39,ASSERT_TYPE_ASSERT,"(bodyPartModelName[0])",
                              "%s\n\tShould not have empty string for body part");
         }
-        Core_strcpy((char *)pUVar2,0x40,*param_3);
-        pUVar2 = (UICharacterModelState *)(pUVar2->bodyPartModels + 1);
-        param_3 = param_3 + 1;
+        Core_strcpy((char *)dest,0x40,*models);
+        dest = (UICharacterModelState *)(dest->bodyPartModels + 1);
+        models = models + 1;
         uVar1 = uVar1 - 1;
       } while (uVar1 != 0);
     }
@@ -115,45 +117,46 @@ CL_UICharacter_SetCharacterModels(LocalClientNum_t param_1,uint param_2,char **p
 
 void __cdecl
 CL_UICharacter_SetCharacterWeapons
-          (LocalClientNum_t param_1,uint param_2,char *param_3,char *param_4,char *param_5)
+          (LocalClientNum_t localClientNum,uint clientIndex,char *heldWeapon,char *stowWeapon,
+          char *accessoryWeapon)
 
 {
   char *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x44,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  pcVar1 = s_clientCharacterState[(int)param_1][param_2].modelState.heldWeapon;
-  if (param_3 == (char *)0x0) {
+  pcVar1 = s_clientCharacterState[(int)localClientNum][clientIndex].modelState.heldWeapon;
+  if (heldWeapon == (char *)0x0) {
     *pcVar1 = '\0';
   }
   else {
-    Core_strcpy(pcVar1,0x400,param_3);
+    Core_strcpy(pcVar1,0x400,heldWeapon);
   }
-  pcVar1 = s_clientCharacterState[(int)param_1][param_2].modelState.stowedWeapon;
-  if (param_4 == (char *)0x0) {
+  pcVar1 = s_clientCharacterState[(int)localClientNum][clientIndex].modelState.stowedWeapon;
+  if (stowWeapon == (char *)0x0) {
     *pcVar1 = '\0';
   }
   else {
-    Core_strcpy(pcVar1,0x400,param_4);
+    Core_strcpy(pcVar1,0x400,stowWeapon);
   }
-  pcVar1 = s_clientCharacterState[(int)param_1][param_2].modelState.accessoryWeapon;
-  if (param_5 == (char *)0x0) {
+  pcVar1 = s_clientCharacterState[(int)localClientNum][clientIndex].modelState.accessoryWeapon;
+  if (accessoryWeapon == (char *)0x0) {
     *pcVar1 = '\0';
   }
   else {
-    Core_strcpy(pcVar1,0x400,param_5);
+    Core_strcpy(pcVar1,0x400,accessoryWeapon);
   }
   return;
 }
@@ -164,24 +167,26 @@ CL_UICharacter_SetCharacterWeapons
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_UICharacter_SetCharacterWeaponVisible(LocalClientNum_t param_1,uint param_2,bool param_3)
+CL_UICharacter_SetCharacterWeaponVisible
+          (LocalClientNum_t localClientNum,uint clientIndex,bool isHeldWeaponVisible)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((ulonglong)param_2 + (longlong)(int)param_1 * 0x14) * 0x12f8 + 0x150b69495) = !param_3;
+  *(bool *)(((ulonglong)clientIndex + (longlong)(int)localClientNum * 0x14) * 0x12f8 + 0x150b69495)
+       = !isHeldWeaponVisible;
   return;
 }
 
@@ -190,24 +195,26 @@ CL_UICharacter_SetCharacterWeaponVisible(LocalClientNum_t param_1,uint param_2,b
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UICharacter_SetCharacterAkimbo(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UICharacter_SetCharacterAkimbo(LocalClientNum_t localClientNum,uint clientIndex,bool useAkimbo)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x66,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((ulonglong)param_2 + (longlong)(int)param_1 * 0x14) * 0x12f8 + 0x150b69494) = param_3;
+  *(bool *)(((ulonglong)clientIndex + (longlong)(int)localClientNum * 0x14) * 0x12f8 + 0x150b69494)
+       = useAkimbo;
   return;
 }
 
@@ -217,26 +224,26 @@ void __cdecl CL_UICharacter_SetCharacterAkimbo(LocalClientNum_t param_1,uint par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_UICharacter_SetCharacterOffset(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+CL_UICharacter_SetCharacterOffset(LocalClientNum_t localClientNum,uint clientIndex,vec3_t *position)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x71,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  s_clientCharacterState[(int)param_1][param_2].poseState.offset.v[0] = param_3->v[0];
-  s_clientCharacterState[(int)param_1][param_2].poseState.offset.v[1] = param_3->v[1];
-  s_clientCharacterState[(int)param_1][param_2].poseState.offset.v[2] = param_3->v[2];
+  s_clientCharacterState[(int)localClientNum][clientIndex].poseState.offset.v[0] = position->v[0];
+  s_clientCharacterState[(int)localClientNum][clientIndex].poseState.offset.v[1] = position->v[1];
+  s_clientCharacterState[(int)localClientNum][clientIndex].poseState.offset.v[2] = position->v[2];
   return;
 }
 
@@ -246,26 +253,27 @@ CL_UICharacter_SetCharacterOffset(LocalClientNum_t param_1,uint param_2,vec3_t *
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_UICharacter_SetCharacterRotation(LocalClientNum_t param_1,uint param_2,vec3_t *param_3)
+CL_UICharacter_SetCharacterRotation
+          (LocalClientNum_t localClientNum,uint clientIndex,vec3_t *rotation)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  s_clientCharacterState[(int)param_1][param_2].poseState.rotation.v[0] = param_3->v[0];
-  s_clientCharacterState[(int)param_1][param_2].poseState.rotation.v[1] = param_3->v[1];
-  s_clientCharacterState[(int)param_1][param_2].poseState.rotation.v[2] = param_3->v[2];
+  s_clientCharacterState[(int)localClientNum][clientIndex].poseState.rotation.v[0] = rotation->v[0];
+  s_clientCharacterState[(int)localClientNum][clientIndex].poseState.rotation.v[1] = rotation->v[1];
+  s_clientCharacterState[(int)localClientNum][clientIndex].poseState.rotation.v[2] = rotation->v[2];
   return;
 }
 
@@ -274,24 +282,26 @@ CL_UICharacter_SetCharacterRotation(LocalClientNum_t param_1,uint param_2,vec3_t
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UICharacter_SetCharacterVisible(LocalClientNum_t param_1,uint param_2,bool param_3)
+void __cdecl
+CL_UICharacter_SetCharacterVisible(LocalClientNum_t localClientNum,uint clientIndex,bool isVisible)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x87,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  *(bool *)(((ulonglong)param_2 + (longlong)(int)param_1 * 0x14) * 0x12f8 + 0x150b69496) = !param_3;
+  *(bool *)(((ulonglong)clientIndex + (longlong)(int)localClientNum * 0x14) * 0x12f8 + 0x150b69496)
+       = !isVisible;
   return;
 }
 
@@ -302,49 +312,49 @@ void __cdecl CL_UICharacter_SetCharacterVisible(LocalClientNum_t param_1,uint pa
 
 void __cdecl
 CL_UICharacter_SetAnimItem
-          (LocalClientNum_t param_1,uint param_2,uint param_3,char *param_4,char *param_5,
-          float param_6,float param_7)
+          (LocalClientNum_t localClientNum,uint clientIndex,uint itemIndex,char *animName,
+          char *startNote,float blendTime,float startTime)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
-  longlong lVar3;
+  char *dest;
+  ulonglong uVar1;
+  longlong lVar2;
   
-  uVar2 = (ulonglong)param_2;
-  lVar3 = (longlong)(int)param_1;
-  if (param_4 == (char *)0x0) {
+  uVar1 = (ulonglong)clientIndex;
+  lVar2 = (longlong)(int)localClientNum;
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  if ((s_clientCharacterState[lVar3][uVar2].animState.animQueueStart <= param_3) &&
-     (param_3 <= s_clientCharacterState[lVar3][uVar2].animState.animQueueEnd - 1)) {
-    pcVar1 = (char *)((ulonglong)(param_3 & 7) * 0x88 +
-                     uVar2 * 0x12f8 + lVar3 * 0x17b60 + 0x150b681c8);
-    Core_strcpy(pcVar1,0x40,param_4);
-    I_strlwr(pcVar1);
-    if (param_5 == (char *)0x0) {
-      pcVar1[0x40] = '\0';
+  if ((s_clientCharacterState[lVar2][uVar1].animState.animQueueStart <= itemIndex) &&
+     (itemIndex <= s_clientCharacterState[lVar2][uVar1].animState.animQueueEnd - 1)) {
+    dest = (char *)((ulonglong)(itemIndex & 7) * 0x88 +
+                   uVar1 * 0x12f8 + lVar2 * 0x17b60 + 0x150b681c8);
+    Core_strcpy(dest,0x40,animName);
+    I_strlwr(dest);
+    if (startNote == (char *)0x0) {
+      dest[0x40] = '\0';
     }
     else {
-      Core_strcpy(pcVar1 + 0x40,0x40,param_5);
+      Core_strcpy(dest + 0x40,0x40,startNote);
     }
-    *(float *)(pcVar1 + 0x84) = param_7;
-    *(float *)(pcVar1 + 0x80) = param_6;
+    *(float *)(dest + 0x84) = startTime;
+    *(float *)(dest + 0x80) = blendTime;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -361,24 +371,27 @@ CL_UICharacter_SetAnimItem
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UICharacter_SetCurrentQueueIndex(LocalClientNum_t param_1,uint param_2,uint param_3)
+void __cdecl
+CL_UICharacter_SetCurrentQueueIndex
+          (LocalClientNum_t localClientNum,uint clientIndex,uint currentQueueIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xa9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  s_clientCharacterState[(int)param_1][param_2].animState.currentQueueIndex = param_3;
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.currentQueueIndex =
+       currentQueueIndex;
   return;
 }
 
@@ -387,24 +400,25 @@ void __cdecl CL_UICharacter_SetCurrentQueueIndex(LocalClientNum_t param_1,uint p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UICharacter_SetEntityNum(LocalClientNum_t param_1,uint param_2,short param_3)
+void __cdecl
+CL_UICharacter_SetEntityNum(LocalClientNum_t localClientNum,uint clientIndex,short entityNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  s_clientCharacterState[(int)param_1][param_2].entityNum = param_3;
+  s_clientCharacterState[(int)localClientNum][clientIndex].entityNum = entityNum;
   return;
 }
 
@@ -415,34 +429,36 @@ void __cdecl CL_UICharacter_SetEntityNum(LocalClientNum_t param_1,uint param_2,s
 
 void __cdecl
 CL_UICharacter_PlayCharacterAnim
-          (LocalClientNum_t param_1,uint param_2,char *param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,uint clientIndex,char *animName,float blendTime,
+          float startTime)
 
 {
-  uint uVar1;
+  uint itemIndex;
   
-  if (param_3 == (char *)0x0) {
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  uVar1 = s_clientCharacterState[(int)param_1][param_2].animState.animQueueEnd;
-  s_clientCharacterState[(int)param_1][param_2].animState.animQueueStart = uVar1;
-  s_clientCharacterState[(int)param_1][param_2].animState.animQueueEnd = uVar1 + 1;
-  CL_UICharacter_SetAnimItem(param_1,param_2,uVar1,param_3,(char *)0x0,param_4,param_5);
+  itemIndex = s_clientCharacterState[(int)localClientNum][clientIndex].animState.animQueueEnd;
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.animQueueStart = itemIndex;
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.animQueueEnd = itemIndex + 1;
+  CL_UICharacter_SetAnimItem
+            (localClientNum,clientIndex,itemIndex,animName,(char *)0x0,blendTime,startTime);
   return;
 }
 
@@ -453,34 +469,35 @@ CL_UICharacter_PlayCharacterAnim
 
 void __cdecl
 CL_UICharacter_QueueCharacterAnim
-          (LocalClientNum_t param_1,uint param_2,char *param_3,char *param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,uint clientIndex,char *animName,char *noteName,
+          float blendTime,float startTime)
 
 {
-  uint uVar1;
+  uint itemIndex;
   
-  if (param_3 == (char *)0x0) {
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  uVar1 = s_clientCharacterState[(int)param_1][param_2].animState.animQueueEnd;
-  s_clientCharacterState[(int)param_1][param_2].animState.animQueueEnd = uVar1 + 1;
-  CL_UICharacter_SetAnimItem(param_1,param_2,uVar1,param_3,param_4,param_5,param_6);
+  itemIndex = s_clientCharacterState[(int)localClientNum][clientIndex].animState.animQueueEnd;
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.animQueueEnd = itemIndex + 1;
+  CL_UICharacter_SetAnimItem
+            (localClientNum,clientIndex,itemIndex,animName,noteName,blendTime,startTime);
   return;
 }
 
@@ -489,23 +506,24 @@ CL_UICharacter_QueueCharacterAnim
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_UICharacter_ClearCharacterAnimQueue(LocalClientNum_t param_1,uint param_2)
+void __cdecl
+CL_UICharacter_ClearCharacterAnimQueue(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
   uint uVar1;
   ulonglong uVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)(int)param_1;
-  uVar2 = (ulonglong)param_2;
-  if (LOCAL_CLIENT_1 < param_1) {
+  lVar3 = (longlong)(int)localClientNum;
+  uVar2 = (ulonglong)clientIndex;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xde,
                        ASSERT_TYPE_ASSERT,
@@ -515,14 +533,14 @@ void __cdecl CL_UICharacter_ClearCharacterAnimQueue(LocalClientNum_t param_1,uin
   uVar1 = s_clientCharacterState[lVar3][uVar2].animState.animQueueEnd;
   s_clientCharacterState[lVar3][uVar2].animState.animQueueStart = uVar1;
   s_clientCharacterState[lVar3][uVar2].animState.animQueueEnd = uVar1 + 1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xff,
                        ASSERT_TYPE_ASSERT,
@@ -530,7 +548,8 @@ void __cdecl CL_UICharacter_ClearCharacterAnimQueue(LocalClientNum_t param_1,uin
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
   CL_UICharacter_SetAnimItem
-            (param_1,param_2,s_clientCharacterState[lVar3][uVar2].animState.animQueueStart,
+            (localClientNum,clientIndex,
+             s_clientCharacterState[lVar3][uVar2].animState.animQueueStart,
              (char *)((ulonglong)
                       (s_clientCharacterState[lVar3][uVar2].animState.currentQueueIndex & 7) * 0x88
                      + uVar2 * 0x12f8 + lVar3 * 0x17b60 + 0x150b681c8),(char *)0x0,0.0,0.0);
@@ -544,36 +563,40 @@ void __cdecl CL_UICharacter_ClearCharacterAnimQueue(LocalClientNum_t param_1,uin
 
 void __cdecl
 CL_UICharacter_PlayCharacterFacialAnim
-          (LocalClientNum_t param_1,uint param_2,char *param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,uint clientIndex,char *animName,float blendTime,
+          float startTime)
 
 {
-  UICharacterAnimItem *pUVar1;
+  UICharacterAnimItem *dest;
   
-  if (param_3 == (char *)0x0) {
+  if (animName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(animName)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xee,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  pUVar1 = &s_clientCharacterState[(int)param_1][param_2].animState.facialAnim;
-  Core_strcpy(pUVar1->animName,0x40,param_3);
-  I_strlwr(pUVar1->animName);
-  s_clientCharacterState[(int)param_1][param_2].animState.facialAnim.blendTime = param_4;
-  s_clientCharacterState[(int)param_1][param_2].animState.facialAnim.startTime = param_5;
-  s_clientCharacterState[(int)param_1][param_2].animState.facialAnim.startNoteName[0] = '\0';
+  dest = &s_clientCharacterState[(int)localClientNum][clientIndex].animState.facialAnim;
+  Core_strcpy(dest->animName,0x40,animName);
+  I_strlwr(dest->animName);
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.facialAnim.blendTime =
+       blendTime;
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.facialAnim.startTime =
+       startTime;
+  s_clientCharacterState[(int)localClientNum][clientIndex].animState.facialAnim.startNoteName[0] =
+       '\0';
   return;
 }
 
@@ -582,17 +605,17 @@ CL_UICharacter_PlayCharacterFacialAnim
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CL_UICharacter_GetCurrentAnimName(LocalClientNum_t param_1,uint param_2)
+char * __cdecl CL_UICharacter_GetCurrentAnimName(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0xff,
                        ASSERT_TYPE_ASSERT,
@@ -600,9 +623,10 @@ char * __cdecl CL_UICharacter_GetCurrentAnimName(LocalClientNum_t param_1,uint p
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
   return (char *)((ulonglong)
-                  (s_clientCharacterState[(int)param_1][param_2].animState.currentQueueIndex & 7) *
-                  0x88 + (ulonglong)param_2 * 0x12f8 + (longlong)(int)param_1 * 0x17b60 +
-                         0x150b681c8);
+                  (s_clientCharacterState[(int)localClientNum][clientIndex].animState.
+                   currentQueueIndex & 7) * 0x88 +
+                 (ulonglong)clientIndex * 0x12f8 + (longlong)(int)localClientNum * 0x17b60 +
+                 0x150b681c8);
 }
 
 
@@ -610,31 +634,33 @@ char * __cdecl CL_UICharacter_GetCurrentAnimName(LocalClientNum_t param_1,uint p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-char * __cdecl CL_UICharacter_GetCharacterModel(LocalClientNum_t param_1,uint param_2,uint param_3)
+char * __cdecl
+CL_UICharacter_GetCharacterModel(LocalClientNum_t localClientNum,uint clientIndex,uint modelIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  if (7 < param_3) {
+  if (7 < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( modelIndex ) < (unsigned)( 8 )",
                        "modelIndex doesn\'t index CLIENT_CHARACTER_MAX_BODY_MODELS\n\t%i not in [0, %i)"
                       );
   }
-  return s_clientCharacterState[(int)param_1][param_2].modelState.bodyPartModels[param_3];
+  return s_clientCharacterState[(int)localClientNum][clientIndex].modelState.bodyPartModels
+         [modelIndex];
 }
 
 
@@ -642,23 +668,23 @@ char * __cdecl CL_UICharacter_GetCharacterModel(LocalClientNum_t param_1,uint pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-short __cdecl CL_UICharacter_GetEntityNum(LocalClientNum_t param_1,uint param_2)
+short __cdecl CL_UICharacter_GetEntityNum(LocalClientNum_t localClientNum,uint clientIndex)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_character.cpp",0x119,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( MAX_UI_CLIENT_CHARACTERS )",
                        "clientIndex doesn\'t index MAX_UI_CLIENT_CHARACTERS\n\t%i not in [0, %i)");
   }
-  return s_clientCharacterState[(int)param_1][param_2].entityNum;
+  return s_clientCharacterState[(int)localClientNum][clientIndex].entityNum;
 }
 

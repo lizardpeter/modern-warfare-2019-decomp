@@ -63,12 +63,12 @@ void __thiscall CgMLGSpectator::~CgMLGSpectator(CgMLGSpectator *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-CgMLGSpectator * __cdecl CgMLGSpectator::GetMLGSpectator(LocalClientNum_t param_1)
+CgMLGSpectator * __cdecl CgMLGSpectator::GetMLGSpectator(LocalClientNum_t localClientNum)
 
 {
   CgGlobalsMP *pCVar1;
   
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   return (CgMLGSpectator *)pCVar1->_padding_;
 }
 
@@ -99,10 +99,10 @@ int __thiscall CgMLGSpectator::GetOutlineViewmodel(CgMLGSpectator *this)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetOutlinePlayers(CgMLGSpectator *this,int param_1)
+void __thiscall CgMLGSpectator::SetOutlinePlayers(CgMLGSpectator *this,int outlinePlayers)
 
 {
-  this->m_outlineMLGPlayers = param_1;
+  this->m_outlineMLGPlayers = outlinePlayers;
   return;
 }
 
@@ -111,10 +111,10 @@ void __thiscall CgMLGSpectator::SetOutlinePlayers(CgMLGSpectator *this,int param
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetOutlineViewmodel(CgMLGSpectator *this,int param_1)
+void __thiscall CgMLGSpectator::SetOutlineViewmodel(CgMLGSpectator *this,int outlineViewmodel)
 
 {
-  this->m_outlineMLGViewmodel = param_1;
+  this->m_outlineMLGViewmodel = outlineViewmodel;
   return;
 }
 
@@ -124,10 +124,10 @@ void __thiscall CgMLGSpectator::SetOutlineViewmodel(CgMLGSpectator *this,int par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMLGSpectator::SetOutlineColorMode(CgMLGSpectator *this,PlayerOutlineColorMode param_1)
+CgMLGSpectator::SetOutlineColorMode(CgMLGSpectator *this,PlayerOutlineColorMode outlineColorMode)
 
 {
-  this->m_outlineMLGColorMode = param_1;
+  this->m_outlineMLGColorMode = outlineColorMode;
   return;
 }
 
@@ -137,10 +137,10 @@ CgMLGSpectator::SetOutlineColorMode(CgMLGSpectator *this,PlayerOutlineColorMode 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMLGSpectator::SetOutlineViewMode(CgMLGSpectator *this,PlayerOutlineViewMode param_1)
+CgMLGSpectator::SetOutlineViewMode(CgMLGSpectator *this,PlayerOutlineViewMode outlineViewMode)
 
 {
-  this->m_outlineMLGViewMode = param_1;
+  this->m_outlineMLGViewMode = outlineViewMode;
   return;
 }
 
@@ -160,10 +160,10 @@ int __thiscall CgMLGSpectator::GetHighlightClientNum(CgMLGSpectator *this)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetHighlightClientNum(CgMLGSpectator *this,int param_1)
+void __thiscall CgMLGSpectator::SetHighlightClientNum(CgMLGSpectator *this,int clientIndex)
 
 {
-  this->m_MLGMinimapHighlightClientNum = param_1;
+  this->m_MLGMinimapHighlightClientNum = clientIndex;
   return;
 }
 
@@ -183,15 +183,15 @@ team_t __thiscall CgMLGSpectator::GetTeam(CgMLGSpectator *this)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetTeam(CgMLGSpectator *this,team_t param_1)
+void __thiscall CgMLGSpectator::SetTeam(CgMLGSpectator *this,team_t team)
 
 {
   int iVar1;
   undefined3 in_register_00000011;
   
   iVar1 = 2;
-  if (CONCAT31(in_register_00000011,param_1) != 0xc9) {
-    iVar1 = CONCAT31(in_register_00000011,param_1);
+  if (CONCAT31(in_register_00000011,team) != 0xc9) {
+    iVar1 = CONCAT31(in_register_00000011,team);
   }
   *(int *)this = iVar1;
   return;
@@ -217,16 +217,16 @@ void __thiscall CgMLGSpectator::SetTeam(CgMLGSpectator *this,team_t param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 MLGSpectatorClientInfo * __thiscall
-CgMLGSpectator::GetMLGSpectatorClientInfo(CgMLGSpectator *this,int param_1)
+CgMLGSpectator::GetMLGSpectatorClientInfo(CgMLGSpectator *this,int clientIndex)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo + param_1;
+  return this->m_mlgSpectatorClientInfo + clientIndex;
 }
 
 
@@ -234,10 +234,11 @@ CgMLGSpectator::GetMLGSpectatorClientInfo(CgMLGSpectator *this,int param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetClientLoadoutDirty(CgMLGSpectator *this,int param_1,int param_2)
+void __thiscall
+CgMLGSpectator::SetClientLoadoutDirty(CgMLGSpectator *this,int clientIndex,int isDirty)
 
 {
-  this->m_loadoutDirty[param_1] = param_2 != 0;
+  this->m_loadoutDirty[clientIndex] = isDirty != 0;
   return;
 }
 
@@ -246,10 +247,10 @@ void __thiscall CgMLGSpectator::SetClientLoadoutDirty(CgMLGSpectator *this,int p
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsClientLoadoutDirty(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsClientLoadoutDirty(CgMLGSpectator *this,int clientNum)
 
 {
-  return (int)this->m_loadoutDirty[param_1];
+  return (int)this->m_loadoutDirty[clientNum];
 }
 
 
@@ -259,7 +260,7 @@ int __thiscall CgMLGSpectator::IsClientLoadoutDirty(CgMLGSpectator *this,int par
 
 void __thiscall
 CgMLGSpectator::SetMLGSpectatorClientInfo
-          (CgMLGSpectator *this,int param_1,MLGSpectatorClientInfo *param_2)
+          (CgMLGSpectator *this,int clientIndex,MLGSpectatorClientInfo *mlgSpectatorClientInfo)
 
 {
   MLGSpectatorClientInfo *pMVar1;
@@ -271,70 +272,73 @@ CgMLGSpectator::SetMLGSpectatorClientInfo
   uchar uVar7;
   undefined2 uVar8;
   
-  iVar4 = param_2->damageDone;
-  iVar5 = param_2->killstreakPoints;
-  iVar6 = param_2->killstreakIndexes[0];
-  pMVar1 = this->m_mlgSpectatorClientInfo + param_1;
-  pMVar1->mlgMessageSent = param_2->mlgMessageSent;
+  iVar4 = mlgSpectatorClientInfo->damageDone;
+  iVar5 = mlgSpectatorClientInfo->killstreakPoints;
+  iVar6 = mlgSpectatorClientInfo->killstreakIndexes[0];
+  pMVar1 = this->m_mlgSpectatorClientInfo + clientIndex;
+  pMVar1->mlgMessageSent = mlgSpectatorClientInfo->mlgMessageSent;
   pMVar1->damageDone = iVar4;
   pMVar1->killstreakPoints = iVar5;
   pMVar1->killstreakIndexes[0] = iVar6;
-  uVar2 = *(undefined8 *)(param_2->killstreakIndexes + 3);
-  *(undefined8 *)(pMVar1->killstreakIndexes + 1) = *(undefined8 *)(param_2->killstreakIndexes + 1);
+  uVar2 = *(undefined8 *)(mlgSpectatorClientInfo->killstreakIndexes + 3);
+  *(undefined8 *)(pMVar1->killstreakIndexes + 1) =
+       *(undefined8 *)(mlgSpectatorClientInfo->killstreakIndexes + 1);
   *(undefined8 *)(pMVar1->killstreakIndexes + 3) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->killstreakAvailability + 3);
+  uVar2 = *(undefined8 *)(mlgSpectatorClientInfo->killstreakAvailability + 3);
   *(undefined8 *)(pMVar1->killstreakAvailability + 1) =
-       *(undefined8 *)(param_2->killstreakAvailability + 1);
+       *(undefined8 *)(mlgSpectatorClientInfo->killstreakAvailability + 1);
   *(undefined8 *)(pMVar1->killstreakAvailability + 3) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->outClipAmmo + 1);
-  *(undefined8 *)(pMVar1->inClipAmmo + 1) = *(undefined8 *)(param_2->inClipAmmo + 1);
+  uVar2 = *(undefined8 *)(mlgSpectatorClientInfo->outClipAmmo + 1);
+  *(undefined8 *)(pMVar1->inClipAmmo + 1) = *(undefined8 *)(mlgSpectatorClientInfo->inClipAmmo + 1);
   *(undefined8 *)(pMVar1->outClipAmmo + 1) = uVar2;
-  iVar4 = param_2->currentWeaponUsed;
-  iVar5 = param_2->powerPrimaryProgress;
-  iVar6 = param_2->powerSecondaryProgress;
-  pMVar1->powerSecondaryAmmo = param_2->powerSecondaryAmmo;
+  iVar4 = mlgSpectatorClientInfo->currentWeaponUsed;
+  iVar5 = mlgSpectatorClientInfo->powerPrimaryProgress;
+  iVar6 = mlgSpectatorClientInfo->powerSecondaryProgress;
+  pMVar1->powerSecondaryAmmo = mlgSpectatorClientInfo->powerSecondaryAmmo;
   pMVar1->currentWeaponUsed = iVar4;
   pMVar1->powerPrimaryProgress = iVar5;
   pMVar1->powerSecondaryProgress = iVar6;
-  iVar4 = param_2->consecutiveKills;
-  iVar5 = param_2->superMeterProgress;
-  iVar6 = param_2->dominationPoint;
-  pMVar1->nextKillstreakCost = param_2->nextKillstreakCost;
+  iVar4 = mlgSpectatorClientInfo->consecutiveKills;
+  iVar5 = mlgSpectatorClientInfo->superMeterProgress;
+  iVar6 = mlgSpectatorClientInfo->dominationPoint;
+  pMVar1->nextKillstreakCost = mlgSpectatorClientInfo->nextKillstreakCost;
   pMVar1->consecutiveKills = iVar4;
   pMVar1->superMeterProgress = iVar5;
   pMVar1->dominationPoint = iVar6;
-  iVar4 = param_2->isNoteworthyKillstreakActive;
-  iVar5 = param_2->isSpecialActive;
-  iVar6 = param_2->isBeingRevived;
-  pMVar1->isGametypeVIP = param_2->isGametypeVIP;
+  iVar4 = mlgSpectatorClientInfo->isNoteworthyKillstreakActive;
+  iVar5 = mlgSpectatorClientInfo->isSpecialActive;
+  iVar6 = mlgSpectatorClientInfo->isBeingRevived;
+  pMVar1->isGametypeVIP = mlgSpectatorClientInfo->isGametypeVIP;
   pMVar1->isNoteworthyKillstreakActive = iVar4;
   pMVar1->isSpecialActive = iVar5;
   pMVar1->isBeingRevived = iVar6;
-  iVar4 = param_2->hasSpecialistBonus;
-  uVar2 = *(undefined8 *)param_2->weaponHandles;
-  pMVar1->isSpecialist = param_2->isSpecialist;
+  iVar4 = mlgSpectatorClientInfo->hasSpecialistBonus;
+  uVar2 = *(undefined8 *)mlgSpectatorClientInfo->weaponHandles;
+  pMVar1->isSpecialist = mlgSpectatorClientInfo->isSpecialist;
   pMVar1->hasSpecialistBonus = iVar4;
   *(undefined8 *)pMVar1->weaponHandles = uVar2;
-  uVar2 = *(undefined8 *)(param_2->loadoutIndicies + 2);
-  *(undefined8 *)pMVar1->loadoutIndicies = *(undefined8 *)param_2->loadoutIndicies;
+  uVar2 = *(undefined8 *)(mlgSpectatorClientInfo->loadoutIndicies + 2);
+  *(undefined8 *)pMVar1->loadoutIndicies = *(undefined8 *)mlgSpectatorClientInfo->loadoutIndicies;
   *(undefined8 *)(pMVar1->loadoutIndicies + 2) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->loadoutIndicies + 6);
-  *(undefined8 *)(pMVar1->loadoutIndicies + 4) = *(undefined8 *)(param_2->loadoutIndicies + 4);
+  uVar2 = *(undefined8 *)(mlgSpectatorClientInfo->loadoutIndicies + 6);
+  *(undefined8 *)(pMVar1->loadoutIndicies + 4) =
+       *(undefined8 *)(mlgSpectatorClientInfo->loadoutIndicies + 4);
   *(undefined8 *)(pMVar1->loadoutIndicies + 6) = uVar2;
-  uVar2 = *(undefined8 *)(param_2->loadoutIndicies + 10);
-  *(undefined8 *)(pMVar1->loadoutIndicies + 8) = *(undefined8 *)(param_2->loadoutIndicies + 8);
+  uVar2 = *(undefined8 *)(mlgSpectatorClientInfo->loadoutIndicies + 10);
+  *(undefined8 *)(pMVar1->loadoutIndicies + 8) =
+       *(undefined8 *)(mlgSpectatorClientInfo->loadoutIndicies + 8);
   *(undefined8 *)(pMVar1->loadoutIndicies + 10) = uVar2;
-  uVar2 = *(undefined8 *)&param_2->followDroneActive;
-  *(undefined8 *)pMVar1->extraPower = *(undefined8 *)param_2->extraPower;
+  uVar2 = *(undefined8 *)&mlgSpectatorClientInfo->followDroneActive;
+  *(undefined8 *)pMVar1->extraPower = *(undefined8 *)mlgSpectatorClientInfo->extraPower;
   *(undefined8 *)&pMVar1->followDroneActive = uVar2;
-  vVar3 = param_2->clientViewAngles;
+  vVar3 = mlgSpectatorClientInfo->clientViewAngles;
   *(undefined8 *)((longlong)&pMVar1->locationSelectorCursor + 4) =
-       *(undefined8 *)((longlong)&param_2->locationSelectorCursor + 4);
+       *(undefined8 *)((longlong)&mlgSpectatorClientInfo->locationSelectorCursor + 4);
   pMVar1->clientViewAngles = vVar3;
-  uVar7 = param_2->cameraTypeMLGSpectator;
-  uVar8 = *(undefined2 *)&param_2->field_0xd2;
-  iVar4 = param_2->cameraAerialFocusedClient;
-  pMVar1->clientFoV = param_2->clientFoV;
+  uVar7 = mlgSpectatorClientInfo->cameraTypeMLGSpectator;
+  uVar8 = *(undefined2 *)&mlgSpectatorClientInfo->field_0xd2;
+  iVar4 = mlgSpectatorClientInfo->cameraAerialFocusedClient;
+  pMVar1->clientFoV = mlgSpectatorClientInfo->clientFoV;
   pMVar1->cameraTypeMLGSpectator = uVar7;
   *(undefined2 *)&pMVar1->field_0xd2 = uVar8;
   pMVar1->cameraAerialFocusedClient = iVar4;
@@ -349,14 +353,14 @@ CgMLGSpectator::SetMLGSpectatorClientInfo
 
 bool __thiscall
 CgMLGSpectator::ShouldDisplayPlayerOutline
-          (CgMLGSpectator *this,LocalClientNum_t param_1,team_t param_2)
+          (CgMLGSpectator *this,LocalClientNum_t localClientNum,team_t playerTeam)
 
 {
   PlayerOutlineViewMode PVar1;
   undefined3 in_register_00000081;
   int iVar2;
   
-  iVar2 = CONCAT31(in_register_00000081,param_2);
+  iVar2 = CONCAT31(in_register_00000081,playerTeam);
   if (this->m_outlineMLGPlayers == 0) {
     return false;
   }
@@ -387,14 +391,15 @@ CgMLGSpectator::ShouldDisplayPlayerOutline
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 HudOutlineColor __thiscall
-CgMLGSpectator::GetPlayerOutlineColor(CgMLGSpectator *this,LocalClientNum_t param_1,team_t param_2)
+CgMLGSpectator::GetPlayerOutlineColor
+          (CgMLGSpectator *this,LocalClientNum_t localClientNum,team_t playerTeam)
 
 {
   HudOutlineColor HVar1;
   undefined3 in_register_00000081;
   int iVar2;
   
-  iVar2 = CONCAT31(in_register_00000081,param_2);
+  iVar2 = CONCAT31(in_register_00000081,playerTeam);
   if (this->m_outlineMLGColorMode == COLOR_BY_VIEWER_TEAM) {
     if ((iVar2 == 0) || (HVar1 = HUD_OUTLINE_COLOR_MLG_FRIEND, iVar2 != *(int *)this)) {
       HVar1 = HUD_OUTLINE_COLOR_MLG_ENEMY;
@@ -421,16 +426,16 @@ CgMLGSpectator::GetPlayerOutlineColor(CgMLGSpectator *this,LocalClientNum_t para
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 clientInfo_t * __thiscall
-CgMLGSpectator::GetClientInfo(CgMLGSpectator *this,LocalClientNum_t param_1,int param_2)
+CgMLGSpectator::GetClientInfo(CgMLGSpectator *this,LocalClientNum_t localClientNum,int clientNum)
 
 {
   CgStatic *pCVar1;
   clientInfo_t *pcVar2;
   
-  pCVar1 = CgStatic::GetLocalClientStatics(param_1);
+  pCVar1 = CgStatic::GetLocalClientStatics(localClientNum);
                     /* WARNING: Could not recover jumptable at 0x000141ed5304. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar2 = (clientInfo_t *)(**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,param_2);
+  pcVar2 = (clientInfo_t *)(**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,clientNum);
   return pcVar2;
 }
 
@@ -453,16 +458,16 @@ CgMLGSpectator::GetClientInfo(CgMLGSpectator *this,LocalClientNum_t param_1,int 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsClientGametypeVIP(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsClientGametypeVIP(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].isGametypeVIP;
+  return this->m_mlgSpectatorClientInfo[clientNum].isGametypeVIP;
 }
 
 
@@ -484,16 +489,17 @@ int __thiscall CgMLGSpectator::IsClientGametypeVIP(CgMLGSpectator *this,int para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsClientNoteworthyKillstreakActive(CgMLGSpectator *this,int param_1)
+int __thiscall
+CgMLGSpectator::IsClientNoteworthyKillstreakActive(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].isNoteworthyKillstreakActive;
+  return this->m_mlgSpectatorClientInfo[clientNum].isNoteworthyKillstreakActive;
 }
 
 
@@ -515,16 +521,16 @@ int __thiscall CgMLGSpectator::IsClientNoteworthyKillstreakActive(CgMLGSpectator
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsClientSpecialActive(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsClientSpecialActive(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].isSpecialActive;
+  return this->m_mlgSpectatorClientInfo[clientNum].isSpecialActive;
 }
 
 
@@ -546,16 +552,16 @@ int __thiscall CgMLGSpectator::IsClientSpecialActive(CgMLGSpectator *this,int pa
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsClientBeingRevived(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsClientBeingRevived(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].isBeingRevived;
+  return this->m_mlgSpectatorClientInfo[clientNum].isBeingRevived;
 }
 
 
@@ -577,16 +583,16 @@ int __thiscall CgMLGSpectator::IsClientBeingRevived(CgMLGSpectator *this,int par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsUsingSpecialist(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsUsingSpecialist(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].isSpecialist;
+  return this->m_mlgSpectatorClientInfo[clientNum].isSpecialist;
 }
 
 
@@ -608,16 +614,16 @@ int __thiscall CgMLGSpectator::IsUsingSpecialist(CgMLGSpectator *this,int param_
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::HasSpecialistBonus(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::HasSpecialistBonus(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].hasSpecialistBonus;
+  return this->m_mlgSpectatorClientInfo[clientNum].hasSpecialistBonus;
 }
 
 
@@ -639,16 +645,16 @@ int __thiscall CgMLGSpectator::HasSpecialistBonus(CgMLGSpectator *this,int param
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsMLGMessageSent(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsMLGMessageSent(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].mlgMessageSent;
+  return this->m_mlgSpectatorClientInfo[clientNum].mlgMessageSent;
 }
 
 
@@ -670,16 +676,16 @@ int __thiscall CgMLGSpectator::IsMLGMessageSent(CgMLGSpectator *this,int param_1
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientPowerPrimaryAmmo(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientPowerPrimaryAmmo(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].powerPrimaryAmmo;
+  return this->m_mlgSpectatorClientInfo[clientNum].powerPrimaryAmmo;
 }
 
 
@@ -701,16 +707,16 @@ int __thiscall CgMLGSpectator::GetClientPowerPrimaryAmmo(CgMLGSpectator *this,in
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientPowerSecondaryAmmo(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientPowerSecondaryAmmo(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].powerSecondaryAmmo;
+  return this->m_mlgSpectatorClientInfo[clientNum].powerSecondaryAmmo;
 }
 
 
@@ -732,16 +738,16 @@ int __thiscall CgMLGSpectator::GetClientPowerSecondaryAmmo(CgMLGSpectator *this,
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientCurrentWeapon(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientCurrentWeapon(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].currentWeaponUsed;
+  return this->m_mlgSpectatorClientInfo[clientNum].currentWeaponUsed;
 }
 
 
@@ -763,16 +769,16 @@ int __thiscall CgMLGSpectator::GetClientCurrentWeapon(CgMLGSpectator *this,int p
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientPowerPrimaryProgress(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientPowerPrimaryProgress(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].powerPrimaryProgress;
+  return this->m_mlgSpectatorClientInfo[clientNum].powerPrimaryProgress;
 }
 
 
@@ -794,16 +800,16 @@ int __thiscall CgMLGSpectator::GetClientPowerPrimaryProgress(CgMLGSpectator *thi
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientPowerSecondaryProgress(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientPowerSecondaryProgress(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].powerSecondaryProgress;
+  return this->m_mlgSpectatorClientInfo[clientNum].powerSecondaryProgress;
 }
 
 
@@ -825,22 +831,22 @@ int __thiscall CgMLGSpectator::GetClientPowerSecondaryProgress(CgMLGSpectator *t
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientInClipAmmo(CgMLGSpectator *this,int param_1,int param_2)
+int __thiscall CgMLGSpectator::GetClientInClipAmmo(CgMLGSpectator *this,int clientNum,int slot)
 
 {
-  if (1 < (uint)param_2) {
+  if (1 < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index MAX_MLG_SPECTATOR_WEAPON_HANDLES\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].inClipAmmo[param_2];
+  return this->m_mlgSpectatorClientInfo[clientNum].inClipAmmo[slot];
 }
 
 
@@ -862,22 +868,22 @@ int __thiscall CgMLGSpectator::GetClientInClipAmmo(CgMLGSpectator *this,int para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientOutClipAmmo(CgMLGSpectator *this,int param_1,int param_2)
+int __thiscall CgMLGSpectator::GetClientOutClipAmmo(CgMLGSpectator *this,int clientNum,int slot)
 
 {
-  if (1 < (uint)param_2) {
+  if (1 < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x194,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index MAX_MLG_SPECTATOR_WEAPON_HANDLES\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].outClipAmmo[param_2];
+  return this->m_mlgSpectatorClientInfo[clientNum].outClipAmmo[slot];
 }
 
 
@@ -899,16 +905,16 @@ int __thiscall CgMLGSpectator::GetClientOutClipAmmo(CgMLGSpectator *this,int par
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientDamageDone(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientDamageDone(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].damageDone;
+  return this->m_mlgSpectatorClientInfo[clientNum].damageDone;
 }
 
 
@@ -930,16 +936,16 @@ int __thiscall CgMLGSpectator::GetClientDamageDone(CgMLGSpectator *this,int para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientKillstreakPoints(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientKillstreakPoints(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].killstreakPoints;
+  return this->m_mlgSpectatorClientInfo[clientNum].killstreakPoints;
 }
 
 
@@ -962,22 +968,22 @@ int __thiscall CgMLGSpectator::GetClientKillstreakPoints(CgMLGSpectator *this,in
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __thiscall
-CgMLGSpectator::GetClientKillstreakIndex(CgMLGSpectator *this,int param_1,int param_2)
+CgMLGSpectator::GetClientKillstreakIndex(CgMLGSpectator *this,int clientNum,int killstreakNum)
 
 {
-  if (3 < (uint)param_2) {
+  if (3 < (uint)killstreakNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( killstreakNum ) < (unsigned)( 4 )",
                        "killstreakNum doesn\'t index MLG_KILLSTREAKS_SLOTS\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].killstreakIndexes[param_2];
+  return this->m_mlgSpectatorClientInfo[clientNum].killstreakIndexes[killstreakNum];
 }
 
 
@@ -1000,22 +1006,23 @@ CgMLGSpectator::GetClientKillstreakIndex(CgMLGSpectator *this,int param_1,int pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __thiscall
-CgMLGSpectator::GetClientKillstreakAvailability(CgMLGSpectator *this,int param_1,int param_2)
+CgMLGSpectator::GetClientKillstreakAvailability
+          (CgMLGSpectator *this,int clientNum,int killstreakNum)
 
 {
-  if (3 < (uint)param_2) {
+  if (3 < (uint)killstreakNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( killstreakNum ) < (unsigned)( 4 )",
                        "killstreakNum doesn\'t index MLG_KILLSTREAKS_SLOTS\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].killstreakAvailability[param_2];
+  return this->m_mlgSpectatorClientInfo[clientNum].killstreakAvailability[killstreakNum];
 }
 
 
@@ -1037,16 +1044,16 @@ CgMLGSpectator::GetClientKillstreakAvailability(CgMLGSpectator *this,int param_1
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientNextKillstreakCost(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientNextKillstreakCost(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].nextKillstreakCost;
+  return this->m_mlgSpectatorClientInfo[clientNum].nextKillstreakCost;
 }
 
 
@@ -1068,16 +1075,16 @@ int __thiscall CgMLGSpectator::GetClientNextKillstreakCost(CgMLGSpectator *this,
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientConsecutiveKills(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientConsecutiveKills(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].consecutiveKills;
+  return this->m_mlgSpectatorClientInfo[clientNum].consecutiveKills;
 }
 
 
@@ -1099,16 +1106,16 @@ int __thiscall CgMLGSpectator::GetClientConsecutiveKills(CgMLGSpectator *this,in
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientSuperMeterProgress(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientSuperMeterProgress(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].superMeterProgress;
+  return this->m_mlgSpectatorClientInfo[clientNum].superMeterProgress;
 }
 
 
@@ -1130,16 +1137,16 @@ int __thiscall CgMLGSpectator::GetClientSuperMeterProgress(CgMLGSpectator *this,
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::GetClientDominationPoint(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::GetClientDominationPoint(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].dominationPoint;
+  return this->m_mlgSpectatorClientInfo[clientNum].dominationPoint;
 }
 
 
@@ -1161,16 +1168,16 @@ int __thiscall CgMLGSpectator::GetClientDominationPoint(CgMLGSpectator *this,int
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __thiscall CgMLGSpectator::IsFollowDroneActive(CgMLGSpectator *this,int param_1)
+int __thiscall CgMLGSpectator::IsFollowDroneActive(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].followDroneActive;
+  return this->m_mlgSpectatorClientInfo[clientNum].followDroneActive;
 }
 
 
@@ -1192,7 +1199,7 @@ int __thiscall CgMLGSpectator::IsFollowDroneActive(CgMLGSpectator *this,int para
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-vec2_t __thiscall CgMLGSpectator::GetLocationSelectorCursor(CgMLGSpectator *this,int param_1)
+vec2_t __thiscall CgMLGSpectator::GetLocationSelectorCursor(CgMLGSpectator *this,int clientNum)
 
 {
   undefined4 in_register_00000014;
@@ -1200,7 +1207,7 @@ vec2_t __thiscall CgMLGSpectator::GetLocationSelectorCursor(CgMLGSpectator *this
   uint in_R8D;
   
   vVar1.v[1] = (float)in_register_00000014;
-  vVar1.v[0] = (float)param_1;
+  vVar1.v[0] = (float)clientNum;
   if ((uint)cls.maxClients <= in_R8D) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
@@ -1230,16 +1237,16 @@ vec2_t __thiscall CgMLGSpectator::GetLocationSelectorCursor(CgMLGSpectator *this
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-float __thiscall CgMLGSpectator::GetLocationSelectorAngle(CgMLGSpectator *this,int param_1)
+float __thiscall CgMLGSpectator::GetLocationSelectorAngle(CgMLGSpectator *this,int clientNum)
 
 {
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].locationSelectorAngle;
+  return this->m_mlgSpectatorClientInfo[clientNum].locationSelectorAngle;
 }
 
 
@@ -1249,14 +1256,15 @@ float __thiscall CgMLGSpectator::GetLocationSelectorAngle(CgMLGSpectator *this,i
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __thiscall
-CgMLGSpectator::IsClientMLGSpectator(CgMLGSpectator *this,LocalClientNum_t param_1,int param_2)
+CgMLGSpectator::IsClientMLGSpectator
+          (CgMLGSpectator *this,LocalClientNum_t localClientNum,int clientNum)
 
 {
   CgStatic *pCVar1;
   longlong lVar2;
   
-  pCVar1 = CgStatic::GetLocalClientStatics(param_1);
-  lVar2 = (**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,param_2);
+  pCVar1 = CgStatic::GetLocalClientStatics(localClientNum);
+  lVar2 = (**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,clientNum);
   return (int)*(byte *)(lVar2 + 0x90);
 }
 
@@ -1289,12 +1297,12 @@ CgMLGSpectator::IsClientMLGSpectator(CgMLGSpectator *this,LocalClientNum_t param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 int __thiscall
-CgMLGSpectator::IsLocalClientMLGSpectator(CgMLGSpectator *this,LocalClientNum_t param_1)
+CgMLGSpectator::IsLocalClientMLGSpectator(CgMLGSpectator *this,LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (int)pcVar1->m_isMLGSpectator;
 }
 
@@ -1319,13 +1327,13 @@ CgMLGSpectator::IsLocalClientMLGSpectator(CgMLGSpectator *this,LocalClientNum_t 
 
 int __thiscall
 CgMLGSpectator::GetClientCurrentLoadoutTypeIndex
-          (CgMLGSpectator *this,int param_1,MLGLoadoutType param_2)
+          (CgMLGSpectator *this,int clientNum,MLGLoadoutType loadoutType)
 
 {
   uint uVar1;
   undefined7 in_register_00000081;
   
-  uVar1 = (uint)CONCAT71(in_register_00000081,param_2);
+  uVar1 = (uint)CONCAT71(in_register_00000081,loadoutType);
   if (0xb < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x1e8,
@@ -1333,13 +1341,13 @@ CgMLGSpectator::GetClientCurrentLoadoutTypeIndex
                        "(unsigned)( loadoutType ) < (unsigned)( MLG_LOADOUT_COUNT )",
                        "loadoutType doesn\'t index MLG_LOADOUT_COUNT\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].loadoutIndicies[(int)uVar1];
+  return this->m_mlgSpectatorClientInfo[clientNum].loadoutIndicies[(int)uVar1];
 }
 
 
@@ -1363,59 +1371,59 @@ CgMLGSpectator::GetClientCurrentLoadoutTypeIndex
 
 Weapon * __thiscall
 CgMLGSpectator::GetClientWeapon
-          (CgMLGSpectator *this,LocalClientNum_t param_1,int param_2,int param_3)
+          (CgMLGSpectator *this,LocalClientNum_t localClientNum,int clientNum,int weaponIndex)
 
 {
-  uint uVar1;
+  uint mapEntryId;
   BgWeaponMap *this_00;
-  bool bVar2;
-  MLGSpectatorClientInfo *pMVar3;
-  Weapon *pWVar4;
+  bool bVar1;
+  MLGSpectatorClientInfo *pMVar2;
+  Weapon *pWVar3;
   
-  if (1 < (uint)param_3) {
+  if (1 < (uint)weaponIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,"(unsigned)( weaponIndex ) < (unsigned)( 2 )",
                        "weaponIndex doesn\'t index MAX_MLG_SPECTATOR_WEAPON_HANDLES\n\t%i not in [0, %i)"
                       );
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  this_00 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
+  this_00 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
   if (this_00 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if ((uint)cls.maxClients <= (uint)param_2) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  if (this->m_mlgSpectatorClientInfo + param_2 == (MLGSpectatorClientInfo *)0x0) {
+  if (this->m_mlgSpectatorClientInfo + clientNum == (MLGSpectatorClientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",499,
                        ASSERT_TYPE_ASSERT,"(spectator)","%s");
   }
-  uVar1 = this->m_mlgSpectatorClientInfo[param_2].weaponHandles[param_3].m_mapEntryId;
-  if ((uVar1 == 0) || (bVar2 = BgWeaponMap::IsEntryValid(this_00,uVar1), !bVar2)) {
+  mapEntryId = this->m_mlgSpectatorClientInfo[clientNum].weaponHandles[weaponIndex].m_mapEntryId;
+  if ((mapEntryId == 0) || (bVar1 = BgWeaponMap::IsEntryValid(this_00,mapEntryId), !bVar1)) {
     return (Weapon *)0x0;
   }
-  pMVar3 = GetMLGSpectatorClientInfo(this,param_2);
+  pMVar2 = GetMLGSpectatorClientInfo(this,clientNum);
   if (this_00 == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1c9,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (pMVar3 != (MLGSpectatorClientInfo *)0x0) {
-    if ((uint)param_3 < 2) {
-      pWVar4 = BgWeaponMap::GetWeapon
-                         (this_00,(BgWeaponHandle)pMVar3->weaponHandles[param_3].m_mapEntryId);
-      return pWVar4;
+  if (pMVar2 != (MLGSpectatorClientInfo *)0x0) {
+    if ((uint)weaponIndex < 2) {
+      pWVar3 = BgWeaponMap::GetWeapon
+                         (this_00,(BgWeaponHandle)pMVar2->weaponHandles[weaponIndex].m_mapEntryId);
+      return pWVar3;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1cb,
@@ -1433,10 +1441,10 @@ CgMLGSpectator::GetClientWeapon
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetListenIn(CgMLGSpectator *this,bool param_1)
+void __thiscall CgMLGSpectator::SetListenIn(CgMLGSpectator *this,bool listenIn)
 
 {
-  this->m_listenInEnabled = (uint)param_1;
+  this->m_listenInEnabled = (uint)listenIn;
   return;
 }
 
@@ -1483,7 +1491,8 @@ int __thiscall CgMLGSpectator::GetListenIn(CgMLGSpectator *this)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 int __thiscall
-CgMLGSpectator::ShouldListenInToClient(CgMLGSpectator *this,LocalClientNum_t param_1,int param_2)
+CgMLGSpectator::ShouldListenInToClient
+          (CgMLGSpectator *this,LocalClientNum_t localClientNum,int clientNum)
 
 {
   int iVar1;
@@ -1493,7 +1502,7 @@ CgMLGSpectator::ShouldListenInToClient(CgMLGSpectator *this,LocalClientNum_t par
   characterInfo_t *pcVar4;
   
   if (this->m_listenInEnabled != 0) {
-    pCVar3 = CgStatic::GetLocalClientStatics(param_1);
+    pCVar3 = CgStatic::GetLocalClientStatics(localClientNum);
     this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar3->m_localClientNum);
     if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1502,11 +1511,11 @@ CgMLGSpectator::ShouldListenInToClient(CgMLGSpectator *this,LocalClientNum_t par
     }
     cVar2 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
     if (cVar2 == '\0') {
-      pcVar4 = CgGlobalsSP::GetCharacterInfo(this_00,param_2);
+      pcVar4 = CgGlobalsSP::GetCharacterInfo(this_00,clientNum);
     }
     else {
       if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-          (uint)param_2) {
+          (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -1516,7 +1525,7 @@ CgMLGSpectator::ShouldListenInToClient(CgMLGSpectator *this,LocalClientNum_t par
                           );
       }
       pcVar4 = (characterInfo_t *)
-               ((longlong)param_2 * 0x39c8 +
+               ((longlong)clientNum * 0x39c8 +
                *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc))
       ;
     }
@@ -1535,10 +1544,10 @@ CgMLGSpectator::ShouldListenInToClient(CgMLGSpectator *this,LocalClientNum_t par
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetWaypointsEnabled(CgMLGSpectator *this,bool param_1)
+void __thiscall CgMLGSpectator::SetWaypointsEnabled(CgMLGSpectator *this,bool waypointsEnabled)
 
 {
-  this->m_waypointsEnabled = (uint)param_1;
+  this->m_waypointsEnabled = (uint)waypointsEnabled;
   return;
 }
 
@@ -1558,10 +1567,11 @@ int __thiscall CgMLGSpectator::GetWaypointsEnabled(CgMLGSpectator *this)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetPlayerNumbersEnabled(CgMLGSpectator *this,bool param_1)
+void __thiscall
+CgMLGSpectator::SetPlayerNumbersEnabled(CgMLGSpectator *this,bool playerNumbersEnabled)
 
 {
-  this->m_playerNumbersEnabled = (uint)param_1;
+  this->m_playerNumbersEnabled = (uint)playerNumbersEnabled;
   return;
 }
 
@@ -1596,22 +1606,22 @@ int __thiscall CgMLGSpectator::GetPlayerNumbersEnabled(CgMLGSpectator *this)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 bool __thiscall
-CgMLGSpectator::GetClientExtraPowerValueByIndex(CgMLGSpectator *this,int param_1,int param_2)
+CgMLGSpectator::GetClientExtraPowerValueByIndex(CgMLGSpectator *this,int clientNum,int index)
 
 {
-  if (1 < (uint)param_2) {
+  if (1 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 2 )",
                        "index doesn\'t index MLG_MAX_EXTRA_POWER\n\t%i not in [0, %i)");
   }
-  if ((uint)cls.maxClients <= (uint)param_1) {
+  if ((uint)cls.maxClients <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_mlg_spectator.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( cls.maxClients )"
                        ,"clientIndex doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
   }
-  return this->m_mlgSpectatorClientInfo[param_1].extraPower[param_2] != 0;
+  return this->m_mlgSpectatorClientInfo[clientNum].extraPower[index] != 0;
 }
 
 
@@ -1619,10 +1629,10 @@ CgMLGSpectator::GetClientExtraPowerValueByIndex(CgMLGSpectator *this,int param_1
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetSelectedClientNum(CgMLGSpectator *this,int param_1)
+void __thiscall CgMLGSpectator::SetSelectedClientNum(CgMLGSpectator *this,int clientNum)
 
 {
-  this->m_selectedClientNum = param_1;
+  this->m_selectedClientNum = clientNum;
   return;
 }
 
@@ -1653,10 +1663,10 @@ int __thiscall CgMLGSpectator::GetOutlineFadeTimerSeconds(CgMLGSpectator *this)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetOutlineFadeTimerSeconds(CgMLGSpectator *this,int param_1)
+void __thiscall CgMLGSpectator::SetOutlineFadeTimerSeconds(CgMLGSpectator *this,int timeSeconds)
 
 {
-  this->m_outlineFadeTimerLengthSeconds = param_1;
+  this->m_outlineFadeTimerLengthSeconds = timeSeconds;
   return;
 }
 
@@ -1690,12 +1700,13 @@ int __thiscall CgMLGSpectator::GetOutlineFadeTime(CgMLGSpectator *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::ResetOutlineFadeTime(CgMLGSpectator *this,LocalClientNum_t param_1)
+void __thiscall
+CgMLGSpectator::ResetOutlineFadeTime(CgMLGSpectator *this,LocalClientNum_t localClientNum)
 
 {
   CgGlobalsMP *pCVar1;
   
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   this->m_outlineFadeTime =
        this->m_outlineFadeTimerLengthSeconds * 1000 + *(int *)((longlong)&pCVar1->_padding_ + 4);
   return;
@@ -1717,10 +1728,10 @@ CgMLGCameraManager * __thiscall CgMLGSpectator::GetCameraManager(CgMLGSpectator 
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMLGSpectator::SetVisionSetMode(CgMLGSpectator *this,VisionSetMode param_1)
+void __thiscall CgMLGSpectator::SetVisionSetMode(CgMLGSpectator *this,VisionSetMode visionSet)
 
 {
-  this->m_visionSet = param_1;
+  this->m_visionSet = visionSet;
   return;
 }
 
@@ -1741,7 +1752,8 @@ VisionSetMode __thiscall CgMLGSpectator::GetVisionSetMode(CgMLGSpectator *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgMLGSpectator::IsTetheredToPlayer(CgMLGSpectator *this,LocalClientNum_t param_1)
+bool __thiscall
+CgMLGSpectator::IsTetheredToPlayer(CgMLGSpectator *this,LocalClientNum_t localClientNum)
 
 {
   CgMLGCameraManager *this_00;
@@ -1749,13 +1761,13 @@ bool __thiscall CgMLGSpectator::IsTetheredToPlayer(CgMLGSpectator *this,LocalCli
   bool bVar2;
   
   this_00 = &this->m_mlgCameraManager;
-  CVar1 = CgMLGCameraManager::GetMLGCameraType(this_00,param_1);
+  CVar1 = CgMLGCameraManager::GetMLGCameraType(this_00,localClientNum);
   if (CVar1 == SPECTATOR) {
     return true;
   }
-  CVar1 = CgMLGCameraManager::GetMLGCameraType(this_00,param_1);
+  CVar1 = CgMLGCameraManager::GetMLGCameraType(this_00,localClientNum);
   if ((CVar1 == AERIAL) &&
-     (bVar2 = CgMLGCameraManager::IsAerialCameraTethered(this_00,param_1), bVar2)) {
+     (bVar2 = CgMLGCameraManager::IsAerialCameraTethered(this_00,localClientNum), bVar2)) {
     return true;
   }
   return false;

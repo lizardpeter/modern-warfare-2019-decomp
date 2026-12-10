@@ -43,12 +43,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-FxImpactTable * __cdecl CG_RegisterImpactEffects(char *param_1)
+FxImpactTable * __cdecl CG_RegisterImpactEffects(char *filename)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_IMPACT_FX,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_IMPACT_FX,filename,0);
   return (FxImpactTable *)XVar1.physicsLibrary;
 }
 
@@ -82,7 +82,7 @@ FxImpactTable * __cdecl CG_RegisterImpactEffects(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-SurfaceFxTable * __cdecl CG_RegisterSurfaceEffects(char *param_1)
+SurfaceFxTable * __cdecl CG_RegisterSurfaceEffects(char *mapname)
 
 {
   XAssetHeader XVar1;

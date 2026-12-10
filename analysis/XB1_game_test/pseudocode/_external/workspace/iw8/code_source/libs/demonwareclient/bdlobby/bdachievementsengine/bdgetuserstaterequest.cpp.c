@@ -3,7 +3,7 @@
 // 14368F9F0  bdGetUserStateRequest  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstaterequest.cpp:13)
 
 bdGetUserStateRequest * __thiscall
-bdGetUserStateRequest::bdGetUserStateRequest(bdGetUserStateRequest *this,char *param_1)
+bdGetUserStateRequest::bdGetUserStateRequest(bdGetUserStateRequest *this,char *context)
 
 {
   ulong64 uVar1;
@@ -19,7 +19,7 @@ bdGetUserStateRequest::bdGetUserStateRequest(bdGetUserStateRequest *this,char *p
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_1,0x15);
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x15);
   if (0x14 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -37,21 +37,21 @@ bdGetUserStateRequest::bdGetUserStateRequest(bdGetUserStateRequest *this,char *p
 // 14368FC30  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstaterequest.cpp:17)
 
 bool __thiscall
-bdGetUserStateRequest::serialize(bdGetUserStateRequest *this,bdStructBufferSerializer *param_1)
+bdGetUserStateRequest::serialize(bdGetUserStateRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<20> *_Buf;
+  bdStructFixedSizeString<20> *value;
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x14);
-  uVar3 = 0x14;
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x14);
+  size = 0x14;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    size = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,size);
   return bVar1;
 }
 
@@ -59,7 +59,7 @@ bdGetUserStateRequest::serialize(bdGetUserStateRequest *this,bdStructBufferSeria
 // 14368FBE0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstaterequest.cpp:24)
 
 bool __thiscall
-bdGetUserStateRequest::deserialize(bdGetUserStateRequest *this,bdStructBufferDeserializer *param_1)
+bdGetUserStateRequest::deserialize(bdGetUserStateRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

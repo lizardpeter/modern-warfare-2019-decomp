@@ -4,16 +4,16 @@
 // global s_numHardwareThreads 1486ee97c HighGlobal int (4)
 
 hkCriticalSection * __thiscall
-hkCriticalSection::hkCriticalSection(hkCriticalSection *this,int param_1)
+hkCriticalSection::hkCriticalSection(hkCriticalSection *this,int spinCount)
 
 {
-  if (param_1 == 0) {
+  if (spinCount == 0) {
     if (s_numHardwareThreads == -1) {
       s_numHardwareThreads = hkHardwareInfo::calcNumHardwareThreads((int *)0x0);
     }
-    param_1 = s_numHardwareThreads * 1000;
+    spinCount = s_numHardwareThreads * 1000;
   }
-  InitializeCriticalSectionAndSpinCount((LPCRITICAL_SECTION)this,param_1);
+  InitializeCriticalSectionAndSpinCount((LPCRITICAL_SECTION)this,spinCount);
   return this;
 }
 

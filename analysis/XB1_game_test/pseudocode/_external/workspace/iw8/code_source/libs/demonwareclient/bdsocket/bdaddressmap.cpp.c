@@ -20,8 +20,8 @@ bdAddressMap * __thiscall bdAddressMap::bdAddressMap(bdAddressMap *this)
 
 bool __thiscall
 bdAddressMap::getAddrHandle
-          (bdAddressMap *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2,
-          bdReference<bdAddrHandle> *param_3)
+          (bdAddressMap *this,bdReference<bdCommonAddr> ca,bdSecurityID *id,
+          bdReference<bdAddrHandle> *addrHandle)
 
 {
   bdSharedMutex *this_00;
@@ -33,8 +33,8 @@ bdAddressMap::getAddrHandle
   longlong lVar6;
   bool bVar7;
   bdAddr *pbVar8;
-  bdSecurityID *pbVar9;
-  bdAddrHandle *pbVar10;
+  bdSecurityID *other;
+  bdAddrHandle *pbVar9;
   undefined1 auStackY_128 [32];
   longlong local_c8;
   undefined8 local_c0;
@@ -50,13 +50,13 @@ bdAddressMap::getAddrHandle
   
   local_b0 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_a8 = param_1.m_ptr;
-  pbVar8 = bdCommonAddr::getLocalAddrByIndex((bdCommonAddr *)(param_1.m_ptr)->_padding_,0);
+  local_a8 = ca.m_ptr;
+  pbVar8 = bdCommonAddr::getLocalAddrByIndex((bdCommonAddr *)(ca.m_ptr)->_padding_,0);
   bdSockAddr::toString(&pbVar8->m_address,local_70,0x16);
-  pbVar8 = bdCommonAddr::getPublicAddr((bdCommonAddr *)(param_1.m_ptr)->_padding_);
+  pbVar8 = bdCommonAddr::getPublicAddr((bdCommonAddr *)(ca.m_ptr)->_padding_);
   bdSockAddr::toString(&pbVar8->m_address,local_88,0x16);
-  pbVar9 = bdSecurityID::bdSecurityID(&local_90);
-  bVar7 = bdSecurityID::operator!=(param_2,pbVar9);
+  other = bdSecurityID::bdSecurityID(&local_90);
+  bVar7 = bdSecurityID::operator!=(id,other);
   bdHandleAssert(bVar7,"id != bdSecurityID()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
                  ,"bdAddressMap::getAddrHandle",0x21,"Invalid security ID");
@@ -64,17 +64,17 @@ bdAddressMap::getAddrHandle
   this_00 = &this->m_mutex;
   local_a0 = this_00;
   bdSharedMutex::lock_shared(this_00);
-  bVar7 = findAddrHandleInternal(this,(bdReference<bdCommonAddr> *)param_1.m_ptr,param_2,param_3);
+  bVar7 = findAddrHandleInternal(this,(bdReference<bdCommonAddr> *)ca.m_ptr,id,addrHandle);
   bdSharedMutex::unlock_shared(this_00);
   if (!bVar7) {
     local_b8 = this_00;
     bdSharedMutex::lock(this_00);
-    bVar7 = findAddrHandleInternal(this,(bdReference<bdCommonAddr> *)param_1.m_ptr,param_2,param_3);
+    bVar7 = findAddrHandleInternal(this,(bdReference<bdCommonAddr> *)ca.m_ptr,id,addrHandle);
     if (!bVar7) {
-      local_c0 = *(undefined8 *)param_2->ab;
-      pbVar8 = bdCommonAddr::getPublicAddr((bdCommonAddr *)(param_1.m_ptr)->_padding_);
+      local_c0 = *(undefined8 *)id->ab;
+      pbVar8 = bdCommonAddr::getPublicAddr((bdCommonAddr *)(ca.m_ptr)->_padding_);
       bdSockAddr::getPort(&pbVar8->m_address);
-      pbVar8 = bdCommonAddr::getLocalAddrByIndex((bdCommonAddr *)(param_1.m_ptr)->_padding_,0);
+      pbVar8 = bdCommonAddr::getLocalAddrByIndex((bdCommonAddr *)(ca.m_ptr)->_padding_,0);
       bdSockAddr::getPort(&pbVar8->m_address);
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/socket",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
@@ -83,49 +83,49 @@ bdAddressMap::getAddrHandle
       bVar7 = true;
       local_98 = bdMemory::allocate(200);
       if (local_98 == (bdAddrHandle *)0x0) {
-        pbVar10 = (bdAddrHandle *)0x0;
+        pbVar9 = (bdAddrHandle *)0x0;
       }
       else {
-        local_c8 = (param_1.m_ptr)->_padding_;
+        local_c8 = (ca.m_ptr)->_padding_;
         if (local_c8 != 0) {
           LOCK();
           *(int *)(local_c8 + 8) = *(int *)(local_c8 + 8) + 1;
           UNLOCK();
         }
-        pbVar10 = bdAddrHandle::bdAddrHandle(local_98,(bdCommonAddr *)&local_c8,param_2);
+        pbVar9 = bdAddrHandle::bdAddrHandle(local_98,(bdCommonAddr *)&local_c8,id);
       }
-      if (param_3->m_ptr != (bdAddrHandle *)0x0) {
+      if (addrHandle->m_ptr != (bdAddrHandle *)0x0) {
         LOCK();
-        plVar1 = &param_3->m_ptr->_padding_;
+        plVar1 = &addrHandle->m_ptr->_padding_;
         lVar6 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar6 == 1) && (pbVar4 = param_3->m_ptr, pbVar4 != (bdAddrHandle *)0x0)) {
+        if (((int)lVar6 == 1) && (pbVar4 = addrHandle->m_ptr, pbVar4 != (bdAddrHandle *)0x0)) {
           (**(code **)pbVar4->_padding_)(pbVar4,1);
         }
       }
-      param_3->m_ptr = pbVar10;
-      if (pbVar10 != (bdAddrHandle *)0x0) {
+      addrHandle->m_ptr = pbVar9;
+      if (pbVar9 != (bdAddrHandle *)0x0) {
         LOCK();
-        *(int *)&pbVar10->_padding_ = (int)pbVar10->_padding_ + 1;
+        *(int *)&pbVar9->_padding_ = (int)pbVar9->_padding_ + 1;
         UNLOCK();
       }
-      bdArray<bdReference<bdAddrHandle>_>::pushBack(&this->m_addrHandles,param_3);
+      bdArray<bdReference<bdAddrHandle>_>::pushBack(&this->m_addrHandles,addrHandle);
     }
     bdSharedMutex::unlock(local_b8);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((ca.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((ca.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(ca.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (ca.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -134,10 +134,10 @@ bdAddressMap::getAddrHandle
 
 // 143752100  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddrhandle.h:30)
 
-void __cdecl bdAddrHandle::operator_delete(void *param_1)
+void __cdecl bdAddrHandle::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -161,41 +161,41 @@ bdArray<bdReference<bdAddrHandle>_>::~bdArray<bdReference<bdAddrHandle>_>
 
 bool __thiscall
 bdAddressMap::findAddrHandle
-          (bdAddressMap *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2,
-          bdReference<bdAddrHandle> *param_3)
+          (bdAddressMap *this,bdReference<bdCommonAddr> ca,bdSecurityID *id,
+          bdReference<bdAddrHandle> *addrHandle)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   bool bVar4;
-  bdSecurityID *pbVar5;
+  bdSecurityID *other;
   undefined1 auStackY_88 [32];
   bdSecurityID local_40;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  pbVar5 = bdSecurityID::bdSecurityID(&local_40);
-  bVar4 = bdSecurityID::operator!=(param_2,pbVar5);
+  other = bdSecurityID::bdSecurityID(&local_40);
+  bVar4 = bdSecurityID::operator!=(id,other);
   bdHandleAssert(bVar4,"id != bdSecurityID()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
                  ,"bdAddressMap::findAddrHandle",0x4b,"Invalid security ID");
   bdSecurityID::~bdSecurityID(&local_40);
   bdSharedMutex::lock_shared(&this->m_mutex);
-  bVar4 = findAddrHandleInternal(this,(bdReference<bdCommonAddr> *)param_1.m_ptr,param_2,param_3);
+  bVar4 = findAddrHandleInternal(this,(bdReference<bdCommonAddr> *)ca.m_ptr,id,addrHandle);
   bdSharedMutex::unlock_shared(&this->m_mutex);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((ca.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((ca.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(ca.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (ca.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -206,8 +206,8 @@ bdAddressMap::findAddrHandle
 
 bool __thiscall
 bdAddressMap::findAddrHandleInternal
-          (bdAddressMap *this,bdReference<bdCommonAddr> *param_1,bdSecurityID *param_2,
-          bdReference<bdAddrHandle> *param_3)
+          (bdAddressMap *this,bdReference<bdCommonAddr> *ca,bdSecurityID *id,
+          bdReference<bdAddrHandle> *addrHandle)
 
 {
   longlong *plVar1;
@@ -218,12 +218,12 @@ bdAddressMap::findAddrHandleInternal
   bdAddrHandle *pbVar5;
   uint uVar6;
   uint uVar7;
-  bdReference<bdAddrHandle> *pbVar8;
-  bool bVar9;
-  longlong lVar10;
+  bdReference<bdAddrHandle> *other;
+  bool bVar8;
+  longlong lVar9;
   
-  bVar9 = false;
-  if (param_1->m_ptr == (bdCommonAddr *)0x0) {
+  bVar8 = false;
+  if (ca->m_ptr == (bdCommonAddr *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdAddressMap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
                  ,"bdAddressMap::findAddrHandleInternal",0x5f,"Invalid common addr reference.");
@@ -233,33 +233,33 @@ bdAddressMap::findAddrHandleInternal
     uVar2 = (this->m_addrHandles).m_size;
     uVar6 = 0;
     if (uVar2 != 0) {
-      lVar10 = 0;
-      bVar9 = false;
+      lVar9 = 0;
+      bVar8 = false;
       do {
         bdHandleAssert(uVar6 < (this->m_addrHandles).m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdReference<class bdAddrHandle> >::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        pbVar8 = (bdReference<bdAddrHandle> *)
-                 ((longlong)&((this->m_addrHandles).m_data)->m_ptr + lVar10);
-        pbVar5 = pbVar8->m_ptr;
+        other = (bdReference<bdAddrHandle> *)
+                ((longlong)&((this->m_addrHandles).m_data)->m_ptr + lVar9);
+        pbVar5 = other->m_ptr;
         if (pbVar5 != (bdAddrHandle *)0x0) {
           this_00 = (pbVar5->m_endpoint).m_ca.m_ptr;
           if (this_00 != (bdCommonAddr *)0x0) {
             LOCK();
             *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
             UNLOCK();
-            pbVar5 = pbVar8->m_ptr;
+            pbVar5 = other->m_ptr;
           }
           if (this_00 == (bdCommonAddr *)0x0) {
-            if (param_1->m_ptr == (bdCommonAddr *)0x0) goto LAB_143752b00;
+            if (ca->m_ptr == (bdCommonAddr *)0x0) goto LAB_143752b00;
 LAB_143752a34:
             bVar4 = false;
           }
           else {
-            if (((param_1->m_ptr == (bdCommonAddr *)0x0) ||
-                (bVar4 = bdCommonAddr::operator==(this_00,param_1->m_ptr), !bVar4)) ||
-               (bVar4 = bdSecurityID::operator==(&(pbVar5->m_endpoint).m_secID,param_2), !bVar4))
+            if (((ca->m_ptr == (bdCommonAddr *)0x0) ||
+                (bVar4 = bdCommonAddr::operator==(this_00,ca->m_ptr), !bVar4)) ||
+               (bVar4 = bdSecurityID::operator==(&(pbVar5->m_endpoint).m_secID,id), !bVar4))
             goto LAB_143752a34;
 LAB_143752b00:
             bVar4 = true;
@@ -276,14 +276,14 @@ LAB_143752b00:
           }
           if (bVar4) {
             if (uVar7 == 0) {
-              bVar9 = true;
-              bdReference<bdAddrHandle>::operator=(param_3,pbVar8);
+              bVar8 = true;
+              bdReference<bdAddrHandle>::operator=(addrHandle,other);
             }
             uVar7 = uVar7 + 1;
           }
         }
         uVar6 = uVar6 + 1;
-        lVar10 = lVar10 + 8;
+        lVar9 = lVar9 + 8;
       } while (uVar6 < uVar2);
       if (1 < uVar7) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdAddressMap",
@@ -293,7 +293,7 @@ LAB_143752b00:
       }
     }
   }
-  return bVar9;
+  return bVar8;
 }
 
 
@@ -301,8 +301,8 @@ LAB_143752b00:
 
 bool __thiscall
 bdAddressMap::addrToCommonAddr
-          (bdAddressMap *this,bdReference<bdAddrHandle> *param_1,bdReference<bdCommonAddr> *param_2,
-          bdSecurityID *param_3)
+          (bdAddressMap *this,bdReference<bdAddrHandle> *addrHandle,bdReference<bdCommonAddr> *ca,
+          bdSecurityID *id)
 
 {
   longlong *plVar1;
@@ -311,32 +311,32 @@ bdAddressMap::addrToCommonAddr
   longlong lVar4;
   bdReference<bdCommonAddr> local_res10;
   
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdAddressMap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
                  ,"bdAddressMap::addrToCommonAddr",0x95,"A invalid addr handle ref cannot be used.")
     ;
     return false;
   }
-  pbVar2 = (param_1->m_ptr->m_endpoint).m_ca.m_ptr;
+  pbVar2 = (addrHandle->m_ptr->m_endpoint).m_ca.m_ptr;
   if (pbVar2 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
     UNLOCK();
   }
   local_res10.m_ptr = pbVar2;
-  if (&local_res10 != param_2) {
-    if (param_2->m_ptr != (bdCommonAddr *)0x0) {
+  if (&local_res10 != ca) {
+    if (ca->m_ptr != (bdCommonAddr *)0x0) {
       LOCK();
-      plVar1 = &param_2->m_ptr->_padding_;
+      plVar1 = &ca->m_ptr->_padding_;
       lVar4 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if (((int)lVar4 == 1) && (pbVar3 = param_2->m_ptr, pbVar3 != (bdCommonAddr *)0x0)) {
+      if (((int)lVar4 == 1) && (pbVar3 = ca->m_ptr, pbVar3 != (bdCommonAddr *)0x0)) {
         (**(code **)pbVar3->_padding_)(pbVar3,1);
       }
     }
-    param_2->m_ptr = (bdCommonAddr *)local_res10;
+    ca->m_ptr = (bdCommonAddr *)local_res10;
     if (local_res10.m_ptr == (bdCommonAddr *)0x0) goto LAB_143752212;
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
@@ -353,8 +353,8 @@ bdAddressMap::addrToCommonAddr
     }
   }
 LAB_143752212:
-  *(undefined8 *)param_3->ab = *(undefined8 *)(param_1->m_ptr->m_endpoint).m_secID.ab;
-  if (param_2->m_ptr == (bdCommonAddr *)0x0) {
+  *(undefined8 *)id->ab = *(undefined8 *)(addrHandle->m_ptr->m_endpoint).m_secID.ab;
+  if (ca->m_ptr == (bdCommonAddr *)0x0) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdAddressMap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
                  ,"bdAddressMap::addrToCommonAddr",0x9f,"Addr handle ref has invalid common addr.");
@@ -365,7 +365,8 @@ LAB_143752212:
 
 // 143753090  unregisterAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdaddressmap.cpp:167)
 
-bool __thiscall bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAddrHandle> *param_1)
+bool __thiscall
+bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   longlong *plVar1;
@@ -382,10 +383,10 @@ bool __thiscall bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAd
   bdReference<bdAddrHandle> *pbVar11;
   ulonglong uVar12;
   uint uVar13;
-  bool bVar14;
+  bool expr;
   
   bVar10 = false;
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/bdAddressMap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp"
                  ,"bdAddressMap::unregisterAddr",0xab,
@@ -398,9 +399,9 @@ bool __thiscall bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAd
   uVar9 = 0;
   uVar6 = (this->m_addrHandles).m_size;
   if (uVar6 != 0) {
-    bVar14 = uVar6 != 0;
+    expr = uVar6 != 0;
     do {
-      bdHandleAssert(bVar14,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdReference<class bdAddrHandle> >::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -409,7 +410,7 @@ bool __thiscall bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAd
         LOCK();
         *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
         UNLOCK();
-        bVar5 = bdAddrHandle::operator==(this_00,param_1->m_ptr);
+        bVar5 = bdAddrHandle::operator==(this_00,addrHandle->m_ptr);
       }
       if (bVar5 != false) {
         uVar6 = (this->m_addrHandles).m_size;
@@ -489,7 +490,7 @@ bool __thiscall bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAd
       }
       uVar6 = (int)uVar9 + 1;
       uVar9 = (ulonglong)uVar6;
-      bVar14 = true;
+      expr = true;
     } while (uVar6 < (this->m_addrHandles).m_size);
     if (1 < uVar13) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdAddressMap",
@@ -505,7 +506,7 @@ bool __thiscall bdAddressMap::unregisterAddr(bdAddressMap *this,bdReference<bdAd
                "bdAddressMap::unregisterAddr",0xcc,"Failed to remove addr handle from address map.")
   ;
 LAB_14375336a:
-  param_1->m_ptr->m_status = BD_ADDR_UNRESOLVED;
+  addrHandle->m_ptr->m_status = BD_ADDR_UNRESOLVED;
   bdSharedMutex::unlock(&this->m_mutex);
   return bVar10;
 }
@@ -520,33 +521,33 @@ bdArray<bdReference<bdAddrHandle>_>::clear(bdArray<bdReference<bdAddrHandle>_> *
   longlong *plVar1;
   bdAddrHandle *pbVar2;
   longlong lVar3;
-  bdReference<bdAddrHandle> *pbVar4;
-  ulonglong uVar5;
+  bdReference<bdAddrHandle> *p;
+  ulonglong uVar4;
   
-  pbVar4 = this->m_data;
+  p = this->m_data;
   if (this->m_size != 0) {
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      if (pbVar4->m_ptr != (bdAddrHandle *)0x0) {
+      if (p->m_ptr != (bdAddrHandle *)0x0) {
         LOCK();
-        plVar1 = &pbVar4->m_ptr->_padding_;
+        plVar1 = &p->m_ptr->_padding_;
         lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = pbVar4->m_ptr;
+          pbVar2 = p->m_ptr;
           if (pbVar2 != (bdAddrHandle *)0x0) {
             (**(code **)pbVar2->_padding_)(pbVar2,1);
           }
-          pbVar4->m_ptr = (bdAddrHandle *)0x0;
+          p->m_ptr = (bdAddrHandle *)0x0;
         }
       }
-      pbVar4 = pbVar4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      p = p + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdReference<bdAddrHandle> *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -559,7 +560,7 @@ bdArray<bdReference<bdAddrHandle>_>::clear(bdArray<bdReference<bdAddrHandle>_> *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdAddressMap::unregisterRealAddr(bdAddressMap *this,bdAddr *param_1)
+bool __thiscall bdAddressMap::unregisterRealAddr(bdAddressMap *this,bdAddr *realAddr)
 
 {
   longlong *plVar1;
@@ -590,7 +591,7 @@ bool __thiscall bdAddressMap::unregisterRealAddr(bdAddressMap *this,bdAddr *para
         LOCK();
         *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
         UNLOCK();
-        bVar7 = bdSockAddr::compare(&(pbVar2->m_realAddr).m_address,&param_1->m_address,true);
+        bVar7 = bdSockAddr::compare(&(pbVar2->m_realAddr).m_address,&realAddr->m_address,true);
         if (bVar7) {
           pbVar2->m_status = BD_ADDR_UNRESOLVED;
           bVar4 = true;
@@ -634,7 +635,7 @@ bool __thiscall bdAddressMap::unregisterRealAddr(bdAddressMap *this,bdAddr *para
   local_50[0x13] = '\0';
   local_50[0x14] = '\0';
   local_50[0x15] = '\0';
-  bdAddr::toString(param_1,local_50,0x16);
+  bdAddr::toString(realAddr,local_50,0x16);
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/bdAddressMap",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp",
                "bdAddressMap::unregisterRealAddr",0xea,
@@ -651,7 +652,7 @@ LAB_1437535e9:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-bdAddressMap::addrToString(bdReference<bdAddrHandle> *param_1,char *param_2,ulong64 param_3)
+bdAddressMap::addrToString(bdReference<bdAddrHandle> *addrHandle,char *str,ulong64 size)
 
 {
   longlong *plVar1;
@@ -661,7 +662,7 @@ bdAddressMap::addrToString(bdReference<bdAddrHandle> *param_1,char *param_2,ulon
   bool bVar5;
   bdAddr *this;
   ulong64 uVar6;
-  char *pcVar7;
+  char *s;
   undefined1 auStackY_108 [32];
   bdCommonAddr *local_d8;
   bdAddr local_c8;
@@ -669,20 +670,20 @@ bdAddressMap::addrToString(bdReference<bdAddrHandle> *param_1,char *param_2,ulon
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
   local_d8 = (bdCommonAddr *)((ulonglong)local_d8 & 0xffffffff00000000);
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
-    bdStrlcpy(param_2,"Null addr handle ref",param_3);
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
+    bdStrlcpy(str,"Null addr handle ref",size);
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     return 0x14;
   }
-  bVar5 = bdAddrHandle::isResolved(param_1->m_ptr);
+  bVar5 = bdAddrHandle::isResolved(addrHandle->m_ptr);
   if (bVar5) {
-    this = bdAddrHandle::getRealAddr(param_1->m_ptr,&local_c8);
-    uVar6 = bdAddr::toString(this,param_2,param_3);
+    this = bdAddrHandle::getRealAddr(addrHandle->m_ptr,&local_c8);
+    uVar6 = bdAddr::toString(this,str,size);
     return uVar6;
   }
-  pbVar2 = (param_1->m_ptr->m_endpoint).m_ca.m_ptr;
+  pbVar2 = (addrHandle->m_ptr->m_endpoint).m_ca.m_ptr;
   if (pbVar2 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar2->_padding_ = (int)pbVar2->_padding_ + 1;
@@ -690,7 +691,7 @@ bdAddressMap::addrToString(bdReference<bdAddrHandle> *param_1,char *param_2,ulon
   }
   bVar5 = false;
   if (pbVar2 != (bdCommonAddr *)0x0) {
-    local_d8 = (param_1->m_ptr->m_endpoint).m_ca.m_ptr;
+    local_d8 = (addrHandle->m_ptr->m_endpoint).m_ca.m_ptr;
     if (local_d8 != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)&local_d8->_padding_ = (int)local_d8->_padding_ + 1;
@@ -725,14 +726,14 @@ LAB_1437523db:
     }
   }
   if (bVar3) {
-    bdStrlcpy(param_2,"loopback",param_3);
-    pcVar7 = "loopback";
+    bdStrlcpy(str,"loopback",size);
+    s = "loopback";
   }
   else {
-    bdStrlcpy(param_2,"not resolved",param_3);
-    pcVar7 = "not resolved";
+    bdStrlcpy(str,"not resolved",size);
+    s = "not resolved";
   }
-  uVar6 = bdStrlen(pcVar7);
+  uVar6 = bdStrlen(s);
   return uVar6;
 }
 
@@ -753,7 +754,7 @@ void __thiscall bdAddressMap::clear(bdAddressMap *this)
 
 void __thiscall
 bdArray<bdReference<bdAddrHandle>_>::pushBack
-          (bdArray<bdReference<bdAddrHandle>_> *this,bdReference<bdAddrHandle> *param_1)
+          (bdArray<bdReference<bdAddrHandle>_> *this,bdReference<bdAddrHandle> *value)
 
 {
   longlong *plVar1;
@@ -830,7 +831,7 @@ bdArray<bdReference<bdAddrHandle>_>::pushBack
     pbVar5 = this->m_data;
   }
   if (pbVar5 + this->m_size != (bdReference<bdAddrHandle> *)0x0) {
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = value->m_ptr;
     pbVar5[this->m_size].m_ptr = pbVar3;
     if (pbVar3 != (bdAddrHandle *)0x0) {
       LOCK();
@@ -847,8 +848,8 @@ bdArray<bdReference<bdAddrHandle>_>::pushBack
 
 bool __thiscall
 bdAddressMap::commonAddrToAddr
-          (bdAddressMap *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2,
-          bdReference<bdAddrHandle> *param_3)
+          (bdAddressMap *this,bdReference<bdCommonAddr> ca,bdSecurityID *id,
+          bdReference<bdAddrHandle> *addrHandle)
 
 {
   int *piVar1;
@@ -862,25 +863,25 @@ bdAddressMap::commonAddrToAddr
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdaddressmap.cpp",
                "bdAddressMap::commonAddrToAddr",0x125,
                "This function is deprecated, use getAddrHandle instead.");
-  local_18[0] = (param_1.m_ptr)->_padding_;
+  local_18[0] = (ca.m_ptr)->_padding_;
   if (local_18[0] != 0) {
     LOCK();
     *(int *)(local_18[0] + 8) = *(int *)(local_18[0] + 8) + 1;
     UNLOCK();
   }
-  bVar4 = getAddrHandle(this,(bdCommonAddr *)local_18,param_2,param_3);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  bVar4 = getAddrHandle(this,(bdCommonAddr *)local_18,id,addrHandle);
+  if ((ca.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((ca.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(ca.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (ca.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -891,8 +892,7 @@ bdAddressMap::commonAddrToAddr
 
 void __thiscall
 bdArray<bdReference<bdAddrHandle>_>::destruct
-          (bdArray<bdReference<bdAddrHandle>_> *this,bdReference<bdAddrHandle> *param_1,uint param_2
-          )
+          (bdArray<bdReference<bdAddrHandle>_> *this,bdReference<bdAddrHandle> *src,uint n)
 
 {
   longlong *plVar1;
@@ -900,24 +900,24 @@ bdArray<bdReference<bdAddrHandle>_>::destruct
   longlong lVar3;
   ulonglong uVar4;
   
-  if (param_2 != 0) {
-    uVar4 = (ulonglong)param_2;
+  if (n != 0) {
+    uVar4 = (ulonglong)n;
     do {
-      if (param_1->m_ptr != (bdAddrHandle *)0x0) {
+      if (src->m_ptr != (bdAddrHandle *)0x0) {
         LOCK();
-        plVar1 = &param_1->m_ptr->_padding_;
+        plVar1 = &src->m_ptr->_padding_;
         lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = param_1->m_ptr;
+          pbVar2 = src->m_ptr;
           if (pbVar2 != (bdAddrHandle *)0x0) {
             (**(code **)pbVar2->_padding_)(pbVar2,1);
           }
-          param_1->m_ptr = (bdAddrHandle *)0x0;
+          src->m_ptr = (bdAddrHandle *)0x0;
         }
       }
-      param_1 = param_1 + 1;
+      src = src + 1;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }

@@ -4,7 +4,7 @@
 
 void __thiscall
 bdQueue<bdReference<bdDataChunk>_>::enqueue
-          (bdQueue<bdReference<bdDataChunk>_> *this,bdReference<bdDataChunk> *param_1)
+          (bdQueue<bdReference<bdDataChunk>_> *this,bdReference<bdDataChunk> *item)
 
 {
   uint *puVar1;
@@ -18,7 +18,7 @@ bdQueue<bdReference<bdDataChunk>_>::enqueue
     pNVar4 = (Node *)0x0;
   }
   else {
-    pbVar3 = param_1->m_ptr;
+    pbVar3 = item->m_ptr;
     (pNVar4->m_data).m_ptr = pbVar3;
     if (pbVar3 != (bdDataChunk *)0x0) {
       LOCK();
@@ -86,39 +86,39 @@ bdQueue<bdReference<bdDataChunk>_>::dequeue(bdQueue<bdReference<bdDataChunk>_> *
 {
   longlong *plVar1;
   uint *puVar2;
-  Node *pNVar3;
-  bdDataChunk *pbVar4;
-  longlong lVar5;
+  Node *p;
+  bdDataChunk *pbVar3;
+  longlong lVar4;
   
   bdHandleAssert((this->m_list).m_size != 0,"getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                  ,"bdQueue<class bdReference<class bdDataChunk> >::dequeue",0x12,
                  "bdQueue::dequeue, queue empty, can\'t dequeue.");
-  pNVar3 = (this->m_list).m_head;
-  if (pNVar3 != (Node *)0x0) {
-    (this->m_list).m_head = pNVar3->m_next;
-    if (pNVar3 == (this->m_list).m_tail) {
-      (this->m_list).m_tail = pNVar3->m_prev;
+  p = (this->m_list).m_head;
+  if (p != (Node *)0x0) {
+    (this->m_list).m_head = p->m_next;
+    if (p == (this->m_list).m_tail) {
+      (this->m_list).m_tail = p->m_prev;
     }
     else {
-      pNVar3->m_next->m_prev = pNVar3->m_prev;
+      p->m_next->m_prev = p->m_prev;
     }
-    pbVar4 = (pNVar3->m_data).m_ptr;
-    if (pbVar4 != (bdDataChunk *)0x0) {
+    pbVar3 = (p->m_data).m_ptr;
+    if (pbVar3 != (bdDataChunk *)0x0) {
       LOCK();
-      plVar1 = &pbVar4->_padding_;
-      lVar5 = *plVar1;
+      plVar1 = &pbVar3->_padding_;
+      lVar4 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar5 == 1) {
-        pbVar4 = (pNVar3->m_data).m_ptr;
-        if (pbVar4 != (bdDataChunk *)0x0) {
-          (**(code **)pbVar4->_padding_)(pbVar4,1);
+      if ((int)lVar4 == 1) {
+        pbVar3 = (p->m_data).m_ptr;
+        if (pbVar3 != (bdDataChunk *)0x0) {
+          (**(code **)pbVar3->_padding_)(pbVar3,1);
         }
-        (pNVar3->m_data).m_ptr = (bdDataChunk *)0x0;
+        (p->m_data).m_ptr = (bdDataChunk *)0x0;
       }
     }
-    bdMemory::deallocate(pNVar3);
+    bdMemory::deallocate(p);
     puVar2 = &(this->m_list).m_size;
     *puVar2 = *puVar2 - 1;
   }
@@ -145,7 +145,7 @@ bdUnreliableReceiveWindow::~bdUnreliableReceiveWindow(bdUnreliableReceiveWindow 
 
 bool __thiscall
 bdUnreliableReceiveWindow::add
-          (bdUnreliableReceiveWindow *this,bdReference<bdDataChunk> param_1,bool param_2)
+          (bdUnreliableReceiveWindow *this,bdReference<bdDataChunk> chunk,bool acceptOutOfOrder)
 
 {
   int *piVar1;
@@ -156,31 +156,31 @@ bdUnreliableReceiveWindow::add
   bdSequenceNumber local_res8 [2];
   bdDataChunk *local_res10;
   
-  local_res10 = param_1.m_ptr;
-  uVar5 = bdDataChunk::getSequenceNumber((bdDataChunk *)(param_1.m_ptr)->_padding_);
+  local_res10 = chunk.m_ptr;
+  uVar5 = bdDataChunk::getSequenceNumber((bdDataChunk *)(chunk.m_ptr)->_padding_);
   bdSequenceNumber::bdSequenceNumber(local_res8,&this->m_seqNumber,(uint)uVar5,0x10);
   bVar4 = bdSequenceNumber::operator>(local_res8,&this->m_seqNumber);
   if (bVar4) {
     bdQueue<bdReference<bdDataChunk>_>::enqueue
-              (&this->m_recvQueue,(bdReference<bdDataChunk> *)param_1.m_ptr);
+              (&this->m_recvQueue,(bdReference<bdDataChunk> *)chunk.m_ptr);
     (this->m_seqNumber).m_seqNum = local_res8[0].m_seqNum;
   }
-  else if (param_2) {
+  else if (acceptOutOfOrder) {
     bdQueue<bdReference<bdDataChunk>_>::enqueue
-              (&this->m_recvOutOfOrderQueue,(bdReference<bdDataChunk> *)param_1.m_ptr);
+              (&this->m_recvOutOfOrderQueue,(bdReference<bdDataChunk> *)chunk.m_ptr);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((chunk.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((chunk.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(chunk.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (chunk.m_ptr)->_padding_ = 0;
     }
   }
   return true;
@@ -211,13 +211,13 @@ bdReference<bdDataChunk> __thiscall
 bdUnreliableReceiveWindow::getNextToRead(bdUnreliableReceiveWindow *this)
 
 {
-  bdReference<bdDataChunk> *pbVar1;
+  bdReference<bdDataChunk> *other;
   bdDataChunk *in_RDX;
   
   in_RDX->_padding_ = 0;
   if ((this->m_recvQueue).m_list.m_size != 0) {
-    pbVar1 = bdQueue<bdReference<bdDataChunk>_>::peek(&this->m_recvQueue);
-    bdReference<bdDataChunk>::operator=((bdReference<bdDataChunk> *)in_RDX,pbVar1);
+    other = bdQueue<bdReference<bdDataChunk>_>::peek(&this->m_recvQueue);
+    bdReference<bdDataChunk>::operator=((bdReference<bdDataChunk> *)in_RDX,other);
     bdQueue<bdReference<bdDataChunk>_>::dequeue(&this->m_recvQueue);
   }
   return (bdReference<bdDataChunk>)in_RDX;
@@ -230,13 +230,13 @@ bdReference<bdDataChunk> __thiscall
 bdUnreliableReceiveWindow::getNextOutOfOrderToRead(bdUnreliableReceiveWindow *this)
 
 {
-  bdReference<bdDataChunk> *pbVar1;
+  bdReference<bdDataChunk> *other;
   bdDataChunk *in_RDX;
   
   in_RDX->_padding_ = 0;
   if ((this->m_recvOutOfOrderQueue).m_list.m_size != 0) {
-    pbVar1 = bdQueue<bdReference<bdDataChunk>_>::peek(&this->m_recvOutOfOrderQueue);
-    bdReference<bdDataChunk>::operator=((bdReference<bdDataChunk> *)in_RDX,pbVar1);
+    other = bdQueue<bdReference<bdDataChunk>_>::peek(&this->m_recvOutOfOrderQueue);
+    bdReference<bdDataChunk>::operator=((bdReference<bdDataChunk> *)in_RDX,other);
     bdQueue<bdReference<bdDataChunk>_>::dequeue(&this->m_recvOutOfOrderQueue);
   }
   return (bdReference<bdDataChunk>)in_RDX;
@@ -340,15 +340,14 @@ void __thiscall bdUnreliableReceiveWindow::reset(bdUnreliableReceiveWindow *this
 // 143A86F10  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdreference/bdreference.inl:81)
 
 bdReference<bdDataChunk> * __thiscall
-bdReference<bdDataChunk>::operator=
-          (bdReference<bdDataChunk> *this,bdReference<bdDataChunk> *param_1)
+bdReference<bdDataChunk>::operator=(bdReference<bdDataChunk> *this,bdReference<bdDataChunk> *other)
 
 {
   longlong *plVar1;
   bdDataChunk *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdDataChunk *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -359,7 +358,7 @@ bdReference<bdDataChunk>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdDataChunk *)0x0) {
       LOCK();

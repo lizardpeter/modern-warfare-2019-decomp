@@ -6,25 +6,25 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 uchar * __cdecl
-LoadRestartImage(char *param_1,ushort *param_2,ushort *param_3,uint *param_4,
-                RestartImageFormat param_5)
+LoadRestartImage(char *imagePath,ushort *widthOut,ushort *heightOut,uint *imageSize,
+                RestartImageFormat format)
 
 {
   uchar uVar1;
   ushort uVar2;
   bool bVar3;
   long64 lVar4;
-  uchar *puVar5;
-  ulonglong uVar6;
-  ulong64 uVar7;
+  uchar *buffer;
+  ulonglong uVar5;
+  ulong64 uVar6;
+  uint uVar7;
+  ulong64 len;
+  char *fmt;
   uint uVar8;
-  ulong64 uVar9;
-  char *pcVar10;
+  ulonglong uVar9;
+  uchar *buffer_00;
+  uint uVar10;
   uint uVar11;
-  ulonglong uVar12;
-  uchar *puVar13;
-  uint uVar14;
-  uint uVar15;
   undefined1 auStackY_b8 [32];
   bool local_88 [8];
   fileHandle_t local_80;
@@ -39,93 +39,93 @@ LoadRestartImage(char *param_1,ushort *param_2,ushort *param_3,uint *param_4,
   local_68 = 0;
   local_60 = 0;
   local_58 = 0;
-  local_70 = param_4;
-  if (param_1 == (char *)0x0) {
+  local_70 = imageSize;
+  if (imagePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_restart_image.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(imagePath)","%s");
   }
-  uVar12 = 0;
+  uVar9 = 0;
   local_80.handle.handle = (sysFileHandle_t)-1;
-  if (param_4 != (uint *)0x0) {
-    *param_4 = 0;
+  if (imageSize != (uint *)0x0) {
+    *imageSize = 0;
   }
-  FS_FOpenFileRead(param_1,&local_80);
+  FS_FOpenFileRead(imagePath,&local_80);
   if (local_80.handle.handle == -1) {
     Com_PrintWarning(0x10,"Failed to open restart image:  %s\n");
     return (uchar *)0x0;
   }
   lVar4 = FS_Read(&local_68,0x12,local_80);
   if (lVar4 == 0x12) {
-    bVar3 = R_ParseTargaHeader((uchar *)&local_68,param_2,param_3,local_78,local_88);
+    bVar3 = R_ParseTargaHeader((uchar *)&local_68,widthOut,heightOut,local_78,local_88);
     if ((bVar3) && (local_78[0] == 0x20)) {
-      uVar14 = (uint)*param_2 * (uint)*param_3;
-      uVar15 = uVar14 * 4;
-      puVar5 = VirtualAlloc((LPVOID)0x0,(ulonglong)uVar15,0x30001000,0x40004);
-      if (puVar5 == (uchar *)0x0) {
+      uVar10 = (uint)*widthOut * (uint)*heightOut;
+      uVar11 = uVar10 * 4;
+      buffer = VirtualAlloc((LPVOID)0x0,(ulonglong)uVar11,0x30001000,0x40004);
+      if (buffer == (uchar *)0x0) {
         Com_PrintWarning(0x10,"Failed to allocate memory for restart image\n");
 LAB_1428be069:
         FS_FCloseFile(local_80);
         return (uchar *)0x0;
       }
       if (local_88[0] == false) {
-        uVar2 = *param_2;
-        uVar9 = (ulonglong)uVar2 * 4;
-        for (puVar13 = puVar5 + (*param_3 - 1) * (int)uVar9; puVar5 <= puVar13;
-            puVar13 = puVar13 + (ulonglong)uVar2 * -4) {
-          uVar7 = FS_Read(puVar13,uVar9,local_80);
-          if (uVar7 != uVar9) goto LAB_1428be0c2;
+        uVar2 = *widthOut;
+        len = (ulonglong)uVar2 * 4;
+        for (buffer_00 = buffer + (*heightOut - 1) * (int)len; buffer <= buffer_00;
+            buffer_00 = buffer_00 + (ulonglong)uVar2 * -4) {
+          uVar6 = FS_Read(buffer_00,len,local_80);
+          if (uVar6 != len) goto LAB_1428be0c2;
         }
       }
       else {
-        uVar6 = FS_Read(puVar5,(ulonglong)uVar15,local_80);
-        if (uVar6 != uVar15) {
+        uVar5 = FS_Read(buffer,(ulonglong)uVar11,local_80);
+        if (uVar5 != uVar11) {
 LAB_1428be0c2:
           Com_PrintWarning(0x10,"Failed to read restart image:  %s\n");
           goto LAB_1428be069;
         }
       }
       FS_FCloseFile(local_80);
-      if (param_5 == R8G8B8A8) {
-        if ((uVar14 & 0x3fffffff) != 0) {
+      if (format == R8G8B8A8) {
+        if ((uVar10 & 0x3fffffff) != 0) {
           do {
-            uVar8 = (int)uVar12 * 4;
-            uVar11 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)uVar11;
-            uVar1 = puVar5[uVar8];
-            puVar5[uVar8] = puVar5[uVar8 + 2];
-            puVar5[uVar8 + 2] = uVar1;
-          } while (uVar11 < (uVar14 & 0x3fffffff));
+            uVar7 = (int)uVar9 * 4;
+            uVar8 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar8;
+            uVar1 = buffer[uVar7];
+            buffer[uVar7] = buffer[uVar7 + 2];
+            buffer[uVar7 + 2] = uVar1;
+          } while (uVar8 < (uVar10 & 0x3fffffff));
         }
       }
-      else if ((param_5 == R10G10B10A2) && ((uVar14 & 0x3fffffff) != 0)) {
+      else if ((format == R10G10B10A2) && ((uVar10 & 0x3fffffff) != 0)) {
         do {
-          uVar8 = (int)uVar12 * 4;
-          if (uVar15 <= uVar8 + 3) {
+          uVar7 = (int)uVar9 * 4;
+          if (uVar11 <= uVar7 + 3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_restart_image.cpp",
                                0x7e,ASSERT_TYPE_ASSERT,"(pixel * 4 + 3 < imageDataSize)","%s");
           }
-          *(uint *)(puVar5 + uVar12 * 4) =
-               (((uint)CONCAT11(puVar5[uVar8 + 3] >> 6,puVar5[uVar8]) * 0x400 +
-                (uint)puVar5[uVar8 + 1]) * 0x400 + (uint)puVar5[uVar8 + 2]) * 4;
-          uVar8 = (int)uVar12 + 1;
-          uVar12 = (ulonglong)uVar8;
-          param_4 = local_70;
-        } while (uVar8 < (uVar14 & 0x3fffffff));
+          *(uint *)(buffer + uVar9 * 4) =
+               (((uint)CONCAT11(buffer[uVar7 + 3] >> 6,buffer[uVar7]) * 0x400 +
+                (uint)buffer[uVar7 + 1]) * 0x400 + (uint)buffer[uVar7 + 2]) * 4;
+          uVar7 = (int)uVar9 + 1;
+          uVar9 = (ulonglong)uVar7;
+          imageSize = local_70;
+        } while (uVar7 < (uVar10 & 0x3fffffff));
       }
-      if (param_4 == (uint *)0x0) {
-        return puVar5;
+      if (imageSize == (uint *)0x0) {
+        return buffer;
       }
-      *param_4 = uVar15;
-      return puVar5;
+      *imageSize = uVar11;
+      return buffer;
     }
-    pcVar10 = "Unsupported targa format:  %s\n";
+    fmt = "Unsupported targa format:  %s\n";
   }
   else {
-    pcVar10 = "Failed to read restart image:  %s\n";
+    fmt = "Failed to read restart image:  %s\n";
   }
-  Com_PrintWarning(0x10,pcVar10);
+  Com_PrintWarning(0x10,fmt);
   FS_FCloseFile(local_80);
   return (uchar *)0x0;
 }
@@ -547,9 +547,9 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
   uint uVar10;
   IDXGISwapChain1 *pIVar11;
   undefined1 *puVar12;
-  char *pcVar13;
-  uint uVar14;
-  int iVar15;
+  char *imagePath;
+  uint uVar13;
+  int iVar14;
   undefined1 auStackY_178 [32];
   undefined4 uStack_134;
   longlong *local_128;
@@ -620,12 +620,12 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
     XVar7 = Sys_GetXB3ConsoleType();
     uVar3 = uStack_90;
     if (XVar7 == XB3_CONSOLE_DURANGO) {
-      pcVar13 = RESTART_DEFAULT_1080_IMAGE_FILE_PATH;
+      imagePath = RESTART_DEFAULT_1080_IMAGE_FILE_PATH;
       if ((uStack_58 != 0x780) && (uStack_50 != 0x438)) {
         Com_PrintError(8,
                        "Unexpected backbuffer dims [%d x %d] != [1920x1080].  Restart image will not fit correctly\n"
                       );
-        pcVar13 = RESTART_DEFAULT_1080_IMAGE_FILE_PATH;
+        imagePath = RESTART_DEFAULT_1080_IMAGE_FILE_PATH;
       }
     }
     else {
@@ -636,26 +636,26 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
                            ASSERT_TYPE_ASSERT,"(Sys_GetXB3ConsoleType() == XB3_CONSOLE_SCORPIO)",
                            "%s");
       }
-      pcVar13 = RESTART_DEFAULT_2160_IMAGE_FILE_PATH;
+      imagePath = RESTART_DEFAULT_2160_IMAGE_FILE_PATH;
       if ((uVar3 != 0xf00) && ((uint)uStack_88 != 0x870)) {
         Com_PrintError(8,
                        "Unexpected backbuffer dims [%d x %d] != [3840x2160].  Restart image will not fit correctly\n"
                       );
-        pcVar13 = RESTART_DEFAULT_2160_IMAGE_FILE_PATH;
+        imagePath = RESTART_DEFAULT_2160_IMAGE_FILE_PATH;
       }
     }
-    if (pcVar13 == (char *)0x0) {
+    if (imagePath == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_restart_image.cpp",0x10c,
                          ASSERT_TYPE_ASSERT,"(imagePath)","%s");
     }
-    if (s_restartImage.imagePath != pcVar13) {
+    if (s_restartImage.imagePath != imagePath) {
       if (s_restartImage.imageSize != 0) {
         VirtualFree(s_restartImage.textureData,0,0x8000);
       }
-      s_restartImage.imagePath = pcVar13;
+      s_restartImage.imagePath = imagePath;
       s_restartImage.textureData =
-           LoadRestartImage(pcVar13,&s_restartImage.textureWidth,&s_restartImage.textureHeight,
+           LoadRestartImage(imagePath,&s_restartImage.textureWidth,&s_restartImage.textureHeight,
                             &s_restartImage.imageSize,R10G10B10A2);
     }
     if (s_restartImage.textureData == (uchar *)0x0) {
@@ -666,14 +666,14 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
     else {
       uVar10 = (uint)s_restartImage.textureWidth;
       if ((uVar3 < uVar10) ||
-         (uVar14 = (uint)s_restartImage.textureHeight, (uint)uStack_88 < uVar14)) {
+         (uVar13 = (uint)s_restartImage.textureHeight, (uint)uStack_88 < uVar13)) {
         Com_PrintWarning(0x10,
                          "No pre-renderer splash image will be displayed. Restart image is too large:  %s\n"
                         );
       }
       else {
         iVar8 = (int)(uVar3 >> 1);
-        iVar15 = ((uint)uStack_88 >> 1) - (uint)(s_restartImage.textureHeight >> 1);
+        iVar14 = ((uint)uStack_88 >> 1) - (uint)(s_restartImage.textureHeight >> 1);
         iVar6 = iVar8 - (uint)(s_restartImage.textureWidth >> 1);
         if (((uVar10 & 1) - iVar6) + iVar8 + (uint)(s_restartImage.textureWidth >> 1) != uVar10) {
                     /* WARNING: Subroutine does not return */
@@ -681,15 +681,15 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
                              0x12f,ASSERT_TYPE_ASSERT,
                              "(destRegion.right - destRegion.left == textureWidth)","%s");
         }
-        if (((uVar14 & 1) + ((uint)uStack_88 >> 1) + (uint)(s_restartImage.textureHeight >> 1)) -
-            iVar15 != uVar14) {
+        if (((uVar13 & 1) + ((uint)uStack_88 >> 1) + (uint)(s_restartImage.textureHeight >> 1)) -
+            iVar14 != uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_restart_image.cpp",
                              0x130,ASSERT_TYPE_ASSERT,
                              "(destRegion.bottom - destRegion.top == textureHeight)","%s");
         }
         puVar12 = (undefined1 *)((ulonglong)s_restartImage.textureData & 0xffffffffffffffc0);
-        puVar1 = puVar12 + (longlong)(int)(uVar14 * uVar10 * 4) + 0x3f;
+        puVar1 = puVar12 + (longlong)(int)(uVar13 * uVar10 * 4) + 0x3f;
         for (; puVar12 < (undefined1 *)((ulonglong)puVar1 & 0xffffffffffffffc0);
             puVar12 = puVar12 + 0x40) {
           clflush(*puVar12);
@@ -697,7 +697,7 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
         local_a0 = CONCAT44(local_a0._4_4_,3);
         local_80 = 0x19;
         uStack_98 = 0;
-        uStack_88 = CONCAT44(0x10001,uVar14);
+        uStack_88 = CONCAT44(0x10001,uVar13);
         uStack_74 = 0x108;
         uStack_70 = 0;
         uStack_7c = 1;
@@ -709,9 +709,9 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
           R_ErrorDescription(iVar8);
           Sys_Error((ObfuscateErrorText)0x14436df60);
         }
-        PIXSetDebugName((ID3D12DeviceChild *)CONCAT44(uStack_134,iVar15),
+        PIXSetDebugName((ID3D12DeviceChild *)CONCAT44(uStack_134,iVar14),
                         "CopyLoadScreenToBackBuffer");
-        plVar2 = (longlong *)CONCAT44(uStack_134,iVar15);
+        plVar2 = (longlong *)CONCAT44(uStack_134,iVar14);
         local_d0 = local_128;
         local_c8 = 0;
         local_c0 = 0;
@@ -725,7 +725,7 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
         (**(code **)(*(longlong *)g_dx.immediateContext + 0xd0))(g_dx.immediateContext,1,&local_120)
         ;
         (**(code **)(*(longlong *)g_dx.immediateContext + 0x298))
-                  (g_dx.immediateContext,&local_d0,iVar6,iVar15);
+                  (g_dx.immediateContext,&local_d0,iVar6,iVar14);
         local_10c = 0x400;
         (**(code **)(*(longlong *)g_dx.immediateContext + 0xd0))(g_dx.immediateContext,1);
         uVar9 = R_FlushImmediateContext();
@@ -766,7 +766,7 @@ void __cdecl CopyLoadScreenToBackBuffer(void)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl ShowLoadScreen(bool param_1)
+void __cdecl ShowLoadScreen(bool doPresent)
 
 {
   IDXGISwapChain1 *pIVar1;
@@ -778,7 +778,7 @@ void __cdecl ShowLoadScreen(bool param_1)
   R_LockGfxImmediateContext();
   SetAndClearBackBuffer();
   CopyLoadScreenToBackBuffer();
-  if (param_1) {
+  if (doPresent) {
     pIVar1 = g_dx.displaySwapChain;
     if (g_dx.gameDvrSdrSwapChain != (IDXGISwapChain1 *)0x0) {
       pIVar1 = g_dx.gameDvrSdrSwapChain;

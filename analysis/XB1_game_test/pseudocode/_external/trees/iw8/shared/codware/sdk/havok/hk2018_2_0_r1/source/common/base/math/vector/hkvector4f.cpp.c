@@ -2,8 +2,7 @@
 
 // 142AF5C10  setRotatedDir  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:51)
 
-void __thiscall
-hkVector4f::setRotatedDir(hkVector4f *this,hkMatrix3Impl<float> *param_1,hkVector4f *param_2)
+void __thiscall hkVector4f::setRotatedDir(hkVector4f *this,hkMatrix3Impl<float> *a,hkVector4f *b)
 
 {
   __m128 _Var1;
@@ -20,23 +19,22 @@ hkVector4f::setRotatedDir(hkVector4f *this,hkMatrix3Impl<float> *param_1,hkVecto
   float fVar12;
   float fVar13;
   
-  _Var1 = param_2->m_quad;
+  _Var1 = b->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  fVar5 = (param_1->m_col1).m_quad.m128_f32[1];
-  fVar6 = (param_1->m_col1).m_quad.m128_f32[2];
-  fVar7 = (param_1->m_col1).m_quad.m128_f32[3];
+  fVar5 = (a->m_col1).m_quad.m128_f32[1];
+  fVar6 = (a->m_col1).m_quad.m128_f32[2];
+  fVar7 = (a->m_col1).m_quad.m128_f32[3];
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar8 = (param_1->m_col0).m_quad.m128_f32[1];
-  fVar9 = (param_1->m_col0).m_quad.m128_f32[2];
-  fVar10 = (param_1->m_col0).m_quad.m128_f32[3];
+  fVar8 = (a->m_col0).m_quad.m128_f32[1];
+  fVar9 = (a->m_col0).m_quad.m128_f32[2];
+  fVar10 = (a->m_col0).m_quad.m128_f32[3];
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  fVar11 = (param_1->m_col2).m_quad.m128_f32[1];
-  fVar12 = (param_1->m_col2).m_quad.m128_f32[2];
-  fVar13 = (param_1->m_col2).m_quad.m128_f32[3];
+  fVar11 = (a->m_col2).m_quad.m128_f32[1];
+  fVar12 = (a->m_col2).m_quad.m128_f32[2];
+  fVar13 = (a->m_col2).m_quad.m128_f32[3];
   (this->m_quad).m128_f32[0] =
-       auVar2._0_4_ * (param_1->m_col1).m_quad.m128_f32[0] +
-       auVar3._0_4_ * (param_1->m_col0).m_quad.m128_f32[0] +
-       auVar4._0_4_ * (param_1->m_col2).m_quad.m128_f32[0];
+       auVar2._0_4_ * (a->m_col1).m_quad.m128_f32[0] + auVar3._0_4_ * (a->m_col0).m_quad.m128_f32[0]
+       + auVar4._0_4_ * (a->m_col2).m_quad.m128_f32[0];
   (this->m_quad).m128_f32[1] = auVar2._4_4_ * fVar5 + auVar3._4_4_ * fVar8 + auVar4._4_4_ * fVar11;
   (this->m_quad).m128_f32[2] = auVar2._8_4_ * fVar6 + auVar3._8_4_ * fVar9 + auVar4._8_4_ * fVar12;
   (this->m_quad).m128_f32[3] =
@@ -48,7 +46,7 @@ hkVector4f::setRotatedDir(hkVector4f *this,hkMatrix3Impl<float> *param_1,hkVecto
 // 142AF5CF0  setRotatedInverseDir  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:56)
 
 void __thiscall
-hkVector4f::setRotatedInverseDir(hkVector4f *this,hkMatrix3Impl<float> *param_1,hkVector4f *param_2)
+hkVector4f::setRotatedInverseDir(hkVector4f *this,hkMatrix3Impl<float> *a,hkVector4f *b)
 
 {
   __m128 _Var1;
@@ -56,10 +54,10 @@ hkVector4f::setRotatedInverseDir(hkVector4f *this,hkMatrix3Impl<float> *param_1,
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  _Var1 = param_2->m_quad;
-  auVar2 = vdpps_avx((undefined1  [16])(param_1->m_col0).m_quad,(undefined1  [16])_Var1,0x71);
-  auVar3 = vdpps_avx((undefined1  [16])(param_1->m_col1).m_quad,(undefined1  [16])_Var1,0x72);
-  auVar4 = vdpps_avx((undefined1  [16])(param_1->m_col2).m_quad,(undefined1  [16])_Var1,0x74);
+  _Var1 = b->m_quad;
+  auVar2 = vdpps_avx((undefined1  [16])(a->m_col0).m_quad,(undefined1  [16])_Var1,0x71);
+  auVar3 = vdpps_avx((undefined1  [16])(a->m_col1).m_quad,(undefined1  [16])_Var1,0x72);
+  auVar4 = vdpps_avx((undefined1  [16])(a->m_col2).m_quad,(undefined1  [16])_Var1,0x74);
   this->m_quad = (__m128)(auVar3 | auVar2 | auVar4);
   return;
 }
@@ -67,8 +65,7 @@ hkVector4f::setRotatedInverseDir(hkVector4f *this,hkMatrix3Impl<float> *param_1,
 
 // 142AF60C0  setTransformedPos  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:61)
 
-void __thiscall
-hkVector4f::setTransformedPos(hkVector4f *this,hkTransformf *param_1,hkVector4f *param_2)
+void __thiscall hkVector4f::setTransformedPos(hkVector4f *this,hkTransformf *a,hkVector4f *b)
 
 {
   __m128 _Var1;
@@ -88,27 +85,26 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkTransformf *param_1,hkVector4f 
   float fVar15;
   float fVar16;
   
-  _Var1 = param_2->m_quad;
+  _Var1 = b->m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  fVar5 = *(float *)&(param_1->m_rotation).field_0x14;
-  fVar6 = *(float *)&(param_1->m_rotation).field_0x18;
-  fVar7 = *(float *)&(param_1->m_rotation).field_0x1c;
+  fVar5 = *(float *)&(a->m_rotation).field_0x14;
+  fVar6 = *(float *)&(a->m_rotation).field_0x18;
+  fVar7 = *(float *)&(a->m_rotation).field_0x1c;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar8 = *(float *)&(param_1->m_rotation).field_0x4;
-  fVar9 = *(float *)&(param_1->m_rotation).field_0x8;
-  fVar10 = *(float *)&(param_1->m_rotation).field_0xc;
+  fVar8 = *(float *)&(a->m_rotation).field_0x4;
+  fVar9 = *(float *)&(a->m_rotation).field_0x8;
+  fVar10 = *(float *)&(a->m_rotation).field_0xc;
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
-  fVar11 = *(float *)&(param_1->m_rotation).field_0x24;
-  fVar12 = *(float *)&(param_1->m_rotation).field_0x28;
-  fVar13 = *(float *)&(param_1->m_rotation).field_0x2c;
-  fVar14 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar15 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar16 = (param_1->m_translation).m_quad.m128_f32[3];
+  fVar11 = *(float *)&(a->m_rotation).field_0x24;
+  fVar12 = *(float *)&(a->m_rotation).field_0x28;
+  fVar13 = *(float *)&(a->m_rotation).field_0x2c;
+  fVar14 = (a->m_translation).m_quad.m128_f32[1];
+  fVar15 = (a->m_translation).m_quad.m128_f32[2];
+  fVar16 = (a->m_translation).m_quad.m128_f32[3];
   (this->m_quad).m128_f32[0] =
-       auVar2._0_4_ * *(float *)&(param_1->m_rotation).field_0x10 +
-       auVar3._0_4_ * *(float *)&param_1->m_rotation +
-       auVar4._0_4_ * *(float *)&(param_1->m_rotation).field_0x20 +
-       (param_1->m_translation).m_quad.m128_f32[0];
+       auVar2._0_4_ * *(float *)&(a->m_rotation).field_0x10 +
+       auVar3._0_4_ * *(float *)&a->m_rotation +
+       auVar4._0_4_ * *(float *)&(a->m_rotation).field_0x20 + (a->m_translation).m_quad.m128_f32[0];
   (this->m_quad).m128_f32[1] =
        auVar2._4_4_ * fVar5 + auVar3._4_4_ * fVar8 + auVar4._4_4_ * fVar11 + fVar14;
   (this->m_quad).m128_f32[2] =
@@ -121,19 +117,17 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkTransformf *param_1,hkVector4f 
 
 // 142AF5F30  setTransformedInversePos  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:66)
 
-void __thiscall
-hkVector4f::setTransformedInversePos(hkVector4f *this,hkTransformf *param_1,hkVector4f *param_2)
+void __thiscall hkVector4f::setTransformedInversePos(hkVector4f *this,hkTransformf *a,hkVector4f *b)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  auVar3 = vsubps_avx((undefined1  [16])param_2->m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
-  auVar1 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar3,0x71);
-  auVar2 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar3,0x72);
-  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar3,0x74);
+  auVar3 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])(a->m_translation).m_quad);
+  auVar1 = vdpps_avx(*(undefined1 (*) [16])&a->m_rotation,auVar3,0x71);
+  auVar2 = vdpps_avx(*(undefined1 (*) [16])&(a->m_rotation).field_0x10,auVar3,0x72);
+  auVar3 = vdpps_avx(*(undefined1 (*) [16])&(a->m_rotation).field_0x20,auVar3,0x74);
   this->m_quad = (__m128)(auVar2 | auVar1 | auVar3);
   return;
 }
@@ -142,8 +136,7 @@ hkVector4f::setTransformedInversePos(hkVector4f *this,hkTransformf *param_1,hkVe
 // 142AF6020  setTransformedPos  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:71)
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
-void __thiscall
-hkVector4f::setTransformedPos(hkVector4f *this,hkQsTransformf *param_1,hkVector4f *param_2)
+void __thiscall hkVector4f::setTransformedPos(hkVector4f *this,hkQsTransformf *a,hkVector4f *b)
 
 {
   undefined1 auVar1 [16];
@@ -161,11 +154,11 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkQsTransformf *param_1,hkVector4
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar14._0_4_ = (param_2->m_quad).m128_f32[0] * (param_1->m_scale).m_quad.m128_f32[0];
-  auVar14._4_4_ = (param_2->m_quad).m128_f32[1] * (param_1->m_scale).m_quad.m128_f32[1];
-  auVar14._8_4_ = (param_2->m_quad).m128_f32[2] * (param_1->m_scale).m_quad.m128_f32[2];
-  auVar14._12_4_ = (param_2->m_quad).m128_f32[3] * (param_1->m_scale).m_quad.m128_f32[3];
+  auVar1 = *(undefined1 (*) [16])(a->m_rotation).m_vec.m_quad.m128_f32;
+  auVar14._0_4_ = (b->m_quad).m128_f32[0] * (a->m_scale).m_quad.m128_f32[0];
+  auVar14._4_4_ = (b->m_quad).m128_f32[1] * (a->m_scale).m_quad.m128_f32[1];
+  auVar14._8_4_ = (b->m_quad).m128_f32[2] * (a->m_scale).m_quad.m128_f32[2];
+  auVar14._12_4_ = (b->m_quad).m128_f32[3] * (a->m_scale).m_quad.m128_f32[3];
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar13._0_4_ = auVar5._0_4_ * auVar14._0_4_;
   auVar13._4_4_ = auVar5._4_4_ * auVar14._4_4_;
@@ -193,10 +186,10 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkQsTransformf *param_1,hkVector4
   fVar9 = auVar8._4_4_ * auVar14._4_4_ + auVar5._4_4_ * auVar1._4_4_ + auVar6._4_4_ * fVar3;
   fVar10 = auVar8._8_4_ * auVar14._8_4_ + auVar5._8_4_ * auVar1._8_4_ + auVar6._8_4_ * fVar4;
   fVar11 = auVar8._12_4_ * auVar14._12_4_ + auVar5._12_4_ * auVar1._12_4_ + auVar6._12_4_ * fVar11;
-  fVar2 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar3 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar4 = (param_1->m_translation).m_quad.m128_f32[3];
-  (this->m_quad).m128_f32[0] = fVar7 + fVar7 + (param_1->m_translation).m_quad.m128_f32[0];
+  fVar2 = (a->m_translation).m_quad.m128_f32[1];
+  fVar3 = (a->m_translation).m_quad.m128_f32[2];
+  fVar4 = (a->m_translation).m_quad.m128_f32[3];
+  (this->m_quad).m128_f32[0] = fVar7 + fVar7 + (a->m_translation).m_quad.m128_f32[0];
   (this->m_quad).m128_f32[1] = fVar9 + fVar9 + fVar2;
   (this->m_quad).m128_f32[2] = fVar10 + fVar10 + fVar3;
   (this->m_quad).m128_f32[3] = fVar11 + fVar11 + fVar4;
@@ -209,7 +202,7 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkQsTransformf *param_1,hkVector4
 // global hkSse_floatTwo 144575c50 HighGlobal uint[4] (16)
 
 void __thiscall
-hkVector4f::setTransformedInversePos(hkVector4f *this,hkQsTransformf *param_1,hkVector4f *param_2)
+hkVector4f::setTransformedInversePos(hkVector4f *this,hkQsTransformf *a,hkVector4f *b)
 
 {
   undefined1 auVar1 [16];
@@ -224,9 +217,8 @@ hkVector4f::setTransformedInversePos(hkVector4f *this,hkQsTransformf *param_1,hk
   undefined1 auVar8 [16];
   float fVar11;
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar3 = vsubps_avx((undefined1  [16])param_2->m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
+  auVar1 = *(undefined1 (*) [16])(a->m_rotation).m_vec.m_quad.m128_f32;
+  auVar3 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])(a->m_translation).m_quad);
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar8._0_4_ = auVar5._0_4_ * auVar3._0_4_;
   auVar8._4_4_ = auVar5._4_4_ * auVar3._4_4_;
@@ -254,11 +246,11 @@ hkVector4f::setTransformedInversePos(hkVector4f *this,hkQsTransformf *param_1,hk
   fVar9 = auVar4._4_4_ * auVar3._4_4_ + auVar5._4_4_ * auVar1._4_4_ + auVar2._4_4_ * fVar9;
   fVar10 = auVar4._8_4_ * auVar3._8_4_ + auVar5._8_4_ * auVar1._8_4_ + auVar2._8_4_ * fVar10;
   fVar11 = auVar4._12_4_ * auVar3._12_4_ + auVar5._12_4_ * auVar1._12_4_ + auVar2._12_4_ * fVar11;
-  auVar1 = vrcpps_avx((undefined1  [16])(param_1->m_scale).m_quad);
-  auVar5._0_4_ = auVar1._0_4_ * (param_1->m_scale).m_quad.m128_f32[0];
-  auVar5._4_4_ = auVar1._4_4_ * (param_1->m_scale).m_quad.m128_f32[1];
-  auVar5._8_4_ = auVar1._8_4_ * (param_1->m_scale).m_quad.m128_f32[2];
-  auVar5._12_4_ = auVar1._12_4_ * (param_1->m_scale).m_quad.m128_f32[3];
+  auVar1 = vrcpps_avx((undefined1  [16])(a->m_scale).m_quad);
+  auVar5._0_4_ = auVar1._0_4_ * (a->m_scale).m_quad.m128_f32[0];
+  auVar5._4_4_ = auVar1._4_4_ * (a->m_scale).m_quad.m128_f32[1];
+  auVar5._8_4_ = auVar1._8_4_ * (a->m_scale).m_quad.m128_f32[2];
+  auVar5._12_4_ = auVar1._12_4_ * (a->m_scale).m_quad.m128_f32[3];
   auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar5);
   (this->m_quad).m128_f32[0] = (fVar7 + fVar7) * auVar5._0_4_ * auVar1._0_4_;
   (this->m_quad).m128_f32[1] = (fVar9 + fVar9) * auVar5._4_4_ * auVar1._4_4_;
@@ -271,8 +263,7 @@ hkVector4f::setTransformedInversePos(hkVector4f *this,hkQsTransformf *param_1,hk
 // 142AF5F80  setTransformedPos  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:81)
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
-void __thiscall
-hkVector4f::setTransformedPos(hkVector4f *this,hkQTransformf *param_1,hkVector4f *param_2)
+void __thiscall hkVector4f::setTransformedPos(hkVector4f *this,hkQTransformf *a,hkVector4f *b)
 
 {
   undefined1 auVar1 [16];
@@ -290,8 +281,8 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkQTransformf *param_1,hkVector4f
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(a->m_rotation).m_vec.m_quad.m128_f32;
+  auVar2 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
   auVar6 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar14._0_4_ = auVar6._0_4_ * auVar2._0_4_;
   auVar14._4_4_ = auVar6._4_4_ * auVar2._4_4_;
@@ -319,10 +310,10 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkQTransformf *param_1,hkVector4f
   fVar10 = auVar9._4_4_ * auVar2._4_4_ + auVar6._4_4_ * auVar1._4_4_ + auVar7._4_4_ * fVar4;
   fVar11 = auVar9._8_4_ * auVar2._8_4_ + auVar6._8_4_ * auVar1._8_4_ + auVar7._8_4_ * fVar5;
   fVar12 = auVar9._12_4_ * auVar2._12_4_ + auVar6._12_4_ * auVar1._12_4_ + auVar7._12_4_ * fVar12;
-  fVar3 = (param_1->m_translation).m_quad.m128_f32[1];
-  fVar4 = (param_1->m_translation).m_quad.m128_f32[2];
-  fVar5 = (param_1->m_translation).m_quad.m128_f32[3];
-  (this->m_quad).m128_f32[0] = fVar8 + fVar8 + (param_1->m_translation).m_quad.m128_f32[0];
+  fVar3 = (a->m_translation).m_quad.m128_f32[1];
+  fVar4 = (a->m_translation).m_quad.m128_f32[2];
+  fVar5 = (a->m_translation).m_quad.m128_f32[3];
+  (this->m_quad).m128_f32[0] = fVar8 + fVar8 + (a->m_translation).m_quad.m128_f32[0];
   (this->m_quad).m128_f32[1] = fVar10 + fVar10 + fVar3;
   (this->m_quad).m128_f32[2] = fVar11 + fVar11 + fVar4;
   (this->m_quad).m128_f32[3] = fVar12 + fVar12 + fVar5;
@@ -334,7 +325,7 @@ hkVector4f::setTransformedPos(hkVector4f *this,hkQTransformf *param_1,hkVector4f
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __thiscall
-hkVector4f::setTransformedInversePos(hkVector4f *this,hkQTransformf *param_1,hkVector4f *param_2)
+hkVector4f::setTransformedInversePos(hkVector4f *this,hkQTransformf *a,hkVector4f *b)
 
 {
   undefined1 auVar1 [16];
@@ -349,9 +340,8 @@ hkVector4f::setTransformedInversePos(hkVector4f *this,hkQTransformf *param_1,hkV
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_rotation).m_vec.m_quad.m128_f32;
-  auVar4 = vsubps_avx((undefined1  [16])param_2->m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
+  auVar1 = *(undefined1 (*) [16])(a->m_rotation).m_vec.m_quad.m128_f32;
+  auVar4 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])(a->m_translation).m_quad);
   auVar2 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar11._0_4_ = auVar2._0_4_ * auVar4._0_4_;
   auVar11._4_4_ = auVar2._4_4_ * auVar4._4_4_;
@@ -391,7 +381,7 @@ hkVector4f::setTransformedInversePos(hkVector4f *this,hkQTransformf *param_1,hkV
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __thiscall
-hkVector4f::setRotatedDir(hkVector4f *this,hkQuaternionf *param_1,hkVector4f *param_2)
+hkVector4f::setRotatedDir(hkVector4f *this,hkQuaternionf *quat,hkVector4f *direction)
 
 {
   undefined1 auVar1 [16];
@@ -406,8 +396,8 @@ hkVector4f::setRotatedDir(hkVector4f *this,hkQuaternionf *param_1,hkVector4f *pa
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.m128_f32;
+  auVar1 = *(undefined1 (*) [16])(direction->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(quat->m_vec).m_quad.m128_f32;
   auVar3 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar11._0_4_ = auVar3._0_4_ * auVar2._0_4_;
   auVar11._4_4_ = auVar3._4_4_ * auVar2._4_4_;
@@ -447,7 +437,7 @@ hkVector4f::setRotatedDir(hkVector4f *this,hkQuaternionf *param_1,hkVector4f *pa
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __thiscall
-hkVector4f::setRotatedInverseDir(hkVector4f *this,hkQuaternionf *param_1,hkVector4f *param_2)
+hkVector4f::setRotatedInverseDir(hkVector4f *this,hkQuaternionf *quat,hkVector4f *direction)
 
 {
   undefined1 auVar1 [16];
@@ -462,8 +452,8 @@ hkVector4f::setRotatedInverseDir(hkVector4f *this,hkQuaternionf *param_1,hkVecto
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.m128_f32;
+  auVar1 = *(undefined1 (*) [16])(direction->m_quad).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(quat->m_vec).m_quad.m128_f32;
   auVar3 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar11._0_4_ = auVar3._0_4_ * auVar2._0_4_;
   auVar11._4_4_ = auVar3._4_4_ * auVar2._4_4_;
@@ -501,14 +491,14 @@ hkVector4f::setRotatedInverseDir(hkVector4f *this,hkQuaternionf *param_1,hkVecto
 
 // 142AF5BB0  computeTypeSizeAlign  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/vector/hkvector4f.cpp:104)
 
-void __cdecl hkMath::computeTypeSizeAlign(Type *param_1,Type *param_2,Options *param_3)
+void __cdecl hkMath::computeTypeSizeAlign(Type *copy,Type *orig,Options *opts)
 
 {
   ulong64 *puVar1;
   ulong64 uVar2;
   
-  if (((uint)param_2->m_optional >> 0x17 & 1) != 0) {
-    puVar1 = hkReflect::Type::addressLocalUnchecked(param_2,SIZE_ALIGN);
+  if (((uint)orig->m_optional >> 0x17 & 1) != 0) {
+    puVar1 = hkReflect::Type::addressLocalUnchecked(orig,SIZE_ALIGN);
     if (puVar1 != (ulong64 *)0x0) {
       uVar2 = *puVar1;
       goto LAB_142af5be2;
@@ -516,7 +506,7 @@ void __cdecl hkMath::computeTypeSizeAlign(Type *param_1,Type *param_2,Options *p
   }
   uVar2 = 0;
 LAB_142af5be2:
-  puVar1 = hkReflect::Type::accessLocal(param_1,SIZE_ALIGN);
+  puVar1 = hkReflect::Type::accessLocal(copy,SIZE_ALIGN);
   *puVar1 = uVar2;
   return;
 }

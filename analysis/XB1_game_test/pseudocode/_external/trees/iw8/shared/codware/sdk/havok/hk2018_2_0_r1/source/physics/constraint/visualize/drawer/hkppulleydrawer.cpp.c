@@ -8,8 +8,8 @@
 
 void __thiscall
 hkpPulleyDrawer::drawConstraint
-          (hkpPulleyDrawer *this,hkpPulleyConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpPulleyDrawer *this,hkpPulleyConstraintData *constraintData,hkTransformf *localToWorldA
+          ,hkTransformf *localToWorldB,hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   hkVector4f *phVar1;
@@ -41,35 +41,36 @@ hkpPulleyDrawer::drawConstraint
   undefined1 auVar14 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStack_f8;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   local_98._0_8_ = &this->field_0x50;
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x50,param_3,
-             &(param_1->m_atoms).m_translations.m_translationB);
+            ((hkVector4f *)&this->field_0x50,localToWorldB,
+             &(constraintData->m_atoms).m_translations.m_translationB);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x40,param_2,
-             &(param_1->m_atoms).m_translations.m_translationA);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
-  local_d8 = &(param_1->m_atoms).m_pulley.m_fixedPivotBinWorld;
-  phVar1 = &(param_1->m_atoms).m_pulley.m_fixedPivotAinWorld;
-  local_c8 = param_6;
+            ((hkVector4f *)&this->field_0x40,localToWorldA,
+             &(constraintData->m_atoms).m_translations.m_translationA);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
+  local_d8 = &(constraintData->m_atoms).m_pulley.m_fixedPivotBinWorld;
+  phVar1 = &(constraintData->m_atoms).m_pulley.m_fixedPivotAinWorld;
+  local_c8 = tag;
   local_d0 = 0xffc0c0c0;
   local_88._0_8_ = local_d8;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_b8,param_5,phVar1);
-  local_c8 = param_6;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_b8,id,phVar1);
+  local_c8 = tag;
   local_d0 = 0xffffffff;
   local_d8 = phVar1;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_b8,param_5,&this->field_0x40);
-  auVar6 = vmaxss_avx(ZEXT416((uint)(param_1->m_atoms).m_pulley.m_leverageOnBodyB),
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_b8,id,&this->field_0x40);
+  auVar6 = vmaxss_avx(ZEXT416((uint)(constraintData->m_atoms).m_pulley.m_leverageOnBodyB),
                       SUB6416(ZEXT464(0x3f800000),0));
   local_a8.m128_u64[0] = 0x3d8f5c29;
   local_a8.m128_u64[1] = 0;
   local_b8[0] = auVar6._0_4_;
   iVar5 = (int)local_b8[0];
   hkVector4f::setRotatedDir
-            ((hkVector4f *)&local_a8,(hkMatrix3Impl<float> *)param_3,(hkVector4f *)&local_a8);
+            ((hkVector4f *)&local_a8,(hkMatrix3Impl<float> *)localToWorldB,(hkVector4f *)&local_a8);
   auVar12._8_8_ = local_a8.m128_u64[1];
   auVar12._0_8_ = local_a8.m128_u64[0];
   iVar4 = 0;
@@ -104,10 +105,10 @@ hkpPulleyDrawer::drawConstraint
       local_88._4_4_ = fVar9 + *(float *)(uVar3 + 4);
       local_88._8_4_ = fVar10 + *(float *)(uVar3 + 8);
       local_88._12_4_ = fVar11 + *(float *)(uVar3 + 0xc);
-      local_c8 = param_6;
+      local_c8 = tag;
       local_d0 = 0xffffffff;
       local_d8 = (hkVector4f *)local_88;
-      (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_b8,param_5,local_98);
+      (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_b8,id,local_98);
       iVar4 = iVar4 + 1;
       if (iVar5 <= iVar4) break;
       auVar12._8_8_ = local_a8.m128_u64[1];

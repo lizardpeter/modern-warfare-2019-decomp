@@ -37,22 +37,22 @@ void __cdecl CG_CoverWall_InitSystem(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverDataFromIdx(LocalClientNum_t param_1,uint param_2)
+CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverDataFromIdx(LocalClientNum_t localClientNum,uint idx)
 
 {
-  if (0xf < param_2) {
+  if (0xf < idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(idx < 16)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return s_coverWalls[(int)param_1] + param_2;
+  return s_coverWalls[(int)localClientNum] + idx;
 }
 
 
@@ -64,20 +64,20 @@ CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverDataFromIdx(LocalClientNum_t param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverData(LocalClientNum_t param_1,centity_t *param_2)
+CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverData(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CG_CoverWall_t *pCVar1;
   uint uVar2;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
   uVar2 = 0;
-  pCVar1 = s_coverWalls[(int)param_1];
-  while (((CG_CoverWall_t *)&pCVar1->cent)->cent != param_2) {
+  pCVar1 = s_coverWalls[(int)localClientNum];
+  while (((CG_CoverWall_t *)&pCVar1->cent)->cent != cent) {
     uVar2 = uVar2 + 1;
     pCVar1 = pCVar1 + 1;
     if (0xf < uVar2) {
@@ -89,8 +89,8 @@ CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverData(LocalClientNum_t param_1,cent
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(idx < 16)","%s");
   }
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    return s_coverWalls[(int)param_1] + uVar2;
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    return s_coverWalls[(int)localClientNum] + uVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x2f,
@@ -107,28 +107,28 @@ CG_CoverWall_t * __cdecl CG_CoverWall_GetCoverData(LocalClientNum_t param_1,cent
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_InitStaticData(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_InitStaticData(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CG_CoverWall_t *pCVar1;
-  uint uVar2;
+  uint idx;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  uVar2 = 0;
-  pCVar1 = s_coverWalls[(int)param_1];
+  idx = 0;
+  pCVar1 = s_coverWalls[(int)localClientNum];
   while (((CG_CoverWall_t *)&pCVar1->cent)->cent != (centity_t *)0x0) {
-    uVar2 = uVar2 + 1;
+    idx = idx + 1;
     pCVar1 = pCVar1 + 1;
-    if (0xf < uVar2) {
+    if (0xf < idx) {
       return;
     }
   }
-  if (uVar2 != 0xffffffff) {
-    pCVar1 = CG_CoverWall_GetCoverDataFromIdx(param_1,uVar2);
+  if (idx != 0xffffffff) {
+    pCVar1 = CG_CoverWall_GetCoverDataFromIdx(localClientNum,idx);
     memset(pCVar1,0,0x390);
     if (pCVar1 == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -145,7 +145,7 @@ void __cdecl CG_CoverWall_InitStaticData(LocalClientNum_t param_1,centity_t *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x66,
                          ASSERT_TYPE_ASSERT,"(coverWall->morphedThisFrame == false)","%s");
     }
-    pCVar1->cent = param_2;
+    pCVar1->cent = cent;
     pCVar1->morphedThisFrame = false;
   }
   return;
@@ -160,17 +160,17 @@ void __cdecl CG_CoverWall_InitStaticData(LocalClientNum_t param_1,centity_t *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_FreeStaticData(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_FreeStaticData(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CG_CoverWall_t *_Dst;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  _Dst = CG_CoverWall_GetCoverData(param_1,param_2);
+  _Dst = CG_CoverWall_GetCoverData(localClientNum,cent);
   if (_Dst == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x77,
@@ -221,37 +221,37 @@ void __cdecl CG_CoverWall_FreeStaticData(LocalClientNum_t param_1,centity_t *par
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool param_3)
+CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t localClientNum,centity_t *cent,bool isInitialPush)
 
 {
-  Physics_WorldId PVar1;
-  undefined1 auVar2 [16];
-  int iVar3;
+  Physics_WorldId worldId;
+  undefined1 auVar1 [16];
+  int iVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  uint uVar6;
-  hknpBodyId hVar7;
+  uint uVar5;
+  hknpBodyId hVar6;
   hkMonitorStream *this;
-  Ragdoll *pRVar8;
-  BoneOrientation *pBVar9;
+  Ragdoll *pRVar7;
+  BoneOrientation *pBVar8;
   undefined4 extraout_var;
-  CgHandler *pCVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
-  ulonglong uVar13;
-  uint *puVar14;
-  int iVar15;
-  float *pfVar16;
-  ulonglong uVar17;
+  CgHandler *handler;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  ulonglong uVar11;
+  uint *puVar12;
+  int iVar13;
+  float *pfVar14;
+  ulonglong uVar15;
+  float fVar16;
+  undefined1 auVar17 [16];
   float fVar18;
-  undefined1 auVar19 [16];
-  float fVar20;
-  float fVar21;
-  undefined1 auVar22 [64];
+  float fVar19;
+  undefined1 auVar20 [64];
+  float height;
+  undefined1 auVar21 [64];
+  float fVar22;
   float fVar23;
-  undefined1 auVar24 [64];
-  float fVar25;
-  float fVar26;
   undefined1 auStackY_1b8 [32];
   float local_178;
   LocalClientNum_t local_174;
@@ -270,8 +270,8 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
   
   local_138 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  local_174 = param_1;
-  local_150 = CG_GetLocalClientGlobals(param_1);
+  local_174 = localClientNum;
+  local_150 = CG_GetLocalClientGlobals(localClientNum);
   if (local_150 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x9a,
@@ -284,9 +284,9 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
   }
   local_130 = this;
   Sys_ProfBeginNamedEvent(0xffe0ffff,"CG_CoverWall_PushNearbyRagdolls");
-  CG_GetPoseOrigin(&param_2->pose,&local_168);
+  CG_GetPoseOrigin(&cent->pose,&local_168);
   CG_EntityWorkers_EnterCriticalSection_Unverified();
-  pdVar4 = DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseMag;
+  pdVar3 = DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseMag;
   if ((ragdoll_enable->current).enabled != false) {
     if (DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseMag == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -294,36 +294,36 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseMag);
-    pdVar5 = DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck;
-    fVar25 = (float)(pdVar4->current).integer;
-    if (DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
-                         ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
-    }
-    Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck);
     pdVar4 = DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck;
-    fVar20 = (pdVar5->current).value;
+    fVar22 = (float)(pdVar3->current).integer;
     if (DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck);
-    pdVar5 = DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseUpContribution;
-    fVar20 = fVar20 * (pdVar4->current).value;
+    pdVar3 = DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck;
+    fVar18 = (pdVar4->current).value;
+    if (DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
+                         ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
+    }
+    Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_ragdollDistCheck);
+    pdVar4 = DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseUpContribution;
+    fVar18 = fVar18 * (pdVar3->current).value;
     if (DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseUpContribution == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_ragdollImpulseUpContribution);
-    fVar23 = (float)(pdVar5->current).integer;
-    auVar2 = vpcmpeqd_avx(ZEXT116(param_3),ZEXT416(0));
-    auVar22 = ZEXT464(0x3f800000);
-    auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x40800000),0),auVar22._0_16_,auVar2);
-    local_178 = auVar2._0_4_;
-    fVar21 = 0.0;
+    height = (float)(pdVar4->current).integer;
+    auVar1 = vpcmpeqd_avx(ZEXT116(isInitialPush),ZEXT416(0));
+    auVar20 = ZEXT464(0x3f800000);
+    auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x40800000),0),auVar20._0_16_,auVar1);
+    local_178 = auVar1._0_4_;
+    fVar19 = 0.0;
     local_128.v[0] = 0.0;
     local_128.v[1] = 0.0;
     local_128.v[2] = 0.0;
@@ -332,74 +332,74 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
     local_118.v[2] = 0.0;
     CG_EntityWorkers_AcquireWriteLock_Physics(NONE_UNVERIFIED);
     local_170 = 1;
-    puVar14 = &g_ragdollBodies[0].state.physicsInstanceId;
-    auVar24 = ZEXT464(0x80000000);
-    fVar26 = local_178;
+    puVar12 = &g_ragdollBodies[0].state.physicsInstanceId;
+    auVar21 = ZEXT464(0x80000000);
+    fVar23 = local_178;
     do {
-      iVar15 = local_170;
-      uVar13 = 0;
+      iVar13 = local_170;
+      uVar11 = 0;
       if (local_170 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x40,
                            ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
       }
-      uVar6 = local_170 - 1;
-      if (0x3f < uVar6) {
+      uVar5 = local_170 - 1;
+      if (0x3f < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x41,
                            ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )",
                            "ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
       }
-      pRVar8 = Ragdoll_GetRagdoll(local_170);
-      if (pRVar8 == (Ragdoll *)0x0) {
+      pRVar7 = Ragdoll_GetRagdoll(local_170);
+      if (pRVar7 == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x45,
                            ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
       }
-      if (pRVar8->allocated != false) {
-        if (iVar15 == 0) {
+      if (pRVar7->allocated != false) {
+        if (iVar13 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x13,
                              ASSERT_TYPE_ASSERT,"(ragdollHandle != 0)","%s");
         }
-        if (0x3f < uVar6) {
+        if (0x3f < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ragdoll\\ragdoll.inl",0x14,
                              ASSERT_TYPE_ASSERT,"(unsigned)( ragdollHandle - 1 ) < (unsigned)( 64 )"
                              ,"ragdollHandle - 1 doesn\'t index RAGDOLL_MAX\n\t%i not in [0, %i)");
         }
-        if ((Ragdoll *)(puVar14 + -0x72c) == (Ragdoll *)0x0) {
+        if ((Ragdoll *)(puVar12 + -0x72c) == (Ragdoll *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0xc1,
                              ASSERT_TYPE_ASSERT,"(ragdoll)","%s");
         }
-        if ((puVar14[-0x722] == param_1) && (*puVar14 != 0xffffffff)) {
-          iVar3 = puVar14[-0x722] * 3;
-          PVar1 = iVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-          pBVar9 = Ragdoll_GetPhysicsPoseBoneOrientations((Ragdoll *)(puVar14 + -0x72c));
-          if (pBVar9 == (BoneOrientation *)0x0) {
+        if ((puVar12[-0x722] == localClientNum) && (*puVar12 != 0xffffffff)) {
+          iVar2 = puVar12[-0x722] * 3;
+          worldId = iVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+          pBVar8 = Ragdoll_GetPhysicsPoseBoneOrientations((Ragdoll *)(puVar12 + -0x72c));
+          if (pBVar8 == (BoneOrientation *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0xd3,
                                ASSERT_TYPE_ASSERT,"(boneOrientations)","%s");
           }
-          uVar6 = Physics_GetNumRigidBodys(PVar1,*puVar14);
-          param_1 = local_174;
-          if (0x40 < (int)uVar6) {
+          uVar5 = Physics_GetNumRigidBodys(worldId,*puVar12);
+          localClientNum = local_174;
+          if (0x40 < (int)uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0xd7,
                                ASSERT_TYPE_ASSERT,"(numBodies <= 64)","%s");
           }
-          if (uVar6 != puVar14[-0x6d4]) {
+          if (uVar5 != puVar12[-0x6d4]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0xd8,
                                ASSERT_TYPE_ASSERT,"(numBodies == Ragdoll_GetNumBones( ragdoll ))",
                                "%s");
           }
-          iVar15 = local_170;
-          local_148 = (longlong)(int)uVar6;
-          if (0 < (int)uVar6) {
-            pfVar16 = (pBVar9->origin).v + 2;
-            uVar17 = uVar13;
+          iVar13 = local_170;
+          local_148 = (longlong)(int)uVar5;
+          if (0 < (int)uVar5) {
+            pfVar14 = (pBVar8->origin).v + 2;
+            uVar15 = uVar11;
             do {
               if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -408,7 +408,7 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID when system is not initialized"
                                   );
               }
-              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar1) {
+              if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6a,ASSERT_TYPE_ASSERT,
@@ -417,14 +417,14 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid world index %i"
                                   );
               }
-              if (*puVar14 == 0xffffffff) {
+              if (*puVar12 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6b,ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)",
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID with invalid Instance in world %i"
                                   );
               }
-              if ((g_physicsClientWorldsCreated == 0) && (iVar3 + 1U < 6)) {
+              if ((g_physicsClientWorldsCreated == 0) && (iVar2 + 1U < 6)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6c,ASSERT_TYPE_ASSERT,
@@ -434,7 +434,7 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
                                   );
               }
               if ((g_physicsServerWorldsCreated == false) &&
-                 (PVar1 < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
+                 (worldId < PHYSICS_WORLD_ID_CLIENT0_FIRST)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                                    ,0x6d,ASSERT_TYPE_ASSERT,
@@ -443,73 +443,73 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
                                    "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                                   );
               }
-              hVar7 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_158,PVar1,*puVar14);
-              uVar6 = *(uint *)CONCAT44(extraout_var,hVar7.m_serialAndIndex);
-              if ((uVar6 & 0xffffff) == 0xffffff) {
+              hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_158,worldId,*puVar12);
+              uVar5 = *(uint *)CONCAT44(extraout_var,hVar6.m_serialAndIndex);
+              if ((uVar5 & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",
                                    0xde,ASSERT_TYPE_ASSERT,
                                    "(Physics_IsRigidBodyIdValid( authBodyId ))","%s");
               }
-              if ((int)uVar17 == 0) {
-                fVar18 = local_168.v[0] - pfVar16[-2];
-                iVar15 = local_170;
-                if (fVar20 < (local_168.v[1] - pfVar16[-1]) * (local_168.v[1] - pfVar16[-1]) +
-                             fVar18 * fVar18 +
-                             (local_168.v[2] - *pfVar16) * (local_168.v[2] - *pfVar16)) break;
-                local_128.v[0] = pfVar16[-2] - local_168.v[0];
-                local_128.v[1] = pfVar16[-1] - local_168.v[1];
-                local_128.v[2] = *pfVar16 - local_168.v[2];
+              if ((int)uVar15 == 0) {
+                fVar16 = local_168.v[0] - pfVar14[-2];
+                iVar13 = local_170;
+                if (fVar18 < (local_168.v[1] - pfVar14[-1]) * (local_168.v[1] - pfVar14[-1]) +
+                             fVar16 * fVar16 +
+                             (local_168.v[2] - *pfVar14) * (local_168.v[2] - *pfVar14)) break;
+                local_128.v[0] = pfVar14[-2] - local_168.v[0];
+                local_128.v[1] = pfVar14[-1] - local_168.v[1];
+                local_128.v[2] = *pfVar14 - local_168.v[2];
               }
-              auVar19 = ZEXT416((uint)SQRT(local_128.v[1] * local_128.v[1] +
+              auVar17 = ZEXT416((uint)SQRT(local_128.v[1] * local_128.v[1] +
                                            local_128.v[0] * local_128.v[0] +
                                            local_128.v[2] * local_128.v[2]));
-              auVar2 = vcmpss_avx(auVar19,auVar24._0_16_,2);
-              auVar2 = vblendvps_avx(auVar19,auVar22._0_16_,auVar2);
-              fVar18 = auVar22._0_4_ / auVar2._0_4_;
-              local_128.v[0] = local_128.v[0] * fVar18;
-              local_128.v[1] = local_128.v[1] * fVar18;
-              local_128.v[2] = local_128.v[2] * fVar18;
-              if (fVar21 < fVar23) {
-                pCVar10 = CgHandler::getHandler(param_1);
+              auVar1 = vcmpss_avx(auVar17,auVar21._0_16_,2);
+              auVar1 = vblendvps_avx(auVar17,auVar20._0_16_,auVar1);
+              fVar16 = auVar20._0_4_ / auVar1._0_4_;
+              local_128.v[0] = local_128.v[0] * fVar16;
+              local_128.v[1] = local_128.v[1] * fVar16;
+              local_128.v[2] = local_128.v[2] * fVar16;
+              if (fVar19 < height) {
+                handler = CgHandler::getHandler(localClientNum);
                 WorldUpReferenceFrame::WorldUpReferenceFrame
-                          (&local_108,&local_150->predictedPlayerState,(BgHandler *)pCVar10);
-                WorldUpReferenceFrame::AddUpContribution(&local_108,fVar23,&local_128);
-                auVar19 = ZEXT416((uint)SQRT(local_128.v[1] * local_128.v[1] +
+                          (&local_108,&local_150->predictedPlayerState,(BgHandler *)handler);
+                WorldUpReferenceFrame::AddUpContribution(&local_108,height,&local_128);
+                auVar17 = ZEXT416((uint)SQRT(local_128.v[1] * local_128.v[1] +
                                              local_128.v[0] * local_128.v[0] +
                                              local_128.v[2] * local_128.v[2]));
-                auVar2 = vcmpss_avx(auVar19,auVar24._0_16_,2);
-                auVar2 = vblendvps_avx(auVar19,auVar22._0_16_,auVar2);
-                fVar18 = auVar22._0_4_ / auVar2._0_4_;
-                local_128.v[0] = local_128.v[0] * fVar18;
-                local_128.v[1] = local_128.v[1] * fVar18;
-                local_128.v[2] = local_128.v[2] * fVar18;
+                auVar1 = vcmpss_avx(auVar17,auVar21._0_16_,2);
+                auVar1 = vblendvps_avx(auVar17,auVar20._0_16_,auVar1);
+                fVar16 = auVar20._0_4_ / auVar1._0_4_;
+                local_128.v[0] = local_128.v[0] * fVar16;
+                local_128.v[1] = local_128.v[1] * fVar16;
+                local_128.v[2] = local_128.v[2] * fVar16;
               }
-              local_118.v[0] = pfVar16[-2];
-              local_118.v[1] = pfVar16[-1];
-              local_118.v[2] = *pfVar16;
-              local_178 = fVar21;
-              Physics_GetRigidBodyMass(PVar1,uVar6,&local_178);
-              Physics_ApplyImpulse(PVar1,uVar6,&local_118,&local_128,fVar25 * local_178 * fVar26);
-              uVar17 = (ulonglong)((int)uVar17 + 1);
-              uVar13 = uVar13 + 1;
-              pfVar16 = pfVar16 + 7;
-              iVar15 = local_170;
-            } while ((longlong)uVar13 < local_148);
+              local_118.v[0] = pfVar14[-2];
+              local_118.v[1] = pfVar14[-1];
+              local_118.v[2] = *pfVar14;
+              local_178 = fVar19;
+              Physics_GetRigidBodyMass(worldId,uVar5,&local_178);
+              Physics_ApplyImpulse(worldId,uVar5,&local_118,&local_128,fVar22 * local_178 * fVar23);
+              uVar15 = (ulonglong)((int)uVar15 + 1);
+              uVar11 = uVar11 + 1;
+              pfVar14 = pfVar14 + 7;
+              iVar13 = local_170;
+            } while ((longlong)uVar11 < local_148);
           }
         }
       }
-      local_170 = iVar15 + 1;
-      puVar14 = puVar14 + 0xdc9;
+      local_170 = iVar13 + 1;
+      puVar12 = puVar12 + 0xdc9;
     } while (local_170 < 0x41);
     CG_EntityWorkers_ReleaseWriteLock_Physics(NONE_UNVERIFIED);
     this = local_140;
   }
   CG_EntityWorkers_LeaveCriticalSection_Unverified();
-  pvVar12 = &local_168;
-  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-    *(undefined1 *)pvVar12 = 0;
-    pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+  pvVar10 = &local_168;
+  for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+    *(undefined1 *)pvVar10 = 0;
+    pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
   }
   Sys_ProfEndNamedEvent();
   if (this != (hkMonitorStream *)0x0) {
@@ -552,27 +552,27 @@ CG_CoverWall_PushNearbyRagdolls(LocalClientNum_t param_1,centity_t *param_2,bool
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_SpawnCoverBlockFx(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_SpawnCoverBlockFx(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  int iVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  uint *puVar4;
-  bool bVar5;
-  int iVar6;
-  CG_CoverWall_t *pCVar7;
-  cg_t *pcVar8;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
-  longlong lVar10;
-  int iVar11;
-  vec3_t *pvVar12;
-  int iVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  double dVar18;
+  int gameTime;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  uint *grid;
+  bool bVar3;
+  int iVar4;
+  CG_CoverWall_t *pCVar5;
+  cg_t *pcVar6;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
+  longlong lVar8;
+  int gridXCoord;
+  vec3_t *pvVar9;
+  int gridZCoord;
+  float sagAmount;
+  float sagAmount_00;
+  float fVar10;
+  float fVar11;
+  double dVar12;
   undefined1 auStackY_198 [32];
   vec3_t local_150;
   vec3_t local_140;
@@ -590,22 +590,22 @@ void __cdecl CG_CoverWall_SpawnCoverBlockFx(LocalClientNum_t param_1,centity_t *
   
   local_110 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  local_118 = CG_CoverWall_GetCoverGrid(param_2);
-  local_120 = CG_CoverWall_GetPreviousCoverGrid(param_2);
-  pCVar7 = CG_CoverWall_GetCoverData(param_1,param_2);
-  if (pCVar7 == (CG_CoverWall_t *)0x0) {
+  local_118 = CG_CoverWall_GetCoverGrid(cent);
+  local_120 = CG_CoverWall_GetPreviousCoverGrid(cent);
+  pCVar5 = CG_CoverWall_GetCoverData(localClientNum,cent);
+  if (pCVar5 == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(cg_coverWall)","%s");
   }
-  if (pCVar7->morphedThisFrame != false) {
-    AnglesToAxis(&(param_2->pose).angles,&local_d8);
-    if ((((param_2->nextState).lerp.u.vehicle.stickerAndCamo >> 1 & 1) == 0) ||
+  if (pCVar5->morphedThisFrame != false) {
+    AnglesToAxis(&(cent->pose).angles,&local_d8);
+    if ((((cent->nextState).lerp.u.vehicle.stickerAndCamo >> 1 & 1) == 0) ||
        (cgMedia.fxCoverBlockMelt.m_particleSystemDef == (ParticleSystemDef *)0x0)) {
       local_130 = &cgMedia.fxCoverBlockExplode;
       if (cgMedia.fxCoverBlockExplode.m_particleSystemDef == (ParticleSystemDef *)0x0) {
@@ -619,25 +619,25 @@ void __cdecl CG_CoverWall_SpawnCoverBlockFx(LocalClientNum_t param_1,centity_t *
     if (cgMedia.fxCoverBlockSpawn.m_particleSystemDef == (ParticleSystemDef *)0x0) {
       local_128 = (FXRegisteredDef *)0x0;
     }
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
-    iVar1 = pcVar8->time;
-    fVar14 = BG_CoverWall_CalcSagAnimWeight((param_2->nextState).time2,iVar1);
-    pdVar3 = DCONST_DVARINT_g_coverWall_spawnDelayMS;
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    gameTime = pcVar6->time;
+    sagAmount = BG_CoverWall_CalcSagAnimWeight((cent->nextState).time2,gameTime);
+    pdVar2 = DCONST_DVARINT_g_coverWall_spawnDelayMS;
     if (DCONST_DVARINT_g_coverWall_spawnDelayMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_g_coverWall_spawnDelayMS);
-    fVar15 = BG_CoverWall_CalcSagAnimWeight
-                       ((param_2->nextState).time2,(pdVar3->current).integer + iVar1);
-    iVar13 = -4;
-    dVar18 = 0.000244140625;
+    sagAmount_00 = BG_CoverWall_CalcSagAnimWeight
+                             ((cent->nextState).time2,(pdVar2->current).integer + gameTime);
+    gridZCoord = -4;
+    dVar12 = 0.000244140625;
     do {
-      iVar11 = -6;
+      gridXCoord = -6;
       do {
-        iVar6 = BG_CoverWall_GridPosToDataArrayIndex(iVar11,0,iVar13);
-        pdVar3 = DCONST_DVARMPSPBOOL_g_coverWall_useSpawnFx;
+        iVar4 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,0,gridZCoord);
+        pdVar2 = DCONST_DVARMPSPBOOL_g_coverWall_useSpawnFx;
         if (DCONST_DVARMPSPBOOL_g_coverWall_useSpawnFx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -645,59 +645,58 @@ void __cdecl CG_CoverWall_SpawnCoverBlockFx(LocalClientNum_t param_1,centity_t *
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useSpawnFx);
-        if ((pdVar3->current).enabled != false) {
-          if (0xdf < iVar6) {
+        if ((pdVar2->current).enabled != false) {
+          if (0xdf < iVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x166
                                ,ASSERT_TYPE_ASSERT,"(idx < 32 * 7)","%s");
           }
-          if (pCVar7->spawnGrid[iVar6] == iVar1) {
-            if ((param_2->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0
-               ) {
+          if (pCVar5->spawnGrid[iVar4] == gameTime) {
+            if ((cent->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                  ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
             }
-            p_Var9 = ObfuscateGetFunctionPointer_origin
-                               ((param_2->pose).origin.Get_origin,&param_2->pose);
-            (*p_Var9)((vec4_t *)&(param_2->pose).origin.origin,&local_150);
-            if ((param_2->pose).isPosePrecise != '\0') {
-              auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_150.v[0]));
-              local_150.v[0] = (float)(auVar2._0_8_ * dVar18);
-              auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_150.v[1]));
-              local_150.v[1] = (float)(auVar2._0_8_ * dVar18);
-              auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_150.v[2]));
-              local_150.v[2] = (float)(auVar2._0_8_ * dVar18);
+            p_Var7 = ObfuscateGetFunctionPointer_origin((cent->pose).origin.Get_origin,&cent->pose);
+            (*p_Var7)((vec4_t *)&(cent->pose).origin.origin,&local_150);
+            if ((cent->pose).isPosePrecise != '\0') {
+              auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_150.v[0]));
+              local_150.v[0] = (float)(auVar1._0_8_ * dVar12);
+              auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_150.v[1]));
+              local_150.v[1] = (float)(auVar1._0_8_ * dVar12);
+              auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_150.v[2]));
+              local_150.v[2] = (float)(auVar1._0_8_ * dVar12);
             }
             BG_CoverWall_GridPosToWorldPos
-                      (&local_150,&(param_2->pose).angles,iVar11,0,iVar13,fVar15,&local_108);
-            BG_CoverWall_CalcNoiseForPosition(iVar11,0,iVar13,&local_e8);
+                      (&local_150,&(cent->pose).angles,gridXCoord,0,gridZCoord,sagAmount_00,
+                       &local_108);
+            BG_CoverWall_CalcNoiseForPosition(gridXCoord,0,gridZCoord,&local_e8);
             local_108.v[0] = local_e8.v[1] * (float)local_d8._12_4_ + local_108.v[0];
             local_108.v[1] = local_e8.v[1] * (float)local_d8._16_4_ + local_108.v[1];
             local_108.v[2] = local_e8.v[1] * (float)local_d8._20_4_ + local_108.v[2];
-            BG_CoverWall_CalcAnglesForPosition(iVar11,0,iVar13,&local_f8);
-            local_f8.v[0] = local_f8.v[0] + (param_2->pose).angles.v[0];
-            local_f8.v[1] = local_f8.v[1] + (param_2->pose).angles.v[1];
-            local_f8.v[2] = local_f8.v[2] + (param_2->pose).angles.v[2];
+            BG_CoverWall_CalcAnglesForPosition(gridXCoord,0,gridZCoord,&local_f8);
+            local_f8.v[0] = local_f8.v[0] + (cent->pose).angles.v[0];
+            local_f8.v[1] = local_f8.v[1] + (cent->pose).angles.v[1];
+            local_f8.v[2] = local_f8.v[2] + (cent->pose).angles.v[2];
             AnglesToAxis(&local_f8,&local_b0);
             if (local_128 != (FXRegisteredDef *)0x0) {
-              FX_PlayOrientedEffect(param_1,local_128,iVar1,&local_108,&local_b0);
+              FX_PlayOrientedEffect(localClientNum,local_128,gameTime,&local_108,&local_b0);
             }
-            pvVar12 = &local_150;
-            for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-              *(undefined1 *)pvVar12 = 0;
-              pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+            pvVar9 = &local_150;
+            for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+              *(undefined1 *)pvVar9 = 0;
+              pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
             }
           }
         }
-        bVar5 = BG_CoverWall_GetGridPos(local_120,iVar11,0,iVar13);
-        puVar4 = local_118;
-        if (bVar5) {
-          bVar5 = BG_CoverWall_GetGridPos(local_118,iVar11,0,iVar13);
-          if (!bVar5) {
-            bVar5 = BG_CoverWall_IsAnyNeighborSet(puVar4,iVar11,0,iVar13);
-            pdVar3 = DVARFLT_g_coverWall_deathFxChanceToPlay;
-            if (!bVar5) {
+        bVar3 = BG_CoverWall_GetGridPos(local_120,gridXCoord,0,gridZCoord);
+        grid = local_118;
+        if (bVar3) {
+          bVar3 = BG_CoverWall_GetGridPos(local_118,gridXCoord,0,gridZCoord);
+          if (!bVar3) {
+            bVar3 = BG_CoverWall_IsAnyNeighborSet(grid,gridXCoord,0,gridZCoord);
+            pdVar2 = DVARFLT_g_coverWall_deathFxChanceToPlay;
+            if (!bVar3) {
               if (DVARFLT_g_coverWall_deathFxChanceToPlay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -705,53 +704,54 @@ void __cdecl CG_CoverWall_SpawnCoverBlockFx(LocalClientNum_t param_1,centity_t *
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DVARFLT_g_coverWall_deathFxChanceToPlay);
-              fVar17 = (pdVar3->current).value;
-              fVar16 = I_random();
-              if (fVar17 < fVar16) goto LAB_141c1a56f;
+              fVar11 = (pdVar2->current).value;
+              fVar10 = I_random();
+              if (fVar11 < fVar10) goto LAB_141c1a56f;
             }
-            if (pCVar7->spawnGrid[iVar6] != -1) {
-              if ((param_2->pose).origin.Get_origin ==
-                  (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+            if (pCVar5->spawnGrid[iVar4] != -1) {
+              if ((cent->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
+              {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                    ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
               }
-              p_Var9 = ObfuscateGetFunctionPointer_origin
-                                 ((param_2->pose).origin.Get_origin,&param_2->pose);
-              (*p_Var9)((vec4_t *)&(param_2->pose).origin.origin,&local_140);
-              if ((param_2->pose).isPosePrecise != '\0') {
-                auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_140.v[0]));
-                local_140.v[0] = (float)(auVar2._0_8_ * dVar18);
-                auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_140.v[1]));
-                local_140.v[1] = (float)(auVar2._0_8_ * dVar18);
-                auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_140.v[2]));
-                local_140.v[2] = (float)(auVar2._0_8_ * dVar18);
+              p_Var7 = ObfuscateGetFunctionPointer_origin
+                                 ((cent->pose).origin.Get_origin,&cent->pose);
+              (*p_Var7)((vec4_t *)&(cent->pose).origin.origin,&local_140);
+              if ((cent->pose).isPosePrecise != '\0') {
+                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_140.v[0]));
+                local_140.v[0] = (float)(auVar1._0_8_ * dVar12);
+                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_140.v[1]));
+                local_140.v[1] = (float)(auVar1._0_8_ * dVar12);
+                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_140.v[2]));
+                local_140.v[2] = (float)(auVar1._0_8_ * dVar12);
               }
               BG_CoverWall_GridPosToWorldPos
-                        (&local_140,&(param_2->pose).angles,iVar11,0,iVar13,fVar14,&local_108);
-              BG_CoverWall_CalcAnglesForPosition(iVar11,0,iVar13,&local_f8);
-              BG_CoverWall_CalcNoiseForPosition(iVar11,0,iVar13,&local_e8);
+                        (&local_140,&(cent->pose).angles,gridXCoord,0,gridZCoord,sagAmount,
+                         &local_108);
+              BG_CoverWall_CalcAnglesForPosition(gridXCoord,0,gridZCoord,&local_f8);
+              BG_CoverWall_CalcNoiseForPosition(gridXCoord,0,gridZCoord,&local_e8);
               local_108.v[0] = local_108.v[0] + local_e8.v[0];
               local_108.v[1] = local_108.v[1] + local_e8.v[1];
               local_108.v[2] = local_108.v[2] + local_e8.v[2];
               AnglesToAxis(&local_f8,&local_b0);
-              pCVar7->spawnGrid[iVar6] = -1;
+              pCVar5->spawnGrid[iVar4] = -1;
               if (local_130 != (FXRegisteredDef *)0x0) {
-                FX_PlayOrientedEffect(param_1,local_130,iVar1,&local_108,&local_b0);
+                FX_PlayOrientedEffect(localClientNum,local_130,gameTime,&local_108,&local_b0);
               }
-              pvVar12 = &local_140;
-              for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-                *(undefined1 *)pvVar12 = 0;
-                pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+              pvVar9 = &local_140;
+              for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+                *(undefined1 *)pvVar9 = 0;
+                pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
               }
             }
           }
         }
 LAB_141c1a56f:
-        iVar11 = iVar11 + 1;
-      } while (iVar11 < 7);
-      iVar13 = iVar13 + 1;
-    } while (iVar13 < 10);
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
+      gridZCoord = gridZCoord + 1;
+    } while (gridZCoord < 10);
   }
   return;
 }
@@ -790,25 +790,25 @@ LAB_141c1a56f:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_CoverWall_UpdatePreControllers(LocalClientNum_t param_1,DObj *param_2,centity_t *param_3)
+CG_CoverWall_UpdatePreControllers(LocalClientNum_t localClientNum,DObj *obj,centity_t *cent)
 
 {
   bool bVar1;
+  int gameTime;
   int iVar2;
-  int iVar3;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  uint *puVar8;
-  CG_CoverWall_t *pCVar9;
-  cg_t *pcVar10;
-  uint uVar11;
-  int iVar12;
-  DObjPartBits *pDVar13;
-  int iVar14;
-  int iVar15;
-  float fVar16;
+  bool bVar5;
+  int iVar6;
+  uint *grid;
+  CG_CoverWall_t *pCVar7;
+  cg_t *pcVar8;
+  uint uVar9;
+  int iVar10;
+  DObjPartBits *pDVar11;
+  int gridXCoord;
+  int gridZCoord;
+  float fVar12;
   undefined1 auStackY_108 [32];
   DObjPartBits local_98;
   clientControllers_t *local_78;
@@ -818,112 +818,112 @@ CG_CoverWall_UpdatePreControllers(LocalClientNum_t param_1,DObj *param_2,centity
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  puVar8 = CG_CoverWall_GetCoverGrid(param_3);
-  if (puVar8 == (uint *)0x0) {
+  grid = CG_CoverWall_GetCoverGrid(cent);
+  if (grid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(coverGrid)","%s");
   }
-  pCVar9 = CG_CoverWall_GetCoverData(param_1,param_3);
-  if (pCVar9 == (CG_CoverWall_t *)0x0) {
+  pCVar7 = CG_CoverWall_GetCoverData(localClientNum,cent);
+  if (pCVar7 == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(cg_coverWall)","%s");
   }
-  DObjGetHidePartBits(param_2,&local_98);
-  uVar11 = 0;
-  pDVar13 = &local_98;
+  DObjGetHidePartBits(obj,&local_98);
+  uVar9 = 0;
+  pDVar11 = &local_98;
   do {
-    *(undefined8 *)pDVar13 = 0xffffffffffffffff;
-    *(undefined8 *)&pDVar13->field_0x8 = 0xffffffffffffffff;
-    pDVar13 = (DObjPartBits *)&pDVar13->field_0x10;
-    uVar11 = uVar11 + 1;
-  } while (uVar11 < 2);
+    *(undefined8 *)pDVar11 = 0xffffffffffffffff;
+    *(undefined8 *)&pDVar11->field_0x8 = 0xffffffffffffffff;
+    pDVar11 = (DObjPartBits *)&pDVar11->field_0x10;
+    uVar9 = uVar9 + 1;
+  } while (uVar9 < 2);
   local_78 = (clientControllers_t *)0x0;
   uStack_70 = 0;
   local_68 = 0;
   local_60 = 0;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  pdVar5 = DCONST_DVARINT_g_coverWall_spawnDelayMS;
-  iVar2 = pcVar10->time;
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar4 = DCONST_DVARINT_g_coverWall_spawnDelayMS;
+  gameTime = pcVar8->time;
   if (DCONST_DVARINT_g_coverWall_spawnDelayMS == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_g_coverWall_spawnDelayMS);
-  pdVar4 = DCONST_DVARMPSPBOOL_g_coverWall_useSpawnDelay;
-  iVar3 = (pdVar5->current).integer;
+  pdVar3 = DCONST_DVARMPSPBOOL_g_coverWall_useSpawnDelay;
+  iVar2 = (pdVar4->current).integer;
   if (DCONST_DVARMPSPBOOL_g_coverWall_useSpawnDelay == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useSpawnDelay);
-  bVar1 = (pdVar4->current).enabled;
-  uVar11 = 1;
-  iVar15 = -4;
+  bVar1 = (pdVar3->current).enabled;
+  uVar9 = 1;
+  gridZCoord = -4;
   do {
-    iVar14 = -6;
+    gridXCoord = -6;
     do {
-      iVar7 = BG_CoverWall_GridPosToDataArrayIndex(iVar14,0,iVar15);
-      if (0xdf < iVar7) {
+      iVar6 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,0,gridZCoord);
+      if (0xdf < iVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x1c6,
                            ASSERT_TYPE_ASSERT,"(arrayIdx < (32 * 7))","%s");
       }
-      iVar7 = pCVar9->spawnGrid[iVar7];
-      if (iVar7 != 0) {
-        bVar6 = BG_CoverWall_GetGridPos(puVar8,iVar14,0,iVar15);
-        if (bVar6) {
-          iVar7 = iVar2 - iVar7;
-          if (iVar7 < 0) {
+      iVar6 = pCVar7->spawnGrid[iVar6];
+      if (iVar6 != 0) {
+        bVar5 = BG_CoverWall_GetGridPos(grid,gridXCoord,0,gridZCoord);
+        if (bVar5) {
+          iVar6 = gameTime - iVar6;
+          if (iVar6 < 0) {
             Com_Printf(0x10,
                        "Found a cover block at pos ( %d, %d, %d ) with a negative lifetime of %d, current game time is %d\n"
                       );
-            iVar12 = 0;
+            iVar10 = 0;
             do {
               Com_Printf(0x10,"SpawnTime at grid Location %d is %d\n");
-              iVar12 = iVar12 + 1;
-            } while (iVar12 < 0xe0);
+              iVar10 = iVar10 + 1;
+            } while (iVar10 < 0xe0);
           }
-          if (iVar7 < 0) {
+          if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x1dd
                                ,ASSERT_TYPE_ASSERT,"((gameTime - spawnTime) >= 0)","%s");
           }
-          if ((bVar1 == false) || (iVar3 <= iVar7)) {
-            if (0xff < uVar11) {
+          if ((bVar1 == false) || (iVar2 <= iVar6)) {
+            if (0xff < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            *(uint *)(&local_98.field_0x0 + (ulonglong)(uVar11 >> 5) * 4) =
-                 *(uint *)(&local_98.field_0x0 + (ulonglong)(uVar11 >> 5) * 4) &
-                 ~(0x80000000U >> ((byte)uVar11 & 0x1f));
+            *(uint *)(&local_98.field_0x0 + (ulonglong)(uVar9 >> 5) * 4) =
+                 *(uint *)(&local_98.field_0x0 + (ulonglong)(uVar9 >> 5) * 4) &
+                 ~(0x80000000U >> ((byte)uVar9 & 0x1f));
           }
         }
-        BG_CoverWall_SetGridPos((uint *)&local_78,true,iVar14,0,iVar15);
-        uVar11 = uVar11 + 1;
+        BG_CoverWall_SetGridPos((uint *)&local_78,true,gridXCoord,0,gridZCoord);
+        uVar9 = uVar9 + 1;
       }
-      iVar14 = iVar14 + 1;
-    } while (iVar14 < 7);
-    iVar15 = iVar15 + 1;
-    if (9 < iVar15) {
-      iVar3 = (param_3->nextState).time2;
-      (param_3->pose).field20_0xa0.player.control = local_78;
-      *(undefined8 *)((longlong)&(param_3->pose).field20_0xa0 + 8) = uStack_70;
-      *(undefined8 *)((longlong)&(param_3->pose).field20_0xa0 + 0x10) = local_68;
-      (param_3->pose).field20_0xa0.coverWall.coverGrid[6] = local_60;
-      fVar16 = BG_CoverWall_CalcSagAnimWeight(iVar3,iVar2);
-      (param_3->pose).field20_0xa0.coverWall.sag = fVar16;
-      DObjSetHidePartBits(param_2,&local_98);
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
+    gridZCoord = gridZCoord + 1;
+    if (9 < gridZCoord) {
+      iVar2 = (cent->nextState).time2;
+      (cent->pose).field20_0xa0.player.control = local_78;
+      *(undefined8 *)((longlong)&(cent->pose).field20_0xa0 + 8) = uStack_70;
+      *(undefined8 *)((longlong)&(cent->pose).field20_0xa0 + 0x10) = local_68;
+      (cent->pose).field20_0xa0.coverWall.coverGrid[6] = local_60;
+      fVar12 = BG_CoverWall_CalcSagAnimWeight(iVar2,gameTime);
+      (cent->pose).field20_0xa0.coverWall.sag = fVar12;
+      DObjSetHidePartBits(obj,&local_98);
       return;
     }
   } while( true );
@@ -959,7 +959,7 @@ CG_CoverWall_UpdatePreControllers(LocalClientNum_t param_1,DObj *param_2,centity
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_ProcessEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_ProcessEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   int iVar1;
@@ -971,11 +971,11 @@ void __cdecl CG_CoverWall_ProcessEntity(LocalClientNum_t param_1,centity_t *para
   CG_CoverWall_t *pCVar7;
   cg_t *pcVar8;
   CgEntitySystem *this;
-  DObj *pDVar9;
-  uint *_Buf1;
+  DObj *obj;
+  uint *grid;
   uint *_Buf2;
-  GfxSceneHudOutlineInfo *pGVar10;
-  int iVar11;
+  GfxSceneHudOutlineInfo *pGVar9;
+  int gridXCoord;
   undefined1 auStackY_128 [32];
   GfxSceneHudOutlineInfo local_b8;
   GfxSceneHudOutlineInfo local_88;
@@ -983,102 +983,102 @@ void __cdecl CG_CoverWall_ProcessEntity(LocalClientNum_t param_1,centity_t *para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) != 0) {
-    pcVar6 = CG_GetLocalClientGlobals(param_1);
+  if ((cent->flags & 1) != 0) {
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar6 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x209,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    if (&param_2->nextState == (entityState_t *)0x0) {
+    if (&cent->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x20c,
                          ASSERT_TYPE_ASSERT,"(ns)","%s");
     }
-    pCVar7 = CG_CoverWall_GetCoverData(param_1,param_2);
+    pCVar7 = CG_CoverWall_GetCoverData(localClientNum,cent);
     if (pCVar7 == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x10a,
                          ASSERT_TYPE_ASSERT,"(coverWall)","%s");
     }
-    if ((((param_2->nextState).lerp.u.actor.clothType & 1) != 0) &&
-       (pCVar7->morphedThisFrame != false)) {
-      CG_CoverWall_PushNearbyRagdolls(param_1,param_2,false);
+    if ((((cent->nextState).lerp.u.actor.clothType & 1) != 0) && (pCVar7->morphedThisFrame != false)
+       ) {
+      CG_CoverWall_PushNearbyRagdolls(localClientNum,cent,false);
     }
-    iVar1 = (param_2->nextState).time2;
-    pcVar8 = CG_GetLocalClientGlobals(param_1);
+    iVar1 = (cent->nextState).time2;
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
     if (0xb3 < pcVar8->time - iVar1) {
-      bVar2 = CG_PhysicsCoverWall_IsRegistered(param_1,param_2);
+      bVar2 = CG_PhysicsCoverWall_IsRegistered(localClientNum,cent);
       if (bVar2) {
-        CG_PhysicsCoverWall_UpdateCoverWall(param_1,param_2);
+        CG_PhysicsCoverWall_UpdateCoverWall(localClientNum,cent);
       }
       else {
-        CG_PhysicsCoverWall_AddCoverWall(param_1,param_2);
+        CG_PhysicsCoverWall_AddCoverWall(localClientNum,cent);
       }
     }
-    this = CgEntitySystem::GetEntitySystem(param_1);
+    this = CgEntitySystem::GetEntitySystem(localClientNum);
     cVar3 = (**(code **)(this->_padding_ + 0x40))(this);
     if (cVar3 == '\0') {
-      pDVar9 = Com_GetClientDObj((int)(param_2->nextState).number,this->m_localClientNum);
+      obj = Com_GetClientDObj((int)(cent->nextState).number,this->m_localClientNum);
     }
     else {
-      pDVar9 = CgEntitySystemMP::GetDObj_General((CgEntitySystemMP *)this,param_2,(bool *)0x0);
+      obj = CgEntitySystemMP::GetDObj_General((CgEntitySystemMP *)this,cent,(bool *)0x0);
     }
-    if (pDVar9 != (DObj *)0x0) {
-      _Buf1 = CG_CoverWall_GetCoverGrid(param_2);
-      _Buf2 = CG_CoverWall_GetPreviousCoverGrid(param_2);
-      pcVar8 = CG_GetLocalClientGlobals(param_1);
+    if (obj != (DObj *)0x0) {
+      grid = CG_CoverWall_GetCoverGrid(cent);
+      _Buf2 = CG_CoverWall_GetPreviousCoverGrid(cent);
+      pcVar8 = CG_GetLocalClientGlobals(localClientNum);
       iVar1 = pcVar8->time;
-      pCVar7 = CG_CoverWall_GetCoverData(param_1,param_2);
+      pCVar7 = CG_CoverWall_GetCoverData(localClientNum,cent);
       pCVar7->morphedThisFrame = false;
-      iVar4 = memcmp(_Buf1,_Buf2,0x1c);
+      iVar4 = memcmp(grid,_Buf2,0x1c);
       if (iVar4 != 0) {
         pCVar7->morphedThisFrame = true;
       }
       iVar4 = -4;
       do {
-        iVar11 = -6;
+        gridXCoord = -6;
         do {
-          iVar5 = BG_CoverWall_GridPosToDataArrayIndex(iVar11,0,iVar4);
+          iVar5 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,0,iVar4);
           if (0xdf < iVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x12a
                                ,ASSERT_TYPE_ASSERT,"(idx < (32 * 7))","%s");
           }
-          bVar2 = BG_CoverWall_GetGridPos(_Buf1,iVar11,0,iVar4);
+          bVar2 = BG_CoverWall_GetGridPos(grid,gridXCoord,0,iVar4);
           if ((bVar2) && (pCVar7->spawnGrid[iVar5] == 0)) {
             pCVar7->spawnGrid[iVar5] = iVar1;
             pCVar7->morphedThisFrame = true;
           }
-          iVar11 = iVar11 + 1;
-        } while (iVar11 < 7);
+          gridXCoord = gridXCoord + 1;
+        } while (gridXCoord < 7);
         iVar4 = iVar4 + 1;
       } while (iVar4 < 10);
-      CG_CoverWall_SpawnCoverBlockFx(param_1,param_2);
-      CG_CoverWall_UpdatePreControllers(param_1,pDVar9,param_2);
-      CG_Entity_CalcLightingOrigin(&param_2->pose,pDVar9,&local_58);
-      pGVar10 = CG_Entity_GetHudOutlineInfo(&local_b8,pcVar6,param_2);
-      local_88.color = pGVar10->color;
-      local_88.scopeStencil = pGVar10->scopeStencil;
-      local_88.drawOccludedPixels = pGVar10->drawOccludedPixels;
-      local_88.drawNonOccludedPixels = pGVar10->drawNonOccludedPixels;
-      local_88.fill = pGVar10->fill;
-      local_88.useAlternateColor = pGVar10->useAlternateColor;
-      local_88.forSpectator = pGVar10->forSpectator;
-      local_88.specialActive = pGVar10->specialActive;
-      local_88.renderMode = pGVar10->renderMode;
-      local_88.lineWidth = pGVar10->lineWidth;
-      local_88.temperatureSet = pGVar10->temperatureSet;
-      local_88._17_3_ = *(undefined3 *)&pGVar10->field_0x11;
-      local_88.mapEntLookup = pGVar10->mapEntLookup;
-      local_88.temperatureBase = pGVar10->temperatureBase;
-      local_88.temperatureScale = pGVar10->temperatureScale;
-      local_88.characterEVOffset = pGVar10->characterEVOffset;
+      CG_CoverWall_SpawnCoverBlockFx(localClientNum,cent);
+      CG_CoverWall_UpdatePreControllers(localClientNum,obj,cent);
+      CG_Entity_CalcLightingOrigin(&cent->pose,obj,&local_58);
+      pGVar9 = CG_Entity_GetHudOutlineInfo(&local_b8,pcVar6,cent);
+      local_88.color = pGVar9->color;
+      local_88.scopeStencil = pGVar9->scopeStencil;
+      local_88.drawOccludedPixels = pGVar9->drawOccludedPixels;
+      local_88.drawNonOccludedPixels = pGVar9->drawNonOccludedPixels;
+      local_88.fill = pGVar9->fill;
+      local_88.useAlternateColor = pGVar9->useAlternateColor;
+      local_88.forSpectator = pGVar9->forSpectator;
+      local_88.specialActive = pGVar9->specialActive;
+      local_88.renderMode = pGVar9->renderMode;
+      local_88.lineWidth = pGVar9->lineWidth;
+      local_88.temperatureSet = pGVar9->temperatureSet;
+      local_88._17_3_ = *(undefined3 *)&pGVar9->field_0x11;
+      local_88.mapEntLookup = pGVar9->mapEntLookup;
+      local_88.temperatureBase = pGVar9->temperatureBase;
+      local_88.temperatureScale = pGVar9->temperatureScale;
+      local_88.characterEVOffset = pGVar9->characterEVOffset;
       local_b8.characterEVOffset = 0.0;
       local_b8.color = 0;
       local_b8.scopeStencil = 0.0;
@@ -1087,7 +1087,7 @@ void __cdecl CG_CoverWall_ProcessEntity(LocalClientNum_t param_1,centity_t *para
       local_b8.temperatureBase = 0.0;
       local_b8.temperatureScale = 0.0;
       CG_Entity_AddDObjToScene
-                (param_1,pDVar9,&param_2->pose,(int)(param_2->nextState).number,0x1000,
+                (localClientNum,obj,&cent->pose,(int)(cent->nextState).number,0x1000,
                  (shaderOverride_t *)&local_b8,&local_88,&local_58,0.0,0);
     }
   }
@@ -1103,22 +1103,22 @@ void __cdecl CG_CoverWall_ProcessEntity(LocalClientNum_t param_1,centity_t *para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_ShutdownEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_ShutdownEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   CG_CoverWall_t *_Dst;
   
-  bVar1 = CG_PhysicsCoverWall_IsRegistered(param_1,param_2);
+  bVar1 = CG_PhysicsCoverWall_IsRegistered(localClientNum,cent);
   if (bVar1) {
-    CG_PhysicsCoverWall_RemoveCoverWall(param_1,param_2);
+    CG_PhysicsCoverWall_RemoveCoverWall(localClientNum,cent);
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  _Dst = CG_CoverWall_GetCoverData(param_1,param_2);
+  _Dst = CG_CoverWall_GetCoverData(localClientNum,cent);
   if (_Dst == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x77,
@@ -1137,25 +1137,25 @@ void __cdecl CG_CoverWall_ShutdownEntity(LocalClientNum_t param_1,centity_t *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_Init(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_Init(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CG_CoverWall_t *pCVar1;
-  uint uVar2;
+  uint idx;
   
-  pCVar1 = CG_CoverWall_GetCoverData(param_1,param_2);
+  pCVar1 = CG_CoverWall_GetCoverData(localClientNum,cent);
   if (pCVar1 == (CG_CoverWall_t *)0x0) {
-    if (param_2 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x5a,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    uVar2 = 0;
-    pCVar1 = s_coverWalls[(int)param_1];
+    idx = 0;
+    pCVar1 = s_coverWalls[(int)localClientNum];
     do {
       if (((CG_CoverWall_t *)&pCVar1->cent)->cent == (centity_t *)0x0) {
-        if (uVar2 != 0xffffffff) {
-          pCVar1 = CG_CoverWall_GetCoverDataFromIdx(param_1,uVar2);
+        if (idx != 0xffffffff) {
+          pCVar1 = CG_CoverWall_GetCoverDataFromIdx(localClientNum,idx);
           memset(pCVar1,0,0x390);
           if (pCVar1 == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1172,16 +1172,16 @@ void __cdecl CG_CoverWall_Init(LocalClientNum_t param_1,centity_t *param_2)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x66,
                                ASSERT_TYPE_ASSERT,"(coverWall->morphedThisFrame == false)","%s");
           }
-          pCVar1->cent = param_2;
+          pCVar1->cent = cent;
           pCVar1->morphedThisFrame = false;
         }
         break;
       }
-      uVar2 = uVar2 + 1;
+      idx = idx + 1;
       pCVar1 = pCVar1 + 1;
-    } while (uVar2 < 0x10);
-    BG_CoverWall_SetGridPos((uint *)&(param_2->prevState).u,false,0,0,0);
-    CG_CoverWall_PushNearbyRagdolls(param_1,param_2,true);
+    } while (idx < 0x10);
+    BG_CoverWall_SetGridPos((uint *)&(cent->prevState).u,false,0,0,0);
+    CG_CoverWall_PushNearbyRagdolls(localClientNum,cent,true);
   }
   return;
 }
@@ -1195,30 +1195,30 @@ void __cdecl CG_CoverWall_Init(LocalClientNum_t param_1,centity_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_CoverWall_ResetEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_CoverWall_ResetEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   CG_CoverWall_t *pCVar1;
-  uint uVar2;
+  uint idx;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x247,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pCVar1 = CG_CoverWall_GetCoverData(param_1,param_2);
+  pCVar1 = CG_CoverWall_GetCoverData(localClientNum,cent);
   if (pCVar1 == (CG_CoverWall_t *)0x0) {
-    if (param_2 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x5a,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    uVar2 = 0;
-    pCVar1 = s_coverWalls[(int)param_1];
+    idx = 0;
+    pCVar1 = s_coverWalls[(int)localClientNum];
     do {
       if (((CG_CoverWall_t *)&pCVar1->cent)->cent == (centity_t *)0x0) {
-        if (uVar2 != 0xffffffff) {
-          pCVar1 = CG_CoverWall_GetCoverDataFromIdx(param_1,uVar2);
+        if (idx != 0xffffffff) {
+          pCVar1 = CG_CoverWall_GetCoverDataFromIdx(localClientNum,idx);
           memset(pCVar1,0,0x390);
           if (pCVar1 == (CG_CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1235,16 +1235,16 @@ void __cdecl CG_CoverWall_ResetEntity(LocalClientNum_t param_1,centity_t *param_
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x66,
                                ASSERT_TYPE_ASSERT,"(coverWall->morphedThisFrame == false)","%s");
           }
-          pCVar1->cent = param_2;
+          pCVar1->cent = cent;
           pCVar1->morphedThisFrame = false;
         }
         break;
       }
-      uVar2 = uVar2 + 1;
+      idx = idx + 1;
       pCVar1 = pCVar1 + 1;
-    } while (uVar2 < 0x10);
-    BG_CoverWall_SetGridPos((uint *)&(param_2->prevState).u,false,0,0,0);
-    CG_CoverWall_PushNearbyRagdolls(param_1,param_2,true);
+    } while (idx < 0x10);
+    BG_CoverWall_SetGridPos((uint *)&(cent->prevState).u,false,0,0,0);
+    CG_CoverWall_PushNearbyRagdolls(localClientNum,cent,true);
   }
   return;
 }
@@ -1257,15 +1257,15 @@ void __cdecl CG_CoverWall_ResetEntity(LocalClientNum_t param_1,centity_t *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint * __cdecl CG_CoverWall_GetCoverGrid(centity_t *param_1)
+uint * __cdecl CG_CoverWall_GetCoverGrid(centity_t *cent)
 
 {
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x24e,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  return (uint *)&(param_1->nextState).lerp.u;
+  return (uint *)&(cent->nextState).lerp.u;
 }
 
 
@@ -1276,15 +1276,15 @@ uint * __cdecl CG_CoverWall_GetCoverGrid(centity_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint * __cdecl CG_CoverWall_GetPreviousCoverGrid(centity_t *param_1)
+uint * __cdecl CG_CoverWall_GetPreviousCoverGrid(centity_t *cent)
 
 {
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_coverwall.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  return (uint *)&(param_1->prevState).u;
+  return (uint *)&(cent->prevState).u;
 }
 
 

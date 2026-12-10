@@ -19,7 +19,7 @@ void __cdecl hclSharedGeometryViewer::registerViewer(void)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hclSharedGeometryViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hclSharedGeometryViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -34,7 +34,7 @@ hclSharedGeometryViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloca
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
   phVar3 = (hclSharedGeometryViewer *)0x0;
   if (phVar2 != (hclSharedGeometryViewer *)0x0) {
-    phVar3 = hclSharedGeometryViewer(phVar2,param_1);
+    phVar3 = hclSharedGeometryViewer(phVar2,contexts);
   }
   phVar2 = (hclSharedGeometryViewer *)&phVar3->_padding_;
   if (phVar3 == (hclSharedGeometryViewer *)0x0) {
@@ -59,10 +59,10 @@ int __thiscall hclSharedGeometryViewer::getProcessTag(hclSharedGeometryViewer *t
 hclSharedGeometryViewer * __thiscall
 hclSharedGeometryViewer::hclSharedGeometryViewer
           (hclSharedGeometryViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   *(undefined8 *)&(this->m_simClothGeometryHandlers).m_map = 0;
@@ -83,31 +83,31 @@ void __thiscall hclSharedGeometryViewer::~hclSharedGeometryViewer(hclSharedGeome
   SharedGeometryDecorations *this_00;
   hkMemoryRouter *phVar2;
   longlong *plVar3;
-  hkMemoryAllocator *phVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  hkMemoryAllocator *alloc;
+  ulonglong uVar4;
+  longlong lVar5;
+  uint uVar6;
+  ulonglong uVar7;
   
-  uVar5 = 0;
+  uVar4 = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   iVar1 = *(int *)&(this->m_simClothGeometryHandlers).m_map.field_0xc;
-  uVar8 = uVar5;
+  uVar7 = uVar4;
   if (-1 < iVar1) {
     plVar3 = *(longlong **)&(this->m_simClothGeometryHandlers).m_map;
     do {
       if (*plVar3 != -1) break;
-      uVar8 = (ulonglong)((int)uVar8 + 1);
-      uVar5 = uVar5 + 1;
+      uVar7 = (ulonglong)((int)uVar7 + 1);
+      uVar4 = uVar4 + 1;
       plVar3 = plVar3 + 2;
-    } while ((longlong)uVar5 <= (longlong)iVar1);
+    } while ((longlong)uVar4 <= (longlong)iVar1);
   }
-  if ((int)uVar8 <= *(int *)&(this->m_simClothGeometryHandlers).m_map.field_0xc) {
+  if ((int)uVar7 <= *(int *)&(this->m_simClothGeometryHandlers).m_map.field_0xc) {
     do {
       this_00 = *(SharedGeometryDecorations **)
                  (*(longlong *)&(this->m_simClothGeometryHandlers).m_map + 8 +
-                 (longlong)(int)uVar8 * 0x10);
+                 (longlong)(int)uVar7 * 0x10);
       if (this_00 != (SharedGeometryDecorations *)0x0) {
         SharedGeometryDecorations::~SharedGeometryDecorations(this_00);
         phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -117,29 +117,29 @@ void __thiscall hclSharedGeometryViewer::~hclSharedGeometryViewer(hclSharedGeome
         (**(code **)((longlong)*phVar2->m_heap + 0x10))(phVar2->m_heap,this_00,0x18);
       }
       iVar1 = *(int *)&(this->m_simClothGeometryHandlers).m_map.field_0xc;
-      uVar7 = (int)uVar8 + 1;
-      if ((int)uVar7 <= iVar1) {
-        lVar6 = (longlong)(int)uVar7;
-        plVar3 = (longlong *)(lVar6 * 0x10 + *(longlong *)&(this->m_simClothGeometryHandlers).m_map)
+      uVar6 = (int)uVar7 + 1;
+      if ((int)uVar6 <= iVar1) {
+        lVar5 = (longlong)(int)uVar6;
+        plVar3 = (longlong *)(lVar5 * 0x10 + *(longlong *)&(this->m_simClothGeometryHandlers).m_map)
         ;
         do {
           if (*plVar3 != -1) break;
-          uVar7 = uVar7 + 1;
-          lVar6 = lVar6 + 1;
+          uVar6 = uVar6 + 1;
+          lVar5 = lVar5 + 1;
           plVar3 = plVar3 + 2;
-        } while (lVar6 <= iVar1);
+        } while (lVar5 <= iVar1);
       }
-      uVar8 = (ulonglong)uVar7;
-    } while ((int)uVar7 <= *(int *)&(this->m_simClothGeometryHandlers).m_map.field_0xc);
+      uVar7 = (ulonglong)uVar6;
+    } while ((int)uVar6 <= *(int *)&(this->m_simClothGeometryHandlers).m_map.field_0xc);
   }
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::clear
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->m_simClothGeometryHandlers);
   hclViewer::deinit((hclViewer *)this);
-  phVar4 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_simClothGeometryHandlers,phVar4);
+                      *)&this->m_simClothGeometryHandlers,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -154,7 +154,7 @@ void __thiscall hclSharedGeometryViewer::~hclSharedGeometryViewer(hclSharedGeome
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hclSharedGeometryViewer::step(hclSharedGeometryViewer *this,float param_1)
+void __thiscall hclSharedGeometryViewer::step(hclSharedGeometryViewer *this,float deltaTime)
 
 {
   int iVar1;
@@ -182,7 +182,7 @@ void __thiscall hclSharedGeometryViewer::step(hclSharedGeometryViewer *this,floa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  hclViewer::step((hclViewer *)this,param_1);
+  hclViewer::step((hclViewer *)this,deltaTime);
   iVar11 = *(int *)((longlong)&this->_padding_ + 4);
   puVar14 = (undefined8 *)0x0;
   puVar13 = puVar14;
@@ -297,33 +297,33 @@ void __thiscall hclSharedGeometryViewer::step(hclSharedGeometryViewer *this,floa
 
 void __thiscall
 hclSharedGeometryViewer::addSimClothDisplay
-          (hclSharedGeometryViewer *this,hclSimClothInstance *param_1,hkGeometryDecorations *param_2
-          ,ulong64 param_3,int param_4)
+          (hclSharedGeometryViewer *this,hclSimClothInstance *simCloth,
+          hkGeometryDecorations *decorations,ulong64 decorationDisplayId,int tag)
 
 {
   undefined8 *puVar1;
   int iVar2;
-  uint uVar3;
-  undefined8 uVar4;
-  byte bVar5;
-  ushort uVar6;
-  undefined4 uVar7;
-  hkPackInt<14> *phVar8;
-  hkMemoryRouter *phVar9;
-  hkGeometry *phVar10;
-  hkMemoryAllocator *phVar11;
-  undefined8 *puVar12;
-  ulong64 uVar13;
+  uint numElem;
+  undefined8 uVar3;
+  byte bVar4;
+  ushort uVar5;
+  undefined4 uVar6;
+  hkPackInt<14> *phVar7;
+  hkMemoryRouter *phVar8;
+  hkGeometry *phVar9;
+  hkMemoryAllocator *phVar10;
+  undefined8 *puVar11;
+  ulong64 uVar12;
   SharedGeometryDecorations *this_00;
   hkPackInt<14> this_01;
   hkDisplayGeometry *this_02;
   hkDisplayGeometry *this_03;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  int iVar16;
-  hkGeometry *this_04;
+  int iVar15;
+  hkGeometry *geom;
+  longlong lVar16;
   longlong lVar17;
-  longlong lVar18;
   undefined1 auStack_d8 [32];
   undefined8 local_b8;
   undefined4 local_b0;
@@ -344,129 +344,129 @@ hclSharedGeometryViewer::addSimClothDisplay
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_d8;
-  local_80 = param_3;
-  local_60 = param_2;
-  uVar7 = (**(code **)(**(longlong **)(this->_padding_ + 0x198) + 8))();
-  this_04 = (hkGeometry *)0x0;
+  local_80 = decorationDisplayId;
+  local_60 = decorations;
+  uVar6 = (**(code **)(**(longlong **)(this->_padding_ + 0x198) + 8))();
+  geom = (hkGeometry *)0x0;
   local_78 = 0;
-  local_88 = uVar7;
-  local_70 = param_1;
-  phVar8 = (hkPackInt<14> *)
+  local_88 = uVar6;
+  local_70 = simCloth;
+  phVar7 = (hkPackInt<14> *)
            hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_simClothGeometryHandlers,(ulong64 *)&local_70,&local_78);
-  this_01 = *phVar8;
+  this_01 = *phVar7;
   if (this_01 == (hkPackInt<14>)0x0) {
-    phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar9 == (hkMemoryRouter *)0x0) {
-      phVar9 = hkMemoryRouter::s_fallbackRouter;
+    phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar8 == (hkMemoryRouter *)0x0) {
+      phVar8 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar10 = (hkGeometry *)(**(code **)((longlong)*phVar9->m_heap + 8))(phVar9->m_heap,0x38);
-    if (phVar10 != (hkGeometry *)0x0) {
-      phVar10->_padding_ = 0;
-      *(undefined4 *)&phVar10->_padding_ = 0x1ffff;
-      phVar10->_padding_ = (longlong)hkGeometry::vftable;
-      *(undefined8 *)&phVar10->m_vertices = 0;
-      *(undefined4 *)&(phVar10->m_vertices).field_0x8 = 0;
-      *(undefined4 *)&(phVar10->m_vertices).field_0xc = 0x80000000;
-      *(undefined8 *)&phVar10->m_triangles = 0;
-      *(undefined4 *)&(phVar10->m_triangles).field_0x8 = 0;
-      *(undefined4 *)&(phVar10->m_triangles).field_0xc = 0x80000000;
-      this_04 = phVar10;
+    phVar9 = (hkGeometry *)(**(code **)((longlong)*phVar8->m_heap + 8))(phVar8->m_heap,0x38);
+    if (phVar9 != (hkGeometry *)0x0) {
+      phVar9->_padding_ = 0;
+      *(undefined4 *)&phVar9->_padding_ = 0x1ffff;
+      phVar9->_padding_ = (longlong)hkGeometry::vftable;
+      *(undefined8 *)&phVar9->m_vertices = 0;
+      *(undefined4 *)&(phVar9->m_vertices).field_0x8 = 0;
+      *(undefined4 *)&(phVar9->m_vertices).field_0xc = 0x80000000;
+      *(undefined8 *)&phVar9->m_triangles = 0;
+      *(undefined4 *)&(phVar9->m_triangles).field_0x8 = 0;
+      *(undefined4 *)&(phVar9->m_triangles).field_0xc = 0x80000000;
+      geom = phVar9;
     }
-    uVar15 = *(uint *)&(param_1->m_particlePositions).field_0x8;
-    phVar11 = hkMemHeapAllocator();
-    uVar14 = *(uint *)&(this_04->m_vertices).field_0xc & 0x3fffffff;
-    if ((int)uVar14 < (int)uVar15) {
+    uVar14 = *(uint *)&(simCloth->m_particlePositions).field_0x8;
+    phVar10 = hkMemHeapAllocator();
+    uVar13 = *(uint *)&(geom->m_vertices).field_0xc & 0x3fffffff;
+    if ((int)uVar13 < (int)uVar14) {
+      uVar13 = uVar13 * 2;
+      if (0x3ffffffe < uVar13) {
+        uVar13 = 0x3ffffffe;
+      }
+      if ((int)uVar14 < (int)uVar13) {
+        uVar14 = uVar13;
+      }
+      hkArrayUtil::_reserve(phVar10,&geom->m_vertices,uVar14,0x10);
+    }
+    iVar2 = *(int *)&(simCloth->m_particlePositions).field_0x8;
+    lVar17 = (longlong)iVar2;
+    lVar16 = *(longlong *)&simCloth->m_particlePositions;
+    phVar10 = hkMemHeapAllocator();
+    iVar15 = *(int *)&(geom->m_vertices).field_0x8;
+    uVar14 = *(uint *)&(geom->m_vertices).field_0xc & 0x3fffffff;
+    uVar13 = iVar15 + iVar2;
+    if ((int)uVar14 < (int)uVar13) {
       uVar14 = uVar14 * 2;
       if (0x3ffffffe < uVar14) {
         uVar14 = 0x3ffffffe;
       }
-      if ((int)uVar15 < (int)uVar14) {
-        uVar15 = uVar14;
+      numElem = uVar13;
+      if ((int)uVar13 < (int)uVar14) {
+        numElem = uVar14;
       }
-      hkArrayUtil::_reserve(phVar11,&this_04->m_vertices,uVar15,0x10);
+      hkArrayUtil::_reserve(phVar10,&geom->m_vertices,numElem,0x10);
+      iVar15 = *(int *)&(geom->m_vertices).field_0x8;
     }
-    iVar2 = *(int *)&(param_1->m_particlePositions).field_0x8;
-    lVar18 = (longlong)iVar2;
-    lVar17 = *(longlong *)&param_1->m_particlePositions;
-    phVar11 = hkMemHeapAllocator();
-    iVar16 = *(int *)&(this_04->m_vertices).field_0x8;
-    uVar15 = *(uint *)&(this_04->m_vertices).field_0xc & 0x3fffffff;
-    uVar14 = iVar16 + iVar2;
-    if ((int)uVar15 < (int)uVar14) {
-      uVar15 = uVar15 * 2;
-      if (0x3ffffffe < uVar15) {
-        uVar15 = 0x3ffffffe;
-      }
-      uVar3 = uVar14;
-      if ((int)uVar14 < (int)uVar15) {
-        uVar3 = uVar15;
-      }
-      hkArrayUtil::_reserve(phVar11,&this_04->m_vertices,uVar3,0x10);
-      iVar16 = *(int *)&(this_04->m_vertices).field_0x8;
-    }
-    puVar12 = (undefined8 *)((longlong)iVar16 * 0x10 + *(longlong *)&this_04->m_vertices);
+    puVar11 = (undefined8 *)((longlong)iVar15 * 0x10 + *(longlong *)&geom->m_vertices);
     if (0 < iVar2) {
-      lVar17 = lVar17 - (longlong)puVar12;
+      lVar16 = lVar16 - (longlong)puVar11;
       do {
-        puVar1 = (undefined8 *)(lVar17 + (longlong)puVar12);
-        uVar4 = puVar1[1];
-        *puVar12 = *puVar1;
-        puVar12[1] = uVar4;
-        puVar12 = puVar12 + 2;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
+        puVar1 = (undefined8 *)(lVar16 + (longlong)puVar11);
+        uVar3 = puVar1[1];
+        *puVar11 = *puVar1;
+        puVar11[1] = uVar3;
+        puVar11 = puVar11 + 2;
+        lVar17 = lVar17 + -1;
+      } while (lVar17 != 0);
     }
-    *(uint *)&(this_04->m_vertices).field_0x8 = uVar14;
-    uVar6 = hclViewer::getSimClothId((hclViewer *)this,param_1);
+    *(uint *)&(geom->m_vertices).field_0x8 = uVar13;
+    uVar5 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
     local_98[0] = (uchar)s_tag;
     local_90 = (hkPackInt<14>)
-               ((ulonglong)local_90 ^ (ulonglong)(((uint)uVar6 ^ local_90.m_value) & 0x3fff));
-    bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+               ((ulonglong)local_90 ^ (ulonglong)(((uint)uVar5 ^ local_90.m_value) & 0x3fff));
+    bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                       (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                        (Type *)&hclVdbSimClothGeometryDisplay::typeData);
-    uVar13 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>(local_98,&local_90)
+    uVar12 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>_>(local_98,&local_90)
     ;
-    phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar9 == (hkMemoryRouter *)0x0) {
-      phVar9 = hkMemoryRouter::s_fallbackRouter;
+    phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar8 == (hkMemoryRouter *)0x0) {
+      phVar8 = hkMemoryRouter::s_fallbackRouter;
     }
     this_00 = (SharedGeometryDecorations *)
-              (**(code **)((longlong)*phVar9->m_heap + 8))(phVar9->m_heap,0x18);
+              (**(code **)((longlong)*phVar8->m_heap + 8))(phVar8->m_heap,0x18);
     if (this_00 == (SharedGeometryDecorations *)0x0) {
       this_01 = (hkPackInt<14>)0x0;
     }
     else {
       this_01 = (hkPackInt<14>)
                 SharedGeometryDecorations::SharedGeometryDecorations
-                          (this_00,((ulonglong)bVar5 << 0x26) + uVar13);
+                          (this_00,((ulonglong)bVar4 << 0x26) + uVar12);
     }
     this_03 = (hkDisplayGeometry *)0x0;
     SharedGeometryDecorations::addDecoration((SharedGeometryDecorations *)this_01,local_80);
     local_90 = this_01;
-    local_68 = param_1;
-    phVar11 = hkMemHeapAllocator();
+    local_68 = simCloth;
+    phVar10 = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->m_simClothGeometryHandlers,phVar11,(ulong64 *)&local_68,(ulong64 *)&local_90);
-    phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar9 == (hkMemoryRouter *)0x0) {
-      phVar9 = hkMemoryRouter::s_fallbackRouter;
+               &this->m_simClothGeometryHandlers,phVar10,(ulong64 *)&local_68,(ulong64 *)&local_90);
+    phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar8 == (hkMemoryRouter *)0x0) {
+      phVar8 = hkMemoryRouter::s_fallbackRouter;
     }
-    this_02 = (hkDisplayGeometry *)(**(code **)((longlong)*phVar9->m_heap + 8))(phVar9->m_heap,0x80)
+    this_02 = (hkDisplayGeometry *)(**(code **)((longlong)*phVar8->m_heap + 8))(phVar8->m_heap,0x80)
     ;
     if (this_02 != (hkDisplayGeometry *)0x0) {
-      this_03 = hkDisplayGeometry::hkDisplayGeometry(this_02,this_04,(hkGeometryDecorations *)0x0);
+      this_03 = hkDisplayGeometry::hkDisplayGeometry(this_02,geom,(hkGeometryDecorations *)0x0);
     }
     local_58 = local_48;
     local_50 = 0;
     local_4c = 0x80000001;
-    phVar11 = hkMemHeapAllocator();
+    phVar10 = hkMemHeapAllocator();
     if (local_50 == (local_4c & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar11,&local_58,8);
+      hkArrayUtil::_reserveMore(phVar10,&local_58,8);
     }
-    local_a0 = param_4;
+    local_a0 = tag;
     local_a8 = (undefined1 **)CONCAT71(local_a8._1_7_,0xf);
     *(hkDisplayGeometry **)(local_58 + (longlong)(int)local_50 * 8) = this_03;
     local_50 = local_50 + 1;
@@ -474,39 +474,40 @@ hclSharedGeometryViewer::addSimClothDisplay
     local_b8 = 0x1486ed080;
     (**(code **)(*(longlong *)this->_padding_ + 0x28))
               ((longlong *)this->_padding_,&local_90,*(undefined8 *)this_01,&local_58);
-    phVar11 = hkMemHeapAllocator();
+    phVar10 = hkMemHeapAllocator();
     local_50 = 0;
     if (-1 < (int)local_4c) {
-      hkMemoryAllocator::bufFree2(phVar11,local_58,8,local_4c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar10,local_58,8,local_4c & 0x3fffffff);
     }
     hkReferencedObject::removeReference((hkReferencedObject *)this_03);
-    hkReferencedObject::removeReference((hkReferencedObject *)this_04);
-    param_3 = local_80;
-    param_2 = local_60;
-    uVar7 = local_88;
+    hkReferencedObject::removeReference((hkReferencedObject *)geom);
+    decorationDisplayId = local_80;
+    decorations = local_60;
+    uVar6 = local_88;
   }
   else {
-    SharedGeometryDecorations::addDecoration((SharedGeometryDecorations *)this_01,param_3);
+    SharedGeometryDecorations::addDecoration
+              ((SharedGeometryDecorations *)this_01,decorationDisplayId);
   }
   local_58 = local_48;
   local_50 = 0;
   local_4c = 0x80000001;
-  phVar11 = hkMemHeapAllocator();
+  phVar10 = hkMemHeapAllocator();
   if (local_50 == (local_4c & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar11,&local_58,8);
+    hkArrayUtil::_reserveMore(phVar10,&local_58,8);
   }
   local_a8 = &local_58;
-  local_a0 = param_4;
-  *(hkGeometryDecorations **)(local_58 + (longlong)(int)local_50 * 8) = param_2;
+  local_a0 = tag;
+  *(hkGeometryDecorations **)(local_58 + (longlong)(int)local_50 * 8) = decorations;
   local_50 = local_50 + 1;
   local_b8 = 0x1486ed080;
-  local_b0 = uVar7;
+  local_b0 = uVar6;
   (**(code **)(*(longlong *)this->_padding_ + 0x38))
-            ((longlong *)this->_padding_,&local_90,param_3,*(undefined8 *)this_01);
-  phVar11 = hkMemHeapAllocator();
+            ((longlong *)this->_padding_,&local_90,decorationDisplayId,*(undefined8 *)this_01);
+  phVar10 = hkMemHeapAllocator();
   local_50 = 0;
   if (-1 < (int)local_4c) {
-    hkMemoryAllocator::bufFree2(phVar11,local_58,8,local_4c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar10,local_58,8,local_4c & 0x3fffffff);
   }
   return;
 }
@@ -518,7 +519,7 @@ hclSharedGeometryViewer::addSimClothDisplay
 
 void __thiscall
 hclSharedGeometryViewer::removeSimClothDisplay
-          (hclSharedGeometryViewer *this,hclSimClothInstance *param_1,ulong64 param_2)
+          (hclSharedGeometryViewer *this,hclSimClothInstance *simCloth,ulong64 decorationDisplayId)
 
 {
   SharedGeometryDecorations *this_00;
@@ -530,17 +531,17 @@ hclSharedGeometryViewer::removeSimClothDisplay
   hclSimClothInstance *local_res20;
   
   local_res10[0] = (hclSimClothInstance *)0x0;
-  local_res20 = param_1;
+  local_res20 = simCloth;
   puVar2 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->m_simClothGeometryHandlers,(ulong64 *)&local_res20,
                           (ulong64 *)local_res10);
   this_00 = (SharedGeometryDecorations *)*puVar2;
   if (this_00 != (SharedGeometryDecorations *)0x0) {
-    bVar1 = SharedGeometryDecorations::removeDecoration(this_00,param_2);
+    bVar1 = SharedGeometryDecorations::removeDecoration(this_00,decorationDisplayId);
     if (bVar1) {
       (**(code **)(*(longlong *)this->_padding_ + 0x88))
-                ((longlong *)this->_padding_,&local_res8,param_2);
+                ((longlong *)this->_padding_,&local_res8,decorationDisplayId);
     }
     bVar1 = SharedGeometryDecorations::hasDecorations(this_00);
     if (!bVar1) {
@@ -552,7 +553,7 @@ hclSharedGeometryViewer::removeSimClothDisplay
         phVar3 = hkMemoryRouter::s_fallbackRouter;
       }
       (**(code **)((longlong)*phVar3->m_heap + 0x10))(phVar3->m_heap,this_00,0x18);
-      local_res10[0] = param_1;
+      local_res10[0] = simCloth;
       hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
                 ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                  &this->m_simClothGeometryHandlers,&local_res8);
@@ -566,7 +567,7 @@ hclSharedGeometryViewer::removeSimClothDisplay
 // global s_tag 1564b63ec HighGlobal int (4)
 
 hclSharedGeometryViewer * __cdecl
-hclSharedGeometryViewer::getOrCreateInstance(hkProcessHandler *param_1)
+hclSharedGeometryViewer::getOrCreateInstance(hkProcessHandler *processHandler)
 
 {
   hclSharedGeometryViewer *phVar1;
@@ -574,17 +575,17 @@ hclSharedGeometryViewer::getOrCreateInstance(hkProcessHandler *param_1)
   undefined1 local_28 [16];
   undefined8 local_18;
   
-  if (param_1 == (hkProcessHandler *)0x0) {
+  if (processHandler == (hkProcessHandler *)0x0) {
     phVar1 = (hclSharedGeometryViewer *)0x0;
   }
   else {
-    phVar1 = getInstance(param_1);
+    phVar1 = getInstance(processHandler);
     if (phVar1 == (hclSharedGeometryViewer *)0x0) {
-      (**(code **)((longlong)*param_1 + 0x38))(param_1,local_res8,s_tag);
+      (**(code **)((longlong)*processHandler + 0x38))(processHandler,local_res8,s_tag);
       local_18 = 0;
       local_28 = (undefined1  [16])0x0;
-      (**(code **)((longlong)*param_1 + 0x40))(param_1,local_res8,s_tag,local_28);
-      phVar1 = getInstance(param_1);
+      (**(code **)((longlong)*processHandler + 0x40))(processHandler,local_res8,s_tag,local_28);
+      phVar1 = getInstance(processHandler);
       return phVar1;
     }
   }
@@ -595,13 +596,14 @@ hclSharedGeometryViewer::getOrCreateInstance(hkProcessHandler *param_1)
 // 142D78650  getInstance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/sharedgeometry/hclsharedgeometryviewer.cpp:204)
 // global s_tag 1564b63ec HighGlobal int (4)
 
-hclSharedGeometryViewer * __cdecl hclSharedGeometryViewer::getInstance(hkProcessHandler *param_1)
+hclSharedGeometryViewer * __cdecl
+hclSharedGeometryViewer::getInstance(hkProcessHandler *processHandler)
 
 {
   longlong lVar1;
   
-  if (param_1 != (hkProcessHandler *)0x0) {
-    lVar1 = (**(code **)((longlong)*param_1 + 0x20))(param_1,s_tag);
+  if (processHandler != (hkProcessHandler *)0x0) {
+    lVar1 = (**(code **)((longlong)*processHandler + 0x20))(processHandler,s_tag);
     if (lVar1 != 0) {
       return (hclSharedGeometryViewer *)(lVar1 + -0x18);
     }
@@ -614,10 +616,10 @@ hclSharedGeometryViewer * __cdecl hclSharedGeometryViewer::getInstance(hkProcess
 
 SharedGeometryDecorations * __thiscall
 hclSharedGeometryViewer::SharedGeometryDecorations::SharedGeometryDecorations
-          (SharedGeometryDecorations *this,ulong64 param_1)
+          (SharedGeometryDecorations *this,ulong64 sharedGeometryDisplayId)
 
 {
-  this->m_sharedGeometryDisplayId = param_1;
+  this->m_sharedGeometryDisplayId = sharedGeometryDisplayId;
   *(undefined8 *)&this->m_decorationDisplayIds = 0;
   *(undefined4 *)&(this->m_decorationDisplayIds).field_0x8 = 0;
   *(undefined4 *)&(this->m_decorationDisplayIds).field_0xc = 0x80000000;
@@ -653,42 +655,42 @@ hclSharedGeometryViewer::SharedGeometryDecorations::~SharedGeometryDecorations
 
 bool __thiscall
 hclSharedGeometryViewer::SharedGeometryDecorations::addDecoration
-          (SharedGeometryDecorations *this,ulong64 param_1)
+          (SharedGeometryDecorations *this,ulong64 decorationDisplayId)
 
 {
-  hkArray<unsigned___int64,hkContainerHeapAllocator> *phVar1;
-  int iVar2;
-  ulong64 *puVar3;
-  hkMemoryAllocator *phVar4;
+  hkArray<unsigned___int64,hkContainerHeapAllocator> *array;
+  int iVar1;
+  ulong64 *puVar2;
+  hkMemoryAllocator *mem;
+  ulonglong uVar3;
+  uint uVar4;
   ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
   
-  iVar2 = *(int *)&(this->m_decorationDisplayIds).field_0x8;
-  phVar1 = &this->m_decorationDisplayIds;
-  uVar5 = 0;
-  if (0 < iVar2) {
-    puVar3 = *(ulong64 **)phVar1;
-    uVar7 = uVar5;
+  iVar1 = *(int *)&(this->m_decorationDisplayIds).field_0x8;
+  array = &this->m_decorationDisplayIds;
+  uVar3 = 0;
+  if (0 < iVar1) {
+    puVar2 = *(ulong64 **)array;
+    uVar5 = uVar3;
     do {
-      if (*puVar3 == param_1) {
-        if ((int)uVar7 != -1) {
+      if (*puVar2 == decorationDisplayId) {
+        if ((int)uVar5 != -1) {
           return false;
         }
         break;
       }
-      uVar7 = (ulonglong)((int)uVar7 + 1);
-      uVar5 = uVar5 + 1;
-      puVar3 = puVar3 + 1;
-    } while ((longlong)uVar5 < (longlong)iVar2);
+      uVar5 = (ulonglong)((int)uVar5 + 1);
+      uVar3 = uVar3 + 1;
+      puVar2 = puVar2 + 1;
+    } while ((longlong)uVar3 < (longlong)iVar1);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar6 = *(uint *)&(this->m_decorationDisplayIds).field_0x8;
-  if (uVar6 == (*(uint *)&(this->m_decorationDisplayIds).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,phVar1,8);
-    uVar6 = *(uint *)&(this->m_decorationDisplayIds).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_decorationDisplayIds).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_decorationDisplayIds).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,array,8);
+    uVar4 = *(uint *)&(this->m_decorationDisplayIds).field_0x8;
   }
-  *(ulong64 *)(*(longlong *)phVar1 + (longlong)(int)uVar6 * 8) = param_1;
+  *(ulong64 *)(*(longlong *)array + (longlong)(int)uVar4 * 8) = decorationDisplayId;
   *(int *)&(this->m_decorationDisplayIds).field_0x8 =
        *(int *)&(this->m_decorationDisplayIds).field_0x8 + 1;
   return true;
@@ -699,7 +701,7 @@ hclSharedGeometryViewer::SharedGeometryDecorations::addDecoration
 
 bool __thiscall
 hclSharedGeometryViewer::SharedGeometryDecorations::removeDecoration
-          (SharedGeometryDecorations *this,ulong64 param_1)
+          (SharedGeometryDecorations *this,ulong64 decorationDisplayId)
 
 {
   int iVar1;
@@ -713,7 +715,7 @@ hclSharedGeometryViewer::SharedGeometryDecorations::removeDecoration
     puVar2 = *(ulong64 **)&this->m_decorationDisplayIds;
     lVar4 = 0;
     do {
-      if (*puVar2 == param_1) {
+      if (*puVar2 == decorationDisplayId) {
         if (iVar3 < 0) {
           return false;
         }
@@ -746,7 +748,7 @@ hclSharedGeometryViewer::SharedGeometryDecorations::hasDecorations(SharedGeometr
 
 // 142D78C60  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclviewer.h:265)
 
-void __thiscall hclViewer::worldRemovedCallback(hclViewer *this,hclWorld *param_1)
+void __thiscall hclViewer::worldRemovedCallback(hclViewer *this,hclWorld *world)
 
 {
   return;

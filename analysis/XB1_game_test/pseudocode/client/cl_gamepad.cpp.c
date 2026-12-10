@@ -79,7 +79,7 @@ void __cdecl CL_InitGamepadAxisBindings(void)
 
 // 141A12D40  Gamepad_StringToPhysicalAxis  (client/cl_gamepad.cpp:211)
 
-GamepadPhysicalAxis __cdecl Gamepad_StringToPhysicalAxis(char *param_1)
+GamepadPhysicalAxis __cdecl Gamepad_StringToPhysicalAxis(char *axisName)
 
 {
   byte bVar1;
@@ -92,7 +92,7 @@ GamepadPhysicalAxis __cdecl Gamepad_StringToPhysicalAxis(char *param_1)
   longlong lVar8;
   char **ppcVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (axisName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(axisName)","%s");
@@ -101,7 +101,7 @@ GamepadPhysicalAxis __cdecl Gamepad_StringToPhysicalAxis(char *param_1)
   ppcVar9 = physicalAxisNames;
 LAB_141a12db3:
   pbVar5 = (byte *)*ppcVar9;
-  if (param_1 == (char *)0x0) {
+  if (axisName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -111,7 +111,7 @@ LAB_141a12db3:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)axisName - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -148,7 +148,7 @@ LAB_141a12db3:
 
 // 141A0FB80  Axis_StringToVirtualAxis  (client/cl_gamepad.cpp:223)
 
-GamepadVirtualAxis __cdecl Axis_StringToVirtualAxis(char *param_1)
+GamepadVirtualAxis __cdecl Axis_StringToVirtualAxis(char *axisName)
 
 {
   byte bVar1;
@@ -161,7 +161,7 @@ GamepadVirtualAxis __cdecl Axis_StringToVirtualAxis(char *param_1)
   longlong lVar8;
   char **ppcVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (axisName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(axisName)","%s");
@@ -170,7 +170,7 @@ GamepadVirtualAxis __cdecl Axis_StringToVirtualAxis(char *param_1)
   ppcVar9 = virtualAxisNames;
 LAB_141a0fbf3:
   pbVar5 = (byte *)*ppcVar9;
-  if (param_1 == (char *)0x0) {
+  if (axisName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -180,7 +180,7 @@ LAB_141a0fbf3:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)axisName - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -217,16 +217,16 @@ LAB_141a0fbf3:
 
 // 141A12CD0  Gamepad_InputTypeName  (client/cl_gamepad.cpp:248)
 
-char * __cdecl Gamepad_InputTypeName(GamepadMapping param_1)
+char * __cdecl Gamepad_InputTypeName(GamepadMapping mapType)
 
 {
-  if (GPAD_MAP_CBRT < param_1) {
+  if (GPAD_MAP_CBRT < mapType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"( ( mapType >= 0 && mapType < GPAD_MAP_COUNT ) )",
                        "( mapType ) = %i");
   }
-  return inputTypeNames[(int)param_1];
+  return inputTypeNames[(int)mapType];
 }
 
 
@@ -236,39 +236,46 @@ char * __cdecl Gamepad_InputTypeName(GamepadMapping param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Gamepad_BindAxis(LocalClientNum_t param_1,InputContext param_2,GamepadVirtualAxis param_3,
-                   GamepadPhysicalAxis param_4,int param_5,GamepadPhysicalAxis param_6,int param_7,
-                   GamepadMapping param_8,float param_9)
+CL_Gamepad_BindAxis(LocalClientNum_t localClientNum,InputContext inputContext,
+                   GamepadVirtualAxis vaxisIndex,GamepadPhysicalAxis physAxisMain,int keynumMain,
+                   GamepadPhysicalAxis physAxisOther,int keynumOther,GamepadMapping mapType,
+                   float thresholdAbs)
 
 {
-  if (5 < (int)param_3) {
+  if (5 < (int)vaxisIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(vaxisIndex < GPAD_VIRTAXIS_COUNT)","%s");
   }
-  if ((param_4 != GPAD_PHYSAXIS_NONE) && (param_5 != -1)) {
+  if ((physAxisMain != GPAD_PHYSAXIS_NONE) && (keynumMain != -1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(physAxisMain == GPAD_PHYSAXIS_NONE || keynumMain == -1)"
                        ,"%s");
   }
-  if (4 < (int)param_8) {
+  if (4 < (int)mapType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(mapType < GPAD_MAP_COUNT)","%s");
   }
-  if (param_2 == COUNT) {
+  if (inputContext == COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(inputContext != InputContext::INVALID)","%s");
   }
-  gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings[param_2].physicalAxisOther = param_6;
-  gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings[param_2].keynumOther = param_7;
-  gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings[param_2].physicalAxisMain = param_4;
-  gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings[param_2].keynumMain = param_5;
-  gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings[param_2].mapType = param_8;
-  gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings[param_2].thresholdAbs = param_9;
-  gaGlobs[(int)param_1].activeInputContext = COUNT;
+  gaGlobs[(int)localClientNum].virtualAxes[(int)vaxisIndex].mappings[inputContext].physicalAxisOther
+       = physAxisOther;
+  gaGlobs[(int)localClientNum].virtualAxes[(int)vaxisIndex].mappings[inputContext].keynumOther =
+       keynumOther;
+  gaGlobs[(int)localClientNum].virtualAxes[(int)vaxisIndex].mappings[inputContext].physicalAxisMain
+       = physAxisMain;
+  gaGlobs[(int)localClientNum].virtualAxes[(int)vaxisIndex].mappings[inputContext].keynumMain =
+       keynumMain;
+  gaGlobs[(int)localClientNum].virtualAxes[(int)vaxisIndex].mappings[inputContext].mapType = mapType
+  ;
+  gaGlobs[(int)localClientNum].virtualAxes[(int)vaxisIndex].mappings[inputContext].thresholdAbs =
+       thresholdAbs;
+  gaGlobs[(int)localClientNum].activeInputContext = COUNT;
   return;
 }
 
@@ -279,31 +286,32 @@ CL_Gamepad_BindAxis(LocalClientNum_t param_1,InputContext param_2,GamepadVirtual
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_Gamepad_UnbindAxis(LocalClientNum_t param_1,InputContext param_2,GamepadVirtualAxis param_3)
+CL_Gamepad_UnbindAxis
+          (LocalClientNum_t localClientNum,InputContext inputContext,GamepadVirtualAxis virtAxis)
 
 {
   GamepadVirtualAxisMapping *pGVar1;
   
-  if (5 < (int)param_3) {
+  if (5 < (int)virtAxis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(vaxisIndex < GPAD_VIRTAXIS_COUNT)","%s");
   }
-  if (param_2 == COUNT) {
+  if (inputContext == COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x104,
                        ASSERT_TYPE_ASSERT,"(inputContext != InputContext::INVALID)","%s");
   }
-  pGVar1 = gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings + param_2;
+  pGVar1 = gaGlobs[(int)localClientNum].virtualAxes[(int)virtAxis].mappings + inputContext;
   pGVar1->physicalAxisMain = GPAD_PHYSAXIS_NONE;
   pGVar1->physicalAxisOther = GPAD_PHYSAXIS_NONE;
-  pGVar1 = gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings + param_2;
+  pGVar1 = gaGlobs[(int)localClientNum].virtualAxes[(int)virtAxis].mappings + inputContext;
   pGVar1->keynumMain = -1;
   pGVar1->keynumOther = -1;
-  pGVar1 = gaGlobs[(int)param_1].virtualAxes[(int)param_3].mappings + param_2;
+  pGVar1 = gaGlobs[(int)localClientNum].virtualAxes[(int)virtAxis].mappings + inputContext;
   pGVar1->mapType = GPAD_MAP_SQUARED;
   pGVar1->thresholdAbs = 0.0;
-  gaGlobs[(int)param_1].activeInputContext = COUNT;
+  gaGlobs[(int)localClientNum].activeInputContext = COUNT;
   return;
 }
 
@@ -313,30 +321,30 @@ CL_Gamepad_UnbindAxis(LocalClientNum_t param_1,InputContext param_2,GamepadVirtu
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Axis_Bind_Cmd(bool param_1)
+void __cdecl Axis_Bind_Cmd(bool withInputContext)
 
 {
   byte bVar1;
   byte bVar2;
   int iVar3;
-  GamepadPhysicalAxis GVar4;
-  GamepadPhysicalAxis GVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
-  uint uVar8;
-  uint uVar9;
-  char *pcVar10;
-  byte *pbVar11;
-  GamepadMapping GVar12;
-  int iVar13;
-  int iVar14;
-  longlong lVar15;
-  longlong lVar16;
-  char **ppcVar17;
-  float fVar18;
+  GamepadPhysicalAxis physAxisMain;
+  GamepadPhysicalAxis physAxisOther;
+  int keynumOther;
+  LocalClientNum_t localClientNum;
+  uint uVar4;
+  uint uVar5;
+  char *pcVar6;
+  byte *pbVar7;
+  GamepadMapping mapType;
+  int argIndex;
+  int iVar8;
+  longlong lVar9;
+  longlong lVar10;
+  char **ppcVar11;
+  float thresholdAbs;
   undefined1 extraout_var [56];
-  float fVar19;
-  undefined1 auVar20 [64];
+  float val;
+  undefined1 auVar12 [64];
   InputContext local_res8;
   int local_res10;
   GamepadVirtualAxis local_res18;
@@ -344,121 +352,121 @@ void __cdecl Axis_Bind_Cmd(bool param_1)
   
   iVar3 = Cmd_Argc();
   local_res20 = (char *)CONCAT44(local_res20._4_4_,iVar3);
-  if (iVar3 < (int)(param_1 + 2)) {
-    pcVar10 = "bindaxisc <physical axis | key> <input context> ";
-    if (!param_1) {
-      pcVar10 = "bindaxis <physical axis | key> ";
+  if (iVar3 < (int)(withInputContext + 2)) {
+    pcVar6 = "bindaxisc <physical axis | key> <input context> ";
+    if (!withInputContext) {
+      pcVar6 = "bindaxis <physical axis | key> ";
     }
-    Com_Printf(0xe,pcVar10);
+    Com_Printf(0xe,pcVar6);
     Com_Printf(0xe,
                "[virtual axis] [map type] [other physical axis | other key | threshold] : setup pad axis\n"
               );
     return;
   }
-  iVar14 = 2;
-  GVar12 = GPAD_MAP_SQUARED;
-  pcVar10 = Cmd_Argv(1);
-  GVar4 = Gamepad_StringToPhysicalAxis(pcVar10);
-  iVar6 = -1;
+  iVar8 = 2;
+  mapType = GPAD_MAP_SQUARED;
+  pcVar6 = Cmd_Argv(1);
+  physAxisMain = Gamepad_StringToPhysicalAxis(pcVar6);
+  keynumOther = -1;
   local_res10 = -1;
-  if ((GVar4 == GPAD_PHYSAXIS_NONE) &&
-     (local_res10 = Com_Keys_StringToKeynum(pcVar10), local_res10 == -1)) {
+  if ((physAxisMain == GPAD_PHYSAXIS_NONE) &&
+     (local_res10 = Com_Keys_StringToKeynum(pcVar6), local_res10 == -1)) {
     Com_Printf(0xe,"\"%s\" isn\'t a valid axis or keynum/button for main axis value\n");
   }
   else {
     local_res8 = ONFOOT;
-    if (param_1) {
-      iVar14 = 3;
-      pcVar10 = Cmd_Argv(2);
-      local_res8 = CL_InputContext_FromName(pcVar10);
+    if (withInputContext) {
+      iVar8 = 3;
+      pcVar6 = Cmd_Argv(2);
+      local_res8 = CL_InputContext_FromName(pcVar6);
       if (local_res8 == COUNT) {
         Com_Printf(0xe,"\"%s\" isn\'t a valid input context\n");
         return;
       }
     }
     local_res18 = GPAD_VIRTAXIS_NONE;
-    iVar13 = iVar14;
-    if (iVar14 < iVar3) {
-      iVar13 = iVar14 + 1;
-      pcVar10 = Cmd_Argv(iVar14);
-      local_res18 = Axis_StringToVirtualAxis(pcVar10);
+    argIndex = iVar8;
+    if (iVar8 < iVar3) {
+      argIndex = iVar8 + 1;
+      pcVar6 = Cmd_Argv(iVar8);
+      local_res18 = Axis_StringToVirtualAxis(pcVar6);
       if (local_res18 == GPAD_VIRTAXIS_NONE) {
         Com_Printf(0xe,"\"%s\" isn\'t a valid virtual axis\n");
         return;
       }
     }
-    iVar14 = iVar13;
-    if (iVar13 < iVar3) {
-      iVar14 = iVar13 + 1;
-      pcVar10 = Cmd_Argv(iVar13);
-      if (pcVar10 == (char *)0x0) {
+    iVar8 = argIndex;
+    if (argIndex < iVar3) {
+      iVar8 = argIndex + 1;
+      pcVar6 = Cmd_Argv(argIndex);
+      if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0xec,
                            ASSERT_TYPE_ASSERT,"(name)","%s");
       }
-      GVar12 = GPAD_MAP_LINEAR;
-      ppcVar17 = inputTypeNames;
+      mapType = GPAD_MAP_LINEAR;
+      ppcVar11 = inputTypeNames;
       do {
-        pbVar11 = (byte *)*ppcVar17;
-        if (pcVar10 == (char *)0x0) {
+        pbVar7 = (byte *)*ppcVar11;
+        if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (pbVar11 == (byte *)0x0) {
+        if (pbVar7 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar16 = (longlong)pcVar10 - (longlong)pbVar11;
-        lVar15 = 0x7fffffff;
+        lVar10 = (longlong)pcVar6 - (longlong)pbVar7;
+        lVar9 = 0x7fffffff;
         while( true ) {
-          bVar1 = pbVar11[lVar16];
-          uVar9 = (uint)bVar1;
-          bVar2 = *pbVar11;
-          pbVar11 = pbVar11 + 1;
-          if (lVar15 == 0) goto LAB_141a0f803;
+          bVar1 = pbVar7[lVar10];
+          uVar5 = (uint)bVar1;
+          bVar2 = *pbVar7;
+          pbVar7 = pbVar7 + 1;
+          if (lVar9 == 0) goto LAB_141a0f803;
           if ((uint)bVar1 != (uint)bVar2) break;
 LAB_141a0f7ff:
-          lVar15 = lVar15 + -1;
-          if (uVar9 == 0) {
+          lVar9 = lVar9 + -1;
+          if (uVar5 == 0) {
 LAB_141a0f803:
-            if (GVar12 == GPAD_MAP_NONE) goto LAB_141a0f80b;
+            if (mapType == GPAD_MAP_NONE) goto LAB_141a0f80b;
             iVar3 = (int)local_res20;
             goto LAB_141a0f847;
           }
         }
-        uVar9 = bVar1 + 0x20;
+        uVar5 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar9 = (uint)bVar1;
+          uVar5 = (uint)bVar1;
         }
-        uVar8 = bVar2 + 0x20;
+        uVar4 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar8 = (uint)bVar2;
+          uVar4 = (uint)bVar2;
         }
-        if (uVar9 == uVar8) goto LAB_141a0f7ff;
-        GVar12 = GVar12 + GPAD_MAP_SQUARED;
-        ppcVar17 = ppcVar17 + 1;
-      } while (GVar12 < GPAD_MAP_COUNT);
+        if (uVar5 == uVar4) goto LAB_141a0f7ff;
+        mapType = mapType + GPAD_MAP_SQUARED;
+        ppcVar11 = ppcVar11 + 1;
+      } while (mapType < GPAD_MAP_COUNT);
 LAB_141a0f80b:
       Com_Printf(0xe,"\"%s\" isn\'t a valid mapping input type\n");
     }
     else {
 LAB_141a0f847:
-      if (GVar4 == GPAD_PHYSAXIS_NONE) {
-        GVar5 = GPAD_PHYSAXIS_NONE;
+      if (physAxisMain == GPAD_PHYSAXIS_NONE) {
+        physAxisOther = GPAD_PHYSAXIS_NONE;
       }
       else {
-        GVar5 = axisSameStickDefault[(int)GVar4];
+        physAxisOther = axisSameStickDefault[(int)physAxisMain];
       }
-      fVar18 = 0.0;
-      if (iVar14 < iVar3) {
-        if (GVar12 == GPAD_MAP_LINEAR_COMPLEMENT) {
-          pcVar10 = Cmd_Argv(iVar14);
-          GVar5 = Gamepad_StringToPhysicalAxis(pcVar10);
-          if (GVar5 == GPAD_PHYSAXIS_NONE) {
-            iVar6 = Com_Keys_StringToKeynum(pcVar10);
-            if (iVar6 == -1) {
+      thresholdAbs = 0.0;
+      if (iVar8 < iVar3) {
+        if (mapType == GPAD_MAP_LINEAR_COMPLEMENT) {
+          pcVar6 = Cmd_Argv(iVar8);
+          physAxisOther = Gamepad_StringToPhysicalAxis(pcVar6);
+          if (physAxisOther == GPAD_PHYSAXIS_NONE) {
+            keynumOther = Com_Keys_StringToKeynum(pcVar6);
+            if (keynumOther == -1) {
               Gamepad_InputTypeName(GPAD_MAP_LINEAR_COMPLEMENT);
               Com_Printf(0xe,
                          "\"%s\" isn\'t a valid axis or keynum/button for other axis value when using \"%s\"\n"
@@ -466,40 +474,41 @@ LAB_141a0f847:
               return;
             }
           }
-          else if (GVar5 == GVar4) {
+          else if (physAxisOther == physAxisMain) {
             Gamepad_InputTypeName(GPAD_MAP_LINEAR_COMPLEMENT);
             Com_Printf(0xe,"Warning, main and other axis for \"%s\" is the same when using \"%s\"");
             return;
           }
         }
         else {
-          if (1 < GVar12 - GPAD_MAP_SQRT) {
+          if (1 < mapType - GPAD_MAP_SQRT) {
             Com_Printf(0xe,
                        "Other physical axis or keynum or threshold specified but the map type is not supported"
                       );
             return;
           }
-          pcVar10 = Cmd_Argv(iVar14);
+          pcVar6 = Cmd_Argv(iVar8);
           local_res20 = (char *)0x0;
-          auVar20._0_8_ = strtof(pcVar10,&local_res20);
-          auVar20._8_56_ = extraout_var;
-          fVar19 = (float)auVar20._0_8_;
-          auVar20 = ZEXT1664(auVar20._0_16_);
-          if (local_res20 == pcVar10) {
-            Gamepad_InputTypeName(GVar12);
+          auVar12._0_8_ = strtof(pcVar6,&local_res20);
+          auVar12._8_56_ = extraout_var;
+          val = (float)auVar12._0_8_;
+          auVar12 = ZEXT1664(auVar12._0_16_);
+          if (local_res20 == pcVar6) {
+            Gamepad_InputTypeName(mapType);
             Com_Printf(0xe,
                        "Warning, threshold value is not valid \"%s\" when using \"%s\". Using 0.");
-            fVar19 = 0.0;
+            val = 0.0;
           }
-          else if ((fVar19 < fVar18) || (1.0 < fVar19)) {
+          else if ((val < thresholdAbs) || (1.0 < val)) {
             Com_Printf(0xe,"Warning, bindaxis threshold value (%s) must be [0,1]. Clamping...");
-            fVar19 = auVar20._0_4_;
+            val = auVar12._0_4_;
           }
-          fVar18 = I_fclamp(fVar19,0.0,1.0);
+          thresholdAbs = I_fclamp(val,0.0,1.0);
         }
       }
-      LVar7 = Cmd_LocalClientNum();
-      CL_Gamepad_BindAxis(LVar7,local_res8,local_res18,GVar4,local_res10,GVar5,iVar6,GVar12,fVar18);
+      localClientNum = Cmd_LocalClientNum();
+      CL_Gamepad_BindAxis(localClientNum,local_res8,local_res18,physAxisMain,local_res10,
+                          physAxisOther,keynumOther,mapType,thresholdAbs);
     }
   }
   return;
@@ -511,7 +520,7 @@ LAB_141a0f847:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-bool __cdecl Axis_Swap(GamepadPhysicalAxis param_1,GamepadPhysicalAxis param_2)
+bool __cdecl Axis_Swap(GamepadPhysicalAxis physAxisIndex1,GamepadPhysicalAxis physAxisIndex2)
 
 {
   longlong lVar1;
@@ -543,24 +552,24 @@ bool __cdecl Axis_Swap(GamepadPhysicalAxis param_1,GamepadPhysicalAxis param_2)
   do {
     puVar13 = (undefined8 *)0x0;
     for (lVar8 = lVar1; lVar8 != lVar15; lVar8 = lVar8 + 0x180) {
-      if (*(GamepadPhysicalAxis *)(lVar9 + lVar8) == param_1) {
+      if (*(GamepadPhysicalAxis *)(lVar9 + lVar8) == physAxisIndex1) {
         puVar13 = (undefined8 *)(lVar12 + lVar8);
         bVar6 = false;
         break;
       }
-      if (*(GamepadPhysicalAxis *)(lVar9 + 4 + lVar8) == param_1) {
+      if (*(GamepadPhysicalAxis *)(lVar9 + 4 + lVar8) == physAxisIndex1) {
         puVar13 = (undefined8 *)(lVar12 + lVar8);
         bVar6 = true;
       }
     }
     puVar10 = (undefined8 *)0x0;
     for (lVar8 = lVar1; lVar8 != lVar15; lVar8 = lVar8 + 0x180) {
-      if (*(GamepadPhysicalAxis *)(lVar9 + lVar8) == param_2) {
+      if (*(GamepadPhysicalAxis *)(lVar9 + lVar8) == physAxisIndex2) {
         puVar10 = (undefined8 *)(lVar12 + lVar8);
         bVar6 = false;
         break;
       }
-      if (*(GamepadPhysicalAxis *)(lVar9 + 4 + lVar8) == param_2) {
+      if (*(GamepadPhysicalAxis *)(lVar9 + 4 + lVar8) == physAxisIndex2) {
         puVar10 = (undefined8 *)(lVar12 + lVar8);
         bVar6 = true;
       }
@@ -602,20 +611,20 @@ void __cdecl Axis_Swap_f(void)
 
 {
   int iVar1;
-  GamepadPhysicalAxis GVar2;
-  GamepadPhysicalAxis GVar3;
-  char *pcVar4;
+  GamepadPhysicalAxis physAxisIndex1;
+  GamepadPhysicalAxis physAxisIndex2;
+  char *pcVar2;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 3) {
     Com_Printf(0,"axis_swap <physAxis> <physAxis> : Swap of physical axis\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  GVar2 = Gamepad_StringToPhysicalAxis(pcVar4);
-  pcVar4 = Cmd_Argv(2);
-  GVar3 = Gamepad_StringToPhysicalAxis(pcVar4);
-  Axis_Swap(GVar2,GVar3);
+  pcVar2 = Cmd_Argv(1);
+  physAxisIndex1 = Gamepad_StringToPhysicalAxis(pcVar2);
+  pcVar2 = Cmd_Argv(2);
+  physAxisIndex2 = Gamepad_StringToPhysicalAxis(pcVar2);
+  Axis_Swap(physAxisIndex1,physAxisIndex2);
   return;
 }
 
@@ -625,121 +634,122 @@ void __cdecl Axis_Swap_f(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl ConvertTriggerAxisToKeyBinding(GamepadPhysicalAxis param_1)
+void __cdecl ConvertTriggerAxisToKeyBinding(GamepadPhysicalAxis physAxis)
 
 {
   GamepadPhysicalAxis *pGVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  GamepadPhysicalAxis *pGVar4;
-  longlong lVar5;
-  GamepadVirtualAxis GVar6;
-  InputContext IVar7;
-  int iVar8;
-  int iVar9;
-  longlong lVar10;
+  LocalClientNum_t localClientNum;
+  GamepadPhysicalAxis *pGVar3;
+  longlong lVar4;
+  GamepadVirtualAxis virtAxis;
+  InputContext inputContext;
+  int iVar5;
+  int bindIndex;
+  longlong lVar6;
   
-  if (1 < param_1 - GPAD_PHYSAXIS_RTRIGGER) {
+  if (1 < physAxis - GPAD_PHYSAXIS_RTRIGGER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x1ef,
                        ASSERT_TYPE_ASSERT,
                        "(physAxis == GPAD_PHYSAXIS_LTRIGGER || physAxis == GPAD_PHYSAXIS_RTRIGGER)",
                        "%s");
   }
-  LVar3 = Cmd_LocalClientNum();
-  iVar8 = 0;
-  lVar5 = (longlong)(int)LVar3 * 0x91c;
-  lVar10 = 0;
+  localClientNum = Cmd_LocalClientNum();
+  iVar5 = 0;
+  lVar4 = (longlong)(int)localClientNum * 0x91c;
+  lVar6 = 0;
   do {
-    pGVar4 = (GamepadPhysicalAxis *)0x0;
-    pGVar1 = (GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac09c8);
+    pGVar3 = (GamepadPhysicalAxis *)0x0;
+    pGVar1 = (GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac09c8);
     bVar2 = false;
-    GVar6 = GPAD_VIRTAXIS_NONE;
-    if (*pGVar1 == param_1) {
+    virtAxis = GPAD_VIRTAXIS_NONE;
+    if (*pGVar1 == physAxis) {
       bVar2 = true;
 LAB_141a12ac4:
-      GVar6 = GPAD_VIRTAXIS_SIDE;
-      pGVar4 = pGVar1;
+      virtAxis = GPAD_VIRTAXIS_SIDE;
+      pGVar3 = pGVar1;
     }
-    else if (pGVar1[1] == param_1) goto LAB_141a12ac4;
-    pGVar1 = (GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0b48);
-    if (*(GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0b48) == param_1) {
+    else if (pGVar1[1] == physAxis) goto LAB_141a12ac4;
+    pGVar1 = (GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0b48);
+    if (*(GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0b48) == physAxis) {
       bVar2 = true;
 LAB_141a12add:
-      GVar6 = GPAD_VIRTAXIS_FORWARD;
-      pGVar4 = pGVar1;
+      virtAxis = GPAD_VIRTAXIS_FORWARD;
+      pGVar3 = pGVar1;
     }
-    else if (pGVar1[1] == param_1) goto LAB_141a12add;
-    pGVar1 = (GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0cc8);
-    if (*(GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0cc8) == param_1) {
+    else if (pGVar1[1] == physAxis) goto LAB_141a12add;
+    pGVar1 = (GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0cc8);
+    if (*(GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0cc8) == physAxis) {
       bVar2 = true;
 LAB_141a12af9:
-      GVar6 = GPAD_VIRTAXIS_YAW;
-      pGVar4 = pGVar1;
+      virtAxis = GPAD_VIRTAXIS_YAW;
+      pGVar3 = pGVar1;
     }
-    else if (pGVar1[1] == param_1) goto LAB_141a12af9;
-    pGVar1 = (GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0e48);
-    if (*(GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0e48) == param_1) {
+    else if (pGVar1[1] == physAxis) goto LAB_141a12af9;
+    pGVar1 = (GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0e48);
+    if (*(GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0e48) == physAxis) {
       bVar2 = true;
 LAB_141a12b15:
-      GVar6 = GPAD_VIRTAXIS_PITCH;
-      pGVar4 = pGVar1;
+      virtAxis = GPAD_VIRTAXIS_PITCH;
+      pGVar3 = pGVar1;
     }
-    else if (pGVar1[1] == param_1) goto LAB_141a12b15;
-    pGVar1 = (GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0fc8);
-    if (*(GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac0fc8) == param_1) {
+    else if (pGVar1[1] == physAxis) goto LAB_141a12b15;
+    pGVar1 = (GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0fc8);
+    if (*(GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac0fc8) == physAxis) {
       bVar2 = true;
 LAB_141a12b31:
-      GVar6 = GPAD_VIRTAXIS_ATTACK;
-      pGVar4 = pGVar1;
+      virtAxis = GPAD_VIRTAXIS_ATTACK;
+      pGVar3 = pGVar1;
     }
-    else if (pGVar1[1] == param_1) goto LAB_141a12b31;
-    pGVar1 = (GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac1148);
-    if (*(GamepadPhysicalAxis *)(lVar10 + lVar5 + 0x150ac1148) == param_1) {
+    else if (pGVar1[1] == physAxis) goto LAB_141a12b31;
+    pGVar1 = (GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac1148);
+    if (*(GamepadPhysicalAxis *)(lVar6 + lVar4 + 0x150ac1148) == physAxis) {
       bVar2 = true;
 LAB_141a12b4d:
-      GVar6 = GPAD_VIRTAXIS_VERTICAL;
-      pGVar4 = pGVar1;
+      virtAxis = GPAD_VIRTAXIS_VERTICAL;
+      pGVar3 = pGVar1;
     }
-    else if (pGVar1[1] == param_1) goto LAB_141a12b4d;
-    if (pGVar4 != (GamepadPhysicalAxis *)0x0) {
-      IVar7 = (InputContext)iVar8;
+    else if (pGVar1[1] == physAxis) goto LAB_141a12b4d;
+    if (pGVar3 != (GamepadPhysicalAxis *)0x0) {
+      inputContext = (InputContext)iVar5;
       if (bVar2) {
-        if (pGVar4[1] == GPAD_PHYSAXIS_NONE) {
-          CL_Gamepad_UnbindAxis(LVar3,IVar7,GVar6);
+        if (pGVar3[1] == GPAD_PHYSAXIS_NONE) {
+          CL_Gamepad_UnbindAxis(localClientNum,inputContext,virtAxis);
         }
         else {
-          *pGVar4 = GPAD_PHYSAXIS_NONE;
+          *pGVar3 = GPAD_PHYSAXIS_NONE;
         }
       }
-      else if (*pGVar4 == GPAD_PHYSAXIS_NONE) {
-        CL_Gamepad_UnbindAxis(LVar3,IVar7,GVar6);
+      else if (*pGVar3 == GPAD_PHYSAXIS_NONE) {
+        CL_Gamepad_UnbindAxis(localClientNum,inputContext,virtAxis);
       }
       else {
-        pGVar4[1] = GPAD_PHYSAXIS_NONE;
+        pGVar3[1] = GPAD_PHYSAXIS_NONE;
       }
-      if (GVar6 == GPAD_VIRTAXIS_FORWARD) {
-        iVar9 = 0x31;
+      if (virtAxis == GPAD_VIRTAXIS_FORWARD) {
+        bindIndex = 0x31;
         if (bVar2) {
-          iVar9 = 0x2f;
+          bindIndex = 0x2f;
         }
       }
-      else if (GVar6 == GPAD_VIRTAXIS_SIDE) {
-        iVar9 = 0x33;
+      else if (virtAxis == GPAD_VIRTAXIS_SIDE) {
+        bindIndex = 0x33;
         if (bVar2) {
-          iVar9 = 0x35;
+          bindIndex = 0x35;
         }
       }
       else {
-        if (GVar6 != GPAD_VIRTAXIS_ATTACK) goto LAB_141a12bea;
-        iVar9 = 1;
+        if (virtAxis != GPAD_VIRTAXIS_ATTACK) goto LAB_141a12bea;
+        bindIndex = 1;
       }
-      CL_Keys_SetBinding(LVar3,(param_1 != GPAD_PHYSAXIS_LTRIGGER) + 0x12,IVar7,iVar9);
+      CL_Keys_SetBinding(localClientNum,(physAxis != GPAD_PHYSAXIS_LTRIGGER) + 0x12,inputContext,
+                         bindIndex);
     }
 LAB_141a12bea:
-    iVar8 = iVar8 + 1;
-    lVar10 = lVar10 + 0x18;
-    if (0xe < iVar8) {
+    iVar5 = iVar5 + 1;
+    lVar6 = lVar6 + 0x18;
+    if (0xe < iVar5) {
       return;
     }
   } while( true );
@@ -774,31 +784,31 @@ void __cdecl Axis_BindC_f(void)
 void __cdecl Axis_Unbind_f(void)
 
 {
-  InputContext IVar1;
-  int iVar2;
-  GamepadVirtualAxis GVar3;
-  LocalClientNum_t LVar4;
-  char *pcVar5;
+  InputContext inputContext;
+  int iVar1;
+  GamepadVirtualAxis virtAxis;
+  LocalClientNum_t localClientNum;
+  char *pcVar2;
   
-  iVar2 = Cmd_Argc();
-  if (iVar2 < 3) {
+  iVar1 = Cmd_Argc();
+  if (iVar1 < 3) {
     Com_Printf(0xe,"unbindaxis <input context> <virtual axis>");
     return;
   }
-  pcVar5 = Cmd_Argv(1);
-  IVar1 = CL_InputContext_FromName(pcVar5);
-  if (IVar1 == COUNT) {
+  pcVar2 = Cmd_Argv(1);
+  inputContext = CL_InputContext_FromName(pcVar2);
+  if (inputContext == COUNT) {
     Com_Printf(0xe,"\"%s\" isn\'t a valid input context\n");
     return;
   }
-  pcVar5 = Cmd_Argv(2);
-  GVar3 = Axis_StringToVirtualAxis(pcVar5);
-  if (GVar3 == GPAD_VIRTAXIS_NONE) {
+  pcVar2 = Cmd_Argv(2);
+  virtAxis = Axis_StringToVirtualAxis(pcVar2);
+  if (virtAxis == GPAD_VIRTAXIS_NONE) {
     Com_Printf(0xe,"\"%s\" isn\'t a valid virtual axis\n");
     return;
   }
-  LVar4 = Cmd_LocalClientNum();
-  CL_Gamepad_UnbindAxis(LVar4,IVar1,GVar3);
+  localClientNum = Cmd_LocalClientNum();
+  CL_Gamepad_UnbindAxis(localClientNum,inputContext,virtAxis);
   return;
 }
 
@@ -860,13 +870,13 @@ void __cdecl Input_Swap_f(void)
 {
   bool bVar1;
   int iVar2;
+  GamepadPhysicalAxis physAxisIndex1;
   GamepadPhysicalAxis GVar3;
-  GamepadPhysicalAxis GVar4;
-  int iVar5;
-  char *pcVar6;
-  char *pcVar7;
-  int *piVar8;
-  longlong lVar9;
+  int keynumTo;
+  char *axisName;
+  char *axisName_00;
+  int *piVar4;
+  longlong lVar5;
   int local_res8 [2];
   
   iVar2 = Cmd_Argc();
@@ -876,54 +886,54 @@ void __cdecl Input_Swap_f(void)
               );
     return;
   }
-  pcVar6 = Cmd_Argv(1);
-  lVar9 = 2;
-  pcVar7 = Cmd_Argv(2);
-  GVar3 = Gamepad_StringToPhysicalAxis(pcVar6);
-  GVar4 = Gamepad_StringToPhysicalAxis(pcVar7);
-  iVar2 = Com_Keys_StringToKeynum(pcVar6);
+  axisName = Cmd_Argv(1);
+  lVar5 = 2;
+  axisName_00 = Cmd_Argv(2);
+  physAxisIndex1 = Gamepad_StringToPhysicalAxis(axisName);
+  GVar3 = Gamepad_StringToPhysicalAxis(axisName_00);
+  iVar2 = Com_Keys_StringToKeynum(axisName);
   local_res8[0] = iVar2;
-  iVar5 = Com_Keys_StringToKeynum(pcVar7);
-  local_res8[1] = iVar5;
+  keynumTo = Com_Keys_StringToKeynum(axisName_00);
+  local_res8[1] = keynumTo;
   if (iVar2 == 0x13) {
-    GVar3 = GPAD_PHYSAXIS_RTRIGGER;
+    physAxisIndex1 = GPAD_PHYSAXIS_RTRIGGER;
   }
   else if (iVar2 == 0x12) {
+    physAxisIndex1 = GPAD_PHYSAXIS_LTRIGGER;
+  }
+  if (keynumTo == 0x13) {
+    GVar3 = GPAD_PHYSAXIS_RTRIGGER;
+  }
+  else if (keynumTo == 0x12) {
     GVar3 = GPAD_PHYSAXIS_LTRIGGER;
   }
-  if (iVar5 == 0x13) {
-    GVar4 = GPAD_PHYSAXIS_RTRIGGER;
-  }
-  else if (iVar5 == 0x12) {
-    GVar4 = GPAD_PHYSAXIS_LTRIGGER;
-  }
   bVar1 = false;
-  if ((GVar3 != GPAD_PHYSAXIS_NONE) && (bVar1 = false, GVar4 != GPAD_PHYSAXIS_NONE)) {
-    bVar1 = Axis_Swap(GVar3,GVar4);
+  if ((physAxisIndex1 != GPAD_PHYSAXIS_NONE) && (bVar1 = false, GVar3 != GPAD_PHYSAXIS_NONE)) {
+    bVar1 = Axis_Swap(physAxisIndex1,GVar3);
   }
-  if ((iVar2 == -1) || (iVar5 == -1)) {
+  if ((iVar2 == -1) || (keynumTo == -1)) {
     Com_Printf(0,
                "ERROR: invalid usage of input_swap <axis> <axis> / <key> <key> : Swap of physical keys/axis. It also swaps trigger axis as keys ( BUTTON_RTRIG and BUTTON_LTRIG )\n"
               );
   }
   else {
     if (bVar1 == false) {
-      piVar8 = local_res8;
+      piVar4 = local_res8;
       do {
-        if (*piVar8 == 0x13) {
-          GVar4 = GPAD_PHYSAXIS_RTRIGGER;
+        if (*piVar4 == 0x13) {
+          GVar3 = GPAD_PHYSAXIS_RTRIGGER;
 LAB_141a12ffe:
-          ConvertTriggerAxisToKeyBinding(GVar4);
+          ConvertTriggerAxisToKeyBinding(GVar3);
         }
         else {
-          GVar4 = GPAD_PHYSAXIS_LTRIGGER;
-          if (*piVar8 == 0x12) goto LAB_141a12ffe;
+          GVar3 = GPAD_PHYSAXIS_LTRIGGER;
+          if (*piVar4 == 0x12) goto LAB_141a12ffe;
         }
-        piVar8 = piVar8 + 1;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        piVar4 = piVar4 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
     }
-    CL_Keys_CopyBind(iVar2,iVar5,true);
+    CL_Keys_CopyBind(iVar2,keynumTo,true);
   }
   return;
 }
@@ -935,94 +945,95 @@ LAB_141a12ffe:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_GamepadGenerateAPad(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+void __cdecl
+CL_GamepadGenerateAPad(LocalClientNum_t localClientNum,int portIndex,int physicalAxis,int time)
 
 {
-  GamePadStick GVar1;
-  bool bVar2;
-  StickToCodeMap *pSVar3;
+  GamePadStick stick;
+  bool bVar1;
+  StickToCodeMap *pSVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   undefined1 auStackY_88 [32];
   GamePadStick local_58 [6];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_88;
-  iVar5 = 0;
+  iVar4 = 0;
   local_58[4] = GPAD_INVALID;
   local_58[5] = GPAD_INVALID;
   local_58[0] = GPAD_RX;
   local_58[1] = GPAD_RY;
   local_58[2] = GPAD_LX;
   local_58[3] = GPAD_LY;
-  if (5 < (uint)param_3) {
+  if (5 < (uint)physicalAxis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x2d0,
                        ASSERT_TYPE_ASSERT,
                        "(physicalAxis >= 0 && physicalAxis < GPAD_PHYSAXIS_COUNT)","%s");
   }
-  GVar1 = local_58[param_3];
-  if (GVar1 != GPAD_INVALID) {
-    bVar2 = GPad_IsStickPressed(param_2,GVar1,GPAD_STICK_POS);
-    if (bVar2) {
-      pSVar3 = menuScrollAnalogList;
-      iVar4 = iVar5;
+  stick = local_58[physicalAxis];
+  if (stick != GPAD_INVALID) {
+    bVar1 = GPad_IsStickPressed(portIndex,stick,GPAD_STICK_POS);
+    if (bVar1) {
+      pSVar2 = menuScrollAnalogList;
+      iVar3 = iVar4;
       do {
-        if (pSVar3->physicalAxis == param_3) {
-          iVar4 = menuScrollAnalogList[iVar4].posCode;
+        if (pSVar2->physicalAxis == physicalAxis) {
+          iVar3 = menuScrollAnalogList[iVar3].posCode;
           goto LAB_141a11bdd;
         }
-        iVar4 = iVar4 + 1;
-        pSVar3 = pSVar3 + 1;
-      } while ((longlong)pSVar3 < 0x147f917c8);
+        iVar3 = iVar3 + 1;
+        pSVar2 = pSVar2 + 1;
+      } while ((longlong)pSVar2 < 0x147f917c8);
     }
     else {
-      bVar2 = GPad_IsStickPressed(param_2,GVar1,GPAD_STICK_NEG);
-      if (bVar2) {
-        pSVar3 = menuScrollAnalogList;
-        iVar4 = iVar5;
+      bVar1 = GPad_IsStickPressed(portIndex,stick,GPAD_STICK_NEG);
+      if (bVar1) {
+        pSVar2 = menuScrollAnalogList;
+        iVar3 = iVar4;
 LAB_141a11bc0:
-        if (pSVar3->physicalAxis != param_3) goto code_r0x000141a11bc4;
-        iVar4 = menuScrollAnalogList[iVar4].negCode;
+        if (pSVar2->physicalAxis != physicalAxis) goto code_r0x000141a11bc4;
+        iVar3 = menuScrollAnalogList[iVar3].negCode;
 LAB_141a11bdd:
-        CL_GamepadButtonEvent(param_1,param_2,iVar4,1,param_4,false);
+        CL_GamepadButtonEvent(localClientNum,portIndex,iVar3,1,time,false);
       }
     }
 LAB_141a11bf6:
-    bVar2 = GPad_IsStickReleased(param_2,GVar1,GPAD_STICK_POS);
-    if (bVar2) {
-      pSVar3 = menuScrollAnalogList;
+    bVar1 = GPad_IsStickReleased(portIndex,stick,GPAD_STICK_POS);
+    if (bVar1) {
+      pSVar2 = menuScrollAnalogList;
       do {
-        if (pSVar3->physicalAxis == param_3) {
-          iVar5 = menuScrollAnalogList[iVar5].posCode;
+        if (pSVar2->physicalAxis == physicalAxis) {
+          iVar4 = menuScrollAnalogList[iVar4].posCode;
           goto LAB_141a11c5d;
         }
-        iVar5 = iVar5 + 1;
-        pSVar3 = pSVar3 + 1;
-      } while ((longlong)pSVar3 < 0x147f917c8);
+        iVar4 = iVar4 + 1;
+        pSVar2 = pSVar2 + 1;
+      } while ((longlong)pSVar2 < 0x147f917c8);
     }
     else {
-      bVar2 = GPad_IsStickReleased(param_2,GVar1,GPAD_STICK_NEG);
-      if (bVar2) {
-        pSVar3 = menuScrollAnalogList;
+      bVar1 = GPad_IsStickReleased(portIndex,stick,GPAD_STICK_NEG);
+      if (bVar1) {
+        pSVar2 = menuScrollAnalogList;
         do {
-          if (pSVar3->physicalAxis == param_3) {
-            iVar5 = menuScrollAnalogList[iVar5].negCode;
+          if (pSVar2->physicalAxis == physicalAxis) {
+            iVar4 = menuScrollAnalogList[iVar4].negCode;
 LAB_141a11c5d:
-            CL_GamepadButtonEvent(param_1,param_2,iVar5,0,param_4,false);
+            CL_GamepadButtonEvent(localClientNum,portIndex,iVar4,0,time,false);
             return;
           }
-          iVar5 = iVar5 + 1;
-          pSVar3 = pSVar3 + 1;
-        } while ((longlong)pSVar3 < 0x147f917c8);
+          iVar4 = iVar4 + 1;
+          pSVar2 = pSVar2 + 1;
+        } while ((longlong)pSVar2 < 0x147f917c8);
       }
     }
   }
   return;
 code_r0x000141a11bc4:
-  iVar4 = iVar4 + 1;
-  pSVar3 = pSVar3 + 1;
-  if (0x147f917c7 < (longlong)pSVar3) goto LAB_141a11bf6;
+  iVar3 = iVar3 + 1;
+  pSVar2 = pSVar2 + 1;
+  if (0x147f917c7 < (longlong)pSVar2) goto LAB_141a11bf6;
   goto LAB_141a11bc0;
 }
 
@@ -1032,25 +1043,26 @@ code_r0x000141a11bc4:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-void __cdecl CL_GamepadEvent(int param_1,int param_2,int param_3,int param_4)
+void __cdecl CL_GamepadEvent(int portIndex,int physicalAxis,int value,int time)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
   
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(portIndex);
   if (bVar1) {
-    LVar2 = Com_GetLocalClientNumForEventOnPort(param_1);
-    if (5 < (uint)param_2) {
+    localClientNum = Com_GetLocalClientNumForEventOnPort(portIndex);
+    if (5 < (uint)physicalAxis) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441f1168);
     }
-    cVar3 = CL_GetLocalClientGameConnectionState(LVar2);
-    if ((cVar3 == CA_DISCONNECTED) && (gaGlobs[(int)LVar2].axesValues[param_2] != param_3)) {
-      Online_Telemetry_ResetInputSession(LVar2);
+    cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
+    if ((cVar2 == CA_DISCONNECTED) &&
+       (gaGlobs[(int)localClientNum].axesValues[physicalAxis] != value)) {
+      Online_Telemetry_ResetInputSession(localClientNum);
     }
-    CL_GamepadGenerateAPad(LVar2,param_1,param_2,param_4);
-    gaGlobs[(int)LVar2].axesValues[param_2] = param_3;
+    CL_GamepadGenerateAPad(localClientNum,portIndex,physicalAxis,time);
+    gaGlobs[(int)localClientNum].axesValues[physicalAxis] = value;
   }
   return;
 }
@@ -1061,7 +1073,8 @@ void __cdecl CL_GamepadEvent(int param_1,int param_2,int param_3,int param_4)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-float __cdecl CL_GamepadPhysicalAxisValue(LocalClientNum_t param_1,GamepadPhysicalAxis param_2)
+float __cdecl
+CL_GamepadPhysicalAxisValue(LocalClientNum_t localClientNum,GamepadPhysicalAxis physicalAxis)
 
 {
   bool bVar1;
@@ -1071,11 +1084,11 @@ float __cdecl CL_GamepadPhysicalAxisValue(LocalClientNum_t param_1,GamepadPhysic
   if (bVar1) {
     return 0.0;
   }
-  if (param_2 == GPAD_PHYSAXIS_NONE) {
+  if (physicalAxis == GPAD_PHYSAXIS_NONE) {
     fVar2 = 0.0;
   }
   else {
-    fVar2 = (float)gaGlobs[(int)param_1].axesValues[(int)param_2] * 1.5259022e-05;
+    fVar2 = (float)gaGlobs[(int)localClientNum].axesValues[(int)physicalAxis] * 1.5259022e-05;
   }
   if (1.00001 < ABS(fVar2)) {
                     /* WARNING: Subroutine does not return */
@@ -1092,7 +1105,7 @@ float __cdecl CL_GamepadPhysicalAxisValue(LocalClientNum_t param_1,GamepadPhysic
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-float __cdecl CL_GamepadAxisValue(LocalClientNum_t param_1,int param_2)
+float __cdecl CL_GamepadAxisValue(LocalClientNum_t localClientNum,int virtualAxis)
 
 {
   GamepadPhysicalAxis GVar1;
@@ -1109,7 +1122,7 @@ float __cdecl CL_GamepadAxisValue(LocalClientNum_t param_1,int param_2)
   undefined1 auVar12 [16];
   undefined1 auVar13 [64];
   
-  if (5 < (uint)param_2) {
+  if (5 < (uint)virtualAxis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x336,
                        ASSERT_TYPE_ASSERT,
@@ -1120,40 +1133,41 @@ float __cdecl CL_GamepadAxisValue(LocalClientNum_t param_1,int param_2)
   if ((!bVar2) &&
      ((bVar2 = CL_Pause_IsGamePaused(), !bVar2 ||
       (CVar3 = CL_Pause_GetPauseReason(), CVar3 != PAUSE_FOR_CODCASTER_PANIC)))) {
-    GVar1 = gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.physicalAxisMain;
+    GVar1 = gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.physicalAxisMain;
     fVar5 = 1.5259022e-05;
     auVar13 = ZEXT1264(ZEXT812(0));
     auVar9 = ZEXT1264(ZEXT812(0));
     if (GVar1 == GPAD_PHYSAXIS_NONE) {
-      iVar4 = gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.keynumMain;
+      iVar4 = gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.keynumMain;
       if (iVar4 != -1) {
         fVar5 = 1.5259022e-05;
-        iVar4 = CL_Keys_IsKeyDown(param_1,iVar4);
+        iVar4 = CL_Keys_IsKeyDown(localClientNum,iVar4);
         auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)iVar4));
       }
     }
     else {
-      auVar9 = ZEXT464((uint)((float)gaGlobs[(int)param_1].axesValues[(int)GVar1] * 1.5259022e-05));
+      auVar9 = ZEXT464((uint)((float)gaGlobs[(int)localClientNum].axesValues[(int)GVar1] *
+                             1.5259022e-05));
     }
     auVar12 = auVar13._0_16_;
-    GVar1 = gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.physicalAxisOther;
+    GVar1 = gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.physicalAxisOther;
     fVar10 = 0.0;
     if (GVar1 == GPAD_PHYSAXIS_NONE) {
-      iVar4 = gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.keynumOther;
+      iVar4 = gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.keynumOther;
       if (iVar4 != -1) {
-        iVar4 = CL_Keys_IsKeyDown(param_1,iVar4);
+        iVar4 = CL_Keys_IsKeyDown(localClientNum,iVar4);
         auVar12 = auVar13._0_16_;
         fVar10 = (float)iVar4;
       }
     }
     else {
-      fVar10 = (float)gaGlobs[(int)param_1].axesValues[(int)GVar1] * fVar5;
+      fVar10 = (float)gaGlobs[(int)localClientNum].axesValues[(int)GVar1] * fVar5;
     }
     uVar8 = auVar9._0_8_;
     auVar13 = ZEXT464(0x7fffffff);
     uVar11 = 0x7fffffff;
     fVar5 = auVar9._0_4_;
-    switch(gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.mapType) {
+    switch(gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.mapType) {
     case GPAD_MAP_SQUARED:
       uVar8 = (ulonglong)(uint)(SQRT(fVar10 * fVar10 + fVar5 * fVar5) * fVar5);
       break;
@@ -1161,7 +1175,8 @@ float __cdecl CL_GamepadAxisValue(LocalClientNum_t param_1,int param_2)
       uVar8 = (ulonglong)(uint)(fVar5 - fVar10);
       break;
     case GPAD_MAP_SQRT:
-      if (gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.thresholdAbs < ABS(fVar5)) {
+      if (gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.thresholdAbs <
+          ABS(fVar5)) {
         fVar7 = SQRT(ABS(fVar5));
         auVar6._0_4_ = -fVar7;
         auVar6._4_4_ = 0x80000000;
@@ -1173,7 +1188,8 @@ float __cdecl CL_GamepadAxisValue(LocalClientNum_t param_1,int param_2)
       }
       break;
     case GPAD_MAP_CBRT:
-      if (gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.thresholdAbs < ABS(fVar5)) {
+      if (gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.thresholdAbs <
+          ABS(fVar5)) {
         fVar5 = (float)cbrtf(uVar8);
         uVar11 = auVar13._0_4_;
         uVar8 = (ulonglong)(uint)(fVar5 * SQRT(fVar10 * fVar10 + auVar9._0_4_ * auVar9._0_4_));
@@ -1202,26 +1218,27 @@ float __cdecl CL_GamepadAxisValue(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
-int __cdecl CL_GamepadGetPhysicalAxisFromVirtualAxis(LocalClientNum_t param_1,int param_2)
+int __cdecl
+CL_GamepadGetPhysicalAxisFromVirtualAxis(LocalClientNum_t localClientNum,int virtualAxis)
 
 {
-  if (5 < (uint)param_2) {
+  if (5 < (uint)virtualAxis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x370,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( virtualAxis ) < (unsigned)( GPAD_VIRTAXIS_COUNT )",
                        "virtualAxis doesn\'t index GPAD_VIRTAXIS_COUNT\n\t%i not in [0, %i)");
   }
-  return gaGlobs[(int)param_1].virtualAxes[param_2].activeMapping.physicalAxisMain;
+  return gaGlobs[(int)localClientNum].virtualAxes[virtualAxis].activeMapping.physicalAxisMain;
 }
 
 
 // 141A11DC0  CL_GamepadGetScrollTimerIndexFromKey  (client/cl_gamepad.cpp:890)
 
-GamepadScrollTimers __cdecl CL_GamepadGetScrollTimerIndexFromKey(int param_1)
+GamepadScrollTimers __cdecl CL_GamepadGetScrollTimerIndexFromKey(int key)
 
 {
-  return (GamepadScrollTimers)(param_1 - 0xdaU < 4);
+  return (GamepadScrollTimers)(key - 0xdaU < 4);
 }
 
 
@@ -1231,72 +1248,72 @@ GamepadScrollTimers __cdecl CL_GamepadGetScrollTimerIndexFromKey(int param_1)
 /* WARNING: Enum "Bind": Some values do not have unique names */
 /* WARNING: Enum "CL_KeyBindSlot": Some values do not have unique names */
 
-int __cdecl CL_ExecuteDebugShortcut(LocalClientNum_t param_1,int param_2,int param_3)
+int __cdecl CL_ExecuteDebugShortcut(LocalClientNum_t localClientNum,int key,int down)
 
 {
-  KeyState *pKVar1;
-  PlayerKeyState *pPVar2;
-  longlong lVar3;
+  KeyState *key_00;
+  PlayerKeyState *pPVar1;
+  longlong lVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
   
-  pPVar2 = CL_Keys_GetKeyState(param_1);
+  pPVar1 = CL_Keys_GetKeyState(localClientNum);
+  iVar3 = 0;
   iVar4 = 0;
-  iVar5 = 0;
-  if ((pPVar2->keys[0xf].down != false) && (iVar5 = iVar4, param_3 != 0)) {
-    switch(param_2) {
+  if ((pPVar1->keys[0xf].down != false) && (iVar4 = iVar3, down != 0)) {
+    switch(key) {
     case 1:
-      lVar3 = 0xc80;
+      lVar2 = 0xc80;
       break;
     case 2:
-      lVar3 = 0xc90;
+      lVar2 = 0xc90;
       break;
     case 3:
-      lVar3 = 0xca0;
+      lVar2 = 0xca0;
       break;
     case 4:
-      lVar3 = 0xcb0;
+      lVar2 = 0xcb0;
       break;
     case 5:
-      lVar3 = 0xc50;
+      lVar2 = 0xc50;
       break;
     case 6:
-      lVar3 = 0xc70;
+      lVar2 = 0xc70;
       break;
     default:
       goto switchD_141a10456_caseD_7;
     case 0x10:
-      lVar3 = 0xcc0;
+      lVar2 = 0xcc0;
       break;
     case 0x11:
-      lVar3 = 0xcd0;
+      lVar2 = 0xcd0;
       break;
     case 0x12:
-      lVar3 = 0xc40;
+      lVar2 = 0xc40;
       break;
     case 0x13:
-      lVar3 = 0xc60;
+      lVar2 = 0xc60;
       break;
     case 0x14:
-      lVar3 = 0xce0;
+      lVar2 = 0xce0;
       break;
     case 0x15:
-      lVar3 = 0xcf0;
+      lVar2 = 0xcf0;
       break;
     case 0x16:
-      lVar3 = 0xd00;
+      lVar2 = 0xd00;
       break;
     case 0x17:
-      lVar3 = 0xd10;
+      lVar2 = 0xd10;
     }
-    pKVar1 = (KeyState *)((longlong)&pPVar2->keys[0].bindingCheat + lVar3);
-    if ((pKVar1 != (KeyState *)0x0) && (pKVar1->bindingCheat != (char *)0x0)) {
-      CL_Keys_AddBindingCommand(param_1,pKVar1->bindingCheat,pKVar1);
-      iVar5 = 1;
+    key_00 = (KeyState *)((longlong)&pPVar1->keys[0].bindingCheat + lVar2);
+    if ((key_00 != (KeyState *)0x0) && (key_00->bindingCheat != (char *)0x0)) {
+      CL_Keys_AddBindingCommand(localClientNum,key_00->bindingCheat,key_00);
+      iVar4 = 1;
     }
   }
 switchD_141a10456_caseD_7:
-  return iVar5;
+  return iVar4;
 }
 
 
@@ -1305,22 +1322,23 @@ switchD_141a10456_caseD_7:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-void __cdecl CL_GamepadRepeatScrollingButtons(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_GamepadRepeatScrollingButtons(LocalClientNum_t localClientNum,int controllerIndex)
 
 {
   int iVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint time;
+  longlong lVar2;
   
-  lVar3 = 0;
+  lVar2 = 0;
   do {
-    iVar1 = CL_Keys_IsKeyDown(param_1,(uint)menuScrollButtonList[lVar3]);
+    iVar1 = CL_Keys_IsKeyDown(localClientNum,(uint)menuScrollButtonList[lVar2]);
     if (iVar1 != 0) {
-      uVar2 = Sys_Milliseconds();
-      CL_GamepadButtonEvent(param_1,param_2,(uint)menuScrollButtonList[lVar3],1,uVar2,false);
+      time = Sys_Milliseconds();
+      CL_GamepadButtonEvent
+                (localClientNum,controllerIndex,(uint)menuScrollButtonList[lVar2],1,time,false);
     }
-    lVar3 = lVar3 + 1;
-  } while (lVar3 < 0xc);
+    lVar2 = lVar2 + 1;
+  } while (lVar2 < 0xc);
   return;
 }
 
@@ -1331,24 +1349,24 @@ void __cdecl CL_GamepadRepeatScrollingButtons(LocalClientNum_t param_1,int param
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_GamepadResetMenuScrollTime(LocalClientNum_t param_1,int param_2,int param_3,uint param_4)
+CL_GamepadResetMenuScrollTime(LocalClientNum_t localClientNum,int key,int down,uint time)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (param_3 != 0) {
+  if (down != 0) {
     iVar1 = Dvar_GetIntSafe("SKSNNRNQQ");
     lVar3 = 0;
     lVar2 = lVar3;
-    if ((0xd9 < param_2) && (lVar2 = 0, param_2 < 0xde)) {
+    if ((0xd9 < key) && (lVar2 = 0, key < 0xde)) {
       lVar2 = 1;
     }
     do {
-      if (param_2 == (uint)menuScrollButtonList[lVar3]) {
-        if (param_1 < LOCAL_CLIENT_COUNT) {
-          clientUIActives[(int)param_1].nextScrollTime[lVar2] = iVar1 + param_4;
+      if (key == (uint)menuScrollButtonList[lVar3]) {
+        if (localClientNum < LOCAL_CLIENT_COUNT) {
+          clientUIActives[(int)localClientNum].nextScrollTime[lVar2] = iVar1 + time;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1387,7 +1405,8 @@ CL_GamepadResetMenuScrollTime(LocalClientNum_t param_1,int param_2,int param_3,u
 
 void __cdecl
 CL_GamepadButtonEvent
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,uint param_5,bool param_6)
+          (LocalClientNum_t localClientNum,int controllerIndex,int key,int down,uint time,
+          bool resetInputs)
 
 {
   byte bVar1;
@@ -1400,99 +1419,98 @@ CL_GamepadButtonEvent
   int iVar8;
   uint uVar9;
   connstate_t cVar10;
+  int min;
   int iVar11;
-  int iVar12;
-  uint uVar13;
-  PlayerKeyState *pPVar14;
-  clientUIActive_t *pcVar15;
-  PlayerKeyState *pPVar16;
-  scrContext_t *psVar17;
-  ClActiveClient *pCVar18;
+  uint uVar12;
+  PlayerKeyState *pPVar13;
+  clientUIActive_t *pcVar14;
+  PlayerKeyState *pPVar15;
+  scrContext_t *scrContext;
+  ClActiveClient *pCVar16;
+  longlong lVar17;
+  char *pcVar18;
   longlong lVar19;
-  char *pcVar20;
-  longlong lVar21;
-  KeyState *pKVar22;
-  longlong lVar23;
-  KeyState *pKVar24;
+  KeyState *key_00;
+  longlong lVar20;
+  KeyState *key_01;
   undefined1 auStackY_4b8 [32];
   char local_458 [1024];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  lVar21 = (longlong)(int)param_1;
+  lVar19 = (longlong)(int)localClientNum;
   bVar2 = CL_Pause_IsGamePaused();
   if (((bVar2) && (CVar7 = CL_Pause_GetPauseReason(), CVar7 == PAUSE_FOR_CODCASTER_PANIC)) &&
      (bVar2 = CL_MainMP_GameIsAboutToResume(), !bVar2)) {
     return;
   }
-  bVar2 = KeyCodes_IsGamepadKey((keyNum_t)param_3);
+  bVar2 = KeyCodes_IsGamepadKey((keyNum_t)key);
   if (!bVar2) {
-    CL_Keys_Event(param_1,param_3,param_4 != 0,param_5,0,param_2);
+    CL_Keys_Event(localClientNum,key,down != 0,time,0,controllerIndex);
     return;
   }
   Stream_ImageRecord_InputEvent();
-  pPVar14 = CL_Keys_GetKeyState(param_1);
-  pcVar15 = CL_GetLocalClientUIGlobals(param_1);
-  if ((param_4 != 0) && (param_3 - 0x14U < 4)) {
-    iVar8 = pcVar15->dpadLatestKey;
+  pPVar13 = CL_Keys_GetKeyState(localClientNum);
+  pcVar14 = CL_GetLocalClientUIGlobals(localClientNum);
+  if ((down != 0) && (key - 0x14U < 4)) {
+    iVar8 = pcVar14->dpadLatestKey;
     if (iVar8 != 0) {
       if (3 < iVar8 - 0x14U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x441,
                            ASSERT_TYPE_ASSERT,"(IsDPadKey( keyBase ))","%s");
       }
-      if (3 < param_3 - 0x14U) {
+      if (3 < key - 0x14U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x442,
                            ASSERT_TYPE_ASSERT,"(IsDPadKey( keyTest ))","%s");
       }
-      if ((((iVar8 - 0x14U < 2) && (param_3 - 0x16U < 2)) ||
-          ((iVar8 - 0x16U < 2 && (param_3 - 0x14U < 2)))) &&
-         (iVar8 = Sys_Milliseconds(), iVar8 < pcVar15->dpadNextTime)) {
+      if ((((iVar8 - 0x14U < 2) && (key - 0x16U < 2)) || ((iVar8 - 0x16U < 2 && (key - 0x14U < 2))))
+         && (iVar8 = Sys_Milliseconds(), iVar8 < pcVar14->dpadNextTime)) {
         return;
       }
     }
     iVar8 = Sys_Milliseconds();
-    pcVar15->dpadNextTime = iVar8 + (gpad_dpadDebounceTime->current).integer;
-    pcVar15->dpadLatestKey = param_3;
+    pcVar14->dpadNextTime = iVar8 + (gpad_dpadDebounceTime->current).integer;
+    pcVar14->dpadLatestKey = key;
   }
-  pKVar24 = pPVar14->keys + param_3;
-  uVar9 = (uint)pKVar24->down;
-  pKVar24->down = param_4 != 0;
-  cVar10 = CL_GetLocalClientGameConnectionState(param_1);
-  if ((param_5 != 0) && (cVar10 == CA_DISCONNECTED)) {
-    Online_Telemetry_ResetInputSession(param_1);
+  key_01 = pPVar13->keys + key;
+  uVar9 = (uint)key_01->down;
+  key_01->down = down != 0;
+  cVar10 = CL_GetLocalClientGameConnectionState(localClientNum);
+  if ((time != 0) && (cVar10 == CA_DISCONNECTED)) {
+    Online_Telemetry_ResetInputSession(localClientNum);
   }
-  if (param_4 == 0) {
-    pKVar24->repeats = '\0';
-    pPVar16 = CL_Keys_GetKeyState(param_1);
-    pPVar16->anyKeyDown = pPVar16->anyKeyDown + -1;
-    pPVar16 = CL_Keys_GetKeyState(param_1);
-    if (pPVar16->anyKeyDown < 0) {
-      pPVar16 = CL_Keys_GetKeyState(param_1);
-      pPVar16->anyKeyDown = 0;
+  if (down == 0) {
+    key_01->repeats = '\0';
+    pPVar15 = CL_Keys_GetKeyState(localClientNum);
+    pPVar15->anyKeyDown = pPVar15->anyKeyDown + -1;
+    pPVar15 = CL_Keys_GetKeyState(localClientNum);
+    if (pPVar15->anyKeyDown < 0) {
+      pPVar15 = CL_Keys_GetKeyState(localClientNum);
+      pPVar15->anyKeyDown = 0;
     }
   }
   else {
-    uVar3 = pKVar24->repeats;
+    uVar3 = key_01->repeats;
     if (uVar3 != 0xff) {
       uVar3 = uVar3 + '\x01';
-      pKVar24->repeats = uVar3;
+      key_01->repeats = uVar3;
     }
     if (uVar3 == '\x01') {
-      pPVar16 = CL_Keys_GetKeyState(param_1);
-      pPVar16->anyKeyDown = pPVar16->anyKeyDown + 1;
+      pPVar15 = CL_Keys_GetKeyState(localClientNum);
+      pPVar15->anyKeyDown = pPVar15->anyKeyDown + 1;
     }
   }
-  if ((((pKVar24->bindingCheat == (char *)0x0) ||
-       (iVar8 = I_stricmp(pKVar24->bindingCheat,"devgui"), iVar8 != 0)) || (param_4 == 0)) ||
-     (pKVar24->repeats != '\x01')) {
+  if ((((key_01->bindingCheat == (char *)0x0) ||
+       (iVar8 = I_stricmp(key_01->bindingCheat,"devgui"), iVar8 != 0)) || (down == 0)) ||
+     (key_01->repeats != '\x01')) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
-  if ((pPVar14->keys[0xf].down == false) || (pPVar14->keys[0xe].down == false)) {
+  if ((pPVar13->keys[0xf].down == false) || (pPVar13->keys[0xe].down == false)) {
     bVar6 = false;
   }
   else {
@@ -1502,112 +1520,113 @@ CL_GamepadButtonEvent
   if (bVar6 || bVar2) {
     if (bVar4) {
       DevGui_Toggle();
-      CL_Cameraman_DevGuiChange(param_1,false);
+      CL_Cameraman_DevGuiChange(localClientNum,false);
       return;
     }
-    if (s_cmd_textArray + lVar21 != (CmdText *)0x0) {
+    if (s_cmd_textArray + lVar19 != (CmdText *)0x0) {
       Sys_EnterCriticalSection(CRITSECT_CBUF);
       iVar8 = strlen_noncrt("devgui\n");
-      if (s_cmd_textArray[lVar21].maxsize <= iVar8 + s_cmd_textArray[lVar21].cmdsize) {
+      if (s_cmd_textArray[lVar19].maxsize <= iVar8 + s_cmd_textArray[lVar19].cmdsize) {
         Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
         Sys_LeaveCriticalSection(CRITSECT_CBUF);
-        CL_Cameraman_DevGuiChange(param_1,true);
+        CL_Cameraman_DevGuiChange(localClientNum,true);
         return;
       }
-      memcpy_noncrt(s_cmd_textArray[lVar21].data + s_cmd_textArray[lVar21].cmdsize,"devgui\n",
+      memcpy_noncrt(s_cmd_textArray[lVar19].data + s_cmd_textArray[lVar19].cmdsize,"devgui\n",
                     (longlong)(iVar8 + 1));
-      s_cmd_textArray[lVar21].cmdsize = s_cmd_textArray[lVar21].cmdsize + iVar8;
-      psVar17 = ScriptContext_Server();
-      Scr_MonitorCommand(psVar17,"devgui\n");
+      s_cmd_textArray[lVar19].cmdsize = s_cmd_textArray[lVar19].cmdsize + iVar8;
+      scrContext = ScriptContext_Server();
+      Scr_MonitorCommand(scrContext,"devgui\n");
       Sys_LeaveCriticalSection(CRITSECT_CBUF);
-      CL_Cameraman_DevGuiChange(param_1,true);
+      CL_Cameraman_DevGuiChange(localClientNum,true);
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cmd.h",0x149,
                        ASSERT_TYPE_ASSERT,"(cmd_text)","%s");
   }
-  if ((bVar4) && (1 < param_3 - 0xeU)) {
+  if ((bVar4) && (1 < key - 0xeU)) {
     return;
   }
-  pPVar14 = CL_Keys_GetKeyState(param_1);
-  if ((pPVar14->keys[0xf].down == false) || (param_4 == 0)) {
+  pPVar13 = CL_Keys_GetKeyState(localClientNum);
+  if ((pPVar13->keys[0xf].down == false) || (down == 0)) {
 switchD_141a10d23_caseD_7:
-    pPVar14 = CL_Keys_GetKeyState(param_1);
-    if ((pPVar14->keys[5].down != false) &&
-       (((pPVar14->keys[6].down != false && (pPVar14->keys[0x12].down != false)) &&
-        (pPVar14->keys[0x13].down != false)))) {
+    pPVar13 = CL_Keys_GetKeyState(localClientNum);
+    if ((pPVar13->keys[5].down != false) &&
+       (((pPVar13->keys[6].down != false && (pPVar13->keys[0x12].down != false)) &&
+        (pPVar13->keys[0x13].down != false)))) {
       Online_PanicButtonPushed();
     }
-    if (param_4 != 0) {
-      bVar1 = pKVar24->repeats;
-      if (LOCAL_CLIENT_1 < param_1) {
+    if (down != 0) {
+      bVar1 = key_01->repeats;
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0x9e,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      lVar23 = lVar21 * 0x1b8;
-      if ((clientUIActives[lVar21].keyCatchers & 0xc40U) != 0) {
-        lVar21 = 0;
-        if ((0xd9 < param_3) && (param_3 < 0xde)) {
-          lVar21 = 1;
-        }
+      lVar20 = lVar19 * 0x1b8;
+      if ((clientUIActives[lVar19].keyCatchers & 0xc40U) != 0) {
         lVar19 = 0;
+        if ((0xd9 < key) && (key < 0xde)) {
+          lVar19 = 1;
+        }
+        lVar17 = 0;
         do {
-          if (param_3 == (uint)menuScrollButtonList[lVar19]) {
+          if (key == (uint)menuScrollButtonList[lVar17]) {
             if (bVar1 == 1) {
               iVar8 = Dvar_GetIntSafe("SKSNNRNQQ");
-              *(uint *)(lVar23 + 0x150b2155c + lVar21 * 4) = iVar8 + param_5;
+              *(uint *)(lVar20 + 0x150b2155c + lVar19 * 4) = iVar8 + time;
             }
             else {
-              if ((int)param_5 <= *(int *)(lVar23 + 0x150b2155c + lVar21 * 4)) {
+              if ((int)time <= *(int *)(lVar20 + 0x150b2155c + lVar19 * 4)) {
                 return;
               }
               iVar8 = Dvar_GetIntSafe("LSNMOLPNPP");
-              iVar11 = Dvar_GetIntSafe("NKLNROKPQO");
-              iVar12 = Dvar_GetIntSafe("NPKOTOKTKR");
-              iVar8 = I_clamp(iVar8 - iVar12 * (uint)bVar1,iVar11,iVar8);
-              *(uint *)(lVar23 + 0x150b2155c + lVar21 * 4) = iVar8 + param_5;
+              min = Dvar_GetIntSafe("NKLNROKPQO");
+              iVar11 = Dvar_GetIntSafe("NPKOTOKTKR");
+              iVar8 = I_clamp(iVar8 - iVar11 * (uint)bVar1,min,iVar8);
+              *(uint *)(lVar20 + 0x150b2155c + lVar19 * 4) = iVar8 + time;
             }
             goto LAB_141a10e87;
           }
-          lVar19 = lVar19 + 1;
-        } while (lVar19 < 0xc);
+          lVar17 = lVar17 + 1;
+        } while (lVar17 < 0xc);
       }
       if (1 < bVar1) {
         return;
       }
     }
 LAB_141a10e87:
-    cVar10 = CL_GetLocalClientGameConnectionState(param_1);
-    if ((cVar10 == CA_ACTIVE) && (pCVar18 = ClActiveClient::GetClient(param_1), param_3 - 1U < 4)) {
-      pCVar18->m_latencyDeviceState = param_4;
+    cVar10 = CL_GetLocalClientGameConnectionState(localClientNum);
+    if ((cVar10 == CA_ACTIVE) && (pCVar16 = ClActiveClient::GetClient(localClientNum), key - 1U < 4)
+       ) {
+      pCVar16->m_latencyDeviceState = down;
     }
     bVar2 = Com_FrontEnd_IsInFrontEnd();
-    if ((!bVar2) && (bVar2 = CL_IsLocalClientActive(param_1), !bVar2)) {
+    if ((!bVar2) && (bVar2 = CL_IsLocalClientActive(localClientNum), !bVar2)) {
       return;
     }
-    bVar2 = CL_Mgr_IsControllerActive(param_2);
+    bVar2 = CL_Mgr_IsControllerActive(controllerIndex);
     if ((!bVar2) && (iVar8 = GPad_GetControllerMissing(), iVar8 == -1)) {
       Com_Printf(0xe,
                  "Discarding input from controller %i since the mapped client (%i) isn\'t active\n")
       ;
       return;
     }
-    if (((pKVar24->bindingCheat != (char *)0x0) &&
-        (iVar8 = I_stricmp(pKVar24->bindingCheat,"mainmenu"), iVar8 == 0)) && (param_4 != 0)) {
+    if (((key_01->bindingCheat != (char *)0x0) &&
+        (iVar8 = I_stricmp(key_01->bindingCheat,"mainmenu"), iVar8 == 0)) && (down != 0)) {
       return;
     }
-    CL_Cameraman_HandleInput(param_1,param_3,param_4);
+    CL_Cameraman_HandleInput(localClientNum,key,down);
     bVar2 = CL_Cameraman_isActive();
     if (bVar2) {
       return;
     }
-    cVar10 = CL_GetLocalClientGameConnectionState(param_1);
-    if (((cVar10 == CA_ACTIVE) && (bVar2 = CL_Keys_IsCatcherActive(param_1,-1), !bVar2)) &&
-       (bVar2 = CG_CreateFx_HandleKeyEvents(param_1,param_3,param_4,(uint)pKVar24->repeats,param_5),
+    cVar10 = CL_GetLocalClientGameConnectionState(localClientNum);
+    if (((cVar10 == CA_ACTIVE) && (bVar2 = CL_Keys_IsCatcherActive(localClientNum,-1), !bVar2)) &&
+       (bVar2 = CG_CreateFx_HandleKeyEvents(localClientNum,key,down,(uint)key_01->repeats,time),
        bVar2)) {
       return;
     }
@@ -1628,88 +1647,89 @@ LAB_141a10e87:
                           );
       }
       cVar5 = (**(code **)(SvPersistentGlobals::ms_svPersistent->_padding_ + 0x28))
-                        (SvPersistentGlobals::ms_svPersistent,param_3,0 < param_4);
+                        (SvPersistentGlobals::ms_svPersistent,key,0 < down);
       if (cVar5 != '\0') {
         return;
       }
     }
-    iVar8 = CL_Keys_GetActiveBinding(param_1,param_3);
-    bVar2 = LUI_CoD_KeyEvent(param_1,param_2,param_3,iVar8,param_4,pcVar15->keyCatchers,param_6);
-    if (!param_6) {
-      LUI_CoD_UpdateInputType(param_2,GAMEPAD);
+    iVar8 = CL_Keys_GetActiveBinding(localClientNum,key);
+    bVar2 = LUI_CoD_KeyEvent(localClientNum,controllerIndex,key,iVar8,down,pcVar14->keyCatchers,
+                             resetInputs);
+    if (!resetInputs) {
+      LUI_CoD_UpdateInputType(controllerIndex,GAMEPAD);
     }
-    iVar8 = CL_Keys_GetActiveBinding(param_1,param_3);
-    bVar6 = CL_Input_HandleFrontendSceneDebugEvent(param_1,iVar8,param_3,param_4,uVar9);
+    iVar8 = CL_Keys_GetActiveBinding(localClientNum,key);
+    bVar6 = CL_Input_HandleFrontendSceneDebugEvent(localClientNum,iVar8,key,down,uVar9);
     if (bVar6) {
       return;
     }
-    if (param_4 == 0) {
-      uVar13 = CL_Keys_GetActiveBinding(param_1,param_3);
-      if (((uVar9 == 0) || ((uVar13 & 1) == 0)) || ((0x74 < (int)uVar13 && (5 < uVar13 - 0xf9)))) {
-        if (pKVar24->bindingCheat == (char *)0x0) {
+    if (down == 0) {
+      uVar12 = CL_Keys_GetActiveBinding(localClientNum,key);
+      if (((uVar9 == 0) || ((uVar12 & 1) == 0)) || ((0x74 < (int)uVar12 && (5 < uVar12 - 0xf9)))) {
+        if (key_01->bindingCheat == (char *)0x0) {
           return;
         }
-        if (*pKVar24->bindingCheat != '+') {
+        if (*key_01->bindingCheat != '+') {
           return;
         }
         Com_sprintf(local_458,0x400,"-%s %i %i");
-        pcVar20 = local_458;
-        pKVar22 = pKVar24;
+        pcVar18 = local_458;
+        key_00 = key_01;
         goto LAB_141a11181;
       }
-      iVar8 = uVar13 + 1;
+      iVar8 = uVar12 + 1;
     }
     else {
       if (bVar2) {
         return;
       }
-      cVar10 = CL_GetLocalClientGameConnectionState(param_1);
+      cVar10 = CL_GetLocalClientGameConnectionState(localClientNum);
       if (cVar10 == CA_DISCONNECTED) {
         return;
       }
-      pPVar14 = CL_Keys_GetKeyState(param_1);
-      uVar9 = pcVar15->keyCatchers;
-      if ((((uVar9 & 0x10) == 0) && ((uVar9 & 8) != 0)) && (0 < param_4)) {
-        iVar8 = CL_Keys_GetActiveBinding(param_1,param_3);
-        if (param_3 - 2U < 2) {
-          pPVar14->locSelInputState = LOC_SEL_INPUT_CANCEL;
+      pPVar13 = CL_Keys_GetKeyState(localClientNum);
+      uVar9 = pcVar14->keyCatchers;
+      if ((((uVar9 & 0x10) == 0) && ((uVar9 & 8) != 0)) && (0 < down)) {
+        iVar8 = CL_Keys_GetActiveBinding(localClientNum,key);
+        if (key - 2U < 2) {
+          pPVar13->locSelInputState = LOC_SEL_INPUT_CANCEL;
           return;
         }
-        if (((param_3 != 1) && (iVar8 != 1)) && (iVar8 != 0x29)) {
+        if (((key != 1) && (iVar8 != 1)) && (iVar8 != 0x29)) {
           return;
         }
-        pPVar14->locSelInputState = LOC_SEL_INPUT_CONFIRM;
+        pPVar13->locSelInputState = LOC_SEL_INPUT_CONFIRM;
         return;
       }
       if ((uVar9 & 0x10) == 0) {
-        pPVar14->locSelInputState = LOC_SEL_INPUT_NONE;
-        uVar9 = pcVar15->keyCatchers;
+        pPVar13->locSelInputState = LOC_SEL_INPUT_NONE;
+        uVar9 = pcVar14->keyCatchers;
       }
       if ((uVar9 & 0x18) == 0) {
-        pPVar14 = CL_Keys_GetKeyState(param_1);
-        pPVar14->overrideLocSelInputState = LOC_SEL_INPUT_NONE;
+        pPVar13 = CL_Keys_GetKeyState(localClientNum);
+        pPVar13->overrideLocSelInputState = LOC_SEL_INPUT_NONE;
       }
-      iVar8 = CL_Keys_GetActiveBinding(param_1,param_3);
+      iVar8 = CL_Keys_GetActiveBinding(localClientNum,key);
       if (iVar8 == 0) {
-        pcVar20 = pKVar24->bindingCheat;
-        if (pcVar20 == (char *)0x0) {
-          if (199 < param_3) {
-            Com_Keys_KeynumToString(param_3);
+        pcVar18 = key_01->bindingCheat;
+        if (pcVar18 == (char *)0x0) {
+          if (199 < key) {
+            Com_Keys_KeynumToString(key);
             Com_Printf(0xe,"%s is unbound, use controls menu to set.\n");
           }
         }
         else {
-          if (*pcVar20 == '+') {
+          if (*pcVar18 == '+') {
             Com_sprintf(local_458,0x400,"%s %i %i");
-            pcVar20 = local_458;
+            pcVar18 = local_458;
           }
-          CL_Keys_AddBindingCommand(param_1,pcVar20,pKVar24);
+          CL_Keys_AddBindingCommand(localClientNum,pcVar18,key_01);
         }
-        bVar2 = CL_Input_IsGamepadEnabled(param_1);
+        bVar2 = CL_Input_IsGamepadEnabled(localClientNum);
         if (bVar2) {
           return;
         }
-        bVar2 = LUI_BeginEvent(param_1,"input_locked",LUI_luaVM);
+        bVar2 = LUI_BeginEvent(localClientNum,"input_locked",LUI_luaVM);
         if (!bVar2) {
           return;
         }
@@ -1717,69 +1737,69 @@ LAB_141a10e87:
         LUI_EndEvent(LUI_luaVM);
         return;
       }
-      cVar10 = CL_GetLocalClientGameConnectionState(param_1);
+      cVar10 = CL_GetLocalClientGameConnectionState(localClientNum);
       if (cVar10 == CA_ACTIVE) {
-        pCVar18 = ClActiveClient::GetClient(param_1);
-        cVar5 = (**(code **)(pCVar18->_padding_ + 0x40))(pCVar18,param_3,iVar8);
+        pCVar16 = ClActiveClient::GetClient(localClientNum);
+        cVar5 = (**(code **)(pCVar16->_padding_ + 0x40))(pCVar16,key,iVar8);
         if (cVar5 != '\0') {
           return;
         }
       }
       uVar9 = 0;
     }
-    CL_Input_ExecBinding(param_1,iVar8,param_3,uVar9);
+    CL_Input_ExecBinding(localClientNum,iVar8,key,uVar9);
   }
   else {
-    switch(param_3) {
+    switch(key) {
     case 1:
-      lVar23 = 0xc80;
+      lVar20 = 0xc80;
       break;
     case 2:
-      lVar23 = 0xc90;
+      lVar20 = 0xc90;
       break;
     case 3:
-      lVar23 = 0xca0;
+      lVar20 = 0xca0;
       break;
     case 4:
-      lVar23 = 0xcb0;
+      lVar20 = 0xcb0;
       break;
     case 5:
-      lVar23 = 0xc50;
+      lVar20 = 0xc50;
       break;
     case 6:
-      lVar23 = 0xc70;
+      lVar20 = 0xc70;
       break;
     default:
       goto switchD_141a10d23_caseD_7;
     case 0x10:
-      lVar23 = 0xcc0;
+      lVar20 = 0xcc0;
       break;
     case 0x11:
-      lVar23 = 0xcd0;
+      lVar20 = 0xcd0;
       break;
     case 0x12:
-      lVar23 = 0xc40;
+      lVar20 = 0xc40;
       break;
     case 0x13:
-      lVar23 = 0xc60;
+      lVar20 = 0xc60;
       break;
     case 0x14:
-      lVar23 = 0xce0;
+      lVar20 = 0xce0;
       break;
     case 0x15:
-      lVar23 = 0xcf0;
+      lVar20 = 0xcf0;
       break;
     case 0x16:
-      lVar23 = 0xd00;
+      lVar20 = 0xd00;
       break;
     case 0x17:
-      lVar23 = 0xd10;
+      lVar20 = 0xd10;
     }
-    pKVar22 = (KeyState *)((longlong)&pPVar14->keys[0].bindingCheat + lVar23);
-    if ((pKVar22 == (KeyState *)0x0) || (pcVar20 = pKVar22->bindingCheat, pcVar20 == (char *)0x0))
+    key_00 = (KeyState *)((longlong)&pPVar13->keys[0].bindingCheat + lVar20);
+    if ((key_00 == (KeyState *)0x0) || (pcVar18 = key_00->bindingCheat, pcVar18 == (char *)0x0))
     goto switchD_141a10d23_caseD_7;
 LAB_141a11181:
-    CL_Keys_AddBindingCommand(param_1,pcVar20,pKVar22);
+    CL_Keys_AddBindingCommand(localClientNum,pcVar18,key_00);
   }
   return;
 }
@@ -1791,7 +1811,8 @@ LAB_141a11181:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CL_CheckForSplitScreenSignin(int param_1,LocalClientNum_t *param_2,bool param_3,bool param_4)
+CL_CheckForSplitScreenSignin
+          (int portIndex,LocalClientNum_t *outLocalClientNum,bool isEnterButton,bool isCancelButton)
 
 {
   dvar_t *pdVar1;
@@ -1801,7 +1822,7 @@ CL_CheckForSplitScreenSignin(int param_1,LocalClientNum_t *param_2,bool param_3,
   ClGameModeApplication *pCVar5;
   undefined7 in_register_00000081;
   
-  if ((((param_3) || (param_4)) && (bVar2 = Com_FrontEnd_IsInFrontEnd(), bVar2)) &&
+  if ((((isEnterButton) || (isCancelButton)) && (bVar2 = Com_FrontEnd_IsInFrontEnd(), bVar2)) &&
      (iVar4 = LUI_IsTopSignInMenu(), pdVar1 = DVARBOOL_online_parties_in_main_menu_feature_enabled,
      iVar4 != 0)) {
     if (DVARBOOL_online_parties_in_main_menu_feature_enabled == (dvar_t *)0x0) {
@@ -1815,29 +1836,31 @@ CL_CheckForSplitScreenSignin(int param_1,LocalClientNum_t *param_2,bool param_3,
       if (!bVar2) {
         return false;
       }
-      if ((!param_3) || (bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,param_2), bVar2)) {
-        if (!param_4) {
+      if ((!isEnterButton) ||
+         (bVar2 = CL_Mgr_IsControllerMappedToClient(portIndex,outLocalClientNum), bVar2)) {
+        if (!isCancelButton) {
           return false;
         }
-        bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,param_2);
+        bVar2 = CL_Mgr_IsControllerMappedToClient(portIndex,outLocalClientNum);
         if (!bVar2) {
           return false;
         }
         pCVar5 = ClGameModeApplication::GetActiveClientApplication();
-        cVar3 = (**(code **)((longlong)*pCVar5 + 0x18))(pCVar5,param_1,0);
+        cVar3 = (**(code **)((longlong)*pCVar5 + 0x18))(pCVar5,portIndex,0);
       }
       else {
         pCVar5 = ClGameModeApplication::GetActiveClientApplication();
         cVar3 = (**(code **)((longlong)*pCVar5 + 0x18))
-                          (pCVar5,param_1,CONCAT71(in_register_00000081,1));
+                          (pCVar5,portIndex,CONCAT71(in_register_00000081,1));
       }
     }
     else {
-      if ((!param_3) || (bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,param_2), bVar2)) {
-        if (!param_4) {
+      if ((!isEnterButton) ||
+         (bVar2 = CL_Mgr_IsControllerMappedToClient(portIndex,outLocalClientNum), bVar2)) {
+        if (!isCancelButton) {
           return false;
         }
-        bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,param_2);
+        bVar2 = CL_Mgr_IsControllerMappedToClient(portIndex,outLocalClientNum);
         if (!bVar2) {
           return false;
         }
@@ -1850,7 +1873,7 @@ CL_CheckForSplitScreenSignin(int param_1,LocalClientNum_t *param_2,bool param_3,
         }
         bVar2 = true;
       }
-      cVar3 = CL_Mgr_HandleSignIn(param_1,bVar2);
+      cVar3 = CL_Mgr_HandleSignIn(portIndex,bVar2);
     }
     if (cVar3 != '\0') {
       return true;
@@ -1866,8 +1889,7 @@ CL_CheckForSplitScreenSignin(int param_1,LocalClientNum_t *param_2,bool param_3,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-void __cdecl
-CL_GamepadButtonEventForPort(int param_1,int param_2,int param_3,uint param_4,bool param_5)
+void __cdecl CL_GamepadButtonEventForPort(int portIndex,int key,int down,uint time,bool resetInputs)
 
 {
   dvar_t *pdVar1;
@@ -1881,7 +1903,7 @@ CL_GamepadButtonEventForPort(int param_1,int param_2,int param_3,uint param_4,bo
   longlong lVar9;
   LocalClientNum_t local_res18 [2];
   
-  if ((((param_3 != 0) && (param_2 - 1U < 2)) && (bVar3 = Com_FrontEnd_IsInFrontEnd(), bVar3)) &&
+  if ((((down != 0) && (key - 1U < 2)) && (bVar3 = Com_FrontEnd_IsInFrontEnd(), bVar3)) &&
      (iVar5 = LUI_IsTopSignInMenu(), pdVar1 = DVARBOOL_online_parties_in_main_menu_feature_enabled,
      iVar5 != 0)) {
     if (DVARBOOL_online_parties_in_main_menu_feature_enabled == (dvar_t *)0x0) {
@@ -1893,55 +1915,53 @@ CL_GamepadButtonEventForPort(int param_1,int param_2,int param_3,uint param_4,bo
     if ((pdVar1->current).enabled == false) {
       bVar3 = ClGameModeApplication::HasActiveApplicationGameMode();
       if (!bVar3) goto LAB_141a117c6;
-      if (param_2 == 1) {
-        bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+      if (key == 1) {
+        bVar3 = CL_Mgr_IsControllerMappedToClient(portIndex,local_res18);
         if (bVar3) goto LAB_141a117c6;
         pCVar6 = ClGameModeApplication::GetActiveClientApplication();
-        cVar4 = (**(code **)((longlong)*pCVar6 + 0x18))(pCVar6,param_1);
+        cVar4 = (**(code **)((longlong)*pCVar6 + 0x18))(pCVar6,portIndex);
       }
       else {
-        if ((param_2 != 2) ||
-           (bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18), !bVar3))
-        goto LAB_141a117c6;
+        if ((key != 2) || (bVar3 = CL_Mgr_IsControllerMappedToClient(portIndex,local_res18), !bVar3)
+           ) goto LAB_141a117c6;
         pCVar6 = ClGameModeApplication::GetActiveClientApplication();
-        cVar4 = (**(code **)((longlong)*pCVar6 + 0x18))(pCVar6,param_1);
+        cVar4 = (**(code **)((longlong)*pCVar6 + 0x18))(pCVar6,portIndex);
       }
     }
     else {
-      if (param_2 == 1) {
-        bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+      if (key == 1) {
+        bVar3 = CL_Mgr_IsControllerMappedToClient(portIndex,local_res18);
         if ((bVar3) || (bVar3 = CL_Mgr_CanSignInMorePlayers(), !bVar3)) goto LAB_141a117c6;
         bVar3 = true;
       }
       else {
-        if ((param_2 != 2) ||
-           (bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18), !bVar3))
-        goto LAB_141a117c6;
+        if ((key != 2) || (bVar3 = CL_Mgr_IsControllerMappedToClient(portIndex,local_res18), !bVar3)
+           ) goto LAB_141a117c6;
         bVar3 = false;
       }
-      cVar4 = CL_Mgr_HandleSignIn(param_1,bVar3);
+      cVar4 = CL_Mgr_HandleSignIn(portIndex,bVar3);
     }
     if (cVar4 != '\0') {
       return;
     }
   }
 LAB_141a117c6:
-  bVar3 = CL_Mgr_IsControllerActive(param_1);
+  bVar3 = CL_Mgr_IsControllerActive(portIndex);
   if ((bVar3) || (iVar5 = GPad_GetControllerMissing(), iVar5 != -1)) {
-    local_res18[0] = Com_GetLocalClientNumForEventOnPort(param_1);
+    local_res18[0] = Com_GetLocalClientNumForEventOnPort(portIndex);
     bVar3 = CL_Keys_IsCatcherActive(local_res18[0],0x40);
     if (((bVar3) ||
         ((bVar3 = CL_Keys_IsCatcherActive(local_res18[0],0x400), bVar3 ||
          (bVar3 = CL_Keys_IsCatcherActive(local_res18[0],0x800), bVar3)))) &&
-       (LVar2 = local_res18[0], lVar8 = (longlong)(int)local_res18[0], param_3 != 0)) {
+       (LVar2 = local_res18[0], lVar8 = (longlong)(int)local_res18[0], down != 0)) {
       iVar5 = Dvar_GetIntSafe("SKSNNRNQQ");
       lVar7 = 0;
       lVar9 = lVar7;
-      if ((0xd9 < param_2) && (lVar9 = 0, param_2 < 0xde)) {
+      if ((0xd9 < key) && (lVar9 = 0, key < 0xde)) {
         lVar9 = 1;
       }
       do {
-        if (param_2 == (uint)menuScrollButtonList[lVar7]) {
+        if (key == (uint)menuScrollButtonList[lVar7]) {
           if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
@@ -1950,13 +1970,13 @@ LAB_141a117c6:
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          clientUIActives[lVar8].nextScrollTime[lVar9] = iVar5 + param_4;
+          clientUIActives[lVar8].nextScrollTime[lVar9] = iVar5 + time;
           break;
         }
         lVar7 = lVar7 + 1;
       } while (lVar7 < 0xc);
     }
-    CL_GamepadButtonEvent(local_res18[0],param_1,param_2,param_3,param_4,param_5);
+    CL_GamepadButtonEvent(local_res18[0],portIndex,key,down,time,resetInputs);
   }
   return;
 }
@@ -1969,7 +1989,8 @@ LAB_141a117c6:
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Gamepad_UpdateActiveMappings(LocalClientNum_t param_1,InputContext param_2)
+void __cdecl
+CL_Gamepad_UpdateActiveMappings(LocalClientNum_t localClientNum,InputContext newActiveContext)
 
 {
   longlong lVar1;
@@ -1989,11 +2010,11 @@ void __cdecl CL_Gamepad_UpdateActiveMappings(LocalClientNum_t param_1,InputConte
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_68;
-  lVar4 = (longlong)(int)param_1;
-  if (gaGlobs[lVar4].activeInputContext != param_2) {
+  lVar4 = (longlong)(int)localClientNum;
+  if (gaGlobs[lVar4].activeInputContext != newActiveContext) {
     lVar6 = lVar4 * 0x91c + 0x150ac09c8;
     lVar1 = lVar4 * 0x91c + 0x150ac12c8;
-    iVar3 = CL_InputContext_GetInherited(param_2,(InputContext (*) [15])local_30);
+    iVar3 = CL_InputContext_GetInherited(newActiveContext,(InputContext (*) [15])local_30);
     if (lVar6 != lVar1) {
       pGVar7 = &gaGlobs[lVar4].virtualAxes[0].activeMapping;
       do {
@@ -2027,7 +2048,7 @@ void __cdecl CL_Gamepad_UpdateActiveMappings(LocalClientNum_t param_1,InputConte
         lVar6 = lVar6 + 0x180;
       } while (lVar6 != lVar1);
     }
-    gaGlobs[lVar4].activeInputContext = param_2;
+    gaGlobs[lVar4].activeInputContext = newActiveContext;
   }
   return;
 }
@@ -2039,7 +2060,8 @@ void __cdecl CL_Gamepad_UpdateActiveMappings(LocalClientNum_t param_1,InputConte
 /* WARNING: Enum "InputContext": Some values do not have unique names */
 
 GamepadPhysicalAxis __cdecl
-CL_Gamepad_GetAlternateAxisBinding(LocalClientNum_t param_1,char *param_2,InputContext param_3)
+CL_Gamepad_GetAlternateAxisBinding
+          (LocalClientNum_t localClientNum,char *command,InputContext currentInputContext)
 
 {
   bool bVar1;
@@ -2052,7 +2074,7 @@ CL_Gamepad_GetAlternateAxisBinding(LocalClientNum_t param_1,char *param_2,InputC
   
   GVar6 = GPAD_PHYSAXIS_NONE;
   bVar1 = true;
-  iVar2 = strcmp(param_2,"+forward");
+  iVar2 = strcmp(command,"+forward");
   if (iVar2 == 0) {
     uVar5 = 1;
   }
@@ -2061,10 +2083,10 @@ CL_Gamepad_GetAlternateAxisBinding(LocalClientNum_t param_1,char *param_2,InputC
     uVar4 = uVar5;
     do {
       uVar3 = uVar4;
-      if (param_2[uVar3] != (&s__back)[uVar3]) {
-        iVar2 = strcmp(param_2,"+moveright");
+      if (command[uVar3] != (&s__back)[uVar3]) {
+        iVar2 = strcmp(command,"+moveright");
         if (iVar2 == 0) goto LAB_141a123e3;
-        iVar2 = strcmp(param_2,"+moveleft");
+        iVar2 = strcmp(command,"+moveleft");
         uVar4 = uVar5;
         if (iVar2 != 0) goto LAB_141a1232a;
         bVar1 = false;
@@ -2080,8 +2102,8 @@ CL_Gamepad_GetAlternateAxisBinding(LocalClientNum_t param_1,char *param_2,InputC
   while (uVar4 = uVar3 + 1, uVar3 + 1 != 8) {
 LAB_141a1232a:
     uVar3 = uVar4;
-    if (param_2[uVar3] != (&s__lookup)[uVar3]) {
-      iVar2 = strcmp(param_2,"+lookdown");
+    if (command[uVar3] != (&s__lookup)[uVar3]) {
+      iVar2 = strcmp(command,"+lookdown");
       uVar4 = uVar5;
       if (iVar2 != 0) goto LAB_141a1236d;
       uVar5 = 3;
@@ -2095,14 +2117,14 @@ LAB_141a1232a:
 LAB_141a1236d:
     uVar3 = uVar4;
     uVar4 = uVar5;
-    if (param_2[uVar3] != (&s__right)[uVar3]) goto LAB_141a123a0;
+    if (command[uVar3] != (&s__right)[uVar3]) goto LAB_141a123a0;
   }
   uVar5 = (ulonglong)((int)uVar3 - 4);
   goto LAB_141a123e3;
   while (uVar4 = uVar3 + 1, uVar3 + 1 != 6) {
 LAB_141a123a0:
     uVar3 = uVar4;
-    if (param_2[uVar3] != (&s__left)[uVar3]) goto LAB_141a123c2;
+    if (command[uVar3] != (&s__left)[uVar3]) goto LAB_141a123c2;
   }
   uVar5 = (ulonglong)((int)uVar3 - 3);
   bVar1 = false;
@@ -2110,19 +2132,20 @@ LAB_141a123a0:
   while (uVar5 = uVar4 + 1, uVar4 + 1 != 8) {
 LAB_141a123c2:
     uVar4 = uVar5;
-    bVar7 = param_2[uVar4] == "+attack"[uVar4];
+    bVar7 = command[uVar4] == "+attack"[uVar4];
     if (!bVar7) goto LAB_141a123d9;
   }
-  bVar7 = param_2[uVar4] == "+attack"[uVar4];
+  bVar7 = command[uVar4] == "+attack"[uVar4];
 LAB_141a123d9:
   uVar5 = 0xffffffff;
   if (bVar7) {
     uVar5 = 4;
   }
 LAB_141a123e3:
-  if ((param_3 != COUNT) || (param_3 = gaGlobs[(int)param_1].activeInputContext, param_3 != COUNT))
-  {
-    if (COMMON_BR < param_3) {
+  if ((currentInputContext != COUNT) ||
+     (currentInputContext = gaGlobs[(int)localClientNum].activeInputContext,
+     currentInputContext != COUNT)) {
+    if (COMMON_BR < currentInputContext) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_gamepad.cpp",0x661,
                          ASSERT_TYPE_ASSERT,
@@ -2133,42 +2156,52 @@ LAB_141a123e3:
     iVar2 = (int)uVar5;
     if (iVar2 == 0) {
       if (bVar1) {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[0].mappings[param_3].physicalAxisMain;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[0].mappings[currentInputContext].
+                physicalAxisMain;
       }
       else {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[0].mappings[param_3].physicalAxisOther;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[0].mappings[currentInputContext].
+                physicalAxisOther;
       }
     }
     if (iVar2 == 1) {
       if (bVar1) {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[1].mappings[param_3].physicalAxisMain;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[1].mappings[currentInputContext].
+                physicalAxisMain;
       }
       else {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[1].mappings[param_3].physicalAxisOther;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[1].mappings[currentInputContext].
+                physicalAxisOther;
       }
     }
     else if (iVar2 == 2) {
       if (bVar1) {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[2].mappings[param_3].physicalAxisMain;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[2].mappings[currentInputContext].
+                physicalAxisMain;
       }
       else {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[2].mappings[param_3].physicalAxisOther;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[2].mappings[currentInputContext].
+                physicalAxisOther;
       }
     }
     else if (iVar2 == 3) {
       if (bVar1) {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[3].mappings[param_3].physicalAxisMain;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[3].mappings[currentInputContext].
+                physicalAxisMain;
       }
       else {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[3].mappings[param_3].physicalAxisOther;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[3].mappings[currentInputContext].
+                physicalAxisOther;
       }
     }
     else if (iVar2 == 4) {
       if (bVar1) {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[4].mappings[param_3].physicalAxisMain;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[4].mappings[currentInputContext].
+                physicalAxisMain;
       }
       else {
-        GVar6 = gaGlobs[(int)param_1].virtualAxes[4].mappings[param_3].physicalAxisOther;
+        GVar6 = gaGlobs[(int)localClientNum].virtualAxes[4].mappings[currentInputContext].
+                physicalAxisOther;
       }
     }
   }

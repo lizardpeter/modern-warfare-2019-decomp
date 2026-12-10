@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -272,14 +272,14 @@ void __cdecl MarkSpawnDataPoolErrorHandler(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_ThreadingCheck_Enter(FxSystem *param_1,int param_2)
+void __cdecl FX_ThreadingCheck_Enter(FxSystem *fxSystem,int scope)
 
 {
   int iVar1;
   long *plVar2;
   
-  if (param_2 == 0) {
-    plVar2 = &param_1->threadingCheckExclusiveWrite;
+  if (scope == 0) {
+    plVar2 = &fxSystem->threadingCheckExclusiveWrite;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -299,7 +299,7 @@ void __cdecl FX_ThreadingCheck_Enter(FxSystem *param_1,int param_2)
                          "(Sys_InterlockedCompareExchange( &fxSystem->threadingCheckExclusiveWrite, 1, 0 ) == 0)"
                          ,"%s");
     }
-    plVar2 = &param_1->threadingCheckMultipleReaders;
+    plVar2 = &fxSystem->threadingCheckMultipleReaders;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -320,8 +320,8 @@ void __cdecl FX_ThreadingCheck_Enter(FxSystem *param_1,int param_2)
                          ,"%s");
     }
   }
-  else if (param_2 != 1) {
-    plVar2 = &param_1->threadingCheckExclusiveWrite;
+  else if (scope != 1) {
+    plVar2 = &fxSystem->threadingCheckExclusiveWrite;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -341,7 +341,7 @@ void __cdecl FX_ThreadingCheck_Enter(FxSystem *param_1,int param_2)
                          "(Sys_InterlockedCompareExchange( &fxSystem->threadingCheckExclusiveWrite, 0, 0 ) == 0)"
                          ,"%s");
     }
-    Sys_InterlockedIncrement(&param_1->threadingCheckMultipleReaders);
+    Sys_InterlockedIncrement(&fxSystem->threadingCheckMultipleReaders);
   }
   return;
 }
@@ -351,7 +351,7 @@ void __cdecl FX_ThreadingCheck_Enter(FxSystem *param_1,int param_2)
 
 void __thiscall
 ParticleSystemHandleManager::incGeneration
-          (ParticleSystemHandleManager *this,ParticleSystemHandle param_1)
+          (ParticleSystemHandleManager *this,ParticleSystemHandle handle)
 
 {
   if (this->m_numAllocated == 0) {
@@ -359,21 +359,21 @@ ParticleSystemHandleManager::incGeneration
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0xbd,ASSERT_TYPE_ASSERT,"(!empty())","%s");
   }
-  if ((param_1 & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
+  if ((handle & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0xc1,ASSERT_TYPE_ASSERT,"(handleImpl._index > 0)","%s");
   }
-  if ((g_particleSystemsGeneration[this->m_localClientNum][param_1 & 0xfff].__all32 & 0xfff) !=
-      (param_1 & 0xfff)) {
+  if ((g_particleSystemsGeneration[this->m_localClientNum][handle & 0xfff].__all32 & 0xfff) !=
+      (handle & 0xfff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0xc3,ASSERT_TYPE_ASSERT,
                        "( ( g_particleSystemsGeneration[m_localClientNum][handleImpl._index]._index == handleImpl._index ) )"
                        ,"( handleImpl._index ) = %u");
   }
-  g_particleSystemsGeneration[this->m_localClientNum][param_1 & 0xfff].__all32 =
-       g_particleSystemsGeneration[this->m_localClientNum][param_1 & 0xfff].__all32 + 0x1000;
+  g_particleSystemsGeneration[this->m_localClientNum][handle & 0xfff].__all32 =
+       g_particleSystemsGeneration[this->m_localClientNum][handle & 0xfff].__all32 + 0x1000;
   return;
 }
 
@@ -383,15 +383,15 @@ ParticleSystemHandleManager::incGeneration
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl FX_ThreadingCheck_Leave(FxSystem *param_1,int param_2)
+void __cdecl FX_ThreadingCheck_Leave(FxSystem *fxSystem,int scope)
 
 {
   int iVar1;
   long *plVar2;
-  char *pcVar3;
+  char *expr;
   
-  if (param_2 == 0) {
-    plVar2 = &param_1->threadingCheckExclusiveWrite;
+  if (scope == 0) {
+    plVar2 = &fxSystem->threadingCheckExclusiveWrite;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -411,7 +411,7 @@ void __cdecl FX_ThreadingCheck_Leave(FxSystem *param_1,int param_2)
                          "(Sys_InterlockedCompareExchange( &fxSystem->threadingCheckExclusiveWrite, 0, 1 ) == 1)"
                          ,"%s");
     }
-    plVar2 = &param_1->threadingCheckMultipleReaders;
+    plVar2 = &fxSystem->threadingCheckMultipleReaders;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -426,16 +426,16 @@ void __cdecl FX_ThreadingCheck_Leave(FxSystem *param_1,int param_2)
     UNLOCK();
     if (iVar1 != 0) {
       iVar1 = 199;
-      pcVar3 = 
+      expr = 
       "(Sys_InterlockedCompareExchange( &fxSystem->threadingCheckMultipleReaders, 0, 0 ) == 0)";
 LAB_1427b1804:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_system_type.h",iVar1
-                         ,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+                         ,ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
-  else if (param_2 != 1) {
-    plVar2 = &param_1->threadingCheckExclusiveWrite;
+  else if (scope != 1) {
+    plVar2 = &fxSystem->threadingCheckExclusiveWrite;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -455,7 +455,7 @@ LAB_1427b1804:
                          "(Sys_InterlockedCompareExchange( &fxSystem->threadingCheckExclusiveWrite, 0, 0 ) == 0)"
                          ,"%s");
     }
-    plVar2 = &param_1->threadingCheckMultipleReaders;
+    plVar2 = &fxSystem->threadingCheckMultipleReaders;
     if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -468,7 +468,7 @@ LAB_1427b1804:
     UNLOCK();
     if (iVar1 + -1 < 0) {
       iVar1 = 0xd0;
-      pcVar3 = "(Sys_InterlockedDecrement( &fxSystem->threadingCheckMultipleReaders ) >= 0)";
+      expr = "(Sys_InterlockedDecrement( &fxSystem->threadingCheckMultipleReaders ) >= 0)";
       goto LAB_1427b1804;
     }
   }
@@ -617,7 +617,7 @@ ParticleManager * __thiscall ParticleManager::ParticleManager(ParticleManager *t
 
 void __thiscall
 ParticleSystemHandleManager::releaseRestore
-          (ParticleSystemHandleManager *this,ParticleSystemHandle param_1)
+          (ParticleSystemHandleManager *this,ParticleSystemHandle handle)
 
 {
   ParticleSystemHandle PVar1;
@@ -632,7 +632,7 @@ ParticleSystemHandleManager::releaseRestore
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0xcb,ASSERT_TYPE_ASSERT,"(m_restoring)","%s");
   }
-  if ((param_1 & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
+  if ((handle & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0xcf,ASSERT_TYPE_ASSERT,"(handleImpl._index > 0)","%s");
@@ -650,9 +650,9 @@ ParticleSystemHandleManager::releaseRestore
                        "( ( m_freelistEnqueue == PARTICLE_SYSTEM_COUNT_MAX - 1 ) )",
                        "( m_freelistEnqueue ) = %u");
   }
-  PVar1 = param_1 & 0xfff;
+  PVar1 = handle & 0xfff;
   if ((g_particleSystemsGeneration[this->m_localClientNum][PVar1].__all32 & 0xfff) !=
-      (param_1 & 0xfff)) {
+      (handle & 0xfff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0xd3,ASSERT_TYPE_ASSERT,
@@ -768,22 +768,23 @@ void __thiscall ParticleManager::~ParticleManager(ParticleManager *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t param_1,bool param_2)
+void __thiscall
+ParticleManager::Init(ParticleManager *this,LocalClientNum_t localClientNum,bool isHighPlayerCount)
 
 {
   bitarray<512> *pbVar1;
-  BucketAllocatorThreadParams BVar2;
-  bool bVar3;
-  ParticleStringHash PVar4;
-  int iVar5;
-  ParticleSystem **ppPVar6;
-  InstancePoolData *pIVar7;
-  uint *puVar8;
+  BucketAllocatorThreadParams threadParams;
+  bool bVar2;
+  ParticleStringHash PVar3;
+  int iVar4;
+  ParticleSystem **ppPVar5;
+  InstancePoolData *pIVar6;
+  uint *puVar7;
   char *_Str;
-  uint uVar9;
-  ParticleSystemHandleImpl *pPVar10;
-  uint uVar11;
-  ulonglong uVar13;
+  uint uVar8;
+  ParticleSystemHandleImpl *pPVar9;
+  uint uVar10;
+  ulonglong uVar12;
   BucketAllocatorThreadParams local_res8;
   StringTable *local_res20;
   FxMarkSpawnData local_68 [2];
@@ -795,7 +796,7 @@ void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t par
   undefined8 uStack_30;
   undefined8 uStack_28;
   undefined8 uStack_20;
-  ulonglong uVar12;
+  ulonglong uVar11;
   
   if (this->m_isInitialized == false) {
     if (this->m_localClientNum != LOCAL_CLIENT_INVALID) {
@@ -814,12 +815,12 @@ void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                          ,0xe5,ASSERT_TYPE_ASSERT,"(m_pSystems == 0)","%s");
     }
-    this->m_localClientNum = param_1;
-    uVar13 = 0;
+    this->m_localClientNum = localClientNum;
+    uVar12 = 0;
     this->m_numSystemsRunning = 0;
     this->m_deferredChildRemovalCount = 0;
     this->m_archiveState = ARCHIVE_STATE_INACTIVE;
-    this->m_isHighPlayerCount = param_2;
+    this->m_isHighPlayerCount = isHighPlayerCount;
     (this->m_cameraTransform)._padding_ = 0x3f800000;
     (this->m_cameraTransform)._padding_ = 0;
     (this->m_cameraTransform)._padding_ = 0x3f80000000000000;
@@ -871,14 +872,14 @@ void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t par
                          ,0xc13,ASSERT_TYPE_ASSERT,
                          "(ms_memoryPoolSize % PARTICLE_SYSTEM_POOL_SIZE == 0)","%s");
     }
-    uVar9 = this->m_localClientNum * 0xc00000;
-    if (ms_memoryPoolSize < (ulonglong)uVar9 + 0xc00000) {
+    uVar8 = this->m_localClientNum * 0xc00000;
+    if (ms_memoryPoolSize < (ulonglong)uVar8 + 0xc00000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                          ,0xc16,ASSERT_TYPE_ASSERT,
                          "(memoryOffset + PARTICLE_SYSTEM_POOL_SIZE <= ms_memoryPoolSize)","%s");
     }
-    s_particleSystemPool[(int)this->m_localClientNum].pool = ms_memoryPool + uVar9;
+    s_particleSystemPool[(int)this->m_localClientNum].pool = ms_memoryPool + uVar8;
     s_particleSystemPool[(int)this->m_localClientNum].poolSize = 0xc00000;
     s_particleSystemPool[(int)this->m_localClientNum].alignment = 0x10;
     BlockMemMan_Init(s_particleSystemPool + (int)this->m_localClientNum);
@@ -886,17 +887,17 @@ void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t par
     local_res8.threadSafe = true;
     local_res8.criticalSection = CRITSECT_BUCKET_ALLOCATOR_PARTICLES;
     local_res8._5_3_ = 0;
-    BVar2._4_4_ = 0x5a;
-    BVar2.threadSafe = true;
-    BVar2._1_3_ = local_res8._1_3_;
+    threadParams._4_4_ = 0x5a;
+    threadParams.threadSafe = true;
+    threadParams._1_3_ = local_res8._1_3_;
     BucketAllocator_Init
               (s_bucketAllocator + (int)this->m_localClientNum,
                s_particleSystemPool + (int)this->m_localClientNum,BucketAllocCallback,
-               BucketFreeCallback,BVar2);
+               BucketFreeCallback,threadParams);
     this->m_isInitialized = true;
-    ppPVar6 = ParticleSystemAllocAndClear(param_1,0x8000);
-    this->m_pSystems = ppPVar6;
-    if (ppPVar6 == (ParticleSystem **)0x0) {
+    ppPVar5 = ParticleSystemAllocAndClear(localClientNum,0x8000);
+    this->m_pSystems = ppPVar5;
+    if (ppPVar5 == (ParticleSystem **)0x0) {
       Com_PrintError(0x15,
                      "Could not allocate %d Particle Systems. Please increase PARTICLE_SYSTEM_POOL_SIZE.\n"
                     );
@@ -912,28 +913,28 @@ void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t par
       this->m_soundDestroyListCount = 0;
       memset(this->m_soundPlayList,0,0x800);
       this->m_soundPlayListCount = 0;
-      PVar4 = Particle_HashString("non_rave_mode",0xd);
-      this->m_standardModeGroupId = PVar4;
-      PVar4 = Particle_HashString("rave_mode",9);
-      this->m_altModeGroupId = PVar4;
-      bVar3 = Com_GameMode_SupportsFeature(ALTERNATE_PARTICLE_EMITTERS);
-      this->m_localPlayerAltModeParticlesInUse = bVar3;
-      pPVar10 = g_particleSystemsGeneration[(int)param_1];
-      uVar12 = uVar13;
-      ppPVar6 = g_particleSystems[(int)param_1];
+      PVar3 = Particle_HashString("non_rave_mode",0xd);
+      this->m_standardModeGroupId = PVar3;
+      PVar3 = Particle_HashString("rave_mode",9);
+      this->m_altModeGroupId = PVar3;
+      bVar2 = Com_GameMode_SupportsFeature(ALTERNATE_PARTICLE_EMITTERS);
+      this->m_localPlayerAltModeParticlesInUse = bVar2;
+      pPVar9 = g_particleSystemsGeneration[(int)localClientNum];
+      uVar11 = uVar12;
+      ppPVar5 = g_particleSystems[(int)localClientNum];
       do {
-        uVar9 = (uint)uVar12;
-        *(undefined4 *)((longlong)ppPVar6 + 4) = 0;
-        uVar11 = uVar9 + 1;
-        uVar12 = (ulonglong)uVar11;
-        pPVar10->__all32 = ((uVar9 ^ pPVar10->__all32) & 0xfff ^ pPVar10->__all32) + 0x1000;
-        *(uint *)ppPVar6 = uVar11;
-        pPVar10 = pPVar10 + 1;
-        ppPVar6 = ppPVar6 + 1;
-      } while (uVar11 < 0x1000);
-      g_particleSystems[(int)param_1][0] = (ParticleSystem *)0x0;
-      g_particleSystemsGeneration[(int)param_1][0].__all32 = 0xffffffff;
-      (this->m_handleManager).m_localClientNum = param_1;
+        uVar8 = (uint)uVar11;
+        *(undefined4 *)((longlong)ppPVar5 + 4) = 0;
+        uVar10 = uVar8 + 1;
+        uVar11 = (ulonglong)uVar10;
+        pPVar9->__all32 = ((uVar8 ^ pPVar9->__all32) & 0xfff ^ pPVar9->__all32) + 0x1000;
+        *(uint *)ppPVar5 = uVar10;
+        pPVar9 = pPVar9 + 1;
+        ppPVar5 = ppPVar5 + 1;
+      } while (uVar10 < 0x1000);
+      g_particleSystems[(int)localClientNum][0] = (ParticleSystem *)0x0;
+      g_particleSystemsGeneration[(int)localClientNum][0].__all32 = 0xffffffff;
+      (this->m_handleManager).m_localClientNum = localClientNum;
       (this->m_handleManager).m_numAllocated = 0;
       (this->m_handleManager).m_freelistDequeue = 1;
       (this->m_handleManager).m_freelistEnqueue = 0xfff;
@@ -942,26 +943,26 @@ void __thiscall ParticleManager::Init(ParticleManager *this,LocalClientNum_t par
       memset(this->m_commandStreamBuf,0,0x400);
       ResetCmdStream(this);
       UnlockCommandStreamProcess(this);
-      pIVar7 = ParticleSystemAllocAndClear(param_1,0x70);
-      this->m_instancePoolTable = pIVar7;
-      puVar8 = ParticleSystemAllocAndClear(param_1,0x1c);
-      this->m_instancePoolLimits = puVar8;
+      pIVar6 = ParticleSystemAllocAndClear(localClientNum,0x70);
+      this->m_instancePoolTable = pIVar6;
+      puVar7 = ParticleSystemAllocAndClear(localClientNum,0x1c);
+      this->m_instancePoolLimits = puVar7;
       StringTable_GetAsset("fx_instance_pools.csv",&local_res20);
-      iVar5 = StringTable_GetRowCount(local_res20);
-      uVar12 = uVar13;
-      if (iVar5 != 7) {
+      iVar4 = StringTable_GetRowCount(local_res20);
+      uVar11 = uVar12;
+      if (iVar4 != 7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x1a7,ASSERT_TYPE_ASSERT,"(rowNum == PARTICLE_INSTANCE_POOL_TYPE_COUNT)"
                            ,"%s\n\tNumber of instance pools in csv does not match with game.");
       }
       do {
-        _Str = StringTable_GetColumnValueForRow(local_res20,(int)uVar12,1);
-        uVar9 = atoi(_Str);
-        this->m_instancePoolLimits[uVar13] = uVar9;
-        uVar13 = uVar13 + 1;
-        uVar12 = (ulonglong)((int)uVar12 + 1);
-      } while ((longlong)uVar13 < 7);
+        _Str = StringTable_GetColumnValueForRow(local_res20,(int)uVar11,1);
+        uVar8 = atoi(_Str);
+        this->m_instancePoolLimits[uVar12] = uVar8;
+        uVar12 = uVar12 + 1;
+        uVar11 = (ulonglong)((int)uVar11 + 1);
+      } while ((longlong)uVar12 < 7);
       FxMarkSpawnData::SetDefaults(local_68);
       (this->m_markSpawnDataPool).m_dataPool[0] = local_68[0];
       pbVar1 = &(this->m_markSpawnDataPool).m_dataPoolAllocTable;
@@ -1138,18 +1139,17 @@ ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,orientation_t>_
 
 // 1427BEB00  setBit  (qcommon/bitarray.h:262)
 
-void __thiscall
-bitarray_base<bitarray<512>_>::setBit(bitarray_base<bitarray<512>_> *this,uint param_1)
+void __thiscall bitarray_base<bitarray<512>_>::setBit(bitarray_base<bitarray<512>_> *this,uint pos)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -1180,22 +1180,22 @@ void __thiscall ParticleManager::Release(ParticleManager *this)
 
 {
   undefined1 *puVar1;
-  ParticleSystem *this_00;
+  ParticleSystem *pSystem;
   undefined8 *puVar2;
   undefined8 *puVar3;
-  ParticleSystemHandle PVar4;
-  FxSystem *pFVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  bitarray<512> *pbVar8;
-  ulonglong uVar9;
-  undefined8 *puVar10;
-  bool bVar11;
+  ParticleSystemHandle handle;
+  FxSystem *fxSystem;
+  ulonglong uVar4;
+  uint uVar5;
+  bitarray<512> *pbVar6;
+  ulonglong uVar7;
+  undefined8 *puVar8;
+  bool bVar9;
   
   if (this->m_isInitialized != false) {
-    pFVar5 = FX_GetSystem(this->m_localClientNum);
-    uVar6 = 0;
-    FX_ThreadingCheck_Enter(pFVar5,0);
+    fxSystem = FX_GetSystem(this->m_localClientNum);
+    uVar4 = 0;
+    FX_ThreadingCheck_Enter(fxSystem,0);
     if (this->m_instancePoolTable != (InstancePoolData *)0x0) {
       ParticleSystemFree(this->m_localClientNum,this->m_instancePoolTable);
       this->m_instancePoolTable = (InstancePoolData *)0x0;
@@ -1207,10 +1207,10 @@ void __thiscall ParticleManager::Release(ParticleManager *this)
     if (this->m_pSystems != (ParticleSystem **)0x0) {
       Sys_LockWrite(&this->m_handleManagerLock);
       if (0 < this->m_numSystemsRunning) {
-        bVar11 = this->m_numSystemsRunning != 0;
-        uVar9 = uVar6;
+        bVar9 = this->m_numSystemsRunning != 0;
+        uVar7 = uVar4;
         do {
-          if (!bVar11) {
+          if (!bVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -1222,23 +1222,23 @@ void __thiscall ParticleManager::Release(ParticleManager *this)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
           }
-          if (*(longlong *)(uVar9 + (longlong)this->m_pSystems) == 0) {
+          if (*(longlong *)(uVar7 + (longlong)this->m_pSystems) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
           }
-          this_00 = *(ParticleSystem **)(uVar9 + (longlong)this->m_pSystems);
-          ValidateSystem(this,this_00);
-          PVar4 = ParticleSystem::GetSystemHandle(this_00);
-          ParticleSystem::StopImpactMarks(this_00);
-          ParticleSystem::~ParticleSystem(this_00);
-          ParticleSystemFree(this->m_localClientNum,this_00);
-          ParticleSystemHandleManager::release(&this->m_handleManager,PVar4);
-          uVar7 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar7;
-          uVar9 = uVar9 + 8;
-          bVar11 = uVar7 < (uint)this->m_numSystemsRunning;
-        } while ((int)uVar7 < this->m_numSystemsRunning);
+          pSystem = *(ParticleSystem **)(uVar7 + (longlong)this->m_pSystems);
+          ValidateSystem(this,pSystem);
+          handle = ParticleSystem::GetSystemHandle(pSystem);
+          ParticleSystem::StopImpactMarks(pSystem);
+          ParticleSystem::~ParticleSystem(pSystem);
+          ParticleSystemFree(this->m_localClientNum,pSystem);
+          ParticleSystemHandleManager::release(&this->m_handleManager,handle);
+          uVar5 = (int)uVar4 + 1;
+          uVar4 = (ulonglong)uVar5;
+          uVar7 = uVar7 + 8;
+          bVar9 = uVar5 < (uint)this->m_numSystemsRunning;
+        } while ((int)uVar5 < this->m_numSystemsRunning);
       }
       ParticleSystemFree(this->m_localClientNum,this->m_pSystems);
       if ((this->m_handleManager).m_numAllocated != 0) {
@@ -1261,10 +1261,10 @@ void __thiscall ParticleManager::Release(ParticleManager *this)
     this->m_isRunning = false;
     this->m_enableUpdate = false;
     puVar1 = &(this->m_particleSystemBoneHashMap).field_0x48020;
-    for (puVar10 = (undefined8 *)&(this->m_particleSystemBoneHashMap).field_0x40008;
-        puVar10 != (undefined8 *)puVar1; puVar10 = puVar10 + 1) {
-      puVar3 = (undefined8 *)*puVar10;
-      while (puVar3 != puVar10) {
+    for (puVar8 = (undefined8 *)&(this->m_particleSystemBoneHashMap).field_0x40008;
+        puVar8 != (undefined8 *)puVar1; puVar8 = puVar8 + 1) {
+      puVar3 = (undefined8 *)*puVar8;
+      while (puVar3 != puVar8) {
         if (puVar3 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
@@ -1280,30 +1280,30 @@ void __thiscall ParticleManager::Release(ParticleManager *this)
         *(undefined8 **)&(this->m_particleSystemBoneHashMap).field_0x40000 = puVar3;
         puVar3 = puVar2;
       }
-      *puVar10 = puVar10;
+      *puVar8 = puVar8;
     }
-    uVar7 = 0;
+    uVar5 = 0;
     *(undefined8 *)puVar1 = 0;
     Particle_ToolCommandClose();
-    pbVar8 = &(this->m_markSpawnDataPool).m_dataPoolAllocTable;
-    if (-1 < (int)pbVar8->array[0]) {
+    pbVar6 = &(this->m_markSpawnDataPool).m_dataPoolAllocTable;
+    if (-1 < (int)pbVar6->array[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                          0x18e,ASSERT_TYPE_ASSERT,"(m_dataPoolAllocTable.testBit( 0 ) == true)","%s"
                         );
     }
-    pbVar8->array[0] = pbVar8->array[0] & 0x7fffffff;
+    pbVar6->array[0] = pbVar6->array[0] & 0x7fffffff;
     do {
-      if (pbVar8->array[0] != 0) {
+      if (pbVar6->array[0] != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                            ,400,ASSERT_TYPE_ASSERT,"(m_dataPoolAllocTable.noBitsOn() == true)","%s")
         ;
       }
-      uVar7 = uVar7 + 1;
-      pbVar8 = (bitarray<512> *)(pbVar8->array + 1);
-    } while (uVar7 < 0x10);
-    FX_ThreadingCheck_Leave(pFVar5,0);
+      uVar5 = uVar5 + 1;
+      pbVar6 = (bitarray<512> *)(pbVar6->array + 1);
+    } while (uVar5 < 0x10);
+    FX_ThreadingCheck_Leave(fxSystem,0);
   }
   return;
 }
@@ -1363,17 +1363,17 @@ ParticleEmitter * __thiscall ParticleState::GetEmitterOwner(ParticleState *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::Restart(ParticleManager *this,int param_1)
+void __thiscall ParticleManager::Restart(ParticleManager *this,int currentTime)
 
 {
   int iVar1;
-  FxSystem *pFVar2;
-  longlong lVar3;
-  uint uVar4;
+  FxSystem *fxSystem;
+  longlong lVar2;
+  uint uVar3;
   
   if (this->m_isRunning != false) {
-    pFVar2 = FX_GetSystem(this->m_localClientNum);
-    FX_ThreadingCheck_Enter(pFVar2,0);
+    fxSystem = FX_GetSystem(this->m_localClientNum);
+    FX_ThreadingCheck_Enter(fxSystem,0);
     if (this->m_pSystems == (ParticleSystem **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -1382,11 +1382,11 @@ void __thiscall ParticleManager::Restart(ParticleManager *this,int param_1)
     LockReadHandleManager(this);
     iVar1 = this->m_numSystemsRunning;
     UnlockReadHandleManager(this);
-    uVar4 = 0;
+    uVar3 = 0;
     if (0 < iVar1) {
-      lVar3 = 0;
+      lVar2 = 0;
       do {
-        if ((uint)this->m_numSystemsRunning <= uVar4) {
+        if ((uint)this->m_numSystemsRunning <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -1398,19 +1398,19 @@ void __thiscall ParticleManager::Restart(ParticleManager *this,int param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
         }
-        if (this->m_pSystems[lVar3] == (ParticleSystem *)0x0) {
+        if (this->m_pSystems[lVar2] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
-        if (this->m_pSystems[lVar3]->m_isRunning != false) {
-          ParticleSystem::Restart(this->m_pSystems[lVar3],param_1);
+        if (this->m_pSystems[lVar2]->m_isRunning != false) {
+          ParticleSystem::Restart(this->m_pSystems[lVar2],currentTime);
         }
-        uVar4 = uVar4 + 1;
-        lVar3 = lVar3 + 1;
-      } while (lVar3 < iVar1);
+        uVar3 = uVar3 + 1;
+        lVar2 = lVar2 + 1;
+      } while (lVar2 < iVar1);
     }
-    FX_ThreadingCheck_Leave(pFVar2,0);
+    FX_ThreadingCheck_Leave(fxSystem,0);
   }
   return;
 }
@@ -1437,35 +1437,35 @@ void __thiscall ParticleManager::Restart(ParticleManager *this,int param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-uint __cdecl Particle_GetParticleIndexFromHandle(ParticleData *param_1,uint param_2)
+uint __cdecl Particle_GetParticleIndexFromHandle(ParticleData *pParticleData,uint particleHandle)
 
 {
   uint uVar1;
   uint uVar2;
   uint *puVar3;
   
-  if (param_1 == (ParticleData *)0x0) {
+  if (pParticleData == (ParticleData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",0x177,
                        ASSERT_TYPE_ASSERT,"(pParticleData)","%s");
   }
-  if (param_1->m_pParticleData == (uchar *)0x0) {
+  if (pParticleData->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",0x178,
                        ASSERT_TYPE_ASSERT,"(pParticleData->GetParticleData())","%s");
   }
-  uVar1 = param_1->m_particleCountRunning;
-  if (param_1->m_pParticleData == (uchar *)0x0) {
+  uVar1 = pParticleData->m_particleCountRunning;
+  if (pParticleData->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",0x164,
                        ASSERT_TYPE_ASSERT,"(pParticleData->GetParticleData())","%s");
   }
-  puVar3 = (uint *)ParticleData::GetParticleDataArray(param_1,PARTICLE_DATA_HANDLE);
+  puVar3 = (uint *)ParticleData::GetParticleDataArray(pParticleData,PARTICLE_DATA_HANDLE);
   if (puVar3 != (uint *)0x0) {
     uVar2 = 0;
     if (uVar1 != 0) {
       do {
-        if (param_2 == *puVar3) {
+        if (particleHandle == *puVar3) {
           return uVar2;
         }
         uVar2 = uVar2 + 1;
@@ -1484,12 +1484,13 @@ uint __cdecl Particle_GetParticleIndexFromHandle(ParticleData *param_1,uint para
 // global ms_memoryPoolSize register:00000010 HighGlobal ulong64 (8)
 // global ms_memoryPool register:00000000 HighGlobal char * (8)
 
-void __cdecl ParticleManager::AllocateMemory(HunkUser *param_1,int param_2)
+void __cdecl ParticleManager::AllocateMemory(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  ms_memoryPoolSize = (ulong64)(uint)(param_2 * 0xc00000);
+  ms_memoryPoolSize = (ulong64)(uint)(maxLocalClients * 0xc00000);
   ms_memoryPool =
-       Mem_HunkUser_AllocInternal(param_1,ms_memoryPoolSize,0x10,"ParticleManager::AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,ms_memoryPoolSize,0x10,"ParticleManager::AllocateMemory")
+  ;
   return;
 }
 
@@ -1588,7 +1589,7 @@ void __thiscall ParticleManager::InitInstancePoolLimits(ParticleManager *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::InstancePoolPass(ParticleManager *this,FxCamera *param_1)
+void __thiscall ParticleManager::InstancePoolPass(ParticleManager *this,FxCamera *pCamera)
 
 {
   undefined1 *puVar1;
@@ -1654,7 +1655,7 @@ void __thiscall ParticleManager::InstancePoolPass(ParticleManager *this,FxCamera
           ((this_00->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD)) ==
            PARTICLE_SYSTEM_FLAG_NONE)) && ((~(byte)(this_00->m_flags >> 0x10) & 1) != 0)) {
         ParticleSystem::ProcessInstancePools
-                  (this_00,param_1,this->m_instancePoolTable,&this->m_soloInstancePoolMap,
+                  (this_00,pCamera,this->m_instancePoolTable,&this->m_soloInstancePoolMap,
                    this->m_instancePoolLimits);
       }
       uVar4 = (int)uVar5 + 1;
@@ -1694,30 +1695,30 @@ void __thiscall ParticleManager::InstancePoolPass(ParticleManager *this,FxCamera
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::Update(ParticleManager *this,int param_1,FxCamera *param_2)
+void __thiscall ParticleManager::Update(ParticleManager *this,int currentTime,FxCamera *pCamera)
 
 {
-  long *plVar1;
-  uint uVar2;
+  long *addend;
+  uint uVar1;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  int iVar5;
-  uint uVar6;
-  ParticleSystem *pPVar7;
+  int iVar4;
+  uint uVar5;
+  ParticleSystem *pPVar6;
   
-  if (param_2 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x1c8,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
   }
-  if ((this->m_enableUpdate != false) && (param_2->frustumPlaneCount != '\0')) {
+  if ((this->m_enableUpdate != false) && (pCamera->frustumPlaneCount != '\0')) {
     if (((particle_enable->current).enabled == false) ||
        ((particle_update->current).enabled == false)) {
-      plVar1 = &this->m_updateIndexSetLastUpdateTime;
-      uVar6 = Sys_InterlockedIncrement(plVar1);
-      if ((int)uVar6 < this->m_numSystemsUpdate) {
+      addend = &this->m_updateIndexSetLastUpdateTime;
+      uVar5 = Sys_InterlockedIncrement(addend);
+      if ((int)uVar5 < this->m_numSystemsUpdate) {
         do {
-          if ((uint)this->m_numSystemsRunning <= uVar6) {
+          if ((uint)this->m_numSystemsRunning <= uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -1729,15 +1730,15 @@ void __thiscall ParticleManager::Update(ParticleManager *this,int param_1,FxCame
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
           }
-          if (this->m_pSystems[(int)uVar6] == (ParticleSystem *)0x0) {
+          if (this->m_pSystems[(int)uVar5] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
           }
-          if (this->m_pSystems[(int)uVar6]->m_isRunning != false) {
-            this->m_pSystems[(int)uVar6]->m_lastUpdateTime = param_1;
+          if (this->m_pSystems[(int)uVar5]->m_isRunning != false) {
+            this->m_pSystems[(int)uVar5]->m_lastUpdateTime = currentTime;
           }
-          if (((ulonglong)plVar1 & 3) != 0) {
+          if (((ulonglong)addend & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x25,ASSERT_TYPE_ASSERT,
@@ -1745,55 +1746,55 @@ void __thiscall ParticleManager::Update(ParticleManager *this,int param_1,FxCame
                                "( addend ) = %p");
           }
           LOCK();
-          iVar5 = *plVar1;
-          *plVar1 = *plVar1 + 1;
+          iVar4 = *addend;
+          *addend = *addend + 1;
           UNLOCK();
-          uVar6 = iVar5 + 1;
-        } while ((int)uVar6 < this->m_numSystemsUpdate);
+          uVar5 = iVar4 + 1;
+        } while ((int)uVar5 < this->m_numSystemsUpdate);
       }
     }
     else if (this->m_isRunning != false) {
       Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx update systems (dead)");
-      iVar5 = Sys_InterlockedIncrement(&this->m_updateIndexKillSystem);
-      if (iVar5 < this->m_numSystemsUpdate) {
+      iVar4 = Sys_InterlockedIncrement(&this->m_updateIndexKillSystem);
+      if (iVar4 < this->m_numSystemsUpdate) {
         do {
-          pPVar7 = GetParticleSystemByIndex(this,iVar5);
-          if ((pPVar7->m_flags &
+          pPVar6 = GetParticleSystemByIndex(this,iVar4);
+          if ((pPVar6->m_flags &
               (PARTICLE_SYSTEM_FLAG_HAS_PARENT_OWNER|PARTICLE_SYSTEM_FLAG_HAS_FX_ENT|
               PARTICLE_SYSTEM_FLAG_DEAD)) == PARTICLE_SYSTEM_FLAG_DEAD) {
-            KillSystemInternal(this,pPVar7,true);
+            KillSystemInternal(this,pPVar6,true);
           }
-          iVar5 = Sys_InterlockedIncrement(&this->m_updateIndexKillSystem);
-        } while (iVar5 < this->m_numSystemsUpdate);
+          iVar4 = Sys_InterlockedIncrement(&this->m_updateIndexKillSystem);
+        } while (iVar4 < this->m_numSystemsUpdate);
       }
       Sys_ProfEndNamedEvent();
       Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx update systems");
-      uVar6 = vstmxcsr_avx();
-      uVar2 = vstmxcsr_avx();
-      vldmxcsr_avx(uVar2 & 0xfffff87f | 0x1800);
-      bVar4 = Dvar_GetBool_Internal(particle_parent_updates_child);
-      iVar5 = Sys_InterlockedIncrement(&this->m_updateIndexUpdate);
-      if (iVar5 < this->m_numSystemsUpdate) {
+      uVar5 = vstmxcsr_avx();
+      uVar1 = vstmxcsr_avx();
+      vldmxcsr_avx(uVar1 & 0xfffff87f | 0x1800);
+      bVar3 = Dvar_GetBool_Internal(particle_parent_updates_child);
+      iVar4 = Sys_InterlockedIncrement(&this->m_updateIndexUpdate);
+      if (iVar4 < this->m_numSystemsUpdate) {
         do {
-          pPVar7 = GetParticleSystemByIndex(this,iVar5);
-          if (((pPVar7->m_isRunning == false) ||
-              ((pPVar7->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD))
-               != PARTICLE_SYSTEM_FLAG_NONE)) || ((~(byte)(pPVar7->m_flags >> 0x10) & 1) == 0)) {
-            bVar3 = false;
+          pPVar6 = GetParticleSystemByIndex(this,iVar4);
+          if (((pPVar6->m_isRunning == false) ||
+              ((pPVar6->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD))
+               != PARTICLE_SYSTEM_FLAG_NONE)) || ((~(byte)(pPVar6->m_flags >> 0x10) & 1) == 0)) {
+            bVar2 = false;
           }
           else {
-            bVar3 = true;
+            bVar2 = true;
           }
-          if ((bVar3) &&
-             (((!bVar4 && (((uint)(int)pPVar7->m_flags >> 0x1a & 1) == 0)) ||
-              (((uint)(int)pPVar7->m_flags >> 0xc & 1) == 0)))) {
-            ParticleSystem::Update(pPVar7,param_1,param_2,0);
+          if ((bVar2) &&
+             (((!bVar3 && (((uint)(int)pPVar6->m_flags >> 0x1a & 1) == 0)) ||
+              (((uint)(int)pPVar6->m_flags >> 0xc & 1) == 0)))) {
+            ParticleSystem::Update(pPVar6,currentTime,pCamera,0);
           }
-          iVar5 = Sys_InterlockedIncrement(&this->m_updateIndexUpdate);
-        } while (iVar5 < this->m_numSystemsUpdate);
+          iVar4 = Sys_InterlockedIncrement(&this->m_updateIndexUpdate);
+        } while (iVar4 < this->m_numSystemsUpdate);
       }
-      uVar2 = vstmxcsr_avx();
-      vldmxcsr_avx(uVar2 & 0xffffe07f | uVar6 & 0x1f80);
+      uVar1 = vstmxcsr_avx();
+      vldmxcsr_avx(uVar1 & 0xffffe07f | uVar5 & 0x1f80);
       Sys_ProfEndNamedEvent();
     }
   }
@@ -1826,7 +1827,7 @@ void __thiscall ParticleManager::Update(ParticleManager *this,int param_1,FxCame
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::UpdateBoltingAndDrawLights(ParticleManager *this,float param_1)
+void __thiscall ParticleManager::UpdateBoltingAndDrawLights(ParticleManager *this,float dt)
 
 {
   long *plVar1;
@@ -1837,7 +1838,7 @@ void __thiscall ParticleManager::UpdateBoltingAndDrawLights(ParticleManager *thi
   ParticleSystemDef *pPVar5;
   char *pcVar6;
   uint uVar7;
-  FxCamera *pFVar8;
+  FxCamera *pCamera;
   
   if (this->m_pFxSystem == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1850,8 +1851,8 @@ void __thiscall ParticleManager::UpdateBoltingAndDrawLights(ParticleManager *thi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x226,ASSERT_TYPE_ASSERT,"(GetFxSystem())","%s");
   }
-  pFVar8 = &this->m_pFxSystem->camera;
-  if (pFVar8 == (FxCamera *)0x0) {
+  pCamera = &this->m_pFxSystem->camera;
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x22d,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
@@ -1890,7 +1891,7 @@ void __thiscall ParticleManager::UpdateBoltingAndDrawLights(ParticleManager *thi
       this_00 = this->m_pSystems[(int)uVar7];
       if (((this_00->m_isRunning != false) && (((byte)this_00->m_flags & 0x31) == 1)) &&
          ((~(byte)(this_00->m_flags >> 0x10) & 1) != 0)) {
-        ParticleSystem::UpdateBolting(this_00,param_1);
+        ParticleSystem::UpdateBolting(this_00,dt);
       }
       pPVar5 = ParticleSystem::GetDef(this_00);
       if (((((pPVar5->flags >> 2 & 1) != 0) && (bVar4 = ParticleSystem::CanDraw(this_00), bVar4)) &&
@@ -1902,7 +1903,7 @@ void __thiscall ParticleManager::UpdateBoltingAndDrawLights(ParticleManager *thi
           pcVar6 = strstr(pPVar5->name,pcVar6);
           if (pcVar6 == (char *)0x0) goto LAB_1427ba545;
         }
-        ParticleSystem::DrawLights(this_00,pFVar8);
+        ParticleSystem::DrawLights(this_00,pCamera);
       }
 LAB_1427ba545:
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -1964,7 +1965,7 @@ LAB_1427ba545:
 
 void __thiscall
 ParticleManager::DrawSpriteParticles
-          (ParticleManager *this,FxDrawState *param_1,GfxBackEndData *param_2)
+          (ParticleManager *this,FxDrawState *pDrawState,GfxBackEndData *backEndData)
 
 {
   int iVar1;
@@ -1972,21 +1973,21 @@ ParticleManager::DrawSpriteParticles
   int iVar3;
   ParticleSystem *this_00;
   bool bVar4;
-  FxSystem *pFVar5;
-  char *pcVar6;
-  ParticleSystemDef *pPVar7;
-  uint uVar8;
-  longlong lVar9;
+  FxSystem *fxSystem;
+  char *pcVar5;
+  ParticleSystemDef *pPVar6;
+  uint uVar7;
+  longlong lVar8;
   
-  if (param_1 == (FxDrawState *)0x0) {
+  if (pDrawState == (FxDrawState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x245,ASSERT_TYPE_ASSERT,"(pDrawState)","%s");
   }
   if ((((particle_enable->current).enabled != false) && ((particle_draw->current).enabled != false))
      && (this->m_isRunning != false)) {
-    pFVar5 = FX_GetSystem(this->m_localClientNum);
-    FX_ThreadingCheck_Enter(pFVar5,2);
+    fxSystem = FX_GetSystem(this->m_localClientNum);
+    FX_ThreadingCheck_Enter(fxSystem,2);
     if (this->m_pFxSystem == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -1994,18 +1995,18 @@ ParticleManager::DrawSpriteParticles
     }
     Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx draw sprites");
     iVar1 = *(int *)&this->m_pFxSystem->team;
-    GVar2 = param_1->codeSurfListType;
+    GVar2 = pDrawState->codeSurfListType;
     if (GVar2 != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) {
-      UpdateCachedCameraTransform(this,param_1->camera);
+      UpdateCachedCameraTransform(this,pDrawState->camera);
     }
     LockReadHandleManager(this);
     iVar3 = this->m_numSystemsRunning;
     UnlockReadHandleManager(this);
-    uVar8 = 0;
+    uVar7 = 0;
     if (0 < iVar3) {
-      lVar9 = 0;
+      lVar8 = 0;
       do {
-        if ((uint)this->m_numSystemsRunning <= uVar8) {
+        if ((uint)this->m_numSystemsRunning <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -2017,44 +2018,44 @@ ParticleManager::DrawSpriteParticles
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
         }
-        if (this->m_pSystems[lVar9] == (ParticleSystem *)0x0) {
+        if (this->m_pSystems[lVar8] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
-        this_00 = this->m_pSystems[lVar9];
+        this_00 = this->m_pSystems[lVar8];
         if ((fx_umbra_culling->current).enabled == false) {
           if (this_00 == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x9e7,ASSERT_TYPE_ASSERT,"(pSystem)","%s");
           }
-          pPVar7 = ParticleSystem::GetDef(this_00);
-          if (((((pPVar7->flags & 1) != 0) && (bVar4 = ParticleSystem::CanDraw(this_00), bVar4)) &&
+          pPVar6 = ParticleSystem::GetDef(this_00);
+          if (((((pPVar6->flags & 1) != 0) && (bVar4 = ParticleSystem::CanDraw(this_00), bVar4)) &&
               (((this_00->m_flags >> 9 & 1) == 0 || (iVar1 == 2)))) &&
              (((this_00->m_flags >> 10 & 1) == 0 || (iVar1 == 1)))) {
             if ((particle_use_filter->current).enabled != false) {
-              pcVar6 = (particle_profile_filter->current).string;
-              pPVar7 = ParticleSystem::GetDef(this_00);
-              pcVar6 = strstr(pPVar7->name,pcVar6);
-              if (pcVar6 == (char *)0x0) goto LAB_1427b0b39;
+              pcVar5 = (particle_profile_filter->current).string;
+              pPVar6 = ParticleSystem::GetDef(this_00);
+              pcVar5 = strstr(pPVar6->name,pcVar5);
+              if (pcVar5 == (char *)0x0) goto LAB_1427b0b39;
             }
 LAB_1427b0b04:
             if ((GVar2 != GFX_CODE_SURFLIST_SUNSHADOW_TRANS) ||
-               (pPVar7 = ParticleSystem::GetDef(this_00), (pPVar7->flags >> 9 & 1) != 0)) {
+               (pPVar6 = ParticleSystem::GetDef(this_00), (pPVar6->flags >> 9 & 1) != 0)) {
               ParticleSystem::DrawSpriteParticles
-                        (this_00,param_1,param_2,GVar2 == GFX_CODE_SURFLIST_SUNSHADOW_TRANS);
+                        (this_00,pDrawState,backEndData,GVar2 == GFX_CODE_SURFLIST_SUNSHADOW_TRANS);
             }
           }
         }
         else if ((this_00->m_flags >> 0x22 & 1) == 0) goto LAB_1427b0b04;
 LAB_1427b0b39:
-        uVar8 = uVar8 + 1;
-        lVar9 = lVar9 + 1;
-      } while (lVar9 < iVar3);
+        uVar7 = uVar7 + 1;
+        lVar8 = lVar8 + 1;
+      } while (lVar8 < iVar3);
     }
     Sys_ProfEndNamedEvent();
-    FX_ThreadingCheck_Leave(pFVar5,2);
+    FX_ThreadingCheck_Leave(fxSystem,2);
   }
   return;
 }
@@ -2098,32 +2099,32 @@ Particle_bitset<2560>::Particle_bitset<2560>(Particle_bitset<2560> *this)
 
 // 1427BEA60  set  (vfx/particles/particleutil.h:600)
 
-void __thiscall Particle_bitset<2560>::set(Particle_bitset<2560> *this,ulong64 param_1)
+void __thiscall Particle_bitset<2560>::set(Particle_bitset<2560> *this,ulong64 pos)
 
 {
-  if (0x9ff < (uint)param_1) {
+  if (0x9ff < (uint)pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",0x259,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pos ) < (unsigned)( NumBits )",
                        "pos doesn\'t index NumBits\n\t%i not in [0, %i)");
   }
-  this->m_data[param_1 >> 6] = this->m_data[param_1 >> 6] | 1L << ((byte)param_1 & 0x3f);
+  this->m_data[pos >> 6] = this->m_data[pos >> 6] | 1L << ((byte)pos & 0x3f);
   return;
 }
 
 
 // 1427BEBB0  test  (vfx/particles/particleutil.h:606)
 
-bool __thiscall Particle_bitset<2560>::test(Particle_bitset<2560> *this,ulong64 param_1)
+bool __thiscall Particle_bitset<2560>::test(Particle_bitset<2560> *this,ulong64 pos)
 
 {
-  if (0x9ff < (uint)param_1) {
+  if (0x9ff < (uint)pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",0x25f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pos ) < (unsigned)( NumBits )",
                        "pos doesn\'t index NumBits\n\t%i not in [0, %i)");
   }
-  return (this->m_data[param_1 >> 6] >> ((byte)param_1 & 0x3f) & 1) != 0;
+  return (this->m_data[pos >> 6] >> ((byte)pos & 0x3f) & 1) != 0;
 }
 
 
@@ -2326,48 +2327,48 @@ void __thiscall ParticleManager::UnlockReadHandleManager(ParticleManager *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::DrawNonSpriteParticles(ParticleManager *this,FxSystem *param_1)
+void __thiscall ParticleManager::DrawNonSpriteParticles(ParticleManager *this,FxSystem *pFxSystem)
 
 {
-  FxCamera *pFVar1;
+  FxCamera *pCamera;
+  int iVar1;
   int iVar2;
-  int iVar3;
   ParticleSystem *this_00;
-  bool bVar4;
-  FxSystem *pFVar5;
-  ParticleSystemDef *pPVar6;
-  char *pcVar7;
-  uint uVar8;
-  longlong lVar9;
+  bool bVar3;
+  FxSystem *fxSystem;
+  ParticleSystemDef *pPVar4;
+  char *pcVar5;
+  uint uVar6;
+  longlong lVar7;
   
-  if (param_1 == (FxSystem *)0x0) {
+  if (pFxSystem == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x28c,ASSERT_TYPE_ASSERT,"(pFxSystem)","%s");
   }
   if ((((particle_enable->current).enabled != false) && ((particle_draw->current).enabled != false))
      && (this->m_isRunning != false)) {
-    pFVar5 = FX_GetSystem(this->m_localClientNum);
-    FX_ThreadingCheck_Enter(pFVar5,2);
+    fxSystem = FX_GetSystem(this->m_localClientNum);
+    FX_ThreadingCheck_Enter(fxSystem,2);
     Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx draw non-sprites");
-    this->m_pFxSystem = param_1;
-    iVar2 = *(int *)&param_1->team;
-    pFVar1 = &param_1->camera;
-    if (pFVar1 == (FxCamera *)0x0) {
+    this->m_pFxSystem = pFxSystem;
+    iVar1 = *(int *)&pFxSystem->team;
+    pCamera = &pFxSystem->camera;
+    if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                          ,0x29a,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
     }
-    FX_WaitEnterReadSystemLock(param_1->lock);
-    UpdateCachedCameraTransform(this,pFVar1);
+    FX_WaitEnterReadSystemLock(pFxSystem->lock);
+    UpdateCachedCameraTransform(this,pCamera);
     LockReadHandleManager(this);
-    iVar3 = this->m_numSystemsRunning;
+    iVar2 = this->m_numSystemsRunning;
     UnlockReadHandleManager(this);
-    uVar8 = 0;
-    if (0 < iVar3) {
-      lVar9 = 0;
+    uVar6 = 0;
+    if (0 < iVar2) {
+      lVar7 = 0;
       do {
-        if ((uint)this->m_numSystemsRunning <= uVar8) {
+        if ((uint)this->m_numSystemsRunning <= uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -2379,37 +2380,37 @@ void __thiscall ParticleManager::DrawNonSpriteParticles(ParticleManager *this,Fx
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
         }
-        if (this->m_pSystems[lVar9] == (ParticleSystem *)0x0) {
+        if (this->m_pSystems[lVar7] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
-        this_00 = this->m_pSystems[lVar9];
+        this_00 = this->m_pSystems[lVar7];
         if (this_00 == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x9e7,ASSERT_TYPE_ASSERT,"(pSystem)","%s");
         }
-        pPVar6 = ParticleSystem::GetDef(this_00);
-        if (((((pPVar6->flags >> 1 & 1) != 0) && (bVar4 = ParticleSystem::CanDraw(this_00), bVar4))
-            && (((this_00->m_flags >> 9 & 1) == 0 || (iVar2 == 2)))) &&
-           (((this_00->m_flags >> 10 & 1) == 0 || (iVar2 == 1)))) {
+        pPVar4 = ParticleSystem::GetDef(this_00);
+        if (((((pPVar4->flags >> 1 & 1) != 0) && (bVar3 = ParticleSystem::CanDraw(this_00), bVar3))
+            && (((this_00->m_flags >> 9 & 1) == 0 || (iVar1 == 2)))) &&
+           (((this_00->m_flags >> 10 & 1) == 0 || (iVar1 == 1)))) {
           if ((particle_use_filter->current).enabled != false) {
-            pcVar7 = (particle_profile_filter->current).string;
-            pPVar6 = ParticleSystem::GetDef(this_00);
-            pcVar7 = strstr(pPVar6->name,pcVar7);
-            if (pcVar7 == (char *)0x0) goto LAB_1427b06c0;
+            pcVar5 = (particle_profile_filter->current).string;
+            pPVar4 = ParticleSystem::GetDef(this_00);
+            pcVar5 = strstr(pPVar4->name,pcVar5);
+            if (pcVar5 == (char *)0x0) goto LAB_1427b06c0;
           }
-          ParticleSystem::DrawNonSpriteParticles(this_00,pFVar1);
+          ParticleSystem::DrawNonSpriteParticles(this_00,pCamera);
         }
 LAB_1427b06c0:
-        uVar8 = uVar8 + 1;
-        lVar9 = lVar9 + 1;
-      } while (lVar9 < iVar3);
+        uVar6 = uVar6 + 1;
+        lVar7 = lVar7 + 1;
+      } while (lVar7 < iVar2);
     }
-    FX_ExitReadSystemLock(param_1->lock);
+    FX_ExitReadSystemLock(pFxSystem->lock);
     Sys_ProfEndNamedEvent();
-    FX_ThreadingCheck_Leave(pFVar5,2);
+    FX_ThreadingCheck_Leave(fxSystem,2);
   }
   return;
 }
@@ -2437,14 +2438,14 @@ LAB_1427b06c0:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::AddCmd(ParticleManager *this,ParticleSystemCommandType param_1,void *param_2)
+ParticleManager::AddCmd(ParticleManager *this,ParticleSystemCommandType cmdTyp,void *cmdData)
 
 {
   long *plVar1;
   int iVar2;
   int iVar3;
   
-  iVar3 = S_PARTICLE_SYSTEM_COMMAND_TYPE_SIZE[param_1];
+  iVar3 = S_PARTICLE_SYSTEM_COMMAND_TYPE_SIZE[cmdTyp];
   plVar1 = &this->m_commandStreamOffset;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -2462,8 +2463,8 @@ ParticleManager::AddCmd(ParticleManager *this,ParticleSystemCommandType param_1,
                        0x2b4,ASSERT_TYPE_ASSERT,
                        "(offset + 1 + cmdSize <= PARTICLE_SYSTEM_COMMAND_STREAM_SIZE)","%s");
   }
-  this->m_commandStreamBuf[iVar2] = param_1;
-  memcpy(this->m_commandStreamBuf + (longlong)iVar2 + 1,param_2,(longlong)iVar3);
+  this->m_commandStreamBuf[iVar2] = cmdTyp;
+  memcpy(this->m_commandStreamBuf + (longlong)iVar2 + 1,cmdData,(longlong)iVar3);
   return;
 }
 
@@ -2529,10 +2530,10 @@ void __thiscall ParticleManager::ResetCmdStream(ParticleManager *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 ParticleSystem * __thiscall
-ParticleManager::GetParticleSystemByIndex(ParticleManager *this,int param_1)
+ParticleManager::GetParticleSystemByIndex(ParticleManager *this,int index)
 
 {
-  if ((uint)this->m_numSystemsRunning <= (uint)param_1) {
+  if ((uint)this->m_numSystemsRunning <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x2cc,ASSERT_TYPE_ASSERT,
@@ -2544,12 +2545,12 @@ ParticleManager::GetParticleSystemByIndex(ParticleManager *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
   }
-  if (this->m_pSystems[param_1] == (ParticleSystem *)0x0) {
+  if (this->m_pSystems[index] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
   }
-  return this->m_pSystems[param_1];
+  return this->m_pSystems[index];
 }
 
 
@@ -2574,10 +2575,10 @@ ParticleManager::GetParticleSystemByIndex(ParticleManager *this,int param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::ValidateSystem(ParticleManager *this,ParticleSystem *param_1)
+void __thiscall ParticleManager::ValidateSystem(ParticleManager *this,ParticleSystem *pSystem)
 
 {
-  if (param_1 == (ParticleSystem *)0x0) {
+  if (pSystem == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x2e1,ASSERT_TYPE_ASSERT,"(pSystem)","%s");
@@ -2636,20 +2637,20 @@ ntl::
 red_black_tree<ParticleEmitterDef_const_*,ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_>,128,8>,ntl::return_pair_first<ParticleEmitterDef_const_*,InstancePoolData>,ntl::less<ParticleEmitterDef_const_*,ParticleEmitterDef_const_*>_>
 ::erase_tree(red_black_tree<ParticleEmitterDef_const_*,ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_>,128,8>,ntl::return_pair_first<ParticleEmitterDef_const_*,InstancePoolData>,ntl::less<ParticleEmitterDef_const_*,ParticleEmitterDef_const_*>_>
              *this,red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_>
-                   *param_1)
+                   *p_node)
 
 {
   red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_> *prVar1;
   
-  while (param_1 !=
-         (red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_> *)
+                   0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_> *)
-                    param_1->_padding_);
+                    p_node->_padding_);
     prVar1 = (red_black_tree_node<ntl::pair<ParticleEmitterDef_const_*,InstancePoolData>_> *)
-             param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+             p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -2725,27 +2726,29 @@ void __thiscall ParticleManager::LockCommandStreamAdd(ParticleManager *this)
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,vector3 *param_4,int param_5,ParticleSystemFlags param_6,uint param_7,uint param_8,
-          orientation_t *param_9,FxCamera *param_10,FxMarkSpawnData *param_11,scr_string_t param_12,
-          ParticleSystemHandle param_13,ParticleSystemHandle param_14)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,vector3 *emitterOrientationMat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,uint dobjHandle,uint boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData,
+          scr_string_t boneName,ParticleSystemHandle parentParticleSystem,
+          ParticleSystemHandle restoredParticleSystem)
 
 {
   char cVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  GameModeType GVar4;
+  GameModeType gameMode;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  ParticleSystemHandle PVar7;
-  FxSystem *pFVar8;
-  uint *puVar9;
-  ParticleSystem *pPVar10;
-  ParticleSystemDef *pPVar11;
-  longlong lVar12;
-  uint uVar13;
+  ParticleSystemHandle PVar6;
+  FxSystem *pFVar7;
+  uint *puVar8;
+  ParticleSystem *pPVar9;
+  ParticleSystemDef *pPVar10;
+  longlong lVar11;
+  uint uVar12;
   
-  if (param_2 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x30d,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
@@ -2760,21 +2763,21 @@ ParticleManager::AddSystem
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x310,ASSERT_TYPE_ASSERT,"(m_pSystems != 0)","%s");
   }
-  if ((param_12 != 0) && (this->m_archiveState != ARCHIVE_STATE_RESTORING)) {
+  if ((boneName != 0) && (this->m_archiveState != ARCHIVE_STATE_RESTORING)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x312,ASSERT_TYPE_ASSERT,
                        "(boneName == ( static_cast< scr_string_t >( 0 ) ) || GetArchiveState() == ARCHIVE_STATE_RESTORING)"
                        ,"%s");
   }
-  pFVar8 = FX_GetSystem(param_1);
-  if (((ulonglong)&pFVar8->threadingCheckUpdate4Pass & 3) != 0) {
+  pFVar7 = FX_GetSystem(localClientNum);
+  if (((ulonglong)&pFVar7->threadingCheckUpdate4Pass & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
-  if (pFVar8->threadingCheckUpdate4Pass != 0) {
+  if (pFVar7->threadingCheckUpdate4Pass != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x316,ASSERT_TYPE_ASSERT,
@@ -2783,30 +2786,31 @@ ParticleManager::AddSystem
   }
   Sys_ProfBeginNamedEvent(0xff808080,"ParticleManager::AddSystem");
   if ((particle_log_name->current).integer != 0) {
-    if (param_13 == PARTICLE_SYSTEM_INVALID_HANDLE) {
-      pPVar10 = (ParticleSystem *)0x0;
+    if (parentParticleSystem == PARTICLE_SYSTEM_INVALID_HANDLE) {
+      pPVar9 = (ParticleSystem *)0x0;
     }
     else {
-      PVar7 = PARTICLE_SYSTEM_INVALID_HANDLE;
-      if (g_particleSystemsGeneration[(int)param_1][param_13 & 0xfff].__all32 == param_13) {
-        PVar7 = param_13 & 0xfff;
+      PVar6 = PARTICLE_SYSTEM_INVALID_HANDLE;
+      if (g_particleSystemsGeneration[(int)localClientNum][parentParticleSystem & 0xfff].__all32 ==
+          parentParticleSystem) {
+        PVar6 = parentParticleSystem & 0xfff;
       }
-      pPVar10 = (ParticleSystem *)0x0;
-      if ((ParticleSystem *)0xfff < g_particleSystems[(int)param_1][PVar7]) {
-        pPVar10 = g_particleSystems[(int)param_1][PVar7];
+      pPVar9 = (ParticleSystem *)0x0;
+      if ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar6]) {
+        pPVar9 = g_particleSystems[(int)localClientNum][PVar6];
       }
     }
-    if ((pPVar10 == (ParticleSystem *)0x0) || (1 < (particle_log_name->current).integer)) {
-      SL_ConvertToStringSafe(param_12);
-      if (pPVar10 != (ParticleSystem *)0x0) {
-        ParticleSystem::GetDef(pPVar10);
+    if ((pPVar9 == (ParticleSystem *)0x0) || (1 < (particle_log_name->current).integer)) {
+      SL_ConvertToStringSafe(boneName);
+      if (pPVar9 != (ParticleSystem *)0x0) {
+        ParticleSystem::GetDef(pPVar9);
       }
       Com_Printf(0x15,"AddVFX: %d, %s, %s, 0x%zx, %u, %u, %s\n");
     }
   }
-  GVar4 = Com_GameMode_GetActiveGameMode();
-  bVar6 = this->m_isHighPlayerCount;
-  if ((GVar4 != SP) && (bVar5 = BG_GameInterface_GameModeIsOnline(GVar4), !bVar5)) {
+  gameMode = Com_GameMode_GetActiveGameMode();
+  bVar5 = this->m_isHighPlayerCount;
+  if ((gameMode != SP) && (bVar4 = BG_GameInterface_GameModeIsOnline(gameMode), !bVar4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
                        0x25c,ASSERT_TYPE_ASSERT,
@@ -2814,23 +2818,23 @@ ParticleManager::AddSystem
                        ,"%s");
   }
   pdVar2 = particle_enable;
-  if (GVar4 == MP) {
-    uVar13 = 0x20000;
-    if (bVar6 != false) {
-      uVar13 = 0x40000;
+  if (gameMode == MP) {
+    uVar12 = 0x20000;
+    if (bVar5 != false) {
+      uVar12 = 0x40000;
     }
   }
-  else if (GVar4 == CP) {
-    uVar13 = 0x80000;
+  else if (gameMode == CP) {
+    uVar12 = 0x80000;
   }
   else {
-    uVar13 = 0x10000;
+    uVar12 = 0x10000;
   }
-  if (0 < param_2->numEmitters) {
-    lVar12 = 0;
-    puVar9 = &param_2->emitterDefs->flags;
+  if (0 < pSystemDef->numEmitters) {
+    lVar11 = 0;
+    puVar8 = &pSystemDef->emitterDefs->flags;
     do {
-      if ((*puVar9 & uVar13) == 0) {
+      if ((*puVar8 & uVar12) == 0) {
         if (particle_enable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
@@ -2852,16 +2856,16 @@ LAB_1427ae917:
           }
           Dvar_CheckFrontendServerThread(particle_update);
           if ((pdVar3->current).enabled == false) goto LAB_1427ae917;
-          if ((this->m_localPlayerHasKillcamEntity == false) || ((param_2->flags >> 0x11 & 1) == 0))
-          {
-            if (((ulonglong)param_2 & 0xf) != 0) {
+          if ((this->m_localPlayerHasKillcamEntity == false) ||
+             ((pSystemDef->flags >> 0x11 & 1) == 0)) {
+            if (((ulonglong)pSystemDef & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                  ,0x365,ASSERT_TYPE_ASSERT,
                                  "(((uintptr_t)(const void *)(pSystemDef)) % (16) == 0)","%s");
             }
-            pPVar10 = ParticleSystemAllocAndClear(param_1,0x240);
-            if (pPVar10 != (ParticleSystem *)0x0) {
+            pPVar9 = ParticleSystemAllocAndClear(localClientNum,0x240);
+            if (pPVar9 != (ParticleSystem *)0x0) {
               if (this->m_archiveState == ARCHIVE_STATE_SAVING) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -2872,7 +2876,7 @@ LAB_1427ae917:
               if ((uint)this->m_numSystemsRunning < 0xffe) {
                 if (this->m_archiveState == ARCHIVE_STATE_INACTIVE) {
                   if ((this->m_handleManager).m_numAllocated == 0xffe) {
-                    param_14 = PARTICLE_SYSTEM_INVALID_HANDLE;
+                    restoredParticleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
                   }
                   else {
                     if (0xfff < (this->m_handleManager).m_freelistDequeue) {
@@ -2884,28 +2888,29 @@ LAB_1427ae917:
                                          "m_freelistDequeue doesn\'t index PARTICLE_SYSTEM_COUNT_MAX\n\t%i not in [0, %i)"
                                         );
                     }
-                    PVar7 = (this->m_handleManager).m_freelistDequeue;
-                    uVar13 = g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum]
-                             [PVar7].__all32;
-                    g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar7].
-                    __all32 = (uVar13 & 0xfffff000) + 0x1000 | uVar13 & 0xfff;
-                    uVar13 = (this->m_handleManager).m_localClientNum;
-                    param_14 = (g_particleSystemsGeneration[uVar13]
-                                [(this->m_handleManager).m_freelistDequeue].__all32 ^ PVar7) & 0xfff
-                               ^ g_particleSystemsGeneration[uVar13]
-                                 [(this->m_handleManager).m_freelistDequeue].__all32;
-                    if ((g_particleSystemsGeneration[uVar13][param_14 & 0xfff].__all32 & 0xfff) !=
-                        (param_14 & 0xfff)) {
+                    PVar6 = (this->m_handleManager).m_freelistDequeue;
+                    uVar12 = g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum]
+                             [PVar6].__all32;
+                    g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar6].
+                    __all32 = (uVar12 & 0xfffff000) + 0x1000 | uVar12 & 0xfff;
+                    uVar12 = (this->m_handleManager).m_localClientNum;
+                    restoredParticleSystem =
+                         (g_particleSystemsGeneration[uVar12]
+                          [(this->m_handleManager).m_freelistDequeue].__all32 ^ PVar6) & 0xfff ^
+                         g_particleSystemsGeneration[uVar12]
+                         [(this->m_handleManager).m_freelistDequeue].__all32;
+                    if ((g_particleSystemsGeneration[uVar12][restoredParticleSystem & 0xfff].__all32
+                        & 0xfff) != (restoredParticleSystem & 0xfff)) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                          ,0xa1,ASSERT_TYPE_ASSERT,
                                          "( ( g_particleSystemsGeneration[m_localClientNum][handleImpl._index]._index == handleImpl._index ) )"
                                          ,"( handleImpl._index ) = %u");
                     }
-                    uVar13 = *(uint *)(g_particleSystems[(this->m_handleManager).m_localClientNum] +
+                    uVar12 = *(uint *)(g_particleSystems[(this->m_handleManager).m_localClientNum] +
                                       (this->m_handleManager).m_freelistDequeue);
-                    (this->m_handleManager).m_freelistDequeue = uVar13;
-                    if (0xfff < uVar13) {
+                    (this->m_handleManager).m_freelistDequeue = uVar12;
+                    if (0xfff < uVar12) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                          ,0xa3,ASSERT_TYPE_ASSERT,
@@ -2914,8 +2919,8 @@ LAB_1427ae917:
                                          "m_freelistDequeue doesn\'t index PARTICLE_SYSTEM_COUNT_MAX\n\t%i not in [0, %i)"
                                         );
                     }
-                    puVar9 = &(this->m_handleManager).m_numAllocated;
-                    *puVar9 = *puVar9 + 1;
+                    puVar8 = &(this->m_handleManager).m_numAllocated;
+                    *puVar8 = *puVar8 + 1;
                   }
                 }
                 else {
@@ -2929,7 +2934,7 @@ LAB_1427ae917:
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                        ,0xae,ASSERT_TYPE_ASSERT,"(m_restoring)","%s");
                   }
-                  if ((param_14 & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
+                  if ((restoredParticleSystem & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                        ,0xaf,ASSERT_TYPE_ASSERT,"(handleImpl._index > 0)","%s");
@@ -2948,16 +2953,16 @@ LAB_1427ae917:
                                        "( m_freelistEnqueue ) = %u");
                   }
                   if (g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum]
-                      [param_14 & 0xfff].__all32 != param_14) {
+                      [restoredParticleSystem & 0xfff].__all32 != restoredParticleSystem) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                        ,0xb3,ASSERT_TYPE_ASSERT,
                                        "( ( g_particleSystemsGeneration[m_localClientNum][handleImpl._index].__all32 == handleImpl.__all32 ) )"
                                        ,"( handleImpl.__all32 ) = %u");
                   }
-                  puVar9 = &(this->m_handleManager).m_numAllocated;
-                  *puVar9 = *puVar9 + 1;
-                  if (param_14 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+                  puVar8 = &(this->m_handleManager).m_numAllocated;
+                  *puVar8 = *puVar8 + 1;
+                  if (restoredParticleSystem == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                        ,0x381,ASSERT_TYPE_ASSERT,
@@ -2966,21 +2971,22 @@ LAB_1427ae917:
                 }
               }
               else {
-                param_14 = PARTICLE_SYSTEM_INVALID_HANDLE;
+                restoredParticleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
               }
               UnlockHandleManager(this);
-              if (param_14 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+              if (restoredParticleSystem == PARTICLE_SYSTEM_INVALID_HANDLE) {
                 Com_PrintWarning(0x15,
                                  "Could not add particle system based off of def %s, time=%d. Max limit of %d running systems has been reached\n"
                                 );
-                ParticleSystemFree(param_1,pPVar10);
+                ParticleSystemFree(localClientNum,pPVar9);
                 goto LAB_1427ae0cb;
               }
-              bVar6 = ParticleSystem::Init
-                                (pPVar10,param_1,param_2,param_14,param_13,param_3,param_4,param_5,
-                                 param_6,param_7,param_8,param_9,param_10,param_11,param_12,
-                                 this->m_archiveState);
-              if (bVar6) {
+              bVar5 = ParticleSystem::Init
+                                (pPVar9,localClientNum,pSystemDef,restoredParticleSystem,
+                                 parentParticleSystem,emitterPos,emitterOrientationMat,spawnTimeMsec
+                                 ,particleSystemFlags,dobjHandle,boneIndex,boltOffset,pCamera,
+                                 pMarkSpawnData,boneName,this->m_archiveState);
+              if (bVar5) {
                 Sys_LockWrite(&this->m_handleManagerLock);
                 if (0xffd < (uint)this->m_numSystemsRunning) {
                     /* WARNING: Subroutine does not return */
@@ -2994,7 +3000,7 @@ LAB_1427ae917:
                                      ,0x3ac,ASSERT_TYPE_ASSERT,
                                      "(m_pSystems[m_numSystemsRunning] == nullptr)","%s");
                 }
-                this->m_pSystems[this->m_numSystemsRunning] = pPVar10;
+                this->m_pSystems[this->m_numSystemsRunning] = pPVar9;
                 this->m_numSystemsRunning = this->m_numSystemsRunning + 1;
                 UnlockHandleManager(this);
                 if ((this->m_handleManager).m_numAllocated == 0) {
@@ -3002,43 +3008,45 @@ LAB_1427ae917:
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                      ,0xdb,ASSERT_TYPE_ASSERT,"(!empty())","%s");
                 }
-                if ((param_14 & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
+                if ((restoredParticleSystem & 0xfff) == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                      ,0xdf,ASSERT_TYPE_ASSERT,"(handleImpl._index > 0)","%s");
                 }
-                g_particleSystems[(this->m_handleManager).m_localClientNum][param_14 & 0xfff] =
-                     pPVar10;
-                ParticleSystem::SetFirstUpdateOrPreRoll(pPVar10,param_10);
+                g_particleSystems[(this->m_handleManager).m_localClientNum]
+                [restoredParticleSystem & 0xfff] = pPVar9;
+                ParticleSystem::SetFirstUpdateOrPreRoll(pPVar9,pCamera);
                 if ((this->m_archiveState == ARCHIVE_STATE_RESTORING) &&
-                   (((byte)(char)pPVar10->m_flags >> 6 & 1) != 0)) {
-                  ParticleSystem::Stop(pPVar10);
+                   (((byte)(char)pPVar9->m_flags >> 6 & 1) != 0)) {
+                  ParticleSystem::Stop(pPVar9);
                 }
-                ParticleSystem::DisableEmittersForGameMode(pPVar10,GVar4,this->m_isHighPlayerCount);
-                if ((param_2->flags >> 0x17 & 1) != 0) {
+                ParticleSystem::DisableEmittersForGameMode
+                          (pPVar9,gameMode,this->m_isHighPlayerCount);
+                if ((pSystemDef->flags >> 0x17 & 1) != 0) {
                   ParticleSystem::ThermalOrNVGStateChanged
-                            (pPVar10,this->m_localPlayerThermalState,this->m_localPlayerNVGState,
-                             GVar4,this->m_isHighPlayerCount);
+                            (pPVar9,this->m_localPlayerThermalState,this->m_localPlayerNVGState,
+                             gameMode,this->m_isHighPlayerCount);
                 }
                 if ((this->m_localPlayerAltModeParticlesInUse != false) &&
-                   (pPVar11 = ParticleSystem::GetDef(pPVar10), (pPVar11->flags >> 0x16 & 1) != 0)) {
+                   (pPVar10 = ParticleSystem::GetDef(pPVar9), (pPVar10->flags >> 0x16 & 1) != 0)) {
                   ParticleSystem::EnableAltModeParticles
-                            (pPVar10,this->m_localPlayerAltModeParticlesState,
-                             this->m_standardModeGroupId,this->m_altModeGroupId,GVar4,
+                            (pPVar9,this->m_localPlayerAltModeParticlesState,
+                             this->m_standardModeGroupId,this->m_altModeGroupId,gameMode,
                              this->m_isHighPlayerCount);
                 }
                 goto LAB_1427ae0cd;
               }
               Sys_LockWrite(&this->m_handleManagerLock);
               if (this->m_archiveState == ARCHIVE_STATE_INACTIVE) {
-                ParticleSystemHandleManager::release(&this->m_handleManager,param_14);
+                ParticleSystemHandleManager::release(&this->m_handleManager,restoredParticleSystem);
               }
               else {
-                ParticleSystemHandleManager::releaseRestore(&this->m_handleManager,param_14);
+                ParticleSystemHandleManager::releaseRestore
+                          (&this->m_handleManager,restoredParticleSystem);
               }
               UnlockHandleManager(this);
-              ParticleSystemFree(param_1,pPVar10);
-              if (param_2->numEmitters < 1) goto LAB_1427ae0cb;
+              ParticleSystemFree(localClientNum,pPVar9);
+              if (pSystemDef->numEmitters < 1) goto LAB_1427ae0cb;
             }
             Com_PrintError(0x15,
                            "Could not allocate particle system based off of def %s, time=%d. Please increase PARTICLE_SYSTEM_POOL_SIZE.\n"
@@ -3050,19 +3058,19 @@ LAB_1427ae917:
         if (cVar1 == '\0') goto LAB_1427ae0cb;
         goto LAB_1427ae0af;
       }
-      lVar12 = lVar12 + 1;
-      puVar9 = puVar9 + 0x28;
-    } while (lVar12 < param_2->numEmitters);
+      lVar11 = lVar11 + 1;
+      puVar8 = puVar8 + 0x28;
+    } while (lVar11 < pSystemDef->numEmitters);
   }
   if ((particle_log_name->current).enabled != false) {
 LAB_1427ae0af:
     Com_Printf(0x15,"AddVFX: Failed %d, %s, %s\n");
   }
 LAB_1427ae0cb:
-  param_14 = PARTICLE_SYSTEM_INVALID_HANDLE;
+  restoredParticleSystem = PARTICLE_SYSTEM_INVALID_HANDLE;
 LAB_1427ae0cd:
   Sys_ProfEndNamedEvent();
-  return param_14;
+  return restoredParticleSystem;
 }
 
 
@@ -3191,16 +3199,18 @@ void __thiscall ParticleManager::UnlockCommandStreamProcess(ParticleManager *thi
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,vector3 *param_4,int param_5,ParticleSystemFlags param_6,uint param_7,uint param_8,
-          orientation_t *param_9,FxCamera *param_10,FxMarkSpawnData *param_11,scr_string_t param_12,
-          ParticleSystemHandle param_13)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,vector3 *emitterOrientationMat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,uint dobjHandle,uint boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData,
+          scr_string_t boneName,ParticleSystemHandle parentParticleSystem)
 
 {
   ParticleSystemHandle PVar1;
   
-  PVar1 = AddSystem(this,param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                    param_10,param_11,param_12,param_13,PARTICLE_SYSTEM_INVALID_HANDLE);
+  PVar1 = AddSystem(this,localClientNum,pSystemDef,emitterPos,emitterOrientationMat,spawnTimeMsec,
+                    particleSystemFlags,dobjHandle,boneIndex,boltOffset,pCamera,pMarkSpawnData,
+                    boneName,parentParticleSystem,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3228,16 +3238,17 @@ ParticleManager::AddSystem
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,vector3 *param_4,int param_5,ParticleSystemFlags param_6,uint param_7,uint param_8,
-          orientation_t *param_9,FxCamera *param_10,FxMarkSpawnData *param_11)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,vector3 *emitterOrientationMat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,uint dobjHandle,uint boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData)
 
 {
   ParticleSystemHandle PVar1;
   
-  PVar1 = AddSystem(this,param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                    param_10,param_11,0,PARTICLE_SYSTEM_INVALID_HANDLE,
-                    PARTICLE_SYSTEM_INVALID_HANDLE);
+  PVar1 = AddSystem(this,localClientNum,pSystemDef,emitterPos,emitterOrientationMat,spawnTimeMsec,
+                    particleSystemFlags,dobjHandle,boneIndex,boltOffset,pCamera,pMarkSpawnData,0,
+                    PARTICLE_SYSTEM_INVALID_HANDLE,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3265,16 +3276,16 @@ ParticleManager::AddSystem
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,vector3 *param_4,int param_5,ParticleSystemFlags param_6,FxCamera *param_7,
-          FxMarkSpawnData *param_8)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,vector3 *emitterOrientationMat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData)
 
 {
   ParticleSystemHandle PVar1;
   
-  PVar1 = AddSystem(this,param_1,param_2,param_3,param_4,param_5,param_6,0xfff,0xffff,
-                    (orientation_t *)0x0,param_7,param_8,0,PARTICLE_SYSTEM_INVALID_HANDLE,
-                    PARTICLE_SYSTEM_INVALID_HANDLE);
+  PVar1 = AddSystem(this,localClientNum,pSystemDef,emitterPos,emitterOrientationMat,spawnTimeMsec,
+                    particleSystemFlags,0xfff,0xffff,(orientation_t *)0x0,pCamera,pMarkSpawnData,0,
+                    PARTICLE_SYSTEM_INVALID_HANDLE,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3304,9 +3315,11 @@ ParticleManager::AddSystem
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,float4 *param_4,int param_5,ParticleSystemFlags param_6,uint param_7,uint param_8,
-          orientation_t *param_9,FxCamera *param_10,FxMarkSpawnData *param_11,scr_string_t param_12)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,float4 *emitterOrientationQuat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,uint dobjHandle,uint boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData,
+          scr_string_t boneName)
 
 {
   ParticleSystemHandle PVar1;
@@ -3318,14 +3331,14 @@ ParticleManager::AddSystem
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar2 = (param_4->v).m128_u64[0];
-  uVar3 = (param_4->v).m128_u64[1];
-  Float4UnitQuatToAxis((vector3 *)this,(float4 *)CONCAT44(in_register_00000014,param_1));
+  uVar2 = (emitterOrientationQuat->v).m128_u64[0];
+  uVar3 = (emitterOrientationQuat->v).m128_u64[1];
+  Float4UnitQuatToAxis((vector3 *)this,(float4 *)CONCAT44(in_register_00000014,localClientNum));
   local_78[0]._0_8_ = uVar2;
   local_78[0]._8_8_ = uVar3;
-  PVar1 = AddSystem(this,param_1,param_2,param_3,(vector3 *)local_78,param_5,param_6,param_7,param_8
-                    ,param_9,param_10,param_11,param_12,PARTICLE_SYSTEM_INVALID_HANDLE,
-                    PARTICLE_SYSTEM_INVALID_HANDLE);
+  PVar1 = AddSystem(this,localClientNum,pSystemDef,emitterPos,(vector3 *)local_78,spawnTimeMsec,
+                    particleSystemFlags,dobjHandle,boneIndex,boltOffset,pCamera,pMarkSpawnData,
+                    boneName,PARTICLE_SYSTEM_INVALID_HANDLE,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3355,9 +3368,10 @@ ParticleManager::AddSystem
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,float4 *param_4,int param_5,ParticleSystemFlags param_6,uint param_7,uint param_8,
-          orientation_t *param_9,FxCamera *param_10,FxMarkSpawnData *param_11)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,float4 *emitterOrientationQuat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,uint dobjHandle,uint boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData)
 
 {
   ParticleSystemHandle PVar1;
@@ -3369,14 +3383,14 @@ ParticleManager::AddSystem
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar2 = (param_4->v).m128_u64[0];
-  uVar3 = (param_4->v).m128_u64[1];
-  Float4UnitQuatToAxis((vector3 *)this,(float4 *)CONCAT44(in_register_00000014,param_1));
+  uVar2 = (emitterOrientationQuat->v).m128_u64[0];
+  uVar3 = (emitterOrientationQuat->v).m128_u64[1];
+  Float4UnitQuatToAxis((vector3 *)this,(float4 *)CONCAT44(in_register_00000014,localClientNum));
   local_78[0]._0_8_ = uVar2;
   local_78[0]._8_8_ = uVar3;
-  PVar1 = AddSystem(this,param_1,param_2,param_3,(vector3 *)local_78,param_5,param_6,param_7,param_8
-                    ,param_9,param_10,param_11,0,PARTICLE_SYSTEM_INVALID_HANDLE,
-                    PARTICLE_SYSTEM_INVALID_HANDLE);
+  PVar1 = AddSystem(this,localClientNum,pSystemDef,emitterPos,(vector3 *)local_78,spawnTimeMsec,
+                    particleSystemFlags,dobjHandle,boneIndex,boltOffset,pCamera,pMarkSpawnData,0,
+                    PARTICLE_SYSTEM_INVALID_HANDLE,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3406,9 +3420,9 @@ ParticleManager::AddSystem
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystem
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,float4 *param_3
-          ,float4 *param_4,int param_5,ParticleSystemFlags param_6,FxCamera *param_7,
-          FxMarkSpawnData *param_8)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          float4 *emitterPos,float4 *emitterOrientationQuat,int spawnTimeMsec,
+          ParticleSystemFlags particleSystemFlags,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData)
 
 {
   ParticleSystemHandle PVar1;
@@ -3420,14 +3434,14 @@ ParticleManager::AddSystem
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar2 = (param_4->v).m128_u64[0];
-  uVar3 = (param_4->v).m128_u64[1];
-  Float4UnitQuatToAxis((vector3 *)this,(float4 *)CONCAT44(in_register_00000014,param_1));
+  uVar2 = (emitterOrientationQuat->v).m128_u64[0];
+  uVar3 = (emitterOrientationQuat->v).m128_u64[1];
+  Float4UnitQuatToAxis((vector3 *)this,(float4 *)CONCAT44(in_register_00000014,localClientNum));
   local_78[0]._0_8_ = uVar2;
   local_78[0]._8_8_ = uVar3;
-  PVar1 = AddSystem(this,param_1,param_2,param_3,(vector3 *)local_78,param_5,param_6,0xfff,0xffff,
-                    (orientation_t *)0x0,param_7,param_8,0,PARTICLE_SYSTEM_INVALID_HANDLE,
-                    PARTICLE_SYSTEM_INVALID_HANDLE);
+  PVar1 = AddSystem(this,localClientNum,pSystemDef,emitterPos,(vector3 *)local_78,spawnTimeMsec,
+                    particleSystemFlags,0xfff,0xffff,(orientation_t *)0x0,pCamera,pMarkSpawnData,0,
+                    PARTICLE_SYSTEM_INVALID_HANDLE,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3457,14 +3471,15 @@ ParticleManager::AddSystem
 
 ParticleSystemHandle __thiscall
 ParticleManager::AddSystemByName
-          (ParticleManager *this,LocalClientNum_t param_1,char *param_2,float4 *param_3,
-          float4 *param_4,int param_5,ParticleSystemFlags param_6,FxMarkSpawnData *param_7)
+          (ParticleManager *this,LocalClientNum_t localClientNum,char *vfxName,float4 *emitterPos,
+          float4 *emitterOrientationQuat,int spawnTimeMsec,ParticleSystemFlags particleSystemFlags,
+          FxMarkSpawnData *pMarkSpawnData)
 
 {
   ParticleSystemHandle PVar1;
-  __m128 *p_Var2;
+  __m128 *outDef;
+  ulong64 uVar2;
   ulong64 uVar3;
-  ulong64 uVar4;
   undefined1 auStackY_138 [32];
   __m128 local_b8;
   ulong64 local_a8;
@@ -3473,25 +3488,25 @@ ParticleManager::AddSystemByName
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_2 == (char *)0x0) {
+  if (vfxName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x413,ASSERT_TYPE_ASSERT,"(vfxName)","%s");
   }
-  p_Var2 = &local_b8;
+  outDef = &local_b8;
   local_b8.m128_u64[0] = 0;
-  FX_LoadEffect(param_2,(FXRegisteredDef *)p_Var2->m128_u64);
-  uVar3 = (param_4->v).m128_u64[0];
-  uVar4 = (param_4->v).m128_u64[1];
-  Float4UnitQuatToAxis((vector3 *)param_2,(float4 *)p_Var2);
-  local_a8 = uVar3;
-  uStack_a0 = uVar4;
-  local_78[0]._0_8_ = uVar3;
-  local_78[0]._8_8_ = uVar4;
-  PVar1 = AddSystem(this,param_1,(ParticleSystemDef *)local_b8.m128_u64[0],param_3,
-                    (vector3 *)local_78,param_5,param_6,0xfff,0xffff,(orientation_t *)0x0,
-                    (FxCamera *)0x0,param_7,0,PARTICLE_SYSTEM_INVALID_HANDLE,
-                    PARTICLE_SYSTEM_INVALID_HANDLE);
+  FX_LoadEffect(vfxName,(FXRegisteredDef *)outDef->m128_u64);
+  uVar2 = (emitterOrientationQuat->v).m128_u64[0];
+  uVar3 = (emitterOrientationQuat->v).m128_u64[1];
+  Float4UnitQuatToAxis((vector3 *)vfxName,(float4 *)outDef);
+  local_a8 = uVar2;
+  uStack_a0 = uVar3;
+  local_78[0]._0_8_ = uVar2;
+  local_78[0]._8_8_ = uVar3;
+  PVar1 = AddSystem(this,localClientNum,(ParticleSystemDef *)local_b8.m128_u64[0],emitterPos,
+                    (vector3 *)local_78,spawnTimeMsec,particleSystemFlags,0xfff,0xffff,
+                    (orientation_t *)0x0,(FxCamera *)0x0,pMarkSpawnData,0,
+                    PARTICLE_SYSTEM_INVALID_HANDLE,PARTICLE_SYSTEM_INVALID_HANDLE);
   return PVar1;
 }
 
@@ -3517,10 +3532,10 @@ ParticleManager::AddSystemByName
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::KillSystem(ParticleManager *this,ParticleSystem *param_1)
+void __thiscall ParticleManager::KillSystem(ParticleManager *this,ParticleSystem *pSystem)
 
 {
-  KillSystemInternal(this,param_1,true);
+  KillSystemInternal(this,pSystem,true);
   return;
 }
 
@@ -3546,26 +3561,26 @@ void __thiscall ParticleManager::KillSystem(ParticleManager *this,ParticleSystem
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::KillSystem(ParticleManager *this,ParticleSystemHandle param_1)
+void __thiscall ParticleManager::KillSystem(ParticleManager *this,ParticleSystemHandle systemHandle)
 
 {
   ParticleSystemHandle PVar1;
-  ParticleSystem *pPVar2;
+  ParticleSystem *pSystem;
   
   PVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[(int)this->m_localClientNum][param_1 & 0xfff].__all32 == param_1)
-  {
-    PVar1 = param_1 & 0xfff;
+  if (g_particleSystemsGeneration[(int)this->m_localClientNum][systemHandle & 0xfff].__all32 ==
+      systemHandle) {
+    PVar1 = systemHandle & 0xfff;
   }
-  pPVar2 = (ParticleSystem *)0x0;
+  pSystem = (ParticleSystem *)0x0;
   if ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][PVar1]) {
-    pPVar2 = g_particleSystems[(int)this->m_localClientNum][PVar1];
+    pSystem = g_particleSystems[(int)this->m_localClientNum][PVar1];
   }
-  if (pPVar2 == (ParticleSystem *)0x0) {
+  if (pSystem == (ParticleSystem *)0x0) {
     Com_PrintWarning(0x15,"Trying to kill ParticleSystem using invalid handle\n");
     return;
   }
-  KillSystemInternal(this,pPVar2,true);
+  KillSystemInternal(this,pSystem,true);
   return;
 }
 
@@ -3592,45 +3607,45 @@ void __thiscall ParticleManager::KillSystem(ParticleManager *this,ParticleSystem
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::KillLoopedFxEntSystem(ParticleManager *this,ParticleSystem *param_1)
+ParticleManager::KillLoopedFxEntSystem(ParticleManager *this,ParticleSystem *pSystem)
 
 {
   int iVar1;
-  ParticleSystem *this_00;
+  ParticleSystem *pSystem_00;
   uint uVar2;
-  ParticleSystemHandle PVar3;
-  FxSystem *pFVar4;
-  uint uVar5;
-  longlong lVar6;
+  ParticleSystemHandle handle;
+  FxSystem *fxSystem;
+  uint uVar3;
+  longlong lVar4;
   
-  pFVar4 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar4,0);
-  ValidateSystem(this,param_1);
-  if ((char)param_1->m_flags < '\0') {
-    ParticleSystem::GetDef(param_1);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
+  ValidateSystem(this,pSystem);
+  if ((char)pSystem->m_flags < '\0') {
+    ParticleSystem::GetDef(pSystem);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x438,ASSERT_TYPE_ASSERT,
                        "(!pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))",
                        "%s\n\tVFX ASSERT for effect: %s\n");
   }
-  if (((uint)(int)param_1->m_flags >> 0x16 & 1) == 0) {
-    ParticleSystem::GetDef(param_1);
+  if (((uint)(int)pSystem->m_flags >> 0x16 & 1) == 0) {
+    ParticleSystem::GetDef(pSystem);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x439,ASSERT_TYPE_ASSERT,
                        "(pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED ))",
                        "%s\n\tVFX ASSERT for effect: %s\n");
   }
-  uVar2 = ParticleSystem::GetLoopedFxEnt(param_1);
+  uVar2 = ParticleSystem::GetLoopedFxEnt(pSystem);
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar5 = 0;
+  uVar3 = 0;
   if (0 < iVar1) {
-    lVar6 = 0;
+    lVar4 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar5) {
+      if ((uint)this->m_numSystemsRunning <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -3642,65 +3657,65 @@ ParticleManager::KillLoopedFxEntSystem(ParticleManager *this,ParticleSystem *par
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar6] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar4] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = this->m_pSystems[lVar6];
-      if (((uint)(int)this_00->m_flags >> 0x16 & 1) != 0) {
-        if (this_00->m_loopedFxEnt == 0xffffffff) {
+      pSystem_00 = this->m_pSystems[lVar4];
+      if (((uint)(int)pSystem_00->m_flags >> 0x16 & 1) != 0) {
+        if (pSystem_00->m_loopedFxEnt == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h"
                              ,0xca,ASSERT_TYPE_ASSERT,
                              "(m_loopedFxEnt != PARTICLE_SYSTEM_INVALID_LOOPED_FX_ENT)","%s");
         }
-        if (this_00->m_loopedFxEnt == uVar2) {
-          if ((param_1 != this_00) && (-1 < (char)this_00->m_flags)) {
-            ParticleSystem::GetDef(this_00);
+        if (pSystem_00->m_loopedFxEnt == uVar2) {
+          if ((pSystem != pSystem_00) && (-1 < (char)pSystem_00->m_flags)) {
+            ParticleSystem::GetDef(pSystem_00);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x447,ASSERT_TYPE_ASSERT,
                                "(pSystem == pSystemInList || pSystemInList->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))"
                                ,"%s\n\tVFX ASSERT for effect: %s\n");
           }
-          if (((uint)(int)this_00->m_flags >> 0x16 & 1) == 0) {
-            ParticleSystem::GetDef(this_00);
+          if (((uint)(int)pSystem_00->m_flags >> 0x16 & 1) == 0) {
+            ParticleSystem::GetDef(pSystem_00);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x448,ASSERT_TYPE_ASSERT,
                                "(pSystemInList->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED ))",
                                "%s\n\tVFX ASSERT for effect: %s\n");
           }
-          this_00->m_flags = this_00->m_flags & ~PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
-          this_00->m_fxEnt = 0x7ff;
-          ValidateSystem(this,this_00);
-          if ((char)this_00->m_flags < '\0') {
-            ParticleSystem::GetDef(this_00);
+          pSystem_00->m_flags = pSystem_00->m_flags & ~PARTICLE_SYSTEM_FLAG_HAS_FX_ENT;
+          pSystem_00->m_fxEnt = 0x7ff;
+          ValidateSystem(this,pSystem_00);
+          if ((char)pSystem_00->m_flags < '\0') {
+            ParticleSystem::GetDef(pSystem_00);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x4aa,ASSERT_TYPE_ASSERT,
                                "(!pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))",
                                "%s\n\tVFX ASSERT for effect: %s\n");
           }
-          if (((byte)this_00->m_flags >> 5 & 1) == 0) {
-            this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
+          if (((byte)pSystem_00->m_flags >> 5 & 1) == 0) {
+            pSystem_00->m_flags = pSystem_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
             Sys_LockWrite(&this->m_handleManagerLock);
-            PVar3 = ParticleSystem::GetSystemHandle(this_00);
-            ParticleSystemHandleManager::incGeneration(&this->m_handleManager,PVar3);
+            handle = ParticleSystem::GetSystemHandle(pSystem_00);
+            ParticleSystemHandleManager::incGeneration(&this->m_handleManager,handle);
             UnlockHandleManager(this);
           }
         }
       }
-      uVar5 = uVar5 + 1;
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < iVar1);
+      uVar3 = uVar3 + 1;
+      lVar4 = lVar4 + 1;
+    } while (lVar4 < iVar1);
   }
-  if (((byte)(char)param_1->m_flags >> 5 & 1) != 0) {
-    FX_ThreadingCheck_Leave(pFVar4,0);
+  if (((byte)(char)pSystem->m_flags >> 5 & 1) != 0) {
+    FX_ThreadingCheck_Leave(fxSystem,0);
     return;
   }
-  ParticleSystem::GetDef(param_1);
+  ParticleSystem::GetDef(pSystem);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                      0x44f,ASSERT_TYPE_ASSERT,
@@ -3730,11 +3745,11 @@ ParticleManager::KillLoopedFxEntSystem(ParticleManager *this,ParticleSystem *par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::StopSystem(ParticleManager *this,ParticleSystem *param_1)
+void __thiscall ParticleManager::StopSystem(ParticleManager *this,ParticleSystem *pSystem)
 
 {
-  ValidateSystem(this,param_1);
-  param_1->m_flags = param_1->m_flags | PARTICLE_SYSTEM_FLAG_STOP_PENDING;
+  ValidateSystem(this,pSystem);
+  pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_STOP_PENDING;
   return;
 }
 
@@ -3760,27 +3775,27 @@ void __thiscall ParticleManager::StopSystem(ParticleManager *this,ParticleSystem
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::StopSystem(ParticleManager *this,ParticleSystemHandle param_1)
+void __thiscall ParticleManager::StopSystem(ParticleManager *this,ParticleSystemHandle systemHandle)
 
 {
   ParticleSystemHandle PVar1;
-  ParticleSystem *pPVar2;
+  ParticleSystem *pSystem;
   
   PVar1 = PARTICLE_SYSTEM_INVALID_HANDLE;
-  if (g_particleSystemsGeneration[(int)this->m_localClientNum][param_1 & 0xfff].__all32 == param_1)
-  {
-    PVar1 = param_1 & 0xfff;
+  if (g_particleSystemsGeneration[(int)this->m_localClientNum][systemHandle & 0xfff].__all32 ==
+      systemHandle) {
+    PVar1 = systemHandle & 0xfff;
   }
-  pPVar2 = (ParticleSystem *)0x0;
+  pSystem = (ParticleSystem *)0x0;
   if ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][PVar1]) {
-    pPVar2 = g_particleSystems[(int)this->m_localClientNum][PVar1];
+    pSystem = g_particleSystems[(int)this->m_localClientNum][PVar1];
   }
-  if (pPVar2 == (ParticleSystem *)0x0) {
+  if (pSystem == (ParticleSystem *)0x0) {
     Com_PrintWarning(0x15,"Trying to stop ParticleSystem using invalid handle\n");
     return;
   }
-  ValidateSystem(this,pPVar2);
-  pPVar2->m_flags = pPVar2->m_flags | PARTICLE_SYSTEM_FLAG_STOP_PENDING;
+  ValidateSystem(this,pSystem);
+  pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_STOP_PENDING;
   return;
 }
 
@@ -3808,7 +3823,8 @@ void __thiscall ParticleManager::StopSystem(ParticleManager *this,ParticleSystem
 
 ParticleSystem * __thiscall
 ParticleManager::FindBoltedSystemInternal
-          (ParticleManager *this,int param_1,ParticleSystemDef *param_2,uint param_3,uint param_4)
+          (ParticleManager *this,int numSystemsRunning,ParticleSystemDef *pSystemDef,uint dobjHandle
+          ,uint boneIndex)
 
 {
   uint uVar1;
@@ -3816,13 +3832,13 @@ ParticleManager::FindBoltedSystemInternal
   uint uVar3;
   longlong lVar4;
   
-  if (param_2 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x48b,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
   }
   uVar3 = 0;
-  if (0 < param_1) {
+  if (0 < numSystemsRunning) {
     lVar4 = 0;
     do {
       if ((uint)this->m_numSystemsRunning <= uVar3) {
@@ -3849,15 +3865,15 @@ ParticleManager::FindBoltedSystemInternal
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h"
                              ,0xc1,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
         }
-        if (((pPVar2->m_pSystemDef == param_2) &&
-            (uVar1 = (pPVar2->m_bolt)._padding_, (uVar1 & 0xfff) == param_3)) &&
-           ((uVar1 >> 0xe & 0xffff) == param_4)) {
+        if (((pPVar2->m_pSystemDef == pSystemDef) &&
+            (uVar1 = (pPVar2->m_bolt)._padding_, (uVar1 & 0xfff) == dobjHandle)) &&
+           ((uVar1 >> 0xe & 0xffff) == boneIndex)) {
           return pPVar2;
         }
       }
       uVar3 = uVar3 + 1;
       lVar4 = lVar4 + 8;
-    } while ((int)uVar3 < param_1);
+    } while ((int)uVar3 < numSystemsRunning);
   }
   return (ParticleSystem *)0x0;
 }
@@ -3885,28 +3901,28 @@ ParticleManager::FindBoltedSystemInternal
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::KillSystemInternal(ParticleManager *this,ParticleSystem *param_1,bool param_2)
+ParticleManager::KillSystemInternal(ParticleManager *this,ParticleSystem *pSystem,bool lock)
 
 {
-  ParticleSystemHandle PVar1;
+  ParticleSystemHandle handle;
   
-  ValidateSystem(this,param_1);
-  if ((char)param_1->m_flags < '\0') {
-    ParticleSystem::GetDef(param_1);
+  ValidateSystem(this,pSystem);
+  if ((char)pSystem->m_flags < '\0') {
+    ParticleSystem::GetDef(pSystem);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x4aa,ASSERT_TYPE_ASSERT,
                        "(!pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))",
                        "%s\n\tVFX ASSERT for effect: %s\n");
   }
-  if (((byte)param_1->m_flags >> 5 & 1) == 0) {
-    param_1->m_flags = param_1->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
-    if (param_2) {
+  if (((byte)pSystem->m_flags >> 5 & 1) == 0) {
+    pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
+    if (lock) {
       Sys_LockWrite(&this->m_handleManagerLock);
     }
-    PVar1 = ParticleSystem::GetSystemHandle(param_1);
-    ParticleSystemHandleManager::incGeneration(&this->m_handleManager,PVar1);
-    if (param_2) {
+    handle = ParticleSystem::GetSystemHandle(pSystem);
+    ParticleSystemHandleManager::incGeneration(&this->m_handleManager,handle);
+    if (lock) {
       UnlockHandleManager(this);
     }
   }
@@ -3936,25 +3952,25 @@ ParticleManager::KillSystemInternal(ParticleManager *this,ParticleSystem *param_
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::EnableAllSystemsOnDObj(ParticleManager *this,uint param_1,bool param_2)
+ParticleManager::EnableAllSystemsOnDObj(ParticleManager *this,uint dobjHandle,bool bEnable)
 
 {
   int iVar1;
   ParticleSystem *pPVar2;
-  FxSystem *pFVar3;
-  longlong lVar4;
-  uint uVar5;
+  FxSystem *fxSystem;
+  longlong lVar3;
+  uint uVar4;
   
-  pFVar3 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar3,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar5 = 0;
+  uVar4 = 0;
   if (0 < iVar1) {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar5) {
+      if ((uint)this->m_numSystemsRunning <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -3966,26 +3982,26 @@ ParticleManager::EnableAllSystemsOnDObj(ParticleManager *this,uint param_1,bool 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar4] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar3] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      pPVar2 = this->m_pSystems[lVar4];
+      pPVar2 = this->m_pSystems[lVar3];
       if (((pPVar2->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED) != PARTICLE_SYSTEM_FLAG_NONE) &&
-         (((pPVar2->m_bolt)._padding_ & 0xfffU) == param_1)) {
-        if (param_2) {
+         (((pPVar2->m_bolt)._padding_ & 0xfffU) == dobjHandle)) {
+        if (bEnable) {
           pPVar2->m_flags = pPVar2->m_flags & ~PARTICLE_SYSTEM_FLAG_DISABLE;
         }
         else {
           pPVar2->m_flags = pPVar2->m_flags | PARTICLE_SYSTEM_FLAG_DISABLE;
         }
       }
-      uVar5 = uVar5 + 1;
-      lVar4 = lVar4 + 1;
-    } while (lVar4 < iVar1);
+      uVar4 = uVar4 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < iVar1);
   }
-  FX_ThreadingCheck_Leave(pFVar3,0);
+  FX_ThreadingCheck_Leave(fxSystem,0);
   return;
 }
 
@@ -4012,25 +4028,25 @@ ParticleManager::EnableAllSystemsOnDObj(ParticleManager *this,uint param_1,bool 
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::EnableDrawForAllSystemsOnDObj(ParticleManager *this,uint param_1,bool param_2)
+ParticleManager::EnableDrawForAllSystemsOnDObj(ParticleManager *this,uint dobjHandle,bool bDraw)
 
 {
   int iVar1;
   ParticleSystem *pPVar2;
-  FxSystem *pFVar3;
-  longlong lVar4;
-  uint uVar5;
+  FxSystem *fxSystem;
+  longlong lVar3;
+  uint uVar4;
   
-  pFVar3 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar3,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar5 = 0;
+  uVar4 = 0;
   if (0 < iVar1) {
-    lVar4 = 0;
+    lVar3 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar5) {
+      if ((uint)this->m_numSystemsRunning <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4042,26 +4058,26 @@ ParticleManager::EnableDrawForAllSystemsOnDObj(ParticleManager *this,uint param_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar4] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar3] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      pPVar2 = this->m_pSystems[lVar4];
+      pPVar2 = this->m_pSystems[lVar3];
       if (((pPVar2->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED) != PARTICLE_SYSTEM_FLAG_NONE) &&
-         (((pPVar2->m_bolt)._padding_ & 0xfffU) == param_1)) {
-        if (param_2) {
+         (((pPVar2->m_bolt)._padding_ & 0xfffU) == dobjHandle)) {
+        if (bDraw) {
           pPVar2->m_flags = pPVar2->m_flags & ~PARTICLE_SYSTEM_FLAG_DO_NOT_DRAW;
         }
         else {
           pPVar2->m_flags = pPVar2->m_flags | PARTICLE_SYSTEM_FLAG_DO_NOT_DRAW;
         }
       }
-      uVar5 = uVar5 + 1;
-      lVar4 = lVar4 + 1;
-    } while (lVar4 < iVar1);
+      uVar4 = uVar4 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < iVar1);
   }
-  FX_ThreadingCheck_Leave(pFVar3,0);
+  FX_ThreadingCheck_Leave(fxSystem,0);
   return;
 }
 
@@ -4088,20 +4104,20 @@ ParticleManager::EnableDrawForAllSystemsOnDObj(ParticleManager *this,uint param_
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::KillAllSystemsOnDObjImmediate(ParticleManager *this,uint param_1,bool param_2)
+ParticleManager::KillAllSystemsOnDObjImmediate(ParticleManager *this,uint dobjHandle,bool lock)
 
 {
-  ParticleSystem *pPVar1;
-  longlong lVar2;
-  uint uVar3;
-  bool bVar4;
+  ParticleSystem *pSystem;
+  longlong lVar1;
+  uint uVar2;
+  bool bVar3;
   
-  uVar3 = 0;
+  uVar2 = 0;
   if (0 < this->m_numSystemsRunning) {
-    bVar4 = this->m_numSystemsRunning != 0;
-    lVar2 = 0;
+    bVar3 = this->m_numSystemsRunning != 0;
+    lVar1 = 0;
     do {
-      if (!bVar4) {
+      if (!bVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4113,22 +4129,22 @@ ParticleManager::KillAllSystemsOnDObjImmediate(ParticleManager *this,uint param_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (*(longlong *)(lVar2 + (longlong)this->m_pSystems) == 0) {
+      if (*(longlong *)(lVar1 + (longlong)this->m_pSystems) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      pPVar1 = *(ParticleSystem **)(lVar2 + (longlong)this->m_pSystems);
-      if ((((pPVar1->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED) != PARTICLE_SYSTEM_FLAG_NONE) &&
-          (((pPVar1->m_bolt)._padding_ & 0xfffU) == param_1)) &&
-         ((pPVar1->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD)) ==
+      pSystem = *(ParticleSystem **)(lVar1 + (longlong)this->m_pSystems);
+      if ((((pSystem->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED) != PARTICLE_SYSTEM_FLAG_NONE) &&
+          (((pSystem->m_bolt)._padding_ & 0xfffU) == dobjHandle)) &&
+         ((pSystem->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD)) ==
           PARTICLE_SYSTEM_FLAG_NONE)) {
-        KillSystemInternal(this,pPVar1,param_2);
+        KillSystemInternal(this,pSystem,lock);
       }
-      uVar3 = uVar3 + 1;
-      lVar2 = lVar2 + 8;
-      bVar4 = uVar3 < (uint)this->m_numSystemsRunning;
-    } while ((int)uVar3 < this->m_numSystemsRunning);
+      uVar2 = uVar2 + 1;
+      lVar1 = lVar1 + 8;
+      bVar3 = uVar2 < (uint)this->m_numSystemsRunning;
+    } while ((int)uVar2 < this->m_numSystemsRunning);
   }
   return;
 }
@@ -4155,13 +4171,13 @@ ParticleManager::KillAllSystemsOnDObjImmediate(ParticleManager *this,uint param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::KillAllSystemsOnDObj(ParticleManager *this,uint param_1)
+void __thiscall ParticleManager::KillAllSystemsOnDObj(ParticleManager *this,uint dobjHandle)
 
 {
   ushort local_res18 [8];
   
   LockCommandStreamAdd(this);
-  local_res18[0] = truncate_cast<unsigned_short,unsigned_int>(param_1);
+  local_res18[0] = truncate_cast<unsigned_short,unsigned_int>(dobjHandle);
   AddCmd(this,KillAllSystemsOnDObjCmd,local_res18);
   return;
 }
@@ -4190,21 +4206,21 @@ void __thiscall ParticleManager::KillAllSystemsOnDObj(ParticleManager *this,uint
 
 ParticleSystem * __thiscall
 ParticleManager::FindBoltedSystem
-          (ParticleManager *this,ParticleSystemDef *param_1,uint param_2,uint param_3)
+          (ParticleManager *this,ParticleSystemDef *pSystemDef,uint dobjHandle,uint boneIndex)
 
 {
-  int iVar1;
-  FxSystem *pFVar2;
-  ParticleSystem *pPVar3;
+  int numSystemsRunning;
+  FxSystem *fxSystem;
+  ParticleSystem *pPVar1;
   
-  pFVar2 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar2,2);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,2);
   LockReadHandleManager(this);
-  iVar1 = this->m_numSystemsRunning;
+  numSystemsRunning = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  pPVar3 = FindBoltedSystemInternal(this,iVar1,param_1,param_2,param_3);
-  FX_ThreadingCheck_Leave(pFVar2,2);
-  return pPVar3;
+  pPVar1 = FindBoltedSystemInternal(this,numSystemsRunning,pSystemDef,dobjHandle,boneIndex);
+  FX_ThreadingCheck_Leave(fxSystem,2);
+  return pPVar1;
 }
 
 
@@ -4231,7 +4247,7 @@ ParticleManager::FindBoltedSystem
 
 void __thiscall
 ParticleManager::StopBoltedSystem
-          (ParticleManager *this,ParticleSystemDef *param_1,uint param_2,uint param_3)
+          (ParticleManager *this,ParticleSystemDef *pSystemDef,uint dobjHandle,uint boneIndex)
 
 {
   ParticleSystemDef *local_18;
@@ -4240,9 +4256,9 @@ ParticleManager::StopBoltedSystem
   undefined1 local_c;
   
   LockCommandStreamAdd(this);
-  local_18 = param_1;
-  local_10 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  local_e = truncate_cast<unsigned_short,unsigned_int>(param_2);
+  local_18 = pSystemDef;
+  local_10 = truncate_cast<unsigned_short,unsigned_int>(boneIndex);
+  local_e = truncate_cast<unsigned_short,unsigned_int>(dobjHandle);
   local_c = 1;
   AddCmd(this,KillOrStopBoltedSystemCmd,&local_18);
   return;
@@ -4272,7 +4288,7 @@ ParticleManager::StopBoltedSystem
 
 void __thiscall
 ParticleManager::KillBoltedSystem
-          (ParticleManager *this,ParticleSystemDef *param_1,uint param_2,uint param_3)
+          (ParticleManager *this,ParticleSystemDef *pSystemDef,uint dobjHandle,uint boneIndex)
 
 {
   ParticleSystemDef *local_18;
@@ -4280,15 +4296,15 @@ ParticleManager::KillBoltedSystem
   ushort local_e;
   undefined1 local_c;
   
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x532,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
   }
   LockCommandStreamAdd(this);
-  local_18 = param_1;
-  local_10 = truncate_cast<unsigned_short,unsigned_int>(param_3);
-  local_e = truncate_cast<unsigned_short,unsigned_int>(param_2);
+  local_18 = pSystemDef;
+  local_10 = truncate_cast<unsigned_short,unsigned_int>(boneIndex);
+  local_e = truncate_cast<unsigned_short,unsigned_int>(dobjHandle);
   local_c = 0;
   AddCmd(this,KillOrStopBoltedSystemCmd,&local_18);
   return;
@@ -4318,35 +4334,36 @@ ParticleManager::KillBoltedSystem
 
 bool __thiscall
 ParticleManager::TransferBoltFromPredictedEntToCEnt
-          (ParticleManager *this,ParticleSystemDef *param_1,int param_2,int param_3,int param_4)
+          (ParticleManager *this,ParticleSystemDef *pSystemDef,int predictedEntIdx,int boneIndex,
+          int centNum)
 
 {
   int iVar1;
   uint uVar2;
   ParticleSystem *this_00;
-  FxSystem *pFVar3;
-  uint uVar4;
-  bool bVar5;
-  longlong lVar6;
+  FxSystem *fxSystem;
+  uint uVar3;
+  bool bVar4;
+  longlong lVar5;
   bool local_res8;
   
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x543,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
   }
-  pFVar3 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar3,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   local_res8 = false;
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar4 = 0;
-  bVar5 = false;
+  uVar3 = 0;
+  bVar4 = false;
   if (0 < iVar1) {
-    lVar6 = 0;
+    lVar5 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar4) {
+      if ((uint)this->m_numSystemsRunning <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4358,32 +4375,33 @@ ParticleManager::TransferBoltFromPredictedEntToCEnt
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar6] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar5] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = this->m_pSystems[lVar6];
+      this_00 = this->m_pSystems[lVar5];
       if (((uint)this_00->m_flags & 0x20000001) == 0x20000001) {
         if (this_00->m_pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h"
                              ,0xc1,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
         }
-        if (((this_00->m_pSystemDef == param_1) &&
-            (uVar2 = (this_00->m_bolt)._padding_, (uVar2 & 0xfff) == param_2)) &&
-           ((uVar2 >> 0xe & 0xffff) == param_3)) {
-          ParticleSystem::TransferBoltFromPredictedEntToCEnt(this_00,param_2,param_3,param_4);
+        if (((this_00->m_pSystemDef == pSystemDef) &&
+            (uVar2 = (this_00->m_bolt)._padding_, (uVar2 & 0xfff) == predictedEntIdx)) &&
+           ((uVar2 >> 0xe & 0xffff) == boneIndex)) {
+          ParticleSystem::TransferBoltFromPredictedEntToCEnt
+                    (this_00,predictedEntIdx,boneIndex,centNum);
           local_res8 = true;
         }
       }
-      uVar4 = uVar4 + 1;
-      lVar6 = lVar6 + 1;
-      bVar5 = local_res8;
-    } while (lVar6 < iVar1);
+      uVar3 = uVar3 + 1;
+      lVar5 = lVar5 + 1;
+      bVar4 = local_res8;
+    } while (lVar5 < iVar1);
   }
-  FX_ThreadingCheck_Leave(pFVar3,0);
-  return bVar5;
+  FX_ThreadingCheck_Leave(fxSystem,0);
+  return bVar4;
 }
 
 
@@ -4410,18 +4428,18 @@ ParticleManager::TransferBoltFromPredictedEntToCEnt
 
 void __thiscall
 ParticleManager::KillSystemDefNewerThan
-          (ParticleManager *this,ParticleSystemDef *param_1,int param_2)
+          (ParticleManager *this,ParticleSystemDef *pSystemDef,int time)
 
 {
   int iVar1;
-  ParticleSystem *this_00;
+  ParticleSystem *pSystem;
   bool bVar2;
-  ParticleSystemHandle PVar3;
-  FxSystem *pFVar4;
-  longlong lVar5;
-  uint uVar6;
+  ParticleSystemHandle handle;
+  FxSystem *fxSystem;
+  longlong lVar3;
+  uint uVar4;
   
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x573,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
@@ -4432,16 +4450,16 @@ ParticleManager::KillSystemDefNewerThan
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x574,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pFVar4 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar4,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar6 = 0;
+  uVar4 = 0;
   if (0 < iVar1) {
-    lVar5 = 0;
+    lVar3 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar6) {
+      if ((uint)this->m_numSystemsRunning <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4453,40 +4471,40 @@ ParticleManager::KillSystemDefNewerThan
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar5] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar3] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = this->m_pSystems[lVar5];
-      if (this_00->m_pSystemDef == (ParticleSystemDef *)0x0) {
+      pSystem = this->m_pSystems[lVar3];
+      if (pSystem->m_pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
                            0xc1,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
       }
-      if ((this_00->m_pSystemDef == param_1) && (param_2 <= this_00->m_spawnTime)) {
-        ValidateSystem(this,this_00);
-        if ((char)this_00->m_flags < '\0') {
-          ParticleSystem::GetDef(this_00);
+      if ((pSystem->m_pSystemDef == pSystemDef) && (time <= pSystem->m_spawnTime)) {
+        ValidateSystem(this,pSystem);
+        if ((char)pSystem->m_flags < '\0') {
+          ParticleSystem::GetDef(pSystem);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x4aa,ASSERT_TYPE_ASSERT,
                              "(!pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))",
                              "%s\n\tVFX ASSERT for effect: %s\n");
         }
-        if (((byte)this_00->m_flags >> 5 & 1) == 0) {
-          this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
+        if (((byte)pSystem->m_flags >> 5 & 1) == 0) {
+          pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
           Sys_LockWrite(&this->m_handleManagerLock);
-          PVar3 = ParticleSystem::GetSystemHandle(this_00);
-          ParticleSystemHandleManager::incGeneration(&this->m_handleManager,PVar3);
+          handle = ParticleSystem::GetSystemHandle(pSystem);
+          ParticleSystemHandleManager::incGeneration(&this->m_handleManager,handle);
           UnlockHandleManager(this);
         }
       }
-      uVar6 = uVar6 + 1;
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < iVar1);
+      uVar4 = uVar4 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < iVar1);
   }
-  FX_ThreadingCheck_Leave(pFVar4,0);
+  FX_ThreadingCheck_Leave(fxSystem,0);
   return;
 }
 
@@ -4514,22 +4532,22 @@ ParticleManager::KillSystemDefNewerThan
 
 void __thiscall
 ParticleManager::UnlinkFxEntInternal
-          (ParticleManager *this,LocalClientNum_t param_1,ParticleSystem *param_2)
+          (ParticleManager *this,LocalClientNum_t localClientNum,ParticleSystem *pSystem)
 
 {
-  if (-1 < (char)param_2->m_flags) {
+  if (-1 < (char)pSystem->m_flags) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x586,ASSERT_TYPE_ASSERT,
                        "(pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))","%s");
   }
-  if (0x7fe < param_2->m_fxEnt) {
+  if (0x7fe < pSystem->m_fxEnt) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x589,ASSERT_TYPE_ASSERT,"(unsigned)( fxEnt ) < (unsigned)( ENTITYNUM_NONE )"
                        ,"fxEnt doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
   }
-  FX_OnParticleSystemKilledEarly(param_1,param_2->m_fxEnt,param_2);
+  FX_OnParticleSystemKilledEarly(localClientNum,pSystem->m_fxEnt,pSystem);
   return;
 }
 
@@ -4555,27 +4573,28 @@ ParticleManager::UnlinkFxEntInternal
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::OnKillcamTransition(ParticleManager *this,LocalClientNum_t param_1)
+void __thiscall
+ParticleManager::OnKillcamTransition(ParticleManager *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   ParticleSystem *this_00;
-  ParticleSystemHandle PVar2;
-  FxSystem *pFVar3;
-  ParticleSystemDef *pPVar4;
-  longlong lVar5;
-  uint uVar6;
+  ParticleSystemHandle handle;
+  FxSystem *fxSystem;
+  ParticleSystemDef *pPVar2;
+  longlong lVar3;
+  uint uVar4;
   
-  pFVar3 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar3,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar6 = 0;
+  uVar4 = 0;
   if (0 < iVar1) {
-    lVar5 = 0;
+    lVar3 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar6) {
+      if ((uint)this->m_numSystemsRunning <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4587,21 +4606,21 @@ void __thiscall ParticleManager::OnKillcamTransition(ParticleManager *this,Local
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar5] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar3] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = this->m_pSystems[lVar5];
+      this_00 = this->m_pSystems[lVar3];
       if (this_00 == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x597,ASSERT_TYPE_ASSERT,"(pSystem)","%s");
       }
-      if ((this_00->m_localClientNum == param_1) &&
-         (pPVar4 = ParticleSystem::GetDef(this_00), (pPVar4->flags >> 0xb & 1) != 0)) {
+      if ((this_00->m_localClientNum == localClientNum) &&
+         (pPVar2 = ParticleSystem::GetDef(this_00), (pPVar2->flags >> 0xb & 1) != 0)) {
         if ((char)this_00->m_flags < '\0') {
-          UnlinkFxEntInternal(this,param_1,this_00);
+          UnlinkFxEntInternal(this,localClientNum,this_00);
         }
         ValidateSystem(this,this_00);
         if ((char)this_00->m_flags < '\0') {
@@ -4615,16 +4634,16 @@ void __thiscall ParticleManager::OnKillcamTransition(ParticleManager *this,Local
         if (((byte)this_00->m_flags >> 5 & 1) == 0) {
           this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
           Sys_LockWrite(&this->m_handleManagerLock);
-          PVar2 = ParticleSystem::GetSystemHandle(this_00);
-          ParticleSystemHandleManager::incGeneration(&this->m_handleManager,PVar2);
+          handle = ParticleSystem::GetSystemHandle(this_00);
+          ParticleSystemHandleManager::incGeneration(&this->m_handleManager,handle);
           UnlockHandleManager(this);
         }
       }
-      uVar6 = uVar6 + 1;
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < iVar1);
+      uVar4 = uVar4 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < iVar1);
   }
-  FX_ThreadingCheck_Leave(pFVar3,0);
+  FX_ThreadingCheck_Leave(fxSystem,0);
   return;
 }
 
@@ -4651,28 +4670,28 @@ void __thiscall ParticleManager::OnKillcamTransition(ParticleManager *this,Local
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::OnKillcamEntityTransition(ParticleManager *this,LocalClientNum_t param_1)
+ParticleManager::OnKillcamEntityTransition(ParticleManager *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   ParticleSystem *this_00;
-  ParticleSystemHandle PVar2;
-  FxSystem *pFVar3;
-  ParticleSystemDef *pPVar4;
-  longlong lVar5;
-  uint uVar6;
+  ParticleSystemHandle handle;
+  FxSystem *fxSystem;
+  ParticleSystemDef *pPVar2;
+  longlong lVar3;
+  uint uVar4;
   
-  pFVar3 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar3,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   this->m_localPlayerHasKillcamEntity = true;
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar6 = 0;
+  uVar4 = 0;
   if (0 < iVar1) {
-    lVar5 = 0;
+    lVar3 = 0;
     do {
-      if ((uint)this->m_numSystemsRunning <= uVar6) {
+      if ((uint)this->m_numSystemsRunning <= uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4684,21 +4703,21 @@ ParticleManager::OnKillcamEntityTransition(ParticleManager *this,LocalClientNum_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[lVar5] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[lVar3] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = this->m_pSystems[lVar5];
+      this_00 = this->m_pSystems[lVar3];
       if (this_00 == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x5b0,ASSERT_TYPE_ASSERT,"(pSystem)","%s");
       }
-      if ((this_00->m_localClientNum == param_1) &&
-         (pPVar4 = ParticleSystem::GetDef(this_00), (pPVar4->flags >> 0x11 & 1) != 0)) {
+      if ((this_00->m_localClientNum == localClientNum) &&
+         (pPVar2 = ParticleSystem::GetDef(this_00), (pPVar2->flags >> 0x11 & 1) != 0)) {
         if ((char)this_00->m_flags < '\0') {
-          UnlinkFxEntInternal(this,param_1,this_00);
+          UnlinkFxEntInternal(this,localClientNum,this_00);
         }
         ValidateSystem(this,this_00);
         if ((char)this_00->m_flags < '\0') {
@@ -4712,16 +4731,16 @@ ParticleManager::OnKillcamEntityTransition(ParticleManager *this,LocalClientNum_
         if (((byte)this_00->m_flags >> 5 & 1) == 0) {
           this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
           Sys_LockWrite(&this->m_handleManagerLock);
-          PVar2 = ParticleSystem::GetSystemHandle(this_00);
-          ParticleSystemHandleManager::incGeneration(&this->m_handleManager,PVar2);
+          handle = ParticleSystem::GetSystemHandle(this_00);
+          ParticleSystemHandleManager::incGeneration(&this->m_handleManager,handle);
           UnlockHandleManager(this);
         }
       }
-      uVar6 = uVar6 + 1;
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < iVar1);
+      uVar4 = uVar4 + 1;
+      lVar3 = lVar3 + 1;
+    } while (lVar3 < iVar1);
   }
-  FX_ThreadingCheck_Leave(pFVar3,0);
+  FX_ThreadingCheck_Leave(fxSystem,0);
   return;
 }
 
@@ -4747,27 +4766,27 @@ ParticleManager::OnKillcamEntityTransition(ParticleManager *this,LocalClientNum_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool param_1)
+void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool immediateKill)
 
 {
   uint uVar1;
-  ParticleSystem *this_00;
+  ParticleSystem *pSystem;
   ParticleSystemHandle PVar2;
-  FxSystem *pFVar3;
-  ParticleSystemHandle PVar4;
-  uint uVar5;
-  longlong lVar6;
-  bool bVar7;
+  FxSystem *fxSystem;
+  ParticleSystemHandle PVar3;
+  uint uVar4;
+  longlong lVar5;
+  bool bVar6;
   
-  pFVar3 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar3,0);
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
   Sys_LockWrite(&this->m_handleManagerLock);
-  uVar5 = 0;
+  uVar4 = 0;
   if (0 < this->m_numSystemsRunning) {
-    lVar6 = 0;
-    bVar7 = this->m_numSystemsRunning != 0;
+    lVar5 = 0;
+    bVar6 = this->m_numSystemsRunning != 0;
     do {
-      if (!bVar7) {
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4779,23 +4798,23 @@ void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool par
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (*(longlong *)(lVar6 + (longlong)this->m_pSystems) == 0) {
+      if (*(longlong *)(lVar5 + (longlong)this->m_pSystems) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = *(ParticleSystem **)(lVar6 + (longlong)this->m_pSystems);
-      ValidateSystem(this,this_00);
-      if (param_1) {
-        ValidateSystem(this,this_00);
-        PVar2 = ParticleSystem::GetSystemHandle(this_00);
-        ParticleSystem::StopImpactMarks(this_00);
-        ParticleSystem::~ParticleSystem(this_00);
-        ParticleSystemFree(this->m_localClientNum,this_00);
+      pSystem = *(ParticleSystem **)(lVar5 + (longlong)this->m_pSystems);
+      ValidateSystem(this,pSystem);
+      if (immediateKill) {
+        ValidateSystem(this,pSystem);
+        PVar2 = ParticleSystem::GetSystemHandle(pSystem);
+        ParticleSystem::StopImpactMarks(pSystem);
+        ParticleSystem::~ParticleSystem(pSystem);
+        ParticleSystemFree(this->m_localClientNum,pSystem);
         ParticleSystemHandleManager::release(&this->m_handleManager,PVar2);
       }
       else {
-        if (this_00->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
+        if (pSystem->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h"
                              ,0xc4,ASSERT_TYPE_ASSERT,
@@ -4806,14 +4825,14 @@ void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool par
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                              ,0xbd,ASSERT_TYPE_ASSERT,"(!empty())","%s");
         }
-        PVar2 = this_00->m_systemHandle & 0xfff;
+        PVar2 = pSystem->m_systemHandle & 0xfff;
         if (PVar2 == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                              ,0xc1,ASSERT_TYPE_ASSERT,"(handleImpl._index > 0)","%s");
         }
-        PVar4 = this_00->m_systemHandle & 0xfff;
-        if ((g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar4].__all32 &
+        PVar3 = pSystem->m_systemHandle & 0xfff;
+        if ((g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar3].__all32 &
             0xfff) != PVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
@@ -4821,18 +4840,18 @@ void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool par
                              "( ( g_particleSystemsGeneration[m_localClientNum][handleImpl._index]._index == handleImpl._index ) )"
                              ,"( handleImpl._index ) = %u");
         }
-        uVar1 = g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar4].__all32
+        uVar1 = g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar3].__all32
         ;
-        g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar4].__all32 =
+        g_particleSystemsGeneration[(this->m_handleManager).m_localClientNum][PVar3].__all32 =
              (uVar1 & 0xfffff000) + 0x1000 | uVar1 & 0xfff;
-        this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
+        pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
       }
-      uVar5 = uVar5 + 1;
-      lVar6 = lVar6 + 8;
-      bVar7 = uVar5 < (uint)this->m_numSystemsRunning;
-    } while ((int)uVar5 < this->m_numSystemsRunning);
+      uVar4 = uVar4 + 1;
+      lVar5 = lVar5 + 8;
+      bVar6 = uVar4 < (uint)this->m_numSystemsRunning;
+    } while ((int)uVar4 < this->m_numSystemsRunning);
   }
-  if (param_1) {
+  if (immediateKill) {
     this->m_numSystemsRunning = 0;
     this->m_deferredChildRemovalCount = 0;
     if ((this->m_handleManager).m_numAllocated != 0) {
@@ -4842,7 +4861,7 @@ void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool par
     }
   }
   UnlockHandleManager(this);
-  FX_ThreadingCheck_Leave(pFVar3,0);
+  FX_ThreadingCheck_Leave(fxSystem,0);
   return;
 }
 
@@ -4868,20 +4887,20 @@ void __thiscall ParticleManager::RemoveAllSystems(ParticleManager *this,bool par
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Particle_SortSystems(ParticleSystem *param_1,ParticleSystem *param_2)
+bool __cdecl Particle_SortSystems(ParticleSystem *pSystem1,ParticleSystem *pSystem2)
 
 {
-  if (param_1 == (ParticleSystem *)0x0) {
+  if (pSystem1 == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x5e3,ASSERT_TYPE_ASSERT,"(pSystem1)","%s");
   }
-  if (param_2 == (ParticleSystem *)0x0) {
+  if (pSystem2 == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x5e4,ASSERT_TYPE_ASSERT,"(pSystem2)","%s");
   }
-  return param_2->m_distanceToCameraSquared < param_1->m_distanceToCameraSquared;
+  return pSystem2->m_distanceToCameraSquared < pSystem1->m_distanceToCameraSquared;
 }
 
 
@@ -4908,25 +4927,26 @@ bool __cdecl Particle_SortSystems(ParticleSystem *param_1,ParticleSystem *param_
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::ProcessDeferredRequestsAndSort(ParticleManager *this,LocalClientNum_t param_1)
+ParticleManager::ProcessDeferredRequestsAndSort
+          (ParticleManager *this,LocalClientNum_t localClientNum)
 
 {
   long *plVar1;
   int iVar2;
   ParticleSystem *this_00;
   dvar_t *pdVar3;
+  FxSystem *fxSystem;
   FxSystem *pFVar4;
-  FxSystem *pFVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  bool bVar9;
-  ulonglong uVar8;
+  ulonglong uVar5;
+  uint uVar6;
+  bool bVar8;
+  ulonglong uVar7;
   
-  pFVar4 = FX_GetSystem(param_1);
-  uVar6 = 0;
-  FX_ThreadingCheck_Enter(pFVar4,0);
-  pFVar5 = FX_GetSystem(param_1);
-  plVar1 = &pFVar5->threadingCheckUpdate4Pass;
+  fxSystem = FX_GetSystem(localClientNum);
+  uVar5 = 0;
+  FX_ThreadingCheck_Enter(fxSystem,0);
+  pFVar4 = FX_GetSystem(localClientNum);
+  plVar1 = &pFVar4->threadingCheckUpdate4Pass;
   if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x79,
@@ -4952,10 +4972,10 @@ ParticleManager::ProcessDeferredRequestsAndSort(ParticleManager *this,LocalClien
   ProcessDeferredChildRemovalRequests(this);
   ProcessRemoveAndStopRequests(this);
   if (0 < this->m_numSystemsRunning) {
-    bVar9 = this->m_numSystemsRunning != 0;
-    uVar8 = uVar6;
+    bVar8 = this->m_numSystemsRunning != 0;
+    uVar7 = uVar5;
     do {
-      if (!bVar9) {
+      if (!bVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -4967,20 +4987,20 @@ ParticleManager::ProcessDeferredRequestsAndSort(ParticleManager *this,LocalClien
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (*(longlong *)(uVar6 + (longlong)this->m_pSystems) == 0) {
+      if (*(longlong *)(uVar5 + (longlong)this->m_pSystems) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      this_00 = *(ParticleSystem **)(uVar6 + (longlong)this->m_pSystems);
+      this_00 = *(ParticleSystem **)(uVar5 + (longlong)this->m_pSystems);
       if (((uint)(int)this_00->m_flags >> 0x19 & 1) != 0) {
         ParticleSystem::GarbageCollect(this_00);
       }
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-      uVar6 = uVar6 + 8;
-      bVar9 = uVar7 < (uint)this->m_numSystemsRunning;
-    } while ((int)uVar7 < this->m_numSystemsRunning);
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+      uVar5 = uVar5 + 8;
+      bVar8 = uVar6 < (uint)this->m_numSystemsRunning;
+    } while ((int)uVar6 < this->m_numSystemsRunning);
   }
   pdVar3 = particle_sort_systems;
   if (particle_sort_systems == (dvar_t *)0x0) {
@@ -4996,8 +5016,8 @@ ParticleManager::ProcessDeferredRequestsAndSort(ParticleManager *this,LocalClien
                (longlong)this->m_numSystemsRunning,Particle_SortSystems);
   }
   UnlockHandleManager(this);
-  pFVar5 = FX_GetSystem(param_1);
-  plVar1 = &pFVar5->threadingCheckUpdate4Pass;
+  pFVar4 = FX_GetSystem(localClientNum);
+  plVar1 = &pFVar4->threadingCheckUpdate4Pass;
   if (((ulonglong)plVar1 & 3) == 0) {
     LOCK();
     iVar2 = *plVar1;
@@ -5006,7 +5026,7 @@ ParticleManager::ProcessDeferredRequestsAndSort(ParticleManager *this,LocalClien
     }
     UNLOCK();
     if (iVar2 == 1) {
-      FX_ThreadingCheck_Leave(pFVar4,0);
+      FX_ThreadingCheck_Leave(fxSystem,0);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -5189,7 +5209,7 @@ void __thiscall ParticleManager::ProcessDeferredChildRemovalRequests(ParticleMan
 {
   ParticleSystemHandle PVar1;
   ParticleSystemHandle PVar2;
-  ParticleSystem *this_00;
+  ParticleSystem *pSystem;
   int iVar3;
   uint *puVar4;
   
@@ -5207,40 +5227,40 @@ void __thiscall ParticleManager::ProcessDeferredChildRemovalRequests(ParticleMan
       {
         PVar2 = PVar1 & 0xfff;
       }
-      this_00 = (ParticleSystem *)0x0;
+      pSystem = (ParticleSystem *)0x0;
       if ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][PVar2]) {
-        this_00 = g_particleSystems[(int)this->m_localClientNum][PVar2];
+        pSystem = g_particleSystems[(int)this->m_localClientNum][PVar2];
       }
-      if (this_00 != (ParticleSystem *)0x0) {
+      if (pSystem != (ParticleSystem *)0x0) {
         if ((*puVar4 & 1) == 0) {
           if (((*puVar4 & 2) != 0) &&
-             ((this_00->m_flags &
+             ((pSystem->m_flags &
               (PARTICLE_SYSTEM_FLAG_STOPPED|PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|
               PARTICLE_SYSTEM_FLAG_DEAD)) == PARTICLE_SYSTEM_FLAG_NONE)) {
-            ValidateSystem(this,this_00);
-            this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_STOP_PENDING;
+            ValidateSystem(this,pSystem);
+            pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_STOP_PENDING;
           }
         }
-        else if ((this_00->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD)
+        else if ((pSystem->m_flags & (PARTICLE_SYSTEM_FLAG_REMOVE_PENDING|PARTICLE_SYSTEM_FLAG_DEAD)
                  ) == PARTICLE_SYSTEM_FLAG_NONE) {
-          ValidateSystem(this,this_00);
-          if ((char)this_00->m_flags < '\0') {
-            ParticleSystem::GetDef(this_00);
+          ValidateSystem(this,pSystem);
+          if ((char)pSystem->m_flags < '\0') {
+            ParticleSystem::GetDef(pSystem);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x4aa,ASSERT_TYPE_ASSERT,
                                "(!pSystem->HasFlag( PARTICLE_SYSTEM_FLAG_HAS_FX_ENT ))",
                                "%s\n\tVFX ASSERT for effect: %s\n");
           }
-          if (((byte)this_00->m_flags >> 5 & 1) == 0) {
-            this_00->m_flags = this_00->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
-            PVar1 = ParticleSystem::GetSystemHandle(this_00);
+          if (((byte)pSystem->m_flags >> 5 & 1) == 0) {
+            pSystem->m_flags = pSystem->m_flags | PARTICLE_SYSTEM_FLAG_REMOVE_PENDING;
+            PVar1 = ParticleSystem::GetSystemHandle(pSystem);
             ParticleSystemHandleManager::incGeneration(&this->m_handleManager,PVar1);
           }
         }
         if ((*puVar4 & 4) != 0) {
-          this_00->m_flags =
-               this_00->m_flags &
+          pSystem->m_flags =
+               pSystem->m_flags &
                ~(PARTICLE_SYSTEM_FLAG_HAS_MODIFIERS|PARTICLE_SYSTEM_FLAG_UPDATED_BY_PARENT|
                 PARTICLE_SYSTEM_FLAG_HAS_PARENT_OWNER);
         }
@@ -5458,8 +5478,8 @@ void __thiscall ParticleManager::ProcessCommandStream(ParticleManager *this)
 
 void __thiscall
 ParticleManager::AddSound
-          (ParticleManager *this,char *param_1,uint *param_2,float4 *param_3,int param_4,
-          ParticleState *param_5,uint param_6,ParticleSystemHandle param_7)
+          (ParticleManager *this,char *soundName,uint *aliasId,float4 *origin,int currentTime,
+          ParticleState *pParticleState,uint particleHandle,ParticleSystemHandle systemHandle)
 
 {
   long *plVar1;
@@ -5468,24 +5488,25 @@ ParticleManager::AddSound
   float fVar4;
   ParticleEmitter *pPVar5;
   
-  if (param_6 == 0xffffffff) {
+  if (particleHandle == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x6d1,ASSERT_TYPE_ASSERT,"(particleHandle != PARTICLE_INVALID_HANDLE)","%s");
   }
-  if (param_5 == (ParticleState *)0x0) {
+  if (pParticleState == (ParticleState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x6d2,ASSERT_TYPE_ASSERT,"(pParticleState)","%s");
   }
-  if (param_5->m_pEmitterOwner == (ParticleEmitter *)0x0) {
+  if (pParticleState->m_pEmitterOwner == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlestate.h",0x155
                        ,ASSERT_TYPE_ASSERT,"(m_pEmitterOwner)","%s");
   }
-  if ((g_particleSystemsGeneration[(int)this->m_localClientNum][param_7 & 0xfff].__all32 == param_7)
-     && ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][param_7 & 0xfff]))
-  {
+  if ((g_particleSystemsGeneration[(int)this->m_localClientNum][systemHandle & 0xfff].__all32 ==
+       systemHandle) &&
+     ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][systemHandle & 0xfff]
+     )) {
     plVar1 = &this->m_soundCreateListCount;
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -5498,25 +5519,25 @@ ParticleManager::AddSound
     *plVar1 = *plVar1 + 1;
     UNLOCK();
     if (uVar2 < 0x20) {
-      this->m_soundCreateList[(int)uVar2].currentTime = param_4;
-      this->m_soundCreateList[(int)uVar2].soundName = param_1;
-      this->m_soundCreateList[(int)uVar2].aliasId = *param_2;
-      auVar3 = *(undefined1 (*) [16])(param_3->v).m128_f32;
+      this->m_soundCreateList[(int)uVar2].currentTime = currentTime;
+      this->m_soundCreateList[(int)uVar2].soundName = soundName;
+      this->m_soundCreateList[(int)uVar2].aliasId = *aliasId;
+      auVar3 = *(undefined1 (*) [16])(origin->v).m128_f32;
       this->m_soundCreateList[(int)uVar2].pos.v[0] = auVar3._0_4_;
       fVar4 = (float)vextractps_avx(auVar3,1);
       this->m_soundCreateList[(int)uVar2].pos.v[1] = fVar4;
       fVar4 = (float)vextractps_avx(auVar3,2);
       this->m_soundCreateList[(int)uVar2].pos.v[2] = fVar4;
-      this->m_soundCreateList[(int)uVar2].particleHandle = param_6;
-      this->m_soundCreateList[(int)uVar2].pParticleState = param_5;
-      pPVar5 = ParticleState::GetEmitterOwner(param_5);
+      this->m_soundCreateList[(int)uVar2].particleHandle = particleHandle;
+      this->m_soundCreateList[(int)uVar2].pParticleState = pParticleState;
+      pPVar5 = ParticleState::GetEmitterOwner(pParticleState);
       this->m_soundCreateList[(int)uVar2].pParticleEmitter = pPVar5;
-      this->m_soundCreateList[(int)uVar2].systemHandle = param_7;
+      this->m_soundCreateList[(int)uVar2].systemHandle = systemHandle;
       this->m_soundCreateList[(int)uVar2].isLooping = false;
       this->m_soundCreateList[(int)uVar2].soundId = 0;
     }
     else {
-      ParticleState::GetVFXName(param_5);
+      ParticleState::GetVFXName(pParticleState);
       R_WarnOncePerFrame(R_WARN_VFX_TOO_MANY_SOUNDS);
     }
     return;
@@ -5551,23 +5572,24 @@ ParticleManager::AddSound
 
 void __thiscall
 ParticleManager::KillSound
-          (ParticleManager *this,ParticleState *param_1,uint param_2,ParticleSystemHandle param_3)
+          (ParticleManager *this,ParticleState *pParticleState,uint particleHandle,
+          ParticleSystemHandle systemHandle)
 
 {
   long *plVar1;
   uint uVar2;
   
-  if (param_2 == 0xffffffff) {
+  if (particleHandle == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x6f2,ASSERT_TYPE_ASSERT,"(particleHandle != PARTICLE_INVALID_HANDLE)","%s");
   }
-  if (param_1 == (ParticleState *)0x0) {
+  if (pParticleState == (ParticleState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x6f3,ASSERT_TYPE_ASSERT,"(pParticleState)","%s");
   }
-  if (param_1->m_pEmitterOwner == (ParticleEmitter *)0x0) {
+  if (pParticleState->m_pEmitterOwner == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlestate.h",0x155
                        ,ASSERT_TYPE_ASSERT,"(m_pEmitterOwner)","%s");
@@ -5590,15 +5612,15 @@ ParticleManager::KillSound
                        "(unsigned)( index ) < (unsigned)( PARTICLE_MAX_NUM_SOUNDS )",
                        "index doesn\'t index PARTICLE_MAX_NUM_SOUNDS\n\t%i not in [0, %i)");
   }
-  this->m_soundDestroyList[(int)uVar2].particleHandle = param_2;
-  this->m_soundDestroyList[(int)uVar2].pParticleState = param_1;
-  if (param_1->m_pEmitterOwner == (ParticleEmitter *)0x0) {
+  this->m_soundDestroyList[(int)uVar2].particleHandle = particleHandle;
+  this->m_soundDestroyList[(int)uVar2].pParticleState = pParticleState;
+  if (pParticleState->m_pEmitterOwner == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlestate.h",0x155
                        ,ASSERT_TYPE_ASSERT,"(m_pEmitterOwner)","%s");
   }
-  this->m_soundDestroyList[(int)uVar2].pParticleEmitter = param_1->m_pEmitterOwner;
-  this->m_soundDestroyList[(int)uVar2].systemHandle = param_3;
+  this->m_soundDestroyList[(int)uVar2].pParticleEmitter = pParticleState->m_pEmitterOwner;
+  this->m_soundDestroyList[(int)uVar2].systemHandle = systemHandle;
   return;
 }
 
@@ -5631,39 +5653,39 @@ ParticleManager::KillSound
 void __thiscall ParticleManager::UpdateSounds(ParticleManager *this)
 
 {
-  Particle_SoundData *pPVar1;
+  Particle_SoundData *rSoundData;
+  LocalClientNum_t localClientNum;
+  ParticleSystemHandle PVar1;
   LocalClientNum_t LVar2;
-  ParticleSystemHandle PVar3;
-  LocalClientNum_t LVar4;
   CgSoundSystem *this_00;
-  ParticleState *pPVar5;
-  ParticleEmitter *pPVar6;
+  ParticleState *pPVar3;
+  ParticleEmitter *pPVar4;
   ParticleData *this_01;
-  ulonglong uVar7;
-  ParticleModuleInitRelativeVelocity *pPVar8;
+  ulonglong uVar5;
+  ParticleModuleInitRelativeVelocity *pPVar6;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  bool bVar12;
-  uint uVar13;
-  ParticleState **ppPVar14;
-  uchar *puVar15;
-  uint *puVar16;
-  ParticleSystem *pPVar17;
-  longlong lVar18;
-  ulong64 uVar19;
-  SndAliasList *pSVar20;
-  char cVar21;
-  uint uVar22;
-  ulonglong uVar23;
-  longlong lVar24;
-  ParticleSystemHandle PVar25;
-  int iVar26;
-  uint uVar27;
-  bool bVar28;
-  undefined1 auVar29 [16];
+  bool bVar10;
+  uint uVar11;
+  ParticleState **ppPVar12;
+  uchar *puVar13;
+  uint *puVar14;
+  ParticleSystem *pPVar15;
+  longlong lVar16;
+  ulong64 uVar17;
+  SndAliasList *aliasList;
+  char cVar18;
+  uint uVar19;
+  ulonglong uVar20;
+  longlong lVar21;
+  ParticleSystemHandle PVar22;
+  int iVar23;
+  uint uVar24;
+  bool bVar25;
+  undefined1 auVar26 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar28 [64];
   undefined1 auStackY_f8 [32];
   int local_a8;
   uint local_a4;
@@ -5672,17 +5694,17 @@ void __thiscall ParticleManager::UpdateSounds(ParticleManager *this)
   vec3_t local_68;
   ulonglong local_58;
   undefined1 local_38 [16];
-  undefined1 auVar30 [64];
+  undefined1 auVar27 [64];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar12 = Sys_IsMainThread();
-  auVar29 = in_ZMM6._0_16_;
-  if (!bVar12) {
+  bVar10 = Sys_IsMainThread();
+  auVar26 = in_ZMM6._0_16_;
+  if (!bVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x706,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  LVar2 = this->m_localClientNum;
+  localClientNum = this->m_localClientNum;
   if (CgSoundSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb3,
@@ -5690,61 +5712,61 @@ void __thiscall ParticleManager::UpdateSounds(ParticleManager *this)
                        "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                       );
   }
-  if ((uint)CgSoundSystem::ms_allocatedCount <= LVar2) {
+  if ((uint)CgSoundSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgSoundSystem::ms_soundSystemArray[(int)LVar2] == (CgSoundSystem *)0x0) {
+  if (CgSoundSystem::ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                        ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated sound system for localClientNum %d\n");
   }
-  this_00 = CgSoundSystem::ms_soundSystemArray[(int)LVar2];
+  this_00 = CgSoundSystem::ms_soundSystemArray[(int)localClientNum];
   if (this->m_soundPlayListCount == 0) {
 LAB_1427bd5cf:
     if (this->m_soundCreateListCount < 1) goto LAB_1427bdb68;
   }
   else {
-    iVar26 = 0;
+    iVar23 = 0;
     if (0 < this->m_soundDestroyListCount) {
-      puVar16 = &this->m_soundDestroyList[0].particleHandle;
+      puVar14 = &this->m_soundDestroyList[0].particleHandle;
       do {
-        PVar3 = puVar16[5];
-        uVar13 = *puVar16;
-        pPVar5 = *(ParticleState **)(puVar16 + 1);
-        pPVar6 = *(ParticleEmitter **)(puVar16 + 3);
-        bVar12 = Sys_IsMainThread();
-        if (!bVar12) {
+        PVar1 = puVar14[5];
+        uVar11 = *puVar14;
+        pPVar3 = *(ParticleState **)(puVar14 + 1);
+        pPVar4 = *(ParticleEmitter **)(puVar14 + 3);
+        bVar10 = Sys_IsMainThread();
+        if (!bVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0xa24,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
         }
-        uVar22 = 0;
-        ppPVar14 = &this->m_soundPlayList[0].pParticleState;
+        uVar19 = 0;
+        ppPVar12 = &this->m_soundPlayList[0].pParticleState;
         do {
-          if ((((pPVar6 == (ParticleEmitter *)ppPVar14[1]) && (pPVar5 == *ppPVar14)) &&
-              (uVar13 == *(uint *)((longlong)ppPVar14 + -4))) &&
-             (PVar3 == *(ParticleSystemHandle *)(ppPVar14 + 2))) {
-            if (uVar22 != 0xffffffff) {
-              bVar12 = this->m_soundPlayList[uVar22].isLooping;
-              uVar13 = this->m_soundPlayList[uVar22].soundId;
-              if (bVar12 == false) {
-                bVar28 = uVar13 == 0;
+          if ((((pPVar4 == (ParticleEmitter *)ppPVar12[1]) && (pPVar3 == *ppPVar12)) &&
+              (uVar11 == *(uint *)((longlong)ppPVar12 + -4))) &&
+             (PVar1 == *(ParticleSystemHandle *)(ppPVar12 + 2))) {
+            if (uVar19 != 0xffffffff) {
+              bVar10 = this->m_soundPlayList[uVar19].isLooping;
+              uVar11 = this->m_soundPlayList[uVar19].soundId;
+              if (bVar10 == false) {
+                bVar25 = uVar11 == 0;
               }
               else {
-                bVar28 = uVar13 == 0xffffffff;
+                bVar25 = uVar11 == 0xffffffff;
               }
-              if (!bVar28) {
-                cVar21 = '\0';
-                if (bVar12 != false) {
-                  SND_StopVirtualLoopSound(uVar13);
-                  cVar21 = this->m_soundPlayList[uVar22].isLooping;
+              if (!bVar25) {
+                cVar18 = '\0';
+                if (bVar10 != false) {
+                  SND_StopVirtualLoopSound(uVar11);
+                  cVar18 = this->m_soundPlayList[uVar19].isLooping;
                 }
-                this->m_soundPlayList[uVar22].soundId = -(uint)(cVar21 != '\0');
+                this->m_soundPlayList[uVar19].soundId = -(uint)(cVar18 != '\0');
                 if (this->m_soundPlayListCount == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -5755,85 +5777,87 @@ LAB_1427bd5cf:
             }
             break;
           }
-          uVar22 = uVar22 + 1;
-          ppPVar14 = ppPVar14 + 8;
-        } while (uVar22 < 0x20);
-        EnableSoundFlag(this,false,(Particle_SoundData *)(puVar16 + -9));
-        auVar29 = in_ZMM6._0_16_;
-        iVar26 = iVar26 + 1;
-        puVar16 = puVar16 + 0x10;
-      } while (iVar26 < this->m_soundDestroyListCount);
+          uVar19 = uVar19 + 1;
+          ppPVar12 = ppPVar12 + 8;
+        } while (uVar19 < 0x20);
+        EnableSoundFlag(this,false,(Particle_SoundData *)(puVar14 + -9));
+        auVar26 = in_ZMM6._0_16_;
+        iVar23 = iVar23 + 1;
+        puVar14 = puVar14 + 0x10;
+      } while (iVar23 < this->m_soundDestroyListCount);
     }
     if (this->m_soundPlayListCount == 0) goto LAB_1427bd5cf;
   }
-  local_38 = auVar29;
-  iVar26 = 0;
-  auVar31 = ZEXT464(0x3f800000);
+  local_38 = auVar26;
+  iVar23 = 0;
+  auVar28 = ZEXT464(0x3f800000);
   local_a8 = 0;
   local_a4 = 0;
   local_98 = 0;
   local_90 = 0;
   do {
-    bVar12 = this->m_soundPlayList[local_98].isLooping;
-    pPVar1 = this->m_soundPlayList + local_98;
-    uVar13 = this->m_soundPlayList[local_98].soundId;
-    if (bVar12 == false) {
-      bVar28 = uVar13 == 0;
+    bVar10 = this->m_soundPlayList[local_98].isLooping;
+    rSoundData = this->m_soundPlayList + local_98;
+    uVar11 = this->m_soundPlayList[local_98].soundId;
+    if (bVar10 == false) {
+      bVar25 = uVar11 == 0;
     }
     else {
-      bVar28 = uVar13 == 0xffffffff;
+      bVar25 = uVar11 == 0xffffffff;
     }
-    lVar24 = local_90;
-    if (bVar28) {
-      if (iVar26 < this->m_soundCreateListCount) {
+    lVar21 = local_90;
+    if (bVar25) {
+      if (iVar23 < this->m_soundCreateListCount) {
         if (0x1f < this->m_soundPlayListCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x76d,ASSERT_TYPE_ASSERT,
                              "(m_soundPlayListCount < PARTICLE_MAX_NUM_SOUNDS)","%s");
         }
-        local_a8 = iVar26 + 1;
-        lVar24 = local_90 + 1;
-        PVar3 = this->m_soundCreateList[local_90].systemHandle;
-        PVar25 = PVar3 & 0xfff;
-        iVar26 = local_a8;
-        if ((g_particleSystemsGeneration[(int)LVar2][PVar25].__all32 == PVar3) &&
-           ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar2][PVar25])) {
-          *(undefined1 (*) [32])pPVar1 = *(undefined1 (*) [32])(this->m_soundCreateList + local_90);
-          *(undefined1 (*) [32])((longlong)&pPVar1->pos + 8) =
+        local_a8 = iVar23 + 1;
+        lVar21 = local_90 + 1;
+        PVar1 = this->m_soundCreateList[local_90].systemHandle;
+        PVar22 = PVar1 & 0xfff;
+        iVar23 = local_a8;
+        if ((g_particleSystemsGeneration[(int)localClientNum][PVar22].__all32 == PVar1) &&
+           ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar22])) {
+          *(undefined1 (*) [32])rSoundData =
+               *(undefined1 (*) [32])(this->m_soundCreateList + local_90);
+          *(undefined1 (*) [32])((longlong)&rSoundData->pos + 8) =
                *(undefined1 (*) [32])((longlong)&this->m_soundCreateList[local_90].pos + 8);
-          pSVar20 = SND_FindAliasFromId(this->m_soundPlayList[local_98].aliasId);
-          if (pSVar20 == (SndAliasList *)0x0) {
+          aliasList = SND_FindAliasFromId(this->m_soundPlayList[local_98].aliasId);
+          if (aliasList == (SndAliasList *)0x0) {
             Com_PrintWarning(0x15,"VFX: Could not find alias from sound name: %s\n");
           }
           else {
-            this->m_soundPlayList[local_98].isLooping = (bool)((byte)pSVar20->head->flags & 1);
-            uVar19 = CG_GenerateParticleSndEntHandle(LVar2,local_a4);
+            this->m_soundPlayList[local_98].isLooping = (bool)((byte)aliasList->head->flags & 1);
+            uVar17 = CG_GenerateParticleSndEntHandle(localClientNum,local_a4);
             if (this->m_soundPlayList[local_98].isLooping == false) {
-              if (0x7fffffff < (uVar19 & 0x1ffffffff)) {
+              if (0x7fffffff < (uVar17 & 0x1ffffffff)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              uVar13 = CgSoundSystem::PlaySoundAliasAtTime
-                                 (this_00,(int)(uVar19 & 0x1ffffffff),
-                                  &this->m_soundPlayList[local_98].pos,pSVar20,pPVar1->currentTime);
+              uVar11 = CgSoundSystem::PlaySoundAliasAtTime
+                                 (this_00,(int)(uVar17 & 0x1ffffffff),
+                                  &this->m_soundPlayList[local_98].pos,aliasList,
+                                  rSoundData->currentTime);
             }
             else {
-              uVar13 = SND_PlayVirtualLoopSound
-                                 (pSVar20,uVar19,&this->m_soundPlayList[local_98].pos,auVar31._0_4_,
-                                  auVar31._0_4_);
+              uVar11 = SND_PlayVirtualLoopSound
+                                 (aliasList,uVar17,&this->m_soundPlayList[local_98].pos,
+                                  auVar28._0_4_,auVar28._0_4_);
             }
-            this->m_soundPlayList[local_98].soundId = uVar13;
+            this->m_soundPlayList[local_98].soundId = uVar11;
             if (this->m_soundPlayList[local_98].isLooping == false) {
-              bVar12 = uVar13 == 0;
+              bVar10 = uVar11 == 0;
             }
             else {
-              bVar12 = uVar13 == 0xffffffff;
+              bVar10 = uVar11 == 0xffffffff;
             }
-            if (!bVar12) {
-              EnableSoundFlag(this,true,pPVar1);
+            if (!bVar10) {
+              EnableSoundFlag(this,true,rSoundData);
               this->m_soundPlayListCount = this->m_soundPlayListCount + 1;
             }
           }
@@ -5841,26 +5865,26 @@ LAB_1427bd5cf:
       }
     }
     else {
-      PVar3 = this->m_soundPlayList[local_98].systemHandle;
-      PVar25 = PVar3 & 0xfff;
-      if ((g_particleSystemsGeneration[(int)LVar2][PVar25].__all32 == PVar3) &&
-         ((ParticleSystem *)0xfff < g_particleSystems[(int)LVar2][PVar25])) {
-        pPVar6 = this->m_soundPlayList[local_98].pParticleEmitter;
-        if ((~(byte)(pPVar6->m_flags >> 6) & 1) == 0) {
-          pPVar17 = ParticleEmitter::GetSystemOwner(pPVar6);
-          ParticleSystem::GetDef(pPVar17);
+      PVar1 = this->m_soundPlayList[local_98].systemHandle;
+      PVar22 = PVar1 & 0xfff;
+      if ((g_particleSystemsGeneration[(int)localClientNum][PVar22].__all32 == PVar1) &&
+         ((ParticleSystem *)0xfff < g_particleSystems[(int)localClientNum][PVar22])) {
+        pPVar4 = this->m_soundPlayList[local_98].pParticleEmitter;
+        if ((~(byte)(pPVar4->m_flags >> 6) & 1) == 0) {
+          pPVar15 = ParticleEmitter::GetSystemOwner(pPVar4);
+          ParticleSystem::GetDef(pPVar15);
           Com_PrintWarning(0x15,
                            "VFX WARNING: Trying to update a particle sound position when there is no particle data for effect %s\n"
                           );
-          cVar21 = this->m_soundPlayList[local_98].isLooping;
-          if ((bool)cVar21 == false) {
-            cVar21 = '\0';
+          cVar18 = this->m_soundPlayList[local_98].isLooping;
+          if ((bool)cVar18 == false) {
+            cVar18 = '\0';
             this->m_soundPlayList[local_98].soundId = 0;
-            uVar13 = 0;
+            uVar11 = 0;
           }
           else {
             this->m_soundPlayList[local_98].soundId = 0xffffffff;
-            uVar13 = 0xffffffff;
+            uVar11 = 0xffffffff;
           }
         }
         else {
@@ -5875,39 +5899,39 @@ LAB_1427bd5cf:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",
                                0x155,ASSERT_TYPE_ASSERT,"(pParticleData->GetParticleData())","%s");
           }
-          puVar15 = ParticleData::GetParticleDataArray(this_01,PARTICLE_DATA_POSITION);
-          uVar13 = this->m_soundPlayList[local_98].particleHandle;
+          puVar13 = ParticleData::GetParticleDataArray(this_01,PARTICLE_DATA_POSITION);
+          uVar11 = this->m_soundPlayList[local_98].particleHandle;
           if (this_01->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",
                                0x178,ASSERT_TYPE_ASSERT,"(pParticleData->GetParticleData())","%s");
           }
-          uVar22 = this_01->m_particleCountRunning;
+          uVar19 = this_01->m_particleCountRunning;
           if (this_01->m_pParticleData == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",
                                0x164,ASSERT_TYPE_ASSERT,"(pParticleData->GetParticleData())","%s");
           }
-          puVar16 = (uint *)ParticleData::GetParticleDataArray(this_01,PARTICLE_DATA_HANDLE);
-          if (puVar16 == (uint *)0x0) {
+          puVar14 = (uint *)ParticleData::GetParticleDataArray(this_01,PARTICLE_DATA_HANDLE);
+          if (puVar14 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particle.h",
                                0x17c,ASSERT_TYPE_ASSERT,"(handleArray)","%s");
           }
-          uVar27 = 0;
-          if (uVar22 != 0) {
+          uVar24 = 0;
+          if (uVar19 != 0) {
             do {
-              if (uVar13 == *puVar16) {
-                if (uVar27 != 0xffffffff) {
-                  uVar7 = (this->m_soundPlayList[local_98].pParticleState)->m_pStateDef->flags;
-                  uVar23 = uVar7 >> 0x1c;
-                  if (((uVar7 >> 1 & 1) == 0) && ((uVar23 & 1) == 0)) {
-                    pPVar17 = ParticleEmitter::GetSystemOwner(pPVar6);
+              if (uVar11 == *puVar14) {
+                if (uVar24 != 0xffffffff) {
+                  uVar5 = (this->m_soundPlayList[local_98].pParticleState)->m_pStateDef->flags;
+                  uVar20 = uVar5 >> 0x1c;
+                  if (((uVar5 >> 1 & 1) == 0) && ((uVar20 & 1) == 0)) {
+                    pPVar15 = ParticleEmitter::GetSystemOwner(pPVar4);
                   }
                   else {
-                    LVar4 = pPVar6->m_pSystemOwner->m_localClientNum;
-                    if ((uVar23 & 1) == 0) {
-                      if (LOCAL_CLIENT_1 < LVar4) {
+                    LVar2 = pPVar4->m_pSystemOwner->m_localClientNum;
+                    if ((uVar20 & 1) == 0) {
+                      if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                            ,0x362,ASSERT_TYPE_ASSERT,
@@ -5915,10 +5939,10 @@ LAB_1427bd5cf:
                                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                           );
                       }
-                      lVar18 = 0x1561f51e0;
+                      lVar16 = 0x1561f51e0;
                     }
                     else {
-                      if (LOCAL_CLIENT_1 < LVar4) {
+                      if (LOCAL_CLIENT_1 < LVar2) {
                     /* WARNING: Subroutine does not return */
                         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h"
                                            ,0x362,ASSERT_TYPE_ASSERT,
@@ -5926,111 +5950,111 @@ LAB_1427bd5cf:
                                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                           );
                       }
-                      lVar18 = 0x1561f5260;
+                      lVar16 = 0x1561f5260;
                     }
-                    pPVar17 = (ParticleSystem *)((longlong)(int)LVar4 * 0x4cd00 + lVar18);
+                    pPVar15 = (ParticleSystem *)((longlong)(int)LVar2 * 0x4cd00 + lVar16);
                   }
-                  pPVar5 = this->m_soundPlayList[local_98].pParticleState;
-                  pPVar8 = pPVar5->m_pModuleInitRelativeVelocity;
-                  if (((pPVar8 == (ParticleModuleInitRelativeVelocity *)0x0) ||
-                      ((~*(byte *)((longlong)&pPVar8->_padding_ + 4) & 1) == 0)) ||
-                     ((pPVar8->m_velocityType - PARTICLE_RELATIVE_VELOCITY_TYPE_COUNT & 0xfffffffd)
+                  pPVar3 = this->m_soundPlayList[local_98].pParticleState;
+                  pPVar6 = pPVar3->m_pModuleInitRelativeVelocity;
+                  if (((pPVar6 == (ParticleModuleInitRelativeVelocity *)0x0) ||
+                      ((~*(byte *)((longlong)&pPVar6->_padding_ + 4) & 1) == 0)) ||
+                     ((pPVar6->m_velocityType - PARTICLE_RELATIVE_VELOCITY_TYPE_COUNT & 0xfffffffd)
                       != 0)) {
-                    auVar29 = *(undefined1 (*) [16])(puVar15 + (ulonglong)uVar27 * 0x10);
+                    auVar26 = *(undefined1 (*) [16])(puVar13 + (ulonglong)uVar24 * 0x10);
                   }
                   else {
-                    auVar29 = *(undefined1 (*) [16])(puVar15 + (ulonglong)uVar27 * 0x10);
-                    auVar9 = vshufps_avx(auVar29,auVar29,0xaa);
-                    auVar10 = vshufps_avx(auVar29,auVar29,0x55);
-                    auVar11 = vshufps_avx(auVar29,auVar29,0);
-                    auVar29._0_4_ =
-                         auVar11._0_4_ * *(float *)&(pPVar17->m_systemTransform)._padding_ +
-                         auVar10._0_4_ * *(float *)&(pPVar17->m_systemTransform)._padding_ +
-                         auVar9._0_4_ * *(float *)&(pPVar17->m_systemTransform)._padding_ +
-                         (pPVar17->m_systemTransform).w.v.m128_f32[0];
-                    auVar29._4_4_ =
-                         auVar11._4_4_ *
-                         *(float *)((longlong)&(pPVar17->m_systemTransform)._padding_ + 4) +
-                         auVar10._4_4_ *
-                         *(float *)((longlong)&(pPVar17->m_systemTransform)._padding_ + 4) +
+                    auVar26 = *(undefined1 (*) [16])(puVar13 + (ulonglong)uVar24 * 0x10);
+                    auVar7 = vshufps_avx(auVar26,auVar26,0xaa);
+                    auVar8 = vshufps_avx(auVar26,auVar26,0x55);
+                    auVar9 = vshufps_avx(auVar26,auVar26,0);
+                    auVar26._0_4_ =
+                         auVar9._0_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+                         auVar8._0_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+                         auVar7._0_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+                         (pPVar15->m_systemTransform).w.v.m128_f32[0];
+                    auVar26._4_4_ =
                          auVar9._4_4_ *
-                         *(float *)((longlong)&(pPVar17->m_systemTransform)._padding_ + 4) +
-                         (pPVar17->m_systemTransform).w.v.m128_f32[1];
-                    auVar29._8_4_ =
-                         auVar11._8_4_ * *(float *)&(pPVar17->m_systemTransform)._padding_ +
-                         auVar10._8_4_ * *(float *)&(pPVar17->m_systemTransform)._padding_ +
-                         auVar9._8_4_ * *(float *)&(pPVar17->m_systemTransform)._padding_ +
-                         (pPVar17->m_systemTransform).w.v.m128_f32[2];
-                    auVar29._12_4_ =
-                         auVar11._12_4_ *
-                         *(float *)((longlong)&(pPVar17->m_systemTransform)._padding_ + 4) +
-                         auVar10._12_4_ *
-                         *(float *)((longlong)&(pPVar17->m_systemTransform)._padding_ + 4) +
+                         *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+                         auVar8._4_4_ *
+                         *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+                         auVar7._4_4_ *
+                         *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+                         (pPVar15->m_systemTransform).w.v.m128_f32[1];
+                    auVar26._8_4_ =
+                         auVar9._8_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+                         auVar8._8_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+                         auVar7._8_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+                         (pPVar15->m_systemTransform).w.v.m128_f32[2];
+                    auVar26._12_4_ =
                          auVar9._12_4_ *
-                         *(float *)((longlong)&(pPVar17->m_systemTransform)._padding_ + 4) +
-                         (pPVar17->m_systemTransform).w.v.m128_f32[3];
+                         *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+                         auVar8._12_4_ *
+                         *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+                         auVar7._12_4_ *
+                         *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+                         (pPVar15->m_systemTransform).w.v.m128_f32[3];
                   }
-                  auVar30 = ZEXT1664(auVar29);
-                  if (((uint)pPVar5->m_pStateDef->flags >> 0x1c & 1) != 0) {
-                    pPVar17 = ParticleEmitter::GetSystemOwner(pPVar6);
-                    auVar29._0_4_ = auVar30._0_4_ + (pPVar17->m_systemTransform).w.v.m128_f32[0];
-                    auVar29._4_4_ = auVar30._4_4_ + (pPVar17->m_systemTransform).w.v.m128_f32[1];
-                    auVar29._8_4_ = auVar30._8_4_ + (pPVar17->m_systemTransform).w.v.m128_f32[2];
-                    auVar29._12_4_ = auVar30._12_4_ + (pPVar17->m_systemTransform).w.v.m128_f32[3];
+                  auVar27 = ZEXT1664(auVar26);
+                  if (((uint)pPVar3->m_pStateDef->flags >> 0x1c & 1) != 0) {
+                    pPVar15 = ParticleEmitter::GetSystemOwner(pPVar4);
+                    auVar26._0_4_ = auVar27._0_4_ + (pPVar15->m_systemTransform).w.v.m128_f32[0];
+                    auVar26._4_4_ = auVar27._4_4_ + (pPVar15->m_systemTransform).w.v.m128_f32[1];
+                    auVar26._8_4_ = auVar27._8_4_ + (pPVar15->m_systemTransform).w.v.m128_f32[2];
+                    auVar26._12_4_ = auVar27._12_4_ + (pPVar15->m_systemTransform).w.v.m128_f32[3];
                   }
-                  local_68.v[0] = (float)auVar29._0_4_;
-                  local_68.v[1] = (float)vextractps_avx(auVar29,1);
-                  local_68.v[2] = (float)vextractps_avx(auVar29,2);
+                  local_68.v[0] = (float)auVar26._0_4_;
+                  local_68.v[1] = (float)vextractps_avx(auVar26,1);
+                  local_68.v[2] = (float)vextractps_avx(auVar26,2);
                   if (this->m_soundPlayList[local_98].isLooping == false) {
-                    uVar19 = CG_GenerateParticleSndEntHandle(LVar2,local_a4);
-                    bVar12 = SND_SetWorldPosition
-                                       (this->m_soundPlayList[local_98].soundId,&local_68,uVar19);
+                    uVar17 = CG_GenerateParticleSndEntHandle(localClientNum,local_a4);
+                    bVar10 = SND_SetWorldPosition
+                                       (this->m_soundPlayList[local_98].soundId,&local_68,uVar17);
                   }
                   else {
-                    bVar12 = SND_UpdateVirtualLoopSound
+                    bVar10 = SND_UpdateVirtualLoopSound
                                        (this->m_soundPlayList[local_98].soundId,&local_68,
-                                        auVar31._0_4_,auVar31._0_4_);
+                                        auVar28._0_4_,auVar28._0_4_);
                   }
-                  if (bVar12 == false) {
+                  if (bVar10 == false) {
                     this->m_soundPlayList[local_98].soundId =
                          -(uint)(this->m_soundPlayList[local_98].isLooping != false);
                   }
                 }
                 break;
               }
-              uVar27 = uVar27 + 1;
-              puVar16 = puVar16 + 1;
-            } while (uVar27 < uVar22);
+              uVar24 = uVar24 + 1;
+              puVar14 = puVar14 + 1;
+            } while (uVar24 < uVar19);
           }
-          cVar21 = this->m_soundPlayList[local_98].isLooping;
-          uVar13 = this->m_soundPlayList[local_98].soundId;
+          cVar18 = this->m_soundPlayList[local_98].isLooping;
+          uVar11 = this->m_soundPlayList[local_98].soundId;
         }
-        if (cVar21 == '\0') {
-          bVar12 = uVar13 == 0;
+        if (cVar18 == '\0') {
+          bVar10 = uVar11 == 0;
         }
         else {
-          bVar12 = uVar13 == 0xffffffff;
+          bVar10 = uVar11 == 0xffffffff;
         }
-        iVar26 = local_a8;
-        if (bVar12) {
-          EnableSoundFlag(this,false,pPVar1);
+        iVar23 = local_a8;
+        if (bVar10) {
+          EnableSoundFlag(this,false,rSoundData);
           this->m_soundPlayListCount = this->m_soundPlayListCount - 1;
         }
       }
       else {
-        cVar21 = '\0';
-        if (bVar12 != false) {
-          SND_StopVirtualLoopSound(uVar13);
-          cVar21 = this->m_soundPlayList[local_98].isLooping;
+        cVar18 = '\0';
+        if (bVar10 != false) {
+          SND_StopVirtualLoopSound(uVar11);
+          cVar18 = this->m_soundPlayList[local_98].isLooping;
         }
-        this->m_soundPlayList[local_98].soundId = -(uint)(cVar21 != '\0');
+        this->m_soundPlayList[local_98].soundId = -(uint)(cVar18 != '\0');
       }
     }
-    local_90 = lVar24;
+    local_90 = lVar21;
     local_98 = local_98 + 1;
     local_a4 = local_a4 + 1;
   } while (local_a4 < 0x20);
-  if (iVar26 != this->m_soundCreateListCount) {
+  if (iVar23 != this->m_soundCreateListCount) {
     Com_PrintWarning(0x15,
                      "VFX: The max limit of %d effects sounds has been reached. %d pending effect sounds will not be spawned\n"
                     );
@@ -6070,7 +6094,8 @@ LAB_1427bdb68:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::GetProfileData(ParticleManager *this,ParticleProfileGlobalData *param_1)
+ParticleManager::GetProfileData
+          (ParticleManager *this,ParticleProfileGlobalData *outProfileGlobalData)
 
 {
   int iVar1;
@@ -6103,7 +6128,7 @@ ParticleManager::GetProfileData(ParticleManager *this,ParticleProfileGlobalData 
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
         if (this->m_pSystems[uVar2]->m_isRunning != false) {
-          ParticleSystem::GetProfileData(this->m_pSystems[uVar2],param_1);
+          ParticleSystem::GetProfileData(this->m_pSystems[uVar2],outProfileGlobalData);
         }
         uVar2 = uVar2 + 1;
         uVar3 = (ulonglong)((uint)uVar3 + 1);
@@ -6176,15 +6201,15 @@ void __thiscall ParticleManager::PropagateToDetailWorld(ParticleManager *this)
   ParticleSystemDef *pPVar2;
   longlong lVar3;
   uint uVar4;
-  uint uVar5;
-  int iVar6;
+  uint numSystems;
+  int numPhysicsSystems;
   
   uVar4 = 0;
-  iVar6 = 0;
+  numPhysicsSystems = 0;
   LockReadHandleManager(this);
   uVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar5 = uVar4;
+  numSystems = uVar4;
   if (0 < (int)uVar1) {
     lVar3 = 0;
     do {
@@ -6208,15 +6233,16 @@ void __thiscall ParticleManager::PropagateToDetailWorld(ParticleManager *this)
       this_00 = this->m_pSystems[lVar3];
       if ((((byte)(char)this_00->m_flags >> 4 & 1) == 0) &&
          (pPVar2 = ParticleSystem::GetDef(this_00), (pPVar2->flags >> 3 & 1) != 0)) {
-        iVar6 = iVar6 + 1;
+        numPhysicsSystems = numPhysicsSystems + 1;
         ParticleSystem::PropagateToDetailWorld(this_00);
       }
       uVar4 = uVar4 + 1;
       lVar3 = lVar3 + 1;
-      uVar5 = uVar1;
+      numSystems = uVar1;
     } while (lVar3 < (int)uVar1);
   }
-  Physics_SetCGFXSystemsDetailPropagationDebugData(this->m_localClientNum,uVar5,iVar6);
+  Physics_SetCGFXSystemsDetailPropagationDebugData
+            (this->m_localClientNum,numSystems,numPhysicsSystems);
   return;
 }
 
@@ -6243,7 +6269,7 @@ void __thiscall ParticleManager::PropagateToDetailWorld(ParticleManager *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl ParticleManager::HandleMyChangesPreLoad(bool param_1)
+void __cdecl ParticleManager::HandleMyChangesPreLoad(bool removeCurrentEffect)
 
 {
   uint uVar1;
@@ -6268,7 +6294,7 @@ void __cdecl ParticleManager::HandleMyChangesPreLoad(bool param_1)
       }
       *(bool *)(piVar4 + 0xd19) = true;
       Particle_ClearProfiler(local_res10);
-      if (param_1) {
+      if (removeCurrentEffect) {
         Particle_ToolCommandRemoveCurrentEffect(local_res10);
       }
       LockReadHandleManager((ParticleManager *)(piVar4 + -0x12618));
@@ -6343,7 +6369,7 @@ void __cdecl ParticleManager::HandleMyChangesPreLoad(bool param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl ParticleManager::HandleMyChanges(bool param_1)
+void __cdecl ParticleManager::HandleMyChanges(bool restoreCurrentEffect)
 
 {
   int iVar1;
@@ -6395,7 +6421,7 @@ void __cdecl ParticleManager::HandleMyChanges(bool param_1)
           lVar3 = lVar3 + 1;
         } while (lVar3 < iVar1);
       }
-      if (param_1) {
+      if (restoreCurrentEffect) {
         Particle_ToolCommandRestoreCurrentEffect(local_res10);
       }
       if (LOCAL_CLIENT_1 < local_res10) {
@@ -6466,7 +6492,7 @@ void __cdecl ParticleManager::HandleMyChanges(bool param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::DebugDraw(ParticleManager *this,int param_1)
+void __thiscall ParticleManager::DebugDraw(ParticleManager *this,int currentTime)
 
 {
   int iVar1;
@@ -6536,7 +6562,7 @@ void __thiscall ParticleManager::DebugDraw(ParticleManager *this,int param_1)
             pcVar5 = strstr(pPVar4->name,pcVar5);
             if (pcVar5 == (char *)0x0) goto LAB_1427af833;
           }
-          ParticleSystem::DebugDraw(this_00,param_1,&this->m_pFxSystem->camera);
+          ParticleSystem::DebugDraw(this_00,currentTime,&this->m_pFxSystem->camera);
         }
 LAB_1427af833:
         uVar6 = uVar6 + 1;
@@ -6648,7 +6674,7 @@ bool __thiscall ParticleManager::DoDebugDraw(ParticleManager *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DebugParticleSystemInfoLine(ParticleSystem *param_1,char *param_2,int param_3)
+void __cdecl DebugParticleSystemInfoLine(ParticleSystem *particleSystem,char *line,int lineLength)
 
 {
   uint uVar1;
@@ -6665,12 +6691,12 @@ void __cdecl DebugParticleSystemInfoLine(ParticleSystem *param_1,char *param_2,i
   int iVar13;
   ulonglong uVar9;
   
-  if (param_1 == (ParticleSystem *)0x0) {
+  if (particleSystem == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x88d,ASSERT_TYPE_ASSERT,"(particleSystem)","%s");
   }
-  pPVar3 = ParticleSystem::GetDef(param_1);
+  pPVar3 = ParticleSystem::GetDef(particleSystem);
   if (pPVar3 == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
@@ -6712,8 +6738,8 @@ void __cdecl DebugParticleSystemInfoLine(ParticleSystem *param_1,char *param_2,i
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
-  ParticleSystem::GetDef(param_1);
-  Com_sprintf(param_2,(longlong)param_3,"%s,%d,%d,%d,%d,%d\n");
+  ParticleSystem::GetDef(particleSystem);
+  Com_sprintf(line,(longlong)lineLength,"%s,%d,%d,%d,%d,%d\n");
   return;
 }
 
@@ -6741,38 +6767,39 @@ void __cdecl DebugParticleSystemInfoLine(ParticleSystem *param_1,char *param_2,i
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::DebugDumpParticleSystemsToCSV(ParticleManager *this,char *param_1)
+void __thiscall
+ParticleManager::DebugDumpParticleSystemsToCSV(ParticleManager *this,char *filenameSuffix)
 
 {
   int iVar1;
   longlong lVar2;
-  fileHandle_t fVar3;
-  uint uVar4;
-  ulong64 uVar5;
-  longlong lVar7;
+  fileHandle_t h;
+  uint uVar3;
+  ulong64 len;
+  longlong lVar5;
   undefined1 auStackY_208 [32];
   char local_1c8 [128];
   char local_148 [256];
   ulonglong local_48;
-  ulong64 uVar6;
+  ulong64 uVar4;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_208;
   Com_sprintf(local_1c8,0x80,"%s%s%s%s");
   Com_Printf(0xe,"Opening file \"%s\" for writing.\n");
-  fVar3 = FS_FOpenTextFileWrite(local_1c8);
-  if (fVar3.handle.handle == -1) {
+  h = FS_FOpenTextFileWrite(local_1c8);
+  if (h.handle.handle == -1) {
     Com_PrintError(0xe,"Couldn\'t open file \"%s\" for writing.\n");
   }
   else {
-    FS_Write("Name,SpawnTime,LastUpdateTime,Lifetime,NumEmitters,MaxParticleCount\n",0x44,fVar3);
+    FS_Write("Name,SpawnTime,LastUpdateTime,Lifetime,NumEmitters,MaxParticleCount\n",0x44,h);
     LockReadHandleManager(this);
     iVar1 = this->m_numSystemsRunning;
     UnlockReadHandleManager(this);
-    uVar4 = 0;
+    uVar3 = 0;
     if (0 < iVar1) {
-      lVar7 = 0;
+      lVar5 = 0;
       do {
-        if ((uint)this->m_numSystemsRunning <= uVar4) {
+        if ((uint)this->m_numSystemsRunning <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -6784,30 +6811,30 @@ void __thiscall ParticleManager::DebugDumpParticleSystemsToCSV(ParticleManager *
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
         }
-        if (this->m_pSystems[lVar7] == (ParticleSystem *)0x0) {
+        if (this->m_pSystems[lVar5] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
-        DebugParticleSystemInfoLine(this->m_pSystems[lVar7],local_148,0x100);
-        uVar6 = 0xffffffffffffffff;
+        DebugParticleSystemInfoLine(this->m_pSystems[lVar5],local_148,0x100);
+        uVar4 = 0xffffffffffffffff;
         do {
-          uVar5 = uVar6 + 1;
-          lVar2 = uVar6 + 1;
-          uVar6 = uVar5;
+          len = uVar4 + 1;
+          lVar2 = uVar4 + 1;
+          uVar4 = len;
         } while (local_148[lVar2] != '\0');
-        if (uVar5 == 0) {
+        if (len == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x8c3,ASSERT_TYPE_ASSERT,"(lineLen)","%s");
         }
-        FS_Write(local_148,uVar5,fVar3);
-        uVar4 = uVar4 + 1;
+        FS_Write(local_148,len,h);
+        uVar3 = uVar3 + 1;
         local_148[0] = '\0';
-        lVar7 = lVar7 + 1;
-      } while (lVar7 < iVar1);
+        lVar5 = lVar5 + 1;
+      } while (lVar5 < iVar1);
     }
-    FS_FCloseFile(fVar3);
+    FS_FCloseFile(h);
     Com_Printf(0xe,"Done writing file: %s.\n");
   }
   return;
@@ -6838,32 +6865,32 @@ void __thiscall ParticleManager::DebugDumpParticleSystemsToCSV(ParticleManager *
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::DebugDumpParticleSystemsToConsole(ParticleManager *this,bool param_1)
+ParticleManager::DebugDumpParticleSystemsToConsole(ParticleManager *this,bool logfileOnly)
 
 {
+  int channel;
   int iVar1;
-  int iVar2;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
   undefined1 auStackY_188 [32];
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  iVar1 = (param_1 ^ 1) * 8 + 6;
-  Com_Printf(iVar1,
+  channel = (logfileOnly ^ 1) * 8 + 6;
+  Com_Printf(channel,
              "=====================================================================================\n"
             );
-  Com_Printf(iVar1,"============(particle system dump begin)\n");
-  Com_Printf(iVar1,"Name,SpawnTime,LastUpdateTime,Lifetime,NumEmitters,MaxParticleCount\n");
+  Com_Printf(channel,"============(particle system dump begin)\n");
+  Com_Printf(channel,"Name,SpawnTime,LastUpdateTime,Lifetime,NumEmitters,MaxParticleCount\n");
   LockReadHandleManager(this);
-  iVar2 = this->m_numSystemsRunning;
+  iVar1 = this->m_numSystemsRunning;
   UnlockReadHandleManager(this);
-  uVar3 = 0;
-  uVar4 = uVar3;
-  if (0 < iVar2) {
+  uVar2 = 0;
+  uVar3 = uVar2;
+  if (0 < iVar1) {
     do {
-      if ((uint)this->m_numSystemsRunning <= (uint)uVar4) {
+      if ((uint)this->m_numSystemsRunning <= (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -6875,20 +6902,20 @@ ParticleManager::DebugDumpParticleSystemsToConsole(ParticleManager *this,bool pa
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
       }
-      if (this->m_pSystems[uVar3] == (ParticleSystem *)0x0) {
+      if (this->m_pSystems[uVar2] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
       }
-      DebugParticleSystemInfoLine(this->m_pSystems[uVar3],local_148,0x100);
-      Com_Printf(iVar1,"%s");
+      DebugParticleSystemInfoLine(this->m_pSystems[uVar2],local_148,0x100);
+      Com_Printf(channel,"%s");
       local_148[0] = '\0';
-      uVar3 = uVar3 + 1;
-      uVar4 = (ulonglong)((uint)uVar4 + 1);
-    } while ((longlong)uVar3 < (longlong)iVar2);
+      uVar2 = uVar2 + 1;
+      uVar3 = (ulonglong)((uint)uVar3 + 1);
+    } while ((longlong)uVar2 < (longlong)iVar1);
   }
-  Com_Printf(iVar1,"(end particle system dump)============\n");
-  Com_Printf(iVar1,
+  Com_Printf(channel,"(end particle system dump)============\n");
+  Com_Printf(channel,
              "=====================================================================================\n"
             );
   return;
@@ -6919,7 +6946,7 @@ ParticleManager::DebugDumpParticleSystemsToConsole(ParticleManager *this,bool pa
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
+void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *memFile)
 
 {
   undefined1 auVar1 [16];
@@ -6929,11 +6956,11 @@ void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
   ParticleSystem *this_00;
   ParticleSystemDef *pPVar5;
   uint uVar6;
-  ParticleSystemHandleImpl (*paPVar7) [4096];
-  longlong lVar8;
-  uint uVar9;
+  ParticleSystemHandleImpl (*p) [4096];
+  longlong lVar7;
+  uint uVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_198 [32];
   int local_148 [4];
   vec4_t local_138;
@@ -6961,8 +6988,8 @@ void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_138._0_8_ = param_1;
-  if (param_1 == (MemoryFile *)0x0) {
+  local_138._0_8_ = memFile;
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x8f1,ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -7003,24 +7030,24 @@ void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
         local_148[0] = local_148[0] + 1;
       }
       uVar6 = uVar6 + 1;
-      param_1 = (MemoryFile *)local_138._0_8_;
+      memFile = (MemoryFile *)local_138._0_8_;
     } while (uVar6 < uVar4);
   }
-  MemFile_WriteData(param_1,4,local_148 + 1);
-  MemFile_WriteData(param_1,4,local_148);
-  MemFile_WriteData(param_1,4,local_148 + 2);
-  paPVar7 = g_particleSystemsGeneration;
-  lVar8 = 2;
+  MemFile_WriteData(memFile,4,local_148 + 1);
+  MemFile_WriteData(memFile,4,local_148);
+  MemFile_WriteData(memFile,4,local_148 + 2);
+  p = g_particleSystemsGeneration;
+  lVar7 = 2;
   do {
-    MemFile_WriteData(param_1,0x4000,paPVar7);
-    paPVar7 = paPVar7 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    MemFile_WriteData(memFile,0x4000,p);
+    p = p + 1;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   uVar6 = 0;
   if (uVar4 != 0) {
-    uVar9 = 0x7fffffff;
-    fVar10 = 1.0;
-    fVar11 = 0.002;
+    uVar8 = 0x7fffffff;
+    fVar9 = 1.0;
+    fVar10 = 0.002;
     do {
       if ((uint)this->m_numSystemsRunning <= uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -7072,10 +7099,10 @@ void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
         local_128._4_4_ = vextractps_avx(auVar2,1);
         local_128._8_4_ = vextractps_avx(auVar2,2);
         AxisToQuat(&local_128,&local_138);
-        if (fVar11 <= (float)((uint)((local_138.v[0] * local_138.v[0] +
+        if (fVar10 <= (float)((uint)((local_138.v[0] * local_138.v[0] +
                                       local_138.v[1] * local_138.v[1] +
                                       local_138.v[2] * local_138.v[2] +
-                                     local_138.v[3] * local_138.v[3]) - fVar10) & uVar9)) {
+                                     local_138.v[3] * local_138.v[3]) - fVar9) & uVar8)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",
                              0x110,ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )",
@@ -7122,8 +7149,8 @@ void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
         }
         local_94 = 0;
         pPVar5 = ParticleSystem::GetDef(this_00);
-        MemFile_WriteCString(param_1,pPVar5->name);
-        MemFile_WriteData(param_1,0x68,&local_f8);
+        MemFile_WriteCString(memFile,pPVar5->name);
+        MemFile_WriteData(memFile,0x68,&local_f8);
       }
       uVar6 = uVar6 + 1;
     } while (uVar6 < uVar4);
@@ -7158,20 +7185,20 @@ void __thiscall ParticleManager::Save(ParticleManager *this,MemoryFile *param_1)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __thiscall ParticleManager::Restore(ParticleManager *this,MemoryFile *param_1)
+void __thiscall ParticleManager::Restore(ParticleManager *this,MemoryFile *memFile)
 
 {
   ParticleSystemHandleManager *pPVar1;
   FxSystem *pFVar2;
   uint uVar3;
   bool bVar4;
-  char *pcVar5;
-  ParticleSystemDef *pPVar6;
-  longlong lVar7;
-  uint uVar8;
-  ParticleSystemHandleImpl (*paPVar9) [4096];
-  longlong lVar10;
-  longlong lVar11;
+  char *name;
+  ParticleSystemDef *pPVar5;
+  longlong lVar6;
+  uint uVar7;
+  ParticleSystemHandleImpl (*p) [4096];
+  longlong lVar8;
+  longlong lVar9;
   undefined1 auStackY_128 [32];
   uint local_d8;
   int local_d4;
@@ -7183,12 +7210,12 @@ void __thiscall ParticleManager::Restore(ParticleManager *this,MemoryFile *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x959,ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  lVar10 = 2;
+  lVar8 = 2;
   pPVar1 = &this->m_handleManager;
   this->m_archiveState = ARCHIVE_STATE_RESTORING;
   if ((this->m_handleManager).m_restoring != false) {
@@ -7197,54 +7224,54 @@ void __thiscall ParticleManager::Restore(ParticleManager *this,MemoryFile *param
                        0xe6,ASSERT_TYPE_ASSERT,"(!m_restoring)","%s");
   }
   (this->m_handleManager).m_restoring = true;
-  lVar11 = 0x555;
-  uVar8 = 0;
-  lVar7 = 1;
+  lVar9 = 0x555;
+  uVar7 = 0;
+  lVar6 = 1;
   do {
-    g_particleSystems[pPVar1->m_localClientNum][lVar7] = (ParticleSystem *)0x0;
-    g_particleSystems[pPVar1->m_localClientNum][lVar7 + 1] = (ParticleSystem *)0x0;
-    g_particleSystems[pPVar1->m_localClientNum][lVar7 + 2] = (ParticleSystem *)0x0;
-    lVar11 = lVar11 + -1;
-    lVar7 = lVar7 + 3;
-  } while (lVar11 != 0);
+    g_particleSystems[pPVar1->m_localClientNum][lVar6] = (ParticleSystem *)0x0;
+    g_particleSystems[pPVar1->m_localClientNum][lVar6 + 1] = (ParticleSystem *)0x0;
+    g_particleSystems[pPVar1->m_localClientNum][lVar6 + 2] = (ParticleSystem *)0x0;
+    lVar9 = lVar9 + -1;
+    lVar6 = lVar6 + 3;
+  } while (lVar9 != 0);
   if (this->m_pFxSystem == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x226,ASSERT_TYPE_ASSERT,"(GetFxSystem())","%s");
   }
   pFVar2 = this->m_pFxSystem;
-  MemFile_ReadData(param_1,4,&local_d4);
+  MemFile_ReadData(memFile,4,&local_d4);
   if (local_d4 != 0xd) {
     Sys_Error((ObfuscateErrorText)0x144502b78);
   }
-  MemFile_ReadData(param_1,4,&local_d8);
-  MemFile_ReadData(param_1,4,local_d0);
-  paPVar9 = g_particleSystemsGeneration;
+  MemFile_ReadData(memFile,4,&local_d8);
+  MemFile_ReadData(memFile,4,local_d0);
+  p = g_particleSystemsGeneration;
   do {
-    MemFile_ReadData(param_1,0x4000,paPVar9);
+    MemFile_ReadData(memFile,0x4000,p);
     uVar3 = local_d8;
-    paPVar9 = paPVar9 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
+    p = p + 1;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   if (local_d8 != 0) {
     do {
-      pcVar5 = MemFile_ReadCString(param_1);
-      pPVar6 = ParticleSystem_Register(pcVar5);
-      if (pPVar6 == (ParticleSystemDef *)0x0) {
+      name = MemFile_ReadCString(memFile);
+      pPVar5 = ParticleSystem_Register(name);
+      if (pPVar5 == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0x97f,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
       }
-      MemFile_ReadData(param_1,0x68,local_c8);
-      local_60 = pPVar6;
+      MemFile_ReadData(memFile,0x68,local_c8);
+      local_60 = pPVar5;
       local_58 = this;
       local_50 = &pFVar2->camera;
       bVar4 = Sys_TryAddWorkerCmd(WRKCMD_RESTORE_PARTICLE_SYSTEM,local_c8);
       if (!bVar4) {
         ParticleSystem_RestoreCmd(local_c8);
       }
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < local_d8);
+      uVar7 = uVar7 + 1;
+    } while (uVar7 < local_d8);
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_RESTORE_PARTICLE_SYSTEM);
   if (uVar3 == local_d8) {
@@ -7286,32 +7313,32 @@ void __thiscall ParticleManager::Restore(ParticleManager *this,MemoryFile *param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::PreUpdate(ParticleManager *this,FxSystem *param_1)
+void __thiscall ParticleManager::PreUpdate(ParticleManager *this,FxSystem *pFxSystem)
 
 {
   int iVar1;
   ParticleSystem *this_00;
   bool bVar2;
-  bool bVar3;
-  GameModeType GVar4;
-  FxSystem *pFVar5;
-  ParticleSystemDef *pPVar6;
-  ulonglong uVar7;
-  longlong lVar8;
-  FxCamera *pFVar9;
-  ulonglong uVar10;
+  bool thermalEnabled;
+  GameModeType gameMode;
+  FxSystem *fxSystem;
+  ParticleSystemDef *pPVar3;
+  ulonglong uVar4;
+  longlong lVar5;
+  FxCamera *pCamera;
+  ulonglong uVar6;
   
-  if (param_1 == (FxSystem *)0x0) {
+  if (pFxSystem == (FxSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0x99d,ASSERT_TYPE_ASSERT,"(pFxSystem)","%s");
   }
-  pFVar5 = FX_GetSystem(this->m_localClientNum);
-  FX_ThreadingCheck_Enter(pFVar5,0);
-  this->m_pFxSystem = param_1;
+  fxSystem = FX_GetSystem(this->m_localClientNum);
+  FX_ThreadingCheck_Enter(fxSystem,0);
+  this->m_pFxSystem = pFxSystem;
   LockReadHandleManager(this);
   iVar1 = this->m_numSystemsRunning;
-  lVar8 = (longlong)iVar1;
+  lVar5 = (longlong)iVar1;
   UnlockReadHandleManager(this);
   this->m_numSystemsUpdate = iVar1;
   this->m_updateIndexSetLastUpdateTime = -1;
@@ -7332,13 +7359,13 @@ void __thiscall ParticleManager::PreUpdate(ParticleManager *this,FxSystem *param
   bVar2 = CG_View_IsKillCamEntityView(this->m_localClientNum);
   this->m_localPlayerHasKillcamEntity = bVar2;
   if (this->m_pFxSystem != (FxSystem *)0x0) {
-    pFVar9 = &this->m_pFxSystem->camera;
-    if (pFVar9 == (FxCamera *)0x0) {
+    pCamera = &this->m_pFxSystem->camera;
+    if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                          ,0x9bd,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
     }
-    UpdateCachedCameraTransform(this,pFVar9);
+    UpdateCachedCameraTransform(this,pCamera);
     if (this->m_standardModeGroupId == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -7376,22 +7403,23 @@ void __thiscall ParticleManager::PreUpdate(ParticleManager *this,FxSystem *param
     else if ((particle_nightvision_override->current).integer == 2) {
       bVar2 = false;
     }
-    bVar3 = CG_View_IsThermalVisionOn(this->m_localClientNum);
+    thermalEnabled = CG_View_IsThermalVisionOn(this->m_localClientNum);
     if ((particle_thermal_override->current).integer == 1) {
-      bVar3 = true;
+      thermalEnabled = true;
     }
     else if ((particle_thermal_override->current).integer == 2) {
-      bVar3 = false;
+      thermalEnabled = false;
     }
-    if ((bVar3 != this->m_localPlayerThermalState) || (bVar2 != this->m_localPlayerNVGState)) {
-      this->m_localPlayerThermalState = bVar3;
+    if ((thermalEnabled != this->m_localPlayerThermalState) ||
+       (bVar2 != this->m_localPlayerNVGState)) {
+      this->m_localPlayerThermalState = thermalEnabled;
       this->m_localPlayerNVGState = bVar2;
-      GVar4 = Com_GameMode_GetActiveGameMode();
-      uVar7 = 0;
-      uVar10 = uVar7;
-      if (0 < lVar8) {
+      gameMode = Com_GameMode_GetActiveGameMode();
+      uVar4 = 0;
+      uVar6 = uVar4;
+      if (0 < lVar5) {
         do {
-          if ((uint)this->m_numSystemsRunning <= (uint)uVar7) {
+          if ((uint)this->m_numSystemsRunning <= (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -7403,26 +7431,26 @@ void __thiscall ParticleManager::PreUpdate(ParticleManager *this,FxSystem *param
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
           }
-          if (this->m_pSystems[uVar10] == (ParticleSystem *)0x0) {
+          if (this->m_pSystems[uVar6] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                                ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
           }
-          this_00 = this->m_pSystems[uVar10];
-          pPVar6 = ParticleSystem::GetDef(this_00);
-          if ((pPVar6->flags >> 0x17 & 1) != 0) {
+          this_00 = this->m_pSystems[uVar6];
+          pPVar3 = ParticleSystem::GetDef(this_00);
+          if ((pPVar3->flags >> 0x17 & 1) != 0) {
             ParticleSystem::ThermalOrNVGStateChanged
-                      (this_00,bVar3,bVar2,GVar4,this->m_isHighPlayerCount);
+                      (this_00,thermalEnabled,bVar2,gameMode,this->m_isHighPlayerCount);
           }
-          uVar7 = (ulonglong)((uint)uVar7 + 1);
-          uVar10 = uVar10 + 1;
-        } while ((longlong)uVar10 < lVar8);
+          uVar4 = (ulonglong)((uint)uVar4 + 1);
+          uVar6 = uVar6 + 1;
+        } while ((longlong)uVar6 < lVar5);
       }
     }
-    uVar10 = 0;
-    if ((0 < (particle_profile->current).integer) && (uVar7 = uVar10, 0 < lVar8)) {
+    uVar6 = 0;
+    if ((0 < (particle_profile->current).integer) && (uVar4 = uVar6, 0 < lVar5)) {
       do {
-        if ((uint)this->m_numSystemsRunning <= (uint)uVar7) {
+        if ((uint)this->m_numSystemsRunning <= (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -7434,17 +7462,17 @@ void __thiscall ParticleManager::PreUpdate(ParticleManager *this,FxSystem *param
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
         }
-        if (this->m_pSystems[uVar10] == (ParticleSystem *)0x0) {
+        if (this->m_pSystems[uVar6] == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
-        ParticleSystem::ResetProfilerData(this->m_pSystems[uVar10]);
-        uVar10 = uVar10 + 1;
-        uVar7 = (ulonglong)((uint)uVar7 + 1);
-      } while ((longlong)uVar10 < lVar8);
+        ParticleSystem::ResetProfilerData(this->m_pSystems[uVar6]);
+        uVar6 = uVar6 + 1;
+        uVar4 = (ulonglong)((uint)uVar4 + 1);
+      } while ((longlong)uVar6 < lVar5);
     }
-    FX_ThreadingCheck_Leave(pFVar5,0);
+    FX_ThreadingCheck_Leave(fxSystem,0);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7512,7 +7540,7 @@ bool __thiscall ParticleManager::DoNotDraw(ParticleManager *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::UpdateCachedCameraTransform(ParticleManager *this,FxCamera *param_1)
+ParticleManager::UpdateCachedCameraTransform(ParticleManager *this,FxCamera *pCamera)
 
 {
   undefined1 auVar1 [16];
@@ -7545,31 +7573,31 @@ ParticleManager::UpdateCachedCameraTransform(ParticleManager *this,FxCamera *par
   undefined1 local_58 [12];
   undefined1 local_48 [12];
   
-  if (param_1 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xa04,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
   }
-  if (param_1->isValid != 0) {
+  if (pCamera->isValid != 0) {
     auVar16._4_8_ = local_68._4_8_;
-    auVar16._0_4_ = *(undefined4 *)&param_1->axis;
+    auVar16._0_4_ = *(undefined4 *)&pCamera->axis;
     auVar16._12_4_ = 0;
-    auVar6 = vinsertps_avx(auVar16,ZEXT416(*(uint *)((longlong)&param_1->axis + 4)),0x10);
-    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&param_1->axis + 8)),0x20);
+    auVar6 = vinsertps_avx(auVar16,ZEXT416(*(uint *)((longlong)&pCamera->axis + 4)),0x10);
+    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&pCamera->axis + 8)),0x20);
     (this->m_cameraTransform)._padding_ = auVar6._0_8_;
     (this->m_cameraTransform)._padding_ = auVar6._8_8_;
     auVar17._4_8_ = local_58._4_8_;
-    auVar17._0_4_ = *(undefined4 *)((longlong)&param_1->axis + 0xc);
+    auVar17._0_4_ = *(undefined4 *)((longlong)&pCamera->axis + 0xc);
     auVar17._12_4_ = 0;
-    auVar6 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)&param_1->axis + 0x10)),0x10);
-    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&param_1->axis + 0x14)),0x20);
+    auVar6 = vinsertps_avx(auVar17,ZEXT416(*(uint *)((longlong)&pCamera->axis + 0x10)),0x10);
+    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&pCamera->axis + 0x14)),0x20);
     (this->m_cameraTransform)._padding_ = auVar6._0_8_;
     (this->m_cameraTransform)._padding_ = auVar6._8_8_;
     auVar18._4_8_ = local_48._4_8_;
-    auVar18._0_4_ = *(undefined4 *)((longlong)&param_1->axis + 0x18);
+    auVar18._0_4_ = *(undefined4 *)((longlong)&pCamera->axis + 0x18);
     auVar18._12_4_ = 0;
-    auVar6 = vinsertps_avx(auVar18,ZEXT416(*(uint *)((longlong)&param_1->axis + 0x1c)),0x10);
-    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&param_1->axis + 0x20)),0x20);
+    auVar6 = vinsertps_avx(auVar18,ZEXT416(*(uint *)((longlong)&pCamera->axis + 0x1c)),0x10);
+    auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)&pCamera->axis + 0x20)),0x20);
     (this->m_cameraTransform)._padding_ = auVar6._0_8_;
     (this->m_cameraTransform)._padding_ = auVar6._8_8_;
     uVar13 = g_one.v._4_4_;
@@ -7582,8 +7610,8 @@ ParticleManager::UpdateCachedCameraTransform(ParticleManager *this,FxCamera *par
     (this->m_cameraTransform).w.v.m128_u32[1] = uVar13 & uVar3;
     (this->m_cameraTransform).w.v.m128_u32[2] = uVar14 & uVar4;
     (this->m_cameraTransform).w.v.m128_u32[3] = uVar15 & uVar5;
-    auVar6._0_12_ = *(undefined1 (*) [12])&param_1->origin;
-    auVar6._12_4_ = param_1->isValid;
+    auVar6._0_12_ = *(undefined1 (*) [12])&pCamera->origin;
+    auVar6._12_4_ = pCamera->isValid;
     _Var7 = (__m128)vinsertps_avx(auVar6,ZEXT416(0x3f800000),0x30);
     (this->m_cameraTransform).w.v = _Var7;
     auVar8._0_8_ = (this->m_cameraTransform)._padding_;
@@ -7625,8 +7653,8 @@ ParticleManager::UpdateCachedCameraTransform(ParticleManager *this,FxCamera *par
     (this->m_cameraTransformPosOnly)._padding_ = 0x3f800000;
     (this->m_cameraTransformPosOnly).w.v.m128_u64[0] = 0;
     (this->m_cameraTransformPosOnly).w.v.m128_u64[1] = 0x3f80000000000000;
-    auVar9._0_12_ = *(undefined1 (*) [12])&param_1->origin;
-    auVar9._12_4_ = param_1->isValid;
+    auVar9._0_12_ = *(undefined1 (*) [12])&pCamera->origin;
+    auVar9._12_4_ = pCamera->isValid;
     _Var7 = (__m128)vinsertps_avx(auVar9,ZEXT416(0x3f800000),0x30);
     (this->m_cameraTransformPosOnly).w.v = _Var7;
     _Var7 = (this->m_cameraTransformPosOnly).w.v;
@@ -7722,8 +7750,8 @@ void __thiscall ParticleManager::ClearSoundData(ParticleManager *this)
 
 uint __thiscall
 ParticleManager::GetSoundIndex
-          (ParticleManager *this,ParticleEmitter *param_1,ParticleState *param_2,uint param_3,
-          ParticleSystemHandle param_4)
+          (ParticleManager *this,ParticleEmitter *pParticleEmitter,ParticleState *pParticleState,
+          uint particleHandle,ParticleSystemHandle systemHandle)
 
 {
   bool bVar1;
@@ -7738,9 +7766,9 @@ ParticleManager::GetSoundIndex
   }
   ppPVar2 = &this->m_soundPlayList[0].pParticleState;
   uVar3 = 0;
-  while ((((param_1 != (ParticleEmitter *)ppPVar2[1] || (param_2 != *ppPVar2)) ||
-          (param_3 != *(uint *)((longlong)ppPVar2 + -4))) ||
-         (param_4 != *(ParticleSystemHandle *)(ppPVar2 + 2)))) {
+  while ((((pParticleEmitter != (ParticleEmitter *)ppPVar2[1] || (pParticleState != *ppPVar2)) ||
+          (particleHandle != *(uint *)((longlong)ppPVar2 + -4))) ||
+         (systemHandle != *(ParticleSystemHandle *)(ppPVar2 + 2)))) {
     uVar3 = uVar3 + 1;
     ppPVar2 = ppPVar2 + 8;
     if (0x1f < uVar3) {
@@ -7773,7 +7801,7 @@ ParticleManager::GetSoundIndex
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-ParticleManager::EnableSoundFlag(ParticleManager *this,bool param_1,Particle_SoundData *param_2)
+ParticleManager::EnableSoundFlag(ParticleManager *this,bool enable,Particle_SoundData *rSoundData)
 
 {
   ParticleData *this_00;
@@ -7782,55 +7810,55 @@ ParticleManager::EnableSoundFlag(ParticleManager *this,bool param_1,Particle_Sou
   uchar *puVar3;
   ParticleSystemHandle PVar4;
   
-  PVar4 = param_2->systemHandle & 0xfff;
+  PVar4 = rSoundData->systemHandle & 0xfff;
   if ((g_particleSystemsGeneration[(int)this->m_localClientNum][PVar4].__all32 ==
-       param_2->systemHandle) &&
+       rSoundData->systemHandle) &&
      ((ParticleSystem *)0xfff < g_particleSystems[(int)this->m_localClientNum][PVar4])) {
-    if (param_2->pParticleEmitter == (ParticleEmitter *)0x0) {
+    if (rSoundData->pParticleEmitter == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                          ,0xa37,ASSERT_TYPE_ASSERT,"(rSoundData.pParticleEmitter)","%s");
     }
-    if ((~(byte)(param_2->pParticleEmitter->m_flags >> 6) & 1) != 0) {
-      if (param_2->pParticleState == (ParticleState *)0x0) {
+    if ((~(byte)(rSoundData->pParticleEmitter->m_flags >> 6) & 1) != 0) {
+      if (rSoundData->pParticleState == (ParticleState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0xa3c,ASSERT_TYPE_ASSERT,"(rSoundData.pParticleState)","%s");
       }
-      if (param_2->pParticleState->m_pEmitterOwner == (ParticleEmitter *)0x0) {
+      if (rSoundData->pParticleState->m_pEmitterOwner == (ParticleEmitter *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlestate.h",
                            0x155,ASSERT_TYPE_ASSERT,"(m_pEmitterOwner)","%s");
       }
-      if (param_2->pParticleState->m_pEmitterOwner != param_2->pParticleEmitter) {
+      if (rSoundData->pParticleState->m_pEmitterOwner != rSoundData->pParticleEmitter) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0xa3d,ASSERT_TYPE_ASSERT,
                            "(rSoundData.pParticleState->GetEmitterOwner() == rSoundData.pParticleEmitter)"
                            ,"%s");
       }
-      if (param_2->particleHandle == 0xffffffff) {
+      if (rSoundData->particleHandle == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0xa3e,ASSERT_TYPE_ASSERT,
                            "(rSoundData.particleHandle != PARTICLE_INVALID_HANDLE)","%s");
       }
-      this_00 = param_2->pParticleState->m_pParticleData;
+      this_00 = rSoundData->pParticleState->m_pParticleData;
       if (this_00 == (ParticleData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                            ,0xa41,ASSERT_TYPE_ASSERT,"(pParticleData)","%s");
       }
       if (this_00->m_pParticleData == (uchar *)0x0) {
-        ParticleState::GetVFXName(param_2->pParticleState);
+        ParticleState::GetVFXName(rSoundData->pParticleState);
         Com_PrintError(0x15,
                        "EnableSoundFlag: could not find any valid particle data for effect %s\n");
       }
       else {
         puVar3 = ParticleData::GetParticleDataArray(this_00,PARTICLE_DATA_FLAGS);
-        uVar1 = Particle_GetParticleIndexFromHandle(this_00,param_2->particleHandle);
+        uVar1 = Particle_GetParticleIndexFromHandle(this_00,rSoundData->particleHandle);
         if (uVar1 != 0xffffffff) {
-          if (param_1) {
+          if (enable) {
             uVar2 = *(uint *)(puVar3 + (ulonglong)uVar1 * 4) | 0x80;
           }
           else {
@@ -7866,7 +7894,7 @@ ParticleManager::EnableSoundFlag(ParticleManager *this,bool param_1,Particle_Sou
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::UpdateAltModeParticles(ParticleManager *this,int param_1)
+void __thiscall ParticleManager::UpdateAltModeParticles(ParticleManager *this,int numSystemsRunning)
 
 {
   bool bVar1;
@@ -7925,41 +7953,43 @@ void __thiscall ParticleManager::UpdateAltModeParticles(ParticleManager *this,in
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::UpdateNVGAndThermalState(ParticleManager *this,int param_1)
+void __thiscall
+ParticleManager::UpdateNVGAndThermalState(ParticleManager *this,int numSystemsRunning)
 
 {
   ParticleSystem *this_00;
-  bool bVar1;
-  bool bVar2;
-  GameModeType GVar3;
-  ParticleSystemDef *pPVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
+  bool nvgEnabled;
+  bool thermalEnabled;
+  GameModeType gameMode;
+  ParticleSystemDef *pPVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  ulonglong uVar4;
   
-  bVar1 = CG_LookingThroughNightVision(this->m_localClientNum);
-  uVar6 = 0;
+  nvgEnabled = CG_LookingThroughNightVision(this->m_localClientNum);
+  uVar3 = 0;
   if ((particle_nightvision_override->current).integer == 1) {
-    bVar1 = true;
+    nvgEnabled = true;
   }
   else if ((particle_nightvision_override->current).integer == 2) {
-    bVar1 = false;
+    nvgEnabled = false;
   }
-  bVar2 = CG_View_IsThermalVisionOn(this->m_localClientNum);
+  thermalEnabled = CG_View_IsThermalVisionOn(this->m_localClientNum);
   if ((particle_thermal_override->current).integer == 1) {
-    bVar2 = true;
+    thermalEnabled = true;
   }
   else if ((particle_thermal_override->current).integer == 2) {
-    bVar2 = false;
+    thermalEnabled = false;
   }
-  if ((bVar2 != this->m_localPlayerThermalState) || (bVar1 != this->m_localPlayerNVGState)) {
-    this->m_localPlayerThermalState = bVar2;
-    this->m_localPlayerNVGState = bVar1;
-    GVar3 = Com_GameMode_GetActiveGameMode();
-    uVar7 = uVar6;
-    if (0 < param_1) {
+  if ((thermalEnabled != this->m_localPlayerThermalState) ||
+     (nvgEnabled != this->m_localPlayerNVGState)) {
+    this->m_localPlayerThermalState = thermalEnabled;
+    this->m_localPlayerNVGState = nvgEnabled;
+    gameMode = Com_GameMode_GetActiveGameMode();
+    uVar4 = uVar3;
+    if (0 < numSystemsRunning) {
       do {
-        if ((uint)this->m_numSystemsRunning <= (uint)uVar6) {
+        if ((uint)this->m_numSystemsRunning <= (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cc,ASSERT_TYPE_ASSERT,
@@ -7971,21 +8001,21 @@ void __thiscall ParticleManager::UpdateNVGAndThermalState(ParticleManager *this,
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2cd,ASSERT_TYPE_ASSERT,"(m_pSystems)","%s");
         }
-        if (*(longlong *)(uVar7 + (longlong)this->m_pSystems) == 0) {
+        if (*(longlong *)(uVar4 + (longlong)this->m_pSystems) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                              ,0x2ce,ASSERT_TYPE_ASSERT,"(m_pSystems[index])","%s");
         }
-        this_00 = *(ParticleSystem **)(uVar7 + (longlong)this->m_pSystems);
-        pPVar4 = ParticleSystem::GetDef(this_00);
-        if ((pPVar4->flags >> 0x17 & 1) != 0) {
+        this_00 = *(ParticleSystem **)(uVar4 + (longlong)this->m_pSystems);
+        pPVar1 = ParticleSystem::GetDef(this_00);
+        if ((pPVar1->flags >> 0x17 & 1) != 0) {
           ParticleSystem::ThermalOrNVGStateChanged
-                    (this_00,bVar2,bVar1,GVar3,this->m_isHighPlayerCount);
+                    (this_00,thermalEnabled,nvgEnabled,gameMode,this->m_isHighPlayerCount);
         }
-        uVar5 = (uint)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        uVar7 = uVar7 + 8;
-      } while ((int)uVar5 < param_1);
+        uVar2 = (uint)uVar3 + 1;
+        uVar3 = (ulonglong)uVar2;
+        uVar4 = uVar4 + 8;
+      } while ((int)uVar2 < numSystemsRunning);
     }
   }
   return;
@@ -8031,18 +8061,18 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
   uchar uVar6;
   int iVar7;
   uint uVar8;
-  DObj *pDVar9;
-  ParticleSystemDef *pPVar10;
-  uint uVar11;
-  char *pcVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  longlong lVar15;
-  undefined8 *puVar16;
-  Particle_bitset<4096> *pPVar17;
-  LocalClientNum_t LVar18;
+  DObj *obj;
+  ParticleSystemDef *pPVar9;
+  uint uVar10;
+  char *pcVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  longlong lVar14;
+  undefined8 *puVar15;
+  Particle_bitset<4096> *pPVar16;
+  LocalClientNum_t LVar17;
+  ulonglong uVar18;
   ulonglong uVar19;
-  ulonglong uVar20;
   Particle_bitset<2560> *this_01;
   byte local_res8 [8];
   uint local_res10;
@@ -8070,13 +8100,13 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
   g_prof2_begin_count[0x4f] = g_prof2_begin_count[0x4f] + 1;
   UNLOCK();
   LVar2 = this->m_localClientNum;
-  uVar19 = (ulonglong)(int)LVar2;
+  uVar18 = (ulonglong)(int)LVar2;
   puVar1 = &(this->m_particleSystemBoneHashMap).field_0x48020;
   local_res10 = 0;
-  for (puVar16 = (undefined8 *)&(this->m_particleSystemBoneHashMap).field_0x40008;
-      puVar16 != (undefined8 *)puVar1; puVar16 = puVar16 + 1) {
-    puVar4 = (undefined8 *)*puVar16;
-    while (puVar4 != puVar16) {
+  for (puVar15 = (undefined8 *)&(this->m_particleSystemBoneHashMap).field_0x40008;
+      puVar15 != (undefined8 *)puVar1; puVar15 = puVar15 + 1) {
+    puVar4 = (undefined8 *)*puVar15;
+    while (puVar4 != puVar15) {
       if (puVar4 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
@@ -8092,22 +8122,22 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
       *(undefined8 **)&(this->m_particleSystemBoneHashMap).field_0x40000 = puVar4;
       puVar4 = puVar3;
     }
-    *puVar16 = puVar16;
+    *puVar15 = puVar15;
   }
   *(undefined8 *)puVar1 = 0;
   iVar7 = this->m_numSystemsUpdate;
-  this_01 = s_dObjHandleUsed + uVar19;
+  this_01 = s_dObjHandleUsed + uVar18;
   local_80 = this_01;
   memset(this_01,0,0x140);
   local_res20 = 0;
-  uVar13 = 0;
-  LVar18 = LVar2;
+  uVar12 = 0;
+  LVar17 = LVar2;
   local_88 = (longlong)iVar7;
   if (0 < iVar7) {
     local_90 = 0;
-    uVar20 = uVar19;
+    uVar19 = uVar18;
     do {
-      lVar15 = local_90;
+      lVar14 = local_90;
       if ((uint)this->m_numSystemsRunning <= local_res20) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -8137,24 +8167,24 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
             (PARTICLE_SYSTEM_FLAG_BOLTED_TO_PREDICTED_ENT|PARTICLE_SYSTEM_FLAG_BOLTED_TO_DYN_ENT|
             PARTICLE_SYSTEM_FLAG_DYNAMIC_BOLT)) == PARTICLE_SYSTEM_FLAG_NONE) {
           bVar5 = Mayhem_IsMayhem((this_00->m_bolt)._padding_ & 0xfff);
-          LVar18 = (LocalClientNum_t)uVar20;
+          LVar17 = (LocalClientNum_t)uVar19;
           if (((!bVar5) ||
-              (bVar5 = Mayhem_IsHidden(LVar18,(this_00->m_bolt)._padding_ & 0xfff), !bVar5)) &&
+              (bVar5 = Mayhem_IsHidden(LVar17,(this_00->m_bolt)._padding_ & 0xfff), !bVar5)) &&
              ((bVar5 = FX_GetBoneOrientation_IsDObjEntityValid
-                                 (LVar18,(this_00->m_bolt)._padding_ & 0xfff), bVar5 &&
-              (pDVar9 = Com_GetClientDObj((this_00->m_bolt)._padding_ & 0xfff,LVar18),
-              pDVar9 != (DObj *)0x0)))) {
-            pPVar10 = ParticleSystem::GetDef(this_00);
-            if ((pPVar10->flags >> 0xd & 1) != 0) {
+                                 (LVar17,(this_00->m_bolt)._padding_ & 0xfff), bVar5 &&
+              (obj = Com_GetClientDObj((this_00->m_bolt)._padding_ & 0xfff,LVar17),
+              obj != (DObj *)0x0)))) {
+            pPVar9 = ParticleSystem::GetDef(this_00);
+            if ((pPVar9->flags >> 0xd & 1) != 0) {
               local_res8[0] = 0xfe;
-              iVar7 = ::DObjGetBoneIndexInternal
-                                (pDVar9,(this_00->m_bolt).boneName,local_res8,local_98);
+              iVar7 = ::DObjGetBoneIndexInternal(obj,(this_00->m_bolt).boneName,local_res8,local_98)
+              ;
               if (iVar7 == 0) {
                 SL_ConvertToString((this_00->m_bolt).boneName);
                 ParticleSystem::GetDef(this_00);
                 Com_PrintWarning(0x15,"Failed to update particle %s bolt on bone %s.");
                 (this_00->m_bolt)._padding_ = (this_00->m_bolt)._padding_ | 0x3fffc000;
-                lVar15 = local_90;
+                lVar14 = local_90;
               }
               else {
                 (this_00->m_bolt)._padding_ = (this_00->m_bolt)._padding_ & 0xc0003fff;
@@ -8162,7 +8192,7 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
                      (this_00->m_bolt)._padding_ | (uint)local_res8[0] << 0xe;
               }
             }
-            bVar5 = DObjIsValidBoneIndex(pDVar9,(uint)(this_00->m_bolt)._padding_ >> 0xe & 0xffff);
+            bVar5 = DObjIsValidBoneIndex(obj,(uint)(this_00->m_bolt)._padding_ >> 0xe & 0xffff);
             if (bVar5) {
               if (0x9e4 < ((this_00->m_bolt)._padding_ & 0xfffU)) {
                     /* WARNING: Subroutine does not return */
@@ -8173,52 +8203,52 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
                                    "bolt.dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)"
                                   );
               }
-              uVar11 = (this_00->m_bolt)._padding_;
-              uVar8 = uVar11 & 0xfff;
+              uVar10 = (this_00->m_bolt)._padding_;
+              uVar8 = uVar10 & 0xfff;
               if (uVar8 < 0x800) {
-                bVar5 = Particle_bitset<2560>::test(this_01,(ulonglong)(uVar11 & 0xfff));
+                bVar5 = Particle_bitset<2560>::test(this_01,(ulonglong)(uVar10 & 0xfff));
                 uVar8 = (this_00->m_bolt)._padding_;
                 if (bVar5) {
-                  uVar13 = uVar8 >> 0xe;
-                  if (0xff < (uVar13 & 0xffff)) {
+                  uVar12 = uVar8 >> 0xe;
+                  if (0xff < (uVar12 & 0xffff)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
                                        ,0x25f,ASSERT_TYPE_ASSERT,
                                        "(unsigned)( pos ) < (unsigned)( NumBits )",
                                        "pos doesn\'t index NumBits\n\t%i not in [0, %i)");
                   }
-                  uVar11 = (this_00->m_bolt)._padding_;
-                  uVar13 = (uint)((s_dObjBonesUsed[uVar19][uVar8 & 0xfff].m_data
-                                   [(ushort)((ushort)uVar13 >> 6)] >> ((byte)uVar13 & 0x3f) & 1) ==
-                                 0) + (uint)s_numBonesUsed[uVar19][uVar11 & 0xfff];
-                  if (0x80 < uVar13) goto LAB_1427bacab;
-                  uVar6 = truncate_cast<unsigned_char,unsigned_int>(uVar13);
-                  uVar13 = (this_00->m_bolt)._padding_;
-                  s_numBonesUsed[uVar19][uVar13 & 0xfff] = uVar6;
+                  uVar10 = (this_00->m_bolt)._padding_;
+                  uVar12 = (uint)((s_dObjBonesUsed[uVar18][uVar8 & 0xfff].m_data
+                                   [(ushort)((ushort)uVar12 >> 6)] >> ((byte)uVar12 & 0x3f) & 1) ==
+                                 0) + (uint)s_numBonesUsed[uVar18][uVar10 & 0xfff];
+                  if (0x80 < uVar12) goto LAB_1427bacab;
+                  uVar6 = truncate_cast<unsigned_char,unsigned_int>(uVar12);
+                  uVar12 = (this_00->m_bolt)._padding_;
+                  s_numBonesUsed[uVar18][uVar12 & 0xfff] = uVar6;
                 }
                 else {
-                  if (0x1ff < uVar13) {
-                    FX_GetDobjDebugName(LVar18,uVar8 & 0xfff,uVar8 >> 0xe & 0xffff,
+                  if (0x1ff < uVar12) {
+                    FX_GetDobjDebugName(LVar17,uVar8 & 0xfff,uVar8 >> 0xe & 0xffff,
                                         (this_00->m_bolt).boneName);
                     ParticleSystem::GetDef(this_00);
-                    pcVar12 = 
+                    pcVar11 = 
                     "Num dobj handles (%u) exceeds PARTICLE_BONE_CACHE_MAX_NUM_DOBJS (%u) System: \'%s\' Bolt: \'%s\'"
                     ;
                     goto LAB_1427bace1;
                   }
-                  local_res10 = uVar13 + 1;
+                  local_res10 = uVar12 + 1;
                   Particle_bitset<2560>::set(this_01,(ulonglong)(uVar8 & 0xfff));
-                  uVar13 = (this_00->m_bolt)._padding_ & 0xfff;
-                  s_numBonesUsed[uVar19][uVar13] = '\x01';
-                  s_dObjBonesUsed[uVar19][uVar13].m_data[0] = 0;
-                  s_dObjBonesUsed[uVar19][uVar13].m_data[1] = 0;
-                  s_dObjBonesUsed[uVar19][uVar13].m_data[2] = 0;
-                  s_dObjBonesUsed[uVar19][uVar13].m_data[3] = 0;
-                  uVar13 = (this_00->m_bolt)._padding_;
+                  uVar12 = (this_00->m_bolt)._padding_ & 0xfff;
+                  s_numBonesUsed[uVar18][uVar12] = '\x01';
+                  s_dObjBonesUsed[uVar18][uVar12].m_data[0] = 0;
+                  s_dObjBonesUsed[uVar18][uVar12].m_data[1] = 0;
+                  s_dObjBonesUsed[uVar18][uVar12].m_data[2] = 0;
+                  s_dObjBonesUsed[uVar18][uVar12].m_data[3] = 0;
+                  uVar12 = (this_00->m_bolt)._padding_;
                 }
-                pPVar17 = (Particle_bitset<4096> *)(s_dObjBonesUsed[uVar19] + (uVar13 & 0xfff));
-                uVar14 = (ulonglong)(ushort)(uVar13 >> 0xe);
-                if (0xff < (uVar13 >> 0xe & 0xffff)) {
+                pPVar16 = (Particle_bitset<4096> *)(s_dObjBonesUsed[uVar18] + (uVar12 & 0xfff));
+                uVar13 = (ulonglong)(ushort)(uVar12 >> 0xe);
+                if (0xff < (uVar12 >> 0xe & 0xffff)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
                                      ,0x259,ASSERT_TYPE_ASSERT,
@@ -8226,9 +8256,9 @@ void __thiscall ParticleManager::UpdateBoneMapCache(ParticleManager *this)
                                      "pos doesn\'t index NumBits\n\t%i not in [0, %i)");
                 }
 LAB_1427bb070:
-                pPVar17->m_data[uVar14 >> 6] =
-                     pPVar17->m_data[uVar14 >> 6] | 1L << ((byte)uVar14 & 0x3f);
-                lVar15 = local_90;
+                pPVar16->m_data[uVar13 >> 6] =
+                     pPVar16->m_data[uVar13 >> 6] | 1L << ((byte)uVar13 & 0x3f);
+                lVar14 = local_90;
               }
               else {
                 uVar8 = uVar8 - 0x800;
@@ -8243,78 +8273,78 @@ LAB_1427bb070:
                 }
                 bVar5 = Particle_bitset<2560>::test
                                   (this_01,(ulonglong)((this_00->m_bolt)._padding_ & 0xfff));
-                uVar11 = (this_00->m_bolt)._padding_;
+                uVar10 = (this_00->m_bolt)._padding_;
                 if (bVar5) {
-                  uVar13 = uVar11 >> 0xe & 0x7fff;
-                  if (0xfff < uVar13) {
+                  uVar12 = uVar10 >> 0xe & 0x7fff;
+                  if (0xfff < uVar12) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
                                        ,0x25f,ASSERT_TYPE_ASSERT,
                                        "(unsigned)( pos ) < (unsigned)( NumBits )",
                                        "pos doesn\'t index NumBits\n\t%i not in [0, %i)");
                   }
-                  uVar11 = (this_00->m_bolt)._padding_;
-                  uVar13 = (uint)((s_clientOnlyDObjBonesUsed[uVar19][uVar8].m_data[uVar13 >> 6] >>
-                                   ((byte)uVar13 & 0x3f) & 1) == 0) +
-                           (uint)s_numBonesUsed[uVar19][uVar11 & 0xfff];
-                  if (uVar13 < 0x81) {
-                    uVar6 = truncate_cast<unsigned_char,unsigned_int>(uVar13);
-                    uVar13 = (this_00->m_bolt)._padding_;
-                    s_numBonesUsed[uVar19][uVar13 & 0xfff] = uVar6;
+                  uVar10 = (this_00->m_bolt)._padding_;
+                  uVar12 = (uint)((s_clientOnlyDObjBonesUsed[uVar18][uVar8].m_data[uVar12 >> 6] >>
+                                   ((byte)uVar12 & 0x3f) & 1) == 0) +
+                           (uint)s_numBonesUsed[uVar18][uVar10 & 0xfff];
+                  if (uVar12 < 0x81) {
+                    uVar6 = truncate_cast<unsigned_char,unsigned_int>(uVar12);
+                    uVar12 = (this_00->m_bolt)._padding_;
+                    s_numBonesUsed[uVar18][uVar12 & 0xfff] = uVar6;
 LAB_1427badf5:
-                    uVar13 = uVar13 >> 0xe & 0x7fff;
-                    uVar14 = (ulonglong)uVar13;
-                    pPVar17 = s_clientOnlyDObjBonesUsed[uVar19] + uVar8;
-                    if (0xfff < uVar13) {
+                    uVar12 = uVar12 >> 0xe & 0x7fff;
+                    uVar13 = (ulonglong)uVar12;
+                    pPVar16 = s_clientOnlyDObjBonesUsed[uVar18] + uVar8;
+                    if (0xfff < uVar12) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
                                          ,0x259,ASSERT_TYPE_ASSERT,
                                          "(unsigned)( pos ) < (unsigned)( NumBits )",
                                          "pos doesn\'t index NumBits\n\t%i not in [0, %i)");
                     }
-                    uVar20 = (ulonglong)LVar2;
+                    uVar19 = (ulonglong)LVar2;
                     goto LAB_1427bb070;
                   }
-                  uVar20 = (ulonglong)LVar2;
-                  LVar18 = LVar2;
+                  uVar19 = (ulonglong)LVar2;
+                  LVar17 = LVar2;
 LAB_1427bacab:
-                  FX_GetDobjDebugName(LVar18,uVar11 & 0xfff,uVar11 >> 0xe & 0xffff,
+                  FX_GetDobjDebugName(LVar17,uVar10 & 0xfff,uVar10 >> 0xe & 0xffff,
                                       (this_00->m_bolt).boneName);
                   ParticleSystem::GetDef(this_00);
-                  pcVar12 = 
+                  pcVar11 = 
                   "Bone count (%u) exceeds PARTICLE_BONE_CACHE_MAX_NUM_BONES (%u) System: \'%s\' Bolt: \'%s\'"
                   ;
 LAB_1427bace1:
-                  Com_PrintWarning(0x15,pcVar12);
-                  lVar15 = local_90;
+                  Com_PrintWarning(0x15,pcVar11);
+                  lVar14 = local_90;
                 }
                 else {
-                  if (uVar13 < 0x200) {
-                    local_res10 = uVar13 + 1;
-                    Particle_bitset<2560>::set(this_01,(ulonglong)(uVar11 & 0xfff));
-                    s_numBonesUsed[uVar19][(this_00->m_bolt)._padding_ & 0xfff] = '\x01';
-                    memset(s_clientOnlyDObjBonesUsed[uVar19] + uVar8,0,0x200);
-                    uVar13 = (this_00->m_bolt)._padding_;
+                  if (uVar12 < 0x200) {
+                    local_res10 = uVar12 + 1;
+                    Particle_bitset<2560>::set(this_01,(ulonglong)(uVar10 & 0xfff));
+                    s_numBonesUsed[uVar18][(this_00->m_bolt)._padding_ & 0xfff] = '\x01';
+                    memset(s_clientOnlyDObjBonesUsed[uVar18] + uVar8,0,0x200);
+                    uVar12 = (this_00->m_bolt)._padding_;
                     goto LAB_1427badf5;
                   }
-                  FX_GetDobjDebugName(LVar18,uVar11 & 0xfff,uVar11 >> 0xe & 0xffff,
+                  FX_GetDobjDebugName(LVar17,uVar10 & 0xfff,uVar10 >> 0xe & 0xffff,
                                       (this_00->m_bolt).boneName);
                   ParticleSystem::GetDef(this_00);
                   Com_PrintWarning(0x15,
                                    "Num dobj handles (%u) exceeds PARTICLE_BONE_CACHE_MAX_NUM_DOBJS (%u) System: \'%s\' Bolt: \'%s\'"
                                   );
-                  lVar15 = local_90;
+                  lVar14 = local_90;
                 }
               }
             }
           }
         }
       }
-      LVar18 = (LocalClientNum_t)uVar20;
+      LVar17 = (LocalClientNum_t)uVar19;
       local_res20 = local_res20 + 1;
-      local_90 = lVar15 + 1;
+      local_90 = lVar14 + 1;
       this_01 = local_80;
-      uVar13 = local_res10;
+      uVar12 = local_res10;
     } while (local_90 < local_88);
   }
   Profile2_UpdateEntry(0x4f);
@@ -8328,22 +8358,22 @@ LAB_1427bace1:
   g_prof2_begin_count[0x4f] = g_prof2_begin_count[0x4f] + -1;
   UNLOCK();
   Sys_ProfEndNamedEvent();
-  pcVar12 = va("vfx get bone orientations %d");
-  Sys_ProfBeginNamedEvent(0xffeee8aa,pcVar12);
+  pcVar11 = ::va("vfx get bone orientations %d");
+  Sys_ProfBeginNamedEvent(0xffeee8aa,pcVar11);
   Profile2_UpdateEntry(0x50);
   LOCK();
   g_prof2_begin_count[0x50] = g_prof2_begin_count[0x50] + 1;
   UNLOCK();
   this->m_updateBoneMapDobj = -1;
-  if (uVar13 != 0) {
-    lVar15 = 4;
-    local_68[0] = LVar18;
+  if (uVar12 != 0) {
+    lVar14 = 4;
+    local_68[0] = LVar17;
     local_60 = &this->m_updateBoneMapDobj;
-    local_58 = uVar13;
+    local_58 = uVar12;
     do {
       Sys_AddWorkerCmd(WRKCMD_UPDATE_FX_BONE_HASH_MAP,local_68);
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
   }
   Profile2_UpdateEntry(0x50);
   LOCK();
@@ -8399,7 +8429,7 @@ LAB_1427bace1:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl ParticleManager::UpdateBoneMapWorker(void *param_1)
+void __cdecl ParticleManager::UpdateBoneMapWorker(void *cmdInfo)
 
 {
   undefined8 *puVar1;
@@ -8424,12 +8454,12 @@ void __cdecl ParticleManager::UpdateBoneMapWorker(void *param_1)
   int iVar20;
   uint uVar21;
   ulonglong uVar22;
-  tmat33_t<vec3_t> *ptVar23;
-  uint uVar24;
-  uint *puVar25;
-  float *pfVar26;
+  tmat33_t<vec3_t> *src;
+  uint uVar23;
+  uint *puVar24;
+  float *pfVar25;
+  ulonglong uVar26;
   ulonglong uVar27;
-  ulonglong uVar28;
   undefined1 auStackY_1b48 [32];
   DObj *local_1ae0;
   uint local_1a38 [128];
@@ -8449,8 +8479,8 @@ void __cdecl ParticleManager::UpdateBoneMapWorker(void *param_1)
   LOCK();
   g_prof2_begin_count[0x50] = g_prof2_begin_count[0x50] + 1;
   UNLOCK();
-  uVar5 = *(uint *)param_1;
-  uVar27 = (ulonglong)(int)uVar5;
+  uVar5 = *(uint *)cmdInfo;
+  uVar26 = (ulonglong)(int)uVar5;
   if (1 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
@@ -8458,12 +8488,12 @@ void __cdecl ParticleManager::UpdateBoneMapWorker(void *param_1)
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  iVar13 = *(int *)((longlong)param_1 + 0x10);
-  uVar22 = uVar27;
-  uVar28 = uVar27;
+  iVar13 = *(int *)((longlong)cmdInfo + 0x10);
+  uVar22 = uVar26;
+  uVar27 = uVar26;
   do {
     Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx get bone orientations find next dobj");
-    piVar7 = *(int **)((longlong)param_1 + 8);
+    piVar7 = *(int **)((longlong)cmdInfo + 8);
     if (((ulonglong)piVar7 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -8497,29 +8527,29 @@ void __cdecl ParticleManager::UpdateBoneMapWorker(void *param_1)
       do {
         lVar15 = lVar15 + 1;
         if (lVar15 == 0x28) {
-          uVar24 = 0xa00;
+          uVar23 = 0xa00;
           goto LAB_1427bb80d;
         }
         uVar8 = puVar10[1];
         puVar10 = puVar10 + 1;
       } while (uVar8 == 0);
-      uVar24 = 0;
+      uVar23 = 0;
       for (; (uVar8 & 1) == 0; uVar8 = uVar8 >> 1 | 0x8000000000000000) {
-        uVar24 = uVar24 + 1;
+        uVar23 = uVar23 + 1;
       }
-      if (0x3f < uVar24) {
+      if (0x3f < uVar23) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",
                            0x285,ASSERT_TYPE_ASSERT,"(tzcnt < 64)","%s");
       }
-      uVar24 = uVar24 + (int)lVar15 * 0x40;
+      uVar23 = uVar23 + (int)lVar15 * 0x40;
     }
     else {
-      uVar24 = 0;
+      uVar23 = 0;
       for (; (uVar8 & 1) == 0; uVar8 = uVar8 >> 1 | 0x8000000000000000) {
-        uVar24 = uVar24 + 1;
+        uVar23 = uVar23 + 1;
       }
-      if (0x3f < uVar24) {
+      if (0x3f < uVar23) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",
                            0x276,ASSERT_TYPE_ASSERT,"(tzcnt < 64)","%s");
@@ -8528,8 +8558,8 @@ void __cdecl ParticleManager::UpdateBoneMapWorker(void *param_1)
 LAB_1427bb80d:
     if (0 < (int)uVar17) {
       do {
-        if ((int)uVar24 < 0x9ff) {
-          iVar20 = uVar24 + 1;
+        if ((int)uVar23 < 0x9ff) {
+          iVar20 = uVar23 + 1;
           if (iVar20 < 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
@@ -8545,48 +8575,48 @@ LAB_1427bb80d:
               if (lVar15 == 0x28) goto LAB_1427bb91b;
               uVar22 = *puVar10;
             } while (uVar22 == 0);
-            uVar24 = 0;
+            uVar23 = 0;
             for (; (uVar22 & 1) == 0; uVar22 = uVar22 >> 1 | 0x8000000000000000) {
-              uVar24 = uVar24 + 1;
+              uVar23 = uVar23 + 1;
             }
-            if (0x3f < uVar24) {
+            if (0x3f < uVar23) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
                                  ,0x285,ASSERT_TYPE_ASSERT,"(tzcnt < 64)","%s");
             }
           }
           else {
-            uVar24 = 0;
+            uVar23 = 0;
             for (; (uVar22 & 1) == 0; uVar22 = uVar22 >> 1 | 0x8000000000000000) {
-              uVar24 = uVar24 + 1;
+              uVar23 = uVar23 + 1;
             }
-            if (0x3f < uVar24) {
+            if (0x3f < uVar23) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h"
                                  ,0x276,ASSERT_TYPE_ASSERT,"(tzcnt < 64)","%s");
             }
           }
-          uVar24 = uVar24 + (int)(lVar15 << 6);
+          uVar23 = uVar23 + (int)(lVar15 << 6);
         }
         else {
 LAB_1427bb91b:
-          uVar24 = 0xa00;
+          uVar23 = 0xa00;
         }
         uVar18 = uVar18 - 1;
       } while (uVar18 != 0);
-      uVar28 = (ulonglong)uVar5;
-      uVar22 = uVar27;
+      uVar27 = (ulonglong)uVar5;
+      uVar22 = uVar26;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfBeginNamedEvent(0xffeee8aa,"vfx get bone orientations dobj");
-    if (0x9e4 < uVar24) {
+    if (0x9e4 < uVar23) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
                          ,0xb85,ASSERT_TYPE_ASSERT,
                          "(unsigned)( dobjHandle ) < (unsigned)( ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) )"
                          ,"dobjHandle doesn\'t index CLIENT_DOBJ_HANDLE_MAX\n\t%i not in [0, %i)");
     }
-    bVar3 = s_numBonesUsed[uVar22][(int)uVar24];
+    bVar3 = s_numBonesUsed[uVar22][(int)uVar23];
     if (0x7e < bVar3 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -8595,10 +8625,10 @@ LAB_1427bb91b:
                          "%s\n\tbonecount (%u) for dobjHandle %d exceeds PARTICLE_BONE_CACHE_MAX_NUM_BONES (%u) or is zero.\n"
                         );
     }
-    if ((int)uVar24 < 0x800) {
+    if ((int)uVar23 < 0x800) {
       lVar15 = 0;
-      uVar18 = s_dObjBonesUsed[uVar22][(int)uVar24].m_data[0];
-      pPVar12 = s_dObjBonesUsed[uVar22] + (int)uVar24;
+      uVar18 = s_dObjBonesUsed[uVar22][(int)uVar23].m_data[0];
+      pPVar12 = s_dObjBonesUsed[uVar22] + (int)uVar23;
       if (uVar18 == 0) {
         do {
           lVar15 = lVar15 + 1;
@@ -8641,14 +8671,14 @@ LAB_1427bbf96:
                            "boneList[0] doesn\'t index DOBJ_MAX_PARTS\n\t%i not in [0, %i)");
       }
       if (1 < bVar3) {
-        puVar25 = local_1a38;
+        puVar24 = local_1a38;
         puVar19 = local_1a38;
-        uVar28 = (ulonglong)(bVar3 - 1);
+        uVar27 = (ulonglong)(bVar3 - 1);
         do {
-          puVar25 = puVar25 + 1;
+          puVar24 = puVar24 + 1;
           if (0xfe < (int)*puVar19) {
 LAB_1427bc0c4:
-            *puVar25 = 0x100;
+            *puVar24 = 0x100;
 LAB_1427bc0cb:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -8663,7 +8693,7 @@ LAB_1427bc0cb:
                                ,0x26d,ASSERT_TYPE_ASSERT,"(pos >= 0)","%s");
           }
           lVar15 = (longlong)(iVar20 >> 6);
-          puVar14 = s_dObjBonesUsed[uVar22][(int)uVar24].m_data + lVar15;
+          puVar14 = s_dObjBonesUsed[uVar22][(int)uVar23].m_data + lVar15;
           uVar18 = -1L << ((byte)iVar20 & 0x3f) & *puVar14;
           if (uVar18 == 0) {
             do {
@@ -8695,29 +8725,29 @@ LAB_1427bc084:
             }
           }
           uVar17 = (int)(lVar15 << 6) + uVar17;
-          *puVar25 = uVar17;
+          *puVar24 = uVar17;
           if (0xfd < uVar17) goto LAB_1427bc0cb;
           puVar19 = puVar19 + 1;
-          uVar28 = uVar28 - 1;
-        } while (uVar28 != 0);
-        uVar28 = (ulonglong)uVar5;
+          uVar27 = uVar27 - 1;
+        } while (uVar27 != 0);
+        uVar27 = (ulonglong)uVar5;
       }
     }
     else {
-      if (0x9e4 < uVar24) {
+      if (0x9e4 < uVar23) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                            ASSERT_TYPE_ASSERT,
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (1 < (uint)uVar28) {
+      if (1 < (uint)uVar27) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar17 = (uint)uVar28 * 0x9e5 + uVar24;
+      uVar17 = (uint)uVar27 * 0x9e5 + uVar23;
       if (0x13c9 < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -8739,7 +8769,7 @@ LAB_1427bc084:
         }
         local_1ae0 = (DObj *)(s_objBuf + (uint)(int)sVar4);
       }
-      uVar17 = uVar24 - 0x800;
+      uVar17 = uVar23 - 0x800;
       if (0x1e5 < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -8798,11 +8828,11 @@ LAB_1427bbc6b:
       }
       uVar9 = 1;
       if (1 < uVar21) {
-        uVar28 = (ulonglong)(uVar21 - 1);
-        puVar25 = local_1a38;
+        uVar27 = (ulonglong)(uVar21 - 1);
+        puVar24 = local_1a38;
         puVar19 = local_1a38;
         do {
-          puVar25 = puVar25 + 1;
+          puVar24 = puVar24 + 1;
           if ((int)*puVar19 < 0xfff) {
             iVar20 = *puVar19 + 1;
             if (iVar20 < 0) {
@@ -8847,7 +8877,7 @@ LAB_1427bbc6b:
 LAB_1427bbe00:
             uVar9 = 0x1000;
           }
-          *puVar25 = uVar9;
+          *puVar24 = uVar9;
           if (0xffd < (uVar9 & 0x7fff)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp"
@@ -8863,9 +8893,9 @@ LAB_1427bbe00:
             *puVar19 = uVar9 | 0x8000;
           }
           puVar19 = puVar19 + 1;
-          uVar28 = uVar28 - 1;
-        } while (uVar28 != 0);
-        uVar28 = (ulonglong)uVar5;
+          uVar27 = uVar27 - 1;
+        } while (uVar27 != 0);
+        uVar27 = (ulonglong)uVar5;
         uVar9 = uVar21;
       }
       uVar17 = local_1a38[uVar9 - 1];
@@ -8876,22 +8906,22 @@ LAB_1427bbe00:
     }
     uVar17 = (uint)bVar3;
     FX_GetMultipleBoneOrientations
-              ((LocalClientNum_t)uVar28,uVar24,uVar17,(int *)local_1a38,local_1238,
+              ((LocalClientNum_t)uVar27,uVar23,uVar17,(int *)local_1a38,local_1238,
                (vec3_t *)local_1838);
     Sys_EnterCriticalSection(CRITSECT_FX_UPDATE_BONE_HASH);
     if (uVar17 != 0) {
       puVar19 = local_1a38;
-      pfVar26 = ((vec3_t *)local_1838)->v + 2;
-      ptVar23 = local_1238;
+      pfVar25 = ((vec3_t *)local_1838)->v + 2;
+      src = local_1238;
       uVar22 = (ulonglong)uVar17;
       do {
-        uVar17 = uVar24 << 0x10 | *puVar19;
+        uVar17 = uVar23 << 0x10 | *puVar19;
         if (0x1002 < (ulonglong)uVar17 % 0x1003) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        puVar1 = (undefined8 *)(uVar27 * 0x4cd00 + 0x1561e8cd0 + ((ulonglong)uVar17 % 0x1003) * 8);
+        puVar1 = (undefined8 *)(uVar26 * 0x4cd00 + 0x1561e8cd0 + ((ulonglong)uVar17 % 0x1003) * 8);
         for (puVar16 = (undefined8 *)*puVar1; puVar16 != puVar1; puVar16 = (undefined8 *)*puVar16) {
           if (puVar16 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8915,7 +8945,7 @@ LAB_1427bc250:
               goto LAB_1427bc3c3;
             }
           }
-          puVar2 = &g_particleManager[uVar27].m_particleSystemBoneHashMap.field_0x40000;
+          puVar2 = &g_particleManager[uVar26].m_particleSystemBoneHashMap.field_0x40000;
           if (*(longlong *)puVar2 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -8941,7 +8971,7 @@ LAB_1427bc250:
           *puVar16 = *puVar1;
           *puVar1 = puVar16;
 LAB_1427bc3c3:
-          puVar2 = &g_particleManager[uVar27].m_particleSystemBoneHashMap.field_0x48020;
+          puVar2 = &g_particleManager[uVar26].m_particleSystemBoneHashMap.field_0x48020;
           *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
           if (puVar16 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8949,21 +8979,21 @@ LAB_1427bc3c3:
                                ,0x14b,ASSERT_TYPE_ASSERT,"( p_node )","%s");
           }
         }
-        MatrixCopy33(ptVar23,(tmat33_t<vec3_t> *)(puVar16 + 3));
-        ptVar23 = ptVar23 + 1;
+        MatrixCopy33(src,(tmat33_t<vec3_t> *)(puVar16 + 3));
+        src = src + 1;
         puVar19 = puVar19 + 1;
-        *(float *)((longlong)puVar16 + 0xc) = pfVar26[-2];
-        *(float *)(puVar16 + 2) = pfVar26[-1];
-        fVar6 = *pfVar26;
-        pfVar26 = pfVar26 + 3;
+        *(float *)((longlong)puVar16 + 0xc) = pfVar25[-2];
+        *(float *)(puVar16 + 2) = pfVar25[-1];
+        fVar6 = *pfVar25;
+        pfVar25 = pfVar25 + 3;
         *(float *)((longlong)puVar16 + 0x14) = fVar6;
         uVar22 = uVar22 - 1;
       } while (uVar22 != 0);
-      uVar28 = (ulonglong)uVar5;
+      uVar27 = (ulonglong)uVar5;
     }
     Sys_LeaveCriticalSection(CRITSECT_FX_UPDATE_BONE_HASH);
     Sys_ProfEndNamedEvent();
-    uVar22 = (ulonglong)(int)uVar28;
+    uVar22 = (ulonglong)(int)uVar27;
   } while( true );
 }
 
@@ -8992,8 +9022,8 @@ LAB_1427bc3c3:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<ParticleSystem_*_*,ParticleSystem_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-          (ParticleSystem **param_1,long64 param_2,long64 param_3,ParticleSystem **param_4,
-          _func___cdecl_bool_ParticleSystem_ptr_ParticleSystem_ptr *param_5)
+          (ParticleSystem **_First,long64 _Hole,long64 _Bottom,ParticleSystem **_Val,
+          _func___cdecl_bool_ParticleSystem_ptr_ParticleSystem_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -9002,35 +9032,35 @@ _Pop_heap_hole_by_index<ParticleSystem_*_*,ParticleSystem_*,bool_(__cdecl*)(Part
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)(param_1[lVar5],param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)(_First[lVar5],_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)(param_1[lVar4],*param_4);
+      bVar2 = (*_Pred)(_First[lVar4],*_Val);
       if (!bVar2) goto LAB_1427ac748;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_1427ac748:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -9059,7 +9089,8 @@ LAB_1427ac748:
 
 void __thiscall
 ParticleManager::AddDeferredChildRemoval
-          (ParticleManager *this,ParticleSystem *param_1,bool param_2,bool param_3,bool param_4)
+          (ParticleManager *this,ParticleSystem *pChildSystem,bool killChild,bool stopChild,
+          bool fromStateSwitch)
 
 {
   long *plVar1;
@@ -9068,20 +9099,20 @@ ParticleManager::AddDeferredChildRemoval
   ParticleSystemHandle PVar4;
   uint uVar5;
   
-  if (param_1 == (ParticleSystem *)0x0) {
+  if (pChildSystem == (ParticleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xbcb,ASSERT_TYPE_ASSERT,"(pChildSystem)","%s");
   }
-  if (((!param_2) && (!param_3)) && (param_4)) {
+  if (((!killChild) && (!stopChild)) && (fromStateSwitch)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xbcc,ASSERT_TYPE_ASSERT,"(killChild || stopChild || !fromStateSwitch)","%s")
     ;
   }
-  if (((byte)param_1->m_flags >> 4 & 1) != 0) {
-    param_1->m_flags =
-         param_1->m_flags &
+  if (((byte)pChildSystem->m_flags >> 4 & 1) != 0) {
+    pChildSystem->m_flags =
+         pChildSystem->m_flags &
          ~(PARTICLE_SYSTEM_FLAG_HAS_MODIFIERS|PARTICLE_SYSTEM_FLAG_HAS_PARENT_OWNER|
           PARTICLE_SYSTEM_FLAG_IS_CHILD);
     return;
@@ -9106,17 +9137,17 @@ ParticleManager::AddDeferredChildRemoval
                        "index doesn\'t index PARTICLE_SYSTEM_COUNT_MAX\n\t%i not in [0, %i)");
   }
   LVar3 = this->m_localClientNum;
-  PVar4 = ParticleSystem::GetSystemHandle(param_1);
+  PVar4 = ParticleSystem::GetSystemHandle(pChildSystem);
   s_deferredChildRemoval[(int)LVar3][(int)uVar2].systemHandle = PVar4;
   s_deferredChildRemoval[(int)LVar3][(int)uVar2].flags = 0;
-  if (!param_2) {
+  if (!killChild) {
     uVar5 = 0;
-    if (!param_3) goto LAB_1427ad472;
+    if (!stopChild) goto LAB_1427ad472;
     uVar5 = 2;
   }
   s_deferredChildRemoval[(int)LVar3][(int)uVar2].flags = uVar5;
 LAB_1427ad472:
-  if (!param_4) {
+  if (!fromStateSwitch) {
     uVar5 = uVar5 | 4;
     s_deferredChildRemoval[(int)LVar3][(int)uVar2].flags = uVar5;
   }
@@ -9158,7 +9189,7 @@ LAB_1427ad472:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::UpdateCulling(ParticleManager *this,FxSystem *param_1)
+void __thiscall ParticleManager::UpdateCulling(ParticleManager *this,FxSystem *fxSystem)
 
 {
   int iVar1;
@@ -9215,7 +9246,7 @@ LAB_1427bcf47:
             pcVar4 = strstr(pPVar3->name,pcVar4);
             if (pcVar4 == (char *)0x0) goto LAB_1427bcf47;
           }
-          bVar7 = ParticleSystem::UpdateCullingAndOcclusion(this_00,param_1);
+          bVar7 = ParticleSystem::UpdateCullingAndOcclusion(this_00,fxSystem);
           if (bVar7) goto LAB_1427bcf47;
           this_00->m_flags = this_00->m_flags & ~PARTICLE_SYSTEM_FLAG_DRAW_CULLED;
           iVar2 = R_Umbra_IsBoxVisible(&this_00->m_umbraBounds,0,this->m_localClientNum,false);
@@ -9261,8 +9292,8 @@ LAB_1427bcf47:
 void __thiscall ParticleManager::InitMemoryPool(ParticleManager *this)
 
 {
-  BucketAllocatorThreadParams BVar1;
-  uint uVar2;
+  BucketAllocatorThreadParams threadParams;
+  uint uVar1;
   BucketAllocatorThreadParams local_res8;
   
   if (ms_memoryPool == (char *)0x0) {
@@ -9276,14 +9307,14 @@ void __thiscall ParticleManager::InitMemoryPool(ParticleManager *this)
                        0xc13,ASSERT_TYPE_ASSERT,
                        "(ms_memoryPoolSize % PARTICLE_SYSTEM_POOL_SIZE == 0)","%s");
   }
-  uVar2 = this->m_localClientNum * 0xc00000;
-  if (ms_memoryPoolSize < (ulonglong)uVar2 + 0xc00000) {
+  uVar1 = this->m_localClientNum * 0xc00000;
+  if (ms_memoryPoolSize < (ulonglong)uVar1 + 0xc00000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc16,ASSERT_TYPE_ASSERT,
                        "(memoryOffset + PARTICLE_SYSTEM_POOL_SIZE <= ms_memoryPoolSize)","%s");
   }
-  s_particleSystemPool[(int)this->m_localClientNum].pool = ms_memoryPool + uVar2;
+  s_particleSystemPool[(int)this->m_localClientNum].pool = ms_memoryPool + uVar1;
   s_particleSystemPool[(int)this->m_localClientNum].poolSize = 0xc00000;
   s_particleSystemPool[(int)this->m_localClientNum].alignment = 0x10;
   BlockMemMan_Init(s_particleSystemPool + (int)this->m_localClientNum);
@@ -9291,13 +9322,13 @@ void __thiscall ParticleManager::InitMemoryPool(ParticleManager *this)
   local_res8.threadSafe = true;
   local_res8.criticalSection = CRITSECT_BUCKET_ALLOCATOR_PARTICLES;
   local_res8._5_3_ = 0;
-  BVar1._4_4_ = 0x5a;
-  BVar1.threadSafe = true;
-  BVar1._1_3_ = local_res8._1_3_;
+  threadParams._4_4_ = 0x5a;
+  threadParams.threadSafe = true;
+  threadParams._1_3_ = local_res8._1_3_;
   BucketAllocator_Init
             (s_bucketAllocator + (int)this->m_localClientNum,
              s_particleSystemPool + (int)this->m_localClientNum,BucketAllocCallback,
-             BucketFreeCallback,BVar1);
+             BucketFreeCallback,threadParams);
   return;
 }
 
@@ -9324,10 +9355,10 @@ void __thiscall ParticleManager::InitMemoryPool(ParticleManager *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall ParticleManager::ReleaseMemoryPool(ParticleManager *this,bool param_1)
+void __thiscall ParticleManager::ReleaseMemoryPool(ParticleManager *this,bool warnOnLeaks)
 
 {
-  BucketAllocator_Shutdown(s_bucketAllocator + (int)this->m_localClientNum,param_1);
+  BucketAllocator_Shutdown(s_bucketAllocator + (int)this->m_localClientNum,warnOnLeaks);
   s_particleSystemPool[(int)this->m_localClientNum].pool = (void *)0x0;
   s_particleSystemPool[(int)this->m_localClientNum].poolSize = 0;
   return;
@@ -9339,18 +9370,19 @@ void __thiscall ParticleManager::ReleaseMemoryPool(ParticleManager *this,bool pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void * __cdecl ParticleManager::ParticleSystemAlloc(LocalClientNum_t param_1,ulong64 param_2)
+void * __cdecl
+ParticleManager::ParticleSystemAlloc(LocalClientNum_t localClientNum,ulong64 allocSize)
 
 {
   void *pvVar1;
   
-  if (param_2 == 0) {
+  if (allocSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc3c,ASSERT_TYPE_ASSERT,"(allocSize > 0)","%s");
   }
   pvVar1 = BucketAllocator_Alloc
-                     (param_2 + 0xf & 0xfffffffffffffff0,s_bucketAllocator + (int)param_1);
+                     (allocSize + 0xf & 0xfffffffffffffff0,s_bucketAllocator + (int)localClientNum);
   if (((ulonglong)pvVar1 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
@@ -9371,19 +9403,19 @@ void * __cdecl ParticleManager::ParticleSystemAlloc(LocalClientNum_t param_1,ulo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void * __cdecl
-ParticleManager::ParticleSystemAllocAndClear(LocalClientNum_t param_1,ulong64 param_2)
+ParticleManager::ParticleSystemAllocAndClear(LocalClientNum_t localClientNum,ulong64 allocSize)
 
 {
   void *_Dst;
-  ulonglong _Size;
+  ulonglong size;
   
-  _Size = param_2 + 0xf & 0xfffffffffffffff0;
-  if (_Size == 0) {
+  size = allocSize + 0xf & 0xfffffffffffffff0;
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc3c,ASSERT_TYPE_ASSERT,"(allocSize > 0)","%s");
   }
-  _Dst = BucketAllocator_Alloc(_Size,s_bucketAllocator + (int)param_1);
+  _Dst = BucketAllocator_Alloc(size,s_bucketAllocator + (int)localClientNum);
   if (((ulonglong)_Dst & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
@@ -9395,7 +9427,7 @@ ParticleManager::ParticleSystemAllocAndClear(LocalClientNum_t param_1,ulong64 pa
                   );
     return (void *)0x0;
   }
-  memset(_Dst,0,_Size);
+  memset(_Dst,0,size);
   return _Dst;
 }
 
@@ -9405,25 +9437,25 @@ ParticleManager::ParticleSystemAllocAndClear(LocalClientNum_t param_1,ulong64 pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ParticleManager::ParticleSystemFree(LocalClientNum_t param_1,void *param_2)
+void __cdecl ParticleManager::ParticleSystemFree(LocalClientNum_t localClientNum,void *memptr)
 
 {
   bool bVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (memptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc68,ASSERT_TYPE_ASSERT,"(memptr)","%s");
   }
   bVar1 = BlockMemMan_PointerInRange
-                    (param_2,(BlockMemoryPool *)&s_bucketAllocator[(int)param_1].customData);
+                    (memptr,(BlockMemoryPool *)&s_bucketAllocator[(int)localClientNum].customData);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc6b,ASSERT_TYPE_ASSERT,
                        "(ParticleSystemPointerInRange( localClientNum, memptr ))","%s");
   }
-  BucketAllocator_Free(param_2,s_bucketAllocator + (int)param_1);
+  BucketAllocator_Free(memptr,s_bucketAllocator + (int)localClientNum);
   return;
 }
 
@@ -9433,45 +9465,46 @@ void __cdecl ParticleManager::ParticleSystemFree(LocalClientNum_t param_1,void *
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl ParticleManager::ParticleSystemPointerInRange(LocalClientNum_t param_1,void *param_2)
+bool __cdecl
+ParticleManager::ParticleSystemPointerInRange(LocalClientNum_t localClientNum,void *memptr)
 
 {
   bool bVar1;
   
   bVar1 = BlockMemMan_PointerInRange
-                    (param_2,(BlockMemoryPool *)&s_bucketAllocator[(int)param_1].customData);
+                    (memptr,(BlockMemoryPool *)&s_bucketAllocator[(int)localClientNum].customData);
   return bVar1;
 }
 
 
 // 1427AF0A0  BucketAllocCallback  (vfx/particles/particlemanager.cpp:3197)
 
-void * __cdecl ParticleManager::BucketAllocCallback(ulong64 param_1,void *param_2)
+void * __cdecl ParticleManager::BucketAllocCallback(ulong64 allocSize,void *customData)
 
 {
   void *pvVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (customData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc7f,ASSERT_TYPE_ASSERT,"(bp)","%s");
   }
-  pvVar1 = BlockMemMan_Allocate(param_1,param_2);
+  pvVar1 = BlockMemMan_Allocate(allocSize,customData);
   return pvVar1;
 }
 
 
 // 1427AF120  BucketFreeCallback  (vfx/particles/particlemanager.cpp:3206)
 
-void __cdecl ParticleManager::BucketFreeCallback(void *param_1,void *param_2)
+void __cdecl ParticleManager::BucketFreeCallback(void *memptr,void *customData)
 
 {
-  if (param_2 == (void *)0x0) {
+  if (customData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xc88,ASSERT_TYPE_ASSERT,"(bp)","%s");
   }
-  BlockMemMan_Free(param_1,param_2);
+  BlockMemMan_Free(memptr,customData);
   return;
 }
 
@@ -9497,22 +9530,23 @@ void __cdecl ParticleManager::BucketFreeCallback(void *param_1,void *param_2)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-FxMarkSpawnData * __thiscall ParticleManager::GetMarkSpawnData(ParticleManager *this,ushort param_1)
+FxMarkSpawnData * __thiscall
+ParticleManager::GetMarkSpawnData(ParticleManager *this,ushort markSpawnDataIndex)
 
 {
   FxMarkSpawnData *pFVar1;
   
   pFVar1 = (this->m_markSpawnDataPool).m_dataPool;
-  if (0x1ff < param_1) {
+  if (0x1ff < markSpawnDataIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((this->m_markSpawnDataPool).m_dataPoolAllocTable.array[param_1 >> 5] &
-      0x80000000U >> ((byte)param_1 & 0x1f)) != 0) {
-    if (param_1 < 0x200) {
-      pFVar1 = ((IndexedDataPool<FxMarkSpawnData,512,90> *)pFVar1)->m_dataPool + param_1;
+  if (((this->m_markSpawnDataPool).m_dataPoolAllocTable.array[markSpawnDataIndex >> 5] &
+      0x80000000U >> ((byte)markSpawnDataIndex & 0x1f)) != 0) {
+    if (markSpawnDataIndex < 0x200) {
+      pFVar1 = ((IndexedDataPool<FxMarkSpawnData,512,90> *)pFVar1)->m_dataPool + markSpawnDataIndex;
     }
     return pFVar1;
   }
@@ -9545,7 +9579,7 @@ FxMarkSpawnData * __thiscall ParticleManager::GetMarkSpawnData(ParticleManager *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 ushort __thiscall
-ParticleManager::AllocateMarkSpawnData(ParticleManager *this,FxMarkSpawnData *param_1)
+ParticleManager::AllocateMarkSpawnData(ParticleManager *this,FxMarkSpawnData *markSpawnData)
 
 {
   ushort uVar1;
@@ -9561,7 +9595,7 @@ ParticleManager::AllocateMarkSpawnData(ParticleManager *this,FxMarkSpawnData *pa
   uVar5 = uVar2;
   do {
     if (pbVar6->array[0] != 0xffffffff) {
-      if (*param_1 == (this->m_markSpawnDataPool).m_dataPool[0]) goto LAB_1427aeffc;
+      if (*markSpawnData == (this->m_markSpawnDataPool).m_dataPool[0]) goto LAB_1427aeffc;
       pbVar6 = &(this->m_markSpawnDataPool).m_dataPoolAllocTable;
       uVar5 = uVar2;
       goto LAB_1427aefc0;
@@ -9585,7 +9619,7 @@ LAB_1427aefc0:
   }
   uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar3);
   uVar2 = (ulonglong)uVar1;
-  (this->m_markSpawnDataPool).m_dataPool[uVar2] = *param_1;
+  (this->m_markSpawnDataPool).m_dataPool[uVar2] = *markSpawnData;
   bitarray_base<bitarray<512>_>::setBit
             ((bitarray_base<bitarray<512>_> *)&(this->m_markSpawnDataPool).m_dataPoolAllocTable,
              (uint)uVar1);
@@ -9618,29 +9652,29 @@ LAB_1427af006:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall ParticleManager::FreeMarkSpawnData(ParticleManager *this,ushort param_1)
+void __thiscall ParticleManager::FreeMarkSpawnData(ParticleManager *this,ushort dataIndex)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  if (param_1 != 0) {
-    if (0x1ff < param_1) {
+  if (dataIndex != 0) {
+    if (0x1ff < dataIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    uVar2 = 0x80000000 >> ((byte)param_1 & 0x1f);
-    puVar1 = (this->m_markSpawnDataPool).m_dataPoolAllocTable.array + (param_1 >> 5);
-    if (((this->m_markSpawnDataPool).m_dataPoolAllocTable.array[param_1 >> 5] & uVar2) == 0) {
+    uVar2 = 0x80000000 >> ((byte)dataIndex & 0x1f);
+    puVar1 = (this->m_markSpawnDataPool).m_dataPoolAllocTable.array + (dataIndex >> 5);
+    if (((this->m_markSpawnDataPool).m_dataPoolAllocTable.array[dataIndex >> 5] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                          0x15e,ASSERT_TYPE_ASSERT,"(m_dataPoolAllocTable.testBit( index ) == true)",
                          "%s");
     }
     Sys_EnterCriticalSection(CRITSECT_BUCKET_ALLOCATOR_PARTICLES);
-    if (0x1ff < param_1) {
+    if (0x1ff < dataIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -9718,21 +9752,21 @@ ParticleManager::GetGlobalTintColor
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __thiscall ParticleManager::SetGlobalTint(ParticleManager *this,uchar param_1,float4 *param_2)
+void __thiscall ParticleManager::SetGlobalTint(ParticleManager *this,uchar tintIndex,float4 *tint)
 
 {
   ulong64 uVar1;
   
-  if (2 < param_1) {
+  if (2 < tintIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xcab,ASSERT_TYPE_ASSERT,
                        "(unsigned)( tintIndex ) < (unsigned)( NUM_GLOBAL_TINTS )",
                        "tintIndex doesn\'t index NUM_GLOBAL_TINTS\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_2->v).m128_u64[1];
-  this->m_globalTints[param_1].v.m128_u64[0] = (param_2->v).m128_u64[0];
-  this->m_globalTints[param_1].v.m128_u64[1] = uVar1;
+  uVar1 = (tint->v).m128_u64[1];
+  this->m_globalTints[tintIndex].v.m128_u64[0] = (tint->v).m128_u64[0];
+  this->m_globalTints[tintIndex].v.m128_u64[1] = uVar1;
   return;
 }
 
@@ -9759,7 +9793,7 @@ void __thiscall ParticleManager::SetGlobalTint(ParticleManager *this,uchar param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystemHandleManager::release(ParticleSystemHandleManager *this,ParticleSystemHandle param_1)
+ParticleSystemHandleManager::release(ParticleSystemHandleManager *this,ParticleSystemHandle handle)
 
 {
   uint uVar1;
@@ -9771,14 +9805,14 @@ ParticleSystemHandleManager::release(ParticleSystemHandleManager *this,ParticleS
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xcb2,ASSERT_TYPE_ASSERT,"(!empty())","%s");
   }
-  PVar3 = param_1 & 0xfff;
+  PVar3 = handle & 0xfff;
   if (PVar3 == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xcb5,ASSERT_TYPE_ASSERT,"(handleImpl._index > 0)","%s");
   }
-  g_particleSystemsGeneration[this->m_localClientNum][param_1 & 0xfff].__all32 =
-       g_particleSystemsGeneration[this->m_localClientNum][param_1 & 0xfff].__all32 + 0x1000;
+  g_particleSystemsGeneration[this->m_localClientNum][handle & 0xfff].__all32 =
+       g_particleSystemsGeneration[this->m_localClientNum][handle & 0xfff].__all32 + 0x1000;
   uVar1 = this->m_freelistEnqueue;
   uVar2 = this->m_localClientNum;
   *(ParticleSystemHandle *)(g_particleSystems[uVar2] + uVar1) = PVar3;
@@ -9812,23 +9846,23 @@ ParticleSystemHandleManager::release(ParticleSystemHandleManager *this,ParticleS
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
-void __cdecl ParticleSystem_RestoreCmd(void *param_1)
+void __cdecl ParticleSystem_RestoreCmd(void *data)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   ParticleManager *this;
-  FxCamera *pFVar2;
-  uint uVar3;
-  ParticleSystemHandle PVar4;
-  vec4_t *__return_storage_ptr__;
+  FxCamera *pCamera;
+  uint uVar1;
+  ParticleSystemHandle PVar2;
+  vec4_t *quat;
   tmat33_t<vec3_t> *in_RDX;
-  vec3_t *pvVar5;
-  int iVar6;
-  ulong64 uVar7;
-  ulong64 uVar8;
+  vec3_t *boltOffset;
+  int iVar3;
+  ulong64 uVar4;
+  ulong64 uVar5;
   undefined1 in_ZMM1 [64];
   undefined1 in_ZMM2 [64];
-  undefined1 auVar9 [16];
+  undefined1 auVar6 [16];
   undefined1 auStackY_168 [32];
   undefined8 uStack_d8;
   undefined8 uStack_d0;
@@ -9842,79 +9876,79 @@ void __cdecl ParticleSystem_RestoreCmd(void *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xcc2,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  this = *(ParticleManager **)((longlong)param_1 + 0x70);
-  pFVar2 = *(FxCamera **)((longlong)param_1 + 0x78);
-  uVar7 = *(ulong64 *)((longlong)param_1 + 4);
-  uVar8 = *(ulong64 *)((longlong)param_1 + 0xc);
-  auVar9._4_8_ = local_b8._4_8_;
-  auVar9._0_4_ = *(undefined4 *)((longlong)param_1 + 0x14);
-  auVar9._12_4_ = 0;
-  auVar9 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)param_1 + 0x18)),0x10);
-  local_b8 = (__m128)vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)param_1 + 0x1c)),0x20);
-  uVar3 = *(uint *)((longlong)param_1 + 0x20) >> 0x15;
-  __return_storage_ptr__ = param_1;
-  if ((uVar3 & 1) != 0) {
-    local_a8.v[0] = *(float *)((longlong)param_1 + 0x54);
-    local_a8.v[1] = *(float *)((longlong)param_1 + 0x58);
+  this = *(ParticleManager **)((longlong)data + 0x70);
+  pCamera = *(FxCamera **)((longlong)data + 0x78);
+  uVar4 = *(ulong64 *)((longlong)data + 4);
+  uVar5 = *(ulong64 *)((longlong)data + 0xc);
+  auVar6._4_8_ = local_b8._4_8_;
+  auVar6._0_4_ = *(undefined4 *)((longlong)data + 0x14);
+  auVar6._12_4_ = 0;
+  auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)data + 0x18)),0x10);
+  local_b8 = (__m128)vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)data + 0x1c)),0x20);
+  uVar1 = *(uint *)((longlong)data + 0x20) >> 0x15;
+  quat = data;
+  if ((uVar1 & 1) != 0) {
+    local_a8.v[0] = *(float *)((longlong)data + 0x54);
+    local_a8.v[1] = *(float *)((longlong)data + 0x58);
     in_ZMM2 = ZEXT464((uint)local_a8.v[1]);
-    local_a8.v[2] = *(float *)((longlong)param_1 + 0x5c);
+    local_a8.v[2] = *(float *)((longlong)data + 0x5c);
     in_ZMM1 = ZEXT464((uint)local_a8.v[2]);
-    __return_storage_ptr__ = (vec4_t *)((longlong)param_1 + 0x44);
+    quat = (vec4_t *)((longlong)data + 0x44);
     in_RDX = &local_9c;
-    QuatToAxis(__return_storage_ptr__,in_RDX);
+    QuatToAxis(quat,in_RDX);
   }
-  PVar4 = *(ParticleSystemHandle *)param_1;
-  Float4UnitQuatToAxis((vector3 *)&__return_storage_ptr__->_s_1,(float4 *)&in_RDX->_s_1);
-  iVar6 = *(int *)((longlong)param_1 + 0x2c) - *(int *)((longlong)param_1 + 0x28);
+  PVar2 = *(ParticleSystemHandle *)data;
+  Float4UnitQuatToAxis((vector3 *)&quat->_s_1,(float4 *)&in_RDX->_s_1);
+  iVar3 = *(int *)((longlong)data + 0x2c) - *(int *)((longlong)data + 0x28);
   uStack_d8 = in_ZMM1._0_8_;
   uStack_d0 = in_ZMM1._8_8_;
   uStack_68 = uStack_d8;
   uStack_60 = uStack_d0;
   local_58 = in_ZMM2._0_16_;
-  local_78.m128_u64[0] = uVar7;
-  local_78.m128_u64[1] = uVar8;
-  if (iVar6 < 0) {
+  local_78.m128_u64[0] = uVar4;
+  local_78.m128_u64[1] = uVar5;
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.cpp",
                        0xcde,ASSERT_TYPE_ASSERT,"(timeElapsed >= 0)","%s");
   }
-  LVar1 = this->m_localClientNum;
-  if (60000 < iVar6) {
-    iVar6 = 60000;
+  localClientNum = this->m_localClientNum;
+  if (60000 < iVar3) {
+    iVar3 = 60000;
   }
-  pvVar5 = &local_a8;
-  if ((uVar3 & 1) == 0) {
-    pvVar5 = (vec3_t *)0x0;
+  boltOffset = &local_a8;
+  if ((uVar1 & 1) == 0) {
+    boltOffset = (vec3_t *)0x0;
   }
-  if (iVar6 < 0) {
-    iVar6 = 0;
+  if (iVar3 < 0) {
+    iVar3 = 0;
   }
-  PVar4 = ParticleManager::AddSystem
-                    (this,LVar1,*(ParticleSystemDef **)((longlong)param_1 + 0x68),
-                     (float4 *)&local_b8,(vector3 *)&local_78,-iVar6,
-                     *(ParticleSystemFlags *)((longlong)param_1 + 0x20),
-                     *(uint *)((longlong)param_1 + 0x34),*(uint *)((longlong)param_1 + 0x38),
-                     (orientation_t *)&pvVar5->_s_1,pFVar2,(FxMarkSpawnData *)0x0,
-                     *(scr_string_t *)((longlong)param_1 + 0x3c),
-                     *(ParticleSystemHandle *)((longlong)param_1 + 100),PVar4);
-  if ((g_particleSystemsGeneration[(int)LVar1][PVar4 & 0xfff].__all32 != PVar4) &&
-     (PVar4 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
+  PVar2 = ParticleManager::AddSystem
+                    (this,localClientNum,*(ParticleSystemDef **)((longlong)data + 0x68),
+                     (float4 *)&local_b8,(vector3 *)&local_78,-iVar3,
+                     *(ParticleSystemFlags *)((longlong)data + 0x20),
+                     *(uint *)((longlong)data + 0x34),*(uint *)((longlong)data + 0x38),
+                     (orientation_t *)&boltOffset->_s_1,pCamera,(FxMarkSpawnData *)0x0,
+                     *(scr_string_t *)((longlong)data + 0x3c),
+                     *(ParticleSystemHandle *)((longlong)data + 100),PVar2);
+  if ((g_particleSystemsGeneration[(int)localClientNum][PVar2 & 0xfff].__all32 != PVar2) &&
+     (PVar2 != PARTICLE_SYSTEM_INVALID_HANDLE)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x3a5,ASSERT_TYPE_ASSERT,
                        "(g_particleSystemsGeneration[localClientNum][handleImpl._index].__all32 == handleImpl.__all32 || particleSystemHandle == PARTICLE_SYSTEM_INVALID_HANDLE)"
                        ,"%s");
   }
-  if (g_particleSystems[(int)LVar1][PVar4 & 0xfff] == (ParticleSystem *)0x0) {
+  if (g_particleSystems[(int)localClientNum][PVar2 & 0xfff] == (ParticleSystem *)0x0) {
     Com_PrintWarning(0x15,"WARNING: Could not allocate effect %s on save game restore\n");
   }
   else {
-    ParticleSystem::SetDataFromArchive(g_particleSystems[(int)LVar1][PVar4 & 0xfff],param_1);
+    ParticleSystem::SetDataFromArchive(g_particleSystems[(int)localClientNum][PVar2 & 0xfff],data);
   }
   return;
 }
@@ -9940,7 +9974,7 @@ void __cdecl ParticleSystem_RestoreCmd(void *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl Particle_LoadMagmaHeightfield(GfxWorld *param_1,bool param_2)
+void __cdecl Particle_LoadMagmaHeightfield(GfxWorld *world,bool isFrontendScene)
 
 {
   int iVar1;
@@ -9951,7 +9985,7 @@ void __cdecl Particle_LoadMagmaHeightfield(GfxWorld *param_1,bool param_2)
                        0xd00,ASSERT_TYPE_ASSERT,"(!s_vfxMagmaHeightfield)","%s");
   }
   s_vfxMagmaHeightfield = (GfxImage *)0x0;
-  if (!param_2) {
+  if (!isFrontendScene) {
     iVar1 = DB_XAssetExists(ASSET_TYPE_IMAGE,"vfx_magma_heightfield");
     if (iVar1 != 0) {
       s_vfxMagmaHeightfield = Image_Register("vfx_magma_heightfield",IMAGE_TRACK_FX);
@@ -9980,7 +10014,7 @@ void __cdecl Particle_LoadMagmaHeightfield(GfxWorld *param_1,bool param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Particle_ReleaseMagmaHeightfield(GfxWorld *param_1)
+void __cdecl Particle_ReleaseMagmaHeightfield(GfxWorld *world)
 
 {
   s_vfxMagmaHeightfield = (GfxImage *)0x0;
@@ -10025,29 +10059,29 @@ GfxImage * __cdecl Particle_GetMagmaHeightfield(void)
 void __cdecl
 std::
 _Med3_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-          (ParticleSystem **param_1,ParticleSystem **param_2,ParticleSystem **param_3,
-          _func___cdecl_bool_ParticleSystem_ptr_ParticleSystem_ptr *param_4)
+          (ParticleSystem **_First,ParticleSystem **_Mid,ParticleSystem **_Last,
+          _func___cdecl_bool_ParticleSystem_ptr_ParticleSystem_ptr *_Pred)
 
 {
   ParticleSystem *pPVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(*param_2,*param_1);
+  bVar2 = (*_Pred)(*_Mid,*_First);
   if (bVar2) {
-    pPVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = pPVar1;
+    pPVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = pPVar1;
   }
-  bVar2 = (*param_4)(*param_3,*param_2);
+  bVar2 = (*_Pred)(*_Last,*_Mid);
   if (bVar2) {
-    pPVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = pPVar1;
-    bVar2 = (*param_4)(pPVar1,*param_1);
+    pPVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = pPVar1;
+    bVar2 = (*_Pred)(pPVar1,*_First);
     if (bVar2) {
-      pPVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = pPVar1;
+      pPVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = pPVar1;
     }
   }
   return;
@@ -10087,15 +10121,15 @@ _Partition_by_median_guess_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(Particle
   bool bVar2;
   longlong lVar3;
   ParticleSystem **ppPVar4;
+  ParticleSystem **_Mid;
   ParticleSystem **ppPVar5;
   ParticleSystem **ppPVar6;
   ParticleSystem **ppPVar7;
-  ParticleSystem **ppPVar8;
   
-  ppPVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)param_2 + (-8 - (longlong)param_1) >> 3;
   if (lVar3 < 0x29) {
-    ppPVar8 = param_2 + -1;
+    ppPVar7 = param_2 + -1;
     ppPVar4 = param_1;
   }
   else {
@@ -10103,98 +10137,98 @@ _Partition_by_median_guess_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(Particle
     _Med3_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-              (ppPVar5 + -lVar3,ppPVar5,ppPVar5 + lVar3,param_3);
-    ppPVar8 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    ppPVar7 = param_2 + (-1 - lVar3);
     _Med3_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-              (param_2 + lVar3 * -2 + -1,ppPVar8,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,ppPVar7,param_2 + -1,param_3);
     ppPVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-            (ppPVar4,ppPVar5,ppPVar8,param_3);
-  ppPVar8 = ppPVar5;
-  while (((param_1 < ppPVar8 && (bVar2 = (*param_3)(ppPVar8[-1],*ppPVar8), !bVar2)) &&
-         (bVar2 = (*param_3)(*ppPVar8,ppPVar8[-1]), !bVar2))) {
-    ppPVar8 = ppPVar8 + -1;
+            (ppPVar4,_Mid,ppPVar7,param_3);
+  ppPVar7 = _Mid;
+  while (((param_1 < ppPVar7 && (bVar2 = (*param_3)(ppPVar7[-1],*ppPVar7), !bVar2)) &&
+         (bVar2 = (*param_3)(*ppPVar7,ppPVar7[-1]), !bVar2))) {
+    ppPVar7 = ppPVar7 + -1;
   }
   do {
-    ppPVar5 = ppPVar5 + 1;
-    ppPVar4 = ppPVar5;
-    ppPVar6 = ppPVar8;
-    if ((param_2 <= ppPVar5) || (bVar2 = (*param_3)(*ppPVar5,*ppPVar8), bVar2)) break;
-    bVar2 = (*param_3)(*ppPVar8,*ppPVar5);
+    _Mid = _Mid + 1;
+    ppPVar4 = _Mid;
+    ppPVar5 = ppPVar7;
+    if ((param_2 <= _Mid) || (bVar2 = (*param_3)(*_Mid,*ppPVar7), bVar2)) break;
+    bVar2 = (*param_3)(*ppPVar7,*_Mid);
   } while (!bVar2);
 joined_r0x0001427ac4db:
   do {
-    ppPVar7 = ppPVar8;
-    if (param_2 <= ppPVar5) {
+    ppPVar6 = ppPVar7;
+    if (param_2 <= _Mid) {
 joined_r0x0001427ac516:
-      for (; param_1 < ppPVar8; ppPVar8 = ppPVar8 + -1) {
-        ppPVar7 = ppPVar7 + -1;
-        bVar2 = (*param_3)(*ppPVar7,*ppPVar6);
+      for (; param_1 < ppPVar7; ppPVar7 = ppPVar7 + -1) {
+        ppPVar6 = ppPVar6 + -1;
+        bVar2 = (*param_3)(*ppPVar6,*ppPVar5);
         if (!bVar2) {
-          bVar2 = (*param_3)(*ppPVar6,*ppPVar7);
+          bVar2 = (*param_3)(*ppPVar5,*ppPVar6);
           if (bVar2) break;
-          ppPVar6 = ppPVar6 + -1;
-          if (ppPVar6 != ppPVar7) {
-            pPVar1 = *ppPVar6;
-            *ppPVar6 = *ppPVar7;
-            *ppPVar7 = pPVar1;
+          ppPVar5 = ppPVar5 + -1;
+          if (ppPVar5 != ppPVar6) {
+            pPVar1 = *ppPVar5;
+            *ppPVar5 = *ppPVar6;
+            *ppPVar6 = pPVar1;
           }
         }
       }
-      if (ppPVar8 == param_1) {
-        if (ppPVar5 == param_2) {
-          __return_storage_ptr__->first = ppPVar6;
+      if (ppPVar7 == param_1) {
+        if (_Mid == param_2) {
+          __return_storage_ptr__->first = ppPVar5;
           __return_storage_ptr__->second = ppPVar4;
           return __return_storage_ptr__;
         }
-        if (ppPVar4 != ppPVar5) {
-          pPVar1 = *ppPVar6;
-          *ppPVar6 = *ppPVar4;
+        if (ppPVar4 != _Mid) {
+          pPVar1 = *ppPVar5;
+          *ppPVar5 = *ppPVar4;
           *ppPVar4 = pPVar1;
         }
-        pPVar1 = *ppPVar6;
-        *ppPVar6 = *ppPVar5;
-        *ppPVar5 = pPVar1;
-        ppPVar5 = ppPVar5 + 1;
+        pPVar1 = *ppPVar5;
+        *ppPVar5 = *_Mid;
+        *_Mid = pPVar1;
+        _Mid = _Mid + 1;
         ppPVar4 = ppPVar4 + 1;
-        ppPVar6 = ppPVar6 + 1;
+        ppPVar5 = ppPVar5 + 1;
       }
       else {
-        ppPVar8 = ppPVar8 + -1;
-        if (ppPVar5 == param_2) {
-          ppPVar6 = ppPVar6 + -1;
-          if (ppPVar8 != ppPVar6) {
-            pPVar1 = *ppPVar8;
-            *ppPVar8 = *ppPVar6;
-            *ppPVar6 = pPVar1;
+        ppPVar7 = ppPVar7 + -1;
+        if (_Mid == param_2) {
+          ppPVar5 = ppPVar5 + -1;
+          if (ppPVar7 != ppPVar5) {
+            pPVar1 = *ppPVar7;
+            *ppPVar7 = *ppPVar5;
+            *ppPVar5 = pPVar1;
           }
-          pPVar1 = *ppPVar6;
-          *ppPVar6 = ppPVar4[-1];
+          pPVar1 = *ppPVar5;
+          *ppPVar5 = ppPVar4[-1];
           ppPVar4[-1] = pPVar1;
           ppPVar4 = ppPVar4 + -1;
         }
         else {
-          pPVar1 = *ppPVar5;
-          *ppPVar5 = *ppPVar8;
-          ppPVar5 = ppPVar5 + 1;
-          *ppPVar8 = pPVar1;
+          pPVar1 = *_Mid;
+          *_Mid = *ppPVar7;
+          _Mid = _Mid + 1;
+          *ppPVar7 = pPVar1;
         }
       }
       goto joined_r0x0001427ac4db;
     }
-    bVar2 = (*param_3)(*ppPVar6,*ppPVar5);
+    bVar2 = (*param_3)(*ppPVar5,*_Mid);
     if (!bVar2) {
-      bVar2 = (*param_3)(*ppPVar5,*ppPVar6);
+      bVar2 = (*param_3)(*_Mid,*ppPVar5);
       if (bVar2) goto joined_r0x0001427ac516;
-      if (ppPVar4 != ppPVar5) {
+      if (ppPVar4 != _Mid) {
         pPVar1 = *ppPVar4;
-        *ppPVar4 = *ppPVar5;
-        *ppPVar5 = pPVar1;
+        *ppPVar4 = *_Mid;
+        *_Mid = pPVar1;
       }
       ppPVar4 = ppPVar4 + 1;
     }
-    ppPVar5 = ppPVar5 + 1;
+    _Mid = _Mid + 1;
   } while( true );
 }
 
@@ -10224,8 +10258,8 @@ joined_r0x0001427ac516:
 void __cdecl
 std::
 _Sort_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-          (ParticleSystem **param_1,ParticleSystem **param_2,long64 param_3,
-          _func___cdecl_bool_ParticleSystem_ptr_ParticleSystem_ptr *param_4)
+          (ParticleSystem **_First,ParticleSystem **_Last,long64 _Ideal,
+          _func___cdecl_bool_ParticleSystem_ptr_ParticleSystem_ptr *_Pred)
 
 {
   ParticleSystem *pPVar1;
@@ -10247,35 +10281,35 @@ _Sort_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,Partic
   ParticleSystem *local_res10;
   pair<ParticleSystem_*_*,ParticleSystem_*_*> local_48;
   
-  lVar9 = (longlong)param_2 - (longlong)param_1;
-  pPVar13 = (ParticleSystem *)param_2;
+  lVar9 = (longlong)_Last - (longlong)_First;
+  pPVar13 = (ParticleSystem *)_Last;
   do {
     lVar9 = lVar9 >> 3;
-    local_res10 = (ParticleSystem *)param_2;
+    local_res10 = (ParticleSystem *)_Last;
     if (lVar9 < 0x21) {
 LAB_1427ac86f:
-      if ((1 < lVar9) && (pPVar10 = (ParticleSystem *)param_1, (ParticleSystem *)param_1 != pPVar13)
-         ) {
+      if ((1 < lVar9) && (pPVar10 = (ParticleSystem *)_First, (ParticleSystem *)_First != pPVar13))
+      {
         while (plVar3 = &(pPVar10->m_systemTransform)._padding_, (ParticleSystem *)plVar3 != pPVar13
               ) {
           pPVar1 = (ParticleSystem *)*plVar3;
-          bVar8 = (*param_4)(pPVar1,(ParticleSystem *)
-                                    (((ParticleSystem *)param_1)->m_systemTransform)._padding_);
+          bVar8 = (*_Pred)(pPVar1,(ParticleSystem *)
+                                  (((ParticleSystem *)_First)->m_systemTransform)._padding_);
           if (bVar8) {
-            memmove((void *)((longlong)plVar3 + (8 - ((longlong)plVar3 - (longlong)param_1))),
-                    param_1,(longlong)plVar3 - (longlong)param_1);
-            (((ParticleSystem *)param_1)->m_systemTransform)._padding_ = (longlong)pPVar1;
+            memmove((void *)((longlong)plVar3 + (8 - ((longlong)plVar3 - (longlong)_First))),_First,
+                    (longlong)plVar3 - (longlong)_First);
+            (((ParticleSystem *)_First)->m_systemTransform)._padding_ = (longlong)pPVar1;
             pPVar10 = (ParticleSystem *)plVar3;
           }
           else {
-            bVar8 = (*param_4)(pPVar1,(ParticleSystem *)(pPVar10->m_systemTransform)._padding_);
+            bVar8 = (*_Pred)(pPVar1,(ParticleSystem *)(pPVar10->m_systemTransform)._padding_);
             pvVar15 = (vector4 *)plVar3;
             pvVar16 = (vector4 *)plVar3;
             if (bVar8) {
               do {
                 pvVar16 = (vector4 *)((longlong)pvVar15[0xffffffffffffffff].w.v.m128_f32 + 8);
                 pvVar15->_padding_ = pvVar16->_padding_;
-                bVar8 = (*param_4)(pPVar1,*(ParticleSystem **)&pvVar15[0xffffffffffffffff].w.v);
+                bVar8 = (*_Pred)(pPVar1,*(ParticleSystem **)&pvVar15[0xffffffffffffffff].w.v);
                 pvVar15 = pvVar16;
               } while (bVar8);
             }
@@ -10286,54 +10320,54 @@ LAB_1427ac86f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar9) {
-        uVar14 = (longlong)pPVar13 - (longlong)param_1 >> 3;
-        pPVar10 = (ParticleSystem *)((longlong)pPVar13 - (longlong)param_1 >> 4);
+        uVar14 = (longlong)pPVar13 - (longlong)_First >> 3;
+        pPVar10 = (ParticleSystem *)((longlong)pPVar13 - (longlong)_First >> 4);
         local_res10 = pPVar13;
         if (0 < (longlong)pPVar10) {
           pPVar13 = (ParticleSystem *)((longlong)(uVar14 - 1) >> 1);
-          local_res10 = (ParticleSystem *)param_2;
+          local_res10 = (ParticleSystem *)_Last;
           local_48.first = (ParticleSystem **)pPVar13;
           do {
-            pPVar2 = *(ParticleSystem **)((longlong)param_1 + (longlong)pPVar10 * 8 + -8);
+            pPVar2 = *(ParticleSystem **)((longlong)_First + (longlong)pPVar10 * 8 + -8);
             pPVar10 = (ParticleSystem *)((longlong)pPVar10[-1].m_scriptedInputRecords[0].pad + 7);
             pPVar1 = pPVar10;
             while ((longlong)pPVar1 < (longlong)pPVar13) {
               pPVar11 = (ParticleSystem *)((longlong)pPVar1 * 2 + 2);
-              bVar8 = (*param_4)((ParticleSystem *)
-                                 (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)
-                                 [(longlong)pPVar1 * 2],
-                                 (ParticleSystem *)
-                                 (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)
-                                 [(longlong)pPVar1 * 2]);
+              bVar8 = (*_Pred)((ParticleSystem *)
+                               (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)
+                               [(longlong)pPVar1 * 2],
+                               (ParticleSystem *)
+                               (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)
+                               [(longlong)pPVar1 * 2]);
               if (bVar8) {
                 pPVar11 = (ParticleSystem *)((longlong)pPVar1 * 2 + 1);
               }
-              (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)[(longlong)pPVar1] =
+              (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)[(longlong)pPVar1] =
                    (longlong)
-                   (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)[(longlong)pPVar11];
+                   (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)[(longlong)pPVar11];
               pPVar1 = pPVar11;
             }
             if ((pPVar1 == pPVar13) && ((uVar14 & 1) == 0)) {
-              (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)[(longlong)pPVar1] =
-                   (longlong)*(ParticleSystem **)((longlong)param_1 + uVar14 * 8 + -8);
+              (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)[(longlong)pPVar1] =
+                   (longlong)*(ParticleSystem **)((longlong)_First + uVar14 * 8 + -8);
               pPVar1 = (ParticleSystem *)(uVar14 - 1);
             }
             while ((longlong)pPVar10 < (longlong)pPVar1) {
               pPVar11 = (ParticleSystem *)
                         ((longlong)((longlong)pPVar1[-1].m_scriptedInputRecords[0].pad + 7) >> 1);
-              bVar8 = (*param_4)((ParticleSystem *)
-                                 (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)
-                                 [(longlong)pPVar11],pPVar2);
+              bVar8 = (*_Pred)((ParticleSystem *)
+                               (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)
+                               [(longlong)pPVar11],pPVar2);
               pPVar13 = (ParticleSystem *)local_48.first;
               if (!bVar8) break;
-              (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)[(longlong)pPVar1] =
+              (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)[(longlong)pPVar1] =
                    (longlong)
-                   (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)[(longlong)pPVar11];
+                   (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)[(longlong)pPVar11];
               pPVar1 = pPVar11;
             }
-            (&(((ParticleSystem *)param_1)->m_systemTransform)._padding_)[(longlong)pPVar1] =
+            (&(((ParticleSystem *)_First)->m_systemTransform)._padding_)[(longlong)pPVar1] =
                  (longlong)pPVar2;
           } while (0 < (longlong)pPVar10);
         }
@@ -10345,46 +10379,46 @@ LAB_1427ac86f:
           if (1 < (longlong)uVar14) {
             local_res10 = *(ParticleSystem **)pPVar12;
             uVar4 = *(undefined1 *)
-                     ((longlong)&(((ParticleSystem *)param_1)->m_systemTransform)._padding_ + 4);
+                     ((longlong)&(((ParticleSystem *)_First)->m_systemTransform)._padding_ + 4);
             uVar5 = *(undefined1 *)
-                     ((longlong)&(((ParticleSystem *)param_1)->m_systemTransform)._padding_ + 5);
+                     ((longlong)&(((ParticleSystem *)_First)->m_systemTransform)._padding_ + 5);
             uVar6 = *(undefined2 *)
-                     ((longlong)&(((ParticleSystem *)param_1)->m_systemTransform)._padding_ + 6);
-            pPVar12->key = *(undefined4 *)
-                            &(((ParticleSystem *)param_1)->m_systemTransform)._padding_;
+                     ((longlong)&(((ParticleSystem *)_First)->m_systemTransform)._padding_ + 6);
+            pPVar12->key = *(undefined4 *)&(((ParticleSystem *)_First)->m_systemTransform)._padding_
+            ;
             pPVar12->dirty = (bool)uVar4;
             pPVar12->value = (bool)uVar5;
             *(undefined2 *)&pPVar12->field_0x6 = uVar6;
             _Pop_heap_hole_by_index<ParticleSystem_*_*,ParticleSystem_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-                      (param_1,0,(longlong)pPVar12 - (longlong)param_1 >> 3,&local_res10,param_4);
+                      (_First,0,(longlong)pPVar12 - (longlong)_First >> 3,&local_res10,_Pred);
           }
           pPVar12 = (ParticleScriptedInputRecord *)pPVar12[0xffffffffffffffff].pad;
-          uVar14 = (8 - (longlong)param_1) + (longlong)pPVar12 >> 3;
+          uVar14 = (8 - (longlong)_First) + (longlong)pPVar12 >> 3;
         } while (1 < (longlong)uVar14);
         return;
       }
       goto LAB_1427ac86f;
     }
     _Partition_by_median_guess_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-              (&local_48,param_1,(ParticleSystem **)pPVar13,param_4);
+              (&local_48,_First,(ParticleSystem **)pPVar13,_Pred);
     ppPVar7 = local_48.second;
     pPVar10 = (ParticleSystem *)local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff8U) <
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff8U) <
         (longlong)((longlong)pPVar13 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = ppPVar7;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = ppPVar7;
       pPVar10 = pPVar13;
     }
     else {
       _Sort_unchecked<ParticleSystem_*_*,bool_(__cdecl*)(ParticleSystem_const_*,ParticleSystem_const_*)>
-                (local_48.second,(ParticleSystem **)pPVar13,param_3,param_4);
+                (local_48.second,(ParticleSystem **)pPVar13,_Ideal,_Pred);
       local_res10 = pPVar10;
     }
-    lVar9 = (longlong)pPVar10 - (longlong)param_1;
+    lVar9 = (longlong)pPVar10 - (longlong)_First;
     pPVar13 = pPVar10;
-    param_2 = (ParticleSystem **)local_res10;
+    _Last = (ParticleSystem **)local_res10;
   } while( true );
 }
 

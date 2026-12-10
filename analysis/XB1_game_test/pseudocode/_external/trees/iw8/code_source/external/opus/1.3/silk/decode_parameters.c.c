@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-silk_decode_parameters(silk_decoder_state *param_1,silk_decoder_control *param_2,int param_3)
+silk_decode_parameters(silk_decoder_state *psDec,silk_decoder_control *psDecCtrl,int condCoding)
 
 {
   short sVar1;
@@ -26,24 +26,24 @@ silk_decode_parameters(silk_decoder_state *param_1,silk_decoder_control *param_2
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
   uVar7 = 0;
-  silk_gains_dequant(param_2->Gains_Q16,(param_1->indices).GainsIndices,&param_1->LastGainIndex,
-                     (uint)(param_3 == 2),param_1->nb_subfr);
-  silk_NLSF_decode(local_78,(param_1->indices).NLSFIndices,param_1->psNLSF_CB);
-  silk_NLSF2A(param_2->PredCoef_Q12[1],local_78,param_1->LPC_order,param_1->arch);
-  if (param_1->first_frame_after_reset == 1) {
-    (param_1->indices).NLSFInterpCoef_Q2 = '\x04';
+  silk_gains_dequant(psDecCtrl->Gains_Q16,(psDec->indices).GainsIndices,&psDec->LastGainIndex,
+                     (uint)(condCoding == 2),psDec->nb_subfr);
+  silk_NLSF_decode(local_78,(psDec->indices).NLSFIndices,psDec->psNLSF_CB);
+  silk_NLSF2A(psDecCtrl->PredCoef_Q12[1],local_78,psDec->LPC_order,psDec->arch);
+  if (psDec->first_frame_after_reset == 1) {
+    (psDec->indices).NLSFInterpCoef_Q2 = '\x04';
     cVar4 = '\x04';
   }
   else {
-    cVar4 = (param_1->indices).NLSFInterpCoef_Q2;
+    cVar4 = (psDec->indices).NLSFInterpCoef_Q2;
   }
-  uVar6 = param_1->LPC_order;
+  uVar6 = psDec->LPC_order;
   if (cVar4 < '\x04') {
     if (0 < (int)uVar6) {
       uVar10 = (ulonglong)uVar6;
       uVar9 = uVar7;
       do {
-        sVar1 = *(short *)((longlong)param_1->prevNLSF_Q15 + uVar9);
+        sVar1 = *(short *)((longlong)psDec->prevNLSF_Q15 + uVar9);
         *(short *)((longlong)local_58 + uVar9) =
              (short)(((int)*(short *)((longlong)local_78 + uVar9) - (int)sVar1) * (int)cVar4 >> 2) +
              sVar1;
@@ -51,23 +51,23 @@ silk_decode_parameters(silk_decoder_state *param_1,silk_decoder_control *param_2
         uVar9 = uVar9 + 2;
       } while (uVar10 != 0);
     }
-    silk_NLSF2A(param_2->PredCoef_Q12[0],local_58,uVar6,param_1->arch);
+    silk_NLSF2A(psDecCtrl->PredCoef_Q12[0],local_58,uVar6,psDec->arch);
   }
   else {
-    memcpy(param_2->PredCoef_Q12,param_2->PredCoef_Q12 + 1,(longlong)(int)uVar6 * 2);
+    memcpy(psDecCtrl->PredCoef_Q12,psDecCtrl->PredCoef_Q12 + 1,(longlong)(int)uVar6 * 2);
   }
-  memcpy(param_1->prevNLSF_Q15,local_78,(longlong)param_1->LPC_order * 2);
-  if (param_1->lossCnt != 0) {
-    silk_bwexpander(param_2->PredCoef_Q12[0],param_1->LPC_order,0xf852);
-    silk_bwexpander(param_2->PredCoef_Q12[1],param_1->LPC_order,0xf852);
+  memcpy(psDec->prevNLSF_Q15,local_78,(longlong)psDec->LPC_order * 2);
+  if (psDec->lossCnt != 0) {
+    silk_bwexpander(psDecCtrl->PredCoef_Q12[0],psDec->LPC_order,0xf852);
+    silk_bwexpander(psDecCtrl->PredCoef_Q12[1],psDec->LPC_order,0xf852);
   }
-  if ((param_1->indices).signalType == '\x02') {
-    silk_decode_pitch((param_1->indices).lagIndex,(param_1->indices).contourIndex,param_2->pitchL,
-                      param_1->fs_kHz,param_1->nb_subfr);
-    pcVar2 = silk_LTP_vq_ptrs_Q7[(param_1->indices).PERIndex];
-    if (0 < param_1->nb_subfr) {
-      pcVar8 = (param_1->indices).LTPIndex;
-      psVar5 = param_2->LTPCoef_Q14 + 1;
+  if ((psDec->indices).signalType == '\x02') {
+    silk_decode_pitch((psDec->indices).lagIndex,(psDec->indices).contourIndex,psDecCtrl->pitchL,
+                      psDec->fs_kHz,psDec->nb_subfr);
+    pcVar2 = silk_LTP_vq_ptrs_Q7[(psDec->indices).PERIndex];
+    if (0 < psDec->nb_subfr) {
+      pcVar8 = (psDec->indices).LTPIndex;
+      psVar5 = psDecCtrl->LTPCoef_Q14 + 1;
       do {
         cVar4 = *pcVar8;
         pcVar8 = pcVar8 + 1;
@@ -80,15 +80,15 @@ silk_decode_parameters(silk_decoder_state *param_1,silk_decoder_control *param_2
         psVar5[2] = (short)pcVar2[lVar3 + 3] << 7;
         psVar5[3] = (short)pcVar2[lVar3 + 4] << 7;
         psVar5 = psVar5 + 5;
-      } while ((int)uVar6 < param_1->nb_subfr);
+      } while ((int)uVar6 < psDec->nb_subfr);
     }
-    param_2->LTP_scale_Q14 = (int)silk_LTPScales_table_Q14[(param_1->indices).LTP_scaleIndex];
+    psDecCtrl->LTP_scale_Q14 = (int)silk_LTPScales_table_Q14[(psDec->indices).LTP_scaleIndex];
   }
   else {
-    memset(param_2,0,(longlong)param_1->nb_subfr << 2);
-    memset(param_2->LTPCoef_Q14,0,(longlong)(param_1->nb_subfr * 5) * 2);
-    (param_1->indices).PERIndex = '\0';
-    param_2->LTP_scale_Q14 = 0;
+    memset(psDecCtrl,0,(longlong)psDec->nb_subfr << 2);
+    memset(psDecCtrl->LTPCoef_Q14,0,(longlong)(psDec->nb_subfr * 5) * 2);
+    (psDec->indices).PERIndex = '\0';
+    psDecCtrl->LTP_scale_Q14 = 0;
   }
   return;
 }

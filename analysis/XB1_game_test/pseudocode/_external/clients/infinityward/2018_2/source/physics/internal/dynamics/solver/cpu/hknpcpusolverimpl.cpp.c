@@ -8,9 +8,9 @@
 
 void __cdecl
 hknpStepConstraintJacobianProcess
-          (hknpSimulationThreadContext *param_1,Writer *param_2,int param_3,int param_4,int param_5,
-          Enum param_6,int param_7,uchar param_8,uchar param_9,hknpSolverStepInfo *param_10,
-          hkMonitorStream *param_11)
+          (hknpSimulationThreadContext *tl,Writer *solverTempsWriter,int iStep,int iMicroStep,
+          int threadIdx,Enum gridIndex,int gridEntryIndex,uchar cellA,uchar cellB,
+          hknpSolverStepInfo *solverStepInfo,hkMonitorStream *monitorStream)
 
 {
   undefined1 *puVar1;
@@ -31,69 +31,68 @@ hknpStepConstraintJacobianProcess
   undefined8 uVar16;
   undefined8 uVar17;
   undefined8 *puVar18;
-  char *pcVar19;
-  uchar *puVar20;
+  char *cmdAndName;
+  uchar *puVar19;
   undefined1 auStackY_118 [32];
   hknpSolverStep local_88;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_11 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(param_11,"TtSolveConstraints");
+  if (monitorStream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(monitorStream,"TtSolveConstraints");
   }
-  if (param_3 == 0) {
-    if (param_11 == (hkMonitorStream *)0x0) goto LAB_143a1c350;
-    pcVar19 = "TtSolveJacobians0";
+  if (iStep == 0) {
+    if (monitorStream == (hkMonitorStream *)0x0) goto LAB_143a1c350;
+    cmdAndName = "TtSolveJacobians0";
   }
-  else if (param_3 == 1) {
-    if (param_11 == (hkMonitorStream *)0x0) goto LAB_143a1c350;
-    pcVar19 = "TtSolveJacobians1";
+  else if (iStep == 1) {
+    if (monitorStream == (hkMonitorStream *)0x0) goto LAB_143a1c350;
+    cmdAndName = "TtSolveJacobians1";
   }
-  else if (param_3 == 2) {
-    if (param_11 == (hkMonitorStream *)0x0) goto LAB_143a1c350;
-    pcVar19 = "TtSolveJacobians2";
+  else if (iStep == 2) {
+    if (monitorStream == (hkMonitorStream *)0x0) goto LAB_143a1c350;
+    cmdAndName = "TtSolveJacobians2";
   }
   else {
-    if (param_11 == (hkMonitorStream *)0x0) goto LAB_143a1c350;
-    pcVar19 = "TtSolveJacobians3+";
+    if (monitorStream == (hkMonitorStream *)0x0) goto LAB_143a1c350;
+    cmdAndName = "TtSolveJacobians3+";
   }
-  hkMonitorStream::timerBegin(param_11,pcVar19);
+  hkMonitorStream::timerBegin(monitorStream,cmdAndName);
 LAB_143a1c350:
-  puVar20 = param_10->m_jacGrids[(int)param_6]->m_ranges +
-            param_10->m_jacGrids[(int)param_6]->m_stride * param_7;
-  if (*(int *)(puVar20 + 0xc) != 0) {
-    phVar8 = param_1->m_modifierManager;
-    hknpSolverStep::init(&local_88,param_10->m_solverInfo,param_3,param_4,param_11);
-    phVar9 = param_1->m_commandWriter;
+  puVar19 = solverStepInfo->m_jacGrids[(int)gridIndex]->m_ranges +
+            solverStepInfo->m_jacGrids[(int)gridIndex]->m_stride * gridEntryIndex;
+  if (*(int *)(puVar19 + 0xc) != 0) {
+    phVar8 = tl->m_modifierManager;
+    hknpSolverStep::init(&local_88,solverStepInfo->m_solverInfo,iStep,iMicroStep,monitorStream);
+    phVar9 = tl->m_commandWriter;
     uVar3 = *(undefined2 *)&(phVar9->m_writer).field_0x18;
     uVar4 = *(undefined2 *)&(phVar9->m_writer).field_0x1c;
     uVar5 = *(ushort *)
              ((longlong)hknpGlobals::singleton + 0x18 +
-             (ulonglong)((param_9 + 1 & 0xff) * 0x21 + (uint)(byte)(param_8 + 1)) * 2);
+             (ulonglong)((cellB + 1 & 0xff) * 0x21 + (uint)(byte)(cellA + 1)) * 2);
     uVar10 = *(undefined8 *)&(phVar9->m_writer).field_0x10;
-    *(int *)&(param_1->m_currentGridEntryRange).field_0xc =
+    *(int *)&(tl->m_currentGridEntryRange).field_0xc =
          -(*(int *)(*(longlong *)&phVar9->m_writer + 8) + *(int *)&(phVar9->m_writer).field_0x1c);
-    *(undefined8 *)&param_1->m_currentGridEntryRange = uVar10;
-    *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0x8 = uVar3;
-    *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0xa = uVar4;
+    *(undefined8 *)&tl->m_currentGridEntryRange = uVar10;
+    *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar3;
+    *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar4;
     do {
-      phVar11 = phVar8->m_constraintSolvers[puVar20[0x20]];
-      puVar20 = (uchar *)(**(code **)(*(longlong *)phVar11 + 0x18))
-                                   (phVar11,param_1,param_10,&local_88);
-    } while (puVar20 != (uchar *)0x0);
+      phVar11 = phVar8->m_constraintSolvers[puVar19[0x20]];
+      puVar19 = (uchar *)(**(code **)(*(longlong *)phVar11 + 0x18))
+                                   (phVar11,tl,solverStepInfo,&local_88);
+    } while (puVar19 != (uchar *)0x0);
     hkBlockStream::Range::setEndPoint
-              ((Range *)&param_1->m_currentGridEntryRange,
-               (Writer *)&param_1->m_commandWriter->m_writer);
-    phVar9 = param_1->m_commandWriter;
-    phVar12 = param_1->m_commandGrid;
-    if (*(int *)&(param_1->m_currentGridEntryRange).field_0xc != 0) {
+              ((Range *)&tl->m_currentGridEntryRange,(Writer *)&tl->m_commandWriter->m_writer);
+    phVar9 = tl->m_commandWriter;
+    phVar12 = tl->m_commandGrid;
+    if (*(int *)&(tl->m_currentGridEntryRange).field_0xc != 0) {
       lVar2 = (ulonglong)uVar5 * 8;
       puVar13 = *(undefined8 **)(lVar2 + *(longlong *)&phVar12->field_0x10);
       if (*(int *)((longlong)puVar13 + 0xc) == 0) {
-        uVar10 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x8;
-        pLVar15 = (param_1->m_currentGridEntryRange).m_next;
-        uVar16 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x18;
-        *puVar13 = *(undefined8 *)&param_1->m_currentGridEntryRange;
+        uVar10 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+        pLVar15 = (tl->m_currentGridEntryRange).m_next;
+        uVar16 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+        *puVar13 = *(undefined8 *)&tl->m_currentGridEntryRange;
         puVar13[1] = uVar10;
         puVar13[2] = pLVar15;
         puVar13[3] = uVar16;
@@ -107,10 +106,10 @@ LAB_143a1c350:
         else {
           puVar18 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar9->m_writer);
         }
-        uVar10 = *(undefined8 *)&param_1->m_currentGridEntryRange;
-        uVar16 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x8;
-        pLVar15 = (param_1->m_currentGridEntryRange).m_next;
-        uVar17 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x18;
+        uVar10 = *(undefined8 *)&tl->m_currentGridEntryRange;
+        uVar16 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+        pLVar15 = (tl->m_currentGridEntryRange).m_next;
+        uVar17 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
         *puVar18 = uVar10;
         puVar18[1] = uVar16;
         puVar18[2] = pLVar15;
@@ -132,47 +131,47 @@ LAB_143a1c350:
         *(undefined8 **)(lVar2 + *(longlong *)&phVar12->field_0x10) = puVar18;
       }
     }
-    phVar9 = param_1->m_commandWriter;
+    phVar9 = tl->m_commandWriter;
     uVar3 = *(undefined2 *)&(phVar9->m_writer).field_0x18;
     iVar6 = *(int *)(*(longlong *)&phVar9->m_writer + 8);
     iVar7 = *(int *)&(phVar9->m_writer).field_0x1c;
     uVar10 = *(undefined8 *)&(phVar9->m_writer).field_0x10;
-    *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0xa =
+    *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa =
          *(undefined2 *)&(phVar9->m_writer).field_0x1c;
-    *(int *)&(param_1->m_currentGridEntryRange).field_0xc = -(iVar6 + iVar7);
-    *(undefined8 *)&param_1->m_currentGridEntryRange = uVar10;
-    *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0x8 = uVar3;
+    *(int *)&(tl->m_currentGridEntryRange).field_0xc = -(iVar6 + iVar7);
+    *(undefined8 *)&tl->m_currentGridEntryRange = uVar10;
+    *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar3;
   }
-  if ((param_3 == param_10->m_solverInfo->m_numSteps + -1) &&
-     (param_4 == param_10->m_solverInfo->m_numMicroSteps + -1)) {
-    phVar14 = param_10->m_jacGrids[(int)param_6];
-    puVar20 = phVar14->m_ranges + param_7 * phVar14->m_stride;
-    puVar20[0] = '\0';
-    puVar20[1] = '\0';
-    puVar20[2] = '\0';
-    puVar20[3] = '\0';
-    puVar20[4] = '\0';
-    puVar20[5] = '\0';
-    puVar20[6] = '\0';
-    puVar20[7] = '\0';
-    puVar20[0xc] = '\0';
-    puVar20[0xd] = '\0';
-    puVar20[0xe] = '\0';
-    puVar20[0xf] = '\0';
-    puVar20[0x10] = '\0';
-    puVar20[0x11] = '\0';
-    puVar20[0x12] = '\0';
-    puVar20[0x13] = '\0';
-    puVar20[0x14] = '\0';
-    puVar20[0x15] = '\0';
-    puVar20[0x16] = '\0';
-    puVar20[0x17] = '\0';
-    phVar14->m_lastEntries[param_7] = phVar14->m_ranges + param_7 * phVar14->m_stride;
-    phVar14->m_occupancy[param_7].m_bool = '\0';
+  if ((iStep == solverStepInfo->m_solverInfo->m_numSteps + -1) &&
+     (iMicroStep == solverStepInfo->m_solverInfo->m_numMicroSteps + -1)) {
+    phVar14 = solverStepInfo->m_jacGrids[(int)gridIndex];
+    puVar19 = phVar14->m_ranges + gridEntryIndex * phVar14->m_stride;
+    puVar19[0] = '\0';
+    puVar19[1] = '\0';
+    puVar19[2] = '\0';
+    puVar19[3] = '\0';
+    puVar19[4] = '\0';
+    puVar19[5] = '\0';
+    puVar19[6] = '\0';
+    puVar19[7] = '\0';
+    puVar19[0xc] = '\0';
+    puVar19[0xd] = '\0';
+    puVar19[0xe] = '\0';
+    puVar19[0xf] = '\0';
+    puVar19[0x10] = '\0';
+    puVar19[0x11] = '\0';
+    puVar19[0x12] = '\0';
+    puVar19[0x13] = '\0';
+    puVar19[0x14] = '\0';
+    puVar19[0x15] = '\0';
+    puVar19[0x16] = '\0';
+    puVar19[0x17] = '\0';
+    phVar14->m_lastEntries[gridEntryIndex] = phVar14->m_ranges + gridEntryIndex * phVar14->m_stride;
+    phVar14->m_occupancy[gridEntryIndex].m_bool = '\0';
   }
-  if (param_11 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(param_11,"Et");
-    hkMonitorStream::timerEnd(param_11,"Et");
+  if (monitorStream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(monitorStream,"Et");
+    hkMonitorStream::timerEnd(monitorStream,"Et");
   }
   return;
 }
@@ -185,8 +184,8 @@ LAB_143a1c350:
 
 void __cdecl
 hknpSubIntegrateProcess
-          (hknpSimulationThreadContext *param_1,int param_2,int param_3,int param_4,uchar param_5,
-          hknpSolverStepInfo *param_6,hkMonitorStream *param_7)
+          (hknpSimulationThreadContext *tl,int iStep,int iMicroStep,int threadIdx,uchar cellIdx,
+          hknpSolverStepInfo *solverStepInfo,hkMonitorStream *monitorStream)
 
 {
   undefined1 *puVar1;
@@ -201,100 +200,100 @@ hknpSubIntegrateProcess
   LinkedRange *pLVar10;
   undefined8 uVar11;
   undefined8 uVar12;
-  uint *puVar13;
-  undefined8 *puVar14;
-  uint uVar15;
-  hknpSolverInfo *phVar16;
-  ulonglong uVar17;
+  uint *solverVelOkToDeactivateBits;
+  undefined8 *puVar13;
+  uint uVar14;
+  hknpSolverInfo *solverInfo;
+  ulonglong uVar15;
   undefined1 auStackY_e8 [32];
-  int iVar18;
-  int iVar19;
+  int solverVelOkToDeactivateBitOffset;
+  int iVar16;
   hknpSolverStep local_78;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_7 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(param_7,"TtSubIntegrate");
+  if (monitorStream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(monitorStream,"TtSubIntegrate");
   }
-  phVar6 = param_1->m_commandWriter;
+  phVar6 = tl->m_commandWriter;
   uVar3 = *(undefined2 *)&(phVar6->m_writer).field_0x18;
   uVar4 = *(undefined2 *)&(phVar6->m_writer).field_0x1c;
-  uVar17 = (ulonglong)(((param_5 + 1) * (uint)param_5 >> 1) + (uint)param_5);
+  uVar15 = (ulonglong)(((cellIdx + 1) * (uint)cellIdx >> 1) + (uint)cellIdx);
   uVar7 = *(undefined8 *)&(phVar6->m_writer).field_0x10;
-  *(int *)&(param_1->m_currentGridEntryRange).field_0xc =
+  *(int *)&(tl->m_currentGridEntryRange).field_0xc =
        -(*(int *)(*(longlong *)&phVar6->m_writer + 8) + *(int *)&(phVar6->m_writer).field_0x1c);
-  *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0x8 = uVar3;
-  *(undefined8 *)&param_1->m_currentGridEntryRange = uVar7;
-  *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0xa = uVar4;
-  hknpSolverStep::init(&local_78,param_6->m_solverInfo,param_2,param_3,param_7);
-  phVar16 = param_6->m_solverInfo;
-  uVar15 = param_6->m_motionGridEntriesStart[param_5].m_numElements + 3;
-  phVar2 = param_6->m_motionGridEntriesStart + param_5;
-  if (param_2 < phVar16->m_numSteps + -1) {
-    if (param_7 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(param_7,"TtSubIntegrate");
-      phVar16 = param_6->m_solverInfo;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar3;
+  *(undefined8 *)&tl->m_currentGridEntryRange = uVar7;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar4;
+  hknpSolverStep::init(&local_78,solverStepInfo->m_solverInfo,iStep,iMicroStep,monitorStream);
+  solverInfo = solverStepInfo->m_solverInfo;
+  uVar14 = solverStepInfo->m_motionGridEntriesStart[cellIdx].m_numElements + 3;
+  phVar2 = solverStepInfo->m_motionGridEntriesStart + cellIdx;
+  if (iStep < solverInfo->m_numSteps + -1) {
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(monitorStream,"TtSubIntegrate");
+      solverInfo = solverStepInfo->m_solverInfo;
     }
     hknpSolverIntegrator::subIntegrate
-              (param_1,&local_78,param_6->m_solverVelocities + phVar2->m_start,
-               param_6->m_solverSumVelocities + phVar2->m_start,uVar15 & 0xfffffffc,phVar16,
-               param_6->m_motionProperties);
-    if (param_7 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(param_7,"Et");
+              (tl,&local_78,solverStepInfo->m_solverVelocities + phVar2->m_start,
+               solverStepInfo->m_solverSumVelocities + phVar2->m_start,uVar14 & 0xfffffffc,
+               solverInfo,solverStepInfo->m_motionProperties);
+    if (monitorStream != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(monitorStream,"Et");
     }
   }
   else {
-    if (param_1->m_world->field_0x8d8 == '\0') {
+    if (tl->m_world->field_0x8d8 == '\0') {
       iVar5 = phVar2->m_start;
-      puVar13 = (uint *)0x0;
-      iVar19 = 0;
-      iVar18 = 0;
+      solverVelOkToDeactivateBits = (uint *)0x0;
+      iVar16 = 0;
+      solverVelOkToDeactivateBitOffset = 0;
     }
     else {
       iVar5 = phVar2->m_start;
-      iVar19 = *(int *)&(param_1->m_deactivationData->m_solverVelOkToDeactivate).field_0x10;
-      puVar13 = *(uint **)&param_1->m_deactivationData->m_solverVelOkToDeactivate;
-      iVar18 = iVar5;
+      iVar16 = *(int *)&(tl->m_deactivationData->m_solverVelOkToDeactivate).field_0x10;
+      solverVelOkToDeactivateBits = *(uint **)&tl->m_deactivationData->m_solverVelOkToDeactivate;
+      solverVelOkToDeactivateBitOffset = iVar5;
     }
     hknpSolverIntegrator::subIntegrateLastStep
-              (&local_78,param_6->m_solverVelocities + iVar5,param_6->m_solverSumVelocities + iVar5,
-               uVar15 & 0xfffffffc,param_6->m_motions,param_6->m_deactivationStates,
-               param_6->m_motionProperties,param_6,param_1,param_1->m_spaceSplitterData,puVar13,
-               iVar18,iVar19);
+              (&local_78,solverStepInfo->m_solverVelocities + iVar5,
+               solverStepInfo->m_solverSumVelocities + iVar5,uVar14 & 0xfffffffc,
+               solverStepInfo->m_motions,solverStepInfo->m_deactivationStates,
+               solverStepInfo->m_motionProperties,solverStepInfo,tl,tl->m_spaceSplitterData,
+               solverVelOkToDeactivateBits,solverVelOkToDeactivateBitOffset,iVar16);
   }
   hkBlockStream::Range::setEndPoint
-            ((Range *)&param_1->m_currentGridEntryRange,
-             (Writer *)&param_1->m_commandWriter->m_writer);
-  phVar6 = param_1->m_commandWriter;
-  phVar8 = param_1->m_commandGrid;
-  if (*(int *)&(param_1->m_currentGridEntryRange).field_0xc != 0) {
-    puVar9 = *(undefined8 **)(*(longlong *)&phVar8->field_0x10 + uVar17 * 8);
+            ((Range *)&tl->m_currentGridEntryRange,(Writer *)&tl->m_commandWriter->m_writer);
+  phVar6 = tl->m_commandWriter;
+  phVar8 = tl->m_commandGrid;
+  if (*(int *)&(tl->m_currentGridEntryRange).field_0xc != 0) {
+    puVar9 = *(undefined8 **)(*(longlong *)&phVar8->field_0x10 + uVar15 * 8);
     if (*(int *)((longlong)puVar9 + 0xc) == 0) {
-      uVar7 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x8;
-      pLVar10 = (param_1->m_currentGridEntryRange).m_next;
-      uVar11 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x18;
-      *puVar9 = *(undefined8 *)&param_1->m_currentGridEntryRange;
+      uVar7 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+      pLVar10 = (tl->m_currentGridEntryRange).m_next;
+      uVar11 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+      *puVar9 = *(undefined8 *)&tl->m_currentGridEntryRange;
       puVar9[1] = uVar7;
       puVar9[2] = pLVar10;
       puVar9[3] = uVar11;
     }
     else {
-      iVar19 = *(int *)&(phVar6->m_writer).field_0x18;
-      if (iVar19 + 0x20 < 0xee1) {
-        puVar14 = (undefined8 *)
-                  (*(longlong *)&(phVar6->m_writer).field_0x10 + 0x20 + (longlong)iVar19);
+      iVar16 = *(int *)&(phVar6->m_writer).field_0x18;
+      if (iVar16 + 0x20 < 0xee1) {
+        puVar13 = (undefined8 *)
+                  (*(longlong *)&(phVar6->m_writer).field_0x10 + 0x20 + (longlong)iVar16);
       }
       else {
-        puVar14 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar6->m_writer);
+        puVar13 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar6->m_writer);
       }
-      uVar7 = *(undefined8 *)&param_1->m_currentGridEntryRange;
-      uVar11 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x8;
-      pLVar10 = (param_1->m_currentGridEntryRange).m_next;
-      uVar12 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x18;
-      *puVar14 = uVar7;
-      puVar14[1] = uVar11;
-      puVar14[2] = pLVar10;
-      puVar14[3] = uVar12;
+      uVar7 = *(undefined8 *)&tl->m_currentGridEntryRange;
+      uVar11 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+      pLVar10 = (tl->m_currentGridEntryRange).m_next;
+      uVar12 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+      *puVar13 = uVar7;
+      puVar13[1] = uVar11;
+      puVar13[2] = pLVar10;
+      puVar13[3] = uVar12;
       if (*(int *)((longlong)puVar9 + 0xc) == 0) {
         *puVar9 = uVar7;
         puVar9[1] = uVar11;
@@ -302,27 +301,27 @@ hknpSubIntegrateProcess
         puVar9[3] = uVar12;
       }
       else {
-        puVar14[2] = puVar9[2];
-        puVar9[2] = puVar14;
+        puVar13[2] = puVar9[2];
+        puVar9[2] = puVar13;
       }
       puVar1 = &(phVar6->m_writer).field_0x18;
       *(int *)puVar1 = *(int *)puVar1 + 0x20;
       puVar1 = &(phVar6->m_writer).field_0x1c;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      *(undefined8 **)(*(longlong *)&phVar8->field_0x10 + uVar17 * 8) = puVar14;
+      *(undefined8 **)(*(longlong *)&phVar8->field_0x10 + uVar15 * 8) = puVar13;
     }
   }
-  phVar6 = param_1->m_commandWriter;
+  phVar6 = tl->m_commandWriter;
   uVar3 = *(undefined2 *)&(phVar6->m_writer).field_0x18;
   uVar4 = *(undefined2 *)&(phVar6->m_writer).field_0x1c;
-  iVar19 = *(int *)(*(longlong *)&phVar6->m_writer + 8);
+  iVar16 = *(int *)(*(longlong *)&phVar6->m_writer + 8);
   iVar5 = *(int *)&(phVar6->m_writer).field_0x1c;
-  *(undefined8 *)&param_1->m_currentGridEntryRange = *(undefined8 *)&(phVar6->m_writer).field_0x10;
-  *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0x8 = uVar3;
-  *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0xa = uVar4;
-  *(int *)&(param_1->m_currentGridEntryRange).field_0xc = -(iVar19 + iVar5);
-  if (param_7 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(param_7,"Et");
+  *(undefined8 *)&tl->m_currentGridEntryRange = *(undefined8 *)&(phVar6->m_writer).field_0x10;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar3;
+  *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar4;
+  *(int *)&(tl->m_currentGridEntryRange).field_0xc = -(iVar16 + iVar5);
+  if (monitorStream != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(monitorStream,"Et");
   }
   return;
 }
@@ -333,8 +332,7 @@ hknpSubIntegrateProcess
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-hknpUpdateBodiesProcess(hknpSimulationThreadContext *param_1,hknpSolverStepInfo *param_2)
+void __cdecl hknpUpdateBodiesProcess(hknpSimulationThreadContext *tl,hknpSolverStepInfo *stepInfo)
 
 {
   undefined1 *puVar1;
@@ -368,11 +366,11 @@ hknpUpdateBodiesProcess(hknpSimulationThreadContext *param_1,hknpSolverStepInfo 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_478;
-  if (param_2->m_numDynamicBodyIds != 0) {
-    uVar6 = param_2->m_spaceSplitter->m_numGridCells;
+  if (stepInfo->m_numDynamicBodyIds != 0) {
+    uVar6 = stepInfo->m_spaceSplitter->m_numGridCells;
     local_440 = 0;
     local_43c = 0x80000100;
-    uVar22 = (ulonglong)((param_2->m_numDynamicBodyIds - 1) + uVar6) / (ulonglong)uVar6;
+    uVar22 = (ulonglong)((stepInfo->m_numDynamicBodyIds - 1) + uVar6) / (ulonglong)uVar6;
     uVar19 = (uint)uVar22;
     local_448 = local_438;
     local_454 = uVar19;
@@ -386,25 +384,25 @@ hknpUpdateBodiesProcess(hknpSimulationThreadContext *param_1,hknpSolverStepInfo 
       hkArrayUtil::_reserve(phVar16,&local_448,uVar21,4);
     }
     LOCK();
-    puVar2 = &param_2->m_numBodyChunksUpdated;
+    puVar2 = &stepInfo->m_numBodyChunksUpdated;
     uVar3 = *puVar2;
     *puVar2 = *puVar2 + 1;
     UNLOCK();
     local_440 = uVar19;
     while (uVar3 < uVar6) {
-      phVar8 = param_1->m_commandWriter;
+      phVar8 = tl->m_commandWriter;
       uVar4 = *(undefined2 *)&(phVar8->m_writer).field_0x18;
       uVar5 = *(undefined2 *)&(phVar8->m_writer).field_0x1c;
-      auVar12 = vpminud_avx(ZEXT416((uVar3 + 1) * (int)uVar22),ZEXT416(param_2->m_numDynamicBodyIds)
-                           );
+      auVar12 = vpminud_avx(ZEXT416((uVar3 + 1) * (int)uVar22),
+                            ZEXT416(stepInfo->m_numDynamicBodyIds));
       uVar9 = *(undefined8 *)&(phVar8->m_writer).field_0x10;
-      *(int *)&(param_1->m_currentGridEntryRange).field_0xc =
+      *(int *)&(tl->m_currentGridEntryRange).field_0xc =
            -(*(int *)(*(longlong *)&phVar8->m_writer + 8) + *(int *)&(phVar8->m_writer).field_0x1c);
       uVar19 = uVar3 * (int)uVar22;
-      *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0x8 = uVar4;
+      *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar4;
       uVar21 = 0;
-      *(undefined8 *)&param_1->m_currentGridEntryRange = uVar9;
-      *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0xa = uVar5;
+      *(undefined8 *)&tl->m_currentGridEntryRange = uVar9;
+      *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar5;
       if (uVar19 < auVar12._0_4_) {
         uVar21 = auVar12._0_4_ - uVar19;
         uVar22 = (ulonglong)uVar21;
@@ -412,25 +410,24 @@ hknpUpdateBodiesProcess(hknpSimulationThreadContext *param_1,hknpSolverStepInfo 
         lVar20 = 0;
         do {
           *(undefined4 *)((longlong)&local_448->m_serialAndIndex + lVar20) =
-               *(undefined4 *)((longlong)&param_2->m_dynamicBodyIds[1].m_serialAndIndex + lVar17);
+               *(undefined4 *)((longlong)&stepInfo->m_dynamicBodyIds[1].m_serialAndIndex + lVar17);
           uVar22 = uVar22 - 1;
           lVar17 = lVar17 + 4;
           lVar20 = lVar20 + 4;
         } while (uVar22 != 0);
       }
-      hknpMotionUtil::updateAllBodies(param_1,local_448,uVar21);
+      hknpMotionUtil::updateAllBodies(tl,local_448,uVar21);
       hkBlockStream::Range::setEndPoint
-                ((Range *)&param_1->m_currentGridEntryRange,
-                 (Writer *)&param_1->m_commandWriter->m_writer);
-      phVar8 = param_1->m_commandWriter;
-      phVar10 = param_1->m_commandGrid;
-      if (*(int *)&(param_1->m_currentGridEntryRange).field_0xc != 0) {
+                ((Range *)&tl->m_currentGridEntryRange,(Writer *)&tl->m_commandWriter->m_writer);
+      phVar8 = tl->m_commandWriter;
+      phVar10 = tl->m_commandGrid;
+      if (*(int *)&(tl->m_currentGridEntryRange).field_0xc != 0) {
         puVar11 = *(undefined8 **)((longlong)(int)uVar3 * 8 + *(longlong *)&phVar10->field_0x10);
         if (*(int *)((longlong)puVar11 + 0xc) == 0) {
-          uVar9 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x8;
-          pLVar13 = (param_1->m_currentGridEntryRange).m_next;
-          uVar14 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x18;
-          *puVar11 = *(undefined8 *)&param_1->m_currentGridEntryRange;
+          uVar9 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+          pLVar13 = (tl->m_currentGridEntryRange).m_next;
+          uVar14 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
+          *puVar11 = *(undefined8 *)&tl->m_currentGridEntryRange;
           puVar11[1] = uVar9;
           puVar11[2] = pLVar13;
           puVar11[3] = uVar14;
@@ -444,10 +441,10 @@ hknpUpdateBodiesProcess(hknpSimulationThreadContext *param_1,hknpSolverStepInfo 
           else {
             puVar18 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&phVar8->m_writer);
           }
-          uVar9 = *(undefined8 *)&param_1->m_currentGridEntryRange;
-          uVar14 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x8;
-          pLVar13 = (param_1->m_currentGridEntryRange).m_next;
-          uVar15 = *(undefined8 *)&(param_1->m_currentGridEntryRange).field_0x18;
+          uVar9 = *(undefined8 *)&tl->m_currentGridEntryRange;
+          uVar14 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x8;
+          pLVar13 = (tl->m_currentGridEntryRange).m_next;
+          uVar15 = *(undefined8 *)&(tl->m_currentGridEntryRange).field_0x18;
           *puVar18 = uVar9;
           puVar18[1] = uVar14;
           puVar18[2] = pLVar13;
@@ -469,17 +466,17 @@ hknpUpdateBodiesProcess(hknpSimulationThreadContext *param_1,hknpSolverStepInfo 
           *(undefined8 **)((longlong)(int)uVar3 * 8 + *(longlong *)&phVar10->field_0x10) = puVar18;
         }
       }
-      phVar8 = param_1->m_commandWriter;
+      phVar8 = tl->m_commandWriter;
       uVar4 = *(undefined2 *)&(phVar8->m_writer).field_0x18;
       uVar5 = *(undefined2 *)&(phVar8->m_writer).field_0x1c;
       uVar9 = *(undefined8 *)&(phVar8->m_writer).field_0x10;
-      *(int *)&(param_1->m_currentGridEntryRange).field_0xc =
+      *(int *)&(tl->m_currentGridEntryRange).field_0xc =
            -(*(int *)(*(longlong *)&phVar8->m_writer + 8) + *(int *)&(phVar8->m_writer).field_0x1c);
-      *(undefined8 *)&param_1->m_currentGridEntryRange = uVar9;
-      *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0x8 = uVar4;
-      *(undefined2 *)&(param_1->m_currentGridEntryRange).field_0xa = uVar5;
+      *(undefined8 *)&tl->m_currentGridEntryRange = uVar9;
+      *(undefined2 *)&(tl->m_currentGridEntryRange).field_0x8 = uVar4;
+      *(undefined2 *)&(tl->m_currentGridEntryRange).field_0xa = uVar5;
       LOCK();
-      puVar2 = &param_2->m_numBodyChunksUpdated;
+      puVar2 = &stepInfo->m_numBodyChunksUpdated;
       uVar3 = *puVar2;
       *puVar2 = *puVar2 + 1;
       UNLOCK();

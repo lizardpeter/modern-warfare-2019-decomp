@@ -30,19 +30,19 @@ bdAuthenticationTag * __thiscall bdAuthenticationTag::bdAuthenticationTag(bdAuth
 // 14359F560  bdAuthenticationTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdauthenticationtag.cpp:23)
 
 bdAuthenticationTag * __thiscall
-bdAuthenticationTag::bdAuthenticationTag(bdAuthenticationTag *this,uchar *param_1,uchar param_2)
+bdAuthenticationTag::bdAuthenticationTag(bdAuthenticationTag *this,uchar *tag,uchar tagLength)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdHandleAssert(0xb < param_2,"tagLength >= BD_TAG_SIZE_MIN",
+  bdHandleAssert(0xb < tagLength,"tagLength >= BD_TAG_SIZE_MIN",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdauthenticationtag.cpp"
                  ,"bdAuthenticationTag::setTag",0x22,"Tag Length too small");
-  bdHandleAssert(param_2 < 0x11,"tagLength <= BD_TAG_SIZE_MAX",
+  bdHandleAssert(tagLength < 0x11,"tagLength <= BD_TAG_SIZE_MAX",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdauthenticationtag.cpp"
                  ,"bdAuthenticationTag::setTag",0x23,"Tag Length too large");
-  if ((byte)(param_2 - 0xc) < 5) {
-    this->m_tagLength = param_2;
-    memcpy(this->m_tag,param_1,(ulonglong)param_2);
+  if ((byte)(tagLength - 0xc) < 5) {
+    this->m_tagLength = tagLength;
+    memcpy(this->m_tag,tag,(ulonglong)tagLength);
     memset(this->m_tag + this->m_tagLength,0,0x10 - (ulonglong)this->m_tagLength);
   }
   else {
@@ -66,26 +66,26 @@ void __thiscall bdAuthenticationTag::~bdAuthenticationTag(bdAuthenticationTag *t
 
 // 14359F7B0  setTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdauthenticationtag.cpp:33)
 
-bool __thiscall bdAuthenticationTag::setTag(bdAuthenticationTag *this,uchar *param_1,uchar param_2)
+bool __thiscall bdAuthenticationTag::setTag(bdAuthenticationTag *this,uchar *tag,uchar tagLength)
 
 {
   bool bVar1;
   
-  bdHandleAssert(0xb < param_2,"tagLength >= BD_TAG_SIZE_MIN",
+  bdHandleAssert(0xb < tagLength,"tagLength >= BD_TAG_SIZE_MIN",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdauthenticationtag.cpp"
                  ,"bdAuthenticationTag::setTag",0x22,"Tag Length too small");
-  bdHandleAssert(param_2 < 0x11,"tagLength <= BD_TAG_SIZE_MAX",
+  bdHandleAssert(tagLength < 0x11,"tagLength <= BD_TAG_SIZE_MAX",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdauthenticationtag.cpp"
                  ,"bdAuthenticationTag::setTag",0x23,"Tag Length too large");
-  bVar1 = 4 < (byte)(param_2 - 0xc);
+  bVar1 = 4 < (byte)(tagLength - 0xc);
   if (bVar1) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdAuthenticationTag",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdauthenticationtag.cpp"
                  ,"bdAuthenticationTag::setTag",0x2e,"Tag length [%u] not between [%d] and [%d]");
   }
   else {
-    this->m_tagLength = param_2;
-    memcpy(this->m_tag,param_1,(ulonglong)param_2);
+    this->m_tagLength = tagLength;
+    memcpy(this->m_tag,tag,(ulonglong)tagLength);
     memset(this->m_tag + this->m_tagLength,0,0x10 - (ulonglong)this->m_tagLength);
   }
   return !bVar1;

@@ -17,19 +17,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140927B40  Postload_Stream  (database/db_preload_inline.h:81)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Postload_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,param_2,param_3);
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,ptr,size);
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",0x62,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -1156,14 +1156,14 @@ void __cdecl Load_ProcessStructLayout_CameraTransitionDef(void)
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Load_AnimationAimSet(DBStreamStart param_1)
+void __cdecl Load_AnimationAimSet(DBStreamStart streamStart)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   AnimationAimSet *pAVar3;
   
-  Load_Stream(param_1,varAnimationAimSet,0x30);
+  Load_Stream(streamStart,varAnimationAimSet,0x30);
   psVar2 = varscr_string_t;
   varscr_string_t = &varAnimationAimSet->name;
   Load_scr_string_t(NotAtStart);
@@ -1835,19 +1835,19 @@ void __cdecl Load_ProcessStructLayout_GfxReflectionProbeTransientData(void)
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Load_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationAimSetArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   AnimationAimSet *pAVar3;
-  AnimationAimSet *pAVar4;
+  AnimationAimSet *ptr;
   
-  Load_Stream(param_1,varAnimationAimSet,param_2 * 0x30);
-  pAVar4 = varAnimationAimSet;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimationAimSet = pAVar4;
-    Load_Stream(NotAtStart,pAVar4,0x30);
+  Load_Stream(streamStart,varAnimationAimSet,count * 0x30);
+  ptr = varAnimationAimSet;
+  for (; count != 0; count = count - 1) {
+    varAnimationAimSet = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     psVar2 = varscr_string_t;
     varscr_string_t = &varAnimationAimSet->name;
     Load_scr_string_t(NotAtStart);
@@ -1881,7 +1881,7 @@ void __cdecl Load_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
     }
     varraw_uint64 = puVar1;
     DB_PopStreamPos();
-    pAVar4 = pAVar4 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -1901,15 +1901,15 @@ void __cdecl Load_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Load_AnimationAimSetStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationAimSetStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   AnimationAimSet *pAVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimationAimSet,0x30);
       psVar2 = varscr_string_t;
       varscr_string_t = &varAnimationAimSet->name;
@@ -1980,10 +1980,10 @@ void __cdecl Load_ProcessStructLayout_FxGlassTransientLookup(void)
 // 140908CD0  Load_AnimAliasInfo  (db_generated/load/impl/archive_impl_bg_animstate_db.h:1022)
 // global varAnimAliasInfo 148db6bb8 HighGlobal AnimAliasInfo * (8)
 
-void __cdecl Load_AnimAliasInfo(DBStreamStart param_1)
+void __cdecl Load_AnimAliasInfo(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varAnimAliasInfo,8);
+  Load_Stream(streamStart,varAnimAliasInfo,8);
   return;
 }
 
@@ -2186,10 +2186,10 @@ AnimAliasInfo * __cdecl AllocLoad_AnimAliasInfo(void)
 // 140908CF0  Load_AnimAliasInfoArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:1087)
 // global varAnimAliasInfo 148db6bb8 HighGlobal AnimAliasInfo * (8)
 
-void __cdecl Load_AnimAliasInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimAliasInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varAnimAliasInfo,param_2 * 8);
+  Load_Stream(streamStart,varAnimAliasInfo,count * 8);
   return;
 }
 
@@ -2351,11 +2351,11 @@ void __cdecl Load_ProcessStructLayout_FxGlassSystem(void)
 // global varAnimAliasInfo unique:1000007c HighGlobal AnimAliasInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimAliasInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimAliasInfo,8);
       varAnimAliasInfo = (AnimAliasInfo *)g_streamPosGlob.pos;
     }
@@ -2376,14 +2376,14 @@ void __cdecl Load_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Load_AnimAlias(DBStreamStart param_1)
+void __cdecl Load_AnimAlias(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   AnimAlias *pAVar3;
   
-  Load_Stream(param_1,varAnimAlias,0x10);
+  Load_Stream(streamStart,varAnimAlias,0x10);
   psVar1 = varscr_string_t;
   varscr_string_t = &varAnimAlias->aliasName;
   Load_scr_string_t(NotAtStart);
@@ -2533,10 +2533,10 @@ void __cdecl Load_ProcessStructLayout_StreamTreeGrid(void)
 // 14090B960  Load_CameraFirstPersonProfileDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:1152)
 // global varCameraFirstPersonProfileDef 148db6d60 HighGlobal CameraFirstPersonProfileDef * (8)
 
-void __cdecl Load_CameraFirstPersonProfileDef(DBStreamStart param_1)
+void __cdecl Load_CameraFirstPersonProfileDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraFirstPersonProfileDef,0x2c);
+  Load_Stream(streamStart,varCameraFirstPersonProfileDef,0x2c);
   return;
 }
 
@@ -2556,10 +2556,10 @@ AnimAlias * __cdecl AllocLoad_AnimAlias(void)
 // 14090E850  Load_GfxSH3Vec  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:1205)
 // global varGfxSH3Vec 148db6ce0 HighGlobal GfxSH3Vec * (8)
 
-void __cdecl Load_GfxSH3Vec(DBStreamStart param_1)
+void __cdecl Load_GfxSH3Vec(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGfxSH3Vec,0x24);
+  Load_Stream(streamStart,varGfxSH3Vec,0x24);
   return;
 }
 
@@ -2573,19 +2573,19 @@ void __cdecl Load_GfxSH3Vec(DBStreamStart param_1)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Load_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimAliasArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   AnimAlias *pAVar3;
-  AnimAlias *pAVar4;
+  AnimAlias *ptr;
   
-  Load_Stream(param_1,varAnimAlias,param_2 << 4);
-  pAVar4 = varAnimAlias;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimAlias = pAVar4;
-    Load_Stream(NotAtStart,pAVar4,0x10);
+  Load_Stream(streamStart,varAnimAlias,count << 4);
+  ptr = varAnimAlias;
+  for (; count != 0; count = count - 1) {
+    varAnimAlias = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     psVar1 = varscr_string_t;
     varscr_string_t = &varAnimAlias->aliasName;
     Load_scr_string_t(NotAtStart);
@@ -2599,7 +2599,7 @@ void __cdecl Load_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
       varAnimAliasInfo = (AnimAliasInfo *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)varAnimAlias->animCount << 3);
     }
-    pAVar4 = pAVar4 + 1;
+    ptr = ptr + 1;
     varAnimAliasInfo = pAVar2;
   }
   return;
@@ -2615,15 +2615,15 @@ void __cdecl Load_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Load_AnimAliasStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimAliasStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   AnimAlias *pAVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimAlias,0x10);
       psVar1 = varscr_string_t;
       varscr_string_t = &varAnimAlias->aliasName;
@@ -2666,12 +2666,12 @@ GfxSH3Vec * __cdecl AllocLoad_GfxSH3Vec(void)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Load_AnimationEntry(DBStreamStart param_1)
+void __cdecl Load_AnimationEntry(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   
-  Load_Stream(param_1,varAnimationEntry,8);
+  Load_Stream(streamStart,varAnimationEntry,8);
   psVar1 = varscr_string_t;
   varscr_string_t = &varAnimationEntry->animName;
   Load_scr_string_t(NotAtStart);
@@ -2683,10 +2683,10 @@ void __cdecl Load_AnimationEntry(DBStreamStart param_1)
 // 14090E870  Load_GfxSH3VecArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:1249)
 // global varGfxSH3Vec 148db6ce0 HighGlobal GfxSH3Vec * (8)
 
-void __cdecl Load_GfxSH3VecArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxSH3VecArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGfxSH3Vec,param_2 * 0x24);
+  Load_Stream(streamStart,varGfxSH3Vec,count * 0x24);
   return;
 }
 
@@ -2696,13 +2696,13 @@ void __cdecl Load_GfxSH3VecArray(DBStreamStart param_1,ulong64 param_2)
 // global varuintptr_t 148db2628 HighGlobal ulong64 * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Load_streamer_handle_t(DBStreamStart param_1)
+void __cdecl Load_streamer_handle_t(DBStreamStart streamStart)
 
 {
   ulong64 *puVar1;
   streamer_handle_t *psVar2;
   
-  Load_Stream(param_1,varstreamer_handle_t,8);
+  Load_Stream(streamStart,varstreamer_handle_t,8);
   psVar2 = varstreamer_handle_t;
   puVar1 = varuintptr_t;
   varuintptr_t = &varstreamer_handle_t->data;
@@ -2723,11 +2723,11 @@ void __cdecl Load_streamer_handle_t(DBStreamStart param_1)
 // global varGfxSH3Vec unique:1000007c HighGlobal GfxSH3Vec * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GfxSH3VecStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxSH3VecStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxSH3Vec,0x24);
       varGfxSH3Vec = (GfxSH3Vec *)g_streamPosGlob.pos;
     }
@@ -2747,14 +2747,14 @@ void __cdecl Load_GfxSH3VecStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Load_GfxReflectionProbe(DBStreamStart param_1)
+void __cdecl Load_GfxReflectionProbe(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   GfxReflectionProbe *pGVar3;
   
-  Load_Stream(param_1,varGfxReflectionProbe,0x30);
+  Load_Stream(streamStart,varGfxReflectionProbe,0x30);
   ppcVar2 = varXString;
   varXString = &varGfxReflectionProbe->livePath;
   Load_XString(NotAtStart);
@@ -2800,28 +2800,28 @@ AnimationEntry * __cdecl AllocLoad_AnimationEntry(void)
 // global varuintptr_t 148db2628 HighGlobal ulong64 * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Load_streamer_handle_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_streamer_handle_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   streamer_handle_t *psVar2;
-  streamer_handle_t *psVar3;
+  streamer_handle_t *ptr;
   
-  Load_Stream(param_1,varstreamer_handle_t,param_2 * 8);
-  psVar3 = varstreamer_handle_t;
+  Load_Stream(streamStart,varstreamer_handle_t,count * 8);
+  ptr = varstreamer_handle_t;
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varstreamer_handle_t = psVar3;
-    Load_Stream(NotAtStart,psVar3,8);
+    varstreamer_handle_t = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     psVar2 = varstreamer_handle_t;
     puVar1 = varuintptr_t;
     varuintptr_t = &varstreamer_handle_t->data;
     Load_uintptr_t(NotAtStart);
     if (psVar2->data != 0) break;
-    psVar3 = psVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
     varuintptr_t = puVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -2835,10 +2835,10 @@ void __cdecl Load_streamer_handle_tArray(DBStreamStart param_1,ulong64 param_2)
 // 14090C500  Load_FxGlassGeometryData  (db_generated/load/impl/archive_impl_fx_glass_db.h:1310)
 // global varFxGlassGeometryData 148db6c30 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Load_FxGlassGeometryData(DBStreamStart param_1)
+void __cdecl Load_FxGlassGeometryData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassGeometryData,4);
+  Load_Stream(streamStart,varFxGlassGeometryData,4);
   return;
 }
 
@@ -2848,21 +2848,21 @@ void __cdecl Load_FxGlassGeometryData(DBStreamStart param_1)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Load_AnimationEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
-  AnimationEntry *pAVar2;
+  AnimationEntry *ptr;
   
-  Load_Stream(param_1,varAnimationEntry,param_2 * 8);
-  pAVar2 = varAnimationEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimationEntry = pAVar2;
-    Load_Stream(NotAtStart,pAVar2,8);
+  Load_Stream(streamStart,varAnimationEntry,count * 8);
+  ptr = varAnimationEntry;
+  for (; count != 0; count = count - 1) {
+    varAnimationEntry = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     psVar1 = varscr_string_t;
     varscr_string_t = &varAnimationEntry->animName;
     Load_scr_string_t(NotAtStart);
-    pAVar2 = pAVar2 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -2875,19 +2875,19 @@ void __cdecl Load_AnimationEntryArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Load_streamer_handle_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_streamer_handle_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   streamer_handle_t *psVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x533,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varstreamer_handle_t,8);
@@ -2896,7 +2896,7 @@ void __cdecl Load_streamer_handle_tStream(DBStreamStart param_1,ulong64 param_2)
     varuintptr_t = &varstreamer_handle_t->data;
     Load_uintptr_t(NotAtStart);
     if (psVar2->data != 0) break;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varstreamer_handle_t = (streamer_handle_t *)g_streamPosGlob.pos;
     varuintptr_t = puVar1;
   }
@@ -2914,13 +2914,13 @@ void __cdecl Load_streamer_handle_tStream(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Load_AnimationEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimationEntry,8);
       psVar1 = varscr_string_t;
       varscr_string_t = &varAnimationEntry->animName;
@@ -2939,10 +2939,10 @@ void __cdecl Load_AnimationEntryStream(DBStreamStart param_1,ulong64 param_2)
 // 14091CDD0  Load_XPakEntryInfo  (db_generated/load/impl/archive_impl_stream_db.h:1342)
 // global varXPakEntryInfo 148db6ac8 HighGlobal XPakEntryInfo * (8)
 
-void __cdecl Load_XPakEntryInfo(DBStreamStart param_1)
+void __cdecl Load_XPakEntryInfo(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varXPakEntryInfo,0x20);
+  Load_Stream(streamStart,varXPakEntryInfo,0x20);
   return;
 }
 
@@ -2976,7 +2976,7 @@ FxGlassGeometryData * __cdecl AllocLoad_FxGlassGeometryData(void)
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Load_AnimationState(DBStreamStart param_1)
+void __cdecl Load_AnimationState(DBStreamStart streamStart)
 
 {
   byte bVar1;
@@ -2987,10 +2987,10 @@ void __cdecl Load_AnimationState(DBStreamStart param_1)
   AnimationState *pAVar6;
   AnimationEntry *pAVar7;
   AnimAlias *pAVar8;
-  AnimationEntry *pAVar9;
-  ulonglong uVar10;
+  AnimationEntry *ptr;
+  ulonglong uVar9;
   
-  Load_Stream(param_1,varAnimationState,0x30);
+  Load_Stream(streamStart,varAnimationState,0x30);
   psVar3 = varscr_string_t;
   varscr_string_t = &varAnimationState->name;
   Load_scr_string_t(NotAtStart);
@@ -3013,16 +3013,16 @@ void __cdecl Load_AnimationState(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pAVar6->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
     varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-    uVar10 = (ulonglong)varAnimationState->entryCount;
-    Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
-    pAVar9 = varAnimationEntry;
-    for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-      varAnimationEntry = pAVar9;
-      Load_Stream(NotAtStart,pAVar9,8);
+    uVar9 = (ulonglong)varAnimationState->entryCount;
+    Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
+    ptr = varAnimationEntry;
+    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+      varAnimationEntry = ptr;
+      Load_Stream(NotAtStart,ptr,8);
       psVar3 = varscr_string_t;
       varscr_string_t = &varAnimationEntry->animName;
       Load_scr_string_t(NotAtStart);
-      pAVar9 = pAVar9 + 1;
+      ptr = ptr + 1;
       varscr_string_t = psVar3;
     }
     varAnimationEntry = pAVar5;
@@ -3051,7 +3051,7 @@ LAB_14090a20a:
     bVar1 = varAnimationState->aliasCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)bVar1 << 4);
     pAVar8 = varAnimAlias;
-    for (uVar10 = (ulonglong)bVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
+    for (uVar9 = (ulonglong)bVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
       varAnimAlias = pAVar8;
       Load_AnimAlias(NotAtStart);
       pAVar8 = pAVar8 + 1;
@@ -3065,10 +3065,10 @@ LAB_14090a20a:
 // 14090C520  Load_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:1354)
 // global varFxGlassGeometryData 148db6c30 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Load_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassGeometryDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassGeometryData,param_2 * 4);
+  Load_Stream(streamStart,varFxGlassGeometryData,count * 4);
   return;
 }
 
@@ -3101,11 +3101,11 @@ XPakEntryInfo * __cdecl AllocLoad_XPakEntryInfo(void)
 // global varFxGlassGeometryData unique:1000007c HighGlobal FxGlassGeometryData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassGeometryDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassGeometryData,4);
       varFxGlassGeometryData = (FxGlassGeometryData *)g_streamPosGlob.pos;
     }
@@ -3120,10 +3120,10 @@ void __cdecl Load_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_
 // 14090B980  Load_CameraFirstPersonProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:1378)
 // global varCameraFirstPersonProfileDef 148db6d60 HighGlobal CameraFirstPersonProfileDef * (8)
 
-void __cdecl Load_CameraFirstPersonProfileDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraFirstPersonProfileDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraFirstPersonProfileDef,param_2 * 0x2c);
+  Load_Stream(streamStart,varCameraFirstPersonProfileDef,count * 0x2c);
   return;
 }
 
@@ -3131,10 +3131,10 @@ void __cdecl Load_CameraFirstPersonProfileDefArray(DBStreamStart param_1,ulong64
 // 14091CDF0  Load_XPakEntryInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:1384)
 // global varXPakEntryInfo 148db6ac8 HighGlobal XPakEntryInfo * (8)
 
-void __cdecl Load_XPakEntryInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XPakEntryInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varXPakEntryInfo,param_2 << 5);
+  Load_Stream(streamStart,varXPakEntryInfo,count << 5);
   return;
 }
 
@@ -3142,10 +3142,10 @@ void __cdecl Load_XPakEntryInfoArray(DBStreamStart param_1,ulong64 param_2)
 // 14091CEB0  Load_raw_FxGlassGeometryData  (db_generated/load/impl/archive_impl_fx_glass_db.h:1389)
 // global varraw_FxGlassGeometryData 148db6c38 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Load_raw_FxGlassGeometryData(DBStreamStart param_1)
+void __cdecl Load_raw_FxGlassGeometryData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varraw_FxGlassGeometryData,4);
+  Load_Stream(streamStart,varraw_FxGlassGeometryData,4);
   return;
 }
 
@@ -3166,11 +3166,11 @@ FxGlassGeometryData * __cdecl AllocLoad_raw_FxGlassGeometryData(void)
 // global varCameraFirstPersonProfileDef unique:1000007c HighGlobal CameraFirstPersonProfileDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraFirstPersonProfileDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraFirstPersonProfileDef,0x2c);
       varCameraFirstPersonProfileDef = (CameraFirstPersonProfileDef *)g_streamPosGlob.pos;
     }
@@ -3186,11 +3186,11 @@ void __cdecl Load_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ulong6
 // global varXPakEntryInfo unique:1000007c HighGlobal XPakEntryInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_XPakEntryInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_XPakEntryInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXPakEntryInfo,0x20);
       varXPakEntryInfo = (XPakEntryInfo *)g_streamPosGlob.pos;
     }
@@ -3205,10 +3205,10 @@ void __cdecl Load_XPakEntryInfoStream(DBStreamStart param_1,ulong64 param_2)
 // 14091CED0  Load_raw_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:1409)
 // global varraw_FxGlassGeometryData 148db6c38 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Load_raw_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_raw_FxGlassGeometryDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varraw_FxGlassGeometryData,param_2 * 4);
+  Load_Stream(streamStart,varraw_FxGlassGeometryData,count * 4);
   return;
 }
 
@@ -3216,10 +3216,10 @@ void __cdecl Load_raw_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 par
 // 14090BB20  Load_CameraOrbitProfileDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:1413)
 // global varCameraOrbitProfileDef 148db6d68 HighGlobal CameraOrbitProfileDef * (8)
 
-void __cdecl Load_CameraOrbitProfileDef(DBStreamStart param_1)
+void __cdecl Load_CameraOrbitProfileDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraOrbitProfileDef,0x6c);
+  Load_Stream(streamStart,varCameraOrbitProfileDef,0x6c);
   return;
 }
 
@@ -3227,10 +3227,10 @@ void __cdecl Load_CameraOrbitProfileDef(DBStreamStart param_1)
 // 140919D70  Load_StreamKeyBehaviorIndex  (db_generated/load/impl/archive_impl_stream_db.h:1419)
 // global varStreamKeyBehaviorIndex 148db6ad0 HighGlobal StreamKeyBehaviorIndex * (8)
 
-void __cdecl Load_StreamKeyBehaviorIndex(DBStreamStart param_1)
+void __cdecl Load_StreamKeyBehaviorIndex(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varStreamKeyBehaviorIndex,1);
+  Load_Stream(streamStart,varStreamKeyBehaviorIndex,1);
   return;
 }
 
@@ -3239,11 +3239,11 @@ void __cdecl Load_StreamKeyBehaviorIndex(DBStreamStart param_1)
 // global varraw_FxGlassGeometryData unique:1000007c HighGlobal FxGlassGeometryData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_raw_FxGlassGeometryDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varraw_FxGlassGeometryData,4);
       varraw_FxGlassGeometryData = (FxGlassGeometryData *)g_streamPosGlob.pos;
     }
@@ -3287,7 +3287,7 @@ void __cdecl Load_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxGlassDef(DBStreamStart param_1)
+void __cdecl Load_FxGlassDef(DBStreamStart streamStart)
 
 {
   SndAliasLookup *pSVar1;
@@ -3295,7 +3295,7 @@ void __cdecl Load_FxGlassDef(DBStreamStart param_1)
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
   
-  Load_Stream(param_1,varFxGlassDef,0x78);
+  Load_Stream(streamStart,varFxGlassDef,0x78);
   ppPVar2 = varPhysicsAssetPtr;
   varPhysicsAssetPtr = &varFxGlassDef->physicsAsset;
   Load_PhysicsAssetPtr(NotAtStart);
@@ -3353,10 +3353,10 @@ GfxReflectionProbe * __cdecl AllocLoad_GfxReflectionProbe(void)
 // 140919D90  Load_StreamKeyBehaviorIndexArray  (db_generated/load/impl/archive_impl_stream_db.h:1461)
 // global varStreamKeyBehaviorIndex 148db6ad0 HighGlobal StreamKeyBehaviorIndex * (8)
 
-void __cdecl Load_StreamKeyBehaviorIndexArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyBehaviorIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varStreamKeyBehaviorIndex,param_2);
+  Load_Stream(streamStart,varStreamKeyBehaviorIndex,count);
   return;
 }
 
@@ -3369,19 +3369,19 @@ void __cdecl Load_StreamKeyBehaviorIndexArray(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Load_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   GfxReflectionProbe *pGVar3;
-  GfxReflectionProbe *pGVar4;
+  GfxReflectionProbe *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbe,param_2 * 0x30);
-  pGVar4 = varGfxReflectionProbe;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbe = pGVar4;
-    Load_Stream(NotAtStart,pGVar4,0x30);
+  Load_Stream(streamStart,varGfxReflectionProbe,count * 0x30);
+  ptr = varGfxReflectionProbe;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbe = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     ppcVar2 = varXString;
     varXString = &varGfxReflectionProbe->livePath;
     Load_XString(NotAtStart);
@@ -3393,7 +3393,7 @@ void __cdecl Load_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
       pGVar3->probeInstances = varushort;
       Load_ushortArray(AtStart,(ulonglong)varGfxReflectionProbe->probeInstanceCount);
     }
-    pGVar4 = pGVar4 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -3404,11 +3404,11 @@ void __cdecl Load_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
 // global varStreamKeyBehaviorIndex unique:1000007c HighGlobal StreamKeyBehaviorIndex * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyBehaviorIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamKeyBehaviorIndex,1);
       varStreamKeyBehaviorIndex = g_streamPosGlob.pos;
     }
@@ -3429,15 +3429,15 @@ void __cdecl Load_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64 par
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Load_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   GfxReflectionProbe *pGVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbe,0x30);
       ppcVar2 = varXString;
       varXString = &varGfxReflectionProbe->livePath;
@@ -3474,7 +3474,7 @@ void __cdecl Load_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 param_2
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Load_StreamKeyData(DBStreamStart param_1)
+void __cdecl Load_StreamKeyData(DBStreamStart streamStart)
 
 {
   byte bVar1;
@@ -3488,7 +3488,7 @@ void __cdecl Load_StreamKeyData(DBStreamStart param_1)
   bVar1 = varStreamKey->flags;
   if ((bVar1 & 2) == 0) {
     varstreamer_handle_t = &varStreamKeyData->dataHandle;
-    Load_streamer_handle_t(param_1);
+    Load_streamer_handle_t(streamStart);
     varstreamer_handle_t = psVar3;
     return;
   }
@@ -3553,13 +3553,13 @@ LAB_140919fa4:
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Load_GfxReflectionProbeRelightingData(DBStreamStart param_1)
+void __cdecl Load_GfxReflectionProbeRelightingData(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   GfxReflectionProbeRelightingData *pGVar2;
   
-  Load_Stream(param_1,varGfxReflectionProbeRelightingData,0x20);
+  Load_Stream(streamStart,varGfxReflectionProbeRelightingData,0x20);
   pGVar2 = varGfxReflectionProbeRelightingData;
   puVar1 = varushort;
   if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
@@ -3601,7 +3601,7 @@ AnimationState * __cdecl AllocLoad_AnimationState(void)
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Load_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -3612,18 +3612,18 @@ void __cdecl Load_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
   AnimationState *pAVar6;
   AnimationEntry *pAVar7;
   AnimAlias *pAVar8;
-  AnimationEntry *pAVar9;
-  ulonglong uVar10;
-  AnimationState *pAVar11;
+  AnimationEntry *ptr;
+  ulonglong uVar9;
+  AnimationState *ptr_00;
   
-  Load_Stream(param_1,varAnimationState,param_2 * 0x30);
-  pAVar11 = varAnimationState;
+  Load_Stream(streamStart,varAnimationState,count * 0x30);
+  ptr_00 = varAnimationState;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationState = pAVar11;
-    Load_Stream(NotAtStart,pAVar11,0x30);
+    varAnimationState = ptr_00;
+    Load_Stream(NotAtStart,ptr_00,0x30);
     psVar3 = varscr_string_t;
     varscr_string_t = &varAnimationState->name;
     Load_scr_string_t(NotAtStart);
@@ -3646,16 +3646,16 @@ void __cdecl Load_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pAVar6->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
       varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-      uVar10 = (ulonglong)varAnimationState->entryCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
-      pAVar9 = varAnimationEntry;
-      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varAnimationEntry = pAVar9;
-        Load_Stream(NotAtStart,pAVar9,8);
+      uVar9 = (ulonglong)varAnimationState->entryCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
+      ptr = varAnimationEntry;
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varAnimationEntry = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         psVar3 = varscr_string_t;
         varscr_string_t = &varAnimationEntry->animName;
         Load_scr_string_t(NotAtStart);
-        pAVar9 = pAVar9 + 1;
+        ptr = ptr + 1;
         varscr_string_t = psVar3;
       }
       varAnimationEntry = pAVar5;
@@ -3684,14 +3684,14 @@ LAB_14090a51b:
       bVar1 = varAnimationState->aliasCount;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)bVar1 << 4);
       pAVar8 = varAnimAlias;
-      for (uVar10 = (ulonglong)bVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
+      for (uVar9 = (ulonglong)bVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
         varAnimAlias = pAVar8;
         Load_AnimAlias(NotAtStart);
         pAVar8 = pAVar8 + 1;
       }
     }
-    pAVar11 = pAVar11 + 1;
-    param_2 = param_2 - 1;
+    ptr_00 = ptr_00 + 1;
+    count = count - 1;
     varAnimAlias = pAVar4;
   } while( true );
 }
@@ -3714,7 +3714,7 @@ LAB_14090a51b:
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Load_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -3725,16 +3725,16 @@ void __cdecl Load_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
   AnimationState *pAVar6;
   AnimationEntry *pAVar7;
   AnimAlias *pAVar8;
-  AnimationEntry *pAVar9;
-  ulonglong uVar10;
+  AnimationEntry *ptr;
+  ulonglong uVar9;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x67d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAnimationState,0x30);
@@ -3760,16 +3760,16 @@ void __cdecl Load_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pAVar6->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
       varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-      uVar10 = (ulonglong)varAnimationState->entryCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 8);
-      pAVar9 = varAnimationEntry;
-      for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-        varAnimationEntry = pAVar9;
-        Load_Stream(NotAtStart,pAVar9,8);
+      uVar9 = (ulonglong)varAnimationState->entryCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
+      ptr = varAnimationEntry;
+      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+        varAnimationEntry = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         psVar3 = varscr_string_t;
         varscr_string_t = &varAnimationEntry->animName;
         Load_scr_string_t(NotAtStart);
-        pAVar9 = pAVar9 + 1;
+        ptr = ptr + 1;
         varscr_string_t = psVar3;
       }
       varAnimationEntry = pAVar5;
@@ -3798,13 +3798,13 @@ LAB_14090afa8:
       bVar1 = varAnimationState->aliasCount;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)bVar1 << 4);
       pAVar8 = varAnimAlias;
-      for (uVar10 = (ulonglong)bVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
+      for (uVar9 = (ulonglong)bVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
         varAnimAlias = pAVar8;
         Load_AnimAlias(NotAtStart);
         pAVar8 = pAVar8 + 1;
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationState = (AnimationState *)g_streamPosGlob.pos;
     varAnimAlias = pAVar4;
   } while( true );
@@ -3823,7 +3823,7 @@ LAB_14090afa8:
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Load_AnimationStateMachine(DBStreamStart param_1)
+void __cdecl Load_AnimationStateMachine(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -3835,7 +3835,7 @@ void __cdecl Load_AnimationStateMachine(DBStreamStart param_1)
   AnimationAimSet *pAVar7;
   ulonglong uVar8;
   
-  Load_Stream(param_1,varAnimationStateMachine,0x18);
+  Load_Stream(streamStart,varAnimationStateMachine,0x18);
   psVar1 = varscr_string_t;
   varscr_string_t = &varAnimationStateMachine->name;
   Load_scr_string_t(NotAtStart);
@@ -3926,18 +3926,18 @@ StreamKeyData * __cdecl AllocLoad_StreamKeyData(void)
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Load_GfxReflectionProbeRelightingDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeRelightingDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   GfxReflectionProbeRelightingData *pGVar2;
-  GfxReflectionProbeRelightingData *pGVar3;
+  GfxReflectionProbeRelightingData *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbeRelightingData,param_2 << 5);
-  pGVar3 = varGfxReflectionProbeRelightingData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeRelightingData = pGVar3;
-    Load_Stream(NotAtStart,pGVar3,0x20);
+  Load_Stream(streamStart,varGfxReflectionProbeRelightingData,count << 5);
+  ptr = varGfxReflectionProbeRelightingData;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeRelightingData = ptr;
+    Load_Stream(NotAtStart,ptr,0x20);
     pGVar2 = varGfxReflectionProbeRelightingData;
     puVar1 = varushort;
     if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
@@ -3945,7 +3945,7 @@ void __cdecl Load_GfxReflectionProbeRelightingDataArray(DBStreamStart param_1,ul
       pGVar2->zones = varushort;
       Load_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
     }
-    pGVar3 = pGVar3 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -3961,7 +3961,7 @@ void __cdecl Load_GfxReflectionProbeRelightingDataArray(DBStreamStart param_1,ul
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Load_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -3972,11 +3972,11 @@ void __cdecl Load_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
   uchar *puVar6;
   StreamKeyData *pSVar7;
   
-  Load_Stream(param_1,varStreamKeyData,param_2 * 8);
+  Load_Stream(streamStart,varStreamKeyData,count * 8);
   psVar2 = varstreamer_handle_t;
   pSVar7 = varStreamKeyData;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       varstreamer_handle_t = psVar2;
       return;
     }
@@ -4036,7 +4036,7 @@ LAB_14091a185:
     }
 LAB_14091a18a:
     pSVar7 = pSVar7 + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     psVar2 = varstreamer_handle_t;
   } while( true );
 }
@@ -4049,14 +4049,14 @@ LAB_14091a18a:
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Load_GfxReflectionProbeRelightingDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeRelightingDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   GfxReflectionProbeRelightingData *pGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbeRelightingData,0x20);
       pGVar2 = varGfxReflectionProbeRelightingData;
       puVar1 = varushort;
@@ -4086,7 +4086,7 @@ void __cdecl Load_GfxReflectionProbeRelightingDataStream(DBStreamStart param_1,u
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Load_StreamKeyDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -4098,13 +4098,13 @@ void __cdecl Load_StreamKeyDataStream(DBStreamStart param_1,ulong64 param_2)
   
   pSVar2 = varStreamKeyData;
   psVar3 = varstreamer_handle_t;
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x6d8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       varstreamer_handle_t = psVar3;
       varStreamKeyData = pSVar2;
       return;
@@ -4164,7 +4164,7 @@ LAB_14091a39f:
       DB_PopStreamPos();
     }
 LAB_14091a3a4:
-    param_2 = param_2 - 1;
+    count = count - 1;
     pSVar2 = (StreamKeyData *)g_streamPosGlob.pos;
     psVar3 = varstreamer_handle_t;
   } while( true );
@@ -4174,10 +4174,10 @@ LAB_14091a3a4:
 // 14090DD60  Load_GfxReflectionProbeObb  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:1752)
 // global varGfxReflectionProbeObb 148db6cf8 HighGlobal GfxReflectionProbeObb * (8)
 
-void __cdecl Load_GfxReflectionProbeObb(DBStreamStart param_1)
+void __cdecl Load_GfxReflectionProbeObb(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGfxReflectionProbeObb,0x3c);
+  Load_Stream(streamStart,varGfxReflectionProbeObb,0x3c);
   return;
 }
 
@@ -4189,14 +4189,14 @@ void __cdecl Load_GfxReflectionProbeObb(DBStreamStart param_1)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Load_StreamKey(DBStreamStart param_1)
+void __cdecl Load_StreamKey(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
   
   DB_PatchMem_PushAsset(0x62,varStreamKey);
-  Load_Stream(param_1,varStreamKey,0x40);
+  Load_Stream(streamStart,varStreamKey,0x40);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varStreamKey->name;
@@ -4283,20 +4283,20 @@ AnimationStateMachine * __cdecl AllocLoad_AnimationStateMachine(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndAliasLookup *pSVar1;
   PhysicsAsset **ppPVar2;
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
-  FxGlassDef *pFVar5;
+  FxGlassDef *ptr;
   
-  Load_Stream(param_1,varFxGlassDef,param_2 * 0x78);
-  pFVar5 = varFxGlassDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxGlassDef = pFVar5;
-    Load_Stream(NotAtStart,pFVar5,0x78);
+  Load_Stream(streamStart,varFxGlassDef,count * 0x78);
+  ptr = varFxGlassDef;
+  for (; count != 0; count = count - 1) {
+    varFxGlassDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x78);
     ppPVar2 = varPhysicsAssetPtr;
     varPhysicsAssetPtr = &varFxGlassDef->physicsAsset;
     Load_PhysicsAssetPtr(NotAtStart);
@@ -4324,7 +4324,7 @@ void __cdecl Load_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
     Load_SndAliasLookup(NotAtStart);
     varSndAliasLookup = &varFxGlassDef->destroyedQuietSound;
     Load_SndAliasLookup(NotAtStart);
-    pFVar5 = pFVar5 + 1;
+    ptr = ptr + 1;
     varSndAliasLookup = pSVar1;
   }
   return;
@@ -4343,7 +4343,7 @@ void __cdecl Load_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Load_AnimationStateMachineArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationStateMachineArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -4353,17 +4353,17 @@ void __cdecl Load_AnimationStateMachineArray(DBStreamStart param_1,ulong64 param
   AnimationState *pAVar5;
   AnimationAimSet *pAVar6;
   AnimationAimSet *pAVar7;
-  AnimationStateMachine *pAVar8;
-  ulonglong uVar9;
+  AnimationStateMachine *ptr;
+  ulonglong uVar8;
   
-  Load_Stream(param_1,varAnimationStateMachine,param_2 * 0x18);
-  pAVar8 = varAnimationStateMachine;
+  Load_Stream(streamStart,varAnimationStateMachine,count * 0x18);
+  ptr = varAnimationStateMachine;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationStateMachine = pAVar8;
-    Load_Stream(NotAtStart,pAVar8,0x18);
+    varAnimationStateMachine = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     psVar1 = varscr_string_t;
     varscr_string_t = &varAnimationStateMachine->name;
     Load_scr_string_t(NotAtStart);
@@ -4407,10 +4407,10 @@ LAB_14090a9f6:
       DB_CheckCanIncStreamPos(0);
       pAVar4->aimSets = (AnimationAimSet *)g_streamPosGlob.pos;
       varAnimationAimSet = (AnimationAimSet *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varAnimationStateMachine->aimSetCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 0x30);
+      uVar8 = (ulonglong)varAnimationStateMachine->aimSetCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 0x30);
       pAVar7 = varAnimationAimSet;
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
         varAnimationAimSet = pAVar7;
         Load_AnimationAimSet(NotAtStart);
         pAVar7 = pAVar7 + 1;
@@ -4421,8 +4421,8 @@ LAB_14090a9f6:
       }
     }
 LAB_14090aab0:
-    pAVar8 = pAVar8 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -4472,7 +4472,7 @@ GfxReflectionProbeObb * __cdecl AllocLoad_GfxReflectionProbeObb(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndAliasLookup *pSVar1;
@@ -4480,8 +4480,8 @@ void __cdecl Load_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassDef,0x78);
       ppPVar2 = varPhysicsAssetPtr;
       varPhysicsAssetPtr = &varFxGlassDef->physicsAsset;
@@ -4524,10 +4524,10 @@ void __cdecl Load_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
 // 14090DD80  Load_GfxReflectionProbeObbArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:1886)
 // global varGfxReflectionProbeObb 148db6cf8 HighGlobal GfxReflectionProbeObb * (8)
 
-void __cdecl Load_GfxReflectionProbeObbArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeObbArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGfxReflectionProbeObb,param_2 * 0x3c);
+  Load_Stream(streamStart,varGfxReflectionProbeObb,count * 0x3c);
   return;
 }
 
@@ -4544,7 +4544,7 @@ void __cdecl Load_GfxReflectionProbeObbArray(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Load_AnimationStateMachineStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationStateMachineStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -4556,13 +4556,13 @@ void __cdecl Load_AnimationStateMachineStream(DBStreamStart param_1,ulong64 para
   AnimationAimSet *pAVar7;
   ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x766,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAnimationStateMachine,0x18);
@@ -4623,7 +4623,7 @@ LAB_14090ac83:
       }
     }
 LAB_14090ad3d:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationStateMachine = (AnimationStateMachine *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -4632,10 +4632,10 @@ LAB_14090ad3d:
 // 14090C1C0  Load_FxGlassDefHandle  (db_generated/load/impl/archive_impl_fx_glass_db.h:1895)
 // global varFxGlassDefHandle 148db6c48 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassDefHandle(DBStreamStart param_1)
+void __cdecl Load_FxGlassDefHandle(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassDefHandle,1);
+  Load_Stream(streamStart,varFxGlassDefHandle,1);
   return;
 }
 
@@ -4678,7 +4678,7 @@ void __cdecl Load_FxGlassDefHandle(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClass(DBStreamStart param_1)
+void __cdecl Load_AnimationClass(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -4691,7 +4691,7 @@ void __cdecl Load_AnimationClass(DBStreamStart param_1)
   FxCombinedDef *pFVar8;
   
   DB_PatchMem_PushAsset(0x22,varAnimationClass);
-  Load_Stream(param_1,varAnimationClass,0x50);
+  Load_Stream(streamStart,varAnimationClass,0x50);
   DB_PushStreamPos(8);
   ppcVar2 = varXString;
   varXString = &varAnimationClass->className;
@@ -4860,11 +4860,11 @@ LAB_140909835:
 // global varGfxReflectionProbeObb unique:1000007c HighGlobal GfxReflectionProbeObb * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeObbStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbeObb,0x3c);
       varGfxReflectionProbeObb = (GfxReflectionProbeObb *)g_streamPosGlob.pos;
     }
@@ -4881,12 +4881,12 @@ void __cdecl Load_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 para
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Load_GfxReflectionProbeInstance(DBStreamStart param_1)
+void __cdecl Load_GfxReflectionProbeInstance(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varGfxReflectionProbeInstance,0x90);
+  Load_Stream(streamStart,varGfxReflectionProbeInstance,0x90);
   ppcVar1 = varXString;
   varXString = &varGfxReflectionProbeInstance->livePath;
   Load_XString(NotAtStart);
@@ -4908,10 +4908,10 @@ uchar * __cdecl AllocLoad_FxGlassDefHandle(void)
 // 14090C1E0  Load_FxGlassDefHandleArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:1939)
 // global varFxGlassDefHandle 148db6c48 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassDefHandleArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassDefHandleArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassDefHandle,param_2);
+  Load_Stream(streamStart,varFxGlassDefHandle,count);
   return;
 }
 
@@ -4935,18 +4935,18 @@ StreamKey * __cdecl AllocLoad_StreamKey(void)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Load_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
-  StreamKey *pSVar3;
+  StreamKey *data;
   
-  Load_Stream(param_1,varStreamKey,param_2 << 6);
-  pSVar3 = varStreamKey;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamKey = pSVar3;
-    DB_PatchMem_PushAsset(0x62,pSVar3);
+  Load_Stream(streamStart,varStreamKey,count << 6);
+  data = varStreamKey;
+  for (; count != 0; count = count - 1) {
+    varStreamKey = data;
+    DB_PatchMem_PushAsset(0x62,data);
     Load_Stream(NotAtStart,varStreamKey,0x40);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -4959,7 +4959,7 @@ void __cdecl Load_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
     varStreamKeyData = pSVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar3 = pSVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -4969,11 +4969,11 @@ void __cdecl Load_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
 // global varFxGlassDefHandle unique:1000007c HighGlobal uchar * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassDefHandleStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassDefHandle,1);
       varFxGlassDefHandle = g_streamPosGlob.pos;
     }
@@ -4988,10 +4988,10 @@ void __cdecl Load_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param_2)
 // 14090CDC0  Load_FxGlassPiecePlace  (db_generated/load/impl/archive_impl_fx_glass_db.h:1974)
 // global varFxGlassPiecePlace 148db6c50 HighGlobal FxGlassPiecePlace * (8)
 
-void __cdecl Load_FxGlassPiecePlace(DBStreamStart param_1)
+void __cdecl Load_FxGlassPiecePlace(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassPiecePlace,0x20);
+  Load_Stream(streamStart,varFxGlassPiecePlace,0x20);
   return;
 }
 
@@ -5004,14 +5004,14 @@ void __cdecl Load_FxGlassPiecePlace(DBStreamStart param_1)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Load_StreamKeyStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x62,varStreamKey);
       Load_Stream(AtStart,varStreamKey,0x40);
       DB_PushStreamPos(8);
@@ -5052,17 +5052,17 @@ FxGlassPiecePlace * __cdecl AllocLoad_FxGlassPiecePlace(void)
 // global varStreamKey 148db6ae0 HighGlobal StreamKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_StreamKeyPtr(DBStreamStart param_1)
+void __cdecl Load_StreamKeyPtr(DBStreamStart streamStart)
 
 {
   StreamKey *pSVar1;
   StreamKey *pSVar2;
-  StreamKey **ppSVar3;
-  uchar *puVar4;
+  StreamKey **key;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varStreamKeyPtr,8);
+  Load_Stream(streamStart,varStreamKeyPtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varStreamKeyPtr;
+  key = varStreamKeyPtr;
   pSVar1 = *varStreamKeyPtr;
   if (pSVar1 != (StreamKey *)0x0) {
     if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
@@ -5077,17 +5077,17 @@ void __cdecl Load_StreamKeyPtr(DBStreamStart param_1)
     pSVar2 = varStreamKey;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (StreamKey *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *key = (StreamKey *)g_streamPosGlob.pos;
     varStreamKey = (StreamKey *)g_streamPosGlob.pos;
     if (pSVar1 == (StreamKey *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_StreamKey(AtStart);
-    Load_StreamKeyAsset(ppSVar3);
+    Load_StreamKeyAsset(key);
     varStreamKey = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(StreamKey **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(StreamKey **)puVar3 = *key;
     }
     if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -5101,10 +5101,10 @@ void __cdecl Load_StreamKeyPtr(DBStreamStart param_1)
 // 14090CDE0  Load_FxGlassPiecePlaceArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:1994)
 // global varFxGlassPiecePlace 148db6c50 HighGlobal FxGlassPiecePlace * (8)
 
-void __cdecl Load_FxGlassPiecePlaceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassPiecePlaceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassPiecePlace,param_2 << 5);
+  Load_Stream(streamStart,varFxGlassPiecePlace,count << 5);
   return;
 }
 
@@ -5113,11 +5113,11 @@ void __cdecl Load_FxGlassPiecePlaceArray(DBStreamStart param_1,ulong64 param_2)
 // global varFxGlassPiecePlace unique:1000007c HighGlobal FxGlassPiecePlace * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassPiecePlaceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassPiecePlaceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassPiecePlace,0x20);
       varFxGlassPiecePlace = (FxGlassPiecePlace *)g_streamPosGlob.pos;
     }
@@ -5132,10 +5132,10 @@ void __cdecl Load_FxGlassPiecePlaceStream(DBStreamStart param_1,ulong64 param_2)
 // 14090CEA0  Load_FxGlassPieceState  (db_generated/load/impl/archive_impl_fx_glass_db.h:2029)
 // global varFxGlassPieceState 148db6c58 HighGlobal FxGlassPieceState * (8)
 
-void __cdecl Load_FxGlassPieceState(DBStreamStart param_1)
+void __cdecl Load_FxGlassPieceState(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassPieceState,0x20);
+  Load_Stream(streamStart,varFxGlassPieceState,0x20);
   return;
 }
 
@@ -5155,10 +5155,10 @@ FxGlassPieceState * __cdecl AllocLoad_FxGlassPieceState(void)
 // 14090CEC0  Load_FxGlassPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:2049)
 // global varFxGlassPieceState 148db6c58 HighGlobal FxGlassPieceState * (8)
 
-void __cdecl Load_FxGlassPieceStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassPieceStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassPieceState,param_2 << 5);
+  Load_Stream(streamStart,varFxGlassPieceState,count << 5);
   return;
 }
 
@@ -5191,11 +5191,11 @@ StreamKey ** __cdecl AllocLoad_StreamKeyPtr(void)
 // global varFxGlassPieceState unique:1000007c HighGlobal FxGlassPieceState * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassPieceStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassPieceState,0x20);
       varFxGlassPieceState = (FxGlassPieceState *)g_streamPosGlob.pos;
     }
@@ -5212,25 +5212,25 @@ void __cdecl Load_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 param_2)
 // global varStreamKey 148db6ae0 HighGlobal StreamKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey *pSVar1;
   StreamKey *pSVar2;
-  StreamKey **ppSVar3;
-  uchar *puVar4;
-  StreamKey **ppSVar5;
+  StreamKey **key;
+  uchar *puVar3;
+  StreamKey **ptr;
   
-  Load_Stream(param_1,varStreamKeyPtr,param_2 * 8);
-  ppSVar5 = varStreamKeyPtr;
+  Load_Stream(streamStart,varStreamKeyPtr,count * 8);
+  ptr = varStreamKeyPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varStreamKeyPtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varStreamKeyPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varStreamKeyPtr;
+    key = varStreamKeyPtr;
     pSVar1 = *varStreamKeyPtr;
     if (pSVar1 != (StreamKey *)0x0) {
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
@@ -5244,17 +5244,17 @@ void __cdecl Load_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varStreamKey;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamKey *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *key = (StreamKey *)g_streamPosGlob.pos;
       varStreamKey = (StreamKey *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamKey *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_StreamKey(AtStart);
-      Load_StreamKeyAsset(ppSVar3);
+      Load_StreamKeyAsset(key);
       varStreamKey = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamKey **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamKey **)puVar3 = *key;
       }
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5262,8 +5262,8 @@ void __cdecl Load_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14091a686:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -5271,10 +5271,10 @@ LAB_14091a686:
 // 14090BB40  Load_CameraOrbitProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:2076)
 // global varCameraOrbitProfileDef 148db6d68 HighGlobal CameraOrbitProfileDef * (8)
 
-void __cdecl Load_CameraOrbitProfileDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraOrbitProfileDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraOrbitProfileDef,param_2 * 0x6c);
+  Load_Stream(streamStart,varCameraOrbitProfileDef,count * 0x6c);
   return;
 }
 
@@ -5282,10 +5282,10 @@ void __cdecl Load_CameraOrbitProfileDefArray(DBStreamStart param_1,ulong64 param
 // 14090CCE0  Load_FxGlassPieceDynamics  (db_generated/load/impl/archive_impl_fx_glass_db.h:2084)
 // global varFxGlassPieceDynamics 148db6c60 HighGlobal FxGlassPieceDynamics * (8)
 
-void __cdecl Load_FxGlassPieceDynamics(DBStreamStart param_1)
+void __cdecl Load_FxGlassPieceDynamics(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassPieceDynamics,0x28);
+  Load_Stream(streamStart,varFxGlassPieceDynamics,0x28);
   return;
 }
 
@@ -5307,26 +5307,26 @@ FxGlassPieceDynamics * __cdecl AllocLoad_FxGlassPieceDynamics(void)
 // global varStreamKey 148db6ae0 HighGlobal StreamKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamKeyPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey *pSVar1;
   StreamKey *pSVar2;
-  StreamKey **ppSVar3;
-  uchar *puVar4;
+  StreamKey **key;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x833,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varStreamKeyPtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varStreamKeyPtr;
+    key = varStreamKeyPtr;
     pSVar1 = *varStreamKeyPtr;
     if (pSVar1 != (StreamKey *)0x0) {
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
@@ -5340,17 +5340,17 @@ void __cdecl Load_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varStreamKey;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamKey *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *key = (StreamKey *)g_streamPosGlob.pos;
       varStreamKey = (StreamKey *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamKey *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_StreamKey(AtStart);
-      Load_StreamKeyAsset(ppSVar3);
+      Load_StreamKeyAsset(key);
       varStreamKey = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamKey **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamKey **)puVar3 = *key;
       }
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -5358,7 +5358,7 @@ void __cdecl Load_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14091a833:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -5368,11 +5368,11 @@ LAB_14091a833:
 // global varCameraOrbitProfileDef unique:1000007c HighGlobal CameraOrbitProfileDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CameraOrbitProfileDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraOrbitProfileDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraOrbitProfileDef,0x6c);
       varCameraOrbitProfileDef = (CameraOrbitProfileDef *)g_streamPosGlob.pos;
     }
@@ -5387,10 +5387,10 @@ void __cdecl Load_CameraOrbitProfileDefStream(DBStreamStart param_1,ulong64 para
 // 14090CD00  Load_FxGlassPieceDynamicsArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:2104)
 // global varFxGlassPieceDynamics 148db6c60 HighGlobal FxGlassPieceDynamics * (8)
 
-void __cdecl Load_FxGlassPieceDynamicsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassPieceDynamicsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassPieceDynamics,param_2 * 0x28);
+  Load_Stream(streamStart,varFxGlassPieceDynamics,count * 0x28);
   return;
 }
 
@@ -5398,10 +5398,10 @@ void __cdecl Load_FxGlassPieceDynamicsArray(DBStreamStart param_1,ulong64 param_
 // 14091ADB0  Load_StreamMtlImgInfo  (db_generated/load/impl/archive_impl_stream_db.h:2110)
 // global varStreamMtlImgInfo 148db6af0 HighGlobal StreamMtlImgInfo * (8)
 
-void __cdecl Load_StreamMtlImgInfo(DBStreamStart param_1)
+void __cdecl Load_StreamMtlImgInfo(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varStreamMtlImgInfo,8);
+  Load_Stream(streamStart,varStreamMtlImgInfo,8);
   return;
 }
 
@@ -5409,10 +5409,10 @@ void __cdecl Load_StreamMtlImgInfo(DBStreamStart param_1)
 // 14090BC00  Load_CameraSentryDroneDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:2111)
 // global varCameraSentryDroneDef 148db6d70 HighGlobal CameraSentryDroneDef * (8)
 
-void __cdecl Load_CameraSentryDroneDef(DBStreamStart param_1)
+void __cdecl Load_CameraSentryDroneDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraSentryDroneDef,0x28);
+  Load_Stream(streamStart,varCameraSentryDroneDef,0x28);
   return;
 }
 
@@ -5421,11 +5421,11 @@ void __cdecl Load_CameraSentryDroneDef(DBStreamStart param_1)
 // global varFxGlassPieceDynamics unique:1000007c HighGlobal FxGlassPieceDynamics * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassPieceDynamicsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassPieceDynamics,0x28);
       varFxGlassPieceDynamics = (FxGlassPieceDynamics *)g_streamPosGlob.pos;
     }
@@ -5440,10 +5440,10 @@ void __cdecl Load_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 param
 // 14090CC00  Load_FxGlassInitPieceState  (db_generated/load/impl/archive_impl_fx_glass_db.h:2140)
 // global varFxGlassInitPieceState 148db6c68 HighGlobal FxGlassInitPieceState * (8)
 
-void __cdecl Load_FxGlassInitPieceState(DBStreamStart param_1)
+void __cdecl Load_FxGlassInitPieceState(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassInitPieceState,0x34);
+  Load_Stream(streamStart,varFxGlassInitPieceState,0x34);
   return;
 }
 
@@ -5477,21 +5477,21 @@ StreamMtlImgInfo * __cdecl AllocLoad_StreamMtlImgInfo(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Load_GfxReflectionProbeInstanceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeInstanceArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  GfxReflectionProbeInstance *pGVar2;
+  GfxReflectionProbeInstance *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbeInstance,param_2 * 0x90);
-  pGVar2 = varGfxReflectionProbeInstance;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeInstance = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,0x90);
+  Load_Stream(streamStart,varGfxReflectionProbeInstance,count * 0x90);
+  ptr = varGfxReflectionProbeInstance;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeInstance = ptr;
+    Load_Stream(NotAtStart,ptr,0x90);
     ppcVar1 = varXString;
     varXString = &varGfxReflectionProbeInstance->livePath;
     Load_XString(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -5501,10 +5501,10 @@ void __cdecl Load_GfxReflectionProbeInstanceArray(DBStreamStart param_1,ulong64 
 // 14091ADD0  Load_StreamMtlImgInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:2198)
 // global varStreamMtlImgInfo 148db6af0 HighGlobal StreamMtlImgInfo * (8)
 
-void __cdecl Load_StreamMtlImgInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamMtlImgInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varStreamMtlImgInfo,param_2 * 8);
+  Load_Stream(streamStart,varStreamMtlImgInfo,count * 8);
   return;
 }
 
@@ -5515,13 +5515,13 @@ void __cdecl Load_StreamMtlImgInfoArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Load_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeInstanceStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbeInstance,0x90);
       ppcVar1 = varXString;
       varXString = &varGfxReflectionProbeInstance->livePath;
@@ -5541,11 +5541,11 @@ void __cdecl Load_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulong64
 // global varStreamMtlImgInfo unique:1000007c HighGlobal StreamMtlImgInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamMtlImgInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamMtlImgInfo,8);
       varStreamMtlImgInfo = (StreamMtlImgInfo *)g_streamPosGlob.pos;
     }
@@ -5567,14 +5567,14 @@ void __cdecl Load_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Load_StreamMtlGroup(DBStreamStart param_1)
+void __cdecl Load_StreamMtlGroup(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   StreamMtlGroup *pSVar3;
   
-  Load_Stream(param_1,varStreamMtlGroup,0x18);
+  Load_Stream(streamStart,varStreamMtlGroup,0x18);
   ppSVar1 = varStreamKeyPtr;
   varStreamKeyPtr = &varStreamMtlGroup->volumesKey;
   Load_StreamKeyPtr(NotAtStart);
@@ -5601,13 +5601,13 @@ void __cdecl Load_StreamMtlGroup(DBStreamStart param_1)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Load_GfxImageReflectionProbe(DBStreamStart param_1)
+void __cdecl Load_GfxImageReflectionProbe(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
   GfxImageReflectionProbe *pGVar2;
   
-  Load_Stream(param_1,varGfxImageReflectionProbe,0x18);
+  Load_Stream(streamStart,varGfxImageReflectionProbe,0x18);
   DB_PushStreamPos(7);
   pGVar2 = varGfxImageReflectionProbe;
   puVar1 = varGfxImagePixelsData;
@@ -5638,10 +5638,10 @@ FxGlassInitPieceState * __cdecl AllocLoad_FxGlassInitPieceState(void)
 // 14090CC20  Load_FxGlassInitPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:2345)
 // global varFxGlassInitPieceState 148db6c68 HighGlobal FxGlassInitPieceState * (8)
 
-void __cdecl Load_FxGlassInitPieceStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassInitPieceStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassInitPieceState,param_2 * 0x34);
+  Load_Stream(streamStart,varFxGlassInitPieceState,count * 0x34);
   return;
 }
 
@@ -5673,10 +5673,10 @@ StreamMtlGroup * __cdecl AllocLoad_StreamMtlGroup(void)
 // 14090BC20  Load_CameraSentryDroneDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:2360)
 // global varCameraSentryDroneDef 148db6d70 HighGlobal CameraSentryDroneDef * (8)
 
-void __cdecl Load_CameraSentryDroneDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraSentryDroneDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraSentryDroneDef,param_2 * 0x28);
+  Load_Stream(streamStart,varCameraSentryDroneDef,count * 0x28);
   return;
 }
 
@@ -5685,11 +5685,11 @@ void __cdecl Load_CameraSentryDroneDefArray(DBStreamStart param_1,ulong64 param_
 // global varFxGlassInitPieceState unique:1000007c HighGlobal FxGlassInitPieceState * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassInitPieceStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassInitPieceState,0x34);
       varFxGlassInitPieceState = (FxGlassInitPieceState *)g_streamPosGlob.pos;
     }
@@ -5711,19 +5711,19 @@ void __cdecl Load_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Load_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamMtlGroupArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   StreamMtlGroup *pSVar3;
-  StreamMtlGroup *pSVar4;
+  StreamMtlGroup *ptr;
   
-  Load_Stream(param_1,varStreamMtlGroup,param_2 * 0x18);
-  pSVar4 = varStreamMtlGroup;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamMtlGroup = pSVar4;
-    Load_Stream(NotAtStart,pSVar4,0x18);
+  Load_Stream(streamStart,varStreamMtlGroup,count * 0x18);
+  ptr = varStreamMtlGroup;
+  for (; count != 0; count = count - 1) {
+    varStreamMtlGroup = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varStreamMtlGroup->volumesKey;
     Load_StreamKeyPtr(NotAtStart);
@@ -5739,7 +5739,7 @@ void __cdecl Load_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
                   ((ulonglong)varStreamMtlGroup->imgInfoCount +
                   (ulonglong)varStreamMtlGroup->mtlInfoCount) * 8);
     }
-    pSVar4 = pSVar4 + 1;
+    ptr = ptr + 1;
     varStreamMtlImgInfo = pSVar2;
   }
   return;
@@ -5749,10 +5749,10 @@ void __cdecl Load_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
 // 14090D5C0  Load_FxGlassTransientLookup  (db_generated/load/impl/archive_impl_fx_glass_db.h:2381)
 // global varFxGlassTransientLookup 148db6c70 HighGlobal FxGlassTransientLookup * (8)
 
-void __cdecl Load_FxGlassTransientLookup(DBStreamStart param_1)
+void __cdecl Load_FxGlassTransientLookup(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassTransientLookup,4);
+  Load_Stream(streamStart,varFxGlassTransientLookup,4);
   return;
 }
 
@@ -5761,11 +5761,11 @@ void __cdecl Load_FxGlassTransientLookup(DBStreamStart param_1)
 // global varCameraSentryDroneDef unique:1000007c HighGlobal CameraSentryDroneDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraSentryDroneDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraSentryDroneDef,0x28);
       varCameraSentryDroneDef = (CameraSentryDroneDef *)g_streamPosGlob.pos;
     }
@@ -5787,15 +5787,15 @@ void __cdecl Load_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 param
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Load_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamMtlGroupStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   StreamMtlGroup *pSVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamMtlGroup,0x18);
       ppSVar1 = varStreamKeyPtr;
       varStreamKeyPtr = &varStreamMtlGroup->volumesKey;
@@ -5826,10 +5826,10 @@ void __cdecl Load_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2)
 // 14090BA40  Load_CameraKillCamVehicleDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:2395)
 // global varCameraKillCamVehicleDef 148db6d78 HighGlobal CameraKillCamVehicleDef * (8)
 
-void __cdecl Load_CameraKillCamVehicleDef(DBStreamStart param_1)
+void __cdecl Load_CameraKillCamVehicleDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraKillCamVehicleDef,0x24);
+  Load_Stream(streamStart,varCameraKillCamVehicleDef,0x24);
   return;
 }
 
@@ -5837,10 +5837,10 @@ void __cdecl Load_CameraKillCamVehicleDef(DBStreamStart param_1)
 // 14091BBF0  Load_StreamTreeNodeIndexType  (db_generated/load/impl/archive_impl_stream_db.h:2405)
 // global varStreamTreeNodeIndexType 148db6b00 HighGlobal ushort * (8)
 
-void __cdecl Load_StreamTreeNodeIndexType(DBStreamStart param_1)
+void __cdecl Load_StreamTreeNodeIndexType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varStreamTreeNodeIndexType,2);
+  Load_Stream(streamStart,varStreamTreeNodeIndexType,2);
   return;
 }
 
@@ -5914,14 +5914,14 @@ FxGlassTransientLookup * __cdecl AllocLoad_FxGlassTransientLookup(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClassArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationClassArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   
-  Load_Stream(param_1,varAnimationClass,param_2 * 0x50);
+  Load_Stream(streamStart,varAnimationClass,count * 0x50);
   pAVar1 = varAnimationClass;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimationClass = pAVar1;
     Load_AnimationClass(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -5933,10 +5933,10 @@ void __cdecl Load_AnimationClassArray(DBStreamStart param_1,ulong64 param_2)
 // 14091BC10  Load_StreamTreeNodeIndexTypeArray  (db_generated/load/impl/archive_impl_stream_db.h:2447)
 // global varStreamTreeNodeIndexType 148db6b00 HighGlobal ushort * (8)
 
-void __cdecl Load_StreamTreeNodeIndexTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeNodeIndexTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varStreamTreeNodeIndexType,param_2 * 2);
+  Load_Stream(streamStart,varStreamTreeNodeIndexType,count * 2);
   return;
 }
 
@@ -5944,10 +5944,10 @@ void __cdecl Load_StreamTreeNodeIndexTypeArray(DBStreamStart param_1,ulong64 par
 // 14090D5E0  Load_FxGlassTransientLookupArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:2448)
 // global varFxGlassTransientLookup 148db6c70 HighGlobal FxGlassTransientLookup * (8)
 
-void __cdecl Load_FxGlassTransientLookupArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassTransientLookupArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassTransientLookup,param_2 * 4);
+  Load_Stream(streamStart,varFxGlassTransientLookup,count * 4);
   return;
 }
 
@@ -5983,15 +5983,15 @@ GfxImageReflectionProbe * __cdecl AllocLoad_GfxImageReflectionProbe(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClassStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationClassStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x99e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_AnimationClass(AtStart);
     varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
   }
@@ -6005,18 +6005,18 @@ void __cdecl Load_AnimationClassStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Load_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxImageReflectionProbeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   GfxImageReflectionProbe *pGVar2;
-  GfxImageReflectionProbe *pGVar3;
+  GfxImageReflectionProbe *ptr;
   
-  Load_Stream(param_1,varGfxImageReflectionProbe,param_2 * 0x18);
-  pGVar3 = varGfxImageReflectionProbe;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxImageReflectionProbe = pGVar3;
-    Load_Stream(NotAtStart,pGVar3,0x18);
+  Load_Stream(streamStart,varGfxImageReflectionProbe,count * 0x18);
+  ptr = varGfxImageReflectionProbe;
+  for (; count != 0; count = count - 1) {
+    varGfxImageReflectionProbe = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     DB_PushStreamPos(7);
     pGVar2 = varGfxImageReflectionProbe;
     puVar1 = varGfxImagePixelsData;
@@ -6028,7 +6028,7 @@ void __cdecl Load_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 par
     }
     varGfxImagePixelsData = puVar1;
     DB_PopStreamPos();
-    pGVar3 = pGVar3 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -6038,11 +6038,11 @@ void __cdecl Load_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 par
 // global varStreamTreeNodeIndexType unique:1000007c HighGlobal ushort * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeNodeIndexTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamTreeNodeIndexType,2);
       varStreamTreeNodeIndexType = (ushort *)g_streamPosGlob.pos;
     }
@@ -6058,11 +6058,11 @@ void __cdecl Load_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong64 pa
 // global varFxGlassTransientLookup unique:1000007c HighGlobal FxGlassTransientLookup * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassTransientLookupStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassTransientLookup,4);
       varFxGlassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
     }
@@ -6094,17 +6094,17 @@ void __cdecl Load_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64 par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClassPtr(DBStreamStart param_1)
+void __cdecl Load_AnimationClassPtr(DBStreamStart streamStart)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
-  AnimationClass **ppAVar3;
-  uchar *puVar4;
+  AnimationClass **animClass;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varAnimationClassPtr,8);
+  Load_Stream(streamStart,varAnimationClassPtr,8);
   DB_PushStreamPos(1);
-  ppAVar3 = varAnimationClassPtr;
+  animClass = varAnimationClassPtr;
   pAVar1 = *varAnimationClassPtr;
   if (pAVar1 != (AnimationClass *)0x0) {
     if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
@@ -6119,17 +6119,17 @@ void __cdecl Load_AnimationClassPtr(DBStreamStart param_1)
     pAVar2 = varAnimationClass;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppAVar3 = (AnimationClass *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *animClass = (AnimationClass *)g_streamPosGlob.pos;
     varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
     if (pAVar1 == (AnimationClass *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_AnimationClass(AtStart);
-    Load_AnimationClassAsset(ppAVar3);
+    Load_AnimationClassAsset(animClass);
     varAnimationClass = pAVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(AnimationClass **)puVar4 = *ppAVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(AnimationClass **)puVar3 = *animClass;
     }
     if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -6150,14 +6150,14 @@ void __cdecl Load_AnimationClassPtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Load_StreamTreeNode(DBStreamStart param_1)
+void __cdecl Load_StreamTreeNode(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   StreamTreeNode *pSVar3;
   
-  Load_Stream(param_1,varStreamTreeNode,0x38);
+  Load_Stream(streamStart,varStreamTreeNode,0x38);
   ppSVar1 = varStreamKeyPtr;
   varStreamKeyPtr = &varStreamTreeNode->volumesKey;
   Load_StreamKeyPtr(NotAtStart);
@@ -6206,7 +6206,7 @@ void __cdecl Load_StreamTreeNode(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxGlassGlobals(DBStreamStart param_1)
+void __cdecl Load_FxGlassGlobals(DBStreamStart streamStart)
 
 {
   float *pfVar1;
@@ -6216,7 +6216,7 @@ void __cdecl Load_FxGlassGlobals(DBStreamStart param_1)
   FxGlassDef *pFVar5;
   ulonglong uVar6;
   
-  Load_Stream(param_1,varFxGlassGlobals,0x28);
+  Load_Stream(streamStart,varFxGlassGlobals,0x28);
   pFVar4 = varFxGlassGlobals;
   pFVar2 = varFxGlassDef;
   if (varFxGlassGlobals->defs != (FxGlassDef *)0x0) {
@@ -6266,14 +6266,14 @@ void __cdecl Load_FxGlassGlobals(DBStreamStart param_1)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Load_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxImageReflectionProbeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   GfxImageReflectionProbe *pGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxImageReflectionProbe,0x18);
       DB_PushStreamPos(7);
       pGVar2 = varGfxImageReflectionProbe;
@@ -6309,7 +6309,7 @@ void __cdecl Load_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong64 pa
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Load_GfxReflectionProbeTransientData(DBStreamStart param_1)
+void __cdecl Load_GfxReflectionProbeTransientData(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
@@ -6318,9 +6318,9 @@ void __cdecl Load_GfxReflectionProbeTransientData(DBStreamStart param_1)
   GfxImageReflectionProbe *pGVar4;
   GfxReflectionProbeTransientData *pGVar5;
   ulonglong uVar6;
-  GfxImageReflectionProbe *pGVar7;
+  GfxImageReflectionProbe *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbeTransientData,0x18);
+  Load_Stream(streamStart,varGfxReflectionProbeTransientData,0x18);
   pGVar5 = varGfxReflectionProbeTransientData;
   puVar1 = varushort;
   if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
@@ -6339,10 +6339,10 @@ void __cdecl Load_GfxReflectionProbeTransientData(DBStreamStart param_1)
     varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
     uVar6 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
-    pGVar7 = varGfxImageReflectionProbe;
+    ptr = varGfxImageReflectionProbe;
     for (; uVar6 != 0; uVar6 = uVar6 - 1) {
-      varGfxImageReflectionProbe = pGVar7;
-      Load_Stream(NotAtStart,pGVar7,0x18);
+      varGfxImageReflectionProbe = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       DB_PushStreamPos(7);
       pGVar4 = varGfxImageReflectionProbe;
       puVar2 = varGfxImagePixelsData;
@@ -6354,7 +6354,7 @@ void __cdecl Load_GfxReflectionProbeTransientData(DBStreamStart param_1)
       }
       varGfxImagePixelsData = puVar2;
       DB_PopStreamPos();
-      pGVar7 = pGVar7 + 1;
+      ptr = ptr + 1;
     }
   }
   varGfxImageReflectionProbe = pGVar3;
@@ -6409,25 +6409,25 @@ AnimationClass ** __cdecl AllocLoad_AnimationClassPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationClassPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
-  AnimationClass **ppAVar3;
-  uchar *puVar4;
-  AnimationClass **ppAVar5;
+  AnimationClass **animClass;
+  uchar *puVar3;
+  AnimationClass **ptr;
   
-  Load_Stream(param_1,varAnimationClassPtr,param_2 * 8);
-  ppAVar5 = varAnimationClassPtr;
+  Load_Stream(streamStart,varAnimationClassPtr,count * 8);
+  ptr = varAnimationClassPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationClassPtr = ppAVar5;
-    Load_Stream(NotAtStart,ppAVar5,8);
+    varAnimationClassPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppAVar3 = varAnimationClassPtr;
+    animClass = varAnimationClassPtr;
     pAVar1 = *varAnimationClassPtr;
     if (pAVar1 != (AnimationClass *)0x0) {
       if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
@@ -6441,17 +6441,17 @@ void __cdecl Load_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param_2)
       pAVar2 = varAnimationClass;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppAVar3 = (AnimationClass *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *animClass = (AnimationClass *)g_streamPosGlob.pos;
       varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
       if (pAVar1 == (AnimationClass *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_AnimationClass(AtStart);
-      Load_AnimationClassAsset(ppAVar3);
+      Load_AnimationClassAsset(animClass);
       varAnimationClass = pAVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(AnimationClass **)puVar4 = *ppAVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(AnimationClass **)puVar3 = *animClass;
       }
       if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6459,8 +6459,8 @@ void __cdecl Load_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140909bf6:
     DB_PopStreamPos();
-    ppAVar5 = ppAVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -6485,26 +6485,26 @@ LAB_140909bf6:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClassPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_AnimationClassPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
-  AnimationClass **ppAVar3;
-  uchar *puVar4;
+  AnimationClass **animClass;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xa1a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAnimationClassPtr,8);
     DB_PushStreamPos(1);
-    ppAVar3 = varAnimationClassPtr;
+    animClass = varAnimationClassPtr;
     pAVar1 = *varAnimationClassPtr;
     if (pAVar1 != (AnimationClass *)0x0) {
       if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
@@ -6518,17 +6518,17 @@ void __cdecl Load_AnimationClassPtrStream(DBStreamStart param_1,ulong64 param_2)
       pAVar2 = varAnimationClass;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppAVar3 = (AnimationClass *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *animClass = (AnimationClass *)g_streamPosGlob.pos;
       varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
       if (pAVar1 == (AnimationClass *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_AnimationClass(AtStart);
-      Load_AnimationClassAsset(ppAVar3);
+      Load_AnimationClassAsset(animClass);
       varAnimationClass = pAVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(AnimationClass **)puVar4 = *ppAVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(AnimationClass **)puVar3 = *animClass;
       }
       if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -6536,7 +6536,7 @@ void __cdecl Load_AnimationClassPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140909da3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationClassPtr = (AnimationClass **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -6556,17 +6556,17 @@ LAB_140909da3:
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Postload_AnimationAimSet(DBStreamStart param_1)
+void __cdecl Postload_AnimationAimSet(DBStreamStart streamStart)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   AnimationAimSet *pAVar3;
   
-  if (param_1 != (varAnimationAimSet != (AnimationAimSet *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimationAimSet,0x30);
+  if (streamStart != (varAnimationAimSet != (AnimationAimSet *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimationAimSet,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   psVar2 = varscr_string_t;
@@ -6621,10 +6621,10 @@ CameraKillCamVehicleDef * __cdecl AllocLoad_CameraKillCamVehicleDef(void)
 // 14090BA60  Load_CameraKillCamVehicleDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:2621)
 // global varCameraKillCamVehicleDef 148db6d78 HighGlobal CameraKillCamVehicleDef * (8)
 
-void __cdecl Load_CameraKillCamVehicleDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraKillCamVehicleDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraKillCamVehicleDef,param_2 * 0x24);
+  Load_Stream(streamStart,varCameraKillCamVehicleDef,count * 0x24);
   return;
 }
 
@@ -6696,7 +6696,7 @@ GfxReflectionProbeTransientData * __cdecl AllocLoad_GfxReflectionProbeTransientD
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassGlobalsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   float *pfVar1;
@@ -6704,14 +6704,14 @@ void __cdecl Load_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
   FxGlassTransientLookup *pFVar3;
   FxGlassGlobals *pFVar4;
   FxGlassDef *pFVar5;
-  FxGlassGlobals *pFVar6;
-  ulonglong uVar7;
+  FxGlassGlobals *ptr;
+  ulonglong uVar6;
   
-  Load_Stream(param_1,varFxGlassGlobals,param_2 * 0x28);
-  pFVar6 = varFxGlassGlobals;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxGlassGlobals = pFVar6;
-    Load_Stream(NotAtStart,pFVar6,0x28);
+  Load_Stream(streamStart,varFxGlassGlobals,count * 0x28);
+  ptr = varFxGlassGlobals;
+  for (; count != 0; count = count - 1) {
+    varFxGlassGlobals = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     pFVar4 = varFxGlassGlobals;
     pFVar2 = varFxGlassDef;
     if (varFxGlassGlobals->defs != (FxGlassDef *)0x0) {
@@ -6719,10 +6719,10 @@ void __cdecl Load_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pFVar4->defs = (FxGlassDef *)g_streamPosGlob.pos;
       varFxGlassDef = (FxGlassDef *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varFxGlassGlobals->defCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x78);
+      uVar6 = (ulonglong)varFxGlassGlobals->defCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x78);
       pFVar5 = varFxGlassDef;
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
         varFxGlassDef = pFVar5;
         Load_FxGlassDef(NotAtStart);
         pFVar5 = pFVar5 + 1;
@@ -6750,7 +6750,7 @@ void __cdecl Load_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
     }
     varfloat = pfVar1;
     DB_PopStreamPos();
-    pFVar6 = pFVar6 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -6769,7 +6769,7 @@ void __cdecl Load_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Load_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeTransientDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -6777,15 +6777,15 @@ void __cdecl Load_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulo
   GfxImageReflectionProbe *pGVar3;
   GfxImageReflectionProbe *pGVar4;
   GfxReflectionProbeTransientData *pGVar5;
-  GfxImageReflectionProbe *pGVar6;
-  GfxReflectionProbeTransientData *pGVar7;
-  ulonglong uVar8;
+  GfxImageReflectionProbe *ptr;
+  GfxReflectionProbeTransientData *ptr_00;
+  ulonglong uVar6;
   
-  Load_Stream(param_1,varGfxReflectionProbeTransientData,param_2 * 0x18);
-  pGVar7 = varGfxReflectionProbeTransientData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeTransientData = pGVar7;
-    Load_Stream(NotAtStart,pGVar7,0x18);
+  Load_Stream(streamStart,varGfxReflectionProbeTransientData,count * 0x18);
+  ptr_00 = varGfxReflectionProbeTransientData;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeTransientData = ptr_00;
+    Load_Stream(NotAtStart,ptr_00,0x18);
     pGVar5 = varGfxReflectionProbeTransientData;
     puVar1 = varushort;
     if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
@@ -6803,12 +6803,12 @@ void __cdecl Load_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulo
       DB_CheckCanIncStreamPos(0);
       pGVar5->exclusiveProbeBuckets = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
       varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-      uVar8 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 0x18);
-      pGVar6 = varGfxImageReflectionProbe;
-      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
-        varGfxImageReflectionProbe = pGVar6;
-        Load_Stream(NotAtStart,pGVar6,0x18);
+      uVar6 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
+      ptr = varGfxImageReflectionProbe;
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+        varGfxImageReflectionProbe = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         DB_PushStreamPos(7);
         pGVar4 = varGfxImageReflectionProbe;
         puVar2 = varGfxImagePixelsData;
@@ -6820,10 +6820,10 @@ void __cdecl Load_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulo
         }
         varGfxImagePixelsData = puVar2;
         DB_PopStreamPos();
-        pGVar6 = pGVar6 + 1;
+        ptr = ptr + 1;
       }
     }
-    pGVar7 = pGVar7 + 1;
+    ptr_00 = ptr_00 + 1;
     varGfxImageReflectionProbe = pGVar3;
   }
   return;
@@ -6834,11 +6834,11 @@ void __cdecl Load_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulo
 // global varCameraKillCamVehicleDef unique:1000007c HighGlobal CameraKillCamVehicleDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraKillCamVehicleDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraKillCamVehicleDef,0x24);
       varCameraKillCamVehicleDef = (CameraKillCamVehicleDef *)g_streamPosGlob.pos;
     }
@@ -6853,10 +6853,10 @@ void __cdecl Load_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong64 pa
 // 14090BCE0  Load_CameraTransitionDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:2656)
 // global varCameraTransitionDef 148db6d80 HighGlobal CameraTransitionDef * (8)
 
-void __cdecl Load_CameraTransitionDef(DBStreamStart param_1)
+void __cdecl Load_CameraTransitionDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraTransitionDef,0x18);
+  Load_Stream(streamStart,varCameraTransitionDef,0x18);
   return;
 }
 
@@ -6889,7 +6889,7 @@ void __cdecl Load_CameraTransitionDef(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Load_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassGlobalsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   float *pfVar1;
@@ -6899,12 +6899,12 @@ void __cdecl Load_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2)
   FxGlassDef *pFVar5;
   ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xa63,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varFxGlassGlobals,0x28);
     pFVar4 = varFxGlassGlobals;
     pFVar2 = varFxGlassDef;
@@ -6963,7 +6963,7 @@ void __cdecl Load_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Load_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxReflectionProbeTransientDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -6971,15 +6971,15 @@ void __cdecl Load_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ul
   GfxImageReflectionProbe *pGVar3;
   GfxImageReflectionProbe *pGVar4;
   GfxReflectionProbeTransientData *pGVar5;
-  GfxImageReflectionProbe *pGVar6;
-  ulonglong uVar7;
+  GfxImageReflectionProbe *ptr;
+  ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0xa69,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varGfxReflectionProbeTransientData,0x18);
     pGVar5 = varGfxReflectionProbeTransientData;
     puVar1 = varushort;
@@ -6998,12 +6998,12 @@ void __cdecl Load_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ul
       DB_CheckCanIncStreamPos(0);
       pGVar5->exclusiveProbeBuckets = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
       varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x18);
-      pGVar6 = varGfxImageReflectionProbe;
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-        varGfxImageReflectionProbe = pGVar6;
-        Load_Stream(NotAtStart,pGVar6,0x18);
+      uVar6 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
+      ptr = varGfxImageReflectionProbe;
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+        varGfxImageReflectionProbe = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         DB_PushStreamPos(7);
         pGVar4 = varGfxImageReflectionProbe;
         puVar2 = varGfxImagePixelsData;
@@ -7015,7 +7015,7 @@ void __cdecl Load_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ul
         }
         varGfxImagePixelsData = puVar2;
         DB_PopStreamPos();
-        pGVar6 = pGVar6 + 1;
+        ptr = ptr + 1;
       }
     }
     varGfxReflectionProbeTransientData = (GfxReflectionProbeTransientData *)g_streamPosGlob.pos;
@@ -7062,7 +7062,7 @@ void __cdecl Load_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ul
 // ptradd PTRSUB 148db6c80 136 1
 // ptradd PTRSUB 148db6c80 132 1
 
-void __cdecl Load_FxGlassSystem(DBStreamStart param_1)
+void __cdecl Load_FxGlassSystem(DBStreamStart streamStart)
 
 {
   float *pfVar1;
@@ -7076,7 +7076,7 @@ void __cdecl Load_FxGlassSystem(DBStreamStart param_1)
   FxGlassInitPieceState *pFVar9;
   FxGlassSystem *pFVar10;
   
-  Load_Stream(param_1,varFxGlassSystem,0x90);
+  Load_Stream(streamStart,varFxGlassSystem,0x90);
   DB_PushStreamPos(4);
   pFVar10 = varFxGlassSystem;
   pFVar6 = varFxGlassPiecePlace;
@@ -7251,7 +7251,7 @@ StreamTreeNode * __cdecl AllocLoad_StreamTreeNode(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
+void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -7266,12 +7266,12 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
   GfxWorldReflectionProbeData *pGVar10;
   GfxReflectionProbe *pGVar11;
   GfxImage **ppGVar12;
-  GfxWrappedRWBuffer *pGVar13;
-  ulonglong uVar14;
-  GfxReflectionProbeRelightingData *pGVar15;
-  GfxReflectionProbeInstance *pGVar16;
+  GfxWrappedRWBuffer *buffer;
+  ulonglong uVar13;
+  GfxReflectionProbeRelightingData *ptr;
+  GfxReflectionProbeInstance *ptr_00;
   
-  Load_Stream(param_1,varGfxWorldReflectionProbeData,0xa8);
+  Load_Stream(streamStart,varGfxWorldReflectionProbeData,0xa8);
   pGVar10 = varGfxWorldReflectionProbeData;
   ppGVar12 = varGfxImagePtr;
   if (varGfxWorldReflectionProbeData->reflectionProbeImages != (GfxImage **)0x0) {
@@ -7295,11 +7295,11 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pGVar10->reflectionProbes = (GfxReflectionProbe *)g_streamPosGlob.pos;
     varGfxReflectionProbe = (GfxReflectionProbe *)g_streamPosGlob.pos;
-    uVar14 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeCount;
-    Load_Stream(AtStart,g_streamPosGlob.pos,uVar14 * 0x30);
+    uVar13 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeCount;
+    Load_Stream(AtStart,g_streamPosGlob.pos,uVar13 * 0x30);
     ppGVar12 = varGfxImagePtr;
     pGVar11 = varGfxReflectionProbe;
-    for (; uVar14 != 0; uVar14 = uVar14 - 1) {
+    for (; uVar13 != 0; uVar13 = uVar13 - 1) {
       varGfxImagePtr = ppGVar12;
       varGfxReflectionProbe = pGVar11;
       Load_GfxReflectionProbe(NotAtStart);
@@ -7323,10 +7323,10 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
     varGfxReflectionProbeRelightingData = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
     uVar1 = varGfxWorldReflectionProbeData->probeRelightingCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 5);
-    pGVar15 = varGfxReflectionProbeRelightingData;
-    for (uVar14 = (ulonglong)uVar1; uVar14 != 0; uVar14 = uVar14 - 1) {
-      varGfxReflectionProbeRelightingData = pGVar15;
-      Load_Stream(NotAtStart,pGVar15,0x20);
+    ptr = varGfxReflectionProbeRelightingData;
+    for (uVar13 = (ulonglong)uVar1; uVar13 != 0; uVar13 = uVar13 - 1) {
+      varGfxReflectionProbeRelightingData = ptr;
+      Load_Stream(NotAtStart,ptr,0x20);
       pGVar8 = varGfxReflectionProbeRelightingData;
       puVar3 = varushort;
       if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
@@ -7334,7 +7334,7 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
         pGVar8->zones = varushort;
         Load_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
       }
-      pGVar15 = pGVar15 + 1;
+      ptr = ptr + 1;
       varushort = puVar3;
     }
   }
@@ -7364,16 +7364,16 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pGVar10->reflectionProbeInstances = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
     varGfxReflectionProbeInstance = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
-    uVar14 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeInstanceCount;
-    Load_Stream(AtStart,g_streamPosGlob.pos,uVar14 * 0x90);
-    pGVar16 = varGfxReflectionProbeInstance;
-    for (; uVar14 != 0; uVar14 = uVar14 - 1) {
-      varGfxReflectionProbeInstance = pGVar16;
-      Load_Stream(NotAtStart,pGVar16,0x90);
+    uVar13 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeInstanceCount;
+    Load_Stream(AtStart,g_streamPosGlob.pos,uVar13 * 0x90);
+    ptr_00 = varGfxReflectionProbeInstance;
+    for (; uVar13 != 0; uVar13 = uVar13 - 1) {
+      varGfxReflectionProbeInstance = ptr_00;
+      Load_Stream(NotAtStart,ptr_00,0x90);
       ppcVar4 = varXString;
       varXString = &varGfxReflectionProbeInstance->livePath;
       Load_XString(NotAtStart);
-      pGVar16 = pGVar16 + 1;
+      ptr_00 = ptr_00 + 1;
       varXString = ppcVar4;
     }
   }
@@ -7392,11 +7392,11 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
   varGfxSH3Vec = pGVar5;
   DB_PopStreamPos();
   pGVar2 = varGfxWrappedRWBuffer;
-  pGVar13 = &varGfxWorldReflectionProbeData->reflectionProbeSHBuffer;
-  varGfxWrappedRWBuffer = pGVar13;
+  buffer = &varGfxWorldReflectionProbeData->reflectionProbeSHBuffer;
+  varGfxWrappedRWBuffer = buffer;
   Load_GfxWrappedRWBuffer(NotAtStart);
   Load_GfxWrappedBuffer
-            (pGVar13,GfxWrappedBuffer_Structured,0x24,
+            (buffer,GfxWrappedBuffer_Structured,0x24,
              varGfxWorldReflectionProbeData->reflectionProbeCount << 2,
              varGfxWorldReflectionProbeData->reflectionProbeSH,"reflectionProbeSHBuffer",0);
   varGfxWrappedRWBuffer = pGVar2;
@@ -7414,19 +7414,19 @@ void __cdecl Load_GfxWorldReflectionProbeData(DBStreamStart param_1)
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Load_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeNodeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   StreamTreeNode *pSVar3;
-  StreamTreeNode *pSVar4;
+  StreamTreeNode *ptr;
   
-  Load_Stream(param_1,varStreamTreeNode,param_2 * 0x38);
-  pSVar4 = varStreamTreeNode;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeNode = pSVar4;
-    Load_Stream(NotAtStart,pSVar4,0x38);
+  Load_Stream(streamStart,varStreamTreeNode,count * 0x38);
+  ptr = varStreamTreeNode;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeNode = ptr;
+    Load_Stream(NotAtStart,ptr,0x38);
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varStreamTreeNode->volumesKey;
     Load_StreamKeyPtr(NotAtStart);
@@ -7442,7 +7442,7 @@ void __cdecl Load_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
                   ((ulonglong)varStreamTreeNode->imgInfoCount +
                   (ulonglong)varStreamTreeNode->mtlInfoCount) * 8);
     }
-    pSVar4 = pSVar4 + 1;
+    ptr = ptr + 1;
     varStreamMtlImgInfo = pSVar2;
   }
   return;
@@ -7459,15 +7459,15 @@ void __cdecl Load_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Load_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeNodeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   StreamTreeNode *pSVar3;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamTreeNode,0x38);
       ppSVar1 = varStreamKeyPtr;
       varStreamKeyPtr = &varStreamTreeNode->volumesKey;
@@ -7516,7 +7516,7 @@ void __cdecl Load_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTree(DBStreamStart param_1)
+void __cdecl Load_StreamTree(DBStreamStart streamStart)
 
 {
   Material **ppMVar1;
@@ -7527,7 +7527,7 @@ void __cdecl Load_StreamTree(DBStreamStart param_1)
   StreamTreeNode *pSVar6;
   ulonglong uVar7;
   
-  Load_Stream(param_1,varStreamTree,0x60);
+  Load_Stream(streamStart,varStreamTree,0x60);
   pSVar5 = varStreamTree;
   pSVar4 = varStreamTreeNode;
   if (varStreamTree->nodes != (StreamTreeNode *)0x0) {
@@ -7584,14 +7584,14 @@ AnimationAimSet * __cdecl AllocPostload_AnimationAimSet(void)
 // 140920E30  Postload_AnimationAimSetArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:2790)
 // global varAnimationAimSet 148db6bb0 HighGlobal AnimationAimSet * (8)
 
-void __cdecl Postload_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationAimSetArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationAimSet *pAVar1;
   
-  Postload_Stream(param_1,varAnimationAimSet,param_2 * 0x30);
+  Postload_Stream(streamStart,varAnimationAimSet,count * 0x30);
   pAVar1 = varAnimationAimSet;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimationAimSet = pAVar1;
     Postload_AnimationAimSet(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -7615,10 +7615,10 @@ CameraTransitionDef * __cdecl AllocLoad_CameraTransitionDef(void)
 // 14090BD00  Load_CameraTransitionDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:2813)
 // global varCameraTransitionDef 148db6d80 HighGlobal CameraTransitionDef * (8)
 
-void __cdecl Load_CameraTransitionDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraTransitionDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraTransitionDef,param_2 * 0x18);
+  Load_Stream(streamStart,varCameraTransitionDef,count * 0x18);
   return;
 }
 
@@ -7638,20 +7638,20 @@ void __cdecl Load_CameraTransitionDefArray(DBStreamStart param_1,ulong64 param_2
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Postload_AnimationAimSetStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationAimSetStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   AnimationAimSet *pAVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xafe,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimationAimSet != (AnimationAimSet *)g_streamPosGlob.pos) {
@@ -7693,7 +7693,7 @@ void __cdecl Postload_AnimationAimSetStream(DBStreamStart param_1,ulong64 param_
     }
     varraw_uint64 = puVar1;
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationAimSet = (AnimationAimSet *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7706,13 +7706,13 @@ void __cdecl Postload_AnimationAimSetStream(DBStreamStart param_1,ulong64 param_
 // global varAnimAliasInfo 148db6bb8 HighGlobal AnimAliasInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_AnimAliasInfo(DBStreamStart param_1)
+void __cdecl Postload_AnimAliasInfo(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varAnimAliasInfo != (AnimAliasInfo *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimAliasInfo,8);
+  if (streamStart != (varAnimAliasInfo != (AnimAliasInfo *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimAliasInfo,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
     return;
   }
@@ -7724,11 +7724,11 @@ void __cdecl Postload_AnimAliasInfo(DBStreamStart param_1)
 // global varCameraTransitionDef unique:1000007c HighGlobal CameraTransitionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CameraTransitionDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraTransitionDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraTransitionDef,0x18);
       varCameraTransitionDef = (CameraTransitionDef *)g_streamPosGlob.pos;
     }
@@ -7745,13 +7745,13 @@ void __cdecl Load_CameraTransitionDefStream(DBStreamStart param_1,ulong64 param_
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Load_CameraDef(DBStreamStart param_1)
+void __cdecl Load_CameraDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PushAsset(0x44,varCameraDef);
-  Load_Stream(param_1,varCameraDef,0x178);
+  Load_Stream(streamStart,varCameraDef,0x178);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varCameraDef->name;
@@ -7778,10 +7778,10 @@ AnimAliasInfo * __cdecl AllocPostload_AnimAliasInfo(void)
 // 140920940  Postload_AnimAliasInfoArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:2889)
 // global varAnimAliasInfo 148db6bb8 HighGlobal AnimAliasInfo * (8)
 
-void __cdecl Postload_AnimAliasInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimAliasInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varAnimAliasInfo,param_2 * 8);
+  Postload_Stream(streamStart,varAnimAliasInfo,count * 8);
   return;
 }
 
@@ -7791,16 +7791,16 @@ void __cdecl Postload_AnimAliasInfoArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimAliasInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xb61,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimAliasInfo != (AnimAliasInfo *)g_streamPosGlob.pos) {
@@ -7809,7 +7809,7 @@ void __cdecl Postload_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimAliasInfo = (AnimAliasInfo *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -7827,17 +7827,17 @@ void __cdecl Postload_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Postload_AnimAlias(DBStreamStart param_1)
+void __cdecl Postload_AnimAlias(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   AnimAlias *pAVar3;
   
-  if (param_1 != (varAnimAlias != (AnimAlias *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimAlias,0x10);
+  if (streamStart != (varAnimAlias != (AnimAlias *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimAlias,0x10);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x10);
   }
   psVar1 = varscr_string_t;
@@ -7899,7 +7899,7 @@ StreamTree * __cdecl AllocLoad_StreamTree(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
@@ -7908,14 +7908,14 @@ void __cdecl Load_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
   StreamTreeNode *pSVar4;
   StreamTree *pSVar5;
   StreamTreeNode *pSVar6;
-  StreamTree *pSVar7;
-  ulonglong uVar8;
+  StreamTree *ptr;
+  ulonglong uVar7;
   
-  Load_Stream(param_1,varStreamTree,param_2 * 0x60);
-  pSVar7 = varStreamTree;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTree = pSVar7;
-    Load_Stream(NotAtStart,pSVar7,0x60);
+  Load_Stream(streamStart,varStreamTree,count * 0x60);
+  ptr = varStreamTree;
+  for (; count != 0; count = count - 1) {
+    varStreamTree = ptr;
+    Load_Stream(NotAtStart,ptr,0x60);
     pSVar5 = varStreamTree;
     pSVar4 = varStreamTreeNode;
     if (varStreamTree->nodes != (StreamTreeNode *)0x0) {
@@ -7923,10 +7923,10 @@ void __cdecl Load_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pSVar5->nodes = (StreamTreeNode *)g_streamPosGlob.pos;
       varStreamTreeNode = (StreamTreeNode *)g_streamPosGlob.pos;
-      uVar8 = (ulonglong)varStreamTree->nodeCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 0x38);
+      uVar7 = (ulonglong)varStreamTree->nodeCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x38);
       pSVar6 = varStreamTreeNode;
-      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
         varStreamTreeNode = pSVar6;
         Load_StreamTreeNode(NotAtStart);
         pSVar6 = pSVar6 + 1;
@@ -7952,7 +7952,7 @@ void __cdecl Load_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
     varStreamMtlGroup = &varStreamTree->largeMtlGroup;
     varGfxImagePtr = ppGVar2;
     Load_StreamMtlGroup(NotAtStart);
-    pSVar7 = pSVar7 + 1;
+    ptr = ptr + 1;
     varStreamMtlGroup = pSVar3;
   }
   return;
@@ -7992,7 +7992,7 @@ AnimAlias * __cdecl AllocPostload_AnimAlias(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
@@ -8003,12 +8003,12 @@ void __cdecl Load_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
   StreamTreeNode *pSVar6;
   ulonglong uVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xbbd,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varStreamTree,0x60);
     pSVar5 = varStreamTree;
     pSVar4 = varStreamTreeNode;
@@ -8056,14 +8056,14 @@ void __cdecl Load_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
 // 140920870  Postload_AnimAliasArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:3014)
 // global varAnimAlias 148db6bc0 HighGlobal AnimAlias * (8)
 
-void __cdecl Postload_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimAliasArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimAlias *pAVar1;
   
-  Postload_Stream(param_1,varAnimAlias,param_2 << 4);
+  Postload_Stream(streamStart,varAnimAlias,count << 4);
   pAVar1 = varAnimAlias;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimAlias = pAVar1;
     Postload_AnimAlias(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -8082,13 +8082,13 @@ void __cdecl Postload_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverrideImageNode(DBStreamStart param_1)
+void __cdecl Load_StreamTreeOverrideImageNode(DBStreamStart streamStart)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
   
-  Load_Stream(param_1,varStreamTreeOverrideImageNode,0x18);
+  Load_Stream(streamStart,varStreamTreeOverrideImageNode,0x18);
   pXVar1 = varXHash;
   varXHash = &varStreamTreeOverrideImageNode->srcName;
   Load_XHash(NotAtStart);
@@ -8111,20 +8111,20 @@ void __cdecl Load_StreamTreeOverrideImageNode(DBStreamStart param_1)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Postload_AnimAliasStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimAliasStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   AnimAlias *pAVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xbde,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimAlias != (AnimAlias *)g_streamPosGlob.pos) {
@@ -8148,7 +8148,7 @@ void __cdecl Postload_AnimAliasStream(DBStreamStart param_1,ulong64 param_2)
         DB_IncStreamPos((ulonglong)varAnimAlias->animCount << 3);
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimAlias = (AnimAlias *)g_streamPosGlob.pos;
     varAnimAliasInfo = pAVar2;
   }
@@ -8164,15 +8164,15 @@ void __cdecl Postload_AnimAliasStream(DBStreamStart param_1,ulong64 param_2)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Postload_AnimationEntry(DBStreamStart param_1)
+void __cdecl Postload_AnimationEntry(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 != (varAnimationEntry != (AnimationEntry *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimationEntry,8);
+  if (streamStart != (varAnimationEntry != (AnimationEntry *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimationEntry,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   psVar1 = varscr_string_t;
@@ -8208,18 +8208,18 @@ StreamTreeOverrideImageNode * __cdecl AllocLoad_StreamTreeOverrideImageNode(void
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeOverrideImageNodeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
-  StreamTreeOverrideImageNode *pSVar3;
+  StreamTreeOverrideImageNode *ptr;
   
-  Load_Stream(param_1,varStreamTreeOverrideImageNode,param_2 * 0x18);
-  pSVar3 = varStreamTreeOverrideImageNode;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeOverrideImageNode = pSVar3;
-    Load_Stream(NotAtStart,pSVar3,0x18);
+  Load_Stream(streamStart,varStreamTreeOverrideImageNode,count * 0x18);
+  ptr = varStreamTreeOverrideImageNode;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeOverrideImageNode = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     pXVar1 = varXHash;
     varXHash = &varStreamTreeOverrideImageNode->srcName;
     Load_XHash(NotAtStart);
@@ -8227,7 +8227,7 @@ void __cdecl Load_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulong64
     varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
     varXHash = pXVar1;
     Load_GfxImagePtr(NotAtStart);
-    pSVar3 = pSVar3 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar2;
   }
   return;
@@ -8257,14 +8257,14 @@ AnimationEntry * __cdecl AllocPostload_AnimationEntry(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeOverrideImageNodeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamTreeOverrideImageNode,0x18);
       pXVar1 = varXHash;
       varXHash = &varStreamTreeOverrideImageNode->srcName;
@@ -8290,23 +8290,23 @@ void __cdecl Load_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ulong6
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Postload_AnimationEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
-  AnimationEntry *pAVar2;
+  AnimationEntry *ptr;
   
-  Postload_Stream(param_1,varAnimationEntry,param_2 * 8);
-  pAVar2 = varAnimationEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimationEntry = pAVar2;
-    if (pAVar2 == (AnimationEntry *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pAVar2,8);
+  Postload_Stream(streamStart,varAnimationEntry,count * 8);
+  ptr = varAnimationEntry;
+  for (; count != 0; count = count - 1) {
+    varAnimationEntry = ptr;
+    if (ptr == (AnimationEntry *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
     }
     psVar1 = varscr_string_t;
     varscr_string_t = &varAnimationEntry->animName;
     Postload_scr_string_t(NotAtStart);
-    pAVar2 = pAVar2 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -8329,7 +8329,7 @@ void __cdecl Postload_AnimationEntryArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverride(DBStreamStart param_1)
+void __cdecl Load_StreamTreeOverride(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -8338,10 +8338,10 @@ void __cdecl Load_StreamTreeOverride(DBStreamStart param_1)
   StreamTreeOverrideImageNode *pSVar4;
   StreamTreeOverride *pSVar5;
   ulonglong uVar6;
-  StreamTreeOverrideImageNode *pSVar7;
+  StreamTreeOverrideImageNode *ptr;
   
   DB_PatchMem_PushAsset(99,varStreamTreeOverride);
-  Load_Stream(param_1,varStreamTreeOverride,0x18);
+  Load_Stream(streamStart,varStreamTreeOverride,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varStreamTreeOverride->name;
@@ -8356,10 +8356,10 @@ void __cdecl Load_StreamTreeOverride(DBStreamStart param_1)
     varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
     uVar6 = (ulonglong)varStreamTreeOverride->imageNodeCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
-    pSVar7 = varStreamTreeOverrideImageNode;
+    ptr = varStreamTreeOverrideImageNode;
     for (; uVar6 != 0; uVar6 = uVar6 - 1) {
-      varStreamTreeOverrideImageNode = pSVar7;
-      Load_Stream(NotAtStart,pSVar7,0x18);
+      varStreamTreeOverrideImageNode = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       pXVar2 = varXHash;
       varXHash = &varStreamTreeOverrideImageNode->srcName;
       Load_XHash(NotAtStart);
@@ -8367,7 +8367,7 @@ void __cdecl Load_StreamTreeOverride(DBStreamStart param_1)
       varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
       varXHash = pXVar2;
       Load_GfxImagePtr(NotAtStart);
-      pSVar7 = pSVar7 + 1;
+      ptr = ptr + 1;
       varGfxImagePtr = ppGVar3;
     }
   }
@@ -8385,18 +8385,18 @@ void __cdecl Load_StreamTreeOverride(DBStreamStart param_1)
 // ptradd PTRADD 14c89a340 8 1
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Postload_AnimationEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xc41,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimationEntry != (AnimationEntry *)g_streamPosGlob.pos) {
@@ -8408,7 +8408,7 @@ void __cdecl Postload_AnimationEntryStream(DBStreamStart param_1,ulong64 param_2
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     varscr_string_t = &varAnimationEntry->animName;
     Postload_scr_string_t(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
     varscr_string_t = psVar1;
   }
@@ -8450,100 +8450,100 @@ GfxWorldReflectionProbeData * __cdecl AllocLoad_GfxWorldReflectionProbeData(void
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Postload_AnimationState(DBStreamStart param_1)
+void __cdecl Postload_AnimationState(DBStreamStart streamStart)
 
 {
-  AnimationEntry *pAVar1;
-  AnimAlias *pAVar2;
-  ulong64 *puVar3;
-  scr_string_t *psVar4;
-  AnimAlias *pAVar5;
-  AnimationEntry *pAVar6;
-  AnimationState *pAVar7;
-  AnimationEntry *pAVar8;
-  ulonglong uVar9;
+  AnimationEntry *ptr;
+  AnimAlias *pAVar1;
+  ulong64 *puVar2;
+  scr_string_t *psVar3;
+  AnimAlias *pAVar4;
+  AnimationEntry *pAVar5;
+  AnimationState *pAVar6;
+  AnimationEntry *pAVar7;
+  ulonglong uVar8;
   
-  if (param_1 != (varAnimationState != (AnimationState *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimationState,0x30);
+  if (streamStart != (varAnimationState != (AnimationState *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimationState,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
-  psVar4 = varscr_string_t;
+  psVar3 = varscr_string_t;
   varscr_string_t = &varAnimationState->name;
   Postload_scr_string_t(NotAtStart);
   varscr_string_t = &varAnimationState->notify;
   Postload_scr_string_t(NotAtStart);
-  pAVar7 = varAnimationState;
-  pAVar8 = varAnimationState->animEntries;
-  varscr_string_t = psVar4;
-  if (pAVar8 != (AnimationEntry *)0x0) {
-    if (pAVar8 == (AnimationEntry *)0xffffffffffffffff) {
+  pAVar6 = varAnimationState;
+  pAVar7 = varAnimationState->animEntries;
+  varscr_string_t = psVar3;
+  if (pAVar7 != (AnimationEntry *)0x0) {
+    if (pAVar7 == (AnimationEntry *)0xffffffffffffffff) {
       DB_PushSharedData();
     }
-    else if (pAVar8 != (AnimationEntry *)0xfffffffffffffffe) {
-      pAVar8 = DB_ResolvePackedOffsetAddress((ulong64)pAVar8);
-      pAVar7->animEntries = pAVar8;
+    else if (pAVar7 != (AnimationEntry *)0xfffffffffffffffe) {
+      pAVar7 = DB_ResolvePackedOffsetAddress((ulong64)pAVar7);
+      pAVar6->animEntries = pAVar7;
       goto LAB_140921f3d;
     }
-    pAVar6 = varAnimationEntry;
+    pAVar5 = varAnimationEntry;
     DB_PatchMem_FixStreamAlignment(3);
     DB_CheckCanIncStreamPos(0);
-    pAVar7->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
+    pAVar6->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
     varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-    uVar9 = (ulonglong)varAnimationState->entryCount;
-    pAVar1 = (AnimationEntry *)g_streamPosGlob.pos;
-    if (uVar9 != 0) {
-      DB_IncStreamPos(uVar9 * 8);
-      pAVar1 = varAnimationEntry;
+    uVar8 = (ulonglong)varAnimationState->entryCount;
+    ptr = (AnimationEntry *)g_streamPosGlob.pos;
+    if (uVar8 != 0) {
+      DB_IncStreamPos(uVar8 * 8);
+      ptr = varAnimationEntry;
     }
-    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varAnimationEntry = pAVar1;
-      if (pAVar1 == (AnimationEntry *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pAVar1,8);
+    for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      varAnimationEntry = ptr;
+      if (ptr == (AnimationEntry *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
       }
-      psVar4 = varscr_string_t;
+      psVar3 = varscr_string_t;
       varscr_string_t = &varAnimationEntry->animName;
       Postload_scr_string_t(NotAtStart);
-      varscr_string_t = psVar4;
-      pAVar1 = pAVar1 + 1;
+      varscr_string_t = psVar3;
+      ptr = ptr + 1;
     }
-    varAnimationEntry = pAVar6;
-    if (pAVar8 == (AnimationEntry *)0xffffffffffffffff) {
+    varAnimationEntry = pAVar5;
+    if (pAVar7 == (AnimationEntry *)0xffffffffffffffff) {
       DB_PopSharedData();
     }
   }
 LAB_140921f3d:
   DB_PushStreamPos(4);
-  pAVar7 = varAnimationState;
-  puVar3 = varraw_uint64;
+  pAVar6 = varAnimationState;
+  puVar2 = varraw_uint64;
   if (varAnimationState->animIndices != (ulong64 *)0x0) {
     varraw_uint64 = AllocPostload_raw_uint64();
-    pAVar7->animIndices = varraw_uint64;
+    pAVar6->animIndices = varraw_uint64;
     Postload_raw_uint64Array(AtStart,(ulonglong)varAnimationState->entryCount);
   }
-  varraw_uint64 = puVar3;
+  varraw_uint64 = puVar2;
   DB_PopStreamPos();
-  pAVar7 = varAnimationState;
-  pAVar5 = varAnimAlias;
+  pAVar6 = varAnimationState;
+  pAVar4 = varAnimAlias;
   if (varAnimationState->aliasList != (AnimAlias *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pAVar7->aliasList = (AnimAlias *)g_streamPosGlob.pos;
+    pAVar6->aliasList = (AnimAlias *)g_streamPosGlob.pos;
     varAnimAlias = (AnimAlias *)g_streamPosGlob.pos;
-    uVar9 = (ulonglong)varAnimationState->aliasCount;
-    pAVar2 = (AnimAlias *)g_streamPosGlob.pos;
-    if (uVar9 != 0) {
-      DB_IncStreamPos(uVar9 << 4);
-      pAVar2 = varAnimAlias;
+    uVar8 = (ulonglong)varAnimationState->aliasCount;
+    pAVar1 = (AnimAlias *)g_streamPosGlob.pos;
+    if (uVar8 != 0) {
+      DB_IncStreamPos(uVar8 << 4);
+      pAVar1 = varAnimAlias;
     }
-    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varAnimAlias = pAVar2;
+    for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      varAnimAlias = pAVar1;
       Postload_AnimAlias(NotAtStart);
-      pAVar2 = pAVar2 + 1;
+      pAVar1 = pAVar1 + 1;
     }
   }
-  varAnimAlias = pAVar5;
+  varAnimAlias = pAVar4;
   return;
 }
 
@@ -8554,14 +8554,14 @@ LAB_140921f3d:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldReflectionProbeDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxWorldReflectionProbeDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxWorldReflectionProbeData *pGVar1;
   
-  Load_Stream(param_1,varGfxWorldReflectionProbeData,param_2 * 0xa8);
+  Load_Stream(streamStart,varGfxWorldReflectionProbeData,count * 0xa8);
   pGVar1 = varGfxWorldReflectionProbeData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxWorldReflectionProbeData = pGVar1;
     Load_GfxWorldReflectionProbeData(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -8577,15 +8577,15 @@ void __cdecl Load_GfxWorldReflectionProbeDataArray(DBStreamStart param_1,ulong64
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldReflectionProbeDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_GfxWorldReflectionProbeDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0xc6f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_GfxWorldReflectionProbeData(AtStart);
     varGfxWorldReflectionProbeData = (GfxWorldReflectionProbeData *)g_streamPosGlob.pos;
   }
@@ -8597,13 +8597,13 @@ void __cdecl Load_GfxWorldReflectionProbeDataStream(DBStreamStart param_1,ulong6
 // global varGfxSH3Vec 148db6ce0 HighGlobal GfxSH3Vec * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GfxSH3Vec(DBStreamStart param_1)
+void __cdecl Postload_GfxSH3Vec(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGfxSH3Vec != (GfxSH3Vec *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxSH3Vec,0x24);
+  if (streamStart != (varGfxSH3Vec != (GfxSH3Vec *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxSH3Vec,0x24);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x24);
     return;
   }
@@ -8642,7 +8642,7 @@ StreamTreeOverride * __cdecl AllocLoad_StreamTreeOverride(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeOverrideArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -8650,15 +8650,15 @@ void __cdecl Load_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param_2)
   GfxImage **ppGVar3;
   StreamTreeOverrideImageNode *pSVar4;
   StreamTreeOverride *pSVar5;
-  StreamTreeOverrideImageNode *pSVar6;
-  StreamTreeOverride *pSVar7;
-  ulonglong uVar8;
+  StreamTreeOverrideImageNode *ptr;
+  StreamTreeOverride *data;
+  ulonglong uVar6;
   
-  Load_Stream(param_1,varStreamTreeOverride,param_2 * 0x18);
-  pSVar7 = varStreamTreeOverride;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeOverride = pSVar7;
-    DB_PatchMem_PushAsset(99,pSVar7);
+  Load_Stream(streamStart,varStreamTreeOverride,count * 0x18);
+  data = varStreamTreeOverride;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeOverride = data;
+    DB_PatchMem_PushAsset(99,data);
     Load_Stream(NotAtStart,varStreamTreeOverride,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -8672,12 +8672,12 @@ void __cdecl Load_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pSVar5->imageNodes = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
       varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-      uVar8 = (ulonglong)varStreamTreeOverride->imageNodeCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 0x18);
-      pSVar6 = varStreamTreeOverrideImageNode;
-      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
-        varStreamTreeOverrideImageNode = pSVar6;
-        Load_Stream(NotAtStart,pSVar6,0x18);
+      uVar6 = (ulonglong)varStreamTreeOverride->imageNodeCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
+      ptr = varStreamTreeOverrideImageNode;
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+        varStreamTreeOverrideImageNode = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         pXVar2 = varXHash;
         varXHash = &varStreamTreeOverrideImageNode->srcName;
         Load_XHash(NotAtStart);
@@ -8685,14 +8685,14 @@ void __cdecl Load_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param_2)
         varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
         varXHash = pXVar2;
         Load_GfxImagePtr(NotAtStart);
-        pSVar6 = pSVar6 + 1;
+        ptr = ptr + 1;
         varGfxImagePtr = ppGVar3;
       }
     }
     varStreamTreeOverrideImageNode = pSVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar7 = pSVar7 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -8726,7 +8726,7 @@ GfxSH3Vec * __cdecl AllocPostload_GfxSH3Vec(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeOverrideStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
@@ -8734,15 +8734,15 @@ void __cdecl Load_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2
   GfxImage **ppGVar3;
   StreamTreeOverrideImageNode *pSVar4;
   StreamTreeOverride *pSVar5;
-  StreamTreeOverrideImageNode *pSVar6;
-  ulonglong uVar7;
+  StreamTreeOverrideImageNode *ptr;
+  ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xca7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(99,varStreamTreeOverride);
     Load_Stream(AtStart,varStreamTreeOverride,0x18);
     DB_PushStreamPos(8);
@@ -8757,12 +8757,12 @@ void __cdecl Load_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2
       DB_CheckCanIncStreamPos(0);
       pSVar5->imageNodes = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
       varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varStreamTreeOverride->imageNodeCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x18);
-      pSVar6 = varStreamTreeOverrideImageNode;
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-        varStreamTreeOverrideImageNode = pSVar6;
-        Load_Stream(NotAtStart,pSVar6,0x18);
+      uVar6 = (ulonglong)varStreamTreeOverride->imageNodeCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
+      ptr = varStreamTreeOverrideImageNode;
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+        varStreamTreeOverrideImageNode = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         pXVar2 = varXHash;
         varXHash = &varStreamTreeOverrideImageNode->srcName;
         Load_XHash(NotAtStart);
@@ -8770,7 +8770,7 @@ void __cdecl Load_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2
         varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
         varXHash = pXVar2;
         Load_GfxImagePtr(NotAtStart);
-        pSVar6 = pSVar6 + 1;
+        ptr = ptr + 1;
         varGfxImagePtr = ppGVar3;
       }
     }
@@ -8786,10 +8786,10 @@ void __cdecl Load_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2
 // 140927170  Postload_GfxSH3VecArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:3243)
 // global varGfxSH3Vec 148db6ce0 HighGlobal GfxSH3Vec * (8)
 
-void __cdecl Postload_GfxSH3VecArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxSH3VecArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGfxSH3Vec,param_2 * 0x24);
+  Postload_Stream(streamStart,varGfxSH3Vec,count * 0x24);
   return;
 }
 
@@ -8802,17 +8802,17 @@ void __cdecl Postload_GfxSH3VecArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverridePtr(DBStreamStart param_1)
+void __cdecl Load_StreamTreeOverridePtr(DBStreamStart streamStart)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
-  StreamTreeOverride **ppSVar3;
-  uchar *puVar4;
+  StreamTreeOverride **treeOverride;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varStreamTreeOverridePtr,8);
+  Load_Stream(streamStart,varStreamTreeOverridePtr,8);
   DB_PushStreamPos(1);
-  ppSVar3 = varStreamTreeOverridePtr;
+  treeOverride = varStreamTreeOverridePtr;
   pSVar1 = *varStreamTreeOverridePtr;
   if (pSVar1 != (StreamTreeOverride *)0x0) {
     if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
@@ -8827,17 +8827,17 @@ void __cdecl Load_StreamTreeOverridePtr(DBStreamStart param_1)
     pSVar2 = varStreamTreeOverride;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (StreamTreeOverride *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *treeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
     varStreamTreeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
     if (pSVar1 == (StreamTreeOverride *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_StreamTreeOverride(AtStart);
-    Load_StreamTreeOverrideAsset(ppSVar3);
+    Load_StreamTreeOverrideAsset(treeOverride);
     varStreamTreeOverride = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(StreamTreeOverride **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(StreamTreeOverride **)puVar3 = *treeOverride;
     }
     if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -8853,16 +8853,16 @@ void __cdecl Load_StreamTreeOverridePtr(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 36 1
 
-void __cdecl Postload_GfxSH3VecStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxSH3VecStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0xcc5,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxSH3Vec != (GfxSH3Vec *)g_streamPosGlob.pos) {
@@ -8871,7 +8871,7 @@ void __cdecl Postload_GfxSH3VecStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x24);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x24;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxSH3Vec = (GfxSH3Vec *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -8889,17 +8889,17 @@ void __cdecl Postload_GfxSH3VecStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Postload_GfxReflectionProbe(DBStreamStart param_1)
+void __cdecl Postload_GfxReflectionProbe(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   GfxReflectionProbe *pGVar3;
   
-  if (param_1 != (varGfxReflectionProbe != (GfxReflectionProbe *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxReflectionProbe,0x30);
+  if (streamStart != (varGfxReflectionProbe != (GfxReflectionProbe *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxReflectionProbe,0x30);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x30);
   }
   ppcVar2 = varXString;
@@ -8933,14 +8933,14 @@ FxGlassSystem * __cdecl AllocLoad_FxGlassSystem(void)
 // 14090D4C0  Load_FxGlassSystemArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:3294)
 // global varFxGlassSystem 148db6c80 HighGlobal FxGlassSystem * (8)
 
-void __cdecl Load_FxGlassSystemArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassSystemArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxGlassSystem *pFVar1;
   
-  Load_Stream(param_1,varFxGlassSystem,param_2 * 0x90);
+  Load_Stream(streamStart,varFxGlassSystem,count * 0x90);
   pFVar1 = varFxGlassSystem;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxGlassSystem = pFVar1;
     Load_FxGlassSystem(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -8953,15 +8953,15 @@ void __cdecl Load_FxGlassSystemArray(DBStreamStart param_1,ulong64 param_2)
 // global varFxGlassSystem unique:1000008e HighGlobal FxGlassSystem * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_FxGlassSystemStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_FxGlassSystemStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xcf6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_FxGlassSystem(AtStart);
     varFxGlassSystem = (FxGlassSystem *)g_streamPosGlob.pos;
   }
@@ -8988,13 +8988,13 @@ StreamTreeOverride ** __cdecl AllocLoad_StreamTreeOverridePtr(void)
 // global varFxGlassGeometryData 148db6c30 HighGlobal FxGlassGeometryData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassGeometryData(DBStreamStart param_1)
+void __cdecl Postload_FxGlassGeometryData(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassGeometryData != (FxGlassGeometryData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassGeometryData,4);
+  if (streamStart != (varFxGlassGeometryData != (FxGlassGeometryData *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassGeometryData,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -9010,25 +9010,25 @@ void __cdecl Postload_FxGlassGeometryData(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeOverridePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
-  StreamTreeOverride **ppSVar3;
-  uchar *puVar4;
-  StreamTreeOverride **ppSVar5;
+  StreamTreeOverride **treeOverride;
+  uchar *puVar3;
+  StreamTreeOverride **ptr;
   
-  Load_Stream(param_1,varStreamTreeOverridePtr,param_2 * 8);
-  ppSVar5 = varStreamTreeOverridePtr;
+  Load_Stream(streamStart,varStreamTreeOverridePtr,count * 8);
+  ptr = varStreamTreeOverridePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varStreamTreeOverridePtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varStreamTreeOverridePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varStreamTreeOverridePtr;
+    treeOverride = varStreamTreeOverridePtr;
     pSVar1 = *varStreamTreeOverridePtr;
     if (pSVar1 != (StreamTreeOverride *)0x0) {
       if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
@@ -9042,17 +9042,17 @@ void __cdecl Load_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 param
       pSVar2 = varStreamTreeOverride;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamTreeOverride *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *treeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
       varStreamTreeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamTreeOverride *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_StreamTreeOverride(AtStart);
-      Load_StreamTreeOverrideAsset(ppSVar3);
+      Load_StreamTreeOverrideAsset(treeOverride);
       varStreamTreeOverride = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamTreeOverride **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamTreeOverride **)puVar3 = *treeOverride;
       }
       if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -9060,8 +9060,8 @@ void __cdecl Load_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 param
     }
 LAB_14091c706:
     DB_PopStreamPos();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -9074,26 +9074,26 @@ LAB_14091c706:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeOverridePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
-  StreamTreeOverride **ppSVar3;
-  uchar *puVar4;
+  StreamTreeOverride **treeOverride;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xd23,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varStreamTreeOverridePtr,8);
     DB_PushStreamPos(1);
-    ppSVar3 = varStreamTreeOverridePtr;
+    treeOverride = varStreamTreeOverridePtr;
     pSVar1 = *varStreamTreeOverridePtr;
     if (pSVar1 != (StreamTreeOverride *)0x0) {
       if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
@@ -9107,17 +9107,17 @@ void __cdecl Load_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 para
       pSVar2 = varStreamTreeOverride;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamTreeOverride *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *treeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
       varStreamTreeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamTreeOverride *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_StreamTreeOverride(AtStart);
-      Load_StreamTreeOverrideAsset(ppSVar3);
+      Load_StreamTreeOverrideAsset(treeOverride);
       varStreamTreeOverride = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamTreeOverride **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamTreeOverride **)puVar3 = *treeOverride;
       }
       if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -9125,7 +9125,7 @@ void __cdecl Load_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_14091c8b3:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeOverridePtr = (StreamTreeOverride **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -9178,7 +9178,7 @@ FxGlassGeometryData * __cdecl AllocPostload_FxGlassGeometryData(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeGrid(DBStreamStart param_1)
+void __cdecl Load_StreamTreeGrid(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
@@ -9190,7 +9190,7 @@ void __cdecl Load_StreamTreeGrid(DBStreamStart param_1)
   StreamKey **ppSVar7;
   longlong lVar8;
   
-  Load_Stream(param_1,varStreamTreeGrid,0x58);
+  Load_Stream(streamStart,varStreamTreeGrid,0x58);
   pSVar6 = varStreamTreeGrid;
   ppSVar5 = varStreamKeyPtr;
   if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
@@ -9248,10 +9248,10 @@ void __cdecl Load_StreamTreeGrid(DBStreamStart param_1)
 // 1409243E0  Postload_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:3378)
 // global varFxGlassGeometryData 148db6c30 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Postload_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassGeometryDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassGeometryData,param_2 * 4);
+  Postload_Stream(streamStart,varFxGlassGeometryData,count * 4);
   return;
 }
 
@@ -9261,16 +9261,16 @@ void __cdecl Postload_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 par
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassGeometryDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xd4c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassGeometryData != (FxGlassGeometryData *)g_streamPosGlob.pos) {
@@ -9279,7 +9279,7 @@ void __cdecl Postload_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 pa
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassGeometryData = (FxGlassGeometryData *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -9292,13 +9292,13 @@ void __cdecl Postload_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 pa
 // global varraw_FxGlassGeometryData 148db6c38 HighGlobal FxGlassGeometryData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_raw_FxGlassGeometryData(DBStreamStart param_1)
+void __cdecl Postload_raw_FxGlassGeometryData(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varraw_FxGlassGeometryData != (FxGlassGeometryData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varraw_FxGlassGeometryData,4);
+  if (streamStart != (varraw_FxGlassGeometryData != (FxGlassGeometryData *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varraw_FxGlassGeometryData,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -9333,14 +9333,14 @@ FxGlassGeometryData * __cdecl AllocPostload_raw_FxGlassGeometryData(void)
 // 1409220D0  Postload_AnimationStateArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:3438)
 // global varAnimationState 148db6bd0 HighGlobal AnimationState * (8)
 
-void __cdecl Postload_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationState *pAVar1;
   
-  Postload_Stream(param_1,varAnimationState,param_2 * 0x30);
+  Postload_Stream(streamStart,varAnimationState,count * 0x30);
   pAVar1 = varAnimationState;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimationState = pAVar1;
     Postload_AnimationState(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -9352,10 +9352,10 @@ void __cdecl Postload_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
 // 14092AF20  Postload_raw_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:3440)
 // global varraw_FxGlassGeometryData 148db6c38 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Postload_raw_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_raw_FxGlassGeometryDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varraw_FxGlassGeometryData,param_2 * 4);
+  Postload_Stream(streamStart,varraw_FxGlassGeometryData,count * 4);
   return;
 }
 
@@ -9390,26 +9390,26 @@ GfxReflectionProbe * __cdecl AllocPostload_GfxReflectionProbe(void)
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Postload_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  AnimationEntry *pAVar1;
-  AnimAlias *pAVar2;
-  ulong64 *puVar3;
-  scr_string_t *psVar4;
-  AnimAlias *pAVar5;
-  AnimationEntry *pAVar6;
-  AnimationState *pAVar7;
-  AnimationEntry *pAVar8;
-  ulonglong uVar9;
+  AnimationEntry *ptr;
+  AnimAlias *pAVar1;
+  ulong64 *puVar2;
+  scr_string_t *psVar3;
+  AnimAlias *pAVar4;
+  AnimationEntry *pAVar5;
+  AnimationState *pAVar6;
+  AnimationEntry *pAVar7;
+  ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xd86,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimationState != (AnimationState *)g_streamPosGlob.pos) {
@@ -9421,84 +9421,84 @@ void __cdecl Postload_AnimationStateStream(DBStreamStart param_1,ulong64 param_2
                          ASSERT_TYPE_ASSERT,"(g_streamPosGlob.pos)","%s");
     }
     DB_CheckCanIncStreamPos(0x30);
-    psVar4 = varscr_string_t;
+    psVar3 = varscr_string_t;
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x30;
     varscr_string_t = &varAnimationState->name;
     Postload_scr_string_t(NotAtStart);
     varscr_string_t = &varAnimationState->notify;
     Postload_scr_string_t(NotAtStart);
-    pAVar7 = varAnimationState;
-    pAVar8 = varAnimationState->animEntries;
-    varscr_string_t = psVar4;
-    if (pAVar8 != (AnimationEntry *)0x0) {
-      if (pAVar8 == (AnimationEntry *)0xffffffffffffffff) {
+    pAVar6 = varAnimationState;
+    pAVar7 = varAnimationState->animEntries;
+    varscr_string_t = psVar3;
+    if (pAVar7 != (AnimationEntry *)0x0) {
+      if (pAVar7 == (AnimationEntry *)0xffffffffffffffff) {
         DB_PushSharedData();
       }
-      else if (pAVar8 != (AnimationEntry *)0xfffffffffffffffe) {
-        pAVar8 = DB_ResolvePackedOffsetAddress((ulong64)pAVar8);
-        pAVar7->animEntries = pAVar8;
+      else if (pAVar7 != (AnimationEntry *)0xfffffffffffffffe) {
+        pAVar7 = DB_ResolvePackedOffsetAddress((ulong64)pAVar7);
+        pAVar6->animEntries = pAVar7;
         goto LAB_1409229a7;
       }
-      pAVar6 = varAnimationEntry;
+      pAVar5 = varAnimationEntry;
       DB_PatchMem_FixStreamAlignment(3);
       DB_CheckCanIncStreamPos(0);
-      pAVar7->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
+      pAVar6->animEntries = (AnimationEntry *)g_streamPosGlob.pos;
       varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varAnimationState->entryCount;
-      pAVar1 = (AnimationEntry *)g_streamPosGlob.pos;
-      if (uVar9 != 0) {
-        DB_IncStreamPos(uVar9 * 8);
-        pAVar1 = varAnimationEntry;
+      uVar8 = (ulonglong)varAnimationState->entryCount;
+      ptr = (AnimationEntry *)g_streamPosGlob.pos;
+      if (uVar8 != 0) {
+        DB_IncStreamPos(uVar8 * 8);
+        ptr = varAnimationEntry;
       }
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varAnimationEntry = pAVar1;
-        if (pAVar1 == (AnimationEntry *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pAVar1,8);
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varAnimationEntry = ptr;
+        if (ptr == (AnimationEntry *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
         }
-        psVar4 = varscr_string_t;
+        psVar3 = varscr_string_t;
         varscr_string_t = &varAnimationEntry->animName;
         Postload_scr_string_t(NotAtStart);
-        varscr_string_t = psVar4;
-        pAVar1 = pAVar1 + 1;
+        varscr_string_t = psVar3;
+        ptr = ptr + 1;
       }
-      varAnimationEntry = pAVar6;
-      if (pAVar8 == (AnimationEntry *)0xffffffffffffffff) {
+      varAnimationEntry = pAVar5;
+      if (pAVar7 == (AnimationEntry *)0xffffffffffffffff) {
         DB_PopSharedData();
       }
     }
 LAB_1409229a7:
     DB_PushStreamPos(4);
-    pAVar7 = varAnimationState;
-    puVar3 = varraw_uint64;
+    pAVar6 = varAnimationState;
+    puVar2 = varraw_uint64;
     if (varAnimationState->animIndices != (ulong64 *)0x0) {
       varraw_uint64 = AllocPostload_raw_uint64();
-      pAVar7->animIndices = varraw_uint64;
+      pAVar6->animIndices = varraw_uint64;
       Postload_raw_uint64Array(AtStart,(ulonglong)varAnimationState->entryCount);
     }
-    varraw_uint64 = puVar3;
+    varraw_uint64 = puVar2;
     DB_PopStreamPos();
-    pAVar7 = varAnimationState;
-    pAVar5 = varAnimAlias;
+    pAVar6 = varAnimationState;
+    pAVar4 = varAnimAlias;
     if (varAnimationState->aliasList != (AnimAlias *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pAVar7->aliasList = (AnimAlias *)g_streamPosGlob.pos;
+      pAVar6->aliasList = (AnimAlias *)g_streamPosGlob.pos;
       varAnimAlias = (AnimAlias *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varAnimationState->aliasCount;
-      pAVar2 = (AnimAlias *)g_streamPosGlob.pos;
-      if (uVar9 != 0) {
-        DB_IncStreamPos(uVar9 << 4);
-        pAVar2 = varAnimAlias;
+      uVar8 = (ulonglong)varAnimationState->aliasCount;
+      pAVar1 = (AnimAlias *)g_streamPosGlob.pos;
+      if (uVar8 != 0) {
+        DB_IncStreamPos(uVar8 << 4);
+        pAVar1 = varAnimAlias;
       }
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varAnimAlias = pAVar2;
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varAnimAlias = pAVar1;
         Postload_AnimAlias(NotAtStart);
-        pAVar2 = pAVar2 + 1;
+        pAVar1 = pAVar1 + 1;
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationState = (AnimationState *)g_streamPosGlob.pos;
-    varAnimAlias = pAVar5;
+    varAnimAlias = pAVar4;
   } while( true );
 }
 
@@ -9512,20 +9512,20 @@ LAB_1409229a7:
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Postload_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   GfxReflectionProbe *pGVar3;
-  GfxReflectionProbe *pGVar4;
+  GfxReflectionProbe *ptr;
   
-  Postload_Stream(param_1,varGfxReflectionProbe,param_2 * 0x30);
-  pGVar4 = varGfxReflectionProbe;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbe = pGVar4;
-    if (pGVar4 == (GfxReflectionProbe *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar4,0x30);
+  Postload_Stream(streamStart,varGfxReflectionProbe,count * 0x30);
+  ptr = varGfxReflectionProbe;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbe = ptr;
+    if (ptr == (GfxReflectionProbe *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x30);
     }
     ppcVar2 = varXString;
     varXString = &varGfxReflectionProbe->livePath;
@@ -9538,7 +9538,7 @@ void __cdecl Postload_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 para
       pGVar3->probeInstances = varushort;
       Postload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbe->probeInstanceCount);
     }
-    pGVar4 = pGVar4 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -9550,16 +9550,16 @@ void __cdecl Postload_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 para
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_raw_FxGlassGeometryDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xd8a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varraw_FxGlassGeometryData != (FxGlassGeometryData *)g_streamPosGlob.pos) {
@@ -9568,7 +9568,7 @@ void __cdecl Postload_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong6
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varraw_FxGlassGeometryData = (FxGlassGeometryData *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -9589,7 +9589,7 @@ void __cdecl Postload_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong6
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Postload_AnimationStateMachine(DBStreamStart param_1)
+void __cdecl Postload_AnimationStateMachine(DBStreamStart streamStart)
 
 {
   AnimationState *pAVar1;
@@ -9602,10 +9602,10 @@ void __cdecl Postload_AnimationStateMachine(DBStreamStart param_1)
   AnimationAimSet *pAVar8;
   ulonglong uVar9;
   
-  if (param_1 != (varAnimationStateMachine != (AnimationStateMachine *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimationStateMachine,0x18);
+  if (streamStart != (varAnimationStateMachine != (AnimationStateMachine *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimationStateMachine,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   psVar3 = varscr_string_t;
@@ -9714,7 +9714,7 @@ LAB_14092226a:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxGlassDef(DBStreamStart param_1)
+void __cdecl Postload_FxGlassDef(DBStreamStart streamStart)
 
 {
   SndAliasLookup *pSVar1;
@@ -9722,10 +9722,10 @@ void __cdecl Postload_FxGlassDef(DBStreamStart param_1)
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
   
-  if (param_1 != (varFxGlassDef != (FxGlassDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassDef,0x78);
+  if (streamStart != (varFxGlassDef != (FxGlassDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassDef,0x78);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x78);
   }
   ppPVar2 = varPhysicsAssetPtr;
@@ -9770,20 +9770,20 @@ void __cdecl Postload_FxGlassDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Postload_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   GfxReflectionProbe *pGVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0xda1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxReflectionProbe != (GfxReflectionProbe *)g_streamPosGlob.pos) {
@@ -9803,7 +9803,7 @@ void __cdecl Postload_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 par
       pGVar3->probeInstances = varushort;
       Postload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbe->probeInstanceCount);
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxReflectionProbe = (GfxReflectionProbe *)g_streamPosGlob.pos;
     varushort = puVar1;
   }
@@ -9820,18 +9820,18 @@ void __cdecl Postload_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 par
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Postload_GfxReflectionProbeRelightingData(DBStreamStart param_1)
+void __cdecl Postload_GfxReflectionProbeRelightingData(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   GfxReflectionProbeRelightingData *pGVar2;
   
-  if (param_1 !=
+  if (streamStart !=
       (varGfxReflectionProbeRelightingData !=
       (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxReflectionProbeRelightingData,0x20);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxReflectionProbeRelightingData,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
   }
   pGVar2 = varGfxReflectionProbeRelightingData;
@@ -9863,17 +9863,17 @@ CameraDef * __cdecl AllocLoad_CameraDef(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Load_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  CameraDef *pCVar2;
+  CameraDef *data;
   
-  Load_Stream(param_1,varCameraDef,param_2 * 0x178);
-  pCVar2 = varCameraDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCameraDef = pCVar2;
-    DB_PatchMem_PushAsset(0x44,pCVar2);
+  Load_Stream(streamStart,varCameraDef,count * 0x178);
+  data = varCameraDef;
+  for (; count != 0; count = count - 1) {
+    varCameraDef = data;
+    DB_PatchMem_PushAsset(0x44,data);
     Load_Stream(NotAtStart,varCameraDef,0x178);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -9882,7 +9882,7 @@ void __cdecl Load_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar2 = pCVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -9903,14 +9903,14 @@ AnimationStateMachine * __cdecl AllocPostload_AnimationStateMachine(void)
 // 1409223C0  Postload_AnimationStateMachineArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:3672)
 // global varAnimationStateMachine 148db6bd8 HighGlobal AnimationStateMachine * (8)
 
-void __cdecl Postload_AnimationStateMachineArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationStateMachineArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationStateMachine *pAVar1;
   
-  Postload_Stream(param_1,varAnimationStateMachine,param_2 * 0x18);
+  Postload_Stream(streamStart,varAnimationStateMachine,count * 0x18);
   pAVar1 = varAnimationStateMachine;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimationStateMachine = pAVar1;
     Postload_AnimationStateMachine(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -9925,13 +9925,13 @@ void __cdecl Postload_AnimationStateMachineArray(DBStreamStart param_1,ulong64 p
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Load_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x44,varCameraDef);
       Load_Stream(AtStart,varCameraDef,0x178);
       DB_PushStreamPos(8);
@@ -9956,17 +9956,17 @@ void __cdecl Load_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varCameraDef 148db6d88 HighGlobal CameraDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Load_CameraDefPtr(DBStreamStart param_1)
+void __cdecl Load_CameraDefPtr(DBStreamStart streamStart)
 
 {
   CameraDef *pCVar1;
   CameraDef *pCVar2;
-  CameraDef **ppCVar3;
-  uchar *puVar4;
+  CameraDef **cameraDef;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varCameraDefPtr,8);
+  Load_Stream(streamStart,varCameraDefPtr,8);
   DB_PushStreamPos(1);
-  ppCVar3 = varCameraDefPtr;
+  cameraDef = varCameraDefPtr;
   pCVar1 = *varCameraDefPtr;
   if (pCVar1 != (CameraDef *)0x0) {
     if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
@@ -9981,17 +9981,17 @@ void __cdecl Load_CameraDefPtr(DBStreamStart param_1)
     pCVar2 = varCameraDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppCVar3 = (CameraDef *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *cameraDef = (CameraDef *)g_streamPosGlob.pos;
     varCameraDef = (CameraDef *)g_streamPosGlob.pos;
     if (pCVar1 == (CameraDef *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_CameraDef(AtStart);
-    Load_CameraDefAsset(ppCVar3);
+    Load_CameraDefAsset(cameraDef);
     varCameraDef = pCVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(CameraDef **)puVar4 = *ppCVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(CameraDef **)puVar3 = *cameraDef;
     }
     if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -10015,7 +10015,7 @@ void __cdecl Load_CameraDefPtr(DBStreamStart param_1)
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Postload_AnimationStateMachineStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationStateMachineStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationState *pAVar1;
@@ -10028,13 +10028,13 @@ void __cdecl Postload_AnimationStateMachineStream(DBStreamStart param_1,ulong64 
   AnimationAimSet *pAVar8;
   ulonglong uVar9;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0xe70,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimationStateMachine != (AnimationStateMachine *)g_streamPosGlob.pos) {
@@ -10117,7 +10117,7 @@ LAB_1409225e9:
       }
     }
 LAB_1409226a6:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationStateMachine = (AnimationStateMachine *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -10197,7 +10197,7 @@ GfxReflectionProbeRelightingData * __cdecl AllocPostload_GfxReflectionProbeRelig
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeGridArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -10207,14 +10207,14 @@ void __cdecl Load_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
   StreamKey **ppSVar5;
   StreamTreeGrid *pSVar6;
   StreamKey **ppSVar7;
-  StreamTreeGrid *pSVar8;
-  longlong lVar9;
+  StreamTreeGrid *ptr;
+  longlong lVar8;
   
-  Load_Stream(param_1,varStreamTreeGrid,param_2 * 0x58);
-  pSVar8 = varStreamTreeGrid;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeGrid = pSVar8;
-    Load_Stream(NotAtStart,pSVar8,0x58);
+  Load_Stream(streamStart,varStreamTreeGrid,count * 0x58);
+  ptr = varStreamTreeGrid;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeGrid = ptr;
+    Load_Stream(NotAtStart,ptr,0x58);
     pSVar6 = varStreamTreeGrid;
     ppSVar5 = varStreamKeyPtr;
     if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
@@ -10222,11 +10222,11 @@ void __cdecl Load_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pSVar6->cellKeys = (StreamKey **)g_streamPosGlob.pos;
       varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
-      lVar9 = (longlong)
+      lVar8 = (longlong)
               (int)((uint)varStreamTreeGrid->columnCount * (uint)varStreamTreeGrid->rowCount);
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar9 * 8);
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar8 * 8);
       ppSVar7 = varStreamKeyPtr;
-      for (; lVar9 != 0; lVar9 = lVar9 + -1) {
+      for (; lVar8 != 0; lVar8 = lVar8 + -1) {
         varStreamKeyPtr = ppSVar7;
         Load_StreamKeyPtr(NotAtStart);
         ppSVar7 = ppSVar7 + 1;
@@ -10264,7 +10264,7 @@ void __cdecl Load_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
       pSVar6->smodelCollectionIndices = varuint16_t;
       Load_uint16_tArray(AtStart,(ulonglong)varStreamTreeGrid->smodelCollectionIndexCount);
     }
-    pSVar8 = pSVar8 + 1;
+    ptr = ptr + 1;
     varuint16_t = puVar1;
   }
   return;
@@ -10309,7 +10309,7 @@ void __cdecl Load_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_AnimationClass(DBStreamStart param_1)
+void __cdecl Postload_AnimationClass(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
@@ -10322,10 +10322,10 @@ void __cdecl Postload_AnimationClass(DBStreamStart param_1)
   FxCombinedDef *pFVar8;
   
   DB_PatchMem_PostLoad_PushAsset(0x22,varAnimationClass);
-  if (param_1 != (varAnimationClass != (AnimationClass *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimationClass,0x50);
+  if (streamStart != (varAnimationClass != (AnimationClass *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimationClass,0x50);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x50);
   }
   DB_PushStreamPos(8);
@@ -10499,19 +10499,19 @@ LAB_1409214f4:
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Postload_GfxReflectionProbeRelightingDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeRelightingDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   GfxReflectionProbeRelightingData *pGVar2;
-  GfxReflectionProbeRelightingData *pGVar3;
+  GfxReflectionProbeRelightingData *ptr;
   
-  Postload_Stream(param_1,varGfxReflectionProbeRelightingData,param_2 << 5);
-  pGVar3 = varGfxReflectionProbeRelightingData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeRelightingData = pGVar3;
-    if (pGVar3 == (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar3,0x20);
+  Postload_Stream(streamStart,varGfxReflectionProbeRelightingData,count << 5);
+  ptr = varGfxReflectionProbeRelightingData;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeRelightingData = ptr;
+    if (ptr == (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x20);
     }
     pGVar2 = varGfxReflectionProbeRelightingData;
     puVar1 = varushort;
@@ -10520,7 +10520,7 @@ void __cdecl Postload_GfxReflectionProbeRelightingDataArray(DBStreamStart param_
       pGVar2->zones = varushort;
       Postload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
     }
-    pGVar3 = pGVar3 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -10562,7 +10562,7 @@ void __cdecl Postload_GfxReflectionProbeRelightingDataArray(DBStreamStart param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_StreamTreeGridStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -10574,12 +10574,12 @@ void __cdecl Load_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2)
   StreamKey **ppSVar7;
   longlong lVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xe93,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varStreamTreeGrid,0x58);
     pSVar6 = varStreamTreeGrid;
     ppSVar5 = varStreamKeyPtr;
@@ -10645,19 +10645,20 @@ void __cdecl Load_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Postload_GfxReflectionProbeRelightingDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl
+Postload_GfxReflectionProbeRelightingDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   GfxReflectionProbeRelightingData *pGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0xe97,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxReflectionProbeRelightingData !=
@@ -10674,7 +10675,7 @@ void __cdecl Postload_GfxReflectionProbeRelightingDataStream(DBStreamStart param
       pGVar2->zones = varushort;
       Postload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxReflectionProbeRelightingData = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
     varushort = puVar1;
   }
@@ -10690,16 +10691,16 @@ void __cdecl Postload_GfxReflectionProbeRelightingDataStream(DBStreamStart param
 // global varuintptr_t 148db2628 HighGlobal ulong64 * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Postload_streamer_handle_t(DBStreamStart param_1)
+void __cdecl Postload_streamer_handle_t(DBStreamStart streamStart)
 
 {
   ulong64 *puVar1;
   streamer_handle_t *psVar2;
   
-  if (param_1 != (varstreamer_handle_t != (streamer_handle_t *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varstreamer_handle_t,8);
+  if (streamStart != (varstreamer_handle_t != (streamer_handle_t *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varstreamer_handle_t,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   psVar2 = varstreamer_handle_t;
@@ -10722,13 +10723,13 @@ void __cdecl Postload_streamer_handle_t(DBStreamStart param_1)
 // global varGfxReflectionProbeObb 148db6cf8 HighGlobal GfxReflectionProbeObb * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_GfxReflectionProbeObb(DBStreamStart param_1)
+void __cdecl Postload_GfxReflectionProbeObb(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varGfxReflectionProbeObb != (GfxReflectionProbeObb *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxReflectionProbeObb,0x3c);
+  if (streamStart != (varGfxReflectionProbeObb != (GfxReflectionProbeObb *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxReflectionProbeObb,0x3c);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x3c);
     return;
   }
@@ -10767,26 +10768,26 @@ streamer_handle_t * __cdecl AllocPostload_streamer_handle_t(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Load_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CameraDef *pCVar1;
   char **ppcVar2;
   CameraDef *pCVar3;
-  CameraDef **ppCVar4;
-  uchar *puVar5;
-  CameraDef **ppCVar6;
+  CameraDef **cameraDef;
+  uchar *puVar4;
+  CameraDef **ptr;
   
-  Load_Stream(param_1,varCameraDefPtr,param_2 * 8);
-  ppCVar6 = varCameraDefPtr;
+  Load_Stream(streamStart,varCameraDefPtr,count * 8);
+  ptr = varCameraDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCameraDefPtr = ppCVar6;
-    Load_Stream(NotAtStart,ppCVar6,8);
+    varCameraDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(1);
-    ppCVar4 = varCameraDefPtr;
+    cameraDef = varCameraDefPtr;
     pCVar1 = *varCameraDefPtr;
     if (pCVar1 != (CameraDef *)0x0) {
       if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
@@ -10800,11 +10801,11 @@ void __cdecl Load_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       pCVar3 = varCameraDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppCVar4 = (CameraDef *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *cameraDef = (CameraDef *)g_streamPosGlob.pos;
       varCameraDef = (CameraDef *)g_streamPosGlob.pos;
       if (pCVar1 == (CameraDef *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x44,varCameraDef);
       Load_Stream(AtStart,varCameraDef,0x178);
@@ -10815,10 +10816,10 @@ void __cdecl Load_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_CameraDefAsset(ppCVar4);
+      Load_CameraDefAsset(cameraDef);
       varCameraDef = pCVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(CameraDef **)puVar5 = *ppCVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(CameraDef **)puVar4 = *cameraDef;
       }
       if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -10826,8 +10827,8 @@ void __cdecl Load_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14090b577:
     DB_PopStreamPos();
-    ppCVar6 = ppCVar6 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -10838,30 +10839,30 @@ LAB_14090b577:
 // global varuintptr_t 148db2628 HighGlobal ulong64 * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Postload_streamer_handle_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_streamer_handle_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   streamer_handle_t *psVar2;
-  streamer_handle_t *psVar3;
+  streamer_handle_t *ptr;
   
-  Postload_Stream(param_1,varstreamer_handle_t,param_2 * 8);
-  psVar3 = varstreamer_handle_t;
+  Postload_Stream(streamStart,varstreamer_handle_t,count * 8);
+  ptr = varstreamer_handle_t;
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varstreamer_handle_t = psVar3;
-    if (psVar3 == (streamer_handle_t *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,psVar3,8);
+    varstreamer_handle_t = ptr;
+    if (ptr == (streamer_handle_t *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
     }
     psVar2 = varstreamer_handle_t;
     puVar1 = varuintptr_t;
     varuintptr_t = &varstreamer_handle_t->data;
     Postload_uintptr_t(NotAtStart);
     if (psVar2->data != 0) break;
-    psVar3 = psVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
     varuintptr_t = puVar1;
   }
                     /* WARNING: Subroutine does not return */
@@ -10879,27 +10880,27 @@ void __cdecl Postload_streamer_handle_tArray(DBStreamStart param_1,ulong64 param
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Load_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Load_CameraDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CameraDef *pCVar1;
   char **ppcVar2;
   CameraDef *pCVar3;
-  CameraDef **ppCVar4;
-  uchar *puVar5;
+  CameraDef **cameraDef;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0xedd,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCameraDefPtr,8);
     DB_PushStreamPos(1);
-    ppCVar4 = varCameraDefPtr;
+    cameraDef = varCameraDefPtr;
     pCVar1 = *varCameraDefPtr;
     if (pCVar1 != (CameraDef *)0x0) {
       if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
@@ -10913,11 +10914,11 @@ void __cdecl Load_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pCVar3 = varCameraDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppCVar4 = (CameraDef *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *cameraDef = (CameraDef *)g_streamPosGlob.pos;
       varCameraDef = (CameraDef *)g_streamPosGlob.pos;
       if (pCVar1 == (CameraDef *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PushAsset(0x44,varCameraDef);
       Load_Stream(AtStart,varCameraDef,0x178);
@@ -10928,10 +10929,10 @@ void __cdecl Load_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_CameraDefAsset(ppCVar4);
+      Load_CameraDefAsset(cameraDef);
       varCameraDef = pCVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(CameraDef **)puVar5 = *ppCVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(CameraDef **)puVar4 = *cameraDef;
       }
       if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -10939,7 +10940,7 @@ void __cdecl Load_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14090b7a4:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraDefPtr = (CameraDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -10952,19 +10953,19 @@ LAB_14090b7a4:
 // ptradd PTRADD 14c89a340 8 1
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Postload_streamer_handle_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_streamer_handle_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   streamer_handle_t *psVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xee0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varstreamer_handle_t != (streamer_handle_t *)g_streamPosGlob.pos) {
@@ -10984,7 +10985,7 @@ void __cdecl Postload_streamer_handle_tStream(DBStreamStart param_1,ulong64 para
                          "streamer_handle_t\'s need to be 0 in the fastfiles; streamer assigns value at runtime!"
                         );
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varstreamer_handle_t = (streamer_handle_t *)g_streamPosGlob.pos;
     varuintptr_t = puVar1;
   }
@@ -10998,14 +10999,14 @@ void __cdecl Postload_streamer_handle_tStream(DBStreamStart param_1,ulong64 para
 // global varCameraFirstPersonProfileDef 148db6d60 HighGlobal CameraFirstPersonProfileDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_CameraFirstPersonProfileDef(DBStreamStart param_1)
+void __cdecl Postload_CameraFirstPersonProfileDef(DBStreamStart streamStart)
 
 {
-  if (param_1 !=
+  if (streamStart !=
       (varCameraFirstPersonProfileDef != (CameraFirstPersonProfileDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraFirstPersonProfileDef,0x2c);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraFirstPersonProfileDef,0x2c);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x2c);
     return;
   }
@@ -11017,13 +11018,13 @@ void __cdecl Postload_CameraFirstPersonProfileDef(DBStreamStart param_1)
 // global varXPakEntryInfo 148db6ac8 HighGlobal XPakEntryInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_XPakEntryInfo(DBStreamStart param_1)
+void __cdecl Postload_XPakEntryInfo(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varXPakEntryInfo != (XPakEntryInfo *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varXPakEntryInfo,0x20);
+  if (streamStart != (varXPakEntryInfo != (XPakEntryInfo *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varXPakEntryInfo,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
     return;
   }
@@ -11046,10 +11047,10 @@ XPakEntryInfo * __cdecl AllocPostload_XPakEntryInfo(void)
 // 14092AD70  Postload_XPakEntryInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:3860)
 // global varXPakEntryInfo 148db6ac8 HighGlobal XPakEntryInfo * (8)
 
-void __cdecl Postload_XPakEntryInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XPakEntryInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varXPakEntryInfo,param_2 << 5);
+  Postload_Stream(streamStart,varXPakEntryInfo,count << 5);
   return;
 }
 
@@ -11069,10 +11070,10 @@ GfxReflectionProbeObb * __cdecl AllocPostload_GfxReflectionProbeObb(void)
 // 140926530  Postload_GfxReflectionProbeObbArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:3879)
 // global varGfxReflectionProbeObb 148db6cf8 HighGlobal GfxReflectionProbeObb * (8)
 
-void __cdecl Postload_GfxReflectionProbeObbArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeObbArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varGfxReflectionProbeObb,param_2 * 0x3c);
+  Postload_Stream(streamStart,varGfxReflectionProbeObb,count * 0x3c);
   return;
 }
 
@@ -11082,16 +11083,16 @@ void __cdecl Postload_GfxReflectionProbeObbArray(DBStreamStart param_1,ulong64 p
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 32 1
 
-void __cdecl Postload_XPakEntryInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_XPakEntryInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xf2c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varXPakEntryInfo != (XPakEntryInfo *)g_streamPosGlob.pos) {
@@ -11100,7 +11101,7 @@ void __cdecl Postload_XPakEntryInfoStream(DBStreamStart param_1,ulong64 param_2)
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x20);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x20;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varXPakEntryInfo = (XPakEntryInfo *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11140,13 +11141,13 @@ FxGlassDef * __cdecl AllocPostload_FxGlassDef(void)
 // global varStreamKeyBehaviorIndex 148db6ad0 HighGlobal StreamKeyBehaviorIndex * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_StreamKeyBehaviorIndex(DBStreamStart param_1)
+void __cdecl Postload_StreamKeyBehaviorIndex(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varStreamKeyBehaviorIndex != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamKeyBehaviorIndex,1);
+  if (streamStart != (varStreamKeyBehaviorIndex != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamKeyBehaviorIndex,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -11172,14 +11173,14 @@ void __cdecl Postload_StreamKeyBehaviorIndex(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxGlassDef *pFVar1;
   
-  Postload_Stream(param_1,varFxGlassDef,param_2 * 0x78);
+  Postload_Stream(streamStart,varFxGlassDef,count * 0x78);
   pFVar1 = varFxGlassDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxGlassDef = pFVar1;
     Postload_FxGlassDef(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -11193,16 +11194,16 @@ void __cdecl Postload_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 60 1
 
-void __cdecl Postload_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeObbStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0xf3f,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxReflectionProbeObb != (GfxReflectionProbeObb *)g_streamPosGlob.pos) {
@@ -11211,7 +11212,7 @@ void __cdecl Postload_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x3c);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x3c;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxReflectionProbeObb = (GfxReflectionProbeObb *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11226,16 +11227,16 @@ void __cdecl Postload_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Postload_GfxReflectionProbeInstance(DBStreamStart param_1)
+void __cdecl Postload_GfxReflectionProbeInstance(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  if (param_1 !=
+  if (streamStart !=
       (varGfxReflectionProbeInstance != (GfxReflectionProbeInstance *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxReflectionProbeInstance,0x90);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxReflectionProbeInstance,0x90);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x90);
   }
   ppcVar1 = varXString;
@@ -11280,7 +11281,7 @@ void __cdecl Postload_GfxReflectionProbeInstance(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndAliasLookup *pSVar1;
@@ -11288,13 +11289,13 @@ void __cdecl Postload_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xf54,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassDef != (FxGlassDef *)g_streamPosGlob.pos) {
@@ -11330,7 +11331,7 @@ void __cdecl Postload_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
     Postload_SndAliasLookup(NotAtStart);
     varSndAliasLookup = &varFxGlassDef->destroyedQuietSound;
     Postload_SndAliasLookup(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassDef = (FxGlassDef *)g_streamPosGlob.pos;
     varSndAliasLookup = pSVar1;
   }
@@ -11353,10 +11354,10 @@ StreamKeyBehaviorIndex * __cdecl AllocPostload_StreamKeyBehaviorIndex(void)
 // 140927E70  Postload_StreamKeyBehaviorIndexArray  (db_generated/load/impl/archive_impl_stream_db.h:3936)
 // global varStreamKeyBehaviorIndex 148db6ad0 HighGlobal StreamKeyBehaviorIndex * (8)
 
-void __cdecl Postload_StreamKeyBehaviorIndexArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyBehaviorIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varStreamKeyBehaviorIndex,param_2);
+  Postload_Stream(streamStart,varStreamKeyBehaviorIndex,count);
   return;
 }
 
@@ -11365,13 +11366,13 @@ void __cdecl Postload_StreamKeyBehaviorIndexArray(DBStreamStart param_1,ulong64 
 // global varFxGlassDefHandle 148db6c48 HighGlobal uchar * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassDefHandle(DBStreamStart param_1)
+void __cdecl Postload_FxGlassDefHandle(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassDefHandle != g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassDefHandle,1);
+  if (streamStart != (varFxGlassDefHandle != g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassDefHandle,1);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(1);
     return;
   }
@@ -11384,16 +11385,16 @@ void __cdecl Postload_FxGlassDefHandle(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyBehaviorIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0xf78,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamKeyBehaviorIndex != g_streamPosGlob.pos) {
@@ -11402,7 +11403,7 @@ void __cdecl Postload_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamKeyBehaviorIndex = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11424,7 +11425,7 @@ void __cdecl Postload_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Postload_StreamKeyData(DBStreamStart param_1)
+void __cdecl Postload_StreamKeyData(DBStreamStart streamStart)
 
 {
   byte bVar1;
@@ -11438,7 +11439,7 @@ void __cdecl Postload_StreamKeyData(DBStreamStart param_1)
   bVar1 = varStreamKey->flags;
   if ((bVar1 & 2) == 0) {
     varstreamer_handle_t = &varStreamKeyData->dataHandle;
-    Postload_streamer_handle_t(param_1);
+    Postload_streamer_handle_t(streamStart);
     varstreamer_handle_t = psVar3;
     return;
   }
@@ -11510,10 +11511,10 @@ uchar * __cdecl AllocPostload_FxGlassDefHandle(void)
 // 140923F40  Postload_FxGlassDefHandleArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:3984)
 // global varFxGlassDefHandle 148db6c48 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassDefHandleArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassDefHandleArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassDefHandle,param_2);
+  Postload_Stream(streamStart,varFxGlassDefHandle,count);
   return;
 }
 
@@ -11523,16 +11524,16 @@ void __cdecl Postload_FxGlassDefHandleArray(DBStreamStart param_1,ulong64 param_
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 1 1
 
-void __cdecl Postload_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassDefHandleStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xfaa,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassDefHandle != g_streamPosGlob.pos) {
@@ -11541,7 +11542,7 @@ void __cdecl Postload_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(1);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 1;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassDefHandle = g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11554,13 +11555,13 @@ void __cdecl Postload_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param
 // global varFxGlassPiecePlace 148db6c50 HighGlobal FxGlassPiecePlace * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassPiecePlace(DBStreamStart param_1)
+void __cdecl Postload_FxGlassPiecePlace(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassPiecePlace != (FxGlassPiecePlace *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassPiecePlace,0x20);
+  if (streamStart != (varFxGlassPiecePlace != (FxGlassPiecePlace *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassPiecePlace,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
     return;
   }
@@ -11595,10 +11596,10 @@ FxGlassPiecePlace * __cdecl AllocPostload_FxGlassPiecePlace(void)
 // 140923460  Postload_CameraFirstPersonProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:4042)
 // global varCameraFirstPersonProfileDef 148db6d60 HighGlobal CameraFirstPersonProfileDef * (8)
 
-void __cdecl Postload_CameraFirstPersonProfileDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraFirstPersonProfileDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varCameraFirstPersonProfileDef,param_2 * 0x2c);
+  Postload_Stream(streamStart,varCameraFirstPersonProfileDef,count * 0x2c);
   return;
 }
 
@@ -11606,10 +11607,10 @@ void __cdecl Postload_CameraFirstPersonProfileDefArray(DBStreamStart param_1,ulo
 // 140924F70  Postload_FxGlassPiecePlaceArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:4046)
 // global varFxGlassPiecePlace 148db6c50 HighGlobal FxGlassPiecePlace * (8)
 
-void __cdecl Postload_FxGlassPiecePlaceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassPiecePlaceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassPiecePlace,param_2 << 5);
+  Postload_Stream(streamStart,varFxGlassPiecePlace,count << 5);
   return;
 }
 
@@ -11619,16 +11620,16 @@ void __cdecl Postload_FxGlassPiecePlaceArray(DBStreamStart param_1,ulong64 param
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 44 1
 
-void __cdecl Postload_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraFirstPersonProfileDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0xfe2,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCameraFirstPersonProfileDef != (CameraFirstPersonProfileDef *)g_streamPosGlob.pos) {
@@ -11637,7 +11638,7 @@ void __cdecl Postload_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ul
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x2c);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x2c;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraFirstPersonProfileDef = (CameraFirstPersonProfileDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11651,16 +11652,16 @@ void __cdecl Postload_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ul
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 32 1
 
-void __cdecl Postload_FxGlassPiecePlaceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassPiecePlaceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0xfe8,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassPiecePlace != (FxGlassPiecePlace *)g_streamPosGlob.pos) {
@@ -11669,7 +11670,7 @@ void __cdecl Postload_FxGlassPiecePlaceStream(DBStreamStart param_1,ulong64 para
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x20);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x20;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassPiecePlace = (FxGlassPiecePlace *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11682,13 +11683,13 @@ void __cdecl Postload_FxGlassPiecePlaceStream(DBStreamStart param_1,ulong64 para
 // global varCameraOrbitProfileDef 148db6d68 HighGlobal CameraOrbitProfileDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_CameraOrbitProfileDef(DBStreamStart param_1)
+void __cdecl Postload_CameraOrbitProfileDef(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varCameraOrbitProfileDef != (CameraOrbitProfileDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraOrbitProfileDef,0x6c);
+  if (streamStart != (varCameraOrbitProfileDef != (CameraOrbitProfileDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraOrbitProfileDef,0x6c);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x6c);
     return;
   }
@@ -11700,13 +11701,13 @@ void __cdecl Postload_CameraOrbitProfileDef(DBStreamStart param_1)
 // global varFxGlassPieceState 148db6c58 HighGlobal FxGlassPieceState * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassPieceState(DBStreamStart param_1)
+void __cdecl Postload_FxGlassPieceState(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassPieceState != (FxGlassPieceState *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassPieceState,0x20);
+  if (streamStart != (varFxGlassPieceState != (FxGlassPieceState *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassPieceState,0x20);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x20);
     return;
   }
@@ -11729,10 +11730,10 @@ FxGlassPieceState * __cdecl AllocPostload_FxGlassPieceState(void)
 // 140925120  Postload_FxGlassPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:4108)
 // global varFxGlassPieceState 148db6c58 HighGlobal FxGlassPieceState * (8)
 
-void __cdecl Postload_FxGlassPieceStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassPieceStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassPieceState,param_2 << 5);
+  Postload_Stream(streamStart,varFxGlassPieceState,count << 5);
   return;
 }
 
@@ -11742,16 +11743,16 @@ void __cdecl Postload_FxGlassPieceStateArray(DBStreamStart param_1,ulong64 param
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 32 1
 
-void __cdecl Postload_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassPieceStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x1026,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassPieceState != (FxGlassPieceState *)g_streamPosGlob.pos) {
@@ -11760,7 +11761,7 @@ void __cdecl Postload_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 para
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x20);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x20;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassPieceState = (FxGlassPieceState *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11773,13 +11774,13 @@ void __cdecl Postload_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 para
 // global varFxGlassPieceDynamics 148db6c60 HighGlobal FxGlassPieceDynamics * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassPieceDynamics(DBStreamStart param_1)
+void __cdecl Postload_FxGlassPieceDynamics(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassPieceDynamics != (FxGlassPieceDynamics *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassPieceDynamics,0x28);
+  if (streamStart != (varFxGlassPieceDynamics != (FxGlassPieceDynamics *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassPieceDynamics,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
     return;
   }
@@ -11802,10 +11803,10 @@ FxGlassPieceDynamics * __cdecl AllocPostload_FxGlassPieceDynamics(void)
 // 140924DC0  Postload_FxGlassPieceDynamicsArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:4170)
 // global varFxGlassPieceDynamics 148db6c60 HighGlobal FxGlassPieceDynamics * (8)
 
-void __cdecl Postload_FxGlassPieceDynamicsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassPieceDynamicsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassPieceDynamics,param_2 * 0x28);
+  Postload_Stream(streamStart,varFxGlassPieceDynamics,count * 0x28);
   return;
 }
 
@@ -11828,23 +11829,23 @@ GfxReflectionProbeInstance * __cdecl AllocPostload_GfxReflectionProbeInstance(vo
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Postload_GfxReflectionProbeInstanceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeInstanceArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  GfxReflectionProbeInstance *pGVar2;
+  GfxReflectionProbeInstance *ptr;
   
-  Postload_Stream(param_1,varGfxReflectionProbeInstance,param_2 * 0x90);
-  pGVar2 = varGfxReflectionProbeInstance;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeInstance = pGVar2;
-    if (pGVar2 == (GfxReflectionProbeInstance *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar2,0x90);
+  Postload_Stream(streamStart,varGfxReflectionProbeInstance,count * 0x90);
+  ptr = varGfxReflectionProbeInstance;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeInstance = ptr;
+    if (ptr == (GfxReflectionProbeInstance *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x90);
     }
     ppcVar1 = varXString;
     varXString = &varGfxReflectionProbeInstance->livePath;
     Postload_XString(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -11868,16 +11869,16 @@ StreamKeyData * __cdecl AllocPostload_StreamKeyData(void)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 40 1
 
-void __cdecl Postload_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassPieceDynamicsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x1064,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassPieceDynamics != (FxGlassPieceDynamics *)g_streamPosGlob.pos) {
@@ -11886,7 +11887,7 @@ void __cdecl Postload_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 p
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x28);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x28;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassPieceDynamics = (FxGlassPieceDynamics *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -11898,14 +11899,14 @@ void __cdecl Postload_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 p
 // 140928190  Postload_StreamKeyDataArray  (db_generated/load/impl/archive_impl_stream_db.h:4204)
 // global varStreamKeyData 148db6ad8 HighGlobal StreamKeyData * (8)
 
-void __cdecl Postload_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKeyData *pSVar1;
   
-  Postload_Stream(param_1,varStreamKeyData,param_2 * 8);
+  Postload_Stream(streamStart,varStreamKeyData,count * 8);
   pSVar1 = varStreamKeyData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamKeyData = pSVar1;
     Postload_StreamKeyData(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -11918,13 +11919,13 @@ void __cdecl Postload_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
 // global varFxGlassInitPieceState 148db6c68 HighGlobal FxGlassInitPieceState * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassInitPieceState(DBStreamStart param_1)
+void __cdecl Postload_FxGlassInitPieceState(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassInitPieceState != (FxGlassInitPieceState *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassInitPieceState,0x34);
+  if (streamStart != (varFxGlassInitPieceState != (FxGlassInitPieceState *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassInitPieceState,0x34);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x34);
     return;
   }
@@ -11939,18 +11940,18 @@ void __cdecl Postload_FxGlassInitPieceState(DBStreamStart param_1)
 // ptradd PTRADD 14c89a340 144 1
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Postload_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeInstanceStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0x1071,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxReflectionProbeInstance != (GfxReflectionProbeInstance *)g_streamPosGlob.pos) {
@@ -11962,7 +11963,7 @@ void __cdecl Postload_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulo
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x90;
     varXString = &varGfxReflectionProbeInstance->livePath;
     Postload_XString(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxReflectionProbeInstance = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
     varXString = ppcVar1;
   }
@@ -11982,7 +11983,7 @@ void __cdecl Postload_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulo
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Postload_StreamKeyDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -11994,13 +11995,13 @@ void __cdecl Postload_StreamKeyDataStream(DBStreamStart param_1,ulong64 param_2)
   
   pSVar2 = varStreamKeyData;
   psVar3 = varstreamer_handle_t;
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1084,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       varstreamer_handle_t = psVar3;
       varStreamKeyData = pSVar2;
       return;
@@ -12060,7 +12061,7 @@ LAB_14092837f:
       DB_PopStreamPos();
     }
 LAB_140928384:
-    param_2 = param_2 - 1;
+    count = count - 1;
     pSVar2 = (StreamKeyData *)g_streamPosGlob.pos;
     psVar3 = varstreamer_handle_t;
   } while( true );
@@ -12102,17 +12103,17 @@ AnimationClass * __cdecl AllocPostload_AnimationClass(void)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Postload_StreamKey(DBStreamStart param_1)
+void __cdecl Postload_StreamKey(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
   
   DB_PatchMem_PostLoad_PushAsset(0x62,varStreamKey);
-  if (param_1 != (varStreamKey != (StreamKey *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamKey,0x40);
+  if (streamStart != (varStreamKey != (StreamKey *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamKey,0x40);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x40);
   }
   DB_PushStreamPos(8);
@@ -12148,14 +12149,14 @@ void __cdecl Postload_StreamKey(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_AnimationClassArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationClassArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   
-  Postload_Stream(param_1,varAnimationClass,param_2 * 0x50);
+  Postload_Stream(streamStart,varAnimationClass,count * 0x50);
   pAVar1 = varAnimationClass;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimationClass = pAVar1;
     Postload_AnimationClass(NotAtStart);
     pAVar1 = pAVar1 + 1;
@@ -12183,15 +12184,15 @@ void __cdecl Postload_AnimationClassArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_AnimationClassStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationClassStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x10a9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Postload_AnimationClass(AtStart);
     varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
   }
@@ -12219,23 +12220,23 @@ void __cdecl Postload_AnimationClassStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_AnimationClassPtr(DBStreamStart param_1)
+void __cdecl Postload_AnimationClassPtr(DBStreamStart streamStart)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
-  AnimationClass **ppAVar3;
-  uchar *puVar4;
+  AnimationClass **animClass;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varAnimationClassPtr != (AnimationClass **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varAnimationClassPtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varAnimationClassPtr != (AnimationClass **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varAnimationClassPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppAVar3 = varAnimationClassPtr;
+  animClass = varAnimationClassPtr;
   pAVar1 = *varAnimationClassPtr;
   if (pAVar1 != (AnimationClass *)0x0) {
     if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
@@ -12249,16 +12250,16 @@ void __cdecl Postload_AnimationClassPtr(DBStreamStart param_1)
     pAVar2 = varAnimationClass;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppAVar3 = (AnimationClass *)g_streamPosGlob.pos;
+    *animClass = (AnimationClass *)g_streamPosGlob.pos;
     varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
     if (pAVar1 == (AnimationClass *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_AnimationClass(AtStart);
-    Load_AnimationClassAsset(ppAVar3);
+    Load_AnimationClassAsset(animClass);
     varAnimationClass = pAVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(AnimationClass **)puVar4 = *ppAVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(AnimationClass **)puVar3 = *animClass;
     }
     if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -12277,16 +12278,17 @@ LAB_140921764:
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Postload_GfxImageReflectionProbe(DBStreamStart param_1)
+void __cdecl Postload_GfxImageReflectionProbe(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
   GfxImageReflectionProbe *pGVar2;
   
-  if (param_1 != (varGfxImageReflectionProbe != (GfxImageReflectionProbe *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxImageReflectionProbe,0x18);
+  if (streamStart != (varGfxImageReflectionProbe != (GfxImageReflectionProbe *)g_streamPosGlob.pos))
+  {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxImageReflectionProbe,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   DB_PushStreamPos(7);
@@ -12349,14 +12351,14 @@ AnimationClass ** __cdecl AllocPostload_AnimationClassPtr(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationClassPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass **ppAVar1;
   
-  Postload_Stream(param_1,varAnimationClassPtr,param_2 * 8);
+  Postload_Stream(streamStart,varAnimationClassPtr,count * 8);
   ppAVar1 = varAnimationClassPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varAnimationClassPtr = ppAVar1;
     Postload_AnimationClassPtr(NotAtStart);
     ppAVar1 = ppAVar1 + 1;
@@ -12386,21 +12388,21 @@ void __cdecl Postload_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_AnimationClassPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_AnimationClassPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
-  AnimationClass **ppAVar3;
-  uchar *puVar4;
+  AnimationClass **animClass;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x1128,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varAnimationClassPtr != (AnimationClass **)g_streamPosGlob.pos) {
@@ -12414,7 +12416,7 @@ void __cdecl Postload_AnimationClassPtrStream(DBStreamStart param_1,ulong64 para
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppAVar3 = varAnimationClassPtr;
+    animClass = varAnimationClassPtr;
     pAVar1 = *varAnimationClassPtr;
     if (pAVar1 != (AnimationClass *)0x0) {
       if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
@@ -12428,17 +12430,17 @@ void __cdecl Postload_AnimationClassPtrStream(DBStreamStart param_1,ulong64 para
       pAVar2 = varAnimationClass;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppAVar3 = (AnimationClass *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *animClass = (AnimationClass *)g_streamPosGlob.pos;
       varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
       if (pAVar1 == (AnimationClass *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_AnimationClass(AtStart);
-      Load_AnimationClassAsset(ppAVar3);
+      Load_AnimationClassAsset(animClass);
       varAnimationClass = pAVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(AnimationClass **)puVar4 = *ppAVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(AnimationClass **)puVar3 = *animClass;
       }
       if (pAVar1 == (AnimationClass *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -12446,7 +12448,7 @@ void __cdecl Postload_AnimationClassPtrStream(DBStreamStart param_1,ulong64 para
     }
 LAB_1409219b5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationClassPtr = (AnimationClass **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -12477,13 +12479,13 @@ FxGlassInitPieceState * __cdecl AllocPostload_FxGlassInitPieceState(void)
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Preload_AnimationAimSet(DBStreamStart param_1)
+void __cdecl Preload_AnimationAimSet(DBStreamStart streamStart)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   
-  Load_Stream(param_1,varAnimationAimSet,0x30);
+  Load_Stream(streamStart,varAnimationAimSet,0x30);
   psVar2 = varscr_string_t;
   varscr_string_t = &varAnimationAimSet->name;
   Preload_scr_string_t(NotAtStart);
@@ -12518,10 +12520,10 @@ void __cdecl Preload_AnimationAimSet(DBStreamStart param_1)
 // 140924C10  Postload_FxGlassInitPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:4412)
 // global varFxGlassInitPieceState 148db6c68 HighGlobal FxGlassInitPieceState * (8)
 
-void __cdecl Postload_FxGlassInitPieceStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassInitPieceStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassInitPieceState,param_2 * 0x34);
+  Postload_Stream(streamStart,varFxGlassInitPieceState,count * 0x34);
   return;
 }
 
@@ -12546,18 +12548,18 @@ StreamKey * __cdecl AllocPostload_StreamKey(void)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Postload_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
-  StreamKey *pSVar3;
+  StreamKey *data;
   
-  Postload_Stream(param_1,varStreamKey,param_2 << 6);
-  pSVar3 = varStreamKey;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamKey = pSVar3;
-    DB_PatchMem_PostLoad_PushAsset(0x62,pSVar3);
+  Postload_Stream(streamStart,varStreamKey,count << 6);
+  data = varStreamKey;
+  for (; count != 0; count = count - 1) {
+    varStreamKey = data;
+    DB_PatchMem_PostLoad_PushAsset(0x62,data);
     if (varStreamKey == (StreamKey *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varStreamKey,0x40);
     }
@@ -12572,7 +12574,7 @@ void __cdecl Postload_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
     varStreamKeyData = pSVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar3 = pSVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -12583,16 +12585,16 @@ void __cdecl Postload_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 52 1
 
-void __cdecl Postload_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassInitPieceStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x1154,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassInitPieceState != (FxGlassInitPieceState *)g_streamPosGlob.pos) {
@@ -12601,7 +12603,7 @@ void __cdecl Postload_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x34);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x34;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassInitPieceState = (FxGlassInitPieceState *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12614,13 +12616,13 @@ void __cdecl Postload_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 
 // global varFxGlassTransientLookup 148db6c70 HighGlobal FxGlassTransientLookup * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassTransientLookup(DBStreamStart param_1)
+void __cdecl Postload_FxGlassTransientLookup(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varFxGlassTransientLookup != (FxGlassTransientLookup *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassTransientLookup,4);
+  if (streamStart != (varFxGlassTransientLookup != (FxGlassTransientLookup *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassTransientLookup,4);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(4);
     return;
   }
@@ -12637,19 +12639,19 @@ void __cdecl Postload_FxGlassTransientLookup(DBStreamStart param_1)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Postload_StreamKeyStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1162,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x62,varStreamKey);
@@ -12670,7 +12672,7 @@ void __cdecl Postload_StreamKeyStream(DBStreamStart param_1,ulong64 param_2)
     varStreamKeyData = pSVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamKey = (StreamKey *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12698,19 +12700,19 @@ GfxImageReflectionProbe * __cdecl AllocPostload_GfxImageReflectionProbe(void)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Postload_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxImageReflectionProbeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   GfxImageReflectionProbe *pGVar2;
-  GfxImageReflectionProbe *pGVar3;
+  GfxImageReflectionProbe *ptr;
   
-  Postload_Stream(param_1,varGfxImageReflectionProbe,param_2 * 0x18);
-  pGVar3 = varGfxImageReflectionProbe;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxImageReflectionProbe = pGVar3;
-    if (pGVar3 == (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar3,0x18);
+  Postload_Stream(streamStart,varGfxImageReflectionProbe,count * 0x18);
+  ptr = varGfxImageReflectionProbe;
+  for (; count != 0; count = count - 1) {
+    varGfxImageReflectionProbe = ptr;
+    if (ptr == (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
     }
     DB_PushStreamPos(7);
     pGVar2 = varGfxImageReflectionProbe;
@@ -12723,7 +12725,7 @@ void __cdecl Postload_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64
     }
     varGfxImagePixelsData = puVar1;
     DB_PopStreamPos();
-    pGVar3 = pGVar3 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -12733,13 +12735,13 @@ void __cdecl Postload_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_StreamKeyPtr(DBStreamStart param_1)
+void __cdecl Postload_StreamKeyPtr(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varStreamKeyPtr != (StreamKey **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamKeyPtr,8);
+  if (streamStart != (varStreamKeyPtr != (StreamKey **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamKeyPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_WalkDataProcessedInPreload();
@@ -12763,20 +12765,20 @@ StreamKey ** __cdecl AllocPostload_StreamKeyPtr(void)
 // global varStreamKeyPtr 148db6ae8 HighGlobal StreamKey * * (8)
 // global g_streamPosGlob unique:10000076 HighGlobal uchar * (8)
 
-void __cdecl Postload_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  StreamKey **ppSVar1;
+  StreamKey **ptr;
   
-  Postload_Stream(param_1,varStreamKeyPtr,param_2 * 8);
-  ppSVar1 = varStreamKeyPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamKeyPtr = ppSVar1;
-    if (ppSVar1 == (StreamKey **)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,ppSVar1,8);
+  Postload_Stream(streamStart,varStreamKeyPtr,count * 8);
+  ptr = varStreamKeyPtr;
+  for (; count != 0; count = count - 1) {
+    varStreamKeyPtr = ptr;
+    if (ptr == (StreamKey **)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
     }
     DB_WalkDataProcessedInPreload();
-    ppSVar1 = ppSVar1 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -12790,19 +12792,19 @@ void __cdecl Postload_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Postload_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxImageReflectionProbeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   GfxImageReflectionProbe *pGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0x1185,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxImageReflectionProbe != (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
@@ -12822,7 +12824,7 @@ void __cdecl Postload_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong6
     }
     varGfxImagePixelsData = puVar1;
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12844,67 +12846,67 @@ void __cdecl Postload_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong6
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Postload_GfxReflectionProbeTransientData(DBStreamStart param_1)
+void __cdecl Postload_GfxReflectionProbeTransientData(DBStreamStart streamStart)
 
 {
-  GfxImageReflectionProbe *pGVar1;
-  ushort *puVar2;
-  uchar *puVar3;
+  GfxImageReflectionProbe *ptr;
+  ushort *puVar1;
+  uchar *puVar2;
+  GfxImageReflectionProbe *pGVar3;
   GfxImageReflectionProbe *pGVar4;
-  GfxImageReflectionProbe *pGVar5;
-  GfxReflectionProbeTransientData *pGVar6;
-  ulonglong uVar7;
+  GfxReflectionProbeTransientData *pGVar5;
+  ulonglong uVar6;
   
-  if (param_1 !=
+  if (streamStart !=
       (varGfxReflectionProbeTransientData != (GfxReflectionProbeTransientData *)g_streamPosGlob.pos)
      ) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxReflectionProbeTransientData,0x18);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxReflectionProbeTransientData,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
-  pGVar6 = varGfxReflectionProbeTransientData;
-  puVar2 = varushort;
+  pGVar5 = varGfxReflectionProbeTransientData;
+  puVar1 = varushort;
   if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
     varushort = AllocPostload_ushort();
-    pGVar6->reflectionProbeInstances = varushort;
+    pGVar5->reflectionProbeInstances = varushort;
     Postload_ushortArray
               (AtStart,(ulonglong)varGfxReflectionProbeTransientData->reflectionProbeInstanceCount);
   }
-  pGVar6 = varGfxReflectionProbeTransientData;
-  pGVar4 = varGfxImageReflectionProbe;
-  varushort = puVar2;
+  pGVar5 = varGfxReflectionProbeTransientData;
+  pGVar3 = varGfxImageReflectionProbe;
+  varushort = puVar1;
   if (varGfxReflectionProbeTransientData->exclusiveProbeBuckets != (GfxImageReflectionProbe *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pGVar6->exclusiveProbeBuckets = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
+    pGVar5->exclusiveProbeBuckets = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
     varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-    uVar7 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
-    pGVar1 = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-    if (uVar7 * 3 != 0) {
-      DB_IncStreamPos(uVar7 * 0x18);
-      pGVar1 = varGfxImageReflectionProbe;
+    uVar6 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
+    ptr = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
+    if (uVar6 * 3 != 0) {
+      DB_IncStreamPos(uVar6 * 0x18);
+      ptr = varGfxImageReflectionProbe;
     }
-    for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-      varGfxImageReflectionProbe = pGVar1;
-      if (pGVar1 == (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar1,0x18);
+    for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      varGfxImageReflectionProbe = ptr;
+      if (ptr == (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
       }
       DB_PushStreamPos(7);
-      pGVar5 = varGfxImageReflectionProbe;
-      puVar3 = varGfxImagePixelsData;
+      pGVar4 = varGfxImageReflectionProbe;
+      puVar2 = varGfxImagePixelsData;
       if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
         varGfxImagePixelsData = AllocPostload_GfxImagePixelsData();
-        pGVar5->pixels = varGfxImagePixelsData;
+        pGVar4->pixels = varGfxImagePixelsData;
         Postload_GfxImagePixelsDataArray(AtStart,(ulonglong)varGfxImageReflectionProbe->totalSize);
-        Load_ImageReflectionProbe(&pGVar5->pixels,varGfxImageReflectionProbe);
+        Load_ImageReflectionProbe(&pGVar4->pixels,varGfxImageReflectionProbe);
       }
-      varGfxImagePixelsData = puVar3;
+      varGfxImagePixelsData = puVar2;
       DB_PopStreamPos();
-      pGVar1 = pGVar1 + 1;
+      ptr = ptr + 1;
     }
   }
-  varGfxImageReflectionProbe = pGVar4;
+  varGfxImageReflectionProbe = pGVar3;
   return;
 }
 
@@ -12914,16 +12916,16 @@ void __cdecl Postload_GfxReflectionProbeTransientData(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000d8 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamKeyPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1198,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamKeyPtr != (StreamKey **)g_streamPosGlob.pos) {
@@ -12933,7 +12935,7 @@ void __cdecl Postload_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_WalkDataProcessedInPreload();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -12958,13 +12960,13 @@ FxGlassTransientLookup * __cdecl AllocPostload_FxGlassTransientLookup(void)
 // global varStreamMtlImgInfo 148db6af0 HighGlobal StreamMtlImgInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_StreamMtlImgInfo(DBStreamStart param_1)
+void __cdecl Postload_StreamMtlImgInfo(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varStreamMtlImgInfo != (StreamMtlImgInfo *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamMtlImgInfo,8);
+  if (streamStart != (varStreamMtlImgInfo != (StreamMtlImgInfo *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamMtlImgInfo,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
     return;
   }
@@ -12975,10 +12977,10 @@ void __cdecl Postload_StreamMtlImgInfo(DBStreamStart param_1)
 // 140925B10  Postload_FxGlassTransientLookupArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:4518)
 // global varFxGlassTransientLookup 148db6c70 HighGlobal FxGlassTransientLookup * (8)
 
-void __cdecl Postload_FxGlassTransientLookupArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassTransientLookupArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varFxGlassTransientLookup,param_2 * 4);
+  Postload_Stream(streamStart,varFxGlassTransientLookup,count * 4);
   return;
 }
 
@@ -12988,16 +12990,16 @@ void __cdecl Postload_FxGlassTransientLookupArray(DBStreamStart param_1,ulong64 
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 4 1
 
-void __cdecl Postload_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassTransientLookupStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x11c0,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassTransientLookup != (FxGlassTransientLookup *)g_streamPosGlob.pos) {
@@ -13006,7 +13008,7 @@ void __cdecl Postload_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(4);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 4;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -13043,7 +13045,7 @@ void __cdecl Postload_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxGlassGlobals(DBStreamStart param_1)
+void __cdecl Postload_FxGlassGlobals(DBStreamStart streamStart)
 
 {
   FxGlassDef *pFVar1;
@@ -13051,13 +13053,13 @@ void __cdecl Postload_FxGlassGlobals(DBStreamStart param_1)
   FxGlassDef *pFVar3;
   FxGlassTransientLookup *pFVar4;
   FxGlassGlobals *pFVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
+  ulong64 size;
+  ulonglong uVar6;
   
-  if (param_1 != (varFxGlassGlobals != (FxGlassGlobals *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassGlobals,0x28);
+  if (streamStart != (varFxGlassGlobals != (FxGlassGlobals *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassGlobals,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
   }
   pFVar5 = varFxGlassGlobals;
@@ -13067,19 +13069,19 @@ void __cdecl Postload_FxGlassGlobals(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pFVar5->defs = (FxGlassDef *)g_streamPosGlob.pos;
     varFxGlassDef = (FxGlassDef *)g_streamPosGlob.pos;
-    uVar7 = (ulonglong)varFxGlassGlobals->defCount;
-    uVar6 = uVar7 * 0x78;
+    uVar6 = (ulonglong)varFxGlassGlobals->defCount;
+    size = uVar6 * 0x78;
     pFVar1 = (FxGlassDef *)g_streamPosGlob.pos;
-    if (uVar6 != 0) {
-      if (0x7fffffff < uVar6) {
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar6);
+      DB_IncStreamPos(size);
       pFVar1 = varFxGlassDef;
     }
-    for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+    for (; uVar6 != 0; uVar6 = uVar6 - 1) {
       varFxGlassDef = pFVar1;
       Postload_FxGlassDef(NotAtStart);
       pFVar1 = pFVar1 + 1;
@@ -13093,14 +13095,14 @@ void __cdecl Postload_FxGlassGlobals(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pFVar5->glassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
     varFxGlassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
-    uVar7 = (ulonglong)varFxGlassGlobals->glassTransientLookupCount << 2;
+    uVar6 = (ulonglong)varFxGlassGlobals->glassTransientLookupCount << 2;
     if ((ulonglong)varFxGlassGlobals->glassTransientLookupCount != 0) {
-      if (0x7fffffff < uVar7) {
+      if (0x7fffffff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar7);
+      DB_IncStreamPos(uVar6);
     }
   }
   varFxGlassTransientLookup = pFVar4;
@@ -13155,18 +13157,18 @@ StreamMtlImgInfo * __cdecl AllocPostload_StreamMtlImgInfo(void)
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Preload_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationAimSetArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
-  AnimationAimSet *pAVar3;
+  AnimationAimSet *ptr;
   
-  Load_Stream(param_1,varAnimationAimSet,param_2 * 0x30);
-  pAVar3 = varAnimationAimSet;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimationAimSet = pAVar3;
-    Load_Stream(NotAtStart,pAVar3,0x30);
+  Load_Stream(streamStart,varAnimationAimSet,count * 0x30);
+  ptr = varAnimationAimSet;
+  for (; count != 0; count = count - 1) {
+    varAnimationAimSet = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     psVar2 = varscr_string_t;
     varscr_string_t = &varAnimationAimSet->name;
     Preload_scr_string_t(NotAtStart);
@@ -13194,7 +13196,7 @@ void __cdecl Preload_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
     }
     varraw_uint64 = puVar1;
     DB_PopStreamPos();
-    pAVar3 = pAVar3 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -13203,10 +13205,10 @@ void __cdecl Preload_AnimationAimSetArray(DBStreamStart param_1,ulong64 param_2)
 // 140928C30  Postload_StreamMtlImgInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:4602)
 // global varStreamMtlImgInfo 148db6af0 HighGlobal StreamMtlImgInfo * (8)
 
-void __cdecl Postload_StreamMtlImgInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamMtlImgInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varStreamMtlImgInfo,param_2 * 8);
+  Postload_Stream(streamStart,varStreamMtlImgInfo,count * 8);
   return;
 }
 
@@ -13225,14 +13227,14 @@ void __cdecl Postload_StreamMtlImgInfoArray(DBStreamStart param_1,ulong64 param_
 // ptradd PTRSUB 148db6bb0 40 1
 // ptradd PTRSUB 148db6bb0 8 1
 
-void __cdecl Preload_AnimationAimSetStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationAimSetStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   scr_string_t *psVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimationAimSet,0x30);
       psVar2 = varscr_string_t;
       varscr_string_t = &varAnimationAimSet->name;
@@ -13276,16 +13278,16 @@ void __cdecl Preload_AnimationAimSetStream(DBStreamStart param_1,ulong64 param_2
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 8 1
 
-void __cdecl Postload_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamMtlImgInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1212,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamMtlImgInfo != (StreamMtlImgInfo *)g_streamPosGlob.pos) {
@@ -13294,7 +13296,7 @@ void __cdecl Postload_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamMtlImgInfo = (StreamMtlImgInfo *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -13306,10 +13308,10 @@ void __cdecl Postload_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param
 // 14092B600  Preload_AnimAliasInfo  (db_generated/load/impl/archive_impl_bg_animstate_db.h:4627)
 // global varAnimAliasInfo 148db6bb8 HighGlobal AnimAliasInfo * (8)
 
-void __cdecl Preload_AnimAliasInfo(DBStreamStart param_1)
+void __cdecl Preload_AnimAliasInfo(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varAnimAliasInfo,8);
+  Load_Stream(streamStart,varAnimAliasInfo,8);
   return;
 }
 
@@ -13336,7 +13338,7 @@ GfxReflectionProbeTransientData * __cdecl AllocPostload_GfxReflectionProbeTransi
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Postload_StreamMtlGroup(DBStreamStart param_1)
+void __cdecl Postload_StreamMtlGroup(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
@@ -13344,10 +13346,10 @@ void __cdecl Postload_StreamMtlGroup(DBStreamStart param_1)
   StreamMtlGroup *pSVar3;
   longlong lVar4;
   
-  if (param_1 != (varStreamMtlGroup != (StreamMtlGroup *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamMtlGroup,0x18);
+  if (streamStart != (varStreamMtlGroup != (StreamMtlGroup *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamMtlGroup,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   ppSVar1 = varStreamKeyPtr;
@@ -13377,14 +13379,14 @@ void __cdecl Postload_StreamMtlGroup(DBStreamStart param_1)
 // 140926DB0  Postload_GfxReflectionProbeTransientDataArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:4642)
 // global varGfxReflectionProbeTransientData 148db6d10 HighGlobal GfxReflectionProbeTransientData * (8)
 
-void __cdecl Postload_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeTransientDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxReflectionProbeTransientData *pGVar1;
   
-  Postload_Stream(param_1,varGfxReflectionProbeTransientData,param_2 * 0x18);
+  Postload_Stream(streamStart,varGfxReflectionProbeTransientData,count * 0x18);
   pGVar1 = varGfxReflectionProbeTransientData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxReflectionProbeTransientData = pGVar1;
     Postload_GfxReflectionProbeTransientData(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -13407,24 +13409,24 @@ void __cdecl Postload_GfxReflectionProbeTransientDataArray(DBStreamStart param_1
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Postload_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxReflectionProbeTransientDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  GfxImageReflectionProbe *pGVar1;
-  ushort *puVar2;
-  uchar *puVar3;
+  GfxImageReflectionProbe *ptr;
+  ushort *puVar1;
+  uchar *puVar2;
+  GfxImageReflectionProbe *pGVar3;
   GfxImageReflectionProbe *pGVar4;
-  GfxImageReflectionProbe *pGVar5;
-  GfxReflectionProbeTransientData *pGVar6;
-  ulonglong uVar7;
+  GfxReflectionProbeTransientData *pGVar5;
+  ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0x123c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varGfxReflectionProbeTransientData != (GfxReflectionProbeTransientData *)g_streamPosGlob.pos
@@ -13433,54 +13435,54 @@ void __cdecl Postload_GfxReflectionProbeTransientDataStream(DBStreamStart param_
     }
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x18);
-    pGVar6 = varGfxReflectionProbeTransientData;
-    puVar2 = varushort;
+    pGVar5 = varGfxReflectionProbeTransientData;
+    puVar1 = varushort;
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x18;
     if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
       varushort = AllocPostload_ushort();
-      pGVar6->reflectionProbeInstances = varushort;
+      pGVar5->reflectionProbeInstances = varushort;
       Postload_ushortArray
                 (AtStart,(ulonglong)varGfxReflectionProbeTransientData->reflectionProbeInstanceCount
                 );
     }
-    pGVar6 = varGfxReflectionProbeTransientData;
-    pGVar4 = varGfxImageReflectionProbe;
-    varushort = puVar2;
+    pGVar5 = varGfxReflectionProbeTransientData;
+    pGVar3 = varGfxImageReflectionProbe;
+    varushort = puVar1;
     if (varGfxReflectionProbeTransientData->exclusiveProbeBuckets != (GfxImageReflectionProbe *)0x0)
     {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pGVar6->exclusiveProbeBuckets = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
+      pGVar5->exclusiveProbeBuckets = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
       varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
-      pGVar1 = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-      if (uVar7 * 3 != 0) {
-        DB_IncStreamPos(uVar7 * 0x18);
-        pGVar1 = varGfxImageReflectionProbe;
+      uVar6 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
+      ptr = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
+      if (uVar6 * 3 != 0) {
+        DB_IncStreamPos(uVar6 * 0x18);
+        ptr = varGfxImageReflectionProbe;
       }
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-        varGfxImageReflectionProbe = pGVar1;
-        if (pGVar1 == (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar1,0x18);
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+        varGfxImageReflectionProbe = ptr;
+        if (ptr == (GfxImageReflectionProbe *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
         }
         DB_PushStreamPos(7);
-        pGVar5 = varGfxImageReflectionProbe;
-        puVar3 = varGfxImagePixelsData;
+        pGVar4 = varGfxImageReflectionProbe;
+        puVar2 = varGfxImagePixelsData;
         if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
           varGfxImagePixelsData = AllocPostload_GfxImagePixelsData();
-          pGVar5->pixels = varGfxImagePixelsData;
+          pGVar4->pixels = varGfxImagePixelsData;
           Postload_GfxImagePixelsDataArray(AtStart,(ulonglong)varGfxImageReflectionProbe->totalSize)
           ;
-          Load_ImageReflectionProbe(&pGVar5->pixels,varGfxImageReflectionProbe);
+          Load_ImageReflectionProbe(&pGVar4->pixels,varGfxImageReflectionProbe);
         }
-        varGfxImagePixelsData = puVar3;
+        varGfxImagePixelsData = puVar2;
         DB_PopStreamPos();
-        pGVar1 = pGVar1 + 1;
+        ptr = ptr + 1;
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varGfxReflectionProbeTransientData = (GfxReflectionProbeTransientData *)g_streamPosGlob.pos;
-    varGfxImageReflectionProbe = pGVar4;
+    varGfxImageReflectionProbe = pGVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.h",0xb5,
@@ -13530,214 +13532,214 @@ void __cdecl Postload_GfxReflectionProbeTransientDataStream(DBStreamStart param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxWorldReflectionProbeData(DBStreamStart param_1)
+void __cdecl Postload_GfxWorldReflectionProbeData(DBStreamStart streamStart)
 
 {
-  GfxReflectionProbe *pGVar1;
-  GfxReflectionProbeRelightingData *pGVar2;
-  GfxReflectionProbeInstance *pGVar3;
-  GfxWrappedRWBuffer *pGVar4;
-  ushort *puVar5;
-  char **ppcVar6;
-  GfxSH3Vec *pGVar7;
-  GfxReflectionProbe *pGVar8;
-  GfxReflectionProbe *pGVar9;
-  GfxReflectionProbeRelightingData *pGVar10;
-  GfxReflectionProbeRelightingData *pGVar11;
-  GfxReflectionProbeInstance *pGVar12;
-  GfxWorldReflectionProbeData *pGVar13;
-  GfxImage **ppGVar14;
-  ulonglong uVar15;
-  GfxWrappedRWBuffer *pGVar16;
-  ulonglong uVar17;
+  GfxReflectionProbe *ptr;
+  GfxReflectionProbeRelightingData *ptr_00;
+  GfxReflectionProbeInstance *ptr_01;
+  GfxWrappedRWBuffer *pGVar1;
+  ushort *puVar2;
+  char **ppcVar3;
+  GfxSH3Vec *pGVar4;
+  GfxReflectionProbe *pGVar5;
+  GfxReflectionProbe *pGVar6;
+  GfxReflectionProbeRelightingData *pGVar7;
+  GfxReflectionProbeRelightingData *pGVar8;
+  GfxReflectionProbeInstance *pGVar9;
+  GfxWorldReflectionProbeData *pGVar10;
+  GfxImage **ppGVar11;
+  ulonglong size;
+  GfxWrappedRWBuffer *buffer;
+  ulonglong uVar12;
   
-  if (param_1 !=
+  if (streamStart !=
       (varGfxWorldReflectionProbeData != (GfxWorldReflectionProbeData *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varGfxWorldReflectionProbeData,0xa8);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varGfxWorldReflectionProbeData,0xa8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0xa8);
   }
-  pGVar13 = varGfxWorldReflectionProbeData;
-  ppGVar14 = varGfxImagePtr;
+  pGVar10 = varGfxWorldReflectionProbeData;
+  ppGVar11 = varGfxImagePtr;
   if (varGfxWorldReflectionProbeData->reflectionProbeImages != (GfxImage **)0x0) {
     varGfxImagePtr = AllocPostload_GfxImagePtr();
-    pGVar13->reflectionProbeImages = varGfxImagePtr;
+    pGVar10->reflectionProbeImages = varGfxImagePtr;
     Postload_GfxImagePtrArray
               (AtStart,(ulonglong)varGfxWorldReflectionProbeData->reflectionProbeCount);
   }
-  pGVar13 = varGfxWorldReflectionProbeData;
+  pGVar10 = varGfxWorldReflectionProbeData;
   if (varGfxWorldReflectionProbeData->reflectionProbeImages_octahedron != (GfxImage **)0x0) {
-    varGfxImagePtr = ppGVar14;
+    varGfxImagePtr = ppGVar11;
     varGfxImagePtr = AllocPostload_GfxImagePtr();
-    pGVar13->reflectionProbeImages_octahedron = varGfxImagePtr;
+    pGVar10->reflectionProbeImages_octahedron = varGfxImagePtr;
     Postload_GfxImagePtrArray
               (AtStart,(ulonglong)varGfxWorldReflectionProbeData->sharedReflectionProbeCount);
   }
-  pGVar13 = varGfxWorldReflectionProbeData;
-  pGVar8 = varGfxReflectionProbe;
+  pGVar10 = varGfxWorldReflectionProbeData;
+  pGVar5 = varGfxReflectionProbe;
   if (varGfxWorldReflectionProbeData->reflectionProbes != (GfxReflectionProbe *)0x0) {
-    varGfxImagePtr = ppGVar14;
+    varGfxImagePtr = ppGVar11;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pGVar13->reflectionProbes = (GfxReflectionProbe *)g_streamPosGlob.pos;
+    pGVar10->reflectionProbes = (GfxReflectionProbe *)g_streamPosGlob.pos;
     varGfxReflectionProbe = (GfxReflectionProbe *)g_streamPosGlob.pos;
-    uVar17 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeCount;
-    ppGVar14 = varGfxImagePtr;
-    pGVar1 = (GfxReflectionProbe *)g_streamPosGlob.pos;
-    if (uVar17 * 3 != 0) {
-      if (0x7fffffff < uVar17 * 0x30) {
+    uVar12 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeCount;
+    ppGVar11 = varGfxImagePtr;
+    ptr = (GfxReflectionProbe *)g_streamPosGlob.pos;
+    if (uVar12 * 3 != 0) {
+      if (0x7fffffff < uVar12 * 0x30) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar17 * 0x30);
-      ppGVar14 = varGfxImagePtr;
-      pGVar1 = varGfxReflectionProbe;
+      DB_IncStreamPos(uVar12 * 0x30);
+      ppGVar11 = varGfxImagePtr;
+      ptr = varGfxReflectionProbe;
     }
-    for (; uVar17 != 0; uVar17 = uVar17 - 1) {
-      varGfxImagePtr = ppGVar14;
-      varGfxReflectionProbe = pGVar1;
-      if (pGVar1 == (GfxReflectionProbe *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar1,0x30);
+    for (; uVar12 != 0; uVar12 = uVar12 - 1) {
+      varGfxImagePtr = ppGVar11;
+      varGfxReflectionProbe = ptr;
+      if (ptr == (GfxReflectionProbe *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x30);
       }
-      ppcVar6 = varXString;
+      ppcVar3 = varXString;
       varXString = &varGfxReflectionProbe->livePath;
       Postload_XString(NotAtStart);
-      pGVar9 = varGfxReflectionProbe;
-      puVar5 = varushort;
-      varXString = ppcVar6;
+      pGVar6 = varGfxReflectionProbe;
+      puVar2 = varushort;
+      varXString = ppcVar3;
       if (varGfxReflectionProbe->probeInstances != (ushort *)0x0) {
         varushort = AllocPostload_ushort();
-        pGVar9->probeInstances = varushort;
+        pGVar6->probeInstances = varushort;
         Postload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbe->probeInstanceCount);
       }
-      varushort = puVar5;
-      ppGVar14 = varGfxImagePtr;
-      pGVar1 = pGVar1 + 1;
+      varushort = puVar2;
+      ppGVar11 = varGfxImagePtr;
+      ptr = ptr + 1;
     }
   }
   varGfxImagePtr = &varGfxWorldReflectionProbeData->reflectionProbeArrayImage;
-  varGfxReflectionProbe = pGVar8;
+  varGfxReflectionProbe = pGVar5;
   Postload_GfxImagePtr(NotAtStart);
   varGfxImagePtr = &varGfxWorldReflectionProbeData->reflectionProbeArrayImage_octahedron;
   Postload_GfxImagePtr(NotAtStart);
-  pGVar13 = varGfxWorldReflectionProbeData;
-  pGVar10 = varGfxReflectionProbeRelightingData;
-  varGfxImagePtr = ppGVar14;
+  pGVar10 = varGfxWorldReflectionProbeData;
+  pGVar7 = varGfxReflectionProbeRelightingData;
+  varGfxImagePtr = ppGVar11;
   if (varGfxWorldReflectionProbeData->probeRelightingData != (GfxReflectionProbeRelightingData *)0x0
      ) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pGVar13->probeRelightingData = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
+    pGVar10->probeRelightingData = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
     varGfxReflectionProbeRelightingData = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
-    uVar17 = (ulonglong)varGfxWorldReflectionProbeData->probeRelightingCount;
-    pGVar2 = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
-    if (uVar17 != 0) {
-      if (0x7fffffff < uVar17 << 5) {
+    uVar12 = (ulonglong)varGfxWorldReflectionProbeData->probeRelightingCount;
+    ptr_00 = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
+    if (uVar12 != 0) {
+      if (0x7fffffff < uVar12 << 5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar17 << 5);
-      pGVar2 = varGfxReflectionProbeRelightingData;
+      DB_IncStreamPos(uVar12 << 5);
+      ptr_00 = varGfxReflectionProbeRelightingData;
     }
-    for (; uVar17 != 0; uVar17 = uVar17 - 1) {
-      varGfxReflectionProbeRelightingData = pGVar2;
-      if (pGVar2 == (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar2,0x20);
+    for (; uVar12 != 0; uVar12 = uVar12 - 1) {
+      varGfxReflectionProbeRelightingData = ptr_00;
+      if (ptr_00 == (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr_00,0x20);
       }
-      pGVar11 = varGfxReflectionProbeRelightingData;
-      puVar5 = varushort;
+      pGVar8 = varGfxReflectionProbeRelightingData;
+      puVar2 = varushort;
       if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
         varushort = AllocPostload_ushort();
-        pGVar11->zones = varushort;
+        pGVar8->zones = varushort;
         Postload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
       }
-      varushort = puVar5;
-      pGVar2 = pGVar2 + 1;
+      varushort = puVar2;
+      ptr_00 = ptr_00 + 1;
     }
   }
-  pGVar13 = varGfxWorldReflectionProbeData;
-  ppGVar14 = varGfxImagePtr;
-  varGfxReflectionProbeRelightingData = pGVar10;
+  pGVar10 = varGfxWorldReflectionProbeData;
+  ppGVar11 = varGfxImagePtr;
+  varGfxReflectionProbeRelightingData = pGVar7;
   if (varGfxWorldReflectionProbeData->reflectionProbeGBufferImages != (GfxImage **)0x0) {
     varGfxImagePtr = AllocPostload_GfxImagePtr();
-    pGVar13->reflectionProbeGBufferImages = varGfxImagePtr;
+    pGVar10->reflectionProbeGBufferImages = varGfxImagePtr;
     Postload_GfxImagePtrArray
               (AtStart,(ulonglong)varGfxWorldReflectionProbeData->reflectionProbeGBufferImageCount);
   }
-  pGVar13 = varGfxWorldReflectionProbeData;
+  pGVar10 = varGfxWorldReflectionProbeData;
   if (varGfxWorldReflectionProbeData->reflectionProbeGBufferImages_octahedron != (GfxImage **)0x0) {
-    varGfxImagePtr = ppGVar14;
+    varGfxImagePtr = ppGVar11;
     varGfxImagePtr = AllocPostload_GfxImagePtr();
-    pGVar13->reflectionProbeGBufferImages_octahedron = varGfxImagePtr;
+    pGVar10->reflectionProbeGBufferImages_octahedron = varGfxImagePtr;
     Postload_GfxImagePtrArray
               (AtStart,(ulonglong)varGfxWorldReflectionProbeData->reflectionProbeGBufferImageCount);
   }
-  pGVar13 = varGfxWorldReflectionProbeData;
-  pGVar12 = varGfxReflectionProbeInstance;
-  varGfxImagePtr = ppGVar14;
+  pGVar10 = varGfxWorldReflectionProbeData;
+  pGVar9 = varGfxReflectionProbeInstance;
+  varGfxImagePtr = ppGVar11;
   if (varGfxWorldReflectionProbeData->reflectionProbeInstances != (GfxReflectionProbeInstance *)0x0)
   {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pGVar13->reflectionProbeInstances = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
+    pGVar10->reflectionProbeInstances = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
     varGfxReflectionProbeInstance = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
-    uVar17 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeInstanceCount;
-    pGVar3 = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
-    if (uVar17 * 9 != 0) {
-      if (0x7fffffff < uVar17 * 0x90) {
+    uVar12 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeInstanceCount;
+    ptr_01 = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
+    if (uVar12 * 9 != 0) {
+      if (0x7fffffff < uVar12 * 0x90) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar17 * 0x90);
-      pGVar3 = varGfxReflectionProbeInstance;
+      DB_IncStreamPos(uVar12 * 0x90);
+      ptr_01 = varGfxReflectionProbeInstance;
     }
-    for (; uVar17 != 0; uVar17 = uVar17 - 1) {
-      varGfxReflectionProbeInstance = pGVar3;
-      if (pGVar3 == (GfxReflectionProbeInstance *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pGVar3,0x90);
+    for (; uVar12 != 0; uVar12 = uVar12 - 1) {
+      varGfxReflectionProbeInstance = ptr_01;
+      if (ptr_01 == (GfxReflectionProbeInstance *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr_01,0x90);
       }
-      ppcVar6 = varXString;
+      ppcVar3 = varXString;
       varXString = &varGfxReflectionProbeInstance->livePath;
       Postload_XString(NotAtStart);
-      varXString = ppcVar6;
-      pGVar3 = pGVar3 + 1;
+      varXString = ppcVar3;
+      ptr_01 = ptr_01 + 1;
     }
   }
-  varGfxReflectionProbeInstance = pGVar12;
+  varGfxReflectionProbeInstance = pGVar9;
   DB_PushStreamPos(7);
-  pGVar13 = varGfxWorldReflectionProbeData;
-  pGVar7 = varGfxSH3Vec;
+  pGVar10 = varGfxWorldReflectionProbeData;
+  pGVar4 = varGfxSH3Vec;
   if (varGfxWorldReflectionProbeData->reflectionProbeSH != (GfxSH3Vec *)0x0) {
     DB_PatchMem_FixStreamAlignment(0x3f);
     DB_CheckCanIncStreamPos(0);
-    pGVar13->reflectionProbeSH = (GfxSH3Vec *)g_streamPosGlob.pos;
+    pGVar10->reflectionProbeSH = (GfxSH3Vec *)g_streamPosGlob.pos;
     varGfxSH3Vec = (GfxSH3Vec *)g_streamPosGlob.pos;
-    uVar17 = (ulonglong)(varGfxWorldReflectionProbeData->reflectionProbeCount << 2);
-    uVar15 = uVar17 * 0x24;
-    if (uVar17 * 9 != 0) {
-      if (0x7fffffff < uVar15) {
+    uVar12 = (ulonglong)(varGfxWorldReflectionProbeData->reflectionProbeCount << 2);
+    size = uVar12 * 0x24;
+    if (uVar12 * 9 != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar15);
+      DB_IncStreamPos(size);
     }
   }
-  varGfxSH3Vec = pGVar7;
+  varGfxSH3Vec = pGVar4;
   DB_PopStreamPos();
-  pGVar4 = varGfxWrappedRWBuffer;
-  pGVar16 = &varGfxWorldReflectionProbeData->reflectionProbeSHBuffer;
-  varGfxWrappedRWBuffer = pGVar16;
+  pGVar1 = varGfxWrappedRWBuffer;
+  buffer = &varGfxWorldReflectionProbeData->reflectionProbeSHBuffer;
+  varGfxWrappedRWBuffer = buffer;
   Postload_GfxWrappedRWBuffer(NotAtStart);
   Load_GfxWrappedBuffer
-            (pGVar16,GfxWrappedBuffer_Structured,0x24,
+            (buffer,GfxWrappedBuffer_Structured,0x24,
              varGfxWorldReflectionProbeData->reflectionProbeCount << 2,
              varGfxWorldReflectionProbeData->reflectionProbeSH,"reflectionProbeSHBuffer",0);
-  varGfxWrappedRWBuffer = pGVar4;
+  varGfxWrappedRWBuffer = pGVar1;
   return;
 }
 
@@ -13757,10 +13759,10 @@ AnimAliasInfo * __cdecl AllocPreload_AnimAliasInfo(void)
 // 14092B620  Preload_AnimAliasInfoArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:4691)
 // global varAnimAliasInfo 148db6bb8 HighGlobal AnimAliasInfo * (8)
 
-void __cdecl Preload_AnimAliasInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimAliasInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varAnimAliasInfo,param_2 * 8);
+  Load_Stream(streamStart,varAnimAliasInfo,count * 8);
   return;
 }
 
@@ -13810,14 +13812,14 @@ FxGlassGlobals * __cdecl AllocPostload_FxGlassGlobals(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassGlobalsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxGlassGlobals *pFVar1;
   
-  Postload_Stream(param_1,varFxGlassGlobals,param_2 * 0x28);
+  Postload_Stream(streamStart,varFxGlassGlobals,count * 0x28);
   pFVar1 = varFxGlassGlobals;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxGlassGlobals = pFVar1;
     Postload_FxGlassGlobals(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -13830,11 +13832,11 @@ void __cdecl Postload_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
 // global varAnimAliasInfo unique:1000007c HighGlobal AnimAliasInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimAliasInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimAliasInfo,8);
       varAnimAliasInfo = (AnimAliasInfo *)g_streamPosGlob.pos;
     }
@@ -13855,13 +13857,13 @@ void __cdecl Preload_AnimAliasInfoStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Preload_AnimAlias(DBStreamStart param_1)
+void __cdecl Preload_AnimAlias(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   
-  Load_Stream(param_1,varAnimAlias,0x10);
+  Load_Stream(streamStart,varAnimAlias,0x10);
   psVar1 = varscr_string_t;
   varscr_string_t = &varAnimAlias->aliasName;
   Preload_scr_string_t(NotAtStart);
@@ -13919,7 +13921,7 @@ CameraOrbitProfileDef * __cdecl AllocPostload_CameraOrbitProfileDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   FxGlassDef *pFVar1;
@@ -13927,16 +13929,16 @@ void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2
   FxGlassDef *pFVar3;
   FxGlassTransientLookup *pFVar4;
   FxGlassGlobals *pFVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
+  ulong64 size;
+  ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x127a,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varFxGlassGlobals != (FxGlassGlobals *)g_streamPosGlob.pos) {
@@ -13952,19 +13954,19 @@ void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2
       DB_CheckCanIncStreamPos(0);
       pFVar5->defs = (FxGlassDef *)g_streamPosGlob.pos;
       varFxGlassDef = (FxGlassDef *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varFxGlassGlobals->defCount;
-      uVar6 = uVar7 * 0x78;
+      uVar6 = (ulonglong)varFxGlassGlobals->defCount;
+      size = uVar6 * 0x78;
       pFVar1 = (FxGlassDef *)g_streamPosGlob.pos;
-      if (uVar6 != 0) {
-        if (0x7fffffff < uVar6) {
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar6);
+        DB_IncStreamPos(size);
         pFVar1 = varFxGlassDef;
       }
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
         varFxGlassDef = pFVar1;
         Postload_FxGlassDef(NotAtStart);
         pFVar1 = pFVar1 + 1;
@@ -13978,14 +13980,14 @@ void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2
       DB_CheckCanIncStreamPos(0);
       pFVar5->glassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
       varFxGlassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varFxGlassGlobals->glassTransientLookupCount << 2;
+      uVar6 = (ulonglong)varFxGlassGlobals->glassTransientLookupCount << 2;
       if ((ulonglong)varFxGlassGlobals->glassTransientLookupCount != 0) {
-        if (0x7fffffff < uVar7) {
+        if (0x7fffffff < uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar7);
+        DB_IncStreamPos(uVar6);
       }
     }
     varFxGlassTransientLookup = pFVar4;
@@ -13999,7 +14001,7 @@ void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2
     }
     varfloat = pfVar2;
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varFxGlassGlobals = (FxGlassGlobals *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -14011,10 +14013,10 @@ void __cdecl Postload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2
 // 1409237C0  Postload_CameraOrbitProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:4739)
 // global varCameraOrbitProfileDef 148db6d68 HighGlobal CameraOrbitProfileDef * (8)
 
-void __cdecl Postload_CameraOrbitProfileDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraOrbitProfileDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varCameraOrbitProfileDef,param_2 * 0x6c);
+  Postload_Stream(streamStart,varCameraOrbitProfileDef,count * 0x6c);
   return;
 }
 
@@ -14056,7 +14058,7 @@ void __cdecl Postload_CameraOrbitProfileDefArray(DBStreamStart param_1,ulong64 p
 // ptradd PTRSUB 148db6c80 136 1
 // ptradd PTRSUB 148db6c80 132 1
 
-void __cdecl Postload_FxGlassSystem(DBStreamStart param_1)
+void __cdecl Postload_FxGlassSystem(DBStreamStart streamStart)
 
 {
   float *pfVar1;
@@ -14070,12 +14072,12 @@ void __cdecl Postload_FxGlassSystem(DBStreamStart param_1)
   FxGlassInitPieceState *pFVar9;
   FxGlassSystem *pFVar10;
   ulonglong uVar11;
-  ulong64 uVar12;
+  ulong64 size;
   
-  if (param_1 != (varFxGlassSystem != (FxGlassSystem *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varFxGlassSystem,0x90);
+  if (streamStart != (varFxGlassSystem != (FxGlassSystem *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varFxGlassSystem,0x90);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x90);
   }
   DB_PushStreamPos(4);
@@ -14234,14 +14236,14 @@ void __cdecl Postload_FxGlassSystem(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pFVar10->initPieceStates = (FxGlassInitPieceState *)g_streamPosGlob.pos;
     varFxGlassInitPieceState = (FxGlassInitPieceState *)g_streamPosGlob.pos;
-    uVar12 = (ulonglong)varFxGlassSystem->initPieceCount * 0x34;
-    if (uVar12 != 0) {
-      if (0x7fffffff < uVar12) {
+    size = (ulonglong)varFxGlassSystem->initPieceCount * 0x34;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar12);
+      DB_IncStreamPos(size);
     }
   }
   varFxGlassInitPieceState = pFVar9;
@@ -14254,16 +14256,16 @@ void __cdecl Postload_FxGlassSystem(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 108 1
 
-void __cdecl Postload_CameraOrbitProfileDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraOrbitProfileDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x129b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCameraOrbitProfileDef != (CameraOrbitProfileDef *)g_streamPosGlob.pos) {
@@ -14272,7 +14274,7 @@ void __cdecl Postload_CameraOrbitProfileDefStream(DBStreamStart param_1,ulong64 
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x6c);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x6c;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraOrbitProfileDef = (CameraOrbitProfileDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -14296,14 +14298,14 @@ StreamMtlGroup * __cdecl AllocPostload_StreamMtlGroup(void)
 // 140928950  Postload_StreamMtlGroupArray  (db_generated/load/impl/archive_impl_stream_db.h:4773)
 // global varStreamMtlGroup 148db6af8 HighGlobal StreamMtlGroup * (8)
 
-void __cdecl Postload_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamMtlGroupArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamMtlGroup *pSVar1;
   
-  Postload_Stream(param_1,varStreamMtlGroup,param_2 * 0x18);
+  Postload_Stream(streamStart,varStreamMtlGroup,count * 0x18);
   pSVar1 = varStreamMtlGroup;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamMtlGroup = pSVar1;
     Postload_StreamMtlGroup(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -14316,13 +14318,13 @@ void __cdecl Postload_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
 // global varCameraSentryDroneDef 148db6d70 HighGlobal CameraSentryDroneDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_CameraSentryDroneDef(DBStreamStart param_1)
+void __cdecl Postload_CameraSentryDroneDef(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varCameraSentryDroneDef != (CameraSentryDroneDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraSentryDroneDef,0x28);
+  if (streamStart != (varCameraSentryDroneDef != (CameraSentryDroneDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraSentryDroneDef,0x28);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x28);
     return;
   }
@@ -14341,7 +14343,7 @@ void __cdecl Postload_CameraSentryDroneDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Postload_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamMtlGroupStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
@@ -14349,13 +14351,13 @@ void __cdecl Postload_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2
   StreamMtlGroup *pSVar3;
   longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x12bd,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamMtlGroup != (StreamMtlGroup *)g_streamPosGlob.pos) {
@@ -14384,7 +14386,7 @@ void __cdecl Postload_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2
         DB_IncStreamPos(lVar4 * 8);
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamMtlGroup = (StreamMtlGroup *)g_streamPosGlob.pos;
     varStreamMtlImgInfo = pSVar2;
   }
@@ -14410,13 +14412,13 @@ AnimAlias * __cdecl AllocPreload_AnimAlias(void)
 // global varStreamTreeNodeIndexType 148db6b00 HighGlobal ushort * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_StreamTreeNodeIndexType(DBStreamStart param_1)
+void __cdecl Postload_StreamTreeNodeIndexType(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varStreamTreeNodeIndexType != (ushort *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTreeNodeIndexType,2);
+  if (streamStart != (varStreamTreeNodeIndexType != (ushort *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTreeNodeIndexType,2);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(2);
     return;
   }
@@ -14433,18 +14435,18 @@ void __cdecl Postload_StreamTreeNodeIndexType(DBStreamStart param_1)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Preload_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimAliasArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
-  AnimAlias *pAVar3;
+  AnimAlias *ptr;
   
-  Load_Stream(param_1,varAnimAlias,param_2 << 4);
-  pAVar3 = varAnimAlias;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimAlias = pAVar3;
-    Load_Stream(NotAtStart,pAVar3,0x10);
+  Load_Stream(streamStart,varAnimAlias,count << 4);
+  ptr = varAnimAlias;
+  for (; count != 0; count = count - 1) {
+    varAnimAlias = ptr;
+    Load_Stream(NotAtStart,ptr,0x10);
     psVar1 = varscr_string_t;
     varscr_string_t = &varAnimAlias->aliasName;
     Preload_scr_string_t(NotAtStart);
@@ -14456,7 +14458,7 @@ void __cdecl Preload_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
       varAnimAliasInfo = (AnimAliasInfo *)g_streamPosGlob.pos;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)varAnimAlias->animCount << 3);
     }
-    pAVar3 = pAVar3 + 1;
+    ptr = ptr + 1;
     varAnimAliasInfo = pAVar2;
   }
   return;
@@ -14472,14 +14474,14 @@ void __cdecl Preload_AnimAliasArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bc0 8 1
 // ptradd PTRSUB 148db6bc0 4 1
 
-void __cdecl Preload_AnimAliasStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimAliasStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   AnimAliasInfo *pAVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimAlias,0x10);
       psVar1 = varscr_string_t;
       varscr_string_t = &varAnimAlias->aliasName;
@@ -14518,10 +14520,10 @@ ushort * __cdecl AllocPostload_StreamTreeNodeIndexType(void)
 // 140929920  Postload_StreamTreeNodeIndexTypeArray  (db_generated/load/impl/archive_impl_stream_db.h:4849)
 // global varStreamTreeNodeIndexType 148db6b00 HighGlobal ushort * (8)
 
-void __cdecl Postload_StreamTreeNodeIndexTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeNodeIndexTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varStreamTreeNodeIndexType,param_2 * 2);
+  Postload_Stream(streamStart,varStreamTreeNodeIndexType,count * 2);
   return;
 }
 
@@ -14531,12 +14533,12 @@ void __cdecl Postload_StreamTreeNodeIndexTypeArray(DBStreamStart param_1,ulong64
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Preload_AnimationEntry(DBStreamStart param_1)
+void __cdecl Preload_AnimationEntry(DBStreamStart streamStart)
 
 {
   scr_string_t *psVar1;
   
-  Load_Stream(param_1,varAnimationEntry,8);
+  Load_Stream(streamStart,varAnimationEntry,8);
   psVar1 = varscr_string_t;
   varscr_string_t = &varAnimationEntry->animName;
   Preload_scr_string_t(NotAtStart);
@@ -14550,16 +14552,16 @@ void __cdecl Preload_AnimationEntry(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 2 1
 
-void __cdecl Postload_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeNodeIndexTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1309,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamTreeNodeIndexType != (ushort *)g_streamPosGlob.pos) {
@@ -14568,7 +14570,7 @@ void __cdecl Postload_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong6
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(2);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 2;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeNodeIndexType = (ushort *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -14587,7 +14589,7 @@ void __cdecl Postload_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong6
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Postload_StreamTreeNode(DBStreamStart param_1)
+void __cdecl Postload_StreamTreeNode(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
@@ -14595,10 +14597,10 @@ void __cdecl Postload_StreamTreeNode(DBStreamStart param_1)
   StreamTreeNode *pSVar3;
   longlong lVar4;
   
-  if (param_1 != (varStreamTreeNode != (StreamTreeNode *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTreeNode,0x38);
+  if (streamStart != (varStreamTreeNode != (StreamTreeNode *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTreeNode,0x38);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x38);
   }
   ppSVar1 = varStreamKeyPtr;
@@ -14642,21 +14644,21 @@ AnimationEntry * __cdecl AllocPreload_AnimationEntry(void)
 // global varscr_string_t 148db25f8 HighGlobal scr_string_t * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Preload_AnimationEntryArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationEntryArray(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
-  AnimationEntry *pAVar2;
+  AnimationEntry *ptr;
   
-  Load_Stream(param_1,varAnimationEntry,param_2 * 8);
-  pAVar2 = varAnimationEntry;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varAnimationEntry = pAVar2;
-    Load_Stream(NotAtStart,pAVar2,8);
+  Load_Stream(streamStart,varAnimationEntry,count * 8);
+  ptr = varAnimationEntry;
+  for (; count != 0; count = count - 1) {
+    varAnimationEntry = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     psVar1 = varscr_string_t;
     varscr_string_t = &varAnimationEntry->animName;
     Preload_scr_string_t(NotAtStart);
-    pAVar2 = pAVar2 + 1;
+    ptr = ptr + 1;
     varscr_string_t = psVar1;
   }
   return;
@@ -14669,13 +14671,13 @@ void __cdecl Preload_AnimationEntryArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6bc8 0 1
 
-void __cdecl Preload_AnimationEntryStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationEntryStream(DBStreamStart streamStart,ulong64 count)
 
 {
   scr_string_t *psVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varAnimationEntry,8);
       psVar1 = varscr_string_t;
       varscr_string_t = &varAnimationEntry->animName;
@@ -14708,7 +14710,7 @@ void __cdecl Preload_AnimationEntryStream(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Preload_AnimationState(DBStreamStart param_1)
+void __cdecl Preload_AnimationState(DBStreamStart streamStart)
 
 {
   byte bVar1;
@@ -14718,10 +14720,10 @@ void __cdecl Preload_AnimationState(DBStreamStart param_1)
   AnimAlias *pAVar5;
   AnimationEntry *pAVar6;
   AnimAlias *pAVar7;
-  AnimationEntry *pAVar8;
-  ulonglong uVar9;
+  AnimationEntry *ptr;
+  ulonglong uVar8;
   
-  Load_Stream(param_1,varAnimationState,0x30);
+  Load_Stream(streamStart,varAnimationState,0x30);
   psVar4 = varscr_string_t;
   varscr_string_t = &varAnimationState->name;
   Preload_scr_string_t(NotAtStart);
@@ -14738,16 +14740,16 @@ void __cdecl Preload_AnimationState(DBStreamStart param_1)
     DB_PatchMem_FixStreamAlignment(3);
     DB_CheckCanIncStreamPos(0);
     varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-    uVar9 = (ulonglong)varAnimationState->entryCount;
-    Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
-    pAVar8 = varAnimationEntry;
-    for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-      varAnimationEntry = pAVar8;
-      Load_Stream(NotAtStart,pAVar8,8);
+    uVar8 = (ulonglong)varAnimationState->entryCount;
+    Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 8);
+    ptr = varAnimationEntry;
+    for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      varAnimationEntry = ptr;
+      Load_Stream(NotAtStart,ptr,8);
       psVar4 = varscr_string_t;
       varscr_string_t = &varAnimationEntry->animName;
       Preload_scr_string_t(NotAtStart);
-      pAVar8 = pAVar8 + 1;
+      ptr = ptr + 1;
       varscr_string_t = psVar4;
     }
     varAnimationEntry = pAVar6;
@@ -14772,7 +14774,7 @@ LAB_14092d0e3:
     bVar1 = varAnimationState->aliasCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)bVar1 << 4);
     pAVar7 = varAnimAlias;
-    for (uVar9 = (ulonglong)bVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+    for (uVar8 = (ulonglong)bVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
       varAnimAlias = pAVar7;
       Preload_AnimAlias(NotAtStart);
       pAVar7 = pAVar7 + 1;
@@ -14798,10 +14800,10 @@ CameraSentryDroneDef * __cdecl AllocPostload_CameraSentryDroneDef(void)
 // 140923970  Postload_CameraSentryDroneDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:5022)
 // global varCameraSentryDroneDef 148db6d70 HighGlobal CameraSentryDroneDef * (8)
 
-void __cdecl Postload_CameraSentryDroneDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraSentryDroneDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varCameraSentryDroneDef,param_2 * 0x28);
+  Postload_Stream(streamStart,varCameraSentryDroneDef,count * 0x28);
   return;
 }
 
@@ -14811,16 +14813,16 @@ void __cdecl Postload_CameraSentryDroneDefArray(DBStreamStart param_1,ulong64 pa
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 40 1
 
-void __cdecl Postload_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraSentryDroneDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x13b6,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCameraSentryDroneDef != (CameraSentryDroneDef *)g_streamPosGlob.pos) {
@@ -14829,7 +14831,7 @@ void __cdecl Postload_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 p
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x28);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x28;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraSentryDroneDef = (CameraSentryDroneDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -14842,13 +14844,14 @@ void __cdecl Postload_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 p
 // global varCameraKillCamVehicleDef 148db6d78 HighGlobal CameraKillCamVehicleDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_CameraKillCamVehicleDef(DBStreamStart param_1)
+void __cdecl Postload_CameraKillCamVehicleDef(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varCameraKillCamVehicleDef != (CameraKillCamVehicleDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraKillCamVehicleDef,0x24);
+  if (streamStart != (varCameraKillCamVehicleDef != (CameraKillCamVehicleDef *)g_streamPosGlob.pos))
+  {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraKillCamVehicleDef,0x24);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x24);
     return;
   }
@@ -14871,14 +14874,14 @@ StreamTreeNode * __cdecl AllocPostload_StreamTreeNode(void)
 // 140929850  Postload_StreamTreeNodeArray  (db_generated/load/impl/archive_impl_stream_db.h:5089)
 // global varStreamTreeNode 148db6b08 HighGlobal StreamTreeNode * (8)
 
-void __cdecl Postload_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeNodeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeNode *pSVar1;
   
-  Postload_Stream(param_1,varStreamTreeNode,param_2 * 0x38);
+  Postload_Stream(streamStart,varStreamTreeNode,count * 0x38);
   pSVar1 = varStreamTreeNode;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamTreeNode = pSVar1;
     Postload_StreamTreeNode(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -14898,7 +14901,7 @@ void __cdecl Postload_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Postload_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeNodeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
@@ -14906,13 +14909,13 @@ void __cdecl Postload_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2
   StreamTreeNode *pSVar3;
   longlong lVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x13f9,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamTreeNode != (StreamTreeNode *)g_streamPosGlob.pos) {
@@ -14941,7 +14944,7 @@ void __cdecl Postload_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2
         DB_IncStreamPos(lVar4 * 8);
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeNode = (StreamTreeNode *)g_streamPosGlob.pos;
     varStreamMtlImgInfo = pSVar2;
   }
@@ -14972,7 +14975,7 @@ void __cdecl Postload_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTree(DBStreamStart param_1)
+void __cdecl Postload_StreamTree(DBStreamStart streamStart)
 
 {
   StreamTreeNode *pSVar1;
@@ -14981,13 +14984,13 @@ void __cdecl Postload_StreamTree(DBStreamStart param_1)
   StreamMtlGroup *pSVar4;
   StreamTreeNode *pSVar5;
   StreamTree *pSVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
+  ulong64 size;
+  ulonglong uVar7;
   
-  if (param_1 != (varStreamTree != (StreamTree *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTree,0x60);
+  if (streamStart != (varStreamTree != (StreamTree *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTree,0x60);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x60);
   }
   pSVar6 = varStreamTree;
@@ -14997,19 +15000,19 @@ void __cdecl Postload_StreamTree(DBStreamStart param_1)
     DB_CheckCanIncStreamPos(0);
     pSVar6->nodes = (StreamTreeNode *)g_streamPosGlob.pos;
     varStreamTreeNode = (StreamTreeNode *)g_streamPosGlob.pos;
-    uVar8 = (ulonglong)varStreamTree->nodeCount;
-    uVar7 = uVar8 * 0x38;
+    uVar7 = (ulonglong)varStreamTree->nodeCount;
+    size = uVar7 * 0x38;
     pSVar1 = (StreamTreeNode *)g_streamPosGlob.pos;
-    if (uVar7 != 0) {
-      if (0x7fffffff < uVar7) {
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar7);
+      DB_IncStreamPos(size);
       pSVar1 = varStreamTreeNode;
     }
-    for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+    for (; uVar7 != 0; uVar7 = uVar7 - 1) {
       varStreamTreeNode = pSVar1;
       Postload_StreamTreeNode(NotAtStart);
       pSVar1 = pSVar1 + 1;
@@ -15061,14 +15064,14 @@ GfxWorldReflectionProbeData * __cdecl AllocPostload_GfxWorldReflectionProbeData(
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxWorldReflectionProbeDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxWorldReflectionProbeDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxWorldReflectionProbeData *pGVar1;
   
-  Postload_Stream(param_1,varGfxWorldReflectionProbeData,param_2 * 0xa8);
+  Postload_Stream(streamStart,varGfxWorldReflectionProbeData,count * 0xa8);
   pGVar1 = varGfxWorldReflectionProbeData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxWorldReflectionProbeData = pGVar1;
     Postload_GfxWorldReflectionProbeData(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -15084,15 +15087,15 @@ void __cdecl Postload_GfxWorldReflectionProbeDataArray(DBStreamStart param_1,ulo
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_GfxWorldReflectionProbeDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_GfxWorldReflectionProbeDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0x1443,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Postload_GfxWorldReflectionProbeData(AtStart);
     varGfxWorldReflectionProbeData = (GfxWorldReflectionProbeData *)g_streamPosGlob.pos;
   }
@@ -15103,10 +15106,10 @@ void __cdecl Postload_GfxWorldReflectionProbeDataStream(DBStreamStart param_1,ul
 // 140931290  Preload_GfxSH3Vec  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:5199)
 // global varGfxSH3Vec 148db6ce0 HighGlobal GfxSH3Vec * (8)
 
-void __cdecl Preload_GfxSH3Vec(DBStreamStart param_1)
+void __cdecl Preload_GfxSH3Vec(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGfxSH3Vec,0x24);
+  Load_Stream(streamStart,varGfxSH3Vec,0x24);
   return;
 }
 
@@ -15140,7 +15143,7 @@ AnimationState * __cdecl AllocPreload_AnimationState(void)
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Preload_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -15150,18 +15153,18 @@ void __cdecl Preload_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
   AnimAlias *pAVar5;
   AnimationEntry *pAVar6;
   AnimAlias *pAVar7;
-  AnimationEntry *pAVar8;
-  ulonglong uVar9;
-  AnimationState *pAVar10;
+  AnimationEntry *ptr;
+  ulonglong uVar8;
+  AnimationState *ptr_00;
   
-  Load_Stream(param_1,varAnimationState,param_2 * 0x30);
-  pAVar10 = varAnimationState;
+  Load_Stream(streamStart,varAnimationState,count * 0x30);
+  ptr_00 = varAnimationState;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationState = pAVar10;
-    Load_Stream(NotAtStart,pAVar10,0x30);
+    varAnimationState = ptr_00;
+    Load_Stream(NotAtStart,ptr_00,0x30);
     psVar4 = varscr_string_t;
     varscr_string_t = &varAnimationState->name;
     Preload_scr_string_t(NotAtStart);
@@ -15178,16 +15181,16 @@ void __cdecl Preload_AnimationStateArray(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(3);
       DB_CheckCanIncStreamPos(0);
       varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varAnimationState->entryCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
-      pAVar8 = varAnimationEntry;
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varAnimationEntry = pAVar8;
-        Load_Stream(NotAtStart,pAVar8,8);
+      uVar8 = (ulonglong)varAnimationState->entryCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 8);
+      ptr = varAnimationEntry;
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varAnimationEntry = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         psVar4 = varscr_string_t;
         varscr_string_t = &varAnimationEntry->animName;
         Preload_scr_string_t(NotAtStart);
-        pAVar8 = pAVar8 + 1;
+        ptr = ptr + 1;
         varscr_string_t = psVar4;
       }
       varAnimationEntry = pAVar6;
@@ -15212,14 +15215,14 @@ LAB_14092d3c4:
       bVar1 = varAnimationState->aliasCount;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)bVar1 << 4);
       pAVar7 = varAnimAlias;
-      for (uVar9 = (ulonglong)bVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+      for (uVar8 = (ulonglong)bVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
         varAnimAlias = pAVar7;
         Preload_AnimAlias(NotAtStart);
         pAVar7 = pAVar7 + 1;
       }
     }
-    pAVar10 = pAVar10 + 1;
-    param_2 = param_2 - 1;
+    ptr_00 = ptr_00 + 1;
+    count = count - 1;
     varAnimAlias = pAVar5;
   } while( true );
 }
@@ -15240,10 +15243,10 @@ GfxSH3Vec * __cdecl AllocPreload_GfxSH3Vec(void)
 // 1409312B0  Preload_GfxSH3VecArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:5246)
 // global varGfxSH3Vec 148db6ce0 HighGlobal GfxSH3Vec * (8)
 
-void __cdecl Preload_GfxSH3VecArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxSH3VecArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGfxSH3Vec,param_2 * 0x24);
+  Load_Stream(streamStart,varGfxSH3Vec,count * 0x24);
   return;
 }
 
@@ -15265,7 +15268,7 @@ void __cdecl Preload_GfxSH3VecArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6bd0 40 1
 // ptradd PTRSUB 148db6bd0 18 1
 
-void __cdecl Preload_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -15275,16 +15278,16 @@ void __cdecl Preload_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
   AnimAlias *pAVar5;
   AnimationEntry *pAVar6;
   AnimAlias *pAVar7;
-  AnimationEntry *pAVar8;
-  ulonglong uVar9;
+  AnimationEntry *ptr;
+  ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x1488,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAnimationState,0x30);
@@ -15304,16 +15307,16 @@ void __cdecl Preload_AnimationStateStream(DBStreamStart param_1,ulong64 param_2)
       DB_PatchMem_FixStreamAlignment(3);
       DB_CheckCanIncStreamPos(0);
       varAnimationEntry = (AnimationEntry *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varAnimationState->entryCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 8);
-      pAVar8 = varAnimationEntry;
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
-        varAnimationEntry = pAVar8;
-        Load_Stream(NotAtStart,pAVar8,8);
+      uVar8 = (ulonglong)varAnimationState->entryCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 8);
+      ptr = varAnimationEntry;
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+        varAnimationEntry = ptr;
+        Load_Stream(NotAtStart,ptr,8);
         psVar4 = varscr_string_t;
         varscr_string_t = &varAnimationEntry->animName;
         Preload_scr_string_t(NotAtStart);
-        pAVar8 = pAVar8 + 1;
+        ptr = ptr + 1;
         varscr_string_t = psVar4;
       }
       varAnimationEntry = pAVar6;
@@ -15338,13 +15341,13 @@ LAB_14092dd61:
       bVar1 = varAnimationState->aliasCount;
       Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)bVar1 << 4);
       pAVar7 = varAnimAlias;
-      for (uVar9 = (ulonglong)bVar1; uVar9 != 0; uVar9 = uVar9 - 1) {
+      for (uVar8 = (ulonglong)bVar1; uVar8 != 0; uVar8 = uVar8 - 1) {
         varAnimAlias = pAVar7;
         Preload_AnimAlias(NotAtStart);
         pAVar7 = pAVar7 + 1;
       }
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationState = (AnimationState *)g_streamPosGlob.pos;
     varAnimAlias = pAVar5;
   } while( true );
@@ -15363,7 +15366,7 @@ LAB_14092dd61:
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Preload_AnimationStateMachine(DBStreamStart param_1)
+void __cdecl Preload_AnimationStateMachine(DBStreamStart streamStart)
 
 {
   AnimationState *pAVar1;
@@ -15374,7 +15377,7 @@ void __cdecl Preload_AnimationStateMachine(DBStreamStart param_1)
   AnimationAimSet *pAVar6;
   ulonglong uVar7;
   
-  Load_Stream(param_1,varAnimationStateMachine,0x18);
+  Load_Stream(streamStart,varAnimationStateMachine,0x18);
   psVar3 = varscr_string_t;
   varscr_string_t = &varAnimationStateMachine->name;
   Preload_scr_string_t(NotAtStart);
@@ -15429,11 +15432,11 @@ LAB_14092d614:
 // global varGfxSH3Vec unique:1000007c HighGlobal GfxSH3Vec * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GfxSH3VecStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxSH3VecStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxSH3Vec,0x24);
       varGfxSH3Vec = (GfxSH3Vec *)g_streamPosGlob.pos;
     }
@@ -15460,10 +15463,10 @@ CameraKillCamVehicleDef * __cdecl AllocPostload_CameraKillCamVehicleDef(void)
 // 140923610  Postload_CameraKillCamVehicleDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:5282)
 // global varCameraKillCamVehicleDef 148db6d78 HighGlobal CameraKillCamVehicleDef * (8)
 
-void __cdecl Postload_CameraKillCamVehicleDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraKillCamVehicleDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varCameraKillCamVehicleDef,param_2 * 0x24);
+  Postload_Stream(streamStart,varCameraKillCamVehicleDef,count * 0x24);
   return;
 }
 
@@ -15476,13 +15479,13 @@ void __cdecl Postload_CameraKillCamVehicleDefArray(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Preload_GfxReflectionProbe(DBStreamStart param_1)
+void __cdecl Preload_GfxReflectionProbe(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   
-  Load_Stream(param_1,varGfxReflectionProbe,0x30);
+  Load_Stream(streamStart,varGfxReflectionProbe,0x30);
   ppcVar2 = varXString;
   varXString = &varGfxReflectionProbe->livePath;
   Preload_XString(NotAtStart);
@@ -15502,16 +15505,16 @@ void __cdecl Preload_GfxReflectionProbe(DBStreamStart param_1)
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 36 1
 
-void __cdecl Postload_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraKillCamVehicleDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x14ba,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCameraKillCamVehicleDef != (CameraKillCamVehicleDef *)g_streamPosGlob.pos) {
@@ -15520,7 +15523,7 @@ void __cdecl Postload_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong6
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x24);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x24;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraKillCamVehicleDef = (CameraKillCamVehicleDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -15533,13 +15536,13 @@ void __cdecl Postload_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong6
 // global varCameraTransitionDef 148db6d80 HighGlobal CameraTransitionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_CameraTransitionDef(DBStreamStart param_1)
+void __cdecl Postload_CameraTransitionDef(DBStreamStart streamStart)
 
 {
-  if (param_1 != (varCameraTransitionDef != (CameraTransitionDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraTransitionDef,0x18);
+  if (streamStart != (varCameraTransitionDef != (CameraTransitionDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraTransitionDef,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
     return;
   }
@@ -15562,14 +15565,14 @@ FxGlassSystem * __cdecl AllocPostload_FxGlassSystem(void)
 // 1409259B0  Postload_FxGlassSystemArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:5364)
 // global varFxGlassSystem 148db6c80 HighGlobal FxGlassSystem * (8)
 
-void __cdecl Postload_FxGlassSystemArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassSystemArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxGlassSystem *pFVar1;
   
-  Postload_Stream(param_1,varFxGlassSystem,param_2 * 0x90);
+  Postload_Stream(streamStart,varFxGlassSystem,count * 0x90);
   pFVar1 = varFxGlassSystem;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxGlassSystem = pFVar1;
     Postload_FxGlassSystem(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -15605,14 +15608,14 @@ StreamTree * __cdecl AllocPostload_StreamTree(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTree *pSVar1;
   
-  Postload_Stream(param_1,varStreamTree,param_2 * 0x60);
+  Postload_Stream(streamStart,varStreamTree,count * 0x60);
   pSVar1 = varStreamTree;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamTree = pSVar1;
     Postload_StreamTree(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -15625,15 +15628,15 @@ void __cdecl Postload_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
 // global varFxGlassSystem unique:1000008e HighGlobal FxGlassSystem * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Postload_FxGlassSystemStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_FxGlassSystemStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x150c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Postload_FxGlassSystem(AtStart);
     varFxGlassSystem = (FxGlassSystem *)g_streamPosGlob.pos;
   }
@@ -15644,10 +15647,10 @@ void __cdecl Postload_FxGlassSystemStream(DBStreamStart param_1,ulong64 param_2)
 // 14092F1B0  Preload_FxGlassGeometryData  (db_generated/load/impl/archive_impl_fx_glass_db.h:5400)
 // global varFxGlassGeometryData 148db6c30 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Preload_FxGlassGeometryData(DBStreamStart param_1)
+void __cdecl Preload_FxGlassGeometryData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassGeometryData,4);
+  Load_Stream(streamStart,varFxGlassGeometryData,4);
   return;
 }
 
@@ -15674,7 +15677,7 @@ void __cdecl Preload_FxGlassGeometryData(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeNode *pSVar1;
@@ -15683,16 +15686,16 @@ void __cdecl Postload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
   StreamMtlGroup *pSVar4;
   StreamTreeNode *pSVar5;
   StreamTree *pSVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
+  ulong64 size;
+  ulonglong uVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x151d,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamTree != (StreamTree *)g_streamPosGlob.pos) {
@@ -15708,19 +15711,19 @@ void __cdecl Postload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
       DB_CheckCanIncStreamPos(0);
       pSVar6->nodes = (StreamTreeNode *)g_streamPosGlob.pos;
       varStreamTreeNode = (StreamTreeNode *)g_streamPosGlob.pos;
-      uVar8 = (ulonglong)varStreamTree->nodeCount;
-      uVar7 = uVar8 * 0x38;
+      uVar7 = (ulonglong)varStreamTree->nodeCount;
+      size = uVar7 * 0x38;
       pSVar1 = (StreamTreeNode *)g_streamPosGlob.pos;
-      if (uVar7 != 0) {
-        if (0x7fffffff < uVar7) {
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar7);
+        DB_IncStreamPos(size);
         pSVar1 = varStreamTreeNode;
       }
-      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
         varStreamTreeNode = pSVar1;
         Postload_StreamTreeNode(NotAtStart);
         pSVar1 = pSVar1 + 1;
@@ -15746,7 +15749,7 @@ void __cdecl Postload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
     varStreamMtlGroup = &varStreamTree->largeMtlGroup;
     varGfxImagePtr = ppGVar3;
     Postload_StreamMtlGroup(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTree = (StreamTree *)g_streamPosGlob.pos;
     varStreamMtlGroup = pSVar4;
   }
@@ -15767,17 +15770,17 @@ void __cdecl Postload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverrideImageNode(DBStreamStart param_1)
+void __cdecl Postload_StreamTreeOverrideImageNode(DBStreamStart streamStart)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 !=
+  if (streamStart !=
       (varStreamTreeOverrideImageNode != (StreamTreeOverrideImageNode *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTreeOverrideImageNode,0x18);
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTreeOverrideImageNode,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   pXVar1 = varXHash;
@@ -15819,10 +15822,10 @@ AnimationStateMachine * __cdecl AllocPreload_AnimationStateMachine(void)
 // 14092F1D0  Preload_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:5447)
 // global varFxGlassGeometryData 148db6c30 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Preload_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassGeometryDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassGeometryData,param_2 * 4);
+  Load_Stream(streamStart,varFxGlassGeometryData,count * 4);
   return;
 }
 
@@ -15839,7 +15842,7 @@ void __cdecl Preload_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 para
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Preload_AnimationStateMachineArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationStateMachineArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationState *pAVar1;
@@ -15848,17 +15851,17 @@ void __cdecl Preload_AnimationStateMachineArray(DBStreamStart param_1,ulong64 pa
   AnimationAimSet *pAVar4;
   AnimationState *pAVar5;
   AnimationAimSet *pAVar6;
-  AnimationStateMachine *pAVar7;
-  ulonglong uVar8;
+  AnimationStateMachine *ptr;
+  ulonglong uVar7;
   
-  Load_Stream(param_1,varAnimationStateMachine,param_2 * 0x18);
-  pAVar7 = varAnimationStateMachine;
+  Load_Stream(streamStart,varAnimationStateMachine,count * 0x18);
+  ptr = varAnimationStateMachine;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationStateMachine = pAVar7;
-    Load_Stream(NotAtStart,pAVar7,0x18);
+    varAnimationStateMachine = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     psVar3 = varscr_string_t;
     varscr_string_t = &varAnimationStateMachine->name;
     Preload_scr_string_t(NotAtStart);
@@ -15890,10 +15893,10 @@ LAB_14092d82f:
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varAnimationAimSet = (AnimationAimSet *)g_streamPosGlob.pos;
-      uVar8 = (ulonglong)varAnimationStateMachine->aimSetCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 0x30);
+      uVar7 = (ulonglong)varAnimationStateMachine->aimSetCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x30);
       pAVar6 = varAnimationAimSet;
-      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
+      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
         varAnimationAimSet = pAVar6;
         Preload_AnimationAimSet(NotAtStart);
         pAVar6 = pAVar6 + 1;
@@ -15904,8 +15907,8 @@ LAB_14092d82f:
       }
     }
 LAB_14092d8cf:
-    pAVar7 = pAVar7 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -15942,18 +15945,18 @@ CameraTransitionDef * __cdecl AllocPostload_CameraTransitionDef(void)
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Preload_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   char **ppcVar2;
-  GfxReflectionProbe *pGVar3;
+  GfxReflectionProbe *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbe,param_2 * 0x30);
-  pGVar3 = varGfxReflectionProbe;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbe = pGVar3;
-    Load_Stream(NotAtStart,pGVar3,0x30);
+  Load_Stream(streamStart,varGfxReflectionProbe,count * 0x30);
+  ptr = varGfxReflectionProbe;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbe = ptr;
+    Load_Stream(NotAtStart,ptr,0x30);
     ppcVar2 = varXString;
     varXString = &varGfxReflectionProbe->livePath;
     Preload_XString(NotAtStart);
@@ -15963,7 +15966,7 @@ void __cdecl Preload_GfxReflectionProbeArray(DBStreamStart param_1,ulong64 param
       varushort = AllocPreload_ushort();
       Preload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbe->probeInstanceCount);
     }
-    pGVar3 = pGVar3 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -15989,11 +15992,11 @@ StreamTreeOverrideImageNode * __cdecl AllocPostload_StreamTreeOverrideImageNode(
 // global varFxGlassGeometryData unique:1000007c HighGlobal FxGlassGeometryData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassGeometryDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassGeometryData,4);
       varFxGlassGeometryData = (FxGlassGeometryData *)g_streamPosGlob.pos;
     }
@@ -16008,10 +16011,10 @@ void __cdecl Preload_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 par
 // 140923B20  Postload_CameraTransitionDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:5473)
 // global varCameraTransitionDef 148db6d80 HighGlobal CameraTransitionDef * (8)
 
-void __cdecl Postload_CameraTransitionDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraTransitionDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Postload_Stream(param_1,varCameraTransitionDef,param_2 * 0x18);
+  Postload_Stream(streamStart,varCameraTransitionDef,count * 0x18);
   return;
 }
 
@@ -16028,7 +16031,7 @@ void __cdecl Postload_CameraTransitionDefArray(DBStreamStart param_1,ulong64 par
 // ptradd PTRSUB 148db6bd8 16 1
 // ptradd PTRSUB 148db6bd8 6 1
 
-void __cdecl Preload_AnimationStateMachineStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationStateMachineStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationState *pAVar1;
@@ -16039,13 +16042,13 @@ void __cdecl Preload_AnimationStateMachineStream(DBStreamStart param_1,ulong64 p
   AnimationAimSet *pAVar6;
   ulonglong uVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x1568,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAnimationStateMachine,0x18);
@@ -16094,7 +16097,7 @@ LAB_14092da7c:
       }
     }
 LAB_14092db1c:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationStateMachine = (AnimationStateMachine *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -16111,19 +16114,19 @@ LAB_14092db1c:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeOverrideImageNodeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
-  StreamTreeOverrideImageNode *pSVar3;
+  StreamTreeOverrideImageNode *ptr;
   
-  Postload_Stream(param_1,varStreamTreeOverrideImageNode,param_2 * 0x18);
-  pSVar3 = varStreamTreeOverrideImageNode;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeOverrideImageNode = pSVar3;
-    if (pSVar3 == (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
-      DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar3,0x18);
+  Postload_Stream(streamStart,varStreamTreeOverrideImageNode,count * 0x18);
+  ptr = varStreamTreeOverrideImageNode;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeOverrideImageNode = ptr;
+    if (ptr == (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
+      DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
     }
     pXVar1 = varXHash;
     varXHash = &varStreamTreeOverrideImageNode->srcName;
@@ -16132,7 +16135,7 @@ void __cdecl Postload_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulo
     varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
     varXHash = pXVar1;
     Postload_GfxImagePtr(NotAtStart);
-    pSVar3 = pSVar3 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar2;
   }
   return;
@@ -16142,10 +16145,10 @@ void __cdecl Postload_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulo
 // 140934C90  Preload_raw_FxGlassGeometryData  (db_generated/load/impl/archive_impl_fx_glass_db.h:5486)
 // global varraw_FxGlassGeometryData 148db6c38 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Preload_raw_FxGlassGeometryData(DBStreamStart param_1)
+void __cdecl Preload_raw_FxGlassGeometryData(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varraw_FxGlassGeometryData,4);
+  Load_Stream(streamStart,varraw_FxGlassGeometryData,4);
   return;
 }
 
@@ -16159,14 +16162,14 @@ void __cdecl Preload_raw_FxGlassGeometryData(DBStreamStart param_1)
 // ptradd PTRSUB 148db6ce8 32 1
 // ptradd PTRSUB 148db6ce8 40 1
 
-void __cdecl Preload_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   char **ppcVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbe,0x30);
       ppcVar2 = varXString;
       varXString = &varGfxReflectionProbe->livePath;
@@ -16226,7 +16229,7 @@ void __cdecl Preload_GfxReflectionProbeStream(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_AnimationClass(DBStreamStart param_1)
+void __cdecl Preload_AnimationClass(DBStreamStart streamStart)
 
 {
   AnimationStateMachine *pAVar1;
@@ -16238,7 +16241,7 @@ void __cdecl Preload_AnimationClass(DBStreamStart param_1)
   AnimationStateMachine *pAVar7;
   
   DB_PatchMem_PushAsset(0x22,varAnimationClass);
-  Load_Stream(param_1,varAnimationClass,0x50);
+  Load_Stream(streamStart,varAnimationClass,0x50);
   DB_PushStreamPos(8);
   ppcVar5 = varXString;
   varXString = &varAnimationClass->className;
@@ -16366,16 +16369,16 @@ LAB_14092c089:
 // global g_streamPosGlob unique:100000c7 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 24 1
 
-void __cdecl Postload_CameraTransitionDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraTransitionDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x1579,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCameraTransitionDef != (CameraTransitionDef *)g_streamPosGlob.pos) {
@@ -16384,7 +16387,7 @@ void __cdecl Postload_CameraTransitionDefStream(DBStreamStart param_1,ulong64 pa
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x18);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x18;
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraTransitionDef = (CameraTransitionDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -16411,12 +16414,12 @@ FxGlassGeometryData * __cdecl AllocPreload_raw_FxGlassGeometryData(void)
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Preload_GfxReflectionProbeRelightingData(DBStreamStart param_1)
+void __cdecl Preload_GfxReflectionProbeRelightingData(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   
-  Load_Stream(param_1,varGfxReflectionProbeRelightingData,0x20);
+  Load_Stream(streamStart,varGfxReflectionProbeRelightingData,0x20);
   puVar1 = varushort;
   if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
     varushort = AllocPreload_ushort();
@@ -16439,19 +16442,19 @@ void __cdecl Preload_GfxReflectionProbeRelightingData(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeOverrideImageNodeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1580,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamTreeOverrideImageNode != (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
@@ -16467,7 +16470,7 @@ void __cdecl Postload_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ul
     varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
     varXHash = pXVar1;
     Postload_GfxImagePtr(NotAtStart);
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
     varGfxImagePtr = ppGVar2;
   }
@@ -16483,16 +16486,16 @@ void __cdecl Postload_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ul
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Postload_CameraDef(DBStreamStart param_1)
+void __cdecl Postload_CameraDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PostLoad_PushAsset(0x44,varCameraDef);
-  if (param_1 != (varCameraDef != (CameraDef *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraDef,0x178);
+  if (streamStart != (varCameraDef != (CameraDef *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraDef,0x178);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x178);
   }
   DB_PushStreamPos(8);
@@ -16509,10 +16512,10 @@ void __cdecl Postload_CameraDef(DBStreamStart param_1)
 // 140934CB0  Preload_raw_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:5509)
 // global varraw_FxGlassGeometryData 148db6c38 HighGlobal FxGlassGeometryData * (8)
 
-void __cdecl Preload_raw_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_raw_FxGlassGeometryDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varraw_FxGlassGeometryData,param_2 * 4);
+  Load_Stream(streamStart,varraw_FxGlassGeometryData,count * 4);
   return;
 }
 
@@ -16533,64 +16536,64 @@ void __cdecl Preload_raw_FxGlassGeometryDataArray(DBStreamStart param_1,ulong64 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverride(DBStreamStart param_1)
+void __cdecl Postload_StreamTreeOverride(DBStreamStart streamStart)
 
 {
-  StreamTreeOverrideImageNode *pSVar1;
-  char **ppcVar2;
-  XHash *pXVar3;
-  GfxImage **ppGVar4;
-  StreamTreeOverrideImageNode *pSVar5;
-  StreamTreeOverride *pSVar6;
-  ulonglong uVar7;
+  StreamTreeOverrideImageNode *ptr;
+  char **ppcVar1;
+  XHash *pXVar2;
+  GfxImage **ppGVar3;
+  StreamTreeOverrideImageNode *pSVar4;
+  StreamTreeOverride *pSVar5;
+  ulonglong uVar6;
   
   DB_PatchMem_PostLoad_PushAsset(99,varStreamTreeOverride);
-  if (param_1 != (varStreamTreeOverride != (StreamTreeOverride *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTreeOverride,0x18);
+  if (streamStart != (varStreamTreeOverride != (StreamTreeOverride *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTreeOverride,0x18);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x18);
   }
   DB_PushStreamPos(8);
-  ppcVar2 = varXString;
+  ppcVar1 = varXString;
   varXString = &varStreamTreeOverride->name;
   Postload_XString(NotAtStart);
-  pSVar6 = varStreamTreeOverride;
-  pSVar5 = varStreamTreeOverrideImageNode;
-  varXString = ppcVar2;
+  pSVar5 = varStreamTreeOverride;
+  pSVar4 = varStreamTreeOverrideImageNode;
+  varXString = ppcVar1;
   if (varStreamTreeOverride->imageNodes != (StreamTreeOverrideImageNode *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pSVar6->imageNodes = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
+    pSVar5->imageNodes = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
     varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-    uVar7 = (ulonglong)varStreamTreeOverride->imageNodeCount;
-    pSVar1 = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-    if (uVar7 * 3 != 0) {
-      if (0x7fffffff < uVar7 * 0x18) {
+    uVar6 = (ulonglong)varStreamTreeOverride->imageNodeCount;
+    ptr = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
+    if (uVar6 * 3 != 0) {
+      if (0x7fffffff < uVar6 * 0x18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar7 * 0x18);
-      pSVar1 = varStreamTreeOverrideImageNode;
+      DB_IncStreamPos(uVar6 * 0x18);
+      ptr = varStreamTreeOverrideImageNode;
     }
-    for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-      varStreamTreeOverrideImageNode = pSVar1;
-      if (pSVar1 == (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar1,0x18);
+    for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      varStreamTreeOverrideImageNode = ptr;
+      if (ptr == (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
       }
-      pXVar3 = varXHash;
+      pXVar2 = varXHash;
       varXHash = &varStreamTreeOverrideImageNode->srcName;
       Postload_XHash(NotAtStart);
-      ppGVar4 = varGfxImagePtr;
+      ppGVar3 = varGfxImagePtr;
       varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
-      varXHash = pXVar3;
+      varXHash = pXVar2;
       Postload_GfxImagePtr(NotAtStart);
-      varGfxImagePtr = ppGVar4;
-      pSVar1 = pSVar1 + 1;
+      varGfxImagePtr = ppGVar3;
+      ptr = ptr + 1;
     }
   }
-  varStreamTreeOverrideImageNode = pSVar5;
+  varStreamTreeOverrideImageNode = pSVar4;
   DB_PopStreamPos();
   DB_PatchMem_PopAsset();
   return;
@@ -16601,11 +16604,11 @@ void __cdecl Postload_StreamTreeOverride(DBStreamStart param_1)
 // global varraw_FxGlassGeometryData unique:1000007c HighGlobal FxGlassGeometryData * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_raw_FxGlassGeometryDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varraw_FxGlassGeometryData,4);
       varraw_FxGlassGeometryData = (FxGlassGeometryData *)g_streamPosGlob.pos;
     }
@@ -16649,7 +16652,7 @@ void __cdecl Preload_raw_FxGlassGeometryDataStream(DBStreamStart param_1,ulong64
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxGlassDef(DBStreamStart param_1)
+void __cdecl Preload_FxGlassDef(DBStreamStart streamStart)
 
 {
   SndAliasLookup *pSVar1;
@@ -16657,7 +16660,7 @@ void __cdecl Preload_FxGlassDef(DBStreamStart param_1)
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
   
-  Load_Stream(param_1,varFxGlassDef,0x78);
+  Load_Stream(streamStart,varFxGlassDef,0x78);
   ppPVar2 = varPhysicsAssetPtr;
   varPhysicsAssetPtr = &varFxGlassDef->physicsAsset;
   Preload_PhysicsAssetPtr(NotAtStart);
@@ -16711,14 +16714,14 @@ StreamTreeOverride * __cdecl AllocPostload_StreamTreeOverride(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeOverrideArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
   
-  Postload_Stream(param_1,varStreamTreeOverride,param_2 * 0x18);
+  Postload_Stream(streamStart,varStreamTreeOverride,count * 0x18);
   pSVar1 = varStreamTreeOverride;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamTreeOverride = pSVar1;
     Postload_StreamTreeOverride(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -16744,24 +16747,24 @@ void __cdecl Postload_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeOverrideStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  StreamTreeOverrideImageNode *pSVar1;
-  char **ppcVar2;
-  XHash *pXVar3;
-  GfxImage **ppGVar4;
-  StreamTreeOverrideImageNode *pSVar5;
-  StreamTreeOverride *pSVar6;
-  ulonglong uVar7;
+  StreamTreeOverrideImageNode *ptr;
+  char **ppcVar1;
+  XHash *pXVar2;
+  GfxImage **ppGVar3;
+  StreamTreeOverrideImageNode *pSVar4;
+  StreamTreeOverride *pSVar5;
+  ulonglong uVar6;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1605,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(99,varStreamTreeOverride);
@@ -16772,48 +16775,48 @@ void __cdecl Postload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 par
     DB_CheckCanIncStreamPos(0x18);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x18;
     DB_PushStreamPos(8);
-    ppcVar2 = varXString;
+    ppcVar1 = varXString;
     varXString = &varStreamTreeOverride->name;
     Postload_XString(NotAtStart);
-    pSVar6 = varStreamTreeOverride;
-    pSVar5 = varStreamTreeOverrideImageNode;
-    varXString = ppcVar2;
+    pSVar5 = varStreamTreeOverride;
+    pSVar4 = varStreamTreeOverrideImageNode;
+    varXString = ppcVar1;
     if (varStreamTreeOverride->imageNodes != (StreamTreeOverrideImageNode *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pSVar6->imageNodes = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
+      pSVar5->imageNodes = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
       varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varStreamTreeOverride->imageNodeCount;
-      pSVar1 = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-      if (uVar7 * 3 != 0) {
-        if (0x7fffffff < uVar7 * 0x18) {
+      uVar6 = (ulonglong)varStreamTreeOverride->imageNodeCount;
+      ptr = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
+      if (uVar6 * 3 != 0) {
+        if (0x7fffffff < uVar6 * 0x18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar7 * 0x18);
-        pSVar1 = varStreamTreeOverrideImageNode;
+        DB_IncStreamPos(uVar6 * 0x18);
+        ptr = varStreamTreeOverrideImageNode;
       }
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-        varStreamTreeOverrideImageNode = pSVar1;
-        if (pSVar1 == (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,pSVar1,0x18);
+      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+        varStreamTreeOverrideImageNode = ptr;
+        if (ptr == (StreamTreeOverrideImageNode *)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,0x18);
         }
-        pXVar3 = varXHash;
+        pXVar2 = varXHash;
         varXHash = &varStreamTreeOverrideImageNode->srcName;
         Postload_XHash(NotAtStart);
-        ppGVar4 = varGfxImagePtr;
+        ppGVar3 = varGfxImagePtr;
         varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
-        varXHash = pXVar3;
+        varXHash = pXVar2;
         Postload_GfxImagePtr(NotAtStart);
-        varGfxImagePtr = ppGVar4;
-        pSVar1 = pSVar1 + 1;
+        varGfxImagePtr = ppGVar3;
+        ptr = ptr + 1;
       }
     }
-    varStreamTreeOverrideImageNode = pSVar5;
+    varStreamTreeOverrideImageNode = pSVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -16830,23 +16833,23 @@ void __cdecl Postload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 par
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverridePtr(DBStreamStart param_1)
+void __cdecl Postload_StreamTreeOverridePtr(DBStreamStart streamStart)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
-  StreamTreeOverride **ppSVar3;
-  uchar *puVar4;
+  StreamTreeOverride **treeOverride;
+  uchar *puVar3;
   
-  puVar4 = (uchar *)0x0;
-  if (param_1 != (varStreamTreeOverridePtr != (StreamTreeOverride **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTreeOverridePtr,8);
+  puVar3 = (uchar *)0x0;
+  if (streamStart != (varStreamTreeOverridePtr != (StreamTreeOverride **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTreeOverridePtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppSVar3 = varStreamTreeOverridePtr;
+  treeOverride = varStreamTreeOverridePtr;
   pSVar1 = *varStreamTreeOverridePtr;
   if (pSVar1 != (StreamTreeOverride *)0x0) {
     if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
@@ -16860,16 +16863,16 @@ void __cdecl Postload_StreamTreeOverridePtr(DBStreamStart param_1)
     pSVar2 = varStreamTreeOverride;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppSVar3 = (StreamTreeOverride *)g_streamPosGlob.pos;
+    *treeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
     varStreamTreeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
     if (pSVar1 == (StreamTreeOverride *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Postload_StreamTreeOverride(AtStart);
-    Load_StreamTreeOverrideAsset(ppSVar3);
+    Load_StreamTreeOverrideAsset(treeOverride);
     varStreamTreeOverride = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(StreamTreeOverride **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(StreamTreeOverride **)puVar3 = *treeOverride;
     }
     if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -16899,23 +16902,23 @@ GfxReflectionProbeRelightingData * __cdecl AllocPreload_GfxReflectionProbeReligh
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Preload_GfxReflectionProbeRelightingDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeRelightingDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
-  GfxReflectionProbeRelightingData *pGVar2;
+  GfxReflectionProbeRelightingData *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbeRelightingData,param_2 << 5);
-  pGVar2 = varGfxReflectionProbeRelightingData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeRelightingData = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,0x20);
+  Load_Stream(streamStart,varGfxReflectionProbeRelightingData,count << 5);
+  ptr = varGfxReflectionProbeRelightingData;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeRelightingData = ptr;
+    Load_Stream(NotAtStart,ptr,0x20);
     puVar1 = varushort;
     if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
       varushort = AllocPreload_ushort();
       Preload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
     }
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varushort = puVar1;
   }
   return;
@@ -16944,13 +16947,13 @@ StreamTreeOverride ** __cdecl AllocPostload_StreamTreeOverridePtr(void)
 // ptradd PTRSUB 148db6cf0 24 1
 // ptradd PTRSUB 148db6cf0 6 1
 
-void __cdecl Preload_GfxReflectionProbeRelightingDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeRelightingDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbeRelightingData,0x20);
       puVar1 = varushort;
       if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
@@ -16974,14 +16977,14 @@ void __cdecl Preload_GfxReflectionProbeRelightingDataStream(DBStreamStart param_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeOverridePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride **ppSVar1;
   
-  Postload_Stream(param_1,varStreamTreeOverridePtr,param_2 * 8);
+  Postload_Stream(streamStart,varStreamTreeOverridePtr,count * 8);
   ppSVar1 = varStreamTreeOverridePtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamTreeOverridePtr = ppSVar1;
     Postload_StreamTreeOverridePtr(NotAtStart);
     ppSVar1 = ppSVar1 + 1;
@@ -16993,10 +16996,10 @@ void __cdecl Postload_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 p
 // 140930880  Preload_GfxReflectionProbeObb  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:5747)
 // global varGfxReflectionProbeObb 148db6cf8 HighGlobal GfxReflectionProbeObb * (8)
 
-void __cdecl Preload_GfxReflectionProbeObb(DBStreamStart param_1)
+void __cdecl Preload_GfxReflectionProbeObb(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varGfxReflectionProbeObb,0x3c);
+  Load_Stream(streamStart,varGfxReflectionProbeObb,0x3c);
   return;
 }
 
@@ -17010,21 +17013,21 @@ void __cdecl Preload_GfxReflectionProbeObb(DBStreamStart param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeOverridePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
-  StreamTreeOverride **ppSVar3;
-  uchar *puVar4;
+  StreamTreeOverride **treeOverride;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1684,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamTreeOverridePtr != (StreamTreeOverride **)g_streamPosGlob.pos) {
@@ -17038,7 +17041,7 @@ void __cdecl Postload_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppSVar3 = varStreamTreeOverridePtr;
+    treeOverride = varStreamTreeOverridePtr;
     pSVar1 = *varStreamTreeOverridePtr;
     if (pSVar1 != (StreamTreeOverride *)0x0) {
       if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
@@ -17052,17 +17055,17 @@ void __cdecl Postload_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 
       pSVar2 = varStreamTreeOverride;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamTreeOverride *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *treeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
       varStreamTreeOverride = (StreamTreeOverride *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamTreeOverride *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Postload_StreamTreeOverride(AtStart);
-      Load_StreamTreeOverrideAsset(ppSVar3);
+      Load_StreamTreeOverrideAsset(treeOverride);
       varStreamTreeOverride = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamTreeOverride **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamTreeOverride **)puVar3 = *treeOverride;
       }
       if (pSVar1 == (StreamTreeOverride *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -17070,7 +17073,7 @@ void __cdecl Postload_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 
     }
 LAB_14092a5f5:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeOverridePtr = (StreamTreeOverride **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -17111,87 +17114,87 @@ LAB_14092a5f5:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeGrid(DBStreamStart param_1)
+void __cdecl Postload_StreamTreeGrid(DBStreamStart streamStart)
 
 {
-  ulong64 uVar1;
-  StreamKey **ppSVar2;
-  ushort *puVar3;
-  Material **ppMVar4;
-  XModel **ppXVar5;
-  GfxImage **ppGVar6;
-  StreamKey **ppSVar7;
-  StreamTreeGrid *pSVar8;
-  longlong lVar9;
+  ulong64 size;
+  StreamKey **ptr;
+  ushort *puVar1;
+  Material **ppMVar2;
+  XModel **ppXVar3;
+  GfxImage **ppGVar4;
+  StreamKey **ppSVar5;
+  StreamTreeGrid *pSVar6;
+  longlong lVar7;
   
-  if (param_1 != (varStreamTreeGrid != (StreamTreeGrid *)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varStreamTreeGrid,0x58);
+  if (streamStart != (varStreamTreeGrid != (StreamTreeGrid *)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varStreamTreeGrid,0x58);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(0x58);
   }
-  pSVar8 = varStreamTreeGrid;
-  ppSVar7 = varStreamKeyPtr;
+  pSVar6 = varStreamTreeGrid;
+  ppSVar5 = varStreamKeyPtr;
   if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    pSVar8->cellKeys = (StreamKey **)g_streamPosGlob.pos;
+    pSVar6->cellKeys = (StreamKey **)g_streamPosGlob.pos;
     varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
-    lVar9 = (longlong)
+    lVar7 = (longlong)
             (int)((uint)varStreamTreeGrid->columnCount * (uint)varStreamTreeGrid->rowCount);
-    uVar1 = lVar9 * 8;
-    ppSVar2 = (StreamKey **)g_streamPosGlob.pos;
-    if (uVar1 != 0) {
-      if (0x7fffffff < uVar1) {
+    size = lVar7 * 8;
+    ptr = (StreamKey **)g_streamPosGlob.pos;
+    if (size != 0) {
+      if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                            0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
       }
-      DB_IncStreamPos(uVar1);
-      ppSVar2 = varStreamKeyPtr;
+      DB_IncStreamPos(size);
+      ptr = varStreamKeyPtr;
     }
-    for (; lVar9 != 0; lVar9 = lVar9 + -1) {
-      varStreamKeyPtr = ppSVar2;
-      if (ppSVar2 == (StreamKey **)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(NotAtStart,ppSVar2,8);
+    for (; lVar7 != 0; lVar7 = lVar7 + -1) {
+      varStreamKeyPtr = ptr;
+      if (ptr == (StreamKey **)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
       }
       DB_WalkDataProcessedInPreload();
-      ppSVar2 = ppSVar2 + 1;
+      ptr = ptr + 1;
     }
   }
-  pSVar8 = varStreamTreeGrid;
-  ppMVar4 = varMaterialHandle;
-  varStreamKeyPtr = ppSVar7;
+  pSVar6 = varStreamTreeGrid;
+  ppMVar2 = varMaterialHandle;
+  varStreamKeyPtr = ppSVar5;
   if (varStreamTreeGrid->materials != (Material **)0x0) {
     varMaterialHandle = AllocPostload_MaterialHandle();
-    pSVar8->materials = varMaterialHandle;
+    pSVar6->materials = varMaterialHandle;
     Postload_MaterialHandleArray(AtStart,(ulonglong)varStreamTreeGrid->materialCount);
   }
-  pSVar8 = varStreamTreeGrid;
-  ppGVar6 = varGfxImagePtr;
-  varMaterialHandle = ppMVar4;
+  pSVar6 = varStreamTreeGrid;
+  ppGVar4 = varGfxImagePtr;
+  varMaterialHandle = ppMVar2;
   if (varStreamTreeGrid->images != (GfxImage **)0x0) {
     varGfxImagePtr = AllocPostload_GfxImagePtr();
-    pSVar8->images = varGfxImagePtr;
+    pSVar6->images = varGfxImagePtr;
     Postload_GfxImagePtrArray(AtStart,(ulonglong)varStreamTreeGrid->imageCount);
   }
-  pSVar8 = varStreamTreeGrid;
-  ppXVar5 = varXModelPtr;
-  varGfxImagePtr = ppGVar6;
+  pSVar6 = varStreamTreeGrid;
+  ppXVar3 = varXModelPtr;
+  varGfxImagePtr = ppGVar4;
   if (varStreamTreeGrid->xmodels != (XModel **)0x0) {
     varXModelPtr = AllocPostload_XModelPtr();
-    pSVar8->xmodels = varXModelPtr;
+    pSVar6->xmodels = varXModelPtr;
     Postload_XModelPtrArray(AtStart,(ulonglong)varStreamTreeGrid->xmodelCount);
   }
-  pSVar8 = varStreamTreeGrid;
-  puVar3 = varuint16_t;
-  varXModelPtr = ppXVar5;
+  pSVar6 = varStreamTreeGrid;
+  puVar1 = varuint16_t;
+  varXModelPtr = ppXVar3;
   if (varStreamTreeGrid->smodelCollectionIndices != (ushort *)0x0) {
     varuint16_t = AllocPostload_uint16_t();
-    pSVar8->smodelCollectionIndices = varuint16_t;
+    pSVar6->smodelCollectionIndices = varuint16_t;
     Postload_uint16_tArray(AtStart,(ulonglong)varStreamTreeGrid->smodelCollectionIndexCount);
   }
-  varuint16_t = puVar3;
+  varuint16_t = puVar1;
   return;
 }
 
@@ -17211,10 +17214,10 @@ GfxReflectionProbeObb * __cdecl AllocPreload_GfxReflectionProbeObb(void)
 // 1409308A0  Preload_GfxReflectionProbeObbArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:5880)
 // global varGfxReflectionProbeObb 148db6cf8 HighGlobal GfxReflectionProbeObb * (8)
 
-void __cdecl Preload_GfxReflectionProbeObbArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeObbArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varGfxReflectionProbeObb,param_2 * 0x3c);
+  Load_Stream(streamStart,varGfxReflectionProbeObb,count * 0x3c);
   return;
 }
 
@@ -17223,11 +17226,11 @@ void __cdecl Preload_GfxReflectionProbeObbArray(DBStreamStart param_1,ulong64 pa
 // global varGfxReflectionProbeObb unique:1000007c HighGlobal GfxReflectionProbeObb * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeObbStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbeObb,0x3c);
       varGfxReflectionProbeObb = (GfxReflectionProbeObb *)g_streamPosGlob.pos;
     }
@@ -17244,12 +17247,12 @@ void __cdecl Preload_GfxReflectionProbeObbStream(DBStreamStart param_1,ulong64 p
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Preload_GfxReflectionProbeInstance(DBStreamStart param_1)
+void __cdecl Preload_GfxReflectionProbeInstance(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
-  Load_Stream(param_1,varGfxReflectionProbeInstance,0x90);
+  Load_Stream(streamStart,varGfxReflectionProbeInstance,0x90);
   ppcVar1 = varXString;
   varXString = &varGfxReflectionProbeInstance->livePath;
   Preload_XString(NotAtStart);
@@ -17317,20 +17320,20 @@ FxGlassDef * __cdecl AllocPreload_FxGlassDef(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   SndAliasLookup *pSVar1;
   PhysicsAsset **ppPVar2;
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
-  FxGlassDef *pFVar5;
+  FxGlassDef *ptr;
   
-  Load_Stream(param_1,varFxGlassDef,param_2 * 0x78);
-  pFVar5 = varFxGlassDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxGlassDef = pFVar5;
-    Load_Stream(NotAtStart,pFVar5,0x78);
+  Load_Stream(streamStart,varFxGlassDef,count * 0x78);
+  ptr = varFxGlassDef;
+  for (; count != 0; count = count - 1) {
+    varFxGlassDef = ptr;
+    Load_Stream(NotAtStart,ptr,0x78);
     ppPVar2 = varPhysicsAssetPtr;
     varPhysicsAssetPtr = &varFxGlassDef->physicsAsset;
     Preload_PhysicsAssetPtr(NotAtStart);
@@ -17358,7 +17361,7 @@ void __cdecl Preload_FxGlassDefArray(DBStreamStart param_1,ulong64 param_2)
     Preload_SndAliasLookup(NotAtStart);
     varSndAliasLookup = &varFxGlassDef->destroyedQuietSound;
     Preload_SndAliasLookup(NotAtStart);
-    pFVar5 = pFVar5 + 1;
+    ptr = ptr + 1;
     varSndAliasLookup = pSVar1;
   }
   return;
@@ -17430,7 +17433,7 @@ AnimationClass * __cdecl AllocPreload_AnimationClass(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_AnimationClassArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationClassArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationStateMachine *pAVar1;
@@ -17440,16 +17443,16 @@ void __cdecl Preload_AnimationClassArray(DBStreamStart param_1,ulong64 param_2)
   char **ppcVar5;
   FxCombinedDef *pFVar6;
   AnimationStateMachine *pAVar7;
-  AnimationClass *pAVar8;
+  AnimationClass *data;
   
-  Load_Stream(param_1,varAnimationClass,param_2 * 0x50);
-  pAVar8 = varAnimationClass;
+  Load_Stream(streamStart,varAnimationClass,count * 0x50);
+  data = varAnimationClass;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationClass = pAVar8;
-    DB_PatchMem_PushAsset(0x22,pAVar8);
+    varAnimationClass = data;
+    DB_PatchMem_PushAsset(0x22,data);
     Load_Stream(NotAtStart,varAnimationClass,0x50);
     DB_PushStreamPos(8);
     ppcVar5 = varXString;
@@ -17569,8 +17572,8 @@ LAB_14092c453:
 LAB_14092c4ad:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pAVar8 = pAVar8 + 1;
-    param_2 = param_2 - 1;
+    data = data + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -17608,7 +17611,7 @@ LAB_14092c4ad:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   SndAliasLookup *pSVar1;
@@ -17616,8 +17619,8 @@ void __cdecl Preload_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
   Material **ppMVar3;
   FxCombinedDef *pFVar4;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassDef,0x78);
       ppPVar2 = varPhysicsAssetPtr;
       varPhysicsAssetPtr = &varFxGlassDef->physicsAsset;
@@ -17660,10 +17663,10 @@ void __cdecl Preload_FxGlassDefStream(DBStreamStart param_1,ulong64 param_2)
 // 14092EE70  Preload_FxGlassDefHandle  (db_generated/load/impl/archive_impl_fx_glass_db.h:6006)
 // global varFxGlassDefHandle 148db6c48 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassDefHandle(DBStreamStart param_1)
+void __cdecl Preload_FxGlassDefHandle(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassDefHandle,1);
+  Load_Stream(streamStart,varFxGlassDefHandle,1);
   return;
 }
 
@@ -17706,7 +17709,7 @@ void __cdecl Preload_FxGlassDefHandle(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_AnimationClassStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationClassStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationStateMachine *pAVar1;
@@ -17717,13 +17720,13 @@ void __cdecl Preload_AnimationClassStream(DBStreamStart param_1,ulong64 param_2)
   FxCombinedDef *pFVar6;
   AnimationStateMachine *pAVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x177e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PushAsset(0x22,varAnimationClass);
@@ -17846,7 +17849,7 @@ LAB_14092cc3e:
 LAB_14092cc98:
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationClass = (AnimationClass *)g_streamPosGlob.pos;
   } while( true );
 }
@@ -17872,13 +17875,13 @@ LAB_14092cc98:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_AnimationClassPtr(DBStreamStart param_1)
+void __cdecl Preload_AnimationClassPtr(DBStreamStart streamStart)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
   
-  Load_Stream(param_1,varAnimationClassPtr,8);
+  Load_Stream(streamStart,varAnimationClassPtr,8);
   DB_PushStreamPos(2);
   pAVar1 = *varAnimationClassPtr;
   if (pAVar1 != (AnimationClass *)0x0) {
@@ -17919,10 +17922,10 @@ uchar * __cdecl AllocPreload_FxGlassDefHandle(void)
 // 14092EE90  Preload_FxGlassDefHandleArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:6053)
 // global varFxGlassDefHandle 148db6c48 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassDefHandleArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassDefHandleArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassDefHandle,param_2);
+  Load_Stream(streamStart,varFxGlassDefHandle,count);
   return;
 }
 
@@ -17931,11 +17934,11 @@ void __cdecl Preload_FxGlassDefHandleArray(DBStreamStart param_1,ulong64 param_2
 // global varFxGlassDefHandle unique:1000007c HighGlobal uchar * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassDefHandleStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassDefHandle,1);
       varFxGlassDefHandle = g_streamPosGlob.pos;
     }
@@ -17950,10 +17953,10 @@ void __cdecl Preload_FxGlassDefHandleStream(DBStreamStart param_1,ulong64 param_
 // 14092FA10  Preload_FxGlassPiecePlace  (db_generated/load/impl/archive_impl_fx_glass_db.h:6092)
 // global varFxGlassPiecePlace 148db6c50 HighGlobal FxGlassPiecePlace * (8)
 
-void __cdecl Preload_FxGlassPiecePlace(DBStreamStart param_1)
+void __cdecl Preload_FxGlassPiecePlace(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassPiecePlace,0x20);
+  Load_Stream(streamStart,varFxGlassPiecePlace,0x20);
   return;
 }
 
@@ -18044,21 +18047,21 @@ FxGlassPiecePlace * __cdecl AllocPreload_FxGlassPiecePlace(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationClassPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
-  AnimationClass **ppAVar3;
+  AnimationClass **ptr;
   
-  Load_Stream(param_1,varAnimationClassPtr,param_2 * 8);
-  ppAVar3 = varAnimationClassPtr;
+  Load_Stream(streamStart,varAnimationClassPtr,count * 8);
+  ptr = varAnimationClassPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varAnimationClassPtr = ppAVar3;
-    Load_Stream(NotAtStart,ppAVar3,8);
+    varAnimationClassPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pAVar1 = *varAnimationClassPtr;
     if (pAVar1 != (AnimationClass *)0x0) {
@@ -18082,8 +18085,8 @@ void __cdecl Preload_AnimationClassPtrArray(DBStreamStart param_1,ulong64 param_
     }
 LAB_14092c770:
     DB_PopStreamPos();
-    ppAVar3 = ppAVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -18106,14 +18109,14 @@ LAB_14092c770:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeGridArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeGrid *pSVar1;
   
-  Postload_Stream(param_1,varStreamTreeGrid,param_2 * 0x58);
+  Postload_Stream(streamStart,varStreamTreeGrid,count * 0x58);
   pSVar1 = varStreamTreeGrid;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varStreamTreeGrid = pSVar1;
     Postload_StreamTreeGrid(NotAtStart);
     pSVar1 = pSVar1 + 1;
@@ -18125,10 +18128,10 @@ void __cdecl Postload_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
 // 14092FA30  Preload_FxGlassPiecePlaceArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:6115)
 // global varFxGlassPiecePlace 148db6c50 HighGlobal FxGlassPiecePlace * (8)
 
-void __cdecl Preload_FxGlassPiecePlaceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassPiecePlaceArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassPiecePlace,param_2 << 5);
+  Load_Stream(streamStart,varFxGlassPiecePlace,count << 5);
   return;
 }
 
@@ -18153,19 +18156,19 @@ void __cdecl Preload_FxGlassPiecePlaceArray(DBStreamStart param_1,ulong64 param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_AnimationClassPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_AnimationClassPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   AnimationClass *pAVar1;
   AnimationClass *pAVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_animstate_db.h"
                        ,0x17f1,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varAnimationClassPtr,8);
@@ -18192,7 +18195,7 @@ void __cdecl Preload_AnimationClassPtrStream(DBStreamStart param_1,ulong64 param
     }
 LAB_14092c8cb:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varAnimationClassPtr = (AnimationClass **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -18234,26 +18237,26 @@ LAB_14092c8cb:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_StreamTreeGridStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  ulong64 uVar1;
-  StreamKey **ppSVar2;
-  ushort *puVar3;
-  Material **ppMVar4;
-  XModel **ppXVar5;
-  GfxImage **ppGVar6;
-  StreamKey **ppSVar7;
-  StreamTreeGrid *pSVar8;
-  longlong lVar9;
+  ulong64 size;
+  StreamKey **ptr;
+  ushort *puVar1;
+  Material **ppMVar2;
+  XModel **ppXVar3;
+  GfxImage **ppGVar4;
+  StreamKey **ppSVar5;
+  StreamTreeGrid *pSVar6;
+  longlong lVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x17f3,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varStreamTreeGrid != (StreamTreeGrid *)g_streamPosGlob.pos) {
@@ -18261,71 +18264,71 @@ void __cdecl Postload_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2
     }
     if (g_streamPosGlob.pos == (uchar *)0x0) break;
     DB_CheckCanIncStreamPos(0x58);
-    pSVar8 = varStreamTreeGrid;
-    ppSVar7 = varStreamKeyPtr;
+    pSVar6 = varStreamTreeGrid;
+    ppSVar5 = varStreamKeyPtr;
     g_streamPosGlob.pos = g_streamPosGlob.pos + 0x58;
     if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      pSVar8->cellKeys = (StreamKey **)g_streamPosGlob.pos;
+      pSVar6->cellKeys = (StreamKey **)g_streamPosGlob.pos;
       varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
-      lVar9 = (longlong)
+      lVar7 = (longlong)
               (int)((uint)varStreamTreeGrid->columnCount * (uint)varStreamTreeGrid->rowCount);
-      uVar1 = lVar9 * 8;
-      ppSVar2 = (StreamKey **)g_streamPosGlob.pos;
-      if (uVar1 != 0) {
-        if (0x7fffffff < uVar1) {
+      size = lVar7 * 8;
+      ptr = (StreamKey **)g_streamPosGlob.pos;
+      if (size != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar1);
-        ppSVar2 = varStreamKeyPtr;
+        DB_IncStreamPos(size);
+        ptr = varStreamKeyPtr;
       }
-      for (; lVar9 != 0; lVar9 = lVar9 + -1) {
-        varStreamKeyPtr = ppSVar2;
-        if (ppSVar2 == (StreamKey **)g_streamPosGlob.pos) {
-          DB_PatchMem_ValidatePostloadStream(NotAtStart,ppSVar2,8);
+      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
+        varStreamKeyPtr = ptr;
+        if (ptr == (StreamKey **)g_streamPosGlob.pos) {
+          DB_PatchMem_ValidatePostloadStream(NotAtStart,ptr,8);
         }
         DB_WalkDataProcessedInPreload();
-        ppSVar2 = ppSVar2 + 1;
+        ptr = ptr + 1;
       }
     }
-    pSVar8 = varStreamTreeGrid;
-    ppMVar4 = varMaterialHandle;
-    varStreamKeyPtr = ppSVar7;
+    pSVar6 = varStreamTreeGrid;
+    ppMVar2 = varMaterialHandle;
+    varStreamKeyPtr = ppSVar5;
     if (varStreamTreeGrid->materials != (Material **)0x0) {
       varMaterialHandle = AllocPostload_MaterialHandle();
-      pSVar8->materials = varMaterialHandle;
+      pSVar6->materials = varMaterialHandle;
       Postload_MaterialHandleArray(AtStart,(ulonglong)varStreamTreeGrid->materialCount);
     }
-    pSVar8 = varStreamTreeGrid;
-    ppGVar6 = varGfxImagePtr;
-    varMaterialHandle = ppMVar4;
+    pSVar6 = varStreamTreeGrid;
+    ppGVar4 = varGfxImagePtr;
+    varMaterialHandle = ppMVar2;
     if (varStreamTreeGrid->images != (GfxImage **)0x0) {
       varGfxImagePtr = AllocPostload_GfxImagePtr();
-      pSVar8->images = varGfxImagePtr;
+      pSVar6->images = varGfxImagePtr;
       Postload_GfxImagePtrArray(AtStart,(ulonglong)varStreamTreeGrid->imageCount);
     }
-    pSVar8 = varStreamTreeGrid;
-    ppXVar5 = varXModelPtr;
-    varGfxImagePtr = ppGVar6;
+    pSVar6 = varStreamTreeGrid;
+    ppXVar3 = varXModelPtr;
+    varGfxImagePtr = ppGVar4;
     if (varStreamTreeGrid->xmodels != (XModel **)0x0) {
       varXModelPtr = AllocPostload_XModelPtr();
-      pSVar8->xmodels = varXModelPtr;
+      pSVar6->xmodels = varXModelPtr;
       Postload_XModelPtrArray(AtStart,(ulonglong)varStreamTreeGrid->xmodelCount);
     }
-    pSVar8 = varStreamTreeGrid;
-    puVar3 = varuint16_t;
-    varXModelPtr = ppXVar5;
+    pSVar6 = varStreamTreeGrid;
+    puVar1 = varuint16_t;
+    varXModelPtr = ppXVar3;
     if (varStreamTreeGrid->smodelCollectionIndices != (ushort *)0x0) {
       varuint16_t = AllocPostload_uint16_t();
-      pSVar8->smodelCollectionIndices = varuint16_t;
+      pSVar6->smodelCollectionIndices = varuint16_t;
       Postload_uint16_tArray(AtStart,(ulonglong)varStreamTreeGrid->smodelCollectionIndexCount);
     }
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeGrid = (StreamTreeGrid *)g_streamPosGlob.pos;
-    varuint16_t = puVar3;
+    varuint16_t = puVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.h",0xb5,
@@ -18337,11 +18340,11 @@ void __cdecl Postload_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2
 // global varFxGlassPiecePlace unique:1000007c HighGlobal FxGlassPiecePlace * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassPiecePlaceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassPiecePlaceStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassPiecePlace,0x20);
       varFxGlassPiecePlace = (FxGlassPiecePlace *)g_streamPosGlob.pos;
     }
@@ -18390,12 +18393,12 @@ int __cdecl Mark_AnimationAimSet(void)
 // global varuintptr_t 148db2628 HighGlobal ulong64 * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Preload_streamer_handle_t(DBStreamStart param_1)
+void __cdecl Preload_streamer_handle_t(DBStreamStart streamStart)
 
 {
   ulong64 *puVar1;
   
-  Load_Stream(param_1,varstreamer_handle_t,8);
+  Load_Stream(streamStart,varstreamer_handle_t,8);
   puVar1 = varuintptr_t;
   varuintptr_t = &varstreamer_handle_t->data;
   Preload_uintptr_t(NotAtStart);
@@ -18407,10 +18410,10 @@ void __cdecl Preload_streamer_handle_t(DBStreamStart param_1)
 // 14092FAF0  Preload_FxGlassPieceState  (db_generated/load/impl/archive_impl_fx_glass_db.h:6154)
 // global varFxGlassPieceState 148db6c58 HighGlobal FxGlassPieceState * (8)
 
-void __cdecl Preload_FxGlassPieceState(DBStreamStart param_1)
+void __cdecl Preload_FxGlassPieceState(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassPieceState,0x20);
+  Load_Stream(streamStart,varFxGlassPieceState,0x20);
   return;
 }
 
@@ -18454,10 +18457,10 @@ GfxReflectionProbeInstance * __cdecl AllocPreload_GfxReflectionProbeInstance(voi
 // 14092FB10  Preload_FxGlassPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:6177)
 // global varFxGlassPieceState 148db6c58 HighGlobal FxGlassPieceState * (8)
 
-void __cdecl Preload_FxGlassPieceStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassPieceStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassPieceState,param_2 << 5);
+  Load_Stream(streamStart,varFxGlassPieceState,count << 5);
   return;
 }
 
@@ -18467,21 +18470,21 @@ void __cdecl Preload_FxGlassPieceStateArray(DBStreamStart param_1,ulong64 param_
 // global varuintptr_t 148db2628 HighGlobal ulong64 * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Preload_streamer_handle_tArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_streamer_handle_tArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
-  streamer_handle_t *psVar2;
+  streamer_handle_t *ptr;
   
-  Load_Stream(param_1,varstreamer_handle_t,param_2 * 8);
-  psVar2 = varstreamer_handle_t;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varstreamer_handle_t = psVar2;
-    Load_Stream(NotAtStart,psVar2,8);
+  Load_Stream(streamStart,varstreamer_handle_t,count * 8);
+  ptr = varstreamer_handle_t;
+  for (; count != 0; count = count - 1) {
+    varstreamer_handle_t = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     puVar1 = varuintptr_t;
     varuintptr_t = &varstreamer_handle_t->data;
     Preload_uintptr_t(NotAtStart);
-    psVar2 = psVar2 + 1;
+    ptr = ptr + 1;
     varuintptr_t = puVar1;
   }
   return;
@@ -18493,21 +18496,21 @@ void __cdecl Preload_streamer_handle_tArray(DBStreamStart param_1,ulong64 param_
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Preload_GfxReflectionProbeInstanceArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeInstanceArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  GfxReflectionProbeInstance *pGVar2;
+  GfxReflectionProbeInstance *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbeInstance,param_2 * 0x90);
-  pGVar2 = varGfxReflectionProbeInstance;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeInstance = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,0x90);
+  Load_Stream(streamStart,varGfxReflectionProbeInstance,count * 0x90);
+  ptr = varGfxReflectionProbeInstance;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeInstance = ptr;
+    Load_Stream(NotAtStart,ptr,0x90);
     ppcVar1 = varXString;
     varXString = &varGfxReflectionProbeInstance->livePath;
     Preload_XString(NotAtStart);
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
     varXString = ppcVar1;
   }
   return;
@@ -18518,11 +18521,11 @@ void __cdecl Preload_GfxReflectionProbeInstanceArray(DBStreamStart param_1,ulong
 // global varFxGlassPieceState unique:1000007c HighGlobal FxGlassPieceState * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassPieceStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassPieceState,0x20);
       varFxGlassPieceState = (FxGlassPieceState *)g_streamPosGlob.pos;
     }
@@ -18540,13 +18543,13 @@ void __cdecl Preload_FxGlassPieceStateStream(DBStreamStart param_1,ulong64 param
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6ac0 0 1
 
-void __cdecl Preload_streamer_handle_tStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_streamer_handle_tStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ulong64 *puVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varstreamer_handle_t,8);
       puVar1 = varuintptr_t;
       varuintptr_t = &varstreamer_handle_t->data;
@@ -18568,13 +18571,13 @@ void __cdecl Preload_streamer_handle_tStream(DBStreamStart param_1,ulong64 param
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6d00 0 1
 
-void __cdecl Preload_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeInstanceStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxReflectionProbeInstance,0x90);
       ppcVar1 = varXString;
       varXString = &varGfxReflectionProbeInstance->livePath;
@@ -18593,10 +18596,10 @@ void __cdecl Preload_GfxReflectionProbeInstanceStream(DBStreamStart param_1,ulon
 // 14092F930  Preload_FxGlassPieceDynamics  (db_generated/load/impl/archive_impl_fx_glass_db.h:6216)
 // global varFxGlassPieceDynamics 148db6c60 HighGlobal FxGlassPieceDynamics * (8)
 
-void __cdecl Preload_FxGlassPieceDynamics(DBStreamStart param_1)
+void __cdecl Preload_FxGlassPieceDynamics(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassPieceDynamics,0x28);
+  Load_Stream(streamStart,varFxGlassPieceDynamics,0x28);
   return;
 }
 
@@ -18604,10 +18607,10 @@ void __cdecl Preload_FxGlassPieceDynamics(DBStreamStart param_1)
 // 140934BB0  Preload_XPakEntryInfo  (db_generated/load/impl/archive_impl_stream_db.h:6216)
 // global varXPakEntryInfo 148db6ac8 HighGlobal XPakEntryInfo * (8)
 
-void __cdecl Preload_XPakEntryInfo(DBStreamStart param_1)
+void __cdecl Preload_XPakEntryInfo(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varXPakEntryInfo,0x20);
+  Load_Stream(streamStart,varXPakEntryInfo,0x20);
   return;
 }
 
@@ -18627,10 +18630,10 @@ FxGlassPieceDynamics * __cdecl AllocPreload_FxGlassPieceDynamics(void)
 // 14092F950  Preload_FxGlassPieceDynamicsArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:6239)
 // global varFxGlassPieceDynamics 148db6c60 HighGlobal FxGlassPieceDynamics * (8)
 
-void __cdecl Preload_FxGlassPieceDynamicsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassPieceDynamicsArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassPieceDynamics,param_2 * 0x28);
+  Load_Stream(streamStart,varFxGlassPieceDynamics,count * 0x28);
   return;
 }
 
@@ -18650,10 +18653,10 @@ XPakEntryInfo * __cdecl AllocPreload_XPakEntryInfo(void)
 // 140934BD0  Preload_XPakEntryInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:6257)
 // global varXPakEntryInfo 148db6ac8 HighGlobal XPakEntryInfo * (8)
 
-void __cdecl Preload_XPakEntryInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XPakEntryInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varXPakEntryInfo,param_2 << 5);
+  Load_Stream(streamStart,varXPakEntryInfo,count << 5);
   return;
 }
 
@@ -18662,11 +18665,11 @@ void __cdecl Preload_XPakEntryInfoArray(DBStreamStart param_1,ulong64 param_2)
 // global varFxGlassPieceDynamics unique:1000007c HighGlobal FxGlassPieceDynamics * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassPieceDynamicsStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassPieceDynamics,0x28);
       varFxGlassPieceDynamics = (FxGlassPieceDynamics *)g_streamPosGlob.pos;
     }
@@ -18681,10 +18684,10 @@ void __cdecl Preload_FxGlassPieceDynamicsStream(DBStreamStart param_1,ulong64 pa
 // 14092F850  Preload_FxGlassInitPieceState  (db_generated/load/impl/archive_impl_fx_glass_db.h:6277)
 // global varFxGlassInitPieceState 148db6c68 HighGlobal FxGlassInitPieceState * (8)
 
-void __cdecl Preload_FxGlassInitPieceState(DBStreamStart param_1)
+void __cdecl Preload_FxGlassInitPieceState(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassInitPieceState,0x34);
+  Load_Stream(streamStart,varFxGlassInitPieceState,0x34);
   return;
 }
 
@@ -18693,11 +18696,11 @@ void __cdecl Preload_FxGlassInitPieceState(DBStreamStart param_1)
 // global varXPakEntryInfo unique:1000007c HighGlobal XPakEntryInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_XPakEntryInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_XPakEntryInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varXPakEntryInfo,0x20);
       varXPakEntryInfo = (XPakEntryInfo *)g_streamPosGlob.pos;
     }
@@ -18712,10 +18715,10 @@ void __cdecl Preload_XPakEntryInfoStream(DBStreamStart param_1,ulong64 param_2)
 // 140931BB0  Preload_StreamKeyBehaviorIndex  (db_generated/load/impl/archive_impl_stream_db.h:6292)
 // global varStreamKeyBehaviorIndex 148db6ad0 HighGlobal StreamKeyBehaviorIndex * (8)
 
-void __cdecl Preload_StreamKeyBehaviorIndex(DBStreamStart param_1)
+void __cdecl Preload_StreamKeyBehaviorIndex(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varStreamKeyBehaviorIndex,1);
+  Load_Stream(streamStart,varStreamKeyBehaviorIndex,1);
   return;
 }
 
@@ -18727,7 +18730,7 @@ void __cdecl Preload_StreamKeyBehaviorIndex(DBStreamStart param_1)
 // ptradd PTRSUB 148db6bf0 16 1
 // ptradd PTRSUB 148db6bf0 8 1
 
-int __cdecl Mark_AnimationAimSetArray(ulong64 param_1)
+int __cdecl Mark_AnimationAimSetArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -18738,7 +18741,7 @@ int __cdecl Mark_AnimationAimSetArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar3 = 0;
   pAVar4 = marAnimationAimSet;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pAVar4->name;
       marAnimationAimSet = pAVar4;
@@ -18761,7 +18764,7 @@ int __cdecl Mark_AnimationAimSetArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       pAVar4 = pAVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -18786,17 +18789,17 @@ CameraDef * __cdecl AllocPostload_CameraDef(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Postload_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  CameraDef *pCVar2;
+  CameraDef *data;
   
-  Postload_Stream(param_1,varCameraDef,param_2 * 0x178);
-  pCVar2 = varCameraDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCameraDef = pCVar2;
-    DB_PatchMem_PostLoad_PushAsset(0x44,pCVar2);
+  Postload_Stream(streamStart,varCameraDef,count * 0x178);
+  data = varCameraDef;
+  for (; count != 0; count = count - 1) {
+    varCameraDef = data;
+    DB_PatchMem_PostLoad_PushAsset(0x44,data);
     if (varCameraDef == (CameraDef *)g_streamPosGlob.pos) {
       DB_PatchMem_ValidatePostloadStream(NotAtStart,varCameraDef,0x178);
     }
@@ -18807,7 +18810,7 @@ void __cdecl Postload_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar2 = pCVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -18838,12 +18841,12 @@ StreamKeyBehaviorIndex * __cdecl AllocPreload_StreamKeyBehaviorIndex(void)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Preload_GfxImageReflectionProbe(DBStreamStart param_1)
+void __cdecl Preload_GfxImageReflectionProbe(DBStreamStart streamStart)
 
 {
   uchar *puVar1;
   
-  Load_Stream(param_1,varGfxImageReflectionProbe,0x18);
+  Load_Stream(streamStart,varGfxImageReflectionProbe,0x18);
   DB_PushStreamPos(7);
   puVar1 = varGfxImagePixelsData;
   if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
@@ -18859,10 +18862,10 @@ void __cdecl Preload_GfxImageReflectionProbe(DBStreamStart param_1)
 // 140931BD0  Preload_StreamKeyBehaviorIndexArray  (db_generated/load/impl/archive_impl_stream_db.h:6333)
 // global varStreamKeyBehaviorIndex 148db6ad0 HighGlobal StreamKeyBehaviorIndex * (8)
 
-void __cdecl Preload_StreamKeyBehaviorIndexArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyBehaviorIndexArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varStreamKeyBehaviorIndex,param_2);
+  Load_Stream(streamStart,varStreamKeyBehaviorIndex,count);
   return;
 }
 
@@ -18874,18 +18877,18 @@ void __cdecl Preload_StreamKeyBehaviorIndexArray(DBStreamStart param_1,ulong64 p
 // ptradd PTRADD 14c89a340 376 1
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Postload_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x18c4,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   while( true ) {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     DB_PatchMem_PostLoad_PushAsset(0x44,varCameraDef);
@@ -18902,7 +18905,7 @@ void __cdecl Postload_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraDef = (CameraDef *)g_streamPosGlob.pos;
   }
                     /* WARNING: Subroutine does not return */
@@ -18918,24 +18921,24 @@ void __cdecl Postload_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Postload_CameraDefPtr(DBStreamStart param_1)
+void __cdecl Postload_CameraDefPtr(DBStreamStart streamStart)
 
 {
   CameraDef *pCVar1;
   char **ppcVar2;
   CameraDef *pCVar3;
-  CameraDef **ppCVar4;
-  uchar *puVar5;
+  CameraDef **cameraDef;
+  uchar *puVar4;
   
-  puVar5 = (uchar *)0x0;
-  if (param_1 != (varCameraDefPtr != (CameraDef **)g_streamPosGlob.pos)) {
-    DB_PatchMem_ValidatePostloadStream(param_1,varCameraDefPtr,8);
+  puVar4 = (uchar *)0x0;
+  if (streamStart != (varCameraDefPtr != (CameraDef **)g_streamPosGlob.pos)) {
+    DB_PatchMem_ValidatePostloadStream(streamStart,varCameraDefPtr,8);
   }
-  if (param_1 != NotAtStart) {
+  if (streamStart != NotAtStart) {
     DB_IncStreamPos(8);
   }
   DB_PushStreamPos(2);
-  ppCVar4 = varCameraDefPtr;
+  cameraDef = varCameraDefPtr;
   pCVar1 = *varCameraDefPtr;
   if (pCVar1 != (CameraDef *)0x0) {
     if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
@@ -18949,10 +18952,10 @@ void __cdecl Postload_CameraDefPtr(DBStreamStart param_1)
     pCVar3 = varCameraDef;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    *ppCVar4 = (CameraDef *)g_streamPosGlob.pos;
+    *cameraDef = (CameraDef *)g_streamPosGlob.pos;
     varCameraDef = (CameraDef *)g_streamPosGlob.pos;
     if (pCVar1 == (CameraDef *)0xfffffffffffffffd) {
-      puVar5 = DB_InsertPointer();
+      puVar4 = DB_InsertPointer();
     }
     DB_PatchMem_PostLoad_PushAsset(0x44,varCameraDef);
     if (varCameraDef != (CameraDef *)g_streamPosGlob.pos) {
@@ -18966,10 +18969,10 @@ void __cdecl Postload_CameraDefPtr(DBStreamStart param_1)
     varXString = ppcVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    Load_CameraDefAsset(ppCVar4);
+    Load_CameraDefAsset(cameraDef);
     varCameraDef = pCVar3;
-    if (puVar5 != (uchar *)0x0) {
-      *(CameraDef **)puVar5 = *ppCVar4;
+    if (puVar4 != (uchar *)0x0) {
+      *(CameraDef **)puVar4 = *cameraDef;
     }
     if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -18985,11 +18988,11 @@ LAB_140922e9a:
 // global varStreamKeyBehaviorIndex unique:1000007c HighGlobal StreamKeyBehaviorIndex * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyBehaviorIndexStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamKeyBehaviorIndex,1);
       varStreamKeyBehaviorIndex = g_streamPosGlob.pos;
     }
@@ -19003,7 +19006,7 @@ void __cdecl Preload_StreamKeyBehaviorIndexStream(DBStreamStart param_1,ulong64 
 
 // 14091D380  Mark_AnimAliasInfoArray  (db_generated/load/impl/archive_impl_bg_animstate_db.h:6363)
 
-int __cdecl Mark_AnimAliasInfoArray(ulong64 param_1)
+int __cdecl Mark_AnimAliasInfoArray(ulong64 count)
 
 {
   return 1;
@@ -19024,7 +19027,7 @@ int __cdecl Mark_AnimAliasInfoArray(ulong64 param_1)
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Preload_StreamKeyData(DBStreamStart param_1)
+void __cdecl Preload_StreamKeyData(DBStreamStart streamStart)
 
 {
   byte bVar1;
@@ -19037,7 +19040,7 @@ void __cdecl Preload_StreamKeyData(DBStreamStart param_1)
   bVar1 = varStreamKey->flags;
   if ((bVar1 & 2) == 0) {
     varstreamer_handle_t = &varStreamKeyData->dataHandle;
-    Load_Stream(param_1,varStreamKeyData,8);
+    Load_Stream(streamStart,varStreamKeyData,8);
     puVar4 = varuintptr_t;
     varuintptr_t = &varstreamer_handle_t->data;
     Preload_uintptr_t(NotAtStart);
@@ -19123,14 +19126,14 @@ CameraDef ** __cdecl AllocPostload_CameraDefPtr(void)
 // 140922F20  Postload_CameraDefPtrArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:6443)
 // global varCameraDefPtr 148db6d90 HighGlobal CameraDef * * (8)
 
-void __cdecl Postload_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CameraDef **ppCVar1;
   
-  Postload_Stream(param_1,varCameraDefPtr,param_2 * 8);
+  Postload_Stream(streamStart,varCameraDefPtr,count * 8);
   ppCVar1 = varCameraDefPtr;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varCameraDefPtr = ppCVar1;
     Postload_CameraDefPtr(NotAtStart);
     ppCVar1 = ppCVar1 + 1;
@@ -19155,7 +19158,7 @@ GfxImageReflectionProbe * __cdecl AllocPreload_GfxImageReflectionProbe(void)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marAnimAlias 148db6c00 HighGlobal AnimAlias * (8)
 
-int __cdecl Mark_AnimAliasArray(ulong64 param_1)
+int __cdecl Mark_AnimAliasArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -19166,7 +19169,7 @@ int __cdecl Mark_AnimAliasArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pAVar3 = marAnimAlias;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pAVar3->aliasName;
       marAnimAlias = pAVar3;
@@ -19177,7 +19180,7 @@ int __cdecl Mark_AnimAliasArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pAVar3 = pAVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -19190,17 +19193,17 @@ int __cdecl Mark_AnimAliasArray(ulong64 param_1)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Preload_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxImageReflectionProbeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
-  GfxImageReflectionProbe *pGVar2;
+  GfxImageReflectionProbe *ptr;
   
-  Load_Stream(param_1,varGfxImageReflectionProbe,param_2 * 0x18);
-  pGVar2 = varGfxImageReflectionProbe;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxImageReflectionProbe = pGVar2;
-    Load_Stream(NotAtStart,pGVar2,0x18);
+  Load_Stream(streamStart,varGfxImageReflectionProbe,count * 0x18);
+  ptr = varGfxImageReflectionProbe;
+  for (; count != 0; count = count - 1) {
+    varGfxImageReflectionProbe = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     DB_PushStreamPos(7);
     puVar1 = varGfxImagePixelsData;
     if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
@@ -19209,7 +19212,7 @@ void __cdecl Preload_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 
     }
     varGfxImagePixelsData = puVar1;
     DB_PopStreamPos();
-    pGVar2 = pGVar2 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -19223,22 +19226,22 @@ void __cdecl Preload_GfxImageReflectionProbeArray(DBStreamStart param_1,ulong64 
 // ptradd PTRADD 14c89a340 8 1
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Postload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Postload_CameraDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CameraDef *pCVar1;
   char **ppcVar2;
   CameraDef *pCVar3;
-  CameraDef **ppCVar4;
-  uchar *puVar5;
+  CameraDef **cameraDef;
+  uchar *puVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x1943,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     if (varCameraDefPtr != (CameraDef **)g_streamPosGlob.pos) {
@@ -19252,7 +19255,7 @@ void __cdecl Postload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     DB_CheckCanIncStreamPos(8);
     g_streamPosGlob.pos = g_streamPosGlob.pos + 8;
     DB_PushStreamPos(2);
-    ppCVar4 = varCameraDefPtr;
+    cameraDef = varCameraDefPtr;
     pCVar1 = *varCameraDefPtr;
     if (pCVar1 != (CameraDef *)0x0) {
       if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
@@ -19266,11 +19269,11 @@ void __cdecl Postload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       pCVar3 = varCameraDef;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar5 = (uchar *)0x0;
-      *ppCVar4 = (CameraDef *)g_streamPosGlob.pos;
+      puVar4 = (uchar *)0x0;
+      *cameraDef = (CameraDef *)g_streamPosGlob.pos;
       varCameraDef = (CameraDef *)g_streamPosGlob.pos;
       if (pCVar1 == (CameraDef *)0xfffffffffffffffd) {
-        puVar5 = DB_InsertPointer();
+        puVar4 = DB_InsertPointer();
       }
       DB_PatchMem_PostLoad_PushAsset(0x44,varCameraDef);
       if (varCameraDef != (CameraDef *)g_streamPosGlob.pos) {
@@ -19284,10 +19287,10 @@ void __cdecl Postload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
       varXString = ppcVar2;
       DB_PopStreamPos();
       DB_PatchMem_PopAsset();
-      Load_CameraDefAsset(ppCVar4);
+      Load_CameraDefAsset(cameraDef);
       varCameraDef = pCVar3;
-      if (puVar5 != (uchar *)0x0) {
-        *(CameraDef **)puVar5 = *ppCVar4;
+      if (puVar4 != (uchar *)0x0) {
+        *(CameraDef **)puVar4 = *cameraDef;
       }
       if (pCVar1 == (CameraDef *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -19295,7 +19298,7 @@ void __cdecl Postload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_140923189:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraDefPtr = (CameraDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -19335,10 +19338,10 @@ int __cdecl Mark_AnimationEntry(void)
 // 14092E610  Preload_CameraFirstPersonProfileDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:6478)
 // global varCameraFirstPersonProfileDef 148db6d60 HighGlobal CameraFirstPersonProfileDef * (8)
 
-void __cdecl Preload_CameraFirstPersonProfileDef(DBStreamStart param_1)
+void __cdecl Preload_CameraFirstPersonProfileDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraFirstPersonProfileDef,0x2c);
+  Load_Stream(streamStart,varCameraFirstPersonProfileDef,0x2c);
   return;
 }
 
@@ -19350,13 +19353,13 @@ void __cdecl Preload_CameraFirstPersonProfileDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Preload_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxImageReflectionProbeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   uchar *puVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varGfxImageReflectionProbe,0x18);
       DB_PushStreamPos(7);
       puVar1 = varGfxImagePixelsData;
@@ -19379,10 +19382,10 @@ void __cdecl Preload_GfxImageReflectionProbeStream(DBStreamStart param_1,ulong64
 // 14092F870  Preload_FxGlassInitPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:6481)
 // global varFxGlassInitPieceState 148db6c68 HighGlobal FxGlassInitPieceState * (8)
 
-void __cdecl Preload_FxGlassInitPieceStateArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassInitPieceStateArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassInitPieceState,param_2 * 0x34);
+  Load_Stream(streamStart,varFxGlassInitPieceState,count * 0x34);
   return;
 }
 
@@ -19400,16 +19403,16 @@ void __cdecl Preload_FxGlassInitPieceStateArray(DBStreamStart param_1,ulong64 pa
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Preload_GfxReflectionProbeTransientData(DBStreamStart param_1)
+void __cdecl Preload_GfxReflectionProbeTransientData(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
   uchar *puVar2;
   GfxImageReflectionProbe *pGVar3;
   ulonglong uVar4;
-  GfxImageReflectionProbe *pGVar5;
+  GfxImageReflectionProbe *ptr;
   
-  Load_Stream(param_1,varGfxReflectionProbeTransientData,0x18);
+  Load_Stream(streamStart,varGfxReflectionProbeTransientData,0x18);
   puVar1 = varushort;
   if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
     varushort = AllocPreload_ushort();
@@ -19424,10 +19427,10 @@ void __cdecl Preload_GfxReflectionProbeTransientData(DBStreamStart param_1)
     varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
     uVar4 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar4 * 0x18);
-    pGVar5 = varGfxImageReflectionProbe;
+    ptr = varGfxImageReflectionProbe;
     for (; uVar4 != 0; uVar4 = uVar4 - 1) {
-      varGfxImageReflectionProbe = pGVar5;
-      Load_Stream(NotAtStart,pGVar5,0x18);
+      varGfxImageReflectionProbe = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       DB_PushStreamPos(7);
       puVar2 = varGfxImagePixelsData;
       if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
@@ -19436,7 +19439,7 @@ void __cdecl Preload_GfxReflectionProbeTransientData(DBStreamStart param_1)
       }
       varGfxImagePixelsData = puVar2;
       DB_PopStreamPos();
-      pGVar5 = pGVar5 + 1;
+      ptr = ptr + 1;
     }
   }
   varGfxImageReflectionProbe = pGVar3;
@@ -19448,11 +19451,11 @@ void __cdecl Preload_GfxReflectionProbeTransientData(DBStreamStart param_1)
 // global varFxGlassInitPieceState unique:1000007c HighGlobal FxGlassInitPieceState * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassInitPieceStateStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassInitPieceState,0x34);
       varFxGlassInitPieceState = (FxGlassInitPieceState *)g_streamPosGlob.pos;
     }
@@ -19467,10 +19470,10 @@ void __cdecl Preload_FxGlassInitPieceStateStream(DBStreamStart param_1,ulong64 p
 // 140930190  Preload_FxGlassTransientLookup  (db_generated/load/impl/archive_impl_fx_glass_db.h:6517)
 // global varFxGlassTransientLookup 148db6c70 HighGlobal FxGlassTransientLookup * (8)
 
-void __cdecl Preload_FxGlassTransientLookup(DBStreamStart param_1)
+void __cdecl Preload_FxGlassTransientLookup(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varFxGlassTransientLookup,4);
+  Load_Stream(streamStart,varFxGlassTransientLookup,4);
   return;
 }
 
@@ -19479,7 +19482,7 @@ void __cdecl Preload_FxGlassTransientLookup(DBStreamStart param_1)
 // global marscr_string_t 148db2808 HighGlobal scr_string_t * (8)
 // global marAnimationEntry 148db6c08 HighGlobal AnimationEntry * (8)
 
-int __cdecl Mark_AnimationEntryArray(ulong64 param_1)
+int __cdecl Mark_AnimationEntryArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -19490,7 +19493,7 @@ int __cdecl Mark_AnimationEntryArray(ulong64 param_1)
   psVar1 = marscr_string_t;
   uVar4 = 0;
   pAVar3 = marAnimationEntry;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pAVar3->animName;
       marAnimationEntry = pAVar3;
@@ -19501,7 +19504,7 @@ int __cdecl Mark_AnimationEntryArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pAVar3 = pAVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marscr_string_t = psVar1;
   return 1;
@@ -19621,7 +19624,7 @@ StreamKeyData * __cdecl AllocPreload_StreamKeyData(void)
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Preload_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -19630,22 +19633,22 @@ void __cdecl Preload_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
   streamer_handle_t *psVar4;
   uchar *puVar5;
   ulong64 *puVar6;
-  StreamKeyData *pSVar7;
+  StreamKeyData *ptr;
   
-  Load_Stream(param_1,varStreamKeyData,param_2 * 8);
+  Load_Stream(streamStart,varStreamKeyData,count * 8);
   psVar4 = varstreamer_handle_t;
-  pSVar7 = varStreamKeyData;
+  ptr = varStreamKeyData;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       varstreamer_handle_t = psVar4;
       return;
     }
     bVar1 = varStreamKey->flags;
     varstreamer_handle_t = psVar4;
-    varStreamKeyData = pSVar7;
+    varStreamKeyData = ptr;
     if ((bVar1 & 2) == 0) {
-      varstreamer_handle_t = (streamer_handle_t *)pSVar7;
-      Load_Stream(NotAtStart,pSVar7,8);
+      varstreamer_handle_t = (streamer_handle_t *)ptr;
+      Load_Stream(NotAtStart,ptr,8);
       puVar6 = varuintptr_t;
       varuintptr_t = &varstreamer_handle_t->data;
       Preload_uintptr_t(NotAtStart);
@@ -19653,7 +19656,7 @@ void __cdecl Preload_StreamKeyDataArray(DBStreamStart param_1,ulong64 param_2)
       varstreamer_handle_t = psVar4;
     }
     else if ((bVar1 & 3) == 3) {
-      sVar2.data = (ulong64)pSVar7->residentData;
+      sVar2.data = (ulong64)ptr->residentData;
       if (sVar2.data != 0) {
         if (sVar2.data == 0xffffffffffffffff) {
           DB_PushSharedData();
@@ -19688,8 +19691,8 @@ LAB_140931fce:
       DB_PopStreamPos();
     }
 LAB_140931fd3:
-    pSVar7 = pSVar7 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
     psVar4 = varstreamer_handle_t;
   } while( true );
 }
@@ -19698,10 +19701,10 @@ LAB_140931fd3:
 // 1409301B0  Preload_FxGlassTransientLookupArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:6587)
 // global varFxGlassTransientLookup 148db6c70 HighGlobal FxGlassTransientLookup * (8)
 
-void __cdecl Preload_FxGlassTransientLookupArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassTransientLookupArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varFxGlassTransientLookup,param_2 * 4);
+  Load_Stream(streamStart,varFxGlassTransientLookup,count * 4);
   return;
 }
 
@@ -19718,7 +19721,7 @@ void __cdecl Preload_FxGlassTransientLookupArray(DBStreamStart param_1,ulong64 p
 // ptradd PTRSUB 148db6ad8 0 1
 // ptradd PTRSUB 148db6ae0 56 1
 
-void __cdecl Preload_StreamKeyDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   byte bVar1;
@@ -19729,13 +19732,13 @@ void __cdecl Preload_StreamKeyDataStream(DBStreamStart param_1,ulong64 param_2)
   ulong64 *puVar6;
   
   psVar4 = varstreamer_handle_t;
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x19d2,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       varstreamer_handle_t = psVar4;
       return;
     }
@@ -19786,7 +19789,7 @@ LAB_1409321e9:
       DB_PopStreamPos();
     }
 LAB_1409321ee:
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamKeyData = (StreamKeyData *)g_streamPosGlob.pos;
     psVar4 = varstreamer_handle_t;
   } while( true );
@@ -19797,11 +19800,11 @@ LAB_1409321ee:
 // global varFxGlassTransientLookup unique:1000007c HighGlobal FxGlassTransientLookup * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassTransientLookupStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varFxGlassTransientLookup,4);
       varFxGlassTransientLookup = (FxGlassTransientLookup *)g_streamPosGlob.pos;
     }
@@ -19820,14 +19823,14 @@ void __cdecl Preload_FxGlassTransientLookupStream(DBStreamStart param_1,ulong64 
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Preload_StreamKey(DBStreamStart param_1)
+void __cdecl Preload_StreamKey(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
   
   DB_PatchMem_PushAsset(0x62,varStreamKey);
-  Load_Stream(param_1,varStreamKey,0x40);
+  Load_Stream(streamStart,varStreamKey,0x40);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varStreamKey->name;
@@ -19883,7 +19886,7 @@ GfxReflectionProbeTransientData * __cdecl AllocPreload_GfxReflectionProbeTransie
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxGlassGlobals(DBStreamStart param_1)
+void __cdecl Preload_FxGlassGlobals(DBStreamStart streamStart)
 
 {
   float *pfVar1;
@@ -19892,7 +19895,7 @@ void __cdecl Preload_FxGlassGlobals(DBStreamStart param_1)
   FxGlassDef *pFVar4;
   ulonglong uVar5;
   
-  Load_Stream(param_1,varFxGlassGlobals,0x28);
+  Load_Stream(streamStart,varFxGlassGlobals,0x28);
   pFVar2 = varFxGlassDef;
   if (varFxGlassGlobals->defs != (FxGlassDef *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
@@ -19942,21 +19945,21 @@ void __cdecl Preload_FxGlassGlobals(DBStreamStart param_1)
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Preload_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeTransientDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   uchar *puVar2;
   GfxImageReflectionProbe *pGVar3;
-  GfxImageReflectionProbe *pGVar4;
-  GfxReflectionProbeTransientData *pGVar5;
-  ulonglong uVar6;
+  GfxImageReflectionProbe *ptr;
+  GfxReflectionProbeTransientData *ptr_00;
+  ulonglong uVar4;
   
-  Load_Stream(param_1,varGfxReflectionProbeTransientData,param_2 * 0x18);
-  pGVar5 = varGfxReflectionProbeTransientData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varGfxReflectionProbeTransientData = pGVar5;
-    Load_Stream(NotAtStart,pGVar5,0x18);
+  Load_Stream(streamStart,varGfxReflectionProbeTransientData,count * 0x18);
+  ptr_00 = varGfxReflectionProbeTransientData;
+  for (; count != 0; count = count - 1) {
+    varGfxReflectionProbeTransientData = ptr_00;
+    Load_Stream(NotAtStart,ptr_00,0x18);
     puVar1 = varushort;
     if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
       varushort = AllocPreload_ushort();
@@ -19970,12 +19973,12 @@ void __cdecl Preload_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
-      pGVar4 = varGfxImageReflectionProbe;
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
-        varGfxImageReflectionProbe = pGVar4;
-        Load_Stream(NotAtStart,pGVar4,0x18);
+      uVar4 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar4 * 0x18);
+      ptr = varGfxImageReflectionProbe;
+      for (; uVar4 != 0; uVar4 = uVar4 - 1) {
+        varGfxImageReflectionProbe = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         DB_PushStreamPos(7);
         puVar2 = varGfxImagePixelsData;
         if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
@@ -19984,10 +19987,10 @@ void __cdecl Preload_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,
         }
         varGfxImagePixelsData = puVar2;
         DB_PopStreamPos();
-        pGVar4 = pGVar4 + 1;
+        ptr = ptr + 1;
       }
     }
-    pGVar5 = pGVar5 + 1;
+    ptr_00 = ptr_00 + 1;
     varGfxImageReflectionProbe = pGVar3;
   }
   return;
@@ -20007,21 +20010,21 @@ void __cdecl Preload_GfxReflectionProbeTransientDataArray(DBStreamStart param_1,
 // ptradd PTRSUB 148db6d08 16 1
 // ptradd PTRSUB 148db6d08 0 1
 
-void __cdecl Preload_GfxReflectionProbeTransientDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxReflectionProbeTransientDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
   uchar *puVar2;
   GfxImageReflectionProbe *pGVar3;
-  GfxImageReflectionProbe *pGVar4;
-  ulonglong uVar5;
+  GfxImageReflectionProbe *ptr;
+  ulonglong uVar4;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0x1a05,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varGfxReflectionProbeTransientData,0x18);
     puVar1 = varushort;
     if (varGfxReflectionProbeTransientData->reflectionProbeInstances != (ushort *)0x0) {
@@ -20036,12 +20039,12 @@ void __cdecl Preload_GfxReflectionProbeTransientDataStream(DBStreamStart param_1
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varGfxImageReflectionProbe = (GfxImageReflectionProbe *)g_streamPosGlob.pos;
-      uVar5 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x18);
-      pGVar4 = varGfxImageReflectionProbe;
-      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
-        varGfxImageReflectionProbe = pGVar4;
-        Load_Stream(NotAtStart,pGVar4,0x18);
+      uVar4 = (ulonglong)varGfxReflectionProbeTransientData->exclusiveProbeBucketCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar4 * 0x18);
+      ptr = varGfxImageReflectionProbe;
+      for (; uVar4 != 0; uVar4 = uVar4 - 1) {
+        varGfxImageReflectionProbe = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         DB_PushStreamPos(7);
         puVar2 = varGfxImagePixelsData;
         if (varGfxImageReflectionProbe->pixels != (uchar *)0x0) {
@@ -20050,7 +20053,7 @@ void __cdecl Preload_GfxReflectionProbeTransientDataStream(DBStreamStart param_1
         }
         varGfxImagePixelsData = puVar2;
         DB_PopStreamPos();
-        pGVar4 = pGVar4 + 1;
+        ptr = ptr + 1;
       }
     }
     varGfxReflectionProbeTransientData = (GfxReflectionProbeTransientData *)g_streamPosGlob.pos;
@@ -20100,7 +20103,7 @@ void __cdecl Preload_GfxReflectionProbeTransientDataStream(DBStreamStart param_1
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart param_1)
+void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart streamStart)
 
 {
   uint uVar1;
@@ -20113,11 +20116,11 @@ void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart param_1)
   GfxReflectionProbeInstance *pGVar8;
   GfxImage **ppGVar9;
   ulonglong uVar10;
-  GfxReflectionProbe *pGVar11;
-  GfxReflectionProbeRelightingData *pGVar12;
-  GfxReflectionProbeInstance *pGVar13;
+  GfxReflectionProbe *ptr;
+  GfxReflectionProbeRelightingData *ptr_00;
+  GfxReflectionProbeInstance *ptr_01;
   
-  Load_Stream(param_1,varGfxWorldReflectionProbeData,0xa8);
+  Load_Stream(streamStart,varGfxWorldReflectionProbeData,0xa8);
   ppGVar9 = varGfxImagePtr;
   if (varGfxWorldReflectionProbeData->reflectionProbeImages != (GfxImage **)0x0) {
     varGfxImagePtr = AllocPreload_GfxImagePtr();
@@ -20139,11 +20142,11 @@ void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart param_1)
     uVar10 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x30);
     ppGVar9 = varGfxImagePtr;
-    pGVar11 = varGfxReflectionProbe;
+    ptr = varGfxReflectionProbe;
     for (; uVar10 != 0; uVar10 = uVar10 - 1) {
       varGfxImagePtr = ppGVar9;
-      varGfxReflectionProbe = pGVar11;
-      Load_Stream(NotAtStart,pGVar11,0x30);
+      varGfxReflectionProbe = ptr;
+      Load_Stream(NotAtStart,ptr,0x30);
       ppcVar4 = varXString;
       varXString = &varGfxReflectionProbe->livePath;
       Preload_XString(NotAtStart);
@@ -20153,7 +20156,7 @@ void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart param_1)
         varushort = AllocPreload_ushort();
         Preload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbe->probeInstanceCount);
       }
-      pGVar11 = pGVar11 + 1;
+      ptr = ptr + 1;
       varushort = puVar3;
       ppGVar9 = varGfxImagePtr;
     }
@@ -20172,16 +20175,16 @@ void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart param_1)
     varGfxReflectionProbeRelightingData = (GfxReflectionProbeRelightingData *)g_streamPosGlob.pos;
     uVar1 = varGfxWorldReflectionProbeData->probeRelightingCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,(ulonglong)uVar1 << 5);
-    pGVar12 = varGfxReflectionProbeRelightingData;
+    ptr_00 = varGfxReflectionProbeRelightingData;
     for (uVar10 = (ulonglong)uVar1; uVar10 != 0; uVar10 = uVar10 - 1) {
-      varGfxReflectionProbeRelightingData = pGVar12;
-      Load_Stream(NotAtStart,pGVar12,0x20);
+      varGfxReflectionProbeRelightingData = ptr_00;
+      Load_Stream(NotAtStart,ptr_00,0x20);
       puVar3 = varushort;
       if (varGfxReflectionProbeRelightingData->zones != (ushort *)0x0) {
         varushort = AllocPreload_ushort();
         Preload_ushortArray(AtStart,(ulonglong)varGfxReflectionProbeRelightingData->zoneCount);
       }
-      pGVar12 = pGVar12 + 1;
+      ptr_00 = ptr_00 + 1;
       varushort = puVar3;
     }
   }
@@ -20207,14 +20210,14 @@ void __cdecl Preload_GfxWorldReflectionProbeData(DBStreamStart param_1)
     varGfxReflectionProbeInstance = (GfxReflectionProbeInstance *)g_streamPosGlob.pos;
     uVar10 = (ulonglong)varGfxWorldReflectionProbeData->reflectionProbeInstanceCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar10 * 0x90);
-    pGVar13 = varGfxReflectionProbeInstance;
+    ptr_01 = varGfxReflectionProbeInstance;
     for (; uVar10 != 0; uVar10 = uVar10 - 1) {
-      varGfxReflectionProbeInstance = pGVar13;
-      Load_Stream(NotAtStart,pGVar13,0x90);
+      varGfxReflectionProbeInstance = ptr_01;
+      Load_Stream(NotAtStart,ptr_01,0x90);
       ppcVar4 = varXString;
       varXString = &varGfxReflectionProbeInstance->livePath;
       Preload_XString(NotAtStart);
-      pGVar13 = pGVar13 + 1;
+      ptr_01 = ptr_01 + 1;
       varXString = ppcVar4;
     }
   }
@@ -20253,10 +20256,10 @@ CameraFirstPersonProfileDef * __cdecl AllocPreload_CameraFirstPersonProfileDef(v
 // 14092E630  Preload_CameraFirstPersonProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:6703)
 // global varCameraFirstPersonProfileDef 148db6d60 HighGlobal CameraFirstPersonProfileDef * (8)
 
-void __cdecl Preload_CameraFirstPersonProfileDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraFirstPersonProfileDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraFirstPersonProfileDef,param_2 * 0x2c);
+  Load_Stream(streamStart,varCameraFirstPersonProfileDef,count * 0x2c);
   return;
 }
 
@@ -20265,11 +20268,11 @@ void __cdecl Preload_CameraFirstPersonProfileDefArray(DBStreamStart param_1,ulon
 // global varCameraFirstPersonProfileDef unique:1000007c HighGlobal CameraFirstPersonProfileDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraFirstPersonProfileDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraFirstPersonProfileDef,0x2c);
       varCameraFirstPersonProfileDef = (CameraFirstPersonProfileDef *)g_streamPosGlob.pos;
     }
@@ -20284,10 +20287,10 @@ void __cdecl Preload_CameraFirstPersonProfileDefStream(DBStreamStart param_1,ulo
 // 14092E7D0  Preload_CameraOrbitProfileDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:6738)
 // global varCameraOrbitProfileDef 148db6d68 HighGlobal CameraOrbitProfileDef * (8)
 
-void __cdecl Preload_CameraOrbitProfileDef(DBStreamStart param_1)
+void __cdecl Preload_CameraOrbitProfileDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraOrbitProfileDef,0x6c);
+  Load_Stream(streamStart,varCameraOrbitProfileDef,0x6c);
   return;
 }
 
@@ -20303,7 +20306,7 @@ void __cdecl Preload_CameraOrbitProfileDef(DBStreamStart param_1)
 // ptradd PTRSUB 148db6c10 40 1
 // ptradd PTRSUB 148db6c10 18 1
 
-int __cdecl Mark_AnimationStateArray(ulong64 param_1)
+int __cdecl Mark_AnimationStateArray(ulong64 count)
 
 {
   byte bVar1;
@@ -20320,7 +20323,7 @@ int __cdecl Mark_AnimationStateArray(ulong64 param_1)
   psVar2 = marscr_string_t;
   uVar9 = 0;
   pAVar10 = marAnimationState;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pAVar10->name;
       marAnimationState = pAVar10;
@@ -20379,7 +20382,7 @@ int __cdecl Mark_AnimationStateArray(ulong64 param_1)
       uVar9 = uVar9 + 1;
       pAVar10 = pAVar10 + 1;
       marAnimAlias = pAVar3;
-    } while (uVar9 < param_1);
+    } while (uVar9 < count);
   }
   marscr_string_t = psVar2;
   return 1;
@@ -20441,30 +20444,30 @@ FxGlassGlobals * __cdecl AllocPreload_FxGlassGlobals(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassGlobalsArray(DBStreamStart streamStart,ulong64 count)
 
 {
   float *pfVar1;
   FxGlassDef *pFVar2;
   FxGlassTransientLookup *pFVar3;
   FxGlassDef *pFVar4;
-  FxGlassGlobals *pFVar5;
-  ulonglong uVar6;
+  FxGlassGlobals *ptr;
+  ulonglong uVar5;
   
-  Load_Stream(param_1,varFxGlassGlobals,param_2 * 0x28);
-  pFVar5 = varFxGlassGlobals;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varFxGlassGlobals = pFVar5;
-    Load_Stream(NotAtStart,pFVar5,0x28);
+  Load_Stream(streamStart,varFxGlassGlobals,count * 0x28);
+  ptr = varFxGlassGlobals;
+  for (; count != 0; count = count - 1) {
+    varFxGlassGlobals = ptr;
+    Load_Stream(NotAtStart,ptr,0x28);
     pFVar2 = varFxGlassDef;
     if (varFxGlassGlobals->defs != (FxGlassDef *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varFxGlassDef = (FxGlassDef *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varFxGlassGlobals->defCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x78);
+      uVar5 = (ulonglong)varFxGlassGlobals->defCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x78);
       pFVar4 = varFxGlassDef;
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
         varFxGlassDef = pFVar4;
         Preload_FxGlassDef(NotAtStart);
         pFVar4 = pFVar4 + 1;
@@ -20488,7 +20491,7 @@ void __cdecl Preload_FxGlassGlobalsArray(DBStreamStart param_1,ulong64 param_2)
     }
     varfloat = pfVar1;
     DB_PopStreamPos();
-    pFVar5 = pFVar5 + 1;
+    ptr = ptr + 1;
   }
   return;
 }
@@ -20655,7 +20658,7 @@ LAB_14091e23f:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl Preload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassGlobalsStream(DBStreamStart streamStart,ulong64 count)
 
 {
   float *pfVar1;
@@ -20664,12 +20667,12 @@ void __cdecl Preload_FxGlassGlobalsStream(DBStreamStart param_1,ulong64 param_2)
   FxGlassDef *pFVar4;
   ulonglong uVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x1a8c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varFxGlassGlobals,0x28);
     pFVar2 = varFxGlassDef;
     if (varFxGlassGlobals->defs != (FxGlassDef *)0x0) {
@@ -20758,7 +20761,7 @@ StreamKey * __cdecl AllocPreload_StreamKey(void)
 // ptradd PTRSUB 148db6c80 136 1
 // ptradd PTRSUB 148db6c80 132 1
 
-void __cdecl Preload_FxGlassSystem(DBStreamStart param_1)
+void __cdecl Preload_FxGlassSystem(DBStreamStart streamStart)
 
 {
   float *pfVar1;
@@ -20771,7 +20774,7 @@ void __cdecl Preload_FxGlassSystem(DBStreamStart param_1)
   FxGlassPieceDynamics *pFVar8;
   FxGlassInitPieceState *pFVar9;
   
-  Load_Stream(param_1,varFxGlassSystem,0x90);
+  Load_Stream(streamStart,varFxGlassSystem,0x90);
   DB_PushStreamPos(4);
   pFVar6 = varFxGlassPiecePlace;
   if (varFxGlassSystem->piecePlaces != (FxGlassPiecePlace *)0x0) {
@@ -20880,18 +20883,18 @@ void __cdecl Preload_FxGlassSystem(DBStreamStart param_1)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Preload_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
-  StreamKey *pSVar3;
+  StreamKey *data;
   
-  Load_Stream(param_1,varStreamKey,param_2 << 6);
-  pSVar3 = varStreamKey;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamKey = pSVar3;
-    DB_PatchMem_PushAsset(0x62,pSVar3);
+  Load_Stream(streamStart,varStreamKey,count << 6);
+  data = varStreamKey;
+  for (; count != 0; count = count - 1) {
+    varStreamKey = data;
+    DB_PatchMem_PushAsset(0x62,data);
     Load_Stream(NotAtStart,varStreamKey,0x40);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -20904,7 +20907,7 @@ void __cdecl Preload_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
     varStreamKeyData = pSVar2;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar3 = pSVar3 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -20918,14 +20921,14 @@ void __cdecl Preload_StreamKeyArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6ae0 0 1
 // ptradd PTRSUB 148db6ae0 40 1
 
-void __cdecl Preload_StreamKeyStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   StreamKeyData *pSVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x62,varStreamKey);
       Load_Stream(AtStart,varStreamKey,0x40);
       DB_PushStreamPos(8);
@@ -20954,18 +20957,18 @@ void __cdecl Preload_StreamKeyStream(DBStreamStart param_1,ulong64 param_2)
 // global varStreamKey 148db6ae0 HighGlobal StreamKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_StreamKeyPtr(DBStreamStart param_1)
+void __cdecl Preload_StreamKeyPtr(DBStreamStart streamStart)
 
 {
   StreamKey *pSVar1;
   StreamKey *pSVar2;
-  StreamKey **ppSVar3;
-  uchar *puVar4;
+  StreamKey **key;
+  uchar *puVar3;
   
-  Load_Stream(param_1,varStreamKeyPtr,8);
+  Load_Stream(streamStart,varStreamKeyPtr,8);
   DB_PushPreloadProcessing();
   DB_PushStreamPos(1);
-  ppSVar3 = varStreamKeyPtr;
+  key = varStreamKeyPtr;
   pSVar1 = *varStreamKeyPtr;
   if (pSVar1 != (StreamKey *)0x0) {
     if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
@@ -20979,17 +20982,17 @@ void __cdecl Preload_StreamKeyPtr(DBStreamStart param_1)
     pSVar2 = varStreamKey;
     DB_PatchMem_FixStreamAlignment(7);
     DB_CheckCanIncStreamPos(0);
-    puVar4 = (uchar *)0x0;
-    *ppSVar3 = (StreamKey *)g_streamPosGlob.pos;
+    puVar3 = (uchar *)0x0;
+    *key = (StreamKey *)g_streamPosGlob.pos;
     varStreamKey = (StreamKey *)g_streamPosGlob.pos;
     if (pSVar1 == (StreamKey *)0xfffffffffffffffd) {
-      puVar4 = DB_InsertPointer();
+      puVar3 = DB_InsertPointer();
     }
     Load_StreamKey(AtStart);
-    Load_StreamKeyAsset(ppSVar3);
+    Load_StreamKeyAsset(key);
     varStreamKey = pSVar2;
-    if (puVar4 != (uchar *)0x0) {
-      *(StreamKey **)puVar4 = *ppSVar3;
+    if (puVar3 != (uchar *)0x0) {
+      *(StreamKey **)puVar3 = *key;
     }
     if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
       DB_PopSharedData();
@@ -21022,7 +21025,7 @@ LAB_140932372:
 // ptradd PTRSUB 148db6bf0 16 1
 // ptradd PTRSUB 148db6bf0 8 1
 
-int __cdecl Mark_AnimationStateMachineArray(ulong64 param_1)
+int __cdecl Mark_AnimationStateMachineArray(ulong64 count)
 
 {
   byte bVar1;
@@ -21045,7 +21048,7 @@ int __cdecl Mark_AnimationStateMachineArray(ulong64 param_1)
   psVar3 = marscr_string_t;
   local_res18 = 0;
   pAVar15 = marAnimationStateMachine;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marscr_string_t = &pAVar15->name;
       marAnimationStateMachine = pAVar15;
@@ -21164,7 +21167,7 @@ int __cdecl Mark_AnimationStateMachineArray(ulong64 param_1)
       local_res18 = local_res18 + 1;
       pAVar15 = pAVar15 + 1;
       marAnimationAimSet = pAVar4;
-    } while (local_res18 < param_1);
+    } while (local_res18 < count);
   }
   marscr_string_t = psVar3;
   return 1;
@@ -21270,26 +21273,26 @@ StreamKey ** __cdecl AllocPreload_StreamKeyPtr(void)
 // global varStreamKey 148db6ae0 HighGlobal StreamKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey *pSVar1;
   StreamKey *pSVar2;
-  StreamKey **ppSVar3;
-  uchar *puVar4;
-  StreamKey **ppSVar5;
+  StreamKey **key;
+  uchar *puVar3;
+  StreamKey **ptr;
   
-  Load_Stream(param_1,varStreamKeyPtr,param_2 * 8);
-  ppSVar5 = varStreamKeyPtr;
+  Load_Stream(streamStart,varStreamKeyPtr,count * 8);
+  ptr = varStreamKeyPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varStreamKeyPtr = ppSVar5;
-    Load_Stream(NotAtStart,ppSVar5,8);
+    varStreamKeyPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushPreloadProcessing();
     DB_PushStreamPos(1);
-    ppSVar3 = varStreamKeyPtr;
+    key = varStreamKeyPtr;
     pSVar1 = *varStreamKeyPtr;
     if (pSVar1 != (StreamKey *)0x0) {
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
@@ -21303,17 +21306,17 @@ void __cdecl Preload_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varStreamKey;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamKey *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *key = (StreamKey *)g_streamPosGlob.pos;
       varStreamKey = (StreamKey *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamKey *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_StreamKey(AtStart);
-      Load_StreamKeyAsset(ppSVar3);
+      Load_StreamKeyAsset(key);
       varStreamKey = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamKey **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamKey **)puVar3 = *key;
       }
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -21322,8 +21325,8 @@ void __cdecl Preload_StreamKeyPtrArray(DBStreamStart param_1,ulong64 param_2)
 LAB_1409324db:
     DB_PopStreamPos();
     DB_PopPreloadProcessing();
-    ppSVar5 = ppSVar5 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -21333,27 +21336,27 @@ LAB_1409324db:
 // global varStreamKey 148db6ae0 HighGlobal StreamKey * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamKeyPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey *pSVar1;
   StreamKey *pSVar2;
-  StreamKey **ppSVar3;
-  uchar *puVar4;
+  StreamKey **key;
+  uchar *puVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1b37,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varStreamKeyPtr,8);
     DB_PushPreloadProcessing();
     DB_PushStreamPos(1);
-    ppSVar3 = varStreamKeyPtr;
+    key = varStreamKeyPtr;
     pSVar1 = *varStreamKeyPtr;
     if (pSVar1 != (StreamKey *)0x0) {
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
@@ -21367,17 +21370,17 @@ void __cdecl Preload_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
       pSVar2 = varStreamKey;
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
-      puVar4 = (uchar *)0x0;
-      *ppSVar3 = (StreamKey *)g_streamPosGlob.pos;
+      puVar3 = (uchar *)0x0;
+      *key = (StreamKey *)g_streamPosGlob.pos;
       varStreamKey = (StreamKey *)g_streamPosGlob.pos;
       if (pSVar1 == (StreamKey *)0xfffffffffffffffd) {
-        puVar4 = DB_InsertPointer();
+        puVar3 = DB_InsertPointer();
       }
       Load_StreamKey(AtStart);
-      Load_StreamKeyAsset(ppSVar3);
+      Load_StreamKeyAsset(key);
       varStreamKey = pSVar2;
-      if (puVar4 != (uchar *)0x0) {
-        *(StreamKey **)puVar4 = *ppSVar3;
+      if (puVar3 != (uchar *)0x0) {
+        *(StreamKey **)puVar3 = *key;
       }
       if (pSVar1 == (StreamKey *)0xffffffffffffffff) {
         DB_PopSharedData();
@@ -21386,7 +21389,7 @@ void __cdecl Preload_StreamKeyPtrStream(DBStreamStart param_1,ulong64 param_2)
 LAB_140932688:
     DB_PopStreamPos();
     DB_PopPreloadProcessing();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -21395,10 +21398,10 @@ LAB_140932688:
 // 140932BC0  Preload_StreamMtlImgInfo  (db_generated/load/impl/archive_impl_stream_db.h:6978)
 // global varStreamMtlImgInfo 148db6af0 HighGlobal StreamMtlImgInfo * (8)
 
-void __cdecl Preload_StreamMtlImgInfo(DBStreamStart param_1)
+void __cdecl Preload_StreamMtlImgInfo(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varStreamMtlImgInfo,8);
+  Load_Stream(streamStart,varStreamMtlImgInfo,8);
   return;
 }
 
@@ -21418,10 +21421,10 @@ StreamMtlImgInfo * __cdecl AllocPreload_StreamMtlImgInfo(void)
 // 140932BE0  Preload_StreamMtlImgInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:7065)
 // global varStreamMtlImgInfo 148db6af0 HighGlobal StreamMtlImgInfo * (8)
 
-void __cdecl Preload_StreamMtlImgInfoArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamMtlImgInfoArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varStreamMtlImgInfo,param_2 * 8);
+  Load_Stream(streamStart,varStreamMtlImgInfo,count * 8);
   return;
 }
 
@@ -21430,11 +21433,11 @@ void __cdecl Preload_StreamMtlImgInfoArray(DBStreamStart param_1,ulong64 param_2
 // global varStreamMtlImgInfo unique:1000007c HighGlobal StreamMtlImgInfo * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamMtlImgInfoStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamMtlImgInfo,8);
       varStreamMtlImgInfo = (StreamMtlImgInfo *)g_streamPosGlob.pos;
     }
@@ -21456,13 +21459,13 @@ void __cdecl Preload_StreamMtlImgInfoStream(DBStreamStart param_1,ulong64 param_
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Preload_StreamMtlGroup(DBStreamStart param_1)
+void __cdecl Preload_StreamMtlGroup(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   
-  Load_Stream(param_1,varStreamMtlGroup,0x18);
+  Load_Stream(streamStart,varStreamMtlGroup,0x18);
   ppSVar1 = varStreamKeyPtr;
   varStreamKeyPtr = &varStreamMtlGroup->volumesKey;
   Preload_StreamKeyPtr(NotAtStart);
@@ -21502,14 +21505,14 @@ GfxWorldReflectionProbeData * __cdecl AllocPreload_GfxWorldReflectionProbeData(v
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxWorldReflectionProbeDataArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxWorldReflectionProbeDataArray(DBStreamStart streamStart,ulong64 count)
 
 {
   GfxWorldReflectionProbeData *pGVar1;
   
-  Load_Stream(param_1,varGfxWorldReflectionProbeData,param_2 * 0xa8);
+  Load_Stream(streamStart,varGfxWorldReflectionProbeData,count * 0xa8);
   pGVar1 = varGfxWorldReflectionProbeData;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varGfxWorldReflectionProbeData = pGVar1;
     Preload_GfxWorldReflectionProbeData(NotAtStart);
     pGVar1 = pGVar1 + 1;
@@ -21525,15 +21528,15 @@ void __cdecl Preload_GfxWorldReflectionProbeDataArray(DBStreamStart param_1,ulon
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_GfxWorldReflectionProbeDataStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_GfxWorldReflectionProbeDataStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_r_reflection_probe_db.h"
                        ,0x1bff,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Preload_GfxWorldReflectionProbeData(AtStart);
     varGfxWorldReflectionProbeData = (GfxWorldReflectionProbeData *)g_streamPosGlob.pos;
   }
@@ -21584,7 +21587,7 @@ int __cdecl Mark_GfxSH3Vec(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_AnimationClassArray(ulong64 param_1)
+int __cdecl Mark_AnimationClassArray(ulong64 count)
 
 {
   scr_string_t *psVar1;
@@ -21596,7 +21599,7 @@ int __cdecl Mark_AnimationClassArray(ulong64 param_1)
   
   uVar5 = 0;
   pAVar6 = marAnimationClass;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pAVar3 = marAnimationStateMachine;
       marAnimationStateMachine = pAVar6->stateMachine;
@@ -21657,7 +21660,7 @@ int __cdecl Mark_AnimationClassArray(ulong64 param_1)
       pAVar6 = pAVar6 + 1;
       uVar5 = uVar5 + 1;
       marscr_string_t = psVar1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -21709,7 +21712,7 @@ int __cdecl Mark_AnimationClassPtr(void)
 
 // 14091F240  Mark_GfxSH3VecArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:7207)
 
-int __cdecl Mark_GfxSH3VecArray(ulong64 param_1)
+int __cdecl Mark_GfxSH3VecArray(ulong64 count)
 
 {
   return 1;
@@ -21747,18 +21750,18 @@ int __cdecl Mark_GfxReflectionProbe(void)
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Preload_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamMtlGroupArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
-  StreamMtlGroup *pSVar3;
+  StreamMtlGroup *ptr;
   
-  Load_Stream(param_1,varStreamMtlGroup,param_2 * 0x18);
-  pSVar3 = varStreamMtlGroup;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamMtlGroup = pSVar3;
-    Load_Stream(NotAtStart,pSVar3,0x18);
+  Load_Stream(streamStart,varStreamMtlGroup,count * 0x18);
+  ptr = varStreamMtlGroup;
+  for (; count != 0; count = count - 1) {
+    varStreamMtlGroup = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varStreamMtlGroup->volumesKey;
     Preload_StreamKeyPtr(NotAtStart);
@@ -21772,7 +21775,7 @@ void __cdecl Preload_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
                   ((ulonglong)varStreamMtlGroup->imgInfoCount +
                   (ulonglong)varStreamMtlGroup->mtlInfoCount) * 8);
     }
-    pSVar3 = pSVar3 + 1;
+    ptr = ptr + 1;
     varStreamMtlImgInfo = pSVar2;
   }
   return;
@@ -21798,7 +21801,7 @@ void __cdecl Preload_StreamMtlGroupArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_AnimationClassPtrArray(ulong64 param_1)
+int __cdecl Mark_AnimationClassPtrArray(ulong64 count)
 
 {
   AnimationClass *pAVar1;
@@ -21809,7 +21812,7 @@ int __cdecl Mark_AnimationClassPtrArray(ulong64 param_1)
   pAVar1 = marAnimationClass;
   uVar3 = 0;
   ppAVar4 = marAnimationClassPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marAnimationClass = *ppAVar4;
       marAnimationClassPtr = ppAVar4;
@@ -21822,7 +21825,7 @@ int __cdecl Mark_AnimationClassPtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppAVar4 = ppAVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marAnimationClass = pAVar1;
   return 1;
@@ -21839,14 +21842,14 @@ int __cdecl Mark_AnimationClassPtrArray(ulong64 param_1)
 // ptradd PTRSUB 148db6af8 18 1
 // ptradd PTRSUB 148db6af8 16 1
 
-void __cdecl Preload_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamMtlGroupStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamMtlGroup,0x18);
       ppSVar1 = varStreamKeyPtr;
       varStreamKeyPtr = &varStreamMtlGroup->volumesKey;
@@ -21875,10 +21878,10 @@ void __cdecl Preload_StreamMtlGroupStream(DBStreamStart param_1,ulong64 param_2)
 // 140933A80  Preload_StreamTreeNodeIndexType  (db_generated/load/impl/archive_impl_stream_db.h:7270)
 // global varStreamTreeNodeIndexType 148db6b00 HighGlobal ushort * (8)
 
-void __cdecl Preload_StreamTreeNodeIndexType(DBStreamStart param_1)
+void __cdecl Preload_StreamTreeNodeIndexType(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varStreamTreeNodeIndexType,2);
+  Load_Stream(streamStart,varStreamTreeNodeIndexType,2);
   return;
 }
 
@@ -21898,10 +21901,10 @@ ushort * __cdecl AllocPreload_StreamTreeNodeIndexType(void)
 // 140933AA0  Preload_StreamTreeNodeIndexTypeArray  (db_generated/load/impl/archive_impl_stream_db.h:7311)
 // global varStreamTreeNodeIndexType 148db6b00 HighGlobal ushort * (8)
 
-void __cdecl Preload_StreamTreeNodeIndexTypeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeNodeIndexTypeArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varStreamTreeNodeIndexType,param_2 * 2);
+  Load_Stream(streamStart,varStreamTreeNodeIndexType,count * 2);
   return;
 }
 
@@ -21910,11 +21913,11 @@ void __cdecl Preload_StreamTreeNodeIndexTypeArray(DBStreamStart param_1,ulong64 
 // global varStreamTreeNodeIndexType unique:1000007c HighGlobal ushort * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeNodeIndexTypeStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamTreeNodeIndexType,2);
       varStreamTreeNodeIndexType = (ushort *)g_streamPosGlob.pos;
     }
@@ -21936,13 +21939,13 @@ void __cdecl Preload_StreamTreeNodeIndexTypeStream(DBStreamStart param_1,ulong64
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Preload_StreamTreeNode(DBStreamStart param_1)
+void __cdecl Preload_StreamTreeNode(DBStreamStart streamStart)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   
-  Load_Stream(param_1,varStreamTreeNode,0x38);
+  Load_Stream(streamStart,varStreamTreeNode,0x38);
   ppSVar1 = varStreamKeyPtr;
   varStreamKeyPtr = &varStreamTreeNode->volumesKey;
   Preload_StreamKeyPtr(NotAtStart);
@@ -21963,7 +21966,7 @@ void __cdecl Preload_StreamTreeNode(DBStreamStart param_1)
 
 // 14091F1A0  Mark_GfxReflectionProbeArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:7381)
 
-int __cdecl Mark_GfxReflectionProbeArray(ulong64 param_1)
+int __cdecl Mark_GfxReflectionProbeArray(ulong64 count)
 
 {
   return 1;
@@ -21985,10 +21988,10 @@ CameraOrbitProfileDef * __cdecl AllocPreload_CameraOrbitProfileDef(void)
 // 14092E7F0  Preload_CameraOrbitProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:7400)
 // global varCameraOrbitProfileDef 148db6d68 HighGlobal CameraOrbitProfileDef * (8)
 
-void __cdecl Preload_CameraOrbitProfileDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraOrbitProfileDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraOrbitProfileDef,param_2 * 0x6c);
+  Load_Stream(streamStart,varCameraOrbitProfileDef,count * 0x6c);
   return;
 }
 
@@ -22017,14 +22020,14 @@ FxGlassSystem * __cdecl AllocPreload_FxGlassSystem(void)
 // 140930090  Preload_FxGlassSystemArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:7419)
 // global varFxGlassSystem 148db6c80 HighGlobal FxGlassSystem * (8)
 
-void __cdecl Preload_FxGlassSystemArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassSystemArray(DBStreamStart streamStart,ulong64 count)
 
 {
   FxGlassSystem *pFVar1;
   
-  Load_Stream(param_1,varFxGlassSystem,param_2 * 0x90);
+  Load_Stream(streamStart,varFxGlassSystem,count * 0x90);
   pFVar1 = varFxGlassSystem;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     varFxGlassSystem = pFVar1;
     Preload_FxGlassSystem(NotAtStart);
     pFVar1 = pFVar1 + 1;
@@ -22037,11 +22040,11 @@ void __cdecl Preload_FxGlassSystemArray(DBStreamStart param_1,ulong64 param_2)
 // global varCameraOrbitProfileDef unique:1000007c HighGlobal CameraOrbitProfileDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CameraOrbitProfileDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraOrbitProfileDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraOrbitProfileDef,0x6c);
       varCameraOrbitProfileDef = (CameraOrbitProfileDef *)g_streamPosGlob.pos;
     }
@@ -22056,10 +22059,10 @@ void __cdecl Preload_CameraOrbitProfileDefStream(DBStreamStart param_1,ulong64 p
 // 14092E8B0  Preload_CameraSentryDroneDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:7435)
 // global varCameraSentryDroneDef 148db6d70 HighGlobal CameraSentryDroneDef * (8)
 
-void __cdecl Preload_CameraSentryDroneDef(DBStreamStart param_1)
+void __cdecl Preload_CameraSentryDroneDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraSentryDroneDef,0x28);
+  Load_Stream(streamStart,varCameraSentryDroneDef,0x28);
   return;
 }
 
@@ -22068,15 +22071,15 @@ void __cdecl Preload_CameraSentryDroneDef(DBStreamStart param_1)
 // global varFxGlassSystem unique:1000008e HighGlobal FxGlassSystem * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_FxGlassSystemStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_FxGlassSystemStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_fx_glass_db.h"
                        ,0x1d13,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Preload_FxGlassSystem(AtStart);
     varFxGlassSystem = (FxGlassSystem *)g_streamPosGlob.pos;
   }
@@ -22095,7 +22098,7 @@ int __cdecl Mark_FxGlassGeometryData(void)
 
 // 14091EC50  Mark_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:7483)
 
-int __cdecl Mark_FxGlassGeometryDataArray(ulong64 param_1)
+int __cdecl Mark_FxGlassGeometryDataArray(ulong64 count)
 
 {
   return 1;
@@ -22113,7 +22116,7 @@ int __cdecl Mark_raw_FxGlassGeometryData(void)
 
 // 140920730  Mark_raw_FxGlassGeometryDataArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:7512)
 
-int __cdecl Mark_raw_FxGlassGeometryDataArray(ulong64 param_1)
+int __cdecl Mark_raw_FxGlassGeometryDataArray(ulong64 count)
 
 {
   return 1;
@@ -22224,18 +22227,18 @@ StreamTreeNode * __cdecl AllocPreload_StreamTreeNode(void)
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Preload_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeNodeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
-  StreamTreeNode *pSVar3;
+  StreamTreeNode *ptr;
   
-  Load_Stream(param_1,varStreamTreeNode,param_2 * 0x38);
-  pSVar3 = varStreamTreeNode;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeNode = pSVar3;
-    Load_Stream(NotAtStart,pSVar3,0x38);
+  Load_Stream(streamStart,varStreamTreeNode,count * 0x38);
+  ptr = varStreamTreeNode;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeNode = ptr;
+    Load_Stream(NotAtStart,ptr,0x38);
     ppSVar1 = varStreamKeyPtr;
     varStreamKeyPtr = &varStreamTreeNode->volumesKey;
     Preload_StreamKeyPtr(NotAtStart);
@@ -22249,7 +22252,7 @@ void __cdecl Preload_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
                   ((ulonglong)varStreamTreeNode->imgInfoCount +
                   (ulonglong)varStreamTreeNode->mtlInfoCount) * 8);
     }
-    pSVar3 = pSVar3 + 1;
+    ptr = ptr + 1;
     varStreamMtlImgInfo = pSVar2;
   }
   return;
@@ -22266,14 +22269,14 @@ void __cdecl Preload_StreamTreeNodeArray(DBStreamStart param_1,ulong64 param_2)
 // ptradd PTRSUB 148db6b08 22 1
 // ptradd PTRSUB 148db6b08 20 1
 
-void __cdecl Preload_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeNodeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamKey **ppSVar1;
   StreamMtlImgInfo *pSVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamTreeNode,0x38);
       ppSVar1 = varStreamKeyPtr;
       varStreamKeyPtr = &varStreamTreeNode->volumesKey;
@@ -22301,7 +22304,7 @@ void __cdecl Preload_StreamTreeNodeStream(DBStreamStart param_1,ulong64 param_2)
 
 // 14091F200  Mark_GfxReflectionProbeRelightingDataArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:7578)
 
-int __cdecl Mark_GfxReflectionProbeRelightingDataArray(ulong64 param_1)
+int __cdecl Mark_GfxReflectionProbeRelightingDataArray(ulong64 count)
 
 {
   return 1;
@@ -22335,7 +22338,7 @@ int __cdecl Mark_GfxReflectionProbeRelightingDataArray(ulong64 param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTree(DBStreamStart param_1)
+void __cdecl Preload_StreamTree(DBStreamStart streamStart)
 
 {
   Material **ppMVar1;
@@ -22347,7 +22350,7 @@ void __cdecl Preload_StreamTree(DBStreamStart param_1)
   StreamTreeNode *pSVar7;
   ulonglong uVar8;
   
-  Load_Stream(param_1,varStreamTree,0x60);
+  Load_Stream(streamStart,varStreamTree,0x60);
   pSVar6 = varStreamTreeNode;
   if (varStreamTree->nodes != (StreamTreeNode *)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
@@ -22421,17 +22424,17 @@ CameraSentryDroneDef * __cdecl AllocPreload_CameraSentryDroneDef(void)
 // 14092E8D0  Preload_CameraSentryDroneDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:7683)
 // global varCameraSentryDroneDef 148db6d70 HighGlobal CameraSentryDroneDef * (8)
 
-void __cdecl Preload_CameraSentryDroneDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraSentryDroneDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraSentryDroneDef,param_2 * 0x28);
+  Load_Stream(streamStart,varCameraSentryDroneDef,count * 0x28);
   return;
 }
 
 
 // 14091F1E0  Mark_GfxReflectionProbeObbArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:7706)
 
-int __cdecl Mark_GfxReflectionProbeObbArray(ulong64 param_1)
+int __cdecl Mark_GfxReflectionProbeObbArray(ulong64 count)
 
 {
   return 1;
@@ -22442,11 +22445,11 @@ int __cdecl Mark_GfxReflectionProbeObbArray(ulong64 param_1)
 // global varCameraSentryDroneDef unique:1000007c HighGlobal CameraSentryDroneDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraSentryDroneDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraSentryDroneDef,0x28);
       varCameraSentryDroneDef = (CameraSentryDroneDef *)g_streamPosGlob.pos;
     }
@@ -22461,10 +22464,10 @@ void __cdecl Preload_CameraSentryDroneDefStream(DBStreamStart param_1,ulong64 pa
 // 14092E6F0  Preload_CameraKillCamVehicleDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:7718)
 // global varCameraKillCamVehicleDef 148db6d78 HighGlobal CameraKillCamVehicleDef * (8)
 
-void __cdecl Preload_CameraKillCamVehicleDef(DBStreamStart param_1)
+void __cdecl Preload_CameraKillCamVehicleDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraKillCamVehicleDef,0x24);
+  Load_Stream(streamStart,varCameraKillCamVehicleDef,0x24);
   return;
 }
 
@@ -22523,7 +22526,7 @@ StreamTree * __cdecl AllocPreload_StreamTree(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
@@ -22533,23 +22536,23 @@ void __cdecl Preload_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
   StreamMtlGroup *pSVar5;
   StreamTreeNode *pSVar6;
   StreamTreeNode *pSVar7;
-  StreamTree *pSVar8;
-  ulonglong uVar9;
+  StreamTree *ptr;
+  ulonglong uVar8;
   
-  Load_Stream(param_1,varStreamTree,param_2 * 0x60);
-  pSVar8 = varStreamTree;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTree = pSVar8;
-    Load_Stream(NotAtStart,pSVar8,0x60);
+  Load_Stream(streamStart,varStreamTree,count * 0x60);
+  ptr = varStreamTree;
+  for (; count != 0; count = count - 1) {
+    varStreamTree = ptr;
+    Load_Stream(NotAtStart,ptr,0x60);
     pSVar6 = varStreamTreeNode;
     if (varStreamTree->nodes != (StreamTreeNode *)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varStreamTreeNode = (StreamTreeNode *)g_streamPosGlob.pos;
-      uVar9 = (ulonglong)varStreamTree->nodeCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar9 * 0x38);
+      uVar8 = (ulonglong)varStreamTree->nodeCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar8 * 0x38);
       pSVar7 = varStreamTreeNode;
-      for (; uVar9 != 0; uVar9 = uVar9 - 1) {
+      for (; uVar8 != 0; uVar8 = uVar8 - 1) {
         varStreamTreeNode = pSVar7;
         Preload_StreamTreeNode(NotAtStart);
         pSVar7 = pSVar7 + 1;
@@ -22584,7 +22587,7 @@ void __cdecl Preload_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
                   ((ulonglong)varStreamMtlGroup->imgInfoCount +
                   (ulonglong)varStreamMtlGroup->mtlInfoCount) * 8);
     }
-    pSVar8 = pSVar8 + 1;
+    ptr = ptr + 1;
     varStreamMtlImgInfo = pSVar4;
     varStreamMtlGroup = pSVar5;
   }
@@ -22619,7 +22622,7 @@ void __cdecl Preload_StreamTreeArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   Material **ppMVar1;
@@ -22631,12 +22634,12 @@ void __cdecl Preload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
   StreamTreeNode *pSVar7;
   ulonglong uVar8;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1eb7,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varStreamTree,0x60);
     pSVar6 = varStreamTreeNode;
     if (varStreamTree->nodes != (StreamTreeNode *)0x0) {
@@ -22699,13 +22702,13 @@ void __cdecl Preload_StreamTreeStream(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverrideImageNode(DBStreamStart param_1)
+void __cdecl Preload_StreamTreeOverrideImageNode(DBStreamStart streamStart)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
   
-  Load_Stream(param_1,varStreamTreeOverrideImageNode,0x18);
+  Load_Stream(streamStart,varStreamTreeOverrideImageNode,0x18);
   pXVar1 = varXHash;
   varXHash = &varStreamTreeOverrideImageNode->srcName;
   Preload_XHash(NotAtStart);
@@ -22745,7 +22748,7 @@ void __cdecl Preload_StreamTreeOverrideImageNode(DBStreamStart param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxGlassDefArray(ulong64 param_1)
+int __cdecl Mark_FxGlassDefArray(ulong64 count)
 
 {
   PhysicsAsset **ppPVar1;
@@ -22757,7 +22760,7 @@ int __cdecl Mark_FxGlassDefArray(ulong64 param_1)
   
   uVar5 = 0;
   pFVar6 = marFxGlassDef;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppPVar1 = marPhysicsAssetPtr;
       marPhysicsAssetPtr = &pFVar6->physicsAsset;
@@ -22810,7 +22813,7 @@ int __cdecl Mark_FxGlassDefArray(ulong64 param_1)
       pFVar6 = pFVar6 + 1;
       uVar5 = uVar5 + 1;
       marFxCombinedDef = pFVar3;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   return 1;
 }
@@ -22854,7 +22857,7 @@ CameraKillCamVehicleDef * __cdecl AllocPreload_CameraKillCamVehicleDef(void)
 
 // 14091EC30  Mark_FxGlassDefHandleArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:7936)
 
-int __cdecl Mark_FxGlassDefHandleArray(ulong64 param_1)
+int __cdecl Mark_FxGlassDefHandleArray(ulong64 count)
 
 {
   return 1;
@@ -22871,18 +22874,18 @@ int __cdecl Mark_FxGlassDefHandleArray(ulong64 param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeOverrideImageNodeArray(DBStreamStart streamStart,ulong64 count)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
-  StreamTreeOverrideImageNode *pSVar3;
+  StreamTreeOverrideImageNode *ptr;
   
-  Load_Stream(param_1,varStreamTreeOverrideImageNode,param_2 * 0x18);
-  pSVar3 = varStreamTreeOverrideImageNode;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeOverrideImageNode = pSVar3;
-    Load_Stream(NotAtStart,pSVar3,0x18);
+  Load_Stream(streamStart,varStreamTreeOverrideImageNode,count * 0x18);
+  ptr = varStreamTreeOverrideImageNode;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeOverrideImageNode = ptr;
+    Load_Stream(NotAtStart,ptr,0x18);
     pXVar1 = varXHash;
     varXHash = &varStreamTreeOverrideImageNode->srcName;
     Preload_XHash(NotAtStart);
@@ -22890,7 +22893,7 @@ void __cdecl Preload_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulon
     varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
     varXHash = pXVar1;
     Preload_GfxImagePtr(NotAtStart);
-    pSVar3 = pSVar3 + 1;
+    ptr = ptr + 1;
     varGfxImagePtr = ppGVar2;
   }
   return;
@@ -22900,17 +22903,17 @@ void __cdecl Preload_StreamTreeOverrideImageNodeArray(DBStreamStart param_1,ulon
 // 14092E710  Preload_CameraKillCamVehicleDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:7943)
 // global varCameraKillCamVehicleDef 148db6d78 HighGlobal CameraKillCamVehicleDef * (8)
 
-void __cdecl Preload_CameraKillCamVehicleDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraKillCamVehicleDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraKillCamVehicleDef,param_2 * 0x24);
+  Load_Stream(streamStart,varCameraKillCamVehicleDef,count * 0x24);
   return;
 }
 
 
 // 14091F1C0  Mark_GfxReflectionProbeInstanceArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:7954)
 
-int __cdecl Mark_GfxReflectionProbeInstanceArray(ulong64 param_1)
+int __cdecl Mark_GfxReflectionProbeInstanceArray(ulong64 count)
 
 {
   return 1;
@@ -22937,14 +22940,14 @@ int __cdecl Mark_FxGlassPiecePlace(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeOverrideImageNodeStream(DBStreamStart streamStart,ulong64 count)
 
 {
   XHash *pXVar1;
   GfxImage **ppGVar2;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varStreamTreeOverrideImageNode,0x18);
       pXVar1 = varXHash;
       varXHash = &varStreamTreeOverrideImageNode->srcName;
@@ -22966,7 +22969,7 @@ void __cdecl Preload_StreamTreeOverrideImageNodeStream(DBStreamStart param_1,ulo
 
 // 14091F100  Mark_FxGlassPiecePlaceArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:7965)
 
-int __cdecl Mark_FxGlassPiecePlaceArray(ulong64 param_1)
+int __cdecl Mark_FxGlassPiecePlaceArray(ulong64 count)
 
 {
   return 1;
@@ -22977,11 +22980,11 @@ int __cdecl Mark_FxGlassPiecePlaceArray(ulong64 param_1)
 // global varCameraKillCamVehicleDef unique:1000007c HighGlobal CameraKillCamVehicleDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraKillCamVehicleDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraKillCamVehicleDef,0x24);
       varCameraKillCamVehicleDef = (CameraKillCamVehicleDef *)g_streamPosGlob.pos;
     }
@@ -23009,7 +23012,7 @@ void __cdecl Preload_CameraKillCamVehicleDefStream(DBStreamStart param_1,ulong64
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverride(DBStreamStart param_1)
+void __cdecl Preload_StreamTreeOverride(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
@@ -23017,10 +23020,10 @@ void __cdecl Preload_StreamTreeOverride(DBStreamStart param_1)
   GfxImage **ppGVar3;
   StreamTreeOverrideImageNode *pSVar4;
   ulonglong uVar5;
-  StreamTreeOverrideImageNode *pSVar6;
+  StreamTreeOverrideImageNode *ptr;
   
   DB_PatchMem_PushAsset(99,varStreamTreeOverride);
-  Load_Stream(param_1,varStreamTreeOverride,0x18);
+  Load_Stream(streamStart,varStreamTreeOverride,0x18);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varStreamTreeOverride->name;
@@ -23033,10 +23036,10 @@ void __cdecl Preload_StreamTreeOverride(DBStreamStart param_1)
     varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
     uVar5 = (ulonglong)varStreamTreeOverride->imageNodeCount;
     Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x18);
-    pSVar6 = varStreamTreeOverrideImageNode;
+    ptr = varStreamTreeOverrideImageNode;
     for (; uVar5 != 0; uVar5 = uVar5 - 1) {
-      varStreamTreeOverrideImageNode = pSVar6;
-      Load_Stream(NotAtStart,pSVar6,0x18);
+      varStreamTreeOverrideImageNode = ptr;
+      Load_Stream(NotAtStart,ptr,0x18);
       pXVar2 = varXHash;
       varXHash = &varStreamTreeOverrideImageNode->srcName;
       Preload_XHash(NotAtStart);
@@ -23044,7 +23047,7 @@ void __cdecl Preload_StreamTreeOverride(DBStreamStart param_1)
       varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
       varXHash = pXVar2;
       Preload_GfxImagePtr(NotAtStart);
-      pSVar6 = pSVar6 + 1;
+      ptr = ptr + 1;
       varGfxImagePtr = ppGVar3;
     }
   }
@@ -23058,10 +23061,10 @@ void __cdecl Preload_StreamTreeOverride(DBStreamStart param_1)
 // 14092E990  Preload_CameraTransitionDef  (db_generated/load/impl/archive_impl_bg_camera_db.h:7978)
 // global varCameraTransitionDef 148db6d80 HighGlobal CameraTransitionDef * (8)
 
-void __cdecl Preload_CameraTransitionDef(DBStreamStart param_1)
+void __cdecl Preload_CameraTransitionDef(DBStreamStart streamStart)
 
 {
-  Load_Stream(param_1,varCameraTransitionDef,0x18);
+  Load_Stream(streamStart,varCameraTransitionDef,0x18);
   return;
 }
 
@@ -23077,7 +23080,7 @@ int __cdecl Mark_FxGlassPieceState(void)
 
 // 14091F120  Mark_FxGlassPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:7994)
 
-int __cdecl Mark_FxGlassPieceStateArray(ulong64 param_1)
+int __cdecl Mark_FxGlassPieceStateArray(ulong64 count)
 
 {
   return 1;
@@ -23095,7 +23098,7 @@ int __cdecl Mark_FxGlassPieceDynamics(void)
 
 // 14091F0E0  Mark_FxGlassPieceDynamicsArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:8023)
 
-int __cdecl Mark_FxGlassPieceDynamicsArray(ulong64 param_1)
+int __cdecl Mark_FxGlassPieceDynamicsArray(ulong64 count)
 
 {
   return 1;
@@ -23151,22 +23154,22 @@ StreamTreeOverride * __cdecl AllocPreload_StreamTreeOverride(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeOverrideArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XHash *pXVar2;
   GfxImage **ppGVar3;
   StreamTreeOverrideImageNode *pSVar4;
-  StreamTreeOverrideImageNode *pSVar5;
-  StreamTreeOverride *pSVar6;
-  ulonglong uVar7;
+  StreamTreeOverrideImageNode *ptr;
+  StreamTreeOverride *data;
+  ulonglong uVar5;
   
-  Load_Stream(param_1,varStreamTreeOverride,param_2 * 0x18);
-  pSVar6 = varStreamTreeOverride;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeOverride = pSVar6;
-    DB_PatchMem_PushAsset(99,pSVar6);
+  Load_Stream(streamStart,varStreamTreeOverride,count * 0x18);
+  data = varStreamTreeOverride;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeOverride = data;
+    DB_PatchMem_PushAsset(99,data);
     Load_Stream(NotAtStart,varStreamTreeOverride,0x18);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -23178,12 +23181,12 @@ void __cdecl Preload_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-      uVar7 = (ulonglong)varStreamTreeOverride->imageNodeCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar7 * 0x18);
-      pSVar5 = varStreamTreeOverrideImageNode;
-      for (; uVar7 != 0; uVar7 = uVar7 - 1) {
-        varStreamTreeOverrideImageNode = pSVar5;
-        Load_Stream(NotAtStart,pSVar5,0x18);
+      uVar5 = (ulonglong)varStreamTreeOverride->imageNodeCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x18);
+      ptr = varStreamTreeOverrideImageNode;
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
+        varStreamTreeOverrideImageNode = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         pXVar2 = varXHash;
         varXHash = &varStreamTreeOverrideImageNode->srcName;
         Preload_XHash(NotAtStart);
@@ -23191,14 +23194,14 @@ void __cdecl Preload_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param
         varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
         varXHash = pXVar2;
         Preload_GfxImagePtr(NotAtStart);
-        pSVar5 = pSVar5 + 1;
+        ptr = ptr + 1;
         varGfxImagePtr = ppGVar3;
       }
     }
     varStreamTreeOverrideImageNode = pSVar4;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pSVar6 = pSVar6 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -23220,22 +23223,22 @@ void __cdecl Preload_StreamTreeOverrideArray(DBStreamStart param_1,ulong64 param
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeOverrideStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   XHash *pXVar2;
   GfxImage **ppGVar3;
   StreamTreeOverrideImageNode *pSVar4;
-  StreamTreeOverrideImageNode *pSVar5;
-  ulonglong uVar6;
+  StreamTreeOverrideImageNode *ptr;
+  ulonglong uVar5;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x1f9e,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     DB_PatchMem_PushAsset(99,varStreamTreeOverride);
     Load_Stream(AtStart,varStreamTreeOverride,0x18);
     DB_PushStreamPos(8);
@@ -23248,12 +23251,12 @@ void __cdecl Preload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 para
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varStreamTreeOverrideImageNode = (StreamTreeOverrideImageNode *)g_streamPosGlob.pos;
-      uVar6 = (ulonglong)varStreamTreeOverride->imageNodeCount;
-      Load_Stream(AtStart,g_streamPosGlob.pos,uVar6 * 0x18);
-      pSVar5 = varStreamTreeOverrideImageNode;
-      for (; uVar6 != 0; uVar6 = uVar6 - 1) {
-        varStreamTreeOverrideImageNode = pSVar5;
-        Load_Stream(NotAtStart,pSVar5,0x18);
+      uVar5 = (ulonglong)varStreamTreeOverride->imageNodeCount;
+      Load_Stream(AtStart,g_streamPosGlob.pos,uVar5 * 0x18);
+      ptr = varStreamTreeOverrideImageNode;
+      for (; uVar5 != 0; uVar5 = uVar5 - 1) {
+        varStreamTreeOverrideImageNode = ptr;
+        Load_Stream(NotAtStart,ptr,0x18);
         pXVar2 = varXHash;
         varXHash = &varStreamTreeOverrideImageNode->srcName;
         Preload_XHash(NotAtStart);
@@ -23261,7 +23264,7 @@ void __cdecl Preload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 para
         varGfxImagePtr = &varStreamTreeOverrideImageNode->desImage;
         varXHash = pXVar2;
         Preload_GfxImagePtr(NotAtStart);
-        pSVar5 = pSVar5 + 1;
+        ptr = ptr + 1;
         varGfxImagePtr = ppGVar3;
       }
     }
@@ -23282,13 +23285,13 @@ void __cdecl Preload_StreamTreeOverrideStream(DBStreamStart param_1,ulong64 para
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverridePtr(DBStreamStart param_1)
+void __cdecl Preload_StreamTreeOverridePtr(DBStreamStart streamStart)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
   
-  Load_Stream(param_1,varStreamTreeOverridePtr,8);
+  Load_Stream(streamStart,varStreamTreeOverridePtr,8);
   DB_PushStreamPos(2);
   pSVar1 = *varStreamTreeOverridePtr;
   if (pSVar1 != (StreamTreeOverride *)0x0) {
@@ -23331,17 +23334,17 @@ CameraTransitionDef * __cdecl AllocPreload_CameraTransitionDef(void)
 // 14092E9B0  Preload_CameraTransitionDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:8134)
 // global varCameraTransitionDef 148db6d80 HighGlobal CameraTransitionDef * (8)
 
-void __cdecl Preload_CameraTransitionDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraTransitionDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
-  Load_Stream(param_1,varCameraTransitionDef,param_2 * 0x18);
+  Load_Stream(streamStart,varCameraTransitionDef,count * 0x18);
   return;
 }
 
 
 // 14091F180  Mark_GfxImageReflectionProbeArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:8144)
 
-int __cdecl Mark_GfxImageReflectionProbeArray(ulong64 param_1)
+int __cdecl Mark_GfxImageReflectionProbeArray(ulong64 count)
 
 {
   return 1;
@@ -23352,11 +23355,11 @@ int __cdecl Mark_GfxImageReflectionProbeArray(ulong64 param_1)
 // global varCameraTransitionDef unique:1000007c HighGlobal CameraTransitionDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CameraTransitionDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraTransitionDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       Load_Stream(AtStart,varCameraTransitionDef,0x18);
       varCameraTransitionDef = (CameraTransitionDef *)g_streamPosGlob.pos;
     }
@@ -23382,13 +23385,13 @@ int __cdecl Mark_GfxReflectionProbeTransientData(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Preload_CameraDef(DBStreamStart param_1)
+void __cdecl Preload_CameraDef(DBStreamStart streamStart)
 
 {
   char **ppcVar1;
   
   DB_PatchMem_PushAsset(0x44,varCameraDef);
-  Load_Stream(param_1,varCameraDef,0x178);
+  Load_Stream(streamStart,varCameraDef,0x178);
   DB_PushStreamPos(8);
   ppcVar1 = varXString;
   varXString = &varCameraDef->name;
@@ -23423,21 +23426,21 @@ StreamTreeOverride ** __cdecl AllocPreload_StreamTreeOverridePtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeOverridePtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
-  StreamTreeOverride **ppSVar3;
+  StreamTreeOverride **ptr;
   
-  Load_Stream(param_1,varStreamTreeOverridePtr,param_2 * 8);
-  ppSVar3 = varStreamTreeOverridePtr;
+  Load_Stream(streamStart,varStreamTreeOverridePtr,count * 8);
+  ptr = varStreamTreeOverridePtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varStreamTreeOverridePtr = ppSVar3;
-    Load_Stream(NotAtStart,ppSVar3,8);
+    varStreamTreeOverridePtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pSVar1 = *varStreamTreeOverridePtr;
     if (pSVar1 != (StreamTreeOverride *)0x0) {
@@ -23461,8 +23464,8 @@ void __cdecl Preload_StreamTreeOverridePtrArray(DBStreamStart param_1,ulong64 pa
     }
 LAB_1409344d0:
     DB_PopStreamPos();
-    ppSVar3 = ppSVar3 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -23475,19 +23478,19 @@ LAB_1409344d0:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeOverridePtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
   StreamTreeOverride *pSVar2;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x2011,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varStreamTreeOverridePtr,8);
@@ -23514,7 +23517,7 @@ void __cdecl Preload_StreamTreeOverridePtrStream(DBStreamStart param_1,ulong64 p
     }
 LAB_14093462b:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varStreamTreeOverridePtr = (StreamTreeOverride **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -23522,7 +23525,7 @@ LAB_14093462b:
 
 // 14091F0C0  Mark_FxGlassInitPieceStateArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:8214)
 
-int __cdecl Mark_FxGlassInitPieceStateArray(ulong64 param_1)
+int __cdecl Mark_FxGlassInitPieceStateArray(ulong64 count)
 
 {
   return 1;
@@ -23564,7 +23567,7 @@ int __cdecl Mark_FxGlassInitPieceStateArray(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeGrid(DBStreamStart param_1)
+void __cdecl Preload_StreamTreeGrid(DBStreamStart streamStart)
 
 {
   ushort *puVar1;
@@ -23575,7 +23578,7 @@ void __cdecl Preload_StreamTreeGrid(DBStreamStart param_1)
   StreamKey **ppSVar6;
   longlong lVar7;
   
-  Load_Stream(param_1,varStreamTreeGrid,0x58);
+  Load_Stream(streamStart,varStreamTreeGrid,0x58);
   ppSVar5 = varStreamKeyPtr;
   if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
     DB_PatchMem_FixStreamAlignment(7);
@@ -23631,7 +23634,7 @@ int __cdecl Mark_FxGlassTransientLookup(void)
 
 // 14091F220  Mark_GfxReflectionProbeTransientDataArray  (db_generated/load/impl/archive_impl_r_reflection_probe_db.h:8281)
 
-int __cdecl Mark_GfxReflectionProbeTransientDataArray(ulong64 param_1)
+int __cdecl Mark_GfxReflectionProbeTransientDataArray(ulong64 count)
 
 {
   return 1;
@@ -23640,7 +23643,7 @@ int __cdecl Mark_GfxReflectionProbeTransientDataArray(ulong64 param_1)
 
 // 14091F160  Mark_FxGlassTransientLookupArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:8285)
 
-int __cdecl Mark_FxGlassTransientLookupArray(ulong64 param_1)
+int __cdecl Mark_FxGlassTransientLookupArray(ulong64 count)
 
 {
   return 1;
@@ -23852,7 +23855,7 @@ int __cdecl Mark_FxGlassGlobals(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl Mark_FxGlassGlobalsArray(ulong64 param_1)
+int __cdecl Mark_FxGlassGlobalsArray(ulong64 count)
 
 {
   uint uVar1;
@@ -23869,7 +23872,7 @@ int __cdecl Mark_FxGlassGlobalsArray(ulong64 param_1)
   pFVar5 = marFxGlassDef;
   uVar10 = 0;
   pFVar9 = marFxGlassGlobals;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pFVar7 = pFVar9->defs;
       marFxGlassGlobals = pFVar9;
@@ -23941,7 +23944,7 @@ int __cdecl Mark_FxGlassGlobalsArray(ulong64 param_1)
       }
       uVar10 = uVar10 + 1;
       pFVar9 = pFVar9 + 1;
-    } while (uVar10 < param_1);
+    } while (uVar10 < count);
   }
   marFxGlassDef = pFVar5;
   return 1;
@@ -24019,7 +24022,7 @@ StreamTreeGrid * __cdecl AllocPreload_StreamTreeGrid(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeGridArray(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -24028,24 +24031,24 @@ void __cdecl Preload_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
   GfxImage **ppGVar4;
   StreamKey **ppSVar5;
   StreamKey **ppSVar6;
-  StreamTreeGrid *pSVar7;
-  longlong lVar8;
+  StreamTreeGrid *ptr;
+  longlong lVar7;
   
-  Load_Stream(param_1,varStreamTreeGrid,param_2 * 0x58);
-  pSVar7 = varStreamTreeGrid;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varStreamTreeGrid = pSVar7;
-    Load_Stream(NotAtStart,pSVar7,0x58);
+  Load_Stream(streamStart,varStreamTreeGrid,count * 0x58);
+  ptr = varStreamTreeGrid;
+  for (; count != 0; count = count - 1) {
+    varStreamTreeGrid = ptr;
+    Load_Stream(NotAtStart,ptr,0x58);
     ppSVar5 = varStreamKeyPtr;
     if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
       DB_PatchMem_FixStreamAlignment(7);
       DB_CheckCanIncStreamPos(0);
       varStreamKeyPtr = (StreamKey **)g_streamPosGlob.pos;
-      lVar8 = (longlong)
+      lVar7 = (longlong)
               (int)((uint)varStreamTreeGrid->columnCount * (uint)varStreamTreeGrid->rowCount);
-      Load_Stream(AtStart,g_streamPosGlob.pos,lVar8 * 8);
+      Load_Stream(AtStart,g_streamPosGlob.pos,lVar7 * 8);
       ppSVar6 = varStreamKeyPtr;
-      for (; lVar8 != 0; lVar8 = lVar8 + -1) {
+      for (; lVar7 != 0; lVar7 = lVar7 + -1) {
         varStreamKeyPtr = ppSVar6;
         Preload_StreamKeyPtr(NotAtStart);
         ppSVar6 = ppSVar6 + 1;
@@ -24075,7 +24078,7 @@ void __cdecl Preload_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
       varuint16_t = AllocPreload_uint16_t();
       Preload_uint16_tArray(AtStart,(ulonglong)varStreamTreeGrid->smodelCollectionIndexCount);
     }
-    pSVar7 = pSVar7 + 1;
+    ptr = ptr + 1;
     varuint16_t = puVar1;
   }
   return;
@@ -24117,7 +24120,7 @@ void __cdecl Preload_StreamTreeGridArray(DBStreamStart param_1,ulong64 param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Preload_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_StreamTreeGridStream(DBStreamStart streamStart,ulong64 count)
 
 {
   ushort *puVar1;
@@ -24128,12 +24131,12 @@ void __cdecl Preload_StreamTreeGridStream(DBStreamStart param_1,ulong64 param_2)
   StreamKey **ppSVar6;
   longlong lVar7;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_stream_db.h"
                        ,0x217b,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
-  for (; param_2 != 0; param_2 = param_2 - 1) {
+  for (; count != 0; count = count - 1) {
     Load_Stream(AtStart,varStreamTreeGrid,0x58);
     ppSVar5 = varStreamKeyPtr;
     if (varStreamTreeGrid->cellKeys != (StreamKey **)0x0) {
@@ -24192,7 +24195,7 @@ int __cdecl Mark_streamer_handle_t(void)
 
 // 140920750  Mark_streamer_handle_tArray  (db_generated/load/impl/archive_impl_stream_db.h:8608)
 
-int __cdecl Mark_streamer_handle_tArray(ulong64 param_1)
+int __cdecl Mark_streamer_handle_tArray(ulong64 count)
 
 {
   return 1;
@@ -24210,7 +24213,7 @@ int __cdecl Mark_XPakEntryInfo(void)
 
 // 140920710  Mark_XPakEntryInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:8656)
 
-int __cdecl Mark_XPakEntryInfoArray(ulong64 param_1)
+int __cdecl Mark_XPakEntryInfoArray(ulong64 count)
 
 {
   return 1;
@@ -24228,7 +24231,7 @@ int __cdecl Mark_StreamKeyBehaviorIndex(void)
 
 // 14091F5A0  Mark_StreamKeyBehaviorIndexArray  (db_generated/load/impl/archive_impl_stream_db.h:8704)
 
-int __cdecl Mark_StreamKeyBehaviorIndexArray(ulong64 param_1)
+int __cdecl Mark_StreamKeyBehaviorIndexArray(ulong64 count)
 
 {
   return 1;
@@ -24250,7 +24253,7 @@ int __cdecl Mark_StreamKeyBehaviorIndexArray(ulong64 param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_GfxWorldReflectionProbeDataArray(ulong64 param_1)
+int __cdecl Mark_GfxWorldReflectionProbeDataArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -24261,7 +24264,7 @@ int __cdecl Mark_GfxWorldReflectionProbeDataArray(ulong64 param_1)
   ppGVar1 = marGfxImagePtr;
   uVar3 = 0;
   pGVar4 = marGfxWorldReflectionProbeData;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxImagePtr = pGVar4->reflectionProbeImages;
       marGfxWorldReflectionProbeData = pGVar4;
@@ -24307,7 +24310,7 @@ int __cdecl Mark_GfxWorldReflectionProbeDataArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       pGVar4 = pGVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marGfxImagePtr = ppGVar1;
   return 1;
@@ -24325,7 +24328,7 @@ int __cdecl Mark_StreamKeyData(void)
 
 // 14091F5C0  Mark_StreamKeyDataArray  (db_generated/load/impl/archive_impl_stream_db.h:8841)
 
-int __cdecl Mark_StreamKeyDataArray(ulong64 param_1)
+int __cdecl Mark_StreamKeyDataArray(ulong64 count)
 
 {
   return 1;
@@ -24355,7 +24358,7 @@ CameraDef * __cdecl AllocPreload_CameraDef(void)
 
 // 14091F140  Mark_FxGlassSystemArray  (db_generated/load/impl/archive_impl_fx_glass_db.h:8972)
 
-int __cdecl Mark_FxGlassSystemArray(ulong64 param_1)
+int __cdecl Mark_FxGlassSystemArray(ulong64 count)
 
 {
   return 1;
@@ -24367,17 +24370,17 @@ int __cdecl Mark_FxGlassSystemArray(ulong64 param_1)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Preload_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraDefArray(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
-  CameraDef *pCVar2;
+  CameraDef *data;
   
-  Load_Stream(param_1,varCameraDef,param_2 * 0x178);
-  pCVar2 = varCameraDef;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    varCameraDef = pCVar2;
-    DB_PatchMem_PushAsset(0x44,pCVar2);
+  Load_Stream(streamStart,varCameraDef,count * 0x178);
+  data = varCameraDef;
+  for (; count != 0; count = count - 1) {
+    varCameraDef = data;
+    DB_PatchMem_PushAsset(0x44,data);
     Load_Stream(NotAtStart,varCameraDef,0x178);
     DB_PushStreamPos(8);
     ppcVar1 = varXString;
@@ -24386,7 +24389,7 @@ void __cdecl Preload_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
     varXString = ppcVar1;
     DB_PopStreamPos();
     DB_PatchMem_PopAsset();
-    pCVar2 = pCVar2 + 1;
+    data = data + 1;
   }
   return;
 }
@@ -24398,13 +24401,13 @@ void __cdecl Preload_CameraDefArray(DBStreamStart param_1,ulong64 param_2)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Preload_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraDefStream(DBStreamStart streamStart,ulong64 count)
 
 {
   char **ppcVar1;
   
-  if (param_1 == AtStart) {
-    for (; param_2 != 0; param_2 = param_2 - 1) {
+  if (streamStart == AtStart) {
+    for (; count != 0; count = count - 1) {
       DB_PatchMem_PushAsset(0x44,varCameraDef);
       Load_Stream(AtStart,varCameraDef,0x178);
       DB_PushStreamPos(8);
@@ -24426,7 +24429,7 @@ void __cdecl Preload_CameraDefStream(DBStreamStart param_1,ulong64 param_2)
 
 // 14091F580  Mark_StreamKeyArray  (db_generated/load/impl/archive_impl_stream_db.h:9009)
 
-int __cdecl Mark_StreamKeyArray(ulong64 param_1)
+int __cdecl Mark_StreamKeyArray(ulong64 count)
 
 {
   return 1;
@@ -24438,13 +24441,13 @@ int __cdecl Mark_StreamKeyArray(ulong64 param_1)
 // global varCameraDef 148db6d88 HighGlobal CameraDef * (8)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void __cdecl Preload_CameraDefPtr(DBStreamStart param_1)
+void __cdecl Preload_CameraDefPtr(DBStreamStart streamStart)
 
 {
   CameraDef *pCVar1;
   CameraDef *pCVar2;
   
-  Load_Stream(param_1,varCameraDefPtr,8);
+  Load_Stream(streamStart,varCameraDefPtr,8);
   DB_PushStreamPos(2);
   pCVar1 = *varCameraDefPtr;
   if (pCVar1 != (CameraDef *)0x0) {
@@ -24501,7 +24504,7 @@ int __cdecl Mark_StreamKeyPtr(void)
 // global marStreamKey 148db6b58 HighGlobal StreamKey * (8)
 // global marStreamKeyPtr 148db6b60 HighGlobal StreamKey * * (8)
 
-int __cdecl Mark_StreamKeyPtrArray(ulong64 param_1)
+int __cdecl Mark_StreamKeyPtrArray(ulong64 count)
 
 {
   StreamKey *pSVar1;
@@ -24512,7 +24515,7 @@ int __cdecl Mark_StreamKeyPtrArray(ulong64 param_1)
   pSVar1 = marStreamKey;
   uVar4 = 0;
   ppSVar3 = marStreamKeyPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marStreamKey = *ppSVar3;
       marStreamKeyPtr = ppSVar3;
@@ -24524,7 +24527,7 @@ int __cdecl Mark_StreamKeyPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppSVar3 = ppSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marStreamKey = pSVar1;
   return 1;
@@ -24550,22 +24553,22 @@ CameraDef ** __cdecl AllocPreload_CameraDefPtr(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Preload_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraDefPtrArray(DBStreamStart streamStart,ulong64 count)
 
 {
   CameraDef *pCVar1;
   char **ppcVar2;
   CameraDef *pCVar3;
-  CameraDef **ppCVar4;
+  CameraDef **ptr;
   
-  Load_Stream(param_1,varCameraDefPtr,param_2 * 8);
-  ppCVar4 = varCameraDefPtr;
+  Load_Stream(streamStart,varCameraDefPtr,count * 8);
+  ptr = varCameraDefPtr;
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
-    varCameraDefPtr = ppCVar4;
-    Load_Stream(NotAtStart,ppCVar4,8);
+    varCameraDefPtr = ptr;
+    Load_Stream(NotAtStart,ptr,8);
     DB_PushStreamPos(2);
     pCVar1 = *varCameraDefPtr;
     if (pCVar1 != (CameraDef *)0x0) {
@@ -24597,8 +24600,8 @@ void __cdecl Preload_CameraDefPtrArray(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14092e285:
     DB_PopStreamPos();
-    ppCVar4 = ppCVar4 + 1;
-    param_2 = param_2 - 1;
+    ptr = ptr + 1;
+    count = count - 1;
   } while( true );
 }
 
@@ -24619,20 +24622,20 @@ int __cdecl Mark_StreamMtlImgInfo(void)
 // global varXString 148db2610 HighGlobal char * * (8)
 // ptradd PTRSUB 148db6d88 0 1
 
-void __cdecl Preload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
+void __cdecl Preload_CameraDefPtrStream(DBStreamStart streamStart,ulong64 count)
 
 {
   CameraDef *pCVar1;
   char **ppcVar2;
   CameraDef *pCVar3;
   
-  if (param_1 != AtStart) {
+  if (streamStart != AtStart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\db_generated\\load\\impl\\archive_impl_bg_camera_db.h"
                        ,0x239c,ASSERT_TYPE_ASSERT,"(streamStart == DBStreamStart::AtStart)","%s");
   }
   do {
-    if (param_2 == 0) {
+    if (count == 0) {
       return;
     }
     Load_Stream(AtStart,varCameraDefPtr,8);
@@ -24667,7 +24670,7 @@ void __cdecl Preload_CameraDefPtrStream(DBStreamStart param_1,ulong64 param_2)
     }
 LAB_14092e460:
     DB_PopStreamPos();
-    param_2 = param_2 - 1;
+    count = count - 1;
     varCameraDefPtr = (CameraDef **)g_streamPosGlob.pos;
   } while( true );
 }
@@ -24684,7 +24687,7 @@ int __cdecl Mark_CameraFirstPersonProfileDef(void)
 
 // 14091F880  Mark_StreamMtlImgInfoArray  (db_generated/load/impl/archive_impl_stream_db.h:9160)
 
-int __cdecl Mark_StreamMtlImgInfoArray(ulong64 param_1)
+int __cdecl Mark_StreamMtlImgInfoArray(ulong64 count)
 
 {
   return 1;
@@ -24715,7 +24718,7 @@ int __cdecl Mark_StreamMtlGroup(void)
 // global marStreamKey 148db6b58 HighGlobal StreamKey * (8)
 // global marStreamMtlGroup 148db6b70 HighGlobal StreamMtlGroup * (8)
 
-int __cdecl Mark_StreamMtlGroupArray(ulong64 param_1)
+int __cdecl Mark_StreamMtlGroupArray(ulong64 count)
 
 {
   StreamKey *pSVar1;
@@ -24728,7 +24731,7 @@ int __cdecl Mark_StreamMtlGroupArray(ulong64 param_1)
   pSVar1 = marStreamKey;
   uVar5 = 0;
   pSVar4 = marStreamMtlGroup;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marStreamKey = pSVar4->volumesKey;
       marStreamMtlGroup = pSVar4;
@@ -24741,7 +24744,7 @@ int __cdecl Mark_StreamMtlGroupArray(ulong64 param_1)
       }
       uVar5 = uVar5 + 1;
       pSVar4 = pSVar4 + 1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   marStreamKey = pSVar1;
   marStreamKeyPtr = ppSVar2;
@@ -24751,7 +24754,7 @@ int __cdecl Mark_StreamMtlGroupArray(ulong64 param_1)
 
 // 14091E860  Mark_CameraFirstPersonProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:9313)
 
-int __cdecl Mark_CameraFirstPersonProfileDefArray(ulong64 param_1)
+int __cdecl Mark_CameraFirstPersonProfileDefArray(ulong64 count)
 
 {
   return 1;
@@ -24778,7 +24781,7 @@ int __cdecl Mark_CameraOrbitProfileDef(void)
 
 // 1409202A0  Mark_StreamTreeNodeIndexTypeArray  (db_generated/load/impl/archive_impl_stream_db.h:9339)
 
-int __cdecl Mark_StreamTreeNodeIndexTypeArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeNodeIndexTypeArray(ulong64 count)
 
 {
   return 1;
@@ -24809,7 +24812,7 @@ int __cdecl Mark_StreamTreeNode(void)
 // global marStreamKey 148db6b58 HighGlobal StreamKey * (8)
 // global marStreamTreeNode 148db6b80 HighGlobal StreamTreeNode * (8)
 
-int __cdecl Mark_StreamTreeNodeArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeNodeArray(ulong64 count)
 
 {
   StreamKey *pSVar1;
@@ -24822,7 +24825,7 @@ int __cdecl Mark_StreamTreeNodeArray(ulong64 param_1)
   pSVar1 = marStreamKey;
   uVar5 = 0;
   pSVar4 = marStreamTreeNode;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marStreamKey = pSVar4->volumesKey;
       marStreamTreeNode = pSVar4;
@@ -24835,7 +24838,7 @@ int __cdecl Mark_StreamTreeNodeArray(ulong64 param_1)
       }
       uVar5 = uVar5 + 1;
       pSVar4 = pSVar4 + 1;
-    } while (uVar5 < param_1);
+    } while (uVar5 < count);
   }
   marStreamKey = pSVar1;
   marStreamKeyPtr = ppSVar2;
@@ -24951,7 +24954,7 @@ int __cdecl Mark_StreamTree(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_StreamTreeArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeArray(ulong64 count)
 
 {
   uint uVar1;
@@ -24972,7 +24975,7 @@ int __cdecl Mark_StreamTreeArray(ulong64 param_1)
   uVar13 = 0;
   pSVar9 = marStreamKey;
   pSVar14 = marStreamTree;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pSVar6 = marStreamTreeNode;
       ppSVar11 = marStreamKeyPtr;
@@ -25034,7 +25037,7 @@ int __cdecl Mark_StreamTreeArray(ulong64 param_1)
       pSVar14 = pSVar14 + 1;
       marStreamKeyPtr = ppSVar11;
       marStreamMtlGroup = pSVar5;
-    } while (uVar13 < param_1);
+    } while (uVar13 < count);
   }
   return 1;
 }
@@ -25069,7 +25072,7 @@ int __cdecl Mark_StreamTreeOverrideImageNode(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_StreamTreeOverrideImageNodeArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeOverrideImageNodeArray(ulong64 count)
 
 {
   GfxImage **ppGVar1;
@@ -25080,7 +25083,7 @@ int __cdecl Mark_StreamTreeOverrideImageNodeArray(ulong64 param_1)
   ppGVar1 = marGfxImagePtr;
   uVar4 = 0;
   pSVar3 = marStreamTreeOverrideImageNode;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marGfxImagePtr = &pSVar3->desImage;
       marStreamTreeOverrideImageNode = pSVar3;
@@ -25091,7 +25094,7 @@ int __cdecl Mark_StreamTreeOverrideImageNodeArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       pSVar3 = pSVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marGfxImagePtr = ppGVar1;
   return 1;
@@ -25147,7 +25150,7 @@ int __cdecl Mark_StreamTreeOverride(void)
 
 // 14091E8A0  Mark_CameraOrbitProfileDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:9901)
 
-int __cdecl Mark_CameraOrbitProfileDefArray(ulong64 param_1)
+int __cdecl Mark_CameraOrbitProfileDefArray(ulong64 count)
 
 {
   return 1;
@@ -25171,7 +25174,7 @@ int __cdecl Mark_CameraSentryDroneDef(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_StreamTreeOverrideArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeOverrideArray(ulong64 count)
 
 {
   uint uVar1;
@@ -25187,7 +25190,7 @@ int __cdecl Mark_StreamTreeOverrideArray(ulong64 param_1)
   ppGVar2 = marGfxImagePtr;
   uVar8 = 0;
   pSVar7 = marStreamTreeOverride;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       pSVar5 = pSVar7->imageNodes;
       marStreamTreeOverride = pSVar7;
@@ -25211,7 +25214,7 @@ int __cdecl Mark_StreamTreeOverrideArray(ulong64 param_1)
       }
       uVar8 = uVar8 + 1;
       pSVar7 = pSVar7 + 1;
-    } while (uVar8 < param_1);
+    } while (uVar8 < count);
   }
   marGfxImagePtr = ppGVar2;
   marStreamTreeOverrideImageNode = pSVar3;
@@ -25259,7 +25262,7 @@ int __cdecl Mark_StreamTreeOverridePtr(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl Mark_StreamTreeOverridePtrArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeOverridePtrArray(ulong64 count)
 
 {
   StreamTreeOverride *pSVar1;
@@ -25270,7 +25273,7 @@ int __cdecl Mark_StreamTreeOverridePtrArray(ulong64 param_1)
   pSVar1 = marStreamTreeOverride;
   uVar3 = 0;
   ppSVar4 = marStreamTreeOverridePtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marStreamTreeOverride = *ppSVar4;
       marStreamTreeOverridePtr = ppSVar4;
@@ -25283,7 +25286,7 @@ int __cdecl Mark_StreamTreeOverridePtrArray(ulong64 param_1)
       }
       uVar3 = uVar3 + 1;
       ppSVar4 = ppSVar4 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < count);
   }
   marStreamTreeOverride = pSVar1;
   return 1;
@@ -25383,7 +25386,7 @@ int __cdecl Mark_StreamTreeGrid(void)
 
 // 14091E8C0  Mark_CameraSentryDroneDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:10129)
 
-int __cdecl Mark_CameraSentryDroneDefArray(ulong64 param_1)
+int __cdecl Mark_CameraSentryDroneDefArray(ulong64 count)
 
 {
   return 1;
@@ -25428,7 +25431,7 @@ int __cdecl Mark_CameraKillCamVehicleDef(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl Mark_StreamTreeGridArray(ulong64 param_1)
+int __cdecl Mark_StreamTreeGridArray(ulong64 count)
 
 {
   Material **ppMVar1;
@@ -25445,7 +25448,7 @@ int __cdecl Mark_StreamTreeGridArray(ulong64 param_1)
   
   uVar11 = 0;
   pSVar10 = marStreamTreeGrid;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       ppSVar5 = marStreamKeyPtr;
       pSVar4 = marStreamKey;
@@ -25489,7 +25492,7 @@ int __cdecl Mark_StreamTreeGridArray(ulong64 param_1)
       pSVar10 = pSVar10 + 1;
       uVar11 = uVar11 + 1;
       marXModelPtr = ppXVar2;
-    } while (uVar11 < param_1);
+    } while (uVar11 < count);
   }
   return 1;
 }
@@ -25497,7 +25500,7 @@ int __cdecl Mark_StreamTreeGridArray(ulong64 param_1)
 
 // 14091E880  Mark_CameraKillCamVehicleDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:10337)
 
-int __cdecl Mark_CameraKillCamVehicleDefArray(ulong64 param_1)
+int __cdecl Mark_CameraKillCamVehicleDefArray(ulong64 count)
 
 {
   return 1;
@@ -25515,7 +25518,7 @@ int __cdecl Mark_CameraTransitionDef(void)
 
 // 14091E8E0  Mark_CameraTransitionDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:10485)
 
-int __cdecl Mark_CameraTransitionDefArray(ulong64 param_1)
+int __cdecl Mark_CameraTransitionDefArray(ulong64 count)
 
 {
   return 1;
@@ -25533,7 +25536,7 @@ int __cdecl Mark_CameraDef(void)
 
 // 14091E6F0  Mark_CameraDefArray  (db_generated/load/impl/archive_impl_bg_camera_db.h:11193)
 
-int __cdecl Mark_CameraDefArray(ulong64 param_1)
+int __cdecl Mark_CameraDefArray(ulong64 count)
 
 {
   return 1;
@@ -25569,7 +25572,7 @@ int __cdecl Mark_CameraDefPtr(void)
 // global marCameraDef 148db6dc0 HighGlobal CameraDef * (8)
 // global marCameraDefPtr 148db6dc8 HighGlobal CameraDef * * (8)
 
-int __cdecl Mark_CameraDefPtrArray(ulong64 param_1)
+int __cdecl Mark_CameraDefPtrArray(ulong64 count)
 
 {
   CameraDef *pCVar1;
@@ -25580,7 +25583,7 @@ int __cdecl Mark_CameraDefPtrArray(ulong64 param_1)
   pCVar1 = marCameraDef;
   uVar4 = 0;
   ppCVar3 = marCameraDefPtr;
-  if (param_1 != 0) {
+  if (count != 0) {
     do {
       marCameraDef = *ppCVar3;
       marCameraDefPtr = ppCVar3;
@@ -25592,7 +25595,7 @@ int __cdecl Mark_CameraDefPtrArray(ulong64 param_1)
       }
       uVar4 = uVar4 + 1;
       ppCVar3 = ppCVar3 + 1;
-    } while (uVar4 < param_1);
+    } while (uVar4 < count);
   }
   marCameraDef = pCVar1;
   return 1;

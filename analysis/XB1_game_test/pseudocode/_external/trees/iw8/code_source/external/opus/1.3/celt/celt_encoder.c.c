@@ -2,7 +2,7 @@
 
 // 1434F56D0  celt_maxabs16  (<external>/trees/iw8/code_source/external/opus/1.3/celt/mathops.h:81)
 
-float __cdecl celt_maxabs16(float *param_1,int param_2)
+float __cdecl celt_maxabs16(float *x,int len)
 
 {
   float fVar1;
@@ -19,11 +19,11 @@ float __cdecl celt_maxabs16(float *param_1,int param_2)
   iVar5 = 0;
   auVar8 = ZEXT1264(ZEXT812(0));
   auVar10 = ZEXT1264(ZEXT812(0));
-  if (3 < param_2) {
-    uVar2 = (param_2 - 4U >> 2) + 1;
+  if (3 < len) {
+    uVar2 = (len - 4U >> 2) + 1;
     uVar3 = (ulonglong)uVar2;
     iVar5 = uVar2 * 4;
-    pfVar4 = param_1 + 2;
+    pfVar4 = x + 2;
     do {
       auVar7 = vmaxss_avx(ZEXT416((uint)pfVar4[-2]),auVar8._0_16_);
       auVar7 = vmaxss_avx(auVar7,ZEXT416((uint)pfVar4[-1]));
@@ -41,9 +41,9 @@ float __cdecl celt_maxabs16(float *param_1,int param_2)
   }
   auVar7 = auVar8._0_16_;
   auVar9 = auVar10._0_16_;
-  if (iVar5 < param_2) {
-    pfVar4 = param_1 + iVar5;
-    uVar3 = (ulonglong)(uint)(param_2 - iVar5);
+  if (iVar5 < len) {
+    pfVar4 = x + iVar5;
+    uVar3 = (ulonglong)(uint)(len - iVar5);
     do {
       fVar1 = *pfVar4;
       pfVar4 = pfVar4 + 1;
@@ -64,50 +64,50 @@ float __cdecl celt_maxabs16(float *param_1,int param_2)
 
 // 1434F5530  celt_encoder_get_size  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:131)
 
-int __cdecl celt_encoder_get_size(int param_1)
+int __cdecl celt_encoder_get_size(int channels)
 
 {
   OpusCustomMode *pOVar1;
   
   pOVar1 = opus_custom_mode_create(48000,0x3c0,(int *)0x0);
-  return (pOVar1->overlap + 0x400 + pOVar1->nbEBands * 4) * param_1 * 4 + 0xfc;
+  return (pOVar1->overlap + 0x400 + pOVar1->nbEBands * 4) * channels * 4 + 0xfc;
 }
 
 
 // 1434F5580  celt_encoder_init  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:209)
 
-int __cdecl celt_encoder_init(OpusCustomEncoder *param_1,int param_2,int param_3,int param_4)
+int __cdecl celt_encoder_init(OpusCustomEncoder *st,int sampling_rate,int channels,int arch)
 
 {
   int iVar1;
   OpusCustomMode *pOVar2;
   
   pOVar2 = opus_custom_mode_create(48000,0x3c0,(int *)0x0);
-  if ((uint)param_3 < 3) {
-    if ((param_1 == (OpusCustomEncoder *)0x0) || (pOVar2 == (OpusCustomMode *)0x0)) {
+  if ((uint)channels < 3) {
+    if ((st == (OpusCustomEncoder *)0x0) || (pOVar2 == (OpusCustomMode *)0x0)) {
       iVar1 = -7;
     }
     else {
-      memset(param_1,0,
-             (longlong)((pOVar2->overlap + 0x400 + pOVar2->nbEBands * 4) * param_3 * 4 + 0xfc));
-      param_1->mode = pOVar2;
-      param_1->channels = param_3;
-      param_1->stream_channels = param_3;
-      param_1->upsample = 1;
-      param_1->start = 0;
-      param_1->end = pOVar2->effEBands;
-      param_1->vbr = 0;
-      param_1->force_intra = 0;
-      param_1->bitrate = -1;
-      param_1->signalling = 1;
-      param_1->arch = param_4;
-      param_1->constrained_vbr = 1;
-      param_1->clip = 1;
-      param_1->complexity = 5;
-      param_1->lsb_depth = 0x18;
-      opus_custom_encoder_ctl(param_1,0xfbc);
-      iVar1 = resampling_factor(param_2);
-      param_1->upsample = iVar1;
+      memset(st,0,(longlong)((pOVar2->overlap + 0x400 + pOVar2->nbEBands * 4) * channels * 4 + 0xfc)
+            );
+      st->mode = pOVar2;
+      st->channels = channels;
+      st->stream_channels = channels;
+      st->upsample = 1;
+      st->start = 0;
+      st->end = pOVar2->effEBands;
+      st->vbr = 0;
+      st->force_intra = 0;
+      st->bitrate = -1;
+      st->signalling = 1;
+      st->arch = arch;
+      st->constrained_vbr = 1;
+      st->clip = 1;
+      st->complexity = 5;
+      st->lsb_depth = 0x18;
+      opus_custom_encoder_ctl(st,0xfbc);
+      iVar1 = resampling_factor(sampling_rate);
+      st->upsample = iVar1;
       iVar1 = 0;
     }
   }
@@ -127,8 +127,8 @@ int __cdecl celt_encoder_init(OpusCustomEncoder *param_1,int param_2,int param_3
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 int __cdecl
-transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *param_5,int param_6,
-                  int *param_7)
+transient_analysis(float *in,int len,int C,float *tf_estimate,int *tf_chan,int allow_weak_transients
+                  ,int *weak_transient)
 
 {
   undefined8 *puVar1;
@@ -174,27 +174,27 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)&local_108;
-  lVar21 = (longlong)param_2;
-  local_e8 = param_4;
-  iStack_ec = param_3;
+  lVar21 = (longlong)len;
+  local_e8 = tf_estimate;
+  iStack_ec = C;
   iVar19 = 0;
   uVar6 = lVar21 * 4 + 0xf;
   if (uVar6 <= (ulonglong)(lVar21 * 4)) {
     uVar6 = 0xffffffffffffff0;
   }
   lVar5 = -(uVar6 & 0xfffffffffffffff0);
-  auVar28 = vpcmpeqd_avx(ZEXT416((uint)param_6),SUB6416(ZEXT464(0),0));
+  auVar28 = vpcmpeqd_avx(ZEXT416((uint)allow_weak_transients),SUB6416(ZEXT464(0),0));
   auVar28 = vblendvps_avx(SUB6416(ZEXT464(0x3d000000),0),___real_3d800000,auVar28);
-  *param_7 = 0;
+  *weak_transient = 0;
   puVar1 = (undefined8 *)((longlong)&local_108 + lVar5);
   iVar18 = 0;
-  local_fc = (float)(param_2 / 2);
+  local_fc = (float)(len / 2);
   fVar22 = auVar28._0_4_;
   local_108 = (double)CONCAT44(local_108._4_4_,fVar22);
   auVar28._0_12_ = ZEXT812(0);
   auVar28._12_4_ = 0;
   auVar29 = ZEXT816(0);
-  if (0 < param_3) {
+  if (0 < C) {
     lVar13 = (longlong)(int)local_fc;
     local_e0 = (double)(int)local_fc;
     local_100 = (float)((int)local_fc + -1);
@@ -202,7 +202,7 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
     lVar17 = lVar21 * -4;
     local_d8 = lVar17;
     local_f0 = ((int)local_fc * 3 + -0x33) * 2;
-    lVar12 = (longlong)puVar1 - (longlong)param_1;
+    lVar12 = (longlong)puVar1 - (longlong)in;
     local_f8._0_4_ = (float)(int)local_fc;
     lVar20 = lVar12 + 0xc;
     do {
@@ -213,7 +213,7 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
       if (3 < lVar21) {
         lVar9 = (lVar21 - 4U >> 2) + 1;
         lVar11 = lVar9 * 4;
-        pfVar7 = param_1;
+        pfVar7 = in;
         do {
           fVar27 = *pfVar7;
           fVar10 = pfVar7[1];
@@ -237,7 +237,7 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
         pfVar7 = (float *)((longlong)puVar1 + lVar11 * 4);
         lVar11 = lVar21 - lVar11;
         do {
-          fVar27 = *(float *)(((longlong)pfVar7 - (longlong)puVar1) + (longlong)param_1);
+          fVar27 = *(float *)(((longlong)pfVar7 - (longlong)puVar1) + (longlong)in);
           fVar10 = fVar27 + auVar23._0_4_;
           auVar23 = ZEXT464((uint)((fVar10 + auVar24._0_4_) - fVar27 * 2.0));
           *pfVar7 = fVar10;
@@ -356,20 +356,20 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
       }
       iVar15 = (iVar15 << 8) / local_f0;
       if (iVar19 < iVar15) {
-        *param_5 = iVar18;
+        *tf_chan = iVar18;
         iVar19 = iVar15;
       }
       iVar18 = iVar18 + 1;
-      param_1 = param_1 + lVar21;
+      in = in + lVar21;
       lVar20 = lVar20 + lVar17;
       lVar12 = lVar12 + lVar17;
-      param_4 = local_e8;
+      tf_estimate = local_e8;
     } while (iVar18 < iStack_ec);
   }
   uVar8 = (uint)(200 < iVar19);
-  if ((param_6 != 0) && (iVar19 - 0xc9U < 399)) {
+  if ((allow_weak_transients != 0) && (iVar19 - 0xc9U < 399)) {
     uVar8 = 0;
-    *param_7 = 1;
+    *weak_transient = 1;
   }
   auVar25 = vcvtdq2pd_avx(ZEXT416((uint)(iVar19 * 0x1b)));
   auVar28 = vmaxss_avx(ZEXT416((uint)((float)SQRT(auVar25._0_8_) - 42.0)),auVar28);
@@ -378,7 +378,7 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
   auVar26._0_8_ = (double)(auVar28._0_4_ * 0.0069) - 0.139;
   auVar28 = vcmpsd_avx(auVar26,auVar29,1);
   auVar28 = vblendvpd_avx(auVar26,auVar29,auVar28);
-  *param_4 = (float)SQRT(auVar28._0_8_);
+  *tf_estimate = (float)SQRT(auVar28._0_8_);
   *(undefined8 *)((longlong)auStack_130 + lVar5) = 0x1434fb369;
   return uVar8;
 }
@@ -389,9 +389,7 @@ transient_analysis(float *param_1,int param_2,int param_3,float *param_4,int *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-patch_transient_decision
-          (float *param_1,float *param_2,int param_3,int param_4,int param_5,int param_6)
+int __cdecl patch_transient_decision(float *newE,float *oldE,int nbEBands,int start,int end,int C)
 
 {
   float *pfVar1;
@@ -420,23 +418,23 @@ patch_transient_decision
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)local_d8;
-  lVar15 = (longlong)param_4;
+  lVar15 = (longlong)start;
   auVar19._0_12_ = ZEXT812(0);
   auVar19._12_4_ = 0;
-  iVar13 = param_4 + 1;
+  iVar13 = start + 1;
   fVar20 = 0.0;
-  local_d8[0] = param_3;
-  if (param_6 == 1) {
-    lVar16 = (longlong)param_5;
+  local_d8[0] = nbEBands;
+  if (C == 1) {
+    lVar16 = (longlong)end;
     lVar14 = (longlong)iVar13;
-    afStack_d0[lVar15 + 2] = param_2[lVar15];
+    afStack_d0[lVar15 + 2] = oldE[lVar15];
     if (lVar14 < lVar16) {
       if (3 < lVar16 - lVar14) {
         lVar11 = lVar14 + 1;
-        lVar9 = -(longlong)param_2;
+        lVar9 = -(longlong)oldE;
         lVar12 = ((lVar16 - lVar14) - 4U >> 2) + 1;
         lVar14 = lVar14 + lVar12 * 4;
-        pfVar8 = param_2 + lVar11;
+        pfVar8 = oldE + lVar11;
         do {
           pfVar1 = pfVar8 + 4;
           auVar2 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)afStack_d0 + lVar9 +
@@ -445,10 +443,9 @@ patch_transient_decision
           auVar3 = vmaxss_avx(ZEXT416((uint)(auVar2._0_4_ - 1.0)),ZEXT416((uint)*pfVar8));
           *(float *)((longlong)local_d8 + lVar9 + (longlong)pfVar1) = auVar3._0_4_;
           auVar3 = vmaxss_avx(ZEXT416((uint)(auVar3._0_4_ - 1.0)),ZEXT416((uint)pfVar8[1]));
-          *(float *)((longlong)local_d8 + (4 - (longlong)param_2) + (longlong)pfVar1) = auVar3._0_4_
-          ;
+          *(float *)((longlong)local_d8 + (4 - (longlong)oldE) + (longlong)pfVar1) = auVar3._0_4_;
           auVar3 = vmaxss_avx(ZEXT416((uint)(auVar3._0_4_ - 1.0)),ZEXT416((uint)pfVar8[2]));
-          *(int *)(((longlong)afStack_d0 - (longlong)param_2) + (longlong)pfVar1) = auVar3._0_4_;
+          *(int *)(((longlong)afStack_d0 - (longlong)oldE) + (longlong)pfVar1) = auVar3._0_4_;
           *(float *)((longlong)local_c0 + lVar9 + -0x1c + (longlong)pfVar1) = auVar2._0_4_;
           lVar12 = lVar12 + -1;
           pfVar8 = pfVar1;
@@ -456,12 +453,12 @@ patch_transient_decision
       }
       if (lVar14 < lVar16) {
         lVar16 = lVar16 - lVar14;
-        pfVar8 = param_2 + lVar14;
+        pfVar8 = oldE + lVar14;
         do {
           auVar2 = vmaxss_avx(ZEXT416((uint)(*(float *)((longlong)pfVar8 +
-                                                       (longlong)afStack_d0 + -(longlong)param_2 + 4
-                                                       ) - 1.0)),ZEXT416((uint)*pfVar8));
-          *(int *)((longlong)pfVar8 + (longlong)afStack_d0 + -(longlong)param_2 + 8) = auVar2._0_4_;
+                                                       (longlong)afStack_d0 + -(longlong)oldE + 4) -
+                                            1.0)),ZEXT416((uint)*pfVar8));
+          *(int *)((longlong)pfVar8 + (longlong)afStack_d0 + -(longlong)oldE + 8) = auVar2._0_4_;
           lVar16 = lVar16 + -1;
           pfVar8 = pfVar8 + 1;
         } while (lVar16 != 0);
@@ -469,39 +466,39 @@ patch_transient_decision
     }
   }
   else {
-    auVar2 = vmaxss_avx(ZEXT416((uint)param_2[param_4 + param_3]),ZEXT416((uint)param_2[lVar15]));
+    auVar2 = vmaxss_avx(ZEXT416((uint)oldE[start + nbEBands]),ZEXT416((uint)oldE[lVar15]));
     afStack_d0[lVar15 + 2] = auVar2._0_4_;
-    if (iVar13 < param_5) {
-      if (3 < param_5 - iVar13) {
-        lVar16 = (longlong)param_3;
+    if (iVar13 < end) {
+      if (3 < end - iVar13) {
+        lVar16 = (longlong)nbEBands;
         lVar14 = (longlong)iVar13;
         auVar18 = ZEXT464((uint)afStack_d0[lVar14 + 1]);
-        lVar9 = (longlong)param_2 - (longlong)(afStack_d0 + 2);
-        uVar7 = ((param_5 - iVar13) - 4U >> 2) + 1;
+        lVar9 = (longlong)oldE - (longlong)(afStack_d0 + 2);
+        uVar7 = ((end - iVar13) - 4U >> 2) + 1;
         uVar10 = (ulonglong)uVar7;
         iVar13 = iVar13 + uVar7 * 4;
         pfVar8 = afStack_d0 + lVar14 + 1;
         do {
           auVar2 = vmaxss_avx(ZEXT416(*(uint *)((longlong)pfVar8 + lVar9 + 4)),
                               ZEXT416(*(uint *)(((lVar16 * 4 + 4) - (longlong)(afStack_d0 + 2)) +
-                                                (longlong)param_2 + (longlong)pfVar8)));
+                                                (longlong)oldE + (longlong)pfVar8)));
           pfVar1 = pfVar8 + 4;
           auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(auVar18._0_4_ - 1.0)));
           auVar3 = vmaxss_avx(ZEXT416(*(uint *)(lVar9 + 8 + (longlong)pfVar8)),
-                              ZEXT416(*(uint *)((longlong)param_2 +
+                              ZEXT416(*(uint *)((longlong)oldE +
                                                 (lVar16 * 4 - (longlong)(afStack_d0 + 2)) + -8 +
                                                (longlong)pfVar1)));
           auVar3 = vmaxss_avx(auVar3,ZEXT416((uint)(auVar2._0_4_ - 1.0)));
           auVar4 = vmaxss_avx(ZEXT416(*(uint *)(lVar9 + -4 + (longlong)pfVar1)),
                               ZEXT416(*(uint *)((longlong)pfVar8 +
                                                ((lVar16 * 4 + 0xc) - (longlong)(afStack_d0 + 2)) +
-                                               (longlong)param_2)));
+                                               (longlong)oldE)));
           uVar7 = *(uint *)(lVar9 + (longlong)pfVar1);
           pfVar8[1] = auVar2._0_4_;
           auVar2 = vmaxss_avx(auVar4,ZEXT416((uint)(auVar3._0_4_ - 1.0)));
           auVar4 = vmaxss_avx(ZEXT416(uVar7),
                               ZEXT416(*(uint *)((lVar16 * 4 - (longlong)(afStack_d0 + 2)) +
-                                                (longlong)param_2 + (longlong)pfVar1)));
+                                                (longlong)oldE + (longlong)pfVar1)));
           pfVar8[2] = auVar3._0_4_;
           pfVar8[3] = auVar2._0_4_;
           auVar2 = vmaxss_avx(auVar4,ZEXT416((uint)(auVar2._0_4_ - 1.0)));
@@ -511,17 +508,16 @@ patch_transient_decision
           pfVar8 = pfVar1;
         } while (uVar10 != 0);
       }
-      if (iVar13 < param_5) {
+      if (iVar13 < end) {
         pfVar8 = afStack_d0 + (longlong)iVar13 + 1;
         auVar18 = ZEXT464((uint)*pfVar8);
-        lVar14 = (longlong)(param_5 - iVar13);
+        lVar14 = (longlong)(end - iVar13);
         do {
-          auVar2 = vmaxss_avx(ZEXT416(*(uint *)((((longlong)param_3 * 4 + 4) -
-                                                (longlong)(afStack_d0 + 2)) + (longlong)param_2 +
+          auVar2 = vmaxss_avx(ZEXT416(*(uint *)((((longlong)nbEBands * 4 + 4) -
+                                                (longlong)(afStack_d0 + 2)) + (longlong)oldE +
                                                (longlong)pfVar8)),
                               ZEXT416(*(uint *)((longlong)pfVar8 +
-                                               (longlong)param_2 + (4 - (longlong)(afStack_d0 + 2)))
-                                     ));
+                                               (longlong)oldE + (4 - (longlong)(afStack_d0 + 2)))));
           pfVar8 = pfVar8 + 1;
           auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)(auVar18._0_4_ - 1.0)));
           auVar18 = ZEXT1664(auVar2);
@@ -531,7 +527,7 @@ patch_transient_decision
       }
     }
   }
-  lVar14 = (longlong)(param_5 + -2);
+  lVar14 = (longlong)(end + -2);
   if (lVar15 <= lVar14) {
     if (3 < (lVar14 - lVar15) + 1) {
       pfVar8 = afStack_d0 + lVar14;
@@ -557,11 +553,11 @@ patch_transient_decision
     }
   }
   iVar13 = 0;
-  if (param_4 < 2) {
-    param_4 = 2;
+  if (start < 2) {
+    start = 2;
   }
-  lVar15 = (longlong)(param_5 + -1);
-  lVar14 = (longlong)param_4;
+  lVar15 = (longlong)(end + -1);
+  lVar14 = (longlong)start;
   iVar17 = iVar13;
   do {
     if (lVar14 < lVar15) {
@@ -570,27 +566,27 @@ patch_transient_decision
         lVar11 = (longlong)iVar13;
         lVar9 = ((lVar15 - lVar14) - 4U >> 2) + 1;
         lVar16 = lVar14 + lVar9 * 4;
-        pfVar8 = param_1 + lVar11 + lVar14;
+        pfVar8 = newE + lVar11 + lVar14;
         do {
           pfVar1 = pfVar8 + 4;
           auVar2 = vmaxss_avx(ZEXT416((uint)*pfVar8),auVar19);
           auVar3 = vmaxss_avx(ZEXT416(*(uint *)((longlong)afStack_d0 +
-                                                (lVar11 * -4 - (longlong)param_1) + 8 +
+                                                (lVar11 * -4 - (longlong)newE) + 8 +
                                                (longlong)pfVar8)),auVar19);
           auVar2 = vmaxss_avx(ZEXT416((uint)(auVar2._0_4_ - auVar3._0_4_)),auVar19);
           auVar3 = vmaxss_avx(ZEXT416((uint)pfVar8[1]),auVar19);
           auVar4 = vmaxss_avx(ZEXT416(*(uint *)((longlong)local_d8 +
-                                                (lVar11 * -4 - (longlong)param_1) + 4 +
+                                                (lVar11 * -4 - (longlong)newE) + 4 +
                                                (longlong)pfVar1)),auVar19);
           auVar3 = vmaxss_avx(ZEXT416((uint)(auVar3._0_4_ - auVar4._0_4_)),auVar19);
           auVar4 = vmaxss_avx(ZEXT416((uint)pfVar8[2]),auVar19);
           auVar5 = vmaxss_avx(ZEXT416(*(uint *)((longlong)afStack_d0 +
-                                                (lVar11 * -4 - (longlong)param_1) + (longlong)pfVar1
-                                               )),auVar19);
+                                                (lVar11 * -4 - (longlong)newE) + (longlong)pfVar1)),
+                              auVar19);
           auVar4 = vmaxss_avx(ZEXT416((uint)(auVar4._0_4_ - auVar5._0_4_)),auVar19);
           auVar5 = vmaxss_avx(ZEXT416((uint)pfVar8[3]),auVar19);
           auVar6 = vmaxss_avx(ZEXT416(*(uint *)((longlong)afStack_d0 +
-                                                (lVar11 * -4 - (longlong)param_1) + 4 +
+                                                (lVar11 * -4 - (longlong)newE) + 4 +
                                                (longlong)pfVar1)),auVar19);
           auVar5 = vmaxss_avx(ZEXT416((uint)(auVar5._0_4_ - auVar6._0_4_)),auVar19);
           fVar20 = fVar20 + auVar2._0_4_ + auVar3._0_4_ + auVar4._0_4_ + auVar5._0_4_;
@@ -601,7 +597,7 @@ patch_transient_decision
       if (lVar16 < lVar15) {
         do {
           lVar9 = lVar16 + 1;
-          auVar2 = vmaxss_avx(ZEXT416((uint)param_1[lVar16 + iVar13]),auVar19);
+          auVar2 = vmaxss_avx(ZEXT416((uint)newE[lVar16 + iVar13]),auVar19);
           auVar3 = vmaxss_avx(ZEXT416((uint)afStack_d0[lVar16 + 2]),auVar19);
           auVar2 = vmaxss_avx(ZEXT416((uint)(auVar2._0_4_ - auVar3._0_4_)),auVar19);
           fVar20 = fVar20 + auVar2._0_4_;
@@ -611,16 +607,16 @@ patch_transient_decision
     }
     iVar17 = iVar17 + 1;
     iVar13 = iVar13 + local_d8[0];
-  } while (iVar17 < param_6);
-  return (int)(1.0 < fVar20 / (float)(((param_5 - param_4) + -1) * param_6));
+  } while (iVar17 < C);
+  return (int)(1.0 < fVar20 / (float)(((end - start) + -1) * C));
 }
 
 
 // 1434F5E00  compute_mdcts  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:453)
 
 void __cdecl
-compute_mdcts(OpusCustomMode *param_1,int param_2,float *param_3,float *param_4,int param_5,
-             int param_6,int param_7,int param_8,int param_9)
+compute_mdcts(OpusCustomMode *mode,int shortBlocks,float *in,float *out,int C,int CC,int LM,
+             int upsample,int arch)
 
 {
   int iVar1;
@@ -640,38 +636,37 @@ compute_mdcts(OpusCustomMode *param_1,int param_2,float *param_3,float *param_4,
   int local_58;
   int local_54;
   
-  iVar7 = param_1->overlap;
-  iVar8 = param_1->maxLM;
-  if (param_2 == 0) {
-    iVar8 = param_1->maxLM - param_7;
+  iVar7 = mode->overlap;
+  iVar8 = mode->maxLM;
+  if (shortBlocks == 0) {
+    iVar8 = mode->maxLM - LM;
   }
-  iVar1 = param_1->shortMdctSize;
-  if (param_2 == 0) {
-    iVar1 = param_1->shortMdctSize << ((byte)param_7 & 0x1f);
+  iVar1 = mode->shortMdctSize;
+  if (shortBlocks == 0) {
+    iVar1 = mode->shortMdctSize << ((byte)LM & 0x1f);
   }
-  if (param_2 == 0) {
-    param_2 = 1;
+  if (shortBlocks == 0) {
+    shortBlocks = 1;
   }
   local_58 = 0;
-  iVar12 = param_2 * iVar1;
+  iVar12 = shortBlocks * iVar1;
   local_54 = 0;
   do {
     iVar6 = 0;
-    if (0 < param_2) {
-      pfVar5 = param_4 + local_54;
+    if (0 < shortBlocks) {
+      pfVar5 = out + local_54;
       do {
-        clt_mdct_forward_c(&param_1->mdct,
-                           param_3 + (longlong)(iVar1 * iVar6) +
-                                     (longlong)((iVar12 + iVar7) * local_58),pfVar5,param_1->window,
-                           iVar7,iVar8,param_2,param_9);
+        clt_mdct_forward_c(&mode->mdct,
+                           in + (longlong)(iVar1 * iVar6) + (longlong)((iVar12 + iVar7) * local_58),
+                           pfVar5,mode->window,iVar7,iVar8,shortBlocks,arch);
         iVar6 = iVar6 + 1;
         pfVar5 = pfVar5 + 1;
-      } while (iVar6 < param_2);
+      } while (iVar6 < shortBlocks);
     }
     local_58 = local_58 + 1;
     local_54 = local_54 + iVar12;
-  } while (local_58 < param_6);
-  if ((param_6 == 2) && (param_5 == 1)) {
+  } while (local_58 < CC);
+  if ((CC == 2) && (C == 1)) {
     iVar7 = 0;
     lVar10 = (longlong)iVar12;
     lVar4 = 0;
@@ -679,13 +674,13 @@ compute_mdcts(OpusCustomMode *param_1,int param_2,float *param_3,float *param_4,
       lVar11 = (lVar10 - 4U >> 2) + 1;
       iVar7 = (int)lVar11 * 4;
       lVar4 = lVar11 * 4;
-      pfVar5 = param_4 + 2;
+      pfVar5 = out + 2;
       iVar8 = iVar12;
       do {
-        pfVar5[-2] = (param_4[iVar8] + pfVar5[-2]) * 0.5;
-        pfVar5[-1] = (param_4[(longlong)iVar8 + 1] + pfVar5[-1]) * 0.5;
-        *pfVar5 = (param_4[(longlong)iVar8 + 2] + *pfVar5) * 0.5;
-        pfVar5[1] = (param_4[(longlong)iVar8 + 3] + pfVar5[1]) * 0.5;
+        pfVar5[-2] = (out[iVar8] + pfVar5[-2]) * 0.5;
+        pfVar5[-1] = (out[(longlong)iVar8 + 1] + pfVar5[-1]) * 0.5;
+        *pfVar5 = (out[(longlong)iVar8 + 2] + *pfVar5) * 0.5;
+        pfVar5[1] = (out[(longlong)iVar8 + 3] + pfVar5[1]) * 0.5;
         lVar11 = lVar11 + -1;
         pfVar5 = pfVar5 + 4;
         iVar8 = iVar8 + 4;
@@ -696,23 +691,23 @@ compute_mdcts(OpusCustomMode *param_1,int param_2,float *param_3,float *param_4,
       do {
         lVar11 = (longlong)iVar7;
         iVar7 = iVar7 + 1;
-        param_4[lVar4] = (param_4[lVar11] + param_4[lVar4]) * 0.5;
+        out[lVar4] = (out[lVar11] + out[lVar4]) * 0.5;
         lVar4 = lVar4 + 1;
       } while (lVar4 < lVar10);
     }
   }
-  if (param_8 != 1) {
+  if (upsample != 1) {
     iVar6 = 0;
-    iVar7 = iVar12 / param_8;
+    iVar7 = iVar12 / upsample;
     iVar8 = 0;
     do {
       iVar9 = 0;
       if (3 < iVar7) {
-        auVar14._0_4_ = (float)param_8;
+        auVar14._0_4_ = (float)upsample;
         auVar14._4_8_ = SUB128(ZEXT812(0),4);
         auVar14._12_4_ = 0;
         auVar14 = vshufps_avx(auVar14,auVar14,0);
-        pfVar5 = param_4 + (longlong)iVar8 + 2;
+        pfVar5 = out + (longlong)iVar8 + 2;
         uVar3 = (iVar7 - 4U >> 2) + 1;
         uVar2 = (ulonglong)uVar3;
         iVar9 = uVar3 * 4;
@@ -727,18 +722,18 @@ compute_mdcts(OpusCustomMode *param_1,int param_2,float *param_3,float *param_4,
         } while (uVar2 != 0);
       }
       if (iVar9 < iVar7) {
-        pfVar5 = param_4 + (iVar8 + iVar9);
+        pfVar5 = out + (iVar8 + iVar9);
         uVar2 = (ulonglong)(uint)(iVar7 - iVar9);
         do {
-          *pfVar5 = (float)param_8 * *pfVar5;
+          *pfVar5 = (float)upsample * *pfVar5;
           pfVar5 = pfVar5 + 1;
           uVar2 = uVar2 - 1;
         } while (uVar2 != 0);
       }
-      memset(param_4 + (param_2 * iVar1 * iVar6 + iVar7),0,(longlong)(iVar12 - iVar7) << 2);
+      memset(out + (shortBlocks * iVar1 * iVar6 + iVar7),0,(longlong)(iVar12 - iVar7) << 2);
       iVar6 = iVar6 + 1;
       iVar8 = iVar8 + iVar12;
-    } while (iVar6 < param_5);
+    } while (iVar6 < C);
   }
   return;
 }
@@ -747,8 +742,7 @@ compute_mdcts(OpusCustomMode *param_1,int param_2,float *param_3,float *param_4,
 // 1434F57D0  celt_preemphasis  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:498)
 
 void __cdecl
-celt_preemphasis(float *param_1,float *param_2,int param_3,int param_4,int param_5,float *param_6,
-                float *param_7,int param_8)
+celt_preemphasis(float *pcmp,float *inp,int N,int CC,int upsample,float *coef,float *mem,int clip)
 
 {
   float fVar1;
@@ -770,39 +764,39 @@ celt_preemphasis(float *param_1,float *param_2,int param_3,int param_4,int param
   float fVar17;
   float fVar18;
   
-  fVar17 = *param_7;
-  fVar18 = *param_6;
-  if (((param_6[1] == 0.0) && (param_5 == 1)) && (param_8 == 0)) {
+  fVar17 = *mem;
+  fVar18 = *coef;
+  if (((coef[1] == 0.0) && (upsample == 1)) && (clip == 0)) {
     iVar8 = 0;
-    if (3 < param_3) {
-      pfVar7 = param_2 + 2;
-      lVar11 = (longlong)(param_4 * 2);
-      pfVar9 = param_1 + lVar11;
-      uVar6 = (param_3 - 4U >> 2) + 1;
+    if (3 < N) {
+      pfVar7 = inp + 2;
+      lVar11 = (longlong)(CC * 2);
+      pfVar9 = pcmp + lVar11;
+      uVar6 = (N - 4U >> 2) + 1;
       uVar12 = (ulonglong)uVar6;
       iVar8 = uVar6 * 4;
       do {
         fVar1 = pfVar9[-lVar11];
-        fVar2 = pfVar9[param_4 - lVar11];
+        fVar2 = pfVar9[CC - lVar11];
         pfVar7[-2] = fVar1 * 32768.0 - fVar17;
         fVar17 = *pfVar9;
         pfVar7[-1] = fVar2 * 32768.0 - fVar1 * 32768.0 * fVar18;
-        fVar1 = pfVar9[param_4 * 3 - lVar11];
+        fVar1 = pfVar9[CC * 3 - lVar11];
         *pfVar7 = fVar17 * 32768.0 - fVar2 * 32768.0 * fVar18;
-        pfVar9 = pfVar9 + param_4 * 4;
+        pfVar9 = pfVar9 + CC * 4;
         pfVar7[1] = fVar1 * 32768.0 - fVar17 * 32768.0 * fVar18;
         pfVar7 = pfVar7 + 4;
         fVar17 = fVar1 * 32768.0 * fVar18;
         uVar12 = uVar12 - 1;
       } while (uVar12 != 0);
     }
-    if (iVar8 < param_3) {
-      pfVar7 = param_2 + iVar8;
-      pfVar9 = param_1 + iVar8 * param_4;
-      uVar12 = (ulonglong)(uint)(param_3 - iVar8);
+    if (iVar8 < N) {
+      pfVar7 = inp + iVar8;
+      pfVar9 = pcmp + iVar8 * CC;
+      uVar12 = (ulonglong)(uint)(N - iVar8);
       do {
         fVar1 = *pfVar9;
-        pfVar9 = pfVar9 + param_4;
+        pfVar9 = pfVar9 + CC;
         *pfVar7 = fVar1 * 32768.0 - fVar17;
         pfVar7 = pfVar7 + 1;
         fVar17 = fVar1 * 32768.0 * fVar18;
@@ -811,52 +805,52 @@ celt_preemphasis(float *param_1,float *param_2,int param_3,int param_4,int param
     }
   }
   else {
-    iVar8 = param_3 / param_5;
-    if (param_5 != 1) {
-      memset(param_2,0,(longlong)param_3 * 4);
+    iVar8 = N / upsample;
+    if (upsample != 1) {
+      memset(inp,0,(longlong)N * 4);
     }
     iVar10 = 0;
     if (3 < iVar8) {
-      lVar13 = (longlong)(param_5 * 2);
-      lVar11 = (longlong)(param_4 * 2);
-      pfVar7 = param_2 + lVar13;
-      pfVar9 = param_1 + lVar11;
+      lVar13 = (longlong)(upsample * 2);
+      lVar11 = (longlong)(CC * 2);
+      pfVar7 = inp + lVar13;
+      pfVar9 = pcmp + lVar11;
       uVar6 = (iVar8 - 4U >> 2) + 1;
       uVar12 = (ulonglong)uVar6;
       iVar10 = uVar6 * 4;
       do {
-        fVar1 = pfVar9[param_4 - lVar11];
+        fVar1 = pfVar9[CC - lVar11];
         fVar2 = *pfVar9;
         pfVar7[-lVar13] = pfVar9[-lVar11] * 32768.0;
-        fVar3 = pfVar9[param_4 * 3 - lVar11];
-        pfVar7[param_5 - lVar13] = fVar1 * 32768.0;
+        fVar3 = pfVar9[CC * 3 - lVar11];
+        pfVar7[upsample - lVar13] = fVar1 * 32768.0;
         *pfVar7 = fVar2 * 32768.0;
-        pfVar7[param_5 * 3 - lVar13] = fVar3 * 32768.0;
-        pfVar7 = pfVar7 + param_5 * 4;
-        pfVar9 = pfVar9 + param_4 * 4;
+        pfVar7[upsample * 3 - lVar13] = fVar3 * 32768.0;
+        pfVar7 = pfVar7 + upsample * 4;
+        pfVar9 = pfVar9 + CC * 4;
         uVar12 = uVar12 - 1;
       } while (uVar12 != 0);
     }
     lVar11 = 0;
     if (iVar10 < iVar8) {
-      pfVar7 = param_2 + iVar10 * param_5;
+      pfVar7 = inp + iVar10 * upsample;
       uVar12 = (ulonglong)(uint)(iVar8 - iVar10);
-      pfVar9 = param_1 + iVar10 * param_4;
+      pfVar9 = pcmp + iVar10 * CC;
       do {
         *pfVar7 = *pfVar9 * 32768.0;
-        pfVar7 = pfVar7 + param_5;
-        pfVar9 = pfVar9 + param_4;
+        pfVar7 = pfVar7 + upsample;
+        pfVar9 = pfVar9 + CC;
         uVar12 = uVar12 - 1;
       } while (uVar12 != 0);
     }
-    if (param_8 != 0) {
+    if (clip != 0) {
       iVar10 = 0;
       auVar16 = SUB6416(ZEXT464(0x47800000),0);
       auVar15 = SUB6416(ZEXT464(0xc7800000),0);
       if (3 < iVar8) {
-        lVar13 = (longlong)(param_5 * 2);
-        lVar14 = param_5 * 3 - lVar13;
-        pfVar7 = param_2 + lVar13;
+        lVar13 = (longlong)(upsample * 2);
+        lVar14 = upsample * 3 - lVar13;
+        pfVar7 = inp + lVar13;
         uVar6 = (iVar8 - 4U >> 2) + 1;
         uVar12 = (ulonglong)uVar6;
         iVar10 = uVar6 * 4;
@@ -865,10 +859,10 @@ celt_preemphasis(float *param_1,float *param_2,int param_3,int param_4,int param
           auVar4 = vcmpss_avx(auVar5,auVar15,1);
           auVar4 = vblendvps_avx(auVar5,auVar15,auVar4);
           pfVar7[-lVar13] = auVar4._0_4_;
-          auVar5 = vminss_avx(ZEXT416((uint)pfVar7[param_5 - lVar13]),auVar16);
+          auVar5 = vminss_avx(ZEXT416((uint)pfVar7[upsample - lVar13]),auVar16);
           auVar4 = vcmpss_avx(auVar5,auVar15,1);
           auVar4 = vblendvps_avx(auVar5,auVar15,auVar4);
-          pfVar7[param_5 - lVar13] = auVar4._0_4_;
+          pfVar7[upsample - lVar13] = auVar4._0_4_;
           auVar5 = vminss_avx(ZEXT416((uint)*pfVar7),auVar16);
           auVar4 = vcmpss_avx(auVar5,auVar15,1);
           auVar4 = vblendvps_avx(auVar5,auVar15,auVar4);
@@ -877,28 +871,28 @@ celt_preemphasis(float *param_1,float *param_2,int param_3,int param_4,int param
           auVar4 = vcmpss_avx(auVar5,auVar15,1);
           auVar4 = vblendvps_avx(auVar5,auVar15,auVar4);
           pfVar7[lVar14] = auVar4._0_4_;
-          pfVar7 = pfVar7 + param_5 * 4;
+          pfVar7 = pfVar7 + upsample * 4;
           uVar12 = uVar12 - 1;
         } while (uVar12 != 0);
       }
       if (iVar10 < iVar8) {
-        pfVar7 = param_2 + iVar10 * param_5;
+        pfVar7 = inp + iVar10 * upsample;
         uVar12 = (ulonglong)(uint)(iVar8 - iVar10);
         do {
           auVar5 = vminss_avx(ZEXT416((uint)*pfVar7),auVar16);
           auVar4 = vcmpss_avx(auVar5,auVar15,1);
           auVar4 = vblendvps_avx(auVar5,auVar15,auVar4);
           *pfVar7 = auVar4._0_4_;
-          pfVar7 = pfVar7 + param_5;
+          pfVar7 = pfVar7 + upsample;
           uVar12 = uVar12 - 1;
         } while (uVar12 != 0);
       }
     }
-    lVar13 = (longlong)param_3;
+    lVar13 = (longlong)N;
     if (3 < lVar13) {
       lVar14 = (lVar13 - 4U >> 2) + 1;
       lVar11 = lVar14 * 4;
-      pfVar7 = param_2 + 2;
+      pfVar7 = inp + 2;
       do {
         fVar1 = pfVar7[-2];
         fVar2 = pfVar7[-1];
@@ -914,19 +908,19 @@ celt_preemphasis(float *param_1,float *param_2,int param_3,int param_4,int param
       } while (lVar14 != 0);
     }
     for (; lVar11 < lVar13; lVar11 = lVar11 + 1) {
-      fVar1 = param_2[lVar11];
-      param_2[lVar11] = fVar1 - fVar17;
+      fVar1 = inp[lVar11];
+      inp[lVar11] = fVar1 - fVar17;
       fVar17 = fVar1 * fVar18;
     }
   }
-  *param_7 = fVar17;
+  *mem = fVar17;
   return;
 }
 
 
 // 1434F89C0  l1_metric  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:572)
 
-float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
+float __cdecl l1_metric(float *tmp,int N,int LM,float bias)
 
 {
   undefined1 auVar1 [16];
@@ -953,7 +947,7 @@ float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
   uVar8 = 0;
   uVar9 = 0;
   fVar12 = 0.0;
-  if ((0 < param_2) && (7 < (uint)param_2)) {
+  if ((0 < N) && (7 < (uint)N)) {
     fVar12 = 0.0;
     fVar13 = 0.0;
     fVar14 = 0.0;
@@ -962,18 +956,18 @@ float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
     fVar17 = 0.0;
     fVar18 = 0.0;
     fVar19 = 0.0;
-    uVar4 = param_2 & 0x80000007;
+    uVar4 = N & 0x80000007;
     if ((int)uVar4 < 0) {
       uVar4 = (uVar4 - 1 | 0xfffffff8) + 1;
     }
     uVar10 = uVar8;
     do {
-      pfVar3 = param_1 + uVar8;
+      pfVar3 = tmp + uVar8;
       fVar12 = ABS(*pfVar3) + fVar12;
       fVar13 = ABS(pfVar3[1]) + fVar13;
       fVar14 = ABS(pfVar3[2]) + fVar14;
       fVar15 = ABS(pfVar3[3]) + fVar15;
-      pfVar3 = param_1 + uVar8 + 4;
+      pfVar3 = tmp + uVar8 + 4;
       uVar8 = uVar8 + 8;
       uVar9 = (int)uVar10 + 8;
       uVar10 = (ulonglong)uVar9;
@@ -981,7 +975,7 @@ float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
       fVar17 = ABS(pfVar3[1]) + fVar17;
       fVar18 = ABS(pfVar3[2]) + fVar18;
       fVar19 = ABS(pfVar3[3]) + fVar19;
-    } while ((longlong)uVar8 < (longlong)(int)(param_2 - uVar4));
+    } while ((longlong)uVar8 < (longlong)(int)(N - uVar4));
     auVar11._0_4_ = fVar16 + fVar12;
     auVar11._4_4_ = fVar17 + fVar13;
     auVar11._8_4_ = fVar18 + fVar14;
@@ -995,13 +989,13 @@ float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
     fVar12 = auVar20._0_4_ + auVar1._0_4_;
   }
   lVar5 = (longlong)(int)uVar9;
-  lVar7 = (longlong)param_2;
+  lVar7 = (longlong)N;
   if (lVar5 < lVar7) {
     if (3 < lVar7 - lVar5) {
       lVar2 = lVar5 + 2;
       lVar6 = ((lVar7 - lVar5) - 4U >> 2) + 1;
       lVar5 = lVar5 + lVar6 * 4;
-      pfVar3 = param_1 + lVar2;
+      pfVar3 = tmp + lVar2;
       do {
         fVar12 = ABS(pfVar3[-2]) + fVar12 + ABS(pfVar3[-1]) + ABS(*pfVar3) + ABS(pfVar3[1]);
         lVar6 = lVar6 + -1;
@@ -1009,10 +1003,10 @@ float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
       } while (lVar6 != 0);
     }
     for (; lVar5 < lVar7; lVar5 = lVar5 + 1) {
-      fVar12 = fVar12 + ABS(param_1[lVar5]);
+      fVar12 = fVar12 + ABS(tmp[lVar5]);
     }
   }
-  return ((float)param_3 * param_4 + 1.0) * fVar12;
+  return ((float)LM * bias + 1.0) * fVar12;
 }
 
 
@@ -1023,8 +1017,8 @@ float __cdecl l1_metric(float *param_1,int param_2,int param_3,float param_4)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-tf_analysis(OpusCustomMode *param_1,int param_2,int param_3,int *param_4,int param_5,float *param_6,
-           int param_7,int param_8,float param_9,int param_10,int *param_11)
+tf_analysis(OpusCustomMode *m,int len,int isTransient,int *tf_res,int lambda,float *X,int N0,int LM,
+           float tf_estimate,int tf_chan,int *importance)
 
 {
   int iVar1;
@@ -1033,37 +1027,37 @@ tf_analysis(OpusCustomMode *param_1,int param_2,int param_3,int *param_4,int par
   longlong lVar4;
   longlong lVar5;
   longlong lVar6;
-  float fVar7;
+  float LM_00;
+  char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  float *_Dst;
+  float *X_00;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  undefined4 *puVar13;
-  byte bVar14;
-  ulonglong uVar15;
-  undefined4 *puVar16;
-  int iVar17;
+  ulonglong uVar11;
+  undefined4 *puVar12;
+  byte bVar13;
+  ulonglong uVar14;
+  undefined4 *puVar15;
+  int iVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  longlong lVar20;
+  longlong lVar19;
+  int iVar20;
   int iVar21;
-  int iVar22;
+  longlong lVar22;
   longlong lVar23;
-  longlong lVar24;
-  int *piVar25;
-  float *pfVar26;
-  int iVar27;
-  OpusCustomMode *pOVar28;
-  int iVar29;
-  ulonglong uVar30;
-  int *piVar31;
+  int *piVar24;
+  float *pfVar25;
+  int iVar26;
+  OpusCustomMode *pOVar27;
+  int iVar28;
+  ulonglong uVar29;
+  int *piVar30;
   undefined1 extraout_var [60];
+  undefined1 auVar31 [64];
   undefined1 auVar32 [64];
   undefined1 auVar33 [64];
-  undefined1 auVar34 [64];
-  float fVar35;
+  float bias;
   undefined8 auStack_100 [5];
   float local_d8;
   int local_d4;
@@ -1088,259 +1082,257 @@ tf_analysis(OpusCustomMode *param_1,int param_2,int param_3,int *param_4,int par
   undefined1 extraout_var_01 [60];
   
   local_58 = __security_cookie ^ (ulonglong)&local_d8;
-  auVar2 = vmaxss_avx(ZEXT416((uint)(0.5 - param_9)),ZEXT416(0xbe800000));
-  fVar35 = auVar2._0_4_ * 0.04;
-  lVar20 = (longlong)param_2;
-  local_60 = param_4;
-  local_c0 = param_3;
-  uVar30 = lVar20 * 4;
-  local_d4 = param_2;
-  uVar12 = uVar30 + 0xf;
-  local_90 = param_1;
-  if (uVar12 <= uVar30) {
-    uVar12 = 0xffffffffffffff0;
+  auVar2 = vmaxss_avx(ZEXT416((uint)(0.5 - tf_estimate)),ZEXT416(0xbe800000));
+  bias = auVar2._0_4_ * 0.04;
+  lVar19 = (longlong)len;
+  local_60 = tf_res;
+  local_c0 = isTransient;
+  uVar29 = lVar19 * 4;
+  local_d4 = len;
+  uVar11 = uVar29 + 0xf;
+  local_90 = m;
+  if (uVar11 <= uVar29) {
+    uVar11 = 0xffffffffffffff0;
   }
   auStack_100[0] = 0x1434fa38f;
-  lVar24 = (longlong)param_8;
-  lVar3 = -(uVar12 & 0xfffffffffffffff0);
+  lVar23 = (longlong)LM;
+  lVar3 = -(uVar11 & 0xfffffffffffffff0);
   local_b8 = (int *)((longlong)&local_d8 + lVar3);
-  bVar14 = (byte)param_8;
-  uVar15 = (longlong)
-           ((int)param_1->eBands[lVar20] - (int)param_1->eBands[lVar20 + -1] << (bVar14 & 0x1f)) * 4
-  ;
-  uVar12 = uVar15 + 0xf;
-  if (uVar12 <= uVar15) {
-    uVar12 = 0xffffffffffffff0;
+  bVar13 = (byte)LM;
+  uVar14 = (longlong)((int)m->eBands[lVar19] - (int)m->eBands[lVar19 + -1] << (bVar13 & 0x1f)) * 4;
+  uVar11 = uVar14 + 0xf;
+  if (uVar11 <= uVar14) {
+    uVar11 = 0xffffffffffffff0;
   }
   *(undefined8 *)((longlong)auStack_100 + lVar3) = 0x1434fa3d1;
-  lVar20 = -(uVar12 & 0xfffffffffffffff0);
-  uVar12 = uVar15 + 0xf;
-  pfVar26 = (float *)((longlong)&local_d8 + lVar20 + lVar3);
-  local_c8 = pfVar26;
-  if (uVar12 <= uVar15) {
-    uVar12 = 0xffffffffffffff0;
+  lVar19 = -(uVar11 & 0xfffffffffffffff0);
+  uVar11 = uVar14 + 0xf;
+  pfVar25 = (float *)((longlong)&local_d8 + lVar19 + lVar3);
+  local_c8 = pfVar25;
+  if (uVar11 <= uVar14) {
+    uVar11 = 0xffffffffffffff0;
   }
-  *(undefined8 *)((longlong)auStack_100 + lVar20 + lVar3) = 0x1434fa3f2;
-  lVar4 = -(uVar12 & 0xfffffffffffffff0);
-  local_a0 = (float *)((longlong)&local_d8 + lVar4 + lVar20 + lVar3);
-  uVar12 = uVar30 + 0xf;
-  if (uVar12 <= uVar30) {
-    uVar12 = 0xffffffffffffff0;
+  *(undefined8 *)((longlong)auStack_100 + lVar19 + lVar3) = 0x1434fa3f2;
+  lVar4 = -(uVar11 & 0xfffffffffffffff0);
+  local_a0 = (float *)((longlong)&local_d8 + lVar4 + lVar19 + lVar3);
+  uVar11 = uVar29 + 0xf;
+  if (uVar11 <= uVar29) {
+    uVar11 = 0xffffffffffffff0;
   }
-  *(undefined8 *)((longlong)auStack_100 + lVar4 + lVar20 + lVar3) = 0x1434fa413;
-  lVar5 = -(uVar12 & 0xfffffffffffffff0);
-  local_78 = (longlong)&local_d8 + lVar5 + lVar4 + lVar20 + lVar3;
-  uVar12 = uVar30 + 0xf;
-  if (uVar12 <= uVar30) {
-    uVar12 = 0xffffffffffffff0;
+  *(undefined8 *)((longlong)auStack_100 + lVar4 + lVar19 + lVar3) = 0x1434fa413;
+  lVar5 = -(uVar11 & 0xfffffffffffffff0);
+  local_78 = (longlong)&local_d8 + lVar5 + lVar4 + lVar19 + lVar3;
+  uVar11 = uVar29 + 0xf;
+  if (uVar11 <= uVar29) {
+    uVar11 = 0xffffffffffffff0;
   }
-  *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar20 + lVar3) = 0x1434fa434;
-  lVar6 = -(uVar12 & 0xfffffffffffffff0);
+  *(undefined8 *)((longlong)auStack_100 + lVar5 + lVar4 + lVar19 + lVar3) = 0x1434fa434;
+  lVar6 = -(uVar11 & 0xfffffffffffffff0);
   local_88 = 2;
-  uVar12 = 0;
-  local_80 = (longlong)&local_d8 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3;
+  uVar11 = 0;
+  local_80 = (longlong)&local_d8 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3;
   local_d0 = 0;
-  piVar25 = (int *)((longlong)&local_d8 + lVar3);
-  if (0 < param_2) {
-    local_cc = param_7 * param_10;
+  piVar24 = (int *)((longlong)&local_d8 + lVar3);
+  if (0 < len) {
+    local_cc = N0 * tf_chan;
     local_b0 = 0;
-    uVar30 = uVar12;
-    local_a8 = (ulonglong)(uint)param_2;
-    if (param_3 != 0) {
-      local_d0 = param_8;
+    uVar29 = uVar11;
+    local_a8 = (ulonglong)(uint)len;
+    if (isTransient != 0) {
+      local_d0 = LM;
     }
     do {
-      local_98 = uVar30 + 2;
-      iVar17 = (int)*(short *)((longlong)param_1->eBands + uVar30);
-      iVar22 = *(short *)((longlong)param_1->eBands + local_98) - iVar17;
-      iVar29 = iVar22 << (bVar14 & 0x1f);
-      iVar17 = local_cc + (iVar17 << (bVar14 & 0x1f));
-      *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) = 0x1434fa4c5;
-      memcpy(pfVar26,param_6 + iVar17,(longlong)iVar29 << 2);
-      pfVar26 = local_c8;
-      iVar17 = local_d0;
-      *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) = 0x1434fa4d9;
-      auVar34._0_4_ = l1_metric(pfVar26,iVar29,iVar17,fVar35);
-      _Dst = local_a0;
-      pfVar26 = local_c8;
-      auVar34._4_60_ = extraout_var;
-      auVar34 = ZEXT1664(auVar34._0_16_);
-      uVar30 = uVar12;
-      if ((param_3 != 0) && (uVar30 = 0, iVar22 != 1)) {
-        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) =
+      local_98 = uVar29 + 2;
+      iVar16 = (int)*(short *)((longlong)m->eBands + uVar29);
+      iVar21 = *(short *)((longlong)m->eBands + local_98) - iVar16;
+      iVar28 = iVar21 << (bVar13 & 0x1f);
+      iVar16 = local_cc + (iVar16 << (bVar13 & 0x1f));
+      *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) = 0x1434fa4c5;
+      memcpy(pfVar25,X + iVar16,(longlong)iVar28 << 2);
+      pfVar25 = local_c8;
+      iVar16 = local_d0;
+      *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) = 0x1434fa4d9;
+      auVar33._0_4_ = l1_metric(pfVar25,iVar28,iVar16,bias);
+      X_00 = local_a0;
+      pfVar25 = local_c8;
+      auVar33._4_60_ = extraout_var;
+      auVar33 = ZEXT1664(auVar33._0_16_);
+      uVar29 = uVar11;
+      if ((isTransient != 0) && (uVar29 = 0, iVar21 != 1)) {
+        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) =
              0x1434fa4fa;
-        memcpy(_Dst,pfVar26,(longlong)iVar29 << 2);
-        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) =
+        memcpy(X_00,pfVar25,(longlong)iVar28 << 2);
+        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) =
              0x1434fa512;
-        haar1(_Dst,iVar29 >> (bVar14 & 0x1f),1 << (bVar14 & 0x1f));
-        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) =
+        haar1(X_00,iVar28 >> (bVar13 & 0x1f),1 << (bVar13 & 0x1f));
+        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) =
              0x1434fa525;
-        auVar32._0_4_ = l1_metric(_Dst,iVar29,param_8 + 1,fVar35);
-        auVar32._4_60_ = extraout_var_00;
-        if (auVar32._0_4_ < auVar34._0_4_) {
-          auVar34 = ZEXT1664(auVar32._0_16_);
-          uVar30 = 0xffffffff;
+        auVar31._0_4_ = l1_metric(X_00,iVar28,LM + 1,bias);
+        auVar31._4_60_ = extraout_var_00;
+        if (auVar31._0_4_ < auVar33._0_4_) {
+          auVar33 = ZEXT1664(auVar31._0_16_);
+          uVar29 = 0xffffffff;
         }
       }
-      local_d8 = (float)(param_8 + -1);
-      uVar15 = uVar12;
+      local_d8 = (float)(LM + -1);
+      uVar14 = uVar11;
       while( true ) {
-        pfVar26 = local_c8;
-        if ((param_3 == 0) && (iVar22 != 1)) {
-          iVar17 = 1;
+        pfVar25 = local_c8;
+        if ((isTransient == 0) && (iVar21 != 1)) {
+          iVar16 = 1;
         }
         else {
-          iVar17 = 0;
+          iVar16 = 0;
         }
-        iVar21 = (int)uVar15;
-        if (iVar17 + param_8 <= iVar21) break;
-        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) =
+        iVar20 = (int)uVar14;
+        if (iVar16 + LM <= iVar20) break;
+        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) =
              0x1434fa575;
-        haar1(pfVar26,iVar29 >> ((byte)uVar15 & 0x1f),1 << ((byte)uVar15 & 0x1f));
-        pfVar26 = local_c8;
-        fVar7 = local_d8;
-        if (param_3 == 0) {
-          fVar7 = (float)(iVar21 + 1);
+        haar1(pfVar25,iVar28 >> ((byte)uVar14 & 0x1f),1 << ((byte)uVar14 & 0x1f));
+        pfVar25 = local_c8;
+        LM_00 = local_d8;
+        if (isTransient == 0) {
+          LM_00 = (float)(iVar20 + 1);
         }
-        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) =
+        *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) =
              0x1434fa593;
-        auVar33._0_4_ = l1_metric(pfVar26,iVar29,(int)fVar7,fVar35);
-        auVar33._4_60_ = extraout_var_01;
+        auVar32._0_4_ = l1_metric(pfVar25,iVar28,(int)LM_00,bias);
+        auVar32._4_60_ = extraout_var_01;
         local_d8 = (float)((int)local_d8 + -1);
-        uVar15 = (ulonglong)(iVar21 + 1U);
-        uVar10 = iVar21 + 1U;
-        if (auVar34._0_4_ <= auVar33._0_4_) {
-          uVar10 = (uint)uVar30;
+        uVar14 = (ulonglong)(iVar20 + 1U);
+        uVar9 = iVar20 + 1U;
+        if (auVar33._0_4_ <= auVar32._0_4_) {
+          uVar9 = (uint)uVar29;
         }
-        uVar30 = (ulonglong)uVar10;
-        auVar2 = vminss_avx(auVar33._0_16_,auVar34._0_16_);
-        auVar34 = ZEXT1664(auVar2);
+        uVar29 = (ulonglong)uVar9;
+        auVar2 = vminss_avx(auVar32._0_16_,auVar33._0_16_);
+        auVar33 = ZEXT1664(auVar2);
       }
-      iVar17 = 2;
-      if (param_3 == 0) {
-        iVar17 = -2;
+      iVar16 = 2;
+      if (isTransient == 0) {
+        iVar16 = -2;
       }
-      iVar17 = iVar17 * (uint)uVar30;
-      *(int *)(local_b0 + (longlong)local_b8) = iVar17;
-      if ((iVar22 == 1) && ((iVar17 == 0 || (iVar17 == param_8 * -2)))) {
-        *(int *)(local_b0 + (longlong)local_b8) = iVar17 + -1;
+      iVar16 = iVar16 * (uint)uVar29;
+      *(int *)(local_b0 + (longlong)local_b8) = iVar16;
+      if ((iVar21 == 1) && ((iVar16 == 0 || (iVar16 == LM * -2)))) {
+        *(int *)(local_b0 + (longlong)local_b8) = iVar16 + -1;
       }
       local_a8 = local_a8 - 1;
       local_b0 = local_b0 + 4;
-      uVar30 = local_98;
-      param_1 = local_90;
-      piVar25 = local_b8;
+      uVar29 = local_98;
+      m = local_90;
+      piVar24 = local_b8;
     } while (local_a8 != 0);
   }
-  iVar17 = *piVar25;
-  local_70 = lVar24 * 8;
-  pOVar28 = (OpusCustomMode *)(tf_select_table + lVar24);
+  iVar16 = *piVar24;
+  local_70 = lVar23 * 8;
+  pOVar27 = (OpusCustomMode *)(tf_select_table + lVar23);
   local_d8 = 0.0;
-  lVar23 = (longlong)(param_3 * 4);
-  piVar25 = (int *)&local_a0;
-  iVar22 = *param_11;
-  uVar30 = (ulonglong)(uint)param_5;
-  if (param_3 != 0) {
-    uVar30 = uVar12;
+  lVar22 = (longlong)(isTransient * 4);
+  piVar24 = (int *)&local_a0;
+  iVar21 = *importance;
+  uVar29 = (ulonglong)(uint)lambda;
+  if (isTransient != 0) {
+    uVar29 = uVar11;
   }
-  local_98 = (((longlong)param_3 + lVar24 * 2) * 4 - lVar23) + 0x144684f41;
-  local_90 = pOVar28;
-  local_68 = (longlong)param_3;
+  local_98 = (((longlong)isTransient + lVar23 * 2) * 4 - lVar22) + 0x144684f41;
+  local_90 = pOVar27;
+  local_68 = (longlong)isTransient;
   do {
-    uVar10 = iVar17 + *(char *)(local_98 + -1 + lVar23) * -2;
+    uVar9 = iVar16 + *(char *)(local_98 + -1 + lVar22) * -2;
+    uVar17 = (int)uVar9 >> 0x1f;
+    uVar10 = iVar16 + *(char *)(local_98 + lVar22) * -2;
     uVar18 = (int)uVar10 >> 0x1f;
-    uVar11 = iVar17 + *(char *)(local_98 + lVar23) * -2;
-    uVar19 = (int)uVar11 >> 0x1f;
-    iVar29 = ((uVar10 ^ uVar18) - uVar18) * iVar22;
-    iVar21 = ((uVar11 ^ uVar19) - uVar19) * iVar22 + (int)uVar30;
+    iVar28 = ((uVar9 ^ uVar17) - uVar17) * iVar21;
+    iVar20 = ((uVar10 ^ uVar18) - uVar18) * iVar21 + (int)uVar29;
     if (1 < local_d4) {
-      pcVar8 = *(char (*) [8])pOVar28;
-      pcVar9 = *(char (*) [8])pOVar28;
-      uVar12 = (ulonglong)(local_d4 - 1);
-      piVar31 = param_11;
+      pcVar7 = *(char (*) [8])pOVar27;
+      pcVar8 = *(char (*) [8])pOVar27;
+      uVar11 = (ulonglong)(local_d4 - 1);
+      piVar30 = importance;
       do {
-        piVar31 = piVar31 + 1;
-        iVar27 = iVar29 + param_5;
-        iVar1 = *(int *)(((longlong)local_b8 - (longlong)param_11) + (longlong)piVar31);
-        uVar10 = iVar1 + pcVar8[lVar23] * -2;
-        uVar11 = (int)uVar10 >> 0x1f;
-        if (iVar21 + param_5 <= iVar29) {
-          iVar29 = iVar21 + param_5;
+        piVar30 = piVar30 + 1;
+        iVar26 = iVar28 + lambda;
+        iVar1 = *(int *)(((longlong)local_b8 - (longlong)importance) + (longlong)piVar30);
+        uVar9 = iVar1 + pcVar7[lVar22] * -2;
+        uVar10 = (int)uVar9 >> 0x1f;
+        if (iVar20 + lambda <= iVar28) {
+          iVar28 = iVar20 + lambda;
         }
-        uVar18 = iVar1 + pcVar9[lVar23 + 1] * -2;
-        iVar29 = iVar29 + ((uVar10 ^ uVar11) - uVar11) * *piVar31;
-        uVar10 = (int)uVar18 >> 0x1f;
-        if (iVar21 <= iVar27) {
-          iVar27 = iVar21;
+        uVar17 = iVar1 + pcVar8[lVar22 + 1] * -2;
+        iVar28 = iVar28 + ((uVar9 ^ uVar10) - uVar10) * *piVar30;
+        uVar9 = (int)uVar17 >> 0x1f;
+        if (iVar20 <= iVar26) {
+          iVar26 = iVar20;
         }
-        iVar21 = iVar27 + ((uVar18 ^ uVar10) - uVar10) * *piVar31;
-        uVar12 = uVar12 - 1;
-        pOVar28 = local_90;
-      } while (uVar12 != 0);
+        iVar20 = iVar26 + ((uVar17 ^ uVar9) - uVar9) * *piVar30;
+        uVar11 = uVar11 - 1;
+        pOVar27 = local_90;
+      } while (uVar11 != 0);
     }
-    if (iVar29 < iVar21) {
-      iVar21 = iVar29;
+    if (iVar28 < iVar20) {
+      iVar20 = iVar28;
     }
-    lVar23 = lVar23 + 2;
-    *piVar25 = iVar21;
-    piVar25 = piVar25 + 1;
+    lVar22 = lVar22 + 2;
+    *piVar24 = iVar20;
+    piVar24 = piVar24 + 1;
     local_88 = local_88 + -1;
   } while (local_88 != 0);
   if (local_a0._4_4_ < (int)local_a0) {
     local_d8 = (float)(uint)(local_c0 != 0);
   }
-  lVar24 = ((int)local_d8 + local_c0 * 2) * 2 + local_70;
-  uVar10 = iVar17 + tf_select_table[0][lVar24] * -2;
-  uVar11 = (int)uVar10 >> 0x1f;
-  uVar19 = iVar17 + tf_select_table[0][lVar24 + 1] * -2;
-  uVar18 = (int)uVar19 >> 0x1f;
-  iVar17 = ((uVar10 ^ uVar11) - uVar11) * iVar22;
-  iVar22 = ((uVar19 ^ uVar18) - uVar18) * iVar22 + (int)uVar30;
+  lVar23 = ((int)local_d8 + local_c0 * 2) * 2 + local_70;
+  uVar9 = iVar16 + tf_select_table[0][lVar23] * -2;
+  uVar10 = (int)uVar9 >> 0x1f;
+  uVar18 = iVar16 + tf_select_table[0][lVar23 + 1] * -2;
+  uVar17 = (int)uVar18 >> 0x1f;
+  iVar16 = ((uVar9 ^ uVar10) - uVar10) * iVar21;
+  iVar21 = ((uVar18 ^ uVar17) - uVar17) * iVar21 + (int)uVar29;
   if (1 < local_d4) {
-    uVar12 = (ulonglong)(local_d4 - 1);
+    uVar11 = (ulonglong)(local_d4 - 1);
     local_70 = local_70 + ((ulonglong)(uint)local_d8 + local_68 * 2) * 2;
-    lVar24 = 4;
+    lVar23 = 4;
     do {
-      iVar29 = iVar22 + param_5;
-      iVar21 = iVar17;
-      if (iVar29 <= iVar17) {
-        iVar21 = iVar29;
+      iVar28 = iVar21 + lambda;
+      iVar20 = iVar16;
+      if (iVar28 <= iVar16) {
+        iVar20 = iVar28;
       }
-      *(uint *)(lVar24 + local_78) = (uint)(iVar29 <= iVar17);
-      iVar17 = iVar17 + param_5;
-      iVar29 = iVar17;
-      if (iVar22 <= iVar17) {
-        iVar29 = iVar22;
+      *(uint *)(lVar23 + local_78) = (uint)(iVar28 <= iVar16);
+      iVar16 = iVar16 + lambda;
+      iVar28 = iVar16;
+      if (iVar21 <= iVar16) {
+        iVar28 = iVar21;
       }
-      *(uint *)(lVar24 + local_80) = (uint)(iVar22 <= iVar17);
-      piVar25 = (int *)(lVar24 + (longlong)param_11);
-      iVar22 = *piVar25;
-      lVar24 = lVar24 + 4;
-      iVar17 = *(int *)((longlong)piVar25 + ((longlong)local_b8 - (longlong)param_11));
-      uVar10 = iVar17 + tf_select_table[0][local_70] * -2;
-      uVar11 = (int)uVar10 >> 0x1f;
-      uVar19 = iVar17 + tf_select_table[0][local_70 + 1] * -2;
-      uVar18 = (int)uVar19 >> 0x1f;
-      iVar17 = ((uVar10 ^ uVar11) - uVar11) * iVar22 + iVar21;
-      iVar22 = ((uVar19 ^ uVar18) - uVar18) * iVar22 + iVar29;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
+      *(uint *)(lVar23 + local_80) = (uint)(iVar21 <= iVar16);
+      piVar24 = (int *)(lVar23 + (longlong)importance);
+      iVar21 = *piVar24;
+      lVar23 = lVar23 + 4;
+      iVar16 = *(int *)((longlong)piVar24 + ((longlong)local_b8 - (longlong)importance));
+      uVar9 = iVar16 + tf_select_table[0][local_70] * -2;
+      uVar10 = (int)uVar9 >> 0x1f;
+      uVar18 = iVar16 + tf_select_table[0][local_70 + 1] * -2;
+      uVar17 = (int)uVar18 >> 0x1f;
+      iVar16 = ((uVar9 ^ uVar10) - uVar10) * iVar21 + iVar20;
+      iVar21 = ((uVar18 ^ uVar17) - uVar17) * iVar21 + iVar28;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
-  local_60[(longlong)local_d4 + -1] = (uint)(iVar22 <= iVar17);
-  lVar24 = (longlong)(local_d4 + -2);
+  local_60[(longlong)local_d4 + -1] = (uint)(iVar21 <= iVar16);
+  lVar23 = (longlong)(local_d4 + -2);
   if (-1 < local_d4 + -2) {
-    puVar13 = (undefined4 *)(local_80 + 4 + lVar24 * 4);
+    puVar12 = (undefined4 *)(local_80 + 4 + lVar23 * 4);
     do {
-      puVar16 = puVar13;
-      if (*(int *)(((longlong)local_60 - local_80) + (longlong)puVar13) != 1) {
-        puVar16 = (undefined4 *)((local_78 - local_80) + (longlong)puVar13);
+      puVar15 = puVar12;
+      if (*(int *)(((longlong)local_60 - local_80) + (longlong)puVar12) != 1) {
+        puVar15 = (undefined4 *)((local_78 - local_80) + (longlong)puVar12);
       }
-      *(undefined4 *)(((longlong)local_60 - local_80) + -4 + (longlong)puVar13) = *puVar16;
-      puVar13 = puVar13 + -1;
-      lVar24 = lVar24 + -1;
-    } while (-1 < lVar24);
+      *(undefined4 *)(((longlong)local_60 - local_80) + -4 + (longlong)puVar12) = *puVar15;
+      puVar12 = puVar12 + -1;
+      lVar23 = lVar23 + -1;
+    } while (-1 < lVar23);
   }
-  *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar20 + lVar3) = 0x1434fa937;
+  *(undefined8 *)((longlong)auStack_100 + lVar6 + lVar5 + lVar4 + lVar19 + lVar3) = 0x1434fa937;
   return (int)local_d8;
 }
 
@@ -1348,7 +1340,7 @@ tf_analysis(OpusCustomMode *param_1,int param_2,int param_3,int *param_4,int par
 // 1434FAB20  tf_encode  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:746)
 
 void __cdecl
-tf_encode(int param_1,int param_2,int param_3,int *param_4,int param_5,int param_6,ec_ctx *param_7)
+tf_encode(int start,int end,int isTransient,int *tf_res,int LM,int tf_select,ec_ctx *enc)
 
 {
   int iVar1;
@@ -1358,67 +1350,67 @@ tf_encode(int param_1,int param_2,int param_3,int *param_4,int param_5,int param
   uint uVar5;
   uint uVar6;
   longlong lVar7;
-  uint uVar8;
-  int iVar9;
+  uint _logp;
+  int iVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  uint uVar12;
+  uint uVar11;
   
-  lVar10 = (longlong)param_2;
-  lVar11 = (longlong)param_1;
-  iVar9 = 0x1f;
-  if (param_7->rng != 0) {
-    for (; param_7->rng >> iVar9 == 0; iVar9 = iVar9 + -1) {
+  lVar9 = (longlong)end;
+  lVar10 = (longlong)start;
+  iVar8 = 0x1f;
+  if (enc->rng != 0) {
+    for (; enc->rng >> iVar8 == 0; iVar8 = iVar8 + -1) {
     }
   }
-  iVar9 = param_7->nbits_total - iVar9;
-  uVar6 = param_7->storage * 8;
-  uVar8 = 4;
-  if (param_3 != 0) {
-    uVar8 = 2;
+  iVar8 = enc->nbits_total - iVar8;
+  uVar6 = enc->storage * 8;
+  _logp = 4;
+  if (isTransient != 0) {
+    _logp = 2;
   }
-  uVar12 = 0;
-  iVar3 = iVar9 + -1;
-  if ((param_5 < 1) || (iVar1 = 1, uVar6 < iVar9 + uVar8)) {
+  uVar11 = 0;
+  iVar3 = iVar8 + -1;
+  if ((LM < 1) || (iVar1 = 1, uVar6 < iVar8 + _logp)) {
     iVar1 = 0;
   }
   uVar2 = 0;
-  uVar5 = uVar12;
-  if (lVar11 < lVar10) {
+  uVar5 = uVar11;
+  if (lVar10 < lVar9) {
     uVar5 = 0;
-    lVar7 = lVar11;
+    lVar7 = lVar10;
     do {
-      if (uVar6 - iVar1 < uVar8 + iVar3) {
-        param_4[lVar7] = uVar2;
+      if (uVar6 - iVar1 < _logp + iVar3) {
+        tf_res[lVar7] = uVar2;
       }
       else {
-        ec_enc_bit_logp(param_7,uVar2 ^ param_4[lVar7],uVar8);
-        iVar9 = 0x1f;
-        if (param_7->rng != 0) {
-          for (; param_7->rng >> iVar9 == 0; iVar9 = iVar9 + -1) {
+        ec_enc_bit_logp(enc,uVar2 ^ tf_res[lVar7],_logp);
+        iVar8 = 0x1f;
+        if (enc->rng != 0) {
+          for (; enc->rng >> iVar8 == 0; iVar8 = iVar8 + -1) {
           }
         }
-        uVar2 = param_4[lVar7];
-        iVar3 = (param_7->nbits_total - iVar9) + -1;
+        uVar2 = tf_res[lVar7];
+        iVar3 = (enc->nbits_total - iVar8) + -1;
         uVar5 = uVar5 | uVar2;
       }
       lVar7 = lVar7 + 1;
-      uVar8 = 5 - (param_3 != 0);
-    } while (lVar7 < lVar10);
+      _logp = 5 - (isTransient != 0);
+    } while (lVar7 < lVar9);
   }
-  lVar7 = (longlong)param_5;
+  lVar7 = (longlong)LM;
   if ((iVar1 != 0) &&
-     (lVar4 = (longlong)(int)(uVar5 + param_3 * 4),
+     (lVar4 = (longlong)(int)(uVar5 + isTransient * 4),
      tf_select_table[lVar7][lVar4] != tf_select_table[lVar7][lVar4 + 2])) {
-    ec_enc_bit_logp(param_7,param_6,1);
-    uVar12 = param_6;
+    ec_enc_bit_logp(enc,tf_select,1);
+    uVar11 = tf_select;
   }
-  if (lVar11 < lVar10) {
+  if (lVar10 < lVar9) {
     do {
-      param_4[lVar11] =
-           (int)tf_select_table[lVar7][(int)(param_4[lVar11] + (uVar12 + param_3 * 2) * 2)];
-      lVar11 = lVar11 + 1;
-    } while (lVar11 < lVar10);
+      tf_res[lVar10] =
+           (int)tf_select_table[lVar7][(int)(tf_res[lVar10] + (uVar11 + isTransient * 2) * 2)];
+      lVar10 = lVar10 + 1;
+    } while (lVar10 < lVar9);
   }
   return;
 }
@@ -1427,9 +1419,9 @@ tf_encode(int param_1,int param_2,int param_3,int *param_4,int param_5,int param
 // 1434F1690  alloc_trim_analysis  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:790)
 
 int __cdecl
-alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int param_4,int param_5,
-                   int param_6,int param_7,AnalysisInfo *param_8,float *param_9,float param_10,
-                   int param_11,float param_12,int param_13,int param_14)
+alloc_trim_analysis(OpusCustomMode *m,float *X,float *bandLogE,int end,int LM,int C,int N0,
+                   AnalysisInfo *analysis,float *stereo_saving,float tf_estimate,int intensity,
+                   float surround_trim,int equiv_rate,int arch)
 
 {
   float fVar1;
@@ -1471,24 +1463,24 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
   float fVar36;
   
   fVar36 = 5.0;
-  auVar20 = vpshufd_avx(ZEXT416((uint)param_4),0);
+  auVar20 = vpshufd_avx(ZEXT416((uint)end),0);
   auVar35 = ZEXT1664(auVar20);
   fVar34 = 0.0;
-  if (param_13 < 64000) {
+  if (equiv_rate < 64000) {
     fVar36 = 4.0;
   }
-  else if (param_13 < 80000) {
-    fVar36 = (float)(param_13 + -64000 >> 10) * 0.0625 + 4.0;
+  else if (equiv_rate < 80000) {
+    fVar36 = (float)(equiv_rate + -64000 >> 10) * 0.0625 + 4.0;
   }
   lVar11 = 0;
-  if (param_6 == 2) {
+  if (C == 2) {
     fVar28 = 0.0;
     do {
-      iVar6 = (int)*(short *)((longlong)param_1->eBands + lVar11);
-      bVar8 = (byte)param_5;
+      iVar6 = (int)*(short *)((longlong)m->eBands + lVar11);
+      bVar8 = (byte)LM;
       iVar13 = iVar6 << (bVar8 & 0x1f);
-      fVar15 = celt_inner_prod_sse(param_2 + iVar13,param_2 + (iVar13 + param_7),
-                                   *(short *)((longlong)param_1->eBands + lVar11 + 2) - iVar6 <<
+      fVar15 = celt_inner_prod_sse(X + iVar13,X + (iVar13 + N0),
+                                   *(short *)((longlong)m->eBands + lVar11 + 2) - iVar6 <<
                                    (bVar8 & 0x1f));
       lVar11 = lVar11 + 2;
       fVar28 = fVar28 + fVar15;
@@ -1501,17 +1493,17 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
     auVar33 = ZEXT1664(auVar20);
     fVar28 = auVar20._0_4_;
     auVar24 = ZEXT1664(auVar20);
-    if (8 < (longlong)param_11) {
+    if (8 < (longlong)intensity) {
       lVar11 = 8;
       uVar27 = 0x7fffffff;
       uVar12 = 0;
       uVar7 = 0;
       uVar9 = 0;
       do {
-        iVar6 = (int)param_1->eBands[lVar11];
+        iVar6 = (int)m->eBands[lVar11];
         iVar13 = iVar6 << (bVar8 & 0x1f);
-        fVar15 = celt_inner_prod_sse(param_2 + iVar13,param_2 + (iVar13 + param_7),
-                                     param_1->eBands[lVar11 + 1] - iVar6 << (bVar8 & 0x1f));
+        fVar15 = celt_inner_prod_sse(X + iVar13,X + (iVar13 + N0),
+                                     m->eBands[lVar11 + 1] - iVar6 << (bVar8 & 0x1f));
         fVar28 = auVar33._0_4_;
         auVar18._0_4_ = (uint)fVar15 & uVar27;
         auVar18._4_4_ = extraout_var._0_4_ & uVar12;
@@ -1522,7 +1514,7 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
         lVar11 = lVar11 + 1;
         auVar24 = ZEXT464(auVar20._0_4_);
         auVar20 = ZEXT416(auVar20._0_4_);
-      } while (lVar11 < param_11);
+      } while (lVar11 < intensity);
     }
     fVar15 = 1.001;
     auVar23._0_4_ = auVar20._0_4_ & uVar27;
@@ -1541,10 +1533,11 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
     auVar22._4_4_ = (int)((ulonglong)(dVar17 * 1.4426950408889634) >> 0x20);
     auVar22._8_8_ = 0;
     auVar18 = vmaxss_avx(auVar22,ZEXT416((uint)(fVar28 * 0.5)));
-    auVar18 = vminss_avx(ZEXT416((uint)(auVar18._0_4_ * -0.5)),ZEXT416((uint)(*param_9 + 0.25)));
-    *param_9 = auVar18._0_4_;
+    auVar18 = vminss_avx(ZEXT416((uint)(auVar18._0_4_ * -0.5)),
+                         ZEXT416((uint)(*stereo_saving + 0.25)));
+    *stereo_saving = auVar18._0_4_;
   }
-  uVar27 = param_4 - 1;
+  uVar27 = end - 1;
   fVar28 = 0.0;
   fVar15 = 0.0;
   fVar25 = 0.0;
@@ -1562,7 +1555,7 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
         if ((int)uVar7 < 0) {
           uVar7 = (uVar7 - 1 | 0xfffffff8) + 1;
         }
-        iVar13 = param_1->nbEBands * iVar6;
+        iVar13 = m->nbEBands * iVar6;
         do {
           auVar18 = vpshufd_avx(ZEXT416(uVar12),0);
           auVar2._4_4_ = (auVar18._4_4_ + 1) * 2;
@@ -1575,7 +1568,7 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
           auVar3._8_4_ = auVar18._8_4_ + 2;
           auVar3._12_4_ = auVar18._12_4_ + 2;
           auVar18 = vcvtdq2ps_avx(auVar3);
-          pfVar10 = param_3 + iVar13;
+          pfVar10 = bandLogE + iVar13;
           fVar28 = auVar18._0_4_ * *pfVar10 + fVar28;
           fVar15 = auVar18._4_4_ * pfVar10[1] + fVar15;
           fVar25 = auVar18._8_4_ * pfVar10[2] + fVar25;
@@ -1591,7 +1584,7 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
           auVar5._8_4_ = auVar18._8_4_ + 2;
           auVar5._12_4_ = auVar18._12_4_ + 2;
           auVar18 = vcvtdq2ps_avx(auVar5);
-          pfVar10 = param_3 + (longlong)iVar13 + 4;
+          pfVar10 = bandLogE + (longlong)iVar13 + 4;
           uVar12 = uVar12 + 8;
           iVar13 = iVar13 + 8;
           fVar29 = auVar18._0_4_ * *pfVar10 + fVar29;
@@ -1602,12 +1595,12 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
       }
       if ((int)uVar12 < (int)uVar27) {
         if (3 < (int)(uVar27 - uVar12)) {
-          uVar9 = (uVar12 * 2 + 4) - param_4;
-          iVar13 = param_1->nbEBands * iVar6 + uVar12;
+          uVar9 = (uVar12 * 2 + 4) - end;
+          iVar13 = m->nbEBands * iVar6 + uVar12;
           uVar7 = ((uVar27 - uVar12) - 4 >> 2) + 1;
           uVar14 = (ulonglong)uVar7;
           uVar12 = uVar12 + uVar7 * 4;
-          pfVar10 = param_3 + (longlong)iVar13 + 2;
+          pfVar10 = bandLogE + (longlong)iVar13 + 2;
           do {
             auVar18 = vcvtdq2ps_avx(ZEXT416(uVar9 - 2));
             auVar22 = vcvtdq2ps_avx(ZEXT416(uVar9));
@@ -1622,8 +1615,8 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
           } while (uVar14 != 0);
         }
         if ((int)uVar12 < (int)uVar27) {
-          iVar13 = (uVar12 * 2 + 2) - param_4;
-          pfVar10 = param_3 + (int)(param_1->nbEBands * iVar6 + uVar12);
+          iVar13 = (uVar12 * 2 + 2) - end;
+          pfVar10 = bandLogE + (int)(m->nbEBands * iVar6 + uVar12);
           lVar11 = (longlong)(int)(uVar27 - uVar12);
           do {
             fVar16 = (float)iVar13;
@@ -1637,7 +1630,7 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
       }
     }
     iVar6 = iVar6 + 1;
-  } while (iVar6 < param_6);
+  } while (iVar6 < C);
   auVar19._0_4_ = fVar29 + fVar28;
   auVar19._4_4_ = fVar30 + fVar15;
   auVar19._8_4_ = fVar31 + fVar25;
@@ -1648,15 +1641,15 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
   auVar21._8_4_ = auVar20._8_4_ + auVar19._8_4_;
   auVar21._12_4_ = auVar20._12_4_ + auVar19._12_4_;
   auVar18 = vshufps_avx(auVar21,auVar21,0xf5);
-  auVar20 = vcvtdq2ps_avx(ZEXT416(uVar27 * param_6));
+  auVar20 = vcvtdq2ps_avx(ZEXT416(uVar27 * C));
   auVar18 = vminss_avx(ZEXT416((uint)(((auVar21._0_4_ + auVar18._0_4_ + fVar34) / auVar20._0_4_ +
                                       1.0) * 0.16666667)),SUB6416(ZEXT464(0x40000000),0));
   auVar22 = SUB6416(ZEXT464(0xc0000000),0);
   auVar20 = vcmpss_avx(auVar18,auVar22,1);
   auVar20 = vblendvps_avx(auVar18,auVar22,auVar20);
-  fVar36 = ((fVar36 - auVar20._0_4_) - param_12) - param_10 * 2.0;
-  if (param_8->valid != 0) {
-    auVar18 = vminss_avx(ZEXT416((uint)(param_8->tonality_slope * 2.0 + 0.1)),
+  fVar36 = ((fVar36 - auVar20._0_4_) - surround_trim) - tf_estimate * 2.0;
+  if (analysis->valid != 0) {
+    auVar18 = vminss_avx(ZEXT416((uint)(analysis->tonality_slope * 2.0 + 0.1)),
                          SUB6416(ZEXT464(0x40000000),0));
     auVar20 = vcmpss_avx(auVar18,auVar22,1);
     auVar20 = vblendvps_avx(auVar18,auVar22,auVar20);
@@ -1678,7 +1671,7 @@ alloc_trim_analysis(OpusCustomMode *param_1,float *param_2,float *param_3,int pa
 
 // 1434FA000  stereo_analysis  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:880)
 
-int __cdecl stereo_analysis(OpusCustomMode *param_1,float *param_2,int param_3,int param_4)
+int __cdecl stereo_analysis(OpusCustomMode *m,float *X,int LM,int N0)
 
 {
   float fVar1;
@@ -1707,12 +1700,12 @@ int __cdecl stereo_analysis(OpusCustomMode *param_1,float *param_2,int param_3,i
   fVar21 = 1e-15;
   lVar18 = 0xd;
   fVar22 = 1e-15;
-  lVar19 = (longlong)param_4;
-  psVar20 = param_1->eBands;
+  lVar19 = (longlong)N0;
+  psVar20 = m->eBands;
   do {
     sVar9 = *psVar20;
     psVar20 = psVar20 + 1;
-    bVar14 = (byte)param_3;
+    bVar14 = (byte)LM;
     lVar17 = (longlong)((int)sVar9 << (bVar14 & 0x1f));
     lVar15 = (longlong)((int)*psVar20 << (bVar14 & 0x1f));
     if (lVar17 < lVar15) {
@@ -1720,7 +1713,7 @@ int __cdecl stereo_analysis(OpusCustomMode *param_1,float *param_2,int param_3,i
         lVar10 = lVar17 + 1;
         lVar12 = ((lVar15 - lVar17) - 4U >> 2) + 1;
         lVar17 = lVar17 + lVar12 * 4;
-        pfVar13 = param_2 + lVar10;
+        pfVar13 = X + lVar10;
         do {
           fVar1 = pfVar13[-1];
           fVar2 = pfVar13[lVar19 + -1];
@@ -1740,7 +1733,7 @@ int __cdecl stereo_analysis(OpusCustomMode *param_1,float *param_2,int param_3,i
         } while (lVar12 != 0);
       }
       if (lVar17 < lVar15) {
-        pfVar13 = param_2 + lVar17;
+        pfVar13 = X + lVar17;
         lVar15 = lVar15 - lVar17;
         do {
           fVar1 = *pfVar13;
@@ -1754,9 +1747,9 @@ int __cdecl stereo_analysis(OpusCustomMode *param_1,float *param_2,int param_3,i
     }
     lVar18 = lVar18 + -1;
   } while (lVar18 != 0);
-  iVar16 = (int)param_1->eBands[0xd] << (bVar14 + 1 & 0x1f);
+  iVar16 = (int)m->eBands[0xd] << (bVar14 + 1 & 0x1f);
   iVar11 = 5;
-  if (1 < param_3) {
+  if (1 < LM) {
     iVar11 = 0xd;
   }
   return (uint)((float)iVar16 * fVar21 < (float)(iVar11 + iVar16) * fVar22 * 0.707107);
@@ -1765,7 +1758,7 @@ int __cdecl stereo_analysis(OpusCustomMode *param_1,float *param_2,int param_3,i
 
 // 1434F8B50  median_of_5  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:912)
 
-float __cdecl median_of_5(float *param_1)
+float __cdecl median_of_5(float *x)
 
 {
   float fVar1;
@@ -1776,15 +1769,15 @@ float __cdecl median_of_5(float *param_1)
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  auVar6 = vminss_avx(ZEXT416((uint)param_1[1]),ZEXT416((uint)*param_1));
-  auVar7 = vminss_avx(ZEXT416((uint)param_1[4]),ZEXT416((uint)param_1[3]));
-  auVar4 = vmaxss_avx(ZEXT416((uint)param_1[4]),ZEXT416((uint)param_1[3]));
-  auVar5 = vmaxss_avx(ZEXT416((uint)param_1[1]),ZEXT416((uint)*param_1));
+  auVar6 = vminss_avx(ZEXT416((uint)x[1]),ZEXT416((uint)*x));
+  auVar7 = vminss_avx(ZEXT416((uint)x[4]),ZEXT416((uint)x[3]));
+  auVar4 = vmaxss_avx(ZEXT416((uint)x[4]),ZEXT416((uint)x[3]));
+  auVar5 = vmaxss_avx(ZEXT416((uint)x[1]),ZEXT416((uint)*x));
   auVar2 = vcmpss_avx(auVar7,auVar6,1);
   auVar2 = vblendvps_avx(auVar4,auVar5,auVar2);
   auVar3 = vcmpss_avx(auVar7,auVar6,1);
   auVar3 = vblendvps_avx(auVar5,auVar4,auVar3);
-  fVar1 = param_1[2];
+  fVar1 = x[2];
   auVar4 = vmaxss_avx(auVar7,auVar6);
   if (fVar1 <= auVar3._0_4_) {
     if (fVar1 < auVar4._0_4_) {
@@ -1812,10 +1805,10 @@ float __cdecl median_of_5(float *param_1)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 float __cdecl
-dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int param_5,int param_6,
-                 int *param_7,int param_8,short *param_9,int param_10,int param_11,int param_12,
-                 short *param_13,int param_14,int param_15,int *param_16,int param_17,
-                 float *param_18,AnalysisInfo *param_19,int *param_20,int *param_21)
+dynalloc_analysis(float *bandLogE,float *bandLogE2,int nbEBands,int start,int end,int C,int *offsets
+                 ,int lsb_depth,short *logN,int isTransient,int vbr,int constrained_vbr,
+                 short *eBands,int LM,int effectiveBytes,int *tot_boost_,int lfe,
+                 float *surround_dynalloc,AnalysisInfo *analysis,int *importance,int *spread_weight)
 
 {
   float *pfVar1;
@@ -1912,11 +1905,11 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
   
   local_48 = in_ZMM7._0_16_;
   local_d8 = __security_cookie ^ (ulonglong)local_158;
-  uVar32 = (ulonglong)param_5;
+  uVar32 = (ulonglong)end;
   uVar35 = 0;
-  auVar68 = vpshufd_avx(ZEXT416((uint)param_8),0);
+  auVar68 = vpshufd_avx(ZEXT416((uint)lsb_depth),0);
   auVar63 = ZEXT1664(auVar68);
-  uVar23 = (longlong)(param_3 * param_6) * 4;
+  uVar23 = (longlong)(nbEBands * C) * 4;
   local_120 = 0;
   uVar14 = uVar23 + 0xf;
   if (uVar14 <= uVar23) {
@@ -1929,33 +1922,33 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
   if (uVar14 <= uVar23) {
     uVar14 = 0xffffffffffffff0;
   }
-  local_158[0] = (float)param_4;
-  local_150 = param_1;
-  local_138[0] = param_3;
-  local_118 = param_2;
+  local_158[0] = (float)start;
+  local_150 = bandLogE;
+  local_138[0] = nbEBands;
+  local_118 = bandLogE2;
   *(undefined8 *)((longlong)auStack_180 + lVar8) = 0x1434f666a;
   lVar9 = -(uVar14 & 0xfffffffffffffff0);
-  sVar25 = (longlong)param_3 * 4;
+  sVar25 = (longlong)nbEBands * 4;
   pfVar22 = (float *)((longlong)local_158 + lVar9 + lVar8);
   local_148 = sVar25;
-  local_110 = (longlong)param_3;
+  local_110 = (longlong)nbEBands;
   *(undefined8 *)((longlong)auStack_180 + lVar9 + lVar8) = 0x1434f6693;
-  memset(param_7,0,sVar25);
+  memset(offsets,0,sVar25);
   uVar11 = 0;
   auVar66 = ZEXT464(0xc1ff3333);
   uVar12 = uVar35;
-  if ((0 < param_5) && (uVar12 = uVar11, 7 < (uint)param_5)) {
-    iVar10 = param_5 + -1;
+  if ((0 < end) && (uVar12 = uVar11, 7 < (uint)end)) {
+    iVar10 = end + -1;
     if (((eMeans + iVar10 < pfVar22) || (pfVar22 + iVar10 < eMeans)) &&
-       ((param_9 + iVar10 < pfVar22 || (pfVar22 + iVar10 < param_9)))) {
-      uVar11 = param_5 & 0x80000007;
+       ((logN + iVar10 < pfVar22 || (pfVar22 + iVar10 < logN)))) {
+      uVar11 = end & 0x80000007;
       if ((int)uVar11 < 0) {
         uVar11 = (uVar11 - 1 | 0xfffffff8) + 1;
       }
       auVar68 = vpsubd_avx(___xmm_00000009000000090000000900000009,auVar63._0_16_);
       auVar68 = vcvtdq2ps_avx(auVar68);
       pauVar20 = (undefined1 (*) [16])eMeans;
-      puVar28 = (ulonglong *)param_9;
+      puVar28 = (ulonglong *)logN;
       do {
         auVar48 = vpshufd_avx(ZEXT416(uVar35),0);
         auVar56._0_4_ = auVar48._0_4_ + 5;
@@ -2015,7 +2008,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         pauVar20 = pauVar20 + 2;
         puVar28 = puVar28 + 2;
         uVar12 = uVar35;
-      } while ((int)uVar35 < (int)(param_5 - uVar11));
+      } while ((int)uVar35 < (int)(end - uVar11));
     }
   }
   fVar45 = 0.5;
@@ -2029,14 +2022,14 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
       lVar36 = lVar29 + 2;
       iVar10 = uVar12 + 6;
       lVar30 = lVar29 * 4;
-      fVar61 = (float)(9 - param_8);
+      fVar61 = (float)(9 - lsb_depth);
       lVar24 = -(longlong)pfVar22;
       local_128 = (longlong)eMeans + lVar24;
       lVar44 = ((uVar32 - lVar29) - 4 >> 2) + 1;
       uVar12 = uVar12 + (int)lVar44 * 4;
       lVar29 = lVar29 + lVar44 * 4;
       pfVar33 = (float *)((longlong)&local_150 + lVar30 + lVar9 + lVar8);
-      psVar27 = param_9 + lVar36;
+      psVar27 = logN + lVar36;
       do {
         auVar68 = vcvtdq2ps_avx(ZEXT416((uint)(int)psVar27[-2]));
         auVar48 = vcvtdq2ps_avx(ZEXT416((uint)((iVar10 + -1) * (iVar10 + -1))));
@@ -2064,18 +2057,18 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         pfVar33 = pfVar33 + 4;
         psVar27 = psVar27 + 4;
       } while (lVar44 != 0);
-      uVar32 = (ulonglong)(uint)param_5;
+      uVar32 = (ulonglong)(uint)end;
     }
     uVar14 = local_e8;
     if (lVar29 < (longlong)local_e8) {
       iVar10 = uVar12 + 5;
       pfVar33 = pfVar22 + lVar29;
       do {
-        psVar27 = param_9 + lVar29;
+        psVar27 = logN + lVar29;
         lVar29 = lVar29 + 1;
         iVar13 = iVar10 * iVar10;
         iVar10 = iVar10 + 1;
-        *pfVar33 = (((float)(int)*psVar27 * 0.0625 + 0.5 + (float)(9 - param_8)) -
+        *pfVar33 = (((float)(int)*psVar27 * 0.0625 + 0.5 + (float)(9 - lsb_depth)) -
                    *(float *)(((longlong)&UNK_14468526c - (longlong)pfVar22) +
                              (longlong)(pfVar33 + 1))) + (float)iVar13 * 0.0062;
         pfVar33 = pfVar33 + 1;
@@ -2137,7 +2130,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
     }
     iVar13 = iVar13 + local_138[0];
     iVar10 = iVar10 + 1;
-  } while (iVar10 < param_6);
+  } while (iVar10 < C);
   uVar23 = (ulonglong)(int)uVar35;
   uVar14 = local_148 + 0xf;
   if (uVar14 <= local_148) {
@@ -2213,7 +2206,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
       } while (lVar24 != 0);
     }
   }
-  if (param_6 == 2) {
+  if (C == 2) {
     uVar14 = 0;
     uVar12 = 0;
     if ((((0 < (int)uVar35) && (0xf < uVar35)) &&
@@ -2262,7 +2255,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         *(undefined1 (*) [16])(lVar16 + (longlong)pauVar20) = auVar68;
         pauVar20 = pauVar20 + 4;
       } while ((longlong)uVar23 < local_140);
-      uVar32 = (ulonglong)param_5;
+      uVar32 = (ulonglong)end;
       pfVar33 = local_118;
       pfVar18 = local_150;
       uVar23 = uVar32;
@@ -2302,7 +2295,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
           pfVar15 = pfVar15 + 4;
           lVar17 = lVar17 + -1;
         } while (lVar17 != 0);
-        uVar32 = (ulonglong)(uint)param_5;
+        uVar32 = (ulonglong)(uint)end;
         pfVar18 = local_150;
         uVar23 = local_e8;
       }
@@ -2386,7 +2379,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
   auVar63 = ZEXT1664(auVar68);
   if (0 < iVar10) {
     lVar24 = (longlong)pfVar26 - (longlong)pfVar19;
-    lVar44 = (longlong)param_21 - (longlong)pfVar19;
+    lVar44 = (longlong)spread_weight - (longlong)pfVar19;
     uVar14 = uVar32 & 0xffffffff;
     auVar68 = vmaxss_avx(ZEXT416((uint)(fVar38 - 12.0)),auVar68);
     do {
@@ -2407,9 +2400,9 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
     } while (uVar14 != 0);
   }
   uVar35 = 0;
-  if (((param_15 < 0x33) || (param_14 < 1)) || (param_17 != 0)) {
+  if (((effectiveBytes < 0x33) || (LM < 1)) || (lfe != 0)) {
     if ((int)local_158[0] < iVar10) {
-      piVar34 = param_20 + (int)local_158[0];
+      piVar34 = importance + (int)local_158[0];
       for (lVar29 = (longlong)(iVar10 - (int)local_158[0]); lVar29 != 0; lVar29 = lVar29 + -1) {
         *piVar34 = 0xd;
         piVar34 = piVar34 + 1;
@@ -2488,7 +2481,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
             pfVar26[lVar24 + 3] = auVar68._0_4_;
             lVar24 = lVar24 + 4;
           } while ((int)uVar12 < iVar10 + -3);
-          uVar32 = (ulonglong)param_5;
+          uVar32 = (ulonglong)end;
           local_148 = sVar25;
           uVar23 = uVar32;
         }
@@ -2551,7 +2544,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
             uVar14 = uVar14 - 1;
             pfVar26 = pfVar19;
           } while (uVar14 != 0);
-          uVar32 = (ulonglong)param_5;
+          uVar32 = (ulonglong)end;
           pfVar26 = (float *)(lVar29 + lVar44 * 4);
           uVar23 = uVar32;
         }
@@ -2674,11 +2667,11 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
       iVar10 = (int)local_118 + 1;
       local_118 = (float *)CONCAT44(local_118._4_4_,iVar10);
       local_130 = CONCAT44(local_130._4_4_,uVar12);
-    } while (iVar10 < param_6);
+    } while (iVar10 < C);
     lVar24 = (longlong)(int)local_158[0];
     auVar52 = ZEXT464(0x40800000);
     auVar68 = auVar63._0_16_;
-    if (param_6 == 2) {
+    if (C == 2) {
       if ((int)local_158[0] < (int)uVar11) {
         fVar38 = local_158[0];
         if (3 < (int)(uVar11 - (int)local_158[0])) {
@@ -2853,13 +2846,13 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
     fVar38 = local_158[0];
     if (((int)local_158[0] < (int)uVar11) && (0xf < uVar35)) {
       lVar24 = (longlong)(int)local_158[0];
-      if ((param_18 + (int)(uVar11 - 1) < (float *)(lVar29 + lVar24 * 4)) ||
-         ((float *)(lVar29 + (longlong)(int)(uVar11 - 1) * 4) < param_18 + lVar24)) {
+      if ((surround_dynalloc + (int)(uVar11 - 1) < (float *)(lVar29 + lVar24 * 4)) ||
+         ((float *)(lVar29 + (longlong)(int)(uVar11 - 1) * 4) < surround_dynalloc + lVar24)) {
         uVar12 = uVar35 & 0x8000000f;
         if ((int)uVar12 < 0) {
           uVar12 = (uVar12 - 1 | 0xfffffff0) + 1;
         }
-        lVar44 = (longlong)param_18 - lVar29;
+        lVar44 = (longlong)surround_dynalloc - lVar29;
         pauVar20 = (undefined1 (*) [16])(lVar29 + 0x10 + lVar24 * 4);
         do {
           auVar68 = vmaxps_avx(pauVar20[-1],
@@ -2883,7 +2876,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
     if (lVar24 < (longlong)uVar23) {
       if (3 < (longlong)(uVar23 - lVar24)) {
         puVar21 = (uint *)(lVar29 + 4 + lVar24 * 4);
-        lVar44 = (longlong)param_18 - lVar29;
+        lVar44 = (longlong)surround_dynalloc - lVar29;
         lVar31 = ((uVar23 - lVar24) - 4 >> 2) + 1;
         lVar24 = lVar24 + lVar31 * 4;
         do {
@@ -2906,8 +2899,8 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         puVar21 = (uint *)(lVar29 + lVar24 * 4);
         lVar24 = uVar23 - lVar24;
         do {
-          auVar68 = vmaxss_avx(ZEXT416(*(uint *)(((longlong)param_18 - lVar29) + (longlong)puVar21))
-                               ,ZEXT416(*puVar21));
+          auVar68 = vmaxss_avx(ZEXT416(*(uint *)(((longlong)surround_dynalloc - lVar29) +
+                                                (longlong)puVar21)),ZEXT416(*puVar21));
           *puVar21 = auVar68._0_4_;
           puVar21 = puVar21 + 1;
           lVar24 = lVar24 + -1;
@@ -2917,9 +2910,9 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
     fVar43 = local_158[0];
     if (((int)local_158[0] < (int)uVar11) && (1 < uVar35)) {
       lVar24 = (longlong)(int)local_158[0];
-      piVar34 = param_20 + lVar24;
+      piVar34 = importance + lVar24;
       if (((int *)(lVar29 + (longlong)(int)(uVar11 - 1) * 4) < piVar34) ||
-         (param_20 + (int)(uVar11 - 1) < (int *)(lVar29 + lVar24 * 4))) {
+         (importance + (int)(uVar11 - 1) < (int *)(lVar29 + lVar24 * 4))) {
         uVar12 = uVar35 & 0x80000001;
         if ((int)uVar12 < 0) {
           uVar12 = (uVar12 - 1 | 0xfffffffe) + 1;
@@ -2933,7 +2926,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         fVar69 = 0.5;
         do {
           auVar58._8_8_ = 0;
-          auVar58._0_8_ = *(ulonglong *)((lVar29 - (longlong)param_20) + (longlong)piVar34);
+          auVar58._0_8_ = *(ulonglong *)((lVar29 - (longlong)importance) + (longlong)piVar34);
           auVar50._8_8_ = 0;
           auVar50._0_8_ = uVar14;
           auVar68 = vminps_avx(auVar58,auVar50);
@@ -2955,8 +2948,8 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
           *(ulonglong *)piVar34 = CONCAT44((int)auVar63._8_8_,(int)auVar63._0_8_);
           piVar34 = piVar34 + 2;
         } while (lVar24 < (int)(uVar11 - uVar12));
-        uVar23 = (ulonglong)param_5;
-        uVar11 = param_5;
+        uVar23 = (ulonglong)end;
+        uVar11 = end;
       }
     }
     fVar38 = auVar66._0_4_;
@@ -2966,10 +2959,10 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
       dVar62 = 0.6931471805599453;
       fVar43 = 13.0;
       lVar44 = uVar23 - lVar24;
-      piVar34 = param_20 + lVar24;
+      piVar34 = importance + lVar24;
       do {
-        auVar68 = vminss_avx(ZEXT416(*(uint *)((longlong)piVar34 + (lVar29 - (longlong)param_20))),
-                             auVar52._0_16_);
+        auVar68 = vminss_avx(ZEXT416(*(uint *)((longlong)piVar34 + (lVar29 - (longlong)importance)))
+                             ,auVar52._0_16_);
         *(undefined8 *)((longlong)auStack_180 + lVar36 + lVar30 + lVar9 + lVar8) = 0x1434f7d95;
         dVar47 = exp((double)auVar68._0_4_ * dVar62);
         fVar38 = auVar66._0_4_;
@@ -2982,7 +2975,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         piVar34 = piVar34 + 1;
       } while (lVar44 != 0);
     }
-    if (((param_11 == 0) || (param_12 != 0)) && (param_10 == 0)) {
+    if (((vbr == 0) || (constrained_vbr != 0)) && (isTransient == 0)) {
       lVar24 = (longlong)(int)local_158[0];
       fVar43 = local_158[0];
       if (((int)local_158[0] < (int)uVar11) && (0xf < uVar35)) {
@@ -3076,7 +3069,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         }
       }
     }
-    if (param_19->valid != 0) {
+    if (analysis->valid != 0) {
       uVar35 = uVar11;
       if (0x13 < (int)uVar11) {
         uVar35 = 0x13;
@@ -3087,30 +3080,30 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
         if (3 < lVar44 - lVar24) {
           pfVar22 = (float *)(lVar29 + 8 + lVar24 * 4);
           do {
-            pfVar22[-2] = (float)param_19->leak_boost[lVar31] * 0.015625 + pfVar22[-2];
-            pfVar22[-1] = (float)param_19->leak_boost[lVar31 + 1] * 0.015625 + pfVar22[-1];
-            *pfVar22 = (float)param_19->leak_boost[lVar31 + 2] * 0.015625 + *pfVar22;
+            pfVar22[-2] = (float)analysis->leak_boost[lVar31] * 0.015625 + pfVar22[-2];
+            pfVar22[-1] = (float)analysis->leak_boost[lVar31 + 1] * 0.015625 + pfVar22[-1];
+            *pfVar22 = (float)analysis->leak_boost[lVar31 + 2] * 0.015625 + *pfVar22;
             lVar39 = lVar31 + 3;
             lVar31 = lVar31 + 4;
-            pfVar22[1] = (float)param_19->leak_boost[lVar39] * 0.015625 + pfVar22[1];
+            pfVar22[1] = (float)analysis->leak_boost[lVar39] * 0.015625 + pfVar22[1];
             pfVar22 = pfVar22 + 4;
           } while (lVar31 < lVar44 + -3);
         }
         for (; lVar31 < lVar44; lVar31 = lVar31 + 1) {
           *(float *)(lVar29 + lVar31 * 4) =
-               (float)param_19->leak_boost[lVar31] * 0.015625 + *(float *)(lVar29 + lVar31 * 4);
+               (float)analysis->leak_boost[lVar31] * 0.015625 + *(float *)(lVar29 + lVar31 * 4);
         }
       }
     }
     if ((int)local_158[0] < (int)uVar11) {
       pfVar22 = (float *)(lVar29 + lVar24 * 4);
-      psVar27 = param_13 + lVar24;
+      psVar27 = eBands + lVar24;
       fVar45 = local_158[0];
       do {
         auVar48 = vminss_avx(ZEXT416((uint)*pfVar22),auVar68);
         fVar53 = auVar48._0_4_;
         *pfVar22 = fVar53;
-        iVar10 = ((int)psVar27[1] - (int)*psVar27) * param_6 << ((byte)param_14 & 0x1f);
+        iVar10 = ((int)psVar27[1] - (int)*psVar27) * C << ((byte)LM & 0x1f);
         if (iVar10 < 6) {
           iVar13 = (int)fVar53;
           iVar10 = iVar13 * iVar10 * 8;
@@ -3124,20 +3117,20 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
           iVar10 = iVar13 * iVar10 * 8;
           iVar10 = (int)((iVar10 >> 0x1f & 7U) + iVar10) >> 3;
         }
-        if ((param_11 == 0) || ((param_12 != 0 && (param_10 == 0)))) {
-          iVar42 = param_15 * 2;
+        if ((vbr == 0) || ((constrained_vbr != 0 && (isTransient == 0)))) {
+          iVar42 = effectiveBytes * 2;
           iVar42 = iVar42 / 3 + (iVar42 >> 0x1f) +
                    (int)(((longlong)iVar42 / 3 + ((longlong)iVar42 >> 0x3f) & 0xffffffffU) >> 0x1f);
           if (iVar42 < iVar10 + (int)local_120 >> 6) {
             uVar35 = iVar42 * 0x40;
-            param_7[(int)fVar45] = uVar35 - (int)local_120;
+            offsets[(int)fVar45] = uVar35 - (int)local_120;
             break;
           }
         }
         uVar35 = (int)local_120 + iVar10;
         local_120 = (ulonglong)uVar35;
         fVar45 = (float)((int)fVar45 + 1);
-        *(int *)(((longlong)param_7 - lVar29) + (longlong)pfVar22) = iVar13;
+        *(int *)(((longlong)offsets - lVar29) + (longlong)pfVar22) = iVar13;
         pfVar22 = pfVar22 + 1;
         psVar27 = psVar27 + 1;
       } while ((int)fVar45 < (int)uVar11);
@@ -3146,7 +3139,7 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
       uVar35 = 0;
     }
   }
-  *param_16 = uVar35;
+  *tot_boost_ = uVar35;
   *(undefined8 *)((longlong)auStack_180 + lVar36 + lVar30 + lVar9 + lVar8) = 0x1434f81fa;
   return fVar38;
 }
@@ -3159,38 +3152,38 @@ dynalloc_analysis(float *param_1,float *param_2,int param_3,int param_4,int para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-run_prefilter(OpusCustomEncoder *param_1,float *param_2,float *param_3,int param_4,int param_5,
-             int param_6,int *param_7,float *param_8,int *param_9,int param_10,int param_11,
-             AnalysisInfo *param_12)
+run_prefilter(OpusCustomEncoder *st,float *in,float *prefilter_mem,int CC,int N,int prefilter_tapset
+             ,int *pitch,float *gain,int *qgain,int enabled,int nbAvailableBytes,
+             AnalysisInfo *analysis)
 
 {
   float fVar1;
   int iVar2;
   undefined1 auVar3 [16];
-  int iVar4;
+  int C;
+  OpusCustomEncoder *pOVar4;
   OpusCustomEncoder *pOVar5;
-  OpusCustomEncoder *pOVar6;
-  float *pfVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  float *pfVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  float *pfVar12;
-  uint uVar13;
-  float *pfVar14;
-  float **ppfVar15;
+  float *pfVar11;
+  uint uVar12;
+  float *pfVar13;
+  float **ppfVar14;
+  undefined1 *puVar15;
   undefined1 *puVar16;
-  undefined1 *puVar17;
-  int iVar18;
-  size_t sVar19;
-  ulonglong uVar20;
+  int iVar17;
+  size_t sVar18;
+  ulonglong uVar19;
+  int iVar20;
   int iVar21;
-  int iVar22;
-  float fVar23;
+  float fVar22;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
+  float fVar25;
   float fVar26;
-  float fVar27;
   undefined8 uStack_170;
   undefined1 auStack_168 [32];
   ulonglong uStack_148;
@@ -3215,238 +3208,236 @@ run_prefilter(OpusCustomEncoder *param_1,float *param_2,float *param_3,int param
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)&local_108;
-  local_c8 = param_1->mode;
-  local_b8[3] = param_3;
-  local_100 = param_1->mode->overlap;
-  local_104 = param_5 + 0x400;
-  local_d8 = param_1;
-  local_ec = param_4;
-  uVar20 = (longlong)(local_104 * param_4) * 4;
-  uVar9 = uVar20 + 0xf;
-  if (uVar9 <= uVar20) {
-    uVar9 = 0xffffffffffffff0;
+  local_c8 = st->mode;
+  local_b8[3] = prefilter_mem;
+  local_100 = st->mode->overlap;
+  local_104 = N + 0x400;
+  local_d8 = st;
+  local_ec = CC;
+  uVar19 = (longlong)(local_104 * CC) * 4;
+  uVar8 = uVar19 + 0xf;
+  if (uVar8 <= uVar19) {
+    uVar8 = 0xffffffffffffff0;
   }
   uStack_170 = 0x1434f98d6;
-  lVar11 = -(uVar9 & 0xfffffffffffffff0);
-  puVar16 = auStack_168 + lVar11;
-  local_c0 = (longlong)param_5;
-  ppfVar15 = local_b8;
+  lVar10 = -(uVar8 & 0xfffffffffffffff0);
+  puVar15 = auStack_168 + lVar10;
+  local_c0 = (longlong)N;
+  ppfVar14 = local_b8;
   local_e0 = (longlong)(int)local_100;
-  local_b8[0] = (float *)((longlong)&local_108 + lVar11);
-  sVar19 = (longlong)param_5 * 4;
-  local_b8[1] = (float *)((longlong)&local_108 + lVar11) + local_104;
-  local_d0 = sVar19;
-  local_f8 = local_100 + param_5;
-  iVar18 = 0;
+  local_b8[0] = (float *)((longlong)&local_108 + lVar10);
+  sVar18 = (longlong)N * 4;
+  local_b8[1] = (float *)((longlong)&local_108 + lVar10) + local_104;
+  local_d0 = sVar18;
+  local_f8 = local_100 + N;
+  iVar17 = 0;
+  iVar20 = 0;
   iVar21 = 0;
-  iVar22 = 0;
   do {
-    pfVar12 = *ppfVar15;
-    *(undefined8 *)(auStack_168 + lVar11 + -8) = 0x1434f9930;
-    memcpy(pfVar12,param_3 + iVar22,0x1000);
-    pfVar12 = *ppfVar15;
-    lVar10 = (longlong)iVar21 + local_e0;
-    *(undefined8 *)(auStack_168 + lVar11 + -8) = 0x1434f994d;
-    memcpy(pfVar12 + 0x400,param_2 + lVar10,sVar19);
-    pOVar5 = local_d8;
-    iVar4 = local_ec;
+    pfVar11 = *ppfVar14;
+    *(undefined8 *)(auStack_168 + lVar10 + -8) = 0x1434f9930;
+    memcpy(pfVar11,prefilter_mem + iVar21,0x1000);
+    pfVar11 = *ppfVar14;
+    lVar9 = (longlong)iVar20 + local_e0;
+    *(undefined8 *)(auStack_168 + lVar10 + -8) = 0x1434f994d;
+    memcpy(pfVar11 + 0x400,in + lVar9,sVar18);
+    pOVar4 = local_d8;
+    C = local_ec;
     iVar2 = local_104;
-    iVar21 = iVar21 + local_f8;
-    ppfVar15 = ppfVar15 + 1;
-    iVar18 = iVar18 + 1;
-    iVar22 = iVar22 + 0x400;
-  } while (iVar18 < local_ec);
-  fVar26 = 0.5;
-  fVar27 = 0.0;
-  if (param_10 == 0) {
+    iVar20 = iVar20 + local_f8;
+    ppfVar14 = ppfVar14 + 1;
+    iVar17 = iVar17 + 1;
+    iVar21 = iVar21 + 0x400;
+  } while (iVar17 < local_ec);
+  fVar25 = 0.5;
+  fVar26 = 0.0;
+  if (enabled == 0) {
     local_108 = 2.10195e-44;
   }
   else {
-    uVar20 = (longlong)(local_104 >> 1) * 4;
-    uVar9 = uVar20 + 0xf;
-    if (uVar9 <= uVar20) {
-      uVar9 = 0xffffffffffffff0;
+    uVar19 = (longlong)(local_104 >> 1) * 4;
+    uVar8 = uVar19 + 0xf;
+    if (uVar8 <= uVar19) {
+      uVar8 = 0xffffffffffffff0;
     }
-    *(undefined8 *)(auStack_168 + lVar11 + -8) = 0x1434f99af;
-    lVar10 = -(uVar9 & 0xfffffffffffffff0);
-    puVar16 = auStack_168 + lVar10 + lVar11;
-    pfVar12 = (float *)((longlong)&local_108 + lVar10 + lVar11);
-    *(int *)((longlong)&uStack_148 + lVar10 + lVar11) = pOVar5->arch;
-    *(undefined8 *)(auStack_168 + lVar10 + lVar11 + -8) = 0x1434f99cd;
-    fVar26 = 0.5;
-    pitch_downsample(local_b8,pfVar12,iVar2,iVar4,*(int *)((longlong)&uStack_148 + lVar10 + lVar11))
-    ;
-    *(int *)((longlong)aiStack_140 + lVar10 + lVar11) = pOVar5->arch;
-    *(float **)((longlong)&uStack_148 + lVar10 + lVar11) = &local_108;
-    *(undefined8 *)(auStack_168 + lVar10 + lVar11 + -8) = 0x1434f99f9;
-    pitch_search((float *)(&stack0x000006f8 + lVar10 + lVar11),pfVar12,param_5,0x3d3,
-                 *(int **)((longlong)&uStack_148 + lVar10 + lVar11),
-                 *(int *)((longlong)aiStack_140 + lVar10 + lVar11));
-    fVar23 = pOVar5->prefilter_gain;
+    *(undefined8 *)(auStack_168 + lVar10 + -8) = 0x1434f99af;
+    lVar9 = -(uVar8 & 0xfffffffffffffff0);
+    puVar15 = auStack_168 + lVar9 + lVar10;
+    pfVar11 = (float *)((longlong)&local_108 + lVar9 + lVar10);
+    *(int *)((longlong)&uStack_148 + lVar9 + lVar10) = pOVar4->arch;
+    *(undefined8 *)(auStack_168 + lVar9 + lVar10 + -8) = 0x1434f99cd;
+    fVar25 = 0.5;
+    pitch_downsample(local_b8,pfVar11,iVar2,C,*(int *)((longlong)&uStack_148 + lVar9 + lVar10));
+    *(int *)((longlong)aiStack_140 + lVar9 + lVar10) = pOVar4->arch;
+    *(float **)((longlong)&uStack_148 + lVar9 + lVar10) = &local_108;
+    *(undefined8 *)(auStack_168 + lVar9 + lVar10 + -8) = 0x1434f99f9;
+    pitch_search((float *)(&stack0x000006f8 + lVar9 + lVar10),pfVar11,N,0x3d3,
+                 *(int **)((longlong)&uStack_148 + lVar9 + lVar10),
+                 *(int *)((longlong)aiStack_140 + lVar9 + lVar10));
+    fVar22 = pOVar4->prefilter_gain;
     local_108 = (float)(0x400 - (int)local_108);
-    *(int *)((longlong)aiStack_130 + lVar10 + lVar11) = pOVar5->arch;
-    iVar18 = pOVar5->prefilter_period;
-    *(float *)((longlong)afStack_138 + lVar10 + lVar11) = fVar23;
-    *(int *)((longlong)aiStack_140 + lVar10 + lVar11) = iVar18;
-    *(float **)((longlong)&uStack_148 + lVar10 + lVar11) = &local_108;
-    *(undefined8 *)(auStack_168 + lVar10 + lVar11 + -8) = 0x1434f9a40;
-    fVar23 = remove_doubling(pfVar12,0x400,0xf,param_5,
-                             *(int **)((longlong)&uStack_148 + lVar10 + lVar11),
-                             *(int *)((longlong)aiStack_140 + lVar10 + lVar11),
-                             *(float *)((longlong)afStack_138 + lVar10 + lVar11),
-                             *(int *)((longlong)aiStack_130 + lVar10 + lVar11));
-    fVar23 = fVar23 * 0.7;
+    *(int *)((longlong)aiStack_130 + lVar9 + lVar10) = pOVar4->arch;
+    iVar17 = pOVar4->prefilter_period;
+    *(float *)((longlong)afStack_138 + lVar9 + lVar10) = fVar22;
+    *(int *)((longlong)aiStack_140 + lVar9 + lVar10) = iVar17;
+    *(float **)((longlong)&uStack_148 + lVar9 + lVar10) = &local_108;
+    *(undefined8 *)(auStack_168 + lVar9 + lVar10 + -8) = 0x1434f9a40;
+    fVar22 = remove_doubling(pfVar11,0x400,0xf,N,*(int **)((longlong)&uStack_148 + lVar9 + lVar10),
+                             *(int *)((longlong)aiStack_140 + lVar9 + lVar10),
+                             *(float *)((longlong)afStack_138 + lVar9 + lVar10),
+                             *(int *)((longlong)aiStack_130 + lVar9 + lVar10));
+    fVar22 = fVar22 * 0.7;
     if (0x3fe < (int)local_108) {
       local_108 = 1.43213e-42;
     }
-    iVar18 = pOVar5->loss_rate;
-    if (2 < iVar18) {
-      fVar23 = fVar23 * fVar26;
+    iVar17 = pOVar4->loss_rate;
+    if (2 < iVar17) {
+      fVar22 = fVar22 * fVar25;
     }
-    if (4 < iVar18) {
-      fVar23 = fVar23 * fVar26;
+    if (4 < iVar17) {
+      fVar22 = fVar22 * fVar25;
     }
-    auVar25 = ZEXT416((uint)fVar23);
-    puVar17 = auStack_168 + lVar10 + lVar11;
-    if (iVar18 < 9) goto LAB_1434f9a88;
+    auVar24 = ZEXT416((uint)fVar22);
+    puVar16 = auStack_168 + lVar9 + lVar10;
+    if (iVar17 < 9) goto LAB_1434f9a88;
   }
-  auVar25._0_12_ = ZEXT812(0);
-  auVar25._12_4_ = 0;
-  puVar17 = puVar16;
+  auVar24._0_12_ = ZEXT812(0);
+  auVar24._12_4_ = 0;
+  puVar16 = puVar15;
 LAB_1434f9a88:
-  if (param_12->valid != 0) {
-    auVar25 = ZEXT416((uint)(auVar25._0_4_ * param_12->max_pitch_ratio));
+  if (analysis->valid != 0) {
+    auVar24 = ZEXT416((uint)(auVar24._0_4_ * analysis->max_pitch_ratio));
   }
-  fVar23 = pOVar5->prefilter_gain;
-  uVar8 = (int)local_108 - pOVar5->prefilter_period;
-  uVar13 = (int)uVar8 >> 0x1f;
-  auVar24 = vpcmpgtd_avx(ZEXT416(((uVar8 ^ uVar13) - uVar13) * 10),ZEXT416((uint)local_108));
-  auVar24 = vblendvps_avx(SUB6416(ZEXT464(0x3e4ccccd),0),SUB6416(ZEXT464(0x3ecccccd),0),auVar24);
-  auVar3 = vpcmpgtd_avx(ZEXT416(0x19),ZEXT416((uint)param_11));
-  auVar24 = vblendvps_avx(auVar24,ZEXT416((uint)(auVar24._0_4_ + 0.1)),auVar3);
-  auVar3 = vpcmpgtd_avx(ZEXT416(0x23),ZEXT416((uint)param_11));
-  auVar24 = vblendvps_avx(auVar24,ZEXT416((uint)(auVar24._0_4_ + 0.1)),auVar3);
-  auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3ecccccd),0),ZEXT416((uint)fVar23),1);
-  auVar24 = vblendvps_avx(auVar24,ZEXT416((uint)(auVar24._0_4_ - 0.1)),auVar3);
-  auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f0ccccd),0),ZEXT416((uint)fVar23),1);
-  auVar24 = vblendvps_avx(auVar24,ZEXT416((uint)(auVar24._0_4_ - 0.1)),auVar3);
-  auVar24 = vmaxss_avx(auVar24,SUB6416(ZEXT464(0x3e4ccccd),0));
-  if (auVar24._0_4_ <= auVar25._0_4_) {
+  fVar22 = pOVar4->prefilter_gain;
+  uVar7 = (int)local_108 - pOVar4->prefilter_period;
+  uVar12 = (int)uVar7 >> 0x1f;
+  auVar23 = vpcmpgtd_avx(ZEXT416(((uVar7 ^ uVar12) - uVar12) * 10),ZEXT416((uint)local_108));
+  auVar23 = vblendvps_avx(SUB6416(ZEXT464(0x3e4ccccd),0),SUB6416(ZEXT464(0x3ecccccd),0),auVar23);
+  auVar3 = vpcmpgtd_avx(ZEXT416(0x19),ZEXT416((uint)nbAvailableBytes));
+  auVar23 = vblendvps_avx(auVar23,ZEXT416((uint)(auVar23._0_4_ + 0.1)),auVar3);
+  auVar3 = vpcmpgtd_avx(ZEXT416(0x23),ZEXT416((uint)nbAvailableBytes));
+  auVar23 = vblendvps_avx(auVar23,ZEXT416((uint)(auVar23._0_4_ + 0.1)),auVar3);
+  auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3ecccccd),0),ZEXT416((uint)fVar22),1);
+  auVar23 = vblendvps_avx(auVar23,ZEXT416((uint)(auVar23._0_4_ - 0.1)),auVar3);
+  auVar3 = vcmpss_avx(SUB6416(ZEXT464(0x3f0ccccd),0),ZEXT416((uint)fVar22),1);
+  auVar23 = vblendvps_avx(auVar23,ZEXT416((uint)(auVar23._0_4_ - 0.1)),auVar3);
+  auVar23 = vmaxss_avx(auVar23,SUB6416(ZEXT464(0x3e4ccccd),0));
+  if (auVar23._0_4_ <= auVar24._0_4_) {
     local_104 = 1;
-    auVar24 = vcmpss_avx(ZEXT416((uint)ABS(auVar25._0_4_ - fVar23)),SUB6416(ZEXT464(0x3dcccccd),0),1
+    auVar23 = vcmpss_avx(ZEXT416((uint)ABS(auVar24._0_4_ - fVar22)),SUB6416(ZEXT464(0x3dcccccd),0),1
                         );
-    auVar25 = vblendvps_avx(auVar25,ZEXT416((uint)fVar23),auVar24);
-    auVar24._0_8_ = (double)(auVar25._0_4_ * 10.666667 + fVar26);
-    auVar24._8_8_ = 0;
-    auVar25 = vroundsd_avx(ZEXT816(0) << 0x40,auVar24,1);
-    local_e8 = (int)auVar25._0_8_ + -1;
+    auVar24 = vblendvps_avx(auVar24,ZEXT416((uint)fVar22),auVar23);
+    auVar23._0_8_ = (double)(auVar24._0_4_ * 10.666667 + fVar25);
+    auVar23._8_8_ = 0;
+    auVar24 = vroundsd_avx(ZEXT816(0) << 0x40,auVar23,1);
+    local_e8 = (int)auVar24._0_8_ + -1;
     if (7 < local_e8) {
       local_e8 = 7;
     }
     if (local_e8 < 0) {
       local_e8 = 0;
     }
-    fVar27 = (float)(local_e8 + 1) * 0.09375;
+    fVar26 = (float)(local_e8 + 1) * 0.09375;
   }
   else {
     local_104 = 0;
     local_e8 = 0;
   }
-  iVar18 = 0;
-  ppfVar15 = local_b8;
-  uVar8 = 0x80000000;
+  iVar17 = 0;
+  ppfVar14 = local_b8;
+  uVar7 = 0x80000000;
   local_f0 = 0;
-  fVar26 = -fVar27;
+  fVar25 = -fVar26;
   local_d8 = (OpusCustomEncoder *)(local_e0 * 4);
   local_f4 = 0;
   iStack_fc = 0;
-  uVar9 = local_e0;
+  uVar8 = local_e0;
   do {
-    pOVar6 = local_d8;
-    fVar23 = local_108;
-    lVar10 = (longlong)local_f4;
-    iVar22 = local_c8->shortMdctSize - (int)uVar9;
-    lVar11 = (longlong)iStack_fc;
-    iVar21 = 0xf;
-    if (0xf < pOVar5->prefilter_period) {
-      iVar21 = pOVar5->prefilter_period;
+    pOVar5 = local_d8;
+    fVar22 = local_108;
+    lVar9 = (longlong)local_f4;
+    iVar21 = local_c8->shortMdctSize - (int)uVar8;
+    lVar10 = (longlong)iStack_fc;
+    iVar20 = 0xf;
+    if (0xf < pOVar4->prefilter_period) {
+      iVar20 = pOVar4->prefilter_period;
     }
-    pOVar5->prefilter_period = iVar21;
-    local_b8[2] = pOVar5->in_mem + lVar11;
-    *(undefined8 *)(puVar17 + -8) = 0x1434f9c40;
-    memcpy(param_2 + lVar10,pOVar5->in_mem + lVar11,(size_t)pOVar6);
-    if (iVar22 != 0) {
-      iVar21 = pOVar5->prefilter_tapset;
-      pfVar12 = *ppfVar15;
-      iVar2 = pOVar5->prefilter_period;
-      lVar11 = local_e0 + lVar10;
-      uVar13 = (uint)pOVar5->prefilter_gain ^ uVar8;
-      *(int *)(puVar17 + 0x58) = pOVar5->arch;
-      *(undefined4 *)(puVar17 + 0x50) = 0;
-      *(undefined8 *)(puVar17 + 0x48) = 0;
-      *(int *)(puVar17 + 0x40) = iVar21;
-      *(int *)(puVar17 + 0x38) = iVar21;
-      *(uint *)(puVar17 + 0x30) = uVar13;
-      *(uint *)(puVar17 + 0x28) = uVar13;
-      *(int *)(puVar17 + 0x20) = iVar22;
-      *(undefined8 *)(puVar17 + -8) = 0x1434f9c9e;
-      comb_filter(param_2 + lVar11,pfVar12 + 0x400,iVar2,iVar2,*(int *)(puVar17 + 0x20),
-                  *(float *)(puVar17 + 0x28),*(float *)(puVar17 + 0x30),*(int *)(puVar17 + 0x38),
-                  *(int *)(puVar17 + 0x40),*(float **)(puVar17 + 0x48),*(int *)(puVar17 + 0x50),
-                  *(int *)(puVar17 + 0x58));
-      fVar23 = local_108;
+    pOVar4->prefilter_period = iVar20;
+    local_b8[2] = pOVar4->in_mem + lVar10;
+    *(undefined8 *)(puVar16 + -8) = 0x1434f9c40;
+    memcpy(in + lVar9,pOVar4->in_mem + lVar10,(size_t)pOVar5);
+    if (iVar21 != 0) {
+      iVar20 = pOVar4->prefilter_tapset;
+      pfVar11 = *ppfVar14;
+      iVar2 = pOVar4->prefilter_period;
+      lVar10 = local_e0 + lVar9;
+      uVar12 = (uint)pOVar4->prefilter_gain ^ uVar7;
+      *(int *)(puVar16 + 0x58) = pOVar4->arch;
+      *(undefined4 *)(puVar16 + 0x50) = 0;
+      *(undefined8 *)(puVar16 + 0x48) = 0;
+      *(int *)(puVar16 + 0x40) = iVar20;
+      *(int *)(puVar16 + 0x38) = iVar20;
+      *(uint *)(puVar16 + 0x30) = uVar12;
+      *(uint *)(puVar16 + 0x28) = uVar12;
+      *(int *)(puVar16 + 0x20) = iVar21;
+      *(undefined8 *)(puVar16 + -8) = 0x1434f9c9e;
+      comb_filter(in + lVar10,pfVar11 + 0x400,iVar2,iVar2,*(int *)(puVar16 + 0x20),
+                  *(float *)(puVar16 + 0x28),*(float *)(puVar16 + 0x30),*(int *)(puVar16 + 0x38),
+                  *(int *)(puVar16 + 0x40),*(float **)(puVar16 + 0x48),*(int *)(puVar16 + 0x50),
+                  *(int *)(puVar16 + 0x58));
+      fVar22 = local_108;
     }
-    pfVar12 = *ppfVar15;
-    fVar1 = pOVar5->prefilter_gain;
-    lVar11 = local_e0 + (longlong)iVar22;
-    *(int *)(puVar17 + 0x58) = pOVar5->arch;
-    *(uint *)(puVar17 + 0x50) = local_100;
-    *(float **)(puVar17 + 0x48) = local_c8->window;
-    *(int *)(puVar17 + 0x40) = param_6;
-    *(int *)(puVar17 + 0x38) = pOVar5->prefilter_tapset;
-    *(float *)(puVar17 + 0x30) = fVar26;
-    *(uint *)(puVar17 + 0x28) = (uint)fVar1 ^ uVar8;
-    *(int *)(puVar17 + 0x20) = param_5 - iVar22;
-    iVar21 = pOVar5->prefilter_period;
-    *(undefined8 *)(puVar17 + -8) = 0x1434f9d1a;
-    comb_filter(param_2 + lVar11 + lVar10,pfVar12 + (longlong)iVar22 + 0x400,iVar21,(int)fVar23,
-                *(int *)(puVar17 + 0x20),*(float *)(puVar17 + 0x28),*(float *)(puVar17 + 0x30),
-                *(int *)(puVar17 + 0x38),*(int *)(puVar17 + 0x40),*(float **)(puVar17 + 0x48),
-                *(int *)(puVar17 + 0x50),*(int *)(puVar17 + 0x58));
-    pfVar12 = local_b8[2];
-    pOVar6 = local_d8;
-    lVar10 = local_c0 + lVar10;
-    *(undefined8 *)(puVar17 + -8) = 0x1434f9d32;
-    memcpy(pfVar12,param_2 + lVar10,(size_t)pOVar6);
-    pfVar7 = local_b8[3];
-    iVar21 = local_f0;
-    lVar11 = (longlong)local_f0;
-    pfVar12 = local_b8[3] + lVar11;
-    if (param_5 < 0x401) {
-      pfVar14 = local_b8[3] + lVar11 + param_5;
-      *(undefined8 *)(puVar17 + -8) = 0x1434f9d83;
-      memmove(pfVar12,pfVar14,(longlong)(0x400 - param_5) << 2);
-      pfVar14 = *ppfVar15 + 0x400;
-      pfVar12 = pfVar7 + (lVar11 - local_c0) + 0x400;
-      sVar19 = local_d0;
+    pfVar11 = *ppfVar14;
+    fVar1 = pOVar4->prefilter_gain;
+    lVar10 = local_e0 + (longlong)iVar21;
+    *(int *)(puVar16 + 0x58) = pOVar4->arch;
+    *(uint *)(puVar16 + 0x50) = local_100;
+    *(float **)(puVar16 + 0x48) = local_c8->window;
+    *(int *)(puVar16 + 0x40) = prefilter_tapset;
+    *(int *)(puVar16 + 0x38) = pOVar4->prefilter_tapset;
+    *(float *)(puVar16 + 0x30) = fVar25;
+    *(uint *)(puVar16 + 0x28) = (uint)fVar1 ^ uVar7;
+    *(int *)(puVar16 + 0x20) = N - iVar21;
+    iVar20 = pOVar4->prefilter_period;
+    *(undefined8 *)(puVar16 + -8) = 0x1434f9d1a;
+    comb_filter(in + lVar10 + lVar9,pfVar11 + (longlong)iVar21 + 0x400,iVar20,(int)fVar22,
+                *(int *)(puVar16 + 0x20),*(float *)(puVar16 + 0x28),*(float *)(puVar16 + 0x30),
+                *(int *)(puVar16 + 0x38),*(int *)(puVar16 + 0x40),*(float **)(puVar16 + 0x48),
+                *(int *)(puVar16 + 0x50),*(int *)(puVar16 + 0x58));
+    pfVar11 = local_b8[2];
+    pOVar5 = local_d8;
+    lVar9 = local_c0 + lVar9;
+    *(undefined8 *)(puVar16 + -8) = 0x1434f9d32;
+    memcpy(pfVar11,in + lVar9,(size_t)pOVar5);
+    pfVar6 = local_b8[3];
+    iVar20 = local_f0;
+    lVar10 = (longlong)local_f0;
+    pfVar11 = local_b8[3] + lVar10;
+    if (N < 0x401) {
+      pfVar13 = local_b8[3] + lVar10 + N;
+      *(undefined8 *)(puVar16 + -8) = 0x1434f9d83;
+      memmove(pfVar11,pfVar13,(longlong)(0x400 - N) << 2);
+      pfVar13 = *ppfVar14 + 0x400;
+      pfVar11 = pfVar6 + (lVar10 - local_c0) + 0x400;
+      sVar18 = local_d0;
     }
     else {
-      pfVar14 = (float *)(local_d0 + (longlong)*ppfVar15);
-      sVar19 = 0x1000;
+      pfVar13 = (float *)(local_d0 + (longlong)*ppfVar14);
+      sVar18 = 0x1000;
     }
-    *(undefined8 *)(puVar17 + -8) = 0x1434f9da2;
-    memcpy(pfVar12,pfVar14,sVar19);
-    local_f0 = iVar21 + 0x400;
-    iVar18 = iVar18 + 1;
+    *(undefined8 *)(puVar16 + -8) = 0x1434f9da2;
+    memcpy(pfVar11,pfVar13,sVar18);
+    local_f0 = iVar20 + 0x400;
+    iVar17 = iVar17 + 1;
     local_f4 = local_f4 + local_f8;
-    ppfVar15 = ppfVar15 + 1;
-    uVar9 = (ulonglong)local_100;
+    ppfVar14 = ppfVar14 + 1;
+    uVar8 = (ulonglong)local_100;
     iStack_fc = iStack_fc + local_100;
-  } while (iVar18 < local_ec);
-  *param_8 = fVar27;
-  *param_7 = (int)local_108;
-  *param_9 = local_e8;
-  *(undefined8 *)(puVar17 + -8) = 0x1434f9e10;
+  } while (iVar17 < local_ec);
+  *gain = fVar26;
+  *pitch = (int)local_108;
+  *qgain = local_e8;
+  *(undefined8 *)(puVar16 + -8) = 0x1434f9e10;
   return local_104;
 }
 
@@ -3454,10 +3445,10 @@ LAB_1434f9a88:
 // 1434F61C0  compute_vbr  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:1303)
 
 int __cdecl
-compute_vbr(OpusCustomMode *param_1,AnalysisInfo *param_2,int param_3,int param_4,int param_5,
-           int param_6,int param_7,int param_8,int param_9,float param_10,int param_11,
-           float param_12,int param_13,float param_14,int param_15,int param_16,float param_17,
-           float param_18)
+compute_vbr(OpusCustomMode *mode,AnalysisInfo *analysis,int base_target,int LM,int bitrate,
+           int lastCodedBands,int C,int intensity,int constrained_vbr,float stereo_saving,
+           int tot_boost,float tf_estimate,int pitch_change,float maxDepth,int lfe,
+           int has_surround_mask,float surround_masking,float temporal_vbr)
 
 {
   short *psVar1;
@@ -3467,52 +3458,52 @@ compute_vbr(OpusCustomMode *param_1,AnalysisInfo *param_2,int param_3,int param_
   int iVar5;
   int iVar6;
   
-  bVar3 = (byte)param_4;
-  psVar1 = param_1->eBands;
-  iVar4 = param_1->nbEBands;
-  if (param_6 != 0) {
-    iVar4 = param_6;
+  bVar3 = (byte)LM;
+  psVar1 = mode->eBands;
+  iVar4 = mode->nbEBands;
+  if (lastCodedBands != 0) {
+    iVar4 = lastCodedBands;
   }
   iVar6 = (int)psVar1[iVar4] << (bVar3 & 0x1f);
-  if (param_7 == 2) {
+  if (C == 2) {
     iVar5 = iVar4;
-    if (param_8 < iVar4) {
-      iVar5 = param_8;
+    if (intensity < iVar4) {
+      iVar5 = intensity;
     }
     iVar6 = iVar6 + ((int)psVar1[iVar5] << (bVar3 & 0x1f));
   }
-  iVar5 = param_3;
-  if ((param_2->valid != 0) && (param_2->activity < 0.4)) {
-    iVar5 = param_3 - (int)((0.4 - param_2->activity) * (float)(iVar6 * 8));
+  iVar5 = base_target;
+  if ((analysis->valid != 0) && (analysis->activity < 0.4)) {
+    iVar5 = base_target - (int)((0.4 - analysis->activity) * (float)(iVar6 * 8));
   }
-  if (param_7 == 2) {
-    auVar2 = vminss_avx(ZEXT416((uint)param_10),ZEXT416(0x3f800000));
-    if (param_8 < iVar4) {
-      iVar4 = param_8;
+  if (C == 2) {
+    auVar2 = vminss_avx(ZEXT416((uint)stereo_saving),ZEXT416(0x3f800000));
+    if (intensity < iVar4) {
+      iVar4 = intensity;
     }
     iVar4 = ((int)psVar1[iVar4] << (bVar3 & 0x1f)) - iVar4;
     auVar2 = vminss_avx(ZEXT416((uint)((auVar2._0_4_ - 0.1) * (float)(iVar4 * 8))),
                         ZEXT416((uint)((((float)iVar4 * 0.8) / (float)iVar6) * (float)iVar5)));
     iVar5 = iVar5 - (int)auVar2._0_4_;
   }
-  iVar5 = iVar5 + (param_11 - (0x13 << (bVar3 & 0x1f)));
-  iVar5 = iVar5 + (int)((param_12 - 0.044) * (float)iVar5);
-  if ((param_2->valid != 0) && (param_15 == 0)) {
-    auVar2 = vmaxss_avx(ZEXT416((uint)(param_2->tonality - 0.15)),ZEXT816(0));
+  iVar5 = iVar5 + (tot_boost - (0x13 << (bVar3 & 0x1f)));
+  iVar5 = iVar5 + (int)((tf_estimate - 0.044) * (float)iVar5);
+  if ((analysis->valid != 0) && (lfe == 0)) {
+    auVar2 = vmaxss_avx(ZEXT416((uint)(analysis->tonality - 0.15)),ZEXT816(0));
     iVar5 = iVar5 - (int)((auVar2._0_4_ - 0.12) * (float)(iVar6 * 8) * -1.2);
-    if (param_13 != 0) {
+    if (pitch_change != 0) {
       iVar5 = iVar5 + (int)((float)(iVar6 * 8) * 0.8);
     }
   }
-  if ((param_16 != 0) && (param_15 == 0)) {
+  if ((has_surround_mask != 0) && (lfe == 0)) {
     iVar4 = (int)(iVar5 + (iVar5 >> 0x1f & 3U)) >> 2;
-    iVar5 = (int)((float)(iVar6 * 8) * param_17) + iVar5;
+    iVar5 = (int)((float)(iVar6 * 8) * surround_masking) + iVar5;
     if (iVar5 < iVar4) {
       iVar5 = iVar4;
     }
   }
-  iVar6 = (int)((float)(((int)psVar1[(longlong)param_1->nbEBands + -2] << (bVar3 & 0x1f)) * param_7
-                       * 8) * param_14);
+  iVar6 = (int)((float)(((int)psVar1[(longlong)mode->nbEBands + -2] << (bVar3 & 0x1f)) * C * 8) *
+               maxDepth);
   iVar4 = iVar5 >> 2;
   if (iVar5 >> 2 < iVar6) {
     iVar4 = iVar6;
@@ -3520,11 +3511,11 @@ compute_vbr(OpusCustomMode *param_1,AnalysisInfo *param_2,int param_3,int param_
   if (iVar5 < iVar4) {
     iVar4 = iVar5;
   }
-  if (((param_16 == 0) || (param_15 != 0)) && (param_9 != 0)) {
-    iVar4 = param_3 - (int)((float)(iVar4 - param_3) * -0.67);
+  if (((has_surround_mask == 0) || (lfe != 0)) && (constrained_vbr != 0)) {
+    iVar4 = base_target - (int)((float)(iVar4 - base_target) * -0.67);
   }
-  if ((param_16 == 0) && (param_12 < 0.2)) {
-    iVar6 = 96000 - param_5;
+  if ((has_surround_mask == 0) && (tf_estimate < 0.2)) {
+    iVar6 = 96000 - bitrate;
     if (iVar6 < 0x7d01) {
       if (iVar6 < 0) {
         iVar6 = 0;
@@ -3533,10 +3524,10 @@ compute_vbr(OpusCustomMode *param_1,AnalysisInfo *param_2,int param_3,int param_
     else {
       iVar6 = 32000;
     }
-    iVar4 = iVar4 + (int)((float)iVar6 * 3.1e-06 * param_18 * (float)iVar4);
+    iVar4 = iVar4 + (int)((float)iVar6 * 3.1e-06 * temporal_vbr * (float)iVar4);
   }
-  iVar6 = param_3 * 2;
-  if (iVar4 <= param_3 * 2) {
+  iVar6 = base_target * 2;
+  if (iVar4 <= base_target * 2) {
     iVar6 = iVar4;
   }
   return iVar6;
@@ -3552,8 +3543,8 @@ compute_vbr(OpusCustomMode *param_1,AnalysisInfo *param_2,int param_3,int param_
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 int __cdecl
-celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar *param_4,int param_5
-                   ,ec_ctx *param_6)
+celt_encode_with_ec(OpusCustomEncoder *st,float *pcm,int frame_size,uchar *compressed,
+                   int nbCompressedBytes,ec_ctx *enc)
 
 {
   AnalysisInfo *pAVar1;
@@ -3730,15 +3721,15 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
   ulonglong local_d0;
   
   local_d0 = __security_cookie ^ (ulonglong)&local_278;
-  local_258 = param_1->mode;
-  iStack_24c = param_1->channels;
-  local_278 = (float)param_1->stream_channels;
+  local_258 = st->mode;
+  iStack_24c = st->channels;
+  local_278 = (float)st->stream_channels;
   iStack_1a4 = 0;
   local_158 = local_258->eBands;
   local_250 = local_258->nbEBands;
   iVar60 = local_258->overlap;
-  local_270[0] = (float)param_1->start;
-  local_270[1] = (float)param_1->end;
+  local_270[0] = (float)st->start;
+  local_270[1] = (float)st->end;
   auStack_210[0] = 0xf;
   iStack_23c = 0;
   local_260 = 0;
@@ -3751,8 +3742,8 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
   local_1b8 = (int *)((ulonglong)local_1b8 & 0xffffffff00000000);
   fVar74 = 0.0;
   fVar71 = 0.0;
-  if ((1 < param_5) && (param_2 != (float *)0x0)) {
-    iVar48 = param_3 * param_1->upsample;
+  if ((1 < nbCompressedBytes) && (pcm != (float *)0x0)) {
+    iVar48 = frame_size * st->upsample;
     uVar67 = 0;
     local_274 = 0;
     iVar49 = local_258->maxLM;
@@ -3772,48 +3763,47 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
       local_240 = local_258->shortMdctSize * (int)fStack_25c;
       local_110 = (longlong)(int)local_13c;
       local_150 = local_110 * 4;
-      local_180 = param_1->in_mem + iVar60 * iStack_24c;
-      pfStack_1f8 = param_1->in_mem + (iVar60 + 0x400) * iStack_24c;
+      local_180 = st->in_mem + iVar60 * iStack_24c;
+      pfStack_1f8 = st->in_mem + (iVar60 + 0x400) * iStack_24c;
       local_168 = pfStack_1f8 + local_110;
       local_148 = local_168 + local_110;
       local_130 = local_148 + local_110;
-      local_1d8 = param_2;
-      local_238 = param_1;
-      local_188 = param_4;
-      if (param_6 == (ec_ctx *)0x0) {
+      local_1d8 = pcm;
+      local_238 = st;
+      local_188 = compressed;
+      if (enc == (ec_ctx *)0x0) {
         local_248 = 1;
         local_178 = 1;
         iVar49 = 0;
       }
       else {
         uStack_340 = 0x1434f1f84;
-        local_178 = ec_tell_frac(param_6);
+        local_178 = ec_tell_frac(enc);
         iVar49 = 0x1f;
-        if (param_6->rng != 0) {
-          for (; param_6->rng >> iVar49 == 0; iVar49 = iVar49 + -1) {
+        if (enc->rng != 0) {
+          for (; enc->rng >> iVar49 == 0; iVar49 = iVar49 + -1) {
           }
         }
-        iVar49 = param_6->nbits_total - iVar49;
+        iVar49 = enc->nbits_total - iVar49;
         local_248 = iVar49 - 1;
         iVar49 = iVar49 + 3 >> 3;
       }
       uVar38 = local_248;
       uVar67 = 0x4fb;
-      if (param_5 < 0x4fb) {
-        uVar67 = param_5;
+      if (nbCompressedBytes < 0x4fb) {
+        uVar67 = nbCompressedBytes;
       }
       iStack_220 = uVar67 - iVar49;
       uStack_264 = uVar67;
-      if ((param_1->vbr == 0) || (iVar58 = param_1->bitrate, iVar58 == -1)) {
-        iVar58 = param_1->bitrate;
+      if ((st->vbr == 0) || (iVar58 = st->bitrate, iVar58 == -1)) {
+        iVar58 = st->bitrate;
         iStack_200 = 0;
         iVar27 = iVar58 * iVar48 + local_248;
         if ((int)local_248 < 2) {
           iVar27 = iVar58 * iVar48;
         }
         if (iVar58 != -1) {
-          uVar26 = (iVar27 + local_258->Fs * 4) / (local_258->Fs * 8) -
-                   (uint)(param_1->signalling != 0);
+          uVar26 = (iVar27 + local_258->Fs * 4) / (local_258->Fs * 8) - (uint)(st->signalling != 0);
           uVar39 = uVar67;
           if ((int)uVar26 <= (int)uVar67) {
             uVar39 = uVar26;
@@ -3828,7 +3818,7 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
       else {
         iStack_200 = (iVar58 * iVar48 + (local_258->Fs >> 4)) / (local_258->Fs >> 3);
         uStack_21c = iStack_200 >> 6;
-        param_1 = local_238;
+        st = local_238;
       }
       uVar67 = uStack_264;
       local_1a8 = 3 - local_274;
@@ -3837,13 +3827,13 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
       if ((iVar58 != -1) && (iVar58 = iVar58 - iVar48, iVar58 <= iStack_1fc)) {
         iStack_1fc = iVar58;
       }
-      if (param_6 == (ec_ctx *)0x0) {
+      if (enc == (ec_ctx *)0x0) {
         uStack_340 = 0x1434f20d4;
         ec_enc_init(&local_108,local_188,uStack_264);
-        param_6 = &local_108;
+        enc = &local_108;
       }
-      if ((0 < iStack_200) && (param_1->constrained_vbr != 0)) {
-        iVar58 = iStack_200 * 2 - param_1->vbr_reservoir >> 6;
+      if ((0 < iStack_200) && (st->constrained_vbr != 0)) {
+        iVar58 = iStack_200 * 2 - st->vbr_reservoir >> 6;
         iVar48 = 0;
         if (uVar38 == 1) {
           iVar48 = 2;
@@ -3861,7 +3851,7 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
             uStack_340 = 0x1434f2136;
             uStack_264 = uVar67;
             iStack_220 = iVar48;
-            ec_enc_shrink(param_6,uVar67);
+            ec_enc_shrink(enc,uVar67);
           }
         }
       }
@@ -3877,18 +3867,18 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
         uVar28 = 0xffffffffffffff0;
       }
       uStack_340 = 0x1434f2188;
-      iVar48 = param_1->upsample;
+      iVar48 = st->upsample;
       lVar9 = -(uVar28 & 0xfffffffffffffff0);
       local_1b0 = (float *)((longlong)&local_278 + lVar9);
       iVar58 = ((local_240 - iVar60) * (int)local_278) / iVar48;
       *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f21b8;
-      auVar84._0_4_ = celt_maxabs16(param_2,iVar58);
+      auVar84._0_4_ = celt_maxabs16(pcm,iVar58);
       auVar84._4_60_ = extraout_var;
       iVar27 = iVar60 * (int)local_278;
       auVar85 = ZEXT1664(auVar84._0_16_);
       auVar84 = ZEXT464((uint)local_238->overlap_max);
       *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f21df;
-      auVar87._0_4_ = celt_maxabs16(param_2 + iVar58,iVar27 / iVar48);
+      auVar87._0_4_ = celt_maxabs16(pcm + iVar58,iVar27 / iVar48);
       auVar87._4_60_ = extraout_var_00;
       auVar77 = vmaxss_avx(auVar85._0_16_,auVar84._0_16_);
       auVar77 = vmaxss_avx(auVar77,auVar87._0_16_);
@@ -3898,7 +3888,7 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
       if (uVar38 == 1) {
         uStack_1e0 = uVar67;
         *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f223e;
-        ec_enc_bit_logp(param_6,uVar67,0xf);
+        ec_enc_bit_logp(enc,uVar67,0xf);
         if (uVar67 != 0) {
           if (0 < iStack_200) {
             iStack_220 = 2;
@@ -3910,15 +3900,15 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
             uStack_264 = uVar67;
             uStack_21c = uVar67;
             *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f2278;
-            ec_enc_shrink(param_6,uVar67);
+            ec_enc_shrink(enc,uVar67);
           }
           iVar49 = 0x1f;
-          if (param_6->rng != 0) {
-            for (; param_6->rng >> iVar49 == 0; iVar49 = iVar49 + -1) {
+          if (enc->rng != 0) {
+            for (; enc->rng >> iVar49 == 0; iVar49 = iVar49 + -1) {
             }
           }
           local_248 = uStack_264 * 8;
-          param_6->nbits_total = iVar49 + 1 + uStack_264 * 8;
+          enc->nbits_total = iVar49 + 1 + uStack_264 * 8;
         }
       }
       else {
@@ -4003,12 +3993,12 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
       if (local_190 == 0) {
         if ((fVar75 == 0.0) && ((int)(uVar67 + 0x10) <= iStack_244)) {
           *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f24b1;
-          ec_enc_bit_logp(param_6,0,1);
+          ec_enc_bit_logp(enc,0,1);
         }
       }
       else {
         *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f24ca;
-        ec_enc_bit_logp(param_6,1,1);
+        ec_enc_bit_logp(enc,1,1);
         uVar67 = uVar38 + 1;
         uVar39 = 0x1f;
         if (uVar67 != 0) {
@@ -4016,16 +4006,16 @@ celt_encode_with_ec(OpusCustomEncoder *param_1,float *param_2,int param_3,uchar 
           }
         }
         *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f24e0;
-        ec_enc_uint(param_6,uVar39 - 4,6);
+        ec_enc_uint(enc,uVar39 - 4,6);
         *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f24f9;
-        ec_enc_bits(param_6,uVar67 - (0x10 << ((char)uVar39 - 4U & 0x1f)),uVar39);
+        ec_enc_bits(enc,uVar67 - (0x10 << ((char)uVar39 - 4U & 0x1f)),uVar39);
         uVar67 = local_248;
         local_170 = uVar38;
         *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f2513;
-        ec_enc_bits(param_6,uVar67,3);
+        ec_enc_bits(enc,uVar67,3);
         iVar60 = local_1d0;
         *(undefined8 *)(auStack_338 + lVar9 + -8) = 0x1434f252e;
-        ec_enc_icdf(param_6,iVar60,"\x02\x01",2);
+        ec_enc_icdf(enc,iVar60,"\x02\x01",2);
         pfVar35 = local_1b0;
         fVar75 = local_270[0];
         iVar60 = iStack_244;
@@ -4060,11 +4050,11 @@ LAB_1434f260d:
       }
       else {
         iVar58 = 0x1f;
-        if (param_6->rng != 0) {
-          for (; param_6->rng >> iVar58 == 0; iVar58 = iVar58 + -1) {
+        if (enc->rng != 0) {
+          for (; enc->rng >> iVar58 == 0; iVar58 = iVar58 + -1) {
           }
         }
-        if (iVar60 < (param_6->nbits_total - iVar58) + 2) goto LAB_1434f260d;
+        if (iVar60 < (enc->nbits_total - iVar58) + 2) goto LAB_1434f260d;
         iStack_218 = (int)fStack_25c;
         if (local_268 == 0) {
           iStack_218 = 0;
@@ -4682,8 +4672,8 @@ LAB_1434f260d:
       uVar67 = local_274;
       fVar76 = local_278;
       if (0 < (int)local_274) {
-        uVar38 = param_6->rng;
-        iVar48 = param_6->nbits_total;
+        uVar38 = enc->rng;
+        iVar48 = enc->nbits_total;
         iVar58 = 0x1f;
         if (uVar38 != 0) {
           for (; uVar38 >> iVar58 == 0; iVar58 = iVar58 + -1) {
@@ -4833,8 +4823,8 @@ LAB_1434f260d:
               }
             }
             fStack_214 = fVar75;
-            uVar38 = param_6->rng;
-            iVar48 = param_6->nbits_total;
+            uVar38 = enc->rng;
+            iVar48 = enc->nbits_total;
           }
         }
         iVar49 = local_268;
@@ -4846,7 +4836,7 @@ LAB_1434f260d:
         if ((iVar48 - iVar60) + 2 <= iStack_244) {
           *(undefined8 *)(auStack_338 + lVar63 + lVar13 + lVar12 + lVar11 + lVar10 + lVar9 + -8) =
                0x1434f34b8;
-          ec_enc_bit_logp(param_6,iVar49,3);
+          ec_enc_bit_logp(enc,iVar49,3);
         }
       }
       fVar76 = local_278;
@@ -5284,7 +5274,7 @@ LAB_1434f3a7e:
       *(ec_ctx **)
        ((longlong)local_2f8 +
        lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
-                                                  lVar10 + lVar9) = param_6;
+                                                  lVar10 + lVar9) = enc;
       iVar49 = iStack_244;
       *(longlong *)
        ((longlong)&local_300 +
@@ -5357,7 +5347,7 @@ LAB_1434f3a7e:
       *(ec_ctx **)
        ((longlong)local_308 +
        lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
-                                                  lVar10 + lVar9) = param_6;
+                                                  lVar10 + lVar9) = enc;
       uVar67 = local_274;
       *(int *)((longlong)&lStack_310 +
               lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + lVar11
@@ -5385,11 +5375,11 @@ LAB_1434f3a7e:
       fVar80 = fStack_25c;
       local_260 = 5;
       iVar60 = 0x1f;
-      if (param_6->rng != 0) {
-        for (; param_6->rng >> iVar60 == 0; iVar60 = iVar60 + -1) {
+      if (enc->rng != 0) {
+        for (; enc->rng >> iVar60 == 0; iVar60 = iVar60 + -1) {
         }
       }
-      if ((param_6->nbits_total - iVar60) + 3 <= iStack_244) {
+      if ((enc->nbits_total - iVar60) + 3 <= iStack_244) {
         if (pOVar69->lfe == 0) {
           if (fVar75 == 0.0) {
             if (((iStack_218 == 0) && (2 < pOVar69->complexity)) && ((int)fVar79 * 10 <= iStack_220)
@@ -5494,7 +5484,7 @@ LAB_1434f3b4f:
          (auStack_338 +
          lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
                                                   lVar10 + lVar9 + -8) = 0x1434f3b63;
-        ec_enc_icdf(param_6,iVar60,"\x19\x17\x02",5);
+        ec_enc_icdf(enc,iVar60,"\x19\x17\x02",5);
       }
       iStack_23c = 8;
       if (pOVar69->lfe != 0) {
@@ -5535,7 +5525,7 @@ LAB_1434f3b4f:
        (auStack_338 +
        lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + 
                                                   lVar11 + lVar10 + lVar9 + -8) = 0x1434f3bfd;
-      uVar67 = ec_tell_frac(param_6);
+      uVar67 = ec_tell_frac(enc);
       if ((longlong)pfVar55 < (longlong)local_228) {
         puVar61 = (uchar *)((longlong)piVar57 - (longlong)local_1b0);
         local_1d8 = pfVar55;
@@ -5567,13 +5557,13 @@ LAB_1434f3b4f:
                lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + 
                                                   lVar12 + lVar11 + lVar10 + lVar9 + -8) =
                    0x1434f3c9d;
-              ec_enc_bit_logp(param_6,CONCAT31((int3)((uint)iVar48 >> 8),iVar58 < iVar5),uVar38);
+              ec_enc_bit_logp(enc,CONCAT31((int3)((uint)iVar48 >> 8),iVar58 < iVar5),uVar38);
               *(undefined8 *)
                (auStack_338 +
                lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + 
                                                   lVar12 + lVar11 + lVar10 + lVar9 + -8) =
                    0x1434f3ca9;
-              uVar67 = ec_tell_frac(param_6);
+              uVar67 = ec_tell_frac(enc);
               puVar61 = local_188;
               fVar75 = fStack_25c;
               if (iVar5 <= iVar58) break;
@@ -5752,12 +5742,12 @@ LAB_1434f3b4f:
          (auStack_338 +
          lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + 
                                                   lVar11 + lVar10 + lVar9 + -8) = 0x1434f3e99;
-        ec_enc_icdf(param_6,iVar48,"~|wmW)\x13\t\x04\x02",7);
+        ec_enc_icdf(enc,iVar48,"~|wmW)\x13\t\x04\x02",7);
         *(undefined8 *)
          (auStack_338 +
          lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + 
                                                   lVar11 + lVar10 + lVar9 + -8) = 0x1434f3ea1;
-        uVar67 = ec_tell_frac(param_6);
+        uVar67 = ec_tell_frac(enc);
         fVar86 = auVar87._0_4_;
         uVar59 = auVar89._0_4_;
       }
@@ -6006,7 +5996,7 @@ LAB_1434f3b4f:
          (auStack_338 +
          lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + 
                                                   lVar11 + lVar10 + lVar9 + -8) = 0x1434f4148;
-        ec_enc_shrink(param_6,uVar38);
+        ec_enc_shrink(enc,uVar38);
       }
       uVar40 = local_208 * 4;
       uVar28 = uVar40 + 0xf;
@@ -6057,7 +6047,7 @@ LAB_1434f3b4f:
        lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + 
                                                   lVar63 + lVar13 + lVar12 + lVar11 + lVar10 + lVar9
        + -8) = 0x1434f41d6;
-      uVar39 = ec_tell_frac(param_6);
+      uVar39 = ec_tell_frac(enc);
       pfVar66 = local_1b0;
       pOVar69 = local_238;
       fVar74 = local_270[1];
@@ -6113,7 +6103,7 @@ LAB_1434f3b4f:
        ((longlong)&local_2c0 +
        lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + 
                                                   lVar63 + lVar13 + lVar12 + lVar11 + lVar10 + lVar9
-       ) = param_6;
+       ) = enc;
       fVar71 = local_278;
       *(uint *)((longlong)local_2c8 +
                lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + 
@@ -6259,7 +6249,7 @@ LAB_1434f3b4f:
        ((longlong)local_308 +
        lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + lVar41 + 
                                                   lVar63 + lVar13 + lVar12 + lVar11 + lVar10 + lVar9
-       ) = param_6;
+       ) = enc;
       pvVar51 = local_1c0;
       fVar71 = local_270[0];
       pOVar69->lastCodedBands = iVar49;
@@ -6350,7 +6340,7 @@ LAB_1434f3b4f:
        ((longlong)local_2b8 +
        lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + 
                                                   lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
-                                                  lVar10 + lVar9) = param_6;
+                                                  lVar10 + lVar9) = enc;
       *(uint *)((longlong)&local_2c0 +
                lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + 
                                                   lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + 
@@ -6595,19 +6585,19 @@ LAB_1434f3b4f:
          lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + 
                                                   lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
                                                   lVar10 + lVar9 + -8) = 0x1434f44bb;
-        ec_enc_bits(param_6,(uint)(iVar60 < 2),1);
+        ec_enc_bits(enc,(uint)(iVar60 < 2),1);
       }
       pfVar66 = pfStack_1f8;
       fVar76 = local_270[1];
       fVar71 = local_270[0];
       fVar74 = local_278;
       iVar60 = 0x1f;
-      if (param_6->rng != 0) {
-        for (; param_6->rng >> iVar60 == 0; iVar60 = iVar60 + -1) {
+      if (enc->rng != 0) {
+        for (; enc->rng >> iVar60 == 0; iVar60 = iVar60 + -1) {
         }
       }
       iVar49 = uStack_264 * 8;
-      iVar48 = param_6->nbits_total;
+      iVar48 = enc->nbits_total;
       *(float *)((longlong)&local_2f0 +
                 lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + 
                                                   lVar43 + lVar41 + lVar63 + lVar13 + lVar12 + 
@@ -6616,7 +6606,7 @@ LAB_1434f3b4f:
        ((longlong)local_2f8 +
        lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + 
                                                   lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
-                                                  lVar10 + lVar9) = param_6;
+                                                  lVar10 + lVar9) = enc;
       *(int *)((longlong)&local_300 +
               lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43
                                                                                               + 
@@ -6881,15 +6871,15 @@ LAB_1434f3b4f:
       else {
         local_238->consec_transient = local_238->consec_transient + 1;
       }
-      local_238->rng = param_6->rng;
+      local_238->rng = enc->rng;
       *(undefined8 *)
        (auStack_338 +
        lVar16 + lVar15 + lVar14 + lVar62 + lVar44 + lVar4 + lVar54 + lVar65 + lVar52 + lVar43 + 
                                                   lVar41 + lVar63 + lVar13 + lVar12 + lVar11 + 
                                                   lVar10 + lVar9 + -8) = 0x1434f495d;
-      ec_enc_done(param_6);
+      ec_enc_done(enc);
       puVar53 = auStack_338 + lVar16 + lVar23 + 0x338;
-      if (param_6->error != 0) {
+      if (enc->error != 0) {
         uStack_264 = 0xfffffffd;
         puVar53 = auStack_338 + lVar16 + lVar23 + 0x338;
       }
@@ -6906,7 +6896,7 @@ LAB_1434f4973:
 
 // 1434F8C40  opus_custom_encoder_ctl  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_encoder.c:2410)
 
-int __cdecl opus_custom_encoder_ctl(OpusCustomEncoder *param_1,int param_2)
+int __cdecl opus_custom_encoder_ctl(OpusCustomEncoder *st,int request)
 
 {
   int iVar1;
@@ -6928,36 +6918,36 @@ int __cdecl opus_custom_encoder_ctl(OpusCustomEncoder *param_1,int param_2)
   uint local_res18;
   
   local_res18 = (uint)in_R8;
-  if (0x2712 < param_2) {
-    switch(param_2) {
+  if (0x2712 < request) {
+    switch(request) {
     case 0x2718:
       if (local_res18 - 1 < 2) {
-        param_1->stream_channels = local_res18;
+        st->stream_channels = local_res18;
         return 0;
       }
       break;
     default:
       goto switchD_1434f8c98_caseD_fa3;
     case 0x271a:
-      if ((-1 < (int)local_res18) && ((int)local_res18 < param_1->mode->nbEBands)) {
-        param_1->start = local_res18;
+      if ((-1 < (int)local_res18) && ((int)local_res18 < st->mode->nbEBands)) {
+        st->start = local_res18;
         return 0;
       }
       break;
     case 0x271c:
-      if ((0 < (int)local_res18) && ((int)local_res18 <= param_1->mode->nbEBands)) {
-        param_1->end = local_res18;
+      if ((0 < (int)local_res18) && ((int)local_res18 <= st->mode->nbEBands)) {
+        st->end = local_res18;
         return 0;
       }
       break;
     case 0x271f:
       if (in_R8 != (SILKInfo *)0x0) {
-        *in_R8 = (SILKInfo)param_1->mode;
+        *in_R8 = (SILKInfo)st->mode;
         return 0;
       }
       break;
     case 0x2720:
-      param_1->signalling = local_res18;
+      st->signalling = local_res18;
       return 0;
     case 0x2726:
       if (in_R8 == (SILKInfo *)0x0) {
@@ -6975,121 +6965,121 @@ int __cdecl opus_custom_encoder_ctl(OpusCustomEncoder *param_1,int param_2)
       SVar3 = in_R8[5];
       SVar4 = in_R8[6];
       SVar5 = in_R8[7];
-      (param_1->analysis).valid = in_R8->signalType;
-      (param_1->analysis).tonality = (float)iVar13;
-      (param_1->analysis).tonality_slope = (float)iVar1;
-      (param_1->analysis).noisiness = (float)iVar2;
-      (param_1->analysis).activity = (float)iVar6;
-      (param_1->analysis).music_prob = (float)iVar7;
-      (param_1->analysis).music_prob_min = (float)iVar8;
-      (param_1->analysis).music_prob_max = (float)iVar9;
-      (param_1->analysis).bandwidth = iVar10;
-      (param_1->analysis).activity_probability = (float)iVar11;
-      *(SILKInfo *)&(param_1->analysis).max_pitch_ratio = SVar3;
-      *(SILKInfo *)((param_1->analysis).leak_boost + 4) = SVar4;
-      *(SILKInfo *)((param_1->analysis).leak_boost + 0xc) = SVar5;
+      (st->analysis).valid = in_R8->signalType;
+      (st->analysis).tonality = (float)iVar13;
+      (st->analysis).tonality_slope = (float)iVar1;
+      (st->analysis).noisiness = (float)iVar2;
+      (st->analysis).activity = (float)iVar6;
+      (st->analysis).music_prob = (float)iVar7;
+      (st->analysis).music_prob_min = (float)iVar8;
+      (st->analysis).music_prob_max = (float)iVar9;
+      (st->analysis).bandwidth = iVar10;
+      (st->analysis).activity_probability = (float)iVar11;
+      *(SILKInfo *)&(st->analysis).max_pitch_ratio = SVar3;
+      *(SILKInfo *)((st->analysis).leak_boost + 4) = SVar4;
+      *(SILKInfo *)((st->analysis).leak_boost + 0xc) = SVar5;
       return 0;
     case 0x2728:
-      param_1->lfe = local_res18;
+      st->lfe = local_res18;
       return 0;
     case 0x272a:
-      param_1->energy_mask = (float *)in_R8;
+      st->energy_mask = (float *)in_R8;
       return 0;
     case 0x272c:
       if (in_R8 == (SILKInfo *)0x0) {
         return 0;
       }
-      param_1->silk_info = *in_R8;
+      st->silk_info = *in_R8;
       return 0;
     }
     return -1;
   }
-  if (param_2 == 0x2712) {
+  if (request == 0x2712) {
     if (2 < local_res18) {
       return -1;
     }
-    param_1->disable_pf = (uint)((int)local_res18 < 2);
-    param_1->force_intra = (uint)(local_res18 == 0);
+    st->disable_pf = (uint)((int)local_res18 < 2);
+    st->force_intra = (uint)(local_res18 == 0);
     return 0;
   }
-  switch(param_2) {
+  switch(request) {
   case 0xfa2:
     if (((int)local_res18 < 0x1f5) && (local_res18 != 0xffffffff)) {
       return -1;
     }
-    uVar12 = param_1->channels * 260000;
+    uVar12 = st->channels * 260000;
     if ((int)local_res18 < (int)uVar12) {
       uVar12 = local_res18;
     }
-    param_1->bitrate = uVar12;
+    st->bitrate = uVar12;
     return 0;
   case 0xfa6:
-    param_1->vbr = local_res18;
+    st->vbr = local_res18;
     return 0;
   case 0xfaa:
     if (10 < local_res18) {
       return -1;
     }
-    param_1->complexity = local_res18;
+    st->complexity = local_res18;
     return 0;
   case 0xfae:
     if (100 < local_res18) {
       return -1;
     }
-    param_1->loss_rate = local_res18;
+    st->loss_rate = local_res18;
     return 0;
   case 0xfb4:
-    param_1->constrained_vbr = local_res18;
+    st->constrained_vbr = local_res18;
     return 0;
   case 0xfbc:
-    iVar13 = param_1->channels;
-    iVar1 = param_1->mode->nbEBands;
-    iVar2 = param_1->mode->overlap;
+    iVar13 = st->channels;
+    iVar1 = st->mode->nbEBands;
+    iVar2 = st->mode->overlap;
     lVar14 = (longlong)(iVar1 * iVar13);
-    pfVar15 = param_1->in_mem + (iVar2 + 0x400) * iVar13 + lVar14;
-    memset(&param_1->rng,0,(longlong)((iVar2 + 0x400 + iVar1 * 4) * iVar13 * 4 + 0xfc) - 0x50);
+    pfVar15 = st->in_mem + (iVar2 + 0x400) * iVar13 + lVar14;
+    memset(&st->rng,0,(longlong)((iVar2 + 0x400 + iVar1 * 4) * iVar13 * 4 + 0xfc) - 0x50);
     iVar13 = 0;
-    if (0 < param_1->mode->nbEBands * param_1->channels) {
+    if (0 < st->mode->nbEBands * st->channels) {
       do {
         pfVar15[lVar14] = -28.0;
         iVar13 = iVar13 + 1;
         *pfVar15 = -28.0;
         pfVar15 = pfVar15 + 1;
-      } while (iVar13 < param_1->mode->nbEBands * param_1->channels);
+      } while (iVar13 < st->mode->nbEBands * st->channels);
     }
-    param_1->vbr_offset = 0;
-    param_1->delayedIntra = 1.0;
-    param_1->spread_decision = 2;
-    param_1->tonal_average = 0x100;
-    param_1->hf_average = 0;
-    param_1->tapset_decision = 0;
+    st->vbr_offset = 0;
+    st->delayedIntra = 1.0;
+    st->spread_decision = 2;
+    st->tonal_average = 0x100;
+    st->hf_average = 0;
+    st->tapset_decision = 0;
     return 0;
   case 0xfbf:
     if (in_R8 == (SILKInfo *)0x0) {
       return -1;
     }
-    in_R8->signalType = param_1->rng;
+    in_R8->signalType = st->rng;
     return 0;
   case 0xfc4:
     if (0x10 < local_res18 - 8) {
       return -1;
     }
-    param_1->lsb_depth = local_res18;
+    st->lsb_depth = local_res18;
     return 0;
   case 0xfc5:
-    in_R8->signalType = param_1->lsb_depth;
+    in_R8->signalType = st->lsb_depth;
     return 0;
   case 0xfce:
     if (1 < local_res18) {
       return -1;
     }
-    param_1->disable_inv = local_res18;
+    st->disable_inv = local_res18;
     return 0;
   case 0xfcf:
     if (in_R8 == (SILKInfo *)0x0) {
       return -1;
     }
-    in_R8->signalType = param_1->disable_inv;
+    in_R8->signalType = st->disable_inv;
     return 0;
   }
 switchD_1434f8c98_caseD_fa3:

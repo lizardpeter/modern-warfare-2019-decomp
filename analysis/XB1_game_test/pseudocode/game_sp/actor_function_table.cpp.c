@@ -36,18 +36,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Generic_Suspend(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Generic_Suspend(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x35,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Generic_Suspend(local_58.m_pAI,param_2);
+  AIScriptedInterface::Generic_Suspend(local_58.m_pAI,state);
   return;
 }
 
@@ -74,18 +74,18 @@ void __cdecl AIStateCallback_Generic_Suspend(ai_scripted_t *param_1,ai_state_t p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Generic_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Generic_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x36,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Generic_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::Generic_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -112,19 +112,19 @@ void __cdecl AIStateCallback_Generic_Finish(ai_scripted_t *param_1,ai_state_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Generic_Resume(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Generic_Resume(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x37,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Generic_Resume(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Generic_Resume(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -154,19 +154,19 @@ bool __cdecl AIStateCallback_Generic_Resume(ai_scripted_t *param_1,ai_state_t pa
 
 void __cdecl
 AIStateCallback_Generic_Pain
-          (ai_scripted_t *param_1,gentity_s *param_2,int param_3,vec3_t *param_4,int param_5,
-          vec3_t *param_6,hitLocation_t param_7)
+          (ai_scripted_t *pSelf,gentity_s *pAttacker,int iDamage,vec3_t *vPoint,int iMod,
+          vec3_t *vDir,hitLocation_t hitLoc)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x38,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Generic_Pain(local_58.m_pAI,param_2,param_3,param_4,param_5,param_6,param_7);
+  AIScriptedInterface::Generic_Pain(local_58.m_pAI,pAttacker,iDamage,vPoint,iMod,vDir,hitLoc);
   return;
 }
 
@@ -193,18 +193,18 @@ AIStateCallback_Generic_Pain
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Generic_Touch(ai_scripted_t *param_1,gentity_s *param_2)
+void __cdecl AIStateCallback_Generic_Touch(ai_scripted_t *pSelf,gentity_s *other)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x39,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Generic_Touch(local_58.m_pAI,param_2);
+  AIScriptedInterface::Generic_Touch(local_58.m_pAI,other);
   return;
 }
 
@@ -231,19 +231,19 @@ void __cdecl AIStateCallback_Generic_Touch(ai_scripted_t *param_1,gentity_s *par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Behave_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Behave_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x3b,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Behave_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Behave_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -270,19 +270,19 @@ bool __cdecl AIStateCallback_Behave_Start(ai_scripted_t *param_1,ai_state_t para
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Behave_Resume(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Behave_Resume(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x3c,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Behave_Resume(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Behave_Resume(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -309,18 +309,18 @@ bool __cdecl AIStateCallback_Behave_Resume(ai_scripted_t *param_1,ai_state_t par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Behave_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Behave_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x3d,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Behave_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::Behave_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -347,18 +347,18 @@ void __cdecl AIStateCallback_Behave_Finish(ai_scripted_t *param_1,ai_state_t par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Behave_Suspend(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Behave_Suspend(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x3e,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Behave_Suspend(local_58.m_pAI,param_2);
+  AIScriptedInterface::Behave_Suspend(local_58.m_pAI,state);
   return;
 }
 
@@ -385,13 +385,13 @@ void __cdecl AIStateCallback_Behave_Suspend(ai_scripted_t *param_1,ai_state_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_Behave_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_Behave_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -424,18 +424,18 @@ actor_think_result_t __cdecl AIStateCallback_Behave_Think(ai_scripted_t *param_1
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Behave_Touch(ai_scripted_t *param_1,gentity_s *param_2)
+void __cdecl AIStateCallback_Behave_Touch(ai_scripted_t *pSelf,gentity_s *other)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x40,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Behave_Touch(local_58.m_pAI,param_2);
+  AIScriptedInterface::Behave_Touch(local_58.m_pAI,other);
   return;
 }
 
@@ -462,19 +462,19 @@ void __cdecl AIStateCallback_Behave_Touch(ai_scripted_t *param_1,gentity_s *para
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Negotiation_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Negotiation_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x42,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Negotiation_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Negotiation_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -501,18 +501,18 @@ bool __cdecl AIStateCallback_Negotiation_Start(ai_scripted_t *param_1,ai_state_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Negotiation_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Negotiation_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x43,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Negotiation_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::Negotiation_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -539,13 +539,13 @@ void __cdecl AIStateCallback_Negotiation_Finish(ai_scripted_t *param_1,ai_state_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_Negotiation_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_Negotiation_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -578,19 +578,19 @@ actor_think_result_t __cdecl AIStateCallback_Negotiation_Think(ai_scripted_t *pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Turret_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Turret_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x47,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Turret_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Turret_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -617,18 +617,18 @@ bool __cdecl AIStateCallback_Turret_Start(ai_scripted_t *param_1,ai_state_t para
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Turret_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Turret_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x48,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Turret_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::Turret_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -655,18 +655,18 @@ void __cdecl AIStateCallback_Turret_Finish(ai_scripted_t *param_1,ai_state_t par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Turret_Suspend(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Turret_Suspend(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x49,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Turret_Suspend(local_58.m_pAI,param_2);
+  AIScriptedInterface::Turret_Suspend(local_58.m_pAI,state);
   return;
 }
 
@@ -693,13 +693,13 @@ void __cdecl AIStateCallback_Turret_Suspend(ai_scripted_t *param_1,ai_state_t pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_Turret_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_Turret_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -732,18 +732,18 @@ actor_think_result_t __cdecl AIStateCallback_Turret_Think(ai_scripted_t *param_1
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Turret_Touch(ai_scripted_t *param_1,gentity_s *param_2)
+void __cdecl AIStateCallback_Turret_Touch(ai_scripted_t *pSelf,gentity_s *other)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x4b,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Turret_Touch(local_58.m_pAI,param_2);
+  AIScriptedInterface::Turret_Touch(local_58.m_pAI,other);
   return;
 }
 
@@ -773,19 +773,19 @@ void __cdecl AIStateCallback_Turret_Touch(ai_scripted_t *param_1,gentity_s *para
 
 void __cdecl
 AIStateCallback_Turret_Pain
-          (ai_scripted_t *param_1,gentity_s *param_2,int param_3,vec3_t *param_4,int param_5,
-          vec3_t *param_6,hitLocation_t param_7)
+          (ai_scripted_t *pSelf,gentity_s *pAttacker,int iDamage,vec3_t *vPoint,int iMod,
+          vec3_t *vDir,hitLocation_t hitLoc)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x4c,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Turret_Pain(local_58.m_pAI,param_2,param_3,param_4,param_5,param_6,param_7);
+  AIScriptedInterface::Turret_Pain(local_58.m_pAI,pAttacker,iDamage,vPoint,iMod,vDir,hitLoc);
   return;
 }
 
@@ -812,19 +812,19 @@ AIStateCallback_Turret_Pain
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_ScriptedAnim_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_ScriptedAnim_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x4e,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::ScriptedAnim_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::ScriptedAnim_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -851,18 +851,18 @@ bool __cdecl AIStateCallback_ScriptedAnim_Start(ai_scripted_t *param_1,ai_state_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_ScriptedAnim_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_ScriptedAnim_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x4f,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::ScriptedAnim_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::ScriptedAnim_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -889,13 +889,13 @@ void __cdecl AIStateCallback_ScriptedAnim_Finish(ai_scripted_t *param_1,ai_state
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_ScriptedAnim_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_ScriptedAnim_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -928,19 +928,19 @@ actor_think_result_t __cdecl AIStateCallback_ScriptedAnim_Think(ai_scripted_t *p
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_CustomAnim_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_CustomAnim_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x52,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::CustomAnim_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::CustomAnim_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -967,13 +967,13 @@ bool __cdecl AIStateCallback_CustomAnim_Start(ai_scripted_t *param_1,ai_state_t 
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_CustomAnim_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_CustomAnim_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -1006,18 +1006,18 @@ actor_think_result_t __cdecl AIStateCallback_CustomAnim_Think(ai_scripted_t *par
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_CustomAnim_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_CustomAnim_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x54,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::CustomAnim_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::CustomAnim_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -1044,19 +1044,19 @@ void __cdecl AIStateCallback_CustomAnim_Finish(ai_scripted_t *param_1,ai_state_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_BadPlace_Flee_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_BadPlace_Flee_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x57,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::BadPlace_Flee_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::BadPlace_Flee_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -1083,18 +1083,18 @@ bool __cdecl AIStateCallback_BadPlace_Flee_Start(ai_scripted_t *param_1,ai_state
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_BadPlace_Flee_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_BadPlace_Flee_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x58,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::BadPlace_Flee_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::BadPlace_Flee_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -1121,13 +1121,13 @@ void __cdecl AIStateCallback_BadPlace_Flee_Finish(ai_scripted_t *param_1,ai_stat
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_BadPlace_Flee_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_BadPlace_Flee_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -1160,19 +1160,19 @@ actor_think_result_t __cdecl AIStateCallback_BadPlace_Flee_Think(ai_scripted_t *
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Flashbanged_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Flashbanged_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x5b,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Flashbanged_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Flashbanged_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -1199,13 +1199,13 @@ bool __cdecl AIStateCallback_Flashbanged_Start(ai_scripted_t *param_1,ai_state_t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_Flashbanged_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_Flashbanged_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -1238,19 +1238,19 @@ actor_think_result_t __cdecl AIStateCallback_Flashbanged_Think(ai_scripted_t *pa
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Pain_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Pain_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x5f,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Pain_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Pain_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -1277,18 +1277,18 @@ bool __cdecl AIStateCallback_Pain_Start(ai_scripted_t *param_1,ai_state_t param_
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __cdecl AIStateCallback_Pain_Finish(ai_scripted_t *param_1,ai_state_t param_2)
+void __cdecl AIStateCallback_Pain_Finish(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
                        0x60,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  AIScriptedInterface::Pain_Finish(local_58.m_pAI,param_2);
+  AIScriptedInterface::Pain_Finish(local_58.m_pAI,state);
   return;
 }
 
@@ -1315,13 +1315,13 @@ void __cdecl AIStateCallback_Pain_Finish(ai_scripted_t *param_1,ai_state_t param
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_Pain_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_Pain_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",
@@ -1354,19 +1354,19 @@ actor_think_result_t __cdecl AIStateCallback_Pain_Think(ai_scripted_t *param_1)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl AIStateCallback_Death_Start(ai_scripted_t *param_1,ai_state_t param_2)
+bool __cdecl AIStateCallback_Death_Start(ai_scripted_t *pSelf,ai_state_t state)
 
 {
   bool bVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",99,
                        ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::Death_Start(local_58.m_pAI,param_2);
+  bVar1 = AIScriptedInterface::Death_Start(local_58.m_pAI,state);
   return bVar1;
 }
 
@@ -1393,13 +1393,13 @@ bool __cdecl AIStateCallback_Death_Start(ai_scripted_t *param_1,ai_state_t param
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-actor_think_result_t __cdecl AIStateCallback_Death_Think(ai_scripted_t *param_1)
+actor_think_result_t __cdecl AIStateCallback_Death_Think(ai_scripted_t *pSelf)
 
 {
   actor_think_result_t aVar1;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_1);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_function_table.cpp",100

@@ -16,7 +16,7 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl StringValue(char *param_1,int param_2)
+int __cdecl StringValue(char *str,int len)
 
 {
   char cVar1;
@@ -30,17 +30,17 @@ int __cdecl StringValue(char *param_1,int param_2)
   
   uStack_8 = 0x1415b4d0a;
   local_18 = __security_cookie ^ (ulonglong)auStack_2038;
-  if (0x1fff < param_2) {
+  if (0x1fff < len) {
     CompileError(g_pScrCompileContext,g_sourcePos,"max string length exceeded: \"%s\"");
     return 0;
   }
   pcVar4 = local_2018;
-  while (param_2 != 0) {
-    iVar2 = param_2 + -1;
-    if (*param_1 == '\\') {
+  while (len != 0) {
+    iVar2 = len + -1;
+    if (*str == '\\') {
       if (iVar2 == 0) break;
-      cVar1 = param_1[1];
-      param_1 = param_1 + 1;
+      cVar1 = str[1];
+      str = str + 1;
       if (cVar1 == 'n') {
         cVar3 = '\n';
       }
@@ -54,14 +54,14 @@ int __cdecl StringValue(char *param_1,int param_2)
         }
       }
       *pcVar4 = cVar3;
-      iVar2 = param_2 + -2;
+      iVar2 = len + -2;
     }
     else {
-      *pcVar4 = *param_1;
+      *pcVar4 = *str;
     }
     pcVar4 = pcVar4 + 1;
-    param_1 = param_1 + 1;
-    param_2 = iVar2;
+    str = str + 1;
+    len = iVar2;
   }
   *pcVar4 = '\0';
   yylval.val.stringValue = SL_GetString_(local_2018,(uint)g_parse_user,0x10);
@@ -131,8 +131,8 @@ int __cdecl HandleFileEnd(void)
 
 sval_u __cdecl
 Scr_CreateForEachStatement
-          (sval_u param_1,sval_u param_2,sval_u param_3,sval_u param_4,sval_u param_5,sval_u param_6
-          ,sval_u param_7,sval_u param_8,sval_u param_9)
+          (sval_u keyExpr,sval_u valueExpr,sval_u arrayExpr,sval_u stmt,sval_u sourcePos,
+          sval_u keySourcePos,sval_u arraySourcePos,sval_u inSourcePos,sval_u postArraySourcePos)
 
 {
   scr_string_t sVar1;
@@ -167,71 +167,71 @@ Scr_CreateForEachStatement
   SL_AddRefToString(sVar1);
   sVar2._4_4_ = uStack_c4;
   sVar2.stringValue = sVar1;
-  sVar2 = node2(5,sVar2,param_7);
-  sVar3 = node4(2,sVar2,param_3,param_7,param_7);
-  sVar4 = node2(0x14,sVar2,param_7);
-  sVar5 = node2(7,sVar4,param_7);
+  sVar2 = node2(5,sVar2,arraySourcePos);
+  sVar3 = node4(2,sVar2,arrayExpr,arraySourcePos,arraySourcePos);
+  sVar4 = node2(0x14,sVar2,arraySourcePos);
+  sVar5 = node2(7,sVar4,arraySourcePos);
   sVar6 = node1(8,sVar5);
   sVar1 = SL_GetString_("getfirstarraykey",(uint)g_parse_user,0x10);
   sVar4._4_4_ = uStack_c4;
   sVar4.stringValue = sVar1;
-  sVar4 = node2(0x17,sVar4,param_5);
-  sVar4 = node2(0x15,sVar4,param_5);
-  sVar4 = node2(0x1d,sVar4,param_5);
+  sVar4 = node2(0x17,sVar4,sourcePos);
+  sVar4 = node2(0x15,sVar4,sourcePos);
+  sVar4 = node2(0x1d,sVar4,sourcePos);
   sVar7 = node0(0);
-  sVar8 = node2_(sVar6,param_7);
+  sVar8 = node2_(sVar6,arraySourcePos);
   sVar7 = prepend_node(sVar8,sVar7);
-  sVar4 = node3(0x1a,sVar4,sVar7,param_5);
+  sVar4 = node3(0x1a,sVar4,sVar7,sourcePos);
   sVar4 = node1(0x16,sVar4);
-  sVar4 = node2(7,sVar4,param_5);
-  sVar7 = node1(0x12,param_1);
-  sVar4 = node4(2,sVar7,sVar4,param_5,param_5);
+  sVar4 = node2(7,sVar4,sourcePos);
+  sVar7 = node1(0x12,keyExpr);
+  sVar4 = node4(2,sVar7,sVar4,sourcePos,sourcePos);
   sVar7 = node0(0);
   sVar7 = linked_list_end(sVar7);
   sVar3 = append_node(sVar7,sVar3);
   sVar4 = append_node(sVar3,sVar4);
-  sVar4 = node3(0x34,sVar4,param_5,param_5);
-  sVar3 = node2(0x14,param_1,param_6);
-  sVar3 = node2(7,sVar3,param_6);
+  sVar4 = node3(0x34,sVar4,sourcePos,sourcePos);
+  sVar3 = node2(0x14,keyExpr,keySourcePos);
+  sVar3 = node2(7,sVar3,keySourcePos);
   sVar7 = node1(8,sVar3);
-  sVar3 = node3(0x24,sVar7,param_6,param_6);
-  sVar3 = node2(7,sVar3,param_6);
+  sVar3 = node3(0x24,sVar7,keySourcePos,keySourcePos);
+  sVar3 = node2(7,sVar3,keySourcePos);
   sVar8 = node1(0x4a,sVar3);
   sVar1 = SL_GetString_("getnextarraykey",(uint)g_parse_user,0x10);
   sVar3._4_4_ = uStack_c4;
   sVar3.stringValue = sVar1;
-  sVar3 = node2(0x17,sVar3,param_5);
-  sVar3 = node2(0x15,sVar3,param_5);
-  sVar3 = node2(0x1d,sVar3,param_5);
+  sVar3 = node2(0x17,sVar3,sourcePos);
+  sVar3 = node2(0x15,sVar3,sourcePos);
+  sVar3 = node2(0x1d,sVar3,sourcePos);
   sVar9 = node0(0);
-  sVar5 = node2_(sVar5,param_7);
+  sVar5 = node2_(sVar5,arraySourcePos);
   sVar5 = prepend_node(sVar5,sVar9);
-  sVar9 = node2_(sVar7,param_6);
+  sVar9 = node2_(sVar7,keySourcePos);
   sVar5 = prepend_node(sVar9,sVar5);
-  sVar3 = node3(0x1a,sVar3,sVar5,param_5);
+  sVar3 = node3(0x1a,sVar3,sVar5,sourcePos);
   sVar3 = node1(0x16,sVar3);
-  sVar3 = node2(7,sVar3,param_5);
-  sVar3 = node4(2,param_1,sVar3,param_5,param_5);
+  sVar3 = node2(7,sVar3,sourcePos);
+  sVar3 = node4(2,keyExpr,sVar3,sourcePos,sourcePos);
   sVar5 = node0(0);
-  sVar6 = node2_(sVar6,param_7);
+  sVar6 = node2_(sVar6,arraySourcePos);
   sVar5 = prepend_node(sVar6,sVar5);
-  sVar5 = node2(0x36,sVar5,param_7);
-  sVar5 = node4(0xf,sVar5,sVar7,param_7,param_6);
-  sVar5 = node2(0x14,sVar5,param_5);
-  sVar5 = node2(7,sVar5,param_5);
-  sVar5 = node4(2,param_2,sVar5,param_5,param_5);
+  sVar5 = node2(0x36,sVar5,arraySourcePos);
+  sVar5 = node4(0xf,sVar5,sVar7,arraySourcePos,keySourcePos);
+  sVar5 = node2(0x14,sVar5,sourcePos);
+  sVar5 = node2(7,sVar5,sourcePos);
+  sVar5 = node4(2,valueExpr,sVar5,sourcePos,sourcePos);
   sVar6 = node0(0);
   sVar6 = linked_list_end(sVar6);
   sVar5 = append_node(sVar6,sVar5);
-  sVar5 = append_node(sVar5,param_4);
-  sVar5 = node3(0x34,sVar5,param_5,param_5);
-  sVar4 = node8(0x30,sVar4,sVar8,sVar3,sVar5,param_5,param_5,g_dummyVal,g_dummyVal);
+  sVar5 = append_node(sVar5,stmt);
+  sVar5 = node3(0x34,sVar5,sourcePos,sourcePos);
+  sVar4 = node8(0x30,sVar4,sVar8,sVar3,sVar5,sourcePos,sourcePos,g_dummyVal,g_dummyVal);
   sVar3 = node0(0);
   sVar3 = linked_list_end(sVar3);
   sVar4 = append_node(sVar3,sVar4);
   sVar2 = node1(3,sVar2);
   sVar2 = append_node(sVar4,sVar2);
-  sVar2 = node3(0x34,sVar2,param_5,param_5);
+  sVar2 = node3(0x34,sVar2,sourcePos,sourcePos);
   return (sval_u)sVar2.node;
 }
 
@@ -252,18 +252,19 @@ Scr_CreateForEachStatement
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 sval_u __cdecl
-Scr_CreateExtractArrayStatement(sval_u param_1,sval_u param_2,sval_u param_3,sval_u param_4)
+Scr_CreateExtractArrayStatement
+          (sval_u arrayExpr,sval_u expr,sval_u lhsSourcePos,sval_u rhsSourcePos)
 
 {
   undefined8 *puVar1;
   int *piVar2;
+  sval_u val2;
+  scr_string_t stringValue;
   sval_u sVar3;
-  scr_string_t sVar4;
+  sval_u sVar4;
   sval_u sVar5;
   sval_u sVar6;
-  sval_u sVar7;
-  sval_u sVar8;
-  sval_u sVar9;
+  sval_u val1;
   undefined1 auStackY_d8 [32];
   int local_a8;
   undefined4 uStack_a4;
@@ -280,49 +281,51 @@ Scr_CreateExtractArrayStatement(sval_u param_1,sval_u param_2,sval_u param_3,sva
   if ((g_pScrCompileContext->m_compilePub).parseBuf != (char *)0x0) {
     Com_sprintf(local_98,0x40,":%i");
     g_tempVarIndex = g_tempVarIndex + 1;
-    sVar4 = SL_GetString_(local_98,(uint)g_parse_user,0x10);
-    SL_AddRefToString(sVar4);
-    sVar6._4_4_ = uStack_9c;
-    sVar6.stringValue = sVar4;
-    sVar5 = node2(5,sVar6,param_4);
-    sVar6 = node4(2,sVar5,param_2,param_4,param_4);
-    sVar7 = node0(0);
-    sVar7 = linked_list_end(sVar7);
-    sVar6 = append_node(sVar7,sVar6);
+    stringValue = SL_GetString_(local_98,(uint)g_parse_user,0x10);
+    SL_AddRefToString(stringValue);
+    sVar4._4_4_ = uStack_9c;
+    sVar4.stringValue = stringValue;
+    sVar3 = node2(5,sVar4,rhsSourcePos);
+    sVar4 = node4(2,sVar3,expr,rhsSourcePos,rhsSourcePos);
+    sVar5 = node0(0);
+    sVar5 = linked_list_end(sVar5);
+    sVar4 = append_node(sVar5,sVar4);
     local_a8 = 0;
-    for (puVar1 = (undefined8 *)**(undefined8 **)&(param_1.block)->localVarsPublicCount;
+    for (puVar1 = (undefined8 *)**(undefined8 **)&(arrayExpr.block)->localVarsPublicCount;
         puVar1 != (undefined8 *)0x0; puVar1 = (undefined8 *)puVar1[1]) {
       piVar2 = *(int **)*puVar1;
       if (*piVar2 != 7) {
-        CompileError(g_pScrCompileContext,param_3.canonicalString,"bad array extractor syntax");
+        CompileError(g_pScrCompileContext,lhsSourcePos.canonicalString,"bad array extractor syntax")
+        ;
       }
       piVar2 = *(int **)(piVar2 + 2);
       if (*piVar2 != 0x14) {
-        CompileError(g_pScrCompileContext,param_3.canonicalString,"bad array extractor syntax");
+        CompileError(g_pScrCompileContext,lhsSourcePos.canonicalString,"bad array extractor syntax")
+        ;
       }
-      sVar7 = *(sval_u *)(piVar2 + 2);
-      sVar8._4_4_ = uStack_a4;
-      sVar8.type = local_a8;
-      sVar3 = *(sval_u *)(sVar7.block)->localVarsInitBits;
-      sVar8 = node2(9,sVar8,sVar3);
-      sVar8 = node2(7,sVar8,sVar3);
+      sVar5 = *(sval_u *)(piVar2 + 2);
+      sVar6._4_4_ = uStack_a4;
+      sVar6.type = local_a8;
+      val2 = *(sval_u *)(sVar5.block)->localVarsInitBits;
+      sVar6 = node2(9,sVar6,val2);
+      sVar6 = node2(7,sVar6,val2);
       local_a8 = local_a8 + 1;
-      SL_AddRefToString(sVar4);
-      sVar9 = node2(0x14,sVar5,sVar3);
-      sVar8 = node4(0xf,sVar9,sVar8,sVar3,sVar3);
-      sVar8 = node2(0x14,sVar8,sVar3);
-      sVar8 = node2(7,sVar8,sVar3);
-      sVar7 = node4(2,sVar7,sVar8,sVar3,sVar3);
-      sVar6 = append_node(sVar6,sVar7);
+      SL_AddRefToString(stringValue);
+      val1 = node2(0x14,sVar3,val2);
+      sVar6 = node4(0xf,val1,sVar6,val2,val2);
+      sVar6 = node2(0x14,sVar6,val2);
+      sVar6 = node2(7,sVar6,val2);
+      sVar5 = node4(2,sVar5,sVar6,val2,val2);
+      sVar4 = append_node(sVar4,sVar5);
     }
-    sVar6 = node3(0x34,sVar6,param_3,param_3);
-    sVar7 = node0(0);
-    sVar7 = linked_list_end(sVar7);
-    sVar6 = append_node(sVar7,sVar6);
-    sVar5 = node1(3,sVar5);
-    sVar6 = append_node(sVar6,sVar5);
-    sVar6 = node3(0x34,sVar6,param_3,param_3);
-    return (sval_u)sVar6.node;
+    sVar4 = node3(0x34,sVar4,lhsSourcePos,lhsSourcePos);
+    sVar5 = node0(0);
+    sVar5 = linked_list_end(sVar5);
+    sVar4 = append_node(sVar5,sVar4);
+    sVar3 = node1(3,sVar3);
+    sVar4 = append_node(sVar4,sVar3);
+    sVar4 = node3(0x34,sVar4,lhsSourcePos,lhsSourcePos);
+    return (sval_u)sVar4.node;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scr_yacc.txt",0xf6,ASSERT_TYPE_ASSERT,
@@ -340,14 +343,14 @@ Scr_CreateExtractArrayStatement(sval_u param_1,sval_u param_2,sval_u param_3,sva
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_NotAllowedInline(uint param_1)
+void __cdecl Scr_NotAllowedInline(uint sourcePosValue)
 
 {
   bool bVar1;
   
   bVar1 = Scr_InInline(g_pScrCompileContext);
   if (bVar1) {
-    CompileError(g_pScrCompileContext,param_1,"not allowed inside a gsh file");
+    CompileError(g_pScrCompileContext,sourcePosValue,"not allowed inside a gsh file");
     return;
   }
   return;
@@ -1955,7 +1958,7 @@ LAB_1415b903a:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-void __cdecl ScriptParse(sval_u *param_1,uchar param_2)
+void __cdecl ScriptParse(sval_u *parseData,uchar user)
 
 {
   undefined1 auStack_118 [32];
@@ -1969,12 +1972,12 @@ void __cdecl ScriptParse(sval_u *param_1,uchar param_2)
   inline_stack_ptr = 0;
   inline_stack = local_f8;
   yy_init = 1;
-  g_parse_user = param_2;
+  g_parse_user = user;
   SetupYYBufferState();
   yy_start = 3;
   yy_current_buffer = inline_stack + inline_stack_ptr;
   yyparse();
-  *param_1 = yaccResult;
+  *parseData = yaccResult;
   return;
 }
 
@@ -3083,7 +3086,7 @@ int __cdecl yy_get_previous_state(void)
 // global yy_hold_char 14e9172e1 HighGlobal char (1)
 // global yy_c_buf_p 14e917300 HighGlobal char * (8)
 
-void __cdecl yyrestart(_iobuf *param_1)
+void __cdecl yyrestart(_iobuf *input_file)
 
 {
   yy_buffer_state *pyVar1;
@@ -3092,7 +3095,7 @@ void __cdecl yyrestart(_iobuf *param_1)
     yy_current_buffer = yy_create_buffer(yyin,0x4000);
   }
   pyVar1 = yy_current_buffer;
-  yy_init_buffer(yy_current_buffer,param_1);
+  yy_init_buffer(yy_current_buffer,input_file);
   yy_n_chars = pyVar1->yy_n_chars;
   yytext = pyVar1->yy_buf_pos;
   yyin = pyVar1->yy_input_file;
@@ -3113,21 +3116,21 @@ void __cdecl yyrestart(_iobuf *param_1)
 // ptradd PTRSUB 14e9172f8 28 1
 // ptradd PTRSUB 14e9172f8 16 1
 
-void __cdecl yy_switch_to_buffer(yy_buffer_state *param_1)
+void __cdecl yy_switch_to_buffer(yy_buffer_state *new_buffer)
 
 {
-  if (yy_current_buffer != param_1) {
+  if (yy_current_buffer != new_buffer) {
     if (yy_current_buffer != (yy_buffer_state *)0x0) {
       *yy_c_buf_p = yy_hold_char;
       yy_current_buffer->yy_n_chars = yy_n_chars;
       yy_current_buffer->yy_buf_pos = yy_c_buf_p;
     }
-    yytext = param_1->yy_buf_pos;
-    yy_n_chars = param_1->yy_n_chars;
-    yyin = param_1->yy_input_file;
+    yytext = new_buffer->yy_buf_pos;
+    yy_n_chars = new_buffer->yy_n_chars;
+    yyin = new_buffer->yy_input_file;
     yy_hold_char = *yytext;
     yy_did_buffer_switch_on_eof = 1;
-    yy_current_buffer = param_1;
+    yy_current_buffer = new_buffer;
     yy_c_buf_p = yytext;
   }
   return;
@@ -3159,21 +3162,21 @@ void __cdecl yy_load_buffer_state(void)
 
 // 1415B4E30  yy_create_buffer  (scr_lex.h:2084)
 
-yy_buffer_state * __cdecl yy_create_buffer(_iobuf *param_1,int param_2)
+yy_buffer_state * __cdecl yy_create_buffer(_iobuf *file,int size)
 
 {
-  yy_buffer_state *pyVar1;
-  char *pcVar2;
+  yy_buffer_state *b;
+  char *pcVar1;
   
-  pyVar1 = malloc(0x38);
-  if (pyVar1 != (yy_buffer_state *)0x0) {
-    pyVar1->yy_buf_size = param_2;
-    pcVar2 = malloc((ulonglong)(param_2 + 2));
-    pyVar1->yy_ch_buf = pcVar2;
-    if (pcVar2 != (char *)0x0) {
-      pyVar1->yy_is_our_buffer = 1;
-      yy_init_buffer(pyVar1,param_1);
-      return pyVar1;
+  b = malloc(0x38);
+  if (b != (yy_buffer_state *)0x0) {
+    b->yy_buf_size = size;
+    pcVar1 = malloc((ulonglong)(size + 2));
+    b->yy_ch_buf = pcVar1;
+    if (pcVar1 != (char *)0x0) {
+      b->yy_is_our_buffer = 1;
+      yy_init_buffer(b,file);
+      return b;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -3184,17 +3187,17 @@ yy_buffer_state * __cdecl yy_create_buffer(_iobuf *param_1,int param_2)
 // 1415B4EC0  yy_delete_buffer  (scr_lex.h:2114)
 // global yy_current_buffer 14e9172f8 HighGlobal yy_buffer_state * (8)
 
-void __cdecl yy_delete_buffer(yy_buffer_state *param_1)
+void __cdecl yy_delete_buffer(yy_buffer_state *b)
 
 {
-  if (param_1 != (yy_buffer_state *)0x0) {
-    if (param_1 == yy_current_buffer) {
+  if (b != (yy_buffer_state *)0x0) {
+    if (b == yy_current_buffer) {
       yy_current_buffer = (yy_buffer_state *)0x0;
     }
-    if (param_1->yy_is_our_buffer != 0) {
-      free(param_1->yy_ch_buf);
+    if (b->yy_is_our_buffer != 0) {
+      free(b->yy_ch_buf);
     }
-    free(param_1);
+    free(b);
   }
   return;
 }
@@ -3208,20 +3211,20 @@ void __cdecl yy_delete_buffer(yy_buffer_state *param_1)
 // global yy_hold_char unique:00023a00 HighGlobal char (1)
 // global yy_c_buf_p unique:10000082 HighGlobal char * (8)
 
-void __cdecl yy_init_buffer(yy_buffer_state *param_1,_iobuf *param_2)
+void __cdecl yy_init_buffer(yy_buffer_state *b,_iobuf *file)
 
 {
   yy_buffer_state *pyVar1;
   
   pyVar1 = yy_current_buffer;
-  if (param_1 != (yy_buffer_state *)0x0) {
-    param_1->yy_n_chars = 0;
-    *param_1->yy_ch_buf = '\0';
-    param_1->yy_ch_buf[1] = '\0';
-    param_1->yy_buf_pos = param_1->yy_ch_buf;
-    param_1->yy_at_bol = 1;
-    param_1->yy_buffer_status = 0;
-    if (param_1 == pyVar1) {
+  if (b != (yy_buffer_state *)0x0) {
+    b->yy_n_chars = 0;
+    *b->yy_ch_buf = '\0';
+    b->yy_ch_buf[1] = '\0';
+    b->yy_buf_pos = b->yy_ch_buf;
+    b->yy_at_bol = 1;
+    b->yy_buffer_status = 0;
+    if (b == pyVar1) {
       yytext = pyVar1->yy_buf_pos;
       yy_n_chars = pyVar1->yy_n_chars;
       yyin = pyVar1->yy_input_file;
@@ -3229,9 +3232,9 @@ void __cdecl yy_init_buffer(yy_buffer_state *param_1,_iobuf *param_2)
       yy_c_buf_p = yytext;
     }
   }
-  param_1->yy_input_file = param_2;
-  param_1->yy_fill_buffer = 1;
-  param_1->yy_is_interactive = 0;
+  b->yy_input_file = file;
+  b->yy_fill_buffer = 1;
+  b->yy_is_interactive = 0;
   return;
 }
 
@@ -3244,20 +3247,20 @@ void __cdecl yy_init_buffer(yy_buffer_state *param_1,_iobuf *param_2)
 // global yy_hold_char unique:00023a00 HighGlobal char (1)
 // global yy_c_buf_p unique:1000006a HighGlobal char * (8)
 
-void __cdecl yy_flush_buffer(yy_buffer_state *param_1)
+void __cdecl yy_flush_buffer(yy_buffer_state *b)
 
 {
   yy_buffer_state *pyVar1;
   
-  if (param_1 != (yy_buffer_state *)0x0) {
-    param_1->yy_n_chars = 0;
-    *param_1->yy_ch_buf = '\0';
-    param_1->yy_ch_buf[1] = '\0';
-    param_1->yy_buffer_status = 0;
+  if (b != (yy_buffer_state *)0x0) {
+    b->yy_n_chars = 0;
+    *b->yy_ch_buf = '\0';
+    b->yy_ch_buf[1] = '\0';
+    b->yy_buffer_status = 0;
     pyVar1 = yy_current_buffer;
-    param_1->yy_buf_pos = param_1->yy_ch_buf;
-    param_1->yy_at_bol = 1;
-    if (param_1 == pyVar1) {
+    b->yy_buf_pos = b->yy_ch_buf;
+    b->yy_at_bol = 1;
+    if (b == pyVar1) {
       yytext = pyVar1->yy_buf_pos;
       yy_n_chars = pyVar1->yy_n_chars;
       yyin = pyVar1->yy_input_file;
@@ -3271,28 +3274,27 @@ void __cdecl yy_flush_buffer(yy_buffer_state *param_1)
 
 // 1415B5480  yy_scan_buffer  (scr_lex.h:2199)
 
-yy_buffer_state * __cdecl yy_scan_buffer(char *param_1,uint param_2)
+yy_buffer_state * __cdecl yy_scan_buffer(char *base,uint size)
 
 {
-  yy_buffer_state *pyVar1;
-  uint uVar2;
+  yy_buffer_state *new_buffer;
+  uint uVar1;
   
-  if (((1 < param_2) && (uVar2 = param_2 - 2, param_1[uVar2] == '\0')) &&
-     (param_1[param_2 - 1] == '\0')) {
-    pyVar1 = malloc(0x38);
-    if (pyVar1 != (yy_buffer_state *)0x0) {
-      pyVar1->yy_buf_size = uVar2;
-      pyVar1->yy_ch_buf = param_1;
-      pyVar1->yy_buf_pos = param_1;
-      pyVar1->yy_is_our_buffer = 0;
-      pyVar1->yy_is_interactive = 0;
-      pyVar1->yy_input_file = (_iobuf *)0x0;
-      pyVar1->yy_buffer_status = 0;
-      pyVar1->yy_n_chars = uVar2;
-      pyVar1->yy_at_bol = 1;
-      pyVar1->yy_fill_buffer = 0;
-      yy_switch_to_buffer(pyVar1);
-      return pyVar1;
+  if (((1 < size) && (uVar1 = size - 2, base[uVar1] == '\0')) && (base[size - 1] == '\0')) {
+    new_buffer = malloc(0x38);
+    if (new_buffer != (yy_buffer_state *)0x0) {
+      new_buffer->yy_buf_size = uVar1;
+      new_buffer->yy_ch_buf = base;
+      new_buffer->yy_buf_pos = base;
+      new_buffer->yy_is_our_buffer = 0;
+      new_buffer->yy_is_interactive = 0;
+      new_buffer->yy_input_file = (_iobuf *)0x0;
+      new_buffer->yy_buffer_status = 0;
+      new_buffer->yy_n_chars = uVar1;
+      new_buffer->yy_at_bol = 1;
+      new_buffer->yy_fill_buffer = 0;
+      yy_switch_to_buffer(new_buffer);
+      return new_buffer;
     }
                     /* WARNING: Subroutine does not return */
     yy_fatal_error("out of dynamic memory in yy_scan_buffer()");
@@ -3303,56 +3305,56 @@ yy_buffer_state * __cdecl yy_scan_buffer(char *param_1,uint param_2)
 
 // 1415B5680  yy_scan_string  (scr_lex.h:2236)
 
-yy_buffer_state * __cdecl yy_scan_string(char *param_1)
+yy_buffer_state * __cdecl yy_scan_string(char *yy_str)
 
 {
   char cVar1;
   char *pcVar2;
-  yy_buffer_state *pyVar3;
-  char *pcVar4;
-  longlong lVar5;
-  uint uVar6;
+  yy_buffer_state *new_buffer;
+  char *pcVar3;
+  longlong lVar4;
+  uint uVar5;
   
-  uVar6 = 0;
-  cVar1 = *param_1;
-  pcVar2 = param_1;
+  uVar5 = 0;
+  cVar1 = *yy_str;
+  pcVar2 = yy_str;
   while (cVar1 != '\0') {
-    uVar6 = uVar6 + 1;
+    uVar5 = uVar5 + 1;
     pcVar2 = pcVar2 + 1;
     cVar1 = *pcVar2;
   }
-  pcVar2 = malloc((ulonglong)(uVar6 + 2));
+  pcVar2 = malloc((ulonglong)(uVar5 + 2));
   if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     yy_fatal_error("out of dynamic memory in yy_scan_bytes()");
   }
-  if (0 < (int)uVar6) {
-    pcVar4 = pcVar2;
-    lVar5 = (longlong)(int)uVar6;
+  if (0 < (int)uVar5) {
+    pcVar3 = pcVar2;
+    lVar4 = (longlong)(int)uVar5;
     do {
-      *pcVar4 = pcVar4[(longlong)param_1 - (longlong)pcVar2];
-      pcVar4 = pcVar4 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
+      *pcVar3 = pcVar3[(longlong)yy_str - (longlong)pcVar2];
+      pcVar3 = pcVar3 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
-  (pcVar2 + (int)uVar6)[0] = '\0';
-  (pcVar2 + (int)uVar6)[1] = '\0';
-  if (((1 < uVar6 + 2) && (pcVar2[uVar6] == '\0')) && (pcVar2[uVar6 + 1] == '\0')) {
-    pyVar3 = malloc(0x38);
-    if (pyVar3 != (yy_buffer_state *)0x0) {
-      pyVar3->yy_buf_size = uVar6;
-      pyVar3->yy_ch_buf = pcVar2;
-      pyVar3->yy_buf_pos = pcVar2;
-      pyVar3->yy_is_our_buffer = 0;
-      pyVar3->yy_is_interactive = 0;
-      pyVar3->yy_input_file = (_iobuf *)0x0;
-      pyVar3->yy_n_chars = uVar6;
-      pyVar3->yy_at_bol = 1;
-      pyVar3->yy_fill_buffer = 0;
-      pyVar3->yy_buffer_status = 0;
-      yy_switch_to_buffer(pyVar3);
-      pyVar3->yy_is_our_buffer = 1;
-      return pyVar3;
+  (pcVar2 + (int)uVar5)[0] = '\0';
+  (pcVar2 + (int)uVar5)[1] = '\0';
+  if (((1 < uVar5 + 2) && (pcVar2[uVar5] == '\0')) && (pcVar2[uVar5 + 1] == '\0')) {
+    new_buffer = malloc(0x38);
+    if (new_buffer != (yy_buffer_state *)0x0) {
+      new_buffer->yy_buf_size = uVar5;
+      new_buffer->yy_ch_buf = pcVar2;
+      new_buffer->yy_buf_pos = pcVar2;
+      new_buffer->yy_is_our_buffer = 0;
+      new_buffer->yy_is_interactive = 0;
+      new_buffer->yy_input_file = (_iobuf *)0x0;
+      new_buffer->yy_n_chars = uVar5;
+      new_buffer->yy_at_bol = 1;
+      new_buffer->yy_fill_buffer = 0;
+      new_buffer->yy_buffer_status = 0;
+      yy_switch_to_buffer(new_buffer);
+      new_buffer->yy_is_our_buffer = 1;
+      return new_buffer;
     }
                     /* WARNING: Subroutine does not return */
     yy_fatal_error("out of dynamic memory in yy_scan_buffer()");
@@ -3364,46 +3366,46 @@ yy_buffer_state * __cdecl yy_scan_string(char *param_1)
 
 // 1415B5540  yy_scan_bytes  (scr_lex.h:2254)
 
-yy_buffer_state * __cdecl yy_scan_bytes(char *param_1,int param_2)
+yy_buffer_state * __cdecl yy_scan_bytes(char *bytes,int len)
 
 {
   char *pcVar1;
-  yy_buffer_state *pyVar2;
-  char *pcVar3;
-  longlong lVar4;
+  yy_buffer_state *new_buffer;
+  char *pcVar2;
+  longlong lVar3;
   
-  pcVar1 = malloc((ulonglong)(param_2 + 2U));
+  pcVar1 = malloc((ulonglong)(len + 2U));
   if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     yy_fatal_error("out of dynamic memory in yy_scan_bytes()");
   }
-  if (0 < param_2) {
-    pcVar3 = pcVar1;
-    lVar4 = (longlong)param_2;
+  if (0 < len) {
+    pcVar2 = pcVar1;
+    lVar3 = (longlong)len;
     do {
-      *pcVar3 = pcVar3[(longlong)param_1 - (longlong)pcVar1];
-      pcVar3 = pcVar3 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      *pcVar2 = pcVar2[(longlong)bytes - (longlong)pcVar1];
+      pcVar2 = pcVar2 + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
-  (pcVar1 + param_2)[0] = '\0';
-  (pcVar1 + param_2)[1] = '\0';
-  if (((1 < param_2 + 2U) && (pcVar1[(uint)param_2] == '\0')) && (pcVar1[param_2 + 1] == '\0')) {
-    pyVar2 = malloc(0x38);
-    if (pyVar2 != (yy_buffer_state *)0x0) {
-      pyVar2->yy_buf_size = param_2;
-      pyVar2->yy_ch_buf = pcVar1;
-      pyVar2->yy_buf_pos = pcVar1;
-      pyVar2->yy_is_our_buffer = 0;
-      pyVar2->yy_is_interactive = 0;
-      pyVar2->yy_input_file = (_iobuf *)0x0;
-      pyVar2->yy_buffer_status = 0;
-      pyVar2->yy_n_chars = param_2;
-      pyVar2->yy_at_bol = 1;
-      pyVar2->yy_fill_buffer = 0;
-      yy_switch_to_buffer(pyVar2);
-      pyVar2->yy_is_our_buffer = 1;
-      return pyVar2;
+  (pcVar1 + len)[0] = '\0';
+  (pcVar1 + len)[1] = '\0';
+  if (((1 < len + 2U) && (pcVar1[(uint)len] == '\0')) && (pcVar1[len + 1] == '\0')) {
+    new_buffer = malloc(0x38);
+    if (new_buffer != (yy_buffer_state *)0x0) {
+      new_buffer->yy_buf_size = len;
+      new_buffer->yy_ch_buf = pcVar1;
+      new_buffer->yy_buf_pos = pcVar1;
+      new_buffer->yy_is_our_buffer = 0;
+      new_buffer->yy_is_interactive = 0;
+      new_buffer->yy_input_file = (_iobuf *)0x0;
+      new_buffer->yy_buffer_status = 0;
+      new_buffer->yy_n_chars = len;
+      new_buffer->yy_at_bol = 1;
+      new_buffer->yy_fill_buffer = 0;
+      yy_switch_to_buffer(new_buffer);
+      new_buffer->yy_is_our_buffer = 1;
+      return new_buffer;
     }
                     /* WARNING: Subroutine does not return */
     yy_fatal_error("out of dynamic memory in yy_scan_buffer()");
@@ -3415,13 +3417,13 @@ yy_buffer_state * __cdecl yy_scan_bytes(char *param_1,int param_2)
 
 // 1415B4F20  yy_fatal_error  (scr_lex.h:2347)
 
-void __cdecl yy_fatal_error(char *param_1)
+void __cdecl yy_fatal_error(char *msg)
 
 {
-  _iobuf *p_Var1;
+  _iobuf *_Stream;
   
-  p_Var1 = (_iobuf *)__acrt_iob_func(2);
-  fprintf(p_Var1,"%s\n");
+  _Stream = (_iobuf *)__acrt_iob_func(2);
+  fprintf(_Stream,"%s\n");
                     /* WARNING: Subroutine does not return */
   exit(2);
 }

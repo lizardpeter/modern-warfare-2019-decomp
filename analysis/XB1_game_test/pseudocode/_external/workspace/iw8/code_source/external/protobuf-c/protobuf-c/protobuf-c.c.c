@@ -20,34 +20,33 @@ uint __cdecl protobuf_c_version_number(void)
 
 // 1435570C0  system_alloc  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:150)
 
-void * __cdecl system_alloc(void *param_1,ulong64 param_2)
+void * __cdecl system_alloc(void *allocator_data,ulong64 size)
 
 {
   void *pvVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001435570c3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar1 = malloc(param_2);
+  pvVar1 = malloc(size);
   return pvVar1;
 }
 
 
 // 1435570D0  system_free  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:156)
 
-void __cdecl system_free(void *param_1,void *param_2)
+void __cdecl system_free(void *allocator_data,void *data)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001435570d3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  free(param_2);
+  free(data);
   return;
 }
 
 
 // 143558D40  protobuf_c_buffer_simple_append  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:189)
 
-void __cdecl
-protobuf_c_buffer_simple_append(ProtobufCBuffer *param_1,ulong64 param_2,uchar *param_3)
+void __cdecl protobuf_c_buffer_simple_append(ProtobufCBuffer *buffer,ulong64 len,uchar *data)
 
 {
   _func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr *p_Var1;
@@ -55,12 +54,12 @@ protobuf_c_buffer_simple_append(ProtobufCBuffer *param_1,ulong64 param_2,uchar *
   ProtobufCAllocator *pPVar2;
   _func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr *p_Var3;
   
-  p_Var1 = param_1[1].append;
-  p_Var3 = param_1[2].append + param_2;
+  p_Var1 = buffer[1].append;
+  p_Var3 = buffer[2].append + len;
   if (p_Var1 < p_Var3) {
     pPVar2 = &protobuf_c__allocator;
-    if ((ProtobufCAllocator *)param_1[5].append != (ProtobufCAllocator *)0x0) {
-      pPVar2 = (ProtobufCAllocator *)param_1[5].append;
+    if ((ProtobufCAllocator *)buffer[5].append != (ProtobufCAllocator *)0x0) {
+      pPVar2 = (ProtobufCAllocator *)buffer[5].append;
     }
     do {
       p_Var1 = (_func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr *)((longlong)p_Var1 * 2);
@@ -69,71 +68,71 @@ protobuf_c_buffer_simple_append(ProtobufCBuffer *param_1,ulong64 param_2,uchar *
     if (_Dst == (_func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr *)0x0) {
       return;
     }
-    memcpy(_Dst,param_1[3].append,(size_t)param_1[2].append);
-    if (*(int *)&param_1[4].append == 0) {
-      *(undefined4 *)&param_1[4].append = 1;
+    memcpy(_Dst,buffer[3].append,(size_t)buffer[2].append);
+    if (*(int *)&buffer[4].append == 0) {
+      *(undefined4 *)&buffer[4].append = 1;
     }
-    else if (param_1[3].append != (_func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr *)0x0) {
-      (*pPVar2->free)(pPVar2->allocator_data,param_1[3].append);
+    else if (buffer[3].append != (_func___cdecl_void_ProtobufCBuffer_ptr_ulong64_uchar_ptr *)0x0) {
+      (*pPVar2->free)(pPVar2->allocator_data,buffer[3].append);
     }
-    param_1[3].append = _Dst;
-    param_1[1].append = p_Var1;
+    buffer[3].append = _Dst;
+    buffer[1].append = p_Var1;
   }
-  memcpy(param_1[3].append + (longlong)param_1[2].append,param_3,param_2);
-  param_1[2].append = p_Var3;
+  memcpy(buffer[3].append + (longlong)buffer[2].append,data,len);
+  buffer[2].append = p_Var3;
   return;
 }
 
 
 // 14355BF10  uint32_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:262)
 
-ulong64 __cdecl uint32_size(uint param_1)
+ulong64 __cdecl uint32_size(uint v)
 
 {
-  if (param_1 < 0x80) {
+  if (v < 0x80) {
     return 1;
   }
-  if (param_1 < 0x4000) {
+  if (v < 0x4000) {
     return 2;
   }
-  if (param_1 < 0x200000) {
+  if (v < 0x200000) {
     return 3;
   }
-  return 5 - (ulonglong)(param_1 < 0x10000000);
+  return 5 - (ulonglong)(v < 0x10000000);
 }
 
 
 // 143557440  int32_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:287)
 
-ulong64 __cdecl int32_size(int param_1)
+ulong64 __cdecl int32_size(int v)
 
 {
-  if (param_1 < 0) {
+  if (v < 0) {
     return 10;
   }
-  if (param_1 < 0x80) {
+  if (v < 0x80) {
     return 1;
   }
-  if (param_1 < 0x4000) {
+  if (v < 0x4000) {
     return 2;
   }
-  if (param_1 < 0x200000) {
+  if (v < 0x200000) {
     return 3;
   }
-  return (ulonglong)(0xfffffff < param_1) + 4;
+  return (ulonglong)(0xfffffff < v) + 4;
 }
 
 
 // 14355BD80  sint32_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:333)
 
-ulong64 __cdecl sint32_size(int param_1)
+ulong64 __cdecl sint32_size(int v)
 
 {
   uint uVar1;
   
-  uVar1 = ~(param_1 * 2);
-  if (-1 < param_1) {
-    uVar1 = param_1 * 2;
+  uVar1 = ~(v * 2);
+  if (-1 < v) {
+    uVar1 = v * 2;
   }
   if (uVar1 < 0x80) {
     return 1;
@@ -150,13 +149,13 @@ ulong64 __cdecl sint32_size(int param_1)
 
 // 14355C030  uint64_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:348)
 
-ulong64 __cdecl uint64_size(ulong64 param_1)
+ulong64 __cdecl uint64_size(ulong64 v)
 
 {
   uint uVar1;
   
-  uVar1 = (uint)param_1;
-  if (param_1 >> 0x20 == 0) {
+  uVar1 = (uint)v;
+  if (v >> 0x20 == 0) {
     if (uVar1 < 0x80) {
       return 1;
     }
@@ -168,117 +167,117 @@ ulong64 __cdecl uint64_size(ulong64 param_1)
     }
     return 5 - (ulonglong)(uVar1 < 0x10000000);
   }
-  if (param_1 < 0x800000000) {
+  if (v < 0x800000000) {
     return 5;
   }
-  if (param_1 < 0x40000000000) {
+  if (v < 0x40000000000) {
     return 6;
   }
-  if (param_1 < 0x2000000000000) {
+  if (v < 0x2000000000000) {
     return 7;
   }
-  if (param_1 < 0x100000000000000) {
+  if (v < 0x100000000000000) {
     return 8;
   }
-  return 10 - (ulonglong)((uint)(param_1 >> 0x20) < 0x80000000);
+  return 10 - (ulonglong)((uint)(v >> 0x20) < 0x80000000);
 }
 
 
 // 14355B420  required_field_get_packed_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:416)
 
-ulong64 __cdecl required_field_get_packed_size(ProtobufCFieldDescriptor *param_1,void *param_2)
+ulong64 __cdecl required_field_get_packed_size(ProtobufCFieldDescriptor *field,void *member)
 
 {
   uint uVar1;
   ulonglong uVar2;
   ulong64 uVar3;
   ulong64 uVar4;
-  ulonglong uVar5;
+  ulonglong v;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
   
-  uVar1 = param_1->id;
+  uVar1 = field->id;
   if (uVar1 < 0x10) {
-    lVar7 = 1;
+    lVar6 = 1;
   }
   else if (uVar1 < 0x800) {
-    lVar7 = 2;
+    lVar6 = 2;
   }
   else if (uVar1 < 0x40000) {
-    lVar7 = 3;
+    lVar6 = 3;
   }
   else {
-    lVar7 = 5 - (ulonglong)(uVar1 < 0x2000000);
+    lVar6 = 5 - (ulonglong)(uVar1 < 0x2000000);
   }
-  switch(param_1->type) {
+  switch(field->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
-    uVar3 = int32_size(*(int *)param_2);
-    return uVar3 + lVar7;
+    uVar3 = int32_size(*(int *)member);
+    return uVar3 + lVar6;
   case PROTOBUF_C_TYPE_SINT32:
-    uVar3 = sint32_size(*(int *)param_2);
-    return uVar3 + lVar7;
+    uVar3 = sint32_size(*(int *)member);
+    return uVar3 + lVar6;
   case PROTOBUF_C_TYPE_SFIXED32:
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_FLOAT:
-    return lVar7 + 4;
+    return lVar6 + 4;
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
-    uVar3 = uint64_size(*(ulong64 *)param_2);
-    return uVar3 + lVar7;
+    uVar3 = uint64_size(*(ulong64 *)member);
+    return uVar3 + lVar6;
   case PROTOBUF_C_TYPE_SINT64:
-    uVar2 = *(longlong *)param_2 * 2;
-    uVar5 = ~uVar2;
-    if (-1 < *(longlong *)param_2) {
-      uVar5 = uVar2;
+    uVar2 = *(longlong *)member * 2;
+    v = ~uVar2;
+    if (-1 < *(longlong *)member) {
+      v = uVar2;
     }
-    uVar3 = uint64_size(uVar5);
-    return uVar3 + lVar7;
+    uVar3 = uint64_size(v);
+    return uVar3 + lVar6;
   case PROTOBUF_C_TYPE_SFIXED64:
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_DOUBLE:
-    return lVar7 + 8;
+    return lVar6 + 8;
   case PROTOBUF_C_TYPE_UINT32:
-    uVar3 = uint32_size(*(uint *)param_2);
-    return uVar3 + lVar7;
+    uVar3 = uint32_size(*(uint *)member);
+    return uVar3 + lVar6;
   case PROTOBUF_C_TYPE_BOOL:
-    return lVar7 + 1;
+    return lVar6 + 1;
   case PROTOBUF_C_TYPE_STRING:
-    if (*(longlong *)param_2 != 0) {
-      lVar6 = -1;
+    if (*(longlong *)member != 0) {
+      lVar5 = -1;
       do {
-        lVar6 = lVar6 + 1;
-      } while (*(char *)(*(longlong *)param_2 + lVar6) != '\0');
-      uVar3 = uint32_size((uint)lVar6);
-      return uVar3 + lVar6 + lVar7;
+        lVar5 = lVar5 + 1;
+      } while (*(char *)(*(longlong *)member + lVar5) != '\0');
+      uVar3 = uint32_size((uint)lVar5);
+      return uVar3 + lVar5 + lVar6;
     }
     break;
   case PROTOBUF_C_TYPE_BYTES:
-    lVar6 = *(longlong *)param_2;
-    uVar3 = uint32_size((uint)lVar6);
-    return uVar3 + lVar6 + lVar7;
+    lVar5 = *(longlong *)member;
+    uVar3 = uint32_size((uint)lVar5);
+    return uVar3 + lVar5 + lVar6;
   case PROTOBUF_C_TYPE_MESSAGE:
-    if (*(ProtobufCMessage **)param_2 != (ProtobufCMessage *)0x0) {
-      uVar3 = protobuf_c_message_get_packed_size(*(ProtobufCMessage **)param_2);
+    if (*(ProtobufCMessage **)member != (ProtobufCMessage *)0x0) {
+      uVar3 = protobuf_c_message_get_packed_size(*(ProtobufCMessage **)member);
       uVar4 = uint32_size((uint)uVar3);
-      return uVar4 + uVar3 + lVar7;
+      return uVar4 + uVar3 + lVar6;
     }
     break;
   default:
     return 0;
   }
-  lVar6 = 0;
+  lVar5 = 0;
   uVar3 = uint32_size(0);
-  return uVar3 + lVar6 + lVar7;
+  return uVar3 + lVar5 + lVar6;
 }
 
 
 // 1435570E0  field_is_zeroish  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:530)
 
-int __cdecl field_is_zeroish(ProtobufCFieldDescriptor *param_1,void *param_2)
+int __cdecl field_is_zeroish(ProtobufCFieldDescriptor *field,void *member)
 
 {
-  switch(param_1->type) {
+  switch(field->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_SINT32:
   case PROTOBUF_C_TYPE_SFIXED32:
@@ -286,7 +285,7 @@ int __cdecl field_is_zeroish(ProtobufCFieldDescriptor *param_1,void *param_2)
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_BOOL:
   case PROTOBUF_C_TYPE_ENUM:
-    return (uint)(*(int *)param_2 == 0);
+    return (uint)(*(int *)member == 0);
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_SINT64:
   case PROTOBUF_C_TYPE_SFIXED64:
@@ -294,19 +293,19 @@ int __cdecl field_is_zeroish(ProtobufCFieldDescriptor *param_1,void *param_2)
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_BYTES:
   case PROTOBUF_C_TYPE_MESSAGE:
-    return (uint)(*(longlong *)param_2 == 0);
+    return (uint)(*(longlong *)member == 0);
   case PROTOBUF_C_TYPE_FLOAT:
-    if (*(float *)param_2 != 0.0) {
+    if (*(float *)member != 0.0) {
       return 0;
     }
     break;
   case PROTOBUF_C_TYPE_DOUBLE:
-    if (*(double *)param_2 != 0.0) {
+    if (*(double *)member != 0.0) {
       return 0;
     }
     break;
   case PROTOBUF_C_TYPE_STRING:
-    if ((*(char **)param_2 != (char *)0x0) && (**(char **)param_2 != '\0')) {
+    if ((*(char **)member != (char *)0x0) && (**(char **)member != '\0')) {
       return 0;
     }
   }
@@ -317,187 +316,187 @@ int __cdecl field_is_zeroish(ProtobufCFieldDescriptor *param_1,void *param_2)
 // 14355AC10  repeated_field_get_packed_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:613)
 
 ulong64 __cdecl
-repeated_field_get_packed_size(ProtobufCFieldDescriptor *param_1,ulong64 param_2,void *param_3)
+repeated_field_get_packed_size(ProtobufCFieldDescriptor *field,ulong64 count,void *member)
 
 {
   longlong lVar1;
   ulong64 uVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  uint uVar5;
+  ulonglong v;
+  longlong lVar3;
+  uint uVar4;
+  ulong64 uVar5;
   ulong64 uVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  ulonglong uVar7;
+  int iVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
-  lVar1 = *(longlong *)param_3;
-  uVar7 = 0;
+  lVar1 = *(longlong *)member;
   uVar6 = 0;
-  if (param_2 != 0) {
-    uVar5 = param_1->id;
-    lVar11 = 1;
-    if (uVar5 < 0x10) {
-      lVar10 = 1;
+  uVar5 = 0;
+  if (count != 0) {
+    uVar4 = field->id;
+    lVar10 = 1;
+    if (uVar4 < 0x10) {
+      lVar9 = 1;
     }
-    else if (uVar5 < 0x800) {
-      lVar10 = 2;
+    else if (uVar4 < 0x800) {
+      lVar9 = 2;
     }
-    else if (uVar5 < 0x40000) {
-      lVar10 = 3;
+    else if (uVar4 < 0x40000) {
+      lVar9 = 3;
     }
     else {
-      lVar10 = 5 - (ulonglong)(uVar5 < 0x2000000);
+      lVar9 = 5 - (ulonglong)(uVar4 < 0x2000000);
     }
-    if ((param_1->flags & 1) == 0) {
-      lVar10 = lVar10 * param_2;
+    if ((field->flags & 1) == 0) {
+      lVar9 = lVar9 * count;
     }
-    uVar2 = uVar7;
-    switch(param_1->type) {
+    uVar2 = uVar6;
+    switch(field->type) {
     case PROTOBUF_C_TYPE_INT32:
     case PROTOBUF_C_TYPE_ENUM:
-      uVar2 = uVar6;
-      uVar6 = uVar7;
-      if (param_2 != 0) {
+      uVar2 = uVar5;
+      uVar5 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar7;
-          uVar2 = int32_size(*(int *)(lVar1 + uVar7 * 4));
-          uVar7 = (ulong64)(iVar9 + 1);
-          uVar2 = uVar6 + uVar2;
-          uVar6 = uVar2;
-        } while (uVar7 < param_2);
+          iVar8 = (int)uVar6;
+          uVar2 = int32_size(*(int *)(lVar1 + uVar6 * 4));
+          uVar6 = (ulong64)(iVar8 + 1);
+          uVar2 = uVar5 + uVar2;
+          uVar5 = uVar2;
+        } while (uVar6 < count);
       }
       break;
     case PROTOBUF_C_TYPE_SINT32:
-      uVar2 = uVar6;
-      uVar8 = uVar7;
-      if (param_2 != 0) {
+      uVar2 = uVar5;
+      uVar7 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar8;
-          uVar2 = sint32_size(*(int *)(lVar1 + uVar8 * 4));
-          uVar2 = uVar7 + uVar2;
-          uVar7 = uVar2;
-          uVar8 = (ulonglong)(iVar9 + 1);
-        } while (iVar9 + 1 < param_2);
+          iVar8 = (int)uVar7;
+          uVar2 = sint32_size(*(int *)(lVar1 + uVar7 * 4));
+          uVar2 = uVar6 + uVar2;
+          uVar6 = uVar2;
+          uVar7 = (ulonglong)(iVar8 + 1);
+        } while (iVar8 + 1 < count);
       }
       break;
     case PROTOBUF_C_TYPE_SFIXED32:
     case PROTOBUF_C_TYPE_FIXED32:
     case PROTOBUF_C_TYPE_FLOAT:
-      uVar2 = param_2 * 4;
+      uVar2 = count * 4;
       break;
     case PROTOBUF_C_TYPE_INT64:
     case PROTOBUF_C_TYPE_UINT64:
-      uVar2 = uVar6;
-      uVar6 = uVar7;
-      if (param_2 != 0) {
+      uVar2 = uVar5;
+      uVar5 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar7;
-          uVar2 = uint64_size(*(ulong64 *)(lVar1 + uVar7 * 8));
-          uVar7 = (ulong64)(iVar9 + 1);
-          uVar2 = uVar6 + uVar2;
-          uVar6 = uVar2;
-        } while (uVar7 < param_2);
+          iVar8 = (int)uVar6;
+          uVar2 = uint64_size(*(ulong64 *)(lVar1 + uVar6 * 8));
+          uVar6 = (ulong64)(iVar8 + 1);
+          uVar2 = uVar5 + uVar2;
+          uVar5 = uVar2;
+        } while (uVar6 < count);
       }
       break;
     case PROTOBUF_C_TYPE_SINT64:
-      uVar2 = uVar6;
-      uVar8 = uVar7;
-      if (param_2 != 0) {
+      uVar2 = uVar5;
+      uVar7 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar8;
-          lVar4 = *(longlong *)(lVar1 + uVar8 * 8);
-          uVar8 = lVar4 * 2;
-          uVar3 = ~uVar8;
-          if (-1 < lVar4) {
-            uVar3 = uVar8;
+          iVar8 = (int)uVar7;
+          lVar3 = *(longlong *)(lVar1 + uVar7 * 8);
+          uVar7 = lVar3 * 2;
+          v = ~uVar7;
+          if (-1 < lVar3) {
+            v = uVar7;
           }
-          uVar2 = uint64_size(uVar3);
-          uVar2 = uVar7 + uVar2;
-          uVar7 = uVar2;
-          uVar8 = (ulonglong)(iVar9 + 1);
-        } while (iVar9 + 1 < param_2);
+          uVar2 = uint64_size(v);
+          uVar2 = uVar6 + uVar2;
+          uVar6 = uVar2;
+          uVar7 = (ulonglong)(iVar8 + 1);
+        } while (iVar8 + 1 < count);
       }
       break;
     case PROTOBUF_C_TYPE_SFIXED64:
     case PROTOBUF_C_TYPE_FIXED64:
     case PROTOBUF_C_TYPE_DOUBLE:
-      uVar2 = param_2 * 8;
+      uVar2 = count * 8;
       break;
     case PROTOBUF_C_TYPE_UINT32:
-      uVar2 = uVar6;
-      uVar6 = uVar7;
-      if (param_2 != 0) {
+      uVar2 = uVar5;
+      uVar5 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar7;
-          uVar2 = uint32_size(*(uint *)(lVar1 + uVar7 * 4));
-          uVar7 = (ulong64)(iVar9 + 1);
-          uVar2 = uVar6 + uVar2;
-          uVar6 = uVar2;
-        } while (uVar7 < param_2);
+          iVar8 = (int)uVar6;
+          uVar2 = uint32_size(*(uint *)(lVar1 + uVar6 * 4));
+          uVar6 = (ulong64)(iVar8 + 1);
+          uVar2 = uVar5 + uVar2;
+          uVar5 = uVar2;
+        } while (uVar6 < count);
       }
       break;
     case PROTOBUF_C_TYPE_BOOL:
-      uVar2 = param_2;
+      uVar2 = count;
       break;
     case PROTOBUF_C_TYPE_STRING:
-      uVar8 = uVar7;
-      if (param_2 != 0) {
+      uVar7 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar8;
-          lVar4 = -1;
+          iVar8 = (int)uVar7;
+          lVar3 = -1;
           do {
-            lVar4 = lVar4 + 1;
-          } while (*(char *)(*(longlong *)(lVar1 + uVar8 * 8) + lVar4) != '\0');
-          uVar6 = uint32_size((uint)lVar4);
-          uVar7 = uVar7 + uVar6 + lVar4;
-          uVar2 = uVar7;
-          uVar8 = (ulonglong)(iVar9 + 1);
-        } while (iVar9 + 1 < param_2);
+            lVar3 = lVar3 + 1;
+          } while (*(char *)(*(longlong *)(lVar1 + uVar7 * 8) + lVar3) != '\0');
+          uVar5 = uint32_size((uint)lVar3);
+          uVar6 = uVar6 + uVar5 + lVar3;
+          uVar2 = uVar6;
+          uVar7 = (ulonglong)(iVar8 + 1);
+        } while (iVar8 + 1 < count);
       }
       break;
     case PROTOBUF_C_TYPE_BYTES:
-      uVar8 = uVar7;
-      if (param_2 != 0) {
+      uVar7 = uVar6;
+      if (count != 0) {
         do {
-          iVar9 = (int)uVar8;
-          lVar4 = *(longlong *)(lVar1 + uVar8 * 0x10);
-          uVar6 = uint32_size((uint)lVar4);
-          uVar7 = uVar7 + uVar6 + lVar4;
-          uVar2 = uVar7;
-          uVar8 = (ulonglong)(iVar9 + 1);
-        } while (iVar9 + 1 < param_2);
+          iVar8 = (int)uVar7;
+          lVar3 = *(longlong *)(lVar1 + uVar7 * 0x10);
+          uVar5 = uint32_size((uint)lVar3);
+          uVar6 = uVar6 + uVar5 + lVar3;
+          uVar2 = uVar6;
+          uVar7 = (ulonglong)(iVar8 + 1);
+        } while (iVar8 + 1 < count);
       }
       break;
     case PROTOBUF_C_TYPE_MESSAGE:
-      uVar8 = uVar7;
-      if (param_2 != 0) {
+      uVar7 = uVar6;
+      if (count != 0) {
         do {
-          uVar6 = protobuf_c_message_get_packed_size(*(ProtobufCMessage **)(lVar1 + uVar8 * 8));
-          uVar2 = uint32_size((uint)uVar6);
-          uVar8 = (ulonglong)((int)uVar8 + 1);
-          uVar7 = uVar7 + uVar2 + uVar6;
-          uVar2 = uVar7;
-        } while (uVar8 < param_2);
+          uVar5 = protobuf_c_message_get_packed_size(*(ProtobufCMessage **)(lVar1 + uVar7 * 8));
+          uVar2 = uint32_size((uint)uVar5);
+          uVar7 = (ulonglong)((int)uVar7 + 1);
+          uVar6 = uVar6 + uVar2 + uVar5;
+          uVar2 = uVar6;
+        } while (uVar7 < count);
       }
     }
-    if ((param_1->flags & 1) != 0) {
-      uVar5 = (uint)uVar2;
-      if (0x7f < uVar5) {
-        if (uVar5 < 0x4000) {
-          lVar11 = 2;
+    if ((field->flags & 1) != 0) {
+      uVar4 = (uint)uVar2;
+      if (0x7f < uVar4) {
+        if (uVar4 < 0x4000) {
+          lVar10 = 2;
         }
-        else if (uVar5 < 0x200000) {
-          lVar11 = 3;
+        else if (uVar4 < 0x200000) {
+          lVar10 = 3;
         }
         else {
-          lVar11 = 5 - (ulonglong)(uVar5 < 0x10000000);
+          lVar10 = 5 - (ulonglong)(uVar4 < 0x10000000);
         }
       }
-      lVar10 = lVar10 + lVar11;
+      lVar9 = lVar9 + lVar10;
     }
-    return lVar10 + uVar2;
+    return lVar9 + uVar2;
   }
   return 0;
 }
@@ -505,7 +504,7 @@ repeated_field_get_packed_size(ProtobufCFieldDescriptor *param_1,ulong64 param_2
 
 // 143559640  protobuf_c_message_get_packed_size  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:709)
 
-ulong64 __cdecl protobuf_c_message_get_packed_size(ProtobufCMessage *param_1)
+ulong64 __cdecl protobuf_c_message_get_packed_size(ProtobufCMessage *message)
 
 {
   ulong64 *puVar1;
@@ -515,36 +514,36 @@ ulong64 __cdecl protobuf_c_message_get_packed_size(ProtobufCMessage *param_1)
   ulong64 uVar5;
   longlong lVar6;
   ProtobufCMessageDescriptor *pPVar7;
-  undefined8 *puVar8;
-  ProtobufCMessageUnknownField *pPVar9;
-  ulong64 uVar10;
-  uint uVar11;
+  undefined8 *member;
+  ProtobufCMessageUnknownField *pPVar8;
+  ulong64 uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  ProtobufCFieldDescriptor *field;
   ulonglong uVar12;
-  ProtobufCFieldDescriptor *pPVar13;
-  ulonglong uVar14;
   
-  pPVar7 = param_1->descriptor;
-  uVar10 = 0;
-  uVar12 = 0;
+  pPVar7 = message->descriptor;
+  uVar9 = 0;
+  uVar11 = 0;
   if (pPVar7->n_fields != 0) {
     do {
       pPVar3 = pPVar7->fields;
-      pPVar13 = pPVar3 + uVar12;
-      PVar2 = pPVar3[uVar12].label;
-      puVar8 = (undefined8 *)((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar12].offset);
-      uVar14 = (ulonglong)pPVar13->quantifier_offset;
+      field = pPVar3 + uVar11;
+      PVar2 = pPVar3[uVar11].label;
+      member = (undefined8 *)((longlong)&message->descriptor + (ulonglong)pPVar3[uVar11].offset);
+      uVar12 = (ulonglong)field->quantifier_offset;
       if (PVar2 == PROTOBUF_C_LABEL_REQUIRED) goto LAB_143559681;
-      if (((PVar2 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) && ((pPVar13->flags & 4) != 0)) {
-        if (*(uint *)((longlong)&param_1->descriptor + uVar14) == pPVar13->id) {
-          if ((pPVar13->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
-            if ((void *)*puVar8 == (void *)0x0) goto LAB_1435596ad;
-            if ((void *)*puVar8 == pPVar13->default_value) {
+      if (((PVar2 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) && ((field->flags & 4) != 0)) {
+        if (*(uint *)((longlong)&message->descriptor + uVar12) == field->id) {
+          if ((field->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
+            if ((void *)*member == (void *)0x0) goto LAB_1435596ad;
+            if ((void *)*member == field->default_value) {
               uVar5 = 0;
               goto LAB_14355972c;
             }
           }
 LAB_143559681:
-          uVar5 = required_field_get_packed_size(pPVar13,puVar8);
+          uVar5 = required_field_get_packed_size(field,member);
         }
         else {
 LAB_1435596ad:
@@ -552,62 +551,62 @@ LAB_1435596ad:
         }
       }
       else if (PVar2 == PROTOBUF_C_LABEL_OPTIONAL) {
-        if ((pPVar13->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
-          if (((void *)*puVar8 == (void *)0x0) || ((void *)*puVar8 == pPVar13->default_value))
+        if ((field->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
+          if (((void *)*member == (void *)0x0) || ((void *)*member == field->default_value))
           goto LAB_1435596ad;
         }
-        else if (*(int *)((longlong)&param_1->descriptor + uVar14) == 0) {
+        else if (*(int *)((longlong)&message->descriptor + uVar12) == 0) {
           uVar5 = 0;
           goto LAB_14355972c;
         }
-        uVar5 = required_field_get_packed_size(pPVar13,puVar8);
+        uVar5 = required_field_get_packed_size(field,member);
       }
       else if (PVar2 == PROTOBUF_C_LABEL_NONE) {
-        iVar4 = field_is_zeroish(pPVar13,puVar8);
+        iVar4 = field_is_zeroish(field,member);
         if (iVar4 == 0) goto LAB_143559681;
         uVar5 = 0;
       }
       else {
         uVar5 = repeated_field_get_packed_size
-                          (pPVar13,*(ulong64 *)((longlong)&param_1->descriptor + uVar14),puVar8);
+                          (field,*(ulong64 *)((longlong)&message->descriptor + uVar12),member);
       }
 LAB_14355972c:
-      pPVar7 = param_1->descriptor;
-      uVar10 = uVar10 + uVar5;
-      uVar11 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar11;
-    } while (uVar11 < pPVar7->n_fields);
+      pPVar7 = message->descriptor;
+      uVar9 = uVar9 + uVar5;
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+    } while (uVar10 < pPVar7->n_fields);
   }
-  if (param_1->n_unknown_fields != 0) {
-    pPVar9 = param_1->unknown_fields;
-    uVar12 = (ulonglong)param_1->n_unknown_fields;
+  if (message->n_unknown_fields != 0) {
+    pPVar8 = message->unknown_fields;
+    uVar11 = (ulonglong)message->n_unknown_fields;
     do {
-      uVar11 = pPVar9->tag;
-      if (uVar11 < 0x10) {
+      uVar10 = pPVar8->tag;
+      if (uVar10 < 0x10) {
         lVar6 = 1;
       }
-      else if (uVar11 < 0x800) {
+      else if (uVar10 < 0x800) {
         lVar6 = 2;
       }
-      else if (uVar11 < 0x40000) {
+      else if (uVar10 < 0x40000) {
         lVar6 = 3;
       }
       else {
-        lVar6 = 5 - (ulonglong)(uVar11 < 0x2000000);
+        lVar6 = 5 - (ulonglong)(uVar10 < 0x2000000);
       }
-      puVar1 = &pPVar9->len;
-      pPVar9 = pPVar9 + 1;
-      uVar10 = uVar10 + *puVar1 + lVar6;
-      uVar12 = uVar12 - 1;
-    } while (uVar12 != 0);
+      puVar1 = &pPVar8->len;
+      pPVar8 = pPVar8 + 1;
+      uVar9 = uVar9 + *puVar1 + lVar6;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
-  return uVar10;
+  return uVar9;
 }
 
 
 // 14355BE80  uint32_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:778)
 
-ulong64 __cdecl uint32_pack(uint param_1,uchar *param_2)
+ulong64 __cdecl uint32_pack(uint value,uchar *out)
 
 {
   byte bVar1;
@@ -615,62 +614,62 @@ ulong64 __cdecl uint32_pack(uint param_1,uchar *param_2)
   longlong lVar3;
   
   lVar3 = 0;
-  uVar2 = param_1;
-  if (0x7f < param_1) {
+  uVar2 = value;
+  if (0x7f < value) {
     lVar3 = 1;
-    uVar2 = param_1 >> 7;
-    *param_2 = (byte)param_1 | 0x80;
+    uVar2 = value >> 7;
+    *out = (byte)value | 0x80;
     if (0x7f < uVar2) {
       lVar3 = 2;
       bVar1 = (byte)uVar2;
-      uVar2 = param_1 >> 0xe;
-      param_2[1] = bVar1 | 0x80;
+      uVar2 = value >> 0xe;
+      out[1] = bVar1 | 0x80;
       if (0x7f < uVar2) {
         lVar3 = 3;
         bVar1 = (byte)uVar2;
-        uVar2 = param_1 >> 0x15;
-        param_2[2] = bVar1 | 0x80;
+        uVar2 = value >> 0x15;
+        out[2] = bVar1 | 0x80;
         if (0x7f < uVar2) {
           lVar3 = 4;
-          param_2[3] = (byte)uVar2 | 0x80;
-          uVar2 = param_1 >> 0x1c;
+          out[3] = (byte)uVar2 | 0x80;
+          uVar2 = value >> 0x1c;
         }
       }
     }
   }
-  param_2[lVar3] = (uchar)uVar2;
+  out[lVar3] = (uchar)uVar2;
   return (ulonglong)((int)lVar3 + 1);
 }
 
 
 // 1435573E0  int32_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:815)
 
-ulong64 __cdecl int32_pack(int param_1,uchar *param_2)
+ulong64 __cdecl int32_pack(int value,uchar *out)
 
 {
   ulong64 uVar1;
   
-  if (param_1 < 0) {
-    param_2[5] = 0xff;
-    param_2[6] = 0xff;
-    param_2[7] = 0xff;
-    param_2[8] = 0xff;
-    param_2[9] = '\x01';
-    *param_2 = (byte)param_1 | 0x80;
-    param_2[1] = (byte)(param_1 >> 7) | 0x80;
-    param_2[2] = (byte)(param_1 >> 0xe) | 0x80;
-    param_2[3] = (byte)(param_1 >> 0x15) | 0x80;
-    param_2[4] = (byte)(param_1 >> 0x1c) | 0x80;
+  if (value < 0) {
+    out[5] = 0xff;
+    out[6] = 0xff;
+    out[7] = 0xff;
+    out[8] = 0xff;
+    out[9] = '\x01';
+    *out = (byte)value | 0x80;
+    out[1] = (byte)(value >> 7) | 0x80;
+    out[2] = (byte)(value >> 0xe) | 0x80;
+    out[3] = (byte)(value >> 0x15) | 0x80;
+    out[4] = (byte)(value >> 0x1c) | 0x80;
     return 10;
   }
-  uVar1 = uint32_pack(param_1,param_2);
+  uVar1 = uint32_pack(value,out);
   return uVar1;
 }
 
 
 // 14355BF60  uint64_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:860)
 
-ulong64 __cdecl uint64_pack(ulong64 param_1,uchar *param_2)
+ulong64 __cdecl uint64_pack(ulong64 value,uchar *out)
 
 {
   ulonglong uVar1;
@@ -681,198 +680,198 @@ ulong64 __cdecl uint64_pack(ulong64 param_1,uchar *param_2)
   byte bVar6;
   longlong lVar7;
   
-  bVar3 = (byte)param_1;
-  uVar2 = (uint)param_1;
-  if (param_1 >> 0x20 == 0) {
+  bVar3 = (byte)value;
+  uVar2 = (uint)value;
+  if (value >> 0x20 == 0) {
     lVar7 = 0;
     if (0x7f < uVar2) {
       lVar7 = 1;
       uVar4 = uVar2 >> 7;
-      param_1 = (ulong64)uVar4;
-      *param_2 = bVar3 | 0x80;
+      value = (ulong64)uVar4;
+      *out = bVar3 | 0x80;
       if (0x7f < uVar4) {
         lVar7 = 2;
         uVar5 = uVar2 >> 0xe;
-        param_1 = (ulong64)uVar5;
-        param_2[1] = (byte)uVar4 | 0x80;
+        value = (ulong64)uVar5;
+        out[1] = (byte)uVar4 | 0x80;
         if (0x7f < uVar5) {
           lVar7 = 3;
           uVar4 = uVar2 >> 0x15;
-          param_1 = (ulong64)uVar4;
-          param_2[2] = (byte)uVar5 | 0x80;
+          value = (ulong64)uVar4;
+          out[2] = (byte)uVar5 | 0x80;
           if (0x7f < uVar4) {
             lVar7 = 4;
-            param_2[3] = (byte)uVar4 | 0x80;
-            param_1 = (ulong64)(uVar2 >> 0x1c);
+            out[3] = (byte)uVar4 | 0x80;
+            value = (ulong64)(uVar2 >> 0x1c);
           }
         }
       }
     }
-    param_2[lVar7] = (uchar)param_1;
+    out[lVar7] = (uchar)value;
     return (ulonglong)((int)lVar7 + 1);
   }
-  *param_2 = bVar3 | 0x80;
-  param_2[1] = (byte)(param_1 >> 7) | 0x80;
-  param_2[2] = (byte)(param_1 >> 0xe) | 0x80;
-  param_2[3] = (byte)(param_1 >> 0x15) | 0x80;
-  bVar3 = (byte)(param_1 >> 0x20);
-  bVar6 = (byte)(param_1 >> 0x18) >> 4;
-  if (param_1 < 0x800000000) {
-    param_2[4] = bVar3 << 4 | bVar6;
+  *out = bVar3 | 0x80;
+  out[1] = (byte)(value >> 7) | 0x80;
+  out[2] = (byte)(value >> 0xe) | 0x80;
+  out[3] = (byte)(value >> 0x15) | 0x80;
+  bVar3 = (byte)(value >> 0x20);
+  bVar6 = (byte)(value >> 0x18) >> 4;
+  if (value < 0x800000000) {
+    out[4] = bVar3 << 4 | bVar6;
     return 5;
   }
-  uVar2 = (uint)(param_1 >> 0x23);
-  param_2[4] = (bVar3 | 0xf8) << 4 | bVar6;
+  uVar2 = (uint)(value >> 0x23);
+  out[4] = (bVar3 | 0xf8) << 4 | bVar6;
   uVar1 = 5;
   while( true ) {
     bVar3 = (byte)uVar2;
     if (uVar2 < 0x80) break;
     uVar2 = uVar2 >> 7;
-    param_2[uVar1] = bVar3 | 0x80;
+    out[uVar1] = bVar3 | 0x80;
     uVar1 = (ulonglong)((int)uVar1 + 1);
   }
-  param_2[uVar1] = bVar3;
+  out[uVar1] = bVar3;
   return (ulonglong)((int)uVar1 + 1);
 }
 
 
 // 143558C90  prefixed_message_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:1040)
 
-ulong64 __cdecl prefixed_message_pack(ProtobufCMessage *param_1,uchar *param_2)
+ulong64 __cdecl prefixed_message_pack(ProtobufCMessage *message,uchar *out)
 
 {
-  uint uVar1;
+  uint value;
   ulong64 _Size;
-  longlong lVar2;
-  ulong64 uVar3;
+  longlong lVar1;
+  ulong64 uVar2;
   
-  if (param_1 == (ProtobufCMessage *)0x0) {
-    *param_2 = '\0';
+  if (message == (ProtobufCMessage *)0x0) {
+    *out = '\0';
     return 1;
   }
-  _Size = protobuf_c_message_pack(param_1,param_2 + 1);
-  uVar1 = (uint)_Size;
-  if (0x7f < uVar1) {
-    if (uVar1 < 0x4000) {
-      lVar2 = 2;
+  _Size = protobuf_c_message_pack(message,out + 1);
+  value = (uint)_Size;
+  if (0x7f < value) {
+    if (value < 0x4000) {
+      lVar1 = 2;
     }
-    else if (uVar1 < 0x200000) {
-      lVar2 = 3;
+    else if (value < 0x200000) {
+      lVar1 = 3;
     }
     else {
-      lVar2 = 5 - (ulonglong)(uVar1 < 0x10000000);
+      lVar1 = 5 - (ulonglong)(value < 0x10000000);
     }
-    memmove(param_2 + lVar2,param_2 + 1,_Size);
+    memmove(out + lVar1,out + 1,_Size);
   }
-  uVar3 = uint32_pack(uVar1,param_2);
-  return uVar3 + _Size;
+  uVar2 = uint32_pack(value,out);
+  return uVar2 + _Size;
 }
 
 
 // 14355B640  required_field_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:1091)
 
-ulong64 __cdecl required_field_pack(ProtobufCFieldDescriptor *param_1,void *param_2,uchar *param_3)
+ulong64 __cdecl required_field_pack(ProtobufCFieldDescriptor *field,void *member,uchar *out)
 
 {
   uint uVar1;
   ulonglong uVar2;
   ulong64 uVar3;
   ulong64 uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  byte *pbVar7;
-  size_t sVar8;
+  uint value;
+  ulonglong value_00;
+  byte *pbVar5;
+  size_t sVar6;
   void *_Src;
   
-  uVar1 = param_1->id;
+  uVar1 = field->id;
   if (uVar1 < 0x20000000) {
-    uVar3 = uint32_pack(uVar1 * 8,param_3);
+    uVar3 = uint32_pack(uVar1 * 8,out);
   }
   else {
-    uVar3 = uint64_pack((ulonglong)uVar1 << 3,param_3);
+    uVar3 = uint64_pack((ulonglong)uVar1 << 3,out);
   }
-  switch(param_1->type) {
+  switch(field->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
-    uVar4 = int32_pack((uint)*(ulong64 *)param_2,param_3 + uVar3);
+    uVar4 = int32_pack((uint)*(ulong64 *)member,out + uVar3);
     return uVar4 + uVar3;
   case PROTOBUF_C_TYPE_SINT32:
-    uVar1 = (uint)*(ulong64 *)param_2 * 2;
-    uVar5 = ~uVar1;
-    if (-1 < (int)(uint)*(ulong64 *)param_2) {
-      uVar5 = uVar1;
+    uVar1 = (uint)*(ulong64 *)member * 2;
+    value = ~uVar1;
+    if (-1 < (int)(uint)*(ulong64 *)member) {
+      value = uVar1;
     }
-    uVar4 = uint32_pack(uVar5,param_3 + uVar3);
+    uVar4 = uint32_pack(value,out + uVar3);
     return uVar4 + uVar3;
   case PROTOBUF_C_TYPE_SFIXED32:
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_FLOAT:
-    *param_3 = *param_3 | 5;
-    *(uint *)(param_3 + uVar3) = (uint)*(ulong64 *)param_2;
+    *out = *out | 5;
+    *(uint *)(out + uVar3) = (uint)*(ulong64 *)member;
     return uVar3 + 4;
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
-    uVar4 = uint64_pack(*(ulong64 *)param_2,param_3 + uVar3);
+    uVar4 = uint64_pack(*(ulong64 *)member,out + uVar3);
     return uVar4 + uVar3;
   case PROTOBUF_C_TYPE_SINT64:
-    uVar2 = *(ulong64 *)param_2 * 2;
-    uVar6 = ~uVar2;
-    if (-1 < (longlong)*(ulong64 *)param_2) {
-      uVar6 = uVar2;
+    uVar2 = *(ulong64 *)member * 2;
+    value_00 = ~uVar2;
+    if (-1 < (longlong)*(ulong64 *)member) {
+      value_00 = uVar2;
     }
-    uVar4 = uint64_pack(uVar6,param_3 + uVar3);
+    uVar4 = uint64_pack(value_00,out + uVar3);
     return uVar4 + uVar3;
   case PROTOBUF_C_TYPE_SFIXED64:
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_DOUBLE:
-    *param_3 = *param_3 | 1;
-    *(ulong64 *)(param_3 + uVar3) = *(ulong64 *)param_2;
+    *out = *out | 1;
+    *(ulong64 *)(out + uVar3) = *(ulong64 *)member;
     return uVar3 + 8;
   case PROTOBUF_C_TYPE_UINT32:
-    uVar4 = uint32_pack((uint)*(ulong64 *)param_2,param_3 + uVar3);
+    uVar4 = uint32_pack((uint)*(ulong64 *)member,out + uVar3);
     return uVar4 + uVar3;
   case PROTOBUF_C_TYPE_BOOL:
-    param_3[uVar3] = (uint)*(ulong64 *)param_2 != 0;
+    out[uVar3] = (uint)*(ulong64 *)member != 0;
     return uVar3 + 1;
   case PROTOBUF_C_TYPE_STRING:
     break;
   case PROTOBUF_C_TYPE_BYTES:
-    *param_3 = *param_3 | 2;
-    pbVar7 = param_3 + uVar3;
-    sVar8 = *(size_t *)param_2;
-    uVar4 = uint32_pack((uint)sVar8,pbVar7);
-    memcpy(pbVar7 + uVar4,*(void **)((longlong)param_2 + 8),sVar8);
-    return uVar4 + sVar8 + uVar3;
+    *out = *out | 2;
+    pbVar5 = out + uVar3;
+    sVar6 = *(size_t *)member;
+    uVar4 = uint32_pack((uint)sVar6,pbVar5);
+    memcpy(pbVar5 + uVar4,*(void **)((longlong)member + 8),sVar6);
+    return uVar4 + sVar6 + uVar3;
   case PROTOBUF_C_TYPE_MESSAGE:
-    *param_3 = *param_3 | 2;
-    uVar4 = prefixed_message_pack(*(ProtobufCMessage **)param_2,param_3 + uVar3);
+    *out = *out | 2;
+    uVar4 = prefixed_message_pack(*(ProtobufCMessage **)member,out + uVar3);
     return uVar4 + uVar3;
   default:
     return 0;
   }
-  *param_3 = *param_3 | 2;
-  pbVar7 = param_3 + uVar3;
-  _Src = *(void **)param_2;
+  *out = *out | 2;
+  pbVar5 = out + uVar3;
+  _Src = *(void **)member;
   if (_Src != (void *)0x0) {
-    sVar8 = 0xffffffffffffffff;
+    sVar6 = 0xffffffffffffffff;
     do {
-      sVar8 = sVar8 + 1;
-    } while (*(char *)((longlong)_Src + sVar8) != '\0');
-    uVar4 = uint32_pack((uint)sVar8,pbVar7);
-    memcpy(pbVar7 + uVar4,_Src,sVar8);
-    return uVar4 + sVar8 + uVar3;
+      sVar6 = sVar6 + 1;
+    } while (*(char *)((longlong)_Src + sVar6) != '\0');
+    uVar4 = uint32_pack((uint)sVar6,pbVar5);
+    memcpy(pbVar5 + uVar4,_Src,sVar6);
+    return uVar4 + sVar6 + uVar3;
   }
-  *pbVar7 = 0;
+  *pbVar5 = 0;
   return uVar3 + 1;
 }
 
 
 // 14355BDE0  sizeof_elt_in_repeated_array  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:1237)
 
-ulong64 __cdecl sizeof_elt_in_repeated_array(ProtobufCType param_1)
+ulong64 __cdecl sizeof_elt_in_repeated_array(ProtobufCType type)
 
 {
-  switch(param_1) {
+  switch(type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_SINT32:
   case PROTOBUF_C_TYPE_SFIXED32:
@@ -902,7 +901,7 @@ ulong64 __cdecl sizeof_elt_in_repeated_array(ProtobufCType param_1)
 // 14355AFC0  repeated_field_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:1357)
 
 ulong64 __cdecl
-repeated_field_pack(ProtobufCFieldDescriptor *param_1,ulong64 param_2,void *param_3,uchar *param_4)
+repeated_field_pack(ProtobufCFieldDescriptor *field,ulong64 count,void *member,uchar *out)
 
 {
   longlong lVar1;
@@ -913,203 +912,203 @@ repeated_field_pack(ProtobufCFieldDescriptor *param_1,ulong64 param_2,void *para
   ulonglong uVar6;
   ulong64 uVar7;
   ulong64 uVar8;
-  ulonglong uVar9;
-  int iVar10;
-  ulonglong uVar11;
-  ulong64 uVar12;
+  ulonglong value;
+  int iVar9;
+  ulonglong uVar10;
+  ulong64 uVar11;
   uchar *_Dst;
+  int iVar12;
   int iVar13;
-  int iVar14;
-  uint uVar15;
-  ulong64 uVar16;
+  uint uVar14;
+  ulong64 uVar15;
+  uchar *puVar16;
   uchar *puVar17;
-  uchar *puVar18;
-  void *_Src;
-  int iVar19;
+  void *member_00;
+  int iVar18;
   
-  _Src = *(void **)param_3;
-  if ((param_1->flags & 1) == 0) {
-    uVar12 = 0;
-    uVar7 = sizeof_elt_in_repeated_array(param_1->type);
-    if (param_2 != 0) {
-      uVar16 = uVar12;
+  member_00 = *(void **)member;
+  if ((field->flags & 1) == 0) {
+    uVar11 = 0;
+    uVar7 = sizeof_elt_in_repeated_array(field->type);
+    if (count != 0) {
+      uVar15 = uVar11;
       do {
-        uVar8 = required_field_pack(param_1,_Src,param_4 + uVar12);
-        uVar16 = (ulong64)((int)uVar16 + 1);
-        uVar12 = uVar12 + uVar8;
-        _Src = (void *)((longlong)_Src + (uVar7 & 0xffffffff));
-      } while (uVar16 < param_2);
+        uVar8 = required_field_pack(field,member_00,out + uVar11);
+        uVar15 = (ulong64)((int)uVar15 + 1);
+        uVar11 = uVar11 + uVar8;
+        member_00 = (void *)((longlong)member_00 + (uVar7 & 0xffffffff));
+      } while (uVar15 < count);
     }
-    return uVar12;
+    return uVar11;
   }
-  if (param_2 == 0) {
+  if (count == 0) {
     return 0;
   }
-  uVar5 = param_1->id;
+  uVar5 = field->id;
   if (uVar5 < 0x20000000) {
-    uVar6 = uint32_pack(uVar5 * 8,param_4);
+    uVar6 = uint32_pack(uVar5 * 8,out);
   }
   else {
-    uVar6 = uint64_pack((ulonglong)uVar5 << 3,param_4);
+    uVar6 = uint64_pack((ulonglong)uVar5 << 3,out);
   }
-  *param_4 = *param_4 | 2;
-  PVar2 = param_1->type;
-  iVar19 = 1;
+  *out = *out | 2;
+  PVar2 = field->type;
+  iVar18 = 1;
   if ((PVar2 < PROTOBUF_C_TYPE_DOUBLE) &&
      ((0x484U >> (PVar2 & (PROTOBUF_C_TYPE_MESSAGE|PROTOBUF_C_TYPE_BYTES)) & 1) != 0)) {
-    iVar10 = 4;
+    iVar9 = 4;
   }
   else if (((PVar2 - PROTOBUF_C_TYPE_SFIXED64 & 0xfffffff9) != 0) ||
-          (iVar10 = 8, PVar2 == PROTOBUF_C_TYPE_FIXED32)) {
-    iVar10 = 1;
+          (iVar9 = 8, PVar2 == PROTOBUF_C_TYPE_FIXED32)) {
+    iVar9 = 1;
   }
-  iVar13 = (int)param_2;
-  uVar5 = iVar13 * iVar10;
+  iVar12 = (int)count;
+  uVar5 = iVar12 * iVar9;
   if (uVar5 < 0x80) {
-    iVar10 = 1;
+    iVar9 = 1;
   }
   else if (uVar5 < 0x4000) {
-    iVar10 = 2;
+    iVar9 = 2;
   }
   else if (uVar5 < 0x200000) {
-    iVar10 = 3;
+    iVar9 = 3;
   }
   else {
-    iVar10 = 5 - (uint)(uVar5 < 0x10000000);
+    iVar9 = 5 - (uint)(uVar5 < 0x10000000);
   }
-  uVar5 = (int)uVar6 + iVar10;
-  _Dst = param_4 + uVar5;
-  puVar17 = (uchar *)((ulonglong)_Dst & 0xffffffff);
-  iVar14 = (int)_Dst;
+  uVar5 = (int)uVar6 + iVar9;
+  _Dst = out + uVar5;
+  puVar16 = (uchar *)((ulonglong)_Dst & 0xffffffff);
+  iVar13 = (int)_Dst;
   switch(PVar2) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
-    uVar11 = 0;
-    puVar18 = _Dst;
-    if (param_2 != 0) {
+    uVar10 = 0;
+    puVar17 = _Dst;
+    if (count != 0) {
       do {
-        uVar7 = int32_pack(*(int *)((longlong)_Src + uVar11 * 4),puVar18);
-        puVar17 = puVar18 + uVar7;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        puVar18 = puVar17;
-      } while (uVar11 < param_2);
+        uVar7 = int32_pack(*(int *)((longlong)member_00 + uVar10 * 4),puVar17);
+        puVar16 = puVar17 + uVar7;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
+        puVar17 = puVar16;
+      } while (uVar10 < count);
     }
     break;
   case PROTOBUF_C_TYPE_SINT32:
-    uVar11 = 0;
-    puVar18 = _Dst;
-    if (param_2 != 0) {
+    uVar10 = 0;
+    puVar17 = _Dst;
+    if (count != 0) {
       do {
-        iVar13 = *(int *)((longlong)_Src + uVar11 * 4);
-        uVar3 = iVar13 * 2;
-        uVar15 = ~uVar3;
-        if (-1 < iVar13) {
-          uVar15 = uVar3;
+        iVar12 = *(int *)((longlong)member_00 + uVar10 * 4);
+        uVar3 = iVar12 * 2;
+        uVar14 = ~uVar3;
+        if (-1 < iVar12) {
+          uVar14 = uVar3;
         }
-        uVar7 = uint32_pack(uVar15,puVar18);
-        puVar17 = puVar18 + uVar7;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        puVar18 = puVar17;
-      } while (uVar11 < param_2);
+        uVar7 = uint32_pack(uVar14,puVar17);
+        puVar16 = puVar17 + uVar7;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
+        puVar17 = puVar16;
+      } while (uVar10 < count);
     }
     break;
   case PROTOBUF_C_TYPE_SFIXED32:
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_FLOAT:
-    memcpy(_Dst,_Src,(ulonglong)(uint)(iVar13 * 4));
-    iVar14 = iVar14 + iVar13 * 4;
+    memcpy(_Dst,member_00,(ulonglong)(uint)(iVar12 * 4));
+    iVar13 = iVar13 + iVar12 * 4;
     goto switchD_14355b0dc_default;
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
-    uVar11 = 0;
-    puVar18 = _Dst;
-    if (param_2 != 0) {
+    uVar10 = 0;
+    puVar17 = _Dst;
+    if (count != 0) {
       do {
-        uVar7 = uint64_pack(*(ulong64 *)((longlong)_Src + uVar11 * 8),puVar18);
-        puVar17 = puVar18 + uVar7;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        puVar18 = puVar17;
-      } while (uVar11 < param_2);
+        uVar7 = uint64_pack(*(ulong64 *)((longlong)member_00 + uVar10 * 8),puVar17);
+        puVar16 = puVar17 + uVar7;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
+        puVar17 = puVar16;
+      } while (uVar10 < count);
     }
     break;
   case PROTOBUF_C_TYPE_SINT64:
-    uVar11 = 0;
-    puVar18 = _Dst;
-    if (param_2 != 0) {
+    uVar10 = 0;
+    puVar17 = _Dst;
+    if (count != 0) {
       do {
-        lVar1 = *(longlong *)((longlong)_Src + uVar11 * 8);
+        lVar1 = *(longlong *)((longlong)member_00 + uVar10 * 8);
         uVar4 = lVar1 * 2;
-        uVar9 = ~uVar4;
+        value = ~uVar4;
         if (-1 < lVar1) {
-          uVar9 = uVar4;
+          value = uVar4;
         }
-        uVar7 = uint64_pack(uVar9,puVar18);
-        puVar17 = puVar18 + uVar7;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        puVar18 = puVar17;
-      } while (uVar11 < param_2);
+        uVar7 = uint64_pack(value,puVar17);
+        puVar16 = puVar17 + uVar7;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
+        puVar17 = puVar16;
+      } while (uVar10 < count);
     }
     break;
   case PROTOBUF_C_TYPE_SFIXED64:
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_DOUBLE:
-    memcpy(_Dst,_Src,(ulonglong)(uint)(iVar13 * 8));
-    iVar14 = iVar14 + iVar13 * 8;
+    memcpy(_Dst,member_00,(ulonglong)(uint)(iVar12 * 8));
+    iVar13 = iVar13 + iVar12 * 8;
     goto switchD_14355b0dc_default;
   case PROTOBUF_C_TYPE_UINT32:
-    uVar11 = 0;
-    puVar18 = _Dst;
-    if (param_2 != 0) {
+    uVar10 = 0;
+    puVar17 = _Dst;
+    if (count != 0) {
       do {
-        uVar7 = uint32_pack(*(uint *)((longlong)_Src + uVar11 * 4),puVar18);
-        puVar17 = puVar18 + uVar7;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        puVar18 = puVar17;
-      } while (uVar11 < param_2);
+        uVar7 = uint32_pack(*(uint *)((longlong)member_00 + uVar10 * 4),puVar17);
+        puVar16 = puVar17 + uVar7;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
+        puVar17 = puVar16;
+      } while (uVar10 < count);
     }
     break;
   case PROTOBUF_C_TYPE_BOOL:
-    uVar11 = 0;
-    puVar18 = _Dst;
-    if (param_2 != 0) {
+    uVar10 = 0;
+    puVar17 = _Dst;
+    if (count != 0) {
       do {
-        lVar1 = uVar11 * 4;
-        uVar11 = (ulonglong)((int)uVar11 + 1);
-        *puVar18 = *(int *)((longlong)_Src + lVar1) != 0;
-        puVar18 = puVar18 + 1;
-      } while (uVar11 < param_2);
-      puVar17 = (uchar *)((ulonglong)puVar18 & 0xffffffff);
+        lVar1 = uVar10 * 4;
+        uVar10 = (ulonglong)((int)uVar10 + 1);
+        *puVar17 = *(int *)((longlong)member_00 + lVar1) != 0;
+        puVar17 = puVar17 + 1;
+      } while (uVar10 < count);
+      puVar16 = (uchar *)((ulonglong)puVar17 & 0xffffffff);
     }
     break;
   default:
     goto switchD_14355b0dc_default;
   }
-  iVar14 = (int)puVar17;
+  iVar13 = (int)puVar16;
 switchD_14355b0dc_default:
-  uVar15 = (iVar14 - (int)param_4) - uVar5;
-  if (0x7f < uVar15) {
-    if (uVar15 < 0x4000) {
-      iVar19 = 2;
+  uVar14 = (iVar13 - (int)out) - uVar5;
+  if (0x7f < uVar14) {
+    if (uVar14 < 0x4000) {
+      iVar18 = 2;
     }
-    else if (uVar15 < 0x200000) {
-      iVar19 = 3;
+    else if (uVar14 < 0x200000) {
+      iVar18 = 3;
     }
     else {
-      iVar19 = 5 - (uint)(uVar15 < 0x10000000);
+      iVar18 = 5 - (uint)(uVar14 < 0x10000000);
     }
   }
-  if (iVar10 != iVar19) {
-    memmove(_Dst + 1,_Dst,(ulonglong)uVar15);
+  if (iVar9 != iVar18) {
+    memmove(_Dst + 1,_Dst,(ulonglong)uVar14);
     uVar5 = uVar5 + 1;
   }
-  uint32_pack(uVar15,param_4 + (uVar6 & 0xffffffff));
-  return (ulonglong)(uVar15 + uVar5);
+  uint32_pack(uVar14,out + (uVar6 & 0xffffffff));
+  return (ulonglong)(uVar14 + uVar5);
 }
 
 
 // 143559820  protobuf_c_message_pack  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:1472)
 
-ulong64 __cdecl protobuf_c_message_pack(ProtobufCMessage *param_1,uchar *param_2)
+ulong64 __cdecl protobuf_c_message_pack(ProtobufCMessage *message,uchar *out)
 
 {
   ProtobufCLabel PVar1;
@@ -1118,88 +1117,87 @@ ulong64 __cdecl protobuf_c_message_pack(ProtobufCMessage *param_1,uchar *param_2
   int iVar4;
   ulong64 uVar5;
   ulong64 uVar6;
-  undefined8 *puVar7;
-  ulong64 uVar8;
-  uint uVar9;
-  ulong64 uVar10;
-  ProtobufCMessageDescriptor *pPVar11;
-  ProtobufCFieldDescriptor *pPVar12;
-  byte *pbVar13;
-  ulonglong uVar14;
+  undefined8 *member;
+  ulong64 uVar7;
+  uint uVar8;
+  ulong64 uVar9;
+  ProtobufCMessageDescriptor *pPVar10;
+  ProtobufCFieldDescriptor *field;
+  byte *out_00;
+  ulonglong uVar11;
   
-  pPVar11 = param_1->descriptor;
-  uVar10 = 0;
-  uVar8 = uVar10;
-  uVar6 = uVar10;
-  if (pPVar11->n_fields != 0) {
+  pPVar10 = message->descriptor;
+  uVar9 = 0;
+  uVar7 = uVar9;
+  uVar6 = uVar9;
+  if (pPVar10->n_fields != 0) {
     do {
-      pPVar2 = pPVar11->fields;
-      pPVar12 = pPVar2 + uVar6;
+      pPVar2 = pPVar10->fields;
+      field = pPVar2 + uVar6;
       PVar1 = pPVar2[uVar6].label;
-      puVar7 = (undefined8 *)((longlong)&param_1->descriptor + (ulonglong)pPVar2[uVar6].offset);
-      uVar14 = (ulonglong)pPVar12->quantifier_offset;
+      member = (undefined8 *)((longlong)&message->descriptor + (ulonglong)pPVar2[uVar6].offset);
+      uVar11 = (ulonglong)field->quantifier_offset;
       if (PVar1 == PROTOBUF_C_LABEL_REQUIRED) {
 LAB_14355986c:
-        uVar5 = required_field_pack(pPVar12,puVar7,param_2 + uVar8);
+        uVar5 = required_field_pack(field,member,out + uVar7);
       }
       else {
-        uVar5 = uVar10;
-        if (((PVar1 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) && ((pPVar12->flags & 4) != 0))
-        {
-          if ((*(uint *)((longlong)&param_1->descriptor + uVar14) == pPVar12->id) &&
-             (((pPVar12->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) != 0 ||
-              (((void *)*puVar7 != (void *)0x0 && ((void *)*puVar7 != pPVar12->default_value))))))
+        uVar5 = uVar9;
+        if (((PVar1 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) && ((field->flags & 4) != 0)) {
+          if ((*(uint *)((longlong)&message->descriptor + uVar11) == field->id) &&
+             (((field->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) != 0 ||
+              (((void *)*member != (void *)0x0 && ((void *)*member != field->default_value))))))
           goto LAB_14355986c;
         }
         else if (PVar1 == PROTOBUF_C_LABEL_OPTIONAL) {
-          if ((pPVar12->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
-            if (((void *)*puVar7 != (void *)0x0) && ((void *)*puVar7 != pPVar12->default_value))
+          if ((field->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
+            if (((void *)*member != (void *)0x0) && ((void *)*member != field->default_value))
             goto LAB_1435598f1;
           }
-          else if (*(int *)((longlong)&param_1->descriptor + uVar14) == 0) {
+          else if (*(int *)((longlong)&message->descriptor + uVar11) == 0) {
             uVar5 = 0;
           }
           else {
 LAB_1435598f1:
-            uVar5 = required_field_pack(pPVar12,puVar7,param_2 + uVar8);
+            uVar5 = required_field_pack(field,member,out + uVar7);
           }
         }
         else if (PVar1 == PROTOBUF_C_LABEL_NONE) {
-          iVar4 = field_is_zeroish(pPVar12,puVar7);
+          iVar4 = field_is_zeroish(field,member);
           if (iVar4 == 0) goto LAB_14355986c;
           uVar5 = 0;
         }
         else {
-          uVar5 = repeated_field_pack(pPVar12,*(ulong64 *)((longlong)&param_1->descriptor + uVar14),
-                                      puVar7,param_2 + uVar8);
+          uVar5 = repeated_field_pack(field,*(ulong64 *)((longlong)&message->descriptor + uVar11),
+                                      member,out + uVar7);
         }
       }
-      pPVar11 = param_1->descriptor;
-      uVar8 = uVar8 + uVar5;
-      uVar9 = (int)uVar6 + 1;
-      uVar6 = (ulong64)uVar9;
-    } while (uVar9 < pPVar11->n_fields);
+      pPVar10 = message->descriptor;
+      uVar7 = uVar7 + uVar5;
+      uVar8 = (int)uVar6 + 1;
+      uVar6 = (ulong64)uVar8;
+    } while (uVar8 < pPVar10->n_fields);
   }
-  if (param_1->n_unknown_fields != 0) {
+  if (message->n_unknown_fields != 0) {
     do {
-      pbVar13 = param_2 + uVar8;
-      pPVar3 = param_1->unknown_fields;
-      uVar9 = pPVar3[uVar10].tag;
-      if (uVar9 < 0x20000000) {
-        uVar6 = uint32_pack(uVar9 * 8,pbVar13);
+      out_00 = out + uVar7;
+      pPVar3 = message->unknown_fields;
+      uVar8 = pPVar3[uVar9].tag;
+      if (uVar8 < 0x20000000) {
+        uVar6 = uint32_pack(uVar8 * 8,out_00);
       }
       else {
-        uVar6 = uint64_pack((ulonglong)uVar9 << 3,pbVar13);
+        uVar6 = uint64_pack((ulonglong)uVar8 << 3,out_00);
       }
-      *pbVar13 = *pbVar13 | (char)pPVar3[uVar10].wire_type;
-      memcpy(pbVar13 + uVar6,pPVar3[uVar10].data,pPVar3[uVar10].len);
-      pPVar3 = pPVar3 + uVar10;
-      uVar9 = (int)uVar10 + 1;
-      uVar10 = (ulong64)uVar9;
-      uVar8 = uVar8 + pPVar3->len + uVar6;
-    } while (uVar9 < param_1->n_unknown_fields);
+      *out_00 = *out_00 | (char)pPVar3[uVar9].wire_type;
+      memcpy(out_00 + uVar6,pPVar3[uVar9].data,pPVar3[uVar9].len);
+      pPVar3 = pPVar3 + uVar9;
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulong64)uVar8;
+      uVar7 = uVar7 + pPVar3->len + uVar6;
+    } while (uVar8 < message->n_unknown_fields);
   }
-  return uVar8;
+  return uVar7;
 }
 
 
@@ -1209,179 +1207,177 @@ LAB_1435598f1:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-required_field_pack_to_buffer
-          (ProtobufCFieldDescriptor *param_1,void *param_2,ProtobufCBuffer *param_3)
+required_field_pack_to_buffer(ProtobufCFieldDescriptor *field,void *member,ProtobufCBuffer *buffer)
 
 {
   uint uVar1;
   uchar *puVar2;
-  ProtobufCMessage *pPVar3;
-  ulonglong uVar4;
+  ProtobufCMessage *message;
+  ulonglong uVar3;
+  ulong64 uVar4;
   ulong64 uVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  ulong64 uVar9;
+  ulonglong value;
+  uint uVar6;
+  ulong64 uVar7;
   undefined1 auStack_68 [32];
   byte local_48 [24];
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_68;
-  uVar1 = param_1->id;
-  uVar6 = 0;
+  uVar1 = field->id;
+  uVar5 = 0;
   if (uVar1 < 0x20000000) {
-    uVar8 = uVar1 * 8;
-    uVar9 = uVar6;
-    if (0x7f < uVar8) {
-      uVar9 = 1;
-      local_48[0] = (byte)uVar8 | 0x80;
+    uVar6 = uVar1 * 8;
+    uVar7 = uVar5;
+    if (0x7f < uVar6) {
+      uVar7 = 1;
+      local_48[0] = (byte)uVar6 | 0x80;
       uVar1 = uVar1 & 0x1fffffff;
-      uVar8 = uVar1 >> 4;
-      if (0x7f < uVar8) {
-        uVar9 = 2;
-        local_48[1] = (byte)uVar8 | 0x80;
-        uVar8 = uVar1 >> 0xb;
-        if (0x7f < uVar8) {
-          uVar9 = 3;
-          local_48[2] = (byte)uVar8 | 0x80;
-          uVar8 = uVar1 >> 0x12;
-          if (0x7f < uVar8) {
-            uVar9 = 4;
-            local_48[3] = (byte)uVar8 | 0x80;
-            uVar8 = uVar1 >> 0x19;
+      uVar6 = uVar1 >> 4;
+      if (0x7f < uVar6) {
+        uVar7 = 2;
+        local_48[1] = (byte)uVar6 | 0x80;
+        uVar6 = uVar1 >> 0xb;
+        if (0x7f < uVar6) {
+          uVar7 = 3;
+          local_48[2] = (byte)uVar6 | 0x80;
+          uVar6 = uVar1 >> 0x12;
+          if (0x7f < uVar6) {
+            uVar7 = 4;
+            local_48[3] = (byte)uVar6 | 0x80;
+            uVar6 = uVar1 >> 0x19;
           }
         }
       }
     }
-    uVar5 = (ulong64)((int)uVar9 + 1);
-    local_48[uVar9] = (byte)uVar8;
+    uVar4 = (ulong64)((int)uVar7 + 1);
+    local_48[uVar7] = (byte)uVar6;
   }
   else {
-    uVar5 = uint64_pack((ulonglong)uVar1 << 3,local_48);
+    uVar4 = uint64_pack((ulonglong)uVar1 << 3,local_48);
   }
-  switch(param_1->type) {
+  switch(field->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
-    uVar6 = int32_pack(*(int *)param_2,local_48 + uVar5);
-    uVar5 = uVar5 + uVar6;
-    (*param_3->append)(param_3,uVar5,local_48);
+    uVar5 = int32_pack(*(int *)member,local_48 + uVar4);
+    uVar4 = uVar4 + uVar5;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_SINT32:
-    uVar1 = *(int *)param_2 * 2;
-    uVar8 = ~uVar1;
-    if (-1 < *(int *)param_2) {
-      uVar8 = uVar1;
+    uVar1 = *(int *)member * 2;
+    uVar6 = ~uVar1;
+    if (-1 < *(int *)member) {
+      uVar6 = uVar1;
     }
-    uVar6 = uint32_pack(uVar8,local_48 + uVar5);
-    uVar5 = uVar5 + uVar6;
-    (*param_3->append)(param_3,uVar5,local_48);
+    uVar5 = uint32_pack(uVar6,local_48 + uVar4);
+    uVar4 = uVar4 + uVar5;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_SFIXED32:
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_FLOAT:
     local_48[0] = local_48[0] | 5;
-    *(undefined4 *)(local_48 + uVar5) = *(undefined4 *)param_2;
-    uVar5 = uVar5 + 4;
-    (*param_3->append)(param_3,uVar5,local_48);
+    *(undefined4 *)(local_48 + uVar4) = *(undefined4 *)member;
+    uVar4 = uVar4 + 4;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
-    uVar6 = uint64_pack(*(ulong64 *)param_2,local_48 + uVar5);
-    uVar5 = uVar5 + uVar6;
-    (*param_3->append)(param_3,uVar5,local_48);
+    uVar5 = uint64_pack(*(ulong64 *)member,local_48 + uVar4);
+    uVar4 = uVar4 + uVar5;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_SINT64:
-    uVar4 = *(longlong *)param_2 * 2;
-    uVar7 = ~uVar4;
-    if (-1 < *(longlong *)param_2) {
-      uVar7 = uVar4;
+    uVar3 = *(longlong *)member * 2;
+    value = ~uVar3;
+    if (-1 < *(longlong *)member) {
+      value = uVar3;
     }
-    uVar6 = uint64_pack(uVar7,local_48 + uVar5);
-    uVar5 = uVar5 + uVar6;
-    (*param_3->append)(param_3,uVar5,local_48);
+    uVar5 = uint64_pack(value,local_48 + uVar4);
+    uVar4 = uVar4 + uVar5;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_SFIXED64:
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_DOUBLE:
     local_48[0] = local_48[0] | 1;
-    *(undefined8 *)(local_48 + uVar5) = *(undefined8 *)param_2;
-    uVar5 = uVar5 + 8;
-    (*param_3->append)(param_3,uVar5,local_48);
+    *(undefined8 *)(local_48 + uVar4) = *(undefined8 *)member;
+    uVar4 = uVar4 + 8;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_UINT32:
-    uVar6 = uint32_pack(*(uint *)param_2,local_48 + uVar5);
-    uVar5 = uVar5 + uVar6;
-    (*param_3->append)(param_3,uVar5,local_48);
+    uVar5 = uint32_pack(*(uint *)member,local_48 + uVar4);
+    uVar4 = uVar4 + uVar5;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_BOOL:
-    local_48[uVar5] = *(int *)param_2 != 0;
-    uVar5 = uVar5 + 1;
-    (*param_3->append)(param_3,uVar5,local_48);
+    local_48[uVar4] = *(int *)member != 0;
+    uVar4 = uVar4 + 1;
+    (*buffer->append)(buffer,uVar4,local_48);
     break;
   case PROTOBUF_C_TYPE_STRING:
-    puVar2 = *(uchar **)param_2;
+    puVar2 = *(uchar **)member;
     if (puVar2 != (uchar *)0x0) {
-      uVar6 = 0xffffffffffffffff;
+      uVar5 = 0xffffffffffffffff;
       do {
-        uVar6 = uVar6 + 1;
-      } while (puVar2[uVar6] != '\0');
+        uVar5 = uVar5 + 1;
+      } while (puVar2[uVar5] != '\0');
     }
     local_48[0] = local_48[0] | 2;
-    uVar9 = uint32_pack((uint)uVar6,local_48 + uVar5);
-    uVar5 = uVar5 + uVar9;
-    (*param_3->append)(param_3,uVar5,local_48);
-    (*param_3->append)(param_3,uVar6,puVar2);
+    uVar7 = uint32_pack((uint)uVar5,local_48 + uVar4);
+    uVar4 = uVar4 + uVar7;
+    (*buffer->append)(buffer,uVar4,local_48);
+    (*buffer->append)(buffer,uVar5,puVar2);
     goto LAB_14355bc51;
   case PROTOBUF_C_TYPE_BYTES:
-    uVar6 = *(ulong64 *)param_2;
+    uVar5 = *(ulong64 *)member;
     local_48[0] = local_48[0] | 2;
-    uVar9 = uint32_pack((uint)uVar6,local_48 + uVar5);
-    uVar5 = uVar5 + uVar9;
-    (*param_3->append)(param_3,uVar5,local_48);
-    (*param_3->append)(param_3,uVar6,*(uchar **)((longlong)param_2 + 8));
+    uVar7 = uint32_pack((uint)uVar5,local_48 + uVar4);
+    uVar4 = uVar4 + uVar7;
+    (*buffer->append)(buffer,uVar4,local_48);
+    (*buffer->append)(buffer,uVar5,*(uchar **)((longlong)member + 8));
     goto LAB_14355bc51;
   case PROTOBUF_C_TYPE_MESSAGE:
-    pPVar3 = *(ProtobufCMessage **)param_2;
+    message = *(ProtobufCMessage **)member;
     local_48[0] = local_48[0] | 2;
-    if (pPVar3 != (ProtobufCMessage *)0x0) {
-      uVar6 = protobuf_c_message_get_packed_size(pPVar3);
+    if (message != (ProtobufCMessage *)0x0) {
+      uVar5 = protobuf_c_message_get_packed_size(message);
     }
-    uVar9 = uint32_pack((uint)uVar6,local_48 + uVar5);
-    uVar5 = uVar5 + uVar9;
-    (*param_3->append)(param_3,uVar5,local_48);
-    protobuf_c_message_pack_to_buffer(pPVar3,param_3);
+    uVar7 = uint32_pack((uint)uVar5,local_48 + uVar4);
+    uVar4 = uVar4 + uVar7;
+    (*buffer->append)(buffer,uVar4,local_48);
+    protobuf_c_message_pack_to_buffer(message,buffer);
 LAB_14355bc51:
-    uVar5 = uVar5 + uVar6;
+    uVar4 = uVar4 + uVar5;
   }
-  return uVar5;
+  return uVar4;
 }
 
 
 // 1435571B0  get_packed_payload_length  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:1751)
 
-ulong64 __cdecl
-get_packed_payload_length(ProtobufCFieldDescriptor *param_1,uint param_2,void *param_3)
+ulong64 __cdecl get_packed_payload_length(ProtobufCFieldDescriptor *field,uint count,void *array)
 
 {
   uint uVar1;
   ulonglong uVar2;
   int iVar3;
   ulong64 uVar4;
-  ulonglong uVar5;
+  ulonglong v;
+  ulong64 uVar5;
+  ulonglong uVar7;
   ulong64 uVar6;
-  ulonglong uVar8;
-  ulong64 uVar7;
   
-  uVar7 = 0;
   uVar6 = 0;
-  uVar4 = uVar7;
-  switch(param_1->type) {
+  uVar5 = 0;
+  uVar4 = uVar6;
+  switch(field->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
-    if (param_2 != 0) {
-      uVar8 = (ulonglong)param_2;
+    if (count != 0) {
+      uVar7 = (ulonglong)count;
       do {
-        iVar3 = *(int *)param_3;
+        iVar3 = *(int *)array;
         if (iVar3 < 0) {
           iVar3 = 10;
         }
@@ -1397,75 +1393,75 @@ get_packed_payload_length(ProtobufCFieldDescriptor *param_1,uint param_2,void *p
         else {
           iVar3 = (0xfffffff < iVar3) + 4;
         }
-        uVar7 = (ulong64)(uint)((int)uVar7 + iVar3);
-        param_3 = (void *)((longlong)param_3 + 4);
-        uVar8 = uVar8 - 1;
-        uVar4 = uVar7;
-      } while (uVar8 != 0);
+        uVar6 = (ulong64)(uint)((int)uVar6 + iVar3);
+        array = (void *)((longlong)array + 4);
+        uVar7 = uVar7 - 1;
+        uVar4 = uVar6;
+      } while (uVar7 != 0);
     }
     break;
   case PROTOBUF_C_TYPE_SINT32:
-    uVar4 = uVar6;
-    if (param_2 != 0) {
-      uVar8 = (ulonglong)param_2;
+    uVar4 = uVar5;
+    if (count != 0) {
+      uVar7 = (ulonglong)count;
       do {
-        iVar3 = (int)uVar7;
-        uVar4 = sint32_size(*(int *)param_3);
-        uVar7 = (ulong64)(uint)(iVar3 + (int)uVar4);
-        param_3 = (void *)((longlong)param_3 + 4);
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
-      return uVar7;
+        iVar3 = (int)uVar6;
+        uVar4 = sint32_size(*(int *)array);
+        uVar6 = (ulong64)(uint)(iVar3 + (int)uVar4);
+        array = (void *)((longlong)array + 4);
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
+      return uVar6;
     }
     break;
   case PROTOBUF_C_TYPE_SFIXED32:
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_FLOAT:
-    return (ulonglong)(param_2 * 4);
+    return (ulonglong)(count * 4);
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
-    uVar4 = uVar6;
-    if (param_2 != 0) {
-      uVar8 = (ulonglong)param_2;
+    uVar4 = uVar5;
+    if (count != 0) {
+      uVar7 = (ulonglong)count;
       do {
-        iVar3 = (int)uVar7;
-        uVar4 = uint64_size(*(ulong64 *)param_3);
-        uVar7 = (ulong64)(uint)(iVar3 + (int)uVar4);
-        param_3 = (void *)((longlong)param_3 + 8);
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
-      return uVar7;
+        iVar3 = (int)uVar6;
+        uVar4 = uint64_size(*(ulong64 *)array);
+        uVar6 = (ulong64)(uint)(iVar3 + (int)uVar4);
+        array = (void *)((longlong)array + 8);
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
+      return uVar6;
     }
     break;
   case PROTOBUF_C_TYPE_SINT64:
-    uVar4 = uVar6;
-    if (param_2 != 0) {
-      uVar8 = (ulonglong)param_2;
+    uVar4 = uVar5;
+    if (count != 0) {
+      uVar7 = (ulonglong)count;
       do {
-        iVar3 = (int)uVar7;
-        uVar2 = *(longlong *)param_3 * 2;
-        uVar5 = ~uVar2;
-        if (-1 < *(longlong *)param_3) {
-          uVar5 = uVar2;
+        iVar3 = (int)uVar6;
+        uVar2 = *(longlong *)array * 2;
+        v = ~uVar2;
+        if (-1 < *(longlong *)array) {
+          v = uVar2;
         }
-        uVar4 = uint64_size(uVar5);
-        uVar7 = (ulong64)(uint)(iVar3 + (int)uVar4);
-        param_3 = (void *)((longlong)param_3 + 8);
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
-      return uVar7;
+        uVar4 = uint64_size(v);
+        uVar6 = (ulong64)(uint)(iVar3 + (int)uVar4);
+        array = (void *)((longlong)array + 8);
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
+      return uVar6;
     }
     break;
   case PROTOBUF_C_TYPE_SFIXED64:
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_DOUBLE:
-    return (ulonglong)(param_2 * 8);
+    return (ulonglong)(count * 8);
   case PROTOBUF_C_TYPE_UINT32:
-    uVar4 = uVar6;
-    if (param_2 != 0) {
-      uVar8 = (ulonglong)param_2;
+    uVar4 = uVar5;
+    if (count != 0) {
+      uVar7 = (ulonglong)count;
       do {
-        uVar1 = *(uint *)param_3;
+        uVar1 = *(uint *)array;
         if (uVar1 < 0x80) {
           iVar3 = 1;
         }
@@ -1478,15 +1474,15 @@ get_packed_payload_length(ProtobufCFieldDescriptor *param_1,uint param_2,void *p
         else {
           iVar3 = 5 - (uint)(uVar1 < 0x10000000);
         }
-        uVar7 = (ulong64)(uint)((int)uVar7 + iVar3);
-        param_3 = (void *)((longlong)param_3 + 4);
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
-      return uVar7;
+        uVar6 = (ulong64)(uint)((int)uVar6 + iVar3);
+        array = (void *)((longlong)array + 4);
+        uVar7 = uVar7 - 1;
+      } while (uVar7 != 0);
+      return uVar6;
     }
     break;
   case PROTOBUF_C_TYPE_BOOL:
-    return (ulonglong)param_2;
+    return (ulonglong)count;
   }
   return uVar4;
 }
@@ -1499,7 +1495,7 @@ get_packed_payload_length(ProtobufCFieldDescriptor *param_1,uint param_2,void *p
 
 ulong64 __cdecl
 pack_buffer_packed_payload
-          (ProtobufCFieldDescriptor *param_1,uint param_2,void *param_3,ProtobufCBuffer *param_4)
+          (ProtobufCFieldDescriptor *field,uint count,void *array,ProtobufCBuffer *buffer)
 
 {
   byte bVar1;
@@ -1520,14 +1516,14 @@ pack_buffer_packed_payload
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
   uVar8 = 0;
   uVar7 = 0;
-  uVar6 = (ulonglong)param_2;
+  uVar6 = (ulonglong)count;
   uVar9 = uVar8;
-  switch(param_1->type) {
+  switch(field->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
-    if (param_2 != 0) {
+    if (count != 0) {
       do {
-        uVar2 = *(uint *)param_3;
+        uVar2 = *(uint *)array;
         if ((int)uVar2 < 0) {
           abStack_53[0] = 0xff;
           abStack_53[1] = 0xff;
@@ -1567,9 +1563,9 @@ pack_buffer_packed_payload
           uVar7 = (ulong64)((int)lVar4 + 1);
           abStack_58[lVar4] = (byte)uVar3;
         }
-        (*param_4->append)(param_4,uVar7,abStack_58);
+        (*buffer->append)(buffer,uVar7,abStack_58);
         uVar8 = uVar8 + uVar7;
-        param_3 = (void *)((longlong)param_3 + 4);
+        array = (void *)((longlong)array + 4);
         uVar6 = uVar6 - 1;
         uVar9 = uVar8;
       } while (uVar6 != 0);
@@ -1577,11 +1573,11 @@ pack_buffer_packed_payload
     break;
   case PROTOBUF_C_TYPE_SINT32:
     uVar9 = uVar7;
-    if (param_2 != 0) {
+    if (count != 0) {
       do {
-        uVar3 = *(int *)param_3 * 2;
+        uVar3 = *(int *)array * 2;
         uVar2 = ~uVar3;
-        if (-1 < *(int *)param_3) {
+        if (-1 < *(int *)array) {
           uVar2 = uVar3;
         }
         lVar4 = 0;
@@ -1608,9 +1604,9 @@ pack_buffer_packed_payload
         }
         abStack_58[lVar4] = (byte)uVar3;
         uVar2 = (int)lVar4 + 1;
-        (*param_4->append)(param_4,(ulonglong)uVar2,abStack_58);
+        (*buffer->append)(buffer,(ulonglong)uVar2,abStack_58);
         uVar9 = uVar8 + uVar2;
-        param_3 = (void *)((longlong)param_3 + 4);
+        array = (void *)((longlong)array + 4);
         uVar6 = uVar6 - 1;
         uVar8 = uVar9;
       } while (uVar6 != 0);
@@ -1623,12 +1619,12 @@ pack_buffer_packed_payload
     goto LAB_1435578f9;
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
-    if (param_2 != 0) {
+    if (count != 0) {
       do {
-        uVar7 = uint64_pack(*(ulong64 *)param_3,abStack_58);
-        (*param_4->append)(param_4,uVar7 & 0xffffffff,abStack_58);
+        uVar7 = uint64_pack(*(ulong64 *)array,abStack_58);
+        (*buffer->append)(buffer,uVar7 & 0xffffffff,abStack_58);
         uVar9 = uVar8 + (uVar7 & 0xffffffff);
-        param_3 = (void *)((longlong)param_3 + 8);
+        array = (void *)((longlong)array + 8);
         uVar6 = uVar6 - 1;
         uVar8 = uVar9;
       } while (uVar6 != 0);
@@ -1636,11 +1632,11 @@ pack_buffer_packed_payload
     break;
   case PROTOBUF_C_TYPE_SINT64:
     uVar9 = uVar7;
-    if (param_2 != 0) {
+    if (count != 0) {
       do {
-        uVar9 = *(longlong *)param_3 * 2;
+        uVar9 = *(longlong *)array * 2;
         uVar5 = ~uVar9;
-        if (-1 < *(longlong *)param_3) {
+        if (-1 < *(longlong *)array) {
           uVar5 = uVar9;
         }
         uVar2 = (uint)uVar5;
@@ -1699,9 +1695,9 @@ pack_buffer_packed_payload
             uVar2 = (int)uVar9 + 1;
           }
         }
-        (*param_4->append)(param_4,(ulonglong)uVar2,abStack_58);
+        (*buffer->append)(buffer,(ulonglong)uVar2,abStack_58);
         uVar9 = uVar8 + uVar2;
-        param_3 = (void *)((longlong)param_3 + 8);
+        array = (void *)((longlong)array + 8);
         uVar6 = uVar6 - 1;
         uVar8 = uVar9;
       } while (uVar6 != 0);
@@ -1712,14 +1708,14 @@ pack_buffer_packed_payload
   case PROTOBUF_C_TYPE_DOUBLE:
     iVar10 = 8;
 LAB_1435578f9:
-    (*param_4->append)(param_4,(ulonglong)(param_2 * iVar10),param_3);
-    uVar9 = (ulonglong)(param_2 * iVar10);
+    (*buffer->append)(buffer,(ulonglong)(count * iVar10),array);
+    uVar9 = (ulonglong)(count * iVar10);
     break;
   case PROTOBUF_C_TYPE_UINT32:
     uVar9 = uVar7;
-    if (param_2 != 0) {
+    if (count != 0) {
       do {
-        uVar2 = *(uint *)param_3;
+        uVar2 = *(uint *)array;
         lVar4 = 0;
         uVar3 = uVar2;
         if (0x7f < uVar2) {
@@ -1744,9 +1740,9 @@ LAB_1435578f9:
         }
         abStack_58[lVar4] = (byte)uVar3;
         uVar2 = (int)lVar4 + 1;
-        (*param_4->append)(param_4,(ulonglong)uVar2,abStack_58);
+        (*buffer->append)(buffer,(ulonglong)uVar2,abStack_58);
         uVar9 = uVar8 + uVar2;
-        param_3 = (void *)((longlong)param_3 + 4);
+        array = (void *)((longlong)array + 4);
         uVar6 = uVar6 - 1;
         uVar8 = uVar9;
       } while (uVar6 != 0);
@@ -1754,11 +1750,11 @@ LAB_1435578f9:
     break;
   case PROTOBUF_C_TYPE_BOOL:
     uVar9 = uVar6;
-    if (param_2 != 0) {
+    if (count != 0) {
       do {
-        abStack_58[0] = *(int *)param_3 != 0;
-        (*param_4->append)(param_4,1,abStack_58);
-        param_3 = (void *)((longlong)param_3 + 4);
+        abStack_58[0] = *(int *)array != 0;
+        (*buffer->append)(buffer,1,abStack_58);
+        array = (void *)((longlong)array + 4);
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
@@ -1772,33 +1768,32 @@ LAB_1435578f9:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl
-protobuf_c_message_pack_to_buffer(ProtobufCMessage *param_1,ProtobufCBuffer *param_2)
+ulong64 __cdecl protobuf_c_message_pack_to_buffer(ProtobufCMessage *message,ProtobufCBuffer *buffer)
 
 {
-  ProtobufCFieldDescriptor *pPVar1;
-  ProtobufCLabel PVar2;
-  ProtobufCMessageUnknownField *pPVar3;
-  ProtobufCMessage *pPVar4;
-  undefined7 uVar5;
-  undefined6 uVar6;
-  undefined5 uVar7;
-  undefined4 uVar8;
-  int iVar9;
-  uint uVar10;
+  ProtobufCFieldDescriptor *field;
+  ProtobufCLabel PVar1;
+  ProtobufCMessageUnknownField *pPVar2;
+  ProtobufCMessage *pPVar3;
+  undefined7 uVar4;
+  undefined6 uVar5;
+  undefined5 uVar6;
+  undefined4 uVar7;
+  int iVar8;
+  uint uVar9;
+  ulong64 uVar10;
   ulong64 uVar11;
   ulong64 uVar12;
-  ulong64 uVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  undefined1 uVar16;
-  ProtobufCMessageDescriptor *pPVar17;
-  undefined8 *puVar18;
-  longlong lVar19;
-  ulonglong uVar20;
-  uint uVar21;
-  void *pvVar22;
-  ulong64 uVar23;
+  ulonglong uVar13;
+  uint uVar14;
+  undefined1 uVar15;
+  ProtobufCMessageDescriptor *pPVar16;
+  undefined8 *member;
+  longlong lVar17;
+  ulonglong uVar18;
+  uint uVar19;
+  void *member_00;
+  ulong64 uVar20;
   undefined1 auStack_98 [32];
   uint local_78;
   undefined8 local_70;
@@ -1806,235 +1801,235 @@ protobuf_c_message_pack_to_buffer(ProtobufCMessage *param_1,ProtobufCBuffer *par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  uVar20 = 0;
+  uVar18 = 0;
   local_78 = 0;
-  pPVar17 = param_1->descriptor;
-  uVar23 = 0;
-  local_70 = param_1;
-  if (pPVar17->n_fields != 0) {
+  pPVar16 = message->descriptor;
+  uVar20 = 0;
+  local_70 = message;
+  if (pPVar16->n_fields != 0) {
     do {
-      pPVar1 = pPVar17->fields + uVar20;
-      PVar2 = pPVar1->label;
-      puVar18 = (undefined8 *)
-                ((longlong)&param_1->descriptor + (ulonglong)pPVar17->fields[uVar20].offset);
-      uVar14 = (ulonglong)pPVar1->quantifier_offset;
-      if (PVar2 == PROTOBUF_C_LABEL_REQUIRED) {
+      field = pPVar16->fields + uVar18;
+      PVar1 = field->label;
+      member = (undefined8 *)
+               ((longlong)&message->descriptor + (ulonglong)pPVar16->fields[uVar18].offset);
+      uVar13 = (ulonglong)field->quantifier_offset;
+      if (PVar1 == PROTOBUF_C_LABEL_REQUIRED) {
 LAB_143559a95:
-        uVar11 = required_field_pack_to_buffer(pPVar1,puVar18,param_2);
+        uVar10 = required_field_pack_to_buffer(field,member,buffer);
       }
-      else if (((PVar2 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) && ((pPVar1->flags & 4) != 0)
-              ) {
-        if (*(uint *)((longlong)&param_1->descriptor + uVar14) == pPVar1->id) {
-          if ((pPVar1->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
-            if ((void *)*puVar18 == (void *)0x0) goto LAB_143559b54;
-            if ((void *)*puVar18 == pPVar1->default_value) {
-              uVar11 = 0;
+      else if (((PVar1 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) && ((field->flags & 4) != 0))
+      {
+        if (*(uint *)((longlong)&message->descriptor + uVar13) == field->id) {
+          if ((field->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
+            if ((void *)*member == (void *)0x0) goto LAB_143559b54;
+            if ((void *)*member == field->default_value) {
+              uVar10 = 0;
               goto LAB_143559c78;
             }
           }
           goto LAB_143559a95;
         }
-        uVar11 = 0;
+        uVar10 = 0;
       }
-      else if (PVar2 == PROTOBUF_C_LABEL_OPTIONAL) {
-        if ((pPVar1->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
-          if (((void *)*puVar18 != (void *)0x0) && ((void *)*puVar18 != pPVar1->default_value))
+      else if (PVar1 == PROTOBUF_C_LABEL_OPTIONAL) {
+        if ((field->type - PROTOBUF_C_TYPE_STRING & 0xfffffffd) == 0) {
+          if (((void *)*member != (void *)0x0) && ((void *)*member != field->default_value))
           goto LAB_143559b1b;
 LAB_143559b54:
-          uVar11 = 0;
+          uVar10 = 0;
         }
-        else if (*(int *)((longlong)&param_1->descriptor + uVar14) == 0) {
-          uVar11 = 0;
+        else if (*(int *)((longlong)&message->descriptor + uVar13) == 0) {
+          uVar10 = 0;
         }
         else {
 LAB_143559b1b:
-          uVar11 = required_field_pack_to_buffer(pPVar1,puVar18,param_2);
+          uVar10 = required_field_pack_to_buffer(field,member,buffer);
         }
       }
-      else if (PVar2 == PROTOBUF_C_LABEL_NONE) {
-        iVar9 = field_is_zeroish(pPVar1,puVar18);
-        if (iVar9 == 0) goto LAB_143559a95;
-        uVar11 = 0;
+      else if (PVar1 == PROTOBUF_C_LABEL_NONE) {
+        iVar8 = field_is_zeroish(field,member);
+        if (iVar8 == 0) goto LAB_143559a95;
+        uVar10 = 0;
       }
       else {
-        uVar21 = *(uint *)((longlong)&param_1->descriptor + uVar14);
-        uVar14 = (ulonglong)uVar21;
-        pvVar22 = (void *)*puVar18;
-        if (uVar21 == 0) goto LAB_143559b54;
-        if ((pPVar1->flags & 1) == 0) {
-          uVar15 = 0;
-          uVar11 = sizeof_elt_in_repeated_array(pPVar1->type);
-          if (uVar21 != 0) {
+        uVar19 = *(uint *)((longlong)&message->descriptor + uVar13);
+        uVar13 = (ulonglong)uVar19;
+        member_00 = (void *)*member;
+        if (uVar19 == 0) goto LAB_143559b54;
+        if ((field->flags & 1) == 0) {
+          uVar14 = 0;
+          uVar10 = sizeof_elt_in_repeated_array(field->type);
+          if (uVar19 != 0) {
             do {
-              uVar12 = required_field_pack_to_buffer(pPVar1,pvVar22,param_2);
-              uVar15 = uVar15 + (int)uVar12;
-              pvVar22 = (void *)((longlong)pvVar22 + uVar11);
-              uVar14 = uVar14 - 1;
-            } while (uVar14 != 0);
+              uVar11 = required_field_pack_to_buffer(field,member_00,buffer);
+              uVar14 = uVar14 + (int)uVar11;
+              member_00 = (void *)((longlong)member_00 + uVar10);
+              uVar13 = uVar13 - 1;
+            } while (uVar13 != 0);
           }
-          uVar11 = (ulong64)uVar15;
+          uVar10 = (ulong64)uVar14;
         }
         else {
-          uVar15 = pPVar1->id;
-          if (uVar15 < 0x20000000) {
-            uVar10 = uVar15 * 8;
-            lVar19 = 0;
-            if (0x7f < uVar10) {
-              lVar19 = 1;
-              local_60[0] = (byte)uVar10 | 0x80;
-              uVar15 = uVar15 & 0x1fffffff;
-              uVar10 = uVar15 >> 4;
-              if (0x7f < uVar10) {
-                lVar19 = 2;
-                local_60[1] = (byte)uVar10 | 0x80;
-                uVar10 = uVar15 >> 0xb;
-                if (0x7f < uVar10) {
-                  lVar19 = 3;
-                  local_60[2] = (byte)uVar10 | 0x80;
-                  uVar10 = uVar15 >> 0x12;
-                  if (0x7f < uVar10) {
-                    lVar19 = 4;
-                    local_60[3] = (byte)uVar10 | 0x80;
-                    uVar10 = uVar15 >> 0x19;
+          uVar14 = field->id;
+          if (uVar14 < 0x20000000) {
+            uVar9 = uVar14 * 8;
+            lVar17 = 0;
+            if (0x7f < uVar9) {
+              lVar17 = 1;
+              local_60[0] = (byte)uVar9 | 0x80;
+              uVar14 = uVar14 & 0x1fffffff;
+              uVar9 = uVar14 >> 4;
+              if (0x7f < uVar9) {
+                lVar17 = 2;
+                local_60[1] = (byte)uVar9 | 0x80;
+                uVar9 = uVar14 >> 0xb;
+                if (0x7f < uVar9) {
+                  lVar17 = 3;
+                  local_60[2] = (byte)uVar9 | 0x80;
+                  uVar9 = uVar14 >> 0x12;
+                  if (0x7f < uVar9) {
+                    lVar17 = 4;
+                    local_60[3] = (byte)uVar9 | 0x80;
+                    uVar9 = uVar14 >> 0x19;
                   }
                 }
               }
             }
-            uVar12 = (ulong64)((int)lVar19 + 1);
-            local_60[lVar19] = (byte)uVar10;
+            uVar11 = (ulong64)((int)lVar17 + 1);
+            local_60[lVar17] = (byte)uVar9;
           }
           else {
-            uVar12 = uint64_pack((ulonglong)uVar15 << 3,local_60);
+            uVar11 = uint64_pack((ulonglong)uVar14 << 3,local_60);
           }
-          uVar11 = get_packed_payload_length(pPVar1,uVar21,pvVar22);
+          uVar10 = get_packed_payload_length(field,uVar19,member_00);
           local_60[0] = local_60[0] | 2;
-          uVar13 = uint32_pack((uint)uVar11,local_60 + uVar12);
-          (*param_2->append)(param_2,uVar12 + uVar13,local_60);
-          pack_buffer_packed_payload(pPVar1,uVar21,pvVar22,param_2);
-          uVar11 = uVar11 + uVar12 + uVar13;
+          uVar12 = uint32_pack((uint)uVar10,local_60 + uVar11);
+          (*buffer->append)(buffer,uVar11 + uVar12,local_60);
+          pack_buffer_packed_payload(field,uVar19,member_00,buffer);
+          uVar10 = uVar10 + uVar11 + uVar12;
         }
-        uVar20 = (ulonglong)local_78;
-        param_1 = local_70;
+        uVar18 = (ulonglong)local_78;
+        message = local_70;
       }
 LAB_143559c78:
-      pPVar17 = param_1->descriptor;
-      local_78 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)local_78;
-      uVar23 = uVar23 + uVar11;
-    } while (local_78 < pPVar17->n_fields);
+      pPVar16 = message->descriptor;
+      local_78 = (int)uVar18 + 1;
+      uVar18 = (ulonglong)local_78;
+      uVar20 = uVar20 + uVar10;
+    } while (local_78 < pPVar16->n_fields);
   }
-  uVar20 = 0;
-  if (param_1->n_unknown_fields != 0) {
+  uVar18 = 0;
+  if (message->n_unknown_fields != 0) {
     do {
-      pPVar4 = local_70;
-      pPVar3 = param_1->unknown_fields;
-      uVar21 = pPVar3[uVar20].tag;
-      uVar5 = local_70._1_7_;
-      uVar6 = local_70._2_6_;
-      uVar7 = local_70._3_5_;
-      uVar8 = local_70._4_4_;
-      if (uVar21 < 0x20000000) {
-        uVar15 = uVar21 * 8;
-        lVar19 = 0;
-        if (0x7f < uVar15) {
-          lVar19 = 1;
-          uVar16 = (undefined1)uVar15;
-          uVar21 = uVar21 & 0x1fffffff;
-          uVar15 = uVar21 >> 4;
-          local_70 = (ProtobufCMessage *)(CONCAT71(uVar5,uVar16) | 0x80);
-          if (0x7f < uVar15) {
-            lVar19 = 2;
-            uVar16 = (undefined1)uVar15;
-            uVar15 = uVar21 >> 0xb;
+      pPVar3 = local_70;
+      pPVar2 = message->unknown_fields;
+      uVar19 = pPVar2[uVar18].tag;
+      uVar4 = local_70._1_7_;
+      uVar5 = local_70._2_6_;
+      uVar6 = local_70._3_5_;
+      uVar7 = local_70._4_4_;
+      if (uVar19 < 0x20000000) {
+        uVar14 = uVar19 * 8;
+        lVar17 = 0;
+        if (0x7f < uVar14) {
+          lVar17 = 1;
+          uVar15 = (undefined1)uVar14;
+          uVar19 = uVar19 & 0x1fffffff;
+          uVar14 = uVar19 >> 4;
+          local_70 = (ProtobufCMessage *)(CONCAT71(uVar4,uVar15) | 0x80);
+          if (0x7f < uVar14) {
+            lVar17 = 2;
+            uVar15 = (undefined1)uVar14;
+            uVar14 = uVar19 >> 0xb;
             local_70 = (ProtobufCMessage *)
-                       (CONCAT62(uVar6,CONCAT11(uVar16,(undefined1)local_70)) | 0x8000);
-            if (0x7f < uVar15) {
-              lVar19 = 3;
-              uVar16 = (undefined1)uVar15;
-              uVar15 = uVar21 >> 0x12;
+                       (CONCAT62(uVar5,CONCAT11(uVar15,(undefined1)local_70)) | 0x8000);
+            if (0x7f < uVar14) {
+              lVar17 = 3;
+              uVar15 = (undefined1)uVar14;
+              uVar14 = uVar19 >> 0x12;
               local_70 = (ProtobufCMessage *)
-                         (CONCAT53(uVar7,CONCAT12(uVar16,(short)local_70)) | 0x800000);
-              if (0x7f < uVar15) {
-                lVar19 = 4;
+                         (CONCAT53(uVar6,CONCAT12(uVar15,(short)local_70)) | 0x800000);
+              if (0x7f < uVar14) {
+                lVar17 = 4;
                 local_70 = (ProtobufCMessage *)
-                           (CONCAT44(uVar8,CONCAT13((char)uVar15,(undefined3)local_70)) | 0x80000000
+                           (CONCAT44(uVar7,CONCAT13((char)uVar14,(undefined3)local_70)) | 0x80000000
                            );
-                uVar15 = uVar21 >> 0x19;
+                uVar14 = uVar19 >> 0x19;
               }
             }
           }
         }
-        uVar11 = (ulong64)((int)lVar19 + 1);
-        *(char *)((longlong)&local_70 + lVar19) = (char)uVar15;
-        uVar16 = (undefined1)local_70;
+        uVar10 = (ulong64)((int)lVar17 + 1);
+        *(char *)((longlong)&local_70 + lVar17) = (char)uVar14;
+        uVar15 = (undefined1)local_70;
       }
       else {
-        uVar14 = (ulonglong)uVar21 << 3;
-        uVar16 = (undefined1)uVar14;
-        uVar15 = (uint)uVar14;
-        if (uVar21 >> 0x1d == 0) {
-          lVar19 = 0;
-          if (0x7f < uVar15) {
-            lVar19 = 1;
-            uVar21 = uVar15 >> 7;
-            uVar14 = (ulonglong)uVar21;
-            local_70 = (ProtobufCMessage *)(CONCAT71(uVar5,uVar16) | 0x80);
-            if (0x7f < uVar21) {
-              lVar19 = 2;
-              uVar10 = uVar15 >> 0xe;
-              uVar14 = (ulonglong)uVar10;
+        uVar13 = (ulonglong)uVar19 << 3;
+        uVar15 = (undefined1)uVar13;
+        uVar14 = (uint)uVar13;
+        if (uVar19 >> 0x1d == 0) {
+          lVar17 = 0;
+          if (0x7f < uVar14) {
+            lVar17 = 1;
+            uVar19 = uVar14 >> 7;
+            uVar13 = (ulonglong)uVar19;
+            local_70 = (ProtobufCMessage *)(CONCAT71(uVar4,uVar15) | 0x80);
+            if (0x7f < uVar19) {
+              lVar17 = 2;
+              uVar9 = uVar14 >> 0xe;
+              uVar13 = (ulonglong)uVar9;
               local_70 = (ProtobufCMessage *)
-                         (CONCAT62(uVar6,CONCAT11((char)uVar21,(undefined1)local_70)) | 0x8000);
-              if (0x7f < uVar10) {
-                lVar19 = 3;
-                uVar21 = uVar15 >> 0x15;
-                uVar14 = (ulonglong)uVar21;
+                         (CONCAT62(uVar5,CONCAT11((char)uVar19,(undefined1)local_70)) | 0x8000);
+              if (0x7f < uVar9) {
+                lVar17 = 3;
+                uVar19 = uVar14 >> 0x15;
+                uVar13 = (ulonglong)uVar19;
                 local_70 = (ProtobufCMessage *)
-                           (CONCAT53(uVar7,CONCAT12((char)uVar10,(short)local_70)) | 0x800000);
-                if (0x7f < uVar21) {
-                  lVar19 = 4;
+                           (CONCAT53(uVar6,CONCAT12((char)uVar9,(short)local_70)) | 0x800000);
+                if (0x7f < uVar19) {
+                  lVar17 = 4;
                   local_70 = (ProtobufCMessage *)
-                             (CONCAT44(uVar8,CONCAT13((char)uVar21,(undefined3)local_70)) |
+                             (CONCAT44(uVar7,CONCAT13((char)uVar19,(undefined3)local_70)) |
                              0x80000000);
-                  uVar14 = (ulonglong)(uVar15 >> 0x1c);
+                  uVar13 = (ulonglong)(uVar14 >> 0x1c);
                 }
               }
             }
           }
-          uVar11 = (ulong64)((int)lVar19 + 1);
-          *(char *)((longlong)&local_70 + lVar19) = (char)uVar14;
-          uVar16 = (undefined1)local_70;
+          uVar10 = (ulong64)((int)lVar17 + 1);
+          *(char *)((longlong)&local_70 + lVar17) = (char)uVar13;
+          uVar15 = (undefined1)local_70;
         }
         else {
-          uVar16 = uVar16 | 0x80;
-          local_70._0_2_ = ((ushort)CONCAT61(uVar6,(char)(uVar21 >> 4)) | 0x80) << 8;
-          uVar11 = 5;
-          local_70._5_3_ = SUB83(pPVar4,5);
+          uVar15 = uVar15 | 0x80;
+          local_70._0_2_ = ((ushort)CONCAT61(uVar5,(char)(uVar19 >> 4)) | 0x80) << 8;
+          uVar10 = 5;
+          local_70._5_3_ = SUB83(pPVar3,5);
           local_70 = (ProtobufCMessage *)
                      (CONCAT35(local_70._5_3_,
-                               CONCAT14((byte)(uVar14 >> 0x18) >> 4 | (char)(uVar14 >> 0x20) << 4,
-                                        CONCAT13((char)(uVar21 >> 0x12),
-                                                 CONCAT12((char)(uVar21 >> 0xb),(short)local_70))))
+                               CONCAT14((byte)(uVar13 >> 0x18) >> 4 | (char)(uVar13 >> 0x20) << 4,
+                                        CONCAT13((char)(uVar19 >> 0x12),
+                                                 CONCAT12((char)(uVar19 >> 0xb),(short)local_70))))
                      | 0x80800000);
         }
       }
       local_70 = (ProtobufCMessage *)
-                 CONCAT71(local_70._1_7_,uVar16 | (char)pPVar3[uVar20].wire_type);
-      (*param_2->append)(param_2,uVar11,(uchar *)&local_70);
-      (*param_2->append)(param_2,pPVar3[uVar20].len,pPVar3[uVar20].data);
-      pPVar3 = pPVar3 + uVar20;
-      uVar21 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar21;
-      uVar23 = uVar23 + pPVar3->len + uVar11;
-    } while (uVar21 < param_1->n_unknown_fields);
+                 CONCAT71(local_70._1_7_,uVar15 | (char)pPVar2[uVar18].wire_type);
+      (*buffer->append)(buffer,uVar10,(uchar *)&local_70);
+      (*buffer->append)(buffer,pPVar2[uVar18].len,pPVar2[uVar18].data);
+      pPVar2 = pPVar2 + uVar18;
+      uVar19 = (int)uVar18 + 1;
+      uVar18 = (ulonglong)uVar19;
+      uVar20 = uVar20 + pPVar2->len + uVar10;
+    } while (uVar19 < message->n_unknown_fields);
   }
-  return uVar23;
+  return uVar20;
 }
 
 
 // 1435574A0  int_range_lookup  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2029)
 
-int __cdecl int_range_lookup(uint param_1,ProtobufCIntRange *param_2,int param_3)
+int __cdecl int_range_lookup(uint n_ranges,ProtobufCIntRange *ranges,int value)
 
 {
   uint uVar1;
@@ -2043,26 +2038,26 @@ int __cdecl int_range_lookup(uint param_1,ProtobufCIntRange *param_2,int param_3
   uint uVar4;
   uint uVar5;
   
-  if (param_1 != 0) {
+  if (n_ranges != 0) {
     uVar4 = 0;
-    while (uVar3 = param_1, 1 < uVar3) {
+    while (uVar3 = n_ranges, 1 < uVar3) {
       uVar1 = (uVar3 >> 1) + uVar4;
-      iVar2 = param_2[uVar1].start_value;
-      param_1 = uVar3 >> 1;
-      if (iVar2 <= param_3) {
+      iVar2 = ranges[uVar1].start_value;
+      n_ranges = uVar3 >> 1;
+      if (iVar2 <= value) {
         uVar5 = uVar1 + 1;
-        if (param_3 < (int)((param_2[uVar5].orig_index - param_2[uVar1].orig_index) + iVar2)) {
-          return param_3 + (param_2[uVar1].orig_index - iVar2);
+        if (value < (int)((ranges[uVar5].orig_index - ranges[uVar1].orig_index) + iVar2)) {
+          return value + (ranges[uVar1].orig_index - iVar2);
         }
-        param_1 = uVar3 + (uVar4 - uVar5);
+        n_ranges = uVar3 + (uVar4 - uVar5);
         uVar4 = uVar5;
       }
     }
     if (uVar3 != 0) {
-      iVar2 = param_2[uVar4].start_value;
-      if ((iVar2 <= param_3) &&
-         (param_3 < (int)((param_2[uVar4 + 1].orig_index - param_2[uVar4].orig_index) + iVar2))) {
-        return (param_2[uVar4].orig_index - iVar2) + param_3;
+      iVar2 = ranges[uVar4].start_value;
+      if ((iVar2 <= value) &&
+         (value < (int)((ranges[uVar4 + 1].orig_index - ranges[uVar4].orig_index) + iVar2))) {
+        return (ranges[uVar4].orig_index - iVar2) + value;
       }
     }
   }
@@ -2073,136 +2068,137 @@ int __cdecl int_range_lookup(uint param_1,ProtobufCIntRange *param_2,int param_3
 // 143557590  merge_messages  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2169)
 
 int __cdecl
-merge_messages(ProtobufCMessage *param_1,ProtobufCMessage *param_2,ProtobufCAllocator *param_3)
+merge_messages(ProtobufCMessage *earlier_msg,ProtobufCMessage *latter_msg,
+              ProtobufCAllocator *allocator)
 
 {
   undefined8 *puVar1;
   int *piVar2;
   int *piVar3;
   ProtobufCLabel PVar4;
-  ProtobufCType PVar5;
-  ProtobufCFieldDescriptor *pPVar6;
-  int iVar7;
-  ulong64 uVar8;
-  void *pvVar9;
-  ProtobufCFieldDescriptor *pPVar10;
-  ulonglong uVar11;
-  ProtobufCMessageDescriptor *pPVar12;
+  ProtobufCType type;
+  ProtobufCFieldDescriptor *pPVar5;
+  int iVar6;
+  ulong64 uVar7;
+  void *pvVar8;
+  ProtobufCFieldDescriptor *pPVar9;
+  ulonglong uVar10;
+  ProtobufCMessageDescriptor *pPVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  longlong *plVar15;
-  undefined8 *puVar16;
-  longlong *plVar17;
-  bool bVar18;
+  longlong *plVar14;
+  undefined8 *puVar15;
+  longlong *plVar16;
+  bool bVar17;
   uint local_res10;
   
-  pPVar12 = param_2->descriptor;
-  uVar11 = 0;
+  pPVar11 = latter_msg->descriptor;
+  uVar10 = 0;
   local_res10 = 0;
-  pPVar6 = pPVar12->fields;
-  if (pPVar12->n_fields != 0) {
+  pPVar5 = pPVar11->fields;
+  if (pPVar11->n_fields != 0) {
     do {
-      PVar4 = pPVar6[uVar11].label;
-      pPVar10 = pPVar6 + uVar11;
+      PVar4 = pPVar5[uVar10].label;
+      pPVar9 = pPVar5 + uVar10;
       if (PVar4 == PROTOBUF_C_LABEL_REPEATED) {
-        plVar15 = (longlong *)
-                  ((longlong)&param_1->descriptor + (ulonglong)pPVar10->quantifier_offset);
-        lVar13 = *plVar15;
-        puVar16 = (undefined8 *)((longlong)&param_1->descriptor + (ulonglong)pPVar10->offset);
-        plVar17 = (longlong *)
-                  ((longlong)&param_2->descriptor + (ulonglong)pPVar10->quantifier_offset);
-        puVar1 = (undefined8 *)((longlong)&param_2->descriptor + (ulonglong)pPVar10->offset);
-        if (lVar13 != 0) {
-          lVar14 = *plVar17;
-          if (lVar14 == 0) {
-            *plVar17 = lVar13;
-            *puVar1 = *puVar16;
-            *plVar15 = 0;
-            *puVar16 = 0;
+        plVar14 = (longlong *)
+                  ((longlong)&earlier_msg->descriptor + (ulonglong)pPVar9->quantifier_offset);
+        lVar12 = *plVar14;
+        puVar15 = (undefined8 *)((longlong)&earlier_msg->descriptor + (ulonglong)pPVar9->offset);
+        plVar16 = (longlong *)
+                  ((longlong)&latter_msg->descriptor + (ulonglong)pPVar9->quantifier_offset);
+        puVar1 = (undefined8 *)((longlong)&latter_msg->descriptor + (ulonglong)pPVar9->offset);
+        if (lVar12 != 0) {
+          lVar13 = *plVar16;
+          if (lVar13 == 0) {
+            *plVar16 = lVar12;
+            *puVar1 = *puVar15;
+            *plVar14 = 0;
+            *puVar15 = 0;
           }
           else {
-            uVar8 = sizeof_elt_in_repeated_array(pPVar10->type);
-            pvVar9 = (*param_3->alloc)(param_3->allocator_data,(lVar14 + lVar13) * uVar8);
-            if (pvVar9 == (void *)0x0) {
+            uVar7 = sizeof_elt_in_repeated_array(pPVar9->type);
+            pvVar8 = (*allocator->alloc)(allocator->allocator_data,(lVar13 + lVar12) * uVar7);
+            if (pvVar8 == (void *)0x0) {
               return 0;
             }
-            memcpy(pvVar9,(void *)*puVar16,*plVar15 * uVar8);
-            memcpy((void *)(*plVar15 * uVar8 + (longlong)pvVar9),(void *)*puVar1,uVar8 * *plVar17);
+            memcpy(pvVar8,(void *)*puVar15,*plVar14 * uVar7);
+            memcpy((void *)(*plVar14 * uVar7 + (longlong)pvVar8),(void *)*puVar1,uVar7 * *plVar16);
             if ((void *)*puVar1 != (void *)0x0) {
-              (*param_3->free)(param_3->allocator_data,(void *)*puVar1);
+              (*allocator->free)(allocator->allocator_data,(void *)*puVar1);
             }
-            if ((void *)*puVar16 != (void *)0x0) {
-              (*param_3->free)(param_3->allocator_data,(void *)*puVar16);
+            if ((void *)*puVar15 != (void *)0x0) {
+              (*allocator->free)(allocator->allocator_data,(void *)*puVar15);
             }
-            uVar11 = (ulonglong)local_res10;
-            *puVar1 = pvVar9;
-            *plVar17 = *plVar17 + *plVar15;
-            *plVar15 = 0;
-            *puVar16 = 0;
+            uVar10 = (ulonglong)local_res10;
+            *puVar1 = pvVar8;
+            *plVar16 = *plVar16 + *plVar14;
+            *plVar14 = 0;
+            *puVar15 = 0;
           }
         }
       }
       else if ((PVar4 - PROTOBUF_C_LABEL_OPTIONAL & 0xfffffffd) == 0) {
-        piVar2 = (int *)((longlong)&param_1->descriptor + (ulonglong)pPVar10->quantifier_offset);
-        piVar3 = (int *)((longlong)&param_2->descriptor + (ulonglong)pPVar10->quantifier_offset);
-        if ((pPVar10->flags & 4) != 0) {
+        piVar2 = (int *)((longlong)&earlier_msg->descriptor + (ulonglong)pPVar9->quantifier_offset);
+        piVar3 = (int *)((longlong)&latter_msg->descriptor + (ulonglong)pPVar9->quantifier_offset);
+        if ((pPVar9->flags & 4) != 0) {
           if (*piVar3 != 0) goto LAB_1435577c5;
-          iVar7 = int_range_lookup(pPVar12->n_field_ranges,pPVar12->field_ranges,*piVar2);
-          if (iVar7 < 0) {
+          iVar6 = int_range_lookup(pPVar11->n_field_ranges,pPVar11->field_ranges,*piVar2);
+          if (iVar6 < 0) {
             return 0;
           }
-          pPVar10 = pPVar12->fields + iVar7;
+          pPVar9 = pPVar11->fields + iVar6;
         }
-        PVar5 = pPVar10->type;
-        plVar17 = (longlong *)((longlong)&param_1->descriptor + (ulonglong)pPVar10->offset);
-        pvVar9 = pPVar10->default_value;
-        plVar15 = (longlong *)((longlong)&param_2->descriptor + (ulonglong)pPVar10->offset);
-        if (PVar5 == PROTOBUF_C_TYPE_STRING) {
-          if ((void *)*plVar17 != pvVar9) {
-            bVar18 = (void *)*plVar15 == pvVar9;
+        type = pPVar9->type;
+        plVar16 = (longlong *)((longlong)&earlier_msg->descriptor + (ulonglong)pPVar9->offset);
+        pvVar8 = pPVar9->default_value;
+        plVar14 = (longlong *)((longlong)&latter_msg->descriptor + (ulonglong)pPVar9->offset);
+        if (type == PROTOBUF_C_TYPE_STRING) {
+          if ((void *)*plVar16 != pvVar8) {
+            bVar17 = (void *)*plVar14 == pvVar8;
 LAB_143557787:
-            if (bVar18) {
+            if (bVar17) {
 LAB_143557789:
-              uVar8 = sizeof_elt_in_repeated_array(PVar5);
-              memcpy(plVar15,plVar17,uVar8);
-              memset(plVar17,0,uVar8);
-              if (pPVar10->quantifier_offset != 0) {
+              uVar7 = sizeof_elt_in_repeated_array(type);
+              memcpy(plVar14,plVar16,uVar7);
+              memset(plVar16,0,uVar7);
+              if (pPVar9->quantifier_offset != 0) {
                 *piVar3 = *piVar2;
                 *piVar2 = 0;
               }
             }
           }
         }
-        else if (PVar5 == PROTOBUF_C_TYPE_BYTES) {
-          if ((plVar17[1] != 0) &&
-             ((pvVar9 == (void *)0x0 || (plVar17[1] != *(longlong *)((longlong)pvVar9 + 8))))) {
-            if (plVar15[1] == 0) goto LAB_143557789;
-            if (pvVar9 != (void *)0x0) {
-              bVar18 = plVar15[1] == *(longlong *)((longlong)pvVar9 + 8);
+        else if (type == PROTOBUF_C_TYPE_BYTES) {
+          if ((plVar16[1] != 0) &&
+             ((pvVar8 == (void *)0x0 || (plVar16[1] != *(longlong *)((longlong)pvVar8 + 8))))) {
+            if (plVar14[1] == 0) goto LAB_143557789;
+            if (pvVar8 != (void *)0x0) {
+              bVar17 = plVar14[1] == *(longlong *)((longlong)pvVar8 + 8);
               goto LAB_143557787;
             }
           }
         }
-        else if (PVar5 == PROTOBUF_C_TYPE_MESSAGE) {
-          if ((ProtobufCMessage *)*plVar17 != (ProtobufCMessage *)0x0) {
-            if ((ProtobufCMessage *)*plVar15 == (ProtobufCMessage *)0x0) goto LAB_143557789;
-            iVar7 = merge_messages((ProtobufCMessage *)*plVar17,(ProtobufCMessage *)*plVar15,param_3
-                                  );
-            if (iVar7 == 0) {
+        else if (type == PROTOBUF_C_TYPE_MESSAGE) {
+          if ((ProtobufCMessage *)*plVar16 != (ProtobufCMessage *)0x0) {
+            if ((ProtobufCMessage *)*plVar14 == (ProtobufCMessage *)0x0) goto LAB_143557789;
+            iVar6 = merge_messages((ProtobufCMessage *)*plVar16,(ProtobufCMessage *)*plVar14,
+                                   allocator);
+            if (iVar6 == 0) {
               return 0;
             }
           }
         }
         else if (*piVar2 != 0) {
-          bVar18 = *piVar3 == 0;
+          bVar17 = *piVar3 == 0;
           goto LAB_143557787;
         }
       }
 LAB_1435577c5:
-      pPVar12 = param_2->descriptor;
-      local_res10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)local_res10;
-    } while (local_res10 < pPVar12->n_fields);
+      pPVar11 = latter_msg->descriptor;
+      local_res10 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)local_res10;
+    } while (local_res10 < pPVar11->n_fields);
   }
   return 1;
 }
@@ -2210,16 +2206,16 @@ LAB_1435577c5:
 
 // 143558B30  parse_uint32  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2393)
 
-uint __cdecl parse_uint32(uint param_1,uchar *param_2)
+uint __cdecl parse_uint32(uint len,uchar *data)
 
 {
   uint uVar1;
   
-  uVar1 = *param_2 & 0x7f;
-  if ((((1 < param_1) && (uVar1 = uVar1 | (param_2[1] & 0x7f) << 7, 2 < param_1)) &&
-      (uVar1 = uVar1 | (param_2[2] & 0x7f) << 0xe, 3 < param_1)) &&
-     (uVar1 = uVar1 | (param_2[3] & 0x7f) << 0x15, 4 < param_1)) {
-    return (uint)param_2[4] << 0x1c | uVar1;
+  uVar1 = *data & 0x7f;
+  if ((((1 < len) && (uVar1 = uVar1 | (data[1] & 0x7f) << 7, 2 < len)) &&
+      (uVar1 = uVar1 | (data[2] & 0x7f) << 0xe, 3 < len)) &&
+     (uVar1 = uVar1 | (data[3] & 0x7f) << 0x15, 4 < len)) {
+    return (uint)data[4] << 0x1c | uVar1;
   }
   return uVar1;
 }
@@ -2227,16 +2223,16 @@ uint __cdecl parse_uint32(uint param_1,uchar *param_2)
 
 // 143557E50  parse_int32  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2411)
 
-uint __cdecl parse_int32(uint param_1,uchar *param_2)
+uint __cdecl parse_int32(uint len,uchar *data)
 
 {
   uint uVar1;
   
-  uVar1 = *param_2 & 0x7f;
-  if ((((1 < param_1) && (uVar1 = uVar1 | (param_2[1] & 0x7f) << 7, 2 < param_1)) &&
-      (uVar1 = uVar1 | (param_2[2] & 0x7f) << 0xe, 3 < param_1)) &&
-     (uVar1 = uVar1 | (param_2[3] & 0x7f) << 0x15, 4 < param_1)) {
-    return (uint)param_2[4] << 0x1c | uVar1;
+  uVar1 = *data & 0x7f;
+  if ((((1 < len) && (uVar1 = uVar1 | (data[1] & 0x7f) << 7, 2 < len)) &&
+      (uVar1 = uVar1 | (data[2] & 0x7f) << 0xe, 3 < len)) &&
+     (uVar1 = uVar1 | (data[3] & 0x7f) << 0x15, 4 < len)) {
+    return (uint)data[4] << 0x1c | uVar1;
   }
   return uVar1;
 }
@@ -2244,7 +2240,7 @@ uint __cdecl parse_int32(uint param_1,uchar *param_2)
 
 // 143558BA0  parse_uint64  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2441)
 
-ulong64 __cdecl parse_uint64(uint param_1,uchar *param_2)
+ulong64 __cdecl parse_uint64(uint len,uchar *data)
 
 {
   byte bVar1;
@@ -2255,21 +2251,21 @@ ulong64 __cdecl parse_uint64(uint param_1,uchar *param_2)
   byte *pbVar6;
   ulonglong uVar7;
   
-  if (param_1 < 5) {
-    uVar4 = *param_2 & 0x7f;
-    if ((((1 < param_1) && (uVar4 = uVar4 | (param_2[1] & 0x7f) << 7, 2 < param_1)) &&
-        (uVar4 = uVar4 | (param_2[2] & 0x7f) << 0xe, 3 < param_1)) &&
-       (uVar4 = uVar4 | (param_2[3] & 0x7f) << 0x15, 4 < param_1)) {
-      uVar4 = uVar4 | (uint)param_2[4] << 0x1c;
+  if (len < 5) {
+    uVar4 = *data & 0x7f;
+    if ((((1 < len) && (uVar4 = uVar4 | (data[1] & 0x7f) << 7, 2 < len)) &&
+        (uVar4 = uVar4 | (data[2] & 0x7f) << 0xe, 3 < len)) &&
+       (uVar4 = uVar4 | (data[3] & 0x7f) << 0x15, 4 < len)) {
+      uVar4 = uVar4 | (uint)data[4] << 0x1c;
     }
     return (ulonglong)uVar4;
   }
   bVar3 = 0x1c;
-  uVar5 = (((ulonglong)(param_2[3] & 0x7f) << 7 | (ulonglong)(param_2[2] & 0x7f)) << 7 |
-          (ulonglong)(param_2[1] & 0x7f)) << 7 | (ulonglong)(*param_2 & 0x7f);
-  if (4 < param_1) {
-    pbVar6 = param_2 + 4;
-    uVar7 = (ulonglong)(param_1 - 4);
+  uVar5 = (((ulonglong)(data[3] & 0x7f) << 7 | (ulonglong)(data[2] & 0x7f)) << 7 |
+          (ulonglong)(data[1] & 0x7f)) << 7 | (ulonglong)(*data & 0x7f);
+  if (4 < len) {
+    pbVar6 = data + 4;
+    uVar7 = (ulonglong)(len - 4);
     do {
       bVar1 = *pbVar6;
       pbVar6 = pbVar6 + 1;
@@ -2286,7 +2282,9 @@ ulong64 __cdecl parse_uint64(uint param_1,uchar *param_2)
 // 143558740  parse_required_member  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2496)
 
 int __cdecl
-parse_required_member(_ScannedMember *param_1,void *param_2,ProtobufCAllocator *param_3,int param_4)
+parse_required_member
+          (_ScannedMember *scanned_member,void *member,ProtobufCAllocator *allocator,int maybe_clear
+          )
 
 {
   uchar uVar1;
@@ -2297,34 +2295,34 @@ parse_required_member(_ScannedMember *param_1,void *param_2,ProtobufCAllocator *
   int iVar6;
   ulong64 uVar7;
   void *pvVar8;
-  ProtobufCMessage *pPVar9;
-  undefined4 uVar10;
-  ulonglong uVar11;
-  ProtobufCMessage *pPVar12;
-  uint uVar13;
-  byte *pbVar14;
+  ProtobufCMessage *latter_msg;
+  undefined4 uVar9;
+  ulonglong uVar10;
+  ProtobufCMessage *earlier_msg;
+  uint uVar11;
+  byte *data;
   
-  pPVar3 = param_1->field;
-  uVar13 = (uint)param_1->len;
-  pbVar14 = param_1->data;
-  uVar1 = param_1->wire_type;
+  pPVar3 = scanned_member->field;
+  uVar11 = (uint)scanned_member->len;
+  data = scanned_member->data;
+  uVar1 = scanned_member->wire_type;
   switch(pPVar3->type) {
   case PROTOBUF_C_TYPE_INT32:
   case PROTOBUF_C_TYPE_ENUM:
     if (uVar1 == '\0') {
-      uVar13 = parse_int32(uVar13,pbVar14);
-      *(uint *)param_2 = uVar13;
+      uVar11 = parse_int32(uVar11,data);
+      *(uint *)member = uVar11;
       return 1;
     }
     break;
   case PROTOBUF_C_TYPE_SINT32:
     if (uVar1 == '\0') {
-      uVar5 = parse_uint32(uVar13,pbVar14);
-      uVar13 = uVar5 >> 1;
+      uVar5 = parse_uint32(uVar11,data);
+      uVar11 = uVar5 >> 1;
       if ((uVar5 & 1) != 0) {
-        uVar13 = -(uVar5 >> 1) - 1;
+        uVar11 = -(uVar5 >> 1) - 1;
       }
-      *(uint *)param_2 = uVar13;
+      *(uint *)member = uVar11;
       return 1;
     }
     break;
@@ -2332,26 +2330,26 @@ parse_required_member(_ScannedMember *param_1,void *param_2,ProtobufCAllocator *
   case PROTOBUF_C_TYPE_FIXED32:
   case PROTOBUF_C_TYPE_FLOAT:
     if (uVar1 == '\x05') {
-      *(undefined4 *)param_2 = *(undefined4 *)pbVar14;
+      *(undefined4 *)member = *(undefined4 *)data;
       return 1;
     }
     break;
   case PROTOBUF_C_TYPE_INT64:
   case PROTOBUF_C_TYPE_UINT64:
     if (uVar1 == '\0') {
-      uVar7 = parse_uint64(uVar13,pbVar14);
-      *(ulong64 *)param_2 = uVar7;
+      uVar7 = parse_uint64(uVar11,data);
+      *(ulong64 *)member = uVar7;
       return 1;
     }
     break;
   case PROTOBUF_C_TYPE_SINT64:
     if (uVar1 == '\0') {
-      uVar7 = parse_uint64(uVar13,pbVar14);
-      uVar11 = uVar7 >> 1;
+      uVar7 = parse_uint64(uVar11,data);
+      uVar10 = uVar7 >> 1;
       if ((uVar7 & 1) != 0) {
-        uVar11 = -(uVar7 >> 1) - 1;
+        uVar10 = -(uVar7 >> 1) - 1;
       }
-      *(ulonglong *)param_2 = uVar11;
+      *(ulonglong *)member = uVar10;
       return 1;
     }
     break;
@@ -2359,69 +2357,69 @@ parse_required_member(_ScannedMember *param_1,void *param_2,ProtobufCAllocator *
   case PROTOBUF_C_TYPE_FIXED64:
   case PROTOBUF_C_TYPE_DOUBLE:
     if (uVar1 == '\x01') {
-      *(undefined8 *)param_2 = *(undefined8 *)pbVar14;
+      *(undefined8 *)member = *(undefined8 *)data;
       return 1;
     }
     break;
   case PROTOBUF_C_TYPE_UINT32:
     if (uVar1 == '\0') {
-      uVar13 = parse_uint32(uVar13,pbVar14);
-      *(uint *)param_2 = uVar13;
+      uVar11 = parse_uint32(uVar11,data);
+      *(uint *)member = uVar11;
       return 1;
     }
     break;
   case PROTOBUF_C_TYPE_BOOL:
-    uVar10 = 0;
+    uVar9 = 0;
     uVar5 = 0;
-    if (uVar13 != 0) {
-      while ((*pbVar14 & 0x7f) == 0) {
+    if (uVar11 != 0) {
+      while ((*data & 0x7f) == 0) {
         uVar5 = uVar5 + 1;
-        pbVar14 = pbVar14 + 1;
-        if (uVar13 <= uVar5) {
-          *(undefined4 *)param_2 = 0;
+        data = data + 1;
+        if (uVar11 <= uVar5) {
+          *(undefined4 *)member = 0;
           return 1;
         }
       }
-      uVar10 = 1;
+      uVar9 = 1;
     }
-    *(undefined4 *)param_2 = uVar10;
+    *(undefined4 *)member = uVar9;
     return 1;
   case PROTOBUF_C_TYPE_STRING:
-    bVar2 = param_1->length_prefix_len;
+    bVar2 = scanned_member->length_prefix_len;
     if (uVar1 == '\x02') {
-      if (((param_4 != 0) && (pvVar8 = *(void **)param_2, pvVar8 != (void *)0x0)) &&
+      if (((maybe_clear != 0) && (pvVar8 = *(void **)member, pvVar8 != (void *)0x0)) &&
          (pvVar8 != pPVar3->default_value)) {
-        (*param_3->free)(param_3->allocator_data,pvVar8);
+        (*allocator->free)(allocator->allocator_data,pvVar8);
       }
-      uVar13 = uVar13 - bVar2;
-      pvVar8 = (*param_3->alloc)(param_3->allocator_data,(ulonglong)(uVar13 + 1));
-      *(void **)param_2 = pvVar8;
+      uVar11 = uVar11 - bVar2;
+      pvVar8 = (*allocator->alloc)(allocator->allocator_data,(ulonglong)(uVar11 + 1));
+      *(void **)member = pvVar8;
       if (pvVar8 != (void *)0x0) {
-        memcpy(pvVar8,pbVar14 + bVar2,(ulonglong)uVar13);
-        *(undefined1 *)((ulonglong)uVar13 + *(longlong *)param_2) = 0;
+        memcpy(pvVar8,data + bVar2,(ulonglong)uVar11);
+        *(undefined1 *)((ulonglong)uVar11 + *(longlong *)member) = 0;
         return 1;
       }
     }
     break;
   case PROTOBUF_C_TYPE_BYTES:
-    bVar2 = param_1->length_prefix_len;
+    bVar2 = scanned_member->length_prefix_len;
     if (uVar1 == '\x02') {
-      if (((param_4 != 0) && (pvVar8 = *(void **)((longlong)param_2 + 8), pvVar8 != (void *)0x0)) &&
-         ((pPVar3->default_value == (void *)0x0 ||
-          (pvVar8 != *(void **)((longlong)pPVar3->default_value + 8))))) {
-        (*param_3->free)(param_3->allocator_data,pvVar8);
+      if (((maybe_clear != 0) && (pvVar8 = *(void **)((longlong)member + 8), pvVar8 != (void *)0x0))
+         && ((pPVar3->default_value == (void *)0x0 ||
+             (pvVar8 != *(void **)((longlong)pPVar3->default_value + 8))))) {
+        (*allocator->free)(allocator->allocator_data,pvVar8);
       }
-      uVar13 = uVar13 - bVar2;
-      if (uVar13 == 0) {
-        *(undefined8 *)param_2 = 0;
-        *(undefined8 *)((longlong)param_2 + 8) = 0;
+      uVar11 = uVar11 - bVar2;
+      if (uVar11 == 0) {
+        *(undefined8 *)member = 0;
+        *(undefined8 *)((longlong)member + 8) = 0;
         return 1;
       }
-      pvVar8 = (*param_3->alloc)(param_3->allocator_data,(ulonglong)uVar13);
-      *(void **)((longlong)param_2 + 8) = pvVar8;
+      pvVar8 = (*allocator->alloc)(allocator->allocator_data,(ulonglong)uVar11);
+      *(void **)((longlong)member + 8) = pvVar8;
       if (pvVar8 != (void *)0x0) {
-        memcpy(pvVar8,pbVar14 + bVar2,(ulonglong)uVar13);
-        *(ulonglong *)param_2 = (ulonglong)uVar13;
+        memcpy(pvVar8,data + bVar2,(ulonglong)uVar11);
+        *(ulonglong *)member = (ulonglong)uVar11;
         return 1;
       }
     }
@@ -2430,21 +2428,21 @@ parse_required_member(_ScannedMember *param_1,void *param_2,ProtobufCAllocator *
     iVar6 = 1;
     if (uVar1 == '\x02') {
       pPVar4 = pPVar3->default_value;
-      pPVar9 = protobuf_c_message_unpack
-                         (pPVar3->descriptor,param_3,
-                          (ulonglong)(uVar13 - param_1->length_prefix_len),
-                          pbVar14 + param_1->length_prefix_len);
-      if (((param_4 != 0) &&
-          (pPVar12 = *(ProtobufCMessage **)param_2, pPVar12 != (ProtobufCMessage *)0x0)) &&
-         (pPVar12 != pPVar4)) {
-        if (pPVar9 != (ProtobufCMessage *)0x0) {
-          iVar6 = merge_messages(pPVar12,pPVar9,param_3);
-          pPVar12 = *(ProtobufCMessage **)param_2;
+      latter_msg = protobuf_c_message_unpack
+                             (pPVar3->descriptor,allocator,
+                              (ulonglong)(uVar11 - scanned_member->length_prefix_len),
+                              data + scanned_member->length_prefix_len);
+      if (((maybe_clear != 0) &&
+          (earlier_msg = *(ProtobufCMessage **)member, earlier_msg != (ProtobufCMessage *)0x0)) &&
+         (earlier_msg != pPVar4)) {
+        if (latter_msg != (ProtobufCMessage *)0x0) {
+          iVar6 = merge_messages(earlier_msg,latter_msg,allocator);
+          earlier_msg = *(ProtobufCMessage **)member;
         }
-        protobuf_c_message_free_unpacked(pPVar12,param_3);
+        protobuf_c_message_free_unpacked(earlier_msg,allocator);
       }
-      *(ProtobufCMessage **)param_2 = pPVar9;
-      if ((pPVar9 != (ProtobufCMessage *)0x0) && (iVar6 != 0)) {
+      *(ProtobufCMessage **)member = latter_msg;
+      if ((latter_msg != (ProtobufCMessage *)0x0) && (iVar6 != 0)) {
         return 1;
       }
     }
@@ -2456,27 +2454,27 @@ parse_required_member(_ScannedMember *param_1,void *param_2,ProtobufCAllocator *
 // 1435581E0  parse_packed_repeated_member  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2739)
 
 int __cdecl
-parse_packed_repeated_member(_ScannedMember *param_1,void *param_2,ProtobufCMessage *param_3)
+parse_packed_repeated_member(_ScannedMember *scanned_member,void *member,ProtobufCMessage *message)
 
 {
-  ProtobufCType PVar1;
-  int iVar2;
-  longlong lVar3;
-  undefined8 *puVar4;
+  ProtobufCType type;
+  int iVar1;
+  longlong lVar2;
+  undefined8 *puVar3;
   
-  puVar4 = (undefined8 *)
-           ((longlong)&param_3->descriptor + (ulonglong)param_1->field->quantifier_offset);
-  PVar1 = param_1->field->type;
-  lVar3 = (longlong)(int)PVar1;
-  sizeof_elt_in_repeated_array(PVar1);
-  if ((uint)lVar3 < 0xe) {
+  puVar3 = (undefined8 *)
+           ((longlong)&message->descriptor + (ulonglong)scanned_member->field->quantifier_offset);
+  type = scanned_member->field->type;
+  lVar2 = (longlong)(int)type;
+  sizeof_elt_in_repeated_array(type);
+  if ((uint)lVar2 < 0xe) {
                     /* WARNING: Could not recover jumptable at 0x00014355825f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    iVar2 = (*(code *)(switchD_14300e9b1::caseD_2.e_magic + *(uint *)(&DAT_1435585e8 + lVar3 * 4)))
-                      (switchD_14300e9b1::caseD_2.e_magic + *(uint *)(&DAT_1435585e8 + lVar3 * 4));
-    return iVar2;
+    iVar1 = (*(code *)(switchD_14300e9b1::caseD_2.e_magic + *(uint *)(&DAT_1435585e8 + lVar2 * 4)))
+                      (switchD_14300e9b1::caseD_2.e_magic + *(uint *)(&DAT_1435585e8 + lVar2 * 4));
+    return iVar1;
   }
-  *puVar4 = *puVar4;
+  *puVar3 = *puVar3;
   return 1;
 }
 
@@ -2484,60 +2482,60 @@ parse_packed_repeated_member(_ScannedMember *param_1,void *param_2,ProtobufCMess
 // 143557EC0  parse_member  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:2876)
 
 int __cdecl
-parse_member(_ScannedMember *param_1,ProtobufCMessage *param_2,ProtobufCAllocator *param_3)
+parse_member(_ScannedMember *scanned_member,ProtobufCMessage *message,ProtobufCAllocator *allocator)
 
 {
   ProtobufCMessageUnknownField *pPVar1;
   ProtobufCLabel PVar2;
   uint uVar3;
   ProtobufCMessageDescriptor *pPVar4;
-  ProtobufCMessage *pPVar5;
-  int iVar6;
+  ProtobufCMessage *message_00;
+  int iVar5;
   uchar *_Dst;
-  ulong64 uVar7;
-  void *pvVar8;
-  longlong *plVar9;
-  ProtobufCType PVar10;
-  ProtobufCFieldDescriptor *pPVar11;
-  bool bVar12;
+  ulong64 uVar6;
+  void *pvVar7;
+  longlong *plVar8;
+  ProtobufCType type;
+  ProtobufCFieldDescriptor *pPVar9;
+  bool bVar10;
   
-  pPVar11 = param_1->field;
-  if (pPVar11 == (ProtobufCFieldDescriptor *)0x0) {
-    pPVar1 = param_2->unknown_fields + param_2->n_unknown_fields;
-    param_2->n_unknown_fields = param_2->n_unknown_fields + 1;
-    pPVar1->tag = param_1->tag;
-    pPVar1->wire_type = (uint)param_1->wire_type;
-    pPVar1->len = param_1->len;
-    _Dst = (*param_3->alloc)(param_3->allocator_data,param_1->len);
+  pPVar9 = scanned_member->field;
+  if (pPVar9 == (ProtobufCFieldDescriptor *)0x0) {
+    pPVar1 = message->unknown_fields + message->n_unknown_fields;
+    message->n_unknown_fields = message->n_unknown_fields + 1;
+    pPVar1->tag = scanned_member->tag;
+    pPVar1->wire_type = (uint)scanned_member->wire_type;
+    pPVar1->len = scanned_member->len;
+    _Dst = (*allocator->alloc)(allocator->allocator_data,scanned_member->len);
     pPVar1->data = _Dst;
     if (_Dst == (uchar *)0x0) {
       return 0;
     }
-    memcpy(_Dst,param_1->data,pPVar1->len);
+    memcpy(_Dst,scanned_member->data,pPVar1->len);
     return 1;
   }
-  PVar2 = pPVar11->label;
-  plVar9 = (longlong *)((longlong)&param_2->descriptor + (ulonglong)pPVar11->offset);
+  PVar2 = pPVar9->label;
+  plVar8 = (longlong *)((longlong)&message->descriptor + (ulonglong)pPVar9->offset);
   if (PVar2 == PROTOBUF_C_LABEL_REQUIRED) {
-    iVar6 = parse_required_member(param_1,plVar9,param_3,1);
-    return iVar6;
+    iVar5 = parse_required_member(scanned_member,plVar8,allocator,1);
+    return iVar5;
   }
   if (PVar2 != PROTOBUF_C_LABEL_OPTIONAL) {
     if (PVar2 == PROTOBUF_C_LABEL_REPEATED) {
-      if ((param_1->wire_type == '\x02') &&
-         (((pPVar11->flags & 1) != 0 || (2 < pPVar11->type - PROTOBUF_C_TYPE_STRING)))) {
-        iVar6 = parse_packed_repeated_member(param_1,plVar9,param_2);
-        return iVar6;
+      if ((scanned_member->wire_type == '\x02') &&
+         (((pPVar9->flags & 1) != 0 || (2 < pPVar9->type - PROTOBUF_C_TYPE_STRING)))) {
+        iVar5 = parse_packed_repeated_member(scanned_member,plVar8,message);
+        return iVar5;
       }
-      uVar3 = pPVar11->quantifier_offset;
-      uVar7 = sizeof_elt_in_repeated_array(pPVar11->type);
-      iVar6 = parse_required_member
-                        (param_1,(void *)(*(longlong *)
-                                           ((longlong)&param_2->descriptor + (ulonglong)uVar3) *
-                                          uVar7 + *plVar9),param_3,0);
-      if (iVar6 != 0) {
-        plVar9 = (longlong *)((longlong)&param_2->descriptor + (ulonglong)uVar3);
-        *plVar9 = *plVar9 + 1;
+      uVar3 = pPVar9->quantifier_offset;
+      uVar6 = sizeof_elt_in_repeated_array(pPVar9->type);
+      iVar5 = parse_required_member
+                        (scanned_member,
+                         (void *)(*(longlong *)((longlong)&message->descriptor + (ulonglong)uVar3) *
+                                  uVar6 + *plVar8),allocator,0);
+      if (iVar5 != 0) {
+        plVar8 = (longlong *)((longlong)&message->descriptor + (ulonglong)uVar3);
+        *plVar8 = *plVar8 + 1;
         return 1;
       }
       return 0;
@@ -2546,61 +2544,61 @@ parse_member(_ScannedMember *param_1,ProtobufCMessage *param_2,ProtobufCAllocato
       return 0;
     }
   }
-  if ((pPVar11->flags & 4) == 0) {
-    iVar6 = parse_required_member(param_1,plVar9,param_3,1);
-    if (iVar6 != 0) {
-      uVar3 = param_1->field->quantifier_offset;
+  if ((pPVar9->flags & 4) == 0) {
+    iVar5 = parse_required_member(scanned_member,plVar8,allocator,1);
+    if (iVar5 != 0) {
+      uVar3 = scanned_member->field->quantifier_offset;
       if (uVar3 != 0) {
-        *(undefined4 *)((longlong)&param_2->descriptor + (ulonglong)uVar3) = 1;
+        *(undefined4 *)((longlong)&message->descriptor + (ulonglong)uVar3) = 1;
       }
       return 1;
     }
     return 0;
   }
-  uVar3 = pPVar11->quantifier_offset;
-  iVar6 = *(int *)((longlong)&param_2->descriptor + (ulonglong)uVar3);
-  if (iVar6 == 0) goto LAB_1435580ad;
-  pPVar4 = param_2->descriptor;
-  iVar6 = int_range_lookup(pPVar4->n_field_ranges,pPVar4->field_ranges,iVar6);
-  if (iVar6 < 0) {
+  uVar3 = pPVar9->quantifier_offset;
+  iVar5 = *(int *)((longlong)&message->descriptor + (ulonglong)uVar3);
+  if (iVar5 == 0) goto LAB_1435580ad;
+  pPVar4 = message->descriptor;
+  iVar5 = int_range_lookup(pPVar4->n_field_ranges,pPVar4->field_ranges,iVar5);
+  if (iVar5 < 0) {
     return 0;
   }
-  PVar10 = pPVar4->fields[iVar6].type;
-  pPVar11 = pPVar4->fields + iVar6;
-  uVar7 = sizeof_elt_in_repeated_array(PVar10);
-  if (PVar10 == PROTOBUF_C_TYPE_STRING) {
-    pvVar8 = (void *)*plVar9;
-    if (pvVar8 != (void *)0x0) {
-      bVar12 = pvVar8 == pPVar11->default_value;
+  type = pPVar4->fields[iVar5].type;
+  pPVar9 = pPVar4->fields + iVar5;
+  uVar6 = sizeof_elt_in_repeated_array(type);
+  if (type == PROTOBUF_C_TYPE_STRING) {
+    pvVar7 = (void *)*plVar8;
+    if (pvVar7 != (void *)0x0) {
+      bVar10 = pvVar7 == pPVar9->default_value;
 LAB_143558097:
-      if (!bVar12) {
+      if (!bVar10) {
 LAB_143558099:
-        (*param_3->free)(param_3->allocator_data,pvVar8);
+        (*allocator->free)(allocator->allocator_data,pvVar7);
       }
     }
   }
-  else if (PVar10 == PROTOBUF_C_TYPE_BYTES) {
-    pvVar8 = (void *)plVar9[1];
-    if (pvVar8 != (void *)0x0) {
-      if (pPVar11->default_value != (void *)0x0) {
-        bVar12 = pvVar8 == *(void **)((longlong)pPVar11->default_value + 8);
+  else if (type == PROTOBUF_C_TYPE_BYTES) {
+    pvVar7 = (void *)plVar8[1];
+    if (pvVar7 != (void *)0x0) {
+      if (pPVar9->default_value != (void *)0x0) {
+        bVar10 = pvVar7 == *(void **)((longlong)pPVar9->default_value + 8);
         goto LAB_143558097;
       }
       goto LAB_143558099;
     }
   }
-  else if (((PVar10 == PROTOBUF_C_TYPE_MESSAGE) &&
-           (pPVar5 = (ProtobufCMessage *)*plVar9, pPVar5 != (ProtobufCMessage *)0x0)) &&
-          (pPVar5 != pPVar11->default_value)) {
-    protobuf_c_message_free_unpacked(pPVar5,param_3);
+  else if (((type == PROTOBUF_C_TYPE_MESSAGE) &&
+           (message_00 = (ProtobufCMessage *)*plVar8, message_00 != (ProtobufCMessage *)0x0)) &&
+          (message_00 != pPVar9->default_value)) {
+    protobuf_c_message_free_unpacked(message_00,allocator);
   }
-  memset(plVar9,0,uVar7);
+  memset(plVar8,0,uVar6);
 LAB_1435580ad:
-  iVar6 = parse_required_member(param_1,plVar9,param_3,1);
-  if (iVar6 == 0) {
+  iVar5 = parse_required_member(scanned_member,plVar8,allocator,1);
+  if (iVar5 == 0) {
     return 0;
   }
-  *(uint *)((longlong)&param_2->descriptor + (ulonglong)uVar3) = param_1->tag;
+  *(uint *)((longlong)&message->descriptor + (ulonglong)uVar3) = scanned_member->tag;
   return 1;
 }
 
@@ -2613,8 +2611,7 @@ LAB_1435580ad:
 
 ProtobufCMessage * __cdecl
 protobuf_c_message_unpack
-          (ProtobufCMessageDescriptor *param_1,ProtobufCAllocator *param_2,ulong64 param_3,
-          uchar *param_4)
+          (ProtobufCMessageDescriptor *desc,ProtobufCAllocator *allocator,ulong64 len,uchar *data)
 
 {
   uint uVar1;
@@ -2625,7 +2622,7 @@ protobuf_c_message_unpack
   uint uVar6;
   uint uVar7;
   int iVar8;
-  ProtobufCMessage *_Dst;
+  ProtobufCMessage *message;
   ProtobufCMessage *pPVar9;
   undefined1 *puVar10;
   ulonglong uVar11;
@@ -2640,11 +2637,11 @@ protobuf_c_message_unpack
   byte bVar20;
   byte *pbVar21;
   longlong *plVar22;
-  ProtobufCAllocator *pPVar23;
-  ulonglong uVar24;
-  undefined1 **ppuVar25;
-  ulonglong uVar26;
-  bool bVar27;
+  ProtobufCAllocator *allocator_00;
+  ulonglong uVar23;
+  undefined1 **ppuVar24;
+  ulonglong uVar25;
+  bool bVar26;
   undefined1 auStack_398 [32];
   uint local_378;
   uint local_374;
@@ -2668,46 +2665,47 @@ protobuf_c_message_unpack
   
   local_58.unknown_fields =
        (ProtobufCMessageUnknownField *)(__security_cookie ^ (ulonglong)auStack_398);
-  local_348 = param_1->fields;
+  local_348 = desc->fields;
   uVar7 = 0;
   local_378 = 0;
   local_374 = 0;
-  pPVar23 = &protobuf_c__allocator;
-  if (param_2 != (ProtobufCAllocator *)0x0) {
-    pPVar23 = param_2;
+  allocator_00 = &protobuf_c__allocator;
+  if (allocator != (ProtobufCAllocator *)0x0) {
+    allocator_00 = allocator;
   }
   local_350 = 0;
   local_368 = &local_58;
   local_360 = 0;
   local_370 = 0;
-  local_358 = param_4;
-  _Dst = (*pPVar23->alloc)(pPVar23->allocator_data,param_1->sizeof_message);
-  if (_Dst == (ProtobufCMessage *)0x0) {
+  local_358 = data;
+  message = (*allocator_00->alloc)(allocator_00->allocator_data,desc->sizeof_message);
+  if (message == (ProtobufCMessage *)0x0) {
     return (ProtobufCMessage *)0x0;
   }
   local_318[0] = local_258;
-  uVar26 = 1;
-  uVar6 = param_1->n_fields + 7 >> 3;
+  uVar25 = 1;
+  uVar6 = desc->n_fields + 7 >> 3;
   if (uVar6 < 0x11) {
     pPVar9 = &local_58;
   }
   else {
-    pPVar9 = (*pPVar23->alloc)(pPVar23->allocator_data,(ulonglong)uVar6);
+    pPVar9 = (*allocator_00->alloc)(allocator_00->allocator_data,(ulonglong)uVar6);
     local_368 = pPVar9;
     if (pPVar9 == (ProtobufCMessage *)0x0) goto LAB_14355a025;
     local_370 = 1;
   }
   memset(pPVar9,0,(ulonglong)uVar6);
-  if (param_1->message_init == (_func___cdecl_void_ProtobufCMessage_ptr *)0x0) {
-    memset(_Dst,0,param_1->sizeof_message);
+  if (desc->message_init == (_func___cdecl_void_ProtobufCMessage_ptr *)0x0) {
+    memset(message,0,desc->sizeof_message);
     uVar18 = 0;
-    _Dst->descriptor = param_1;
-    if (param_1->n_fields != 0) {
+    message->descriptor = desc;
+    if (desc->n_fields != 0) {
       do {
-        pPVar17 = param_1->fields;
+        pPVar17 = desc->fields;
         puVar2 = pPVar17[uVar18].default_value;
         if ((puVar2 != (undefined8 *)0x0) && (pPVar17[uVar18].label != PROTOBUF_C_LABEL_REPEATED)) {
-          puVar19 = (undefined8 *)((longlong)&_Dst->descriptor + (ulonglong)pPVar17[uVar18].offset);
+          puVar19 = (undefined8 *)
+                    ((longlong)&message->descriptor + (ulonglong)pPVar17[uVar18].offset);
           switch(pPVar17[uVar18].type) {
           case PROTOBUF_C_TYPE_INT32:
           case PROTOBUF_C_TYPE_SINT32:
@@ -2739,24 +2737,24 @@ protobuf_c_message_unpack
         }
         uVar6 = (int)uVar18 + 1;
         uVar18 = (ulonglong)uVar6;
-      } while (uVar6 < param_1->n_fields);
+      } while (uVar6 < desc->n_fields);
     }
   }
   else {
-    (*param_1->message_init)(_Dst);
+    (*desc->message_init)(message);
   }
-  while (param_3 != 0) {
-    uVar7 = (uint)param_3;
+  while (len != 0) {
+    uVar7 = (uint)len;
     bVar20 = 4;
-    if (5 < param_3) {
+    if (5 < len) {
       uVar7 = 5;
     }
-    bVar3 = *param_4;
+    bVar3 = *data;
     local_35c = bVar3 & 7;
     uVar6 = bVar3 >> 3 & 0xf;
     if ((char)bVar3 < '\0') {
       uVar15 = 1;
-      pbVar21 = param_4;
+      pbVar21 = data;
       if (uVar7 < 2) goto switchD_14355a45b_default;
       while( true ) {
         bVar3 = pbVar21[1];
@@ -2769,16 +2767,16 @@ protobuf_c_message_unpack
         bVar20 = bVar20 + 7;
         if (uVar7 <= uVar1) goto switchD_14355a45b_default;
       }
-      uVar6 = uVar6 | (uint)param_4[uVar15] << (bVar20 & 0x1f);
+      uVar6 = uVar6 | (uint)data[uVar15] << (bVar20 & 0x1f);
       if (uVar1 == 0) goto switchD_14355a45b_default;
     }
     else {
       uVar18 = 1;
     }
     if ((local_348 == (ProtobufCFieldDescriptor *)0x0) || (local_348->id != uVar6)) {
-      uVar7 = int_range_lookup(param_1->n_field_ranges,param_1->field_ranges,uVar6);
+      uVar7 = int_range_lookup(desc->n_field_ranges,desc->field_ranges,uVar6);
       if (-1 < (int)uVar7) {
-        local_348 = param_1->fields + (int)uVar7;
+        local_348 = desc->fields + (int)uVar7;
         local_360 = uVar7;
         goto LAB_14355a235;
       }
@@ -2794,7 +2792,7 @@ LAB_14355a235:
         *pbVar21 = *pbVar21 | (byte)(1 << (local_360 & 7));
       }
     }
-    uVar24 = param_3 - uVar18;
+    uVar23 = len - uVar18;
     local_358 = local_358 + uVar18;
     uVar18 = 0;
     uStack_33c = (undefined1)local_35c;
@@ -2804,8 +2802,8 @@ LAB_14355a235:
     pbStack_328 = local_358;
     if (local_35c == 0) {
       uVar7 = 10;
-      if (uVar24 < 10) {
-        uVar7 = (uint)uVar24;
+      if (uVar23 < 10) {
+        uVar7 = (uint)uVar23;
       }
       uVar6 = 0;
       pbVar21 = local_358;
@@ -2820,13 +2818,13 @@ LAB_14355a235:
       uVar16 = (ulonglong)(uVar6 + 1);
     }
     else if (local_35c == 1) {
-      if (uVar24 < 8) goto switchD_14355a45b_default;
+      if (uVar23 < 8) goto switchD_14355a45b_default;
       uVar16 = 8;
     }
     else if (local_35c == 2) {
       uVar7 = 5;
-      if (uVar24 < 5) {
-        uVar7 = (uint)uVar24;
+      if (uVar23 < 5) {
+        uVar7 = (uint)uVar23;
       }
       uVar15 = 0;
       bVar20 = 0;
@@ -2846,12 +2844,12 @@ LAB_14355a235:
       uVar6 = uVar6 + 1;
       uVar18 = (ulonglong)uVar6;
       uVar16 = (ulonglong)(uVar6 + uVar15);
-      if ((uVar24 < uVar16) || (uStack_330 = uVar16, uVar6 + uVar15 == 0))
+      if ((uVar23 < uVar16) || (uStack_330 = uVar16, uVar6 + uVar15 == 0))
       goto switchD_14355a45b_default;
       uStack_33b = (undefined1)uVar6;
     }
     else {
-      if ((local_35c != 5) || (uVar24 < 4)) goto switchD_14355a45b_default;
+      if ((local_35c != 5) || (uVar23 < 4)) goto switchD_14355a45b_default;
       uVar16 = 4;
     }
     uVar14 = (ulonglong)local_378;
@@ -2861,7 +2859,7 @@ LAB_14355a235:
       local_374 = 0;
       if (local_378 == 0x16) goto switchD_14355a45b_default;
       local_378 = local_378 + 1;
-      puVar10 = (*pPVar23->alloc)(pPVar23->allocator_data,0x20L << (cVar4 + 5U & 0x3f));
+      puVar10 = (*allocator_00->alloc)(allocator_00->allocator_data,0x20L << (cVar4 + 5U & 0x3f));
       uVar14 = (ulonglong)local_378;
       local_318[uVar14] = puVar10;
       if (puVar10 == (undefined1 *)0x0) goto switchD_14355a45b_default;
@@ -2875,7 +2873,8 @@ LAB_14355a235:
     puVar2[3] = pbStack_328;
     if ((pPVar17 != (ProtobufCFieldDescriptor *)0x0) &&
        (pPVar17->label == PROTOBUF_C_LABEL_REPEATED)) {
-      plVar22 = (longlong *)((longlong)&_Dst->descriptor + (ulonglong)pPVar17->quantifier_offset);
+      plVar22 = (longlong *)((longlong)&message->descriptor + (ulonglong)pPVar17->quantifier_offset)
+      ;
       if ((local_35c == 2) &&
          (((pPVar17->flags & 1) != 0 || (2 < pPVar17->type - PROTOBUF_C_TYPE_STRING)))) {
         uVar14 = uVar16 - (uVar18 & 0xff);
@@ -2916,15 +2915,15 @@ LAB_14355a235:
           break;
         default:
 switchD_14355a45b_default:
-          (*pPVar23->free)(pPVar23->allocator_data,_Dst);
+          (*allocator_00->free)(allocator_00->allocator_data,message);
           uVar7 = local_378;
           if (local_378 != 0) {
             do {
-              if (local_318[uVar26] != (undefined1 *)0x0) {
-                (*pPVar23->free)(pPVar23->allocator_data,local_318[uVar26]);
+              if (local_318[uVar25] != (undefined1 *)0x0) {
+                (*allocator_00->free)(allocator_00->allocator_data,local_318[uVar25]);
               }
-              uVar6 = (int)uVar26 + 1;
-              uVar26 = (ulonglong)uVar6;
+              uVar6 = (int)uVar25 + 1;
+              uVar25 = (ulonglong)uVar6;
             } while (uVar6 <= uVar7);
           }
           if (local_370 == 0) {
@@ -2933,7 +2932,7 @@ switchD_14355a45b_default:
           if (local_368 == (ProtobufCMessage *)0x0) {
             return (ProtobufCMessage *)0x0;
           }
-          (*pPVar23->free)(pPVar23->allocator_data,local_368);
+          (*allocator_00->free)(allocator_00->allocator_data,local_368);
           return (ProtobufCMessage *)0x0;
         }
       }
@@ -2941,20 +2940,20 @@ switchD_14355a45b_default:
         *plVar22 = *plVar22 + 1;
       }
     }
-    param_4 = local_358 + uVar16;
+    data = local_358 + uVar16;
     uVar7 = local_378;
-    local_358 = param_4;
-    param_3 = uVar24 - uVar16;
+    local_358 = data;
+    len = uVar23 - uVar16;
   }
-  uVar6 = param_1->n_fields;
-  uVar24 = 0;
-  uVar18 = uVar24;
+  uVar6 = desc->n_fields;
+  uVar23 = 0;
+  uVar18 = uVar23;
   if (uVar6 != 0) {
     do {
-      pPVar17 = param_1->fields;
+      pPVar17 = desc->fields;
       iVar8 = (int)uVar18;
       if (pPVar17[uVar18].label == PROTOBUF_C_LABEL_REPEATED) {
-        uVar16 = uVar24;
+        uVar16 = uVar23;
         switch(pPVar17[uVar18].type) {
         case PROTOBUF_C_TYPE_INT32:
         case PROTOBUF_C_TYPE_SINT32:
@@ -2980,26 +2979,27 @@ switchD_14355a45b_default:
           uVar16 = 0x10;
         }
         uVar14 = *(ulonglong *)
-                  ((longlong)&_Dst->descriptor + (ulonglong)pPVar17[uVar18].quantifier_offset);
+                  ((longlong)&message->descriptor + (ulonglong)pPVar17[uVar18].quantifier_offset);
         if (uVar14 != 0) {
           *(undefined8 *)
-           ((longlong)&_Dst->descriptor + (ulonglong)pPVar17[uVar18].quantifier_offset) = 0;
-          pvVar12 = (*pPVar23->alloc)(pPVar23->allocator_data,(uVar14 & 0xffffffff) * uVar16);
+           ((longlong)&message->descriptor + (ulonglong)pPVar17[uVar18].quantifier_offset) = 0;
+          pvVar12 = (*allocator_00->alloc)
+                              (allocator_00->allocator_data,(uVar14 & 0xffffffff) * uVar16);
           if (pvVar12 == (void *)0x0) {
             uVar6 = iVar8 + 1;
-            if (uVar6 < param_1->n_fields) {
+            if (uVar6 < desc->n_fields) {
               do {
-                if (param_1->fields[uVar6].label == PROTOBUF_C_LABEL_REPEATED) {
+                if (desc->fields[uVar6].label == PROTOBUF_C_LABEL_REPEATED) {
                   *(undefined8 *)
-                   ((longlong)&_Dst->descriptor +
-                   (ulonglong)param_1->fields[uVar6].quantifier_offset) = 0;
+                   ((longlong)&message->descriptor +
+                   (ulonglong)desc->fields[uVar6].quantifier_offset) = 0;
                 }
                 uVar6 = uVar6 + 1;
-              } while (uVar6 < param_1->n_fields);
+              } while (uVar6 < desc->n_fields);
             }
             goto LAB_14355a6f6;
           }
-          *(void **)((longlong)&_Dst->descriptor + (ulonglong)pPVar17[uVar18].offset) = pvVar12;
+          *(void **)((longlong)&message->descriptor + (ulonglong)pPVar17[uVar18].offset) = pvVar12;
         }
       }
       else if (((pPVar17[uVar18].label == PROTOBUF_C_LABEL_REQUIRED) &&
@@ -3009,88 +3009,89 @@ switchD_14355a45b_default:
         uVar15 = iVar8 + 1;
         if (uVar15 < uVar6) {
           do {
-            if (param_1->fields[uVar15].label == PROTOBUF_C_LABEL_REPEATED) {
+            if (desc->fields[uVar15].label == PROTOBUF_C_LABEL_REPEATED) {
               *(undefined8 *)
-               ((longlong)&_Dst->descriptor + (ulonglong)param_1->fields[uVar15].quantifier_offset)
+               ((longlong)&message->descriptor + (ulonglong)desc->fields[uVar15].quantifier_offset)
                    = 0;
             }
             uVar15 = uVar15 + 1;
-          } while (uVar15 < param_1->n_fields);
+          } while (uVar15 < desc->n_fields);
         }
         goto LAB_14355a6f6;
       }
-      uVar6 = param_1->n_fields;
+      uVar6 = desc->n_fields;
       uVar18 = (ulonglong)(iVar8 + 1U);
     } while (iVar8 + 1U < uVar6);
   }
   if (local_350 != 0) {
-    pPVar13 = (*pPVar23->alloc)(pPVar23->allocator_data,local_350 * 0x18);
-    _Dst->unknown_fields = pPVar13;
+    pPVar13 = (*allocator_00->alloc)(allocator_00->allocator_data,local_350 * 0x18);
+    message->unknown_fields = pPVar13;
     if (pPVar13 == (ProtobufCMessageUnknownField *)0x0) {
 LAB_14355a6f6:
       pPVar9 = local_368;
-      protobuf_c_message_free_unpacked(_Dst,pPVar23);
+      protobuf_c_message_free_unpacked(message,allocator_00);
       if (uVar7 != 0) {
         do {
-          if (local_318[uVar26] != (undefined1 *)0x0) {
-            (*pPVar23->free)(pPVar23->allocator_data,local_318[uVar26]);
+          if (local_318[uVar25] != (undefined1 *)0x0) {
+            (*allocator_00->free)(allocator_00->allocator_data,local_318[uVar25]);
           }
-          uVar6 = (int)uVar26 + 1;
-          uVar26 = (ulonglong)uVar6;
+          uVar6 = (int)uVar25 + 1;
+          uVar25 = (ulonglong)uVar6;
         } while (uVar6 <= uVar7);
       }
       if (local_370 == 0) {
         return (ProtobufCMessage *)0x0;
       }
-      _Dst = pPVar9;
+      message = pPVar9;
       if (pPVar9 == (ProtobufCMessage *)0x0) {
         return (ProtobufCMessage *)0x0;
       }
 LAB_14355a025:
-      (*pPVar23->free)(pPVar23->allocator_data,_Dst);
+      (*allocator_00->free)(allocator_00->allocator_data,message);
       return (ProtobufCMessage *)0x0;
     }
   }
-  bVar27 = local_378 == 0;
-  ppuVar25 = local_318;
+  bVar26 = local_378 == 0;
+  ppuVar24 = local_318;
   do {
     uVar6 = local_374;
-    if (!bVar27) {
-      uVar6 = 1 << ((char)uVar24 + 4U & 0x1f);
+    if (!bVar26) {
+      uVar6 = 1 << ((char)uVar23 + 4U & 0x1f);
     }
-    puVar10 = *ppuVar25;
+    puVar10 = *ppuVar24;
     uVar15 = 0;
     if (uVar6 != 0) {
       do {
-        iVar8 = parse_member((_ScannedMember *)(puVar10 + (ulonglong)uVar15 * 0x20),_Dst,pPVar23);
+        iVar8 = parse_member((_ScannedMember *)(puVar10 + (ulonglong)uVar15 * 0x20),message,
+                             allocator_00);
         uVar7 = local_378;
         if (iVar8 == 0) goto LAB_14355a6f6;
         uVar15 = uVar15 + 1;
       } while (uVar15 < uVar6);
     }
     uVar7 = local_378;
-    uVar6 = (int)uVar24 + 1;
-    uVar24 = (ulonglong)uVar6;
-    ppuVar25 = ppuVar25 + 1;
-    bVar27 = uVar6 == local_378;
+    uVar6 = (int)uVar23 + 1;
+    uVar23 = (ulonglong)uVar6;
+    ppuVar24 = ppuVar24 + 1;
+    bVar26 = uVar6 == local_378;
     if (local_378 < uVar6) {
       if (local_378 != 0) {
         do {
-          if (local_318[uVar26] != (undefined1 *)0x0) {
-            (*pPVar23->free)(pPVar23->allocator_data,local_318[uVar26]);
+          if (local_318[uVar25] != (undefined1 *)0x0) {
+            (*allocator_00->free)(allocator_00->allocator_data,local_318[uVar25]);
           }
-          uVar6 = (int)uVar26 + 1;
-          uVar26 = (ulonglong)uVar6;
+          uVar6 = (int)uVar25 + 1;
+          uVar25 = (ulonglong)uVar6;
         } while (uVar6 <= uVar7);
       }
       if (local_370 != 0) {
         if (local_368 != (ProtobufCMessage *)0x0) {
-          (*pPVar23->free)(pPVar23->allocator_data,local_368);
-          return _Dst;
+          (*allocator_00->free)(allocator_00->allocator_data,local_368);
+          return message;
         }
-        return _Dst;
+        return message;
       }
-      return _Dst;
+      return message;
     }
   } while( true );
 }
@@ -3098,7 +3099,8 @@ LAB_14355a025:
 
 // 143559380  protobuf_c_message_free_unpacked  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3311)
 
-void __cdecl protobuf_c_message_free_unpacked(ProtobufCMessage *param_1,ProtobufCAllocator *param_2)
+void __cdecl
+protobuf_c_message_free_unpacked(ProtobufCMessage *message,ProtobufCAllocator *allocator)
 
 {
   ProtobufCType PVar1;
@@ -3106,129 +3108,130 @@ void __cdecl protobuf_c_message_free_unpacked(ProtobufCMessage *param_1,Protobuf
   ProtobufCFieldDescriptor *pPVar3;
   ulonglong uVar4;
   void *pvVar5;
-  ProtobufCMessage *pPVar6;
-  uchar *puVar7;
-  void *pvVar8;
-  ProtobufCAllocator *pPVar9;
-  ulonglong uVar10;
+  ProtobufCMessage *message_00;
+  uchar *puVar6;
+  void *pvVar7;
+  ProtobufCAllocator *allocator_00;
+  ulonglong uVar8;
+  ulonglong uVar9;
+  uint uVar10;
   ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  bool bVar14;
+  bool bVar12;
   
-  if (param_1 != (ProtobufCMessage *)0x0) {
-    pPVar9 = &protobuf_c__allocator;
-    if (param_2 != (ProtobufCAllocator *)0x0) {
-      pPVar9 = param_2;
+  if (message != (ProtobufCMessage *)0x0) {
+    allocator_00 = &protobuf_c__allocator;
+    if (allocator != (ProtobufCAllocator *)0x0) {
+      allocator_00 = allocator;
     }
-    uVar10 = 0;
-    pPVar2 = param_1->descriptor;
-    param_1->descriptor = (ProtobufCMessageDescriptor *)0x0;
-    uVar13 = uVar10;
+    uVar8 = 0;
+    pPVar2 = message->descriptor;
+    message->descriptor = (ProtobufCMessageDescriptor *)0x0;
+    uVar11 = uVar8;
     if (pPVar2->n_fields != 0) {
       do {
         pPVar3 = pPVar2->fields;
-        if (((pPVar3[uVar13].flags & 4) == 0) ||
-           (pPVar3[uVar13].id ==
-            *(uint *)((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar13].quantifier_offset))
+        if (((pPVar3[uVar11].flags & 4) == 0) ||
+           (pPVar3[uVar11].id ==
+            *(uint *)((longlong)&message->descriptor + (ulonglong)pPVar3[uVar11].quantifier_offset))
            ) {
-          if (pPVar3[uVar13].label == PROTOBUF_C_LABEL_REPEATED) {
+          if (pPVar3[uVar11].label == PROTOBUF_C_LABEL_REPEATED) {
             uVar4 = *(ulonglong *)
-                     ((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar13].quantifier_offset);
-            pvVar8 = *(void **)((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar13].offset);
-            if (pvVar8 != (void *)0x0) {
-              PVar1 = pPVar3[uVar13].type;
+                     ((longlong)&message->descriptor + (ulonglong)pPVar3[uVar11].quantifier_offset);
+            pvVar7 = *(void **)((longlong)&message->descriptor + (ulonglong)pPVar3[uVar11].offset);
+            if (pvVar7 != (void *)0x0) {
+              PVar1 = pPVar3[uVar11].type;
               if (PVar1 == PROTOBUF_C_TYPE_STRING) {
-                uVar11 = uVar10;
+                uVar9 = uVar8;
                 if (uVar4 != 0) {
                   do {
-                    pvVar5 = *(void **)((longlong)pvVar8 + uVar11 * 8);
+                    pvVar5 = *(void **)((longlong)pvVar7 + uVar9 * 8);
                     if (pvVar5 != (void *)0x0) {
-                      (*pPVar9->free)(pPVar9->allocator_data,pvVar5);
+                      (*allocator_00->free)(allocator_00->allocator_data,pvVar5);
                     }
-                    uVar11 = (ulonglong)((int)uVar11 + 1);
-                  } while (uVar11 < uVar4);
-                  (*pPVar9->free)(pPVar9->allocator_data,pvVar8);
+                    uVar9 = (ulonglong)((int)uVar9 + 1);
+                  } while (uVar9 < uVar4);
+                  (*allocator_00->free)(allocator_00->allocator_data,pvVar7);
                   goto LAB_14355952e;
                 }
               }
               else if (PVar1 == PROTOBUF_C_TYPE_BYTES) {
-                uVar11 = uVar10;
+                uVar9 = uVar8;
                 if (uVar4 != 0) {
                   do {
-                    pvVar5 = *(void **)((longlong)pvVar8 + uVar11 * 0x10 + 8);
+                    pvVar5 = *(void **)((longlong)pvVar7 + uVar9 * 0x10 + 8);
                     if (pvVar5 != (void *)0x0) {
-                      (*pPVar9->free)(pPVar9->allocator_data,pvVar5);
+                      (*allocator_00->free)(allocator_00->allocator_data,pvVar5);
                     }
-                    uVar11 = (ulonglong)((int)uVar11 + 1);
-                  } while (uVar11 < uVar4);
-                  (*pPVar9->free)(pPVar9->allocator_data,pvVar8);
+                    uVar9 = (ulonglong)((int)uVar9 + 1);
+                  } while (uVar9 < uVar4);
+                  (*allocator_00->free)(allocator_00->allocator_data,pvVar7);
                   goto LAB_14355952e;
                 }
               }
-              else if ((PVar1 == PROTOBUF_C_TYPE_MESSAGE) && (uVar11 = uVar10, uVar4 != 0)) {
+              else if ((PVar1 == PROTOBUF_C_TYPE_MESSAGE) && (uVar9 = uVar8, uVar4 != 0)) {
                 do {
                   protobuf_c_message_free_unpacked
-                            (*(ProtobufCMessage **)((longlong)pvVar8 + uVar11 * 8),pPVar9);
-                  uVar11 = (ulonglong)((int)uVar11 + 1);
-                } while (uVar11 < uVar4);
+                            (*(ProtobufCMessage **)((longlong)pvVar7 + uVar9 * 8),allocator_00);
+                  uVar9 = (ulonglong)((int)uVar9 + 1);
+                } while (uVar9 < uVar4);
               }
-              (*pPVar9->free)(pPVar9->allocator_data,pvVar8);
+              (*allocator_00->free)(allocator_00->allocator_data,pvVar7);
             }
           }
           else {
-            PVar1 = pPVar3[uVar13].type;
+            PVar1 = pPVar3[uVar11].type;
             if (PVar1 == PROTOBUF_C_TYPE_STRING) {
-              pvVar8 = *(void **)((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar13].offset)
+              pvVar7 = *(void **)((longlong)&message->descriptor + (ulonglong)pPVar3[uVar11].offset)
               ;
-              if (pvVar8 != (void *)0x0) {
-                bVar14 = pvVar8 == pPVar3[uVar13].default_value;
+              if (pvVar7 != (void *)0x0) {
+                bVar12 = pvVar7 == pPVar3[uVar11].default_value;
 LAB_143559501:
-                if (!bVar14) {
+                if (!bVar12) {
 LAB_143559503:
-                  (*pPVar9->free)(pPVar9->allocator_data,pvVar8);
+                  (*allocator_00->free)(allocator_00->allocator_data,pvVar7);
                 }
               }
             }
             else if (PVar1 == PROTOBUF_C_TYPE_BYTES) {
-              pvVar8 = *(void **)((longlong)&param_1->n_unknown_fields +
-                                 (ulonglong)pPVar3[uVar13].offset);
-              if (pvVar8 != (void *)0x0) {
-                if (pPVar3[uVar13].default_value != (void *)0x0) {
-                  bVar14 = *(void **)((longlong)pPVar3[uVar13].default_value + 8) == pvVar8;
+              pvVar7 = *(void **)((longlong)&message->n_unknown_fields +
+                                 (ulonglong)pPVar3[uVar11].offset);
+              if (pvVar7 != (void *)0x0) {
+                if (pPVar3[uVar11].default_value != (void *)0x0) {
+                  bVar12 = *(void **)((longlong)pPVar3[uVar11].default_value + 8) == pvVar7;
                   goto LAB_143559501;
                 }
                 goto LAB_143559503;
               }
             }
             else if (((PVar1 == PROTOBUF_C_TYPE_MESSAGE) &&
-                     (pPVar6 = *(ProtobufCMessage **)
-                                ((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar13].offset),
-                     pPVar6 != (ProtobufCMessage *)0x0)) && (pPVar6 != pPVar3[uVar13].default_value)
-                    ) {
-              protobuf_c_message_free_unpacked(pPVar6,pPVar9);
+                     (message_00 = *(ProtobufCMessage **)
+                                    ((longlong)&message->descriptor +
+                                    (ulonglong)pPVar3[uVar11].offset),
+                     message_00 != (ProtobufCMessage *)0x0)) &&
+                    (message_00 != pPVar3[uVar11].default_value)) {
+              protobuf_c_message_free_unpacked(message_00,allocator_00);
             }
           }
         }
 LAB_14355952e:
-        uVar12 = (int)uVar13 + 1;
-        uVar13 = (ulonglong)uVar12;
-      } while (uVar12 < pPVar2->n_fields);
+        uVar10 = (int)uVar11 + 1;
+        uVar11 = (ulonglong)uVar10;
+      } while (uVar10 < pPVar2->n_fields);
     }
-    if (param_1->n_unknown_fields != 0) {
+    if (message->n_unknown_fields != 0) {
       do {
-        puVar7 = param_1->unknown_fields[uVar10].data;
-        if (puVar7 != (uchar *)0x0) {
-          (*pPVar9->free)(pPVar9->allocator_data,puVar7);
+        puVar6 = message->unknown_fields[uVar8].data;
+        if (puVar6 != (uchar *)0x0) {
+          (*allocator_00->free)(allocator_00->allocator_data,puVar6);
         }
-        uVar12 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar12;
-      } while (uVar12 < param_1->n_unknown_fields);
+        uVar10 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar10;
+      } while (uVar10 < message->n_unknown_fields);
     }
-    if (param_1->unknown_fields != (ProtobufCMessageUnknownField *)0x0) {
-      (*pPVar9->free)(pPVar9->allocator_data,param_1->unknown_fields);
+    if (message->unknown_fields != (ProtobufCMessageUnknownField *)0x0) {
+      (*allocator_00->free)(allocator_00->allocator_data,message->unknown_fields);
     }
-    (*pPVar9->free)(pPVar9->allocator_data,param_1);
+    (*allocator_00->free)(allocator_00->allocator_data,message);
   }
   return;
 }
@@ -3236,19 +3239,19 @@ LAB_14355952e:
 
 // 143559810  protobuf_c_message_init  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3400)
 
-void __cdecl protobuf_c_message_init(ProtobufCMessageDescriptor *param_1,void *param_2)
+void __cdecl protobuf_c_message_init(ProtobufCMessageDescriptor *descriptor,void *message)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143559816. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->message_init)(param_2);
+  (*descriptor->message_init)(message);
   return;
 }
 
 
 // 143558FE0  protobuf_c_message_check  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3406)
 
-int __cdecl protobuf_c_message_check(ProtobufCMessage *param_1)
+int __cdecl protobuf_c_message_check(ProtobufCMessage *message)
 
 {
   ProtobufCType PVar1;
@@ -3264,8 +3267,8 @@ int __cdecl protobuf_c_message_check(ProtobufCMessage *param_1)
   ulonglong uVar11;
   bool bVar12;
   
-  if (((param_1 == (ProtobufCMessage *)0x0) ||
-      (pPVar9 = param_1->descriptor, pPVar9 == (ProtobufCMessageDescriptor *)0x0)) ||
+  if (((message == (ProtobufCMessage *)0x0) ||
+      (pPVar9 = message->descriptor, pPVar9 == (ProtobufCMessageDescriptor *)0x0)) ||
      (pPVar9->magic != 0x28aaeef9)) {
 LAB_14355915e:
     iVar6 = 0;
@@ -3277,10 +3280,10 @@ LAB_14355915e:
         pPVar3 = pPVar9->fields;
         PVar1 = pPVar3[uVar11].type;
         PVar2 = pPVar3[uVar11].label;
-        plVar8 = (longlong *)((longlong)&param_1->descriptor + (ulonglong)pPVar3[uVar11].offset);
+        plVar8 = (longlong *)((longlong)&message->descriptor + (ulonglong)pPVar3[uVar11].offset);
         if (PVar2 == PROTOBUF_C_LABEL_REPEATED) {
           uVar10 = pPVar3[uVar11].quantifier_offset;
-          uVar4 = *(ulonglong *)((longlong)&param_1->descriptor + (ulonglong)uVar10);
+          uVar4 = *(ulonglong *)((longlong)&message->descriptor + (ulonglong)uVar10);
           if ((uVar4 != 0) && (*plVar8 == 0)) goto LAB_14355915e;
           if (PVar1 == PROTOBUF_C_TYPE_MESSAGE) {
             lVar5 = *plVar8;
@@ -3290,7 +3293,7 @@ LAB_14355915e:
                 iVar6 = protobuf_c_message_check(*(ProtobufCMessage **)(lVar5 + uVar7 * 8));
                 if (iVar6 == 0) goto LAB_14355915e;
                 uVar7 = (ulonglong)((int)uVar7 + 1);
-              } while (uVar7 < *(ulonglong *)((longlong)&param_1->descriptor + (ulonglong)uVar10));
+              } while (uVar7 < *(ulonglong *)((longlong)&message->descriptor + (ulonglong)uVar10));
             }
           }
           else if (PVar1 == PROTOBUF_C_TYPE_STRING) {
@@ -3334,13 +3337,13 @@ LAB_143559147:
         }
         else if (((PVar1 == PROTOBUF_C_TYPE_BYTES) &&
                  ((PVar2 == PROTOBUF_C_LABEL_REQUIRED ||
-                  (*(int *)((longlong)&param_1->descriptor +
+                  (*(int *)((longlong)&message->descriptor +
                            (ulonglong)pPVar3[uVar11].quantifier_offset) == 1)))) && (*plVar8 != 0))
         {
           bVar12 = plVar8[1] == 0;
           goto LAB_143559147;
         }
-        pPVar9 = param_1->descriptor;
+        pPVar9 = message->descriptor;
         uVar10 = (int)uVar11 + 1;
         uVar11 = (ulonglong)uVar10;
       } while (uVar10 < pPVar9->n_fields);
@@ -3355,13 +3358,13 @@ LAB_143559147:
 
 void __cdecl
 protobuf_c_service_invoke_internal
-          (ProtobufCService *param_1,uint param_2,ProtobufCMessage *param_3,
-          _func___cdecl_void_ProtobufCMessage_ptr_void_ptr *param_4,void *param_5)
+          (ProtobufCService *service,uint method_index,ProtobufCMessage *input,
+          _func___cdecl_void_ProtobufCMessage_ptr_void_ptr *closure,void *closure_data)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014355abd6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*(code *)(&param_1[1].descriptor)[param_2])(param_1,param_3,param_4,param_5);
+  (*(code *)(&service[1].descriptor)[method_index])(service,input,closure,closure_data);
   return;
 }
 
@@ -3370,26 +3373,26 @@ protobuf_c_service_invoke_internal
 
 void __cdecl
 protobuf_c_service_generated_init
-          (ProtobufCService *param_1,ProtobufCServiceDescriptor *param_2,
-          _func___cdecl_void_ProtobufCService_ptr *param_3)
+          (ProtobufCService *service,ProtobufCServiceDescriptor *descriptor,
+          _func___cdecl_void_ProtobufCService_ptr *destroy)
 
 {
-  param_1->descriptor = param_2;
-  param_1->destroy = param_3;
-  param_1->invoke = protobuf_c_service_invoke_internal;
-  memset(param_1 + 1,0,(ulonglong)param_2->n_methods << 3);
+  service->descriptor = descriptor;
+  service->destroy = destroy;
+  service->invoke = protobuf_c_service_invoke_internal;
+  memset(service + 1,0,(ulonglong)descriptor->n_methods << 3);
   return;
 }
 
 
 // 14355AB80  protobuf_c_service_destroy  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3528)
 
-void __cdecl protobuf_c_service_destroy(ProtobufCService *param_1)
+void __cdecl protobuf_c_service_destroy(ProtobufCService *service)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014355ab80. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->destroy)(param_1);
+  (*service->destroy)(service);
   return;
 }
 
@@ -3397,7 +3400,7 @@ void __cdecl protobuf_c_service_destroy(ProtobufCService *param_1)
 // 143558EA0  protobuf_c_enum_descriptor_get_value_by_name  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3537)
 
 ProtobufCEnumValue * __cdecl
-protobuf_c_enum_descriptor_get_value_by_name(ProtobufCEnumDescriptor *param_1,char *param_2)
+protobuf_c_enum_descriptor_get_value_by_name(ProtobufCEnumDescriptor *desc,char *name)
 
 {
   uint uVar1;
@@ -3415,13 +3418,13 @@ protobuf_c_enum_descriptor_get_value_by_name(ProtobufCEnumDescriptor *param_1,ch
   uint uVar13;
   
   uVar13 = 0;
-  if ((param_1 != (ProtobufCEnumDescriptor *)0x0) &&
-     (pPVar5 = param_1->values_by_name, pPVar5 != (ProtobufCEnumValueIndex *)0x0)) {
-    uVar7 = param_1->n_value_names;
+  if ((desc != (ProtobufCEnumDescriptor *)0x0) &&
+     (pPVar5 = desc->values_by_name, pPVar5 != (ProtobufCEnumValueIndex *)0x0)) {
+    uVar7 = desc->n_value_names;
     while (uVar6 = uVar7, 1 < uVar6) {
       uVar1 = (uVar6 >> 1) + uVar13;
       pbVar9 = (byte *)pPVar5[uVar1].name;
-      lVar11 = (longlong)param_2 - (longlong)pbVar9;
+      lVar11 = (longlong)name - (longlong)pbVar9;
       do {
         bVar2 = *pbVar9;
         if (bVar2 != pbVar9[lVar11]) {
@@ -3433,7 +3436,7 @@ protobuf_c_enum_descriptor_get_value_by_name(ProtobufCEnumDescriptor *param_1,ch
       uVar8 = 0;
 LAB_143558f18:
       if (uVar8 == 0) {
-        return param_1->values + pPVar5[uVar1].index;
+        return desc->values + pPVar5[uVar1].index;
       }
       uVar7 = uVar6 >> 1;
       if ((int)uVar8 < 0) {
@@ -3444,7 +3447,7 @@ LAB_143558f18:
     }
     if (uVar6 != 0) {
       pcVar10 = pPVar5[uVar13].name;
-      lVar11 = (longlong)param_2 - (longlong)pcVar10;
+      lVar11 = (longlong)name - (longlong)pcVar10;
       do {
         cVar3 = *pcVar10;
         cVar4 = pcVar10[lVar11];
@@ -3452,7 +3455,7 @@ LAB_143558f18:
         pcVar10 = pcVar10 + 1;
       } while (cVar4 != '\0');
       if (cVar3 == cVar4) {
-        return param_1->values + pPVar5[uVar13].index;
+        return desc->values + pPVar5[uVar13].index;
       }
     }
   }
@@ -3463,23 +3466,23 @@ LAB_143558f18:
 // 143558E50  protobuf_c_enum_descriptor_get_value  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3567)
 
 ProtobufCEnumValue * __cdecl
-protobuf_c_enum_descriptor_get_value(ProtobufCEnumDescriptor *param_1,int param_2)
+protobuf_c_enum_descriptor_get_value(ProtobufCEnumDescriptor *desc,int value)
 
 {
   int iVar1;
   
-  iVar1 = int_range_lookup(param_1->n_value_ranges,param_1->value_ranges,param_2);
+  iVar1 = int_range_lookup(desc->n_value_ranges,desc->value_ranges,value);
   if (iVar1 < 0) {
     return (ProtobufCEnumValue *)0x0;
   }
-  return param_1->values + iVar1;
+  return desc->values + iVar1;
 }
 
 
 // 143559240  protobuf_c_message_descriptor_get_field_by_name  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3577)
 
 ProtobufCFieldDescriptor * __cdecl
-protobuf_c_message_descriptor_get_field_by_name(ProtobufCMessageDescriptor *param_1,char *param_2)
+protobuf_c_message_descriptor_get_field_by_name(ProtobufCMessageDescriptor *desc,char *name)
 
 {
   byte bVar1;
@@ -3497,15 +3500,15 @@ protobuf_c_message_descriptor_get_field_by_name(ProtobufCMessageDescriptor *para
   uint uVar13;
   
   uVar12 = 0;
-  if ((param_1 != (ProtobufCMessageDescriptor *)0x0) &&
-     (puVar4 = param_1->fields_sorted_by_name, puVar4 != (uint *)0x0)) {
-    uVar11 = param_1->n_fields;
+  if ((desc != (ProtobufCMessageDescriptor *)0x0) &&
+     (puVar4 = desc->fields_sorted_by_name, puVar4 != (uint *)0x0)) {
+    uVar11 = desc->n_fields;
     if (1 < uVar11) {
       do {
         iVar5 = (int)uVar12;
         uVar13 = (uVar11 >> 1) + iVar5;
-        pbVar8 = (byte *)param_1->fields[puVar4[uVar13]].name;
-        lVar10 = (longlong)param_2 - (longlong)pbVar8;
+        pbVar8 = (byte *)desc->fields[puVar4[uVar13]].name;
+        lVar10 = (longlong)name - (longlong)pbVar8;
         do {
           bVar1 = *pbVar8;
           if (bVar1 != pbVar8[lVar10]) {
@@ -3517,7 +3520,7 @@ protobuf_c_message_descriptor_get_field_by_name(ProtobufCMessageDescriptor *para
         uVar7 = 0;
 LAB_1435592bc:
         if (uVar7 == 0) {
-          return param_1->fields + puVar4[uVar13];
+          return desc->fields + puVar4[uVar13];
         }
         uVar6 = uVar11 >> 1;
         if ((int)uVar7 < 0) {
@@ -3528,8 +3531,8 @@ LAB_1435592bc:
       } while (1 < uVar11);
     }
     if (uVar11 != 0) {
-      pcVar9 = param_1->fields[puVar4[uVar12]].name;
-      lVar10 = (longlong)param_2 - (longlong)pcVar9;
+      pcVar9 = desc->fields[puVar4[uVar12]].name;
+      lVar10 = (longlong)name - (longlong)pcVar9;
       do {
         cVar2 = *pcVar9;
         cVar3 = pcVar9[lVar10];
@@ -3537,7 +3540,7 @@ LAB_1435592bc:
         pcVar9 = pcVar9 + 1;
       } while (cVar3 != '\0');
       if (cVar2 == cVar3) {
-        return param_1->fields + puVar4[uVar12];
+        return desc->fields + puVar4[uVar12];
       }
     }
   }
@@ -3548,23 +3551,23 @@ LAB_1435592bc:
 // 1435591F0  protobuf_c_message_descriptor_get_field  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3611)
 
 ProtobufCFieldDescriptor * __cdecl
-protobuf_c_message_descriptor_get_field(ProtobufCMessageDescriptor *param_1,uint param_2)
+protobuf_c_message_descriptor_get_field(ProtobufCMessageDescriptor *desc,uint value)
 
 {
   int iVar1;
   
-  iVar1 = int_range_lookup(param_1->n_field_ranges,param_1->field_ranges,param_2);
+  iVar1 = int_range_lookup(desc->n_field_ranges,desc->field_ranges,value);
   if (iVar1 < 0) {
     return (ProtobufCFieldDescriptor *)0x0;
   }
-  return param_1->fields + iVar1;
+  return desc->fields + iVar1;
 }
 
 
 // 14355AA40  protobuf_c_service_descriptor_get_method_by_name  (<external>/workspace/iw8/code_source/external/protobuf-c/protobuf-c/protobuf-c.c:3621)
 
 ProtobufCMethodDescriptor * __cdecl
-protobuf_c_service_descriptor_get_method_by_name(ProtobufCServiceDescriptor *param_1,char *param_2)
+protobuf_c_service_descriptor_get_method_by_name(ProtobufCServiceDescriptor *desc,char *name)
 
 {
   byte bVar1;
@@ -3582,15 +3585,15 @@ protobuf_c_service_descriptor_get_method_by_name(ProtobufCServiceDescriptor *par
   uint uVar13;
   
   uVar12 = 0;
-  if ((param_1 != (ProtobufCServiceDescriptor *)0x0) &&
-     (puVar4 = param_1->method_indices_by_name, puVar4 != (uint *)0x0)) {
-    uVar11 = param_1->n_methods;
+  if ((desc != (ProtobufCServiceDescriptor *)0x0) &&
+     (puVar4 = desc->method_indices_by_name, puVar4 != (uint *)0x0)) {
+    uVar11 = desc->n_methods;
     if (1 < uVar11) {
       do {
         iVar5 = (int)uVar12;
         uVar13 = (uVar11 >> 1) + iVar5;
-        pbVar8 = (byte *)param_1->methods[puVar4[uVar13]].name;
-        lVar10 = (longlong)param_2 - (longlong)pbVar8;
+        pbVar8 = (byte *)desc->methods[puVar4[uVar13]].name;
+        lVar10 = (longlong)name - (longlong)pbVar8;
         do {
           bVar1 = *pbVar8;
           if (bVar1 != pbVar8[lVar10]) {
@@ -3602,7 +3605,7 @@ protobuf_c_service_descriptor_get_method_by_name(ProtobufCServiceDescriptor *par
         uVar7 = 0;
 LAB_14355aab8:
         if (uVar7 == 0) {
-          return param_1->methods + puVar4[uVar13];
+          return desc->methods + puVar4[uVar13];
         }
         uVar6 = uVar11 >> 1;
         if ((int)uVar7 < 0) {
@@ -3613,8 +3616,8 @@ LAB_14355aab8:
       } while (1 < uVar11);
     }
     if (uVar11 != 0) {
-      pcVar9 = param_1->methods[puVar4[uVar12]].name;
-      lVar10 = (longlong)param_2 - (longlong)pcVar9;
+      pcVar9 = desc->methods[puVar4[uVar12]].name;
+      lVar10 = (longlong)name - (longlong)pcVar9;
       do {
         cVar2 = *pcVar9;
         cVar3 = pcVar9[lVar10];
@@ -3622,7 +3625,7 @@ LAB_14355aab8:
         pcVar9 = pcVar9 + 1;
       } while (cVar3 != '\0');
       if (cVar2 == cVar3) {
-        return param_1->methods + puVar4[uVar12];
+        return desc->methods + puVar4[uVar12];
       }
     }
   }

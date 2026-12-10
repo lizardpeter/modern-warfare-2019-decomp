@@ -5,11 +5,12 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdABTesting * __thiscall
-bdABTesting::bdABTesting(bdABTesting *this,bdRemoteTaskManager *param_1,bdLobbyService *param_2)
+bdABTesting::bdABTesting
+          (bdABTesting *this,bdRemoteTaskManager *remoteTaskManager,bdLobbyService *lobbyService)
 
 {
-  this->m_remoteTaskManager = param_1;
-  this->m_lobbyService = param_2;
+  this->m_remoteTaskManager = remoteTaskManager;
+  this->m_lobbyService = lobbyService;
   return this;
 }
 
@@ -30,8 +31,8 @@ void __thiscall bdABTesting::~bdABTesting(bdABTesting *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdABTesting::enroll(bdABTesting *this,bdABTestingEnrollRequest *param_1,
-                   bdABTestingEnrollResponse *param_2)
+bdABTesting::enroll(bdABTesting *this,bdABTestingEnrollRequest *request,
+                   bdABTestingEnrollResponse *response)
 
 {
   int *piVar1;
@@ -44,29 +45,29 @@ bdABTesting::enroll(bdABTesting *this,bdABTestingEnrollRequest *param_1,
   bdReference<bdStructBufferTask> local_res8;
   bdABTestingEnrollRequest *local_res10;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)request = 0;
   local_res8.m_ptr = (bdStructBufferTask *)0x0;
-  local_res10 = param_1;
+  local_res10 = request;
   bVar6 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_res8,0xc2,'\x01',
-                     (bdStructBufferSerializable *)param_2,in_R9,this->m_lobbyService);
+                     (bdStructBufferSerializable *)response,in_R9,this->m_lobbyService);
   if (bVar6 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdABTesting",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdabtesting\\bdabtesting.cpp"
                  ,"bdABTesting::enroll",0x2f,"Failed to start task: Error %i");
   }
-  if (param_1 != (bdABTestingEnrollRequest *)&local_res8) {
-    if (*(longlong *)param_1 != 0) {
+  if (request != (bdABTestingEnrollRequest *)&local_res8) {
+    if (*(longlong *)request != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)param_1 + 8);
+      piVar1 = (int *)(*(longlong *)request + 8);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
-      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)param_1, puVar4 != (undefined8 *)0x0)) {
+      if ((iVar3 == 1) && (puVar4 = *(undefined8 **)request, puVar4 != (undefined8 *)0x0)) {
         (**(code **)*puVar4)(puVar4,1);
       }
     }
-    *(bdStructBufferTask **)param_1 = local_res8.m_ptr;
+    *(bdStructBufferTask **)request = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdStructBufferTask *)0x0) {
       LOCK();
       *(int *)&(local_res8.m_ptr)->_padding_ = (int)(local_res8.m_ptr)->_padding_ + 1;
@@ -83,7 +84,7 @@ bdABTesting::enroll(bdABTesting *this,bdABTestingEnrollRequest *param_1,
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 

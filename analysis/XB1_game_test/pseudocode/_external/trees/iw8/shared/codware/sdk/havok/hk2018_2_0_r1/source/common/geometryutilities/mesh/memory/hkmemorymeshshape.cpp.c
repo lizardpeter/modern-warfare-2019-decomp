@@ -4,262 +4,262 @@
 
 hkMemoryMeshShape * __thiscall
 hkMemoryMeshShape::hkMemoryMeshShape
-          (hkMemoryMeshShape *this,hkMeshSectionCinfo *param_1,int param_2)
+          (hkMemoryMeshShape *this,hkMeshSectionCinfo *sections,int numSections)
 
 {
-  hkArray<unsigned_int,hkContainerHeapAllocator> *phVar1;
+  hkArray<unsigned_int,hkContainerHeapAllocator> *array;
   hkReferencedObject *this_00;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
-  undefined4 *puVar5;
-  undefined2 *puVar6;
+  hkMemoryAllocator *phVar3;
+  undefined4 *puVar4;
+  undefined2 *puVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  uint *puVar9;
-  int *piVar10;
-  longlong lVar11;
-  uint uVar12;
-  longlong lVar13;
-  undefined8 *puVar14;
-  longlong lVar15;
+  uint *puVar8;
+  int *piVar9;
+  longlong lVar10;
+  uint uVar11;
+  longlong lVar12;
+  undefined8 *puVar13;
+  longlong lVar14;
   longlong local_res20;
   
-  local_res20 = (longlong)param_2;
+  local_res20 = (longlong)numSections;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  phVar1 = &this->m_indices32;
+  array = &this->m_indices32;
   this->_padding_ = (longlong)vftable;
   *(undefined8 *)&this->m_sections = 0;
-  uVar8 = 0;
+  uVar7 = 0;
   *(undefined4 *)&(this->m_sections).field_0x8 = 0;
   *(undefined4 *)&(this->m_sections).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_indices16 = 0;
   *(undefined4 *)&(this->m_indices16).field_0x8 = 0;
   *(undefined4 *)&(this->m_indices16).field_0xc = 0x80000000;
-  *(undefined8 *)phVar1 = 0;
+  *(undefined8 *)array = 0;
   *(undefined4 *)&(this->m_indices32).field_0x8 = 0;
   *(undefined4 *)&(this->m_indices32).field_0xc = 0x80000000;
   (this->m_name).m_stringAndFlag = (char *)0x0;
   hkStringPtr::operator=(&this->m_name,(char *)0x0);
-  uVar12 = uVar8;
-  if (0 < param_2) {
-    piVar10 = &param_1->m_numPrimitives;
-    lVar11 = local_res20;
-    uVar12 = 0;
-    uVar8 = 0;
+  uVar11 = uVar7;
+  if (0 < numSections) {
+    piVar9 = &sections->m_numPrimitives;
+    lVar10 = local_res20;
+    uVar11 = 0;
+    uVar7 = 0;
     do {
-      iVar2 = hkMeshPrimitiveUtil::calculateNumIndices
-                        ((uint)((hkEnum<hkMeshSection::PrimitiveType,unsigned_char> *)(piVar10 + -1)
-                               )->m_storage,*piVar10);
-      if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar10 + 1))->m_storage ==
+      iVar1 = hkMeshPrimitiveUtil::calculateNumIndices
+                        ((uint)((hkEnum<hkMeshSection::PrimitiveType,unsigned_char> *)(piVar9 + -1))
+                               ->m_storage,*piVar9);
+      if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar9 + 1))->m_storage ==
           '\x01') {
-        uVar8 = uVar8 + iVar2;
+        uVar7 = uVar7 + iVar1;
       }
-      else if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar10 + 1))->
+      else if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar9 + 1))->
                m_storage == '\x02') {
-        uVar12 = uVar12 + iVar2;
+        uVar11 = uVar11 + iVar1;
       }
-      piVar10 = piVar10 + 0x10;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
+      piVar9 = piVar9 + 0x10;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&(this->m_indices16).field_0xc & 0x3fffffff;
-  if ((int)uVar7 < (int)uVar8) {
+  phVar3 = hkMemHeapAllocator();
+  uVar6 = *(uint *)&(this->m_indices16).field_0xc & 0x3fffffff;
+  if ((int)uVar6 < (int)uVar7) {
+    uVar6 = uVar6 * 2;
+    if (0x3ffffffe < uVar6) {
+      uVar6 = 0x3ffffffe;
+    }
+    if ((int)uVar7 < (int)uVar6) {
+      uVar7 = uVar6;
+    }
+    hkArrayUtil::_reserve(phVar3,&this->m_indices16,uVar7,2);
+  }
+  phVar3 = hkMemHeapAllocator();
+  uVar7 = *(uint *)&(this->m_indices32).field_0xc & 0x3fffffff;
+  if ((int)uVar7 < (int)uVar11) {
     uVar7 = uVar7 * 2;
     if (0x3ffffffe < uVar7) {
       uVar7 = 0x3ffffffe;
     }
-    if ((int)uVar8 < (int)uVar7) {
-      uVar8 = uVar7;
+    if ((int)uVar11 < (int)uVar7) {
+      uVar11 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_indices16,uVar8,2);
+    hkArrayUtil::_reserve(phVar3,array,uVar11,4);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar8 = *(uint *)&(this->m_indices32).field_0xc & 0x3fffffff;
-  if ((int)uVar8 < (int)uVar12) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
+  phVar3 = hkMemHeapAllocator();
+  uVar7 = *(uint *)&(this->m_sections).field_0xc & 0x3fffffff;
+  if ((int)uVar7 < numSections) {
+    uVar7 = uVar7 * 2;
+    if (0x3ffffffe < uVar7) {
+      uVar7 = 0x3ffffffe;
     }
-    if ((int)uVar12 < (int)uVar8) {
-      uVar12 = uVar8;
+    uVar11 = numSections;
+    if (numSections < (int)uVar7) {
+      uVar11 = uVar7;
     }
-    hkArrayUtil::_reserve(phVar4,phVar1,uVar12,4);
+    hkArrayUtil::_reserve(phVar3,&this->m_sections,uVar11,0x38);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar8 = *(uint *)&(this->m_sections).field_0xc & 0x3fffffff;
-  if ((int)uVar8 < param_2) {
-    uVar8 = uVar8 * 2;
-    if (0x3ffffffe < uVar8) {
-      uVar8 = 0x3ffffffe;
-    }
-    uVar12 = param_2;
-    if (param_2 < (int)uVar8) {
-      uVar12 = uVar8;
-    }
-    hkArrayUtil::_reserve(phVar4,&this->m_sections,uVar12,0x38);
-  }
-  iVar2 = *(int *)&(this->m_sections).field_0x8;
-  lVar11 = *(longlong *)&this->m_sections;
-  iVar3 = (iVar2 - param_2) + -1;
-  lVar13 = (longlong)iVar3;
-  if (-1 < iVar3) {
-    puVar9 = (uint *)((local_res20 + lVar13) * 0x38 + 0x1c + lVar11);
+  iVar1 = *(int *)&(this->m_sections).field_0x8;
+  lVar10 = *(longlong *)&this->m_sections;
+  iVar2 = (iVar1 - numSections) + -1;
+  lVar12 = (longlong)iVar2;
+  if (-1 < iVar2) {
+    puVar8 = (uint *)((local_res20 + lVar12) * 0x38 + 0x1c + lVar10);
     do {
-      phVar4 = hkMemHeapAllocator();
-      puVar9[-1] = 0;
-      if (-1 < (int)*puVar9) {
-        hkMemoryAllocator::bufFree2(phVar4,*(void **)(puVar9 + -3),2,*puVar9 & 0x3fffffff);
+      phVar3 = hkMemHeapAllocator();
+      puVar8[-1] = 0;
+      if (-1 < (int)*puVar8) {
+        hkMemoryAllocator::bufFree2(phVar3,*(void **)(puVar8 + -3),2,*puVar8 & 0x3fffffff);
       }
-      puVar9[-3] = 0;
-      puVar9[-2] = 0;
-      *puVar9 = 0x80000000;
-      if (*(hkReferencedObject **)(puVar9 + -5) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar9 + -5));
+      puVar8[-3] = 0;
+      puVar8[-2] = 0;
+      *puVar8 = 0x80000000;
+      if (*(hkReferencedObject **)(puVar8 + -5) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar8 + -5));
       }
-      if (*(hkReferencedObject **)(puVar9 + -7) != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar9 + -7));
+      if (*(hkReferencedObject **)(puVar8 + -7) != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(*(hkReferencedObject **)(puVar8 + -7));
       }
-      puVar9 = puVar9 + -0xe;
-      lVar13 = lVar13 + -1;
-    } while (-1 < lVar13);
-    iVar2 = *(int *)&(this->m_sections).field_0x8;
-    lVar11 = *(longlong *)&this->m_sections;
+      puVar8 = puVar8 + -0xe;
+      lVar12 = lVar12 + -1;
+    } while (-1 < lVar12);
+    iVar1 = *(int *)&(this->m_sections).field_0x8;
+    lVar10 = *(longlong *)&this->m_sections;
   }
-  lVar15 = 0;
-  lVar13 = (longlong)(param_2 - iVar2);
-  if (0 < param_2 - iVar2) {
-    puVar5 = (undefined4 *)((longlong)iVar2 * 0x38 + lVar11 + 0x1c);
+  lVar14 = 0;
+  lVar12 = (longlong)(numSections - iVar1);
+  if (0 < numSections - iVar1) {
+    puVar4 = (undefined4 *)((longlong)iVar1 * 0x38 + lVar10 + 0x1c);
     do {
-      if ((undefined8 *)(puVar5 + -7) != (undefined8 *)0x0) {
-        *(undefined8 *)(puVar5 + -7) = 0;
-        *(undefined8 *)(puVar5 + -5) = 0;
-        *(undefined8 *)(puVar5 + -3) = 0;
-        puVar5[-1] = 0;
-        *puVar5 = 0x80000000;
-        puVar5[2] = 0;
-        puVar5[6] = 0;
+      if ((undefined8 *)(puVar4 + -7) != (undefined8 *)0x0) {
+        *(undefined8 *)(puVar4 + -7) = 0;
+        *(undefined8 *)(puVar4 + -5) = 0;
+        *(undefined8 *)(puVar4 + -3) = 0;
+        puVar4[-1] = 0;
+        *puVar4 = 0x80000000;
+        puVar4[2] = 0;
+        puVar4[6] = 0;
       }
-      puVar5 = puVar5 + 0xe;
-      lVar13 = lVar13 + -1;
-    } while (lVar13 != 0);
+      puVar4 = puVar4 + 0xe;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
   }
-  *(int *)&(this->m_sections).field_0x8 = param_2;
+  *(int *)&(this->m_sections).field_0x8 = numSections;
   if (0 < local_res20) {
-    piVar10 = &param_1->m_vertexStartIndex;
+    piVar9 = &sections->m_vertexStartIndex;
     do {
       this_00 = (hkReferencedObject *)
-                (((hkMeshSectionCinfo *)(piVar10 + -0xe))->m_vertexBuffer).m_ptr;
-      puVar14 = (undefined8 *)(*(longlong *)&this->m_sections + lVar15);
+                (((hkMeshSectionCinfo *)(piVar9 + -0xe))->m_vertexBuffer).m_ptr;
+      puVar13 = (undefined8 *)(*(longlong *)&this->m_sections + lVar14);
       if (this_00 != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this_00);
       }
-      if ((hkReferencedObject *)*puVar14 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)*puVar14);
+      if ((hkReferencedObject *)*puVar13 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)*puVar13);
       }
-      *puVar14 = (((hkMeshSectionCinfo *)(piVar10 + -0xe))->m_vertexBuffer).m_ptr;
-      if ((hkReferencedObject *)((hkRefPtr<hkMeshMaterial> *)(piVar10 + -0xc))->m_ptr !=
+      *puVar13 = (((hkMeshSectionCinfo *)(piVar9 + -0xe))->m_vertexBuffer).m_ptr;
+      if ((hkReferencedObject *)((hkRefPtr<hkMeshMaterial> *)(piVar9 + -0xc))->m_ptr !=
           (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference
-                  ((hkReferencedObject *)((hkRefPtr<hkMeshMaterial> *)(piVar10 + -0xc))->m_ptr);
+                  ((hkReferencedObject *)((hkRefPtr<hkMeshMaterial> *)(piVar9 + -0xc))->m_ptr);
       }
-      if ((hkReferencedObject *)puVar14[1] != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference((hkReferencedObject *)puVar14[1]);
+      if ((hkReferencedObject *)puVar13[1] != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference((hkReferencedObject *)puVar13[1]);
       }
-      puVar14[1] = ((hkRefPtr<hkMeshMaterial> *)(piVar10 + -0xc))->m_ptr;
-      *(undefined4 *)(puVar14 + 3) = 0;
-      iVar2 = piVar10[-8];
-      lVar13 = (longlong)iVar2;
-      lVar11 = *(longlong *)&((hkMeshBoneIndexMapping *)(piVar10 + -10))->m_mapping;
-      phVar4 = hkMemHeapAllocator();
-      iVar3 = *(int *)(puVar14 + 3);
-      uVar8 = *(uint *)((longlong)puVar14 + 0x1c) & 0x3fffffff;
-      uVar12 = iVar3 + iVar2;
-      if ((int)uVar8 < (int)uVar12) {
-        uVar8 = uVar8 * 2;
-        if (0x3ffffffe < uVar8) {
-          uVar8 = 0x3ffffffe;
+      puVar13[1] = ((hkRefPtr<hkMeshMaterial> *)(piVar9 + -0xc))->m_ptr;
+      *(undefined4 *)(puVar13 + 3) = 0;
+      iVar1 = piVar9[-8];
+      lVar12 = (longlong)iVar1;
+      lVar10 = *(longlong *)&((hkMeshBoneIndexMapping *)(piVar9 + -10))->m_mapping;
+      phVar3 = hkMemHeapAllocator();
+      iVar2 = *(int *)(puVar13 + 3);
+      uVar7 = *(uint *)((longlong)puVar13 + 0x1c) & 0x3fffffff;
+      uVar11 = iVar2 + iVar1;
+      if ((int)uVar7 < (int)uVar11) {
+        uVar7 = uVar7 * 2;
+        if (0x3ffffffe < uVar7) {
+          uVar7 = 0x3ffffffe;
         }
-        uVar7 = uVar12;
-        if ((int)uVar12 < (int)uVar8) {
-          uVar7 = uVar8;
+        uVar6 = uVar11;
+        if ((int)uVar11 < (int)uVar7) {
+          uVar6 = uVar7;
         }
-        hkArrayUtil::_reserve(phVar4,puVar14 + 2,uVar7,2);
-        iVar3 = *(int *)(puVar14 + 3);
+        hkArrayUtil::_reserve(phVar3,puVar13 + 2,uVar6,2);
+        iVar2 = *(int *)(puVar13 + 3);
       }
-      puVar6 = (undefined2 *)(puVar14[2] + (longlong)iVar3 * 2);
-      if (0 < iVar2) {
-        lVar11 = lVar11 - (longlong)puVar6;
+      puVar5 = (undefined2 *)(puVar13[2] + (longlong)iVar2 * 2);
+      if (0 < iVar1) {
+        lVar10 = lVar10 - (longlong)puVar5;
         do {
-          *puVar6 = *(undefined2 *)(lVar11 + (longlong)puVar6);
-          puVar6 = puVar6 + 1;
-          lVar13 = lVar13 + -1;
-        } while (lVar13 != 0);
+          *puVar5 = *(undefined2 *)(lVar10 + (longlong)puVar5);
+          puVar5 = puVar5 + 1;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
       }
-      *(uint *)(puVar14 + 3) = uVar12;
-      *(uchar *)(puVar14 + 4) =
-           ((hkEnum<hkMeshSection::PrimitiveType,unsigned_char> *)(piVar10 + -6))->m_storage;
-      *(int *)((longlong)puVar14 + 0x24) = piVar10[-5];
-      *(uchar *)(puVar14 + 5) =
-           ((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar10 + -4))->m_storage;
-      *(int *)((longlong)puVar14 + 0x2c) = *piVar10;
-      *(int *)(puVar14 + 6) = piVar10[1];
-      if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar10 + -4))->m_storage
-          == '\x01') {
-        iVar3 = hkMeshPrimitiveUtil::calculateNumIndices
+      *(uint *)(puVar13 + 3) = uVar11;
+      *(uchar *)(puVar13 + 4) =
+           ((hkEnum<hkMeshSection::PrimitiveType,unsigned_char> *)(piVar9 + -6))->m_storage;
+      *(int *)((longlong)puVar13 + 0x24) = piVar9[-5];
+      *(uchar *)(puVar13 + 5) =
+           ((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar9 + -4))->m_storage;
+      *(int *)((longlong)puVar13 + 0x2c) = *piVar9;
+      *(int *)(puVar13 + 6) = piVar9[1];
+      if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar9 + -4))->m_storage ==
+          '\x01') {
+        iVar2 = hkMeshPrimitiveUtil::calculateNumIndices
                           ((uint)((hkEnum<hkMeshSection::PrimitiveType,unsigned_char> *)
-                                 (piVar10 + -6))->m_storage,piVar10[-5]);
-        *(undefined4 *)((longlong)puVar14 + 0x34) = *(undefined4 *)&(this->m_indices16).field_0x8;
-        phVar4 = hkMemHeapAllocator();
-        iVar2 = *(int *)&(this->m_indices16).field_0x8;
-        lVar11 = (longlong)iVar2;
-        uVar12 = *(uint *)&(this->m_indices16).field_0xc & 0x3fffffff;
-        uVar8 = iVar2 + iVar3;
-        if ((int)uVar12 < (int)uVar8) {
-          uVar12 = uVar12 * 2;
-          if (0x3ffffffe < uVar12) {
-            uVar12 = 0x3ffffffe;
+                                 (piVar9 + -6))->m_storage,piVar9[-5]);
+        *(undefined4 *)((longlong)puVar13 + 0x34) = *(undefined4 *)&(this->m_indices16).field_0x8;
+        phVar3 = hkMemHeapAllocator();
+        iVar1 = *(int *)&(this->m_indices16).field_0x8;
+        lVar10 = (longlong)iVar1;
+        uVar11 = *(uint *)&(this->m_indices16).field_0xc & 0x3fffffff;
+        uVar7 = iVar1 + iVar2;
+        if ((int)uVar11 < (int)uVar7) {
+          uVar11 = uVar11 * 2;
+          if (0x3ffffffe < uVar11) {
+            uVar11 = 0x3ffffffe;
           }
-          if ((int)uVar8 < (int)uVar12) {
-            uVar8 = uVar12;
+          if ((int)uVar7 < (int)uVar11) {
+            uVar7 = uVar11;
           }
-          hkArrayUtil::_reserve(phVar4,&this->m_indices16,uVar8,2);
-          iVar2 = *(int *)&(this->m_indices16).field_0x8;
+          hkArrayUtil::_reserve(phVar3,&this->m_indices16,uVar7,2);
+          iVar1 = *(int *)&(this->m_indices16).field_0x8;
         }
-        *(int *)&(this->m_indices16).field_0x8 = iVar2 + iVar3;
-        hkString::memCpy((void *)(*(longlong *)&this->m_indices16 + lVar11 * 2),
-                         *(void **)(piVar10 + -2),iVar3 * 2);
+        *(int *)&(this->m_indices16).field_0x8 = iVar1 + iVar2;
+        hkString::memCpy((void *)(*(longlong *)&this->m_indices16 + lVar10 * 2),
+                         *(void **)(piVar9 + -2),iVar2 * 2);
       }
-      else if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar10 + -4))->
+      else if (((hkEnum<hkMeshSection::MeshSectionIndexType,unsigned_char> *)(piVar9 + -4))->
                m_storage == '\x02') {
-        iVar3 = hkMeshPrimitiveUtil::calculateNumIndices
+        iVar2 = hkMeshPrimitiveUtil::calculateNumIndices
                           ((uint)((hkEnum<hkMeshSection::PrimitiveType,unsigned_char> *)
-                                 (piVar10 + -6))->m_storage,piVar10[-5]);
-        *(undefined4 *)((longlong)puVar14 + 0x34) = *(undefined4 *)&(this->m_indices32).field_0x8;
-        phVar4 = hkMemHeapAllocator();
-        iVar2 = *(int *)&(this->m_indices32).field_0x8;
-        lVar11 = (longlong)iVar2;
-        uVar12 = *(uint *)&(this->m_indices32).field_0xc & 0x3fffffff;
-        uVar8 = iVar2 + iVar3;
-        if ((int)uVar12 < (int)uVar8) {
-          uVar12 = uVar12 * 2;
-          if (0x3ffffffe < uVar12) {
-            uVar12 = 0x3ffffffe;
+                                 (piVar9 + -6))->m_storage,piVar9[-5]);
+        *(undefined4 *)((longlong)puVar13 + 0x34) = *(undefined4 *)&(this->m_indices32).field_0x8;
+        phVar3 = hkMemHeapAllocator();
+        iVar1 = *(int *)&(this->m_indices32).field_0x8;
+        lVar10 = (longlong)iVar1;
+        uVar11 = *(uint *)&(this->m_indices32).field_0xc & 0x3fffffff;
+        uVar7 = iVar1 + iVar2;
+        if ((int)uVar11 < (int)uVar7) {
+          uVar11 = uVar11 * 2;
+          if (0x3ffffffe < uVar11) {
+            uVar11 = 0x3ffffffe;
           }
-          if ((int)uVar8 < (int)uVar12) {
-            uVar8 = uVar12;
+          if ((int)uVar7 < (int)uVar11) {
+            uVar7 = uVar11;
           }
-          hkArrayUtil::_reserve(phVar4,phVar1,uVar8,4);
-          iVar2 = *(int *)&(this->m_indices32).field_0x8;
+          hkArrayUtil::_reserve(phVar3,array,uVar7,4);
+          iVar1 = *(int *)&(this->m_indices32).field_0x8;
         }
-        *(int *)&(this->m_indices32).field_0x8 = iVar2 + iVar3;
-        hkString::memCpy((void *)(*(longlong *)phVar1 + lVar11 * 4),*(void **)(piVar10 + -2),
-                         iVar3 * 4);
+        *(int *)&(this->m_indices32).field_0x8 = iVar1 + iVar2;
+        hkString::memCpy((void *)(*(longlong *)array + lVar10 * 4),*(void **)(piVar9 + -2),iVar2 * 4
+                        );
       }
-      piVar10 = piVar10 + 0x10;
-      lVar15 = lVar15 + 0x38;
+      piVar9 = piVar9 + 0x10;
+      lVar14 = lVar14 + 0x38;
       local_res20 = local_res20 + -1;
     } while (local_res20 != 0);
   }
@@ -346,7 +346,7 @@ int __thiscall hkMemoryMeshShape::getNumSections(hkMemoryMeshShape *this)
 
 void __thiscall
 hkMemoryMeshShape::lockSection
-          (hkMemoryMeshShape *this,int param_1,uchar param_2,hkMeshSection *param_3)
+          (hkMemoryMeshShape *this,int sectionIndex,uchar accessFlags,hkMeshSection *sectionOut)
 
 {
   hkReferencedObject *this_00;
@@ -362,25 +362,25 @@ hkMemoryMeshShape::lockSection
   hkReferencedObject *local_res20;
   
   local_res18 = 0;
-  puVar7 = (undefined8 *)((longlong)param_1 * 0x38 + *(longlong *)&this->m_sections);
-  (param_3->m_primitiveType).m_storage = *(uchar *)(puVar7 + 4);
-  param_3->m_numPrimitives = *(int *)((longlong)puVar7 + 0x24);
+  puVar7 = (undefined8 *)((longlong)sectionIndex * 0x38 + *(longlong *)&this->m_sections);
+  (sectionOut->m_primitiveType).m_storage = *(uchar *)(puVar7 + 4);
+  sectionOut->m_numPrimitives = *(int *)((longlong)puVar7 + 0x24);
   iVar3 = hkMeshPrimitiveUtil::calculateNumIndices
                     ((uint)*(byte *)(puVar7 + 4),*(int *)((longlong)puVar7 + 0x24));
-  param_3->m_numIndices = iVar3;
-  param_3->m_vertexStartIndex = *(int *)((longlong)puVar7 + 0x2c);
-  (param_3->m_indexType).m_storage = *(uchar *)(puVar7 + 5);
-  param_3->m_transformIndex = *(int *)(puVar7 + 6);
-  param_3->m_boneMatrixMap = (hkMeshBoneIndexMapping *)(puVar7 + 2);
+  sectionOut->m_numIndices = iVar3;
+  sectionOut->m_vertexStartIndex = *(int *)((longlong)puVar7 + 0x2c);
+  (sectionOut->m_indexType).m_storage = *(uchar *)(puVar7 + 5);
+  sectionOut->m_transformIndex = *(int *)(puVar7 + 6);
+  sectionOut->m_boneMatrixMap = (hkMeshBoneIndexMapping *)(puVar7 + 2);
   if ((hkReferencedObject *)puVar7[1] != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)puVar7[1]);
   }
-  phVar6 = (hkReferencedObject *)(param_3->m_material).m_ptr;
+  phVar6 = (hkReferencedObject *)(sectionOut->m_material).m_ptr;
   if (phVar6 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(phVar6);
   }
-  (param_3->m_material).m_ptr = (hkMeshMaterial *)puVar7[1];
-  if ((param_2 & 2) == 0) {
+  (sectionOut->m_material).m_ptr = (hkMeshMaterial *)puVar7[1];
+  if ((accessFlags & 2) == 0) {
     pphVar4 = local_res8;
     bVar2 = false;
     bVar1 = true;
@@ -395,12 +395,12 @@ hkMemoryMeshShape::lockSection
     bVar2 = true;
     bVar1 = false;
   }
-  this_00 = (hkReferencedObject *)(param_3->m_vertexBuffer).m_ptr;
+  this_00 = (hkReferencedObject *)(sectionOut->m_vertexBuffer).m_ptr;
   *pphVar4 = (hkReferencedObject *)0x0;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (param_3->m_vertexBuffer).m_ptr = (hkMeshVertexBuffer *)phVar6;
+  (sectionOut->m_vertexBuffer).m_ptr = (hkMeshVertexBuffer *)phVar6;
   if (bVar1) {
     if (local_res8[0] != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(local_res8[0]);
@@ -409,8 +409,8 @@ hkMemoryMeshShape::lockSection
   if ((bVar2) && (local_res20 != (hkReferencedObject *)0x0)) {
     hkReferencedObject::removeReference(local_res20);
   }
-  param_3->m_indices = (void *)0x0;
-  if (((param_2 & 1) != 0) && (*(char *)(puVar7 + 5) != '\0')) {
+  sectionOut->m_indices = (void *)0x0;
+  if (((accessFlags & 1) != 0) && (*(char *)(puVar7 + 5) != '\0')) {
     if (*(char *)(puVar7 + 5) == '\x01') {
       pvVar5 = (void *)(*(longlong *)&this->m_indices16 +
                        (longlong)*(int *)((longlong)puVar7 + 0x34) * 2);
@@ -419,24 +419,24 @@ hkMemoryMeshShape::lockSection
       pvVar5 = (void *)(*(longlong *)&this->m_indices32 +
                        (longlong)*(int *)((longlong)puVar7 + 0x34) * 4);
     }
-    param_3->m_indices = pvVar5;
+    sectionOut->m_indices = pvVar5;
   }
-  param_3->m_sectionIndex = param_1;
+  sectionOut->m_sectionIndex = sectionIndex;
   return;
 }
 
 
 // 142DF31C0  unlockSection  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/memory/hkmemorymeshshape.cpp:122)
 
-void __thiscall hkMemoryMeshShape::unlockSection(hkMemoryMeshShape *this,hkMeshSection *param_1)
+void __thiscall hkMemoryMeshShape::unlockSection(hkMemoryMeshShape *this,hkMeshSection *section)
 
 {
   undefined8 *puVar1;
   hkReferencedObject *phVar2;
   
-  phVar2 = (hkReferencedObject *)(param_1->m_material).m_ptr;
+  phVar2 = (hkReferencedObject *)(section->m_material).m_ptr;
   puVar1 = (undefined8 *)
-           ((longlong)param_1->m_sectionIndex * 0x38 + 8 + *(longlong *)&this->m_sections);
+           ((longlong)section->m_sectionIndex * 0x38 + 8 + *(longlong *)&this->m_sections);
   if (phVar2 != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(phVar2);
   }
@@ -444,7 +444,7 @@ void __thiscall hkMemoryMeshShape::unlockSection(hkMemoryMeshShape *this,hkMeshS
   if (phVar2 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(phVar2);
   }
-  *puVar1 = (param_1->m_material).m_ptr;
+  *puVar1 = (section->m_material).m_ptr;
   return;
 }
 
@@ -453,13 +453,13 @@ void __thiscall hkMemoryMeshShape::unlockSection(hkMemoryMeshShape *this,hkMeshS
 
 void __thiscall
 hkRefPtr<hkMeshVertexBuffer>::moveAssign<hkMeshVertexBuffer>
-          (hkRefPtr<hkMeshVertexBuffer> *this,hkRefPtr<hkMeshVertexBuffer> *param_1)
+          (hkRefPtr<hkMeshVertexBuffer> *this,hkRefPtr<hkMeshVertexBuffer> *rp)
 
 {
   hkMeshVertexBuffer *phVar1;
   
-  phVar1 = param_1->m_ptr;
-  param_1->m_ptr = (hkMeshVertexBuffer *)0x0;
+  phVar1 = rp->m_ptr;
+  rp->m_ptr = (hkMeshVertexBuffer *)0x0;
   if ((hkReferencedObject *)this->m_ptr != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_ptr);
   }

@@ -2,7 +2,7 @@
 
 // 14049A040  UNUSED_VAR<unsigned___int64_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<unsigned___int64_*>(ulong64 **param_1)
+void __cdecl UNUSED_VAR<unsigned___int64_*>(ulong64 **__formal)
 
 {
   return;
@@ -36,17 +36,17 @@ void __cdecl _dynamic_initializer_for__s_DBHashMapHeap__(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DB_UnloadHashLookupData(char *param_1)
+void __cdecl DB_UnloadHashLookupData(char *path)
 
 {
   char *pcVar1;
   char cVar2;
   XHashLookupList *pXVar3;
+  XHashLookupList *p_addr;
   XHashLookupList *pXVar4;
-  XHashLookupList *pXVar5;
+  char *pcVar5;
   char *pcVar6;
-  char *pcVar7;
-  longlong lVar8;
+  longlong lVar7;
   undefined1 auStackY_188 [32];
   ScopedCriticalSection local_150;
   char local_138 [256];
@@ -55,48 +55,48 @@ void __cdecl DB_UnloadHashLookupData(char *param_1)
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
   ScopedCriticalSection::ScopedCriticalSection(&local_150,CRITSECT_XHASH,SCOPED_CRITSECT_NORMAL);
   if (s_hashLookupFullyInitialized != false) {
-    Com_CopyAndStripExtension(local_138,0x100,param_1);
+    Com_CopyAndStripExtension(local_138,0x100,path);
     I_strcat(local_138,0x100,".xhash");
-    pcVar6 = Com_GetFilenameSubString(local_138);
+    pcVar5 = Com_GetFilenameSubString(local_138);
     pXVar3 = (XHashLookupList *)0x0;
-    for (pXVar4 = s_DBHashEnum; pXVar4 != (XHashLookupList *)0x0; pXVar4 = pXVar4->next) {
-      if (pXVar4->name == (char *)0x0) {
+    for (p_addr = s_DBHashEnum; p_addr != (XHashLookupList *)0x0; p_addr = p_addr->next) {
+      if (p_addr->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pcVar6 == (char *)0x0) {
+      if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar7 = pcVar6;
-      lVar8 = 0x7fffffff;
+      pcVar6 = pcVar5;
+      lVar7 = 0x7fffffff;
 LAB_14049b5a0:
-      pcVar1 = pcVar7 + ((longlong)pXVar4->name - (longlong)pcVar6);
-      cVar2 = *pcVar7;
-      pcVar7 = pcVar7 + 1;
-      if (lVar8 == 0) goto LAB_14049b5bf;
+      pcVar1 = pcVar6 + ((longlong)p_addr->name - (longlong)pcVar5);
+      cVar2 = *pcVar6;
+      pcVar6 = pcVar6 + 1;
+      if (lVar7 == 0) goto LAB_14049b5bf;
       if (*pcVar1 == cVar2) goto code_r0x00014049b5bb;
-      pXVar3 = pXVar4;
+      pXVar3 = p_addr;
     }
   }
 LAB_14049b613:
   ScopedCriticalSection::~ScopedCriticalSection(&local_150);
   return;
 code_r0x00014049b5bb:
-  lVar8 = lVar8 + -1;
+  lVar7 = lVar7 + -1;
   if (*pcVar1 == '\0') {
 LAB_14049b5bf:
-    pXVar5 = pXVar4->next;
+    pXVar4 = p_addr->next;
     if (pXVar3 != (XHashLookupList *)0x0) {
-      pXVar3->next = pXVar4->next;
-      pXVar5 = s_DBHashEnum;
+      pXVar3->next = p_addr->next;
+      pXVar4 = s_DBHashEnum;
     }
-    s_DBHashEnum = pXVar5;
-    ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar4->name);
-    ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar4->hashEntryList);
-    ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar4);
+    s_DBHashEnum = pXVar4;
+    ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,p_addr->name);
+    ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,p_addr->hashEntryList);
+    ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,p_addr);
     goto LAB_14049b613;
   }
   goto LAB_14049b5a0;
@@ -293,7 +293,7 @@ void __cdecl DB_ShutdownHashLookupMem(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DB_LoadHashLookupData(char *param_1)
+void __cdecl DB_LoadHashLookupData(char *zoneName)
 
 {
   char cVar1;
@@ -302,22 +302,22 @@ void __cdecl DB_LoadHashLookupData(char *param_1)
   XHashLookupList *pXVar4;
   ulong64 uVar5;
   bool bVar6;
-  FileStreamFileID FVar7;
-  int iVar8;
-  char *pcVar9;
+  FileStreamFileID handle;
+  int iVar7;
+  char *pcVar8;
+  long64 lVar9;
+  byte *_Buffer;
   long64 lVar10;
-  byte *pbVar11;
-  long64 lVar12;
-  XHashLookupList *pXVar13;
-  XHashLookupEntry *pXVar14;
-  char *pcVar15;
-  ulonglong uVar16;
-  longlong lVar17;
-  byte *pbVar18;
-  Sys_Folder SVar19;
-  longlong lVar20;
-  ulonglong uVar21;
-  ulong64 uVar22;
+  XHashLookupList *pXVar11;
+  XHashLookupEntry *pXVar12;
+  char *pcVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  byte *_Buffer_00;
+  Sys_Folder folder;
+  longlong lVar16;
+  ulonglong uVar17;
+  ulong64 destsize;
   undefined1 auStackY_11c8 [32];
   uint local_1178;
   ScopedCriticalSection local_1170;
@@ -336,131 +336,131 @@ void __cdecl DB_LoadHashLookupData(char *param_1)
   local_38 = __security_cookie ^ (ulonglong)auStackY_11c8;
   ScopedCriticalSection::ScopedCriticalSection(&local_1170,CRITSECT_XHASH,SCOPED_CRITSECT_NORMAL);
   DB_InitHashLookupMem();
-  uVar21 = 0;
+  uVar17 = 0;
   local_1150 = 0;
-  bVar6 = DB_Zones_IsLocalizedZoneName(param_1);
+  bVar6 = DB_Zones_IsLocalizedZoneName(zoneName);
   if (bVar6) {
-    SVar19 = SF_ZONE_LOC;
+    folder = SF_ZONE_LOC;
   }
   else {
-    bVar6 = DB_Zones_IsRegionalZoneName(param_1);
-    SVar19 = SF_ZONE;
+    bVar6 = DB_Zones_IsRegionalZoneName(zoneName);
+    folder = SF_ZONE;
     if (bVar6) {
-      SVar19 = SF_ZONE_REGION;
+      folder = SF_ZONE_REGION;
     }
   }
-  Sys_BuildAbsPath(local_1138,0x100,SVar19,param_1,".xhash");
-  pcVar9 = Com_GetFilenameSubString(local_1138);
-  for (pXVar13 = s_DBHashEnum; pXVar13 != (XHashLookupList *)0x0; pXVar13 = pXVar13->next) {
-    pcVar15 = pXVar13->name;
-    lVar20 = (longlong)pcVar9 - (longlong)pcVar15;
+  Sys_BuildAbsPath(local_1138,0x100,folder,zoneName,".xhash");
+  pcVar8 = Com_GetFilenameSubString(local_1138);
+  for (pXVar11 = s_DBHashEnum; pXVar11 != (XHashLookupList *)0x0; pXVar11 = pXVar11->next) {
+    pcVar13 = pXVar11->name;
+    lVar16 = (longlong)pcVar8 - (longlong)pcVar13;
     do {
-      cVar1 = *pcVar15;
-      cVar2 = pcVar15[lVar20];
+      cVar1 = *pcVar13;
+      cVar2 = pcVar13[lVar16];
       if (cVar1 != cVar2) break;
-      pcVar15 = pcVar15 + 1;
+      pcVar13 = pcVar13 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) goto LAB_14049b035;
   }
-  FVar7 = FileStream_OpenFile(SVar19,pcVar9,3);
-  if (FVar7 != INVALID) {
-    lVar10 = FileStream_Easy_FileSize(FVar7);
-    uVar16 = lVar10 + 0xfffU & 0xfffffffffffff000;
-    pbVar11 = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,uVar16 + 1,0x1000,false);
-    local_1148 = pbVar11;
-    if (pbVar11 == (byte *)0x0) {
+  handle = FileStream_OpenFile(folder,pcVar8,3);
+  if (handle != INVALID) {
+    lVar9 = FileStream_Easy_FileSize(handle);
+    uVar14 = lVar9 + 0xfffU & 0xfffffffffffff000;
+    _Buffer = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,uVar14 + 1,0x1000,false);
+    local_1148 = _Buffer;
+    if (_Buffer == (byte *)0x0) {
       Com_PrintError(1,"DB_XHash: OOM for Xhash - cannot add file %s\n");
-      FileStream_CloseFile(FVar7);
+      FileStream_CloseFile(handle);
     }
     else {
       local_1160 = 0;
-      lVar12 = FileStream_Easy_Read(FVar7,pbVar11,uVar16,&local_1160,FILE_STREAM_TRACK_XHASH);
-      FileStream_CloseFile(FVar7);
-      if (lVar12 == lVar10) {
-        if (local_1160 == lVar10) {
-          pbVar11[lVar10] = 0;
-          pXVar13 = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,0x20,8,false);
-          if (pXVar13 == (XHashLookupList *)0x0) {
+      lVar10 = FileStream_Easy_Read(handle,_Buffer,uVar14,&local_1160,FILE_STREAM_TRACK_XHASH);
+      FileStream_CloseFile(handle);
+      if (lVar10 == lVar9) {
+        if (local_1160 == lVar9) {
+          _Buffer[lVar9] = 0;
+          pXVar11 = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,0x20,8,false);
+          if (pXVar11 == (XHashLookupList *)0x0) {
             Com_PrintError(1,"DB_XHash: OOM for Xhash\n");
-            ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pbVar11);
+            ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,_Buffer);
           }
           else {
-            lVar20 = -1;
+            lVar16 = -1;
             do {
-              lVar17 = lVar20;
-              lVar20 = lVar17 + 1;
-            } while (pcVar9[lVar17 + 1] != '\0');
-            pcVar15 = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,lVar17 + 2,4,false);
-            if (pcVar15 == (char *)0x0) {
+              lVar15 = lVar16;
+              lVar16 = lVar15 + 1;
+            } while (pcVar8[lVar15 + 1] != '\0');
+            pcVar13 = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,lVar15 + 2,4,false);
+            if (pcVar13 == (char *)0x0) {
               Com_PrintError(1,"DB_XHash: OOM for Xhash\n");
             }
             else {
-              Core_strcpy(pcVar15,lVar17 + 2,pcVar9);
-              pXVar13->name = pcVar15;
-              sscanf((char *)pbVar11,"%u %u");
-              if (pXVar13->hashEntryCount == 0) {
-                ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar13->name);
+              Core_strcpy(pcVar13,lVar15 + 2,pcVar8);
+              pXVar11->name = pcVar13;
+              sscanf((char *)_Buffer,"%u %u");
+              if (pXVar11->hashEntryCount == 0) {
+                ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar11->name);
               }
               else {
-                pXVar14 = ntl::nxheap::allocate
+                pXVar12 = ntl::nxheap::allocate
                                     ((nxheap *)&s_DBHashMapHeap,
-                                     (ulonglong)pXVar13->hashEntryCount * 0x10 +
+                                     (ulonglong)pXVar11->hashEntryCount * 0x10 +
                                      (ulonglong)local_1178,8,false);
-                pXVar13->hashEntryList = pXVar14;
-                if (pXVar14 != (XHashLookupEntry *)0x0) {
-                  bVar3 = *pbVar11;
-                  pbVar18 = pbVar11;
+                pXVar11->hashEntryList = pXVar12;
+                if (pXVar12 != (XHashLookupEntry *)0x0) {
+                  bVar3 = *_Buffer;
+                  _Buffer_00 = _Buffer;
                   while ((bVar3 != 0 && (bVar3 != 10))) {
-                    pbVar18 = pbVar18 + 1;
-                    bVar3 = *pbVar18;
+                    _Buffer_00 = _Buffer_00 + 1;
+                    bVar3 = *_Buffer_00;
                   }
-                  while ((*pbVar18 < 0x21 &&
-                         ((0x100002600U >> ((longlong)(char)*pbVar18 & 0x3fU) & 1) != 0))) {
-                    pbVar18 = pbVar18 + 1;
+                  while ((*_Buffer_00 < 0x21 &&
+                         ((0x100002600U >> ((longlong)(char)*_Buffer_00 & 0x3fU) & 1) != 0))) {
+                    _Buffer_00 = _Buffer_00 + 1;
                   }
-                  iVar8 = sscanf((char *)pbVar18,"%016llx %[^\n\r]s");
-                  uVar16 = local_1150;
-                  if (iVar8 == 2) {
-                    uVar16 = 0;
+                  iVar7 = sscanf((char *)_Buffer_00,"%016llx %[^\n\r]s");
+                  uVar14 = local_1150;
+                  if (iVar7 == 2) {
+                    uVar14 = 0;
                     do {
                       uVar5 = 0xffffffffffffffff;
                       do {
-                        uVar22 = uVar5;
-                        uVar5 = uVar22 + 1;
-                      } while (local_1038[uVar22 + 1] != '\0');
-                      if (uVar22 + 1 != 2) {
-                        pXVar13->hashEntryList[uVar16].hash = local_1158;
-                        pcVar9 = (char *)((longlong)
-                                          &pXVar13->hashEntryList[pXVar13->hashEntryCount].hash +
-                                         uVar21);
-                        Core_strcpy_truncate(pcVar9,uVar22,local_1038 + 1);
-                        pXVar13->hashEntryList[uVar16].sourceString = pcVar9;
-                        uVar21 = uVar21 + uVar22;
-                        uVar16 = (ulonglong)((int)uVar16 + 1);
+                        destsize = uVar5;
+                        uVar5 = destsize + 1;
+                      } while (local_1038[destsize + 1] != '\0');
+                      if (destsize + 1 != 2) {
+                        pXVar11->hashEntryList[uVar14].hash = local_1158;
+                        pcVar8 = (char *)((longlong)
+                                          &pXVar11->hashEntryList[pXVar11->hashEntryCount].hash +
+                                         uVar17);
+                        Core_strcpy_truncate(pcVar8,destsize,local_1038 + 1);
+                        pXVar11->hashEntryList[uVar14].sourceString = pcVar8;
+                        uVar17 = uVar17 + destsize;
+                        uVar14 = (ulonglong)((int)uVar14 + 1);
                       }
                       local_1038[0] = '\0';
-                      bVar3 = *pbVar18;
+                      bVar3 = *_Buffer_00;
                       while ((bVar3 != 0 && (bVar3 != 10))) {
-                        pbVar18 = pbVar18 + 1;
-                        bVar3 = *pbVar18;
+                        _Buffer_00 = _Buffer_00 + 1;
+                        bVar3 = *_Buffer_00;
                       }
-                      while ((*pbVar18 < 0x21 &&
-                             ((0x100002600U >> ((longlong)(char)*pbVar18 & 0x3fU) & 1) != 0))) {
-                        pbVar18 = pbVar18 + 1;
+                      while ((*_Buffer_00 < 0x21 &&
+                             ((0x100002600U >> ((longlong)(char)*_Buffer_00 & 0x3fU) & 1) != 0))) {
+                        _Buffer_00 = _Buffer_00 + 1;
                       }
-                      iVar8 = sscanf((char *)pbVar18,"%016llx %[^\n\r]s");
-                      pbVar11 = local_1148;
-                    } while (iVar8 == 2);
+                      iVar7 = sscanf((char *)_Buffer_00,"%016llx %[^\n\r]s");
+                      _Buffer = local_1148;
+                    } while (iVar7 == 2);
                   }
-                  local_1150 = uVar16;
+                  local_1150 = uVar14;
                   pXVar4 = s_DBHashEnum;
-                  if (uVar21 != local_1178) {
+                  if (uVar17 != local_1178) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_xhash.cpp"
                                        ,0x166,ASSERT_TYPE_ASSERT,"( offset ) == ( stringSize )",
                                        "%s == %s\n\t%u, %u");
                   }
-                  if ((uint)local_1150 != pXVar13->hashEntryCount) {
+                  if ((uint)local_1150 != pXVar11->hashEntryCount) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_xhash.cpp"
                                        ,0x167,ASSERT_TYPE_ASSERT,
@@ -472,28 +472,28 @@ void __cdecl DB_LoadHashLookupData(char *param_1)
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_xhash.cpp"
                                        ,0x168,ASSERT_TYPE_ASSERT,"(s_DBHashEnum)","%s");
                   }
-                  pXVar13->next = s_DBHashEnum->next;
-                  pXVar4->next = pXVar13;
-                  ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pbVar11);
+                  pXVar11->next = s_DBHashEnum->next;
+                  pXVar4->next = pXVar11;
+                  ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,_Buffer);
                   Com_Printf(0x10,"%s: Loaded %u xhashes from \'%s\'\n");
                   goto LAB_14049b035;
                 }
                 Com_PrintError(1,"DB_XHash: OOM for Xhash data in %s\n");
-                ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar13->name);
+                ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar11->name);
               }
             }
-            ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar13);
-            ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pbVar11);
+            ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pXVar11);
+            ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,_Buffer);
           }
         }
         else {
           Com_PrintError(1,"DB_XHash: Failed to read Xhash file %s, size mismatch.\n");
-          ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pbVar11);
+          ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,_Buffer);
         }
       }
       else {
         Com_PrintError(1,"DB_XHash: Failed to read Xhash file %s, FileStream_Easy_Read failed.\n");
-        ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,pbVar11);
+        ntl::nxheap::free((nxheap *)&s_DBHashMapHeap,_Buffer);
       }
     }
   }
@@ -505,10 +505,10 @@ LAB_14049b035:
 
 // 14049A030  I_strcat<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:296)
 
-void __cdecl I_strcat<256>(char (*param_1) [256],char *param_2)
+void __cdecl I_strcat<256>(char (*dest) [256],char *src)
 
 {
-  I_strcat(*param_1,0x100,param_2);
+  I_strcat(*dest,0x100,src);
   return;
 }
 
@@ -520,7 +520,7 @@ void __cdecl I_strcat<256>(char (*param_1) [256],char *param_2)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl DB_AddHashLookup(ulong64 param_1,char *param_2)
+char * __cdecl DB_AddHashLookup(ulong64 hash,char *str)
 
 {
   char cVar1;
@@ -539,9 +539,9 @@ char * __cdecl DB_AddHashLookup(ulong64 param_1,char *param_2)
   ScopedCriticalSection local_40;
   
   if (!s_hashLookupFullyInitialized) {
-    return param_2;
+    return str;
   }
-  local_res8 = param_1;
+  local_res8 = hash;
   ScopedCriticalSection::ScopedCriticalSection(&local_40,CRITSECT_XHASH,SCOPED_CRITSECT_NORMAL);
   pXVar3 = s_DBHashEnum;
   do {
@@ -617,7 +617,7 @@ LAB_14049a227:
   lVar8 = -1;
   do {
     lVar8 = lVar8 + 1;
-  } while (param_2[lVar8] != '\0');
+  } while (str[lVar8] != '\0');
   uVar5 = (int)lVar8 + 1;
   pcVar9 = ntl::nxheap::allocate((nxheap *)&s_DBHashMapHeap,(ulonglong)uVar5,4,false);
   pXVar4->hashEntryList[(longlong)pcVar11].sourceString = pcVar9;
@@ -626,7 +626,7 @@ LAB_14049a227:
     Com_PrintError(1,"DB_XHash: OOM for Xhash - cannot add %s\n");
   }
   else {
-    Core_strcpy(pcVar9,(ulonglong)uVar5,param_2);
+    Core_strcpy(pcVar9,(ulonglong)uVar5,str);
     pXVar4->hashEntryCount = pXVar4->hashEntryCount + 1;
     pcVar12 = pXVar4->hashEntryList[(longlong)pcVar11].sourceString;
   }
@@ -639,34 +639,34 @@ LAB_14049a312:
 // 140499FA0  <lambda_invoker_cdecl>  (database/db_xhash.cpp:391)
 
 int __cdecl
-<lambda_222a5c50c13bae6276ddeb25edbb7ab8>::<lambda_invoker_cdecl>(void *param_1,void *param_2)
+<lambda_222a5c50c13bae6276ddeb25edbb7ab8>::<lambda_invoker_cdecl>(void *Key,void *Element)
 
 {
-  if ((*(ulonglong *)param_1 & 0x7fffffffffffffff) < *(ulonglong *)param_2) {
+  if ((*(ulonglong *)Key & 0x7fffffffffffffff) < *(ulonglong *)Element) {
     return -1;
   }
-  return (int)(*(ulonglong *)param_2 < (*(ulonglong *)param_1 & 0x7fffffffffffffff));
+  return (int)(*(ulonglong *)Element < (*(ulonglong *)Key & 0x7fffffffffffffff));
 }
 
 
 // 14049B1F0  DB_SetHashDebugName  (database/db_xhash.cpp:466)
 
-void __cdecl DB_SetHashDebugName(XHash *param_1,char *param_2,bool param_3)
+void __cdecl DB_SetHashDebugName(XHash *xhash,char *str,bool lookup)
 
 {
   bool bVar1;
   char *pcVar2;
   
-  bVar1 = I_strempty(param_2);
+  bVar1 = I_strempty(str);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_xhash.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"(!I_strempty( str ))","%s");
   }
-  param_1->name = (char *)0x0;
-  if (param_3) {
-    pcVar2 = DB_AddHashLookup((param_1->field1_0x8).hashPacked & 0x7fffffffffffffff,param_2);
-    param_1->name = pcVar2;
+  xhash->name = (char *)0x0;
+  if (lookup) {
+    pcVar2 = DB_AddHashLookup((xhash->field1_0x8).hashPacked & 0x7fffffffffffffff,str);
+    xhash->name = pcVar2;
   }
   return;
 }
@@ -674,34 +674,34 @@ void __cdecl DB_SetHashDebugName(XHash *param_1,char *param_2,bool param_3)
 
 // 14049A400  DB_GetComSprintfCatStr  (database/db_xhash.cpp:496)
 
-void __cdecl DB_GetComSprintfCatStr(char *param_1,ulong64 param_2,XHash *param_3,char *param_4)
+void __cdecl DB_GetComSprintfCatStr(char *dest,ulong64 size,XHash *in,char *str)
 
 {
-  ulonglong uVar1;
+  ulonglong hash;
   
-  uVar1 = (param_3->field1_0x8).hashPacked & 0x7fffffffffffffff;
-  if ((uVar1 != 0) && (param_3->name == (char *)0x0)) {
-    DB_HashLookup(uVar1);
+  hash = (in->field1_0x8).hashPacked & 0x7fffffffffffffff;
+  if ((hash != 0) && (in->name == (char *)0x0)) {
+    DB_HashLookup(hash);
   }
-  Com_sprintf(param_1,param_2,"%s%s");
+  Com_sprintf(dest,size,"%s%s");
   return;
 }
 
 
 // 14049B6D0  Load_CacheHashLookup  (database/db_xhash.cpp:504)
 
-void __cdecl Load_CacheHashLookup(ulong64 *param_1)
+void __cdecl Load_CacheHashLookup(ulong64 *hash)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *string;
   
-  pcVar2 = DB_HashLookup(*param_1);
-  iVar1 = CanKeepStringPointer(pcVar2);
+  string = DB_HashLookup(*hash);
+  iVar1 = CanKeepStringPointer(string);
   if (iVar1 == 0) {
-    pcVar2 = (char *)0x0;
+    string = (char *)0x0;
   }
-  param_1[-1] = (ulong64)pcVar2;
+  hash[-1] = (ulong64)string;
   return;
 }
 
@@ -709,7 +709,7 @@ void __cdecl Load_CacheHashLookup(ulong64 *param_1)
 // 14049A490  DB_HashLookup  (database/db_xhash.cpp:519)
 // global s_DBHashEnum 148db04e0 HighGlobal XHashLookupList * (8)
 
-char * __cdecl DB_HashLookup(ulong64 param_1)
+char * __cdecl DB_HashLookup(ulong64 hash)
 
 {
   XHashLookupList *pXVar1;
@@ -717,7 +717,7 @@ char * __cdecl DB_HashLookup(ulong64 param_1)
   char *pcVar3;
   ulong64 local_res8;
   
-  local_res8 = param_1;
+  local_res8 = hash;
   pXVar1 = s_DBHashEnum;
   while( true ) {
     if (pXVar1 == (XHashLookupList *)0x0) {
@@ -736,29 +736,29 @@ char * __cdecl DB_HashLookup(ulong64 param_1)
 // 140499FE0  <lambda_invoker_cdecl>  (database/db_xhash.cpp:530)
 
 int __cdecl
-<lambda_c45960c3da83cca908c4991e84cc0c49>::<lambda_invoker_cdecl>(void *param_1,void *param_2)
+<lambda_c45960c3da83cca908c4991e84cc0c49>::<lambda_invoker_cdecl>(void *Key,void *Element)
 
 {
-  if ((*(ulonglong *)param_1 & 0x7fffffffffffffff) < *(ulonglong *)param_2) {
+  if ((*(ulonglong *)Key & 0x7fffffffffffffff) < *(ulonglong *)Element) {
     return -1;
   }
-  return (int)(*(ulonglong *)param_2 < (*(ulonglong *)param_1 & 0x7fffffffffffffff));
+  return (int)(*(ulonglong *)Element < (*(ulonglong *)Key & 0x7fffffffffffffff));
 }
 
 
 // 14049A020  Com_CopyAndStripExtension<256>  (universal/q_shared.h:543)
 
-void __cdecl Com_CopyAndStripExtension<256>(char (*param_1) [256],char *param_2)
+void __cdecl Com_CopyAndStripExtension<256>(char (*dest) [256],char *inPath)
 
 {
-  Com_CopyAndStripExtension(*param_1,0x100,param_2);
+  Com_CopyAndStripExtension(*dest,0x100,inPath);
   return;
 }
 
 
 // 14049B720  sscanf  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/stdio.h:2261)
 
-int __cdecl sscanf(char *param_1,char *param_2)
+int __cdecl sscanf(char *_Buffer,char *_Format)
 
 {
   int iVar1;
@@ -766,7 +766,7 @@ int __cdecl sscanf(char *param_1,char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_scanf_options();
-  iVar1 = __stdio_common_vsscanf(*puVar2,param_1,0xffffffffffffffff,param_2,0,local_res18);
+  iVar1 = __stdio_common_vsscanf(*puVar2,_Buffer,0xffffffffffffffff,_Format,0,local_res18);
   return iVar1;
 }
 

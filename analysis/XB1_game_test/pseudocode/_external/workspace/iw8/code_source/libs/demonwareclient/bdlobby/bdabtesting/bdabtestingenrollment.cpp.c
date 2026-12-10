@@ -19,14 +19,15 @@ bdABTestingEnrollment::bdABTestingEnrollment(bdABTestingEnrollment *this)
 
 bdABTestingEnrollment * __thiscall
 bdABTestingEnrollment::bdABTestingEnrollment
-          (bdABTestingEnrollment *this,bdABTestingClientTreatment *param_1,uint param_2)
+          (bdABTestingEnrollment *this,bdABTestingClientTreatment *clientTreatments,
+          uint maxClientTreatments)
 
 {
-  this->m_clientTreatments = param_1;
+  this->m_clientTreatments = clientTreatments;
   this->m_testID = 0;
   this->m_numClientTreatments = 0;
   this->m_cohortID = 0;
-  this->m_maxClientTreatments = param_2;
+  this->m_maxClientTreatments = maxClientTreatments;
   return this;
 }
 
@@ -35,14 +36,15 @@ bdABTestingEnrollment::bdABTestingEnrollment
 
 void __thiscall
 bdABTestingEnrollment::init
-          (bdABTestingEnrollment *this,bdABTestingClientTreatment *param_1,uint param_2)
+          (bdABTestingEnrollment *this,bdABTestingClientTreatment *clientTreatments,
+          uint maxClientTreatments)
 
 {
-  this->m_clientTreatments = param_1;
+  this->m_clientTreatments = clientTreatments;
   this->m_testID = 0;
   this->m_numClientTreatments = 0;
   this->m_cohortID = 0;
-  this->m_maxClientTreatments = param_2;
+  this->m_maxClientTreatments = maxClientTreatments;
   return;
 }
 
@@ -73,7 +75,7 @@ void __thiscall bdABTestingEnrollment::reset(bdABTestingEnrollment *this)
 // 1435AEE30  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdabtesting/bdabtestingenrollment.cpp:45)
 
 bool __thiscall
-bdABTestingEnrollment::deserializeFromJSON(bdABTestingEnrollment *this,bdJSONDeserializer *param_1)
+bdABTestingEnrollment::deserializeFromJSON(bdABTestingEnrollment *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
@@ -82,9 +84,9 @@ bdABTestingEnrollment::deserializeFromJSON(bdABTestingEnrollment *this,bdJSONDes
   bdJSONDeserializer local_50;
   bdJSONDeserializer local_30;
   
-  bVar1 = bdJSONDeserializer::getUInt64(param_1,"testID",&this->m_testID);
+  bVar1 = bdJSONDeserializer::getUInt64(json,"testID",&this->m_testID);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::getUInt64(param_1,"cohortID",&this->m_cohortID);
+    bVar1 = bdJSONDeserializer::getUInt64(json,"cohortID",&this->m_cohortID);
     if (!bVar1) goto LAB_1435aee82;
     bVar1 = true;
   }
@@ -94,7 +96,7 @@ LAB_1435aee82:
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_50);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::getArray(param_1,"clientTreatments",&local_50);
+    bVar1 = bdJSONDeserializer::getArray(json,"clientTreatments",&local_50);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1435aeeb1;

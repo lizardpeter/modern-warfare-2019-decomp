@@ -42,7 +42,7 @@ bdCrossPlatformAccountInfo::~bdCrossPlatformAccountInfo(bdCrossPlatformAccountIn
 
 bool __thiscall
 bdCrossPlatformAccountInfo::deserializeFromJSON
-          (bdCrossPlatformAccountInfo *this,bdJSONDeserializer *param_1)
+          (bdCrossPlatformAccountInfo *this,bdJSONDeserializer *json)
 
 {
   char cVar1;
@@ -60,11 +60,11 @@ bdCrossPlatformAccountInfo::deserializeFromJSON
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar9 = param_1->m_type == BD_JSON_OBJECT;
+  bVar9 = json->m_type == BD_JSON_OBJECT;
   if (!bVar9) {
     return bVar9;
   }
-  bVar9 = bdJSONDeserializer::getString(param_1,"accountType",local_50,0xb);
+  bVar9 = bdJSONDeserializer::getString(json,"accountType",local_50,0xb);
   uVar7 = 0;
   if (bVar9) {
     bVar9 = false;
@@ -91,9 +91,9 @@ bdCrossPlatformAccountInfo::deserializeFromJSON
       }
       uVar8 = uVar8 + 1;
     } while (!bVar9);
-    bVar9 = bdJSONDeserializer::getUInt64(param_1,"unoID",&this->m_userID);
+    bVar9 = bdJSONDeserializer::getUInt64(json,"unoID",&this->m_userID);
     if ((bVar9) &&
-       (bVar9 = bdJSONDeserializer::getString(param_1,"userName",this->m_username,0x41), bVar9)) {
+       (bVar9 = bdJSONDeserializer::getString(json,"userName",this->m_username,0x41), bVar9)) {
       bVar9 = true;
       goto LAB_1435b3c4c;
     }
@@ -101,185 +101,181 @@ bdCrossPlatformAccountInfo::deserializeFromJSON
 LAB_1435b3c49:
   bVar9 = false;
 LAB_1435b3c4c:
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"email");
-  if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"email",this->m_email,0x100), !bVar4)) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"email");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"email",this->m_email,0x100), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x4c,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"address1");
+  bVar4 = bdJSONDeserializer::hasKey(json,"address1");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"address1",this->m_address1,0x191), !bVar4)) {
+     (bVar4 = bdJSONDeserializer::getString(json,"address1",this->m_address1,0x191), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x55,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"address2");
+  bVar4 = bdJSONDeserializer::hasKey(json,"address2");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"address2",this->m_address2,0x191), !bVar4)) {
+     (bVar4 = bdJSONDeserializer::getString(json,"address2",this->m_address2,0x191), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x5e,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"parentEmailVerified");
+  bVar4 = bdJSONDeserializer::hasKey(json,"parentEmailVerified");
   if ((bVar4) &&
      (bVar4 = bdJSONDeserializer::getBoolean
-                        (param_1,"parentEmailVerified",&this->m_parentEmailVerified), !bVar4)) {
+                        (json,"parentEmailVerified",&this->m_parentEmailVerified), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x67,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"dateOfBirthValidated");
+  bVar4 = bdJSONDeserializer::hasKey(json,"dateOfBirthValidated");
   if ((bVar4) &&
      (bVar4 = bdJSONDeserializer::getBoolean
-                        (param_1,"dateOfBirthValidated",&this->m_dateOfBirthValidated), !bVar4)) {
+                        (json,"dateOfBirthValidated",&this->m_dateOfBirthValidated), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x70,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"phone");
-  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(param_1,"phone",this->m_phone,0x33), !bVar4)
-     ) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"phone");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"phone",this->m_phone,0x33), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x79,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"parentEmail");
+  bVar4 = bdJSONDeserializer::hasKey(json,"parentEmail");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"parentEmail",this->m_parentEmail,0x100), !bVar4
-     )) {
+     (bVar4 = bdJSONDeserializer::getString(json,"parentEmail",this->m_parentEmail,0x100), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x82,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"isChild");
-  if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getBoolean(param_1,"isChild",&this->m_isChild), !bVar4)) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"isChild");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getBoolean(json,"isChild",&this->m_isChild), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x8b,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"city");
-  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(param_1,"city",this->m_city,0x191), !bVar4))
-  {
+  bVar4 = bdJSONDeserializer::hasKey(json,"city");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"city",this->m_city,0x191), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x94,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"zip");
-  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(param_1,"zip",this->m_zipCode,0xc9), !bVar4)
-     ) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"zip");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"zip",this->m_zipCode,0xc9), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x9d,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"firstName");
+  bVar4 = bdJSONDeserializer::hasKey(json,"firstName");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"firstName",this->m_firstName,0x191), !bVar4)) {
+     (bVar4 = bdJSONDeserializer::getString(json,"firstName",this->m_firstName,0x191), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xa6,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"lastName");
+  bVar4 = bdJSONDeserializer::hasKey(json,"lastName");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"lastName",this->m_lastName,0x191), !bVar4)) {
+     (bVar4 = bdJSONDeserializer::getString(json,"lastName",this->m_lastName,0x191), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xaf,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"mobile");
-  if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"mobile",this->m_mobile,0x33), !bVar4)) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"mobile");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"mobile",this->m_mobile,0x33), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xb8,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"dateOfBirth");
+  bVar4 = bdJSONDeserializer::hasKey(json,"dateOfBirth");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"dateOfBirth",this->m_dateOfBirth,0xd), !bVar4))
-  {
+     (bVar4 = bdJSONDeserializer::getString(json,"dateOfBirth",this->m_dateOfBirth,0xd), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xc1,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"state");
-  if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"state",this->m_state,0x191), !bVar4)) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"state");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"state",this->m_state,0x191), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xca,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"country");
-  if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"country",this->m_country,3), !bVar4)) {
+  bVar4 = bdJSONDeserializer::hasKey(json,"country");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getString(json,"country",this->m_country,3), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xd3,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"emailVerified");
+  bVar4 = bdJSONDeserializer::hasKey(json,"emailVerified");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getBoolean(param_1,"emailVerified",&this->m_emailVerified), !bVar4
-     )) {
+     (bVar4 = bdJSONDeserializer::getBoolean(json,"emailVerified",&this->m_emailVerified), !bVar4))
+  {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xdc,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"created");
+  bVar4 = bdJSONDeserializer::hasKey(json,"created");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"created",this->m_createdTime,0x15), !bVar4)) {
+     (bVar4 = bdJSONDeserializer::getString(json,"created",this->m_createdTime,0x15), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xe5,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"updated");
+  bVar4 = bdJSONDeserializer::hasKey(json,"updated");
   if ((bVar4) &&
-     (bVar4 = bdJSONDeserializer::getString(param_1,"updated",this->m_updatedTime,0x15), !bVar4)) {
+     (bVar4 = bdJSONDeserializer::getString(json,"updated",this->m_updatedTime,0x15), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0xee,
                  "Unable to parse JSON response key [%s] for bdCrossPlatformAccountInfo");
     bVar9 = false;
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"gender");
+  bVar4 = bdJSONDeserializer::hasKey(json,"gender");
   if (bVar4) {
-    bVar4 = bdJSONDeserializer::getString(param_1,"gender",local_58,7);
+    bVar4 = bdJSONDeserializer::getString(json,"gender",local_58,7);
     if (bVar4) {
       bVar4 = false;
       do {
@@ -314,9 +310,8 @@ LAB_1435b44b9:
       bVar9 = false;
     }
   }
-  bVar4 = bdJSONDeserializer::hasKey(param_1,"over18");
-  if ((bVar4) && (bVar4 = bdJSONDeserializer::getBoolean(param_1,"over18",&this->m_over18), !bVar4))
-  {
+  bVar4 = bdJSONDeserializer::hasKey(json,"over18");
+  if ((bVar4) && (bVar4 = bdJSONDeserializer::getBoolean(json,"over18",&this->m_over18), !bVar4)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdcrossplatformaccountinfo.cpp"
                  ,"bdCrossPlatformAccountInfo::deserializeFromJSON",0x108,
@@ -331,7 +326,7 @@ LAB_1435b44b9:
 
 bool __thiscall
 bdCrossPlatformAccountInfo::serializeSecuredFieldsToJSON
-          (bdCrossPlatformAccountInfo *this,bdJSONSerializer *param_1,bool param_2)
+          (bdCrossPlatformAccountInfo *this,bdJSONSerializer *json,bool updatePassword)
 
 {
   char *pcVar1;
@@ -341,7 +336,7 @@ bdCrossPlatformAccountInfo::serializeSecuredFieldsToJSON
   longlong lVar5;
   
   bVar2 = true;
-  if (param_1 != (bdJSONSerializer *)0x0) {
+  if (json != (bdJSONSerializer *)0x0) {
     pcVar1 = this->m_username;
     bdHandleAssert(pcVar1 != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -352,11 +347,11 @@ bdCrossPlatformAccountInfo::serializeSecuredFieldsToJSON
       lVar3 = lVar3 + 1;
     } while (pcVar1[lVar3] != '\0');
     if (lVar3 != 0) {
-      bVar2 = bdJSONSerializer::writeString(param_1,"userName",pcVar1);
+      bVar2 = bdJSONSerializer::writeString(json,"userName",pcVar1);
     }
-    if ((param_2) && (uVar4 = bdStrlen(this->m_password), uVar4 != 0)) {
+    if ((updatePassword) && (uVar4 = bdStrlen(this->m_password), uVar4 != 0)) {
       if ((bVar2 == false) ||
-         (bVar2 = bdJSONSerializer::writeString(param_1,"password",this->m_password), !bVar2)) {
+         (bVar2 = bdJSONSerializer::writeString(json,"password",this->m_password), !bVar2)) {
         bVar2 = false;
       }
       else {
@@ -371,8 +366,8 @@ bdCrossPlatformAccountInfo::serializeSecuredFieldsToJSON
       lVar5 = lVar5 + 1;
     } while (pcVar1[lVar5] != '\0');
     if (lVar5 != 0) {
-      if ((bVar2 == false) ||
-         (bVar2 = bdJSONSerializer::writeString(param_1,"email",pcVar1), !bVar2)) {
+      if ((bVar2 == false) || (bVar2 = bdJSONSerializer::writeString(json,"email",pcVar1), !bVar2))
+      {
         bVar2 = false;
       }
       else {
@@ -389,7 +384,7 @@ bdCrossPlatformAccountInfo::serializeSecuredFieldsToJSON
 
 bool __thiscall
 bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
-          (bdCrossPlatformAccountInfo *this,bdJSONSerializer *param_1,bool param_2)
+          (bdCrossPlatformAccountInfo *this,bdJSONSerializer *json,bool creatingAccount)
 
 {
   char *pcVar1;
@@ -404,7 +399,7 @@ bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
   char *pcVar10;
   
   bVar5 = true;
-  if (param_1 == (bdJSONSerializer *)0x0) {
+  if (json == (bdJSONSerializer *)0x0) {
     return true;
   }
   pcVar1 = this->m_firstName;
@@ -417,7 +412,7 @@ bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
     lVar6 = lVar6 + 1;
   } while (pcVar1[lVar6] != '\0');
   if (lVar6 != 0) {
-    bVar5 = bdJSONSerializer::writeString(param_1,"firstName",pcVar1);
+    bVar5 = bdJSONSerializer::writeString(json,"firstName",pcVar1);
   }
   pcVar1 = this->m_lastName;
   bdHandleAssert(pcVar1 != (char *)0x0,"s != BD_NULL",
@@ -428,8 +423,8 @@ bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
     lVar6 = lVar6 + 1;
   } while (pcVar1[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeString(param_1,"lastName",pcVar1), !bVar5)) {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"lastName",pcVar1), !bVar5))
+    {
       bVar5 = false;
     }
     else {
@@ -446,7 +441,7 @@ bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
   } while (pcVar1[lVar6] != '\0');
   if (lVar6 != 0) {
     if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeString(param_1,"dateOfBirth",pcVar1), !bVar5)) {
+       (bVar5 = bdJSONSerializer::writeString(json,"dateOfBirth",pcVar1), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -463,7 +458,7 @@ bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
   } while (pcVar10[lVar6] != '\0');
   if (lVar6 != 0) {
     if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeString(param_1,"parentEmail",pcVar10), !bVar5)) {
+       (bVar5 = bdJSONSerializer::writeString(json,"parentEmail",pcVar10), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -498,7 +493,7 @@ bdCrossPlatformAccountInfo::serializeUnsecuredFieldsToJSON
       else {
         pcVar9 = "";
       }
-      bVar5 = bdJSONSerializer::writeString(param_1,"gender",pcVar9);
+      bVar5 = bdJSONSerializer::writeString(json,"gender",pcVar9);
       if (bVar5) {
         bVar5 = true;
         goto LAB_1435b4ccb;
@@ -516,8 +511,8 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeString(param_1,"address1",pcVar9), !bVar5)) {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"address1",pcVar9), !bVar5))
+    {
       bVar5 = false;
     }
     else {
@@ -533,8 +528,8 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeString(param_1,"address2",pcVar9), !bVar5)) {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"address2",pcVar9), !bVar5))
+    {
       bVar5 = false;
     }
     else {
@@ -550,8 +545,7 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(param_1,"city",pcVar9), !bVar5))
-    {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"city",pcVar9), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -567,8 +561,7 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(param_1,"state",pcVar9), !bVar5))
-    {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"state",pcVar9), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -584,7 +577,7 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(param_1,"zip",pcVar9), !bVar5)) {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"zip",pcVar9), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -600,8 +593,8 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeString(param_1,"country",pcVar9), !bVar5)) {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"country",pcVar9), !bVar5))
+    {
       bVar5 = false;
     }
     else {
@@ -617,8 +610,7 @@ LAB_1435b4ccb:
     lVar6 = lVar6 + 1;
   } while (pcVar9[lVar6] != '\0');
   if (lVar6 != 0) {
-    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(param_1,"mobile",pcVar9), !bVar5)
-       ) {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"mobile",pcVar9), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -633,15 +625,14 @@ LAB_1435b4ccb:
     lVar8 = lVar8 + 1;
   } while (pcVar9[lVar8] != '\0');
   if (lVar8 != 0) {
-    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(param_1,"phone",pcVar9), !bVar5))
-    {
+    if ((bVar5 == false) || (bVar5 = bdJSONSerializer::writeString(json,"phone",pcVar9), !bVar5)) {
       bVar5 = false;
     }
     else {
       bVar5 = true;
     }
   }
-  if (!param_2) {
+  if (!creatingAccount) {
     return bVar5;
   }
   if (bVar5 != false) {
@@ -651,7 +642,7 @@ LAB_1435b4ccb:
     if (iVar4 < 3) {
       pcVar10 = AccountTypeStrings[iVar4];
     }
-    bVar5 = bdJSONSerializer::writeString(param_1,"accountType",pcVar10);
+    bVar5 = bdJSONSerializer::writeString(json,"accountType",pcVar10);
     if (bVar5) {
       bVar5 = true;
       goto LAB_1435b5099;
@@ -661,7 +652,7 @@ LAB_1435b4ccb:
 LAB_1435b5099:
   if (this->m_isChild != false) {
     if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeBoolean(param_1,"isChild",this->m_isChild), !bVar5)) {
+       (bVar5 = bdJSONSerializer::writeBoolean(json,"isChild",this->m_isChild), !bVar5)) {
       bVar5 = false;
     }
     else {
@@ -671,7 +662,7 @@ LAB_1435b5099:
   uVar7 = bdStrlen(pcVar1);
   if ((uVar7 == 0) && (this->m_over18 != false)) {
     if ((bVar5 == false) ||
-       (bVar5 = bdJSONSerializer::writeBoolean(param_1,"over18",this->m_over18), !bVar5)) {
+       (bVar5 = bdJSONSerializer::writeBoolean(json,"over18",this->m_over18), !bVar5)) {
       bVar5 = false;
     }
     else {

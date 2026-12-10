@@ -8,8 +8,8 @@
 
 void __cdecl
 hknpSpatialQueryUtil::calcQueryToTargetTransformWithScale
-          (hknpShapeQueryInfo *param_1,hknpShapeQueryInfo *param_2,hkTransformf *param_3,
-          hkVector4f *param_4)
+          (hknpShapeQueryInfo *queryShapeInfo,hknpShapeQueryInfo *targetShapeInfo,
+          hkTransformf *transformOut,hkVector4f *targetScaleInvOut)
 
 {
   __m128 _Var1;
@@ -51,8 +51,8 @@ hknpSpatialQueryUtil::calcQueryToTargetTransformWithScale
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  phVar2 = param_1->m_shapeToWorld;
-  _Var1 = (param_1->m_scalingInternals).m_scale.m_quad;
+  phVar2 = queryShapeInfo->m_shapeToWorld;
+  _Var1 = (queryShapeInfo->m_scalingInternals).m_scale.m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar10 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   local_58 = auVar3._0_4_ * *(float *)&phVar2->m_rotation;
@@ -70,18 +70,18 @@ hknpSpatialQueryUtil::calcQueryToTargetTransformWithScale
   fStack_2c = auVar3._12_4_ * *(float *)&(phVar2->m_rotation).field_0x2c;
   local_28.m128_f32[0] =
        (phVar2->m_translation).m_quad.m128_f32[0] +
-       (param_1->m_scalingInternals).m_offset.m_quad.m128_f32[0];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[0];
   local_28.m128_f32[1] =
        (phVar2->m_translation).m_quad.m128_f32[1] +
-       (param_1->m_scalingInternals).m_offset.m_quad.m128_f32[1];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[1];
   local_28.m128_f32[2] =
        (phVar2->m_translation).m_quad.m128_f32[2] +
-       (param_1->m_scalingInternals).m_offset.m_quad.m128_f32[2];
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[2];
   local_28.m128_f32[3] =
        (phVar2->m_translation).m_quad.m128_f32[3] +
-       (param_1->m_scalingInternals).m_offset.m_quad.m128_f32[3];
-  phVar2 = param_2->m_shapeToWorld;
-  auVar3 = vrcpps_avx((undefined1  [16])(param_2->m_scalingInternals).m_scale.m_quad);
+       (queryShapeInfo->m_scalingInternals).m_offset.m_quad.m128_f32[3];
+  phVar2 = targetShapeInfo->m_shapeToWorld;
+  auVar3 = vrcpps_avx((undefined1  [16])(targetShapeInfo->m_scalingInternals).m_scale.m_quad);
   local_98 = *(undefined1 (*) [8])&phVar2->m_rotation;
   _fStack_90 = *(undefined8 *)&(phVar2->m_rotation).field_0x8;
   _fStack_88 = *(undefined8 *)&(phVar2->m_rotation).field_0x10;
@@ -94,25 +94,26 @@ hknpSpatialQueryUtil::calcQueryToTargetTransformWithScale
   local_68.m128_i32[1] = (int)(uVar8 >> 0x20);
   local_68.m128_i32[2] = (int)uVar9;
   local_68.m128_i32[3] = (int)(uVar9 >> 0x20);
-  auVar10._0_4_ = auVar3._0_4_ * (param_2->m_scalingInternals).m_scale.m_quad.m128_f32[0];
-  auVar10._4_4_ = auVar3._4_4_ * (param_2->m_scalingInternals).m_scale.m_quad.m128_f32[1];
-  auVar10._8_4_ = auVar3._8_4_ * (param_2->m_scalingInternals).m_scale.m_quad.m128_f32[2];
-  auVar10._12_4_ = auVar3._12_4_ * (param_2->m_scalingInternals).m_scale.m_quad.m128_f32[3];
+  auVar10._0_4_ = auVar3._0_4_ * (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[0];
+  auVar10._4_4_ = auVar3._4_4_ * (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[1];
+  auVar10._8_4_ = auVar3._8_4_ * (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[2];
+  auVar10._12_4_ = auVar3._12_4_ * (targetShapeInfo->m_scalingInternals).m_scale.m_quad.m128_f32[3];
   auVar10 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar10);
-  (param_4->m_quad).m128_f32[0] = auVar10._0_4_ * auVar3._0_4_;
-  (param_4->m_quad).m128_f32[1] = auVar10._4_4_ * auVar3._4_4_;
-  (param_4->m_quad).m128_f32[2] = auVar10._8_4_ * auVar3._8_4_;
-  (param_4->m_quad).m128_f32[3] = auVar10._12_4_ * auVar3._12_4_;
+  (targetScaleInvOut->m_quad).m128_f32[0] = auVar10._0_4_ * auVar3._0_4_;
+  (targetScaleInvOut->m_quad).m128_f32[1] = auVar10._4_4_ * auVar3._4_4_;
+  (targetScaleInvOut->m_quad).m128_f32[2] = auVar10._8_4_ * auVar3._8_4_;
+  (targetScaleInvOut->m_quad).m128_f32[3] = auVar10._12_4_ * auVar3._12_4_;
   hkTransformf::setInverse((hkTransformf *)local_98,(hkTransformf *)local_98);
   auVar3._4_4_ = local_68.m128_i32[1];
   auVar3._0_4_ = local_68.m128_i32[0];
   auVar3._8_4_ = local_68.m128_i32[2];
   auVar3._12_4_ = local_68.m128_i32[3];
-  fVar4 = (param_4->m_quad).m128_f32[0];
-  fVar5 = (param_4->m_quad).m128_f32[1];
-  fVar6 = (param_4->m_quad).m128_f32[2];
-  fVar7 = (param_4->m_quad).m128_f32[3];
-  auVar3 = vsubps_avx(auVar3,(undefined1  [16])(param_2->m_scalingInternals).m_offset.m_quad);
+  fVar4 = (targetScaleInvOut->m_quad).m128_f32[0];
+  fVar5 = (targetScaleInvOut->m_quad).m128_f32[1];
+  fVar6 = (targetScaleInvOut->m_quad).m128_f32[2];
+  fVar7 = (targetScaleInvOut->m_quad).m128_f32[3];
+  auVar3 = vsubps_avx(auVar3,(undefined1  [16])(targetShapeInfo->m_scalingInternals).m_offset.m_quad
+                     );
   local_98._4_4_ = fVar5 * (float)local_98._4_4_;
   local_98._0_4_ = fVar4 * (float)local_98._0_4_;
   fStack_8c = fVar7 * fStack_8c;
@@ -129,7 +130,7 @@ hknpSpatialQueryUtil::calcQueryToTargetTransformWithScale
   local_68.m128_f32[1] = auVar3._4_4_ * fVar5;
   local_68.m128_f32[2] = auVar3._8_4_ * fVar6;
   local_68.m128_f32[3] = auVar3._12_4_ * fVar7;
-  hkTransformf::setMul(param_3,(hkTransformf *)local_98,(hkTransformf *)&local_58);
+  hkTransformf::setMul(transformOut,(hkTransformf *)local_98,(hkTransformf *)&local_58);
   return;
 }
 

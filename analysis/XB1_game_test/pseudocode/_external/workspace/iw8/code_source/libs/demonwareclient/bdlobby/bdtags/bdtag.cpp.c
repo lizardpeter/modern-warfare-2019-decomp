@@ -27,7 +27,7 @@ bdTag * __thiscall bdTag::bdTag(bdTag *this)
 
 // 1435B5D80  bdTag  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtags/bdtag.cpp:22)
 
-bdTag * __thiscall bdTag::bdTag(bdTag *this,ulong64 param_1,ulong64 param_2)
+bdTag * __thiscall bdTag::bdTag(bdTag *this,ulong64 priTag,ulong64 secTag)
 
 {
   int in_R9D;
@@ -44,8 +44,8 @@ bdTag * __thiscall bdTag::bdTag(bdTag *this,ulong64 param_1,ulong64 param_2)
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_priTag = param_1;
-  this->m_secTag = param_2;
+  this->m_priTag = priTag;
+  this->m_secTag = secTag;
   return this;
 }
 
@@ -68,14 +68,14 @@ void __thiscall bdTag::~bdTag(bdTag *this)
 
 // 1435B6070  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtags/bdtag.cpp:30)
 
-bool __thiscall bdTag::serialize(bdTag *this,bdByteBuffer *param_1)
+bool __thiscall bdTag::serialize(bdTag *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x18);
     if (bVar1) {
       return true;
     }
@@ -86,7 +86,7 @@ bool __thiscall bdTag::serialize(bdTag *this,bdByteBuffer *param_1)
 
 // 1435B5FA0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtags/bdtag.cpp:37)
 
-bool __thiscall bdTag::deserialize(bdTag *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdTag::deserialize(bdTag *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -97,9 +97,9 @@ bool __thiscall bdTag::deserialize(bdTag *this,bdReference<bdByteBuffer> param_1
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_priTag);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_priTag);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_secTag);
+    bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_secTag);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1435b5fe4;
@@ -107,18 +107,18 @@ bool __thiscall bdTag::deserialize(bdTag *this,bdReference<bdByteBuffer> param_1
   }
   bVar4 = false;
 LAB_1435b5fe4:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -136,11 +136,11 @@ uint __thiscall bdTag::sizeOf(bdTag *this)
 
 // 1435B60D0  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtags/bdtag.cpp:50)
 
-void __thiscall bdTag::set(bdTag *this,ulong64 param_1,ulong64 param_2)
+void __thiscall bdTag::set(bdTag *this,ulong64 priTag,ulong64 secTag)
 
 {
-  this->m_priTag = param_1;
-  this->m_secTag = param_2;
+  this->m_priTag = priTag;
+  this->m_secTag = secTag;
   return;
 }
 

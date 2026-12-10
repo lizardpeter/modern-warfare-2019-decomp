@@ -27,7 +27,7 @@ bdTeamSearchFilter * __thiscall bdTeamSearchFilter::bdTeamSearchFilter(bdTeamSea
 
 bdTeamSearchFilter * __thiscall
 bdTeamSearchFilter::bdTeamSearchFilter
-          (bdTeamSearchFilter *this,char *param_1,char *param_2,char *param_3)
+          (bdTeamSearchFilter *this,char *column,char *searchOperator,char *value)
 
 {
   int in_stack_00000028;
@@ -44,25 +44,25 @@ bdTeamSearchFilter::bdTeamSearchFilter
   *(undefined ***)&this->field_0x10 = &_vftable__for__bdSerializable__;
   *(undefined ***)(this->m_column + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18) =
        &_vftable__for__bdReferencable__;
-  bdStrlcpy(this->m_column,param_1,0x40);
-  bdStrlcpy(this->m_searchOperator,param_2,10);
-  bdStrlcpy(this->m_value,param_3,0x40);
+  bdStrlcpy(this->m_column,column,0x40);
+  bdStrlcpy(this->m_searchOperator,searchOperator,10);
+  bdStrlcpy(this->m_value,value,0x40);
   return this;
 }
 
 
 // 1435D0310  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteamsearchfilter.cpp:26)
 
-bool __thiscall bdTeamSearchFilter::serialize(bdTeamSearchFilter *this,bdByteBuffer *param_1)
+bool __thiscall bdTeamSearchFilter::serialize(bdTeamSearchFilter *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeString(param_1,&this->field_0x10,0x40);
+  bVar1 = bdByteBuffer::writeString(buffer,&this->field_0x10,0x40);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeString(param_1,this->m_column + 0x30,10);
+    bVar1 = bdByteBuffer::writeString(buffer,this->m_column + 0x30,10);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeString(param_1,this->m_column + 0x3a,0x40);
+      bVar1 = bdByteBuffer::writeString(buffer,this->m_column + 0x3a,0x40);
       if (bVar1) {
         return true;
       }
@@ -75,25 +75,25 @@ bool __thiscall bdTeamSearchFilter::serialize(bdTeamSearchFilter *this,bdByteBuf
 // 1435D02B0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteamsearchfilter.cpp:35)
 
 bool __thiscall
-bdTeamSearchFilter::deserialize(bdTeamSearchFilter *this,bdReference<bdByteBuffer> param_1)
+bdTeamSearchFilter::deserialize(bdTeamSearchFilter *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return true;

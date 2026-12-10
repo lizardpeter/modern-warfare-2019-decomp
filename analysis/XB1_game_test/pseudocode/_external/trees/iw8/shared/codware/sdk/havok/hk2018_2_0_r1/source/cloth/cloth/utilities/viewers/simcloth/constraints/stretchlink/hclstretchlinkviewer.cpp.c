@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hclStretchLinkViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+          (Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hclStretchLinkViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclStretchLinkViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclStretchLinkViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,7 +45,7 @@ hkReflect::Var::Var<hclStretchLinkViewer::Options_const_>
 // 142D5FCF0  Var<hclStretchLinkViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclStretchLinkViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclStretchLinkViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,13 +57,13 @@ hkReflect::Var::Var<hclStretchLinkViewer::Options>(Var *this,Options *param_1,Un
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclStretchLinkViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclStretchLinkViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -86,19 +86,19 @@ hkReflect::Var::Var<hclStretchLinkViewer::Options>(Var *this,Options *param_1,Un
 // 142D60140  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/stretchlink/hclstretchlinkviewer.cpp:17)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclStretchLinkViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclStretchLinkViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [3];
   Var local_28;
   
   local_res10[0].m_displayStrength = false;
   local_res10[0].m_maxStrength = g_vectorfConstants[0x16].m128_f32[0];
-  pVVar1 = hkReflect::Var::Var<hclStretchLinkViewer::Options>(&local_28,local_res10,(UnusedType)0x0)
-  ;
+  options = hkReflect::Var::Var<hclStretchLinkViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x0);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Simulation/Constraint/Stretch Links",create,pVVar1,
+                    (factory,"Cloth/Simulation/Constraint/Stretch Links",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -110,7 +110,7 @@ void __cdecl hclStretchLinkViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hclStretchLinkViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
   hclStretchLinkViewer *phVar1;
@@ -121,10 +121,10 @@ hclStretchLinkViewer::create
   
   phVar4 = (hclStretchLinkViewer *)0x0;
   phVar1 = phVar4;
-  if (param_2->m_addr != (void *)0x0) {
+  if (initialOptions->m_addr != (void *)0x0) {
     phVar1 = (hclStretchLinkViewer *)
              hkReflect::upCast<hclStretchLinkViewer::Options,void>
-                       (param_2->m_addr,(param_2->m_type).m_type);
+                       (initialOptions->m_addr,(initialOptions->m_type).m_type);
   }
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
@@ -133,15 +133,15 @@ hclStretchLinkViewer::create
   this = (hclStretchLinkViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0xc0);
   phVar3 = phVar4;
   if (this != (hclStretchLinkViewer *)0x0) {
-    phVar3 = hclStretchLinkViewer(this,param_1,(Options *)phVar1);
+    phVar3 = hclStretchLinkViewer(this,contexts,(Options *)phVar1);
   }
   phVar1 = (hclStretchLinkViewer *)&phVar3->_padding_;
   if (phVar3 == (hclStretchLinkViewer *)0x0) {
     phVar1 = phVar4;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar1;
 }
@@ -154,28 +154,28 @@ hclStretchLinkViewer::create
 
 hclStretchLinkViewer * __thiscall
 hclStretchLinkViewer::hclStretchLinkViewer
-          (hclStretchLinkViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,
-          Options *param_2)
+          (hclStretchLinkViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts
+          ,Options *options)
 
 {
-  Options *pOVar1;
-  uint uVar2;
+  Options *options_00;
+  uint uVar1;
   
-  hclConstraintLinksViewer::hclConstraintLinksViewer((hclConstraintLinksViewer *)this,param_1);
+  hclConstraintLinksViewer::hclConstraintLinksViewer((hclConstraintLinksViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-  pOVar1 = &this->m_options;
+  options_00 = &this->m_options;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
-  pOVar1->m_displayStrength = false;
+  options_00->m_displayStrength = false;
   (this->m_options).m_maxStrength = g_vectorfConstants[0x16].m128_f32[0];
   *(undefined4 *)&this->_padding_ = 2;
-  uVar2 = hclDefaultViewerColorScheme::CONSTRAINT_STRETCH_LINKS_COLOR;
+  uVar1 = hclDefaultViewerColorScheme::CONSTRAINT_STRETCH_LINKS_COLOR;
   if (this->_padding_ != 0) {
-    uVar2 = *(uint *)(this->_padding_ + 0x54);
+    uVar1 = *(uint *)(this->_padding_ + 0x54);
   }
-  *(uint *)&this->_padding_ = uVar2;
-  if (param_2 != (Options *)0x0) {
-    *pOVar1 = *param_2;
-    computeBaseOptions(this,pOVar1,(BaseOptions *)&this->_padding_);
+  *(uint *)&this->_padding_ = uVar1;
+  if (options != (Options *)0x0) {
+    *options_00 = *options;
+    computeBaseOptions(this,options_00,(BaseOptions *)&this->_padding_);
   }
   return this;
 }
@@ -185,14 +185,14 @@ hclStretchLinkViewer::hclStretchLinkViewer
 
 void __thiscall
 hclStretchLinkViewer::computeBaseOptions
-          (hclStretchLinkViewer *this,Options *param_1,BaseOptions *param_2)
+          (hclStretchLinkViewer *this,Options *options,BaseOptions *baseOptionsOut)
 
 {
   float fVar1;
   float fVar2;
   
-  param_2->m_perEdgeColor = param_1->m_displayStrength;
-  fVar1 = param_1->m_maxStrength;
+  baseOptionsOut->m_perEdgeColor = options->m_displayStrength;
+  fVar1 = options->m_maxStrength;
   if (fVar1 <= 0.0) {
     fVar1 = *(float *)&this->_padding_;
     fVar2 = *(float *)((longlong)&this->_padding_ + 4);
@@ -200,9 +200,9 @@ hclStretchLinkViewer::computeBaseOptions
   else {
     fVar2 = 1.0 / fVar1;
   }
-  param_2->m_maxStrength = fVar1;
-  param_2->m_maxStrengthInv = fVar2;
-  param_2->m_linksColor = (uint)this->_padding_;
+  baseOptionsOut->m_maxStrength = fVar1;
+  baseOptionsOut->m_maxStrengthInv = fVar2;
+  baseOptionsOut->m_linksColor = (uint)this->_padding_;
   return;
 }
 
@@ -225,7 +225,7 @@ void __thiscall hclStretchLinkViewer::~hclStretchLinkViewer(hclStretchLinkViewer
 
 /* WARNING: Enum "hclConstraintSetType": Some values do not have unique names */
 
-void __thiscall hclStretchLinkViewer::setOptions(hclStretchLinkViewer *this,Options *param_1)
+void __thiscall hclStretchLinkViewer::setOptions(hclStretchLinkViewer *this,Options *options)
 
 {
   BaseOptions local_28;
@@ -235,11 +235,11 @@ void __thiscall hclStretchLinkViewer::setOptions(hclStretchLinkViewer *this,Opti
   local_28.m_maxStrength = g_vectorfConstants[0x16].m128_i32[0];
   local_28.m_linksColor = 0xffffffff;
   local_28.m_perEdgeColor = false;
-  computeBaseOptions(this,param_1,&local_28);
+  computeBaseOptions(this,options,&local_28);
   local_18._0_8_ = this->_padding_;
   local_18._8_8_ = this->_padding_;
   hclConstraintLinksViewer::applyBaseOptions((hclConstraintLinksViewer *)this,&local_18,&local_28);
-  this->m_options = *param_1;
+  this->m_options = *options;
   (this->m_options).m_maxStrength = *(float *)&this->_padding_;
   return;
 }
@@ -273,37 +273,37 @@ hclStretchLinkViewer::getProcessOptions(hclStretchLinkViewer *this,Var *__return
 
 hkResult __thiscall
 hclStretchLinkViewer::tweakProcessOptions
-          (hclStretchLinkViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hclStretchLinkViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   Options local_res8;
   Var local_28;
   
   local_res8 = (Options)this->_padding_;
-  pVVar2 = hkReflect::Var::Var<hclStretchLinkViewer::Options>
+  object = hkReflect::Var::Var<hclStretchLinkViewer::Options>
                      (&local_28,&local_res8,(UnusedType)local_res8.m_displayStrength);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (-1 < hVar1.m_code) {
     setOptions((hclStretchLinkViewer *)&this[-1]._padding_,&local_res8);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)tweakedValues = 0;
+    return (hkResult)(int)tweakedValues;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)tweakedValues = 0x80040200;
+  return (hkResult)(int)tweakedValues;
 }
 
 
 // 142D5FDD0  upCast<hclStretchLinkViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Options * __cdecl hkReflect::upCast<hclStretchLinkViewer::Options,void>(void *param_1,Type *param_2)
+Options * __cdecl hkReflect::upCast<hclStretchLinkViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hclStretchLinkViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hclStretchLinkViewer::Options::typeData);
   return pOVar1;
 }
 

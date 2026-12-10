@@ -10,12 +10,12 @@ void __thiscall hclTransformSet::updateInverseTransposesGeneric(hclTransformSet 
 {
   uint uVar1;
   undefined1 auVar2 [16];
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  undefined1 auVar8 [64];
+  longlong lVar4;
+  ulonglong uVar5;
+  undefined1 auVar6 [64];
   undefined1 auStack_68 [32];
   __m128 local_48;
   undefined1 local_38 [16];
@@ -23,37 +23,37 @@ void __thiscall hclTransformSet::updateInverseTransposesGeneric(hclTransformSet 
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
   uVar1 = *(uint *)&(this->m_transforms).field_0x8;
-  uVar7 = (ulonglong)uVar1;
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
-  if ((int)uVar5 < (int)uVar1) {
-    uVar5 = uVar5 * 2;
-    if (0x3ffffffe < uVar5) {
-      uVar5 = 0x3ffffffe;
+  uVar5 = (ulonglong)uVar1;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
+  if ((int)uVar3 < (int)uVar1) {
+    uVar3 = uVar3 * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar3 = uVar1;
-    if ((int)uVar1 < (int)uVar5) {
-      uVar3 = uVar5;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_inverseTransposes,uVar3,0x40);
+    hkArrayUtil::_reserve(mem,&this->m_inverseTransposes,numElem,0x40);
   }
   *(uint *)&(this->m_inverseTransposes).field_0x8 = uVar1;
   if (0 < (int)uVar1) {
-    lVar6 = 0;
+    lVar4 = 0;
     local_48.m128_i32[0] = 0x358637bd;
     auVar2 = vshufps_avx(SUB6416(ZEXT464(0x358637bd),0),SUB6416(ZEXT464(0x358637bd),0),0);
-    auVar8 = ZEXT1664(auVar2);
+    auVar6 = ZEXT1664(auVar2);
     do {
-      local_38 = auVar8._0_16_;
+      local_38 = auVar6._0_16_;
       hkMatrix4Impl<float>::setInverse
-                ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar6),
+                ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar4),
                  (hkMatrix4Impl<float> *)&local_48,
-                 (hkSimdFloat32 *)(*(longlong *)&this->m_transforms + lVar6));
+                 (hkSimdFloat32 *)(*(longlong *)&this->m_transforms + lVar4));
       hkMatrix4Impl<float>::transpose
-                ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar6));
-      lVar6 = lVar6 + 0x40;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+                ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar4));
+      lVar4 = lVar4 + 0x40;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -66,46 +66,46 @@ void __thiscall hclTransformSet::updateInverseTransposesOrthonormal(hclTransform
 
 {
   uint uVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  ulonglong uVar8;
+  longlong lVar3;
+  longlong lVar4;
+  ulonglong uVar5;
+  ulonglong uVar6;
   
   uVar1 = *(uint *)&(this->m_transforms).field_0x8;
-  lVar5 = (longlong)(int)uVar1;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar1) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  lVar3 = (longlong)(int)uVar1;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar1) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_inverseTransposes,uVar2,0x40);
+    hkArrayUtil::_reserve(mem,&this->m_inverseTransposes,numElem,0x40);
   }
-  uVar7 = 0;
+  uVar5 = 0;
   *(uint *)&(this->m_inverseTransposes).field_0x8 = uVar1;
-  uVar8 = uVar7;
+  uVar6 = uVar5;
   if (0 < (int)uVar1) {
     do {
-      lVar6 = (longlong)(int)uVar8 * 0x40;
+      lVar4 = (longlong)(int)uVar6 * 0x40;
       hkTransformf::setInverse
-                ((hkTransformf *)(*(longlong *)&this->m_inverseTransposes + lVar6),
-                 (hkTransformf *)(*(longlong *)&this->m_transforms + lVar6));
+                ((hkTransformf *)(*(longlong *)&this->m_inverseTransposes + lVar4),
+                 (hkTransformf *)(*(longlong *)&this->m_transforms + lVar4));
       hkMatrix4Impl<float>::transpose
-                ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar6));
-      uVar7 = uVar7 + 0x40;
-      *(__m128 *)(*(longlong *)&this->m_inverseTransposes + -0x10 + uVar7) =
+                ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar4));
+      uVar5 = uVar5 + 0x40;
+      *(__m128 *)(*(longlong *)&this->m_inverseTransposes + -0x10 + uVar5) =
            g_vectorfConstants[0x23];
-      lVar5 = lVar5 + -1;
-      uVar8 = (ulonglong)((int)uVar8 + 1);
-    } while (lVar5 != 0);
+      lVar3 = lVar3 + -1;
+      uVar6 = (ulonglong)((int)uVar6 + 1);
+    } while (lVar3 != 0);
   }
   return;
 }
@@ -117,60 +117,61 @@ void __thiscall hclTransformSet::updateInverseTransposesOrthonormal(hclTransform
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hclTransformSet::updateInverseTransposesGeneric(hclTransformSet *this,hkBitField *param_1)
+hclTransformSet::updateInverseTransposesGeneric(hclTransformSet *this,hkBitField *transformsUsed)
 
 {
   uint uVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  longlong lVar7;
-  undefined1 auVar8 [16];
-  undefined4 uVar9;
+  int iVar3;
+  longlong lVar4;
+  longlong lVar5;
+  undefined1 auVar6 [16];
+  undefined4 uVar7;
   undefined1 auStack_88 [48];
   undefined1 local_58 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_88;
   uVar1 = *(uint *)&(this->m_transforms).field_0x8;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar1) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar1) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_inverseTransposes,uVar2,0x40);
+    hkArrayUtil::_reserve(mem,&this->m_inverseTransposes,numElem,0x40);
   }
-  iVar5 = 0;
+  iVar3 = 0;
   *(uint *)&(this->m_inverseTransposes).field_0x8 = uVar1;
   if (0 < (int)uVar1) {
-    lVar6 = 0;
-    lVar7 = 0;
-    uVar9 = 0x358637bd;
+    lVar4 = 0;
+    lVar5 = 0;
+    uVar7 = 0x358637bd;
     do {
-      if ((*(uint *)(*(longlong *)param_1 + (lVar6 >> 5) * 4) >> ((byte)iVar5 & 0x1f) & 1) != 0) {
-        auVar8._4_8_ = SUB128(ZEXT812(0),4);
-        auVar8._0_4_ = uVar9;
-        auVar8._12_4_ = 0;
-        local_58 = vshufps_avx(auVar8,auVar8,0);
+      if ((*(uint *)(*(longlong *)transformsUsed + (lVar4 >> 5) * 4) >> ((byte)iVar3 & 0x1f) & 1) !=
+          0) {
+        auVar6._4_8_ = SUB128(ZEXT812(0),4);
+        auVar6._0_4_ = uVar7;
+        auVar6._12_4_ = 0;
+        local_58 = vshufps_avx(auVar6,auVar6,0);
         hkMatrix4Impl<float>::setInverse
-                  ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar7),
+                  ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar5),
                    (hkMatrix4Impl<float> *)(auStack_88 + 0x24),
-                   (hkSimdFloat32 *)(*(longlong *)&this->m_transforms + lVar7));
+                   (hkSimdFloat32 *)(*(longlong *)&this->m_transforms + lVar5));
         hkMatrix4Impl<float>::transpose
-                  ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar7));
+                  ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar5));
       }
-      iVar5 = iVar5 + 1;
-      lVar6 = lVar6 + 1;
-      lVar7 = lVar7 + 0x40;
-    } while (iVar5 < (int)uVar1);
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 1;
+      lVar5 = lVar5 + 0x40;
+    } while (iVar3 < (int)uVar1);
   }
   return;
 }
@@ -180,53 +181,54 @@ hclTransformSet::updateInverseTransposesGeneric(hclTransformSet *this,hkBitField
 // global g_vectorfConstants 1486ed0b0 HighGlobal __m128 (16)
 
 void __thiscall
-hclTransformSet::updateInverseTransposesOrthonormal(hclTransformSet *this,hkBitField *param_1)
+hclTransformSet::updateInverseTransposesOrthonormal
+          (hclTransformSet *this,hkBitField *transformsUsed)
 
 {
   uint uVar1;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  int iVar5;
+  int iVar3;
+  longlong lVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  longlong lVar8;
   
   uVar1 = *(uint *)&(this->m_transforms).field_0x8;
-  lVar7 = (longlong)(int)uVar1;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
-  if ((int)uVar4 < (int)uVar1) {
-    uVar4 = uVar4 * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  lVar5 = (longlong)(int)uVar1;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_inverseTransposes).field_0xc & 0x3fffffff;
+  if ((int)uVar2 < (int)uVar1) {
+    uVar2 = uVar2 * 2;
+    if (0x3ffffffe < uVar2) {
+      uVar2 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar2) {
+      numElem = uVar2;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_inverseTransposes,uVar2,0x40);
+    hkArrayUtil::_reserve(mem,&this->m_inverseTransposes,numElem,0x40);
   }
-  iVar5 = 0;
+  iVar3 = 0;
   *(uint *)&(this->m_inverseTransposes).field_0x8 = uVar1;
   if (0 < (int)uVar1) {
-    lVar6 = 0;
+    lVar4 = 0;
     do {
-      if ((*(uint *)(*(longlong *)param_1 + ((longlong)iVar5 >> 5) * 4) >> ((byte)iVar5 & 0x1f) & 1)
-          != 0) {
-        lVar8 = (longlong)iVar5 * 0x40;
+      if ((*(uint *)(*(longlong *)transformsUsed + ((longlong)iVar3 >> 5) * 4) >>
+           ((byte)iVar3 & 0x1f) & 1) != 0) {
+        lVar6 = (longlong)iVar3 * 0x40;
         hkTransformf::setInverse
-                  ((hkTransformf *)(*(longlong *)&this->m_inverseTransposes + lVar8),
-                   (hkTransformf *)(*(longlong *)&this->m_transforms + lVar8));
+                  ((hkTransformf *)(*(longlong *)&this->m_inverseTransposes + lVar6),
+                   (hkTransformf *)(*(longlong *)&this->m_transforms + lVar6));
         hkMatrix4Impl<float>::transpose
-                  ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar8));
-        *(__m128 *)(*(longlong *)&this->m_inverseTransposes + 0x30 + lVar6) =
+                  ((hkMatrix4Impl<float> *)(*(longlong *)&this->m_inverseTransposes + lVar6));
+        *(__m128 *)(*(longlong *)&this->m_inverseTransposes + 0x30 + lVar4) =
              g_vectorfConstants[0x23];
       }
-      iVar5 = iVar5 + 1;
-      lVar6 = lVar6 + 0x40;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 0x40;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   return;
 }
@@ -235,12 +237,12 @@ hclTransformSet::updateInverseTransposesOrthonormal(hclTransformSet *this,hkBitF
 // 142C810F0  notifyBeginAccess  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/transformset/hcltransformset.cpp:70)
 
 hkResult __thiscall
-hclTransformSet::notifyBeginAccess(hclTransformSet *this,hclTransformSetUsage *param_1)
+hclTransformSet::notifyBeginAccess(hclTransformSet *this,hclTransformSetUsage *usage)
 
 {
-  param_1->m_perComponentFlags[0] = '\0';
-  param_1->m_perComponentFlags[1] = '\0';
-  *(undefined2 *)&param_1->field_0x2 = 0;
-  return (hkResult)(int)param_1;
+  usage->m_perComponentFlags[0] = '\0';
+  usage->m_perComponentFlags[1] = '\0';
+  *(undefined2 *)&usage->field_0x2 = 0;
+  return (hkResult)(int)usage;
 }
 

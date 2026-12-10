@@ -18,10 +18,10 @@ void __cdecl _dynamic_initializer_for__s_textColors__(void)
 
 // 140AE01C0  R_ST_DebugGetColorFromAvailablity  (gfx_d3d/r_st_debug.cpp:33)
 
-vec4_t * __cdecl R_ST_DebugGetColorFromAvailablity(ST_DebugAssetRenderAvailability param_1)
+vec4_t * __cdecl R_ST_DebugGetColorFromAvailablity(ST_DebugAssetRenderAvailability availability)
 
 {
-  return s_textColors + (int)param_1;
+  return s_textColors + (int)availability;
 }
 
 
@@ -36,7 +36,8 @@ vec4_t * __cdecl R_ST_DebugGetColorFromAvailablity(ST_DebugAssetRenderAvailabili
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 uint __cdecl
-R_ST_DebugIterateSurfacesAndSumCallback(_func___cdecl_uint_StDiskTerrainSurface_ptr *param_1)
+R_ST_DebugIterateSurfacesAndSumCallback
+          (_func___cdecl_uint_StDiskTerrainSurface_ptr *surfaceCallback)
 
 {
   StTerrain *pSVar1;
@@ -54,7 +55,7 @@ R_ST_DebugIterateSurfacesAndSumCallback(_func___cdecl_uint_StDiskTerrainSurface_
   uVar4 = 0;
   if ((s_stGlob.terrain)->surfaceCount != 0) {
     do {
-      uVar2 = (*param_1)(pSVar1->surfaces + uVar4);
+      uVar2 = (*surfaceCallback)(pSVar1->surfaces + uVar4);
       uVar3 = uVar3 + uVar2;
       uVar4 = uVar4 + 1;
     } while (uVar4 < pSVar1->surfaceCount);
@@ -68,32 +69,32 @@ R_ST_DebugIterateSurfacesAndSumCallback(_func___cdecl_uint_StDiskTerrainSurface_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(GfxImage *param_1)
+uint __cdecl R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(GfxImage *image)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
-    return param_1->totalSize;
+  if ((image->flags >> 6 & 1) == 0) {
+    return image->totalSize;
   }
-  uVar1 = Stream_GetImageHighestResidentPart(param_1);
+  uVar1 = Stream_GetImageHighestResidentPart(image);
   if (uVar1 == 0xffffffff) {
     return 0;
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc0,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar2 = Image_GetStreamedPartCount(param_1);
+  uVar2 = Image_GetStreamedPartCount(image);
   if (uVar2 <= uVar1) {
-    Image_GetStreamedPartCount(param_1);
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc1,
                        ASSERT_TYPE_ASSERT,
@@ -101,7 +102,7 @@ uint __cdecl R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(GfxImage *param_1)
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->streams[uVar1].levelCountAndSize >> 4;
+  return image->streams[uVar1].levelCountAndSize >> 4;
 }
 
 
@@ -110,30 +111,30 @@ uint __cdecl R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(GfxImage *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ST_DebugGetImageResolutions(GfxImage *param_1,uint *param_2,uint *param_3)
+void __cdecl R_ST_DebugGetImageResolutions(GfxImage *image,uint *curResolution,uint *maxResolution)
 
 {
   uint uVar1;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
-    uVar1 = (uint)param_1->width;
+  if ((image->flags >> 6 & 1) == 0) {
+    uVar1 = (uint)image->width;
   }
   else {
-    uVar1 = Stream_GetImageHighestResidentPart(param_1);
+    uVar1 = Stream_GetImageHighestResidentPart(image);
     if (uVar1 < 4) {
-      uVar1 = (uint)param_1->streams[uVar1].width;
+      uVar1 = (uint)image->streams[uVar1].width;
     }
     else {
       uVar1 = 0;
     }
   }
-  *param_2 = uVar1;
-  *param_3 = (uint)param_1->width;
+  *curResolution = uVar1;
+  *maxResolution = (uint)image->width;
   return;
 }
 
@@ -162,10 +163,10 @@ uint __cdecl R_ST_DebugGetFlattenedImageCount(void)
 
 // 140AE03F0  R_ST_DebugGetFlattenedImageOverlayHeader  (gfx_d3d/r_st_debug.cpp:119)
 
-char * __cdecl R_ST_DebugGetFlattenedImageOverlayHeader(uint *param_1)
+char * __cdecl R_ST_DebugGetFlattenedImageOverlayHeader(uint *lenOut)
 
 {
-  *param_1 = 0x49;
+  *lenOut = 0x49;
   return "Name:\t\t\t\t\t\t                   (streamed / max resolution) streamed memory";
 }
 
@@ -181,20 +182,20 @@ char * __cdecl R_ST_DebugGetMaterialLayerImageInfoFormatString(void)
 
 // 140AE0BB0  R_ST_DebugGetMaxPopulatedFlattenedImageInfoString  (gfx_d3d/r_st_debug.cpp:133)
 
-void __cdecl R_ST_DebugGetMaxPopulatedFlattenedImageInfoString(char *param_1,uint param_2)
+void __cdecl R_ST_DebugGetMaxPopulatedFlattenedImageInfoString(char *text,uint maxLen)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == 0) {
+  if (maxLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(maxLen > 0)","%s");
   }
-  Com_sprintf(param_1,(ulonglong)param_2,"   %-48.48s: ( %4u / %4u ) %4u kb");
+  Com_sprintf(text,(ulonglong)maxLen,"   %-48.48s: ( %4u / %4u ) %4u kb");
   return;
 }
 
@@ -210,17 +211,18 @@ void __cdecl R_ST_DebugGetMaxPopulatedFlattenedImageInfoString(char *param_1,uin
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ST_DebugPopulateFlattenedImageInfoString(uint param_1,char *param_2,uint param_3)
+void __cdecl
+R_ST_DebugPopulateFlattenedImageInfoString(uint imageIndex,char *string,uint stringLength)
 
 {
-  GfxImage *pGVar1;
+  GfxImage *image;
   
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_3 == 0) {
+  if (stringLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(stringLength > 0)","%s");
@@ -230,14 +232,14 @@ void __cdecl R_ST_DebugPopulateFlattenedImageInfoString(uint param_1,char *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  if (param_1 < (s_stGlob.terrain)->flattenedImagesCount) {
-    pGVar1 = (s_stGlob.terrain)->flattenedImages[param_1];
-    if (pGVar1 != (GfxImage *)0x0) {
-      if ((pGVar1->flags >> 6 & 1) != 0) {
-        Stream_GetImageHighestResidentPart(pGVar1);
+  if (imageIndex < (s_stGlob.terrain)->flattenedImagesCount) {
+    image = (s_stGlob.terrain)->flattenedImages[imageIndex];
+    if (image != (GfxImage *)0x0) {
+      if ((image->flags >> 6 & 1) != 0) {
+        Stream_GetImageHighestResidentPart(image);
       }
-      R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(pGVar1);
-      Com_sprintf(param_2,(ulonglong)param_3,"   %-48.48s: ( %4u / %4u ) %4u kb");
+      R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(image);
+      Com_sprintf(string,(ulonglong)stringLength,"   %-48.48s: ( %4u / %4u ) %4u kb");
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -263,46 +265,46 @@ void __cdecl R_ST_DebugPopulateFlattenedImageInfoString(uint param_1,char *param
 uint __cdecl R_ST_DebugGetTotalFlattenedImageMemoryUsage(void)
 
 {
-  GfxImage *pGVar1;
-  StTerrain *pSVar2;
+  GfxImage *image;
+  StTerrain *pSVar1;
+  uint uVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ulonglong uVar5;
   
-  pSVar2 = s_stGlob.terrain;
+  pSVar1 = s_stGlob.terrain;
   if (s_stGlob.terrain == (StTerrain *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  uVar4 = 0;
-  uVar6 = 0;
+  uVar3 = 0;
+  uVar5 = 0;
   if ((s_stGlob.terrain)->flattenedImagesCount != 0) {
     do {
-      pGVar1 = pSVar2->flattenedImages[uVar6];
-      if (pGVar1 == (GfxImage *)0x0) {
+      image = pSVar1->flattenedImages[uVar5];
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x3a,
                            ASSERT_TYPE_ASSERT,"(image)","%s");
       }
-      if ((pGVar1->flags >> 6 & 1) == 0) {
-        uVar5 = pGVar1->totalSize;
+      if ((image->flags >> 6 & 1) == 0) {
+        uVar4 = image->totalSize;
       }
       else {
-        uVar5 = Stream_GetImageHighestResidentPart(pGVar1);
-        if (uVar5 == 0xffffffff) {
-          uVar5 = 0;
+        uVar4 = Stream_GetImageHighestResidentPart(image);
+        if (uVar4 == 0xffffffff) {
+          uVar4 = 0;
         }
         else {
-          if ((pGVar1->flags >> 6 & 1) == 0) {
+          if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h"
                                ,0xc0,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
           }
-          uVar3 = Image_GetStreamedPartCount(pGVar1);
-          if (uVar3 <= uVar5) {
-            Image_GetStreamedPartCount(pGVar1);
+          uVar2 = Image_GetStreamedPartCount(image);
+          if (uVar2 <= uVar4) {
+            Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h"
                                ,0xc1,ASSERT_TYPE_ASSERT,
@@ -311,15 +313,15 @@ uint __cdecl R_ST_DebugGetTotalFlattenedImageMemoryUsage(void)
                                "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                               );
           }
-          uVar5 = pGVar1->streams[uVar5].levelCountAndSize >> 4;
+          uVar4 = image->streams[uVar4].levelCountAndSize >> 4;
         }
       }
-      uVar4 = uVar4 + uVar5;
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < pSVar2->flattenedImagesCount);
+      uVar3 = uVar3 + uVar4;
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < pSVar1->flattenedImagesCount);
   }
-  return uVar4;
+  return uVar3;
 }
 
 
@@ -347,10 +349,10 @@ uint __cdecl R_ST_DebugGetTerrainSurfaceCount(void)
 
 // 140AE01E0  R_ST_DebugGetCombinedMapOverlayHeader  (gfx_d3d/r_st_debug.cpp:193)
 
-char * __cdecl R_ST_DebugGetCombinedMapOverlayHeader(uint *param_1)
+char * __cdecl R_ST_DebugGetCombinedMapOverlayHeader(uint *lenOut)
 
 {
-  *param_1 = 0x6f;
+  *lenOut = 0x6f;
   return 
   "index: albedo( streamed res / actual res | streamed memory ) nog( streamed res / actual res | streamed memory )"
   ;
@@ -359,20 +361,20 @@ char * __cdecl R_ST_DebugGetCombinedMapOverlayHeader(uint *param_1)
 
 // 140AE0AA0  R_ST_DebugGetMaxPopulatedCombinedMapInfoString  (gfx_d3d/r_st_debug.cpp:207)
 
-void __cdecl R_ST_DebugGetMaxPopulatedCombinedMapInfoString(char *param_1,uint param_2)
+void __cdecl R_ST_DebugGetMaxPopulatedCombinedMapInfoString(char *text,uint maxLen)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == 0) {
+  if (maxLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(maxLen > 0)","%s");
   }
-  Com_sprintf(param_1,(ulonglong)param_2,"   %-48.48s: ( %4u / %4u ) %4u kb");
+  Com_sprintf(text,(ulonglong)maxLen,"   %-48.48s: ( %4u / %4u ) %4u kb");
   return;
 }
 
@@ -388,24 +390,25 @@ void __cdecl R_ST_DebugGetMaxPopulatedCombinedMapInfoString(char *param_1,uint p
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ST_DebugPopulateCombinedMapImageInfoString(uint param_1,char *param_2,uint param_3)
+void __cdecl
+R_ST_DebugPopulateCombinedMapImageInfoString(uint surfaceIndex,char *string,uint stringLength)
 
 {
   StDiskTerrainSurface *pSVar1;
   uint uVar2;
   ulonglong uVar3;
-  GfxImage *pGVar4;
-  uint uVar5;
+  GfxImage *image;
+  uint uVar4;
   uint local_res10 [2];
   uint local_res20 [2];
   uint local_48 [4];
   
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_3 == 0) {
+  if (stringLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(stringLength > 0)","%s");
@@ -415,22 +418,22 @@ void __cdecl R_ST_DebugPopulateCombinedMapImageInfoString(uint param_1,char *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  if ((s_stGlob.terrain)->surfaceCount <= param_1) {
+  if ((s_stGlob.terrain)->surfaceCount <= surfaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(surfaceIndex < terrain.surfaceCount)","%s");
   }
   pSVar1 = (s_stGlob.terrain)->surfaces;
-  uVar5 = 0;
+  uVar4 = 0;
   uVar3 = 0;
   do {
-    if (uVar5 == 0) {
-      pGVar4 = pSVar1[param_1].combinedAlbedoMap;
+    if (uVar4 == 0) {
+      image = pSVar1[surfaceIndex].combinedAlbedoMap;
     }
     else {
-      pGVar4 = pSVar1[param_1].combinedNogMap;
+      image = pSVar1[surfaceIndex].combinedNogMap;
     }
-    if (pGVar4 == (GfxImage *)0x0) {
+    if (image == (GfxImage *)0x0) {
       if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
@@ -440,16 +443,17 @@ void __cdecl R_ST_DebugPopulateCombinedMapImageInfoString(uint param_1,char *par
       local_res10[uVar3] = 0;
     }
     else {
-      R_ST_CheckAndTouchImageLowMipUsable(pGVar4);
-      R_ST_DebugGetImageResolutions(pGVar4,local_res20 + uVar5,local_res10 + uVar5);
-      uVar2 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(pGVar4);
+      R_ST_CheckAndTouchImageLowMipUsable(image);
+      R_ST_DebugGetImageResolutions(image,local_res20 + uVar4,local_res10 + uVar4);
+      uVar2 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(image);
       uVar2 = uVar2 >> 10;
     }
     local_48[uVar3] = uVar2;
-    uVar5 = uVar5 + 1;
+    uVar4 = uVar4 + 1;
     uVar3 = uVar3 + 1;
-  } while (uVar5 < 2);
-  Com_sprintf(param_2,(ulonglong)param_3,"   %2u: ( %4u / %4u | %4u kb ) ( %4u / %4u | %4u kb )");
+  } while (uVar4 < 2);
+  Com_sprintf(string,(ulonglong)stringLength,"   %2u: ( %4u / %4u | %4u kb ) ( %4u / %4u | %4u kb )"
+             );
   return;
 }
 
@@ -462,14 +466,14 @@ void __cdecl R_ST_DebugPopulateCombinedMapImageInfoString(uint param_1,char *par
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_ST_DebugReturnCombinedmapMemoryCallback(StDiskTerrainSurface *param_1)
+uint __cdecl R_ST_DebugReturnCombinedmapMemoryCallback(StDiskTerrainSurface *surface)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(param_1->combinedAlbedoMap);
-  uVar2 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(param_1->combinedNogMap);
+  uVar1 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(surface->combinedAlbedoMap);
+  uVar2 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(surface->combinedNogMap);
   return uVar2 + uVar1;
 }
 
@@ -495,7 +499,8 @@ uint __cdecl R_ST_DebugGetTotalCombinedMapImageCurrentMemoryUsage(void)
 // 140AE3260  R_ST_LoadedMeshGeoDebugInfoForSurface  (gfx_d3d/r_st_debug.cpp:276)
 
 void __cdecl
-R_ST_LoadedMeshGeoDebugInfoForSurface(StTerrainGrid *param_1,StLoadedMeshGeoDebugInfo *param_2)
+R_ST_LoadedMeshGeoDebugInfoForSurface
+          (StTerrainGrid *grid,StLoadedMeshGeoDebugInfo *loadedMeshGeoInfo)
 
 {
   ushort uVar1;
@@ -506,11 +511,11 @@ R_ST_LoadedMeshGeoDebugInfoForSurface(StTerrainGrid *param_1,StLoadedMeshGeoDebu
   ulonglong uVar6;
   int iVar7;
   
-  memset(param_2,0,0x60);
+  memset(loadedMeshGeoInfo,0,0x60);
   uVar4 = 0;
-  if (param_1->numLevels != 0) {
+  if (grid->numLevels != 0) {
     do {
-      pSVar3 = param_1->levels + uVar4;
+      pSVar3 = grid->levels + uVar4;
       if (7 < (uint)uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x11b,
@@ -521,10 +526,10 @@ R_ST_LoadedMeshGeoDebugInfoForSurface(StTerrainGrid *param_1,StLoadedMeshGeoDebu
         do {
           pSVar2 = pSVar3->nodes;
           if ((pSVar2[uVar6].mesh.flags.packed & 6) == 2) {
-            param_2->nodesPerLevel[uVar4] = param_2->nodesPerLevel[uVar4] + 1;
+            loadedMeshGeoInfo->nodesPerLevel[uVar4] = loadedMeshGeoInfo->nodesPerLevel[uVar4] + 1;
             uVar1 = pSVar2[uVar6].mesh.triCount;
-            param_2->indexSizePerLevel[uVar4] =
-                 param_2->indexSizePerLevel[uVar4] + ((uint)uVar1 + (uint)uVar1 * 2) * 2;
+            loadedMeshGeoInfo->indexSizePerLevel[uVar4] =
+                 loadedMeshGeoInfo->indexSizePerLevel[uVar4] + ((uint)uVar1 + (uint)uVar1 * 2) * 2;
             uVar1 = pSVar2[uVar6].mesh.vertexCount;
             iVar7 = 8;
             if ((pSVar2[uVar6].mesh.flags.packed & 4) != 0) {
@@ -534,8 +539,8 @@ R_ST_LoadedMeshGeoDebugInfoForSurface(StTerrainGrid *param_1,StLoadedMeshGeoDebu
             if ((pSVar2[uVar6].mesh.flags.packed & 0x10) != 0) {
               uVar5 = (uint)uVar1;
             }
-            param_2->vertSizePerLevel[uVar4] =
-                 param_2->vertSizePerLevel[uVar4] + (uint)uVar1 * iVar7 + uVar5 * 4;
+            loadedMeshGeoInfo->vertSizePerLevel[uVar4] =
+                 loadedMeshGeoInfo->vertSizePerLevel[uVar4] + (uint)uVar1 * iVar7 + uVar5 * 4;
           }
           uVar5 = (int)uVar6 + 1;
           uVar6 = (ulonglong)uVar5;
@@ -543,7 +548,7 @@ R_ST_LoadedMeshGeoDebugInfoForSurface(StTerrainGrid *param_1,StLoadedMeshGeoDebu
       }
       uVar5 = (uint)uVar4 + 1;
       uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < param_1->numLevels);
+    } while (uVar5 < grid->numLevels);
   }
   return;
 }
@@ -560,7 +565,8 @@ R_ST_LoadedMeshGeoDebugInfoForSurface(StTerrainGrid *param_1,StLoadedMeshGeoDebu
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ST_DebugGetTotalStreamedMeshGeoMemory(uint *param_1,uint *param_2)
+void __cdecl
+R_ST_DebugGetTotalStreamedMeshGeoMemory(uint *outTotalMemory,uint *outTotalNodesStreamed)
 
 {
   StTerrainGrid *pSVar1;
@@ -599,8 +605,8 @@ void __cdecl R_ST_DebugGetTotalStreamedMeshGeoMemory(uint *param_1,uint *param_2
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
   uVar4 = 0;
-  *param_1 = 0;
-  *param_2 = 0;
+  *outTotalMemory = 0;
+  *outTotalNodesStreamed = 0;
   local_c8 = 0;
   if (pSVar3->surfaceCount != 0) {
     do {
@@ -642,22 +648,22 @@ void __cdecl R_ST_DebugGetTotalStreamedMeshGeoMemory(uint *param_1,uint *param_2
           uVar4 = (ulonglong)uVar6;
         } while (uVar6 < pSVar1->numLevels);
       }
-      *param_1 = *param_1 + local_68[0] + local_88[0];
-      *param_2 = *param_2 + local_a8[0];
-      *param_1 = *param_1 + local_68[1] + local_88[1];
-      *param_2 = *param_2 + local_a8[1];
-      *param_1 = *param_1 + local_68[2] + local_88[2];
-      *param_2 = *param_2 + local_a8[2];
-      *param_1 = *param_1 + local_68[3] + local_88[3];
-      *param_2 = *param_2 + local_a8[3];
-      *param_1 = *param_1 + local_58 + local_78;
-      *param_2 = *param_2 + local_98;
-      *param_1 = *param_1 + local_54 + local_74;
-      *param_2 = *param_2 + local_94;
-      *param_1 = *param_1 + local_50 + local_70;
-      *param_2 = *param_2 + local_90;
-      *param_1 = *param_1 + local_4c + local_6c;
-      *param_2 = *param_2 + local_8c;
+      *outTotalMemory = *outTotalMemory + local_68[0] + local_88[0];
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_a8[0];
+      *outTotalMemory = *outTotalMemory + local_68[1] + local_88[1];
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_a8[1];
+      *outTotalMemory = *outTotalMemory + local_68[2] + local_88[2];
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_a8[2];
+      *outTotalMemory = *outTotalMemory + local_68[3] + local_88[3];
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_a8[3];
+      *outTotalMemory = *outTotalMemory + local_58 + local_78;
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_98;
+      *outTotalMemory = *outTotalMemory + local_54 + local_74;
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_94;
+      *outTotalMemory = *outTotalMemory + local_50 + local_70;
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_90;
+      *outTotalMemory = *outTotalMemory + local_4c + local_6c;
+      *outTotalNodesStreamed = *outTotalNodesStreamed + local_8c;
       local_c8 = local_c8 + 1;
       uVar4 = (ulonglong)local_c8;
     } while (local_c8 < pSVar3->surfaceCount);
@@ -668,10 +674,10 @@ void __cdecl R_ST_DebugGetTotalStreamedMeshGeoMemory(uint *param_1,uint *param_2
 
 // 140AE0FD0  R_ST_DebugGetStreamedMeshGeoOverlayHeader  (gfx_d3d/r_st_debug.cpp:329)
 
-char * __cdecl R_ST_DebugGetStreamedMeshGeoOverlayHeader(uint *param_1)
+char * __cdecl R_ST_DebugGetStreamedMeshGeoOverlayHeader(uint *lenOut)
 
 {
-  *param_1 = 0x6c;
+  *lenOut = 0x6c;
   return 
   "index: heightmapSize (total nodes loaded) | nodes loaded per level | (low lod memory) totalStreamedMemory kb"
   ;
@@ -681,20 +687,20 @@ char * __cdecl R_ST_DebugGetStreamedMeshGeoOverlayHeader(uint *param_1)
 // 140AE0940  R_ST_DebugGetMaxExpectedLengthPopulatedStreamedMeshGeoInfoString  (gfx_d3d/r_st_debug.cpp:342)
 
 void __cdecl
-R_ST_DebugGetMaxExpectedLengthPopulatedStreamedMeshGeoInfoString(char *param_1,uint param_2)
+R_ST_DebugGetMaxExpectedLengthPopulatedStreamedMeshGeoInfoString(char *text,uint maxLen)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == 0) {
+  if (maxLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(maxLen > 0)","%s");
   }
-  Com_sprintf(param_1,(ulonglong)param_2,
+  Com_sprintf(text,(ulonglong)maxLen,
               "   %2u: %4u ( %5u ) | %5u %4u %4u %4u %4u %4u %4u %4u | (%2u kb) %5u kb");
   return;
 }
@@ -714,7 +720,7 @@ R_ST_DebugGetMaxExpectedLengthPopulatedStreamedMeshGeoInfoString(char *param_1,u
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 ST_DebugAssetRenderAvailability __cdecl
-R_ST_DebugPopulateStreamedMeshGeoInfoString(uint param_1,char *param_2,uint param_3)
+R_ST_DebugPopulateStreamedMeshGeoInfoString(uint surfaceIndex,char *string,uint stringLength)
 
 {
   StDiskTerrainSurface *pSVar1;
@@ -726,12 +732,12 @@ R_ST_DebugPopulateStreamedMeshGeoInfoString(uint param_1,char *param_2,uint para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_3 == 0) {
+  if (stringLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(stringLength > 0)","%s");
@@ -741,23 +747,23 @@ R_ST_DebugPopulateStreamedMeshGeoInfoString(uint param_1,char *param_2,uint para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  if ((s_stGlob.terrain)->surfaceCount <= param_1) {
+  if ((s_stGlob.terrain)->surfaceCount <= surfaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(surfaceIndex < terrain.surfaceCount)","%s");
   }
   pSVar1 = (s_stGlob.terrain)->surfaces;
-  uVar2 = pSVar1[param_1].grid.numLevels - 1;
-  R_ST_LoadedMeshGeoDebugInfoForSurface(&pSVar1[param_1].grid,&local_a8);
-  if (pSVar1[param_1].heightMap == (GfxImage *)0x0) {
+  uVar2 = pSVar1[surfaceIndex].grid.numLevels - 1;
+  R_ST_LoadedMeshGeoDebugInfoForSurface(&pSVar1[surfaceIndex].grid,&local_a8);
+  if (pSVar1[surfaceIndex].heightMap == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(surface.heightMap)","%s");
   }
-  Com_sprintf(param_2,(ulonglong)param_3,
+  Com_sprintf(string,(ulonglong)stringLength,
               "   %2u: %4u ( %5u ) | %5u %4u %4u %4u %4u %4u %4u %4u | (%2u kb) %5u kb");
   if ((local_a8.nodesPerLevel[uVar2] == 0) && (uVar2 != 0)) {
-    iVar3 = R_Umbra_IsBoxVisible(&pSVar1[param_1].wldBounds,0,0,false);
+    iVar3 = R_Umbra_IsBoxVisible(&pSVar1[surfaceIndex].wldBounds,0,0,false);
     SVar4 = (iVar3 != 0) + ST_DEBUG_RENDER_WARNING;
   }
   else {
@@ -769,10 +775,10 @@ R_ST_DebugPopulateStreamedMeshGeoInfoString(uint param_1,char *param_2,uint para
 
 // 140AE0FB0  R_ST_DebugGetRenderedMeshGeoOverlayHeader  (gfx_d3d/r_st_debug.cpp:417)
 
-char * __cdecl R_ST_DebugGetRenderedMeshGeoOverlayHeader(uint *param_1)
+char * __cdecl R_ST_DebugGetRenderedMeshGeoOverlayHeader(uint *lenOut)
 
 {
-  *param_1 = 0x88;
+  *lenOut = 0x88;
   return 
   "index: heightmapSize (ideal total nodes rendered/missing node count) | nodes ideally rendered/missing per level | totalStreamedMemory kb"
   ;
@@ -781,20 +787,20 @@ char * __cdecl R_ST_DebugGetRenderedMeshGeoOverlayHeader(uint *param_1)
 
 // 140AE0DE0  R_ST_DebugGetMaxPopulatedRenderedMeshGeoInfoString  (gfx_d3d/r_st_debug.cpp:431)
 
-void __cdecl R_ST_DebugGetMaxPopulatedRenderedMeshGeoInfoString(char *param_1,uint param_2)
+void __cdecl R_ST_DebugGetMaxPopulatedRenderedMeshGeoInfoString(char *text,uint maxLen)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == 0) {
+  if (maxLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(maxLen > 0)","%s");
   }
-  Com_sprintf(param_1,(ulonglong)param_2,
+  Com_sprintf(text,(ulonglong)maxLen,
               "   %2u: %4u ( %3u/%-3u ) | %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u | %5u kb"
              );
   return;
@@ -815,25 +821,26 @@ void __cdecl R_ST_DebugGetMaxPopulatedRenderedMeshGeoInfoString(char *param_1,ui
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 ST_DebugAssetRenderAvailability __cdecl
-R_ST_DebugPopulateRenderedMeshGeoInfoString(vec3_t *param_1,uint param_2,char *param_3,uint param_4)
+R_ST_DebugPopulateRenderedMeshGeoInfoString
+          (vec3_t *dpvsCamPos,uint surfaceIndex,char *string,uint stringLength)
 
 {
   bool bVar1;
   int iVar2;
   ST_DebugAssetRenderAvailability SVar3;
   uint uVar4;
-  StDiskTerrainSurface *pSVar5;
+  StDiskTerrainSurface *surface;
   undefined1 auStackY_1b8 [32];
   StRenderedMeshGeoDebugInfo local_d8;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_3 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_4 == 0) {
+  if (stringLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"(stringLength > 0)","%s");
@@ -843,20 +850,20 @@ R_ST_DebugPopulateRenderedMeshGeoInfoString(vec3_t *param_1,uint param_2,char *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1c2,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  if ((s_stGlob.terrain)->surfaceCount <= param_2) {
+  if ((s_stGlob.terrain)->surfaceCount <= surfaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1c3,
                        ASSERT_TYPE_ASSERT,"(surfaceIndex < terrain.surfaceCount)","%s");
   }
-  pSVar5 = (s_stGlob.terrain)->surfaces + param_2;
-  uVar4 = (pSVar5->grid).numLevels - 1;
-  R_ST_DebugGetRenderedGeoStatsForSurface(param_1,pSVar5,&local_d8);
-  if (pSVar5->heightMap == (GfxImage *)0x0) {
+  surface = (s_stGlob.terrain)->surfaces + surfaceIndex;
+  uVar4 = (surface->grid).numLevels - 1;
+  R_ST_DebugGetRenderedGeoStatsForSurface(dpvsCamPos,surface,&local_d8);
+  if (surface->heightMap == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1db,
                        ASSERT_TYPE_ASSERT,"(surface.heightMap)","%s");
   }
-  Com_sprintf(param_3,(ulonglong)param_4,
+  Com_sprintf(string,(ulonglong)stringLength,
               "   %2u: %4u ( %3u/%-3u ) | %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u %3u/%-3u | %5u kb"
              );
   if (local_d8.missingNodesPerLevel[7] + local_d8.missingNodesPerLevel[6] +
@@ -866,8 +873,8 @@ R_ST_DebugPopulateRenderedMeshGeoInfoString(vec3_t *param_1,uint param_2,char *p
     SVar3 = ST_DEBUG_OK_TO_RENDER;
   }
   else {
-    iVar2 = R_Umbra_IsBoxVisible(&pSVar5->wldBounds,0,0,false);
-    if ((pSVar5->grid).numLevels <= uVar4) {
+    iVar2 = R_Umbra_IsBoxVisible(&surface->wldBounds,0,0,false);
+    if ((surface->grid).numLevels <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x1ed,
                          ASSERT_TYPE_ASSERT,"(lowestDetailLod < surface.grid.numLevels)","%s");
@@ -891,17 +898,17 @@ R_ST_DebugPopulateRenderedMeshGeoInfoString(vec3_t *param_1,uint param_2,char *p
 
 // 140AE00E0  Bounds_ContainsPoint  (universal/bounds_inline.h:495)
 
-int __cdecl Bounds_ContainsPoint(Bounds *param_1,vec3_t *param_2)
+int __cdecl Bounds_ContainsPoint(Bounds *bounds,vec3_t *pt)
 
 {
-  if (param_1 == (Bounds *)0x0) {
+  if (bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x1f0,
                        ASSERT_TYPE_ASSERT,"(bounds)","%s");
   }
-  if (((ABS(param_2->v[0] - (param_1->midPoint).v[0]) < (param_1->halfSize).v[0]) &&
-      (ABS(param_2->v[1] - (param_1->midPoint).v[1]) < (param_1->halfSize).v[1])) &&
-     (ABS(param_2->v[2] - (param_1->midPoint).v[2]) < (param_1->halfSize).v[2])) {
+  if (((ABS(pt->v[0] - (bounds->midPoint).v[0]) < (bounds->halfSize).v[0]) &&
+      (ABS(pt->v[1] - (bounds->midPoint).v[1]) < (bounds->halfSize).v[1])) &&
+     (ABS(pt->v[2] - (bounds->midPoint).v[2]) < (bounds->halfSize).v[2])) {
     return 1;
   }
   return 0;
@@ -920,7 +927,9 @@ int __cdecl Bounds_ContainsPoint(Bounds *param_1,vec3_t *param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_ST_DebugGetTotalRenderedMeshGeoMemory(vec3_t *param_1,uint *param_2,uint *param_3,uint *param_4)
+R_ST_DebugGetTotalRenderedMeshGeoMemory
+          (vec3_t *dpvsCamPos,uint *totalMemory,uint *totalIdealNodesRendered,
+          uint *totalNodesMissing)
 
 {
   StTerrain *pSVar1;
@@ -937,37 +946,37 @@ R_ST_DebugGetTotalRenderedMeshGeoMemory(vec3_t *param_1,uint *param_2,uint *para
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
   uVar2 = 0;
-  *param_2 = 0;
-  *param_3 = 0;
-  *param_4 = 0;
+  *totalMemory = 0;
+  *totalIdealNodesRendered = 0;
+  *totalNodesMissing = 0;
   if (pSVar1->surfaceCount != 0) {
     do {
-      R_ST_DebugGetRenderedGeoStatsForSurface(param_1,pSVar1->surfaces + uVar2,&local_c8);
+      R_ST_DebugGetRenderedGeoStatsForSurface(dpvsCamPos,pSVar1->surfaces + uVar2,&local_c8);
       uVar2 = uVar2 + 1;
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[0] + local_c8.vertSizePerLevel[0];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[0];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[0];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[1] + local_c8.vertSizePerLevel[1];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[1];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[1];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[2] + local_c8.vertSizePerLevel[2];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[2];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[2];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[3] + local_c8.vertSizePerLevel[3];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[3];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[3];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[4] + local_c8.vertSizePerLevel[4];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[4];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[4];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[5] + local_c8.vertSizePerLevel[5];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[5];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[5];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[6] + local_c8.vertSizePerLevel[6];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[6];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[6];
-      *param_2 = *param_2 + local_c8.indexSizePerLevel[7] + local_c8.vertSizePerLevel[7];
-      *param_3 = *param_3 + local_c8.idealNodesRenderedPerLevel[7];
-      *param_4 = *param_4 + local_c8.missingNodesPerLevel[7];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[0] + local_c8.vertSizePerLevel[0];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[0];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[0];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[1] + local_c8.vertSizePerLevel[1];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[1];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[1];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[2] + local_c8.vertSizePerLevel[2];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[2];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[2];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[3] + local_c8.vertSizePerLevel[3];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[3];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[3];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[4] + local_c8.vertSizePerLevel[4];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[4];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[4];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[5] + local_c8.vertSizePerLevel[5];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[5];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[5];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[6] + local_c8.vertSizePerLevel[6];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[6];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[6];
+      *totalMemory = *totalMemory + local_c8.indexSizePerLevel[7] + local_c8.vertSizePerLevel[7];
+      *totalIdealNodesRendered = *totalIdealNodesRendered + local_c8.idealNodesRenderedPerLevel[7];
+      *totalNodesMissing = *totalNodesMissing + local_c8.missingNodesPerLevel[7];
     } while (uVar2 < pSVar1->surfaceCount);
   }
   return;
@@ -987,20 +996,20 @@ char * __cdecl R_ST_DebugGetHeightCutoutLmapOverlayHeader(void)
 
 // 140AE0CB0  R_ST_DebugGetMaxPopulatedHeightCutoutLmapInfoString  (gfx_d3d/r_st_debug.cpp:557)
 
-void __cdecl R_ST_DebugGetMaxPopulatedHeightCutoutLmapInfoString(char *param_1,uint param_2)
+void __cdecl R_ST_DebugGetMaxPopulatedHeightCutoutLmapInfoString(char *text,uint maxLen)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x22e,
                        ASSERT_TYPE_ASSERT,"(text)","%s");
   }
-  if (param_2 == 0) {
+  if (maxLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x22f,
                        ASSERT_TYPE_ASSERT,"(maxLen > 0)","%s");
   }
-  Com_sprintf(param_1,(ulonglong)param_2,
+  Com_sprintf(text,(ulonglong)maxLen,
               "   %2u: (%4u) %5u kb | (%4u x %-4u) %4u kb | (%4u %4u %4u) %4u kb");
   return;
 }
@@ -1020,30 +1029,30 @@ void __cdecl R_ST_DebugGetMaxPopulatedHeightCutoutLmapInfoString(char *param_1,u
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 ST_DebugAssetRenderAvailability __cdecl
-R_ST_DebugPopulateHeightCutoutLmapImageInfoString(uint param_1,char *param_2,uint param_3)
+R_ST_DebugPopulateHeightCutoutLmapImageInfoString(uint surfaceIndex,char *string,uint stringLength)
 
 {
-  GfxImage *pGVar1;
-  StTerrain *pSVar2;
-  bool bVar3;
-  int iVar4;
-  ST_DebugAssetRenderAvailability SVar5;
-  StDiskTerrainSurface *pSVar6;
-  longlong lVar7;
+  GfxImage *image;
+  StTerrain *pSVar1;
+  bool bVar2;
+  int iVar3;
+  ST_DebugAssetRenderAvailability SVar4;
+  StDiskTerrainSurface *surface;
+  longlong lVar5;
   undefined1 auStackY_148 [32];
   longlong local_c0;
   TerrainSurfaceDataInfo local_a8;
   uint local_58 [4];
   ulonglong local_48;
   
-  pSVar2 = s_stGlob.terrain;
+  pSVar1 = s_stGlob.terrain;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x23a,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_3 == 0) {
+  if (stringLength == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(stringLength > 0)","%s");
@@ -1053,31 +1062,31 @@ R_ST_DebugPopulateHeightCutoutLmapImageInfoString(uint param_1,char *param_2,uin
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  if ((s_stGlob.terrain)->surfaceCount <= param_1) {
+  if ((s_stGlob.terrain)->surfaceCount <= surfaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x23f,
                        ASSERT_TYPE_ASSERT,"(surfaceIndex < terrain.surfaceCount)","%s");
   }
-  pSVar6 = (s_stGlob.terrain)->surfaces + param_1;
-  if (pSVar6->heightMap == (GfxImage *)0x0) {
+  surface = (s_stGlob.terrain)->surfaces + surfaceIndex;
+  if (surface->heightMap == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"(surface.heightMap)","%s");
   }
-  if (pSVar6->cutoutMap == (GfxImage *)0x0) {
+  if (surface->cutoutMap == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x242,
                        ASSERT_TYPE_ASSERT,"(surface.cutoutMap)","%s");
   }
-  R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(pSVar6->heightMap);
-  R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(pSVar6->cutoutMap);
-  lVar7 = 0;
-  if (pSVar6->lightmapIndex == 0x1fe) {
+  R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(surface->heightMap);
+  R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(surface->cutoutMap);
+  lVar5 = 0;
+  if (surface->lightmapIndex == 0x1fe) {
     local_58[0] = 0;
     local_58[1] = 0;
   }
   else {
-    if (pSVar2->lightmapCount <= pSVar6->lightmapIndex) {
+    if (pSVar1->lightmapCount <= surface->lightmapIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x259,
                          ASSERT_TYPE_ASSERT,
@@ -1088,30 +1097,30 @@ R_ST_DebugPopulateHeightCutoutLmapImageInfoString(uint param_1,char *param_2,uin
     }
     local_c0 = 3;
     do {
-      pGVar1 = pSVar2->lightmaps[pSVar6->lightmapIndex].images[lVar7];
-      if (pGVar1 == (GfxImage *)0x0) {
+      image = pSVar1->lightmaps[surface->lightmapIndex].images[lVar5];
+      if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x25d,
                            ASSERT_TYPE_ASSERT,"(lmapImage)","%s");
       }
-      R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(pGVar1);
-      local_58[lVar7] = (uint)pGVar1->width;
-      lVar7 = lVar7 + 1;
+      R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(image);
+      local_58[lVar5] = (uint)image->width;
+      lVar5 = lVar5 + 1;
       local_c0 = local_c0 + -1;
     } while (local_c0 != 0);
   }
-  Com_sprintf(param_2,(ulonglong)param_3,
+  Com_sprintf(string,(ulonglong)stringLength,
               "   %2u: (%4u) %5u kb | (%4u x %-4u) %4u kb | (%4u %4u %4u) %4u kb");
-  R_ST_TerrainSurface_PopulateDataInfo(pSVar6,&local_a8);
-  bVar3 = R_ST_IsAnyGeoAvailableForSurface(pSVar6,&local_a8);
-  if (bVar3) {
-    SVar5 = ST_DEBUG_OK_TO_RENDER;
+  R_ST_TerrainSurface_PopulateDataInfo(surface,&local_a8);
+  bVar2 = R_ST_IsAnyGeoAvailableForSurface(surface,&local_a8);
+  if (bVar2) {
+    SVar4 = ST_DEBUG_OK_TO_RENDER;
   }
   else {
-    iVar4 = R_Umbra_IsBoxVisible(&pSVar6->wldBounds,0,0,false);
-    SVar5 = (iVar4 != 0) + ST_DEBUG_RENDER_WARNING;
+    iVar3 = R_Umbra_IsBoxVisible(&surface->wldBounds,0,0,false);
+    SVar4 = (iVar3 != 0) + ST_DEBUG_RENDER_WARNING;
   }
-  return SVar5;
+  return SVar4;
 }
 
 
@@ -1123,12 +1132,12 @@ R_ST_DebugPopulateHeightCutoutLmapImageInfoString(uint param_1,char *param_2,uin
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_ST_DebugReturnHeightmapMemoryCallback(StDiskTerrainSurface *param_1)
+uint __cdecl R_ST_DebugReturnHeightmapMemoryCallback(StDiskTerrainSurface *surface)
 
 {
   uint uVar1;
   
-  uVar1 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(param_1->heightMap);
+  uVar1 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(surface->heightMap);
   return uVar1;
 }
 
@@ -1159,12 +1168,12 @@ uint __cdecl R_ST_DebugGetTotalHeightmapImageCurrentMemoryUsage(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_ST_DebugReturnCutoutmapMemoryCallback(StDiskTerrainSurface *param_1)
+uint __cdecl R_ST_DebugReturnCutoutmapMemoryCallback(StDiskTerrainSurface *surface)
 
 {
   uint uVar1;
   
-  uVar1 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(param_1->cutoutMap);
+  uVar1 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount(surface->cutoutMap);
   return uVar1;
 }
 
@@ -1196,7 +1205,7 @@ uint __cdecl R_ST_DebugGetTotalCutoutmapImageCurrentMemoryUsage(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ST_DebugGetHeightmapPixelSizeStats(uint *param_1,uint *param_2,uint *param_3)
+void __cdecl R_ST_DebugGetHeightmapPixelSizeStats(uint *outMin,uint *outMax,uint *outAvg)
 
 {
   ushort uVar1;
@@ -1212,9 +1221,9 @@ void __cdecl R_ST_DebugGetHeightmapPixelSizeStats(uint *param_1,uint *param_2,ui
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
   uVar5 = 0;
-  *param_1 = 0xffffffff;
-  *param_2 = 0;
-  *param_3 = 0;
+  *outMin = 0xffffffff;
+  *outMax = 0;
+  *outAvg = 0;
   uVar3 = 0;
   if (pSVar2->surfaceCount != 0) {
     do {
@@ -1224,24 +1233,24 @@ void __cdecl R_ST_DebugGetHeightmapPixelSizeStats(uint *param_1,uint *param_2,ui
                            ASSERT_TYPE_ASSERT,"(surface.heightMap)","%s");
       }
       uVar1 = (pSVar2->surfaces[uVar5].heightMap)->width;
-      uVar3 = *param_1;
-      if ((uint)uVar1 < *param_1) {
+      uVar3 = *outMin;
+      if ((uint)uVar1 < *outMin) {
         uVar3 = (uint)uVar1;
       }
-      *param_1 = uVar3;
+      *outMin = uVar3;
       uVar4 = (uint)uVar1;
-      uVar3 = *param_2;
-      if (*param_2 < uVar4) {
+      uVar3 = *outMax;
+      if (*outMax < uVar4) {
         uVar3 = uVar4;
       }
       uVar5 = uVar5 + 1;
-      *param_2 = uVar3;
-      *param_3 = *param_3 + uVar4;
+      *outMax = uVar3;
+      *outAvg = *outAvg + uVar4;
       uVar3 = pSVar2->surfaceCount;
     } while (uVar5 < uVar3);
   }
   if (uVar3 != 0) {
-    *param_3 = *param_3 / pSVar2->surfaceCount;
+    *outAvg = *outAvg / pSVar2->surfaceCount;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1260,7 +1269,7 @@ void __cdecl R_ST_DebugGetHeightmapPixelSizeStats(uint *param_1,uint *param_2,ui
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_ST_DebugReturnLightmapMemoryCallback(StDiskTerrainSurface *param_1)
+uint __cdecl R_ST_DebugReturnLightmapMemoryCallback(StDiskTerrainSurface *surface)
 
 {
   StTerrain *pSVar1;
@@ -1269,7 +1278,7 @@ uint __cdecl R_ST_DebugReturnLightmapMemoryCallback(StDiskTerrainSurface *param_
   longlong lVar4;
   
   pSVar1 = s_stGlob.terrain;
-  if (param_1->lightmapIndex == 0x1fe) {
+  if (surface->lightmapIndex == 0x1fe) {
     return 0;
   }
   if (s_stGlob.terrain == (StTerrain *)0x0) {
@@ -1277,7 +1286,7 @@ uint __cdecl R_ST_DebugReturnLightmapMemoryCallback(StDiskTerrainSurface *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x2c7,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  if ((s_stGlob.terrain)->lightmapCount <= param_1->lightmapIndex) {
+  if ((s_stGlob.terrain)->lightmapCount <= surface->lightmapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x2ca,
                        ASSERT_TYPE_ASSERT,
@@ -1288,14 +1297,14 @@ uint __cdecl R_ST_DebugReturnLightmapMemoryCallback(StDiskTerrainSurface *param_
   lVar3 = 0;
   lVar4 = 3;
   do {
-    if (pSVar1->lightmaps[param_1->lightmapIndex].images[lVar3] == (GfxImage *)0x0) {
+    if (pSVar1->lightmaps[surface->lightmapIndex].images[lVar3] == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x2cd,
                          ASSERT_TYPE_ASSERT,
                          "(terrain.lightmaps[surface.lightmapIndex].images[lmapIndex])","%s");
     }
     uVar2 = R_ST_DebugGetCurrentlyLoadedImageMemoryAmount
-                      (pSVar1->lightmaps[param_1->lightmapIndex].images[lVar3]);
+                      (pSVar1->lightmaps[surface->lightmapIndex].images[lVar3]);
     lVar3 = lVar3 + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
@@ -1331,7 +1340,7 @@ uint __cdecl R_ST_DebugGetTotalLightmapImageCurrentMemoryUsage(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_ST_DebugGetLightmapDensityStatsUnitPerPixel(float *param_1,float *param_2,float *param_3)
+R_ST_DebugGetLightmapDensityStatsUnitPerPixel(float *outMin,float *outMax,float *outAvg)
 
 {
   StDiskTerrainSurface *pSVar1;
@@ -1348,11 +1357,11 @@ R_ST_DebugGetLightmapDensityStatsUnitPerPixel(float *param_1,float *param_2,floa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  *param_1 = 3.4028235e+38;
+  *outMin = 3.4028235e+38;
   uVar4 = 0;
-  *param_2 = 0.0;
+  *outMax = 0.0;
   uVar6 = 0;
-  *param_3 = 0.0;
+  *outAvg = 0.0;
   if (pSVar3->surfaceCount != 0) {
     do {
       pSVar1 = pSVar3->surfaces;
@@ -1375,21 +1384,21 @@ R_ST_DebugGetLightmapDensityStatsUnitPerPixel(float *param_1,float *param_2,floa
         uVar4 = uVar4 + 1;
         fVar7 = (pSVar1[uVar6].wldBounds.halfSize.v[0] * 2.0) /
                 (float)pSVar3->lightmaps[pSVar1[uVar6].lightmapIndex].images[0]->width;
-        auVar2 = vminss_avx(ZEXT416((uint)*param_1),ZEXT416((uint)fVar7));
-        *param_1 = auVar2._0_4_;
-        auVar2 = vmaxss_avx(ZEXT416((uint)*param_2),ZEXT416((uint)fVar7));
-        *param_2 = auVar2._0_4_;
-        *param_3 = fVar7 + *param_3;
+        auVar2 = vminss_avx(ZEXT416((uint)*outMin),ZEXT416((uint)fVar7));
+        *outMin = auVar2._0_4_;
+        auVar2 = vmaxss_avx(ZEXT416((uint)*outMax),ZEXT416((uint)fVar7));
+        *outMax = auVar2._0_4_;
+        *outAvg = fVar7 + *outAvg;
       }
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
     } while (uVar5 < pSVar3->surfaceCount);
     if (uVar4 != 0) {
-      *param_3 = *param_3 / (float)uVar4;
+      *outAvg = *outAvg / (float)uVar4;
       return;
     }
   }
-  *param_1 = 0.0;
+  *outMin = 0.0;
   return;
 }
 
@@ -1402,10 +1411,10 @@ R_ST_DebugGetLightmapDensityStatsUnitPerPixel(float *param_1,float *param_2,floa
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_ST_DebugReturnLightmapCountCallback(StDiskTerrainSurface *param_1)
+uint __cdecl R_ST_DebugReturnLightmapCountCallback(StDiskTerrainSurface *surface)
 
 {
-  return (uint)(param_1->lightmapIndex != 0x1fe);
+  return (uint)(surface->lightmapIndex != 0x1fe);
 }
 
 
@@ -1459,87 +1468,88 @@ uint __cdecl R_ST_DebugGetTotalLightmapCount(void)
 
 bool __cdecl
 R_ST_DebugGetSurfaceRenderingAvailabilityStats
-          (uint *param_1,uint *param_2,uint *param_3,uint *param_4,uint *param_5)
+          (uint *surfaceWarns,uint *surfaceErrors,uint *missingHeights,uint *missingCutouts,
+          uint *missingGeo)
 
 {
   StTerrainGridLevel *pSVar1;
-  StTerrainNode *pSVar2;
-  bool bVar3;
-  StTerrain *pSVar4;
+  StTerrainNode *node;
+  bool bVar2;
+  StTerrain *pSVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  int iVar7;
-  StDiskTerrainSurface *pSVar8;
-  uint uVar9;
-  uint uVar10;
+  int iVar6;
+  StDiskTerrainSurface *surface;
+  uint uVar7;
+  uint uVar8;
   undefined1 auStackY_f8 [32];
   TerrainSurfaceDataInfo local_a8;
   ulonglong local_58;
   
-  pSVar4 = s_stGlob.terrain;
+  pSVar3 = s_stGlob.terrain;
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
   if (s_stGlob.terrain == (StTerrain *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,"(s_stGlob.terrain)","%s");
   }
-  uVar10 = 0;
-  *param_2 = 0;
-  *param_1 = 0;
-  *param_3 = 0;
-  *param_4 = 0;
-  *param_5 = 0;
-  if (pSVar4->surfaceCount != 0) {
+  uVar8 = 0;
+  *surfaceErrors = 0;
+  *surfaceWarns = 0;
+  *missingHeights = 0;
+  *missingCutouts = 0;
+  *missingGeo = 0;
+  if (pSVar3->surfaceCount != 0) {
     do {
-      pSVar8 = pSVar4->surfaces + uVar10;
-      R_ST_TerrainSurface_PopulateDataInfo(pSVar8,&local_a8);
-      bVar5 = R_ST_IsAnyGeoAvailableForSurface(pSVar8,&local_a8);
-      if (!bVar5) {
-        iVar7 = R_Umbra_IsBoxVisible(&pSVar8->wldBounds,0,0,false);
-        bVar5 = Stream_CheckImageLowMipUsable(pSVar8->heightMap);
-        bVar6 = Stream_CheckImageLowMipUsable(pSVar8->cutoutMap);
-        pSVar1 = (pSVar8->grid).levels;
-        uVar9 = (pSVar8->grid).numLevels - 1;
-        if ((pSVar1[uVar9].width != 1) || (pSVar1[uVar9].height != 1)) {
+      surface = pSVar3->surfaces + uVar8;
+      R_ST_TerrainSurface_PopulateDataInfo(surface,&local_a8);
+      bVar4 = R_ST_IsAnyGeoAvailableForSurface(surface,&local_a8);
+      if (!bVar4) {
+        iVar6 = R_Umbra_IsBoxVisible(&surface->wldBounds,0,0,false);
+        bVar4 = Stream_CheckImageLowMipUsable(surface->heightMap);
+        bVar5 = Stream_CheckImageLowMipUsable(surface->cutoutMap);
+        pSVar1 = (surface->grid).levels;
+        uVar7 = (surface->grid).numLevels - 1;
+        if ((pSVar1[uVar7].width != 1) || (pSVar1[uVar7].height != 1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_st_debug.cpp",0x33e,
                              ASSERT_TYPE_ASSERT,
                              "(surface.grid.levels[lowestDetailLod].width == 1 && surface.grid.levels[lowestDetailLod].height == 1)"
                              ,"%s");
         }
-        pSVar2 = (pSVar8->grid).levels[uVar9].nodes;
-        if ((uVar9 == 0) || (((pSVar2->mesh).flags.packed & 2) != 0)) {
-          bVar3 = false;
+        node = (surface->grid).levels[uVar7].nodes;
+        if ((uVar7 == 0) || (((node->mesh).flags.packed & 2) != 0)) {
+          bVar2 = false;
         }
         else {
-          bVar3 = true;
+          bVar2 = true;
         }
-        if ((!bVar5) && (bVar5 = R_ST_NodeRequiresHeightmap(pSVar2), bVar5)) {
-          *param_3 = *param_3 + 1;
+        if ((!bVar4) && (bVar4 = R_ST_NodeRequiresHeightmap(node), bVar4)) {
+          *missingHeights = *missingHeights + 1;
         }
-        if ((!bVar6) && (bVar5 = R_ST_NodeRequiresCutoutmap(pSVar2), bVar5)) {
-          *param_4 = *param_4 + 1;
+        if ((!bVar5) && (bVar4 = R_ST_NodeRequiresCutoutmap(node), bVar4)) {
+          *missingCutouts = *missingCutouts + 1;
         }
-        if (bVar3) {
-          *param_5 = *param_5 + 1;
+        if (bVar2) {
+          *missingGeo = *missingGeo + 1;
         }
-        if (iVar7 == 0) {
-          *param_1 = *param_1 + 1;
+        if (iVar6 == 0) {
+          *surfaceWarns = *surfaceWarns + 1;
         }
         else {
-          *param_2 = *param_2 + 1;
+          *surfaceErrors = *surfaceErrors + 1;
         }
       }
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < pSVar4->surfaceCount);
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < pSVar3->surfaceCount);
   }
-  if ((*param_2 == 0) && (*param_1 == 0)) {
-    bVar5 = false;
+  if ((*surfaceErrors == 0) && (*surfaceWarns == 0)) {
+    bVar4 = false;
   }
   else {
-    bVar5 = true;
+    bVar4 = true;
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -1575,7 +1585,8 @@ uint __cdecl R_ST_GetSurfaceCount(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 bool __cdecl
-R_ST_DrawHitIntersectsSurface(uint param_1,vec3_t *param_2,CG_DrawHits_StModelInfo *param_3)
+R_ST_DrawHitIntersectsSurface
+          (uint surfaceIndex,vec3_t *hitPosition,CG_DrawHits_StModelInfo *hitModelInfoOut)
 
 {
   uint uVar1;
@@ -1586,30 +1597,33 @@ R_ST_DrawHitIntersectsSurface(uint param_1,vec3_t *param_2,CG_DrawHits_StModelIn
   uint uVar6;
   ulonglong uVar7;
   
-  if ((s_stGlob.terrain != (StTerrain *)0x0) && (param_1 < (s_stGlob.terrain)->surfaceCount)) {
+  if ((s_stGlob.terrain != (StTerrain *)0x0) && (surfaceIndex < (s_stGlob.terrain)->surfaceCount)) {
     pSVar2 = (s_stGlob.terrain)->surfaces;
-    iVar4 = Bounds_ContainsPoint(&pSVar2[param_1].wldBounds,param_2);
+    iVar4 = Bounds_ContainsPoint(&pSVar2[surfaceIndex].wldBounds,hitPosition);
     if (iVar4 != 0) {
-      pSVar3 = pSVar2[param_1].grid.levels;
+      pSVar3 = pSVar2[surfaceIndex].grid.levels;
       uVar6 = pSVar3->height;
       uVar1 = pSVar3->width;
       uVar7 = 0;
       for (uVar5 = uVar7; (uint)uVar5 < uVar6 * uVar1; uVar5 = (ulonglong)((uint)uVar5 + 1)) {
         if (((pSVar3->nodes[uVar5].mesh.flags.packed & 1) == 0) &&
-           (iVar4 = Bounds_ContainsPoint(&pSVar3->nodes[uVar5].wldBounds,param_2), iVar4 != 0)) {
-          param_3->surfaceIndex = param_1;
-          param_3->combinedMapStreamRadiusInvSq = pSVar2[param_1].combinedMapStreamRadiusInvSq;
-          param_3->combinedAlbedoMap = pSVar2[param_1].combinedAlbedoMap;
-          param_3->combinedNogMap = pSVar2[param_1].combinedNogMap;
-          param_3->layerMaterialCount = pSVar2[param_1].layerCount;
-          if (pSVar2[param_1].layerCount != 0) {
+           (iVar4 = Bounds_ContainsPoint(&pSVar3->nodes[uVar5].wldBounds,hitPosition), iVar4 != 0))
+        {
+          hitModelInfoOut->surfaceIndex = surfaceIndex;
+          hitModelInfoOut->combinedMapStreamRadiusInvSq =
+               pSVar2[surfaceIndex].combinedMapStreamRadiusInvSq;
+          hitModelInfoOut->combinedAlbedoMap = pSVar2[surfaceIndex].combinedAlbedoMap;
+          hitModelInfoOut->combinedNogMap = pSVar2[surfaceIndex].combinedNogMap;
+          hitModelInfoOut->layerMaterialCount = pSVar2[surfaceIndex].layerCount;
+          if (pSVar2[surfaceIndex].layerCount != 0) {
             do {
-              param_3->layerMaterials[uVar7] = pSVar2[param_1].layerMaterials[uVar7].material;
-              param_3->layerMaterialsHimipRadiusInvSq[uVar7] =
-                   pSVar2[param_1].layerMaterials[uVar7].himipRadiusInvSq;
+              hitModelInfoOut->layerMaterials[uVar7] =
+                   pSVar2[surfaceIndex].layerMaterials[uVar7].material;
+              hitModelInfoOut->layerMaterialsHimipRadiusInvSq[uVar7] =
+                   pSVar2[surfaceIndex].layerMaterials[uVar7].himipRadiusInvSq;
               uVar6 = (int)uVar7 + 1;
               uVar7 = (ulonglong)uVar6;
-            } while (uVar6 < pSVar2[param_1].layerCount);
+            } while (uVar6 < pSVar2[surfaceIndex].layerCount);
           }
           return true;
         }

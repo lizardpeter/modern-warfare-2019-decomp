@@ -18,13 +18,13 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_FlagAnimForUpdate(gentity_s *param_1)
+void __cdecl G_FlagAnimForUpdate(gentity_s *ent)
 
 {
   uint *puVar1;
   
-  if (((param_1->flags).m_flags[0] >> 0xb & 1) == 0) {
-    puVar1 = (param_1->flags).m_flags + 1;
+  if (((ent->flags).m_flags[0] >> 0xb & 1) == 0) {
+    puVar1 = (ent->flags).m_flags + 1;
     *puVar1 = *puVar1 | GameModeFlagValues::ms_spValue * 2;
   }
   return;
@@ -52,22 +52,22 @@ void __cdecl G_FlagAnimForUpdate(gentity_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-XAnimTree * __cdecl GScr_GetEntAnimTree(gentity_s *param_1)
+XAnimTree * __cdecl GScr_GetEntAnimTree(gentity_s *ent)
 
 {
   XAnimTree *pXVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
+  scrContext_t *scrContext;
+  char *error;
   
-  pXVar1 = G_Utils_GetEntAnimTree(param_1);
+  pXVar1 = G_Utils_GetEntAnimTree(ent);
   if (pXVar1 == (XAnimTree *)0x0) {
-    psVar2 = ScriptContext_Server();
-    SL_ConvertToString(param_1->classname);
-    G_GetEntityTypeName(param_1);
-    pcVar3 = va(
-               "entity of type \'%s\', classname \'%s\', origin (%f, %f, %f) does not have an animation tree"
-               );
-    Scr_Error(COM_ERR_1779,psVar2,pcVar3);
+    scrContext = ScriptContext_Server();
+    SL_ConvertToString(ent->classname);
+    G_GetEntityTypeName(ent);
+    error = va(
+              "entity of type \'%s\', classname \'%s\', origin (%f, %f, %f) does not have an animation tree"
+              );
+    Scr_Error(COM_ERR_1779,scrContext,error);
   }
   return pXVar1;
 }
@@ -107,16 +107,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_Animscripted_DeathPlant
-          (gentity_s *param_1,XAnim_s *param_2,uint param_3,vec3_t *param_4,vec3_t *param_5)
+G_Animscripted_DeathPlant(gentity_s *ent,XAnim_s *anims,uint anim,vec3_t *origin,vec3_t *angles)
 
 {
-  tmat43_t<vec3_t> *ptVar1;
-  undefined1 auVar2 [16];
-  undefined1 auVar3 [64];
-  float fVar4;
+  tmat43_t<vec3_t> *in2;
+  undefined1 auVar1 [16];
+  undefined1 auVar2 [64];
+  float fVar3;
+  undefined1 auVar4 [64];
   undefined1 auVar5 [64];
-  undefined1 auVar6 [64];
   undefined1 auStackY_1e8 [32];
   vec3_t local_1a0;
   vec3_t local_190;
@@ -132,70 +131,67 @@ G_Animscripted_DeathPlant
   undefined1 extraout_var [60];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  ptVar1 = &param_1->scripted->axis;
-  if (ptVar1 == (tmat43_t<vec3_t> *)0x0) {
+  in2 = &ent->scripted->axis;
+  if (in2 == (tmat43_t<vec3_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animscripted.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"( scripted )","%s");
   }
-  local_1a0.v[2] = param_4->v[2] + 36.0;
-  local_1a0.v[0] = param_4->v[0];
-  local_1a0.v[1] = param_4->v[1];
-  local_190.v[2] = param_4->v[2] - 18.0;
+  local_1a0.v[2] = origin->v[2] + 36.0;
+  local_1a0.v[0] = origin->v[0];
+  local_1a0.v[1] = origin->v[1];
+  local_190.v[2] = origin->v[2] - 18.0;
   local_190.v[0] = local_1a0.v[0];
   local_190.v[1] = local_1a0.v[1];
-  G_Main_TraceCapsule(&local_128,&local_1a0,&local_190,&(param_1->r).box,(int)(param_1->s).number,
-                      0x20011);
-  auVar5 = ZEXT464(0x3f800000);
+  G_Main_TraceCapsule(&local_128,&local_1a0,&local_190,&(ent->r).box,(int)(ent->s).number,0x20011);
+  auVar4 = ZEXT464(0x3f800000);
   if ((local_128.allsolid != false) || (1.0 <= local_128.fraction)) {
-    ptVar1->m[3].v[0] = param_4->v[0];
-    (ptVar1->_s_1).row3.v[1] = param_4->v[1];
-    fVar4 = param_4->v[2];
+    in2->m[3].v[0] = origin->v[0];
+    (in2->_s_1).row3.v[1] = origin->v[1];
+    fVar3 = origin->v[2];
   }
   else {
-    ptVar1->m[3].v[0] = (local_190.v[0] - local_1a0.v[0]) * local_128.fraction + local_1a0.v[0];
-    (ptVar1->_s_1).row3.v[1] =
-         (local_190.v[1] - local_1a0.v[1]) * local_128.fraction + local_1a0.v[1];
-    fVar4 = (local_190.v[2] - local_1a0.v[2]) * local_128.fraction + local_1a0.v[2];
+    in2->m[3].v[0] = (local_190.v[0] - local_1a0.v[0]) * local_128.fraction + local_1a0.v[0];
+    (in2->_s_1).row3.v[1] = (local_190.v[1] - local_1a0.v[1]) * local_128.fraction + local_1a0.v[1];
+    fVar3 = (local_190.v[2] - local_1a0.v[2]) * local_128.fraction + local_1a0.v[2];
   }
-  (ptVar1->_s_1).row3.v[2] = fVar4;
-  *(undefined4 *)((longlong)ptVar1 + 0x50) = 0;
-  local_180.v[1] = param_5->v[1];
-  local_180.v[2] = param_5->v[2];
-  auVar6 = ZEXT1264(ZEXT812(0));
+  (in2->_s_1).row3.v[2] = fVar3;
+  *(undefined4 *)((longlong)in2 + 0x50) = 0;
+  local_180.v[1] = angles->v[1];
+  local_180.v[2] = angles->v[2];
+  auVar5 = ZEXT1264(ZEXT812(0));
   local_180.v[0] = 0.0;
-  AnglesToAxis(&local_180,(tmat33_t<vec3_t> *)ptVar1);
-  XAnimGetAbsDelta(param_2,param_3,&local_140,&local_170,auVar5._0_4_);
-  MatrixTransformVector43(&local_170,ptVar1,&local_160);
+  AnglesToAxis(&local_180,(tmat33_t<vec3_t> *)in2);
+  XAnimGetAbsDelta(anims,anim,&local_140,&local_170,auVar4._0_4_);
+  MatrixTransformVector43(&local_170,in2,&local_160);
   QuatToAxis(&local_140,&local_c8);
-  MatrixMultiply(&local_c8,(tmat33_t<vec3_t> *)ptVar1,&local_a0);
+  MatrixMultiply(&local_c8,(tmat33_t<vec3_t> *)in2,&local_a0);
   AxisToAngles(&local_a0,&local_180);
-  fVar4 = SQRT(local_170.v[0] * local_170.v[0] + local_170.v[1] * local_170.v[1] +
+  fVar3 = SQRT(local_170.v[0] * local_170.v[0] + local_170.v[1] * local_170.v[1] +
                local_170.v[2] * local_170.v[2]);
-  local_1a0.v[2] = fVar4 + 64.0 + local_160.v[2];
-  local_190.v[2] = local_160.v[2] - (fVar4 + 128.0);
+  local_1a0.v[2] = fVar3 + 64.0 + local_160.v[2];
+  local_190.v[2] = local_160.v[2] - (fVar3 + 128.0);
   local_1a0.v[0] = local_160.v[0];
   local_1a0.v[1] = local_160.v[1];
   local_190.v[0] = local_160.v[0];
   local_190.v[1] = local_160.v[1];
-  G_Main_TraceCapsule(&local_128,&local_1a0,&local_190,&(param_1->r).box,(int)(param_1->s).number,
-                      0x20011);
-  if ((local_128.allsolid != false) || (auVar5._0_4_ <= local_128.fraction)) {
-    *(undefined8 *)((longlong)ptVar1 + 0x54) = 0;
+  G_Main_TraceCapsule(&local_128,&local_1a0,&local_190,&(ent->r).box,(int)(ent->s).number,0x20011);
+  if ((local_128.allsolid != false) || (auVar4._0_4_ <= local_128.fraction)) {
+    *(undefined8 *)((longlong)in2 + 0x54) = 0;
   }
   else {
     local_150.v[0] = (local_190.v[0] - local_1a0.v[0]) * local_128.fraction + local_1a0.v[0];
     local_150.v[1] = (local_190.v[1] - local_1a0.v[1]) * local_128.fraction + local_1a0.v[1];
     local_150.v[2] = (local_190.v[2] - local_1a0.v[2]) * local_128.fraction + local_1a0.v[2];
     AIScriptedInterface::GetBodyPlantAngles
-              ((int)(param_1->s).number,0x20011,&local_150,local_180.v[1],
-               (float *)((longlong)ptVar1 + 0x54),(float *)((longlong)ptVar1 + 0x58),(float *)0x0);
+              ((int)(ent->s).number,0x20011,&local_150,local_180.v[1],
+               (float *)((longlong)in2 + 0x54),(float *)((longlong)in2 + 0x58),(float *)0x0);
   }
-  auVar3._0_4_ = XAnimGetLength(param_2,param_3);
-  auVar3._4_60_ = extraout_var;
-  auVar2 = vcmpss_avx(auVar3._0_16_,auVar5._0_16_,1);
-  auVar2 = vblendvps_avx(auVar6._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar2);
-  *(int *)((longlong)ptVar1 + 0x5c) = auVar2._0_4_;
+  auVar2._0_4_ = XAnimGetLength(anims,anim);
+  auVar2._4_60_ = extraout_var;
+  auVar1 = vcmpss_avx(auVar2._0_16_,auVar4._0_16_,1);
+  auVar1 = vblendvps_avx(auVar5._0_16_,SUB6416(ZEXT464(0xbf800000),0),auVar1);
+  *(int *)((longlong)in2 + 0x5c) = auVar1._0_4_;
   return;
 }
 
@@ -238,19 +234,19 @@ G_Animscripted_DeathPlant
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-G_Animscripted(scrContext_t *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *param_4,uint param_5
-              ,uint param_6,scr_string_t param_7,uchar param_8,float param_9,float param_10)
+G_Animscripted(scrContext_t *scrContext,gentity_s *ent,vec3_t *origin,vec3_t *angles,uint anim,
+              uint root,scr_string_t notifyName,uchar animMode,float goalTime,float animRate)
 
 {
   uint *puVar1;
   dvar_t *pdVar2;
   bool bVar3;
   char *pcVar4;
-  XAnimTree *pXVar5;
-  scrContext_t *psVar6;
-  tmat43_t<vec3_t> *ptVar7;
-  DObj *pDVar8;
-  float fVar9;
+  XAnimTree *tree;
+  scrContext_t *scrContext_00;
+  tmat43_t<vec3_t> *in2;
+  DObj *obj;
+  float goalWeight;
   undefined1 auStackY_178 [32];
   vec3_t local_118;
   vec3_t local_108;
@@ -263,51 +259,51 @@ G_Animscripted(scrContext_t *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *
   local_88 = __security_cookie ^ (ulonglong)auStackY_178;
   bVar3 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
   if (!bVar3) {
-    Scr_Error(COM_ERR_1781,param_1,"AnimScripted entities are not supported in this game mode");
+    Scr_Error(COM_ERR_1781,scrContext,"AnimScripted entities are not supported in this game mode");
   }
-  if (-1 < (int)(param_2->flags).m_flags[0]) {
-    SL_ConvertToString(param_2->classname);
+  if (-1 < (int)(ent->flags).m_flags[0]) {
+    SL_ConvertToString(ent->classname);
     pcVar4 = va("entity (classname: \'%s\') does not currently support animscripted");
-    Scr_ObjectError(COM_ERR_1782,param_1,pcVar4);
+    Scr_ObjectError(COM_ERR_1782,scrContext,pcVar4);
   }
-  pXVar5 = G_Utils_GetEntAnimTree(param_2);
-  if (pXVar5 == (XAnimTree *)0x0) {
-    psVar6 = ScriptContext_Server();
-    SL_ConvertToString(param_2->classname);
-    G_GetEntityTypeName(param_2);
+  tree = G_Utils_GetEntAnimTree(ent);
+  if (tree == (XAnimTree *)0x0) {
+    scrContext_00 = ScriptContext_Server();
+    SL_ConvertToString(ent->classname);
+    G_GetEntityTypeName(ent);
     pcVar4 = va(
                "entity of type \'%s\', classname \'%s\', origin (%f, %f, %f) does not have an animation tree"
                );
-    Scr_Error(COM_ERR_1779,psVar6,pcVar4);
+    Scr_Error(COM_ERR_1779,scrContext_00,pcVar4);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animscripted.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"( pAnimTree )","%s");
   }
-  ptVar7 = &param_2->scripted->axis;
-  if (ptVar7 == (tmat43_t<vec3_t> *)0x0) {
-    ptVar7 = MT_Alloc(0x60,0x13);
-    param_2->scripted = (EntityAnimScript *)ptVar7;
+  in2 = &ent->scripted->axis;
+  if (in2 == (tmat43_t<vec3_t> *)0x0) {
+    in2 = MT_Alloc(0x60,0x13);
+    ent->scripted = (EntityAnimScript *)in2;
   }
-  if ((param_2->s).eType == ET_SCRIPTMOVER) {
-    puVar1 = &(param_2->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+  if ((ent->s).eType == ET_SCRIPTMOVER) {
+    puVar1 = &(ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
     *puVar1 = *puVar1 | 0x40;
   }
-  *(uchar *)((longlong)ptVar7 + 0x4d) = param_8;
-  *(undefined1 *)((longlong)ptVar7 + 0x4c) = 0;
-  *(short *)((longlong)ptVar7 + 0x48) = (short)param_5;
-  *(short *)((longlong)ptVar7 + 0x4a) = (short)param_6;
-  local_118._0_8_ = XAnimGetAnims(pXVar5);
-  if (param_8 == '\x01') {
-    G_Animscripted_DeathPlant(param_2,(XAnim_s *)local_118._0_8_,param_5,param_3,param_4);
+  *(uchar *)((longlong)in2 + 0x4d) = animMode;
+  *(undefined1 *)((longlong)in2 + 0x4c) = 0;
+  *(short *)((longlong)in2 + 0x48) = (short)anim;
+  *(short *)((longlong)in2 + 0x4a) = (short)root;
+  local_118._0_8_ = XAnimGetAnims(tree);
+  if (animMode == '\x01') {
+    G_Animscripted_DeathPlant(ent,(XAnim_s *)local_118._0_8_,anim,origin,angles);
   }
   else {
-    ptVar7->m[3].v[0] = param_3->v[0];
-    (ptVar7->_s_1).row3.v[1] = param_3->v[1];
-    (ptVar7->_s_1).row3.v[2] = param_3->v[2];
-    AnglesToAxis(param_4,(tmat33_t<vec3_t> *)ptVar7);
+    in2->m[3].v[0] = origin->v[0];
+    (in2->_s_1).row3.v[1] = origin->v[1];
+    (in2->_s_1).row3.v[2] = origin->v[2];
+    AnglesToAxis(angles,(tmat33_t<vec3_t> *)in2);
   }
-  pDVar8 = Com_GetServerDObjForEnt(param_2);
-  XAnimClearTreeGoalWeightsStrict(pXVar5,0,XANIM_SUBTREE_DEFAULT,param_6,param_9,pDVar8,DEFAULT);
+  obj = Com_GetServerDObjForEnt(ent);
+  XAnimClearTreeGoalWeightsStrict(tree,0,XANIM_SUBTREE_DEFAULT,root,goalTime,obj,DEFAULT);
   pdVar2 = DVARINT_g_dumpAnimsCommands;
   if (DVARINT_g_dumpAnimsCommands == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -315,35 +311,35 @@ G_Animscripted(scrContext_t *param_1,gentity_s *param_2,vec3_t *param_3,vec3_t *
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_dumpAnimsCommands);
-  fVar9 = 1.0;
-  if ((pdVar2->current).integer == (int)(param_2->s).number) {
-    DumpAnimCommand("animscripted(internal)",pXVar5,(uint)param_2->scripted->anim,-1,1.0,param_9,
-                    param_10);
+  goalWeight = 1.0;
+  if ((pdVar2->current).integer == (int)(ent->s).number) {
+    DumpAnimCommand("animscripted(internal)",tree,(uint)ent->scripted->anim,-1,1.0,goalTime,animRate
+                   );
   }
-  bVar3 = XAnimIsLooped((XAnim_s *)local_118._0_8_,param_5);
+  bVar3 = XAnimIsLooped((XAnim_s *)local_118._0_8_,anim);
   XAnimSetCompleteGoalWeight
-            (pDVar8,0,XANIM_SUBTREE_DEFAULT,param_5,fVar9,param_9,param_10,param_7,0,(uint)!bVar3,
-             DEFAULT,(XModelNameMap *)0x0);
-  if (((param_2->flags).m_flags[0] >> 0xb & 1) == 0) {
-    puVar1 = (param_2->flags).m_flags + 1;
+            (obj,0,XANIM_SUBTREE_DEFAULT,anim,goalWeight,goalTime,animRate,notifyName,0,(uint)!bVar3
+             ,DEFAULT,(XModelNameMap *)0x0);
+  if (((ent->flags).m_flags[0] >> 0xb & 1) == 0) {
+    puVar1 = (ent->flags).m_flags + 1;
     *puVar1 = *puVar1 | GameModeFlagValues::ms_spValue * 2;
   }
-  XAnimCalcAbsDelta(pDVar8,0,XANIM_SUBTREE_DEFAULT,param_5,&local_e8,&local_118);
-  MatrixTransformVector43(&local_118,ptVar7,&local_108);
+  XAnimCalcAbsDelta(obj,0,XANIM_SUBTREE_DEFAULT,anim,&local_e8,&local_118);
+  MatrixTransformVector43(&local_118,in2,&local_108);
   QuatToAxis(&local_e8,&local_d8);
-  MatrixMultiply(&local_d8,(tmat33_t<vec3_t> *)ptVar7,&local_b0);
+  MatrixMultiply(&local_d8,(tmat33_t<vec3_t> *)in2,&local_b0);
   AxisToAngles(&local_b0,&local_f8);
-  *(float *)(ptVar7 + 1) = (param_2->r).currentOrigin.v[0] - local_108.v[0];
-  *(float *)((longlong)ptVar7 + 0x34) = (param_2->r).currentOrigin.v[1] - local_108.v[1];
-  *(float *)((longlong)ptVar7 + 0x38) = (param_2->r).currentOrigin.v[2] - local_108.v[2];
-  AnglesSubtract(&(param_2->r).currentAngles,&local_f8,(vec3_t *)((longlong)ptVar7 + 0x3c));
+  *(float *)(in2 + 1) = (ent->r).currentOrigin.v[0] - local_108.v[0];
+  *(float *)((longlong)in2 + 0x34) = (ent->r).currentOrigin.v[1] - local_108.v[1];
+  *(float *)((longlong)in2 + 0x38) = (ent->r).currentOrigin.v[2] - local_108.v[2];
+  AnglesSubtract(&(ent->r).currentAngles,&local_f8,(vec3_t *)((longlong)in2 + 0x3c));
   return;
 }
 
 
 // 140A563B0  G_ReduceOriginError  (game/g_animscripted.cpp:221)
 
-void __cdecl G_ReduceOriginError(vec3_t *param_1,vec3_t *param_2,float param_3)
+void __cdecl G_ReduceOriginError(vec3_t *origin,vec3_t *originError,float maxChange)
 
 {
   float fVar1;
@@ -355,8 +351,8 @@ void __cdecl G_ReduceOriginError(vec3_t *param_1,vec3_t *param_2,float param_3)
   float fVar7;
   undefined1 auVar8 [16];
   
-  fVar5 = param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-          param_2->v[2] * param_2->v[2];
+  fVar5 = originError->v[0] * originError->v[0] + originError->v[1] * originError->v[1] +
+          originError->v[2] * originError->v[2];
   if (fVar5 != 0.0) {
     if (fVar5 <= 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -364,27 +360,27 @@ void __cdecl G_ReduceOriginError(vec3_t *param_1,vec3_t *param_2,float param_3)
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
     auVar8 = vrsqrtss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar5));
-    fVar7 = auVar8._0_4_ * param_3;
-    fVar5 = param_1->v[0] + param_2->v[0];
+    fVar7 = auVar8._0_4_ * maxChange;
+    fVar5 = origin->v[0] + originError->v[0];
     if (1.0 <= fVar7) {
-      param_1->v[0] = fVar5;
-      param_1->v[1] = param_1->v[1] + param_2->v[1];
-      param_1->v[2] = param_1->v[2] + param_2->v[2];
-      *(undefined8 *)param_2 = 0;
-      param_2->v[2] = 0.0;
+      origin->v[0] = fVar5;
+      origin->v[1] = origin->v[1] + originError->v[1];
+      origin->v[2] = origin->v[2] + originError->v[2];
+      *(undefined8 *)originError = 0;
+      originError->v[2] = 0.0;
     }
     else {
-      fVar1 = param_1->v[1];
-      fVar2 = param_1->v[2];
-      fVar3 = param_2->v[1];
-      fVar4 = param_2->v[2];
-      fVar6 = param_2->v[0] * fVar7 + param_1->v[0];
-      param_1->v[0] = fVar6;
-      param_1->v[1] = fVar7 * param_2->v[1] + fVar1;
-      param_1->v[2] = fVar7 * param_2->v[2] + fVar2;
-      param_2->v[0] = fVar5 - fVar6;
-      param_2->v[1] = (fVar1 + fVar3) - param_1->v[1];
-      param_2->v[2] = (fVar2 + fVar4) - param_1->v[2];
+      fVar1 = origin->v[1];
+      fVar2 = origin->v[2];
+      fVar3 = originError->v[1];
+      fVar4 = originError->v[2];
+      fVar6 = originError->v[0] * fVar7 + origin->v[0];
+      origin->v[0] = fVar6;
+      origin->v[1] = fVar7 * originError->v[1] + fVar1;
+      origin->v[2] = fVar7 * originError->v[2] + fVar2;
+      originError->v[0] = fVar5 - fVar6;
+      originError->v[1] = (fVar1 + fVar3) - origin->v[1];
+      originError->v[2] = (fVar2 + fVar4) - origin->v[2];
     }
   }
   return;
@@ -393,100 +389,100 @@ void __cdecl G_ReduceOriginError(vec3_t *param_1,vec3_t *param_2,float param_3)
 
 // 140A55FD0  G_ReduceAnglesError  (game/g_animscripted.cpp:248)
 
-void __cdecl G_ReduceAnglesError(vec3_t *param_1,vec3_t *param_2,float param_3)
+void __cdecl G_ReduceAnglesError(vec3_t *angles,vec3_t *anglesError,float maxChange)
 
 {
   float *pfVar1;
   float *pfVar2;
   vec3_t *pvVar3;
-  uint uVar4;
-  bool bVar5;
+  uint idx;
+  bool bVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  uint uVar9;
+  uint uVar8;
   
-  fVar8 = 0.0;
-  if (param_3 != 0.0) {
-    uVar4 = 0;
-    uVar9 = 0x80000000;
-    bVar5 = true;
-    pvVar3 = param_2;
+  fVar7 = 0.0;
+  if (maxChange != 0.0) {
+    idx = 0;
+    uVar8 = 0x80000000;
+    bVar4 = true;
+    pvVar3 = anglesError;
     do {
-      if (!bVar5) {
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (fVar8 != pvVar3->v[0]) {
-        if (2 < uVar4) {
+      if (fVar7 != pvVar3->v[0]) {
+        if (2 < idx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (pvVar3->v[0] <= param_3) {
-          if (2 < uVar4) {
+        if (pvVar3->v[0] <= maxChange) {
+          if (2 < idx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar6 = pvVar3->v[0];
-          pfVar1 = vec3_t::operator[]((vec3_t *)&param_2->_s_1,uVar4);
-          fVar7 = *pfVar1;
-          if ((float)((uint)param_3 ^ uVar9) <= fVar6) {
-            pfVar1 = vec3_t::operator[]((vec3_t *)&param_1->_s_1,uVar4);
-            *pfVar1 = fVar7 + *pfVar1;
-            pfVar1 = vec3_t::operator[]((vec3_t *)&param_2->_s_1,uVar4);
+          fVar5 = pvVar3->v[0];
+          pfVar1 = vec3_t::operator[]((vec3_t *)&anglesError->_s_1,idx);
+          fVar6 = *pfVar1;
+          if ((float)((uint)maxChange ^ uVar8) <= fVar5) {
+            pfVar1 = vec3_t::operator[]((vec3_t *)&angles->_s_1,idx);
+            *pfVar1 = fVar6 + *pfVar1;
+            pfVar1 = vec3_t::operator[]((vec3_t *)&anglesError->_s_1,idx);
             *pfVar1 = 0.0;
           }
           else {
-            *pfVar1 = fVar7 + param_3;
-            pfVar1 = vec3_t::operator[]((vec3_t *)&param_1->_s_1,uVar4);
-            pfVar2 = vec3_t::operator[]((vec3_t *)&param_2->_s_1,uVar4);
-            fVar6 = AngleNormalize360(*pfVar1 + *pfVar2);
-            pfVar1 = vec3_t::operator[]((vec3_t *)&param_1->_s_1,uVar4);
-            *pfVar1 = fVar6;
+            *pfVar1 = fVar6 + maxChange;
+            pfVar1 = vec3_t::operator[]((vec3_t *)&angles->_s_1,idx);
+            pfVar2 = vec3_t::operator[]((vec3_t *)&anglesError->_s_1,idx);
+            fVar5 = AngleNormalize360(*pfVar1 + *pfVar2);
+            pfVar1 = vec3_t::operator[]((vec3_t *)&angles->_s_1,idx);
+            *pfVar1 = fVar5;
           }
         }
         else {
-          if (2 < uVar4) {
+          if (2 < idx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          pvVar3->v[0] = pvVar3->v[0] - param_3;
-          if (2 < uVar4) {
+          pvVar3->v[0] = pvVar3->v[0] - maxChange;
+          if (2 < idx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar6 = AngleNormalize360(*(float *)((longlong)pvVar3 +
-                                              ((longlong)param_1 - (longlong)param_2)) +
+          fVar5 = AngleNormalize360(*(float *)((longlong)pvVar3 +
+                                              ((longlong)angles - (longlong)anglesError)) +
                                     pvVar3->v[0]);
-          if (2 < uVar4) {
+          if (2 < idx) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)pvVar3 + ((longlong)param_1 - (longlong)param_2)) = fVar6;
+          *(float *)((longlong)pvVar3 + ((longlong)angles - (longlong)anglesError)) = fVar5;
         }
       }
-      uVar4 = uVar4 + 1;
+      idx = idx + 1;
       pvVar3 = (vec3_t *)(pvVar3->v + 1);
-      bVar5 = uVar4 < 3;
-    } while ((int)uVar4 < 3);
+      bVar4 = idx < 3;
+    } while ((int)idx < 3);
   }
   return;
 }
@@ -524,8 +520,7 @@ void __cdecl G_ReduceAnglesError(vec3_t *param_1,vec3_t *param_2,float param_3)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_AnimScripted_Think_DeathPlant
-          (gentity_s *param_1,XAnimTree *param_2,vec3_t *param_3,vec3_t *param_4)
+G_AnimScripted_Think_DeathPlant(gentity_s *ent,XAnimTree *tree,vec3_t *origin,vec3_t *angles)
 
 {
   EntityAnimScript *pEVar1;
@@ -537,21 +532,20 @@ G_AnimScripted_Think_DeathPlant
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_118;
-  pEVar1 = param_1->scripted;
-  local_e8.v[0] = param_3->v[0];
-  local_e8.v[1] = param_3->v[1];
-  local_e8.v[2] = pEVar1->fHeightOfs + 18.0 + param_3->v[2];
-  local_d8.v[2] = (param_3->v[2] + pEVar1->fHeightOfs) - 18.0;
+  pEVar1 = ent->scripted;
+  local_e8.v[0] = origin->v[0];
+  local_e8.v[1] = origin->v[1];
+  local_e8.v[2] = pEVar1->fHeightOfs + 18.0 + origin->v[2];
+  local_d8.v[2] = (origin->v[2] + pEVar1->fHeightOfs) - 18.0;
   local_d8.v[0] = local_e8.v[0];
   local_d8.v[1] = local_e8.v[1];
-  G_Main_TraceCapsule(&local_c8,&local_e8,&local_d8,&(param_1->r).box,(int)(param_1->s).number,
-                      0x20011);
+  G_Main_TraceCapsule(&local_c8,&local_e8,&local_d8,&(ent->r).box,(int)(ent->s).number,0x20011);
   if ((local_c8.allsolid == false) && (local_c8.fraction < 1.0)) {
     fVar2 = (local_d8.v[2] - local_e8.v[2]) * local_c8.fraction + local_e8.v[2];
-    pEVar1->fHeightOfs = fVar2 - param_3->v[2];
-    param_3->v[0] = (local_d8.v[0] - local_e8.v[0]) * local_c8.fraction + local_e8.v[0];
-    param_3->v[1] = (local_d8.v[1] - local_e8.v[1]) * local_c8.fraction + local_e8.v[1];
-    param_3->v[2] = fVar2;
+    pEVar1->fHeightOfs = fVar2 - origin->v[2];
+    origin->v[0] = (local_d8.v[0] - local_e8.v[0]) * local_c8.fraction + local_e8.v[0];
+    origin->v[1] = (local_d8.v[1] - local_e8.v[1]) * local_c8.fraction + local_e8.v[1];
+    origin->v[2] = fVar2;
   }
   if (0.0 <= pEVar1->fOrientLerp) {
     if (level.frameDuration == 0) {
@@ -568,10 +562,10 @@ G_AnimScripted_Think_DeathPlant
     }
   }
   else {
-    fVar2 = XAnimGetTime(param_2,0,XANIM_SUBTREE_DEFAULT,(uint)pEVar1->anim);
+    fVar2 = XAnimGetTime(tree,0,XANIM_SUBTREE_DEFAULT,(uint)pEVar1->anim);
   }
-  param_4->v[0] = fVar2 * pEVar1->fEndPitch + param_4->v[0];
-  param_4->v[2] = fVar2 * pEVar1->fEndRoll + param_4->v[2];
+  angles->v[0] = fVar2 * pEVar1->fEndPitch + angles->v[0];
+  angles->v[2] = fVar2 * pEVar1->fEndRoll + angles->v[2];
   return;
 }
 
@@ -613,27 +607,27 @@ G_AnimScripted_Think_DeathPlant
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl G_Animscripted_Think(gentity_s *param_1)
+void __cdecl G_Animscripted_Think(gentity_s *ent)
 
 {
   uint *puVar1;
   float fVar2;
   entityType_s eVar3;
-  tmat43_t<vec3_t> *ptVar4;
-  longlong lVar5;
+  tmat43_t<vec3_t> *in2;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  undefined1 auVar9 [16];
   AIActorInterface *this;
-  bool bVar11;
-  int iVar12;
-  XAnimTree *pXVar13;
-  DObj *pDVar14;
-  ai_agent_t *paVar15;
-  float fVar16;
-  float fVar17;
+  bool bVar10;
+  int iVar11;
+  XAnimTree *tree;
+  DObj *obj;
+  ai_agent_t *pAI;
+  float fVar12;
+  float goalWeight;
   undefined1 auStackY_208 [32];
   AIActorInterface local_1a8;
   AIActorInterface local_188;
@@ -648,40 +642,40 @@ void __cdecl G_Animscripted_Think(gentity_s *param_1)
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_208;
-  ptVar4 = &param_1->scripted->axis;
-  if (ptVar4 == (tmat43_t<vec3_t> *)0x0) {
+  in2 = &ent->scripted->axis;
+  if (in2 == (tmat43_t<vec3_t> *)0x0) {
     return;
   }
-  bVar11 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
-  if (!bVar11) {
+  bVar10 = Com_GameMode_SupportsFeature(ENTITY_SCRIPTED_ANIMATION);
+  if (!bVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_animscripted.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::ENTITY_SCRIPTED_ANIMATION ) )"
                        ,"%s");
   }
-  pXVar13 = G_Utils_GetEntAnimTree(param_1);
-  if ((pXVar13 == (XAnimTree *)0x0) || (*(short *)((longlong)ptVar4 + 0x48) == 0)) {
-    MT_Free(ptVar4,0x60);
-    eVar3 = (param_1->s).eType;
-    param_1->scripted = (EntityAnimScript *)0x0;
+  tree = G_Utils_GetEntAnimTree(ent);
+  if ((tree == (XAnimTree *)0x0) || (*(short *)((longlong)in2 + 0x48) == 0)) {
+    MT_Free(in2,0x60);
+    eVar3 = (ent->s).eType;
+    ent->scripted = (EntityAnimScript *)0x0;
     if (eVar3 != ET_SCRIPTMOVER) {
       return;
     }
-    puVar1 = &(param_1->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
+    puVar1 = &(ent->s).lerp.u.ragdollConstraint.useImpalingSpikeVFX;
     *puVar1 = *puVar1 & 0xffffffbf;
     return;
   }
-  pDVar14 = Com_GetServerDObjForEnt(param_1);
-  XAnimCalcAbsDelta(pDVar14,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)ptVar4 + 0x48),
-                    &local_c8,&local_138);
-  MatrixTransformVector43(&local_138,ptVar4,&local_158);
+  obj = Com_GetServerDObjForEnt(ent);
+  XAnimCalcAbsDelta(obj,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)in2 + 0x48),&local_c8,
+                    &local_138);
+  MatrixTransformVector43(&local_138,in2,&local_158);
   QuatToAxis(&local_c8,(tmat33_t<vec3_t> *)&local_128);
-  MatrixMultiply((tmat33_t<vec3_t> *)&local_128,(tmat33_t<vec3_t> *)ptVar4,
+  MatrixMultiply((tmat33_t<vec3_t> *)&local_128,(tmat33_t<vec3_t> *)in2,
                  (tmat33_t<vec3_t> *)&local_f8);
   AxisToAngles((tmat33_t<vec3_t> *)&local_f8,&local_148);
-  if (*(char *)((longlong)ptVar4 + 0x4d) == '\x01') {
-    G_AnimScripted_Think_DeathPlant(param_1,pXVar13,&local_158,&local_148);
+  if (*(char *)((longlong)in2 + 0x4d) == '\x01') {
+    G_AnimScripted_Think_DeathPlant(ent,tree,&local_158,&local_148);
   }
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
@@ -689,125 +683,124 @@ void __cdecl G_Animscripted_Think(gentity_s *param_1)
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar17 = 1.0;
-  fVar6 = *(float *)(ptVar4 + 1) * *(float *)(ptVar4 + 1) +
-          *(float *)((longlong)ptVar4 + 0x34) * *(float *)((longlong)ptVar4 + 0x34) +
-          *(float *)((longlong)ptVar4 + 0x38) * *(float *)((longlong)ptVar4 + 0x38);
-  fVar16 = (float)level.frameDuration;
-  if (fVar6 != 0.0) {
-    if (fVar6 <= 0.0) {
+  goalWeight = 1.0;
+  fVar5 = *(float *)(in2 + 1) * *(float *)(in2 + 1) +
+          *(float *)((longlong)in2 + 0x34) * *(float *)((longlong)in2 + 0x34) +
+          *(float *)((longlong)in2 + 0x38) * *(float *)((longlong)in2 + 0x38);
+  fVar12 = (float)level.frameDuration;
+  if (fVar5 != 0.0) {
+    if (fVar5 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
-    fVar2 = *(float *)(ptVar4 + 1);
-    auVar10 = vrsqrtss_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar6));
-    fVar6 = fVar16 * 0.005 * auVar10._0_4_;
-    if (1.0 <= fVar6) {
+    fVar2 = *(float *)(in2 + 1);
+    auVar9 = vrsqrtss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar5));
+    fVar5 = fVar12 * 0.005 * auVar9._0_4_;
+    if (1.0 <= fVar5) {
       local_158.v[0] = fVar2 + local_158.v[0];
-      local_158.v[1] = local_158.v[1] + *(float *)((longlong)ptVar4 + 0x34);
-      local_158.v[2] = local_158.v[2] + *(float *)((longlong)ptVar4 + 0x38);
-      *(undefined8 *)(ptVar4 + 1) = 0;
-      *(undefined4 *)((longlong)ptVar4 + 0x38) = 0;
+      local_158.v[1] = local_158.v[1] + *(float *)((longlong)in2 + 0x34);
+      local_158.v[2] = local_158.v[2] + *(float *)((longlong)in2 + 0x38);
+      *(undefined8 *)(in2 + 1) = 0;
+      *(undefined4 *)((longlong)in2 + 0x38) = 0;
     }
     else {
-      fVar7 = fVar2 + local_158.v[0];
-      fVar8 = local_158.v[1] + *(float *)((longlong)ptVar4 + 0x34);
-      fVar9 = local_158.v[2] + *(float *)((longlong)ptVar4 + 0x38);
-      local_158.v[0] = fVar2 * fVar6 + local_158.v[0];
-      local_158.v[1] = local_158.v[1] + fVar6 * *(float *)((longlong)ptVar4 + 0x34);
-      local_158.v[2] = local_158.v[2] + fVar6 * *(float *)((longlong)ptVar4 + 0x38);
-      *(float *)(ptVar4 + 1) = fVar7 - local_158.v[0];
-      *(float *)((longlong)ptVar4 + 0x34) = fVar8 - local_158.v[1];
-      *(float *)((longlong)ptVar4 + 0x38) = fVar9 - local_158.v[2];
+      fVar6 = fVar2 + local_158.v[0];
+      fVar7 = local_158.v[1] + *(float *)((longlong)in2 + 0x34);
+      fVar8 = local_158.v[2] + *(float *)((longlong)in2 + 0x38);
+      local_158.v[0] = fVar2 * fVar5 + local_158.v[0];
+      local_158.v[1] = local_158.v[1] + fVar5 * *(float *)((longlong)in2 + 0x34);
+      local_158.v[2] = local_158.v[2] + fVar5 * *(float *)((longlong)in2 + 0x38);
+      *(float *)(in2 + 1) = fVar6 - local_158.v[0];
+      *(float *)((longlong)in2 + 0x34) = fVar7 - local_158.v[1];
+      *(float *)((longlong)in2 + 0x38) = fVar8 - local_158.v[2];
     }
   }
-  G_ReduceAnglesError(&local_148,(vec3_t *)((longlong)ptVar4 + 0x3c),
-                      fVar16 * param_1->angleLerpRate * 0.001);
-  if (param_1->tagInfo == (EntityTagInfo *)0x0) {
-    fVar6 = (param_1->r).currentOrigin.v[0] - local_158.v[0];
-    fVar16 = (param_1->r).currentOrigin.v[1] - local_158.v[1];
-    fVar2 = (param_1->r).currentOrigin.v[2] - local_158.v[2];
-    (param_1->r).currentOrigin.v[0] = local_158.v[0];
-    (param_1->r).currentOrigin.v[1] = local_158.v[1];
-    (param_1->r).currentOrigin.v[2] = local_158.v[2];
-    fVar6 = fVar16 * fVar16 + fVar6 * fVar6 + fVar2 * fVar2;
-    (param_1->r).currentAngles.v[0] = local_148.v[0];
-    (param_1->r).currentAngles.v[1] = local_148.v[1];
-    (param_1->r).currentAngles.v[2] = local_148.v[2];
+  G_ReduceAnglesError(&local_148,(vec3_t *)((longlong)in2 + 0x3c),
+                      fVar12 * ent->angleLerpRate * 0.001);
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
+    fVar5 = (ent->r).currentOrigin.v[0] - local_158.v[0];
+    fVar12 = (ent->r).currentOrigin.v[1] - local_158.v[1];
+    fVar2 = (ent->r).currentOrigin.v[2] - local_158.v[2];
+    (ent->r).currentOrigin.v[0] = local_158.v[0];
+    (ent->r).currentOrigin.v[1] = local_158.v[1];
+    (ent->r).currentOrigin.v[2] = local_158.v[2];
+    fVar5 = fVar12 * fVar12 + fVar5 * fVar5 + fVar2 * fVar2;
+    (ent->r).currentAngles.v[0] = local_148.v[0];
+    (ent->r).currentAngles.v[1] = local_148.v[1];
+    (ent->r).currentAngles.v[2] = local_148.v[2];
   }
   else {
-    G_CalcTagParentRelAxis(param_1,&local_b8);
+    G_CalcTagParentRelAxis(ent,&local_b8);
     local_f8._36_4_ = local_158.v[0];
     local_f8._44_4_ = local_158.v[2];
     local_f8._40_4_ = local_158.v[1];
     AnglesToAxis(&local_148,(tmat33_t<vec3_t> *)&local_f8);
     MatrixMultiply43(&local_f8,&local_b8,&local_128);
-    fVar6 = (param_1->r).currentOrigin.v[1] - (float)local_128._40_4_;
-    fVar16 = (param_1->r).currentOrigin.v[0] - (float)local_128._36_4_;
-    fVar2 = (param_1->r).currentOrigin.v[2] - (float)local_128._44_4_;
-    fVar6 = fVar6 * fVar6 + fVar16 * fVar16 + fVar2 * fVar2;
-    (param_1->r).currentOrigin.v[0] = (float)local_128._36_4_;
-    (param_1->r).currentOrigin.v[1] = (float)local_128._40_4_;
-    (param_1->r).currentOrigin.v[2] = (float)local_128._44_4_;
-    AxisToAngles((tmat33_t<vec3_t> *)&local_128,&(param_1->r).currentAngles);
-    G_CalcTagAxis(param_1,0);
+    fVar5 = (ent->r).currentOrigin.v[1] - (float)local_128._40_4_;
+    fVar12 = (ent->r).currentOrigin.v[0] - (float)local_128._36_4_;
+    fVar2 = (ent->r).currentOrigin.v[2] - (float)local_128._44_4_;
+    fVar5 = fVar5 * fVar5 + fVar12 * fVar12 + fVar2 * fVar2;
+    (ent->r).currentOrigin.v[0] = (float)local_128._36_4_;
+    (ent->r).currentOrigin.v[1] = (float)local_128._40_4_;
+    (ent->r).currentOrigin.v[2] = (float)local_128._44_4_;
+    AxisToAngles((tmat33_t<vec3_t> *)&local_128,&(ent->r).currentAngles);
+    G_CalcTagAxis(ent,0);
   }
-  if (10000.0 < fVar6) {
-    G_PhysicsObject_WarpToCurrentTransform(param_1,false);
+  if (10000.0 < fVar5) {
+    G_PhysicsObject_WarpToCurrentTransform(ent,false);
   }
   AIActorInterface::AIActorInterface(&local_1a8);
   AIAgentInterface::AIAgentInterface((AIAgentInterface *)&local_188);
   local_188._padding_ = (longlong)&AINewAgentInterface::_vftable_;
   local_168 = (AIActorInterface *)0x0;
-  if ((param_1->agent == (gagent_s *)0x0) ||
-     (iVar12 = SV_Agent_IsScripted((int)(param_1->s).number), iVar12 == 0)) {
-    if (param_1->actor != (actor_s *)0x0) {
-      if (param_1->actor->_padding_ == 0) {
+  if ((ent->agent == (gagent_s *)0x0) ||
+     (iVar11 = SV_Agent_IsScripted((int)(ent->s).number), iVar11 == 0)) {
+    if (ent->actor != (actor_s *)0x0) {
+      if (ent->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                            ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
       }
-      AIActorInterface::SetActor(&local_1a8,param_1->actor);
+      AIActorInterface::SetActor(&local_1a8,ent->actor);
       local_168 = &local_1a8;
     }
     if (local_168 == (AIActorInterface *)0x0) goto LAB_140a55cf4;
   }
   else {
-    paVar15 = AIAgentInterface::GetScriptedAgentInfo(param_1);
-    if (paVar15 == (ai_agent_t *)0x0) {
+    pAI = AIAgentInterface::GetScriptedAgentInfo(ent);
+    if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                          ASSERT_TYPE_ASSERT,"( pInfo )","%s");
     }
-    if (paVar15->_padding_ == 0) {
+    if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                          ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
     }
-    AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_188,paVar15);
+    AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_188,pAI);
     local_168 = &local_188;
   }
   this = local_168;
-  lVar5 = local_168->_padding_;
-  *(float *)(lVar5 + 0x82c) = (param_1->r).currentOrigin.v[0];
-  *(float *)(lVar5 + 0x830) = (param_1->r).currentOrigin.v[1];
-  *(float *)(lVar5 + 0x834) = (param_1->r).currentOrigin.v[2];
+  lVar4 = local_168->_padding_;
+  *(float *)(lVar4 + 0x82c) = (ent->r).currentOrigin.v[0];
+  *(float *)(lVar4 + 0x830) = (ent->r).currentOrigin.v[1];
+  *(float *)(lVar4 + 0x834) = (ent->r).currentOrigin.v[2];
   AIScriptedInterface::GetGroundTraceOrigin
-            ((AIScriptedInterface *)local_168,(vec3_t *)(lVar5 + 0x94c));
+            ((AIScriptedInterface *)local_168,(vec3_t *)(lVar4 + 0x94c));
   AIScriptedInterface::Physics_GroundTraceOnly((AIScriptedInterface *)this);
 LAB_140a55cf4:
-  if (*(char *)((longlong)ptVar4 + 0x4c) == '\0') {
-    *(undefined1 *)((longlong)ptVar4 + 0x4c) = 1;
+  if (*(char *)((longlong)in2 + 0x4c) == '\0') {
+    *(undefined1 *)((longlong)in2 + 0x4c) = 1;
   }
   else {
-    bVar11 = XAnimHasFinished(pXVar13,0,XANIM_SUBTREE_DEFAULT,
-                              (uint)*(ushort *)((longlong)ptVar4 + 0x48));
-    if (bVar11) {
+    bVar10 = XAnimHasFinished(tree,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)in2 + 0x48));
+    if (bVar10) {
       XAnimSetCompleteGoalWeight
-                (pDVar14,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)ptVar4 + 0x48),fVar17,
-                 0.2,fVar17,0,0,0,DEFAULT,(XModelNameMap *)0x0);
-      *(undefined2 *)((longlong)ptVar4 + 0x48) = 0;
+                (obj,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)((longlong)in2 + 0x48),goalWeight,0.2,
+                 goalWeight,0,0,0,DEFAULT,(XModelNameMap *)0x0);
+      *(undefined2 *)((longlong)in2 + 0x48) = 0;
     }
   }
   return;
@@ -825,13 +818,13 @@ LAB_140a55cf4:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetOriginForAnimTime(scrContext_t *param_1)
+void __cdecl GScr_GetOriginForAnimTime(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_anim_t sVar2;
-  XAnim_s *pXVar3;
-  float fVar4;
+  XAnim_s *anims;
+  float fVar3;
   undefined1 auStackY_d8 [32];
   ushort uStack_a6;
   vec3_t local_a0;
@@ -843,24 +836,24 @@ void __cdecl GScr_GetOriginForAnimTime(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_d8;
-  Scr_GetVector(param_1,0,&local_a0);
-  Scr_GetVector(param_1,1,&local_90);
-  sVar2 = Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
-  fVar4 = 0.0;
-  uVar1 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_a0);
+  Scr_GetVector(scrContext,1,&local_90);
+  sVar2 = Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
+  fVar3 = 0.0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (3 < uVar1) {
-    fVar4 = Scr_GetFloat(param_1,3);
-    fVar4 = I_fclamp(fVar4,0.0,1.0);
+    fVar3 = Scr_GetFloat(scrContext,3);
+    fVar3 = I_fclamp(fVar3,0.0,1.0);
   }
   uStack_a6 = sVar2.field0_0x0._2_2_;
-  pXVar3 = Scr_GetAnims(param_1,(uint)uStack_a6);
-  XAnimGetAbsDelta(pXVar3,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_30,&local_80,fVar4);
+  anims = Scr_GetAnims(scrContext,(uint)uStack_a6);
+  XAnimGetAbsDelta(anims,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_30,&local_80,fVar3);
   local_60._36_4_ = local_a0.v[0];
   local_60._44_4_ = local_a0.v[2];
   local_60._40_4_ = local_a0.v[1];
   AnglesToAxis(&local_90,(tmat33_t<vec3_t> *)&local_60);
   MatrixTransformVector43(&local_80,&local_60,&local_70);
-  Scr_AddVector(param_1,local_70.v);
+  Scr_AddVector(scrContext,local_70.v);
   return;
 }
 
@@ -876,13 +869,13 @@ void __cdecl GScr_GetOriginForAnimTime(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetStartOrigin(scrContext_t *param_1)
+void __cdecl GScr_GetStartOrigin(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_anim_t sVar2;
-  XAnim_s *pXVar3;
-  float fVar4;
+  XAnim_s *anims;
+  float fVar3;
   undefined1 auStackY_d8 [32];
   ushort uStack_a6;
   vec3_t local_a0;
@@ -894,24 +887,24 @@ void __cdecl GScr_GetStartOrigin(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_d8;
-  Scr_GetVector(param_1,0,&local_a0);
-  Scr_GetVector(param_1,1,&local_90);
-  sVar2 = Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
-  fVar4 = 0.0;
-  uVar1 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_a0);
+  Scr_GetVector(scrContext,1,&local_90);
+  sVar2 = Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
+  fVar3 = 0.0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (3 < uVar1) {
-    fVar4 = Scr_GetFloat(param_1,3);
-    fVar4 = I_fclamp(fVar4,0.0,1.0);
+    fVar3 = Scr_GetFloat(scrContext,3);
+    fVar3 = I_fclamp(fVar3,0.0,1.0);
   }
   uStack_a6 = sVar2.field0_0x0._2_2_;
-  pXVar3 = Scr_GetAnims(param_1,(uint)uStack_a6);
-  XAnimGetAbsDelta(pXVar3,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_30,&local_80,fVar4);
+  anims = Scr_GetAnims(scrContext,(uint)uStack_a6);
+  XAnimGetAbsDelta(anims,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_30,&local_80,fVar3);
   local_60._36_4_ = local_a0.v[0];
   local_60._44_4_ = local_a0.v[2];
   local_60._40_4_ = local_a0.v[1];
   AnglesToAxis(&local_90,(tmat33_t<vec3_t> *)&local_60);
   MatrixTransformVector43(&local_80,&local_60,&local_70);
-  Scr_AddVector(param_1,local_70.v);
+  Scr_AddVector(scrContext,local_70.v);
   return;
 }
 
@@ -927,13 +920,13 @@ void __cdecl GScr_GetStartOrigin(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetAnglesForAnimTime(scrContext_t *param_1)
+void __cdecl GScr_GetAnglesForAnimTime(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_anim_t sVar2;
-  XAnim_s *pXVar3;
-  float fVar4;
+  XAnim_s *anims;
+  float fVar3;
   undefined1 auStackY_128 [32];
   ushort uStack_f6;
   vec3_t local_f0;
@@ -950,18 +943,18 @@ void __cdecl GScr_GetAnglesForAnimTime(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_128;
-  Scr_GetVector(param_1,0,&local_f0);
-  Scr_GetVector(param_1,1,&local_e0);
-  sVar2 = Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
-  fVar4 = 0.0;
-  uVar1 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_f0);
+  Scr_GetVector(scrContext,1,&local_e0);
+  sVar2 = Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
+  fVar3 = 0.0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (3 < uVar1) {
-    fVar4 = Scr_GetFloat(param_1,3);
-    fVar4 = I_fclamp(fVar4,0.0,1.0);
+    fVar3 = Scr_GetFloat(scrContext,3);
+    fVar3 = I_fclamp(fVar3,0.0,1.0);
   }
   uStack_f6 = sVar2.field0_0x0._2_2_;
-  pXVar3 = Scr_GetAnims(param_1,(uint)uStack_f6);
-  XAnimGetAbsDelta(pXVar3,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_c0,&local_80,fVar4);
+  anims = Scr_GetAnims(scrContext,(uint)uStack_f6);
+  XAnimGetAbsDelta(anims,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_c0,&local_80,fVar3);
   local_8c = local_f0.v[0];
   local_84 = local_f0.v[2];
   local_88 = local_f0.v[1];
@@ -969,7 +962,7 @@ void __cdecl GScr_GetAnglesForAnimTime(scrContext_t *param_1)
   QuatToAxis(&local_c0,&local_70);
   MatrixMultiply(&local_70,&local_b0,&local_48);
   AxisToAngles(&local_48,&local_d0);
-  Scr_AddVector(param_1,local_d0.v);
+  Scr_AddVector(scrContext,local_d0.v);
   return;
 }
 
@@ -985,13 +978,13 @@ void __cdecl GScr_GetAnglesForAnimTime(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetStartAngles(scrContext_t *param_1)
+void __cdecl GScr_GetStartAngles(scrContext_t *scrContext)
 
 {
   uint uVar1;
   scr_anim_t sVar2;
-  XAnim_s *pXVar3;
-  float fVar4;
+  XAnim_s *anims;
+  float fVar3;
   undefined1 auStackY_128 [32];
   ushort uStack_f6;
   vec3_t local_f0;
@@ -1008,18 +1001,18 @@ void __cdecl GScr_GetStartAngles(scrContext_t *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_128;
-  Scr_GetVector(param_1,0,&local_f0);
-  Scr_GetVector(param_1,1,&local_e0);
-  sVar2 = Scr_GetAnim(param_1,2,(XAnimTree *)0x0);
-  fVar4 = 0.0;
-  uVar1 = Scr_GetNumParam(param_1);
+  Scr_GetVector(scrContext,0,&local_f0);
+  Scr_GetVector(scrContext,1,&local_e0);
+  sVar2 = Scr_GetAnim(scrContext,2,(XAnimTree *)0x0);
+  fVar3 = 0.0;
+  uVar1 = Scr_GetNumParam(scrContext);
   if (3 < uVar1) {
-    fVar4 = Scr_GetFloat(param_1,3);
-    fVar4 = I_fclamp(fVar4,0.0,1.0);
+    fVar3 = Scr_GetFloat(scrContext,3);
+    fVar3 = I_fclamp(fVar3,0.0,1.0);
   }
   uStack_f6 = sVar2.field0_0x0._2_2_;
-  pXVar3 = Scr_GetAnims(param_1,(uint)uStack_f6);
-  XAnimGetAbsDelta(pXVar3,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_c0,&local_80,fVar4);
+  anims = Scr_GetAnims(scrContext,(uint)uStack_f6);
+  XAnimGetAbsDelta(anims,(uint)sVar2.field0_0x0._s_0 & 0xffff,&local_c0,&local_80,fVar3);
   local_8c = local_f0.v[0];
   local_84 = local_f0.v[2];
   local_88 = local_f0.v[1];
@@ -1027,7 +1020,7 @@ void __cdecl GScr_GetStartAngles(scrContext_t *param_1)
   QuatToAxis(&local_c0,&local_70);
   MatrixMultiply(&local_70,&local_b0,&local_48);
   AxisToAngles(&local_48,&local_d0);
-  Scr_AddVector(param_1,local_d0.v);
+  Scr_AddVector(scrContext,local_d0.v);
   return;
 }
 
@@ -1043,15 +1036,15 @@ void __cdecl GScr_GetStartAngles(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_GetCycleOriginOffset(scrContext_t *param_1)
+void __cdecl GScr_GetCycleOriginOffset(scrContext_t *scrContext)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   scr_anim_t sVar4;
-  XAnim_s *pXVar5;
-  uint uVar6;
+  XAnim_s *anims;
+  uint animIndex;
   undefined1 auStackY_e8 [32];
   ushort uStack_b6;
   vec3_t local_b0;
@@ -1065,14 +1058,14 @@ void __cdecl GScr_GetCycleOriginOffset(scrContext_t *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  Scr_GetVector(param_1,0,&local_50);
-  sVar4 = Scr_GetAnim(param_1,1,(XAnimTree *)0x0);
+  Scr_GetVector(scrContext,0,&local_50);
+  sVar4 = Scr_GetAnim(scrContext,1,(XAnimTree *)0x0);
   AnglesToAxis(&local_50,&local_80);
   uStack_b6 = sVar4.field0_0x0._2_2_;
-  pXVar5 = Scr_GetAnims(param_1,(uint)uStack_b6);
-  uVar6 = (uint)sVar4.field0_0x0._s_0 & 0xffff;
-  XAnimGetAbsDelta(pXVar5,uVar6,&local_40,&local_a0,0.0);
-  XAnimGetAbsDelta(pXVar5,uVar6,&local_40,&local_b0,1.0);
+  anims = Scr_GetAnims(scrContext,(uint)uStack_b6);
+  animIndex = (uint)sVar4.field0_0x0._s_0 & 0xffff;
+  XAnimGetAbsDelta(anims,animIndex,&local_40,&local_a0,0.0);
+  XAnimGetAbsDelta(anims,animIndex,&local_40,&local_b0,1.0);
   fVar1 = local_b0.v[0] - local_a0.v[0];
   fVar2 = local_b0.v[2] - local_a0.v[2];
   fVar3 = local_b0.v[1] - local_a0.v[1];
@@ -1082,7 +1075,7 @@ void __cdecl GScr_GetCycleOriginOffset(scrContext_t *param_1)
              fVar2 * (float)local_80._28_4_;
   local_88 = fVar1 * (float)local_80._8_4_ + fVar3 * (float)local_80._20_4_ +
              fVar2 * (float)local_80._32_4_;
-  Scr_AddVector(param_1,&local_90);
+  Scr_AddVector(scrContext,&local_90);
   return;
 }
 

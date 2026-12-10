@@ -153,7 +153,7 @@ int __cdecl __scrt_common_main_seh(void)
   ushort uVar3;
   int iVar4;
   _func___cdecl_void_void_ptr_ulong_void_ptr **pp_Var5;
-  char *pcVar6;
+  char *__formal_3;
   
   bVar1 = __scrt_initialize_crt(exe);
   if (!bVar1) {
@@ -190,8 +190,9 @@ int __cdecl __scrt_common_main_seh(void)
     _register_thread_local_exe_atexit_callback(*pp_Var5);
   }
   uVar3 = __scrt_get_show_window_mode();
-  pcVar6 = (char *)_get_narrow_winmain_command_line();
-  iVar4 = WinMain((HINSTANCE__ *)&switchD_14300e9b1::caseD_2,(HINSTANCE__ *)0x0,pcVar6,(uint)uVar3);
+  __formal_3 = (char *)_get_narrow_winmain_command_line();
+  iVar4 = WinMain((HINSTANCE__ *)&switchD_14300e9b1::caseD_2,(HINSTANCE__ *)0x0,__formal_3,
+                  (uint)uVar3);
   bVar2 = __scrt_is_managed_app();
   if (bVar2) {
     if (!bVar1) {

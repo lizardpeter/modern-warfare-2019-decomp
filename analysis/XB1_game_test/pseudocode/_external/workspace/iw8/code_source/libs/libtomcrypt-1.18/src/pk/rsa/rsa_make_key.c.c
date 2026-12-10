@@ -7,7 +7,7 @@
 // global ltc_mp 156674700 HighGlobal _func___cdecl_int_void_ptr_void_ptr_void_ptr_void_ptr * (8)
 // global ltc_mp 156674650 HighGlobal _func___cdecl_int_void_ptr_void_ptr * (8)
 
-int __cdecl rsa_make_key(prng_state *param_1,int param_2,int param_3,long param_4,Rsa_key *param_5)
+int __cdecl rsa_make_key(prng_state *prng,int wprng,int size,long e,Rsa_key *key)
 
 {
   int iVar1;
@@ -17,44 +17,44 @@ int __cdecl rsa_make_key(prng_state *param_1,int param_2,int param_3,long param_
   void *local_40;
   void *local_38;
   
-  if ((param_4 < 3) || ((param_4 & 1U) == 0)) {
+  if ((e < 3) || ((e & 1U) == 0)) {
     iVar1 = 0x10;
   }
   else {
-    iVar1 = prng_is_valid(param_2);
+    iVar1 = prng_is_valid(wprng);
     if ((iVar1 == 0) && (iVar1 = ltc_init_multi(&local_48), iVar1 == 0)) {
-      iVar1 = (*ltc_mp.set_int)(local_38,param_4);
+      iVar1 = (*ltc_mp.set_int)(local_38,e);
       if (iVar1 == 0) {
         do {
-          iVar1 = rand_prime(local_48,param_3 / 2,param_1,param_2);
+          iVar1 = rand_prime(local_48,size / 2,prng,wprng);
           if (((iVar1 != 0) || (iVar1 = (*ltc_mp.subi)(local_48,1,local_58), iVar1 != 0)) ||
              (iVar1 = (*ltc_mp.gcd)(local_58,local_38,local_50), iVar1 != 0)) goto LAB_1437a80fa;
           iVar1 = (*ltc_mp.compare_d)(local_50,1);
         } while (iVar1 != 0);
         do {
-          iVar1 = rand_prime(local_40,param_3 / 2,param_1,param_2);
+          iVar1 = rand_prime(local_40,size / 2,prng,wprng);
           if (((iVar1 != 0) || (iVar1 = (*ltc_mp.subi)(local_40,1,local_58), iVar1 != 0)) ||
              (iVar1 = (*ltc_mp.gcd)(local_58,local_38,local_50), iVar1 != 0)) goto LAB_1437a80fa;
           iVar1 = (*ltc_mp.compare_d)(local_50,1);
         } while (iVar1 != 0);
         iVar1 = (*ltc_mp.subi)(local_48,1,local_50);
         if ((iVar1 == 0) && (iVar1 = (*ltc_mp.lcm)(local_58,local_50,local_58), iVar1 == 0)) {
-          iVar1 = ltc_init_multi(&param_5->e);
+          iVar1 = ltc_init_multi(&key->e);
           if (((((iVar1 == 0) &&
-                ((((iVar1 = (*ltc_mp.set_int)(param_5->e,param_4), iVar1 == 0 &&
-                   (iVar1 = (*ltc_mp.invmod)(param_5->e,local_58,param_5->d), iVar1 == 0)) &&
-                  (iVar1 = (*ltc_mp.mul)(local_48,local_40,param_5->N), iVar1 == 0)) &&
+                ((((iVar1 = (*ltc_mp.set_int)(key->e,e), iVar1 == 0 &&
+                   (iVar1 = (*ltc_mp.invmod)(key->e,local_58,key->d), iVar1 == 0)) &&
+                  (iVar1 = (*ltc_mp.mul)(local_48,local_40,key->N), iVar1 == 0)) &&
                  ((iVar1 = (*ltc_mp.subi)(local_48,1,local_58), iVar1 == 0 &&
                   (iVar1 = (*ltc_mp.subi)(local_40,1,local_50), iVar1 == 0)))))) &&
-               (iVar1 = (*ltc_mp.mpdiv)(param_5->d,local_58,(void *)0x0,param_5->dP), iVar1 == 0))
-              && ((iVar1 = (*ltc_mp.mpdiv)(param_5->d,local_50,(void *)0x0,param_5->dQ), iVar1 == 0
-                  && (iVar1 = (*ltc_mp.invmod)(local_40,local_48,param_5->qP), iVar1 == 0)))) &&
-             ((iVar1 = (*ltc_mp.copy)(local_48,param_5->p), iVar1 == 0 &&
-              (iVar1 = (*ltc_mp.copy)(local_40,param_5->q), iVar1 == 0)))) {
-            param_5->type = 1;
+               (iVar1 = (*ltc_mp.mpdiv)(key->d,local_58,(void *)0x0,key->dP), iVar1 == 0)) &&
+              ((iVar1 = (*ltc_mp.mpdiv)(key->d,local_50,(void *)0x0,key->dQ), iVar1 == 0 &&
+               (iVar1 = (*ltc_mp.invmod)(local_40,local_48,key->qP), iVar1 == 0)))) &&
+             ((iVar1 = (*ltc_mp.copy)(local_48,key->p), iVar1 == 0 &&
+              (iVar1 = (*ltc_mp.copy)(local_40,key->q), iVar1 == 0)))) {
+            key->type = 1;
           }
           else {
-            rsa_free(param_5);
+            rsa_free(key);
           }
         }
       }

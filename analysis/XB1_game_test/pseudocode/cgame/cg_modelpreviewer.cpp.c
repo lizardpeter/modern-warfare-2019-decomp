@@ -73,41 +73,41 @@ void __cdecl _dynamic_initializer_for__g_mdlprv__(void)
 
 // 141D28B80  UpdateMru  (cgame/cg_modelpreviewer.cpp:387)
 
-void __cdecl UpdateMru(dvar_t **param_1,char **param_2,dvar_t *param_3)
+void __cdecl UpdateMru(dvar_t **mruDvars,char **stringTable,dvar_t *dvar)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (param_1 == (dvar_t **)0x0) {
+  if (mruDvars == (dvar_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(mruDvars)","%s");
   }
-  if (param_2 == (char **)0x0) {
+  if (stringTable == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(stringTable)","%s");
   }
   iVar1 = 0;
   lVar2 = 0;
-  lVar3 = (longlong)param_2 - (longlong)param_1;
+  lVar3 = (longlong)stringTable - (longlong)mruDvars;
   do {
-    if (*param_1 == (dvar_t *)0x0) {
+    if (*mruDvars == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x18b,
                          ASSERT_TYPE_ASSERT,"(mruDvars[dvarIndex])","%s");
     }
-    if ((lVar2 != 0) && (*((*param_1)->current).string == '\0')) break;
+    if ((lVar2 != 0) && (*((*mruDvars)->current).string == '\0')) break;
     iVar1 = iVar1 + 1;
     lVar2 = lVar2 + 1;
-    *(long64 *)(lVar3 + (longlong)param_1) = ((*param_1)->current).integer64;
-    param_1 = param_1 + 1;
+    *(long64 *)(lVar3 + (longlong)mruDvars) = ((*mruDvars)->current).integer64;
+    mruDvars = mruDvars + 1;
   } while (lVar2 < 4);
-  param_2[iVar1] = (char *)0x0;
-  if (param_3 != (dvar_t *)0x0) {
-    Dvar_UpdateEnumDomain(param_3,param_2);
+  stringTable[iVar1] = (char *)0x0;
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_UpdateEnumDomain(dvar,stringTable);
   }
   return;
 }
@@ -118,7 +118,7 @@ void __cdecl UpdateMru(dvar_t **param_1,char **param_2,dvar_t *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl PushMruEntry(char *param_1,dvar_t **param_2,char **param_3,dvar_t *param_4)
+void __cdecl PushMruEntry(char *entry,dvar_t **mruDvars,char **stringTable,dvar_t *dvar)
 
 {
   byte bVar1;
@@ -135,11 +135,11 @@ void __cdecl PushMruEntry(char *param_1,dvar_t **param_2,char **param_3,dvar_t *
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
-  Core_strcpy((char *)local_158,0x100,param_1);
+  Core_strcpy((char *)local_158,0x100,entry);
   iVar8 = 0;
   lVar7 = 0;
 LAB_141d28665:
-  pbVar6 = (byte *)(param_2[lVar7]->current).string;
+  pbVar6 = (byte *)(mruDvars[lVar7]->current).string;
   if (pbVar6 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
@@ -174,12 +174,12 @@ LAB_141d286fd:
     lVar7 = (longlong)iVar8;
     if (iVar8 != 0) {
       do {
-        Dvar_SetString_Internal(param_2[lVar7],(param_2[lVar7 + -1]->current).string);
+        Dvar_SetString_Internal(mruDvars[lVar7],(mruDvars[lVar7 + -1]->current).string);
         lVar7 = lVar7 + -1;
       } while (lVar7 != 0);
     }
-    Dvar_SetString_Internal(*param_2,(char *)local_158);
-    UpdateMru(param_2,param_3,param_4);
+    Dvar_SetString_Internal(*mruDvars,(char *)local_158);
+    UpdateMru(mruDvars,stringTable,dvar);
     return;
   }
   goto LAB_141d28665;
@@ -260,7 +260,7 @@ void __cdecl CG_ModelPreviewer_RegisterDvars(void)
   ulonglong uVar2;
   uint uVar3;
   float fVar5;
-  float fVar6;
+  float max;
   ulonglong uVar4;
   
   g_mdlprv.model.mruNames[0] = Dvar_FindVarByName("modPrvModelMruName0");
@@ -296,7 +296,7 @@ void __cdecl CG_ModelPreviewer_RegisterDvars(void)
        Dvar_RegisterEnum("modPrvLoadModel",g_mdlprv.system.modelNames,0,0x20,
                          "Model previewer loaded model");
   Dvar_UpdateEnumDomain(modPrvLoadModel,g_mdlprv.system.modelNames);
-  fVar6 = 1000.0;
+  max = 1000.0;
   fVar5 = -1000.0;
   modPrvOrigin = Dvar_RegisterVec3("modPrvOrigin",0.0,0.0,0.0,-1000.0,1000.0,0,
                                    "Model previewer origin");
@@ -304,7 +304,7 @@ void __cdecl CG_ModelPreviewer_RegisterDvars(void)
        Dvar_RegisterVec3("modPrvRotationAngles",0.0,0.0,0.0,-180.0,180.0,0,
                          "Model previwer rotation angles");
   modPrvCenterOffset =
-       Dvar_RegisterVec3("modPrvCenterOffset",0.0,0.0,0.0,fVar5,fVar6,0,
+       Dvar_RegisterVec3("modPrvCenterOffset",0.0,0.0,0.0,fVar5,max,0,
                          "Model previewer center offset");
   modPrvLod = Dvar_RegisterEnum("modPrvLod",modPrvLodNames,0,0,"Model previewer level of detail");
   modPrvDrawAxis = Dvar_RegisterBool("modPrvDrawAxis",false,0,"Draw the model previewer axes");
@@ -409,16 +409,16 @@ void __cdecl FrameModel(void)
   XModel *pXVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
+  float z;
   
   pXVar3 = DObjGetModel(g_mdlprv.model.currentObj,0);
-  fVar6 = (pXVar3->bounds).halfSize.v[2];
+  z = (pXVar3->bounds).halfSize.v[2];
   fVar5 = (pXVar3->bounds).halfSize.v[0];
   fVar4 = (pXVar3->bounds).halfSize.v[1];
-  Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,fVar6);
+  Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,z);
   g_mdlprv.viewer.zNearChangeLimit = g_mdlprv.viewer.centerRadius;
-  auVar2 = vmaxss_avx(ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6)),
-                      ZEXT416(0x41200000));
+  auVar2 = vmaxss_avx(ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar5 * fVar5 + z * z)),ZEXT416(0x41200000)
+                     );
   auVar1 = vcmpss_avx(ZEXT416((uint)g_mdlprv.viewer.centerRadius),auVar2,1);
   auVar1 = vblendvps_avx(ZEXT416((uint)g_mdlprv.viewer.centerRadius),auVar2,auVar1);
   g_mdlprv.viewer.centerRadius = auVar1._0_4_;
@@ -489,22 +489,22 @@ void __cdecl ResetOrientation_f(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SetViewerActive(LocalClientNum_t param_1,bool param_2)
+void __cdecl SetViewerActive(LocalClientNum_t localClientNum,bool active)
 
 {
   ClConnection **ppCVar1;
   bool bVar2;
   undefined *puVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  ppCVar1 = ClConnection::ms_connections + (int)param_1;
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  ppCVar1 = ClConnection::ms_connections + (int)localClientNum;
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
     if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -520,9 +520,9 @@ void __cdecl SetViewerActive(LocalClientNum_t param_1,bool param_2)
                         );
     }
   }
-  bVar2 = CL_Demo_IsPlayingServer(param_1);
+  bVar2 = CL_Demo_IsPlayingServer(localClientNum);
   if (!bVar2) {
-    if ((uint)cl_maxLocalClients <= param_1) {
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                          ASSERT_TYPE_ASSERT,
@@ -540,7 +540,7 @@ void __cdecl SetViewerActive(LocalClientNum_t param_1,bool param_2)
                          ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
     }
     puVar3 = &s_mpoff;
-    if (param_2) {
+    if (active) {
       puVar3 = &s_mpon;
     }
     (**(code **)((*ppCVar1)->_padding_ + 0x10))(*ppCVar1,puVar3);
@@ -571,24 +571,24 @@ void __cdecl SetViewerActive(LocalClientNum_t param_1,bool param_2)
 void __cdecl ModPrvExit_f(void)
 
 {
-  int iVar1;
-  LocalClientNum_t LVar2;
-  DObj **ppDVar3;
-  longlong lVar4;
+  int controllerIndex;
+  LocalClientNum_t localClientNum;
+  DObj **ppDVar1;
+  longlong lVar2;
   
-  ppDVar3 = &g_mdlprv.model.clones[0].obj;
-  lVar4 = 10;
+  ppDVar1 = &g_mdlprv.model.clones[0].obj;
+  lVar2 = 10;
   do {
-    if (*ppDVar3 != (DObj *)0x0) {
-      DObjFree(*ppDVar3);
-      *ppDVar3 = (DObj *)0x0;
+    if (*ppDVar1 != (DObj *)0x0) {
+      DObjFree(*ppDVar1);
+      *ppDVar1 = (DObj *)0x0;
     }
-    ppDVar3 = ppDVar3 + 0x101;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
-  iVar1 = Cmd_LocalControllerIndex();
-  LVar2 = CL_Mgr_GetClientFromController(iVar1);
-  SetViewerActive(LVar2,false);
+    ppDVar1 = ppDVar1 + 0x101;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
+  controllerIndex = Cmd_LocalControllerIndex();
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  SetViewerActive(localClientNum,false);
   g_mdlprv.system.walkaboutActive = false;
   CG_ModPrvUnloadModel();
   DevGui_Toggle();
@@ -600,7 +600,7 @@ void __cdecl ModPrvExit_f(void)
 // 141D284E0  ModPrvAlloc  (cgame/cg_modelpreviewer.cpp:687)
 // global g_modPrvHunkUser 151201fb0 HighGlobal HunkUser * (8)
 
-void * __cdecl ModPrvAlloc(ulong64 param_1)
+void * __cdecl ModPrvAlloc(ulong64 size)
 
 {
   void *pvVar1;
@@ -610,40 +610,40 @@ void * __cdecl ModPrvAlloc(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x2b0,
                        ASSERT_TYPE_ASSERT,"(g_modPrvHunkUser)","%s");
   }
-  pvVar1 = Mem_HunkUser_AllocInternal(g_modPrvHunkUser,param_1,4,"ModPrvAlloc");
+  pvVar1 = Mem_HunkUser_AllocInternal(g_modPrvHunkUser,size,4,"ModPrvAlloc");
   return pvVar1;
 }
 
 
 // 141D25A60  CG_Pose_ClearPose  (cgame/cg_pose.h:692)
 
-void __cdecl CG_Pose_ClearPose(cpose_t *param_1)
+void __cdecl CG_Pose_ClearPose(cpose_t *pose)
 
 {
   uint uVar1;
   uint uVar2;
   bdRandom local_res10 [2];
   
-  memset(param_1,0,0x120);
+  memset(pose,0,0x120);
   bdRandom::bdRandom(local_res10);
   uVar1 = bdRandom::nextUInt(local_res10);
   bdRandom::~bdRandom(local_res10);
   bdRandom::bdRandom(local_res10);
   uVar2 = bdRandom::nextUInt(local_res10);
   bdRandom::~bdRandom(local_res10);
-  CG_ResetPoseZero(param_1,uVar2 % 0x22,uVar1 % 0x22);
+  CG_ResetPoseZero(pose,uVar2 % 0x22,uVar1 % 0x22);
   return;
 }
 
 
 // 141D20860  CG_ModPrvCompareString  (cgame/cg_modelpreviewer.cpp:766)
 
-bool __cdecl CG_ModPrvCompareString(char *param_1,char *param_2)
+bool __cdecl CG_ModPrvCompareString(char *string1,char *string2)
 
 {
   int iVar1;
   
-  iVar1 = I_stricmp(param_1,param_2);
+  iVar1 = I_stricmp(string1,string2);
   return iVar1 < 0;
 }
 
@@ -681,37 +681,37 @@ bool __cdecl CG_ModPrvCompareString(char *param_1,char *param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_ModPrvGetAssetName(XAssetHeader param_1,void *param_2)
+void __cdecl CG_ModPrvGetAssetName(XAssetHeader header,void *data)
 
 {
   int iVar1;
   char *pcVar2;
   
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x307,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  iVar1 = *(int *)((longlong)param_2 + 4);
+  iVar1 = *(int *)((longlong)data + 4);
   if (iVar1 == 9) {
-    if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x79,
                          ASSERT_TYPE_ASSERT,"(model)","%s");
     }
     pcVar2 = Mem_HunkUser_CopyStringInternal
-                       ((HunkUser *)g_mdlprv.system.modelNames[-1],(param_1.physicsLibrary)->name,
+                       ((HunkUser *)g_mdlprv.system.modelNames[-1],(header.physicsLibrary)->name,
                         "CG_ModPrvGetAssetName");
-    g_mdlprv.system.modelNames[*(int *)param_2] = pcVar2;
-    *(int *)param_2 = *(int *)param_2 + 1;
-    iVar1 = *(int *)((longlong)param_2 + 4);
+    g_mdlprv.system.modelNames[*(int *)data] = pcVar2;
+    *(int *)data = *(int *)data + 1;
+    iVar1 = *(int *)((longlong)data + 4);
   }
   if (iVar1 == 7) {
     pcVar2 = Mem_HunkUser_CopyStringInternal
-                       ((HunkUser *)g_mdlprv.system.animNames[-1],(param_1.physicsLibrary)->name,
+                       ((HunkUser *)g_mdlprv.system.animNames[-1],(header.physicsLibrary)->name,
                         "CG_ModPrvGetAssetName");
-    g_mdlprv.system.animNames[*(int *)param_2] = pcVar2;
-    *(int *)param_2 = *(int *)param_2 + 1;
+    g_mdlprv.system.animNames[*(int *)data] = pcVar2;
+    *(int *)data = *(int *)data + 1;
   }
   return;
 }
@@ -755,7 +755,7 @@ void __cdecl CG_ModPrvGetAssetName(XAssetHeader param_1,void *param_2)
 void __cdecl CG_ModPrvEnumerateModels(void)
 
 {
-  HunkUser *pHVar1;
+  HunkUser *user;
   undefined4 local_18;
   undefined4 local_14;
   char *local_10;
@@ -769,13 +769,12 @@ void __cdecl CG_ModPrvEnumerateModels(void)
   g_mdlprv.system.modelCount =
        DB_GetAllXAssetOfType(ASSET_TYPE_XMODEL,(XAssetHeader *)0x0,0x7fffffff);
   if (g_mdlprv.system.modelCount != 0) {
-    pHVar1 = Mem_HunkUser_Create(0x100000,"CG_ModPrvEnumerateModels",TRACK_DEBUG,MEM_ALLOC_FLAG_NONE
-                                );
+    user = Mem_HunkUser_Create(0x100000,"CG_ModPrvEnumerateModels",TRACK_DEBUG,MEM_ALLOC_FLAG_NONE);
     g_mdlprv.system.modelNames =
          Mem_HunkUser_AllocInternal
-                   (pHVar1,(longlong)(g_mdlprv.system.modelCount + 2) << 3,8,
+                   (user,(longlong)(g_mdlprv.system.modelCount + 2) << 3,8,
                     "CG_ModPrvEnumerateModels_FastFile");
-    *g_mdlprv.system.modelNames = (char *)pHVar1;
+    *g_mdlprv.system.modelNames = (char *)user;
     g_mdlprv.system.modelNames = g_mdlprv.system.modelNames + 1;
     local_14 = 9;
     local_18 = 0;
@@ -863,7 +862,7 @@ void __cdecl CG_ModPrvFreeAnimNames(void)
 void __cdecl CG_ModPrvEnumerateAnimations(void)
 
 {
-  HunkUser *pHVar1;
+  HunkUser *user;
   undefined4 local_18;
   undefined4 local_14;
   char *local_10;
@@ -872,13 +871,13 @@ void __cdecl CG_ModPrvEnumerateAnimations(void)
   g_mdlprv.system.animCount =
        DB_GetAllXAssetOfType(ASSET_TYPE_XANIMPARTS,(XAssetHeader *)0x0,0x7fffffff);
   if (g_mdlprv.system.animCount != 0) {
-    pHVar1 = Mem_HunkUser_Create(0x200000,"CG_ModPrvEnumerateAnimations",TRACK_DEBUG,
-                                 MEM_ALLOC_FLAG_NONE);
+    user = Mem_HunkUser_Create(0x200000,"CG_ModPrvEnumerateAnimations",TRACK_DEBUG,
+                               MEM_ALLOC_FLAG_NONE);
     g_mdlprv.system.animNames =
          Mem_HunkUser_AllocInternal
-                   (pHVar1,(longlong)(g_mdlprv.system.animCount + 2) << 3,8,
+                   (user,(longlong)(g_mdlprv.system.animCount + 2) << 3,8,
                     "CG_ModPrvEnumerateAnimations_FastFile");
-    *g_mdlprv.system.animNames = (char *)pHVar1;
+    *g_mdlprv.system.animNames = (char *)user;
     g_mdlprv.system.animNames = g_mdlprv.system.animNames + 1;
     local_14 = 7;
     local_18 = 0;
@@ -955,17 +954,17 @@ void __cdecl CG_ModelPreviewerEnumerateAssets(void)
 void __cdecl CG_ModPrvUnloadModel(void)
 
 {
-  XAnimTree *pXVar1;
-  dvar_t *pdVar2;
+  XAnimTree *tree;
+  dvar_t *dvar;
   
   if (g_mdlprv.model.currentObj != (DObj *)0x0) {
-    pXVar1 = DObjGetTree(g_mdlprv.model.currentObj);
+    tree = DObjGetTree(g_mdlprv.model.currentObj);
     DObjFree(g_mdlprv.model.currentObj);
     g_mdlprv.model.currentObj = (DObj *)0x0;
     g_mdlprv.model.currentIndex = -1;
-    if (pXVar1 != (XAnimTree *)0x0) {
-      XAnimGetAnims(pXVar1);
-      XAnimFreeTree(pXVar1,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
+    if (tree != (XAnimTree *)0x0) {
+      XAnimGetAnims(tree);
+      XAnimFreeTree(tree,(_func___cdecl_void_void_ptr_ulong64 *)0x0);
       if (g_modPrvHunkUser == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
@@ -984,9 +983,9 @@ void __cdecl CG_ModPrvUnloadModel(void)
     Mem_Virtual_Free(g_mdlprv.mat.surfMatHandles);
     g_mdlprv.mat.surfMatHandles = (Material **)0x0;
   }
-  pdVar2 = Dvar_FindVarByName("QKLNRLQLS");
-  if (pdVar2 != (dvar_t *)0x0) {
-    Dvar_Reset(pdVar2,DVAR_SOURCE_INTERNAL);
+  dvar = Dvar_FindVarByName("QKLNRLQLS");
+  if (dvar != (dvar_t *)0x0) {
+    Dvar_Reset(dvar,DVAR_SOURCE_INTERNAL);
   }
   if (modPrvRStickDeflectMax == (dvar_t *)0x0) {
     return;
@@ -1135,17 +1134,17 @@ void __cdecl CG_ModPrvModelGetBoneNameList(void)
 
 {
   byte bVar1;
-  DObj *pDVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  XModel *pXVar5;
-  char *pcVar6;
-  int iVar7;
-  int iVar8;
-  longlong lVar9;
-  uint uVar10;
+  DObj *obj;
+  dvar_t *dvar;
+  int iVar2;
+  XModel *pXVar3;
+  char *pcVar4;
+  int iVar5;
+  int boneIndex;
+  longlong lVar6;
+  uint uVar7;
   
-  pDVar2 = g_mdlprv.model.currentObj;
+  obj = g_mdlprv.model.currentObj;
   if (g_mdlprv.model.currentObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x620,
@@ -1156,69 +1155,69 @@ void __cdecl CG_ModPrvModelGetBoneNameList(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x8b0,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  iVar4 = DObjGetNumModels(g_mdlprv.model.currentObj);
-  iVar7 = 0;
-  if (0 < iVar4) {
+  iVar2 = DObjGetNumModels(g_mdlprv.model.currentObj);
+  iVar5 = 0;
+  if (0 < iVar2) {
     do {
-      pXVar5 = DObjGetModel(pDVar2,iVar7);
-      if (pXVar5 == (XModel *)0x0) {
+      pXVar3 = DObjGetModel(obj,iVar5);
+      if (pXVar3 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < iVar4);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < iVar2);
   }
-  uVar10 = 0;
-  lVar9 = 0;
+  uVar7 = 0;
+  lVar6 = 0;
   do {
-    uVar10 = uVar10 + 4;
-    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar9) =
-         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar9);
-    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar9 + 8) =
-         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar9 + 8);
-    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar9 + 0x10) =
-         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar9 + 0x10);
-    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar9 + 0x18) =
-         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar9 + 0x18);
-    lVar9 = lVar9 + 0x20;
-  } while (uVar10 < 4);
-  iVar4 = DObjGetNumModels(g_mdlprv.model.currentObj);
-  iVar7 = 0;
-  if (0 < iVar4) {
-    lVar9 = (longlong)(int)uVar10;
+    uVar7 = uVar7 + 4;
+    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar6) =
+         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar6);
+    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar6 + 8) =
+         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar6 + 8);
+    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar6 + 0x10) =
+         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar6 + 0x10);
+    *(undefined8 *)((longlong)g_mdlprv.model.boneNameTable + lVar6 + 0x18) =
+         *(undefined8 *)((longlong)mpDefaultDrawBoneOptions + lVar6 + 0x18);
+    lVar6 = lVar6 + 0x20;
+  } while (uVar7 < 4);
+  iVar2 = DObjGetNumModels(g_mdlprv.model.currentObj);
+  iVar5 = 0;
+  if (0 < iVar2) {
+    lVar6 = (longlong)(int)uVar7;
     do {
-      pXVar5 = DObjGetModel(g_mdlprv.model.currentObj,iVar7);
-      if (pXVar5 == (XModel *)0x0) {
+      pXVar3 = DObjGetModel(g_mdlprv.model.currentObj,iVar5);
+      if (pXVar3 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                            ASSERT_TYPE_ASSERT,"(model)","%s");
       }
-      bVar1 = pXVar5->numBones;
-      iVar8 = 0;
+      bVar1 = pXVar3->numBones;
+      boneIndex = 0;
       if (bVar1 != 0) {
         do {
-          if (0x102 < uVar10) {
+          if (0x102 < uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
                                0x62d,ASSERT_TYPE_ASSERT,
                                "(stringIndex < ( sizeof( *array_counter( g_mdlprv.model.boneNameTable ) ) + 0 ))"
                                ,"%s");
           }
-          pcVar6 = CG_ModPrvModelGetBoneName(g_mdlprv.model.currentObj,iVar7,iVar8);
-          g_mdlprv.model.boneNameTable[lVar9] = pcVar6;
-          uVar10 = uVar10 + 1;
-          lVar9 = lVar9 + 1;
-          iVar8 = iVar8 + 1;
-        } while (iVar8 < (int)(uint)bVar1);
+          pcVar4 = CG_ModPrvModelGetBoneName(g_mdlprv.model.currentObj,iVar5,boneIndex);
+          g_mdlprv.model.boneNameTable[lVar6] = pcVar4;
+          uVar7 = uVar7 + 1;
+          lVar6 = lVar6 + 1;
+          boneIndex = boneIndex + 1;
+        } while (boneIndex < (int)(uint)bVar1);
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < iVar4);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < iVar2);
   }
-  pdVar3 = modPrvDrawBoneInfo;
-  if (uVar10 < 0x103) {
-    g_mdlprv.model.boneNameTable[(int)uVar10] = (char *)0x0;
-    Dvar_UpdateEnumDomain(pdVar3,g_mdlprv.model.boneNameTable);
+  dvar = modPrvDrawBoneInfo;
+  if (uVar7 < 0x103) {
+    g_mdlprv.model.boneNameTable[(int)uVar7] = (char *)0x0;
+    Dvar_UpdateEnumDomain(dvar,g_mdlprv.model.boneNameTable);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1289,26 +1288,26 @@ void __cdecl CG_ModPrvModelGetBoneNameList(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
+void __cdecl CG_ModPrvLoadModel(cg_t *cgameGlob,char *modelFilename)
 
 {
-  Material *pMVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  DObj *pDVar4;
-  int iVar5;
-  XModel *pXVar6;
+  Material *handle;
+  float fVar1;
+  undefined1 auVar2 [16];
+  DObj *obj;
+  int iVar3;
+  XModel *model;
+  ulonglong uVar4;
+  char *pcVar5;
+  int iVar6;
   ulonglong uVar7;
-  char *pcVar8;
-  int iVar9;
-  ulonglong uVar10;
+  ulonglong uVar8;
+  vec3_t *pvVar9;
+  longlong lVar10;
   ulonglong uVar11;
-  vec3_t *pvVar12;
-  longlong lVar13;
+  ulonglong uVar12;
+  uint uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  ulonglong uVar17;
   undefined1 auStackY_102d8 [32];
   vec3_t vStack_10280;
   vec3_t vStack_10270;
@@ -1320,18 +1319,19 @@ void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_102d8;
   if (g_mdlprv.model.currentObj == (DObj *)0x0) {
-    RefdefView_GetOrg(&(param_1->refdef).view,&vStack_10270);
+    RefdefView_GetOrg(&(cgameGlob->refdef).view,&vStack_10270);
     vStack_10280.v[0] =
-         g_mdlprv.viewer.centerRadius * *(float *)&(param_1->refdef).view.axis + vStack_10270.v[0];
+         g_mdlprv.viewer.centerRadius * *(float *)&(cgameGlob->refdef).view.axis + vStack_10270.v[0]
+    ;
     vStack_10280.v[1] =
-         g_mdlprv.viewer.centerRadius * *(float *)((longlong)&(param_1->refdef).view.axis + 4) +
+         g_mdlprv.viewer.centerRadius * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 4) +
          vStack_10270.v[1];
-    vStack_10280.v[2] = (param_1->predictedPlayerState).origin.v[2];
-    SetViewerActive(param_1->localClientNum,true);
-    pvVar12 = &vStack_10270;
-    for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    vStack_10280.v[2] = (cgameGlob->predictedPlayerState).origin.v[2];
+    SetViewerActive(cgameGlob->localClientNum,true);
+    pvVar9 = &vStack_10270;
+    for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
     }
   }
   else {
@@ -1343,11 +1343,11 @@ void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
   g_mdlprv.system.gamePadRStickDeflect = (modPrvRStickDeflectMax->current).value;
   Dvar_SetFloat_Internal(modPrvRStickDeflectMax,1.0);
   R_SetIgnorePrecacheErrors(1);
-  R_RegisterModel(param_2);
+  R_RegisterModel(modelFilename);
   R_SetIgnorePrecacheErrors(0);
-  pXVar6 = R_RegisterModel(param_2);
-  lVar13 = 0;
-  DObjInitModel(pXVar6,0,false,false,(DObjCamoParams *)0x0,aDStack_10248);
+  model = R_RegisterModel(modelFilename);
+  lVar10 = 0;
+  DObjInitModel(model,0,false,false,(DObjCamoParams *)0x0,aDStack_10248);
   if (aDStack_10248[0].model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x6ca,
@@ -1366,9 +1366,9 @@ void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
   g_mdlprv.model.initialOrigin.v[2] = vStack_10280.v[2];
   GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,&vStack_10280);
   Dvar_SetVec3_Internal(modPrvOrigin,0.0,0.0,0.0);
-  fVar2 = (param_1->refdefViewAngles).v[1] * 0.0027777778;
-  auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 + 0.5)),1);
-  g_mdlprv.model.initialYaw = (fVar2 - auVar3._0_4_) * 360.0;
+  fVar1 = (cgameGlob->refdefViewAngles).v[1] * 0.0027777778;
+  auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
+  g_mdlprv.model.initialYaw = (fVar1 - auVar2._0_4_) * 360.0;
   Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,0.0);
   Dvar_SetVec3_Internal(modPrvRotationAngles,0.0,g_mdlprv.model.initialYaw,0.0);
   vStack_10270.v[0] = (float)(modPrvRotationAngles->current).integer;
@@ -1378,7 +1378,7 @@ void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
   AnglesToQuat(&vStack_10270,&vStack_10260);
   g_mdlprv.model.currentEntity.placement.placement.quat = vStack_10260;
   Dvar_Reset(modPrvLod,DVAR_SOURCE_INTERNAL);
-  PushMruEntry(param_2,g_mdlprv.model.mruNames,g_mdlprv.model.mruNameTable,modPrvModelMru);
+  PushMruEntry(modelFilename,g_mdlprv.model.mruNames,g_mdlprv.model.mruNameTable,modPrvModelMru);
   g_mdlprv.anim.fromCurrentIndex = -1;
   g_mdlprv.anim.toCurrentIndex = -1;
   Dvar_Reset(modPrvAnimRate,DVAR_SOURCE_INTERNAL);
@@ -1387,40 +1387,40 @@ void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
   Dvar_Reset(modPrvAnimCrossBlendDuration,DVAR_SOURCE_INTERNAL);
   Dvar_Reset(modPrvAnimCrossBlendTime,DVAR_SOURCE_INTERNAL);
   Dvar_Reset(modPrvAnimForceLoop,DVAR_SOURCE_INTERNAL);
-  pDVar4 = g_mdlprv.model.currentObj;
-  uVar16 = (modPrvLod->current).unsignedInt;
+  obj = g_mdlprv.model.currentObj;
+  uVar13 = (modPrvLod->current).unsignedInt;
   if (g_mdlprv.model.currentObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x8c5,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (5 < uVar16) {
+  if (5 < uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x8c6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( NUM_LODS )",
                        "lod doesn\'t index NUM_LODS\n\t%i not in [0, %i)");
   }
-  iVar5 = DObjGetNumModels(g_mdlprv.model.currentObj);
-  uVar10 = (ulonglong)iVar5;
-  if (0xfe < uVar10) {
+  iVar3 = DObjGetNumModels(g_mdlprv.model.currentObj);
+  uVar7 = (ulonglong)iVar3;
+  if (0xfe < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x8c9,
                        ASSERT_TYPE_SANITY,
                        "( modelCount <= ( sizeof( *array_counter( lods ) ) + 0 ) )","%s");
   }
-  if (0 < (longlong)uVar10) {
+  if (0 < (longlong)uVar7) {
     do {
-      if (0xff < uVar16) {
+      if (0xff < uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      local_158[lVar13] = (uchar)uVar16;
-      lVar13 = lVar13 + 1;
-    } while (lVar13 < (longlong)uVar10);
+      local_158[lVar10] = (uchar)uVar13;
+      lVar10 = lVar10 + 1;
+    } while (lVar10 < (longlong)uVar7);
   }
-  uVar10 = 0;
-  g_mdlprv.model.surfaceCount = DObjGetNumSurfaces(pDVar4,(uchar (*) [254])local_158);
+  uVar7 = 0;
+  g_mdlprv.model.surfaceCount = DObjGetNumSurfaces(obj,(uchar (*) [254])local_158);
   if (0 < g_mdlprv.model.surfaceCount) {
     g_mdlprv.mat.surfMatHandles =
          Mem_Virtual_Alloc((longlong)g_mdlprv.model.surfaceCount << 3,"MODPRV_MaterialHandles",
@@ -1428,100 +1428,100 @@ void __cdecl CG_ModPrvLoadModel(cg_t *param_1,char *param_2)
     R_DObjGetSurfMaterials
               (g_mdlprv.model.currentObj,(modPrvLod->current).integer,g_mdlprv.mat.surfMatHandles);
     g_mdlprv.mat.nameTable[0] = "<None>";
-    iVar9 = 0;
-    uVar11 = uVar10;
-    uVar14 = uVar10;
-    uVar15 = uVar10;
-    uVar17 = uVar10;
-    iVar5 = g_mdlprv.model.surfaceCount;
+    iVar6 = 0;
+    uVar8 = uVar7;
+    uVar11 = uVar7;
+    uVar12 = uVar7;
+    uVar14 = uVar7;
+    iVar3 = g_mdlprv.model.surfaceCount;
     if (0 < g_mdlprv.model.surfaceCount) {
       do {
-        pMVar1 = *(Material **)(uVar17 + (longlong)g_mdlprv.mat.surfMatHandles);
-        if (pMVar1 != (Material *)0x0) {
-          uVar7 = uVar10;
-          if (0 < (longlong)uVar14) {
+        handle = *(Material **)(uVar14 + (longlong)g_mdlprv.mat.surfMatHandles);
+        if (handle != (Material *)0x0) {
+          uVar4 = uVar7;
+          if (0 < (longlong)uVar11) {
             do {
-              if ((Material *)alStack_10158[uVar7] == pMVar1) goto LAB_141d2208f;
-              uVar7 = uVar7 + 1;
-            } while ((longlong)uVar7 < (longlong)uVar14);
+              if ((Material *)alStack_10158[uVar4] == handle) goto LAB_141d2208f;
+              uVar4 = uVar4 + 1;
+            } while ((longlong)uVar4 < (longlong)uVar11);
           }
-          uVar16 = (uint)uVar11 + 1;
-          if (0x81 < uVar16) {
+          uVar13 = (uint)uVar8 + 1;
+          if (0x81 < uVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
                                0x719,ASSERT_TYPE_ASSERT,
                                "(uniqueMatCount + 1 < ( sizeof( *array_counter( g_mdlprv.mat.nameTable ) ) + 0 ))"
                                ,"%s");
           }
-          pcVar8 = Material_GetName(pMVar1);
-          ((Material *)(&g_mdlprv.anim + 1))->nameTable[uVar14 + 1] = pcVar8;
-          if (0x1fff < (uint)uVar11) {
+          pcVar5 = Material_GetName(handle);
+          ((Material *)(&g_mdlprv.anim + 1))->nameTable[uVar11 + 1] = pcVar5;
+          if (0x1fff < (uint)uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
                                0x71c,ASSERT_TYPE_ASSERT,
                                "(uniqueMatCount < ( sizeof( *array_counter( uniqueHash ) ) + 0 ))",
                                "%s");
           }
-          alStack_10158[uVar14] = (longlong)pMVar1;
-          uVar11 = (ulonglong)uVar16;
-          uVar14 = uVar14 + 1;
-          iVar5 = g_mdlprv.model.surfaceCount;
+          alStack_10158[uVar11] = (longlong)handle;
+          uVar8 = (ulonglong)uVar13;
+          uVar11 = uVar11 + 1;
+          iVar3 = g_mdlprv.model.surfaceCount;
         }
 LAB_141d2208f:
-        iVar9 = (int)uVar11;
-        uVar16 = (int)uVar15 + 1;
-        uVar15 = (ulonglong)uVar16;
-        uVar17 = uVar17 + 8;
-      } while ((int)uVar16 < iVar5);
+        iVar6 = (int)uVar8;
+        uVar13 = (int)uVar12 + 1;
+        uVar12 = (ulonglong)uVar13;
+        uVar14 = uVar14 + 8;
+      } while ((int)uVar13 < iVar3);
     }
-    ((Material *)(&g_mdlprv.anim + 1))->nameTable[(longlong)iVar9 + 1] = (char *)0x0;
+    ((Material *)(&g_mdlprv.anim + 1))->nameTable[(longlong)iVar6 + 1] = (char *)0x0;
     Dvar_UpdateEnumDomain(modPrvMatSelect,g_mdlprv.mat.nameTable);
     Dvar_UpdateEnumDomain(modPrvMatReplace,g_mdlprv.mat.nameTable);
-    g_mdlprv.mat.handleCount = iVar9;
+    g_mdlprv.mat.handleCount = iVar6;
     g_mdlprv.mat.handleArray =
-         Mem_Virtual_Alloc((longlong)iVar9 * 8,"MODPRV_MaterialHandles",TRACK_DEBUG);
-    uVar11 = uVar10;
-    uVar14 = uVar10;
-    uVar15 = uVar10;
-    uVar17 = uVar10;
-    iVar5 = g_mdlprv.model.surfaceCount;
+         Mem_Virtual_Alloc((longlong)iVar6 * 8,"MODPRV_MaterialHandles",TRACK_DEBUG);
+    uVar8 = uVar7;
+    uVar11 = uVar7;
+    uVar12 = uVar7;
+    uVar14 = uVar7;
+    iVar3 = g_mdlprv.model.surfaceCount;
     if (0 < g_mdlprv.model.surfaceCount) {
       do {
-        lVar13 = *(longlong *)(uVar11 + (longlong)g_mdlprv.mat.surfMatHandles);
-        if (lVar13 != 0) {
-          uVar7 = uVar10;
-          if (0 < (longlong)uVar14) {
+        lVar10 = *(longlong *)(uVar8 + (longlong)g_mdlprv.mat.surfMatHandles);
+        if (lVar10 != 0) {
+          uVar4 = uVar7;
+          if (0 < (longlong)uVar11) {
             do {
-              if (alStack_10158[uVar7] == lVar13) goto LAB_141d221fb;
-              uVar7 = uVar7 + 1;
-            } while ((longlong)uVar7 < (longlong)uVar14);
+              if (alStack_10158[uVar4] == lVar10) goto LAB_141d221fb;
+              uVar4 = uVar4 + 1;
+            } while ((longlong)uVar4 < (longlong)uVar11);
           }
-          uVar16 = (uint)uVar15;
-          if (g_mdlprv.mat.handleCount <= (int)uVar16) {
+          uVar13 = (uint)uVar12;
+          if (g_mdlprv.mat.handleCount <= (int)uVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
                                0x73c,ASSERT_TYPE_ASSERT,
                                "(uniqueMatCount < g_mdlprv.mat.handleCount)","%s");
           }
-          g_mdlprv.mat.handleArray[uVar14] =
-               *(Material **)(uVar11 + (longlong)g_mdlprv.mat.surfMatHandles);
-          if (0x1fff < uVar16) {
+          g_mdlprv.mat.handleArray[uVar11] =
+               *(Material **)(uVar8 + (longlong)g_mdlprv.mat.surfMatHandles);
+          if (0x1fff < uVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
                                0x73f,ASSERT_TYPE_ASSERT,
                                "(uniqueMatCount < ( sizeof( *array_counter( uniqueHash ) ) + 0 ))",
                                "%s");
           }
-          alStack_10158[uVar14] = lVar13;
-          uVar15 = (ulonglong)(uVar16 + 1);
-          uVar14 = uVar14 + 1;
-          iVar5 = g_mdlprv.model.surfaceCount;
+          alStack_10158[uVar11] = lVar10;
+          uVar12 = (ulonglong)(uVar13 + 1);
+          uVar11 = uVar11 + 1;
+          iVar3 = g_mdlprv.model.surfaceCount;
         }
 LAB_141d221fb:
-        uVar16 = (int)uVar17 + 1;
-        uVar11 = uVar11 + 8;
-        uVar17 = (ulonglong)uVar16;
-      } while ((int)uVar16 < iVar5);
+        uVar13 = (int)uVar14 + 1;
+        uVar8 = uVar8 + 8;
+        uVar14 = (ulonglong)uVar13;
+      } while ((int)uVar13 < iVar3);
     }
   }
   Dvar_Reset(modPrvMatSelect,DVAR_SOURCE_INTERNAL);
@@ -1564,88 +1564,88 @@ LAB_141d221fb:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ModPrvModelRecentAccepted(cg_t *param_1)
+void __cdecl CG_ModPrvModelRecentAccepted(cg_t *cgameGlob)
 
 {
   byte bVar1;
   byte bVar2;
-  dvar_t *pdVar3;
+  dvar_t *dvar;
+  uint uVar3;
+  char *modelFilename;
   uint uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte *pbVar7;
-  dvar_t **ppdVar8;
-  int iVar9;
+  byte *pbVar5;
+  dvar_t **ppdVar6;
+  int iVar7;
+  longlong lVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  longlong lVar12;
   
   Dvar_ClearModified(modPrvModelMru);
-  pcVar5 = Dvar_EnumToString(modPrvModelMru);
-  iVar9 = 0;
+  modelFilename = Dvar_EnumToString(modPrvModelMru);
+  iVar7 = 0;
   if (g_mdlprv.system.modelCount < 1) {
 LAB_141d22f87:
     Com_Printf(0xe,"Model previewer could not load <%s> because it does not exist.\n ");
-    pdVar3 = modPrvModelMru;
+    dvar = modPrvModelMru;
     if (modPrvModelMru != (dvar_t *)0x0) {
       if ((longlong)(modPrvModelMru->current).integer + 1 < 4) {
-        ppdVar8 = g_mdlprv.model.mruNames + (longlong)(modPrvModelMru->current).integer + 1;
+        ppdVar6 = g_mdlprv.model.mruNames + (longlong)(modPrvModelMru->current).integer + 1;
         do {
-          Dvar_SetString_Internal(ppdVar8[-1],((*ppdVar8)->current).string);
-          ppdVar8 = ppdVar8 + 1;
-        } while ((longlong)ppdVar8 < 0x151158760);
+          Dvar_SetString_Internal(ppdVar6[-1],((*ppdVar6)->current).string);
+          ppdVar6 = ppdVar6 + 1;
+        } while ((longlong)ppdVar6 < 0x151158760);
       }
       Dvar_SetString_Internal(g_mdlprv.model.mruNames[3],"");
-      UpdateMru(g_mdlprv.model.mruNames,g_mdlprv.model.mruNameTable,pdVar3);
+      UpdateMru(g_mdlprv.model.mruNames,g_mdlprv.model.mruNameTable,dvar);
       return;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  lVar12 = 0;
+  lVar10 = 0;
 LAB_141d22e99:
-  pbVar7 = *(byte **)(lVar12 + (longlong)g_mdlprv.system.modelNames);
-  if (pcVar5 == (char *)0x0) {
+  pbVar5 = *(byte **)(lVar10 + (longlong)g_mdlprv.system.modelNames);
+  if (modelFilename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar7 == (byte *)0x0) {
+  if (pbVar5 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar11 = (longlong)pcVar5 - (longlong)pbVar7;
-  lVar10 = 0x7fffffff;
+  lVar9 = (longlong)modelFilename - (longlong)pbVar5;
+  lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar7[lVar11];
-    uVar4 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar10 == 0) goto LAB_141d22f5f;
+    bVar1 = pbVar5[lVar9];
+    uVar3 = (uint)bVar1;
+    bVar2 = *pbVar5;
+    pbVar5 = pbVar5 + 1;
+    if (lVar8 == 0) goto LAB_141d22f5f;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar4 = bVar1 + 0x20;
+      uVar3 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar4 = (uint)bVar1;
+        uVar3 = (uint)bVar1;
       }
-      uVar6 = bVar2 + 0x20;
+      uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar6 = (uint)bVar2;
+        uVar4 = (uint)bVar2;
       }
-      if (uVar4 != uVar6) break;
+      if (uVar3 != uVar4) break;
     }
-    lVar10 = lVar10 + -1;
-    if (uVar4 == 0) {
+    lVar8 = lVar8 + -1;
+    if (uVar3 == 0) {
 LAB_141d22f5f:
-      CG_ModPrvLoadModel(param_1,pcVar5);
-      g_mdlprv.model.currentIndex = iVar9;
+      CG_ModPrvLoadModel(cgameGlob,modelFilename);
+      g_mdlprv.model.currentIndex = iVar7;
       return;
     }
   } while( true );
-  iVar9 = iVar9 + 1;
-  lVar12 = lVar12 + 8;
-  if (g_mdlprv.system.modelCount <= iVar9) goto LAB_141d22f87;
+  iVar7 = iVar7 + 1;
+  lVar10 = lVar10 + 8;
+  if (g_mdlprv.system.modelCount <= iVar7) goto LAB_141d22f87;
   goto LAB_141d22e99;
 }
 
@@ -1712,39 +1712,39 @@ void __cdecl CG_ModPrvModelResetRotation(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-char * __cdecl CG_ModPrvModelGetBoneName(DObj *param_1,int param_2,int param_3)
+char * __cdecl CG_ModPrvModelGetBoneName(DObj *dobj,int modelIndex,int boneIndex)
 
 {
   int iVar1;
-  XModel *pXVar2;
-  scr_string_t *psVar3;
-  char *pcVar4;
+  XModel *model;
+  scr_string_t *psVar2;
+  char *pcVar3;
   
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x8d6,
                        ASSERT_TYPE_ASSERT,"(dobj)","%s");
   }
-  if (param_2 < 0) {
+  if (modelIndex < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x8d7,
                        ASSERT_TYPE_ASSERT,"(modelIndex >= 0)","%s");
   }
-  if (-1 < param_3) {
-    iVar1 = DObjNumBones(param_1);
-    if (param_3 < iVar1) {
-      if (-1 < param_2) {
-        iVar1 = DObjGetNumModels(param_1);
-        if (param_2 < iVar1) {
-          pXVar2 = DObjGetModel(param_1,param_2);
-          psVar3 = XModelBoneNames(pXVar2);
-          if (psVar3 == (scr_string_t *)0x0) {
+  if (-1 < boneIndex) {
+    iVar1 = DObjNumBones(dobj);
+    if (boneIndex < iVar1) {
+      if (-1 < modelIndex) {
+        iVar1 = DObjGetNumModels(dobj);
+        if (modelIndex < iVar1) {
+          model = DObjGetModel(dobj,modelIndex);
+          psVar2 = XModelBoneNames(model);
+          if (psVar2 == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",
                                0x8dd,ASSERT_TYPE_ASSERT,"(boneNames)","%s");
           }
-          pcVar4 = SL_ConvertToString(psVar3[param_3]);
-          return pcVar4;
+          pcVar3 = SL_ConvertToString(psVar2[boneIndex]);
+          return pcVar3;
         }
       }
                     /* WARNING: Subroutine does not return */
@@ -1796,7 +1796,7 @@ char * __cdecl CG_ModPrvModelGetBoneName(DObj *param_1,int param_2,int param_3)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ModPrvDrawBones(LocalClientNum_t param_1)
+void __cdecl CG_ModPrvDrawBones(LocalClientNum_t localClientNum)
 
 {
   byte bVar1;
@@ -1815,20 +1815,20 @@ void __cdecl CG_ModPrvDrawBones(LocalClientNum_t param_1)
   uint uVar13;
   uint uVar14;
   byte *pbVar15;
-  uint uVar16;
-  uint uVar17;
-  longlong lVar18;
-  int iVar19;
-  int iVar20;
-  undefined1 auVar21 [16];
+  uint boneIndex;
+  uint boneIndex_00;
+  longlong lVar16;
+  int iVar17;
+  int modelIndex;
+  undefined1 auVar18 [16];
+  float fVar19;
+  float fVar20;
+  float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
+  float size;
+  undefined1 auVar24 [64];
+  undefined1 auVar25 [64];
   undefined1 auStackY_198 [32];
   int local_168;
   uint local_164;
@@ -1849,10 +1849,10 @@ void __cdecl CG_ModPrvDrawBones(LocalClientNum_t param_1)
   if (iVar4 != 0) {
     iVar9 = DObjGetNumModels(g_mdlprv.model.currentObj);
     if (10.0 <= g_mdlprv.viewer.centerRadius) {
-      fVar27 = g_mdlprv.viewer.centerRadius * 3.5 * 0.0005;
+      size = g_mdlprv.viewer.centerRadius * 3.5 * 0.0005;
     }
     else {
-      fVar27 = 0.05;
+      size = 0.05;
     }
     if ((modPrvDrawBoneInfo->current).unsignedInt < 4) {
       pcVar10 = (char *)0x0;
@@ -1860,42 +1860,43 @@ void __cdecl CG_ModPrvDrawBones(LocalClientNum_t param_1)
     else {
       pcVar10 = Dvar_EnumToString(modPrvDrawBoneInfo);
     }
-    fVar26 = 0.819152;
-    uVar17 = 0;
-    iVar19 = 0;
-    iVar20 = 0;
+    fVar23 = 0.819152;
+    boneIndex_00 = 0;
+    iVar17 = 0;
+    modelIndex = 0;
     local_164 = 0;
     local_168 = 0;
     if (0 < iVar9) {
-      auVar28 = ZEXT464(0x3f800000);
-      auVar29 = ZEXT464(0x80000000);
+      auVar24 = ZEXT464(0x3f800000);
+      auVar25 = ZEXT464(0x80000000);
       do {
-        pXVar11 = DObjGetModel(g_mdlprv.model.currentObj,iVar20);
+        pXVar11 = DObjGetModel(g_mdlprv.model.currentObj,modelIndex);
         if (pXVar11 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         bVar1 = pXVar11->numBones;
-        uVar16 = (uint)pXVar11->numRootBones;
+        boneIndex = (uint)pXVar11->numRootBones;
         if ((uint)pXVar11->numRootBones < (uint)bVar1) {
           do {
-            _Str1 = (byte *)CG_ModPrvModelGetBoneName(g_mdlprv.model.currentObj,iVar20,uVar16);
+            _Str1 = (byte *)CG_ModPrvModelGetBoneName
+                                      (g_mdlprv.model.currentObj,modelIndex,boneIndex);
             CG_DObjGetWorldBoneMatrix
-                      (g_mdlprv.model.currentEntity.info.pose,g_mdlprv.model.currentObj,uVar16,
+                      (g_mdlprv.model.currentEntity.info.pose,g_mdlprv.model.currentObj,boneIndex,
                        &local_118,&local_148);
-            iVar19 = uVar16 - pXVar11->parentList[(int)(uVar16 - pXVar11->numRootBones)];
-            if ((-1 < iVar19) && (iVar19 < (int)(uint)pXVar11->numBones)) {
+            iVar17 = boneIndex - pXVar11->parentList[(int)(boneIndex - pXVar11->numRootBones)];
+            if ((-1 < iVar17) && (iVar17 < (int)(uint)pXVar11->numBones)) {
               CG_DObjGetWorldBoneMatrix
-                        (g_mdlprv.model.currentEntity.info.pose,g_mdlprv.model.currentObj,iVar19,
+                        (g_mdlprv.model.currentEntity.info.pose,g_mdlprv.model.currentObj,iVar17,
                          &local_f0,&local_128);
               CL_AddDebugLine(&local_148,&local_128,&colorWhite,0,0,0);
             }
             if ((modPrvDrawBoneInfo->current).unsignedInt < 4) {
 LAB_141d20c1b:
-              iVar19 = strncmp((char *)_Str1,"tag_",4);
-              if (((iVar19 != 0) && (iVar4 - 2U < 2)) ||
-                 ((iVar19 = strncmp((char *)_Str1,"tag_",4), iVar19 == 0 &&
+              iVar17 = strncmp((char *)_Str1,"tag_",4);
+              if (((iVar17 != 0) && (iVar4 - 2U < 2)) ||
+                 ((iVar17 = strncmp((char *)_Str1,"tag_",4), iVar17 == 0 &&
                   ((iVar4 - 1U & 0xfffffffd) == 0)))) goto LAB_141d20c64;
             }
             else {
@@ -1910,13 +1911,13 @@ LAB_141d20c1b:
                                    ASSERT_TYPE_SANITY,"( s1 )","%s");
               }
               pbVar15 = _Str1;
-              lVar18 = 0x7fffffff;
+              lVar16 = 0x7fffffff;
               do {
                 bVar2 = pbVar15[(longlong)pcVar10 - (longlong)_Str1];
                 uVar14 = (uint)bVar2;
                 bVar3 = *pbVar15;
                 pbVar15 = pbVar15 + 1;
-                if (lVar18 == 0) break;
+                if (lVar16 == 0) break;
                 if ((uint)bVar2 != (uint)bVar3) {
                   uVar14 = bVar2 + 0x20;
                   if (0x19 < bVar2 - 0x41) {
@@ -1926,47 +1927,47 @@ LAB_141d20c1b:
                   if (0x19 < bVar3 - 0x41) {
                     uVar13 = (uint)bVar3;
                   }
-                  uVar17 = local_164;
+                  boneIndex_00 = local_164;
                   if (uVar14 != uVar13) goto LAB_141d20c1b;
                 }
-                lVar18 = lVar18 + -1;
+                lVar16 = lVar16 + -1;
               } while (uVar14 != 0);
 LAB_141d20c64:
-              CL_AddOrientedDebugStar(&local_148,&local_118,&colorGreen,fVar27,0,0);
-              pcVar12 = CG_GetLocalClientGlobals(param_1);
-              fVar24 = *(float *)&(pcVar12->refdef).view.axis;
-              fVar23 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 4);
-              fVar25 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 8);
-              pcVar12 = CG_GetLocalClientGlobals(param_1);
+              CL_AddOrientedDebugStar(&local_148,&local_118,&colorGreen,size,0,0);
+              pcVar12 = CG_GetLocalClientGlobals(localClientNum);
+              fVar21 = *(float *)&(pcVar12->refdef).view.axis;
+              fVar20 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 4);
+              fVar22 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 8);
+              pcVar12 = CG_GetLocalClientGlobals(localClientNum);
               RefdefView_GetOrg(&(pcVar12->refdef).view,&local_138);
               fVar6 = local_148.v[0] - local_138.v[0];
               fVar7 = local_148.v[1] - local_138.v[1];
               fVar8 = local_148.v[2] - local_138.v[2];
-              auVar21 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8));
-              auVar5 = vcmpss_avx(auVar21,auVar29._0_16_,2);
-              auVar5 = vblendvps_avx(auVar21,auVar28._0_16_,auVar5);
-              fVar22 = auVar28._0_4_ / auVar5._0_4_;
-              fVar24 = fVar22 * fVar7 * fVar23 + fVar22 * fVar6 * fVar24 + fVar22 * fVar8 * fVar25;
-              uVar17 = local_164;
-              if (fVar26 < fVar24) {
-                uVar17 = uVar16;
-                fVar26 = fVar24;
-                local_168 = iVar20;
-                local_164 = uVar16;
+              auVar18 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8));
+              auVar5 = vcmpss_avx(auVar18,auVar25._0_16_,2);
+              auVar5 = vblendvps_avx(auVar18,auVar24._0_16_,auVar5);
+              fVar19 = auVar24._0_4_ / auVar5._0_4_;
+              fVar21 = fVar19 * fVar7 * fVar20 + fVar19 * fVar6 * fVar21 + fVar19 * fVar8 * fVar22;
+              boneIndex_00 = local_164;
+              if (fVar23 < fVar21) {
+                boneIndex_00 = boneIndex;
+                fVar23 = fVar21;
+                local_168 = modelIndex;
+                local_164 = boneIndex;
               }
             }
-            uVar16 = uVar16 + 1;
-            iVar19 = local_168;
-          } while ((int)uVar16 < (int)(uint)bVar1);
+            boneIndex = boneIndex + 1;
+            iVar17 = local_168;
+          } while ((int)boneIndex < (int)(uint)bVar1);
         }
-        iVar20 = iVar20 + 1;
-      } while (iVar20 < iVar9);
+        modelIndex = modelIndex + 1;
+      } while (modelIndex < iVar9);
     }
-    pcVar10 = CG_ModPrvModelGetBoneName(g_mdlprv.model.currentObj,iVar19,uVar17);
+    pcVar10 = CG_ModPrvModelGetBoneName(g_mdlprv.model.currentObj,iVar17,boneIndex_00);
     CG_DObjGetWorldBoneMatrix
-              (g_mdlprv.model.currentEntity.info.pose,g_mdlprv.model.currentObj,uVar17,&local_118,
-               &local_148);
-    CL_AddDebugString(&local_148,&colorGreen,fVar27,pcVar10,0,1);
+              (g_mdlprv.model.currentEntity.info.pose,g_mdlprv.model.currentObj,boneIndex_00,
+               &local_118,&local_148);
+    CL_AddDebugString(&local_148,&colorGreen,size,pcVar10,0,1);
   }
   return;
 }
@@ -2011,15 +2012,15 @@ LAB_141d20c64:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_ModPrvLoadAnimations(char *param_1)
+void __cdecl CG_ModPrvLoadAnimations(char *animationFilename)
 
 {
   XAnimTree *pXVar1;
-  XAnim_s *pXVar2;
-  longlong lVar3;
-  vec3_t *pvVar4;
-  float fVar5;
-  float fVar6;
+  XAnim_s *anims;
+  longlong lVar2;
+  vec3_t *pvVar3;
+  float goalWeight;
+  float goalWeight_00;
   vec3_t local_30 [3];
   
   if (g_mdlprv.model.currentObj != (DObj *)0x0) {
@@ -2046,20 +2047,20 @@ void __cdecl CG_ModPrvLoadAnimations(char *param_1)
     g_modPrvHunkUser =
          Mem_HunkUser_Create(0x100000,"CG_ModPrvLoadAnimations",TRACK_DEBUG,MEM_ALLOC_FLAG_NONE);
     XAnimAcquireMemoryLocks();
-    pXVar2 = XAnimCreateAnims("ModelPreviewer",3,ModPrvAlloc);
-    if (pXVar2 == (XAnim_s *)0x0) {
+    anims = XAnimCreateAnims("ModelPreviewer",3,ModPrvAlloc);
+    if (anims == (XAnim_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x967,
                          ASSERT_TYPE_ASSERT,"(xAnims)","%s");
     }
-    XAnimBlend(pXVar2,0,"root",1,2,0,COUNT,true);
+    XAnimBlend(anims,0,"root",1,2,0,COUNT,true);
     if (-1 < g_mdlprv.anim.fromCurrentIndex) {
-      BG_CreateXAnim(pXVar2,1,g_mdlprv.system.animNames[g_mdlprv.anim.fromCurrentIndex],true);
+      BG_CreateXAnim(anims,1,g_mdlprv.system.animNames[g_mdlprv.anim.fromCurrentIndex],true);
     }
     if (-1 < g_mdlprv.anim.toCurrentIndex) {
-      BG_CreateXAnim(pXVar2,2,g_mdlprv.system.animNames[g_mdlprv.anim.toCurrentIndex],true);
+      BG_CreateXAnim(anims,2,g_mdlprv.system.animNames[g_mdlprv.anim.toCurrentIndex],true);
     }
-    pXVar1 = XAnimCreateTree(pXVar2,ModPrvAlloc,CLIENT);
+    pXVar1 = XAnimCreateTree(anims,ModPrvAlloc,CLIENT);
     if (pXVar1 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x973,
@@ -2067,30 +2068,31 @@ void __cdecl CG_ModPrvLoadAnimations(char *param_1)
     }
     XanimReleaseMemoryLocks();
     DObjSetTree(g_mdlprv.model.currentObj,pXVar1);
-    fVar6 = 1.0;
+    goalWeight_00 = 1.0;
     if (-1 < g_mdlprv.anim.fromCurrentIndex) {
       if ((g_mdlprv.anim.toCurrentIndex < 0) || ((modPrvAnimBlendMode->current).integer != 1)) {
-        fVar5 = 1.0 - (modPrvAnimBlendWeight->current).value;
+        goalWeight = 1.0 - (modPrvAnimBlendWeight->current).value;
       }
       else {
-        fVar5 = (modPrvAnimBlendWeight->current).value;
+        goalWeight = (modPrvAnimBlendWeight->current).value;
       }
-      fVar6 = 1.0;
+      goalWeight_00 = 1.0;
       XAnimSetGoalWeightKnobAll
-                (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,XANIM_SUBTREE_DEFAULT,0,fVar5,
-                 1.0,1.0,0,1,DEFAULT);
-      g_mdlprv.anim.isFromLooped = XAnimIsLooped(pXVar2,1);
+                (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,XANIM_SUBTREE_DEFAULT,0,
+                 goalWeight,1.0,1.0,0,1,DEFAULT);
+      g_mdlprv.anim.isFromLooped = XAnimIsLooped(anims,1);
     }
     if (-1 < g_mdlprv.anim.toCurrentIndex) {
       if ((-1 < g_mdlprv.anim.fromCurrentIndex) && ((modPrvAnimBlendMode->current).integer == 1)) {
         XAnimSetGoalWeightKnobAll
-                  (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,2,XANIM_SUBTREE_DEFAULT,0,fVar6
-                   ,fVar6,fVar6,0,1,DEFAULT);
+                  (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,2,XANIM_SUBTREE_DEFAULT,0,
+                   goalWeight_00,goalWeight_00,goalWeight_00,0,1,DEFAULT);
       }
-      g_mdlprv.anim.isToLooped = XAnimIsLooped(pXVar2,2);
+      g_mdlprv.anim.isToLooped = XAnimIsLooped(anims,2);
     }
-    if (param_1 != (char *)0x0) {
-      PushMruEntry(param_1,g_mdlprv.anim.mruNames,g_mdlprv.anim.mruNameTable,modPrvFromAnimMru);
+    if (animationFilename != (char *)0x0) {
+      PushMruEntry(animationFilename,g_mdlprv.anim.mruNames,g_mdlprv.anim.mruNameTable,
+                   modPrvFromAnimMru);
       Dvar_UpdateEnumDomain(modPrvToAnimMru,g_mdlprv.anim.mruNameTable);
     }
     g_mdlprv.anim.isToAnimPlaying = false;
@@ -2103,10 +2105,10 @@ void __cdecl CG_ModPrvLoadAnimations(char *param_1)
     local_30[0]._8_4_ =
          g_mdlprv.model.initialOrigin.v[2] + *(float *)((longlong)&modPrvOrigin->current + 8);
     GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,local_30);
-    pvVar4 = local_30;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar4 = 0;
-      pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+    pvVar3 = local_30;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
   }
   return;
@@ -2153,40 +2155,40 @@ void __cdecl CG_ModPrvLoadAnimations(char *param_1)
 bool __cdecl CG_ModPrvLoopAnimation(void)
 
 {
-  XAnimTree *pXVar1;
-  XAnim_s *pXVar2;
-  longlong lVar3;
-  vec3_t *pvVar4;
+  XAnimTree *tree;
+  XAnim_s *pXVar1;
+  longlong lVar2;
+  vec3_t *pvVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  float goalTime;
+  float blendTime;
   vec3_t local_60 [7];
   
-  fVar8 = 0.0;
+  blendTime = 0.0;
+  fVar4 = 0.0;
   fVar5 = 0.0;
-  fVar6 = 0.0;
   if (g_mdlprv.model.currentObj == (DObj *)0x0) {
     return false;
   }
-  pXVar1 = DObjGetTree(g_mdlprv.model.currentObj);
-  if (pXVar1 == (XAnimTree *)0x0) {
+  tree = DObjGetTree(g_mdlprv.model.currentObj);
+  if (tree == (XAnimTree *)0x0) {
     return false;
   }
-  pXVar2 = XAnimGetAnims(pXVar1);
-  if (pXVar2 == (XAnim_s *)0x0) {
+  pXVar1 = XAnimGetAnims(tree);
+  if (pXVar1 == (XAnim_s *)0x0) {
     return false;
   }
   if (-1 < g_mdlprv.anim.fromCurrentIndex) {
-    fVar5 = XAnimGetTime(pXVar1,0,XANIM_SUBTREE_DEFAULT,1);
+    fVar4 = XAnimGetTime(tree,0,XANIM_SUBTREE_DEFAULT,1);
   }
   if (-1 < g_mdlprv.anim.toCurrentIndex) {
-    fVar6 = XAnimGetTime(pXVar1,0,XANIM_SUBTREE_DEFAULT,2);
+    fVar5 = XAnimGetTime(tree,0,XANIM_SUBTREE_DEFAULT,2);
   }
-  fVar7 = 1.0;
+  goalTime = 1.0;
   if (-1 < g_mdlprv.anim.fromCurrentIndex) {
     if (-1 < g_mdlprv.anim.toCurrentIndex) goto LAB_141d22608;
-    if (1.0 <= fVar5) {
+    if (1.0 <= fVar4) {
       if (g_mdlprv.anim.isFromLooped == false) {
         XAnimSetGoalWeightKnobAll
                   (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,XANIM_SUBTREE_DEFAULT,0,1.0,
@@ -2197,10 +2199,10 @@ bool __cdecl CG_ModPrvLoopAnimation(void)
         local_60[0]._8_4_ =
              g_mdlprv.model.initialOrigin.v[2] + *(float *)((longlong)&modPrvOrigin->current + 8);
         GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,local_60);
-        pvVar4 = local_60;
-        for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-          *(undefined1 *)pvVar4 = 0;
-          pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+        pvVar3 = local_60;
+        for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+          *(undefined1 *)pvVar3 = 0;
+          pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
         }
       }
       return true;
@@ -2210,7 +2212,7 @@ bool __cdecl CG_ModPrvLoopAnimation(void)
     return false;
   }
 LAB_141d22608:
-  if ((g_mdlprv.anim.fromCurrentIndex < 0) && (1.0 <= fVar6)) {
+  if ((g_mdlprv.anim.fromCurrentIndex < 0) && (1.0 <= fVar5)) {
     if (g_mdlprv.anim.isToLooped == false) {
       XAnimSetGoalWeightKnobAll
                 (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,2,XANIM_SUBTREE_DEFAULT,0,1.0,1.0
@@ -2221,27 +2223,27 @@ LAB_141d22608:
       local_60[0]._8_4_ =
            g_mdlprv.model.initialOrigin.v[2] + *(float *)((longlong)&modPrvOrigin->current + 8);
       GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,local_60);
-      pvVar4 = local_60;
-      for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-        *(undefined1 *)pvVar4 = 0;
-        pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+      pvVar3 = local_60;
+      for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+        *(undefined1 *)pvVar3 = 0;
+        pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
       }
     }
     return true;
   }
   if (((-1 < g_mdlprv.anim.toCurrentIndex) && (-1 < g_mdlprv.anim.fromCurrentIndex)) &&
-     (1.0 <= fVar6)) {
+     (1.0 <= fVar5)) {
     if ((modPrvAnimBlendMode->current).integer == 1) {
-      fVar5 = (modPrvAnimBlendWeight->current).value;
+      fVar4 = (modPrvAnimBlendWeight->current).value;
     }
     else {
-      fVar5 = 1.0 - (modPrvAnimBlendWeight->current).value;
+      fVar4 = 1.0 - (modPrvAnimBlendWeight->current).value;
     }
     XAnimClearTreeGoalWeights
-              (pXVar1,0,XANIM_SUBTREE_DEFAULT,2,fVar8,1,g_mdlprv.model.currentObj,DEFAULT);
+              (tree,0,XANIM_SUBTREE_DEFAULT,2,blendTime,1,g_mdlprv.model.currentObj,DEFAULT);
     XAnimSetGoalWeightKnobAll
-              (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,XANIM_SUBTREE_DEFAULT,0,fVar5,
-               fVar7,fVar7,0,1,DEFAULT);
+              (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,XANIM_SUBTREE_DEFAULT,0,fVar4,
+               goalTime,goalTime,0,1,DEFAULT);
     g_mdlprv.anim.isToAnimPlaying = false;
     local_60[0]._0_4_ = g_mdlprv.model.initialOrigin.v[0] + (modPrvOrigin->current).value;
     local_60[0]._4_4_ =
@@ -2249,10 +2251,10 @@ LAB_141d22608:
     local_60[0]._8_4_ =
          g_mdlprv.model.initialOrigin.v[2] + *(float *)((longlong)&modPrvOrigin->current + 8);
     GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,local_60);
-    pvVar4 = local_60;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar4 = 0;
-      pvVar4 = (vec3_t *)((longlong)&(pvVar4->_s_1).x + 1);
+    pvVar3 = local_60;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar3 = 0;
+      pvVar3 = (vec3_t *)((longlong)&(pvVar3->_s_1).x + 1);
     }
     return true;
   }
@@ -2283,38 +2285,38 @@ LAB_141d22608:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ModPrvAnimRecentAccept(dvar_t *param_1,int *param_2)
+void __cdecl CG_ModPrvAnimRecentAccept(dvar_t *dvar,int *currentIndex)
 
 {
   byte bVar1;
   byte bVar2;
-  dvar_t *pdVar3;
+  dvar_t *dvar_00;
+  uint uVar3;
+  char *animationFilename;
   uint uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte *pbVar7;
-  dvar_t **ppdVar8;
-  int iVar9;
+  byte *pbVar5;
+  dvar_t **ppdVar6;
+  int iVar7;
+  longlong lVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  longlong lVar12;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0xa42,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (currentIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0xa43,
                        ASSERT_TYPE_ASSERT,"(currentIndex)","%s");
   }
-  Dvar_ClearModified(param_1);
-  pcVar5 = Dvar_EnumToString(param_1);
-  iVar9 = 0;
+  Dvar_ClearModified(dvar);
+  animationFilename = Dvar_EnumToString(dvar);
+  iVar7 = 0;
   if (g_mdlprv.system.animCount < 1) {
 LAB_141d2069f:
-    if (param_1 != modPrvFromAnimMru) {
+    if (dvar != modPrvFromAnimMru) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0xa54,
                          ASSERT_TYPE_SANITY,
@@ -2322,17 +2324,17 @@ LAB_141d2069f:
                          "( dvar->name ) = %s");
     }
     Com_Printf(0xe,"Model previewer could not load <%s> because it does not exist.\n ");
-    pdVar3 = modPrvFromAnimMru;
+    dvar_00 = modPrvFromAnimMru;
     if (modPrvFromAnimMru != (dvar_t *)0x0) {
       if ((longlong)(modPrvFromAnimMru->current).integer + 1 < 4) {
-        ppdVar8 = g_mdlprv.anim.mruNames + (longlong)(modPrvFromAnimMru->current).integer + 1;
+        ppdVar6 = g_mdlprv.anim.mruNames + (longlong)(modPrvFromAnimMru->current).integer + 1;
         do {
-          Dvar_SetString_Internal(ppdVar8[-1],((*ppdVar8)->current).string);
-          ppdVar8 = ppdVar8 + 1;
-        } while ((longlong)ppdVar8 < 0x151201a58);
+          Dvar_SetString_Internal(ppdVar6[-1],((*ppdVar6)->current).string);
+          ppdVar6 = ppdVar6 + 1;
+        } while ((longlong)ppdVar6 < 0x151201a58);
       }
       Dvar_SetString_Internal(g_mdlprv.anim.mruNames[3],"");
-      UpdateMru(g_mdlprv.anim.mruNames,g_mdlprv.anim.mruNameTable,pdVar3);
+      UpdateMru(g_mdlprv.anim.mruNames,g_mdlprv.anim.mruNameTable,dvar_00);
       Dvar_UpdateEnumDomain(modPrvToAnimMru,g_mdlprv.anim.mruNameTable);
       return;
     }
@@ -2340,49 +2342,49 @@ LAB_141d2069f:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  lVar12 = 0;
+  lVar10 = 0;
 LAB_141d205a8:
-  pbVar7 = *(byte **)(lVar12 + (longlong)g_mdlprv.system.animNames);
-  if (pcVar5 == (char *)0x0) {
+  pbVar5 = *(byte **)(lVar10 + (longlong)g_mdlprv.system.animNames);
+  if (animationFilename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar7 == (byte *)0x0) {
+  if (pbVar5 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar11 = (longlong)pcVar5 - (longlong)pbVar7;
-  lVar10 = 0x7fffffff;
+  lVar9 = (longlong)animationFilename - (longlong)pbVar5;
+  lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar7[lVar11];
-    uVar4 = (uint)bVar1;
-    bVar2 = *pbVar7;
-    pbVar7 = pbVar7 + 1;
-    if (lVar10 == 0) goto LAB_141d20675;
+    bVar1 = pbVar5[lVar9];
+    uVar3 = (uint)bVar1;
+    bVar2 = *pbVar5;
+    pbVar5 = pbVar5 + 1;
+    if (lVar8 == 0) goto LAB_141d20675;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar4 = bVar1 + 0x20;
+      uVar3 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar4 = (uint)bVar1;
+        uVar3 = (uint)bVar1;
       }
-      uVar6 = bVar2 + 0x20;
+      uVar4 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar6 = (uint)bVar2;
+        uVar4 = (uint)bVar2;
       }
-      if (uVar4 != uVar6) break;
+      if (uVar3 != uVar4) break;
     }
-    lVar10 = lVar10 + -1;
-    if (uVar4 == 0) {
+    lVar8 = lVar8 + -1;
+    if (uVar3 == 0) {
 LAB_141d20675:
-      *param_2 = iVar9;
-      CG_ModPrvLoadAnimations(pcVar5);
+      *currentIndex = iVar7;
+      CG_ModPrvLoadAnimations(animationFilename);
       return;
     }
   } while( true );
-  iVar9 = iVar9 + 1;
-  lVar12 = lVar12 + 8;
-  if (g_mdlprv.system.animCount <= iVar9) goto LAB_141d2069f;
+  iVar7 = iVar7 + 1;
+  lVar10 = lVar10 + 8;
+  if (g_mdlprv.system.animCount <= iVar7) goto LAB_141d2069f;
   goto LAB_141d205a8;
 }
 
@@ -2442,7 +2444,7 @@ void __cdecl CG_ModelPreviewerPauseAnim(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerStepAnim(float param_1)
+void __cdecl CG_ModelPreviewerStepAnim(float deltaTime)
 
 {
   undefined1 in_register_00001204 [60];
@@ -2450,7 +2452,7 @@ void __cdecl CG_ModelPreviewerStepAnim(float param_1)
   undefined1 auVar2 [16];
   
   auVar1._4_60_ = in_register_00001204;
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = deltaTime;
   if ((g_mdlprv.model.currentObj != (DObj *)0x0) &&
      ((-1 < g_mdlprv.anim.fromCurrentIndex || (-1 < g_mdlprv.anim.toCurrentIndex)))) {
     auVar2._0_12_ = ZEXT812(0);
@@ -2523,16 +2525,16 @@ void __cdecl _dynamic_initializer_for__g_buttons__(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl MdlPrvPrintHelpLine(ScreenPlacement *param_1,ButtonNames param_2,float param_3)
+int __cdecl MdlPrvPrintHelpLine(ScreenPlacement *scrPlace,ButtonNames idx,float vPos)
 
 {
   int iVar1;
-  float fVar2;
+  float xScale;
   
-  fVar2 = 0.8;
-  CG_DrawDevString(param_1,0.0,param_3,0.8,0.8,g_buttons[(int)param_2].name,
-                   &g_buttons[(int)param_2].nameColor,5,cls.smallDevFont);
-  iVar1 = CG_DrawDevString(param_1,50.0,param_3,fVar2,fVar2,g_buttons[(int)param_2].desc,
+  xScale = 0.8;
+  CG_DrawDevString(scrPlace,0.0,vPos,0.8,0.8,g_buttons[(int)idx].name,&g_buttons[(int)idx].nameColor
+                   ,5,cls.smallDevFont);
+  iVar1 = CG_DrawDevString(scrPlace,50.0,vPos,xScale,xScale,g_buttons[(int)idx].desc,
                            &colorWhiteFaded,5,cls.smallDevFont);
   return iVar1;
 }
@@ -2542,8 +2544,8 @@ int __cdecl MdlPrvPrintHelpLine(ScreenPlacement *param_1,ButtonNames param_2,flo
 
 void __cdecl
 std::_Pop_heap_hole_by_index<char_const_*_*,char_const_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-          (char **param_1,long64 param_2,long64 param_3,char **param_4,
-          _func___cdecl_bool_char_ptr_char_ptr *param_5)
+          (char **_First,long64 _Hole,long64 _Bottom,char **_Val,
+          _func___cdecl_bool_char_ptr_char_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -2552,35 +2554,35 @@ std::_Pop_heap_hole_by_index<char_const_*_*,char_const_*,bool_(__cdecl*)(char_co
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)(param_1[lVar5],param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)(_First[lVar5],_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)(param_1[lVar4],*param_4);
+      bVar2 = (*_Pred)(_First[lVar4],*_Val);
       if (!bVar2) goto LAB_141d1f868;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_141d1f868:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -2623,19 +2625,19 @@ LAB_141d1f868:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl MdlPrvDrawOverlayGamepad(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl MdlPrvDrawOverlayGamepad(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   int iVar1;
   cg_t *pcVar2;
   char *pcVar3;
   longlong lVar4;
-  ButtonNames BVar5;
-  vec3_t *pvVar6;
+  ButtonNames idx;
+  vec3_t *pvVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  float x;
+  float y;
   vec3_t local_78;
   vec3_t local_68;
   undefined8 local_58;
@@ -2648,109 +2650,109 @@ void __cdecl MdlPrvDrawOverlayGamepad(LocalClientNum_t param_1,ScreenPlacement *
     return;
   }
   if ((modPrvDrawDistanceToModel->current).enabled != false) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_68);
     RefdefView_GetOrg(&(pcVar2->refdef).view,&local_78);
     pcVar3 = va("Distance to Model: %.0f");
-    CG_DrawSmallDevStringColor(param_2,500.0,400.0,pcVar3,&colorWhiteFaded,7);
-    pvVar6 = &local_78;
+    CG_DrawSmallDevStringColor(scrPlace,500.0,400.0,pcVar3,&colorWhiteFaded,7);
+    pvVar5 = &local_78;
     for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-      *(undefined1 *)pvVar6 = 0;
-      pvVar6 = (vec3_t *)((longlong)pvVar6 + 1);
+      *(undefined1 *)pvVar5 = 0;
+      pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
     }
-    pvVar6 = &local_68;
+    pvVar5 = &local_68;
     for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
-      *(undefined1 *)pvVar6 = 0;
-      pvVar6 = (vec3_t *)((longlong)pvVar6 + 1);
+      *(undefined1 *)pvVar5 = 0;
+      pvVar5 = (vec3_t *)((longlong)pvVar5 + 1);
     }
   }
   if (g_mdlprv.system.walkaboutActive != false) {
-    CG_DrawSmallDevStringColor(param_2,300.0,0.0,"Walkabout Mode",&colorRed,7);
-    fVar7 = 20.0;
-    BVar5 = BTN_WALKABOUT_EXIT;
+    CG_DrawSmallDevStringColor(scrPlace,300.0,0.0,"Walkabout Mode",&colorRed,7);
+    fVar6 = 20.0;
+    idx = BTN_WALKABOUT_EXIT;
     goto LAB_141d27408;
   }
-  fVar9 = 300.0;
+  x = 300.0;
   pcVar3 = "Freelook Mode";
   if (g_mdlprv.system.uiModeGPad != MDLPRVMODE_FREE) {
     pcVar3 = "Focused Mode";
   }
-  iVar1 = CG_DrawSmallDevStringColor(param_2,300.0,0.0,pcVar3,&colorRed,7);
-  fVar8 = 0.75;
-  fVar10 = (float)iVar1 * 0.75;
-  iVar1 = MdlPrvPrintHelpLine(param_2,BTN_MODESWITCH,20.0);
-  fVar7 = (float)iVar1 * fVar8 + 20.0;
-  iVar1 = MdlPrvPrintHelpLine(param_2,BTN_DROPMDL,fVar7);
-  fVar7 = fVar7 + (float)iVar1 * fVar8;
-  iVar1 = MdlPrvPrintHelpLine(param_2,BTN_WALKABOUT_ENTER,fVar7);
-  fVar7 = fVar7 + (float)iVar1 * fVar8;
+  iVar1 = CG_DrawSmallDevStringColor(scrPlace,300.0,0.0,pcVar3,&colorRed,7);
+  fVar7 = 0.75;
+  y = (float)iVar1 * 0.75;
+  iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_MODESWITCH,20.0);
+  fVar6 = (float)iVar1 * fVar7 + 20.0;
+  iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_DROPMDL,fVar6);
+  fVar6 = fVar6 + (float)iVar1 * fVar7;
+  iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_WALKABOUT_ENTER,fVar6);
+  fVar6 = fVar6 + (float)iVar1 * fVar7;
   if (g_mdlprv.system.uiModeGPad == MDLPRVMODE_FREE) {
     if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_SLOW) {
       pcVar3 = "Move Slow";
 LAB_141d27133:
-      CG_DrawSmallDevStringColor(param_2,315.0,fVar10,pcVar3,&colorWhiteFaded,7);
+      CG_DrawSmallDevStringColor(scrPlace,315.0,y,pcVar3,&colorWhiteFaded,7);
     }
     else if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_FAST) {
       pcVar3 = "Move Fast";
       goto LAB_141d27133;
     }
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FREE_DROPFRONT,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FREE_DROPPOS,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FREE_TOGGLEMOVESPEED,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FREE_UP,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FREE_DOWN,fVar7);
-    BVar5 = BTN_FREE_UPDOWN;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FREE_DROPFRONT,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FREE_DROPPOS,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FREE_TOGGLEMOVESPEED,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FREE_UP,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FREE_DOWN,fVar6);
+    idx = BTN_FREE_UPDOWN;
   }
   else {
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_TOGGLEMOV,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_TOGGLEROT,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
-    iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_TOGGLEFOCALMOVE,fVar7);
-    fVar7 = fVar7 + (float)iVar1 * fVar8;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_TOGGLEMOV,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_TOGGLEROT,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
+    iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_TOGGLEFOCALMOVE,fVar6);
+    fVar6 = fVar6 + (float)iVar1 * fVar7;
     if (g_mdlprv.system.focusedMode == FOCUSEDMODE_MODELMOVE) {
-      CG_DrawSmallDevStringColor(param_2,fVar9,fVar10,"Model Move",&colorWhiteFaded,7);
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_MMOV_2D,fVar7);
-      BVar5 = BTN_FOCUS_MMOV_UPDOWN;
+      CG_DrawSmallDevStringColor(scrPlace,x,y,"Model Move",&colorWhiteFaded,7);
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_MMOV_2D,fVar6);
+      idx = BTN_FOCUS_MMOV_UPDOWN;
     }
     else if (g_mdlprv.system.focusedMode == FOCUSEDMODE_MODELROTATE) {
       pcVar3 = "Model Rotate";
       if (g_mdlprv.system.modelRotCamMode != MROTCAMMODE_STATIC) {
         pcVar3 = "Model Rotate (with camera)";
       }
-      CG_DrawSmallDevStringColor(param_2,fVar9,fVar10,pcVar3,&colorWhiteFaded,7);
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_MROT_TOGGLECAM,fVar7);
-      fVar7 = fVar7 + (float)iVar1 * fVar8;
+      CG_DrawSmallDevStringColor(scrPlace,x,y,pcVar3,&colorWhiteFaded,7);
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_MROT_TOGGLECAM,fVar6);
+      fVar6 = fVar6 + (float)iVar1 * fVar7;
       if (g_mdlprv.system.modelRotCamMode == MROTCAMMODE_STATIC) {
-        iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_MROT_PITCHROLL,fVar7);
-        fVar7 = fVar7 + (float)iVar1 * fVar8;
+        iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_MROT_PITCHROLL,fVar6);
+        fVar6 = fVar6 + (float)iVar1 * fVar7;
       }
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_MROT_YAW,fVar7);
-      BVar5 = BTN_FOCUS_MROT_RESET;
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_MROT_YAW,fVar6);
+      idx = BTN_FOCUS_MROT_RESET;
     }
     else if (g_mdlprv.system.focusedMode == FOCUSEDMODE_CAMERA) {
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_DEFAULT_CLONEMODEL,fVar7);
-      fVar7 = fVar7 + (float)iVar1 * fVar8;
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_DEFAULT_CLEARCLONES,fVar7);
-      fVar7 = fVar7 + (float)iVar1 * fVar8;
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_DEFAULT_ZOOM,fVar7);
-      BVar5 = BTN_FOCUS_DEFAULT_ORBIT;
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_DEFAULT_CLONEMODEL,fVar6);
+      fVar6 = fVar6 + (float)iVar1 * fVar7;
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_DEFAULT_CLEARCLONES,fVar6);
+      fVar6 = fVar6 + (float)iVar1 * fVar7;
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_DEFAULT_ZOOM,fVar6);
+      idx = BTN_FOCUS_DEFAULT_ORBIT;
     }
     else {
-      CG_DrawSmallDevStringColor(param_2,fVar9,fVar10,"Focus Move",&colorWhiteFaded,7);
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_FOCALMOVE_2D,fVar7);
-      fVar7 = fVar7 + (float)iVar1 * fVar8;
-      iVar1 = MdlPrvPrintHelpLine(param_2,BTN_FOCUS_FOCALMOVE_UPDOWN,fVar7);
-      BVar5 = BTN_FOCUS_FOCALMOVE_RESET;
+      CG_DrawSmallDevStringColor(scrPlace,x,y,"Focus Move",&colorWhiteFaded,7);
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_FOCALMOVE_2D,fVar6);
+      fVar6 = fVar6 + (float)iVar1 * fVar7;
+      iVar1 = MdlPrvPrintHelpLine(scrPlace,BTN_FOCUS_FOCALMOVE_UPDOWN,fVar6);
+      idx = BTN_FOCUS_FOCALMOVE_RESET;
     }
   }
-  fVar7 = fVar7 + (float)iVar1 * fVar8;
+  fVar6 = fVar6 + (float)iVar1 * fVar7;
 LAB_141d27408:
-  MdlPrvPrintHelpLine(param_2,BVar5,fVar7);
+  MdlPrvPrintHelpLine(scrPlace,idx,fVar6);
   return;
 }
 
@@ -2759,15 +2761,15 @@ LAB_141d27408:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerDrawInfo(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl CG_ModelPreviewerDrawInfo(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
-  if (param_2 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0xcfe,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  MdlPrvDrawOverlayGamepad(param_1,param_2);
+  MdlPrvDrawOverlayGamepad(localClientNum,scrPlace);
   return;
 }
 
@@ -2792,7 +2794,7 @@ void __cdecl CG_ModelPreviewerDrawInfo(LocalClientNum_t param_1,ScreenPlacement 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerZoomCamera(float param_1,float param_2)
+void __cdecl CG_ModelPreviewerZoomCamera(float dx,float dy)
 
 {
   undefined1 in_register_00001204 [60];
@@ -2803,13 +2805,13 @@ void __cdecl CG_ModelPreviewerZoomCamera(float param_1,float param_2)
   undefined1 auVar4 [16];
   
   auVar2._4_60_ = in_register_00001244;
-  auVar2._0_4_ = param_2;
+  auVar2._0_4_ = dy;
   auVar1._4_60_ = in_register_00001204;
-  auVar1._0_4_ = param_1;
-  auVar4._0_8_ = CONCAT44(in_register_00001244._0_4_,param_2) & 0x7fffffff7fffffff;
+  auVar1._0_4_ = dx;
+  auVar4._0_8_ = CONCAT44(in_register_00001244._0_4_,dy) & 0x7fffffff7fffffff;
   auVar4._8_4_ = in_register_00001244._4_4_ & 0x7fffffff;
   auVar4._12_4_ = in_register_00001244._8_4_ & 0x7fffffff;
-  auVar3._0_8_ = CONCAT44(in_register_00001204._0_4_,param_1) & 0x7fffffff7fffffff;
+  auVar3._0_8_ = CONCAT44(in_register_00001204._0_4_,dx) & 0x7fffffff7fffffff;
   auVar3._8_4_ = in_register_00001204._4_4_ & 0x7fffffff;
   auVar3._12_4_ = in_register_00001204._8_4_ & 0x7fffffff;
   auVar3 = vcmpss_avx(auVar3,auVar4,1);
@@ -2873,7 +2875,7 @@ void __cdecl CG_ModelPreviewerZoomCamera(float param_1,float param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t localClientNum,int dx,int dy)
 
 {
   undefined1 auVar1 [16];
@@ -2881,13 +2883,13 @@ void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int par
   int iVar3;
   cg_t *pcVar4;
   longlong lVar5;
-  dvar_t *pdVar6;
-  vec3_t *pvVar7;
-  undefined4 uVar8;
-  undefined1 auVar9 [16];
-  undefined4 uVar10;
-  float fVar11;
-  float fVar12;
+  dvar_t *dvar;
+  vec3_t *pvVar6;
+  undefined4 x;
+  undefined1 auVar7 [16];
+  undefined4 z;
+  float fVar8;
+  float fVar9;
   undefined1 auStack_1c8 [32];
   undefined8 local_1a8;
   vec3_t local_1a0;
@@ -2901,29 +2903,29 @@ void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int par
   
   local_1a8 = 0xfffffffffffffffe;
   local_b8 = __security_cookie ^ (ulonglong)auStack_1c8;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar4->predictedPlayerState).pm_type != 4) {
     return;
   }
-  iVar3 = CL_Keys_IsModifierKeyDown(param_1,KMOD_ALT);
+  iVar3 = CL_Keys_IsModifierKeyDown(localClientNum,KMOD_ALT);
   if (iVar3 == 0) {
     if (g_mdlprv.system.uiModePC == MOVE_MODE) {
-      iVar3 = CL_Keys_IsKeyDown(param_1,0xbb);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbb);
       if (iVar3 == 0) {
         return;
       }
-      fVar11 = (float)param_2 * -0.1;
-      fVar12 = (float)param_3 * -0.1;
+      fVar8 = (float)dx * -0.1;
+      fVar9 = (float)dy * -0.1;
       Dvar_SetVec3_Internal
                 (modPrvOrigin,
-                 fVar12 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x18) +
-                 fVar11 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0xc) +
+                 fVar9 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x18) +
+                 fVar8 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0xc) +
                  (modPrvOrigin->current).value,
-                 fVar12 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x1c) +
-                 fVar11 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x10) +
+                 fVar9 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x1c) +
+                 fVar8 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x10) +
                  *(float *)((longlong)&modPrvOrigin->current + 4),
-                 fVar12 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x20) +
-                 fVar11 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x14) +
+                 fVar9 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x20) +
+                 fVar8 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x14) +
                  *(float *)((longlong)&modPrvOrigin->current + 8));
       local_1a0.v[0] = g_mdlprv.model.initialOrigin.v[0] + (modPrvOrigin->current).value;
       local_1a0.v[1] =
@@ -2931,24 +2933,24 @@ void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int par
       local_1a0.v[2] =
            g_mdlprv.model.initialOrigin.v[2] + *(float *)((longlong)&modPrvOrigin->current + 8);
       GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_1a0);
-      pvVar7 = &local_1a0;
+      pvVar6 = &local_1a0;
       for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *(undefined1 *)pvVar7 = 0;
-        pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+        *(undefined1 *)pvVar6 = 0;
+        pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
       }
       return;
     }
     if (g_mdlprv.system.uiModePC != ROTATE_MODE) {
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,0xbb);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbb);
     if (iVar3 == 0) {
-      iVar3 = CL_Keys_IsKeyDown(param_1,0xbc);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbc);
       if (iVar3 == 0) {
         return;
       }
       local_1a0.v[0] = 0.0;
-      local_1a0.v[1] = (float)param_2 * 0.3;
+      local_1a0.v[1] = (float)dx * 0.3;
       local_1a0.v[2] = 0.0;
       AnglesToAxis(&local_1a0,&local_130);
       local_190 = g_mdlprv.model.currentEntity.placement.placement.quat;
@@ -2957,9 +2959,9 @@ void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int par
       AxisCopy(&local_158,&local_180);
     }
     else {
-      local_1a0.v[0] = (float)param_3 * -0.1;
+      local_1a0.v[0] = (float)dy * -0.1;
       local_1a0.v[1] = 0.0;
-      local_1a0.v[2] = (float)param_2 * 0.1;
+      local_1a0.v[2] = (float)dx * 0.1;
       AnglesToAxis(&local_1a0,&local_e0);
       MatrixTranspose(&(pcVar4->refdef).view.axis,&local_108);
       local_190 = g_mdlprv.model.currentEntity.placement.placement.quat;
@@ -2971,62 +2973,60 @@ void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int par
     AxisToQuat(&local_180,&local_190);
     g_mdlprv.model.currentEntity.placement.placement.quat = local_190;
     AxisToAngles(&local_180,&local_1a0);
-    fVar11 = local_1a0.v[1] * 0.0027777778 + 0.5;
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar11 + 0.5)),1);
-    fVar11 = (fVar11 - auVar1._0_4_) * 360.0;
-    pdVar6 = modPrvRotationAngles;
-    uVar8 = local_1a0.v[0];
-    uVar10 = local_1a0.v[2];
-    local_1a0.v[1] = fVar11;
+    fVar8 = local_1a0.v[1] * 0.0027777778 + 0.5;
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 + 0.5)),1);
+    fVar8 = (fVar8 - auVar1._0_4_) * 360.0;
+    dvar = modPrvRotationAngles;
+    x = local_1a0.v[0];
+    z = local_1a0.v[2];
+    local_1a0.v[1] = fVar8;
   }
   else {
-    iVar3 = CL_Keys_IsKeyDown(param_1,0xbb);
-    fVar11 = (float)param_3;
-    fVar12 = (float)param_2;
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbb);
+    fVar8 = (float)dy;
+    fVar9 = (float)dx;
     if (iVar3 != 0) {
-      g_mdlprv.viewer.vertical = fVar11 * -0.1 + g_mdlprv.viewer.vertical;
-      g_mdlprv.viewer.horizontal = fVar12 * -0.1 + g_mdlprv.viewer.horizontal;
+      g_mdlprv.viewer.vertical = fVar8 * -0.1 + g_mdlprv.viewer.vertical;
+      g_mdlprv.viewer.horizontal = fVar9 * -0.1 + g_mdlprv.viewer.horizontal;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,0xbc);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbc);
     if (iVar3 != 0) {
-      CG_ModelPreviewerZoomCamera(fVar12,fVar11);
+      CG_ModelPreviewerZoomCamera(fVar9,fVar8);
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,0xbd);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,0xbd);
     if (iVar3 == 0) {
       return;
     }
     AnglesToAxis(&pcVar4->refdefViewAngles,&local_180);
-    fVar12 = fVar12 * g_mdlprv.viewer.centerRadius * 0.0012;
-    fVar2 = fVar11 * g_mdlprv.viewer.centerRadius * 0.0012;
-    auVar9 = ZEXT416((uint)SQRT((float)local_180._12_4_ * (float)local_180._12_4_ +
+    fVar9 = fVar9 * g_mdlprv.viewer.centerRadius * 0.0012;
+    fVar2 = fVar8 * g_mdlprv.viewer.centerRadius * 0.0012;
+    auVar7 = ZEXT416((uint)SQRT((float)local_180._12_4_ * (float)local_180._12_4_ +
                                 (float)local_180._16_4_ * (float)local_180._16_4_ +
                                 (float)local_180._20_4_ * (float)local_180._20_4_));
-    auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-    fVar11 = 1.0 / auVar1._0_4_;
-    local_180._12_4_ = (float)local_180._12_4_ * fVar11;
-    local_180._16_4_ = (float)local_180._16_4_ * fVar11;
-    local_180._20_4_ = (float)local_180._20_4_ * fVar11;
-    auVar9 = ZEXT416((uint)SQRT((float)local_180._24_4_ * (float)local_180._24_4_ +
+    auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    fVar8 = 1.0 / auVar1._0_4_;
+    local_180._12_4_ = (float)local_180._12_4_ * fVar8;
+    local_180._16_4_ = (float)local_180._16_4_ * fVar8;
+    local_180._20_4_ = (float)local_180._20_4_ * fVar8;
+    auVar7 = ZEXT416((uint)SQRT((float)local_180._24_4_ * (float)local_180._24_4_ +
                                 (float)local_180._28_4_ * (float)local_180._28_4_ +
                                 (float)local_180._32_4_ * (float)local_180._32_4_));
-    auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-    auVar1 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-    fVar11 = 1.0 / auVar1._0_4_;
-    local_180._24_4_ = (float)local_180._24_4_ * fVar11;
-    local_180._28_4_ = (float)local_180._28_4_ * fVar11;
-    local_180._32_4_ = (float)local_180._32_4_ * fVar11;
-    fVar11 = (float)local_180._16_4_ * fVar12 +
-             *(float *)((longlong)&modPrvCenterOffset->current + 4) +
-             (float)local_180._28_4_ * fVar2;
-    pdVar6 = modPrvCenterOffset;
-    uVar8 = (float)local_180._12_4_ * fVar12 + (modPrvCenterOffset->current).value +
-            (float)local_180._24_4_ * fVar2;
-    uVar10 = (float)local_180._20_4_ * fVar12 +
-             *(float *)((longlong)&modPrvCenterOffset->current + 8) +
-             (float)local_180._32_4_ * fVar2;
+    auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    fVar8 = 1.0 / auVar1._0_4_;
+    local_180._24_4_ = (float)local_180._24_4_ * fVar8;
+    local_180._28_4_ = (float)local_180._28_4_ * fVar8;
+    local_180._32_4_ = (float)local_180._32_4_ * fVar8;
+    fVar8 = (float)local_180._16_4_ * fVar9 + *(float *)((longlong)&modPrvCenterOffset->current + 4)
+            + (float)local_180._28_4_ * fVar2;
+    dvar = modPrvCenterOffset;
+    x = (float)local_180._12_4_ * fVar9 + (modPrvCenterOffset->current).value +
+        (float)local_180._24_4_ * fVar2;
+    z = (float)local_180._20_4_ * fVar9 + *(float *)((longlong)&modPrvCenterOffset->current + 8) +
+        (float)local_180._32_4_ * fVar2;
   }
-  Dvar_SetVec3_Internal(pdVar6,(float)uVar8,fVar11,(float)uVar10);
+  Dvar_SetVec3_Internal(dvar,(float)x,fVar8,(float)z);
   return;
 }
 
@@ -3049,20 +3049,20 @@ void __cdecl CG_ModelPreviewerHandleMouseEvents(LocalClientNum_t param_1,int par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl MdlPrvModelOriginOffset(float param_1,float param_2,float param_3)
+void __cdecl MdlPrvModelOriginOffset(float dx,float dy,float dz)
 
 {
   longlong lVar1;
   vec3_t *pvVar2;
   vec3_t local_50 [6];
   
-  g_mdlprv.model.initialOrigin.v[0] = param_1 + g_mdlprv.model.initialOrigin.v[0];
-  g_mdlprv.model.initialOrigin.v[1] = param_2 + g_mdlprv.model.initialOrigin.v[1];
-  g_mdlprv.model.initialOrigin.v[2] = param_3 + g_mdlprv.model.initialOrigin.v[2];
+  g_mdlprv.model.initialOrigin.v[0] = dx + g_mdlprv.model.initialOrigin.v[0];
+  g_mdlprv.model.initialOrigin.v[1] = dy + g_mdlprv.model.initialOrigin.v[1];
+  g_mdlprv.model.initialOrigin.v[2] = dz + g_mdlprv.model.initialOrigin.v[2];
   GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,local_50);
-  local_50[0]._0_4_ = param_1 + (float)local_50[0]._0_4_;
-  local_50[0]._4_4_ = param_2 + (float)local_50[0]._4_4_;
-  local_50[0]._8_4_ = param_3 + (float)local_50[0]._8_4_;
+  local_50[0]._0_4_ = dx + (float)local_50[0]._0_4_;
+  local_50[0]._4_4_ = dy + (float)local_50[0]._4_4_;
+  local_50[0]._8_4_ = dz + (float)local_50[0]._8_4_;
   GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,local_50);
   pvVar2 = local_50;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
@@ -3094,7 +3094,7 @@ void __cdecl MdlPrvModelOriginOffset(float param_1,float param_2,float param_3)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl MdlPrvSpin_(uint param_1,float param_2)
+void __cdecl MdlPrvSpin_(uint yprIdx,float deg)
 
 {
   float fVar1;
@@ -3112,14 +3112,14 @@ void __cdecl MdlPrvSpin_(uint param_1,float param_2)
   local_d8.v[0] = 0.0;
   local_d8.v[1] = 0.0;
   local_d8.v[2] = 0.0;
-  if (2 < param_1) {
+  if (2 < yprIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  *(float *)((longlong)&local_d8 + (longlong)(int)param_1 * 4) = param_2;
+  *(float *)((longlong)&local_d8 + (longlong)(int)yprIdx * 4) = deg;
   AnglesToAxis(&local_d8,&local_90);
   local_c8 = g_mdlprv.model.currentEntity.placement.placement.quat;
   UnitQuatToAxis(&local_c8,&local_b8);
@@ -3167,7 +3167,7 @@ void __cdecl MdlPrvSpin_(uint param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl MdlPrvSpinYawOffset(float param_1)
+void __cdecl MdlPrvSpinYawOffset(float deg)
 
 {
   undefined1 auVar1 [16];
@@ -3189,8 +3189,8 @@ void __cdecl MdlPrvSpinYawOffset(float param_1)
   local_e8.v[0] = 0.0;
   local_e8.v[1] = 0.0;
   local_e8.v[2] = 0.0;
-  MdlPrvSpin_(1,param_1);
-  local_e8.v[1] = -param_1;
+  MdlPrvSpin_(1,deg);
+  local_e8.v[1] = -deg;
   AnglesToAxis(&local_e8,&local_c8);
   fVar7 = (modPrvCenterOffset->current).value;
   fVar6 = *(float *)((longlong)&modPrvCenterOffset->current + 4);
@@ -3258,7 +3258,7 @@ void __cdecl MdlPrvSpinYawOffset(float param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl MdlPrvFreeMoveVertical(cg_t *param_1,float param_2)
+void __cdecl MdlPrvFreeMoveVertical(cg_t *cgGlob,float dz)
 
 {
   undefined1 auStack_78 [32];
@@ -3268,13 +3268,10 @@ void __cdecl MdlPrvFreeMoveVertical(cg_t *param_1,float param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  AngleVectors(&param_1->refdefViewAngles,&local_38,&local_48,&local_58);
-  g_mdlprv.viewer.freeModeOrigin.v[0] =
-       param_2 * local_58.v[0] + g_mdlprv.viewer.freeModeOrigin.v[0];
-  g_mdlprv.viewer.freeModeOrigin.v[1] =
-       param_2 * local_58.v[1] + g_mdlprv.viewer.freeModeOrigin.v[1];
-  g_mdlprv.viewer.freeModeOrigin.v[2] =
-       param_2 * local_58.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2];
+  AngleVectors(&cgGlob->refdefViewAngles,&local_38,&local_48,&local_58);
+  g_mdlprv.viewer.freeModeOrigin.v[0] = dz * local_58.v[0] + g_mdlprv.viewer.freeModeOrigin.v[0];
+  g_mdlprv.viewer.freeModeOrigin.v[1] = dz * local_58.v[1] + g_mdlprv.viewer.freeModeOrigin.v[1];
+  g_mdlprv.viewer.freeModeOrigin.v[2] = dz * local_58.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2];
   return;
 }
 
@@ -3298,14 +3295,14 @@ void __cdecl MdlPrvFreeMoveVertical(cg_t *param_1,float param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl MdlPrvFreePlaceModel(vec3_t *param_1)
+void __cdecl MdlPrvFreePlaceModel(vec3_t *pos)
 
 {
   Dvar_SetVec3_Internal(modPrvOrigin,0.0,0.0,0.0);
-  g_mdlprv.model.initialOrigin.v[0] = param_1->v[0];
-  g_mdlprv.model.initialOrigin.v[1] = param_1->v[1];
-  g_mdlprv.model.initialOrigin.v[2] = param_1->v[2];
-  GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,param_1);
+  g_mdlprv.model.initialOrigin.v[0] = pos->v[0];
+  g_mdlprv.model.initialOrigin.v[1] = pos->v[1];
+  g_mdlprv.model.initialOrigin.v[2] = pos->v[2];
+  GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,pos);
   return;
 }
 
@@ -3378,14 +3375,14 @@ void __cdecl MdlPrvCloneClearAll(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl MdlPrvCloneModel(cg_t *param_1)
+void __cdecl MdlPrvCloneModel(cg_t *cgGlob)
 
 {
-  char *pcVar1;
-  DObj *pDVar2;
-  longlong lVar3;
-  GfxSceneEntity *_Dst;
-  vec3_t *pvVar4;
+  char *obj;
+  DObj *obj_00;
+  longlong lVar1;
+  GfxSceneEntity *sceneEnt;
+  vec3_t *pvVar2;
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -3403,41 +3400,41 @@ void __cdecl MdlPrvCloneModel(cg_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0xf09,
                        ASSERT_TYPE_ASSERT,"(g_mdlprv.model.cloneNextIdx < CLONES_COUNT)","%s");
   }
-  lVar3 = (longlong)g_mdlprv.model.cloneNextIdx;
-  _Dst = &g_mdlprv.model.clones[lVar3].ent;
-  pDVar2 = g_mdlprv.model.clones[lVar3].obj;
-  if (pDVar2 != (DObj *)0x0) {
-    DObjFree(pDVar2);
-    g_mdlprv.model.clones[lVar3].obj = (DObj *)0x0;
+  lVar1 = (longlong)g_mdlprv.model.cloneNextIdx;
+  sceneEnt = &g_mdlprv.model.clones[lVar1].ent;
+  obj_00 = g_mdlprv.model.clones[lVar1].obj;
+  if (obj_00 != (DObj *)0x0) {
+    DObjFree(obj_00);
+    g_mdlprv.model.clones[lVar1].obj = (DObj *)0x0;
   }
   DObjGetTree(g_mdlprv.model.currentObj);
-  pcVar1 = g_mdlprv.model.clones[lVar3].objBuf;
-  DObjClone(g_mdlprv.model.currentObj,pcVar1);
-  g_mdlprv.model.clones[lVar3].obj = (DObj *)pcVar1;
-  DObjSetTree((DObj *)pcVar1,(XAnimTree *)0x0);
+  obj = g_mdlprv.model.clones[lVar1].objBuf;
+  DObjClone(g_mdlprv.model.currentObj,obj);
+  g_mdlprv.model.clones[lVar1].obj = (DObj *)obj;
+  DObjSetTree((DObj *)obj,(XAnimTree *)0x0);
   GfxSceneEntity_GetLightingOrigin(&g_mdlprv.model.currentEntity,&local_58);
   GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_68);
   GfxSceneEntity_GetPrevPlacementOrigin(&g_mdlprv.model.currentEntity,&local_78);
-  memcpy(_Dst,&g_mdlprv.model.currentEntity,0x590);
-  GfxSceneEntity_SetLightingOrigin(_Dst,&local_58);
-  GfxSceneEntity_SetPlacementOrigin(_Dst,&local_68);
-  GfxSceneEntity_SetPrevPlacementOrigin(_Dst,&local_78);
-  pvVar4 = &local_78;
-  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-    *(undefined1 *)pvVar4 = 0;
-    pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
+  memcpy(sceneEnt,&g_mdlprv.model.currentEntity,0x590);
+  GfxSceneEntity_SetLightingOrigin(sceneEnt,&local_58);
+  GfxSceneEntity_SetPlacementOrigin(sceneEnt,&local_68);
+  GfxSceneEntity_SetPrevPlacementOrigin(sceneEnt,&local_78);
+  pvVar2 = &local_78;
+  for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
+    *(undefined1 *)pvVar2 = 0;
+    pvVar2 = (vec3_t *)((longlong)pvVar2 + 1);
   }
-  pvVar4 = &local_68;
-  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-    *(undefined1 *)pvVar4 = 0;
-    pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
+  pvVar2 = &local_68;
+  for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
+    *(undefined1 *)pvVar2 = 0;
+    pvVar2 = (vec3_t *)((longlong)pvVar2 + 1);
   }
-  pvVar4 = &local_58;
-  for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-    *(undefined1 *)pvVar4 = 0;
-    pvVar4 = (vec3_t *)((longlong)pvVar4 + 1);
+  pvVar2 = &local_58;
+  for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
+    *(undefined1 *)pvVar2 = 0;
+    pvVar2 = (vec3_t *)((longlong)pvVar2 + 1);
   }
-  AngleVectors(&param_1->refdefViewAngles,&local_20,&local_40,&local_30);
+  AngleVectors(&cgGlob->refdefViewAngles,&local_20,&local_40,&local_30);
   MdlPrvModelOriginOffset(local_40.v[0] * 16.0,local_40.v[1] * 16.0,0.0);
   g_mdlprv.model.cloneNextIdx = g_mdlprv.model.cloneNextIdx + 1;
   if (9 < (uint)g_mdlprv.model.cloneNextIdx) {
@@ -3451,29 +3448,28 @@ void __cdecl MdlPrvCloneModel(cg_t *param_1)
 
 void __cdecl
 std::_Med3_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-          (char **param_1,char **param_2,char **param_3,
-          _func___cdecl_bool_char_ptr_char_ptr *param_4)
+          (char **_First,char **_Mid,char **_Last,_func___cdecl_bool_char_ptr_char_ptr *_Pred)
 
 {
   char *pcVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(*param_2,*param_1);
+  bVar2 = (*_Pred)(*_Mid,*_First);
   if (bVar2) {
-    pcVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = pcVar1;
+    pcVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = pcVar1;
   }
-  bVar2 = (*param_4)(*param_3,*param_2);
+  bVar2 = (*_Pred)(*_Last,*_Mid);
   if (bVar2) {
-    pcVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = pcVar1;
-    bVar2 = (*param_4)(pcVar1,*param_1);
+    pcVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = pcVar1;
+    bVar2 = (*_Pred)(pcVar1,*_First);
     if (bVar2) {
-      pcVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = pcVar1;
+      pcVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = pcVar1;
     }
   }
   return;
@@ -3535,25 +3531,25 @@ std::_Med3_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
 
 void __cdecl
 MdlPrvControlsGamepad
-          (LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,float forward,float side,float pitch,float yaw)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   int iVar4;
-  cg_t *pcVar5;
-  XModel *pXVar6;
-  ulong64 uVar7;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
-  undefined4 uVar14;
-  float fVar15;
-  uint uVar16;
-  undefined1 auVar17 [16];
+  cg_t *cgGlob;
+  XModel *pXVar5;
+  ulong64 val;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float fVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined4 uVar12;
+  float fVar13;
+  uint uVar14;
+  undefined1 auVar15 [16];
   undefined1 auStackY_2e8 [32];
   vec3_t local_278;
   vec3_t local_268;
@@ -3565,28 +3561,28 @@ MdlPrvControlsGamepad
   trace_t local_208;
   char local_1a8 [256];
   ulonglong local_a8;
-  ulong64 uVar8;
-  undefined1 auVar18 [64];
+  ulong64 uVar6;
+  undefined1 auVar16 [64];
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_2e8;
   bVar1 = DevGui_IsActive();
   if (bVar1) {
     return;
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  cgGlob = CG_GetLocalClientGlobals(localClientNum);
   iVar2 = Sys_Milliseconds();
-  auVar17._0_12_ = ZEXT812(0);
-  auVar17._12_4_ = 0;
-  auVar18 = ZEXT1664(auVar17);
-  auVar13 = ZEXT416((uint)((float)pcVar5->frametime * 0.001));
-  auVar17 = vcmpss_avx(auVar13,auVar17,4);
-  auVar17 = vblendvps_avx(SUB6416(ZEXT464(0x3c75c28f),0),auVar13,auVar17);
-  fVar12 = auVar17._0_4_;
-  if ((pcVar5->predictedPlayerState).pm_type != 4) {
+  auVar15._0_12_ = ZEXT812(0);
+  auVar15._12_4_ = 0;
+  auVar16 = ZEXT1664(auVar15);
+  auVar11 = ZEXT416((uint)((float)cgGlob->frametime * 0.001));
+  auVar15 = vcmpss_avx(auVar11,auVar15,4);
+  auVar15 = vblendvps_avx(SUB6416(ZEXT464(0x3c75c28f),0),auVar11,auVar15);
+  fVar10 = auVar15._0_4_;
+  if ((cgGlob->predictedPlayerState).pm_type != 4) {
     if (g_mdlprv.system.walkaboutActive == false) {
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[3].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[3].id);
     if (iVar3 == 0) {
       return;
     }
@@ -3594,38 +3590,38 @@ MdlPrvControlsGamepad
       return;
     }
     g_mdlprv.system.buttonTimes.walkabout = iVar2;
-    RefdefView_GetOrg(&(pcVar5->refdef).view,&g_mdlprv.viewer.freeModeOrigin);
-    g_mdlprv.viewer.freeModeAngles.v[0] = (pcVar5->refdefViewAngles).v[0];
-    g_mdlprv.viewer.freeModeAngles.v[1] = (pcVar5->refdefViewAngles).v[1];
-    g_mdlprv.viewer.freeModeAngles.v[2] = (pcVar5->refdefViewAngles).v[2];
+    RefdefView_GetOrg(&(cgGlob->refdef).view,&g_mdlprv.viewer.freeModeOrigin);
+    g_mdlprv.viewer.freeModeAngles.v[0] = (cgGlob->refdefViewAngles).v[0];
+    g_mdlprv.viewer.freeModeAngles.v[1] = (cgGlob->refdefViewAngles).v[1];
+    g_mdlprv.viewer.freeModeAngles.v[2] = (cgGlob->refdefViewAngles).v[2];
     g_mdlprv.system.walkaboutActive = false;
-    SetViewerActive(param_1,true);
+    SetViewerActive(localClientNum,true);
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0].id);
   if ((iVar3 != 0) && (500 < iVar2 - g_mdlprv.system.buttonTimes.mode)) {
     g_mdlprv.system.uiModeGPad = (uint)(g_mdlprv.system.uiModeGPad != MDLPRVMODE_FREE);
     g_mdlprv.system.buttonTimes.mode = iVar2;
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[1].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[1].id);
   if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.dropToFloor)) {
     g_mdlprv.system.buttonTimes.dropToFloor = iVar2;
-    pXVar6 = DObjGetModel(g_mdlprv.model.currentObj,0);
-    local_248 = (pXVar6->bounds).halfSize.v[1];
-    local_244 = (pXVar6->bounds).halfSize.v[2];
-    local_258 = (vec4_t)*(vec4_t *)&pXVar6->bounds;
+    pXVar5 = DObjGetModel(g_mdlprv.model.currentObj,0);
+    local_248 = (pXVar5->bounds).halfSize.v[1];
+    local_244 = (pXVar5->bounds).halfSize.v[2];
+    local_258 = (vec4_t)*(vec4_t *)&pXVar5->bounds;
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_268);
-    uVar14 = 0x40a00000;
+    uVar12 = 0x40a00000;
     local_268.v[2] = local_268.v[2] - ((local_258.v[2] - local_244) - 5.0);
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_278);
-    fVar12 = -3000.0;
+    fVar10 = -3000.0;
     local_278.v[2] = local_278.v[2] + -3000.0;
     local_258 = (vec4_t)(ZEXT816(0x40a0000000000000) << 0x40);
-    local_248 = (float)uVar14;
-    local_244 = (float)uVar14;
+    local_248 = (float)uVar12;
+    local_244 = (float)uVar12;
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_208,&local_268,&local_278,
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&local_208,&local_268,&local_278,
                (Bounds *)&local_258._s_1,-1,0,1,0,(uchar *)0x0,All);
     if (local_208.allsolid != false) {
       return;
@@ -3633,76 +3629,78 @@ MdlPrvControlsGamepad
     if (local_208.fraction == 1.0) {
       return;
     }
-    MdlPrvModelOriginOffset(0.0,0.0,local_208.fraction * fVar12);
+    MdlPrvModelOriginOffset(0.0,0.0,local_208.fraction * fVar10);
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[2].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[2].id);
   if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.walkabout)) {
     g_mdlprv.system.walkaboutActive = true;
     g_mdlprv.system.buttonTimes.walkabout = iVar2;
-    SetViewerActive(param_1,false);
-    RefdefView_GetOrg(&(pcVar5->refdef).view,&local_278);
+    SetViewerActive(localClientNum,false);
+    RefdefView_GetOrg(&(cgGlob->refdef).view,&local_278);
     Com_sprintf(local_1a8,0x100,"setviewpos %f %f %f %f\n");
     Sys_EnterCriticalSection(CRITSECT_CBUF);
-    uVar8 = 0xffffffffffffffff;
+    uVar6 = 0xffffffffffffffff;
     do {
-      uVar7 = uVar8 + 1;
-      lVar9 = uVar8 + 1;
-      uVar8 = uVar7;
-    } while (local_1a8[lVar9] != '\0');
-    iVar3 = truncate_cast<int,unsigned___int64>(uVar7);
+      val = uVar6 + 1;
+      lVar7 = uVar6 + 1;
+      uVar6 = val;
+    } while (local_1a8[lVar7] != '\0');
+    iVar3 = truncate_cast<int,unsigned___int64>(val);
     iVar2 = iVar3 + 1;
-    if (s_cmd_textArray[(int)param_1].maxsize < s_cmd_textArray[(int)param_1].cmdsize + iVar2) {
+    if (s_cmd_textArray[(int)localClientNum].maxsize <
+        s_cmd_textArray[(int)localClientNum].cmdsize + iVar2) {
       Com_PrintError(1,"Cbuf_InsertText overflowed\n");
     }
     else {
-      iVar4 = s_cmd_textArray[(int)param_1].cmdsize + -1;
-      lVar9 = (longlong)iVar4;
+      iVar4 = s_cmd_textArray[(int)localClientNum].cmdsize + -1;
+      lVar7 = (longlong)iVar4;
       if (-1 < iVar4) {
         do {
-          (s_cmd_textArray[(int)param_1].data + lVar9)[iVar2] =
-               s_cmd_textArray[(int)param_1].data[lVar9];
-          lVar9 = lVar9 + -1;
-        } while (-1 < lVar9);
+          (s_cmd_textArray[(int)localClientNum].data + lVar7)[iVar2] =
+               s_cmd_textArray[(int)localClientNum].data[lVar7];
+          lVar7 = lVar7 + -1;
+        } while (-1 < lVar7);
       }
-      memcpy(s_cmd_textArray[(int)param_1].data,local_1a8,(longlong)iVar3);
-      s_cmd_textArray[(int)param_1].data[(longlong)iVar2 + -1] = '\n';
-      s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar2;
+      memcpy(s_cmd_textArray[(int)localClientNum].data,local_1a8,(longlong)iVar3);
+      s_cmd_textArray[(int)localClientNum].data[(longlong)iVar2 + -1] = '\n';
+      s_cmd_textArray[(int)localClientNum].cmdsize =
+           s_cmd_textArray[(int)localClientNum].cmdsize + iVar2;
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
-    pvVar10 = &local_278;
-    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+    pvVar8 = &local_278;
+    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+      *(undefined1 *)pvVar8 = 0;
+      pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
     }
     return;
   }
   if (g_mdlprv.system.uiModeGPad != MDLPRVMODE_FREE) {
-    iVar3 = CL_Keys_IsKeyDown(param_1,0x12);
-    if ((iVar3 != 0) && (iVar3 = CL_Keys_IsKeyDown(param_1,0x13), iVar3 != 0)) {
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,0x12);
+    if ((iVar3 != 0) && (iVar3 = CL_Keys_IsKeyDown(localClientNum,0x13), iVar3 != 0)) {
       g_mdlprv.system.focusedMode = FOCUSEDMODE_FOCALMOVE;
       Dvar_SetVec3_Internal
                 (modPrvCenterOffset,(modPrvCenterOffset->current).value,
                  *(float *)((longlong)&modPrvCenterOffset->current + 4),
-                 *(float *)((longlong)&modPrvCenterOffset->current + 8) - fVar12 * 100.0 * param_4);
-      fVar15 = param_3 * fVar12 * 200.0;
-      fVar12 = param_2 * fVar12 * 200.0;
-      YawVectors((pcVar5->refdefViewAngles).v[1],&local_278,&local_268);
-      auVar13 = ZEXT416((uint)SQRT(local_278.v[0] * local_278.v[0] + local_278.v[1] * local_278.v[1]
+                 *(float *)((longlong)&modPrvCenterOffset->current + 8) - fVar10 * 100.0 * pitch);
+      fVar13 = side * fVar10 * 200.0;
+      fVar10 = forward * fVar10 * 200.0;
+      YawVectors((cgGlob->refdefViewAngles).v[1],&local_278,&local_268);
+      auVar11 = ZEXT416((uint)SQRT(local_278.v[0] * local_278.v[0] + local_278.v[1] * local_278.v[1]
                                   ));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar11 = 1.0 / auVar17._0_4_;
-      local_278.v[0] = local_278.v[0] * fVar11 * fVar12;
-      local_278.v[1] = local_278.v[1] * fVar11 * fVar12;
-      local_278.v[2] = (float)auVar18._0_4_;
-      auVar13 = ZEXT416((uint)SQRT(local_268.v[0] * local_268.v[0] + local_268.v[1] * local_268.v[1]
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar9 = 1.0 / auVar15._0_4_;
+      local_278.v[0] = local_278.v[0] * fVar9 * fVar10;
+      local_278.v[1] = local_278.v[1] * fVar9 * fVar10;
+      local_278.v[2] = (float)auVar16._0_4_;
+      auVar11 = ZEXT416((uint)SQRT(local_268.v[0] * local_268.v[0] + local_268.v[1] * local_268.v[1]
                                   ));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar12 = 1.0 / auVar17._0_4_;
-      local_268.v[0] = local_268.v[0] * fVar12 * fVar15;
-      local_268.v[1] = local_268.v[1] * fVar12 * fVar15;
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar10 = 1.0 / auVar15._0_4_;
+      local_268.v[0] = local_268.v[0] * fVar10 * fVar13;
+      local_268.v[1] = local_268.v[1] * fVar10 * fVar13;
       local_268.v[2] = local_278.v[2];
       Dvar_SetVec3_Internal
                 (modPrvCenterOffset,
@@ -3710,61 +3708,61 @@ MdlPrvControlsGamepad
                  local_278.v[1] + local_268.v[1] +
                  *(float *)((longlong)&modPrvCenterOffset->current + 4),
                  *(float *)((longlong)&modPrvCenterOffset->current + 8));
-      iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[0x19].id);
+      iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0x19].id);
       if (iVar2 == 0) {
         return;
       }
       if (g_mdlprv.model.currentIndex < 0) {
         return;
       }
-      pXVar6 = DObjGetModel(g_mdlprv.model.currentObj,0);
-      Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,(pXVar6->bounds).halfSize.v[2]);
+      pXVar5 = DObjGetModel(g_mdlprv.model.currentObj,0);
+      Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,(pXVar5->bounds).halfSize.v[2]);
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[10].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[10].id);
     if (iVar3 != 0) {
       g_mdlprv.system.focusedMode = FOCUSEDMODE_MODELMOVE;
-      MdlPrvModelOriginOffset(0.0,0.0,fVar12 * -100.0 * param_4);
-      fVar15 = param_3 * fVar12 * 200.0;
-      fVar12 = param_2 * fVar12 * 200.0;
-      YawVectors((pcVar5->refdefViewAngles).v[1],&local_278,&local_268);
-      auVar13 = ZEXT416((uint)SQRT(local_278.v[0] * local_278.v[0] + local_278.v[1] * local_278.v[1]
+      MdlPrvModelOriginOffset(0.0,0.0,fVar10 * -100.0 * pitch);
+      fVar13 = side * fVar10 * 200.0;
+      fVar10 = forward * fVar10 * 200.0;
+      YawVectors((cgGlob->refdefViewAngles).v[1],&local_278,&local_268);
+      auVar11 = ZEXT416((uint)SQRT(local_278.v[0] * local_278.v[0] + local_278.v[1] * local_278.v[1]
                                   ));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar11 = 1.0 / auVar17._0_4_;
-      local_278.v[0] = local_278.v[0] * fVar11 * fVar12;
-      local_278.v[1] = local_278.v[1] * fVar11 * fVar12;
-      local_278.v[2] = (float)auVar18._0_4_;
-      auVar13 = ZEXT416((uint)SQRT(local_268.v[0] * local_268.v[0] + local_268.v[1] * local_268.v[1]
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar9 = 1.0 / auVar15._0_4_;
+      local_278.v[0] = local_278.v[0] * fVar9 * fVar10;
+      local_278.v[1] = local_278.v[1] * fVar9 * fVar10;
+      local_278.v[2] = (float)auVar16._0_4_;
+      auVar11 = ZEXT416((uint)SQRT(local_268.v[0] * local_268.v[0] + local_268.v[1] * local_268.v[1]
                                   ));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar12 = 1.0 / auVar17._0_4_;
-      local_268.v[0] = local_268.v[0] * fVar12 * fVar15;
-      local_268.v[1] = local_268.v[1] * fVar12 * fVar15;
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar10 = 1.0 / auVar15._0_4_;
+      local_268.v[0] = local_268.v[0] * fVar10 * fVar13;
+      local_268.v[1] = local_268.v[1] * fVar10 * fVar13;
       local_268.v[2] = local_278.v[2];
       MdlPrvModelOriginOffset(local_268.v[0] + local_278.v[0],local_268.v[1] + local_278.v[1],0.0);
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0xb].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0xb].id);
     if (iVar3 != 0) {
       g_mdlprv.system.focusedMode = FOCUSEDMODE_MODELROTATE;
       if (g_mdlprv.system.modelRotCamMode == MROTCAMMODE_TRAVEL) {
-        g_mdlprv.viewer.horizontal = fVar12 * -360.0 * param_5 + g_mdlprv.viewer.horizontal;
-        MdlPrvSpinYawOffset(fVar12 * -360.0 * param_5);
+        g_mdlprv.viewer.horizontal = fVar10 * -360.0 * yaw + g_mdlprv.viewer.horizontal;
+        MdlPrvSpinYawOffset(fVar10 * -360.0 * yaw);
       }
       else {
-        MdlPrvSpin_(1,fVar12 * -360.0 * param_5);
-        fVar12 = fVar12 * -180.0;
-        MdlPrvSpin_(0,fVar12 * param_2);
-        MdlPrvSpin_(2,fVar12 * param_3);
+        MdlPrvSpin_(1,fVar10 * -360.0 * yaw);
+        fVar10 = fVar10 * -180.0;
+        MdlPrvSpin_(0,fVar10 * forward);
+        MdlPrvSpin_(2,fVar10 * side);
       }
-      iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0x16].id);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0x16].id);
       if (iVar3 != 0) {
         CG_ModPrvModelResetRotation();
       }
-      iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0x13].id);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0x13].id);
       if (iVar3 == 0) {
         return;
       }
@@ -3783,24 +3781,24 @@ MdlPrvControlsGamepad
       return;
     }
     g_mdlprv.system.focusedMode = FOCUSEDMODE_CAMERA;
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0xd].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0xd].id);
     if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.clone)) {
       g_mdlprv.system.buttonTimes.clone = iVar2;
-      MdlPrvCloneModel(pcVar5);
+      MdlPrvCloneModel(cgGlob);
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0xe].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0xe].id);
     if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.clearClones)) {
       g_mdlprv.system.buttonTimes.clearClones = iVar2;
       MdlPrvCloneClearAll();
       return;
     }
-    g_mdlprv.viewer.vertical = fVar12 * 100.0 * param_4 + g_mdlprv.viewer.vertical;
-    g_mdlprv.viewer.horizontal = fVar12 * -180.0 * param_5 + g_mdlprv.viewer.horizontal;
-    CG_ModelPreviewerZoomCamera(fVar12 * 1800.0 * param_2,0.0);
+    g_mdlprv.viewer.vertical = fVar10 * 100.0 * pitch + g_mdlprv.viewer.vertical;
+    g_mdlprv.viewer.horizontal = fVar10 * -180.0 * yaw + g_mdlprv.viewer.horizontal;
+    CG_ModelPreviewerZoomCamera(fVar10 * 1800.0 * forward,0.0);
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[6].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[6].id);
   if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.freeSpeed)) {
     g_mdlprv.system.buttonTimes.freeSpeed = iVar2;
     if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_NORMAL) {
@@ -3814,49 +3812,49 @@ MdlPrvControlsGamepad
     }
   }
   if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_SLOW) {
-    fVar15 = 20.0;
+    fVar13 = 20.0;
   }
   else if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_FAST) {
-    fVar15 = 1000.0;
+    fVar13 = 1000.0;
   }
   else {
-    fVar15 = 300.0;
+    fVar13 = 300.0;
   }
-  iVar2 = CL_Keys_IsKeyDown(param_1,0x14);
-  uVar16 = 0x80000000;
-  if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[8].id), iVar2 == 0)) {
-    iVar2 = CL_Keys_IsKeyDown(param_1,0x15);
-    if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[7].id), iVar2 == 0))
+  iVar2 = CL_Keys_IsKeyDown(localClientNum,0x14);
+  uVar14 = 0x80000000;
+  if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[8].id), iVar2 == 0)) {
+    iVar2 = CL_Keys_IsKeyDown(localClientNum,0x15);
+    if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[7].id), iVar2 == 0))
     goto LAB_141d26438;
-    fVar11 = (float)((uint)(fVar15 * fVar12) ^ uVar16);
+    fVar9 = (float)((uint)(fVar13 * fVar10) ^ uVar14);
   }
   else {
-    fVar11 = fVar15 * fVar12;
+    fVar9 = fVar13 * fVar10;
   }
-  MdlPrvFreeMoveVertical(pcVar5,fVar11);
+  MdlPrvFreeMoveVertical(cgGlob,fVar9);
 LAB_141d26438:
-  fVar11 = fVar15 * fVar12 * param_3;
-  fVar15 = fVar15 * fVar12 * param_2;
-  AngleVectors(&pcVar5->refdefViewAngles,&local_268,&local_278,&local_240);
+  fVar9 = fVar13 * fVar10 * side;
+  fVar13 = fVar13 * fVar10 * forward;
+  AngleVectors(&cgGlob->refdefViewAngles,&local_268,&local_278,&local_240);
   g_mdlprv.viewer.freeModeOrigin.v[0] =
-       fVar11 * local_278.v[0] + fVar15 * local_268.v[0] + g_mdlprv.viewer.freeModeOrigin.v[0];
+       fVar9 * local_278.v[0] + fVar13 * local_268.v[0] + g_mdlprv.viewer.freeModeOrigin.v[0];
   g_mdlprv.viewer.freeModeOrigin.v[1] =
-       fVar11 * local_278.v[1] + fVar15 * local_268.v[1] + g_mdlprv.viewer.freeModeOrigin.v[1];
+       fVar9 * local_278.v[1] + fVar13 * local_268.v[1] + g_mdlprv.viewer.freeModeOrigin.v[1];
   g_mdlprv.viewer.freeModeOrigin.v[2] =
-       fVar11 * local_278.v[2] + fVar15 * local_268.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2];
-  fVar15 = (fVar12 * 90.0 * param_5 + g_mdlprv.viewer.freeModeAngles.v[1]) * 0.0027777778;
-  auVar13._0_12_ = ZEXT812(0);
-  auVar13._12_4_ = 0;
-  auVar17 = vroundss_avx(auVar13,ZEXT416((uint)(fVar15 + 0.5)),1);
-  g_mdlprv.viewer.freeModeAngles.v[1] = (fVar15 - auVar17._0_4_) * 360.0;
-  fVar12 = (fVar12 * 90.0 * param_4 + g_mdlprv.viewer.freeModeAngles.v[0]) * 0.0027777778;
-  auVar17 = vroundss_avx(auVar13,ZEXT416((uint)(fVar12 + 0.5)),1);
-  g_mdlprv.viewer.freeModeAngles.v[0] = (fVar12 - auVar17._0_4_) * 360.0;
-  iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[5].id);
+       fVar9 * local_278.v[2] + fVar13 * local_268.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2];
+  fVar13 = (fVar10 * 90.0 * yaw + g_mdlprv.viewer.freeModeAngles.v[1]) * 0.0027777778;
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar15 = vroundss_avx(auVar11,ZEXT416((uint)(fVar13 + 0.5)),1);
+  g_mdlprv.viewer.freeModeAngles.v[1] = (fVar13 - auVar15._0_4_) * 360.0;
+  fVar10 = (fVar10 * 90.0 * pitch + g_mdlprv.viewer.freeModeAngles.v[0]) * 0.0027777778;
+  auVar15 = vroundss_avx(auVar11,ZEXT416((uint)(fVar10 + 0.5)),1);
+  g_mdlprv.viewer.freeModeAngles.v[0] = (fVar10 - auVar15._0_4_) * 360.0;
+  iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[5].id);
   if (iVar2 == 0) {
-    iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[4].id);
+    iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[4].id);
     if (iVar2 != 0) {
-      AngleVectors(&pcVar5->refdefViewAngles,&local_278,&local_258.xyz,&local_240);
+      AngleVectors(&cgGlob->refdefViewAngles,&local_278,&local_258.xyz,&local_240);
       local_278.v[0] = g_mdlprv.viewer.centerRadius * local_278.v[0];
       local_278.v[1] = g_mdlprv.viewer.centerRadius * local_278.v[1];
       local_278.v[2] = g_mdlprv.viewer.centerRadius * local_278.v[2];
@@ -3869,8 +3867,8 @@ LAB_141d26438:
       local_268.v[2] =
            (local_278.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2]) -
            *(float *)((longlong)&modPrvCenterOffset->current + 8);
-      g_mdlprv.viewer.horizontal = (pcVar5->refdefViewAngles).v[1];
-      g_mdlprv.viewer.vertical = (float)((uint)(pcVar5->refdefViewAngles).v[0] ^ uVar16);
+      g_mdlprv.viewer.horizontal = (cgGlob->refdefViewAngles).v[1];
+      g_mdlprv.viewer.vertical = (float)((uint)(cgGlob->refdefViewAngles).v[0] ^ uVar14);
       Dvar_SetVec3_Internal(modPrvOrigin,0.0,0.0,0.0);
       g_mdlprv.model.initialOrigin.v[0] = local_268.v[0];
       g_mdlprv.model.initialOrigin.v[1] = local_268.v[1];
@@ -3897,15 +3895,15 @@ std::_Partition_by_median_guess_unchecked<char_const_*_*,bool_(__cdecl*)(char_co
   bool bVar2;
   longlong lVar3;
   char **ppcVar4;
+  char **_Mid;
   char **ppcVar5;
   char **ppcVar6;
   char **ppcVar7;
-  char **ppcVar8;
   
-  ppcVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)param_2 + (-8 - (longlong)param_1) >> 3;
   if (lVar3 < 0x29) {
-    ppcVar8 = param_2 + -1;
+    ppcVar7 = param_2 + -1;
     ppcVar4 = param_1;
   }
   else {
@@ -3913,98 +3911,98 @@ std::_Partition_by_median_guess_unchecked<char_const_*_*,bool_(__cdecl*)(char_co
     _Med3_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-              (ppcVar5 + -lVar3,ppcVar5,ppcVar5 + lVar3,param_3);
-    ppcVar8 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    ppcVar7 = param_2 + (-1 - lVar3);
     _Med3_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-              (param_2 + lVar3 * -2 + -1,ppcVar8,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,ppcVar7,param_2 + -1,param_3);
     ppcVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-            (ppcVar4,ppcVar5,ppcVar8,param_3);
-  ppcVar8 = ppcVar5;
-  while (((param_1 < ppcVar8 && (bVar2 = (*param_3)(ppcVar8[-1],*ppcVar8), !bVar2)) &&
-         (bVar2 = (*param_3)(*ppcVar8,ppcVar8[-1]), !bVar2))) {
-    ppcVar8 = ppcVar8 + -1;
+            (ppcVar4,_Mid,ppcVar7,param_3);
+  ppcVar7 = _Mid;
+  while (((param_1 < ppcVar7 && (bVar2 = (*param_3)(ppcVar7[-1],*ppcVar7), !bVar2)) &&
+         (bVar2 = (*param_3)(*ppcVar7,ppcVar7[-1]), !bVar2))) {
+    ppcVar7 = ppcVar7 + -1;
   }
   do {
-    ppcVar5 = ppcVar5 + 1;
-    ppcVar4 = ppcVar5;
-    ppcVar6 = ppcVar8;
-    if ((param_2 <= ppcVar5) || (bVar2 = (*param_3)(*ppcVar5,*ppcVar8), bVar2)) break;
-    bVar2 = (*param_3)(*ppcVar8,*ppcVar5);
+    _Mid = _Mid + 1;
+    ppcVar4 = _Mid;
+    ppcVar5 = ppcVar7;
+    if ((param_2 <= _Mid) || (bVar2 = (*param_3)(*_Mid,*ppcVar7), bVar2)) break;
+    bVar2 = (*param_3)(*ppcVar7,*_Mid);
   } while (!bVar2);
 joined_r0x000141d1f5fb:
   do {
-    ppcVar7 = ppcVar8;
-    if (param_2 <= ppcVar5) {
+    ppcVar6 = ppcVar7;
+    if (param_2 <= _Mid) {
 joined_r0x000141d1f636:
-      for (; param_1 < ppcVar8; ppcVar8 = ppcVar8 + -1) {
-        ppcVar7 = ppcVar7 + -1;
-        bVar2 = (*param_3)(*ppcVar7,*ppcVar6);
+      for (; param_1 < ppcVar7; ppcVar7 = ppcVar7 + -1) {
+        ppcVar6 = ppcVar6 + -1;
+        bVar2 = (*param_3)(*ppcVar6,*ppcVar5);
         if (!bVar2) {
-          bVar2 = (*param_3)(*ppcVar6,*ppcVar7);
+          bVar2 = (*param_3)(*ppcVar5,*ppcVar6);
           if (bVar2) break;
-          ppcVar6 = ppcVar6 + -1;
-          if (ppcVar6 != ppcVar7) {
-            pcVar1 = *ppcVar6;
-            *ppcVar6 = *ppcVar7;
-            *ppcVar7 = pcVar1;
+          ppcVar5 = ppcVar5 + -1;
+          if (ppcVar5 != ppcVar6) {
+            pcVar1 = *ppcVar5;
+            *ppcVar5 = *ppcVar6;
+            *ppcVar6 = pcVar1;
           }
         }
       }
-      if (ppcVar8 == param_1) {
-        if (ppcVar5 == param_2) {
-          __return_storage_ptr__->first = ppcVar6;
+      if (ppcVar7 == param_1) {
+        if (_Mid == param_2) {
+          __return_storage_ptr__->first = ppcVar5;
           __return_storage_ptr__->second = ppcVar4;
           return __return_storage_ptr__;
         }
-        if (ppcVar4 != ppcVar5) {
-          pcVar1 = *ppcVar6;
-          *ppcVar6 = *ppcVar4;
+        if (ppcVar4 != _Mid) {
+          pcVar1 = *ppcVar5;
+          *ppcVar5 = *ppcVar4;
           *ppcVar4 = pcVar1;
         }
-        pcVar1 = *ppcVar6;
-        *ppcVar6 = *ppcVar5;
-        *ppcVar5 = pcVar1;
-        ppcVar5 = ppcVar5 + 1;
+        pcVar1 = *ppcVar5;
+        *ppcVar5 = *_Mid;
+        *_Mid = pcVar1;
+        _Mid = _Mid + 1;
         ppcVar4 = ppcVar4 + 1;
-        ppcVar6 = ppcVar6 + 1;
+        ppcVar5 = ppcVar5 + 1;
       }
       else {
-        ppcVar8 = ppcVar8 + -1;
-        if (ppcVar5 == param_2) {
-          ppcVar6 = ppcVar6 + -1;
-          if (ppcVar8 != ppcVar6) {
-            pcVar1 = *ppcVar8;
-            *ppcVar8 = *ppcVar6;
-            *ppcVar6 = pcVar1;
+        ppcVar7 = ppcVar7 + -1;
+        if (_Mid == param_2) {
+          ppcVar5 = ppcVar5 + -1;
+          if (ppcVar7 != ppcVar5) {
+            pcVar1 = *ppcVar7;
+            *ppcVar7 = *ppcVar5;
+            *ppcVar5 = pcVar1;
           }
-          pcVar1 = *ppcVar6;
-          *ppcVar6 = ppcVar4[-1];
+          pcVar1 = *ppcVar5;
+          *ppcVar5 = ppcVar4[-1];
           ppcVar4[-1] = pcVar1;
           ppcVar4 = ppcVar4 + -1;
         }
         else {
-          pcVar1 = *ppcVar5;
-          *ppcVar5 = *ppcVar8;
-          ppcVar5 = ppcVar5 + 1;
-          *ppcVar8 = pcVar1;
+          pcVar1 = *_Mid;
+          *_Mid = *ppcVar7;
+          _Mid = _Mid + 1;
+          *ppcVar7 = pcVar1;
         }
       }
       goto joined_r0x000141d1f5fb;
     }
-    bVar2 = (*param_3)(*ppcVar6,*ppcVar5);
+    bVar2 = (*param_3)(*ppcVar5,*_Mid);
     if (!bVar2) {
-      bVar2 = (*param_3)(*ppcVar5,*ppcVar6);
+      bVar2 = (*param_3)(*_Mid,*ppcVar5);
       if (bVar2) goto joined_r0x000141d1f636;
-      if (ppcVar4 != ppcVar5) {
+      if (ppcVar4 != _Mid) {
         pcVar1 = *ppcVar4;
-        *ppcVar4 = *ppcVar5;
-        *ppcVar5 = pcVar1;
+        *ppcVar4 = *_Mid;
+        *_Mid = pcVar1;
       }
       ppcVar4 = ppcVar4 + 1;
     }
-    ppcVar5 = ppcVar5 + 1;
+    _Mid = _Mid + 1;
   } while( true );
 }
 
@@ -4013,8 +4011,7 @@ joined_r0x000141d1f636:
 
 void __cdecl
 std::_Sort_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-          (char **param_1,char **param_2,long64 param_3,
-          _func___cdecl_bool_char_ptr_char_ptr *param_4)
+          (char **_First,char **_Last,long64 _Ideal,_func___cdecl_bool_char_ptr_char_ptr *_Pred)
 
 {
   char **ppcVar1;
@@ -4028,32 +4025,32 @@ std::_Sort_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
   char **local_res10;
   pair<char_const_*_*,char_const_*_*> local_48;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
-  ppcVar7 = param_2;
+  lVar4 = (longlong)_Last - (longlong)_First;
+  ppcVar7 = _Last;
   do {
     lVar4 = lVar4 >> 3;
-    local_res10 = param_2;
+    local_res10 = _Last;
     if (lVar4 < 0x21) {
 LAB_141d1f98f:
-      if ((1 < lVar4) && (ppcVar5 = param_1, param_1 != ppcVar7)) {
+      if ((1 < lVar4) && (ppcVar5 = _First, _First != ppcVar7)) {
         while (ppcVar1 = ppcVar5 + 1, ppcVar1 != ppcVar7) {
           pcVar2 = *ppcVar1;
-          bVar3 = (*param_4)(pcVar2,*param_1);
+          bVar3 = (*_Pred)(pcVar2,*_First);
           if (bVar3) {
-            memmove((void *)((longlong)ppcVar1 + (8 - ((longlong)ppcVar1 - (longlong)param_1))),
-                    param_1,(longlong)ppcVar1 - (longlong)param_1);
-            *param_1 = pcVar2;
+            memmove((void *)((longlong)ppcVar1 + (8 - ((longlong)ppcVar1 - (longlong)_First))),
+                    _First,(longlong)ppcVar1 - (longlong)_First);
+            *_First = pcVar2;
             ppcVar5 = ppcVar1;
           }
           else {
-            bVar3 = (*param_4)(pcVar2,*ppcVar5);
+            bVar3 = (*_Pred)(pcVar2,*ppcVar5);
             ppcVar5 = ppcVar1;
             ppcVar6 = ppcVar1;
             if (bVar3) {
               do {
                 ppcVar6 = ppcVar5 + -1;
                 *ppcVar5 = *ppcVar6;
-                bVar3 = (*param_4)(pcVar2,ppcVar5[-2]);
+                bVar3 = (*_Pred)(pcVar2,ppcVar5[-2]);
                 ppcVar5 = ppcVar6;
               } while (bVar3);
             }
@@ -4064,42 +4061,42 @@ LAB_141d1f98f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
-        uVar8 = (longlong)ppcVar7 - (longlong)param_1 >> 3;
-        ppcVar5 = (char **)((longlong)ppcVar7 - (longlong)param_1 >> 4);
+        uVar8 = (longlong)ppcVar7 - (longlong)_First >> 3;
+        ppcVar5 = (char **)((longlong)ppcVar7 - (longlong)_First >> 4);
         local_res10 = ppcVar7;
         if (0 < (longlong)ppcVar5) {
           ppcVar7 = (char **)((longlong)(uVar8 - 1) >> 1);
-          local_res10 = param_2;
+          local_res10 = _Last;
           local_48.first = ppcVar7;
           do {
-            pcVar2 = param_1[(longlong)ppcVar5 + -1];
+            pcVar2 = _First[(longlong)ppcVar5 + -1];
             ppcVar5 = (char **)((longlong)ppcVar5 + -1);
             ppcVar1 = ppcVar5;
             while ((longlong)ppcVar1 < (longlong)ppcVar7) {
               lVar4 = (longlong)ppcVar1 * 2;
               ppcVar6 = (char **)(lVar4 + 2);
-              bVar3 = (*param_4)(param_1[(longlong)ppcVar6],param_1[lVar4 + 1]);
+              bVar3 = (*_Pred)(_First[(longlong)ppcVar6],_First[lVar4 + 1]);
               if (bVar3) {
                 ppcVar6 = (char **)(lVar4 + 1);
               }
-              param_1[(longlong)ppcVar1] = param_1[(longlong)ppcVar6];
+              _First[(longlong)ppcVar1] = _First[(longlong)ppcVar6];
               ppcVar1 = ppcVar6;
             }
             if ((ppcVar1 == ppcVar7) && ((uVar8 & 1) == 0)) {
-              param_1[(longlong)ppcVar1] = param_1[uVar8 - 1];
+              _First[(longlong)ppcVar1] = _First[uVar8 - 1];
               ppcVar1 = (char **)(uVar8 - 1);
             }
             while ((longlong)ppcVar5 < (longlong)ppcVar1) {
               ppcVar6 = (char **)((longlong)ppcVar1 + -1 >> 1);
-              bVar3 = (*param_4)(param_1[(longlong)ppcVar6],pcVar2);
+              bVar3 = (*_Pred)(_First[(longlong)ppcVar6],pcVar2);
               ppcVar7 = local_48.first;
               if (!bVar3) break;
-              param_1[(longlong)ppcVar1] = param_1[(longlong)ppcVar6];
+              _First[(longlong)ppcVar1] = _First[(longlong)ppcVar6];
               ppcVar1 = ppcVar6;
             }
-            param_1[(longlong)ppcVar1] = pcVar2;
+            _First[(longlong)ppcVar1] = pcVar2;
           } while (0 < (longlong)ppcVar5);
         }
         if ((longlong)uVar8 < 2) {
@@ -4109,38 +4106,38 @@ LAB_141d1f98f:
         do {
           if (1 < (longlong)uVar8) {
             local_res10 = (char **)*ppcVar7;
-            *ppcVar7 = *param_1;
+            *ppcVar7 = *_First;
             _Pop_heap_hole_by_index<char_const_*_*,char_const_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-                      (param_1,0,(longlong)ppcVar7 - (longlong)param_1 >> 3,(char **)&local_res10,
-                       param_4);
+                      (_First,0,(longlong)ppcVar7 - (longlong)_First >> 3,(char **)&local_res10,
+                       _Pred);
           }
           ppcVar7 = ppcVar7 + -1;
-          uVar8 = (8 - (longlong)param_1) + (longlong)ppcVar7 >> 3;
+          uVar8 = (8 - (longlong)_First) + (longlong)ppcVar7 >> 3;
         } while (1 < (longlong)uVar8);
         return;
       }
       goto LAB_141d1f98f;
     }
     _Partition_by_median_guess_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-              (&local_48,param_1,ppcVar7,param_4);
+              (&local_48,_First,ppcVar7,_Pred);
     ppcVar1 = local_48.second;
     ppcVar5 = local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff8U) <
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff8U) <
         (longlong)((longlong)ppcVar7 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = ppcVar1;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = ppcVar1;
       ppcVar5 = ppcVar7;
     }
     else {
       _Sort_unchecked<char_const_*_*,bool_(__cdecl*)(char_const_*,char_const_*)>
-                (local_48.second,ppcVar7,param_3,param_4);
+                (local_48.second,ppcVar7,_Ideal,_Pred);
       local_res10 = ppcVar5;
     }
-    lVar4 = (longlong)ppcVar5 - (longlong)param_1;
+    lVar4 = (longlong)ppcVar5 - (longlong)_First;
     ppcVar7 = ppcVar5;
-    param_2 = local_res10;
+    _Last = local_res10;
   } while( true );
 }
 
@@ -4200,25 +4197,25 @@ LAB_141d1f98f:
 
 void __cdecl
 CG_ModelPreviewerHandleGamepadEvents
-          (LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,float forward,float side,float pitch,float yaw)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   int iVar4;
-  cg_t *pcVar5;
-  XModel *pXVar6;
-  ulong64 uVar7;
-  longlong lVar9;
-  vec3_t *pvVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
-  undefined4 uVar14;
-  float fVar15;
-  uint uVar16;
-  undefined1 auVar17 [16];
+  cg_t *cgGlob;
+  XModel *pXVar5;
+  ulong64 val;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float fVar9;
+  float fVar10;
+  undefined1 auVar11 [16];
+  undefined4 uVar12;
+  float fVar13;
+  uint uVar14;
+  undefined1 auVar15 [16];
   undefined1 auStackY_2e8 [32];
   vec3_t vStack_278;
   vec3_t vStack_268;
@@ -4230,28 +4227,28 @@ CG_ModelPreviewerHandleGamepadEvents
   trace_t tStack_208;
   char acStack_1a8 [256];
   ulonglong uStack_a8;
-  ulong64 uVar8;
-  undefined1 auVar18 [64];
+  ulong64 uVar6;
+  undefined1 auVar16 [64];
   
   uStack_a8 = __security_cookie ^ (ulonglong)auStackY_2e8;
   bVar1 = DevGui_IsActive();
   if (bVar1) {
     return;
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  cgGlob = CG_GetLocalClientGlobals(localClientNum);
   iVar2 = Sys_Milliseconds();
-  auVar17._0_12_ = ZEXT812(0);
-  auVar17._12_4_ = 0;
-  auVar18 = ZEXT1664(auVar17);
-  auVar13 = ZEXT416((uint)((float)pcVar5->frametime * 0.001));
-  auVar17 = vcmpss_avx(auVar13,auVar17,4);
-  auVar17 = vblendvps_avx(SUB6416(ZEXT464(0x3c75c28f),0),auVar13,auVar17);
-  fVar12 = auVar17._0_4_;
-  if ((pcVar5->predictedPlayerState).pm_type != 4) {
+  auVar15._0_12_ = ZEXT812(0);
+  auVar15._12_4_ = 0;
+  auVar16 = ZEXT1664(auVar15);
+  auVar11 = ZEXT416((uint)((float)cgGlob->frametime * 0.001));
+  auVar15 = vcmpss_avx(auVar11,auVar15,4);
+  auVar15 = vblendvps_avx(SUB6416(ZEXT464(0x3c75c28f),0),auVar11,auVar15);
+  fVar10 = auVar15._0_4_;
+  if ((cgGlob->predictedPlayerState).pm_type != 4) {
     if (g_mdlprv.system.walkaboutActive == false) {
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[3].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[3].id);
     if (iVar3 == 0) {
       return;
     }
@@ -4259,115 +4256,117 @@ CG_ModelPreviewerHandleGamepadEvents
       return;
     }
     g_mdlprv.system.buttonTimes.walkabout = iVar2;
-    RefdefView_GetOrg(&(pcVar5->refdef).view,&g_mdlprv.viewer.freeModeOrigin);
-    g_mdlprv.viewer.freeModeAngles.v[0] = (pcVar5->refdefViewAngles).v[0];
-    g_mdlprv.viewer.freeModeAngles.v[1] = (pcVar5->refdefViewAngles).v[1];
-    g_mdlprv.viewer.freeModeAngles.v[2] = (pcVar5->refdefViewAngles).v[2];
+    RefdefView_GetOrg(&(cgGlob->refdef).view,&g_mdlprv.viewer.freeModeOrigin);
+    g_mdlprv.viewer.freeModeAngles.v[0] = (cgGlob->refdefViewAngles).v[0];
+    g_mdlprv.viewer.freeModeAngles.v[1] = (cgGlob->refdefViewAngles).v[1];
+    g_mdlprv.viewer.freeModeAngles.v[2] = (cgGlob->refdefViewAngles).v[2];
     g_mdlprv.system.walkaboutActive = false;
-    SetViewerActive(param_1,true);
+    SetViewerActive(localClientNum,true);
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0].id);
   if ((iVar3 != 0) && (500 < iVar2 - g_mdlprv.system.buttonTimes.mode)) {
     g_mdlprv.system.uiModeGPad = (uint)(g_mdlprv.system.uiModeGPad != MDLPRVMODE_FREE);
     g_mdlprv.system.buttonTimes.mode = iVar2;
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[1].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[1].id);
   if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.dropToFloor)) {
     g_mdlprv.system.buttonTimes.dropToFloor = iVar2;
-    pXVar6 = DObjGetModel(g_mdlprv.model.currentObj,0);
-    fStack_248 = (pXVar6->bounds).halfSize.v[1];
-    fStack_244 = (pXVar6->bounds).halfSize.v[2];
-    vStack_258 = (vec4_t)*(vec4_t *)&pXVar6->bounds;
+    pXVar5 = DObjGetModel(g_mdlprv.model.currentObj,0);
+    fStack_248 = (pXVar5->bounds).halfSize.v[1];
+    fStack_244 = (pXVar5->bounds).halfSize.v[2];
+    vStack_258 = (vec4_t)*(vec4_t *)&pXVar5->bounds;
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&vStack_268);
-    uVar14 = 0x40a00000;
+    uVar12 = 0x40a00000;
     vStack_268.v[2] = vStack_268.v[2] - ((vStack_258.v[2] - fStack_244) - 5.0);
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&vStack_278);
-    fVar12 = -3000.0;
+    fVar10 = -3000.0;
     vStack_278.v[2] = vStack_278.v[2] + -3000.0;
     vStack_258 = (vec4_t)(ZEXT816(0x40a0000000000000) << 0x40);
-    fStack_248 = (float)uVar14;
-    fStack_244 = (float)uVar14;
+    fStack_248 = (float)uVar12;
+    fStack_244 = (float)uVar12;
     PhysicsQuery_LegacyTrace
-              (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&tStack_208,&vStack_268,&vStack_278,
-               (Bounds *)&vStack_258._s_1,-1,0,1,0,(uchar *)0x0,All);
+              (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST,&tStack_208,&vStack_268,
+               &vStack_278,(Bounds *)&vStack_258._s_1,-1,0,1,0,(uchar *)0x0,All);
     if (tStack_208.allsolid != false) {
       return;
     }
     if (tStack_208.fraction == 1.0) {
       return;
     }
-    MdlPrvModelOriginOffset(0.0,0.0,tStack_208.fraction * fVar12);
+    MdlPrvModelOriginOffset(0.0,0.0,tStack_208.fraction * fVar10);
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[2].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[2].id);
   if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.walkabout)) {
     g_mdlprv.system.walkaboutActive = true;
     g_mdlprv.system.buttonTimes.walkabout = iVar2;
-    SetViewerActive(param_1,false);
-    RefdefView_GetOrg(&(pcVar5->refdef).view,&vStack_278);
+    SetViewerActive(localClientNum,false);
+    RefdefView_GetOrg(&(cgGlob->refdef).view,&vStack_278);
     Com_sprintf(acStack_1a8,0x100,"setviewpos %f %f %f %f\n");
     Sys_EnterCriticalSection(CRITSECT_CBUF);
-    uVar8 = 0xffffffffffffffff;
+    uVar6 = 0xffffffffffffffff;
     do {
-      uVar7 = uVar8 + 1;
-      lVar9 = uVar8 + 1;
-      uVar8 = uVar7;
-    } while (acStack_1a8[lVar9] != '\0');
-    iVar3 = truncate_cast<int,unsigned___int64>(uVar7);
+      val = uVar6 + 1;
+      lVar7 = uVar6 + 1;
+      uVar6 = val;
+    } while (acStack_1a8[lVar7] != '\0');
+    iVar3 = truncate_cast<int,unsigned___int64>(val);
     iVar2 = iVar3 + 1;
-    if (s_cmd_textArray[(int)param_1].maxsize < s_cmd_textArray[(int)param_1].cmdsize + iVar2) {
+    if (s_cmd_textArray[(int)localClientNum].maxsize <
+        s_cmd_textArray[(int)localClientNum].cmdsize + iVar2) {
       Com_PrintError(1,"Cbuf_InsertText overflowed\n");
     }
     else {
-      iVar4 = s_cmd_textArray[(int)param_1].cmdsize + -1;
-      lVar9 = (longlong)iVar4;
+      iVar4 = s_cmd_textArray[(int)localClientNum].cmdsize + -1;
+      lVar7 = (longlong)iVar4;
       if (-1 < iVar4) {
         do {
-          (s_cmd_textArray[(int)param_1].data + lVar9)[iVar2] =
-               s_cmd_textArray[(int)param_1].data[lVar9];
-          lVar9 = lVar9 + -1;
-        } while (-1 < lVar9);
+          (s_cmd_textArray[(int)localClientNum].data + lVar7)[iVar2] =
+               s_cmd_textArray[(int)localClientNum].data[lVar7];
+          lVar7 = lVar7 + -1;
+        } while (-1 < lVar7);
       }
-      memcpy(s_cmd_textArray[(int)param_1].data,acStack_1a8,(longlong)iVar3);
-      s_cmd_textArray[(int)param_1].data[(longlong)iVar2 + -1] = '\n';
-      s_cmd_textArray[(int)param_1].cmdsize = s_cmd_textArray[(int)param_1].cmdsize + iVar2;
+      memcpy(s_cmd_textArray[(int)localClientNum].data,acStack_1a8,(longlong)iVar3);
+      s_cmd_textArray[(int)localClientNum].data[(longlong)iVar2 + -1] = '\n';
+      s_cmd_textArray[(int)localClientNum].cmdsize =
+           s_cmd_textArray[(int)localClientNum].cmdsize + iVar2;
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
-    pvVar10 = &vStack_278;
-    for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+    pvVar8 = &vStack_278;
+    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+      *(undefined1 *)pvVar8 = 0;
+      pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
     }
     return;
   }
   if (g_mdlprv.system.uiModeGPad != MDLPRVMODE_FREE) {
-    iVar3 = CL_Keys_IsKeyDown(param_1,0x12);
-    if ((iVar3 != 0) && (iVar3 = CL_Keys_IsKeyDown(param_1,0x13), iVar3 != 0)) {
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,0x12);
+    if ((iVar3 != 0) && (iVar3 = CL_Keys_IsKeyDown(localClientNum,0x13), iVar3 != 0)) {
       g_mdlprv.system.focusedMode = FOCUSEDMODE_FOCALMOVE;
       Dvar_SetVec3_Internal
                 (modPrvCenterOffset,(modPrvCenterOffset->current).value,
                  *(float *)((longlong)&modPrvCenterOffset->current + 4),
-                 *(float *)((longlong)&modPrvCenterOffset->current + 8) - fVar12 * 100.0 * param_4);
-      fVar15 = param_3 * fVar12 * 200.0;
-      fVar12 = param_2 * fVar12 * 200.0;
-      YawVectors((pcVar5->refdefViewAngles).v[1],&vStack_278,&vStack_268);
-      auVar13 = ZEXT416((uint)SQRT(vStack_278.v[0] * vStack_278.v[0] +
+                 *(float *)((longlong)&modPrvCenterOffset->current + 8) - fVar10 * 100.0 * pitch);
+      fVar13 = side * fVar10 * 200.0;
+      fVar10 = forward * fVar10 * 200.0;
+      YawVectors((cgGlob->refdefViewAngles).v[1],&vStack_278,&vStack_268);
+      auVar11 = ZEXT416((uint)SQRT(vStack_278.v[0] * vStack_278.v[0] +
                                    vStack_278.v[1] * vStack_278.v[1]));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar11 = 1.0 / auVar17._0_4_;
-      vStack_278.v[0] = vStack_278.v[0] * fVar11 * fVar12;
-      vStack_278.v[1] = vStack_278.v[1] * fVar11 * fVar12;
-      vStack_278.v[2] = (float)auVar18._0_4_;
-      auVar13 = ZEXT416((uint)SQRT(vStack_268.v[0] * vStack_268.v[0] +
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar9 = 1.0 / auVar15._0_4_;
+      vStack_278.v[0] = vStack_278.v[0] * fVar9 * fVar10;
+      vStack_278.v[1] = vStack_278.v[1] * fVar9 * fVar10;
+      vStack_278.v[2] = (float)auVar16._0_4_;
+      auVar11 = ZEXT416((uint)SQRT(vStack_268.v[0] * vStack_268.v[0] +
                                    vStack_268.v[1] * vStack_268.v[1]));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar12 = 1.0 / auVar17._0_4_;
-      vStack_268.v[0] = vStack_268.v[0] * fVar12 * fVar15;
-      vStack_268.v[1] = vStack_268.v[1] * fVar12 * fVar15;
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar10 = 1.0 / auVar15._0_4_;
+      vStack_268.v[0] = vStack_268.v[0] * fVar10 * fVar13;
+      vStack_268.v[1] = vStack_268.v[1] * fVar10 * fVar13;
       vStack_268.v[2] = vStack_278.v[2];
       Dvar_SetVec3_Internal
                 (modPrvCenterOffset,
@@ -4375,62 +4374,62 @@ CG_ModelPreviewerHandleGamepadEvents
                  vStack_278.v[1] + vStack_268.v[1] +
                  *(float *)((longlong)&modPrvCenterOffset->current + 4),
                  *(float *)((longlong)&modPrvCenterOffset->current + 8));
-      iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[0x19].id);
+      iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0x19].id);
       if (iVar2 == 0) {
         return;
       }
       if (g_mdlprv.model.currentIndex < 0) {
         return;
       }
-      pXVar6 = DObjGetModel(g_mdlprv.model.currentObj,0);
-      Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,(pXVar6->bounds).halfSize.v[2]);
+      pXVar5 = DObjGetModel(g_mdlprv.model.currentObj,0);
+      Dvar_SetVec3_Internal(modPrvCenterOffset,0.0,0.0,(pXVar5->bounds).halfSize.v[2]);
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[10].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[10].id);
     if (iVar3 != 0) {
       g_mdlprv.system.focusedMode = FOCUSEDMODE_MODELMOVE;
-      MdlPrvModelOriginOffset(0.0,0.0,fVar12 * -100.0 * param_4);
-      fVar15 = param_3 * fVar12 * 200.0;
-      fVar12 = param_2 * fVar12 * 200.0;
-      YawVectors((pcVar5->refdefViewAngles).v[1],&vStack_278,&vStack_268);
-      auVar13 = ZEXT416((uint)SQRT(vStack_278.v[0] * vStack_278.v[0] +
+      MdlPrvModelOriginOffset(0.0,0.0,fVar10 * -100.0 * pitch);
+      fVar13 = side * fVar10 * 200.0;
+      fVar10 = forward * fVar10 * 200.0;
+      YawVectors((cgGlob->refdefViewAngles).v[1],&vStack_278,&vStack_268);
+      auVar11 = ZEXT416((uint)SQRT(vStack_278.v[0] * vStack_278.v[0] +
                                    vStack_278.v[1] * vStack_278.v[1]));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar11 = 1.0 / auVar17._0_4_;
-      vStack_278.v[0] = vStack_278.v[0] * fVar11 * fVar12;
-      vStack_278.v[1] = vStack_278.v[1] * fVar11 * fVar12;
-      vStack_278.v[2] = (float)auVar18._0_4_;
-      auVar13 = ZEXT416((uint)SQRT(vStack_268.v[0] * vStack_268.v[0] +
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar9 = 1.0 / auVar15._0_4_;
+      vStack_278.v[0] = vStack_278.v[0] * fVar9 * fVar10;
+      vStack_278.v[1] = vStack_278.v[1] * fVar9 * fVar10;
+      vStack_278.v[2] = (float)auVar16._0_4_;
+      auVar11 = ZEXT416((uint)SQRT(vStack_268.v[0] * vStack_268.v[0] +
                                    vStack_268.v[1] * vStack_268.v[1]));
-      auVar17 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-      auVar17 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar17);
-      fVar12 = 1.0 / auVar17._0_4_;
-      vStack_268.v[0] = vStack_268.v[0] * fVar12 * fVar15;
-      vStack_268.v[1] = vStack_268.v[1] * fVar12 * fVar15;
+      auVar15 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar15 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar15);
+      fVar10 = 1.0 / auVar15._0_4_;
+      vStack_268.v[0] = vStack_268.v[0] * fVar10 * fVar13;
+      vStack_268.v[1] = vStack_268.v[1] * fVar10 * fVar13;
       vStack_268.v[2] = vStack_278.v[2];
       MdlPrvModelOriginOffset
                 (vStack_268.v[0] + vStack_278.v[0],vStack_268.v[1] + vStack_278.v[1],0.0);
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0xb].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0xb].id);
     if (iVar3 != 0) {
       g_mdlprv.system.focusedMode = FOCUSEDMODE_MODELROTATE;
       if (g_mdlprv.system.modelRotCamMode == MROTCAMMODE_TRAVEL) {
-        g_mdlprv.viewer.horizontal = fVar12 * -360.0 * param_5 + g_mdlprv.viewer.horizontal;
-        MdlPrvSpinYawOffset(fVar12 * -360.0 * param_5);
+        g_mdlprv.viewer.horizontal = fVar10 * -360.0 * yaw + g_mdlprv.viewer.horizontal;
+        MdlPrvSpinYawOffset(fVar10 * -360.0 * yaw);
       }
       else {
-        MdlPrvSpin_(1,fVar12 * -360.0 * param_5);
-        fVar12 = fVar12 * -180.0;
-        MdlPrvSpin_(0,fVar12 * param_2);
-        MdlPrvSpin_(2,fVar12 * param_3);
+        MdlPrvSpin_(1,fVar10 * -360.0 * yaw);
+        fVar10 = fVar10 * -180.0;
+        MdlPrvSpin_(0,fVar10 * forward);
+        MdlPrvSpin_(2,fVar10 * side);
       }
-      iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0x16].id);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0x16].id);
       if (iVar3 != 0) {
         CG_ModPrvModelResetRotation();
       }
-      iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0x13].id);
+      iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0x13].id);
       if (iVar3 == 0) {
         return;
       }
@@ -4449,24 +4448,24 @@ CG_ModelPreviewerHandleGamepadEvents
       return;
     }
     g_mdlprv.system.focusedMode = FOCUSEDMODE_CAMERA;
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0xd].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0xd].id);
     if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.clone)) {
       g_mdlprv.system.buttonTimes.clone = iVar2;
-      MdlPrvCloneModel(pcVar5);
+      MdlPrvCloneModel(cgGlob);
       return;
     }
-    iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[0xe].id);
+    iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[0xe].id);
     if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.clearClones)) {
       g_mdlprv.system.buttonTimes.clearClones = iVar2;
       MdlPrvCloneClearAll();
       return;
     }
-    g_mdlprv.viewer.vertical = fVar12 * 100.0 * param_4 + g_mdlprv.viewer.vertical;
-    g_mdlprv.viewer.horizontal = fVar12 * -180.0 * param_5 + g_mdlprv.viewer.horizontal;
-    CG_ModelPreviewerZoomCamera(fVar12 * 1800.0 * param_2,0.0);
+    g_mdlprv.viewer.vertical = fVar10 * 100.0 * pitch + g_mdlprv.viewer.vertical;
+    g_mdlprv.viewer.horizontal = fVar10 * -180.0 * yaw + g_mdlprv.viewer.horizontal;
+    CG_ModelPreviewerZoomCamera(fVar10 * 1800.0 * forward,0.0);
     return;
   }
-  iVar3 = CL_Keys_IsKeyDown(param_1,g_buttons[6].id);
+  iVar3 = CL_Keys_IsKeyDown(localClientNum,g_buttons[6].id);
   if ((iVar3 != 0) && (0xfa < iVar2 - g_mdlprv.system.buttonTimes.freeSpeed)) {
     g_mdlprv.system.buttonTimes.freeSpeed = iVar2;
     if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_NORMAL) {
@@ -4480,49 +4479,49 @@ CG_ModelPreviewerHandleGamepadEvents
     }
   }
   if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_SLOW) {
-    fVar15 = 20.0;
+    fVar13 = 20.0;
   }
   else if (g_mdlprv.viewer.freeModeSpeed == FREESPEED_FAST) {
-    fVar15 = 1000.0;
+    fVar13 = 1000.0;
   }
   else {
-    fVar15 = 300.0;
+    fVar13 = 300.0;
   }
-  iVar2 = CL_Keys_IsKeyDown(param_1,0x14);
-  uVar16 = 0x80000000;
-  if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[8].id), iVar2 == 0)) {
-    iVar2 = CL_Keys_IsKeyDown(param_1,0x15);
-    if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[7].id), iVar2 == 0))
+  iVar2 = CL_Keys_IsKeyDown(localClientNum,0x14);
+  uVar14 = 0x80000000;
+  if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[8].id), iVar2 == 0)) {
+    iVar2 = CL_Keys_IsKeyDown(localClientNum,0x15);
+    if ((iVar2 == 0) && (iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[7].id), iVar2 == 0))
     goto LAB_141d26438;
-    fVar11 = (float)((uint)(fVar15 * fVar12) ^ uVar16);
+    fVar9 = (float)((uint)(fVar13 * fVar10) ^ uVar14);
   }
   else {
-    fVar11 = fVar15 * fVar12;
+    fVar9 = fVar13 * fVar10;
   }
-  MdlPrvFreeMoveVertical(pcVar5,fVar11);
+  MdlPrvFreeMoveVertical(cgGlob,fVar9);
 LAB_141d26438:
-  fVar11 = fVar15 * fVar12 * param_3;
-  fVar15 = fVar15 * fVar12 * param_2;
-  AngleVectors(&pcVar5->refdefViewAngles,&vStack_268,&vStack_278,&vStack_240);
+  fVar9 = fVar13 * fVar10 * side;
+  fVar13 = fVar13 * fVar10 * forward;
+  AngleVectors(&cgGlob->refdefViewAngles,&vStack_268,&vStack_278,&vStack_240);
   g_mdlprv.viewer.freeModeOrigin.v[0] =
-       fVar11 * vStack_278.v[0] + fVar15 * vStack_268.v[0] + g_mdlprv.viewer.freeModeOrigin.v[0];
+       fVar9 * vStack_278.v[0] + fVar13 * vStack_268.v[0] + g_mdlprv.viewer.freeModeOrigin.v[0];
   g_mdlprv.viewer.freeModeOrigin.v[1] =
-       fVar11 * vStack_278.v[1] + fVar15 * vStack_268.v[1] + g_mdlprv.viewer.freeModeOrigin.v[1];
+       fVar9 * vStack_278.v[1] + fVar13 * vStack_268.v[1] + g_mdlprv.viewer.freeModeOrigin.v[1];
   g_mdlprv.viewer.freeModeOrigin.v[2] =
-       fVar11 * vStack_278.v[2] + fVar15 * vStack_268.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2];
-  fVar15 = (fVar12 * 90.0 * param_5 + g_mdlprv.viewer.freeModeAngles.v[1]) * 0.0027777778;
-  auVar13._0_12_ = ZEXT812(0);
-  auVar13._12_4_ = 0;
-  auVar17 = vroundss_avx(auVar13,ZEXT416((uint)(fVar15 + 0.5)),1);
-  g_mdlprv.viewer.freeModeAngles.v[1] = (fVar15 - auVar17._0_4_) * 360.0;
-  fVar12 = (fVar12 * 90.0 * param_4 + g_mdlprv.viewer.freeModeAngles.v[0]) * 0.0027777778;
-  auVar17 = vroundss_avx(auVar13,ZEXT416((uint)(fVar12 + 0.5)),1);
-  g_mdlprv.viewer.freeModeAngles.v[0] = (fVar12 - auVar17._0_4_) * 360.0;
-  iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[5].id);
+       fVar9 * vStack_278.v[2] + fVar13 * vStack_268.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2];
+  fVar13 = (fVar10 * 90.0 * yaw + g_mdlprv.viewer.freeModeAngles.v[1]) * 0.0027777778;
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar15 = vroundss_avx(auVar11,ZEXT416((uint)(fVar13 + 0.5)),1);
+  g_mdlprv.viewer.freeModeAngles.v[1] = (fVar13 - auVar15._0_4_) * 360.0;
+  fVar10 = (fVar10 * 90.0 * pitch + g_mdlprv.viewer.freeModeAngles.v[0]) * 0.0027777778;
+  auVar15 = vroundss_avx(auVar11,ZEXT416((uint)(fVar10 + 0.5)),1);
+  g_mdlprv.viewer.freeModeAngles.v[0] = (fVar10 - auVar15._0_4_) * 360.0;
+  iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[5].id);
   if (iVar2 == 0) {
-    iVar2 = CL_Keys_IsKeyDown(param_1,g_buttons[4].id);
+    iVar2 = CL_Keys_IsKeyDown(localClientNum,g_buttons[4].id);
     if (iVar2 != 0) {
-      AngleVectors(&pcVar5->refdefViewAngles,&vStack_278,&vStack_258.xyz,&vStack_240);
+      AngleVectors(&cgGlob->refdefViewAngles,&vStack_278,&vStack_258.xyz,&vStack_240);
       vStack_278.v[0] = g_mdlprv.viewer.centerRadius * vStack_278.v[0];
       vStack_278.v[1] = g_mdlprv.viewer.centerRadius * vStack_278.v[1];
       vStack_278.v[2] = g_mdlprv.viewer.centerRadius * vStack_278.v[2];
@@ -4535,8 +4534,8 @@ LAB_141d26438:
       vStack_268.v[2] =
            (vStack_278.v[2] + g_mdlprv.viewer.freeModeOrigin.v[2]) -
            *(float *)((longlong)&modPrvCenterOffset->current + 8);
-      g_mdlprv.viewer.horizontal = (pcVar5->refdefViewAngles).v[1];
-      g_mdlprv.viewer.vertical = (float)((uint)(pcVar5->refdefViewAngles).v[0] ^ uVar16);
+      g_mdlprv.viewer.horizontal = (cgGlob->refdefViewAngles).v[1];
+      g_mdlprv.viewer.vertical = (float)((uint)(cgGlob->refdefViewAngles).v[0] ^ uVar14);
       Dvar_SetVec3_Internal(modPrvOrigin,0.0,0.0,0.0);
       g_mdlprv.model.initialOrigin.v[0] = vStack_268.v[0];
       g_mdlprv.model.initialOrigin.v[1] = vStack_268.v[1];
@@ -4589,7 +4588,7 @@ LAB_141d26438:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ModelPreviewerHandleKeyEvents(LocalClientNum_t param_1,int param_2,int param_3,uint param_4)
+CG_ModelPreviewerHandleKeyEvents(LocalClientNum_t localClientNum,int key,int down,uint time)
 
 {
   cg_t *pcVar1;
@@ -4599,21 +4598,21 @@ CG_ModelPreviewerHandleKeyEvents(LocalClientNum_t param_1,int param_2,int param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar1->predictedPlayerState).pm_type == 4) {
-    if (param_2 == 0x65) {
+    if (key == 0x65) {
       g_mdlprv.system.uiModePC = ROTATE_MODE;
     }
     else {
-      if (param_2 == 0x71) {
+      if (key == 0x71) {
         g_mdlprv.system.uiModePC = SELECTION_MODE;
         return;
       }
-      if (param_2 == 0x77) {
+      if (key == 0x77) {
         g_mdlprv.system.uiModePC = MOVE_MODE;
         return;
       }
-      if (param_2 == 0x78) {
+      if (key == 0x78) {
         Dvar_SetVec3_Internal
                   (modPrvRotationAngles,0.0,*(float *)((longlong)&modPrvRotationAngles->current + 4)
                    ,0.0);
@@ -4626,7 +4625,7 @@ CG_ModelPreviewerHandleKeyEvents(LocalClientNum_t param_1,int param_2,int param_
         g_mdlprv.model.currentEntity.placement.placement.quat = local_28;
         return;
       }
-      if (param_2 == 0x7a) {
+      if (key == 0x7a) {
         CG_ModPrvModelResetRotation();
         return;
       }
@@ -4671,7 +4670,8 @@ CG_ModelPreviewerHandleKeyEvents(LocalClientNum_t param_1,int param_2,int param_
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-MdlPrvUpdateViewFocused(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3,float *param_4)
+MdlPrvUpdateViewFocused
+          (vec3_t *outViewOrigin,tmat33_t<vec3_t> *outViewAxis,vec3_t *outViewAngles,float *zNear)
 
 {
   undefined8 uVar1;
@@ -4701,8 +4701,8 @@ MdlPrvUpdateViewFocused(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_298;
-  local_250._0_8_ = param_4;
-  if (param_4 == (float *)0x0) {
+  local_250._0_8_ = zNear;
+  if (zNear == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_modelpreviewer.cpp",0x105a,
                        ASSERT_TYPE_ASSERT,"(zNear)","%s");
@@ -4785,11 +4785,11 @@ MdlPrvUpdateViewFocused(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_
         local_240.v[1] = fVar9;
         local_240.v[2] = fVar10;
       }
-      param_1->v[0] = fVar8 + local_100[10];
-      param_1->v[1] = fVar9 + local_100[0xb];
-      param_1->v[2] = fVar10 + local_100[0xc];
+      outViewOrigin->v[0] = fVar8 + local_100[10];
+      outViewOrigin->v[1] = fVar9 + local_100[0xb];
+      outViewOrigin->v[2] = fVar10 + local_100[0xc];
       uVar6 = 0;
-      pfVar3 = (param_2->_s_1).row0.v + 2;
+      pfVar3 = (outViewAxis->_s_1).row0.v + 2;
       pfVar5 = (float *)(local_108 + 8);
       do {
         if (2 < uVar6) {
@@ -4813,7 +4813,7 @@ MdlPrvUpdateViewFocused(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_
         pfVar3 = pfVar3 + 3;
         pfVar5 = pfVar5 + 4;
       } while ((int)uVar6 < 3);
-      AxisToAngles(param_2,param_3);
+      AxisToAngles(outViewAxis,outViewAngles);
       if (((modPrvDrawAxis->current).enabled != false) ||
          (g_mdlprv.system.focusedMode == FOCUSEDMODE_FOCALMOVE)) {
         uVar6 = 0;
@@ -4882,26 +4882,26 @@ MdlPrvUpdateViewFocused(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_
 
 void __cdecl
 CG_ModelPreviewerUpdateView
-          (vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3,float *param_4)
+          (vec3_t *outViewOrigin,tmat33_t<vec3_t> *outViewAxis,vec3_t *outViewAngles,float *zNear)
 
 {
   if (g_mdlprv.system.uiModeGPad == MDLPRVMODE_FOCUSED) {
-    MdlPrvUpdateViewFocused(param_1,param_2,param_3,param_4);
-    g_mdlprv.viewer.freeModeOrigin.v[0] = param_1->v[0];
-    g_mdlprv.viewer.freeModeOrigin.v[1] = param_1->v[1];
-    g_mdlprv.viewer.freeModeOrigin.v[2] = param_1->v[2];
-    g_mdlprv.viewer.freeModeAngles.v[0] = param_3->v[0];
-    g_mdlprv.viewer.freeModeAngles.v[1] = param_3->v[1];
-    g_mdlprv.viewer.freeModeAngles.v[2] = param_3->v[2];
+    MdlPrvUpdateViewFocused(outViewOrigin,outViewAxis,outViewAngles,zNear);
+    g_mdlprv.viewer.freeModeOrigin.v[0] = outViewOrigin->v[0];
+    g_mdlprv.viewer.freeModeOrigin.v[1] = outViewOrigin->v[1];
+    g_mdlprv.viewer.freeModeOrigin.v[2] = outViewOrigin->v[2];
+    g_mdlprv.viewer.freeModeAngles.v[0] = outViewAngles->v[0];
+    g_mdlprv.viewer.freeModeAngles.v[1] = outViewAngles->v[1];
+    g_mdlprv.viewer.freeModeAngles.v[2] = outViewAngles->v[2];
     return;
   }
-  param_1->v[0] = g_mdlprv.viewer.freeModeOrigin.v[0];
-  param_1->v[1] = g_mdlprv.viewer.freeModeOrigin.v[1];
-  param_1->v[2] = g_mdlprv.viewer.freeModeOrigin.v[2];
-  param_3->v[0] = g_mdlprv.viewer.freeModeAngles.v[0];
-  param_3->v[1] = g_mdlprv.viewer.freeModeAngles.v[1];
-  param_3->v[2] = g_mdlprv.viewer.freeModeAngles.v[2];
-  AnglesToAxis(param_3,param_2);
+  outViewOrigin->v[0] = g_mdlprv.viewer.freeModeOrigin.v[0];
+  outViewOrigin->v[1] = g_mdlprv.viewer.freeModeOrigin.v[1];
+  outViewOrigin->v[2] = g_mdlprv.viewer.freeModeOrigin.v[2];
+  outViewAngles->v[0] = g_mdlprv.viewer.freeModeAngles.v[0];
+  outViewAngles->v[1] = g_mdlprv.viewer.freeModeAngles.v[1];
+  outViewAngles->v[2] = g_mdlprv.viewer.freeModeAngles.v[2];
+  AnglesToAxis(outViewAngles,outViewAxis);
   return;
 }
 
@@ -4933,12 +4933,12 @@ CG_ModelPreviewerUpdateView
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_ModelPreviewerNeedsVieworgInterpSkipped(LocalClientNum_t param_1)
+bool __cdecl CG_ModelPreviewerNeedsVieworgInterpSkipped(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).pm_type == 4;
 }
 
@@ -4997,7 +4997,7 @@ bool __cdecl CG_ModelPreviewerNeedsVieworgInterpSkipped(LocalClientNum_t param_1
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t localClientNum,int frametime)
 
 {
   vec4_t vVar1;
@@ -5006,11 +5006,11 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
   longlong lVar4;
   vec3_t *pvVar5;
   undefined1 *puVar6;
-  cpose_t *pcVar7;
+  cpose_t *pose;
   undefined1 in_R8B;
-  float fVar8;
-  undefined4 uVar9;
-  float fVar10;
+  float fVar7;
+  undefined4 goalTime;
+  float materialTime;
   undefined1 auStackY_1c8 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -5039,34 +5039,34 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
   local_108 = 0xfffffffffffffffe;
   local_50 = (vec3_t *)(__security_cookie ^ (ulonglong)auStackY_1c8);
   if ((g_mdlprv.model.currentObj != (DObj *)0x0) && ((modPrvHideModel->current).enabled == false)) {
-    fVar8 = g_mdlprv.anim.stepCounter - (float)param_2 * 0.001;
-    fVar10 = 0.0;
-    if (fVar8 < 0.0) {
+    fVar7 = g_mdlprv.anim.stepCounter - (float)frametime * 0.001;
+    materialTime = 0.0;
+    if (fVar7 < 0.0) {
       g_mdlprv.anim.isAnimPlaying = false;
     }
-    uVar9 = g_mdlprv.anim.stepCounter;
+    goalTime = g_mdlprv.anim.stepCounter;
     if ((modPrvAnimForceLoop->current).enabled != false) {
-      g_mdlprv.anim.stepCounter = fVar8;
+      g_mdlprv.anim.stepCounter = fVar7;
       CG_ModPrvLoopAnimation();
-      fVar8 = g_mdlprv.anim.stepCounter;
+      fVar7 = g_mdlprv.anim.stepCounter;
     }
-    g_mdlprv.anim.stepCounter = fVar8;
-    fVar8 = 0.0;
+    g_mdlprv.anim.stepCounter = fVar7;
+    fVar7 = 0.0;
     if (g_mdlprv.model.currentObj != (DObj *)0x0) {
       pXVar3 = DObjGetTree(g_mdlprv.model.currentObj);
       if (pXVar3 != (XAnimTree *)0x0) {
         if (-1 < g_mdlprv.anim.fromCurrentIndex) {
           in_R8B = 0;
-          fVar8 = XAnimGetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,1);
+          fVar7 = XAnimGetTime(pXVar3,0,XANIM_SUBTREE_DEFAULT,1);
         }
         if (((-1 < g_mdlprv.anim.toCurrentIndex) &&
-            ((modPrvAnimCrossBlendTime->current).value <= fVar8)) &&
+            ((modPrvAnimCrossBlendTime->current).value <= fVar7)) &&
            (g_mdlprv.anim.isToAnimPlaying == false)) {
-          uVar9 = (modPrvAnimCrossBlendDuration->current).value;
+          goalTime = (modPrvAnimCrossBlendDuration->current).value;
           in_R8B = 0;
           XAnimSetGoalWeightKnobAll
                     (g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,2,XANIM_SUBTREE_DEFAULT,0,1.0
-                     ,(float)uVar9,1.0,0,1,DEFAULT);
+                     ,(float)goalTime,1.0,0,1,DEFAULT);
           g_mdlprv.anim.isToAnimPlaying = true;
         }
       }
@@ -5074,16 +5074,16 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
           (pXVar3 = DObjGetTree(g_mdlprv.model.currentObj), pXVar3 != (XAnimTree *)0x0)) &&
          (((modPrvAnimApplyDelta->current).enabled != false &&
           (g_mdlprv.anim.isAnimPlaying != false)))) {
-        local_100.v[0] = fVar10;
-        local_100.v[1] = fVar10;
-        local_100.v[2] = fVar10;
-        local_f0.v[0] = fVar10;
-        local_f0.v[1] = fVar10;
-        local_c8.v[0] = fVar10;
-        local_c8.v[1] = fVar10;
-        local_c0[0]._0_4_ = fVar10;
-        local_c0[0]._4_4_ = fVar10;
-        local_c0[0]._8_4_ = fVar10;
+        local_100.v[0] = materialTime;
+        local_100.v[1] = materialTime;
+        local_100.v[2] = materialTime;
+        local_f0.v[0] = materialTime;
+        local_f0.v[1] = materialTime;
+        local_c8.v[0] = materialTime;
+        local_c8.v[1] = materialTime;
+        local_c0[0]._0_4_ = materialTime;
+        local_c0[0]._4_4_ = materialTime;
+        local_c0[0]._8_4_ = materialTime;
         if (-1 < g_mdlprv.anim.fromCurrentIndex) {
           in_R8B = 0;
           XAnimCalcDelta(g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,&local_c8,local_c0,true
@@ -5117,7 +5117,7 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
         GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_158);
         local_158.v[0] = local_158.v[0] + local_100.v[0];
         local_158.v[1] = local_158.v[1] + local_100.v[1];
-        uVar9 = local_158.v[2];
+        goalTime = local_158.v[2];
         local_158.v[2] = local_158.v[2] + local_100.v[2];
         GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_158);
         pvVar5 = &local_158;
@@ -5127,23 +5127,23 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
         }
       }
     }
-    DObjUpdateClientInfo((DObj *)local_148,(float)uVar9,(bool)in_R8B,0);
+    DObjUpdateClientInfo((DObj *)local_148,(float)goalTime,(bool)in_R8B,0);
     CG_Pose_ClearPose(&g_mdlprv.model.pose);
     g_mdlprv.model.pose.eType = '\x1d';
     g_mdlprv.model.currentEntity.info.pose = &g_mdlprv.model.pose;
-    CG_GetLocalClientGlobals(param_1);
+    CG_GetLocalClientGlobals(localClientNum);
     _local_e8 = g_mdlprv.model.currentEntity.placement.placement.quat;
     UnitQuatToAxis((vec4_t *)local_e8,&local_78);
     AxisToAngles(&local_78,&g_mdlprv.model.pose.angles);
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_168);
     CG_SetPoseOrigin(&g_mdlprv.model.pose,&local_168);
     if (0 < (modPrvDrawBoneInfo->current).integer) {
-      CG_ModPrvDrawBones(param_1);
+      CG_ModPrvDrawBones(localClientNum);
     }
     CG_GetPoseOrigin(g_mdlprv.model.currentEntity.info.pose,&local_168);
     local_d8.v[0] = local_168.v[0];
     local_d8.v[1] = local_168.v[1];
-    fVar8 = 4.0;
+    fVar7 = 4.0;
     local_d8.v[2] = local_168.v[2] + 4.0;
     local_a8._0_4_ = 0.0;
     local_a8._4_4_ = 0.0;
@@ -5162,9 +5162,9 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
     uStack_120 = 0;
     local_118 = 0;
     CG_Entity_AddDObjToScene
-              (param_1,g_mdlprv.model.currentObj,g_mdlprv.model.currentEntity.info.pose,0x844,0,
-               (shaderOverride_t *)(local_148 + 0x10),(GfxSceneHudOutlineInfo *)local_a8,&local_d8,
-               fVar10,0);
+              (localClientNum,g_mdlprv.model.currentObj,g_mdlprv.model.currentEntity.info.pose,0x844
+               ,0,(shaderOverride_t *)(local_148 + 0x10),(GfxSceneHudOutlineInfo *)local_a8,
+               &local_d8,materialTime,0);
     if (g_mdlprv.model.inited == false) {
       g_mdlprv.model.inited = true;
       local_a8._12_4_ = DObjGetRadius(g_mdlprv.model.currentObj);
@@ -5186,22 +5186,22 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
         puVar6 = puVar6 + 1;
       }
     }
-    pcVar7 = &g_mdlprv.model.clones[0].pose;
+    pose = &g_mdlprv.model.clones[0].pose;
     lVar4 = 10;
     do {
-      if (*(longlong *)((longlong)&pcVar7[-1].field20_0xa0 + 0x78) != 0) {
-        CG_Pose_ClearPose(pcVar7);
-        pcVar7->eType = '\x1d';
-        *(cpose_t **)((longlong)&pcVar7[-1].field20_0xa0 + 0x60) = pcVar7;
-        _local_e8 = *(vec4_t *)&pcVar7[-5].killcamRagdollHandle;
+      if (*(longlong *)((longlong)&pose[-1].field20_0xa0 + 0x78) != 0) {
+        CG_Pose_ClearPose(pose);
+        pose->eType = '\x1d';
+        *(cpose_t **)((longlong)&pose[-1].field20_0xa0 + 0x60) = pose;
+        _local_e8 = *(vec4_t *)&pose[-5].killcamRagdollHandle;
         UnitQuatToAxis((vec4_t *)local_e8,&local_78);
-        AxisToAngles(&local_78,&pcVar7->angles);
-        GfxSceneEntity_GetPlacementOrigin((GfxSceneEntity *)&pcVar7[-5].ragdollFlags,&local_168);
-        CG_SetPoseOrigin(pcVar7,&local_168);
-        CG_GetPoseOrigin(*(cpose_t **)((longlong)&pcVar7[-1].field20_0xa0 + 0x60),&local_168);
+        AxisToAngles(&local_78,&pose->angles);
+        GfxSceneEntity_GetPlacementOrigin((GfxSceneEntity *)&pose[-5].ragdollFlags,&local_168);
+        CG_SetPoseOrigin(pose,&local_168);
+        CG_GetPoseOrigin(*(cpose_t **)((longlong)&pose[-1].field20_0xa0 + 0x60),&local_168);
         local_d8.v[0] = local_168.v[0];
         local_d8.v[1] = local_168.v[1];
-        local_d8.v[2] = fVar8 + local_168.v[2];
+        local_d8.v[2] = fVar7 + local_168.v[2];
         local_148._16_4_ = 0;
         local_148._20_4_ = 0.0;
         uStack_130._0_1_ = false;
@@ -5229,12 +5229,12 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
         uStack_90._4_4_ = 0.0;
         local_88 = 0.0;
         CG_Entity_AddDObjToScene
-                  (param_1,*(DObj **)((longlong)&pcVar7[-1].field20_0xa0 + 0x78),
-                   *(cpose_t **)((longlong)&pcVar7[-1].field20_0xa0 + 0x60),0x844,0,
+                  (localClientNum,*(DObj **)((longlong)&pose[-1].field20_0xa0 + 0x78),
+                   *(cpose_t **)((longlong)&pose[-1].field20_0xa0 + 0x60),0x844,0,
                    (shaderOverride_t *)local_a8,(GfxSceneHudOutlineInfo *)(local_148 + 0x10),
-                   &local_d8,fVar10,0);
+                   &local_d8,materialTime,0);
       }
-      pcVar7 = (cpose_t *)&pcVar7[7].origin;
+      pose = (cpose_t *)&pose[7].origin;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
     pvVar5 = &local_168;
@@ -5294,7 +5294,7 @@ void __cdecl CG_AddModelPreviewerModel(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerCreateDevGui(LocalClientNum_t param_1)
+void __cdecl CG_ModelPreviewerCreateDevGui(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -5386,25 +5386,25 @@ void __cdecl CG_ModelPreviewerCreateDevGui(LocalClientNum_t param_1)
     Sys_EnterCriticalSection(CRITSECT_CBUF);
     iVar3 = truncate_cast<int,unsigned___int64>(0x1b);
     iVar1 = iVar3 + 1;
-    if (s_cmd_superUser_textArray[(int)param_1].maxsize <
-        s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1) {
+    if (s_cmd_superUser_textArray[(int)localClientNum].maxsize <
+        s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1) {
       Com_PrintError(1,"Cbuf_InsertText overflowed\n");
     }
     else {
-      iVar2 = s_cmd_superUser_textArray[(int)param_1].cmdsize + -1;
+      iVar2 = s_cmd_superUser_textArray[(int)localClientNum].cmdsize + -1;
       lVar5 = (longlong)iVar2;
       if (-1 < iVar2) {
         do {
-          puVar4 = s_cmd_superUser_textArray[(int)param_1].data + lVar5;
+          puVar4 = s_cmd_superUser_textArray[(int)localClientNum].data + lVar5;
           lVar5 = lVar5 + -1;
           puVar4[iVar1] = *puVar4;
         } while (-1 < lVar5);
       }
-      memcpy(s_cmd_superUser_textArray[(int)param_1].data,"exec devgui_modelpreviewer\n",
+      memcpy(s_cmd_superUser_textArray[(int)localClientNum].data,"exec devgui_modelpreviewer\n",
              (longlong)iVar3);
-      s_cmd_superUser_textArray[(int)param_1].data[(longlong)iVar1 + -1] = '\n';
-      s_cmd_superUser_textArray[(int)param_1].cmdsize =
-           s_cmd_superUser_textArray[(int)param_1].cmdsize + iVar1;
+      s_cmd_superUser_textArray[(int)localClientNum].data[(longlong)iVar1 + -1] = '\n';
+      s_cmd_superUser_textArray[(int)localClientNum].cmdsize =
+           s_cmd_superUser_textArray[(int)localClientNum].cmdsize + iVar1;
     }
     Sys_LeaveCriticalSection(CRITSECT_CBUF);
   }
@@ -5513,24 +5513,24 @@ void __cdecl CG_ModelPreviewerDestroyDevGui(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerFrame(cg_t *param_1)
+void __cdecl CG_ModelPreviewerFrame(cg_t *cgameGlob)
 
 {
   dvar_t *pdVar1;
-  XAnimTree *pXVar2;
-  longlong lVar3;
-  uint uVar4;
+  XAnimTree *tree;
+  longlong lVar2;
+  uint uVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
-  vec3_t *pvVar8;
-  int iVar9;
-  Material *pMVar10;
-  Material **ppMVar11;
-  int iVar12;
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
-  float fVar15;
+  vec3_t *pvVar7;
+  int iVar8;
+  Material *material;
+  Material **ppMVar9;
+  int iVar10;
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
+  float blendTime;
   undefined1 auStackY_d8 [32];
   vec3_t local_78;
   undefined8 local_68;
@@ -5546,17 +5546,17 @@ void __cdecl CG_ModelPreviewerFrame(cg_t *param_1)
   if (modPrvLoadModel->modified == false) {
     if ((g_mdlprv.system.cachedAllModels) &&
        ((modPrvLoadModel->latched).integer != g_mdlprv.system.lastLoadModel)) {
-      CG_ModPrvLoadModel(param_1,g_mdlprv.system.modelNames[(modPrvLoadModel->latched).integer]);
+      CG_ModPrvLoadModel(cgameGlob,g_mdlprv.system.modelNames[(modPrvLoadModel->latched).integer]);
       g_mdlprv.system.lastLoadModel = (modPrvLoadModel->latched).integer;
     }
   }
   else {
     Dvar_ClearModified(modPrvLoadModel);
-    CG_ModPrvLoadModel(param_1,g_mdlprv.system.modelNames[(modPrvLoadModel->current).integer]);
+    CG_ModPrvLoadModel(cgameGlob,g_mdlprv.system.modelNames[(modPrvLoadModel->current).integer]);
     g_mdlprv.model.currentIndex = (modPrvLoadModel->current).integer;
   }
   if (modPrvModelMru->modified != false) {
-    CG_ModPrvModelRecentAccepted(param_1);
+    CG_ModPrvModelRecentAccepted(cgameGlob);
   }
   if (modPrvOrigin->modified != false) {
     Dvar_ClearModified(modPrvOrigin);
@@ -5566,10 +5566,10 @@ void __cdecl CG_ModelPreviewerFrame(cg_t *param_1)
     local_78.v[2] =
          g_mdlprv.model.initialOrigin.v[2] + *(float *)((longlong)&modPrvOrigin->current + 8);
     GfxSceneEntity_SetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_78);
-    pvVar8 = &local_78;
-    for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
-      *(undefined1 *)pvVar8 = 0;
-      pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
+    pvVar7 = &local_78;
+    for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
+      *(undefined1 *)pvVar7 = 0;
+      pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
     }
   }
   if (modPrvRotationAngles->modified != false) {
@@ -5605,36 +5605,36 @@ void __cdecl CG_ModelPreviewerFrame(cg_t *param_1)
     Dvar_ClearModified(modPrvAnimCrossBlendDuration);
     CG_ModPrvLoadAnimations((char *)0x0);
   }
-  uVar6 = 0;
+  uVar5 = 0;
   if ((modPrvAnimBlendWeight->modified != false) &&
      (Dvar_ClearModified(modPrvAnimBlendWeight), g_mdlprv.model.currentObj != (DObj *)0x0)) {
-    pXVar2 = DObjGetTree(g_mdlprv.model.currentObj);
-    auVar13 = ZEXT464(0x3f800000);
-    fVar15 = 0.0;
+    tree = DObjGetTree(g_mdlprv.model.currentObj);
+    auVar11 = ZEXT464(0x3f800000);
+    blendTime = 0.0;
     if (-1 < g_mdlprv.anim.fromCurrentIndex) {
       if (g_mdlprv.anim.toCurrentIndex < 0) {
-        auVar14 = ZEXT1664(auVar13._0_16_);
+        auVar12 = ZEXT1664(auVar11._0_16_);
       }
       else {
-        auVar14 = ZEXT464((uint)(1.0 - (modPrvAnimBlendWeight->current).value));
+        auVar12 = ZEXT464((uint)(1.0 - (modPrvAnimBlendWeight->current).value));
       }
-      fVar15 = 0.0;
+      blendTime = 0.0;
       XAnimClearTreeGoalWeights
-                (pXVar2,0,XANIM_SUBTREE_DEFAULT,1,0.0,1,g_mdlprv.model.currentObj,DEFAULT);
-      XAnimSetGoalWeight(g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,auVar14._0_4_,
-                         auVar13._0_4_,auVar13._0_4_,0,0,1,DEFAULT,(XModelNameMap *)0x0);
+                (tree,0,XANIM_SUBTREE_DEFAULT,1,0.0,1,g_mdlprv.model.currentObj,DEFAULT);
+      XAnimSetGoalWeight(g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,1,auVar12._0_4_,
+                         auVar11._0_4_,auVar11._0_4_,0,0,1,DEFAULT,(XModelNameMap *)0x0);
     }
     if (-1 < g_mdlprv.anim.toCurrentIndex) {
       if (g_mdlprv.anim.fromCurrentIndex < 0) {
-        auVar14 = ZEXT1664(auVar13._0_16_);
+        auVar12 = ZEXT1664(auVar11._0_16_);
       }
       else {
-        auVar14 = ZEXT464((modPrvAnimBlendWeight->current).unsignedInt);
+        auVar12 = ZEXT464((modPrvAnimBlendWeight->current).unsignedInt);
       }
       XAnimClearTreeGoalWeights
-                (pXVar2,0,XANIM_SUBTREE_DEFAULT,2,fVar15,1,g_mdlprv.model.currentObj,DEFAULT);
-      XAnimSetGoalWeight(g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,2,auVar14._0_4_,
-                         auVar13._0_4_,auVar13._0_4_,0,0,1,DEFAULT,(XModelNameMap *)0x0);
+                (tree,0,XANIM_SUBTREE_DEFAULT,2,blendTime,1,g_mdlprv.model.currentObj,DEFAULT);
+      XAnimSetGoalWeight(g_mdlprv.model.currentObj,0,XANIM_SUBTREE_DEFAULT,2,auVar12._0_4_,
+                         auVar11._0_4_,auVar11._0_4_,0,0,1,DEFAULT,(XModelNameMap *)0x0);
     }
   }
   if (modPrvMatReplace->modified != false) {
@@ -5642,75 +5642,75 @@ void __cdecl CG_ModelPreviewerFrame(cg_t *param_1)
     if ((modPrvMatSelect->current).integer == 0) {
       g_mdlprv.mat.replaceIndex = -1;
     }
-    uVar5 = uVar6;
+    uVar4 = uVar5;
     if (0 < g_mdlprv.model.surfaceCount) {
       do {
         R_DObjReplaceMaterial
-                  (g_mdlprv.model.currentObj,(modPrvLod->current).integer,(int)uVar6,
-                   *(Material **)(uVar5 + (longlong)g_mdlprv.mat.surfMatHandles));
-        uVar4 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar4;
-        uVar5 = uVar5 + 8;
-      } while ((int)uVar4 < g_mdlprv.model.surfaceCount);
+                  (g_mdlprv.model.currentObj,(modPrvLod->current).integer,(int)uVar5,
+                   *(Material **)(uVar4 + (longlong)g_mdlprv.mat.surfMatHandles));
+        uVar3 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar3;
+        uVar4 = uVar4 + 8;
+      } while ((int)uVar3 < g_mdlprv.model.surfaceCount);
     }
     g_mdlprv.mat.prevReplaced = (Material *)0x0;
     return;
   }
-  iVar12 = (modPrvMatReplace->latched).integer;
-  if (iVar12 == g_mdlprv.system.lastMatReplace) {
+  iVar10 = (modPrvMatReplace->latched).integer;
+  if (iVar10 == g_mdlprv.system.lastMatReplace) {
     return;
   }
   if ((modPrvMatSelect->current).integer == 0) {
-    g_mdlprv.system.lastMatReplace = iVar12;
+    g_mdlprv.system.lastMatReplace = iVar10;
     return;
   }
   if ((modPrvMatReplace->latched).integer == 0) {
-    g_mdlprv.system.lastMatReplace = iVar12;
+    g_mdlprv.system.lastMatReplace = iVar10;
     return;
   }
   g_mdlprv.mat.replaceIndex = (modPrvMatReplace->latched).integer + -1;
-  iVar9 = g_mdlprv.model.surfaceCount;
-  g_mdlprv.system.lastMatReplace = iVar12;
+  iVar8 = g_mdlprv.model.surfaceCount;
+  g_mdlprv.system.lastMatReplace = iVar10;
   if (g_mdlprv.mat.prevReplaced != (Material *)0x0) {
-    uVar5 = uVar6;
-    uVar7 = uVar6;
-    pMVar10 = g_mdlprv.mat.prevReplaced;
-    ppMVar11 = g_mdlprv.mat.handleArray;
-    iVar12 = g_mdlprv.mat.replaceIndex;
+    uVar4 = uVar5;
+    uVar6 = uVar5;
+    material = g_mdlprv.mat.prevReplaced;
+    ppMVar9 = g_mdlprv.mat.handleArray;
+    iVar10 = g_mdlprv.mat.replaceIndex;
     if (g_mdlprv.model.surfaceCount < 1) goto LAB_141d2436b;
     do {
-      if (*(Material **)(uVar7 + (longlong)g_mdlprv.mat.surfMatHandles) == pMVar10) {
+      if (*(Material **)(uVar6 + (longlong)g_mdlprv.mat.surfMatHandles) == material) {
         R_DObjReplaceMaterial
-                  (g_mdlprv.model.currentObj,(modPrvLod->current).integer,(int)uVar5,pMVar10);
-        pMVar10 = g_mdlprv.mat.prevReplaced;
-        iVar9 = g_mdlprv.model.surfaceCount;
+                  (g_mdlprv.model.currentObj,(modPrvLod->current).integer,(int)uVar4,material);
+        material = g_mdlprv.mat.prevReplaced;
+        iVar8 = g_mdlprv.model.surfaceCount;
       }
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar7 = uVar7 + 8;
-    } while ((int)uVar4 < iVar9);
-  }
-  uVar5 = uVar6;
-  ppMVar11 = g_mdlprv.mat.handleArray;
-  iVar12 = g_mdlprv.mat.replaceIndex;
-  if (0 < iVar9) {
-    do {
-      if (*(Material **)(uVar6 + (longlong)g_mdlprv.mat.surfMatHandles) ==
-          ppMVar11[(longlong)(modPrvMatSelect->current).integer + -1]) {
-        R_DObjReplaceMaterial
-                  (g_mdlprv.model.currentObj,(modPrvLod->current).integer,(int)uVar5,
-                   ppMVar11[iVar12]);
-        ppMVar11 = g_mdlprv.mat.handleArray;
-        iVar12 = g_mdlprv.mat.replaceIndex;
-        iVar9 = g_mdlprv.model.surfaceCount;
-      }
-      uVar4 = (int)uVar5 + 1;
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
       uVar6 = uVar6 + 8;
-      uVar5 = (ulonglong)uVar4;
-    } while ((int)uVar4 < iVar9);
+    } while ((int)uVar3 < iVar8);
+  }
+  uVar4 = uVar5;
+  ppMVar9 = g_mdlprv.mat.handleArray;
+  iVar10 = g_mdlprv.mat.replaceIndex;
+  if (0 < iVar8) {
+    do {
+      if (*(Material **)(uVar5 + (longlong)g_mdlprv.mat.surfMatHandles) ==
+          ppMVar9[(longlong)(modPrvMatSelect->current).integer + -1]) {
+        R_DObjReplaceMaterial
+                  (g_mdlprv.model.currentObj,(modPrvLod->current).integer,(int)uVar4,ppMVar9[iVar10]
+                  );
+        ppMVar9 = g_mdlprv.mat.handleArray;
+        iVar10 = g_mdlprv.mat.replaceIndex;
+        iVar8 = g_mdlprv.model.surfaceCount;
+      }
+      uVar3 = (int)uVar4 + 1;
+      uVar5 = uVar5 + 8;
+      uVar4 = (ulonglong)uVar3;
+    } while ((int)uVar3 < iVar8);
   }
 LAB_141d2436b:
-  g_mdlprv.mat.prevReplaced = ppMVar11[iVar12];
+  g_mdlprv.mat.prevReplaced = ppMVar9[iVar10];
   return;
 }
 
@@ -5733,7 +5733,7 @@ LAB_141d2436b:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ModelPreviewerBuildViewPosStr(char *param_1,uint param_2)
+void __cdecl CG_ModelPreviewerBuildViewPosStr(char *buffer,uint bufferSize)
 
 {
   longlong lVar1;
@@ -5743,11 +5743,11 @@ void __cdecl CG_ModelPreviewerBuildViewPosStr(char *param_1,uint param_2)
   
   local_28 = 0xfffffffffffffffe;
   if (modPrvCenterOffset == (dvar_t *)0x0) {
-    Com_sprintf(param_1,(ulonglong)param_2,"#ERROR-NotInGame");
+    Com_sprintf(buffer,(ulonglong)bufferSize,"#ERROR-NotInGame");
   }
   else {
     GfxSceneEntity_GetPlacementOrigin(&g_mdlprv.model.currentEntity,&local_38);
-    Com_sprintf(param_1,(ulonglong)param_2,"%.2f %.2f %.2f %.2f %.2f %.2f");
+    Com_sprintf(buffer,(ulonglong)bufferSize,"%.2f %.2f %.2f %.2f %.2f %.2f");
     pvVar2 = &local_38;
     for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
       *(undefined1 *)pvVar2 = 0;

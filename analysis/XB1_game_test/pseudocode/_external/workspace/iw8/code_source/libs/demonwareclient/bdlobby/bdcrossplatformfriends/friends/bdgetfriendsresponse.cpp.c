@@ -117,28 +117,28 @@ uint __thiscall bdGetFriendsResponse::getNumFriends(bdGetFriendsResponse *this)
 
 // 1435CBA70  getUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetfriendsresponse.cpp:35)
 
-bdUserAccountID * __thiscall bdGetFriendsResponse::getUser(bdGetFriendsResponse *this,uint param_1)
+bdUserAccountID * __thiscall bdGetFriendsResponse::getUser(bdGetFriendsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_users).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_users).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::operator []",0x4d,
                  "i is out of range");
-  return (bdUserAccountID *)((this->m_users).m_elements + param_1);
+  return (bdUserAccountID *)((this->m_users).m_elements + index);
 }
 
 
 // 1435CB9C0  getFriend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetfriendsresponse.cpp:40)
 
 bdCrossPlatformFriend * __thiscall
-bdGetFriendsResponse::getFriend(bdGetFriendsResponse *this,uint param_1)
+bdGetFriendsResponse::getFriend(bdGetFriendsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_friends).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_friends).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdCrossPlatformFriend,100>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_friends).m_elements + param_1;
+  return (this->m_friends).m_elements + index;
 }
 
 
@@ -233,7 +233,7 @@ void __thiscall bdGetFriendsResponse::reset(bdGetFriendsResponse *this)
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bdHandleStatus __thiscall
-bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTResponseMessage *param_1)
+bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTResponseMessage *reply)
 
 {
   bdUserPresenceInfo *this_00;
@@ -243,7 +243,7 @@ bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTRespon
   bdUserDetails *this_01;
   bdUserAccountID *this_02;
   uint uVar4;
-  uint uVar5;
+  uint index;
   undefined1 auStackY_388 [32];
   ulong64 local_358;
   bdJSONDeserializer local_350;
@@ -265,7 +265,7 @@ bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTRespon
   local_2f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_388;
   bdJSONDeserializer::bdJSONDeserializer(&local_310);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_310);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_310);
   bVar2 = bdJSONDeserializer::getString(&local_310,"context",(this->m_context).m_buffer,0x10);
   if ((bVar2) &&
      (bVar2 = bdJSONDeserializer::getString(&local_310,"page",(this->m_pageToken).m_buffer,0x400),
@@ -286,7 +286,7 @@ bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTRespon
     bVar2 = false;
     uVar4 = local_330.m_count;
   }
-  uVar5 = 0;
+  index = 0;
   if (uVar4 != 0) {
     do {
       bVar3 = true;
@@ -304,7 +304,7 @@ bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTRespon
       local_c8[8] = '\0';
       local_c8[9] = '\0';
       memset(local_b8,0,0x61);
-      bVar2 = bdJSONDeserializer::getObject(&local_330,uVar5,&local_350);
+      bVar2 = bdJSONDeserializer::getObject(&local_330,index,&local_350);
       if (((bVar2) && (bVar2 = bdJSONDeserializer::getUInt64(&local_350,"userID",&local_358), bVar2)
           ) && (bVar2 = bdJSONDeserializer::getString(&local_350,"accountType",local_c8,10), bVar2))
       {
@@ -372,8 +372,8 @@ bdGetFriendsResponse::handleReplySuccess(bdGetFriendsResponse *this,bdRESTRespon
       }
       bdUserPresenceInfo::~bdUserPresenceInfo(this_00);
       bdJSONDeserializer::~bdJSONDeserializer(&local_350);
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < uVar4);
+      index = index + 1;
+    } while (index < uVar4);
   }
   bVar3 = bVar2 == false;
 LAB_1435cbf03:

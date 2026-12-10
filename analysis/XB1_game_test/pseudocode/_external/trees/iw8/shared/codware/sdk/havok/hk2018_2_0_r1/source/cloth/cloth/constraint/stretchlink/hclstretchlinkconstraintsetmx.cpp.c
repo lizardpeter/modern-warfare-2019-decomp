@@ -5,7 +5,8 @@
 
 void __thiscall
 hclStretchLinkConstraintSetMx::_solveSingles
-          (hclStretchLinkConstraintSetMx *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+          (hclStretchLinkConstraintSetMx *this,hkVector4f *positions,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -44,9 +45,9 @@ hclStretchLinkConstraintSetMx::_solveSingles
     auVar19._12_4_ = 0;
     do {
                     /* WARNING: Load size is inaccurate */
-      hVar4.m_quad = *(__m128 *)param_1[(uint)puVar6[3]].m_quad.m128_f32;
+      hVar4.m_quad = *(__m128 *)positions[(uint)puVar6[3]].m_quad.m128_f32;
       auVar8 = vsubps_avx((undefined1  [16])hVar4.m_quad,
-                          (undefined1  [16])param_1[(uint)puVar6[2]].m_quad);
+                          (undefined1  [16])positions[(uint)puVar6[2]].m_quad);
       auVar7 = vdpps_avx(auVar8,auVar8,0x7f);
       auVar13 = vcmpps_avx(auVar7,auVar19,2);
       auVar14 = vrsqrtps_avx(auVar7);
@@ -66,13 +67,13 @@ hclStretchLinkConstraintSetMx::_solveSingles
       auVar14._12_4_ = fVar18 * auVar7._12_4_;
       auVar13 = vsubps_avx(auVar13,auVar14);
       auVar13 = vminps_avx(auVar13,auVar20);
-      fVar9 = (param_2->m_real).m128_f32[1];
-      fVar10 = (param_2->m_real).m128_f32[2];
-      fVar11 = (param_2->m_real).m128_f32[3];
-      phVar1 = param_1 + (uint)puVar6[3];
+      fVar9 = (constraintStiffness->m_real).m128_f32[1];
+      fVar10 = (constraintStiffness->m_real).m128_f32[2];
+      fVar11 = (constraintStiffness->m_real).m128_f32[3];
+      phVar1 = positions + (uint)puVar6[3];
       (phVar1->m_quad).m128_f32[0] =
-           auVar13._0_4_ * fVar2 * (param_2->m_real).m128_f32[0] * fVar15 * auVar8._0_4_ +
-           hVar4.m_quad._0_4_;
+           auVar13._0_4_ * fVar2 * (constraintStiffness->m_real).m128_f32[0] * fVar15 * auVar8._0_4_
+           + hVar4.m_quad._0_4_;
       (phVar1->m_quad).m128_f32[1] =
            auVar13._4_4_ * fVar2 * fVar9 * fVar16 * auVar8._4_4_ + hVar4.m_quad._4_4_;
       (phVar1->m_quad).m128_f32[2] =

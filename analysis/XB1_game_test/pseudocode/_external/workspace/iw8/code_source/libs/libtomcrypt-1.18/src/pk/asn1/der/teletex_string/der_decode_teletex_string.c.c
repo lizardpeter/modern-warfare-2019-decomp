@@ -2,7 +2,7 @@
 
 // 1437B37A0  der_decode_teletex_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/teletex_string/der_decode_teletex_string.c:28)
 
-int __cdecl der_decode_teletex_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_decode_teletex_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   int iVar1;
@@ -12,14 +12,14 @@ int __cdecl der_decode_teletex_string(uchar *param_1,ulong param_2,uchar *param_
   uint uVar5;
   uint uVar6;
   
-  if ((1 < param_2) && ((*param_1 & 0x1f) == 0x14)) {
+  if ((1 < inlen) && ((*in & 0x1f) == 0x14)) {
     uVar4 = 0;
-    uVar6 = param_1[1] & 0x7f;
-    if ((char)param_1[1] < '\0') {
+    uVar6 = in[1] & 0x7f;
+    if ((char)in[1] < '\0') {
       if (2 < uVar6 - 1) {
         return 7;
       }
-      if (param_2 < uVar6 + 1) {
+      if (inlen < uVar6 + 1) {
         return 7;
       }
       uVar3 = 0;
@@ -27,7 +27,7 @@ int __cdecl der_decode_teletex_string(uchar *param_1,ulong param_2,uchar *param_
       do {
         uVar2 = (ulonglong)uVar5;
         uVar5 = uVar5 + 1;
-        uVar3 = uVar3 << 8 | (uint)param_1[uVar2];
+        uVar3 = uVar3 << 8 | (uint)in[uVar2];
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
@@ -35,24 +35,24 @@ int __cdecl der_decode_teletex_string(uchar *param_1,ulong param_2,uchar *param_
       uVar5 = 2;
       uVar3 = uVar6;
     }
-    if (*param_4 < uVar3) {
-      *param_4 = uVar3;
+    if (*outlen < uVar3) {
+      *outlen = uVar3;
       return 6;
     }
-    if (uVar3 + uVar5 <= param_2) {
+    if (uVar3 + uVar5 <= inlen) {
       if (uVar3 != 0) {
         do {
-          iVar1 = der_teletex_value_decode((uint)param_1[uVar5]);
+          iVar1 = der_teletex_value_decode((uint)in[uVar5]);
           uVar5 = uVar5 + 1;
           if (iVar1 == -1) {
             return 0x10;
           }
-          *param_3 = (uchar)iVar1;
+          *out = (uchar)iVar1;
           uVar4 = uVar4 + 1;
-          param_3 = param_3 + 1;
+          out = out + 1;
         } while (uVar4 < uVar3);
       }
-      *param_4 = uVar4;
+      *outlen = uVar4;
       return 0;
     }
   }

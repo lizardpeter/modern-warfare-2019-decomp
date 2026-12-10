@@ -43,17 +43,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-ScriptableDef * __cdecl Scriptable_LoadDef(char *param_1)
+ScriptableDef * __cdecl Scriptable_LoadDef(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_def_obj.cpp"
                        ,0x1082,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,name,1);
   return (ScriptableDef *)XVar1.physicsLibrary;
 }
 

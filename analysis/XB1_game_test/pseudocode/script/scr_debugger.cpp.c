@@ -35,54 +35,54 @@ void __cdecl _dynamic_initializer_for__s_debuggerHeap__(void)
 
 // 141527C60  GetGlyphFromUTF8  (qcommon/string.h:131)
 
-int __cdecl GetGlyphFromUTF8(uchar *param_1,int *param_2)
+int __cdecl GetGlyphFromUTF8(uchar *utf8Stream,int *numBytesConsumed)
 
 {
   byte bVar1;
   uint uVar2;
   
-  if (param_1 == (uchar *)0x0) {
+  if (utf8Stream == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x86,
                        ASSERT_TYPE_ASSERT,"(utf8Stream)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (numBytesConsumed == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\string.h",0x87,
                        ASSERT_TYPE_ASSERT,"(numBytesConsumed)","%s");
   }
-  *param_2 = 0;
-  bVar1 = *param_1;
+  *numBytesConsumed = 0;
+  bVar1 = *utf8Stream;
   if ((char)bVar1 < '\0') {
     if ((bVar1 & 0xe0) == 0xc0) {
-      uVar2 = (bVar1 & 0x1f) << 6 | param_1[1] & 0x7f;
+      uVar2 = (bVar1 & 0x1f) << 6 | utf8Stream[1] & 0x7f;
       if (uVar2 < 0x80) {
         return -1;
       }
-      *param_2 = 2;
+      *numBytesConsumed = 2;
     }
     else if ((bVar1 & 0xf0) == 0xe0) {
-      uVar2 = ((bVar1 & 0xf) << 6 | param_1[1] & 0x7f) << 6 | param_1[2] & 0x7f;
+      uVar2 = ((bVar1 & 0xf) << 6 | utf8Stream[1] & 0x7f) << 6 | utf8Stream[2] & 0x7f;
       if ((0xcfff < uVar2 - 0x800) && (uVar2 < 0xe000)) {
         return -1;
       }
-      *param_2 = 3;
+      *numBytesConsumed = 3;
     }
     else {
       if ((bVar1 & 0xf8) != 0xf0) {
         return -1;
       }
-      uVar2 = (((bVar1 & 7) << 6 | param_1[1] & 0x7f) << 6 | param_1[2] & 0x7f) << 6 |
-              param_1[3] & 0x7f;
+      uVar2 = (((bVar1 & 7) << 6 | utf8Stream[1] & 0x7f) << 6 | utf8Stream[2] & 0x7f) << 6 |
+              utf8Stream[3] & 0x7f;
       if (0xffffe < uVar2 - 0x10000) {
         return -1;
       }
-      *param_2 = 4;
+      *numBytesConsumed = 4;
     }
   }
   else {
     uVar2 = (uint)bVar1;
-    *param_2 = 1;
+    *numBytesConsumed = 1;
   }
   if (0xffff < uVar2) {
     uVar2 = 0x20;
@@ -100,35 +100,35 @@ int __cdecl GetGlyphFromUTF8(uchar *param_1,int *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_FindBreakpointInfo(scrContext_t *param_1,char *param_2)
+char * __cdecl Scr_FindBreakpointInfo(scrContext_t *scrContext,char *codePos)
 
 {
   uint uVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (codePos == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"( codePos )","%s");
   }
-  if (param_2 < (param_1->m_varPub).programBuffer) {
+  if (codePos < (scrContext->m_varPub).programBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",0xc5,
                        ASSERT_TYPE_ASSERT,"( codePos >= scrContext.m_varPub.programBuffer )","%s");
   }
-  if (0x7fffff < (ulonglong)((longlong)param_2 - (longlong)(param_1->m_varPub).programBuffer)) {
+  if (0x7fffff < (ulonglong)((longlong)codePos - (longlong)(scrContext->m_varPub).programBuffer)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_context.h",199,
                        ASSERT_TYPE_ASSERT,
                        "( ( codePos - scrContext.m_varPub.programBuffer ) <= MAX_SCRIPT_OFFSET )",
                        "%s");
   }
-  uVar1 = (int)param_2 - *(int *)&(param_1->m_varPub).programBuffer;
-  if ((param_1->m_compilePub).programLen <= uVar1) {
+  uVar1 = (int)codePos - *(int *)&(scrContext->m_varPub).programBuffer;
+  if ((scrContext->m_compilePub).programLen <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"( index < scrContext.m_compilePub.programLen )","%s");
   }
-  return (param_1->m_debuggerGlob).breakpoints + uVar1;
+  return (scrContext->m_debuggerGlob).breakpoints + uVar1;
 }
 
 
@@ -141,25 +141,25 @@ char * __cdecl Scr_FindBreakpointInfo(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddBreakpoint(scrContext_t *param_1,uchar *param_2)
+void __cdecl Scr_AddBreakpoint(scrContext_t *scrContext,uchar *codePos)
 
 {
   int *piVar1;
   uchar *puVar2;
   
-  if (*param_2 == 0x9a) {
+  if (*codePos == 0x9a) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"( *codePos != OP_NOP )","%s");
   }
-  puVar2 = (uchar *)Scr_FindBreakpointInfo(param_1,(char *)param_2);
+  puVar2 = (uchar *)Scr_FindBreakpointInfo(scrContext,(char *)codePos);
   if (*puVar2 != 0x9a) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"( *breakpoint == OP_NOP )","%s");
   }
-  *puVar2 = *param_2;
-  piVar1 = &(param_1->m_debuggerGlob).breakpointCount;
+  *puVar2 = *codePos;
+  piVar1 = &(scrContext->m_debuggerGlob).breakpointCount;
   *piVar1 = *piVar1 + 1;
   return;
 }
@@ -174,26 +174,26 @@ void __cdecl Scr_AddBreakpoint(scrContext_t *param_1,uchar *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RemoveBreakpoint(scrContext_t *param_1,uchar *param_2)
+void __cdecl Scr_RemoveBreakpoint(scrContext_t *scrContext,uchar *codePos)
 
 {
   int *piVar1;
   uchar *puVar2;
   
-  puVar2 = (uchar *)Scr_FindBreakpointInfo(param_1,(char *)param_2);
+  puVar2 = (uchar *)Scr_FindBreakpointInfo(scrContext,(char *)codePos);
   if (*puVar2 == 0x9a) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"( *breakpoint != OP_NOP )","%s");
   }
-  *param_2 = *puVar2;
+  *codePos = *puVar2;
   *puVar2 = 0x9a;
-  if ((param_1->m_debuggerGlob).breakpointCount == 0) {
+  if ((scrContext->m_debuggerGlob).breakpointCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xe8,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.breakpointCount )","%s");
   }
-  piVar1 = &(param_1->m_debuggerGlob).breakpointCount;
+  piVar1 = &(scrContext->m_debuggerGlob).breakpointCount;
   *piVar1 = *piVar1 + -1;
   return;
 }
@@ -208,31 +208,31 @@ void __cdecl Scr_RemoveBreakpoint(scrContext_t *param_1,uchar *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddManualBreakpoint(scrContext_t *param_1,uchar *param_2)
+void __cdecl Scr_AddManualBreakpoint(scrContext_t *scrContext,uchar *codePos)
 
 {
-  if (param_2 == (uchar *)0x0) {
+  if (codePos == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"( codePos )","%s");
   }
-  if (((uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos == param_2) &&
-     ((*param_2 + 0x5e & 0xfd) == 0)) {
-    if ((param_1->m_debuggerGlob).nextBreakpointCodePosMasked != false) {
+  if (((uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos == codePos) &&
+     ((*codePos + 0x5e & 0xfd) == 0)) {
+    if ((scrContext->m_debuggerGlob).nextBreakpointCodePosMasked != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xfa,
                          ASSERT_TYPE_ASSERT,
                          "( !scrContext.m_debuggerGlob.nextBreakpointCodePosMasked )","%s");
     }
-    (param_1->m_debuggerGlob).nextBreakpointCodePosMasked = true;
+    (scrContext->m_debuggerGlob).nextBreakpointCodePosMasked = true;
     return;
   }
-  if (*param_2 != 0xa3) {
-    Scr_AddBreakpoint(param_1,param_2);
-    *param_2 = 0xa2;
+  if (*codePos != 0xa3) {
+    Scr_AddBreakpoint(scrContext,codePos);
+    *codePos = 0xa2;
     return;
   }
-  *param_2 = 0xa4;
+  *codePos = 0xa4;
   return;
 }
 
@@ -246,34 +246,34 @@ void __cdecl Scr_AddManualBreakpoint(scrContext_t *param_1,uchar *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RemoveManualBreakpoint(scrContext_t *param_1,uchar *param_2)
+void __cdecl Scr_RemoveManualBreakpoint(scrContext_t *scrContext,uchar *codePos)
 
 {
-  if (((uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos == param_2) &&
-     ((param_1->m_debuggerGlob).nextBreakpointCodePosMasked != false)) {
-    (param_1->m_debuggerGlob).nextBreakpointCodePosMasked = false;
+  if (((uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos == codePos) &&
+     ((scrContext->m_debuggerGlob).nextBreakpointCodePosMasked != false)) {
+    (scrContext->m_debuggerGlob).nextBreakpointCodePosMasked = false;
     return;
   }
-  if (*param_2 == 0xa2) {
-    Scr_RemoveBreakpoint(param_1,param_2);
+  if (*codePos == 0xa2) {
+    Scr_RemoveBreakpoint(scrContext,codePos);
     return;
   }
-  if (*param_2 != 0xa4) {
+  if (*codePos != 0xa4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"( *codePos == OP_manualAndAssignmentBreakpoint )","%s");
   }
-  *param_2 = 0xa3;
+  *codePos = 0xa3;
   return;
 }
 
 
 // 141522370  Core_strcpy<257>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<257>(char (*param_1) [257],char *param_2)
+void __cdecl Core_strcpy<257>(char (*dest) [257],char *src)
 
 {
-  Core_strcpy(*param_1,0x101,param_2);
+  Core_strcpy(*dest,0x101,src);
   return;
 }
 
@@ -287,18 +287,19 @@ void __cdecl Core_strcpy<257>(char (*param_1) [257],char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-Scr_Breakpoint * __cdecl Scr_AllocBreakpoint(scrContext_t *param_1)
+Scr_Breakpoint * __cdecl Scr_AllocBreakpoint(scrContext_t *scrContext)
 
 {
   Scr_Breakpoint *pSVar1;
   
-  pSVar1 = (param_1->m_debuggerGlob).m_breakpointsHead;
+  pSVar1 = (scrContext->m_debuggerGlob).m_breakpointsHead;
   if (pSVar1 == (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(breakpoint)","%s\n\tToo many breakpoints ( %d max )");
   }
-  (param_1->m_debuggerGlob).m_breakpointsHead = ((param_1->m_debuggerGlob).m_breakpointsHead)->next;
+  (scrContext->m_debuggerGlob).m_breakpointsHead =
+       ((scrContext->m_debuggerGlob).m_breakpointsHead)->next;
   return pSVar1;
 }
 
@@ -312,33 +313,33 @@ Scr_Breakpoint * __cdecl Scr_AllocBreakpoint(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FreeBreakpoint(scrContext_t *param_1,Scr_Breakpoint *param_2)
+void __cdecl Scr_FreeBreakpoint(scrContext_t *scrContext,Scr_Breakpoint *breakpoint)
 
 {
-  param_2->next = (param_1->m_debuggerGlob).m_breakpointsHead;
-  (param_1->m_debuggerGlob).m_breakpointsHead = param_2;
+  breakpoint->next = (scrContext->m_debuggerGlob).m_breakpointsHead;
+  (scrContext->m_debuggerGlob).m_breakpointsHead = breakpoint;
   return;
 }
 
 
 // 141523590  operator_new  (script/scr_debugger.cpp:354)
 
-void * __cdecl Scr_ScriptWindow::operator_new(ulong64 param_1)
+void * __cdecl Scr_ScriptWindow::operator_new(ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = Mem_HunkDebug_AllocAligned(param_1,8,"Scr_ScriptWindow");
+  pvVar1 = Mem_HunkDebug_AllocAligned(size,8,"Scr_ScriptWindow");
   return pvVar1;
 }
 
 
 // 1415235B0  operator_delete  (script/scr_debugger.cpp:360)
 
-void __cdecl Scr_ScriptWindow::operator_delete(void *param_1)
+void __cdecl Scr_ScriptWindow::operator_delete(void *ptr)
 
 {
-  Mem_HunkDebug_Free(param_1);
+  Mem_HunkDebug_Free(ptr);
   return;
 }
 
@@ -355,7 +356,7 @@ void __cdecl Scr_ScriptWindow::operator_delete(void *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWindow::SetScriptFile(Scr_ScriptWindow *this,scrContext_t *param_1,char *param_2)
+Scr_ScriptWindow::SetScriptFile(Scr_ScriptWindow *this,scrContext_t *scrContext,char *name)
 
 {
   int *piVar1;
@@ -373,31 +374,31 @@ Scr_ScriptWindow::SetScriptFile(Scr_ScriptWindow *this,scrContext_t *param_1,cha
   uint uVar13;
   longlong lVar14;
   ulonglong uVar15;
-  uchar *puVar16;
-  ulonglong uVar17;
-  uint uVar18;
+  uchar *utf8Stream;
+  ulonglong uVar16;
+  uint uVar17;
   undefined1 auStackY_118 [32];
   int local_d8 [4];
   byte local_c8 [128];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar17 = 0;
-  this->m_pScrContext = param_1;
-  uVar12 = uVar17;
-  if ((param_1->m_parserPub).sourceBufferLookupLen != 0) {
+  uVar16 = 0;
+  this->m_pScrContext = scrContext;
+  uVar12 = uVar16;
+  if ((scrContext->m_parserPub).sourceBufferLookupLen != 0) {
     do {
-      uVar18 = (uint)uVar12;
-      pSVar4 = (param_1->m_parserPub).sourceBufferLookup;
+      uVar17 = (uint)uVar12;
+      pSVar4 = (scrContext->m_parserPub).sourceBufferLookup;
       pcVar5 = pSVar4[uVar12].buf;
       if (pcVar5 != (char *)0x0) {
-        iVar8 = I_strnicmp(pcVar5,param_2,0x7fffffff);
+        iVar8 = I_strnicmp(pcVar5,name,0x7fffffff);
         if (iVar8 == 0) {
-          this->bufferIndex = uVar18;
+          this->bufferIndex = uVar17;
           this->breakpointHead = (Scr_Breakpoint *)0x0;
           this->builtinHead = (Scr_Breakpoint *)0x0;
           *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
-          if (uVar18 == 0xfffe) {
+          if (uVar17 == 0xfffe) {
             return;
           }
           if (this->m_pScrContext == (scrContext_t *)0x0) {
@@ -414,27 +415,27 @@ Scr_ScriptWindow::SetScriptFile(Scr_ScriptWindow *this,scrContext_t *param_1,cha
                                "bufferIndex doesn\'t index m_pScrContext->m_parserPub.sourceBufferLookupLen\n\t%i not in [0, %i)"
                               );
           }
-          uVar18 = this->bufferIndex;
+          uVar17 = this->bufferIndex;
           pSVar4 = (this->m_pScrContext->m_parserPub).sourceBufferLookup;
-          puVar6 = (uchar *)pSVar4[uVar18].sourceBuf;
+          puVar6 = (uchar *)pSVar4[uVar17].sourceBuf;
           this->numCols = 0;
-          uVar12 = uVar17;
-          uVar15 = uVar17;
-          if (pSVar4[uVar18].len < 1) {
+          uVar12 = uVar16;
+          uVar15 = uVar16;
+          if (pSVar4[uVar17].len < 1) {
             return;
           }
           do {
-            puVar16 = puVar6;
+            utf8Stream = puVar6;
             uVar13 = (uint)uVar12;
-            if (*puVar16 == '\0') {
+            if (*utf8Stream == '\0') {
               if (this->numCols < (int)uVar13) {
                 this->numCols = uVar13;
               }
               piVar1 = (int *)((longlong)&this->_padding_ + 4);
               *piVar1 = *piVar1 + 1;
-              uVar12 = uVar17;
+              uVar12 = uVar16;
             }
-            else if (*puVar16 == '\t') {
+            else if (*utf8Stream == '\t') {
               uVar10 = uVar13 & 0x80000003;
               if ((int)uVar10 < 0) {
                 uVar10 = (uVar10 - 1 | 0xfffffffc) + 1;
@@ -442,7 +443,7 @@ Scr_ScriptWindow::SetScriptFile(Scr_ScriptWindow *this,scrContext_t *param_1,cha
               uVar12 = (ulonglong)(uVar13 + (4 - uVar10));
             }
             else {
-              iVar8 = GetGlyphFromUTF8(puVar16,local_d8);
+              iVar8 = GetGlyphFromUTF8(utf8Stream,local_d8);
               iVar9 = 1;
               if (iVar8 == -1) {
                 iVar9 = 3;
@@ -451,19 +452,19 @@ Scr_ScriptWindow::SetScriptFile(Scr_ScriptWindow *this,scrContext_t *param_1,cha
             }
             uVar13 = (int)uVar15 + 1;
             uVar15 = (ulonglong)uVar13;
-            puVar6 = puVar16 + 1;
-          } while ((int)uVar13 < pSVar4[uVar18].len);
+            puVar6 = utf8Stream + 1;
+          } while ((int)uVar13 < pSVar4[uVar17].len);
           if (uVar13 == 0) {
             return;
           }
-          if (*puVar16 == '\0') {
+          if (*utf8Stream == '\0') {
             return;
           }
           piVar1 = (int *)((longlong)&this->_padding_ + 4);
           *piVar1 = *piVar1 + 1;
           return;
         }
-        bVar7 = Scr_UseSPGoldScript(param_2,(char *)local_c8,0x80);
+        bVar7 = Scr_UseSPGoldScript(name,(char *)local_c8,0x80);
         if (bVar7) {
           pcVar5 = pSVar4[uVar12].buf;
           pbVar11 = local_c8;
@@ -484,7 +485,7 @@ LAB_141533023:
             lVar14 = lVar14 + -1;
             if (uVar13 == 0) {
 LAB_141533027:
-              this->bufferIndex = uVar18;
+              this->bufferIndex = uVar17;
               goto LAB_141533048;
             }
           }
@@ -499,9 +500,9 @@ LAB_141533027:
           if (uVar13 == uVar10) goto LAB_141533023;
         }
       }
-      param_1 = this->m_pScrContext;
-      uVar12 = (ulonglong)(uVar18 + 1);
-    } while (uVar18 + 1 < (param_1->m_parserPub).sourceBufferLookupLen);
+      scrContext = this->m_pScrContext;
+      uVar12 = (ulonglong)(uVar17 + 1);
+    } while (uVar17 + 1 < (scrContext->m_parserPub).sourceBufferLookupLen);
   }
   this->bufferIndex = 0xfffe;
 LAB_141533048:
@@ -519,7 +520,7 @@ LAB_141533048:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptWindow::SetCurrentLine(Scr_ScriptWindow *this,int param_1)
+void __thiscall Scr_ScriptWindow::SetCurrentLine(Scr_ScriptWindow *this,int line)
 
 {
   char cVar1;
@@ -533,7 +534,7 @@ void __thiscall Scr_ScriptWindow::SetCurrentLine(Scr_ScriptWindow *this,int para
   int iVar9;
   
   while( true ) {
-    iVar9 = param_1;
+    iVar9 = line;
     iVar5 = Sys_IsRemoteDebugServer(this->m_pScrContext);
     if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -570,10 +571,10 @@ void __thiscall Scr_ScriptWindow::SetCurrentLine(Scr_ScriptWindow *this,int para
         this->currentBufPos = pcVar6;
         cVar1 = *pcVar6;
       }
-      param_1 = this->currentTopLine;
+      line = this->currentTopLine;
       pcVar6 = this->currentBufPos + 1;
       this->currentBufPos = pcVar6;
-      iVar8 = param_1 + 1;
+      iVar8 = line + 1;
       this->currentTopLine = iVar8;
       if (pcVar4 + iVar5 <= pcVar6) break;
       if (iVar9 <= iVar8) {
@@ -646,8 +647,8 @@ char * __thiscall Scr_ScriptWindow::GetFilename(Scr_ScriptWindow *this)
 
 void __thiscall
 Scr_ScriptWindow::AddBreakpoint
-          (Scr_ScriptWindow *this,Scr_Breakpoint **param_1,char *param_2,int param_3,
-          Scr_WatchElement_s *param_4,_ScriptBreakpointType param_5)
+          (Scr_ScriptWindow *this,Scr_Breakpoint **pBreakpoint,char *codePos,int builtinIndex,
+          Scr_WatchElement_s *element,_ScriptBreakpointType type)
 
 {
   scrContext_t *psVar1;
@@ -655,7 +656,7 @@ Scr_ScriptWindow::AddBreakpoint
   Scr_Breakpoint *pSVar3;
   
   psVar1 = this->m_pScrContext;
-  pSVar2 = *param_1;
+  pSVar2 = *pBreakpoint;
   pSVar3 = (psVar1->m_debuggerGlob).m_breakpointsHead;
   if (pSVar3 == (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -663,31 +664,31 @@ Scr_ScriptWindow::AddBreakpoint
                        ASSERT_TYPE_ASSERT,"(breakpoint)","%s\n\tToo many breakpoints ( %d max )");
   }
   (psVar1->m_debuggerGlob).m_breakpointsHead = ((psVar1->m_debuggerGlob).m_breakpointsHead)->next;
-  *param_1 = pSVar3;
-  pSVar3->prev = param_1;
+  *pBreakpoint = pSVar3;
+  pSVar3->prev = pBreakpoint;
   pSVar3->next = pSVar2;
   if (pSVar2 != (Scr_Breakpoint *)0x0) {
     pSVar2->prev = &pSVar3->next;
   }
   pSVar3->line = (int)this->_padding_;
-  pSVar3->codePos = param_2;
-  pSVar3->builtinIndex = param_3;
+  pSVar3->codePos = codePos;
+  pSVar3->builtinIndex = builtinIndex;
   pSVar3->bufferIndex = this->bufferIndex;
-  pSVar3->element = param_4;
-  if (param_4->breakpoint != (Scr_Breakpoint *)0x0) {
+  pSVar3->element = element;
+  if (element->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2cf,
                        ASSERT_TYPE_ASSERT,"( !element->breakpoint )","%s");
   }
-  param_4->breakpointType = (uchar)param_5;
-  param_4->breakpoint = pSVar3;
-  if (param_5 - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_LINE_DISABLED < 2) {
-    if (param_2 == (char *)0x0) {
+  element->breakpointType = (uchar)type;
+  element->breakpoint = pSVar3;
+  if (type - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_LINE_DISABLED < 2) {
+    if (codePos == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2db,
                          ASSERT_TYPE_ASSERT,"( codePos )","%s");
     }
-    Scr_AddManualBreakpoint(this->m_pScrContext,(uchar *)param_2);
+    Scr_AddManualBreakpoint(this->m_pScrContext,(uchar *)codePos);
   }
   return;
 }
@@ -702,21 +703,21 @@ Scr_ScriptWindow::AddBreakpoint
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-Scr_WatchElement_s * __cdecl Scr_GetElementFromId(scrContext_t *param_1,int param_2)
+Scr_WatchElement_s * __cdecl Scr_GetElementFromId(scrContext_t *scrContext,int id)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
   Scr_WatchElement_s *pSVar2;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2fe,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  if (param_2 != 0) {
-    psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
+  if (id != 0) {
+    psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
     pSVar2 = Scr_ScriptWatch::GetElementWithId_r
-                       (&psVar1->scriptWatch,(psVar1->scriptWatch).elementHead,param_2);
+                       (&psVar1->scriptWatch,(psVar1->scriptWatch).elementHead,id);
     return pSVar2;
   }
   return (Scr_WatchElement_s *)0x0;
@@ -732,53 +733,54 @@ Scr_WatchElement_s * __cdecl Scr_GetElementFromId(scrContext_t *param_1,int para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FreeLineBreakpoint(scrContext_t *param_1,Scr_Breakpoint *param_2,bool param_3)
+void __cdecl
+Scr_FreeLineBreakpoint(scrContext_t *scrContext,Scr_Breakpoint *breakpoint,bool deleteElement)
 
 {
   byte bVar1;
-  Scr_WatchElement_s *pSVar2;
-  Scr_Breakpoint **ppSVar3;
-  Scr_Breakpoint *pSVar4;
+  Scr_WatchElement_s *element;
+  Scr_Breakpoint **ppSVar2;
+  Scr_Breakpoint *pSVar3;
   
-  pSVar2 = param_2->element;
-  ppSVar3 = param_2->prev;
-  if (pSVar2 == (Scr_WatchElement_s *)0x0) {
+  element = breakpoint->element;
+  ppSVar2 = breakpoint->prev;
+  if (element == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"( element )","%s");
   }
-  bVar1 = pSVar2->breakpointType;
-  param_2->element = (Scr_WatchElement_s *)0x0;
-  if (param_3) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  bVar1 = element->breakpointType;
+  breakpoint->element = (Scr_WatchElement_s *)0x0;
+  if (deleteElement) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x323,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
     Scr_ScriptWatch::DeleteElementInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element);
   }
   if ((3 < bVar1) && (bVar1 < 6)) {
-    if (param_2->codePos == (char *)0x0) {
+    if (breakpoint->codePos == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x333,
                          ASSERT_TYPE_ASSERT,"( breakpoint->codePos )","%s");
     }
-    Scr_RemoveManualBreakpoint(param_1,(uchar *)param_2->codePos);
+    Scr_RemoveManualBreakpoint(scrContext,(uchar *)breakpoint->codePos);
   }
-  if (ppSVar3 != param_2->prev) {
+  if (ppSVar2 != breakpoint->prev) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,"( pBreakpoint == breakpoint->prev )","%s");
   }
-  pSVar4 = (Scr_Breakpoint *)0x0;
-  if (param_2->next != (Scr_Breakpoint *)0x0) {
-    param_2->next->prev = ppSVar3;
-    pSVar4 = param_2->next;
+  pSVar3 = (Scr_Breakpoint *)0x0;
+  if (breakpoint->next != (Scr_Breakpoint *)0x0) {
+    breakpoint->next->prev = ppSVar2;
+    pSVar3 = breakpoint->next;
   }
-  *ppSVar3 = pSVar4;
-  param_2->next = (param_1->m_debuggerGlob).m_breakpointsHead;
-  (param_1->m_debuggerGlob).m_breakpointsHead = param_2;
+  *ppSVar2 = pSVar3;
+  breakpoint->next = (scrContext->m_debuggerGlob).m_breakpointsHead;
+  (scrContext->m_debuggerGlob).m_breakpointsHead = breakpoint;
   return;
 }
 
@@ -792,7 +794,7 @@ void __cdecl Scr_FreeLineBreakpoint(scrContext_t *param_1,Scr_Breakpoint *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptWindow::GetSourcePos(Scr_ScriptWindow *this,uint *param_1,uint *param_2)
+void __thiscall Scr_ScriptWindow::GetSourcePos(Scr_ScriptWindow *this,uint *start,uint *end)
 
 {
   char cVar1;
@@ -832,14 +834,14 @@ void __thiscall Scr_ScriptWindow::GetSourcePos(Scr_ScriptWindow *this,uint *para
     iVar5 = iVar5 + 1;
   }
   if ((longlong)pcVar4 - (longlong)pSVar3[uVar2].sourceBuf < 0x100000000) {
-    *param_1 = (int)pcVar4 - *(int *)&pSVar3[uVar2].sourceBuf;
+    *start = (int)pcVar4 - *(int *)&pSVar3[uVar2].sourceBuf;
     cVar1 = *pcVar4;
     while (cVar1 != '\0') {
       pcVar4 = pcVar4 + 1;
       cVar1 = *pcVar4;
     }
     if ((longlong)pcVar4 - (longlong)pSVar3[uVar2].sourceBuf < 0x100000000) {
-      *param_2 = (int)pcVar4 - *(int *)&pSVar3[uVar2].sourceBuf;
+      *end = (int)pcVar4 - *(int *)&pSVar3[uVar2].sourceBuf;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -862,24 +864,24 @@ void __thiscall Scr_ScriptWindow::GetSourcePos(Scr_ScriptWindow *this,uint *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_GetFuncTableIndex(scrContext_t *param_1,int param_2)
+int __cdecl Scr_GetFuncTableIndex(scrContext_t *scrContext,int builtinIndex)
 
 {
   uint uVar1;
   
-  uVar1 = param_2 - param_1->m_funcBegin;
-  if (uVar1 < param_1->m_funcCount) {
+  uVar1 = builtinIndex - scrContext->m_funcBegin;
+  if (uVar1 < scrContext->m_funcCount) {
     return uVar1;
   }
-  uVar1 = param_2 - param_1->m_methBegin;
-  if (param_1->m_methCount <= uVar1) {
+  uVar1 = builtinIndex - scrContext->m_methBegin;
+  if (scrContext->m_methCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( builtinIndex ) < (unsigned)( scrContext.m_methCount )",
                        "builtinIndex doesn\'t index scrContext.m_methCount\n\t%i not in [0, %i)");
   }
-  return uVar1 + param_1->m_funcCount;
+  return uVar1 + scrContext->m_funcCount;
 }
 
 
@@ -896,26 +898,26 @@ int __cdecl Scr_GetFuncTableIndex(scrContext_t *param_1,int param_2)
 
 bool __thiscall
 Scr_ScriptWindow::AddBreakpointAtSourcePos
-          (Scr_ScriptWindow *this,Scr_WatchElement_s *param_1,_ScriptBreakpointType param_2,
-          bool param_3,Scr_Breakpoint **param_4,uint param_5,uint param_6,
-          _ScrToggleBreakpointReply *param_7,_ScrToggleBreakpointReply *param_8)
+          (Scr_ScriptWindow *this,Scr_WatchElement_s *element,_ScriptBreakpointType breakpointType,
+          bool user,Scr_Breakpoint **pBreakpoint,uint startSourcePos,uint endSourcePos,
+          _ScrToggleBreakpointReply *request,_ScrToggleBreakpointReply *reply)
 
 {
-  uint uVar1;
-  ScrFuncDebugData *pSVar2;
-  scrDebuggerGlobDynamic_t *psVar3;
-  scrContext_t *psVar4;
+  uint bufferIndex;
+  ScrFuncDebugData *pSVar1;
+  scrDebuggerGlobDynamic_t *psVar2;
+  scrContext_t *psVar3;
+  Scr_Breakpoint *pSVar4;
   Scr_Breakpoint *pSVar5;
-  Scr_Breakpoint *pSVar6;
-  Scr_WatchElement_s *pSVar7;
-  bool bVar8;
-  int iVar9;
-  char *pcVar10;
-  ushort *puVar11;
-  uchar *puVar12;
-  Scr_WatchElement_s **ppSVar13;
-  Scr_WatchElement_s *pSVar14;
-  byte bVar15;
+  Scr_WatchElement_s *pSVar6;
+  bool bVar7;
+  int iVar8;
+  char *pcVar9;
+  ushort *puVar10;
+  uchar *codePos;
+  Scr_WatchElement_s **prevElem;
+  Scr_WatchElement_s *pSVar11;
+  byte bVar12;
   undefined1 auStackY_2c8 [32];
   uint local_288;
   uint local_284;
@@ -926,142 +928,142 @@ Scr_ScriptWindow::AddBreakpointAtSourcePos
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_2c8;
-  local_278 = param_4;
+  local_278 = pBreakpoint;
   local_284 = 0xffffffff;
   if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
   }
-  bVar15 = 0;
-  if (3 < (int)param_2) {
-    if ((int)param_2 < 6) {
-      puVar12 = (uchar *)Scr_GetOpcodePosOfType
-                                   (this->m_pScrContext,this->bufferIndex,param_5,param_6,
-                                    SOURCE_TYPE_BREAKPOINT,&local_288);
-      if ((puVar12 != (uchar *)0x0) &&
-         ((pcVar10 = Scr_FindBreakpointInfo(this->m_pScrContext,(char *)puVar12), *pcVar10 != -0x66
-          || (*puVar12 != 0xa2)))) {
-        bVar15 = 1;
+  bVar12 = 0;
+  if (3 < (int)breakpointType) {
+    if ((int)breakpointType < 6) {
+      codePos = (uchar *)Scr_GetOpcodePosOfType
+                                   (this->m_pScrContext,this->bufferIndex,startSourcePos,
+                                    endSourcePos,SOURCE_TYPE_BREAKPOINT,&local_288);
+      if ((codePos != (uchar *)0x0) &&
+         ((pcVar9 = Scr_FindBreakpointInfo(this->m_pScrContext,(char *)codePos), *pcVar9 != -0x66 ||
+          (*codePos != 0xa2)))) {
+        bVar12 = 1;
       }
     }
     else {
-      if (7 < (int)param_2) goto LAB_141523936;
-      pcVar10 = Scr_GetOpcodePosOfType
-                          (this->m_pScrContext,this->bufferIndex,param_5,param_6,
-                           SOURCE_TYPE_BUILTIN_CALL,&local_288);
-      bVar15 = 0;
-      if (pcVar10 != (char *)0x0) {
-        bVar15 = 1;
-        puVar11 = (ushort *)(pcVar10 + 1);
-        if ((*pcVar10 == '#') || (*pcVar10 == -0x7c)) {
-          puVar11 = (ushort *)(pcVar10 + 2);
+      if (7 < (int)breakpointType) goto LAB_141523936;
+      pcVar9 = Scr_GetOpcodePosOfType
+                         (this->m_pScrContext,this->bufferIndex,startSourcePos,endSourcePos,
+                          SOURCE_TYPE_BUILTIN_CALL,&local_288);
+      bVar12 = 0;
+      if (pcVar9 != (char *)0x0) {
+        bVar12 = 1;
+        puVar10 = (ushort *)(pcVar9 + 1);
+        if ((*pcVar9 == '#') || (*pcVar9 == -0x7c)) {
+          puVar10 = (ushort *)(pcVar9 + 2);
         }
-        local_284 = (uint)*puVar11;
-        if (param_2 == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL) {
-          pSVar2 = (this->m_pScrContext->m_vmDebugPub).m_pFuncTable;
-          iVar9 = Scr_GetFuncTableIndex(this->m_pScrContext,local_284);
-          pSVar2 = pSVar2 + iVar9;
-          pSVar2->breakpointCount = pSVar2->breakpointCount + 1;
+        local_284 = (uint)*puVar10;
+        if (breakpointType == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL) {
+          pSVar1 = (this->m_pScrContext->m_vmDebugPub).m_pFuncTable;
+          iVar8 = Scr_GetFuncTableIndex(this->m_pScrContext,local_284);
+          pSVar1 = pSVar1 + iVar8;
+          pSVar1->breakpointCount = pSVar1->breakpointCount + 1;
         }
       }
-      puVar12 = (uchar *)0x0;
+      codePos = (uchar *)0x0;
     }
-    iVar9 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-    if (iVar9 != 0) {
-      param_8->success = (uint)bVar15;
-      param_8->has_success = 1;
+    iVar8 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+    if (iVar8 != 0) {
+      reply->success = (uint)bVar12;
+      reply->has_success = 1;
     }
-    if (bVar15 == 0) {
-      bVar8 = false;
+    if (bVar12 == 0) {
+      bVar7 = false;
     }
     else {
-      iVar9 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-      if (iVar9 != 0) {
-        iVar9 = Scr_GetLineNum(this->m_pScrContext,this->bufferIndex,local_288);
-        if (iVar9 != param_8->selectedline) {
+      iVar8 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+      if (iVar8 != 0) {
+        iVar8 = Scr_GetLineNum(this->m_pScrContext,this->bufferIndex,local_288);
+        if (iVar8 != reply->selectedline) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x3df,
                              ASSERT_TYPE_ASSERT,"(lineNum == reply->selectedline)","%s");
         }
-        param_8->bufferindex = this->bufferIndex;
-        param_8->sourcepos = local_288;
-        param_8->has_bufferindex = 1;
-        param_8->has_sourcepos = 1;
-        param_8->has_selectedline = 1;
-        param_8->selectedline = iVar9;
+        reply->bufferindex = this->bufferIndex;
+        reply->sourcepos = local_288;
+        reply->has_bufferindex = 1;
+        reply->has_sourcepos = 1;
+        reply->has_selectedline = 1;
+        reply->selectedline = iVar8;
       }
       if ((this->m_pScrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x3f6,
                            ASSERT_TYPE_ASSERT,"( m_pScrContext->m_debuggerGlob.m_pDynamic )","%s");
       }
-      uVar1 = this->bufferIndex;
-      psVar3 = (this->m_pScrContext->m_debuggerGlob).m_pDynamic;
+      bufferIndex = this->bufferIndex;
+      psVar2 = (this->m_pScrContext->m_debuggerGlob).m_pDynamic;
       local_280 = local_288;
-      if ((psVar3->scriptWatch).m_pScrContext == (scrContext_t *)0x0) {
+      if ((psVar2->scriptWatch).m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x10ce,
                            ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
       }
-      if (param_1 != (Scr_WatchElement_s *)0x0) {
-        pSVar14 = param_1->parent;
-        while (pSVar7 = pSVar14, pSVar7 != (Scr_WatchElement_s *)0x0) {
-          param_1 = pSVar7;
-          pSVar14 = pSVar7->parent;
+      if (element != (Scr_WatchElement_s *)0x0) {
+        pSVar11 = element->parent;
+        while (pSVar6 = pSVar11, pSVar6 != (Scr_WatchElement_s *)0x0) {
+          element = pSVar6;
+          pSVar11 = pSVar6->parent;
         }
       }
-      ppSVar13 = Scr_ScriptWatch::GetElementRef(&psVar3->scriptWatch,param_1);
-      Scr_GetSourcePos((psVar3->scriptWatch).m_pScrContext,uVar1,local_280,local_158,0x101);
+      prevElem = Scr_ScriptWatch::GetElementRef(&psVar2->scriptWatch,element);
+      Scr_GetSourcePos((psVar2->scriptWatch).m_pScrContext,bufferIndex,local_280,local_158,0x101);
       Com_sprintf(local_268,0x101,"%i %s");
-      pSVar14 = Scr_ScriptWatch::CreateWatchElement
-                          (&psVar3->scriptWatch,local_268,ppSVar13,
+      pSVar11 = Scr_ScriptWatch::CreateWatchElement
+                          (&psVar2->scriptWatch,local_268,prevElem,
                            "Scr_ScriptWatch::CreateBreakpointElement");
-      SL_AllocString_Replace(&pSVar14->valueText,local_158);
-      psVar4 = this->m_pScrContext;
-      pSVar5 = (psVar4->m_debuggerGlob).m_breakpointsHead;
-      pSVar6 = *local_278;
-      if (pSVar5 == (Scr_Breakpoint *)0x0) {
+      SL_AllocString_Replace(&pSVar11->valueText,local_158);
+      psVar3 = this->m_pScrContext;
+      pSVar4 = (psVar3->m_debuggerGlob).m_breakpointsHead;
+      pSVar5 = *local_278;
+      if (pSVar4 == (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x154,
                            ASSERT_TYPE_ASSERT,"(breakpoint)","%s\n\tToo many breakpoints ( %d max )"
                           );
       }
-      (psVar4->m_debuggerGlob).m_breakpointsHead =
-           ((psVar4->m_debuggerGlob).m_breakpointsHead)->next;
-      *local_278 = pSVar5;
-      pSVar5->prev = local_278;
-      pSVar5->next = pSVar6;
-      if (pSVar6 != (Scr_Breakpoint *)0x0) {
-        pSVar6->prev = &pSVar5->next;
+      (psVar3->m_debuggerGlob).m_breakpointsHead =
+           ((psVar3->m_debuggerGlob).m_breakpointsHead)->next;
+      *local_278 = pSVar4;
+      pSVar4->prev = local_278;
+      pSVar4->next = pSVar5;
+      if (pSVar5 != (Scr_Breakpoint *)0x0) {
+        pSVar5->prev = &pSVar4->next;
       }
-      pSVar5->line = (int)this->_padding_;
-      pSVar5->builtinIndex = local_284;
-      pSVar5->codePos = (char *)puVar12;
-      pSVar5->bufferIndex = this->bufferIndex;
-      pSVar5->element = pSVar14;
-      if (pSVar14->breakpoint != (Scr_Breakpoint *)0x0) {
+      pSVar4->line = (int)this->_padding_;
+      pSVar4->builtinIndex = local_284;
+      pSVar4->codePos = (char *)codePos;
+      pSVar4->bufferIndex = this->bufferIndex;
+      pSVar4->element = pSVar11;
+      if (pSVar11->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2cf,
                            ASSERT_TYPE_ASSERT,"( !element->breakpoint )","%s");
       }
-      pSVar14->breakpoint = pSVar5;
-      pSVar14->breakpointType = (uchar)param_2;
-      if (param_2 - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_LINE_DISABLED < 2) {
-        if (puVar12 == (uchar *)0x0) {
+      pSVar11->breakpoint = pSVar4;
+      pSVar11->breakpointType = (uchar)breakpointType;
+      if (breakpointType - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_LINE_DISABLED < 2) {
+        if (codePos == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2db,
                              ASSERT_TYPE_ASSERT,"( codePos )","%s");
         }
-        Scr_AddManualBreakpoint(this->m_pScrContext,puVar12);
+        Scr_AddManualBreakpoint(this->m_pScrContext,codePos);
       }
-      if (param_8 != (_ScrToggleBreakpointReply *)0x0) {
-        param_8->element = (uint)pSVar14->id;
-        param_8->has_element = 1;
+      if (reply != (_ScrToggleBreakpointReply *)0x0) {
+        reply->element = (uint)pSVar11->id;
+        reply->has_element = 1;
       }
-      bVar8 = true;
+      bVar7 = true;
     }
-    return bVar8;
+    return bVar7;
   }
 LAB_141523936:
                     /* WARNING: Subroutine does not return */
@@ -1081,9 +1083,10 @@ LAB_141523936:
 
 bool __thiscall
 Scr_ScriptWindow::SendBreakpointData
-          (Scr_ScriptWindow *this,Scr_WatchElement_s *param_1,bool param_2,bool param_3,
-          _ScriptBreakpointType param_4,bool param_5,char *param_6,Scr_Breakpoint **param_7,
-          uint param_8,uint param_9,_ScrToggleBreakpointReply *param_10)
+          (Scr_ScriptWindow *this,Scr_WatchElement_s *element,bool force,bool overwrite,
+          _ScriptBreakpointType breakpointType,bool user,char *sourceBuffer,
+          Scr_Breakpoint **pBreakpoint,uint startSourcePos,uint endSourcePos,
+          _ScrToggleBreakpointReply *request)
 
 {
   bool bVar1;
@@ -1099,26 +1102,26 @@ Scr_ScriptWindow::SendBreakpointData
   iVar2 = Sys_IsRemoteDebugServer(this->m_pScrContext);
   bVar3 = iVar2 == 0;
   if (iVar2 != 0) {
-    local_80.filename = param_6;
+    local_80.filename = sourceBuffer;
     local_80.selectedline = (int)this->_padding_;
     local_80.has_selectedline = 1;
-    if (param_1 == (Scr_WatchElement_s *)0x0) {
+    if (element == (Scr_WatchElement_s *)0x0) {
       local_80.element = 0;
     }
     else {
-      local_80.element = (int)param_1->id;
+      local_80.element = (int)element->id;
     }
-    local_80.force = (int)param_2;
-    local_80.overwrite = (int)param_3;
-    local_80.user = (int)param_5;
+    local_80.force = (int)force;
+    local_80.overwrite = (int)overwrite;
+    local_80.user = (int)user;
     local_80.has_element = 1;
     local_80.has_force = 1;
     local_80.has_overwrite = 1;
     local_80.has_breakpointtype = 1;
-    local_80.breakpointtype = param_4;
+    local_80.breakpointtype = breakpointType;
     local_80.has_user = 1;
   }
-  if (param_7 == (Scr_Breakpoint **)0x0) {
+  if (pBreakpoint == (Scr_Breakpoint **)0x0) {
     if (bVar3) {
       return false;
     }
@@ -1127,14 +1130,15 @@ Scr_ScriptWindow::SendBreakpointData
     bVar1 = false;
   }
   else {
-    if ((!bVar3) && (param_10 != (_ScrToggleBreakpointReply *)0x0)) {
+    if ((!bVar3) && (request != (_ScrToggleBreakpointReply *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x427,
                          ASSERT_TYPE_ASSERT,
                          "((request == 0 && reply != 0) || (request != 0 && reply == 0))","%s");
     }
     bVar1 = AddBreakpointAtSourcePos
-                      (this,param_1,param_4,param_5,param_7,param_8,param_9,param_10,&local_80);
+                      (this,element,breakpointType,user,pBreakpoint,startSourcePos,endSourcePos,
+                       request,&local_80);
   }
   if (!bVar3) {
     Sys_WriteDebugSocketMessage(this->m_pScrContext,&local_a8);
@@ -1154,26 +1158,26 @@ Scr_ScriptWindow::SendBreakpointData
 
 void __thiscall
 Scr_ScriptWindow::ToggleBreakpointInternal
-          (Scr_ScriptWindow *this,Scr_WatchElement_s *param_1,bool param_2,bool param_3,
-          _ScriptBreakpointType param_4,bool param_5,_ScrToggleBreakpointReply *param_6)
+          (Scr_ScriptWindow *this,Scr_WatchElement_s *element,bool force,bool overwrite,
+          _ScriptBreakpointType breakpointType,bool user,_ScrToggleBreakpointReply *request)
 
 {
   char cVar1;
   uint uVar2;
   int iVar3;
   SourceBufferInfo *pSVar4;
-  _ScriptBreakpointType _Var5;
-  bool bVar6;
-  _ScrToggleBreakpointReply *p_Var7;
-  bool bVar8;
-  Scr_WatchElement_s *pSVar9;
-  char *pcVar10;
-  Scr_Breakpoint *pSVar11;
-  Scr_Breakpoint **ppSVar12;
-  int iVar13;
+  _ScriptBreakpointType breakpointType_00;
+  bool user_00;
+  _ScrToggleBreakpointReply *request_00;
+  bool bVar5;
+  Scr_WatchElement_s *pSVar6;
+  char *pcVar7;
+  Scr_Breakpoint *breakpoint;
+  Scr_Breakpoint **pBreakpoint;
+  int iVar8;
   Scr_WatchElement_s *local_res8;
   
-  _Var5 = param_4;
+  breakpointType_00 = breakpointType;
   if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x44f,
@@ -1186,93 +1190,94 @@ Scr_ScriptWindow::ToggleBreakpointInternal
   }
   uVar2 = this->bufferIndex;
   pSVar4 = (this->m_pScrContext->m_parserPub).sourceBufferLookup;
-  if (param_4 - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL < 2) {
-    GetSourcePos(this,(uint *)&local_res8,&param_4);
-    SendBreakpointData(this,param_1,param_2,param_3,_Var5,param_5,pSVar4[uVar2].buf,
-                       &this->builtinHead,(uint)local_res8,param_4,param_6);
+  if (breakpointType - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL < 2) {
+    GetSourcePos(this,(uint *)&local_res8,&breakpointType);
+    SendBreakpointData(this,element,force,overwrite,breakpointType_00,user,pSVar4[uVar2].buf,
+                       &this->builtinHead,(uint)local_res8,breakpointType,request);
     return;
   }
-  if ((param_3) && (param_1 != (Scr_WatchElement_s *)0x0)) {
+  if ((overwrite) && (element != (Scr_WatchElement_s *)0x0)) {
     if ((this->m_pScrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x463,
                          ASSERT_TYPE_ASSERT,"( m_pScrContext->m_debuggerGlob.m_pDynamic )","%s");
     }
-    param_1 = Scr_ScriptWatch::DeleteElementInternal
-                        (&((this->m_pScrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,param_1);
+    element = Scr_ScriptWatch::DeleteElementInternal
+                        (&((this->m_pScrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element);
   }
-  pSVar11 = this->breakpointHead;
-  ppSVar12 = &this->breakpointHead;
-  pcVar10 = pSVar4[uVar2].sourceBuf;
-  iVar13 = 0;
-  if (pSVar11 != (Scr_Breakpoint *)0x0) {
+  breakpoint = this->breakpointHead;
+  pBreakpoint = &this->breakpointHead;
+  pcVar7 = pSVar4[uVar2].sourceBuf;
+  iVar8 = 0;
+  if (breakpoint != (Scr_Breakpoint *)0x0) {
     iVar3 = (int)this->_padding_;
     do {
-      if (iVar3 <= pSVar11->line) {
-        if (pSVar11->line == iVar3) {
-          if (!param_2) {
-            pSVar9 = pSVar11->element;
-            if (pSVar9 == (Scr_WatchElement_s *)0x0) {
+      if (iVar3 <= breakpoint->line) {
+        if (breakpoint->line == iVar3) {
+          if (!force) {
+            pSVar6 = breakpoint->element;
+            if (pSVar6 == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                  0x485,ASSERT_TYPE_ASSERT,"( breakpointElement )","%s");
             }
-            if (pSVar9->breakpointType != _Var5) {
-              pSVar9->breakpointType = (uchar)_Var5;
+            if (pSVar6->breakpointType != breakpointType_00) {
+              pSVar6->breakpointType = (uchar)breakpointType_00;
               return;
             }
-            Scr_FreeLineBreakpoint(this->m_pScrContext,pSVar11,true);
+            Scr_FreeLineBreakpoint(this->m_pScrContext,breakpoint,true);
             return;
           }
-          if (param_1 == pSVar11->element) {
-            param_1 = param_1->next;
+          if (element == breakpoint->element) {
+            element = element->next;
           }
-          Scr_FreeLineBreakpoint(this->m_pScrContext,pSVar11,true);
+          Scr_FreeLineBreakpoint(this->m_pScrContext,breakpoint,true);
         }
         break;
       }
-      ppSVar12 = &pSVar11->next;
-      pSVar11 = pSVar11->next;
-    } while (pSVar11 != (Scr_Breakpoint *)0x0);
+      pBreakpoint = &breakpoint->next;
+      breakpoint = breakpoint->next;
+    } while (breakpoint != (Scr_Breakpoint *)0x0);
   }
-  p_Var7 = param_6;
-  bVar6 = param_5;
-  pSVar9 = (Scr_WatchElement_s *)0x0;
-  if (param_2) {
-    pSVar9 = param_1;
+  request_00 = request;
+  user_00 = user;
+  pSVar6 = (Scr_WatchElement_s *)0x0;
+  if (force) {
+    pSVar6 = element;
   }
   while( true ) {
-    local_res8 = pSVar9;
-    if ((longlong)pSVar4[uVar2].len < (longlong)pcVar10 - (longlong)pSVar4[uVar2].sourceBuf) {
+    local_res8 = pSVar6;
+    if ((longlong)pSVar4[uVar2].len < (longlong)pcVar7 - (longlong)pSVar4[uVar2].sourceBuf) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x4a3,
                          ASSERT_TYPE_ASSERT,"(s - sourceBufData->sourceBuf <= sourceBufData->len)",
                          "%s\n\tUnable to find/set breakpoint. Probably a breakpoint set on obsolete data? Try clearing out game/pc/main/watch_window.txt."
                         );
     }
-    if (iVar13 == (int)this->_padding_) break;
-    cVar1 = *pcVar10;
+    if (iVar8 == (int)this->_padding_) break;
+    cVar1 = *pcVar7;
     while (cVar1 != '\0') {
-      pcVar10 = pcVar10 + 1;
-      cVar1 = *pcVar10;
+      pcVar7 = pcVar7 + 1;
+      cVar1 = *pcVar7;
     }
-    pcVar10 = pcVar10 + 1;
-    iVar13 = iVar13 + 1;
+    pcVar7 = pcVar7 + 1;
+    iVar8 = iVar8 + 1;
   }
-  if ((longlong)pcVar10 - (longlong)pSVar4[uVar2].sourceBuf < 0x100000000) {
-    iVar13 = (int)pcVar10;
-    cVar1 = *pcVar10;
+  if ((longlong)pcVar7 - (longlong)pSVar4[uVar2].sourceBuf < 0x100000000) {
+    iVar8 = (int)pcVar7;
+    cVar1 = *pcVar7;
     while (cVar1 != '\0') {
-      pcVar10 = pcVar10 + 1;
-      cVar1 = *pcVar10;
+      pcVar7 = pcVar7 + 1;
+      cVar1 = *pcVar7;
     }
-    if ((longlong)pcVar10 - (longlong)pSVar4[uVar2].sourceBuf < 0x100000000) {
-      bVar8 = SendBreakpointData(this,pSVar9,param_2,param_3,_Var5,param_5,pSVar4[uVar2].buf,
-                                 ppSVar12,iVar13 - *(int *)&pSVar4[uVar2].sourceBuf,
-                                 (int)pcVar10 - *(int *)&pSVar4[uVar2].sourceBuf,param_6);
-      if (!bVar8) {
-        SendBreakpointData(this,pSVar9,param_2,param_3,_Var5,bVar6,pSVar4[uVar2].buf,
-                           (Scr_Breakpoint **)0x0,0,0,p_Var7);
+    if ((longlong)pcVar7 - (longlong)pSVar4[uVar2].sourceBuf < 0x100000000) {
+      bVar5 = SendBreakpointData(this,pSVar6,force,overwrite,breakpointType_00,user,
+                                 pSVar4[uVar2].buf,pBreakpoint,
+                                 iVar8 - *(int *)&pSVar4[uVar2].sourceBuf,
+                                 (int)pcVar7 - *(int *)&pSVar4[uVar2].sourceBuf,request);
+      if (!bVar5) {
+        SendBreakpointData(this,pSVar6,force,overwrite,breakpointType_00,user_00,pSVar4[uVar2].buf,
+                           (Scr_Breakpoint **)0x0,0,0,request_00);
       }
       return;
     }
@@ -1391,44 +1396,44 @@ char * __thiscall Scr_ScriptWindow::GetBreakpointCodePos(Scr_ScriptWindow *this)
 
 void __cdecl
 Scr_ToggleBreakpointRemote<_ScrToggleBreakpoint>
-          (scrContext_t *param_1,_ScrToggleBreakpoint *param_2)
+          (scrContext_t *scrContext,_ScrToggleBreakpoint *request)
 
 {
   int iVar1;
   int iVar2;
-  _ScriptBreakpointType _Var3;
+  _ScriptBreakpointType breakpointType;
+  int iVar3;
   int iVar4;
-  int iVar5;
   char *_Key;
-  scrDebuggerGlobDynamic_t *psVar6;
+  scrDebuggerGlobDynamic_t *psVar5;
   void *_Base;
   Scr_ScriptWindow *this;
-  Scr_WatchElement_s *pSVar7;
-  undefined8 *puVar8;
+  Scr_WatchElement_s *element;
+  undefined8 *puVar6;
   
-  _Key = param_2->filename;
-  iVar1 = param_2->selectedline;
-  pSVar7 = Scr_GetElementFromId(param_1,param_2->element);
-  iVar2 = param_2->force;
-  _Var3 = param_2->breakpointtype;
-  iVar4 = param_2->overwrite;
-  iVar5 = param_2->user;
+  _Key = request->filename;
+  iVar1 = request->selectedline;
+  element = Scr_GetElementFromId(scrContext,request->element);
+  iVar2 = request->force;
+  breakpointType = request->breakpointtype;
+  iVar3 = request->overwrite;
+  iVar4 = request->user;
   if ((_Key != (char *)0x0) && (*_Key != '\0')) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x55b,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    psVar6 = (param_1->m_debuggerGlob).m_pDynamic;
-    _Base = *(void **)&(psVar6->scriptList).field_0x10;
+    psVar5 = (scrContext->m_debuggerGlob).m_pDynamic;
+    _Base = *(void **)&(psVar5->scriptList).field_0x10;
     if (_Base != (void *)0x0) {
-      puVar8 = bsearch(_Key,_Base,(longlong)*(int *)&(psVar6->scriptList).field_0x4,8,
+      puVar6 = bsearch(_Key,_Base,(longlong)*(int *)&(psVar5->scriptList).field_0x4,8,
                        CompareScriptWindow);
-      if ((puVar8 != (undefined8 *)0x0) &&
-         (this = (Scr_ScriptWindow *)*puVar8, this != (Scr_ScriptWindow *)0x0)) {
+      if ((puVar6 != (undefined8 *)0x0) &&
+         (this = (Scr_ScriptWindow *)*puVar6, this != (Scr_ScriptWindow *)0x0)) {
         *(int *)&this->_padding_ = iVar1;
         Scr_ScriptWindow::ToggleBreakpointInternal
-                  (this,pSVar7,iVar2 != 0,iVar4 != 0,_Var3,iVar5 != 0,
+                  (this,element,iVar2 != 0,iVar3 != 0,breakpointType,iVar4 != 0,
                    (_ScrToggleBreakpointReply *)0x0);
       }
     }
@@ -1448,44 +1453,44 @@ Scr_ToggleBreakpointRemote<_ScrToggleBreakpoint>
 
 void __cdecl
 Scr_ToggleBreakpointRemote<_ScrToggleBreakpointReply>
-          (scrContext_t *param_1,_ScrToggleBreakpointReply *param_2)
+          (scrContext_t *scrContext,_ScrToggleBreakpointReply *request)
 
 {
   int iVar1;
   int iVar2;
-  _ScriptBreakpointType _Var3;
+  _ScriptBreakpointType breakpointType;
+  int iVar3;
   int iVar4;
-  int iVar5;
   char *_Key;
-  scrDebuggerGlobDynamic_t *psVar6;
+  scrDebuggerGlobDynamic_t *psVar5;
   void *_Base;
   Scr_ScriptWindow *this;
-  Scr_WatchElement_s *pSVar7;
-  undefined8 *puVar8;
+  Scr_WatchElement_s *element;
+  undefined8 *puVar6;
   
-  _Key = param_2->filename;
-  iVar1 = param_2->selectedline;
-  pSVar7 = Scr_GetElementFromId(param_1,param_2->element);
-  iVar2 = param_2->force;
-  _Var3 = param_2->breakpointtype;
-  iVar4 = param_2->overwrite;
-  iVar5 = param_2->user;
+  _Key = request->filename;
+  iVar1 = request->selectedline;
+  element = Scr_GetElementFromId(scrContext,request->element);
+  iVar2 = request->force;
+  breakpointType = request->breakpointtype;
+  iVar3 = request->overwrite;
+  iVar4 = request->user;
   if ((_Key != (char *)0x0) && (*_Key != '\0')) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x55b,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    psVar6 = (param_1->m_debuggerGlob).m_pDynamic;
-    _Base = *(void **)&(psVar6->scriptList).field_0x10;
+    psVar5 = (scrContext->m_debuggerGlob).m_pDynamic;
+    _Base = *(void **)&(psVar5->scriptList).field_0x10;
     if (_Base != (void *)0x0) {
-      puVar8 = bsearch(_Key,_Base,(longlong)*(int *)&(psVar6->scriptList).field_0x4,8,
+      puVar6 = bsearch(_Key,_Base,(longlong)*(int *)&(psVar5->scriptList).field_0x4,8,
                        CompareScriptWindow);
-      if ((puVar8 != (undefined8 *)0x0) &&
-         (this = (Scr_ScriptWindow *)*puVar8, this != (Scr_ScriptWindow *)0x0)) {
+      if ((puVar6 != (undefined8 *)0x0) &&
+         (this = (Scr_ScriptWindow *)*puVar6, this != (Scr_ScriptWindow *)0x0)) {
         *(int *)&this->_padding_ = iVar1;
         Scr_ScriptWindow::ToggleBreakpointInternal
-                  (this,pSVar7,iVar2 != 0,iVar4 != 0,_Var3,iVar5 != 0,param_2);
+                  (this,element,iVar2 != 0,iVar3 != 0,breakpointType,iVar4 != 0,request);
       }
     }
   }
@@ -1502,18 +1507,18 @@ Scr_ToggleBreakpointRemote<_ScrToggleBreakpointReply>
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ResumeBreakpoints(scrContext_t *param_1)
+void __cdecl Scr_ResumeBreakpoints(scrContext_t *scrContext)
 
 {
   undefined1 *puVar1;
   scrDebuggerGlobDynamic_t *psVar2;
   Scr_WatchElement_s *pSVar3;
   
-  psVar2 = (param_1->m_debuggerGlob).m_pDynamic;
-  (param_1->m_debuggerGlob).atBreakpoint = false;
-  (param_1->m_debuggerGlob).breakpointPos.bufferIndex = 0xfffe;
+  psVar2 = (scrContext->m_debuggerGlob).m_pDynamic;
+  (scrContext->m_debuggerGlob).atBreakpoint = false;
+  (scrContext->m_debuggerGlob).breakpointPos.bufferIndex = 0xfffe;
   if (psVar2 != (scrDebuggerGlobDynamic_t *)0x0) {
-    for (pSVar3 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
+    for (pSVar3 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
         pSVar3 != (Scr_WatchElement_s *)0x0; pSVar3 = pSVar3->next) {
       pSVar3->hitBreakpoint = false;
       pSVar3->changed = false;
@@ -1535,7 +1540,7 @@ void __cdecl Scr_ResumeBreakpoints(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_MonitorCommand(scrContext_t *param_1,char *param_2)
+void __cdecl Scr_MonitorCommand(scrContext_t *scrContext,char *text)
 
 {
   byte bVar1;
@@ -1545,20 +1550,20 @@ void __cdecl Scr_MonitorCommand(scrContext_t *param_1,char *param_2)
   char *pcVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x5af,
                        ASSERT_TYPE_ASSERT,"( text )","%s");
   }
   pcVar5 = "map_restart";
-  if (param_2 == (char *)0x0) {
+  if (text == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar6 = 0xb;
   do {
-    bVar1 = (param_2 + -0x144052810)[(longlong)pcVar5];
+    bVar1 = (text + -0x144052810)[(longlong)pcVar5];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
@@ -1578,8 +1583,8 @@ void __cdecl Scr_MonitorCommand(scrContext_t *param_1,char *param_2)
     }
     lVar6 = lVar6 + -1;
   } while (uVar3 != 0);
-  if ((param_2[0xb] < '!') || (param_2[0xb] == ';')) {
-    (param_1->m_debuggerGlob).abort = true;
+  if ((text[0xb] < '!') || (text[0xb] == ';')) {
+    (scrContext->m_debuggerGlob).abort = true;
   }
   return;
 }
@@ -1594,22 +1599,23 @@ void __cdecl Scr_MonitorCommand(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetTempBreakpoint(scrContext_t *param_1,char *param_2,uint param_3,int param_4)
+void __cdecl
+Scr_SetTempBreakpoint(scrContext_t *scrContext,char *codePos,uint threadId,int isReturnPos)
 
 {
   bool bVar1;
   
-  if ((param_2 != (char *)0x0) &&
-     (bVar1 = ScriptCodePos::IsScriptPos_Generic((ulong64)param_2), bVar1)) {
-    if ((param_1->m_debuggerGlob).killThreadCodePos != (char *)0x0) {
+  if ((codePos != (char *)0x0) &&
+     (bVar1 = ScriptCodePos::IsScriptPos_Generic((ulong64)codePos), bVar1)) {
+    if ((scrContext->m_debuggerGlob).killThreadCodePos != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x5cc,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->killThreadCodePos )","%s");
     }
-    (param_1->m_debuggerGlob).nextBreakpointCodePos = param_2;
-    (param_1->m_debuggerGlob).isReturnPos = param_4;
-    Scr_AddManualBreakpoint(param_1,(uchar *)param_2);
-    (param_1->m_debuggerGlob).nextBreakpointThreadId = param_3;
+    (scrContext->m_debuggerGlob).nextBreakpointCodePos = codePos;
+    (scrContext->m_debuggerGlob).isReturnPos = isReturnPos;
+    Scr_AddManualBreakpoint(scrContext,(uchar *)codePos);
+    (scrContext->m_debuggerGlob).nextBreakpointThreadId = threadId;
   }
   return;
 }
@@ -1624,7 +1630,7 @@ void __cdecl Scr_SetTempBreakpoint(scrContext_t *param_1,char *param_2,uint para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Step(scrContext_t *param_1)
+void __cdecl Scr_Step(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -1634,41 +1640,41 @@ void __cdecl Scr_Step(scrContext_t *param_1)
   int local_res8 [2];
   uint local_res10 [2];
   
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
-  if ((iVar2 != 0) && ((param_1->m_debuggerGlob).atBreakpoint != false)) {
-    Scr_ResumeBreakpoints(param_1);
+  iVar2 = Sys_IsRemoteDebugServer(scrContext);
+  if ((iVar2 != 0) && ((scrContext->m_debuggerGlob).atBreakpoint != false)) {
+    Scr_ResumeBreakpoints(scrContext);
   }
-  pcVar4 = (param_1->m_debuggerGlob).breakpointCodePos;
-  if (((pcVar4 != (char *)0x0) && (iVar2 = (param_1->m_debuggerGlob).step_mode, iVar2 != 0)) &&
-     ((param_1->m_vmPub).function_count != 0)) {
+  pcVar4 = (scrContext->m_debuggerGlob).breakpointCodePos;
+  if (((pcVar4 != (char *)0x0) && (iVar2 = (scrContext->m_debuggerGlob).step_mode, iVar2 != 0)) &&
+     ((scrContext->m_vmPub).function_count != 0)) {
     if (iVar2 == 3) {
-      (param_1->m_debuggerGlob).step_mode = 1;
-      pcVar4 = Scr_GetReturnPos(param_1,local_res10);
+      (scrContext->m_debuggerGlob).step_mode = 1;
+      pcVar4 = Scr_GetReturnPos(scrContext,local_res10);
       local_res8[0] = 1;
     }
     else {
-      if ((param_1->m_debuggerGlob).stepLineNum == -1) {
-        uVar3 = Scr_GetSourceBuffer(param_1,pcVar4);
-        (param_1->m_debuggerGlob).stepBufferIndex = uVar3;
-        uVar3 = Scr_GetPrevSourcePos(param_1,(param_1->m_debuggerGlob).breakpointCodePos,0);
-        iVar2 = Scr_GetLineNum(param_1,(param_1->m_debuggerGlob).stepBufferIndex,uVar3);
-        (param_1->m_debuggerGlob).stepLineNum = iVar2;
+      if ((scrContext->m_debuggerGlob).stepLineNum == -1) {
+        uVar3 = Scr_GetSourceBuffer(scrContext,pcVar4);
+        (scrContext->m_debuggerGlob).stepBufferIndex = uVar3;
+        uVar3 = Scr_GetPrevSourcePos(scrContext,(scrContext->m_debuggerGlob).breakpointCodePos,0);
+        iVar2 = Scr_GetLineNum(scrContext,(scrContext->m_debuggerGlob).stepBufferIndex,uVar3);
+        (scrContext->m_debuggerGlob).stepLineNum = iVar2;
       }
-      bVar1 = (param_1->m_varPub).evaluate;
-      (param_1->m_varPub).evaluate = true;
-      if ((param_1->m_debuggerGlob).breakpointOpcode < 0) {
+      bVar1 = (scrContext->m_varPub).evaluate;
+      (scrContext->m_varPub).evaluate = true;
+      if ((scrContext->m_debuggerGlob).breakpointOpcode < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x622,
                            ASSERT_TYPE_ASSERT,"( ( pScrDebuggerGlob->breakpointOpcode >= 0 ) )",
                            "%s\n\t( pScrDebuggerGlob->breakpointOpcode ) = %i");
       }
-      pcVar4 = Scr_GetNextCodepos(param_1,(param_1->m_debuggerGlob).breakpointTop,
-                                  (param_1->m_debuggerGlob).breakpointCodePos,
-                                  (param_1->m_debuggerGlob).breakpointOpcode,
-                                  (param_1->m_debuggerGlob).step_mode,local_res10,local_res8);
-      (param_1->m_varPub).evaluate = bVar1;
+      pcVar4 = Scr_GetNextCodepos(scrContext,(scrContext->m_debuggerGlob).breakpointTop,
+                                  (scrContext->m_debuggerGlob).breakpointCodePos,
+                                  (scrContext->m_debuggerGlob).breakpointOpcode,
+                                  (scrContext->m_debuggerGlob).step_mode,local_res10,local_res8);
+      (scrContext->m_varPub).evaluate = bVar1;
     }
-    Scr_SetTempBreakpoint(param_1,pcVar4,local_res10[0],local_res8[0]);
+    Scr_SetTempBreakpoint(scrContext,pcVar4,local_res10[0],local_res8[0]);
   }
   return;
 }
@@ -1687,7 +1693,7 @@ void __thiscall Scr_ScriptWindow::RunToCursor(Scr_ScriptWindow *this)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *codePos;
   
   iVar1 = Sys_IsRemoteDebugServer(this->m_pScrContext);
   if (iVar1 != 0) {
@@ -1701,8 +1707,8 @@ void __thiscall Scr_ScriptWindow::RunToCursor(Scr_ScriptWindow *this)
     }
   }
   if ((this->m_pScrContext->m_vmPub).function_count != 0) {
-    pcVar2 = GetBreakpointCodePos(this);
-    Scr_SetTempBreakpoint(this->m_pScrContext,pcVar2,0,0);
+    codePos = GetBreakpointCodePos(this);
+    Scr_SetTempBreakpoint(this->m_pScrContext,codePos,0,0);
     return;
   }
   return;
@@ -1723,10 +1729,10 @@ void __thiscall Scr_ScriptWindow::RunToCursor(Scr_ScriptWindow *this)
 void __thiscall Scr_ScriptWindow::EnterCallInternal(Scr_ScriptWindow *this)
 
 {
-  scrContext_t *psVar1;
-  int iVar2;
-  char *pcVar3;
-  Scr_Breakpoint *pSVar4;
+  scrContext_t *scrContext;
+  int iVar1;
+  char *pcVar2;
+  Scr_Breakpoint *pSVar3;
   undefined1 auStackY_d8 [32];
   uint local_98;
   uint local_94;
@@ -1743,25 +1749,25 @@ void __thiscall Scr_ScriptWindow::EnterCallInternal(Scr_ScriptWindow *this)
                        ASSERT_TYPE_ASSERT,"( selectedLine >= 0 )","%s");
   }
   GetSourcePos(this,&local_94,&local_98);
-  pcVar3 = Scr_GetOpcodePosOfType
+  pcVar2 = Scr_GetOpcodePosOfType
                      (this->m_pScrContext,this->bufferIndex,local_94,local_98,
                       SOURCE_TYPE_GETFUNCTION|SOURCE_TYPE_CALL,local_90);
-  if (pcVar3 != (char *)0x0) {
-    pSVar4 = this->breakpointHead;
-    if (pSVar4 != (Scr_Breakpoint *)0x0) {
-      iVar2 = (int)this->_padding_;
+  if (pcVar2 != (char *)0x0) {
+    pSVar3 = this->breakpointHead;
+    if (pSVar3 != (Scr_Breakpoint *)0x0) {
+      iVar1 = (int)this->_padding_;
       do {
-        if (iVar2 <= pSVar4->line) {
-          if (pSVar4->line == iVar2) {
-            iVar2 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-            if (iVar2 != 0) {
+        if (iVar1 <= pSVar3->line) {
+          if (pSVar3->line == iVar1) {
+            iVar1 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+            if (iVar1 != 0) {
               _DebugMessage::_DebugMessage(&local_88);
               _ScrSelectElement::_ScrSelectElement((_ScrSelectElement *)&local_60);
               local_88.field2_0x20.scrreadfile = (_ScrReadFile *)&local_60;
               local_88.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SELECT_ELEMENT;
               local_60.bufferindex = 0;
-              if (pSVar4->element != (Scr_WatchElement_s *)0x0) {
-                local_60.bufferindex = (int)pSVar4->element->id;
+              if (pSVar3->element != (Scr_WatchElement_s *)0x0) {
+                local_60.bufferindex = (int)pSVar3->element->id;
               }
               local_60.has_bufferindex = 1;
               Sys_WriteDebugSocketMessage(this->m_pScrContext,&local_88);
@@ -1770,8 +1776,8 @@ void __thiscall Scr_ScriptWindow::EnterCallInternal(Scr_ScriptWindow *this)
           }
           break;
         }
-        pSVar4 = pSVar4->next;
-      } while (pSVar4 != (Scr_Breakpoint *)0x0);
+        pSVar3 = pSVar3->next;
+      } while (pSVar3 != (Scr_Breakpoint *)0x0);
     }
     ToggleBreakpointInternal
               (this,(Scr_WatchElement_s *)0x0,false,false,
@@ -1779,26 +1785,26 @@ void __thiscall Scr_ScriptWindow::EnterCallInternal(Scr_ScriptWindow *this)
                (_ScrToggleBreakpointReply *)0x0);
 LAB_141524e55:
     Scr_GetSourcePosOfType
-              (this->m_pScrContext,pcVar3 + ((longlong)(*(int *)(pcVar3 + 1) << 8) >> 8),
+              (this->m_pScrContext,pcVar2 + ((longlong)(*(int *)(pcVar2 + 1) << 8) >> 8),
                SOURCE_TYPE_THREAD_START,1,&local_28);
-    iVar2 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-    if (iVar2 != 0) {
+    iVar1 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+    if (iVar1 != 0) {
       _DebugMessage::_DebugMessage(&local_88);
       _ScrSelectScriptLine::_ScrSelectScriptLine(&local_60);
       local_88.field2_0x20.scrreadfile = (_ScrReadFile *)&local_60;
-      psVar1 = this->m_pScrContext;
+      scrContext = this->m_pScrContext;
       local_60.linenum = local_28.lineNum;
       local_88.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SELECT_SCRIPT_LINE;
       local_60.has_bufferindex = 1;
       local_60.bufferindex = local_28.bufferIndex;
       local_60.has_linenum = 1;
-      if ((psVar1->m_parserPub).sourceBufferLookupLen < local_28.bufferIndex) {
+      if ((scrContext->m_parserPub).sourceBufferLookupLen < local_28.bufferIndex) {
         local_60.filename = "";
       }
       else {
-        local_60.filename = (psVar1->m_parserPub).sourceBufferLookup[local_28.bufferIndex].buf;
+        local_60.filename = (scrContext->m_parserPub).sourceBufferLookup[local_28.bufferIndex].buf;
       }
-      Sys_WriteDebugSocketMessage(psVar1,&local_88);
+      Sys_WriteDebugSocketMessage(scrContext,&local_88);
     }
   }
   return;
@@ -1825,12 +1831,12 @@ void __thiscall Scr_ScriptWindow::Init(Scr_ScriptWindow *this)
   uint uVar6;
   int iVar7;
   uint uVar8;
-  uchar *puVar9;
+  uchar *utf8Stream;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
   int local_res8 [2];
   
-  uVar11 = 0;
+  uVar10 = 0;
   uVar2 = this->bufferIndex;
   this->breakpointHead = (Scr_Breakpoint *)0x0;
   this->builtinHead = (Scr_Breakpoint *)0x0;
@@ -1854,40 +1860,40 @@ void __thiscall Scr_ScriptWindow::Init(Scr_ScriptWindow *this)
     pSVar3 = (this->m_pScrContext->m_parserPub).sourceBufferLookup;
     puVar4 = (uchar *)pSVar3[uVar2].sourceBuf;
     this->numCols = 0;
-    uVar10 = uVar11;
-    uVar8 = uVar11;
+    uVar9 = uVar10;
+    uVar8 = uVar10;
     if (0 < pSVar3[uVar2].len) {
       do {
-        puVar9 = puVar4;
-        if (*puVar9 == '\0') {
-          if (this->numCols < (int)uVar10) {
-            this->numCols = uVar10;
+        utf8Stream = puVar4;
+        if (*utf8Stream == '\0') {
+          if (this->numCols < (int)uVar9) {
+            this->numCols = uVar9;
           }
           piVar1 = (int *)((longlong)&this->_padding_ + 4);
           *piVar1 = *piVar1 + 1;
-          uVar10 = uVar11;
+          uVar9 = uVar10;
         }
         else {
-          if (*puVar9 == '\t') {
-            uVar6 = uVar10 & 0x80000003;
+          if (*utf8Stream == '\t') {
+            uVar6 = uVar9 & 0x80000003;
             if ((int)uVar6 < 0) {
               uVar6 = (uVar6 - 1 | 0xfffffffc) + 1;
             }
             iVar7 = 4 - uVar6;
           }
           else {
-            iVar5 = GetGlyphFromUTF8(puVar9,local_res8);
+            iVar5 = GetGlyphFromUTF8(utf8Stream,local_res8);
             iVar7 = 1;
             if (iVar5 == -1) {
               iVar7 = 3;
             }
           }
-          uVar10 = uVar10 + iVar7;
+          uVar9 = uVar9 + iVar7;
         }
         uVar8 = uVar8 + 1;
-        puVar4 = puVar9 + 1;
+        puVar4 = utf8Stream + 1;
       } while ((int)uVar8 < pSVar3[uVar2].len);
-      if ((uVar8 != 0) && (*puVar9 != '\0')) {
+      if ((uVar8 != 0) && (*utf8Stream != '\0')) {
         piVar1 = (int *)((longlong)&this->_padding_ + 4);
         *piVar1 = *piVar1 + 1;
       }
@@ -1908,10 +1914,10 @@ void __thiscall Scr_ScriptWindow::Init(Scr_ScriptWindow *this)
 
 void __thiscall
 Scr_AbstractScriptList::Init
-          (Scr_AbstractScriptList *this,scrContext_t *param_1,ScrThreadMode param_2)
+          (Scr_AbstractScriptList *this,scrContext_t *scrContext,ScrThreadMode threadMode)
 
 {
-  this->m_pScrContext = param_1;
+  this->m_pScrContext = scrContext;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
   this->scriptWindows = (Scr_ScriptWindow **)0x0;
   return;
@@ -1940,15 +1946,15 @@ void __thiscall Scr_AbstractScriptList::Shutdown(Scr_AbstractScriptList *this)
 
 // 141524690  CompareScriptWindow  (script/scr_debugger.cpp:2351)
 
-int __cdecl CompareScriptWindow(void *param_1,void *param_2)
+int __cdecl CompareScriptWindow(void *key,void *element)
 
 {
   uint uVar1;
   longlong lVar2;
   int iVar3;
-  char *pcVar4;
+  char *s1;
   
-  lVar2 = *(longlong *)param_2;
+  lVar2 = *(longlong *)element;
   if (*(longlong *)(lVar2 + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1f9,
@@ -1956,13 +1962,12 @@ int __cdecl CompareScriptWindow(void *param_1,void *param_2)
   }
   uVar1 = *(uint *)(lVar2 + 0x10);
   if ((uVar1 == 0xfffe) || (*(uint *)(*(longlong *)(lVar2 + 8) + 0x34c0) <= uVar1)) {
-    pcVar4 = "";
+    s1 = "";
   }
   else {
-    pcVar4 = *(char **)((ulonglong)uVar1 * 0x78 + 8 +
-                       *(longlong *)(*(longlong *)(lVar2 + 8) + 0x34b8));
+    s1 = *(char **)((ulonglong)uVar1 * 0x78 + 8 + *(longlong *)(*(longlong *)(lVar2 + 8) + 0x34b8));
   }
-  iVar3 = I_strnicmp(param_1,pcVar4,0x7fffffff);
+  iVar3 = I_strnicmp(key,s1,0x7fffffff);
   return iVar3;
 }
 
@@ -1978,16 +1983,16 @@ int __cdecl CompareScriptWindow(void *param_1,void *param_2)
 
 bool __thiscall
 Scr_AbstractScriptList::FindScriptWindow
-          (Scr_AbstractScriptList *this,char *param_1,Scr_ScriptWindow **param_2)
+          (Scr_AbstractScriptList *this,char *filename,Scr_ScriptWindow **outScriptWindow)
 
 {
   undefined8 *puVar1;
   
   if (this->scriptWindows != (Scr_ScriptWindow **)0x0) {
-    puVar1 = bsearch(param_1,this->scriptWindows,(longlong)*(int *)((longlong)&this->_padding_ + 4),
-                     8,CompareScriptWindow);
+    puVar1 = bsearch(filename,this->scriptWindows,(longlong)*(int *)((longlong)&this->_padding_ + 4)
+                     ,8,CompareScriptWindow);
     if (puVar1 != (undefined8 *)0x0) {
-      *param_2 = (Scr_ScriptWindow *)*puVar1;
+      *outScriptWindow = (Scr_ScriptWindow *)*puVar1;
       return true;
     }
   }
@@ -2004,19 +2009,19 @@ Scr_AbstractScriptList::FindScriptWindow
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptList::AddFile(Scr_ScriptList *this,char *param_1,Scr_AddFileInfo *param_2)
+void __thiscall Scr_ScriptList::AddFile(Scr_ScriptList *this,char *filename,Scr_AddFileInfo *info)
 
 {
   int iVar1;
   Scr_ScriptWindow *this_00;
   
   this_00 = Mem_HunkDebug_AllocAligned(0x38,8,"Scr_ScriptWindow");
-  *(Scr_ScriptWindow **)(*(longlong *)&this->field_0x10 + (longlong)param_2->to * 8) = this_00;
-  Scr_ScriptWindow::SetScriptFile(this_00,*(scrContext_t **)&this->field_0x8,param_1);
+  *(Scr_ScriptWindow **)(*(longlong *)&this->field_0x10 + (longlong)info->to * 8) = this_00;
+  Scr_ScriptWindow::SetScriptFile(this_00,*(scrContext_t **)&this->field_0x8,filename);
   if (this_00->bufferIndex == 0xfffe) {
     Mem_HunkDebug_Free(this_00);
     *(int *)&this->field_0x4 = *(int *)&this->field_0x4 + -1;
-    param_2->from = param_2->from + 1;
+    info->from = info->from + 1;
   }
   else {
     if (*(longlong *)&this->field_0x8 == 0) {
@@ -2025,12 +2030,12 @@ void __thiscall Scr_ScriptList::AddFile(Scr_ScriptList *this,char *param_1,Scr_A
                          ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
     }
     *(int *)((ulonglong)this_00->bufferIndex * 0x78 + 0x1c +
-            *(longlong *)(*(longlong *)&this->field_0x8 + 0x34b8)) = param_2->to;
-    param_2->to = param_2->to + 1;
+            *(longlong *)(*(longlong *)&this->field_0x8 + 0x34b8)) = info->to;
+    info->to = info->to + 1;
     iVar1 = this_00->numCols;
-    param_2->from = param_2->from + 1;
-    if (param_2->maxNumCols < iVar1) {
-      param_2->maxNumCols = iVar1;
+    info->from = info->from + 1;
+    if (info->maxNumCols < iVar1) {
+      info->maxNumCols = iVar1;
     }
   }
   return;
@@ -2039,12 +2044,12 @@ void __thiscall Scr_ScriptList::AddFile(Scr_ScriptList *this,char *param_1,Scr_A
 
 // 141529980  Scr_CompareScriptWindowsNames  (script/scr_debugger.cpp:2726)
 
-int __cdecl Scr_CompareScriptWindowsNames(void *param_1,void *param_2)
+int __cdecl Scr_CompareScriptWindowsNames(void *a,void *b)
 
 {
   int iVar1;
   
-  iVar1 = I_strnicmp(*(char **)param_1,*(char **)param_2,0x7fffffff);
+  iVar1 = I_strnicmp(*(char **)a,*(char **)b,0x7fffffff);
   return iVar1;
 }
 
@@ -2062,18 +2067,18 @@ int __cdecl Scr_CompareScriptWindowsNames(void *param_1,void *param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptList::Init(Scr_ScriptList *this,scrContext_t *param_1,ScrThreadMode param_2)
+Scr_ScriptList::Init(Scr_ScriptList *this,scrContext_t *scrContext,ScrThreadMode threadMode)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  char *pcVar4;
-  void *pvVar5;
-  Scr_ScriptWindow *pSVar6;
-  int iVar7;
-  undefined8 *puVar8;
-  int iVar9;
+  scr_string_t stringValue;
+  int iVar2;
+  char *pcVar3;
+  void *pvVar4;
+  Scr_ScriptWindow *pSVar5;
+  int iVar6;
+  undefined8 *puVar7;
+  int iVar8;
   undefined1 auStackY_3108 [32];
   undefined8 local_30c0 [1535];
   char local_c8 [128];
@@ -2082,47 +2087,47 @@ Scr_ScriptList::Init(Scr_ScriptList *this,scrContext_t *param_1,ScrThreadMode pa
   
   uStack_40 = 0x1415280d6;
   local_48 = __security_cookie ^ (ulonglong)auStackY_3108;
-  *(scrContext_t **)&this->field_0x8 = param_1;
-  iVar3 = 0;
+  *(scrContext_t **)&this->field_0x8 = scrContext;
+  iVar2 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
   *(undefined4 *)&this->field_0x4 = 1;
-  for (uVar1 = FindFirstSibling(param_1,(param_1->m_compilePub).loadedscripts); uVar1 != 0;
-      uVar1 = FindNextSibling(param_1,uVar1)) {
+  for (uVar1 = FindFirstSibling(scrContext,(scrContext->m_compilePub).loadedscripts); uVar1 != 0;
+      uVar1 = FindNextSibling(scrContext,uVar1)) {
     *(int *)&this->field_0x4 = *(int *)&this->field_0x4 + 1;
   }
   if (*(int *)&this->field_0x4 < 0x601) {
-    uVar1 = FindFirstSibling(param_1,(param_1->m_compilePub).loadedscripts);
+    uVar1 = FindFirstSibling(scrContext,(scrContext->m_compilePub).loadedscripts);
     if (uVar1 != 0) {
-      puVar8 = local_30c0;
+      puVar7 = local_30c0;
       do {
-        sVar2 = GetSiblingName(param_1,uVar1);
-        pcVar4 = SL_ConvertToString(sVar2);
-        *puVar8 = pcVar4;
-        if (pcVar4 != (char *)0x0) {
-          puVar8 = puVar8 + 1;
+        stringValue = GetSiblingName(scrContext,uVar1);
+        pcVar3 = SL_ConvertToString(stringValue);
+        *puVar7 = pcVar3;
+        if (pcVar3 != (char *)0x0) {
+          puVar7 = puVar7 + 1;
         }
-        uVar1 = FindNextSibling(param_1,uVar1);
+        uVar1 = FindNextSibling(scrContext,uVar1);
       } while (uVar1 != 0);
     }
     qsort(local_30c0,(longlong)(*(int *)&this->field_0x4 + -1),8,Scr_CompareScriptWindowsNames);
-    pvVar5 = ntl::nxheap::allocate
+    pvVar4 = ntl::nxheap::allocate
                        ((nxheap *)&s_debuggerHeap,(longlong)(*(int *)&this->field_0x4 << 3),0x10,
                         true);
-    if (pvVar5 == (void *)0x0) {
+    if (pvVar4 == (void *)0x0) {
       Sys_Error((ObfuscateErrorText)0x144098198);
     }
-    *(void **)&this->field_0x10 = pvVar5;
-    Scr_Mem_TempCheckClear(param_1);
-    Scr_AddSourceBuffer(param_1,"scriptdebugger/help.txt",(char *)0x0,false,param_2,-1);
-    Scr_Mem_TempClear(param_1);
-    pSVar6 = Mem_HunkDebug_AllocAligned(0x38,8,"Scr_ScriptWindow");
-    **(undefined8 **)&this->field_0x10 = pSVar6;
+    *(void **)&this->field_0x10 = pvVar4;
+    Scr_Mem_TempCheckClear(scrContext);
+    Scr_AddSourceBuffer(scrContext,"scriptdebugger/help.txt",(char *)0x0,false,threadMode,-1);
+    Scr_Mem_TempClear(scrContext);
+    pSVar5 = Mem_HunkDebug_AllocAligned(0x38,8,"Scr_ScriptWindow");
+    **(undefined8 **)&this->field_0x10 = pSVar5;
     Scr_ScriptWindow::SetScriptFile
-              (pSVar6,*(scrContext_t **)&this->field_0x8,"scriptdebugger/help.txt");
-    if (pSVar6->bufferIndex == 0xfffe) {
-      Mem_HunkDebug_Free(pSVar6);
+              (pSVar5,*(scrContext_t **)&this->field_0x8,"scriptdebugger/help.txt");
+    if (pSVar5->bufferIndex == 0xfffe) {
+      Mem_HunkDebug_Free(pSVar5);
       *(int *)&this->field_0x4 = *(int *)&this->field_0x4 + -1;
-      iVar7 = iVar3;
+      iVar6 = iVar2;
     }
     else {
       if (*(longlong *)&this->field_0x8 == 0) {
@@ -2131,30 +2136,30 @@ Scr_ScriptList::Init(Scr_ScriptList *this,scrContext_t *param_1,ScrThreadMode pa
                            ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
       }
       *(undefined4 *)
-       ((ulonglong)pSVar6->bufferIndex * 0x78 + 0x1c +
+       ((ulonglong)pSVar5->bufferIndex * 0x78 + 0x1c +
        *(longlong *)(*(longlong *)&this->field_0x8 + 0x34b8)) = 0;
-      iVar3 = pSVar6->numCols;
-      if (pSVar6->numCols < 1) {
-        iVar3 = 0;
+      iVar2 = pSVar5->numCols;
+      if (pSVar5->numCols < 1) {
+        iVar2 = 0;
       }
       *(undefined4 *)this = 0;
-      iVar7 = 1;
+      iVar6 = 1;
     }
-    uVar1 = FindFirstSibling(param_1,(param_1->m_compilePub).loadedscripts);
+    uVar1 = FindFirstSibling(scrContext,(scrContext->m_compilePub).loadedscripts);
     do {
       if (uVar1 == 0) {
-        pcVar4 = Mem_HunkDebug_Alloc((longlong)(iVar3 + 1),"Scr_ScriptList::Init3");
-        (param_1->m_debuggerGlob).colBuf = pcVar4;
+        pcVar3 = Mem_HunkDebug_Alloc((longlong)(iVar2 + 1),"Scr_ScriptList::Init3");
+        (scrContext->m_debuggerGlob).colBuf = pcVar3;
         return;
       }
       Com_sprintf(local_c8,0x80,"%s");
-      pSVar6 = Mem_HunkDebug_AllocAligned(0x38,8,"Scr_ScriptWindow");
-      *(Scr_ScriptWindow **)(*(longlong *)&this->field_0x10 + (longlong)iVar7 * 8) = pSVar6;
-      Scr_ScriptWindow::SetScriptFile(pSVar6,*(scrContext_t **)&this->field_0x8,local_c8);
-      if (pSVar6->bufferIndex == 0xfffe) {
-        Mem_HunkDebug_Free(pSVar6);
+      pSVar5 = Mem_HunkDebug_AllocAligned(0x38,8,"Scr_ScriptWindow");
+      *(Scr_ScriptWindow **)(*(longlong *)&this->field_0x10 + (longlong)iVar6 * 8) = pSVar5;
+      Scr_ScriptWindow::SetScriptFile(pSVar5,*(scrContext_t **)&this->field_0x8,local_c8);
+      if (pSVar5->bufferIndex == 0xfffe) {
+        Mem_HunkDebug_Free(pSVar5);
         *(int *)&this->field_0x4 = *(int *)&this->field_0x4 + -1;
-        iVar9 = iVar3;
+        iVar8 = iVar2;
       }
       else {
         if (*(longlong *)&this->field_0x8 == 0) {
@@ -2162,16 +2167,16 @@ Scr_ScriptList::Init(Scr_ScriptList *this,scrContext_t *param_1,ScrThreadMode pa
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xa87,
                              ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
         }
-        *(int *)((ulonglong)pSVar6->bufferIndex * 0x78 + 0x1c +
-                *(longlong *)(*(longlong *)&this->field_0x8 + 0x34b8)) = iVar7;
-        iVar7 = iVar7 + 1;
-        iVar9 = pSVar6->numCols;
-        if (pSVar6->numCols <= iVar3) {
-          iVar9 = iVar3;
+        *(int *)((ulonglong)pSVar5->bufferIndex * 0x78 + 0x1c +
+                *(longlong *)(*(longlong *)&this->field_0x8 + 0x34b8)) = iVar6;
+        iVar6 = iVar6 + 1;
+        iVar8 = pSVar5->numCols;
+        if (pSVar5->numCols <= iVar2) {
+          iVar8 = iVar2;
         }
       }
-      uVar1 = FindNextSibling(param_1,uVar1);
-      iVar3 = iVar9;
+      uVar1 = FindNextSibling(scrContext,uVar1);
+      iVar2 = iVar8;
     } while( true );
   }
                     /* WARNING: Subroutine does not return */
@@ -2226,7 +2231,7 @@ void __thiscall Scr_ScriptList::Shutdown(Scr_ScriptList *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptCallStack::UpdateStack(Scr_ScriptCallStack *this,scrContext_t *param_1)
+void __thiscall Scr_ScriptCallStack::UpdateStack(Scr_ScriptCallStack *this,scrContext_t *scrContext)
 
 {
   Scr_SourcePos2_t *pSVar1;
@@ -2239,30 +2244,30 @@ void __thiscall Scr_ScriptCallStack::UpdateStack(Scr_ScriptCallStack *this,scrCo
   longlong lVar7;
   int iVar8;
   
-  iVar3 = (param_1->m_vmPub).function_count;
+  iVar3 = (scrContext->m_vmPub).function_count;
   if (iVar3 == 0) {
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
     return;
   }
   iVar8 = 0;
   *(int *)((longlong)&this->_padding_ + 4) = iVar3 + 1;
-  iVar3 = (param_1->m_vmPub).function_count;
+  iVar3 = (scrContext->m_vmPub).function_count;
   if (-1 < iVar3) {
     lVar7 = 0;
     do {
       if (lVar7 == 0) {
-        pcVar6 = (param_1->m_debuggerGlob).breakpointCodePos;
+        pcVar6 = (scrContext->m_debuggerGlob).breakpointCodePos;
         if (pcVar6 == (char *)0x0) {
-          this_00 = (param_1->m_vmPub).function_frame;
+          this_00 = (scrContext->m_vmPub).function_frame;
           goto LAB_1415342cd;
         }
         pcVar6 = pcVar6 + 1;
         uVar2 = 0;
       }
       else {
-        this_00 = (param_1->m_vmPub).function_frame_start + (iVar3 - iVar8);
+        this_00 = (scrContext->m_vmPub).function_frame_start + (iVar3 - iVar8);
 LAB_1415342cd:
-        pcVar6 = ScriptCodePos::GetScriptPos((ScriptCodePos *)this_00,param_1);
+        pcVar6 = ScriptCodePos::GetScriptPos((ScriptCodePos *)this_00,scrContext);
         uVar2 = (uint)((this_00->fs).localId == 0);
       }
       if (pcVar6 == &g_EndPos) {
@@ -2270,18 +2275,18 @@ LAB_1415342cd:
         uVar2 = 0;
       }
       else {
-        uVar5 = Scr_GetSourceBuffer(param_1,pcVar6 + -1);
+        uVar5 = Scr_GetSourceBuffer(scrContext,pcVar6 + -1);
         this->stack[lVar7].bufferIndex = uVar5;
-        uVar2 = Scr_GetPrevSourcePos(param_1,pcVar6 + -1,uVar2);
+        uVar2 = Scr_GetPrevSourcePos(scrContext,pcVar6 + -1,uVar2);
       }
       this->stack[lVar7].sourcePos = uVar2;
       iVar8 = iVar8 + 1;
-      iVar3 = (param_1->m_vmPub).function_count;
+      iVar3 = (scrContext->m_vmPub).function_count;
       lVar7 = lVar7 + 1;
     } while (iVar8 <= iVar3);
   }
-  uVar2 = (param_1->m_debuggerGlob).m_debugCallStack
-          [(param_1->m_vmPub).function_frame_start[1].fs.localId];
+  uVar2 = (scrContext->m_debuggerGlob).m_debugCallStack
+          [(scrContext->m_vmPub).function_frame_start[1].fs.localId];
   while( true ) {
     if (uVar2 == 0) {
       return;
@@ -2295,24 +2300,24 @@ LAB_1415342cd:
       pSVar1->sourcePos = 0;
       return;
     }
-    uVar5 = (param_1->m_debuggerGlob).m_debugCallStackEntry[uVar2].codeOffset;
-    uVar2 = (param_1->m_debuggerGlob).m_debugCallStackEntry2[uVar2].next;
+    uVar5 = (scrContext->m_debuggerGlob).m_debugCallStackEntry[uVar2].codeOffset;
+    uVar2 = (scrContext->m_debuggerGlob).m_debugCallStackEntry2[uVar2].next;
     if (uVar5 == 0xffffffff) {
       pSVar1->bufferIndex = 0xfffffffe;
       uVar5 = 0;
     }
     else {
-      pcVar6 = (param_1->m_varPub).programBuffer + (uVar5 >> 1);
-      iVar3 = Scr_IsInOpcodeMemory(param_1,pcVar6);
+      pcVar6 = (scrContext->m_varPub).programBuffer + (uVar5 >> 1);
+      iVar3 = Scr_IsInOpcodeMemory(scrContext,pcVar6);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xd69,
                            ASSERT_TYPE_ASSERT,"( Scr_IsInOpcodeMemory( scrContext, codePos ) )","%s"
                           );
       }
-      uVar4 = Scr_GetSourceBuffer(param_1,pcVar6 + -1);
+      uVar4 = Scr_GetSourceBuffer(scrContext,pcVar6 + -1);
       pSVar1->bufferIndex = uVar4;
-      uVar5 = Scr_GetPrevSourcePos(param_1,pcVar6 + -1,uVar5 & 1);
+      uVar5 = Scr_GetPrevSourcePos(scrContext,pcVar6 + -1,uVar5 & 1);
     }
     pSVar1->sourcePos = uVar5;
   }
@@ -2330,24 +2335,24 @@ LAB_1415342cd:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s * __thiscall
-Scr_ScriptWatch::GetElementWithId_r(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,int param_2)
+Scr_ScriptWatch::GetElementWithId_r(Scr_ScriptWatch *this,Scr_WatchElement_s *element,int id)
 
 {
   Scr_WatchElement_s *pSVar1;
   
   while( true ) {
-    if (param_1 == (Scr_WatchElement_s *)0x0) {
+    if (element == (Scr_WatchElement_s *)0x0) {
       return (Scr_WatchElement_s *)0x0;
     }
-    if ((uint)param_1->id == param_2) break;
-    if ((param_1->childHead != (Scr_WatchElement_s *)0x0) &&
-       (pSVar1 = GetElementWithId_r(this,param_1->childHead,param_2),
-       pSVar1 != (Scr_WatchElement_s *)0x0)) {
+    if ((uint)element->id == id) break;
+    if ((element->childHead != (Scr_WatchElement_s *)0x0) &&
+       (pSVar1 = GetElementWithId_r(this,element->childHead,id), pSVar1 != (Scr_WatchElement_s *)0x0
+       )) {
       return pSVar1;
     }
-    param_1 = param_1->next;
+    element = element->next;
   }
-  return param_1;
+  return element;
 }
 
 
@@ -2360,12 +2365,12 @@ Scr_ScriptWatch::GetElementWithId_r(Scr_ScriptWatch *this,Scr_WatchElement_s *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-Scr_WatchElement_s * __thiscall Scr_ScriptWatch::GetElementWithId(Scr_ScriptWatch *this,int param_1)
+Scr_WatchElement_s * __thiscall Scr_ScriptWatch::GetElementWithId(Scr_ScriptWatch *this,int id)
 
 {
   Scr_WatchElement_s *pSVar1;
   
-  pSVar1 = GetElementWithId_r(this,this->elementHead,param_1);
+  pSVar1 = GetElementWithId_r(this,this->elementHead,id);
   return pSVar1;
 }
 
@@ -2380,7 +2385,7 @@ Scr_WatchElement_s * __thiscall Scr_ScriptWatch::GetElementWithId(Scr_ScriptWatc
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s ** __thiscall
-Scr_ScriptWatch::GetElementRef(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::GetElementRef(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   Scr_WatchElement_s *pSVar1;
@@ -2389,7 +2394,7 @@ Scr_ScriptWatch::GetElementRef(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1
   pSVar1 = this->elementHead;
   ppSVar2 = &this->elementHead;
   while( true ) {
-    if (pSVar1 == param_1) {
+    if (pSVar1 == element) {
       return ppSVar2;
     }
     if (pSVar1 == (Scr_WatchElement_s *)0x0) break;
@@ -2412,14 +2417,14 @@ Scr_ScriptWatch::GetElementRef(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s * __thiscall
-Scr_ScriptWatch::GetElementPrev(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::GetElementPrev(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   Scr_WatchElement_s *pSVar1;
   Scr_WatchElement_s *pSVar2;
   
   pSVar1 = this->elementHead;
-  if (this->elementHead == param_1) {
+  if (this->elementHead == element) {
     pSVar2 = (Scr_WatchElement_s *)0x0;
   }
   else {
@@ -2431,7 +2436,7 @@ Scr_ScriptWatch::GetElementPrev(Scr_ScriptWatch *this,Scr_WatchElement_s *param_
                            ASSERT_TYPE_ASSERT,"","unreachable");
       }
       pSVar1 = pSVar2->next;
-    } while (pSVar2->next != param_1);
+    } while (pSVar2->next != element);
   }
   return pSVar2;
 }
@@ -2447,7 +2452,7 @@ Scr_ScriptWatch::GetElementPrev(Scr_ScriptWatch *this,Scr_WatchElement_s *param_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWatch::ToggleExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::ToggleExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   int iVar1;
@@ -2455,21 +2460,21 @@ Scr_ScriptWatch::ToggleExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *p
   _DebugMessage local_48;
   _ScrUpdateWatchHeight local_20;
   
-  bVar2 = param_1->field_0x87;
+  bVar2 = element->field_0x87;
   bVar2 = (~(bVar2 >> 1) * '\x02' ^ bVar2) & 2 ^ bVar2;
-  param_1->field_0x87 = bVar2;
+  element->field_0x87 = bVar2;
   if ((bVar2 & 2) != 0) {
-    if (param_1->objectType == VAR_UNDEFINED) {
+    if (element->objectType == VAR_UNDEFINED) {
       bVar2 = bVar2 & 0xfd;
-      param_1->field_0x87 = bVar2;
+      element->field_0x87 = bVar2;
     }
     else {
-      EvaluateWatchChildren(this,param_1);
-      bVar2 = param_1->field_0x87;
+      EvaluateWatchChildren(this,element);
+      bVar2 = element->field_0x87;
     }
     if ((bVar2 & 2) != 0) goto LAB_141533ea0;
   }
-  Scr_FreeWatchElementChildrenStrict(this->m_pScrContext,param_1);
+  Scr_FreeWatchElementChildrenStrict(this->m_pScrContext,element);
 LAB_141533ea0:
   iVar1 = Sys_IsRemoteDebugServer(this->m_pScrContext);
   if (iVar1 != 0) {
@@ -2493,7 +2498,7 @@ LAB_141533ea0:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWatch::ExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,bool param_2)
+Scr_ScriptWatch::ExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *element,bool expand)
 
 {
   int iVar1;
@@ -2502,12 +2507,12 @@ Scr_ScriptWatch::ExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1
   _DebugMessage local_58;
   _ScrSelectElement local_30;
   
-  if (param_1->expand == param_2) {
-    if (param_2) {
-      pSVar3 = param_1->childHead;
+  if (element->expand == expand) {
+    if (expand) {
+      pSVar3 = element->childHead;
     }
     else {
-      pSVar3 = param_1->parent;
+      pSVar3 = element->parent;
     }
     if (pSVar3 == (Scr_WatchElement_s *)0x0) {
       return;
@@ -2528,26 +2533,26 @@ Scr_ScriptWatch::ExpandElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1
     _DebugMessage::_DebugMessage(&local_58);
     _ScrToggleExpandElement::_ScrToggleExpandElement((_ScrToggleExpandElement *)&local_30);
     local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
-    local_30.element = (int)param_1->id;
+    local_30.element = (int)element->id;
     local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_TOGGLE_EXPAND_ELEMENT;
     local_30.has_element = 1;
     Sys_WriteDebugSocketMessage(this->m_pScrContext,&local_58);
   }
-  bVar2 = param_1->field_0x87;
+  bVar2 = element->field_0x87;
   bVar2 = (~(bVar2 >> 1) * '\x02' ^ bVar2) & 2 ^ bVar2;
-  param_1->field_0x87 = bVar2;
+  element->field_0x87 = bVar2;
   if ((bVar2 & 2) == 0) {
 LAB_14152742d:
-    Scr_FreeWatchElementChildrenStrict(this->m_pScrContext,param_1);
+    Scr_FreeWatchElementChildrenStrict(this->m_pScrContext,element);
   }
   else {
-    if (param_1->objectType == VAR_UNDEFINED) {
+    if (element->objectType == VAR_UNDEFINED) {
       bVar2 = bVar2 & 0xfd;
-      param_1->field_0x87 = bVar2;
+      element->field_0x87 = bVar2;
     }
     else {
-      EvaluateWatchChildren(this,param_1);
-      bVar2 = param_1->field_0x87;
+      EvaluateWatchChildren(this,element);
+      bVar2 = element->field_0x87;
     }
     if ((bVar2 & 2) == 0) goto LAB_14152742d;
   }
@@ -2574,7 +2579,7 @@ LAB_141527471:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ExpandElementRemote(scrContext_t *param_1,_ScrExpandElement *param_2)
+void __cdecl Scr_ExpandElementRemote(scrContext_t *scrContext,_ScrExpandElement *request)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
@@ -2584,18 +2589,18 @@ void __cdecl Scr_ExpandElementRemote(scrContext_t *param_1,_ScrExpandElement *pa
   _DebugMessage local_58;
   _ScrSelectElement local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x109a,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar3 = Scr_GetElementFromId(param_1,param_2->element);
+  pSVar3 = Scr_GetElementFromId(scrContext,request->element);
   if (pSVar3 == (Scr_WatchElement_s *)0x0) {
     return;
   }
-  psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
-  if (pSVar3->expand == (param_2->expand != 0)) {
-    if (param_2->expand == 0) {
+  psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
+  if (pSVar3->expand == (request->expand != 0)) {
+    if (request->expand == 0) {
       pSVar3 = pSVar3->parent;
     }
     else {
@@ -2670,12 +2675,13 @@ LAB_14152b361:
 
 Scr_WatchElement_s * __thiscall
 Scr_ScriptWatch::CreateBreakpointElement
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,uint param_2,uint param_3,bool param_4)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,uint bufferIndex,uint sourcePos,
+          bool user)
 
 {
   Scr_WatchElement_s *pSVar1;
-  Scr_WatchElement_s **ppSVar2;
-  Scr_WatchElement_s *pSVar3;
+  Scr_WatchElement_s **prevElem;
+  Scr_WatchElement_s *pSVar2;
   undefined1 auStackY_288 [32];
   char local_258 [272];
   char local_148 [272];
@@ -2687,19 +2693,19 @@ Scr_ScriptWatch::CreateBreakpointElement
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x10ce,
                        ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
   }
-  if (param_1 != (Scr_WatchElement_s *)0x0) {
-    pSVar3 = param_1->parent;
-    while (pSVar1 = pSVar3, pSVar1 != (Scr_WatchElement_s *)0x0) {
-      param_1 = pSVar1;
-      pSVar3 = pSVar1->parent;
+  if (element != (Scr_WatchElement_s *)0x0) {
+    pSVar2 = element->parent;
+    while (pSVar1 = pSVar2, pSVar1 != (Scr_WatchElement_s *)0x0) {
+      element = pSVar1;
+      pSVar2 = pSVar1->parent;
     }
   }
-  ppSVar2 = GetElementRef(this,param_1);
-  Scr_GetSourcePos(this->m_pScrContext,param_2,param_3,local_148,0x101);
+  prevElem = GetElementRef(this,element);
+  Scr_GetSourcePos(this->m_pScrContext,bufferIndex,sourcePos,local_148,0x101);
   Com_sprintf(local_258,0x101,"%i %s");
-  pSVar3 = CreateWatchElement(this,local_258,ppSVar2,"Scr_ScriptWatch::CreateBreakpointElement");
-  SL_AllocString_Replace(&pSVar3->valueText,local_148);
-  return pSVar3;
+  pSVar2 = CreateWatchElement(this,local_258,prevElem,"Scr_ScriptWatch::CreateBreakpointElement");
+  SL_AllocString_Replace(&pSVar2->valueText,local_148);
+  return pSVar2;
 }
 
 
@@ -2714,26 +2720,26 @@ Scr_ScriptWatch::CreateBreakpointElement
 
 Scr_WatchElement_s * __thiscall
 Scr_ScriptWatch::PasteNonBreakpointElement
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,char *param_2,bool param_3)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,char *text,bool user)
 
 {
   Scr_WatchElement_s *pSVar1;
-  Scr_WatchElement_s **ppSVar2;
-  Scr_WatchElement_s *pSVar3;
+  Scr_WatchElement_s **prevElem;
+  Scr_WatchElement_s *pSVar2;
   
-  if (param_1 != (Scr_WatchElement_s *)0x0) {
-    pSVar3 = param_1->parent;
-    while (pSVar1 = pSVar3, pSVar1 != (Scr_WatchElement_s *)0x0) {
-      param_1 = pSVar1;
-      pSVar3 = pSVar1->parent;
+  if (element != (Scr_WatchElement_s *)0x0) {
+    pSVar2 = element->parent;
+    while (pSVar1 = pSVar2, pSVar1 != (Scr_WatchElement_s *)0x0) {
+      element = pSVar1;
+      pSVar2 = pSVar1->parent;
     }
   }
-  ppSVar2 = GetElementRef(this,param_1);
-  pSVar3 = CreateWatchElement(this,param_2,ppSVar2,"Scr_ScriptWatch::PasteNonBreakpointElement");
-  if (pSVar3->breakpoint == (Scr_Breakpoint *)0x0) {
-    Scr_CompileText(this->m_pScrContext,param_2,&pSVar3->expr);
-    EvaluateWatchElement(this,pSVar3);
-    return pSVar3;
+  prevElem = GetElementRef(this,element);
+  pSVar2 = CreateWatchElement(this,text,prevElem,"Scr_ScriptWatch::PasteNonBreakpointElement");
+  if (pSVar2->breakpoint == (Scr_Breakpoint *)0x0) {
+    Scr_CompileText(this->m_pScrContext,text,&pSVar2->expr);
+    EvaluateWatchElement(this,pSVar2);
+    return pSVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x10f8,
@@ -2751,62 +2757,62 @@ Scr_ScriptWatch::PasteNonBreakpointElement
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_PasteElementRemote<_ScrPasteElement>(scrContext_t *param_1,_ScrPasteElement *param_2)
+Scr_PasteElementRemote<_ScrPasteElement>(scrContext_t *scrContext,_ScrPasteElement *request)
 
 {
-  char *pcVar1;
-  int iVar2;
-  Scr_WatchElement_s *pSVar3;
-  _ScriptBreakpointType _Var4;
-  uint uVar5;
-  uint uVar6;
-  bool bVar7;
+  char *text;
+  int iVar1;
+  Scr_WatchElement_s *pSVar2;
+  _ScriptBreakpointType type;
+  uint uVar3;
+  uint uVar4;
+  bool user;
   _DebugMessage local_98;
   _ScrPasteElementReply local_70;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x127c,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar3 = Scr_GetElementFromId(param_1,param_2->element);
-  bVar7 = param_2->user != 0;
-  pcVar1 = param_2->text;
-  uVar5 = 0;
-  _Var4 = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
-  uVar6 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
-  if (iVar2 != 0) {
-    _Var4 = param_2->type;
+  pSVar2 = Scr_GetElementFromId(scrContext,request->element);
+  user = request->user != 0;
+  text = request->text;
+  uVar3 = 0;
+  type = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
+  uVar4 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
+  if (iVar1 != 0) {
+    type = request->type;
     _DebugMessage::_DebugMessage(&local_98);
     _ScrPasteElementReply::_ScrPasteElementReply(&local_70);
     local_98.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_PASTE_ELEMENT_REPLY;
     local_98.field2_0x20.scrreadfile = (_ScrReadFile *)&local_70;
-    if (pSVar3 != (Scr_WatchElement_s *)0x0) {
-      uVar5 = (uint)pSVar3->id;
+    if (pSVar2 != (Scr_WatchElement_s *)0x0) {
+      uVar3 = (uint)pSVar2->id;
     }
-    local_70.user = (int)bVar7;
-    local_70.requestid = param_2->requestid;
+    local_70.user = (int)user;
+    local_70.requestid = request->requestid;
     local_70.has_element = 1;
     local_70.has_user = 1;
     local_70.has_requestid = 1;
     local_70.has_newelement = 1;
-    local_70.element = uVar5;
-    local_70.text = pcVar1;
-    local_70.newelement = uVar6;
-    Sys_WriteDebugSocketMessage(param_1,&local_98);
+    local_70.element = uVar3;
+    local_70.text = text;
+    local_70.newelement = uVar4;
+    Sys_WriteDebugSocketMessage(scrContext,&local_98);
   }
-  pSVar3 = Scr_ScriptWatch::PasteNonBreakpointElement
-                     (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar3,pcVar1,bVar7);
-  if (uVar6 != pSVar3->id) {
+  pSVar2 = Scr_ScriptWatch::PasteNonBreakpointElement
+                     (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2,text,user);
+  if (uVar4 != pSVar2->id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1295,
                        ASSERT_TYPE_ASSERT,"(newElementId == newElement->id)","%s");
   }
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
-  if ((iVar2 != 0) && (_Var4 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
+  if ((iVar1 != 0) && (type != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
     Scr_ScriptWatch::ToggleBreakpointInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar3,_Var4);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2,type);
   }
   return;
 }
@@ -2822,62 +2828,63 @@ Scr_PasteElementRemote<_ScrPasteElement>(scrContext_t *param_1,_ScrPasteElement 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_PasteElementRemote<_ScrPasteElementReply>(scrContext_t *param_1,_ScrPasteElementReply *param_2)
+Scr_PasteElementRemote<_ScrPasteElementReply>
+          (scrContext_t *scrContext,_ScrPasteElementReply *request)
 
 {
-  char *pcVar1;
-  int iVar2;
-  Scr_WatchElement_s *pSVar3;
-  _ScriptBreakpointType _Var4;
-  uint uVar5;
-  uint uVar6;
-  bool bVar7;
+  char *text;
+  int iVar1;
+  Scr_WatchElement_s *pSVar2;
+  _ScriptBreakpointType type;
+  uint uVar3;
+  uint uVar4;
+  bool user;
   _DebugMessage local_98;
   _ScrPasteElementReply local_70;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x127c,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar3 = Scr_GetElementFromId(param_1,param_2->element);
-  bVar7 = param_2->user != 0;
-  pcVar1 = param_2->text;
-  uVar5 = 0;
-  _Var4 = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
-  uVar6 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
-  if (iVar2 != 0) {
-    _Var4 = param_2->type;
+  pSVar2 = Scr_GetElementFromId(scrContext,request->element);
+  user = request->user != 0;
+  text = request->text;
+  uVar3 = 0;
+  type = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
+  uVar4 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
+  if (iVar1 != 0) {
+    type = request->type;
     _DebugMessage::_DebugMessage(&local_98);
     _ScrPasteElementReply::_ScrPasteElementReply(&local_70);
     local_98.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_PASTE_ELEMENT_REPLY;
     local_98.field2_0x20.scrreadfile = (_ScrReadFile *)&local_70;
-    if (pSVar3 != (Scr_WatchElement_s *)0x0) {
-      uVar5 = (uint)pSVar3->id;
+    if (pSVar2 != (Scr_WatchElement_s *)0x0) {
+      uVar3 = (uint)pSVar2->id;
     }
-    local_70.user = (int)bVar7;
-    local_70.requestid = param_2->requestid;
+    local_70.user = (int)user;
+    local_70.requestid = request->requestid;
     local_70.has_element = 1;
     local_70.has_user = 1;
     local_70.has_requestid = 1;
     local_70.has_newelement = 1;
-    local_70.element = uVar5;
-    local_70.text = pcVar1;
-    local_70.newelement = uVar6;
-    Sys_WriteDebugSocketMessage(param_1,&local_98);
+    local_70.element = uVar3;
+    local_70.text = text;
+    local_70.newelement = uVar4;
+    Sys_WriteDebugSocketMessage(scrContext,&local_98);
   }
-  pSVar3 = Scr_ScriptWatch::PasteNonBreakpointElement
-                     (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar3,pcVar1,bVar7);
-  if (uVar6 != pSVar3->id) {
+  pSVar2 = Scr_ScriptWatch::PasteNonBreakpointElement
+                     (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2,text,user);
+  if (uVar4 != pSVar2->id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1295,
                        ASSERT_TYPE_ASSERT,"(newElementId == newElement->id)","%s");
   }
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
-  if ((iVar2 != 0) && (_Var4 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
+  if ((iVar1 != 0) && (type != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
     Scr_ScriptWatch::ToggleBreakpointInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar3,_Var4);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2,type);
   }
   return;
 }
@@ -2893,37 +2900,37 @@ Scr_PasteElementRemote<_ScrPasteElementReply>(scrContext_t *param_1,_ScrPasteEle
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_InsertElementRemote<_ScrInsertElement>(scrContext_t *param_1,_ScrInsertElement *param_2)
+Scr_InsertElementRemote<_ScrInsertElement>(scrContext_t *scrContext,_ScrInsertElement *request)
 
 {
   int iVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   _DebugMessage local_58;
   _ScrInsertElementReply local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x12c8,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar2 = Scr_GetElementFromId(param_1,param_2->element);
-  iVar1 = Sys_IsRemoteDebugServer(param_1);
+  element = Scr_GetElementFromId(scrContext,request->element);
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar1 != 0) {
     _DebugMessage::_DebugMessage(&local_58);
     _ScrInsertElementReply::_ScrInsertElementReply(&local_30);
     local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_INSERT_ELEMENT_REPLY;
     local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
-    if (pSVar2 == (Scr_WatchElement_s *)0x0) {
+    if (element == (Scr_WatchElement_s *)0x0) {
       local_30.element = 0;
     }
     else {
-      local_30.element = (int)pSVar2->id;
+      local_30.element = (int)element->id;
     }
     local_30.has_element = 1;
-    Sys_WriteDebugSocketMessage(param_1,&local_58);
+    Sys_WriteDebugSocketMessage(scrContext,&local_58);
   }
   Scr_ScriptWatch::PasteNonBreakpointElement
-            (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2,"",true);
+            (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,"",true);
   return;
 }
 
@@ -2939,37 +2946,37 @@ Scr_InsertElementRemote<_ScrInsertElement>(scrContext_t *param_1,_ScrInsertEleme
 
 void __cdecl
 Scr_InsertElementRemote<_ScrInsertElementReply>
-          (scrContext_t *param_1,_ScrInsertElementReply *param_2)
+          (scrContext_t *scrContext,_ScrInsertElementReply *request)
 
 {
   int iVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   _DebugMessage local_58;
   _ScrInsertElementReply local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x12c8,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar2 = Scr_GetElementFromId(param_1,param_2->element);
-  iVar1 = Sys_IsRemoteDebugServer(param_1);
+  element = Scr_GetElementFromId(scrContext,request->element);
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar1 != 0) {
     _DebugMessage::_DebugMessage(&local_58);
     _ScrInsertElementReply::_ScrInsertElementReply(&local_30);
     local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_INSERT_ELEMENT_REPLY;
     local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
-    if (pSVar2 == (Scr_WatchElement_s *)0x0) {
+    if (element == (Scr_WatchElement_s *)0x0) {
       local_30.element = 0;
     }
     else {
-      local_30.element = (int)pSVar2->id;
+      local_30.element = (int)element->id;
     }
     local_30.has_element = 1;
-    Sys_WriteDebugSocketMessage(param_1,&local_58);
+    Sys_WriteDebugSocketMessage(scrContext,&local_58);
   }
   Scr_ScriptWatch::PasteNonBreakpointElement
-            (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2,"",true);
+            (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,"",true);
   return;
 }
 
@@ -2984,22 +2991,22 @@ Scr_InsertElementRemote<_ScrInsertElementReply>
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s * __thiscall
-Scr_ScriptWatch::DeleteElementInternal(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::DeleteElementInternal(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   Scr_WatchElement_s **ppSVar1;
   
-  if (param_1 == (Scr_WatchElement_s *)0x0) {
+  if (element == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1309,
                        ASSERT_TYPE_ASSERT,"( element )","%s");
   }
-  if (param_1->parent != (Scr_WatchElement_s *)0x0) {
-    return param_1;
+  if (element->parent != (Scr_WatchElement_s *)0x0) {
+    return element;
   }
-  ppSVar1 = GetElementRef(this,param_1);
-  *ppSVar1 = param_1->next;
-  FreeWatchElement(this,param_1);
+  ppSVar1 = GetElementRef(this,element);
+  *ppSVar1 = element->next;
+  FreeWatchElement(this,element);
   return *ppSVar1;
 }
 
@@ -3014,33 +3021,33 @@ Scr_ScriptWatch::DeleteElementInternal(Scr_ScriptWatch *this,Scr_WatchElement_s 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_DeleteElementRemote<_ScrDeleteElement>(scrContext_t *param_1,_ScrDeleteElement *param_2)
+Scr_DeleteElementRemote<_ScrDeleteElement>(scrContext_t *scrContext,_ScrDeleteElement *request)
 
 {
   int iVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   _DebugMessage local_58;
   _ScrDeleteElementReply local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x134b,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar2 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar2 != (Scr_WatchElement_s *)0x0) {
-    iVar1 = Sys_IsRemoteDebugServer(param_1);
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
+    iVar1 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar1 != 0) {
       _DebugMessage::_DebugMessage(&local_58);
       _ScrDeleteElementReply::_ScrDeleteElementReply(&local_30);
       local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
       local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DELETE_ELEMENT_REPLY;
-      local_30.element = (int)pSVar2->id;
+      local_30.element = (int)element->id;
       local_30.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&local_58);
+      Sys_WriteDebugSocketMessage(scrContext,&local_58);
     }
     Scr_ScriptWatch::DeleteElementInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element);
   }
   return;
 }
@@ -3057,33 +3064,33 @@ Scr_DeleteElementRemote<_ScrDeleteElement>(scrContext_t *param_1,_ScrDeleteEleme
 
 void __cdecl
 Scr_DeleteElementRemote<_ScrDeleteElementReply>
-          (scrContext_t *param_1,_ScrDeleteElementReply *param_2)
+          (scrContext_t *scrContext,_ScrDeleteElementReply *request)
 
 {
   int iVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   _DebugMessage local_58;
   _ScrDeleteElementReply local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x134b,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar2 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar2 != (Scr_WatchElement_s *)0x0) {
-    iVar1 = Sys_IsRemoteDebugServer(param_1);
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
+    iVar1 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar1 != 0) {
       _DebugMessage::_DebugMessage(&local_58);
       _ScrDeleteElementReply::_ScrDeleteElementReply(&local_30);
       local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
       local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DELETE_ELEMENT_REPLY;
-      local_30.element = (int)pSVar2->id;
+      local_30.element = (int)element->id;
       local_30.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&local_58);
+      Sys_WriteDebugSocketMessage(scrContext,&local_58);
     }
     Scr_ScriptWatch::DeleteElementInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element);
   }
   return;
 }
@@ -3099,24 +3106,24 @@ Scr_DeleteElementRemote<_ScrDeleteElementReply>
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s * __thiscall
-Scr_ScriptWatch::BackspaceElementInternal(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::BackspaceElementInternal(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   Scr_WatchElement_s *pSVar1;
   Scr_WatchElement_s **ppSVar2;
   Scr_WatchElement_s *pSVar3;
   
-  if (param_1 == (Scr_WatchElement_s *)0x0) {
+  if (element == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x136a,
                        ASSERT_TYPE_ASSERT,"( element )","%s");
   }
-  if (param_1->parent != (Scr_WatchElement_s *)0x0) {
-    return param_1;
+  if (element->parent != (Scr_WatchElement_s *)0x0) {
+    return element;
   }
-  ppSVar2 = GetElementRef(this,param_1);
+  ppSVar2 = GetElementRef(this,element);
   pSVar1 = this->elementHead;
-  if (this->elementHead == param_1) {
+  if (this->elementHead == element) {
     pSVar3 = (Scr_WatchElement_s *)0x0;
   }
   else {
@@ -3128,10 +3135,10 @@ Scr_ScriptWatch::BackspaceElementInternal(Scr_ScriptWatch *this,Scr_WatchElement
                            ASSERT_TYPE_ASSERT,"","unreachable");
       }
       pSVar1 = pSVar3->next;
-    } while (pSVar3->next != param_1);
+    } while (pSVar3->next != element);
   }
-  *ppSVar2 = param_1->next;
-  FreeWatchElement(this,param_1);
+  *ppSVar2 = element->next;
+  FreeWatchElement(this,element);
   return pSVar3;
 }
 
@@ -3147,33 +3154,33 @@ Scr_ScriptWatch::BackspaceElementInternal(Scr_ScriptWatch *this,Scr_WatchElement
 
 void __cdecl
 Scr_BackspaceElementRemote<_ScrBackspaceElement>
-          (scrContext_t *param_1,_ScrBackspaceElement *param_2)
+          (scrContext_t *scrContext,_ScrBackspaceElement *request)
 
 {
   int iVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   _DebugMessage local_58;
   _ScrBackspaceElementReply local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x13b3,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar2 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar2 != (Scr_WatchElement_s *)0x0) {
-    iVar1 = Sys_IsRemoteDebugServer(param_1);
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
+    iVar1 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar1 != 0) {
       _DebugMessage::_DebugMessage(&local_58);
       _ScrBackspaceElementReply::_ScrBackspaceElementReply(&local_30);
       local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
       local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_BACKSPACE_ELEMENT_REPLY;
-      local_30.element = (int)pSVar2->id;
+      local_30.element = (int)element->id;
       local_30.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&local_58);
+      Sys_WriteDebugSocketMessage(scrContext,&local_58);
     }
     Scr_ScriptWatch::BackspaceElementInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element);
   }
   return;
 }
@@ -3190,33 +3197,33 @@ Scr_BackspaceElementRemote<_ScrBackspaceElement>
 
 void __cdecl
 Scr_BackspaceElementRemote<_ScrBackspaceElementReply>
-          (scrContext_t *param_1,_ScrBackspaceElementReply *param_2)
+          (scrContext_t *scrContext,_ScrBackspaceElementReply *request)
 
 {
   int iVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   _DebugMessage local_58;
   _ScrBackspaceElementReply local_30;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x13b3,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar2 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar2 != (Scr_WatchElement_s *)0x0) {
-    iVar1 = Sys_IsRemoteDebugServer(param_1);
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
+    iVar1 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar1 != 0) {
       _DebugMessage::_DebugMessage(&local_58);
       _ScrBackspaceElementReply::_ScrBackspaceElementReply(&local_30);
       local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
       local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_BACKSPACE_ELEMENT_REPLY;
-      local_30.element = (int)pSVar2->id;
+      local_30.element = (int)element->id;
       local_30.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&local_58);
+      Sys_WriteDebugSocketMessage(scrContext,&local_58);
     }
     Scr_ScriptWatch::BackspaceElementInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar2);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element);
   }
   return;
 }
@@ -3232,10 +3239,10 @@ Scr_BackspaceElementRemote<_ScrBackspaceElementReply>
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWatch::Init(Scr_ScriptWatch *this,scrContext_t *param_1,ScrThreadMode param_2)
+Scr_ScriptWatch::Init(Scr_ScriptWatch *this,scrContext_t *scrContext,ScrThreadMode threadMode)
 
 {
-  this->m_pScrContext = param_1;
+  this->m_pScrContext = scrContext;
   this->elementHead = (Scr_WatchElement_s *)0x0;
   this->elementId = 0;
   this->localId = 0;
@@ -3278,33 +3285,34 @@ void __thiscall Scr_ScriptWatch::Shutdown(Scr_ScriptWatch *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FreeWatchElementChildrenStrict(scrContext_t *param_1,Scr_WatchElement_s *param_2)
+void __cdecl
+Scr_FreeWatchElementChildrenStrict(scrContext_t *scrContext,Scr_WatchElement_s *element)
 
 {
   Scr_WatchElement_s *pSVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element_00;
   
-  pSVar2 = param_2->childHead;
-  if (pSVar2 != (Scr_WatchElement_s *)0x0) {
+  element_00 = element->childHead;
+  if (element_00 != (Scr_WatchElement_s *)0x0) {
     do {
-      pSVar1 = pSVar2->next;
-      Scr_FreeWatchElementText(pSVar2);
-      if (pSVar2->valueDefined) {
-        pSVar2->field_0x87 = pSVar2->field_0x87 & 0xef;
-        RemoveRefToValue(param_1,(uint)(pSVar2->value).type,(pSVar2->value).u);
+      pSVar1 = element_00->next;
+      Scr_FreeWatchElementText(element_00);
+      if (element_00->valueDefined) {
+        element_00->field_0x87 = element_00->field_0x87 & 0xef;
+        RemoveRefToValue(scrContext,(uint)(element_00->value).type,(element_00->value).u);
       }
-      Scr_FreeWatchElementChildrenStrict(param_1,pSVar2);
-      pSVar2 = pSVar1;
+      Scr_FreeWatchElementChildrenStrict(scrContext,element_00);
+      element_00 = pSVar1;
     } while (pSVar1 != (Scr_WatchElement_s *)0x0);
-    if (param_2->childArrayHead == (Scr_WatchElement_s *)0x0) {
+    if (element->childArrayHead == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1573,
                          ASSERT_TYPE_ASSERT,"( element->childArrayHead )","%s");
     }
-    ntl::nxheap::free((nxheap *)&s_debuggerHeap,param_2->childArrayHead);
-    param_2->childCount = 0;
-    param_2->childArrayHead = (Scr_WatchElement_s *)0x0;
-    param_2->childHead = (Scr_WatchElement_s *)0x0;
+    ntl::nxheap::free((nxheap *)&s_debuggerHeap,element->childArrayHead);
+    element->childCount = 0;
+    element->childArrayHead = (Scr_WatchElement_s *)0x0;
+    element->childHead = (Scr_WatchElement_s *)0x0;
   }
   return;
 }
@@ -3315,23 +3323,23 @@ void __cdecl Scr_FreeWatchElementChildrenStrict(scrContext_t *param_1,Scr_WatchE
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Scr_FreeWatchElementText(Scr_WatchElement_s *param_1)
+void __cdecl Scr_FreeWatchElementText(Scr_WatchElement_s *element)
 
 {
-  if (param_1->valueText == (char *)0x0) {
+  if (element->valueText == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1588,
                        ASSERT_TYPE_ASSERT,"( element->valueText )","%s");
   }
-  SL_AllocString_Free(param_1->valueText);
-  param_1->valueText = (char *)0x0;
-  if (param_1->refText == (char *)0x0) {
+  SL_AllocString_Free(element->valueText);
+  element->valueText = (char *)0x0;
+  if (element->refText == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1591,
                        ASSERT_TYPE_ASSERT,"( element->refText )","%s");
   }
-  SL_AllocString_Free(param_1->refText);
-  param_1->refText = (char *)0x0;
+  SL_AllocString_Free(element->refText);
+  element->refText = (char *)0x0;
   return;
 }
 
@@ -3345,15 +3353,15 @@ void __cdecl Scr_FreeWatchElementText(Scr_WatchElement_s *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FreeWatchElementChildren(scrContext_t *param_1,Scr_WatchElement_s *param_2)
+void __cdecl Scr_FreeWatchElementChildren(scrContext_t *scrContext,Scr_WatchElement_s *element)
 
 {
-  Scr_FreeWatchElementText(param_2);
-  if (param_2->valueDefined) {
-    param_2->field_0x87 = param_2->field_0x87 & 0xef;
-    RemoveRefToValue(param_1,(uint)(param_2->value).type,(param_2->value).u);
+  Scr_FreeWatchElementText(element);
+  if (element->valueDefined) {
+    element->field_0x87 = element->field_0x87 & 0xef;
+    RemoveRefToValue(scrContext,(uint)(element->value).type,(element->value).u);
   }
-  Scr_FreeWatchElementChildrenStrict(param_1,param_2);
+  Scr_FreeWatchElementChildrenStrict(scrContext,element);
   return;
 }
 
@@ -3367,51 +3375,51 @@ void __cdecl Scr_FreeWatchElementChildren(scrContext_t *param_1,Scr_WatchElement
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptWatch::FreeWatchElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+void __thiscall Scr_ScriptWatch::FreeWatchElement(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
-  Scr_Breakpoint *pSVar1;
-  ScrFuncDebugData *pSVar2;
-  scrContext_t *psVar3;
-  int iVar4;
+  Scr_Breakpoint *breakpoint;
+  ScrFuncDebugData *pSVar1;
+  scrContext_t *scrContext;
+  int iVar2;
   
   if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x15d2,
                        ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
   }
-  if (param_1->parent != (Scr_WatchElement_s *)0x0) {
+  if (element->parent != (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x15d3,
                        ASSERT_TYPE_ASSERT,"( !element->parent )","%s");
   }
-  pSVar1 = param_1->breakpoint;
-  if (pSVar1 == (Scr_Breakpoint *)0x0) {
-    psVar3 = this->m_pScrContext;
-    Scr_FreeWatchElementText(param_1);
-    if (param_1->valueDefined) {
-      param_1->field_0x87 = param_1->field_0x87 & 0xef;
-      RemoveRefToValue(psVar3,(uint)(param_1->value).type,(param_1->value).u);
+  breakpoint = element->breakpoint;
+  if (breakpoint == (Scr_Breakpoint *)0x0) {
+    scrContext = this->m_pScrContext;
+    Scr_FreeWatchElementText(element);
+    if (element->valueDefined) {
+      element->field_0x87 = element->field_0x87 & 0xef;
+      RemoveRefToValue(scrContext,(uint)(element->value).type,(element->value).u);
     }
-    Scr_FreeWatchElementChildrenStrict(psVar3,param_1);
-    if (param_1->breakpointType != '\0') {
-      RemoveBreakpoint(this,param_1);
+    Scr_FreeWatchElementChildrenStrict(scrContext,element);
+    if (element->breakpointType != '\0') {
+      RemoveBreakpoint(this,element);
     }
-    Scr_FreeDebugExpr(this->m_pScrContext,&param_1->expr);
+    Scr_FreeDebugExpr(this->m_pScrContext,&element->expr);
   }
   else {
-    Scr_FreeWatchElementText(param_1);
-    if (pSVar1->element != (Scr_WatchElement_s *)0x0) {
-      Scr_FreeLineBreakpoint(this->m_pScrContext,pSVar1,false);
+    Scr_FreeWatchElementText(element);
+    if (breakpoint->element != (Scr_WatchElement_s *)0x0) {
+      Scr_FreeLineBreakpoint(this->m_pScrContext,breakpoint,false);
     }
-    if (param_1->breakpointType == '\x06') {
-      pSVar2 = (this->m_pScrContext->m_vmDebugPub).m_pFuncTable;
-      iVar4 = Scr_GetFuncTableIndex(this->m_pScrContext,pSVar1->builtinIndex);
-      pSVar2 = pSVar2 + iVar4;
-      pSVar2->breakpointCount = pSVar2->breakpointCount + -1;
+    if (element->breakpointType == '\x06') {
+      pSVar1 = (this->m_pScrContext->m_vmDebugPub).m_pFuncTable;
+      iVar2 = Scr_GetFuncTableIndex(this->m_pScrContext,breakpoint->builtinIndex);
+      pSVar1 = pSVar1 + iVar2;
+      pSVar1->breakpointCount = pSVar1->breakpointCount + -1;
     }
   }
-  ntl::nxheap::free((nxheap *)&s_debuggerHeap,param_1);
+  ntl::nxheap::free((nxheap *)&s_debuggerHeap,element);
   return;
 }
 
@@ -3420,7 +3428,7 @@ void __thiscall Scr_ScriptWatch::FreeWatchElement(Scr_ScriptWatch *this,Scr_Watc
 
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl CompareArrayIndices(void *param_1,void *param_2)
+int __cdecl CompareArrayIndices(void *arg1,void *arg2)
 
 {
   byte bVar1;
@@ -3436,9 +3444,9 @@ int __cdecl CompareArrayIndices(void *param_1,void *param_2)
   scr_string_t local_18;
   byte local_10;
   
-  local_res8[0] = *(uint *)param_1;
+  local_res8[0] = *(uint *)arg1;
   lVar5 = 0;
-  local_res8[1] = *(undefined4 *)param_2;
+  local_res8[1] = *(undefined4 *)arg2;
   pVVar6 = &local_28;
   do {
     pVVar2 = Scr_GetArrayIndexValue(&local_38,local_res8[lVar5]);
@@ -3474,10 +3482,10 @@ int __cdecl CompareArrayIndices(void *param_1,void *param_2)
 
 // 1415247B0  CompareThreadIndices  (script/scr_debugger.cpp:5691)
 
-int __cdecl CompareThreadIndices(void *param_1,void *param_2)
+int __cdecl CompareThreadIndices(void *arg1,void *arg2)
 
 {
-  return *(int *)param_1 - *(int *)param_2;
+  return *(int *)arg1 - *(int *)arg2;
 }
 
 
@@ -3492,7 +3500,7 @@ int __cdecl CompareThreadIndices(void *param_1,void *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PostSetText(scrContext_t *param_1,Scr_WatchElement_s *param_2)
+void __cdecl Scr_PostSetText(scrContext_t *scrContext,Scr_WatchElement_s *element)
 
 {
   char cVar1;
@@ -3503,13 +3511,13 @@ void __cdecl Scr_PostSetText(scrContext_t *param_1,Scr_WatchElement_s *param_2)
   bool bVar6;
   int iVar7;
   uint uVar8;
+  uint sourcePos;
   uint uVar9;
-  uint uVar10;
+  char *pcVar10;
   char *pcVar11;
   char *pcVar12;
-  char *pcVar13;
-  longlong lVar14;
-  _WatchType _Var15;
+  longlong lVar13;
+  _WatchType _Var14;
   undefined1 auStackY_678 [32];
   int local_648 [4];
   _DebugMessage local_638;
@@ -3521,52 +3529,52 @@ void __cdecl Scr_PostSetText(scrContext_t *param_1,Scr_WatchElement_s *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_678;
-  uVar10 = 0;
-  if (param_2->threadList) {
+  uVar9 = 0;
+  if (element->threadList) {
     VVar5 = VAR_THREAD_LIST;
     bVar6 = false;
   }
-  else if (param_2->endonList) {
+  else if (element->endonList) {
     VVar5 = VAR_ENDON_LIST;
     bVar6 = false;
   }
   else {
-    if (param_2->objectId == 0) {
-      pcVar11 = (char *)0x0;
+    if (element->objectId == 0) {
+      pcVar10 = (char *)0x0;
     }
     else {
-      VVar5 = GetObjectType(param_1,param_2->objectId);
-      pcVar11 = (char *)(ulonglong)VVar5;
+      VVar5 = GetObjectType(scrContext,element->objectId);
+      pcVar10 = (char *)(ulonglong)VVar5;
     }
-    if (((byte)((char)pcVar11 - 0x11U) < 4) &&
-       (bVar6 = Scr_IsEndonThread(param_1,param_2->objectId), pcVar11 = (char *)0x0, !bVar6)) {
-      pcVar11 = (char *)0x11;
+    if (((byte)((char)pcVar10 - 0x11U) < 4) &&
+       (bVar6 = Scr_IsEndonThread(scrContext,element->objectId), pcVar10 = (char *)0x0, !bVar6)) {
+      pcVar10 = (char *)0x11;
     }
     bVar6 = false;
-    VVar5 = (VariableType)pcVar11;
+    VVar5 = (VariableType)pcVar10;
     if (VVar5 == VAR_FIRST_OBJECT) {
-      pcVar11 = param_2->refText;
-      lVar14 = (longlong)param_2->valueText - (longlong)pcVar11;
+      pcVar10 = element->refText;
+      lVar13 = (longlong)element->valueText - (longlong)pcVar10;
       do {
-        cVar1 = *pcVar11;
-        cVar2 = pcVar11[lVar14];
+        cVar1 = *pcVar10;
+        cVar2 = pcVar10[lVar13];
         if (cVar1 != cVar2) break;
-        pcVar11 = pcVar11 + 1;
+        pcVar10 = pcVar10 + 1;
       } while (cVar2 != '\0');
       bVar6 = cVar1 == cVar2;
       if (cVar1 != cVar2) goto LAB_14152e492;
-      pcVar11 = "";
+      pcVar10 = "";
     }
     else {
       if (VVar5 < VAR_FIRST_CLEARABLE_OBJECT) goto LAB_14152e492;
       if (VVar5 < VAR_ENTITY) {
-        pcVar11 = param_2->refText;
-        lVar14 = (longlong)param_2->valueText - (longlong)pcVar11;
+        pcVar10 = element->refText;
+        lVar13 = (longlong)element->valueText - (longlong)pcVar10;
         do {
-          cVar1 = *pcVar11;
-          cVar2 = pcVar11[lVar14];
+          cVar1 = *pcVar10;
+          cVar2 = pcVar10[lVar13];
           if (cVar1 != cVar2) break;
-          pcVar11 = pcVar11 + 1;
+          pcVar10 = pcVar10 + 1;
         } while (cVar2 != '\0');
         bVar6 = cVar1 == cVar2;
         goto LAB_14152e492;
@@ -3577,45 +3585,45 @@ void __cdecl Scr_PostSetText(scrContext_t *param_1,Scr_WatchElement_s *param_2)
         }
         goto LAB_14152e492;
       }
-      pcVar11 = param_2->refText;
-      lVar14 = (longlong)param_2->valueText - (longlong)pcVar11;
+      pcVar10 = element->refText;
+      lVar13 = (longlong)element->valueText - (longlong)pcVar10;
       do {
-        cVar1 = *pcVar11;
-        cVar2 = pcVar11[lVar14];
+        cVar1 = *pcVar10;
+        cVar2 = pcVar10[lVar13];
         if (cVar1 != cVar2) break;
-        pcVar11 = pcVar11 + 1;
+        pcVar10 = pcVar10 + 1;
       } while (cVar2 != '\0');
       bVar6 = cVar1 == cVar2;
       if (cVar1 != cVar2) goto LAB_14152e492;
-      Scr_GetFieldValue(param_1,param_2->objectId,"classname",0x101,local_558);
-      pcVar11 = local_558;
+      Scr_GetFieldValue(scrContext,element->objectId,"classname",0x101,local_558);
+      pcVar10 = local_558;
     }
-    SL_AllocString_Replace(&param_2->valueText,pcVar11);
+    SL_AllocString_Replace(&element->valueText,pcVar10);
   }
 LAB_14152e492:
-  if ((param_2->objectType == VVar5) && (param_2->directObject == bVar6)) {
+  if ((element->objectType == VVar5) && (element->directObject == bVar6)) {
     return;
   }
-  param_2->directObject = false;
-  param_2->field_0x87 = param_2->field_0x87 | bVar6;
-  param_2->objectType = VVar5;
-  iVar7 = Sys_IsRemoteDebugServer(param_1);
+  element->directObject = false;
+  element->field_0x87 = element->field_0x87 | bVar6;
+  element->objectType = VVar5;
+  iVar7 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar7 != 0) {
-    VVar3 = param_2->objectType;
-    if (param_2->threadList) {
-      _Var15 = WATCH_TYPE__THREAD_LIST;
+    VVar3 = element->objectType;
+    if (element->threadList) {
+      _Var14 = WATCH_TYPE__THREAD_LIST;
     }
-    else if (param_2->endonList) {
-      _Var15 = WATCH_TYPE__ENDON_LIST;
+    else if (element->endonList) {
+      _Var14 = WATCH_TYPE__ENDON_LIST;
     }
     else {
-      _Var15 = (_WatchType)((VVar3 - VAR_FIRST_OBJECT & 0xf7) == 0);
+      _Var14 = (_WatchType)((VVar3 - VAR_FIRST_OBJECT & 0xf7) == 0);
     }
     _DebugMessage::_DebugMessage(&local_638);
     _ScrSetElementObjectType::_ScrSetElementObjectType(&local_610);
     local_638.field2_0x20.scrreadfile = (_ScrReadFile *)&local_610;
     local_638.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_ELEMENT_OBJECT_TYPE;
-    local_610.element = (int)param_2->id;
+    local_610.element = (int)element->id;
     local_610.type = (int)VVar5;
     local_610.directobject = (int)bVar6;
     local_610.has_element = 1;
@@ -3624,59 +3632,59 @@ LAB_14152e492:
     local_610.has_directobject = 1;
     local_610.has_watchtype = 1;
     local_610.has_expandable = 1;
-    local_610.watchtype = _Var15;
-    Sys_WriteDebugSocketMessage(param_1,&local_638);
+    local_610.watchtype = _Var14;
+    Sys_WriteDebugSocketMessage(scrContext,&local_638);
   }
-  pcVar11 = "";
+  pcVar10 = "";
   if ((VVar5 - VAR_FIRST_OBJECT & 0xf7) == 0) {
-    if ((param_2->oldObjectType - VAR_FIRST_OBJECT & 0xf7) != 0) {
-      if ((param_2->objectType != VAR_FIRST_OBJECT) ||
-         (pcVar12 = Scr_GetThreadPos(param_1,param_2->objectId), pcVar12 == (char *)0x0)) {
-        pcVar12 = param_2->deadCodePos;
+    if ((element->oldObjectType - VAR_FIRST_OBJECT & 0xf7) != 0) {
+      if ((element->objectType != VAR_FIRST_OBJECT) ||
+         (pcVar11 = Scr_GetThreadPos(scrContext,element->objectId), pcVar11 == (char *)0x0)) {
+        pcVar11 = element->deadCodePos;
       }
-      pcVar13 = (char *)0x0;
-      if (pcVar12 != &g_EndPos) {
-        pcVar13 = pcVar12;
+      pcVar12 = (char *)0x0;
+      if (pcVar11 != &g_EndPos) {
+        pcVar12 = pcVar11;
       }
-      if (pcVar13 == (char *)0x0) {
-        param_2->bufferIndex = 0xfffe;
-        uVar8 = uVar10;
+      if (pcVar12 == (char *)0x0) {
+        element->bufferIndex = 0xfffe;
+        uVar8 = uVar9;
       }
       else {
-        uVar8 = Scr_GetSourceBuffer(param_1,pcVar13 + -1);
-        uVar9 = Scr_GetPrevSourcePos(param_1,pcVar13 + -1,0);
-        param_2->bufferIndex = (ushort)uVar8;
-        uVar8 = Scr_GetClosestSourcePosOfType(param_1,uVar8,uVar9,SOURCE_TYPE_THREAD_START);
+        uVar8 = Scr_GetSourceBuffer(scrContext,pcVar12 + -1);
+        sourcePos = Scr_GetPrevSourcePos(scrContext,pcVar12 + -1,0);
+        element->bufferIndex = (ushort)uVar8;
+        uVar8 = Scr_GetClosestSourcePosOfType(scrContext,uVar8,sourcePos,SOURCE_TYPE_THREAD_START);
       }
-      param_2->sourcePos = uVar8;
-      iVar7 = Sys_IsRemoteDebugServer(param_1);
+      element->sourcePos = uVar8;
+      iVar7 = Sys_IsRemoteDebugServer(scrContext);
       if (iVar7 != 0) {
         memset(local_448,0,0x400);
         local_648[0] = 0;
-        if ((uint)param_2->bufferIndex < (param_1->m_parserPub).sourceBufferLookupLen) {
-          uVar10 = Scr_GetLineInfo((param_1->m_parserPub).sourceBufferLookup[param_2->bufferIndex].
-                                   sourceBuf,param_2->sourcePos,local_648,local_448);
+        if ((uint)element->bufferIndex < (scrContext->m_parserPub).sourceBufferLookupLen) {
+          uVar9 = Scr_GetLineInfo((scrContext->m_parserPub).sourceBufferLookup[element->bufferIndex]
+                                  .sourceBuf,element->sourcePos,local_648,local_448);
         }
         _DebugMessage::_DebugMessage(&local_5c8);
         _ScrSetElementThreadStart::_ScrSetElementThreadStart(&local_5a0);
         local_5c8.field2_0x20.scrreadfile = (_ScrReadFile *)&local_5a0;
-        local_5a0.sourcepos = param_2->sourcePos;
-        local_5a0.element = (int)param_2->id;
-        uVar4 = param_2->bufferIndex;
+        local_5a0.sourcepos = element->sourcePos;
+        local_5a0.element = (int)element->id;
+        uVar4 = element->bufferIndex;
         local_5a0.line = local_448;
         local_5c8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_ELEMENT_THREAD_START;
         local_5a0.has_element = 1;
         local_5a0.has_bufferindex = 1;
         local_5a0.bufferindex = (int)uVar4;
         local_5a0.has_sourcepos = 1;
-        uVar8 = (param_1->m_parserPub).sourceBufferLookupLen;
+        uVar8 = (scrContext->m_parserPub).sourceBufferLookupLen;
         if ((uint)local_5a0.bufferindex < uVar8 || uVar4 == uVar8) {
-          pcVar11 = (param_1->m_parserPub).sourceBufferLookup[uVar4].buf;
+          pcVar10 = (scrContext->m_parserPub).sourceBufferLookup[uVar4].buf;
         }
         local_5a0.has_linenum = 1;
-        local_5a0.filename = pcVar11;
-        local_5a0.linenum = uVar10;
-        Sys_WriteDebugSocketMessage(param_1,&local_5c8);
+        local_5a0.filename = pcVar10;
+        local_5a0.linenum = uVar9;
+        Sys_WriteDebugSocketMessage(scrContext,&local_5c8);
       }
       return;
     }
@@ -3696,7 +3704,7 @@ LAB_14152e492:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_DeltaElementValueText(scrContext_t *param_1,Scr_WatchElement_s *param_2,char *param_3)
+Scr_DeltaElementValueText(scrContext_t *scrContext,Scr_WatchElement_s *element,char *oldValueText)
 
 {
   char cVar1;
@@ -3707,8 +3715,8 @@ Scr_DeltaElementValueText(scrContext_t *param_1,Scr_WatchElement_s *param_2,char
   _DebugMessage local_58;
   _ScrSetElementValueText local_30;
   
-  pcVar4 = param_2->valueText;
-  lVar5 = (longlong)param_3 - (longlong)pcVar4;
+  pcVar4 = element->valueText;
+  lVar5 = (longlong)oldValueText - (longlong)pcVar4;
   do {
     cVar1 = *pcVar4;
     cVar2 = pcVar4[lVar5];
@@ -3716,11 +3724,11 @@ Scr_DeltaElementValueText(scrContext_t *param_1,Scr_WatchElement_s *param_2,char
     pcVar4 = pcVar4 + 1;
   } while (cVar2 != '\0');
   if (cVar1 != cVar2) {
-    iVar3 = Sys_IsRemoteDebugServer(param_1);
+    iVar3 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar3 == 0) {
-      if (*param_3 != '\0') {
-        param_2->changed = true;
-        param_2->changedTime = 0;
+      if (*oldValueText != '\0') {
+        element->changed = true;
+        element->changedTime = 0;
         return;
       }
     }
@@ -3729,10 +3737,10 @@ Scr_DeltaElementValueText(scrContext_t *param_1,Scr_WatchElement_s *param_2,char
       _ScrSetElementValueText::_ScrSetElementValueText(&local_30);
       local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
       local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_ELEMENT_VALUE_TEXT;
-      local_30.element = (int)param_2->id;
-      local_30.valuetext = param_2->valueText;
+      local_30.element = (int)element->id;
+      local_30.valuetext = element->valueText;
       local_30.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&local_58);
+      Sys_WriteDebugSocketMessage(scrContext,&local_58);
     }
   }
   return;
@@ -3741,19 +3749,19 @@ Scr_DeltaElementValueText(scrContext_t *param_1,Scr_WatchElement_s *param_2,char
 
 // 141524750  CompareThreadElements_WithContext  (script/scr_debugger.cpp:6261)
 
-int __cdecl CompareThreadElements_WithContext(void *param_1,void *param_2,void *param_3)
+int __cdecl CompareThreadElements_WithContext(void *context,void *arg1,void *arg2)
 
 {
   longlong lVar1;
   longlong lVar2;
   int iVar3;
   
-  lVar1 = *(longlong *)param_3;
-  lVar2 = *(longlong *)param_2;
+  lVar1 = *(longlong *)arg2;
+  lVar2 = *(longlong *)arg1;
   iVar3 = *(int *)((ulonglong)*(ushort *)(lVar2 + 0x82) * 0x78 + 0x1c +
-                  *(longlong *)((longlong)param_1 + 0x34b8)) -
+                  *(longlong *)((longlong)context + 0x34b8)) -
           *(int *)((ulonglong)*(ushort *)(lVar1 + 0x82) * 0x78 + 0x1c +
-                  *(longlong *)((longlong)param_1 + 0x34b8));
+                  *(longlong *)((longlong)context + 0x34b8));
   if ((iVar3 == 0) && (iVar3 = *(int *)(lVar2 + 0x50) - *(int *)(lVar1 + 0x50), iVar3 == 0)) {
     iVar3 = *(int *)(lVar2 + 0x38) - *(int *)(lVar1 + 0x38);
   }
@@ -3775,44 +3783,44 @@ int __cdecl CompareThreadElements_WithContext(void *param_1,void *param_2,void *
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWatch::EvaluateWatchChildren(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::EvaluateWatchChildren(Scr_ScriptWatch *this,Scr_WatchElement_s *parentElement)
 
 {
   int *piVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
+  VariableType VVar2;
   VariableType VVar3;
-  VariableType VVar4;
+  char cVar4;
   char cVar5;
-  char cVar6;
+  ushort uVar6;
   ushort uVar7;
-  ushort uVar8;
-  Scr_WatchElement_s *pSVar9;
-  bool bVar10;
-  VariableType VVar11;
-  bool bVar12;
-  int iVar13;
-  uint *puVar14;
-  Scr_WatchElement_s *pSVar15;
-  char *pcVar16;
-  VariableUnion *pVVar17;
-  char *pcVar18;
-  Scr_WatchElement_s *pSVar19;
-  undefined8 *puVar20;
-  byte bVar21;
-  scrContext_t *psVar22;
-  longlong lVar23;
-  byte *pbVar24;
-  char **ppcVar25;
-  uint uVar26;
-  Scr_WatchElement_s *pSVar27;
-  uint uVar28;
-  uint *puVar29;
+  Scr_WatchElement_s *pSVar8;
+  bool bVar9;
+  VariableType VVar10;
+  bool bVar11;
+  int iVar12;
+  uint *puVar13;
+  Scr_WatchElement_s *pSVar14;
+  char *pcVar15;
+  VariableUnion *pVVar16;
+  char *pcVar17;
+  Scr_WatchElement_s *pSVar18;
+  undefined8 *puVar19;
+  byte bVar20;
+  scrContext_t *psVar21;
+  longlong lVar22;
+  byte *pbVar23;
+  char **str;
+  uint uVar24;
+  Scr_WatchElement_s *childElement;
+  uint uVar25;
+  uint *puVar26;
   code *_PtFuncCompare;
-  Scr_WatchElement_s **ppSVar30;
-  undefined8 uVar31;
-  ulonglong uVar32;
-  uint uVar33;
-  bool bVar34;
+  Scr_WatchElement_s **ppSVar27;
+  undefined8 uVar28;
+  ulonglong uVar29;
+  uint uVar30;
+  bool hardcodedField;
   undefined1 auStackY_22d8 [32];
   char local_22a8;
   uint local_22a4;
@@ -3845,11 +3853,11 @@ Scr_ScriptWatch::EvaluateWatchChildren(Scr_ScriptWatch *this,Scr_WatchElement_s 
   uStack_40 = 0x14152551e;
   local_21a8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_22d8;
-  VVar3 = param_1->oldObjectType;
-  param_1->oldObjectType = param_1->objectType;
+  VVar2 = parentElement->oldObjectType;
+  parentElement->oldObjectType = parentElement->objectType;
   local_21c8[0] = (VariableUnion)this;
-  if ((!param_1->expand) || (param_1->objectType == VAR_UNDEFINED)) {
-    psVar22 = this->m_pScrContext;
+  if ((!parentElement->expand) || (parentElement->objectType == VAR_UNDEFINED)) {
+    psVar21 = this->m_pScrContext;
     goto LAB_1415269fb;
   }
   if (this->m_pScrContext == (scrContext_t *)0x0) {
@@ -3862,76 +3870,76 @@ Scr_ScriptWatch::EvaluateWatchChildren(Scr_ScriptWatch *this,Scr_WatchElement_s 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1944,
                        ASSERT_TYPE_ASSERT,"( m_pScrContext->m_varPub.evaluate )","%s");
   }
-  VVar4 = param_1->objectType;
-  uVar32 = 0;
+  VVar3 = parentElement->objectType;
+  uVar29 = 0;
   local_22a4 = 0;
-  if (VVar4 == VAR_THREAD_LIST) {
-    if (param_1->parent == (Scr_WatchElement_s *)0x0) {
+  if (VVar3 == VAR_THREAD_LIST) {
+    if (parentElement->parent == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x194b,
                          ASSERT_TYPE_ASSERT,"( parentElement->parent )","%s");
     }
-    uVar26 = param_1->parent->objectId;
-    if (uVar26 == 0) {
+    uVar24 = parentElement->parent->objectId;
+    if (uVar24 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x194d,
                          ASSERT_TYPE_ASSERT,"( objectId )","%s");
     }
-    local_2298 = Scr_FindAllThreads(this->m_pScrContext,uVar26,(uint *)0x0,this->localId);
+    local_2298 = Scr_FindAllThreads(this->m_pScrContext,uVar24,(uint *)0x0,this->localId);
   }
-  else if (VVar4 == VAR_ENDON_LIST) {
-    if (param_1->parent == (Scr_WatchElement_s *)0x0) {
+  else if (VVar3 == VAR_ENDON_LIST) {
+    if (parentElement->parent == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1953,
                          ASSERT_TYPE_ASSERT,"( parentElement->parent )","%s");
     }
-    uVar26 = param_1->parent->objectId;
-    if (uVar26 == 0) {
+    uVar24 = parentElement->parent->objectId;
+    if (uVar24 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1955,
                          ASSERT_TYPE_ASSERT,"( objectId )","%s");
     }
-    local_2298 = Scr_FindAllEndons(this->m_pScrContext,uVar26,(uint *)0x0);
+    local_2298 = Scr_FindAllEndons(this->m_pScrContext,uVar24,(uint *)0x0);
   }
   else {
-    uVar26 = param_1->objectId;
-    if (uVar26 == 0) {
+    uVar24 = parentElement->objectId;
+    if (uVar24 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x195c,
                          ASSERT_TYPE_ASSERT,"( objectId )","%s");
     }
-    if (param_1->directObject) {
-      if (param_1->objectType == VAR_FIRST_OBJECT) {
-        uVar33 = GetSafeParentLocalId(this->m_pScrContext,param_1->objectId);
-        if (uVar33 != 0) {
+    if (parentElement->directObject) {
+      if (parentElement->objectType == VAR_FIRST_OBJECT) {
+        uVar30 = GetSafeParentLocalId(this->m_pScrContext,parentElement->objectId);
+        if (uVar30 != 0) {
 LAB_14152585e:
-          local_178[0] = uVar33 + 5;
+          local_178[0] = uVar30 + 5;
           goto LAB_141525867;
         }
-        VVar11 = GetObjectType(this->m_pScrContext,param_1->objectId);
-        if (VVar11 == VAR_FIRST_OBJECT) {
-          lVar23 = (longlong)(this->m_pScrContext->m_vmPub).function_count;
+        VVar10 = GetObjectType(this->m_pScrContext,parentElement->objectId);
+        if (VVar10 == VAR_FIRST_OBJECT) {
+          lVar22 = (longlong)(this->m_pScrContext->m_vmPub).function_count;
           while( true ) {
-            if (lVar23 == 0) {
+            if (lVar22 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                  0x1970,ASSERT_TYPE_ASSERT,"( function_count )","%s");
             }
-            puVar14 = &((scrVmPub_t *)(&this->m_pScrContext->m_vmGlob + 1))->function_frame_start
-                       [lVar23].fs.localId;
-            if (param_1->objectId == *puVar14) break;
-            lVar23 = lVar23 + -1;
+            puVar13 = &((scrVmPub_t *)(&this->m_pScrContext->m_vmGlob + 1))->function_frame_start
+                       [lVar22].fs.localId;
+            if (parentElement->objectId == *puVar13) break;
+            lVar22 = lVar22 + -1;
           }
           do {
-            lVar23 = lVar23 + -1;
-            puVar14 = puVar14 + -10;
-            uVar33 = *puVar14;
-            if (uVar33 != 0) goto LAB_14152585e;
-          } while (lVar23 != 0);
-          uVar32 = 0;
+            lVar22 = lVar22 + -1;
+            puVar13 = puVar13 + -10;
+            uVar30 = *puVar13;
+            if (uVar30 != 0) goto LAB_14152585e;
+          } while (lVar22 != 0);
+          uVar29 = 0;
         }
       }
-      else if ((byte)(param_1->objectType - VAR_FIRST_CLEARABLE_OBJECT) < 3) {
+      else if ((byte)(parentElement->objectType - VAR_FIRST_CLEARABLE_OBJECT) < 3) {
         local_178[0] = 4;
         goto LAB_141525867;
       }
@@ -3939,108 +3947,109 @@ LAB_14152585e:
     else {
       local_178[0] = 1;
 LAB_141525867:
-      uVar32 = 1;
+      uVar29 = 1;
       local_22a4 = 1;
     }
-    uVar33 = (uint)uVar32;
-    if (param_1->objectType == VAR_FIRST_OBJECT) {
-      local_178[uVar32] = 2;
-      uVar33 = uVar33 + 1;
-      local_178[uVar33] = 3;
+    uVar30 = (uint)uVar29;
+    if (parentElement->objectType == VAR_FIRST_OBJECT) {
+      local_178[uVar29] = 2;
+      uVar30 = uVar30 + 1;
+      local_178[uVar30] = 3;
 LAB_1415258aa:
-      local_22a4 = uVar33 + 1;
-      uVar32 = (ulonglong)local_22a4;
+      local_22a4 = uVar30 + 1;
+      uVar29 = (ulonglong)local_22a4;
     }
-    else if (param_1->objectType == VAR_ARRAY) {
-      local_178[uVar32] = 0;
+    else if (parentElement->objectType == VAR_ARRAY) {
+      local_178[uVar29] = 0;
       goto LAB_1415258aa;
     }
-    if (5 < (uint)uVar32) {
+    if (5 < (uint)uVar29) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x19a6,
                          ASSERT_TYPE_ASSERT,
                          "( hardcodedCount <= ( sizeof( *array_counter( hardcodedNames ) ) + 0 ) )",
                          "%s");
     }
-    local_2298 = Scr_FindAllVariableField(this->m_pScrContext,uVar26,(uint *)0x0);
-    local_2298 = local_2298 + (uint)uVar32;
+    local_2298 = Scr_FindAllVariableField(this->m_pScrContext,uVar24,(uint *)0x0);
+    local_2298 = local_2298 + (uint)uVar29;
   }
   if (local_2298 == 0) {
-    if (param_1->childCount == 0) {
+    if (parentElement->childCount == 0) {
       return;
     }
-    iVar13 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-    if (iVar13 != 0) {
+    iVar12 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+    if (iVar12 != 0) {
       _DebugMessage::_DebugMessage(&local_2268);
       _ScrFreeWatchElementChildren::_ScrFreeWatchElementChildren
                 ((_ScrFreeWatchElementChildren *)local_2240);
       local_2268.field2_0x20.scrreadfile = (_ScrReadFile *)local_2240;
       local_2268.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_FREE_WATCH_ELEMENT_CHILDREN;
       local_2240._24_4_ = 1;
-      local_2240._28_4_ = ZEXT24(param_1->id);
+      local_2240._28_4_ = ZEXT24(parentElement->id);
       Sys_WriteDebugSocketMessage(this->m_pScrContext,&local_2268);
     }
-    Scr_FreeWatchElementChildren(this->m_pScrContext,param_1);
+    Scr_FreeWatchElementChildren(this->m_pScrContext,parentElement);
     return;
   }
-  puVar14 = ntl::nxheap::allocate
+  puVar13 = ntl::nxheap::allocate
                       ((nxheap *)&s_debuggerHeap,(longlong)(int)(local_2298 * 4),0x10,true);
-  if (puVar14 == (uint *)0x0) {
+  if (puVar13 == (uint *)0x0) {
     Sys_Error((ObfuscateErrorText)0x144098198);
   }
-  memcpy(puVar14,local_178,uVar32 * 4);
-  psVar22 = this->m_pScrContext;
-  if (param_1->objectType == VAR_THREAD_LIST) {
-    Scr_FindAllThreads(psVar22,uVar26,puVar14,this->localId);
+  memcpy(puVar13,local_178,uVar29 * 4);
+  psVar21 = this->m_pScrContext;
+  if (parentElement->objectType == VAR_THREAD_LIST) {
+    Scr_FindAllThreads(psVar21,uVar24,puVar13,this->localId);
     _PtFuncCompare = CompareThreadIndices;
   }
-  else if (param_1->objectType == VAR_ENDON_LIST) {
-    Scr_FindAllEndons(psVar22,uVar26,puVar14);
+  else if (parentElement->objectType == VAR_ENDON_LIST) {
+    Scr_FindAllEndons(psVar21,uVar24,puVar13);
     _PtFuncCompare = CompareArrayIndices;
   }
   else {
-    Scr_FindAllVariableField(psVar22,uVar26,puVar14 + uVar32);
+    Scr_FindAllVariableField(psVar21,uVar24,puVar13 + uVar29);
     _PtFuncCompare = Scr_CompareCanonicalStrings;
-    if (VVar4 == VAR_ARRAY) {
+    if (VVar3 == VAR_ARRAY) {
       _PtFuncCompare = CompareArrayIndices;
     }
   }
-  qsort(puVar14 + uVar32,(ulonglong)(local_2298 - local_22a4),4,_PtFuncCompare);
-  pSVar19 = param_1->childArrayHead;
-  uVar7 = param_1->childCount;
-  uVar26 = (uint)uVar7;
-  pSVar15 = ntl::nxheap::allocate
+  qsort(puVar13 + uVar29,(ulonglong)(local_2298 - local_22a4),4,_PtFuncCompare);
+  pSVar18 = parentElement->childArrayHead;
+  uVar6 = parentElement->childCount;
+  uVar24 = (uint)uVar6;
+  pSVar14 = ntl::nxheap::allocate
                       ((nxheap *)&s_debuggerHeap,(longlong)(int)(local_2298 * 0x88),0x10,true);
-  if (pSVar15 == (Scr_WatchElement_s *)0x0) {
+  if (pSVar14 == (Scr_WatchElement_s *)0x0) {
     Sys_Error((ObfuscateErrorText)0x144098198);
   }
   local_21d8 = (ulonglong)local_2298;
-  memset(pSVar15,0,(ulonglong)local_2298 * 0x88);
+  memset(pSVar14,0,(ulonglong)local_2298 * 0x88);
   local_21e0 = ntl::nxheap::allocate
                          ((nxheap *)&s_debuggerHeap,(longlong)(int)(local_2298 * 8),0x10,true);
   if (local_21e0 == (undefined8 *)0x0) {
     Sys_Error((ObfuscateErrorText)0x144098198);
   }
-  if ((pSVar19 == (Scr_WatchElement_s *)0x0) || (local_22a8 = '\x01', param_1->objectType != VVar3))
-  {
+  if ((pSVar18 == (Scr_WatchElement_s *)0x0) ||
+     (local_22a8 = '\x01', parentElement->objectType != VVar2)) {
     local_22a8 = '\0';
   }
-  bVar10 = false;
-  uVar33 = 0;
+  bVar9 = false;
+  uVar30 = 0;
   local_229c = 0;
-  puVar29 = puVar14;
+  puVar26 = puVar13;
   if (local_2298 != 0) {
     do {
-      local_21e8 = puVar29;
-      pSVar27 = pSVar15 + local_229c;
-      pcVar16 = SL_AllocString_Copy("");
-      pSVar27->valueText = pcVar16;
-      pcVar16 = SL_AllocString_Copy("");
-      pSVar27->refText = pcVar16;
-      bVar34 = local_229c < local_22a4;
-      bVar12 = EvaluateWatchChildElement(this,param_1,*local_21e8,pSVar27,bVar34);
-      if (bVar12) {
-        pSVar27->parent = param_1;
+      local_21e8 = puVar26;
+      childElement = pSVar14 + local_229c;
+      pcVar15 = SL_AllocString_Copy("");
+      childElement->valueText = pcVar15;
+      pcVar15 = SL_AllocString_Copy("");
+      childElement->refText = pcVar15;
+      hardcodedField = local_229c < local_22a4;
+      bVar11 = EvaluateWatchChildElement(this,parentElement,*local_21e8,childElement,hardcodedField)
+      ;
+      if (bVar11) {
+        childElement->parent = parentElement;
         piVar1 = &this->elementId;
         *piVar1 = *piVar1 + 1;
         if (*piVar1 == 0) {
@@ -4048,217 +4057,218 @@ LAB_1415258aa:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x19ed
                              ,ASSERT_TYPE_ASSERT,"( elementId )","%s");
         }
-        uVar8 = (ushort)this->elementId;
-        pSVar27->id = uVar8;
-        if ((uint)uVar8 != this->elementId) {
+        uVar7 = (ushort)this->elementId;
+        childElement->id = uVar7;
+        if ((uint)uVar7 != this->elementId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x19ef
                              ,ASSERT_TYPE_ASSERT,"( newElement->id == elementId )","%s");
         }
         local_21d0 = local_21e0 + local_229c;
         *local_21d0 = 0;
-        if ((local_22a8 != '\0') && (uVar33 < uVar26)) {
-          puVar29 = &pSVar19[uVar33].fieldName;
+        if ((local_22a8 != '\0') && (uVar30 < uVar24)) {
+          puVar26 = &pSVar18[uVar30].fieldName;
           do {
-            pSVar2 = (Scr_WatchElement_s *)(puVar29 + -0xe);
-            bVar12 = uVar33 < param_1->hardcodedCount;
-            if (bVar12 == bVar34) {
+            element = (Scr_WatchElement_s *)(puVar26 + -0xe);
+            bVar11 = uVar30 < parentElement->hardcodedCount;
+            if (bVar11 == hardcodedField) {
               if (local_229c < local_22a4) {
-                iVar13 = *puVar29 - pSVar27->fieldName;
+                iVar12 = *puVar26 - childElement->fieldName;
               }
               else {
-                iVar13 = (*_PtFuncCompare)(puVar29,&pSVar27->fieldName);
+                iVar12 = (*_PtFuncCompare)(puVar26,&childElement->fieldName);
               }
             }
             else {
-              iVar13 = (uint)bVar12 - (uint)bVar34;
+              iVar12 = (uint)bVar11 - (uint)hardcodedField;
             }
-            if (-1 < iVar13) {
-              psVar22 = this->m_pScrContext;
-              if ((*(byte *)((longlong)puVar29 + 0x4f) & 0x10) != 0) {
-                *(byte *)((longlong)puVar29 + 0x4f) = *(byte *)((longlong)puVar29 + 0x4f) & 0xef;
-                RemoveRefToValue(psVar22,(uint)*(VariableType *)(puVar29 + -2),
-                                 *(VariableUnion *)(puVar29 + -4));
+            if (-1 < iVar12) {
+              psVar21 = this->m_pScrContext;
+              if ((*(byte *)((longlong)puVar26 + 0x4f) & 0x10) != 0) {
+                *(byte *)((longlong)puVar26 + 0x4f) = *(byte *)((longlong)puVar26 + 0x4f) & 0xef;
+                RemoveRefToValue(psVar21,(uint)*(VariableType *)(puVar26 + -2),
+                                 *(VariableUnion *)(puVar26 + -4));
               }
-              if (iVar13 == 0) {
+              if (iVar12 == 0) {
                 if (this->elementId == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp"
                                      ,0x1a10,ASSERT_TYPE_ASSERT,"( elementId )","%s");
                 }
                 this->elementId = this->elementId + -1;
-                pSVar27->field_0x87 =
-                     pSVar27->field_0x87 ^
-                     (*(byte *)((longlong)puVar29 + 0x4f) ^ pSVar27->field_0x87) & 2;
-                pSVar27->childArrayHead = *(Scr_WatchElement_s **)(puVar29 + 10);
-                pSVar27->childHead = *(Scr_WatchElement_s **)(puVar29 + 0xc);
-                pSVar27->childCount = *(ushort *)(puVar29 + 0x11);
-                pSVar27->hardcodedCount = *(ushort *)((longlong)puVar29 + 0x46);
-                pSVar27->objectType = *(VariableType *)(puVar29 + 0x13);
-                pSVar27->oldObjectType = *(VariableType *)((longlong)puVar29 + 0x4d);
-                bVar21 = (*(byte *)((longlong)puVar29 + 0x4f) ^ pSVar27->directObject) & 1 ^
-                         pSVar27->field_0x87;
-                pSVar27->field_0x87 = bVar21;
-                pSVar27->bufferIndex = *(ushort *)((longlong)puVar29 + 0x4a);
-                pSVar27->sourcePos = puVar29[6];
-                pSVar27->field_0x87 = (*(byte *)((longlong)puVar29 + 0x4f) ^ bVar21) & 8 ^ bVar21;
-                pSVar27->changedTime = puVar29[7];
-                if (*(ushort *)(puVar29 + 0x12) == 0) {
+                childElement->field_0x87 =
+                     childElement->field_0x87 ^
+                     (*(byte *)((longlong)puVar26 + 0x4f) ^ childElement->field_0x87) & 2;
+                childElement->childArrayHead = *(Scr_WatchElement_s **)(puVar26 + 10);
+                childElement->childHead = *(Scr_WatchElement_s **)(puVar26 + 0xc);
+                childElement->childCount = *(ushort *)(puVar26 + 0x11);
+                childElement->hardcodedCount = *(ushort *)((longlong)puVar26 + 0x46);
+                childElement->objectType = *(VariableType *)(puVar26 + 0x13);
+                childElement->oldObjectType = *(VariableType *)((longlong)puVar26 + 0x4d);
+                bVar20 = (*(byte *)((longlong)puVar26 + 0x4f) ^ childElement->directObject) & 1 ^
+                         childElement->field_0x87;
+                childElement->field_0x87 = bVar20;
+                childElement->bufferIndex = *(ushort *)((longlong)puVar26 + 0x4a);
+                childElement->sourcePos = puVar26[6];
+                childElement->field_0x87 =
+                     (*(byte *)((longlong)puVar26 + 0x4f) ^ bVar20) & 8 ^ bVar20;
+                childElement->changedTime = puVar26[7];
+                if (*(ushort *)(puVar26 + 0x12) == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp"
                                      ,0x1a1e,ASSERT_TYPE_ASSERT,"( oldElement->id )","%s");
                 }
-                pSVar27->id = *(ushort *)(puVar29 + 0x12);
-                for (pSVar9 = *(Scr_WatchElement_s **)(puVar29 + 0xc);
-                    pSVar9 != (Scr_WatchElement_s *)0x0; pSVar9 = pSVar9->next) {
-                  pSVar9->parent = pSVar27;
+                childElement->id = *(ushort *)(puVar26 + 0x12);
+                for (pSVar8 = *(Scr_WatchElement_s **)(puVar26 + 0xc);
+                    pSVar8 != (Scr_WatchElement_s *)0x0; pSVar8 = pSVar8->next) {
+                  pSVar8->parent = childElement;
                 }
-                *local_21d0 = pSVar2;
-                uVar33 = uVar33 + 1;
+                *local_21d0 = element;
+                uVar30 = uVar30 + 1;
               }
               else {
-                bVar10 = true;
+                bVar9 = true;
               }
               break;
             }
-            bVar10 = true;
-            psVar22 = this->m_pScrContext;
-            Scr_FreeWatchElementText(pSVar2);
-            if ((*(byte *)((longlong)puVar29 + 0x4f) & 0x10) != 0) {
-              *(byte *)((longlong)puVar29 + 0x4f) = *(byte *)((longlong)puVar29 + 0x4f) & 0xef;
-              RemoveRefToValue(psVar22,(uint)*(VariableType *)(puVar29 + -2),
-                               *(VariableUnion *)(puVar29 + -4));
+            bVar9 = true;
+            psVar21 = this->m_pScrContext;
+            Scr_FreeWatchElementText(element);
+            if ((*(byte *)((longlong)puVar26 + 0x4f) & 0x10) != 0) {
+              *(byte *)((longlong)puVar26 + 0x4f) = *(byte *)((longlong)puVar26 + 0x4f) & 0xef;
+              RemoveRefToValue(psVar21,(uint)*(VariableType *)(puVar26 + -2),
+                               *(VariableUnion *)(puVar26 + -4));
             }
-            Scr_FreeWatchElementChildrenStrict(psVar22,pSVar2);
-            uVar33 = uVar33 + 1;
-            puVar29 = puVar29 + 0x22;
-          } while (uVar33 < uVar26);
+            Scr_FreeWatchElementChildrenStrict(psVar21,element);
+            uVar30 = uVar30 + 1;
+            puVar26 = puVar26 + 0x22;
+          } while (uVar30 < uVar24);
         }
         local_229c = local_229c + 1;
       }
       else {
-        Scr_FreeWatchElementText(pSVar27);
+        Scr_FreeWatchElementText(childElement);
       }
       local_21e8 = local_21e8 + 1;
       local_21d8 = local_21d8 - 1;
-      puVar29 = local_21e8;
+      puVar26 = local_21e8;
     } while (local_21d8 != 0);
     local_21d8 = 0;
   }
-  ntl::nxheap::free((nxheap *)&s_debuggerHeap,puVar14);
-  if (uVar33 < uVar7) {
-    bVar10 = true;
-    pbVar24 = &pSVar19[uVar33].field_0x87;
-    uVar32 = (ulonglong)(uVar7 - uVar33);
+  ntl::nxheap::free((nxheap *)&s_debuggerHeap,puVar13);
+  if (uVar30 < uVar6) {
+    bVar9 = true;
+    pbVar23 = &pSVar18[uVar30].field_0x87;
+    uVar29 = (ulonglong)(uVar6 - uVar30);
     do {
-      psVar22 = this->m_pScrContext;
-      Scr_FreeWatchElementText((Scr_WatchElement_s *)(pbVar24 + -0x87));
-      if ((*pbVar24 & 0x10) != 0) {
-        *pbVar24 = *pbVar24 & 0xef;
-        RemoveRefToValue(psVar22,(uint)pbVar24[-0x57],*(VariableUnion *)(pbVar24 + -0x5f));
+      psVar21 = this->m_pScrContext;
+      Scr_FreeWatchElementText((Scr_WatchElement_s *)(pbVar23 + -0x87));
+      if ((*pbVar23 & 0x10) != 0) {
+        *pbVar23 = *pbVar23 & 0xef;
+        RemoveRefToValue(psVar21,(uint)pbVar23[-0x57],*(VariableUnion *)(pbVar23 + -0x5f));
       }
-      Scr_FreeWatchElementChildrenStrict(psVar22,(Scr_WatchElement_s *)(pbVar24 + -0x87));
-      pbVar24 = pbVar24 + 0x88;
-      uVar32 = uVar32 - 1;
-    } while (uVar32 != 0);
+      Scr_FreeWatchElementChildrenStrict(psVar21,(Scr_WatchElement_s *)(pbVar23 + -0x87));
+      pbVar23 = pbVar23 + 0x88;
+      uVar29 = uVar29 - 1;
+    } while (uVar29 != 0);
   }
   if (local_2298 < local_229c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1a3a,
                        ASSERT_TYPE_ASSERT,"( newIndex <= count )","%s");
   }
-  local_2288 = pSVar15;
+  local_2288 = pSVar14;
   if (local_2298 != local_229c) {
     local_2288 = ntl::nxheap::allocate
                            ((nxheap *)&s_debuggerHeap,(longlong)(int)(local_229c * 0x88),0x10,true);
     if (local_2288 == (Scr_WatchElement_s *)0x0) {
       Sys_Error((ObfuscateErrorText)0x144098198);
     }
-    memcpy(local_2288,pSVar15,(ulonglong)local_229c * 0x88);
-    ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar15);
+    memcpy(local_2288,pSVar14,(ulonglong)local_229c * 0x88);
+    ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar14);
     local_2298 = local_229c;
   }
-  if ((local_2298 == 0) || (((local_22a8 != '\0' && (!bVar10)) && (local_2298 == uVar7)))) {
-    bVar10 = false;
+  if ((local_2298 == 0) || (((local_22a8 != '\0' && (!bVar9)) && (local_2298 == uVar6)))) {
+    bVar9 = false;
   }
   else {
-    bVar10 = true;
+    bVar9 = true;
   }
-  iVar13 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-  if ((iVar13 != 0) && (bVar10)) {
+  iVar12 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+  if ((iVar12 != 0) && (bVar9)) {
     _DebugMessage::_DebugMessage(&local_2268);
     _ScrSetChildCount::_ScrSetChildCount((_ScrSetChildCount *)local_2240);
     local_2268.field2_0x20.scrreadfile = (_ScrReadFile *)local_2240;
     local_2268.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_CHILD_COUNT;
     local_2240._24_4_ = 1;
-    local_2240._28_4_ = ZEXT24(param_1->id);
+    local_2240._28_4_ = ZEXT24(parentElement->id);
     stack0xffffffffffffdde0 = (char *)CONCAT44(local_2298,1);
     local_2218 = (char *)(ulonglong)CONCAT14(local_22a8,1);
     local_2198._4096_8_ = 0;
     if (local_22a8 != '\0') {
-      uVar32 = 0;
-      uVar33 = 0;
+      uVar29 = 0;
+      uVar30 = 0;
       if (local_2298 != 0) {
         do {
-          if ((uint)uVar32 < (uint)uVar7) {
-            puVar14 = &pSVar19[uVar32].fieldName;
+          if ((uint)uVar29 < (uint)uVar6) {
+            puVar13 = &pSVar18[uVar29].fieldName;
             do {
-              uVar28 = (uint)uVar32;
-              bVar12 = uVar28 < param_1->hardcodedCount;
-              if (bVar12 == uVar33 < local_22a4) {
-                if (uVar33 < local_22a4) {
-                  iVar13 = *puVar14 - local_2288[uVar33].fieldName;
+              uVar25 = (uint)uVar29;
+              bVar11 = uVar25 < parentElement->hardcodedCount;
+              if (bVar11 == uVar30 < local_22a4) {
+                if (uVar30 < local_22a4) {
+                  iVar12 = *puVar13 - local_2288[uVar30].fieldName;
                 }
                 else {
-                  iVar13 = (*_PtFuncCompare)(puVar14,&local_2288[uVar33].fieldName);
+                  iVar12 = (*_PtFuncCompare)(puVar13,&local_2288[uVar30].fieldName);
                 }
               }
               else {
-                iVar13 = (uint)bVar12 - (uint)(uVar33 < local_22a4);
+                iVar12 = (uint)bVar11 - (uint)(uVar30 < local_22a4);
               }
               if (0x3ff < (ulonglong)local_2198._4096_8_) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
               }
-              *(int *)(&local_2198.field_0x0 + local_2198._4096_8_ * 4) = iVar13;
+              *(int *)(&local_2198.field_0x0 + local_2198._4096_8_ * 4) = iVar12;
               local_2198._4096_8_ = local_2198._4096_8_ + 1;
-              if (-1 < iVar13) {
-                if (iVar13 == 0) {
-                  uVar32 = (ulonglong)(uVar28 + 1);
+              if (-1 < iVar12) {
+                if (iVar12 == 0) {
+                  uVar29 = (ulonglong)(uVar25 + 1);
                 }
                 break;
               }
-              uVar32 = (ulonglong)(uVar28 + 1);
-              puVar14 = puVar14 + 0x22;
-            } while (uVar28 + 1 < uVar26);
+              uVar29 = (ulonglong)(uVar25 + 1);
+              puVar13 = puVar13 + 0x22;
+            } while (uVar25 + 1 < uVar24);
           }
-          uVar33 = uVar33 + 1;
+          uVar30 = uVar30 + 1;
           this = (Scr_ScriptWatch *)local_21c8[0];
-        } while (uVar33 < local_2298);
+        } while (uVar30 < local_2298);
       }
     }
     local_1188._4096_8_ = 0;
     if (local_2298 != 0) {
-      uVar32 = (ulonglong)local_2298;
-      pSVar15 = local_2288;
+      uVar29 = (ulonglong)local_2298;
+      pSVar14 = local_2288;
       do {
-        if (pSVar15 == (Scr_WatchElement_s *)0x0) {
-          uVar26 = 0;
+        if (pSVar14 == (Scr_WatchElement_s *)0x0) {
+          uVar24 = 0;
         }
         else {
-          uVar26 = (uint)pSVar15->id;
+          uVar24 = (uint)pSVar14->id;
         }
         if (0x3ff < (ulonglong)local_1188._4096_8_) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xab,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
         }
-        *(uint *)(&local_1188.field_0x0 + local_1188._4096_8_ * 4) = uVar26;
+        *(uint *)(&local_1188.field_0x0 + local_1188._4096_8_ * 4) = uVar24;
         local_1188._4096_8_ = local_1188._4096_8_ + 1;
-        pSVar15 = pSVar15 + 1;
-        uVar32 = uVar32 - 1;
-      } while (uVar32 != 0);
+        pSVar14 = pSVar14 + 1;
+        uVar29 = uVar29 - 1;
+      } while (uVar29 != 0);
     }
     local_2208 = &local_2198;
     local_2210 = local_2198._4096_8_;
@@ -4270,84 +4280,84 @@ LAB_1415258aa:
   }
   local_229c = 0;
   if (local_2298 != 0) {
-    ppcVar25 = &local_2288->refText;
-    puVar20 = local_21e0;
+    str = &local_2288->refText;
+    puVar19 = local_21e0;
     do {
-      pSVar15 = (Scr_WatchElement_s *)*puVar20;
+      pSVar14 = (Scr_WatchElement_s *)*puVar19;
       if (local_229c < local_22a4) {
-        psVar22 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
-        uVar26 = *(uint *)(ppcVar25 + 3);
-        if (uVar26 == 0) {
-          pcVar16 = "%s.size";
+        psVar21 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
+        uVar24 = *(uint *)(str + 3);
+        if (uVar24 == 0) {
+          pcVar15 = "%s.size";
 LAB_14152635b:
-          Com_sprintf((char *)&local_2198,0x100,pcVar16);
+          Com_sprintf((char *)&local_2198,0x100,pcVar15);
 LAB_141526369:
-          pcVar16 = (char *)&local_2198;
+          pcVar15 = (char *)&local_2198;
 LAB_14152636d:
-          SL_AllocString_Replace(ppcVar25,pcVar16);
+          SL_AllocString_Replace(str,pcVar15);
         }
         else {
-          if (uVar26 == 1) {
-            pcVar16 = ((Scr_WatchElement_s *)ppcVar25[7])->valueText;
+          if (uVar24 == 1) {
+            pcVar15 = ((Scr_WatchElement_s *)str[7])->valueText;
             goto LAB_14152636d;
           }
-          if (uVar26 == 2) {
-            SL_AllocString_Replace(ppcVar25,"<endons>");
-            *(byte *)((longlong)ppcVar25 + 0x67) = *(byte *)((longlong)ppcVar25 + 0x67) | 0x40;
+          if (uVar24 == 2) {
+            SL_AllocString_Replace(str,"<endons>");
+            *(byte *)((longlong)str + 0x67) = *(byte *)((longlong)str + 0x67) | 0x40;
           }
           else {
-            if (uVar26 == 3) {
-              iVar13 = strcmp(((Scr_WatchElement_s *)ppcVar25[7])->refText,"<locals>");
-              if (iVar13 != 0) {
-                pcVar16 = "%s.self";
+            if (uVar24 == 3) {
+              iVar12 = strcmp(((Scr_WatchElement_s *)str[7])->refText,"<locals>");
+              if (iVar12 != 0) {
+                pcVar15 = "%s.self";
                 goto LAB_14152635b;
               }
-              pcVar16 = "self";
+              pcVar15 = "self";
               goto LAB_14152636d;
             }
-            if (uVar26 != 4) {
+            if (uVar24 != 4) {
               Com_sprintf((char *)&local_2198,0x100,"$t%i");
               goto LAB_141526369;
             }
-            SL_AllocString_Replace(ppcVar25,"<threads>");
-            *(byte *)((longlong)ppcVar25 + 0x67) = *(byte *)((longlong)ppcVar25 + 0x67) | 0x20;
+            SL_AllocString_Replace(str,"<threads>");
+            *(byte *)((longlong)str + 0x67) = *(byte *)((longlong)str + 0x67) | 0x20;
           }
         }
-        Scr_PostSetText(psVar22,(Scr_WatchElement_s *)(ppcVar25 + -4));
-        iVar13 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
-        if (iVar13 != 0) {
+        Scr_PostSetText(psVar21,(Scr_WatchElement_s *)(str + -4));
+        iVar12 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
+        if (iVar12 != 0) {
           _DebugMessage::_DebugMessage(&local_2268);
           _ScrSetNonFieldRefText::_ScrSetNonFieldRefText((_ScrSetNonFieldRefText *)local_2240);
           local_2268.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_NON_FIELD_REF_TEXT;
-          local_2240._28_2_ = *(undefined2 *)(ppcVar25 + 0xc);
-          stack0xffffffffffffdde0 = (char *)CONCAT44(*(uint *)(ppcVar25 + 3),1);
-          psVar22 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
+          local_2240._28_2_ = *(undefined2 *)(str + 0xc);
+          stack0xffffffffffffdde0 = (char *)CONCAT44(*(uint *)(str + 3),1);
+          psVar21 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
           goto LAB_1415265d7;
         }
         goto LAB_1415265ef;
       }
-      if (param_1->objectType == VAR_ARRAY) {
-        pVVar17 = &Scr_GetArrayIndexValue((VariableValue *)local_21c8,*(uint *)(ppcVar25 + 3))->u;
-        local_21b8 = *pVVar17;
-        local_21b0 = *(VariableType *)(pVVar17 + 1);
+      if (parentElement->objectType == VAR_ARRAY) {
+        pVVar16 = &Scr_GetArrayIndexValue((VariableValue *)local_21c8,*(uint *)(str + 3))->u;
+        local_21b8 = *pVVar16;
+        local_21b0 = *(VariableType *)(pVVar16 + 1);
         Scr_GetValueString(*(scrContext_t **)&((VariableStackBuffer *)this)->size,0,
                            (VariableValue *)&local_21b8,0x101,local_158);
       }
-      else if ((byte)(param_1->objectType - VAR_THREAD_LIST) < 2) {
-        Core_strcpy(local_158,0x101,ppcVar25[-1]);
+      else if ((byte)(parentElement->objectType - VAR_THREAD_LIST) < 2) {
+        Core_strcpy(local_158,0x101,str[-1]);
       }
       else {
-        pcVar16 = Scr_GetCanonicalString(*(uint *)(ppcVar25 + 3));
-        Core_strcpy(local_158,0x101,pcVar16);
+        pcVar15 = Scr_GetCanonicalString(*(uint *)(str + 3));
+        Core_strcpy(local_158,0x101,pcVar15);
       }
-      psVar22 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
-      switch(((Scr_WatchElement_s *)ppcVar25[7])->objectType) {
+      psVar21 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
+      switch(((Scr_WatchElement_s *)str[7])->objectType) {
       case VAR_FIRST_OBJECT:
-        iVar13 = strcmp(((Scr_WatchElement_s *)ppcVar25[7])->refText,"<locals>");
-        if (iVar13 != 0) goto switchD_14152647b_caseD_15;
+        iVar12 = strcmp(((Scr_WatchElement_s *)str[7])->refText,"<locals>");
+        if (iVar12 != 0) goto switchD_14152647b_caseD_15;
       case VAR_THREAD_LIST:
       case VAR_ENDON_LIST:
-        SL_AllocString_Replace(ppcVar25,local_158);
+        SL_AllocString_Replace(str,local_158);
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -4357,162 +4367,162 @@ LAB_14152636d:
       case VAR_DEAD_ENTITY:
       case VAR_ENTITY:
 switchD_14152647b_caseD_15:
-        pcVar16 = "%s.%s";
+        pcVar15 = "%s.%s";
         goto LAB_1415264a9;
       case VAR_ARRAY:
-        pcVar16 = "%s[%s]";
+        pcVar15 = "%s[%s]";
 LAB_1415264a9:
-        Com_sprintf((char *)&local_2198,0x100,pcVar16);
-        SL_AllocString_Replace(ppcVar25,(char *)&local_2198);
+        Com_sprintf((char *)&local_2198,0x100,pcVar15);
+        SL_AllocString_Replace(str,(char *)&local_2198);
       }
-      Scr_PostSetText(psVar22,(Scr_WatchElement_s *)(ppcVar25 + -4));
-      iVar13 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
-      if (iVar13 != 0) {
-        if (pSVar15 == (Scr_WatchElement_s *)0x0) {
-          pcVar16 = "";
+      Scr_PostSetText(psVar21,(Scr_WatchElement_s *)(str + -4));
+      iVar12 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
+      if (iVar12 != 0) {
+        if (pSVar14 == (Scr_WatchElement_s *)0x0) {
+          pcVar15 = "";
         }
         else {
-          pcVar16 = pSVar15->refText;
+          pcVar15 = pSVar14->refText;
         }
-        psVar22 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
-        iVar13 = Sys_IsRemoteDebugServer(psVar22);
-        if (iVar13 == 0) {
+        psVar21 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
+        iVar12 = Sys_IsRemoteDebugServer(psVar21);
+        if (iVar12 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1841
                              ,ASSERT_TYPE_ASSERT,"( Sys_IsRemoteDebugServer( scrContext ) )","%s");
         }
-        pcVar18 = *ppcVar25;
-        lVar23 = (longlong)pcVar16 - (longlong)pcVar18;
+        pcVar17 = *str;
+        lVar22 = (longlong)pcVar15 - (longlong)pcVar17;
         do {
-          cVar5 = *pcVar18;
-          cVar6 = pcVar18[lVar23];
-          if (cVar5 != cVar6) break;
-          pcVar18 = pcVar18 + 1;
-        } while (cVar6 != '\0');
-        if (cVar5 != cVar6) {
+          cVar4 = *pcVar17;
+          cVar5 = pcVar17[lVar22];
+          if (cVar4 != cVar5) break;
+          pcVar17 = pcVar17 + 1;
+        } while (cVar5 != '\0');
+        if (cVar4 != cVar5) {
           _DebugMessage::_DebugMessage(&local_2268);
           _ScrSetElementRefText::_ScrSetElementRefText((_ScrSetElementRefText *)local_2240);
           local_2268.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_ELEMENT_REF_TEXT;
-          local_2240._28_2_ = *(undefined2 *)(ppcVar25 + 0xc);
+          local_2240._28_2_ = *(undefined2 *)(str + 0xc);
           unique0x00009000 = local_158;
 LAB_1415265d7:
           local_2240._30_2_ = 0;
           local_2268.field2_0x20.scrreadfile = (_ScrReadFile *)local_2240;
-          local_2218 = *ppcVar25;
+          local_2218 = *str;
           local_2240._24_4_ = 1;
-          Sys_WriteDebugSocketMessage(psVar22,&local_2268);
+          Sys_WriteDebugSocketMessage(psVar21,&local_2268);
         }
       }
 LAB_1415265ef:
-      if (pSVar15 == (Scr_WatchElement_s *)0x0) {
-        pcVar16 = "";
+      if (pSVar14 == (Scr_WatchElement_s *)0x0) {
+        pcVar15 = "";
       }
       else {
-        pcVar16 = pSVar15->valueText;
+        pcVar15 = pSVar14->valueText;
       }
       Scr_DeltaElementValueText
                 (*(scrContext_t **)&((VariableStackBuffer *)this)->size,
-                 (Scr_WatchElement_s *)(ppcVar25 + -4),pcVar16);
-      if (pSVar15 != (Scr_WatchElement_s *)0x0) {
-        Scr_FreeWatchElementText(pSVar15);
+                 (Scr_WatchElement_s *)(str + -4),pcVar15);
+      if (pSVar14 != (Scr_WatchElement_s *)0x0) {
+        Scr_FreeWatchElementText(pSVar14);
       }
       local_229c = local_229c + 1;
-      ppcVar25 = ppcVar25 + 0x11;
-      puVar20 = puVar20 + 1;
+      str = str + 0x11;
+      puVar19 = puVar19 + 1;
     } while (local_229c < local_2298);
   }
   ntl::nxheap::free((nxheap *)&s_debuggerHeap,local_21e0);
-  if (pSVar19 != (Scr_WatchElement_s *)0x0) {
-    ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar19);
+  if (pSVar18 != (Scr_WatchElement_s *)0x0) {
+    ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar18);
   }
   if (local_2298 != 0) {
-    param_1->childCount = (ushort)local_2298;
+    parentElement->childCount = (ushort)local_2298;
     if ((local_2298 & 0xffff) != local_2298) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1ad5,
                          ASSERT_TYPE_ASSERT,"( parentElement->childCount == count )","%s");
     }
-    param_1->hardcodedCount = (ushort)local_22a4;
-    param_1->childArrayHead = local_2288;
-    uVar7 = param_1->childCount;
-    uVar32 = (ulonglong)uVar7;
-    iVar13 = 0;
-    if (uVar7 != 0) {
-      ppSVar30 = &local_2288->next;
+    parentElement->hardcodedCount = (ushort)local_22a4;
+    parentElement->childArrayHead = local_2288;
+    uVar6 = parentElement->childCount;
+    uVar29 = (ulonglong)uVar6;
+    iVar12 = 0;
+    if (uVar6 != 0) {
+      ppSVar27 = &local_2288->next;
       do {
-        if (iVar13 < (int)(uVar7 - 1)) {
-          pSVar19 = local_2288 + (iVar13 + 1);
+        if (iVar12 < (int)(uVar6 - 1)) {
+          pSVar18 = local_2288 + (iVar12 + 1);
         }
         else {
-          pSVar19 = (Scr_WatchElement_s *)0x0;
+          pSVar18 = (Scr_WatchElement_s *)0x0;
         }
-        *ppSVar30 = pSVar19;
-        iVar13 = iVar13 + 1;
-        ppSVar30 = ppSVar30 + 0x11;
-        uVar32 = uVar32 - 1;
-      } while (uVar32 != 0);
+        *ppSVar27 = pSVar18;
+        iVar12 = iVar12 + 1;
+        ppSVar27 = ppSVar27 + 0x11;
+        uVar29 = uVar29 - 1;
+      } while (uVar29 != 0);
     }
-    param_1->childHead = local_2288;
-    if (param_1->threadList) {
-      iVar13 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
-      if ((iVar13 != 0) && (bVar10)) {
+    parentElement->childHead = local_2288;
+    if (parentElement->threadList) {
+      iVar12 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
+      if ((iVar12 != 0) && (bVar9)) {
         _DebugMessage::_DebugMessage(&local_2268);
         _ScrSortElementChildren::_ScrSortElementChildren((_ScrSortElementChildren *)local_2240);
         local_2268.field2_0x20.scrreadfile = (_ScrReadFile *)local_2240;
         local_2268.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SORT_ELEMENT_CHILDREN;
         local_2240._24_4_ = 1;
-        local_2240._28_4_ = ZEXT24(param_1->id);
+        local_2240._28_4_ = ZEXT24(parentElement->id);
         Sys_WriteDebugSocketMessage
                   (*(scrContext_t **)&((VariableStackBuffer *)this)->size,&local_2268);
       }
-      psVar22 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
-      if ((psVar22->m_debuggerGlob).debugger_inited_system == false) {
+      psVar21 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
+      if ((psVar21->m_debuggerGlob).debugger_inited_system == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x18ab,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.debugger_inited_system )"
                            ,"%s");
       }
-      if (!param_1->threadList) {
+      if (!parentElement->threadList) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x18ac,
                            ASSERT_TYPE_ASSERT,"( Scr_IsSortWatchElement( parentElement ) )","%s");
       }
-      uVar7 = param_1->childCount;
-      uVar32 = (ulonglong)uVar7;
-      pSVar19 = param_1->childArrayHead;
-      puVar20 = ntl::nxheap::allocate
-                          ((nxheap *)&s_debuggerHeap,(ulonglong)((uint)uVar7 * 8),0x10,true);
-      if (puVar20 == (undefined8 *)0x0) {
+      uVar6 = parentElement->childCount;
+      uVar29 = (ulonglong)uVar6;
+      pSVar18 = parentElement->childArrayHead;
+      puVar19 = ntl::nxheap::allocate
+                          ((nxheap *)&s_debuggerHeap,(ulonglong)((uint)uVar6 * 8),0x10,true);
+      if (puVar19 == (undefined8 *)0x0) {
         Sys_Error((ObfuscateErrorText)0x144098198);
       }
-      iVar13 = 0;
-      if (uVar7 != 0) {
-        lVar23 = 0;
+      iVar12 = 0;
+      if (uVar6 != 0) {
+        lVar22 = 0;
         do {
-          puVar20[lVar23] = pSVar19 + iVar13;
-          iVar13 = iVar13 + 1;
-          lVar23 = lVar23 + 1;
-        } while (lVar23 < (longlong)uVar32);
+          puVar19[lVar22] = pSVar18 + iVar12;
+          iVar12 = iVar12 + 1;
+          lVar22 = lVar22 + 1;
+        } while (lVar22 < (longlong)uVar29);
       }
-      qsort_s(puVar20,uVar32,8,CompareThreadElements_WithContext,psVar22);
-      iVar13 = 0;
-      if (uVar7 != 0) {
-        lVar23 = 0;
+      qsort_s(puVar19,uVar29,8,CompareThreadElements_WithContext,psVar21);
+      iVar12 = 0;
+      if (uVar6 != 0) {
+        lVar22 = 0;
         do {
-          if (iVar13 < (int)(uVar7 - 1)) {
-            uVar31 = puVar20[lVar23 + 1];
+          if (iVar12 < (int)(uVar6 - 1)) {
+            uVar28 = puVar19[lVar22 + 1];
           }
           else {
-            uVar31 = 0;
+            uVar28 = 0;
           }
-          *(undefined8 *)(puVar20[lVar23] + 0x70) = uVar31;
-          iVar13 = iVar13 + 1;
-          lVar23 = lVar23 + 1;
-        } while (lVar23 < (longlong)uVar32);
+          *(undefined8 *)(puVar19[lVar22] + 0x70) = uVar28;
+          iVar12 = iVar12 + 1;
+          lVar22 = lVar22 + 1;
+        } while (lVar22 < (longlong)uVar29);
       }
-      param_1->childHead = (Scr_WatchElement_s *)*puVar20;
-      ntl::nxheap::free((nxheap *)&s_debuggerHeap,puVar20);
-      local_2288 = param_1->childHead;
+      parentElement->childHead = (Scr_WatchElement_s *)*puVar19;
+      ntl::nxheap::free((nxheap *)&s_debuggerHeap,puVar19);
+      local_2288 = parentElement->childHead;
     }
     for (; local_2288 != (Scr_WatchElement_s *)0x0; local_2288 = local_2288->next) {
       EvaluateWatchChildren(this,local_2288);
@@ -4520,28 +4530,28 @@ LAB_1415265ef:
     return;
   }
   ntl::nxheap::free((nxheap *)&s_debuggerHeap,local_2288);
-  if (param_1->childCount == 0) {
+  if (parentElement->childCount == 0) {
     return;
   }
-  iVar13 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
-  if (iVar13 != 0) {
+  iVar12 = Sys_IsRemoteDebugServer(*(scrContext_t **)&((VariableStackBuffer *)this)->size);
+  if (iVar12 != 0) {
     _DebugMessage::_DebugMessage(&local_2268);
     _ScrFreeWatchElementChildren::_ScrFreeWatchElementChildren
               ((_ScrFreeWatchElementChildren *)local_2240);
     local_2268.field2_0x20.scrreadfile = (_ScrReadFile *)local_2240;
     local_2268.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_FREE_WATCH_ELEMENT_CHILDREN;
     local_2240._24_4_ = 1;
-    local_2240._28_4_ = ZEXT24(param_1->id);
+    local_2240._28_4_ = ZEXT24(parentElement->id);
     Sys_WriteDebugSocketMessage(*(scrContext_t **)&((VariableStackBuffer *)this)->size,&local_2268);
   }
-  psVar22 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
-  Scr_FreeWatchElementText(param_1);
-  if (param_1->valueDefined) {
-    param_1->field_0x87 = param_1->field_0x87 & 0xef;
-    RemoveRefToValue(psVar22,(uint)(param_1->value).type,(param_1->value).u);
+  psVar21 = *(scrContext_t **)&((VariableStackBuffer *)this)->size;
+  Scr_FreeWatchElementText(parentElement);
+  if (parentElement->valueDefined) {
+    parentElement->field_0x87 = parentElement->field_0x87 & 0xef;
+    RemoveRefToValue(psVar21,(uint)(parentElement->value).type,(parentElement->value).u);
   }
 LAB_1415269fb:
-  Scr_FreeWatchElementChildrenStrict(psVar22,param_1);
+  Scr_FreeWatchElementChildrenStrict(psVar21,parentElement);
   return;
 }
 
@@ -4559,12 +4569,12 @@ LAB_1415269fb:
 
 bool __thiscall
 Scr_ScriptWatch::PostEvaluateWatchElement
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,VariableValue *param_2)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,VariableValue *value)
 
 {
   bool bVar1;
   uint uVar2;
-  scrContext_t *psVar3;
+  scrContext_t *scrContext;
   undefined1 auStackY_168 [32];
   char local_138 [272];
   ulonglong local_28;
@@ -4580,39 +4590,39 @@ Scr_ScriptWatch::PostEvaluateWatchElement
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1b88,
                        ASSERT_TYPE_ASSERT,"( m_pScrContext->m_varPub.evaluate )","%s");
   }
-  psVar3 = this->m_pScrContext;
-  if (param_1->valueDefined) {
-    param_1->field_0x87 = param_1->field_0x87 & 0xef;
-    RemoveRefToValue(psVar3,(uint)(param_1->value).type,(param_1->value).u);
-    psVar3 = this->m_pScrContext;
+  scrContext = this->m_pScrContext;
+  if (element->valueDefined) {
+    element->field_0x87 = element->field_0x87 & 0xef;
+    RemoveRefToValue(scrContext,(uint)(element->value).type,(element->value).u);
+    scrContext = this->m_pScrContext;
   }
-  if ((psVar3->m_varPub).error_message == (char *)0x0) {
-    Scr_GetValueString(psVar3,this->localId,param_2,0x101,local_138);
-    SL_AllocString_Replace(&param_1->valueText,local_138);
-    if (param_2->type == VAR_BEGIN_REF) {
-      uVar2 = (param_2->u).intValue;
+  if ((scrContext->m_varPub).error_message == (char *)0x0) {
+    Scr_GetValueString(scrContext,this->localId,value,0x101,local_138);
+    SL_AllocString_Replace(&element->valueText,local_138);
+    if (value->type == VAR_BEGIN_REF) {
+      uVar2 = (value->u).intValue;
     }
     else {
       uVar2 = 0;
     }
-    param_1->objectId = uVar2;
-    if ((uVar2 == 0) && ((param_1->breakpointType - 1 & 0xfd) != 0)) {
-      RemoveRefToValue(this->m_pScrContext,(uint)param_2->type,param_2->u);
+    element->objectId = uVar2;
+    if ((uVar2 == 0) && ((element->breakpointType - 1 & 0xfd) != 0)) {
+      RemoveRefToValue(this->m_pScrContext,(uint)value->type,value->u);
       bVar1 = true;
     }
     else {
-      param_1->valueDefined = true;
-      (param_1->value).u = param_2->u;
-      (param_1->value).type = param_2->type;
+      element->valueDefined = true;
+      (element->value).u = value->u;
+      (element->value).type = value->type;
       bVar1 = true;
     }
   }
   else {
     Com_sprintf(local_138,0x101,"<%s>");
-    SL_AllocString_Replace(&param_1->valueText,local_138);
-    param_1->objectId = 0;
+    SL_AllocString_Replace(&element->valueText,local_138);
+    element->objectId = 0;
     Scr_ClearErrorMessage(this->m_pScrContext);
-    RemoveRefToValue(this->m_pScrContext,(uint)param_2->type,param_2->u);
+    RemoveRefToValue(this->m_pScrContext,(uint)value->type,value->u);
     bVar1 = false;
   }
   return bVar1;
@@ -4630,8 +4640,8 @@ Scr_ScriptWatch::PostEvaluateWatchElement
 
 bool __thiscall
 Scr_ScriptWatch::EvaluateWatchChildElement
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,uint param_2,
-          Scr_WatchElement_s *param_3,bool param_4)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,uint fieldName,
+          Scr_WatchElement_s *childElement,bool hardcodedField)
 
 {
   VariableType VVar1;
@@ -4643,7 +4653,7 @@ Scr_ScriptWatch::EvaluateWatchChildElement
   byte local_20;
   VariableValue local_18;
   
-  if (param_1->breakpoint != (Scr_Breakpoint *)0x0) {
+  if (element->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1bc0,
                        ASSERT_TYPE_ASSERT,"( !element->breakpoint )","%s");
@@ -4658,57 +4668,57 @@ Scr_ScriptWatch::EvaluateWatchChildElement
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1bc3,
                        ASSERT_TYPE_ASSERT,"( m_pScrContext->m_varPub.evaluate )","%s");
   }
-  param_3->fieldName = param_2;
-  if (!param_4) {
-    VVar1 = param_1->objectType;
+  childElement->fieldName = fieldName;
+  if (!hardcodedField) {
+    VVar1 = element->objectType;
     if (VVar1 == VAR_ARRAY) {
-      pVVar5 = &Scr_GetArrayIndexValue(&local_18,param_2)->u;
+      pVVar5 = &Scr_GetArrayIndexValue(&local_18,fieldName)->u;
       local_28 = *pVVar5;
       local_20 = *(byte *)(pVVar5 + 1);
       AddRefToValue(this->m_pScrContext,(uint)local_20,local_28);
-      Scr_EvalArrayVariable(this->m_pScrContext,param_1->objectId,(VariableValue *)&local_28);
+      Scr_EvalArrayVariable(this->m_pScrContext,element->objectId,(VariableValue *)&local_28);
     }
     else if (VVar1 == VAR_THREAD_LIST) {
-      local_28.uintValue = param_2;
+      local_28.uintValue = fieldName;
       local_20 = 1;
-      AddRefToObject(this->m_pScrContext,param_2);
+      AddRefToObject(this->m_pScrContext,fieldName);
     }
     else if (VVar1 == VAR_ENDON_LIST) {
       local_20 = 2;
-      if (param_2 == 0) {
+      if (fieldName == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x43,
                            ASSERT_TYPE_ASSERT,"( stringValue != 0 )","%s");
       }
-      local_28.uintValue = param_2;
-      SL_AddRefToString(param_2);
+      local_28.uintValue = fieldName;
+      SL_AddRefToString(fieldName);
     }
     else {
-      uVar4 = param_1->objectId;
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
+      uVar4 = element->objectId;
+      uVar3 = truncate_cast<unsigned_short,unsigned_int>(fieldName);
       Scr_EvalFieldVariable(this->m_pScrContext,(uint)uVar3,(VariableValue *)&local_28,uVar4);
     }
     goto LAB_14152541b;
   }
-  local_28.intValue = param_1->objectId;
+  local_28.intValue = element->objectId;
   local_20 = 1;
-  if (param_2 == 0) {
+  if (fieldName == 0) {
     AddRefToObject(this->m_pScrContext,local_28.uintValue);
     Scr_EvalSizeValue(this->m_pScrContext,(VariableValue *)&local_28);
   }
-  else if (param_2 != 1) {
-    if (param_2 == 2) {
+  else if (fieldName != 1) {
+    if (fieldName == 2) {
 LAB_1415253ea:
       local_20 = 0;
     }
-    else if (param_2 == 3) {
+    else if (fieldName == 3) {
       uVar4 = Scr_GetSelf(this->m_pScrContext,local_28.uintValue);
       local_28.uintValue = uVar4;
     }
     else {
-      if (param_2 == 4) goto LAB_1415253ea;
-      local_28.intValue = param_2 - 5;
-      if (param_2 - 5 == 0) {
+      if (fieldName == 4) goto LAB_1415253ea;
+      local_28.intValue = fieldName - 5;
+      if (fieldName - 5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1bfb,
                            ASSERT_TYPE_ASSERT,"( value.u.pointerValue )","%s");
@@ -4717,7 +4727,7 @@ LAB_1415253ea:
   }
   AddRefToValue(this->m_pScrContext,(uint)local_20,local_28);
 LAB_14152541b:
-  bVar2 = PostEvaluateWatchElement(this,param_3,(VariableValue *)&local_28);
+  bVar2 = PostEvaluateWatchElement(this,childElement,(VariableValue *)&local_28);
   return bVar2;
 }
 
@@ -4734,17 +4744,17 @@ LAB_14152541b:
 
 void __thiscall
 Scr_ScriptWatch::EvaluateWatchElementExpression
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,VariableValue *param_2)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,VariableValue *value)
 
 {
-  bool bVar1;
+  bool freezeScope;
   
-  if (param_1->breakpoint != (Scr_Breakpoint *)0x0) {
+  if (element->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1c18,
                        ASSERT_TYPE_ASSERT,"( !element->breakpoint )","%s");
   }
-  if ((param_1->expr).exprHead == (debugger_sval_s *)0x0) {
+  if ((element->expr).exprHead == (debugger_sval_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1c1b,
                        ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
@@ -4767,13 +4777,14 @@ Scr_ScriptWatch::EvaluateWatchElementExpression
     }
     g_archiveGetDvar = false;
   }
-  if ((param_1->valueDefined) && ((param_1->breakpointType - 1 & 0xfd) == 0)) {
-    bVar1 = true;
+  if ((element->valueDefined) && ((element->breakpointType - 1 & 0xfd) == 0)) {
+    freezeScope = true;
   }
   else {
-    bVar1 = false;
+    freezeScope = false;
   }
-  Scr_EvalScriptExpression(this->m_pScrContext,&param_1->expr,this->localId,param_2,bVar1,false);
+  Scr_EvalScriptExpression(this->m_pScrContext,&element->expr,this->localId,value,freezeScope,false)
+  ;
   if (this->m_pScrContext->m_Instance == SCRIPTINSTANCE_SERVER) {
     if (g_archiveGetDvar != false) {
                     /* WARNING: Subroutine does not return */
@@ -4798,7 +4809,7 @@ Scr_ScriptWatch::EvaluateWatchElementExpression
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWatch::EvaluateWatchElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::EvaluateWatchElement(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   char cVar1;
@@ -4810,18 +4821,18 @@ Scr_ScriptWatch::EvaluateWatchElement(Scr_ScriptWatch *this,Scr_WatchElement_s *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_158;
-  EvaluateWatchElementExpression(this,param_1,&local_138);
-  pcVar3 = param_1->valueText;
+  EvaluateWatchElementExpression(this,element,&local_138);
+  pcVar3 = element->valueText;
   lVar2 = -(longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     pcVar3[(longlong)(local_128 + lVar2)] = cVar1;
     pcVar3 = pcVar3 + 1;
   } while (cVar1 != '\0');
-  PostEvaluateWatchElement(this,param_1,&local_138);
-  Scr_PostSetText(this->m_pScrContext,param_1);
-  Scr_DeltaElementValueText(this->m_pScrContext,param_1,local_128);
-  EvaluateWatchChildren(this,param_1);
+  PostEvaluateWatchElement(this,element,&local_138);
+  Scr_PostSetText(this->m_pScrContext,element);
+  Scr_DeltaElementValueText(this->m_pScrContext,element,local_128);
+  EvaluateWatchChildren(this,element);
   return;
 }
 
@@ -4837,7 +4848,7 @@ Scr_ScriptWatch::EvaluateWatchElement(Scr_ScriptWatch *this,Scr_WatchElement_s *
 
 Scr_WatchElement_s * __thiscall
 Scr_ScriptWatch::CreateWatchElement
-          (Scr_ScriptWatch *this,char *param_1,Scr_WatchElement_s **param_2,char *param_3)
+          (Scr_ScriptWatch *this,char *text,Scr_WatchElement_s **prevElem,char *name)
 
 {
   int *piVar1;
@@ -4852,10 +4863,10 @@ Scr_ScriptWatch::CreateWatchElement
   memset(_Dst,0,0x88);
   pcVar3 = SL_AllocString_Copy("");
   _Dst->valueText = pcVar3;
-  pcVar3 = SL_AllocString_Copy(param_1);
+  pcVar3 = SL_AllocString_Copy(text);
   _Dst->refText = pcVar3;
-  _Dst->next = *param_2;
-  *param_2 = _Dst;
+  _Dst->next = *prevElem;
+  *prevElem = _Dst;
   piVar1 = &this->elementId;
   *piVar1 = *piVar1 + 1;
   if (*piVar1 == 0) {
@@ -4883,20 +4894,20 @@ Scr_ScriptWatch::CreateWatchElement
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddTextRemote<_ScrAddText>(scrContext_t *param_1,_ScrAddText *param_2)
+void __cdecl Scr_AddTextRemote<_ScrAddText>(scrContext_t *scrContext,_ScrAddText *request)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1cb4,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar1 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar1 != (Scr_WatchElement_s *)0x0) {
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
     Scr_ScriptWatch::AddElement
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar1,param_2->text);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,request->text);
   }
   return;
 }
@@ -4911,20 +4922,20 @@ void __cdecl Scr_AddTextRemote<_ScrAddText>(scrContext_t *param_1,_ScrAddText *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddTextRemote<_ScrAddTextReply>(scrContext_t *param_1,_ScrAddTextReply *param_2)
+void __cdecl Scr_AddTextRemote<_ScrAddTextReply>(scrContext_t *scrContext,_ScrAddTextReply *request)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1cb4,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar1 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar1 != (Scr_WatchElement_s *)0x0) {
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
     Scr_ScriptWatch::AddElement
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar1,param_2->text);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,request->text);
   }
   return;
 }
@@ -4940,26 +4951,26 @@ void __cdecl Scr_AddTextRemote<_ScrAddTextReply>(scrContext_t *param_1,_ScrAddTe
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-Scr_ScriptWatch::AddElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,char *param_2)
+Scr_ScriptWatch::AddElement(Scr_ScriptWatch *this,Scr_WatchElement_s *element,char *text)
 
 {
   undefined1 uVar1;
-  scrContext_t *psVar2;
-  int iVar3;
+  scrContext_t *scrContext;
+  int iVar2;
   sval_u local_78;
   undefined8 uStack_70;
   debugger_sval_s *local_68;
   _DebugMessage local_58;
   _ScrAddTextReply local_30;
   
-  if (param_1 == (Scr_WatchElement_s *)0x0) {
+  if (element == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1ccb,
                        ASSERT_TYPE_ASSERT,"( element )","%s");
   }
-  if (param_1->breakpoint == (Scr_Breakpoint *)0x0) {
+  if (element->breakpoint == (Scr_Breakpoint *)0x0) {
     local_68 = (debugger_sval_s *)0x0;
-    Scr_CompileText(this->m_pScrContext,param_2,(ScriptExpression_t *)&local_78);
+    Scr_CompileText(this->m_pScrContext,text,(ScriptExpression_t *)&local_78);
     if ((local_78.block)->abortLevel == 0x5e) {
       if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4981,32 +4992,32 @@ Scr_ScriptWatch::AddElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,ch
     }
     else {
       if (1 < (local_78.block)->abortLevel - 0x5f) {
-        if (param_1->parent == (Scr_WatchElement_s *)0x0) {
-          iVar3 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-          if (iVar3 != 0) {
+        if (element->parent == (Scr_WatchElement_s *)0x0) {
+          iVar2 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+          if (iVar2 != 0) {
             _DebugMessage::_DebugMessage(&local_58);
             _ScrAddTextReply::_ScrAddTextReply(&local_30);
             local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
-            local_30.element = (int)param_1->id;
+            local_30.element = (int)element->id;
             local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_ADD_TEXT_REPLY;
             local_30.has_element = 1;
-            local_30.text = param_2;
+            local_30.text = text;
             Sys_WriteDebugSocketMessage(this->m_pScrContext,&local_58);
           }
-          Scr_FreeDebugExpr(this->m_pScrContext,&param_1->expr);
-          SL_AllocString_Replace(&param_1->refText,param_2);
-          uVar1 = param_1->field_0x87;
-          (param_1->expr).parseData.block = (scr_block_t *)local_78;
-          *(undefined8 *)&(param_1->expr).breakonExpr = uStack_70;
-          (param_1->expr).exprHead = local_68;
-          psVar2 = this->m_pScrContext;
-          if (param_1->valueDefined) {
-            param_1->field_0x87 = uVar1 & 0xef;
-            RemoveRefToValue(psVar2,(uint)(param_1->value).type,(param_1->value).u);
+          Scr_FreeDebugExpr(this->m_pScrContext,&element->expr);
+          SL_AllocString_Replace(&element->refText,text);
+          uVar1 = element->field_0x87;
+          (element->expr).parseData.block = (scr_block_t *)local_78;
+          *(undefined8 *)&(element->expr).breakonExpr = uStack_70;
+          (element->expr).exprHead = local_68;
+          scrContext = this->m_pScrContext;
+          if (element->valueDefined) {
+            element->field_0x87 = uVar1 & 0xef;
+            RemoveRefToValue(scrContext,(uint)(element->value).type,(element->value).u);
           }
-          EvaluateWatchElement(this,param_1);
-          iVar3 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-          if (iVar3 == 0) {
+          EvaluateWatchElement(this,element);
+          iVar2 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+          if (iVar2 == 0) {
             return;
           }
           _DebugMessage::_DebugMessage(&local_58);
@@ -5035,24 +5046,24 @@ Scr_ScriptWatch::AddElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,ch
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s * __thiscall
-Scr_ScriptWatch::CloneElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::CloneElement(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
   Scr_WatchElement_s *pSVar1;
   Scr_WatchElement_s *pSVar2;
-  Scr_WatchElement_s **ppSVar3;
-  Scr_WatchElement_s *pSVar4;
+  Scr_WatchElement_s **prevElem;
+  Scr_WatchElement_s *pSVar3;
   
-  pSVar2 = param_1->parent;
-  pSVar4 = param_1;
+  pSVar2 = element->parent;
+  pSVar3 = element;
   while (pSVar1 = pSVar2, pSVar1 != (Scr_WatchElement_s *)0x0) {
-    pSVar4 = pSVar1;
+    pSVar3 = pSVar1;
     pSVar2 = pSVar1->parent;
   }
-  ppSVar3 = GetElementRef(this,pSVar4);
-  pSVar4 = CreateWatchElement(this,param_1->refText,ppSVar3,"Scr_ScriptWatch::CloneElement");
-  Scr_CompileText(this->m_pScrContext,param_1->refText,&pSVar4->expr);
-  return pSVar4;
+  prevElem = GetElementRef(this,pSVar3);
+  pSVar3 = CreateWatchElement(this,element->refText,prevElem,"Scr_ScriptWatch::CloneElement");
+  Scr_CompileText(this->m_pScrContext,element->refText,&pSVar3->expr);
+  return pSVar3;
 }
 
 
@@ -5068,7 +5079,7 @@ Scr_ScriptWatch::CloneElement(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
 void __thiscall Scr_ScriptWatch::Evaluate(Scr_ScriptWatch *this)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element;
   
   if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5086,9 +5097,10 @@ void __thiscall Scr_ScriptWatch::Evaluate(Scr_ScriptWatch *this)
                        ASSERT_TYPE_ASSERT,"( !m_pScrContext->m_vmPub.outparamcount )","%s");
   }
   if ((this->m_pScrContext->m_vmPub).inparamcount == 0) {
-    for (pSVar1 = this->elementHead; pSVar1 != (Scr_WatchElement_s *)0x0; pSVar1 = pSVar1->next) {
-      if (pSVar1->breakpoint == (Scr_Breakpoint *)0x0) {
-        EvaluateWatchElement(this,pSVar1);
+    for (element = this->elementHead; element != (Scr_WatchElement_s *)0x0; element = element->next)
+    {
+      if (element->breakpoint == (Scr_Breakpoint *)0x0) {
+        EvaluateWatchElement(this,element);
       }
     }
     return;
@@ -5108,15 +5120,15 @@ void __thiscall Scr_ScriptWatch::Evaluate(Scr_ScriptWatch *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Evaluate(scrContext_t *param_1)
+void __cdecl Scr_Evaluate(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e03,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  Scr_ScriptWatch::Evaluate(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch);
+  Scr_ScriptWatch::Evaluate(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch);
   return;
 }
 
@@ -5132,52 +5144,52 @@ void __cdecl Scr_Evaluate(scrContext_t *param_1)
 
 void __cdecl
 Scr_SpecialBreakpoint
-          (scrContext_t *param_1,VariableValue *param_2,char *param_3,uint param_4,int param_5,
-          Scr_SourceType_t param_6)
+          (scrContext_t *scrContext,VariableValue *top,char *pos,uint localId,int opcode,
+          Scr_SourceType_t type)
 
 {
-  uchar *puVar1;
-  int iVar2;
+  uchar *codePos;
+  int iVar1;
   
-  if (param_3 == (char *)0x0) {
+  if (pos == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e37,
                        ASSERT_TYPE_ASSERT,"( pos )","%s");
   }
-  if ((param_1->m_vmPub).inparamcount != 0) {
+  if ((scrContext->m_vmPub).inparamcount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e38,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_vmPub.inparamcount )","%s");
   }
-  puVar1 = (uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos;
-  (param_1->m_vmPub).outparamcount = 0;
-  if (puVar1 != (uchar *)0x0) {
-    Scr_RemoveManualBreakpoint(param_1,puVar1);
-    (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
+  codePos = (uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos;
+  (scrContext->m_vmPub).outparamcount = 0;
+  if (codePos != (uchar *)0x0) {
+    Scr_RemoveManualBreakpoint(scrContext,codePos);
+    (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
   }
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e41,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
   }
-  (param_1->m_debuggerGlob).breakpointOpcode = param_5;
-  (param_1->m_debuggerGlob).breakpointTop = param_2;
-  (param_1->m_debuggerGlob).breakpointCodePos = param_3 + -1;
-  (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = param_4;
-  (param_1->m_debuggerGlob).stepLineNum = -1;
-  if (param_6 == SOURCE_TYPE_NONE) {
+  (scrContext->m_debuggerGlob).breakpointOpcode = opcode;
+  (scrContext->m_debuggerGlob).breakpointTop = top;
+  (scrContext->m_debuggerGlob).breakpointCodePos = pos + -1;
+  (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = localId;
+  (scrContext->m_debuggerGlob).stepLineNum = -1;
+  if (type == SOURCE_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e49,
                        ASSERT_TYPE_ASSERT,"( type )","%s");
   }
-  iVar2 = Scr_GetSourcePosOfType
-                    (param_1,param_3 + -1,param_6,1,&(param_1->m_debuggerGlob).breakpointPos);
-  if (iVar2 == 0) {
+  iVar1 = Scr_GetSourcePosOfType
+                    (scrContext,pos + -1,type,1,&(scrContext->m_debuggerGlob).breakpointPos);
+  if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e4b,
                        ASSERT_TYPE_ASSERT,"( hasSourcePos )","%s");
   }
-  Scr_HitBreakpointInternal(param_1);
+  Scr_HitBreakpointInternal(scrContext);
   return;
 }
 
@@ -5193,48 +5205,48 @@ Scr_SpecialBreakpoint
 
 void __cdecl
 Scr_CheckBreakonNotify
-          (scrContext_t *param_1,uint param_2,scr_string_t param_3,VariableValue *param_4,
-          char *param_5,uint param_6)
+          (scrContext_t *scrContext,uint notifyListOwnerId,scr_string_t stringValue,
+          VariableValue *top,char *pos,uint localId)
 
 {
   VariableType *pVVar1;
   VariableType VVar2;
-  uchar *puVar3;
+  uchar *codePos;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
-  bool bVar6;
-  Scr_WatchElement_s *pSVar7;
-  uint uVar8;
+  Scr_WatchElement_s *element;
+  uint uVar6;
   VariableUnion local_38;
   byte local_30;
   
-  if ((param_1->m_vmPub).inparamcount != 0) {
+  if ((scrContext->m_vmPub).inparamcount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e5d,
                        ASSERT_TYPE_ASSERT,"( !pScrVmPub->inparamcount )","%s");
   }
-  if ((param_1->m_vmPub).outparamcount != 0) {
+  if ((scrContext->m_vmPub).outparamcount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e5e,
                        ASSERT_TYPE_ASSERT,"( !pScrVmPub->outparamcount )","%s");
   }
-  if ((param_1->m_debuggerGlob).disableBreakpoints != false) {
+  if ((scrContext->m_debuggerGlob).disableBreakpoints != false) {
     return;
   }
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e64,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
   }
-  (param_1->m_vmPub).top = param_4;
-  (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = param_6;
-  (param_1->m_evaluateGlob).m_breakonString = param_3;
-  pVVar1 = &param_4->type;
-  (param_1->m_evaluateGlob).m_breakonObject = param_2;
-  uVar8 = 0;
+  (scrContext->m_vmPub).top = top;
+  (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = localId;
+  (scrContext->m_evaluateGlob).m_breakonString = stringValue;
+  pVVar1 = &top->type;
+  (scrContext->m_evaluateGlob).m_breakonObject = notifyListOwnerId;
+  uVar6 = 0;
   VVar2 = *pVVar1;
   while (VVar2 != VAR_PRECODEPOS) {
-    uVar8 = uVar8 + 1;
+    uVar6 = uVar6 + 1;
     pVVar1 = pVVar1 + -0x10;
     if (*pVVar1 == VAR_CODEPOS) {
                     /* WARNING: Subroutine does not return */
@@ -5244,120 +5256,122 @@ Scr_CheckBreakonNotify
     }
     VVar2 = *pVVar1;
   }
-  bVar5 = false;
-  (param_1->m_vmPub).breakpointOutparamcount = uVar8;
-  if ((param_1->m_varPub).evaluate != false) {
+  bVar4 = false;
+  (scrContext->m_vmPub).breakpointOutparamcount = uVar6;
+  if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e77,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
   }
-  (param_1->m_varPub).evaluate = true;
-  bVar4 = false;
+  (scrContext->m_varPub).evaluate = true;
+  bVar3 = false;
   do {
-    pSVar7 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
+    element = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
 LAB_1415294f6:
-    if (pSVar7 == (Scr_WatchElement_s *)0x0) {
-      if (bVar4) {
+    if (element == (Scr_WatchElement_s *)0x0) {
+      if (bVar3) {
         Scr_ScriptWatch::UpdateBreakpoints
-                  (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
+                  (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
       }
-      if ((param_1->m_varPub).evaluate == false) {
+      if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1eb3,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
       }
-      (param_1->m_varPub).evaluate = false;
-      (param_1->m_evaluateGlob).m_breakonObject = 0;
-      (param_1->m_evaluateGlob).m_breakonString = 0;
-      if (!bVar5) {
+      (scrContext->m_varPub).evaluate = false;
+      (scrContext->m_evaluateGlob).m_breakonObject = 0;
+      (scrContext->m_evaluateGlob).m_breakonString = 0;
+      if (!bVar4) {
         return;
       }
-      if (param_5 != (char *)0x0) {
-        Scr_SpecialBreakpoint(param_1,param_4,param_5,param_6,0x12,SOURCE_TYPE_NOTIFY);
+      if (pos != (char *)0x0) {
+        Scr_SpecialBreakpoint(scrContext,top,pos,localId,0x12,SOURCE_TYPE_NOTIFY);
         return;
       }
-      if ((param_1->m_vmPub).inparamcount != 0) {
+      if ((scrContext->m_vmPub).inparamcount != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1ec2,
                            ASSERT_TYPE_ASSERT,"( !pScrVmPub->inparamcount )","%s");
       }
-      if ((param_1->m_vmPub).outparamcount == 0) {
-        puVar3 = (uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos;
-        if (puVar3 != (uchar *)0x0) {
-          if ((param_1->m_debuggerGlob).nextBreakpointCodePosMasked == false) {
-            if (*puVar3 == 0xa2) {
-              Scr_RemoveBreakpoint(param_1,puVar3);
+      if ((scrContext->m_vmPub).outparamcount == 0) {
+        codePos = (uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos;
+        if (codePos != (uchar *)0x0) {
+          if ((scrContext->m_debuggerGlob).nextBreakpointCodePosMasked == false) {
+            if (*codePos == 0xa2) {
+              Scr_RemoveBreakpoint(scrContext,codePos);
             }
             else {
-              if (*puVar3 != 0xa4) {
+              if (*codePos != 0xa4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                    0x121,ASSERT_TYPE_ASSERT,
                                    "( *codePos == OP_manualAndAssignmentBreakpoint )","%s");
               }
-              *puVar3 = 0xa3;
+              *codePos = 0xa3;
             }
           }
           else {
-            (param_1->m_debuggerGlob).nextBreakpointCodePosMasked = false;
+            (scrContext->m_debuggerGlob).nextBreakpointCodePosMasked = false;
           }
-          (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
+          (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
         }
-        Scr_ScriptWatch::SortHitBreakpointsTop(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch)
-        ;
-        (param_1->m_debuggerGlob).breakpointCodePos = (char *)0x0;
-        (param_1->m_debuggerGlob).stepLineNum = -1;
-        Scr_DisplayDebugger(param_1);
-        Scr_ResetTimeout(param_1);
+        Scr_ScriptWatch::SortHitBreakpointsTop
+                  (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch);
+        (scrContext->m_debuggerGlob).breakpointCodePos = (char *)0x0;
+        (scrContext->m_debuggerGlob).stepLineNum = -1;
+        Scr_DisplayDebugger(scrContext);
+        Scr_ResetTimeout(scrContext);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1ec3,
                          ASSERT_TYPE_ASSERT,"( !pScrVmPub->outparamcount )","%s");
     }
-    if ((pSVar7->expr).breakonExpr == 0) {
+    if ((element->expr).breakonExpr == 0) {
 LAB_14152961c:
-      pSVar7 = pSVar7->next;
+      element = element->next;
       goto LAB_1415294f6;
     }
-    if (pSVar7->breakpoint != (Scr_Breakpoint *)0x0) {
+    if (element->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e83,
                          ASSERT_TYPE_ASSERT,"( !element->breakpoint )","%s");
     }
-    if ((pSVar7->expr).exprHead == (debugger_sval_s *)0x0) {
+    if ((element->expr).exprHead == (debugger_sval_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1e85,
                          ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
     }
-    (param_1->m_evaluateGlob).m_breakonHit = 0;
-    bVar6 = Scr_EvalScriptExpression(param_1,&pSVar7->expr,0,(VariableValue *)&local_38,true,true);
-    if ((!bVar6) || (bVar4)) {
-      if ((param_1->m_varPub).error_message == (char *)0x0) {
-        if ((param_1->m_evaluateGlob).m_breakonHit != 0) {
+    (scrContext->m_evaluateGlob).m_breakonHit = 0;
+    bVar5 = Scr_EvalScriptExpression
+                      (scrContext,&element->expr,0,(VariableValue *)&local_38,true,true);
+    if ((!bVar5) || (bVar3)) {
+      if ((scrContext->m_varPub).error_message == (char *)0x0) {
+        if ((scrContext->m_evaluateGlob).m_breakonHit != 0) {
 LAB_1415295e0:
-          if ((pSVar7->breakpointType == '\x01') &&
-             (bVar6 = Scr_ConditionalExpression(param_1,pSVar7,param_6), bVar6)) {
-            Scr_WatchElementHitBreakpoint(param_1,pSVar7,true);
-            bVar5 = true;
+          if ((element->breakpointType == '\x01') &&
+             (bVar5 = Scr_ConditionalExpression(scrContext,element,localId), bVar5)) {
+            Scr_WatchElementHitBreakpoint(scrContext,element,true);
+            bVar4 = true;
           }
         }
       }
       else {
-        Scr_ClearErrorMessage(param_1);
-        RemoveRefToValue(param_1,(uint)local_30,local_38);
-        if (pSVar7->valueDefined) {
-          if (bVar4) goto LAB_1415295e0;
+        Scr_ClearErrorMessage(scrContext);
+        RemoveRefToValue(scrContext,(uint)local_30,local_38);
+        if (element->valueDefined) {
+          if (bVar3) goto LAB_1415295e0;
           goto LAB_14152963f;
         }
       }
       goto LAB_14152961c;
     }
-    Scr_ClearErrorMessage(param_1);
-    RemoveRefToValue(param_1,(uint)local_30,local_38);
+    Scr_ClearErrorMessage(scrContext);
+    RemoveRefToValue(scrContext,(uint)local_30,local_38);
 LAB_14152963f:
-    bVar4 = true;
-    Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
+    bVar3 = true;
+    Scr_ScriptWatch::UpdateBreakpoints
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
   } while( true );
 }
 
@@ -5371,16 +5385,16 @@ LAB_14152963f:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptWatch::DisplayThreadPos(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+void __thiscall Scr_ScriptWatch::DisplayThreadPos(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
-  scrContext_t *psVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
-  int iVar5;
-  char *pcVar6;
-  char *pcVar7;
+  scrContext_t *scrContext;
+  uint bufferIndex;
+  uint sourcePos;
+  int iVar1;
+  int iVar2;
+  char *pcVar3;
+  char *pcVar4;
   _DebugMessage local_68;
   _ScrSelectScriptLine local_40;
   
@@ -5392,44 +5406,44 @@ void __thiscall Scr_ScriptWatch::DisplayThreadPos(Scr_ScriptWatch *this,Scr_Watc
   if ((this->m_pScrContext->m_varPub).evaluate == false) {
     return;
   }
-  if (param_1->objectType != VAR_DEAD_THREAD) {
-    if (param_1->objectType != VAR_FIRST_OBJECT) {
+  if (element->objectType != VAR_DEAD_THREAD) {
+    if (element->objectType != VAR_FIRST_OBJECT) {
       return;
     }
-    if (!param_1->directObject) {
+    if (!element->directObject) {
       return;
     }
-    pcVar6 = Scr_GetThreadPos(this->m_pScrContext,param_1->objectId);
-    if (pcVar6 != (char *)0x0) goto LAB_141524c0a;
+    pcVar3 = Scr_GetThreadPos(this->m_pScrContext,element->objectId);
+    if (pcVar3 != (char *)0x0) goto LAB_141524c0a;
   }
-  pcVar6 = param_1->deadCodePos;
+  pcVar3 = element->deadCodePos;
 LAB_141524c0a:
-  pcVar7 = (char *)0x0;
-  if (pcVar6 != &g_EndPos) {
-    pcVar7 = pcVar6;
+  pcVar4 = (char *)0x0;
+  if (pcVar3 != &g_EndPos) {
+    pcVar4 = pcVar3;
   }
-  if (pcVar7 != (char *)0x0) {
-    uVar2 = Scr_GetSourceBuffer(this->m_pScrContext,pcVar7 + -1);
-    uVar3 = Scr_GetPrevSourcePos(this->m_pScrContext,pcVar7 + -1,0);
-    iVar4 = Scr_GetLineNum(this->m_pScrContext,uVar2,uVar3);
-    iVar5 = Sys_IsRemoteDebugServer(this->m_pScrContext);
-    if (iVar5 != 0) {
+  if (pcVar4 != (char *)0x0) {
+    bufferIndex = Scr_GetSourceBuffer(this->m_pScrContext,pcVar4 + -1);
+    sourcePos = Scr_GetPrevSourcePos(this->m_pScrContext,pcVar4 + -1,0);
+    iVar1 = Scr_GetLineNum(this->m_pScrContext,bufferIndex,sourcePos);
+    iVar2 = Sys_IsRemoteDebugServer(this->m_pScrContext);
+    if (iVar2 != 0) {
       _DebugMessage::_DebugMessage(&local_68);
       _ScrSelectScriptLine::_ScrSelectScriptLine(&local_40);
-      psVar1 = this->m_pScrContext;
+      scrContext = this->m_pScrContext;
       local_68.field2_0x20.scrreadfile = (_ScrReadFile *)&local_40;
       local_68.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SELECT_SCRIPT_LINE;
       local_40.has_bufferindex = 1;
       local_40.has_linenum = 1;
-      if ((psVar1->m_parserPub).sourceBufferLookupLen < uVar2) {
+      if ((scrContext->m_parserPub).sourceBufferLookupLen < bufferIndex) {
         local_40.filename = "";
       }
       else {
-        local_40.filename = (psVar1->m_parserPub).sourceBufferLookup[uVar2].buf;
+        local_40.filename = (scrContext->m_parserPub).sourceBufferLookup[bufferIndex].buf;
       }
-      local_40.bufferindex = uVar2;
-      local_40.linenum = iVar4;
-      Sys_WriteDebugSocketMessage(psVar1,&local_68);
+      local_40.bufferindex = bufferIndex;
+      local_40.linenum = iVar1;
+      Sys_WriteDebugSocketMessage(scrContext,&local_68);
     }
   }
   return;
@@ -5445,31 +5459,31 @@ LAB_141524c0a:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DisplayThreadPosRemote(scrContext_t *param_1,_ScrDisplayThreadPos *param_2)
+void __cdecl Scr_DisplayThreadPosRemote(scrContext_t *scrContext,_ScrDisplayThreadPos *request)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
   scrContext_t *psVar2;
-  uint uVar3;
-  uint uVar4;
-  int iVar5;
-  int iVar6;
-  Scr_WatchElement_s *pSVar7;
-  char *pcVar8;
-  char *pcVar9;
+  uint bufferIndex;
+  uint sourcePos;
+  int iVar3;
+  int iVar4;
+  Scr_WatchElement_s *pSVar5;
+  char *pcVar6;
+  char *pcVar7;
   _DebugMessage local_68;
   _ScrSelectScriptLine local_40;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1f10,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar7 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar7 == (Scr_WatchElement_s *)0x0) {
+  pSVar5 = Scr_GetElementFromId(scrContext,request->element);
+  if (pSVar5 == (Scr_WatchElement_s *)0x0) {
     return;
   }
-  psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
+  psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
   if ((psVar1->scriptWatch).m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1ede,
@@ -5479,28 +5493,28 @@ void __cdecl Scr_DisplayThreadPosRemote(scrContext_t *param_1,_ScrDisplayThreadP
   if ((psVar2->m_varPub).evaluate == false) {
     return;
   }
-  if (pSVar7->objectType != VAR_DEAD_THREAD) {
-    if (pSVar7->objectType != VAR_FIRST_OBJECT) {
+  if (pSVar5->objectType != VAR_DEAD_THREAD) {
+    if (pSVar5->objectType != VAR_FIRST_OBJECT) {
       return;
     }
-    if (!pSVar7->directObject) {
+    if (!pSVar5->directObject) {
       return;
     }
-    pcVar8 = Scr_GetThreadPos(psVar2,pSVar7->objectId);
-    if (pcVar8 != (char *)0x0) goto LAB_14152ae78;
+    pcVar6 = Scr_GetThreadPos(psVar2,pSVar5->objectId);
+    if (pcVar6 != (char *)0x0) goto LAB_14152ae78;
   }
-  pcVar8 = pSVar7->deadCodePos;
+  pcVar6 = pSVar5->deadCodePos;
 LAB_14152ae78:
-  pcVar9 = (char *)0x0;
-  if (pcVar8 != &g_EndPos) {
-    pcVar9 = pcVar8;
+  pcVar7 = (char *)0x0;
+  if (pcVar6 != &g_EndPos) {
+    pcVar7 = pcVar6;
   }
-  if (pcVar9 != (char *)0x0) {
-    uVar3 = Scr_GetSourceBuffer((psVar1->scriptWatch).m_pScrContext,pcVar9 + -1);
-    uVar4 = Scr_GetPrevSourcePos((psVar1->scriptWatch).m_pScrContext,pcVar9 + -1,0);
-    iVar5 = Scr_GetLineNum((psVar1->scriptWatch).m_pScrContext,uVar3,uVar4);
-    iVar6 = Sys_IsRemoteDebugServer((psVar1->scriptWatch).m_pScrContext);
-    if (iVar6 != 0) {
+  if (pcVar7 != (char *)0x0) {
+    bufferIndex = Scr_GetSourceBuffer((psVar1->scriptWatch).m_pScrContext,pcVar7 + -1);
+    sourcePos = Scr_GetPrevSourcePos((psVar1->scriptWatch).m_pScrContext,pcVar7 + -1,0);
+    iVar3 = Scr_GetLineNum((psVar1->scriptWatch).m_pScrContext,bufferIndex,sourcePos);
+    iVar4 = Sys_IsRemoteDebugServer((psVar1->scriptWatch).m_pScrContext);
+    if (iVar4 != 0) {
       _DebugMessage::_DebugMessage(&local_68);
       _ScrSelectScriptLine::_ScrSelectScriptLine(&local_40);
       psVar2 = (psVar1->scriptWatch).m_pScrContext;
@@ -5508,14 +5522,14 @@ LAB_14152ae78:
       local_68.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SELECT_SCRIPT_LINE;
       local_40.has_bufferindex = 1;
       local_40.has_linenum = 1;
-      if ((psVar2->m_parserPub).sourceBufferLookupLen < uVar3) {
+      if ((psVar2->m_parserPub).sourceBufferLookupLen < bufferIndex) {
         local_40.filename = "";
       }
       else {
-        local_40.filename = (psVar2->m_parserPub).sourceBufferLookup[uVar3].buf;
+        local_40.filename = (psVar2->m_parserPub).sourceBufferLookup[bufferIndex].buf;
       }
-      local_40.bufferindex = uVar3;
-      local_40.linenum = iVar5;
+      local_40.bufferindex = bufferIndex;
+      local_40.linenum = iVar3;
       Sys_WriteDebugSocketMessage(psVar2,&local_68);
     }
   }
@@ -5532,28 +5546,28 @@ LAB_14152ae78:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_UnbreakAllAssignmentPos(scrContext_t *param_1)
+void __cdecl Scr_UnbreakAllAssignmentPos(scrContext_t *scrContext)
 
 {
   Scr_OpcodeList_s *pSVar1;
-  uchar *puVar2;
+  uchar *codePos;
   
-  if ((param_1->m_debuggerGlob).assignBreakpointSet != false) {
-    pSVar1 = (param_1->m_debuggerGlob).assignHead;
-    (param_1->m_debuggerGlob).assignBreakpointSet = false;
+  if ((scrContext->m_debuggerGlob).assignBreakpointSet != false) {
+    pSVar1 = (scrContext->m_debuggerGlob).assignHead;
+    (scrContext->m_debuggerGlob).assignBreakpointSet = false;
     for (; pSVar1 != (Scr_OpcodeList_s *)0x0; pSVar1 = pSVar1->next) {
-      puVar2 = (uchar *)pSVar1->codePos;
-      if (*puVar2 == 0xa3) {
-        Scr_RemoveBreakpoint(param_1,puVar2);
+      codePos = (uchar *)pSVar1->codePos;
+      if (*codePos == 0xa3) {
+        Scr_RemoveBreakpoint(scrContext,codePos);
       }
       else {
-        if (*puVar2 != 0xa4) {
+        if (*codePos != 0xa4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x13d,
                              ASSERT_TYPE_ASSERT,"( *codePos == OP_manualAndAssignmentBreakpoint )",
                              "%s");
         }
-        *puVar2 = 0xa2;
+        *codePos = 0xa2;
       }
     }
   }
@@ -5570,16 +5584,16 @@ void __cdecl Scr_UnbreakAllAssignmentPos(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_IsVariableBreakpoint(scrContext_t *param_1,uint param_2)
+bool __cdecl Scr_IsVariableBreakpoint(scrContext_t *scrContext,uint id)
 
 {
-  if ((param_1->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
+  if ((scrContext->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1f64,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.variableBreakpoints )","%s");
   }
-  return (param_1->m_debuggerGlob).variableBreakpoints[param_2] !=
-         (Scr_WatchElementDoubleNode_t *)0x0;
+  return (scrContext->m_debuggerGlob).variableBreakpoints[id] != (Scr_WatchElementDoubleNode_t *)0x0
+  ;
 }
 
 
@@ -5593,16 +5607,17 @@ bool __cdecl Scr_IsVariableBreakpoint(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_AddDebugRefCountChildren(scrContext_t *param_1,Scr_WatchElement_s *param_2,ushort *param_3)
+Scr_AddDebugRefCountChildren(scrContext_t *scrContext,Scr_WatchElement_s *element,ushort *refCount)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element_00;
   
-  if ((param_2->valueDefined) && ((param_2->value).type == VAR_BEGIN_REF)) {
-    param_3[(param_2->value).u.uintValue] = param_3[(param_2->value).u.uintValue] + 1;
+  if ((element->valueDefined) && ((element->value).type == VAR_BEGIN_REF)) {
+    refCount[(element->value).u.uintValue] = refCount[(element->value).u.uintValue] + 1;
   }
-  for (pSVar1 = param_2->childHead; pSVar1 != (Scr_WatchElement_s *)0x0; pSVar1 = pSVar1->next) {
-    Scr_AddDebugRefCountChildren(param_1,pSVar1,param_3);
+  for (element_00 = element->childHead; element_00 != (Scr_WatchElement_s *)0x0;
+      element_00 = element_00->next) {
+    Scr_AddDebugRefCountChildren(scrContext,element_00,refCount);
   }
   return;
 }
@@ -5617,18 +5632,18 @@ Scr_AddDebugRefCountChildren(scrContext_t *param_1,Scr_WatchElement_s *param_2,u
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddDebugRefCount(scrContext_t *param_1,ushort *param_2)
+void __cdecl Scr_AddDebugRefCount(scrContext_t *scrContext,ushort *refCount)
 
 {
   Scr_WatchElement_s *pSVar1;
-  Scr_WatchElement_s *pSVar2;
+  Scr_WatchElement_s *element;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1f85,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar1 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
+  pSVar1 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
   do {
     if (pSVar1 == (Scr_WatchElement_s *)0x0) {
       return;
@@ -5639,13 +5654,14 @@ void __cdecl Scr_AddDebugRefCount(scrContext_t *param_1,ushort *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1f8c,
                            ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
       }
-      Scr_AddDebugExprRefCount(param_2,(pSVar1->expr).exprHead);
+      Scr_AddDebugExprRefCount(refCount,(pSVar1->expr).exprHead);
     }
     if ((pSVar1->valueDefined) && ((pSVar1->value).type == VAR_BEGIN_REF)) {
-      param_2[(pSVar1->value).u.uintValue] = param_2[(pSVar1->value).u.uintValue] + 1;
+      refCount[(pSVar1->value).u.uintValue] = refCount[(pSVar1->value).u.uintValue] + 1;
     }
-    for (pSVar2 = pSVar1->childHead; pSVar2 != (Scr_WatchElement_s *)0x0; pSVar2 = pSVar2->next) {
-      Scr_AddDebugRefCountChildren(param_1,pSVar2,param_2);
+    for (element = pSVar1->childHead; element != (Scr_WatchElement_s *)0x0; element = element->next)
+    {
+      Scr_AddDebugRefCountChildren(scrContext,element,refCount);
     }
     pSVar1 = pSVar1->next;
   } while( true );
@@ -5683,37 +5699,37 @@ Scr_WatchElementDoubleNode_t * __cdecl Scr_RefAllocateBreakpoints(void)
 
 bool __cdecl
 Scr_RefAllocateElements
-          (scrContext_t *param_1,Scr_WatchElementDoubleNode_t *param_2,
-          Scr_WatchElementNode_s **param_3)
+          (scrContext_t *scrContext,Scr_WatchElementDoubleNode_t *breakpoints,
+          Scr_WatchElementNode_s **elementNode)
 
 {
   Scr_WatchElementNode_s *pSVar1;
   Scr_WatchElementDoubleNode_t *pSVar2;
   
-  pSVar1 = param_2->list;
-  pSVar2 = param_2;
+  pSVar1 = breakpoints->list;
+  pSVar2 = breakpoints;
   if (pSVar1 != (Scr_WatchElementNode_s *)0x0) {
     do {
-      if (pSVar1->element == (param_1->m_debuggerGlob).currentElement) break;
+      if (pSVar1->element == (scrContext->m_debuggerGlob).currentElement) break;
       pSVar2 = (Scr_WatchElementDoubleNode_t *)&pSVar1->next;
       pSVar1 = pSVar1->next;
     } while (pSVar1 != (Scr_WatchElementNode_s *)0x0);
   }
-  if ((param_1->m_debuggerGlob).add == false) {
+  if ((scrContext->m_debuggerGlob).add == false) {
     pSVar1 = pSVar2->list;
-    *param_3 = pSVar1;
+    *elementNode = pSVar1;
     if (pSVar1 != (Scr_WatchElementNode_s *)0x0) {
-      if (pSVar1->element != (param_1->m_debuggerGlob).currentElement) {
+      if (pSVar1->element != (scrContext->m_debuggerGlob).currentElement) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1fbd,
                            ASSERT_TYPE_ASSERT,
                            "( elementNode->element == scrContext.m_debuggerGlob.currentElement )",
                            "%s");
       }
-      pSVar2->list = (*param_3)->next;
-      (*param_3)->next = param_2->removedList;
-      param_2->removedList = *param_3;
-      if (param_2->list == (Scr_WatchElementNode_s *)0x0) {
+      pSVar2->list = (*elementNode)->next;
+      (*elementNode)->next = breakpoints->removedList;
+      breakpoints->removedList = *elementNode;
+      if (breakpoints->list == (Scr_WatchElementNode_s *)0x0) {
         return true;
       }
     }
@@ -5723,10 +5739,10 @@ Scr_RefAllocateElements
     if (pSVar1 == (Scr_WatchElementNode_s *)0x0) {
       Sys_Error((ObfuscateErrorText)0x144098198);
     }
-    *param_3 = pSVar1;
-    pSVar1->element = (param_1->m_debuggerGlob).currentElement;
-    (*param_3)->next = param_2->list;
-    param_2->list = *param_3;
+    *elementNode = pSVar1;
+    pSVar1->element = (scrContext->m_debuggerGlob).currentElement;
+    (*elementNode)->next = breakpoints->list;
+    breakpoints->list = *elementNode;
   }
   return false;
 }
@@ -5741,51 +5757,51 @@ Scr_RefAllocateElements
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_RefToChildVariable(scrContext_t *param_1,uint param_2)
+bool __cdecl Scr_RefToChildVariable(scrContext_t *scrContext,uint childId)
 
 {
   uint uVar1;
   Scr_WatchElementNode_s *pSVar2;
-  Scr_WatchElementNode_s *pSVar3;
-  bool bVar4;
-  Scr_WatchElementDoubleNode_t *pSVar5;
-  uint uVar6;
+  Scr_WatchElementNode_s *p_addr;
+  bool bVar3;
+  Scr_WatchElementDoubleNode_t *breakpoints;
+  uint uVar4;
   Scr_WatchElementNode_s *local_res18;
   
-  if (param_2 != 0) {
-    uVar1 = (param_1->m_debuggerGlob).removeId;
-    uVar6 = param_1->m_variableListParentSize + param_2;
+  if (childId != 0) {
+    uVar1 = (scrContext->m_debuggerGlob).removeId;
+    uVar4 = scrContext->m_variableListParentSize + childId;
     if (uVar1 != 0) {
-      return uVar1 == uVar6;
+      return uVar1 == uVar4;
     }
-    if ((param_1->m_debuggerGlob).currentElement == (Scr_WatchElement_s *)0x0) {
+    if ((scrContext->m_debuggerGlob).currentElement == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1feb,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->currentElement )","%s");
     }
-    if ((param_1->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
+    if ((scrContext->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1fed,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->variableBreakpoints )","%s");
     }
-    pSVar5 = (param_1->m_debuggerGlob).variableBreakpoints[uVar6];
-    if (pSVar5 == (Scr_WatchElementDoubleNode_t *)0x0) {
-      if ((param_1->m_debuggerGlob).add == false) {
+    breakpoints = (scrContext->m_debuggerGlob).variableBreakpoints[uVar4];
+    if (breakpoints == (Scr_WatchElementDoubleNode_t *)0x0) {
+      if ((scrContext->m_debuggerGlob).add == false) {
         return false;
       }
-      pSVar5 = Scr_RefAllocateBreakpoints();
-      (param_1->m_debuggerGlob).variableBreakpoints[uVar6] = pSVar5;
+      breakpoints = Scr_RefAllocateBreakpoints();
+      (scrContext->m_debuggerGlob).variableBreakpoints[uVar4] = breakpoints;
     }
-    bVar4 = Scr_RefAllocateElements(param_1,pSVar5,&local_res18);
-    if (bVar4) {
-      pSVar3 = pSVar5->removedList;
-      while (pSVar3 != (Scr_WatchElementNode_s *)0x0) {
-        pSVar2 = pSVar3->next;
-        ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar3);
-        pSVar3 = pSVar2;
+    bVar3 = Scr_RefAllocateElements(scrContext,breakpoints,&local_res18);
+    if (bVar3) {
+      p_addr = breakpoints->removedList;
+      while (p_addr != (Scr_WatchElementNode_s *)0x0) {
+        pSVar2 = p_addr->next;
+        ntl::nxheap::free((nxheap *)&s_debuggerHeap,p_addr);
+        p_addr = pSVar2;
       }
-      ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar5);
-      (param_1->m_debuggerGlob).variableBreakpoints[uVar6] = (Scr_WatchElementDoubleNode_t *)0x0;
+      ntl::nxheap::free((nxheap *)&s_debuggerHeap,breakpoints);
+      (scrContext->m_debuggerGlob).variableBreakpoints[uVar4] = (Scr_WatchElementDoubleNode_t *)0x0;
     }
   }
   return false;
@@ -5801,86 +5817,87 @@ bool __cdecl Scr_RefToChildVariable(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_RefToObjectVariable(scrContext_t *param_1,uint param_2)
+bool __cdecl Scr_RefToObjectVariable(scrContext_t *scrContext,uint objectId)
 
 {
   uint uVar1;
   Scr_WatchElementNode_s *pSVar2;
-  Scr_WatchElement_s *pSVar3;
-  Scr_WatchElementNode_s *pSVar4;
-  bool bVar5;
-  int iVar6;
-  Scr_WatchElementDoubleNode_t *pSVar7;
+  Scr_WatchElement_s *element;
+  Scr_WatchElementNode_s *pSVar3;
+  bool bVar4;
+  int iVar5;
+  Scr_WatchElementDoubleNode_t *breakpoints;
   Scr_WatchElementNode_s *local_res18;
   VariableUnion local_38;
   byte local_30;
   
-  if (param_2 != 0) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if (objectId != 0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x200d,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    uVar1 = (param_1->m_debuggerGlob).removeId;
+    uVar1 = (scrContext->m_debuggerGlob).removeId;
     if (uVar1 != 0) {
-      return uVar1 == param_2;
+      return uVar1 == objectId;
     }
-    if ((param_1->m_debuggerGlob).currentElement == (Scr_WatchElement_s *)0x0) {
+    if ((scrContext->m_debuggerGlob).currentElement == (Scr_WatchElement_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2014,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->currentElement )","%s");
     }
-    if ((param_1->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
+    if ((scrContext->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2016,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->variableBreakpoints )","%s");
     }
-    pSVar7 = (param_1->m_debuggerGlob).variableBreakpoints[param_2];
-    if (pSVar7 == (Scr_WatchElementDoubleNode_t *)0x0) {
-      if ((param_1->m_debuggerGlob).add == false) {
+    breakpoints = (scrContext->m_debuggerGlob).variableBreakpoints[objectId];
+    if (breakpoints == (Scr_WatchElementDoubleNode_t *)0x0) {
+      if ((scrContext->m_debuggerGlob).add == false) {
         return false;
       }
-      pSVar7 = Scr_RefAllocateBreakpoints();
-      (param_1->m_debuggerGlob).variableBreakpoints[param_2] = pSVar7;
-      AddRefToObject(param_1,param_2);
+      breakpoints = Scr_RefAllocateBreakpoints();
+      (scrContext->m_debuggerGlob).variableBreakpoints[objectId] = breakpoints;
+      AddRefToObject(scrContext,objectId);
     }
-    bVar5 = Scr_RefAllocateElements(param_1,pSVar7,&local_res18);
-    if (bVar5) {
-      if (((param_1->m_varPub).evaluate != false) &&
-         ((iVar6 = Scr_GetRefCountToObject(param_1,param_2), iVar6 == 0 ||
-          (bVar5 = IsFieldObject(param_1,param_2), !bVar5)))) {
-        for (pSVar2 = pSVar7->removedList; pSVar2 != (Scr_WatchElementNode_s *)0x0;
+    bVar4 = Scr_RefAllocateElements(scrContext,breakpoints,&local_res18);
+    if (bVar4) {
+      if (((scrContext->m_varPub).evaluate != false) &&
+         ((iVar5 = Scr_GetRefCountToObject(scrContext,objectId), iVar5 == 0 ||
+          (bVar4 = IsFieldObject(scrContext,objectId), !bVar4)))) {
+        for (pSVar2 = breakpoints->removedList; pSVar2 != (Scr_WatchElementNode_s *)0x0;
             pSVar2 = pSVar2->next) {
-          (param_1->m_debuggerGlob).removeId = param_2;
-          pSVar3 = pSVar2->element;
-          bVar5 = Scr_RefScriptExpression(param_1,&pSVar3->expr);
-          if (bVar5) {
+          (scrContext->m_debuggerGlob).removeId = objectId;
+          element = pSVar2->element;
+          bVar4 = Scr_RefScriptExpression(scrContext,&element->expr);
+          if (bVar4) {
             Scr_ScriptWatch::EvaluateWatchElementExpression
-                      (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar3,
+                      (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,
                        (VariableValue *)&local_38);
-            if ((param_1->m_varPub).error_message != (char *)0x0) {
-              Scr_ClearErrorMessage(param_1);
+            if ((scrContext->m_varPub).error_message != (char *)0x0) {
+              Scr_ClearErrorMessage(scrContext);
             }
-            RemoveRefToValue(param_1,(uint)local_30,local_38);
+            RemoveRefToValue(scrContext,(uint)local_30,local_38);
           }
-          (param_1->m_debuggerGlob).removeId = 0;
+          (scrContext->m_debuggerGlob).removeId = 0;
         }
       }
-      (param_1->m_varPub).removeId = param_2;
-      RemoveRefToObject(param_1,param_2);
-      bVar5 = (param_1->m_varPub).removeId == 0;
-      if (!bVar5) {
-        (param_1->m_varPub).removeId = 0;
+      (scrContext->m_varPub).removeId = objectId;
+      RemoveRefToObject(scrContext,objectId);
+      bVar4 = (scrContext->m_varPub).removeId == 0;
+      if (!bVar4) {
+        (scrContext->m_varPub).removeId = 0;
       }
-      pSVar2 = pSVar7->removedList;
+      pSVar2 = breakpoints->removedList;
       while (pSVar2 != (Scr_WatchElementNode_s *)0x0) {
-        pSVar4 = pSVar2->next;
+        pSVar3 = pSVar2->next;
         ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar2);
-        pSVar2 = pSVar4;
+        pSVar2 = pSVar3;
       }
-      ntl::nxheap::free((nxheap *)&s_debuggerHeap,pSVar7);
-      (param_1->m_debuggerGlob).variableBreakpoints[param_2] = (Scr_WatchElementDoubleNode_t *)0x0;
-      return bVar5;
+      ntl::nxheap::free((nxheap *)&s_debuggerHeap,breakpoints);
+      (scrContext->m_debuggerGlob).variableBreakpoints[objectId] =
+           (Scr_WatchElementDoubleNode_t *)0x0;
+      return bVar4;
     }
   }
   return false;
@@ -5896,14 +5913,14 @@ bool __cdecl Scr_RefToObjectVariable(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall Scr_ScriptWatch::UpdateBreakpoints(Scr_ScriptWatch *this,bool param_1)
+void __thiscall Scr_ScriptWatch::UpdateBreakpoints(Scr_ScriptWatch *this,bool add)
 
 {
   Scr_WatchElement_s *pSVar1;
-  scrContext_t *psVar2;
-  uchar *puVar3;
-  uchar uVar4;
-  Scr_OpcodeList_s *pSVar5;
+  scrContext_t *scrContext;
+  uchar *codePos;
+  uchar uVar2;
+  Scr_OpcodeList_s *pSVar3;
   
   if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5924,38 +5941,38 @@ void __thiscall Scr_ScriptWatch::UpdateBreakpoints(Scr_ScriptWatch *this,bool pa
       }
       (this->m_pScrContext->m_debuggerGlob).currentElement = pSVar1;
       (this->m_pScrContext->m_debuggerGlob).removeId = 0;
-      (this->m_pScrContext->m_debuggerGlob).add = param_1;
+      (this->m_pScrContext->m_debuggerGlob).add = add;
       if ((pSVar1->valueDefined) && ((pSVar1->value).type == VAR_BEGIN_REF)) {
         Scr_RefToObjectVariable(this->m_pScrContext,(pSVar1->value).u.uintValue);
       }
       Scr_RefScriptExpression(this->m_pScrContext,&pSVar1->expr);
     }
   }
-  if (param_1) {
+  if (add) {
     for (pSVar1 = this->elementHead; pSVar1 != (Scr_WatchElement_s *)0x0; pSVar1 = pSVar1->next) {
       if (pSVar1->breakpointType == '\x01') {
-        psVar2 = this->m_pScrContext;
-        if ((psVar2->m_debuggerGlob).assignBreakpointSet != false) {
+        scrContext = this->m_pScrContext;
+        if ((scrContext->m_debuggerGlob).assignBreakpointSet != false) {
           return;
         }
-        pSVar5 = (psVar2->m_debuggerGlob).assignHead;
-        (psVar2->m_debuggerGlob).assignBreakpointSet = true;
-        (psVar2->m_debuggerGlob).objectId = 0;
-        if (pSVar5 == (Scr_OpcodeList_s *)0x0) {
+        pSVar3 = (scrContext->m_debuggerGlob).assignHead;
+        (scrContext->m_debuggerGlob).assignBreakpointSet = true;
+        (scrContext->m_debuggerGlob).objectId = 0;
+        if (pSVar3 == (Scr_OpcodeList_s *)0x0) {
           return;
         }
         do {
-          puVar3 = (uchar *)pSVar5->codePos;
-          if (*puVar3 == 0xa2) {
-            uVar4 = 0xa4;
+          codePos = (uchar *)pSVar3->codePos;
+          if (*codePos == 0xa2) {
+            uVar2 = 0xa4;
           }
           else {
-            Scr_AddBreakpoint(psVar2,puVar3);
-            uVar4 = 0xa3;
+            Scr_AddBreakpoint(scrContext,codePos);
+            uVar2 = 0xa3;
           }
-          *puVar3 = uVar4;
-          pSVar5 = pSVar5->next;
-        } while (pSVar5 != (Scr_OpcodeList_s *)0x0);
+          *codePos = uVar2;
+          pSVar3 = pSVar3->next;
+        } while (pSVar3 != (Scr_OpcodeList_s *)0x0);
         return;
       }
     }
@@ -5976,23 +5993,23 @@ void __thiscall Scr_ScriptWatch::UpdateBreakpoints(Scr_ScriptWatch *this,bool pa
 
 Scr_WatchElement_s * __thiscall
 Scr_ScriptWatch::AddBreakpoint
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,_ScriptBreakpointType param_2)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,_ScriptBreakpointType type)
 
 {
   Scr_WatchElement_s *pSVar1;
   
-  if (param_1->breakpointType == param_2) {
+  if (element->breakpointType == type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2088,
                        ASSERT_TYPE_ASSERT,"( element->breakpointType != type )","%s");
   }
-  if (param_1->parent != (Scr_WatchElement_s *)0x0) {
-    pSVar1 = CloneElement(this,param_1);
-    pSVar1->breakpointType = (uchar)param_2;
+  if (element->parent != (Scr_WatchElement_s *)0x0) {
+    pSVar1 = CloneElement(this,element);
+    pSVar1->breakpointType = (uchar)type;
     return pSVar1;
   }
-  param_1->breakpointType = (uchar)param_2;
-  return param_1;
+  element->breakpointType = (uchar)type;
+  return element;
 }
 
 
@@ -6006,25 +6023,25 @@ Scr_ScriptWatch::AddBreakpoint
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 Scr_WatchElement_s * __thiscall
-Scr_ScriptWatch::RemoveBreakpoint(Scr_ScriptWatch *this,Scr_WatchElement_s *param_1)
+Scr_ScriptWatch::RemoveBreakpoint(Scr_ScriptWatch *this,Scr_WatchElement_s *element)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  if (param_1->breakpointType == '\0') {
+  if (element->breakpointType == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x209a,
                        ASSERT_TYPE_ASSERT,
                        "( element->breakpointType != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE )",
                        "%s");
   }
-  param_1->breakpointType = '\0';
-  psVar1 = this->m_pScrContext;
-  if (param_1->valueDefined) {
-    param_1->field_0x87 = param_1->field_0x87 & 0xef;
-    RemoveRefToValue(psVar1,(uint)(param_1->value).type,(param_1->value).u);
+  element->breakpointType = '\0';
+  scrContext = this->m_pScrContext;
+  if (element->valueDefined) {
+    element->field_0x87 = element->field_0x87 & 0xef;
+    RemoveRefToValue(scrContext,(uint)(element->value).type,(element->value).u);
   }
-  return param_1;
+  return element;
 }
 
 
@@ -6039,29 +6056,29 @@ Scr_ScriptWatch::RemoveBreakpoint(Scr_ScriptWatch *this,Scr_WatchElement_s *para
 
 void __thiscall
 Scr_ScriptWatch::ToggleWatchElementBreakpoint
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,_ScriptBreakpointType param_2)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,_ScriptBreakpointType type)
 
 {
   Scr_WatchElement_s *pSVar1;
   Scr_WatchElement_s *pSVar2;
   
-  if (param_1->breakpointType == param_2) {
-    param_1 = RemoveBreakpoint(this,param_1);
-    Scr_FreeDebugExpr(this->m_pScrContext,&param_1->expr);
-    Scr_CompileText(this->m_pScrContext,param_1->refText,&param_1->expr);
+  if (element->breakpointType == type) {
+    element = RemoveBreakpoint(this,element);
+    Scr_FreeDebugExpr(this->m_pScrContext,&element->expr);
+    Scr_CompileText(this->m_pScrContext,element->refText,&element->expr);
   }
   else {
-    if (param_1->parent != (Scr_WatchElement_s *)0x0) {
-      param_1 = CloneElement(this,param_1);
+    if (element->parent != (Scr_WatchElement_s *)0x0) {
+      element = CloneElement(this,element);
     }
-    param_1->breakpointType = (uchar)param_2;
+    element->breakpointType = (uchar)type;
   }
-  pSVar2 = param_1->parent;
+  pSVar2 = element->parent;
   while (pSVar1 = pSVar2, pSVar1 != (Scr_WatchElement_s *)0x0) {
-    param_1 = pSVar1;
+    element = pSVar1;
     pSVar2 = pSVar1->parent;
   }
-  EvaluateWatchElement(this,param_1);
+  EvaluateWatchElement(this,element);
   return;
 }
 
@@ -6077,7 +6094,7 @@ Scr_ScriptWatch::ToggleWatchElementBreakpoint
 
 void __thiscall
 Scr_ScriptWatch::ToggleBreakpointInternal
-          (Scr_ScriptWatch *this,Scr_WatchElement_s *param_1,_ScriptBreakpointType param_2)
+          (Scr_ScriptWatch *this,Scr_WatchElement_s *element,_ScriptBreakpointType type)
 
 {
   uchar uVar1;
@@ -6090,7 +6107,7 @@ Scr_ScriptWatch::ToggleBreakpointInternal
   _DebugMessage local_58;
   _ScrToggleWatchBreakpointReply local_30;
   
-  if (!param_1->threadList && !param_1->endonList) {
+  if (!element->threadList && !element->endonList) {
     if (this->m_pScrContext == (scrContext_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x20d3,
@@ -6101,50 +6118,50 @@ Scr_ScriptWatch::ToggleBreakpointInternal
       _DebugMessage::_DebugMessage(&local_58);
       _ScrToggleWatchBreakpointReply::_ScrToggleWatchBreakpointReply(&local_30);
       local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
-      local_30.element = (int)param_1->id;
+      local_30.element = (int)element->id;
       local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_TOGGLE_WATCH_BREAKPOINT_REPLY;
       local_30.has_element = 1;
       local_30.has_type = 1;
-      local_30.type = param_2;
+      local_30.type = type;
       Sys_WriteDebugSocketMessage(this->m_pScrContext,&local_58);
     }
-    pSVar2 = param_1->breakpoint;
+    pSVar2 = element->breakpoint;
     if (pSVar2 == (Scr_Breakpoint *)0x0) {
-      if (1 < param_2 - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL) {
-        if (param_1->breakpointType == param_2) {
-          param_1 = RemoveBreakpoint(this,param_1);
-          Scr_FreeDebugExpr(this->m_pScrContext,&param_1->expr);
-          Scr_CompileText(this->m_pScrContext,param_1->refText,&param_1->expr);
+      if (1 < type - SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL) {
+        if (element->breakpointType == type) {
+          element = RemoveBreakpoint(this,element);
+          Scr_FreeDebugExpr(this->m_pScrContext,&element->expr);
+          Scr_CompileText(this->m_pScrContext,element->refText,&element->expr);
         }
         else {
-          if (param_1->parent != (Scr_WatchElement_s *)0x0) {
-            param_1 = CloneElement(this,param_1);
+          if (element->parent != (Scr_WatchElement_s *)0x0) {
+            element = CloneElement(this,element);
           }
-          param_1->breakpointType = (uchar)param_2;
+          element->breakpointType = (uchar)type;
         }
-        pSVar5 = param_1->parent;
+        pSVar5 = element->parent;
         while (pSVar4 = pSVar5, pSVar4 != (Scr_WatchElement_s *)0x0) {
-          param_1 = pSVar4;
+          element = pSVar4;
           pSVar5 = pSVar4->parent;
         }
-        EvaluateWatchElement(this,param_1);
+        EvaluateWatchElement(this,element);
       }
     }
     else {
-      uVar1 = param_1->breakpointType;
+      uVar1 = element->breakpointType;
       if (uVar1 == '\x04') {
-        if (param_2 == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NORMAL) {
-          param_1->breakpointType = '\x05';
+        if (type == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NORMAL) {
+          element->breakpointType = '\x05';
           return;
         }
-        bVar7 = param_2 == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_DISABLED;
+        bVar7 = type == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_DISABLED;
       }
       else {
         if (uVar1 == '\x06') {
-          if (param_2 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_DISABLED) {
+          if (type != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_DISABLED) {
             return;
           }
-          param_1->breakpointType = '\a';
+          element->breakpointType = '\a';
           pSVar3 = (this->m_pScrContext->m_vmDebugPub).m_pFuncTable;
           iVar6 = Scr_GetFuncTableIndex(this->m_pScrContext,pSVar2->builtinIndex);
           pSVar3 = pSVar3 + iVar6;
@@ -6152,10 +6169,10 @@ Scr_ScriptWatch::ToggleBreakpointInternal
           return;
         }
         if (uVar1 == '\a') {
-          if (param_2 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL) {
+          if (type != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_BUILTIN_NORMAL) {
             return;
           }
-          param_1->breakpointType = '\x06';
+          element->breakpointType = '\x06';
           pSVar3 = (this->m_pScrContext->m_vmDebugPub).m_pFuncTable;
           iVar6 = Scr_GetFuncTableIndex(this->m_pScrContext,pSVar2->builtinIndex);
           pSVar3 = pSVar3 + iVar6;
@@ -6169,14 +6186,14 @@ Scr_ScriptWatch::ToggleBreakpointInternal
                              "( ( element->breakpointType == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_LINE_NORMAL ) )"
                              ,"%s\n\t( element->breakpointType ) = %i");
         }
-        if (param_2 == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_DISABLED) {
-          param_1->breakpointType = '\x04';
+        if (type == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_DISABLED) {
+          element->breakpointType = '\x04';
           return;
         }
-        bVar7 = param_2 == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NORMAL;
+        bVar7 = type == SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NORMAL;
       }
       if (bVar7) {
-        DeleteElementInternal(this,param_1);
+        DeleteElementInternal(this,element);
       }
     }
   }
@@ -6195,20 +6212,20 @@ Scr_ScriptWatch::ToggleBreakpointInternal
 
 void __cdecl
 Scr_ToggleWatchElementBreakpointRemote<_ScrToggleWatchBreakpoint>
-          (scrContext_t *param_1,_ScrToggleWatchBreakpoint *param_2)
+          (scrContext_t *scrContext,_ScrToggleWatchBreakpoint *request)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x214c,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar1 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar1 != (Scr_WatchElement_s *)0x0) {
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
     Scr_ScriptWatch::ToggleBreakpointInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar1,param_2->type);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,request->type);
   }
   return;
 }
@@ -6225,20 +6242,20 @@ Scr_ToggleWatchElementBreakpointRemote<_ScrToggleWatchBreakpoint>
 
 void __cdecl
 Scr_ToggleWatchElementBreakpointRemote<_ScrToggleWatchBreakpointReply>
-          (scrContext_t *param_1,_ScrToggleWatchBreakpointReply *param_2)
+          (scrContext_t *scrContext,_ScrToggleWatchBreakpointReply *request)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x214c,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  pSVar1 = Scr_GetElementFromId(param_1,param_2->element);
-  if (pSVar1 != (Scr_WatchElement_s *)0x0) {
+  element = Scr_GetElementFromId(scrContext,request->element);
+  if (element != (Scr_WatchElement_s *)0x0) {
     Scr_ScriptWatch::ToggleBreakpointInternal
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar1,param_2->type);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,element,request->type);
   }
   return;
 }
@@ -6319,31 +6336,32 @@ void __thiscall Scr_ScriptWatch::SortHitBreakpointsTop(Scr_ScriptWatch *this)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitDebuggerMain(scrContext_t *param_1)
+void __cdecl Scr_InitDebuggerMain(scrContext_t *scrContext)
 
 {
   Scr_WatchElementDoubleNode_t **_Dst;
   uint uVar1;
   uint uVar2;
-  ulong64 _Size;
+  ulong64 size;
   longlong lVar3;
   bool bVar4;
   buffer_memory_block<char> local_28;
   
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_debuggerGlob).debugger_inited_main != false) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_debuggerGlob).debugger_inited_main != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x231e,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->debugger_inited_main )","%s");
     }
-    _Size = (ulonglong)(param_1->m_variableListChildSize + param_1->m_variableListParentSize) << 3;
-    _Dst = Mem_HunkDebug_AllocAligned(_Size,8,"scrContext.m_debuggerGlob.variableBreakpoints");
-    (param_1->m_debuggerGlob).variableBreakpoints = _Dst;
-    memset(_Dst,0,_Size);
+    size = (ulonglong)(scrContext->m_variableListChildSize + scrContext->m_variableListParentSize)
+           << 3;
+    _Dst = Mem_HunkDebug_AllocAligned(size,8,"scrContext.m_debuggerGlob.variableBreakpoints");
+    (scrContext->m_debuggerGlob).variableBreakpoints = _Dst;
+    memset(_Dst,0,size);
     bVar4 = s_debuggerHeapMem != (void *)0x0;
-    (param_1->m_debuggerGlob).assignHead = (Scr_OpcodeList_s *)0x0;
-    (param_1->m_debuggerGlob).assignHeadCodePos = (char *)0x0;
-    (param_1->m_debuggerGlob).disableBreakpoints = false;
+    (scrContext->m_debuggerGlob).assignHead = (Scr_OpcodeList_s *)0x0;
+    (scrContext->m_debuggerGlob).assignHeadCodePos = (char *)0x0;
+    (scrContext->m_debuggerGlob).disableBreakpoints = false;
     if (bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x233b,
@@ -6355,7 +6373,7 @@ void __cdecl Scr_InitDebuggerMain(scrContext_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x233e,
                          ASSERT_TYPE_ASSERT,"(s_debuggerHeapMem)","%s");
     }
-    s_debuggerHeapMemInstance = param_1->m_Instance;
+    s_debuggerHeapMemInstance = scrContext->m_Instance;
     if (s_debuggerHeapMem == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
@@ -6414,23 +6432,23 @@ void __cdecl Scr_InitDebuggerMain(scrContext_t *param_1)
     }
     ntl::nxheap::init((nxheap *)&s_debuggerHeap,(nxheap_region *)&s_debuggerHeap._padding_,
                       DIR_BOTTOM_UP);
-    memset((param_1->m_debuggerGlob).m_debugCallStack,0,
-           (ulonglong)param_1->m_variableListParentSize << 2);
+    memset((scrContext->m_debuggerGlob).m_debugCallStack,0,
+           (ulonglong)scrContext->m_variableListParentSize << 2);
     uVar1 = 2;
-    uVar2 = param_1->m_variableListParentSize - 1;
+    uVar2 = scrContext->m_variableListParentSize - 1;
     lVar3 = 8;
     if (2 < uVar2) {
       do {
         uVar1 = uVar1 + 1;
-        *(uint *)((longlong)&((param_1->m_debuggerGlob).m_debugCallStackEntry2)->next + lVar3) =
+        *(uint *)((longlong)&((scrContext->m_debuggerGlob).m_debugCallStackEntry2)->next + lVar3) =
              uVar1;
         lVar3 = lVar3 + 4;
       } while (uVar1 < uVar2);
     }
-    (param_1->m_debuggerGlob).m_debugCallStackEntry2[uVar2].next = 0;
-    (param_1->m_debuggerGlob).m_freeDebugCallStack = 2;
-    (param_1->m_debuggerGlob).m_lastKeepAliveTime = 0;
-    (param_1->m_debuggerGlob).debugger_inited_main = true;
+    (scrContext->m_debuggerGlob).m_debugCallStackEntry2[uVar2].next = 0;
+    (scrContext->m_debuggerGlob).m_freeDebugCallStack = 2;
+    (scrContext->m_debuggerGlob).m_lastKeepAliveTime = 0;
+    (scrContext->m_debuggerGlob).debugger_inited_main = true;
   }
   return;
 }
@@ -6449,22 +6467,22 @@ void __cdecl Scr_InitDebuggerMain(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownDebuggerMain(scrContext_t *param_1)
+void __cdecl Scr_ShutdownDebuggerMain(scrContext_t *scrContext)
 
 {
   Scr_OpcodeList_s *pSVar1;
-  Scr_OpcodeList_s *pSVar2;
-  uint uVar3;
-  Scr_WatchElementDoubleNode_t **ppSVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  bool bVar7;
+  Scr_OpcodeList_s *__formal;
+  uint uVar2;
+  Scr_WatchElementDoubleNode_t **__formal_00;
+  ulonglong uVar3;
+  longlong lVar4;
+  bool bVar5;
   
-  if (((param_1->m_varPub).developer != false) &&
-     ((param_1->m_debuggerGlob).debugger_inited_main != false)) {
-    bVar7 = s_debuggerHeapMem == (void *)0x0;
-    (param_1->m_debuggerGlob).debugger_inited_main = false;
-    if (bVar7) {
+  if (((scrContext->m_varPub).developer != false) &&
+     ((scrContext->m_debuggerGlob).debugger_inited_main != false)) {
+    bVar5 = s_debuggerHeapMem == (void *)0x0;
+    (scrContext->m_debuggerGlob).debugger_inited_main = false;
+    if (bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2368,
                          ASSERT_TYPE_ASSERT,"(s_debuggerHeapMem)","%s");
@@ -6487,34 +6505,35 @@ void __cdecl Scr_ShutdownDebuggerMain(scrContext_t *param_1)
     s_debuggerHeap.m_allocator.m_data.m_buffer = (char *)0x0;
     s_debuggerHeap.m_allocator.m_data.m_size = 0;
     Mem_HunkDebug_Free(s_debuggerHeapMem);
-    ppSVar4 = (param_1->m_debuggerGlob).variableBreakpoints;
+    __formal_00 = (scrContext->m_debuggerGlob).variableBreakpoints;
     s_debuggerHeapMem = (void *)0x0;
-    if (ppSVar4 != (Scr_WatchElementDoubleNode_t **)0x0) {
-      uVar3 = param_1->m_variableListChildSize + param_1->m_variableListParentSize;
-      if (uVar3 != 0) {
-        lVar6 = 0;
-        uVar5 = (ulonglong)uVar3;
+    if (__formal_00 != (Scr_WatchElementDoubleNode_t **)0x0) {
+      uVar2 = scrContext->m_variableListChildSize + scrContext->m_variableListParentSize;
+      if (uVar2 != 0) {
+        lVar4 = 0;
+        uVar3 = (ulonglong)uVar2;
         do {
-          if (*(longlong *)(lVar6 + (longlong)(param_1->m_debuggerGlob).variableBreakpoints) != 0) {
+          if (*(longlong *)(lVar4 + (longlong)(scrContext->m_debuggerGlob).variableBreakpoints) != 0
+             ) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                0x237e,ASSERT_TYPE_ASSERT,
                                "( !pScrDebuggerGlob->variableBreakpoints[breakpointIndex] )","%s");
           }
-          lVar6 = lVar6 + 8;
-          uVar5 = uVar5 - 1;
-        } while (uVar5 != 0);
-        ppSVar4 = (param_1->m_debuggerGlob).variableBreakpoints;
+          lVar4 = lVar4 + 8;
+          uVar3 = uVar3 - 1;
+        } while (uVar3 != 0);
+        __formal_00 = (scrContext->m_debuggerGlob).variableBreakpoints;
       }
-      Mem_HunkDebug_Free(ppSVar4);
-      (param_1->m_debuggerGlob).variableBreakpoints = (Scr_WatchElementDoubleNode_t **)0x0;
+      Mem_HunkDebug_Free(__formal_00);
+      (scrContext->m_debuggerGlob).variableBreakpoints = (Scr_WatchElementDoubleNode_t **)0x0;
     }
-    pSVar1 = (param_1->m_debuggerGlob).assignHead;
+    pSVar1 = (scrContext->m_debuggerGlob).assignHead;
     while (pSVar1 != (Scr_OpcodeList_s *)0x0) {
-      pSVar2 = (param_1->m_debuggerGlob).assignHead;
-      pSVar1 = pSVar2->next;
-      Mem_HunkDebug_Free(pSVar2);
-      (param_1->m_debuggerGlob).assignHead = pSVar1;
+      __formal = (scrContext->m_debuggerGlob).assignHead;
+      pSVar1 = __formal->next;
+      Mem_HunkDebug_Free(__formal);
+      (scrContext->m_debuggerGlob).assignHead = pSVar1;
     }
   }
   return;
@@ -6530,34 +6549,35 @@ void __cdecl Scr_ShutdownDebuggerMain(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitDebugger(scrContext_t *param_1,ScrThreadMode param_2)
+void __cdecl Scr_InitDebugger(scrContext_t *scrContext,ScrThreadMode threadMode)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
   char *_Dst;
   
-  if (((param_1->m_varPub).developer != false) && ((param_1->m_compilePub).script_loading != false))
-  {
-    if ((param_1->m_debuggerGlob).debugger_inited != false) {
+  if (((scrContext->m_varPub).developer != false) &&
+     ((scrContext->m_compilePub).script_loading != false)) {
+    if ((scrContext->m_debuggerGlob).debugger_inited != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2399,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->debugger_inited )","%s");
     }
-    _Dst = Mem_HunkDebug_Alloc((ulonglong)(param_1->m_compilePub).programLen,
+    _Dst = Mem_HunkDebug_Alloc((ulonglong)(scrContext->m_compilePub).programLen,
                                "scrContext.m_debuggerGlob.breakpoints");
-    (param_1->m_debuggerGlob).breakpoints = _Dst;
-    memset(_Dst,0x9a,(ulonglong)(param_1->m_compilePub).programLen);
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    (scrContext->m_debuggerGlob).breakpoints = _Dst;
+    memset(_Dst,0x9a,(ulonglong)(scrContext->m_compilePub).programLen);
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x23a8,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    Scr_ScriptList::Init(&((param_1->m_debuggerGlob).m_pDynamic)->scriptList,param_1,param_2);
-    psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
-    *(scrContext_t **)&(psVar1->openScriptList).field_0x8 = param_1;
+    Scr_ScriptList::Init
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptList,scrContext,threadMode);
+    psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
+    *(scrContext_t **)&(psVar1->openScriptList).field_0x8 = scrContext;
     *(undefined4 *)&(psVar1->openScriptList).field_0x4 = 0;
     *(undefined8 *)&(psVar1->openScriptList).field_0x10 = 0;
-    (param_1->m_debuggerGlob).debugger_inited = true;
+    (scrContext->m_debuggerGlob).debugger_inited = true;
   }
   return;
 }
@@ -6572,61 +6592,61 @@ void __cdecl Scr_InitDebugger(scrContext_t *param_1,ScrThreadMode param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownDebugger(scrContext_t *param_1)
+void __cdecl Scr_ShutdownDebugger(scrContext_t *scrContext)
 
 {
   void *pvVar1;
-  char *pcVar2;
-  scrDebuggerGlobDynamic_t *psVar3;
-  int iVar4;
-  longlong lVar5;
+  char *__formal;
+  scrDebuggerGlobDynamic_t *psVar2;
+  int iVar3;
+  longlong lVar4;
   
-  if (((param_1->m_varPub).developer != false) &&
-     ((param_1->m_debuggerGlob).debugger_inited != false)) {
-    (param_1->m_debuggerGlob).debugger_inited = false;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if (((scrContext->m_varPub).developer != false) &&
+     ((scrContext->m_debuggerGlob).debugger_inited != false)) {
+    (scrContext->m_debuggerGlob).debugger_inited = false;
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x23bb,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    psVar3 = (param_1->m_debuggerGlob).m_pDynamic;
-    pvVar1 = *(void **)&(psVar3->openScriptList).field_0x10;
+    psVar2 = (scrContext->m_debuggerGlob).m_pDynamic;
+    pvVar1 = *(void **)&(psVar2->openScriptList).field_0x10;
     if (pvVar1 != (void *)0x0) {
       ntl::nxheap::free((nxheap *)&s_debuggerHeap,pvVar1);
-      *(undefined8 *)&(psVar3->openScriptList).field_0x10 = 0;
-      psVar3 = (param_1->m_debuggerGlob).m_pDynamic;
+      *(undefined8 *)&(psVar2->openScriptList).field_0x10 = 0;
+      psVar2 = (scrContext->m_debuggerGlob).m_pDynamic;
     }
-    if (*(longlong *)&(psVar3->scriptList).field_0x8 == 0) {
+    if (*(longlong *)&(psVar2->scriptList).field_0x8 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xba2,
                          ASSERT_TYPE_ASSERT,"( m_pScrContext )","%s");
     }
-    if (*(longlong *)(*(longlong *)&(psVar3->scriptList).field_0x8 + 0x1bd0) == 0) {
+    if (*(longlong *)(*(longlong *)&(psVar2->scriptList).field_0x8 + 0x1bd0) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0xba3,
                          ASSERT_TYPE_ASSERT,"( m_pScrContext->m_debuggerGlob.colBuf )","%s");
     }
-    Mem_HunkDebug_Free(*(void **)(*(longlong *)&(psVar3->scriptList).field_0x8 + 0x1bd0));
-    iVar4 = 0;
-    if (0 < *(int *)&(psVar3->scriptList).field_0x4) {
-      lVar5 = 0;
+    Mem_HunkDebug_Free(*(void **)(*(longlong *)&(psVar2->scriptList).field_0x8 + 0x1bd0));
+    iVar3 = 0;
+    if (0 < *(int *)&(psVar2->scriptList).field_0x4) {
+      lVar4 = 0;
       do {
-        Mem_HunkDebug_Free(*(void **)(lVar5 + *(longlong *)&(psVar3->scriptList).field_0x10));
-        iVar4 = iVar4 + 1;
-        lVar5 = lVar5 + 8;
-      } while (iVar4 < *(int *)&(psVar3->scriptList).field_0x4);
+        Mem_HunkDebug_Free(*(void **)(lVar4 + *(longlong *)&(psVar2->scriptList).field_0x10));
+        iVar3 = iVar3 + 1;
+        lVar4 = lVar4 + 8;
+      } while (iVar3 < *(int *)&(psVar2->scriptList).field_0x4);
     }
-    pvVar1 = *(void **)&(psVar3->scriptList).field_0x10;
+    pvVar1 = *(void **)&(psVar2->scriptList).field_0x10;
     if (pvVar1 != (void *)0x0) {
       ntl::nxheap::free((nxheap *)&s_debuggerHeap,pvVar1);
-      *(undefined8 *)&(psVar3->scriptList).field_0x10 = 0;
+      *(undefined8 *)&(psVar2->scriptList).field_0x10 = 0;
     }
-    pcVar2 = (param_1->m_debuggerGlob).breakpoints;
-    if (pcVar2 != (char *)0x0) {
-      Mem_HunkDebug_Free(pcVar2);
-      (param_1->m_debuggerGlob).breakpoints = (char *)0x0;
+    __formal = (scrContext->m_debuggerGlob).breakpoints;
+    if (__formal != (char *)0x0) {
+      Mem_HunkDebug_Free(__formal);
+      (scrContext->m_debuggerGlob).breakpoints = (char *)0x0;
     }
-    (param_1->m_debuggerGlob).debugger_inited = false;
+    (scrContext->m_debuggerGlob).debugger_inited = false;
   }
   return;
 }
@@ -6641,25 +6661,25 @@ void __cdecl Scr_ShutdownDebugger(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RestartDebuggerRemote(scrContext_t *param_1)
+void __cdecl Scr_RestartDebuggerRemote(scrContext_t *scrContext)
 
 {
   int iVar1;
   _DebugMessage local_48;
   _ScrRestart local_20;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x23d2,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  iVar1 = Sys_IsRemoteDebugServer(param_1);
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar1 != 0) {
     _DebugMessage::_DebugMessage(&local_48);
     _ScrRestart::_ScrRestart(&local_20);
     local_48.field2_0x20.scrreadfile = (_ScrReadFile *)&local_20;
     local_48.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_RESTART;
-    Sys_WriteDebugSocketMessage(param_1,&local_48);
+    Sys_WriteDebugSocketMessage(scrContext,&local_48);
   }
   return;
 }
@@ -6674,7 +6694,7 @@ void __cdecl Scr_RestartDebuggerRemote(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_InitDebuggerSystem(scrContext_t *param_1,ScrThreadMode param_2)
+void __cdecl Scr_InitDebuggerSystem(scrContext_t *scrContext,ScrThreadMode threadMode)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
@@ -6684,75 +6704,76 @@ void __cdecl Scr_InitDebuggerSystem(scrContext_t *param_1,ScrThreadMode param_2)
   Scr_Breakpoint *pSVar5;
   longlong lVar6;
   
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_debuggerGlob).debugger_inited_system != false) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_debuggerGlob).debugger_inited_system != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x23e5,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->debugger_inited_system )","%s");
     }
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x23e6,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    ppSVar4 = &(param_1->m_debuggerGlob).m_breakpoints[0].next;
+    ppSVar4 = &(scrContext->m_debuggerGlob).m_breakpoints[0].next;
     lVar6 = 0x7f;
-    pSVar5 = (param_1->m_debuggerGlob).m_breakpoints;
+    pSVar5 = (scrContext->m_debuggerGlob).m_breakpoints;
     do {
       pSVar5 = pSVar5 + 1;
       *ppSVar4 = pSVar5;
       ppSVar4 = ppSVar4 + 6;
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    if ((param_1->m_debuggerGlob).m_breakpoints[0x7f].next != (Scr_Breakpoint *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_breakpoints[0x7f].next != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x14a,
                          ASSERT_TYPE_ASSERT,
                          "( !scrContext.m_debuggerGlob.m_breakpoints[128 - 1].next )","%s");
     }
-    (param_1->m_debuggerGlob).m_breakpointsHead = (param_1->m_debuggerGlob).m_breakpoints;
-    (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
-    (param_1->m_debuggerGlob).killThreadCodePos = (char *)0x0;
-    (param_1->m_debuggerGlob).breakpointCount = 0;
-    if ((param_1->m_varPub).evaluate != false) {
+    (scrContext->m_debuggerGlob).m_breakpointsHead = (scrContext->m_debuggerGlob).m_breakpoints;
+    (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
+    (scrContext->m_debuggerGlob).killThreadCodePos = (char *)0x0;
+    (scrContext->m_debuggerGlob).breakpointCount = 0;
+    if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x23f5,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
     }
-    (param_1->m_varPub).evaluate = true;
-    (param_1->m_debuggerGlob).assignBreakpointSet = false;
-    (param_1->m_debuggerGlob).breakpointPos.bufferIndex = 0xfffe;
-    (param_1->m_debuggerGlob).atBreakpoint = false;
-    (param_1->m_debuggerGlob).run_debugger = false;
+    (scrContext->m_varPub).evaluate = true;
+    (scrContext->m_debuggerGlob).assignBreakpointSet = false;
+    (scrContext->m_debuggerGlob).breakpointPos.bufferIndex = 0xfffe;
+    (scrContext->m_debuggerGlob).atBreakpoint = false;
+    (scrContext->m_debuggerGlob).run_debugger = false;
     Mem_Ownership_AllocAcquire(GLOBAL_DEBUG);
     Mem_Ownership_AllocAcquire(SCRIPT_TEMP);
-    psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
-    (psVar1->scriptWatch).m_pScrContext = param_1;
+    psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
+    (psVar1->scriptWatch).m_pScrContext = scrContext;
     (psVar1->scriptWatch).elementHead = (Scr_WatchElement_s *)0x0;
     (psVar1->scriptWatch).elementId = 0;
     (psVar1->scriptWatch).localId = 0;
-    if ((param_1->m_varPub).evaluate == false) {
+    if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2411,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
     }
-    (param_1->m_varPub).evaluate = false;
+    (scrContext->m_varPub).evaluate = false;
     Mem_Ownership_AllocRelease(SCRIPT_TEMP);
     Mem_Ownership_AllocRelease(GLOBAL_DEBUG);
-    (param_1->m_debuggerGlob).debugger_inited_system = true;
-    iVar2 = Sys_IsRemoteDebugServer(param_1);
+    (scrContext->m_debuggerGlob).debugger_inited_system = true;
+    iVar2 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar2 != 0) {
-      iVar2 = Scr_SendSourceNames(param_1);
-      iVar3 = Sys_IsRemoteDebugServer(param_1);
+      iVar2 = Scr_SendSourceNames(scrContext);
+      iVar3 = Sys_IsRemoteDebugServer(scrContext);
       if (iVar3 != 0) {
         if (iVar2 == 0) {
           return;
         }
-        Scr_RunDebugger(param_1);
+        Scr_RunDebugger(scrContext);
         return;
       }
     }
-    Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
+    Scr_ScriptWatch::UpdateBreakpoints(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true)
+    ;
   }
   return;
 }
@@ -6767,44 +6788,44 @@ void __cdecl Scr_InitDebuggerSystem(scrContext_t *param_1,ScrThreadMode param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownDebuggerSystem(scrContext_t *param_1,int param_2)
+void __cdecl Scr_ShutdownDebuggerSystem(scrContext_t *scrContext,int restart)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
   Scr_WatchElement_s *pSVar2;
-  Scr_WatchElement_s *pSVar3;
-  uchar *puVar4;
+  Scr_WatchElement_s *element;
+  uchar *puVar3;
   
-  if (((param_1->m_varPub).developer != false) &&
-     ((param_1->m_debuggerGlob).debugger_inited_system != false)) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if (((scrContext->m_varPub).developer != false) &&
+     ((scrContext->m_debuggerGlob).debugger_inited_system != false)) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x247b,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    (param_1->m_debuggerGlob).debugger_inited_system = false;
-    (param_1->m_varPub).evaluate = false;
-    psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
+    (scrContext->m_debuggerGlob).debugger_inited_system = false;
+    (scrContext->m_varPub).evaluate = false;
+    psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
     Scr_ScriptWatch::UpdateBreakpoints(&psVar1->scriptWatch,false);
     Scr_UnbreakAllAssignmentPos((psVar1->scriptWatch).m_pScrContext);
     pSVar2 = (psVar1->scriptWatch).elementHead;
     while (pSVar2 != (Scr_WatchElement_s *)0x0) {
-      pSVar3 = (psVar1->scriptWatch).elementHead;
-      pSVar2 = pSVar3->next;
-      Scr_ScriptWatch::FreeWatchElement(&psVar1->scriptWatch,pSVar3);
+      element = (psVar1->scriptWatch).elementHead;
+      pSVar2 = element->next;
+      Scr_ScriptWatch::FreeWatchElement(&psVar1->scriptWatch,element);
       (psVar1->scriptWatch).elementHead = pSVar2;
     }
-    puVar4 = (uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos;
-    if (puVar4 != (uchar *)0x0) {
-      Scr_RemoveManualBreakpoint(param_1,puVar4);
-      (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
+    puVar3 = (uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos;
+    if (puVar3 != (uchar *)0x0) {
+      Scr_RemoveManualBreakpoint(scrContext,puVar3);
+      (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
     }
-    puVar4 = (uchar *)(param_1->m_debuggerGlob).killThreadCodePos;
-    if (puVar4 != (uchar *)0x0) {
-      Scr_RemoveManualBreakpoint(param_1,puVar4);
-      (param_1->m_debuggerGlob).killThreadCodePos = (char *)0x0;
+    puVar3 = (uchar *)(scrContext->m_debuggerGlob).killThreadCodePos;
+    if (puVar3 != (uchar *)0x0) {
+      Scr_RemoveManualBreakpoint(scrContext,puVar3);
+      (scrContext->m_debuggerGlob).killThreadCodePos = (char *)0x0;
     }
-    if ((param_1->m_debuggerGlob).breakpointCount != 0) {
+    if ((scrContext->m_debuggerGlob).breakpointCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x248f,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->breakpointCount )","%s");
@@ -6823,58 +6844,58 @@ void __cdecl Scr_ShutdownDebuggerSystem(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ConnectRemote(scrContext_t *param_1)
+void __cdecl Scr_ConnectRemote(scrContext_t *scrContext)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
   Scr_WatchElement_s *pSVar2;
-  Scr_WatchElement_s *pSVar3;
-  uchar *puVar4;
-  bool bVar5;
+  Scr_WatchElement_s *element;
+  uchar *puVar3;
+  bool bVar4;
   
-  bVar5 = Sys_StartRemoteDebugServer(param_1);
-  if ((bVar5) && ((param_1->m_debuggerGlob).debugger_inited_system != false)) {
-    if ((param_1->m_varPub).evaluate != false) {
+  bVar4 = Sys_StartRemoteDebugServer(scrContext);
+  if ((bVar4) && ((scrContext->m_debuggerGlob).debugger_inited_system != false)) {
+    if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x24a2,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
     }
-    if (((param_1->m_varPub).developer != false) &&
-       ((param_1->m_debuggerGlob).debugger_inited_system != false)) {
-      if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if (((scrContext->m_varPub).developer != false) &&
+       ((scrContext->m_debuggerGlob).debugger_inited_system != false)) {
+      if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x247b,
                            ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
       }
-      (param_1->m_debuggerGlob).debugger_inited_system = false;
-      (param_1->m_varPub).evaluate = false;
-      psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
+      (scrContext->m_debuggerGlob).debugger_inited_system = false;
+      (scrContext->m_varPub).evaluate = false;
+      psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
       Scr_ScriptWatch::UpdateBreakpoints(&psVar1->scriptWatch,false);
       Scr_UnbreakAllAssignmentPos((psVar1->scriptWatch).m_pScrContext);
       pSVar2 = (psVar1->scriptWatch).elementHead;
       while (pSVar2 != (Scr_WatchElement_s *)0x0) {
-        pSVar3 = (psVar1->scriptWatch).elementHead;
-        pSVar2 = pSVar3->next;
-        Scr_ScriptWatch::FreeWatchElement(&psVar1->scriptWatch,pSVar3);
+        element = (psVar1->scriptWatch).elementHead;
+        pSVar2 = element->next;
+        Scr_ScriptWatch::FreeWatchElement(&psVar1->scriptWatch,element);
         (psVar1->scriptWatch).elementHead = pSVar2;
       }
-      puVar4 = (uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos;
-      if (puVar4 != (uchar *)0x0) {
-        Scr_RemoveManualBreakpoint(param_1,puVar4);
-        (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
+      puVar3 = (uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos;
+      if (puVar3 != (uchar *)0x0) {
+        Scr_RemoveManualBreakpoint(scrContext,puVar3);
+        (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
       }
-      puVar4 = (uchar *)(param_1->m_debuggerGlob).killThreadCodePos;
-      if (puVar4 != (uchar *)0x0) {
-        Scr_RemoveManualBreakpoint(param_1,puVar4);
-        (param_1->m_debuggerGlob).killThreadCodePos = (char *)0x0;
+      puVar3 = (uchar *)(scrContext->m_debuggerGlob).killThreadCodePos;
+      if (puVar3 != (uchar *)0x0) {
+        Scr_RemoveManualBreakpoint(scrContext,puVar3);
+        (scrContext->m_debuggerGlob).killThreadCodePos = (char *)0x0;
       }
-      if ((param_1->m_debuggerGlob).breakpointCount != 0) {
+      if ((scrContext->m_debuggerGlob).breakpointCount != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x248f,
                            ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->breakpointCount )","%s");
       }
     }
-    Scr_InitDebuggerSystem(param_1,MAIN);
+    Scr_InitDebuggerSystem(scrContext,MAIN);
   }
   return;
 }
@@ -6889,7 +6910,7 @@ void __cdecl Scr_ConnectRemote(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShutdownRemoteClient(scrContext_t *param_1,int param_2)
+void __cdecl Scr_ShutdownRemoteClient(scrContext_t *scrContext,int restart)
 
 {
   return;
@@ -6905,23 +6926,23 @@ void __cdecl Scr_ShutdownRemoteClient(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddAssignmentPos(scrContext_t *param_1,char *param_2)
+void __cdecl Scr_AddAssignmentPos(scrContext_t *scrContext,char *codePos)
 
 {
   Scr_OpcodeList_s *pSVar1;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x24b9,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  if (((param_1->m_compilePub).developer_statement != 2) &&
-     ((param_1->m_debuggerGlob).assignHeadCodePos != param_2)) {
-    (param_1->m_debuggerGlob).assignHeadCodePos = param_2;
+  if (((scrContext->m_compilePub).developer_statement != 2) &&
+     ((scrContext->m_debuggerGlob).assignHeadCodePos != codePos)) {
+    (scrContext->m_debuggerGlob).assignHeadCodePos = codePos;
     pSVar1 = Mem_HunkDebug_AllocAligned(0x10,8,"Scr_AddAssignmentPos");
-    pSVar1->codePos = param_2;
-    pSVar1->next = (param_1->m_debuggerGlob).assignHead;
-    (param_1->m_debuggerGlob).assignHead = pSVar1;
+    pSVar1->codePos = codePos;
+    pSVar1->next = (scrContext->m_debuggerGlob).assignHead;
+    (scrContext->m_debuggerGlob).assignHead = pSVar1;
   }
   return;
 }
@@ -6936,10 +6957,10 @@ void __cdecl Scr_AddAssignmentPos(scrContext_t *param_1,char *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ResetAbortDebugger(scrContext_t *param_1)
+void __cdecl Scr_ResetAbortDebugger(scrContext_t *scrContext)
 
 {
-  (param_1->m_debuggerGlob).abort = false;
+  (scrContext->m_debuggerGlob).abort = false;
   return;
 }
 
@@ -6953,7 +6974,7 @@ void __cdecl Scr_ResetAbortDebugger(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DisplayDebuggerRemoteInternal(scrContext_t *param_1)
+void __cdecl Scr_DisplayDebuggerRemoteInternal(scrContext_t *scrContext)
 
 {
   char cVar1;
@@ -6969,58 +6990,60 @@ void __cdecl Scr_DisplayDebuggerRemoteInternal(scrContext_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x24d2,
                        ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )","%s");
   }
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x24d5,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
   }
-  SVar2 = (param_1->m_varPub).varUsagePos.field0_0x0;
-  ScriptCodePos::SetVarUsagePos(&(param_1->m_varPub).varUsagePos,"<script debugger variable>");
-  if ((param_1->m_varPub).evaluate != false) {
+  SVar2 = (scrContext->m_varPub).varUsagePos.field0_0x0;
+  ScriptCodePos::SetVarUsagePos(&(scrContext->m_varPub).varUsagePos,"<script debugger variable>");
+  if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x24dc,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
   }
-  (param_1->m_varPub).evaluate = true;
-  Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
-  cVar1 = (param_1->m_debuggerGlob).atBreakpoint;
+  (scrContext->m_varPub).evaluate = true;
+  Scr_ScriptWatch::UpdateBreakpoints(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
+  cVar1 = (scrContext->m_debuggerGlob).atBreakpoint;
   do {
     if (cVar1 == '\0') {
 LAB_14152ac7f:
-      Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
-      if ((param_1->m_varPub).evaluate == false) {
+      Scr_ScriptWatch::UpdateBreakpoints
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
+      if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2502,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
       }
-      (param_1->m_varPub).varUsagePos.field0_0x0 = SVar2;
-      (param_1->m_varPub).evaluate = false;
+      (scrContext->m_varPub).varUsagePos.field0_0x0 = SVar2;
+      (scrContext->m_varPub).evaluate = false;
       return;
     }
-    iVar4 = Sys_IsRemoteDebugServer(param_1);
+    iVar4 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar4 == 0) {
-      Scr_ResumeBreakpoints(param_1);
+      Scr_ResumeBreakpoints(scrContext);
       goto LAB_14152ac7f;
     }
-    if (((param_1->m_debuggerGlob).atBreakpoint != false) &&
-       (iVar4 = Sys_Milliseconds(), 499 < iVar4 - (param_1->m_debuggerGlob).m_lastKeepAliveTime)) {
+    if (((scrContext->m_debuggerGlob).atBreakpoint != false) &&
+       (iVar4 = Sys_Milliseconds(), 499 < iVar4 - (scrContext->m_debuggerGlob).m_lastKeepAliveTime))
+    {
       iVar4 = Sys_Milliseconds();
-      (param_1->m_debuggerGlob).m_lastKeepAliveTime = iVar4;
+      (scrContext->m_debuggerGlob).m_lastKeepAliveTime = iVar4;
       _DebugMessage::_DebugMessage(&local_48);
       _ScrKeepAlive::_ScrKeepAlive(&local_20);
       local_48.field2_0x20.scrreadfile = (_ScrReadFile *)&local_20;
       local_48.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_KEEP_ALIVE;
-      Sys_WriteDebugSocketMessage(param_1,&local_48);
+      Sys_WriteDebugSocketMessage(scrContext,&local_48);
     }
-    if ((param_1->m_debuggerGlob).abort != false) {
-      (param_1->m_debuggerGlob).step_mode = 0;
-      (param_1->m_debuggerGlob).skip_instr = 0;
-      Scr_Step(param_1);
+    if ((scrContext->m_debuggerGlob).abort != false) {
+      (scrContext->m_debuggerGlob).step_mode = 0;
+      (scrContext->m_debuggerGlob).skip_instr = 0;
+      Scr_Step(scrContext);
     }
-    Scr_ProcessDebugMessages(param_1);
-    Sys_FlushDebugSocketData(param_1);
+    Scr_ProcessDebugMessages(scrContext);
+    Sys_FlushDebugSocketData(scrContext);
     RMsg_SendMessages();
-    cVar1 = (param_1->m_debuggerGlob).atBreakpoint;
+    cVar1 = (scrContext->m_debuggerGlob).atBreakpoint;
   } while( true );
 }
 
@@ -7037,23 +7060,23 @@ LAB_14152ac7f:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DisplayDebuggerRemote(scrContext_t *param_1)
+void __cdecl Scr_DisplayDebuggerRemote(scrContext_t *scrContext)
 
 {
   ScriptCodePos *this;
   longlong *plVar1;
+  uint sourcePos;
   uint uVar2;
-  uint uVar3;
-  SourceBufferInfo *pSVar4;
-  bool bVar5;
-  int iVar6;
-  uint uVar7;
-  scrDebuggerGlobDynamic_t *psVar8;
-  ScriptCodePos_u_0 SVar9;
-  _ScrUpdate__CallstackLine *p_Var10;
-  longlong lVar11;
-  int *piVar12;
-  char *pcVar13;
+  SourceBufferInfo *pSVar3;
+  bool bVar4;
+  int iVar5;
+  uint uVar6;
+  scrDebuggerGlobDynamic_t *psVar7;
+  ScriptCodePos_u_0 SVar8;
+  _ScrUpdate__CallstackLine *p_Var9;
+  longlong lVar10;
+  int *piVar11;
+  char *pcVar12;
   undefined1 auStackY_2938 [32];
   uint local_2908 [2];
   char *local_2900;
@@ -7067,86 +7090,87 @@ void __cdecl Scr_DisplayDebuggerRemote(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2938;
-  iVar6 = Sys_IsRemoteDebugServer(param_1);
-  if (iVar6 == 0) {
+  iVar5 = Sys_IsRemoteDebugServer(scrContext);
+  if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x250f,
                        ASSERT_TYPE_ASSERT,"( Sys_IsRemoteDebugServer( scrContext ) )","%s");
   }
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2512,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
   }
-  this = &(param_1->m_varPub).varUsagePos;
-  SVar9 = this->field0_0x0;
-  local_28f0 = SVar9;
+  this = &(scrContext->m_varPub).varUsagePos;
+  SVar8 = this->field0_0x0;
+  local_28f0 = SVar8;
   ScriptCodePos::SetVarUsagePos(this,"<script debugger variable>");
-  if ((param_1->m_varPub).evaluate != false) {
+  if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2523,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
   }
-  (param_1->m_varPub).evaluate = true;
-  Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
-  Scr_Evaluate(param_1);
-  if ((param_1->m_debuggerGlob).atBreakpoint == false) {
-    (param_1->m_debuggerGlob).atBreakpoint = true;
+  (scrContext->m_varPub).evaluate = true;
+  Scr_ScriptWatch::UpdateBreakpoints(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
+  Scr_Evaluate(scrContext);
+  if ((scrContext->m_debuggerGlob).atBreakpoint == false) {
+    (scrContext->m_debuggerGlob).atBreakpoint = true;
   }
   else {
-    lVar11 = 0x81;
+    lVar10 = 0x81;
     if (0x80 < *(int *)((longlong)
-                        &(((param_1->m_debuggerGlob).m_pDynamic)->scriptCallStack)._padding_ + 4)) {
+                        &(((scrContext->m_debuggerGlob).m_pDynamic)->scriptCallStack)._padding_ + 4)
+       ) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x252d,
                          ASSERT_TYPE_ASSERT,
                          "(pScrDebuggerGlob->m_pDynamic->scriptCallStack.numLines < CALLSTACK_MAX_DEPTH)"
                          ,"%s");
     }
-    p_Var10 = local_2488;
+    p_Var9 = local_2488;
     do {
-      _ScrUpdate__CallstackLine::_ScrUpdate__CallstackLine(p_Var10);
-      p_Var10 = p_Var10 + 1;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
-    psVar8 = (param_1->m_debuggerGlob).m_pDynamic;
-    iVar6 = 0;
-    if (0 < *(int *)((longlong)&(psVar8->scriptCallStack)._padding_ + 4)) {
-      lVar11 = 0;
-      piVar12 = &local_2488[0].bufferindex;
+      _ScrUpdate__CallstackLine::_ScrUpdate__CallstackLine(p_Var9);
+      p_Var9 = p_Var9 + 1;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
+    psVar7 = (scrContext->m_debuggerGlob).m_pDynamic;
+    iVar5 = 0;
+    if (0 < *(int *)((longlong)&(psVar7->scriptCallStack)._padding_ + 4)) {
+      lVar10 = 0;
+      piVar11 = &local_2488[0].bufferindex;
       do {
-        uVar2 = *(uint *)((longlong)&(psVar8->scriptCallStack).stack[0].sourcePos + lVar11);
-        plVar1 = (longlong *)((longlong)local_2898 + lVar11);
-        uVar7 = 0;
-        uVar3 = *(uint *)((0x70 - (longlong)local_2898) + (longlong)plVar1 + (longlong)psVar8);
+        sourcePos = *(uint *)((longlong)&(psVar7->scriptCallStack).stack[0].sourcePos + lVar10);
+        plVar1 = (longlong *)((longlong)local_2898 + lVar10);
+        uVar6 = 0;
+        uVar2 = *(uint *)((0x70 - (longlong)local_2898) + (longlong)plVar1 + (longlong)psVar7);
         local_2900 = "";
         local_2908[0] = 0;
-        pcVar13 = "";
-        if (uVar3 < (param_1->m_parserPub).sourceBufferLookupLen) {
-          pSVar4 = (param_1->m_parserPub).sourceBufferLookup;
-          local_28f8 = pSVar4[uVar3].buf;
-          uVar7 = Scr_GetLineNumInternal
-                            (pSVar4[uVar3].sourceBuf,uVar2,&local_2900,(int *)local_2908);
-          psVar8 = (param_1->m_debuggerGlob).m_pDynamic;
-          pcVar13 = local_28f8;
+        pcVar12 = "";
+        if (uVar2 < (scrContext->m_parserPub).sourceBufferLookupLen) {
+          pSVar3 = (scrContext->m_parserPub).sourceBufferLookup;
+          local_28f8 = pSVar3[uVar2].buf;
+          uVar6 = Scr_GetLineNumInternal
+                            (pSVar3[uVar2].sourceBuf,sourcePos,&local_2900,(int *)local_2908);
+          psVar7 = (scrContext->m_debuggerGlob).m_pDynamic;
+          pcVar12 = local_28f8;
         }
-        p_Var10 = (_ScrUpdate__CallstackLine *)(piVar12 + -7);
-        piVar12[-1] = 1;
-        *piVar12 = uVar3;
-        iVar6 = iVar6 + 1;
-        piVar12[1] = 1;
-        lVar11 = lVar11 + 8;
-        piVar12[2] = uVar2;
-        *(char **)(piVar12 + 3) = pcVar13;
-        piVar12[5] = 1;
-        piVar12[6] = uVar7;
-        piVar12[7] = 1;
-        piVar12[8] = local_2908[0];
-        *(char **)(piVar12 + 9) = local_2900;
-        piVar12 = piVar12 + 0x12;
-        *plVar1 = (longlong)p_Var10;
-        SVar9 = local_28f0;
-      } while (iVar6 < *(int *)((longlong)&(psVar8->scriptCallStack)._padding_ + 4));
+        p_Var9 = (_ScrUpdate__CallstackLine *)(piVar11 + -7);
+        piVar11[-1] = 1;
+        *piVar11 = uVar2;
+        iVar5 = iVar5 + 1;
+        piVar11[1] = 1;
+        lVar10 = lVar10 + 8;
+        piVar11[2] = sourcePos;
+        *(char **)(piVar11 + 3) = pcVar12;
+        piVar11[5] = 1;
+        piVar11[6] = uVar6;
+        piVar11[7] = 1;
+        piVar11[8] = local_2908[0];
+        *(char **)(piVar11 + 9) = local_2900;
+        piVar11 = piVar11 + 0x12;
+        *plVar1 = (longlong)p_Var9;
+        SVar8 = local_28f0;
+      } while (iVar5 < *(int *)((longlong)&(psVar7->scriptCallStack)._padding_ + 4));
     }
     _DebugMessage::_DebugMessage(&local_28e8);
     _ScrUpdate::_ScrUpdate(&local_28c0);
@@ -7154,28 +7178,29 @@ void __cdecl Scr_DisplayDebuggerRemote(scrContext_t *param_1)
     local_28e8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_UPDATE;
     local_28c0.n_callstack =
          (ulong64)*(int *)((longlong)
-                           &(((param_1->m_debuggerGlob).m_pDynamic)->scriptCallStack)._padding_ + 4)
-    ;
+                           &(((scrContext->m_debuggerGlob).m_pDynamic)->scriptCallStack)._padding_ +
+                          4);
     local_28c0.callstack = local_2898;
-    Sys_WriteDebugSocketMessage(param_1,&local_28e8);
+    Sys_WriteDebugSocketMessage(scrContext,&local_28e8);
   }
-  if ((param_1->m_varPub).evaluate != false) {
-    (param_1->m_varPub).evaluate = false;
-    Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
-    (param_1->m_varPub).varUsagePos.field0_0x0 = SVar9;
-    bVar5 = Sys_IsMainThread();
-    if (bVar5) {
-      Scr_DisplayDebuggerRemoteInternal(param_1);
+  if ((scrContext->m_varPub).evaluate != false) {
+    (scrContext->m_varPub).evaluate = false;
+    Scr_ScriptWatch::UpdateBreakpoints(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true)
+    ;
+    (scrContext->m_varPub).varUsagePos.field0_0x0 = SVar8;
+    bVar4 = Sys_IsMainThread();
+    if (bVar4) {
+      Scr_DisplayDebuggerRemoteInternal(scrContext);
     }
     else {
-      (param_1->m_debuggerGlob).disableDebuggerRemote = 1;
-      iVar6 = Sys_ThreadsMP_HaveSuspendedNetworkCompleteThread();
-      if (iVar6 != 0) {
+      (scrContext->m_debuggerGlob).disableDebuggerRemote = 1;
+      iVar5 = Sys_ThreadsMP_HaveSuspendedNetworkCompleteThread();
+      if (iVar5 != 0) {
         Sys_ThreadsMP_SetServerNetworkCompletedEvent();
       }
       do {
-      } while ((param_1->m_debuggerGlob).disableDebuggerRemote != 0);
-      if (iVar6 != 0) {
+      } while ((scrContext->m_debuggerGlob).disableDebuggerRemote != 0);
+      if (iVar5 != 0) {
         Sys_ThreadsMP_WaitAllowServerNetworkLoop();
         Sys_ThreadsMP_ResetServerNetworkCompletedEvent();
       }
@@ -7197,41 +7222,41 @@ void __cdecl Scr_DisplayDebuggerRemote(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DisplayDebugger(scrContext_t *param_1)
+void __cdecl Scr_DisplayDebugger(scrContext_t *scrContext)
 
 {
   bool bVar1;
   int iVar2;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x25a9,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
   }
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
+  iVar2 = Sys_IsRemoteDebugServer(scrContext);
   if ((iVar2 == 0) && (bVar1 = Sys_IsMainThread(), !bVar1)) {
-    if ((param_1->m_debuggerGlob).smpDisplay != 0) {
+    if ((scrContext->m_debuggerGlob).smpDisplay != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x25b2,
                          ASSERT_TYPE_ASSERT,"(!pScrDebuggerGlob->smpDisplay)","%s");
     }
-    (param_1->m_debuggerGlob).smpDisplay = 1;
-    if ((param_1->m_debuggerGlob).smpDisplay == 0) {
+    (scrContext->m_debuggerGlob).smpDisplay = 1;
+    if ((scrContext->m_debuggerGlob).smpDisplay == 0) {
       return;
     }
     do {
       Sys_Sleep(1);
-    } while ((param_1->m_debuggerGlob).smpDisplay != 0);
+    } while ((scrContext->m_debuggerGlob).smpDisplay != 0);
     return;
   }
-  if ((param_1->m_debuggerGlob).atBreakpoint != false) {
+  if ((scrContext->m_debuggerGlob).atBreakpoint != false) {
     Scr_ScriptCallStack::UpdateStack
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptCallStack,param_1);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptCallStack,scrContext);
   }
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
+  iVar2 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar2 != 0) {
-    Scr_DisplayDebuggerRemote(param_1);
-    iVar2 = Sys_IsRemoteDebugServer(param_1);
+    Scr_DisplayDebuggerRemote(scrContext);
+    iVar2 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar2 != 0) {
       return;
     }
@@ -7240,7 +7265,7 @@ void __cdecl Scr_DisplayDebugger(scrContext_t *param_1)
       return;
     }
   }
-  Scr_ResumeBreakpoints(param_1);
+  Scr_ResumeBreakpoints(scrContext);
   return;
 }
 
@@ -7254,17 +7279,18 @@ void __cdecl Scr_DisplayDebugger(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RemoveElementValue(scrContext_t *param_1,Scr_WatchElement_s *param_2)
+void __cdecl Scr_RemoveElementValue(scrContext_t *scrContext,Scr_WatchElement_s *element)
 
 {
-  Scr_WatchElement_s *pSVar1;
+  Scr_WatchElement_s *element_00;
   
-  if (param_2->valueDefined) {
-    param_2->field_0x87 = param_2->field_0x87 & 0xef;
-    RemoveRefToValue(param_1,(uint)(param_2->value).type,(param_2->value).u);
+  if (element->valueDefined) {
+    element->field_0x87 = element->field_0x87 & 0xef;
+    RemoveRefToValue(scrContext,(uint)(element->value).type,(element->value).u);
   }
-  for (pSVar1 = param_2->childHead; pSVar1 != (Scr_WatchElement_s *)0x0; pSVar1 = pSVar1->next) {
-    Scr_RemoveElementValue(param_1,pSVar1);
+  for (element_00 = element->childHead; element_00 != (Scr_WatchElement_s *)0x0;
+      element_00 = element_00->next) {
+    Scr_RemoveElementValue(scrContext,element_00);
   }
   return;
 }
@@ -7279,54 +7305,55 @@ void __cdecl Scr_RemoveElementValue(scrContext_t *param_1,Scr_WatchElement_s *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RemoveDebuggerRefs(scrContext_t *param_1)
+void __cdecl Scr_RemoveDebuggerRefs(scrContext_t *scrContext)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
   Scr_WatchElement_s *pSVar2;
-  Scr_WatchElement_s *pSVar3;
-  bool bVar4;
+  Scr_WatchElement_s *element;
+  bool bVar3;
   
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x264c,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    bVar4 = Scr_IsStackClear(param_1);
-    if (!bVar4) {
+    bVar3 = Scr_IsStackClear(scrContext);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x264e,
                          ASSERT_TYPE_ASSERT,"( Scr_IsStackClear( scrContext ) )","%s");
     }
-    if ((param_1->m_vmPub).function_count != 0) {
+    if ((scrContext->m_vmPub).function_count != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2650,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_vmPub.function_count )","%s");
     }
-    (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
-    (param_1->m_vmPub).breakpointOutparamcount = 0;
-    if ((param_1->m_varPub).evaluate != false) {
+    (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
+    (scrContext->m_vmPub).breakpointOutparamcount = 0;
+    if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2654,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
     }
-    psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
-    (param_1->m_varPub).evaluate = true;
+    psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
+    (scrContext->m_varPub).evaluate = true;
     Scr_ScriptWatch::UpdateBreakpoints(&psVar1->scriptWatch,false);
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2637,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    for (pSVar2 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
+    for (pSVar2 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
         pSVar2 != (Scr_WatchElement_s *)0x0; pSVar2 = pSVar2->next) {
       if (pSVar2->valueDefined) {
         pSVar2->field_0x87 = pSVar2->field_0x87 & 0xef;
-        RemoveRefToValue(param_1,(uint)(pSVar2->value).type,(pSVar2->value).u);
+        RemoveRefToValue(scrContext,(uint)(pSVar2->value).type,(pSVar2->value).u);
       }
-      for (pSVar3 = pSVar2->childHead; pSVar3 != (Scr_WatchElement_s *)0x0; pSVar3 = pSVar3->next) {
-        Scr_RemoveElementValue(param_1,pSVar3);
+      for (element = pSVar2->childHead; element != (Scr_WatchElement_s *)0x0;
+          element = element->next) {
+        Scr_RemoveElementValue(scrContext,element);
       }
       if (pSVar2->breakpoint == (Scr_Breakpoint *)0x0) {
         if ((pSVar2->expr).exprHead == (debugger_sval_s *)0x0) {
@@ -7334,17 +7361,17 @@ void __cdecl Scr_RemoveDebuggerRefs(scrContext_t *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2640
                              ,ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
         }
-        Scr_ClearDebugExpr(param_1,(pSVar2->expr).exprHead);
+        Scr_ClearDebugExpr(scrContext,(pSVar2->expr).exprHead);
       }
     }
-    if ((param_1->m_varPub).evaluate == false) {
+    if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x265a,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
     }
-    (param_1->m_varPub).evaluate = false;
-    bVar4 = Scr_IsStackClear(param_1);
-    if (!bVar4) {
+    (scrContext->m_varPub).evaluate = false;
+    bVar3 = Scr_IsStackClear(scrContext);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x265d,
                          ASSERT_TYPE_ASSERT,"( Scr_IsStackClear( scrContext ) )","%s");
@@ -7363,36 +7390,37 @@ void __cdecl Scr_RemoveDebuggerRefs(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddDebuggerRefs(scrContext_t *param_1)
+void __cdecl Scr_AddDebuggerRefs(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_varPub).developer != false) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_varPub).developer != false) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2666,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    if ((param_1->m_vmPub).function_count != 0) {
+    if ((scrContext->m_vmPub).function_count != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2668,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_vmPub.function_count )","%s");
     }
-    (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
-    (param_1->m_vmPub).breakpointOutparamcount = 0;
-    if ((param_1->m_varPub).evaluate != false) {
+    (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
+    (scrContext->m_vmPub).breakpointOutparamcount = 0;
+    if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x266c,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
     }
-    (param_1->m_varPub).evaluate = true;
-    Scr_Evaluate(param_1);
-    Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
-    if ((param_1->m_varPub).evaluate == false) {
+    (scrContext->m_varPub).evaluate = true;
+    Scr_Evaluate(scrContext);
+    Scr_ScriptWatch::UpdateBreakpoints(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true)
+    ;
+    if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2672,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
     }
-    (param_1->m_varPub).evaluate = false;
+    (scrContext->m_varPub).evaluate = false;
   }
   return;
 }
@@ -7407,7 +7435,7 @@ void __cdecl Scr_AddDebuggerRefs(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RunDebuggerRemote(scrContext_t *param_1)
+void __cdecl Scr_RunDebuggerRemote(scrContext_t *scrContext)
 
 {
   return;
@@ -7423,33 +7451,33 @@ void __cdecl Scr_RunDebuggerRemote(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RunDebugger(scrContext_t *param_1)
+void __cdecl Scr_RunDebugger(scrContext_t *scrContext)
 
 {
   bool bVar1;
   
-  if ((param_1->m_varPub).developer != false) {
-    (param_1->m_debuggerGlob).abort = false;
-    bVar1 = Scr_IsStackClear(param_1);
+  if ((scrContext->m_varPub).developer != false) {
+    (scrContext->m_debuggerGlob).abort = false;
+    bVar1 = Scr_IsStackClear(scrContext);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26a2,
                          ASSERT_TYPE_ASSERT,"( Scr_IsStackClear( scrContext ) )","%s");
     }
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26a4,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    if ((param_1->m_vmPub).function_count != 0) {
+    if ((scrContext->m_vmPub).function_count != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26a5,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_vmPub.function_count )","%s");
     }
-    (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
-    (param_1->m_vmPub).breakpointOutparamcount = 0;
-    Scr_DisplayDebugger(param_1);
-    bVar1 = Scr_IsStackClear(param_1);
+    (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
+    (scrContext->m_vmPub).breakpointOutparamcount = 0;
+    Scr_DisplayDebugger(scrContext);
+    bVar1 = Scr_IsStackClear(scrContext);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26aa,
@@ -7470,7 +7498,7 @@ void __cdecl Scr_RunDebugger(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_WatchElementHitBreakpoint(scrContext_t *param_1,Scr_WatchElement_s *param_2,bool param_3)
+Scr_WatchElementHitBreakpoint(scrContext_t *scrContext,Scr_WatchElement_s *element,bool enabled)
 
 {
   int iVar1;
@@ -7478,31 +7506,31 @@ Scr_WatchElementHitBreakpoint(scrContext_t *param_1,Scr_WatchElement_s *param_2,
   _DebugMessage local_58;
   _ScrWatchElementHitBreakpoint local_30;
   
-  iVar1 = Sys_IsRemoteDebugServer(param_1);
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar1 != 0) {
     _DebugMessage::_DebugMessage(&local_58);
     _ScrWatchElementHitBreakpoint::_ScrWatchElementHitBreakpoint(&local_30);
     local_58.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_WATCH_ELEMENT_HIT_BREAKPOINT;
     local_58.field2_0x20.scrreadfile = (_ScrReadFile *)&local_30;
-    if (param_2 == (Scr_WatchElement_s *)0x0) {
+    if (element == (Scr_WatchElement_s *)0x0) {
       local_30.element = 0;
     }
     else {
-      local_30.element = (int)param_2->id;
+      local_30.element = (int)element->id;
     }
-    local_30.enabled = (int)param_3;
+    local_30.enabled = (int)enabled;
     local_30.has_element = 1;
     local_30.has_enabled = 1;
-    Sys_WriteDebugSocketMessage(param_1,&local_58);
+    Sys_WriteDebugSocketMessage(scrContext,&local_58);
   }
-  if (param_3) {
+  if (enabled) {
     bVar2 = 4;
   }
   else {
-    param_2->changedTime = 0;
+    element->changedTime = 0;
     bVar2 = 8;
   }
-  param_2->field_0x87 = param_2->field_0x87 | bVar2;
+  element->field_0x87 = element->field_0x87 | bVar2;
   return;
 }
 
@@ -7517,32 +7545,32 @@ Scr_WatchElementHitBreakpoint(scrContext_t *param_1,Scr_WatchElement_s *param_2,
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-Scr_ConditionalExpression(scrContext_t *param_1,Scr_WatchElement_s *param_2,uint param_3)
+Scr_ConditionalExpression(scrContext_t *scrContext,Scr_WatchElement_s *element,uint localId)
 
 {
   Scr_WatchElement_s *pSVar1;
   VariableType VVar2;
   uint uVar3;
-  bool bVar4;
+  bool enabled;
   VariableUnion local_38;
   char local_30;
   
-  pSVar1 = param_2->next;
+  pSVar1 = element->next;
   do {
     if ((pSVar1 == (Scr_WatchElement_s *)0x0) || (pSVar1->breakpointType != '\x02')) {
-      if (((param_2->breakpointType - 1 & 0xfa) == 0) && (param_2->breakpointType != '\x02')) {
-        bVar4 = true;
+      if (((element->breakpointType - 1 & 0xfa) == 0) && (element->breakpointType != '\x02')) {
+        enabled = true;
       }
       else {
-        bVar4 = false;
+        enabled = false;
       }
-      Scr_WatchElementHitBreakpoint(param_1,param_2,bVar4);
-      for (pSVar1 = param_2->next;
+      Scr_WatchElementHitBreakpoint(scrContext,element,enabled);
+      for (pSVar1 = element->next;
           (pSVar1 != (Scr_WatchElement_s *)0x0 && (pSVar1->breakpointType == '\x02'));
           pSVar1 = pSVar1->next) {
-        Scr_WatchElementHitBreakpoint(param_1,pSVar1,bVar4);
+        Scr_WatchElementHitBreakpoint(scrContext,pSVar1,enabled);
       }
-      return bVar4;
+      return enabled;
     }
     if (pSVar1->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7554,15 +7582,16 @@ Scr_ConditionalExpression(scrContext_t *param_1,Scr_WatchElement_s *param_2,uint
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26f3,
                          ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
     }
-    Scr_EvalScriptExpression(param_1,&pSVar1->expr,param_3,(VariableValue *)&local_38,false,true);
+    Scr_EvalScriptExpression(scrContext,&pSVar1->expr,localId,(VariableValue *)&local_38,false,true)
+    ;
     if (local_30 == '\x01') {
-      RemoveRefToObject(param_1,local_38.uintValue);
-      VVar2 = GetObjectType(param_1,local_38.uintValue);
+      RemoveRefToObject(scrContext,local_38.uintValue);
+      VVar2 = GetObjectType(scrContext,local_38.uintValue);
       if (VVar2 < VAR_FIRST_OBJECT) {
         return false;
       }
       if (VVar2 < VAR_FIRST_CLEARABLE_OBJECT) {
-        if (local_38.intValue != param_3) {
+        if (local_38.intValue != localId) {
           return false;
         }
       }
@@ -7570,10 +7599,10 @@ Scr_ConditionalExpression(scrContext_t *param_1,Scr_WatchElement_s *param_2,uint
         if (VAR_ENTITY < VVar2) {
           return false;
         }
-        if (param_3 == 0) {
+        if (localId == 0) {
           return false;
         }
-        uVar3 = Scr_GetSelf(param_1,param_3);
+        uVar3 = Scr_GetSelf(scrContext,localId);
         if (local_38.intValue != uVar3) {
           return false;
         }
@@ -7584,10 +7613,10 @@ Scr_ConditionalExpression(scrContext_t *param_1,Scr_WatchElement_s *param_2,uint
         local_38.intValue = (int)(local_38.intValue != 0);
       }
       else {
-        Scr_CastBool_NonInteger(param_1,(VariableValue *)&local_38);
+        Scr_CastBool_NonInteger(scrContext,(VariableValue *)&local_38);
       }
-      if ((param_1->m_varPub).error_message != (char *)0x0) {
-        Scr_ClearErrorMessage(param_1);
+      if ((scrContext->m_varPub).error_message != (char *)0x0) {
+        Scr_ClearErrorMessage(scrContext);
         return false;
       }
       if (local_30 != '\x06') {
@@ -7613,7 +7642,7 @@ Scr_ConditionalExpression(scrContext_t *param_1,Scr_WatchElement_s *param_2,uint
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ShowConsole(scrContext_t *param_1)
+void __cdecl Scr_ShowConsole(scrContext_t *scrContext)
 
 {
   return;
@@ -7629,57 +7658,58 @@ void __cdecl Scr_ShowConsole(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_HitBreakpointInternal(scrContext_t *param_1)
+void __cdecl Scr_HitBreakpointInternal(scrContext_t *scrContext)
 
 {
   int iVar1;
   _DebugMessage local_68;
   _ScrHitBreakpoint local_40;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2736,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  Scr_ScriptWatch::SortHitBreakpointsTop(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch);
-  iVar1 = Sys_IsRemoteDebugServer(param_1);
+  Scr_ScriptWatch::SortHitBreakpointsTop(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch);
+  iVar1 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar1 != 0) {
-    iVar1 = Sys_IsRemoteDebugServer(param_1);
+    iVar1 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26c2,
                          ASSERT_TYPE_ASSERT,"( Sys_IsRemoteDebugServer( scrContext ) )","%s");
     }
-    if ((param_1->m_debuggerGlob).breakpointPos.bufferIndex == 0xfffe) {
+    if ((scrContext->m_debuggerGlob).breakpointPos.bufferIndex == 0xfffe) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26c3,
                          ASSERT_TYPE_ASSERT,
                          "( scrContext.m_debuggerGlob.breakpointPos.bufferIndex != (0xFFFF - 1) )",
                          "%s");
     }
-    if ((param_1->m_debuggerGlob).atBreakpoint == false) {
+    if ((scrContext->m_debuggerGlob).atBreakpoint == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x26c4,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.atBreakpoint )","%s");
     }
     _DebugMessage::_DebugMessage(&local_68);
     _ScrHitBreakpoint::_ScrHitBreakpoint(&local_40);
-    local_40.bufferindex = (param_1->m_debuggerGlob).breakpointPos.bufferIndex;
+    local_40.bufferindex = (scrContext->m_debuggerGlob).breakpointPos.bufferIndex;
     local_68.field2_0x20.scrreadfile = (_ScrReadFile *)&local_40;
-    local_40.linenum = (param_1->m_debuggerGlob).breakpointPos.lineNum;
+    local_40.linenum = (scrContext->m_debuggerGlob).breakpointPos.lineNum;
     local_68.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_HIT_BREAKPOINT;
     local_40.has_bufferindex = 1;
     local_40.has_linenum = 1;
-    if ((param_1->m_parserPub).sourceBufferLookupLen < (uint)local_40.bufferindex) {
+    if ((scrContext->m_parserPub).sourceBufferLookupLen < (uint)local_40.bufferindex) {
       local_40.filename = "";
     }
     else {
-      local_40.filename = (param_1->m_parserPub).sourceBufferLookup[(uint)local_40.bufferindex].buf;
+      local_40.filename =
+           (scrContext->m_parserPub).sourceBufferLookup[(uint)local_40.bufferindex].buf;
     }
-    Sys_WriteDebugSocketMessage(param_1,&local_68);
+    Sys_WriteDebugSocketMessage(scrContext,&local_68);
   }
-  Scr_DisplayDebugger(param_1);
-  Scr_ResetTimeout(param_1);
+  Scr_DisplayDebugger(scrContext);
+  Scr_ResetTimeout(scrContext);
   return;
 }
 
@@ -7694,169 +7724,169 @@ void __cdecl Scr_HitBreakpointInternal(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-Scr_HitBreakpoint(scrContext_t *param_1,VariableValue *param_2,char *param_3,uint param_4,
-                 int param_5)
+Scr_HitBreakpoint(scrContext_t *scrContext,VariableValue *top,char *pos,uint localId,
+                 int hitBreakpoint)
 
 {
-  Scr_SourcePos_t *pSVar1;
-  bool bVar2;
-  uchar *puVar3;
+  Scr_SourcePos_t *pos_00;
+  bool bVar1;
+  uchar *puVar2;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
-  bool bVar6;
-  int iVar7;
-  uint uVar8;
-  byte *pbVar9;
-  uchar *puVar10;
-  Scr_WatchElement_s *pSVar11;
-  Scr_SourceType_t SVar12;
-  uint uVar13;
+  int iVar6;
+  uint uVar7;
+  byte *pbVar8;
+  uchar *codePos;
+  Scr_WatchElement_s *element;
+  Scr_SourceType_t type;
+  uint uVar9;
   uint local_58;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x275a,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  if ((param_1->m_vmPub).function_count == 0) {
+  if ((scrContext->m_vmPub).function_count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x275e,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_vmPub.function_count )","%s");
   }
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2761,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
   }
-  puVar10 = (uchar *)(param_3 + -1);
-  pbVar9 = (byte *)Scr_FindBreakpointInfo(param_1,(char *)puVar10);
-  bVar4 = false;
-  bVar6 = false;
+  codePos = (uchar *)(pos + -1);
+  pbVar8 = (byte *)Scr_FindBreakpointInfo(scrContext,(char *)codePos);
+  bVar3 = false;
   bVar5 = false;
-  uVar13 = (uint)*pbVar9;
-  local_58 = (uint)*pbVar9;
-  if ((uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos == puVar10) {
-    uVar8 = (param_1->m_debuggerGlob).nextBreakpointThreadId;
-    if ((uVar8 == 0) || (param_4 == uVar8)) {
-      bVar4 = true;
+  bVar4 = false;
+  uVar9 = (uint)*pbVar8;
+  local_58 = (uint)*pbVar8;
+  if ((uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos == codePos) {
+    uVar7 = (scrContext->m_debuggerGlob).nextBreakpointThreadId;
+    if ((uVar7 == 0) || (localId == uVar7)) {
+      bVar3 = true;
     }
     else {
-      bVar6 = true;
       bVar5 = true;
+      bVar4 = true;
     }
   }
-  bVar2 = (param_1->m_debuggerGlob).kill_thread;
-  puVar3 = (uchar *)(param_1->m_debuggerGlob).killThreadCodePos;
-  if (bVar2 == false) {
-    if (puVar3 != (uchar *)0x0) {
+  bVar1 = (scrContext->m_debuggerGlob).kill_thread;
+  puVar2 = (uchar *)(scrContext->m_debuggerGlob).killThreadCodePos;
+  if (bVar1 == false) {
+    if (puVar2 != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2783,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->killThreadCodePos )","%s");
     }
   }
   else {
-    (param_1->m_debuggerGlob).kill_thread = false;
-    uVar13 = 0x3b;
+    (scrContext->m_debuggerGlob).kill_thread = false;
+    uVar9 = 0x3b;
     local_58 = 0x3b;
-    if (puVar3 != (uchar *)0x0) {
-      bVar5 = bVar6;
-      if (puVar3 == puVar10) {
-        bVar5 = true;
+    if (puVar2 != (uchar *)0x0) {
+      bVar4 = bVar5;
+      if (puVar2 == codePos) {
+        bVar4 = true;
       }
-      Scr_RemoveManualBreakpoint(param_1,puVar3);
-      (param_1->m_debuggerGlob).killThreadCodePos = (char *)0x0;
+      Scr_RemoveManualBreakpoint(scrContext,puVar2);
+      (scrContext->m_debuggerGlob).killThreadCodePos = (char *)0x0;
     }
   }
-  if ((param_1->m_debuggerGlob).disableBreakpoints != false) {
-    return uVar13;
+  if ((scrContext->m_debuggerGlob).disableBreakpoints != false) {
+    return uVar9;
   }
-  if ((param_1->m_debuggerGlob).breakpointPos.bufferIndex != 0xfffe) {
+  if ((scrContext->m_debuggerGlob).breakpointPos.bufferIndex != 0xfffe) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2789,
                        ASSERT_TYPE_ASSERT,
                        "( pScrDebuggerGlob->breakpointPos.bufferIndex == (0xFFFF - 1) )","%s");
   }
-  if ((param_1->m_debuggerGlob).atBreakpoint != false) {
+  if ((scrContext->m_debuggerGlob).atBreakpoint != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x278a,
                        ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->atBreakpoint )","%s");
   }
-  (param_1->m_vmPub).top = param_2;
-  (param_1->m_vmPub).breakpointOutparamcount = 0;
-  if ((param_1->m_varPub).evaluate != false) {
+  (scrContext->m_vmPub).top = top;
+  (scrContext->m_vmPub).breakpointOutparamcount = 0;
+  if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x278f,
                        ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
   }
-  (param_1->m_varPub).evaluate = true;
-  pSVar11 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
-  if (pSVar11 != (Scr_WatchElement_s *)0x0) {
+  (scrContext->m_varPub).evaluate = true;
+  element = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
+  if (element != (Scr_WatchElement_s *)0x0) {
     do {
-      if ((pSVar11->breakpoint != (Scr_Breakpoint *)0x0) &&
-         ((uchar *)pSVar11->breakpoint->codePos == puVar10)) {
-        bVar6 = Scr_ConditionalExpression(param_1,pSVar11,param_4);
-        bVar5 = true;
-        if (bVar6) {
-          param_5 = 1;
-          bVar5 = true;
+      if ((element->breakpoint != (Scr_Breakpoint *)0x0) &&
+         ((uchar *)element->breakpoint->codePos == codePos)) {
+        bVar5 = Scr_ConditionalExpression(scrContext,element,localId);
+        bVar4 = true;
+        if (bVar5) {
+          hitBreakpoint = 1;
+          bVar4 = true;
         }
       }
-      pSVar11 = pSVar11->next;
-    } while (pSVar11 != (Scr_WatchElement_s *)0x0);
-    uVar13 = local_58;
-    if ((param_1->m_varPub).evaluate == false) {
+      element = element->next;
+    } while (element != (Scr_WatchElement_s *)0x0);
+    uVar9 = local_58;
+    if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27a0,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
     }
   }
-  (param_1->m_varPub).evaluate = false;
-  if (((param_5 == 0) && (!bVar4)) && (bVar5)) {
-    return uVar13;
+  (scrContext->m_varPub).evaluate = false;
+  if (((hitBreakpoint == 0) && (!bVar3)) && (bVar4)) {
+    return uVar9;
   }
-  puVar3 = (uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos;
-  if (puVar3 != (uchar *)0x0) {
-    Scr_RemoveManualBreakpoint(param_1,puVar3);
-    (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
+  puVar2 = (uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos;
+  if (puVar2 != (uchar *)0x0) {
+    Scr_RemoveManualBreakpoint(scrContext,puVar2);
+    (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)0x0;
   }
-  (param_1->m_debuggerGlob).breakpointTop = param_2;
-  (param_1->m_debuggerGlob).breakpointCodePos = (char *)puVar10;
-  (param_1->m_debuggerGlob).breakpointOpcode = uVar13;
-  if ((bVar2 == false) && ((param_1->m_debuggerGlob).isReturnPos == 0)) {
-    SVar12 = SOURCE_TYPE_BREAKPOINT;
+  (scrContext->m_debuggerGlob).breakpointTop = top;
+  (scrContext->m_debuggerGlob).breakpointCodePos = (char *)codePos;
+  (scrContext->m_debuggerGlob).breakpointOpcode = uVar9;
+  if ((bVar1 == false) && ((scrContext->m_debuggerGlob).isReturnPos == 0)) {
+    type = SOURCE_TYPE_BREAKPOINT;
   }
   else {
-    SVar12 = SOURCE_TYPE_NONE;
+    type = SOURCE_TYPE_NONE;
   }
-  pSVar1 = &(param_1->m_debuggerGlob).breakpointPos;
-  iVar7 = Scr_GetSourcePosOfType(param_1,(char *)puVar10,SVar12,(uint)(bVar2 == false),pSVar1);
-  if (iVar7 == 0) {
-    if (!bVar4) {
-      (param_1->m_debuggerGlob).step_mode = 4;
-      Scr_Step(param_1);
-      pSVar1->bufferIndex = 0xfffe;
-      return uVar13;
+  pos_00 = &(scrContext->m_debuggerGlob).breakpointPos;
+  iVar6 = Scr_GetSourcePosOfType(scrContext,(char *)codePos,type,(uint)(bVar1 == false),pos_00);
+  if (iVar6 == 0) {
+    if (!bVar3) {
+      (scrContext->m_debuggerGlob).step_mode = 4;
+      Scr_Step(scrContext);
+      pos_00->bufferIndex = 0xfffe;
+      return uVar9;
     }
 LAB_14152cfa6:
-    Scr_Step(param_1);
-    pSVar1->bufferIndex = 0xfffe;
+    Scr_Step(scrContext);
+    pos_00->bufferIndex = 0xfffe;
   }
   else {
-    if (((param_5 == 0) && (bVar4)) &&
-       (((param_1->m_debuggerGlob).step_mode != 4 &&
-        (((param_1->m_debuggerGlob).stepLineNum != -1 &&
-         (uVar8 = Scr_GetSourceBuffer(param_1,(char *)puVar10),
-         (param_1->m_debuggerGlob).stepBufferIndex == uVar8)))))) {
-      uVar8 = Scr_GetPrevSourcePos(param_1,(char *)puVar10,0);
-      iVar7 = Scr_GetLineNum(param_1,(param_1->m_debuggerGlob).stepBufferIndex,uVar8);
-      if ((param_1->m_debuggerGlob).stepLineNum == iVar7) goto LAB_14152cfa6;
+    if (((hitBreakpoint == 0) && (bVar3)) &&
+       (((scrContext->m_debuggerGlob).step_mode != 4 &&
+        (((scrContext->m_debuggerGlob).stepLineNum != -1 &&
+         (uVar7 = Scr_GetSourceBuffer(scrContext,(char *)codePos),
+         (scrContext->m_debuggerGlob).stepBufferIndex == uVar7)))))) {
+      uVar7 = Scr_GetPrevSourcePos(scrContext,(char *)codePos,0);
+      iVar6 = Scr_GetLineNum(scrContext,(scrContext->m_debuggerGlob).stepBufferIndex,uVar7);
+      if ((scrContext->m_debuggerGlob).stepLineNum == iVar6) goto LAB_14152cfa6;
     }
-    (param_1->m_debuggerGlob).stepLineNum = -1;
-    ScriptCodePos::SetScriptPos((ScriptCodePos *)(param_1->m_vmPub).function_frame,param_3);
-    (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = param_4;
-    Scr_HitBreakpointInternal(param_1);
+    (scrContext->m_debuggerGlob).stepLineNum = -1;
+    ScriptCodePos::SetScriptPos((ScriptCodePos *)(scrContext->m_vmPub).function_frame,pos);
+    (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = localId;
+    Scr_HitBreakpointInternal(scrContext);
   }
-  return uVar13;
+  return uVar9;
 }
 
 
@@ -7871,8 +7901,8 @@ LAB_14152cfa6:
 
 void __cdecl
 Scr_HitBuiltinBreakpoint
-          (scrContext_t *param_1,VariableValue *param_2,char *param_3,uint param_4,int param_5,
-          int param_6,uint param_7)
+          (scrContext_t *scrContext,VariableValue *top,char *pos,uint localId,int opcode,
+          int builtinIndex,uint outparamcount)
 
 {
   scrDebuggerGlobDynamic_t *psVar1;
@@ -7880,77 +7910,77 @@ Scr_HitBuiltinBreakpoint
   bool bVar3;
   bool bVar4;
   bool bVar5;
-  Scr_WatchElement_s *pSVar6;
+  Scr_WatchElement_s *element;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27d6,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.developer )","%s");
   }
-  if ((param_1->m_vmPub).function_count == 0) {
+  if ((scrContext->m_vmPub).function_count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27da,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_vmPub.function_count )","%s");
   }
-  if ((param_1->m_debuggerGlob).disableBreakpoints == false) {
-    if ((param_1->m_debuggerGlob).breakpointPos.bufferIndex != 0xfffe) {
+  if ((scrContext->m_debuggerGlob).disableBreakpoints == false) {
+    if ((scrContext->m_debuggerGlob).breakpointPos.bufferIndex != 0xfffe) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27df,
                          ASSERT_TYPE_ASSERT,
                          "( scrContext.m_debuggerGlob.breakpointPos.bufferIndex == (0xFFFF - 1) )",
                          "%s");
     }
-    if ((param_1->m_debuggerGlob).atBreakpoint != false) {
+    if ((scrContext->m_debuggerGlob).atBreakpoint != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27e0,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_debuggerGlob.atBreakpoint )","%s");
     }
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27e1,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
     bVar4 = false;
     bVar3 = false;
-    (param_1->m_vmPub).top = param_2;
-    (param_1->m_vmPub).outparamcount = 0;
-    (param_1->m_vmPub).breakpointOutparamcount = param_7;
-    if ((param_1->m_varPub).evaluate != false) {
+    (scrContext->m_vmPub).top = top;
+    (scrContext->m_vmPub).outparamcount = 0;
+    (scrContext->m_vmPub).breakpointOutparamcount = outparamcount;
+    if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27ea,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_varPub.evaluate )","%s");
     }
-    psVar1 = (param_1->m_debuggerGlob).m_pDynamic;
-    (param_1->m_varPub).evaluate = true;
-    pSVar6 = (psVar1->scriptWatch).elementHead;
-    if (pSVar6 != (Scr_WatchElement_s *)0x0) {
+    psVar1 = (scrContext->m_debuggerGlob).m_pDynamic;
+    (scrContext->m_varPub).evaluate = true;
+    element = (psVar1->scriptWatch).elementHead;
+    if (element != (Scr_WatchElement_s *)0x0) {
       do {
-        pSVar2 = pSVar6->breakpoint;
+        pSVar2 = element->breakpoint;
         if (((pSVar2 != (Scr_Breakpoint *)0x0) && (pSVar2->codePos == (char *)0x0)) &&
-           (pSVar2->builtinIndex == param_6)) {
-          bVar5 = Scr_ConditionalExpression(param_1,pSVar6,param_4);
+           (pSVar2->builtinIndex == builtinIndex)) {
+          bVar5 = Scr_ConditionalExpression(scrContext,element,localId);
           bVar3 = true;
           if (bVar5) {
             bVar4 = true;
             bVar3 = true;
           }
         }
-        pSVar6 = pSVar6->next;
-      } while (pSVar6 != (Scr_WatchElement_s *)0x0);
-      if ((param_1->m_varPub).evaluate == false) {
+        element = element->next;
+      } while (element != (Scr_WatchElement_s *)0x0);
+      if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x27fd,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_varPub.evaluate )","%s");
       }
     }
-    (param_1->m_varPub).evaluate = false;
+    (scrContext->m_varPub).evaluate = false;
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2800,
                          ASSERT_TYPE_ASSERT,"( existsBreakpoint )","%s");
     }
     if (bVar4) {
-      Scr_SpecialBreakpoint(param_1,param_2,param_3,param_4,param_5,SOURCE_TYPE_BUILTIN_CALL);
+      Scr_SpecialBreakpoint(scrContext,top,pos,localId,opcode,SOURCE_TYPE_BUILTIN_CALL);
     }
   }
   return;
@@ -7966,75 +7996,78 @@ Scr_HitBuiltinBreakpoint
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DebugKillThread(scrContext_t *param_1,uint param_2,char *param_3)
+void __cdecl Scr_DebugKillThread(scrContext_t *scrContext,uint threadId,char *codePos)
 
 {
   uchar uVar1;
   Scr_WatchElementDoubleNode_t *pSVar2;
-  Scr_WatchElement_s *pSVar3;
-  bool bVar4;
-  char *pcVar5;
-  uchar *puVar6;
-  Scr_WatchElementNode_s *pSVar7;
+  Scr_WatchElement_s *element;
+  bool bVar3;
+  char *pcVar4;
+  uchar *puVar5;
+  Scr_WatchElementNode_s *pSVar6;
   
-  if ((param_1->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
+  if ((scrContext->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2813,
                        ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->variableBreakpoints )","%s");
   }
-  pSVar2 = (param_1->m_debuggerGlob).variableBreakpoints[param_2];
-  if ((pSVar2 != (Scr_WatchElementDoubleNode_t *)0x0) && ((param_1->m_varPub).evaluate != false)) {
-    pSVar7 = pSVar2->list;
-    bVar4 = false;
-    if (pSVar7 != (Scr_WatchElementNode_s *)0x0) {
+  pSVar2 = (scrContext->m_debuggerGlob).variableBreakpoints[threadId];
+  if ((pSVar2 != (Scr_WatchElementDoubleNode_t *)0x0) && ((scrContext->m_varPub).evaluate != false))
+  {
+    pSVar6 = pSVar2->list;
+    bVar3 = false;
+    if (pSVar6 != (Scr_WatchElementNode_s *)0x0) {
       do {
-        pSVar3 = pSVar7->element;
-        if (pSVar3->breakpointType == '\0') {
+        element = pSVar6->element;
+        if (element->breakpointType == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2820
                              ,ASSERT_TYPE_ASSERT,
                              "( element->breakpointType != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE )"
                              ,"%s");
         }
-        uVar1 = pSVar3->breakpointType;
-        if (((uVar1 - 1 & 0xfd) == 0) && (pSVar3->objectId == param_2)) {
-          Scr_WatchElementHitBreakpoint(param_1,pSVar3,uVar1 == '\x01');
-          pSVar3->deadCodePos = param_3;
+        uVar1 = element->breakpointType;
+        if (((uVar1 - 1 & 0xfd) == 0) && (element->objectId == threadId)) {
+          Scr_WatchElementHitBreakpoint(scrContext,element,uVar1 == '\x01');
+          element->deadCodePos = codePos;
           if (uVar1 == '\x01') {
-            bVar4 = true;
+            bVar3 = true;
           }
         }
-        pSVar7 = pSVar7->next;
-      } while (pSVar7 != (Scr_WatchElementNode_s *)0x0);
-      if (bVar4) {
-        if ((param_1->m_vmPub).function_count == 0) {
-          (param_1->m_debuggerGlob).run_debugger = true;
+        pSVar6 = pSVar6->next;
+      } while (pSVar6 != (Scr_WatchElementNode_s *)0x0);
+      if (bVar3) {
+        if ((scrContext->m_vmPub).function_count == 0) {
+          (scrContext->m_debuggerGlob).run_debugger = true;
           return;
         }
-        if ((param_1->m_debuggerGlob).killThreadCodePos != (char *)0x0) {
-          pcVar5 = ScriptCodePos::GetScriptPos
-                             ((ScriptCodePos *)(param_1->m_vmPub).function_frame,param_1);
-          if ((param_1->m_debuggerGlob).killThreadCodePos != pcVar5) {
+        if ((scrContext->m_debuggerGlob).killThreadCodePos != (char *)0x0) {
+          pcVar4 = ScriptCodePos::GetScriptPos
+                             ((ScriptCodePos *)(scrContext->m_vmPub).function_frame,scrContext);
+          if ((scrContext->m_debuggerGlob).killThreadCodePos != pcVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                0x283a,ASSERT_TYPE_ASSERT,
                                "( pScrDebuggerGlob->killThreadCodePos == pScrVmPub->function_frame->fs.pos.GetScriptPos( scrContext ) )"
                                ,"%s");
           }
-          Scr_RemoveManualBreakpoint(param_1,(uchar *)(param_1->m_debuggerGlob).killThreadCodePos);
-          (param_1->m_debuggerGlob).killThreadCodePos = (char *)0x0;
+          Scr_RemoveManualBreakpoint
+                    (scrContext,(uchar *)(scrContext->m_debuggerGlob).killThreadCodePos);
+          (scrContext->m_debuggerGlob).killThreadCodePos = (char *)0x0;
         }
-        puVar6 = (uchar *)(param_1->m_debuggerGlob).nextBreakpointCodePos;
-        if (puVar6 != (uchar *)0x0) {
-          Scr_RemoveManualBreakpoint(param_1,puVar6);
+        puVar5 = (uchar *)(scrContext->m_debuggerGlob).nextBreakpointCodePos;
+        if (puVar5 != (uchar *)0x0) {
+          Scr_RemoveManualBreakpoint(scrContext,puVar5);
         }
-        puVar6 = (uchar *)ScriptCodePos::GetScriptPos
-                                    ((ScriptCodePos *)(param_1->m_vmPub).function_frame,param_1);
-        (param_1->m_debuggerGlob).nextBreakpointCodePos = (char *)puVar6;
-        (param_1->m_debuggerGlob).isReturnPos = 0;
-        Scr_AddManualBreakpoint(param_1,puVar6);
-        (param_1->m_debuggerGlob).nextBreakpointThreadId =
-             (((param_1->m_vmPub).function_frame)->fs).localId;
+        puVar5 = (uchar *)ScriptCodePos::GetScriptPos
+                                    ((ScriptCodePos *)(scrContext->m_vmPub).function_frame,
+                                     scrContext);
+        (scrContext->m_debuggerGlob).nextBreakpointCodePos = (char *)puVar5;
+        (scrContext->m_debuggerGlob).isReturnPos = 0;
+        Scr_AddManualBreakpoint(scrContext,puVar5);
+        (scrContext->m_debuggerGlob).nextBreakpointThreadId =
+             (((scrContext->m_vmPub).function_frame)->fs).localId;
       }
     }
   }
@@ -8051,56 +8084,58 @@ void __cdecl Scr_DebugKillThread(scrContext_t *param_1,uint param_2,char *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DebugTerminateThread(scrContext_t *param_1,int param_2)
+void __cdecl Scr_DebugTerminateThread(scrContext_t *scrContext,int topThread)
 
 {
   function_frame_t *this;
   bool bVar1;
+  uchar *codePos;
   uchar *puVar2;
-  uchar *puVar3;
   
-  this = (param_1->m_vmPub).function_frame_start + param_2;
+  this = (scrContext->m_vmPub).function_frame_start + topThread;
   bVar1 = ScriptCodePos::IsScriptPos((ScriptCodePos *)this);
   if (bVar1) {
-    puVar2 = (uchar *)ScriptCodePos::GetScriptPos((ScriptCodePos *)this,param_1);
-    if (puVar2 == (uchar *)&g_EndPos) {
+    codePos = (uchar *)ScriptCodePos::GetScriptPos((ScriptCodePos *)this,scrContext);
+    if (codePos == (uchar *)&g_EndPos) {
       return;
     }
-    Scr_DebugKillThread(param_1,((scrVmPub_t *)(&param_1->m_vmGlob + 1))->function_frame_start
-                                [param_2].fs.localId,(char *)puVar2);
-    if (param_2 == (param_1->m_vmPub).function_count) {
-      if ((param_1->m_vmPub).function_frame != this) {
+    Scr_DebugKillThread(scrContext,
+                        ((scrVmPub_t *)(&scrContext->m_vmGlob + 1))->function_frame_start[topThread]
+                        .fs.localId,(char *)codePos);
+    if (topThread == (scrContext->m_vmPub).function_count) {
+      if ((scrContext->m_vmPub).function_frame != this) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x286d,
                            ASSERT_TYPE_ASSERT,
                            "(pScrVmPub->function_frame == &pScrVmPub->function_frame_start[topThread])"
                            ,"%s");
       }
-      puVar3 = (uchar *)ScriptCodePos::GetScriptPos
-                                  ((ScriptCodePos *)(param_1->m_vmPub).function_frame,param_1);
-      if (puVar3 != puVar2) {
+      puVar2 = (uchar *)ScriptCodePos::GetScriptPos
+                                  ((ScriptCodePos *)(scrContext->m_vmPub).function_frame,scrContext)
+      ;
+      if (puVar2 != codePos) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x286e,
                            ASSERT_TYPE_ASSERT,
                            "(pScrVmPub->function_frame->fs.pos.GetScriptPos( scrContext ) == codePos)"
                            ,"%s");
       }
-      puVar3 = (uchar *)(param_1->m_debuggerGlob).killThreadCodePos;
-      if ((param_1->m_debuggerGlob).kill_thread == false) {
-        (param_1->m_debuggerGlob).kill_thread = true;
-        if (puVar3 != (uchar *)0x0) {
+      puVar2 = (uchar *)(scrContext->m_debuggerGlob).killThreadCodePos;
+      if ((scrContext->m_debuggerGlob).kill_thread == false) {
+        (scrContext->m_debuggerGlob).kill_thread = true;
+        if (puVar2 != (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x287a
                              ,ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->killThreadCodePos )","%s");
         }
-        if ((*puVar2 + 0x5e & 0xfd) == 0) {
+        if ((*codePos + 0x5e & 0xfd) == 0) {
           return;
         }
-        (param_1->m_debuggerGlob).killThreadCodePos = (char *)puVar2;
-        Scr_AddManualBreakpoint(param_1,puVar2);
+        (scrContext->m_debuggerGlob).killThreadCodePos = (char *)codePos;
+        Scr_AddManualBreakpoint(scrContext,codePos);
         return;
       }
-      if (puVar3 == puVar2) {
+      if (puVar2 == codePos) {
         return;
       }
     }
@@ -8119,22 +8154,22 @@ void __cdecl Scr_DebugTerminateThread(scrContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_SaveKillPos(scrContext_t *param_1,char **param_2)
+bool __cdecl Scr_SaveKillPos(scrContext_t *scrContext,char **killThreadCodePos)
 
 {
   bool bVar1;
-  uchar *puVar2;
+  uchar *codePos;
   
-  bVar1 = (param_1->m_debuggerGlob).kill_thread;
-  *param_2 = (param_1->m_debuggerGlob).killThreadCodePos;
+  bVar1 = (scrContext->m_debuggerGlob).kill_thread;
+  *killThreadCodePos = (scrContext->m_debuggerGlob).killThreadCodePos;
   if (bVar1 == false) {
     return false;
   }
-  puVar2 = (uchar *)(param_1->m_debuggerGlob).killThreadCodePos;
-  (param_1->m_debuggerGlob).kill_thread = false;
-  if (puVar2 != (uchar *)0x0) {
-    Scr_RemoveManualBreakpoint(param_1,puVar2);
-    (param_1->m_debuggerGlob).killThreadCodePos = (char *)0x0;
+  codePos = (uchar *)(scrContext->m_debuggerGlob).killThreadCodePos;
+  (scrContext->m_debuggerGlob).kill_thread = false;
+  if (codePos != (uchar *)0x0) {
+    Scr_RemoveManualBreakpoint(scrContext,codePos);
+    (scrContext->m_debuggerGlob).killThreadCodePos = (char *)0x0;
   }
   return true;
 }
@@ -8149,25 +8184,25 @@ bool __cdecl Scr_SaveKillPos(scrContext_t *param_1,char **param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RestoreKillPos(scrContext_t *param_1,bool param_2,char *param_3)
+void __cdecl Scr_RestoreKillPos(scrContext_t *scrContext,bool kill_thread,char *killThreadCodePos)
 
 {
-  if (param_2) {
-    if ((param_1->m_debuggerGlob).kill_thread != false) {
+  if (kill_thread) {
+    if ((scrContext->m_debuggerGlob).kill_thread != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x289f,
                          ASSERT_TYPE_ASSERT,"(!scrContext.m_debuggerGlob.kill_thread)","%s");
     }
-    (param_1->m_debuggerGlob).kill_thread = true;
-    if ((param_1->m_debuggerGlob).killThreadCodePos != (char *)0x0) {
+    (scrContext->m_debuggerGlob).kill_thread = true;
+    if ((scrContext->m_debuggerGlob).killThreadCodePos != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x28a1,
                          ASSERT_TYPE_ASSERT,"( !scrContext.m_debuggerGlob.killThreadCodePos )","%s")
       ;
     }
-    if (param_3 != (char *)0x0) {
-      (param_1->m_debuggerGlob).killThreadCodePos = param_3;
-      Scr_AddManualBreakpoint(param_1,(uchar *)param_3);
+    if (killThreadCodePos != (char *)0x0) {
+      (scrContext->m_debuggerGlob).killThreadCodePos = killThreadCodePos;
+      Scr_AddManualBreakpoint(scrContext,(uchar *)killThreadCodePos);
     }
   }
   return;
@@ -8185,36 +8220,36 @@ void __cdecl Scr_RestoreKillPos(scrContext_t *param_1,bool param_2,char *param_3
 
 bool __cdecl
 Scr_WatchElementHasSameValue
-          (scrContext_t *param_1,Scr_WatchElement_s *param_2,VariableValue *param_3)
+          (scrContext_t *scrContext,Scr_WatchElement_s *element,VariableValue *newValue)
 
 {
   VariableType VVar1;
   VariableUnion local_18;
   VariableType local_10;
   
-  if (!param_2->valueDefined) {
-    RemoveRefToValue(param_1,(uint)param_3->type,param_3->u);
+  if (!element->valueDefined) {
+    RemoveRefToValue(scrContext,(uint)newValue->type,newValue->u);
     return false;
   }
-  local_18 = (param_2->value).u;
-  local_10 = (param_2->value).type;
-  AddRefToValue(param_1,(uint)local_10,local_18);
-  Scr_EvalEquality(param_1,(VariableValue *)&local_18,param_3);
-  if ((param_1->m_varPub).error_message == (char *)0x0) {
+  local_18 = (element->value).u;
+  local_10 = (element->value).type;
+  AddRefToValue(scrContext,(uint)local_10,local_18);
+  Scr_EvalEquality(scrContext,(VariableValue *)&local_18,newValue);
+  if ((scrContext->m_varPub).error_message == (char *)0x0) {
     if (local_10 != VAR_INTEGER) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x28c8,
                          ASSERT_TYPE_ASSERT,"( oldValue.type == VAR_INTEGER )","%s");
     }
     if (local_18.intValue != 0) {
-      if ((param_2->value).type == VAR_BEGIN_REF) {
-        if (param_3->type != VAR_BEGIN_REF) {
+      if ((element->value).type == VAR_BEGIN_REF) {
+        if (newValue->type != VAR_BEGIN_REF) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x28cd
                              ,ASSERT_TYPE_ASSERT,"( newValue->type == VAR_POINTER )","%s");
         }
-        VVar1 = GetObjectType(param_1,(param_3->u).uintValue);
-        if (VVar1 != param_2->objectType) {
+        VVar1 = GetObjectType(scrContext,(newValue->u).uintValue);
+        if (VVar1 != element->objectType) {
           return false;
         }
       }
@@ -8222,7 +8257,7 @@ Scr_WatchElementHasSameValue
     }
   }
   else {
-    Scr_ClearErrorMessage(param_1);
+    Scr_ClearErrorMessage(scrContext);
   }
   return false;
 }
@@ -8237,23 +8272,23 @@ Scr_WatchElementHasSameValue
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SendKeepAliveIfNeeded(scrContext_t *param_1)
+void __cdecl Scr_SendKeepAliveIfNeeded(scrContext_t *scrContext)
 
 {
   int iVar1;
   _DebugMessage local_48;
   _ScrKeepAlive local_20;
   
-  if ((param_1->m_debuggerGlob).atBreakpoint != false) {
+  if ((scrContext->m_debuggerGlob).atBreakpoint != false) {
     iVar1 = Sys_Milliseconds();
-    if (499 < iVar1 - (param_1->m_debuggerGlob).m_lastKeepAliveTime) {
+    if (499 < iVar1 - (scrContext->m_debuggerGlob).m_lastKeepAliveTime) {
       iVar1 = Sys_Milliseconds();
-      (param_1->m_debuggerGlob).m_lastKeepAliveTime = iVar1;
+      (scrContext->m_debuggerGlob).m_lastKeepAliveTime = iVar1;
       _DebugMessage::_DebugMessage(&local_48);
       _ScrKeepAlive::_ScrKeepAlive(&local_20);
       local_48.field2_0x20.scrreadfile = (_ScrReadFile *)&local_20;
       local_48.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_KEEP_ALIVE;
-      Sys_WriteDebugSocketMessage(param_1,&local_48);
+      Sys_WriteDebugSocketMessage(scrContext,&local_48);
     }
   }
   return;
@@ -8269,7 +8304,7 @@ void __cdecl Scr_SendKeepAliveIfNeeded(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ProcessDebugMessages(scrContext_t *param_1)
+void __cdecl Scr_ProcessDebugMessages(scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -8291,18 +8326,18 @@ void __cdecl Scr_ProcessDebugMessages(scrContext_t *param_1)
   DebugMessage__DebugMessageCase DVar17;
   uint uVar18;
   _ScriptBreakpointType _Var19;
-  bool bVar20;
+  bool user;
   _DebugMessage _Stack_98;
   _ScrPasteElementReply _Stack_70;
   
-  iVar12 = Sys_IsRemoteDebugServer(param_1);
+  iVar12 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar12 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x290c,
                        ASSERT_TYPE_ASSERT,"( Sys_IsRemoteDebugServer( scrContext ) )","%s");
   }
 LAB_14152e8c4:
-  p_Var13 = Sys_UpdateDebugSocket(param_1);
+  p_Var13 = Sys_UpdateDebugSocket(scrContext);
   if (p_Var13 == (_DebugMessage *)0x0) {
     DVar17 = DEBUG_MESSAGE__DEBUG_MESSAGE__NOT_SET;
   }
@@ -8316,36 +8351,36 @@ LAB_14152e8c4:
   switch(DVar17) {
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_ADD_TEXT:
     p_Var4 = (p_Var13->field2_0x20).scraddtext;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1cb4,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar15 = Scr_GetElementFromId(param_1,p_Var4->element);
+    pSVar15 = Scr_GetElementFromId(scrContext,p_Var4->element);
     if (pSVar15 != (Scr_WatchElement_s *)0x0) {
       Scr_ScriptWatch::AddElement
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,p_Var4->text);
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,p_Var4->text);
+      Sys_AckDebugSocket(scrContext);
       goto LAB_14152e8c4;
     }
     break;
   default:
-    Scr_UpdateDebugSocket(param_1);
+    Scr_UpdateDebugSocket(scrContext);
     NET_Sleep(1);
     return;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_PASTE_ELEMENT:
     p_Var5 = (p_Var13->field2_0x20).scrpasteelement;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x127c,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar15 = Scr_GetElementFromId(param_1,p_Var5->element);
-    bVar20 = p_Var5->user != 0;
+    pSVar15 = Scr_GetElementFromId(scrContext,p_Var5->element);
+    user = p_Var5->user != 0;
     pcVar14 = p_Var5->text;
     _Var19 = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
-    uVar18 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
-    iVar12 = Sys_IsRemoteDebugServer(param_1);
+    uVar18 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
+    iVar12 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar12 != 0) {
       _Var19 = p_Var5->type;
       _DebugMessage::_DebugMessage(&_Stack_98);
@@ -8358,7 +8393,7 @@ LAB_14152e8c4:
       else {
         _Stack_70.element = (int)pSVar15->id;
       }
-      _Stack_70.user = (int)bVar20;
+      _Stack_70.user = (int)user;
       _Stack_70.requestid = p_Var5->requestid;
       _Stack_70.has_element = 1;
       _Stack_70.has_user = 1;
@@ -8366,30 +8401,30 @@ LAB_14152e8c4:
       _Stack_70.has_newelement = 1;
       _Stack_70.text = pcVar14;
       _Stack_70.newelement = uVar18;
-      Sys_WriteDebugSocketMessage(param_1,&_Stack_98);
+      Sys_WriteDebugSocketMessage(scrContext,&_Stack_98);
     }
     pSVar15 = Scr_ScriptWatch::PasteNonBreakpointElement
-                        (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,pcVar14,bVar20
-                        );
+                        (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,pcVar14,
+                         user);
     if (uVar18 != pSVar15->id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1295,
                          ASSERT_TYPE_ASSERT,"(newElementId == newElement->id)","%s");
     }
-    iVar12 = Sys_IsRemoteDebugServer(param_1);
+    iVar12 = Sys_IsRemoteDebugServer(scrContext);
     if ((iVar12 != 0) && (_Var19 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
       Scr_ScriptWatch::ToggleBreakpointInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,_Var19);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,_Var19);
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_INSERT_ELEMENT:
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x12c8,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar15 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
-    iVar12 = Sys_IsRemoteDebugServer(param_1);
+    pSVar15 = Scr_GetElementFromId(scrContext,((p_Var13->field2_0x20).scraddtext)->element);
+    iVar12 = Sys_IsRemoteDebugServer(scrContext);
     if (iVar12 != 0) {
       _DebugMessage::_DebugMessage(&_Stack_98);
       _ScrInsertElementReply::_ScrInsertElementReply((_ScrInsertElementReply *)&_Stack_70);
@@ -8402,21 +8437,21 @@ LAB_14152e8c4:
         _Stack_70.element = (int)pSVar15->id;
       }
       _Stack_70.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&_Stack_98);
+      Sys_WriteDebugSocketMessage(scrContext,&_Stack_98);
     }
     Scr_ScriptWatch::PasteNonBreakpointElement
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,"",true);
-    Sys_AckDebugSocket(param_1);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,"",true);
+    Sys_AckDebugSocket(scrContext);
     goto LAB_14152e8c4;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DELETE_ELEMENT:
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x134b,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar15 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
+    pSVar15 = Scr_GetElementFromId(scrContext,((p_Var13->field2_0x20).scraddtext)->element);
     if (pSVar15 != (Scr_WatchElement_s *)0x0) {
-      iVar12 = Sys_IsRemoteDebugServer(param_1);
+      iVar12 = Sys_IsRemoteDebugServer(scrContext);
       if (iVar12 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_98);
         _ScrDeleteElementReply::_ScrDeleteElementReply((_ScrDeleteElementReply *)&_Stack_70);
@@ -8424,23 +8459,23 @@ LAB_14152e8c4:
         _Stack_98.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DELETE_ELEMENT_REPLY;
         _Stack_70.element = (int)pSVar15->id;
         _Stack_70.has_element = 1;
-        Sys_WriteDebugSocketMessage(param_1,&_Stack_98);
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_98);
       }
       Scr_ScriptWatch::DeleteElementInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
+      Sys_AckDebugSocket(scrContext);
       goto LAB_14152e8c4;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_BACKSPACE_ELEMENT:
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x13b3,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar15 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
+    pSVar15 = Scr_GetElementFromId(scrContext,((p_Var13->field2_0x20).scraddtext)->element);
     if (pSVar15 != (Scr_WatchElement_s *)0x0) {
-      iVar12 = Sys_IsRemoteDebugServer(param_1);
+      iVar12 = Sys_IsRemoteDebugServer(scrContext);
       if (iVar12 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_98);
         _ScrBackspaceElementReply::_ScrBackspaceElementReply
@@ -8449,18 +8484,18 @@ LAB_14152e8c4:
         _Stack_98.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_BACKSPACE_ELEMENT_REPLY;
         _Stack_70.element = (int)pSVar15->id;
         _Stack_70.has_element = 1;
-        Sys_WriteDebugSocketMessage(param_1,&_Stack_98);
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_98);
       }
       Scr_ScriptWatch::BackspaceElementInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
+      Sys_AckDebugSocket(scrContext);
       goto LAB_14152e8c4;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_CLONE_ELEMENT:
-    pSVar15 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
+    pSVar15 = Scr_GetElementFromId(scrContext,((p_Var13->field2_0x20).scraddtext)->element);
     if (pSVar15 != (Scr_WatchElement_s *)0x0) {
-      iVar12 = Sys_IsRemoteDebugServer(param_1);
+      iVar12 = Sys_IsRemoteDebugServer(scrContext);
       if (iVar12 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_98);
         _ScrCloneElementReply::_ScrCloneElementReply((_ScrCloneElementReply *)&_Stack_70);
@@ -8468,44 +8503,44 @@ LAB_14152e8c4:
         _Stack_98.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_CLONE_ELEMENT_REPLY;
         _Stack_70.element = (int)pSVar15->id;
         _Stack_70.has_element = 1;
-        Sys_WriteDebugSocketMessage(param_1,&_Stack_98);
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_98);
       }
-      if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+      if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1db2,
                            ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
       }
       pSVar15 = Scr_ScriptWatch::CloneElement
-                          (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
-      iVar12 = Sys_IsRemoteDebugServer(param_1);
+                          (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
+      iVar12 = Sys_IsRemoteDebugServer(scrContext);
       if (iVar12 != 0) {
         Scr_ScriptWatch::EvaluateWatchElement
-                  (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
-        Sys_AckDebugSocket(param_1);
+                  (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15);
+        Sys_AckDebugSocket(scrContext);
         goto LAB_14152e8c4;
       }
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_EXPAND_ELEMENT:
-    Scr_ExpandElementRemote(param_1,(p_Var13->field2_0x20).screxpandelement);
-    Sys_AckDebugSocket(param_1);
+    Scr_ExpandElementRemote(scrContext,(p_Var13->field2_0x20).screxpandelement);
+    Sys_AckDebugSocket(scrContext);
     goto LAB_14152e8c4;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_TOGGLE_BREAKPOINT:
     p_Var8 = (p_Var13->field2_0x20).scrtogglebreakpoint;
     pcVar14 = p_Var8->filename;
     iVar12 = p_Var8->selectedline;
-    pSVar15 = Scr_GetElementFromId(param_1,p_Var8->element);
+    pSVar15 = Scr_GetElementFromId(scrContext,p_Var8->element);
     iVar1 = p_Var8->force;
     _Var19 = p_Var8->breakpointtype;
     iVar2 = p_Var8->overwrite;
     iVar3 = p_Var8->user;
     if ((pcVar14 != (char *)0x0) && (*pcVar14 != '\0')) {
-      if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+      if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x55b,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
       }
-      psVar9 = (param_1->m_debuggerGlob).m_pDynamic;
+      psVar9 = (scrContext->m_debuggerGlob).m_pDynamic;
       pvVar10 = *(void **)&(psVar9->scriptList).field_0x10;
       if (((pvVar10 != (void *)0x0) &&
           (puVar16 = bsearch(pcVar14,pvVar10,(longlong)*(int *)&(psVar9->scriptList).field_0x4,8,
@@ -8520,19 +8555,19 @@ LAB_14152e8c4:
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_STEP:
     p_Var6 = (p_Var13->field2_0x20).screxpandelement;
-    (param_1->m_debuggerGlob).step_mode = p_Var6->element;
-    (param_1->m_debuggerGlob).skip_instr = p_Var6->expand;
-    Scr_Step(param_1);
-    Sys_AckDebugSocket(param_1);
+    (scrContext->m_debuggerGlob).step_mode = p_Var6->element;
+    (scrContext->m_debuggerGlob).skip_instr = p_Var6->expand;
+    Scr_Step(scrContext);
+    Sys_AckDebugSocket(scrContext);
     goto LAB_14152e8c4;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_RUN_TO_CURSOR:
     p_Var8 = (p_Var13->field2_0x20).scrtogglebreakpoint;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x684,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    psVar9 = (param_1->m_debuggerGlob).m_pDynamic;
+    psVar9 = (scrContext->m_debuggerGlob).m_pDynamic;
     pvVar10 = *(void **)&(psVar9->scriptList).field_0x10;
     if ((pvVar10 != (void *)0x0) &&
        (puVar16 = bsearch(p_Var8->filename,pvVar10,(longlong)*(int *)&(psVar9->scriptList).field_0x4
@@ -8553,42 +8588,42 @@ LAB_14152e8c4:
       if ((pSVar11->m_pScrContext->m_vmPub).function_count != 0) {
         pcVar14 = Scr_ScriptWindow::GetBreakpointCodePos(pSVar11);
         Scr_SetTempBreakpoint(pSVar11->m_pScrContext,pcVar14,0,0);
-        Sys_AckDebugSocket(param_1);
+        Sys_AckDebugSocket(scrContext);
         goto LAB_14152e8c4;
       }
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_TOGGLE_WATCH_BREAKPOINT:
     p_Var7 = (p_Var13->field2_0x20).scrtogglewatchbreakpoint;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x214c,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar15 = Scr_GetElementFromId(param_1,p_Var7->element);
+    pSVar15 = Scr_GetElementFromId(scrContext,p_Var7->element);
     if (pSVar15 != (Scr_WatchElement_s *)0x0) {
       Scr_ScriptWatch::ToggleBreakpointInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,p_Var7->type);
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar15,p_Var7->type);
+      Sys_AckDebugSocket(scrContext);
       goto LAB_14152e8c4;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_KEEP_ALIVE:
-    Scr_SendKeepAliveIfNeeded(param_1);
-    Sys_AckDebugSocket(param_1);
+    Scr_SendKeepAliveIfNeeded(scrContext);
+    Sys_AckDebugSocket(scrContext);
     goto LAB_14152e8c4;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DISPLAY_THREAD_POS:
-    Scr_DisplayThreadPosRemote(param_1,(p_Var13->field2_0x20).scrdisplaythreadpos);
-    Sys_AckDebugSocket(param_1);
+    Scr_DisplayThreadPosRemote(scrContext,(p_Var13->field2_0x20).scrdisplaythreadpos);
+    Sys_AckDebugSocket(scrContext);
     goto LAB_14152e8c4;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_ENTER_CALL:
     p_Var8 = (p_Var13->field2_0x20).scrtogglebreakpoint;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x730,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    psVar9 = (param_1->m_debuggerGlob).m_pDynamic;
+    psVar9 = (scrContext->m_debuggerGlob).m_pDynamic;
     pvVar10 = *(void **)&(psVar9->scriptList).field_0x10;
     if ((pvVar10 != (void *)0x0) &&
        (puVar16 = bsearch(p_Var8->filename,pvVar10,(longlong)*(int *)&(psVar9->scriptList).field_0x4
@@ -8596,18 +8631,18 @@ LAB_14152e8c4:
       pSVar11 = (Scr_ScriptWindow *)*puVar16;
       *(int *)&pSVar11->_padding_ = p_Var8->selectedline;
       Scr_ScriptWindow::EnterCallInternal(pSVar11);
-      Sys_AckDebugSocket(param_1);
+      Sys_AckDebugSocket(scrContext);
       goto LAB_14152e8c4;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_CLOSE:
     goto switchD_14152e914_caseD_2f;
   }
-  Sys_AckDebugSocket(param_1);
+  Sys_AckDebugSocket(scrContext);
   goto LAB_14152e8c4;
 switchD_14152e914_caseD_2f:
-  Sys_DebugSocketError(param_1,"debug client disconnected\n");
-  Sys_AckDebugSocket(param_1);
+  Sys_DebugSocketError(scrContext,"debug client disconnected\n");
+  Sys_AckDebugSocket(scrContext);
   goto LAB_14152e8c4;
 }
 
@@ -8622,7 +8657,7 @@ switchD_14152e914_caseD_2f:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Scr_UpdateDebugSocket(scrContext_t *param_1)
+int __cdecl Scr_UpdateDebugSocket(scrContext_t *scrContext)
 
 {
   int iVar1;
@@ -8633,38 +8668,38 @@ int __cdecl Scr_UpdateDebugSocket(scrContext_t *param_1)
   _ScrPasteElement *p_Var6;
   _ScrToggleWatchBreakpoint *p_Var7;
   scrDebuggerGlobDynamic_t *psVar8;
-  _ScrToggleBreakpointReply *p_Var9;
-  char *pcVar10;
+  _ScrToggleBreakpointReply *request;
+  char *pcVar9;
   void *_Base;
   Scr_ScriptWindow *this;
-  int iVar11;
-  CLPauseReason CVar12;
-  _DebugMessage *p_Var13;
-  Scr_WatchElement_s *pSVar14;
-  undefined8 *puVar15;
-  DebugMessage__DebugMessageCase DVar16;
-  uint uVar17;
-  _ScriptBreakpointType _Var18;
-  bool bVar19;
+  int iVar10;
+  CLPauseReason CVar11;
+  _DebugMessage *p_Var12;
+  Scr_WatchElement_s *pSVar13;
+  undefined8 *puVar14;
+  DebugMessage__DebugMessageCase DVar15;
+  uint uVar16;
+  _ScriptBreakpointType _Var17;
+  bool user;
   _DebugMessage _Stack_a8;
   _ScrPasteElementReply _Stack_80;
   
-  if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x297c,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
   }
-  iVar11 = 0;
-  iVar1 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).dirty;
+  iVar10 = 0;
+  iVar1 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).dirty;
 LAB_141531429:
-  p_Var13 = Sys_UpdateDebugSocket(param_1);
-  if (p_Var13 == (_DebugMessage *)0x0) {
-    DVar16 = DEBUG_MESSAGE__DEBUG_MESSAGE__NOT_SET;
+  p_Var12 = Sys_UpdateDebugSocket(scrContext);
+  if (p_Var12 == (_DebugMessage *)0x0) {
+    DVar15 = DEBUG_MESSAGE__DEBUG_MESSAGE__NOT_SET;
   }
   else {
-    DVar16 = p_Var13->debug_message_case;
+    DVar15 = p_Var12->debug_message_case;
   }
-  switch(DVar16) {
+  switch(DVar15) {
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_READ_FILE:
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_RESTART:
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_LOAD_SCRIPT_NAMES:
@@ -8686,279 +8721,279 @@ LAB_141531429:
   case DEBUG_MESSAGE__DEBUG_MESSAGE_CONSOLE_FIX_POS:
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_REQUEST_SCRIPT:
-    iVar11 = Sys_IsRemoteDebugServer(param_1);
-    if (iVar11 == 0) {
+    iVar10 = Sys_IsRemoteDebugServer(scrContext);
+    if (iVar10 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x29b1,
                          ASSERT_TYPE_ASSERT,"( Sys_IsRemoteDebugServer( scrContext ) )","%s");
     }
-    Scr_SendSourceFile(param_1,(p_Var13->field2_0x20).scrrequestscript);
-    iVar11 = 1;
-    Sys_AckDebugSocket(param_1);
+    Scr_SendSourceFile(scrContext,(p_Var12->field2_0x20).scrrequestscript);
+    iVar10 = 1;
+    Sys_AckDebugSocket(scrContext);
     goto LAB_141531429;
   default:
     goto switchD_141531462_caseD_5;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_ADD_TEXT_REPLY:
-    p_Var5 = (p_Var13->field2_0x20).scraddtext;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    p_Var5 = (p_Var12->field2_0x20).scraddtext;
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1cb4,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar14 = Scr_GetElementFromId(param_1,p_Var5->element);
-    if (pSVar14 != (Scr_WatchElement_s *)0x0) {
+    pSVar13 = Scr_GetElementFromId(scrContext,p_Var5->element);
+    if (pSVar13 != (Scr_WatchElement_s *)0x0) {
       Scr_ScriptWatch::AddElement
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14,p_Var5->text);
-      iVar11 = 1;
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13,p_Var5->text);
+      iVar10 = 1;
+      Sys_AckDebugSocket(scrContext);
       goto LAB_141531429;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_PASTE_ELEMENT_REPLY:
-    p_Var6 = (p_Var13->field2_0x20).scrpasteelement;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    p_Var6 = (p_Var12->field2_0x20).scrpasteelement;
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x127c,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar14 = Scr_GetElementFromId(param_1,p_Var6->element);
-    bVar19 = p_Var6->user != 0;
-    pcVar10 = p_Var6->text;
-    _Var18 = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
-    uVar17 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
-    iVar11 = Sys_IsRemoteDebugServer(param_1);
-    if (iVar11 != 0) {
-      _Var18 = p_Var6->type;
+    pSVar13 = Scr_GetElementFromId(scrContext,p_Var6->element);
+    user = p_Var6->user != 0;
+    pcVar9 = p_Var6->text;
+    _Var17 = SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE;
+    uVar16 = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementId + 1;
+    iVar10 = Sys_IsRemoteDebugServer(scrContext);
+    if (iVar10 != 0) {
+      _Var17 = p_Var6->type;
       _DebugMessage::_DebugMessage(&_Stack_a8);
       _ScrPasteElementReply::_ScrPasteElementReply(&_Stack_80);
       _Stack_a8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_PASTE_ELEMENT_REPLY;
       _Stack_a8.field2_0x20.scrreadfile = (_ScrReadFile *)&_Stack_80;
-      if (pSVar14 == (Scr_WatchElement_s *)0x0) {
+      if (pSVar13 == (Scr_WatchElement_s *)0x0) {
         _Stack_80.element = 0;
       }
       else {
-        _Stack_80.element = (int)pSVar14->id;
+        _Stack_80.element = (int)pSVar13->id;
       }
-      _Stack_80.user = (int)bVar19;
+      _Stack_80.user = (int)user;
       _Stack_80.requestid = p_Var6->requestid;
       _Stack_80.has_element = 1;
       _Stack_80.has_user = 1;
       _Stack_80.has_requestid = 1;
       _Stack_80.has_newelement = 1;
-      _Stack_80.text = pcVar10;
-      _Stack_80.newelement = uVar17;
-      Sys_WriteDebugSocketMessage(param_1,&_Stack_a8);
+      _Stack_80.text = pcVar9;
+      _Stack_80.newelement = uVar16;
+      Sys_WriteDebugSocketMessage(scrContext,&_Stack_a8);
     }
-    pSVar14 = Scr_ScriptWatch::PasteNonBreakpointElement
-                        (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14,pcVar10,bVar19
+    pSVar13 = Scr_ScriptWatch::PasteNonBreakpointElement
+                        (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13,pcVar9,user
                         );
-    if (uVar17 != pSVar14->id) {
+    if (uVar16 != pSVar13->id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1295,
                          ASSERT_TYPE_ASSERT,"(newElementId == newElement->id)","%s");
     }
-    iVar11 = Sys_IsRemoteDebugServer(param_1);
-    if ((iVar11 != 0) && (_Var18 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
+    iVar10 = Sys_IsRemoteDebugServer(scrContext);
+    if ((iVar10 != 0) && (_Var17 != SCRIPT_BREAKPOINT_TYPE__SCR_BREAKPOINT_NONE)) {
       Scr_ScriptWatch::ToggleBreakpointInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14,_Var18);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13,_Var17);
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_INSERT_ELEMENT_REPLY:
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x12c8,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar14 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
-    iVar11 = Sys_IsRemoteDebugServer(param_1);
-    if (iVar11 != 0) {
+    pSVar13 = Scr_GetElementFromId(scrContext,((p_Var12->field2_0x20).scraddtext)->element);
+    iVar10 = Sys_IsRemoteDebugServer(scrContext);
+    if (iVar10 != 0) {
       _DebugMessage::_DebugMessage(&_Stack_a8);
       _ScrInsertElementReply::_ScrInsertElementReply((_ScrInsertElementReply *)&_Stack_80);
       _Stack_a8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_INSERT_ELEMENT_REPLY;
       _Stack_a8.field2_0x20.scrreadfile = (_ScrReadFile *)&_Stack_80;
-      if (pSVar14 == (Scr_WatchElement_s *)0x0) {
+      if (pSVar13 == (Scr_WatchElement_s *)0x0) {
         _Stack_80.element = 0;
       }
       else {
-        _Stack_80.element = (int)pSVar14->id;
+        _Stack_80.element = (int)pSVar13->id;
       }
       _Stack_80.has_element = 1;
-      Sys_WriteDebugSocketMessage(param_1,&_Stack_a8);
+      Sys_WriteDebugSocketMessage(scrContext,&_Stack_a8);
     }
     Scr_ScriptWatch::PasteNonBreakpointElement
-              (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14,"",true);
-    iVar11 = 1;
-    Sys_AckDebugSocket(param_1);
+              (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13,"",true);
+    iVar10 = 1;
+    Sys_AckDebugSocket(scrContext);
     goto LAB_141531429;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DELETE_ELEMENT_REPLY:
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x134b,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar14 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
-    if (pSVar14 != (Scr_WatchElement_s *)0x0) {
-      iVar11 = Sys_IsRemoteDebugServer(param_1);
-      if (iVar11 != 0) {
+    pSVar13 = Scr_GetElementFromId(scrContext,((p_Var12->field2_0x20).scraddtext)->element);
+    if (pSVar13 != (Scr_WatchElement_s *)0x0) {
+      iVar10 = Sys_IsRemoteDebugServer(scrContext);
+      if (iVar10 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_a8);
         _ScrDeleteElementReply::_ScrDeleteElementReply((_ScrDeleteElementReply *)&_Stack_80);
         _Stack_a8.field2_0x20.scrreadfile = (_ScrReadFile *)&_Stack_80;
         _Stack_a8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_DELETE_ELEMENT_REPLY;
-        _Stack_80.element = (int)pSVar14->id;
+        _Stack_80.element = (int)pSVar13->id;
         _Stack_80.has_element = 1;
-        Sys_WriteDebugSocketMessage(param_1,&_Stack_a8);
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_a8);
       }
       Scr_ScriptWatch::DeleteElementInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14);
-      iVar11 = 1;
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13);
+      iVar10 = 1;
+      Sys_AckDebugSocket(scrContext);
       goto LAB_141531429;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_BACKSPACE_ELEMENT_REPLY:
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x13b3,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar14 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
-    if (pSVar14 != (Scr_WatchElement_s *)0x0) {
-      iVar11 = Sys_IsRemoteDebugServer(param_1);
-      if (iVar11 != 0) {
+    pSVar13 = Scr_GetElementFromId(scrContext,((p_Var12->field2_0x20).scraddtext)->element);
+    if (pSVar13 != (Scr_WatchElement_s *)0x0) {
+      iVar10 = Sys_IsRemoteDebugServer(scrContext);
+      if (iVar10 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_a8);
         _ScrBackspaceElementReply::_ScrBackspaceElementReply
                   ((_ScrBackspaceElementReply *)&_Stack_80);
         _Stack_a8.field2_0x20.scrreadfile = (_ScrReadFile *)&_Stack_80;
         _Stack_a8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_BACKSPACE_ELEMENT_REPLY;
-        _Stack_80.element = (int)pSVar14->id;
+        _Stack_80.element = (int)pSVar13->id;
         _Stack_80.has_element = 1;
-        Sys_WriteDebugSocketMessage(param_1,&_Stack_a8);
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_a8);
       }
       Scr_ScriptWatch::BackspaceElementInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14);
-      iVar11 = 1;
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13);
+      iVar10 = 1;
+      Sys_AckDebugSocket(scrContext);
       goto LAB_141531429;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_CLONE_ELEMENT_REPLY:
-    pSVar14 = Scr_GetElementFromId(param_1,((p_Var13->field2_0x20).scraddtext)->element);
-    if (pSVar14 != (Scr_WatchElement_s *)0x0) {
-      iVar11 = Sys_IsRemoteDebugServer(param_1);
-      if (iVar11 != 0) {
+    pSVar13 = Scr_GetElementFromId(scrContext,((p_Var12->field2_0x20).scraddtext)->element);
+    if (pSVar13 != (Scr_WatchElement_s *)0x0) {
+      iVar10 = Sys_IsRemoteDebugServer(scrContext);
+      if (iVar10 != 0) {
         _DebugMessage::_DebugMessage(&_Stack_a8);
         _ScrCloneElementReply::_ScrCloneElementReply((_ScrCloneElementReply *)&_Stack_80);
         _Stack_a8.field2_0x20.scrreadfile = (_ScrReadFile *)&_Stack_80;
         _Stack_a8.debug_message_case = DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_CLONE_ELEMENT_REPLY;
-        _Stack_80.element = (int)pSVar14->id;
+        _Stack_80.element = (int)pSVar13->id;
         _Stack_80.has_element = 1;
-        Sys_WriteDebugSocketMessage(param_1,&_Stack_a8);
+        Sys_WriteDebugSocketMessage(scrContext,&_Stack_a8);
       }
-      if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+      if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x1db2,
                            ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
       }
-      pSVar14 = Scr_ScriptWatch::CloneElement
-                          (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14);
-      iVar11 = Sys_IsRemoteDebugServer(param_1);
-      if (iVar11 != 0) {
+      pSVar13 = Scr_ScriptWatch::CloneElement
+                          (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13);
+      iVar10 = Sys_IsRemoteDebugServer(scrContext);
+      if (iVar10 != 0) {
         Scr_ScriptWatch::EvaluateWatchElement
-                  (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14);
-        iVar11 = 1;
-        Sys_AckDebugSocket(param_1);
+                  (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13);
+        iVar10 = 1;
+        Sys_AckDebugSocket(scrContext);
         goto LAB_141531429;
       }
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_TOGGLE_BREAKPOINT_REPLY:
-    p_Var9 = (p_Var13->field2_0x20).scrtogglebreakpointreply;
-    pcVar10 = p_Var9->filename;
-    iVar11 = p_Var9->selectedline;
-    pSVar14 = Scr_GetElementFromId(param_1,p_Var9->element);
-    iVar2 = p_Var9->force;
-    _Var18 = p_Var9->breakpointtype;
-    iVar3 = p_Var9->overwrite;
-    iVar4 = p_Var9->user;
-    if ((pcVar10 != (char *)0x0) && (*pcVar10 != '\0')) {
-      if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    request = (p_Var12->field2_0x20).scrtogglebreakpointreply;
+    pcVar9 = request->filename;
+    iVar10 = request->selectedline;
+    pSVar13 = Scr_GetElementFromId(scrContext,request->element);
+    iVar2 = request->force;
+    _Var17 = request->breakpointtype;
+    iVar3 = request->overwrite;
+    iVar4 = request->user;
+    if ((pcVar9 != (char *)0x0) && (*pcVar9 != '\0')) {
+      if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x55b,
                            ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
       }
-      psVar8 = (param_1->m_debuggerGlob).m_pDynamic;
+      psVar8 = (scrContext->m_debuggerGlob).m_pDynamic;
       _Base = *(void **)&(psVar8->scriptList).field_0x10;
       if (((_Base != (void *)0x0) &&
-          (puVar15 = bsearch(pcVar10,_Base,(longlong)*(int *)&(psVar8->scriptList).field_0x4,8,
-                             CompareScriptWindow), puVar15 != (undefined8 *)0x0)) &&
-         (this = (Scr_ScriptWindow *)*puVar15, this != (Scr_ScriptWindow *)0x0)) {
-        *(int *)&this->_padding_ = iVar11;
+          (puVar14 = bsearch(pcVar9,_Base,(longlong)*(int *)&(psVar8->scriptList).field_0x4,8,
+                             CompareScriptWindow), puVar14 != (undefined8 *)0x0)) &&
+         (this = (Scr_ScriptWindow *)*puVar14, this != (Scr_ScriptWindow *)0x0)) {
+        *(int *)&this->_padding_ = iVar10;
         Scr_ScriptWindow::ToggleBreakpointInternal
-                  (this,pSVar14,iVar2 != 0,iVar3 != 0,_Var18,iVar4 != 0,p_Var9);
+                  (this,pSVar13,iVar2 != 0,iVar3 != 0,_Var17,iVar4 != 0,request);
       }
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_TOGGLE_WATCH_BREAKPOINT_REPLY:
-    p_Var7 = (p_Var13->field2_0x20).scrtogglewatchbreakpoint;
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+    p_Var7 = (p_Var12->field2_0x20).scrtogglewatchbreakpoint;
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x214c,
                          ASSERT_TYPE_ASSERT,"( scrContext.m_debuggerGlob.m_pDynamic )","%s");
     }
-    pSVar14 = Scr_GetElementFromId(param_1,p_Var7->element);
-    if (pSVar14 != (Scr_WatchElement_s *)0x0) {
+    pSVar13 = Scr_GetElementFromId(scrContext,p_Var7->element);
+    if (pSVar13 != (Scr_WatchElement_s *)0x0) {
       Scr_ScriptWatch::ToggleBreakpointInternal
-                (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar14,p_Var7->type);
-      iVar11 = 1;
-      Sys_AckDebugSocket(param_1);
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,pSVar13,p_Var7->type);
+      iVar10 = 1;
+      Sys_AckDebugSocket(scrContext);
       goto LAB_141531429;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_KEEP_ALIVE:
-    Scr_SendKeepAliveIfNeeded(param_1);
-    iVar11 = 1;
-    Sys_AckDebugSocket(param_1);
+    Scr_SendKeepAliveIfNeeded(scrContext);
+    iVar10 = 1;
+    Sys_AckDebugSocket(scrContext);
     goto LAB_141531429;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SORT_ELEMENT_CHILDREN:
-    if ((iVar1 != 0) && ((((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).dirty == 0)) {
-      iVar11 = 1;
-      Sys_AckDebugSocket(param_1);
+    if ((iVar1 != 0) && ((((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).dirty == 0)) {
+      iVar10 = 1;
+      Sys_AckDebugSocket(scrContext);
 switchD_141531462_caseD_5:
-      Sys_FlushDebugSocketData(param_1);
-      return iVar11;
+      Sys_FlushDebugSocketData(scrContext);
+      return iVar10;
     }
     break;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_PRINT_MESSAGE:
-    CL_ConsolePrint(LOCAL_CLIENT_0,0x17,((p_Var13->field2_0x20).scrreadfile)->filename,0,0,0);
-    iVar11 = 1;
-    Sys_AckDebugSocket(param_1);
+    CL_ConsolePrint(LOCAL_CLIENT_0,0x17,((p_Var12->field2_0x20).scrreadfile)->filename,0,0,0);
+    iVar10 = 1;
+    Sys_AckDebugSocket(scrContext);
     goto LAB_141531429;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_PAUSE:
-    CVar12 = CL_Pause_GetPauseReason();
-    CL_Pause_SetPauseReason(CVar12 ^ PAUSE_FOR_SCR_DEBUG);
-    iVar11 = 1;
-    Sys_AckDebugSocket(param_1);
+    CVar11 = CL_Pause_GetPauseReason();
+    CL_Pause_SetPauseReason(CVar11 ^ PAUSE_FOR_SCR_DEBUG);
+    iVar10 = 1;
+    Sys_AckDebugSocket(scrContext);
     goto LAB_141531429;
   case DEBUG_MESSAGE__DEBUG_MESSAGE_SCR_SET_STACK_FRAME:
-    iVar11 = ((p_Var13->field2_0x20).scraddtext)->element;
-    iVar2 = (param_1->m_vmPub).function_count;
-    if (iVar11 < iVar2) {
-      uVar17 = ((scrVmPub_t *)(&param_1->m_vmGlob + 1))->function_frame_start[iVar2 - iVar11].fs.
+    iVar10 = ((p_Var12->field2_0x20).scraddtext)->element;
+    iVar2 = (scrContext->m_vmPub).function_count;
+    if (iVar10 < iVar2) {
+      uVar16 = ((scrVmPub_t *)(&scrContext->m_vmGlob + 1))->function_frame_start[iVar2 - iVar10].fs.
                localId;
     }
     else {
-      uVar17 = 0;
+      uVar16 = 0;
     }
-    psVar8 = (param_1->m_debuggerGlob).m_pDynamic;
-    if (uVar17 == (psVar8->scriptWatch).localId) break;
-    (psVar8->scriptWatch).localId = uVar17;
-    Scr_ScriptWatch::Evaluate(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch);
-    iVar11 = 1;
-    Sys_AckDebugSocket(param_1);
+    psVar8 = (scrContext->m_debuggerGlob).m_pDynamic;
+    if (uVar16 == (psVar8->scriptWatch).localId) break;
+    (psVar8->scriptWatch).localId = uVar16;
+    Scr_ScriptWatch::Evaluate(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch);
+    iVar10 = 1;
+    Sys_AckDebugSocket(scrContext);
     goto LAB_141531429;
   }
-  iVar11 = 1;
-  Sys_AckDebugSocket(param_1);
+  iVar10 = 1;
+  Sys_AckDebugSocket(scrContext);
   goto LAB_141531429;
 }
 
@@ -8972,7 +9007,7 @@ switchD_141531462_caseD_5:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_UpdateRemoteDebugger(scrContext_t *param_1)
+void __cdecl Scr_UpdateRemoteDebugger(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -8984,7 +9019,7 @@ void __cdecl Scr_UpdateRemoteDebugger(scrContext_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2a56,
                        ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )","%s");
   }
-  iVar2 = Sys_IsRemoteDebugServer(param_1);
+  iVar2 = Sys_IsRemoteDebugServer(scrContext);
   if (iVar2 == 0) {
     bVar1 = Sys_IsMainThread();
     if (!bVar1) {
@@ -8992,29 +9027,29 @@ void __cdecl Scr_UpdateRemoteDebugger(scrContext_t *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2a6e,
                          ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )","%s");
     }
-    if ((param_1->m_debuggerGlob).smpDisplay != 0) {
-      if ((param_1->m_debuggerGlob).ignoreSmpDisplay != false) {
+    if ((scrContext->m_debuggerGlob).smpDisplay != 0) {
+      if ((scrContext->m_debuggerGlob).ignoreSmpDisplay != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2a73,
                            ASSERT_TYPE_ASSERT,"(!pScrDebuggerGlob->ignoreSmpDisplay)","%s");
       }
-      (param_1->m_debuggerGlob).ignoreSmpDisplay = true;
-      Scr_DisplayDebugger(param_1);
-      if ((param_1->m_debuggerGlob).ignoreSmpDisplay == false) {
+      (scrContext->m_debuggerGlob).ignoreSmpDisplay = true;
+      Scr_DisplayDebugger(scrContext);
+      if ((scrContext->m_debuggerGlob).ignoreSmpDisplay == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2a78,
                            ASSERT_TYPE_ASSERT,"(pScrDebuggerGlob->ignoreSmpDisplay)","%s");
       }
-      (param_1->m_debuggerGlob).ignoreSmpDisplay = false;
-      (param_1->m_debuggerGlob).smpDisplay = 0;
+      (scrContext->m_debuggerGlob).ignoreSmpDisplay = false;
+      (scrContext->m_debuggerGlob).smpDisplay = 0;
     }
   }
-  else if (((param_1->m_varPub).developer != false) &&
-          ((param_1->m_debuggerGlob).debugger_inited_system != false)) {
-    iVar2 = Sys_IsRemoteDebugServer(param_1);
-    if ((iVar2 != 0) && ((param_1->m_debuggerGlob).disableDebuggerRemote != 0)) {
-      Scr_DisplayDebuggerRemoteInternal(param_1);
-      (param_1->m_debuggerGlob).disableDebuggerRemote = 0;
+  else if (((scrContext->m_varPub).developer != false) &&
+          ((scrContext->m_debuggerGlob).debugger_inited_system != false)) {
+    iVar2 = Sys_IsRemoteDebugServer(scrContext);
+    if ((iVar2 != 0) && ((scrContext->m_debuggerGlob).disableDebuggerRemote != 0)) {
+      Scr_DisplayDebuggerRemoteInternal(scrContext);
+      (scrContext->m_debuggerGlob).disableDebuggerRemote = 0;
       return;
     }
   }
@@ -9031,7 +9066,7 @@ void __cdecl Scr_UpdateRemoteDebugger(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_NoWaitServer(scrContext_t *param_1)
+bool __cdecl Scr_NoWaitServer(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -9042,7 +9077,7 @@ bool __cdecl Scr_NoWaitServer(scrContext_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2a83,
                        ASSERT_TYPE_ASSERT,"( Sys_IsMainThread() )","%s");
   }
-  return (param_1->m_debuggerGlob).ignoreSmpDisplay;
+  return (scrContext->m_debuggerGlob).ignoreSmpDisplay;
 }
 
 
@@ -9058,7 +9093,7 @@ bool __cdecl Scr_NoWaitServer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_UpdateDebugger(scrContext_t *param_1)
+void __cdecl Scr_UpdateDebugger(scrContext_t *scrContext)
 
 {
   ScriptCodePos_u_0 SVar1;
@@ -9071,158 +9106,159 @@ void __cdecl Scr_UpdateDebugger(scrContext_t *param_1)
   undefined4 extraout_var;
   undefined4 extraout_var_00;
   longlong lVar8;
-  Scr_WatchElement_s *pSVar9;
+  Scr_WatchElement_s *element;
+  double dVar9;
   double dVar10;
-  double dVar11;
   VariableUnion local_58;
   byte local_50;
   
-  if ((((param_1->m_varPub).developer != false) &&
-      ((param_1->m_debuggerGlob).debugger_inited_system != false)) &&
-     ((param_1->m_varPub).allowDebugger != false)) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((((scrContext->m_varPub).developer != false) &&
+      ((scrContext->m_debuggerGlob).debugger_inited_system != false)) &&
+     ((scrContext->m_varPub).allowDebugger != false)) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2a9f,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    if ((param_1->m_debuggerGlob).atBreakpoint != false) {
+    if ((scrContext->m_debuggerGlob).atBreakpoint != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2aa4,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->atBreakpoint )","%s");
     }
-    bVar5 = Scr_IsStackClear(param_1);
+    bVar5 = Scr_IsStackClear(scrContext);
     if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2aa5,
                          ASSERT_TYPE_ASSERT,"( Scr_IsStackClear( scrContext ) )","%s");
     }
-    if ((param_1->m_debuggerGlob).disableBreakpoints == false) {
-      SVar1 = (param_1->m_varPub).varUsagePos.field0_0x0;
-      ScriptCodePos::SetVarUsagePos(&(param_1->m_varPub).varUsagePos,"<script debugger variable>");
+    if ((scrContext->m_debuggerGlob).disableBreakpoints == false) {
+      SVar1 = (scrContext->m_varPub).varUsagePos.field0_0x0;
+      ScriptCodePos::SetVarUsagePos
+                (&(scrContext->m_varPub).varUsagePos,"<script debugger variable>");
       if (g_connected_once == false) {
         g_connected_once = true;
         uVar2 = rdtsc();
-        iVar7 = Sys_IsRemoteDebugServer(param_1);
+        iVar7 = Sys_IsRemoteDebugServer(scrContext);
         if (iVar7 == 0) {
-          dVar11 = 1.8446744073709552e+19;
+          dVar10 = 1.8446744073709552e+19;
           do {
-            Sys_UpdateRemoteDebugListenServer(param_1);
+            Sys_UpdateRemoteDebugListenServer(scrContext);
             uVar3 = rdtsc();
             lVar8 = (CONCAT44(extraout_var_00,(int)uVar3) | uVar3 & 0xffffffff00000000) -
                     (CONCAT44(extraout_var,(int)uVar2) | uVar2 & 0xffffffff00000000);
-            dVar10 = (double)lVar8;
+            dVar9 = (double)lVar8;
             if (lVar8 < 0) {
-              dVar10 = dVar10 + dVar11;
+              dVar9 = dVar9 + dVar10;
             }
-            dVar10 = dVar10 * msecPerRawTimerTick;
+            dVar9 = dVar9 * msecPerRawTimerTick;
             bVar5 = Dvar_GetBoolSafe("scr_waitfordebugger");
-          } while (((bVar5) && (dVar10 <= g_timeout_ms)) &&
-                  (iVar7 = Sys_IsRemoteDebugServer(param_1), iVar7 == 0));
+          } while (((bVar5) && (dVar9 <= g_timeout_ms)) &&
+                  (iVar7 = Sys_IsRemoteDebugServer(scrContext), iVar7 == 0));
         }
       }
       else {
-        Sys_UpdateRemoteDebugListenServer(param_1);
+        Sys_UpdateRemoteDebugListenServer(scrContext);
       }
-      if ((param_1->m_varPub).evaluate != false) {
+      if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2ad8,
                            ASSERT_TYPE_ASSERT,"( !pScrVarPub->evaluate )","%s");
       }
-      (param_1->m_varPub).evaluate = true;
+      (scrContext->m_varPub).evaluate = true;
       bVar4 = false;
       bVar5 = false;
-      (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
-      (param_1->m_vmPub).breakpointOutparamcount = 0;
+      (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
+      (scrContext->m_vmPub).breakpointOutparamcount = 0;
       do {
-        pSVar9 = (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
+        element = (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).elementHead;
 LAB_1415321a1:
-        if (pSVar9 == (Scr_WatchElement_s *)0x0) {
-          iVar7 = Sys_IsRemoteDebugServer(param_1);
+        if (element == (Scr_WatchElement_s *)0x0) {
+          iVar7 = Sys_IsRemoteDebugServer(scrContext);
           if (iVar7 != 0) {
             if (!bVar5) {
               bVar5 = true;
               Scr_ScriptWatch::UpdateBreakpoints
-                        (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
+                        (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
             }
-            if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+            if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                  0x1e03,ASSERT_TYPE_ASSERT,
                                  "( scrContext.m_debuggerGlob.m_pDynamic )","%s");
             }
-            Scr_ScriptWatch::Evaluate(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch);
-            iVar7 = Sys_IsRemoteDebugServer(param_1);
+            Scr_ScriptWatch::Evaluate(&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch);
+            iVar7 = Sys_IsRemoteDebugServer(scrContext);
             if (iVar7 != 0) {
-              Scr_ProcessDebugMessages(param_1);
+              Scr_ProcessDebugMessages(scrContext);
             }
           }
           if (bVar5) {
             Scr_ScriptWatch::UpdateBreakpoints
-                      (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
+                      (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
           }
-          if ((param_1->m_varPub).evaluate == false) {
+          if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                0x2b20,ASSERT_TYPE_ASSERT,"( pScrVarPub->evaluate )","%s");
           }
-          (param_1->m_varPub).evaluate = false;
+          (scrContext->m_varPub).evaluate = false;
           if (!bVar4) {
-            if ((param_1->m_debuggerGlob).run_debugger == false) goto LAB_141532425;
-            (param_1->m_debuggerGlob).run_debugger = false;
+            if ((scrContext->m_debuggerGlob).run_debugger == false) goto LAB_141532425;
+            (scrContext->m_debuggerGlob).run_debugger = false;
           }
-          Scr_StackClear(param_1);
+          Scr_StackClear(scrContext);
           Scr_ScriptWatch::SortHitBreakpointsTop
-                    (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch);
-          Scr_RunDebugger(param_1);
+                    (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch);
+          Scr_RunDebugger(scrContext);
 LAB_141532425:
-          (param_1->m_varPub).varUsagePos.field0_0x0 = SVar1;
+          (scrContext->m_varPub).varUsagePos.field0_0x0 = SVar1;
           return;
         }
-        if ((pSVar9->breakpointType != '\x01') ||
-           ((pSVar9->objectType - VAR_FIRST_OBJECT & 0xf7) == 0)) {
+        if ((element->breakpointType != '\x01') ||
+           ((element->objectType - VAR_FIRST_OBJECT & 0xf7) == 0)) {
 LAB_1415322bc:
-          pSVar9 = pSVar9->next;
+          element = element->next;
           goto LAB_1415321a1;
         }
-        if (pSVar9->breakpoint != (Scr_Breakpoint *)0x0) {
+        if (element->breakpoint != (Scr_Breakpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2ae8
                              ,ASSERT_TYPE_ASSERT,"( !element->breakpoint )","%s");
         }
-        if ((pSVar9->expr).exprHead == (debugger_sval_s *)0x0) {
+        if ((element->expr).exprHead == (debugger_sval_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2aea
                              ,ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
         }
         bVar6 = Scr_EvalScriptExpression
-                          (param_1,&pSVar9->expr,0,(VariableValue *)&local_58,true,true);
+                          (scrContext,&element->expr,0,(VariableValue *)&local_58,true,true);
         if ((!bVar6) || (bVar5)) {
-          if ((param_1->m_varPub).error_message == (char *)0x0) {
-            bVar6 = Scr_WatchElementHasSameValue(param_1,pSVar9,(VariableValue *)&local_58);
+          if ((scrContext->m_varPub).error_message == (char *)0x0) {
+            bVar6 = Scr_WatchElementHasSameValue(scrContext,element,(VariableValue *)&local_58);
             if (!bVar6) {
 LAB_14153229c:
-              bVar6 = Scr_ConditionalExpression(param_1,pSVar9,0);
+              bVar6 = Scr_ConditionalExpression(scrContext,element,0);
               if (bVar6) {
                 bVar4 = true;
               }
             }
           }
           else {
-            Scr_ClearErrorMessage(param_1);
-            RemoveRefToValue(param_1,(uint)local_50,local_58);
-            if (pSVar9->valueDefined) {
+            Scr_ClearErrorMessage(scrContext);
+            RemoveRefToValue(scrContext,(uint)local_50,local_58);
+            if (element->valueDefined) {
               if (bVar5) goto LAB_14153229c;
               goto LAB_1415322df;
             }
           }
           goto LAB_1415322bc;
         }
-        Scr_ClearErrorMessage(param_1);
-        RemoveRefToValue(param_1,(uint)local_50,local_58);
+        Scr_ClearErrorMessage(scrContext);
+        RemoveRefToValue(scrContext,(uint)local_50,local_58);
 LAB_1415322df:
         bVar5 = true;
         Scr_ScriptWatch::UpdateBreakpoints
-                  (&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
+                  (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
       } while( true );
     }
   }
@@ -9241,7 +9277,7 @@ LAB_1415322df:
 
 int __cdecl
 Scr_HitAssignmentBreakpoint
-          (scrContext_t *param_1,VariableValue *param_2,char *param_3,uint param_4,int param_5)
+          (scrContext_t *scrContext,VariableValue *top,char *pos,uint localId,int forceBreak)
 
 {
   byte bVar1;
@@ -9254,57 +9290,59 @@ Scr_HitAssignmentBreakpoint
   int iVar8;
   byte *pbVar9;
   Scr_WatchElementNode_s *pSVar10;
-  uint uVar11;
+  uint hitBreakpoint;
   VariableUnion local_48;
   byte local_40;
   
-  if ((param_1->m_varPub).developer == false) {
+  if ((scrContext->m_varPub).developer == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b4d,
                        ASSERT_TYPE_ASSERT,"( pScrVarPub->developer )","%s");
   }
-  pbVar9 = (byte *)Scr_FindBreakpointInfo(param_1,param_3 + -1);
+  pbVar9 = (byte *)Scr_FindBreakpointInfo(scrContext,pos + -1);
   bVar1 = *pbVar9;
-  if ((param_1->m_debuggerGlob).disableBreakpoints == false) {
-    if ((param_1->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
+  if ((scrContext->m_debuggerGlob).disableBreakpoints == false) {
+    if ((scrContext->m_debuggerGlob).m_pDynamic == (scrDebuggerGlobDynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b57,
                          ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->m_pDynamic )","%s");
     }
-    if ((param_1->m_debuggerGlob).atBreakpoint != false) {
+    if ((scrContext->m_debuggerGlob).atBreakpoint != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b59,
                          ASSERT_TYPE_ASSERT,"( !pScrDebuggerGlob->atBreakpoint )","%s");
     }
     uVar7 = 0;
     bVar5 = false;
-    (((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
-    (param_1->m_vmPub).breakpointOutparamcount = 0;
-    uVar11 = uVar7;
+    (((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch).localId = 0;
+    (scrContext->m_vmPub).breakpointOutparamcount = 0;
+    hitBreakpoint = uVar7;
     while( true ) {
-      if ((param_1->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
+      if ((scrContext->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0)
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b61,
                            ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->variableBreakpoints )","%s");
       }
-      pSVar3 = (param_1->m_debuggerGlob).variableBreakpoints[(param_1->m_debuggerGlob).objectId];
+      pSVar3 = (scrContext->m_debuggerGlob).variableBreakpoints
+               [(scrContext->m_debuggerGlob).objectId];
       if (pSVar3 == (Scr_WatchElementDoubleNode_t *)0x0) break;
-      if ((param_1->m_varPub).evaluate != false) {
+      if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b65,
                            ASSERT_TYPE_ASSERT,"( !pScrVarPub->evaluate )","%s");
       }
-      (param_1->m_varPub).evaluate = true;
-      (param_1->m_vmPub).top = param_2;
+      (scrContext->m_varPub).evaluate = true;
+      (scrContext->m_vmPub).top = top;
       pSVar10 = pSVar3->list;
 LAB_14152c3c6:
       if (pSVar10 == (Scr_WatchElementNode_s *)0x0) {
-        if ((param_1->m_varPub).evaluate == false) {
+        if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2ba0
                              ,ASSERT_TYPE_ASSERT,"( pScrVarPub->evaluate )","%s");
         }
-        (param_1->m_varPub).evaluate = false;
+        (scrContext->m_varPub).evaluate = false;
         break;
       }
       pSVar4 = pSVar10->element;
@@ -9332,22 +9370,22 @@ LAB_14152c53a:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b77,
                            ASSERT_TYPE_ASSERT,"( expr->exprHead )","%s");
       }
-      bVar6 = Scr_EvalScriptExpression(param_1,&pSVar4->expr,0,(VariableValue *)&local_48,true,true)
-      ;
+      bVar6 = Scr_EvalScriptExpression
+                        (scrContext,&pSVar4->expr,0,(VariableValue *)&local_48,true,true);
       if ((!bVar6) || (bVar5)) {
-        if ((param_1->m_varPub).error_message == (char *)0x0) {
-          bVar6 = Scr_WatchElementHasSameValue(param_1,pSVar4,(VariableValue *)&local_48);
+        if ((scrContext->m_varPub).error_message == (char *)0x0) {
+          bVar6 = Scr_WatchElementHasSameValue(scrContext,pSVar4,(VariableValue *)&local_48);
           if (!bVar6) {
 LAB_14152c521:
-            bVar6 = Scr_ConditionalExpression(param_1,pSVar4,param_4);
+            bVar6 = Scr_ConditionalExpression(scrContext,pSVar4,localId);
             if (bVar6) {
-              uVar11 = 1;
+              hitBreakpoint = 1;
             }
           }
         }
         else {
-          Scr_ClearErrorMessage(param_1);
-          RemoveRefToValue(param_1,(uint)local_40,local_48);
+          Scr_ClearErrorMessage(scrContext);
+          RemoveRefToValue(scrContext,(uint)local_40,local_48);
           if (pSVar4->valueDefined) {
             if (bVar5) goto LAB_14152c521;
             goto LAB_14152c55d;
@@ -9355,19 +9393,20 @@ LAB_14152c521:
         }
         goto LAB_14152c53a;
       }
-      Scr_ClearErrorMessage(param_1);
-      RemoveRefToValue(param_1,(uint)local_40,local_48);
+      Scr_ClearErrorMessage(scrContext);
+      RemoveRefToValue(scrContext,(uint)local_40,local_48);
 LAB_14152c55d:
       bVar5 = true;
-      Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,false)
-      ;
-      Scr_ScriptWatch::UpdateBreakpoints(&((param_1->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
-      if ((param_1->m_varPub).evaluate == false) {
+      Scr_ScriptWatch::UpdateBreakpoints
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,false);
+      Scr_ScriptWatch::UpdateBreakpoints
+                (&((scrContext->m_debuggerGlob).m_pDynamic)->scriptWatch,true);
+      if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2b84,
                            ASSERT_TYPE_ASSERT,"( pScrVarPub->evaluate )","%s");
       }
-      (param_1->m_varPub).evaluate = false;
+      (scrContext->m_varPub).evaluate = false;
     }
     switch(bVar1) {
     case 0:
@@ -9378,11 +9417,11 @@ LAB_14152c55d:
     case 0x82:
     case 0x83:
     case 0x84:
-      if (param_2->type == VAR_BEGIN_REF) {
-        uVar7 = (param_2->u).intValue;
+      if (top->type == VAR_BEGIN_REF) {
+        uVar7 = (top->u).intValue;
       }
     default:
-      (param_1->m_debuggerGlob).objectId = uVar7;
+      (scrContext->m_debuggerGlob).objectId = uVar7;
       break;
     case 1:
     case 0x24:
@@ -9396,22 +9435,22 @@ LAB_14152c55d:
     case 0x71:
     case 0x8e:
     case 0x8f:
-      (param_1->m_debuggerGlob).objectId = param_4;
+      (scrContext->m_debuggerGlob).objectId = localId;
       break;
     case 4:
     case 0x18:
     case 0x36:
-      uVar7 = Scr_GetSelf(param_1,param_4);
-      (param_1->m_debuggerGlob).objectId = uVar7;
+      uVar7 = Scr_GetSelf(scrContext,localId);
+      (scrContext->m_debuggerGlob).objectId = uVar7;
       break;
     case 6:
-      (param_1->m_debuggerGlob).objectId =
-           (param_1->m_varPub).gameId + param_1->m_variableListParentSize;
+      (scrContext->m_debuggerGlob).objectId =
+           (scrContext->m_varPub).gameId + scrContext->m_variableListParentSize;
       break;
     case 8:
     case 0x38:
     case 0x7c:
-      (param_1->m_debuggerGlob).objectId = (param_1->m_varPub).levelId;
+      (scrContext->m_debuggerGlob).objectId = (scrContext->m_varPub).levelId;
       break;
     case 0x25:
     case 0x57:
@@ -9420,13 +9459,14 @@ LAB_14152c55d:
       break;
     case 0x2f:
     case 0x3b:
-      (param_1->m_debuggerGlob).objectId = 0;
-      if ((param_1->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0) {
+      (scrContext->m_debuggerGlob).objectId = 0;
+      if ((scrContext->m_debuggerGlob).variableBreakpoints == (Scr_WatchElementDoubleNode_t **)0x0)
+      {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2bab,
                            ASSERT_TYPE_ASSERT,"( pScrDebuggerGlob->variableBreakpoints )","%s");
       }
-      pSVar3 = (param_1->m_debuggerGlob).variableBreakpoints[param_4];
+      pSVar3 = (scrContext->m_debuggerGlob).variableBreakpoints[localId];
       if (pSVar3 != (Scr_WatchElementDoubleNode_t *)0x0) {
         for (pSVar10 = pSVar3->list; pSVar10 != (Scr_WatchElementNode_s *)0x0;
             pSVar10 = pSVar10->next) {
@@ -9439,40 +9479,40 @@ LAB_14152c55d:
                                ,"%s");
           }
           uVar2 = pSVar4->breakpointType;
-          if (((uVar2 - 1 & 0xfd) == 0) && (pSVar4->objectId == param_4)) {
-            Scr_WatchElementHitBreakpoint(param_1,pSVar4,uVar2 == '\x01');
-            pSVar4->deadCodePos = param_3;
+          if (((uVar2 - 1 & 0xfd) == 0) && (pSVar4->objectId == localId)) {
+            Scr_WatchElementHitBreakpoint(scrContext,pSVar4,uVar2 == '\x01');
+            pSVar4->deadCodePos = pos;
             if (uVar2 == '\x01') {
-              uVar11 = 1;
+              hitBreakpoint = 1;
             }
           }
         }
       }
       break;
     case 0x47:
-      if ((param_1->m_varPub).evaluate != false) {
+      if ((scrContext->m_varPub).evaluate != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2be9,
                            ASSERT_TYPE_ASSERT,"( !pScrVarPub->evaluate )","%s");
       }
-      (param_1->m_varPub).evaluate = true;
+      (scrContext->m_varPub).evaluate = true;
       uVar7 = Scr_EvalVariableObject
-                        (param_1,(param_1->m_vmPub).localVars[-(ulonglong)(byte)*param_3]);
-      (param_1->m_debuggerGlob).objectId = uVar7;
-      if ((param_1->m_varPub).evaluate == false) {
+                        (scrContext,(scrContext->m_vmPub).localVars[-(ulonglong)(byte)*pos]);
+      (scrContext->m_debuggerGlob).objectId = uVar7;
+      if ((scrContext->m_varPub).evaluate == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2bec,
                            ASSERT_TYPE_ASSERT,"( pScrVarPub->evaluate )","%s");
       }
-      (param_1->m_varPub).evaluate = false;
+      (scrContext->m_varPub).evaluate = false;
       break;
     case 0x4c:
     case 0x61:
     case 0x8d:
-      (param_1->m_debuggerGlob).objectId = (param_1->m_varPub).animId;
+      (scrContext->m_debuggerGlob).objectId = (scrContext->m_varPub).animId;
     }
-    if ((uVar11 != 0) || (param_5 != 0)) {
-      iVar8 = Scr_HitBreakpoint(param_1,param_2,param_3,param_4,uVar11);
+    if ((hitBreakpoint != 0) || (forceBreak != 0)) {
+      iVar8 = Scr_HitBreakpoint(scrContext,top,pos,localId,hitBreakpoint);
       return iVar8;
     }
   }
@@ -9489,10 +9529,10 @@ LAB_14152c55d:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_EnableBreakpoints(scrContext_t *param_1,bool param_2)
+void __cdecl Scr_EnableBreakpoints(scrContext_t *scrContext,bool enable)
 
 {
-  (param_1->m_debuggerGlob).disableBreakpoints = !param_2;
+  (scrContext->m_debuggerGlob).disableBreakpoints = !enable;
   return;
 }
 
@@ -9506,10 +9546,10 @@ void __cdecl Scr_EnableBreakpoints(scrContext_t *param_1,bool param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_IgnoreErrors(scrContext_t *param_1)
+int __cdecl Scr_IgnoreErrors(scrContext_t *scrContext)
 
 {
-  return (int)(param_1->m_debuggerGlob).disableBreakpoints;
+  return (int)(scrContext->m_debuggerGlob).disableBreakpoints;
 }
 
 
@@ -9522,10 +9562,10 @@ int __cdecl Scr_IgnoreErrors(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl Scr_SkipIntructions(scrContext_t *param_1)
+int __cdecl Scr_SkipIntructions(scrContext_t *scrContext)
 
 {
-  return (param_1->m_debuggerGlob).skip_instr;
+  return (scrContext->m_debuggerGlob).skip_instr;
 }
 
 
@@ -9538,10 +9578,10 @@ int __cdecl Scr_SkipIntructions(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ExitSkipIntructions(scrContext_t *param_1)
+void __cdecl Scr_ExitSkipIntructions(scrContext_t *scrContext)
 
 {
-  (param_1->m_debuggerGlob).skip_instr = 0;
+  (scrContext->m_debuggerGlob).skip_instr = 0;
   return;
 }
 
@@ -9556,14 +9596,14 @@ void __cdecl Scr_ExitSkipIntructions(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ThreadCreated(scrContext_t *param_1,uint param_2)
+void __cdecl Scr_ThreadCreated(scrContext_t *scrContext,uint threadId)
 
 {
   longlong lVar1;
   double dVar2;
   
-  if ((param_1->m_varPub).developer != false) {
-    if (param_1->m_variableListParentSize <= param_2) {
+  if ((scrContext->m_varPub).developer != false) {
+    if (scrContext->m_variableListParentSize <= threadId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2c36,
                          ASSERT_TYPE_ASSERT,
@@ -9577,9 +9617,9 @@ void __cdecl Scr_ThreadCreated(scrContext_t *param_1,uint param_2)
     if (lVar1 < 0) {
       dVar2 = dVar2 + 1.8446744073709552e+19;
     }
-    (param_1->m_debuggerGlob).m_debugThreadTimes[param_2].lifeTime =
+    (scrContext->m_debuggerGlob).m_debugThreadTimes[threadId].lifeTime =
          (float)(dVar2 * msecPerRawTimerTick);
-    (param_1->m_debuggerGlob).m_debugThreadTimes[param_2].executionTime = 0.0;
+    (scrContext->m_debuggerGlob).m_debugThreadTimes[threadId].executionTime = 0.0;
   }
   return;
 }
@@ -9594,15 +9634,15 @@ void __cdecl Scr_ThreadCreated(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_StartThreadExecutionTime(scrContext_t *param_1)
+void __cdecl Scr_StartThreadExecutionTime(scrContext_t *scrContext)
 
 {
   ulonglong uVar1;
   undefined8 in_RAX;
   
-  if ((param_1->m_varPub).developer != false) {
+  if ((scrContext->m_varPub).developer != false) {
     uVar1 = rdtsc();
-    (param_1->m_debuggerGlob).currentThreadExecutionTimeStartTime =
+    (scrContext->m_debuggerGlob).currentThreadExecutionTimeStartTime =
          CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000;
   }
   return;
@@ -9619,7 +9659,7 @@ void __cdecl Scr_StartThreadExecutionTime(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_EndThreadExecutionTime(scrContext_t *param_1,uint param_2)
+void __cdecl Scr_EndThreadExecutionTime(scrContext_t *scrContext,uint threadId)
 
 {
   Scr_DebugThreadTimes *pSVar1;
@@ -9629,13 +9669,13 @@ void __cdecl Scr_EndThreadExecutionTime(scrContext_t *param_1,uint param_2)
   longlong lVar5;
   double dVar6;
   
-  if ((param_1->m_varPub).developer != false) {
-    bVar2 = IsObjectFree(param_1,param_2);
+  if ((scrContext->m_varPub).developer != false) {
+    bVar2 = IsObjectFree(scrContext,threadId);
     if (!bVar2) {
-      VVar3 = GetObjectType(param_1,param_2);
+      VVar3 = GetObjectType(scrContext,threadId);
       if (VVar3 != VAR_DEAD_THREAD) {
-        uVar4 = GetStartLocalId(param_1,param_2);
-        if (param_1->m_variableListParentSize <= uVar4) {
+        uVar4 = GetStartLocalId(scrContext,threadId);
+        if (scrContext->m_variableListParentSize <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",0x2c57
                              ,ASSERT_TYPE_ASSERT,
@@ -9645,8 +9685,8 @@ void __cdecl Scr_EndThreadExecutionTime(scrContext_t *param_1,uint param_2)
                             );
         }
         lVar5 = rdtsc();
-        pSVar1 = (param_1->m_debuggerGlob).m_debugThreadTimes;
-        lVar5 = lVar5 - (param_1->m_debuggerGlob).currentThreadExecutionTimeStartTime;
+        pSVar1 = (scrContext->m_debuggerGlob).m_debugThreadTimes;
+        lVar5 = lVar5 - (scrContext->m_debuggerGlob).currentThreadExecutionTimeStartTime;
         dVar6 = (double)lVar5;
         if (lVar5 < 0) {
           dVar6 = dVar6 + 1.8446744073709552e+19;
@@ -9671,21 +9711,21 @@ void __cdecl Scr_EndThreadExecutionTime(scrContext_t *param_1,uint param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_ExportActiveThreadInfoInternal(scrContext_t *param_1)
+void __cdecl Scr_ExportActiveThreadInfoInternal(scrContext_t *scrContext)
 
 {
   ChildVariableValue *pCVar1;
   longlong lVar2;
   VariableType VVar3;
-  uint uVar4;
-  int iVar5;
+  uint localId;
+  int iVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
-  fileHandle_t fVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
-  char *pcVar11;
-  longlong lVar12;
+  fileHandle_t h;
+  ulonglong uVar7;
+  ulonglong uVar8;
+  char *pcVar9;
+  longlong lVar10;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined1 auStackY_db8 [32];
@@ -9705,123 +9745,124 @@ void __cdecl Scr_ExportActiveThreadInfoInternal(scrContext_t *param_1)
   builtin_strncpy(local_d38,
                   "Time Since Started (s), Execution Time (us), Self, ThreadId, Function Name, Start Location\n"
                   ,0x5c);
-  if ((param_1->m_varPub).developer != false) {
-    fVar8 = FS_FOpenTextFileWrite(local_d58);
-    if (fVar8.handle.handle == -1) {
+  if ((scrContext->m_varPub).developer != false) {
+    h = FS_FOpenTextFileWrite(local_d58);
+    if (h.handle.handle == -1) {
       Com_PrintError(0x17,"Couldn\'t open file \"%s\" for writing.\n");
     }
     else {
       local_38 = unaff_XMM6_Qa;
       uStack_30 = unaff_XMM6_Qb;
       rdtsc();
-      uVar10 = 0xffffffffffffffff;
+      uVar8 = 0xffffffffffffffff;
       do {
-        uVar9 = uVar10 + 1;
-        lVar12 = uVar10 + 1;
-        uVar10 = uVar9;
-      } while (local_d38[lVar12] != '\0');
-      FS_Write(local_d38,uVar9 & 0xffffffff,fVar8);
-      local_d60 = (ulonglong)param_1->m_variableListChildSize;
-      if (param_1->m_variableListChildSize != 0) {
-        lVar12 = 0;
+        uVar7 = uVar8 + 1;
+        lVar10 = uVar8 + 1;
+        uVar8 = uVar7;
+      } while (local_d38[lVar10] != '\0');
+      FS_Write(local_d38,uVar7 & 0xffffffff,h);
+      local_d60 = (ulonglong)scrContext->m_variableListChildSize;
+      if (scrContext->m_variableListChildSize != 0) {
+        lVar10 = 0;
         do {
-          pCVar1 = (param_1->m_varGlob).childVariableValue;
-          if (((&(pCVar1->tn).field_0x0)[lVar12] & 0x3f) == 0xc) {
-            uVar4 = GetStartLocalId(param_1,*(uint *)(*(longlong *)((longlong)&pCVar1->u + lVar12) +
-                                                     0xc));
-            uVar7 = (param_1->m_debuggerGlob).m_debugCallStack[uVar4];
-            if (uVar7 < 2) {
+          pCVar1 = (scrContext->m_varGlob).childVariableValue;
+          if (((&(pCVar1->tn).field_0x0)[lVar10] & 0x3f) == 0xc) {
+            localId = GetStartLocalId(scrContext,
+                                      *(uint *)(*(longlong *)((longlong)&pCVar1->u + lVar10) + 0xc))
+            ;
+            uVar6 = (scrContext->m_debuggerGlob).m_debugCallStack[localId];
+            if (uVar6 < 2) {
 LAB_14152b6b7:
-              pcVar11 = "";
+              pcVar9 = "";
 LAB_14152b6be:
-              Core_strcpy(local_c58,0x200,pcVar11);
+              Core_strcpy(local_c58,0x200,pcVar9);
             }
             else {
-              uVar7 = (param_1->m_debuggerGlob).m_debugCallStackEntry[uVar7].codeOffset;
-              if (uVar7 == 0xffffffff) {
+              uVar6 = (scrContext->m_debuggerGlob).m_debugCallStackEntry[uVar6].codeOffset;
+              if (uVar6 == 0xffffffff) {
 LAB_14152b6ae:
-                pcVar11 = "<removed thread>";
+                pcVar9 = "<removed thread>";
                 goto LAB_14152b6be;
               }
-              pcVar11 = (param_1->m_varPub).programBuffer + (uVar7 >> 1);
-              iVar5 = Scr_IsInOpcodeMemory(param_1,pcVar11);
-              if (iVar5 == 0) {
+              pcVar9 = (scrContext->m_varPub).programBuffer + (uVar6 >> 1);
+              iVar4 = Scr_IsInOpcodeMemory(scrContext,pcVar9);
+              if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_debugger.cpp",
                                    0x2cb4,ASSERT_TYPE_ASSERT,
                                    "( Scr_IsInOpcodeMemory( scrContext, codePosition ) )","%s");
               }
-              uVar6 = Scr_GetSourceBuffer(param_1,pcVar11 + -1);
-              uVar7 = Scr_GetPrevSourcePos(param_1,pcVar11 + -1,uVar7 & 1);
-              if (uVar6 == 0xffffffff) {
-                pcVar11 = "<DEBUG_CALLSTACK_ENTRY_COUNT exceeded - internal error>";
+              uVar5 = Scr_GetSourceBuffer(scrContext,pcVar9 + -1);
+              uVar6 = Scr_GetPrevSourcePos(scrContext,pcVar9 + -1,uVar6 & 1);
+              if (uVar5 == 0xffffffff) {
+                pcVar9 = "<DEBUG_CALLSTACK_ENTRY_COUNT exceeded - internal error>";
                 goto LAB_14152b6be;
               }
-              if (uVar6 == 0xfffffffe) goto LAB_14152b6ae;
-              if (uVar6 == 0xfffe) goto LAB_14152b6b7;
-              Scr_GetSourcePos(param_1,uVar6,uVar7,local_c58,0x200);
+              if (uVar5 == 0xfffffffe) goto LAB_14152b6ae;
+              if (uVar5 == 0xfffe) goto LAB_14152b6b7;
+              Scr_GetSourcePos(scrContext,uVar5,uVar6,local_c58,0x200);
             }
-            pcVar11 = Scr_GetThreadPos(param_1,uVar4);
-            uVar7 = Scr_GetSourceBuffer(param_1,pcVar11 + -1);
-            uVar6 = Scr_GetPrevSourcePos(param_1,pcVar11 + -1,0);
-            uVar6 = Scr_GetClosestSourcePosOfType(param_1,uVar7,uVar6,SOURCE_TYPE_THREAD_START);
-            Scr_GetSourcePos(param_1,uVar7,uVar6,local_a58,0x200);
-            uVar7 = Scr_GetSelf(param_1,uVar4);
-            if (uVar7 == (param_1->m_varPub).levelId) {
-              pcVar11 = "level";
+            pcVar9 = Scr_GetThreadPos(scrContext,localId);
+            uVar6 = Scr_GetSourceBuffer(scrContext,pcVar9 + -1);
+            uVar5 = Scr_GetPrevSourcePos(scrContext,pcVar9 + -1,0);
+            uVar5 = Scr_GetClosestSourcePosOfType(scrContext,uVar6,uVar5,SOURCE_TYPE_THREAD_START);
+            Scr_GetSourcePos(scrContext,uVar6,uVar5,local_a58,0x200);
+            uVar6 = Scr_GetSelf(scrContext,localId);
+            if (uVar6 == (scrContext->m_varPub).levelId) {
+              pcVar9 = "level";
 LAB_14152b756:
-              Core_strcpy(local_cd8,0x80,pcVar11);
+              Core_strcpy(local_cd8,0x80,pcVar9);
             }
             else {
-              if (uVar7 == (param_1->m_varPub).animId) {
-                pcVar11 = "anim";
+              if (uVar6 == (scrContext->m_varPub).animId) {
+                pcVar9 = "anim";
                 goto LAB_14152b756;
               }
-              VVar3 = GetObjectType(param_1,uVar7);
+              VVar3 = GetObjectType(scrContext,uVar6);
               if (VVar3 == VAR_ENTITY) {
-                Scr_GetEntNum(param_1,uVar7);
-                Scr_GetEntClassId(param_1,uVar7);
-                pcVar11 = "$%c%i";
+                Scr_GetEntNum(scrContext,uVar6);
+                Scr_GetEntClassId(scrContext,uVar6);
+                pcVar9 = "$%c%i";
 LAB_14152b816:
-                Com_sprintf(local_cd8,0x80,pcVar11);
+                Com_sprintf(local_cd8,0x80,pcVar9);
               }
               else {
-                VVar3 = GetObjectType(param_1,uVar7);
+                VVar3 = GetObjectType(scrContext,uVar6);
                 if (VVar3 == VAR_DEAD_ENTITY) {
                   Com_sprintf(local_cd8,0x80,"removed entity");
                 }
                 else {
-                  VVar3 = GetObjectType(param_1,uVar7);
+                  VVar3 = GetObjectType(scrContext,uVar6);
                   if (VVar3 == VAR_FIRST_CLEARABLE_OBJECT) {
-                    pcVar11 = "$s%i";
+                    pcVar9 = "$s%i";
                   }
                   else {
-                    VVar3 = GetObjectType(param_1,uVar7);
+                    VVar3 = GetObjectType(scrContext,uVar6);
                     if (VVar3 != VAR_ARRAY) {
-                      GetObjectType(param_1,uVar7);
-                      pcVar11 = "%d:%i";
+                      GetObjectType(scrContext,uVar6);
+                      pcVar9 = "%d:%i";
                       goto LAB_14152b816;
                     }
-                    pcVar11 = "$a%i";
+                    pcVar9 = "$a%i";
                   }
-                  Com_sprintf(local_cd8,0x80,pcVar11);
+                  Com_sprintf(local_cd8,0x80,pcVar9);
                 }
               }
             }
             Com_sprintf(local_858,0x800,"%.1f,%.1f,%s,$%d,\"%s\",\"%s\"\n");
-            uVar10 = 0xffffffffffffffff;
+            uVar8 = 0xffffffffffffffff;
             do {
-              uVar9 = uVar10 + 1;
-              lVar2 = uVar10 + 1;
-              uVar10 = uVar9;
+              uVar7 = uVar8 + 1;
+              lVar2 = uVar8 + 1;
+              uVar8 = uVar7;
             } while (local_858[lVar2] != '\0');
-            FS_Write(local_858,uVar9 & 0xffffffff,fVar8);
+            FS_Write(local_858,uVar7 & 0xffffffff,h);
           }
-          lVar12 = lVar12 + 0x20;
+          lVar10 = lVar10 + 0x20;
           local_d60 = local_d60 - 1;
         } while (local_d60 != 0);
       }
-      FS_FCloseFile(fVar8);
+      FS_FCloseFile(h);
     }
   }
   return;
@@ -9840,11 +9881,11 @@ LAB_14152b816:
 void __cdecl Scr_ExportActiveThreadInfo(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  for (psVar1 = ScriptContext_GetFirst(); psVar1 != (scrContext_t *)0x0;
-      psVar1 = ScriptContext_GetNext(psVar1)) {
-    Scr_ExportActiveThreadInfoInternal(psVar1);
+  for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+      scrContext = ScriptContext_GetNext(scrContext)) {
+    Scr_ExportActiveThreadInfoInternal(scrContext);
   }
   return;
 }

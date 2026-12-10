@@ -23,7 +23,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 SND_AddTrackedWeapReflSound
-          (uint param_1,SndAliasList *param_2,SndWeapReflDelayedSound *param_3,vec3_t *param_4)
+          (uint id,SndAliasList *aliasList,SndWeapReflDelayedSound *delayedSound,vec3_t *position)
 
 {
   int iVar1;
@@ -75,25 +75,25 @@ SND_AddTrackedWeapReflSound
   do {
     if (*piVar37 < g_snd.time) {
       lVar34 = (longlong)(int)uVar26;
-      s_debugInfo[lVar34].id = param_1;
-      iVar1 = param_3->timeMStoStart;
-      pWVar14 = param_3->weapReflDef;
-      pWVar15 = param_3->playerDef;
-      pWVar16 = param_3->sfxPackage;
-      s_debugInfo[lVar34].delayedInfo.distanceType = param_3->distanceType;
+      s_debugInfo[lVar34].id = id;
+      iVar1 = delayedSound->timeMStoStart;
+      pWVar14 = delayedSound->weapReflDef;
+      pWVar15 = delayedSound->playerDef;
+      pWVar16 = delayedSound->sfxPackage;
+      s_debugInfo[lVar34].delayedInfo.distanceType = delayedSound->distanceType;
       s_debugInfo[lVar34].delayedInfo.timeMStoStart = iVar1;
       s_debugInfo[lVar34].delayedInfo.weapReflDef = pWVar14;
       s_debugInfo[lVar34].delayedInfo.playerDef = pWVar15;
       s_debugInfo[lVar34].delayedInfo.sfxPackage = pWVar16;
-      uVar20 = *(undefined3 *)&param_3->field_0x21;
-      iVar1 = param_3->surfaceIndex;
-      fVar28 = param_3->pitch;
-      fVar21 = param_3->vol;
-      fVar22 = param_3->lpfCutoff;
-      WVar23 = param_3->direction;
-      uVar17 = *(undefined8 *)&param_3->soundPosition;
+      uVar20 = *(undefined3 *)&delayedSound->field_0x21;
+      iVar1 = delayedSound->surfaceIndex;
+      fVar28 = delayedSound->pitch;
+      fVar21 = delayedSound->vol;
+      fVar22 = delayedSound->lpfCutoff;
+      WVar23 = delayedSound->direction;
+      uVar17 = *(undefined8 *)&delayedSound->soundPosition;
       pWVar19 = s_debugInfo + lVar34;
-      (pWVar19->delayedInfo).isPlayer = param_3->isPlayer;
+      (pWVar19->delayedInfo).isPlayer = delayedSound->isPlayer;
       *(undefined3 *)&(pWVar19->delayedInfo).field_0x21 = uVar20;
       (pWVar19->delayedInfo).surfaceIndex = iVar1;
       s_debugInfo[lVar34].delayedInfo.pitch = fVar28;
@@ -101,27 +101,27 @@ SND_AddTrackedWeapReflSound
       s_debugInfo[lVar34].delayedInfo.lpfCutoff = fVar22;
       s_debugInfo[lVar34].delayedInfo.direction = WVar23;
       *(undefined8 *)&s_debugInfo[lVar34].delayedInfo.soundPosition = uVar17;
-      uVar17 = *(undefined8 *)((longlong)&param_3->reflectionPosition + 4);
-      bVar24 = param_3->enableOcclusion;
-      uVar20 = *(undefined3 *)&param_3->field_0x51;
-      iVar1 = param_3->autoSimId;
-      lVar18 = param_3->autoSimTimeStamp;
+      uVar17 = *(undefined8 *)((longlong)&delayedSound->reflectionPosition + 4);
+      bVar24 = delayedSound->enableOcclusion;
+      uVar20 = *(undefined3 *)&delayedSound->field_0x51;
+      iVar1 = delayedSound->autoSimId;
+      lVar18 = delayedSound->autoSimTimeStamp;
       *(undefined8 *)((longlong)&s_debugInfo[lVar34].delayedInfo.soundPosition + 8) =
-           *(undefined8 *)((longlong)&param_3->soundPosition + 8);
+           *(undefined8 *)((longlong)&delayedSound->soundPosition + 8);
       *(undefined8 *)((longlong)&s_debugInfo[lVar34].delayedInfo.reflectionPosition + 4) = uVar17;
       pWVar19 = s_debugInfo + lVar34;
       (pWVar19->delayedInfo).enableOcclusion = bVar24;
       *(undefined3 *)&(pWVar19->delayedInfo).field_0x51 = uVar20;
       (pWVar19->delayedInfo).autoSimId = iVar1;
       s_debugInfo[lVar34].delayedInfo.autoSimTimeStamp = lVar18;
-      uVar25 = *(undefined4 *)&param_3->field_0x64;
-      s_debugInfo[lVar34].delayedInfo.shotCount = param_3->shotCount;
+      uVar25 = *(undefined4 *)&delayedSound->field_0x64;
+      s_debugInfo[lVar34].delayedInfo.shotCount = delayedSound->shotCount;
       *(undefined4 *)&s_debugInfo[lVar34].delayedInfo.field_0x64 = uVar25;
-      Core_strcpy(s_debugInfo[lVar34].aliasName,0x80,param_2->aliasName);
+      Core_strcpy(s_debugInfo[lVar34].aliasName,0x80,aliasList->aliasName);
       s_debugInfo[lVar34].timestamp = g_snd.time + 5000;
-      s_debugInfo[lVar34].position.v[0] = param_4->v[0];
-      s_debugInfo[lVar34].position.v[1] = param_4->v[1];
-      fVar28 = param_4->v[2];
+      s_debugInfo[lVar34].position.v[0] = position->v[0];
+      s_debugInfo[lVar34].position.v[1] = position->v[1];
+      fVar28 = position->v[2];
       goto LAB_142769487;
     }
     uVar26 = uVar26 + 1;
@@ -268,25 +268,25 @@ SND_AddTrackedWeapReflSound
   } while (local_98 < 0x10);
   if (-1 < (int)local_94) {
     lVar34 = (longlong)(int)local_94;
-    s_debugInfo[lVar34].id = param_1;
-    iVar1 = param_3->timeMStoStart;
-    pWVar14 = param_3->weapReflDef;
-    pWVar15 = param_3->playerDef;
-    pWVar16 = param_3->sfxPackage;
-    s_debugInfo[lVar34].delayedInfo.distanceType = param_3->distanceType;
+    s_debugInfo[lVar34].id = id;
+    iVar1 = delayedSound->timeMStoStart;
+    pWVar14 = delayedSound->weapReflDef;
+    pWVar15 = delayedSound->playerDef;
+    pWVar16 = delayedSound->sfxPackage;
+    s_debugInfo[lVar34].delayedInfo.distanceType = delayedSound->distanceType;
     s_debugInfo[lVar34].delayedInfo.timeMStoStart = iVar1;
     s_debugInfo[lVar34].delayedInfo.weapReflDef = pWVar14;
     s_debugInfo[lVar34].delayedInfo.playerDef = pWVar15;
     s_debugInfo[lVar34].delayedInfo.sfxPackage = pWVar16;
-    uVar20 = *(undefined3 *)&param_3->field_0x21;
-    iVar1 = param_3->surfaceIndex;
-    fVar28 = param_3->pitch;
-    fVar21 = param_3->vol;
-    fVar22 = param_3->lpfCutoff;
-    WVar23 = param_3->direction;
-    uVar17 = *(undefined8 *)&param_3->soundPosition;
+    uVar20 = *(undefined3 *)&delayedSound->field_0x21;
+    iVar1 = delayedSound->surfaceIndex;
+    fVar28 = delayedSound->pitch;
+    fVar21 = delayedSound->vol;
+    fVar22 = delayedSound->lpfCutoff;
+    WVar23 = delayedSound->direction;
+    uVar17 = *(undefined8 *)&delayedSound->soundPosition;
     pWVar19 = s_debugInfo + lVar34;
-    (pWVar19->delayedInfo).isPlayer = param_3->isPlayer;
+    (pWVar19->delayedInfo).isPlayer = delayedSound->isPlayer;
     *(undefined3 *)&(pWVar19->delayedInfo).field_0x21 = uVar20;
     (pWVar19->delayedInfo).surfaceIndex = iVar1;
     s_debugInfo[lVar34].delayedInfo.pitch = fVar28;
@@ -294,27 +294,27 @@ SND_AddTrackedWeapReflSound
     s_debugInfo[lVar34].delayedInfo.lpfCutoff = fVar22;
     s_debugInfo[lVar34].delayedInfo.direction = WVar23;
     *(undefined8 *)&s_debugInfo[lVar34].delayedInfo.soundPosition = uVar17;
-    uVar17 = *(undefined8 *)((longlong)&param_3->reflectionPosition + 4);
-    bVar24 = param_3->enableOcclusion;
-    uVar20 = *(undefined3 *)&param_3->field_0x51;
-    iVar1 = param_3->autoSimId;
-    lVar18 = param_3->autoSimTimeStamp;
+    uVar17 = *(undefined8 *)((longlong)&delayedSound->reflectionPosition + 4);
+    bVar24 = delayedSound->enableOcclusion;
+    uVar20 = *(undefined3 *)&delayedSound->field_0x51;
+    iVar1 = delayedSound->autoSimId;
+    lVar18 = delayedSound->autoSimTimeStamp;
     *(undefined8 *)((longlong)&s_debugInfo[lVar34].delayedInfo.soundPosition + 8) =
-         *(undefined8 *)((longlong)&param_3->soundPosition + 8);
+         *(undefined8 *)((longlong)&delayedSound->soundPosition + 8);
     *(undefined8 *)((longlong)&s_debugInfo[lVar34].delayedInfo.reflectionPosition + 4) = uVar17;
     pWVar19 = s_debugInfo + lVar34;
     (pWVar19->delayedInfo).enableOcclusion = bVar24;
     *(undefined3 *)&(pWVar19->delayedInfo).field_0x51 = uVar20;
     (pWVar19->delayedInfo).autoSimId = iVar1;
     s_debugInfo[lVar34].delayedInfo.autoSimTimeStamp = lVar18;
-    uVar25 = *(undefined4 *)&param_3->field_0x64;
-    s_debugInfo[lVar34].delayedInfo.shotCount = param_3->shotCount;
+    uVar25 = *(undefined4 *)&delayedSound->field_0x64;
+    s_debugInfo[lVar34].delayedInfo.shotCount = delayedSound->shotCount;
     *(undefined4 *)&s_debugInfo[lVar34].delayedInfo.field_0x64 = uVar25;
-    Core_strcpy(s_debugInfo[lVar34].aliasName,0x80,param_2->aliasName);
+    Core_strcpy(s_debugInfo[lVar34].aliasName,0x80,aliasList->aliasName);
     s_debugInfo[lVar34].timestamp = g_snd.time + 5000;
-    s_debugInfo[lVar34].position.v[0] = param_4->v[0];
-    s_debugInfo[lVar34].position.v[1] = param_4->v[1];
-    fVar28 = param_4->v[2];
+    s_debugInfo[lVar34].position.v[0] = position->v[0];
+    s_debugInfo[lVar34].position.v[1] = position->v[1];
+    fVar28 = position->v[2];
 LAB_142769487:
     s_debugInfo[lVar34].position.v[2] = fVar28;
   }
@@ -577,8 +577,8 @@ void __cdecl SND_InitWeaponRelection(void)
 
 SndAliasList * __cdecl
 SND_WeapReflectGenAlias
-          (WeapReflectDistance param_1,WeapReflDir param_2,WeaponReflectionDef *param_3,
-          WeaponSFXPackage *param_4,bool param_5,int param_6)
+          (WeapReflectDistance distanceType,WeapReflDir direction,WeaponReflectionDef *weapReflDef,
+          WeaponSFXPackage *sfxPackage,bool isPlayer,int surfaceIndex)
 
 {
   SndAliasList *pSVar1;
@@ -587,14 +587,14 @@ SND_WeapReflectGenAlias
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
-  if ((param_4 == (WeaponSFXPackage *)0x0) &&
-     ((param_3->weaponClass == (char *)0x0 || (*param_3->weaponClass == '\0')))) {
+  if ((sfxPackage == (WeaponSFXPackage *)0x0) &&
+     ((weapReflDef->weaponClass == (char *)0x0 || (*weapReflDef->weaponClass == '\0')))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x19b,
                        ASSERT_TYPE_ASSERT,
                        "(weapReflDef->weaponClass && weapReflDef->weaponClass[0])","%s");
   }
-  Com_SurfaceTypeToName(param_6);
+  Com_SurfaceTypeToName(surfaceIndex);
   Com_sprintf(local_c8,0x80,"wex_%s_%s_%s_%s_%s_%s");
   pSVar1 = SND_TryFindAlias(local_c8);
   if (pSVar1 == (SndAliasList *)0x0) {
@@ -609,7 +609,7 @@ SND_WeapReflectGenAlias
 
 float __cdecl
 SND_WeapReflectGetPitch
-          (WeaponReflectionDef *param_1,float param_2,WeapReflectDistance param_3,bool param_4)
+          (WeaponReflectionDef *weapDef,float distance,WeapReflectDistance distanceType,bool isNPC)
 
 {
   float fVar1;
@@ -617,45 +617,45 @@ SND_WeapReflectGetPitch
   float fVar3;
   float fVar4;
   
-  if (param_3 < (SND_WEAP_REFL_DIST|SND_WEAP_REFL_MEDIUM)) {
-    if (param_4) {
-      switch(param_3) {
+  if (distanceType < (SND_WEAP_REFL_DIST|SND_WEAP_REFL_MEDIUM)) {
+    if (isNPC) {
+      switch(distanceType) {
       default:
         goto switchD_14276aeac_caseD_0;
       case SND_WEAP_REFL_MEDIUM:
-        fVar1 = param_1->npcCloseMedThreshold;
-        fVar2 = param_1->npcMedFarThreshold;
-        fVar3 = param_1->npcPitchDistMed;
-        fVar4 = param_1->npcMaxPitchMed;
+        fVar1 = weapDef->npcCloseMedThreshold;
+        fVar2 = weapDef->npcMedFarThreshold;
+        fVar3 = weapDef->npcPitchDistMed;
+        fVar4 = weapDef->npcMaxPitchMed;
         break;
       case SND_WEAP_REFL_FAR:
-        fVar1 = param_1->npcMedFarThreshold;
-        fVar2 = param_1->npcFarThreshold;
-        fVar3 = param_1->npcPitchDistFar;
-        fVar4 = param_1->npcMaxPitchFar;
+        fVar1 = weapDef->npcMedFarThreshold;
+        fVar2 = weapDef->npcFarThreshold;
+        fVar3 = weapDef->npcPitchDistFar;
+        fVar4 = weapDef->npcMaxPitchFar;
       }
     }
     else {
-      switch(param_3) {
+      switch(distanceType) {
       default:
         goto switchD_14276aeac_caseD_0;
       case SND_WEAP_REFL_CLOSE:
-        fVar2 = param_1->closeMedThreshold;
-        fVar3 = param_1->pitchDistClose;
-        fVar4 = param_1->maxPitchClose;
+        fVar2 = weapDef->closeMedThreshold;
+        fVar3 = weapDef->pitchDistClose;
+        fVar4 = weapDef->maxPitchClose;
         fVar1 = 0.0;
         break;
       case SND_WEAP_REFL_MEDIUM:
-        fVar1 = param_1->closeMedThreshold;
-        fVar2 = param_1->medFarThreshold;
-        fVar3 = param_1->pitchDistMed;
-        fVar4 = param_1->maxPitchMed;
+        fVar1 = weapDef->closeMedThreshold;
+        fVar2 = weapDef->medFarThreshold;
+        fVar3 = weapDef->pitchDistMed;
+        fVar4 = weapDef->maxPitchMed;
         break;
       case SND_WEAP_REFL_FAR:
-        fVar1 = param_1->medFarThreshold;
-        fVar2 = param_1->farThreshold;
-        fVar3 = param_1->pitchDistFar;
-        fVar4 = param_1->maxPitchFar;
+        fVar1 = weapDef->medFarThreshold;
+        fVar2 = weapDef->farThreshold;
+        fVar3 = weapDef->pitchDistFar;
+        fVar4 = weapDef->maxPitchFar;
       }
     }
     if (fVar2 <= fVar1) {
@@ -673,18 +673,18 @@ SND_WeapReflectGetPitch
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x23b,
                          ASSERT_TYPE_ASSERT,"(pitchDist <= maxDist)","%s");
     }
-    if (param_2 < fVar1) {
+    if (distance < fVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x23c,
                          ASSERT_TYPE_ASSERT,"(distance >= minDist)","%s");
     }
-    if (fVar2 <= param_2) {
+    if (fVar2 <= distance) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x23d,
                          ASSERT_TYPE_ASSERT,"(distance < maxDist)","%s");
     }
     fVar2 = 1.0;
-    fVar1 = I_fclamp((param_2 - fVar1) / (fVar3 - fVar1),0.0,1.0);
+    fVar1 = I_fclamp((distance - fVar1) / (fVar3 - fVar1),0.0,1.0);
     fVar1 = fVar1 * fVar4 + (fVar2 - fVar1);
   }
   else {
@@ -704,17 +704,18 @@ switchD_14276aeac_caseD_0:
 
 void __cdecl
 SND_WeapReflPlaySoundAliasImmediate
-          (WeapReflectDistance param_1,SndWeapReflectPlaySound *param_2,float param_3,
-          WeapReflDir param_4,int param_5,vec3_t *param_6,vec3_t *param_7,bool param_8)
+          (WeapReflectDistance distanceType,SndWeapReflectPlaySound *params,float pitch,
+          WeapReflDir direction,int startDelayUs,vec3_t *soundPosition,vec3_t *reflectionPosition,
+          bool enableOcclusion)
 
 {
   WeaponReflectionDef *pWVar1;
-  uint uVar2;
-  SndAliasList *pSVar3;
-  ulong64 uVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  uint id;
+  SndAliasList *aliasList;
+  ulong64 uVar2;
+  float fVar3;
+  float fVar4;
+  float contextLerp;
   undefined1 auStackY_278 [32];
   SndAlias *local_238 [2];
   SndWeapReflDelayedSound local_228;
@@ -723,50 +724,51 @@ SND_WeapReflPlaySoundAliasImmediate
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_278;
-  pSVar3 = SND_WeapReflectGenAlias
-                     (param_1,param_4,param_2->weapReflDef,param_2->sfxPackage,param_2->isPlayer,
-                      param_2->surfaceIndex);
+  aliasList = SND_WeapReflectGenAlias
+                        (distanceType,direction,params->weapReflDef,params->sfxPackage,
+                         params->isPlayer,params->surfaceIndex);
   SND_PickSoundAliasFromList
-            (pSVar3,LOCAL_CLIENT_0,0x7fe,param_7,local_238,(SndAlias **)0x0,(float *)0x0);
-  uVar4 = CG_GenerateSndEntHandle(LOCAL_CLIENT_0,0x7fe);
-  local_1b8.sndEnt = uVar4 & 0xffffffefffffffff | (ulonglong)param_8 << 0x24;
+            (aliasList,LOCAL_CLIENT_0,0x7fe,reflectionPosition,local_238,(SndAlias **)0x0,
+             (float *)0x0);
+  uVar2 = CG_GenerateSndEntHandle(LOCAL_CLIENT_0,0x7fe);
+  local_1b8.sndEnt = uVar2 & 0xffffffefffffffff | (ulonglong)enableOcclusion << 0x24;
   if (local_238[0] != (SndAlias *)0x0) {
-    pWVar1 = param_2->weapReflDef;
-    fVar7 = 1.0;
-    if (param_4 == SND_WEAP_REFL_DIR_FRONT) {
-      fVar5 = pWVar1->frontVol;
-      fVar6 = pWVar1->frontEq;
+    pWVar1 = params->weapReflDef;
+    contextLerp = 1.0;
+    if (direction == SND_WEAP_REFL_DIR_FRONT) {
+      fVar3 = pWVar1->frontVol;
+      fVar4 = pWVar1->frontEq;
     }
-    else if (param_4 == SND_WEAP_REFL_DIR_SIDE) {
-      fVar5 = pWVar1->sideVol;
-      fVar6 = pWVar1->sideEq;
+    else if (direction == SND_WEAP_REFL_DIR_SIDE) {
+      fVar3 = pWVar1->sideVol;
+      fVar4 = pWVar1->sideEq;
     }
-    else if (param_4 == SND_WEAP_REFL_DIR_REAR) {
-      fVar5 = pWVar1->rearVol;
-      fVar6 = pWVar1->rearEq;
+    else if (direction == SND_WEAP_REFL_DIR_REAR) {
+      fVar3 = pWVar1->rearVol;
+      fVar4 = pWVar1->rearEq;
     }
     else {
-      fVar6 = -1.0;
-      fVar5 = fVar7;
+      fVar4 = -1.0;
+      fVar3 = contextLerp;
     }
-    if (param_2->playerDef->zoneType != pWVar1->zoneType) {
-      fVar5 = fVar5 * pWVar1->zoneTypeScalar;
+    if (params->playerDef->zoneType != pWVar1->zoneType) {
+      fVar3 = fVar3 * pWVar1->zoneTypeScalar;
     }
-    local_1b8.autoSimId = param_2->autoSimId;
+    local_1b8.autoSimId = params->autoSimId;
     local_1b8.hpfCutoff = -1.0;
     local_1b8.startOffsetFraction = 0.0;
-    local_1b8.autoSimTimeStamp = param_2->autoSimTimeStamp;
+    local_1b8.autoSimTimeStamp = params->autoSimTimeStamp;
     local_1b8.aliasId = 0;
     local_1b8.playbackType = SPT_GENERAL;
     local_1b8.timeshift = 0;
     local_1b8.fadeTime = 0;
     local_1b8.startPaused = false;
     local_1b8.reflectionClass = 0;
-    local_1b8.autoSimShotCount = param_2->shotCount;
+    local_1b8.autoSimShotCount = params->shotCount;
     local_1b8.distanceScale = 1.0;
-    local_1b8.org.v[0] = param_6->v[0];
-    local_1b8.org.v[1] = param_6->v[1];
-    local_1b8.org.v[2] = param_6->v[2];
+    local_1b8.org.v[0] = soundPosition->v[0];
+    local_1b8.org.v[1] = soundPosition->v[1];
+    local_1b8.org.v[2] = soundPosition->v[2];
     local_1b8.lfeScale = 1.0;
     local_1b8.adsrIndex = -1;
     local_1b8.system = SASYS_CGAME;
@@ -775,23 +777,23 @@ SND_WeapReflPlaySoundAliasImmediate
     local_1b8.contextIndex2 = -1;
     local_1b8.isADS = false;
     local_1b8.preDelayed = true;
-    local_1b8.additionalStartDelayUs = param_5;
-    local_1b8.aliasList = pSVar3;
-    local_1b8.volumeScale = fVar5;
-    local_1b8.pitch = param_3;
-    local_1b8.lpfCutoff = fVar6;
+    local_1b8.additionalStartDelayUs = startDelayUs;
+    local_1b8.aliasList = aliasList;
+    local_1b8.volumeScale = fVar3;
+    local_1b8.pitch = pitch;
+    local_1b8.lpfCutoff = fVar4;
     SND_InitAliasGroupTracking(&local_138);
-    uVar2 = SND_PlaySoundAliasCore(local_238[0],fVar7,&local_1b8,&local_138);
+    id = SND_PlaySoundAliasCore(local_238[0],contextLerp,&local_1b8,&local_138);
     SND_FinalizeAliasGroupTracking(&local_138);
-    local_228.isPlayer = param_2->isPlayer;
-    local_228.sfxPackage = param_2->sfxPackage;
-    local_228.timeMStoStart = param_5 / 1000;
-    local_228.weapReflDef = param_2->weapReflDef;
+    local_228.isPlayer = params->isPlayer;
+    local_228.sfxPackage = params->sfxPackage;
+    local_228.timeMStoStart = startDelayUs / 1000;
+    local_228.weapReflDef = params->weapReflDef;
     local_228.distanceType = SND_WEAP_REFL_CLOSE;
-    local_228.pitch = param_3;
-    local_228.vol = fVar5;
-    local_228.lpfCutoff = fVar6;
-    SND_AddTrackedWeapReflSound(uVar2,pSVar3,&local_228,param_6);
+    local_228.pitch = pitch;
+    local_228.vol = fVar3;
+    local_228.lpfCutoff = fVar4;
+    SND_AddTrackedWeapReflSound(id,aliasList,&local_228,soundPosition);
   }
   return;
 }
@@ -807,8 +809,9 @@ SND_WeapReflPlaySoundAliasImmediate
 
 void __cdecl
 SND_WeapReflectQueueSound
-          (WeapReflectDistance param_1,SndWeapReflectPlaySound *param_2,int param_3,float param_4,
-          WeapReflDir param_5,vec3_t *param_6,vec3_t *param_7,bool param_8)
+          (WeapReflectDistance distanceType,SndWeapReflectPlaySound *params,int timeUS,float pitch,
+          WeapReflDir direction,vec3_t *soundPosition,vec3_t *reflectionPosition,
+          bool enableOcclusion)
 
 {
   dvar_t *pdVar1;
@@ -827,15 +830,16 @@ SND_WeapReflectQueueSound
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_autoSim_predictWindowMs);
-  if (param_1 - SND_WEAP_REFL_CLOSE < 4) {
-    if ((param_3 < (int)(pdVar1->current).value * 1000) && (param_2->autoSimId != -1)) {
+  if (distanceType - SND_WEAP_REFL_CLOSE < 4) {
+    if ((timeUS < (int)(pdVar1->current).value * 1000) && (params->autoSimId != -1)) {
       SND_WeapReflPlaySoundAliasImmediate
-                (param_1,param_2,param_4,param_5,param_3,param_6,param_7,param_8);
+                (distanceType,params,pitch,direction,timeUS,soundPosition,reflectionPosition,
+                 enableOcclusion);
     }
     else {
       iVar6 = 0;
-      iVar4 = param_3 / 1000 + g_snd.time;
-      if (param_2->autoSimId != -1) {
+      iVar4 = timeUS / 1000 + g_snd.time;
+      if (params->autoSimId != -1) {
         iVar5 = iVar4 - (int)(pdVar1->current).value;
         iVar4 = 0;
         if (0 < iVar5) {
@@ -845,17 +849,17 @@ SND_WeapReflectQueueSound
       pSVar2 = s_sndDelayed;
       do {
         if (pSVar2->distanceType == SND_WEAP_REFL_NONE) {
-          if (param_5 == SND_WEAP_REFL_DIR_FRONT) {
-            fVar7 = param_2->weapReflDef->frontVol;
-            fVar8 = param_2->weapReflDef->frontEq;
+          if (direction == SND_WEAP_REFL_DIR_FRONT) {
+            fVar7 = params->weapReflDef->frontVol;
+            fVar8 = params->weapReflDef->frontEq;
           }
-          else if (param_5 == SND_WEAP_REFL_DIR_SIDE) {
-            fVar7 = param_2->weapReflDef->sideVol;
-            fVar8 = param_2->weapReflDef->sideEq;
+          else if (direction == SND_WEAP_REFL_DIR_SIDE) {
+            fVar7 = params->weapReflDef->sideVol;
+            fVar8 = params->weapReflDef->sideEq;
           }
-          else if (param_5 == SND_WEAP_REFL_DIR_REAR) {
-            fVar7 = param_2->weapReflDef->rearVol;
-            fVar8 = param_2->weapReflDef->rearEq;
+          else if (direction == SND_WEAP_REFL_DIR_REAR) {
+            fVar7 = params->weapReflDef->rearVol;
+            fVar8 = params->weapReflDef->rearEq;
           }
           else {
             fVar7 = 1.0;
@@ -863,26 +867,26 @@ SND_WeapReflectQueueSound
           }
           lVar3 = (longlong)iVar6;
           s_sndDelayed[lVar3].timeMStoStart = iVar4;
-          s_sndDelayed[lVar3].distanceType = param_1;
-          s_sndDelayed[lVar3].isPlayer = param_2->isPlayer;
-          s_sndDelayed[lVar3].surfaceIndex = param_2->surfaceIndex;
-          s_sndDelayed[lVar3].sfxPackage = param_2->sfxPackage;
-          s_sndDelayed[lVar3].weapReflDef = param_2->weapReflDef;
-          s_sndDelayed[lVar3].playerDef = param_2->playerDef;
-          *(bool *)(lVar3 * 0x68 + 0x155e05850) = param_8;
-          s_sndDelayed[lVar3].pitch = param_4;
+          s_sndDelayed[lVar3].distanceType = distanceType;
+          s_sndDelayed[lVar3].isPlayer = params->isPlayer;
+          s_sndDelayed[lVar3].surfaceIndex = params->surfaceIndex;
+          s_sndDelayed[lVar3].sfxPackage = params->sfxPackage;
+          s_sndDelayed[lVar3].weapReflDef = params->weapReflDef;
+          s_sndDelayed[lVar3].playerDef = params->playerDef;
+          *(bool *)(lVar3 * 0x68 + 0x155e05850) = enableOcclusion;
+          s_sndDelayed[lVar3].pitch = pitch;
           s_sndDelayed[lVar3].vol = fVar7;
           s_sndDelayed[lVar3].lpfCutoff = fVar8;
-          s_sndDelayed[lVar3].direction = param_5;
-          s_sndDelayed[lVar3].soundPosition.v[0] = param_6->v[0];
-          s_sndDelayed[lVar3].soundPosition.v[1] = param_6->v[1];
-          s_sndDelayed[lVar3].soundPosition.v[2] = param_6->v[2];
-          s_sndDelayed[lVar3].reflectionPosition.v[0] = param_7->v[0];
-          s_sndDelayed[lVar3].reflectionPosition.v[1] = param_7->v[1];
-          s_sndDelayed[lVar3].reflectionPosition.v[2] = param_7->v[2];
-          s_sndDelayed[lVar3].autoSimId = param_2->autoSimId;
-          s_sndDelayed[lVar3].autoSimTimeStamp = (longlong)param_3 + param_2->autoSimTimeStamp;
-          s_sndDelayed[lVar3].shotCount = param_2->shotCount;
+          s_sndDelayed[lVar3].direction = direction;
+          s_sndDelayed[lVar3].soundPosition.v[0] = soundPosition->v[0];
+          s_sndDelayed[lVar3].soundPosition.v[1] = soundPosition->v[1];
+          s_sndDelayed[lVar3].soundPosition.v[2] = soundPosition->v[2];
+          s_sndDelayed[lVar3].reflectionPosition.v[0] = reflectionPosition->v[0];
+          s_sndDelayed[lVar3].reflectionPosition.v[1] = reflectionPosition->v[1];
+          s_sndDelayed[lVar3].reflectionPosition.v[2] = reflectionPosition->v[2];
+          s_sndDelayed[lVar3].autoSimId = params->autoSimId;
+          s_sndDelayed[lVar3].autoSimTimeStamp = (longlong)timeUS + params->autoSimTimeStamp;
+          s_sndDelayed[lVar3].shotCount = params->shotCount;
           return;
         }
         iVar6 = iVar6 + 1;
@@ -911,8 +915,8 @@ SND_WeapReflectQueueSound
 
 void __cdecl
 SND_WeapReflectPlayDist
-          (SndWeapReflectPlaySound *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
-          uint param_5)
+          (SndWeapReflectPlaySound *params,vec3_t *originPosition,vec3_t *listenerPos,
+          vec3_t *listenerDir,uint reflectionClassHash)
 
 {
   float fVar1;
@@ -930,19 +934,19 @@ SND_WeapReflectPlayDist
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
   pWVar4 = (WeaponReflectionDef *)0x0;
-  CG_ChooseWeapReflDistantZones(LOCAL_CLIENT_0,param_3,param_4,&local_88,&local_80);
+  CG_ChooseWeapReflDistantZones(LOCAL_CLIENT_0,listenerPos,listenerDir,&local_88,&local_80);
   if (local_88 != (ZoneDef *)0x0) {
     uVar3 = CG_GetWeapReflDefId(local_88);
-    pWVar4 = SND_FindWeapReflDefWithClass(uVar3,param_5);
+    pWVar4 = SND_FindWeapReflDefWithClass(uVar3,reflectionClassHash);
   }
   pWVar5 = pWVar4;
   if ((local_80 != (ZoneDef *)0x0) && (local_88 != local_80)) {
     uVar3 = CG_GetWeapReflDefId(local_80);
-    pWVar5 = SND_FindWeapReflDefWithClass(uVar3,param_5);
+    pWVar5 = SND_FindWeapReflDefWithClass(uVar3,reflectionClassHash);
   }
-  param_1->surfaceIndex = 0;
+  params->surfaceIndex = 0;
   if (pWVar4 != (WeaponReflectionDef *)0x0) {
-    param_1->weapReflDef = pWVar4;
+    params->weapReflDef = pWVar4;
     pdVar2 = DCONST_DVARFLT_snd_weapReflect_distantVoiceDistance;
     if (DCONST_DVARFLT_snd_weapReflect_distantVoiceDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -952,15 +956,15 @@ SND_WeapReflectPlayDist
     uVar6 = s_sndWeapReflect.results[0].direction.v[0];
     uVar7 = s_sndWeapReflect.results[0].direction.v[1];
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_distantVoiceDistance);
-    local_78.v[0] = (float)uVar6 * (pdVar2->current).value + param_2->v[0];
-    local_78.v[1] = (float)uVar7 * (pdVar2->current).value + param_2->v[1];
-    local_78.v[2] = param_2->v[2];
+    local_78.v[0] = (float)uVar6 * (pdVar2->current).value + originPosition->v[0];
+    local_78.v[1] = (float)uVar7 * (pdVar2->current).value + originPosition->v[1];
+    local_78.v[2] = originPosition->v[2];
     SND_WeapReflPlaySoundAliasImmediate
-              (SND_WEAP_REFL_DIST,param_1,1.0,SND_WEAP_REFL_DIR_DIST_FRONT,0,&local_78,&local_78,
+              (SND_WEAP_REFL_DIST,params,1.0,SND_WEAP_REFL_DIR_DIST_FRONT,0,&local_78,&local_78,
                false);
   }
   if (pWVar5 != (WeaponReflectionDef *)0x0) {
-    param_1->weapReflDef = pWVar5;
+    params->weapReflDef = pWVar5;
     pdVar2 = DCONST_DVARFLT_snd_weapReflect_distantVoiceDistance;
     if (DCONST_DVARFLT_snd_weapReflect_distantVoiceDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -969,12 +973,12 @@ SND_WeapReflectPlayDist
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_distantVoiceDistance);
     fVar1 = (pdVar2->current).value;
-    local_78.v[0] = fVar1 * s_sndWeapReflect.results[4].direction.v[0] + param_2->v[0];
-    local_78.v[1] = fVar1 * s_sndWeapReflect.results[4].direction.v[1] + param_2->v[1];
-    local_78.v[2] = fVar1 * s_sndWeapReflect.results[4].direction.v[2] + param_2->v[2];
+    local_78.v[0] = fVar1 * s_sndWeapReflect.results[4].direction.v[0] + originPosition->v[0];
+    local_78.v[1] = fVar1 * s_sndWeapReflect.results[4].direction.v[1] + originPosition->v[1];
+    local_78.v[2] = fVar1 * s_sndWeapReflect.results[4].direction.v[2] + originPosition->v[2];
     SND_WeapReflPlaySoundAliasImmediate
-              (SND_WEAP_REFL_DIST,param_1,1.0,SND_WEAP_REFL_DIR_DIST_REAR,0,&local_78,&local_78,
-               false);
+              (SND_WEAP_REFL_DIST,params,1.0,SND_WEAP_REFL_DIR_DIST_REAR,0,&local_78,&local_78,false
+              );
   }
   return;
 }
@@ -992,13 +996,13 @@ SND_WeapReflectPlayDist
 void __cdecl SND_WeapReflectUpdatePlaySound(void)
 
 {
-  uint uVar1;
-  SndAliasList *pSVar2;
-  ulong64 uVar3;
-  float *pfVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
+  uint id;
+  SndAliasList *aliasList;
+  ulong64 uVar1;
+  float *pfVar2;
+  float contextLerp;
+  float fVar3;
+  float fVar4;
   undefined1 auStackY_1e8 [32];
   SndAlias *local_1a8 [2];
   SndPlayParams local_198;
@@ -1006,39 +1010,39 @@ void __cdecl SND_WeapReflectUpdatePlaySound(void)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  fVar5 = 1.0;
-  fVar6 = -1.0;
-  pfVar4 = s_sndDelayed[0].soundPosition.v + 2;
-  fVar7 = 0.0;
+  contextLerp = 1.0;
+  fVar3 = -1.0;
+  pfVar2 = s_sndDelayed[0].soundPosition.v + 2;
+  fVar4 = 0.0;
   do {
-    if ((pfVar4[-0x10] != 0.0) && ((int)pfVar4[-0xf] <= g_snd.time)) {
-      pSVar2 = SND_WeapReflectGenAlias
-                         ((WeapReflectDistance)pfVar4[-0x10],(WeapReflDir)pfVar4[-3],
-                          *(WeaponReflectionDef **)(pfVar4 + -0xe),
-                          *(WeaponSFXPackage **)(pfVar4 + -10),*(bool *)(pfVar4 + -8),
-                          (int)pfVar4[-7]);
-      if (pSVar2 != (SndAliasList *)0x0) {
+    if ((pfVar2[-0x10] != 0.0) && ((int)pfVar2[-0xf] <= g_snd.time)) {
+      aliasList = SND_WeapReflectGenAlias
+                            ((WeapReflectDistance)pfVar2[-0x10],(WeapReflDir)pfVar2[-3],
+                             *(WeaponReflectionDef **)(pfVar2 + -0xe),
+                             *(WeaponSFXPackage **)(pfVar2 + -10),*(bool *)(pfVar2 + -8),
+                             (int)pfVar2[-7]);
+      if (aliasList != (SndAliasList *)0x0) {
         SND_PickSoundAliasFromList
-                  (pSVar2,LOCAL_CLIENT_0,0x7fe,(vec3_t *)(pfVar4 + 1),local_1a8,(SndAlias **)0x0,
+                  (aliasList,LOCAL_CLIENT_0,0x7fe,(vec3_t *)(pfVar2 + 1),local_1a8,(SndAlias **)0x0,
                    (float *)0x0);
-        uVar3 = CG_GenerateSndEntHandle(LOCAL_CLIENT_0,0x7fe);
-        local_198.volumeScale = pfVar4[-5];
+        uVar1 = CG_GenerateSndEntHandle(LOCAL_CLIENT_0,0x7fe);
+        local_198.volumeScale = pfVar2[-5];
         local_198.sndEnt =
-             -(ulonglong)(*(char *)(pfVar4 + 4) != '\0') & 0x1000000000 | uVar3 & 0xffffffefffffffff
+             -(ulonglong)(*(char *)(pfVar2 + 4) != '\0') & 0x1000000000 | uVar1 & 0xffffffefffffffff
         ;
-        if (*(int *)(*(longlong *)(pfVar4 + -0xc) + 0x28) !=
-            *(int *)(*(longlong *)(pfVar4 + -0xe) + 0x28)) {
+        if (*(int *)(*(longlong *)(pfVar2 + -0xc) + 0x28) !=
+            *(int *)(*(longlong *)(pfVar2 + -0xe) + 0x28)) {
           local_198.volumeScale =
-               local_198.volumeScale * *(float *)(*(longlong *)(pfVar4 + -0xe) + 0x2c);
+               local_198.volumeScale * *(float *)(*(longlong *)(pfVar2 + -0xe) + 0x2c);
         }
-        local_198.autoSimId = (int)pfVar4[5];
-        local_198.org.v[1] = pfVar4[-1];
-        local_198.pitch = pfVar4[-6];
-        local_198.org.v[0] = pfVar4[-2];
-        local_198.org.v[2] = *pfVar4;
-        local_198.autoSimTimeStamp = *(long64 *)(pfVar4 + 6);
-        local_198.lpfCutoff = pfVar4[-4];
-        local_198.autoSimShotCount = (SndWeapShotCountId)pfVar4[8];
+        local_198.autoSimId = (int)pfVar2[5];
+        local_198.org.v[1] = pfVar2[-1];
+        local_198.pitch = pfVar2[-6];
+        local_198.org.v[0] = pfVar2[-2];
+        local_198.org.v[2] = *pfVar2;
+        local_198.autoSimTimeStamp = *(long64 *)(pfVar2 + 6);
+        local_198.lpfCutoff = pfVar2[-4];
+        local_198.autoSimShotCount = (SndWeapShotCountId)pfVar2[8];
         local_198.aliasId = 0;
         local_198.playbackType = SPT_GENERAL;
         local_198.timeshift = 0;
@@ -1053,24 +1057,24 @@ void __cdecl SND_WeapReflectUpdatePlaySound(void)
         local_198.reflectionClass = 0;
         local_198.isADS = false;
         local_198.preDelayed = true;
-        local_198.aliasList = pSVar2;
-        local_198.distanceScale = fVar5;
-        local_198.lfeScale = fVar5;
-        local_198.hpfCutoff = fVar6;
-        local_198.startOffsetFraction = fVar7;
+        local_198.aliasList = aliasList;
+        local_198.distanceScale = contextLerp;
+        local_198.lfeScale = contextLerp;
+        local_198.hpfCutoff = fVar3;
+        local_198.startOffsetFraction = fVar4;
         SND_InitAliasGroupTracking(&local_118);
-        uVar1 = SND_PlaySoundAliasCore(local_1a8[0],fVar5,&local_198,&local_118);
+        id = SND_PlaySoundAliasCore(local_1a8[0],contextLerp,&local_198,&local_118);
         SND_FinalizeAliasGroupTracking(&local_118);
-        if (uVar1 != 0) {
+        if (id != 0) {
           SND_AddTrackedWeapReflSound
-                    (uVar1,pSVar2,(SndWeapReflDelayedSound *)(pfVar4 + -0x10),
-                     (vec3_t *)(pfVar4 + -2));
+                    (id,aliasList,(SndWeapReflDelayedSound *)(pfVar2 + -0x10),
+                     (vec3_t *)(pfVar2 + -2));
         }
       }
-      pfVar4[-0x10] = 0.0;
+      pfVar2[-0x10] = 0.0;
     }
-    pfVar4 = pfVar4 + 0x1a;
-  } while ((longlong)pfVar4 < 0x155e07240);
+    pfVar2 = pfVar2 + 0x1a;
+  } while ((longlong)pfVar2 < 0x155e07240);
   SND_UpdateTrackedWeapReflSound();
   return;
 }
@@ -1086,7 +1090,7 @@ void __cdecl SND_WeapReflectUpdatePlaySound(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_WeapReflectPlayExplosionSound(vec3_t *param_1,uint param_2)
+void __cdecl SND_WeapReflectPlayExplosionSound(vec3_t *org,uint reflectionClass)
 
 {
   uint uVar1;
@@ -1094,12 +1098,12 @@ void __cdecl SND_WeapReflectPlayExplosionSound(vec3_t *param_1,uint param_2)
   float fVar3;
   float fVar4;
   uint uVar5;
-  WeaponReflectionDef *pWVar6;
-  WeapReflectDistance WVar7;
-  uint *puVar8;
+  WeaponReflectionDef *weapDef;
+  WeapReflectDistance distanceType;
+  uint *puVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
   undefined1 auStackY_1a8 [32];
   SndWeapReflectPlaySound local_168;
   undefined8 local_138;
@@ -1121,7 +1125,7 @@ void __cdecl SND_WeapReflectPlayExplosionSound(vec3_t *param_1,uint param_2)
     return;
   }
   uVar5 = CG_GetCurrentWeapReflDefId();
-  local_168.playerDef = SND_FindWeapReflDefWithClass(uVar5,param_2);
+  local_168.playerDef = SND_FindWeapReflDefWithClass(uVar5,reflectionClass);
   if (local_168.playerDef == (WeaponReflectionDef *)0x0) {
     return;
   }
@@ -1133,62 +1137,62 @@ void __cdecl SND_WeapReflectPlayExplosionSound(vec3_t *param_1,uint param_2)
   local_168.shotCount = SND_WEAP_SHOT_UNCOUNTED;
   local_168.autoSimId = -1;
   local_168.autoSimTimeStamp = 0;
-  fVar9 = param_1->v[1] - local_108.v[1];
-  fVar10 = param_1->v[0] - local_108.v[0];
-  fVar3 = param_1->v[2] - local_108.v[2];
-  fVar11 = fVar10 * s_sndWeapReflect.results[0].direction.v[0] +
-           fVar9 * s_sndWeapReflect.results[0].direction.v[1] +
-           fVar3 * s_sndWeapReflect.results[0].direction.v[2];
+  fVar7 = org->v[1] - local_108.v[1];
+  fVar8 = org->v[0] - local_108.v[0];
+  fVar3 = org->v[2] - local_108.v[2];
+  fVar9 = fVar8 * s_sndWeapReflect.results[0].direction.v[0] +
+          fVar7 * s_sndWeapReflect.results[0].direction.v[1] +
+          fVar3 * s_sndWeapReflect.results[0].direction.v[2];
   local_88[0] = 0xffffffff;
-  if (fVar11 < 3.4028235e+38) {
+  if (fVar9 < 3.4028235e+38) {
     local_88[0] = uVar5;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),ZEXT416(0x7f7fffff));
-  fVar11 = fVar9 * s_sndWeapReflect.results[1].direction.v[1] +
-           fVar10 * s_sndWeapReflect.results[1].direction.v[0] +
-           fVar3 * s_sndWeapReflect.results[1].direction.v[2];
-  if (fVar11 < auVar2._0_4_) {
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),ZEXT416(0x7f7fffff));
+  fVar9 = fVar7 * s_sndWeapReflect.results[1].direction.v[1] +
+          fVar8 * s_sndWeapReflect.results[1].direction.v[0] +
+          fVar3 * s_sndWeapReflect.results[1].direction.v[2];
+  if (fVar9 < auVar2._0_4_) {
     local_88[0] = 1;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),auVar2);
-  fVar11 = fVar9 * s_sndWeapReflect.results[2].direction.v[1] +
-           fVar10 * s_sndWeapReflect.results[2].direction.v[0] +
-           fVar3 * s_sndWeapReflect.results[2].direction.v[2];
-  if (fVar11 < auVar2._0_4_) {
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),auVar2);
+  fVar9 = fVar7 * s_sndWeapReflect.results[2].direction.v[1] +
+          fVar8 * s_sndWeapReflect.results[2].direction.v[0] +
+          fVar3 * s_sndWeapReflect.results[2].direction.v[2];
+  if (fVar9 < auVar2._0_4_) {
     local_88[0] = 2;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),auVar2);
-  fVar11 = fVar9 * s_sndWeapReflect.results[3].direction.v[1] +
-           fVar10 * s_sndWeapReflect.results[3].direction.v[0] +
-           fVar3 * s_sndWeapReflect.results[3].direction.v[2];
-  if (fVar11 < auVar2._0_4_) {
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),auVar2);
+  fVar9 = fVar7 * s_sndWeapReflect.results[3].direction.v[1] +
+          fVar8 * s_sndWeapReflect.results[3].direction.v[0] +
+          fVar3 * s_sndWeapReflect.results[3].direction.v[2];
+  if (fVar9 < auVar2._0_4_) {
     local_88[0] = 3;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),auVar2);
-  fVar11 = fVar9 * s_sndWeapReflect.results[4].direction.v[1] +
-           fVar10 * s_sndWeapReflect.results[4].direction.v[0] +
-           fVar3 * s_sndWeapReflect.results[4].direction.v[2];
-  if (fVar11 < auVar2._0_4_) {
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),auVar2);
+  fVar9 = fVar7 * s_sndWeapReflect.results[4].direction.v[1] +
+          fVar8 * s_sndWeapReflect.results[4].direction.v[0] +
+          fVar3 * s_sndWeapReflect.results[4].direction.v[2];
+  if (fVar9 < auVar2._0_4_) {
     local_88[0] = 4;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),auVar2);
-  fVar11 = fVar9 * s_sndWeapReflect.results[5].direction.v[1] +
-           fVar10 * s_sndWeapReflect.results[5].direction.v[0] +
-           fVar3 * s_sndWeapReflect.results[5].direction.v[2];
-  if (fVar11 < auVar2._0_4_) {
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),auVar2);
+  fVar9 = fVar7 * s_sndWeapReflect.results[5].direction.v[1] +
+          fVar8 * s_sndWeapReflect.results[5].direction.v[0] +
+          fVar3 * s_sndWeapReflect.results[5].direction.v[2];
+  if (fVar9 < auVar2._0_4_) {
     local_88[0] = 5;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),auVar2);
-  fVar11 = fVar9 * s_sndWeapReflect.results[6].direction.v[1] +
-           fVar10 * s_sndWeapReflect.results[6].direction.v[0] +
-           fVar3 * s_sndWeapReflect.results[6].direction.v[2];
-  if (fVar11 < auVar2._0_4_) {
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),auVar2);
+  fVar9 = fVar7 * s_sndWeapReflect.results[6].direction.v[1] +
+          fVar8 * s_sndWeapReflect.results[6].direction.v[0] +
+          fVar3 * s_sndWeapReflect.results[6].direction.v[2];
+  if (fVar9 < auVar2._0_4_) {
     local_88[0] = 6;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)fVar11),auVar2);
+  auVar2 = vminss_avx(ZEXT416((uint)fVar9),auVar2);
   if (auVar2._0_4_ <=
-      fVar9 * s_sndWeapReflect.results[7].direction.v[1] +
-      fVar10 * s_sndWeapReflect.results[7].direction.v[0] +
+      fVar7 * s_sndWeapReflect.results[7].direction.v[1] +
+      fVar8 * s_sndWeapReflect.results[7].direction.v[0] +
       fVar3 * s_sndWeapReflect.results[7].direction.v[2]) {
     if (local_88[0] == 0xffffffff) goto LAB_14276b735;
   }
@@ -1201,54 +1205,54 @@ void __cdecl SND_WeapReflectPlayExplosionSound(vec3_t *param_1,uint param_2)
 LAB_14276b735:
   local_88[1] = 0;
   local_88[2] = 4;
-  puVar8 = local_88;
-  fVar11 = 69.44444;
+  puVar6 = local_88;
+  fVar9 = 69.44444;
   do {
-    uVar1 = *puVar8;
+    uVar1 = *puVar6;
     if (uVar1 != 0xffffffff) {
-      pWVar6 = SND_FindWeapReflDefWithClass
-                         (s_sndWeapReflect.results[(int)uVar1].weapReflDefId,param_2);
-      if (pWVar6 == (WeaponReflectionDef *)0x0) {
-        pWVar6 = local_168.playerDef;
+      weapDef = SND_FindWeapReflDefWithClass
+                          (s_sndWeapReflect.results[(int)uVar1].weapReflDefId,reflectionClass);
+      if (weapDef == (WeaponReflectionDef *)0x0) {
+        weapDef = local_168.playerDef;
       }
-      fVar10 = param_1->v[0] - s_sndWeapReflect.results[(int)uVar1].position.v[0];
-      fVar3 = param_1->v[1] - s_sndWeapReflect.results[(int)uVar1].position.v[1];
-      fVar4 = param_1->v[2] - s_sndWeapReflect.results[(int)uVar1].position.v[2];
-      fVar9 = s_sndWeapReflect.results[(int)uVar1].distance;
-      fVar10 = fVar9 + SQRT(fVar3 * fVar3 + fVar10 * fVar10 + fVar4 * fVar4);
+      fVar8 = org->v[0] - s_sndWeapReflect.results[(int)uVar1].position.v[0];
+      fVar3 = org->v[1] - s_sndWeapReflect.results[(int)uVar1].position.v[1];
+      fVar4 = org->v[2] - s_sndWeapReflect.results[(int)uVar1].position.v[2];
+      fVar7 = s_sndWeapReflect.results[(int)uVar1].distance;
+      fVar8 = fVar7 + SQRT(fVar3 * fVar3 + fVar8 * fVar8 + fVar4 * fVar4);
       local_120[0]._0_4_ =
-           fVar10 * s_sndWeapReflect.results[(int)uVar1].direction.v[0] + local_108.v[0];
+           fVar8 * s_sndWeapReflect.results[(int)uVar1].direction.v[0] + local_108.v[0];
       local_120[0]._4_4_ =
-           fVar10 * s_sndWeapReflect.results[(int)uVar1].direction.v[1] + local_108.v[1];
+           fVar8 * s_sndWeapReflect.results[(int)uVar1].direction.v[1] + local_108.v[1];
       local_120[0]._8_4_ =
-           fVar10 * s_sndWeapReflect.results[(int)uVar1].direction.v[2] + local_108.v[2];
+           fVar8 * s_sndWeapReflect.results[(int)uVar1].direction.v[2] + local_108.v[2];
       local_168.surfaceIndex = s_sndWeapReflect.results[(int)uVar1].surfaceIndex;
-      local_168.weapReflDef = pWVar6;
-      if (pWVar6->closeMedThreshold <= fVar9) {
-        if (fVar9 < pWVar6->medFarThreshold) {
-          fVar9 = SND_WeapReflectGetPitch(pWVar6,fVar9,SND_WEAP_REFL_MEDIUM,false);
-          WVar7 = SND_WEAP_REFL_MEDIUM;
+      local_168.weapReflDef = weapDef;
+      if (weapDef->closeMedThreshold <= fVar7) {
+        if (fVar7 < weapDef->medFarThreshold) {
+          fVar7 = SND_WeapReflectGetPitch(weapDef,fVar7,SND_WEAP_REFL_MEDIUM,false);
+          distanceType = SND_WEAP_REFL_MEDIUM;
         }
         else {
-          if (pWVar6->farThreshold <= fVar9) goto LAB_14276b8cb;
-          fVar9 = SND_WeapReflectGetPitch(pWVar6,fVar9,SND_WEAP_REFL_FAR,false);
-          WVar7 = SND_WEAP_REFL_FAR;
+          if (weapDef->farThreshold <= fVar7) goto LAB_14276b8cb;
+          fVar7 = SND_WeapReflectGetPitch(weapDef,fVar7,SND_WEAP_REFL_FAR,false);
+          distanceType = SND_WEAP_REFL_FAR;
         }
       }
       else {
-        fVar9 = SND_WeapReflectGetPitch(pWVar6,fVar9,SND_WEAP_REFL_CLOSE,false);
-        WVar7 = SND_WEAP_REFL_CLOSE;
+        fVar7 = SND_WeapReflectGetPitch(weapDef,fVar7,SND_WEAP_REFL_CLOSE,false);
+        distanceType = SND_WEAP_REFL_CLOSE;
       }
       SND_WeapReflectQueueSound
-                (WVar7,&local_168,(int)((fVar11 / pWVar6->speedOfSound) * fVar10),fVar9,
+                (distanceType,&local_168,(int)((fVar9 / weapDef->speedOfSound) * fVar8),fVar7,
                  s_weapReflectDirNames[(int)uVar1],local_120,
                  &s_sndWeapReflect.results[(int)uVar1].position,false);
     }
 LAB_14276b8cb:
     uVar5 = uVar5 + 1;
-    puVar8 = puVar8 + 1;
+    puVar6 = puVar6 + 1;
     if (2 < uVar5) {
-      SND_WeapReflectPlayDist(&local_168,param_1,&local_108,local_fc,param_2);
+      SND_WeapReflectPlayDist(&local_168,org,&local_108,local_fc,reflectionClass);
       ScopedCriticalSection::~ScopedCriticalSection(&local_130);
       return;
     }
@@ -1267,23 +1271,23 @@ LAB_14276b8cb:
 
 void __cdecl
 SND_WeapReflectPlayPlayerSound
-          (ulong64 param_1,vec3_t *param_2,WeaponSFXPackage *param_3,SndWeapShotCountId param_4,
-          int param_5,long64 param_6)
+          (ulong64 sndEnt,vec3_t *org,WeaponSFXPackage *sfxPackage,SndWeapShotCountId shotCount,
+          int autoSimId,long64 autoSimTimeStamp)
 
 {
-  uint uVar1;
-  uint uVar2;
-  WeaponReflectionDef *pWVar3;
-  WeapReflectDistance WVar4;
-  float *pfVar5;
+  uint weaponClass;
+  uint id;
+  WeaponReflectionDef *pWVar1;
+  WeapReflectDistance distanceType;
+  float *pfVar2;
+  longlong lVar3;
+  vec3_t *soundPosition;
+  longlong lVar4;
+  longlong lVar5;
   longlong lVar6;
-  vec3_t *pvVar7;
-  longlong lVar8;
-  longlong lVar9;
-  longlong lVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
+  float fVar7;
+  float fVar8;
+  float fVar9;
   undefined1 auStackY_178 [32];
   SndWeapReflectPlaySound local_138;
   vec3_t *local_108;
@@ -1298,18 +1302,18 @@ SND_WeapReflectPlayPlayerSound
   local_100 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_178;
   if ((s_sndWeapReflect.reflectionsEnabled) &&
-     (local_108 = param_2, SND_GetListener(LOCAL_CLIENT_0,(snd_listener *)&local_e8._s_1),
+     (local_108 = org, SND_GetListener(LOCAL_CLIENT_0,(snd_listener *)&local_e8._s_1),
      local_70 != '\0')) {
-    uVar1 = SND_HashName(param_3->szWeapSndReflectionClass);
-    uVar2 = CG_GetCurrentWeapReflDefId();
-    local_138.playerDef = SND_FindWeapReflDefWithClass(uVar2,uVar1);
+    weaponClass = SND_HashName(sfxPackage->szWeapSndReflectionClass);
+    id = CG_GetCurrentWeapReflDefId();
+    local_138.playerDef = SND_FindWeapReflDefWithClass(id,weaponClass);
     if (local_138.playerDef != (WeaponReflectionDef *)0x0) {
       ScopedCriticalSection::ScopedCriticalSection
                 (&local_f8,CRITSECT_SOUND_UPDATE,SCOPED_CRITSECT_NORMAL);
       local_138.isPlayer = true;
-      local_138.autoSimId = param_5;
-      local_138.autoSimTimeStamp = param_6;
-      lVar6 = 0;
+      local_138.autoSimId = autoSimId;
+      local_138.autoSimTimeStamp = autoSimTimeStamp;
+      lVar3 = 0;
       local_68[0] = '\0';
       local_68[1] = '\0';
       local_68[2] = '\0';
@@ -1318,72 +1322,73 @@ SND_WeapReflectPlayPlayerSound
       local_68[5] = '\0';
       local_68[6] = '\0';
       local_68[7] = '\0';
-      pfVar5 = &s_sndWeapReflect.soundClipResults[0].distance;
-      lVar8 = 8;
-      lVar10 = 8;
-      fVar12 = 2.0;
-      fVar13 = 69.44444;
-      lVar9 = lVar6;
-      local_138.sfxPackage = param_3;
-      local_138.shotCount = param_4;
+      pfVar2 = &s_sndWeapReflect.soundClipResults[0].distance;
+      lVar4 = 8;
+      lVar6 = 8;
+      fVar8 = 2.0;
+      fVar9 = 69.44444;
+      lVar5 = lVar3;
+      local_138.sfxPackage = sfxPackage;
+      local_138.shotCount = shotCount;
       do {
-        if (s_weapReflectAngleDoSoundClip[lVar9] != false) {
-          pWVar3 = SND_FindWeapReflDefWithClass((uint)pfVar5[2],uVar1);
-          if (pWVar3 == (WeaponReflectionDef *)0x0) {
-            pWVar3 = local_138.playerDef;
+        if (s_weapReflectAngleDoSoundClip[lVar5] != false) {
+          pWVar1 = SND_FindWeapReflDefWithClass((uint)pfVar2[2],weaponClass);
+          if (pWVar1 == (WeaponReflectionDef *)0x0) {
+            pWVar1 = local_138.playerDef;
           }
-          local_138.surfaceIndex = (int)pfVar5[1];
-          local_138.weapReflDef = pWVar3;
-          if (*pfVar5 < pWVar3->closeMedThreshold) {
-            fVar11 = SND_WeapReflectGetPitch(pWVar3,*pfVar5,SND_WEAP_REFL_CLOSE,false);
+          local_138.surfaceIndex = (int)pfVar2[1];
+          local_138.weapReflDef = pWVar1;
+          if (*pfVar2 < pWVar1->closeMedThreshold) {
+            fVar7 = SND_WeapReflectGetPitch(pWVar1,*pfVar2,SND_WEAP_REFL_CLOSE,false);
             SND_WeapReflectQueueSound
                       (SND_WEAP_REFL_CLOSE,&local_138,
-                       (int)((fVar13 / pWVar3->speedOfSound) * fVar12 * *pfVar5),fVar11,
-                       s_weapReflectDirNames[lVar9],(vec3_t *)(pfVar5 + -9),(vec3_t *)(pfVar5 + -9),
+                       (int)((fVar9 / pWVar1->speedOfSound) * fVar8 * *pfVar2),fVar7,
+                       s_weapReflectDirNames[lVar5],(vec3_t *)(pfVar2 + -9),(vec3_t *)(pfVar2 + -9),
                        false);
-            local_68[lVar9] = '\x01';
+            local_68[lVar5] = '\x01';
           }
         }
-        lVar9 = lVar9 + 1;
-        pfVar5 = pfVar5 + 0xc;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
-      pvVar7 = &s_sndWeapReflect.results[0].position;
+        lVar5 = lVar5 + 1;
+        pfVar2 = pfVar2 + 0xc;
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
+      soundPosition = &s_sndWeapReflect.results[0].position;
       do {
-        if ((local_68[lVar6] == '\0') && (s_weapReflectAngleDoWeaponReflection[lVar6] != false)) {
-          pWVar3 = SND_FindWeapReflDefWithClass(*(uint *)((longlong)pvVar7 + 0x2c),uVar1);
-          if (pWVar3 == (WeaponReflectionDef *)0x0) {
-            pWVar3 = local_138.playerDef;
+        if ((local_68[lVar3] == '\0') && (s_weapReflectAngleDoWeaponReflection[lVar3] != false)) {
+          pWVar1 = SND_FindWeapReflDefWithClass
+                             (*(uint *)((longlong)soundPosition + 0x2c),weaponClass);
+          if (pWVar1 == (WeaponReflectionDef *)0x0) {
+            pWVar1 = local_138.playerDef;
           }
-          local_138.surfaceIndex = *(int *)((longlong)pvVar7 + 0x28);
-          fVar11 = pvVar7[3].v[0];
-          local_138.weapReflDef = pWVar3;
-          if (pWVar3->closeMedThreshold <= fVar11) {
-            if (pWVar3->medFarThreshold <= fVar11) {
-              if (pWVar3->farThreshold <= fVar11) goto LAB_14276c0dc;
-              fVar11 = SND_WeapReflectGetPitch(pWVar3,fVar11,SND_WEAP_REFL_FAR,false);
-              WVar4 = SND_WEAP_REFL_FAR;
+          local_138.surfaceIndex = *(int *)((longlong)soundPosition + 0x28);
+          fVar7 = soundPosition[3].v[0];
+          local_138.weapReflDef = pWVar1;
+          if (pWVar1->closeMedThreshold <= fVar7) {
+            if (pWVar1->medFarThreshold <= fVar7) {
+              if (pWVar1->farThreshold <= fVar7) goto LAB_14276c0dc;
+              fVar7 = SND_WeapReflectGetPitch(pWVar1,fVar7,SND_WEAP_REFL_FAR,false);
+              distanceType = SND_WEAP_REFL_FAR;
             }
             else {
-              fVar11 = SND_WeapReflectGetPitch(pWVar3,fVar11,SND_WEAP_REFL_MEDIUM,false);
-              WVar4 = SND_WEAP_REFL_MEDIUM;
+              fVar7 = SND_WeapReflectGetPitch(pWVar1,fVar7,SND_WEAP_REFL_MEDIUM,false);
+              distanceType = SND_WEAP_REFL_MEDIUM;
             }
           }
           else {
-            fVar11 = SND_WeapReflectGetPitch(pWVar3,fVar11,SND_WEAP_REFL_CLOSE,false);
-            WVar4 = SND_WEAP_REFL_CLOSE;
+            fVar7 = SND_WeapReflectGetPitch(pWVar1,fVar7,SND_WEAP_REFL_CLOSE,false);
+            distanceType = SND_WEAP_REFL_CLOSE;
           }
           SND_WeapReflectQueueSound
-                    (WVar4,&local_138,
-                     (int)((fVar13 / pWVar3->speedOfSound) * fVar12 * pvVar7[3].v[0]),fVar11,
-                     s_weapReflectDirNames[lVar6],pvVar7,pvVar7,false);
+                    (distanceType,&local_138,
+                     (int)((fVar9 / pWVar1->speedOfSound) * fVar8 * soundPosition[3].v[0]),fVar7,
+                     s_weapReflectDirNames[lVar3],soundPosition,soundPosition,false);
         }
 LAB_14276c0dc:
-        lVar6 = lVar6 + 1;
-        pvVar7 = pvVar7 + 4;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
-      SND_WeapReflectPlayDist(&local_138,local_108,&local_e8,local_dc,uVar1);
+        lVar3 = lVar3 + 1;
+        soundPosition = soundPosition + 4;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
+      SND_WeapReflectPlayDist(&local_138,local_108,&local_e8,local_dc,weaponClass);
       ScopedCriticalSection::~ScopedCriticalSection(&local_f8);
     }
   }
@@ -1407,8 +1412,8 @@ LAB_14276c0dc:
 
 void __cdecl
 SND_WeapReflectPlayNPCSound
-          (ulong64 param_1,vec3_t *param_2,WeaponSFXPackage *param_3,SndWeapShotCountId param_4,
-          int param_5,long64 param_6)
+          (ulong64 sndEnt,vec3_t *org,WeaponSFXPackage *sfxPackage,SndWeapShotCountId shotCount,
+          int autoSimId,long64 autoSimTimeStamp)
 
 {
   SecureSndOrigin *pSVar1;
@@ -1441,14 +1446,14 @@ SND_WeapReflectPlayNPCSound
                            ASSERT_TYPE_ASSERT,"(CanWrite())","%s");
       }
       uVar3 = (ulonglong)s_npcNewPlayRequest.writePos;
-      s_npcNewPlayRequest.buffer[uVar3].sfxPackage = param_3;
-      s_npcNewPlayRequest.buffer[uVar3].shotCount = param_4;
-      s_npcNewPlayRequest.buffer[uVar3].autoSimId = param_5;
-      s_npcNewPlayRequest.buffer[uVar3].autoSimTimeStamp = param_6;
-      s_npcNewPlayRequest.buffer[uVar3].org.v[0] = param_2->v[0];
-      s_npcNewPlayRequest.buffer[uVar3].org.v[1] = param_2->v[1];
-      s_npcNewPlayRequest.buffer[uVar3].org.v[2] = param_2->v[2];
-      pSVar4 = SND_FindEntState(param_1,false);
+      s_npcNewPlayRequest.buffer[uVar3].sfxPackage = sfxPackage;
+      s_npcNewPlayRequest.buffer[uVar3].shotCount = shotCount;
+      s_npcNewPlayRequest.buffer[uVar3].autoSimId = autoSimId;
+      s_npcNewPlayRequest.buffer[uVar3].autoSimTimeStamp = autoSimTimeStamp;
+      s_npcNewPlayRequest.buffer[uVar3].org.v[0] = org->v[0];
+      s_npcNewPlayRequest.buffer[uVar3].org.v[1] = org->v[1];
+      s_npcNewPlayRequest.buffer[uVar3].org.v[2] = org->v[2];
+      pSVar4 = SND_FindEntState(sndEnt,false);
       if ((pSVar4 != (SndEntState *)0x0) && (pSVar4->hasPosition != 0)) {
         pSVar1 = &pSVar4->origin;
         local_88 = &local_68;
@@ -1499,8 +1504,9 @@ SND_WeapReflectPlayNPCSound
 
 void __cdecl
 SND_WeapReflectPlayQueuedNPCSound
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,WeaponSFXPackage *param_4,
-          SndWeapShotCountId param_5,int param_6,long64 param_7,SndWeapReflectCastResult *param_8)
+          (vec3_t *org,vec3_t *orientation,vec3_t *listenerPos,WeaponSFXPackage *sfxPackage,
+          SndWeapShotCountId shotCount,int autoSimId,long64 autoSimTimeStamp,
+          SndWeapReflectCastResult *castResult)
 
 {
   float fVar1;
@@ -1520,68 +1526,68 @@ SND_WeapReflectPlayQueuedNPCSound
   byte bVar15;
   uint uVar16;
   WeaponReflectionDef *pWVar17;
-  WeaponReflectionDef *pWVar18;
-  byte bVar19;
-  uint uVar20;
-  WeapReflectDistance WVar21;
-  uint uVar22;
-  byte *pbVar23;
-  float fVar24;
-  float fVar25;
+  WeaponReflectionDef *weapDef;
+  byte bVar18;
+  uint uVar19;
+  WeapReflectDistance distanceType;
+  uint weaponClass;
+  byte *pbVar20;
+  float fVar21;
+  float fVar22;
   SndWeapReflectPlaySound local_f8 [4];
   
-  pbVar23 = (byte *)param_4->szWeapSndReflectionClass;
-  uVar22 = 0;
-  if ((pbVar23 != (byte *)0x0) && (bVar15 = *pbVar23, bVar15 != 0)) {
-    uVar22 = 0x1505;
+  pbVar20 = (byte *)sfxPackage->szWeapSndReflectionClass;
+  weaponClass = 0;
+  if ((pbVar20 != (byte *)0x0) && (bVar15 = *pbVar20, bVar15 != 0)) {
+    weaponClass = 0x1505;
     do {
-      pbVar23 = pbVar23 + 1;
-      bVar19 = bVar15 | 0x20;
+      pbVar20 = pbVar20 + 1;
+      bVar18 = bVar15 | 0x20;
       if (0x19 < (int)(char)bVar15 - 0x41U) {
-        bVar19 = bVar15;
+        bVar18 = bVar15;
       }
-      uVar22 = uVar22 * 0x1003f + (int)(char)bVar19;
-      bVar15 = *pbVar23;
+      weaponClass = weaponClass * 0x1003f + (int)(char)bVar18;
+      bVar15 = *pbVar20;
     } while (bVar15 != 0);
-    if (uVar22 == 0) {
-      uVar22 = 1;
+    if (weaponClass == 0) {
+      weaponClass = 1;
     }
   }
   uVar16 = CG_GetCurrentWeapReflDefId();
-  pWVar17 = SND_FindWeapReflDefWithClass(uVar16,uVar22);
+  pWVar17 = SND_FindWeapReflDefWithClass(uVar16,weaponClass);
   if (pWVar17 != (WeaponReflectionDef *)0x0) {
-    fVar25 = param_2->v[1];
-    fVar24 = param_2->v[0];
-    fVar1 = param_2->v[2];
-    fVar2 = fVar25 * s_sndWeapReflect.results[0].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[0].direction.v[0] +
+    fVar22 = orientation->v[1];
+    fVar21 = orientation->v[0];
+    fVar1 = orientation->v[2];
+    fVar2 = fVar22 * s_sndWeapReflect.results[0].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[0].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[0].direction.v[2];
     auVar9 = vmaxss_avx(ZEXT416((uint)fVar2),ZEXT816(0));
-    fVar3 = fVar25 * s_sndWeapReflect.results[1].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[1].direction.v[0] +
+    fVar3 = fVar22 * s_sndWeapReflect.results[1].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[1].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[1].direction.v[2];
     auVar10 = vmaxss_avx(ZEXT416((uint)fVar3),auVar9);
-    local_f8[0].shotCount = param_5;
+    local_f8[0].shotCount = shotCount;
     local_f8[0].isPlayer = false;
-    local_f8[0].autoSimId = param_6;
-    fVar4 = fVar25 * s_sndWeapReflect.results[2].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[2].direction.v[0] +
+    local_f8[0].autoSimId = autoSimId;
+    fVar4 = fVar22 * s_sndWeapReflect.results[2].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[2].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[2].direction.v[2];
     auVar10 = vmaxss_avx(ZEXT416((uint)fVar4),auVar10);
-    fVar5 = fVar25 * s_sndWeapReflect.results[3].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[3].direction.v[0] +
+    fVar5 = fVar22 * s_sndWeapReflect.results[3].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[3].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[3].direction.v[2];
-    fVar6 = fVar25 * s_sndWeapReflect.results[4].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[4].direction.v[0] +
+    fVar6 = fVar22 * s_sndWeapReflect.results[4].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[4].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[4].direction.v[2];
-    fVar7 = fVar25 * s_sndWeapReflect.results[5].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[5].direction.v[0] +
+    fVar7 = fVar22 * s_sndWeapReflect.results[5].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[5].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[5].direction.v[2];
     auVar10 = vmaxss_avx(ZEXT416((uint)fVar5),auVar10);
-    fVar8 = fVar25 * s_sndWeapReflect.results[6].direction.v[1] +
-            fVar24 * s_sndWeapReflect.results[6].direction.v[0] +
+    fVar8 = fVar22 * s_sndWeapReflect.results[6].direction.v[1] +
+            fVar21 * s_sndWeapReflect.results[6].direction.v[0] +
             fVar1 * s_sndWeapReflect.results[6].direction.v[2];
-    local_f8[0].autoSimTimeStamp = param_7;
+    local_f8[0].autoSimTimeStamp = autoSimTimeStamp;
     auVar11 = vmaxss_avx(ZEXT416((uint)fVar6),auVar10);
     auVar12 = vmaxss_avx(ZEXT416((uint)fVar7),auVar11);
     uVar16 = 1;
@@ -1591,61 +1597,62 @@ SND_WeapReflectPlayQueuedNPCSound
     auVar13 = vmaxss_avx(ZEXT416((uint)fVar8),auVar12);
     auVar9 = vmaxss_avx(ZEXT416((uint)fVar3),ZEXT416((uint)auVar9._0_4_));
     auVar14 = vmaxss_avx(ZEXT416((uint)fVar4),auVar9);
-    uVar20 = 2;
+    uVar19 = 2;
     if (fVar4 <= auVar9._0_4_) {
-      uVar20 = uVar16;
+      uVar19 = uVar16;
     }
     uVar16 = 3;
     if (fVar5 <= auVar14._0_4_) {
-      uVar16 = uVar20;
+      uVar16 = uVar19;
     }
-    uVar20 = 4;
+    uVar19 = 4;
     if (fVar6 <= auVar10._0_4_) {
-      uVar20 = uVar16;
+      uVar19 = uVar16;
     }
     uVar16 = 5;
     if (fVar7 <= auVar11._0_4_) {
-      uVar16 = uVar20;
+      uVar16 = uVar19;
     }
-    uVar20 = 6;
+    uVar19 = 6;
     if (fVar8 <= auVar12._0_4_) {
-      uVar20 = uVar16;
+      uVar19 = uVar16;
     }
     uVar16 = 7;
-    if (fVar25 * s_sndWeapReflect.results[7].direction.v[1] +
-        fVar24 * s_sndWeapReflect.results[7].direction.v[0] +
+    if (fVar22 * s_sndWeapReflect.results[7].direction.v[1] +
+        fVar21 * s_sndWeapReflect.results[7].direction.v[0] +
         fVar1 * s_sndWeapReflect.results[7].direction.v[2] <= auVar13._0_4_) {
-      uVar16 = uVar20;
+      uVar16 = uVar19;
     }
     if (-1 < (int)uVar16) {
-      local_f8[0].sfxPackage = param_4;
+      local_f8[0].sfxPackage = sfxPackage;
       local_f8[0].playerDef = pWVar17;
-      pWVar18 = SND_FindWeapReflDefWithClass(param_8->weapReflDefId,uVar22);
-      fVar25 = (param_8->position).v[0] - param_3->v[0];
-      fVar24 = (param_8->position).v[1] - param_3->v[1];
-      fVar1 = (param_8->position).v[2] - param_3->v[2];
-      local_f8[0].surfaceIndex = param_8->surfaceIndex;
-      if (pWVar18 == (WeaponReflectionDef *)0x0) {
-        pWVar18 = pWVar17;
+      weapDef = SND_FindWeapReflDefWithClass(castResult->weapReflDefId,weaponClass);
+      fVar22 = (castResult->position).v[0] - listenerPos->v[0];
+      fVar21 = (castResult->position).v[1] - listenerPos->v[1];
+      fVar1 = (castResult->position).v[2] - listenerPos->v[2];
+      local_f8[0].surfaceIndex = castResult->surfaceIndex;
+      if (weapDef == (WeaponReflectionDef *)0x0) {
+        weapDef = pWVar17;
       }
-      fVar24 = SQRT(fVar24 * fVar24 + fVar25 * fVar25 + fVar1 * fVar1);
-      fVar25 = fVar24 + param_8->distance;
-      if (pWVar18->npcCloseMedThreshold <= fVar24) {
-        local_f8[0].weapReflDef = pWVar18;
-        if (pWVar18->npcMedFarThreshold <= fVar24) {
-          if (pWVar18->npcFarThreshold <= fVar24) {
+      fVar21 = SQRT(fVar21 * fVar21 + fVar22 * fVar22 + fVar1 * fVar1);
+      fVar22 = fVar21 + castResult->distance;
+      if (weapDef->npcCloseMedThreshold <= fVar21) {
+        local_f8[0].weapReflDef = weapDef;
+        if (weapDef->npcMedFarThreshold <= fVar21) {
+          if (weapDef->npcFarThreshold <= fVar21) {
             return;
           }
-          fVar24 = SND_WeapReflectGetPitch(pWVar18,fVar24,SND_WEAP_REFL_FAR,true);
-          WVar21 = SND_WEAP_REFL_FAR;
+          fVar21 = SND_WeapReflectGetPitch(weapDef,fVar21,SND_WEAP_REFL_FAR,true);
+          distanceType = SND_WEAP_REFL_FAR;
         }
         else {
-          fVar24 = SND_WeapReflectGetPitch(pWVar18,fVar24,SND_WEAP_REFL_MEDIUM,true);
-          WVar21 = SND_WEAP_REFL_MEDIUM;
+          fVar21 = SND_WeapReflectGetPitch(weapDef,fVar21,SND_WEAP_REFL_MEDIUM,true);
+          distanceType = SND_WEAP_REFL_MEDIUM;
         }
         SND_WeapReflectQueueSound
-                  (WVar21,local_f8,(int)((69.44444 / pWVar18->speedOfSound) * fVar25),fVar24,
-                   s_weapReflectDirNames[(int)uVar16],&param_8->position,&param_8->position,true);
+                  (distanceType,local_f8,(int)((69.44444 / weapDef->speedOfSound) * fVar22),fVar21,
+                   s_weapReflectDirNames[(int)uVar16],&castResult->position,&castResult->position,
+                   true);
       }
     }
   }
@@ -1664,7 +1671,7 @@ SND_WeapReflectPlayQueuedNPCSound
 
 bool __cdecl
 SND_WeapReflPerformNPCTrace
-          (SndWeapReflectCastResult *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+          (SndWeapReflectCastResult *castResult,vec3_t *org,vec3_t *direction,vec3_t *listenerPos)
 
 {
   float fVar1;
@@ -1691,7 +1698,7 @@ SND_WeapReflPerformNPCTrace
   
   local_98 = 0xfffffffffffffffe;
   local_80 = __security_cookie ^ (ulonglong)auStackY_138;
-  param_1->weapReflDefId = 0;
+  castResult->weapReflDefId = 0;
   pdVar2 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
   if (DCONST_DVARFLT_snd_weapReflect_maxTraceDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1700,12 +1707,12 @@ SND_WeapReflPerformNPCTrace
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_maxTraceDistance);
   fVar9 = (pdVar2->current).value;
-  local_90.v[0] = fVar9 * param_3->v[0] + param_2->v[0];
-  local_90.v[1] = fVar9 * param_3->v[1] + param_2->v[1];
-  local_90.v[2] = fVar9 * param_3->v[2] + param_2->v[2];
-  (param_1->direction).v[0] = param_3->v[0];
-  (param_1->direction).v[1] = param_3->v[1];
-  (param_1->direction).v[2] = param_3->v[2];
+  local_90.v[0] = fVar9 * direction->v[0] + org->v[0];
+  local_90.v[1] = fVar9 * direction->v[1] + org->v[1];
+  local_90.v[2] = fVar9 * direction->v[2] + org->v[2];
+  (castResult->direction).v[0] = direction->v[0];
+  (castResult->direction).v[1] = direction->v[1];
+  (castResult->direction).v[2] = direction->v[2];
   HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_d0,1,0);
   HavokPhysics_IgnoreBodies::SetIgnoreEntity
             ((HavokPhysics_IgnoreBodies *)local_d0,0,0,true,true,false,true,true);
@@ -1725,7 +1732,7 @@ SND_WeapReflPerformNPCTrace
                        ASSERT_TYPE_ASSERT,"(result)","%s");
   }
   HavokPhysics_CollisionQueryResult::Reset(this,true);
-  Physics_Raycast(PHYSICS_WORLD_ID_CLIENT0_FIRST,param_2,&local_90,&local_f8,this);
+  Physics_Raycast(PHYSICS_WORLD_ID_CLIENT0_FIRST,org,&local_90,&local_f8,this);
   bVar3 = HavokPhysics_CollisionQueryResult::HasHit(this);
   if (bVar3) {
     fVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
@@ -1736,24 +1743,24 @@ SND_WeapReflPerformNPCTrace
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_maxTraceDistance);
-    param_1->distance = fVar6 * (pdVar2->current).value;
+    castResult->distance = fVar6 * (pdVar2->current).value;
     uVar4 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this,0);
-    param_1->surfaceIndex = uVar4 >> 0x13 & 0x3f;
-    fVar6 = param_1->distance;
-    fVar7 = (param_1->direction).v[1];
-    fVar1 = (param_1->direction).v[2];
-    fVar8 = fVar6 * (param_1->direction).v[0] + param_2->v[0];
-    (param_1->position).v[0] = fVar8;
-    fVar7 = fVar6 * fVar7 + param_2->v[1];
-    (param_1->position).v[1] = fVar7;
-    fVar6 = fVar6 * fVar1 + param_2->v[2];
-    (param_1->position).v[2] = fVar6;
-    fVar8 = param_4->v[0] - fVar8;
-    fVar7 = param_4->v[1] - fVar7;
-    fVar6 = param_4->v[2] - fVar6;
-    HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this,0,&param_1->normal);
-    if (fVar9 < fVar7 * (param_1->normal).v[1] + fVar8 * (param_1->normal).v[0] +
-                fVar6 * (param_1->normal).v[2]) {
+    castResult->surfaceIndex = uVar4 >> 0x13 & 0x3f;
+    fVar6 = castResult->distance;
+    fVar7 = (castResult->direction).v[1];
+    fVar1 = (castResult->direction).v[2];
+    fVar8 = fVar6 * (castResult->direction).v[0] + org->v[0];
+    (castResult->position).v[0] = fVar8;
+    fVar7 = fVar6 * fVar7 + org->v[1];
+    (castResult->position).v[1] = fVar7;
+    fVar6 = fVar6 * fVar1 + org->v[2];
+    (castResult->position).v[2] = fVar6;
+    fVar8 = listenerPos->v[0] - fVar8;
+    fVar7 = listenerPos->v[1] - fVar7;
+    fVar6 = listenerPos->v[2] - fVar6;
+    HavokPhysics_CollisionQueryResult::GetRaycastHitNormal(this,0,&castResult->normal);
+    if (fVar9 < fVar7 * (castResult->normal).v[1] + fVar8 * (castResult->normal).v[0] +
+                fVar6 * (castResult->normal).v[2]) {
       bVar3 = true;
       goto LAB_14276a6bd;
     }
@@ -1961,30 +1968,30 @@ void __cdecl CG_SND_WeapReflectUpdate(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_WeaponReflectionWorker(void *param_1)
+void __cdecl SND_WeaponReflectionWorker(void *cmdInfo)
 
 {
-  Physics_WorldId PVar1;
-  vec3_t *pvVar2;
-  float fVar3;
-  float fVar4;
-  uint uVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  Physics_WorldId worldId;
+  vec3_t *point;
+  float fVar1;
+  float fVar2;
+  uint uVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  uint uVar6;
+  ulonglong uVar7;
   HavokPhysics_CollisionQueryResult *this;
-  hkMemoryAllocator *phVar10;
-  ulonglong uVar11;
-  vec3_t *pvVar12;
-  int iVar13;
-  LocalClientNum_t *pLVar14;
-  float *pfVar15;
+  hkMemoryAllocator *phVar8;
+  ulonglong uVar9;
+  vec3_t *pvVar10;
+  int iVar11;
+  LocalClientNum_t *pLVar12;
+  float *pfVar13;
+  float fVar14;
+  undefined1 auVar15 [64];
   float fVar16;
-  undefined1 auVar17 [64];
+  float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
   undefined1 auStackY_158 [32];
   float local_118 [2];
   LocalClientNum_t *local_110;
@@ -2004,64 +2011,64 @@ void __cdecl SND_WeaponReflectionWorker(void *param_1)
   
   local_90 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_158;
-  local_110 = param_1;
+  local_110 = cmdInfo;
   Sys_ProfBeginNamedEvent(0xffd8bfd8,"SND_WeaponReflectionWorker");
-  uVar8 = s_npcNewPlayRequest.readPos;
-  uVar5 = s_npcResolvedPlayRequest.writePos;
-  pLVar14 = param_1;
+  uVar6 = s_npcNewPlayRequest.readPos;
+  uVar3 = s_npcResolvedPlayRequest.writePos;
+  pLVar12 = cmdInfo;
   if (0 < 1 - s_sndWeapReflect.raycastUpdates.bufcount) {
-    pfVar15 = (float *)((longlong)param_1 + 4);
+    pfVar13 = (float *)((longlong)cmdInfo + 4);
     local_f8 = 0;
-    fVar18 = 0.0;
-    fVar20 = 0.017453292;
-    fVar19 = 0.5;
+    fVar16 = 0.0;
+    fVar18 = 0.017453292;
+    fVar17 = 0.5;
     do {
       if (1 - s_sndWeapReflect.raycastUpdates.bufcount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x53,
                            ASSERT_TYPE_ASSERT,"(CanWrite())","%s");
       }
-      uVar9 = (ulonglong)s_sndWeapReflect.raycastUpdates.writePos;
-      pvVar2 = (vec3_t *)(s_sndWeapReflect.raycastUpdates.buffer + uVar9);
+      uVar7 = (ulonglong)s_sndWeapReflect.raycastUpdates.writePos;
+      point = (vec3_t *)(s_sndWeapReflect.raycastUpdates.buffer + uVar7);
       if (s_sndWeapReflect.doSoundClipCastNext == false) {
 LAB_14276cf71:
-        uVar11 = (ulonglong)s_sndWeapReflect.currentRaycastIndex;
+        uVar9 = (ulonglong)s_sndWeapReflect.currentRaycastIndex;
         s_sndWeapReflect.currentRaycastIndex = s_sndWeapReflect.currentRaycastIndex + 1 & 7;
-        iVar13 = 0x200011;
+        iVar11 = 0x200011;
       }
       else {
-        uVar11 = (ulonglong)s_sndWeapReflect.currentSoundClipRaycastIndex;
+        uVar9 = (ulonglong)s_sndWeapReflect.currentSoundClipRaycastIndex;
         s_sndWeapReflect.currentSoundClipRaycastIndex =
              s_sndWeapReflect.currentSoundClipRaycastIndex + 1 & 7;
-        if (s_weapReflectAngleDoSoundClip[uVar11] == false) {
+        if (s_weapReflectAngleDoSoundClip[uVar9] == false) {
           s_sndWeapReflect.doSoundClipCastNext = false;
           goto LAB_14276cf71;
         }
-        iVar13 = 0x4000000;
+        iVar11 = 0x4000000;
       }
-      *(bool *)(uVar9 * 0x38 + 0x155e057fc) = s_sndWeapReflect.doSoundClipCastNext;
-      s_sndWeapReflect.raycastUpdates.buffer[uVar9].raycastIndex = (uint)uVar11;
+      *(bool *)(uVar7 * 0x38 + 0x155e057fc) = s_sndWeapReflect.doSoundClipCastNext;
+      s_sndWeapReflect.raycastUpdates.buffer[uVar7].raycastIndex = (uint)uVar9;
       s_sndWeapReflect.doSoundClipCastNext = s_sndWeapReflect.doSoundClipCastNext == false;
-      if (fVar18 == s_weapReflectAngles[uVar11]) {
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[0] =
-             ((vec2_t *)((longlong)param_1 + 0x10))->v[0];
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[1] =
-             *(float *)((longlong)param_1 + 0x14);
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[2] =
-             *(float *)((longlong)param_1 + 0x18);
+      if (fVar16 == s_weapReflectAngles[uVar9]) {
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[0] =
+             ((vec2_t *)((longlong)cmdInfo + 0x10))->v[0];
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[1] =
+             *(float *)((longlong)cmdInfo + 0x14);
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[2] =
+             *(float *)((longlong)cmdInfo + 0x18);
       }
       else {
-        fVar16 = vectoyaw((vec2_t *)((longlong)param_1 + 0x10));
-        auVar17 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),
-                                    (fVar16 + s_weapReflectAngles[uVar11]) * fVar20));
+        fVar14 = vectoyaw((vec2_t *)((longlong)cmdInfo + 0x10));
+        auVar15 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),
+                                    (fVar14 + s_weapReflectAngles[uVar9]) * fVar18));
         __libm_sse2_sincosf_();
-        fVar16 = (float)vextractps_avx(auVar17._0_16_,1);
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[0] = fVar16;
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[1] = auVar17._0_4_;
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[2] = 0.0;
+        fVar14 = (float)vextractps_avx(auVar15._0_16_,1);
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[0] = fVar14;
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[1] = auVar15._0_4_;
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[2] = 0.0;
       }
-      pdVar6 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
-      pvVar12 = &s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction;
+      pdVar4 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
+      pvVar10 = &s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction;
       if (DCONST_DVARFLT_snd_weapReflect_maxTraceDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2069,15 +2076,15 @@ LAB_14276cf71:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_maxTraceDistance);
-      fVar16 = (pdVar6->current).value;
-      local_88.v[0] = fVar16 * pvVar12->v[0] + *pfVar15;
+      fVar14 = (pdVar4->current).value;
+      local_88.v[0] = fVar14 * pvVar10->v[0] + *pfVar13;
       local_88.v[1] =
-           fVar16 * s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[1] +
-           pfVar15[1];
+           fVar14 * s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[1] +
+           pfVar13[1];
       local_88.v[2] =
-           fVar16 * s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[2] +
-           pfVar15[2];
-      PVar1 = *local_110 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+           fVar14 * s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[2] +
+           pfVar13[2];
+      worldId = *local_110 * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
       HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
                 ((HavokPhysics_IgnoreBodies *)local_c8,1,0);
       HavokPhysics_IgnoreBodies::SetIgnoreEntity
@@ -2088,21 +2095,21 @@ LAB_14276cf71:
       local_f0.collectInsideHits = false;
       local_f0.disableBackFacingTriangleHits = true;
       local_f0.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_c8;
-      local_f0.contents = iVar13;
-      local_f0.collisionBuffer = fVar18;
-      this = PhysicsQuery_GetClosestResult(PVar1);
+      local_f0.contents = iVar11;
+      local_f0.collisionBuffer = fVar16;
+      this = PhysicsQuery_GetClosestResult(worldId);
       if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x556
                            ,ASSERT_TYPE_ASSERT,"(result)","%s");
       }
       HavokPhysics_CollisionQueryResult::Reset(this,true);
-      Physics_Raycast(PVar1,(vec3_t *)(local_110 + 1),&local_88,&local_f0,this);
-      bVar7 = HavokPhysics_CollisionQueryResult::HasHit(this);
-      pdVar6 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
-      if (bVar7) {
-        fVar16 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
-        pdVar6 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
+      Physics_Raycast(worldId,(vec3_t *)(local_110 + 1),&local_88,&local_f0,this);
+      bVar5 = HavokPhysics_CollisionQueryResult::HasHit(this);
+      pdVar4 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
+      if (bVar5) {
+        fVar14 = HavokPhysics_CollisionQueryResult::GetRaycastHitFraction(this,0);
+        pdVar4 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
         if (DCONST_DVARFLT_snd_weapReflect_maxTraceDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2110,13 +2117,13 @@ LAB_14276cf71:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_maxTraceDistance);
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.distance =
-             fVar16 * (pdVar6->current).value;
-        uVar8 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this,0);
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.surfaceIndex = uVar8 >> 0x13 & 0x3f
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.distance =
+             fVar14 * (pdVar4->current).value;
+        uVar6 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this,0);
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.surfaceIndex = uVar6 >> 0x13 & 0x3f
         ;
         HavokPhysics_CollisionQueryResult::GetRaycastHitNormal
-                  (this,0,&s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.normal);
+                  (this,0,&s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.normal);
       }
       else {
         if (DCONST_DVARFLT_snd_weapReflect_maxTraceDistance == (dvar_t *)0x0) {
@@ -2126,38 +2133,38 @@ LAB_14276cf71:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_maxTraceDistance);
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.distance =
-             (float)(pdVar6->current).integer;
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.surfaceIndex = 0;
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.normal.v[0] = pvVar12->v[0];
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.normal.v[1] =
-             s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[1];
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.normal.v[2] =
-             s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[2];
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.distance =
+             (float)(pdVar4->current).integer;
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.surfaceIndex = 0;
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.normal.v[0] = pvVar10->v[0];
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.normal.v[1] =
+             s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[1];
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.normal.v[2] =
+             s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[2];
       }
-      pLVar14 = local_110;
-      fVar16 = s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.distance;
-      fVar3 = s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[1];
-      fVar4 = s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.direction.v[2];
-      pfVar15 = (float *)(local_110 + 1);
-      pvVar2->v[0] = fVar16 * pvVar12->v[0] + *pfVar15;
-      s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.position.v[1] =
-           fVar16 * fVar3 + (float)local_110[2];
-      s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.position.v[2] =
-           fVar16 * fVar4 + (float)local_110[3];
-      bVar7 = CG_FindAudioZoneAtPoint(*local_110,pvVar2,&local_100,&local_108,local_118);
-      if (bVar7) {
-        if (local_118[0] <= fVar19) {
-          uVar8 = CG_GetWeapReflDefId(local_100);
-          s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.weapReflDefId = uVar8;
+      pLVar12 = local_110;
+      fVar14 = s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.distance;
+      fVar1 = s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[1];
+      fVar2 = s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.direction.v[2];
+      pfVar13 = (float *)(local_110 + 1);
+      point->v[0] = fVar14 * pvVar10->v[0] + *pfVar13;
+      s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.position.v[1] =
+           fVar14 * fVar1 + (float)local_110[2];
+      s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.position.v[2] =
+           fVar14 * fVar2 + (float)local_110[3];
+      bVar5 = CG_FindAudioZoneAtPoint(*local_110,point,&local_100,&local_108,local_118);
+      if (bVar5) {
+        if (local_118[0] <= fVar17) {
+          uVar6 = CG_GetWeapReflDefId(local_100);
+          s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.weapReflDefId = uVar6;
         }
         else {
-          uVar8 = CG_GetWeapReflDefId(local_108);
-          s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.weapReflDefId = uVar8;
+          uVar6 = CG_GetWeapReflDefId(local_108);
+          s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.weapReflDefId = uVar6;
         }
       }
       else {
-        s_sndWeapReflect.raycastUpdates.buffer[uVar9].castResult.weapReflDefId = 0;
+        s_sndWeapReflect.raycastUpdates.buffer[uVar7].castResult.weapReflDefId = 0;
       }
       if (1 - s_sndWeapReflect.raycastUpdates.bufcount < 1) {
                     /* WARNING: Subroutine does not return */
@@ -2175,25 +2182,25 @@ LAB_14276cf71:
       LOCK();
       s_sndWeapReflect.raycastUpdates.bufcount = s_sndWeapReflect.raycastUpdates.bufcount + 1;
       UNLOCK();
-      phVar10 = hkMemHeapAllocator();
+      phVar8 = hkMemHeapAllocator();
       local_a8 = 0;
       if (-1 < (int)local_a4) {
-        hkMemoryAllocator::bufFree2(phVar10,local_b0,4,local_a4 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar8,local_b0,4,local_a4 & 0x3fffffff);
       }
       local_b0 = (void *)0x0;
       local_a4 = 0x80000000;
-      phVar10 = hkMemHeapAllocator();
+      phVar8 = hkMemHeapAllocator();
       local_b8 = 0;
       if (-1 < (int)local_b4) {
-        hkMemoryAllocator::bufFree2(phVar10,(void *)local_c8._8_8_,8,local_b4 & 0x3fffffff);
+        hkMemoryAllocator::bufFree2(phVar8,(void *)local_c8._8_8_,8,local_b4 & 0x3fffffff);
       }
-      uVar8 = s_npcNewPlayRequest.readPos;
-      uVar5 = s_npcResolvedPlayRequest.writePos;
+      uVar6 = s_npcNewPlayRequest.readPos;
+      uVar3 = s_npcResolvedPlayRequest.writePos;
     } while (0 < 1 - s_sndWeapReflect.raycastUpdates.bufcount);
   }
   while( true ) {
-    s_npcNewPlayRequest.readPos = uVar8;
-    s_npcResolvedPlayRequest.writePos = uVar5;
+    s_npcNewPlayRequest.readPos = uVar6;
+    s_npcResolvedPlayRequest.writePos = uVar3;
     if ((s_npcNewPlayRequest.bufcount < 1) || (1 - s_npcResolvedPlayRequest.bufcount < 1)) {
       Sys_ProfEndNamedEvent();
       return;
@@ -2204,31 +2211,31 @@ LAB_14276cf71:
                          ASSERT_TYPE_ASSERT,"(CanRead())","%s");
     }
     if (1 - s_npcResolvedPlayRequest.bufcount < 1) break;
-    bVar7 = SND_WeapReflPerformNPCTrace
-                      (&s_npcResolvedPlayRequest.buffer[uVar5].castResult,
-                       &s_npcNewPlayRequest.buffer[uVar8].org,
-                       &s_npcNewPlayRequest.buffer[uVar8].orientation,(vec3_t *)(pLVar14 + 1));
-    if (bVar7) {
-      *(float *)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ =
-           s_npcNewPlayRequest.buffer[uVar8].org.v[0];
-      *(float *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ + 4) =
-           s_npcNewPlayRequest.buffer[uVar8].org.v[1];
-      *(float *)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ =
-           s_npcNewPlayRequest.buffer[uVar8].org.v[2];
-      *(float *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ + 4) =
-           s_npcNewPlayRequest.buffer[uVar8].orientation.v[0];
-      *(float *)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ =
-           s_npcNewPlayRequest.buffer[uVar8].orientation.v[1];
-      *(float *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ + 4) =
-           s_npcNewPlayRequest.buffer[uVar8].orientation.v[2];
-      s_npcResolvedPlayRequest.buffer[uVar5]._padding_ =
-           (longlong)s_npcNewPlayRequest.buffer[uVar8].sfxPackage;
-      *(SndWeapShotCountId *)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ =
-           s_npcNewPlayRequest.buffer[uVar8].shotCount;
-      *(int *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar5]._padding_ + 4) =
-           s_npcNewPlayRequest.buffer[uVar8].autoSimId;
-      s_npcResolvedPlayRequest.buffer[uVar5]._padding_ =
-           s_npcNewPlayRequest.buffer[uVar8].autoSimTimeStamp;
+    bVar5 = SND_WeapReflPerformNPCTrace
+                      (&s_npcResolvedPlayRequest.buffer[uVar3].castResult,
+                       &s_npcNewPlayRequest.buffer[uVar6].org,
+                       &s_npcNewPlayRequest.buffer[uVar6].orientation,(vec3_t *)(pLVar12 + 1));
+    if (bVar5) {
+      *(float *)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ =
+           s_npcNewPlayRequest.buffer[uVar6].org.v[0];
+      *(float *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ + 4) =
+           s_npcNewPlayRequest.buffer[uVar6].org.v[1];
+      *(float *)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ =
+           s_npcNewPlayRequest.buffer[uVar6].org.v[2];
+      *(float *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ + 4) =
+           s_npcNewPlayRequest.buffer[uVar6].orientation.v[0];
+      *(float *)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ =
+           s_npcNewPlayRequest.buffer[uVar6].orientation.v[1];
+      *(float *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ + 4) =
+           s_npcNewPlayRequest.buffer[uVar6].orientation.v[2];
+      s_npcResolvedPlayRequest.buffer[uVar3]._padding_ =
+           (longlong)s_npcNewPlayRequest.buffer[uVar6].sfxPackage;
+      *(SndWeapShotCountId *)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ =
+           s_npcNewPlayRequest.buffer[uVar6].shotCount;
+      *(int *)((longlong)&s_npcResolvedPlayRequest.buffer[uVar3]._padding_ + 4) =
+           s_npcNewPlayRequest.buffer[uVar6].autoSimId;
+      s_npcResolvedPlayRequest.buffer[uVar3]._padding_ =
+           s_npcNewPlayRequest.buffer[uVar6].autoSimTimeStamp;
       if (1 - s_npcResolvedPlayRequest.bufcount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x5a,
@@ -2247,8 +2254,8 @@ LAB_14276cf71:
     LOCK();
     s_npcNewPlayRequest.bufcount = s_npcNewPlayRequest.bufcount + -1;
     UNLOCK();
-    uVar8 = s_npcNewPlayRequest.readPos + 1 & 0x3f;
-    uVar5 = s_npcResolvedPlayRequest.writePos;
+    uVar6 = s_npcNewPlayRequest.readPos + 1 & 0x3f;
+    uVar3 = s_npcResolvedPlayRequest.writePos;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_weapon_reflect.cpp",0x53,
@@ -2281,28 +2288,28 @@ LAB_14276cf71:
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_DrawWeapReflOverlay(LocalClientNum_t param_1)
+void __cdecl SND_DrawWeapReflOverlay(LocalClientNum_t localClientNum)
 
 {
-  float fVar1;
-  GfxFont *pGVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  vec4_t *pvVar5;
-  float *pfVar6;
-  ScreenPlacement *pSVar7;
-  uint uVar8;
-  float fVar9;
-  undefined1 auVar10 [16];
+  float x;
+  GfxFont *font;
+  dvar_t *pdVar1;
+  int iVar2;
+  vec4_t *textColor;
+  float *pfVar3;
+  ScreenPlacement *scrPlace;
+  uint uVar4;
+  float fVar5;
+  undefined1 auVar6 [16];
+  float fVar7;
+  undefined1 auVar9 [64];
+  float fVar10;
   float fVar11;
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  float fVar12;
+  float xScale;
+  float fVar13;
   undefined1 auStackY_1c8 [32];
-  char *pcVar19;
+  char *pcVar14;
   float local_178;
   vec3_t local_168;
   vec3_t local_158;
@@ -2314,58 +2321,58 @@ void __cdecl SND_DrawWeapReflOverlay(LocalClientNum_t param_1)
   float local_138;
   char local_e0;
   ulonglong local_d8;
-  undefined1 auVar12 [64];
+  undefined1 auVar8 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (((s_sndWeapReflect.reflectionsEnabled) && (param_1 == LOCAL_CLIENT_0)) &&
+  if (((s_sndWeapReflect.reflectionsEnabled) && (localClientNum == LOCAL_CLIENT_0)) &&
      (SND_GetListener(LOCAL_CLIENT_0,(snd_listener *)&local_158._s_1), local_e0 != '\0')) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar7 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
-          iVar4 = 0x7f;
-          pcVar19 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          iVar2 = 0x7f;
+          pcVar14 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
-          iVar4 = 0x82;
-          pcVar19 = "Unsupported activeScreenPlacementMode";
+          iVar2 = 0x82;
+          pcVar14 = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
-                           ASSERT_TYPE_ASSERT,"",pcVar19);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar2,
+                           ASSERT_TYPE_ASSERT,"",pcVar14);
       }
-      pSVar7 = scrPlaceViewDisplay;
+      scrPlace = scrPlaceViewDisplay;
     }
-    fVar1 = (pSVar7->virtualViewableMin).v[0];
-    local_178 = (pSVar7->virtualViewableMin).v[1];
-    fVar17 = 0.7;
-    iVar4 = CG_DrawDevString(pSVar7,fVar1,local_178,0.7,0.7,"Weapon Reflection Overlay Enabled",
+    x = (scrPlace->virtualViewableMin).v[0];
+    local_178 = (scrPlace->virtualViewableMin).v[1];
+    xScale = 0.7;
+    iVar2 = CG_DrawDevString(scrPlace,x,local_178,0.7,0.7,"Weapon Reflection Overlay Enabled",
                              &colorCyan,5,cls.smallDevFont);
-    fVar16 = 10.0;
-    fVar9 = 0.05;
-    fVar15 = 7.0;
-    fVar18 = 12.0;
-    pfVar6 = s_debugInfo[0].position.v + 2;
-    local_178 = (float)iVar4 + local_178;
-    uVar8 = 0;
+    fVar12 = 10.0;
+    fVar5 = 0.05;
+    fVar11 = 7.0;
+    fVar13 = 12.0;
+    pfVar3 = s_debugInfo[0].position.v + 2;
+    local_178 = (float)iVar2 + local_178;
+    uVar4 = 0;
     do {
-      pdVar3 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
-      if (g_snd.time < (int)pfVar6[-3]) {
-        local_168.v[0] = pfVar6[-2];
-        local_168.v[1] = pfVar6[-1];
-        local_168.v[2] = *pfVar6;
-        pvVar5 = &colorRedHeat;
-        fVar11 = SQRT((local_168.v[0] - local_158.v[0]) * (local_168.v[0] - local_158.v[0]) +
-                      (local_168.v[1] - local_158.v[1]) * (local_168.v[1] - local_158.v[1]) +
-                      (local_168.v[2] - local_158.v[2]) * (local_168.v[2] - local_158.v[2]));
-        auVar12 = ZEXT464((uint)fVar11);
-        if (pfVar6[-4] != 0.0) {
-          pvVar5 = &colorWhite;
+      pdVar1 = DCONST_DVARFLT_snd_weapReflect_maxTraceDistance;
+      if (g_snd.time < (int)pfVar3[-3]) {
+        local_168.v[0] = pfVar3[-2];
+        local_168.v[1] = pfVar3[-1];
+        local_168.v[2] = *pfVar3;
+        textColor = &colorRedHeat;
+        fVar7 = SQRT((local_168.v[0] - local_158.v[0]) * (local_168.v[0] - local_158.v[0]) +
+                     (local_168.v[1] - local_158.v[1]) * (local_168.v[1] - local_158.v[1]) +
+                     (local_168.v[2] - local_158.v[2]) * (local_168.v[2] - local_158.v[2]));
+        auVar8 = ZEXT464((uint)fVar7);
+        if (pfVar3[-4] != 0.0) {
+          textColor = &colorWhite;
         }
-        fVar14 = fVar9;
-        if (fVar16 <= fVar11) {
+        fVar10 = fVar5;
+        if (fVar12 <= fVar7) {
           if (DCONST_DVARFLT_snd_weapReflect_maxTraceDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2373,56 +2380,57 @@ void __cdecl SND_DrawWeapReflOverlay(LocalClientNum_t param_1)
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARFLT_snd_weapReflect_maxTraceDistance);
-          fVar9 = (fVar15 / (pdVar3->current).value) * auVar12._0_4_;
+          fVar5 = (fVar11 / (pdVar1->current).value) * auVar8._0_4_;
         }
-        CL_AddDebugStarWithText(&local_168,&colorCyan,pvVar5,(char *)(pfVar6 + -0x24),fVar9,0,1,0);
-        fVar11 = fVar9 * fVar18;
-        local_168.v[2] = local_168.v[2] - fVar11;
-        pcVar19 = va("Distance: %.0f");
-        CL_AddDebugString(&local_168,pvVar5,fVar9,pcVar19,0,1);
-        local_168.v[2] = local_168.v[2] - fVar11;
-        log2f(pfVar6[-0x34]);
-        pcVar19 = va("Pitch: %.2fst");
-        CL_AddDebugString(&local_168,pvVar5,fVar9,pcVar19,0,1);
-        local_168.v[2] = local_168.v[2] - fVar11;
-        auVar10 = vmaxss_avx(ZEXT416((uint)pfVar6[-0x33]),ZEXT416(0x37803e84));
-        log10f(auVar10._0_4_);
-        pcVar19 = va("Vol: %.2fdB");
-        CL_AddDebugString(&local_168,pvVar5,fVar9,pcVar19,0,1);
-        local_168.v[2] = local_168.v[2] - fVar11;
-        pcVar19 = va("LPF: %.2f");
-        CL_AddDebugString(&local_168,pvVar5,fVar9,pcVar19,0,1);
-        if (pfVar6[-4] == 0.0) {
-          local_168.v[2] = local_168.v[2] - fVar11;
-          CL_AddDebugString(&local_168,pvVar5,fVar9,"Stopped",0,1);
+        CL_AddDebugStarWithText
+                  (&local_168,&colorCyan,textColor,(char *)(pfVar3 + -0x24),fVar5,0,1,0);
+        fVar7 = fVar5 * fVar13;
+        local_168.v[2] = local_168.v[2] - fVar7;
+        pcVar14 = va("Distance: %.0f");
+        CL_AddDebugString(&local_168,textColor,fVar5,pcVar14,0,1);
+        local_168.v[2] = local_168.v[2] - fVar7;
+        log2f(pfVar3[-0x34]);
+        pcVar14 = va("Pitch: %.2fst");
+        CL_AddDebugString(&local_168,textColor,fVar5,pcVar14,0,1);
+        local_168.v[2] = local_168.v[2] - fVar7;
+        auVar6 = vmaxss_avx(ZEXT416((uint)pfVar3[-0x33]),ZEXT416(0x37803e84));
+        log10f(auVar6._0_4_);
+        pcVar14 = va("Vol: %.2fdB");
+        CL_AddDebugString(&local_168,textColor,fVar5,pcVar14,0,1);
+        local_168.v[2] = local_168.v[2] - fVar7;
+        pcVar14 = va("LPF: %.2f");
+        CL_AddDebugString(&local_168,textColor,fVar5,pcVar14,0,1);
+        if (pfVar3[-4] == 0.0) {
+          local_168.v[2] = local_168.v[2] - fVar7;
+          CL_AddDebugString(&local_168,textColor,fVar5,"Stopped",0,1);
         }
-        fVar9 = atan2f(-((pfVar6[-1] - local_158.v[1]) * local_13c +
-                         (pfVar6[-2] - local_158.v[0]) * local_140 +
-                        (*pfVar6 - local_158.v[2]) * local_138),
-                       (pfVar6[-1] - local_158.v[1]) * local_148 +
-                       (pfVar6[-2] - local_158.v[0]) * local_14c +
-                       (*pfVar6 - local_158.v[2]) * local_144);
-        pGVar2 = cls.smallDevFont;
-        fVar9 = fVar9 * 57.295776;
-        auVar10 = vcmpss_avx(SUB6416(ZEXT464(0x43b40000),0),ZEXT416((uint)fVar9),1);
-        auVar10 = vblendvps_avx(ZEXT416((uint)fVar9),ZEXT416((uint)(fVar9 - 360.0)),auVar10);
-        auVar13 = ZEXT1664(auVar10);
-        auVar10 = vmaxss_avx(ZEXT416((uint)pfVar6[-0x33]),ZEXT416(0x37803e84));
-        auVar12 = ZEXT1664(auVar10);
-        log2f(pfVar6[-0x34]);
-        log10f(auVar12._0_4_);
-        auVar10._0_12_ = ZEXT412(0);
-        auVar10._12_4_ = 0;
-        auVar10 = vcmpss_avx(auVar13._0_16_,auVar10,1);
-        vblendvps_avx(auVar13._0_16_,ZEXT416((uint)(auVar13._0_4_ + 360.0)),auVar10);
-        pcVar19 = va("%.0f %s Dist: %.0f Pitch %.2fst Vol %.2fdB LPF %.0f");
-        iVar4 = CG_DrawDevString(pSVar7,fVar1,local_178,fVar17,fVar17,pcVar19,pvVar5,5,pGVar2);
-        local_178 = (float)iVar4 + local_178;
-        fVar9 = fVar14;
+        fVar5 = atan2f(-((pfVar3[-1] - local_158.v[1]) * local_13c +
+                         (pfVar3[-2] - local_158.v[0]) * local_140 +
+                        (*pfVar3 - local_158.v[2]) * local_138),
+                       (pfVar3[-1] - local_158.v[1]) * local_148 +
+                       (pfVar3[-2] - local_158.v[0]) * local_14c +
+                       (*pfVar3 - local_158.v[2]) * local_144);
+        font = cls.smallDevFont;
+        fVar5 = fVar5 * 57.295776;
+        auVar6 = vcmpss_avx(SUB6416(ZEXT464(0x43b40000),0),ZEXT416((uint)fVar5),1);
+        auVar6 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)(fVar5 - 360.0)),auVar6);
+        auVar9 = ZEXT1664(auVar6);
+        auVar6 = vmaxss_avx(ZEXT416((uint)pfVar3[-0x33]),ZEXT416(0x37803e84));
+        auVar8 = ZEXT1664(auVar6);
+        log2f(pfVar3[-0x34]);
+        log10f(auVar8._0_4_);
+        auVar6._0_12_ = ZEXT412(0);
+        auVar6._12_4_ = 0;
+        auVar6 = vcmpss_avx(auVar9._0_16_,auVar6,1);
+        vblendvps_avx(auVar9._0_16_,ZEXT416((uint)(auVar9._0_4_ + 360.0)),auVar6);
+        pcVar14 = va("%.0f %s Dist: %.0f Pitch %.2fst Vol %.2fdB LPF %.0f");
+        iVar2 = CG_DrawDevString(scrPlace,x,local_178,xScale,xScale,pcVar14,textColor,5,font);
+        local_178 = (float)iVar2 + local_178;
+        fVar5 = fVar10;
       }
-      uVar8 = uVar8 + 1;
-      pfVar6 = pfVar6 + 0x40;
-    } while (uVar8 < 0x10);
+      uVar4 = uVar4 + 1;
+      pfVar3 = pfVar3 + 0x40;
+    } while (uVar4 < 0x10);
   }
   return;
 }

@@ -119,7 +119,7 @@ void __cdecl R_EndGlassMeshVerts(void)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_ReserveGlassMeshIndices(int param_1,r_double_index_t **param_2)
+bool __cdecl R_ReserveGlassMeshIndices(int indexCount,r_double_index_t **indicesOut)
 
 {
   ulonglong uVar1;
@@ -130,12 +130,12 @@ bool __cdecl R_ReserveGlassMeshIndices(int param_1,r_double_index_t **param_2)
                        ASSERT_TYPE_ASSERT,"(g_glassVertGlob.allowProcess)","%s");
   }
   uVar1 = (ulonglong)g_glassVertGlob.indexCount;
-  if (0x4800 < g_glassVertGlob.indexCount + param_1) {
+  if (0x4800 < g_glassVertGlob.indexCount + indexCount) {
     R_WarnOncePerFrame(R_WARN_MAX_GLASS_INDS);
     return false;
   }
-  g_glassVertGlob.indexCount = g_glassVertGlob.indexCount + param_1;
-  *param_2 = (r_double_index_t *)(g_glassVertGlob.indices + uVar1);
+  g_glassVertGlob.indexCount = g_glassVertGlob.indexCount + indexCount;
+  *indicesOut = (r_double_index_t *)(g_glassVertGlob.indices + uVar1);
   return true;
 }
 
@@ -145,7 +145,7 @@ bool __cdecl R_ReserveGlassMeshIndices(int param_1,r_double_index_t **param_2)
 // global g_glassVertGlob 152a70100 HighGlobal GfxGlassVertex * (8)
 // ptradd PTRADD 152a70100 -1 28
 
-GfxGlassVertex * __cdecl R_GlassMeshVertIter_Begin(ushort param_1)
+GfxGlassVertex * __cdecl R_GlassMeshVertIter_Begin(ushort baseVertex)
 
 {
   if (!g_glassVertGlob.allowProcess) {
@@ -153,22 +153,22 @@ GfxGlassVertex * __cdecl R_GlassMeshVertIter_Begin(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(g_glassVertGlob.allowProcess)","%s");
   }
-  return g_glassVertGlob.verts + param_1;
+  return g_glassVertGlob.verts + baseVertex;
 }
 
 
 // 1422BC340  R_GlassMeshVertIter_Next  (gfx_d3d/r_glasssurf.cpp:95)
 
-GfxGlassVertex * __cdecl R_GlassMeshVertIter_Next(GfxGlassVertex *param_1)
+GfxGlassVertex * __cdecl R_GlassMeshVertIter_Next(GfxGlassVertex *vert)
 
 {
-  return param_1 + 1;
+  return vert + 1;
 }
 
 
 // 1422BC330  R_GlassMeshVertIter_End  (gfx_d3d/r_glasssurf.cpp:101)
 
-void __cdecl R_GlassMeshVertIter_End(GfxGlassVertex *param_1)
+void __cdecl R_GlassMeshVertIter_End(GfxGlassVertex *vert)
 
 {
   return;
@@ -181,7 +181,7 @@ void __cdecl R_GlassMeshVertIter_End(GfxGlassVertex *param_1)
 
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-bool __cdecl R_ReserveGlassMeshVerts(int param_1,ushort *param_2)
+bool __cdecl R_ReserveGlassMeshVerts(int vertCount,ushort *baseVertex)
 
 {
   ushort uVar1;
@@ -191,13 +191,13 @@ bool __cdecl R_ReserveGlassMeshVerts(int param_1,ushort *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(g_glassVertGlob.allowProcess)","%s");
   }
-  if (0x2100 < g_glassVertGlob.vertCount + param_1) {
+  if (0x2100 < g_glassVertGlob.vertCount + vertCount) {
     R_WarnOncePerFrame(R_WARN_MAX_GLASS_VERTS);
     return false;
   }
   uVar1 = truncate_cast<unsigned_short,unsigned_int>(g_glassVertGlob.vertCount);
-  g_glassVertGlob.vertCount = g_glassVertGlob.vertCount + param_1;
-  *param_2 = uVar1;
+  g_glassVertGlob.vertCount = g_glassVertGlob.vertCount + vertCount;
+  *baseVertex = uVar1;
   return true;
 }
 
@@ -205,20 +205,20 @@ bool __cdecl R_ReserveGlassMeshVerts(int param_1,ushort *param_2)
 // 1422BC4E0  R_ReturnGlassMeshIndices  (gfx_d3d/r_glasssurf.cpp:124)
 // global g_glassVertGlob 152a700fc HighGlobal uint (4)
 
-void __cdecl R_ReturnGlassMeshIndices(int param_1)
+void __cdecl R_ReturnGlassMeshIndices(int indexCount)
 
 {
-  if (param_1 < 0) {
+  if (indexCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"( ( indexCount >= 0 ) )","( indexCount ) = %i");
   }
-  if (g_glassVertGlob.indexCount < (uint)param_1) {
+  if (g_glassVertGlob.indexCount < (uint)indexCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(g_glassVertGlob.indexCount >= (uint)indexCount)","%s");
   }
-  g_glassVertGlob.indexCount = g_glassVertGlob.indexCount - param_1;
+  g_glassVertGlob.indexCount = g_glassVertGlob.indexCount - indexCount;
   return;
 }
 
@@ -226,20 +226,20 @@ void __cdecl R_ReturnGlassMeshIndices(int param_1)
 // 1422BC5A0  R_ReturnGlassMeshVerts  (gfx_d3d/r_glasssurf.cpp:133)
 // global g_glassVertGlob 152a700f8 HighGlobal uint (4)
 
-void __cdecl R_ReturnGlassMeshVerts(int param_1)
+void __cdecl R_ReturnGlassMeshVerts(int vertCount)
 
 {
-  if (param_1 < 0) {
+  if (vertCount < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"( ( vertCount >= 0 ) )","( vertCount ) = %i");
   }
-  if (g_glassVertGlob.vertCount < (uint)param_1) {
+  if (g_glassVertGlob.vertCount < (uint)vertCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"(g_glassVertGlob.vertCount >= (uint)vertCount)","%s");
   }
-  g_glassVertGlob.vertCount = g_glassVertGlob.vertCount - param_1;
+  g_glassVertGlob.vertCount = g_glassVertGlob.vertCount - vertCount;
   return;
 }
 
@@ -270,7 +270,8 @@ void __cdecl R_ReturnGlassMeshVerts(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-R_AddGlassSurf(Material *param_1,r_double_index_t *param_2,uint param_3,uint param_4,bool param_5)
+R_AddGlassSurf(Material *material,r_double_index_t *indices,uint indexCount,uint pieceIndex,
+              bool mayHaveMarks)
 
 {
   uint *puVar1;
@@ -278,14 +279,14 @@ R_AddGlassSurf(Material *param_1,r_double_index_t *param_2,uint param_3,uint par
   undefined8 uVar3;
   bool bVar4;
   ushort uVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
+  ThreadContext threadContext;
+  void *pvVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   GfxSceneGlass local_res18;
   
-  pvVar7 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar7 + 0x17d0);
+  pvVar6 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar6 + 0x17d0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -305,8 +306,8 @@ R_AddGlassSurf(Material *param_1,r_double_index_t *param_2,uint param_3,uint par
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
-  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -320,23 +321,23 @@ R_AddGlassSurf(Material *param_1,r_double_index_t *param_2,uint param_3,uint par
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x17d8) = (int)uVar3;
+  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x17d8) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar6 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar6 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,100,(char *)0x0,0);
-  if (param_3 == 0) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,100,(char *)0x0,0);
+  if (indexCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(indexCount)","%s");
@@ -346,26 +347,26 @@ R_AddGlassSurf(Material *param_1,r_double_index_t *param_2,uint param_3,uint par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(g_glassVertGlob.allowProcess)","%s");
   }
-  if ((param_1->surfaceFlags & 0x80) == 0) {
-    uVar8 = (ulonglong)g_glassVertGlob.surfCount;
+  if ((material->surfaceFlags & 0x80) == 0) {
+    uVar7 = (ulonglong)g_glassVertGlob.surfCount;
     if (g_glassVertGlob.surfCount < 0x300) {
       g_glassVertGlob.surfCount = g_glassVertGlob.surfCount + 1;
-      if (param_1->cameraRegion == '\0') {
+      if (material->cameraRegion == '\0') {
         g_glassVertGlob.opaqueSurfCount = g_glassVertGlob.opaqueSurfCount + 1;
       }
-      scene.glassSurfs[uVar8].materialSortedIndex = (param_1->drawSurf).fields.materialSortedIndex;
-      uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_3 / 3);
-      scene.glassSurfs[uVar8].triCount = uVar5;
-      uVar9 = (longlong)param_2 - (longlong)g_glassVertGlob.indices >> 1;
-      if (((longlong)uVar9 < 0) || (0xffffffff < uVar9)) {
+      scene.glassSurfs[uVar7].materialSortedIndex = (material->drawSurf).fields.materialSortedIndex;
+      uVar5 = truncate_cast<unsigned_short,unsigned_int>(indexCount / 3);
+      scene.glassSurfs[uVar7].triCount = uVar5;
+      uVar8 = (longlong)indices - (longlong)g_glassVertGlob.indices >> 1;
+      if (((longlong)uVar8 < 0) || (0xffffffff < uVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      scene.glassSurfs[uVar8].baseIndex = (uint)uVar9;
-      if (param_5) {
+      scene.glassSurfs[uVar7].baseIndex = (uint)uVar8;
+      if (mayHaveMarks) {
         local_res18.rendered = true;
-        scene.sceneGlass[param_4] = local_res18;
+        scene.sceneGlass[pieceIndex] = local_res18;
       }
     }
     else {
@@ -401,13 +402,13 @@ R_AddGlassSurf(Material *param_1,r_double_index_t *param_2,uint param_3,uint par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uint __cdecl R_AddGlassProbeLighting(vec3_t *param_1)
+uint __cdecl R_AddGlassProbeLighting(vec3_t *samplingPos)
 
 {
   bool bVar1;
   uchar uVar2;
   uint uVar3;
-  vec4_t *pvVar4;
+  vec4_t *transform;
   undefined1 auStack_68 [32];
   uint auStack_48 [4];
   vec3_t vStack_38;
@@ -423,31 +424,31 @@ uint __cdecl R_AddGlassProbeLighting(vec3_t *param_1)
     return 0xffff;
   }
   auStack_48[0] = 0;
-  pvVar4 = R_LGV_AllocateVolumeInfo_Dynamic((int *)auStack_48)->m_volumeTransform;
+  transform = R_LGV_AllocateVolumeInfo_Dynamic((int *)auStack_48)->m_volumeTransform;
   uVar3 = 0;
-  if (pvVar4 != (vec4_t *)0x0) {
+  if (transform != (vec4_t *)0x0) {
     uVar2 = truncate_cast<unsigned_char,int>(1);
-    *(uchar *)(pvVar4 + 3) = uVar2;
+    *(uchar *)(transform + 3) = uVar2;
     uVar2 = truncate_cast<unsigned_char,int>(1);
-    *(uchar *)((longlong)pvVar4 + 0x31) = uVar2;
+    *(uchar *)((longlong)transform + 0x31) = uVar2;
     uVar2 = truncate_cast<unsigned_char,int>(1);
-    *(uchar *)((longlong)pvVar4 + 0x32) = uVar2;
+    *(uchar *)((longlong)transform + 0x32) = uVar2;
     R_LGV_AddProbes(1,lgvGlob.smpFrame);
     uVar3 = R_LGV_AllocateHistoryEntries(1);
-    *(uint *)((longlong)pvVar4 + 0x3c) = uVar3;
-    pvVar4[4].v[0] = 9.18341e-41;
-    *(undefined1 *)((longlong)pvVar4 + 0x34) = 1;
+    *(uint *)((longlong)transform + 0x3c) = uVar3;
+    transform[4].v[0] = 9.18341e-41;
+    *(undefined1 *)((longlong)transform + 0x34) = 1;
     uVar3 = R_LGV_PackStaticProbeIndex(false,0,false,false);
-    *(uint *)((longlong)pvVar4 + 0x38) = uVar3;
-    vStack_38.v[2] = param_1->v[2];
+    *(uint *)((longlong)transform + 0x38) = uVar3;
+    vStack_38.v[2] = samplingPos->v[2];
     auStack_28._0_8_ = 0;
     auStack_28._8_8_ = 0x3f00000000000000;
-    vStack_38._0_8_ = *(undefined8 *)param_1;
+    vStack_38._0_8_ = *(undefined8 *)samplingPos;
     auStack_28._16_4_ = 0.5;
     auStack_28._20_4_ = 0.5;
-    R_LGV_CalcTransform((Bounds *)auStack_28,&vStack_38,identityMatrix33.m,pvVar4);
-    *(undefined8 *)((longlong)pvVar4 + 0x44) = 0;
-    *(undefined4 *)((longlong)pvVar4 + 0x4c) = 0;
+    R_LGV_CalcTransform((Bounds *)auStack_28,&vStack_38,identityMatrix33.m,transform);
+    *(undefined8 *)((longlong)transform + 0x44) = 0;
+    *(undefined4 *)((longlong)transform + 0x4c) = 0;
     uVar3 = auStack_48[0];
   }
   return uVar3;
@@ -476,74 +477,76 @@ uint __cdecl R_AddGlassProbeLighting(vec3_t *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl R_EmitGlassSurfs(GfxGlassSurfList *param_1,GfxGlassSurfList *param_2,int param_3)
+void __cdecl
+R_EmitGlassSurfs(GfxGlassSurfList *glassSurfOpaqueList,GfxGlassSurfList *glassSurfTransList,
+                int glassSurfLimit)
 
 {
-  char *pcVar1;
-  Material *pMVar2;
+  char *str;
+  Material *pMVar1;
+  GfxGlassSurf *pGVar2;
   GfxGlassSurf *pGVar3;
-  GfxGlassSurf *pGVar4;
-  int iVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  int iVar4;
+  ulonglong uVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   
-  uVar6 = (ulonglong)(uint)param_3;
+  uVar5 = (ulonglong)(uint)glassSurfLimit;
+  uVar7 = 0;
   uVar8 = 0;
-  uVar9 = 0;
-  if (param_1->count != 0) {
+  if (glassSurfOpaqueList->count != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(glassSurfOpaqueList->count == 0)","%s");
   }
-  if (param_1->surfs == (GfxGlassSurf *)0x0) {
+  if (glassSurfOpaqueList->surfs == (GfxGlassSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(glassSurfOpaqueList->surfs != 0)","%s");
   }
-  if (param_2->count != 0) {
+  if (glassSurfTransList->count != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurf.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(glassSurfTransList->count == 0)","%s");
   }
-  if (param_2->surfs != (GfxGlassSurf *)0x0) {
-    if ((int)scene.glassSurfCount < param_3) {
-      uVar6 = scene._3275328_8_ & 0xffffffff;
+  if (glassSurfTransList->surfs != (GfxGlassSurf *)0x0) {
+    if ((int)scene.glassSurfCount < glassSurfLimit) {
+      uVar5 = scene._3275328_8_ & 0xffffffff;
     }
-    iVar5 = (int)uVar6;
-    pcVar1 = va("glass surfs: %d");
-    Sys_ProfBeginNamedEvent(0xff708090,pcVar1);
-    pGVar3 = scene.glassSurfs;
-    if (iVar5 != 0) {
-      pGVar4 = scene.glassSurfs;
+    iVar4 = (int)uVar5;
+    str = va("glass surfs: %d");
+    Sys_ProfBeginNamedEvent(0xff708090,str);
+    pGVar2 = scene.glassSurfs;
+    if (iVar4 != 0) {
+      pGVar3 = scene.glassSurfs;
       do {
-        if (rgp.materialCount <= pGVar4->materialSortedIndex) {
+        if (rgp.materialCount <= pGVar3->materialSortedIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_local.h",0x8c7,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( mtlSortIndex ) < (unsigned)( rgp.materialCount )",
                              "mtlSortIndex doesn\'t index rgp.materialCount\n\t%i not in [0, %i)");
         }
-        pMVar2 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[pGVar4->materialSortedIndex]);
-        if (pMVar2->cameraRegion == '\0') {
-          param_1->surfs[uVar8] = *pGVar3;
-          uVar8 = (ulonglong)((int)uVar8 + 1);
+        pMVar1 = DB_GetMaterialAtIndex((uint)rgp.sortedMaterials[pGVar3->materialSortedIndex]);
+        if (pMVar1->cameraRegion == '\0') {
+          glassSurfOpaqueList->surfs[uVar7] = *pGVar2;
+          uVar7 = (ulonglong)((int)uVar7 + 1);
         }
         else {
-          param_2->surfs[uVar9] = *pGVar3;
-          uVar9 = (ulonglong)((int)uVar9 + 1);
+          glassSurfTransList->surfs[uVar8] = *pGVar2;
+          uVar8 = (ulonglong)((int)uVar8 + 1);
         }
+        pGVar2 = pGVar2 + 1;
         pGVar3 = pGVar3 + 1;
-        pGVar4 = pGVar4 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    uVar7 = (uint)uVar8;
-    param_1->count = uVar7;
-    param_2->count = (uint)uVar9;
-    if (uVar7 + (uint)uVar9 == iVar5) {
-      if (uVar7 <= scene.glassOpaqueSurfCount) {
+    uVar6 = (uint)uVar7;
+    glassSurfOpaqueList->count = uVar6;
+    glassSurfTransList->count = (uint)uVar8;
+    if (uVar6 + (uint)uVar8 == iVar4) {
+      if (uVar6 <= scene.glassOpaqueSurfCount) {
         Sys_ProfEndNamedEvent();
         scene.glassSurfCount = 0;
         scene.glassOpaqueSurfCount = 0;

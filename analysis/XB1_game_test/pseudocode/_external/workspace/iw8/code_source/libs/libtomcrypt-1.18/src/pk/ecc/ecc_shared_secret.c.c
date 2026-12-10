@@ -8,7 +8,7 @@
 // global ltc_mp 1566746b8 HighGlobal _func___cdecl_int_void_ptr_uchar_ptr * (8)
 // global ltc_mp 156674640 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl ecc_shared_secret(ecc_key *param_1,ecc_key *param_2,uchar *param_3,ulong *param_4)
+int __cdecl ecc_shared_secret(ecc_key *private_key,ecc_key *public_key,uchar *out,ulong *outlen)
 
 {
   char cVar1;
@@ -16,58 +16,58 @@ int __cdecl ecc_shared_secret(ecc_key *param_1,ecc_key *param_2,uchar *param_3,u
   int iVar3;
   ulong uVar4;
   ulong uVar5;
-  ecc_point *peVar6;
-  char *pcVar7;
-  longlong lVar8;
+  ecc_point *p;
+  char *pcVar6;
+  longlong lVar7;
   void *local_res8;
   
-  if (param_1->type != 1) {
+  if (private_key->type != 1) {
     return 0xf;
   }
-  iVar3 = ltc_ecc_is_valid_idx(param_1->idx);
+  iVar3 = ltc_ecc_is_valid_idx(private_key->idx);
   if (iVar3 == 0) {
     return 0x10;
   }
-  iVar3 = ltc_ecc_is_valid_idx(param_2->idx);
+  iVar3 = ltc_ecc_is_valid_idx(public_key->idx);
   if (iVar3 == 0) {
     return 0x10;
   }
-  pcVar7 = param_1->dp->name;
-  lVar8 = (longlong)param_2->dp->name - (longlong)pcVar7;
+  pcVar6 = private_key->dp->name;
+  lVar7 = (longlong)public_key->dp->name - (longlong)pcVar6;
   do {
-    cVar1 = *pcVar7;
-    cVar2 = pcVar7[lVar8];
+    cVar1 = *pcVar6;
+    cVar2 = pcVar6[lVar7];
     if (cVar1 != cVar2) break;
-    pcVar7 = pcVar7 + 1;
+    pcVar6 = pcVar6 + 1;
   } while (cVar2 != '\0');
   if (cVar1 != cVar2) {
     return 0xe;
   }
-  peVar6 = ltc_ecc_new_point();
-  if (peVar6 == (ecc_point *)0x0) {
+  p = ltc_ecc_new_point();
+  if (p == (ecc_point *)0x0) {
     return 0xd;
   }
   iVar3 = (*ltc_mp.init)(&local_res8);
   if (iVar3 != 0) goto LAB_143a942b7;
-  iVar3 = (*ltc_mp.read_radix)(local_res8,param_1->dp->prime,0x10);
+  iVar3 = (*ltc_mp.read_radix)(local_res8,private_key->dp->prime,0x10);
   if ((iVar3 == 0) &&
-     (iVar3 = (*ltc_mp.ecc_ptmul)(param_1->k,&param_2->pubkey,peVar6,local_res8,1), iVar3 == 0)) {
+     (iVar3 = (*ltc_mp.ecc_ptmul)(private_key->k,&public_key->pubkey,p,local_res8,1), iVar3 == 0)) {
     uVar4 = (*ltc_mp.unsigned_size)(local_res8);
-    if (*param_4 < uVar4) {
+    if (*outlen < uVar4) {
       iVar3 = 6;
     }
     else {
-      zeromem(param_3,(ulonglong)uVar4);
-      uVar5 = (*ltc_mp.unsigned_size)(peVar6->x);
-      iVar3 = (*ltc_mp.unsigned_write)(peVar6->x,param_3 + (uVar4 - uVar5));
+      zeromem(out,(ulonglong)uVar4);
+      uVar5 = (*ltc_mp.unsigned_size)(p->x);
+      iVar3 = (*ltc_mp.unsigned_write)(p->x,out + (uVar4 - uVar5));
       if (iVar3 != 0) goto LAB_143a942ac;
     }
-    *param_4 = uVar4;
+    *outlen = uVar4;
   }
 LAB_143a942ac:
   (*ltc_mp.deinit)(local_res8);
 LAB_143a942b7:
-  ltc_ecc_del_point(peVar6);
+  ltc_ecc_del_point(p);
   return iVar3;
 }
 

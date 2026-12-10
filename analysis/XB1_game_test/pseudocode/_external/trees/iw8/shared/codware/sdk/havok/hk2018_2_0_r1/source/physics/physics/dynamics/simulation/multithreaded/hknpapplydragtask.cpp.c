@@ -2,11 +2,11 @@
 
 // 1430379C0  doesWorldHaveDrag  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/multithreaded/hknpapplydragtask.cpp:21)
 
-bool __cdecl hknpApplyDragTask::doesWorldHaveDrag(hknpWorldEx *param_1)
+bool __cdecl hknpApplyDragTask::doesWorldHaveDrag(hknpWorldEx *world)
 
 {
-  if ((*(float *)&param_1->field_0xad0 <= 0.0) &&
-     (*(int *)(*(longlong *)&param_1->field_0x4b0 + 0xb58) == 0)) {
+  if ((*(float *)&world->field_0xad0 <= 0.0) &&
+     (*(int *)(*(longlong *)&world->field_0x4b0 + 0xb58) == 0)) {
     return false;
   }
   return true;
@@ -28,15 +28,15 @@ char * __thiscall hknpApplyDragTask::getName(hknpApplyDragTask *this)
 
 hknpApplyDragTask * __thiscall
 hknpApplyDragTask::hknpApplyDragTask
-          (hknpApplyDragTask *this,hknpSimulationContext *param_1,hknpWorld *param_2)
+          (hknpApplyDragTask *this,hknpSimulationContext *simulationContext,hknpWorld *world)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkTask_;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_simulationContext = param_1;
-  this->m_numCells = param_2->m_spaceSplitter->m_numGridCells;
+  this->m_simulationContext = simulationContext;
+  this->m_numCells = world->m_spaceSplitter->m_numGridCells;
   this->m_currentCellIndex = 0;
   return this;
 }
@@ -49,26 +49,26 @@ hknpApplyDragTask::hknpApplyDragTask
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpApplyDragTask::process(hknpApplyDragTask *this,hknpSimulationThreadContext *param_1)
+hknpApplyDragTask::process(hknpApplyDragTask *this,hknpSimulationThreadContext *threadContext)
 
 {
   uint *puVar1;
   int iVar2;
   hknpCollisionFlags hVar3;
-  hknpWorldEx *phVar4;
-  longlong lVar5;
-  hknpMotionProperties *phVar6;
-  longlong lVar7;
-  hknpDragProperties *phVar8;
-  bool bVar9;
-  uint uVar10;
-  uint uVar12;
-  int iVar13;
-  longlong lVar14;
-  undefined8 *puVar15;
-  hknpMotion *phVar16;
-  longlong lVar17;
-  __m128 _Var18;
+  hknpWorldEx *world;
+  longlong lVar4;
+  hknpMotionProperties *phVar5;
+  longlong lVar6;
+  hknpDragProperties *phVar7;
+  bool bVar8;
+  uint uVar9;
+  uint uVar11;
+  int iVar12;
+  longlong lVar13;
+  undefined8 *puVar14;
+  hknpMotion *motion;
+  longlong lVar15;
+  __m128 _Var16;
   undefined1 auStackY_158 [32];
   int local_128;
   longlong local_f8;
@@ -77,114 +77,114 @@ hknpApplyDragTask::process(hknpApplyDragTask *this,hknpSimulationThreadContext *
   __m128 local_68;
   __m128 local_58;
   ulonglong local_48;
-  longlong lVar11;
+  longlong lVar10;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  phVar4 = param_1->m_world;
-  bVar9 = doesWorldHaveDrag(phVar4);
-  if (bVar9) {
-    lVar5 = *(longlong *)&phVar4->field_0x4b0;
-    phVar6 = param_1->m_motionProperties;
-    iVar2 = *(int *)(lVar5 + 0xb58);
-    local_88 = (__m128)vshufps_avx(ZEXT416(*(uint *)&phVar4->field_0xad0),
-                                   ZEXT416(*(uint *)&phVar4->field_0xad0),0);
-    local_58 = *(__m128 *)&phVar4->field_0x770;
-    lVar7 = *(longlong *)&phVar4->field_0x178;
+  world = threadContext->m_world;
+  bVar8 = doesWorldHaveDrag(world);
+  if (bVar8) {
+    lVar4 = *(longlong *)&world->field_0x4b0;
+    phVar5 = threadContext->m_motionProperties;
+    iVar2 = *(int *)(lVar4 + 0xb58);
+    local_88 = (__m128)vshufps_avx(ZEXT416(*(uint *)&world->field_0xad0),
+                                   ZEXT416(*(uint *)&world->field_0xad0),0);
+    local_58 = *(__m128 *)&world->field_0x770;
+    lVar6 = *(longlong *)&world->field_0x178;
     LOCK();
     puVar1 = &this->m_currentCellIndex;
-    uVar10 = *puVar1;
+    uVar9 = *puVar1;
     *puVar1 = *puVar1 + 1;
     UNLOCK();
-    if (uVar10 < this->m_numCells) {
+    if (uVar9 < this->m_numCells) {
       do {
-        lVar11 = (longlong)(int)uVar10;
+        lVar10 = (longlong)(int)uVar9;
         local_128 = 1;
         if (iVar2 == 0) {
-          if (1 < *(int *)(&phVar4->field_0x1b0 + lVar11 * 0x18)) {
-            lVar14 = 4;
+          if (1 < *(int *)(&world->field_0x1b0 + lVar10 * 0x18)) {
+            lVar13 = 4;
             do {
-              uVar10 = *(uint *)((ulonglong)
-                                 *(uint *)(*(longlong *)(&phVar4->field_0x1a8 + lVar11 * 0x18) +
-                                          lVar14) * 0x80 + 0x28 + lVar7);
-              bVar9 = false;
-              uVar12 = uVar10;
-              while ((uVar12 != uVar10 || (!bVar9))) {
-                phVar8 = *(hknpDragProperties **)
-                          (*(longlong *)&phVar4->field_0xb0 + (ulonglong)(uVar12 & 0xffffff) * 8);
-                if (phVar8 != (hknpDragProperties *)0x0) {
+              uVar9 = *(uint *)((ulonglong)
+                                *(uint *)(*(longlong *)(&world->field_0x1a8 + lVar10 * 0x18) +
+                                         lVar13) * 0x80 + 0x28 + lVar6);
+              bVar8 = false;
+              uVar11 = uVar9;
+              while ((uVar11 != uVar9 || (!bVar8))) {
+                phVar7 = *(hknpDragProperties **)
+                          (*(longlong *)&world->field_0xb0 + (ulonglong)(uVar11 & 0xffffff) * 8);
+                if (phVar7 != (hknpDragProperties *)0x0) {
                   hknpMotionUtil::applyDrag
                             ((hkSimdFloat32 *)&local_58,
                              (hknpMotion *)
                              ((ulonglong)
-                              *(uint *)((ulonglong)(uVar12 & 0xffffff) * 0xb0 + 0x40 +
-                                       *(longlong *)&phVar4->field_0x38) * 0x80 + lVar7),phVar8,
+                              *(uint *)((ulonglong)(uVar11 & 0xffffff) * 0xb0 + 0x40 +
+                                       *(longlong *)&world->field_0x38) * 0x80 + lVar6),phVar7,
                              (hkSimdFloat32 *)&local_88,(hkVector4f *)(g_vectorfConstants + 5));
                 }
-                uVar12 = *(uint *)((ulonglong)(uVar12 & 0xffffff) * 0xb0 + 0x78 +
-                                  *(longlong *)&phVar4->field_0x38);
-                bVar9 = true;
+                uVar11 = *(uint *)((ulonglong)(uVar11 & 0xffffff) * 0xb0 + 0x78 +
+                                  *(longlong *)&world->field_0x38);
+                bVar8 = true;
               }
-              lVar14 = lVar14 + 4;
+              lVar13 = lVar13 + 4;
               local_128 = local_128 + 1;
-            } while (local_128 < *(int *)(&phVar4->field_0x1b0 + lVar11 * 0x18));
+            } while (local_128 < *(int *)(&world->field_0x1b0 + lVar10 * 0x18));
           }
         }
-        else if (1 < *(int *)(&phVar4->field_0x1b0 + lVar11 * 0x18)) {
+        else if (1 < *(int *)(&world->field_0x1b0 + lVar10 * 0x18)) {
           local_f8 = 4;
           do {
-            uVar10 = *(uint *)((ulonglong)
-                               *(uint *)(local_f8 +
-                                        *(longlong *)(&phVar4->field_0x1a8 + lVar11 * 0x18)) * 0x80
-                               + 0x28 + lVar7);
-            bVar9 = false;
-            uVar12 = uVar10;
-            while ((uVar12 != uVar10 || (!bVar9))) {
-              phVar8 = *(hknpDragProperties **)
-                        (*(longlong *)&phVar4->field_0xb0 + (ulonglong)(uVar12 & 0xffffff) * 8);
-              if (phVar8 != (hknpDragProperties *)0x0) {
-                lVar17 = (ulonglong)(uVar12 & 0xffffff) * 0xb0;
-                lVar14 = *(longlong *)&phVar4->field_0x38;
+            uVar9 = *(uint *)((ulonglong)
+                              *(uint *)(local_f8 +
+                                       *(longlong *)(&world->field_0x1a8 + lVar10 * 0x18)) * 0x80 +
+                              0x28 + lVar6);
+            bVar8 = false;
+            uVar11 = uVar9;
+            while ((uVar11 != uVar9 || (!bVar8))) {
+              phVar7 = *(hknpDragProperties **)
+                        (*(longlong *)&world->field_0xb0 + (ulonglong)(uVar11 & 0xffffff) * 8);
+              if (phVar7 != (hknpDragProperties *)0x0) {
+                lVar15 = (ulonglong)(uVar11 & 0xffffff) * 0xb0;
+                lVar13 = *(longlong *)&world->field_0x38;
                 local_68.m128_f32 = local_88.m128_f32;
                 local_78 = g_vectorfConstants[5];
-                phVar16 = (hknpMotion *)
-                          ((ulonglong)*(uint *)(lVar14 + 0x40 + lVar17) * 0x80 + lVar7);
-                hVar3 = phVar6[(ushort)phVar16->m_motionPropertiesId].m_flags;
-                if ((*(uint *)(lVar5 + 0xb58) & (uint)hVar3) != 0) {
-                  puVar15 = (undefined8 *)(lVar5 + 0xb68);
-                  iVar13 = 0;
-                  _Var18._0_4_ = local_88.m128_i32[0];
+                motion = (hknpMotion *)((ulonglong)*(uint *)(lVar13 + 0x40 + lVar15) * 0x80 + lVar6)
+                ;
+                hVar3 = phVar5[(ushort)motion->m_motionPropertiesId].m_flags;
+                if ((*(uint *)(lVar4 + 0xb58) & (uint)hVar3) != 0) {
+                  puVar14 = (undefined8 *)(lVar4 + 0xb68);
+                  iVar12 = 0;
+                  _Var16._0_4_ = local_88.m128_i32[0];
                   do {
-                    if ((*(uint *)(puVar15 + -1) & (uint)hVar3) != 0) {
-                      (**(code **)(*(longlong *)*puVar15 + 0x98))
-                                ((longlong *)*puVar15,param_1,
-                                 *(undefined4 *)(lVar14 + 0x40 + lVar17),phVar16);
+                    if ((*(uint *)(puVar14 + -1) & (uint)hVar3) != 0) {
+                      (**(code **)(*(longlong *)*puVar14 + 0x98))
+                                ((longlong *)*puVar14,threadContext,
+                                 *(undefined4 *)(lVar13 + 0x40 + lVar15),motion);
                     }
-                    iVar13 = iVar13 + 1;
-                    puVar15 = puVar15 + 2;
-                  } while (iVar13 < *(int *)(lVar5 + 0xb5c));
-                  _Var18.m128_i32[1] = _Var18._0_4_;
-                  _Var18.m128_i32[2] = _Var18._0_4_;
-                  _Var18.m128_i32[3] = _Var18._0_4_;
-                  local_68 = _Var18;
+                    iVar12 = iVar12 + 1;
+                    puVar14 = puVar14 + 2;
+                  } while (iVar12 < *(int *)(lVar4 + 0xb5c));
+                  _Var16.m128_i32[1] = _Var16._0_4_;
+                  _Var16.m128_i32[2] = _Var16._0_4_;
+                  _Var16.m128_i32[3] = _Var16._0_4_;
+                  local_68 = _Var16;
                 }
                 hknpMotionUtil::applyDrag
-                          ((hkSimdFloat32 *)&local_58,phVar16,phVar8,(hkSimdFloat32 *)&local_68,
+                          ((hkSimdFloat32 *)&local_58,motion,phVar7,(hkSimdFloat32 *)&local_68,
                            (hkVector4f *)&local_78);
               }
-              uVar12 = *(uint *)((ulonglong)(uVar12 & 0xffffff) * 0xb0 + 0x78 +
-                                *(longlong *)&phVar4->field_0x38);
-              bVar9 = true;
+              uVar11 = *(uint *)((ulonglong)(uVar11 & 0xffffff) * 0xb0 + 0x78 +
+                                *(longlong *)&world->field_0x38);
+              bVar8 = true;
             }
             local_128 = local_128 + 1;
             local_f8 = local_f8 + 4;
-          } while (local_128 < *(int *)(&phVar4->field_0x1b0 + lVar11 * 0x18));
+          } while (local_128 < *(int *)(&world->field_0x1b0 + lVar10 * 0x18));
         }
         LOCK();
         puVar1 = &this->m_currentCellIndex;
-        uVar10 = *puVar1;
+        uVar9 = *puVar1;
         *puVar1 = *puVar1 + 1;
         UNLOCK();
-      } while (uVar10 < this->m_numCells);
+      } while (uVar9 < this->m_numCells);
     }
   }
   return;
@@ -194,14 +194,14 @@ hknpApplyDragTask::process(hknpApplyDragTask *this,hknpSimulationThreadContext *
 // 143037F40  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/simulation/multithreaded/hknpapplydragtask.cpp:139)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-void __thiscall hknpApplyDragTask::process(hknpApplyDragTask *this,Input *param_1)
+void __thiscall hknpApplyDragTask::process(hknpApplyDragTask *this,Input *input)
 
 {
   hknpSimulationContext *this_00;
   hkMonitorStream *this_01;
-  hknpSimulationThreadContext *phVar1;
+  hknpSimulationThreadContext *threadContext;
   
-  this_01 = param_1->m_monitorStream;
+  this_01 = input->m_monitorStream;
   if (this_01 == (hkMonitorStream *)0x0) {
     this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_01 == (hkMonitorStream *)0x0) goto LAB_143037f83;
@@ -209,9 +209,9 @@ void __thiscall hknpApplyDragTask::process(hknpApplyDragTask *this,Input *param_
   hkMonitorStream::timerBegin(this_01,"TtDrag");
 LAB_143037f83:
   this_00 = (hknpSimulationContext *)this->_padding_;
-  phVar1 = hknpSimulationContext::allocateThreadContext(this_00);
-  process((hknpApplyDragTask *)&this[-1]._padding_,phVar1);
-  hknpSimulationContext::freeThreadContext(this_00,phVar1);
+  threadContext = hknpSimulationContext::allocateThreadContext(this_00);
+  process((hknpApplyDragTask *)&this[-1]._padding_,threadContext);
+  hknpSimulationContext::freeThreadContext(this_00,threadContext);
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
   }

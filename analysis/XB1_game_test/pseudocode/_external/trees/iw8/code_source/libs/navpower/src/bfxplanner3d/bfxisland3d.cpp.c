@@ -3,11 +3,11 @@
 // 142AAF070  Island3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxisland3d.cpp:57)
 // global MEM_BFXPLANNER3D 1564a52ec HighGlobal bfxMemTag (4)
 
-Island3D * __thiscall bfx::Island3D::Island3D(Island3D *this,int param_1,uint param_2)
+Island3D * __thiscall bfx::Island3D::Island3D(Island3D *this,int islandNum,uint volumeUsageFlags)
 
 {
-  this->m_islandNum = param_1;
-  this->m_volumeUsageFlags = param_2;
+  this->m_islandNum = islandNum;
+  this->m_volumeUsageFlags = volumeUsageFlags;
   this->m_searched = false;
   (this->m_connections).m_flags = MEM_BFXPLANNER3D & __MEM_TAG_MAX;
   (this->m_connections).m_data = (Island3DConnection *)0x0;
@@ -30,31 +30,31 @@ void __thiscall bfx::Island3D::~Island3D(Island3D *this)
 // 142AAF640  AddConnectionPairIfNeeded  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxisland3d.cpp:71)
 
 Island3DConnection * __thiscall
-bfx::Island3D::AddConnectionPairIfNeeded(Island3D *this,Island3D *param_1)
+bfx::Island3D::AddConnectionPairIfNeeded(Island3D *this,Island3D *pAdjIsland)
 
 {
   int *piVar1;
   int iVar2;
   Island3DConnection *pIVar3;
+  int size;
   int iVar4;
-  int iVar5;
   
   iVar2 = (this->m_connections).m_size;
-  iVar5 = 0;
+  iVar4 = 0;
   if (0 < iVar2) {
     pIVar3 = (this->m_connections).m_data;
     do {
-      if (pIVar3[iVar5].m_pAdjIsland == param_1) {
-        return pIVar3 + iVar5;
+      if (pIVar3[iVar4].m_pAdjIsland == pAdjIsland) {
+        return pIVar3 + iVar4;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < iVar2);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < iVar2);
   }
-  iVar5 = (this->m_connections).m_cap;
-  iVar4 = 1;
-  if (iVar5 == iVar2) {
-    iVar2 = iVar5 * 2;
-    if (iVar5 == 0) {
+  iVar4 = (this->m_connections).m_cap;
+  size = 1;
+  if (iVar4 == iVar2) {
+    iVar2 = iVar4 * 2;
+    if (iVar4 == 0) {
       iVar2 = 1;
     }
     Array<bfx::Island3DConnection>::expand_cap(&this->m_connections,iVar2);
@@ -64,24 +64,24 @@ bfx::Island3D::AddConnectionPairIfNeeded(Island3D *this,Island3D *param_1)
     pIVar3 = (this->m_connections).m_data + iVar2;
   }
   if (pIVar3 != (Island3DConnection *)0x0) {
-    pIVar3->m_pAdjIsland = param_1;
+    pIVar3->m_pAdjIsland = pAdjIsland;
   }
   piVar1 = &(this->m_connections).m_size;
   *piVar1 = *piVar1 + 1;
-  iVar5 = (param_1->m_connections).m_size;
-  iVar2 = (param_1->m_connections).m_cap;
-  if (iVar2 == iVar5) {
+  iVar4 = (pAdjIsland->m_connections).m_size;
+  iVar2 = (pAdjIsland->m_connections).m_cap;
+  if (iVar2 == iVar4) {
     if (iVar2 != 0) {
-      iVar4 = iVar2 * 2;
+      size = iVar2 * 2;
     }
-    Array<bfx::Island3DConnection>::expand_cap(&param_1->m_connections,iVar4);
-    iVar5 = (param_1->m_connections).m_size;
+    Array<bfx::Island3DConnection>::expand_cap(&pAdjIsland->m_connections,size);
+    iVar4 = (pAdjIsland->m_connections).m_size;
   }
-  pIVar3 = (param_1->m_connections).m_data + iVar5;
+  pIVar3 = (pAdjIsland->m_connections).m_data + iVar4;
   if (pIVar3 != (Island3DConnection *)0x0) {
     pIVar3->m_pAdjIsland = this;
   }
-  piVar1 = &(param_1->m_connections).m_size;
+  piVar1 = &(pAdjIsland->m_connections).m_size;
   *piVar1 = *piVar1 + 1;
   return (this->m_connections).m_data + ((this->m_connections).m_size + -1);
 }
@@ -89,7 +89,7 @@ bfx::Island3D::AddConnectionPairIfNeeded(Island3D *this,Island3D *param_1)
 
 // 142AB0020  RemoveConnection  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxisland3d.cpp:97)
 
-void __thiscall bfx::Island3D::RemoveConnection(Island3D *this,Island3D *param_1)
+void __thiscall bfx::Island3D::RemoveConnection(Island3D *this,Island3D *pAdjIsland)
 
 {
   int iVar1;
@@ -102,7 +102,7 @@ void __thiscall bfx::Island3D::RemoveConnection(Island3D *this,Island3D *param_1
   iVar1 = 0;
   if (0 < iVar3) {
     pIVar5 = (this->m_connections).m_data;
-    while (pIVar4 = pIVar5 + iVar1, pIVar5[iVar1].m_pAdjIsland != param_1) {
+    while (pIVar4 = pIVar5 + iVar1, pIVar5[iVar1].m_pAdjIsland != pAdjIsland) {
       iVar1 = iVar1 + 1;
       if (iVar3 <= iVar1) {
         return;
@@ -148,29 +148,29 @@ Island3DArray * __thiscall bfx::Island3DArray::Island3DArray(Island3DArray *this
 void __thiscall bfx::Island3DArray::~Island3DArray(Island3DArray *this)
 
 {
-  Island3D *pIVar1;
+  Island3D *ptr;
   MemoryManager *this_00;
+  int iVar1;
   int iVar2;
-  int iVar3;
   
-  iVar2 = 0;
+  iVar1 = 0;
   if (0 < (this->m_islands).m_size) {
     do {
-      pIVar1 = (this->m_islands).m_data[iVar2];
-      if (pIVar1 != (Island3D *)0x0) {
-        Array<bfx::Island3DConnection>::~Array<bfx::Island3DConnection>(&pIVar1->m_connections);
+      ptr = (this->m_islands).m_data[iVar1];
+      if (ptr != (Island3D *)0x0) {
+        Array<bfx::Island3DConnection>::~Array<bfx::Island3DConnection>(&ptr->m_connections);
         this_00 = g_pCurInstance->m_pMemoryManager;
         if (this_00->m_debugFlags == 0) {
           (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(this_00,pIVar1);
+          MemoryManager::Free(this_00,ptr);
         }
       }
-      iVar3 = iVar2 + 1;
-      (this->m_islands).m_data[iVar2] = (Island3D *)0x0;
-      iVar2 = iVar3;
-    } while (iVar3 < (this->m_islands).m_size);
+      iVar2 = iVar1 + 1;
+      (this->m_islands).m_data[iVar1] = (Island3D *)0x0;
+      iVar1 = iVar2;
+    } while (iVar2 < (this->m_islands).m_size);
   }
   Array<int>::~Array<int>(&this->m_unusedIslandIDs);
   Array<bfx::Island3D_*>::~Array<bfx::Island3D_*>(&this->m_islands);
@@ -180,11 +180,11 @@ void __thiscall bfx::Island3DArray::~Island3DArray(Island3DArray *this)
 
 // 142AAFEA0  GetIsland  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxisland3d.cpp:132)
 
-Island3D * __thiscall bfx::Island3DArray::GetIsland(Island3DArray *this,int param_1)
+Island3D * __thiscall bfx::Island3DArray::GetIsland(Island3DArray *this,int islandNum)
 
 {
-  if (param_1 < (this->m_islands).m_size) {
-    return (this->m_islands).m_data[param_1];
+  if (islandNum < (this->m_islands).m_size) {
+    return (this->m_islands).m_data[islandNum];
   }
   return (Island3D *)0x0;
 }
@@ -195,7 +195,7 @@ Island3D * __thiscall bfx::Island3DArray::GetIsland(Island3DArray *this,int para
 // global MEM_BFXPLANNER3D 1564a52ec HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-Island3D * __thiscall bfx::Island3DArray::CreateIsland(Island3DArray *this,uint param_1)
+Island3D * __thiscall bfx::Island3DArray::CreateIsland(Island3DArray *this,uint volumeUsageFlags)
 
 {
   Island3D **ppIVar1;
@@ -256,7 +256,7 @@ Island3D * __thiscall bfx::Island3DArray::CreateIsland(Island3DArray *this,uint 
   else {
     pIVar4->m_searched = false;
     pIVar4->m_islandNum = iVar5;
-    pIVar4->m_volumeUsageFlags = param_1;
+    pIVar4->m_volumeUsageFlags = volumeUsageFlags;
     bVar3 = MEM_BFXPLANNER3D & __MEM_TAG_MAX;
     (pIVar4->m_connections).m_data = (Island3DConnection *)0x0;
     (pIVar4->m_connections).m_size = 0;
@@ -272,81 +272,81 @@ Island3D * __thiscall bfx::Island3DArray::CreateIsland(Island3DArray *this,uint 
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Island3DArray::DestroyIsland(Island3DArray *this,int param_1)
+void __thiscall bfx::Island3DArray::DestroyIsland(Island3DArray *this,int islandNum)
 
 {
   int *piVar1;
+  Island3D *ptr;
   Island3D *pIVar2;
-  Island3D *pIVar3;
   MemoryManager *this_00;
-  int iVar4;
-  longlong lVar5;
-  int iVar6;
+  int iVar3;
+  longlong lVar4;
+  int iVar5;
+  Island3DConnection *pIVar6;
   Island3DConnection *pIVar7;
-  Island3DConnection *pIVar8;
-  int iVar9;
+  int iVar8;
   
-  if (((param_1 != -1) && (param_1 < (this->m_islands).m_size)) &&
-     (pIVar2 = (this->m_islands).m_data[param_1], pIVar2 != (Island3D *)0x0)) {
-    iVar9 = 0;
-    if (0 < (pIVar2->m_connections).m_size) {
+  if (((islandNum != -1) && (islandNum < (this->m_islands).m_size)) &&
+     (ptr = (this->m_islands).m_data[islandNum], ptr != (Island3D *)0x0)) {
+    iVar8 = 0;
+    if (0 < (ptr->m_connections).m_size) {
       do {
-        pIVar3 = (pIVar2->m_connections).m_data[iVar9].m_pAdjIsland;
-        iVar4 = 0;
-        iVar6 = (pIVar3->m_connections).m_size;
-        if (0 < iVar6) {
-          pIVar8 = (pIVar3->m_connections).m_data;
+        pIVar2 = (ptr->m_connections).m_data[iVar8].m_pAdjIsland;
+        iVar3 = 0;
+        iVar5 = (pIVar2->m_connections).m_size;
+        if (0 < iVar5) {
+          pIVar7 = (pIVar2->m_connections).m_data;
 LAB_142aafcc6:
-          pIVar7 = pIVar8 + iVar4;
-          if (pIVar8[iVar4].m_pAdjIsland != pIVar2) goto code_r0x000142aafcd3;
-          if (pIVar7 < pIVar8 + (iVar6 + -1)) {
-            lVar5 = ((ulonglong)((longlong)(pIVar8 + (iVar6 + -1)) + (-1 - (longlong)pIVar7)) >> 3)
+          pIVar6 = pIVar7 + iVar3;
+          if (pIVar7[iVar3].m_pAdjIsland != ptr) goto code_r0x000142aafcd3;
+          if (pIVar6 < pIVar7 + (iVar5 + -1)) {
+            lVar4 = ((ulonglong)((longlong)(pIVar7 + (iVar5 + -1)) + (-1 - (longlong)pIVar6)) >> 3)
                     + 1;
-            pIVar8 = pIVar7;
-            for (; pIVar7 = pIVar7 + 1, lVar5 != 0; lVar5 = lVar5 + -1) {
-              pIVar8->m_pAdjIsland = pIVar7->m_pAdjIsland;
-              pIVar8 = pIVar8 + 1;
+            pIVar7 = pIVar6;
+            for (; pIVar6 = pIVar6 + 1, lVar4 != 0; lVar4 = lVar4 + -1) {
+              pIVar7->m_pAdjIsland = pIVar6->m_pAdjIsland;
+              pIVar7 = pIVar7 + 1;
             }
-            iVar6 = (pIVar3->m_connections).m_size;
+            iVar5 = (pIVar2->m_connections).m_size;
           }
-          (pIVar3->m_connections).m_size = iVar6 + -1;
+          (pIVar2->m_connections).m_size = iVar5 + -1;
         }
 LAB_142aafd09:
-        iVar9 = iVar9 + 1;
-      } while (iVar9 < (pIVar2->m_connections).m_size);
+        iVar8 = iVar8 + 1;
+      } while (iVar8 < (ptr->m_connections).m_size);
     }
-    if (pIVar2 != (Island3D *)0x0) {
-      Array<bfx::Island3DConnection>::~Array<bfx::Island3DConnection>(&pIVar2->m_connections);
+    if (ptr != (Island3D *)0x0) {
+      Array<bfx::Island3DConnection>::~Array<bfx::Island3DConnection>(&ptr->m_connections);
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
         (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this_00,pIVar2);
+        MemoryManager::Free(this_00,ptr);
       }
     }
-    (this->m_islands).m_data[param_1] = (Island3D *)0x0;
-    iVar6 = (this->m_unusedIslandIDs).m_size;
-    iVar9 = (this->m_unusedIslandIDs).m_cap;
-    if (iVar9 == iVar6) {
-      iVar6 = iVar9 * 2;
-      if (iVar9 == 0) {
-        iVar6 = 1;
+    (this->m_islands).m_data[islandNum] = (Island3D *)0x0;
+    iVar5 = (this->m_unusedIslandIDs).m_size;
+    iVar8 = (this->m_unusedIslandIDs).m_cap;
+    if (iVar8 == iVar5) {
+      iVar5 = iVar8 * 2;
+      if (iVar8 == 0) {
+        iVar5 = 1;
       }
-      Array<int>::expand_cap(&this->m_unusedIslandIDs,iVar6);
-      iVar6 = (this->m_unusedIslandIDs).m_size;
+      Array<int>::expand_cap(&this->m_unusedIslandIDs,iVar5);
+      iVar5 = (this->m_unusedIslandIDs).m_size;
     }
-    piVar1 = (this->m_unusedIslandIDs).m_data + iVar6;
+    piVar1 = (this->m_unusedIslandIDs).m_data + iVar5;
     if (piVar1 != (int *)0x0) {
-      *piVar1 = param_1;
+      *piVar1 = islandNum;
     }
     piVar1 = &(this->m_unusedIslandIDs).m_size;
     *piVar1 = *piVar1 + 1;
   }
   return;
 code_r0x000142aafcd3:
-  iVar4 = iVar4 + 1;
-  if (iVar6 <= iVar4) goto LAB_142aafd09;
+  iVar3 = iVar3 + 1;
+  if (iVar5 <= iVar3) goto LAB_142aafd09;
   goto LAB_142aafcc6;
 }
 
@@ -389,7 +389,7 @@ Island3DSearchState * __thiscall bfx::Island3DGraph::InitializeIslandSearch(Isla
 
 // 142AB09E0  TerminateIslandSearch  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxisland3d.cpp:267)
 
-void __cdecl bfx::TerminateIslandSearch(Island3DSearchState *param_1)
+void __cdecl bfx::TerminateIslandSearch(Island3DSearchState *__formal)
 
 {
   return;
@@ -464,108 +464,108 @@ void __thiscall bfx::Island3DGraph::~Island3DGraph(Island3DGraph *this)
 // global MEM_BFXPLANNER3D 1564a52ec HighGlobal undefined1 (1)
 // global g_pCurInstance unique:100001e5 HighGlobal SystemInstance * (8)
 
-bool __thiscall bfx::Island3DGraph::CreateIsland(Island3DGraph *this,Volume *param_1)
+bool __thiscall bfx::Island3DGraph::CreateIsland(Island3DGraph *this,Volume *pStartVolume)
 
 {
   int iVar1;
   uint uVar2;
   int iVar3;
-  Volume *pVVar4;
+  Volume *vol;
   MemoryManager *this_00;
   Island3D *this_01;
-  Volume *pVVar5;
-  Volume **ppVVar6;
-  Island3D *this_02;
+  Volume *pVVar4;
+  Volume **ppVVar5;
+  Island3D *pAdjIsland;
+  int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
-  Volume **ppVVar10;
+  Volume **ptr;
   Array<bfx::Volume_*> local_58;
   
-  this_01 = Island3DArray::CreateIsland(&this->m_islandArray,param_1->m_volumeUsageFlags);
+  this_01 = Island3DArray::CreateIsland(&this->m_islandArray,pStartVolume->m_volumeUsageFlags);
   if (this_01 == (Island3D *)0x0) {
     return false;
   }
   iVar1 = this_01->m_islandNum;
-  uVar2 = param_1->m_volumeUsageFlags;
+  uVar2 = pStartVolume->m_volumeUsageFlags;
   local_58.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-  param_1->m_islandID = iVar1;
+  pStartVolume->m_islandID = iVar1;
   local_58.m_data = (Volume **)0x0;
   local_58.m_size = 0;
   local_58.m_cap = 0;
   Array<bfx::Volume_*>::expand_cap(&local_58,1);
   if (local_58.m_data + local_58.m_size != (Volume **)0x0) {
-    local_58.m_data[local_58.m_size] = param_1;
+    local_58.m_data[local_58.m_size] = pStartVolume;
   }
-  iVar9 = local_58.m_size + 1;
-  ppVVar10 = local_58.m_data;
-  iVar8 = local_58.m_cap;
+  iVar8 = local_58.m_size + 1;
+  ptr = local_58.m_data;
+  iVar7 = local_58.m_cap;
   do {
     do {
-      if (iVar9 == 0) {
-        if ((ppVVar10 != (Volume **)0x0) && ((local_58.m_flags >> 8 & 1) == 0)) {
+      if (iVar8 == 0) {
+        if ((ptr != (Volume **)0x0) && ((local_58.m_flags >> 8 & 1) == 0)) {
           this_00 = g_pCurInstance->m_pMemoryManager;
           if (this_00->m_debugFlags == 0) {
             (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             return true;
           }
-          MemoryManager::Free(this_00,ppVVar10);
+          MemoryManager::Free(this_00,ptr);
         }
         return true;
       }
-      iVar9 = iVar9 + -1;
-      iVar7 = 0;
-      pVVar4 = ppVVar10[iVar9];
-      local_58.m_size = iVar9;
-    } while ((pVVar4->m_portals).m_size < 1);
+      iVar8 = iVar8 + -1;
+      iVar6 = 0;
+      vol = ptr[iVar8];
+      local_58.m_size = iVar8;
+    } while ((vol->m_portals).m_size < 1);
     do {
-      pVVar5 = Portal::GetOtherVolume((pVVar4->m_portals).m_data[iVar7].m_pPortal,pVVar4);
-      if ((pVVar5->m_volumeUsageFlags == uVar2) &&
-         (pVVar5->m_pParentGraph == param_1->m_pParentGraph)) {
-        if (pVVar5->m_islandID == -1) {
-          pVVar5->m_islandID = iVar1;
-          if (iVar8 == iVar9) {
-            iVar9 = iVar8 * 2;
-            if (iVar8 == 0) {
-              iVar9 = 1;
+      pVVar4 = Portal::GetOtherVolume((vol->m_portals).m_data[iVar6].m_pPortal,vol);
+      if ((pVVar4->m_volumeUsageFlags == uVar2) &&
+         (pVVar4->m_pParentGraph == pStartVolume->m_pParentGraph)) {
+        if (pVVar4->m_islandID == -1) {
+          pVVar4->m_islandID = iVar1;
+          if (iVar7 == iVar8) {
+            iVar8 = iVar7 * 2;
+            if (iVar7 == 0) {
+              iVar8 = 1;
             }
-            Array<bfx::Volume_*>::expand_cap(&local_58,iVar9);
-            ppVVar6 = local_58.m_data + local_58.m_size;
-            ppVVar10 = local_58.m_data;
-            iVar8 = local_58.m_cap;
-            iVar9 = local_58.m_size;
-            if (ppVVar6 == (Volume **)0x0) {
-              iVar9 = local_58.m_size + 1;
-              local_58.m_size = iVar9;
+            Array<bfx::Volume_*>::expand_cap(&local_58,iVar8);
+            ppVVar5 = local_58.m_data + local_58.m_size;
+            ptr = local_58.m_data;
+            iVar7 = local_58.m_cap;
+            iVar8 = local_58.m_size;
+            if (ppVVar5 == (Volume **)0x0) {
+              iVar8 = local_58.m_size + 1;
+              local_58.m_size = iVar8;
               goto LAB_142aafb3e;
             }
 LAB_142aafafe:
-            *ppVVar6 = pVVar5;
+            *ppVVar5 = pVVar4;
           }
           else {
-            ppVVar6 = ppVVar10 + iVar9;
-            if (ppVVar6 != (Volume **)0x0) goto LAB_142aafafe;
+            ppVVar5 = ptr + iVar8;
+            if (ppVVar5 != (Volume **)0x0) goto LAB_142aafafe;
           }
-          iVar9 = iVar9 + 1;
-          local_58.m_size = iVar9;
+          iVar8 = iVar8 + 1;
+          local_58.m_size = iVar8;
         }
       }
       else {
-        iVar3 = pVVar5->m_islandID;
+        iVar3 = pVVar4->m_islandID;
         if (iVar3 != -1) {
           if (iVar3 < (this->m_islandArray).m_islands.m_size) {
-            this_02 = (this->m_islandArray).m_islands.m_data[iVar3];
+            pAdjIsland = (this->m_islandArray).m_islands.m_data[iVar3];
           }
           else {
-            this_02 = (Island3D *)0x0;
+            pAdjIsland = (Island3D *)0x0;
           }
-          Island3D::AddConnectionPairIfNeeded(this_01,this_02);
-          Island3D::AddConnectionPairIfNeeded(this_02,this_01);
+          Island3D::AddConnectionPairIfNeeded(this_01,pAdjIsland);
+          Island3D::AddConnectionPairIfNeeded(pAdjIsland,this_01);
         }
       }
 LAB_142aafb3e:
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < (pVVar4->m_portals).m_size);
+      iVar6 = iVar6 + 1;
+    } while (iVar6 < (vol->m_portals).m_size);
   } while( true );
 }
 
@@ -574,24 +574,24 @@ LAB_142aafb3e:
 
 void __thiscall
 bfx::Island3DGraph::ConnectIslandsFromAdjacentVolumes
-          (Island3DGraph *this,Volume *param_1,Volume *param_2)
+          (Island3DGraph *this,Volume *pVolume0,Volume *pVolume1)
 
 {
   int iVar1;
-  Island3D *pIVar2;
+  Island3D *pAdjIsland;
   Island3D *this_00;
   
-  pIVar2 = (Island3D *)0x0;
+  pAdjIsland = (Island3D *)0x0;
   iVar1 = (this->m_islandArray).m_islands.m_size;
-  this_00 = pIVar2;
-  if (param_1->m_islandID < iVar1) {
-    this_00 = (this->m_islandArray).m_islands.m_data[param_1->m_islandID];
+  this_00 = pAdjIsland;
+  if (pVolume0->m_islandID < iVar1) {
+    this_00 = (this->m_islandArray).m_islands.m_data[pVolume0->m_islandID];
   }
-  if (param_2->m_islandID < iVar1) {
-    pIVar2 = (this->m_islandArray).m_islands.m_data[param_2->m_islandID];
+  if (pVolume1->m_islandID < iVar1) {
+    pAdjIsland = (this->m_islandArray).m_islands.m_data[pVolume1->m_islandID];
   }
-  if ((this_00 != (Island3D *)0x0) && (pIVar2 != (Island3D *)0x0)) {
-    Island3D::AddConnectionPairIfNeeded(this_00,pIVar2);
+  if ((this_00 != (Island3D *)0x0) && (pAdjIsland != (Island3D *)0x0)) {
+    Island3D::AddConnectionPairIfNeeded(this_00,pAdjIsland);
     return;
   }
   return;
@@ -603,7 +603,7 @@ bfx::Island3DGraph::ConnectIslandsFromAdjacentVolumes
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Island3D_*>::expand_cap(Array<bfx::Island3D_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Island3D_*>::expand_cap(Array<bfx::Island3D_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -612,7 +612,7 @@ void __thiscall bfx::Array<bfx::Island3D_*>::expand_cap(Array<bfx::Island3D_*> *
   int iVar3;
   
   ppIVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppIVar2 = ppIVar1;
@@ -639,7 +639,7 @@ void __thiscall bfx::Array<bfx::Island3D_*>::expand_cap(Array<bfx::Island3D_*> *
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppIVar1;
   return;
 }
@@ -651,7 +651,7 @@ void __thiscall bfx::Array<bfx::Island3D_*>::expand_cap(Array<bfx::Island3D_*> *
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::Island3DConnection>::expand_cap(Array<bfx::Island3DConnection> *this,int param_1)
+bfx::Array<bfx::Island3DConnection>::expand_cap(Array<bfx::Island3DConnection> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -660,8 +660,8 @@ bfx::Array<bfx::Island3DConnection>::expand_cap(Array<bfx::Island3DConnection> *
   int iVar3;
   
   pIVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pIVar2 = pIVar1;
   if (0 < this->m_size) {
@@ -688,7 +688,7 @@ bfx::Array<bfx::Island3DConnection>::expand_cap(Array<bfx::Island3DConnection> *
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pIVar1;
   return;
 }
@@ -703,175 +703,176 @@ bfx::Array<bfx::Island3DConnection>::expand_cap(Array<bfx::Island3DConnection> *
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Island3DGraph::RemoveIsland(Island3DGraph *this,Volume *param_1,Array<bfx::Volume_*> *param_2)
+bfx::Island3DGraph::RemoveIsland
+          (Island3DGraph *this,Volume *pStartVolume,Array<bfx::Volume_*> *pVolumesTouchedOut)
 
 {
-  int iVar1;
+  int islandNum;
+  Volume *vol;
+  MemoryManager *pMVar1;
   Volume *pVVar2;
-  MemoryManager *pMVar3;
-  Volume *pVVar4;
-  Volume **ppVVar5;
-  Volume **ppVVar6;
-  int iVar7;
-  int iVar8;
-  ulonglong uVar9;
-  Volume **ppVVar10;
-  bfxMemTag bVar11;
-  uint uVar12;
-  int iVar13;
-  uint uVar14;
+  Volume **ppVVar3;
+  Volume **ppVVar4;
+  int iVar5;
+  int size;
+  ulonglong uVar6;
+  Volume **ptr;
+  bfxMemTag bVar7;
+  uint uVar8;
+  int iVar9;
+  uint uVar10;
   Array<bfx::Volume_*> local_58;
   
-  iVar1 = param_1->m_islandID;
+  islandNum = pStartVolume->m_islandID;
   local_58.m_data = (Volume **)0x0;
   local_58.m_size = 0;
   local_58.m_cap = 0;
   local_58.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-  param_1->m_islandID = -1;
-  if (param_2 != (Array<bfx::Volume_*> *)0x0) {
-    iVar7 = param_2->m_size;
-    iVar13 = param_2->m_cap;
-    if (iVar13 == iVar7) {
-      iVar7 = iVar13 * 2;
-      if (iVar13 == 0) {
-        iVar7 = 1;
+  pStartVolume->m_islandID = -1;
+  if (pVolumesTouchedOut != (Array<bfx::Volume_*> *)0x0) {
+    iVar5 = pVolumesTouchedOut->m_size;
+    iVar9 = pVolumesTouchedOut->m_cap;
+    if (iVar9 == iVar5) {
+      iVar5 = iVar9 * 2;
+      if (iVar9 == 0) {
+        iVar5 = 1;
       }
-      Array<bfx::Volume_*>::expand_cap(param_2,iVar7);
-      iVar7 = param_2->m_size;
-      ppVVar5 = param_2->m_data;
+      Array<bfx::Volume_*>::expand_cap(pVolumesTouchedOut,iVar5);
+      iVar5 = pVolumesTouchedOut->m_size;
+      ppVVar3 = pVolumesTouchedOut->m_data;
     }
     else {
-      ppVVar5 = param_2->m_data;
+      ppVVar3 = pVolumesTouchedOut->m_data;
     }
-    if (ppVVar5 + iVar7 != (Volume **)0x0) {
-      ppVVar5[iVar7] = param_1;
+    if (ppVVar3 + iVar5 != (Volume **)0x0) {
+      ppVVar3[iVar5] = pStartVolume;
     }
-    param_2->m_size = param_2->m_size + 1;
+    pVolumesTouchedOut->m_size = pVolumesTouchedOut->m_size + 1;
   }
   Array<bfx::Volume_*>::expand_cap(&local_58,1);
   if (local_58.m_data + local_58.m_size != (Volume **)0x0) {
-    local_58.m_data[local_58.m_size] = param_1;
+    local_58.m_data[local_58.m_size] = pStartVolume;
   }
-  uVar12 = local_58.m_size + 1;
-  ppVVar5 = local_58.m_data;
-  bVar11 = local_58.m_flags;
-  if (uVar12 != 0) {
-    uVar14 = local_58.m_cap;
+  uVar8 = local_58.m_size + 1;
+  ppVVar3 = local_58.m_data;
+  bVar7 = local_58.m_flags;
+  if (uVar8 != 0) {
+    uVar10 = local_58.m_cap;
     do {
-      uVar12 = uVar12 - 1;
-      iVar13 = 0;
-      pVVar2 = ppVVar5[(int)uVar12];
-      ppVVar10 = ppVVar5;
-      if (0 < (pVVar2->m_portals).m_size) {
+      uVar8 = uVar8 - 1;
+      iVar9 = 0;
+      vol = ppVVar3[(int)uVar8];
+      ptr = ppVVar3;
+      if (0 < (vol->m_portals).m_size) {
         do {
-          pVVar4 = Portal::GetOtherVolume((pVVar2->m_portals).m_data[iVar13].m_pPortal,pVVar2);
-          ppVVar5 = ppVVar10;
-          if (pVVar4->m_islandID == iVar1) {
-            pVVar4->m_islandID = -1;
-            if (param_2 != (Array<bfx::Volume_*> *)0x0) {
-              iVar7 = param_2->m_cap;
-              if (iVar7 == param_2->m_size) {
-                iVar8 = iVar7 * 2;
-                if (iVar7 == 0) {
-                  iVar8 = 1;
+          pVVar2 = Portal::GetOtherVolume((vol->m_portals).m_data[iVar9].m_pPortal,vol);
+          ppVVar3 = ptr;
+          if (pVVar2->m_islandID == islandNum) {
+            pVVar2->m_islandID = -1;
+            if (pVolumesTouchedOut != (Array<bfx::Volume_*> *)0x0) {
+              iVar5 = pVolumesTouchedOut->m_cap;
+              if (iVar5 == pVolumesTouchedOut->m_size) {
+                size = iVar5 * 2;
+                if (iVar5 == 0) {
+                  size = 1;
                 }
-                Array<bfx::Volume_*>::expand_cap(param_2,iVar8);
-                ppVVar6 = param_2->m_data + param_2->m_size;
+                Array<bfx::Volume_*>::expand_cap(pVolumesTouchedOut,size);
+                ppVVar4 = pVolumesTouchedOut->m_data + pVolumesTouchedOut->m_size;
               }
               else {
-                ppVVar6 = param_2->m_data + param_2->m_size;
+                ppVVar4 = pVolumesTouchedOut->m_data + pVolumesTouchedOut->m_size;
               }
-              if (ppVVar6 != (Volume **)0x0) {
-                *ppVVar6 = pVVar4;
+              if (ppVVar4 != (Volume **)0x0) {
+                *ppVVar4 = pVVar2;
               }
-              param_2->m_size = param_2->m_size + 1;
+              pVolumesTouchedOut->m_size = pVolumesTouchedOut->m_size + 1;
             }
-            if (uVar14 == uVar12) {
-              if (uVar14 == 0) {
-                ppVVar5 = MemoryManager::MallocWrapper
-                                    (g_pCurInstance->m_pMemoryManager,8,bVar11 & __MEM_TAG_MAX);
-                if (0 < (int)uVar12) {
-                  uVar9 = (ulonglong)uVar12;
-                  ppVVar6 = ppVVar5;
+            if (uVar10 == uVar8) {
+              if (uVar10 == 0) {
+                ppVVar3 = MemoryManager::MallocWrapper
+                                    (g_pCurInstance->m_pMemoryManager,8,bVar7 & __MEM_TAG_MAX);
+                if (0 < (int)uVar8) {
+                  uVar6 = (ulonglong)uVar8;
+                  ppVVar4 = ppVVar3;
                   do {
-                    if (ppVVar6 != (Volume **)0x0) {
-                      *ppVVar6 = *(Volume **)
-                                  (((longlong)ppVVar10 - (longlong)ppVVar5) + (longlong)ppVVar6);
+                    if (ppVVar4 != (Volume **)0x0) {
+                      *ppVVar4 = *(Volume **)
+                                  (((longlong)ptr - (longlong)ppVVar3) + (longlong)ppVVar4);
                     }
-                    ppVVar6 = ppVVar6 + 1;
-                    uVar9 = uVar9 - 1;
-                  } while (uVar9 != 0);
+                    ppVVar4 = ppVVar4 + 1;
+                    uVar6 = uVar6 - 1;
+                  } while (uVar6 != 0);
                 }
-                if (ppVVar10 != (Volume **)0x0) {
-                  if ((bVar11 >> 8 & 1) == 0) {
-                    pMVar3 = g_pCurInstance->m_pMemoryManager;
-                    if (pMVar3->m_debugFlags == 0) {
-                      (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
+                if (ptr != (Volume **)0x0) {
+                  if ((bVar7 >> 8 & 1) == 0) {
+                    pMVar1 = g_pCurInstance->m_pMemoryManager;
+                    if (pMVar1->m_debugFlags == 0) {
+                      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
                     }
                     else {
-                      MemoryManager::Free(pMVar3,ppVVar10);
+                      MemoryManager::Free(pMVar1,ptr);
                     }
                   }
                   else {
-                    bVar11 = bVar11 & 0xfffffeff;
+                    bVar7 = bVar7 & 0xfffffeff;
                   }
                 }
-                uVar14 = 1;
+                uVar10 = 1;
               }
               else {
-                uVar14 = uVar14 * 2;
-                ppVVar5 = MemoryManager::MallocWrapper
-                                    (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar14 << 3,
-                                     bVar11 & __MEM_TAG_MAX);
-                if (0 < (int)uVar12) {
-                  uVar9 = (ulonglong)uVar12;
-                  ppVVar6 = ppVVar5;
+                uVar10 = uVar10 * 2;
+                ppVVar3 = MemoryManager::MallocWrapper
+                                    (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar10 << 3,
+                                     bVar7 & __MEM_TAG_MAX);
+                if (0 < (int)uVar8) {
+                  uVar6 = (ulonglong)uVar8;
+                  ppVVar4 = ppVVar3;
                   do {
-                    if (ppVVar6 != (Volume **)0x0) {
-                      *ppVVar6 = *(Volume **)
-                                  (((longlong)ppVVar10 - (longlong)ppVVar5) + (longlong)ppVVar6);
+                    if (ppVVar4 != (Volume **)0x0) {
+                      *ppVVar4 = *(Volume **)
+                                  (((longlong)ptr - (longlong)ppVVar3) + (longlong)ppVVar4);
                     }
-                    ppVVar6 = ppVVar6 + 1;
-                    uVar9 = uVar9 - 1;
-                  } while (uVar9 != 0);
+                    ppVVar4 = ppVVar4 + 1;
+                    uVar6 = uVar6 - 1;
+                  } while (uVar6 != 0);
                 }
-                if (ppVVar10 != (Volume **)0x0) {
-                  if ((bVar11 >> 8 & 1) == 0) {
-                    pMVar3 = g_pCurInstance->m_pMemoryManager;
-                    if (pMVar3->m_debugFlags == 0) {
-                      (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
+                if (ptr != (Volume **)0x0) {
+                  if ((bVar7 >> 8 & 1) == 0) {
+                    pMVar1 = g_pCurInstance->m_pMemoryManager;
+                    if (pMVar1->m_debugFlags == 0) {
+                      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
                     }
                     else {
-                      MemoryManager::Free(pMVar3,ppVVar10);
+                      MemoryManager::Free(pMVar1,ptr);
                     }
                   }
                   else {
-                    bVar11 = bVar11 & 0xfffffeff;
+                    bVar7 = bVar7 & 0xfffffeff;
                   }
                 }
               }
             }
-            if (ppVVar5 + (int)uVar12 != (Volume **)0x0) {
-              ppVVar5[(int)uVar12] = pVVar4;
+            if (ppVVar3 + (int)uVar8 != (Volume **)0x0) {
+              ppVVar3[(int)uVar8] = pVVar2;
             }
-            uVar12 = uVar12 + 1;
+            uVar8 = uVar8 + 1;
           }
-          iVar13 = iVar13 + 1;
-          ppVVar10 = ppVVar5;
-        } while (iVar13 < (pVVar2->m_portals).m_size);
+          iVar9 = iVar9 + 1;
+          ptr = ppVVar3;
+        } while (iVar9 < (vol->m_portals).m_size);
       }
-    } while (uVar12 != 0);
+    } while (uVar8 != 0);
   }
-  Island3DArray::DestroyIsland(&this->m_islandArray,iVar1);
-  if ((ppVVar5 != (Volume **)0x0) && ((bVar11 >> 8 & 1) == 0)) {
-    pMVar3 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar3->m_debugFlags == 0) {
+  Island3DArray::DestroyIsland(&this->m_islandArray,islandNum);
+  if ((ppVVar3 != (Volume **)0x0) && ((bVar7 >> 8 & 1) == 0)) {
+    pMVar1 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar1->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142ab03f2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
+      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(pMVar3,ppVVar5);
+    MemoryManager::Free(pMVar1,ppVVar3);
   }
   return;
 }
@@ -879,10 +880,10 @@ bfx::Island3DGraph::RemoveIsland(Island3DGraph *this,Volume *param_1,Array<bfx::
 
 // 142AB0E00  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Island3D_*>::shrink(Array<bfx::Island3D_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::Island3D_*>::shrink(Array<bfx::Island3D_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -890,10 +891,10 @@ void __thiscall bfx::Array<bfx::Island3D_*>::shrink(Array<bfx::Island3D_*> *this
 // 142AB0E10  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::Island3DConnection>::shrink(Array<bfx::Island3DConnection> *this,int param_1)
+bfx::Array<bfx::Island3DConnection>::shrink(Array<bfx::Island3DConnection> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -902,18 +903,17 @@ bfx::Array<bfx::Island3DConnection>::shrink(Array<bfx::Island3DConnection> *this
 
 void __thiscall
 bfx::Array<bfx::Island3DConnection>::erase
-          (Array<bfx::Island3DConnection> *this,Island3DConnection *param_1)
+          (Array<bfx::Island3DConnection> *this,Island3DConnection *ptr)
 
 {
   longlong lVar1;
   Island3DConnection *pIVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    pIVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      pIVar2->m_pAdjIsland = param_1->m_pAdjIsland;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    pIVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      pIVar2->m_pAdjIsland = ptr->m_pAdjIsland;
       pIVar2 = pIVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -929,16 +929,16 @@ bfx::Array<bfx::Island3DConnection>::erase
 // global MEM_BFXPLANNER3D 1564a52ec HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-VRT * __thiscall bfx::VRT::VRT(VRT *this,int param_1)
+VRT * __thiscall bfx::VRT::VRT(VRT *this,int islandCapacity)
 
 {
   int iVar1;
   uint *_Dst;
   
   _Dst = this->m_defaultStorage;
-  this->m_islandCapacity = param_1;
+  this->m_islandCapacity = islandCapacity;
   this->m_pReachabilityBits = _Dst;
-  iVar1 = ((int)(param_1 + 0x1f + (param_1 + 0x1f >> 0x1f & 0x1fU)) >> 5) * 4;
+  iVar1 = ((int)(islandCapacity + 0x1f + (islandCapacity + 0x1f >> 0x1f & 0x1fU)) >> 5) * 4;
   if (iVar1 < 0x41) {
     _Dst = MemoryManager::MallocWrapper
                      (g_pCurInstance->m_pMemoryManager,(longlong)iVar1,MEM_BFXPLANNER3D);
@@ -983,7 +983,8 @@ void __thiscall bfx::VRT::~VRT(VRT *this)
 
 bool __thiscall
 bfx::Island3DGraph::Search
-          (Island3DGraph *this,Island3D *param_1,Island3D *param_2,Path3DSpec *param_3,VRT *param_4)
+          (Island3DGraph *this,Island3D *pStartingIsland,Island3D *pEndingIsland,
+          Path3DSpec *pathSpec,VRT *pVRTOut)
 
 {
   uint *puVar1;
@@ -1065,18 +1066,18 @@ bfx::Island3DGraph::Search
   }
   (pPVar7->m_data).m_pUnused = (Node *)pBVar8->m_pNext;
   if (pBVar8 != (BlockHeader *)0x0) {
-    pBVar8->m_pNext = (BlockHeader *)param_1;
+    pBVar8->m_pNext = (BlockHeader *)pStartingIsland;
   }
   pBVar8[1].m_pNext = pBVar16;
   pBVar8[2].m_pNext = pBVar16[2].m_pNext;
   pBVar16[2].m_pNext[1].m_pNext = pBVar8;
   pBVar16[2].m_pNext = pBVar8;
-  param_1->m_searched = true;
-  if (param_4 != (VRT *)0x0) {
-    uVar12 = param_1->m_islandNum >> 0x1f & 0x1f;
-    iVar5 = param_1->m_islandNum + uVar12;
-    param_4->m_pReachabilityBits[iVar5 >> 5] =
-         param_4->m_pReachabilityBits[iVar5 >> 5] |
+  pStartingIsland->m_searched = true;
+  if (pVRTOut != (VRT *)0x0) {
+    uVar12 = pStartingIsland->m_islandNum >> 0x1f & 0x1f;
+    iVar5 = pStartingIsland->m_islandNum + uVar12;
+    pVRTOut->m_pReachabilityBits[iVar5 >> 5] =
+         pVRTOut->m_pReachabilityBits[iVar5 >> 5] |
          1 << (((byte)iVar5 & 0x1f) - (char)uVar12 & 0x1f);
   }
   pBVar8 = pBVar16[1].m_pNext;
@@ -1115,7 +1116,7 @@ bfx::Island3DGraph::Search
         do {
           pIVar4 = (pIVar3->m_connections).m_data[iVar5].m_pAdjIsland;
           if ((pIVar4->m_searched == false) &&
-             ((param_3->m_volumeUsageFlags & pIVar4->m_volumeUsageFlags) != 0)) {
+             ((pathSpec->m_volumeUsageFlags & pIVar4->m_volumeUsageFlags) != 0)) {
             pIVar4->m_searched = true;
             pBVar8 = (BlockHeader *)(pPVar7->m_data).m_pUnused;
             if (pBVar8 == (BlockHeader *)0x0) {
@@ -1136,17 +1137,17 @@ bfx::Island3DGraph::Search
             pBVar8[2].m_pNext = pBVar16[2].m_pNext;
             pBVar16[2].m_pNext[1].m_pNext = pBVar8;
             pBVar16[2].m_pNext = pBVar8;
-            if (param_4 != (VRT *)0x0) {
+            if (pVRTOut != (VRT *)0x0) {
               iVar6 = pIVar4->m_islandNum;
               bVar10 = (byte)iVar6 & 0x1f;
               if (iVar6 < 0) {
                 iVar6 = iVar6 + 0x1f;
                 bVar10 = bVar10 - 0x20;
               }
-              param_4->m_pReachabilityBits[iVar6 >> 5] =
-                   param_4->m_pReachabilityBits[iVar6 >> 5] | 1 << (bVar10 & 0x1f);
+              pVRTOut->m_pReachabilityBits[iVar6 >> 5] =
+                   pVRTOut->m_pReachabilityBits[iVar6 >> 5] | 1 << (bVar10 & 0x1f);
             }
-            if ((param_2 != (Island3D *)0x0) && (pIVar4 == param_2)) {
+            if ((pEndingIsland != (Island3D *)0x0) && (pIVar4 == pEndingIsland)) {
               bVar15 = true;
               break;
             }
@@ -1266,38 +1267,38 @@ bfx::Array<bfx::Island3DConnection>::~Array<bfx::Island3DConnection>
 
 bool __thiscall
 bfx::Island3DGraph::IsReachable
-          (Island3DGraph *this,Volume *param_1,Volume *param_2,Path3DSpec *param_3)
+          (Island3DGraph *this,Volume *pStartVolume,Volume *pEndVolume,Path3DSpec *pathSpec)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   bool bVar4;
-  Island3D *pIVar5;
-  Island3D *pIVar6;
+  Island3D *pEndingIsland;
+  Island3D *pStartingIsland;
   
-  iVar1 = param_1->m_islandID;
+  iVar1 = pStartVolume->m_islandID;
   if (iVar1 != -1) {
-    iVar2 = param_2->m_islandID;
+    iVar2 = pEndVolume->m_islandID;
     if (iVar2 != -1) {
       if (iVar1 == iVar2) {
         return true;
       }
       iVar3 = (this->m_islandArray).m_islands.m_size;
       if (iVar1 < iVar3) {
-        pIVar6 = (this->m_islandArray).m_islands.m_data[iVar1];
+        pStartingIsland = (this->m_islandArray).m_islands.m_data[iVar1];
       }
       else {
-        pIVar6 = (Island3D *)0x0;
+        pStartingIsland = (Island3D *)0x0;
       }
       if (iVar2 < iVar3) {
-        pIVar5 = (this->m_islandArray).m_islands.m_data[iVar2];
+        pEndingIsland = (this->m_islandArray).m_islands.m_data[iVar2];
       }
       else {
-        pIVar5 = (Island3D *)0x0;
+        pEndingIsland = (Island3D *)0x0;
       }
-      if ((pIVar6 != (Island3D *)0x0) && (pIVar5 != (Island3D *)0x0)) {
-        bVar4 = Search(this,pIVar6,pIVar5,param_3,(VRT *)0x0);
+      if ((pStartingIsland != (Island3D *)0x0) && (pEndingIsland != (Island3D *)0x0)) {
+        bVar4 = Search(this,pStartingIsland,pEndingIsland,pathSpec,(VRT *)0x0);
         return bVar4;
       }
     }
@@ -1309,16 +1310,18 @@ bfx::Island3DGraph::IsReachable
 // 142AAF760  BuildVRT  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxisland3d.cpp:516)
 
 void __thiscall
-bfx::Island3DGraph::BuildVRT(Island3DGraph *this,Volume *param_1,Path3DSpec *param_2,VRT *param_3)
+bfx::Island3DGraph::BuildVRT
+          (Island3DGraph *this,Volume *pStartVolume,Path3DSpec *pathSpec,VRT *vrtOut)
 
 {
   int iVar1;
-  Island3D *pIVar2;
+  Island3D *pStartingIsland;
   
-  iVar1 = param_1->m_islandID;
+  iVar1 = pStartVolume->m_islandID;
   if (((iVar1 != -1) && (iVar1 < (this->m_islandArray).m_islands.m_size)) &&
-     (pIVar2 = (this->m_islandArray).m_islands.m_data[iVar1], pIVar2 != (Island3D *)0x0)) {
-    Search(this,pIVar2,(Island3D *)0x0,param_2,param_3);
+     (pStartingIsland = (this->m_islandArray).m_islands.m_data[iVar1],
+     pStartingIsland != (Island3D *)0x0)) {
+    Search(this,pStartingIsland,(Island3D *)0x0,pathSpec,vrtOut);
   }
   return;
 }
@@ -1335,22 +1338,21 @@ void __thiscall bfx::Island3DGraph::Validate(Island3DGraph *this)
 
 // 142AB0CE0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::Island3D_*>::push_back(Array<bfx::Island3D_*> *this,Island3D **param_1)
+void __thiscall bfx::Array<bfx::Island3D_*>::push_back(Array<bfx::Island3D_*> *this,Island3D **val)
 
 {
   int iVar1;
   Island3D *pIVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pIVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pIVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (Island3D **)0x0) {
       this->m_data[this->m_size] = pIVar2;
     }
@@ -1358,7 +1360,7 @@ bfx::Array<bfx::Island3D_*>::push_back(Array<bfx::Island3D_*> *this,Island3D **p
     return;
   }
   if (this->m_data + this->m_size != (Island3D **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1369,21 +1371,21 @@ bfx::Array<bfx::Island3D_*>::push_back(Array<bfx::Island3D_*> *this,Island3D **p
 
 void __thiscall
 bfx::Array<bfx::Island3DConnection>::push_back
-          (Array<bfx::Island3DConnection> *this,Island3DConnection *param_1)
+          (Array<bfx::Island3DConnection> *this,Island3DConnection *val)
 
 {
   int iVar1;
   Island3D *pIVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pIVar2 = param_1->m_pAdjIsland;
-    iVar3 = iVar1 * 2;
+    pIVar2 = val->m_pAdjIsland;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (Island3DConnection *)0x0) {
       this->m_data[this->m_size].m_pAdjIsland = pIVar2;
     }
@@ -1391,7 +1393,7 @@ bfx::Array<bfx::Island3DConnection>::push_back
     return;
   }
   if (this->m_data + this->m_size != (Island3DConnection *)0x0) {
-    this->m_data[this->m_size].m_pAdjIsland = param_1->m_pAdjIsland;
+    this->m_data[this->m_size].m_pAdjIsland = val->m_pAdjIsland;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1484,7 +1486,7 @@ void __thiscall bfx::List<bfx::Island3D_*>::Init(List<bfx::Island3D_*> *this)
 
 List<bfx::Island3D_*> * __thiscall
 bfx::List<bfx::Island3D_*>::List<bfx::Island3D_*>
-          (List<bfx::Island3D_*> *this,uint param_1,bfxMemTag param_2)
+          (List<bfx::Island3D_*> *this,uint numNodesPerPoolBlock,bfxMemTag memTag)
 
 {
   uint *puVar1;
@@ -1514,7 +1516,7 @@ bfx::List<bfx::Island3D_*>::List<bfx::Island3D_*>
     }
   }
   else {
-    pPVar2 = Pool::Pool(this_01,0x18,param_1,param_2);
+    pPVar2 = Pool::Pool(this_01,0x18,numNodesPerPoolBlock,memTag);
   }
   this->m_pPool = pPVar2;
   (this->m_poolAutoPtr).m_data = pPVar2;
@@ -1581,7 +1583,7 @@ void __thiscall bfx::List<bfx::Island3D_*>::~List<bfx::Island3D_*>(List<bfx::Isl
 // 142AB0C40  insert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1285)
 
 void __thiscall
-bfx::List<bfx::Island3D_*>::insert(List<bfx::Island3D_*> *this,Node *param_1,Island3D **param_2)
+bfx::List<bfx::Island3D_*>::insert(List<bfx::Island3D_*> *this,Node *pNode,Island3D **val)
 
 {
   uint *puVar1;
@@ -1603,12 +1605,12 @@ bfx::List<bfx::Island3D_*>::insert(List<bfx::Island3D_*> *this,Node *param_1,Isl
   }
   (pPVar2->m_data).m_pUnused = (Node *)pNVar4->m_val;
   if (pNVar4 != (Node *)0x0) {
-    pNVar4->m_val = *param_2;
+    pNVar4->m_val = *val;
   }
-  pNVar4->m_pNext = param_1;
-  pNVar4->m_pPrev = param_1->m_pPrev;
-  param_1->m_pPrev->m_pNext = pNVar4;
-  param_1->m_pPrev = pNVar4;
+  pNVar4->m_pNext = pNode;
+  pNVar4->m_pPrev = pNode->m_pPrev;
+  pNode->m_pPrev->m_pNext = pNVar4;
+  pNode->m_pPrev = pNVar4;
   return;
 }
 

@@ -14,10 +14,10 @@ xbox::services::marketplace::catalog_total::catalog_total(catalog_total *this)
 // 1434ABC30  catalog_total  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/services/marketplace/catalog_total.cpp:18)
 
 catalog_total * __thiscall
-xbox::services::marketplace::catalog_total::catalog_total(catalog_total *this,uint param_1)
+xbox::services::marketplace::catalog_total::catalog_total(catalog_total *this,uint total)
 
 {
-  this->m_total = param_1;
+  this->m_total = total;
   return this;
 }
 
@@ -47,8 +47,8 @@ xbox::services::marketplace::catalog_total::_Deserialize
   int iVar3;
   uint uVar4;
   error_category *peVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   undefined1 auStackY_98 [32];
   error_code local_68;
   xbox_live_result<xbox::services::marketplace::catalog_total> *local_58;
@@ -94,18 +94,18 @@ xbox::services::marketplace::catalog_total::_Deserialize
               (&local_48,L"Count",5);
     uVar4 = utils::extract_json_int(param_1,&local_48,&local_68,true,0);
     if (7 < (ulonglong)local_48._24_8_) {
-      uVar7 = local_48._24_8_ * 2 + 2;
+      size = local_48._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_48._2_6_,CONCAT11(local_48._1_1_,local_48._0_1_));
-      pvVar6 = pvVar1;
-      if (0xfff < uVar7) {
-        uVar7 = local_48._24_8_ * 2 + 0x29;
-        pvVar6 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar6))) {
+      ptr = pvVar1;
+      if (0xfff < size) {
+        size = local_48._24_8_ * 2 + 0x29;
+        ptr = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(ptr,size);
     }
     (__return_storage_ptr__->m_payload).m_total = uVar4;
     *(ulonglong *)&__return_storage_ptr__->m_errorCode = CONCAT44(local_68._4_4_,local_68._Myval);
@@ -149,9 +149,9 @@ xbox_live_result<xbox::services::marketplace::catalog_total>
 xbox_live_result<xbox::services::marketplace::catalog_total> * __thiscall
 xbox::services::xbox_live_result<xbox::services::marketplace::catalog_total>::
 xbox_live_result<xbox::services::marketplace::catalog_total>
-          (xbox_live_result<xbox::services::marketplace::catalog_total> *this,catalog_total param_1,
-          error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          (xbox_live_result<xbox::services::marketplace::catalog_total> *this,catalog_total payload,
+          error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -161,45 +161,45 @@ xbox_live_result<xbox::services::marketplace::catalog_total>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
-  (this->m_payload).m_total = param_1.m_total;
+  (this->m_payload).m_total = payload.m_total;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

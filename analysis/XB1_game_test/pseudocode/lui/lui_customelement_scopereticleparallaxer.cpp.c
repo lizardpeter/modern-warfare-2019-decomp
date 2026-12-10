@@ -31,8 +31,8 @@
 
 void __cdecl
 LUIElement_ScopeReticleParallaxer_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   float *pfVar1;
@@ -40,13 +40,13 @@ LUIElement_ScopeReticleParallaxer_Layout
   float fVar3;
   float fVar4;
   
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pfVar1 = param_2->customElementData;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  pfVar1 = element->customElementData;
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -54,7 +54,7 @@ LUIElement_ScopeReticleParallaxer_Layout
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -68,9 +68,9 @@ LUIElement_ScopeReticleParallaxer_Layout
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  fVar3 = (param_2->right - param_2->left) * 0.2;
-  pcVar2 = cg_t::ms_cgArray[(int)param_1];
-  fVar4 = (param_2->bottom - param_2->top) * 0.2;
+  fVar3 = (element->right - element->left) * 0.2;
+  pcVar2 = cg_t::ms_cgArray[(int)localClientNum];
+  fVar4 = (element->bottom - element->top) * 0.2;
   fVar3 = I_fclamp((pcVar2->predictedViewState).weapMoveState.swayAngles.v[1] * *pfVar1,-fVar3,fVar3
                   );
   fVar4 = I_fclamp((pcVar2->predictedViewState).weapMoveState.swayAngles.v[0] * pfVar1[1],-fVar4,
@@ -78,9 +78,9 @@ LUIElement_ScopeReticleParallaxer_Layout
   if ((fVar3 != pfVar1[2]) || (fVar4 != pfVar1[3])) {
     pfVar1[2] = fVar3;
     pfVar1[3] = fVar4;
-    param_2->layoutCached = false;
+    element->layoutCached = false;
   }
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
   return;
 }
 
@@ -112,15 +112,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 LUIElement_ScopeReticleParallaxer_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   float fVar1;
   float fVar2;
   bool bVar3;
-  float fVar4;
-  float fVar5;
+  float uMin;
+  float uMax;
   undefined1 auStackY_f8 [32];
   vec4_t local_a8;
   vec4_t local_98;
@@ -139,21 +139,21 @@ LUIElement_ScopeReticleParallaxer_Render
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_a8.v[0] = param_5;
-  local_a8.v[2] = param_7;
-  local_a8.v[1] = param_6;
-  local_a8.v[3] = param_4;
+  local_a8.v[0] = red;
+  local_a8.v[2] = blue;
+  local_a8.v[1] = green;
+  local_a8.v[3] = alpha;
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->top,param_2->right,param_2->bottom,(vec4_t (*) [4])&local_98);
-  if (param_2->customElementData == (void *)0x0) {
+            (element->left,element->top,element->right,element->bottom,(vec4_t (*) [4])&local_98);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  fVar5 = 1.0;
-  fVar4 = 0.0;
-  fVar1 = *(float *)((longlong)param_2->customElementData + 8);
-  fVar2 = *(float *)((longlong)param_2->customElementData + 0xc);
+  uMax = 1.0;
+  uMin = 0.0;
+  fVar1 = *(float *)((longlong)element->customElementData + 8);
+  fVar2 = *(float *)((longlong)element->customElementData + 0xc);
   local_98.v[0] = local_98.v[0] - fVar1;
   local_98.v[1] = fVar2 + local_98.v[1];
   local_88 = local_88 - fVar1;
@@ -170,15 +170,15 @@ LUIElement_ScopeReticleParallaxer_Render
   local_6c = 0x3f800000;
   local_60 = 0;
   local_5c = 0x3f800000;
-  bVar3 = LUIElement_IsImageLike(param_2);
+  bVar3 = LUIElement_IsImageLike(element);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_scopereticleparallaxer.cpp"
                        ,0x40,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,(vec4_t (*) [4])&local_98,fVar4,fVar4,fVar5,fVar5,&local_a8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,(vec4_t (*) [4])&local_98,uMin,uMin,uMax,uMax,&local_a8,
+             (element->field36_0x110).imageData.image);
   return;
 }
 
@@ -194,28 +194,28 @@ LUIElement_ScopeReticleParallaxer_Render
 
 LUIScopeReticleParallaxerData * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUIScopeReticleParallaxerData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIScopeReticleParallaxerData *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,0x10);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,0x10);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   pLVar2->horSkewFactor = 0.0;
   pLVar2->vertSkewFactor = 0.0;
   pLVar2->xAdjustment = 0.0;
@@ -233,39 +233,39 @@ LUI_LUIElement_AllocateCustomElementData<LUIScopeReticleParallaxerData>
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScopeReticleParallaxer_SetHorSkewFactor(lua_State *param_1)
+int __cdecl LUIElement_ScopeReticleParallaxer_SetHorSkewFactor(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIScopeReticleParallaxerData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIScopeReticleParallaxerData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleParallaxerData>
-                                 (pLVar2,param_1);
-              pLVar3->horSkewFactor = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleParallaxerData>
+                                 (element,luaVM);
+              pLVar2->horSkewFactor = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -274,7 +274,7 @@ int __cdecl LUIElement_ScopeReticleParallaxer_SetHorSkewFactor(lua_State *param_
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetHorSkewFactor( skewFactor )");
+  luaL_error(luaVM,"USAGE: element:SetHorSkewFactor( skewFactor )");
 }
 
 
@@ -289,15 +289,15 @@ int __cdecl LUIElement_ScopeReticleParallaxer_SetHorSkewFactor(lua_State *param_
 
 LUIScopeReticleParallaxerData * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleParallaxerData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -310,39 +310,39 @@ LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleParallaxerData>
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_ScopeReticleParallaxer_SetVertSkewFactor(lua_State *param_1)
+int __cdecl LUIElement_ScopeReticleParallaxer_SetVertSkewFactor(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIScopeReticleParallaxerData *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUIScopeReticleParallaxerData *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleParallaxerData>
-                                 (pLVar2,param_1);
-              pLVar3->vertSkewFactor = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleParallaxerData>
+                                 (element,luaVM);
+              pLVar2->vertSkewFactor = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -351,7 +351,7 @@ int __cdecl LUIElement_ScopeReticleParallaxer_SetVertSkewFactor(lua_State *param
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetVertSkewFactor( skewFactor )");
+  luaL_error(luaVM,"USAGE: element:SetVertSkewFactor( skewFactor )");
 }
 
 
@@ -370,18 +370,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupScopeReticleParal
 
 // 1425FC1A0  LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer  (lui/lui_customelement_scopereticleparallaxer.cpp:114)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -398,77 +398,77 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer(lua_State *param_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleParallaxer_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  float *pfVar4;
-  float fVar5;
+  LUIElement *element;
+  float *pfVar3;
+  float fVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  pfVar4 = lua_newuserdata(param_1,0x10);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pfVar3 = lua_newuserdata(luaVM,0x10);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = pfVar4;
-  pfVar4[0] = 0.0;
-  pfVar4[1] = 0.0;
-  pfVar4[2] = 0.0;
-  pfVar4[3] = 0.0;
-  lua_getfield(param_1,2,"horSkewFactor");
-  iVar2 = lua_isnumber(param_1,-1);
+  element->customElementData = pfVar3;
+  pfVar3[0] = 0.0;
+  pfVar3[1] = 0.0;
+  pfVar3[2] = 0.0;
+  pfVar3[3] = 0.0;
+  lua_getfield(luaVM,2,"horSkewFactor");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar5 = 150.0;
+    fVar4 = 150.0;
   }
   else {
-    fVar5 = lui_tonumber32(param_1,-1);
+    fVar4 = lui_tonumber32(luaVM,-1);
   }
-  *pfVar4 = fVar5;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"vertSkewFactor");
-  iVar2 = lua_isnumber(param_1,-1);
+  *pfVar3 = fVar4;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"vertSkewFactor");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar5 = 200.0;
+    fVar4 = 200.0;
   }
   else {
-    fVar5 = lui_tonumber32(param_1,-1);
+    fVar4 = lui_tonumber32(luaVM,-1);
   }
-  pfVar4[1] = fVar5;
-  lua_settop(param_1,-2);
-  pfVar4[2] = 0.0;
-  pfVar4[3] = 0.0;
-  pLVar3->layoutFunction = LUIElement_ScopeReticleParallaxer_Layout;
-  pLVar3->renderFunction = LUIElement_ScopeReticleParallaxer_Render;
-  pLVar3->usageFlags = pLVar3->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  LUI_LUIElement_RegisterMethods(pLVar3,param_1,s_scopeReticleParallaxerMethods);
+  pfVar3[1] = fVar4;
+  lua_settop(luaVM,-2);
+  pfVar3[2] = 0.0;
+  pfVar3[3] = 0.0;
+  element->layoutFunction = LUIElement_ScopeReticleParallaxer_Layout;
+  element->renderFunction = LUIElement_ScopeReticleParallaxer_Render;
+  element->usageFlags = element->usageFlags | RUN_LAYOUT_EVERY_FRAME;
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_scopeReticleParallaxerMethods);
   return 0;
 }
 

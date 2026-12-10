@@ -16,7 +16,8 @@ hclContactPointSet * __thiscall hclContactPointSet::hclContactPointSet(hclContac
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-hclContactPointSet::apply(hclContactPointSet *this,hclSimClothInstance *param_1,float param_2)
+hclContactPointSet::apply
+          (hclContactPointSet *this,hclSimClothInstance *simClothInstance,float timeStep)
 
 {
   float *pfVar1;
@@ -46,7 +47,7 @@ hclContactPointSet::apply(hclContactPointSet *this,hclSimClothInstance *param_1,
   undefined1 auVar24 [64];
   
   auVar24._4_60_ = in_register_00001284;
-  auVar24._0_4_ = param_2;
+  auVar24._0_4_ = timeStep;
   auVar24 = ZEXT1664(auVar24._0_16_);
   hclClothIWProfileStart("Solve Contacts");
   phVar14 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -58,7 +59,7 @@ hclContactPointSet::apply(hclContactPointSet *this,hclSimClothInstance *param_1,
   pCVar15 = this->m_contactPoints;
   iVar16 = 0;
   puVar17 = this->m_particleIndices;
-  phVar6 = param_1->m_simClothData;
+  phVar6 = simClothInstance->m_simClothData;
   if (0 < this->m_numContactPoints) {
     auVar22._0_12_ = ZEXT812(0);
     auVar22._12_4_ = 0;
@@ -77,7 +78,8 @@ hclContactPointSet::apply(hclContactPointSet *this,hclSimClothInstance *param_1,
            (pCVar15->m_contactPoint).m_quad.m128_f32[3];
       uVar18 = (ulonglong)*puVar17;
       auVar5 = *(undefined1 (*) [16])(pCVar15->m_contactNormal).m_quad.m128_f32;
-      auVar21 = *(undefined1 (*) [16])(*(longlong *)&param_1->m_particlePositions + uVar18 * 0x10);
+      auVar21 = *(undefined1 (*) [16])
+                 (*(longlong *)&simClothInstance->m_particlePositions + uVar18 * 0x10);
       uVar3 = *(undefined4 *)(*(longlong *)&phVar6->m_particleDatas + 8 + uVar18 * 0x10);
       auVar19._4_4_ = uVar3;
       auVar19._0_4_ = uVar3;
@@ -88,19 +90,19 @@ hclContactPointSet::apply(hclContactPointSet *this,hclSimClothInstance *param_1,
       auVar20 = vsubps_avx(auVar20,auVar19);
       if (auVar20._0_4_ < 0.0) {
         auVar20 = vsubps_avx(auVar22,auVar20);
-        pfVar1 = (float *)(*(longlong *)&param_1->m_particlePositions + uVar18 * 0x10);
+        pfVar1 = (float *)(*(longlong *)&simClothInstance->m_particlePositions + uVar18 * 0x10);
         *pfVar1 = auVar20._0_4_ * auVar5._0_4_ + auVar21._0_4_;
         pfVar1[1] = auVar20._4_4_ * auVar5._4_4_ + auVar21._4_4_;
         pfVar1[2] = auVar20._8_4_ * auVar5._8_4_ + auVar21._8_4_;
         pfVar1[3] = auVar20._12_4_ * auVar5._12_4_ + auVar21._12_4_;
-        lVar7 = *(longlong *)&param_1->m_particlePositionsPrevious;
+        lVar7 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar5 = vshufps_avx(auVar23,auVar23,0);
         auVar21._0_4_ = auVar5._0_4_ * (pCVar15->m_contactVelocity).m_quad.m128_f32[0];
         auVar21._4_4_ = auVar5._4_4_ * (pCVar15->m_contactVelocity).m_quad.m128_f32[1];
         auVar21._8_4_ = auVar5._8_4_ * (pCVar15->m_contactVelocity).m_quad.m128_f32[2];
         auVar21._12_4_ = auVar5._12_4_ * (pCVar15->m_contactVelocity).m_quad.m128_f32[3];
         auVar5 = vsubps_avx(*(undefined1 (*) [16])
-                             (*(longlong *)&param_1->m_particlePositions + uVar18 * 0x10),
+                             (*(longlong *)&simClothInstance->m_particlePositions + uVar18 * 0x10),
                             *(undefined1 (*) [16])(lVar7 + uVar18 * 0x10));
         auVar21 = vsubps_avx(auVar5,auVar21);
         auVar5 = vdpps_avx(auVar21,(undefined1  [16])(pCVar15->m_contactNormal).m_quad,0x7f);
@@ -108,7 +110,7 @@ hclContactPointSet::apply(hclContactPointSet *this,hclSimClothInstance *param_1,
         fVar8 = (pCVar15->m_contactNormal).m_quad.m128_f32[1];
         fVar9 = (pCVar15->m_contactNormal).m_quad.m128_f32[2];
         fVar10 = (pCVar15->m_contactNormal).m_quad.m128_f32[3];
-        fVar4 = *(float *)(*(longlong *)&param_1->m_simClothData->m_particleDatas + 0xc +
+        fVar4 = *(float *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 0xc +
                           uVar18 * 0x10);
         pfVar1 = (float *)(lVar7 + uVar18 * 0x10);
         fVar11 = pfVar1[1];

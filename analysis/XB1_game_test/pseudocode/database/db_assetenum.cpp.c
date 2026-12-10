@@ -31,32 +31,32 @@
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_EnumXAssets(XAssetType param_1,_func___cdecl_void_XAssetHeader_void_ptr *param_2,void *param_3,
-              bool param_4)
+DB_EnumXAssets(XAssetType type,_func___cdecl_void_XAssetHeader_void_ptr *func,void *inData,
+              bool includeStashed)
 
 {
   uint uVar1;
   DB_AssetEntryFlags *pDVar2;
-  uint uVar3;
-  DB_AssetEntryFlags *pDVar4;
+  uint blockOffset;
+  DB_AssetEntryFlags *flags;
   EnumAssetsFunctor EStack_38;
   
   DB_LockHashRead();
-  pDVar4 = &s_assetManager.table.m_tableEntries;
-  if (!param_4) {
-    pDVar4 = &s_assetManager.table.m_headEntries;
+  flags = &s_assetManager.table.m_tableEntries;
+  if (!includeStashed) {
+    flags = &s_assetManager.table.m_headEntries;
   }
-  uVar3 = 0;
+  blockOffset = 0;
   uVar1 = 0;
-  pDVar2 = pDVar4;
-  EStack_38.data = param_3;
-  EStack_38.funcCall = param_2;
-  EStack_38.type = param_1;
+  pDVar2 = flags;
+  EStack_38.data = inData;
+  EStack_38.funcCall = func;
+  EStack_38.type = type;
   do {
     DB_AssetEntryPool::ForEachInBlock<EnumAssetsFunctor>
-              ((DB_AssetEntryPool *)&s_assetManager,pDVar4,(pDVar2->m_flags).m_data[0],uVar3,
+              ((DB_AssetEntryPool *)&s_assetManager,flags,(pDVar2->m_flags).m_data[0],blockOffset,
                &EStack_38);
-    uVar3 = uVar3 + 0x40;
+    blockOffset = blockOffset + 0x40;
     uVar1 = uVar1 + 1;
     pDVar2 = (DB_AssetEntryFlags *)((pDVar2->m_flags).m_data + 1);
   } while (uVar1 < 0x1768);
@@ -96,27 +96,26 @@ DB_EnumXAssets(XAssetType param_1,_func___cdecl_void_XAssetHeader_void_ptr *para
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 void __cdecl
-DB_EnumSafeXAssets(XAssetType param_1,_func___cdecl_void_XAssetHeader_void_ptr *param_2,
-                  void *param_3)
+DB_EnumSafeXAssets(XAssetType type,_func___cdecl_void_XAssetHeader_void_ptr *func,void *inData)
 
 {
   uint uVar1;
   DB_AssetEntryFlags *pDVar2;
-  uint uVar3;
+  uint blockOffset;
   EnumSafeAssetsFunctor EStack_28;
   
-  EStack_28.data = param_3;
-  EStack_28.funcCall = param_2;
-  EStack_28.type = param_1;
+  EStack_28.data = inData;
+  EStack_28.funcCall = func;
+  EStack_28.type = type;
   DB_LockHashRead();
-  uVar3 = 0;
+  blockOffset = 0;
   pDVar2 = &s_assetManager.table.m_headEntries;
   uVar1 = 0;
   do {
     DB_AssetEntryPool::ForEachInBlock<EnumSafeAssetsFunctor>
               ((DB_AssetEntryPool *)&s_assetManager,&s_assetManager.table.m_headEntries,
-               (pDVar2->m_flags).m_data[0],uVar3,&EStack_28);
-    uVar3 = uVar3 + 0x40;
+               (pDVar2->m_flags).m_data[0],blockOffset,&EStack_28);
+    blockOffset = blockOffset + 0x40;
     uVar1 = uVar1 + 1;
     pDVar2 = (DB_AssetEntryFlags *)((pDVar2->m_flags).m_data + 1);
   } while (uVar1 < 0x1768);

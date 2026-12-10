@@ -16,37 +16,37 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14024F9B0  CompareStates  (bgame/bg_animset_load_obj.cpp:62)
 
-int __cdecl CompareStates(void *param_1,void *param_2)
+int __cdecl CompareStates(void *c1,void *c2)
 
 {
-  if (*(int *)param_1 < *(int *)param_2) {
+  if (*(int *)c1 < *(int *)c2) {
     return -1;
   }
-  return (int)(*(int *)param_2 < *(int *)param_1);
+  return (int)(*(int *)c2 < *(int *)c1);
 }
 
 
 // 14024F970  CompareAliases  (bgame/bg_animset_load_obj.cpp:70)
 
-int __cdecl CompareAliases(void *param_1,void *param_2)
+int __cdecl CompareAliases(void *c1,void *c2)
 
 {
-  if (*(int *)param_1 < *(int *)param_2) {
+  if (*(int *)c1 < *(int *)c2) {
     return -1;
   }
-  return (int)(*(int *)param_2 < *(int *)param_1);
+  return (int)(*(int *)c2 < *(int *)c1);
 }
 
 
 // 14024F990  CompareBlendtreeAliases  (bgame/bg_animset_load_obj.cpp:77)
 
-int __cdecl CompareBlendtreeAliases(void *param_1,void *param_2)
+int __cdecl CompareBlendtreeAliases(void *c1,void *c2)
 
 {
-  if (*(int *)param_1 < *(int *)param_2) {
+  if (*(int *)c1 < *(int *)c2) {
     return -1;
   }
-  return (int)(*(int *)param_2 < *(int *)param_1);
+  return (int)(*(int *)c2 < *(int *)c1);
 }
 
 
@@ -79,17 +79,17 @@ int __cdecl CompareBlendtreeAliases(void *param_1,void *param_2)
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-Animset * __cdecl Animset_Register(char *param_1)
+Animset * __cdecl Animset_Register(char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_load_obj.cpp",0xdc2,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ANIMSET,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_ANIMSET,name,0);
   return (Animset *)XVar1.physicsLibrary;
 }
 

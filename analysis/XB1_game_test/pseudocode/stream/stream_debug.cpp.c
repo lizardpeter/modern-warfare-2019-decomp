@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1417533C0  ImagePartBitsArray_Get  (stream/stream_bits.h:45)
 
-bool __cdecl ImagePartBitsArray_Get(long (*param_1) [10240],int param_2)
+bool __cdecl ImagePartBitsArray_Get(long (*bitArray) [10240],int index)
 
 {
-  if (0x27ff < (uint)(param_2 >> 5)) {
+  if (0x27ff < (uint)(index >> 5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2e,
                        ASSERT_TYPE_ASSERT,
@@ -27,25 +27,25 @@ bool __cdecl ImagePartBitsArray_Get(long (*param_1) [10240],int param_2)
                        ,"( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                       );
   }
-  if (((ulonglong)(*param_1 + ((longlong)param_2 >> 5)) & 3) != 0) {
+  if (((ulonglong)(*bitArray + ((longlong)index >> 5)) & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x8d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
-  return ((uint)(*param_1)[(longlong)param_2 >> 5] >> (param_2 & 0x1fU) & 1) != 0;
+  return ((uint)(*bitArray)[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
 // 14174CCB0  Com_sprintf_truncate<16>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<16>(char (*param_1) [16],char *param_2)
+int __cdecl Com_sprintf_truncate<16>(char (*dest) [16],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x10,0x10,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x10,0x10,fmt,local_res18);
   return iVar1;
 }
 
@@ -97,59 +97,60 @@ stdext::inplace_function<void___cdecl(char_const_*),64,16>::
 
 void __thiscall
 StreamSortList<327680>::Iterate<<lambda_69180ba5218a33b734fa3bb52985d7b8>_>
-          (StreamSortList<327680> *this,<lambda_69180ba5218a33b734fa3bb52985d7b8> *param_1)
+          (StreamSortList<327680> *this,<lambda_69180ba5218a33b734fa3bb52985d7b8> *iterator)
 
 {
-  FastCriticalSection *pFVar1;
-  StreamSortKeyPacked_u_0 *pSVar2;
-  int iVar3;
-  StreamSortKeyPacked SVar4;
-  bool bVar5;
-  uint uVar6;
-  GfxImage *pGVar7;
-  int iVar8;
-  longlong lVar9;
+  FastCriticalSection *critSect;
+  StreamSortKeyPacked_u_0 *sortKey;
+  int iVar1;
+  StreamSortKeyPacked SVar2;
+  bool bVar3;
+  uint uVar4;
+  GfxImage *pGVar5;
+  int amountAndDirection;
+  longlong lVar6;
   
-  pFVar1 = &this->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &this->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  iVar8 = 0;
+  Sys_LockRead(critSect);
+  amountAndDirection = 0;
   do {
-    iVar3 = this->mSortedLeft;
-    for (lVar9 = (longlong)iVar8; lVar9 <= iVar3 + -1; lVar9 = lVar9 + 1) {
-      pSVar2 = &this->mSorted[lVar9].field0_0x0;
-      SVar4.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar2->bits;
-      uVar6 = SVar4.field0_0x0._4_4_ >> 0xd;
-      bVar5 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar6);
-      if ((bVar5) &&
-         (bVar5 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar6), !bVar5)) {
-        uVar6 = SVar4.field0_0x0._4_4_ >> 0xd;
-        bVar5 = ImagePartBitsArray_Get
+    iVar1 = this->mSortedLeft;
+    for (lVar6 = (longlong)amountAndDirection; lVar6 <= iVar1 + -1; lVar6 = lVar6 + 1) {
+      sortKey = &this->mSorted[lVar6].field0_0x0;
+      SVar2.field0_0x0 = (StreamSortKeyPacked_u_0)sortKey->bits;
+      uVar4 = SVar2.field0_0x0._4_4_ >> 0xd;
+      bVar3 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar4);
+      if ((bVar3) &&
+         (bVar3 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar4), !bVar3)) {
+        uVar4 = SVar2.field0_0x0._4_4_ >> 0xd;
+        bVar3 = ImagePartBitsArray_Get
                           (streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex
-                           ,uVar6);
-        if ((!bVar5) &&
-           (bVar5 = StreamableBits::CheckLoading(&streamFrontendGlob->imageBits,uVar6), !bVar5)) {
-          pGVar7 = DB_GetGfxImageAtIndex((uint)(pSVar2->bits >> 0x2f));
-          bVar5 = Stream_DrawSortListFilterName(pGVar7->name);
-          if (!bVar5) {
-            uVar6 = <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
-                              (param_1->drawSortListEntryFunc,(StreamSortKeyPacked *)&pSVar2->_s_0);
-            *param_1->totalSizeLeft = *param_1->totalSizeLeft + (ulonglong)uVar6;
-            *param_1->indexLeft = *param_1->indexLeft + 1;
-            if (*param_1->countLeft <= *param_1->indexLeft) goto LAB_14174d41f;
+                           ,uVar4);
+        if ((!bVar3) &&
+           (bVar3 = StreamableBits::CheckLoading(&streamFrontendGlob->imageBits,uVar4), !bVar3)) {
+          pGVar5 = DB_GetGfxImageAtIndex((uint)(sortKey->bits >> 0x2f));
+          bVar3 = Stream_DrawSortListFilterName(pGVar5->name);
+          if (!bVar3) {
+            uVar4 = <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
+                              (iterator->drawSortListEntryFunc,(StreamSortKeyPacked *)&sortKey->_s_0
+                              );
+            *iterator->totalSizeLeft = *iterator->totalSizeLeft + (ulonglong)uVar4;
+            *iterator->indexLeft = *iterator->indexLeft + 1;
+            if (*iterator->countLeft <= *iterator->indexLeft) goto LAB_14174d41f;
           }
         }
       }
     }
-    iVar8 = this->mSortedLeft;
-    bVar5 = PartialSort(this,iVar8);
-  } while (bVar5);
+    amountAndDirection = this->mSortedLeft;
+    bVar3 = PartialSort(this,amountAndDirection);
+  } while (bVar3);
 LAB_14174d41f:
-  Sys_UnlockRead(pFVar1);
+  Sys_UnlockRead(critSect);
   return;
 }
 
@@ -178,50 +179,50 @@ LAB_14174d41f:
 
 void __thiscall
 StreamSortList<45056>::Iterate<<lambda_86ac4c22b553f0b5c778ab0b98f0d715>_>
-          (StreamSortList<45056> *this,<lambda_86ac4c22b553f0b5c778ab0b98f0d715> *param_1)
+          (StreamSortList<45056> *this,<lambda_86ac4c22b553f0b5c778ab0b98f0d715> *iterator)
 
 {
-  FastCriticalSection *pFVar1;
-  undefined8 *puVar2;
-  bool bVar3;
-  char *pcVar4;
-  longlong lVar5;
-  StreamSortKeyPacked_u_0 *pSVar6;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
+  FastCriticalSection *critSect;
+  undefined8 *puVar1;
+  bool bVar2;
+  char *pcVar3;
+  longlong lVar4;
+  StreamSortKeyPacked_u_0 *pSVar5;
+  int amountAndDirection;
+  longlong lVar6;
+  uint modelSurfsIndex;
   
-  pFVar1 = &this->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &this->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  iVar7 = 0;
+  Sys_LockRead(critSect);
+  amountAndDirection = 0;
   do {
-    lVar5 = (longlong)iVar7;
-    lVar8 = (longlong)(this->mSortedLeft + -1);
-    iVar7 = this->mSortedLeft;
-    if (lVar5 <= lVar8) {
-      pSVar6 = &this->mSorted[lVar5].field0_0x0;
-      lVar5 = (lVar8 - lVar5) + 1;
+    lVar4 = (longlong)amountAndDirection;
+    lVar6 = (longlong)(this->mSortedLeft + -1);
+    amountAndDirection = this->mSortedLeft;
+    if (lVar4 <= lVar6) {
+      pSVar5 = &this->mSorted[lVar4].field0_0x0;
+      lVar4 = (lVar6 - lVar4) + 1;
       do {
-        uVar9 = SUB84(pSVar6->bits,4) >> 0xd;
-        DB_GetXModelSurfsAtIndex(uVar9);
-        puVar2 = *(undefined8 **)param_1;
-        StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar9);
-        pcVar4 = va("%5d: inuse %d requestCount = %u frame = %u mesh %d \'%s\', dataSize = %u\n");
-        (*(code *)*puVar2)(pcVar4,puVar2 + 2);
-        **(int **)(param_1 + 8) = **(int **)(param_1 + 8) + 1;
-        pSVar6 = pSVar6 + 1;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
-      iVar7 = this->mSortedLeft;
+        modelSurfsIndex = SUB84(pSVar5->bits,4) >> 0xd;
+        DB_GetXModelSurfsAtIndex(modelSurfsIndex);
+        puVar1 = *(undefined8 **)iterator;
+        StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,modelSurfsIndex);
+        pcVar3 = ::va("%5d: inuse %d requestCount = %u frame = %u mesh %d \'%s\', dataSize = %u\n");
+        (*(code *)*puVar1)(pcVar3,puVar1 + 2);
+        **(int **)(iterator + 8) = **(int **)(iterator + 8) + 1;
+        pSVar5 = pSVar5 + 1;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
+      amountAndDirection = this->mSortedLeft;
     }
-    bVar3 = PartialSort(this,iVar7);
-  } while (bVar3);
-  Sys_UnlockRead(pFVar1);
+    bVar2 = PartialSort(this,amountAndDirection);
+  } while (bVar2);
+  Sys_UnlockRead(critSect);
   return;
 }
 
@@ -250,54 +251,54 @@ StreamSortList<45056>::Iterate<<lambda_86ac4c22b553f0b5c778ab0b98f0d715>_>
 
 void __thiscall
 StreamSortList<37888>::Iterate<<lambda_ab063b07fb1f724a41ebd59dc2359d88>_>
-          (StreamSortList<37888> *this,<lambda_ab063b07fb1f724a41ebd59dc2359d88> *param_1)
+          (StreamSortList<37888> *this,<lambda_ab063b07fb1f724a41ebd59dc2359d88> *iterator)
 
 {
-  FastCriticalSection *pFVar1;
-  StreamSortKeyPacked SVar2;
-  undefined8 *puVar3;
-  bool bVar4;
-  char *pcVar5;
-  longlong lVar6;
-  StreamSortKeyPacked_u_0 *pSVar7;
-  int iVar8;
-  longlong lVar9;
+  FastCriticalSection *critSect;
+  StreamSortKeyPacked SVar1;
+  undefined8 *puVar2;
+  bool bVar3;
+  char *pcVar4;
+  longlong lVar5;
+  StreamSortKeyPacked_u_0 *pSVar6;
+  int amountAndDirection;
+  longlong lVar7;
   uint local_res18;
   
-  pFVar1 = &this->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &this->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  iVar8 = 0;
+  Sys_LockRead(critSect);
+  amountAndDirection = 0;
   do {
-    lVar6 = (longlong)iVar8;
-    lVar9 = (longlong)(this->mSortedLeft + -1);
-    iVar8 = this->mSortedLeft;
-    if (lVar6 <= lVar9) {
-      pSVar7 = &this->mSorted[lVar6].field0_0x0;
-      lVar6 = (lVar9 - lVar6) + 1;
+    lVar5 = (longlong)amountAndDirection;
+    lVar7 = (longlong)(this->mSortedLeft + -1);
+    amountAndDirection = this->mSortedLeft;
+    if (lVar5 <= lVar7) {
+      pSVar6 = &this->mSorted[lVar5].field0_0x0;
+      lVar5 = (lVar7 - lVar5) + 1;
       do {
-        SVar2.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar7->bits;
-        DB_GetStreamKeyAtIndex(SVar2.field0_0x0._4_4_ >> 0xd);
-        puVar3 = *(undefined8 **)param_1;
-        local_res18 = SVar2.field0_0x0._4_4_ >> 0xd;
+        SVar1.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar6->bits;
+        DB_GetStreamKeyAtIndex(SVar1.field0_0x0._4_4_ >> 0xd);
+        puVar2 = *(undefined8 **)iterator;
+        local_res18 = SVar1.field0_0x0._4_4_ >> 0xd;
         StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,local_res18);
-        pcVar5 = va(
-                   "%5d: inuse %d requestCount = %u frame = %u generic %d \'%s\' [%s, %s], dataSize = %u\n"
-                   );
-        (*(code *)*puVar3)(pcVar5,puVar3 + 2);
-        **(int **)(param_1 + 8) = **(int **)(param_1 + 8) + 1;
-        pSVar7 = pSVar7 + 1;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
-      iVar8 = this->mSortedLeft;
+        pcVar4 = ::va(
+                     "%5d: inuse %d requestCount = %u frame = %u generic %d \'%s\' [%s, %s], dataSize = %u\n"
+                     );
+        (*(code *)*puVar2)(pcVar4,puVar2 + 2);
+        **(int **)(iterator + 8) = **(int **)(iterator + 8) + 1;
+        pSVar6 = pSVar6 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
+      amountAndDirection = this->mSortedLeft;
     }
-    bVar4 = PartialSort(this,iVar8);
-  } while (bVar4);
-  Sys_UnlockRead(pFVar1);
+    bVar3 = PartialSort(this,amountAndDirection);
+  } while (bVar3);
+  Sys_UnlockRead(critSect);
   return;
 }
 
@@ -326,59 +327,59 @@ StreamSortList<37888>::Iterate<<lambda_ab063b07fb1f724a41ebd59dc2359d88>_>
 
 void __thiscall
 StreamSortList<37888>::IterateReverse<<lambda_712b3ba0a05658ad17598ea03787ae54>_>
-          (StreamSortList<37888> *this,<lambda_712b3ba0a05658ad17598ea03787ae54> *param_1)
+          (StreamSortList<37888> *this,<lambda_712b3ba0a05658ad17598ea03787ae54> *iterator)
 
 {
-  FastCriticalSection *pFVar1;
-  StreamSortKeyPacked_u_0 *pSVar2;
-  int iVar3;
-  int iVar4;
-  StreamSortKeyPacked SVar5;
-  StreamFrontendGlob *pSVar6;
-  bool bVar7;
-  uint uVar8;
-  StreamKey *pSVar9;
-  longlong lVar10;
+  FastCriticalSection *critSect;
+  StreamSortKeyPacked_u_0 *sortKey;
+  int iVar1;
+  int iVar2;
+  StreamSortKeyPacked SVar3;
+  StreamFrontendGlob *pSVar4;
+  bool bVar5;
+  uint uVar6;
+  StreamKey *pSVar7;
+  longlong lVar8;
   
-  pFVar1 = &this->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &this->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  iVar3 = this->mCount;
+  Sys_LockRead(critSect);
+  iVar1 = this->mCount;
   do {
-    iVar4 = this->mSortedRight;
-    pSVar6 = streamFrontendGlob;
-    for (lVar10 = (longlong)(iVar3 + -1); streamFrontendGlob = pSVar6, iVar4 <= lVar10;
-        lVar10 = lVar10 + -1) {
-      pSVar2 = &this->mSorted[lVar10].field0_0x0;
-      SVar5.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar2->bits;
-      bVar7 = StreamableBits::CheckInUse(&pSVar6->genericBits,SVar5.field0_0x0._4_4_ >> 0xd);
-      if (((!bVar7) &&
-          (bVar7 = StreamableBits::CheckLoading(&pSVar6->genericBits,SVar5.field0_0x0._4_4_ >> 0xd),
-          !bVar7)) &&
-         (bVar7 = RequestBits::CheckDanger
-                            (&streamFrontendGlob->genericRequest,(uint)(pSVar2->bits >> 0x2d)),
-         !bVar7)) {
-        pSVar9 = DB_GetStreamKeyAtIndex((uint)(pSVar2->bits >> 0x2d));
-        bVar7 = Stream_DrawSortListFilterName(pSVar9->name);
-        if (!bVar7) {
-          uVar8 = <lambda_3f8f3a149303014be627db5456306c7d>::operator()
-                            (param_1->drawSortListEntryFunc,(StreamSortKeyPacked *)&pSVar2->_s_0);
-          *param_1->totalSizeRight = *param_1->totalSizeRight + (ulonglong)uVar8;
-          *param_1->indexRight = *param_1->indexRight + 1;
-          if (*param_1->countRight <= *param_1->indexRight) goto LAB_14174e82c;
+    iVar2 = this->mSortedRight;
+    pSVar4 = streamFrontendGlob;
+    for (lVar8 = (longlong)(iVar1 + -1); streamFrontendGlob = pSVar4, iVar2 <= lVar8;
+        lVar8 = lVar8 + -1) {
+      sortKey = &this->mSorted[lVar8].field0_0x0;
+      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)sortKey->bits;
+      bVar5 = StreamableBits::CheckInUse(&pSVar4->genericBits,SVar3.field0_0x0._4_4_ >> 0xd);
+      if (((!bVar5) &&
+          (bVar5 = StreamableBits::CheckLoading(&pSVar4->genericBits,SVar3.field0_0x0._4_4_ >> 0xd),
+          !bVar5)) &&
+         (bVar5 = RequestBits::CheckDanger
+                            (&streamFrontendGlob->genericRequest,(uint)(sortKey->bits >> 0x2d)),
+         !bVar5)) {
+        pSVar7 = DB_GetStreamKeyAtIndex((uint)(sortKey->bits >> 0x2d));
+        bVar5 = Stream_DrawSortListFilterName(pSVar7->name);
+        if (!bVar5) {
+          uVar6 = <lambda_3f8f3a149303014be627db5456306c7d>::operator()
+                            (iterator->drawSortListEntryFunc,(StreamSortKeyPacked *)&sortKey->_s_0);
+          *iterator->totalSizeRight = *iterator->totalSizeRight + (ulonglong)uVar6;
+          *iterator->indexRight = *iterator->indexRight + 1;
+          if (*iterator->countRight <= *iterator->indexRight) goto LAB_14174e82c;
         }
       }
-      pSVar6 = streamFrontendGlob;
+      pSVar4 = streamFrontendGlob;
     }
-    iVar3 = this->mSortedRight;
-    bVar7 = PartialSort(this,iVar3 - this->mCount);
-  } while (bVar7);
+    iVar1 = this->mSortedRight;
+    bVar5 = PartialSort(this,iVar1 - this->mCount);
+  } while (bVar5);
 LAB_14174e82c:
-  Sys_UnlockRead(pFVar1);
+  Sys_UnlockRead(critSect);
   return;
 }
 
@@ -407,59 +408,59 @@ LAB_14174e82c:
 
 void __thiscall
 StreamSortList<45056>::IterateReverse<<lambda_9f920de00e63e8521a0cdfbec3fa6135>_>
-          (StreamSortList<45056> *this,<lambda_9f920de00e63e8521a0cdfbec3fa6135> *param_1)
+          (StreamSortList<45056> *this,<lambda_9f920de00e63e8521a0cdfbec3fa6135> *iterator)
 
 {
-  FastCriticalSection *pFVar1;
-  StreamSortKeyPacked_u_0 *pSVar2;
-  int iVar3;
-  int iVar4;
-  StreamSortKeyPacked SVar5;
-  StreamFrontendGlob *pSVar6;
-  bool bVar7;
-  uint uVar8;
-  XModelSurfs *pXVar9;
-  longlong lVar10;
+  FastCriticalSection *critSect;
+  StreamSortKeyPacked_u_0 *sortKey;
+  int iVar1;
+  int iVar2;
+  StreamSortKeyPacked SVar3;
+  StreamFrontendGlob *pSVar4;
+  bool bVar5;
+  uint uVar6;
+  XModelSurfs *pXVar7;
+  longlong lVar8;
   
-  pFVar1 = &this->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &this->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  iVar3 = this->mCount;
+  Sys_LockRead(critSect);
+  iVar1 = this->mCount;
   do {
-    iVar4 = this->mSortedRight;
-    pSVar6 = streamFrontendGlob;
-    for (lVar10 = (longlong)(iVar3 + -1); streamFrontendGlob = pSVar6, iVar4 <= lVar10;
-        lVar10 = lVar10 + -1) {
-      pSVar2 = &this->mSorted[lVar10].field0_0x0;
-      SVar5.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar2->bits;
-      bVar7 = StreamableBits::CheckInUse(&pSVar6->meshBits,SVar5.field0_0x0._4_4_ >> 0xd);
-      if (((!bVar7) &&
-          (bVar7 = StreamableBits::CheckLoading(&pSVar6->meshBits,SVar5.field0_0x0._4_4_ >> 0xd),
-          !bVar7)) &&
-         (bVar7 = RequestBits::CheckDanger
-                            (&streamFrontendGlob->meshRequest,(uint)(pSVar2->bits >> 0x2d)), !bVar7)
-         ) {
-        pXVar9 = DB_GetXModelSurfsAtIndex((uint)(pSVar2->bits >> 0x2d));
-        bVar7 = Stream_DrawSortListFilterName(pXVar9->name);
-        if (!bVar7) {
-          uVar8 = <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
-                            (param_1->drawSortListEntryFunc,(StreamSortKeyPacked *)&pSVar2->_s_0);
-          *param_1->totalSizeRight = *param_1->totalSizeRight + (ulonglong)uVar8;
-          *param_1->indexRight = *param_1->indexRight + 1;
-          if (*param_1->countRight <= *param_1->indexRight) goto LAB_14174ea1c;
+    iVar2 = this->mSortedRight;
+    pSVar4 = streamFrontendGlob;
+    for (lVar8 = (longlong)(iVar1 + -1); streamFrontendGlob = pSVar4, iVar2 <= lVar8;
+        lVar8 = lVar8 + -1) {
+      sortKey = &this->mSorted[lVar8].field0_0x0;
+      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)sortKey->bits;
+      bVar5 = StreamableBits::CheckInUse(&pSVar4->meshBits,SVar3.field0_0x0._4_4_ >> 0xd);
+      if (((!bVar5) &&
+          (bVar5 = StreamableBits::CheckLoading(&pSVar4->meshBits,SVar3.field0_0x0._4_4_ >> 0xd),
+          !bVar5)) &&
+         (bVar5 = RequestBits::CheckDanger
+                            (&streamFrontendGlob->meshRequest,(uint)(sortKey->bits >> 0x2d)), !bVar5
+         )) {
+        pXVar7 = DB_GetXModelSurfsAtIndex((uint)(sortKey->bits >> 0x2d));
+        bVar5 = Stream_DrawSortListFilterName(pXVar7->name);
+        if (!bVar5) {
+          uVar6 = <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
+                            (iterator->drawSortListEntryFunc,(StreamSortKeyPacked *)&sortKey->_s_0);
+          *iterator->totalSizeRight = *iterator->totalSizeRight + (ulonglong)uVar6;
+          *iterator->indexRight = *iterator->indexRight + 1;
+          if (*iterator->countRight <= *iterator->indexRight) goto LAB_14174ea1c;
         }
       }
-      pSVar6 = streamFrontendGlob;
+      pSVar4 = streamFrontendGlob;
     }
-    iVar3 = this->mSortedRight;
-    bVar7 = PartialSort(this,iVar3 - this->mCount);
-  } while (bVar7);
+    iVar1 = this->mSortedRight;
+    bVar5 = PartialSort(this,iVar1 - this->mCount);
+  } while (bVar5);
 LAB_14174ea1c:
-  Sys_UnlockRead(pFVar1);
+  Sys_UnlockRead(critSect);
   return;
 }
 
@@ -505,59 +506,60 @@ std::pair<unsigned___int64,int>::pair<unsigned___int64,int><unsigned___int64,int
 
 void __thiscall
 StreamSortList<37888>::IterateOffset<<lambda_29b62b88c3742737ee4ae92caf562a28>_>
-          (StreamSortList<37888> *this,int param_1,
-          <lambda_29b62b88c3742737ee4ae92caf562a28> *param_2)
+          (StreamSortList<37888> *this,int offset,
+          <lambda_29b62b88c3742737ee4ae92caf562a28> *iterator)
 
 {
-  StreamSortKeyPacked_u_0 *pSVar1;
-  int iVar2;
-  StreamSortKeyPacked SVar3;
-  uint *puVar4;
-  bool bVar5;
-  uint uVar6;
-  StreamKey *pSVar7;
-  uint uVar8;
-  longlong lVar9;
+  StreamSortKeyPacked_u_0 *sortKey;
+  int iVar1;
+  StreamSortKeyPacked SVar2;
+  uint *puVar3;
+  bool bVar4;
+  uint uVar5;
+  StreamKey *pSVar6;
+  uint index;
+  longlong lVar7;
   
   do {
-    iVar2 = this->mSortedLeft;
-    for (lVar9 = (longlong)param_1; lVar9 <= iVar2 + -1; lVar9 = lVar9 + 1) {
-      pSVar1 = &this->mSorted[lVar9].field0_0x0;
-      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar1->bits;
-      uVar6 = SVar3.field0_0x0._4_4_;
-      uVar8 = uVar6 >> 0xd;
-      bVar5 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,uVar8);
-      if (((bVar5) &&
-          (bVar5 = StreamableBits::CheckForced(&streamFrontendGlob->genericBits,uVar8), !bVar5)) &&
-         (bVar5 = StreamableBits::CheckLoading(&streamFrontendGlob->genericBits,uVar8), !bVar5)) {
-        puVar4 = (streamFrontendGlob->genericRequest).bitsStable;
-        if (puVar4 == (uint *)0x0) {
+    iVar1 = this->mSortedLeft;
+    for (lVar7 = (longlong)offset; lVar7 <= iVar1 + -1; lVar7 = lVar7 + 1) {
+      sortKey = &this->mSorted[lVar7].field0_0x0;
+      SVar2.field0_0x0 = (StreamSortKeyPacked_u_0)sortKey->bits;
+      uVar5 = SVar2.field0_0x0._4_4_;
+      index = uVar5 >> 0xd;
+      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,index);
+      if (((bVar4) &&
+          (bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->genericBits,index), !bVar4)) &&
+         (bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->genericBits,index), !bVar4)) {
+        puVar3 = (streamFrontendGlob->genericRequest).bitsStable;
+        if (puVar3 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar6 = uVar6 >> 0xd;
-        if ((((puVar4[(ulonglong)SVar3.field0_0x0 >> 0x32] >> (uVar6 & 0x1f) & 1) == 0) &&
-            (bVar5 = RequestBits::CheckFreeable(&streamFrontendGlob->genericRequest,uVar6), bVar5))
-           && (bVar5 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,uVar6), !bVar5))
+        uVar5 = uVar5 >> 0xd;
+        if ((((puVar3[(ulonglong)SVar2.field0_0x0 >> 0x32] >> (uVar5 & 0x1f) & 1) == 0) &&
+            (bVar4 = RequestBits::CheckFreeable(&streamFrontendGlob->genericRequest,uVar5), bVar4))
+           && (bVar4 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,uVar5), !bVar4))
         {
-          pSVar7 = DB_GetStreamKeyAtIndex((uint)(pSVar1->bits >> 0x2d));
-          bVar5 = Stream_DrawSortListFilterName(pSVar7->name);
-          if (!bVar5) {
-            uVar6 = <lambda_3f8f3a149303014be627db5456306c7d>::operator()
-                              (param_2->drawSortListEntryFunc,(StreamSortKeyPacked *)&pSVar1->_s_0);
-            *param_2->totalSizeLeft = *param_2->totalSizeLeft + (ulonglong)uVar6;
-            *param_2->indexLeft = *param_2->indexLeft + 1;
-            if (*param_2->countLeft <= *param_2->indexLeft) {
+          pSVar6 = DB_GetStreamKeyAtIndex((uint)(sortKey->bits >> 0x2d));
+          bVar4 = Stream_DrawSortListFilterName(pSVar6->name);
+          if (!bVar4) {
+            uVar5 = <lambda_3f8f3a149303014be627db5456306c7d>::operator()
+                              (iterator->drawSortListEntryFunc,(StreamSortKeyPacked *)&sortKey->_s_0
+                              );
+            *iterator->totalSizeLeft = *iterator->totalSizeLeft + (ulonglong)uVar5;
+            *iterator->indexLeft = *iterator->indexLeft + 1;
+            if (*iterator->countLeft <= *iterator->indexLeft) {
               return;
             }
           }
         }
       }
     }
-    param_1 = this->mSortedLeft;
-    bVar5 = PartialSort(this,param_1);
-  } while (bVar5);
+    offset = this->mSortedLeft;
+    bVar4 = PartialSort(this,offset);
+  } while (bVar4);
   return;
 }
 
@@ -590,58 +592,59 @@ StreamSortList<37888>::IterateOffset<<lambda_29b62b88c3742737ee4ae92caf562a28>_>
 
 void __thiscall
 StreamSortList<45056>::IterateOffset<<lambda_fd0c697fe8bc4adffd1d2a0fd2227d75>_>
-          (StreamSortList<45056> *this,int param_1,
-          <lambda_fd0c697fe8bc4adffd1d2a0fd2227d75> *param_2)
+          (StreamSortList<45056> *this,int offset,
+          <lambda_fd0c697fe8bc4adffd1d2a0fd2227d75> *iterator)
 
 {
-  StreamSortKeyPacked_u_0 *pSVar1;
-  int iVar2;
-  StreamSortKeyPacked SVar3;
-  uint *puVar4;
-  bool bVar5;
-  uint uVar6;
-  XModelSurfs *pXVar7;
-  uint uVar8;
-  longlong lVar9;
+  StreamSortKeyPacked_u_0 *sortKey;
+  int iVar1;
+  StreamSortKeyPacked SVar2;
+  uint *puVar3;
+  bool bVar4;
+  uint uVar5;
+  XModelSurfs *pXVar6;
+  uint index;
+  longlong lVar7;
   
   do {
-    iVar2 = this->mSortedLeft;
-    for (lVar9 = (longlong)param_1; lVar9 <= iVar2 + -1; lVar9 = lVar9 + 1) {
-      pSVar1 = &this->mSorted[lVar9].field0_0x0;
-      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar1->bits;
-      uVar6 = SVar3.field0_0x0._4_4_;
-      uVar8 = uVar6 >> 0xd;
-      bVar5 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar8);
-      if (((bVar5) &&
-          (bVar5 = StreamableBits::CheckForced(&streamFrontendGlob->meshBits,uVar8), !bVar5)) &&
-         (bVar5 = StreamableBits::CheckLoading(&streamFrontendGlob->meshBits,uVar8), !bVar5)) {
-        puVar4 = (streamFrontendGlob->meshRequest).bitsStable;
-        if (puVar4 == (uint *)0x0) {
+    iVar1 = this->mSortedLeft;
+    for (lVar7 = (longlong)offset; lVar7 <= iVar1 + -1; lVar7 = lVar7 + 1) {
+      sortKey = &this->mSorted[lVar7].field0_0x0;
+      SVar2.field0_0x0 = (StreamSortKeyPacked_u_0)sortKey->bits;
+      uVar5 = SVar2.field0_0x0._4_4_;
+      index = uVar5 >> 0xd;
+      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,index);
+      if (((bVar4) &&
+          (bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->meshBits,index), !bVar4)) &&
+         (bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->meshBits,index), !bVar4)) {
+        puVar3 = (streamFrontendGlob->meshRequest).bitsStable;
+        if (puVar3 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar6 = uVar6 >> 0xd;
-        if ((((puVar4[(ulonglong)SVar3.field0_0x0 >> 0x32] >> (uVar6 & 0x1f) & 1) == 0) &&
-            (bVar5 = RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,uVar6), bVar5)) &&
-           (bVar5 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar6), !bVar5)) {
-          pXVar7 = DB_GetXModelSurfsAtIndex((uint)(pSVar1->bits >> 0x2d));
-          bVar5 = Stream_DrawSortListFilterName(pXVar7->name);
-          if (!bVar5) {
-            uVar6 = <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
-                              (param_2->drawSortListEntryFunc,(StreamSortKeyPacked *)&pSVar1->_s_0);
-            *param_2->totalSizeLeft = *param_2->totalSizeLeft + (ulonglong)uVar6;
-            *param_2->indexLeft = *param_2->indexLeft + 1;
-            if (*param_2->countLeft <= *param_2->indexLeft) {
+        uVar5 = uVar5 >> 0xd;
+        if ((((puVar3[(ulonglong)SVar2.field0_0x0 >> 0x32] >> (uVar5 & 0x1f) & 1) == 0) &&
+            (bVar4 = RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,uVar5), bVar4)) &&
+           (bVar4 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar5), !bVar4)) {
+          pXVar6 = DB_GetXModelSurfsAtIndex((uint)(sortKey->bits >> 0x2d));
+          bVar4 = Stream_DrawSortListFilterName(pXVar6->name);
+          if (!bVar4) {
+            uVar5 = <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
+                              (iterator->drawSortListEntryFunc,(StreamSortKeyPacked *)&sortKey->_s_0
+                              );
+            *iterator->totalSizeLeft = *iterator->totalSizeLeft + (ulonglong)uVar5;
+            *iterator->indexLeft = *iterator->indexLeft + 1;
+            if (*iterator->countLeft <= *iterator->indexLeft) {
               return;
             }
           }
         }
       }
     }
-    param_1 = this->mSortedLeft;
-    bVar5 = PartialSort(this,param_1);
-  } while (bVar5);
+    offset = this->mSortedLeft;
+    bVar4 = PartialSort(this,offset);
+  } while (bVar4);
   return;
 }
 
@@ -674,8 +677,8 @@ StreamSortList<45056>::IterateOffset<<lambda_fd0c697fe8bc4adffd1d2a0fd2227d75>_>
 
 bool __thiscall
 StreamSortList<327680>::IterateRange<<lambda_2249a83867f5e171be3bcc5afc88c5a3>_>
-          (StreamSortList<327680> *this,int param_1,int param_2,
-          <lambda_2249a83867f5e171be3bcc5afc88c5a3> *param_3)
+          (StreamSortList<327680> *this,int first,int last,
+          <lambda_2249a83867f5e171be3bcc5afc88c5a3> *iterator)
 
 {
   ulong64 *puVar1;
@@ -686,23 +689,23 @@ StreamSortList<327680>::IterateRange<<lambda_2249a83867f5e171be3bcc5afc88c5a3>_>
   bool bVar6;
   uint uVar7;
   longlong lVar8;
-  GfxImage *pGVar9;
-  uint *puVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  StreamSortKeyPacked_u_0 *pSVar14;
-  longlong lVar15;
+  GfxImage *image;
+  uint *puVar9;
+  uint index;
+  ulonglong uVar10;
+  uint part;
+  StreamSortKeyPacked_u_0 *pSVar11;
+  longlong lVar12;
   
-  lVar8 = (longlong)param_1;
-  if (lVar8 <= param_2) {
-    lVar15 = (param_2 - lVar8) + 1;
-    pSVar14 = &this->mSorted[lVar8].field0_0x0;
+  lVar8 = (longlong)first;
+  if (lVar8 <= last) {
+    lVar12 = (last - lVar8) + 1;
+    pSVar11 = &this->mSorted[lVar8].field0_0x0;
     do {
-      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar14->bits;
+      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar11->bits;
       uVar7 = SVar3.field0_0x0._4_4_;
-      uVar13 = uVar7 >> 0xd & 3;
-      pGVar9 = DB_GetGfxImageAtIndex(uVar7 >> 0xf);
+      part = uVar7 >> 0xd & 3;
+      image = DB_GetGfxImageAtIndex(uVar7 >> 0xf);
       if (0x4ffff < uVar7 >> 0xd) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
@@ -712,38 +715,38 @@ StreamSortList<327680>::IterateRange<<lambda_2249a83867f5e171be3bcc5afc88c5a3>_>
                            "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                           );
       }
-      uVar2 = *(uint *)((longlong)&(param_3->sortList->imagePartDistance)._padding_ +
+      uVar2 = *(uint *)((longlong)&(iterator->sortList->imagePartDistance)._padding_ +
                        ((ulonglong)SVar3.field0_0x0 >> 0x2d) * 4);
-      uVar11 = uVar7 >> 0xd;
-      if ((param_3->distanceNeeded).mValue < uVar2) {
+      index = uVar7 >> 0xd;
+      if ((iterator->distanceNeeded).mValue < uVar2) {
         bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar7 >> 0xd);
         if ((!bVar4) &&
-           (bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar11), bVar4)) {
-          uVar7 = Image_ExclusivePartSize(pGVar9,uVar13);
-          puVar1 = &param_3->stats->surplusImageMemory;
+           (bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,index), bVar4)) {
+          uVar7 = Image_ExclusivePartSize(image,part);
+          puVar1 = &iterator->stats->surplusImageMemory;
           *puVar1 = *puVar1 + (ulonglong)uVar7;
         }
       }
       else {
         bVar4 = StreamableBits::CheckAlloc(&streamFrontendGlob->imageBits,uVar7 >> 0xd);
         if (!bVar4) {
-          uVar7 = Image_ExclusivePartSize(pGVar9,uVar13);
-          uVar12 = (ulonglong)uVar7;
-          param_3->stats->wantedImageMemory = param_3->stats->wantedImageMemory + uVar12;
-          bVar4 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits + 1,uVar11);
-          bVar5 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits,uVar11);
-          bVar6 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar11);
+          uVar7 = Image_ExclusivePartSize(image,part);
+          uVar10 = (ulonglong)uVar7;
+          iterator->stats->wantedImageMemory = iterator->stats->wantedImageMemory + uVar10;
+          bVar4 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits + 1,index);
+          bVar5 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits,index);
+          bVar6 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,index);
           if ((bVar4 || bVar5) || (bVar6)) {
             uVar7 = 0;
 LAB_14174df20:
-            puVar1 = param_3->stats->wantedImageMemoryByDistance + uVar7;
-            *puVar1 = *puVar1 + uVar12;
+            puVar1 = iterator->stats->wantedImageMemoryByDistance + uVar7;
+            *puVar1 = *puVar1 + uVar10;
           }
           else {
             uVar7 = 1;
-            puVar10 = &DAT_147f1b044;
+            puVar9 = &DAT_147f1b044;
             do {
-              if (uVar2 <= *puVar10) {
+              if (uVar2 <= *puVar9) {
                 if (9 < uVar7) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp"
@@ -756,16 +759,16 @@ LAB_14174df20:
                 goto LAB_14174df20;
               }
               uVar7 = uVar7 + 1;
-              puVar10 = puVar10 + 1;
+              puVar9 = puVar9 + 1;
             } while (uVar7 < 9);
-            puVar1 = param_3->stats->wantedImageMemoryByDistance + 9;
-            *puVar1 = *puVar1 + uVar12;
+            puVar1 = iterator->stats->wantedImageMemoryByDistance + 9;
+            *puVar1 = *puVar1 + uVar10;
           }
         }
       }
-      pSVar14 = pSVar14 + 1;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      pSVar11 = pSVar11 + 1;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
   }
   return true;
 }
@@ -796,29 +799,29 @@ LAB_14174df20:
 
 bool __thiscall
 StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
-          (StreamSortList<327680> *this,int param_1,int param_2,
-          <lambda_d883b3debaee1363c107441996fac8e7> *param_3)
+          (StreamSortList<327680> *this,int first,int last,
+          <lambda_d883b3debaee1363c107441996fac8e7> *iterator)
 
 {
-  StreamDistance SVar1;
-  StreamDistance SVar2;
-  StreamSortKeyPacked SVar3;
-  undefined8 *puVar4;
-  uint uVar5;
-  longlong lVar6;
-  GfxImage *pGVar7;
-  char *pcVar8;
-  StreamSortKeyPacked_u_0 *pSVar9;
+  StreamDistance distance;
+  StreamDistance distance_00;
+  StreamSortKeyPacked SVar1;
+  undefined8 *puVar2;
+  uint uVar3;
+  longlong lVar4;
+  GfxImage *image;
+  char *pcVar5;
+  StreamSortKeyPacked_u_0 *pSVar6;
   
-  lVar6 = (longlong)param_1;
-  if (lVar6 <= param_2) {
-    pSVar9 = &this->mSorted[lVar6].field0_0x0;
-    lVar6 = (param_2 - lVar6) + 1;
+  lVar4 = (longlong)first;
+  if (lVar4 <= last) {
+    pSVar6 = &this->mSorted[lVar4].field0_0x0;
+    lVar4 = (last - lVar4) + 1;
     do {
-      SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar9->bits;
-      uVar5 = SVar3.field0_0x0._4_4_;
-      pGVar7 = DB_GetGfxImageAtIndex(uVar5 >> 0xf);
-      if (0x13fff < uVar5 >> 0xf) {
+      SVar1.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar6->bits;
+      uVar3 = SVar1.field0_0x0._4_4_;
+      image = DB_GetGfxImageAtIndex(uVar3 >> 0xf);
+      if (0x13fff < uVar3 >> 0xf) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                            ASSERT_TYPE_ASSERT,
@@ -827,11 +830,12 @@ StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
                            "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                           );
       }
-      SVar1.mValue = *(uint *)((longlong)
-                               &((StreamSortDistanceTracked<81920> *)
-                                (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                              ((ulonglong)SVar3.field0_0x0 >> 0x2f) * 4);
-      if (0x4ffff < uVar5 >> 0xd) {
+      distance.mValue =
+           *(uint *)((longlong)
+                     &((StreamSortDistanceTracked<81920> *)
+                      (&streamFrontendGlob->materialDistance + 1))->_padding_ +
+                    ((ulonglong)SVar1.field0_0x0 >> 0x2f) * 4);
+      if (0x4ffff < uVar3 >> 0xd) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                            ASSERT_TYPE_ASSERT,
@@ -840,20 +844,21 @@ StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
                            "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                           );
       }
-      SVar2.mValue = *(uint *)(**(longlong **)param_3 + ((ulonglong)SVar3.field0_0x0 >> 0x2d) * 4);
-      puVar4 = *(undefined8 **)(param_3 + 8);
-      Image_ExclusivePartSize(pGVar7,uVar5 >> 0xd & 3);
-      Stream_Debug_GetSpecialStreamDistanceStr(SVar1);
-      Stream_Debug_GetSpecialStreamDistanceStr(SVar2);
-      StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar5 >> 0xd);
-      pcVar8 = va(
-                 "%5d: inuse %d dist =%s %.4f part %d of image %u \'%s\' dist =%s %.4f, dataSize = %u\n"
-                 );
-      (*(code *)*puVar4)(pcVar8,puVar4 + 2);
-      pSVar9 = pSVar9 + 1;
-      **(int **)(param_3 + 0x10) = **(int **)(param_3 + 0x10) + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      distance_00.mValue =
+           *(uint *)(**(longlong **)iterator + ((ulonglong)SVar1.field0_0x0 >> 0x2d) * 4);
+      puVar2 = *(undefined8 **)(iterator + 8);
+      Image_ExclusivePartSize(image,uVar3 >> 0xd & 3);
+      Stream_Debug_GetSpecialStreamDistanceStr(distance);
+      Stream_Debug_GetSpecialStreamDistanceStr(distance_00);
+      StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar3 >> 0xd);
+      pcVar5 = ::va(
+                   "%5d: inuse %d dist =%s %.4f part %d of image %u \'%s\' dist =%s %.4f, dataSize = %u\n"
+                   );
+      (*(code *)*puVar2)(pcVar5,puVar2 + 2);
+      pSVar6 = pSVar6 + 1;
+      **(int **)(iterator + 0x10) = **(int **)(iterator + 0x10) + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
   return true;
 }
@@ -883,8 +888,8 @@ StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
 
 bool __thiscall
 StreamSortList<327680>::IterateRangeReverse<<lambda_350f28fcd4196afffbbe3e932274bded>_>
-          (StreamSortList<327680> *this,int param_1,int param_2,
-          <lambda_350f28fcd4196afffbbe3e932274bded> *param_3)
+          (StreamSortList<327680> *this,int first,int last,
+          <lambda_350f28fcd4196afffbbe3e932274bded> *iterator)
 
 {
   undefined8 *puVar1;
@@ -894,23 +899,23 @@ StreamSortList<327680>::IterateRangeReverse<<lambda_350f28fcd4196afffbbe3e932274
   bool bVar4;
   uint uVar5;
   uint uVar6;
-  GfxImage *pGVar7;
+  GfxImage *image;
   fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
-  *pfVar8;
-  uint uVar9;
-  undefined8 uVar10;
-  StreamSortKeyPacked_u_0 *pSVar11;
-  longlong lVar12;
+  *pfVar7;
+  uint uVar8;
+  undefined8 uVar9;
+  StreamSortKeyPacked_u_0 *pSVar10;
+  longlong lVar11;
   undefined4 uStack_34;
   
-  lVar12 = (longlong)param_1;
-  if (param_2 <= lVar12) {
-    pSVar11 = &this->mSorted[lVar12].field0_0x0;
+  lVar11 = (longlong)first;
+  if (last <= lVar11) {
+    pSVar10 = &this->mSorted[lVar11].field0_0x0;
     do {
-      uVar5 = SUB84(pSVar11->bits,4);
-      uVar9 = uVar5 >> 0xd & 3;
-      pGVar7 = DB_GetGfxImageAtIndex(uVar5 >> 0xf);
-      if (pGVar7->streamedPartCount <= uVar9) {
+      uVar5 = SUB84(pSVar10->bits,4);
+      uVar8 = uVar5 >> 0xd & 3;
+      image = DB_GetGfxImageAtIndex(uVar5 >> 0xf);
+      if (image->streamedPartCount <= uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x60c,
                            ASSERT_TYPE_ASSERT,
@@ -918,15 +923,15 @@ StreamSortList<327680>::IterateRangeReverse<<lambda_350f28fcd4196afffbbe3e932274
                            "imagePart doesn\'t index image->streamedPartCount\n\t%i not in [0, %i)")
         ;
       }
-      if (((*param_3->skipForced == false) ||
+      if (((*iterator->skipForced == false) ||
           (bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar5 >> 0xd), !bVar4)
-          ) && ((*param_3->skipPart0 == false || ((uVar9 != 0 || (pGVar7->streamedPartCount < 2)))))
+          ) && ((*iterator->skipPart0 == false || ((uVar8 != 0 || (image->streamedPartCount < 2)))))
          ) {
-        uVar5 = Stream_Debug_CalcBytesLoadedForImage(pGVar7);
-        uVar9 = Stream_Debug_CalcWantedBytesForImage(pGVar7);
-        SVar2 = *param_3->sortOrder;
+        uVar5 = Stream_Debug_CalcBytesLoadedForImage(image);
+        uVar8 = Stream_Debug_CalcWantedBytesForImage(image);
+        SVar2 = *iterator->sortOrder;
         if (SVar2 == SORT_LOADED) {
-          if (*param_3->thresholdBytes <= uVar5) {
+          if (*iterator->thresholdBytes <= uVar5) {
 LAB_14174e487:
             if (SVar2 == SORT_UNDER) goto LAB_14174e48c;
             goto LAB_14174e499;
@@ -935,25 +940,25 @@ LAB_14174e487:
         else {
           if (SVar2 != SORT_WANTED) goto LAB_14174e487;
 LAB_14174e48c:
-          if (*param_3->thresholdBytes <= uVar9) {
+          if (*iterator->thresholdBytes <= uVar8) {
 LAB_14174e499:
-            if ((SVar2 != SORT_TOTAL) || (*param_3->thresholdBytes <= pGVar7->totalSize)) {
-              pfVar3 = param_3->images;
-              for (pfVar8 = pfVar3;
-                  (pfVar8 != (fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
+            if ((SVar2 != SORT_TOTAL) || (*iterator->thresholdBytes <= image->totalSize)) {
+              pfVar3 = iterator->images;
+              for (pfVar7 = pfVar3;
+                  (pfVar7 != (fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
                               *)((longlong)&pfVar3->field_0x0 +
                                 *(longlong *)&pfVar3->field_0x13880 * 4 * 8) &&
-                  (*(GfxImage **)pfVar8 != pGVar7));
-                  pfVar8 = (fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
-                            *)&pfVar8->field_0x20) {
+                  (*(GfxImage **)pfVar7 != image));
+                  pfVar7 = (fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
+                            *)&pfVar7->field_0x20) {
               }
-              if (pfVar8 == (fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
+              if (pfVar7 == (fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
                              *)((longlong)&pfVar3->field_0x0 +
                                *(longlong *)&pfVar3->field_0x13880 * 4 * 8)) {
                 uVar6 = uVar5;
-                if (((SVar2 == SORT_LOADED) || (uVar6 = uVar9, SVar2 == SORT_WANTED)) ||
+                if (((SVar2 == SORT_LOADED) || (uVar6 = uVar8, SVar2 == SORT_WANTED)) ||
                    (uVar6 = uVar5, SVar2 == SORT_UNDER)) {
-                  uVar10 = CONCAT44(uVar6,pGVar7->totalSize);
+                  uVar9 = CONCAT44(uVar6,image->totalSize);
                 }
                 else {
                   if (SVar2 != SORT_TOTAL) {
@@ -961,10 +966,10 @@ LAB_14174e499:
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp"
                                        ,0x636,ASSERT_TYPE_ASSERT,"","unreachable code");
                   }
-                  uVar10 = CONCAT44(pGVar7->totalSize,uVar5);
+                  uVar9 = CONCAT44(image->totalSize,uVar5);
                 }
-                pfVar3 = param_3->images;
-                uVar6 = pGVar7->totalSize;
+                pfVar3 = iterator->images;
+                uVar6 = image->totalSize;
                 if (0x9c3 < *(ulonglong *)&pfVar3->field_0x13880) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
@@ -972,22 +977,22 @@ LAB_14174e499:
                 }
                 puVar1 = (undefined8 *)
                          (&pfVar3->field_0x0 + *(longlong *)&pfVar3->field_0x13880 * 0x20);
-                *puVar1 = pGVar7;
-                puVar1[1] = uVar10;
-                puVar1[2] = CONCAT44(uVar5,uVar9);
+                *puVar1 = image;
+                puVar1[1] = uVar9;
+                puVar1[2] = CONCAT44(uVar5,uVar8);
                 puVar1[3] = CONCAT44(uStack_34,uVar6);
                 *(longlong *)&pfVar3->field_0x13880 = *(longlong *)&pfVar3->field_0x13880 + 1;
               }
-              if (0x9c3 < *(ulonglong *)&param_3->images->field_0x13880) {
+              if (0x9c3 < *(ulonglong *)&iterator->images->field_0x13880) {
                 return false;
               }
             }
           }
         }
       }
-      lVar12 = lVar12 + -1;
-      pSVar11 = pSVar11 + -1;
-    } while (param_2 <= lVar12);
+      lVar11 = lVar11 + -1;
+      pSVar10 = pSVar10 + -1;
+    } while (last <= lVar11);
   }
   return true;
 }
@@ -1081,37 +1086,37 @@ void __cdecl Stream_Debug_TextureSizeAndAlloc_f(void)
 
 // 14175D100  Stream_Debug_GetSpecialStreamDistanceStr  (stream/stream_debug.cpp:285)
 
-char * __cdecl Stream_Debug_GetSpecialStreamDistanceStr(StreamDistance param_1)
+char * __cdecl Stream_Debug_GetSpecialStreamDistanceStr(StreamDistance distance)
 
 {
   char *pcVar1;
   
-  if (param_1.mValue == 0x10006) {
+  if (distance.mValue == 0x10006) {
     return " <forced part 0>";
   }
-  if (param_1.mValue == 0x10007) {
+  if (distance.mValue == 0x10007) {
     return " <forced part 1>";
   }
-  if (param_1.mValue == 0x10008) {
+  if (distance.mValue == 0x10008) {
     return " <forced part 2>";
   }
-  if (param_1.mValue == 0x10009) {
+  if (distance.mValue == 0x10009) {
     return " <forced part 3>";
   }
-  if (param_1.mValue == 0x10000) {
+  if (distance.mValue == 0x10000) {
     return " <min>";
   }
-  if (param_1.mValue == 0xfeffff) {
+  if (distance.mValue == 0xfeffff) {
     return " <max>";
   }
-  if (param_1.mValue == 0xfefffe) {
+  if (distance.mValue == 0xfefffe) {
     return " <ultrafar>";
   }
-  if (param_1.mValue == 0x7000a) {
+  if (distance.mValue == 0x7000a) {
     return " <natural>";
   }
   pcVar1 = " <unset>";
-  if (param_1.mValue != 0xffffffff) {
+  if (distance.mValue != 0xffffffff) {
     pcVar1 = "";
   }
   return pcVar1;
@@ -1122,7 +1127,7 @@ char * __cdecl Stream_Debug_GetSpecialStreamDistanceStr(StreamDistance param_1)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(char_const_*),64,16>::DefaultFunction
-          (char *param_1,void *param_2)
+          (char *__formal,void *__formal_2)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1133,24 +1138,24 @@ stdext::inplace_function<void___cdecl(char_const_*),64,16>::DefaultFunction
 
 // 14174D280  I_strcat_truncate<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:303)
 
-bool __cdecl I_strcat_truncate<256>(char (*param_1) [256],char *param_2)
+bool __cdecl I_strcat_truncate<256>(char (*dest) [256],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = I_strcat_truncate(*param_1,0x100,param_2);
+  bVar1 = I_strcat_truncate(*dest,0x100,src);
   return bVar1;
 }
 
 
 // 14174CCF0  Core_strcpy_truncate<512>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<512>(char (*param_1) [512],char *param_2)
+bool __cdecl Core_strcpy_truncate<512>(char (*dest) [512],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x200,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x200,src);
   return bVar1;
 }
 
@@ -1163,8 +1168,8 @@ bool __cdecl Core_strcpy_truncate<512>(char (*param_1) [512],char *param_2)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,float,char_const_*,char_*,char_const_*,float,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,float param_4,char *param_5,char *param_6,
-          char *param_7,float param_8,char *param_9,float param_10)
+          (ulong64 userId,char *name,char *<args_0>,float <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,float <args_5>,char *<args_6>,float <args_7>)
 
 {
   bool bVar1;
@@ -1175,14 +1180,14 @@ DLog_RecordEvent<4096,char_const_*,float,char_const_*,char_*,char_const_*,float,
   
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Float32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_Float32(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Float32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Float32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_Float32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Float32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -1217,7 +1222,7 @@ DLog_RecordEvent<4096,char_const_*,float,char_const_*,char_*,char_const_*,float,
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Stream_Debug_CalcWantedBytesForImage(GfxImage *param_1)
+int __cdecl Stream_Debug_CalcWantedBytesForImage(GfxImage *image)
 
 {
   uint *puVar1;
@@ -1228,7 +1233,7 @@ int __cdecl Stream_Debug_CalcWantedBytesForImage(GfxImage *param_1)
   uint uVar6;
   int iVar7;
   
-  uVar4 = DB_GetGfxImageIndex(param_1);
+  uVar4 = DB_GetGfxImageIndex(image);
   pdVar3 = DVARFLT_stream_distanceImageNeeded;
   if (DVARFLT_stream_distanceImageNeeded == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1244,7 +1249,7 @@ int __cdecl Stream_Debug_CalcWantedBytesForImage(GfxImage *param_1)
   }
   iVar7 = 0;
   uVar6 = 0;
-  if (param_1->streamedPartCount != '\0') {
+  if (image->streamedPartCount != '\0') {
     do {
       uVar5 = uVar4 * 4 + uVar6;
       if (0x4ffff < uVar5) {
@@ -1276,14 +1281,14 @@ int __cdecl Stream_Debug_CalcWantedBytesForImage(GfxImage *param_1)
       }
       else {
 LAB_1417540f9:
-        if ((param_1->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar5 = Image_GetStreamedPartCount(param_1);
+        uVar5 = Image_GetStreamedPartCount(image);
         if (uVar5 <= uVar6) {
-          Image_GetStreamedPartCount(param_1);
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1293,16 +1298,16 @@ LAB_1417540f9:
                             );
         }
         if (uVar6 == 0) {
-          uVar5 = param_1->streams[0].levelCountAndSize >> 4;
+          uVar5 = image->streams[0].levelCountAndSize >> 4;
         }
         else {
-          uVar5 = (param_1->streams[uVar6].levelCountAndSize >> 4) -
-                  (param_1->streams[uVar6 - 1].levelCountAndSize >> 4);
+          uVar5 = (image->streams[uVar6].levelCountAndSize >> 4) -
+                  (image->streams[uVar6 - 1].levelCountAndSize >> 4);
         }
         iVar7 = iVar7 + uVar5;
       }
       uVar6 = uVar6 + 1;
-    } while (uVar6 < param_1->streamedPartCount);
+    } while (uVar6 < image->streamedPartCount);
   }
   return iVar7;
 }
@@ -1312,7 +1317,7 @@ LAB_1417540f9:
 
 void __cdecl
 stdext::inplace_function<void___cdecl(char_const_*),64,16>::
-invoke<<lambda_50f8596177df01b35a3b376912c165d0>_>(char *param_1,void *param_2)
+invoke<<lambda_50f8596177df01b35a3b376912c165d0>_>(char *<args_0>,void *dataPtr)
 
 {
   Com_Printf(0x23,"%s");
@@ -1326,18 +1331,18 @@ invoke<<lambda_50f8596177df01b35a3b376912c165d0>_>(char *param_1,void *param_2)
 
 void __cdecl
 stdext::inplace_function<void___cdecl(char_const_*),64,16>::
-invoke<<lambda_7e52e8aeb36f1aa2dcf51b19a677dbe5>_>(char *param_1,void *param_2)
+invoke<<lambda_7e52e8aeb36f1aa2dcf51b19a677dbe5>_>(char *<args_0>,void *dataPtr)
 
 {
-  ulong64 uVar1;
+  ulong64 len;
   
   Com_Printf(0x23,"%s");
-  if ((*(sysFileHandle_t **)param_2)->handle != -1) {
-    uVar1 = 0xffffffffffffffff;
+  if ((*(sysFileHandle_t **)dataPtr)->handle != -1) {
+    len = 0xffffffffffffffff;
     do {
-      uVar1 = uVar1 + 1;
-    } while (param_1[uVar1] != '\0');
-    FS_Write(param_1,uVar1,(fileHandle_t)(*(sysFileHandle_t **)param_2)->handle);
+      len = len + 1;
+    } while (<args_0>[len] != '\0');
+    FS_Write(<args_0>,len,(fileHandle_t)(*(sysFileHandle_t **)dataPtr)->handle);
   }
   return;
 }
@@ -1348,7 +1353,7 @@ invoke<<lambda_7e52e8aeb36f1aa2dcf51b19a677dbe5>_>(char *param_1,void *param_2)
 void __cdecl
 stdext::inplace_function<void___cdecl(char_const_*),64,16>::
 manage<<lambda_50f8596177df01b35a3b376912c165d0>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
   return;
@@ -1360,11 +1365,11 @@ manage<<lambda_50f8596177df01b35a3b376912c165d0>_>
 void __cdecl
 stdext::inplace_function<void___cdecl(char_const_*),64,16>::
 manage<<lambda_7e52e8aeb36f1aa2dcf51b19a677dbe5>_>
-          (void *param_1,void *param_2,inplace_function_operation param_3)
+          (void *dataPtr,void *fromPtr,inplace_function_operation op)
 
 {
-  if ((param_3 == Copy) || (param_3 == Move)) {
-    *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  if ((op == Copy) || (op == Move)) {
+    *(undefined8 *)dataPtr = *(undefined8 *)fromPtr;
   }
   return;
 }
@@ -1393,7 +1398,7 @@ manage<<lambda_7e52e8aeb36f1aa2dcf51b19a677dbe5>_>
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl Stream_Debug_CalcBytesLoadedForImage(GfxImage *param_1)
+int __cdecl Stream_Debug_CalcBytesLoadedForImage(GfxImage *image)
 
 {
   GfxImageStreamLevelCountAndSize *pGVar1;
@@ -1403,10 +1408,10 @@ int __cdecl Stream_Debug_CalcBytesLoadedForImage(GfxImage *param_1)
   uint uVar5;
   int iVar6;
   
-  uVar3 = DB_GetGfxImageIndex(param_1);
+  uVar3 = DB_GetGfxImageIndex(image);
   iVar6 = 0;
   uVar5 = 0;
-  if (param_1->streamedPartCount != '\0') {
+  if (image->streamedPartCount != '\0') {
     do {
       uVar4 = uVar5 + uVar3 * 4;
       if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
@@ -1422,14 +1427,14 @@ int __cdecl Stream_Debug_CalcBytesLoadedForImage(GfxImage *param_1)
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
       if ((puVar2[(longlong)(int)uVar4 >> 5] >> (uVar4 & 0x1f) & 1) != 0) {
-        if ((param_1->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar4 = Image_GetStreamedPartCount(param_1);
+        uVar4 = Image_GetStreamedPartCount(image);
         if (uVar4 <= uVar5) {
-          Image_GetStreamedPartCount(param_1);
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1438,17 +1443,17 @@ int __cdecl Stream_Debug_CalcBytesLoadedForImage(GfxImage *param_1)
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        pGVar1 = &param_1->streams[uVar5].levelCountAndSize;
+        pGVar1 = &image->streams[uVar5].levelCountAndSize;
         if (uVar5 == 0) {
           uVar4 = *pGVar1 >> 4;
         }
         else {
-          uVar4 = (*pGVar1 >> 4) - (param_1->streams[uVar5 - 1].levelCountAndSize >> 4);
+          uVar4 = (*pGVar1 >> 4) - (image->streams[uVar5 - 1].levelCountAndSize >> 4);
         }
         iVar6 = iVar6 + uVar4;
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_1->streamedPartCount);
+    } while (uVar5 < image->streamedPartCount);
   }
   return iVar6;
 }
@@ -1462,8 +1467,8 @@ int __cdecl Stream_Debug_CalcBytesLoadedForImage(GfxImage *param_1)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,float,char_const_*,char_*,char_const_*,float,char_const_*,float>
-          (ulong64 param_1,char *param_2,char *param_3,float param_4,char *param_5,char *param_6,
-          char *param_7,float param_8,char *param_9,float param_10)
+          (ulong64 userId,char *name,char *<args_0>,float <args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,float <args_5>,char *<args_6>,float <args_7>)
 
 {
   bool bVar1;
@@ -1474,14 +1479,14 @@ DLog_RecordEvent<char_const_*,float,char_const_*,char_*,char_const_*,float,char_
   
   local_58 = __security_cookie ^ (ulonglong)auStack_11d8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Float32(&local_11b8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_Float32(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_Float32(&local_11b8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_Float32(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_Float32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_Float32(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -1497,7 +1502,9 @@ DLog_RecordEvent<char_const_*,float,char_const_*,char_*,char_const_*,float,char_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Stream_Debug_AddImageSizeToCategory(char *param_1,char *param_2,int param_3,int param_4,int param_5)
+Stream_Debug_AddImageSizeToCategory
+          (char *name,char *label,int bytesWantedForImage,int bytesLoadedForImage,
+          int bytesSurplusForImage)
 
 {
   char *pcVar1;
@@ -1536,15 +1543,15 @@ Stream_Debug_AddImageSizeToCategory(char *param_1,char *param_2,int param_3,int 
         lVar3 = uVar6 + 1;
         uVar6 = uVar8;
       } while (local_148[lVar3] != '\0');
-      if (param_1 == (char *)0x0) {
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar7 = param_1;
+      pcVar7 = name;
       uVar6 = uVar8 & 0xffffffff;
       while( true ) {
-        pcVar1 = pcVar7 + (longlong)(local_148 + -(longlong)param_1);
+        pcVar1 = pcVar7 + (longlong)(local_148 + -(longlong)name);
         cVar2 = *pcVar7;
         pcVar7 = pcVar7 + 1;
         if (uVar6 == 0) goto LAB_141753549;
@@ -1558,9 +1565,9 @@ Stream_Debug_AddImageSizeToCategory(char *param_1,char *param_2,int param_3,int 
       do {
         uVar6 = uVar6 + 1;
       } while ((*ppcVar10)[uVar6] != '\0');
-      iVar5 = I_strncmp(*ppcVar10,param_1,uVar6 & 0xffffffff);
+      iVar5 = I_strncmp(*ppcVar10,name,uVar6 & 0xffffffff);
       if ((iVar5 == 0) ||
-         ((iVar9 - 0xbU < 2 && (pcVar7 = strstr(param_2,*ppcVar10), pcVar7 != (char *)0x0))))
+         ((iVar9 - 0xbU < 2 && (pcVar7 = strstr(label,*ppcVar10), pcVar7 != (char *)0x0))))
       goto LAB_141753549;
     }
     iVar9 = iVar9 + 1;
@@ -1569,11 +1576,11 @@ Stream_Debug_AddImageSizeToCategory(char *param_1,char *param_2,int param_3,int 
   iVar9 = 0xd;
 LAB_141753549:
   s_imageCategoriesData[iVar9].wantedSize =
-       s_imageCategoriesData[iVar9].wantedSize + (longlong)param_3;
+       s_imageCategoriesData[iVar9].wantedSize + (longlong)bytesWantedForImage;
   s_imageCategoriesData[iVar9].loadedSize =
-       s_imageCategoriesData[iVar9].loadedSize + (longlong)param_4;
+       s_imageCategoriesData[iVar9].loadedSize + (longlong)bytesLoadedForImage;
   s_imageCategoriesData[iVar9].surplusSize =
-       s_imageCategoriesData[iVar9].surplusSize + (longlong)param_5;
+       s_imageCategoriesData[iVar9].surplusSize + (longlong)bytesSurplusForImage;
   return;
 }
 
@@ -1611,7 +1618,7 @@ LAB_141753549:
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-Stream_Debug_RunThroughImages(inplace_function<void___cdecl(char_const_*),64,16> *param_1)
+Stream_Debug_RunThroughImages(inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
   type *ptVar1;
@@ -1660,14 +1667,14 @@ Stream_Debug_RunThroughImages(inplace_function<void___cdecl(char_const_*),64,16>
   memset(local_2838,0,0x2800);
   local_2a88[0] = 0;
   local_2a78 = local_2838;
-  ptVar1 = &param_1->m_Data;
+  ptVar1 = &output->m_Data;
   local_2a60 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_2a58,ptVar1,Copy);
-    local_2a60 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_2a58,ptVar1,Copy);
+    local_2a60 = output->m_ManagerFctPtr;
   }
-  local_2a68 = param_1->m_InvokeFctPtr;
+  local_2a68 = output->m_InvokeFctPtr;
   local_2a18 = local_2a88;
   local_2a10 = Stream_Debug_AddImageSizeToCategoryCaller;
   local_2898 = local_2a68;
@@ -1687,12 +1694,12 @@ Stream_Debug_RunThroughImages(inplace_function<void___cdecl(char_const_*),64,16>
   DB_EnumXAssets(ASSET_TYPE_XMODEL,Stream_Debug_EnumDumpModelMaterialUsage,local_28a8,true);
   local_2a08 = local_2838;
   local_29f0 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_29e8,ptVar1,Copy);
-    local_29f0 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_29e8,ptVar1,Copy);
+    local_29f0 = output->m_ManagerFctPtr;
   }
-  local_29f8 = param_1->m_InvokeFctPtr;
+  local_29f8 = output->m_InvokeFctPtr;
   local_29a8 = local_2a88;
   local_29a0 = Stream_Debug_AddImageSizeToCategoryCaller;
   local_2988 = local_29f8;
@@ -1715,12 +1722,12 @@ Stream_Debug_RunThroughImages(inplace_function<void___cdecl(char_const_*),64,16>
   DB_EnumXAssets(ASSET_TYPE_MATERIAL,Stream_Debug_EnumDumpSurfaceMaterialUsage,local_2998,true);
   local_2a78 = local_2838;
   p_Var2 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_2a58,ptVar1,Copy);
-    p_Var2 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_2a58,ptVar1,Copy);
+    p_Var2 = output->m_ManagerFctPtr;
   }
-  local_2a68 = param_1->m_InvokeFctPtr;
+  local_2a68 = output->m_InvokeFctPtr;
   local_2a18 = local_2a88;
   local_2a10 = Stream_Debug_AddImageSizeToCategoryCaller;
   local_2908 = local_2a68;
@@ -1764,26 +1771,27 @@ Stream_Debug_RunThroughImages(inplace_function<void___cdecl(char_const_*),64,16>
 
 void __cdecl
 Stream_Debug_AddImageSizeToCategoryCaller
-          (inplace_function<void___cdecl(char_const_*),64,16> *param_1,GfxImage *param_2,
-          int *param_3,char *param_4)
+          (inplace_function<void___cdecl(char_const_*),64,16> *__formal,GfxImage *image,
+          int *__formal_2,char *label)
 
 {
   int iVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
+  int bytesLoadedForImage;
+  int bytesSurplusForImage;
+  int bytesWantedForImage;
   
-  iVar1 = Stream_Debug_CalcWantedBytesForImage(param_2);
-  iVar2 = Stream_Debug_CalcBytesLoadedForImage(param_2);
-  iVar3 = iVar2 - iVar1;
-  if (iVar3 < 0) {
-    iVar3 = 0;
+  iVar1 = Stream_Debug_CalcWantedBytesForImage(image);
+  bytesLoadedForImage = Stream_Debug_CalcBytesLoadedForImage(image);
+  bytesSurplusForImage = bytesLoadedForImage - iVar1;
+  if (bytesSurplusForImage < 0) {
+    bytesSurplusForImage = 0;
   }
-  iVar4 = iVar2;
-  if (iVar2 < iVar1) {
-    iVar4 = iVar1;
+  bytesWantedForImage = bytesLoadedForImage;
+  if (bytesLoadedForImage < iVar1) {
+    bytesWantedForImage = iVar1;
   }
-  Stream_Debug_AddImageSizeToCategory(param_2->name,param_4,iVar4,iVar2,iVar3);
+  Stream_Debug_AddImageSizeToCategory
+            (image->name,label,bytesWantedForImage,bytesLoadedForImage,bytesSurplusForImage);
   return;
 }
 
@@ -1818,8 +1826,8 @@ Stream_Debug_AddImageSizeToCategoryCaller
 
 void __cdecl
 Stream_Debug_DumpCurrentImageUsage
-          (inplace_function<void___cdecl(char_const_*),64,16> *param_1,GfxImage *param_2,
-          int *param_3,char *param_4)
+          (inplace_function<void___cdecl(char_const_*),64,16> *output,GfxImage *image,int *idx,
+          char *extraInfo)
 
 {
   long *plVar1;
@@ -1846,9 +1854,9 @@ Stream_Debug_DumpCurrentImageUsage
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if ((param_2->flags >> 6 & 1) != 0) {
-    Stream_Debug_CalcWantedBytesForImage(param_2);
-    uVar5 = DB_GetGfxImageIndex(param_2);
+  if ((image->flags >> 6 & 1) != 0) {
+    Stream_Debug_CalcWantedBytesForImage(image);
+    uVar5 = DB_GetGfxImageIndex(image);
     uVar10 = 0;
     lVar11 = 0;
     local_78[0] = 0;
@@ -1862,18 +1870,18 @@ Stream_Debug_DumpCurrentImageUsage
     local_80 = 0;
     local_98 = 0;
     local_90 = 0;
-    uVar6 = Image_GetStreamedPartCount(param_2);
+    uVar6 = Image_GetStreamedPartCount(image);
     if (0 < (longlong)(int)uVar6) {
       do {
-        if ((int)uVar10 <= (int)(uint)param_2->streamedPartCount) {
-          if ((param_2->flags >> 6 & 1) == 0) {
+        if ((int)uVar10 <= (int)(uint)image->streamedPartCount) {
+          if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h"
                                ,0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
           }
-          uVar7 = Image_GetStreamedPartCount(param_2);
+          uVar7 = Image_GetStreamedPartCount(image);
           if (uVar7 <= uVar10) {
-            Image_GetStreamedPartCount(param_2);
+            Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h"
                                ,0xca,ASSERT_TYPE_ASSERT,
@@ -1883,11 +1891,11 @@ Stream_Debug_DumpCurrentImageUsage
                               );
           }
           if (uVar10 == 0) {
-            uVar7 = *(uint *)((longlong)&param_2->streams[0].levelCountAndSize + lVar11) >> 4;
+            uVar7 = *(uint *)((longlong)&image->streams[0].levelCountAndSize + lVar11) >> 4;
           }
           else {
-            uVar7 = (*(uint *)((longlong)&param_2->streams[0].levelCountAndSize + lVar11) >> 4) -
-                    (param_2->streams[uVar10 - 1].levelCountAndSize >> 4);
+            uVar7 = (*(uint *)((longlong)&image->streams[0].levelCountAndSize + lVar11) >> 4) -
+                    (image->streams[uVar10 - 1].levelCountAndSize >> 4);
           }
           local_78[lVar13] = uVar7 + 0x3ff >> 10;
         }
@@ -1957,8 +1965,8 @@ Stream_Debug_DumpCurrentImageUsage
         lVar11 = lVar11 + 0x28;
       } while (lVar13 < (int)uVar6);
     }
-    Stream_Debug_CalcBytesLoadedForImage(param_2);
-    if (0x4ffff < ((uint)param_2->streamedPartCount + uVar5 * 4) - 1) {
+    Stream_Debug_CalcBytesLoadedForImage(image);
+    if (0x4ffff < ((uint)image->streamedPartCount + uVar5 * 4) - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                          ASSERT_TYPE_ASSERT,
@@ -1966,11 +1974,11 @@ Stream_Debug_DumpCurrentImageUsage
                          ,"assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                         );
     }
-    PixelFormat_GetName(param_2->format);
-    Image_TextureSemanticToString(param_2->semantic);
-    *param_3 = *param_3 + 1;
+    PixelFormat_GetName(image->format);
+    Image_TextureSemanticToString(image->semantic);
+    *idx = *idx + 1;
     pcVar8 = va("%d,%s,%s,%s,%.2f,%zu,%u,%u,%u,%u,%u,%u,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n");
-    (*param_1->m_InvokeFctPtr)(pcVar8,&param_1->m_Data);
+    (*output->m_InvokeFctPtr)(pcVar8,&output->m_Data);
   }
   return;
 }
@@ -1980,19 +1988,19 @@ Stream_Debug_DumpCurrentImageUsage
 
 bool __cdecl
 DLog_Columns<float,char_const_*,char_*,char_const_*,float,char_const_*,float>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,char *param_5,
-          char *param_6,float param_7,char *param_8,float param_9)
+          (DLogContext *context,char *name,float value,char *<args_0>,char *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,float <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -2007,17 +2015,17 @@ DLog_Columns<float,char_const_*,char_*,char_const_*,float,char_const_*,float>
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,float,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,float param_5,
-          char *param_6,float param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,float <args_1>,char *<args_2>,
+          float <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -2031,25 +2039,25 @@ DLog_Columns<char_*,char_const_*,float,char_const_*,float>
 
 bool __cdecl
 DLog_Event<char_const_*,float,char_const_*,char_*,char_const_*,float,char_const_*,float>
-          (DLogContext *param_1,char *param_2,char *param_3,float param_4,char *param_5,
-          char *param_6,char *param_7,float param_8,char *param_9,float param_10)
+          (DLogContext *context,char *name,char *<args_0>,float <args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,float <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_Float32(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_Float32(param_1,param_7,param_8), bVar1 &&
-        (bVar1 = DLog_Float32(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_Float32(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_Float32(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_Float32(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -2060,29 +2068,29 @@ DLog_Event<char_const_*,float,char_const_*,char_*,char_const_*,float,char_const_
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Stream_Debug_ProcessImage(UsageInfoBase *param_1,GfxImage *param_2,char *param_3)
+void __cdecl Stream_Debug_ProcessImage(UsageInfoBase *info,GfxImage *image,char *label)
 
 {
   uint *puVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar2 = DB_GetGfxImageIndex(param_2);
-  if (param_1->imageWasCountedArray == (uint *)0x0) {
+  uVar2 = DB_GetGfxImageIndex(image);
+  if (info->imageWasCountedArray == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
   uVar3 = 1 << ((byte)uVar2 & 0x1f);
-  if ((param_1->imageWasCountedArray[(longlong)(int)uVar2 >> 5] & uVar3) == 0) {
-    if (param_1->imageWasCountedArray == (uint *)0x0) {
+  if ((info->imageWasCountedArray[(longlong)(int)uVar2 >> 5] & uVar3) == 0) {
+    if (info->imageWasCountedArray == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    puVar1 = param_1->imageWasCountedArray + ((longlong)(int)uVar2 >> 5);
+    puVar1 = info->imageWasCountedArray + ((longlong)(int)uVar2 >> 5);
     *puVar1 = *puVar1 | uVar3;
-    (*param_1->perImageFunction)(&param_1->output,param_2,param_1->idx,param_3);
+    (*info->perImageFunction)(&info->output,image,info->idx,label);
   }
   return;
 }
@@ -2118,7 +2126,7 @@ void __cdecl Stream_Debug_ProcessImage(UsageInfoBase *param_1,GfxImage *param_2,
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_Debug_EnumDumpModelMaterialUsage(XAssetHeader param_1,void *param_2)
+void __cdecl Stream_Debug_EnumDumpModelMaterialUsage(XAssetHeader header,void *data)
 
 {
   longlong *plVar1;
@@ -2136,9 +2144,9 @@ void __cdecl Stream_Debug_EnumDumpModelMaterialUsage(XAssetHeader param_1,void *
   uVar6 = 0;
   uVar3 = uVar6;
   uVar7 = uVar6;
-  if ((param_1.model)->numsurfs != 0) {
+  if ((header.model)->numsurfs != 0) {
     do {
-      plVar1 = *(longlong **)(uVar7 + (longlong)(param_1.model)->materialHandles);
+      plVar1 = *(longlong **)(uVar7 + (longlong)(header.model)->materialHandles);
       if (plVar1 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_inline.h",
@@ -2159,7 +2167,7 @@ void __cdecl Stream_Debug_EnumDumpModelMaterialUsage(XAssetHeader param_1,void *
       uVar5 = uVar6;
       if (*(char *)((longlong)plVar1 + 0x1c) != '\0') {
         do {
-          Stream_Debug_ProcessImage(param_2,*(GfxImage **)(uVar5 + 8 + plVar1[9]),local_448);
+          Stream_Debug_ProcessImage(data,*(GfxImage **)(uVar5 + 8 + plVar1[9]),local_448);
           uVar4 = uVar4 + 1;
           uVar5 = uVar5 + 0x10;
         } while (uVar4 < *(byte *)((longlong)plVar1 + 0x1c));
@@ -2167,7 +2175,7 @@ void __cdecl Stream_Debug_EnumDumpModelMaterialUsage(XAssetHeader param_1,void *
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
       uVar7 = uVar7 + 8;
-    } while ((int)uVar2 < (int)(uint)(param_1.model)->numsurfs);
+    } while ((int)uVar2 < (int)(uint)(header.model)->numsurfs);
   }
   return;
 }
@@ -2203,51 +2211,50 @@ void __cdecl Stream_Debug_EnumDumpModelMaterialUsage(XAssetHeader param_1,void *
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_Debug_EnumDumpSurfaceMaterialUsage(XAssetHeader param_1,void *param_2)
+void __cdecl Stream_Debug_EnumDumpSurfaceMaterialUsage(XAssetHeader header,void *data)
 
 {
   uint *puVar1;
   longlong lVar2;
-  GfxImage *pGVar3;
-  uint uVar4;
+  GfxImage *image;
+  uint uVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  uint uVar6;
   undefined1 auStackY_478 [32];
   char local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_478;
-  if (((param_1.material)->layerCount != '\0') || (*(char *)((longlong)param_2 + 0x70) == '\0')) {
+  if (((header.material)->layerCount != '\0') || (*(char *)((longlong)data + 0x70) == '\0')) {
     Com_sprintf<1024>(&local_448,"|%s|material||world||static");
-    uVar5 = 0;
-    uVar6 = uVar5;
-    if ((param_1.material)->textureCount != '\0') {
+    uVar4 = 0;
+    uVar5 = uVar4;
+    if ((header.material)->textureCount != '\0') {
       do {
-        pGVar3 = *(GfxImage **)((longlong)&(param_1.material)->textureTable->image + uVar6);
-        uVar4 = DB_GetGfxImageIndex(pGVar3);
-        if (*(longlong *)param_2 == 0) {
+        image = *(GfxImage **)((longlong)&(header.material)->textureTable->image + uVar5);
+        uVar3 = DB_GetGfxImageIndex(image);
+        if (*(longlong *)data == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar7 = 1 << ((byte)uVar4 & 0x1f);
-        lVar2 = ((longlong)(int)uVar4 >> 5) * 4;
-        if ((*(uint *)(lVar2 + *(longlong *)param_2) & uVar7) == 0) {
-          if (*(longlong *)param_2 == 0) {
+        uVar6 = 1 << ((byte)uVar3 & 0x1f);
+        lVar2 = ((longlong)(int)uVar3 >> 5) * 4;
+        if ((*(uint *)(lVar2 + *(longlong *)data) & uVar6) == 0) {
+          if (*(longlong *)data == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          puVar1 = (uint *)(lVar2 + *(longlong *)param_2);
-          *puVar1 = *puVar1 | uVar7;
-          (**(code **)((longlong)param_2 + 0x68))
-                    ((longlong)param_2 + 0x10,pGVar3,*(undefined8 *)((longlong)param_2 + 0x60),
-                     local_448);
+          puVar1 = (uint *)(lVar2 + *(longlong *)data);
+          *puVar1 = *puVar1 | uVar6;
+          (**(code **)((longlong)data + 0x68))
+                    ((longlong)data + 0x10,image,*(undefined8 *)((longlong)data + 0x60),local_448);
         }
-        uVar5 = uVar5 + 1;
-        uVar6 = uVar6 + 0x10;
-      } while (uVar5 < (param_1.material)->textureCount);
+        uVar4 = uVar4 + 1;
+        uVar5 = uVar5 + 0x10;
+      } while (uVar4 < (header.material)->textureCount);
     }
   }
   return;
@@ -2282,13 +2289,13 @@ void __cdecl Stream_Debug_EnumDumpSurfaceMaterialUsage(XAssetHeader param_1,void
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_Debug_EnumDumpRemainingImageUsage(XAssetHeader param_1,void *param_2)
+void __cdecl Stream_Debug_EnumDumpRemainingImageUsage(XAssetHeader header,void *data)
 
 {
-  char *pcVar1;
+  char *label;
   
-  pcVar1 = va("|%s|image");
-  Stream_Debug_ProcessImage(param_2,param_1.image,pcVar1);
+  label = va("|%s|image");
+  Stream_Debug_ProcessImage(data,header.image,label);
   return;
 }
 
@@ -2333,8 +2340,7 @@ void __cdecl Stream_Debug_EnumDumpRemainingImageUsage(XAssetHeader param_1,void 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl
-Stream_Debug_DumpImageUsage(inplace_function<void___cdecl(char_const_*),64,16> *param_1)
+void __cdecl Stream_Debug_DumpImageUsage(inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
   uint uVar1;
@@ -2394,16 +2400,16 @@ Stream_Debug_DumpImageUsage(inplace_function<void___cdecl(char_const_*),64,16> *
   pcVar2 = va(
              "index,name,semantic,format,distance,wanted_kb,allocd_kb,aligned_kb,part0_kb,part1_kb,part2_kb,part3_kb,touch0,touch1,touch2,touch3,force0,force1,force2,force3,used0,used1,used2,used3,parentStack,version:2,viewpos:%.0f,%.0f,%.0f\n"
              );
-  (*param_1->m_InvokeFctPtr)(pcVar2,&param_1->m_Data);
+  (*output->m_InvokeFctPtr)(pcVar2,&output->m_Data);
   local_2a98[0] = 0;
   local_2a78 = local_2838;
   local_2a60 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_2a58,&param_1->m_Data,Copy);
-    local_2a60 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_2a58,&output->m_Data,Copy);
+    local_2a60 = output->m_ManagerFctPtr;
   }
-  local_2a68 = param_1->m_InvokeFctPtr;
+  local_2a68 = output->m_InvokeFctPtr;
   local_2a18 = local_2a98;
   local_2a10 = Stream_Debug_DumpCurrentImageUsage;
   local_2898 = local_2a68;
@@ -2423,12 +2429,12 @@ Stream_Debug_DumpImageUsage(inplace_function<void___cdecl(char_const_*),64,16> *
   DB_EnumXAssets(ASSET_TYPE_XMODEL,Stream_Debug_EnumDumpModelMaterialUsage,local_28a8,true);
   local_2a08 = local_2838;
   local_29f0 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_29e8,&param_1->m_Data,Copy);
-    local_29f0 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_29e8,&output->m_Data,Copy);
+    local_29f0 = output->m_ManagerFctPtr;
   }
-  local_29f8 = param_1->m_InvokeFctPtr;
+  local_29f8 = output->m_InvokeFctPtr;
   local_29a8 = local_2a98;
   local_29a0 = Stream_Debug_DumpCurrentImageUsage;
   local_2988 = local_29f8;
@@ -2451,12 +2457,12 @@ Stream_Debug_DumpImageUsage(inplace_function<void___cdecl(char_const_*),64,16> *
   DB_EnumXAssets(ASSET_TYPE_MATERIAL,Stream_Debug_EnumDumpSurfaceMaterialUsage,local_2998,true);
   local_2a78 = local_2838;
   p_Var3 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_2a58,&param_1->m_Data,Copy);
-    p_Var3 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_2a58,&output->m_Data,Copy);
+    p_Var3 = output->m_ManagerFctPtr;
   }
-  local_2a68 = param_1->m_InvokeFctPtr;
+  local_2a68 = output->m_InvokeFctPtr;
   local_2a18 = local_2a98;
   local_2a10 = Stream_Debug_DumpCurrentImageUsage;
   local_2908 = local_2a68;
@@ -2524,7 +2530,7 @@ Stream_Debug_DumpImageUsage(inplace_function<void___cdecl(char_const_*),64,16> *
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DumpMeshUsage(inplace_function<void___cdecl(char_const_*),64,16> *param_1)
+void __cdecl Stream_Debug_DumpMeshUsage(inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
   undefined1 auStack_a8 [32];
@@ -2538,15 +2544,15 @@ void __cdecl Stream_Debug_DumpMeshUsage(inplace_function<void___cdecl(char_const
   local_88 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
   local_70 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_68,&param_1->m_Data,Copy);
-    local_70 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_68,&output->m_Data,Copy);
+    local_70 = output->m_ManagerFctPtr;
   }
-  local_78 = param_1->m_InvokeFctPtr;
+  local_78 = output->m_InvokeFctPtr;
   local_28 = 0;
   (*local_78)("index,name,xpak_key,xpak_name,size,alloced,force,requestCount,touched,script\n",
-              &param_1->m_Data);
+              &output->m_Data);
   DB_EnumXAssets(ASSET_TYPE_XMODEL_SURFS,
                  <lambda_698c9799636a6621219772973356a1ff>::<lambda_invoker_cdecl>,&local_78,true);
   local_78 = stdext::inplace_function<void___cdecl(char_const_*),64,16>::DefaultFunction;
@@ -2594,34 +2600,34 @@ void __cdecl Stream_Debug_DumpMeshUsage(inplace_function<void___cdecl(char_const
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __thiscall
-<lambda_698c9799636a6621219772973356a1ff>::operator()(void *this,XAssetHeader param_1,void *param_2)
+<lambda_698c9799636a6621219772973356a1ff>::operator()(void *this,XAssetHeader header,void *userData)
 
 {
   bool bVar1;
-  uint uVar2;
-  XPakEntryInfo *pXVar3;
-  char *pcVar4;
+  uint itemPartIndex;
+  XPakEntryInfo *pXVar2;
+  char *pcVar3;
   
-  bVar1 = XModelSurfs_IsStreamed(param_1.modelSurfs);
+  bVar1 = XModelSurfs_IsStreamed(header.modelSurfs);
   if (bVar1) {
-    uVar2 = DB_GetXModelSurfsIndex(param_1.modelSurfs);
-    StreamableBits::CheckAlloc(&streamFrontendGlob->meshBits,uVar2);
-    StreamableBits::CheckForced(&streamFrontendGlob->meshBits,uVar2);
+    itemPartIndex = DB_GetXModelSurfsIndex(header.modelSurfs);
+    StreamableBits::CheckAlloc(&streamFrontendGlob->meshBits,itemPartIndex);
+    StreamableBits::CheckForced(&streamFrontendGlob->meshBits,itemPartIndex);
     if ((streamFrontendGlob->meshRequest).bitsStable == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    pXVar3 = XPak_GetEntryInfo(STREAM_ITEM_MESH,uVar2);
-    if (pXVar3->valid == 0) {
+    pXVar2 = XPak_GetEntryInfo(STREAM_ITEM_MESH,itemPartIndex);
+    if (pXVar2->valid == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x2a7,
                          ASSERT_TYPE_ASSERT,"(xpakInfo->valid)","%s");
     }
-    XPak_IndexToName((uint)pXVar3->xpakIndex);
-    *(int *)((longlong)param_2 + 0x50) = *(int *)((longlong)param_2 + 0x50) + 1;
-    pcVar4 = va("%d,%s,%llx,%s,%zu,%zu,%d,%u,%d,%d\n");
-    (**(code **)param_2)(pcVar4,(longlong)param_2 + 0x10);
+    XPak_IndexToName((uint)pXVar2->xpakIndex);
+    *(int *)((longlong)userData + 0x50) = *(int *)((longlong)userData + 0x50) + 1;
+    pcVar3 = ::va("%d,%s,%llx,%s,%zu,%zu,%d,%u,%d,%d\n");
+    (**(code **)userData)(pcVar3,(longlong)userData + 0x10);
   }
   return;
 }
@@ -2657,10 +2663,10 @@ void __thiscall
 
 void __cdecl
 <lambda_698c9799636a6621219772973356a1ff>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+          (XAssetHeader header,void *userData)
 
 {
-  operator()((void *)0x0,param_1,param_2);
+  operator()((void *)0x0,header,userData);
   return;
 }
 
@@ -2692,33 +2698,32 @@ void __cdecl
 
 void __cdecl
 Stream_Debug_DumpGenericUsageInfo
-          (StreamKey *param_1,int *param_2,
-          inplace_function<void___cdecl(char_const_*),64,16> *param_3)
+          (StreamKey *streamKey,int *idx,inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
-  uint uVar1;
-  XPakEntryInfo *pXVar2;
-  char *pcVar3;
+  uint itemPartIndex;
+  XPakEntryInfo *pXVar1;
+  char *pcVar2;
   
-  if (((param_1->flags & 2) == 0) && (param_1->dataSize != 0)) {
-    uVar1 = DB_GetStreamKeyIndex(param_1);
-    StreamableBits::CheckAlloc(&streamFrontendGlob->genericBits,uVar1);
-    StreamableBits::CheckForced(&streamFrontendGlob->genericBits,uVar1);
+  if (((streamKey->flags & 2) == 0) && (streamKey->dataSize != 0)) {
+    itemPartIndex = DB_GetStreamKeyIndex(streamKey);
+    StreamableBits::CheckAlloc(&streamFrontendGlob->genericBits,itemPartIndex);
+    StreamableBits::CheckForced(&streamFrontendGlob->genericBits,itemPartIndex);
     if ((streamFrontendGlob->genericRequest).bitsStable == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    pXVar2 = XPak_GetEntryInfo(STREAM_ITEM_GENERIC,uVar1);
-    if (pXVar2->valid == 0) {
+    pXVar1 = XPak_GetEntryInfo(STREAM_ITEM_GENERIC,itemPartIndex);
+    if (pXVar1->valid == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x2d5,
                          ASSERT_TYPE_ASSERT,"(xpakInfo->valid)","%s");
     }
-    XPak_IndexToName((uint)pXVar2->xpakIndex);
-    *param_2 = *param_2 + 1;
-    pcVar3 = va("%d,%s,%llx,%s,%zu,%zu,%d,%u,%d,%d\n");
-    (*param_3->m_InvokeFctPtr)(pcVar3,&param_3->m_Data);
+    XPak_IndexToName((uint)pXVar1->xpakIndex);
+    *idx = *idx + 1;
+    pcVar2 = va("%d,%s,%llx,%s,%zu,%zu,%d,%u,%d,%d\n");
+    (*output->m_InvokeFctPtr)(pcVar2,&output->m_Data);
   }
   return;
 }
@@ -2756,7 +2761,7 @@ Stream_Debug_DumpGenericUsageInfo
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-Stream_Debug_DumpGenericUsage(inplace_function<void___cdecl(char_const_*),64,16> *param_1)
+Stream_Debug_DumpGenericUsage(inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
   undefined1 auStack_a8 [32];
@@ -2770,15 +2775,15 @@ Stream_Debug_DumpGenericUsage(inplace_function<void___cdecl(char_const_*),64,16>
   local_88 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
   local_70 = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
-  if (param_1->m_ManagerFctPtr !=
+  if (output->m_ManagerFctPtr !=
       (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0) {
-    (*param_1->m_ManagerFctPtr)(local_68,&param_1->m_Data,Copy);
-    local_70 = param_1->m_ManagerFctPtr;
+    (*output->m_ManagerFctPtr)(local_68,&output->m_Data,Copy);
+    local_70 = output->m_ManagerFctPtr;
   }
-  local_78 = param_1->m_InvokeFctPtr;
+  local_78 = output->m_InvokeFctPtr;
   local_28 = 0;
   (*local_78)("index,name,xpak_key,xpak_name,size,alloced,force,requestCount,touched,script\n",
-              &param_1->m_Data);
+              &output->m_Data);
   DB_EnumXAssets(ASSET_TYPE_STREAM_KEY,
                  <lambda_d99706cfacbd1d807e5ed116a903361c>::<lambda_invoker_cdecl>,&local_78,true);
   local_78 = stdext::inplace_function<void___cdecl(char_const_*),64,16>::DefaultFunction;
@@ -2819,10 +2824,10 @@ Stream_Debug_DumpGenericUsage(inplace_function<void___cdecl(char_const_*),64,16>
 
 void __cdecl
 <lambda_d99706cfacbd1d807e5ed116a903361c>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+          (XAssetHeader header,void *userData)
 
 {
-  Stream_Debug_DumpGenericUsageInfo(param_1.streamKey,(int *)((longlong)param_2 + 0x50),param_2);
+  Stream_Debug_DumpGenericUsageInfo(header.streamKey,(int *)((longlong)userData + 0x50),userData);
   return;
 }
 
@@ -2857,31 +2862,30 @@ void __cdecl
 
 void __cdecl
 Stream_Debug_DumpImageUsageInfo
-          (GfxImage *param_1,int *param_2,
-          inplace_function<void___cdecl(char_const_*),64,16> *param_3)
+          (GfxImage *image,int *idx,inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
   uint uVar1;
   uint uVar2;
   XPakEntryInfo *pXVar3;
   char *pcVar4;
-  uint uVar5;
+  uint itemPartIndex;
   uint local_res8;
   
-  if ((param_1->flags >> 6 & 1) != 0) {
-    uVar1 = DB_GetGfxImageIndex(param_1);
+  if ((image->flags >> 6 & 1) != 0) {
+    uVar1 = DB_GetGfxImageIndex(image);
     local_res8 = 0;
-    if (param_1->streamedPartCount != '\0') {
+    if (image->streamedPartCount != '\0') {
       do {
-        uVar5 = local_res8 + uVar1 * 4;
-        if ((param_1->flags >> 6 & 1) == 0) {
+        itemPartIndex = local_res8 + uVar1 * 4;
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar2 = Image_GetStreamedPartCount(param_1);
+        uVar2 = Image_GetStreamedPartCount(image);
         if (uVar2 <= local_res8) {
-          Image_GetStreamedPartCount(param_1);
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -2890,7 +2894,7 @@ Stream_Debug_DumpImageUsageInfo
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= itemPartIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2901,7 +2905,7 @@ Stream_Debug_DumpImageUsageInfo
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if (0x27ff < (uint)((int)uVar5 >> 5)) {
+        if (0x27ff < (uint)((int)itemPartIndex >> 5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2e,
                              ASSERT_TYPE_ASSERT,
@@ -2916,7 +2920,7 @@ Stream_Debug_DumpImageUsageInfo
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
         }
-        if (0x27ff < (uint)((int)uVar5 >> 5)) {
+        if (0x27ff < (uint)((int)itemPartIndex >> 5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2e,
                              ASSERT_TYPE_ASSERT,
@@ -2931,7 +2935,7 @@ Stream_Debug_DumpImageUsageInfo
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= itemPartIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2942,13 +2946,13 @@ Stream_Debug_DumpImageUsageInfo
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        pXVar3 = XPak_GetEntryInfo(STREAM_ITEM_IMAGE,uVar5);
+        pXVar3 = XPak_GetEntryInfo(STREAM_ITEM_IMAGE,itemPartIndex);
         if (pXVar3->valid == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x305,
                              ASSERT_TYPE_ASSERT,"(xpakInfo->valid)","%s");
         }
-        if (0x4ffff < uVar5) {
+        if (0x4ffff < itemPartIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162
                              ,ASSERT_TYPE_ASSERT,
@@ -2957,13 +2961,13 @@ Stream_Debug_DumpImageUsageInfo
                              "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                             );
         }
-        Image_TextureSemanticToString(param_1->semantic);
+        Image_TextureSemanticToString(image->semantic);
         XPak_IndexToName((uint)pXVar3->xpakIndex);
-        *param_2 = *param_2 + 1;
+        *idx = *idx + 1;
         pcVar4 = va("%d,%s,%llx,%s,%s,%u,%u,%f,%u,%zu,%d,%d,%d\n");
-        (*param_3->m_InvokeFctPtr)(pcVar4,&param_3->m_Data);
+        (*output->m_InvokeFctPtr)(pcVar4,&output->m_Data);
         local_res8 = local_res8 + 1;
-      } while (local_res8 < param_1->streamedPartCount);
+      } while (local_res8 < image->streamedPartCount);
     }
   }
   return;
@@ -3000,10 +3004,10 @@ Stream_Debug_DumpImageUsageInfo
 
 void __cdecl
 <lambda_f0e7d7b272aedda1f04bc8713967e43e>::<lambda_invoker_cdecl>
-          (XAssetHeader param_1,void *param_2)
+          (XAssetHeader header,void *userData)
 
 {
-  Stream_Debug_DumpImageUsageInfo(param_1.image,(int *)((longlong)param_2 + 0x50),param_2);
+  Stream_Debug_DumpImageUsageInfo(header.image,(int *)((longlong)userData + 0x50),userData);
   return;
 }
 
@@ -3041,22 +3045,21 @@ void __cdecl
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl GetStreamKeyCounters(XAssetHeader param_1,void *param_2)
+void __cdecl GetStreamKeyCounters(XAssetHeader header,void *data)
 
 {
   longlong *plVar1;
   int *piVar2;
   bool bVar3;
-  uint uVar4;
+  uint index;
   
-  if (param_1.physicsLibrary != (PhysicsLibrary *)0x0) {
-    uVar4 = DB_GetStreamKeyIndex(param_1.streamKey);
-    bVar3 = StreamableBits::CheckAlloc(&streamFrontendGlob->genericBits,uVar4);
+  if (header.physicsLibrary != (PhysicsLibrary *)0x0) {
+    index = DB_GetStreamKeyIndex(header.streamKey);
+    bVar3 = StreamableBits::CheckAlloc(&streamFrontendGlob->genericBits,index);
     if (bVar3) {
-      plVar1 = (longlong *)((longlong)param_2 + (ulonglong)(param_1.streamKey)->behaviorIndex * 8);
-      *plVar1 = *plVar1 + (ulonglong)(param_1.mayhem)->numObjects;
-      piVar2 = (int *)((longlong)param_2 + (ulonglong)(param_1.streamKey)->behaviorIndex * 4 + 0x28)
-      ;
+      plVar1 = (longlong *)((longlong)data + (ulonglong)(header.streamKey)->behaviorIndex * 8);
+      *plVar1 = *plVar1 + (ulonglong)(header.mayhem)->numObjects;
+      piVar2 = (int *)((longlong)data + (ulonglong)(header.streamKey)->behaviorIndex * 4 + 0x28);
       *piVar2 = *piVar2 + 1;
     }
   }
@@ -3096,7 +3099,7 @@ void __cdecl GetStreamKeyCounters(XAssetHeader param_1,void *param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-Stream_Debug_GetGenericUsageSummaryText(inplace_function<void___cdecl(char_const_*),64,16> *param_1)
+Stream_Debug_GetGenericUsageSummaryText(inplace_function<void___cdecl(char_const_*),64,16> *output)
 
 {
   longlong lVar1;
@@ -3133,7 +3136,7 @@ Stream_Debug_GetGenericUsageSummaryText(inplace_function<void___cdecl(char_const
     }
     local_118 = (double)(fVar3 * fVar5);
     Com_sprintf<128>(&local_c8,"\t%s (%d): %0.1fk");
-    (*param_1->m_InvokeFctPtr)(local_c8,&param_1->m_Data);
+    (*output->m_InvokeFctPtr)(local_c8,&output->m_Data);
     lVar1 = lVar1 + 8;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -3172,7 +3175,7 @@ Stream_Debug_GetGenericUsageSummaryText(inplace_function<void___cdecl(char_const
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_Debug_GetStreamKeyCountersFromDB(int param_1,ulong64 *param_2,uint *param_3)
+void __cdecl Stream_Debug_GetStreamKeyCountersFromDB(int numCounters,ulong64 *mem,uint *counts)
 
 {
   int iVar1;
@@ -3187,17 +3190,17 @@ void __cdecl Stream_Debug_GetStreamKeyCountersFromDB(int param_1,ulong64 *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 < 1) {
+  if (numCounters < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(numCounters > 0)","%s");
   }
-  if (param_2 == (ulong64 *)0x0) {
+  if (mem == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"(mem)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (counts == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,"(counts)","%s");
@@ -3214,17 +3217,17 @@ void __cdecl Stream_Debug_GetStreamKeyCountersFromDB(int param_1,ulong64 *param_
   auStack_3c[3] = 0;
   DB_EnumXAssets(ASSET_TYPE_STREAM_KEY,GetStreamKeyCounters,&local_68,true);
   iVar1 = 4;
-  if (param_1 < 4) {
-    iVar1 = param_1;
+  if (numCounters < 4) {
+    iVar1 = numCounters;
   }
   lVar2 = (longlong)iVar1;
   if (0 < iVar1) {
-    lVar3 = (longlong)local_60 - (longlong)param_2;
-    puVar4 = param_3;
+    lVar3 = (longlong)local_60 - (longlong)mem;
+    puVar4 = counts;
     do {
-      *param_2 = *(ulong64 *)(lVar3 + (longlong)param_2);
-      param_2 = param_2 + 1;
-      *puVar4 = *(uint *)((undefined1 *)((longlong)&stack0xffffffffffffffc0 + -(longlong)param_3) +
+      *mem = *(ulong64 *)(lVar3 + (longlong)mem);
+      mem = mem + 1;
+      *puVar4 = *(uint *)((undefined1 *)((longlong)&stack0xffffffffffffffc0 + -(longlong)counts) +
                          (longlong)(puVar4 + 1));
       lVar2 = lVar2 + -1;
       puVar4 = puVar4 + 1;
@@ -3240,7 +3243,7 @@ void __cdecl Stream_Debug_GetStreamKeyCountersFromDB(int param_1,ulong64 *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawMetricsUpdate(LocalClientNum_t param_1)
+void __cdecl Stream_Debug_DrawMetricsUpdate(LocalClientNum_t localClientIndex)
 
 {
   dvar_t *pdVar1;
@@ -3269,7 +3272,8 @@ void __cdecl Stream_Debug_DrawMetricsUpdate(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawMetricsLockView);
     CG_DrawHits_Activate
-              (param_1,DrawStreamerMetrics,RangeFinder,(uint)((pdVar2->current).enabled != false));
+              (localClientIndex,DrawStreamerMetrics,RangeFinder,
+               (uint)((pdVar2->current).enabled != false));
   }
   return;
 }
@@ -3279,168 +3283,169 @@ void __cdecl Stream_Debug_DrawMetricsUpdate(LocalClientNum_t param_1)
 
 bool __cdecl
 Stream_Debug_GetSortListText<327680>
-          (StreamSortList<327680> *param_1,int param_2,char (*param_3) [16])
+          (StreamSortList<327680> *sortList,int itemIndex,char (*sortListText) [16])
 
 {
-  FastCriticalSection *pFVar1;
+  FastCriticalSection *critSect;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
-  bool bVar4;
-  int iVar5;
-  longlong lVar6;
-  StreamSortKeyPacked_u_0 *pSVar7;
-  char *pcVar8;
+  int iVar4;
+  longlong lVar5;
+  StreamSortKeyPacked_u_0 *pSVar6;
+  char *fmt;
   
-  pFVar1 = &param_1->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &sortList->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  bVar4 = Com_BitCheckAssert(param_1->mActive,param_2,0xa000);
-  Sys_UnlockRead(pFVar1);
-  bVar3 = false;
-  if (bVar4) {
-    if (pFVar1 == (FastCriticalSection *)0x0) {
+  Sys_LockRead(critSect);
+  bVar3 = Com_BitCheckAssert(sortList->mActive,itemIndex,0xa000);
+  Sys_UnlockRead(critSect);
+  bVar2 = false;
+  if (bVar3) {
+    if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    Sys_LockRead(pFVar1);
-    iVar5 = param_1->mSortedLeft + -1;
-    if (iVar5 < 1) {
-      pSVar7 = &param_1->mSorted[0].field0_0x0;
-      lVar6 = 0;
+    Sys_LockRead(critSect);
+    iVar4 = sortList->mSortedLeft + -1;
+    if (iVar4 < 1) {
+      pSVar6 = &sortList->mSorted[0].field0_0x0;
+      lVar5 = 0;
       do {
-        if ((longlong)param_2 == pSVar7->bits >> 0x2d) {
-          bVar3 = true;
+        if ((longlong)itemIndex == pSVar6->bits >> 0x2d) {
+          bVar2 = true;
           break;
         }
-        pSVar7 = pSVar7 + -1;
-        bVar2 = iVar5 < lVar6;
-        lVar6 = lVar6 + -1;
-      } while (bVar2);
+        pSVar6 = pSVar6 + -1;
+        bVar1 = iVar4 < lVar5;
+        lVar5 = lVar5 + -1;
+      } while (bVar1);
     }
-    Sys_UnlockRead(pFVar1);
-    if (bVar3) {
-      pcVar8 = "^2l%d^7";
+    Sys_UnlockRead(critSect);
+    if (bVar2) {
+      fmt = "^2l%d^7";
     }
     else {
-      if (pFVar1 == (FastCriticalSection *)0x0) {
+      if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
-      Sys_LockRead(pFVar1);
-      lVar6 = (longlong)(param_1->mCount + -1);
-      if (param_1->mSortedRight <= lVar6) {
-        pSVar7 = &param_1->mSorted[lVar6].field0_0x0;
+      Sys_LockRead(critSect);
+      lVar5 = (longlong)(sortList->mCount + -1);
+      if (sortList->mSortedRight <= lVar5) {
+        pSVar6 = &sortList->mSorted[lVar5].field0_0x0;
         do {
-          if ((longlong)param_2 == pSVar7->bits >> 0x2d) {
-            bVar3 = true;
+          if ((longlong)itemIndex == pSVar6->bits >> 0x2d) {
+            bVar2 = true;
             goto LAB_141750760;
           }
-          pSVar7 = pSVar7 + -1;
-          bVar3 = param_1->mSortedRight < lVar6;
-          lVar6 = lVar6 + -1;
-        } while (bVar3);
+          pSVar6 = pSVar6 + -1;
+          bVar2 = sortList->mSortedRight < lVar5;
+          lVar5 = lVar5 + -1;
+        } while (bVar2);
       }
-      bVar3 = false;
+      bVar2 = false;
 LAB_141750760:
-      Sys_UnlockRead(pFVar1);
-      if (!bVar3) {
+      Sys_UnlockRead(critSect);
+      if (!bVar2) {
         return true;
       }
-      pcVar8 = "^2r%d^7";
+      fmt = "^2r%d^7";
     }
-    Com_sprintf_truncate<16>(param_3,pcVar8);
+    Com_sprintf_truncate<16>(sortListText,fmt);
   }
-  return bVar4;
+  return bVar3;
 }
 
 
 // 141750860  Stream_Debug_GetSortListText<45056>  (stream/stream_debug.cpp:972)
 
 bool __cdecl
-Stream_Debug_GetSortListText<45056>(StreamSortList<45056> *param_1,int param_2,char (*param_3) [16])
+Stream_Debug_GetSortListText<45056>
+          (StreamSortList<45056> *sortList,int itemIndex,char (*sortListText) [16])
 
 {
-  FastCriticalSection *pFVar1;
+  FastCriticalSection *critSect;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
-  bool bVar4;
-  int iVar5;
-  longlong lVar6;
-  StreamSortKeyPacked_u_0 *pSVar7;
-  char *pcVar8;
+  int iVar4;
+  longlong lVar5;
+  StreamSortKeyPacked_u_0 *pSVar6;
+  char *fmt;
   
-  pFVar1 = &param_1->mCS;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &sortList->mCS;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
-  bVar4 = Com_BitCheckAssert(param_1->mActive,param_2,0x1600);
-  Sys_UnlockRead(pFVar1);
-  bVar3 = false;
-  if (bVar4) {
-    if (pFVar1 == (FastCriticalSection *)0x0) {
+  Sys_LockRead(critSect);
+  bVar3 = Com_BitCheckAssert(sortList->mActive,itemIndex,0x1600);
+  Sys_UnlockRead(critSect);
+  bVar2 = false;
+  if (bVar3) {
+    if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    Sys_LockRead(pFVar1);
-    iVar5 = param_1->mSortedLeft + -1;
-    if (iVar5 < 1) {
-      pSVar7 = &param_1->mSorted[0].field0_0x0;
-      lVar6 = 0;
+    Sys_LockRead(critSect);
+    iVar4 = sortList->mSortedLeft + -1;
+    if (iVar4 < 1) {
+      pSVar6 = &sortList->mSorted[0].field0_0x0;
+      lVar5 = 0;
       do {
-        if ((longlong)param_2 == pSVar7->bits >> 0x2d) {
-          bVar3 = true;
+        if ((longlong)itemIndex == pSVar6->bits >> 0x2d) {
+          bVar2 = true;
           break;
         }
-        pSVar7 = pSVar7 + -1;
-        bVar2 = iVar5 < lVar6;
-        lVar6 = lVar6 + -1;
-      } while (bVar2);
+        pSVar6 = pSVar6 + -1;
+        bVar1 = iVar4 < lVar5;
+        lVar5 = lVar5 + -1;
+      } while (bVar1);
     }
-    Sys_UnlockRead(pFVar1);
-    if (bVar3) {
-      pcVar8 = "^2l%d^7";
+    Sys_UnlockRead(critSect);
+    if (bVar2) {
+      fmt = "^2l%d^7";
     }
     else {
-      if (pFVar1 == (FastCriticalSection *)0x0) {
+      if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
-      Sys_LockRead(pFVar1);
-      lVar6 = (longlong)(param_1->mCount + -1);
-      if (param_1->mSortedRight <= lVar6) {
-        pSVar7 = &param_1->mSorted[lVar6].field0_0x0;
+      Sys_LockRead(critSect);
+      lVar5 = (longlong)(sortList->mCount + -1);
+      if (sortList->mSortedRight <= lVar5) {
+        pSVar6 = &sortList->mSorted[lVar5].field0_0x0;
         do {
-          if ((longlong)param_2 == pSVar7->bits >> 0x2d) {
-            bVar3 = true;
+          if ((longlong)itemIndex == pSVar6->bits >> 0x2d) {
+            bVar2 = true;
             goto LAB_141750a40;
           }
-          pSVar7 = pSVar7 + -1;
-          bVar3 = param_1->mSortedRight < lVar6;
-          lVar6 = lVar6 + -1;
-        } while (bVar3);
+          pSVar6 = pSVar6 + -1;
+          bVar2 = sortList->mSortedRight < lVar5;
+          lVar5 = lVar5 + -1;
+        } while (bVar2);
       }
-      bVar3 = false;
+      bVar2 = false;
 LAB_141750a40:
-      Sys_UnlockRead(pFVar1);
-      if (!bVar3) {
+      Sys_UnlockRead(critSect);
+      if (!bVar2) {
         return true;
       }
-      pcVar8 = "^2r%d^7";
+      fmt = "^2r%d^7";
     }
-    Com_sprintf_truncate<16>(param_3,pcVar8);
+    Com_sprintf_truncate<16>(sortListText,fmt);
   }
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -3486,21 +3491,21 @@ LAB_141750a40:
 
 float __cdecl
 Stream_Debug_DrawMetricsHitTableInternalImage
-          (GfxImage *param_1,ScreenPlacement *param_2,GfxFont *param_3,float param_4,float param_5,
-          float param_6,float param_7)
+          (GfxImage *image,ScreenPlacement *scrPlace,GfxFont *font,float fontScale,float lineHeight,
+          float x,float y)
 
 {
-  StreamDistance SVar1;
-  dvar_t *pdVar2;
-  longlong lVar3;
-  uint uVar4;
-  int iVar5;
-  uint uVar6;
-  int iVar7;
-  longlong lVar8;
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
+  StreamDistance distance;
+  dvar_t *pdVar1;
+  longlong lVar2;
+  uint uVar3;
+  int iVar4;
+  uint uVar5;
+  int iVar6;
+  longlong lVar7;
+  float fVar8;
+  float x_00;
+  undefined1 auVar9 [64];
   undefined1 auStackY_668 [32];
   uint local_5e0;
   char local_5a0 [56];
@@ -3510,35 +3515,35 @@ Stream_Debug_DrawMetricsHitTableInternalImage
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_668;
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x400,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  uVar4 = DB_GetGfxImageIndex(param_1);
-  Image_TextureSemanticToString(param_1->semantic);
+  uVar3 = DB_GetGfxImageIndex(image);
+  Image_TextureSemanticToString(image->semantic);
   Com_sprintf_truncate<1024>(&local_4e8,"    image: %s ^5[assetIndex: %u](%s)^7");
-  auVar11 = ZEXT464((uint)param_6);
-  CG_DrawHits_DrawText(param_2,local_4e8,param_3,param_6,param_7,1,1,param_4,&colorWhite);
-  fVar9 = param_5 + param_7;
-  if (param_1->numElements < 2) {
+  auVar9 = ZEXT464((uint)x);
+  CG_DrawHits_DrawText(scrPlace,local_4e8,font,x,y,1,1,fontScale,&colorWhite);
+  fVar8 = lineHeight + y;
+  if (image->numElements < 2) {
     Com_sprintf<64>(&local_528,"%ux%u");
   }
   else {
     Com_sprintf<64>(&local_528,"%ux%u|%u");
   }
-  if (param_1->fallback == (GfxImageFallback *)0x0) {
+  if (image->fallback == (GfxImageFallback *)0x0) {
     Com_sprintf<64>(&local_568,"fallback: ^5<none>^7");
   }
   else {
     Com_sprintf<64>(&local_568,"fallback: %ux%u %.2f KB");
   }
-  pdVar2 = DVARBOOL_stream_freqDomainMetricBiasEnable;
+  pdVar1 = DVARBOOL_stream_freqDomainMetricBiasEnable;
   local_5a0[0x10] = '\0';
   local_5a0[0x11] = '\0';
   local_5a0[0x12] = '\0';
@@ -3577,19 +3582,19 @@ Stream_Debug_DrawMetricsHitTableInternalImage
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_freqDomainMetricBiasEnable);
-  if (((pdVar2->current).enabled != false) && (param_1->freqDomainMetricBias != '\0')) {
-    Stream_DecodeFreqDomainMetricBias(param_1->freqDomainMetricBias);
+  if (((pdVar1->current).enabled != false) && (image->freqDomainMetricBias != '\0')) {
+    Stream_DecodeFreqDomainMetricBias(image->freqDomainMetricBias);
     Com_sprintf_truncate<32>((char (*) [32])(local_5a0 + 0x10),", freqBias: ^5%.4f [%d]^7");
   }
-  PixelFormat_GetName(param_1->format);
+  PixelFormat_GetName(image->format);
   Com_sprintf_truncate<1024>(&local_4e8,"           %s%s %s %u streamed parts, %s%s");
-  CG_DrawHits_DrawText(param_2,local_4e8,param_3,auVar11._0_4_,fVar9,1,1,param_4,&colorWhite);
-  fVar9 = fVar9 + param_5;
-  if ((param_1->flags >> 6 & 1) == 0) {
-    fVar9 = fVar9 - param_7;
+  CG_DrawHits_DrawText(scrPlace,local_4e8,font,auVar9._0_4_,fVar8,1,1,fontScale,&colorWhite);
+  fVar8 = fVar8 + lineHeight;
+  if ((image->flags >> 6 & 1) == 0) {
+    fVar8 = fVar8 - y;
   }
   else {
-    if (0x13fff < uVar4) {
+    if (0x13fff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                          ASSERT_TYPE_ASSERT,
@@ -3602,18 +3607,18 @@ Stream_Debug_DrawMetricsHitTableInternalImage
                *(uint *)((longlong)
                          &((StreamSortDistanceTracked<81920> *)
                           (&streamFrontendGlob->materialDistance + 1))->_padding_ +
-                        (longlong)(int)uVar4 * 4));
+                        (longlong)(int)uVar3 * 4));
     Com_sprintf_truncate<1024>(&local_4e8,"      dist =%s %.4f frame = %u");
-    CG_DrawHits_DrawText(param_2,local_4e8,param_3,auVar11._0_4_,fVar9,1,1,param_4,&colorYellow);
-    fVar9 = fVar9 + param_5;
+    CG_DrawHits_DrawText(scrPlace,local_4e8,font,auVar9._0_4_,fVar8,1,1,fontScale,&colorYellow);
+    fVar8 = fVar8 + lineHeight;
     Com_sprintf_truncate<1024>(&local_4e8,"      ");
-    fVar10 = auVar11._0_4_;
+    x_00 = auVar9._0_4_;
     local_5e0 = 0;
-    if (param_1->streamedPartCount != '\0') {
-      iVar5 = uVar4 * 4;
+    if (image->streamedPartCount != '\0') {
+      iVar4 = uVar3 * 4;
       do {
-        uVar4 = iVar5 + local_5e0;
-        if (0x4ffff < uVar4) {
+        uVar3 = iVar4 + local_5e0;
+        if (0x4ffff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162
                              ,ASSERT_TYPE_ASSERT,
@@ -3622,9 +3627,10 @@ Stream_Debug_DrawMetricsHitTableInternalImage
                              "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                             );
         }
-        SVar1.mValue = *(uint *)((longlong)
-                                 &streamFrontendGlob->sortLists[streamFrontendGlob->sortListRead].
-                                  imagePartDistance._padding_ + (longlong)(int)uVar4 * 4);
+        distance.mValue =
+             *(uint *)((longlong)
+                       &streamFrontendGlob->sortLists[streamFrontendGlob->sortListRead].
+                        imagePartDistance._padding_ + (longlong)(int)uVar3 * 4);
         local_5a0[0] = '\0';
         local_5a0[1] = '\0';
         local_5a0[2] = '\0';
@@ -3643,20 +3649,20 @@ Stream_Debug_DrawMetricsHitTableInternalImage
         local_5a0[0xf] = '\0';
         Stream_Debug_GetSortListText<327680>
                   (&streamFrontendGlob->sortLists[streamFrontendGlob->sortListRead].imageSortList,
-                   uVar4,(char (*) [16])local_5a0);
-        lVar3 = -1;
+                   uVar3,(char (*) [16])local_5a0);
+        lVar2 = -1;
         do {
-          lVar8 = lVar3;
-          lVar3 = lVar8 + 1;
-        } while (local_4e8[lVar8 + 1] != '\0');
-        if ((param_1->flags >> 6 & 1) == 0) {
+          lVar7 = lVar2;
+          lVar2 = lVar7 + 1;
+        } while (local_4e8[lVar7 + 1] != '\0');
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar6 = Image_GetStreamedPartCount(param_1);
-        if (uVar6 <= local_5e0) {
-          Image_GetStreamedPartCount(param_1);
+        uVar5 = Image_GetStreamedPartCount(image);
+        if (uVar5 <= local_5e0) {
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -3665,8 +3671,8 @@ Stream_Debug_DrawMetricsHitTableInternalImage
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        Stream_Debug_GetSpecialStreamDistanceStr(SVar1);
-        if (0x27ff < (uint)((int)uVar4 >> 5)) {
+        Stream_Debug_GetSpecialStreamDistanceStr(distance);
+        if (0x27ff < (uint)((int)uVar3 >> 5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2e,
                              ASSERT_TYPE_ASSERT,
@@ -3681,7 +3687,7 @@ Stream_Debug_DrawMetricsHitTableInternalImage
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
         }
-        if (0x27ff < (uint)((int)uVar4 >> 5)) {
+        if (0x27ff < (uint)((int)uVar3 >> 5)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2e,
                              ASSERT_TYPE_ASSERT,
@@ -3696,7 +3702,7 @@ Stream_Debug_DrawMetricsHitTableInternalImage
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3712,7 +3718,7 @@ Stream_Debug_DrawMetricsHitTableInternalImage
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= iVar5 + local_5e0) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= iVar4 + local_5e0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3723,7 +3729,7 @@ Stream_Debug_DrawMetricsHitTableInternalImage
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= iVar5 + local_5e0) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= iVar4 + local_5e0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3734,7 +3740,7 @@ Stream_Debug_DrawMetricsHitTableInternalImage
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= iVar5 + local_5e0) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= iVar4 + local_5e0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3745,16 +3751,16 @@ Stream_Debug_DrawMetricsHitTableInternalImage
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        iVar7 = Com_sprintf_truncate
-                          (local_4e8 + lVar8 + 1,0x400 - (lVar8 + 1),
+        iVar6 = Com_sprintf_truncate
+                          (local_4e8 + lVar7 + 1,0x400 - (lVar7 + 1),
                            "part %u %s%s%s%s%s%s%s%s dist =%s %.4f %.2f KB%s");
-        fVar10 = auVar11._0_4_;
-      } while ((-1 < iVar7) && (local_5e0 = local_5e0 + 1, local_5e0 < param_1->streamedPartCount));
+        x_00 = auVar9._0_4_;
+      } while ((-1 < iVar6) && (local_5e0 = local_5e0 + 1, local_5e0 < image->streamedPartCount));
     }
-    CG_DrawHits_DrawText(param_2,local_4e8,param_3,fVar10,fVar9,1,1,param_4,&colorYellow);
-    fVar9 = (fVar9 + param_5) - param_7;
+    CG_DrawHits_DrawText(scrPlace,local_4e8,font,x_00,fVar8,1,1,fontScale,&colorYellow);
+    fVar8 = (fVar8 + lineHeight) - y;
   }
-  return fVar9;
+  return fVar8;
 }
 
 
@@ -3784,48 +3790,48 @@ Stream_Debug_DrawMetricsHitTableInternalImage
 
 float __cdecl
 Stream_Debug_DrawMetricsHitTableInternalMaterial
-          (Material *param_1,char *param_2,char *param_3,ScreenPlacement *param_4,GfxFont *param_5,
-          float param_6,float param_7,float param_8,float param_9)
+          (Material *material,char *materialPre,char *materialPost,ScreenPlacement *scrPlace,
+          GfxFont *font,float fontScale,float lineHeight,float x,float y)
 
 {
   uchar uVar1;
   uint uVar2;
-  char *pcVar3;
-  ulonglong uVar4;
+  char *fmt;
+  ulonglong uVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 auStackY_508 [32];
   char local_4a8 [1024];
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_508;
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x461,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (materialPre == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x462,
                        ASSERT_TYPE_ASSERT,"(materialPre)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (materialPost == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x463,
                        ASSERT_TYPE_ASSERT,"(materialPost)","%s");
   }
-  if (param_4 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x464,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
-  uVar1 = param_1->layerCount;
-  uVar2 = DB_GetMaterialIndex(param_1);
+  uVar1 = material->layerCount;
+  uVar2 = DB_GetMaterialIndex(material);
   Com_sprintf_truncate<1024>(&local_4a8,"%s: %s ^5[assetIndex: %u] %s");
-  CG_DrawHits_DrawText(param_4,local_4a8,param_5,param_8,param_9,1,1,param_6,&colorWhite);
-  fVar6 = param_7 + param_9;
-  if ((*(byte *)&param_1->field7_0x1a >> 4 & 1) == 0) {
-    pcVar3 = "  <no streamed images/fully resident>";
+  CG_DrawHits_DrawText(scrPlace,local_4a8,font,x,y,1,1,fontScale,&colorWhite);
+  fVar5 = lineHeight + y;
+  if ((*(byte *)&material->field7_0x1a >> 4 & 1) == 0) {
+    fmt = "  <no streamed images/fully resident>";
   }
   else {
     if (uVar1 == '\0') {
@@ -3847,24 +3853,24 @@ Stream_Debug_DrawMetricsHitTableInternalMaterial
       Com_sprintf_truncate<1024>(&local_4a8,"  dist =%s %.4f");
       goto LAB_141758429;
     }
-    pcVar3 = "  <layered material with streamed images; distance only set on images>";
+    fmt = "  <layered material with streamed images; distance only set on images>";
   }
-  Com_sprintf_truncate<1024>(&local_4a8,pcVar3);
+  Com_sprintf_truncate<1024>(&local_4a8,fmt);
 LAB_141758429:
-  CG_DrawHits_DrawText(param_4,local_4a8,param_5,param_8,fVar6,1,1,param_6,&colorYellow);
-  fVar6 = fVar6 + param_7;
-  if (((*(byte *)&param_1->field7_0x1a >> 4 & 1) != 0) && (uVar4 = 0, param_1->textureCount != '\0')
-     ) {
+  CG_DrawHits_DrawText(scrPlace,local_4a8,font,x,fVar5,1,1,fontScale,&colorYellow);
+  fVar5 = fVar5 + lineHeight;
+  if (((*(byte *)&material->field7_0x1a >> 4 & 1) != 0) &&
+     (uVar3 = 0, material->textureCount != '\0')) {
     do {
-      fVar5 = Stream_Debug_DrawMetricsHitTableInternalImage
-                        (param_1->textureTable[uVar4].image,param_4,param_5,param_6,param_7,param_8,
-                         fVar6);
-      uVar2 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar2;
-      fVar6 = fVar6 + fVar5;
-    } while (uVar2 < param_1->textureCount);
+      fVar4 = Stream_Debug_DrawMetricsHitTableInternalImage
+                        (material->textureTable[uVar3].image,scrPlace,font,fontScale,lineHeight,x,
+                         fVar5);
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      fVar5 = fVar5 + fVar4;
+    } while (uVar2 < material->textureCount);
   }
-  return fVar6 - param_9;
+  return fVar5 - y;
 }
 
 
@@ -3918,136 +3924,136 @@ LAB_141758429:
 
 void __cdecl
 Stream_Debug_DrawMetricsHitTableInternal
-          (LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint param_3)
+          (LocalClientNum_t localClientIndex,CG_DrawHits_Hit *hits,uint hitCount)
 
 {
   byte bVar1;
   ushort uVar2;
-  Material *pMVar3;
-  StDiskTerrainSurface *pSVar4;
-  GfxImage *pGVar5;
-  XModel *pXVar6;
-  XModelSurfs *pXVar7;
-  GfxSurface *pGVar8;
-  StTerrain *pSVar9;
-  dvar_t *pdVar10;
-  bool bVar11;
-  int iVar12;
-  uint uVar13;
-  uint uVar14;
-  ScreenPlacement *pSVar15;
-  GfxFont *pGVar16;
-  char *pcVar17;
-  char *pcVar18;
-  GfxImage **ppGVar19;
-  ulonglong uVar20;
-  uint uVar21;
-  float fVar22;
-  float fVar23;
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  float fVar27;
-  float fVar28;
+  Material *material;
+  StDiskTerrainSurface *pSVar3;
+  GfxImage *pGVar4;
+  XModel *model;
+  XModelSurfs *modelSurfs;
+  GfxSurface *pGVar5;
+  StTerrain *pSVar6;
+  dvar_t *pdVar7;
+  bool bVar8;
+  int iVar9;
+  uint uVar10;
+  uint uVar11;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  char *pcVar12;
+  char *materialPost;
+  GfxImage **ppGVar13;
+  ulonglong uVar14;
+  uint uVar15;
+  float fVar16;
+  float fVar17;
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [64];
+  float lineHeight;
+  float fVar21;
   undefined1 auStackY_5a8 [32];
   uint local_520;
   char local_4d8 [1040];
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_5a8;
-  if (param_3 == 0) {
+  if (hitCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x4b5,
                        ASSERT_TYPE_ASSERT,"(hitCount >= 1)","%s");
   }
   Sys_WaitStreamFrontendUpdateWorkerCmds();
-  pdVar10 = DVARFLT_stream_drawMetricsFontSize;
+  pdVar7 = DVARFLT_stream_drawMetricsFontSize;
   if (DVARFLT_stream_drawMetricsFontSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_stream_drawMetricsFontSize);
-  auVar25 = ZEXT464((pdVar10->current).unsignedInt);
-  pSVar15 = ScrPlace_GetActivePlacement(param_1);
-  pGVar16 = UI_GetFontHandle(pSVar15,5,auVar25._0_4_);
-  iVar12 = UI_TextHeight(pGVar16,auVar25._0_4_);
-  fVar27 = (float)iVar12;
+  auVar19 = ZEXT464((pdVar7->current).unsignedInt);
+  scrPlace = ScrPlace_GetActivePlacement(localClientIndex);
+  font = UI_GetFontHandle(scrPlace,5,auVar19._0_4_);
+  iVar9 = UI_TextHeight(font,auVar19._0_4_);
+  lineHeight = (float)iVar9;
   StreamUpdateScheduler::FrameIndex(&streamFrontendGlob->globalScheduler);
   Com_sprintf_truncate<1024>
             ((char (*) [1024])(local_4d8 + 0x10),
              "Update frame index: %u   Sort list counts: ^5%d^7 images, ^5%d^7 meshes, ^5%d^7 generics"
             );
-  auVar26 = ZEXT464(0x41000000);
-  fVar23 = 38.399998;
-  CG_DrawHits_DrawText(pSVar15,local_4d8 + 0x10,pGVar16,8.0,38.399998,1,1,auVar25._0_4_,&colorWhite)
-  ;
-  fVar23 = fVar27 + fVar23;
+  auVar20 = ZEXT464(0x41000000);
+  fVar17 = 38.399998;
+  CG_DrawHits_DrawText(scrPlace,local_4d8 + 0x10,font,8.0,38.399998,1,1,auVar19._0_4_,&colorWhite);
+  fVar17 = lineHeight + fVar17;
   Stream_UseXModelStreamTree();
   Com_sprintf_truncate<1024>
             ((char (*) [1024])(local_4d8 + 0x10),
              "Accel Struct:    Materials / Images: %s    XModels: %s");
   CG_DrawHits_DrawText
-            (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorWhite);
-  fVar23 = fVar23 + fVar27;
+            (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorWhite);
+  fVar17 = fVar17 + lineHeight;
   Com_sprintf_truncate<1024>
             ((char (*) [1024])(local_4d8 + 0x10),
              "Legend: A=alloc, Lo=loading, I=in-use, L=loaded, S=in sort list, l<idx>/r<idx>=sort list left[unload]/right[load] index, F=forced, T=touched"
             );
   CG_DrawHits_DrawText
-            (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorGreen);
-  fVar23 = fVar23 + fVar27;
+            (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorGreen);
+  fVar17 = fVar17 + lineHeight;
   Com_sprintf_truncate<1024>
             ((char (*) [1024])(local_4d8 + 0x10),
              "        Meshes/generics only: F=freeable, D=in-danger");
   CG_DrawHits_DrawText
-            (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorGreen);
+            (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorGreen);
   local_520 = 0;
-  fVar28 = param_2->coord;
-  auVar24 = ZEXT464((uint)(fVar23 + fVar27));
-  if (param_3 == 0) {
+  fVar21 = hits->coord;
+  auVar18 = ZEXT464((uint)(fVar17 + lineHeight));
+  if (hitCount == 0) {
     return;
   }
-  ppGVar19 = &(param_2->modelInfo).superTerrain.combinedAlbedoMap;
+  ppGVar13 = &(hits->modelInfo).superTerrain.combinedAlbedoMap;
 LAB_141756091:
-  if ((pSVar15->realViewportSize).v[1] < auVar24._0_4_) {
+  if ((scrPlace->realViewportSize).v[1] < auVar18._0_4_) {
     return;
   }
-  pMVar3 = (Material *)ppGVar19[-3];
-  if (pMVar3 != (Material *)0x0) {
-    if (fVar28 < *(float *)(ppGVar19 + -6)) {
+  material = (Material *)ppGVar13[-3];
+  if (material != (Material *)0x0) {
+    if (fVar21 < *(float *)(ppGVar13 + -6)) {
       return;
     }
-    iVar12 = *(int *)(ppGVar19 + -2);
-    bVar1 = pMVar3->layerCount;
-    if (iVar12 != 0) {
-      if ((iVar12 != 1) && (iVar12 != 2)) {
-        if (iVar12 != 3) {
+    iVar9 = *(int *)(ppGVar13 + -2);
+    bVar1 = material->layerCount;
+    if (iVar9 != 0) {
+      if ((iVar9 != 1) && (iVar9 != 2)) {
+        if (iVar9 != 3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x5bc,
                              ASSERT_TYPE_ASSERT,"","unreachable code");
         }
         Com_sprintf_truncate<1024>((char (*) [1024])(local_4d8 + 0x10),"super terrain: %u");
         CG_DrawHits_DrawText
-                  (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,auVar24._0_4_,1,1,auVar25._0_4_,
+                  (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,auVar18._0_4_,1,1,auVar19._0_4_,
                    &colorWhite);
-        fVar23 = auVar24._0_4_ + fVar27;
+        fVar17 = auVar18._0_4_ + lineHeight;
         Com_sprintf_truncate<1024>
                   ((char (*) [1024])(local_4d8 + 0x10),"combined maps  ^7himipRadiusInvSq = %f");
         CG_DrawHits_DrawText
-                  (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,
-                   &colorWhite);
-        fVar23 = fVar23 + fVar27;
-        fVar22 = Stream_Debug_DrawMetricsHitTableInternalImage
-                           (*ppGVar19,pSVar15,pGVar16,auVar25._0_4_,fVar27,auVar26._0_4_,fVar23);
-        fVar23 = fVar23 + fVar22;
-        fVar22 = Stream_Debug_DrawMetricsHitTableInternalImage
-                           (ppGVar19[1],pSVar15,pGVar16,auVar25._0_4_,fVar27,auVar26._0_4_,fVar23);
-        pdVar10 = DVARINT_stream_drawMetricsLayerScroll;
-        pSVar9 = s_stGlob.terrain;
-        uVar13 = ((CG_DrawHits_StModelInfo *)(ppGVar19 + -1))->surfaceIndex;
-        auVar24 = ZEXT464((uint)(fVar23 + fVar22));
-        pSVar4 = (s_stGlob.terrain)->surfaces;
+                  (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorWhite
+                  );
+        fVar17 = fVar17 + lineHeight;
+        fVar16 = Stream_Debug_DrawMetricsHitTableInternalImage
+                           (*ppGVar13,scrPlace,font,auVar19._0_4_,lineHeight,auVar20._0_4_,fVar17);
+        fVar17 = fVar17 + fVar16;
+        fVar16 = Stream_Debug_DrawMetricsHitTableInternalImage
+                           (ppGVar13[1],scrPlace,font,auVar19._0_4_,lineHeight,auVar20._0_4_,fVar17)
+        ;
+        pdVar7 = DVARINT_stream_drawMetricsLayerScroll;
+        pSVar6 = s_stGlob.terrain;
+        uVar10 = ((CG_DrawHits_StModelInfo *)(ppGVar13 + -1))->surfaceIndex;
+        auVar18 = ZEXT464((uint)(fVar17 + fVar16));
+        pSVar3 = (s_stGlob.terrain)->surfaces;
         if (DVARINT_stream_drawMetricsLayerScroll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -4055,22 +4061,22 @@ LAB_141756091:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_stream_drawMetricsLayerScroll);
-        uVar21 = *(uint *)(ppGVar19 + 2) - 1;
-        if ((pdVar10->current).unsignedInt < uVar21) {
-          uVar21 = (pdVar10->current).unsignedInt;
+        uVar15 = *(uint *)(ppGVar13 + 2) - 1;
+        if ((pdVar7->current).unsignedInt < uVar15) {
+          uVar15 = (pdVar7->current).unsignedInt;
         }
-        if (uVar21 < *(uint *)(ppGVar19 + 2)) {
+        if (uVar15 < *(uint *)(ppGVar13 + 2)) {
           do {
-            pGVar5 = ppGVar19[(ulonglong)uVar21 + 3];
-            pcVar17 = va("layer %u");
-            pcVar18 = va("^7himipRadiusInvSq = %f");
-            fVar23 = Stream_Debug_DrawMetricsHitTableInternalMaterial
-                               ((Material *)pGVar5,pcVar17,pcVar18,pSVar15,pGVar16,auVar25._0_4_,
-                                fVar27,auVar26._0_4_,auVar24._0_4_);
-            fVar23 = auVar24._0_4_ + fVar23;
-            auVar24 = ZEXT464((uint)fVar23);
-            uVar2 = pSVar4[uVar13].layerMaskMapIdxs[uVar21];
-            if (pSVar9->flattenedImagesCount <= (uint)uVar2) {
+            pGVar4 = ppGVar13[(ulonglong)uVar15 + 3];
+            pcVar12 = va("layer %u");
+            materialPost = va("^7himipRadiusInvSq = %f");
+            fVar17 = Stream_Debug_DrawMetricsHitTableInternalMaterial
+                               ((Material *)pGVar4,pcVar12,materialPost,scrPlace,font,auVar19._0_4_,
+                                lineHeight,auVar20._0_4_,auVar18._0_4_);
+            fVar17 = auVar18._0_4_ + fVar17;
+            auVar18 = ZEXT464((uint)fVar17);
+            uVar2 = pSVar3[uVar10].layerMaskMapIdxs[uVar15];
+            if (pSVar6->flattenedImagesCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",
                                  0x5aa,ASSERT_TYPE_ASSERT,
@@ -4079,136 +4085,135 @@ LAB_141756091:
                                  "layerMaskIndex doesn\'t index terrain->flattenedImagesCount\n\t%i not in [0, %i)"
                                 );
             }
-            pGVar5 = pSVar9->flattenedImages[uVar2];
-            if (pGVar5 == (GfxImage *)0x0) {
+            pGVar4 = pSVar6->flattenedImages[uVar2];
+            if (pGVar4 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",
                                  0x5ac,ASSERT_TYPE_ASSERT,"(layerMaskImage)","%s");
             }
-            if (pGVar5 != rgp.whiteImage) {
-              fVar23 = Stream_Debug_DrawMetricsHitTableInternalImage
-                                 (pGVar5,pSVar15,pGVar16,auVar25._0_4_,fVar27,auVar26._0_4_,fVar23);
-              auVar24 = ZEXT464((uint)(auVar24._0_4_ + fVar23));
+            if (pGVar4 != rgp.whiteImage) {
+              fVar17 = Stream_Debug_DrawMetricsHitTableInternalImage
+                                 (pGVar4,scrPlace,font,auVar19._0_4_,lineHeight,auVar20._0_4_,fVar17
+                                 );
+              auVar18 = ZEXT464((uint)(auVar18._0_4_ + fVar17));
             }
-          } while ((auVar24._0_4_ <= (pSVar15->realViewportSize).v[1]) &&
-                  (uVar21 = uVar21 + 1, uVar21 < *(uint *)(ppGVar19 + 2)));
+          } while ((auVar18._0_4_ <= (scrPlace->realViewportSize).v[1]) &&
+                  (uVar15 = uVar15 + 1, uVar15 < *(uint *)(ppGVar13 + 2)));
         }
         goto LAB_141756dd0;
       }
-      pXVar6 = *(XModel **)(ppGVar19 + -1);
-      uVar13 = DB_GetXModelIndex(pXVar6);
+      model = *(XModel **)(ppGVar13 + -1);
+      uVar10 = DB_GetXModelIndex(model);
       Com_sprintf_truncate<1024>
                 ((char (*) [1024])(local_4d8 + 0x10),
                  "model: %s ^5[assetIndex=%u, instIdx=%u, colIdx=%u]^7 scale=%.2f, rendered lod %u")
       ;
       CG_DrawHits_DrawText
-                (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,auVar24._0_4_,1,1,auVar25._0_4_,
+                (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,auVar18._0_4_,1,1,auVar19._0_4_,
                  &colorWhite);
-      uVar20 = 0;
-      fVar23 = auVar24._0_4_ + fVar27;
-      if (pXVar6->numLods != '\0') {
+      uVar14 = 0;
+      fVar17 = auVar18._0_4_ + lineHeight;
+      if (model->numLods != '\0') {
         do {
-          if ((pXVar6->lodInfo[uVar20].surfs != (XSurface *)0x0) &&
-             (bVar11 = XModelSurfs_IsStreamed(pXVar6->lodInfo[uVar20].modelSurfsStaging), bVar11)) {
-            uVar20 = 0;
-            if (pXVar6->numLods != '\0') goto LAB_1417564bc;
+          if ((model->lodInfo[uVar14].surfs != (XSurface *)0x0) &&
+             (bVar8 = XModelSurfs_IsStreamed(model->lodInfo[uVar14].modelSurfsStaging), bVar8)) {
+            uVar14 = 0;
+            if (model->numLods != '\0') goto LAB_1417564bc;
             break;
           }
-          uVar21 = (int)uVar20 + 1;
-          uVar20 = (ulonglong)uVar21;
-        } while (uVar21 < pXVar6->numLods);
+          uVar15 = (int)uVar14 + 1;
+          uVar14 = (ulonglong)uVar15;
+        } while (uVar15 < model->numLods);
       }
       goto LAB_1417568b4;
     }
     if (((rgp.world)->surfaces).himipRadiusInvSqIndirection == (uint *)0x0) goto LAB_141756dd0;
-    pGVar8 = ((rgp.world)->surfaces).surfaces;
-    if ((*(GfxSurface **)(ppGVar19 + -1) < pGVar8) ||
-       (pGVar8 + ((rgp.world)->surfaces).count <= *(GfxSurface **)(ppGVar19 + -1))) {
+    pGVar5 = ((rgp.world)->surfaces).surfaces;
+    if ((*(GfxSurface **)(ppGVar13 + -1) < pGVar5) ||
+       (pGVar5 + ((rgp.world)->surfaces).count <= *(GfxSurface **)(ppGVar13 + -1))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x565,
                          ASSERT_TYPE_ASSERT,
                          "(modelInfo.world.surface >= rgp.world->surfaces.surfaces && modelInfo.world.surface < rgp.world->surfaces.surfaces + rgp.world->surfaces.count)"
                          ,"%s");
     }
-    uVar20 = (*(longlong *)(ppGVar19 + -1) - (longlong)((rgp.world)->surfaces).surfaces) / 0x28;
-    if (((longlong)uVar20 < 0) || (0xffffffff < uVar20)) {
+    uVar14 = (*(longlong *)(ppGVar13 + -1) - (longlong)((rgp.world)->surfaces).surfaces) / 0x28;
+    if (((longlong)uVar14 < 0) || (0xffffffff < uVar14)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    uVar13 = ((rgp.world)->surfaces).himipRadiusInvSqIndirection[uVar20 & 0xffffffff];
-    uVar21 = uVar13 >> 0x1c;
+    uVar10 = ((rgp.world)->surfaces).himipRadiusInvSqIndirection[uVar14 & 0xffffffff];
+    uVar15 = uVar10 >> 0x1c;
     Com_sprintf_truncate<1024>
               ((char (*) [1024])(local_4d8 + 0x10),"model: <world> ^5[surfaceIndex: %u]");
     CG_DrawHits_DrawText
-              (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,auVar24._0_4_,1,1,auVar25._0_4_,
+              (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,auVar18._0_4_,1,1,auVar19._0_4_,
                &colorWhite);
-    fVar23 = auVar24._0_4_ + fVar27;
+    fVar17 = auVar18._0_4_ + lineHeight;
     if (bVar1 == 0) {
-      if (uVar13 >> 0x1c == 0) {
+      if (uVar10 >> 0x1c == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x572,
                            ASSERT_TYPE_ASSERT,"(layerCountCompacted > 0)","%s");
       }
       Com_sprintf_truncate<1024>((char (*) [1024])(local_4d8 + 0x10),"  himipRadiusInvSq = %f");
       CG_DrawHits_DrawText
-                (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorCyan)
-      ;
-      fVar23 = fVar23 + fVar27;
+                (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorCyan);
+      fVar17 = fVar17 + lineHeight;
     }
     else {
-      if (bVar1 < uVar21) {
-        uVar21 = (uint)bVar1;
+      if (bVar1 < uVar15) {
+        uVar15 = (uint)bVar1;
       }
-      uVar14 = Dvar_GetInt_Internal_DebugName
+      uVar11 = Dvar_GetInt_Internal_DebugName
                          (DVARINT_stream_drawMetricsLayerScroll,"stream_drawMetricsLayerScroll");
-      uVar13 = uVar21 - 1;
-      if (uVar14 < uVar21 - 1) {
-        uVar13 = uVar14;
+      uVar10 = uVar15 - 1;
+      if (uVar11 < uVar15 - 1) {
+        uVar10 = uVar11;
       }
-      for (; uVar13 < uVar21; uVar13 = uVar13 + 1) {
+      for (; uVar10 < uVar15; uVar10 = uVar10 + 1) {
         Com_sprintf_truncate<1024>
                   ((char (*) [1024])(local_4d8 + 0x10),"  layer %2u ^3%s^7: himipRadiusInvSq = %f");
         CG_DrawHits_DrawText
-                  (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,
-                   &colorCyan);
-        fVar23 = fVar23 + fVar27;
+                  (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorCyan)
+        ;
+        fVar17 = fVar17 + lineHeight;
       }
     }
     Com_sprintf_truncate<1024>
               ((char (*) [1024])(local_4d8 + 0x10),
                "  <world surface; distance only set on material>");
     CG_DrawHits_DrawText
-              (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorYellow)
-    ;
-    fVar23 = fVar23 + fVar27;
+              (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorYellow);
+    fVar17 = fVar17 + lineHeight;
     goto LAB_141756d65;
   }
   goto LAB_141756dd0;
 LAB_1417564bc:
   do {
-    if (pXVar6->lodInfo[uVar20].surfs == (XSurface *)0x0) {
-      pcVar17 = "  lod %u: ^3<not usable/transient unloaded>^7";
+    if (model->lodInfo[uVar14].surfs == (XSurface *)0x0) {
+      pcVar12 = "  lod %u: ^3<not usable/transient unloaded>^7";
 LAB_14175685a:
-      Com_sprintf_truncate<1024>((char (*) [1024])(local_4d8 + 0x10),pcVar17);
+      Com_sprintf_truncate<1024>((char (*) [1024])(local_4d8 + 0x10),pcVar12);
     }
     else {
-      pXVar7 = pXVar6->lodInfo[uVar20].modelSurfsStaging;
-      if (pXVar7 == (XModelSurfs *)0x0) {
+      modelSurfs = model->lodInfo[uVar14].modelSurfsStaging;
+      if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2e9,
                            ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
       }
-      if (pXVar7->shared == (XSurfaceShared *)0x0) {
+      if (modelSurfs->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2eb,
                            ASSERT_TYPE_ASSERT,"(modelSurfs->shared)","%s");
       }
-      if ((pXVar7->shared->flags & STREAMED) == NONE) {
-        pcVar17 = "  lod %u: ^3<not streamed>^7";
+      if ((modelSurfs->shared->flags & STREAMED) == NONE) {
+        pcVar12 = "  lod %u: ^3<not streamed>^7";
         goto LAB_14175685a;
       }
-      uVar21 = DB_GetXModelSurfsIndex(pXVar7);
+      uVar15 = DB_GetXModelSurfsIndex(modelSurfs);
       local_4d8[0] = '\0';
       local_4d8[1] = '\0';
       local_4d8[2] = '\0';
@@ -4227,9 +4232,9 @@ LAB_14175685a:
       local_4d8[0xf] = '\0';
       Stream_Debug_GetSortListText<45056>
                 (&streamFrontendGlob->sortLists[streamFrontendGlob->sortListRead].meshSortList,
-                 uVar21,(char (*) [16])local_4d8);
-      RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar21);
-      RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,uVar21);
+                 uVar15,(char (*) [16])local_4d8);
+      RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar15);
+      RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,uVar15);
       if ((streamFrontendGlob->meshRequest).bits[1] == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
@@ -4240,29 +4245,29 @@ LAB_14175685a:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      StreamableBits::CheckForced(&streamFrontendGlob->meshBits,uVar21);
-      StreamableBits::CheckLoaded(&streamFrontendGlob->meshBits,uVar21);
-      StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar21);
-      StreamableBits::CheckLoading(&streamFrontendGlob->meshBits,uVar21);
-      StreamableBits::CheckAlloc(&streamFrontendGlob->meshBits,uVar21);
+      StreamableBits::CheckForced(&streamFrontendGlob->meshBits,uVar15);
+      StreamableBits::CheckLoaded(&streamFrontendGlob->meshBits,uVar15);
+      StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar15);
+      StreamableBits::CheckLoading(&streamFrontendGlob->meshBits,uVar15);
+      StreamableBits::CheckAlloc(&streamFrontendGlob->meshBits,uVar15);
       Com_sprintf_truncate<1024>
                 ((char (*) [1024])(local_4d8 + 0x10),
                  "  lod %u: %s%s%s%s%s%s%s%s requests = %u frame = %u %s%s %.2f KB");
     }
     CG_DrawHits_DrawText
-              (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorWhite);
-    uVar21 = (int)uVar20 + 1;
-    uVar20 = (ulonglong)uVar21;
-    fVar23 = fVar27 + fVar23;
-  } while (uVar21 < pXVar6->numLods);
+              (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorWhite);
+    uVar15 = (int)uVar14 + 1;
+    uVar14 = (ulonglong)uVar15;
+    fVar17 = lineHeight + fVar17;
+  } while (uVar15 < model->numLods);
 LAB_1417568b4:
   Com_sprintf_truncate<1024>((char (*) [1024])(local_4d8 + 0x10),"  himipRadiusInvSq = %f");
   CG_DrawHits_DrawText
-            (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorCyan);
-  fVar23 = fVar23 + fVar27;
-  bVar11 = XModelHasMaterialsWithStreamedImages(pXVar6);
-  if (bVar11) {
-    if (0x5fff < uVar13) {
+            (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorCyan);
+  fVar17 = fVar17 + lineHeight;
+  bVar8 = XModelHasMaterialsWithStreamedImages(model);
+  if (bVar8) {
+    if (0x5fff < uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x162,
                          ASSERT_TYPE_ASSERT,
@@ -4273,7 +4278,7 @@ LAB_1417568b4:
     Stream_Debug_GetSpecialStreamDistanceStr
               ((StreamDistance)
                *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ +
-                        (longlong)(int)uVar13 * 4));
+                        (longlong)(int)uVar10 * 4));
     Com_sprintf_truncate<1024>((char (*) [1024])(local_4d8 + 0x10),"  dist =%s %.2f");
   }
   else {
@@ -4281,17 +4286,17 @@ LAB_1417568b4:
               ((char (*) [1024])(local_4d8 + 0x10),"  <no streamed images/fully resident>");
   }
   CG_DrawHits_DrawText
-            (pSVar15,local_4d8 + 0x10,pGVar16,auVar26._0_4_,fVar23,1,1,auVar25._0_4_,&colorYellow);
-  fVar23 = fVar23 + fVar27;
+            (scrPlace,local_4d8 + 0x10,font,auVar20._0_4_,fVar17,1,1,auVar19._0_4_,&colorYellow);
+  fVar17 = fVar17 + lineHeight;
 LAB_141756d65:
-  fVar22 = Stream_Debug_DrawMetricsHitTableInternalMaterial
-                     (pMVar3,"material","",pSVar15,pGVar16,auVar25._0_4_,fVar27,auVar26._0_4_,fVar23
-                     );
-  auVar24 = ZEXT464((uint)(fVar23 + fVar22));
+  fVar16 = Stream_Debug_DrawMetricsHitTableInternalMaterial
+                     (material,"material","",scrPlace,font,auVar19._0_4_,lineHeight,auVar20._0_4_,
+                      fVar17);
+  auVar18 = ZEXT464((uint)(fVar17 + fVar16));
 LAB_141756dd0:
   local_520 = local_520 + 1;
-  ppGVar19 = ppGVar19 + 0x39;
-  if (param_3 <= local_520) {
+  ppGVar13 = ppGVar13 + 0x39;
+  if (hitCount <= local_520) {
     return;
   }
   goto LAB_141756091;
@@ -4320,7 +4325,8 @@ LAB_141756dd0:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-Stream_Debug_DrawMetricsHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param_2,uint param_3)
+Stream_Debug_DrawMetricsHitTable
+          (LocalClientNum_t localClientIndex,CG_DrawHits_Hit *hits,uint hitCount)
 
 {
   undefined8 uVar1;
@@ -4337,10 +4343,10 @@ Stream_Debug_DrawMetricsHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param
   longlong lVar12;
   CG_DrawHits_Hit *pCVar13;
   uint uVar14;
-  uint uVar15;
+  uint hitCount_00;
   
   pdVar6 = DVARBOOL_stream_drawMetrics;
-  if (param_2 == (CG_DrawHits_Hit *)0x0) {
+  if (hits == (CG_DrawHits_Hit *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x5c4,
                        ASSERT_TYPE_ASSERT,"(hits)","%s");
@@ -4354,13 +4360,13 @@ Stream_Debug_DrawMetricsHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param
   pdVar7 = DVARBOOL_stream_drawMetricsLockHits;
   if ((pdVar6->current).enabled != false) {
     uVar14 = 0;
-    if (param_3 != 0) {
-      ppMVar9 = &param_2->material;
+    if (hitCount != 0) {
+      ppMVar9 = &hits->material;
       do {
         if (*ppMVar9 != (Material *)0x0) break;
         uVar14 = uVar14 + 1;
         ppMVar9 = ppMVar9 + 0x39;
-      } while (uVar14 < param_3);
+      } while (uVar14 < hitCount);
     }
     if (DVARBOOL_stream_drawMetricsLockHits == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4369,22 +4375,22 @@ Stream_Debug_DrawMetricsHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawMetricsLockHits);
     if ((pdVar7->current).enabled == false) {
-      if (uVar14 == param_3) {
+      if (uVar14 == hitCount) {
         return;
       }
-      uVar15 = param_3 - uVar14;
+      hitCount_00 = hitCount - uVar14;
       s_streamDebugGlob.isLockedHitSet = false;
-      pCVar13 = param_2 + uVar14;
+      pCVar13 = hits + uVar14;
     }
     else {
       if (s_streamDebugGlob.isLockedHitSet == false) {
-        if (uVar14 == param_3) {
+        if (uVar14 == hitCount) {
           return;
         }
         lVar12 = 3;
         s_streamDebugGlob.isLockedHitSet = true;
         pCVar13 = &s_streamDebugGlob.lockedHit;
-        pCVar8 = param_2 + uVar14;
+        pCVar8 = hits + uVar14;
         do {
           pCVar11 = pCVar8;
           pCVar10 = pCVar13;
@@ -4443,10 +4449,10 @@ Stream_Debug_DrawMetricsHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param
         (pCVar10->modelInfo).superTerrain.layerMaterials[0xf] =
              (pCVar11->modelInfo).superTerrain.layerMaterials[0xf];
       }
-      uVar15 = 1;
+      hitCount_00 = 1;
       pCVar13 = &s_streamDebugGlob.lockedHit;
     }
-    Stream_Debug_DrawMetricsHitTableInternal(param_1,pCVar13,uVar15);
+    Stream_Debug_DrawMetricsHitTableInternal(localClientIndex,pCVar13,hitCount_00);
   }
   return;
 }
@@ -4503,15 +4509,15 @@ Stream_Debug_DrawMetricsHitTable(LocalClientNum_t param_1,CG_DrawHits_Hit *param
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawTopSortedImageList(LocalClientNum_t param_1)
+void __cdecl Stream_Debug_DrawTopSortedImageList(LocalClientNum_t localClientIndex)
 
 {
-  FastCriticalSection *pFVar1;
+  FastCriticalSection *critSect;
   StreamSortList<327680> *this;
-  int iVar2;
+  int iVar1;
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
+  bool bVar4;
   bool bStack_13d58;
   bool abStack_13d57 [3];
   StreamDebugTopImageListSortOrder SStack_13d54;
@@ -4522,7 +4528,7 @@ void __cdecl Stream_Debug_DrawTopSortedImageList(LocalClientNum_t param_1)
   fixed_vector<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo,2500,0>
   fStack_13d08;
   
-  pdVar3 = DVARBOOL_stream_drawTopSortedImages;
+  pdVar2 = DVARBOOL_stream_drawTopSortedImages;
   uStack_13d20 = 0xfffffffffffffffe;
   if (DVARBOOL_stream_drawTopSortedImages == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4530,66 +4536,66 @@ void __cdecl Stream_Debug_DrawTopSortedImageList(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawTopSortedImages);
-  pdVar4 = DVARBOOL_stream_drawTopSortedImagesNoPart0;
-  if ((pdVar3->current).enabled != false) {
+  pdVar3 = DVARBOOL_stream_drawTopSortedImagesNoPart0;
+  if ((pdVar2->current).enabled != false) {
     if (DVARBOOL_stream_drawTopSortedImagesNoPart0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawTopSortedImagesNoPart0);
-    pdVar3 = DVARBOOL_stream_drawTopSortedImagesNoForced;
-    bStack_13d58 = (pdVar4->current).enabled;
+    pdVar2 = DVARBOOL_stream_drawTopSortedImagesNoForced;
+    bStack_13d58 = (pdVar3->current).enabled;
     if (DVARBOOL_stream_drawTopSortedImagesNoForced == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawTopSortedImagesNoForced);
-    pdVar4 = DVARINT_stream_drawTopSortedImagesThresholdKB;
-    abStack_13d57[0] = (pdVar3->current).enabled;
+    pdVar3 = DVARINT_stream_drawTopSortedImagesThresholdKB;
+    abStack_13d57[0] = (pdVar2->current).enabled;
     if (DVARINT_stream_drawTopSortedImagesThresholdKB == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_stream_drawTopSortedImagesThresholdKB);
-    pdVar3 = DVARINT_stream_drawTopSortedImagesSortKey;
-    auStack_13d50[0] = (pdVar4->current).unsignedInt << 10;
+    pdVar2 = DVARINT_stream_drawTopSortedImagesSortKey;
+    auStack_13d50[0] = (pdVar3->current).unsignedInt << 10;
     if (DVARINT_stream_drawTopSortedImagesSortKey == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_stream_drawTopSortedImagesSortKey);
-    SStack_13d54 = (pdVar3->current).integer;
+    SStack_13d54 = (pdVar2->current).integer;
     this = &streamFrontendGlob->sortLists[streamFrontendGlob->sortListRead].imageSortList;
     <Stack_13d48.skipForced = abStack_13d57;
     <Stack_13d48.skipPart0 = &bStack_13d58;
     <Stack_13d48.sortOrder = &SStack_13d54;
     <Stack_13d48.thresholdBytes = auStack_13d50;
     <Stack_13d48.images = &fStack_13d08;
-    pFVar1 = &this->mCS;
-    pFStack_13d18 = pFVar1;
-    if (pFVar1 == (FastCriticalSection *)0x0) {
+    critSect = &this->mCS;
+    pFStack_13d18 = critSect;
+    if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    Sys_LockRead(pFVar1);
-    bVar5 = StreamSortList<327680>::IterateRangeReverse<<lambda_350f28fcd4196afffbbe3e932274bded>_>
+    Sys_LockRead(critSect);
+    bVar4 = StreamSortList<327680>::IterateRangeReverse<<lambda_350f28fcd4196afffbbe3e932274bded>_>
                       (this,this->mCount + -1,this->mSortedRight,&<Stack_13d48);
-    if (bVar5) {
+    if (bVar4) {
       do {
-        iVar2 = this->mSortedRight;
-        bVar5 = StreamSortList<327680>::PartialSort(this,iVar2 - this->mCount);
-        if (!bVar5) break;
-        bVar5 = StreamSortList<327680>::
+        iVar1 = this->mSortedRight;
+        bVar4 = StreamSortList<327680>::PartialSort(this,iVar1 - this->mCount);
+        if (!bVar4) break;
+        bVar4 = StreamSortList<327680>::
                 IterateRangeReverse<<lambda_350f28fcd4196afffbbe3e932274bded>_>
-                          (this,iVar2 + -1,this->mSortedRight,&<Stack_13d48);
-      } while (bVar5);
+                          (this,iVar1 + -1,this->mSortedRight,&<Stack_13d48);
+      } while (bVar4);
     }
-    Sys_UnlockRead(pFVar1);
+    Sys_UnlockRead(critSect);
   }
   return;
 }
@@ -4621,28 +4627,28 @@ void __cdecl Stream_Debug_DrawTopSortedImageList(LocalClientNum_t param_1)
 
 void __cdecl
 Stream_Debug_DrawSortList<StreamSortList<327680>,<lambda_0040f16ab7d9a2fdd62b28d3ddbda264>,<lambda_b267cbc876d3315e4cf100fef167db9d>,<lambda_a03bd0ecdb9f9113e98cb9aecc2cda9e>,<lambda_336efe4c9e8d121aa0cff81226e12fe2>,<lambda_1da4f004ffa682f5aab5718f9b313130>_>
-          (float *param_1,char (*param_2) [1024],char *param_3,StreamSortList<327680> *param_4,
-          <lambda_0040f16ab7d9a2fdd62b28d3ddbda264> *param_5,
-          <lambda_b267cbc876d3315e4cf100fef167db9d> *param_6,
-          <lambda_a03bd0ecdb9f9113e98cb9aecc2cda9e> *param_7,
-          <lambda_336efe4c9e8d121aa0cff81226e12fe2> *param_8,
-          <lambda_1da4f004ffa682f5aab5718f9b313130> *param_9)
+          (float *y,char (*text) [1024],char *sortListName,StreamSortList<327680> *sortList,
+          <lambda_0040f16ab7d9a2fdd62b28d3ddbda264> *drawLine,
+          <lambda_b267cbc876d3315e4cf100fef167db9d> *drawSortListEntryFunc,
+          <lambda_a03bd0ecdb9f9113e98cb9aecc2cda9e> *filterRightFunc,
+          <lambda_336efe4c9e8d121aa0cff81226e12fe2> *filterLeftFunc,
+          <lambda_1da4f004ffa682f5aab5718f9b313130> *filterFuncCommon)
 
 {
   FastCriticalSection *pFVar1;
-  StreamSortKeyPacked_u_0 *pSVar2;
-  uint uVar3;
-  StreamSortKeyPacked SVar4;
-  StreamFrontendGlob *pSVar5;
+  StreamSortKeyPacked_u_0 *sortKey;
+  uint uVar2;
+  StreamSortKeyPacked SVar3;
+  StreamFrontendGlob *pSVar4;
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  GfxImage *pGVar9;
-  int iVar10;
-  uint uVar11;
-  int iVar12;
-  longlong lVar13;
-  uint uVar14;
+  bool bVar7;
+  GfxImage *pGVar8;
+  int iVar9;
+  uint uVar10;
+  int iVar11;
+  longlong lVar12;
+  uint uVar13;
   uint local_a4;
   longlong local_a0;
   ulong64 local_98;
@@ -4652,7 +4658,7 @@ Stream_Debug_DrawSortList<StreamSortList<327680>,<lambda_0040f16ab7d9a2fdd62b28d
   undefined8 local_50;
   FastCriticalSection *local_48;
   
-  pdVar7 = DVARBOOL_stream_drawSortListsFull;
+  pdVar6 = DVARBOOL_stream_drawSortListsFull;
   local_50 = 0xfffffffffffffffe;
   if (DVARBOOL_stream_drawSortListsFull == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4660,26 +4666,26 @@ Stream_Debug_DrawSortList<StreamSortList<327680>,<lambda_0040f16ab7d9a2fdd62b28d
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawSortListsFull);
-  pdVar6 = DVARINT_stream_drawSortListsMaxCount;
-  bVar8 = (pdVar7->current).enabled;
+  pdVar5 = DVARINT_stream_drawSortListsMaxCount;
+  bVar7 = (pdVar6->current).enabled;
   if (DVARINT_stream_drawSortListsMaxCount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_stream_drawSortListsMaxCount);
-  uVar3 = (pdVar6->current).unsignedInt;
-  if (uVar3 * 2 < 2) {
+  uVar2 = (pdVar5->current).unsignedInt;
+  if (uVar2 * 2 < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x680,
                        ASSERT_TYPE_ASSERT,"(drawSortListsMaxCount >= 2)","%s");
   }
-  if (bVar8 == false) {
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 next to-be-loaded %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-    uVar11 = 0;
+  if (bVar7 == false) {
+    Com_sprintf_truncate<1024>(text,"^2%u^7 next to-be-loaded %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+    uVar10 = 0;
     local_a0 = 0;
-    pFVar1 = &param_4->mCS;
+    pFVar1 = &sortList->mCS;
     local_48 = pFVar1;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4687,59 +4693,59 @@ Stream_Debug_DrawSortList<StreamSortList<327680>,<lambda_0040f16ab7d9a2fdd62b28d
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
     Sys_LockRead(pFVar1);
-    iVar10 = param_4->mCount;
+    iVar9 = sortList->mCount;
     do {
-      lVar13 = (longlong)(iVar10 + -1);
-      local_90 = (FastCriticalSection *)(longlong)param_4->mSortedRight;
-      if ((longlong)local_90 <= lVar13) {
+      lVar12 = (longlong)(iVar9 + -1);
+      local_90 = (FastCriticalSection *)(longlong)sortList->mSortedRight;
+      if ((longlong)local_90 <= lVar12) {
         do {
-          pSVar5 = streamFrontendGlob;
-          pSVar2 = &param_4->mSorted[lVar13].field0_0x0;
-          SVar4.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar2->bits;
-          bVar8 = StreamableBits::CheckInUse
-                            (&streamFrontendGlob->imageBits,SVar4.field0_0x0._4_4_ >> 0xd);
-          if ((!bVar8) &&
-             (bVar8 = StreamableBits::CheckLoading(&pSVar5->imageBits,SVar4.field0_0x0._4_4_ >> 0xd)
-             , !bVar8)) {
-            pGVar9 = DB_GetGfxImageAtIndex((uint)(pSVar2->bits >> 0x2f));
-            bVar8 = Stream_DrawSortListFilterName(pGVar9->name);
-            if (!bVar8) {
-              uVar14 = <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
-                                 (param_6,(StreamSortKeyPacked *)&pSVar2->_s_0);
-              local_a0 = local_a0 + (ulonglong)uVar14;
-              uVar11 = uVar11 + 1;
-              if ((uVar3 & 0x7fffffff) <= uVar11) goto LAB_14174f12f;
+          pSVar4 = streamFrontendGlob;
+          sortKey = &sortList->mSorted[lVar12].field0_0x0;
+          SVar3.field0_0x0 = (StreamSortKeyPacked_u_0)sortKey->bits;
+          bVar7 = StreamableBits::CheckInUse
+                            (&streamFrontendGlob->imageBits,SVar3.field0_0x0._4_4_ >> 0xd);
+          if ((!bVar7) &&
+             (bVar7 = StreamableBits::CheckLoading(&pSVar4->imageBits,SVar3.field0_0x0._4_4_ >> 0xd)
+             , !bVar7)) {
+            pGVar8 = DB_GetGfxImageAtIndex((uint)(sortKey->bits >> 0x2f));
+            bVar7 = Stream_DrawSortListFilterName(pGVar8->name);
+            if (!bVar7) {
+              uVar13 = <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
+                                 (drawSortListEntryFunc,(StreamSortKeyPacked *)&sortKey->_s_0);
+              local_a0 = local_a0 + (ulonglong)uVar13;
+              uVar10 = uVar10 + 1;
+              if ((uVar2 & 0x7fffffff) <= uVar10) goto LAB_14174f12f;
             }
           }
-          lVar13 = lVar13 + -1;
-        } while ((longlong)local_90 <= lVar13);
+          lVar12 = lVar12 + -1;
+        } while ((longlong)local_90 <= lVar12);
       }
-      iVar10 = param_4->mSortedRight;
-      bVar8 = StreamSortList<327680>::PartialSort(param_4,iVar10 - param_4->mCount);
-    } while (bVar8);
+      iVar9 = sortList->mSortedRight;
+      bVar7 = StreamSortList<327680>::PartialSort(sortList,iVar9 - sortList->mCount);
+    } while (bVar7);
 LAB_14174f12f:
     Sys_UnlockRead(pFVar1);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-    local_a4 = uVar3 & 0x7fffffff;
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 next to-be-unloaded %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+    local_a4 = uVar2 & 0x7fffffff;
+    Com_sprintf_truncate<1024>(text,"^2%u^7 next to-be-unloaded %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_88[0] = 0;
     local_98 = 0;
-    local_80.filterLeftFunc = param_8;
-    local_80.filterFuncCommon = param_9;
+    local_80.filterLeftFunc = filterLeftFunc;
+    local_80.filterFuncCommon = filterFuncCommon;
     local_80.totalSizeLeft = &local_98;
-    local_80.drawSortListEntryFunc = param_6;
+    local_80.drawSortListEntryFunc = drawSortListEntryFunc;
     local_80.indexLeft = local_88;
     local_80.countLeft = &local_a4;
-    StreamSortList<327680>::Iterate<<lambda_69180ba5218a33b734fa3bb52985d7b8>_>(param_4,&local_80);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    StreamSortList<327680>::Iterate<<lambda_69180ba5218a33b734fa3bb52985d7b8>_>(sortList,&local_80);
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
   }
-  else if (uVar3 * 2 < (uint)param_4->mCount) {
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 right %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-    uVar11 = 0;
-    pFVar1 = &param_4->mCS;
+  else if (uVar2 * 2 < (uint)sortList->mCount) {
+    Com_sprintf_truncate<1024>(text,"^2%u^7 right %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+    uVar10 = 0;
+    pFVar1 = &sortList->mCS;
     local_90 = pFVar1;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4747,33 +4753,34 @@ LAB_14174f12f:
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
     Sys_LockRead(pFVar1);
-    iVar10 = param_4->mCount;
-    uVar14 = uVar11;
+    iVar9 = sortList->mCount;
+    uVar13 = uVar10;
     do {
-      lVar13 = (longlong)(iVar10 + -1);
-      local_98 = (ulong64)param_4->mSortedRight;
-      if ((longlong)local_98 <= lVar13) {
+      lVar12 = (longlong)(iVar9 + -1);
+      local_98 = (ulong64)sortList->mSortedRight;
+      if ((longlong)local_98 <= lVar12) {
         do {
-          pGVar9 = DB_GetGfxImageAtIndex(SUB84(param_4->mSorted[lVar13].field0_0x0.bits,4) >> 0xf);
-          bVar8 = Stream_DrawSortListFilterName(pGVar9->name);
-          if (!bVar8) {
+          pGVar8 = DB_GetGfxImageAtIndex(SUB84(sortList->mSorted[lVar12].field0_0x0.bits,4) >> 0xf);
+          bVar7 = Stream_DrawSortListFilterName(pGVar8->name);
+          if (!bVar7) {
             <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
-                      (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar13].field0_0x0._s_0);
+                      (drawSortListEntryFunc,
+                       (StreamSortKeyPacked *)&sortList->mSorted[lVar12].field0_0x0._s_0);
           }
-          uVar14 = uVar14 + 1;
-          if ((uVar3 & 0x7fffffff) <= uVar14) goto LAB_14174ece0;
-          lVar13 = lVar13 + -1;
-        } while ((longlong)local_98 <= lVar13);
+          uVar13 = uVar13 + 1;
+          if ((uVar2 & 0x7fffffff) <= uVar13) goto LAB_14174ece0;
+          lVar12 = lVar12 + -1;
+        } while ((longlong)local_98 <= lVar12);
       }
-      iVar10 = param_4->mSortedRight;
-      bVar8 = StreamSortList<327680>::PartialSort(param_4,iVar10 - param_4->mCount);
-    } while (bVar8);
+      iVar9 = sortList->mSortedRight;
+      bVar7 = StreamSortList<327680>::PartialSort(sortList,iVar9 - sortList->mCount);
+    } while (bVar7);
 LAB_14174ece0:
     Sys_UnlockRead(pFVar1);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 left %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+    Com_sprintf_truncate<1024>(text,"^2%u^7 left %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     if (pFVar1 == (FastCriticalSection *)0x0) {
       local_90 = pFVar1;
                     /* WARNING: Subroutine does not return */
@@ -4782,30 +4789,31 @@ LAB_14174ece0:
     }
     local_90 = pFVar1;
     Sys_LockRead(pFVar1);
-    uVar14 = uVar11;
+    uVar13 = uVar10;
     do {
-      iVar10 = param_4->mSortedLeft;
-      for (lVar13 = (longlong)(int)uVar14; lVar13 <= iVar10 + -1; lVar13 = lVar13 + 1) {
-        pGVar9 = DB_GetGfxImageAtIndex(SUB84(param_4->mSorted[lVar13].field0_0x0.bits,4) >> 0xf);
-        bVar8 = Stream_DrawSortListFilterName(pGVar9->name);
-        if (!bVar8) {
+      iVar9 = sortList->mSortedLeft;
+      for (lVar12 = (longlong)(int)uVar13; lVar12 <= iVar9 + -1; lVar12 = lVar12 + 1) {
+        pGVar8 = DB_GetGfxImageAtIndex(SUB84(sortList->mSorted[lVar12].field0_0x0.bits,4) >> 0xf);
+        bVar7 = Stream_DrawSortListFilterName(pGVar8->name);
+        if (!bVar7) {
           <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
-                    (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar13].field0_0x0._s_0);
+                    (drawSortListEntryFunc,
+                     (StreamSortKeyPacked *)&sortList->mSorted[lVar12].field0_0x0._s_0);
         }
-        uVar11 = uVar11 + 1;
-        if ((uVar3 & 0x7fffffff) <= uVar11) goto LAB_14174ee27;
+        uVar10 = uVar10 + 1;
+        if ((uVar2 & 0x7fffffff) <= uVar10) goto LAB_14174ee27;
       }
-      uVar14 = param_4->mSortedLeft;
-      bVar8 = StreamSortList<327680>::PartialSort(param_4,uVar14);
-    } while (bVar8);
+      uVar13 = sortList->mSortedLeft;
+      bVar7 = StreamSortList<327680>::PartialSort(sortList,uVar13);
+    } while (bVar7);
 LAB_14174ee27:
     Sys_UnlockRead(pFVar1);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
   }
   else {
-    Com_sprintf_truncate<1024>(param_2,"All ^2%u^7 %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-    pFVar1 = &param_4->mCS;
+    Com_sprintf_truncate<1024>(text,"All ^2%u^7 %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+    pFVar1 = &sortList->mCS;
     local_90 = pFVar1;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4813,29 +4821,30 @@ LAB_14174ee27:
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
     Sys_LockRead(pFVar1);
-    iVar10 = param_4->mCount;
+    iVar9 = sortList->mCount;
     do {
-      iVar12 = iVar10 + -1;
-      iVar10 = param_4->mSortedRight;
-      lVar13 = (longlong)iVar12;
-      if (iVar10 <= lVar13) {
+      iVar11 = iVar9 + -1;
+      iVar9 = sortList->mSortedRight;
+      lVar12 = (longlong)iVar11;
+      if (iVar9 <= lVar12) {
         do {
-          pGVar9 = DB_GetGfxImageAtIndex(SUB84(param_4->mSorted[lVar13].field0_0x0.bits,4) >> 0xf);
-          bVar8 = Stream_DrawSortListFilterName(pGVar9->name);
-          if (!bVar8) {
+          pGVar8 = DB_GetGfxImageAtIndex(SUB84(sortList->mSorted[lVar12].field0_0x0.bits,4) >> 0xf);
+          bVar7 = Stream_DrawSortListFilterName(pGVar8->name);
+          if (!bVar7) {
             <lambda_b267cbc876d3315e4cf100fef167db9d>::operator()
-                      (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar13].field0_0x0._s_0);
+                      (drawSortListEntryFunc,
+                       (StreamSortKeyPacked *)&sortList->mSorted[lVar12].field0_0x0._s_0);
           }
-          lVar13 = lVar13 + -1;
-        } while (iVar10 <= lVar13);
-        iVar10 = param_4->mSortedRight;
+          lVar12 = lVar12 + -1;
+        } while (iVar9 <= lVar12);
+        iVar9 = sortList->mSortedRight;
       }
-      bVar8 = StreamSortList<327680>::PartialSort(param_4,iVar10 - param_4->mCount);
-    } while (bVar8);
+      bVar7 = StreamSortList<327680>::PartialSort(sortList,iVar9 - sortList->mCount);
+    } while (bVar7);
     Sys_UnlockRead(pFVar1);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
   }
-  <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+  <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
   return;
 }
 
@@ -4846,12 +4855,12 @@ LAB_14174ee27:
 
 void __cdecl
 Stream_Debug_DrawSortList<StreamSortList<37888>,<lambda_0040f16ab7d9a2fdd62b28d3ddbda264>,<lambda_3f8f3a149303014be627db5456306c7d>,<lambda_097f47f61de0dc2542c4a4533e5c96ce>,<lambda_16a05c8dbb37f4c77df9095193df4bf3>,<lambda_29f26645933ecb458ce0f93757ef6ca9>_>
-          (float *param_1,char (*param_2) [1024],char *param_3,StreamSortList<37888> *param_4,
-          <lambda_0040f16ab7d9a2fdd62b28d3ddbda264> *param_5,
-          <lambda_3f8f3a149303014be627db5456306c7d> *param_6,
-          <lambda_097f47f61de0dc2542c4a4533e5c96ce> *param_7,
-          <lambda_16a05c8dbb37f4c77df9095193df4bf3> *param_8,
-          <lambda_29f26645933ecb458ce0f93757ef6ca9> *param_9)
+          (float *y,char (*text) [1024],char *sortListName,StreamSortList<37888> *sortList,
+          <lambda_0040f16ab7d9a2fdd62b28d3ddbda264> *drawLine,
+          <lambda_3f8f3a149303014be627db5456306c7d> *drawSortListEntryFunc,
+          <lambda_097f47f61de0dc2542c4a4533e5c96ce> *filterRightFunc,
+          <lambda_16a05c8dbb37f4c77df9095193df4bf3> *filterLeftFunc,
+          <lambda_29f26645933ecb458ce0f93757ef6ca9> *filterFuncCommon)
 
 {
   FastCriticalSection *pFVar1;
@@ -4900,32 +4909,32 @@ Stream_Debug_DrawSortList<StreamSortList<37888>,<lambda_0040f16ab7d9a2fdd62b28d3
   }
   if (bVar5 == false) {
     local_98[0] = uVar2 & 0x7fffffff;
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 next to-be-loaded %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+    Com_sprintf_truncate<1024>(text,"^2%u^7 next to-be-loaded %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_80[0] = 0;
     local_88 = (FastCriticalSection *)0x0;
-    local_78.filterLeftFunc = (<lambda_16a05c8dbb37f4c77df9095193df4bf3> *)param_7;
-    local_78.filterFuncCommon = param_9;
+    local_78.filterLeftFunc = (<lambda_16a05c8dbb37f4c77df9095193df4bf3> *)filterRightFunc;
+    local_78.filterFuncCommon = filterFuncCommon;
     local_78.totalSizeLeft = (ulong64 *)&local_88;
-    local_78.drawSortListEntryFunc = param_6;
+    local_78.drawSortListEntryFunc = drawSortListEntryFunc;
     local_78.indexLeft = local_80;
     local_78.countLeft = local_98;
     StreamSortList<37888>::IterateReverse<<lambda_712b3ba0a05658ad17598ea03787ae54>_>
-              (param_4,(<lambda_712b3ba0a05658ad17598ea03787ae54> *)&local_78);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+              (sortList,(<lambda_712b3ba0a05658ad17598ea03787ae54> *)&local_78);
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_a8[0] = uVar2 & 0x7fffffff;
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 next to-be-unloaded %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+    Com_sprintf_truncate<1024>(text,"^2%u^7 next to-be-unloaded %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_90 = (ulonglong)local_90._4_4_ << 0x20;
     local_a0 = (FastCriticalSection *)0x0;
-    local_78.filterLeftFunc = param_8;
-    local_78.filterFuncCommon = param_9;
+    local_78.filterLeftFunc = filterLeftFunc;
+    local_78.filterFuncCommon = filterFuncCommon;
     local_78.totalSizeLeft = (ulong64 *)&local_a0;
-    local_78.drawSortListEntryFunc = param_6;
+    local_78.drawSortListEntryFunc = drawSortListEntryFunc;
     local_78.indexLeft = (uint *)&local_90;
     local_78.countLeft = local_a8;
-    pFVar1 = &param_4->mCS;
+    pFVar1 = &sortList->mCS;
     local_40 = pFVar1;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4934,18 +4943,18 @@ Stream_Debug_DrawSortList<StreamSortList<37888>,<lambda_0040f16ab7d9a2fdd62b28d3
     }
     Sys_LockRead(pFVar1);
     StreamSortList<37888>::IterateOffset<<lambda_29b62b88c3742737ee4ae92caf562a28>_>
-              (param_4,0,&local_78);
+              (sortList,0,&local_78);
     Sys_UnlockRead(pFVar1);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
   }
   else {
-    local_a8[0] = param_4->mCount;
+    local_a8[0] = sortList->mCount;
     if (uVar2 * 2 < local_a8[0]) {
-      Com_sprintf_truncate<1024>(param_2,"^2%u^7 right %s:");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+      Com_sprintf_truncate<1024>(text,"^2%u^7 right %s:");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
       uVar9 = 0;
       local_90 = 0;
-      pFVar1 = &param_4->mCS;
+      pFVar1 = &sortList->mCS;
       local_88 = pFVar1;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4953,20 +4962,20 @@ Stream_Debug_DrawSortList<StreamSortList<37888>,<lambda_0040f16ab7d9a2fdd62b28d3
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockRead(pFVar1);
-      iVar8 = param_4->mCount;
+      iVar8 = sortList->mCount;
       uVar12 = uVar9;
       do {
         lVar11 = (longlong)(iVar8 + -1);
-        local_a0 = (FastCriticalSection *)(longlong)param_4->mSortedRight;
+        local_a0 = (FastCriticalSection *)(longlong)sortList->mSortedRight;
         if ((longlong)local_a0 <= lVar11) {
           do {
             pSVar7 = DB_GetStreamKeyAtIndex
-                               (SUB84(param_4->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
+                               (SUB84(sortList->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
             bVar5 = Stream_DrawSortListFilterName(pSVar7->name);
             if (!bVar5) {
               uVar6 = <lambda_3f8f3a149303014be627db5456306c7d>::operator()
-                                (param_6,(StreamSortKeyPacked *)
-                                         &param_4->mSorted[lVar11].field0_0x0._s_0);
+                                (drawSortListEntryFunc,
+                                 (StreamSortKeyPacked *)&sortList->mSorted[lVar11].field0_0x0._s_0);
               local_90 = local_90 + (ulonglong)uVar6;
             }
             uVar12 = uVar12 + 1;
@@ -4974,15 +4983,15 @@ Stream_Debug_DrawSortList<StreamSortList<37888>,<lambda_0040f16ab7d9a2fdd62b28d3
             lVar11 = lVar11 + -1;
           } while ((longlong)local_a0 <= lVar11);
         }
-        iVar8 = param_4->mSortedRight;
-        bVar5 = StreamSortList<37888>::PartialSort(param_4,iVar8 - param_4->mCount);
+        iVar8 = sortList->mSortedRight;
+        bVar5 = StreamSortList<37888>::PartialSort(sortList,iVar8 - sortList->mCount);
       } while (bVar5);
 LAB_14174f6b9:
       Sys_UnlockRead(pFVar1);
-      Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-      Com_sprintf_truncate<1024>(param_2,"^2%u^7 left %s:");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+      Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+      Com_sprintf_truncate<1024>(text,"^2%u^7 left %s:");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
       if (pFVar1 == (FastCriticalSection *)0x0) {
         local_88 = pFVar1;
                     /* WARNING: Subroutine does not return */
@@ -4994,32 +5003,33 @@ LAB_14174f6b9:
       uVar12 = uVar9;
       do {
         lVar11 = (longlong)(int)uVar12;
-        local_a0 = (FastCriticalSection *)(longlong)(param_4->mSortedLeft + -1);
+        local_a0 = (FastCriticalSection *)(longlong)(sortList->mSortedLeft + -1);
         if (lVar11 <= (longlong)local_a0) {
           do {
             pSVar7 = DB_GetStreamKeyAtIndex
-                               (SUB84(param_4->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
+                               (SUB84(sortList->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
             bVar5 = Stream_DrawSortListFilterName(pSVar7->name);
             if (!bVar5) {
               <lambda_3f8f3a149303014be627db5456306c7d>::operator()
-                        (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar11].field0_0x0._s_0);
+                        (drawSortListEntryFunc,
+                         (StreamSortKeyPacked *)&sortList->mSorted[lVar11].field0_0x0._s_0);
             }
             uVar9 = uVar9 + 1;
             if ((uVar2 & 0x7fffffff) <= uVar9) goto LAB_14174f7e6;
             lVar11 = lVar11 + 1;
           } while (lVar11 <= (longlong)local_a0);
         }
-        uVar12 = param_4->mSortedLeft;
-        bVar5 = StreamSortList<37888>::PartialSort(param_4,uVar12);
+        uVar12 = sortList->mSortedLeft;
+        bVar5 = StreamSortList<37888>::PartialSort(sortList,uVar12);
       } while (bVar5);
 LAB_14174f7e6:
       Sys_UnlockRead(pFVar1);
-      Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+      Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
     }
     else {
-      Com_sprintf_truncate<1024>(param_2,"All ^2%u^7 %s:");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-      pFVar1 = &param_4->mCS;
+      Com_sprintf_truncate<1024>(text,"All ^2%u^7 %s:");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+      pFVar1 = &sortList->mCS;
       local_a0 = pFVar1;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5027,31 +5037,32 @@ LAB_14174f7e6:
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockRead(pFVar1);
-      iVar8 = param_4->mCount;
+      iVar8 = sortList->mCount;
       do {
         iVar10 = iVar8 + -1;
-        iVar8 = param_4->mSortedRight;
+        iVar8 = sortList->mSortedRight;
         lVar11 = (longlong)iVar10;
         if (iVar8 <= lVar11) {
           do {
             pSVar7 = DB_GetStreamKeyAtIndex
-                               (SUB84(param_4->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
+                               (SUB84(sortList->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
             bVar5 = Stream_DrawSortListFilterName(pSVar7->name);
             if (!bVar5) {
               <lambda_3f8f3a149303014be627db5456306c7d>::operator()
-                        (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar11].field0_0x0._s_0);
+                        (drawSortListEntryFunc,
+                         (StreamSortKeyPacked *)&sortList->mSorted[lVar11].field0_0x0._s_0);
             }
             lVar11 = lVar11 + -1;
           } while (iVar8 <= lVar11);
-          iVar8 = param_4->mSortedRight;
+          iVar8 = sortList->mSortedRight;
         }
-        bVar5 = StreamSortList<37888>::PartialSort(param_4,iVar8 - param_4->mCount);
+        bVar5 = StreamSortList<37888>::PartialSort(sortList,iVar8 - sortList->mCount);
       } while (bVar5);
       Sys_UnlockRead(pFVar1);
-      Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+      Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
     }
   }
-  <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+  <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
   return;
 }
 
@@ -5062,12 +5073,12 @@ LAB_14174f7e6:
 
 void __cdecl
 Stream_Debug_DrawSortList<StreamSortList<45056>,<lambda_0040f16ab7d9a2fdd62b28d3ddbda264>,<lambda_1a974b2214cb727b25cccad923c9b625>,<lambda_c10e7388bac439afc4fd6fe13f11b20f>,<lambda_f5c2c8e542714bc7e0013ccec6336e64>,<lambda_4b8d9d2abd8aabf9589861be19037689>_>
-          (float *param_1,char (*param_2) [1024],char *param_3,StreamSortList<45056> *param_4,
-          <lambda_0040f16ab7d9a2fdd62b28d3ddbda264> *param_5,
-          <lambda_1a974b2214cb727b25cccad923c9b625> *param_6,
-          <lambda_c10e7388bac439afc4fd6fe13f11b20f> *param_7,
-          <lambda_f5c2c8e542714bc7e0013ccec6336e64> *param_8,
-          <lambda_4b8d9d2abd8aabf9589861be19037689> *param_9)
+          (float *y,char (*text) [1024],char *sortListName,StreamSortList<45056> *sortList,
+          <lambda_0040f16ab7d9a2fdd62b28d3ddbda264> *drawLine,
+          <lambda_1a974b2214cb727b25cccad923c9b625> *drawSortListEntryFunc,
+          <lambda_c10e7388bac439afc4fd6fe13f11b20f> *filterRightFunc,
+          <lambda_f5c2c8e542714bc7e0013ccec6336e64> *filterLeftFunc,
+          <lambda_4b8d9d2abd8aabf9589861be19037689> *filterFuncCommon)
 
 {
   FastCriticalSection *pFVar1;
@@ -5116,32 +5127,32 @@ Stream_Debug_DrawSortList<StreamSortList<45056>,<lambda_0040f16ab7d9a2fdd62b28d3
   }
   if (bVar5 == false) {
     local_98[0] = uVar2 & 0x7fffffff;
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 next to-be-loaded %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+    Com_sprintf_truncate<1024>(text,"^2%u^7 next to-be-loaded %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_80[0] = 0;
     local_88 = (FastCriticalSection *)0x0;
-    local_78.filterLeftFunc = (<lambda_f5c2c8e542714bc7e0013ccec6336e64> *)param_7;
-    local_78.filterFuncCommon = param_9;
+    local_78.filterLeftFunc = (<lambda_f5c2c8e542714bc7e0013ccec6336e64> *)filterRightFunc;
+    local_78.filterFuncCommon = filterFuncCommon;
     local_78.totalSizeLeft = (ulong64 *)&local_88;
-    local_78.drawSortListEntryFunc = param_6;
+    local_78.drawSortListEntryFunc = drawSortListEntryFunc;
     local_78.indexLeft = local_80;
     local_78.countLeft = local_98;
     StreamSortList<45056>::IterateReverse<<lambda_9f920de00e63e8521a0cdfbec3fa6135>_>
-              (param_4,(<lambda_9f920de00e63e8521a0cdfbec3fa6135> *)&local_78);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+              (sortList,(<lambda_9f920de00e63e8521a0cdfbec3fa6135> *)&local_78);
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_a8[0] = uVar2 & 0x7fffffff;
-    Com_sprintf_truncate<1024>(param_2,"^2%u^7 next to-be-unloaded %s:");
-    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+    Com_sprintf_truncate<1024>(text,"^2%u^7 next to-be-unloaded %s:");
+    <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
     local_90 = (ulonglong)local_90._4_4_ << 0x20;
     local_a0 = (FastCriticalSection *)0x0;
-    local_78.filterLeftFunc = param_8;
-    local_78.filterFuncCommon = param_9;
+    local_78.filterLeftFunc = filterLeftFunc;
+    local_78.filterFuncCommon = filterFuncCommon;
     local_78.totalSizeLeft = (ulong64 *)&local_a0;
-    local_78.drawSortListEntryFunc = param_6;
+    local_78.drawSortListEntryFunc = drawSortListEntryFunc;
     local_78.indexLeft = (uint *)&local_90;
     local_78.countLeft = local_a8;
-    pFVar1 = &param_4->mCS;
+    pFVar1 = &sortList->mCS;
     local_40 = pFVar1;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5150,18 +5161,18 @@ Stream_Debug_DrawSortList<StreamSortList<45056>,<lambda_0040f16ab7d9a2fdd62b28d3
     }
     Sys_LockRead(pFVar1);
     StreamSortList<45056>::IterateOffset<<lambda_fd0c697fe8bc4adffd1d2a0fd2227d75>_>
-              (param_4,0,&local_78);
+              (sortList,0,&local_78);
     Sys_UnlockRead(pFVar1);
-    Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+    Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
   }
   else {
-    local_a8[0] = param_4->mCount;
+    local_a8[0] = sortList->mCount;
     if (uVar2 * 2 < local_a8[0]) {
-      Com_sprintf_truncate<1024>(param_2,"^2%u^7 right %s:");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+      Com_sprintf_truncate<1024>(text,"^2%u^7 right %s:");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
       uVar9 = 0;
       local_90 = 0;
-      pFVar1 = &param_4->mCS;
+      pFVar1 = &sortList->mCS;
       local_88 = pFVar1;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5169,20 +5180,20 @@ Stream_Debug_DrawSortList<StreamSortList<45056>,<lambda_0040f16ab7d9a2fdd62b28d3
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockRead(pFVar1);
-      iVar8 = param_4->mCount;
+      iVar8 = sortList->mCount;
       uVar12 = uVar9;
       do {
         lVar11 = (longlong)(iVar8 + -1);
-        local_a0 = (FastCriticalSection *)(longlong)param_4->mSortedRight;
+        local_a0 = (FastCriticalSection *)(longlong)sortList->mSortedRight;
         if ((longlong)local_a0 <= lVar11) {
           do {
             pXVar7 = DB_GetXModelSurfsAtIndex
-                               (SUB84(param_4->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
+                               (SUB84(sortList->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
             bVar5 = Stream_DrawSortListFilterName(pXVar7->name);
             if (!bVar5) {
               uVar6 = <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
-                                (param_6,(StreamSortKeyPacked *)
-                                         &param_4->mSorted[lVar11].field0_0x0._s_0);
+                                (drawSortListEntryFunc,
+                                 (StreamSortKeyPacked *)&sortList->mSorted[lVar11].field0_0x0._s_0);
               local_90 = local_90 + (ulonglong)uVar6;
             }
             uVar12 = uVar12 + 1;
@@ -5190,15 +5201,15 @@ Stream_Debug_DrawSortList<StreamSortList<45056>,<lambda_0040f16ab7d9a2fdd62b28d3
             lVar11 = lVar11 + -1;
           } while ((longlong)local_a0 <= lVar11);
         }
-        iVar8 = param_4->mSortedRight;
-        bVar5 = StreamSortList<45056>::PartialSort(param_4,iVar8 - param_4->mCount);
+        iVar8 = sortList->mSortedRight;
+        bVar5 = StreamSortList<45056>::PartialSort(sortList,iVar8 - sortList->mCount);
       } while (bVar5);
 LAB_14174ff39:
       Sys_UnlockRead(pFVar1);
-      Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-      Com_sprintf_truncate<1024>(param_2,"^2%u^7 left %s:");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+      Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+      Com_sprintf_truncate<1024>(text,"^2%u^7 left %s:");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
       if (pFVar1 == (FastCriticalSection *)0x0) {
         local_88 = pFVar1;
                     /* WARNING: Subroutine does not return */
@@ -5210,32 +5221,33 @@ LAB_14174ff39:
       uVar12 = uVar9;
       do {
         lVar11 = (longlong)(int)uVar12;
-        local_a0 = (FastCriticalSection *)(longlong)(param_4->mSortedLeft + -1);
+        local_a0 = (FastCriticalSection *)(longlong)(sortList->mSortedLeft + -1);
         if (lVar11 <= (longlong)local_a0) {
           do {
             pXVar7 = DB_GetXModelSurfsAtIndex
-                               (SUB84(param_4->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
+                               (SUB84(sortList->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
             bVar5 = Stream_DrawSortListFilterName(pXVar7->name);
             if (!bVar5) {
               <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
-                        (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar11].field0_0x0._s_0);
+                        (drawSortListEntryFunc,
+                         (StreamSortKeyPacked *)&sortList->mSorted[lVar11].field0_0x0._s_0);
             }
             uVar9 = uVar9 + 1;
             if ((uVar2 & 0x7fffffff) <= uVar9) goto LAB_141750066;
             lVar11 = lVar11 + 1;
           } while (lVar11 <= (longlong)local_a0);
         }
-        uVar12 = param_4->mSortedLeft;
-        bVar5 = StreamSortList<45056>::PartialSort(param_4,uVar12);
+        uVar12 = sortList->mSortedLeft;
+        bVar5 = StreamSortList<45056>::PartialSort(sortList,uVar12);
       } while (bVar5);
 LAB_141750066:
       Sys_UnlockRead(pFVar1);
-      Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+      Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
     }
     else {
-      Com_sprintf_truncate<1024>(param_2,"All ^2%u^7 %s:");
-      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
-      pFVar1 = &param_4->mCS;
+      Com_sprintf_truncate<1024>(text,"All ^2%u^7 %s:");
+      <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
+      pFVar1 = &sortList->mCS;
       local_a0 = pFVar1;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5243,31 +5255,32 @@ LAB_141750066:
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockRead(pFVar1);
-      iVar8 = param_4->mCount;
+      iVar8 = sortList->mCount;
       do {
         iVar10 = iVar8 + -1;
-        iVar8 = param_4->mSortedRight;
+        iVar8 = sortList->mSortedRight;
         lVar11 = (longlong)iVar10;
         if (iVar8 <= lVar11) {
           do {
             pXVar7 = DB_GetXModelSurfsAtIndex
-                               (SUB84(param_4->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
+                               (SUB84(sortList->mSorted[lVar11].field0_0x0.bits,4) >> 0xd);
             bVar5 = Stream_DrawSortListFilterName(pXVar7->name);
             if (!bVar5) {
               <lambda_1a974b2214cb727b25cccad923c9b625>::operator()
-                        (param_6,(StreamSortKeyPacked *)&param_4->mSorted[lVar11].field0_0x0._s_0);
+                        (drawSortListEntryFunc,
+                         (StreamSortKeyPacked *)&sortList->mSorted[lVar11].field0_0x0._s_0);
             }
             lVar11 = lVar11 + -1;
           } while (iVar8 <= lVar11);
-          iVar8 = param_4->mSortedRight;
+          iVar8 = sortList->mSortedRight;
         }
-        bVar5 = StreamSortList<45056>::PartialSort(param_4,iVar8 - param_4->mCount);
+        bVar5 = StreamSortList<45056>::PartialSort(sortList,iVar8 - sortList->mCount);
       } while (bVar5);
       Sys_UnlockRead(pFVar1);
-      Com_sprintf_truncate<1024>(param_2,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
+      Com_sprintf_truncate<1024>(text,"Total size for these ^2%u^7 %s: ^3%.2f^7 KB");
     }
   }
-  <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(param_5);
+  <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(drawLine);
   return;
 }
 
@@ -5278,7 +5291,7 @@ LAB_141750066:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Stream_DrawSortListFilterName(char *param_1)
+bool __cdecl Stream_DrawSortListFilterName(char *objectName)
 
 {
   dvar_t *pdVar1;
@@ -5307,7 +5320,7 @@ LAB_14175eba8:
     local_228[0] = (char *)0x0;
     pcVar3 = I_strtok_r(local_218,",",local_228);
     while (pcVar3 != (char *)0x0) {
-      pcVar3 = I_stristr(param_1,pcVar3);
+      pcVar3 = I_stristr(objectName,pcVar3);
       if (pcVar3 != (char *)0x0) goto LAB_14175eba8;
       pcVar3 = I_strtok_r((char *)0x0,",",local_228);
     }
@@ -5343,7 +5356,7 @@ LAB_14175eba8:
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawSortLists(LocalClientNum_t param_1)
+void __cdecl Stream_Debug_DrawSortLists(LocalClientNum_t localClientIndex)
 
 {
   int iVar1;
@@ -5387,7 +5400,7 @@ void __cdecl Stream_Debug_DrawSortLists(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DVARFLT_stream_drawSortListsFontSize);
     local_4cc = (pdVar5->current).value;
-    local_478 = ScrPlace_GetActivePlacement(param_1);
+    local_478 = ScrPlace_GetActivePlacement(localClientIndex);
     local_470 = UI_GetFontHandle(local_478,5,local_4cc);
     iVar6 = UI_TextHeight(local_470,local_4cc);
     pSVar3 = streamFrontendGlob;
@@ -5516,7 +5529,7 @@ void __thiscall <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(void *this
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __thiscall
-<lambda_b267cbc876d3315e4cf100fef167db9d>::operator()(void *this,StreamSortKeyPacked *param_1)
+<lambda_b267cbc876d3315e4cf100fef167db9d>::operator()(void *this,StreamSortKeyPacked *sortKey)
 
 {
   byte bVar1;
@@ -5524,16 +5537,16 @@ uint __thiscall
   undefined8 *puVar3;
   bool bVar4;
   bool bVar5;
-  GfxImage *pGVar6;
-  StreamDistance SVar7;
-  uint uVar8;
+  GfxImage *image;
+  StreamDistance distance;
+  uint index;
+  char *pcVar6;
+  uint uVar7;
+  char *pcVar8;
   char *pcVar9;
-  uint uVar10;
+  char *pcVar10;
   char *pcVar11;
   char *pcVar12;
-  char *pcVar13;
-  char *pcVar14;
-  char *pcVar15;
   undefined1 auStack_148 [32];
   char *local_128;
   char *local_120;
@@ -5551,84 +5564,84 @@ uint __thiscall
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_148;
-  uVar2 = (uint)((param_1->field0_0x0).bits >> 0x20);
-  uVar10 = uVar2 >> 0xd & 3;
-  local_e0 = uVar10;
+  uVar2 = (uint)((sortKey->field0_0x0).bits >> 0x20);
+  uVar7 = uVar2 >> 0xd & 3;
+  local_e0 = uVar7;
   local_d8 = this;
-  pGVar6 = DB_GetGfxImageAtIndex(uVar2 >> 0xf);
-  local_e8 = (ulonglong)((uint)((param_1->field0_0x0).bits >> 0x12) & 0x1ffffff);
-  if (pGVar6->numElements < 2) {
+  image = DB_GetGfxImageAtIndex(uVar2 >> 0xf);
+  local_e8 = (ulonglong)((uint)((sortKey->field0_0x0).bits >> 0x12) & 0x1ffffff);
+  if (image->numElements < 2) {
     Com_sprintf<64>(&local_88,"%ux%u");
   }
   else {
-    local_128 = (char *)CONCAT44(local_128._4_4_,(uint)pGVar6->numElements);
+    local_128 = (char *)CONCAT44(local_128._4_4_,(uint)image->numElements);
     Com_sprintf<64>(&local_88,"%ux%u|%u");
   }
-  if (pGVar6->fallback == (GfxImageFallback *)0x0) {
+  if (image->fallback == (GfxImageFallback *)0x0) {
     Com_sprintf<64>(&local_c8,"fallback: ^5<none>^7");
   }
   else {
-    local_128 = (char *)(double)((float)pGVar6->fallback->size * 0.0009765625);
+    local_128 = (char *)(double)((float)image->fallback->size * 0.0009765625);
     Com_sprintf<64>(&local_c8,"fallback: ^6%ux%u^7 %.2f KB");
   }
-  bVar1 = pGVar6->streamedPartCount;
-  local_120 = PixelFormat_GetName(pGVar6->format);
+  bVar1 = image->streamedPartCount;
+  local_120 = PixelFormat_GetName(image->format);
   local_110 = local_c8;
   local_118 = (char *)CONCAT44(local_118._4_4_,(uint)bVar1);
   local_128 = local_88;
   Com_sprintf_truncate<1024>
             (*(char (**) [1024])this,"  ^3%s ^5[assetIndex: %u] ^6%s^7 %s %u streamed parts, %s");
   <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(*(void **)((longlong)this + 8));
-  uVar10 = Image_ExclusivePartSize(pGVar6,uVar10);
+  uVar7 = Image_ExclusivePartSize(image,uVar7);
   bVar4 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits + 1,uVar2 >> 0xd);
-  uVar8 = uVar2 >> 0xd;
-  bVar5 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits,uVar8);
-  pcVar15 = "";
-  pcVar14 = "";
-  if (bVar4 || bVar5) {
-    pcVar14 = "^2<touched>^7";
-  }
-  bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar8);
+  index = uVar2 >> 0xd;
+  bVar5 = ImagePartBitsArray_Get(streamFrontendGlob->imageTouchBits,index);
+  pcVar12 = "";
   pcVar11 = "";
-  if (bVar4) {
-    pcVar11 = "^2F^7";
+  if (bVar4 || bVar5) {
+    pcVar11 = "^2<touched>^7";
   }
-  bVar4 = StreamableBits::CheckLoaded(&streamFrontendGlob->imageBits,uVar8);
-  pcVar12 = "^1L^7";
+  bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,index);
+  pcVar8 = "";
   if (bVar4) {
-    pcVar12 = "^2L^7";
+    pcVar8 = "^2F^7";
   }
-  bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar8);
-  pcVar13 = "^1I^7";
+  bVar4 = StreamableBits::CheckLoaded(&streamFrontendGlob->imageBits,index);
+  pcVar9 = "^1L^7";
   if (bVar4) {
-    pcVar13 = "^2I^7";
+    pcVar9 = "^2L^7";
+  }
+  bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,index);
+  pcVar10 = "^1I^7";
+  if (bVar4) {
+    pcVar10 = "^2I^7";
   }
   bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->imageBits,uVar2 >> 0xd);
   if (bVar4) {
-    pcVar15 = "^5Lo^7";
+    pcVar12 = "^5Lo^7";
   }
   bVar4 = StreamableBits::CheckAlloc(&streamFrontendGlob->imageBits,uVar2 >> 0xd);
-  pcVar9 = "^1A^7";
+  pcVar6 = "^1A^7";
   if (bVar4) {
-    pcVar9 = "^2A^7";
+    pcVar6 = "^2A^7";
   }
-  SVar7.mValue = (uint)local_e8;
-  local_e8 = CONCAT44(local_e8._4_4_,SVar7.mValue << 7);
-  Stream_Debug_GetSpecialStreamDistanceStr(SVar7);
+  distance.mValue = (uint)local_e8;
+  local_e8 = CONCAT44(local_e8._4_4_,distance.mValue << 7);
+  Stream_Debug_GetSpecialStreamDistanceStr(distance);
   puVar3 = local_d8;
-  local_120 = (char *)(double)((float)uVar10 * 0.0009765625);
+  local_120 = (char *)(double)((float)uVar7 * 0.0009765625);
   local_128 = (char *)(double)SQRT((float)local_e8);
-  local_118 = pcVar9;
-  local_110 = pcVar15;
-  local_108 = pcVar13;
-  local_100 = pcVar12;
-  local_f8 = pcVar11;
-  local_f0 = pcVar14;
+  local_118 = pcVar6;
+  local_110 = pcVar12;
+  local_108 = pcVar10;
+  local_100 = pcVar9;
+  local_f8 = pcVar8;
+  local_f0 = pcVar11;
   Com_sprintf_truncate<1024>
             ((char (*) [1024])*local_d8,
              "    part ^5%u^7 dist =^5%s %.4f, ^3%.2f^7 KB, bits: %s%s%s%s%s %s");
   <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()((void *)puVar3[1]);
-  return uVar10;
+  return uVar7;
 }
 
 
@@ -5661,7 +5674,7 @@ uint __thiscall
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __thiscall
-<lambda_1a974b2214cb727b25cccad923c9b625>::operator()(void *this,StreamSortKeyPacked *param_1)
+<lambda_1a974b2214cb727b25cccad923c9b625>::operator()(void *this,StreamSortKeyPacked *sortKey)
 
 {
   uint uVar1;
@@ -5669,14 +5682,14 @@ uint __thiscall
   XModelSurfs *pXVar3;
   uint uVar4;
   
-  uVar2 = (uint)((param_1->field0_0x0).bits >> 0x20);
+  uVar2 = (uint)((sortKey->field0_0x0).bits >> 0x20);
   uVar4 = uVar2 >> 0xd;
   pXVar3 = DB_GetXModelSurfsAtIndex(uVar4);
   uVar1 = pXVar3->shared->dataSize;
   truncate_cast<unsigned_int,unsigned___int64>
-            ((ulonglong)((uint)((param_1->field0_0x0).bits >> 0x16) & 0x1fffff));
+            ((ulonglong)((uint)((sortKey->field0_0x0).bits >> 0x16) & 0x1fffff));
   truncate_cast<unsigned_int,unsigned___int64>
-            ((ulonglong)(*(uint *)&param_1->field0_0x0 >> 0x12 & 0xf));
+            ((ulonglong)(*(uint *)&sortKey->field0_0x0 >> 0x12 & 0xf));
   Com_sprintf_truncate<1024>(*(char (**) [1024])this,"  ^3%s ^5[assetIndex: %u]");
   <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(*(void **)((longlong)this + 8));
   RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar4);
@@ -5725,7 +5738,7 @@ uint __thiscall
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 uint __thiscall
-<lambda_3f8f3a149303014be627db5456306c7d>::operator()(void *this,StreamSortKeyPacked *param_1)
+<lambda_3f8f3a149303014be627db5456306c7d>::operator()(void *this,StreamSortKeyPacked *sortKey)
 
 {
   uint uVar1;
@@ -5733,14 +5746,14 @@ uint __thiscall
   StreamKey *pSVar3;
   uint uVar4;
   
-  uVar2 = (uint)((param_1->field0_0x0).bits >> 0x20);
+  uVar2 = (uint)((sortKey->field0_0x0).bits >> 0x20);
   uVar4 = uVar2 >> 0xd;
   pSVar3 = DB_GetStreamKeyAtIndex(uVar4);
   uVar1 = pSVar3->dataSize;
   truncate_cast<unsigned_int,unsigned___int64>
-            ((ulonglong)((uint)((param_1->field0_0x0).bits >> 0x16) & 0x1fffff));
+            ((ulonglong)((uint)((sortKey->field0_0x0).bits >> 0x16) & 0x1fffff));
   truncate_cast<unsigned_int,unsigned___int64>
-            ((ulonglong)(*(uint *)&param_1->field0_0x0 >> 0x12 & 0xf));
+            ((ulonglong)(*(uint *)&sortKey->field0_0x0 >> 0x12 & 0xf));
   Com_sprintf_truncate<1024>(*(char (**) [1024])this,"  ^3%s ^5[assetIndex: %u]");
   <lambda_0040f16ab7d9a2fdd62b28d3ddbda264>::operator()(*(void **)((longlong)this + 8));
   RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,uVar4);
@@ -5793,25 +5806,25 @@ uint __thiscall
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
+void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t localClientIndex)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
   int iVar3;
-  ScreenPlacement *pSVar4;
-  GfxFont *pGVar5;
-  GfxImage *pGVar6;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  GfxImage *pGVar4;
+  uint uVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  uint uVar9;
+  float y;
+  undefined1 auVar8 [64];
+  float scale;
+  undefined1 auVar9 [64];
   float fVar10;
-  undefined1 auVar11 [64];
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
-  float fVar16;
+  float fVar11;
+  float x;
   undefined1 auStackY_548 [32];
   uint local_4e8;
   uint local_4e4;
@@ -5828,32 +5841,32 @@ void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_stream_drawTouchedImages);
   if ((pdVar2->current).enabled != false) {
-    pSVar4 = ScrPlace_GetActivePlacement(param_1);
-    fVar12 = 0.15;
-    pGVar5 = UI_GetFontHandle(pSVar4,5,0.15);
-    iVar3 = UI_TextHeight(pGVar5,fVar12);
-    auVar13 = ZEXT464(0x41c00000);
-    fVar15 = 240.0;
+    scrPlace = ScrPlace_GetActivePlacement(localClientIndex);
+    scale = 0.15;
+    font = UI_GetFontHandle(scrPlace,5,0.15);
+    iVar3 = UI_TextHeight(font,scale);
+    auVar9 = ZEXT464(0x41c00000);
+    fVar11 = 240.0;
     local_4e8 = 1;
-    fVar14 = (float)iVar3;
+    fVar10 = (float)iVar3;
     local_4e4 = 0;
-    fVar16 = 0.0;
-    auVar11 = ZEXT1264(ZEXT812(0));
-    fVar10 = fVar14 + 24.0;
+    x = 0.0;
+    auVar8 = ZEXT1264(ZEXT812(0));
+    y = fVar10 + 24.0;
     local_4d0 = 0x2417c0;
     do {
-      uVar8 = *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + local_4d0) |
+      uVar6 = *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + local_4d0) |
               *(uint *)((longlong)&(streamFrontendGlob->modelDistance)._padding_ + local_4d0);
-      while (uVar8 != 0) {
-        uVar7 = (local_4e4 - LZCOUNT(uVar8)) + 0x1f;
-        uVar9 = uVar7 & 3;
-        pGVar6 = DB_GetGfxImageAtIndex(uVar7 >> 2);
-        if (pGVar6 == (GfxImage *)0x0) {
+      while (uVar6 != 0) {
+        uVar5 = (local_4e4 - LZCOUNT(uVar6)) + 0x1f;
+        uVar7 = uVar5 & 3;
+        pGVar4 = DB_GetGfxImageAtIndex(uVar5 >> 2);
+        if (pGVar4 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x87f,
                              ASSERT_TYPE_ASSERT,"( ( image != nullptr ) )","( image ) = %p");
         }
-        if (pGVar6->streamedPartCount <= uVar9) {
+        if (pGVar4->streamedPartCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x880,
                              ASSERT_TYPE_ASSERT,
@@ -5867,7 +5880,7 @@ void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -5878,7 +5891,7 @@ void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -5889,7 +5902,7 @@ void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -5901,27 +5914,26 @@ void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
         Com_sprintf_truncate<1024>(&local_4a8,"  %s%s%s%s ^5part ^5%u ^3%.55s");
-        UI_DrawText(pSVar4,local_4a8,0x7fffffff,pGVar5,auVar11._0_4_,fVar10,1,1,fVar12,&colorWhite,3
-                   );
-        uVar7 = local_4e8 + 1;
+        UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,auVar8._0_4_,y,1,1,scale,&colorWhite,3);
+        uVar5 = local_4e8 + 1;
         local_4e8 = 0;
-        if (uVar7 < 0x3d) {
-          local_4e8 = uVar7;
+        if (uVar5 < 0x3d) {
+          local_4e8 = uVar5;
         }
-        auVar1 = vpcmpgtq_avx(ZEXT416(uVar7),ZEXT416(0x3c));
-        auVar1 = vblendvps_avx(ZEXT416((uint)(fVar10 + fVar14)),auVar13._0_16_,auVar1);
-        fVar10 = auVar1._0_4_;
-        uVar8 = uVar8 & ~(0xf0000000U >> ((byte)LZCOUNT(uVar8) & 0x1c));
-        auVar1 = vpcmpgtq_avx(ZEXT416(uVar7),ZEXT416(0x3c));
-        auVar1 = vblendvps_avx(auVar11._0_16_,ZEXT416((uint)(auVar11._0_4_ + fVar15)),auVar1);
-        auVar11 = ZEXT1664(auVar1);
+        auVar1 = vpcmpgtq_avx(ZEXT416(uVar5),ZEXT416(0x3c));
+        auVar1 = vblendvps_avx(ZEXT416((uint)(y + fVar10)),auVar9._0_16_,auVar1);
+        y = auVar1._0_4_;
+        uVar6 = uVar6 & ~(0xf0000000U >> ((byte)LZCOUNT(uVar6) & 0x1c));
+        auVar1 = vpcmpgtq_avx(ZEXT416(uVar5),ZEXT416(0x3c));
+        auVar1 = vblendvps_avx(auVar8._0_16_,ZEXT416((uint)(auVar8._0_4_ + fVar11)),auVar1);
+        auVar8 = ZEXT1664(auVar1);
       }
       local_4e4 = local_4e4 + 0x20;
       local_4d0 = local_4d0 + 4;
     } while (local_4e4 < 0x50000);
     Com_sprintf_truncate<1024>
               (&local_4a8,"Touched Images[%d] ^2Legend: A=alloc, Lo=loading, I=in-use, L=loaded");
-    UI_DrawText(pSVar4,local_4a8,0x7fffffff,pGVar5,fVar16,auVar13._0_4_,1,1,fVar12,&colorWhite,3);
+    UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,auVar9._0_4_,1,1,scale,&colorWhite,3);
   }
   return;
 }
@@ -5934,8 +5946,8 @@ void __cdecl Stream_Debug_DrawTouchedImages(LocalClientNum_t param_1)
 
 float __cdecl
 Stream_Debug_DrawDefragRegion
-          (char *param_1,bool param_2,StreamDefragRegionStats *param_3,ScreenPlacement *param_4,
-          GfxFont *param_5,float param_6,float param_7,float param_8,float param_9)
+          (char *regionName,bool isMoveableRegion,StreamDefragRegionStats *stats,
+          ScreenPlacement *scrPlace,GfxFont *font,float fontScale,float lineHeight,float x,float y)
 
 {
   ulonglong uVar1;
@@ -5948,13 +5960,13 @@ Stream_Debug_DrawDefragRegion
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_508;
-  if (param_2) {
+  if (isMoveableRegion) {
     Com_sprintf_truncate<1024>
               (&local_4a8,
                "%s: in-flight defrag moves: ^3%u^7 (incl. outstanding unmaps) ^3%u^7 (copies only)")
     ;
-    UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,param_9,1,1,param_6,&colorWhite,3);
-    param_9 = param_9 + param_7;
+    UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,y,1,1,fontScale,&colorWhite,3);
+    y = y + lineHeight;
   }
   uVar3 = 0;
   uVar1 = uVar3;
@@ -5962,7 +5974,7 @@ Stream_Debug_DrawDefragRegion
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar1 * 4) <= param_3->reserved) break;
+                   ::__l2::sizeSteps + uVar1 * 4) <= stats->reserved) break;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
   ppuVar4 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
@@ -5970,117 +5982,117 @@ Stream_Debug_DrawDefragRegion
   ppuVar2 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
              ::__l2::sizeSteps;
   do {
-    if ((ulonglong)*(uint *)ppuVar2 <= param_3->reserved) break;
+    if ((ulonglong)*(uint *)ppuVar2 <= stats->reserved) break;
     ppuVar2 = (uint **)((longlong)ppuVar2 + 4);
   } while (ppuVar2 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>
             (&local_4a8,"%s: reserved=^5%.2f %s^7 (base=^30x%016zx^7, end=^30x%016zx^7)");
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,param_9,1,1,param_6,&colorWhite,3);
-  fVar5 = param_9 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,y,1,1,fontScale,&colorWhite,3);
+  fVar5 = y + lineHeight;
   uVar1 = uVar3;
   do {
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar1 * 4) <= param_3->allocated) break;
+                   ::__l2::sizeSteps + uVar1 * 4) <= stats->allocated) break;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
   ppuVar2 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
              ::__l2::sizeSteps;
   do {
-    if ((ulonglong)*(uint *)ppuVar2 <= param_3->allocated) break;
+    if ((ulonglong)*(uint *)ppuVar2 <= stats->allocated) break;
     ppuVar2 = (uint **)((longlong)ppuVar2 + 4);
   } while (ppuVar2 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>
             (&local_4a8,
              "%s: allocated=^5%.2f %s^7 (^3%.2f^7%% of reserved) (tail=^30x%016zx^7, head=^30x%016zx^7)"
             );
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,fVar5,1,1,param_6,&colorWhite,3);
-  fVar5 = fVar5 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,fVar5,1,1,fontScale,&colorWhite,3);
+  fVar5 = fVar5 + lineHeight;
   uVar1 = uVar3;
   do {
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar1 * 4) <= param_3->used) break;
+                   ::__l2::sizeSteps + uVar1 * 4) <= stats->used) break;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
   ppuVar2 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
              ::__l2::sizeSteps;
   do {
-    if ((ulonglong)*(uint *)ppuVar2 <= param_3->used) break;
+    if ((ulonglong)*(uint *)ppuVar2 <= stats->used) break;
     ppuVar2 = (uint **)((longlong)ppuVar2 + 4);
   } while (ppuVar2 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>(&local_4a8,"%s: used=^5%.2f %s^7 (^3%.2f^7%% of allocated)");
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,fVar5,1,1,param_6,&colorWhite,3);
-  fVar5 = fVar5 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,fVar5,1,1,fontScale,&colorWhite,3);
+  fVar5 = fVar5 + lineHeight;
   uVar1 = uVar3;
   do {
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar1 * 4) <= param_3->committed) break;
+                   ::__l2::sizeSteps + uVar1 * 4) <= stats->committed) break;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
   ppuVar2 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
              ::__l2::sizeSteps;
   do {
-    if ((ulonglong)*(uint *)ppuVar2 <= param_3->committed) break;
+    if ((ulonglong)*(uint *)ppuVar2 <= stats->committed) break;
     ppuVar2 = (uint **)((longlong)ppuVar2 + 4);
   } while (ppuVar2 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>(&local_4a8,"%s:     committed=^5%.2f %s^7 (^3%.2f^7%% of used)");
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,fVar5,1,1,param_6,&colorWhite,3);
-  fVar5 = fVar5 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,fVar5,1,1,fontScale,&colorWhite,3);
+  fVar5 = fVar5 + lineHeight;
   uVar1 = uVar3;
   do {
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar1 * 4) <= param_3->alignWaste) break;
+                   ::__l2::sizeSteps + uVar1 * 4) <= stats->alignWaste) break;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
   ppuVar2 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
              ::__l2::sizeSteps;
   do {
-    if ((ulonglong)*(uint *)ppuVar2 <= param_3->alignWaste) break;
+    if ((ulonglong)*(uint *)ppuVar2 <= stats->alignWaste) break;
     ppuVar2 = (uint **)((longlong)ppuVar2 + 4);
   } while (ppuVar2 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>(&local_4a8,"%s:     alignment waste=^5%.2f %s^7 (^3%.2f^7%% of used)");
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,fVar5,1,1,param_6,&colorWhite,3);
-  fVar5 = fVar5 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,fVar5,1,1,fontScale,&colorWhite,3);
+  fVar5 = fVar5 + lineHeight;
   uVar1 = uVar3;
   do {
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar1 * 4) <= param_3->fullyUnmappedNotYetReleased) break;
+                   ::__l2::sizeSteps + uVar1 * 4) <= stats->fullyUnmappedNotYetReleased) break;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 3);
   ppuVar2 = &`public:_float___cdecl_<lambda_2261345866dc6f913dffe23b6dba5289>::operator()(unsigned___int64)const___ptr64'
              ::__l2::sizeSteps;
   do {
-    if ((ulonglong)*(uint *)ppuVar2 <= param_3->fullyUnmappedNotYetReleased) break;
+    if ((ulonglong)*(uint *)ppuVar2 <= stats->fullyUnmappedNotYetReleased) break;
     ppuVar2 = (uint **)((longlong)ppuVar2 + 4);
   } while (ppuVar2 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>
             (&local_4a8,
              "%s:     fully unmapped (but not yet released)=^5%.2f %s^7 (^3%.2f^7%% of used)");
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,fVar5,1,1,param_6,&colorWhite,3);
-  fVar5 = fVar5 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,fVar5,1,1,fontScale,&colorWhite,3);
+  fVar5 = fVar5 + lineHeight;
   do {
     if ((ulonglong)
         *(uint *)((longlong)
                   &`public:_char_const*___ptr64___cdecl_<lambda_abf6705960c7f33a0353bd2135a016ac>::operator()(unsigned___int64)const___ptr64'
-                   ::__l2::sizeSteps + uVar3 * 4) <= param_3->fragmentation) break;
+                   ::__l2::sizeSteps + uVar3 * 4) <= stats->fragmentation) break;
     uVar3 = uVar3 + 1;
   } while (uVar3 < 3);
   do {
-    if ((ulonglong)*(uint *)ppuVar4 <= param_3->fragmentation) break;
+    if ((ulonglong)*(uint *)ppuVar4 <= stats->fragmentation) break;
     ppuVar4 = (uint **)((longlong)ppuVar4 + 4);
   } while (ppuVar4 != (uint **)&DAT_144132f94);
   Com_sprintf_truncate<1024>(&local_4a8,"%s: fragmentation=^5%.2f %s^7 (^3%.2f^7%% of allocated)");
-  UI_DrawText(param_4,local_4a8,0x7fffffff,param_5,param_8,fVar5,1,1,param_6,&colorWhite,3);
-  return param_7 + fVar5 + param_7;
+  UI_DrawText(scrPlace,local_4a8,0x7fffffff,font,x,fVar5,1,1,fontScale,&colorWhite,3);
+  return lineHeight + fVar5 + lineHeight;
 }
 
 
@@ -6091,18 +6103,18 @@ Stream_Debug_DrawDefragRegion
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawDefrag(LocalClientNum_t param_1)
+void __cdecl Stream_Debug_DrawDefrag(LocalClientNum_t localClientIndex)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  ScreenPlacement *pSVar3;
-  GfxFont *pGVar4;
-  char *pcVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  char *text;
+  float fVar3;
+  float lineHeight;
+  float x;
+  float scale;
   undefined1 auStackY_228 [32];
   StreamDefragRegionStats local_1c8;
   StreamDefragRegionStats local_168;
@@ -6119,26 +6131,27 @@ void __cdecl Stream_Debug_DrawDefrag(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_stream_drawDefrag);
   if ((pdVar1->current).enabled != false) {
-    pSVar3 = ScrPlace_GetActivePlacement(param_1);
-    fVar9 = 0.18;
-    pGVar4 = UI_GetFontHandle(pSVar3,5,0.18);
-    iVar2 = UI_TextHeight(pGVar4,fVar9);
-    fVar7 = (float)iVar2;
+    scrPlace = ScrPlace_GetActivePlacement(localClientIndex);
+    scale = 0.18;
+    font = UI_GetFontHandle(scrPlace,5,0.18);
+    iVar2 = UI_TextHeight(font,scale);
+    lineHeight = (float)iVar2;
     Stream_Defrag_GetRegionStats(GPU,&local_108,&local_1c8);
     Stream_Defrag_GetRegionStats(CPU,&local_a8,&local_168);
-    fVar8 = 128.0;
-    fVar6 = Stream_Debug_DrawDefragRegion
-                      ("GPU ^2Moveable^7",true,&local_1c8,pSVar3,pGVar4,fVar9,fVar7,128.0,33.6);
-    fVar6 = Stream_Debug_DrawDefragRegion
-                      ("^5CPU^7 ^2Moveable^7",true,&local_168,pSVar3,pGVar4,fVar9,fVar7,fVar8,fVar6)
+    x = 128.0;
+    fVar3 = Stream_Debug_DrawDefragRegion
+                      ("GPU ^2Moveable^7",true,&local_1c8,scrPlace,font,scale,lineHeight,128.0,33.6)
     ;
-    fVar6 = Stream_Debug_DrawDefragRegion
-                      ("GPU ^8Fixed^7",false,&local_108,pSVar3,pGVar4,fVar9,fVar7,fVar8,fVar6);
-    fVar6 = Stream_Debug_DrawDefragRegion
-                      ("^5CPU^7 ^8Fixed^7",false,&local_a8,pSVar3,pGVar4,fVar9,fVar7,fVar8,fVar6);
+    fVar3 = Stream_Debug_DrawDefragRegion
+                      ("^5CPU^7 ^2Moveable^7",true,&local_168,scrPlace,font,scale,lineHeight,x,fVar3
+                      );
+    fVar3 = Stream_Debug_DrawDefragRegion
+                      ("GPU ^8Fixed^7",false,&local_108,scrPlace,font,scale,lineHeight,x,fVar3);
+    fVar3 = Stream_Debug_DrawDefragRegion
+                      ("^5CPU^7 ^8Fixed^7",false,&local_a8,scrPlace,font,scale,lineHeight,x,fVar3);
     Mem_Paged_GetSubPageWaste();
-    pcVar5 = va("Mem_Paged sub-page waste: ^5%zu^7 bytes / ^5%zu^7 KB / ^5%zu^7 MB");
-    UI_DrawText(pSVar3,pcVar5,0x7fffffff,pGVar4,fVar8,fVar6,1,1,fVar9,&colorWhite,3);
+    text = va("Mem_Paged sub-page waste: ^5%zu^7 bytes / ^5%zu^7 KB / ^5%zu^7 MB");
+    UI_DrawText(scrPlace,text,0x7fffffff,font,x,fVar3,1,1,scale,&colorWhite,3);
   }
   return;
 }
@@ -6164,23 +6177,23 @@ void __cdecl Stream_Debug_DrawDefrag(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-Stream_Debug_AddToHeatMap(int param_1,long64 param_2,ulong64 param_3,FileStreamTrackType param_4)
+Stream_Debug_AddToHeatMap(int xpakIndex,long64 offset,ulong64 size,FileStreamTrackType trackType)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_4 - FILE_STREAM_TRACK_STREAM < 2) {
+  if (trackType - FILE_STREAM_TRACK_STREAM < 2) {
     LOCK();
     UNLOCK();
     uVar2 = s_streamDebugGlob.streamHeatMapData_next & 0x3ff;
     s_streamDebugGlob.streamHeatMapData_next = s_streamDebugGlob.streamHeatMapData_next + 1;
     iVar1 = Sys_Milliseconds();
-    s_streamDebugGlob.streamHeatMapData[uVar2].startOffset = param_2;
-    s_streamDebugGlob.streamHeatMapData[uVar2].size = param_3;
-    s_streamDebugGlob.streamHeatMapData[uVar2].trackType = param_4;
+    s_streamDebugGlob.streamHeatMapData[uVar2].startOffset = offset;
+    s_streamDebugGlob.streamHeatMapData[uVar2].size = size;
+    s_streamDebugGlob.streamHeatMapData[uVar2].trackType = trackType;
     s_streamDebugGlob.streamHeatMapData[uVar2].startedTime = iVar1;
-    s_streamDebugGlob.streamHeatMapData[uVar2].xpakIndex = param_1;
+    s_streamDebugGlob.streamHeatMapData[uVar2].xpakIndex = xpakIndex;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6208,7 +6221,7 @@ Stream_Debug_AddToHeatMap(int param_1,long64 param_2,ulong64 param_3,FileStreamT
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Stream_Debug_RemoveFromHeatMap(int param_1)
+void __cdecl Stream_Debug_RemoveFromHeatMap(int xpakIndex)
 
 {
   int *piVar1;
@@ -6217,10 +6230,10 @@ void __cdecl Stream_Debug_RemoveFromHeatMap(int param_1)
   piVar1 = &s_streamDebugGlob.streamHeatMapData[1].xpakIndex;
   lVar2 = 0x200;
   do {
-    if (piVar1[-8] == param_1) {
+    if (piVar1[-8] == xpakIndex) {
       piVar1[-9] = 0;
     }
-    if (*piVar1 == param_1) {
+    if (*piVar1 == xpakIndex) {
       ((StreamHeatMapData *)(piVar1 + -1))->startedTime = 0;
     }
     piVar1 = piVar1 + 0x10;
@@ -6238,17 +6251,18 @@ void __cdecl Stream_Debug_RemoveFromHeatMap(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawCameraVelocity(LocalClientNum_t param_1,ScreenPlacement *param_2)
+void __cdecl
+Stream_Debug_DrawCameraVelocity(LocalClientNum_t localClientNum,ScreenPlacement *scrPlace)
 
 {
   longlong lVar1;
   dvar_t *pdVar2;
   vec3_t *pvVar3;
-  GfxFont *pGVar4;
-  longlong lVar5;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  GfxFont *font;
+  longlong lVar4;
+  float fVar6;
+  float x;
+  float scale;
   undefined1 auStackY_198 [32];
   float local_138;
   float local_134;
@@ -6260,7 +6274,7 @@ void __cdecl Stream_Debug_DrawCameraVelocity(LocalClientNum_t param_1,ScreenPlac
   float local_110;
   char local_108 [128];
   ulonglong local_88;
-  longlong lVar6;
+  longlong lVar5;
   
   pdVar2 = DCONST_DVARBOOL_stream_drawCameraVelocity;
   local_88 = __security_cookie ^ (ulonglong)auStackY_198;
@@ -6275,20 +6289,20 @@ void __cdecl Stream_Debug_DrawCameraVelocity(LocalClientNum_t param_1,ScreenPlac
     local_134 = 15.0;
     local_12c = 0.0;
     local_138 = 300.0;
-    ScrPlace_ApplyRect(param_2,&local_12c,&local_130,&local_138,&local_134,1,1);
-    fVar7 = CL_StreamViews_ParametricVelocity(LOCAL_CLIENT_0);
+    ScrPlace_ApplyRect(scrPlace,&local_12c,&local_130,&local_138,&local_134,1,1);
+    fVar6 = CL_StreamViews_ParametricVelocity(LOCAL_CLIENT_0);
     pvVar3 = CL_StreamViews_GetClientVelocity(LOCAL_CLIENT_0);
-    fVar9 = 1.0;
-    fVar8 = 2.0;
+    scale = 1.0;
+    x = 2.0;
     local_118 = *(undefined8 *)pvVar3;
     local_110 = pvVar3->v[2];
     local_128.packed = 0x80000000;
     local_124[0].packed =
-         ((uint)(longlong)((1.0 - fVar7) * 255.0) | 0x7f00) << 0x10 |
-         (uint)(longlong)(fVar7 * 255.0);
+         ((uint)(longlong)((1.0 - fVar6) * 255.0) | 0x7f00) << 0x10 |
+         (uint)(longlong)(fVar6 * 255.0);
     R_AddCmdDrawRect2D(local_12c - 1.0,local_130 - 1.0,local_138 + 2.0,local_134 + 2.0,&local_128,
                        false);
-    R_AddCmdDrawRect2D(local_12c,local_130,fVar7 * local_138,local_134,local_124,true);
+    R_AddCmdDrawRect2D(local_12c,local_130,fVar6 * local_138,local_134,local_124,true);
     if (DVARFLT_stream_maxAnticipatedVelocity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -6296,14 +6310,14 @@ void __cdecl Stream_Debug_DrawCameraVelocity(LocalClientNum_t param_1,ScreenPlac
     }
     Dvar_CheckFrontendServerThread(DVARFLT_stream_maxAnticipatedVelocity);
     Com_sprintf_truncate<128>(&local_108,"Velocity %.03f, %.0f \\ %.0f, XY=%.0f Z=%.0f");
-    pGVar4 = UI_GetFontHandle(param_2,5,fVar9);
-    lVar6 = -1;
+    font = UI_GetFontHandle(scrPlace,5,scale);
+    lVar5 = -1;
     do {
-      lVar5 = lVar6 + 1;
-      lVar1 = lVar6 + 1;
-      lVar6 = lVar5;
+      lVar4 = lVar5 + 1;
+      lVar1 = lVar5 + 1;
+      lVar5 = lVar4;
     } while (local_108[lVar1] != '\0');
-    UI_DrawText(param_2,local_108,(int)lVar5,pGVar4,fVar8,442.0,1,1,0.25,&colorWhite,3);
+    UI_DrawText(scrPlace,local_108,(int)lVar4,font,x,442.0,1,1,0.25,&colorWhite,3);
   }
   return;
 }
@@ -6352,38 +6366,38 @@ void __cdecl Stream_Debug_DrawXPakHeatMap(void)
   int iVar4;
   FileStreamFileID FVar5;
   uint uVar6;
-  int iVar7;
-  long64 lVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  ulong64 uVar13;
-  FileStreamTrackType *pFVar14;
+  int maxChars;
+  long64 lVar7;
+  char *pcVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  ulonglong uVar11;
+  ulong64 val;
+  FileStreamTrackType *pFVar12;
+  ulonglong uVar13;
+  uint uVar14;
   ulonglong uVar15;
-  uint uVar16;
+  ulonglong uVar16;
   ulonglong uVar17;
-  ulonglong uVar18;
-  ulonglong uVar19;
-  GfxColor GVar20;
-  undefined4 *puVar21;
-  longlong lVar22;
-  longlong lVar23;
+  GfxColor GVar18;
+  undefined4 *puVar19;
+  longlong lVar20;
+  longlong lVar21;
+  float fVar22;
+  float fVar23;
   float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
+  float y;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
-  float fVar30;
-  undefined1 auVar31 [64];
+  float fVar27;
+  undefined1 auVar28 [64];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar32 [64];
-  undefined1 auVar33 [64];
-  float fVar34;
-  float fVar35;
+  undefined1 auVar29 [64];
+  undefined1 auVar30 [64];
+  float xScale;
+  float rotation;
   undefined1 auStackY_548 [32];
   GfxColor local_4f8;
   uint local_4f4;
@@ -6412,7 +6426,7 @@ void __cdecl Stream_Debug_DrawXPakHeatMap(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_drawXPakHeatMapMaxBlockCountOnWidth);
-    uVar15 = (ulonglong)(pdVar2->current).integer;
+    uVar13 = (ulonglong)(pdVar2->current).integer;
     iVar4 = Sys_Milliseconds();
     pdVar1 = DCONST_DVARINT_stream_drawXPakHeatMapTimeLimit;
     if (DCONST_DVARINT_stream_drawXPakHeatMapTimeLimit == (dvar_t *)0x0) {
@@ -6422,8 +6436,8 @@ void __cdecl Stream_Debug_DrawXPakHeatMap(void)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_drawXPakHeatMapTimeLimit);
     local_4f4 = (pdVar1->current).integer;
-    GVar20.packed = iVar4 - local_4f4;
-    uVar17 = 0;
+    GVar18.packed = iVar4 - local_4f4;
+    uVar15 = 0;
     local_4e8[0] = 0;
     local_4e8[1] = 0;
     local_4f0 = 0;
@@ -6433,19 +6447,19 @@ void __cdecl Stream_Debug_DrawXPakHeatMap(void)
     local_4e8[5] = 0;
     local_4e8[6] = 0;
     local_4e8[7] = 0;
-    local_4f8.packed = GVar20.packed;
+    local_4f8.packed = GVar18.packed;
     do {
-      if ((int)GVar20.packed <=
-          *(int *)((longlong)&s_streamDebugGlob.streamHeatMapData[0].startedTime + uVar17)) {
-        uVar16 = *(uint *)((longlong)&s_streamDebugGlob.streamHeatMapData[0].xpakIndex + uVar17);
-        FVar5 = XPak_IndexToFileID(uVar16);
+      if ((int)GVar18.packed <=
+          *(int *)((longlong)&s_streamDebugGlob.streamHeatMapData[0].startedTime + uVar15)) {
+        uVar14 = *(uint *)((longlong)&s_streamDebugGlob.streamHeatMapData[0].xpakIndex + uVar15);
+        FVar5 = XPak_IndexToFileID(uVar14);
         if (FVar5 == INVALID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x978,
                              ASSERT_TYPE_ASSERT,
                              "(XPak_IndexToFileID( xpakIndex ) != FileStreamFileID::INVALID)","%s");
         }
-        if (0x1f < (uint)((int)(uVar16 + ((int)uVar16 >> 0x1f & 7U)) >> 3)) {
+        if (0x1f < (uint)((int)(uVar14 + ((int)uVar14 >> 0x1f & 7U)) >> 3)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0x979,
                              ASSERT_TYPE_ASSERT,
@@ -6453,149 +6467,149 @@ void __cdecl Stream_Debug_DrawXPakHeatMap(void)
                              "xpakIndex / 8 doesn\'t index sizeof( xpakUsed )\n\t%i not in [0, %i)")
           ;
         }
-        uVar6 = uVar16;
-        if ((int)uVar16 < 0) {
-          uVar6 = uVar16 + 0x1f;
+        uVar6 = uVar14;
+        if ((int)uVar14 < 0) {
+          uVar6 = uVar14 + 0x1f;
         }
-        local_4e8[(int)uVar6 >> 5] = local_4e8[(int)uVar6 >> 5] | 1 << (uVar16 & 0x1f);
+        local_4e8[(int)uVar6 >> 5] = local_4e8[(int)uVar6 >> 5] | 1 << (uVar14 & 0x1f);
       }
-      uVar17 = uVar17 + 0x20;
-    } while (uVar17 < 0x8000);
-    auVar33 = ZEXT464(0x42c80000);
-    fVar30 = 1.8446744e+19;
-    fVar28 = 10.0;
-    fVar26 = 110.0;
-    fVar34 = 1.0;
-    uVar16 = 0xff;
+      uVar15 = uVar15 + 0x20;
+    } while (uVar15 < 0x8000);
+    auVar30 = ZEXT464(0x42c80000);
+    fVar27 = 1.8446744e+19;
+    fVar26 = 10.0;
+    fVar24 = 110.0;
+    xScale = 1.0;
+    uVar14 = 0xff;
     local_38 = unaff_XMM6_Qa;
     uStack_30 = unaff_XMM6_Qb;
-    auVar31 = ZEXT1664(auVar33._0_16_);
-    puVar21 = &local_cc;
+    auVar28 = ZEXT1664(auVar30._0_16_);
+    puVar19 = &local_cc;
     local_78 = in_ZMM10._0_16_;
-    lVar22 = 0x100;
-    fVar35 = 0.0;
+    lVar20 = 0x100;
+    rotation = 0.0;
     do {
-      uVar6 = uVar16;
-      if ((int)uVar16 < 0) {
-        uVar6 = uVar16 + 0x1f;
+      uVar6 = uVar14;
+      if ((int)uVar14 < 0) {
+        uVar6 = uVar14 + 0x1f;
       }
-      if ((local_4e8[(int)uVar6 >> 5] >> (uVar16 & 0x1f) & 1) != 0) {
-        *puVar21 = auVar31._0_4_;
-        auVar32 = ZEXT1664(auVar31._0_16_);
-        lVar8 = XPak_IndexToFileSize(uVar16);
-        uVar17 = (((lVar8 + 0xfffffU >> 0x14) - 1) + uVar15) / uVar15;
-        fVar24 = (float)(longlong)uVar17;
-        if ((longlong)uVar17 < 0) {
-          fVar24 = fVar24 + fVar30;
-        }
-        fVar25 = (float)(longlong)uVar15;
-        auVar31 = ZEXT464((uint)(auVar31._0_4_ + fVar24 * fVar28));
+      if ((local_4e8[(int)uVar6 >> 5] >> (uVar14 & 0x1f) & 1) != 0) {
+        *puVar19 = auVar28._0_4_;
+        auVar29 = ZEXT1664(auVar28._0_16_);
+        lVar7 = XPak_IndexToFileSize(uVar14);
+        uVar15 = (((lVar7 + 0xfffffU >> 0x14) - 1) + uVar13) / uVar13;
+        fVar22 = (float)(longlong)uVar15;
         if ((longlong)uVar15 < 0) {
-          fVar25 = fVar25 + fVar30;
+          fVar22 = fVar22 + fVar27;
         }
-        fVar25 = fVar25 * fVar28;
-        R_AddCmdDrawRect2D(auVar33._0_4_,auVar32._0_4_,fVar25,fVar24 * fVar28,
+        fVar23 = (float)(longlong)uVar13;
+        auVar28 = ZEXT464((uint)(auVar28._0_4_ + fVar22 * fVar26));
+        if ((longlong)uVar13 < 0) {
+          fVar23 = fVar23 + fVar27;
+        }
+        fVar23 = fVar23 * fVar26;
+        R_AddCmdDrawRect2D(auVar30._0_4_,auVar29._0_4_,fVar23,fVar22 * fVar26,
                            (GfxColor *)&s_streamHeatMapColorFile,false);
-        pcVar9 = XPak_IndexToName(uVar16);
+        pcVar8 = XPak_IndexToName(uVar14);
         pGVar3 = cls.bigDevFont;
         iVar4 = R_TextHeight(cls.bigDevFont);
-        R_AddCmdDrawText(pcVar9,0x40,pGVar3,iVar4,fVar25 + fVar26,(float)iVar4 + auVar32._0_4_,
-                         fVar34,fVar34,fVar35,&colorWhite);
+        R_AddCmdDrawText(pcVar8,0x40,pGVar3,iVar4,fVar23 + fVar24,(float)iVar4 + auVar29._0_4_,
+                         xScale,xScale,rotation,&colorWhite);
       }
-      GVar20 = local_4f8;
-      uVar16 = uVar16 - 1;
-      puVar21 = puVar21 + -1;
-      lVar22 = lVar22 + -1;
-    } while (lVar22 != 0);
-    pFVar14 = &s_streamDebugGlob.streamHeatMapData[0].trackType;
-    lVar22 = 0x400;
+      GVar18 = local_4f8;
+      uVar14 = uVar14 - 1;
+      puVar19 = puVar19 + -1;
+      lVar20 = lVar20 + -1;
+    } while (lVar20 != 0);
+    pFVar12 = &s_streamDebugGlob.streamHeatMapData[0].trackType;
+    lVar20 = 0x400;
     do {
-      lVar23 = lVar22;
-      iVar4 = ((StreamHeatMapData *)(pFVar14 + -6))->startedTime - (int)GVar20;
-      fVar26 = fVar28;
+      lVar21 = lVar20;
+      iVar4 = ((StreamHeatMapData *)(pFVar12 + -6))->startedTime - (int)GVar18;
+      fVar24 = fVar26;
       if (0 < iVar4) {
         local_4f0 = local_4f0 + 1;
-        fVar24 = afStack_4c8[(int)pFVar14[-5]];
+        fVar22 = afStack_4c8[(int)pFVar12[-5]];
         local_4f8.packed = s_streamHeatMapColorPrimer;
-        if (*pFVar14 == FILE_STREAM_TRACK_STREAM) {
+        if (*pFVar12 == FILE_STREAM_TRACK_STREAM) {
           local_4f8.packed = s_streamHeatMapColorStream;
         }
-        uVar17 = (ulonglong)(uint)(iVar4 * 0xff) / (ulonglong)local_4f4;
-        if (0xff < (uint)uVar17) {
+        uVar15 = (ulonglong)(uint)(iVar4 * 0xff) / (ulonglong)local_4f4;
+        if (0xff < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        uVar19 = *(ulonglong *)(pFVar14 + -4) >> 0x14;
-        uVar12 = *(ulong64 *)(pFVar14 + -2) + 0xfffff >> 0x14;
-        local_4f8.array[3] = (char)uVar17;
-        uVar17 = (uVar12 - 1) + uVar19;
-        uVar10 = uVar17 / uVar15;
-        uVar17 = uVar17 % uVar15;
-        lVar22 = uVar10 - uVar19 / uVar15;
-        uVar18 = lVar22 + 1;
-        fVar25 = (float)(longlong)(uVar19 % uVar15);
-        if ((longlong)(uVar19 % uVar15) < 0) {
-          fVar25 = fVar25 + fVar30;
+        uVar17 = *(ulonglong *)(pFVar12 + -4) >> 0x14;
+        uVar11 = *(ulong64 *)(pFVar12 + -2) + 0xfffff >> 0x14;
+        local_4f8.array[3] = (char)uVar15;
+        uVar15 = (uVar11 - 1) + uVar17;
+        uVar9 = uVar15 / uVar13;
+        uVar15 = uVar15 % uVar13;
+        lVar20 = uVar9 - uVar17 / uVar13;
+        uVar16 = lVar20 + 1;
+        fVar23 = (float)(longlong)(uVar17 % uVar13);
+        if ((longlong)(uVar17 % uVar13) < 0) {
+          fVar23 = fVar23 + fVar27;
         }
-        fVar25 = fVar25 * fVar28 + auVar33._0_4_;
-        fVar29 = (float)(uVar19 / uVar15) * fVar28 + fVar24;
-        if (uVar18 == 1) {
-          fVar24 = (float)uVar12 * fVar28;
+        fVar23 = fVar23 * fVar26 + auVar30._0_4_;
+        y = (float)(uVar17 / uVar13) * fVar26 + fVar22;
+        if (uVar16 == 1) {
+          fVar22 = (float)uVar11 * fVar26;
         }
         else {
-          lVar11 = uVar15 - uVar17;
-          fVar26 = (float)lVar11;
-          if (lVar11 < 0) {
-            fVar26 = fVar26 + fVar30;
+          lVar10 = uVar13 - uVar15;
+          fVar24 = (float)lVar10;
+          if (lVar10 < 0) {
+            fVar24 = fVar24 + fVar27;
           }
-          R_AddCmdDrawRect2D(fVar25,fVar29,fVar26 * fVar28,fVar28,&local_4f8,true);
-          lVar11 = uVar17 + 1;
-          fVar25 = (float)lVar11;
-          if (lVar11 < 0) {
-            fVar25 = fVar25 + fVar30;
+          R_AddCmdDrawRect2D(fVar23,y,fVar24 * fVar26,fVar26,&local_4f8,true);
+          lVar10 = uVar15 + 1;
+          fVar23 = (float)lVar10;
+          if (lVar10 < 0) {
+            fVar23 = fVar23 + fVar27;
           }
-          fVar27 = (float)(longlong)uVar10;
-          if ((longlong)uVar10 < 0) {
-            fVar27 = fVar27 + fVar30;
+          fVar25 = (float)(longlong)uVar9;
+          if ((longlong)uVar9 < 0) {
+            fVar25 = fVar25 + fVar27;
           }
-          fVar26 = fVar28;
-          R_AddCmdDrawRect2D(auVar33._0_4_,fVar27 * fVar28 + fVar24,fVar25 * fVar28,fVar28,
+          fVar24 = fVar26;
+          R_AddCmdDrawRect2D(auVar30._0_4_,fVar25 * fVar26 + fVar22,fVar23 * fVar26,fVar26,
                              &local_4f8,true);
-          if (uVar18 < 3) goto LAB_14175a472;
-          lVar22 = lVar22 + -1;
-          fVar28 = (float)lVar22;
-          if (lVar22 < 0) {
-            fVar28 = fVar28 + fVar30;
+          if (uVar16 < 3) goto LAB_14175a472;
+          lVar20 = lVar20 + -1;
+          fVar26 = (float)lVar20;
+          if (lVar20 < 0) {
+            fVar26 = fVar26 + fVar27;
           }
-          fVar24 = (float)(longlong)uVar15;
-          fVar28 = fVar28 * fVar26;
-          if ((longlong)uVar15 < 0) {
-            fVar24 = fVar24 + fVar30;
+          fVar22 = (float)(longlong)uVar13;
+          fVar26 = fVar26 * fVar24;
+          if ((longlong)uVar13 < 0) {
+            fVar22 = fVar22 + fVar27;
           }
-          fVar24 = fVar24 * fVar26;
-          fVar29 = fVar29 + fVar26;
-          fVar25 = auVar33._0_4_;
+          fVar22 = fVar22 * fVar24;
+          y = y + fVar24;
+          fVar23 = auVar30._0_4_;
         }
-        R_AddCmdDrawRect2D(fVar25,fVar29,fVar24,fVar28,&local_4f8,true);
+        R_AddCmdDrawRect2D(fVar23,y,fVar22,fVar26,&local_4f8,true);
       }
 LAB_14175a472:
-      pFVar14 = pFVar14 + 8;
-      lVar22 = lVar23 + -1;
-      fVar28 = fVar26;
-    } while (lVar22 != 0);
-    pcVar9 = va(
+      pFVar12 = pFVar12 + 8;
+      lVar20 = lVar21 + -1;
+      fVar26 = fVar24;
+    } while (lVar20 != 0);
+    pcVar8 = va(
                "[XPakHeatMap enabled] Streamer in White. Primer in BLUE. Fades out after %d ms. Each block is %zu bytes. Activity count is %zu%s"
                );
     pGVar3 = cls.bigDevFont;
     iVar4 = R_TextHeight(cls.bigDevFont);
-    uVar13 = lVar23 - 2;
+    val = lVar21 - 2;
     do {
-      uVar13 = uVar13 + 1;
-    } while (pcVar9[uVar13] != '\0');
-    iVar7 = truncate_cast<int,unsigned___int64>(uVar13);
-    R_AddCmdDrawText(pcVar9,iVar7,pGVar3,iVar4,auVar33._0_4_,auVar33._0_4_,fVar34,fVar34,fVar35,
-                     &colorWhite);
+      val = val + 1;
+    } while (pcVar8[val] != '\0');
+    maxChars = truncate_cast<int,unsigned___int64>(val);
+    R_AddCmdDrawText(pcVar8,maxChars,pGVar3,iVar4,auVar30._0_4_,auVar30._0_4_,xScale,xScale,rotation
+                     ,&colorWhite);
   }
   return;
 }
@@ -6605,13 +6619,13 @@ LAB_14175a472:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Debug_DrawDebugOverlays(LocalClientNum_t param_1)
+void __cdecl Stream_Debug_DrawDebugOverlays(LocalClientNum_t localClientIndex)
 
 {
-  Stream_Debug_DrawTopSortedImageList(param_1);
-  Stream_Debug_DrawSortLists(param_1);
-  Stream_Debug_DrawTouchedImages(param_1);
-  Stream_Debug_DrawDefrag(param_1);
+  Stream_Debug_DrawTopSortedImageList(localClientIndex);
+  Stream_Debug_DrawSortLists(localClientIndex);
+  Stream_Debug_DrawTouchedImages(localClientIndex);
+  Stream_Debug_DrawDefrag(localClientIndex);
   return;
 }
 
@@ -6642,14 +6656,14 @@ void __cdecl Stream_Debug_TestBandwidth_f(void)
 {
   bool bVar1;
   int iVar2;
-  FileStreamFileID FVar3;
-  void *pvVar4;
+  FileStreamFileID handle;
+  void *buf;
   char *_Str;
-  long64 lVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  long64 lVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong bufferSize;
+  uint uVar6;
   undefined1 auStackY_d8 [32];
   FileStreamRequestID local_84;
   uint local_80;
@@ -6661,7 +6675,7 @@ void __cdecl Stream_Debug_TestBandwidth_f(void)
   
   local_70 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar9 = 0;
+  uVar6 = 0;
   local_68.mUpdateID = 0;
   local_68.mPages.pages[0] = 0;
   local_68.mPages.pages[1] = 0;
@@ -6669,54 +6683,54 @@ void __cdecl Stream_Debug_TestBandwidth_f(void)
   bVar1 = StreamerMemLoan::TryResize(&local_68,CPU,0x400000);
   if (bVar1) {
     PMem_BeginAlloc("StreamerBandwidthTest",PMEM_STACK_GAME);
-    pvVar4 = PMem_AllocWithLoan(0x400000,0x10,MEM_POOL_MAIN,PMEM_STACK_GAME,&local_68,
-                                "StreamerBandwidthTest");
+    buf = PMem_AllocWithLoan(0x400000,0x10,MEM_POOL_MAIN,PMEM_STACK_GAME,&local_68,
+                             "StreamerBandwidthTest");
     PMem_EndAlloc("StreamerBandwidthTest",PMEM_STACK_GAME);
     iVar2 = Cmd_Argc();
     if (iVar2 < 2) {
-      uVar8 = 0x100000;
+      bufferSize = 0x100000;
     }
     else {
       _Str = Cmd_Argv(1);
       iVar2 = atoi(_Str);
-      uVar8 = (ulonglong)(uint)(iVar2 * 0x400);
+      bufferSize = (ulonglong)(uint)(iVar2 * 0x400);
       if (0x400000 < iVar2 * 0x400) {
-        uVar8 = 0x400000;
+        bufferSize = 0x400000;
       }
     }
     iVar2 = 0;
     do {
-      FVar3 = XPak_IndexToFileID(iVar2);
-      lVar5 = FileStream_Easy_FileSize(FVar3);
+      handle = XPak_IndexToFileID(iVar2);
+      lVar3 = FileStream_Easy_FileSize(handle);
       iVar2 = iVar2 + 1;
-    } while (lVar5 < 0x1f400000);
-    uVar6 = rdtsc();
+    } while (lVar3 < 0x1f400000);
+    uVar4 = rdtsc();
     s_streamDebugGlob.bandwidthTestReadEndTime =
-         CONCAT44((int)((ulonglong)lVar5 >> 0x20),(int)uVar6) | uVar6 & 0xffffffff00000000;
-    local_80 = (int)uVar8 * 100;
+         CONCAT44((int)((ulonglong)lVar3 >> 0x20),(int)uVar4) | uVar4 & 0xffffffff00000000;
+    local_80 = (int)bufferSize * 100;
     s_streamDebugGlob.bandwidthTestReadComplete = 0;
-    uVar7 = 0;
+    uVar5 = 0;
     local_78 = s_streamDebugGlob.bandwidthTestReadEndTime;
     if (local_80 != 0) {
       do {
         iVar2 = rand();
-        uVar6 = (longlong)iVar2 % (longlong)(lVar5 - uVar8) & 0xffffffffffff8000;
+        uVar4 = (longlong)iVar2 % (longlong)(lVar3 - bufferSize) & 0xffffffffffff8000;
         bVar1 = FileStream_AddRequest
-                          (FVar3,uVar6,uVar8,pvVar4,0xfa,NORMAL,
+                          (handle,uVar4,bufferSize,buf,0xfa,NORMAL,
                            <lambda_e7b7e2d3fabc9e58d1c429ac83e03148>::<lambda_invoker_cdecl>,
                            (void *)0x0,&local_84,FILE_STREAM_TRACK_TEST_BANDWIDTH);
         while (!bVar1) {
           Sys_Sleep(0);
           bVar1 = FileStream_AddRequest
-                            (FVar3,uVar6,uVar8,pvVar4,0xfa,NORMAL,
+                            (handle,uVar4,bufferSize,buf,0xfa,NORMAL,
                              <lambda_e7b7e2d3fabc9e58d1c429ac83e03148>::<lambda_invoker_cdecl>,
                              (void *)0x0,&local_84,FILE_STREAM_TRACK_TEST_BANDWIDTH);
         }
-        uVar7 = uVar7 + 1;
-        uVar9 = uVar9 + (int)uVar8;
-      } while (uVar9 < local_80);
+        uVar5 = uVar5 + 1;
+        uVar6 = uVar6 + (int)bufferSize;
+      } while (uVar6 < local_80);
     }
-    while (s_streamDebugGlob.bandwidthTestReadComplete != uVar7) {
+    while (s_streamDebugGlob.bandwidthTestReadComplete != uVar5) {
       Sys_Sleep(0);
     }
     Com_Printf(0x23,"Loaded %u bytes in %f ms (%.2f MB/s)\n");
@@ -6752,13 +6766,13 @@ void __cdecl Stream_Debug_TestBandwidth_f(void)
 
 void __cdecl
 <lambda_e7b7e2d3fabc9e58d1c429ac83e03148>::<lambda_invoker_cdecl>
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID requestID,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
   ulonglong uVar1;
   undefined8 in_RAX;
   
-  if (param_2 != FINISHED) {
+  if (result != FINISHED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0xa18,
                        ASSERT_TYPE_ASSERT,"(result == FileStreamStatus::FINISHED)","%s");
@@ -7128,7 +7142,8 @@ void __cdecl Stream_Debug_PrimerCancelAndWait_f(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Debug_CalculateMemoryStats(StreamFrontendMemoryStats *param_1,bool param_2)
+void __cdecl
+Stream_Debug_CalculateMemoryStats(StreamFrontendMemoryStats *outStats,bool calculateAllStats)
 
 {
   FastCriticalSection *pFVar1;
@@ -7181,7 +7196,7 @@ void __cdecl Stream_Debug_CalculateMemoryStats(StreamFrontendMemoryStats *param_
   StreamSortList<327680>::IterateRange<<lambda_2249a83867f5e171be3bcc5afc88c5a3>_>
             (&pSVar2->imageSortList,0,(pSVar2->imageSortList).mCount + -1,&local_c8);
   Sys_UnlockRead(pFVar1);
-  if (param_2) {
+  if (calculateAllStats) {
     pFVar1 = &(pSVar2->meshSortList).mCS;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -7231,20 +7246,20 @@ void __cdecl Stream_Debug_CalculateMemoryStats(StreamFrontendMemoryStats *param_
     }
     Sys_UnlockRead(pFVar1);
   }
-  param_1->wantedImageMemory = local_a8.wantedImageMemory;
-  param_1->surplusImageMemory = local_a8.surplusImageMemory;
-  param_1->wantedMeshMemory = local_a8.wantedMeshMemory;
-  param_1->wantedGenericMemory = local_a8.wantedGenericMemory;
-  param_1->wantedImageMemoryByDistance[0] = local_a8.wantedImageMemoryByDistance[0];
-  param_1->wantedImageMemoryByDistance[1] = local_a8.wantedImageMemoryByDistance[1];
-  param_1->wantedImageMemoryByDistance[2] = local_a8.wantedImageMemoryByDistance[2];
-  param_1->wantedImageMemoryByDistance[3] = local_a8.wantedImageMemoryByDistance[3];
-  param_1->wantedImageMemoryByDistance[4] = local_a8.wantedImageMemoryByDistance[4];
-  param_1->wantedImageMemoryByDistance[5] = local_a8.wantedImageMemoryByDistance[5];
-  param_1->wantedImageMemoryByDistance[6] = local_a8.wantedImageMemoryByDistance[6];
-  param_1->wantedImageMemoryByDistance[7] = local_a8.wantedImageMemoryByDistance[7];
-  param_1->wantedImageMemoryByDistance[8] = local_a8.wantedImageMemoryByDistance[8];
-  param_1->wantedImageMemoryByDistance[9] = local_a8.wantedImageMemoryByDistance[9];
+  outStats->wantedImageMemory = local_a8.wantedImageMemory;
+  outStats->surplusImageMemory = local_a8.surplusImageMemory;
+  outStats->wantedMeshMemory = local_a8.wantedMeshMemory;
+  outStats->wantedGenericMemory = local_a8.wantedGenericMemory;
+  outStats->wantedImageMemoryByDistance[0] = local_a8.wantedImageMemoryByDistance[0];
+  outStats->wantedImageMemoryByDistance[1] = local_a8.wantedImageMemoryByDistance[1];
+  outStats->wantedImageMemoryByDistance[2] = local_a8.wantedImageMemoryByDistance[2];
+  outStats->wantedImageMemoryByDistance[3] = local_a8.wantedImageMemoryByDistance[3];
+  outStats->wantedImageMemoryByDistance[4] = local_a8.wantedImageMemoryByDistance[4];
+  outStats->wantedImageMemoryByDistance[5] = local_a8.wantedImageMemoryByDistance[5];
+  outStats->wantedImageMemoryByDistance[6] = local_a8.wantedImageMemoryByDistance[6];
+  outStats->wantedImageMemoryByDistance[7] = local_a8.wantedImageMemoryByDistance[7];
+  outStats->wantedImageMemoryByDistance[8] = local_a8.wantedImageMemoryByDistance[8];
+  outStats->wantedImageMemoryByDistance[9] = local_a8.wantedImageMemoryByDistance[9];
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -7358,17 +7373,17 @@ void __cdecl Stream_Debug_Init(void)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
 void __cdecl
-Stream_Debug_UpdateTexturesForDebugShader_ForEachImage(XAssetHeader param_1,void *param_2)
+Stream_Debug_UpdateTexturesForDebugShader_ForEachImage(XAssetHeader header,void *userData)
 
 {
   uint uVar1;
   bool bVar2;
   bool bVar3;
   uint uVar4;
+  uint mostDetailedMip;
   uint uVar5;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
+  uint basePartMip;
   
   bVar2 = Sys_IsBackendOwnerThread();
   if (!bVar2) {
@@ -7376,45 +7391,47 @@ Stream_Debug_UpdateTexturesForDebugShader_ForEachImage(XAssetHeader param_1,void
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0xb25,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (param_2 != (void *)0x0) {
-    if (((param_1.physicsLibrary != (PhysicsLibrary *)0x0) &&
-        (((param_1.mayhem)->numModels >> 6 & 1) != 0)) &&
-       (bVar2 = RB_Texture_HasStreamedFallbackAssigned(param_2,(param_1.image)->textureId), !bVar2))
+  if (userData != (void *)0x0) {
+    if (((header.physicsLibrary != (PhysicsLibrary *)0x0) &&
+        (((header.mayhem)->numModels >> 6 & 1) != 0)) &&
+       (bVar2 = RB_Texture_HasStreamedFallbackAssigned(userData,(header.image)->textureId), !bVar2))
     {
-      uVar5 = 0;
+      mostDetailedMip = 0;
       bVar2 = false;
-      uVar8 = 0;
-      uVar4 = DB_GetGfxImageIndex(param_1.image);
-      uVar7 = 0;
-      if ((param_1.image)->streamedPartCount != '\0') {
-        uVar6 = 3;
+      basePartMip = 0;
+      uVar4 = DB_GetGfxImageIndex(header.image);
+      uVar6 = 0;
+      if ((header.image)->streamedPartCount != '\0') {
+        uVar5 = 3;
         do {
-          bVar3 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar4 * 4 + uVar7);
-          uVar1 = uVar8;
+          bVar3 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar4 * 4 + uVar6);
+          uVar1 = basePartMip;
           if (bVar3) {
             bVar2 = true;
-            uVar5 = (uint)(param_1.image)->levelCount -
-                    (*(uint *)((longlong)param_1.physicsLibrary + (ulonglong)uVar7 * 0x28 + 0x58) &
-                    0xf);
-            uVar1 = uVar6;
-            if ((int)uVar6 < (int)uVar8) {
-              uVar1 = uVar8;
+            mostDetailedMip =
+                 (uint)(header.image)->levelCount -
+                 (*(uint *)((longlong)header.physicsLibrary + (ulonglong)uVar6 * 0x28 + 0x58) & 0xf)
+            ;
+            uVar1 = uVar5;
+            if ((int)uVar5 < (int)basePartMip) {
+              uVar1 = basePartMip;
             }
           }
-          uVar8 = uVar1;
-          uVar7 = uVar7 + 1;
-          uVar6 = uVar6 - 1;
-        } while (uVar7 < (param_1.image)->streamedPartCount);
+          basePartMip = uVar1;
+          uVar6 = uVar6 + 1;
+          uVar5 = uVar5 - 1;
+        } while (uVar6 < (header.image)->streamedPartCount);
         if (bVar2) {
           if (s_streamDebugGlob.useDebugShaderStreaming == false) {
             RB_Texture_ClearForDebugShaderStreaming
-                      (param_2,(param_1.image)->textureId,uVar5,(uint)(param_1.image)->levelCount);
+                      (userData,(header.image)->textureId,mostDetailedMip,
+                       (uint)(header.image)->levelCount);
           }
           else {
-            RB_Texture_UpdateForDebugShaderStreaming(param_2,(param_1.image)->textureId,uVar5,uVar8)
-            ;
+            RB_Texture_UpdateForDebugShaderStreaming
+                      (userData,(header.image)->textureId,mostDetailedMip,basePartMip);
           }
-          Stream_BackendQueue_QueueCopyTextureDesc(param_2,param_1.image);
+          Stream_BackendQueue_QueueCopyTextureDesc(userData,header.image);
         }
       }
     }
@@ -7466,7 +7483,8 @@ Stream_Debug_UpdateTexturesForDebugShader_ForEachImage(XAssetHeader param_1,void
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Stream_Debug_UpdateTexturesForDebugShader(GfxBackEndData *param_1,bool param_2)
+void __cdecl
+Stream_Debug_UpdateTexturesForDebugShader(GfxBackEndData *data,bool useDebugShaderStreaming)
 
 {
   bool bVar1;
@@ -7477,19 +7495,19 @@ void __cdecl Stream_Debug_UpdateTexturesForDebugShader(GfxBackEndData *param_1,b
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0xb51,
                        ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_debug.cpp",0xb52,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (s_streamDebugGlob.useDebugShaderStreaming != param_2) {
-    s_streamDebugGlob.useDebugShaderStreaming = param_2;
+  if (s_streamDebugGlob.useDebugShaderStreaming != useDebugShaderStreaming) {
+    s_streamDebugGlob.useDebugShaderStreaming = useDebugShaderStreaming;
     if ((r_deviceDebug->current).enabled != false) {
       Com_PrintError(0x23,
                      "\"DebugShaderTexture - Streamer\" doesn\'t work when \"Device Debug\" is enabled.\n"
                     );
     }
-    DB_EnumXAssets(ASSET_TYPE_IMAGE,Stream_Debug_UpdateTexturesForDebugShader_ForEachImage,param_1,
+    DB_EnumXAssets(ASSET_TYPE_IMAGE,Stream_Debug_UpdateTexturesForDebugShader_ForEachImage,data,
                    false);
   }
   return;
@@ -7628,8 +7646,8 @@ void __cdecl Stream_Debug_UpdateClientFrame(void)
 void __cdecl
 std::
 _Pop_heap_hole_by_index<std::pair<unsigned___int64,int>_*,std::pair<unsigned___int64,int>,std::greater<void>_>
-          (pair<unsigned___int64,int> *param_1,long64 param_2,long64 param_3,
-          pair<unsigned___int64,int> *param_4,greater<void> param_5)
+          (pair<unsigned___int64,int> *_First,long64 _Hole,long64 _Bottom,
+          pair<unsigned___int64,int> *_Val,greater<void> _Pred)
 
 {
   longlong lVar1;
@@ -7637,38 +7655,38 @@ _Pop_heap_hole_by_index<std::pair<unsigned___int64,int>_*,std::pair<unsigned___i
   longlong lVar3;
   longlong lVar4;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar1 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar1 = _Hole;
   while (lVar1 < lVar4) {
-    if ((param_1[lVar1 * 2 + 1].first < param_1[lVar1 * 2 + 2].first) ||
-       ((param_1[lVar1 * 2 + 1].first == param_1[lVar1 * 2 + 2].first &&
-        (param_1[lVar1 * 2 + 1].second < param_1[lVar1 * 2 + 2].second)))) {
+    if ((_First[lVar1 * 2 + 1].first < _First[lVar1 * 2 + 2].first) ||
+       ((_First[lVar1 * 2 + 1].first == _First[lVar1 * 2 + 2].first &&
+        (_First[lVar1 * 2 + 1].second < _First[lVar1 * 2 + 2].second)))) {
       lVar3 = 1;
     }
     else {
       lVar3 = 2;
     }
     lVar3 = lVar1 * 2 + lVar3;
-    param_1[lVar1].first = param_1[lVar3].first;
-    param_1[lVar1].second = param_1[lVar3].second;
+    _First[lVar1].first = _First[lVar3].first;
+    _First[lVar1].second = _First[lVar3].second;
     lVar1 = lVar3;
   }
-  if ((lVar1 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar1].first = param_1[param_3 + -1].first;
-    param_1[lVar1].second = param_1[param_3 + -1].second;
-    lVar1 = param_3 + -1;
+  if ((lVar1 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar1].first = _First[_Bottom + -1].first;
+    _First[lVar1].second = _First[_Bottom + -1].second;
+    lVar1 = _Bottom + -1;
   }
-  while (param_2 < lVar1) {
+  while (_Hole < lVar1) {
     lVar4 = lVar1 + -1 >> 1;
-    uVar2 = param_1[lVar4].first;
-    if ((uVar2 <= param_4->first) &&
-       ((param_4->first != uVar2 || (param_1[lVar4].second <= param_4->second)))) break;
-    param_1[lVar1].first = uVar2;
-    param_1[lVar1].second = param_1[lVar4].second;
+    uVar2 = _First[lVar4].first;
+    if ((uVar2 <= _Val->first) && ((_Val->first != uVar2 || (_First[lVar4].second <= _Val->second)))
+       ) break;
+    _First[lVar1].first = uVar2;
+    _First[lVar1].second = _First[lVar4].second;
     lVar1 = lVar4;
   }
-  param_1[lVar1].first = param_4->first;
-  param_1[lVar1].second = param_4->second;
+  _First[lVar1].first = _Val->first;
+  _First[lVar1].second = _Val->second;
   return;
 }
 
@@ -7681,8 +7699,8 @@ _Pop_heap_hole_by_index<std::pair<unsigned___int64,int>_*,std::pair<unsigned___i
 void __cdecl
 std::
 _Pop_heap_hole_by_index<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-          (ImageInfo *param_1,long64 param_2,long64 param_3,ImageInfo *param_4,
-          <lambda_6afac1d50d49c5ae90c2e781f9354632> param_5)
+          (ImageInfo *_First,long64 _Hole,long64 _Bottom,ImageInfo *_Val,
+          <lambda_6afac1d50d49c5ae90c2e781f9354632> _Pred)
 
 {
   ImageInfo *pIVar1;
@@ -7698,23 +7716,23 @@ _Pop_heap_hole_by_index<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*
   longlong lVar11;
   bool bVar12;
   
-  lVar11 = param_3 + -1 >> 1;
-  lVar5 = param_2;
+  lVar11 = _Bottom + -1 >> 1;
+  lVar5 = _Hole;
   while (lVar5 < lVar11) {
-    bVar12 = param_1[lVar5 * 2 + 1].sortKey <= param_1[lVar5 * 2 + 2].sortKey;
-    if (param_1[lVar5 * 2 + 2].sortKey == param_1[lVar5 * 2 + 1].sortKey) {
-      iVar10 = I_strncmp((param_1[lVar5 * 2 + 2].img)->name,(param_1[lVar5 * 2 + 1].img)->name,
+    bVar12 = _First[lVar5 * 2 + 1].sortKey <= _First[lVar5 * 2 + 2].sortKey;
+    if (_First[lVar5 * 2 + 2].sortKey == _First[lVar5 * 2 + 1].sortKey) {
+      iVar10 = I_strncmp((_First[lVar5 * 2 + 2].img)->name,(_First[lVar5 * 2 + 1].img)->name,
                          0x7fffffff);
       bVar12 = 0 < iVar10;
     }
     lVar3 = ((ulonglong)bVar12 ^ 1) + 1 + lVar5 * 2;
-    pIVar1 = param_1 + lVar3;
+    pIVar1 = _First + lVar3;
     uVar4 = pIVar1->sortKey;
     uVar6 = pIVar1->wanted;
     uVar7 = pIVar1->loaded;
     uVar8 = pIVar1->total;
     uVar9 = *(undefined4 *)&pIVar1->field_0x1c;
-    pIVar2 = param_1 + lVar5;
+    pIVar2 = _First + lVar5;
     pIVar2->img = pIVar1->img;
     pIVar2->sortKey = uVar4;
     pIVar2->wanted = uVar6;
@@ -7723,37 +7741,37 @@ _Pop_heap_hole_by_index<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*
     *(undefined4 *)&pIVar2->field_0x1c = uVar9;
     lVar5 = lVar3;
   }
-  if ((lVar5 == lVar11) && ((param_3 & 1U) == 0)) {
-    pIVar2 = param_1 + param_3 + -1;
+  if ((lVar5 == lVar11) && ((_Bottom & 1U) == 0)) {
+    pIVar2 = _First + _Bottom + -1;
     uVar4 = pIVar2->sortKey;
     uVar6 = pIVar2->wanted;
     uVar7 = pIVar2->loaded;
     uVar8 = pIVar2->total;
     uVar9 = *(undefined4 *)&pIVar2->field_0x1c;
-    pIVar1 = param_1 + lVar5;
+    pIVar1 = _First + lVar5;
     pIVar1->img = pIVar2->img;
     pIVar1->sortKey = uVar4;
     pIVar1->wanted = uVar6;
     pIVar1->loaded = uVar7;
     pIVar1->total = uVar8;
     *(undefined4 *)&pIVar1->field_0x1c = uVar9;
-    lVar5 = param_3 + -1;
+    lVar5 = _Bottom + -1;
   }
-  while (param_2 < lVar5) {
+  while (_Hole < lVar5) {
     lVar11 = lVar5 + -1 >> 1;
-    bVar12 = param_4->sortKey <= param_1[lVar11].sortKey;
-    if (param_1[lVar11].sortKey == param_4->sortKey) {
-      iVar10 = I_strncmp((param_1[lVar11].img)->name,param_4->img->name,0x7fffffff);
+    bVar12 = _Val->sortKey <= _First[lVar11].sortKey;
+    if (_First[lVar11].sortKey == _Val->sortKey) {
+      iVar10 = I_strncmp((_First[lVar11].img)->name,_Val->img->name,0x7fffffff);
       bVar12 = 0 < iVar10;
     }
     if (!bVar12) break;
-    pIVar1 = param_1 + lVar11;
+    pIVar1 = _First + lVar11;
     uVar4 = pIVar1->sortKey;
     uVar6 = pIVar1->wanted;
     uVar7 = pIVar1->loaded;
     uVar8 = pIVar1->total;
     uVar9 = *(undefined4 *)&pIVar1->field_0x1c;
-    pIVar2 = param_1 + lVar5;
+    pIVar2 = _First + lVar5;
     pIVar2->img = pIVar1->img;
     pIVar2->sortKey = uVar4;
     pIVar2->wanted = uVar6;
@@ -7762,13 +7780,13 @@ _Pop_heap_hole_by_index<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*
     *(undefined4 *)&pIVar2->field_0x1c = uVar9;
     lVar5 = lVar11;
   }
-  uVar4 = param_4->sortKey;
-  uVar6 = param_4->wanted;
-  uVar7 = param_4->loaded;
-  uVar8 = param_4->total;
-  uVar9 = *(undefined4 *)&param_4->field_0x1c;
-  pIVar1 = param_1 + lVar5;
-  pIVar1->img = param_4->img;
+  uVar4 = _Val->sortKey;
+  uVar6 = _Val->wanted;
+  uVar7 = _Val->loaded;
+  uVar8 = _Val->total;
+  uVar9 = *(undefined4 *)&_Val->field_0x1c;
+  pIVar1 = _First + lVar5;
+  pIVar1->img = _Val->img;
   pIVar1->sortKey = uVar4;
   pIVar1->wanted = uVar6;
   pIVar1->loaded = uVar7;
@@ -7816,8 +7834,8 @@ void __cdecl Stream_Debug_BeginScreenUpdateFrame(void)
   int iVar4;
   int iVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
+  float value;
+  float value_00;
   undefined1 auStackY_12e8 [32];
   DLogContext local_12a8;
   char local_1148 [256];
@@ -7845,9 +7863,9 @@ void __cdecl Stream_Debug_BeginScreenUpdateFrame(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_stream_distanceImageNeeded);
-    fVar7 = (float)(pdVar2->current).integer;
+    value = (float)(pdVar2->current).integer;
     uVar1 = (streamFrontendGlob->memoryStats).wantedImageMemory;
-    fVar8 = streamFrontendGlob->imageStreamingQuality;
+    value_00 = streamFrontendGlob->imageStreamingQuality;
     fVar6 = (float)(longlong)uVar1;
     if ((longlong)uVar1 < 0) {
       fVar6 = fVar6 + 1.8446744e+19;
@@ -7862,10 +7880,10 @@ void __cdecl Stream_Debug_BeginScreenUpdateFrame(void)
        (bVar3 = DLog_IsActive(), bVar3)) {
       bVar3 = DLog_BeginEvent(&local_12a8,"streaming_quality");
       local_12a8.autoEndEvent = true;
-      if (((bVar3) && (bVar3 = DLog_Float32(&local_12a8,"streaming_quality",fVar8), bVar3)) &&
+      if (((bVar3) && (bVar3 = DLog_Float32(&local_12a8,"streaming_quality",value_00), bVar3)) &&
          ((bVar3 = DLog_String(&local_12a8,"view_pos",local_1148,false), bVar3 &&
           ((bVar3 = DLog_Float32(&local_12a8,"wanted_mb",fVar6), bVar3 &&
-           (bVar3 = DLog_Float32(&local_12a8,"target_quality",fVar7), bVar3)))))) {
+           (bVar3 = DLog_Float32(&local_12a8,"target_quality",value), bVar3)))))) {
         DLog_RecordContext(&local_12a8);
       }
     }
@@ -7924,22 +7942,22 @@ void __cdecl Stream_Debug_BeginScreenUpdateFrame(void)
 void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
 
 {
-  FastCriticalSection *pFVar1;
+  FastCriticalSection *critSect;
+  bool bVar1;
   bool bVar2;
-  bool bVar3;
-  uint uVar4;
+  uint uVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  StreamFrontendGlob *pSVar7;
-  StreamSortListFrame *pSVar8;
-  bool bVar9;
-  char *pcVar10;
-  int iVar11;
-  pair<unsigned___int64,int> *ppVar12;
-  longlong lVar13;
+  StreamFrontendGlob *pSVar6;
+  StreamSortListFrame *pSVar7;
+  bool bVar8;
+  char *pcVar9;
+  int iVar10;
+  pair<unsigned___int64,int> *ppVar11;
+  longlong lVar12;
   StreamSortList<327680> *this;
-  longlong lVar14;
-  Stream_Debug_ImageCategoryData *pSVar15;
+  longlong lVar13;
+  Stream_Debug_ImageCategoryData *pSVar14;
   undefined1 auStackY_268 [32];
   greater<void> local_228;
   undefined4 uStack_224;
@@ -7970,12 +7988,12 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
   pair<unsigned___int64,int> apStack_118 [14];
   pair<unsigned___int64,int> local_38;
   
-  pdVar6 = DVARINT_stream_dumpDestination;
+  pdVar5 = DVARINT_stream_dumpDestination;
   local_1e8 = -2;
   local_38.first = __security_cookie ^ (ulonglong)auStackY_268;
   if (s_streamDebugGlob.dump != NONE) {
     local_1d8._0_8_ = stdext::inplace_function<void___cdecl(char_const_*),64,16>::DefaultFunction;
-    iVar11 = 0;
+    iVar10 = 0;
     local_1d8._8_8_ = (_func___cdecl_void_void_ptr_void_ptr_inplace_function_operation *)0x0;
     local_218 = (undefined1  [8])0xffffffffffffffff;
     if (DVARINT_stream_dumpDestination == (dvar_t *)0x0) {
@@ -7984,7 +8002,7 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_stream_dumpDestination);
-    if ((pdVar6->current).integer == 1) {
+    if ((pdVar5->current).integer == 1) {
       if (DVARSTR_ui_mapname == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -7992,8 +8010,8 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
-      pcVar10 = va("stream_dump_usage_%s.csv");
-      local_218 = (undefined1  [8])FS_FOpenTextFileWrite(pcVar10);
+      pcVar9 = va("stream_dump_usage_%s.csv");
+      local_218 = (undefined1  [8])FS_FOpenTextFileWrite(pcVar9);
       if (local_218 == (undefined1  [8])0xffffffffffffffff) {
         Com_PrintWarning(0x23,"Error opening stream_dump_usage csv\n");
       }
@@ -8025,7 +8043,7 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
            stdext::inplace_function<void___cdecl(char_const_*),64,16>::
            invoke<<lambda_50f8596177df01b35a3b376912c165d0>_>;
     }
-    pSVar7 = streamFrontendGlob;
+    pSVar6 = streamFrontendGlob;
     switch(s_streamDebugGlob.dump) {
     case USAGE_IMAGE:
       Stream_Debug_DumpImageUsage((inplace_function<void___cdecl(char_const_*),64,16> *)local_1d8);
@@ -8059,57 +8077,57 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
       break;
     case SORT_LIST_IMAGE:
       local_220 = streamFrontendGlob->sortLists + streamFrontendGlob->sortListRead;
-      pcVar10 = va("Image sort list with %d elements from left[unload] to right[load]:\n");
-      (*(code *)local_1d8._0_8_)(pcVar10,local_1c8);
-      pSVar8 = local_220;
+      pcVar9 = va("Image sort list with %d elements from left[unload] to right[load]:\n");
+      (*(code *)local_1d8._0_8_)(pcVar9,local_1c8);
+      pSVar7 = local_220;
       uStack_224 = 0;
       this = &local_220->imageSortList;
       ppSStack_200 = &local_220;
       puStack_1f8 = local_1d8;
       puStack_1f0 = &uStack_224;
-      pFVar1 = &(local_220->imageSortList).mCS;
-      pFStack_210 = pFVar1;
-      if (pFVar1 == (FastCriticalSection *)0x0) {
+      critSect = &(local_220->imageSortList).mCS;
+      pFStack_210 = critSect;
+      if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
-      Sys_LockRead(pFVar1);
-      bVar9 = StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
-                        (this,0,(pSVar8->imageSortList).mSortedLeft + -1,
+      Sys_LockRead(critSect);
+      bVar8 = StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
+                        (this,0,(pSVar7->imageSortList).mSortedLeft + -1,
                          (<lambda_d883b3debaee1363c107441996fac8e7> *)&ppSStack_200);
-      if (bVar9) {
+      if (bVar8) {
         do {
-          iVar11 = (pSVar8->imageSortList).mSortedLeft;
-          bVar9 = StreamSortList<327680>::PartialSort(this,iVar11);
-          if (!bVar9) break;
-          bVar9 = StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
-                            (this,iVar11,(pSVar8->imageSortList).mSortedLeft + -1,
+          iVar10 = (pSVar7->imageSortList).mSortedLeft;
+          bVar8 = StreamSortList<327680>::PartialSort(this,iVar10);
+          if (!bVar8) break;
+          bVar8 = StreamSortList<327680>::IterateRange<<lambda_d883b3debaee1363c107441996fac8e7>_>
+                            (this,iVar10,(pSVar7->imageSortList).mSortedLeft + -1,
                              (<lambda_d883b3debaee1363c107441996fac8e7> *)&ppSStack_200);
-        } while (bVar9);
+        } while (bVar8);
       }
-      Sys_UnlockRead(pFVar1);
+      Sys_UnlockRead(critSect);
       break;
     case SORT_LIST_MESH:
-      uVar4 = streamFrontendGlob->sortListRead;
-      pcVar10 = va("Mesh sort list with %d elements from left[unload] to right[load]:\n");
-      (*(code *)local_1d8._0_8_)(pcVar10,local_1c8);
+      uVar3 = streamFrontendGlob->sortListRead;
+      pcVar9 = va("Mesh sort list with %d elements from left[unload] to right[load]:\n");
+      (*(code *)local_1d8._0_8_)(pcVar9,local_1c8);
       uStack_224 = 0;
       pFStack_210 = (FastCriticalSection *)local_1d8;
       puStack_208 = &uStack_224;
       StreamSortList<45056>::Iterate<<lambda_86ac4c22b553f0b5c778ab0b98f0d715>_>
-                (&pSVar7->sortLists[uVar4].meshSortList,
+                (&pSVar6->sortLists[uVar3].meshSortList,
                  (<lambda_86ac4c22b553f0b5c778ab0b98f0d715> *)&pFStack_210);
       break;
     case SORT_LIST_GENERIC:
-      uVar4 = streamFrontendGlob->sortListRead;
-      pcVar10 = va("Generic sort list with %d elements from left[unload] to right[load]:\n");
-      (*(code *)local_1d8._0_8_)(pcVar10,local_1c8);
+      uVar3 = streamFrontendGlob->sortListRead;
+      pcVar9 = va("Generic sort list with %d elements from left[unload] to right[load]:\n");
+      (*(code *)local_1d8._0_8_)(pcVar9,local_1c8);
       uStack_224 = 0;
       pFStack_210 = (FastCriticalSection *)local_1d8;
       puStack_208 = &uStack_224;
       StreamSortList<37888>::Iterate<<lambda_ab063b07fb1f724a41ebd59dc2359d88>_>
-                (&pSVar7->sortLists[uVar4].genericSortList,
+                (&pSVar6->sortLists[uVar3].genericSortList,
                  (<lambda_ab063b07fb1f724a41ebd59dc2359d88> *)&pFStack_210);
       break;
     case CAT_USAGE_IMAGE:
@@ -8130,35 +8148,35 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
       memset(s_imageCategoriesData,0,0x150);
       Stream_Debug_RunThroughImages((inplace_function<void___cdecl(char_const_*),64,16> *)local_1d8)
       ;
-      ppVar12 = apStack_118;
+      ppVar11 = apStack_118;
+      lVar12 = 0xe;
       lVar13 = 0xe;
-      lVar14 = 0xe;
       do {
-        std::pair<unsigned___int64,int>::pair<unsigned___int64,int><unsigned___int64,int,0>(ppVar12)
+        std::pair<unsigned___int64,int>::pair<unsigned___int64,int><unsigned___int64,int,0>(ppVar11)
         ;
-        ppVar12 = ppVar12 + 1;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
-      ppVar12 = apStack_118;
-      pSVar15 = s_imageCategoriesData;
-      do {
-        ppVar12->first =
-             (longlong)
-             (pSVar15->wantedSize + (ulonglong)((uint)(pSVar15->wantedSize >> 0x3f) & 0x3ff)) >> 10;
-        ppVar12->second = iVar11;
-        iVar11 = iVar11 + 1;
-        pSVar15 = pSVar15 + 1;
-        ppVar12 = ppVar12 + 1;
-      } while (iVar11 < 0xe);
-      std::_Sort_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-                (apStack_118,&local_38,0xe,local_228);
-      pcVar10 = va("category,loaded_kb,wanted_kb,difference_kb,surplus_kb\n");
-      (*(code *)local_1d8._0_8_)(pcVar10,local_1c8);
-      do {
-        pcVar10 = va("%s,%zd,%zd,%zd,%zd\n");
-        (*(code *)local_1d8._0_8_)(pcVar10,local_1c8);
+        ppVar11 = ppVar11 + 1;
         lVar13 = lVar13 + -1;
       } while (lVar13 != 0);
+      ppVar11 = apStack_118;
+      pSVar14 = s_imageCategoriesData;
+      do {
+        ppVar11->first =
+             (longlong)
+             (pSVar14->wantedSize + (ulonglong)((uint)(pSVar14->wantedSize >> 0x3f) & 0x3ff)) >> 10;
+        ppVar11->second = iVar10;
+        iVar10 = iVar10 + 1;
+        pSVar14 = pSVar14 + 1;
+        ppVar11 = ppVar11 + 1;
+      } while (iVar10 < 0xe);
+      std::_Sort_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
+                (apStack_118,&local_38,0xe,local_228);
+      pcVar9 = va("category,loaded_kb,wanted_kb,difference_kb,surplus_kb\n");
+      (*(code *)local_1d8._0_8_)(pcVar9,local_1c8);
+      do {
+        pcVar9 = va("%s,%zd,%zd,%zd,%zd\n");
+        (*(code *)local_1d8._0_8_)(pcVar9,local_1c8);
+        lVar12 = lVar12 + -1;
+      } while (lVar12 != 0);
       break;
     default:
                     /* WARNING: Subroutine does not return */
@@ -8175,35 +8193,35 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
       (*(code *)local_1d8._8_8_)(local_1c8,(void *)0x0,Destroy);
     }
   }
-  pdVar6 = DCONST_DVARBOOL_cg_drawWantedStreamMem;
+  pdVar5 = DCONST_DVARBOOL_cg_drawWantedStreamMem;
   if (DCONST_DVARBOOL_cg_drawWantedStreamMem == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_drawWantedStreamMem);
-  pdVar5 = DCONST_DVARBOOL_cg_drawWantedImageMem;
-  bVar9 = (pdVar6->current).enabled;
+  pdVar4 = DCONST_DVARBOOL_cg_drawWantedImageMem;
+  bVar8 = (pdVar5->current).enabled;
   if (DCONST_DVARBOOL_cg_drawWantedImageMem == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_drawWantedImageMem);
-  pdVar6 = DCONST_DVARBOOL_cg_drawStreamerWantedImageLoads;
-  bVar2 = (pdVar5->current).enabled;
+  pdVar5 = DCONST_DVARBOOL_cg_drawStreamerWantedImageLoads;
+  bVar1 = (pdVar4->current).enabled;
   if (DCONST_DVARBOOL_cg_drawStreamerWantedImageLoads == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_drawStreamerWantedImageLoads);
-  pdVar5 = DCONST_DVARINT_stream_printIntervalStreamingQuality;
-  bVar3 = (pdVar6->current).enabled;
+  pdVar4 = DCONST_DVARINT_stream_printIntervalStreamingQuality;
+  bVar2 = (pdVar5->current).enabled;
   if (DCONST_DVARINT_stream_printIntervalStreamingQuality != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_printIntervalStreamingQuality);
-    if ((0 < (pdVar5->current).integer || (bVar2 != false || bVar3 != false)) || (bVar9 != false)) {
-      Stream_Debug_CalculateMemoryStats(&streamFrontendGlob->memoryStats,bVar9);
+    if ((0 < (pdVar4->current).integer || (bVar1 != false || bVar2 != false)) || (bVar8 != false)) {
+      Stream_Debug_CalculateMemoryStats(&streamFrontendGlob->memoryStats,bVar8);
     }
     return;
   }
@@ -8217,8 +8235,7 @@ void __cdecl Stream_Debug_EndOfFullUpdateFrame(void)
 
 void __cdecl
 std::_Make_heap_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-          (pair<unsigned___int64,int> *param_1,pair<unsigned___int64,int> *param_2,
-          greater<void> param_3)
+          (pair<unsigned___int64,int> *_First,pair<unsigned___int64,int> *_Last,greater<void> _Pred)
 
 {
   ulonglong uVar1;
@@ -8232,46 +8249,46 @@ std::_Make_heap_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
   longlong lVar9;
   int iStack_10;
   
-  uVar6 = (longlong)param_2 - (longlong)param_1 >> 4;
-  lVar9 = (longlong)param_2 - (longlong)param_1 >> 5;
+  uVar6 = (longlong)_Last - (longlong)_First >> 4;
+  lVar9 = (longlong)_Last - (longlong)_First >> 5;
   if (0 < lVar9) {
     lVar8 = (longlong)(uVar6 - 1) >> 1;
-    ppVar7 = param_1 + lVar9;
+    ppVar7 = _First + lVar9;
     do {
       lVar9 = lVar9 + -1;
       uVar2 = ppVar7[-1].first;
       uVar3 = *(undefined8 *)&ppVar7[-1].second;
       lVar4 = lVar9;
       while (lVar4 < lVar8) {
-        if ((param_1[lVar4 * 2 + 1].first < param_1[lVar4 * 2 + 2].first) ||
-           ((param_1[lVar4 * 2 + 1].first == param_1[lVar4 * 2 + 2].first &&
-            (param_1[lVar4 * 2 + 1].second < param_1[lVar4 * 2 + 2].second)))) {
+        if ((_First[lVar4 * 2 + 1].first < _First[lVar4 * 2 + 2].first) ||
+           ((_First[lVar4 * 2 + 1].first == _First[lVar4 * 2 + 2].first &&
+            (_First[lVar4 * 2 + 1].second < _First[lVar4 * 2 + 2].second)))) {
           lVar5 = 1;
         }
         else {
           lVar5 = 2;
         }
         lVar5 = lVar4 * 2 + lVar5;
-        param_1[lVar4].first = param_1[lVar5].first;
-        param_1[lVar4].second = param_1[lVar5].second;
+        _First[lVar4].first = _First[lVar5].first;
+        _First[lVar4].second = _First[lVar5].second;
         lVar4 = lVar5;
       }
       if ((lVar4 == lVar8) && ((uVar6 & 1) == 0)) {
-        param_1[lVar4].first = param_1[uVar6 - 1].first;
-        param_1[lVar4].second = param_1[uVar6 - 1].second;
+        _First[lVar4].first = _First[uVar6 - 1].first;
+        _First[lVar4].second = _First[uVar6 - 1].second;
         lVar4 = uVar6 - 1;
       }
       iStack_10 = (int)uVar3;
       while (lVar9 < lVar4) {
         lVar5 = lVar4 + -1 >> 1;
-        uVar1 = param_1[lVar5].first;
-        if ((uVar1 <= uVar2) && ((uVar2 != uVar1 || (param_1[lVar5].second <= iStack_10)))) break;
-        param_1[lVar4].first = uVar1;
-        param_1[lVar4].second = param_1[lVar5].second;
+        uVar1 = _First[lVar5].first;
+        if ((uVar1 <= uVar2) && ((uVar2 != uVar1 || (_First[lVar5].second <= iStack_10)))) break;
+        _First[lVar4].first = uVar1;
+        _First[lVar4].second = _First[lVar5].second;
         lVar4 = lVar5;
       }
-      param_1[lVar4].first = uVar2;
-      param_1[lVar4].second = iStack_10;
+      _First[lVar4].first = uVar2;
+      _First[lVar4].second = iStack_10;
       ppVar7 = ppVar7 + -1;
     } while (0 < lVar9);
   }
@@ -8287,7 +8304,7 @@ std::_Make_heap_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
 void __cdecl
 std::
 _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-          (ImageInfo *param_1,ImageInfo *param_2,<lambda_6afac1d50d49c5ae90c2e781f9354632> param_3)
+          (ImageInfo *_First,ImageInfo *_Last,<lambda_6afac1d50d49c5ae90c2e781f9354632> _Pred)
 
 {
   ImageInfo *pIVar1;
@@ -8312,11 +8329,11 @@ _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<l
   longlong lVar20;
   bool bVar21;
   
-  uVar17 = (longlong)param_2 - (longlong)param_1 >> 5;
-  lVar20 = (longlong)param_2 - (longlong)param_1 >> 6;
+  uVar17 = (longlong)_Last - (longlong)_First >> 5;
+  lVar20 = (longlong)_Last - (longlong)_First >> 6;
   if (0 < lVar20) {
     lVar19 = (longlong)(uVar17 - 1) >> 1;
-    pIVar16 = param_1 + lVar20;
+    pIVar16 = _First + lVar20;
     do {
       pGVar3 = pIVar16[-1].img;
       uVar4 = pIVar16[-1].sortKey;
@@ -8328,20 +8345,20 @@ _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<l
       lVar20 = lVar20 + -1;
       lVar6 = lVar20;
       while (lVar6 < lVar19) {
-        bVar21 = param_1[lVar6 * 2 + 1].sortKey <= param_1[lVar6 * 2 + 2].sortKey;
-        if (param_1[lVar6 * 2 + 2].sortKey == param_1[lVar6 * 2 + 1].sortKey) {
-          iVar15 = I_strncmp((param_1[lVar6 * 2 + 2].img)->name,(param_1[lVar6 * 2 + 1].img)->name,
+        bVar21 = _First[lVar6 * 2 + 1].sortKey <= _First[lVar6 * 2 + 2].sortKey;
+        if (_First[lVar6 * 2 + 2].sortKey == _First[lVar6 * 2 + 1].sortKey) {
+          iVar15 = I_strncmp((_First[lVar6 * 2 + 2].img)->name,(_First[lVar6 * 2 + 1].img)->name,
                              0x7fffffff);
           bVar21 = 0 < iVar15;
         }
         lVar18 = ((ulonglong)bVar21 ^ 1) + 1 + lVar6 * 2;
-        pIVar1 = param_1 + lVar18;
+        pIVar1 = _First + lVar18;
         uVar5 = pIVar1->sortKey;
         uVar7 = pIVar1->wanted;
         uVar8 = pIVar1->loaded;
         uVar9 = pIVar1->total;
         uVar10 = *(undefined4 *)&pIVar1->field_0x1c;
-        pIVar2 = param_1 + lVar6;
+        pIVar2 = _First + lVar6;
         pIVar2->img = pIVar1->img;
         pIVar2->sortKey = uVar5;
         pIVar2->wanted = uVar7;
@@ -8351,13 +8368,13 @@ _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<l
         lVar6 = lVar18;
       }
       if ((lVar6 == lVar19) && ((uVar17 & 1) == 0)) {
-        pIVar2 = param_1 + (uVar17 - 1);
+        pIVar2 = _First + (uVar17 - 1);
         uVar5 = pIVar2->sortKey;
         uVar7 = pIVar2->wanted;
         uVar8 = pIVar2->loaded;
         uVar9 = pIVar2->total;
         uVar10 = *(undefined4 *)&pIVar2->field_0x1c;
-        pIVar1 = param_1 + lVar6;
+        pIVar1 = _First + lVar6;
         pIVar1->img = pIVar2->img;
         pIVar1->sortKey = uVar5;
         pIVar1->wanted = uVar7;
@@ -8368,19 +8385,19 @@ _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<l
       }
       while (lVar20 < lVar6) {
         lVar18 = lVar6 + -1 >> 1;
-        bVar21 = uVar4 <= param_1[lVar18].sortKey;
-        if (param_1[lVar18].sortKey == uVar4) {
-          iVar15 = I_strncmp((param_1[lVar18].img)->name,pGVar3->name,0x7fffffff);
+        bVar21 = uVar4 <= _First[lVar18].sortKey;
+        if (_First[lVar18].sortKey == uVar4) {
+          iVar15 = I_strncmp((_First[lVar18].img)->name,pGVar3->name,0x7fffffff);
           bVar21 = 0 < iVar15;
         }
         if (!bVar21) break;
-        pIVar1 = param_1 + lVar18;
+        pIVar1 = _First + lVar18;
         uVar5 = pIVar1->sortKey;
         uVar7 = pIVar1->wanted;
         uVar8 = pIVar1->loaded;
         uVar9 = pIVar1->total;
         uVar10 = *(undefined4 *)&pIVar1->field_0x1c;
-        pIVar2 = param_1 + lVar6;
+        pIVar2 = _First + lVar6;
         pIVar2->img = pIVar1->img;
         pIVar2->sortKey = uVar5;
         pIVar2->wanted = uVar7;
@@ -8389,7 +8406,7 @@ _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<l
         *(undefined4 *)&pIVar2->field_0x1c = uVar10;
         lVar6 = lVar18;
       }
-      pIVar1 = param_1 + lVar6;
+      pIVar1 = _First + lVar6;
       pIVar1->img = pGVar3;
       pIVar1->sortKey = uVar4;
       pIVar1->wanted = uVar11;
@@ -8517,43 +8534,43 @@ void __cdecl Stream_Debug_PreLevelUnload(void)
 
 void __cdecl
 std::_Med3_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-          (pair<unsigned___int64,int> *param_1,pair<unsigned___int64,int> *param_2,
-          pair<unsigned___int64,int> *param_3,greater<void> param_4)
+          (pair<unsigned___int64,int> *_First,pair<unsigned___int64,int> *_Mid,
+          pair<unsigned___int64,int> *_Last,greater<void> _Pred)
 
 {
   int iVar1;
   ulonglong uVar2;
   ulong64 uVar3;
   
-  uVar3 = param_2->first;
-  uVar2 = param_1->first;
-  if (((uVar2 < uVar3) || ((uVar2 == uVar3 && (param_1->second < param_2->second)))) &&
-     (param_2 != param_1)) {
-    param_2->first = uVar2;
-    param_1->first = uVar3;
-    iVar1 = param_2->second;
-    param_2->second = param_1->second;
-    param_1->second = iVar1;
-    uVar3 = param_2->first;
+  uVar3 = _Mid->first;
+  uVar2 = _First->first;
+  if (((uVar2 < uVar3) || ((uVar2 == uVar3 && (_First->second < _Mid->second)))) && (_Mid != _First)
+     ) {
+    _Mid->first = uVar2;
+    _First->first = uVar3;
+    iVar1 = _Mid->second;
+    _Mid->second = _First->second;
+    _First->second = iVar1;
+    uVar3 = _Mid->first;
   }
-  uVar2 = param_3->first;
-  if ((uVar3 < uVar2) || ((uVar3 <= uVar2 && (param_2->second < param_3->second)))) {
-    if (param_3 != param_2) {
-      param_3->first = uVar3;
-      param_2->first = uVar2;
-      iVar1 = param_3->second;
-      param_3->second = param_2->second;
-      param_2->second = iVar1;
-      uVar3 = param_2->first;
+  uVar2 = _Last->first;
+  if ((uVar3 < uVar2) || ((uVar3 <= uVar2 && (_Mid->second < _Last->second)))) {
+    if (_Last != _Mid) {
+      _Last->first = uVar3;
+      _Mid->first = uVar2;
+      iVar1 = _Last->second;
+      _Last->second = _Mid->second;
+      _Mid->second = iVar1;
+      uVar3 = _Mid->first;
     }
-    uVar2 = param_1->first;
-    if (((uVar2 < uVar3) || ((uVar2 == uVar3 && (param_1->second < param_2->second)))) &&
-       (param_2 != param_1)) {
-      param_2->first = uVar2;
-      param_1->first = uVar3;
-      iVar1 = param_2->second;
-      param_2->second = param_1->second;
-      param_1->second = iVar1;
+    uVar2 = _First->first;
+    if (((uVar2 < uVar3) || ((uVar2 == uVar3 && (_First->second < _Mid->second)))) &&
+       (_Mid != _First)) {
+      _Mid->first = uVar2;
+      _First->first = uVar3;
+      iVar1 = _Mid->second;
+      _Mid->second = _First->second;
+      _First->second = iVar1;
     }
   }
   return;
@@ -8568,8 +8585,8 @@ std::_Med3_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
 void __cdecl
 std::
 _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-          (ImageInfo *param_1,ImageInfo *param_2,ImageInfo *param_3,
-          <lambda_6afac1d50d49c5ae90c2e781f9354632> param_4)
+          (ImageInfo *_First,ImageInfo *_Mid,ImageInfo *_Last,
+          <lambda_6afac1d50d49c5ae90c2e781f9354632> _Pred)
 
 {
   ulong64 uVar1;
@@ -8586,94 +8603,94 @@ _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda
   int iVar12;
   bool bVar13;
   
-  bVar13 = param_1->sortKey <= param_2->sortKey;
-  if (param_2->sortKey == param_1->sortKey) {
-    iVar12 = I_strncmp(param_2->img->name,param_1->img->name,0x7fffffff);
+  bVar13 = _First->sortKey <= _Mid->sortKey;
+  if (_Mid->sortKey == _First->sortKey) {
+    iVar12 = I_strncmp(_Mid->img->name,_First->img->name,0x7fffffff);
     bVar13 = 0 < iVar12;
   }
   if (bVar13) {
-    uVar1 = param_1->sortKey;
-    uVar4 = param_1->wanted;
-    uVar5 = param_1->loaded;
-    uVar6 = param_1->total;
-    uVar7 = *(undefined4 *)&param_1->field_0x1c;
-    pGVar2 = param_2->img;
-    uVar3 = param_2->sortKey;
-    uVar8 = param_2->wanted;
-    uVar9 = param_2->loaded;
-    uVar10 = param_2->total;
-    uVar11 = *(undefined4 *)&param_2->field_0x1c;
-    param_2->img = param_1->img;
-    param_2->sortKey = uVar1;
-    param_2->wanted = uVar4;
-    param_2->loaded = uVar5;
-    param_2->total = uVar6;
-    *(undefined4 *)&param_2->field_0x1c = uVar7;
-    param_1->img = pGVar2;
-    param_1->sortKey = uVar3;
-    param_1->wanted = uVar8;
-    param_1->loaded = uVar9;
-    param_1->total = uVar10;
-    *(undefined4 *)&param_1->field_0x1c = uVar11;
+    uVar1 = _First->sortKey;
+    uVar4 = _First->wanted;
+    uVar5 = _First->loaded;
+    uVar6 = _First->total;
+    uVar7 = *(undefined4 *)&_First->field_0x1c;
+    pGVar2 = _Mid->img;
+    uVar3 = _Mid->sortKey;
+    uVar8 = _Mid->wanted;
+    uVar9 = _Mid->loaded;
+    uVar10 = _Mid->total;
+    uVar11 = *(undefined4 *)&_Mid->field_0x1c;
+    _Mid->img = _First->img;
+    _Mid->sortKey = uVar1;
+    _Mid->wanted = uVar4;
+    _Mid->loaded = uVar5;
+    _Mid->total = uVar6;
+    *(undefined4 *)&_Mid->field_0x1c = uVar7;
+    _First->img = pGVar2;
+    _First->sortKey = uVar3;
+    _First->wanted = uVar8;
+    _First->loaded = uVar9;
+    _First->total = uVar10;
+    *(undefined4 *)&_First->field_0x1c = uVar11;
   }
-  bVar13 = param_2->sortKey <= param_3->sortKey;
-  if (param_3->sortKey == param_2->sortKey) {
-    iVar12 = I_strncmp(param_3->img->name,param_2->img->name,0x7fffffff);
+  bVar13 = _Mid->sortKey <= _Last->sortKey;
+  if (_Last->sortKey == _Mid->sortKey) {
+    iVar12 = I_strncmp(_Last->img->name,_Mid->img->name,0x7fffffff);
     bVar13 = 0 < iVar12;
   }
   if (bVar13) {
-    uVar1 = param_2->sortKey;
-    uVar4 = param_2->wanted;
-    uVar5 = param_2->loaded;
-    uVar6 = param_2->total;
-    uVar7 = *(undefined4 *)&param_2->field_0x1c;
-    pGVar2 = param_3->img;
-    uVar3 = param_3->sortKey;
-    uVar8 = param_3->wanted;
-    uVar9 = param_3->loaded;
-    uVar10 = param_3->total;
-    uVar11 = *(undefined4 *)&param_3->field_0x1c;
-    param_3->img = param_2->img;
-    param_3->sortKey = uVar1;
-    param_3->wanted = uVar4;
-    param_3->loaded = uVar5;
-    param_3->total = uVar6;
-    *(undefined4 *)&param_3->field_0x1c = uVar7;
-    param_2->img = pGVar2;
-    param_2->sortKey = uVar3;
-    param_2->wanted = uVar8;
-    param_2->loaded = uVar9;
-    param_2->total = uVar10;
-    *(undefined4 *)&param_2->field_0x1c = uVar11;
-    bVar13 = param_1->sortKey <= param_2->sortKey;
-    if (param_2->sortKey == param_1->sortKey) {
-      iVar12 = I_strncmp(param_2->img->name,param_1->img->name,0x7fffffff);
+    uVar1 = _Mid->sortKey;
+    uVar4 = _Mid->wanted;
+    uVar5 = _Mid->loaded;
+    uVar6 = _Mid->total;
+    uVar7 = *(undefined4 *)&_Mid->field_0x1c;
+    pGVar2 = _Last->img;
+    uVar3 = _Last->sortKey;
+    uVar8 = _Last->wanted;
+    uVar9 = _Last->loaded;
+    uVar10 = _Last->total;
+    uVar11 = *(undefined4 *)&_Last->field_0x1c;
+    _Last->img = _Mid->img;
+    _Last->sortKey = uVar1;
+    _Last->wanted = uVar4;
+    _Last->loaded = uVar5;
+    _Last->total = uVar6;
+    *(undefined4 *)&_Last->field_0x1c = uVar7;
+    _Mid->img = pGVar2;
+    _Mid->sortKey = uVar3;
+    _Mid->wanted = uVar8;
+    _Mid->loaded = uVar9;
+    _Mid->total = uVar10;
+    *(undefined4 *)&_Mid->field_0x1c = uVar11;
+    bVar13 = _First->sortKey <= _Mid->sortKey;
+    if (_Mid->sortKey == _First->sortKey) {
+      iVar12 = I_strncmp(_Mid->img->name,_First->img->name,0x7fffffff);
       bVar13 = 0 < iVar12;
     }
     if (bVar13) {
-      uVar1 = param_1->sortKey;
-      uVar4 = param_1->wanted;
-      uVar5 = param_1->loaded;
-      uVar6 = param_1->total;
-      uVar7 = *(undefined4 *)&param_1->field_0x1c;
-      pGVar2 = param_2->img;
-      uVar3 = param_2->sortKey;
-      uVar8 = param_2->wanted;
-      uVar9 = param_2->loaded;
-      uVar10 = param_2->total;
-      uVar11 = *(undefined4 *)&param_2->field_0x1c;
-      param_2->img = param_1->img;
-      param_2->sortKey = uVar1;
-      param_2->wanted = uVar4;
-      param_2->loaded = uVar5;
-      param_2->total = uVar6;
-      *(undefined4 *)&param_2->field_0x1c = uVar7;
-      param_1->img = pGVar2;
-      param_1->sortKey = uVar3;
-      param_1->wanted = uVar8;
-      param_1->loaded = uVar9;
-      param_1->total = uVar10;
-      *(undefined4 *)&param_1->field_0x1c = uVar11;
+      uVar1 = _First->sortKey;
+      uVar4 = _First->wanted;
+      uVar5 = _First->loaded;
+      uVar6 = _First->total;
+      uVar7 = *(undefined4 *)&_First->field_0x1c;
+      pGVar2 = _Mid->img;
+      uVar3 = _Mid->sortKey;
+      uVar8 = _Mid->wanted;
+      uVar9 = _Mid->loaded;
+      uVar10 = _Mid->total;
+      uVar11 = *(undefined4 *)&_Mid->field_0x1c;
+      _Mid->img = _First->img;
+      _Mid->sortKey = uVar1;
+      _Mid->wanted = uVar4;
+      _Mid->loaded = uVar5;
+      _Mid->total = uVar6;
+      *(undefined4 *)&_Mid->field_0x1c = uVar7;
+      _First->img = pGVar2;
+      _First->sortKey = uVar3;
+      _First->wanted = uVar8;
+      _First->loaded = uVar9;
+      _First->total = uVar10;
+      *(undefined4 *)&_First->field_0x1c = uVar11;
     }
   }
   return;
@@ -8885,62 +8902,62 @@ pair<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::
   ImageInfo *pIVar16;
   ImageInfo *pIVar17;
   ImageInfo *pIVar18;
+  ImageInfo *_Mid;
   ImageInfo *pIVar19;
-  ImageInfo *pIVar20;
-  bool bVar21;
+  bool bVar20;
   
   pIVar15 = param_2 + -1;
-  pIVar19 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 6);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 6);
   lVar13 = (longlong)pIVar15 - (longlong)param_1 >> 5;
   if (lVar13 < 0x29) {
     _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-              (param_1,pIVar19,pIVar15,param_3);
+              (param_1,_Mid,pIVar15,param_3);
   }
   else {
     lVar13 = lVar13 + 1 >> 3;
     _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
               (param_1,param_1 + lVar13,param_1 + lVar13 * 2,param_3);
     _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-              (pIVar19 + -lVar13,pIVar19,pIVar19 + lVar13,param_3);
+              (_Mid + -lVar13,_Mid,_Mid + lVar13,param_3);
     _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
               (param_2 + -1 + lVar13 * -2,pIVar15 + -lVar13,param_2 + -1,param_3);
     _Med3_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-              (param_1 + lVar13,pIVar19,pIVar15 + -lVar13,param_3);
+              (param_1 + lVar13,_Mid,pIVar15 + -lVar13,param_3);
   }
-  pIVar15 = pIVar19 + 1;
-  if (param_1 < pIVar19) {
+  pIVar15 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      bVar21 = pIVar19->sortKey <= pIVar19[-1].sortKey;
-      if (pIVar19[-1].sortKey == pIVar19->sortKey) {
-        iVar12 = I_strncmp((pIVar19[-1].img)->name,pIVar19->img->name,0x7fffffff);
-        bVar21 = 0 < iVar12;
+      bVar20 = _Mid->sortKey <= _Mid[-1].sortKey;
+      if (_Mid[-1].sortKey == _Mid->sortKey) {
+        iVar12 = I_strncmp((_Mid[-1].img)->name,_Mid->img->name,0x7fffffff);
+        bVar20 = 0 < iVar12;
       }
-      if (bVar21) break;
-      bVar21 = pIVar19[-1].sortKey <= pIVar19->sortKey;
-      if (pIVar19->sortKey == pIVar19[-1].sortKey) {
-        iVar12 = I_strncmp(pIVar19->img->name,(pIVar19[-1].img)->name,0x7fffffff);
-        bVar21 = 0 < iVar12;
+      if (bVar20) break;
+      bVar20 = _Mid[-1].sortKey <= _Mid->sortKey;
+      if (_Mid->sortKey == _Mid[-1].sortKey) {
+        iVar12 = I_strncmp(_Mid->img->name,(_Mid[-1].img)->name,0x7fffffff);
+        bVar20 = 0 < iVar12;
       }
-      if ((bVar21) || (pIVar19 = pIVar19 + -1, pIVar19 <= param_1)) break;
+      if ((bVar20) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
   pIVar16 = pIVar15;
-  pIVar17 = pIVar19;
+  pIVar17 = _Mid;
   if (pIVar15 < param_2) {
     while( true ) {
-      bVar21 = pIVar19->sortKey <= pIVar15->sortKey;
-      if (pIVar15->sortKey == pIVar19->sortKey) {
-        iVar12 = I_strncmp(pIVar15->img->name,pIVar19->img->name,0x7fffffff);
-        bVar21 = 0 < iVar12;
+      bVar20 = _Mid->sortKey <= pIVar15->sortKey;
+      if (pIVar15->sortKey == _Mid->sortKey) {
+        iVar12 = I_strncmp(pIVar15->img->name,_Mid->img->name,0x7fffffff);
+        bVar20 = 0 < iVar12;
       }
       pIVar16 = pIVar15;
-      if (bVar21) break;
-      bVar21 = pIVar15->sortKey <= pIVar19->sortKey;
-      if (pIVar19->sortKey == pIVar15->sortKey) {
-        iVar12 = I_strncmp(pIVar19->img->name,pIVar15->img->name,0x7fffffff);
-        bVar21 = 0 < iVar12;
+      if (bVar20) break;
+      bVar20 = pIVar15->sortKey <= _Mid->sortKey;
+      if (_Mid->sortKey == pIVar15->sortKey) {
+        iVar12 = I_strncmp(_Mid->img->name,pIVar15->img->name,0x7fffffff);
+        bVar20 = 0 < iVar12;
       }
-      if ((bVar21) || (pIVar15 = pIVar15 + 1, pIVar16 = pIVar15, param_2 <= pIVar15)) break;
+      if ((bVar20) || (pIVar15 = pIVar15 + 1, pIVar16 = pIVar15, param_2 <= pIVar15)) break;
     }
   }
 joined_r0x0001417516ce:
@@ -8950,38 +8967,38 @@ joined_r0x0001417516ce:
 joined_r0x000141751757:
       for (; param_1 < pIVar17; pIVar17 = pIVar17 + -1) {
         pIVar14 = pIVar18 + -1;
-        bVar21 = pIVar19->sortKey <= pIVar18[-1].sortKey;
-        if (pIVar18[-1].sortKey == pIVar19->sortKey) {
-          iVar12 = I_strncmp(pIVar14->img->name,pIVar19->img->name,0x7fffffff);
-          bVar21 = 0 < iVar12;
+        bVar20 = _Mid->sortKey <= pIVar18[-1].sortKey;
+        if (pIVar18[-1].sortKey == _Mid->sortKey) {
+          iVar12 = I_strncmp(pIVar14->img->name,_Mid->img->name,0x7fffffff);
+          bVar20 = 0 < iVar12;
         }
-        pIVar20 = pIVar19;
-        if (!bVar21) {
-          bVar21 = pIVar18[-1].sortKey <= pIVar19->sortKey;
-          if (pIVar19->sortKey == pIVar18[-1].sortKey) {
-            iVar12 = I_strncmp(pIVar19->img->name,pIVar14->img->name,0x7fffffff);
-            bVar21 = 0 < iVar12;
+        pIVar19 = _Mid;
+        if (!bVar20) {
+          bVar20 = pIVar18[-1].sortKey <= _Mid->sortKey;
+          if (_Mid->sortKey == pIVar18[-1].sortKey) {
+            iVar12 = I_strncmp(_Mid->img->name,pIVar14->img->name,0x7fffffff);
+            bVar20 = 0 < iVar12;
           }
-          if (bVar21) break;
-          pIVar20 = pIVar19 + -1;
-          if (pIVar20 != pIVar14) {
+          if (bVar20) break;
+          pIVar19 = _Mid + -1;
+          if (pIVar19 != pIVar14) {
             uVar1 = pIVar18[-1].sortKey;
             uVar4 = pIVar18[-1].wanted;
             uVar5 = pIVar18[-1].loaded;
             uVar6 = pIVar18[-1].total;
             uVar7 = *(undefined4 *)&pIVar18[-1].field_0x1c;
-            pGVar2 = pIVar20->img;
-            uVar3 = pIVar19[-1].sortKey;
-            uVar8 = pIVar19[-1].wanted;
-            uVar9 = pIVar19[-1].loaded;
-            uVar10 = pIVar19[-1].total;
-            uVar11 = *(undefined4 *)&pIVar19[-1].field_0x1c;
-            pIVar20->img = pIVar14->img;
-            pIVar19[-1].sortKey = uVar1;
-            pIVar19[-1].wanted = uVar4;
-            pIVar19[-1].loaded = uVar5;
-            pIVar19[-1].total = uVar6;
-            *(undefined4 *)&pIVar19[-1].field_0x1c = uVar7;
+            pGVar2 = pIVar19->img;
+            uVar3 = _Mid[-1].sortKey;
+            uVar8 = _Mid[-1].wanted;
+            uVar9 = _Mid[-1].loaded;
+            uVar10 = _Mid[-1].total;
+            uVar11 = *(undefined4 *)&_Mid[-1].field_0x1c;
+            pIVar19->img = pIVar14->img;
+            _Mid[-1].sortKey = uVar1;
+            _Mid[-1].wanted = uVar4;
+            _Mid[-1].loaded = uVar5;
+            _Mid[-1].total = uVar6;
+            *(undefined4 *)&_Mid[-1].field_0x1c = uVar7;
             pIVar14->img = pGVar2;
             pIVar18[-1].sortKey = uVar3;
             pIVar18[-1].wanted = uVar8;
@@ -8990,12 +9007,12 @@ joined_r0x000141751757:
             *(undefined4 *)&pIVar18[-1].field_0x1c = uVar11;
           }
         }
-        pIVar19 = pIVar20;
+        _Mid = pIVar19;
         pIVar18 = pIVar14;
       }
       if (pIVar17 == param_1) {
         if (pIVar15 == param_2) {
-          __return_storage_ptr__->first = pIVar19;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = pIVar16;
           return __return_storage_ptr__;
         }
@@ -9005,18 +9022,18 @@ joined_r0x000141751757:
           uVar5 = pIVar16->loaded;
           uVar6 = pIVar16->total;
           uVar7 = *(undefined4 *)&pIVar16->field_0x1c;
-          pGVar2 = pIVar19->img;
-          uVar3 = pIVar19->sortKey;
-          uVar8 = pIVar19->wanted;
-          uVar9 = pIVar19->loaded;
-          uVar10 = pIVar19->total;
-          uVar11 = *(undefined4 *)&pIVar19->field_0x1c;
-          pIVar19->img = pIVar16->img;
-          pIVar19->sortKey = uVar1;
-          pIVar19->wanted = uVar4;
-          pIVar19->loaded = uVar5;
-          pIVar19->total = uVar6;
-          *(undefined4 *)&pIVar19->field_0x1c = uVar7;
+          pGVar2 = _Mid->img;
+          uVar3 = _Mid->sortKey;
+          uVar8 = _Mid->wanted;
+          uVar9 = _Mid->loaded;
+          uVar10 = _Mid->total;
+          uVar11 = *(undefined4 *)&_Mid->field_0x1c;
+          _Mid->img = pIVar16->img;
+          _Mid->sortKey = uVar1;
+          _Mid->wanted = uVar4;
+          _Mid->loaded = uVar5;
+          _Mid->total = uVar6;
+          *(undefined4 *)&_Mid->field_0x1c = uVar7;
           pIVar16->img = pGVar2;
           pIVar16->sortKey = uVar3;
           pIVar16->wanted = uVar8;
@@ -9029,18 +9046,18 @@ joined_r0x000141751757:
         uVar5 = pIVar15->loaded;
         uVar6 = pIVar15->total;
         uVar7 = *(undefined4 *)&pIVar15->field_0x1c;
-        pGVar2 = pIVar19->img;
-        uVar3 = pIVar19->sortKey;
-        uVar8 = pIVar19->wanted;
-        uVar9 = pIVar19->loaded;
-        uVar10 = pIVar19->total;
-        uVar11 = *(undefined4 *)&pIVar19->field_0x1c;
-        pIVar19->img = pIVar15->img;
-        pIVar19->sortKey = uVar1;
-        pIVar19->wanted = uVar4;
-        pIVar19->loaded = uVar5;
-        pIVar19->total = uVar6;
-        *(undefined4 *)&pIVar19->field_0x1c = uVar7;
+        pGVar2 = _Mid->img;
+        uVar3 = _Mid->sortKey;
+        uVar8 = _Mid->wanted;
+        uVar9 = _Mid->loaded;
+        uVar10 = _Mid->total;
+        uVar11 = *(undefined4 *)&_Mid->field_0x1c;
+        _Mid->img = pIVar15->img;
+        _Mid->sortKey = uVar1;
+        _Mid->wanted = uVar4;
+        _Mid->loaded = uVar5;
+        _Mid->total = uVar6;
+        *(undefined4 *)&_Mid->field_0x1c = uVar7;
         pIVar15->img = pGVar2;
         pIVar15->sortKey = uVar3;
         pIVar15->wanted = uVar8;
@@ -9049,18 +9066,18 @@ joined_r0x000141751757:
         *(undefined4 *)&pIVar15->field_0x1c = uVar11;
         pIVar15 = pIVar15 + 1;
         pIVar16 = pIVar16 + 1;
-        pIVar19 = pIVar19 + 1;
+        _Mid = _Mid + 1;
       }
       else {
         pIVar18 = pIVar17 + -1;
         if (pIVar15 == param_2) {
-          pIVar14 = pIVar19 + -1;
+          pIVar14 = _Mid + -1;
           if (pIVar18 != pIVar14) {
-            uVar1 = pIVar19[-1].sortKey;
-            uVar4 = pIVar19[-1].wanted;
-            uVar5 = pIVar19[-1].loaded;
-            uVar6 = pIVar19[-1].total;
-            uVar7 = *(undefined4 *)&pIVar19[-1].field_0x1c;
+            uVar1 = _Mid[-1].sortKey;
+            uVar4 = _Mid[-1].wanted;
+            uVar5 = _Mid[-1].loaded;
+            uVar6 = _Mid[-1].total;
+            uVar7 = *(undefined4 *)&_Mid[-1].field_0x1c;
             pGVar2 = pIVar18->img;
             uVar3 = pIVar17[-1].sortKey;
             uVar8 = pIVar17[-1].wanted;
@@ -9074,11 +9091,11 @@ joined_r0x000141751757:
             pIVar17[-1].total = uVar6;
             *(undefined4 *)&pIVar17[-1].field_0x1c = uVar7;
             pIVar14->img = pGVar2;
-            pIVar19[-1].sortKey = uVar3;
-            pIVar19[-1].wanted = uVar8;
-            pIVar19[-1].loaded = uVar9;
-            pIVar19[-1].total = uVar10;
-            *(undefined4 *)&pIVar19[-1].field_0x1c = uVar11;
+            _Mid[-1].sortKey = uVar3;
+            _Mid[-1].wanted = uVar8;
+            _Mid[-1].loaded = uVar9;
+            _Mid[-1].total = uVar10;
+            *(undefined4 *)&_Mid[-1].field_0x1c = uVar11;
           }
           uVar1 = pIVar16[-1].sortKey;
           uVar4 = pIVar16[-1].wanted;
@@ -9086,17 +9103,17 @@ joined_r0x000141751757:
           uVar6 = pIVar16[-1].total;
           uVar7 = *(undefined4 *)&pIVar16[-1].field_0x1c;
           pGVar2 = pIVar14->img;
-          uVar3 = pIVar19[-1].sortKey;
-          uVar8 = pIVar19[-1].wanted;
-          uVar9 = pIVar19[-1].loaded;
-          uVar10 = pIVar19[-1].total;
-          uVar11 = *(undefined4 *)&pIVar19[-1].field_0x1c;
+          uVar3 = _Mid[-1].sortKey;
+          uVar8 = _Mid[-1].wanted;
+          uVar9 = _Mid[-1].loaded;
+          uVar10 = _Mid[-1].total;
+          uVar11 = *(undefined4 *)&_Mid[-1].field_0x1c;
           pIVar14->img = pIVar16[-1].img;
-          pIVar19[-1].sortKey = uVar1;
-          pIVar19[-1].wanted = uVar4;
-          pIVar19[-1].loaded = uVar5;
-          pIVar19[-1].total = uVar6;
-          *(undefined4 *)&pIVar19[-1].field_0x1c = uVar7;
+          _Mid[-1].sortKey = uVar1;
+          _Mid[-1].wanted = uVar4;
+          _Mid[-1].loaded = uVar5;
+          _Mid[-1].total = uVar6;
+          *(undefined4 *)&_Mid[-1].field_0x1c = uVar7;
           pIVar16[-1].img = pGVar2;
           pIVar16[-1].sortKey = uVar3;
           pIVar16[-1].wanted = uVar8;
@@ -9104,7 +9121,7 @@ joined_r0x000141751757:
           pIVar16[-1].total = uVar10;
           *(undefined4 *)&pIVar16[-1].field_0x1c = uVar11;
           pIVar16 = pIVar16 + -1;
-          pIVar19 = pIVar14;
+          _Mid = pIVar14;
           pIVar17 = pIVar18;
         }
         else {
@@ -9137,18 +9154,18 @@ joined_r0x000141751757:
       }
       goto joined_r0x0001417516ce;
     }
-    bVar21 = pIVar15->sortKey <= pIVar19->sortKey;
-    if (pIVar19->sortKey == pIVar15->sortKey) {
-      iVar12 = I_strncmp(pIVar19->img->name,pIVar15->img->name,0x7fffffff);
-      bVar21 = 0 < iVar12;
+    bVar20 = pIVar15->sortKey <= _Mid->sortKey;
+    if (_Mid->sortKey == pIVar15->sortKey) {
+      iVar12 = I_strncmp(_Mid->img->name,pIVar15->img->name,0x7fffffff);
+      bVar20 = 0 < iVar12;
     }
-    if (!bVar21) {
-      bVar21 = pIVar19->sortKey <= pIVar15->sortKey;
-      if (pIVar15->sortKey == pIVar19->sortKey) {
-        iVar12 = I_strncmp(pIVar15->img->name,pIVar19->img->name,0x7fffffff);
-        bVar21 = 0 < iVar12;
+    if (!bVar20) {
+      bVar20 = _Mid->sortKey <= pIVar15->sortKey;
+      if (pIVar15->sortKey == _Mid->sortKey) {
+        iVar12 = I_strncmp(pIVar15->img->name,_Mid->img->name,0x7fffffff);
+        bVar20 = 0 < iVar12;
       }
-      if (bVar21) goto joined_r0x000141751757;
+      if (bVar20) goto joined_r0x000141751757;
       if (pIVar16 != pIVar15) {
         uVar1 = pIVar15->sortKey;
         uVar4 = pIVar15->wanted;
@@ -9185,8 +9202,8 @@ joined_r0x000141751757:
 
 void __cdecl
 std::_Sort_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-          (pair<unsigned___int64,int> *param_1,pair<unsigned___int64,int> *param_2,long64 param_3,
-          greater<void> param_4)
+          (pair<unsigned___int64,int> *_First,pair<unsigned___int64,int> *_Last,long64 _Ideal,
+          greater<void> _Pred)
 
 {
   ulonglong uVar1;
@@ -9198,19 +9215,19 @@ std::_Sort_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
   pair<unsigned___int64,int> *ppVar7;
   pair<std::pair<unsigned___int64,int>_*,std::pair<unsigned___int64,int>_*> local_28;
   
-  lVar4 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)_Last - (longlong)_First;
   do {
     lVar4 = lVar4 >> 4;
     if (lVar4 < 0x21) {
 LAB_141751d7f:
-      if ((1 < lVar4) && (ppVar7 = param_1, param_1 != param_2)) {
-        while (ppVar3 = ppVar7 + 1, ppVar3 != param_2) {
+      if ((1 < lVar4) && (ppVar7 = _First, _First != _Last)) {
+        while (ppVar3 = ppVar7 + 1, ppVar3 != _Last) {
           uVar2 = ppVar3->first;
           local_28.second._0_4_ = (int)*(undefined8 *)&ppVar7[1].second;
-          if ((param_1->first < uVar2) ||
-             ((ppVar5 = ppVar3, param_1->first == uVar2 && (param_1->second < (int)local_28.second))
-             )) {
-            if (ppVar3 != param_1) {
+          if ((_First->first < uVar2) ||
+             ((ppVar5 = ppVar3, _First->first == uVar2 && (_First->second < (int)local_28.second))))
+          {
+            if (ppVar3 != _First) {
               piVar6 = &ppVar7->second;
               ppVar7 = ppVar7 + 2;
               do {
@@ -9219,10 +9236,10 @@ LAB_141751d7f:
                 ppVar5 = (pair<unsigned___int64,int> *)(piVar6 + -2);
                 piVar6 = piVar6 + -4;
                 ppVar7 = ppVar7 + -1;
-              } while (ppVar5 != param_1);
+              } while (ppVar5 != _First);
             }
-            param_1->first = uVar2;
-            param_1->second = (int)local_28.second;
+            _First->first = uVar2;
+            _First->second = (int)local_28.second;
             ppVar7 = ppVar3;
           }
           else {
@@ -9242,50 +9259,49 @@ LAB_141751d7f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar4) {
         _Make_heap_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-                  (param_1,param_2,param_4);
-        lVar4 = (longlong)param_2 - (longlong)param_1 >> 4;
+                  (_First,_Last,_Pred);
+        lVar4 = (longlong)_Last - (longlong)_First >> 4;
         if (lVar4 < 2) {
           return;
         }
-        ppVar7 = param_2 + -1;
+        ppVar7 = _Last + -1;
         if (lVar4 < 2) goto LAB_141751e6f;
         do {
           local_28.first = (pair<unsigned___int64,int> *)ppVar7->first;
           local_28.second = *(pair<unsigned___int64,int> **)&ppVar7->second;
-          ppVar7->first = param_1->first;
-          *(int *)(((longlong)ppVar7 - (longlong)param_1) + 8 + (longlong)param_1) = param_1->second
-          ;
+          ppVar7->first = _First->first;
+          *(int *)(((longlong)ppVar7 - (longlong)_First) + 8 + (longlong)_First) = _First->second;
           _Pop_heap_hole_by_index<std::pair<unsigned___int64,int>_*,std::pair<unsigned___int64,int>,std::greater<void>_>
-                    (param_1,0,(longlong)ppVar7 - (longlong)param_1 >> 4,
-                     (pair<unsigned___int64,int> *)&local_28,param_4);
+                    (_First,0,(longlong)ppVar7 - (longlong)_First >> 4,
+                     (pair<unsigned___int64,int> *)&local_28,_Pred);
 LAB_141751e6f:
           ppVar7 = ppVar7 + -1;
-        } while (1 < (0x10 - (longlong)param_1) + (longlong)ppVar7 >> 4);
+        } while (1 < (0x10 - (longlong)_First) + (longlong)ppVar7 >> 4);
         return;
       }
       goto LAB_141751d7f;
     }
     _Partition_by_median_guess_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     ppVar3 = local_28.second;
     ppVar7 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_28.first - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)local_28.second & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_28.first - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)local_28.second & 0xfffffffffffffff0U)) {
       _Sort_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-                (param_1,local_28.first,param_3,param_4);
-      ppVar7 = param_2;
-      param_1 = ppVar3;
+                (_First,local_28.first,_Ideal,_Pred);
+      ppVar7 = _Last;
+      _First = ppVar3;
     }
     else {
       _Sort_unchecked<std::pair<unsigned___int64,int>_*,std::greater<void>_>
-                (local_28.second,param_2,param_3,param_4);
+                (local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar4 = (longlong)ppVar7 - (longlong)param_1;
-    param_2 = ppVar7;
+    lVar4 = (longlong)ppVar7 - (longlong)_First;
+    _Last = ppVar7;
   } while( true );
 }
 
@@ -9299,8 +9315,8 @@ LAB_141751e6f:
 void __cdecl
 std::
 _Sort_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-          (ImageInfo *param_1,ImageInfo *param_2,long64 param_3,
-          <lambda_6afac1d50d49c5ae90c2e781f9354632> param_4)
+          (ImageInfo *_First,ImageInfo *_Last,long64 _Ideal,
+          <lambda_6afac1d50d49c5ae90c2e781f9354632> _Pred)
 
 {
   bool bVar1;
@@ -9324,15 +9340,15 @@ _Sort_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda
   longlong lStack_38;
   longlong lStack_30;
   
-  lVar11 = (longlong)param_2 - (longlong)param_1;
+  lVar11 = (longlong)_Last - (longlong)_First;
   do {
     lVar11 = lVar11 >> 5;
     if (lVar11 < 0x21) {
 LAB_141752037:
-      if (((1 < lVar11) && (param_1 != param_2)) &&
-         (pGVar13 = (GfxImage *)&((GfxImage *)param_1)->semanticSpecific,
-         pGVar13 != (GfxImage *)param_2)) {
-        plVar15 = &((GfxImage *)param_1)->streams[0].xpakEntry.offset;
+      if (((1 < lVar11) && (_First != _Last)) &&
+         (pGVar13 = (GfxImage *)&((GfxImage *)_First)->semanticSpecific,
+         pGVar13 != (GfxImage *)_Last)) {
+        plVar15 = &((GfxImage *)_First)->streams[0].xpakEntry.offset;
         do {
           pGVar2 = (GfxImage *)pGVar13->name;
           puVar3 = pGVar13->packedAtlasData;
@@ -9346,24 +9362,24 @@ LAB_141752037:
           puStack_40 = puVar3;
           lStack_38 = local_68._16_8_;
           lStack_30 = local_68._24_8_;
-          if (puVar3 == ((GfxImage *)param_1)->packedAtlasData) {
-            iVar10 = I_strncmp(pGVar2->name,((GfxImage *)((GfxImage *)param_1)->name)->name,
+          if (puVar3 == ((GfxImage *)_First)->packedAtlasData) {
+            iVar10 = I_strncmp(pGVar2->name,((GfxImage *)((GfxImage *)_First)->name)->name,
                                0x7fffffff);
             bVar1 = 0 < iVar10;
           }
           else {
-            bVar1 = ((GfxImage *)param_1)->packedAtlasData < puVar3;
+            bVar1 = ((GfxImage *)_First)->packedAtlasData < puVar3;
           }
           pGVar12 = pGVar13;
           if (bVar1) {
-            memmove((void *)((longlong)plVar15 - ((longlong)pGVar13 - (longlong)param_1)),param_1,
-                    (longlong)pGVar13 - (longlong)param_1);
-            ((GfxImage *)param_1)->name = (char *)local_68.img;
-            ((GfxImage *)param_1)->packedAtlasData = (uchar *)local_68.sortKey;
-            ((GfxImage *)param_1)->textureId = local_68.wanted;
-            ((GfxImage *)param_1)->format = local_68.loaded;
-            ((GfxImage *)param_1)->flags = local_68.total;
-            ((GfxImage *)param_1)->totalSize = local_68._28_4_;
+            memmove((void *)((longlong)plVar15 - ((longlong)pGVar13 - (longlong)_First)),_First,
+                    (longlong)pGVar13 - (longlong)_First);
+            ((GfxImage *)_First)->name = (char *)local_68.img;
+            ((GfxImage *)_First)->packedAtlasData = (uchar *)local_68.sortKey;
+            ((GfxImage *)_First)->textureId = local_68.wanted;
+            ((GfxImage *)_First)->format = local_68.loaded;
+            ((GfxImage *)_First)->flags = local_68.total;
+            ((GfxImage *)_First)->totalSize = local_68._28_4_;
           }
           else {
             while( true ) {
@@ -9394,57 +9410,57 @@ LAB_141752037:
           }
           pGVar13 = (GfxImage *)&pGVar13->semanticSpecific;
           plVar15 = plVar15 + 4;
-        } while (pGVar13 != (GfxImage *)param_2);
+        } while (pGVar13 != (GfxImage *)_Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar11) {
         _Make_heap_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-                  (param_1,param_2,param_4);
-        if ((longlong)param_2 - (longlong)param_1 >> 5 < 2) {
+                  (_First,_Last,_Pred);
+        if ((longlong)_Last - (longlong)_First >> 5 < 2) {
           return;
         }
-        pbVar14 = &((GfxImage *)((longlong)param_2 + -0xe8))->streams[3].xpakEntry.xpakIndex;
+        pbVar14 = &((GfxImage *)((longlong)_Last + -0xe8))->streams[3].xpakEntry.xpakIndex;
         do {
           local_68.img = *(GfxImage **)pbVar14;
           local_68.sortKey = *(ulong64 *)(pbVar14 + 8);
           local_68._16_8_ = *(undefined8 *)(pbVar14 + 0x10);
           local_68._24_8_ = *(undefined8 *)(pbVar14 + 0x18);
-          puVar3 = ((GfxImage *)param_1)->packedAtlasData;
-          uVar4 = *(undefined8 *)&((GfxImage *)param_1)->textureId;
-          uVar5 = *(undefined8 *)&((GfxImage *)param_1)->flags;
-          *(GfxImage **)pbVar14 = (GfxImage *)((GfxImage *)param_1)->name;
+          puVar3 = ((GfxImage *)_First)->packedAtlasData;
+          uVar4 = *(undefined8 *)&((GfxImage *)_First)->textureId;
+          uVar5 = *(undefined8 *)&((GfxImage *)_First)->flags;
+          *(GfxImage **)pbVar14 = (GfxImage *)((GfxImage *)_First)->name;
           *(uchar **)(pbVar14 + 8) = puVar3;
           *(undefined8 *)(pbVar14 + 0x10) = uVar4;
           *(undefined8 *)(pbVar14 + 0x18) = uVar5;
           _Pop_heap_hole_by_index<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-                    (param_1,0,(longlong)pbVar14 - (longlong)param_1 >> 5,&local_68,param_4);
+                    (_First,0,(longlong)pbVar14 - (longlong)_First >> 5,&local_68,_Pred);
           pbVar14 = pbVar14 + -0x20;
-        } while (1 < (longlong)(pbVar14 + (0x20 - (longlong)param_1)) >> 5);
+        } while (1 < (longlong)(pbVar14 + (0x20 - (longlong)_First)) >> 5);
         return;
       }
       goto LAB_141752037;
     }
     _Partition_by_median_guess_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
               ((pair<_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo_*,_void___cdecl_Stream_Debug_DrawTopSortedImageList(LocalClientNum_t)_::_2_::ImageInfo_*>
-                *)&local_68,param_1,param_2,param_4);
+                *)&local_68,_First,_Last,_Pred);
     uVar9 = local_68.sortKey;
     pGVar13 = local_68.img;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_68.img - (longlong)param_1 & 0xffffffffffffffe0U) <
-        (longlong)((longlong)param_2 - local_68.sortKey & 0xffffffffffffffe0)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_68.img - (longlong)_First & 0xffffffffffffffe0U) <
+        (longlong)((longlong)_Last - local_68.sortKey & 0xffffffffffffffe0)) {
       _Sort_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-                (param_1,(ImageInfo *)local_68.img,param_3,param_4);
-      param_1 = (ImageInfo *)uVar9;
-      pGVar13 = (GfxImage *)param_2;
+                (_First,(ImageInfo *)local_68.img,_Ideal,_Pred);
+      _First = (ImageInfo *)uVar9;
+      pGVar13 = (GfxImage *)_Last;
     }
     else {
       _Sort_unchecked<_Stream_Debug_DrawTopSortedImageList_::__l2::ImageInfo_*,<lambda_6afac1d50d49c5ae90c2e781f9354632>_>
-                ((ImageInfo *)local_68.sortKey,param_2,param_3,param_4);
+                ((ImageInfo *)local_68.sortKey,_Last,_Ideal,_Pred);
     }
-    lVar11 = (longlong)pGVar13 - (longlong)param_1;
-    param_2 = (ImageInfo *)pGVar13;
+    lVar11 = (longlong)pGVar13 - (longlong)_First;
+    _Last = (ImageInfo *)pGVar13;
   } while( true );
 }
 

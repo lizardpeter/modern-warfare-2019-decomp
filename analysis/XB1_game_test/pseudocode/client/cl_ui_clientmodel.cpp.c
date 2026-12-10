@@ -91,49 +91,50 @@ void __cdecl CL_UI_ClientModel_Update(void)
 {
   bool bVar1;
   scr_string_t sVar2;
-  XAssetHeader XVar3;
-  char *pcVar4;
+  XAssetHeader model;
+  char *givenName;
   undefined1 auStackY_58 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
   if ((s_CL_UI_ClientModel_HasChanges) && (bVar1 = Com_FrontEnd_IsInFrontEnd(), bVar1)) {
-    pcVar4 = s_CL_UI_ClientModel_State[0].modelName;
+    givenName = s_CL_UI_ClientModel_State[0].modelName;
     do {
-      if (((CL_UI_ClientModel_State *)(pcVar4 + -8))->hasChanges != false) {
-        if (*pcVar4 != '\0') {
-          XVar3 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar4,1);
-          if (XVar3.physicsLibrary == (PhysicsLibrary *)0x0) {
+      if (((CL_UI_ClientModel_State *)(givenName + -8))->hasChanges != false) {
+        if (*givenName != '\0') {
+          model = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,givenName,1);
+          if (model.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_clientmodel.cpp"
                                ,0x2b,ASSERT_TYPE_ASSERT,"(modelHeader.data != nullptr)","%s");
           }
-          CG_ClientModel_SetModel(LOCAL_CLIENT_0,*(uint *)(pcVar4 + -4),XVar3.model);
+          CG_ClientModel_SetModel(LOCAL_CLIENT_0,*(uint *)(givenName + -4),model.model);
         }
-        if (*(scr_string_t *)(pcVar4 + 0x104) != 0) {
+        if (*(scr_string_t *)(givenName + 0x104) != 0) {
           CG_ClientModel_GetOrigin
-                    (LOCAL_CLIENT_0,*(uint *)(pcVar4 + 0x100),&local_28,
-                     *(scr_string_t *)(pcVar4 + 0x104));
-          CG_ClientModel_SetOrigin(LOCAL_CLIENT_0,*(uint *)(pcVar4 + -4),&local_28);
+                    (LOCAL_CLIENT_0,*(uint *)(givenName + 0x100),&local_28,
+                     *(scr_string_t *)(givenName + 0x104));
+          CG_ClientModel_SetOrigin(LOCAL_CLIENT_0,*(uint *)(givenName + -4),&local_28);
         }
-        if (*(scr_string_t *)(pcVar4 + 0x108) != 0) {
-          sVar2 = CG_ClientModel_GetAnimationTreeName(LOCAL_CLIENT_0,*(uint *)(pcVar4 + -4));
-          if (sVar2 == *(scr_string_t *)(pcVar4 + 0x108)) {
+        if (*(scr_string_t *)(givenName + 0x108) != 0) {
+          sVar2 = CG_ClientModel_GetAnimationTreeName(LOCAL_CLIENT_0,*(uint *)(givenName + -4));
+          if (sVar2 == *(scr_string_t *)(givenName + 0x108)) {
             CG_ClientModel_SetAnimation
-                      (LOCAL_CLIENT_0,*(uint *)(pcVar4 + -4),*(XAnimParts **)(pcVar4 + 0x110),
-                       (scr_anim_t)*(scr_anim_t_u_0 *)(pcVar4 + 0x118));
+                      (LOCAL_CLIENT_0,*(uint *)(givenName + -4),*(XAnimParts **)(givenName + 0x110),
+                       (scr_anim_t)*(scr_anim_t_u_0 *)(givenName + 0x118));
           }
           else {
             CG_ClientModel_SetAnimation
-                      (LOCAL_CLIENT_0,*(uint *)(pcVar4 + -4),*(scr_string_t *)(pcVar4 + 0x108),
-                       ((scr_animtree_t *)(pcVar4 + 0x120))->anims,*(XAnimParts **)(pcVar4 + 0x110),
-                       (scr_anim_t)*(scr_anim_t_u_0 *)(pcVar4 + 0x118));
+                      (LOCAL_CLIENT_0,*(uint *)(givenName + -4),*(scr_string_t *)(givenName + 0x108)
+                       ,((scr_animtree_t *)(givenName + 0x120))->anims,
+                       *(XAnimParts **)(givenName + 0x110),
+                       (scr_anim_t)*(scr_anim_t_u_0 *)(givenName + 0x118));
           }
         }
       }
-      pcVar4 = pcVar4 + 0x130;
-    } while ((longlong)pcVar4 < 0x148cbbed8);
+      givenName = givenName + 0x130;
+    } while ((longlong)givenName < 0x148cbbed8);
   }
   s_CL_UI_ClientModel_HasChanges = false;
   s_CL_UI_ClientModel_UsedStates = 0;
@@ -181,7 +182,7 @@ void __cdecl CL_UI_ClientModel_Update(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl CL_UI_ClientModel_GetUIClientModelStateIndex(uint param_1)
+uint __cdecl CL_UI_ClientModel_GetUIClientModelStateIndex(uint clientModelIndex)
 
 {
   uint uVar1;
@@ -192,7 +193,7 @@ uint __cdecl CL_UI_ClientModel_GetUIClientModelStateIndex(uint param_1)
   piVar2 = &s_CL_UI_ClientModel_State[0].clientModelIndex;
   uVar3 = 0;
   do {
-    if (*piVar2 == param_1) {
+    if (*piVar2 == clientModelIndex) {
       if (uVar3 != 0xffffffff) {
         return uVar3;
       }
@@ -202,7 +203,7 @@ uint __cdecl CL_UI_ClientModel_GetUIClientModelStateIndex(uint param_1)
     piVar2 = piVar2 + 0x4c;
   } while ((longlong)piVar2 < 0x148cbbed4);
   s_CL_UI_ClientModel_HasChanges = true;
-  s_CL_UI_ClientModel_State[s_CL_UI_ClientModel_UsedStates].clientModelIndex = param_1;
+  s_CL_UI_ClientModel_State[s_CL_UI_ClientModel_UsedStates].clientModelIndex = clientModelIndex;
   s_CL_UI_ClientModel_State[s_CL_UI_ClientModel_UsedStates].hasChanges = true;
   s_CL_UI_ClientModel_UsedStates = s_CL_UI_ClientModel_UsedStates + 1;
   if (s_CL_UI_ClientModel_UsedStates < 0x10) {
@@ -222,13 +223,13 @@ uint __cdecl CL_UI_ClientModel_GetUIClientModelStateIndex(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CL_UI_ClientModel_SetClientModel(uint param_1,char *param_2)
+void __cdecl CL_UI_ClientModel_SetClientModel(uint clientModelIndex,char *modelName)
 
 {
   uint uVar1;
   
-  uVar1 = CL_UI_ClientModel_GetUIClientModelStateIndex(param_1);
-  Core_strncpy(s_CL_UI_ClientModel_State[uVar1].modelName,0x100,param_2,0x100);
+  uVar1 = CL_UI_ClientModel_GetUIClientModelStateIndex(clientModelIndex);
+  Core_strncpy(s_CL_UI_ClientModel_State[uVar1].modelName,0x100,modelName,0x100);
   return;
 }
 
@@ -239,15 +240,16 @@ void __cdecl CL_UI_ClientModel_SetClientModel(uint param_1,char *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CL_UI_ClientModel_SetClientModelPatchOrigin(uint param_1,uint param_2,scr_string_t param_3)
+CL_UI_ClientModel_SetClientModelPatchOrigin
+          (uint attachToClientModelIndex,uint clientModelIndex,scr_string_t tagNameScr)
 
 {
   uint uVar1;
   
-  uVar1 = CL_UI_ClientModel_GetUIClientModelStateIndex(param_2);
-  s_CL_UI_ClientModel_State[uVar1].attachToClientModelIndex = param_1;
-  s_CL_UI_ClientModel_State[uVar1].tagNameScr = param_3;
-  s_CL_UI_ClientModel_State[uVar1].clientModelIndex = param_2;
+  uVar1 = CL_UI_ClientModel_GetUIClientModelStateIndex(clientModelIndex);
+  s_CL_UI_ClientModel_State[uVar1].attachToClientModelIndex = attachToClientModelIndex;
+  s_CL_UI_ClientModel_State[uVar1].tagNameScr = tagNameScr;
+  s_CL_UI_ClientModel_State[uVar1].clientModelIndex = clientModelIndex;
   return;
 }
 
@@ -259,28 +261,28 @@ CL_UI_ClientModel_SetClientModelPatchOrigin(uint param_1,uint param_2,scr_string
 
 void __cdecl
 CL_UI_ClientModel_SetClientModelAnimation
-          (uint param_1,scr_string_t param_2,XAnimParts *param_3,scr_anim_t param_4,
-          scr_animtree_t param_5)
+          (uint clientModelIndex,scr_string_t animationTreeSCR,XAnimParts *animParts,
+          scr_anim_t animIndex,scr_animtree_t scrAnimTree)
 
 {
   uint uVar1;
   
-  uVar1 = CL_UI_ClientModel_GetUIClientModelStateIndex(param_1);
-  s_CL_UI_ClientModel_State[uVar1].animationTreeSCR = param_2;
-  s_CL_UI_ClientModel_State[uVar1].animParts = param_3;
-  s_CL_UI_ClientModel_State[uVar1].animIndex.field0_0x0 = param_4.field0_0x0;
-  s_CL_UI_ClientModel_State[uVar1].clientModelIndex = param_1;
-  s_CL_UI_ClientModel_State[uVar1].scrAnimTree.anims = param_5.anims;
+  uVar1 = CL_UI_ClientModel_GetUIClientModelStateIndex(clientModelIndex);
+  s_CL_UI_ClientModel_State[uVar1].animationTreeSCR = animationTreeSCR;
+  s_CL_UI_ClientModel_State[uVar1].animParts = animParts;
+  s_CL_UI_ClientModel_State[uVar1].animIndex.field0_0x0 = animIndex.field0_0x0;
+  s_CL_UI_ClientModel_State[uVar1].clientModelIndex = clientModelIndex;
+  s_CL_UI_ClientModel_State[uVar1].scrAnimTree.anims = scrAnimTree.anims;
   return;
 }
 
 
 // 14043FDD0  Core_strncpy<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:357)
 
-void __cdecl Core_strncpy<256>(char (*param_1) [256],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy<256>(char (*dest) [256],char *src,ulong64 count)
 
 {
-  Core_strncpy(*param_1,0x100,param_2,param_3);
+  Core_strncpy(*dest,0x100,src,count);
   return;
 }
 

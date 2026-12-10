@@ -11,8 +11,8 @@
 
 void __cdecl
 hknpSpringForceUtil::applySpringForce
-          (hknpWorld *param_1,hknpBodyId param_2,hkVector4f *param_3,hkVector4f *param_4,
-          SpringProperties *param_5)
+          (hknpWorld *world,hknpBodyId bodyId,hkVector4f *springAttachLocalPosition,
+          hkVector4f *springWorldTargetPosition,SpringProperties *springProperties)
 
 {
   __m128 _Var1;
@@ -61,19 +61,18 @@ hknpSpringForceUtil::applySpringForce
   ulonglong local_78;
   undefined1 auVar25 [64];
   
-  if (param_1 != (hknpWorld *)0x0) {
+  if (world != (hknpWorld *)0x0) {
     local_78 = __security_cookie ^ (ulonglong)auStack_118;
-    iVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x58))(&param_1->field_0x20);
+    iVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x58))(&world->field_0x20);
     if ((iVar2 != 0) &&
-       (pfVar3 = (float *)(**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                                    (&param_1->field_0x20,param_2.m_serialAndIndex),
+       (pfVar3 = (float *)(**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                                    (&world->field_0x20,bodyId.m_serialAndIndex),
        ((uint)pfVar3[0x11] & 1) == 0)) {
-      (**(code **)(*(longlong *)&param_1->field_0x18 + 0x140))
-                (&param_1->field_0x18,param_2.m_serialAndIndex,0);
+      (**(code **)(*(longlong *)&world->field_0x18 + 0x140))
+                (&world->field_0x18,bodyId.m_serialAndIndex,0);
       this = (hknpMotion *)
-             (**(code **)(*(longlong *)&param_1->field_0x20 + 200))
-                       (&param_1->field_0x20,pfVar3[0x10]);
-      _Var1 = param_3->m_quad;
+             (**(code **)(*(longlong *)&world->field_0x20 + 200))(&world->field_0x20,pfVar3[0x10]);
+      _Var1 = springAttachLocalPosition->m_quad;
       auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
       auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
       auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -89,26 +88,27 @@ hknpSpringForceUtil::applySpringForce
       local_c8._12_4_ =
            auVar5._12_4_ * pfVar3[7] + auVar7._12_4_ * pfVar3[3] + auVar4._12_4_ * pfVar3[0xb] +
            pfVar3[0xf];
-      auVar5 = vsubps_avx((undefined1  [16])local_c8,(undefined1  [16])param_4->m_quad);
+      auVar5 = vsubps_avx((undefined1  [16])local_c8,
+                          (undefined1  [16])springWorldTargetPosition->m_quad);
       auVar15 = ZEXT1664(auVar5);
       hknpMotion::getPointVelocity(this,(hkVector4f *)&local_c8,(hkVector4f *)&local_e8);
       auVar24._0_12_ = ZEXT812(0);
       auVar24._12_4_ = 0;
       auVar25 = ZEXT1664(auVar24);
       auVar20 = ZEXT1664((undefined1  [16])0x0);
-      fVar23 = param_5->m_elasticity;
-      fVar13 = param_5->m_damping;
+      fVar23 = springProperties->m_elasticity;
+      fVar13 = springProperties->m_damping;
       auVar14._0_4_ =
-           fVar23 * (param_1->m_solverInfo).m_invDeltaTime.m_real.m128_f32[0] * auVar15._0_4_ +
+           fVar23 * (world->m_solverInfo).m_invDeltaTime.m_real.m128_f32[0] * auVar15._0_4_ +
            fVar13 * local_e8.m128_f32[0];
       auVar14._4_4_ =
-           fVar23 * (param_1->m_solverInfo).m_invDeltaTime.m_real.m128_f32[1] * auVar15._4_4_ +
+           fVar23 * (world->m_solverInfo).m_invDeltaTime.m_real.m128_f32[1] * auVar15._4_4_ +
            fVar13 * local_e8.m128_f32[1];
       auVar14._8_4_ =
-           fVar23 * (param_1->m_solverInfo).m_invDeltaTime.m_real.m128_f32[2] * auVar15._8_4_ +
+           fVar23 * (world->m_solverInfo).m_invDeltaTime.m_real.m128_f32[2] * auVar15._8_4_ +
            fVar13 * local_e8.m128_f32[2];
       auVar14._12_4_ =
-           fVar23 * (param_1->m_solverInfo).m_invDeltaTime.m_real.m128_f32[3] * auVar15._12_4_ +
+           fVar23 * (world->m_solverInfo).m_invDeltaTime.m_real.m128_f32[3] * auVar15._12_4_ +
            fVar13 * local_e8.m128_f32[3];
       auVar15 = ZEXT1664(auVar14);
       auVar5._8_8_ = 0;
@@ -132,8 +132,8 @@ hknpSpringForceUtil::applySpringForce
       if ((auVar5 & ~auVar7) == (undefined1  [16])0x0) {
         local_e8.m128_f32 =
              (float  [4])vsubps_avx((this->m_linearVelocityAndSpeedLimit).m_quad,auVar14);
-        (**(code **)(*(longlong *)&param_1->field_0x18 + 0xa0))
-                  (&param_1->field_0x18,param_2.m_serialAndIndex,&local_e8,0);
+        (**(code **)(*(longlong *)&world->field_0x18 + 0xa0))
+                  (&world->field_0x18,bodyId.m_serialAndIndex,&local_e8,0);
       }
       else {
         hknpMotion::buildEffMassMatrixAt
@@ -169,15 +169,15 @@ hknpSpringForceUtil::applySpringForce
           auVar8._12_4_ = auVar7._12_4_ * auVar5._12_4_;
           auVar5 = vcmpps_avx(auVar5,auVar4,0);
           auVar6 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar8);
-          fVar23 = param_5->m_maxAcceleration;
+          fVar23 = springProperties->m_maxAcceleration;
           fVar19 = (float)(~auVar5._0_4_ & (uint)(auVar6._0_4_ * auVar7._0_4_)) *
-                   (param_1->m_solverInfo).m_deltaTime.m_real.m128_f32[0] * fVar23;
+                   (world->m_solverInfo).m_deltaTime.m_real.m128_f32[0] * fVar23;
           fVar21 = (float)(~auVar5._4_4_ & (uint)(auVar6._4_4_ * auVar7._4_4_)) *
-                   (param_1->m_solverInfo).m_deltaTime.m_real.m128_f32[1] * fVar23;
+                   (world->m_solverInfo).m_deltaTime.m_real.m128_f32[1] * fVar23;
           fVar22 = (float)(~auVar5._8_4_ & (uint)(auVar6._8_4_ * auVar7._8_4_)) *
-                   (param_1->m_solverInfo).m_deltaTime.m_real.m128_f32[2] * fVar23;
+                   (world->m_solverInfo).m_deltaTime.m_real.m128_f32[2] * fVar23;
           fVar23 = (float)(~auVar5._12_4_ & (uint)(auVar6._12_4_ * auVar7._12_4_)) *
-                   (param_1->m_solverInfo).m_deltaTime.m_real.m128_f32[3] * fVar23;
+                   (world->m_solverInfo).m_deltaTime.m_real.m128_f32[3] * fVar23;
           auVar6 = vdpps_avx((undefined1  [16])local_e8,(undefined1  [16])local_e8,0x7f);
           auVar10 = vrsqrtps_avx(auVar6);
           auVar5 = vcmpps_avx(auVar6,auVar4,2);
@@ -194,7 +194,7 @@ hknpSpringForceUtil::applySpringForce
           auVar11._4_4_ = fVar16 * auVar6._4_4_ * fVar16;
           auVar11._8_4_ = fVar17 * auVar6._8_4_ * fVar17;
           auVar11._12_4_ = fVar18 * auVar6._12_4_ * fVar18;
-          fVar13 = param_5->m_velocityGain;
+          fVar13 = springProperties->m_velocityGain;
           auVar4 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar11);
           auVar9._0_4_ = (float)(~auVar5._0_4_ & (uint)(auVar4._0_4_ * fVar12 * (float)0x3f000000))
                          * fVar19 * local_e8.m128_f32[0];
@@ -219,12 +219,12 @@ hknpSpringForceUtil::applySpringForce
           local_d8.m128_f32[2] = fVar12 * local_d8.m128_f32[2];
           local_d8.m128_f32[3] = fVar16 * local_d8.m128_f32[3];
           local_f8 = 0;
-          (**(code **)(*(longlong *)&param_1->field_0x18 + 0x98))
-                    (&param_1->field_0x18,param_2.m_serialAndIndex,&local_b8,&local_d8);
+          (**(code **)(*(longlong *)&world->field_0x18 + 0x98))
+                    (&world->field_0x18,bodyId.m_serialAndIndex,&local_b8,&local_d8);
         }
         local_f8 = 0;
-        (**(code **)(*(longlong *)&param_1->field_0x18 + 200))
-                  (&param_1->field_0x18,param_2.m_serialAndIndex,&local_e8,&local_c8);
+        (**(code **)(*(longlong *)&world->field_0x18 + 200))
+                  (&world->field_0x18,bodyId.m_serialAndIndex,&local_e8,&local_c8);
       }
     }
   }
@@ -258,23 +258,23 @@ hknpSpringForceUtil * __thiscall hknpSpringForceUtil::hknpSpringForceUtil(hknpSp
 
 bool __thiscall
 hknpSpringForceUtil::attachBody
-          (hknpSpringForceUtil *this,hknpWorld *param_1,hknpBodyId param_2,hkVector4f *param_3)
+          (hknpSpringForceUtil *this,hknpWorld *world,hknpBodyId bodyId,hkVector4f *localPosition)
 
 {
   ulong64 uVar1;
   int iVar2;
   longlong lVar3;
   
-  if (((param_1 != (hknpWorld *)0x0) &&
-      (iVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x58))
-                         (&param_1->field_0x20,param_2.m_serialAndIndex), iVar2 != 0)) &&
-     (lVar3 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x68))
-                        (&param_1->field_0x20,param_2.m_serialAndIndex),
+  if (((world != (hknpWorld *)0x0) &&
+      (iVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x58))
+                         (&world->field_0x20,bodyId.m_serialAndIndex), iVar2 != 0)) &&
+     (lVar3 = (**(code **)(*(longlong *)&world->field_0x20 + 0x68))
+                        (&world->field_0x20,bodyId.m_serialAndIndex),
      (*(byte *)(lVar3 + 0x44) & 1) == 0)) {
-    this->m_world = param_1;
-    (this->m_bodyId).m_serialAndIndex = param_2.m_serialAndIndex;
-    uVar1 = (param_3->m_quad).m128_u64[1];
-    (this->m_pointOnBody).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+    this->m_world = world;
+    (this->m_bodyId).m_serialAndIndex = bodyId.m_serialAndIndex;
+    uVar1 = (localPosition->m_quad).m128_u64[1];
+    (this->m_pointOnBody).m_quad.m128_u64[0] = (localPosition->m_quad).m128_u64[0];
     (this->m_pointOnBody).m_quad.m128_u64[1] = uVar1;
     return true;
   }
@@ -315,34 +315,35 @@ void __thiscall hknpSpringForceUtil::apply(hknpSpringForceUtil *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpSpringForceUtil::getEndPoints(hknpSpringForceUtil *this,hkVector4f *param_1,hkVector4f *param_2)
+hknpSpringForceUtil::getEndPoints
+          (hknpSpringForceUtil *this,hkVector4f *pointOnBody,hkVector4f *pointInWorld)
 
 {
   hknpWorld *phVar1;
   ulong64 uVar2;
   int iVar3;
-  hkTransformf *phVar4;
-  undefined1 *puVar5;
+  hkTransformf *a;
+  undefined1 *puVar4;
   
   phVar1 = this->m_world;
   if (phVar1 != (hknpWorld *)0x0) {
     iVar3 = (**(code **)(*(longlong *)&phVar1->field_0x20 + 0x58))
                       (&phVar1->field_0x20,(this->m_bodyId).m_serialAndIndex);
     if (iVar3 != 0) {
-      puVar5 = &this->m_world->field_0x20;
-      phVar4 = (hkTransformf *)
-               (**(code **)(*(longlong *)puVar5 + 0x80))(puVar5,(this->m_bodyId).m_serialAndIndex);
-      hkVector4f::setTransformedPos(param_1,phVar4,&this->m_pointOnBody);
+      puVar4 = &this->m_world->field_0x20;
+      a = (hkTransformf *)
+          (**(code **)(*(longlong *)puVar4 + 0x80))(puVar4,(this->m_bodyId).m_serialAndIndex);
+      hkVector4f::setTransformedPos(pointOnBody,a,&this->m_pointOnBody);
       goto LAB_14301fb9c;
     }
   }
   uVar2 = (this->m_pointInWorld).m_quad.m128_u64[1];
-  (param_1->m_quad).m128_u64[0] = (this->m_pointInWorld).m_quad.m128_u64[0];
-  (param_1->m_quad).m128_u64[1] = uVar2;
+  (pointOnBody->m_quad).m128_u64[0] = (this->m_pointInWorld).m_quad.m128_u64[0];
+  (pointOnBody->m_quad).m128_u64[1] = uVar2;
 LAB_14301fb9c:
   uVar2 = (this->m_pointInWorld).m_quad.m128_u64[1];
-  (param_2->m_quad).m128_u64[0] = (this->m_pointInWorld).m_quad.m128_u64[0];
-  (param_2->m_quad).m128_u64[1] = uVar2;
+  (pointInWorld->m_quad).m128_u64[0] = (this->m_pointInWorld).m_quad.m128_u64[0];
+  (pointInWorld->m_quad).m128_u64[1] = uVar2;
   return;
 }
 

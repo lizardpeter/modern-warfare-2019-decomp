@@ -57,7 +57,8 @@ bdObjectStoreUploadUserSummaryObjectResponse::getAuthorizationHeaderValue
 
 bool __thiscall
 bdObjectStoreUploadUserSummaryObjectResponse::deserialize
-          (bdObjectStoreUploadUserSummaryObjectResponse *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreUploadUserSummaryObjectResponse *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   char *_Dst;
@@ -89,7 +90,7 @@ bdObjectStoreUploadUserSummaryObjectResponse::deserialize
     bdObjectStoreHTTPHeader::bdObjectStoreHTTPHeader((bdObjectStoreHTTPHeader *)auStack_11968);
     if ((bVar2 == false) ||
        (bVar2 = bdStructBufferDeserializer::readObject
-                          (param_1,1,(bdStructBufferSerializable *)auStack_11968), !bVar2)) {
+                          (deserializer,1,(bdStructBufferSerializable *)auStack_11968), !bVar2)) {
 LAB_1436e36b6:
       bVar2 = false;
       bStack_11978 = false;
@@ -97,7 +98,7 @@ LAB_1436e36b6:
     else {
       bVar2 = true;
       bStack_11978 = true;
-      bVar3 = bdStructBufferDeserializer::getLastReadResult(param_1);
+      bVar3 = bdStructBufferDeserializer::getLastReadResult(deserializer);
       if (bVar3 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar1 = true;
       }
@@ -206,7 +207,7 @@ bdObjectStoreUploadUserSummaryObjectResponse::getUploadURL
 
 bool __thiscall
 bdObjectStoreUploadUserSummaryObjectResponse::serialize
-          (bdObjectStoreUploadUserSummaryObjectResponse *this,bdStructBufferSerializer *param_1)
+          (bdObjectStoreUploadUserSummaryObjectResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

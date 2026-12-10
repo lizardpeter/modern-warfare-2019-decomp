@@ -21,17 +21,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UI_ShowKeyboard(int param_1,char *param_2,char *param_3,int param_4,bool param_5,bool param_6,
-               bool param_7,UI_KEYBOARD_TYPE param_8,
-               _func___cdecl_void_LocalClientNum_t_UI_KEYBOARD_RESULT_char_ptr *param_9,
-               bool param_10,bool param_11)
+UI_ShowKeyboard(int controllerIndex,char *title,char *defaultText,int maxlen,bool verifyString,
+               bool checkProfanity,bool allowEmpty,UI_KEYBOARD_TYPE type,
+               _func___cdecl_void_LocalClientNum_t_UI_KEYBOARD_RESULT_char_ptr *callback,
+               bool openAsModal,bool useAutoAlign)
 
 {
-  s_UIKeyboard.callback = param_9;
-  s_UIKeyboard.verifyString = param_5;
-  s_UIKeyboard.checkProfanity = param_6;
-  s_UIKeyboard.allowEmpty = param_7;
-  UI_ShowKeyboard_Impl(param_1,param_2,param_3,param_4,param_8,param_10,param_11);
+  s_UIKeyboard.callback = callback;
+  s_UIKeyboard.verifyString = verifyString;
+  s_UIKeyboard.checkProfanity = checkProfanity;
+  s_UIKeyboard.allowEmpty = allowEmpty;
+  UI_ShowKeyboard_Impl(controllerIndex,title,defaultText,maxlen,type,openAsModal,useAutoAlign);
   return;
 }
 
@@ -44,18 +44,18 @@ UI_ShowKeyboard(int param_1,char *param_2,char *param_3,int param_4,bool param_5
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_CallKeyboardCallback(LocalClientNum_t param_1,char *param_2)
+void __cdecl UI_CallKeyboardCallback(LocalClientNum_t localClientNum,char *resultString)
 
 {
   bool bVar1;
-  int iVar2;
-  UI_KEYBOARD_RESULT UVar3;
+  int controllerIndex;
+  UI_KEYBOARD_RESULT UVar2;
   undefined1 auStackY_148 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  UVar3 = UI_KEYBOARD_RESULT_OK;
+  UVar2 = UI_KEYBOARD_RESULT_OK;
   if (s_UIKeyboard.callback ==
       (_func___cdecl_void_LocalClientNum_t_UI_KEYBOARD_RESULT_char_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -63,33 +63,33 @@ void __cdecl UI_CallKeyboardCallback(LocalClientNum_t param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(s_UIKeyboard.callback)","%s");
   }
   memset(local_118,0,0x100);
-  if (param_2 != (char *)0x0) {
-    Core_strcpy(local_118,0x100,param_2);
-    if ((s_UIKeyboard.allowEmpty == false) && (*param_2 == '\0')) {
-      UVar3 = UI_KEYBOARD_RESULT_INVALID_STRING;
+  if (resultString != (char *)0x0) {
+    Core_strcpy(local_118,0x100,resultString);
+    if ((s_UIKeyboard.allowEmpty == false) && (*resultString == '\0')) {
+      UVar2 = UI_KEYBOARD_RESULT_INVALID_STRING;
       Com_SetErrorMessage("MENU/INVALID_EMPTY_STRING");
     }
     else {
       if (s_UIKeyboard.verifyString != false) {
-        bVar1 = UI_VerifyString(param_2,(wchar_t *)0x0);
+        bVar1 = UI_VerifyString(resultString,(wchar_t *)0x0);
         if (!bVar1) {
-          UVar3 = UI_KEYBOARD_RESULT_INVALID_STRING;
+          UVar2 = UI_KEYBOARD_RESULT_INVALID_STRING;
           Com_SetErrorMessage("MENU/INVALIDCHARS");
           goto LAB_14277ffae;
         }
       }
-      iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+      controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
       if (s_UIKeyboard.checkProfanity != false) {
-        bVar1 = ProfanityFilter_IsBadWord(iVar2,param_2);
-        UVar3 = UI_KEYBOARD_RESULT_OK;
+        bVar1 = ProfanityFilter_IsBadWord(controllerIndex,resultString);
+        UVar2 = UI_KEYBOARD_RESULT_OK;
         if (bVar1) {
-          UVar3 = UI_KEYBOARD_RESULT_PROFANITY;
+          UVar2 = UI_KEYBOARD_RESULT_PROFANITY;
         }
       }
     }
   }
 LAB_14277ffae:
-  (*s_UIKeyboard.callback)(param_1,UVar3,local_118);
+  (*s_UIKeyboard.callback)(localClientNum,UVar2,local_118);
   s_UIKeyboard.callback = (_func___cdecl_void_LocalClientNum_t_UI_KEYBOARD_RESULT_char_ptr *)0x0;
   return;
 }
@@ -100,7 +100,7 @@ LAB_14277ffae:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl UI_CallKeyboardCallbackCancelled(LocalClientNum_t param_1)
+void __cdecl UI_CallKeyboardCallbackCancelled(LocalClientNum_t localClientNum)
 
 {
   if (s_UIKeyboard.callback ==
@@ -109,7 +109,7 @@ void __cdecl UI_CallKeyboardCallbackCancelled(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_keyboard.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(s_UIKeyboard.callback)","%s");
   }
-  (*s_UIKeyboard.callback)(param_1,UI_KEYBOARD_RESULT_CANCELLED,(char *)0x0);
+  (*s_UIKeyboard.callback)(localClientNum,UI_KEYBOARD_RESULT_CANCELLED,(char *)0x0);
   s_UIKeyboard.callback = (_func___cdecl_void_LocalClientNum_t_UI_KEYBOARD_RESULT_char_ptr *)0x0;
   return;
 }

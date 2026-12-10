@@ -2,25 +2,25 @@
 
 // 1437BC120  mp_mod  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_mod.c:21)
 
-int __cdecl mp_mod(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_mod(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
   mp_int local_28;
   
-  iVar1 = mp_init_size(&local_28,param_2->used);
+  iVar1 = mp_init_size(&local_28,b->used);
   if (iVar1 == 0) {
-    iVar1 = mp_div(param_1,param_2,(mp_int *)0x0,&local_28);
+    iVar1 = mp_div(a,b,(mp_int *)0x0,&local_28);
     if (iVar1 != 0) {
       mp_clear(&local_28);
       return iVar1;
     }
-    if ((local_28.used == 0) || (local_28.sign == param_2->sign)) {
+    if ((local_28.used == 0) || (local_28.sign == b->sign)) {
       iVar1 = 0;
-      mp_exch(&local_28,param_3);
+      mp_exch(&local_28,c);
     }
     else {
-      iVar1 = mp_add(param_2,&local_28,param_3);
+      iVar1 = mp_add(b,&local_28,c);
     }
     mp_clear(&local_28);
   }

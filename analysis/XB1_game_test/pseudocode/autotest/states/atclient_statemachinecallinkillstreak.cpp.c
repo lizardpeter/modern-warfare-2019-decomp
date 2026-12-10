@@ -2340,16 +2340,16 @@ void __cdecl _dynamic_initializer_for__s_seqScramblerDrone__(void)
 
 bool __thiscall
 GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-TestFlagInternal(void *this,FlagMode param_1,uint param_2)
+TestFlagInternal(void *this,FlagMode modeValue,uint index)
 
 {
-  if (0x3f < param_2) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0x100,
                        ASSERT_TYPE_ASSERT,"(index < BIT_COUNT)","%s");
   }
-  return (*(uint *)((longlong)this + (ulonglong)(param_2 >> 5) * 4) &
-         param_1 << ((byte)param_2 & 0x1f)) != 0;
+  return (*(uint *)((longlong)this + (ulonglong)(index >> 5) * 4) &
+         modeValue << ((byte)index & 0x1f)) != 0;
 }
 
 
@@ -2432,29 +2432,29 @@ void __cdecl _dynamic_initializer_for__s_seqSupportBox__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineKillstreakEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineKillstreakEnter(LocalClientNum_t localClientNum)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
-  int iVar5;
-  int iVar6;
-  longlong lVar7;
+  char *text;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  int controllerIndex;
+  int iVar4;
+  longlong lVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinecallinkillstreak.cpp"
                        ,0x132,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((int)param_1 < cg_t::ms_allocatedCount) {
-    iVar3 = Sys_Milliseconds();
-    s_killstreakIndex[(int)param_1] = 0xffffffff;
-    if (s_previousKillstreakEndTime[(int)param_1] <= iVar3) {
-      if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((int)localClientNum < cg_t::ms_allocatedCount) {
+    iVar2 = Sys_Milliseconds();
+    s_killstreakIndex[(int)localClientNum] = 0xffffffff;
+    if (s_previousKillstreakEndTime[(int)localClientNum] <= iVar2) {
+      if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                            ASSERT_TYPE_ASSERT,
@@ -2462,7 +2462,7 @@ void __cdecl ATClient_StateMachineKillstreakEnter(LocalClientNum_t param_1)
                            "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                           );
       }
-      if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+      if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                            ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -2477,27 +2477,28 @@ void __cdecl ATClient_StateMachineKillstreakEnter(LocalClientNum_t param_1)
                            "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                           );
       }
-      if (((cg_t::ms_cgArray[(int)param_1]->predictedPlayerState).pm_type != 5) &&
-         (bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagInternal(&(cg_t::ms_cgArray[(int)param_1]->predictedPlayerState).
-                                      otherFlags,GameModeFlagValues::ms_mpValue,0x21), !bVar2)) {
-        uVar4 = I_irand(0,0x10);
-        iVar6 = 0;
-        if (0 < s_killstreaks[(int)uVar4].numCommands) {
-          lVar7 = 0;
+      if (((cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState).pm_type != 5) &&
+         (bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                  ::TestFlagInternal(&(cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState).
+                                      otherFlags,GameModeFlagValues::ms_mpValue,0x21), !bVar1)) {
+        uVar3 = I_irand(0,0x10);
+        iVar4 = 0;
+        if (0 < s_killstreaks[(int)uVar3].numCommands) {
+          lVar5 = 0;
           do {
-            pcVar1 = *(char **)(lVar7 + (longlong)s_killstreaks[(int)uVar4].commands);
-            iVar5 = CL_Mgr_GetControllerFromClient(param_1);
-            Cmd_ExecuteSingleCommand_Internal(param_1,iVar5,pcVar1,false);
-            iVar6 = iVar6 + 1;
-            lVar7 = lVar7 + 8;
-          } while (iVar6 < s_killstreaks[(int)uVar4].numCommands);
+            text = *(char **)(lVar5 + (longlong)s_killstreaks[(int)uVar3].commands);
+            controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+            Cmd_ExecuteSingleCommand_Internal(localClientNum,controllerIndex,text,false);
+            iVar4 = iVar4 + 1;
+            lVar5 = lVar5 + 8;
+          } while (iVar4 < s_killstreaks[(int)uVar3].numCommands);
         }
         CL_Input_AddAutomatedSequence
-                  (param_1,s_killstreaks[(int)uVar4].records,s_killstreaks[(int)uVar4].numRecords);
-        iVar6 = s_killstreaks[(int)uVar4].duration;
-        s_killstreakIndex[(int)param_1] = uVar4;
-        s_previousKillstreakEndTime[(int)param_1] = iVar6 + iVar3;
+                  (localClientNum,s_killstreaks[(int)uVar3].records,
+                   s_killstreaks[(int)uVar3].numRecords);
+        iVar4 = s_killstreaks[(int)uVar3].duration;
+        s_killstreakIndex[(int)localClientNum] = uVar3;
+        s_previousKillstreakEndTime[(int)localClientNum] = iVar4 + iVar2;
       }
     }
   }
@@ -2509,14 +2510,14 @@ void __cdecl ATClient_StateMachineKillstreakEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineKillstreakUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineKillstreakUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Input_AutomatedSequenceRunning(param_1);
+  bVar1 = CL_Input_AutomatedSequenceRunning(localClientNum);
   if (!bVar1) {
-    s_killstreakIndex[(int)param_1] = 0xffffffff;
+    s_killstreakIndex[(int)localClientNum] = 0xffffffff;
   }
   return;
 }
@@ -2526,11 +2527,12 @@ void __cdecl ATClient_StateMachineKillstreakUpdate(LocalClientNum_t param_1,int 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineKillstreakTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineKillstreakTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  if (s_killstreakIndex[(int)param_1] == 0xffffffff) {
-    *param_2 = 0;
+  if (s_killstreakIndex[(int)localClientNum] == 0xffffffff) {
+    *outNewState = 0;
     return true;
   }
   return false;

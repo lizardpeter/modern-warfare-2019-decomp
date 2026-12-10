@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141430CE0  MSG_ValuesAreEqualPost  (qcommon_mp/msg_mp.cpp:65)
 
-bool __cdecl MSG_ValuesAreEqualPost(void *param_1,void *param_2,int param_3,int param_4)
+bool __cdecl MSG_ValuesAreEqualPost(void *first,void *second,int bits,int size)
 
 {
   undefined1 auVar1 [16];
@@ -25,27 +25,27 @@ bool __cdecl MSG_ValuesAreEqualPost(void *param_1,void *param_2,int param_3,int 
   bool bVar4;
   undefined1 auVar5 [16];
   
-  if (param_1 == (void *)0x0) {
+  if (first == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(first)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (second == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"(second)","%s");
   }
-  switch(param_3) {
+  switch(bits) {
   case -0x73:
   case -0x72:
   case -0x71:
   case -0x56:
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)param_1 * 10.0 + 0.5)),1);
-    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)param_2 * 10.0 + 0.5)),1);
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)first * 10.0 + 0.5)),1);
+    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)second * 10.0 + 0.5)),1);
     bVar4 = (int)auVar1._0_4_ == (int)auVar5._0_4_;
     break;
   default:
-    uVar2 = (param_4 ^ param_4 >> 0x1f) - (param_4 >> 0x1f);
+    uVar2 = (size ^ size >> 0x1f) - (size >> 0x1f);
     if ((8 < uVar2) || ((0x116U >> (uVar2 & 0x1f) & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x97,
@@ -55,24 +55,24 @@ bool __cdecl MSG_ValuesAreEqualPost(void *param_1,void *param_2,int param_3,int 
     }
     goto LAB_14143101e;
   case -0x6d:
-    bVar4 = *(int *)param_1 == *(int *)param_2;
+    bVar4 = *(int *)first == *(int *)second;
     break;
   case -100:
   case -0x57:
   case -0x4f:
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)param_1 * 182.04445 + 0.5)),1);
-    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)param_2 * 182.04445 + 0.5)),1);
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)first * 182.04445 + 0.5)),1);
+    auVar5 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(*(float *)second * 182.04445 + 0.5)),1);
     bVar4 = (((int)auVar1._0_4_ ^ (int)auVar5._0_4_) & 0xffffU) == 0;
     break;
   case -0x62:
-    bVar4 = ((*(uint *)param_1 ^ *(uint *)param_2) & 0x3fffffff) == 0;
+    bVar4 = ((*(uint *)first ^ *(uint *)second) & 0x3fffffff) == 0;
     break;
   case -0x5f:
-    bVar4 = *(int *)param_1 / 100 == *(int *)param_2 / 100;
+    bVar4 = *(int *)first / 100 == *(int *)second / 100;
     break;
   case -0x5e:
-    if ((*(int *)((longlong)param_1 + 4) == *(int *)((longlong)param_2 + 4)) &&
-       (*(int *)param_1 == *(int *)param_2)) {
+    if ((*(int *)((longlong)first + 4) == *(int *)((longlong)second + 4)) &&
+       (*(int *)first == *(int *)second)) {
       return true;
     }
     goto LAB_14143101e;
@@ -84,31 +84,31 @@ bool __cdecl MSG_ValuesAreEqualPost(void *param_1,void *param_2,int param_3,int 
   case -0x51:
     auVar5._0_12_ = ZEXT812(0);
     auVar5._12_4_ = 0;
-    auVar1 = vroundss_avx(auVar5,ZEXT416((uint)(*(float *)param_2 + 0.5)),1);
-    auVar5 = vroundss_avx(auVar5,ZEXT416((uint)(*(float *)param_1 + 0.5)),1);
+    auVar1 = vroundss_avx(auVar5,ZEXT416((uint)(*(float *)second + 0.5)),1);
+    auVar5 = vroundss_avx(auVar5,ZEXT416((uint)(*(float *)first + 0.5)),1);
     bVar4 = (int)auVar5._0_4_ == (int)auVar1._0_4_;
     break;
   case -0x55:
-    if ((((*(char *)param_1 == *(char *)param_2) &&
-         (*(char *)((longlong)param_1 + 1) == *(char *)((longlong)param_2 + 1))) &&
-        (*(char *)((longlong)param_1 + 2) == *(char *)((longlong)param_2 + 2))) &&
-       (*(char *)((longlong)param_1 + 3) == *(char *)((longlong)param_2 + 3))) {
+    if ((((*(char *)first == *(char *)second) &&
+         (*(char *)((longlong)first + 1) == *(char *)((longlong)second + 1))) &&
+        (*(char *)((longlong)first + 2) == *(char *)((longlong)second + 2))) &&
+       (*(char *)((longlong)first + 3) == *(char *)((longlong)second + 3))) {
       return true;
     }
     goto LAB_14143101e;
   case -0x54:
-    bVar4 = ((*(uint *)param_1 ^ *(uint *)param_2) & 0x1fffffff) == 0;
+    bVar4 = ((*(uint *)first ^ *(uint *)second) & 0x1fffffff) == 0;
     break;
   case -0x41:
-    if ((((((*(float *)param_2 == *(float *)param_1) &&
-           (*(float *)((longlong)param_2 + 4) == *(float *)((longlong)param_1 + 4))) &&
-          (*(float *)((longlong)param_2 + 8) == *(float *)((longlong)param_1 + 8))) &&
-         ((*(float *)((longlong)param_2 + 0xc) == *(float *)((longlong)param_1 + 0xc) &&
-          (*(float *)((longlong)param_2 + 0x10) == *(float *)((longlong)param_1 + 0x10))))) &&
-        ((*(float *)((longlong)param_2 + 0x14) == *(float *)((longlong)param_1 + 0x14) &&
-         ((*(float *)((longlong)param_2 + 0x18) == *(float *)((longlong)param_1 + 0x18) &&
-          (*(float *)((longlong)param_2 + 0x1c) == *(float *)((longlong)param_1 + 0x1c))))))) &&
-       (*(float *)((longlong)param_2 + 0x20) == *(float *)((longlong)param_1 + 0x20))) {
+    if ((((((*(float *)second == *(float *)first) &&
+           (*(float *)((longlong)second + 4) == *(float *)((longlong)first + 4))) &&
+          (*(float *)((longlong)second + 8) == *(float *)((longlong)first + 8))) &&
+         ((*(float *)((longlong)second + 0xc) == *(float *)((longlong)first + 0xc) &&
+          (*(float *)((longlong)second + 0x10) == *(float *)((longlong)first + 0x10))))) &&
+        ((*(float *)((longlong)second + 0x14) == *(float *)((longlong)first + 0x14) &&
+         ((*(float *)((longlong)second + 0x18) == *(float *)((longlong)first + 0x18) &&
+          (*(float *)((longlong)second + 0x1c) == *(float *)((longlong)first + 0x1c))))))) &&
+       (*(float *)((longlong)second + 0x20) == *(float *)((longlong)first + 0x20))) {
       return true;
     }
 LAB_14143101e:
@@ -116,11 +116,11 @@ LAB_14143101e:
     break;
   case -0x2d:
     uVar2 = 0;
-    lVar3 = (longlong)param_2 - (longlong)param_1;
+    lVar3 = (longlong)second - (longlong)first;
     do {
-      if (*(int *)param_1 != *(int *)(lVar3 + (longlong)param_1)) goto LAB_14143101e;
+      if (*(int *)first != *(int *)(lVar3 + (longlong)first)) goto LAB_14143101e;
       uVar2 = uVar2 + 1;
-      param_1 = (void *)((longlong)param_1 + 4);
+      first = (void *)((longlong)first + 4);
     } while (uVar2 < 7);
     bVar4 = true;
   }
@@ -132,10 +132,10 @@ LAB_14143101e:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ClearLastReferencedEntity(msg_t *param_1)
+void __cdecl MSG_ClearLastReferencedEntity(msg_t *msg)
 
 {
-  param_1->lastEntityRef = -1;
+  msg->lastEntityRef = -1;
   return;
 }
 
@@ -144,34 +144,34 @@ void __cdecl MSG_ClearLastReferencedEntity(msg_t *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadDeltaTime(msg_t *param_1,int param_2)
+int __cdecl MSG_ReadDeltaTime(msg_t *msg,int timeBase)
 
 {
   int iVar1;
-  long64 lVar2;
+  long64 val;
   
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    lVar2 = MSG_ReadBits(param_1,8);
-    iVar1 = truncate_cast<int,__int64>(lVar2);
-    return param_2 - iVar1;
+    val = MSG_ReadBits(msg,8);
+    iVar1 = truncate_cast<int,__int64>(val);
+    return timeBase - iVar1;
   }
-  iVar1 = MSG_ReadLong(param_1);
+  iVar1 = MSG_ReadLong(msg);
   return iVar1;
 }
 
 
 // 1414252B0  I_log2Ceil  (universal/com_math.h:211)
 
-uint __cdecl I_log2Ceil(uint param_1)
+uint __cdecl I_log2Ceil(uint value)
 
 {
-  if (param_1 == 0) {
+  if (value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0xd4,
                        ASSERT_TYPE_ASSERT,"(value > 0)","%s");
   }
-  return 0x20 - LZCOUNT(param_1 - 1);
+  return 0x20 - LZCOUNT(value - 1);
 }
 
 
@@ -195,20 +195,20 @@ ushort __cdecl BgWeaponMap::GetRuntimeMapIndexBits(void)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-float __cdecl MSG_ReadOriginExpGolomb(int param_1,uint param_2,msg_t *param_3,float param_4)
+float __cdecl MSG_ReadOriginExpGolomb(int kBits,uint precisionBits,msg_t *msg,float oldValue)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = MSG_ReadSignedExpGolomb(param_3,param_1);
-  iVar2 = 1 << ((byte)param_2 & 0x1f);
+  iVar1 = MSG_ReadSignedExpGolomb(msg,kBits);
+  iVar2 = 1 << ((byte)precisionBits & 0x1f);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(( 1 << precisionBits ) != 0)","%s");
   }
-  return (float)iVar1 / (float)iVar2 + param_4;
+  return (float)iVar1 / (float)iVar2 + oldValue;
 }
 
 
@@ -216,70 +216,69 @@ float __cdecl MSG_ReadOriginExpGolomb(int param_1,uint param_2,msg_t *param_3,fl
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-float __cdecl MSG_ReadOriginFloat(int param_1,msg_t *param_2,float param_3)
+float __cdecl MSG_ReadOriginFloat(int bits,msg_t *msg,float oldValue)
 
 {
-  uint uVar1;
-  float fVar2;
+  uint precisionBits;
+  float fVar1;
   
-  if (((0x20 < param_1 + 0x72U) ||
-      ((0x180c00303U >> ((ulonglong)(param_1 + 0x72U) & 0x3f) & 1) == 0)) && (1 < param_1 + 0x27U))
-  {
+  if (((0x20 < bits + 0x72U) || ((0x180c00303U >> ((ulonglong)(bits + 0x72U) & 0x3f) & 1) == 0)) &&
+     (1 < bits + 0x27U)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,
                        "(bits == (-92) || bits == (-83) || bits == (-106) || bits == (-113) || bits == (-91) || bits == (-82) || bits == (-105) || bits == (-114) || bits == (-39) || bits == (-38))"
                        ,"%s");
   }
-  uVar1 = MSG_GetOriginExtraPrecisionBitsForField(param_1);
-  fVar2 = MSG_ReadOriginExpGolomb(4,uVar1,param_2,param_3);
-  return fVar2;
+  precisionBits = MSG_GetOriginExtraPrecisionBitsForField(bits);
+  fVar1 = MSG_ReadOriginExpGolomb(4,precisionBits,msg,oldValue);
+  return fVar1;
 }
 
 
 // 141426810  MSG_GetField  (qcommon/msg.h:357)
 
-long64 __cdecl MSG_GetField(void *param_1,int param_2)
+long64 __cdecl MSG_GetField(void *i,int size)
 
 {
-  switch(param_2) {
+  switch(size) {
   case 1:
-    return (ulonglong)*(byte *)param_1;
+    return (ulonglong)*(byte *)i;
   case 2:
-    return (ulonglong)*(ushort *)param_1;
+    return (ulonglong)*(ushort *)i;
   case 4:
-    return (ulonglong)*(uint *)param_1;
+    return (ulonglong)*(uint *)i;
   case -8:
   case 8:
-    return *(long64 *)param_1;
+    return *(long64 *)i;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0x172,
                        ASSERT_TYPE_ASSERT,"","unknown field size %d\n");
   case -4:
-    return (longlong)*(int *)param_1;
+    return (longlong)*(int *)i;
   case -2:
-    return (longlong)*(short *)param_1;
+    return (longlong)*(short *)i;
   case -1:
-    return (longlong)*(char *)param_1;
+    return (longlong)*(char *)i;
   }
 }
 
 
 // 141430A50  MSG_SetField  (qcommon/msg.h:375)
 
-void __cdecl MSG_SetField(void *param_1,int param_2,long64 param_3)
+void __cdecl MSG_SetField(void *i,int size,long64 value)
 
 {
   char cVar1;
   short sVar2;
   
-  cVar1 = (char)param_3;
-  sVar2 = (short)param_3;
-  switch(param_2) {
+  cVar1 = (char)value;
+  sVar2 = (short)value;
+  switch(size) {
   case 1:
-    *(char *)param_1 = cVar1;
-    if (param_3 != (param_3 & 0xffU)) {
+    *(char *)i = cVar1;
+    if (value != (value & 0xffU)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0x183,
                          ASSERT_TYPE_ASSERT,"(value == *static_cast<unsigned char*>(i))",
@@ -287,8 +286,8 @@ void __cdecl MSG_SetField(void *param_1,int param_2,long64 param_3)
     }
     break;
   case 2:
-    *(short *)param_1 = sVar2;
-    if (param_3 != (param_3 & 0xffffU)) {
+    *(short *)i = sVar2;
+    if (value != (value & 0xffffU)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0x181,
                          ASSERT_TYPE_ASSERT,"(value == *static_cast<unsigned short*>(i))",
@@ -297,7 +296,7 @@ void __cdecl MSG_SetField(void *param_1,int param_2,long64 param_3)
     break;
   case -8:
   case 8:
-    *(long64 *)param_1 = param_3;
+    *(long64 *)i = value;
     return;
   default:
                     /* WARNING: Subroutine does not return */
@@ -305,11 +304,11 @@ void __cdecl MSG_SetField(void *param_1,int param_2,long64 param_3)
                        ASSERT_TYPE_ASSERT,"","unknown field size %d\n");
   case -4:
   case 4:
-    *(int *)param_1 = (int)param_3;
+    *(int *)i = (int)value;
     return;
   case -2:
-    *(short *)param_1 = sVar2;
-    if ((param_3 != sVar2) && (param_3 != (param_3 & 0xffffU))) {
+    *(short *)i = sVar2;
+    if ((value != sVar2) && (value != (value & 0xffffU))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0x182,
                          ASSERT_TYPE_ASSERT,
@@ -318,8 +317,8 @@ void __cdecl MSG_SetField(void *param_1,int param_2,long64 param_3)
     }
     break;
   case -1:
-    *(char *)param_1 = cVar1;
-    if ((param_3 != cVar1) && (param_3 != (param_3 & 0xffU))) {
+    *(char *)i = cVar1;
+    if ((value != cVar1) && (value != (value & 0xffU))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0x184,
                          ASSERT_TYPE_ASSERT,
@@ -333,15 +332,15 @@ void __cdecl MSG_SetField(void *param_1,int param_2,long64 param_3)
 
 // 141425100  truncate_cast<short,__int64>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-short __cdecl truncate_cast<short,__int64>(long64 param_1)
+short __cdecl truncate_cast<short,__int64>(long64 val)
 
 {
-  if (0xffff < param_1 + 0x8000U) {
+  if (0xffff < val + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (short)param_1;
+  return (short)val;
 }
 
 
@@ -349,15 +348,15 @@ short __cdecl truncate_cast<short,__int64>(long64 param_1)
 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-entityType_s __cdecl truncate_cast<enum_entityType_s,__int64>(long64 param_1)
+entityType_s __cdecl truncate_cast<enum_entityType_s,__int64>(long64 val)
 
 {
-  if (0xffff < param_1 + 0x8000U) {
+  if (0xffff < val + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (entityType_s)param_1;
+  return (entityType_s)val;
 }
 
 
@@ -370,65 +369,65 @@ entityType_s __cdecl truncate_cast<enum_entityType_s,__int64>(long64 param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadEntityIndex(msg_t *param_1,int param_2)
+int __cdecl MSG_ReadEntityIndex(msg_t *msg,int indexBits)
 
 {
   int iVar1;
   long64 lVar2;
   
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    if (param_2 == 0xb) {
-      iVar1 = MSG_ReadBit(param_1);
+    if (indexBits == 0xb) {
+      iVar1 = MSG_ReadBit(msg);
       if (iVar1 == 0) {
         if ((msg_printEntityNums->current).enabled != false) {
           Com_Printf(0x19,"Entity num: %i bits (delta)\n");
         }
-        lVar2 = MSG_ReadBits(param_1,9);
+        lVar2 = MSG_ReadBits(msg,9);
         iVar1 = truncate_cast<int,__int64>(lVar2);
         if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1df,
                              ASSERT_TYPE_ASSERT,"( ( delta > 0 ) )","( delta ) = %i");
         }
-        param_1->lastEntityRef = param_1->lastEntityRef + iVar1;
+        msg->lastEntityRef = msg->lastEntityRef + iVar1;
         goto LAB_14142f888;
       }
     }
     if ((msg_printEntityNums->current).enabled != false) {
       Com_Printf(0x19,"Entity num: %i bits (full)\n");
     }
-    if (0x20 < param_2) {
+    if (0x20 < indexBits) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1e8,
                          ASSERT_TYPE_ASSERT,"(indexBits <= 32)","%s");
     }
-    lVar2 = MSG_ReadBits(param_1,param_2);
+    lVar2 = MSG_ReadBits(msg,indexBits);
     iVar1 = truncate_cast<int,__int64>(lVar2);
-    if (iVar1 <= param_1->lastEntityRef) {
+    if (iVar1 <= msg->lastEntityRef) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1ea,
                          ASSERT_TYPE_ASSERT,"(delta > msg->lastEntityRef)","%s\n\t%i <= %i");
     }
-    param_1->lastEntityRef = iVar1;
+    msg->lastEntityRef = iVar1;
   }
   else {
     if ((msg_printEntityNums->current).enabled != false) {
       Com_Printf(0x19,"Entity num: 1 bit (inc)\n");
     }
-    param_1->lastEntityRef = param_1->lastEntityRef + 1;
+    msg->lastEntityRef = msg->lastEntityRef + 1;
   }
 LAB_14142f888:
   if ((msg_printEntityNums->current).enabled != false) {
     Com_Printf(0x19,"Read entity num %i\n");
   }
-  if ((param_1->overflowed == 0) && (param_1->lastEntityRef < 0)) {
+  if ((msg->overflowed == 0) && (msg->lastEntityRef < 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"( ( msg->overflowed || msg->lastEntityRef >= 0 ) )",
                        "%s\n\t( msg->lastEntityRef ) = %i");
   }
-  return param_1->lastEntityRef;
+  return msg->lastEntityRef;
 }
 
 
@@ -436,23 +435,23 @@ LAB_14142f888:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadLastChangedField(msg_t *param_1,int param_2)
+int __cdecl MSG_ReadLastChangedField(msg_t *msg,int totalFields)
 
 {
-  uint uVar1;
-  int iVar2;
-  long64 lVar3;
+  uint width;
+  int iVar1;
+  long64 val;
   
-  uVar1 = GetMinBitCountForNum(param_2);
-  lVar3 = MSG_ReadBits(param_1,uVar1);
-  iVar2 = truncate_cast<int,__int64>(lVar3);
-  if (param_2 <= iVar2) {
+  width = GetMinBitCountForNum(totalFields);
+  val = MSG_ReadBits(msg,width);
+  iVar1 = truncate_cast<int,__int64>(val);
+  if (totalFields <= iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x208,
                        ASSERT_TYPE_ASSERT,"(lastChanged < totalFields)",
                        "%s\n\tlastChanged was %i, totalFields is %i\n");
   }
-  return iVar2;
+  return iVar1;
 }
 
 
@@ -460,30 +459,30 @@ int __cdecl MSG_ReadLastChangedField(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-long64 __cdecl MSG_ReadValueNoXor(msg_t *param_1,int param_2)
+long64 __cdecl MSG_ReadValueNoXor(msg_t *msg,int bits)
 
 {
   int iVar1;
   ulonglong uVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  uint width;
+  ulonglong uVar3;
   
-  if (param_2 < 0) {
+  if (bits < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x213,
                        ASSERT_TYPE_ASSERT,"(bits >= 0)","%s");
   }
-  uVar3 = param_2 & 7;
-  uVar4 = (ulonglong)uVar3;
-  if (uVar3 == 0) {
+  width = bits & 7;
+  uVar3 = (ulonglong)width;
+  if (width == 0) {
     uVar2 = 0;
   }
   else {
-    uVar2 = MSG_ReadBits(param_1,uVar3);
+    uVar2 = MSG_ReadBits(msg,width);
   }
-  for (; (longlong)uVar4 < (longlong)param_2; uVar4 = uVar4 + 8) {
-    iVar1 = MSG_ReadByte(param_1);
-    uVar2 = uVar2 | (longlong)iVar1 << ((byte)uVar4 & 0x3f);
+  for (; (longlong)uVar3 < (longlong)bits; uVar3 = uVar3 + 8) {
+    iVar1 = MSG_ReadByte(msg);
+    uVar2 = uVar2 | (longlong)iVar1 << ((byte)uVar3 & 0x3f);
   }
   return uVar2;
 }
@@ -493,38 +492,38 @@ long64 __cdecl MSG_ReadValueNoXor(msg_t *param_1,int param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-long64 __cdecl MSG_ReadValue(msg_t *param_1,void *param_2,int param_3,int param_4)
+long64 __cdecl MSG_ReadValue(msg_t *msg,void *fromF,int bits,int size)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   ulonglong uVar3;
-  int iVar4;
+  int bits_00;
   
-  iVar4 = param_3;
-  if (param_3 < 0) {
-    iVar4 = -param_3;
+  bits_00 = bits;
+  if (bits < 0) {
+    bits_00 = -bits;
   }
-  uVar1 = MSG_ReadValueNoXor(param_1,iVar4);
-  if (0x40 < iVar4) {
+  uVar1 = MSG_ReadValueNoXor(msg,bits_00);
+  if (0x40 < bits_00) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x23a,
                        ASSERT_TYPE_ASSERT,"( ( absbits <= bitCount ) )","%s\n\t( absbits ) = %i");
   }
-  if (iVar4 == 0x40) {
+  if (bits_00 == 0x40) {
     uVar3 = 0xffffffffffffffff;
   }
   else {
-    uVar3 = (1L << ((byte)iVar4 & 0x3f)) - 1;
+    uVar3 = (1L << ((byte)bits_00 & 0x3f)) - 1;
   }
-  if (0x40 < param_4) {
+  if (0x40 < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x241,
                        ASSERT_TYPE_ASSERT,"( ( size <= 64 ) )","%s\n\t( size ) = %i");
   }
-  uVar2 = MSG_GetField(param_2,param_4);
+  uVar2 = MSG_GetField(fromF,size);
   uVar1 = uVar1 ^ uVar2 & uVar3;
-  if ((param_3 < 0) && ((uVar1 >> ((ulonglong)(iVar4 - 1U & 0xff) & 0x3f) & 1) != 0)) {
+  if ((bits < 0) && ((uVar1 >> ((ulonglong)(bits_00 - 1U & 0xff) & 0x3f) & 1) != 0)) {
     uVar1 = uVar1 | ~uVar3;
   }
   return uVar1;
@@ -535,23 +534,23 @@ long64 __cdecl MSG_ReadValue(msg_t *param_1,void *param_2,int param_3,int param_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-short __cdecl MSG_ReadDeltaAngleShort(msg_t *param_1,short param_2)
+short __cdecl MSG_ReadDeltaAngleShort(msg_t *msg,short from)
 
 {
   int iVar1;
   long64 lVar2;
   
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 != 1) {
-    iVar1 = MSG_ReadShort(param_1);
+    iVar1 = MSG_ReadShort(msg);
     return (short)iVar1;
   }
-  iVar1 = MSG_ReadBit(param_1);
-  lVar2 = MSG_ReadBits(param_1,0xc);
+  iVar1 = MSG_ReadBit(msg);
+  lVar2 = MSG_ReadBits(msg,0xc);
   if (iVar1 == 1) {
-    return param_2 - (short)lVar2;
+    return from - (short)lVar2;
   }
-  return param_2 + (short)lVar2;
+  return from + (short)lVar2;
 }
 
 
@@ -559,7 +558,7 @@ short __cdecl MSG_ReadDeltaAngleShort(msg_t *param_1,short param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-float __cdecl MSG_ReadDeltaAngle(msg_t *param_1,float param_2)
+float __cdecl MSG_ReadDeltaAngle(msg_t *msg,float oldFloat)
 
 {
   short sVar1;
@@ -568,20 +567,20 @@ float __cdecl MSG_ReadDeltaAngle(msg_t *param_1,float param_2)
   uint uVar4;
   long64 lVar5;
   short sVar6;
-  char *pcVar7;
-  float fVar8;
+  char *expr;
+  float fVar7;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
   
   sVar6 = 1;
-  iVar2 = MSG_ReadBit(param_1);
-  iVar3 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
+  iVar3 = MSG_ReadBit(msg);
   if (iVar2 == 1) {
     if (iVar3 != 0) {
       sVar6 = -1;
     }
     uVar4 = GetMinBitCountForNum(7);
-    lVar5 = MSG_ReadBits(param_1,uVar4);
+    lVar5 = MSG_ReadBits(msg,uVar4);
     uVar4 = truncate_cast<int,__int64>(lVar5);
     if (6 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -592,37 +591,37 @@ float __cdecl MSG_ReadDeltaAngle(msg_t *param_1,float param_2)
     sVar1 = g_commonAngleDeltas[(int)uVar4];
     if (sVar1 == 0) {
       iVar2 = 0x2ac;
-      pcVar7 = "(delta)";
+      expr = "(delta)";
 LAB_141427765:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",iVar2,
-                         ASSERT_TYPE_ASSERT,pcVar7,"%s");
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   else {
     if (iVar3 == 0) {
-      fVar8 = MSG_ReadAngle16(param_1);
-      return fVar8;
+      fVar7 = MSG_ReadAngle16(msg);
+      return fVar7;
     }
-    iVar2 = MSG_ReadBit(param_1);
+    iVar2 = MSG_ReadBit(msg);
     if (iVar2 != 0) {
       sVar6 = -1;
     }
-    lVar5 = MSG_ReadBits(param_1,0xc);
+    lVar5 = MSG_ReadBits(msg,0xc);
     sVar1 = truncate_cast<short,__int64>(lVar5);
     if (sVar1 == 0) {
       iVar2 = 0x2c2;
-      pcVar7 = "(deltaAngle)";
+      expr = "(deltaAngle)";
       goto LAB_141427765;
     }
   }
-  auVar9._0_12_ = ZEXT812(0);
+  auVar8._0_12_ = ZEXT812(0);
+  auVar8._12_4_ = 0;
+  auVar9._4_8_ = SUB128(ZEXT812(0),4);
+  auVar9._0_4_ = oldFloat * 182.04445 + 0.5;
   auVar9._12_4_ = 0;
-  auVar10._4_8_ = SUB128(ZEXT812(0),4);
-  auVar10._0_4_ = param_2 * 182.04445 + 0.5;
-  auVar10._12_4_ = 0;
-  auVar9 = vroundss_avx(auVar9,auVar10,1);
-  return (float)(int)(short)(sVar6 * sVar1 + (short)(int)auVar9._0_4_) * 0.005493164;
+  auVar8 = vroundss_avx(auVar8,auVar9,1);
+  return (float)(int)(short)(sVar6 * sVar1 + (short)(int)auVar8._0_4_) * 0.005493164;
 }
 
 
@@ -630,42 +629,42 @@ LAB_141427765:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadFloatCase(msg_t *param_1,int *param_2,NetField *param_3,int param_4)
+int __cdecl MSG_ReadFloatCase(msg_t *msg,int *fromF,NetField *field,int print)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
-  long64 lVar4;
-  float fVar5;
+  long64 val;
+  float fVar4;
   
-  iVar1 = MSG_ReadBit(param_1);
-  iVar2 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
+  iVar2 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    fVar5 = (float)(iVar2 << 0x1f);
-    if (fVar5 != 0.0) {
+    fVar4 = (float)(iVar2 << 0x1f);
+    if (fVar4 != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x37f,
                          ASSERT_TYPE_ASSERT,"( *reinterpret_cast< float * >( toF ) == 0.0f )","%s");
     }
   }
   else if (iVar2 == 0) {
-    lVar4 = MSG_ReadBits(param_1,5);
-    iVar1 = truncate_cast<int,__int64>(lVar4);
-    iVar2 = MSG_ReadByte(param_1);
-    fVar5 = (float)(int)(((int)(float)*param_2 + 0x1000U ^ iVar1 + iVar2 * 0x20) - 0x1000);
-    if ((param_4 != 0) && (param_3 != (NetField *)0x0)) {
+    val = MSG_ReadBits(msg,5);
+    iVar1 = truncate_cast<int,__int64>(val);
+    iVar2 = MSG_ReadByte(msg);
+    fVar4 = (float)(int)(((int)(float)*fromF + 0x1000U ^ iVar1 + iVar2 * 0x20) - 0x1000);
+    if ((print != 0) && (field != (NetField *)0x0)) {
       Com_Printf(0x19,"%s:%i ");
     }
   }
   else {
-    uVar3 = MSG_ReadLong(param_1);
-    fVar5 = (float)(uVar3 ^ *param_2);
-    if ((param_4 != 0) && (param_3 != (NetField *)0x0)) {
+    uVar3 = MSG_ReadLong(msg);
+    fVar4 = (float)(uVar3 ^ *fromF);
+    if ((print != 0) && (field != (NetField *)0x0)) {
       Com_Printf(0x19,"%s:%f ");
     }
   }
-  return (int)fVar5;
+  return (int)fVar4;
 }
 
 
@@ -675,20 +674,20 @@ int __cdecl MSG_ReadFloatCase(msg_t *param_1,int *param_2,NetField *param_3,int 
 
 int __cdecl
 MSG_ReadFloatByRangeAndBits
-          (msg_t *param_1,int *param_2,float param_3,uint param_4,NetField *param_5,int param_6)
+          (msg_t *msg,int *fromF,float maxValue,uint bitCount,NetField *field,int print)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
-  long64 lVar4;
-  float fVar5;
+  long64 val;
+  float fVar4;
   
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    iVar1 = MSG_ReadBit(param_1);
-    fVar5 = (float)(iVar1 << 0x1f);
-    if (fVar5 != 0.0) {
+    iVar1 = MSG_ReadBit(msg);
+    fVar4 = (float)(iVar1 << 0x1f);
+    if (fVar4 != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x3cc,
                          ASSERT_TYPE_ASSERT,"( *reinterpret_cast<float *>( &value ) == 0.0f )","%s")
@@ -696,15 +695,15 @@ MSG_ReadFloatByRangeAndBits
     }
   }
   else {
-    lVar4 = MSG_ReadBits(param_1,param_4);
-    uVar2 = truncate_cast<int,__int64>(lVar4);
-    uVar3 = MSG_PackSignedFloat((float)*param_2,param_3,param_4);
-    fVar5 = MSG_UnpackSignedFloat(uVar3 ^ uVar2,param_3,param_4);
-    if ((param_6 != 0) && (param_5 != (NetField *)0x0)) {
+    val = MSG_ReadBits(msg,bitCount);
+    uVar2 = truncate_cast<int,__int64>(val);
+    uVar3 = MSG_PackSignedFloat((float)*fromF,maxValue,bitCount);
+    fVar4 = MSG_UnpackSignedFloat(uVar3 ^ uVar2,maxValue,bitCount);
+    if ((print != 0) && (field != (NetField *)0x0)) {
       Com_Printf(0x19,"%s%s:%f \n");
     }
   }
-  return (int)fVar5;
+  return (int)fVar4;
 }
 
 
@@ -712,83 +711,83 @@ MSG_ReadFloatByRangeAndBits
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadAnimData(msg_t *param_1,int *param_2,NetField *param_3,int param_4)
+int __cdecl MSG_ReadAnimData(msg_t *msg,int *fromF,NetField *field,int print)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  scr_string_t sVar4;
+  scr_string_t animsetName;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  scr_string_t sVar7;
-  long64 lVar8;
-  playerAnim_t pVar9;
+  scr_string_t stringValue;
+  long64 lVar6;
+  playerAnim_t pVar7;
   playerAnim_t local_res8 [2];
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",999,
                        ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  if (param_2 != (int *)0x0) {
-    if (param_3 == (NetField *)0x0) {
+  if (fromF != (int *)0x0) {
+    if (field == (NetField *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x3e9,
                          ASSERT_TYPE_ASSERT,"( field )","%s");
     }
-    iVar2 = MSG_ReadBit(param_1);
+    iVar2 = MSG_ReadBit(msg);
     if (iVar2 == 1) {
-      iVar2 = MSG_ReadBit(param_1);
+      iVar2 = MSG_ReadBit(msg);
       if (iVar2 == 1) {
-        lVar8 = MSG_ReadBits(param_1,6);
-        uVar3 = truncate_cast<unsigned_int,__int64>(lVar8);
+        lVar6 = MSG_ReadBits(msg,6);
+        uVar3 = truncate_cast<unsigned_int,__int64>(lVar6);
         uVar3 = (uVar3 & 0x3f) << 0x12;
       }
       else {
-        uVar3 = *param_2 & 0xfc0000;
+        uVar3 = *fromF & 0xfc0000;
       }
-      pVar9 = (playerAnim_t)(uVar3 | 1);
-      sVar4 = BG_AnimationState_GetAnimsetNameByIndex(uVar3 >> 0x12);
-      if (sVar4 == 0) {
+      pVar7 = (playerAnim_t)(uVar3 | 1);
+      animsetName = BG_AnimationState_GetAnimsetNameByIndex(uVar3 >> 0x12);
+      if (animsetName == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x3fe,
                            ASSERT_TYPE_ASSERT,"","Invalid animset at index %i");
       }
-      uVar3 = BG_Animset_GetNumStates(sVar4);
+      uVar3 = BG_Animset_GetNumStates(animsetName);
       if (uVar3 != 0) {
-        iVar2 = MSG_ReadBit(param_1);
+        iVar2 = MSG_ReadBit(msg);
         if (iVar2 == 1) {
-          uVar5 = GetMinBitCountForNum(uVar3);
-          lVar8 = MSG_ReadBits(param_1,uVar5);
-          uVar5 = truncate_cast<unsigned_int,__int64>(lVar8);
-          uVar5 = (uVar5 & 0x3ff) * 2;
+          uVar4 = GetMinBitCountForNum(uVar3);
+          lVar6 = MSG_ReadBits(msg,uVar4);
+          uVar4 = truncate_cast<unsigned_int,__int64>(lVar6);
+          uVar4 = (uVar4 & 0x3ff) * 2;
         }
         else {
-          uVar5 = *param_2 & 0x7fe;
+          uVar4 = *fromF & 0x7fe;
         }
-        if (uVar3 <= uVar5 >> 1) {
+        if (uVar3 <= uVar4 >> 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x412,
                              ASSERT_TYPE_ASSERT,"",
                              "toValue->animState %i >= animClass->stateMachine->stateCount %i");
         }
-        uVar3 = BG_Animset_GetNumEntriesForStateIndex(sVar4,uVar5 >> 1);
-        iVar2 = MSG_ReadBit(param_1);
+        uVar3 = BG_Animset_GetNumEntriesForStateIndex(animsetName,uVar4 >> 1);
+        iVar2 = MSG_ReadBit(msg);
         if (iVar2 == 1) {
-          uVar6 = GetMinBitCountForNum(uVar3);
-          lVar8 = MSG_ReadBits(param_1,uVar6);
-          uVar6 = truncate_cast<unsigned_int,__int64>(lVar8);
-          uVar6 = (uVar6 & 0x7f) << 0xb;
+          uVar5 = GetMinBitCountForNum(uVar3);
+          lVar6 = MSG_ReadBits(msg,uVar5);
+          uVar5 = truncate_cast<unsigned_int,__int64>(lVar6);
+          uVar5 = (uVar5 & 0x7f) << 0xb;
         }
         else {
-          uVar6 = *param_2 & 0x3f800;
+          uVar5 = *fromF & 0x3f800;
         }
-        pVar9 = (playerAnim_t)(uVar6 | uVar5 | (uint)pVar9);
-        if (uVar3 <= uVar6 >> 0xb) {
-          sVar7 = BG_Animset_GetStateNameFromIndex(sVar4,uVar5 >> 1);
-          SL_ConvertToString(sVar7);
-          SL_ConvertToString(sVar4);
+        pVar7 = (playerAnim_t)(uVar5 | uVar4 | (uint)pVar7);
+        if (uVar3 <= uVar5 >> 0xb) {
+          stringValue = BG_Animset_GetStateNameFromIndex(animsetName,uVar4 >> 1);
+          SL_ConvertToString(stringValue);
+          SL_ConvertToString(animsetName);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x426,
                              ASSERT_TYPE_ASSERT,"",
@@ -796,76 +795,76 @@ int __cdecl MSG_ReadAnimData(msg_t *param_1,int *param_2,NetField *param_3,int p
                             );
         }
       }
-      if (param_4 != 0) {
+      if (print != 0) {
         Com_Printf(0x19,"%s:%d,%d,%d,%d ");
       }
     }
     else {
       bVar1 = PlayerASM_IsEnabled();
-      iVar2 = MSG_ReadBit(param_1);
+      iVar2 = MSG_ReadBit(msg);
       if (bVar1) {
         if (iVar2 == 1) {
-          lVar8 = MSG_ReadBits(param_1,2);
-          uVar3 = truncate_cast<unsigned_int,__int64>(lVar8);
+          lVar6 = MSG_ReadBits(msg,2);
+          uVar3 = truncate_cast<unsigned_int,__int64>(lVar6);
           local_res8[0] = (playerAnim_t)((uVar3 & 3) * 2);
         }
         else {
-          local_res8[0] = (playerAnim_t)(*param_2 & 6);
+          local_res8[0] = (playerAnim_t)(*fromF & 6);
         }
-        iVar2 = MSG_ReadBit(param_1);
+        iVar2 = MSG_ReadBit(msg);
         if (iVar2 == 1) {
-          lVar8 = MSG_ReadBits(param_1,0xe);
-          uVar3 = truncate_cast<unsigned_int,__int64>(lVar8);
+          lVar6 = MSG_ReadBits(msg,0xe);
+          uVar3 = truncate_cast<unsigned_int,__int64>(lVar6);
         }
         else {
-          uVar3 = *(ushort *)((longlong)param_2 + 2) & 0x2000 | (uint)*param_2 >> 3 & 0x1fff;
+          uVar3 = *(ushort *)((longlong)fromF + 2) & 0x2000 | (uint)*fromF >> 3 & 0x1fff;
         }
         playerAnim_t::SetPrimaryAnim(local_res8,uVar3);
-        iVar2 = MSG_ReadBit(param_1);
+        iVar2 = MSG_ReadBit(msg);
         if (iVar2 == 1) {
-          lVar8 = MSG_ReadBits(param_1,0xe);
-          uVar3 = truncate_cast<unsigned_int,__int64>(lVar8);
+          lVar6 = MSG_ReadBits(msg,0xe);
+          uVar3 = truncate_cast<unsigned_int,__int64>(lVar6);
         }
         else {
-          uVar3 = ((uint)*param_2 >> 1 & 0x20000000 | *param_2 & 0x1fff0000U) >> 0x10;
+          uVar3 = ((uint)*fromF >> 1 & 0x20000000 | *fromF & 0x1fff0000U) >> 0x10;
         }
         playerAnim_t::SetSecondaryAnim(local_res8,uVar3);
-        pVar9 = local_res8[0];
+        pVar7 = local_res8[0];
       }
       else {
         if (iVar2 == 1) {
-          lVar8 = MSG_ReadBits(param_1,2);
-          uVar3 = truncate_cast<unsigned_int,__int64>(lVar8);
+          lVar6 = MSG_ReadBits(msg,2);
+          uVar3 = truncate_cast<unsigned_int,__int64>(lVar6);
           uVar3 = (uVar3 & 3) * 2;
         }
         else {
-          uVar3 = *param_2 & 6;
+          uVar3 = *fromF & 6;
         }
-        iVar2 = MSG_ReadBit(param_1);
+        iVar2 = MSG_ReadBit(msg);
         if (iVar2 == 1) {
-          lVar8 = MSG_ReadBits(param_1,0xc);
-          uVar5 = truncate_cast<unsigned_int,__int64>(lVar8);
-          uVar5 = (uVar5 & 0xfff) << 0xd;
+          lVar6 = MSG_ReadBits(msg,0xc);
+          uVar4 = truncate_cast<unsigned_int,__int64>(lVar6);
+          uVar4 = (uVar4 & 0xfff) << 0xd;
         }
         else {
-          uVar5 = *param_2 & 0x1ffe000;
+          uVar4 = *fromF & 0x1ffe000;
         }
-        iVar2 = MSG_ReadBit(param_1);
+        iVar2 = MSG_ReadBit(msg);
         if (iVar2 == 1) {
-          lVar8 = MSG_ReadBits(param_1,10);
-          uVar6 = truncate_cast<unsigned_int,__int64>(lVar8);
-          uVar6 = (uVar6 & 0x3ff) << 3;
+          lVar6 = MSG_ReadBits(msg,10);
+          uVar5 = truncate_cast<unsigned_int,__int64>(lVar6);
+          uVar5 = (uVar5 & 0x3ff) << 3;
         }
         else {
-          uVar6 = *param_2 & 0x1ff8;
+          uVar5 = *fromF & 0x1ff8;
         }
-        pVar9 = (playerAnim_t)(uVar6 | uVar3 | uVar5);
+        pVar7 = (playerAnim_t)(uVar5 | uVar3 | uVar4);
       }
-      if (param_4 != 0) {
+      if (print != 0) {
         Com_Printf(0x19,"%s:%d,%d,%d ");
       }
     }
-    return (int)pVar9;
+    return (int)pVar7;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",1000,
@@ -879,29 +878,29 @@ int __cdecl MSG_ReadAnimData(msg_t *param_1,int *param_2,NetField *param_3,int p
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+void __cdecl MSG_WriteDeltaClientBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint *puVar1;
   sbyte sVar2;
+  uint width;
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  longlong lVar7;
-  int *piVar8;
+  longlong lVar6;
+  int *piVar7;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4bc,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (key == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"(key != nullptr)","%s");
   }
-  if (param_4 == (void *)0x0) {
+  if (to == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4be,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
@@ -918,42 +917,42 @@ void __cdecl MSG_WriteDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param
                        "( clientBits ) <= ( ( sizeof( *array_counter( toClientBits->array ) ) + 0 ) * 32 )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  uVar3 = ComCharacterLimits::ms_gameData.m_clientCount & 0x1f;
-  uVar5 = ComCharacterLimits::ms_gameData.m_clientCount >> 5;
-  if (7 < uVar5) {
+  width = ComCharacterLimits::ms_gameData.m_clientCount & 0x1f;
+  uVar4 = ComCharacterLimits::ms_gameData.m_clientCount >> 5;
+  if (7 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4ca,
                        ASSERT_TYPE_ASSERT,
                        "(totalFullWords <= ( sizeof( *array_counter( toClientBits->array ) ) + 0 ))"
                        ,"%s");
   }
-  if ((6 < uVar5) && (uVar3 != 0)) {
+  if ((6 < uVar4) && (width != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4cb,
                        ASSERT_TYPE_ASSERT,
                        "(( totalFullWords < ( sizeof( *array_counter( toClientBits->array ) ) + 0 ) ) || ( partialBits == 0 ))"
                        ,"%s");
   }
-  uVar4 = 0;
+  uVar3 = 0;
   if (ComCharacterLimits::ms_gameData.m_clientCount >> 5 != 0) {
-    lVar7 = 0;
+    lVar6 = 0;
     do {
-      MSG_WriteLong(param_1,*(uint *)((longlong)param_4 + lVar7 * 4) ^ *param_2);
-      lVar7 = lVar7 + 1;
-      uVar4 = uVar5;
-    } while (lVar7 < (longlong)(ulonglong)uVar5);
+      MSG_WriteLong(msg,*(uint *)((longlong)to + lVar6 * 4) ^ *key);
+      lVar6 = lVar6 + 1;
+      uVar3 = uVar4;
+    } while (lVar6 < (longlong)(ulonglong)uVar4);
   }
-  if (uVar3 != 0) {
-    uVar5 = *param_2;
-    sVar2 = (sbyte)uVar3;
-    puVar1 = (uint *)((longlong)param_4 + (longlong)(int)uVar4 * 4);
-    uVar6 = (1 << sVar2) - 1;
-    if ((*puVar1 & ~(uVar6 << (0x20U - sVar2 & 0x1f))) != 0) {
+  if (width != 0) {
+    uVar4 = *key;
+    sVar2 = (sbyte)width;
+    puVar1 = (uint *)((longlong)to + (longlong)(int)uVar3 * 4);
+    uVar5 = (1 << sVar2) - 1;
+    if ((*puVar1 & ~(uVar5 << (0x20U - sVar2 & 0x1f))) != 0) {
       Com_PrintWarning(0x19,
                        "MSG_WriteDeltaClientBitsKey: Not enough bits written for ClientBits field\n"
                       );
     }
-    if (6 < uVar4) {
+    if (6 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4e3,
                          ASSERT_TYPE_ASSERT,
@@ -962,21 +961,20 @@ void __cdecl MSG_WriteDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param
                          "wordIndex doesn\'t index ARRAY_COUNT( toClientBits->array )\n\t%i not in [0, %i)"
                         );
     }
-    MSG_WriteBits(param_1,(ulonglong)(*puVar1 >> (0x20U - sVar2 & 0x3f) & uVar6 ^ uVar5 & uVar6),
-                  uVar3);
-    uVar4 = uVar4 + 1;
+    MSG_WriteBits(msg,(ulonglong)(*puVar1 >> (0x20U - sVar2 & 0x3f) & uVar5 ^ uVar4 & uVar5),width);
+    uVar3 = uVar3 + 1;
   }
-  if (uVar4 < 7) {
-    piVar8 = (int *)((longlong)param_4 + (longlong)(int)uVar4 * 4);
+  if (uVar3 < 7) {
+    piVar7 = (int *)((longlong)to + (longlong)(int)uVar3 * 4);
     do {
-      if (*piVar8 != 0) {
+      if (*piVar7 != 0) {
         Com_PrintWarning(0x19,
                          "MSG_WriteDeltaClientBitsKey: Not enough bits written for ClientBits field\n"
                         );
       }
-      uVar4 = uVar4 + 1;
-      piVar8 = piVar8 + 1;
-    } while (uVar4 < 7);
+      uVar3 = uVar3 + 1;
+      piVar7 = piVar7 + 1;
+    } while (uVar3 < 7);
   }
   return;
 }
@@ -988,29 +986,29 @@ void __cdecl MSG_WriteDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ReadDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param_3,void *param_4)
+void __cdecl MSG_ReadDeltaClientBitsKey(msg_t *msg,int *key,void *from,void *to)
 
 {
   uint uVar1;
   uint uVar2;
-  long64 lVar3;
+  long64 val;
+  uint uVar3;
+  uint width;
   uint uVar4;
-  uint uVar5;
-  uint uVar6;
-  longlong lVar7;
-  undefined4 *puVar8;
+  longlong lVar5;
+  undefined4 *puVar6;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4f9,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_2 == (int *)0x0) {
+  if (key == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4fa,
                        ASSERT_TYPE_ASSERT,"(key != nullptr)","%s");
   }
-  if (param_4 == (void *)0x0) {
+  if (to == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x4fb,
                        ASSERT_TYPE_ASSERT,"(to != nullptr)","%s");
@@ -1027,16 +1025,16 @@ void __cdecl MSG_ReadDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param_
                        "( clientBits ) <= ( ( sizeof( *array_counter( toClientBits->array ) ) + 0 ) * 32 )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  uVar5 = ComCharacterLimits::ms_gameData.m_clientCount & 0x1f;
-  uVar6 = ComCharacterLimits::ms_gameData.m_clientCount >> 5;
-  if (7 < uVar6) {
+  width = ComCharacterLimits::ms_gameData.m_clientCount & 0x1f;
+  uVar4 = ComCharacterLimits::ms_gameData.m_clientCount >> 5;
+  if (7 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x507,
                        ASSERT_TYPE_ASSERT,
                        "(totalFullWords <= ( sizeof( *array_counter( toClientBits->array ) ) + 0 ))"
                        ,"%s");
   }
-  if ((6 < uVar6) && (uVar5 != 0)) {
+  if ((6 < uVar4) && (width != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x508,
                        ASSERT_TYPE_ASSERT,
@@ -1045,17 +1043,17 @@ void __cdecl MSG_ReadDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param_
   }
   uVar1 = 0;
   if (ComCharacterLimits::ms_gameData.m_clientCount >> 5 != 0) {
-    lVar7 = 0;
+    lVar5 = 0;
     do {
-      uVar1 = MSG_ReadLong(param_1);
-      *(uint *)((longlong)param_4 + lVar7 * 4) = uVar1 ^ *param_2;
-      lVar7 = lVar7 + 1;
-      uVar1 = uVar6;
-    } while (lVar7 < (longlong)(ulonglong)uVar6);
+      uVar1 = MSG_ReadLong(msg);
+      *(uint *)((longlong)to + lVar5 * 4) = uVar1 ^ *key;
+      lVar5 = lVar5 + 1;
+      uVar1 = uVar4;
+    } while (lVar5 < (longlong)(ulonglong)uVar4);
   }
-  if (uVar5 != 0) {
-    uVar6 = *param_2;
-    uVar4 = (1 << (sbyte)uVar5) - 1;
+  if (width != 0) {
+    uVar4 = *key;
+    uVar3 = (1 << (sbyte)width) - 1;
     if (6 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x51a,
@@ -1065,18 +1063,18 @@ void __cdecl MSG_ReadDeltaClientBitsKey(msg_t *param_1,int *param_2,void *param_
                          "wordIndex doesn\'t index ARRAY_COUNT( toClientBits->array )\n\t%i not in [0, %i)"
                         );
     }
-    lVar3 = MSG_ReadBits(param_1,uVar5);
-    uVar2 = truncate_cast<int,__int64>(lVar3);
-    lVar7 = (longlong)(int)uVar1;
+    val = MSG_ReadBits(msg,width);
+    uVar2 = truncate_cast<int,__int64>(val);
+    lVar5 = (longlong)(int)uVar1;
     uVar1 = uVar1 + 1;
-    *(uint *)((longlong)param_4 + lVar7 * 4) =
-         ((uVar2 ^ uVar6 & uVar4) & uVar4) << (0x20U - (sbyte)uVar5 & 0x1f);
+    *(uint *)((longlong)to + lVar5 * 4) =
+         ((uVar2 ^ uVar4 & uVar3) & uVar3) << (0x20U - (sbyte)width & 0x1f);
   }
   if (uVar1 < 7) {
-    puVar8 = (undefined4 *)((longlong)param_4 + (longlong)(int)uVar1 * 4);
-    for (lVar7 = (longlong)(int)(7 - uVar1); lVar7 != 0; lVar7 = lVar7 + -1) {
-      *puVar8 = 0;
-      puVar8 = puVar8 + 1;
+    puVar6 = (undefined4 *)((longlong)to + (longlong)(int)uVar1 * 4);
+    for (lVar5 = (longlong)(int)(7 - uVar1); lVar5 != 0; lVar5 = lVar5 + -1) {
+      *puVar6 = 0;
+      puVar6 = puVar6 + 1;
     }
   }
   return;
@@ -1422,20 +1420,20 @@ LAB_1414263ae:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-long64 __cdecl MSG_ReadNetConstString(msg_t *param_1,NetConstStringType param_2)
+long64 __cdecl MSG_ReadNetConstString(msg_t *msg,NetConstStringType type)
 
 {
-  uint uVar1;
-  long64 lVar2;
+  uint bits;
+  long64 lVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x594,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  uVar1 = NetConstStrings_GetBitsNeededForType(param_2);
-  lVar2 = MSG_ReadValueNoXor(param_1,uVar1);
-  return lVar2;
+  bits = NetConstStrings_GetBitsNeededForType(type);
+  lVar1 = MSG_ReadValueNoXor(msg,bits);
+  return lVar1;
 }
 
 
@@ -1463,8 +1461,7 @@ long64 __cdecl MSG_ReadNetConstString(msg_t *param_1,NetConstStringType param_2)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-MSG_ReadDeltaField(msg_t *param_1,int param_2,void *param_3,void *param_4,NetField *param_5,
-                  int param_6,bool param_7)
+MSG_ReadDeltaField(msg_t *msg,int time,void *from,void *to,NetField *field,int print,bool xorValues)
 
 {
   bool bVar1;
@@ -1480,16 +1477,16 @@ MSG_ReadDeltaField(msg_t *param_1,int param_2,void *param_3,void *param_4,NetFie
   undefined1 uVar11;
   int iVar12;
   ulonglong uVar13;
-  tmat33_t<vec3_t> *ptVar14;
-  float *pfVar15;
-  undefined4 uVar16;
-  float fVar17;
+  tmat33_t<vec3_t> *axis;
+  float *fromF;
+  undefined4 uVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  float fVar22;
-  undefined1 auVar23 [64];
+  float fVar20;
+  undefined1 auVar21 [64];
   undefined1 auStackY_f8 [32];
   float fStack_a8;
   float local_a4;
@@ -1505,165 +1502,165 @@ MSG_ReadDeltaField(msg_t *param_1,int param_2,void *param_3,void *param_4,NetFie
   uVar5 = 0;
   local_98[0] = 0.0;
   local_98[1] = 0.0;
-  local_a4 = (float)param_2;
-  if (param_3 == (void *)0x0) {
+  local_a4 = (float)time;
+  if (from == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x5fa,
                        ASSERT_TYPE_ASSERT,"( from )","%s");
   }
   uVar11 = 0;
-  if (param_7) {
-    pfVar15 = (float *)((ulonglong)param_5->offset + (longlong)param_3);
+  if (xorValues) {
+    fromF = (float *)((ulonglong)field->offset + (longlong)from);
   }
   else {
-    pfVar15 = local_98;
+    fromF = local_98;
   }
-  ptVar14 = (tmat33_t<vec3_t> *)((ulonglong)param_5->offset + (longlong)param_4);
-  if (param_1->overflowed != 0) {
+  axis = (tmat33_t<vec3_t> *)((ulonglong)field->offset + (longlong)to);
+  if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x602,
                        ASSERT_TYPE_ASSERT,"( !msg->overflowed )","%s");
   }
-  iVar12 = (int)param_5->bits;
+  iVar12 = (int)field->bits;
   switch(iVar12) {
   case -0x73:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6e8,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    fVar17 = *pfVar15;
-    iVar12 = MSG_ReadBit(param_1);
+    fVar15 = *fromF;
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      lVar9 = MSG_ReadBits(param_1,8);
+      lVar9 = MSG_ReadBits(msg,8);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      fVar17 = (float)(iVar12 + -0x80) * 0.1 + fVar17;
+      fVar15 = (float)(iVar12 + -0x80) * 0.1 + fVar15;
     }
     else {
-      auVar19._0_12_ = ZEXT812(0);
-      auVar19._12_4_ = 0;
-      auVar21 = vroundss_avx(auVar19,ZEXT416((uint)(cls.mapCenter.v[2] + 0.5)),1);
-      auVar23 = ZEXT1664(auVar21);
-      lVar9 = MSG_ReadBits(param_1,0x15);
+      auVar17._0_12_ = ZEXT812(0);
+      auVar17._12_4_ = 0;
+      auVar19 = vroundss_avx(auVar17,ZEXT416((uint)(cls.mapCenter.v[2] + 0.5)),1);
+      auVar21 = ZEXT1664(auVar19);
+      lVar9 = MSG_ReadBits(msg,0x15);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      auVar21 = vcvtdq2ps_avx(ZEXT416(iVar12 - 0xffffa));
-      auVar18 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar23._0_4_));
-      fVar17 = auVar21._0_4_ * 0.1 + auVar18._0_4_;
+      auVar19 = vcvtdq2ps_avx(ZEXT416(iVar12 - 0xffffa));
+      auVar16 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar21._0_4_));
+      fVar15 = auVar19._0_4_ * 0.1 + auVar16._0_4_;
     }
-    *(float *)ptVar14 = fVar17;
-    if (param_6 == 0) {
+    *(float *)axis = fVar15;
+    if (print == 0) {
       return;
     }
     pcVar10 = "%s%s:%f \n";
     goto LAB_14142acf1;
   case -0x72:
   case -0x71:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6df,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    fVar17 = *pfVar15;
-    sVar4 = param_5->bits;
-    iVar12 = MSG_ReadBit(param_1);
+    fVar15 = *fromF;
+    sVar4 = field->bits;
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      lVar9 = MSG_ReadBits(param_1,8);
+      lVar9 = MSG_ReadBits(msg,8);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      fVar17 = (float)(iVar12 + -0x80) * 0.1 + fVar17;
+      fVar15 = (float)(iVar12 + -0x80) * 0.1 + fVar15;
     }
     else {
-      uVar16 = cls.mapCenter.v[0];
-      if ((sVar4 != -0x71) && (uVar16 = cls.mapCenter.v[1], sVar4 != -0x72)) {
+      uVar14 = cls.mapCenter.v[0];
+      if ((sVar4 != -0x71) && (uVar14 = cls.mapCenter.v[1], sVar4 != -0x72)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",400,
                            ASSERT_TYPE_ASSERT,"( bits == (-114) )","%s");
       }
-      auVar20._0_12_ = ZEXT812(0);
-      auVar20._12_4_ = 0;
-      auVar21 = vroundss_avx(auVar20,ZEXT416((uint)((float)uVar16 + 0.5)),1);
-      auVar21 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar21._0_4_));
-      auVar23 = ZEXT1664(auVar21);
-      lVar9 = MSG_ReadBits(param_1,0x15);
+      auVar18._0_12_ = ZEXT812(0);
+      auVar18._12_4_ = 0;
+      auVar19 = vroundss_avx(auVar18,ZEXT416((uint)((float)uVar14 + 0.5)),1);
+      auVar19 = vcvtdq2ps_avx(ZEXT416((uint)(int)auVar19._0_4_));
+      auVar21 = ZEXT1664(auVar19);
+      lVar9 = MSG_ReadBits(msg,0x15);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      auVar21 = vcvtdq2ps_avx(ZEXT416(iVar12 - 0xffffa));
-      fVar17 = auVar23._0_4_ + auVar21._0_4_ * 0.1;
+      auVar19 = vcvtdq2ps_avx(ZEXT416(iVar12 - 0xffffa));
+      fVar15 = auVar21._0_4_ + auVar19._0_4_ * 0.1;
     }
-    *(float *)ptVar14 = fVar17;
-    if (param_6 == 0) {
+    *(float *)axis = fVar15;
+    if (print == 0) {
       return;
     }
     pcVar10 = "%s%s:%f \n";
     goto LAB_14142acf1;
   case -0x70:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      lVar9 = MSG_ReadBits(param_1,6);
-      fVar17 = (float)truncate_cast<unsigned_int,__int64>(lVar9);
+      lVar9 = MSG_ReadBits(msg,6);
+      fVar15 = (float)truncate_cast<unsigned_int,__int64>(lVar9);
     }
     else {
-      fVar17 = *pfVar15;
+      fVar15 = *fromF;
     }
-    if (param_6 != 0) {
+    if (print != 0) {
       Com_Printf(0x19,"%s:%d ");
     }
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)(int)((uint)fVar17 & 0x3f));
+    MSG_SetField(axis,(int)field->size,(longlong)(int)((uint)fVar15 & 0x3f));
     break;
   case -0x6f:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6bb,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( BgWeaponHandle ))","%s")
       ;
     }
-    sVar4 = param_5->size;
+    sVar4 = field->size;
     uVar2 = BgWeaponMap::GetRuntimeMapIndexBits();
-    lVar9 = MSG_ReadValue(param_1,pfVar15,(uint)uVar2,(int)sVar4);
+    lVar9 = MSG_ReadValue(msg,fromF,(uint)uVar2,(int)sVar4);
     uVar5 = truncate_cast<unsigned_int,__int64>(lVar9);
-    *(uint *)ptVar14 = uVar5;
+    *(uint *)axis = uVar5;
     break;
   case -0x6e:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      lVar9 = MSG_ReadBits(param_1,6);
-      fVar17 = (float)truncate_cast<unsigned_int,__int64>(lVar9);
+      lVar9 = MSG_ReadBits(msg,6);
+      fVar15 = (float)truncate_cast<unsigned_int,__int64>(lVar9);
     }
     else {
-      fVar17 = *pfVar15;
+      fVar15 = *fromF;
     }
-    lVar9 = MSG_ReadBits(param_1,1);
+    lVar9 = MSG_ReadBits(msg,1);
     uVar5 = truncate_cast<unsigned_int,__int64>(lVar9);
-    lVar9 = MSG_ReadBits(param_1,2);
+    lVar9 = MSG_ReadBits(msg,2);
     uVar7 = truncate_cast<unsigned_int,__int64>(lVar9);
-    if (param_6 != 0) {
+    if (print != 0) {
       Com_Printf(0x19,"%s:%d ");
     }
-    MSG_SetField(ptVar14,(int)param_5->size,
-                 (longlong)(int)((uVar7 & 3) << 7 ^ (uVar5 & 1) << 6 ^ (uint)fVar17 & 0x3f));
+    MSG_SetField(axis,(int)field->size,
+                 (longlong)(int)((uVar7 & 3) << 7 ^ (uVar5 & 1) << 6 ^ (uint)fVar15 & 0x3f));
     break;
   case -0x6d:
-    if (param_5->size != 4) {
+    if (field->size != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x740,
                          ASSERT_TYPE_ASSERT,"(field->size == 4)","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 != 0) {
-      uVar5 = MSG_ReadLong(param_1);
-      uVar5 = (uint)*pfVar15 ^ uVar5;
+      uVar5 = MSG_ReadLong(msg);
+      uVar5 = (uint)*fromF ^ uVar5;
     }
-    *(uint *)ptVar14 = uVar5;
+    *(uint *)axis = uVar5;
     break;
   case -0x6c:
   case 0:
-    iVar12 = MSG_ReadFloatCase(param_1,(int *)pfVar15,param_5,param_6);
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+    iVar12 = MSG_ReadFloatCase(msg,(int *)fromF,field,print);
+    MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     break;
   case -0x6b:
-    iVar12 = MSG_ReadAnimData(param_1,(int *)pfVar15,param_5,param_6);
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+    iVar12 = MSG_ReadAnimData(msg,(int *)fromF,field,print);
+    MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     break;
   case -0x6a:
   case -0x69:
@@ -1671,107 +1668,107 @@ MSG_ReadDeltaField(msg_t *param_1,int param_2,void *param_3,void *param_4,NetFie
   case -0x27:
   case -0x26:
   case -0x25:
-    fVar17 = *pfVar15;
+    fVar15 = *fromF;
     uVar5 = MSG_GetOriginExtraPrecisionBitsForField(iVar12);
-    fVar22 = (float)(uint)(1 << ((byte)uVar5 & 0x1f));
-    auVar18._0_12_ = ZEXT812(0);
-    auVar18._12_4_ = 0;
-    auVar21 = vroundss_avx(auVar18,ZEXT416((uint)(fVar22 * fVar17 + 0.5)),1);
-    fVar22 = (float)(int)auVar21._0_4_ / fVar22;
-    local_a4 = fVar22;
-    iVar6 = MSG_ReadBit(param_1);
+    fVar20 = (float)(uint)(1 << ((byte)uVar5 & 0x1f));
+    auVar16._0_12_ = ZEXT812(0);
+    auVar16._12_4_ = 0;
+    auVar19 = vroundss_avx(auVar16,ZEXT416((uint)(fVar20 * fVar15 + 0.5)),1);
+    fVar20 = (float)(int)auVar19._0_4_ / fVar20;
+    local_a4 = fVar20;
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 == 0) {
       if ((iVar12 == -0x68) || (iVar12 == -0x25)) {
         uVar5 = MSG_GetOriginExtraPrecisionBitsForField(iVar12);
-        fStack_a8 = MSG_ReadOriginExpGolomb(2,uVar5,param_1,fVar22);
+        fStack_a8 = MSG_ReadOriginExpGolomb(2,uVar5,msg,fVar20);
       }
       else {
-        fStack_a8 = MSG_ReadOriginFloat(iVar12,param_1,fVar22);
+        fStack_a8 = MSG_ReadOriginFloat(iVar12,msg,fVar20);
       }
-      if (param_6 != 0) {
+      if (print != 0) {
         Com_Printf(0x19,"%s:%f ");
       }
     }
     else {
-      fStack_a8 = (float)MSG_ReadFloatCase(param_1,(int *)&local_a4,param_5,param_6);
+      fStack_a8 = (float)MSG_ReadFloatCase(msg,(int *)&local_a4,field,print);
     }
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)(int)fStack_a8);
+    MSG_SetField(axis,(int)field->size,(longlong)(int)fStack_a8);
     break;
   case -0x67:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      lVar9 = MSG_ReadBits(param_1,4);
-      MSG_SetField(ptVar14,(int)param_5->size,lVar9 * 0x32);
+      lVar9 = MSG_ReadBits(msg,4);
+      MSG_SetField(axis,(int)field->size,lVar9 * 0x32);
     }
     else {
-      lVar9 = MSG_ReadBits(param_1,0x10);
-      MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+      lVar9 = MSG_ReadBits(msg,0x10);
+      MSG_SetField(axis,(int)field->size,lVar9);
     }
     break;
   case -0x66:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      lVar9 = MSG_ReadBits(param_1,4);
-      MSG_SetField(ptVar14,(int)param_5->size,lVar9 * 0xfa);
+      lVar9 = MSG_ReadBits(msg,4);
+      MSG_SetField(axis,(int)field->size,lVar9 * 0xfa);
     }
     else {
-      lVar9 = MSG_ReadBits(param_1,0x10);
-      MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+      lVar9 = MSG_ReadBits(msg,0x10);
+      MSG_SetField(axis,(int)field->size,lVar9);
     }
     break;
   case -0x65:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 != 0) {
-      iVar12 = MSG_ReadShort(param_1);
+      iVar12 = MSG_ReadShort(msg);
       uVar8 = (ulonglong)iVar12;
     }
-    MSG_SetField(ptVar14,(int)param_5->size,uVar8);
+    MSG_SetField(axis,(int)field->size,uVar8);
     break;
   case -100:
   case -0x4f:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6f4,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    fVar17 = MSG_ReadDeltaAngle(param_1,*pfVar15);
-    *(float *)ptVar14 = fVar17;
+    fVar15 = MSG_ReadDeltaAngle(msg,*fromF);
+    *(float *)axis = fVar15;
     break;
   case -99:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x679,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      *(undefined4 *)ptVar14 = 0;
+      *(undefined4 *)axis = 0;
     }
     else {
-      iVar12 = MSG_ReadBit(param_1);
+      iVar12 = MSG_ReadBit(msg);
       if (iVar12 == 0) {
-        lVar9 = MSG_ReadBits(param_1,4);
+        lVar9 = MSG_ReadBits(msg,4);
         iVar12 = truncate_cast<int,__int64>(lVar9);
-        iVar6 = MSG_ReadByte(param_1);
-        *(float *)ptVar14 = (float)(int)(((int)*pfVar15 + 0x800U ^ iVar12 + iVar6 * 0x10) - 0x800);
-        if (param_6 != 0) {
+        iVar6 = MSG_ReadByte(msg);
+        *(float *)axis = (float)(int)(((int)*fromF + 0x800U ^ iVar12 + iVar6 * 0x10) - 0x800);
+        if (print != 0) {
           pcVar10 = "%s%s:%i \n";
 LAB_1414297d7:
           Com_Printf(0x19,pcVar10);
         }
       }
       else {
-        uVar5 = MSG_ReadLong(param_1);
-        *(uint *)ptVar14 = (uint)*pfVar15 ^ uVar5;
-        if (param_6 != 0) {
+        uVar5 = MSG_ReadLong(msg);
+        *(uint *)axis = (uint)*fromF ^ uVar5;
+        if (print != 0) {
           pcVar10 = "%s%s:%f \n";
           goto LAB_1414297d7;
         }
       }
     }
-    if (0xfff < (uint)(longlong)(*(float *)ptVar14 + 2048.0)) {
+    if (0xfff < (uint)(longlong)(*(float *)axis + 2048.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6a1,
                          ASSERT_TYPE_ASSERT,
@@ -1781,20 +1778,20 @@ LAB_1414297d7:
     }
     break;
   case -0x62:
-    fVar17 = *pfVar15;
-    if (param_1->overflowed != 0) {
+    fVar15 = *fromF;
+    if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xe3,
                          ASSERT_TYPE_ASSERT,"( !msg->overflowed )","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      lVar9 = MSG_ReadBits(param_1,0x1e);
+      lVar9 = MSG_ReadBits(msg,0x1e);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+      MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     }
     else {
-      lVar9 = MSG_ReadBits(param_1,5);
+      lVar9 = MSG_ReadBits(msg,5);
       uVar5 = truncate_cast<int,__int64>(lVar9);
       if (0x1d < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -1802,246 +1799,245 @@ LAB_1414297d7:
                            ASSERT_TYPE_ASSERT,"( ( bitChanged >= 0 && bitChanged < 30 ) )",
                            "%s\n\t( bitChanged ) = %i");
       }
-      MSG_SetField(ptVar14,(int)param_5->size,(longlong)(int)((uint)fVar17 ^ 1 << (uVar5 & 0x1f)));
+      MSG_SetField(axis,(int)field->size,(longlong)(int)((uint)fVar15 ^ 1 << (uVar5 & 0x1f)));
     }
     break;
   case -0x61:
   case -0x4a:
   case -0x46:
-    iVar12 = MSG_ReadDeltaTime(param_1,param_2);
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+    iVar12 = MSG_ReadDeltaTime(msg,time);
+    MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     break;
   case -0x60:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      MSG_SetField(ptVar14,(int)param_5->size,0x7fe);
+      MSG_SetField(axis,(int)field->size,0x7fe);
     }
     else {
-      iVar12 = MSG_ReadBit(param_1);
+      iVar12 = MSG_ReadBit(msg);
       if (iVar12 != 1) {
-        lVar9 = MSG_ReadBits(param_1,3);
+        lVar9 = MSG_ReadBits(msg,3);
         uVar5 = truncate_cast<int,__int64>(lVar9);
-        iVar12 = MSG_ReadByte(param_1);
+        iVar12 = MSG_ReadByte(msg);
         uVar5 = uVar5 | iVar12 << 3;
       }
-      MSG_SetField(ptVar14,(int)param_5->size,(longlong)(int)uVar5);
+      MSG_SetField(axis,(int)field->size,(longlong)(int)uVar5);
     }
     break;
   case -0x5f:
-    lVar9 = MSG_ReadBits(param_1,7);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9 * 100);
+    lVar9 = MSG_ReadBits(msg,7);
+    MSG_SetField(axis,(int)field->size,lVar9 * 100);
     break;
   case -0x5e:
-    uVar8 = (ulonglong)param_5->offset;
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 8) {
+    uVar8 = (ulonglong)field->offset;
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x250,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( *toEvent ))","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      iVar12 = *(int *)(uVar8 + (longlong)param_3);
-      *(int *)(uVar8 + (longlong)param_4) = iVar12;
+      iVar12 = *(int *)(uVar8 + (longlong)from);
+      *(int *)(uVar8 + (longlong)to) = iVar12;
       iVar12 = MSG_GetEventParamBits(iVar12);
       if (iVar12 != 0) goto LAB_141429a6b;
     }
     else {
-      iVar12 = MSG_ReadByte(param_1);
-      *(int *)(uVar8 + (longlong)param_4) = iVar12;
+      iVar12 = MSG_ReadByte(msg);
+      *(int *)(uVar8 + (longlong)to) = iVar12;
       iVar12 = MSG_GetEventParamBits(iVar12);
       if (iVar12 != 0) {
-        iVar6 = MSG_ReadBit(param_1);
+        iVar6 = MSG_ReadBit(msg);
         if (iVar6 == 0) {
           uVar5 = 0xffffffff;
           if (iVar12 != 0x40) {
             uVar5 = ~(uint)(-1L << ((byte)iVar12 & 0x3f));
           }
-          *(uint *)(uVar8 + 4 + (longlong)param_4) =
-               *(uint *)(uVar8 + 4 + (longlong)param_3) & uVar5;
+          *(uint *)(uVar8 + 4 + (longlong)to) = *(uint *)(uVar8 + 4 + (longlong)from) & uVar5;
           return;
         }
 LAB_141429a6b:
-        lVar9 = MSG_ReadValueNoXor(param_1,iVar12);
+        lVar9 = MSG_ReadValueNoXor(msg,iVar12);
         uVar7 = truncate_cast<unsigned_int,__int64>(lVar9);
       }
     }
-    *(uint *)(uVar8 + 4 + (longlong)param_4) = uVar7;
+    *(uint *)(uVar8 + 4 + (longlong)to) = uVar7;
     break;
   case -0x5d:
-    uVar5 = MSG_ReadLong(param_1);
-    MSG_SetField(ptVar14,(int)param_5->size,(ulonglong)uVar5);
+    uVar5 = MSG_ReadLong(msg);
+    MSG_SetField(axis,(int)field->size,(ulonglong)uVar5);
     break;
   case -0x5c:
   case -0x5b:
   case -0x53:
   case -0x52:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6cb,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    fVar17 = MSG_ReadOriginFloat((int)param_5->bits,param_1,*pfVar15);
+    fVar15 = MSG_ReadOriginFloat((int)field->bits,msg,*fromF);
     goto LAB_141429bb2;
   case -0x5a:
   case -0x51:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6d5,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    fVar17 = *pfVar15;
-    uVar5 = MSG_GetOriginExtraPrecisionBitsForField((int)param_5->bits);
-    fVar17 = MSG_ReadOriginExpGolomb(2,uVar5,param_1,fVar17);
+    fVar15 = *fromF;
+    uVar5 = MSG_GetOriginExtraPrecisionBitsForField((int)field->bits);
+    fVar15 = MSG_ReadOriginExpGolomb(2,uVar5,msg,fVar15);
 LAB_141429bb2:
-    *(float *)ptVar14 = fVar17;
-    if (param_6 == 0) {
+    *(float *)axis = fVar15;
+    if (print == 0) {
       return;
     }
     pcVar10 = "%s%s:%f \n";
     goto LAB_14142acf1;
   case -0x59:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x64c,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      lVar9 = MSG_ReadBits(param_1,5);
+      lVar9 = MSG_ReadBits(msg,5);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      iVar6 = MSG_ReadByte(param_1);
-      *(float *)ptVar14 = (float)(int)(((int)*pfVar15 + 0x1000U ^ iVar12 + iVar6 * 0x20) - 0x1000);
-      if (param_6 == 0) {
+      iVar6 = MSG_ReadByte(msg);
+      *(float *)axis = (float)(int)(((int)*fromF + 0x1000U ^ iVar12 + iVar6 * 0x20) - 0x1000);
+      if (print == 0) {
         return;
       }
       pcVar10 = "%s%s:%i\n";
     }
     else {
-      uVar5 = MSG_ReadLong(param_1);
-      *(uint *)ptVar14 = uVar5;
-      *(uint *)ptVar14 = uVar5 ^ (uint)*pfVar15;
-      if (param_6 == 0) {
+      uVar5 = MSG_ReadLong(msg);
+      *(uint *)axis = uVar5;
+      *(uint *)axis = uVar5 ^ (uint)*fromF;
+      if (print == 0) {
         return;
       }
       pcVar10 = "%s%s:%f\n";
     }
     goto LAB_14142acf1;
   case -0x58:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x66e,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    uVar5 = MSG_ReadLong(param_1);
-    *(uint *)ptVar14 = uVar5;
-    *(uint *)ptVar14 = uVar5 ^ (uint)*pfVar15;
-    if (param_6 == 0) {
+    uVar5 = MSG_ReadLong(msg);
+    *(uint *)axis = uVar5;
+    *(uint *)axis = uVar5 ^ (uint)*fromF;
+    if (print == 0) {
       return;
     }
     pcVar10 = "%s%s:%f \n";
     goto LAB_14142acf1;
   case -0x57:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6fa,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    fVar17 = MSG_ReadAngle16(param_1);
-    *(float *)ptVar14 = fVar17;
+    fVar15 = MSG_ReadAngle16(msg);
+    *(float *)axis = fVar15;
     break;
   case -0x56:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x6ff,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( float ))","%s");
     }
-    lVar9 = MSG_ReadBits(param_1,6);
-    *(float *)ptVar14 = (float)lVar9 * 0.1;
+    lVar9 = MSG_ReadBits(msg,6);
+    *(float *)axis = (float)lVar9 * 0.1;
     break;
   case -0x55:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x715,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( *toColor ))","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      iVar12 = MSG_ReadBit(param_1);
+      iVar12 = MSG_ReadBit(msg);
       if (iVar12 == 0) {
-        iVar12 = MSG_ReadByte(param_1);
-        *(char *)ptVar14 = (char)iVar12;
-        iVar12 = MSG_ReadByte(param_1);
-        *(char *)((longlong)&(ptVar14->_s_1).row0 + 1) = (char)iVar12;
-        iVar12 = MSG_ReadByte(param_1);
-        *(char *)((longlong)&(ptVar14->_s_1).row0 + 2) = (char)iVar12;
+        iVar12 = MSG_ReadByte(msg);
+        *(char *)axis = (char)iVar12;
+        iVar12 = MSG_ReadByte(msg);
+        *(char *)((longlong)&(axis->_s_1).row0 + 1) = (char)iVar12;
+        iVar12 = MSG_ReadByte(msg);
+        *(char *)((longlong)&(axis->_s_1).row0 + 2) = (char)iVar12;
       }
-      uVar8 = MSG_ReadBits(param_1,8);
+      uVar8 = MSG_ReadBits(msg,8);
       if (((longlong)uVar8 < 0) || (0xff < uVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      *(char *)((longlong)&(ptVar14->_s_1).row0 + 3) = (char)uVar8;
+      *(char *)((longlong)&(axis->_s_1).row0 + 3) = (char)uVar8;
     }
     else {
-      *(float *)ptVar14 = *pfVar15;
-      if (*(char *)((longlong)pfVar15 + 3) == '\0') {
+      *(float *)axis = *fromF;
+      if (*(char *)((longlong)fromF + 3) == '\0') {
         uVar11 = 0xff;
       }
-      *(undefined1 *)((longlong)&(ptVar14->_s_1).row0 + 3) = uVar11;
+      *(undefined1 *)((longlong)&(axis->_s_1).row0 + 3) = uVar11;
     }
     break;
   case -0x54:
-    lVar9 = MSG_ReadBits(param_1,0x1d);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadBits(msg,0x1d);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x50:
   case -0x4e:
-    iVar12 = MSG_ReadLong(param_1);
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+    iVar12 = MSG_ReadLong(msg);
+    MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     break;
   case -0x4d:
-    iVar12 = MSG_ReadByte(param_1);
+    iVar12 = MSG_ReadByte(msg);
     eVar3 = truncate_cast<enum_entityType_s,__int64>((longlong)iVar12);
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)(short)eVar3);
+    MSG_SetField(axis,(int)field->size,(longlong)(short)eVar3);
     break;
   case -0x4c:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 2) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x72e,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 2)","%s");
     }
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 1) {
-      lVar9 = MSG_ReadBits(param_1,4);
+      lVar9 = MSG_ReadBits(msg,4);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      lVar9 = MSG_GetField(pfVar15,(int)param_5->size);
+      lVar9 = MSG_GetField(fromF,(int)field->size);
       sVar4 = truncate_cast<short,__int64>(lVar9);
       lVar9 = (long64)(sVar4 + -8 + iVar12);
     }
     else {
-      lVar9 = MSG_ReadValue(param_1,pfVar15,8,(int)param_5->size);
+      lVar9 = MSG_ReadValue(msg,fromF,8,(int)field->size);
       sVar4 = truncate_cast<short,__int64>(lVar9);
       lVar9 = (long64)sVar4;
     }
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
-    if (param_6 == 0) {
+    MSG_SetField(axis,(int)field->size,lVar9);
+    if (print == 0) {
       return;
     }
     pcVar10 = "%s%s:%i \n";
     goto LAB_14142acf1;
   case -0x4b:
-    iVar12 = MSG_ReadBit(param_1);
-    uVar5 = (uint)param_5->size;
+    iVar12 = MSG_ReadBit(msg);
+    uVar5 = (uint)field->size;
     if (iVar12 == 1) {
       if (4 < (int)((uVar5 ^ (int)uVar5 >> 0x1f) - ((int)uVar5 >> 0x1f))) {
                     /* WARNING: Subroutine does not return */
@@ -2049,34 +2045,34 @@ LAB_141429bb2:
                            ASSERT_TYPE_ASSERT,"(abs( field->size ) <= 4)","%s");
       }
       uVar5 = GetMinBitCountForNum(0x10);
-      lVar9 = MSG_ReadBits(param_1,uVar5);
+      lVar9 = MSG_ReadBits(msg,uVar5);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      lVar9 = MSG_GetField(pfVar15,(int)param_5->size);
+      lVar9 = MSG_GetField(fromF,(int)field->size);
       iVar6 = truncate_cast<int,__int64>(lVar9);
-      MSG_SetField(ptVar14,(int)param_5->size,(longlong)(iVar12 + 1 + iVar6));
+      MSG_SetField(axis,(int)field->size,(longlong)(iVar12 + 1 + iVar6));
     }
     else {
-      lVar9 = MSG_ReadValue(param_1,pfVar15,8,uVar5);
+      lVar9 = MSG_ReadValue(msg,fromF,8,uVar5);
       iVar12 = truncate_cast<int,__int64>(lVar9);
-      MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+      MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     }
     break;
   case -0x49:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_HINTSTRING);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_HINTSTRING);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x48:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_LOCSTRING);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_LOCSTRING);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x47:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_XMODEL);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_XMODEL);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x45:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      iVar12 = MSG_ReadBit(param_1);
+      iVar12 = MSG_ReadBit(msg);
       fStack_a8 = (float)(iVar12 << 0x1f);
       if (fStack_a8 != 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -2086,19 +2082,19 @@ LAB_141429bb2:
       }
     }
     else {
-      uVar5 = MSG_ReadByte(param_1);
-      fVar17 = *pfVar15;
-      if ((fVar17 < 0.0) || (1.0 < fVar17)) {
+      uVar5 = MSG_ReadByte(msg);
+      fVar15 = *fromF;
+      if ((fVar15 < 0.0) || (1.0 < fVar15)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x480,
                            ASSERT_TYPE_ASSERT,"( 0.f ) <= ( value ) && ( value ) <= ( 1.f )",
                            "value not in [0.f, 1.f]\n\t%g not in [%g, %g]");
       }
-      auVar21._0_12_ = ZEXT812(0);
-      auVar21._12_4_ = 0;
-      auVar21 = vroundss_avx(auVar21,ZEXT416((uint)(fVar17 * 256.0)),1);
-      uVar7 = (int)auVar21._0_4_ & 0xff;
-      if (0xff < (int)auVar21._0_4_) {
+      auVar19._0_12_ = ZEXT812(0);
+      auVar19._12_4_ = 0;
+      auVar19 = vroundss_avx(auVar19,ZEXT416((uint)(fVar15 * 256.0)),1);
+      uVar7 = (int)auVar19._0_4_ & 0xff;
+      if (0xff < (int)auVar19._0_4_) {
         uVar7 = 0xff;
       }
       if ((char)(uVar7 ^ uVar5) == -1) {
@@ -2107,67 +2103,67 @@ LAB_141429bb2:
       else {
         fStack_a8 = (float)((uVar7 ^ uVar5) & 0xff) * 0.00390625;
       }
-      if (param_6 != 0) {
+      if (print != 0) {
         Com_Printf(0x19,"%s:%f ");
       }
     }
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)(int)fStack_a8);
+    MSG_SetField(axis,(int)field->size,(longlong)(int)fStack_a8);
     break;
   case -0x44:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x752,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar17 = 10000.0;
+    fVar15 = 10000.0;
     goto LAB_14142a4b7;
   case -0x43:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x759,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar17 = 5.0;
+    fVar15 = 5.0;
     uVar5 = 0xc;
     goto LAB_14142a4bd;
   case -0x42:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x760,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar17 = 11.0;
+    fVar15 = 11.0;
 LAB_14142a4b7:
     uVar5 = 0xe;
     goto LAB_14142a4bd;
   case -0x41:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      *(undefined8 *)ptVar14 = 0;
-      *(undefined8 *)((longlong)&(ptVar14->_s_1).row0 + 8) = 0;
-      *(undefined8 *)((longlong)&(ptVar14->_s_1).row1 + 4) = 0;
-      *(undefined8 *)(ptVar14->m + 2) = 0;
-      (ptVar14->_s_1).row2.v[2] = 0.0;
+      *(undefined8 *)axis = 0;
+      *(undefined8 *)((longlong)&(axis->_s_1).row0 + 8) = 0;
+      *(undefined8 *)((longlong)&(axis->_s_1).row1 + 4) = 0;
+      *(undefined8 *)(axis->m + 2) = 0;
+      (axis->_s_1).row2.v[2] = 0.0;
     }
     else {
-      vStack_90.v[0] = MSG_ReadFloat(param_1);
-      vStack_90.v[1] = MSG_ReadFloat(param_1);
-      vStack_90.v[2] = MSG_ReadFloat(param_1);
+      vStack_90.v[0] = MSG_ReadFloat(msg);
+      vStack_90.v[1] = MSG_ReadFloat(msg);
+      vStack_90.v[2] = MSG_ReadFloat(msg);
       PackedQuatToUnitQuat(&vStack_90,&vStack_80);
-      QuatToAxis(&vStack_80,ptVar14);
+      QuatToAxis(&vStack_80,axis);
     }
     break;
   case -0x40:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x76e,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar17 = 90.0;
+    fVar15 = 90.0;
     uVar5 = 0xb;
     goto LAB_14142a4bd;
   case -0x3f:
@@ -2175,21 +2171,21 @@ LAB_14142a4b7:
     uVar5 = uVar5 + 7;
     goto LAB_14142a8e7;
   case -0x3e:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_HEADICON);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_HEADICON);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x3d:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_SHOCK);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_SHOCK);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x3c:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_CLIENT_TAGS);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_CLIENT_TAGS);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x3b:
     uVar5 = BgDynamicLimits::GetClientAttachTagBits();
-    lVar9 = MSG_ReadValueNoXor(param_1,uVar5 + 0xb);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadValueNoXor(msg,uVar5 + 0xb);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x3a:
     bVar1 = BgDynamicLimits::IsValidGameMode();
@@ -2207,8 +2203,8 @@ LAB_14142a4b7:
     }
     goto LAB_14142a8df;
   case -0x39:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_SUIT);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_SUIT);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x38:
     bVar1 = BgDynamicLimits::IsValidGameMode();
@@ -2244,36 +2240,36 @@ LAB_14142a8df:
     }
     goto LAB_14142a8e7;
   case -0x36:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_MATERIAL);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_MATERIAL);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x35:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_ANIM);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_ANIM);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x34:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_VISIONSET);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_VISIONSET);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x33:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_VFX);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_VFX);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x32:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_MINIMAPICON);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_MINIMAPICON);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x31:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_OBJECTIVEICON);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_OBJECTIVEICON);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x30:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_LUI);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_LUI);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x2f:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_IMAGE);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_IMAGE);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x2e:
     if (!ComCharacterLimits::ms_isGameDataValid) {
@@ -2290,7 +2286,7 @@ LAB_14142a8df:
     goto LAB_14142a8e7;
   case -0x2d:
     aiStack_a0[0] = 0;
-    MSG_ReadDeltaClientBitsKey(param_1,aiStack_a0,pfVar15,ptVar14);
+    MSG_ReadDeltaClientBitsKey(msg,aiStack_a0,fromF,axis);
     break;
   case -0x2c:
     if (!ComCharacterLimits::ms_isGameDataValid) {
@@ -2305,11 +2301,11 @@ LAB_14142a8df:
                          0x66,ASSERT_TYPE_ASSERT,"(ms_gameData.m_characterBits > 0)","%s");
     }
 LAB_14142a8e7:
-    lVar9 = MSG_ReadValueNoXor(param_1,uVar5);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadValueNoXor(msg,uVar5);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x2b:
-    lVar9 = MSG_ReadBits(param_1,3);
+    lVar9 = MSG_ReadBits(msg,3);
     uVar5 = truncate_cast<unsigned_int,__int64>(lVar9);
     uVar13 = (ulonglong)uVar5;
     if (7 < uVar5) {
@@ -2319,51 +2315,51 @@ LAB_14142a8e7:
                          "numPatterns not in [0, FULL_AUTO_SCALE_NUM_MAX_PATTERNS]\n\t%u not in [0, %u]"
                         );
     }
-    *(uint *)ptVar14 = uVar5 << 0x1d;
+    *(uint *)axis = uVar5 << 0x1d;
     if (uVar5 != 0) {
       do {
-        lVar9 = MSG_ReadBits(param_1,4);
+        lVar9 = MSG_ReadBits(msg,4);
         uVar5 = truncate_cast<unsigned_int,__int64>(lVar9);
-        *(uint *)ptVar14 = *(uint *)ptVar14 | uVar5 << ((byte)uVar8 & 0x1f);
+        *(uint *)axis = *(uint *)axis | uVar5 << ((byte)uVar8 & 0x1f);
         uVar13 = uVar13 - 1;
         uVar8 = (ulonglong)((int)uVar8 + 4);
       } while (uVar13 != 0);
     }
     break;
   case -0x2a:
-    lVar9 = MSG_ReadNetConstString(param_1,NETCONSTSTRINGTYPE_CARRYOBJECT);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
+    lVar9 = MSG_ReadNetConstString(msg,NETCONSTSTRINGTYPE_CARRYOBJECT);
+    MSG_SetField(axis,(int)field->size,lVar9);
     break;
   case -0x29:
-    lVar9 = MSG_ReadBits(param_1,0x12);
+    lVar9 = MSG_ReadBits(msg,0x12);
     uVar5 = truncate_cast<unsigned_int,__int64>(lVar9);
-    MSG_SetField(ptVar14,(int)param_5->size,(ulonglong)(uVar5 - 1));
+    MSG_SetField(axis,(int)field->size,(ulonglong)(uVar5 - 1));
     break;
   case -0x28:
-    uVar5 = (int)param_5->size >> 0x1f;
-    if (((int)param_5->size ^ uVar5) - uVar5 != 4) {
+    uVar5 = (int)field->size >> 0x1f;
+    if (((int)field->size ^ uVar5) - uVar5 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x767,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == 4)","%s");
     }
-    fVar17 = 20.0;
+    fVar15 = 20.0;
     uVar5 = 10;
 LAB_14142a4bd:
-    iVar12 = MSG_ReadFloatByRangeAndBits(param_1,(int *)pfVar15,fVar17,uVar5,param_5,param_6);
-    MSG_SetField(ptVar14,(int)param_5->size,(longlong)iVar12);
+    iVar12 = MSG_ReadFloatByRangeAndBits(msg,(int *)fromF,fVar15,uVar5,field,print);
+    MSG_SetField(axis,(int)field->size,(longlong)iVar12);
     break;
   default:
-    iVar12 = MSG_ReadBit(param_1);
+    iVar12 = MSG_ReadBit(msg);
     if (iVar12 == 0) {
-      MSG_SetField(ptVar14,(int)param_5->size,0);
+      MSG_SetField(axis,(int)field->size,0);
       return;
     }
-    lVar9 = MSG_ReadValue(param_1,pfVar15,(int)param_5->bits,(int)param_5->size);
-    MSG_SetField(ptVar14,(int)param_5->size,lVar9);
-    if (param_6 == 0) {
+    lVar9 = MSG_ReadValue(msg,fromF,(int)field->bits,(int)field->size);
+    MSG_SetField(axis,(int)field->size,lVar9);
+    if (print == 0) {
       return;
     }
-    MSG_GetField(ptVar14,(int)param_5->size);
+    MSG_GetField(axis,(int)field->size);
     pcVar10 = "%s%s:%lld\n";
 LAB_14142acf1:
     Com_Printf(0x19,pcVar10);
@@ -2376,141 +2372,141 @@ LAB_14142acf1:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadNumFieldsSkipped(msg_t *param_1,int param_2,int param_3)
+int __cdecl MSG_ReadNumFieldsSkipped(msg_t *msg,int skippedFieldBits,int maxVal)
 
 {
   int iVar1;
   uint uVar2;
-  long64 lVar3;
-  ulonglong uVar4;
-  int iVar5;
-  uint uVar6;
+  long64 val;
+  ulonglong uVar3;
+  int iVar4;
+  uint uVar5;
   
-  if (param_2 < 1) {
+  if (skippedFieldBits < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x823,
                        ASSERT_TYPE_ASSERT,"(skippedFieldBits > 0)","%s");
   }
-  iVar5 = 0;
-  if (param_2 == 1) {
+  iVar4 = 0;
+  if (skippedFieldBits == 1) {
     do {
-      iVar5 = iVar5 + 1;
-      iVar1 = MSG_ReadBit(param_1);
+      iVar4 = iVar4 + 1;
+      iVar1 = MSG_ReadBit(msg);
     } while (iVar1 == 0);
-    if (param_3 < iVar5) {
+    if (maxVal < iVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x839,
                          ASSERT_TYPE_ASSERT,"(maxVal >= numSkipped)","%s");
     }
   }
   else {
-    iVar5 = MSG_ReadBit(param_1);
-    if (iVar5 != 0) {
+    iVar4 = MSG_ReadBit(msg);
+    if (iVar4 != 0) {
       return 1;
     }
-    iVar5 = 1;
-    lVar3 = MSG_ReadBits(param_1,param_2);
-    uVar2 = truncate_cast<int,__int64>(lVar3);
-    uVar4 = (ulonglong)uVar2;
-    uVar6 = (1 << ((byte)param_2 & 0x1f)) - 1;
-    if ((int)uVar6 < (int)uVar2) {
+    iVar4 = 1;
+    val = MSG_ReadBits(msg,skippedFieldBits);
+    uVar2 = truncate_cast<int,__int64>(val);
+    uVar3 = (ulonglong)uVar2;
+    uVar5 = (1 << ((byte)skippedFieldBits & 0x1f)) - 1;
+    if ((int)uVar5 < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x851,
                          ASSERT_TYPE_ASSERT,"(bits <= ( 1 << skippedFieldBits ) - 1)","%s");
     }
-    while (uVar2 == uVar6) {
-      iVar5 = iVar5 + uVar6;
-      uVar4 = MSG_ReadBits(param_1,param_2);
-      uVar2 = (uint)uVar4;
-      if (0xffffffff < uVar4 + 0x80000000) {
+    while (uVar2 == uVar5) {
+      iVar4 = iVar4 + uVar5;
+      uVar3 = MSG_ReadBits(msg,skippedFieldBits);
+      uVar2 = (uint)uVar3;
+      if (0xffffffff < uVar3 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if ((int)uVar6 < (int)uVar2) {
+      if ((int)uVar5 < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x859,
                            ASSERT_TYPE_ASSERT,"(bits <= ( 1 << skippedFieldBits ) - 1)","%s");
       }
-      if (param_1->overflowed != 0) {
+      if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x85d,
                            ASSERT_TYPE_ASSERT,"",
                            "Message overflowed when reading skipped field bits");
       }
     }
-    iVar5 = iVar5 + (int)uVar4;
+    iVar4 = iVar4 + (int)uVar3;
   }
-  return iVar5;
+  return iVar4;
 }
 
 
 // 141425D90  MSG_CopyFieldOver  (qcommon_mp/msg_mp.cpp:2169)
 
-void __cdecl MSG_CopyFieldOver(NetField *param_1,void *param_2,void *param_3,int param_4)
+void __cdecl MSG_CopyFieldOver(NetField *stateFields,void *from,void *to,int fieldNum)
 
 {
-  undefined8 *puVar1;
-  undefined8 *puVar2;
-  short sVar3;
-  short sVar4;
+  undefined8 *i;
+  undefined8 *i_00;
+  short sVar1;
+  short sVar2;
+  undefined8 uVar3;
+  undefined8 uVar4;
   undefined8 uVar5;
-  undefined8 uVar6;
-  undefined8 uVar7;
-  long64 lVar8;
-  uint uVar9;
+  long64 value;
+  uint uVar6;
   
-  sVar3 = param_1[param_4].bits;
-  puVar1 = (undefined8 *)((ulonglong)param_1[param_4].offset + (longlong)param_2);
-  puVar2 = (undefined8 *)((ulonglong)param_1[param_4].offset + (longlong)param_3);
-  sVar4 = param_1[param_4].size;
-  if (sVar3 == -0x5e) {
-    uVar9 = (int)sVar4 >> 0x1f;
-    if (((int)sVar4 ^ uVar9) - uVar9 != 8) {
+  sVar1 = stateFields[fieldNum].bits;
+  i = (undefined8 *)((ulonglong)stateFields[fieldNum].offset + (longlong)from);
+  i_00 = (undefined8 *)((ulonglong)stateFields[fieldNum].offset + (longlong)to);
+  sVar2 = stateFields[fieldNum].size;
+  if (sVar1 == -0x5e) {
+    uVar6 = (int)sVar2 >> 0x1f;
+    if (((int)sVar2 ^ uVar6) - uVar6 != 8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x885,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( EntityEvent ))","%s");
     }
-    *puVar2 = *puVar1;
+    *i_00 = *i;
     return;
   }
-  if (sVar3 == -0x41) {
-    uVar9 = (int)sVar4 >> 0x1f;
-    if (((int)sVar4 ^ uVar9) - uVar9 != 0x24) {
+  if (sVar1 == -0x41) {
+    uVar6 = (int)sVar2 >> 0x1f;
+    if (((int)sVar2 ^ uVar6) - uVar6 != 0x24) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x88c,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( mat33_t ))","%s");
     }
-    uVar5 = puVar1[1];
-    uVar6 = puVar1[2];
-    uVar7 = puVar1[3];
-    *puVar2 = *puVar1;
-    puVar2[1] = uVar5;
-    puVar2[2] = uVar6;
-    puVar2[3] = uVar7;
-    *(undefined4 *)(puVar2 + 4) = *(undefined4 *)(puVar1 + 4);
+    uVar3 = i[1];
+    uVar4 = i[2];
+    uVar5 = i[3];
+    *i_00 = *i;
+    i_00[1] = uVar3;
+    i_00[2] = uVar4;
+    i_00[3] = uVar5;
+    *(undefined4 *)(i_00 + 4) = *(undefined4 *)(i + 4);
     return;
   }
-  uVar9 = (int)sVar4 >> 0x1f;
-  uVar9 = ((int)sVar4 ^ uVar9) - uVar9;
-  if (sVar3 == -0x2d) {
-    if (uVar9 != 0x1c) {
+  uVar6 = (int)sVar2 >> 0x1f;
+  uVar6 = ((int)sVar2 ^ uVar6) - uVar6;
+  if (sVar1 == -0x2d) {
+    if (uVar6 != 0x1c) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x893,
                          ASSERT_TYPE_ASSERT,"(abs( field->size ) == sizeof( ClientBits ))","%s");
     }
-    *(undefined4 *)puVar2 = *(undefined4 *)puVar1;
-    *(undefined4 *)((longlong)puVar2 + 4) = *(undefined4 *)((longlong)puVar1 + 4);
-    *(undefined4 *)(puVar2 + 1) = *(undefined4 *)(puVar1 + 1);
-    *(undefined4 *)((longlong)puVar2 + 0xc) = *(undefined4 *)((longlong)puVar1 + 0xc);
-    *(undefined4 *)(puVar2 + 2) = *(undefined4 *)(puVar1 + 2);
-    *(undefined4 *)((longlong)puVar2 + 0x14) = *(undefined4 *)((longlong)puVar1 + 0x14);
-    *(undefined4 *)(puVar2 + 3) = *(undefined4 *)(puVar1 + 3);
+    *(undefined4 *)i_00 = *(undefined4 *)i;
+    *(undefined4 *)((longlong)i_00 + 4) = *(undefined4 *)((longlong)i + 4);
+    *(undefined4 *)(i_00 + 1) = *(undefined4 *)(i + 1);
+    *(undefined4 *)((longlong)i_00 + 0xc) = *(undefined4 *)((longlong)i + 0xc);
+    *(undefined4 *)(i_00 + 2) = *(undefined4 *)(i + 2);
+    *(undefined4 *)((longlong)i_00 + 0x14) = *(undefined4 *)((longlong)i + 0x14);
+    *(undefined4 *)(i_00 + 3) = *(undefined4 *)(i + 3);
     return;
   }
-  if ((uVar9 < 9) && ((0x116U >> (uVar9 & 0x1f) & 1) != 0)) {
-    lVar8 = MSG_GetField(puVar1,(int)param_1[param_4].size);
-    MSG_SetField(puVar2,(int)param_1[param_4].size,lVar8);
+  if ((uVar6 < 9) && ((0x116U >> (uVar6 & 0x1f) & 1) != 0)) {
+    value = MSG_GetField(i,(int)stateFields[fieldNum].size);
+    MSG_SetField(i_00,(int)stateFields[fieldNum].size,value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2528,89 +2524,89 @@ void __cdecl MSG_CopyFieldOver(NetField *param_1,void *param_2,void *param_3,int
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-MSG_ReadDeltaFields(msg_t *param_1,int param_2,void *param_3,void *param_4,int param_5,
-                   NetField *param_6,int param_7)
+MSG_ReadDeltaFields(msg_t *msg,int time,void *from,void *to,int numFields,NetField *stateFields,
+                   int skippedFieldBits)
 
 {
   int iVar1;
   int iVar2;
   uchar *puVar3;
-  NetField *pNVar4;
-  uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  NetField *field;
+  uint fieldNum;
+  uint fieldNum_00;
+  ulonglong uVar4;
   
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
     iVar1 = 0;
-    if (0 < param_5) {
+    if (0 < numFields) {
       do {
-        MSG_CopyFieldOver(param_6,param_3,param_4,iVar1);
+        MSG_CopyFieldOver(stateFields,from,to,iVar1);
         iVar1 = iVar1 + 1;
-      } while (iVar1 < param_5);
+      } while (iVar1 < numFields);
     }
   }
   else {
-    uVar5 = 0xffffffff;
-    iVar1 = MSG_ReadLastChangedField(param_1,param_5);
-    if ((iVar1 < param_5) && (param_1->overflowed == 0)) {
-      uVar6 = uVar5;
+    fieldNum = 0xffffffff;
+    iVar1 = MSG_ReadLastChangedField(msg,numFields);
+    if ((iVar1 < numFields) && (msg->overflowed == 0)) {
+      fieldNum_00 = fieldNum;
       if (-1 < iVar1) {
         do {
-          iVar2 = MSG_ReadNumFieldsSkipped(param_1,param_7,iVar1 - uVar5);
-          uVar6 = uVar5 + iVar2;
-          if ((param_1->overflowed != 0) || (iVar1 < (int)uVar6)) {
-            MSG_Discard(param_1);
+          iVar2 = MSG_ReadNumFieldsSkipped(msg,skippedFieldBits,iVar1 - fieldNum);
+          fieldNum_00 = fieldNum + iVar2;
+          if ((msg->overflowed != 0) || (iVar1 < (int)fieldNum_00)) {
+            MSG_Discard(msg);
             Com_PrintError(0x19,
                            "while ( nextChanged < lc ) - Got lastChanged field of %i, but there are only %i fields\n"
                           );
             return;
           }
-          if ((int)uVar6 <= (int)uVar5) {
+          if ((int)fieldNum_00 <= (int)fieldNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x8d4,
                                ASSERT_TYPE_ASSERT,"(nextChanged > lastChanged)",
                                "%s\n\tlastChanged was %i, nextChanged is %i");
           }
-          if (iVar1 < (int)uVar6) {
+          if (iVar1 < (int)fieldNum_00) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x8d5,
                                ASSERT_TYPE_ASSERT,"(lc >= nextChanged)",
                                "%s\n\tnextChanged is %i, lc is %i");
           }
-          while (uVar5 = uVar5 + 1, (int)uVar5 < (int)uVar6) {
-            MSG_CopyFieldOver(param_6,param_3,param_4,uVar5);
+          while (fieldNum = fieldNum + 1, (int)fieldNum < (int)fieldNum_00) {
+            MSG_CopyFieldOver(stateFields,from,to,fieldNum);
           }
-          if ((uint)param_5 <= uVar6) {
+          if ((uint)numFields <= fieldNum_00) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x8da,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( nextChanged ) < (unsigned)( numFields )",
                                "nextChanged doesn\'t index numFields\n\t%i not in [0, %i)");
           }
-          MSG_ReadDeltaField(param_1,param_2,param_3,param_4,param_6 + (int)uVar6,0,true);
-          uVar5 = uVar6;
-        } while ((int)uVar6 < iVar1);
-        if (0 < (int)uVar6) {
-          uVar7 = (ulonglong)uVar6;
-          puVar3 = &param_6->changeHints;
-          pNVar4 = param_6;
+          MSG_ReadDeltaField(msg,time,from,to,stateFields + (int)fieldNum_00,0,true);
+          fieldNum = fieldNum_00;
+        } while ((int)fieldNum_00 < iVar1);
+        if (0 < (int)fieldNum_00) {
+          uVar4 = (ulonglong)fieldNum_00;
+          puVar3 = &stateFields->changeHints;
+          field = stateFields;
           do {
             if (*puVar3 == '\x02') {
-              MSG_ReadDeltaField(param_1,param_2,param_3,param_4,pNVar4,0,true);
+              MSG_ReadDeltaField(msg,time,from,to,field,0,true);
             }
-            pNVar4 = pNVar4 + 1;
+            field = field + 1;
             puVar3 = puVar3 + 0x18;
-            uVar7 = uVar7 - 1;
-          } while (uVar7 != 0);
+            uVar4 = uVar4 - 1;
+          } while (uVar4 != 0);
         }
       }
-      while (uVar6 = uVar6 + 1, (int)uVar6 < param_5) {
-        MSG_CopyFieldOver(param_6,param_3,param_4,uVar6);
+      while (fieldNum_00 = fieldNum_00 + 1, (int)fieldNum_00 < numFields) {
+        MSG_CopyFieldOver(stateFields,from,to,fieldNum_00);
       }
     }
     else {
-      MSG_Discard(param_1);
+      MSG_Discard(msg);
       Com_PrintError(0x19,"Got lastChanged field of %i, but there are only %i fields\n");
     }
   }
@@ -2624,24 +2620,24 @@ MSG_ReadDeltaFields(msg_t *param_1,int param_2,void *param_3,void *param_4,int p
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-MSG_ReadDeltaStruct(msg_t *param_1,int param_2,void *param_3,void *param_4,uint param_5,int param_6,
-                   int param_7,int param_8,NetField *param_9,int param_10)
+MSG_ReadDeltaStruct(msg_t *msg,int time,void *from,void *to,uint number,int numFields,int indexBits,
+                   int indexSize,NetField *stateFields,int skippedFieldBits)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   int iVar3;
   
-  if ((uint)(1 << ((byte)param_7 & 0x1f)) <= param_5) {
+  if ((uint)(1 << ((byte)indexBits & 0x1f)) <= number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x90a,
                        ASSERT_TYPE_ASSERT,"( number < (1u << indexBits) )","%s");
   }
-  iVar3 = MSG_ReadBit(param_1);
+  iVar3 = MSG_ReadBit(msg);
   pdVar1 = DVARINT_cl_shownet;
   if (iVar3 != 1) {
-    MSG_SetField(param_4,param_8,(ulonglong)param_5);
-    MSG_ReadDeltaFields(param_1,param_2,param_3,param_4,param_6,param_9,param_10);
+    MSG_SetField(to,indexSize,(ulonglong)number);
+    MSG_ReadDeltaFields(msg,time,from,to,numFields,stateFields,skippedFieldBits);
     return 0;
   }
   if (DVARINT_cl_shownet != (dvar_t *)0x0) {
@@ -2676,47 +2672,47 @@ MSG_ReadDeltaStruct(msg_t *param_1,int param_2,void *param_3,void *param_4,uint 
 
 int __cdecl
 MSG_ReadDeltaEntityStruct
-          (msg_t *param_1,int param_2,void *param_3,void *param_4,uint param_5,bool param_6,
-          bool param_7,NetFieldLoD *param_8)
+          (msg_t *msg,int time,void *from,void *to,uint number,bool archived,bool readEntityLoDBit,
+          NetFieldLoD *outLoD)
 
 {
   short sVar1;
+  NetField *field;
   NetField *pNVar2;
-  NetField *pNVar3;
-  undefined8 uVar4;
+  undefined8 uVar3;
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  entityType_s eVar8;
+  bool xorValues;
+  entityType_s eVar6;
+  int iVar7;
+  int iVar8;
+  uint maxVal;
   int iVar9;
-  int iVar10;
-  uint uVar11;
-  int iVar12;
-  uint uVar13;
-  NetFieldList *pNVar14;
-  long64 lVar15;
-  longlong lVar16;
-  short *psVar17;
-  uint uVar18;
-  longlong lVar19;
-  bool bVar20;
+  uint uVar10;
+  NetFieldList *pNVar11;
+  long64 val;
+  longlong lVar12;
+  short *psVar13;
+  uint uVar14;
+  longlong lVar15;
+  bool bVar16;
   uint local_58;
   
-  if (0x7ff < param_5) {
+  if (0x7ff < number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x940,
                        ASSERT_TYPE_ASSERT,"( number < (1u << ( 11 )) )","%s");
   }
-  if (param_8 != (NetFieldLoD *)0x0) {
-    *param_8 = NetFieldLoD_Invalid;
+  if (outLoD != (NetFieldLoD *)0x0) {
+    *outLoD = NetFieldLoD_Invalid;
   }
-  iVar9 = MSG_ReadBit(param_1);
-  pdVar5 = DVARINT_cl_shownet;
-  if (iVar9 == 1) {
+  iVar7 = MSG_ReadBit(msg);
+  pdVar4 = DVARINT_cl_shownet;
+  if (iVar7 == 1) {
     if (DVARINT_cl_shownet != (dvar_t *)0x0) {
       Dvar_CheckFrontendServerThread(DVARINT_cl_shownet);
-      pdVar6 = DVARINT_cl_shownet;
-      if ((pdVar5->current).integer < 2) {
+      pdVar5 = DVARINT_cl_shownet;
+      if ((pdVar4->current).integer < 2) {
         if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2724,7 +2720,7 @@ MSG_ReadDeltaEntityStruct
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARINT_cl_shownet);
-        if ((pdVar6->current).integer != -1) {
+        if ((pdVar5->current).integer != -1) {
           return 1;
         }
       }
@@ -2732,76 +2728,76 @@ MSG_ReadDeltaEntityStruct
     }
     return 1;
   }
-  if (param_7) {
-    iVar9 = MSG_ReadBit(param_1);
-    bVar20 = iVar9 != 0;
+  if (readEntityLoDBit) {
+    iVar7 = MSG_ReadBit(msg);
+    bVar16 = iVar7 != 0;
   }
   else {
-    bVar20 = true;
+    bVar16 = true;
   }
-  if (param_8 != (NetFieldLoD *)0x0) {
-    *param_8 = (uint)bVar20;
+  if (outLoD != (NetFieldLoD *)0x0) {
+    *outLoD = (uint)bVar16;
   }
-  iVar9 = MSG_ReadBit(param_1);
-  uVar4 = *(undefined8 *)((longlong)param_3 + 8);
-  *(undefined8 *)param_4 = *(undefined8 *)param_3;
-  *(undefined8 *)((longlong)param_4 + 8) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x18);
-  *(undefined8 *)((longlong)param_4 + 0x10) = *(undefined8 *)((longlong)param_3 + 0x10);
-  *(undefined8 *)((longlong)param_4 + 0x18) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x28);
-  *(undefined8 *)((longlong)param_4 + 0x20) = *(undefined8 *)((longlong)param_3 + 0x20);
-  *(undefined8 *)((longlong)param_4 + 0x28) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x38);
-  *(undefined8 *)((longlong)param_4 + 0x30) = *(undefined8 *)((longlong)param_3 + 0x30);
-  *(undefined8 *)((longlong)param_4 + 0x38) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x48);
-  *(undefined8 *)((longlong)param_4 + 0x40) = *(undefined8 *)((longlong)param_3 + 0x40);
-  *(undefined8 *)((longlong)param_4 + 0x48) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x58);
-  *(undefined8 *)((longlong)param_4 + 0x50) = *(undefined8 *)((longlong)param_3 + 0x50);
-  *(undefined8 *)((longlong)param_4 + 0x58) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x68);
-  *(undefined8 *)((longlong)param_4 + 0x60) = *(undefined8 *)((longlong)param_3 + 0x60);
-  *(undefined8 *)((longlong)param_4 + 0x68) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x78);
-  *(undefined8 *)((longlong)param_4 + 0x70) = *(undefined8 *)((longlong)param_3 + 0x70);
-  *(undefined8 *)((longlong)param_4 + 0x78) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x88);
-  *(undefined8 *)((longlong)param_4 + 0x80) = *(undefined8 *)((longlong)param_3 + 0x80);
-  *(undefined8 *)((longlong)param_4 + 0x88) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0x98);
-  *(undefined8 *)((longlong)param_4 + 0x90) = *(undefined8 *)((longlong)param_3 + 0x90);
-  *(undefined8 *)((longlong)param_4 + 0x98) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0xa8);
-  *(undefined8 *)((longlong)param_4 + 0xa0) = *(undefined8 *)((longlong)param_3 + 0xa0);
-  *(undefined8 *)((longlong)param_4 + 0xa8) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0xb8);
-  *(undefined8 *)((longlong)param_4 + 0xb0) = *(undefined8 *)((longlong)param_3 + 0xb0);
-  *(undefined8 *)((longlong)param_4 + 0xb8) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 200);
-  *(undefined8 *)((longlong)param_4 + 0xc0) = *(undefined8 *)((longlong)param_3 + 0xc0);
-  *(undefined8 *)((longlong)param_4 + 200) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0xd8);
-  *(undefined8 *)((longlong)param_4 + 0xd0) = *(undefined8 *)((longlong)param_3 + 0xd0);
-  *(undefined8 *)((longlong)param_4 + 0xd8) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)param_3 + 0xe8);
-  *(undefined8 *)((longlong)param_4 + 0xe0) = *(undefined8 *)((longlong)param_3 + 0xe0);
-  *(undefined8 *)((longlong)param_4 + 0xe8) = uVar4;
-  *(undefined8 *)((longlong)param_4 + 0xf0) = *(undefined8 *)((longlong)param_3 + 0xf0);
-  if (iVar9 != 0) {
-    pNVar14 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_ENTITY_STATE);
-    iVar9 = pNVar14->skippedNetfieldBits;
-    if (0x44 < pNVar14->count) {
+  iVar7 = MSG_ReadBit(msg);
+  uVar3 = *(undefined8 *)((longlong)from + 8);
+  *(undefined8 *)to = *(undefined8 *)from;
+  *(undefined8 *)((longlong)to + 8) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x18);
+  *(undefined8 *)((longlong)to + 0x10) = *(undefined8 *)((longlong)from + 0x10);
+  *(undefined8 *)((longlong)to + 0x18) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x28);
+  *(undefined8 *)((longlong)to + 0x20) = *(undefined8 *)((longlong)from + 0x20);
+  *(undefined8 *)((longlong)to + 0x28) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x38);
+  *(undefined8 *)((longlong)to + 0x30) = *(undefined8 *)((longlong)from + 0x30);
+  *(undefined8 *)((longlong)to + 0x38) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x48);
+  *(undefined8 *)((longlong)to + 0x40) = *(undefined8 *)((longlong)from + 0x40);
+  *(undefined8 *)((longlong)to + 0x48) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x58);
+  *(undefined8 *)((longlong)to + 0x50) = *(undefined8 *)((longlong)from + 0x50);
+  *(undefined8 *)((longlong)to + 0x58) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x68);
+  *(undefined8 *)((longlong)to + 0x60) = *(undefined8 *)((longlong)from + 0x60);
+  *(undefined8 *)((longlong)to + 0x68) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x78);
+  *(undefined8 *)((longlong)to + 0x70) = *(undefined8 *)((longlong)from + 0x70);
+  *(undefined8 *)((longlong)to + 0x78) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x88);
+  *(undefined8 *)((longlong)to + 0x80) = *(undefined8 *)((longlong)from + 0x80);
+  *(undefined8 *)((longlong)to + 0x88) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0x98);
+  *(undefined8 *)((longlong)to + 0x90) = *(undefined8 *)((longlong)from + 0x90);
+  *(undefined8 *)((longlong)to + 0x98) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0xa8);
+  *(undefined8 *)((longlong)to + 0xa0) = *(undefined8 *)((longlong)from + 0xa0);
+  *(undefined8 *)((longlong)to + 0xa8) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0xb8);
+  *(undefined8 *)((longlong)to + 0xb0) = *(undefined8 *)((longlong)from + 0xb0);
+  *(undefined8 *)((longlong)to + 0xb8) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 200);
+  *(undefined8 *)((longlong)to + 0xc0) = *(undefined8 *)((longlong)from + 0xc0);
+  *(undefined8 *)((longlong)to + 200) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0xd8);
+  *(undefined8 *)((longlong)to + 0xd0) = *(undefined8 *)((longlong)from + 0xd0);
+  *(undefined8 *)((longlong)to + 0xd8) = uVar3;
+  uVar3 = *(undefined8 *)((longlong)from + 0xe8);
+  *(undefined8 *)((longlong)to + 0xe0) = *(undefined8 *)((longlong)from + 0xe0);
+  *(undefined8 *)((longlong)to + 0xe8) = uVar3;
+  *(undefined8 *)((longlong)to + 0xf0) = *(undefined8 *)((longlong)from + 0xf0);
+  if (iVar7 != 0) {
+    pNVar11 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_ENTITY_STATE);
+    iVar7 = pNVar11->skippedNetfieldBits;
+    if (0x44 < pNVar11->count) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x973,
                          ASSERT_TYPE_ASSERT,"(netFieldList->count <= maxNumFields)","%s");
     }
-    pNVar2 = pNVar14->array;
-    iVar10 = MSG_ReadBit(param_1);
-    uVar11 = MSG_ReadLastChangedField(param_1,0x44);
-    if (0x43 < uVar11) {
-      MSG_Discard(param_1);
+    field = pNVar11->array;
+    iVar8 = MSG_ReadBit(msg);
+    maxVal = MSG_ReadLastChangedField(msg,0x44);
+    if (0x43 < maxVal) {
+      MSG_Discard(msg);
       Com_PrintError(0x19,"Got lastChanged field of %i, but there are only %i fields\n");
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x97d,
@@ -2809,81 +2805,78 @@ MSG_ReadDeltaEntityStruct
                          "Got lastChanged field of %i, but there are only %i fields\n");
     }
     if ((DVARINT_cl_shownet != (dvar_t *)0x0) &&
-       ((iVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_shownet,"cl_shownet"), 1 < iVar12 ||
-        (iVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_shownet,"cl_shownet"), iVar12 == -1))))
-    {
+       ((iVar9 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_shownet,"cl_shownet"), 1 < iVar9 ||
+        (iVar9 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_shownet,"cl_shownet"), iVar9 == -1)))) {
       Com_Printf(0x19,"%3i: #%-3i ");
     }
-    *(short *)param_4 = (short)param_5;
-    if (param_5 != (param_5 & 0xffff)) {
+    *(short *)to = (short)number;
+    if (number != (number & 0xffff)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0x181,
                          ASSERT_TYPE_ASSERT,"(value == *static_cast<unsigned short*>(i))",
                          "%s\n\tvalue %lld != *static_cast<unsigned short*>(i) %u");
     }
-    lVar19 = 0;
+    lVar15 = 0;
     do {
-      lVar16 = lVar19 + 1;
-      if (pNVar2->name[lVar19] != "eType"[lVar19]) {
+      lVar12 = lVar15 + 1;
+      if (field->name[lVar15] != "eType"[lVar15]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x990,
                            ASSERT_TYPE_ASSERT,"( strcmp( esField[0].name, \"eType\" ) == 0 )","%s");
       }
-      lVar19 = lVar16;
-    } while (lVar16 != 6);
-    if (pNVar2->bits != -0x4d) {
+      lVar15 = lVar12;
+    } while (lVar12 != 6);
+    if (field->bits != -0x4d) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x992,
                          ASSERT_TYPE_ASSERT,"( esField[0].bits == (-77) )","%s");
     }
-    iVar12 = MSG_ReadNumFieldsSkipped(param_1,iVar9,uVar11 + 1);
-    if (iVar12 < 1) {
+    iVar9 = MSG_ReadNumFieldsSkipped(msg,iVar7,maxVal + 1);
+    if (iVar9 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x99b,
                          ASSERT_TYPE_ASSERT,"( ( nextChanged > 0 ) )","%s\n\t( nextChanged ) = %i");
     }
-    local_58 = iVar12 - 1;
+    local_58 = iVar9 - 1;
     if (local_58 < 0x44) {
-      uVar18 = 0xffffffff;
+      uVar14 = 0xffffffff;
       if (((local_58 == 0) &&
-          (MSG_ReadDeltaField(param_1,param_2,param_3,param_4,pNVar2,0,false), uVar18 = 0,
-          0 < (int)uVar11)) &&
-         (local_58 = MSG_ReadNumFieldsSkipped(param_1,iVar9,uVar11), 0x43 < local_58)) {
-        MSG_Discard(param_1);
+          (MSG_ReadDeltaField(msg,time,from,to,field,0,false), uVar14 = 0, 0 < (int)maxVal)) &&
+         (local_58 = MSG_ReadNumFieldsSkipped(msg,iVar7,maxVal), 0x43 < local_58)) {
+        MSG_Discard(msg);
         Com_PrintError(0x19,"Got nextChanged (2) field of %i, but there are only %i fields\n");
       }
-      else if (param_1->overflowed == 0) {
-        eVar8 = *(entityType_s *)((longlong)param_4 + 8);
-        pNVar14 = MSG_GetStateFieldListForEntityType(eVar8);
-        pNVar3 = pNVar14->array;
-        uVar13 = MSG_GetNetFieldsCountForEntityType(eVar8);
-        if ((int)uVar11 < (int)uVar13) {
-          if (uVar11 == 0) {
+      else if (msg->overflowed == 0) {
+        eVar6 = *(entityType_s *)((longlong)to + 8);
+        pNVar11 = MSG_GetStateFieldListForEntityType(eVar6);
+        pNVar2 = pNVar11->array;
+        uVar10 = MSG_GetNetFieldsCountForEntityType(eVar6);
+        if ((int)maxVal < (int)uVar10) {
+          if (maxVal == 0) {
 LAB_141428b8d:
-            if (local_58 != uVar11) {
+            if (local_58 != maxVal) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                  0x9fa,ASSERT_TYPE_ASSERT,"( nextChanged ) == ( lc )",
                                  "nextChanged == lc\n\t%i, %i");
             }
-            if ((bVar20 != false) && (lVar19 = (longlong)(int)local_58, 0 < (int)local_58)) {
-              psVar17 = &pNVar3->bits;
+            if ((bVar16 != false) && (lVar15 = (longlong)(int)local_58, 0 < (int)local_58)) {
+              psVar13 = &pNVar2->bits;
               do {
-                if (*(uchar *)(psVar17 + 1) == '\x02') {
-                  if (((*(short *)((longlong)param_3 + 8) != *(short *)((longlong)param_4 + 8)) ||
-                      (sVar1 = *psVar17, sVar1 == -0x4d)) ||
-                     ((0 < iVar10 && ((sVar1 == -0x6c || ((int)sVar1 + 0x53U < 6)))))) {
-                    bVar20 = false;
+                if (*(uchar *)(psVar13 + 1) == '\x02') {
+                  if (((*(short *)((longlong)from + 8) != *(short *)((longlong)to + 8)) ||
+                      (sVar1 = *psVar13, sVar1 == -0x4d)) ||
+                     ((0 < iVar8 && ((sVar1 == -0x6c || ((int)sVar1 + 0x53U < 6)))))) {
+                    bVar16 = false;
                   }
                   else {
-                    bVar20 = true;
+                    bVar16 = true;
                   }
-                  MSG_ReadDeltaField(param_1,param_2,param_3,param_4,(NetField *)(psVar17 + -6),0,
-                                     bVar20);
+                  MSG_ReadDeltaField(msg,time,from,to,(NetField *)(psVar13 + -6),0,bVar16);
                 }
-                psVar17 = psVar17 + 0xc;
-                lVar19 = lVar19 + -1;
-              } while (lVar19 != 0);
+                psVar13 = psVar13 + 0xc;
+                lVar15 = lVar15 + -1;
+              } while (lVar15 != 0);
             }
             if ((int)local_58 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -2891,81 +2884,81 @@ LAB_141428b8d:
                                  0xa14,ASSERT_TYPE_ASSERT,"( nextChanged >= 0 )","%s");
             }
             if ((msg_dumpEnts->current).enabled != false) {
-              if (0x20 < pNVar2->size) {
+              if (0x20 < field->size) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                    0xa1a,ASSERT_TYPE_ASSERT,"(esField[0].size <= 32)","%s");
               }
-              lVar15 = MSG_GetField((void *)((ulonglong)pNVar2->offset + (longlong)param_4),
-                                    (int)pNVar2->size);
-              eVar8 = truncate_cast<enum_entityType_s,__int64>(lVar15);
-              BG_GetEntityTypeName(eVar8);
+              val = MSG_GetField((void *)((ulonglong)field->offset + (longlong)to),(int)field->size)
+              ;
+              eVar6 = truncate_cast<enum_entityType_s,__int64>(val);
+              BG_GetEntityTypeName(eVar6);
               Com_Printf(0x19,"%3i: changed ent, eType %s\n");
             }
-            lVar19 = 0;
+            lVar15 = 0;
             do {
-              lVar16 = lVar19 + 1;
-              if (pNVar3->name[lVar19] != "eType"[lVar19]) {
+              lVar12 = lVar15 + 1;
+              if (pNVar2->name[lVar15] != "eType"[lVar15]) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                    0xa21,ASSERT_TYPE_ASSERT,
                                    "( strcmp( stateFields[0].name, \"eType\" ) == 0 )","%s");
               }
-              lVar19 = lVar16;
-            } while (lVar16 != 6);
-            if (pNVar3->bits != -0x4d) {
+              lVar15 = lVar12;
+            } while (lVar12 != 6);
+            if (pNVar2->bits != -0x4d) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                  0xa23,ASSERT_TYPE_ASSERT,"( stateFields[0].bits == (-77) )","%s");
             }
           }
           else {
-            if (uVar18 == uVar11) {
+            if (uVar14 == maxVal) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                  0x9d9,ASSERT_TYPE_ASSERT,"( lastChanged ) != ( lc )",
                                  "%s != %s\n\t%i, %i");
             }
             while( true ) {
-              if (((*(short *)((longlong)param_3 + 8) != *(short *)((longlong)param_4 + 8)) ||
-                  (sVar1 = pNVar3[(int)local_58].bits, sVar1 == -0x4d)) ||
-                 ((0 < iVar10 && ((sVar1 == -0x6c || ((int)sVar1 + 0x53U < 6)))))) {
-                bVar7 = false;
+              if (((*(short *)((longlong)from + 8) != *(short *)((longlong)to + 8)) ||
+                  (sVar1 = pNVar2[(int)local_58].bits, sVar1 == -0x4d)) ||
+                 ((0 < iVar8 && ((sVar1 == -0x6c || ((int)sVar1 + 0x53U < 6)))))) {
+                xorValues = false;
               }
               else {
-                bVar7 = true;
+                xorValues = true;
               }
-              MSG_ReadDeltaField(param_1,param_2,param_3,param_4,pNVar3 + (int)local_58,0,bVar7);
-              if ((int)uVar11 <= (int)local_58) goto LAB_141428b8d;
-              iVar12 = MSG_ReadNumFieldsSkipped(param_1,iVar9,uVar11 - local_58);
-              uVar18 = local_58 + iVar12;
-              if (((int)uVar13 <= (int)uVar18) || ((int)uVar18 < 0)) break;
-              if ((int)uVar11 < (int)uVar18) {
+              MSG_ReadDeltaField(msg,time,from,to,pNVar2 + (int)local_58,0,xorValues);
+              if ((int)maxVal <= (int)local_58) goto LAB_141428b8d;
+              iVar9 = MSG_ReadNumFieldsSkipped(msg,iVar7,maxVal - local_58);
+              uVar14 = local_58 + iVar9;
+              if (((int)uVar10 <= (int)uVar14) || ((int)uVar14 < 0)) break;
+              if ((int)maxVal < (int)uVar14) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                    0x9f4,ASSERT_TYPE_ASSERT,"(lc >= nextChanged)",
                                    "%s\n\tnextChanged is %i, lc is %i");
               }
-              if ((int)uVar18 <= (int)local_58) {
+              if ((int)uVar14 <= (int)local_58) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                    0x9f5,ASSERT_TYPE_ASSERT,"(nextChanged > lastChanged)",
                                    "%s\n\tnextChanged is %i, lastChanged is %i");
               }
-              local_58 = uVar18;
-              if ((int)uVar11 < (int)uVar18) {
+              local_58 = uVar14;
+              if ((int)maxVal < (int)uVar14) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                    0x9f6,ASSERT_TYPE_ASSERT,"( nextChanged ) <= ( lc )",
                                    "%s <= %s\n\t%i, %i");
               }
             }
-            MSG_Discard(param_1);
+            MSG_Discard(msg);
             Com_Printf(0xe,"Last changed field was %i, but there are only %i fields (loop)\n");
           }
         }
         else {
-          MSG_Discard(param_1);
+          MSG_Discard(msg);
           Com_Printf(0xe,"Last changed field was %i, but there are only %i fields\n");
         }
       }
@@ -2974,7 +2967,7 @@ LAB_141428b8d:
       }
     }
     else {
-      MSG_Discard(param_1);
+      MSG_Discard(msg);
       Com_PrintError(0x19,"Got nextChanged field of %i, but there are only %i fields\n");
     }
   }
@@ -2989,19 +2982,18 @@ LAB_141428b8d:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 int __cdecl
-MSG_ReadDeltaEntity(msg_t *param_1,int param_2,entityState_t *param_3,entityState_t *param_4,
-                   int param_5,int param_6,bool param_7,bool param_8,NetFieldLoD *param_9)
+MSG_ReadDeltaEntity(msg_t *msg,int time,entityState_t *from,entityState_t *to,int number,
+                   int fromBaseline,bool archived,bool readEntityLoDBit,NetFieldLoD *outLoD)
 
 {
   int iVar1;
   
-  if ((param_3 != (entityState_t *)0x0) && (param_6 == 0)) {
-    SV_MsgMP_ValidateEntityState(param_3);
+  if ((from != (entityState_t *)0x0) && (fromBaseline == 0)) {
+    SV_MsgMP_ValidateEntityState(from);
   }
-  iVar1 = MSG_ReadDeltaEntityStruct(param_1,param_2,param_3,param_4,param_5,param_7,param_8,param_9)
-  ;
-  if ((iVar1 == 0) && (param_4 != (entityState_t *)0x0)) {
-    SV_MsgMP_ValidateEntityState(param_4);
+  iVar1 = MSG_ReadDeltaEntityStruct(msg,time,from,to,number,archived,readEntityLoDBit,outLoD);
+  if ((iVar1 == 0) && (to != (entityState_t *)0x0)) {
+    SV_MsgMP_ValidateEntityState(to);
   }
   return iVar1;
 }
@@ -3015,26 +3007,25 @@ MSG_ReadDeltaEntity(msg_t *param_1,int param_2,entityState_t *param_3,entityStat
 
 void __cdecl
 MSG_ReadDeltaArchivedEntity
-          (msg_t *param_1,int param_2,entityState_t *param_3,entityState_t *param_4,char *param_5,
-          char *param_6,uint param_7,int param_8)
+          (msg_t *msg,int time,entityState_t *from,entityState_t *to,char *fromClientMask,
+          char *toClientMask,uint clientMaskSize,int number)
 
 {
   int iVar1;
   
-  if (param_3 != (entityState_t *)0x0) {
-    SV_MsgMP_ValidateEntityState(param_3);
+  if (from != (entityState_t *)0x0) {
+    SV_MsgMP_ValidateEntityState(from);
   }
-  iVar1 = MSG_ReadDeltaEntityStruct
-                    (param_1,param_2,param_3,param_4,param_8,true,false,(NetFieldLoD *)0x0);
-  if ((iVar1 == 0) && (param_4 != (entityState_t *)0x0)) {
-    SV_MsgMP_ValidateEntityState(param_4);
+  iVar1 = MSG_ReadDeltaEntityStruct(msg,time,from,to,number,true,false,(NetFieldLoD *)0x0);
+  if ((iVar1 == 0) && (to != (entityState_t *)0x0)) {
+    SV_MsgMP_ValidateEntityState(to);
   }
-  iVar1 = MSG_ReadBit(param_1);
+  iVar1 = MSG_ReadBit(msg);
   if (iVar1 == 0) {
-    memcpy(param_6,param_5,(ulonglong)param_7);
+    memcpy(toClientMask,fromClientMask,(ulonglong)clientMaskSize);
   }
   else {
-    MSG_ReadData(param_1,param_7,param_6,param_7);
+    MSG_ReadData(msg,clientMaskSize,toClientMask,clientMaskSize);
   }
   return;
 }
@@ -3050,29 +3041,29 @@ MSG_ReadDeltaArchivedEntity
 /* WARNING: Enum "netFieldTypes_t": Some values do not have unique names */
 
 int __cdecl
-MSG_ReadDeltaClient(msg_t *param_1,int param_2,clientState_t *param_3,clientState_t *param_4,
-                   int param_5,uint param_6)
+MSG_ReadDeltaClient(msg_t *msg,int time,clientState_t *from,clientState_t *to,int number,
+                   uint clientBits)
 
 {
-  uint uVar1;
-  NetField *pNVar2;
-  int iVar3;
-  NetFieldList *pNVar4;
+  uint numFields;
+  NetField *stateFields;
+  int iVar1;
+  NetFieldList *pNVar2;
   undefined1 auStackY_238 [32];
   clientState_t local_1e8;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_238;
-  pNVar4 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_CLIENT_STATE);
-  iVar3 = pNVar4->skippedNetfieldBits;
-  uVar1 = pNVar4->count;
-  pNVar2 = pNVar4->array;
-  if (param_3 == (clientState_t *)0x0) {
-    param_3 = &local_1e8;
+  pNVar2 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_CLIENT_STATE);
+  iVar1 = pNVar2->skippedNetfieldBits;
+  numFields = pNVar2->count;
+  stateFields = pNVar2->array;
+  if (from == (clientState_t *)0x0) {
+    from = &local_1e8;
     memset(&local_1e8,0,0x198);
   }
-  iVar3 = MSG_ReadDeltaStruct(param_1,param_2,param_3,param_4,param_5,uVar1,param_6,4,pNVar2,iVar3);
-  return iVar3;
+  iVar1 = MSG_ReadDeltaStruct(msg,time,from,to,number,numFields,clientBits,4,stateFields,iVar1);
+  return iVar1;
 }
 
 
@@ -3086,29 +3077,29 @@ MSG_ReadDeltaClient(msg_t *param_1,int param_2,clientState_t *param_3,clientStat
 /* WARNING: Enum "netFieldTypes_t": Some values do not have unique names */
 
 int __cdecl
-MSG_ReadDeltaAgent(msg_t *param_1,int param_2,agentState_s *param_3,agentState_s *param_4,
-                  int param_5,uint param_6)
+MSG_ReadDeltaAgent(msg_t *msg,int time,agentState_s *from,agentState_s *to,int number,uint agentBits
+                  )
 
 {
-  uint uVar1;
-  NetField *pNVar2;
-  int iVar3;
-  NetFieldList *pNVar4;
+  uint numFields;
+  NetField *stateFields;
+  int iVar1;
+  NetFieldList *pNVar2;
   undefined1 auStackY_198 [32];
   agentState_s local_148;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  pNVar4 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_AGENT_STATE);
-  iVar3 = pNVar4->skippedNetfieldBits;
-  uVar1 = pNVar4->count;
-  pNVar2 = pNVar4->array;
-  if (param_3 == (agentState_s *)0x0) {
-    param_3 = &local_148;
+  pNVar2 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_AGENT_STATE);
+  iVar1 = pNVar2->skippedNetfieldBits;
+  numFields = pNVar2->count;
+  stateFields = pNVar2->array;
+  if (from == (agentState_s *)0x0) {
+    from = &local_148;
     memset(&local_148,0,0xfc);
   }
-  iVar3 = MSG_ReadDeltaStruct(param_1,param_2,param_3,param_4,param_5,uVar1,param_6,2,pNVar2,iVar3);
-  return iVar3;
+  iVar1 = MSG_ReadDeltaStruct(msg,time,from,to,number,numFields,agentBits,2,stateFields,iVar1);
+  return iVar1;
 }
 
 
@@ -3117,7 +3108,7 @@ MSG_ReadDeltaAgent(msg_t *param_1,int param_2,agentState_s *param_3,agentState_s
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-MSG_ReadDeltaEntityLoD(msg_t *param_1,clientLoDInfo_t *param_2,clientLoDInfo_t *param_3,int param_4)
+MSG_ReadDeltaEntityLoD(msg_t *msg,clientLoDInfo_t *fromLoD,clientLoDInfo_t *toLoD,int clientIndex)
 
 {
   undefined1 *puVar1;
@@ -3128,111 +3119,111 @@ MSG_ReadDeltaEntityLoD(msg_t *param_1,clientLoDInfo_t *param_2,clientLoDInfo_t *
   longlong lVar6;
   clientLoDInfo_t *pcVar7;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xaae,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  if (param_3 == (clientLoDInfo_t *)0x0) {
+  if (toLoD == (clientLoDInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xaaf,
                        ASSERT_TYPE_ASSERT,"(toLoD != nullptr)","%s");
   }
-  param_3->clientIndex = param_4;
-  if (param_2 == (clientLoDInfo_t *)0x0) {
-    *(undefined8 *)&param_3->clientEntityLoD = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x8 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x10 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x18 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x20 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x28 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x30 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x38 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x40 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x48 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x50 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x58 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x60 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x68 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x70 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x78 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x80 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x88 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x90 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0x98 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xa0 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xa8 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xb0 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xb8 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xc0 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xc8 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xd0 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xd8 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xe0 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xe8 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xf0 = 0xffffffffffffffff;
-    *(undefined8 *)&(param_3->clientEntityLoD).field_0xf8 = 0xffffffffffffffff;
+  toLoD->clientIndex = clientIndex;
+  if (fromLoD == (clientLoDInfo_t *)0x0) {
+    *(undefined8 *)&toLoD->clientEntityLoD = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x8 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x10 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x18 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x20 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x28 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x30 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x38 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x40 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x48 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x50 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x58 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x60 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x68 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x70 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x78 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x80 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x88 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x90 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0x98 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xa0 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xa8 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xb0 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xb8 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xc0 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xc8 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xd0 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xd8 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xe0 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xe8 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xf0 = 0xffffffffffffffff;
+    *(undefined8 *)&(toLoD->clientEntityLoD).field_0xf8 = 0xffffffffffffffff;
   }
   else {
-    if (param_2->clientIndex != param_4) {
+    if (fromLoD->clientIndex != clientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xab2,
                          ASSERT_TYPE_ASSERT,
                          "((fromLoD == nullptr) || (fromLoD->clientIndex == clientIndex))","%s");
     }
     lVar6 = 2;
-    pcVar7 = param_3;
+    pcVar7 = toLoD;
     do {
       puVar1 = &(pcVar7->clientEntityLoD).field_0x7c;
-      uVar4 = *(undefined4 *)&(param_2->clientEntityLoD).field_0x0;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x4;
-      puVar2 = &(param_2->clientEntityLoD).field_0x7c;
-      pcVar7->clientIndex = param_2->clientIndex;
+      uVar4 = *(undefined4 *)&(fromLoD->clientEntityLoD).field_0x0;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x4;
+      puVar2 = &(fromLoD->clientEntityLoD).field_0x7c;
+      pcVar7->clientIndex = fromLoD->clientIndex;
       *(undefined4 *)&(pcVar7->clientEntityLoD).field_0x0 = uVar4;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x4 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x14;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x14;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0xc =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0xc;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0xc;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x14 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x24;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x24;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x1c =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0x1c;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x1c;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x24 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x34;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x34;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x2c =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0x2c;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x2c;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x34 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x44;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x44;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x3c =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0x3c;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x3c;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x44 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x54;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x54;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x4c =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0x4c;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x4c;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x54 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x64;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x64;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x5c =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0x5c;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x5c;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x64 = uVar3;
-      uVar3 = *(undefined8 *)&(param_2->clientEntityLoD).field_0x74;
+      uVar3 = *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x74;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x6c =
-           *(undefined8 *)&(param_2->clientEntityLoD).field_0x6c;
+           *(undefined8 *)&(fromLoD->clientEntityLoD).field_0x6c;
       *(undefined8 *)&(pcVar7->clientEntityLoD).field_0x74 = uVar3;
       lVar6 = lVar6 + -1;
       pcVar7 = (clientLoDInfo_t *)puVar1;
-      param_2 = (clientLoDInfo_t *)puVar2;
+      fromLoD = (clientLoDInfo_t *)puVar2;
     } while (lVar6 != 0);
     *(undefined4 *)puVar1 = *(undefined4 *)puVar2;
   }
-  iVar5 = MSG_ReadBit(param_1);
+  iVar5 = MSG_ReadBit(msg);
   if (iVar5 != 0) {
     lVar6 = 0x40;
     do {
-      param_3 = (clientLoDInfo_t *)&param_3->clientEntityLoD;
-      iVar5 = MSG_ReadBit(param_1);
+      toLoD = (clientLoDInfo_t *)&toLoD->clientEntityLoD;
+      iVar5 = MSG_ReadBit(msg);
       if (iVar5 != 0) {
-        iVar5 = MSG_ReadLong(param_1);
-        *(int *)&((EntityLoDs *)param_3)->field_0x0 = iVar5;
+        iVar5 = MSG_ReadLong(msg);
+        *(int *)&((EntityLoDs *)toLoD)->field_0x0 = iVar5;
       }
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
@@ -3248,147 +3239,146 @@ MSG_ReadDeltaEntityLoD(msg_t *param_1,clientLoDInfo_t *param_2,clientLoDInfo_t *
 
 void __cdecl
 MSG_ReadDeltaHudElems
-          (msg_t *param_1,int param_2,hudelem_t *param_3,hudelem_t *param_4,int param_5,int param_6)
+          (msg_t *msg,int time,hudelem_t *from,hudelem_t *to,int count,int hudelemIndexBits)
 
 {
-  int iVar1;
-  NetField *pNVar2;
-  byte bVar3;
-  uint uVar4;
-  int iVar5;
-  NetFieldList *pNVar6;
-  long64 lVar7;
-  hudelem_t *phVar8;
-  int *piVar9;
-  int iVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  ulonglong uVar13;
-  int iVar14;
-  longlong lVar15;
+  int skippedFieldBits;
+  NetField *stateFields;
+  byte bVar1;
+  uint uVar2;
+  int iVar3;
+  NetFieldList *pNVar4;
+  long64 lVar5;
+  hudelem_t *phVar6;
+  int *piVar7;
+  int fieldNum;
+  uint uVar8;
+  ulonglong uVar9;
+  ulonglong uVar10;
+  int iVar11;
+  longlong lVar12;
   int local_68;
   ulonglong local_50;
   
-  if ((param_5 != 0xf) && (param_5 != 0x1e)) {
+  if ((count != 0xf) && (count != 0x1e)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xaf5,
                        ASSERT_TYPE_ASSERT,"( count == 15 || count == 30 )","%s");
   }
-  pNVar6 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_HUDELEMS);
-  iVar1 = pNVar6->skippedNetfieldBits;
-  pNVar2 = pNVar6->array;
-  uVar11 = pNVar6->count;
-  lVar7 = MSG_ReadBits(param_1,param_6);
-  uVar4 = truncate_cast<int,__int64>(lVar7);
-  uVar12 = (ulonglong)(int)uVar4;
+  pNVar4 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_HUDELEMS);
+  skippedFieldBits = pNVar4->skippedNetfieldBits;
+  stateFields = pNVar4->array;
+  uVar8 = pNVar4->count;
+  lVar5 = MSG_ReadBits(msg,hudelemIndexBits);
+  uVar2 = truncate_cast<int,__int64>(lVar5);
+  uVar9 = (ulonglong)(int)uVar2;
   local_68 = 0;
-  uVar13 = uVar12;
-  if (0 < (int)uVar4) {
-    lVar15 = (longlong)param_3 - (longlong)param_4;
-    piVar9 = &param_4->alignOrg;
-    local_50 = uVar12;
+  uVar10 = uVar9;
+  if (0 < (int)uVar2) {
+    lVar12 = (longlong)from - (longlong)to;
+    piVar7 = &to->alignOrg;
+    local_50 = uVar9;
     do {
-      iVar5 = -1;
-      lVar7 = MSG_ReadBits(param_1,6);
-      if (0xffffffff < lVar7 + 0x80000000U) {
+      iVar3 = -1;
+      lVar5 = MSG_ReadBits(msg,6);
+      if (0xffffffff < lVar5 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      iVar14 = (int)lVar7 + -1;
-      if (-1 < iVar14) {
-        iVar10 = iVar5;
+      iVar11 = (int)lVar5 + -1;
+      if (-1 < iVar11) {
+        fieldNum = iVar3;
         do {
-          iVar5 = MSG_ReadNumFieldsSkipped(param_1,iVar1,iVar14 - iVar10);
-          iVar5 = iVar10 + iVar5;
-          if (iVar14 < iVar5) {
+          iVar3 = MSG_ReadNumFieldsSkipped(msg,skippedFieldBits,iVar11 - fieldNum);
+          iVar3 = fieldNum + iVar3;
+          if (iVar11 < iVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb0a,
                                ASSERT_TYPE_ASSERT,"(lc >= nextChanged)",
                                "%s\n\tlc is %i, nextChanged is %i");
           }
-          if (iVar5 <= iVar10) {
+          if (iVar3 <= fieldNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb0b,
                                ASSERT_TYPE_ASSERT,"(nextChanged > lastChanged)",
                                "%s\n\tnextChanged is %i, lastChanged is %i");
           }
-          while (iVar10 = iVar10 + 1, iVar10 < iVar5) {
-            MSG_CopyFieldOver(pNVar2,param_3 + local_68,param_4 + local_68,iVar10);
+          while (fieldNum = fieldNum + 1, fieldNum < iVar3) {
+            MSG_CopyFieldOver(stateFields,from + local_68,to + local_68,fieldNum);
           }
-          MSG_ReadDeltaField(param_1,param_2,param_3 + local_68,param_4 + local_68,pNVar2 + iVar5,0,
-                             true);
-          iVar10 = iVar5;
-        } while (iVar5 < iVar14);
+          MSG_ReadDeltaField(msg,time,from + local_68,to + local_68,stateFields + iVar3,0,true);
+          fieldNum = iVar3;
+        } while (iVar3 < iVar11);
       }
-      iVar5 = iVar5 + 1;
-      if (iVar5 < (int)uVar11) {
+      iVar3 = iVar3 + 1;
+      if (iVar3 < (int)uVar8) {
         do {
-          MSG_CopyFieldOver(pNVar2,param_3 + local_68,param_4 + local_68,iVar5);
-          iVar5 = iVar5 + 1;
-        } while (iVar5 < (int)uVar11);
+          MSG_CopyFieldOver(stateFields,from + local_68,to + local_68,iVar3);
+          iVar3 = iVar3 + 1;
+        } while (iVar3 < (int)uVar8);
       }
-      if ((*(uint *)(lVar15 + (longlong)piVar9) & 0xfffffff0) != 0) {
+      if ((*(uint *)(lVar12 + (longlong)piVar7) & 0xfffffff0) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb1a,
                            ASSERT_TYPE_ASSERT,"( ( !(from[i].alignOrg & ~15) ) )",
                            "%s\n\t( from[i].alignOrg ) = %i");
       }
-      if ((*piVar9 & 0xfffffff0U) != 0) {
+      if ((*piVar7 & 0xfffffff0U) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb1b,
                            ASSERT_TYPE_ASSERT,"( ( !(to[i].alignOrg & ~15) ) )",
                            "%s\n\t( to[i].alignOrg ) = %i");
       }
-      if ((((*(uint *)(lVar15 + (longlong)piVar9) & 0xc) != 0) &&
-          (bVar3 = (byte)*(uint *)(lVar15 + (longlong)piVar9), (bVar3 & 0xc) != 4)) &&
-         ((bVar3 & 0xc) != 8)) {
+      if ((((*(uint *)(lVar12 + (longlong)piVar7) & 0xc) != 0) &&
+          (bVar1 = (byte)*(uint *)(lVar12 + (longlong)piVar7), (bVar1 & 0xc) != 4)) &&
+         ((bVar1 & 0xc) != 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb1e,
                            ASSERT_TYPE_ASSERT,"( ( alignX == 0 || alignX == 1 || alignX == 2 ) )",
                            "%s\n\t( from[i].alignOrg ) = %i");
       }
-      if (2 < ((byte)*(undefined4 *)(lVar15 + (longlong)piVar9) & 3)) {
+      if (2 < ((byte)*(undefined4 *)(lVar12 + (longlong)piVar7) & 3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb21,
                            ASSERT_TYPE_ASSERT,"( ( alignY == 0 || alignY == 1 || alignY == 2 ) )",
                            "%s\n\t( from[i].alignOrg ) = %i");
       }
-      if ((((*piVar9 & 0xcU) != 0) && (bVar3 = (byte)*piVar9, (bVar3 & 0xc) != 4)) &&
-         ((bVar3 & 0xc) != 8)) {
+      if ((((*piVar7 & 0xcU) != 0) && (bVar1 = (byte)*piVar7, (bVar1 & 0xc) != 4)) &&
+         ((bVar1 & 0xc) != 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb24,
                            ASSERT_TYPE_ASSERT,"( ( alignX == 0 || alignX == 1 || alignX == 2 ) )",
                            "%s\n\t( to[i].alignOrg ) = %i");
       }
-      if (2 < ((byte)*piVar9 & 3)) {
+      if (2 < ((byte)*piVar7 & 3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb27,
                            ASSERT_TYPE_ASSERT,"( ( alignY == 0 || alignY == 1 || alignY == 2 ) )",
                            "%s\n\t( to[i].alignOrg ) = %i");
       }
       local_68 = local_68 + 1;
-      piVar9 = piVar9 + 0x2e;
+      piVar7 = piVar7 + 0x2e;
       local_50 = local_50 - 1;
     } while (local_50 != 0);
-    uVar13 = (ulonglong)uVar4;
+    uVar10 = (ulonglong)uVar2;
   }
-  if ((int)uVar13 < param_5) {
-    phVar8 = param_4 + uVar12;
+  if ((int)uVar10 < count) {
+    phVar6 = to + uVar9;
     do {
-      if (phVar8->type == HE_TYPE_FREE) {
+      if (phVar6->type == HE_TYPE_FREE) {
         return;
       }
-      memset(param_4 + (int)uVar13,0,0xb8);
-      if (phVar8->type != HE_TYPE_FREE) {
+      memset(to + (int)uVar10,0,0xb8);
+      if (phVar6->type != HE_TYPE_FREE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb2e,
                            ASSERT_TYPE_ASSERT,"( to[inuse].type == HE_TYPE_FREE )","%s");
       }
-      uVar11 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar11;
-      phVar8 = phVar8 + 1;
-    } while ((int)uVar11 < param_5);
+      uVar8 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar8;
+      phVar6 = phVar6 + 1;
+    } while ((int)uVar8 < count);
   }
   return;
 }
@@ -3412,51 +3402,51 @@ MSG_ReadDeltaHudElems
 
 void __cdecl
 MSG_ReadDeltaPlayerstate
-          (msg_t *param_1,int param_2,playerState_s *param_3,playerState_s *param_4,bool param_5,
-          bool *param_6,bool *param_7)
+          (msg_t *msg,int time,playerState_s *from,playerState_s *to,bool archived,
+          bool *outRecvOriginAndVelocity,bool *outRecvVehicleState)
 
 {
   GlobalAmmo *pGVar1;
-  NetField *pNVar2;
-  ClipAmmo *pCVar3;
-  undefined8 uVar4;
-  int iVar5;
+  NetField *field;
+  ClipAmmo *pCVar2;
+  undefined8 uVar3;
+  int iVar4;
+  undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
-  undefined8 uVar10;
+  ushort uVar10;
   ushort uVar11;
   ushort uVar12;
-  ushort uVar13;
+  uchar uVar13;
   uchar uVar14;
   uchar uVar15;
   uchar uVar16;
-  uchar uVar17;
+  dvar_t *pdVar17;
   dvar_t *pdVar18;
-  dvar_t *pdVar19;
+  int iVar19;
   int iVar20;
-  int iVar21;
+  uint uVar21;
   uint uVar22;
-  uint uVar23;
-  uint uVar24;
-  NetFieldList *pNVar25;
-  long64 lVar26;
-  ulonglong uVar27;
-  BgWeaponHandle *pBVar28;
-  Weapon *pWVar29;
-  char *pcVar30;
-  int iVar31;
-  bool bVar32;
-  uchar *puVar33;
-  bool *pbVar34;
-  int *piVar35;
-  int iVar36;
-  longlong lVar37;
-  ObjectiveView *pOVar38;
-  TargetMarkerGroupView *pTVar39;
-  CalloutMarkerPingView *pCVar40;
-  NetField *pNVar41;
+  uint omnvarCount;
+  NetFieldList *pNVar23;
+  long64 lVar24;
+  ulonglong uVar25;
+  BgWeaponHandle *pBVar26;
+  Weapon *pWVar27;
+  char *fmt;
+  int iVar28;
+  bool bVar29;
+  uchar *puVar30;
+  bool *pbVar31;
+  int *piVar32;
+  int iVar33;
+  longlong lVar34;
+  ObjectiveView *from_00;
+  TargetMarkerGroupView *from_01;
+  CalloutMarkerPingView *from_02;
+  NetField *pNVar35;
   undefined1 auStackY_54c8 [32];
   int local_5460;
   Weapon local_5438;
@@ -3466,43 +3456,43 @@ MSG_ReadDeltaPlayerstate
   
   uStack_48 = 0x14142c9f7;
   local_50 = __security_cookie ^ (ulonglong)auStackY_54c8;
-  iVar36 = 0;
+  iVar33 = 0;
   local_53f8.meleeReaction.m_packed = 0;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb49,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_4 == (playerState_s *)0x0) {
+  if (to == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb4a,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_6 == (bool *)0x0) {
+  if (outRecvOriginAndVelocity == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb4b,
                        ASSERT_TYPE_ASSERT,"(outRecvOriginAndVelocity)","%s");
   }
-  if (param_7 == (bool *)0x0) {
+  if (outRecvVehicleState == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb4c,
                        ASSERT_TYPE_ASSERT,"(outRecvVehicleState)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
-    param_3 = &local_53f8;
+  if (from == (playerState_s *)0x0) {
+    from = &local_53f8;
     memset(&local_53f8,0,0x53a4);
     BG_InitPlayerState_PrepareForUseAsDelta(&local_53f8,0,true);
   }
-  memcpy(param_4,param_3,0x53a4);
-  pdVar18 = DVARINT_cl_shownet;
+  memcpy(to,from,0x53a4);
+  pdVar17 = DVARINT_cl_shownet;
   if (DVARINT_cl_shownet == (dvar_t *)0x0) {
 LAB_14142cc17:
     local_5460 = 0;
   }
   else {
     Dvar_CheckFrontendServerThread(DVARINT_cl_shownet);
-    pdVar19 = DVARINT_cl_shownet;
-    if ((pdVar18->current).integer < 2) {
+    pdVar18 = DVARINT_cl_shownet;
+    if ((pdVar17->current).integer < 2) {
       if (DVARINT_cl_shownet == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3510,462 +3500,460 @@ LAB_14142cc17:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_cl_shownet);
-      if ((pdVar19->current).integer != -2) goto LAB_14142cc17;
+      if ((pdVar18->current).integer != -2) goto LAB_14142cc17;
     }
-    iVar36 = 1;
+    iVar33 = 1;
     local_5460 = 1;
     Com_Printf(0x19,"%3i: playerstate ");
   }
-  iVar20 = MSG_ReadBit(param_1);
-  *param_6 = 0 < iVar20;
-  iVar20 = MSG_ReadBit(param_1);
-  *param_7 = 0 < iVar20;
-  pNVar25 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_PLAYERSTATE);
-  iVar31 = -1;
-  uVar22 = pNVar25->count;
-  iVar5 = pNVar25->skippedNetfieldBits;
-  pNVar41 = pNVar25->array;
-  iVar20 = MSG_ReadLastChangedField(param_1,uVar22 + 1);
-  iVar20 = iVar20 + -1;
-  if (iVar20 < -1) {
+  iVar19 = MSG_ReadBit(msg);
+  *outRecvOriginAndVelocity = 0 < iVar19;
+  iVar19 = MSG_ReadBit(msg);
+  *outRecvVehicleState = 0 < iVar19;
+  pNVar23 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_PLAYERSTATE);
+  iVar28 = -1;
+  uVar21 = pNVar23->count;
+  iVar4 = pNVar23->skippedNetfieldBits;
+  pNVar35 = pNVar23->array;
+  iVar19 = MSG_ReadLastChangedField(msg,uVar21 + 1);
+  iVar19 = iVar19 + -1;
+  if (iVar19 < -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb75,
                        ASSERT_TYPE_ASSERT,"(lc >= -1)","%s");
   }
-  if (iVar20 < (int)uVar22) {
-    iVar21 = -1;
-    if (-1 < iVar20) {
+  if (iVar19 < (int)uVar21) {
+    iVar20 = -1;
+    if (-1 < iVar19) {
       do {
-        if (param_1->overflowed != 0) {
+        if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb84,
                              ASSERT_TYPE_ASSERT,"( !msg->overflowed )","%s");
         }
-        iVar21 = MSG_ReadNumFieldsSkipped(param_1,iVar5,iVar20 - iVar31);
-        iVar21 = iVar31 + iVar21;
-        iVar36 = iVar31 + 1;
-        if (iVar36 < iVar21) {
-          puVar33 = &pNVar41[iVar36].changeHints;
+        iVar20 = MSG_ReadNumFieldsSkipped(msg,iVar4,iVar19 - iVar28);
+        iVar20 = iVar28 + iVar20;
+        iVar33 = iVar28 + 1;
+        if (iVar33 < iVar20) {
+          puVar30 = &pNVar35[iVar33].changeHints;
           do {
-            if (*puVar33 != '\x02') {
-              MSG_CopyFieldOver(pNVar41,param_3,param_4,iVar36);
+            if (*puVar30 != '\x02') {
+              MSG_CopyFieldOver(pNVar35,from,to,iVar33);
             }
-            iVar36 = iVar36 + 1;
-            puVar33 = puVar33 + 0x18;
-          } while (iVar36 < iVar21);
+            iVar33 = iVar33 + 1;
+            puVar30 = puVar30 + 0x18;
+          } while (iVar33 < iVar20);
         }
-        pNVar2 = pNVar41 + iVar21;
-        if (((*param_6 == false) || (pNVar2->changeHints != '\x03')) &&
-           ((*param_7 == false || (pNVar2->changeHints != '\x04')))) {
-          bVar32 = false;
-        }
-        else {
-          bVar32 = true;
-        }
-        if ((param_5) || ((!bVar32 && (pNVar2->changeHints != '\a')))) {
-          bVar32 = true;
+        field = pNVar35 + iVar20;
+        if (((*outRecvOriginAndVelocity == false) || (field->changeHints != '\x03')) &&
+           ((*outRecvVehicleState == false || (field->changeHints != '\x04')))) {
+          bVar29 = false;
         }
         else {
-          bVar32 = false;
+          bVar29 = true;
         }
-        if (iVar20 < iVar21) {
+        if ((archived) || ((!bVar29 && (field->changeHints != '\a')))) {
+          bVar29 = true;
+        }
+        else {
+          bVar29 = false;
+        }
+        if (iVar19 < iVar20) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb94,
                              ASSERT_TYPE_ASSERT,"(nextChanged <= lc)",
                              "%s\n\tnextChanged == %i, lc == %i");
         }
-        if (iVar21 <= iVar31) {
+        if (iVar20 <= iVar28) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb95,
                              ASSERT_TYPE_ASSERT,"(nextChanged > lastChanged)",
                              "%s\n\tnextChanged == %i, lastChanged == %i");
         }
-        MSG_ReadDeltaField(param_1,param_2,param_3,param_4,pNVar2,local_5460,bVar32);
-        if (param_1->overflowed != 0) {
+        MSG_ReadDeltaField(msg,time,from,to,field,local_5460,bVar29);
+        if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb99,
                              ASSERT_TYPE_ASSERT,"( !msg->overflowed )","%s");
         }
-        iVar31 = iVar21;
-        iVar36 = local_5460;
-      } while (iVar21 < iVar20);
+        iVar28 = iVar20;
+        iVar33 = local_5460;
+      } while (iVar20 < iVar19);
     }
-    iVar5 = iVar21;
-    if (iVar21 != iVar20) {
+    iVar4 = iVar20;
+    if (iVar20 != iVar19) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xb9b,
                          ASSERT_TYPE_ASSERT,"( nextChanged == lc )","%s");
     }
-    while (iVar5 = iVar5 + 1, iVar5 < (int)uVar22) {
-      MSG_CopyFieldOver(pNVar41,param_3,param_4,iVar5);
+    while (iVar4 = iVar4 + 1, iVar4 < (int)uVar21) {
+      MSG_CopyFieldOver(pNVar35,from,to,iVar4);
     }
-    lVar37 = (longlong)iVar21;
-    if (0 < iVar21) {
+    lVar34 = (longlong)iVar20;
+    if (0 < iVar20) {
       do {
-        if (pNVar41->changeHints == '\x02') {
-          MSG_ReadDeltaField(param_1,param_2,param_3,param_4,pNVar41,iVar36,true);
+        if (pNVar35->changeHints == '\x02') {
+          MSG_ReadDeltaField(msg,time,from,to,pNVar35,iVar33,true);
         }
-        pNVar41 = pNVar41 + 1;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
+        pNVar35 = pNVar35 + 1;
+        lVar34 = lVar34 + -1;
+      } while (lVar34 != 0);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    pdVar18 = DVARINT_cl_shownet;
-    if (0 < iVar36) {
+    iVar33 = MSG_ReadBit(msg);
+    pdVar17 = DVARINT_cl_shownet;
+    if (0 < iVar33) {
       if ((DVARINT_cl_shownet != (dvar_t *)0x0) &&
-         (Dvar_CheckFrontendServerThread(DVARINT_cl_shownet), (pdVar18->current).integer == 5)) {
+         (Dvar_CheckFrontendServerThread(DVARINT_cl_shownet), (pdVar17->current).integer == 5)) {
         Com_Printf(0x19,"%s ");
       }
-      lVar26 = MSG_ReadBits(param_1,5);
-      uVar22 = truncate_cast<int,__int64>(lVar26);
-      if ((uVar22 & 1) != 0) {
-        iVar36 = MSG_ReadShort(param_1);
-        param_4->stats[0] = iVar36;
+      lVar24 = MSG_ReadBits(msg,5);
+      uVar21 = truncate_cast<int,__int64>(lVar24);
+      if ((uVar21 & 1) != 0) {
+        iVar33 = MSG_ReadShort(msg);
+        to->stats[0] = iVar33;
       }
-      if ((uVar22 & 2) != 0) {
-        iVar36 = MSG_ReadShort(param_1);
-        param_4->stats[1] = iVar36;
+      if ((uVar21 & 2) != 0) {
+        iVar33 = MSG_ReadShort(msg);
+        to->stats[1] = iVar33;
       }
-      if ((uVar22 & 4) != 0) {
-        iVar36 = MSG_ReadShort(param_1);
-        param_4->stats[2] = iVar36;
+      if ((uVar21 & 4) != 0) {
+        iVar33 = MSG_ReadShort(msg);
+        to->stats[2] = iVar33;
       }
-      if ((uVar22 & 8) != 0) {
-        iVar36 = MSG_ReadByte(param_1);
-        param_4->stats[3] = iVar36;
+      if ((uVar21 & 8) != 0) {
+        iVar33 = MSG_ReadByte(msg);
+        to->stats[3] = iVar33;
       }
-      if ((uVar22 & 0x10) != 0) {
-        iVar36 = MSG_ReadShort(param_1);
-        param_4->stats[4] = iVar36;
+      if ((uVar21 & 0x10) != 0) {
+        iVar33 = MSG_ReadShort(msg);
+        to->stats[4] = iVar33;
       }
     }
-    iVar36 = MSG_ReadBit(param_1);
-    while (0 < iVar36) {
-      lVar26 = MSG_ReadBits(param_1,4);
-      if (0xffffffff < lVar26 + 0x80000000U) {
+    iVar33 = MSG_ReadBit(msg);
+    while (0 < iVar33) {
+      lVar24 = MSG_ReadBits(msg,4);
+      if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if ((param_1->overflowed != 0) || (0xe < (int)lVar26)) {
-        pcVar30 = "Invalid state, message overflowed in clip ammo (%i)";
-        iVar36 = 0xbcb;
+      if ((msg->overflowed != 0) || (0xe < (int)lVar24)) {
+        fmt = "Invalid state, message overflowed in clip ammo (%i)";
+        iVar33 = 0xbcb;
         goto LAB_14142da82;
       }
-      pCVar3 = (param_4->weapCommon).ammoInClip + (int)lVar26;
-      lVar26 = MSG_ReadBits(param_1,1);
-      if (0xffffffff < lVar26 + 0x80000000U) {
+      pCVar2 = (to->weapCommon).ammoInClip + (int)lVar24;
+      lVar24 = MSG_ReadBits(msg,1);
+      if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      (pCVar3->clipIndex).ammoType = (WeaponAmmoType)lVar26;
-      pWVar29 = MSG_ReadWeapon(&local_5438,param_1);
-      lVar37 = 2;
-      uVar11 = pWVar29->stickerIndices[0];
-      uVar12 = pWVar29->stickerIndices[1];
-      uVar13 = pWVar29->stickerIndices[2];
-      uVar6 = *(undefined8 *)(pWVar29->stickerIndices + 3);
-      uVar7 = *(undefined8 *)(pWVar29->weaponAttachments + 2);
-      uVar8 = *(undefined8 *)(pWVar29->weaponAttachments + 10);
-      uVar9 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 5);
-      uVar10 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 0xd);
-      uVar4 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 0x15);
-      uVar14 = pWVar29->weaponCamo;
-      uVar15 = pWVar29->weaponLootId;
-      uVar16 = pWVar29->scopeVariation;
-      uVar17 = pWVar29->visualAttachmentHighAddr;
-      (pCVar3->clipIndex).weapon.weaponIdx = pWVar29->weaponIdx;
-      (pCVar3->clipIndex).weapon.stickerIndices[0] = uVar11;
-      (pCVar3->clipIndex).weapon.stickerIndices[1] = uVar12;
-      (pCVar3->clipIndex).weapon.stickerIndices[2] = uVar13;
-      *(undefined8 *)((pCVar3->clipIndex).weapon.stickerIndices + 3) = uVar6;
-      *(undefined8 *)((pCVar3->clipIndex).weapon.weaponAttachments + 2) = uVar7;
-      *(undefined8 *)((pCVar3->clipIndex).weapon.weaponAttachments + 10) = uVar8;
-      *(undefined8 *)((pCVar3->clipIndex).weapon.attachmentVariationIndices + 5) = uVar9;
-      *(undefined8 *)((pCVar3->clipIndex).weapon.attachmentVariationIndices + 0xd) = uVar10;
-      *(undefined8 *)((pCVar3->clipIndex).weapon.attachmentVariationIndices + 0x15) = uVar4;
-      (pCVar3->clipIndex).weapon.weaponCamo = uVar14;
-      (pCVar3->clipIndex).weapon.weaponLootId = uVar15;
-      (pCVar3->clipIndex).weapon.scopeVariation = uVar16;
-      (pCVar3->clipIndex).weapon.visualAttachmentHighAddr = uVar17;
-      piVar35 = pCVar3->shotsSinceRechamber;
+      (pCVar2->clipIndex).ammoType = (WeaponAmmoType)lVar24;
+      pWVar27 = MSG_ReadWeapon(&local_5438,msg);
+      lVar34 = 2;
+      uVar10 = pWVar27->stickerIndices[0];
+      uVar11 = pWVar27->stickerIndices[1];
+      uVar12 = pWVar27->stickerIndices[2];
+      uVar5 = *(undefined8 *)(pWVar27->stickerIndices + 3);
+      uVar6 = *(undefined8 *)(pWVar27->weaponAttachments + 2);
+      uVar7 = *(undefined8 *)(pWVar27->weaponAttachments + 10);
+      uVar8 = *(undefined8 *)(pWVar27->attachmentVariationIndices + 5);
+      uVar9 = *(undefined8 *)(pWVar27->attachmentVariationIndices + 0xd);
+      uVar3 = *(undefined8 *)(pWVar27->attachmentVariationIndices + 0x15);
+      uVar13 = pWVar27->weaponCamo;
+      uVar14 = pWVar27->weaponLootId;
+      uVar15 = pWVar27->scopeVariation;
+      uVar16 = pWVar27->visualAttachmentHighAddr;
+      (pCVar2->clipIndex).weapon.weaponIdx = pWVar27->weaponIdx;
+      (pCVar2->clipIndex).weapon.stickerIndices[0] = uVar10;
+      (pCVar2->clipIndex).weapon.stickerIndices[1] = uVar11;
+      (pCVar2->clipIndex).weapon.stickerIndices[2] = uVar12;
+      *(undefined8 *)((pCVar2->clipIndex).weapon.stickerIndices + 3) = uVar5;
+      *(undefined8 *)((pCVar2->clipIndex).weapon.weaponAttachments + 2) = uVar6;
+      *(undefined8 *)((pCVar2->clipIndex).weapon.weaponAttachments + 10) = uVar7;
+      *(undefined8 *)((pCVar2->clipIndex).weapon.attachmentVariationIndices + 5) = uVar8;
+      *(undefined8 *)((pCVar2->clipIndex).weapon.attachmentVariationIndices + 0xd) = uVar9;
+      *(undefined8 *)((pCVar2->clipIndex).weapon.attachmentVariationIndices + 0x15) = uVar3;
+      (pCVar2->clipIndex).weapon.weaponCamo = uVar13;
+      (pCVar2->clipIndex).weapon.weaponLootId = uVar14;
+      (pCVar2->clipIndex).weapon.scopeVariation = uVar15;
+      (pCVar2->clipIndex).weapon.visualAttachmentHighAddr = uVar16;
+      piVar32 = pCVar2->shotsSinceRechamber;
       do {
-        iVar36 = MSG_ReadBit(param_1);
-        if (iVar36 != 0) {
-          lVar26 = MSG_ReadBits(param_1,5);
-          if (0xffffffff < lVar26 + 0x80000000U) {
+        iVar33 = MSG_ReadBit(msg);
+        if (iVar33 != 0) {
+          lVar24 = MSG_ReadBits(msg,5);
+          if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          piVar35[-2] = (int)lVar26;
+          piVar32[-2] = (int)lVar24;
         }
-        iVar36 = MSG_ReadBit(param_1);
-        if (iVar36 != 0) {
-          lVar26 = MSG_ReadBits(param_1,5);
-          if (0xffffffff < lVar26 + 0x80000000U) {
+        iVar33 = MSG_ReadBit(msg);
+        if (iVar33 != 0) {
+          lVar24 = MSG_ReadBits(msg,5);
+          if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          *piVar35 = (int)lVar26;
+          *piVar32 = (int)lVar24;
         }
-        iVar36 = MSG_ReadBit(param_1);
-        if (iVar36 != 0) {
-          lVar26 = MSG_ReadBits(param_1,9);
-          if (0xffffffff < lVar26 + 0x80000000U) {
+        iVar33 = MSG_ReadBit(msg);
+        if (iVar33 != 0) {
+          lVar24 = MSG_ReadBits(msg,9);
+          if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          piVar35[2] = (int)lVar26;
+          piVar32[2] = (int)lVar24;
         }
-        piVar35 = piVar35 + 1;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
-      iVar36 = MSG_ReadBit(param_1);
+        piVar32 = piVar32 + 1;
+        lVar34 = lVar34 + -1;
+      } while (lVar34 != 0);
+      iVar33 = MSG_ReadBit(msg);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      pbVar34 = &param_4->weapEquippedData[0].dualWielding;
-      lVar37 = 0xf;
-      pBVar28 = param_4->weaponsEquipped;
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      pbVar31 = &to->weapEquippedData[0].dualWielding;
+      lVar34 = 0xf;
+      pBVar26 = to->weaponsEquipped;
       do {
-        iVar36 = MSG_ReadBit(param_1);
-        if (0 < iVar36) {
-          iVar36 = MSG_ReadBit(param_1);
-          if (0 < iVar36) {
+        iVar33 = MSG_ReadBit(msg);
+        if (0 < iVar33) {
+          iVar33 = MSG_ReadBit(msg);
+          if (0 < iVar33) {
             if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xeb
                                  ,ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
             }
-            lVar26 = MSG_ReadBits(param_1,(uint)BgWeaponMap::ms_runtimeIndexBits);
-            pBVar28->m_mapEntryId = (uint)lVar26;
+            lVar24 = MSG_ReadBits(msg,(uint)BgWeaponMap::ms_runtimeIndexBits);
+            pBVar26->m_mapEntryId = (uint)lVar24;
           }
-          iVar36 = MSG_ReadBit(param_1);
-          ((PlayerEquippedWeaponState *)(pbVar34 + -1))->usedBefore = 0 < iVar36;
-          iVar36 = MSG_ReadBit(param_1);
-          *pbVar34 = 0 < iVar36;
-          iVar36 = MSG_ReadBit(param_1);
-          pbVar34[1] = 0 < iVar36;
-          lVar26 = MSG_ReadBits(param_1,2);
-          if (0xffffffff < lVar26 + 0x80000000U) {
+          iVar33 = MSG_ReadBit(msg);
+          ((PlayerEquippedWeaponState *)(pbVar31 + -1))->usedBefore = 0 < iVar33;
+          iVar33 = MSG_ReadBit(msg);
+          *pbVar31 = 0 < iVar33;
+          iVar33 = MSG_ReadBit(msg);
+          pbVar31[1] = 0 < iVar33;
+          lVar24 = MSG_ReadBits(msg,2);
+          if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          *(int *)(pbVar34 + 3) = (int)lVar26;
-          uVar27 = MSG_ReadBits(param_1,3);
-          if (((longlong)uVar27 < 0) || (0xff < uVar27)) {
+          *(int *)(pbVar31 + 3) = (int)lVar24;
+          uVar25 = MSG_ReadBits(msg,3);
+          if (((longlong)uVar25 < 0) || (0xff < uVar25)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          pbVar34[9] = (bool)(OffhandSlot)uVar27;
-          lVar26 = MSG_ReadBits(param_1,3);
-          if (0xffffffff < lVar26 + 0x80000000U) {
+          pbVar31[9] = (bool)(OffhandSlot)uVar25;
+          lVar24 = MSG_ReadBits(msg,3);
+          if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          *(WeaponSlot *)(pbVar34 + 0xb) = (WeaponSlot)lVar26;
-          iVar36 = MSG_ReadBit(param_1);
-          pbVar34[7] = 0 < iVar36;
-          iVar36 = MSG_ReadBit(param_1);
-          pbVar34[8] = 0 < iVar36;
+          *(WeaponSlot *)(pbVar31 + 0xb) = (WeaponSlot)lVar24;
+          iVar33 = MSG_ReadBit(msg);
+          pbVar31[7] = 0 < iVar33;
+          iVar33 = MSG_ReadBit(msg);
+          pbVar31[8] = 0 < iVar33;
         }
-        pBVar28 = pBVar28 + 1;
-        pbVar34 = pbVar34 + 0x10;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
+        pBVar26 = pBVar26 + 1;
+        pbVar31 = pbVar31 + 0x10;
+        lVar34 = lVar34 + -1;
+      } while (lVar34 != 0);
     }
-    uVar22 = (param_4->weapCommon).weaponHandle.m_mapEntryId;
-    if (uVar22 != 0) {
-      iVar36 = 0;
-      lVar37 = 0;
-      pBVar28 = param_4->weaponsEquipped;
+    uVar21 = (to->weapCommon).weaponHandle.m_mapEntryId;
+    if (uVar21 != 0) {
+      iVar33 = 0;
+      lVar34 = 0;
+      pBVar26 = to->weaponsEquipped;
       do {
-        if (pBVar28->m_mapEntryId == uVar22) break;
-        iVar36 = iVar36 + 1;
-        lVar37 = lVar37 + 1;
-        pBVar28 = pBVar28 + 1;
-      } while (lVar37 < 0xf);
-      if (0xe < iVar36) {
+        if (pBVar26->m_mapEntryId == uVar21) break;
+        iVar33 = iVar33 + 1;
+        lVar34 = lVar34 + 1;
+        pBVar26 = pBVar26 + 1;
+      } while (lVar34 < 0xf);
+      if (0xe < iVar33) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xc10,
                            ASSERT_TYPE_ASSERT,"(equippedWeaponIndex < 15)",
                            "%s\n\tPlayer does not have their current weapon equipped.");
       }
     }
-    iVar36 = MSG_ReadBit(param_1);
-    while (0 < iVar36) {
-      lVar26 = MSG_ReadBits(param_1,4);
-      iVar36 = (int)lVar26;
-      if (0xffffffff < lVar26 + 0x80000000U) {
+    iVar33 = MSG_ReadBit(msg);
+    while (0 < iVar33) {
+      lVar24 = MSG_ReadBits(msg,4);
+      iVar33 = (int)lVar24;
+      if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if ((param_1->overflowed != 0) || (0xe < iVar36)) {
-        pcVar30 = "Invalid state, message overflowed in ammo stored (%i)";
-        iVar36 = 0xc1f;
+      if ((msg->overflowed != 0) || (0xe < iVar33)) {
+        fmt = "Invalid state, message overflowed in ammo stored (%i)";
+        iVar33 = 0xc1f;
 LAB_14142da82:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",iVar36,
-                           ASSERT_TYPE_ASSERT,"",pcVar30);
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",iVar33,
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      lVar26 = MSG_ReadBits(param_1,1);
-      if (0xffffffff < lVar26 + 0x80000000U) {
+      lVar24 = MSG_ReadBits(msg,1);
+      if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      (param_4->weapCommon).ammoNotInClip[iVar36].ammoType.ammoType = (WeaponAmmoType)lVar26;
-      pWVar29 = MSG_ReadWeapon(&local_5438,param_1);
-      uVar14 = pWVar29->weaponCamo;
-      uVar15 = pWVar29->weaponLootId;
-      uVar16 = pWVar29->scopeVariation;
-      uVar17 = pWVar29->visualAttachmentHighAddr;
-      uVar11 = pWVar29->stickerIndices[0];
-      uVar12 = pWVar29->stickerIndices[1];
-      uVar13 = pWVar29->stickerIndices[2];
-      uVar8 = *(undefined8 *)(pWVar29->stickerIndices + 3);
-      uVar9 = *(undefined8 *)(pWVar29->weaponAttachments + 2);
-      uVar10 = *(undefined8 *)(pWVar29->weaponAttachments + 10);
-      uVar6 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 5);
-      uVar7 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 0xd);
-      uVar4 = *(undefined8 *)(pWVar29->attachmentVariationIndices + 0x15);
-      pGVar1 = (param_4->weapCommon).ammoNotInClip + iVar36;
-      (pGVar1->ammoType).weapon.weaponIdx = pWVar29->weaponIdx;
-      (pGVar1->ammoType).weapon.stickerIndices[0] = uVar11;
-      (pGVar1->ammoType).weapon.stickerIndices[1] = uVar12;
-      (pGVar1->ammoType).weapon.stickerIndices[2] = uVar13;
+      (to->weapCommon).ammoNotInClip[iVar33].ammoType.ammoType = (WeaponAmmoType)lVar24;
+      pWVar27 = MSG_ReadWeapon(&local_5438,msg);
+      uVar13 = pWVar27->weaponCamo;
+      uVar14 = pWVar27->weaponLootId;
+      uVar15 = pWVar27->scopeVariation;
+      uVar16 = pWVar27->visualAttachmentHighAddr;
+      uVar10 = pWVar27->stickerIndices[0];
+      uVar11 = pWVar27->stickerIndices[1];
+      uVar12 = pWVar27->stickerIndices[2];
+      uVar7 = *(undefined8 *)(pWVar27->stickerIndices + 3);
+      uVar8 = *(undefined8 *)(pWVar27->weaponAttachments + 2);
+      uVar9 = *(undefined8 *)(pWVar27->weaponAttachments + 10);
+      uVar5 = *(undefined8 *)(pWVar27->attachmentVariationIndices + 5);
+      uVar6 = *(undefined8 *)(pWVar27->attachmentVariationIndices + 0xd);
+      uVar3 = *(undefined8 *)(pWVar27->attachmentVariationIndices + 0x15);
+      pGVar1 = (to->weapCommon).ammoNotInClip + iVar33;
+      (pGVar1->ammoType).weapon.weaponIdx = pWVar27->weaponIdx;
+      (pGVar1->ammoType).weapon.stickerIndices[0] = uVar10;
+      (pGVar1->ammoType).weapon.stickerIndices[1] = uVar11;
+      (pGVar1->ammoType).weapon.stickerIndices[2] = uVar12;
+      *(undefined8 *)((to->weapCommon).ammoNotInClip[iVar33].ammoType.weapon.stickerIndices + 3) =
+           uVar7;
+      *(undefined8 *)((to->weapCommon).ammoNotInClip[iVar33].ammoType.weapon.weaponAttachments + 2)
+           = uVar8;
+      *(undefined8 *)((to->weapCommon).ammoNotInClip[iVar33].ammoType.weapon.weaponAttachments + 10)
+           = uVar9;
       *(undefined8 *)
-       ((param_4->weapCommon).ammoNotInClip[iVar36].ammoType.weapon.stickerIndices + 3) = uVar8;
+       ((to->weapCommon).ammoNotInClip[iVar33].ammoType.weapon.attachmentVariationIndices + 5) =
+           uVar5;
       *(undefined8 *)
-       ((param_4->weapCommon).ammoNotInClip[iVar36].ammoType.weapon.weaponAttachments + 2) = uVar9;
+       ((to->weapCommon).ammoNotInClip[iVar33].ammoType.weapon.attachmentVariationIndices + 0xd) =
+           uVar6;
       *(undefined8 *)
-       ((param_4->weapCommon).ammoNotInClip[iVar36].ammoType.weapon.weaponAttachments + 10) = uVar10
-      ;
-      *(undefined8 *)
-       ((param_4->weapCommon).ammoNotInClip[iVar36].ammoType.weapon.attachmentVariationIndices + 5)
-           = uVar6;
-      *(undefined8 *)
-       ((param_4->weapCommon).ammoNotInClip[iVar36].ammoType.weapon.attachmentVariationIndices + 0xd
-       ) = uVar7;
-      *(undefined8 *)
-       ((param_4->weapCommon).ammoNotInClip[iVar36].ammoType.weapon.attachmentVariationIndices +
-       0x15) = uVar4;
-      pGVar1 = (param_4->weapCommon).ammoNotInClip + iVar36;
-      (pGVar1->ammoType).weapon.weaponCamo = uVar14;
-      (pGVar1->ammoType).weapon.weaponLootId = uVar15;
-      (pGVar1->ammoType).weapon.scopeVariation = uVar16;
-      (pGVar1->ammoType).weapon.visualAttachmentHighAddr = uVar17;
-      lVar26 = MSG_ReadBits(param_1,10);
-      if (0xffffffff < lVar26 + 0x80000000U) {
+       ((to->weapCommon).ammoNotInClip[iVar33].ammoType.weapon.attachmentVariationIndices + 0x15) =
+           uVar3;
+      pGVar1 = (to->weapCommon).ammoNotInClip + iVar33;
+      (pGVar1->ammoType).weapon.weaponCamo = uVar13;
+      (pGVar1->ammoType).weapon.weaponLootId = uVar14;
+      (pGVar1->ammoType).weapon.scopeVariation = uVar15;
+      (pGVar1->ammoType).weapon.visualAttachmentHighAddr = uVar16;
+      lVar24 = MSG_ReadBits(msg,10);
+      if (0xffffffff < lVar24 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      (param_4->weapCommon).ammoNotInClip[iVar36].ammoCount = (int)lVar26;
-      iVar36 = MSG_ReadBit(param_1);
+      (to->weapCommon).ammoNotInClip[iVar33].ammoCount = (int)lVar24;
+      iVar33 = MSG_ReadBit(msg);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      pNVar25 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_OBJECTIVE);
-      lVar37 = 0x20;
-      iVar36 = pNVar25->skippedNetfieldBits;
-      uVar22 = pNVar25->count;
-      pNVar41 = pNVar25->array;
-      pOVar38 = param_3->objectives;
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      pNVar23 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_OBJECTIVE);
+      lVar34 = 0x20;
+      iVar33 = pNVar23->skippedNetfieldBits;
+      uVar21 = pNVar23->count;
+      pNVar35 = pNVar23->array;
+      from_00 = from->objectives;
       do {
-        MSG_ReadDeltaFields(param_1,param_2,pOVar38,
-                            (void *)((longlong)param_4 + (0x1270 - (longlong)param_3->objectives) +
-                                    (longlong)pOVar38),uVar22,pNVar41,iVar36);
-        pOVar38 = pOVar38 + 1;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
+        MSG_ReadDeltaFields(msg,time,from_00,
+                            (void *)((longlong)to + (0x1270 - (longlong)from->objectives) +
+                                    (longlong)from_00),uVar21,pNVar35,iVar33);
+        from_00 = from_00 + 1;
+        lVar34 = lVar34 + -1;
+      } while (lVar34 != 0);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      MSG_ReadDeltaHudElems(param_1,param_2,(param_3->hud).archival,(param_4->hud).archival,0xf,4);
-      MSG_ReadDeltaHudElems(param_1,param_2,(param_3->hud).current,(param_4->hud).current,0x1e,5);
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      MSG_ReadDeltaHudElems(msg,time,(from->hud).archival,(to->hud).archival,0xf,4);
+      MSG_ReadDeltaHudElems(msg,time,(from->hud).current,(to->hud).current,0x1e,5);
     }
-    uVar22 = BG_Omnvar_PerSnapCount();
-    uVar23 = BG_Omnvar_PerPlayerstateMinBitsForIndex();
-    uVar24 = BG_Omnvar_PerPlayerstateCount();
+    uVar21 = BG_Omnvar_PerSnapCount();
+    uVar22 = BG_Omnvar_PerPlayerstateMinBitsForIndex();
+    omnvarCount = BG_Omnvar_PerPlayerstateCount();
     MSG_ReadDeltaOmnvars_Internal
-              (param_1,param_2,uVar24,uVar23,param_3->rxvOmnvars,param_4->rxvOmnvars,uVar22);
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      pNVar25 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_HEAD_ICON);
-      uVar23 = 0;
-      iVar36 = pNVar25->skippedNetfieldBits;
-      uVar22 = pNVar25->count;
-      pNVar41 = pNVar25->array;
+              (msg,time,omnvarCount,uVar22,from->rxvOmnvars,to->rxvOmnvars,uVar21);
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      pNVar23 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_HEAD_ICON);
+      uVar22 = 0;
+      iVar33 = pNVar23->skippedNetfieldBits;
+      uVar21 = pNVar23->count;
+      pNVar35 = pNVar23->array;
       do {
-        MSG_ReadDeltaFields(param_1,param_2,param_3->headIcons + (int)uVar23,
-                            param_4->headIcons + (int)uVar23,uVar22,pNVar41,iVar36);
-        uVar23 = uVar23 + 1;
-      } while (uVar23 < 0x20);
+        MSG_ReadDeltaFields(msg,time,from->headIcons + (int)uVar22,to->headIcons + (int)uVar22,
+                            uVar21,pNVar35,iVar33);
+        uVar22 = uVar22 + 1;
+      } while (uVar22 < 0x20);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      pNVar25 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_HEAD_ICON_EXTENDED_DATA);
-      uVar23 = 0;
-      iVar36 = pNVar25->skippedNetfieldBits;
-      uVar22 = pNVar25->count;
-      pNVar41 = pNVar25->array;
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      pNVar23 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_HEAD_ICON_EXTENDED_DATA);
+      uVar22 = 0;
+      iVar33 = pNVar23->skippedNetfieldBits;
+      uVar21 = pNVar23->count;
+      pNVar35 = pNVar23->array;
       do {
-        MSG_ReadDeltaFields(param_1,param_2,param_3->headIconsExtendedData + (int)uVar23,
-                            param_4->headIconsExtendedData + (int)uVar23,uVar22,pNVar41,iVar36);
-        uVar23 = uVar23 + 1;
-      } while (uVar23 < 0x20);
+        MSG_ReadDeltaFields(msg,time,from->headIconsExtendedData + (int)uVar22,
+                            to->headIconsExtendedData + (int)uVar22,uVar21,pNVar35,iVar33);
+        uVar22 = uVar22 + 1;
+      } while (uVar22 < 0x20);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      pNVar25 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_TARGET_MARKER);
-      lVar37 = 2;
-      iVar36 = pNVar25->skippedNetfieldBits;
-      uVar22 = pNVar25->count;
-      pNVar41 = pNVar25->array;
-      pTVar39 = param_3->targetMarkerGroups;
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      pNVar23 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_TARGET_MARKER);
+      lVar34 = 2;
+      iVar33 = pNVar23->skippedNetfieldBits;
+      uVar21 = pNVar23->count;
+      pNVar35 = pNVar23->array;
+      from_01 = from->targetMarkerGroups;
       do {
-        MSG_ReadDeltaFields(param_1,param_2,pTVar39,
-                            (void *)((longlong)param_4 +
-                                     (0x2cf0 - (longlong)param_3->targetMarkerGroups) +
-                                    (longlong)pTVar39),uVar22,pNVar41,iVar36);
-        pTVar39 = pTVar39 + 1;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
+        MSG_ReadDeltaFields(msg,time,from_01,
+                            (void *)((longlong)to + (0x2cf0 - (longlong)from->targetMarkerGroups) +
+                                    (longlong)from_01),uVar21,pNVar35,iVar33);
+        from_01 = from_01 + 1;
+        lVar34 = lVar34 + -1;
+      } while (lVar34 != 0);
     }
-    iVar36 = MSG_ReadBit(param_1);
-    if (0 < iVar36) {
-      pNVar25 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_CALLOUT_MARKER_PING);
-      pCVar40 = param_3->calloutMarkerPings;
-      lVar37 = 0x34;
-      iVar36 = pNVar25->skippedNetfieldBits;
-      uVar22 = pNVar25->count;
-      pNVar41 = pNVar25->array;
+    iVar33 = MSG_ReadBit(msg);
+    if (0 < iVar33) {
+      pNVar23 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_CALLOUT_MARKER_PING);
+      from_02 = from->calloutMarkerPings;
+      lVar34 = 0x34;
+      iVar33 = pNVar23->skippedNetfieldBits;
+      uVar21 = pNVar23->count;
+      pNVar35 = pNVar23->array;
       do {
-        MSG_ReadDeltaFields(param_1,param_2,pCVar40,
-                            (void *)((longlong)pCVar40 + ((longlong)param_4 - (longlong)param_3)),
-                            uVar22,pNVar41,iVar36);
-        pCVar40 = pCVar40 + 1;
-        lVar37 = lVar37 + -1;
-      } while (lVar37 != 0);
+        MSG_ReadDeltaFields(msg,time,from_02,
+                            (void *)((longlong)from_02 + ((longlong)to - (longlong)from)),uVar21,
+                            pNVar35,iVar33);
+        from_02 = from_02 + 1;
+        lVar34 = lVar34 + -1;
+      } while (lVar34 != 0);
     }
   }
   else {
-    MSG_Discard(param_1);
+    MSG_Discard(msg);
     Com_PrintError(0x19,
                    "MSG_ReadDeltaPlayerstate: Got lastChanged field of %i, but there are only %i fields\n"
                   );
@@ -3983,8 +3971,7 @@ LAB_14142da82:
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 void __cdecl
-MSG_ReadDeltaScoreboard
-          (msg_t *param_1,int param_2,ScoreboardInfo *param_3,ScoreboardInfo *param_4,int param_5)
+MSG_ReadDeltaScoreboard(msg_t *msg,int time,ScoreboardInfo *from,ScoreboardInfo *to,int clientCount)
 
 {
   ScoreInfo *pSVar1;
@@ -4018,20 +4005,20 @@ MSG_ReadDeltaScoreboard
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1838;
-  local_17e0 = param_3;
-  if (param_4 == (ScoreboardInfo *)0x0) {
+  local_17e0 = from;
+  if (to == (ScoreboardInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xc92,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_3 == (ScoreboardInfo *)0x0) {
-    param_3 = &local_17d8;
-    local_17e0 = param_3;
+  if (from == (ScoreboardInfo *)0x0) {
+    from = &local_17d8;
+    local_17e0 = from;
     memset(&local_17d8,0,0x1784);
   }
   lVar16 = 6;
-  piVar12 = param_3->teamPlacement;
-  piVar13 = param_4->teamPlacement;
+  piVar12 = from->teamPlacement;
+  piVar13 = to->teamPlacement;
   do {
     piVar22 = piVar13;
     piVar21 = piVar12;
@@ -4071,53 +4058,53 @@ MSG_ReadDeltaScoreboard
   *(undefined8 *)(piVar22 + 0x26) = uVar4;
   *(undefined8 *)(piVar22 + 0x28) = *(undefined8 *)(piVar21 + 0x28);
   piVar22[0x2a] = piVar21[0x2a];
-  iVar14 = MSG_ReadBit(param_1);
+  iVar14 = MSG_ReadBit(msg);
   if (iVar14 == 0) {
-    memcpy(param_4,param_3,0x1784);
+    memcpy(to,from,0x1784);
   }
   else {
     lVar16 = 2;
-    pSVar20 = param_4;
+    pSVar20 = to;
     do {
-      uVar15 = *(uint *)(((longlong)param_3 - (longlong)param_4) + (longlong)pSVar20);
-      iVar14 = MSG_ReadBit(param_1);
+      uVar15 = *(uint *)(((longlong)from - (longlong)to) + (longlong)pSVar20);
+      iVar14 = MSG_ReadBit(msg);
       if (iVar14 != 0) {
         local_17e4 = uVar15;
-        lVar17 = MSG_ReadValue(param_1,&local_17e4,0x10,-4);
+        lVar17 = MSG_ReadValue(msg,&local_17e4,0x10,-4);
         uVar15 = truncate_cast<int,__int64>(lVar17);
       }
       pSVar20->teamScores[0] = uVar15;
       pSVar20 = (ScoreboardInfo *)(pSVar20->teamScores + 1);
       lVar16 = lVar16 + -1;
     } while (lVar16 != 0);
-    iVar14 = MSG_ReadBit(param_1);
+    iVar14 = MSG_ReadBit(msg);
     while (iVar14 != 0) {
-      if (param_1->overflowed != 0) {
+      if (msg->overflowed != 0) {
         return;
       }
-      lVar17 = MSG_ReadBits(param_1,8);
+      lVar17 = MSG_ReadBits(msg,8);
       if (0xffffffff < lVar17 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      lVar18 = MSG_ReadBits(param_1,8);
+      lVar18 = MSG_ReadBits(msg,8);
       if (0xffffffff < lVar18 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      param_4->teamPlacement[(int)lVar17] = (int)lVar18;
-      iVar14 = MSG_ReadBit(param_1);
+      to->teamPlacement[(int)lVar17] = (int)lVar18;
+      iVar14 = MSG_ReadBit(msg);
     }
     local_17e4 = NetConstStrings_GetBitsNeededForType(NETCONSTSTRINGTYPE_STATUSICON);
-    lVar16 = (longlong)param_5;
+    lVar16 = (longlong)clientCount;
     if (0 < lVar16) {
       lVar23 = 0;
       do {
         pSVar19 = local_17e0->clientScores + lVar23;
-        pSVar1 = param_4->clientScores + lVar23;
-        iVar14 = MSG_ReadBit(param_1);
+        pSVar1 = to->clientScores + lVar23;
+        iVar14 = MSG_ReadBit(msg);
         if (iVar14 == 0) {
           uVar5 = pSVar19->status;
           uVar6 = pSVar19->field_0x3;
@@ -4148,10 +4135,10 @@ MSG_ReadDeltaScoreboard
         else {
           bVar2 = pSVar19->status;
           uVar15 = (uint)bVar2;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)bVar2;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,local_17e4,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,local_17e4,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xff < uVar15)) {
@@ -4163,10 +4150,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->status = (uchar)uVar15;
           uVar3 = pSVar19->deaths;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4178,10 +4165,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->deaths = (ushort)uVar15;
           uVar3 = pSVar19->score;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,0x10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,0x10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4193,10 +4180,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->score = (ushort)uVar15;
           uVar3 = pSVar19->kills;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,0xe,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,0xe,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4208,10 +4195,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->kills = (ushort)uVar15;
           uVar3 = pSVar19->assists;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4223,10 +4210,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->assists = (ushort)uVar15;
           uVar3 = pSVar19->extrascore0;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,0x10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,0x10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4238,10 +4225,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->extrascore0 = (ushort)uVar15;
           uVar3 = pSVar19->extrascore1;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,8,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,8,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4253,10 +4240,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->extrascore1 = (ushort)uVar15;
           uVar3 = pSVar19->extrascore2;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,0x10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,0x10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4268,10 +4255,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->extrascore2 = (ushort)uVar15;
           uVar3 = pSVar19->extrascore3;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,0x10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,0x10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4283,10 +4270,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->extrascore3 = (ushort)uVar15;
           uVar3 = pSVar19->adrenaline;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,6,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,6,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4298,10 +4285,10 @@ MSG_ReadDeltaScoreboard
           pSVar1->adrenaline = (ushort)uVar15;
           uVar3 = pSVar19->deathTimerLength;
           uVar15 = (uint)uVar3;
-          iVar14 = MSG_ReadBit(param_1);
+          iVar14 = MSG_ReadBit(msg);
           if (iVar14 != 0) {
             local_17e8 = (uint)uVar3;
-            lVar17 = MSG_ReadValue(param_1,&local_17e8,10,-4);
+            lVar17 = MSG_ReadValue(msg,&local_17e8,10,-4);
             uVar15 = truncate_cast<int,__int64>(lVar17);
           }
           if (((int)uVar15 < 0) || (0xffff < uVar15)) {
@@ -4316,17 +4303,17 @@ MSG_ReadDeltaScoreboard
         lVar23 = lVar23 + 1;
       } while (lVar23 < lVar16);
     }
-    iVar14 = MSG_ReadBit(param_1);
+    iVar14 = MSG_ReadBit(msg);
     if ((iVar14 != 0) && (0 < lVar16)) {
-      lVar23 = (longlong)param_4 - (longlong)local_17e0;
+      lVar23 = (longlong)to - (longlong)local_17e0;
       pSVar19 = local_17e0->clientScores;
       do {
         uVar3 = pSVar19->ping;
         uVar15 = (uint)uVar3;
-        iVar14 = MSG_ReadBit(param_1);
+        iVar14 = MSG_ReadBit(msg);
         if (iVar14 != 0) {
           local_17e8 = (uint)uVar3;
-          lVar17 = MSG_ReadValue(param_1,&local_17e8,10,-4);
+          lVar17 = MSG_ReadValue(msg,&local_17e8,10,-4);
           uVar15 = truncate_cast<int,__int64>(lVar17);
         }
         if (0xffff < uVar15 + 0x8000) {
@@ -4367,8 +4354,8 @@ MSG_ReadDeltaScoreboard
 
 bool __cdecl
 MSG_ReadDeltaMLGSpectatorInfo
-          (msg_t *param_1,int param_2,MLGSpectatorClientInfo *param_3,
-          MLGSpectatorClientInfo *param_4,CgGlobalsMP *param_5,int param_6)
+          (msg_t *msg,int time,MLGSpectatorClientInfo *from,MLGSpectatorClientInfo *to,
+          CgGlobalsMP *cGameGlob,int clientIdx)
 
 {
   uint uVar1;
@@ -4382,120 +4369,118 @@ MSG_ReadDeltaMLGSpectatorInfo
   bool bVar9;
   int iVar10;
   NetFieldList *pNVar11;
-  long64 lVar12;
-  ulonglong uVar13;
-  ushort *puVar14;
-  ulonglong uVar15;
+  long64 val;
+  ulonglong uVar12;
+  ushort *puVar13;
+  ulonglong uVar14;
   undefined1 auStackY_198 [32];
   MLGSpectatorClientInfo local_138;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_4 != (MLGSpectatorClientInfo *)0x0) {
+  if (to != (MLGSpectatorClientInfo *)0x0) {
     pNVar11 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_MLG_SPECTATOR);
     pNVar2 = pNVar11->array;
     uVar1 = pNVar11->count;
-    if (param_3 == (MLGSpectatorClientInfo *)0x0) {
-      param_3 = &local_138;
+    if (from == (MLGSpectatorClientInfo *)0x0) {
+      from = &local_138;
       memset(&local_138,0,0xd8);
     }
-    iVar10 = MSG_ReadBit(param_1);
+    iVar10 = MSG_ReadBit(msg);
     if (iVar10 == 0) {
-      iVar10 = param_3->damageDone;
-      iVar5 = param_3->killstreakPoints;
-      iVar6 = param_3->killstreakIndexes[0];
-      param_4->mlgMessageSent = param_3->mlgMessageSent;
-      param_4->damageDone = iVar10;
-      param_4->killstreakPoints = iVar5;
-      param_4->killstreakIndexes[0] = iVar6;
-      uVar3 = *(undefined8 *)(param_3->killstreakIndexes + 3);
-      *(undefined8 *)(param_4->killstreakIndexes + 1) =
-           *(undefined8 *)(param_3->killstreakIndexes + 1);
-      *(undefined8 *)(param_4->killstreakIndexes + 3) = uVar3;
-      uVar3 = *(undefined8 *)(param_3->killstreakAvailability + 3);
-      *(undefined8 *)(param_4->killstreakAvailability + 1) =
-           *(undefined8 *)(param_3->killstreakAvailability + 1);
-      *(undefined8 *)(param_4->killstreakAvailability + 3) = uVar3;
-      uVar3 = *(undefined8 *)(param_3->outClipAmmo + 1);
-      *(undefined8 *)(param_4->inClipAmmo + 1) = *(undefined8 *)(param_3->inClipAmmo + 1);
-      *(undefined8 *)(param_4->outClipAmmo + 1) = uVar3;
-      iVar10 = param_3->currentWeaponUsed;
-      iVar5 = param_3->powerPrimaryProgress;
-      iVar6 = param_3->powerSecondaryProgress;
-      param_4->powerSecondaryAmmo = param_3->powerSecondaryAmmo;
-      param_4->currentWeaponUsed = iVar10;
-      param_4->powerPrimaryProgress = iVar5;
-      param_4->powerSecondaryProgress = iVar6;
-      iVar10 = param_3->consecutiveKills;
-      iVar5 = param_3->superMeterProgress;
-      iVar6 = param_3->dominationPoint;
-      param_4->nextKillstreakCost = param_3->nextKillstreakCost;
-      param_4->consecutiveKills = iVar10;
-      param_4->superMeterProgress = iVar5;
-      param_4->dominationPoint = iVar6;
-      iVar10 = param_3->isNoteworthyKillstreakActive;
-      iVar5 = param_3->isSpecialActive;
-      iVar6 = param_3->isBeingRevived;
-      param_4->isGametypeVIP = param_3->isGametypeVIP;
-      param_4->isNoteworthyKillstreakActive = iVar10;
-      param_4->isSpecialActive = iVar5;
-      param_4->isBeingRevived = iVar6;
-      iVar10 = param_3->hasSpecialistBonus;
-      uVar3 = *(undefined8 *)param_3->weaponHandles;
-      param_4->isSpecialist = param_3->isSpecialist;
-      param_4->hasSpecialistBonus = iVar10;
-      *(undefined8 *)param_4->weaponHandles = uVar3;
-      uVar3 = *(undefined8 *)(param_3->loadoutIndicies + 2);
-      *(undefined8 *)param_4->loadoutIndicies = *(undefined8 *)param_3->loadoutIndicies;
-      *(undefined8 *)(param_4->loadoutIndicies + 2) = uVar3;
-      uVar3 = *(undefined8 *)(param_3->loadoutIndicies + 6);
-      *(undefined8 *)(param_4->loadoutIndicies + 4) = *(undefined8 *)(param_3->loadoutIndicies + 4);
-      *(undefined8 *)(param_4->loadoutIndicies + 6) = uVar3;
-      uVar3 = *(undefined8 *)(param_3->loadoutIndicies + 10);
-      *(undefined8 *)(param_4->loadoutIndicies + 8) = *(undefined8 *)(param_3->loadoutIndicies + 8);
-      *(undefined8 *)(param_4->loadoutIndicies + 10) = uVar3;
-      uVar3 = *(undefined8 *)&param_3->followDroneActive;
-      *(undefined8 *)param_4->extraPower = *(undefined8 *)param_3->extraPower;
-      *(undefined8 *)&param_4->followDroneActive = uVar3;
-      vVar4 = param_3->clientViewAngles;
-      *(undefined8 *)((longlong)&param_4->locationSelectorCursor + 4) =
-           *(undefined8 *)((longlong)&param_3->locationSelectorCursor + 4);
-      param_4->clientViewAngles = vVar4;
-      uVar7 = param_3->cameraTypeMLGSpectator;
-      uVar8 = *(undefined2 *)&param_3->field_0xd2;
-      iVar10 = param_3->cameraAerialFocusedClient;
-      param_4->clientFoV = param_3->clientFoV;
-      param_4->cameraTypeMLGSpectator = uVar7;
-      *(undefined2 *)&param_4->field_0xd2 = uVar8;
-      param_4->cameraAerialFocusedClient = iVar10;
+      iVar10 = from->damageDone;
+      iVar5 = from->killstreakPoints;
+      iVar6 = from->killstreakIndexes[0];
+      to->mlgMessageSent = from->mlgMessageSent;
+      to->damageDone = iVar10;
+      to->killstreakPoints = iVar5;
+      to->killstreakIndexes[0] = iVar6;
+      uVar3 = *(undefined8 *)(from->killstreakIndexes + 3);
+      *(undefined8 *)(to->killstreakIndexes + 1) = *(undefined8 *)(from->killstreakIndexes + 1);
+      *(undefined8 *)(to->killstreakIndexes + 3) = uVar3;
+      uVar3 = *(undefined8 *)(from->killstreakAvailability + 3);
+      *(undefined8 *)(to->killstreakAvailability + 1) =
+           *(undefined8 *)(from->killstreakAvailability + 1);
+      *(undefined8 *)(to->killstreakAvailability + 3) = uVar3;
+      uVar3 = *(undefined8 *)(from->outClipAmmo + 1);
+      *(undefined8 *)(to->inClipAmmo + 1) = *(undefined8 *)(from->inClipAmmo + 1);
+      *(undefined8 *)(to->outClipAmmo + 1) = uVar3;
+      iVar10 = from->currentWeaponUsed;
+      iVar5 = from->powerPrimaryProgress;
+      iVar6 = from->powerSecondaryProgress;
+      to->powerSecondaryAmmo = from->powerSecondaryAmmo;
+      to->currentWeaponUsed = iVar10;
+      to->powerPrimaryProgress = iVar5;
+      to->powerSecondaryProgress = iVar6;
+      iVar10 = from->consecutiveKills;
+      iVar5 = from->superMeterProgress;
+      iVar6 = from->dominationPoint;
+      to->nextKillstreakCost = from->nextKillstreakCost;
+      to->consecutiveKills = iVar10;
+      to->superMeterProgress = iVar5;
+      to->dominationPoint = iVar6;
+      iVar10 = from->isNoteworthyKillstreakActive;
+      iVar5 = from->isSpecialActive;
+      iVar6 = from->isBeingRevived;
+      to->isGametypeVIP = from->isGametypeVIP;
+      to->isNoteworthyKillstreakActive = iVar10;
+      to->isSpecialActive = iVar5;
+      to->isBeingRevived = iVar6;
+      iVar10 = from->hasSpecialistBonus;
+      uVar3 = *(undefined8 *)from->weaponHandles;
+      to->isSpecialist = from->isSpecialist;
+      to->hasSpecialistBonus = iVar10;
+      *(undefined8 *)to->weaponHandles = uVar3;
+      uVar3 = *(undefined8 *)(from->loadoutIndicies + 2);
+      *(undefined8 *)to->loadoutIndicies = *(undefined8 *)from->loadoutIndicies;
+      *(undefined8 *)(to->loadoutIndicies + 2) = uVar3;
+      uVar3 = *(undefined8 *)(from->loadoutIndicies + 6);
+      *(undefined8 *)(to->loadoutIndicies + 4) = *(undefined8 *)(from->loadoutIndicies + 4);
+      *(undefined8 *)(to->loadoutIndicies + 6) = uVar3;
+      uVar3 = *(undefined8 *)(from->loadoutIndicies + 10);
+      *(undefined8 *)(to->loadoutIndicies + 8) = *(undefined8 *)(from->loadoutIndicies + 8);
+      *(undefined8 *)(to->loadoutIndicies + 10) = uVar3;
+      uVar3 = *(undefined8 *)&from->followDroneActive;
+      *(undefined8 *)to->extraPower = *(undefined8 *)from->extraPower;
+      *(undefined8 *)&to->followDroneActive = uVar3;
+      vVar4 = from->clientViewAngles;
+      *(undefined8 *)((longlong)&to->locationSelectorCursor + 4) =
+           *(undefined8 *)((longlong)&from->locationSelectorCursor + 4);
+      to->clientViewAngles = vVar4;
+      uVar7 = from->cameraTypeMLGSpectator;
+      uVar8 = *(undefined2 *)&from->field_0xd2;
+      iVar10 = from->cameraAerialFocusedClient;
+      to->clientFoV = from->clientFoV;
+      to->cameraTypeMLGSpectator = uVar7;
+      *(undefined2 *)&to->field_0xd2 = uVar8;
+      to->cameraAerialFocusedClient = iVar10;
       bVar9 = false;
     }
     else {
-      lVar12 = MSG_ReadBits(param_1,6);
-      iVar10 = truncate_cast<int,__int64>(lVar12);
+      val = MSG_ReadBits(msg,6);
+      iVar10 = truncate_cast<int,__int64>(val);
       bVar9 = false;
-      uVar13 = 0;
+      uVar12 = 0;
       if (0 < (int)uVar1) {
-        puVar14 = &pNVar2->offset;
-        uVar15 = uVar13;
+        puVar13 = &pNVar2->offset;
+        uVar14 = uVar12;
         do {
-          if ((longlong)uVar13 < (longlong)iVar10) {
-            MSG_ReadDeltaField(param_1,param_2,param_3,param_4,pNVar2 + (int)uVar15,1,true);
-            if ((!bVar9) && ((puVar14[1] == 7 || (puVar14[1] == 0xff91)))) {
+          if ((longlong)uVar12 < (longlong)iVar10) {
+            MSG_ReadDeltaField(msg,time,from,to,pNVar2 + (int)uVar14,1,true);
+            if ((!bVar9) && ((puVar13[1] == 7 || (puVar13[1] == 0xff91)))) {
               bVar9 = true;
             }
           }
           else {
-            *(undefined4 *)((longlong)param_4->killstreakIndexes + ((ulonglong)*puVar14 - 0xc)) =
-                 *(undefined4 *)((longlong)param_3->killstreakIndexes + ((ulonglong)*puVar14 - 0xc))
-            ;
+            *(undefined4 *)((longlong)to->killstreakIndexes + ((ulonglong)*puVar13 - 0xc)) =
+                 *(undefined4 *)((longlong)from->killstreakIndexes + ((ulonglong)*puVar13 - 0xc));
           }
-          uVar15 = (ulonglong)((int)uVar15 + 1);
-          uVar13 = uVar13 + 1;
-          puVar14 = puVar14 + 0xc;
-        } while ((longlong)uVar13 < (longlong)(int)uVar1);
+          uVar14 = (ulonglong)((int)uVar14 + 1);
+          uVar12 = uVar12 + 1;
+          puVar13 = puVar13 + 0xc;
+        } while ((longlong)uVar12 < (longlong)(int)uVar1);
         if (bVar9) {
-          CgMLGSpectator::SetClientLoadoutDirty((CgMLGSpectator *)param_5->_padding_,param_6,1);
+          CgMLGSpectator::SetClientLoadoutDirty((CgMLGSpectator *)cGameGlob->_padding_,clientIdx,1);
         }
       }
       bVar9 = true;
@@ -4513,8 +4498,7 @@ MSG_ReadDeltaMLGSpectatorInfo
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-MSG_ReadDeltaOmnvar(msg_t *param_1,uint param_2,uint param_3,OmnvarData *param_4,OmnvarData *param_5
-                   ,uint param_6)
+MSG_ReadDeltaOmnvar(msg_t *msg,uint timeBase,uint idx,OmnvarData *from,OmnvarData *to,uint offset)
 
 {
   int iVar1;
@@ -4522,47 +4506,47 @@ MSG_ReadDeltaOmnvar(msg_t *param_1,uint param_2,uint param_3,OmnvarData *param_4
   OmnvarDef *pOVar3;
   long64 lVar4;
   
-  if (param_4 == (OmnvarData *)0x0) {
+  if (from == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xd2e,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_5 == (OmnvarData *)0x0) {
+  if (to == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xd2f,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  pOVar3 = BG_Omnvar_GetDef(param_6 + param_3);
-  uVar2 = param_2;
+  pOVar3 = BG_Omnvar_GetDef(offset + idx);
+  uVar2 = timeBase;
   if ((pOVar3->flags & 0x40) != 0) {
-    iVar1 = MSG_ReadBit(param_1);
+    iVar1 = MSG_ReadBit(msg);
     if (iVar1 == 0) {
-      lVar4 = MSG_ReadBits(param_1,8);
+      lVar4 = MSG_ReadBits(msg,8);
       iVar1 = truncate_cast<int,__int64>(lVar4);
-      uVar2 = param_2 - iVar1;
+      uVar2 = timeBase - iVar1;
     }
     else {
-      uVar2 = MSG_ReadLong(param_1);
+      uVar2 = MSG_ReadLong(msg);
     }
   }
-  param_5->timeModified = uVar2;
+  to->timeModified = uVar2;
   switch(pOVar3->type) {
   case OMNVAR_TYPE_BOOL:
-    iVar1 = MSG_ReadBit(param_1);
-    (param_5->current).enabled = iVar1 != 0;
+    iVar1 = MSG_ReadBit(msg);
+    (to->current).enabled = iVar1 != 0;
     return;
   case OMNVAR_TYPE_FLOAT:
-    uVar2 = MSG_ReadFloatCase(param_1,&(param_4->current).integer,(NetField *)0x0,0);
+    uVar2 = MSG_ReadFloatCase(msg,&(from->current).integer,(NetField *)0x0,0);
     break;
   case OMNVAR_TYPE_INT:
     iVar1 = -4;
     goto LAB_14142c537;
   case OMNVAR_TYPE_UINT:
-    lVar4 = MSG_ReadValue(param_1,&param_4->current,(uint)pOVar3->numbits,-4);
+    lVar4 = MSG_ReadValue(msg,&from->current,(uint)pOVar3->numbits,-4);
     uVar2 = truncate_cast<unsigned_int,__int64>(lVar4);
     break;
   case OMNVAR_TYPE_TIME:
-    uVar2 = MSG_ReadDeltaTime(param_1,param_2);
+    uVar2 = MSG_ReadDeltaTime(msg,timeBase);
     break;
   case OMNVAR_TYPE_NCS_LUI:
     if (pOVar3->numbits == '\0') {
@@ -4572,13 +4556,13 @@ MSG_ReadDeltaOmnvar(msg_t *param_1,uint param_2,uint param_3,OmnvarData *param_4
     }
     iVar1 = 4;
 LAB_14142c537:
-    lVar4 = MSG_ReadValue(param_1,&param_4->current,(uint)pOVar3->numbits,iVar1);
+    lVar4 = MSG_ReadValue(msg,&from->current,(uint)pOVar3->numbits,iVar1);
     uVar2 = truncate_cast<int,__int64>(lVar4);
     break;
   default:
     goto switchD_14142c503_default;
   }
-  (param_5->current).integer = uVar2;
+  (to->current).integer = uVar2;
 switchD_14142c503_default:
   return;
 }
@@ -4590,60 +4574,60 @@ switchD_14142c503_default:
 
 void __cdecl
 MSG_ReadDeltaOmnvars_Internal
-          (msg_t *param_1,int param_2,uint param_3,uint param_4,OmnvarData *param_5,
-          OmnvarData *param_6,uint param_7)
+          (msg_t *msg,int time,uint omnvarCount,uint omnvarIndexBits,OmnvarData *from,OmnvarData *to
+          ,uint omnvarIndexOffset)
 
 {
   int iVar1;
   ulonglong uVar2;
-  char *pcVar3;
-  uint uVar4;
+  char *fmt;
+  uint idx;
   
-  if (param_5 == (OmnvarData *)0x0) {
+  if (from == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xd60,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_6 == (OmnvarData *)0x0) {
+  if (to == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xd61,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  memcpy(param_6,param_5,(ulonglong)param_3 << 3);
-  iVar1 = MSG_ReadBit(param_1);
+  memcpy(to,from,(ulonglong)omnvarCount << 3);
+  iVar1 = MSG_ReadBit(msg);
   while( true ) {
     if (iVar1 == 0) {
       return;
     }
-    uVar2 = MSG_ReadBits(param_1,param_4);
+    uVar2 = MSG_ReadBits(msg,omnvarIndexBits);
     if (((longlong)uVar2 < 0) || (0xffffffff < uVar2)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if ((param_1->overflowed != 0) || (param_3 <= (uint)uVar2)) break;
-    MSG_ReadDeltaOmnvar(param_1,param_2,(uint)uVar2,param_5 + (uVar2 & 0xffffffff),
-                        param_6 + (uVar2 & 0xffffffff),param_7);
-    iVar1 = MSG_ReadBit(param_1);
+    if ((msg->overflowed != 0) || (omnvarCount <= (uint)uVar2)) break;
+    MSG_ReadDeltaOmnvar(msg,time,(uint)uVar2,from + (uVar2 & 0xffffffff),to + (uVar2 & 0xffffffff),
+                        omnvarIndexOffset);
+    iVar1 = MSG_ReadBit(msg);
     while (iVar1 != 0) {
-      uVar4 = (int)uVar2 + 1;
-      uVar2 = (ulonglong)uVar4;
-      if ((param_1->overflowed != 0) || (param_3 <= uVar4)) {
-        pcVar3 = "Got bad Omnvar index %i (group)";
+      idx = (int)uVar2 + 1;
+      uVar2 = (ulonglong)idx;
+      if ((msg->overflowed != 0) || (omnvarCount <= idx)) {
+        fmt = "Got bad Omnvar index %i (group)";
         iVar1 = 0xd7a;
         goto LAB_14142c900;
       }
-      MSG_ReadDeltaOmnvar(param_1,param_2,uVar4,param_5 + uVar2,param_6 + uVar2,param_7);
-      iVar1 = MSG_ReadBit(param_1);
+      MSG_ReadDeltaOmnvar(msg,time,idx,from + uVar2,to + uVar2,omnvarIndexOffset);
+      iVar1 = MSG_ReadBit(msg);
     }
-    iVar1 = MSG_ReadBit(param_1);
+    iVar1 = MSG_ReadBit(msg);
   }
-  pcVar3 = "Got bad Omnvar index %i";
+  fmt = "Got bad Omnvar index %i";
   iVar1 = 0xd6c;
 LAB_14142c900:
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",iVar1,
-                     ASSERT_TYPE_ASSERT,"",pcVar3);
+                     ASSERT_TYPE_ASSERT,"",fmt);
 }
 
 
@@ -4651,18 +4635,17 @@ LAB_14142c900:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-MSG_ReadDeltaPlayerstateOmnvars(msg_t *param_1,int param_2,OmnvarData *param_3,OmnvarData *param_4)
+void __cdecl MSG_ReadDeltaPlayerstateOmnvars(msg_t *msg,int time,OmnvarData *from,OmnvarData *to)
 
 {
-  uint uVar1;
-  uint uVar2;
-  uint uVar3;
+  uint omnvarIndexOffset;
+  uint omnvarIndexBits;
+  uint omnvarCount;
   
-  uVar1 = BG_Omnvar_PerSnapCount();
-  uVar2 = BG_Omnvar_PerPlayerstateMinBitsForIndex();
-  uVar3 = BG_Omnvar_PerPlayerstateCount();
-  MSG_ReadDeltaOmnvars_Internal(param_1,param_2,uVar3,uVar2,param_3,param_4,uVar1);
+  omnvarIndexOffset = BG_Omnvar_PerSnapCount();
+  omnvarIndexBits = BG_Omnvar_PerPlayerstateMinBitsForIndex();
+  omnvarCount = BG_Omnvar_PerPlayerstateCount();
+  MSG_ReadDeltaOmnvars_Internal(msg,time,omnvarCount,omnvarIndexBits,from,to,omnvarIndexOffset);
   return;
 }
 
@@ -4671,16 +4654,15 @@ MSG_ReadDeltaPlayerstateOmnvars(msg_t *param_1,int param_2,OmnvarData *param_3,O
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-MSG_ReadDeltaOmnvars(msg_t *param_1,int param_2,OmnvarData *param_3,OmnvarData *param_4)
+void __cdecl MSG_ReadDeltaOmnvars(msg_t *msg,int time,OmnvarData *from,OmnvarData *to)
 
 {
-  uint uVar1;
-  uint uVar2;
+  uint omnvarIndexBits;
+  uint omnvarCount;
   
-  uVar1 = BG_Omnvar_PerSnapMinBitsForIndex();
-  uVar2 = BG_Omnvar_PerSnapCount();
-  MSG_ReadDeltaOmnvars_Internal(param_1,param_2,uVar2,uVar1,param_3,param_4,0);
+  omnvarIndexBits = BG_Omnvar_PerSnapMinBitsForIndex();
+  omnvarCount = BG_Omnvar_PerSnapCount();
+  MSG_ReadDeltaOmnvars_Internal(msg,time,omnvarCount,omnvarIndexBits,from,to,0);
   return;
 }
 
@@ -4691,38 +4673,38 @@ MSG_ReadDeltaOmnvars(msg_t *param_1,int param_2,OmnvarData *param_3,OmnvarData *
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl MSG_ReadWeaponMapEntry_Index(msg_t *param_1)
+int __cdecl MSG_ReadWeaponMapEntry_Index(msg_t *msg)
 
 {
   ushort uVar1;
   int iVar2;
   long64 lVar3;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xd95,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (-2 < param_1->lastEntityRef) {
+  if (-2 < msg->lastEntityRef) {
     if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    if (param_1->lastEntityRef <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
-      iVar2 = MSG_ReadBit(param_1);
+    if (msg->lastEntityRef <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
+      iVar2 = MSG_ReadBit(msg);
       if (iVar2 != 0) {
-        iVar2 = param_1->lastEntityRef + 1;
-        param_1->lastEntityRef = iVar2;
+        iVar2 = msg->lastEntityRef + 1;
+        msg->lastEntityRef = iVar2;
         return iVar2;
       }
-      iVar2 = MSG_ReadBit(param_1);
+      iVar2 = MSG_ReadBit(msg);
       if (iVar2 != 0) {
-        lVar3 = MSG_ReadBits(param_1,3);
+        lVar3 = MSG_ReadBits(msg,3);
         iVar2 = truncate_cast<int,__int64>(lVar3);
         if (0 < iVar2) {
-          iVar2 = param_1->lastEntityRef + iVar2;
-          param_1->lastEntityRef = iVar2;
+          iVar2 = msg->lastEntityRef + iVar2;
+          msg->lastEntityRef = iVar2;
           return iVar2;
         }
                     /* WARNING: Subroutine does not return */
@@ -4730,7 +4712,7 @@ int __cdecl MSG_ReadWeaponMapEntry_Index(msg_t *param_1)
                            ASSERT_TYPE_ASSERT,"( ( delta > 0 ) )","( delta ) = %i");
       }
       uVar1 = BgWeaponMap::GetRuntimeMapIndexBits();
-      lVar3 = MSG_ReadBits(param_1,(uint)uVar1);
+      lVar3 = MSG_ReadBits(msg,(uint)uVar1);
       iVar2 = truncate_cast<int,__int64>(lVar3);
       if (-1 < iVar2) {
         if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
@@ -4739,7 +4721,7 @@ int __cdecl MSG_ReadWeaponMapEntry_Index(msg_t *param_1)
                              ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
         }
         if (iVar2 <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
-          param_1->lastEntityRef = iVar2;
+          msg->lastEntityRef = iVar2;
           return iVar2;
         }
       }
@@ -4778,7 +4760,7 @@ int __cdecl MSG_ReadWeaponMapEntry_Index(msg_t *param_1)
 
 void __cdecl
 MSG_ReadDeltaArchivedWeaponMapEntry
-          (msg_t *param_1,int param_2,WeaponMapEntry *param_3,WeaponMapEntry *param_4)
+          (msg_t *msg,int weaponMapIndex,WeaponMapEntry *from,WeaponMapEntry *to)
 
 {
   undefined8 uVar1;
@@ -4799,88 +4781,88 @@ MSG_ReadDeltaArchivedWeaponMapEntry
   Weapon *pWVar16;
   Weapon local_48;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xdb7,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_4 == (WeaponMapEntry *)0x0) {
+  if (to == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xdb8,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_3 == (WeaponMapEntry *)0x0) {
+  if (from == (WeaponMapEntry *)0x0) {
     uVar13 = 0;
-    param_4->index = 0;
-    (param_4->weapon).weaponIdx = 0;
-    (param_4->weapon).stickerIndices[0] = 0;
-    (param_4->weapon).stickerIndices[1] = 0;
-    *(undefined8 *)((param_4->weapon).stickerIndices + 2) = 0;
-    (param_4->weapon).weaponAttachments[0] = '\0';
-    (param_4->weapon).weaponAttachments[1] = '\0';
-    (param_4->weapon).weaponAttachments[2] = '\0';
-    (param_4->weapon).weaponAttachments[3] = '\0';
-    (param_4->weapon).weaponAttachments[4] = '\0';
-    (param_4->weapon).weaponAttachments[5] = '\0';
-    (param_4->weapon).weaponAttachments[6] = '\0';
-    (param_4->weapon).weaponAttachments[7] = '\0';
-    *(undefined8 *)((param_4->weapon).weaponAttachments + 8) = 0;
-    (param_4->weapon).attachmentVariationIndices[3] = '\0';
-    (param_4->weapon).attachmentVariationIndices[4] = '\0';
-    (param_4->weapon).attachmentVariationIndices[5] = '\0';
-    (param_4->weapon).attachmentVariationIndices[6] = '\0';
-    (param_4->weapon).attachmentVariationIndices[7] = '\0';
-    (param_4->weapon).attachmentVariationIndices[8] = '\0';
-    (param_4->weapon).attachmentVariationIndices[9] = '\0';
-    (param_4->weapon).attachmentVariationIndices[10] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0xb] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0xc] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0xd] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0xe] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0xf] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x10] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x11] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x12] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x13] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x14] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x15] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x16] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x17] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x18] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x19] = '\0';
-    (param_4->weapon).attachmentVariationIndices[0x1a] = '\0';
-    *(undefined4 *)((param_4->weapon).attachmentVariationIndices + 0x1b) = 0;
+    to->index = 0;
+    (to->weapon).weaponIdx = 0;
+    (to->weapon).stickerIndices[0] = 0;
+    (to->weapon).stickerIndices[1] = 0;
+    *(undefined8 *)((to->weapon).stickerIndices + 2) = 0;
+    (to->weapon).weaponAttachments[0] = '\0';
+    (to->weapon).weaponAttachments[1] = '\0';
+    (to->weapon).weaponAttachments[2] = '\0';
+    (to->weapon).weaponAttachments[3] = '\0';
+    (to->weapon).weaponAttachments[4] = '\0';
+    (to->weapon).weaponAttachments[5] = '\0';
+    (to->weapon).weaponAttachments[6] = '\0';
+    (to->weapon).weaponAttachments[7] = '\0';
+    *(undefined8 *)((to->weapon).weaponAttachments + 8) = 0;
+    (to->weapon).attachmentVariationIndices[3] = '\0';
+    (to->weapon).attachmentVariationIndices[4] = '\0';
+    (to->weapon).attachmentVariationIndices[5] = '\0';
+    (to->weapon).attachmentVariationIndices[6] = '\0';
+    (to->weapon).attachmentVariationIndices[7] = '\0';
+    (to->weapon).attachmentVariationIndices[8] = '\0';
+    (to->weapon).attachmentVariationIndices[9] = '\0';
+    (to->weapon).attachmentVariationIndices[10] = '\0';
+    (to->weapon).attachmentVariationIndices[0xb] = '\0';
+    (to->weapon).attachmentVariationIndices[0xc] = '\0';
+    (to->weapon).attachmentVariationIndices[0xd] = '\0';
+    (to->weapon).attachmentVariationIndices[0xe] = '\0';
+    (to->weapon).attachmentVariationIndices[0xf] = '\0';
+    (to->weapon).attachmentVariationIndices[0x10] = '\0';
+    (to->weapon).attachmentVariationIndices[0x11] = '\0';
+    (to->weapon).attachmentVariationIndices[0x12] = '\0';
+    (to->weapon).attachmentVariationIndices[0x13] = '\0';
+    (to->weapon).attachmentVariationIndices[0x14] = '\0';
+    (to->weapon).attachmentVariationIndices[0x15] = '\0';
+    (to->weapon).attachmentVariationIndices[0x16] = '\0';
+    (to->weapon).attachmentVariationIndices[0x17] = '\0';
+    (to->weapon).attachmentVariationIndices[0x18] = '\0';
+    (to->weapon).attachmentVariationIndices[0x19] = '\0';
+    (to->weapon).attachmentVariationIndices[0x1a] = '\0';
+    *(undefined4 *)((to->weapon).attachmentVariationIndices + 0x1b) = 0;
   }
   else {
-    uVar14 = (param_3->weapon).weaponIdx;
-    uVar7 = (param_3->weapon).stickerIndices[0];
-    uVar8 = (param_3->weapon).stickerIndices[1];
-    uVar1 = *(undefined8 *)((param_3->weapon).stickerIndices + 2);
-    uVar2 = *(undefined8 *)(param_3->weapon).weaponAttachments;
-    uVar3 = *(undefined8 *)((param_3->weapon).weaponAttachments + 8);
-    param_4->index = param_3->index;
-    (param_4->weapon).weaponIdx = uVar14;
-    (param_4->weapon).stickerIndices[0] = uVar7;
-    (param_4->weapon).stickerIndices[1] = uVar8;
-    *(undefined8 *)((param_4->weapon).stickerIndices + 2) = uVar1;
-    *(undefined8 *)(param_4->weapon).weaponAttachments = uVar2;
-    *(undefined8 *)((param_4->weapon).weaponAttachments + 8) = uVar3;
-    uVar1 = *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0xb);
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 3) =
-         *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 3);
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 0xb) = uVar1;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 0x13) =
-         *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x13);
-    *(undefined4 *)((param_4->weapon).attachmentVariationIndices + 0x1b) =
-         *(undefined4 *)((param_3->weapon).attachmentVariationIndices + 0x1b);
-    uVar13._0_1_ = (param_3->weapon).scopeVariation;
-    uVar13._1_1_ = (param_3->weapon).visualAttachmentHighAddr;
+    uVar14 = (from->weapon).weaponIdx;
+    uVar7 = (from->weapon).stickerIndices[0];
+    uVar8 = (from->weapon).stickerIndices[1];
+    uVar1 = *(undefined8 *)((from->weapon).stickerIndices + 2);
+    uVar2 = *(undefined8 *)(from->weapon).weaponAttachments;
+    uVar3 = *(undefined8 *)((from->weapon).weaponAttachments + 8);
+    to->index = from->index;
+    (to->weapon).weaponIdx = uVar14;
+    (to->weapon).stickerIndices[0] = uVar7;
+    (to->weapon).stickerIndices[1] = uVar8;
+    *(undefined8 *)((to->weapon).stickerIndices + 2) = uVar1;
+    *(undefined8 *)(to->weapon).weaponAttachments = uVar2;
+    *(undefined8 *)((to->weapon).weaponAttachments + 8) = uVar3;
+    uVar1 = *(undefined8 *)((from->weapon).attachmentVariationIndices + 0xb);
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 3) =
+         *(undefined8 *)((from->weapon).attachmentVariationIndices + 3);
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0xb) = uVar1;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0x13) =
+         *(undefined8 *)((from->weapon).attachmentVariationIndices + 0x13);
+    *(undefined4 *)((to->weapon).attachmentVariationIndices + 0x1b) =
+         *(undefined4 *)((from->weapon).attachmentVariationIndices + 0x1b);
+    uVar13._0_1_ = (from->weapon).scopeVariation;
+    uVar13._1_1_ = (from->weapon).visualAttachmentHighAddr;
   }
-  (param_4->weapon).scopeVariation = (char)uVar13;
-  (param_4->weapon).visualAttachmentHighAddr = (char)((ushort)uVar13 >> 8);
-  iVar15 = MSG_ReadBit(param_1);
+  (to->weapon).scopeVariation = (char)uVar13;
+  (to->weapon).visualAttachmentHighAddr = (char)((ushort)uVar13 >> 8);
+  iVar15 = MSG_ReadBit(msg);
   if (iVar15 == 0) {
-    pWVar16 = MSG_ReadWeapon(&local_48,param_1);
+    pWVar16 = MSG_ReadWeapon(&local_48,msg);
     uVar14 = pWVar16->stickerIndices[0];
     uVar7 = pWVar16->stickerIndices[1];
     uVar8 = pWVar16->stickerIndices[2];
@@ -4894,23 +4876,23 @@ MSG_ReadDeltaArchivedWeaponMapEntry
     uVar10 = pWVar16->weaponLootId;
     uVar11 = pWVar16->scopeVariation;
     uVar12 = pWVar16->visualAttachmentHighAddr;
-    (param_4->weapon).weaponIdx = pWVar16->weaponIdx;
-    (param_4->weapon).stickerIndices[0] = uVar14;
-    (param_4->weapon).stickerIndices[1] = uVar7;
-    (param_4->weapon).stickerIndices[2] = uVar8;
-    *(undefined8 *)((param_4->weapon).stickerIndices + 3) = uVar4;
-    *(undefined8 *)((param_4->weapon).weaponAttachments + 2) = uVar5;
-    *(undefined8 *)((param_4->weapon).weaponAttachments + 10) = uVar6;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 5) = uVar2;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 0xd) = uVar3;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 0x15) = uVar1;
-    (param_4->weapon).weaponCamo = uVar9;
-    (param_4->weapon).weaponLootId = uVar10;
-    (param_4->weapon).scopeVariation = uVar11;
-    (param_4->weapon).visualAttachmentHighAddr = uVar12;
+    (to->weapon).weaponIdx = pWVar16->weaponIdx;
+    (to->weapon).stickerIndices[0] = uVar14;
+    (to->weapon).stickerIndices[1] = uVar7;
+    (to->weapon).stickerIndices[2] = uVar8;
+    *(undefined8 *)((to->weapon).stickerIndices + 3) = uVar4;
+    *(undefined8 *)((to->weapon).weaponAttachments + 2) = uVar5;
+    *(undefined8 *)((to->weapon).weaponAttachments + 10) = uVar6;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 5) = uVar2;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0xd) = uVar3;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0x15) = uVar1;
+    (to->weapon).weaponCamo = uVar9;
+    (to->weapon).weaponLootId = uVar10;
+    (to->weapon).scopeVariation = uVar11;
+    (to->weapon).visualAttachmentHighAddr = uVar12;
   }
-  uVar14 = truncate_cast<unsigned_short,int>(param_2);
-  param_4->index = uVar14;
+  uVar14 = truncate_cast<unsigned_short,int>(weaponMapIndex);
+  to->index = uVar14;
   return;
 }
 
@@ -4922,8 +4904,7 @@ MSG_ReadDeltaArchivedWeaponMapEntry
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MSG_ReadDeltaWeaponMapEntry
-          (msg_t *param_1,int param_2,WeaponMapEntry *param_3,WeaponMapEntry *param_4)
+MSG_ReadDeltaWeaponMapEntry(msg_t *msg,int weaponMapIndex,WeaponMapEntry *from,WeaponMapEntry *to)
 
 {
   undefined8 uVar1;
@@ -4944,12 +4925,12 @@ MSG_ReadDeltaWeaponMapEntry
   Weapon *pWVar16;
   Weapon local_48;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xdca,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_4 == (WeaponMapEntry *)0x0) {
+  if (to == (WeaponMapEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xdcb,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
@@ -4959,7 +4940,7 @@ MSG_ReadDeltaWeaponMapEntry
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if ((uint)BgWeaponMap::ms_runtimeSize <= (uint)param_2) {
+  if ((uint)BgWeaponMap::ms_runtimeSize <= (uint)weaponMapIndex) {
     if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -4972,11 +4953,11 @@ MSG_ReadDeltaWeaponMapEntry
                        "weaponMapIndex doesn\'t index BgWeaponMap::GetRuntimeSize()\n\t%i not in [0, %i)"
                       );
   }
-  iVar15 = MSG_ReadBit(param_1);
+  iVar15 = MSG_ReadBit(msg);
   if (iVar15 == 0) {
-    uVar14 = truncate_cast<unsigned_short,int>(param_2);
-    param_4->index = uVar14;
-    pWVar16 = MSG_ReadWeapon(&local_48,param_1);
+    uVar14 = truncate_cast<unsigned_short,int>(weaponMapIndex);
+    to->index = uVar14;
+    pWVar16 = MSG_ReadWeapon(&local_48,msg);
     uVar14 = pWVar16->stickerIndices[0];
     uVar7 = pWVar16->stickerIndices[1];
     uVar8 = pWVar16->stickerIndices[2];
@@ -4990,21 +4971,21 @@ MSG_ReadDeltaWeaponMapEntry
     uVar10 = pWVar16->weaponLootId;
     uVar11 = pWVar16->scopeVariation;
     uVar12 = pWVar16->visualAttachmentHighAddr;
-    (param_4->weapon).weaponIdx = pWVar16->weaponIdx;
-    (param_4->weapon).stickerIndices[0] = uVar14;
-    (param_4->weapon).stickerIndices[1] = uVar7;
-    (param_4->weapon).stickerIndices[2] = uVar8;
-    *(undefined8 *)((param_4->weapon).stickerIndices + 3) = uVar4;
-    *(undefined8 *)((param_4->weapon).weaponAttachments + 2) = uVar5;
-    *(undefined8 *)((param_4->weapon).weaponAttachments + 10) = uVar6;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 5) = uVar2;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 0xd) = uVar3;
-    *(undefined8 *)((param_4->weapon).attachmentVariationIndices + 0x15) = uVar1;
-    (param_4->weapon).weaponCamo = uVar9;
-    (param_4->weapon).weaponLootId = uVar10;
-    (param_4->weapon).scopeVariation = uVar11;
-    (param_4->weapon).visualAttachmentHighAddr = uVar12;
-    if ((param_4->weapon).weaponIdx == 0) {
+    (to->weapon).weaponIdx = pWVar16->weaponIdx;
+    (to->weapon).stickerIndices[0] = uVar14;
+    (to->weapon).stickerIndices[1] = uVar7;
+    (to->weapon).stickerIndices[2] = uVar8;
+    *(undefined8 *)((to->weapon).stickerIndices + 3) = uVar4;
+    *(undefined8 *)((to->weapon).weaponAttachments + 2) = uVar5;
+    *(undefined8 *)((to->weapon).weaponAttachments + 10) = uVar6;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 5) = uVar2;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0xd) = uVar3;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0x15) = uVar1;
+    (to->weapon).weaponCamo = uVar9;
+    (to->weapon).weaponLootId = uVar10;
+    (to->weapon).scopeVariation = uVar11;
+    (to->weapon).visualAttachmentHighAddr = uVar12;
+    if ((to->weapon).weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xddb,
                          ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( to->weapon ))","%s");
@@ -5022,7 +5003,7 @@ MSG_ReadDeltaWeaponMapEntry
 
 /* WARNING: Enum "netFieldTypes_t": Some values do not have unique names */
 
-void __cdecl VerifyNetFields(NetFieldList *param_1,netFieldTypes_t param_2)
+void __cdecl VerifyNetFields(NetFieldList *netFieldList,netFieldTypes_t fieldType)
 
 {
   uint uVar1;
@@ -5036,16 +5017,16 @@ void __cdecl VerifyNetFields(NetFieldList *param_1,netFieldTypes_t param_2)
   uint uVar9;
   ulonglong local_res18;
   
-  if (param_1 == (NetFieldList *)0x0) {
+  if (netFieldList == (NetFieldList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xded,
                        ASSERT_TYPE_ASSERT,"(netFieldList != 0)","%s");
   }
-  uVar1 = param_1->count;
+  uVar1 = netFieldList->count;
   local_res18 = (ulonglong)uVar1;
   NVar8 = NetFieldLoD_Invalid;
   if (uVar1 != 0) {
-    psVar5 = &param_1->array->bits;
+    psVar5 = &netFieldList->array->bits;
     uVar9 = 1;
     do {
       if (*(NetFieldLoD *)(psVar5 + 2) == NetFieldLoD_Invalid) {
@@ -5134,7 +5115,7 @@ void __cdecl VerifyNetFields(NetFieldList *param_1,netFieldTypes_t param_2)
       }
       if (uVar9 < uVar1) {
         uVar6 = (ulonglong)(uVar1 - uVar9);
-        pNVar7 = param_1->array + uVar9;
+        pNVar7 = netFieldList->array + uVar9;
         do {
           if (psVar5[-1] == pNVar7->offset) {
                     /* WARNING: Subroutine does not return */
@@ -5179,13 +5160,13 @@ void __cdecl MSG_CheckFields(void)
   int iVar11;
   NetField *pNVar12;
   uint *puVar13;
-  entityType_s eVar14;
+  entityType_s eType;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
-  longlong lVar17;
-  netFieldTypes_t nVar18;
-  ulonglong uVar19;
-  int iVar20;
+  longlong lVar16;
+  netFieldTypes_t netFieldType;
+  ulonglong uVar17;
+  int iVar18;
   undefined1 auStackY_2b8 [32];
   int local_264;
   int local_260;
@@ -5195,40 +5176,40 @@ void __cdecl MSG_CheckFields(void)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2b8;
   memset(&local_138,1,0xf8);
-  uVar15 = 0;
-  lVar17 = (longlong)&local_138 + 1;
-  uVar8 = uVar15;
+  uVar14 = 0;
+  lVar16 = (longlong)&local_138 + 1;
+  uVar8 = uVar14;
   do {
     uVar8 = uVar8 + 2;
-    *(undefined2 *)(lVar17 + -1) = 0;
-    lVar17 = lVar17 + 2;
+    *(undefined2 *)(lVar16 + -1) = 0;
+    lVar16 = lVar16 + 2;
   } while (uVar8 < 2);
   pNVar6 = MSG_GetNetFieldListForNetFieldType(NET_FIELD_TYPE_ENTITY_STATE);
   pNVar2 = pNVar6->array;
   uVar8 = pNVar6->count;
-  uVar16 = uVar15;
+  uVar15 = uVar14;
   do {
-    eVar14 = (entityType_s)uVar15;
-    if (0xffff < uVar15 + 0x8000) {
+    eType = (entityType_s)uVar14;
+    if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    pNVar6 = MSG_GetStateFieldListForEntityType(eVar14);
+    pNVar6 = MSG_GetStateFieldListForEntityType(eType);
     pNVar3 = pNVar6->array;
-    if (0xffff < uVar15 + 0x8000) {
+    if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    uVar4 = MSG_GetNetFieldsCountForEntityType(eVar14);
+    uVar4 = MSG_GetNetFieldsCountForEntityType(eType);
     if (0x44 < (int)uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xe4a,
                          ASSERT_TYPE_ASSERT,"(numFieldsForEType <= 68)","%s");
     }
-    if ((int)uVar16 < (int)uVar4) {
-      uVar16 = uVar4;
+    if ((int)uVar15 < (int)uVar4) {
+      uVar15 = uVar4;
     }
     VerifyNetFields(pNVar6,NET_FIELD_TYPE_ENTITY_STATE);
     memset(local_238,0,0xf8);
@@ -5240,7 +5221,7 @@ void __cdecl MSG_CheckFields(void)
       do {
         iVar11 = 0;
         uVar10 = (int)(short)puVar7[-1] >> 0x1f;
-        iVar20 = iVar5;
+        iVar18 = iVar5;
         if (0 < (int)(((int)(short)puVar7[-1] ^ uVar10) - uVar10)) {
           uVar1 = *puVar7;
           do {
@@ -5251,13 +5232,13 @@ void __cdecl MSG_CheckFields(void)
                                  "(( netField->offset + i ) < sizeof( eTypeBytesCoverage ))","%s");
             }
             if (local_238[(int)((uint)*puVar7 + iVar11)] != '\0') {
-              if (0xffff < uVar15 + 0x8000) {
+              if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              BG_GetEntityTypeName(eVar14);
+              BG_GetEntityTypeName(eType);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                  0xe5e,ASSERT_TYPE_ASSERT,
@@ -5270,20 +5251,20 @@ void __cdecl MSG_CheckFields(void)
             iVar11 = iVar11 + 1;
             local_238[iVar5] = '\x01';
             uVar10 = (int)(short)puVar7[-1] >> 0x1f;
-            iVar20 = local_264;
+            iVar18 = local_264;
           } while (iVar11 < (int)(((int)(short)puVar7[-1] ^ uVar10) - uVar10));
         }
         iVar5 = local_260;
         iVar11 = local_260;
-        if ((*(uchar *)(puVar7 + 2) != '\x01') && (iVar5 = iVar20, iVar11 = local_264, iVar20 != -1)
+        if ((*(uchar *)(puVar7 + 2) != '\x01') && (iVar5 = iVar18, iVar11 = local_264, iVar18 != -1)
            ) {
-          if (0xffff < uVar15 + 0x8000) {
+          if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          BG_GetEntityTypeName(eVar14);
+          BG_GetEntityTypeName(eType);
           Com_PrintWarning(0x19,
                            "Netfield \'%s\' for eType \'%s\' is positioned after a NEVER_CHANGES netfield. You should probably move it above or tag it as NEVER_CHANGES.\n"
                           );
@@ -5293,7 +5274,7 @@ void __cdecl MSG_CheckFields(void)
         puVar7 = puVar7 + 0xc;
       } while (local_260 < (int)uVar4);
     }
-    uVar19 = 0;
+    uVar17 = 0;
     iVar5 = memcmp(&local_138,local_238,0xf8);
     if (iVar5 != 0) {
       uVar8 = 0;
@@ -5301,12 +5282,12 @@ void __cdecl MSG_CheckFields(void)
         Com_Printf(0x19,"eTypeBytesCoverage[%d] %d | esBytesCoverage[%d] %d\n");
         uVar8 = uVar8 + 1;
       } while (uVar8 < 0xf8);
-      if (0xffff < uVar15 + 0x8000) {
+      if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      BG_GetEntityTypeName(eVar14);
+      BG_GetEntityTypeName(eType);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xe74,
                          ASSERT_TYPE_ASSERT,"",
@@ -5314,13 +5295,13 @@ void __cdecl MSG_CheckFields(void)
                         );
     }
     pNVar12 = pNVar2;
-    lVar17 = (longlong)(int)uVar8;
+    lVar16 = (longlong)(int)uVar8;
     if (0 < (longlong)(int)uVar8) {
       do {
         iVar5 = 0;
         if (0 < (int)uVar4) {
           puVar7 = &pNVar3->offset;
-          uVar9 = uVar19;
+          uVar9 = uVar17;
           iVar5 = 0;
           do {
             if (*puVar7 == pNVar12->offset) break;
@@ -5331,25 +5312,25 @@ void __cdecl MSG_CheckFields(void)
         }
         if (((int)uVar4 <= iVar5) &&
            (uVar10 = (int)pNVar12->size >> 0x1f, iVar5 = ((int)pNVar12->size ^ uVar10) - uVar10,
-           uVar9 = uVar19, 0 < iVar5)) {
+           uVar9 = uVar17, 0 < iVar5)) {
           do {
             if (local_238[uVar9 + pNVar12->offset] == '\0') {
-              if (0xffff < uVar15 + 0x8000) {
+              if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              BG_GetEntityTypeName(eVar14);
+              BG_GetEntityTypeName(eType);
               Com_PrintError(0x19,
                              "MSG_CheckFields: nothing is pointing to the field %s for eType %s\n");
-              if (0xffff < uVar15 + 0x8000) {
+              if (0xffff < uVar14 + 0x8000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                    ASSERT_TYPE_ASSERT,"",
                                    "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
               }
-              BG_GetEntityTypeName(eVar14);
+              BG_GetEntityTypeName(eType);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",
                                  0xe8b,ASSERT_TYPE_ASSERT,"",
@@ -5359,20 +5340,20 @@ void __cdecl MSG_CheckFields(void)
             uVar9 = uVar9 + 1;
           } while ((longlong)uVar9 < (longlong)iVar5);
         }
-        lVar17 = lVar17 + -1;
+        lVar16 = lVar16 + -1;
         pNVar12 = pNVar12 + 1;
-      } while (lVar17 != 0);
+      } while (lVar16 != 0);
     }
-    uVar15 = uVar15 + 1;
-    if (0x1d < (int)uVar15) {
-      if ((int)uVar16 < 0x44) {
+    uVar14 = uVar14 + 1;
+    if (0x1d < (int)uVar14) {
+      if ((int)uVar15 < 0x44) {
         Com_Printf(0x19,"ENTITY_STATE_ORDER_SIZE could be reduced from %d to %d\n");
         Com_Printf(0x19,"MAX_ENTITY_STATE_FIELDS could be reduced from %d to %d\n");
       }
       puVar13 = s_netfieldTypeOrderSize;
       do {
-        nVar18 = (netFieldTypes_t)uVar19;
-        pNVar6 = MSG_GetNetFieldListForNetFieldType(nVar18);
+        netFieldType = (netFieldTypes_t)uVar17;
+        pNVar6 = MSG_GetNetFieldListForNetFieldType(netFieldType);
         if (*puVar13 < pNVar6->count) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xeb3,
@@ -5382,10 +5363,10 @@ void __cdecl MSG_CheckFields(void)
         if (pNVar6->count < *puVar13) {
           Com_Printf(0x19,"order size for fieldType %d could be reduced from %d to %d\n");
         }
-        VerifyNetFields(pNVar6,nVar18);
-        uVar19 = (ulonglong)(nVar18 + NET_FIELD_TYPE_AGENT_STATE);
+        VerifyNetFields(pNVar6,netFieldType);
+        uVar17 = (ulonglong)(netFieldType + NET_FIELD_TYPE_AGENT_STATE);
         puVar13 = puVar13 + 1;
-      } while ((int)(nVar18 + NET_FIELD_TYPE_AGENT_STATE) < 0xb);
+      } while ((int)(netFieldType + NET_FIELD_TYPE_AGENT_STATE) < 0xb);
       return;
     }
   } while( true );
@@ -5394,10 +5375,10 @@ void __cdecl MSG_CheckFields(void)
 
 // 141426920  MSG_InitializeNetfields  (qcommon_mp/msg_mp.cpp:3775)
 
-void __cdecl MSG_InitializeNetfields(char *param_1)
+void __cdecl MSG_InitializeNetfields(char *gameType)
 
 {
-  MSG_SetupNetFieldListsForGame(param_1);
+  MSG_SetupNetFieldListsForGame(gameType);
   MSG_CheckFields();
   return;
 }
@@ -5512,7 +5493,7 @@ void __cdecl MSG_DumpNetFieldChanges_f(void)
 
 bool __cdecl
 MSG_WriteBitsCompress
-          (bool param_1,uchar *param_2,uchar *param_3,int param_4,int param_5,int *param_6)
+          (bool trainHuffman,uchar *from,uchar *to,int fromSize,int toMaxSize,int *outCurSize)
 
 {
   bool bVar1;
@@ -5523,68 +5504,67 @@ MSG_WriteBitsCompress
   int local_res8 [2];
   
   lVar5 = 0;
-  if ((param_1) && (lVar2 = lVar5, 0 < param_4)) {
+  if ((trainHuffman) && (lVar2 = lVar5, 0 < fromSize)) {
     do {
       lVar3 = lVar2 + 1;
-      huffBytesSeen[param_2[lVar2]] = huffBytesSeen[param_2[lVar2]] + 1;
+      huffBytesSeen[from[lVar2]] = huffBytesSeen[from[lVar2]] + 1;
       lVar2 = lVar3;
-    } while (lVar3 < param_4);
+    } while (lVar3 < fromSize);
   }
   local_res8[0] = 0;
-  *param_6 = 0;
+  *outCurSize = 0;
   iVar4 = 0;
-  if (0 < param_4) {
+  if (0 < fromSize) {
     do {
-      bVar1 = Huff_offsetTransmit((int *)&g_huffWriteData,(uint)param_2[lVar5],param_3,param_5,
-                                  local_res8);
+      bVar1 = Huff_offsetTransmit((int *)&g_huffWriteData,(uint)from[lVar5],to,toMaxSize,local_res8)
+      ;
       if (!bVar1) {
         return false;
       }
       lVar5 = lVar5 + 1;
       iVar4 = local_res8[0];
-    } while (lVar5 < param_4);
+    } while (lVar5 < fromSize);
   }
-  *param_6 = iVar4 + 7 >> 3;
+  *outCurSize = iVar4 + 7 >> 3;
   return true;
 }
 
 
 // 141427420  MSG_ReadBitsCompress  (qcommon_mp/msg_mp.cpp:3911)
 
-bool __cdecl
-MSG_ReadBitsCompress(uchar *param_1,uchar *param_2,int param_3,int param_4,int *param_5)
+bool __cdecl MSG_ReadBitsCompress(uchar *from,uchar *to,int fromSize,int toMaxSize,int *outCurSize)
 
 {
   bool bVar1;
-  uchar *puVar2;
-  int iVar3;
+  uchar *outRecvByte;
+  int iVar2;
   int local_res18 [2];
   
-  if (param_4 < param_3) {
+  if (toMaxSize < fromSize) {
 LAB_1414274fa:
     bVar1 = false;
   }
   else {
-    iVar3 = param_3 * 8;
+    iVar2 = fromSize * 8;
     local_res18[0] = 0;
-    puVar2 = param_2;
-    if (0 < iVar3) {
+    outRecvByte = to;
+    if (0 < iVar2) {
       do {
-        if ((longlong)param_4 <= (longlong)puVar2 - (longlong)param_2) goto LAB_1414274fa;
-        bVar1 = Huff_offsetReceive(&g_huffReadData,param_1,param_3,local_res18,puVar2);
+        if ((longlong)toMaxSize <= (longlong)outRecvByte - (longlong)to) goto LAB_1414274fa;
+        bVar1 = Huff_offsetReceive(&g_huffReadData,from,fromSize,local_res18,outRecvByte);
         if (!bVar1) {
-          if (7 < (uint)(iVar3 - local_res18[0])) goto LAB_1414274fa;
+          if (7 < (uint)(iVar2 - local_res18[0])) goto LAB_1414274fa;
           break;
         }
-        puVar2 = puVar2 + 1;
-      } while (local_res18[0] < iVar3);
+        outRecvByte = outRecvByte + 1;
+      } while (local_res18[0] < iVar2);
     }
-    if (0x7fffffff < (longlong)puVar2 - (longlong)param_2) {
+    if (0x7fffffff < (longlong)outRecvByte - (longlong)to) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xf69,
                          ASSERT_TYPE_ASSERT,"( ( data - to ) <= 2147483647 )","%s");
     }
-    *param_5 = (int)puVar2 - (int)param_2;
+    *outCurSize = (int)outRecvByte - (int)to;
     bVar1 = true;
   }
   return bVar1;
@@ -5599,8 +5579,7 @@ LAB_1414274fa:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl
-MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384> *param_3)
+void __cdecl MSG_WriteDeltaUmbraGateState(msg_t *msg,bitarray<384> *from,bitarray<384> *to)
 
 {
   ulonglong *puVar1;
@@ -5621,12 +5600,12 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
   
   uVar9 = comWorld.numUmbraGates;
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xf72,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_3 == (bitarray<384> *)0x0) {
+  if (to == (bitarray<384> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xf73,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
@@ -5638,20 +5617,19 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
   }
   if (comWorld.numUmbraGates != 0) {
     uVar8 = 0;
-    if (param_2 != (bitarray<384> *)0x0) {
+    if (from != (bitarray<384> *)0x0) {
       lVar11 = 0xc;
-      local_78[0] = *(ulonglong *)param_2->array;
-      local_78[1] = *(undefined8 *)(param_2->array + 2);
-      local_78[2] = *(undefined8 *)(param_2->array + 4);
-      local_78[3] = *(undefined8 *)(param_2->array + 6);
-      local_78[4] = *(undefined8 *)(param_2->array + 8);
-      uStack_50 = *(undefined8 *)(param_2->array + 10);
-      if ((param_3->array + 0xb < local_78) ||
-         ((bitarray<384> *)((longlong)&uStack_50 + 4U) < param_3)) {
+      local_78[0] = *(ulonglong *)from->array;
+      local_78[1] = *(undefined8 *)(from->array + 2);
+      local_78[2] = *(undefined8 *)(from->array + 4);
+      local_78[3] = *(undefined8 *)(from->array + 6);
+      local_78[4] = *(undefined8 *)(from->array + 8);
+      uStack_50 = *(undefined8 *)(from->array + 10);
+      if ((to->array + 0xb < local_78) || ((bitarray<384> *)((longlong)&uStack_50 + 4U) < to)) {
         puVar5 = local_78;
         lVar7 = 3;
         do {
-          puVar1 = (ulonglong *)(((longlong)param_3 - (longlong)local_78) + (longlong)puVar5);
+          puVar1 = (ulonglong *)(((longlong)to - (longlong)local_78) + (longlong)puVar5);
           uVar10 = puVar1[1];
           *puVar5 = *puVar1 ^ *puVar5;
           puVar5[1] = uVar10 ^ puVar5[1];
@@ -5664,8 +5642,7 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
         lVar7 = lVar11;
         do {
           *(uint *)puVar5 =
-               (uint)*puVar5 ^
-               *(uint *)((longlong)puVar5 + ((longlong)param_3 - (longlong)local_78));
+               (uint)*puVar5 ^ *(uint *)((longlong)puVar5 + ((longlong)to - (longlong)local_78));
           puVar5 = (ulonglong *)((longlong)puVar5 + 4);
           lVar7 = lVar7 + -1;
         } while (lVar7 != 0);
@@ -5677,7 +5654,7 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
         uVar10 = (ulonglong)uVar6;
         puVar5 = (ulonglong *)((longlong)puVar5 + 4);
         if (0xb < uVar6) {
-          MSG_WriteBit0(param_1);
+          MSG_WriteBit0(msg);
           return;
         }
       }
@@ -5696,8 +5673,8 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
       }
       iVar4 = comWorld.numUmbraGates - 1;
       if ((-LZCOUNT(iVar4) + 0x21) * uVar6 < comWorld.numUmbraGates) {
-        MSG_WriteBit1(param_1);
-        MSG_WriteBit1(param_1);
+        MSG_WriteBit1(msg);
+        MSG_WriteBit1(msg);
         do {
           uVar9 = (uint)uVar8;
           if (0xb < uVar9) {
@@ -5712,10 +5689,10 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
           }
           else {
             uVar6 = LZCOUNT(iVar3) + uVar9 * 0x20;
-            MSG_WriteBits(param_1,(ulonglong)uVar6,-LZCOUNT(iVar4) + 0x20);
+            MSG_WriteBits(msg,(ulonglong)uVar6,-LZCOUNT(iVar4) + 0x20);
             uVar9 = (int)uVar10 - 1;
             uVar10 = (ulonglong)uVar9;
-            MSG_WriteBool(param_1,uVar9 != 0);
+            MSG_WriteBool(msg,uVar9 != 0);
             if (0x17f < uVar6) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
@@ -5729,20 +5706,19 @@ MSG_WriteDeltaUmbraGateState(msg_t *param_1,bitarray<384> *param_2,bitarray<384>
         return;
       }
     }
-    MSG_WriteBit1(param_1);
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit1(msg);
+    MSG_WriteBit0(msg);
     if (0x1f < uVar9) {
       uVar10 = (ulonglong)(uVar9 >> 5);
       do {
-        MSG_WriteLong(param_1,param_3->array[uVar8]);
+        MSG_WriteLong(msg,to->array[uVar8]);
         uVar9 = uVar9 - 0x20;
         uVar8 = (ulonglong)((int)uVar8 + 1);
         uVar10 = uVar10 - 1;
       } while (uVar10 != 0);
     }
     if (uVar9 != 0) {
-      MSG_WriteBits(param_1,(longlong)(int)param_3->array[uVar8] >> (0x20U - (char)uVar9 & 0x3f),
-                    uVar9);
+      MSG_WriteBits(msg,(longlong)(int)to->array[uVar8] >> (0x20U - (char)uVar9 & 0x3f),uVar9);
     }
   }
   return;
@@ -5769,9 +5745,9 @@ MSG_ReadDeltaUmbraGateState
   uint uVar7;
   long64 lVar8;
   ulonglong uVar9;
+  uint width;
   uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  ulonglong uVar11;
   
   __return_storage_ptr__->array[0] = 0xffffffff;
   __return_storage_ptr__->array[1] = 0xffffffff;
@@ -5784,7 +5760,7 @@ MSG_ReadDeltaUmbraGateState
   __return_storage_ptr__->array[8] = 0xffffffff;
   __return_storage_ptr__->array[9] = 0xffffffff;
   __return_storage_ptr__->array[10] = 0xffffffff;
-  uVar10 = comWorld.numUmbraGates;
+  width = comWorld.numUmbraGates;
   __return_storage_ptr__->array[0xb] = 0xffffffff;
   if (comWorld.isInUse == 0) {
                     /* WARNING: Subroutine does not return */
@@ -5817,21 +5793,21 @@ LAB_14142f154:
       iVar5 = MSG_ReadBit(param_1);
       if (iVar5 == 0) {
         uVar9 = 0;
-        if (0x1f < uVar10) {
-          uVar12 = (ulonglong)(uVar10 >> 5);
+        if (0x1f < width) {
+          uVar11 = (ulonglong)(width >> 5);
           do {
             uVar6 = MSG_ReadLong(param_1);
             __return_storage_ptr__->array[uVar9] = uVar6;
-            uVar10 = uVar10 - 0x20;
+            width = width - 0x20;
             uVar9 = (ulonglong)((int)uVar9 + 1);
-            uVar12 = uVar12 - 1;
-          } while (uVar12 != 0);
+            uVar11 = uVar11 - 1;
+          } while (uVar11 != 0);
         }
-        if (uVar10 != 0) {
-          lVar8 = MSG_ReadBits(param_1,uVar10);
+        if (width != 0) {
+          lVar8 = MSG_ReadBits(param_1,width);
           iVar5 = truncate_cast<int,__int64>(lVar8);
           __return_storage_ptr__->array[uVar9] =
-               iVar5 << (0x20 - (byte)uVar10 & 0x1f) | 0xffffffffU >> ((byte)uVar10 & 0x1f);
+               iVar5 << (0x20 - (byte)width & 0x1f) | 0xffffffffU >> ((byte)width & 0x1f);
         }
       }
       else {
@@ -5849,7 +5825,7 @@ LAB_14142f154:
         uVar2 = *(undefined8 *)(param_2->array + 10);
         *(undefined8 *)(__return_storage_ptr__->array + 8) = *(undefined8 *)(param_2->array + 8);
         *(undefined8 *)(__return_storage_ptr__->array + 10) = uVar2;
-        uVar6 = I_log2Ceil(uVar10);
+        uVar6 = I_log2Ceil(width);
         do {
           lVar8 = MSG_ReadBits(param_1,uVar6);
           uVar7 = truncate_cast<int,__int64>(lVar8);
@@ -5858,7 +5834,7 @@ LAB_14142f154:
             MSG_Discard(param_1);
             return __return_storage_ptr__;
           }
-          if (((int)uVar7 < 0) || ((int)uVar10 <= (int)uVar7)) {
+          if (((int)uVar7 < 0) || ((int)width <= (int)uVar7)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0xff2,
                                ASSERT_TYPE_ASSERT,"(gateIndex >= 0 && gateIndex < numWorldGates)",
@@ -5870,16 +5846,16 @@ LAB_14142f154:
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar11 = 0x80000000 >> ((byte)uVar7 & 0x1f);
+          uVar10 = 0x80000000 >> ((byte)uVar7 & 0x1f);
           puVar1 = __return_storage_ptr__->array + (uVar7 >> 5);
-          if ((__return_storage_ptr__->array[uVar7 >> 5] & uVar11) == 0) {
+          if ((__return_storage_ptr__->array[uVar7 >> 5] & uVar10) == 0) {
             if (0x17f < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            *puVar1 = *puVar1 | uVar11;
+            *puVar1 = *puVar1 | uVar10;
           }
           else {
             if (0x17f < uVar7) {
@@ -5888,7 +5864,7 @@ LAB_14142f154:
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            *puVar1 = *puVar1 & ~uVar11;
+            *puVar1 = *puVar1 & ~uVar10;
           }
           iVar5 = MSG_ReadBit(param_1);
         } while (iVar5 != 0);
@@ -5901,79 +5877,80 @@ LAB_14142f154:
 
 // 141426940  MSG_PrintNetFieldValue  (qcommon_mp/msg_mp.cpp:4116)
 
-void __cdecl MSG_PrintNetFieldValue(void *param_1,NetField *param_2,char *param_3,ulong64 param_4)
+void __cdecl
+MSG_PrintNetFieldValue(void *netfieldBuffer,NetField *field,char *string,ulong64 stringSize)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   uint uVar4;
-  char *pcVar5;
+  char *fmt;
   
-  uVar1 = param_2->bits;
+  uVar1 = field->bits;
   if (uVar1 == 0xffa2) {
-    Com_sprintf(param_3,param_4,"%d %u");
+    Com_sprintf(string,stringSize,"%d %u");
     return;
   }
   if (uVar1 == 0xff91) {
 switchD_141426b6f_caseD_4:
-    Com_sprintf(param_3,param_4,"%u");
+    Com_sprintf(string,stringSize,"%u");
   }
   else {
     if (uVar1 == 0xffbf) {
-      Com_sprintf(param_3,param_4,"[%f,%f,%f],[%f,%f,%f],[%f,%f,%f]");
+      Com_sprintf(string,stringSize,"[%f,%f,%f],[%f,%f,%f],[%f,%f,%f]");
       return;
     }
     if (uVar1 == 0xffd3) {
-      iVar2 = Com_sprintf(param_3,param_4,"[");
+      iVar2 = Com_sprintf(string,stringSize,"[");
       uVar4 = 0;
       do {
-        pcVar5 = "%u";
+        fmt = "%u";
         if (uVar4 != 0) {
-          pcVar5 = ",%u";
+          fmt = ",%u";
         }
-        iVar3 = Com_sprintf(param_3 + iVar2,param_4 - (longlong)iVar2,pcVar5);
+        iVar3 = Com_sprintf(string + iVar2,stringSize - (longlong)iVar2,fmt);
         iVar2 = iVar2 + iVar3;
         uVar4 = uVar4 + 1;
       } while (uVar4 < 7);
-      Com_sprintf(param_3 + iVar2,param_4 - (longlong)iVar2,"]");
+      Com_sprintf(string + iVar2,stringSize - (longlong)iVar2,"]");
       return;
     }
-    uVar4 = (uint)param_2->size;
+    uVar4 = (uint)field->size;
     if (((uVar4 ^ (int)uVar4 >> 0x1f) - ((int)uVar4 >> 0x1f) == 4) &&
        ((uVar1 == 0 ||
         ((((ushort)(uVar1 + 0x6a) < 0x1d && ((0x1f97c007U >> (uVar1 + 0x6a & 0x1f) & 1) != 0)) ||
          ((ushort)(uVar1 + 0x27) < 3)))))) {
-      Com_sprintf(param_3,param_4,"%g");
+      Com_sprintf(string,stringSize,"%g");
       return;
     }
     switch(uVar4) {
     case 1:
-      Com_sprintf(param_3,param_4,"%hhu");
+      Com_sprintf(string,stringSize,"%hhu");
       break;
     case 2:
-      Com_sprintf(param_3,param_4,"%hu");
+      Com_sprintf(string,stringSize,"%hu");
       break;
     case 4:
       goto switchD_141426b6f_caseD_4;
     case 8:
-      Com_sprintf(param_3,param_4,"%llu");
+      Com_sprintf(string,stringSize,"%llu");
       break;
     case 0xfffffff8:
-      Com_sprintf(param_3,param_4,"%lld");
+      Com_sprintf(string,stringSize,"%lld");
       break;
     default:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1067,
                          ASSERT_TYPE_ASSERT,"","unsupported field size %d for %s\n");
     case 0xfffffffc:
-      Com_sprintf(param_3,param_4,"%d");
+      Com_sprintf(string,stringSize,"%d");
       break;
     case 0xfffffffe:
-      Com_sprintf(param_3,param_4,"%hd");
+      Com_sprintf(string,stringSize,"%hd");
       break;
     case 0xffffffff:
-      Com_sprintf(param_3,param_4,"%hhd");
+      Com_sprintf(string,stringSize,"%hhd");
     }
   }
   return;
@@ -5987,17 +5964,17 @@ switchD_141426b6f_caseD_4:
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl MSG_ResetEntityToLowLoD(entityState_t *param_1)
+void __cdecl MSG_ResetEntityToLowLoD(entityState_t *entityState)
 
 {
   int iVar1;
-  NetField *pNVar2;
-  uint uVar3;
-  NetFieldList *pNVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  long64 lVar8;
+  NetField *stateFields;
+  uint uVar2;
+  NetFieldList *pNVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  long64 value;
   undefined1 auStackY_158 [32];
   short local_128;
   undefined6 uStack_126;
@@ -6035,24 +6012,24 @@ void __cdecl MSG_ResetEntityToLowLoD(entityState_t *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (entityState_t *)0x0) {
+  if (entityState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1073,
                        ASSERT_TYPE_ASSERT,"(entityState != nullptr)","%s");
   }
   memset(&local_128,0,0xf8);
-  local_128 = param_1->number;
-  eStack_120 = param_1->eType;
-  pNVar4 = MSG_GetStateFieldListForEntityType(eStack_120);
-  uVar3 = MSG_GetNetFieldsCountForEntityType(param_1->eType);
-  uVar5 = 0;
-  uVar7 = uVar5;
-  if (uVar3 != 0) {
+  local_128 = entityState->number;
+  eStack_120 = entityState->eType;
+  pNVar3 = MSG_GetStateFieldListForEntityType(eStack_120);
+  uVar2 = MSG_GetNetFieldsCountForEntityType(entityState->eType);
+  uVar4 = 0;
+  uVar6 = uVar4;
+  if (uVar2 != 0) {
     do {
-      pNVar2 = pNVar4->array;
-      iVar1 = *(int *)((longlong)&pNVar2->netfieldLoD + uVar5);
+      stateFields = pNVar3->array;
+      iVar1 = *(int *)((longlong)&stateFields->netfieldLoD + uVar4);
       if (iVar1 == 0) {
-        MSG_CopyFieldOver(pNVar2,param_1,&local_128,(int)uVar7);
+        MSG_CopyFieldOver(stateFields,entityState,&local_128,(int)uVar6);
       }
       else {
         if (iVar1 != 1) {
@@ -6060,70 +6037,70 @@ void __cdecl MSG_ResetEntityToLowLoD(entityState_t *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_mp\\msg_mp.cpp",0x1087,
                              ASSERT_TYPE_ASSERT,"(netField->netfieldLoD == NetFieldLoD_High)","%s");
         }
-        iVar1 = *(int *)((longlong)&pNVar2->resetValue + uVar5);
+        iVar1 = *(int *)((longlong)&stateFields->resetValue + uVar4);
         if (iVar1 == 1) {
-          lVar8 = 0x7ff;
+          value = 0x7ff;
         }
         else {
           if (iVar1 != 2) goto LAB_1414308f5;
-          lVar8 = 1000;
+          value = 1000;
         }
         MSG_SetField((void *)((longlong)&local_128 +
-                             (ulonglong)*(ushort *)((longlong)&pNVar2->offset + uVar5)),
-                     (int)*(short *)((longlong)&pNVar2->size + uVar5),lVar8);
+                             (ulonglong)*(ushort *)((longlong)&stateFields->offset + uVar4)),
+                     (int)*(short *)((longlong)&stateFields->size + uVar4),value);
       }
 LAB_1414308f5:
-      uVar6 = (int)uVar7 + 1;
-      uVar5 = uVar5 + 0x18;
-      uVar7 = (ulonglong)uVar6;
-    } while (uVar6 < uVar3);
+      uVar5 = (int)uVar6 + 1;
+      uVar4 = uVar4 + 0x18;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < uVar2);
   }
-  param_1->number = local_128;
-  param_1->otherEntityNum = (short)uStack_126;
-  param_1->attackerEntityNum = (short)((uint6)uStack_126 >> 0x10);
-  param_1->groundEntityNum = (short)((uint6)uStack_126 >> 0x20);
-  param_1->eType = eStack_120;
-  param_1->surfType = (char)uStack_11e;
-  param_1->inAltWeaponMode = (bool)(char)((uint6)uStack_11e >> 8);
-  (param_1->lerp).eFlags =
+  entityState->number = local_128;
+  entityState->otherEntityNum = (short)uStack_126;
+  entityState->attackerEntityNum = (short)((uint6)uStack_126 >> 0x10);
+  entityState->groundEntityNum = (short)((uint6)uStack_126 >> 0x20);
+  entityState->eType = eStack_120;
+  entityState->surfType = (char)uStack_11e;
+  entityState->inAltWeaponMode = (bool)(char)((uint6)uStack_11e >> 8);
+  (entityState->lerp).eFlags =
        (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>)
        (int)((uint6)uStack_11e >> 0x10);
-  (param_1->lerp).pos.trType = (undefined1)uStack_118;
-  *(undefined3 *)&(param_1->lerp).pos.field_0x1 = uStack_118._1_3_;
-  (param_1->lerp).pos.trTime = uStack_118._4_4_;
-  *(undefined8 *)&(param_1->lerp).pos.trDuration = uStack_110;
-  *(undefined8 *)((longlong)&(param_1->lerp).pos.trBase + 4) = local_108;
-  *(undefined8 *)&(param_1->lerp).pos.trDelta = uStack_100;
-  *(undefined8 *)((longlong)&(param_1->lerp).pos.trDelta + 8) = uStack_f8;
-  *(undefined8 *)&(param_1->lerp).apos.field_0x4 = uStack_f0;
-  *(undefined8 *)&(param_1->lerp).apos.field_0xc = local_e8;
-  *(undefined8 *)&(param_1->lerp).apos.field_0x14 = uStack_e0;
-  *(undefined8 *)&(param_1->lerp).apos.field_0x1c = uStack_d8;
-  (param_1->lerp).u.loopFx = LStack_d0;
-  *(undefined8 *)((longlong)&(param_1->lerp).u + 8) = local_c8;
-  *(undefined8 *)((longlong)&(param_1->lerp).u + 0x10) = uStack_c0;
-  *(undefined8 *)((longlong)&(param_1->lerp).u + 0x18) = uStack_b8;
-  *(undefined8 *)((longlong)&(param_1->lerp).u + 0x20) = uStack_b0;
-  *(undefined8 *)((longlong)&param_1->staticState + 4) = local_a8;
-  param_1->time2 = (undefined4)uStack_a0;
-  param_1->loopSound = uStack_a0._4_4_;
-  param_1->clientNum = (undefined4)uStack_98;
-  param_1->hudData = (HudData)uStack_98._4_4_;
-  param_1->eventSequence = (EventSequence)(undefined4)uStack_90;
-  param_1->eventParm = uStack_90._4_4_;
-  param_1->events[0] = local_88;
-  param_1->events[1] = EStack_80;
-  param_1->events[2] = EStack_78;
-  param_1->events[3] = EStack_70;
-  param_1->index = (<unnamed_type_index>)(undefined4)local_68;
-  param_1->eventParm2 = local_68._4_4_;
-  param_1->un = (un_t)(undefined4)uStack_60;
-  (param_1->animInfo).animTime = uStack_60._4_4_;
-  *(undefined8 *)&(param_1->animInfo).field1_0x4 = uStack_58;
-  *(undefined8 *)&param_1->partBits = uStack_50;
-  *(undefined8 *)&(param_1->partBits).field_0x8 = local_48;
-  *(undefined8 *)&(param_1->partBits).field_0x10 = uStack_40;
-  *(undefined8 *)&(param_1->partBits).field_0x18 = local_38;
+  (entityState->lerp).pos.trType = (undefined1)uStack_118;
+  *(undefined3 *)&(entityState->lerp).pos.field_0x1 = uStack_118._1_3_;
+  (entityState->lerp).pos.trTime = uStack_118._4_4_;
+  *(undefined8 *)&(entityState->lerp).pos.trDuration = uStack_110;
+  *(undefined8 *)((longlong)&(entityState->lerp).pos.trBase + 4) = local_108;
+  *(undefined8 *)&(entityState->lerp).pos.trDelta = uStack_100;
+  *(undefined8 *)((longlong)&(entityState->lerp).pos.trDelta + 8) = uStack_f8;
+  *(undefined8 *)&(entityState->lerp).apos.field_0x4 = uStack_f0;
+  *(undefined8 *)&(entityState->lerp).apos.field_0xc = local_e8;
+  *(undefined8 *)&(entityState->lerp).apos.field_0x14 = uStack_e0;
+  *(undefined8 *)&(entityState->lerp).apos.field_0x1c = uStack_d8;
+  (entityState->lerp).u.loopFx = LStack_d0;
+  *(undefined8 *)((longlong)&(entityState->lerp).u + 8) = local_c8;
+  *(undefined8 *)((longlong)&(entityState->lerp).u + 0x10) = uStack_c0;
+  *(undefined8 *)((longlong)&(entityState->lerp).u + 0x18) = uStack_b8;
+  *(undefined8 *)((longlong)&(entityState->lerp).u + 0x20) = uStack_b0;
+  *(undefined8 *)((longlong)&entityState->staticState + 4) = local_a8;
+  entityState->time2 = (undefined4)uStack_a0;
+  entityState->loopSound = uStack_a0._4_4_;
+  entityState->clientNum = (undefined4)uStack_98;
+  entityState->hudData = (HudData)uStack_98._4_4_;
+  entityState->eventSequence = (EventSequence)(undefined4)uStack_90;
+  entityState->eventParm = uStack_90._4_4_;
+  entityState->events[0] = local_88;
+  entityState->events[1] = EStack_80;
+  entityState->events[2] = EStack_78;
+  entityState->events[3] = EStack_70;
+  entityState->index = (<unnamed_type_index>)(undefined4)local_68;
+  entityState->eventParm2 = local_68._4_4_;
+  entityState->un = (un_t)(undefined4)uStack_60;
+  (entityState->animInfo).animTime = uStack_60._4_4_;
+  *(undefined8 *)&(entityState->animInfo).field1_0x4 = uStack_58;
+  *(undefined8 *)&entityState->partBits = uStack_50;
+  *(undefined8 *)&(entityState->partBits).field_0x8 = local_48;
+  *(undefined8 *)&(entityState->partBits).field_0x10 = uStack_40;
+  *(undefined8 *)&(entityState->partBits).field_0x18 = local_38;
   return;
 }
 

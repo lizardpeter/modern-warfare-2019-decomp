@@ -31,8 +31,8 @@
 
 void __cdecl
 LUIElement_ScopeReticleSpacer_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   float fVar1;
@@ -40,13 +40,13 @@ LUIElement_ScopeReticleSpacer_Layout
   float fVar3;
   float fVar4;
   
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pfVar2 = param_2->customElementData;
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  pfVar2 = element->customElementData;
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -54,7 +54,7 @@ LUIElement_ScopeReticleSpacer_Layout
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -68,9 +68,9 @@ LUIElement_ScopeReticleSpacer_Layout
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  fVar3 = (cg_t::ms_cgArray[(int)param_1]->predictedPlayerState).weapCommon.aimSpreadScale *
+  fVar3 = (cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState).weapCommon.aimSpreadScale *
           0.003921569;
-  fVar1 = (cg_t::ms_cgArray[(int)param_1]->predictedPlayerState).weapCommon.fWeaponPosFrac;
+  fVar1 = (cg_t::ms_cgArray[(int)localClientNum]->predictedPlayerState).weapCommon.fWeaponPosFrac;
   if ((fVar3 != pfVar2[5]) || (fVar1 != pfVar2[6])) {
     pfVar2[6] = fVar1;
     fVar1 = ((1.0 - fVar1) * pfVar2[3] + fVar1 * pfVar2[1]) * fVar3 +
@@ -78,19 +78,19 @@ LUIElement_ScopeReticleSpacer_Layout
     fVar4 = fVar1 * 0.5;
     pfVar2[5] = fVar3;
     if (*(char *)(pfVar2 + 4) != '\0') {
-      (param_2->parent->currentAnimationState).position.x.offsets[0] = -fVar4;
+      (element->parent->currentAnimationState).position.x.offsets[0] = -fVar4;
     }
     if (*(char *)((longlong)pfVar2 + 0x11) != '\0') {
-      (param_2->parent->currentAnimationState).position.x.offsets[1] = fVar4;
+      (element->parent->currentAnimationState).position.x.offsets[1] = fVar4;
     }
     if (*(char *)((longlong)pfVar2 + 0x12) != '\0') {
-      (param_2->parent->currentAnimationState).position.y.offsets[0] = fVar1 * -0.5;
+      (element->parent->currentAnimationState).position.y.offsets[0] = fVar1 * -0.5;
     }
     if (*(char *)((longlong)pfVar2 + 0x13) != '\0') {
-      (param_2->parent->currentAnimationState).position.y.offsets[1] = fVar4;
+      (element->parent->currentAnimationState).position.y.offsets[1] = fVar4;
     }
   }
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
   return;
 }
 
@@ -120,28 +120,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 LUIScopeReticleSpacerData * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUIScopeReticleSpacerData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIScopeReticleSpacerData *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,0x1c);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,0x1c);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   pLVar2->minSizeADS = 0.0;
   pLVar2->maxSizeADS = 0.0;
   pLVar2->minSizeHip = 0.0;
@@ -171,18 +171,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupScopeReticleSpace
 
 // 1425FC970  LUI_LuaCall_LUIElement_SetupScopeReticleSpacer  (lui/lui_customelement_scopereticlespacer.cpp:60)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleSpacer(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleSpacer(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupScopeReticleSpacer_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupScopeReticleSpacer_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -199,141 +199,141 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleSpacer(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleSpacer_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleSpacer_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  float *pfVar4;
-  bool bVar5;
-  float fVar6;
+  LUIElement *element;
+  float *pfVar3;
+  bool bVar4;
+  float fVar5;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  pfVar4 = lua_newuserdata(param_1,0x1c);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pfVar3 = lua_newuserdata(luaVM,0x1c);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = pfVar4;
-  pfVar4[0] = 0.0;
-  pfVar4[1] = 0.0;
-  pfVar4[2] = 0.0;
-  pfVar4[3] = 0.0;
-  pfVar4[4] = 0.0;
-  pfVar4[5] = 0.0;
-  pfVar4[6] = 0.0;
-  lua_getfield(param_1,2,"minSizeADS");
-  iVar2 = lua_isnumber(param_1,-1);
+  element->customElementData = pfVar3;
+  pfVar3[0] = 0.0;
+  pfVar3[1] = 0.0;
+  pfVar3[2] = 0.0;
+  pfVar3[3] = 0.0;
+  pfVar3[4] = 0.0;
+  pfVar3[5] = 0.0;
+  pfVar3[6] = 0.0;
+  lua_getfield(luaVM,2,"minSizeADS");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar6 = 1.0;
+    fVar5 = 1.0;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,-1);
+    fVar5 = lui_tonumber32(luaVM,-1);
   }
-  *pfVar4 = fVar6;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxSizeADS");
-  iVar2 = lua_isnumber(param_1,-1);
+  *pfVar3 = fVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxSizeADS");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar6 = 5.0;
+    fVar5 = 5.0;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,-1);
+    fVar5 = lui_tonumber32(luaVM,-1);
   }
-  pfVar4[1] = fVar6;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"minSizeHip");
-  iVar2 = lua_isnumber(param_1,-1);
+  pfVar3[1] = fVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"minSizeHip");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar6 = 20.0;
+    fVar5 = 20.0;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,-1);
+    fVar5 = lui_tonumber32(luaVM,-1);
   }
-  pfVar4[2] = fVar6;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxSizeHip");
-  iVar2 = lua_isnumber(param_1,-1);
+  pfVar3[2] = fVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxSizeHip");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
-    fVar6 = 60.0;
+    fVar5 = 60.0;
   }
   else {
-    fVar6 = lui_tonumber32(param_1,-1);
+    fVar5 = lui_tonumber32(luaVM,-1);
   }
-  pfVar4[3] = fVar6;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"adjustLeft");
-  iVar2 = lua_type(param_1,-1);
+  pfVar3[3] = fVar5;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"adjustLeft");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = iVar2 != 0;
   }
   else {
     bVar1 = false;
   }
-  bVar5 = false;
-  *(bool *)(pfVar4 + 4) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"adjustRight");
-  iVar2 = lua_type(param_1,-1);
+  bVar4 = false;
+  *(bool *)(pfVar3 + 4) = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"adjustRight");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = iVar2 != 0;
   }
   else {
     bVar1 = false;
   }
-  *(bool *)((longlong)pfVar4 + 0x11) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"adjustTop");
-  iVar2 = lua_type(param_1,-1);
+  *(bool *)((longlong)pfVar3 + 0x11) = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"adjustTop");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = iVar2 != 0;
   }
   else {
     bVar1 = false;
   }
-  *(bool *)((longlong)pfVar4 + 0x12) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"adjustBottom");
-  iVar2 = lua_type(param_1,-1);
+  *(bool *)((longlong)pfVar3 + 0x12) = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"adjustBottom");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
-    bVar5 = iVar2 != 0;
+    iVar2 = lua_toboolean(luaVM,-1);
+    bVar4 = iVar2 != 0;
   }
-  *(bool *)((longlong)pfVar4 + 0x13) = bVar5;
-  lua_settop(param_1,-2);
-  pfVar4[5] = -1.0;
-  pfVar4[6] = -1.0;
-  pLVar3->layoutFunction = LUIElement_ScopeReticleSpacer_Layout;
-  pLVar3->usageFlags = pLVar3->usageFlags | RUN_LAYOUT_EVERY_FRAME;
+  *(bool *)((longlong)pfVar3 + 0x13) = bVar4;
+  lua_settop(luaVM,-2);
+  pfVar3[5] = -1.0;
+  pfVar3[6] = -1.0;
+  element->layoutFunction = LUIElement_ScopeReticleSpacer_Layout;
+  element->usageFlags = element->usageFlags | RUN_LAYOUT_EVERY_FRAME;
   return 0;
 }
 
@@ -349,14 +349,14 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScopeReticleSpacer_impl(lua_State *param
 
 LUIScopeReticleSpacerData * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUIScopeReticleSpacerData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 

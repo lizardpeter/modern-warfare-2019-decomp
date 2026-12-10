@@ -114,10 +114,10 @@ void __cdecl R_InitBackEndData(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxBackEndData * __cdecl R_GetBackEndData(uint param_1)
+GfxBackEndData * __cdecl R_GetBackEndData(uint index)
 
 {
-  if (1 < param_1) {
+  if (1 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 2 )",
@@ -128,7 +128,7 @@ GfxBackEndData * __cdecl R_GetBackEndData(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(s_backendDataPMem)","%s");
   }
-  return *s_backendDataPMem + param_1;
+  return *s_backendDataPMem + index;
 }
 
 
@@ -150,7 +150,7 @@ GfxBackEndData * __cdecl R_GetBackEndData(uint param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_GetBackEndDataIndex(GfxBackEndData *param_1)
+uint __cdecl R_GetBackEndDataIndex(GfxBackEndData *data)
 
 {
   ulonglong uVar1;
@@ -160,8 +160,8 @@ uint __cdecl R_GetBackEndDataIndex(GfxBackEndData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_backend_data.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"(s_backendDataPMem)","%s");
   }
-  if ((s_backendDataPMem <= param_1) && (param_1 < s_backendDataPMem[1])) {
-    uVar1 = ((longlong)param_1 - (longlong)s_backendDataPMem) / 0x75ab00;
+  if ((s_backendDataPMem <= data) && (data < s_backendDataPMem[1])) {
+    uVar1 = ((longlong)data - (longlong)s_backendDataPMem) / 0x75ab00;
     if ((-1 < (longlong)uVar1) && (uVar1 < 0x100000000)) {
       return (uint)uVar1;
     }

@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdGroup * __thiscall bdGroup::bdGroup(bdGroup *this,bdRemoteTaskManager *param_1)
+bdGroup * __thiscall bdGroup::bdGroup(bdGroup *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -27,7 +27,8 @@ void __thiscall bdGroup::~bdGroup(bdGroup *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdGroup::setGroups(bdGroup *this,uint *param_1,uint param_2)
+bdReference<bdRemoteTask> __thiscall
+bdGroup::setGroups(bdGroup *this,uint *groupIDs,uint numEntries)
 
 {
   char cVar1;
@@ -43,10 +44,10 @@ bdReference<bdRemoteTask> __thiscall bdGroup::setGroups(bdGroup *this,uint *para
   bool local_38;
   int local_34;
   
-  puVar4 = (uint *)CONCAT44(in_register_00000084,param_2);
+  puVar4 = (uint *)CONCAT44(in_register_00000084,numEntries);
   uVar5 = (ulonglong)in_R9D;
-  param_1[0] = 0;
-  param_1[1] = 0;
+  groupIDs[0] = 0;
+  groupIDs[1] = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\x1c','\x01',0x400,0xffff);
   bdBufferParams::arrayStart((bdBufferParams *)local_58,'\b',in_R9D,4);
   if (in_R9D != 0) {
@@ -70,7 +71,7 @@ LAB_14361f76c:
   }
   bdBufferParams::arrayEnd((bdBufferParams *)local_58);
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)groupIDs,
                      (bdTaskParams *)local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","groups",
@@ -78,7 +79,7 @@ LAB_14361f76c:
                  ,"bdGroup::setGroups",0x31,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)groupIDs;
 }
 
 
@@ -87,7 +88,7 @@ LAB_14361f76c:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdGroup::setGroupsForEntity(bdGroup *this,ulong64 param_1,uint *param_2,uint param_3)
+bdGroup::setGroupsForEntity(bdGroup *this,ulong64 entityID,uint *groupIDs,uint numEntries)
 
 {
   char cVar1;
@@ -104,9 +105,9 @@ bdGroup::setGroupsForEntity(bdGroup *this,ulong64 param_1,uint *param_2,uint par
   bool local_48;
   int local_44;
   
-  puVar4 = (uint *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  puVar4 = (uint *)CONCAT44(in_register_0000008c,numEntries);
+  *(undefined8 *)entityID = 0;
+  uVar6 = (undefined7)((ulonglong)groupIDs >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x1c','\x02',0x400,0xffff);
   cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
@@ -114,7 +115,7 @@ bdGroup::setGroupsForEntity(bdGroup *this,ulong64 param_1,uint *param_2,uint par
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)groupIDs);
       local_58 = true;
       if (bVar2) goto LAB_14361f8fc;
     }
@@ -144,7 +145,7 @@ LAB_14361f954:
   }
   bdBufferParams::arrayEnd((bdBufferParams *)local_68);
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityID,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","groups",
@@ -152,7 +153,7 @@ LAB_14361f954:
                  ,"bdGroup::setGroupsForEntity",0x50,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -161,7 +162,7 @@ LAB_14361f954:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdGroup::getEntityGroups(bdGroup *this,ulong64 param_1,bdGroupID *param_2,uint param_3)
+bdGroup::getEntityGroups(bdGroup *this,ulong64 entityID,bdGroupID *results,uint numEntries)
 
 {
   bdTaskResult *pbVar1;
@@ -172,8 +173,8 @@ bdGroup::getEntityGroups(bdGroup *this,ulong64 param_1,bdGroupID *param_2,uint p
   undefined4 in_register_0000008c;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
-  uVar5 = (undefined7)((ulonglong)param_2 >> 8);
+  *(undefined8 *)entityID = 0;
+  uVar5 = (undefined7)((ulonglong)results >> 8);
   bdTaskParams::bdTaskParams(&local_58,'\x1c','\x03',0x400,0xffff);
   cVar2 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar5,1));
   if (cVar2 != '\0') {
@@ -181,7 +182,7 @@ bdGroup::getEntityGroups(bdGroup *this,ulong64 param_1,bdGroupID *param_2,uint p
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)results);
       local_58._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_14361f314;
     }
@@ -189,7 +190,7 @@ bdGroup::getEntityGroups(bdGroup *this,ulong64 param_1,bdGroupID *param_2,uint p
   }
 LAB_14361f314:
   if ((local_58.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,numEntries),
      local_58.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -200,14 +201,14 @@ LAB_14361f314:
   }
   local_58.m_taskResults = pbVar1;
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)entityID,&local_58);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","groups",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdgroup\\bdgroup.cpp"
                  ,"bdGroup::getEntityGroups",0x6b,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)entityID;
 }
 
 
@@ -216,7 +217,8 @@ LAB_14361f314:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdGroup::getGroupCounts(bdGroup *this,uint *param_1,uint param_2,bdGroupCount *param_3,uint param_4)
+bdGroup::getGroupCounts
+          (bdGroup *this,uint *groupIDs,uint numGroupIDs,bdGroupCount *results,uint numEntries)
 
 {
   char cVar1;
@@ -234,13 +236,13 @@ bdGroup::getGroupCounts(bdGroup *this,uint *param_1,uint param_2,bdGroupCount *p
   bdTaskResult *local_28;
   bdTaskResult **local_20;
   
-  puVar4 = (uint *)CONCAT44(in_register_00000084,param_2);
-  uVar5 = (ulonglong)param_3 & 0xffffffff;
-  param_1[0] = 0;
-  param_1[1] = 0;
+  puVar4 = (uint *)CONCAT44(in_register_00000084,numGroupIDs);
+  uVar5 = (ulonglong)results & 0xffffffff;
+  groupIDs[0] = 0;
+  groupIDs[1] = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'\x1c','\x04',0x400,0xffff);
-  bdBufferParams::arrayStart((bdBufferParams *)local_58,'\b',(uint)param_3,4);
-  if ((uint)param_3 != 0) {
+  bdBufferParams::arrayStart((bdBufferParams *)local_58,'\b',(uint)results,4);
+  if ((uint)results != 0) {
     do {
       cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,1);
       if (cVar1 != '\0') {
@@ -261,7 +263,7 @@ LAB_14361f52c:
   }
   bdBufferParams::arrayEnd((bdBufferParams *)local_58);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
-    local_28 = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
+    local_28 = (bdTaskResult *)CONCAT44(in_stack_0000002c,numEntries);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -271,7 +273,7 @@ LAB_14361f52c:
     local_48 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)groupIDs,
                      (bdTaskParams *)local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","groups",
@@ -279,7 +281,7 @@ LAB_14361f52c:
                  ,"bdGroup::getGroupCounts",0x8b,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)groupIDs;
 }
 
 

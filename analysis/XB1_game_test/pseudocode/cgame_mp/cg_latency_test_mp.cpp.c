@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -156,25 +156,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __cdecl CG_LatencyTestMP_IsClientActive(cg_t *param_1,int param_2)
+bool __cdecl CG_LatencyTestMP_IsClientActive(cg_t *cgameGlob,int clientNum)
 
 {
   char cVar1;
   characterInfo_t *pcVar2;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                        0x153,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  cVar1 = (**(code **)(*(longlong *)param_1 + 0x48))(param_1,param_2);
+  cVar1 = (**(code **)(*(longlong *)cgameGlob + 0x48))(cgameGlob,clientNum);
   if (cVar1 != '\0') {
-    cVar1 = (**(code **)(*(longlong *)param_1 + 0x50))(param_1);
+    cVar1 = (**(code **)(*(longlong *)cgameGlob + 0x50))(cgameGlob);
     if (cVar1 == '\0') {
-      pcVar2 = CgGlobalsSP::GetCharacterInfo((CgGlobalsSP *)param_1,param_2);
+      pcVar2 = CgGlobalsSP::GetCharacterInfo((CgGlobalsSP *)cgameGlob,clientNum);
     }
     else {
-      if (param_1[1].predictedPlayerState.rxvOmnvars[0x40].timeModified <= (uint)param_2) {
+      if (cgameGlob[1].predictedPlayerState.rxvOmnvars[0x40].timeModified <= (uint)clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -184,8 +184,8 @@ bool __cdecl CG_LatencyTestMP_IsClientActive(cg_t *param_1,int param_2)
                           );
       }
       pcVar2 = (characterInfo_t *)
-               ((longlong)param_2 * 0x39c8 +
-               (longlong)param_1[1].predictedPlayerState.rxvOmnvars[0x3e]);
+               ((longlong)clientNum * 0x39c8 +
+               (longlong)cgameGlob[1].predictedPlayerState.rxvOmnvars[0x3e]);
     }
     if (pcVar2->infoValid != 0) {
       return true;
@@ -202,7 +202,7 @@ bool __cdecl CG_LatencyTestMP_IsClientActive(cg_t *param_1,int param_2)
 /* WARNING: Enum "CgLatencyTestState": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestStrafeDir": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_StrafingTest_Stop(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_StrafingTest_Stop(LocalClientNum_t localClientNum)
 
 {
   memset(&s_strafingTest.pos,0,0x26ea4);
@@ -256,21 +256,21 @@ void __cdecl CG_LatencyTestMP_StrafingTest_Stop(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_StrafingTest_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_StrafingTest_DrawResults(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  cg_t *pcVar2;
-  ScreenPlacement *pSVar3;
-  GfxFont *pGVar4;
-  uint uVar5;
-  int iVar6;
-  CgLatencyTestStrafingTestRemoteClient *pCVar7;
-  int iVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  uint uVar2;
+  int iVar3;
+  CgLatencyTestStrafingTestRemoteClient *pCVar4;
+  int iVar5;
+  float h;
+  float fVar6;
+  float s2;
+  float s1;
   undefined1 auStackY_158 [32];
   CgLatencyTestStrafeDir local_e8;
   int *local_d8;
@@ -281,75 +281,73 @@ void __cdecl CG_LatencyTestMP_StrafingTest_DrawResults(LocalClientNum_t param_1)
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
   if (0 < s_strafingTest.sampleCount) {
-    fVar10 = BOX_TOP;
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    pSVar3 = ScrPlace_GetActivePlacement(param_1);
-    UI_GetFontHandle(pSVar3,FONT_TYPE,FONT_SCALE);
-    pGVar4 = UI_GetFontHandle(pSVar3,FONT_TYPE,HEADER_FONT_SCALE);
-    fVar11 = 1.0;
+    fVar6 = BOX_TOP;
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_GetFontHandle(scrPlace,FONT_TYPE,FONT_SCALE);
+    font = UI_GetFontHandle(scrPlace,FONT_TYPE,HEADER_FONT_SCALE);
+    s2 = 1.0;
     local_d8 = s_strafingTest.sampleCountDir;
     local_e8 = FIRST;
-    fVar12 = 0.0;
-    iVar6 = s_strafingTest.sampleCount;
-    fVar9 = LINE_HEIGHT;
+    s1 = 0.0;
+    iVar3 = s_strafingTest.sampleCount;
+    h = LINE_HEIGHT;
     do {
-      if ((0 < *local_d8) && (iVar8 = 1, 0 < iVar6)) {
+      if ((0 < *local_d8) && (iVar5 = 1, 0 < iVar3)) {
         do {
-          uVar5 = iVar6 - iVar8 & 0x3f;
-          if (s_strafingTest.samples[uVar5].strafeDir == local_e8) break;
-          iVar8 = iVar8 + 1;
-        } while (iVar8 <= iVar6);
-        CL_DrawStretchPic(pSVar3,BOX_LEFT,fVar10,BOX_WIDTH,fVar9,4,4,fVar12,fVar12,fVar11,fVar11,
-                          &colorWhite,cgMedia.whiteMaterial);
-        fVar10 = fVar10 + LINE_HEIGHT;
+          uVar2 = iVar3 - iVar5 & 0x3f;
+          if (s_strafingTest.samples[uVar2].strafeDir == local_e8) break;
+          iVar5 = iVar5 + 1;
+        } while (iVar5 <= iVar3);
+        CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar6,BOX_WIDTH,h,4,4,s1,s1,s2,s2,&colorWhite,
+                          cgMedia.whiteMaterial);
+        fVar6 = fVar6 + LINE_HEIGHT;
         Com_sprintf(local_a8,0x40," LATENCY TEST STRAFE %s      Samples: %i");
-        UI_DrawText(pSVar3,local_a8,0x40,pGVar4,BOX_LEFT,fVar10,4,4,HEADER_FONT_SCALE,&colorBlack,3)
-        ;
-        CL_DrawStretchPic(pSVar3,BOX_LEFT,fVar10,BOX_WIDTH,LINE_HEIGHT,4,4,fVar12,fVar12,fVar11,
-                          fVar11,&colorBlack,cgMedia.whiteMaterial);
-        fVar10 = fVar10 + LINE_HEIGHT;
+        UI_DrawText(scrPlace,local_a8,0x40,font,BOX_LEFT,fVar6,4,4,HEADER_FONT_SCALE,&colorBlack,3);
+        CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar6,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,&colorBlack,
+                          cgMedia.whiteMaterial);
+        fVar6 = fVar6 + LINE_HEIGHT;
         Com_sprintf(local_a8,0x40," CL | PING | CL TIME | DELTA | AVG");
-        UI_DrawText(pSVar3,local_a8,0x40,pGVar4,BOX_LEFT,fVar10,4,4,HEADER_FONT_SCALE,&colorWhite,3)
-        ;
-        iVar6 = 0;
+        UI_DrawText(scrPlace,local_a8,0x40,font,BOX_LEFT,fVar6,4,4,HEADER_FONT_SCALE,&colorWhite,3);
+        iVar3 = 0;
         if (0 < cls.maxClients) {
-          pCVar7 = s_strafingTest.samples[uVar5].remoteClients;
+          pCVar4 = s_strafingTest.samples[uVar2].remoteClients;
           do {
-            if ((pcVar2->clientNum == iVar6) ||
-               ((pcVar2->clientNum == s_strafingTest.testingClientNum &&
-                (bVar1 = CG_LatencyTestMP_IsClientActive(pcVar2,iVar6), bVar1)))) {
+            if ((cgameGlob->clientNum == iVar3) ||
+               ((cgameGlob->clientNum == s_strafingTest.testingClientNum &&
+                (bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,iVar3), bVar1)))) {
               local_d0 = colorBlack;
               local_c0 = colorWhite;
-              if ((iVar6 == s_strafingTest.testingClientNum) || (pCVar7->remoteClientTime != 0)) {
-                if (s_strafingTest.samples[uVar5].state != BLACK) goto LAB_141eb2644;
+              if ((iVar3 == s_strafingTest.testingClientNum) || (pCVar4->remoteClientTime != 0)) {
+                if (s_strafingTest.samples[uVar2].state != BLACK) goto LAB_141eb2644;
               }
-              else if (s_strafingTest.samples[uVar5].state == BLACK) {
+              else if (s_strafingTest.samples[uVar2].state == BLACK) {
 LAB_141eb2644:
                 local_d0 = colorWhite;
                 local_c0 = colorBlack;
               }
-              if ((iVar6 == s_strafingTest.testingClientNum) || (iVar6 == pcVar2->clientNum)) {
+              if ((iVar3 == s_strafingTest.testingClientNum) || (iVar3 == cgameGlob->clientNum)) {
                 Com_sprintf(local_a8,0x40," %2i | %4i |   %04i  |       |      ");
               }
-              else if (pCVar7->remoteClientTime == 0) {
+              else if (pCVar4->remoteClientTime == 0) {
                 Com_sprintf(local_a8,0x40," %2i |  ... |     ... |   ... |  ...");
               }
               else {
                 Com_sprintf(local_a8,0x40," %2i | %4i |   %04i  | %5i | %4i");
               }
-              CL_DrawStretchPic(pSVar3,BOX_LEFT,fVar10,BOX_WIDTH,LINE_HEIGHT,4,4,fVar12,fVar12,
-                                fVar11,fVar11,&local_d0,cgMedia.whiteMaterial);
-              fVar10 = fVar10 + LINE_HEIGHT;
-              UI_DrawText(pSVar3,local_a8,0x40,pGVar4,BOX_LEFT,fVar10,4,4,HEADER_FONT_SCALE,
-                          &local_c0,3);
+              CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar6,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,
+                                &local_d0,cgMedia.whiteMaterial);
+              fVar6 = fVar6 + LINE_HEIGHT;
+              UI_DrawText(scrPlace,local_a8,0x40,font,BOX_LEFT,fVar6,4,4,HEADER_FONT_SCALE,&local_c0
+                          ,3);
             }
-            iVar6 = iVar6 + 1;
-            pCVar7 = pCVar7 + 1;
-          } while (iVar6 < cls.maxClients);
+            iVar3 = iVar3 + 1;
+            pCVar4 = pCVar4 + 1;
+          } while (iVar3 < cls.maxClients);
         }
-        fVar10 = fVar10 + LINE_HEIGHT;
-        iVar6 = s_strafingTest.sampleCount;
-        fVar9 = LINE_HEIGHT;
+        fVar6 = fVar6 + LINE_HEIGHT;
+        iVar3 = s_strafingTest.sampleCount;
+        h = LINE_HEIGHT;
       }
       local_e8 = local_e8 + LAST;
       local_d8 = local_d8 + 1;
@@ -381,7 +379,8 @@ LAB_141eb2644:
 
 void __cdecl
 CG_LatencyTestMP_StrafingTest_SetRemoteState
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,int param_5)
+          (LocalClientNum_t localClientNum,int remoteClientNum,int remoteClientTime,
+          int remoteSnapTime,int remotePing)
 
 {
   CgLatencyTestStrafingTestClientResult *pCVar1;
@@ -390,40 +389,40 @@ CG_LatencyTestMP_StrafingTest_SetRemoteState
   uint uVar4;
   
   if ((0 < s_strafingTest.sampleCount) && (s_strafingTest.testingClientNum != -1)) {
-    if ((uint)cls.maxClients <= (uint)param_2) {
+    if ((uint)cls.maxClients <= (uint)remoteClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x264,ASSERT_TYPE_ASSERT,
                          "(unsigned)( remoteClientNum ) < (unsigned)( cls.maxClients )",
                          "remoteClientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
     }
-    if (param_2 == s_strafingTest.testingClientNum) {
+    if (remoteClientNum == s_strafingTest.testingClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x265,ASSERT_TYPE_ASSERT,
                          "(remoteClientNum != s_strafingTest.testingClientNum)","%s");
     }
     uVar4 = s_strafingTest.sampleCount - 1U & 0x3f;
-    if (param_3 < 1) {
+    if (remoteClientTime < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x268,ASSERT_TYPE_ASSERT,"(remoteClientTime > 0)","%s");
     }
-    if (param_4 < 1) {
+    if (remoteSnapTime < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x269,ASSERT_TYPE_ASSERT,"(remoteSnapTime > 0)","%s");
     }
     pCVar3 = s_strafingTest.samples;
-    pCVar3[uVar4].remoteClients[param_2].remoteSnapTime = param_4;
-    pCVar3[uVar4].remoteClients[param_2].remoteClientTime = param_3;
-    pCVar3[uVar4].remoteClients[param_2].remotePing = param_5;
+    pCVar3[uVar4].remoteClients[remoteClientNum].remoteSnapTime = remoteSnapTime;
+    pCVar3[uVar4].remoteClients[remoteClientNum].remoteClientTime = remoteClientTime;
+    pCVar3[uVar4].remoteClients[remoteClientNum].remotePing = remotePing;
     CVar2 = s_strafingTest.samples[uVar4].strafeDir;
-    pCVar1 = s_strafingTest.clientResults[CVar2] + param_2;
+    pCVar1 = s_strafingTest.clientResults[CVar2] + remoteClientNum;
     pCVar1->sumDeltaClientTime =
-         pCVar1->sumDeltaClientTime + (param_3 - s_strafingTest.samples[uVar4].clientTime);
-    s_strafingTest.clientResults[CVar2][param_2].avgDeltaClientTime =
-         s_strafingTest.clientResults[CVar2][param_2].sumDeltaClientTime /
+         pCVar1->sumDeltaClientTime + (remoteClientTime - s_strafingTest.samples[uVar4].clientTime);
+    s_strafingTest.clientResults[CVar2][remoteClientNum].avgDeltaClientTime =
+         s_strafingTest.clientResults[CVar2][remoteClientNum].sumDeltaClientTime /
          s_strafingTest.sampleCountDir[CVar2];
     Com_Printf(0x1f,
                "Remote Latency Test State: %s, %06i, %06i %06i, %06i, %06i, %06i, %06i, %06i, %06i\n"
@@ -469,30 +468,31 @@ CG_LatencyTestMP_StrafingTest_SetRemoteState
 
 void __cdecl
 CG_LatencyTestMP_StrafingTest_ToggleState
-          (LocalClientNum_t param_1,CgLatencyTestState param_2,CgLatencyTestStrafeDir param_3)
+          (LocalClientNum_t localClientNum,CgLatencyTestState testState,
+          CgLatencyTestStrafeDir strafeDir)
 
 {
   CgLatencyTestStrafingTestClientResult *pCVar1;
   ClActiveClientMP *pCVar2;
   cg_t *pcVar3;
   longlong lVar4;
-  char *pcVar5;
-  uint uVar6;
+  char *cmd;
+  uint uVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  CgLatencyTestStrafingTestRemoteClient *pCVar10;
+  CgLatencyTestStrafingTestRemoteClient *pCVar9;
   
   if (s_strafingTest.testingClientNum != -1) {
-    pCVar2 = ClActiveClientMP::GetClientMP(param_1);
-    if (LAST < param_2) {
+    pCVar2 = ClActiveClientMP::GetClientMP(localClientNum);
+    if (LAST < testState) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x291,ASSERT_TYPE_ASSERT,
                          "(unsigned)( testState ) < (unsigned)( CgLatencyTestState::COUNT )",
                          "testState doesn\'t index CgLatencyTestState::COUNT\n\t%i not in [0, %i)");
     }
-    if (LAST < param_3) {
+    if (LAST < strafeDir) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x292,ASSERT_TYPE_ASSERT,
@@ -500,21 +500,21 @@ CG_LatencyTestMP_StrafingTest_ToggleState
                          "strafeDir doesn\'t index CgLatencyTestStrafeDir::COUNT\n\t%i not in [0, %i)"
                         );
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    uVar7 = (ulonglong)(s_strafingTest.sampleCount & 0x3f);
-    uVar6 = s_strafingTest.sampleCount - 1U & 0x3f;
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    uVar6 = (ulonglong)(s_strafingTest.sampleCount & 0x3f);
+    uVar5 = s_strafingTest.sampleCount - 1U & 0x3f;
     if ((s_strafingTest.sampleCount < 1) ||
-       ((s_strafingTest.samples[uVar6].snapTime < pcVar3->snap->serverTime &&
-        ((param_3 != s_strafingTest.samples[uVar6].strafeDir ||
-         (param_2 != s_strafingTest.samples[uVar6].state)))))) {
-      uVar8 = 0;
+       ((s_strafingTest.samples[uVar5].snapTime < pcVar3->snap->serverTime &&
+        ((strafeDir != s_strafingTest.samples[uVar5].strafeDir ||
+         (testState != s_strafingTest.samples[uVar5].state)))))) {
+      uVar7 = 0;
       if (0x3f < s_strafingTest.sampleCount) {
         if (0 < cls.maxClients) {
-          pCVar10 = s_strafingTest.samples[uVar7].remoteClients;
-          uVar9 = uVar8;
+          pCVar9 = s_strafingTest.samples[uVar6].remoteClients;
+          uVar8 = uVar7;
           do {
-            if (0 < pCVar10->remoteClientTime) {
-              if (LAST < s_strafingTest.samples[uVar7].strafeDir) {
+            if (0 < pCVar9->remoteClientTime) {
+              if (LAST < s_strafingTest.samples[uVar6].strafeDir) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp"
                                    ,0x2b2,ASSERT_TYPE_ASSERT,
@@ -523,46 +523,46 @@ CG_LatencyTestMP_StrafingTest_ToggleState
                                    "sample->strafeDir doesn\'t index CgLatencyTestStrafeDir::COUNT\n\t%i not in [0, %i)"
                                   );
               }
-              pCVar1 = s_strafingTest.clientResults[s_strafingTest.samples[uVar7].strafeDir] + uVar8
+              pCVar1 = s_strafingTest.clientResults[s_strafingTest.samples[uVar6].strafeDir] + uVar7
               ;
               pCVar1->sumDeltaClientTime =
                    pCVar1->sumDeltaClientTime +
-                   (s_strafingTest.samples[uVar7].clientTime - pCVar10->remoteClientTime);
+                   (s_strafingTest.samples[uVar6].clientTime - pCVar9->remoteClientTime);
             }
-            uVar6 = (int)uVar9 + 1;
-            uVar9 = (ulonglong)uVar6;
-            uVar8 = uVar8 + 1;
-            pCVar10 = pCVar10 + 1;
-          } while ((int)uVar6 < cls.maxClients);
+            uVar5 = (int)uVar8 + 1;
+            uVar8 = (ulonglong)uVar5;
+            uVar7 = uVar7 + 1;
+            pCVar9 = pCVar9 + 1;
+          } while ((int)uVar5 < cls.maxClients);
         }
-        s_strafingTest.sampleCountDir[s_strafingTest.samples[uVar7].strafeDir] =
-             s_strafingTest.sampleCountDir[s_strafingTest.samples[uVar7].strafeDir] + -1;
+        s_strafingTest.sampleCountDir[s_strafingTest.samples[uVar6].strafeDir] =
+             s_strafingTest.sampleCountDir[s_strafingTest.samples[uVar6].strafeDir] + -1;
       }
-      s_strafingTest.samples[uVar7].frameNumber = com_frameNumber;
-      s_strafingTest.samples[uVar7].clientRealTime = cls.realtime;
-      s_strafingTest.samples[uVar7].state = param_2;
-      s_strafingTest.samples[uVar7].strafeDir = param_3;
-      s_strafingTest.samples[uVar7].clientTime = pCVar2->serverTime;
-      s_strafingTest.samples[uVar7].snapTime = pcVar3->snap->serverTime;
-      s_strafingTest.samples[uVar7].nextSnapTime = pcVar3->nextSnap->serverTime;
-      s_strafingTest.samples[uVar7].latestSnapTime = pcVar3->latestSnapshotTime;
-      s_strafingTest.samples[uVar7].ping = (pCVar2->snap).ping;
+      s_strafingTest.samples[uVar6].frameNumber = com_frameNumber;
+      s_strafingTest.samples[uVar6].clientRealTime = cls.realtime;
+      s_strafingTest.samples[uVar6].state = testState;
+      s_strafingTest.samples[uVar6].strafeDir = strafeDir;
+      s_strafingTest.samples[uVar6].clientTime = pCVar2->serverTime;
+      s_strafingTest.samples[uVar6].snapTime = pcVar3->snap->serverTime;
+      s_strafingTest.samples[uVar6].nextSnapTime = pcVar3->nextSnap->serverTime;
+      s_strafingTest.samples[uVar6].latestSnapTime = pcVar3->latestSnapshotTime;
+      s_strafingTest.samples[uVar6].ping = (pCVar2->snap).ping;
       Com_IsGameLocalServerRunning();
-      uVar8 = (ulonglong)(uint)cls.maxClients;
+      uVar7 = (ulonglong)(uint)cls.maxClients;
       if (0 < cls.maxClients) {
-        lVar4 = uVar7 * 0x988 + 0x15144af38;
+        lVar4 = uVar6 * 0x988 + 0x15144af38;
         do {
           *(undefined8 *)(lVar4 + -4) = 0;
           *(undefined4 *)(lVar4 + 4) = 0;
           lVar4 = lVar4 + 0xc;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          uVar7 = uVar7 - 1;
+        } while (uVar7 != 0);
       }
       s_strafingTest.sampleCount = s_strafingTest.sampleCount + 1;
-      s_strafingTest.sampleCountDir[param_3] = s_strafingTest.sampleCountDir[param_3] + 1;
+      s_strafingTest.sampleCountDir[strafeDir] = s_strafingTest.sampleCountDir[strafeDir] + 1;
       if (pcVar3->clientNum != s_strafingTest.testingClientNum) {
-        pcVar5 = va("latencyTest strafing sample %i %i %i");
-        CL_Main_AddReliableCommand(param_1,pcVar5);
+        cmd = va("latencyTest strafing sample %i %i %i");
+        CL_Main_AddReliableCommand(localClientNum,cmd);
       }
     }
   }
@@ -608,26 +608,26 @@ CG_LatencyTestMP_StrafingTest_ToggleState
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_StrafingTest_Update(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_StrafingTest_Update(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
   float fVar2;
   undefined1 auVar3 [16];
-  bool bVar4;
-  dvar_t *pdVar5;
-  int iVar6;
-  cg_t *pcVar7;
-  centity_t *pcVar8;
-  DObj *pDVar9;
-  CgLatencyTestState CVar10;
+  bool strafeDir;
+  dvar_t *pdVar4;
+  int iVar5;
+  cg_t *pcVar6;
+  centity_t *pose;
+  DObj *obj;
+  CgLatencyTestState testState;
+  float fVar7;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [64];
+  float fVar10;
   float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  float fVar12;
+  float fVar13;
   undefined1 auStackY_1a8 [32];
   vec3_t local_168;
   vec3_t local_158;
@@ -644,10 +644,10 @@ void __cdecl CG_LatencyTestMP_StrafingTest_Update(LocalClientNum_t param_1)
   if (s_strafingTest.testingClientNum == -1) {
     return;
   }
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pcVar8 = CG_GetEntity(param_1,s_strafingTest.testingClientNum);
-  pdVar5 = DVARINT_cg_latencyTestMode;
-  if (pcVar8 == (centity_t *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  pose = CG_GetEntity(localClientNum,s_strafingTest.testingClientNum);
+  pdVar4 = DVARINT_cg_latencyTestMode;
+  if (pose == (centity_t *)0x0) {
     return;
   }
   local_118._0_8_ = 0;
@@ -656,72 +656,72 @@ void __cdecl CG_LatencyTestMP_StrafingTest_Update(LocalClientNum_t param_1)
   local_118._24_8_ = 0;
   local_118._32_8_ = 0;
   local_118._40_8_ = 0;
-  if (s_strafingTest.testingClientNum != pcVar7->clientNum) {
+  if (s_strafingTest.testingClientNum != pcVar6->clientNum) {
     if (DVARINT_cg_latencyTestMode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_cg_latencyTestMode);
-    if ((pdVar5->current).integer == 0) {
-      pDVar9 = Com_GetClientDObj((int)(pcVar8->nextState).number,param_1);
-      if (pDVar9 == (DObj *)0x0) {
+    if ((pdVar4->current).integer == 0) {
+      obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum);
+      if (obj == (DObj *)0x0) {
         return;
       }
-      iVar6 = CG_DObjGetWorldTagMatrix(&pcVar8->pose,pDVar9,scr_const.j_head,&local_c8,&local_128);
-      if (iVar6 == 0) {
+      iVar5 = CG_DObjGetWorldTagMatrix(&pose->pose,obj,scr_const.j_head,&local_c8,&local_128);
+      if (iVar5 == 0) {
         return;
       }
       goto LAB_141eb372f;
     }
-    iVar6 = Dvar_GetInt_Internal_DebugName(DVARINT_cg_latencyTestMode,"cg_latencyTestMode");
-    if (iVar6 != 1) {
+    iVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_cg_latencyTestMode,"cg_latencyTestMode");
+    if (iVar5 != 1) {
       return;
     }
   }
-  CG_GetPoseOrigin(&pcVar8->pose,&local_128);
+  CG_GetPoseOrigin(&pose->pose,&local_128);
 LAB_141eb372f:
-  pdVar5 = DVARBOOL_cg_drawLatencyTest;
-  fVar14 = local_128.v[0] - s_strafingTest.pos.v[0];
+  pdVar4 = DVARBOOL_cg_drawLatencyTest;
+  fVar10 = local_128.v[0] - s_strafingTest.pos.v[0];
   local_128.v[2] = s_strafingTest.pos.v[2];
-  fVar15 = local_128.v[1] - s_strafingTest.pos.v[1];
-  fVar17 = 0.0;
+  fVar11 = local_128.v[1] - s_strafingTest.pos.v[1];
+  fVar13 = 0.0;
   if (DVARBOOL_cg_drawLatencyTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawLatencyTest);
-  if ((pdVar5->current).enabled != false) {
+  if ((pdVar4->current).enabled != false) {
     CG_DebugLine(&s_strafingTest.pos,&local_128,&colorYellow,0,1);
   }
   if ((s_strafingTest.sampleCount != 0) ||
-     (400.0 <= fVar14 * fVar14 + fVar15 * fVar15 + fVar17 * fVar17)) {
-    auVar13 = ZEXT464(0x3f800000);
-    auVar12 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar15 * fVar15 + fVar17 * fVar17));
-    auVar3 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar12,auVar13._0_16_,auVar3);
-    fVar11 = 1.0 / auVar3._0_4_;
-    fVar14 = fVar14 * fVar11;
-    fVar15 = fVar15 * fVar11;
-    fVar11 = fVar17 * fVar11;
+     (400.0 <= fVar10 * fVar10 + fVar11 * fVar11 + fVar13 * fVar13)) {
+    auVar9 = ZEXT464(0x3f800000);
+    auVar8 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar11 * fVar11 + fVar13 * fVar13));
+    auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar8,auVar9._0_16_,auVar3);
+    fVar7 = 1.0 / auVar3._0_4_;
+    fVar10 = fVar10 * fVar7;
+    fVar11 = fVar11 * fVar7;
+    fVar7 = fVar13 * fVar7;
     AnglesToAxis(&s_strafingTest.dir,(tmat33_t<vec3_t> *)&local_118);
-    local_e8.v[1] = (float)auVar13._0_4_;
-    local_e8.v[0] = fVar17;
-    local_e8.v[2] = fVar17;
+    local_e8.v[1] = (float)auVar9._0_4_;
+    local_e8.v[0] = fVar13;
+    local_e8.v[2] = fVar13;
     MatrixTransformVector43(&local_e8,&local_118,&local_138);
-    pdVar5 = DVARBOOL_cg_drawLatencyTest;
+    pdVar4 = DVARBOOL_cg_drawLatencyTest;
     if (DVARBOOL_cg_drawLatencyTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawLatencyTest);
-    if ((pdVar5->current).enabled != false) {
-      fVar16 = 200.0;
+    if ((pdVar4->current).enabled != false) {
+      fVar12 = 200.0;
       local_d8.v[0] = 200.0;
-      local_d8.v[1] = fVar17;
-      local_d8.v[2] = fVar17;
+      local_d8.v[1] = fVar13;
+      local_d8.v[2] = fVar13;
       MatrixTransformVector43(&local_d8,&local_118,&local_148);
       local_168.v[0] = s_strafingTest.pos.v[0] + local_148.v[0];
       local_158.v[0] = s_strafingTest.pos.v[0] - local_148.v[0];
@@ -730,35 +730,35 @@ LAB_141eb372f:
       local_158.v[1] = s_strafingTest.pos.v[1] - local_148.v[1];
       local_158.v[2] = s_strafingTest.pos.v[2] - local_148.v[2];
       CG_DebugLine(&local_168,&local_158,&colorYellow,0,1);
-      fVar1 = fVar16 * local_138.v[0] + s_strafingTest.pos.v[0];
-      fVar2 = fVar16 * local_138.v[1] + s_strafingTest.pos.v[1];
+      fVar1 = fVar12 * local_138.v[0] + s_strafingTest.pos.v[0];
+      fVar2 = fVar12 * local_138.v[1] + s_strafingTest.pos.v[1];
       local_168.v[0] = fVar1 + local_148.v[0];
       local_168.v[1] = fVar2 + local_148.v[1];
-      fVar16 = fVar16 * local_138.v[2] + s_strafingTest.pos.v[2];
-      local_168.v[2] = fVar16 + local_148.v[2];
+      fVar12 = fVar12 * local_138.v[2] + s_strafingTest.pos.v[2];
+      local_168.v[2] = fVar12 + local_148.v[2];
       local_158.v[0] = fVar1 - local_148.v[0];
       local_158.v[1] = fVar2 - local_148.v[1];
-      local_158.v[2] = fVar16 - local_148.v[2];
+      local_158.v[2] = fVar12 - local_148.v[2];
       CG_DebugLine(&local_168,&local_158,&colorYellow,0,1);
       fVar1 = local_138.v[0] * -200.0 + s_strafingTest.pos.v[0];
       fVar2 = local_138.v[1] * -200.0 + s_strafingTest.pos.v[1];
       local_168.v[0] = fVar1 + local_148.v[0];
       local_168.v[1] = fVar2 + local_148.v[1];
-      fVar16 = local_138.v[2] * -200.0 + s_strafingTest.pos.v[2];
-      local_168.v[2] = fVar16 + local_148.v[2];
+      fVar12 = local_138.v[2] * -200.0 + s_strafingTest.pos.v[2];
+      local_168.v[2] = fVar12 + local_148.v[2];
       local_158.v[0] = fVar1 - local_148.v[0];
       local_158.v[1] = fVar2 - local_148.v[1];
-      local_158.v[2] = fVar16 - local_148.v[2];
+      local_158.v[2] = fVar12 - local_148.v[2];
       CG_DebugLine(&local_168,&local_158,&colorYellow,0,1);
     }
-    pdVar5 = DVARBOOL_cg_drawLatencyTest;
+    pdVar4 = DVARBOOL_cg_drawLatencyTest;
     if (DVARBOOL_cg_drawLatencyTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawLatencyTest);
-    if ((pdVar5->current).enabled != false) {
+    if ((pdVar4->current).enabled != false) {
       local_168.v[0] = line_length * (float)local_118._0_4_ + s_strafingTest.pos.v[0];
       local_168.v[1] = line_length * (float)local_118._4_4_ + s_strafingTest.pos.v[1];
       local_168.v[2] = line_length * (float)local_118._8_4_ + s_strafingTest.pos.v[2];
@@ -772,13 +772,13 @@ LAB_141eb372f:
       local_168.v[2] = line_length * (float)local_118._32_4_ + s_strafingTest.pos.v[2];
       CG_DebugLine(&s_strafingTest.pos,&local_168,&colorBlue,0,1);
     }
-    fVar14 = fVar14 * local_138.v[0] + fVar15 * local_138.v[1] + fVar11 * local_138.v[2];
-    if (fVar17 < fVar14 != lastSide) {
-      bVar4 = fVar14 <= fVar17;
-      CVar10 = lastState[bVar4] - LAST & LAST;
-      lastSide = fVar17 < fVar14;
-      lastState[bVar4] = CVar10;
-      CG_LatencyTestMP_StrafingTest_ToggleState(param_1,CVar10,bVar4);
+    fVar10 = fVar10 * local_138.v[0] + fVar11 * local_138.v[1] + fVar7 * local_138.v[2];
+    if (fVar13 < fVar10 != lastSide) {
+      strafeDir = fVar10 <= fVar13;
+      testState = lastState[strafeDir] - LAST & LAST;
+      lastSide = fVar13 < fVar10;
+      lastState[strafeDir] = testState;
+      CG_LatencyTestMP_StrafingTest_ToggleState(localClientNum,testState,strafeDir);
     }
   }
   return;
@@ -790,7 +790,7 @@ LAB_141eb372f:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_TTKTest_Stop(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_TTKTest_Stop(LocalClientNum_t localClientNum)
 
 {
   memset(&s_ttkTest.sampleCount,0,0x26484);
@@ -843,20 +843,20 @@ void __cdecl CG_LatencyTestMP_TTKTest_Stop(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_TTKTest_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_TTKTest_DrawResults(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  cg_t *pcVar2;
-  ScreenPlacement *pSVar3;
-  GfxFont *pGVar4;
-  int iVar5;
-  uint uVar6;
-  longlong lVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  float fVar10;
-  float fVar11;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  int clientNum;
+  uint uVar2;
+  longlong lVar3;
+  float fVar4;
+  undefined1 auVar5 [64];
+  float s2;
+  float s1;
   undefined1 auStackY_138 [32];
   vec4_t local_c8;
   vec4_t local_b8;
@@ -864,37 +864,38 @@ void __cdecl CG_LatencyTestMP_TTKTest_DrawResults(LocalClientNum_t param_1)
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  ClActiveClientMP::GetClientMP(param_1);
+  ClActiveClientMP::GetClientMP(localClientNum);
   if (0 < s_ttkTest.sampleCount) {
-    fVar8 = BOX_TOP;
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    pSVar3 = ScrPlace_GetActivePlacement(param_1);
-    UI_GetFontHandle(pSVar3,FONT_TYPE,FONT_SCALE);
-    pGVar4 = UI_GetFontHandle(pSVar3,FONT_TYPE,HEADER_FONT_SCALE);
-    fVar10 = 1.0;
-    uVar6 = s_ttkTest.sampleCount - 1;
-    fVar11 = 0.0;
-    CL_DrawStretchPic(pSVar3,BOX_LEFT,fVar8,BOX_WIDTH,LINE_HEIGHT,4,4,0.0,0.0,1.0,1.0,&colorWhite,
+    fVar4 = BOX_TOP;
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_GetFontHandle(scrPlace,FONT_TYPE,FONT_SCALE);
+    font = UI_GetFontHandle(scrPlace,FONT_TYPE,HEADER_FONT_SCALE);
+    s2 = 1.0;
+    uVar2 = s_ttkTest.sampleCount - 1;
+    s1 = 0.0;
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar4,BOX_WIDTH,LINE_HEIGHT,4,4,0.0,0.0,1.0,1.0,&colorWhite,
                       cgMedia.whiteMaterial);
-    auVar9 = ZEXT464((uint)(fVar8 + LINE_HEIGHT));
+    auVar5 = ZEXT464((uint)(fVar4 + LINE_HEIGHT));
     Com_sprintf(local_a8,0x40," LATENCY TEST TTK      Samples: %i");
-    UI_DrawText(pSVar3,local_a8,0x40,pGVar4,BOX_LEFT,auVar9._0_4_,4,4,HEADER_FONT_SCALE,&colorBlack,
+    UI_DrawText(scrPlace,local_a8,0x40,font,BOX_LEFT,auVar5._0_4_,4,4,HEADER_FONT_SCALE,&colorBlack,
                 3);
-    CL_DrawStretchPic(pSVar3,BOX_LEFT,auVar9._0_4_,BOX_WIDTH,LINE_HEIGHT,4,4,fVar11,fVar11,fVar10,
-                      fVar10,&colorBlack,cgMedia.whiteMaterial);
-    auVar9 = ZEXT464((uint)(auVar9._0_4_ + LINE_HEIGHT));
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,auVar5._0_4_,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,
+                      &colorBlack,cgMedia.whiteMaterial);
+    auVar5 = ZEXT464((uint)(auVar5._0_4_ + LINE_HEIGHT));
     Com_sprintf(local_a8,0x40," CL | PING | FIRING | DEATH |  TTK |  AVG");
-    UI_DrawText(pSVar3,local_a8,0x40,pGVar4,BOX_LEFT,auVar9._0_4_,4,4,HEADER_FONT_SCALE,&colorWhite,
+    UI_DrawText(scrPlace,local_a8,0x40,font,BOX_LEFT,auVar5._0_4_,4,4,HEADER_FONT_SCALE,&colorWhite,
                 3);
-    iVar5 = 0;
+    clientNum = 0;
     if (0 < cls.maxClients) {
-      lVar7 = (ulonglong)(uVar6 & 0x3f) * 0xc + 0x151471db0;
+      lVar3 = (ulonglong)(uVar2 & 0x3f) * 0xc + 0x151471db0;
       do {
-        bVar1 = CG_LatencyTestMP_IsClientActive(pcVar2,iVar5);
-        if (((bVar1) && (iVar5 < 3)) &&
-           ((pcVar2->clientNum == s_ttkTest.testingClientNum || (pcVar2->clientNum == iVar5)))) {
-          if (*(int *)(lVar7 + -4) < 1) {
-            if (*(int *)(lVar7 + -8) < 1) {
+        bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum);
+        if (((bVar1) && (clientNum < 3)) &&
+           ((cgameGlob->clientNum == s_ttkTest.testingClientNum ||
+            (cgameGlob->clientNum == clientNum)))) {
+          if (*(int *)(lVar3 + -4) < 1) {
+            if (*(int *)(lVar3 + -8) < 1) {
               Com_sprintf(local_a8,0x40," %2i | %4i |    ... |   ... |  ... | %4i");
               local_c8 = colorWhite;
               local_b8 = colorBlack;
@@ -910,15 +911,15 @@ void __cdecl CG_LatencyTestMP_TTKTest_DrawResults(LocalClientNum_t param_1)
             local_c8 = colorBlack;
             local_b8 = colorWhite;
           }
-          CL_DrawStretchPic(pSVar3,BOX_LEFT,auVar9._0_4_,BOX_WIDTH,LINE_HEIGHT,4,4,fVar11,fVar11,
-                            fVar10,fVar10,&local_c8,cgMedia.whiteMaterial);
-          fVar8 = auVar9._0_4_ + LINE_HEIGHT;
-          auVar9 = ZEXT464((uint)fVar8);
-          UI_DrawText(pSVar3,local_a8,0x40,pGVar4,BOX_LEFT,fVar8,4,4,HEADER_FONT_SCALE,&local_b8,3);
+          CL_DrawStretchPic(scrPlace,BOX_LEFT,auVar5._0_4_,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,
+                            &local_c8,cgMedia.whiteMaterial);
+          fVar4 = auVar5._0_4_ + LINE_HEIGHT;
+          auVar5 = ZEXT464((uint)fVar4);
+          UI_DrawText(scrPlace,local_a8,0x40,font,BOX_LEFT,fVar4,4,4,HEADER_FONT_SCALE,&local_b8,3);
         }
-        iVar5 = iVar5 + 1;
-        lVar7 = lVar7 + 0x300;
-      } while (iVar5 < cls.maxClients);
+        clientNum = clientNum + 1;
+        lVar3 = lVar3 + 0x300;
+      } while (clientNum < cls.maxClients);
     }
   }
   return;
@@ -930,7 +931,7 @@ void __cdecl CG_LatencyTestMP_TTKTest_DrawResults(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_DropShotTest_Stop(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_DropShotTest_Stop(LocalClientNum_t localClientNum)
 
 {
   memset(&s_dropShotTest.shootTime,0,0x314);
@@ -971,7 +972,7 @@ void __cdecl CG_LatencyTestMP_DropShotTest_Stop(LocalClientNum_t param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __cdecl
-CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(LocalClientNum_t param_1,centity_t *param_2)
+CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   LerpEntityState *this;
@@ -983,15 +984,15 @@ CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(LocalClientNum_t param_1,centi
   ClActiveClientMP *pCVar6;
   LerpEntityState *this_00;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                        0x53a,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  this = &(param_2->nextState).lerp;
+  this = &(cent->nextState).lerp;
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
           ::TestFlagInternal(this,ACTIVE,3);
-  this_00 = &param_2->prevState;
+  this_00 = &cent->prevState;
   bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
           ::TestFlagInternal(this_00,ACTIVE,3);
   if (bVar3 == bVar2) {
@@ -1011,7 +1012,8 @@ CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(LocalClientNum_t param_1,centi
     return;
   }
   if (((-1 < s_dropShotTest.testingClientNum) &&
-      (pcVar5 = CG_GetLocalClientGlobals(param_1), pdVar1 = DVARINT_cg_dropShotTestReactionTime,
+      (pcVar5 = CG_GetLocalClientGlobals(localClientNum),
+      pdVar1 = DVARINT_cg_dropShotTestReactionTime,
       s_dropShotTest.testingClientNum == pcVar5->clientNum)) &&
      (s_dropShotTest.shootTime + 1000 < pcVar5->time)) {
     if (DVARINT_cg_dropShotTestReactionTime == (dvar_t *)0x0) {
@@ -1028,7 +1030,7 @@ CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(LocalClientNum_t param_1,centi
       s_dropShotTest.sumHit =
            s_dropShotTest.sumHit - (uint)(s_dropShotTest.samples[uVar4].hit != false);
     }
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
     s_dropShotTest.samples[uVar4].hit = false;
     s_dropShotTest.samples[uVar4].ping = (pCVar6->snap).ping;
     s_dropShotTest.sampleCount = s_dropShotTest.sampleCount + 1;
@@ -1068,14 +1070,14 @@ CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(LocalClientNum_t param_1,centi
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_DropShotTest_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_DropShotTest_DrawResults(LocalClientNum_t localClientNum)
 
 {
-  ScreenPlacement *pSVar1;
-  GfxFont *pGVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float fVar1;
+  float s1;
+  float s2;
   undefined1 auStackY_128 [32];
   vec4_t local_b8;
   vec4_t local_a8;
@@ -1084,28 +1086,28 @@ void __cdecl CG_LatencyTestMP_DropShotTest_DrawResults(LocalClientNum_t param_1)
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
   if (0 < s_dropShotTest.sampleCount) {
-    fVar3 = BOX_TOP;
-    pSVar1 = ScrPlace_GetActivePlacement(param_1);
-    UI_GetFontHandle(pSVar1,FONT_TYPE,FONT_SCALE);
-    pGVar2 = UI_GetFontHandle(pSVar1,FONT_TYPE,HEADER_FONT_SCALE);
-    fVar5 = 1.0;
-    fVar4 = 0.0;
-    CL_DrawStretchPic(pSVar1,BOX_LEFT,fVar3,BOX_WIDTH,LINE_HEIGHT,4,4,0.0,0.0,1.0,1.0,&colorWhite,
+    fVar1 = BOX_TOP;
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_GetFontHandle(scrPlace,FONT_TYPE,FONT_SCALE);
+    font = UI_GetFontHandle(scrPlace,FONT_TYPE,HEADER_FONT_SCALE);
+    s2 = 1.0;
+    s1 = 0.0;
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar1,BOX_WIDTH,LINE_HEIGHT,4,4,0.0,0.0,1.0,1.0,&colorWhite,
                       cgMedia.whiteMaterial);
-    fVar3 = fVar3 + LINE_HEIGHT;
+    fVar1 = fVar1 + LINE_HEIGHT;
     Com_sprintf(local_98,0x40," DROP SHOT TEST      Samples: %i");
-    UI_DrawText(pSVar1,local_98,0x40,pGVar2,BOX_LEFT,fVar3,4,4,HEADER_FONT_SCALE,&colorBlack,3);
-    CL_DrawStretchPic(pSVar1,BOX_LEFT,fVar3,BOX_WIDTH,LINE_HEIGHT,4,4,fVar4,fVar4,fVar5,fVar5,
-                      &colorBlack,cgMedia.whiteMaterial);
-    fVar3 = fVar3 + LINE_HEIGHT;
+    UI_DrawText(scrPlace,local_98,0x40,font,BOX_LEFT,fVar1,4,4,HEADER_FONT_SCALE,&colorBlack,3);
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar1,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,&colorBlack,
+                      cgMedia.whiteMaterial);
+    fVar1 = fVar1 + LINE_HEIGHT;
     Com_sprintf(local_98,0x40," PING | HIT |  AVG");
-    UI_DrawText(pSVar1,local_98,0x40,pGVar2,BOX_LEFT,fVar3,4,4,HEADER_FONT_SCALE,&colorWhite,3);
+    UI_DrawText(scrPlace,local_98,0x40,font,BOX_LEFT,fVar1,4,4,HEADER_FONT_SCALE,&colorWhite,3);
     Com_sprintf(local_98,0x40," %4i |  %s  | %3.f%%");
     local_b8 = colorBlack;
     local_a8 = colorWhite;
-    CL_DrawStretchPic(pSVar1,BOX_LEFT,fVar3,BOX_WIDTH,LINE_HEIGHT,4,4,fVar4,fVar4,fVar5,fVar5,
-                      &local_b8,cgMedia.whiteMaterial);
-    UI_DrawText(pSVar1,local_98,0x40,pGVar2,BOX_LEFT,fVar3 + LINE_HEIGHT,4,4,HEADER_FONT_SCALE,
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar1,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,&local_b8,
+                      cgMedia.whiteMaterial);
+    UI_DrawText(scrPlace,local_98,0x40,font,BOX_LEFT,fVar1 + LINE_HEIGHT,4,4,HEADER_FONT_SCALE,
                 &local_a8,3);
   }
   return;
@@ -1142,16 +1144,16 @@ void __cdecl CG_LatencyTestMP_DropShotTest_DrawResults(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestLosTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_LoS_Stop(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_LoS_Stop(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
-  char *pcVar2;
+  char *cmd;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (s_losTest.testingClientNum == pcVar1->clientNum) {
-    pcVar2 = va("latencyTest los stop");
-    CL_Main_AddReliableCommand(param_1,pcVar2);
+    cmd = va("latencyTest los stop");
+    CL_Main_AddReliableCommand(localClientNum,cmd);
   }
   memset(&s_losTest,0,0x345a4);
   s_losTest.hasLoS = true;
@@ -1193,102 +1195,102 @@ void __cdecl CG_LatencyTestMP_LoS_Stop(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestLosTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_LoS_CalcStats(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_LoS_CalcStats(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   bool bVar2;
   int iVar3;
-  cg_t *pcVar4;
-  int iVar5;
-  int *piVar6;
+  cg_t *cgameGlob;
+  int iVar4;
+  int *piVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  CgLatencyTestLosTestData *pCVar9;
-  longlong lVar10;
-  CgLatencyTestLosTestSample *pCVar11;
-  int iVar12;
-  longlong lVar13;
-  CgLatencyTestLosTestSample *pCVar14;
-  int iVar15;
+  CgLatencyTestLosTestData *pCVar8;
+  longlong lVar9;
+  CgLatencyTestLosTestSample *pCVar10;
+  int iVar11;
+  longlong lVar12;
+  CgLatencyTestLosTestSample *pCVar13;
+  int clientNum;
   int local_res10;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
   local_res10 = 0;
   do {
-    pCVar9 = &s_losTest.defense;
+    pCVar8 = &s_losTest.defense;
     if (local_res10 == 0) {
-      pCVar9 = &s_losTest.offense;
+      pCVar8 = &s_losTest.offense;
     }
-    iVar15 = 0;
+    clientNum = 0;
     if (0 < cls.maxClients) {
-      lVar13 = 0;
-      pCVar14 = pCVar9->samples[0];
-      piVar6 = &pCVar9->results[0].maxTime;
+      lVar12 = 0;
+      pCVar13 = pCVar8->samples[0];
+      piVar5 = &pCVar8->results[0].maxTime;
       do {
-        if ((iVar15 != s_losTest.testingClientNum) &&
-           (bVar2 = CG_LatencyTestMP_IsClientActive(pcVar4,iVar15), bVar2)) {
-          iVar1 = pCVar9->sampleCount;
-          iVar8 = 0;
+        if ((clientNum != s_losTest.testingClientNum) &&
+           (bVar2 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum), bVar2)) {
+          iVar1 = pCVar8->sampleCount;
           iVar7 = 0;
-          *(undefined8 *)(piVar6 + -1) = 0x7fffffff;
-          iVar12 = 0;
-          ((CgLatencyTestLosTestResult *)(piVar6 + -4))->goodSampleCount = 0;
-          lVar10 = 0;
+          iVar6 = 0;
+          *(undefined8 *)(piVar5 + -1) = 0x7fffffff;
+          iVar11 = 0;
+          ((CgLatencyTestLosTestResult *)(piVar5 + -4))->goodSampleCount = 0;
+          lVar9 = 0;
           iVar3 = 0x40;
           if (iVar1 < 0x40) {
             iVar3 = iVar1;
           }
-          pCVar11 = pCVar14;
+          pCVar10 = pCVar13;
           if (0 < iVar3) {
             do {
-              iVar1 = pCVar9->samples[s_losTest.testingClientNum][lVar10].clientTime;
+              iVar1 = pCVar8->samples[s_losTest.testingClientNum][lVar9].clientTime;
               if ((0 < iVar1) &&
-                 (iVar5 = ((CgLatencyTestLosTestSample *)&pCVar11->clientTime)->clientTime,
-                 0 < iVar5)) {
-                iVar8 = iVar8 + pCVar11->ping;
-                iVar5 = iVar5 - iVar1;
-                iVar12 = iVar12 + iVar5;
-                iVar1 = iVar5;
-                if (iVar5 < *piVar6) {
-                  iVar1 = *piVar6;
+                 (iVar4 = ((CgLatencyTestLosTestSample *)&pCVar10->clientTime)->clientTime,
+                 0 < iVar4)) {
+                iVar7 = iVar7 + pCVar10->ping;
+                iVar4 = iVar4 - iVar1;
+                iVar11 = iVar11 + iVar4;
+                iVar1 = iVar4;
+                if (iVar4 < *piVar5) {
+                  iVar1 = *piVar5;
                 }
-                *piVar6 = iVar1;
-                if (piVar6[-1] < iVar5) {
-                  iVar5 = piVar6[-1];
+                *piVar5 = iVar1;
+                if (piVar5[-1] < iVar4) {
+                  iVar4 = piVar5[-1];
                 }
-                ((CgLatencyTestLosTestResult *)(piVar6 + -4))->goodSampleCount =
-                     ((CgLatencyTestLosTestResult *)(piVar6 + -4))->goodSampleCount + 1;
-                piVar6[-1] = iVar5;
+                ((CgLatencyTestLosTestResult *)(piVar5 + -4))->goodSampleCount =
+                     ((CgLatencyTestLosTestResult *)(piVar5 + -4))->goodSampleCount + 1;
+                piVar5[-1] = iVar4;
               }
-              lVar10 = lVar10 + 1;
-              pCVar11 = pCVar11 + 1;
-            } while (lVar10 < iVar3);
-            iVar1 = ((CgLatencyTestLosTestResult *)(piVar6 + -4))->goodSampleCount;
+              lVar9 = lVar9 + 1;
+              pCVar10 = pCVar10 + 1;
+            } while (lVar9 < iVar3);
+            iVar1 = ((CgLatencyTestLosTestResult *)(piVar5 + -4))->goodSampleCount;
             if (iVar1 != 0) {
-              piVar6[-2] = iVar12 / iVar1;
-              lVar10 = 0;
-              piVar6[-3] = iVar8 / iVar1;
-              pCVar11 = pCVar9->samples[s_losTest.testingClientNum];
+              piVar5[-2] = iVar11 / iVar1;
+              lVar9 = 0;
+              piVar5[-3] = iVar7 / iVar1;
+              pCVar10 = pCVar8->samples[s_losTest.testingClientNum];
               do {
-                iVar8 = ((CgLatencyTestLosTestSample *)&pCVar11->clientTime)->clientTime;
-                if ((0 < iVar8) &&
-                   (iVar5 = pCVar9->samples[0][lVar13 + lVar10].clientTime, 0 < iVar5)) {
-                  iVar8 = (iVar5 - iVar8) - iVar12 / iVar1;
-                  iVar7 = iVar7 + iVar8 * iVar8;
+                iVar7 = ((CgLatencyTestLosTestSample *)&pCVar10->clientTime)->clientTime;
+                if ((0 < iVar7) &&
+                   (iVar4 = pCVar8->samples[0][lVar12 + lVar9].clientTime, 0 < iVar4)) {
+                  iVar7 = (iVar4 - iVar7) - iVar11 / iVar1;
+                  iVar6 = iVar6 + iVar7 * iVar7;
                 }
-                lVar10 = lVar10 + 1;
-                pCVar11 = pCVar11 + 1;
-              } while (lVar10 < iVar3);
-              piVar6[1] = (int)SQRT((float)iVar7 / (float)iVar1);
+                lVar9 = lVar9 + 1;
+                pCVar10 = pCVar10 + 1;
+              } while (lVar9 < iVar3);
+              piVar5[1] = (int)SQRT((float)iVar6 / (float)iVar1);
             }
           }
         }
-        iVar15 = iVar15 + 1;
-        piVar6 = piVar6 + 6;
-        pCVar14 = pCVar14 + 0x40;
-        lVar13 = lVar13 + 0x40;
-      } while (iVar15 < cls.maxClients);
+        clientNum = clientNum + 1;
+        piVar5 = piVar5 + 6;
+        pCVar13 = pCVar13 + 0x40;
+        lVar12 = lVar12 + 0x40;
+      } while (clientNum < cls.maxClients);
     }
     local_res10 = local_res10 + 1;
   } while (local_res10 < 2);
@@ -1330,7 +1332,8 @@ void __cdecl CG_LatencyTestMP_LoS_CalcStats(LocalClientNum_t param_1)
 
 void __cdecl
 CG_LatencyTestMP_LoS_RecordSample
-          (LocalClientNum_t param_1,int param_2,int param_3,bool param_4,int param_5)
+          (LocalClientNum_t localClientNum,int observerClientNum,int clientTime,bool hasLoS,int ping
+          )
 
 {
   CgLatencyTestLosTestSample *pCVar1;
@@ -1338,45 +1341,45 @@ CG_LatencyTestMP_LoS_RecordSample
   uint uVar3;
   int iVar4;
   cg_t *pcVar5;
-  char *pcVar6;
-  longlong lVar7;
-  CgLatencyTestLosTestData *pCVar8;
+  char *cmd;
+  longlong lVar6;
+  CgLatencyTestLosTestData *pCVar7;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  ClActiveClientMP::GetClientMP(param_1);
-  pCVar8 = &s_losTest.defense;
-  if (param_4) {
-    pCVar8 = &s_losTest.offense;
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  ClActiveClientMP::GetClientMP(localClientNum);
+  pCVar7 = &s_losTest.defense;
+  if (hasLoS) {
+    pCVar7 = &s_losTest.offense;
   }
-  uVar3 = pCVar8->sampleCount;
-  pCVar1 = pCVar8->samples[param_2] + (uVar3 & 0x3f);
-  pCVar2 = pCVar8->samples[param_2] + (uVar3 - 1 & 0x3f);
-  if (s_losTest.startTime + 1000 <= param_3) {
+  uVar3 = pCVar7->sampleCount;
+  pCVar1 = pCVar7->samples[observerClientNum] + (uVar3 & 0x3f);
+  pCVar2 = pCVar7->samples[observerClientNum] + (uVar3 - 1 & 0x3f);
+  if (s_losTest.startTime + 1000 <= clientTime) {
     if (((int)uVar3 < 1) || (pCVar2->clientTime != 0)) {
       iVar4 = 0;
       if (0 < cls.maxClients) {
         do {
-          lVar7 = (longlong)iVar4;
+          lVar6 = (longlong)iVar4;
           iVar4 = iVar4 + 1;
-          pCVar2 = pCVar8->samples[lVar7] + (uVar3 & 0x3f);
+          pCVar2 = pCVar7->samples[lVar6] + (uVar3 & 0x3f);
           pCVar2->clientTime = 0;
           pCVar2->ping = 0;
         } while (iVar4 < cls.maxClients);
       }
-      pCVar1->ping = param_5;
-      pCVar1->clientTime = param_3;
-      pCVar8->sampleCount = pCVar8->sampleCount + 1;
+      pCVar1->ping = ping;
+      pCVar1->clientTime = clientTime;
+      pCVar7->sampleCount = pCVar7->sampleCount + 1;
     }
     else {
-      pCVar2->ping = param_5;
-      pCVar2->clientTime = param_3;
+      pCVar2->ping = ping;
+      pCVar2->clientTime = clientTime;
     }
     if (pcVar5->clientNum == s_losTest.testingClientNum) {
-      CG_LatencyTestMP_LoS_CalcStats(param_1);
+      CG_LatencyTestMP_LoS_CalcStats(localClientNum);
     }
     else {
-      pcVar6 = va("latencyTest los sample %i %i %i");
-      CL_Main_AddReliableCommand(param_1,pcVar6);
+      cmd = va("latencyTest los sample %i %i %i");
+      CL_Main_AddReliableCommand(localClientNum,cmd);
     }
   }
   return;
@@ -1414,34 +1417,35 @@ CG_LatencyTestMP_LoS_RecordSample
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_LatencyTestMP_LoS_GetHeadPosition(LocalClientNum_t param_1,int param_2,vec3_t *param_3)
+CG_LatencyTestMP_LoS_GetHeadPosition
+          (LocalClientNum_t localClientNum,int clientNum,vec3_t *outPosition)
 
 {
   int iVar1;
-  centity_t *pcVar2;
-  cg_t *pcVar3;
-  DObj *pDVar4;
-  bool bVar5;
+  centity_t *pose;
+  cg_t *pcVar2;
+  DObj *obj;
+  bool bVar3;
   undefined1 auStackY_78 [32];
   tmat33_t<vec3_t> local_48;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_78;
-  pcVar2 = CG_GetEntity(param_1,param_2);
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar3->clientNum == param_2) {
-    CG_GetPlayerViewOrigin(param_1,&pcVar3->predictedPlayerState,param_3);
-    bVar5 = true;
+  pose = CG_GetEntity(localClientNum,clientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar2->clientNum == clientNum) {
+    CG_GetPlayerViewOrigin(localClientNum,&pcVar2->predictedPlayerState,outPosition);
+    bVar3 = true;
   }
   else {
-    pDVar4 = Com_GetClientDObj((int)(pcVar2->nextState).number,param_1);
-    bVar5 = false;
-    if (pDVar4 != (DObj *)0x0) {
-      iVar1 = CG_DObjGetWorldTagMatrix(&pcVar2->pose,pDVar4,scr_const.j_head,&local_48,param_3);
-      bVar5 = iVar1 != 0;
+    obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum);
+    bVar3 = false;
+    if (obj != (DObj *)0x0) {
+      iVar1 = CG_DObjGetWorldTagMatrix(&pose->pose,obj,scr_const.j_head,&local_48,outPosition);
+      bVar3 = iVar1 != 0;
     }
   }
-  return bVar5;
+  return bVar3;
 }
 
 
@@ -1483,7 +1487,7 @@ CG_LatencyTestMP_LoS_GetHeadPosition(LocalClientNum_t param_1,int param_2,vec3_t
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_LoS_Update(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_LoS_Update(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -1498,7 +1502,7 @@ void __cdecl CG_LatencyTestMP_LoS_Update(LocalClientNum_t param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_98;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DVARBOOL_physics_allowQueryDisabling;
   if (-1 < s_losTest.testingClientNum) {
     if ((uint)cls.maxClients <= (uint)s_losTest.testingClientNum) {
@@ -1533,8 +1537,10 @@ void __cdecl CG_LatencyTestMP_LoS_Update(LocalClientNum_t param_1)
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_physics_allowQueryDisabling);
       if ((pdVar1->current).enabled != false) {
-        bVar2 = CG_LatencyTestMP_LoS_GetHeadPosition(param_1,s_losTest.testingClientNum,&local_20);
-        bVar3 = CG_LatencyTestMP_LoS_GetHeadPosition(param_1,s_losTest.targetClientNum,&local_30);
+        bVar2 = CG_LatencyTestMP_LoS_GetHeadPosition
+                          (localClientNum,s_losTest.testingClientNum,&local_20);
+        bVar3 = CG_LatencyTestMP_LoS_GetHeadPosition
+                          (localClientNum,s_losTest.targetClientNum,&local_30);
         if (bVar3 || bVar2) {
           local_58.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
           local_58.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
@@ -1556,9 +1562,9 @@ void __cdecl CG_LatencyTestMP_LoS_Update(LocalClientNum_t param_1)
           if (bVar2 != s_losTest.hasLoS) {
             Com_Printf(0x1f,"%i Line of sight change: hasLoS=%i\n");
             s_losTest.hasLoS = bVar2;
-            pCVar5 = ClActiveClientMP::GetClientMP(param_1);
+            pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
             CG_LatencyTestMP_LoS_RecordSample
-                      (param_1,pcVar4->clientNum,pcVar4->time,bVar2,(pCVar5->snap).ping);
+                      (localClientNum,pcVar4->clientNum,pcVar4->time,bVar2,(pCVar5->snap).ping);
           }
         }
       }
@@ -1598,7 +1604,7 @@ void __cdecl CG_LatencyTestMP_LoS_Update(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestLosTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_LoS_Move(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CG_LatencyTestMP_LoS_Move(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   schar sVar1;
@@ -1608,7 +1614,7 @@ void __cdecl CG_LatencyTestMP_LoS_Move(LocalClientNum_t param_1,usercmd_s *param
   ulonglong uVar5;
   int iVar6;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar4 = pcVar3->clientNum;
   if ((s_losTest.testingClientNum != iVar4) && (s_losTest.targetClientNum != iVar4)) {
     return;
@@ -1628,44 +1634,44 @@ void __cdecl CG_LatencyTestMP_LoS_Move(LocalClientNum_t param_1,usercmd_s *param
     if (iVar6 % 4000 < 0x7d1) {
       return;
     }
-    param_2->buttons = param_2->buttons | 0x100;
+    cmd->buttons = cmd->buttons | 0x100;
     return;
   }
   if (s_losTest.testMode == AUTO_CROUCH_STAND) {
     if (s_losTest.testingClientNum != iVar4) {
       return;
     }
-    uVar5 = param_2->buttons;
+    uVar5 = cmd->buttons;
     if (2000 < iVar6 % 4000) {
-      param_2->buttons = uVar5 & 0xffffffffffffffbf | 0x80;
+      cmd->buttons = uVar5 & 0xffffffffffffffbf | 0x80;
       return;
     }
 LAB_141eb03d4:
-    param_2->buttons = uVar5 & 0xffffffffffffff3f;
+    cmd->buttons = uVar5 & 0xffffffffffffff3f;
     return;
   }
   if (s_losTest.testMode == AUTO_PRONE_CROUCH) {
     if (s_losTest.testingClientNum == iVar4) {
-      uVar5 = param_2->buttons & 0xffffffffffffffbf | 0x80;
+      uVar5 = cmd->buttons & 0xffffffffffffffbf | 0x80;
       if (2000 < iVar6 % 4000) {
-        uVar5 = param_2->buttons & 0xffffffffffffff7f | 0x40;
+        uVar5 = cmd->buttons & 0xffffffffffffff7f | 0x40;
       }
-      param_2->buttons = uVar5;
+      cmd->buttons = uVar5;
       return;
     }
     if (s_losTest.targetClientNum != iVar4) {
       return;
     }
-    param_2->buttons = param_2->buttons & 0xffffffffffffffbf | 0x80;
+    cmd->buttons = cmd->buttons & 0xffffffffffffffbf | 0x80;
     return;
   }
   if (s_losTest.testMode == AUTO_PRONE_STAND) {
     if (s_losTest.testingClientNum != iVar4) {
       return;
     }
-    uVar5 = param_2->buttons;
+    uVar5 = cmd->buttons;
     if (2000 < iVar6 % 4000) {
-      param_2->buttons = uVar5 & 0xffffffffffffff7f | 0x40;
+      cmd->buttons = uVar5 & 0xffffffffffffff7f | 0x40;
       return;
     }
     goto LAB_141eb03d4;
@@ -1676,7 +1682,7 @@ LAB_141eb03d4:
     }
     if (0xabe < iVar6 % 0x157c) {
       sVar1 = CL_Input_ClampInputChar(0x7f);
-      param_2->rightmove = sVar1;
+      cmd->rightmove = sVar1;
       return;
     }
   }
@@ -1687,14 +1693,14 @@ LAB_141eb03d4:
     if (s_losTest.testingClientNum != iVar4) {
       return;
     }
-    param_2->buttons = param_2->buttons | 0x200;
+    cmd->buttons = cmd->buttons | 0x200;
     iVar4 = 0x7f;
     if (0xcb2 < iVar6 % 0x1964) goto LAB_141eb046a;
   }
   iVar4 = -0x7f;
 LAB_141eb046a:
   sVar1 = CL_Input_ClampInputChar(iVar4);
-  param_2->rightmove = sVar1;
+  cmd->rightmove = sVar1;
   return;
 }
 
@@ -1735,27 +1741,27 @@ LAB_141eb046a:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_LoS_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_LoS_DrawResults(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   bool bVar2;
-  cg_t *pcVar3;
-  ScreenPlacement *pSVar4;
-  GfxFont *pGVar5;
-  int iVar6;
-  longlong lVar7;
-  CgLatencyTestLosTestData *pCVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  float fVar11;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  int iVar3;
+  longlong lVar4;
+  CgLatencyTestLosTestData *pCVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
+  float h;
+  float s2;
+  float s1;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
   undefined1 auStackY_188 [32];
   byte local_118;
   vec4_t local_108;
@@ -1781,57 +1787,57 @@ void __cdecl CG_LatencyTestMP_LoS_DrawResults(LocalClientNum_t param_1)
                          "s_losTest.targetClientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)"
                         );
     }
-    fVar11 = 30.0;
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    pSVar4 = ScrPlace_GetActivePlacement(param_1);
-    UI_GetFontHandle(pSVar4,5,0.5);
-    auVar17 = ZEXT464(0x3e4ccccd);
-    pGVar5 = UI_GetFontHandle(pSVar4,5,0.2);
-    fVar14 = 1.0;
-    fVar13 = 10.0;
-    auVar18 = ZEXT464(0x43520000);
-    auVar16 = ZEXT464(0x41a00000);
+    fVar8 = 30.0;
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_GetFontHandle(scrPlace,5,0.5);
+    auVar11 = ZEXT464(0x3e4ccccd);
+    font = UI_GetFontHandle(scrPlace,5,0.2);
+    s2 = 1.0;
+    h = 10.0;
+    auVar12 = ZEXT464(0x43520000);
+    auVar10 = ZEXT464(0x41a00000);
     local_118 = 0;
-    fVar15 = 0.0;
+    s1 = 0.0;
     do {
-      pCVar8 = &s_losTest.defense;
+      pCVar5 = &s_losTest.defense;
       if (local_118 == 0) {
-        pCVar8 = &s_losTest.offense;
+        pCVar5 = &s_losTest.offense;
       }
-      iVar6 = 0x40;
-      if (pCVar8->sampleCount < 0x40) {
-        iVar6 = pCVar8->sampleCount;
+      iVar3 = 0x40;
+      if (pCVar5->sampleCount < 0x40) {
+        iVar3 = pCVar5->sampleCount;
       }
-      if (0 < iVar6) {
-        CL_DrawStretchPic(pSVar4,auVar16._0_4_,fVar11,auVar18._0_4_,fVar13,4,4,fVar15,fVar15,fVar14,
-                          fVar14,&colorWhite,cgMedia.whiteMaterial);
-        auVar12 = ZEXT464((uint)(fVar11 + fVar13));
+      if (0 < iVar3) {
+        CL_DrawStretchPic(scrPlace,auVar10._0_4_,fVar8,auVar12._0_4_,h,4,4,s1,s1,s2,s2,&colorWhite,
+                          cgMedia.whiteMaterial);
+        auVar9 = ZEXT464((uint)(fVar8 + h));
         Com_sprintf(local_e8,0x40," LATENCY TEST LoS %s  Samples: %i");
-        UI_DrawText(pSVar4,local_e8,0x40,pGVar5,auVar16._0_4_,auVar12._0_4_,4,4,auVar17._0_4_,
+        UI_DrawText(scrPlace,local_e8,0x40,font,auVar10._0_4_,auVar9._0_4_,4,4,auVar11._0_4_,
                     &colorBlack,3);
-        CL_DrawStretchPic(pSVar4,auVar16._0_4_,auVar12._0_4_,auVar18._0_4_,fVar13,4,4,fVar15,fVar15,
-                          fVar14,fVar14,&colorBlack,cgMedia.whiteMaterial);
-        auVar12 = ZEXT464((uint)(auVar12._0_4_ + fVar13));
+        CL_DrawStretchPic(scrPlace,auVar10._0_4_,auVar9._0_4_,auVar12._0_4_,h,4,4,s1,s1,s2,s2,
+                          &colorBlack,cgMedia.whiteMaterial);
+        auVar9 = ZEXT464((uint)(auVar9._0_4_ + h));
         Com_sprintf(local_e8,0x40," CL | PING |  TIME | DELTA |  AVG");
-        UI_DrawText(pSVar4,local_e8,0x40,pGVar5,auVar16._0_4_,auVar12._0_4_,4,4,auVar17._0_4_,
+        UI_DrawText(scrPlace,local_e8,0x40,font,auVar10._0_4_,auVar9._0_4_,4,4,auVar11._0_4_,
                     &colorWhite,3);
-        fVar11 = auVar12._0_4_;
-        iVar6 = 0;
-        uVar9 = pCVar8->sampleCount - 1;
+        fVar8 = auVar9._0_4_;
+        iVar3 = 0;
+        uVar6 = pCVar5->sampleCount - 1;
         if (0 < cls.maxClients) {
-          uVar10 = (ulonglong)(uVar9 & 0x3f);
-          lVar7 = 0;
+          uVar7 = (ulonglong)(uVar6 & 0x3f);
+          lVar4 = 0;
           do {
-            bVar2 = CG_LatencyTestMP_IsClientActive(pcVar3,iVar6);
+            bVar2 = CG_LatencyTestMP_IsClientActive(cgameGlob,iVar3);
             if (bVar2) {
-              iVar1 = pcVar3->clientNum;
-              if ((iVar1 == s_losTest.testingClientNum) || (iVar1 == iVar6)) {
-                if ((iVar1 == s_losTest.testingClientNum) && (iVar6 != s_losTest.testingClientNum))
+              iVar1 = cgameGlob->clientNum;
+              if ((iVar1 == s_losTest.testingClientNum) || (iVar1 == iVar3)) {
+                if ((iVar1 == s_losTest.testingClientNum) && (iVar3 != s_losTest.testingClientNum))
                 {
-                  if (pCVar8->samples[0][uVar10 + lVar7].clientTime < 1) {
+                  if (pCVar5->samples[0][uVar7 + lVar4].clientTime < 1) {
                     Com_sprintf(local_e8,0x40," %2i |  ... |   ... |   ... | %4i");
                   }
-                  else if (pCVar8->samples[s_losTest.testingClientNum][uVar10].clientTime < 1) {
+                  else if (pCVar5->samples[s_losTest.testingClientNum][uVar7].clientTime < 1) {
                     Com_sprintf(local_e8,0x40," %2i | %4i | %05i |   ... | %4i");
                   }
                   else {
@@ -1843,24 +1849,24 @@ void __cdecl CG_LatencyTestMP_LoS_DrawResults(LocalClientNum_t param_1)
                 }
                 local_108 = colorBlack;
                 local_f8 = colorWhite;
-                if ((uVar9 & 1) != 0) {
+                if ((uVar6 & 1) != 0) {
                   local_108 = colorWhite;
                   local_f8 = colorBlack;
                 }
-                CL_DrawStretchPic(pSVar4,auVar16._0_4_,auVar12._0_4_,auVar18._0_4_,fVar13,4,4,fVar15
-                                  ,fVar15,fVar14,fVar14,&local_108,cgMedia.whiteMaterial);
-                fVar11 = auVar12._0_4_ + fVar13;
-                auVar12 = ZEXT464((uint)fVar11);
-                UI_DrawText(pSVar4,local_e8,0x40,pGVar5,auVar16._0_4_,fVar11,4,4,auVar17._0_4_,
+                CL_DrawStretchPic(scrPlace,auVar10._0_4_,auVar9._0_4_,auVar12._0_4_,h,4,4,s1,s1,s2,
+                                  s2,&local_108,cgMedia.whiteMaterial);
+                fVar8 = auVar9._0_4_ + h;
+                auVar9 = ZEXT464((uint)fVar8);
+                UI_DrawText(scrPlace,local_e8,0x40,font,auVar10._0_4_,fVar8,4,4,auVar11._0_4_,
                             &local_f8,3);
               }
             }
-            fVar11 = auVar12._0_4_;
-            iVar6 = iVar6 + 1;
-            lVar7 = lVar7 + 0x40;
-          } while (iVar6 < cls.maxClients);
+            fVar8 = auVar9._0_4_;
+            iVar3 = iVar3 + 1;
+            lVar4 = lVar4 + 0x40;
+          } while (iVar3 < cls.maxClients);
         }
-        fVar11 = fVar11 + fVar13;
+        fVar8 = fVar8 + h;
       }
       local_118 = local_118 + 1;
     } while (local_118 < 2);
@@ -1874,7 +1880,7 @@ void __cdecl CG_LatencyTestMP_LoS_DrawResults(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_ShootFirstTest_Stop(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_ShootFirstTest_Stop(LocalClientNum_t localClientNum)
 
 {
   memset(&s_shootFirstTest.shootTime,0,0x708);
@@ -1915,14 +1921,14 @@ void __cdecl CG_LatencyTestMP_ShootFirstTest_Stop(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_ShootFirstTest_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_ShootFirstTest_DrawResults(LocalClientNum_t localClientNum)
 
 {
-  ScreenPlacement *pSVar1;
-  GfxFont *pGVar2;
-  float fVar3;
-  float fVar4;
-  float fVar5;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  float fVar1;
+  float s1;
+  float s2;
   undefined1 auStackY_118 [32];
   vec4_t local_a8;
   vec4_t local_98;
@@ -1931,28 +1937,28 @@ void __cdecl CG_LatencyTestMP_ShootFirstTest_DrawResults(LocalClientNum_t param_
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   if (0 < s_shootFirstTest.sampleCount) {
-    fVar3 = BOX_TOP;
-    pSVar1 = ScrPlace_GetActivePlacement(param_1);
-    UI_GetFontHandle(pSVar1,FONT_TYPE,FONT_SCALE);
-    pGVar2 = UI_GetFontHandle(pSVar1,FONT_TYPE,HEADER_FONT_SCALE);
-    fVar5 = 1.0;
-    fVar4 = 0.0;
-    CL_DrawStretchPic(pSVar1,BOX_LEFT,fVar3,BOX_WIDTH,LINE_HEIGHT,4,4,0.0,0.0,1.0,1.0,&colorWhite,
+    fVar1 = BOX_TOP;
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_GetFontHandle(scrPlace,FONT_TYPE,FONT_SCALE);
+    font = UI_GetFontHandle(scrPlace,FONT_TYPE,HEADER_FONT_SCALE);
+    s2 = 1.0;
+    s1 = 0.0;
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar1,BOX_WIDTH,LINE_HEIGHT,4,4,0.0,0.0,1.0,1.0,&colorWhite,
                       cgMedia.whiteMaterial);
-    fVar3 = fVar3 + LINE_HEIGHT;
+    fVar1 = fVar1 + LINE_HEIGHT;
     Com_sprintf(local_88,0x40," SHOOT FIRST TEST      Samples: %i");
-    UI_DrawText(pSVar1,local_88,0x40,pGVar2,BOX_LEFT,fVar3,4,4,HEADER_FONT_SCALE,&colorBlack,3);
-    CL_DrawStretchPic(pSVar1,BOX_LEFT,fVar3,BOX_WIDTH,LINE_HEIGHT,4,4,fVar4,fVar4,fVar5,fVar5,
-                      &colorBlack,cgMedia.whiteMaterial);
-    fVar3 = fVar3 + LINE_HEIGHT;
+    UI_DrawText(scrPlace,local_88,0x40,font,BOX_LEFT,fVar1,4,4,HEADER_FONT_SCALE,&colorBlack,3);
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar1,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,&colorBlack,
+                      cgMedia.whiteMaterial);
+    fVar1 = fVar1 + LINE_HEIGHT;
     Com_sprintf(local_88,0x40," PING | SHOOT |  HIT |  DMG | DEATH");
-    UI_DrawText(pSVar1,local_88,0x40,pGVar2,BOX_LEFT,fVar3,4,4,HEADER_FONT_SCALE,&colorWhite,3);
+    UI_DrawText(scrPlace,local_88,0x40,font,BOX_LEFT,fVar1,4,4,HEADER_FONT_SCALE,&colorWhite,3);
     Com_sprintf(local_88,0x40," %4i | %4i | %4i | %4i | %4i");
     local_a8 = colorBlack;
     local_98 = colorWhite;
-    CL_DrawStretchPic(pSVar1,BOX_LEFT,fVar3,BOX_WIDTH,LINE_HEIGHT,4,4,fVar4,fVar4,fVar5,fVar5,
-                      &local_a8,cgMedia.whiteMaterial);
-    UI_DrawText(pSVar1,local_88,0x40,pGVar2,BOX_LEFT,fVar3 + LINE_HEIGHT,4,4,HEADER_FONT_SCALE,
+    CL_DrawStretchPic(scrPlace,BOX_LEFT,fVar1,BOX_WIDTH,LINE_HEIGHT,4,4,s1,s1,s2,s2,&local_a8,
+                      cgMedia.whiteMaterial);
+    UI_DrawText(scrPlace,local_88,0x40,font,BOX_LEFT,fVar1 + LINE_HEIGHT,4,4,HEADER_FONT_SCALE,
                 &local_98,3);
   }
   return;
@@ -1988,16 +1994,16 @@ void __cdecl CG_LatencyTestMP_ShootFirstTest_DrawResults(LocalClientNum_t param_
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestBaseLagTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_BaseLag_Stop(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_BaseLag_Stop(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
-  char *pcVar2;
+  char *cmd;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (s_baseLagTest.testingClientNum == pcVar1->clientNum) {
-    pcVar2 = va("latencyTest baselag stop");
-    CL_Main_AddReliableCommand(param_1,pcVar2);
+    cmd = va("latencyTest baselag stop");
+    CL_Main_AddReliableCommand(localClientNum,cmd);
   }
   memset(&s_baseLagTest.desiredSampleCount,0,0x1a2dc);
   s_baseLagTest.testingClientNum = -1;
@@ -2037,94 +2043,94 @@ void __cdecl CG_LatencyTestMP_BaseLag_Stop(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestBaseLagTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_BaseLag_CalcStats(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_BaseLag_CalcStats(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   bool bVar2;
-  cg_t *pcVar3;
+  cg_t *cgameGlob;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  int *piVar6;
+  int *piVar5;
+  int clientNum;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  int iVar9;
-  longlong lVar10;
+  longlong lVar8;
+  CgLatencyTestBaseLagTestSample *pCVar9;
+  int iVar10;
   CgLatencyTestBaseLagTestSample *pCVar11;
-  int iVar12;
-  CgLatencyTestBaseLagTestSample *pCVar13;
-  longlong lVar14;
+  longlong lVar12;
   
   Com_Printf(0x1f,"CalcStats\n");
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  iVar7 = 0;
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  clientNum = 0;
   if (0 < cls.maxClients) {
-    piVar6 = &s_baseLagTest.results[0].maxTime;
-    pCVar13 = s_baseLagTest.samples[0];
-    lVar14 = 0;
+    piVar5 = &s_baseLagTest.results[0].maxTime;
+    pCVar11 = s_baseLagTest.samples[0];
+    lVar12 = 0;
     do {
-      if ((iVar7 != s_baseLagTest.testingClientNum) &&
-         (bVar2 = CG_LatencyTestMP_IsClientActive(pcVar3,iVar7), bVar2)) {
-        iVar4 = 0x40;
+      if ((clientNum != s_baseLagTest.testingClientNum) &&
+         (bVar2 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum), bVar2)) {
+        iVar3 = 0x40;
         if (s_baseLagTest.sampleCount < 0x40) {
-          iVar4 = s_baseLagTest.sampleCount;
+          iVar3 = s_baseLagTest.sampleCount;
         }
-        *(undefined8 *)(piVar6 + -1) = 0x7fffffff;
-        iVar12 = 0;
-        ((CgLatencyTestBaseLagTestResult *)(piVar6 + -4))->goodSampleCount = 0;
-        iVar9 = 0;
-        iVar8 = 0;
-        lVar10 = 0;
-        pCVar11 = pCVar13;
-        if (0 < iVar4) {
+        *(undefined8 *)(piVar5 + -1) = 0x7fffffff;
+        iVar10 = 0;
+        ((CgLatencyTestBaseLagTestResult *)(piVar5 + -4))->goodSampleCount = 0;
+        iVar7 = 0;
+        iVar6 = 0;
+        lVar8 = 0;
+        pCVar9 = pCVar11;
+        if (0 < iVar3) {
           do {
-            iVar1 = s_baseLagTest.samples[s_baseLagTest.testingClientNum][lVar10].clientTime;
+            iVar1 = s_baseLagTest.samples[s_baseLagTest.testingClientNum][lVar8].clientTime;
             if ((0 < iVar1) &&
-               (iVar5 = ((CgLatencyTestBaseLagTestSample *)&pCVar11->clientTime)->clientTime,
-               0 < iVar5)) {
-              iVar8 = iVar8 + pCVar11->ping;
-              iVar5 = iVar5 - iVar1;
-              iVar9 = iVar9 + iVar5;
-              iVar1 = iVar5;
-              if (iVar5 < *piVar6) {
-                iVar1 = *piVar6;
+               (iVar4 = ((CgLatencyTestBaseLagTestSample *)&pCVar9->clientTime)->clientTime,
+               0 < iVar4)) {
+              iVar6 = iVar6 + pCVar9->ping;
+              iVar4 = iVar4 - iVar1;
+              iVar7 = iVar7 + iVar4;
+              iVar1 = iVar4;
+              if (iVar4 < *piVar5) {
+                iVar1 = *piVar5;
               }
-              *piVar6 = iVar1;
-              if (piVar6[-1] < iVar5) {
-                iVar5 = piVar6[-1];
+              *piVar5 = iVar1;
+              if (piVar5[-1] < iVar4) {
+                iVar4 = piVar5[-1];
               }
-              ((CgLatencyTestBaseLagTestResult *)(piVar6 + -4))->goodSampleCount =
-                   ((CgLatencyTestBaseLagTestResult *)(piVar6 + -4))->goodSampleCount + 1;
-              piVar6[-1] = iVar5;
+              ((CgLatencyTestBaseLagTestResult *)(piVar5 + -4))->goodSampleCount =
+                   ((CgLatencyTestBaseLagTestResult *)(piVar5 + -4))->goodSampleCount + 1;
+              piVar5[-1] = iVar4;
             }
-            lVar10 = lVar10 + 1;
-            pCVar11 = pCVar11 + 1;
-          } while (lVar10 < iVar4);
-          iVar1 = ((CgLatencyTestBaseLagTestResult *)(piVar6 + -4))->goodSampleCount;
+            lVar8 = lVar8 + 1;
+            pCVar9 = pCVar9 + 1;
+          } while (lVar8 < iVar3);
+          iVar1 = ((CgLatencyTestBaseLagTestResult *)(piVar5 + -4))->goodSampleCount;
           if (iVar1 != 0) {
-            piVar6[-2] = iVar9 / iVar1;
-            lVar10 = 0;
-            piVar6[-3] = iVar8 / iVar1;
-            pCVar11 = s_baseLagTest.samples[s_baseLagTest.testingClientNum];
+            piVar5[-2] = iVar7 / iVar1;
+            lVar8 = 0;
+            piVar5[-3] = iVar6 / iVar1;
+            pCVar9 = s_baseLagTest.samples[s_baseLagTest.testingClientNum];
             do {
-              iVar8 = ((CgLatencyTestBaseLagTestSample *)&pCVar11->clientTime)->clientTime;
-              if ((0 < iVar8) &&
-                 (iVar5 = s_baseLagTest.samples[0][lVar14 + lVar10].clientTime, 0 < iVar5)) {
-                iVar8 = (iVar5 - iVar8) - iVar9 / iVar1;
-                iVar12 = iVar12 + iVar8 * iVar8;
+              iVar6 = ((CgLatencyTestBaseLagTestSample *)&pCVar9->clientTime)->clientTime;
+              if ((0 < iVar6) &&
+                 (iVar4 = s_baseLagTest.samples[0][lVar12 + lVar8].clientTime, 0 < iVar4)) {
+                iVar6 = (iVar4 - iVar6) - iVar7 / iVar1;
+                iVar10 = iVar10 + iVar6 * iVar6;
               }
-              lVar10 = lVar10 + 1;
-              pCVar11 = pCVar11 + 1;
-            } while (lVar10 < iVar4);
-            piVar6[1] = (int)SQRT((float)iVar12 / (float)iVar1);
+              lVar8 = lVar8 + 1;
+              pCVar9 = pCVar9 + 1;
+            } while (lVar8 < iVar3);
+            piVar5[1] = (int)SQRT((float)iVar10 / (float)iVar1);
           }
         }
       }
-      iVar7 = iVar7 + 1;
-      piVar6 = piVar6 + 6;
-      pCVar13 = pCVar13 + 0x40;
-      lVar14 = lVar14 + 0x40;
-    } while (iVar7 < cls.maxClients);
+      clientNum = clientNum + 1;
+      piVar5 = piVar5 + 6;
+      pCVar11 = pCVar11 + 0x40;
+      lVar12 = lVar12 + 0x40;
+    } while (clientNum < cls.maxClients);
   }
   return;
 }
@@ -2163,52 +2169,53 @@ void __cdecl CG_LatencyTestMP_BaseLag_CalcStats(LocalClientNum_t param_1)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-CG_LatencyTestMP_BaseLag_RecordSample(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+CG_LatencyTestMP_BaseLag_RecordSample
+          (LocalClientNum_t localClientNum,int observerClientNum,int clientTime,int ping)
 
 {
   CgLatencyTestBaseLagTestSample *pCVar1;
   cg_t *pcVar2;
   longlong lVar3;
-  char *pcVar4;
-  uint uVar5;
+  char *cmd;
+  uint uVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   
   if (-1 < s_baseLagTest.testingClientNum) {
     Com_Printf(0x1f,"Record Sample time=%i observer=%i\n");
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    ClActiveClientMP::GetClientMP(param_1);
-    uVar7 = (ulonglong)(s_baseLagTest.sampleCount & 0x3f);
-    uVar5 = s_baseLagTest.sampleCount - 1U & 0x3f;
-    if (s_baseLagTest.startTime + 1000 <= param_3) {
-      if ((s_baseLagTest.sampleCount < 1) || (s_baseLagTest.samples[param_2][uVar5].clientTime != 0)
-         ) {
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    ClActiveClientMP::GetClientMP(localClientNum);
+    uVar6 = (ulonglong)(s_baseLagTest.sampleCount & 0x3f);
+    uVar4 = s_baseLagTest.sampleCount - 1U & 0x3f;
+    if (s_baseLagTest.startTime + 1000 <= clientTime) {
+      if ((s_baseLagTest.sampleCount < 1) ||
+         (s_baseLagTest.samples[observerClientNum][uVar4].clientTime != 0)) {
         if (0 < cls.maxClients) {
           lVar3 = 0;
-          uVar6 = (ulonglong)(uint)cls.maxClients;
+          uVar5 = (ulonglong)(uint)cls.maxClients;
           do {
-            pCVar1 = s_baseLagTest.samples[0] + lVar3 + uVar7;
+            pCVar1 = s_baseLagTest.samples[0] + lVar3 + uVar6;
             pCVar1->clientTime = 0;
             pCVar1->ping = 0;
             lVar3 = lVar3 + 0x40;
-            uVar6 = uVar6 - 1;
-          } while (uVar6 != 0);
+            uVar5 = uVar5 - 1;
+          } while (uVar5 != 0);
         }
-        s_baseLagTest.samples[param_2][uVar7].clientTime = param_3;
-        s_baseLagTest.samples[param_2][uVar7].ping = param_4;
+        s_baseLagTest.samples[observerClientNum][uVar6].clientTime = clientTime;
+        s_baseLagTest.samples[observerClientNum][uVar6].ping = ping;
         s_baseLagTest.sampleCount = s_baseLagTest.sampleCount + 1;
       }
       else {
-        s_baseLagTest.samples[param_2][uVar5].clientTime = param_3;
-        s_baseLagTest.samples[param_2][uVar5].ping = param_4;
+        s_baseLagTest.samples[observerClientNum][uVar4].clientTime = clientTime;
+        s_baseLagTest.samples[observerClientNum][uVar4].ping = ping;
       }
       if (pcVar2->clientNum == s_baseLagTest.testingClientNum) {
-        CG_LatencyTestMP_BaseLag_CalcStats(param_1);
+        CG_LatencyTestMP_BaseLag_CalcStats(localClientNum);
       }
       else {
         Com_Printf(0x1f,"CL_Main_AddReliableCommand baselag sample %i %i\n");
-        pcVar4 = va("latencyTest baselag sample %i %i");
-        CL_Main_AddReliableCommand(param_1,pcVar4);
+        cmd = va("latencyTest baselag sample %i %i");
+        CL_Main_AddReliableCommand(localClientNum,cmd);
       }
     }
   }
@@ -2252,26 +2259,26 @@ CG_LatencyTestMP_BaseLag_RecordSample(LocalClientNum_t param_1,int param_2,int p
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_BaseLag_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_BaseLag_DrawResults(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  float fVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  ScreenPlacement *pSVar5;
-  GfxFont *pGVar6;
-  int iVar7;
-  longlong lVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  undefined1 auVar11 [64];
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
+  float y;
+  bool bVar2;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  GfxFont *font;
+  int iVar3;
+  longlong lVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  undefined1 auVar7 [64];
+  float s2;
+  float s1;
+  undefined1 auVar8 [64];
+  float h;
+  float scale;
+  undefined1 auVar9 [64];
   undefined1 auStackY_178 [32];
   vec4_t local_108;
   vec4_t local_f8;
@@ -2289,48 +2296,48 @@ void __cdecl CG_LatencyTestMP_BaseLag_DrawResults(LocalClientNum_t param_1)
                          "s_baseLagTest.testingClientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)"
                         );
     }
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    pSVar5 = ScrPlace_GetActivePlacement(param_1);
-    UI_GetFontHandle(pSVar5,5,0.5);
-    fVar16 = 0.2;
-    pGVar6 = UI_GetFontHandle(pSVar5,5,0.2);
-    iVar7 = 0x40;
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    UI_GetFontHandle(scrPlace,5,0.5);
+    scale = 0.2;
+    font = UI_GetFontHandle(scrPlace,5,0.2);
+    iVar3 = 0x40;
     if (s_baseLagTest.sampleCount < 0x40) {
-      iVar7 = s_baseLagTest.sampleCount;
+      iVar3 = s_baseLagTest.sampleCount;
     }
-    if (0 < iVar7) {
-      fVar12 = 1.0;
-      auVar14 = ZEXT464(0x41a00000);
-      fVar13 = 0.0;
-      fVar15 = 10.0;
-      auVar17 = ZEXT464(0x43520000);
-      CL_DrawStretchPic(pSVar5,20.0,30.0,210.0,10.0,4,4,0.0,0.0,1.0,1.0,&colorWhite,
+    if (0 < iVar3) {
+      s2 = 1.0;
+      auVar8 = ZEXT464(0x41a00000);
+      s1 = 0.0;
+      h = 10.0;
+      auVar9 = ZEXT464(0x43520000);
+      CL_DrawStretchPic(scrPlace,20.0,30.0,210.0,10.0,4,4,0.0,0.0,1.0,1.0,&colorWhite,
                         cgMedia.whiteMaterial);
       Com_sprintf(local_e8,0x40," LATENCY TEST BASE LAG  Samples: %i");
-      auVar11 = ZEXT464(0x42200000);
-      UI_DrawText(pSVar5,local_e8,0x40,pGVar6,auVar14._0_4_,40.0,4,4,fVar16,&colorBlack,3);
-      CL_DrawStretchPic(pSVar5,auVar14._0_4_,auVar11._0_4_,auVar17._0_4_,fVar15,4,4,fVar13,fVar13,
-                        fVar12,fVar12,&colorBlack,cgMedia.whiteMaterial);
-      auVar11 = ZEXT464(0x42480000);
+      auVar7 = ZEXT464(0x42200000);
+      UI_DrawText(scrPlace,local_e8,0x40,font,auVar8._0_4_,40.0,4,4,scale,&colorBlack,3);
+      CL_DrawStretchPic(scrPlace,auVar8._0_4_,auVar7._0_4_,auVar9._0_4_,h,4,4,s1,s1,s2,s2,
+                        &colorBlack,cgMedia.whiteMaterial);
+      auVar7 = ZEXT464(0x42480000);
       Com_sprintf(local_e8,0x40," CL | PING |  TIME | DELTA |  AVG");
-      UI_DrawText(pSVar5,local_e8,0x40,pGVar6,auVar14._0_4_,auVar11._0_4_,4,4,fVar16,&colorWhite,3);
-      uVar9 = s_baseLagTest.sampleCount - 1;
-      iVar7 = 0;
+      UI_DrawText(scrPlace,local_e8,0x40,font,auVar8._0_4_,auVar7._0_4_,4,4,scale,&colorWhite,3);
+      uVar5 = s_baseLagTest.sampleCount - 1;
+      iVar3 = 0;
       if (0 < cls.maxClients) {
-        lVar8 = 0;
-        uVar10 = (ulonglong)(uVar9 & 0x3f);
+        lVar4 = 0;
+        uVar6 = (ulonglong)(uVar5 & 0x3f);
         do {
-          bVar3 = CG_LatencyTestMP_IsClientActive(pcVar4,iVar7);
-          if (bVar3) {
-            iVar1 = pcVar4->clientNum;
-            if ((iVar1 == s_baseLagTest.testingClientNum) || (iVar1 == iVar7)) {
+          bVar2 = CG_LatencyTestMP_IsClientActive(cgameGlob,iVar3);
+          if (bVar2) {
+            iVar1 = cgameGlob->clientNum;
+            if ((iVar1 == s_baseLagTest.testingClientNum) || (iVar1 == iVar3)) {
               if ((iVar1 == s_baseLagTest.testingClientNum) &&
-                 (iVar7 != s_baseLagTest.testingClientNum)) {
-                if (s_baseLagTest.samples[0][uVar10 + lVar8].clientTime < 1) {
+                 (iVar3 != s_baseLagTest.testingClientNum)) {
+                if (s_baseLagTest.samples[0][uVar6 + lVar4].clientTime < 1) {
                   Com_sprintf(local_e8,0x40," %2i |  ... |   ... |   ... | %4i");
                 }
-                else if (s_baseLagTest.samples[s_baseLagTest.testingClientNum][uVar10].clientTime <
-                         1) {
+                else if (s_baseLagTest.samples[s_baseLagTest.testingClientNum][uVar6].clientTime < 1
+                        ) {
                   Com_sprintf(local_e8,0x40," %2i | %4i | %05i |   ... | %4i");
                 }
                 else {
@@ -2342,20 +2349,20 @@ void __cdecl CG_LatencyTestMP_BaseLag_DrawResults(LocalClientNum_t param_1)
               }
               local_108 = colorBlack;
               local_f8 = colorWhite;
-              if ((uVar9 & 1) != 0) {
+              if ((uVar5 & 1) != 0) {
                 local_108 = colorWhite;
                 local_f8 = colorBlack;
               }
-              CL_DrawStretchPic(pSVar5,auVar14._0_4_,auVar11._0_4_,auVar17._0_4_,fVar15,4,4,fVar13,
-                                fVar13,fVar12,fVar12,&local_108,cgMedia.whiteMaterial);
-              fVar2 = auVar11._0_4_ + fVar15;
-              auVar11 = ZEXT464((uint)fVar2);
-              UI_DrawText(pSVar5,local_e8,0x40,pGVar6,auVar14._0_4_,fVar2,4,4,fVar16,&local_f8,3);
+              CL_DrawStretchPic(scrPlace,auVar8._0_4_,auVar7._0_4_,auVar9._0_4_,h,4,4,s1,s1,s2,s2,
+                                &local_108,cgMedia.whiteMaterial);
+              y = auVar7._0_4_ + h;
+              auVar7 = ZEXT464((uint)y);
+              UI_DrawText(scrPlace,local_e8,0x40,font,auVar8._0_4_,y,4,4,scale,&local_f8,3);
             }
           }
-          iVar7 = iVar7 + 1;
-          lVar8 = lVar8 + 0x40;
-        } while (iVar7 < cls.maxClients);
+          iVar3 = iVar3 + 1;
+          lVar4 = lVar4 + 0x40;
+        } while (iVar3 < cls.maxClients);
       }
     }
   }
@@ -2407,7 +2414,7 @@ void __cdecl CG_LatencyTestMP_BaseLag_DrawResults(LocalClientNum_t param_1)
 /* WARNING: Enum "CgLatencyTestLosTestMode": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestBaseLagTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_DeployServerCommandString(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_DeployServerCommandString(LocalClientNum_t localClientNum)
 
 {
   int *piVar1;
@@ -2432,7 +2439,7 @@ void __cdecl CG_LatencyTestMP_DeployServerCommandString(LocalClientNum_t param_1
   float fVar20;
   float fVar21;
   
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   iVar2 = Cmd_Argc();
   if (1 < iVar2) {
     pcVar8 = Cmd_Argv(1);
@@ -2500,7 +2507,7 @@ void __cdecl CG_LatencyTestMP_DeployServerCommandString(LocalClientNum_t param_1
         while (lVar14 = lVar11 + 1, pcVar8[lVar11] == (&s_stop)[lVar11]) {
           lVar11 = lVar14;
           if (lVar14 == 5) {
-            CG_LatencyTestMP_StrafingTest_Stop(param_1);
+            CG_LatencyTestMP_StrafingTest_Stop(localClientNum);
             return;
           }
         }
@@ -2520,7 +2527,7 @@ void __cdecl CG_LatencyTestMP_DeployServerCommandString(LocalClientNum_t param_1
             iVar2 = atoi(pcVar8);
             pcVar8 = Cmd_Argv(6);
             iVar6 = atoi(pcVar8);
-            CG_LatencyTestMP_StrafingTest_SetRemoteState(param_1,iVar4,iVar5,iVar2,iVar6);
+            CG_LatencyTestMP_StrafingTest_SetRemoteState(localClientNum,iVar4,iVar5,iVar2,iVar6);
             return;
           }
         }
@@ -2574,7 +2581,7 @@ LAB_141ead79c:
           while (lVar11 = lVar10 + 1, pcVar8[lVar10] == (&s_stop)[lVar10]) {
             lVar10 = lVar11;
             if (lVar11 == 5) {
-              CG_LatencyTestMP_DropShotTest_Stop(param_1);
+              CG_LatencyTestMP_DropShotTest_Stop(localClientNum);
               return;
             }
           }
@@ -2627,7 +2634,7 @@ LAB_141eadce7:
             while (lVar11 = lVar10 + 1, pcVar8[lVar10] == (&s_stop)[lVar10]) {
               lVar10 = lVar11;
               if (lVar11 == 5) {
-                CG_LatencyTestMP_ShootFirstTest_Stop(param_1);
+                CG_LatencyTestMP_ShootFirstTest_Stop(localClientNum);
                 return;
               }
             }
@@ -2669,7 +2676,7 @@ LAB_141eae101:
                                  "(testingClientNum != cgameGlob->clientNum)","%s");
             }
             if (uVar3 < (uint)cls.maxClients) {
-              pCVar9 = ClActiveClientMP::GetClientMP(param_1);
+              pCVar9 = ClActiveClientMP::GetClientMP(localClientNum);
               if (uVar3 < (uint)cls.maxClients) {
                 memset(&s_baseLagTest.field_0x9,0,0x1a2d7);
                 s_baseLagTest.testMode = (CgLatencyTestBaseLagTestMode)iVar2;
@@ -2702,7 +2709,7 @@ LAB_141eae101:
         while (lVar14 = lVar11 + 1, pcVar8[lVar11] == (&s_stop)[lVar11]) {
           lVar11 = lVar14;
           if (lVar14 == 5) {
-            CG_LatencyTestMP_BaseLag_Stop(param_1);
+            CG_LatencyTestMP_BaseLag_Stop(localClientNum);
             return;
           }
         }
@@ -2719,7 +2726,7 @@ LAB_141eae101:
             iVar4 = atoi(pcVar8);
             pcVar8 = Cmd_Argv(5);
             iVar5 = atoi(pcVar8);
-            CG_LatencyTestMP_BaseLag_RecordSample(param_1,iVar2,iVar4,iVar5);
+            CG_LatencyTestMP_BaseLag_RecordSample(localClientNum,iVar2,iVar4,iVar5);
             return;
           }
         }
@@ -2770,7 +2777,7 @@ LAB_141eae101:
                                  "targetClientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)"
                                 );
             }
-            pCVar9 = ClActiveClientMP::GetClientMP(param_1);
+            pCVar9 = ClActiveClientMP::GetClientMP(localClientNum);
             if (uVar3 < (uint)cls.maxClients) {
               if ((uint)cls.maxClients <= uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -2812,7 +2819,7 @@ LAB_141eae101:
         while (lVar14 = lVar11 + 1, pcVar8[lVar11] == (&s_stop)[lVar11]) {
           lVar11 = lVar14;
           if (lVar14 == 5) {
-            CG_LatencyTestMP_LoS_Stop(param_1);
+            CG_LatencyTestMP_LoS_Stop(localClientNum);
             return;
           }
         }
@@ -2832,7 +2839,7 @@ LAB_141eae101:
             iVar2 = atoi(pcVar8);
             pcVar8 = Cmd_Argv(6);
             iVar6 = atoi(pcVar8);
-            CG_LatencyTestMP_LoS_RecordSample(param_1,iVar4,iVar5,iVar2 != 0,iVar6);
+            CG_LatencyTestMP_LoS_RecordSample(localClientNum,iVar4,iVar5,iVar2 != 0,iVar6);
             return;
           }
         }
@@ -2884,7 +2891,7 @@ LAB_141eae101:
       while (lVar14 = lVar11 + 1, pcVar8[lVar11] == (&s_stop)[lVar11]) {
         lVar11 = lVar14;
         if (lVar14 == 5) {
-          CG_LatencyTestMP_TTKTest_Stop(param_1);
+          CG_LatencyTestMP_TTKTest_Stop(localClientNum);
           return;
         }
       }
@@ -2988,31 +2995,31 @@ LAB_141eae108:
 void __cdecl CG_LatencyTestMP_StrafingTest_Start_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  char *pcVar2;
-  cg_t *pcVar3;
-  centity_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  char *pcVar1;
+  cg_t *pcVar2;
+  centity_t *pose;
   
-  LVar1 = Cmd_LocalClientNum();
+  localClientNum = Cmd_LocalClientNum();
   if (s_strafingTest.testingClientNum != -1) {
     memset(&s_strafingTest.pos,0,0x26ea4);
     s_strafingTest.testingClientNum = -1;
     Com_Printf(0x1f,"Strafing Test Stopped\n");
-    pcVar2 = va("latencyTest strafing stop");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    pcVar1 = va("latencyTest strafing stop");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     return;
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  pcVar4 = CG_GetEntity(LVar1,pcVar3->clientNum);
-  if (pcVar4 != (centity_t *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pose = CG_GetEntity(localClientNum,pcVar2->clientNum);
+  if (pose != (centity_t *)0x0) {
     memset(&s_strafingTest,0,0x26ea8);
-    s_strafingTest.testingClientNum = pcVar3->clientNum;
-    CG_GetPoseOrigin(&pcVar4->pose,&s_strafingTest.pos);
-    s_strafingTest.dir.v[0] = (pcVar4->pose).angles.v[0];
-    s_strafingTest.dir.v[1] = (pcVar4->pose).angles.v[1];
-    s_strafingTest.dir.v[2] = (pcVar4->pose).angles.v[2];
-    pcVar2 = va("latencyTest strafing start %.6f %.6f %.6f %.6f %.6f %.6f");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    s_strafingTest.testingClientNum = pcVar2->clientNum;
+    CG_GetPoseOrigin(&pose->pose,&s_strafingTest.pos);
+    s_strafingTest.dir.v[0] = (pose->pose).angles.v[0];
+    s_strafingTest.dir.v[1] = (pose->pose).angles.v[1];
+    s_strafingTest.dir.v[2] = (pose->pose).angles.v[2];
+    pcVar1 = va("latencyTest strafing start %.6f %.6f %.6f %.6f %.6f %.6f");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     Com_Printf(0x1f,"Strafing Test Started (Master)\n");
   }
   return;
@@ -3055,67 +3062,67 @@ void __cdecl CG_LatencyTestMP_StrafingTest_PrintResult_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  int iVar2;
+  cg_t *cgameGlob;
   int iVar3;
-  cg_t *pcVar4;
-  int iVar5;
-  int *piVar6;
-  int iVar7;
-  CgLatencyTestStrafeDir CVar8;
-  longlong lVar9;
-  ulonglong uVar10;
-  int iVar11;
-  int iVar12;
+  int *piVar4;
+  int clientNum;
+  CgLatencyTestStrafeDir CVar5;
+  longlong lVar6;
+  ulonglong uVar7;
+  int iVar8;
+  int iVar9;
   int *local_res8;
   
-  LVar2 = Cmd_LocalClientNum();
-  pcVar4 = CG_GetLocalClientGlobals(LVar2);
-  CVar8 = FIRST;
+  localClientNum = Cmd_LocalClientNum();
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  CVar5 = FIRST;
   local_res8 = s_strafingTest.sampleCountDir;
   do {
     if (0 < *local_res8) {
       Com_Printf(0x1f,"Strafing %s\n");
       Com_Printf(0x1f,"ClientNum, Max, Avg, Min, StdDev\n");
-      iVar7 = 0;
+      clientNum = 0;
       if (0 < cls.maxClients) {
-        lVar9 = 0x28;
+        lVar6 = 0x28;
         do {
-          if ((iVar7 != s_strafingTest.testingClientNum) &&
-             (bVar1 = CG_LatencyTestMP_IsClientActive(pcVar4,iVar7), bVar1)) {
-            iVar11 = 0;
-            iVar12 = 0x7fffffff;
+          if ((clientNum != s_strafingTest.testingClientNum) &&
+             (bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum), bVar1)) {
+            iVar8 = 0;
+            iVar9 = 0x7fffffff;
             if (0 < s_strafingTest.sampleCount) {
-              piVar6 = &s_strafingTest.samples[0].clientTime;
-              uVar10 = (ulonglong)(uint)s_strafingTest.sampleCount;
+              piVar4 = &s_strafingTest.samples[0].clientTime;
+              uVar7 = (ulonglong)(uint)s_strafingTest.sampleCount;
               do {
-                iVar5 = iVar12;
-                if ((*(CgLatencyTestStrafeDir *)((longlong)piVar6 + -0xb) == CVar8) &&
-                   (iVar3 = *(int *)((longlong)piVar6 + lVar9 + -0xc), 0 < iVar3)) {
-                  iVar5 = iVar3 - *piVar6;
-                  iVar3 = iVar5;
-                  if (iVar5 < iVar11) {
-                    iVar3 = iVar11;
+                iVar3 = iVar9;
+                if ((*(CgLatencyTestStrafeDir *)((longlong)piVar4 + -0xb) == CVar5) &&
+                   (iVar2 = *(int *)((longlong)piVar4 + lVar6 + -0xc), 0 < iVar2)) {
+                  iVar3 = iVar2 - *piVar4;
+                  iVar2 = iVar3;
+                  if (iVar3 < iVar8) {
+                    iVar2 = iVar8;
                   }
-                  iVar11 = iVar3;
-                  if (iVar12 < iVar5) {
-                    iVar5 = iVar12;
+                  iVar8 = iVar2;
+                  if (iVar9 < iVar3) {
+                    iVar3 = iVar9;
                   }
                 }
-                iVar12 = iVar5;
-                piVar6 = piVar6 + 0x262;
-                uVar10 = uVar10 - 1;
-              } while (uVar10 != 0);
+                iVar9 = iVar3;
+                piVar4 = piVar4 + 0x262;
+                uVar7 = uVar7 - 1;
+              } while (uVar7 != 0);
             }
             Com_Printf(0x1f,"%i, %i, %i, %i, %f\n");
           }
-          iVar7 = iVar7 + 1;
-          lVar9 = lVar9 + 0xc;
-        } while (iVar7 < cls.maxClients);
+          clientNum = clientNum + 1;
+          lVar6 = lVar6 + 0xc;
+        } while (clientNum < cls.maxClients);
       }
     }
     local_res8 = local_res8 + 1;
-    CVar8 = CVar8 + LAST;
-  } while (CVar8 < COUNT);
+    CVar5 = CVar5 + LAST;
+  } while (CVar5 < COUNT);
   return;
 }
 
@@ -3151,27 +3158,27 @@ void __cdecl CG_LatencyTestMP_StrafingTest_PrintResult_f(void)
 void __cdecl CG_LatencyTestMP_TTKTest_Start_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  char *pcVar2;
-  cg_t *pcVar3;
-  centity_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  char *pcVar1;
+  cg_t *pcVar2;
+  centity_t *pcVar3;
   
-  LVar1 = Cmd_LocalClientNum();
+  localClientNum = Cmd_LocalClientNum();
   if (s_ttkTest.testingClientNum != -1) {
     memset(&s_ttkTest.sampleCount,0,0x26484);
     s_ttkTest.testingClientNum = -1;
     Com_Printf(0x1f,"TTK Test Stopped\n");
-    pcVar2 = va("latencyTest ttk stop");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    pcVar1 = va("latencyTest ttk stop");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     return;
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  pcVar4 = CG_GetEntity(LVar1,pcVar3->clientNum);
-  if (pcVar4 != (centity_t *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar3 = CG_GetEntity(localClientNum,pcVar2->clientNum);
+  if (pcVar3 != (centity_t *)0x0) {
     memset(&s_ttkTest,0,0x26488);
-    s_ttkTest.testingClientNum = pcVar3->clientNum;
-    pcVar2 = va("latencyTest ttk start");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    s_ttkTest.testingClientNum = pcVar2->clientNum;
+    pcVar1 = va("latencyTest ttk start");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     Com_Printf(0x1f,"TTK Test Started (Master)\n");
   }
   return;
@@ -3212,41 +3219,41 @@ void __cdecl CG_LatencyTestMP_TTKTest_PrintSamples_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  cg_t *pcVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
+  LocalClientNum_t localClientNum;
+  cg_t *cgameGlob;
+  int iVar2;
+  int clientNum;
+  int clientNum_00;
   
-  LVar2 = Cmd_LocalClientNum();
-  pcVar3 = CG_GetLocalClientGlobals(LVar2);
-  iVar6 = 0;
-  iVar5 = iVar6;
+  localClientNum = Cmd_LocalClientNum();
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  clientNum_00 = 0;
+  clientNum = clientNum_00;
   if (0 < cls.maxClients) {
     do {
-      bVar1 = CG_LatencyTestMP_IsClientActive(pcVar3,iVar5);
+      bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum);
       if (bVar1) {
         Com_Printf(0x1f,"clientNum, sampleIdx, ping, startFiringTime, deathTime, ttk\n");
-        iVar4 = iVar6;
+        iVar2 = clientNum_00;
         do {
-          if (s_ttkTest.sampleCount <= iVar4) break;
+          if (s_ttkTest.sampleCount <= iVar2) break;
           Com_Printf(0x1f,"%i, %i, %i, %05i, %05i, %i\n");
-          iVar4 = iVar4 + 1;
-        } while (iVar4 < 0x40);
+          iVar2 = iVar2 + 1;
+        } while (iVar2 < 0x40);
         Com_Printf(0x1f,"\n\n");
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < cls.maxClients);
+      clientNum = clientNum + 1;
+    } while (clientNum < cls.maxClients);
   }
   Com_Printf(0x1f,"clientNum, avgPing, avgTTK\n");
   if (0 < cls.maxClients) {
     do {
-      bVar1 = CG_LatencyTestMP_IsClientActive(pcVar3,iVar6);
+      bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum_00);
       if (bVar1) {
         Com_Printf(0x1f,"%i, %i, %i\n");
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < cls.maxClients);
+      clientNum_00 = clientNum_00 + 1;
+    } while (clientNum_00 < cls.maxClients);
   }
   return;
 }
@@ -3283,27 +3290,27 @@ void __cdecl CG_LatencyTestMP_TTKTest_PrintSamples_f(void)
 void __cdecl CG_LatencyTestMP_DropShotTest_Start_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  char *pcVar2;
-  cg_t *pcVar3;
-  centity_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  char *pcVar1;
+  cg_t *pcVar2;
+  centity_t *pcVar3;
   
-  LVar1 = Cmd_LocalClientNum();
+  localClientNum = Cmd_LocalClientNum();
   if (s_dropShotTest.testingClientNum != -1) {
     memset(&s_dropShotTest.shootTime,0,0x314);
     s_dropShotTest.testingClientNum = -1;
     Com_Printf(0x1f,"Drop Shot Test Stopped\n");
-    pcVar2 = va("latencyTest dropshot stop");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    pcVar1 = va("latencyTest dropshot stop");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     return;
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  pcVar4 = CG_GetEntity(LVar1,pcVar3->clientNum);
-  if (pcVar4 != (centity_t *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar3 = CG_GetEntity(localClientNum,pcVar2->clientNum);
+  if (pcVar3 != (centity_t *)0x0) {
     memset(&s_dropShotTest,0,0x318);
-    s_dropShotTest.testingClientNum = pcVar3->clientNum;
-    pcVar2 = va("latencyTest dropshot start");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    s_dropShotTest.testingClientNum = pcVar2->clientNum;
+    pcVar1 = va("latencyTest dropshot start");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     Com_Printf(0x1f,"Drop Shot Test Started (Master)\n");
   }
   return;
@@ -3347,78 +3354,78 @@ void __cdecl CG_LatencyTestMP_LoS_Start_f(void)
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  char *pcVar6;
-  cg_t *pcVar7;
-  centity_t *pcVar8;
-  ClActiveClientMP *pCVar9;
-  CgLatencyTestLosTestMode CVar10;
+  uint clientNum;
+  LocalClientNum_t LVar3;
+  int iVar4;
+  char *pcVar5;
+  cg_t *pcVar6;
+  centity_t *pcVar7;
+  ClActiveClientMP *pCVar8;
+  CgLatencyTestLosTestMode CVar9;
   
   iVar2 = Cmd_Argc();
   if (iVar2 < 2) {
     Com_Printf(0,"Must specify the target clientNum.\n");
     return;
   }
-  pcVar6 = Cmd_Argv(1);
-  uVar3 = atoi(pcVar6);
-  LVar4 = Cmd_LocalClientNum();
-  pcVar7 = CG_GetLocalClientGlobals(LVar4);
-  if (uVar3 == pcVar7->clientNum) {
+  pcVar5 = Cmd_Argv(1);
+  clientNum = atoi(pcVar5);
+  LVar3 = Cmd_LocalClientNum();
+  pcVar6 = CG_GetLocalClientGlobals(LVar3);
+  if (clientNum == pcVar6->clientNum) {
     Com_Printf(0,"Target clientNum cannot be the local client.\n");
     return;
   }
-  bVar1 = CG_LatencyTestMP_IsClientActive(pcVar7,uVar3);
+  bVar1 = CG_LatencyTestMP_IsClientActive(pcVar6,clientNum);
   if (!bVar1) {
     Com_Printf(0,"Target clientNum cannot be an inactive client.\n");
     return;
   }
-  CVar10 = FIRST;
+  CVar9 = FIRST;
   iVar2 = Cmd_Argc();
   if (2 < iVar2) {
-    pcVar6 = Cmd_Argv(2);
-    iVar2 = atoi(pcVar6);
-    CVar10 = (CgLatencyTestLosTestMode)iVar2;
+    pcVar5 = Cmd_Argv(2);
+    iVar2 = atoi(pcVar5);
+    CVar9 = (CgLatencyTestLosTestMode)iVar2;
   }
-  iVar5 = 0;
+  iVar4 = 0;
   iVar2 = Cmd_Argc();
   if (3 < iVar2) {
-    pcVar6 = Cmd_Argv(3);
-    iVar5 = atoi(pcVar6);
+    pcVar5 = Cmd_Argv(3);
+    iVar4 = atoi(pcVar5);
   }
-  LVar4 = Cmd_LocalClientNum();
+  LVar3 = Cmd_LocalClientNum();
   if (s_losTest.testingClientNum == -1) {
-    pcVar7 = CG_GetLocalClientGlobals(LVar4);
-    pcVar8 = CG_GetEntity(LVar4,pcVar7->clientNum);
-    pCVar9 = ClActiveClientMP::GetClientMP(LVar4);
-    if (0x3f < uVar3) {
+    pcVar6 = CG_GetLocalClientGlobals(LVar3);
+    pcVar7 = CG_GetEntity(LVar3,pcVar6->clientNum);
+    pCVar8 = ClActiveClientMP::GetClientMP(LVar3);
+    if (0x3f < clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x608,ASSERT_TYPE_ASSERT,"(unsigned)( targetClientNum ) < (unsigned)( 64 )"
                          ,"targetClientNum doesn\'t index LATENCY_TEST_SAMPLES\n\t%i not in [0, %i)"
                         );
     }
-    if (uVar3 == pcVar7->clientNum) {
+    if (clientNum == pcVar6->clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                          0x609,ASSERT_TYPE_ASSERT,"(targetClientNum != cgameGlob->clientNum)","%s");
     }
-    if (pcVar8 != (centity_t *)0x0) {
+    if (pcVar7 != (centity_t *)0x0) {
       memset(&s_losTest,0,0x345a4);
-      s_losTest.testingClientNum = pcVar7->clientNum;
-      s_losTest.startTime = pCVar9->serverTime;
+      s_losTest.testingClientNum = pcVar6->clientNum;
+      s_losTest.startTime = pCVar8->serverTime;
       s_losTest.hasLoS = true;
-      s_losTest.targetClientNum = uVar3;
-      s_losTest.testMode = CVar10;
-      s_losTest.desiredSampleCount = iVar5;
-      pcVar6 = va("latencyTest los start %i %u %i");
-      CL_Main_AddReliableCommand(LVar4,pcVar6);
+      s_losTest.targetClientNum = clientNum;
+      s_losTest.testMode = CVar9;
+      s_losTest.desiredSampleCount = iVar4;
+      pcVar5 = va("latencyTest los start %i %u %i");
+      CL_Main_AddReliableCommand(LVar3,pcVar5);
       Com_Printf(0x1f,"LoS Test Started (Master)\n");
     }
   }
   else {
-    CG_LatencyTestMP_LoS_Stop(LVar4);
+    CG_LatencyTestMP_LoS_Stop(LVar3);
   }
   return;
 }
@@ -3431,10 +3438,10 @@ void __cdecl CG_LatencyTestMP_LoS_Start_f(void)
 void __cdecl CG_LatencyTestMP_LoS_Stop_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = Cmd_LocalClientNum();
-  CG_LatencyTestMP_LoS_Stop(LVar1);
+  localClientNum = Cmd_LocalClientNum();
+  CG_LatencyTestMP_LoS_Stop(localClientNum);
   return;
 }
 
@@ -3474,34 +3481,34 @@ void __cdecl CG_LatencyTestMP_LoS_PrintResult_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  cg_t *pcVar3;
-  int iVar4;
-  int iVar5;
+  LocalClientNum_t localClientNum;
+  cg_t *cgameGlob;
+  int clientNum;
+  int iVar2;
   
-  LVar2 = Cmd_LocalClientNum();
-  pcVar3 = CG_GetLocalClientGlobals(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
   Com_Printf(0x1f,"=========================\n");
   Com_Printf(0x1f,"Latency Test LoS\n");
   Com_Printf(0x1f,"testMode,%u\n");
   Com_Printf(0x1f,"desiredSampleCount,%i\n");
   Com_Printf(0x1f,"testingClientNum,%i\n");
   Com_Printf(0x1f,"targetClientNum,%i\n");
-  iVar5 = 0;
+  iVar2 = 0;
   do {
     Com_Printf(0x1f,"%sHeaders,ClientNum,Ping,Max,Avg,Min,StdDev,SampleCount\n");
-    iVar4 = 0;
+    clientNum = 0;
     if (0 < cls.maxClients) {
       do {
-        if ((iVar4 != s_losTest.testingClientNum) &&
-           (bVar1 = CG_LatencyTestMP_IsClientActive(pcVar3,iVar4), bVar1)) {
+        if ((clientNum != s_losTest.testingClientNum) &&
+           (bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum), bVar1)) {
           Com_Printf(0x1f,"%sData,%i,%i,%i,%i,%i,%f,%i\n");
         }
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < cls.maxClients);
+        clientNum = clientNum + 1;
+      } while (clientNum < cls.maxClients);
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 2);
+    iVar2 = iVar2 + 1;
+  } while (iVar2 < 2);
   Com_Printf(0x1f,"=========================\n");
   return;
 }
@@ -3538,27 +3545,27 @@ void __cdecl CG_LatencyTestMP_LoS_PrintResult_f(void)
 void __cdecl CG_LatencyTestMP_ShootFirstTest_Start_f(void)
 
 {
-  LocalClientNum_t LVar1;
-  char *pcVar2;
-  cg_t *pcVar3;
-  centity_t *pcVar4;
+  LocalClientNum_t localClientNum;
+  char *pcVar1;
+  cg_t *pcVar2;
+  centity_t *pcVar3;
   
-  LVar1 = Cmd_LocalClientNum();
+  localClientNum = Cmd_LocalClientNum();
   if (s_shootFirstTest.testingClientNum != -1) {
     memset(&s_shootFirstTest.shootTime,0,0x708);
     s_shootFirstTest.testingClientNum = -1;
     Com_Printf(0x1f,"Shoot First Test Stopped\n");
-    pcVar2 = va("latencyTest shootfirst stop");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    pcVar1 = va("latencyTest shootfirst stop");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     return;
   }
-  pcVar3 = CG_GetLocalClientGlobals(LVar1);
-  pcVar4 = CG_GetEntity(LVar1,pcVar3->clientNum);
-  if (pcVar4 != (centity_t *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar3 = CG_GetEntity(localClientNum,pcVar2->clientNum);
+  if (pcVar3 != (centity_t *)0x0) {
     memset(&s_shootFirstTest,0,0x70c);
-    s_shootFirstTest.testingClientNum = pcVar3->clientNum;
-    pcVar2 = va("latencyTest shootfirst start");
-    CL_Main_AddReliableCommand(LVar1,pcVar2);
+    s_shootFirstTest.testingClientNum = pcVar2->clientNum;
+    pcVar1 = va("latencyTest shootfirst start");
+    CL_Main_AddReliableCommand(localClientNum,pcVar1);
     Com_Printf(0x1f,"Shoot First Test Started (Master)\n");
   }
   return;
@@ -3617,42 +3624,42 @@ void __cdecl CG_LatencyTestMP_BaseLag_Start_f(void)
 {
   int iVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  char *pcVar4;
-  cg_t *pcVar5;
-  centity_t *pcVar6;
-  ClActiveClientMP *pCVar7;
-  CgLatencyTestBaseLagTestMode CVar8;
+  LocalClientNum_t localClientNum;
+  char *pcVar3;
+  cg_t *pcVar4;
+  centity_t *pcVar5;
+  ClActiveClientMP *pCVar6;
+  CgLatencyTestBaseLagTestMode CVar7;
   
-  CVar8 = CROUCHING;
+  CVar7 = CROUCHING;
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    pcVar4 = Cmd_Argv(1);
-    iVar1 = atoi(pcVar4);
-    CVar8 = (CgLatencyTestBaseLagTestMode)iVar1;
+    pcVar3 = Cmd_Argv(1);
+    iVar1 = atoi(pcVar3);
+    CVar7 = (CgLatencyTestBaseLagTestMode)iVar1;
   }
   iVar2 = 0;
   iVar1 = Cmd_Argc();
   if (2 < iVar1) {
-    pcVar4 = Cmd_Argv(2);
-    iVar2 = atoi(pcVar4);
+    pcVar3 = Cmd_Argv(2);
+    iVar2 = atoi(pcVar3);
   }
-  LVar3 = Cmd_LocalClientNum();
+  localClientNum = Cmd_LocalClientNum();
   if (s_baseLagTest.testingClientNum != -1) {
-    CG_LatencyTestMP_BaseLag_Stop(LVar3);
+    CG_LatencyTestMP_BaseLag_Stop(localClientNum);
     return;
   }
-  pcVar5 = CG_GetLocalClientGlobals(LVar3);
-  pcVar6 = CG_GetEntity(LVar3,pcVar5->clientNum);
-  pCVar7 = ClActiveClientMP::GetClientMP(LVar3);
-  if (pcVar6 != (centity_t *)0x0) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar5 = CG_GetEntity(localClientNum,pcVar4->clientNum);
+  pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
+  if (pcVar5 != (centity_t *)0x0) {
     memset(&s_baseLagTest,0,0x1a2e0);
-    s_baseLagTest.testingClientNum = pcVar5->clientNum;
-    s_baseLagTest.startTime = pCVar7->serverTime;
+    s_baseLagTest.testingClientNum = pcVar4->clientNum;
+    s_baseLagTest.startTime = pCVar6->serverTime;
     s_baseLagTest.desiredSampleCount = iVar2;
-    s_baseLagTest.testMode = CVar8;
-    pcVar4 = va("latencyTest baselag start %i %i");
-    CL_Main_AddReliableCommand(LVar3,pcVar4);
+    s_baseLagTest.testMode = CVar7;
+    pcVar3 = va("latencyTest baselag start %i %i");
+    CL_Main_AddReliableCommand(localClientNum,pcVar3);
     Com_Printf(0x1f,"BaseLag Test Started (Master)\n");
   }
   return;
@@ -3666,10 +3673,10 @@ void __cdecl CG_LatencyTestMP_BaseLag_Start_f(void)
 void __cdecl CG_LatencyTestMP_BaseLag_Stop_f(void)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = Cmd_LocalClientNum();
-  CG_LatencyTestMP_BaseLag_Stop(LVar1);
+  localClientNum = Cmd_LocalClientNum();
+  CG_LatencyTestMP_BaseLag_Stop(localClientNum);
   return;
 }
 
@@ -3709,26 +3716,26 @@ void __cdecl CG_LatencyTestMP_BaseLag_PrintResult_f(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  cg_t *pcVar3;
-  int iVar4;
+  LocalClientNum_t localClientNum;
+  cg_t *cgameGlob;
+  int clientNum;
   
-  LVar2 = Cmd_LocalClientNum();
-  pcVar3 = CG_GetLocalClientGlobals(LVar2);
+  localClientNum = Cmd_LocalClientNum();
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
   Com_Printf(0x1f,"=========================\n");
   Com_Printf(0x1f,"Latency Test BaseLag\n");
   Com_Printf(0x1f,"desiredSampleCount,%i\n");
   Com_Printf(0x1f,"testingClientNum,%i\n");
   Com_Printf(0x1f,"Headers,ClientNum,Ping,Max,Avg,Min,StdDev,SampleCount\n");
-  iVar4 = 0;
+  clientNum = 0;
   if (0 < cls.maxClients) {
     do {
-      if ((iVar4 != s_baseLagTest.testingClientNum) &&
-         (bVar1 = CG_LatencyTestMP_IsClientActive(pcVar3,iVar4), bVar1)) {
+      if ((clientNum != s_baseLagTest.testingClientNum) &&
+         (bVar1 = CG_LatencyTestMP_IsClientActive(cgameGlob,clientNum), bVar1)) {
         Com_Printf(0x1f,"Data,%i,%i,%i,%i,%i,%f,%i\n");
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < cls.maxClients);
+      clientNum = clientNum + 1;
+    } while (clientNum < cls.maxClients);
   }
   Com_Printf(0x1f,"=========================\n");
   return;
@@ -3837,7 +3844,7 @@ void __cdecl CG_LatencyTestMP_ShutdownConsoleCommands(void)
 /* WARNING: Enum "CgLatencyTestBaseLagTestMode": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_ProcessPlayerEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_LatencyTestMP_ProcessPlayerEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   dvar_t *pdVar1;
@@ -3848,19 +3855,20 @@ void __cdecl CG_LatencyTestMP_ProcessPlayerEntity(LocalClientNum_t param_1,centi
   ClActiveClientMP *pCVar6;
   uint uVar7;
   
-  CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(param_1,param_2);
-  if (param_2 == (centity_t *)0x0) {
+  CG_LatencyTestMP_DropShotTest_ProcessPlayerEntity(localClientNum,cent);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                        0x997,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,10);
+          ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,10);
   bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&param_2->prevState,ACTIVE,10);
+          ::TestFlagInternal(&cent->prevState,ACTIVE,10);
   if ((((bVar3 != bVar2) && (-1 < s_shootFirstTest.testingClientNum)) &&
-      (bVar2 = CG_View_IsKillCamView(param_1), !bVar2)) &&
-     (pcVar5 = CG_GetLocalClientGlobals(param_1), pdVar1 = DVARINT_cg_shootFirstTestReactionTime,
+      (bVar2 = CG_View_IsKillCamView(localClientNum), !bVar2)) &&
+     (pcVar5 = CG_GetLocalClientGlobals(localClientNum),
+     pdVar1 = DVARINT_cg_shootFirstTestReactionTime,
      s_shootFirstTest.shootTime + 5000 < pcVar5->time)) {
     if (DVARINT_cg_shootFirstTestReactionTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3877,7 +3885,7 @@ void __cdecl CG_LatencyTestMP_ProcessPlayerEntity(LocalClientNum_t param_1,centi
     s_shootFirstTest.samples[uVar7].ping = iVar4;
     s_shootFirstTest.sampleCount = s_shootFirstTest.sampleCount + 1;
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                        0xb30,ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -3885,7 +3893,7 @@ void __cdecl CG_LatencyTestMP_ProcessPlayerEntity(LocalClientNum_t param_1,centi
   if (s_baseLagTest.testingClientNum < 0) {
     return;
   }
-  if (s_baseLagTest.testingClientNum != (param_2->nextState).clientNum) {
+  if (s_baseLagTest.testingClientNum != (cent->nextState).clientNum) {
     return;
   }
   bVar2 = false;
@@ -3897,15 +3905,15 @@ void __cdecl CG_LatencyTestMP_ProcessPlayerEntity(LocalClientNum_t param_1,centi
     uVar7 = 10;
   }
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,uVar7);
+          ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,uVar7);
 LAB_141eb1982:
   if ((bVar2 != s_baseLagTest.lastActionState) &&
      (s_baseLagTest.lastActionState = bVar2, bVar2 != false)) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    pCVar6 = ClActiveClientMP::GetClientMP(param_1);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
     Com_Printf(0x1f,"Action time=%i entity=%i\n");
     CG_LatencyTestMP_BaseLag_RecordSample
-              (param_1,pcVar5->clientNum,pcVar5->time,(pCVar6->snap).ping);
+              (localClientNum,pcVar5->clientNum,pcVar5->time,(pCVar6->snap).ping);
   }
   return;
 }
@@ -3941,16 +3949,16 @@ LAB_141eb1982:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_LatencyTestMP_EntityEvent(LocalClientNum_t param_1,centity_t *param_2,int param_3,int param_4)
+CG_LatencyTestMP_EntityEvent(LocalClientNum_t localClientNum,centity_t *cent,int event,int flags)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   uint uVar3;
   
-  if (param_3 - 0x5dU < 3) {
+  if (event - 0x5dU < 3) {
     if (-1 < s_dropShotTest.testingClientNum) {
-      pcVar2 = CG_GetLocalClientGlobals(param_1);
+      pcVar2 = CG_GetLocalClientGlobals(localClientNum);
       if ((s_dropShotTest.testingClientNum == pcVar2->clientNum) &&
          (uVar3 = s_dropShotTest.sampleCount - 1U & 0x3f, s_dropShotTest.samples[uVar3].hit == false
          )) {
@@ -3959,13 +3967,13 @@ CG_LatencyTestMP_EntityEvent(LocalClientNum_t param_1,centity_t *param_2,int par
         Com_Printf(0x1f,"Drop Shot Test: Record Hit time=%i\n");
       }
     }
-    if ((param_3 - 0x5dU < 3) && (-1 < s_shootFirstTest.testingClientNum)) {
-      bVar1 = CG_View_IsKillCamView(param_1);
+    if ((event - 0x5dU < 3) && (-1 < s_shootFirstTest.testingClientNum)) {
+      bVar1 = CG_View_IsKillCamView(localClientNum);
       if ((!bVar1) &&
          ((0 < s_shootFirstTest.sampleCount &&
           (uVar3 = s_shootFirstTest.sampleCount - 1U & 0x3f,
           s_shootFirstTest.samples[uVar3].hitMarkerTime == 0)))) {
-        pcVar2 = CG_GetLocalClientGlobals(param_1);
+        pcVar2 = CG_GetLocalClientGlobals(localClientNum);
         Com_Printf(0x1f,"Shoot First Test: Record Hit time=%i\n");
         s_shootFirstTest.samples[uVar3].hitMarkerTime = pcVar2->time;
       }
@@ -4005,7 +4013,8 @@ CG_LatencyTestMP_EntityEvent(LocalClientNum_t param_1,centity_t *param_2,int par
 
 void __cdecl
 CG_LatencyTestMP_DamageFeedback
-          (LocalClientNum_t param_1,int param_2,int param_3,int param_4,DamageFeedbackType param_5)
+          (LocalClientNum_t localClientNum,int yawByte,int pitchByte,int damage,
+          DamageFeedbackType damageType)
 
 {
   int iVar1;
@@ -4013,11 +4022,11 @@ CG_LatencyTestMP_DamageFeedback
   cg_t *pcVar3;
   int *piVar4;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = (pcVar3->predictedPlayerState).clientNum;
   if ((((s_shootFirstTest.testingClientNum != -1) &&
-       (pcVar3 = CG_GetLocalClientGlobals(param_1), iVar1 == pcVar3->clientNum)) &&
-      (bVar2 = CG_View_IsKillCamView(param_1), !bVar2)) &&
+       (pcVar3 = CG_GetLocalClientGlobals(localClientNum), iVar1 == pcVar3->clientNum)) &&
+      (bVar2 = CG_View_IsKillCamView(localClientNum), !bVar2)) &&
      ((0 < s_shootFirstTest.sampleCount &&
       (piVar4 = &s_shootFirstTest.samples[s_shootFirstTest.sampleCount - 1U & 0x3f].dmgIndicatorTime
       , *piVar4 == 0)))) {
@@ -4060,7 +4069,7 @@ CG_LatencyTestMP_DamageFeedback
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_FireWeapon(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_LatencyTestMP_FireWeapon(LocalClientNum_t localClientNum,int firingClientNum)
 
 {
   int *piVar1;
@@ -4073,11 +4082,11 @@ void __cdecl CG_LatencyTestMP_FireWeapon(LocalClientNum_t param_1,int param_2)
   uint uVar8;
   uint uVar9;
   
-  if ((s_ttkTest.testingClientNum != -1) && (s_ttkTest.testingClientNum == param_2)) {
-    bVar5 = CG_View_IsKillCamView(param_1);
+  if ((s_ttkTest.testingClientNum != -1) && (s_ttkTest.testingClientNum == firingClientNum)) {
+    bVar5 = CG_View_IsKillCamView(localClientNum);
     if (!bVar5) {
-      pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
+      pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
+      pcVar7 = CG_GetLocalClientGlobals(localClientNum);
       uVar8 = s_ttkTest.sampleCount & 0x3f;
       uVar9 = s_ttkTest.sampleCount - 1U & 0x3f;
       if ((uint)cls.maxClients <= (uint)pcVar7->clientNum) {
@@ -4108,9 +4117,9 @@ void __cdecl CG_LatencyTestMP_FireWeapon(LocalClientNum_t param_1,int param_2)
     }
   }
   if (s_shootFirstTest.testingClientNum != -1) {
-    pcVar7 = CG_GetLocalClientGlobals(param_1);
-    if (param_2 == pcVar7->clientNum) {
-      bVar5 = CG_View_IsKillCamView(param_1);
+    pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+    if (firingClientNum == pcVar7->clientNum) {
+      bVar5 = CG_View_IsKillCamView(localClientNum);
       if ((!bVar5) && (0 < s_shootFirstTest.sampleCount)) {
         Com_Printf(0x1f,"Shoot First Test: Record Firing time=%i\n");
         uVar8 = s_shootFirstTest.sampleCount - 1U & 0x3f;
@@ -4123,7 +4132,7 @@ void __cdecl CG_LatencyTestMP_FireWeapon(LocalClientNum_t param_1,int param_2)
                             );
         }
         if (s_shootFirstTest.samples[uVar8].shootTime == 0) {
-          pCVar6 = ClActiveClientMP::GetClientMP(param_1);
+          pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
           s_shootFirstTest.samples[uVar8].shootTime = pCVar6->serverTime;
         }
       }
@@ -4165,7 +4174,7 @@ void __cdecl CG_LatencyTestMP_FireWeapon(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_Obituary(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_LatencyTestMP_Obituary(LocalClientNum_t localClientNum,int target)
 
 {
   int iVar1;
@@ -4173,16 +4182,16 @@ void __cdecl CG_LatencyTestMP_Obituary(LocalClientNum_t param_1,int param_2)
   int iVar3;
   cg_t *pcVar4;
   ClActiveClientMP *pCVar5;
-  char *pcVar6;
-  uint uVar7;
-  int iVar8;
+  char *cmd;
+  uint uVar6;
+  int iVar7;
   
   if ((s_ttkTest.testingClientNum != -1) && (0 < s_ttkTest.sampleCount)) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    pCVar5 = ClActiveClientMP::GetClientMP(param_1);
-    bVar2 = CG_View_IsKillCamView(param_1);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
+    bVar2 = CG_View_IsKillCamView(localClientNum);
     if (!bVar2) {
-      uVar7 = s_ttkTest.sampleCount - 1U & 0x3f;
+      uVar6 = s_ttkTest.sampleCount - 1U & 0x3f;
       if ((uint)cls.maxClients <= (uint)pcVar4->clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
@@ -4192,29 +4201,30 @@ void __cdecl CG_LatencyTestMP_Obituary(LocalClientNum_t param_1,int param_2)
                           );
       }
       iVar1 = pcVar4->clientNum;
-      if (s_ttkTest.samples[iVar1][uVar7].deathTime == 0) {
+      if (s_ttkTest.samples[iVar1][uVar6].deathTime == 0) {
         iVar3 = pCVar5->serverTime;
-        s_ttkTest.samples[iVar1][uVar7].deathTime = iVar3;
-        iVar8 = 0x40;
+        s_ttkTest.samples[iVar1][uVar6].deathTime = iVar3;
+        iVar7 = 0x40;
         if (s_ttkTest.sampleCount < 0x40) {
-          iVar8 = s_ttkTest.sampleCount;
+          iVar7 = s_ttkTest.sampleCount;
         }
-        iVar3 = (s_ttkTest.results[iVar1].sumTTK - s_ttkTest.samples[iVar1][uVar7].startFiringTime)
+        iVar3 = (s_ttkTest.results[iVar1].sumTTK - s_ttkTest.samples[iVar1][uVar6].startFiringTime)
                 + iVar3;
         s_ttkTest.results[iVar1].sumTTK = iVar3;
-        s_ttkTest.results[iVar1].avgTTK = iVar3 / iVar8;
+        s_ttkTest.results[iVar1].avgTTK = iVar3 / iVar7;
         if (pcVar4->clientNum != s_ttkTest.testingClientNum) {
-          pcVar6 = va("latencyTest ttk sample %i %i %i");
-          CL_Main_AddReliableCommand(param_1,pcVar6);
+          cmd = va("latencyTest ttk sample %i %i %i");
+          CL_Main_AddReliableCommand(localClientNum,cmd);
         }
       }
     }
   }
   if ((((s_shootFirstTest.testingClientNum != -1) &&
-       (pcVar4 = CG_GetLocalClientGlobals(param_1), param_2 == pcVar4->clientNum)) &&
-      (bVar2 = CG_View_IsKillCamView(param_1), !bVar2)) && (0 < s_shootFirstTest.sampleCount)) {
+       (pcVar4 = CG_GetLocalClientGlobals(localClientNum), target == pcVar4->clientNum)) &&
+      (bVar2 = CG_View_IsKillCamView(localClientNum), !bVar2)) && (0 < s_shootFirstTest.sampleCount)
+     ) {
     Com_Printf(0x1f,"Shoot First Test: Record Death time=%i\n");
-    uVar7 = s_shootFirstTest.sampleCount - 1;
+    uVar6 = s_shootFirstTest.sampleCount - 1;
     if ((uint)cls.maxClients <= (uint)pcVar4->clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
@@ -4222,8 +4232,8 @@ void __cdecl CG_LatencyTestMP_Obituary(LocalClientNum_t param_1,int param_2)
                          "(unsigned)( cgameGlob->clientNum ) < (unsigned)( cls.maxClients )",
                          "cgameGlob->clientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)");
     }
-    pCVar5 = ClActiveClientMP::GetClientMP(param_1);
-    s_shootFirstTest.samples[uVar7 & 0x3f].deathTime = pCVar5->serverTime;
+    pCVar5 = ClActiveClientMP::GetClientMP(localClientNum);
+    s_shootFirstTest.samples[uVar6 & 0x3f].deathTime = pCVar5->serverTime;
   }
   return;
 }
@@ -4244,7 +4254,7 @@ void __cdecl CG_LatencyTestMP_Obituary(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "CgLatencyTestLosTestMode": Some values do not have unique names */
 /* WARNING: Enum "CgLatencyTestBaseLagTestMode": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_Init(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_Init(LocalClientNum_t localClientNum)
 
 {
   memset(&s_strafingTest.pos,0,0x26ea4);
@@ -4269,15 +4279,15 @@ void __cdecl CG_LatencyTestMP_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_DrawResults(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_DrawResults(LocalClientNum_t localClientNum)
 
 {
-  CG_LatencyTestMP_StrafingTest_DrawResults(param_1);
-  CG_LatencyTestMP_TTKTest_DrawResults(param_1);
-  CG_LatencyTestMP_DropShotTest_DrawResults(param_1);
-  CG_LatencyTestMP_LoS_DrawResults(param_1);
-  CG_LatencyTestMP_ShootFirstTest_DrawResults(param_1);
-  CG_LatencyTestMP_BaseLag_DrawResults(param_1);
+  CG_LatencyTestMP_StrafingTest_DrawResults(localClientNum);
+  CG_LatencyTestMP_TTKTest_DrawResults(localClientNum);
+  CG_LatencyTestMP_DropShotTest_DrawResults(localClientNum);
+  CG_LatencyTestMP_LoS_DrawResults(localClientNum);
+  CG_LatencyTestMP_ShootFirstTest_DrawResults(localClientNum);
+  CG_LatencyTestMP_BaseLag_DrawResults(localClientNum);
   return;
 }
 
@@ -4318,18 +4328,19 @@ void __cdecl CG_LatencyTestMP_DrawResults(LocalClientNum_t param_1)
 /* WARNING: Enum "CgLatencyTestBaseLagTestMode": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_Move(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CG_LatencyTestMP_Move(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
   ClActiveClientMP *pCVar3;
   int iVar4;
-  char *pcVar5;
-  int iVar6;
+  char *fmt;
+  int iVar5;
   
   if (((-1 < s_dropShotTest.testingClientNum) &&
-      (pcVar2 = CG_GetLocalClientGlobals(param_1), pdVar1 = DVARINT_cg_dropShotTestShootingDuration,
+      (pcVar2 = CG_GetLocalClientGlobals(localClientNum),
+      pdVar1 = DVARINT_cg_dropShotTestShootingDuration,
       s_dropShotTest.testingClientNum == pcVar2->clientNum)) && (0 < s_dropShotTest.shootTime)) {
     if (DVARINT_cg_dropShotTestShootingDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4338,17 +4349,17 @@ void __cdecl CG_LatencyTestMP_Move(LocalClientNum_t param_1,usercmd_s *param_2)
     }
     Dvar_CheckFrontendServerThread(DVARINT_cg_dropShotTestShootingDuration);
     if (pcVar2->time <= (pdVar1->current).integer + s_dropShotTest.shootTime) {
-      param_2->buttons = param_2->buttons | 1;
+      cmd->buttons = cmd->buttons | 1;
     }
   }
-  CG_LatencyTestMP_LoS_Move(param_1,param_2);
-  if (param_2 == (usercmd_s *)0x0) {
+  CG_LatencyTestMP_LoS_Move(localClientNum,cmd);
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_latency_test_mp.cpp",
                        0x8fa,ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
   if (-1 < s_shootFirstTest.testingClientNum) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     pdVar1 = DVARINT_cg_shootFirstTestShootingDuration;
     if ((s_shootFirstTest.testingClientNum != pcVar2->clientNum) && (0 < s_shootFirstTest.shootTime)
        ) {
@@ -4361,11 +4372,11 @@ void __cdecl CG_LatencyTestMP_Move(LocalClientNum_t param_1,usercmd_s *param_2)
       Dvar_CheckFrontendServerThread(DVARINT_cg_shootFirstTestShootingDuration);
       if ((pcVar2->time <= (pdVar1->current).integer + s_shootFirstTest.shootTime) &&
          (s_shootFirstTest.shootTime <= pcVar2->time)) {
-        param_2->buttons = param_2->buttons | 1;
+        cmd->buttons = cmd->buttons | 1;
       }
     }
     if (((-1 < s_shootFirstTest.testingClientNum) &&
-        (pcVar2 = CG_GetLocalClientGlobals(param_1),
+        (pcVar2 = CG_GetLocalClientGlobals(localClientNum),
         pdVar1 = DVARINT_cg_shootFirstTestShootingDuration,
         s_shootFirstTest.testingClientNum != pcVar2->clientNum)) && (0 < s_shootFirstTest.shootTime)
        ) {
@@ -4377,50 +4388,50 @@ void __cdecl CG_LatencyTestMP_Move(LocalClientNum_t param_1,usercmd_s *param_2)
       }
       Dvar_CheckFrontendServerThread(DVARINT_cg_shootFirstTestShootingDuration);
       if (pcVar2->time <= (pdVar1->current).integer + s_shootFirstTest.shootTime) {
-        param_2->buttons = param_2->buttons | 0x200;
+        cmd->buttons = cmd->buttons | 0x200;
       }
     }
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (s_baseLagTest.testingClientNum == pcVar2->clientNum) {
     iVar4 = pcVar2->time - s_baseLagTest.startTime;
-    iVar6 = 0;
+    iVar5 = 0;
     if (0 < iVar4) {
-      iVar6 = iVar4;
+      iVar5 = iVar4;
     }
     if ((s_baseLagTest.endTime < 1) || (pcVar2->time - s_baseLagTest.endTime < 0x3e9)) {
       if (s_baseLagTest.testMode == CROUCHING) {
-        if (iVar6 % 4000 < 0x7d1) {
-          param_2->buttons = param_2->buttons & 0xffffffffffffff3f;
+        if (iVar5 % 4000 < 0x7d1) {
+          cmd->buttons = cmd->buttons & 0xffffffffffffff3f;
           s_baseLagTest.lastActionState = false;
           return;
         }
-        param_2->buttons = param_2->buttons & 0xffffffffffffffbf | 0x80;
+        cmd->buttons = cmd->buttons & 0xffffffffffffffbf | 0x80;
         if (s_baseLagTest.lastActionState == false) {
           s_baseLagTest.lastActionState = true;
-          pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-          pcVar5 = "Crouch time=%i entity=%i\n";
+          pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
+          fmt = "Crouch time=%i entity=%i\n";
 LAB_141eb1371:
-          Com_Printf(0x1f,pcVar5);
+          Com_Printf(0x1f,fmt);
           CG_LatencyTestMP_BaseLag_RecordSample
-                    (param_1,pcVar2->clientNum,pcVar2->time,(pCVar3->snap).ping);
+                    (localClientNum,pcVar2->clientNum,pcVar2->time,(pCVar3->snap).ping);
           return;
         }
       }
       else if (s_baseLagTest.testMode == FIRING) {
-        if ((0 < (iVar6 - s_baseLagTest.actionTime) + -4000) && (3999 < iVar6)) {
-          s_baseLagTest.actionTime = iVar6;
+        if ((0 < (iVar5 - s_baseLagTest.actionTime) + -4000) && (3999 < iVar5)) {
+          s_baseLagTest.actionTime = iVar5;
         }
-        if ((s_baseLagTest.actionTime < 1) || (s_baseLagTest.actionTime + 100 <= iVar6)) {
-          param_2->buttons = param_2->buttons & 0xfffffffffffffffe;
+        if ((s_baseLagTest.actionTime < 1) || (s_baseLagTest.actionTime + 100 <= iVar5)) {
+          cmd->buttons = cmd->buttons & 0xfffffffffffffffe;
           s_baseLagTest.lastActionState = false;
         }
         else {
-          param_2->buttons = param_2->buttons | 1;
+          cmd->buttons = cmd->buttons | 1;
           if (s_baseLagTest.lastActionState == false) {
             s_baseLagTest.lastActionState = true;
-            pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-            pcVar5 = "Fire time=%i entity=%i\n";
+            pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
+            fmt = "Fire time=%i entity=%i\n";
             goto LAB_141eb1371;
           }
         }
@@ -4462,13 +4473,13 @@ LAB_141eb1371:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_LatencyTestMP_Update(LocalClientNum_t param_1)
+void __cdecl CG_LatencyTestMP_Update(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  CG_LatencyTestMP_StrafingTest_Update(param_1);
-  CG_LatencyTestMP_LoS_Update(param_1);
+  CG_LatencyTestMP_StrafingTest_Update(localClientNum);
+  CG_LatencyTestMP_LoS_Update(localClientNum);
   if (-1 < s_baseLagTest.testingClientNum) {
     if ((uint)cls.maxClients <= (uint)s_baseLagTest.testingClientNum) {
                     /* WARNING: Subroutine does not return */
@@ -4479,7 +4490,7 @@ void __cdecl CG_LatencyTestMP_Update(LocalClientNum_t param_1)
                          "s_baseLagTest.testingClientNum doesn\'t index cls.maxClients\n\t%i not in [0, %i)"
                         );
     }
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     if ((((s_baseLagTest.testingClientNum == pcVar1->clientNum) &&
          (0 < s_baseLagTest.desiredSampleCount)) &&
         (s_baseLagTest.desiredSampleCount <= s_baseLagTest.sampleCount)) &&

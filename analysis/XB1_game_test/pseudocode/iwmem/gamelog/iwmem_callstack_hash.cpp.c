@@ -9,9 +9,9 @@ void __cdecl IWMem_CallstackHash_Init(void)
 
 {
   fixed_hash_map<unsigned_int,IWMemPackedCallstack,16384,24593,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
-  *pfVar1;
+  *ptr;
+  undefined1 *puVar1;
   undefined1 *puVar2;
-  undefined1 *puVar3;
   
   if (sp_callstackMap !=
       (fixed_hash_map<unsigned_int,IWMemPackedCallstack,16384,24593,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
@@ -21,37 +21,37 @@ void __cdecl IWMem_CallstackHash_Init(void)
                        ,0x5b,ASSERT_TYPE_ASSERT,"(sp_callstackMap == nullptr)","%s");
   }
   s_callstackMapCommitSize = 0x180000;
-  pfVar1 = IWMem_InternalPool_ReserveMemory(0x180000);
-  if (pfVar1 == (fixed_hash_map<unsigned_int,IWMemPackedCallstack,16384,24593,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
-                 *)0x0) {
+  ptr = IWMem_InternalPool_ReserveMemory(0x180000);
+  if (ptr == (fixed_hash_map<unsigned_int,IWMemPackedCallstack,16384,24593,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
+              *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_callstack_hash.cpp"
                        ,0x60,ASSERT_TYPE_ASSERT,"(alloc)","%s");
   }
-  IWMem_InternalPool_CommitMemory(pfVar1,s_callstackMapCommitSize);
-  puVar3 = &pfVar1->field_0x140000;
+  IWMem_InternalPool_CommitMemory(ptr,s_callstackMapCommitSize);
+  puVar2 = &ptr->field_0x140000;
   do {
-    puVar2 = puVar3 + -0x50;
-    *(undefined1 **)puVar2 = puVar3;
-    puVar3 = puVar2;
-  } while (pfVar1 < puVar2);
-  *(undefined1 **)&pfVar1->field_0x140000 = puVar2;
-  if (puVar2 == (undefined1 *)0x0) {
+    puVar1 = puVar2 + -0x50;
+    *(undefined1 **)puVar1 = puVar2;
+    puVar2 = puVar1;
+  } while (ptr < puVar1);
+  *(undefined1 **)&ptr->field_0x140000 = puVar1;
+  if (puVar1 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                        ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                        "This container was memset to zero");
   }
   _eh_vector_constructor_iterator_
-            (&pfVar1->field_0x140008,8,0x6011,
+            (&ptr->field_0x140008,8,0x6011,
              ntl::
              intrusive_slist<ntl::internal::hash_table_node<unsigned_int,IWMemPackedCallstack>_>::
              intrusive_slist<ntl::internal::hash_table_node<unsigned_int,IWMemPackedCallstack>_>,
              ntl::
              intrusive_slist<ntl::internal::hash_table_node<unsigned_int,IWMemPackedCallstack>_>::
              ~intrusive_slist<ntl::internal::hash_table_node<unsigned_int,IWMemPackedCallstack>_>);
-  *(undefined8 *)&pfVar1->field_0x170090 = 0;
-  sp_callstackMap = pfVar1;
+  *(undefined8 *)&ptr->field_0x170090 = 0;
+  sp_callstackMap = ptr;
   s_exeBaseAddr = (ulong64)&switchD_14300e9b1::caseD_2;
   return;
 }
@@ -299,7 +299,7 @@ LAB_140b33d3c:
 // global sp_callstackMap 149e9b080 HighGlobal fixed_hash_map<unsigned_int,IWMemPackedCallstack,16384,24593,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_> * (8)
 // global s_exeBaseAddr 149e9b090 HighGlobal ulong64 (8)
 
-uint __cdecl IWMem_CallstackHash_Lookup(uint param_1,ulong64 *param_2,uint param_3)
+uint __cdecl IWMem_CallstackHash_Lookup(uint hashValue,ulong64 *p_dest,uint maxSize)
 
 {
   undefined8 *puVar1;
@@ -312,7 +312,7 @@ uint __cdecl IWMem_CallstackHash_Lookup(uint param_1,ulong64 *param_2,uint param
   undefined8 *puVar8;
   ulong64 uVar9;
   
-  uVar4 = CONCAT44(0,param_1);
+  uVar4 = CONCAT44(0,hashValue);
   if (sp_callstackMap ==
       (fixed_hash_map<unsigned_int,IWMemPackedCallstack,16384,24593,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>_>
        *)0x0) {
@@ -340,9 +340,9 @@ uint __cdecl IWMem_CallstackHash_Lookup(uint param_1,ulong64 *param_2,uint param
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
     puVar5 = puVar1;
-    if (*(uint *)(puVar1 + 1) == param_1) break;
+    if (*(uint *)(puVar1 + 1) == hashValue) break;
   }
-  if ((puVar5 != (undefined8 *)0x0) && (puVar8 = puVar6, param_3 != 0)) {
+  if ((puVar5 != (undefined8 *)0x0) && (puVar8 = puVar6, maxSize != 0)) {
     do {
       uVar7 = (uint)puVar8;
       if (0xf < uVar7) {
@@ -358,14 +358,14 @@ uint __cdecl IWMem_CallstackHash_Lookup(uint param_1,ulong64 *param_2,uint param
                            0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
       uVar9 = *(uint *)(lVar3 + (longlong)puVar6 * 4) + s_exeBaseAddr;
-      param_2[(longlong)puVar6] = uVar9;
+      p_dest[(longlong)puVar6] = uVar9;
       if (uVar9 == 0) {
         return uVar7;
       }
       uVar7 = uVar7 + 1;
       puVar6 = (undefined8 *)((longlong)puVar6 + 1);
       puVar8 = (undefined8 *)(ulonglong)uVar7;
-    } while (uVar7 < param_3);
+    } while (uVar7 < maxSize);
   }
   return uVar7;
 }

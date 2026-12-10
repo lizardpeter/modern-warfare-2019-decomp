@@ -2,7 +2,7 @@
 
 // 14353A800  silk_NLSF_stabilize  (<external>/trees/iw8/code_source/external/opus/1.3/silk/nlsf_stabilize.c:52)
 
-void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
+void __cdecl silk_NLSF_stabilize(short *NLSF_Q15,short *NDeltaMin_Q15,int L)
 
 {
   short *psVar1;
@@ -35,18 +35,18 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
   int iVar28;
   int iVar29;
   
-  lVar20 = (longlong)param_3;
+  lVar20 = (longlong)L;
   iVar21 = 0;
   do {
     lVar11 = 1;
     uVar19 = 0;
-    iVar10 = (int)*param_1 - (int)*param_2;
+    iVar10 = (int)*NLSF_Q15 - (int)*NDeltaMin_Q15;
     lVar16 = 0;
     uVar18 = 1;
     uVar8 = 0;
-    if (0 < param_3 + -1) {
+    if (0 < L + -1) {
       do {
-        iVar6 = ((int)param_1[lVar11] - (int)param_2[lVar11]) - (int)param_1[lVar11 + -1];
+        iVar6 = ((int)NLSF_Q15[lVar11] - (int)NDeltaMin_Q15[lVar11]) - (int)NLSF_Q15[lVar11 + -1];
         uVar19 = uVar18;
         lVar5 = lVar11;
         if (iVar10 <= iVar6) {
@@ -59,23 +59,23 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
         uVar18 = uVar18 + 1;
         lVar11 = lVar11 + 1;
         uVar8 = uVar19;
-      } while ((int)uVar18 <= param_3 + -1);
+      } while ((int)uVar18 <= L + -1);
     }
     iVar6 = 0x8000;
-    iVar7 = (0x8000 - param_1[lVar20 + -1]) - (int)param_2[lVar20];
+    iVar7 = (0x8000 - NLSF_Q15[lVar20 + -1]) - (int)NDeltaMin_Q15[lVar20];
     if (iVar7 < iVar10) {
       lVar16 = lVar20;
-      uVar19 = param_3;
+      uVar19 = L;
       iVar10 = iVar7;
     }
     if (-1 < iVar10) {
       return;
     }
     if (uVar19 == 0) {
-      *param_1 = *param_2;
+      *NLSF_Q15 = *NDeltaMin_Q15;
     }
-    else if (uVar19 == param_3) {
-      param_1[lVar20 + -1] = -0x8000 - param_2[lVar20];
+    else if (uVar19 == L) {
+      NLSF_Q15[lVar20 + -1] = -0x8000 - NDeltaMin_Q15[lVar20];
     }
     else {
       iVar10 = 0;
@@ -95,7 +95,7 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
         }
         do {
           auVar23._8_8_ = 0;
-          auVar23._0_8_ = *(ulonglong *)(param_2 + lVar11);
+          auVar23._0_8_ = *(ulonglong *)(NDeltaMin_Q15 + lVar11);
           auVar23 = vpmovsxwd_avx(auVar23);
           lVar5 = lVar11 + 4;
           iVar10 = auVar23._0_4_ + iVar10;
@@ -104,7 +104,7 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
           iVar26 = auVar23._12_4_ + iVar26;
           lVar11 = lVar11 + 8;
           auVar22._8_8_ = 0;
-          auVar22._0_8_ = *(ulonglong *)(param_2 + lVar5);
+          auVar22._0_8_ = *(ulonglong *)(NDeltaMin_Q15 + lVar5);
           auVar23 = vpmovsxwd_avx(auVar22);
           iVar7 = auVar23._0_4_ + iVar7;
           iVar27 = auVar23._4_4_ + iVar27;
@@ -124,16 +124,16 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
         iVar10 = auVar4._0_4_ + auVar23._0_4_;
       }
       for (; lVar11 < lVar16; lVar11 = lVar11 + 1) {
-        iVar10 = iVar10 + param_2[lVar11];
+        iVar10 = iVar10 + NDeltaMin_Q15[lVar11];
       }
-      iVar7 = (int)param_2[lVar16] >> 1;
+      iVar7 = (int)NDeltaMin_Q15[lVar16] >> 1;
       uVar19 = iVar10 + iVar7;
       for (lVar11 = lVar20; lVar16 < lVar11; lVar11 = lVar11 + -1) {
-        iVar6 = iVar6 - param_2[lVar11];
+        iVar6 = iVar6 - NDeltaMin_Q15[lVar11];
       }
-      sVar9 = param_1[lVar16 + -1];
+      sVar9 = NLSF_Q15[lVar16 + -1];
       uVar8 = iVar6 - iVar7;
-      sVar2 = param_1[lVar16];
+      sVar2 = NLSF_Q15[lVar16];
       iVar6 = (int)sVar9 + (int)sVar2 >> 1;
       iVar10 = ((int)sVar9 + (int)sVar2 & 1U) + iVar6;
       sVar17 = (short)iVar6;
@@ -157,27 +157,27 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
         }
         uVar19 = (uint)uVar14;
       }
-      sVar9 = (short)uVar19 - (param_2[lVar16] >> 1);
-      param_1[lVar16 + -1] = sVar9;
-      param_1[lVar16] = param_2[lVar16] + sVar9;
+      sVar9 = (short)uVar19 - (NDeltaMin_Q15[lVar16] >> 1);
+      NLSF_Q15[lVar16 + -1] = sVar9;
+      NLSF_Q15[lVar16] = NDeltaMin_Q15[lVar16] + sVar9;
     }
     iVar21 = iVar21 + 1;
   } while (iVar21 < 0x14);
   if (iVar21 == 0x14) {
-    silk_insertion_sort_increasing_all_values_int16(param_1,param_3);
-    sVar9 = *param_2;
-    if (*param_2 < *param_1) {
-      sVar9 = *param_1;
+    silk_insertion_sort_increasing_all_values_int16(NLSF_Q15,L);
+    sVar9 = *NDeltaMin_Q15;
+    if (*NDeltaMin_Q15 < *NLSF_Q15) {
+      sVar9 = *NLSF_Q15;
     }
-    *param_1 = sVar9;
-    if (1 < param_3) {
-      uVar15 = (ulonglong)(param_3 - 1);
-      psVar12 = param_1;
+    *NLSF_Q15 = sVar9;
+    if (1 < L) {
+      uVar15 = (ulonglong)(L - 1);
+      psVar12 = NLSF_Q15;
       do {
         psVar12 = psVar12 + 1;
-        psVar1 = (short *)(((longlong)param_2 - (longlong)param_1) + (longlong)psVar12);
-        iVar21 = (int)*(short *)((longlong)psVar1 + (longlong)param_1 + (-2 - (longlong)param_2)) +
-                 (int)*psVar1;
+        psVar1 = (short *)(((longlong)NDeltaMin_Q15 - (longlong)NLSF_Q15) + (longlong)psVar12);
+        iVar21 = (int)*(short *)((longlong)psVar1 +
+                                (longlong)NLSF_Q15 + (-2 - (longlong)NDeltaMin_Q15)) + (int)*psVar1;
         if (iVar21 < 0x8000) {
           if (iVar21 < -0x8000) {
             iVar21 = -0x8000;
@@ -194,18 +194,18 @@ void __cdecl silk_NLSF_stabilize(short *param_1,short *param_2,int param_3)
         uVar15 = uVar15 - 1;
       } while (uVar15 != 0);
     }
-    uVar19 = 0x8000 - (int)param_2[lVar20];
-    lVar16 = (longlong)(param_3 + -2);
-    if ((int)param_1[lVar20 + -1] < (int)uVar19) {
-      uVar19 = (uint)(ushort)param_1[lVar20 + -1];
+    uVar19 = 0x8000 - (int)NDeltaMin_Q15[lVar20];
+    lVar16 = (longlong)(L + -2);
+    if ((int)NLSF_Q15[lVar20 + -1] < (int)uVar19) {
+      uVar19 = (uint)(ushort)NLSF_Q15[lVar20 + -1];
     }
-    param_1[lVar20 + -1] = (short)uVar19;
-    if (-1 < param_3 + -2) {
-      puVar13 = (ushort *)(param_1 + lVar16);
+    NLSF_Q15[lVar20 + -1] = (short)uVar19;
+    if (-1 < L + -2) {
+      puVar13 = (ushort *)(NLSF_Q15 + lVar16);
       do {
-        psVar12 = (short *)((longlong)param_2 + (2 - (longlong)param_1) + (longlong)puVar13);
-        uVar19 = (int)*(short *)((longlong)psVar12 + ((longlong)param_1 - (longlong)param_2)) -
-                 (int)*psVar12;
+        psVar12 = (short *)((longlong)NDeltaMin_Q15 + (2 - (longlong)NLSF_Q15) + (longlong)puVar13);
+        uVar19 = (int)*(short *)((longlong)psVar12 + ((longlong)NLSF_Q15 - (longlong)NDeltaMin_Q15))
+                 - (int)*psVar12;
         if ((int)(short)*puVar13 < (int)uVar19) {
           uVar19 = (uint)*puVar13;
         }

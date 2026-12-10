@@ -21,35 +21,35 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_Spawn_info_volume_internal(gentity_s *param_1,char *param_2,entityType_s param_3)
+void __cdecl G_Spawn_info_volume_internal(gentity_s *self,char *classname,entityType_s eType)
 
 {
   trajectory_t_secure *ptVar1;
   bool bVar2;
+  uint instanceId;
   uint uVar3;
-  uint uVar4;
-  longlong lVar5;
-  float **ppfVar6;
-  float *pfVar7;
+  longlong lVar4;
+  float **ppfVar5;
+  float *pfVar6;
   float *local_res8;
   float local_20;
   float local_1c;
   float local_18;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_2 != (char *)0x0) {
-    if ((param_1->r).modelType == '\x05') {
-      bVar2 = SV_Game_SetBrushModel(param_1);
+  if (classname != (char *)0x0) {
+    if ((self->r).modelType == '\x05') {
+      bVar2 = SV_Game_SetBrushModel(self);
     }
     else {
-      bVar2 = SV_Game_SetTriggerModel(param_1);
+      bVar2 = SV_Game_SetTriggerModel(self);
     }
     if (bVar2 == false) {
-      ptVar1 = &(param_1->s).lerp.pos;
+      ptVar1 = &(self->s).lerp.pos;
       if (ptVar1 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",0x6b
@@ -57,15 +57,15 @@ void __cdecl G_Spawn_info_volume_internal(gentity_s *param_1,char *param_2,entit
       }
       if (*(int *)ptVar1 == 4) {
         local_res8 = &local_20;
-        local_18 = (float)(s_trbase_aab_Z ^ (uint)(param_1->s).lerp.pos.trBase.v[2] ^
-                          (uint)(param_1->s).lerp.pos.trBase.v[1]);
-        local_1c = (float)(s_trbase_aab_Y ^ (uint)(param_1->s).lerp.pos.trBase.v[1] ^
-                          (uint)(param_1->s).lerp.pos.trBase.v[0]);
-        local_20 = (float)(~s_trbase_aab_X ^ (uint)(param_1->s).lerp.pos.trBase.v[0]);
-        ppfVar6 = &local_res8;
-        for (lVar5 = 8; lVar5 != 0; lVar5 = lVar5 + -1) {
-          *(undefined1 *)ppfVar6 = 0;
-          ppfVar6 = (float **)((longlong)ppfVar6 + 1);
+        local_18 = (float)(s_trbase_aab_Z ^ (uint)(self->s).lerp.pos.trBase.v[2] ^
+                          (uint)(self->s).lerp.pos.trBase.v[1]);
+        local_1c = (float)(s_trbase_aab_Y ^ (uint)(self->s).lerp.pos.trBase.v[1] ^
+                          (uint)(self->s).lerp.pos.trBase.v[0]);
+        local_20 = (float)(~s_trbase_aab_X ^ (uint)(self->s).lerp.pos.trBase.v[0]);
+        ppfVar5 = &local_res8;
+        for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
+          *(undefined1 *)ppfVar5 = 0;
+          ppfVar5 = (float **)((longlong)ppfVar5 + 1);
         }
         local_res8 = (float *)CONCAT44(local_res8._4_4_,local_20);
         if (((((uint)local_20 & 0x7f800000) == 0x7f800000) ||
@@ -81,30 +81,30 @@ void __cdecl G_Spawn_info_volume_internal(gentity_s *param_1,char *param_2,entit
         }
       }
       else {
-        local_20 = (param_1->s).lerp.pos.trBase.v[0];
-        local_1c = (param_1->s).lerp.pos.trBase.v[1];
-        local_18 = (param_1->s).lerp.pos.trBase.v[2];
+        local_20 = (self->s).lerp.pos.trBase.v[0];
+        local_1c = (self->s).lerp.pos.trBase.v[1];
+        local_18 = (self->s).lerp.pos.trBase.v[2];
       }
       Com_PrintError(1,"Killing %s at (%f %f %f) because the model is invalid.\n");
-      G_FreeEntity(param_1);
-      pfVar7 = &local_20;
-      for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
-        *(undefined1 *)pfVar7 = 0;
-        pfVar7 = (float *)((longlong)pfVar7 + 1);
+      G_FreeEntity(self);
+      pfVar6 = &local_20;
+      for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
+        *(undefined1 *)pfVar6 = 0;
+        pfVar6 = (float *)((longlong)pfVar6 + 1);
       }
     }
     else {
-      (param_1->s).eType = param_3;
-      (param_1->r).svFlags = '\x01';
-      uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,param_1);
+      (self->s).eType = eType;
+      (self->r).svFlags = '\x01';
+      instanceId = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,self);
+      if (instanceId != 0xffffffff) {
+        Physics_SetInstanceContents(PHYSICS_WORLD_ID_FIRST,instanceId,0);
+      }
+      uVar3 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_SERVER_DETAIL,self);
       if (uVar3 != 0xffffffff) {
-        Physics_SetInstanceContents(PHYSICS_WORLD_ID_FIRST,uVar3,0);
+        Physics_SetInstanceContents(PHYSICS_WORLD_ID_SERVER_DETAIL,instanceId,0);
       }
-      uVar4 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_SERVER_DETAIL,param_1);
-      if (uVar4 != 0xffffffff) {
-        Physics_SetInstanceContents(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3,0);
-      }
-      SV_LinkEntity(param_1);
+      SV_LinkEntity(self);
     }
     return;
   }
@@ -134,7 +134,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global comWorld 14ca2f798 HighGlobal ComPrimaryLight * (8)
 // ptradd PTRADD 14ca2f798 -1 160
 
-ComPrimaryLight * __cdecl Com_GetPrimaryLight(uint param_1)
+ComPrimaryLight * __cdecl Com_GetPrimaryLight(uint primaryLightIndex)
 
 {
   if (comWorld.isInUse == 0) {
@@ -142,7 +142,7 @@ ComPrimaryLight * __cdecl Com_GetPrimaryLight(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x31,
                        ASSERT_TYPE_ASSERT,"(comWorld.isInUse)","%s");
   }
-  if (comWorld.primaryLightCount <= param_1) {
+  if (comWorld.primaryLightCount <= primaryLightIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x32,
                        ASSERT_TYPE_ASSERT,
@@ -150,7 +150,7 @@ ComPrimaryLight * __cdecl Com_GetPrimaryLight(uint param_1)
                        "primaryLightIndex doesn\'t index comWorld.primaryLightCount\n\t%i not in [0, %i)"
                       );
   }
-  return comWorld.primaryLights + param_1;
+  return comWorld.primaryLights + primaryLightIndex;
 }
 
 
@@ -171,10 +171,10 @@ ComPrimaryLight * __cdecl Com_GetPrimaryLight(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Spawn_info_volume(gentity_s *param_1)
+void __cdecl G_Spawn_info_volume(gentity_s *self)
 
 {
-  G_Spawn_info_volume_internal(param_1,"info_volume",ET_FIRST);
+  G_Spawn_info_volume_internal(self,"info_volume",ET_FIRST);
   return;
 }
 
@@ -196,10 +196,10 @@ void __cdecl G_Spawn_info_volume(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Spawn_info_volume_grapple(gentity_s *param_1)
+void __cdecl G_Spawn_info_volume_grapple(gentity_s *self)
 
 {
-  G_Spawn_info_volume_internal(param_1,"info_volume_grapple",ET_INFO_VOLUME_GRAPPLE);
+  G_Spawn_info_volume_internal(self,"info_volume_grapple",ET_INFO_VOLUME_GRAPPLE);
   return;
 }
 
@@ -221,11 +221,11 @@ void __cdecl G_Spawn_info_volume_grapple(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Spawn_info_notnull(gentity_s *param_1)
+void __cdecl G_Spawn_info_notnull(gentity_s *self)
 
 {
   Sys_ProfBeginNamedEvent(0xffff0000,"G_Spawn_info_notnull");
-  G_SetOrigin(param_1,&(param_1->r).currentOrigin,true,true);
+  G_SetOrigin(self,&(self->r).currentOrigin,true,true);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -248,16 +248,16 @@ void __cdecl G_Spawn_info_notnull(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Spawn_sound_blend(gentity_s *param_1)
+void __cdecl G_Spawn_sound_blend(gentity_s *self)
 
 {
-  (param_1->s).eType = ET_SOUND;
-  (param_1->s).lerp.u.anonymous.data[0] = 0;
-  *(undefined4 *)&(param_1->s).lerp.pos = 0;
-  *(undefined4 *)&(param_1->s).lerp.apos = 0;
-  *(undefined8 *)((longlong)&(param_1->s).lerp.u + 4) = 0;
-  *(undefined8 *)((longlong)&(param_1->s).lerp.u + 0xc) = 0;
-  SV_LinkEntity(param_1);
+  (self->s).eType = ET_SOUND;
+  (self->s).lerp.u.anonymous.data[0] = 0;
+  *(undefined4 *)&(self->s).lerp.pos = 0;
+  *(undefined4 *)&(self->s).lerp.apos = 0;
+  *(undefined8 *)((longlong)&(self->s).lerp.u + 4) = 0;
+  *(undefined8 *)((longlong)&(self->s).lerp.u + 0xc) = 0;
+  SV_LinkEntity(self);
   return;
 }
 
@@ -279,16 +279,16 @@ void __cdecl G_Spawn_sound_blend(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Spawn_sound_transient_soundbanks(gentity_s *param_1)
+void __cdecl G_Spawn_sound_transient_soundbanks(gentity_s *self)
 
 {
-  (param_1->s).lerp.u.anonymous.data[0] = 3;
-  (param_1->s).eType = ET_SOUND;
-  *(undefined4 *)&(param_1->s).lerp.pos = 0;
-  *(undefined4 *)&(param_1->s).lerp.apos = 0;
-  *(undefined8 *)((longlong)&(param_1->s).lerp.u + 4) = 0;
-  *(undefined8 *)((longlong)&(param_1->s).lerp.u + 0xc) = 0;
-  SV_LinkEntity(param_1);
+  (self->s).lerp.u.anonymous.data[0] = 3;
+  (self->s).eType = ET_SOUND;
+  *(undefined4 *)&(self->s).lerp.pos = 0;
+  *(undefined4 *)&(self->s).lerp.apos = 0;
+  *(undefined8 *)((longlong)&(self->s).lerp.u + 4) = 0;
+  *(undefined8 *)((longlong)&(self->s).lerp.u + 0xc) = 0;
+  SV_LinkEntity(self);
   return;
 }
 
@@ -312,7 +312,7 @@ void __cdecl G_Spawn_sound_transient_soundbanks(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_FreeEntity(gentity_s *param_1)
+void __cdecl G_FreeEntity(gentity_s *ent)
 
 {
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
@@ -322,7 +322,7 @@ void __cdecl G_FreeEntity(gentity_s *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000140cdb08c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,param_1);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,ent);
   return;
 }
 
@@ -356,14 +356,14 @@ void __cdecl G_FreeEntity(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Spawn_reflection_probe(gentity_s *param_1)
+void __cdecl G_Spawn_reflection_probe(gentity_s *self)
 
 {
   int iVar1;
   uint local_res10 [6];
   
-  *(undefined8 *)(param_1->flags).m_flags = 0;
-  G_ScrMover_InitScriptMover(param_1);
+  *(undefined8 *)(self->flags).m_flags = 0;
+  G_ScrMover_InitScriptMover(self);
   if (level.spawnVar.spawnVarsValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",0xce,
@@ -371,15 +371,15 @@ void __cdecl G_Spawn_reflection_probe(gentity_s *param_1)
   }
   iVar1 = G_SpawnInt(0x200,"0",(int *)local_res10);
   if (iVar1 == 0) {
-    G_FreeEntity(param_1);
+    G_FreeEntity(self);
     return;
   }
-  (param_1->s).eType = ET_SCRIPTMOVER;
-  (param_1->s).un.scriptMoverType = 3;
-  param_1->handler = '\b';
+  (self->s).eType = ET_SCRIPTMOVER;
+  (self->s).un.scriptMoverType = 3;
+  self->handler = '\b';
   if ((-1 < (int)local_res10[0]) && (local_res10[0] < 0x10000)) {
-    (param_1->s).staticState.turret.carrierEntNum = local_res10[0] & 0xffff;
-    SV_LinkEntity(param_1);
+    (self->s).staticState.turret.carrierEntNum = local_res10[0] & 0xffff;
+    SV_LinkEntity(self);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -392,7 +392,7 @@ void __cdecl G_Spawn_reflection_probe(gentity_s *param_1)
 
 void __cdecl
 LerpEntityStatePrimaryLightPack
-          (LerpEntityStatePrimaryLightUnpacked *param_1,LerpEntityStatePrimaryLightPacked *param_2)
+          (LerpEntityStatePrimaryLightUnpacked *in,LerpEntityStatePrimaryLightPacked *out)
 
 {
   int iVar1;
@@ -403,10 +403,10 @@ LerpEntityStatePrimaryLightPack
   float fVar6;
   
   fVar6 = 255.0;
-  fVar5 = I_fclamp(param_1->cosHalfFovInner * 255.0 + 0.5,0.0,255.0);
-  fVar6 = I_fclamp(fVar6 * param_1->cosHalfFovOuter + 0.5,0.0,fVar6);
-  iVar1 = *(int *)((longlong)&param_1->colorLinearSrgb + 4);
-  uVar4 = (int)(*(int *)&param_1->colorLinearSrgb * 2 ^ 0x80003fffU) >> 0xe;
+  fVar5 = I_fclamp(in->cosHalfFovInner * 255.0 + 0.5,0.0,255.0);
+  fVar6 = I_fclamp(fVar6 * in->cosHalfFovOuter + 0.5,0.0,fVar6);
+  iVar1 = *(int *)((longlong)&in->colorLinearSrgb + 4);
+  uVar4 = (int)(*(int *)&in->colorLinearSrgb * 2 ^ 0x80003fffU) >> 0xe;
   if (0x3fff < (int)uVar4) {
     uVar4 = 0x3fff;
   }
@@ -421,10 +421,10 @@ LerpEntityStatePrimaryLightPack
   if ((int)uVar4 < -0x4000) {
     uVar4 = 0;
   }
-  param_2->packedColorRG =
+  out->packedColorRG =
        ((uVar3 ^ uVar2) & 0x3fff ^ uVar2) << 0x10 | uVar4 & 0x3fff |
-       *(int *)&param_1->colorLinearSrgb >> 0x10 & 0xc000U;
-  iVar1 = *(int *)((longlong)&param_1->colorLinearSrgb + 8);
+       *(int *)&in->colorLinearSrgb >> 0x10 & 0xc000U;
+  iVar1 = *(int *)((longlong)&in->colorLinearSrgb + 8);
   uVar4 = (int)(iVar1 * 2 ^ 0x80003fffU) >> 0xe;
   if (0x3fff < (int)uVar4) {
     uVar4 = 0x3fff;
@@ -432,12 +432,12 @@ LerpEntityStatePrimaryLightPack
   if ((int)uVar4 < -0x4000) {
     uVar4 = 0;
   }
-  param_2->packedColorB_Fov =
+  out->packedColorB_Fov =
        (((int)fVar6 & 0xffU) << 8 | (int)fVar5 & 0xffU) << 0x10 | iVar1 >> 0x10 & 0xc000U |
        uVar4 & 0x3fff;
-  param_2->radius = param_1->radius;
-  param_2->intensity = param_1->intensity;
-  param_2->uvIntensity = param_1->uvIntensity;
+  out->radius = in->radius;
+  out->intensity = in->intensity;
+  out->uvIntensity = in->uvIntensity;
   return;
 }
 
@@ -446,14 +446,14 @@ LerpEntityStatePrimaryLightPack
 
 void __cdecl
 LerpEntityStatePrimaryLightUnpack
-          (LerpEntityStatePrimaryLightPacked *param_1,LerpEntityStatePrimaryLightUnpacked *param_2)
+          (LerpEntityStatePrimaryLightPacked *in,LerpEntityStatePrimaryLightUnpacked *out)
 
 {
   ushort uVar1;
   float fVar2;
   float fVar3;
   
-  uVar1 = (ushort)param_1->packedColorRG;
+  uVar1 = (ushort)in->packedColorRG;
   fVar3 = 0.0;
   if (uVar1 == 0) {
     fVar2 = 0.0;
@@ -462,8 +462,8 @@ LerpEntityStatePrimaryLightUnpack
     fVar2 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^ 0x80000001)
                     >> 1 | (uVar1 & 0xffff8000) << 0x10);
   }
-  (param_2->colorLinearSrgb).v[0] = fVar2;
-  uVar1 = *(ushort *)((longlong)&param_1->packedColorRG + 2);
+  (out->colorLinearSrgb).v[0] = fVar2;
+  uVar1 = *(ushort *)((longlong)&in->packedColorRG + 2);
   if (uVar1 == 0) {
     fVar2 = 0.0;
   }
@@ -471,20 +471,18 @@ LerpEntityStatePrimaryLightUnpack
     fVar2 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^ 0x80000001)
                     >> 1 | (uVar1 & 0xffff8000) << 0x10);
   }
-  (param_2->colorLinearSrgb).v[1] = fVar2;
-  uVar1 = (ushort)param_1->packedColorB_Fov;
+  (out->colorLinearSrgb).v[1] = fVar2;
+  uVar1 = (ushort)in->packedColorB_Fov;
   if (uVar1 != 0) {
     fVar3 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^ 0x80000001)
                     >> 1 | (uVar1 & 0xffff8000) << 0x10);
   }
-  (param_2->colorLinearSrgb).v[2] = fVar3;
-  param_2->cosHalfFovInner =
-       (float)*(byte *)((longlong)&param_1->packedColorB_Fov + 2) * 0.003921569;
-  param_2->cosHalfFovOuter =
-       (float)*(byte *)((longlong)&param_1->packedColorB_Fov + 3) * 0.003921569;
-  param_2->radius = param_1->radius;
-  param_2->intensity = param_1->intensity;
-  param_2->uvIntensity = param_1->uvIntensity;
+  (out->colorLinearSrgb).v[2] = fVar3;
+  out->cosHalfFovInner = (float)*(byte *)((longlong)&in->packedColorB_Fov + 2) * 0.003921569;
+  out->cosHalfFovOuter = (float)*(byte *)((longlong)&in->packedColorB_Fov + 3) * 0.003921569;
+  out->radius = in->radius;
+  out->intensity = in->intensity;
+  out->uvIntensity = in->uvIntensity;
   return;
 }
 
@@ -522,24 +520,24 @@ LerpEntityStatePrimaryLightUnpack
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Spawn_light(gentity_s *param_1)
+void __cdecl G_Spawn_light(gentity_s *self)
 
 {
   bool bVar1;
   int iVar2;
   ComPrimaryLight *pCVar3;
   uint uVar4;
-  char *pcVar5;
-  vec3_t *pvVar6;
-  uint uVar7;
-  float fVar8;
-  float fVar9;
+  char *fmt;
+  vec3_t *origin;
+  uint uVar5;
+  float fVar6;
+  float fVar7;
+  float max;
+  int iVar8;
+  int iVar9;
   float fVar10;
-  int iVar11;
-  int iVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
+  float fVar11;
+  float fVar12;
   undefined1 auStackY_128 [32];
   uint local_d8;
   int local_d4;
@@ -567,13 +565,13 @@ LAB_140cdc4fb:
       }
       if ((int)local_d8 < (int)comWorld.primaryLightCount) {
         pCVar3 = Com_GetPrimaryLight(local_d8);
-        pvVar6 = &pCVar3->origin;
-        bVar1 = VecNCompareCustomEpsilon(pvVar6->v,(param_1->r).currentOrigin.v,1.0,3);
+        origin = &pCVar3->origin;
+        bVar1 = VecNCompareCustomEpsilon(origin->v,(self->r).currentOrigin.v,1.0,3);
         if (!bVar1) {
-          local_d8 = Com_FindClosestPrimaryLight(&(param_1->r).currentOrigin);
+          local_d8 = Com_FindClosestPrimaryLight(&(self->r).currentOrigin);
           pCVar3 = Com_GetPrimaryLight(local_d8);
-          pvVar6 = &pCVar3->origin;
-          bVar1 = VecNCompareCustomEpsilon(pvVar6->v,(param_1->r).currentOrigin.v,1.0,3);
+          origin = &pCVar3->origin;
+          bVar1 = VecNCompareCustomEpsilon(origin->v,(self->r).currentOrigin.v,1.0,3);
           if (!bVar1) {
             Com_PrintError(1,
                            "No primary light was found at (%.0f %.0f %.0f).  You may have added, deleted, or moved a primary light since the last full map compile.  You should recompile the map before using MyMapEnts to avoid issues with primary lights.\n"
@@ -593,7 +591,7 @@ LAB_140cdc4fb:
                              "(primaryLightIndex >= static_cast<int>( comWorld.firstScriptablePrimaryLight ) && primaryLightIndex < static_cast<int>( comWorld.primaryLightCount ))"
                              ,"%s");
         }
-        (param_1->s).staticState.turret.xmodel = local_d8 - comWorld.firstScriptablePrimaryLight;
+        (self->s).staticState.turret.xmodel = local_d8 - comWorld.firstScriptablePrimaryLight;
         if ((comWorld.firstScriptablePrimaryLight == 0) ||
            (comWorld.scriptablePrimaryLightCount == 0)) {
                     /* WARNING: Subroutine does not return */
@@ -609,91 +607,91 @@ LAB_140cdc4fb:
                              "( primaryLightIndex ) >= ( static_cast<int>( comWorld.firstScriptablePrimaryLight ) )"
                              ,"%s >= %s\n\t%i, %i");
         }
-        if (local_d8 <= (param_1->s).staticState.turret.xmodel) {
+        if (local_d8 <= (self->s).staticState.turret.xmodel) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",0x1a1,
                              ASSERT_TYPE_ASSERT,
                              "( self->s.staticState.primaryLight.offset ) < ( static_cast<uint>( primaryLightIndex ) )"
                              ,"%s < %s\n\t%i, %i");
         }
-        if ((param_1->s).staticState.turret.xmodel < 0x400) {
-          fVar10 = 255.0;
-          fVar9 = pCVar3->cosHalfFovOuter;
+        if ((self->s).staticState.turret.xmodel < 0x400) {
+          max = 255.0;
+          fVar7 = pCVar3->cosHalfFovOuter;
           iVar2 = *(int *)&pCVar3->colorLinearSrgb;
-          iVar11 = *(int *)((longlong)&pCVar3->colorLinearSrgb + 4);
-          iVar12 = *(int *)((longlong)&pCVar3->colorLinearSrgb + 8);
-          fVar13 = pCVar3->radius;
-          fVar14 = pCVar3->intensity;
-          fVar15 = ABS(pCVar3->uvIntensity);
-          fVar8 = I_fclamp(pCVar3->cosHalfFovInner * 255.0 + 0.5,0.0,255.0);
-          fVar9 = I_fclamp(fVar10 * fVar9 + 0.5,0.0,fVar10);
-          uVar7 = (int)(iVar2 * 2 ^ 0x80003fffU) >> 0xe;
-          if (0x3fff < (int)uVar7) {
-            uVar7 = 0x3fff;
+          iVar8 = *(int *)((longlong)&pCVar3->colorLinearSrgb + 4);
+          iVar9 = *(int *)((longlong)&pCVar3->colorLinearSrgb + 8);
+          fVar10 = pCVar3->radius;
+          fVar11 = pCVar3->intensity;
+          fVar12 = ABS(pCVar3->uvIntensity);
+          fVar6 = I_fclamp(pCVar3->cosHalfFovInner * 255.0 + 0.5,0.0,255.0);
+          fVar7 = I_fclamp(max * fVar7 + 0.5,0.0,max);
+          uVar5 = (int)(iVar2 * 2 ^ 0x80003fffU) >> 0xe;
+          if (0x3fff < (int)uVar5) {
+            uVar5 = 0x3fff;
           }
-          uVar4 = (int)(iVar11 * 2 ^ 0x80003fffU) >> 0xe;
+          uVar4 = (int)(iVar8 * 2 ^ 0x80003fffU) >> 0xe;
           if (0x3fff < (int)uVar4) {
             uVar4 = 0x3fff;
           }
           if ((int)uVar4 < -0x4000) {
             uVar4 = 0;
           }
-          if ((int)uVar7 < -0x4000) {
-            uVar7 = 0;
+          if ((int)uVar5 < -0x4000) {
+            uVar5 = 0;
           }
-          (param_1->s).lerp.u.primaryLight.packedColorRG =
-               ((uVar4 ^ iVar11 >> 0x10) & 0x3fff ^ iVar11 >> 0x10) << 0x10 | uVar7 & 0x3fff |
+          (self->s).lerp.u.primaryLight.packedColorRG =
+               ((uVar4 ^ iVar8 >> 0x10) & 0x3fff ^ iVar8 >> 0x10) << 0x10 | uVar5 & 0x3fff |
                iVar2 >> 0x10 & 0xc000U;
-          uVar7 = (int)(iVar12 * 2 ^ 0x80003fffU) >> 0xe;
-          if (0x3fff < (int)uVar7) {
-            uVar7 = 0x3fff;
+          uVar5 = (int)(iVar9 * 2 ^ 0x80003fffU) >> 0xe;
+          if (0x3fff < (int)uVar5) {
+            uVar5 = 0x3fff;
           }
-          if ((int)uVar7 < -0x4000) {
-            uVar7 = 0;
+          if ((int)uVar5 < -0x4000) {
+            uVar5 = 0;
           }
-          (param_1->s).lerp.u.primaryLight.packedColorB_Fov =
-               (((int)fVar9 & 0xffU) << 8 | (int)fVar8 & 0xffU) << 0x10 | iVar12 >> 0x10 & 0xc000U |
-               uVar7 & 0x3fff;
-          (param_1->s).lerp.u.anonymous.data[4] = (int)fVar13;
-          (param_1->s).lerp.u.anonymous.data[2] = (int)fVar14;
-          (param_1->s).lerp.u.sound.transientSoundbankBits1 = (uint)fVar15;
+          (self->s).lerp.u.primaryLight.packedColorB_Fov =
+               (((int)fVar7 & 0xffU) << 8 | (int)fVar6 & 0xffU) << 0x10 | iVar9 >> 0x10 & 0xc000U |
+               uVar5 & 0x3fff;
+          (self->s).lerp.u.anonymous.data[4] = (int)fVar10;
+          (self->s).lerp.u.anonymous.data[2] = (int)fVar11;
+          (self->s).lerp.u.sound.transientSoundbankBits1 = (uint)fVar12;
           local_c8.v[0] = -(pCVar3->dir).v[0];
           local_c8.v[1] = -(pCVar3->dir).v[1];
           local_c8.v[2] = -(pCVar3->dir).v[2];
-          local_d4 = iVar12;
+          local_d4 = iVar9;
           vectoangles(&local_c8,&local_b8);
-          G_SetOriginAndAngle(param_1,pvVar6,&local_b8,true,true);
-          fVar9 = pCVar3->radius;
-          *(undefined8 *)&(param_1->r).box.midPoint = 0;
-          (param_1->r).box.midPoint.v[2] = 0.0;
-          (param_1->r).box.halfSize.v[0] = fVar9;
-          (param_1->r).box.halfSize.v[1] = fVar9;
-          (param_1->r).box.halfSize.v[2] = fVar9;
-          (param_1->s).eType = ET_PRIMARY_LIGHT;
-          param_1->handler = '\x17';
-          SV_LinkEntity(param_1);
-          *(undefined8 *)(param_1->flags).m_flags = 0;
-          (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x200;
+          G_SetOriginAndAngle(self,origin,&local_b8,true,true);
+          fVar7 = pCVar3->radius;
+          *(undefined8 *)&(self->r).box.midPoint = 0;
+          (self->r).box.midPoint.v[2] = 0.0;
+          (self->r).box.halfSize.v[0] = fVar7;
+          (self->r).box.halfSize.v[1] = fVar7;
+          (self->r).box.halfSize.v[2] = fVar7;
+          (self->s).eType = ET_PRIMARY_LIGHT;
+          self->handler = '\x17';
+          SV_LinkEntity(self);
+          *(undefined8 *)(self->flags).m_flags = 0;
+          (self->flags).m_flags[0] = (self->flags).m_flags[0] | 0x200;
           goto LAB_140cdc4bf;
         }
         Com_PrintError(1,"Too many scriptable primary lights. Limited to %i\n");
         goto LAB_140cdc4b7;
       }
-      pcVar5 = "Scriptable primary light added since last compile.  Ignoring light entity\n";
+      fmt = "Scriptable primary light added since last compile.  Ignoring light entity\n";
     }
     else {
       if ((local_d0[0] & 0x10) == 0) {
         if ((char)local_d0[0] < '\0') goto LAB_140cdc4b7;
         goto LAB_140cdc4fb;
       }
-      pcVar5 = 
+      fmt = 
       "GSC scripted primary light also flagged as used by the Scriptables system - this is not allowed\n"
       ;
     }
-    Com_PrintError(1,pcVar5);
+    Com_PrintError(1,fmt);
   }
 LAB_140cdc4b7:
-  G_FreeEntity(param_1);
+  G_FreeEntity(self);
 LAB_140cdc4bf:
   Sys_ProfEndNamedEvent();
   return;
@@ -745,7 +743,7 @@ LAB_140cdc4bf:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl G_ScriptItem_Spawn(gentity_s *param_1)
+void __cdecl G_ScriptItem_Spawn(gentity_s *mSelf)
 
 {
   byte bVar1;
@@ -757,16 +755,16 @@ void __cdecl G_ScriptItem_Spawn(gentity_s *param_1)
   uint uVar7;
   uint uVar8;
   hknpBodyId hVar9;
-  scrContext_t *psVar10;
+  scrContext_t *scrContext;
+  char *pcVar10;
   char *pcVar11;
-  char *pcVar12;
-  G_PhysicsObject *pGVar13;
+  G_PhysicsObject *pGVar12;
   undefined4 extraout_var;
-  ComErrorCode CVar14;
-  longlong lVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [16];
+  ComErrorCode uniqueErrorCode;
+  longlong lVar13;
+  float fVar14;
+  float fVar15;
+  undefined1 auVar16 [16];
   undefined1 auStackY_578 [32];
   undefined1 local_538 [8];
   vec3_t local_530;
@@ -779,37 +777,37 @@ void __cdecl G_ScriptItem_Spawn(gentity_s *param_1)
   trace_t local_4b8;
   undefined1 local_458 [1024];
   ulonglong local_58;
-  undefined1 auVar19 [64];
+  undefined1 auVar17 [64];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_578;
-  psVar10 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   Sys_ProfBeginNamedEvent(0xffff0000,"G_ScriptItem_Spawn");
-  G_ScrMover_InitScriptMover(param_1);
-  fVar17 = 0.0;
+  G_ScrMover_InitScriptMover(mSelf);
+  fVar15 = 0.0;
   local_520.v[0] = 0.0;
   local_520.v[1] = 0.0;
   local_520.v[2] = 0.0;
   local_4e0.v[0] = 0.0;
   local_4e0.v[1] = 0.0;
   local_4e0.v[2] = 0.0;
-  if (param_1 == (gentity_s *)0x0) {
+  if (mSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",0x21c,
                        ASSERT_TYPE_ASSERT,"(mSelf)","%s");
   }
   if (level.spawnVar.spawnVarsValid != false) {
-    G_Trigger_SetHintFieldsForSpawn(param_1);
-    uVar7 = param_1->spawnflags;
+    G_Trigger_SetHintFieldsForSpawn(mSelf);
+    uVar7 = mSelf->spawnflags;
 LAB_140cdb3bc:
     if (((byte)uVar7 & 0xc) == 0xc) {
-      local_530.v[0] = (param_1->r).currentOrigin.v[0];
-      local_530.v[1] = (param_1->r).currentOrigin.v[1];
-      local_530.v[2] = (param_1->r).currentOrigin.v[2];
-      G_FreeEntity(param_1);
+      local_530.v[0] = (mSelf->r).currentOrigin.v[0];
+      local_530.v[1] = (mSelf->r).currentOrigin.v[1];
+      local_530.v[2] = (mSelf->r).currentOrigin.v[2];
+      G_FreeEntity(mSelf);
       vtos(&local_530);
-      pcVar12 = va("Error spawning script_item at pos %s, it is neither touchable or usable");
-      Scr_Error(COM_ERR_2591,psVar10,pcVar12);
-      uVar7 = param_1->spawnflags;
+      pcVar11 = va("Error spawning script_item at pos %s, it is neither touchable or usable");
+      Scr_Error(COM_ERR_2591,scrContext,pcVar11);
+      uVar7 = mSelf->spawnflags;
     }
     pdVar4 = DCONST_DVARMODEFLT_player_itemUseRadius;
     if ((uVar7 & 4) == 0) {
@@ -820,78 +818,78 @@ LAB_140cdb3bc:
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMODEFLT_player_itemUseRadius);
-      (param_1->hint).useRadius = (float)(pdVar4->current).integer;
-      G_PlayerUse_SetEntityUsable(param_1,true);
-      if ((param_1->hint).hintType == 0) {
-        (param_1->hint).hintType = 1;
+      (mSelf->hint).useRadius = (float)(pdVar4->current).integer;
+      G_PlayerUse_SetEntityUsable(mSelf,true);
+      if ((mSelf->hint).hintType == 0) {
+        (mSelf->hint).hintType = 1;
       }
     }
-    (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x2000000;
+    (mSelf->flags).m_flags[0] = (mSelf->flags).m_flags[0] | 0x2000000;
     if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,param_1);
-    if ((param_1->spawnflags & 2U) == 0) {
-      if ((param_1->spawnflags & 1U) == 0) {
-        local_530.v[0] = (param_1->r).currentOrigin.v[0];
-        local_510.v[2] = (param_1->r).currentOrigin.v[2];
-        fVar17 = 1.0;
+    (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,mSelf);
+    if ((mSelf->spawnflags & 2U) == 0) {
+      if ((mSelf->spawnflags & 1U) == 0) {
+        local_530.v[0] = (mSelf->r).currentOrigin.v[0];
+        local_510.v[2] = (mSelf->r).currentOrigin.v[2];
+        fVar15 = 1.0;
         local_530.v[2] = local_510.v[2] - 4096.0;
         local_4d0._0_8_ = 0;
         local_4d0._8_8_ = 0x3f80000000000000;
-        local_530.v[1] = (param_1->r).currentOrigin.v[1];
+        local_530.v[1] = (mSelf->r).currentOrigin.v[1];
         local_4d0._16_4_ = 1.0;
         local_4d0._20_4_ = 1.0;
         local_510.v[0] = local_530.v[0];
         local_510.v[1] = local_530.v[1];
         G_Main_TraceCapsule(&local_4b8,&local_510,&local_530,(Bounds *)local_4d0,
-                            (int)(param_1->s).number,0x491);
+                            (int)(mSelf->s).number,0x491);
         if (local_4b8.startsolid != false) {
-          local_500.v[0] = (param_1->r).currentOrigin.v[0];
-          local_500.v[1] = (param_1->r).currentOrigin.v[1];
-          local_500.v[2] = (param_1->r).currentOrigin.v[2];
-          G_FreeEntity(param_1);
+          local_500.v[0] = (mSelf->r).currentOrigin.v[0];
+          local_500.v[1] = (mSelf->r).currentOrigin.v[1];
+          local_500.v[2] = (mSelf->r).currentOrigin.v[2];
+          G_FreeEntity(mSelf);
           vtos(&local_500);
-          pcVar12 = va("ERROR: script_item - at pos %s is in solid, item not created.\n");
-          Scr_Error(COM_ERR_2593,psVar10,pcVar12);
+          pcVar11 = va("ERROR: script_item - at pos %s is in solid, item not created.\n");
+          Scr_Error(COM_ERR_2593,scrContext,pcVar11);
         }
-        if (local_4b8.fraction < fVar17) {
+        if (local_4b8.fraction < fVar15) {
           uVar6 = Trace_GetEntityHitId(&local_4b8);
-          (param_1->s).groundEntityNum = uVar6;
+          (mSelf->s).groundEntityNum = uVar6;
           g_entities[(short)uVar6].flags.m_flags[0] =
                g_entities[(short)uVar6].flags.m_flags[0] | 0x200000;
           local_4f0.v[0] = (local_530.v[0] - local_510.v[0]) * local_4b8.fraction + local_510.v[0];
           local_4f0.v[1] = (local_530.v[1] - local_510.v[1]) * local_4b8.fraction + local_510.v[1];
           local_4f0.v[2] = (local_530.v[2] - local_510.v[2]) * local_4b8.fraction + local_510.v[2];
-          G_SetOrigin(param_1,&local_4f0,true,true);
+          G_SetOrigin(mSelf,&local_4f0,true,true);
         }
       }
     }
     else {
-      auVar18 = ZEXT416((uint)SQRT(local_520.v[0] * local_520.v[0] + local_520.v[1] * local_520.v[1]
+      auVar16 = ZEXT416((uint)SQRT(local_520.v[0] * local_520.v[0] + local_520.v[1] * local_520.v[1]
                                    + local_520.v[2] * local_520.v[2]));
-      auVar19 = ZEXT1664(auVar18);
-      auVar3 = vcmpss_avx(auVar18,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar18,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar16 = 1.0 / auVar3._0_4_;
-      local_530.v[0] = local_520.v[0] * fVar16;
-      local_530.v[2] = local_520.v[2] * fVar16;
-      local_530.v[1] = local_520.v[1] * fVar16;
-      G_Items_EnablePhysics(param_1);
-      pGVar13 = G_PhysicsObject_Get(param_1);
-      if (pGVar13 == (G_PhysicsObject *)0x0) {
+      auVar17 = ZEXT1664(auVar16);
+      auVar3 = vcmpss_avx(auVar16,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+      fVar14 = 1.0 / auVar3._0_4_;
+      local_530.v[0] = local_520.v[0] * fVar14;
+      local_530.v[2] = local_520.v[2] * fVar14;
+      local_530.v[1] = local_520.v[1] * fVar14;
+      G_Items_EnablePhysics(mSelf);
+      pGVar12 = G_PhysicsObject_Get(mSelf);
+      if (pGVar12 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",0x2b0,
                            ASSERT_TYPE_ASSERT,"(physObj)","%s");
       }
-      if (*(int *)((longlong)&pGVar13->_padding_ + 4) == -1) {
-        G_FreeEntity(param_1);
-        Scr_Error(COM_ERR_2592,psVar10,"failed to create physics for script item");
+      if (*(int *)((longlong)&pGVar12->_padding_ + 4) == -1) {
+        G_FreeEntity(mSelf);
+        Scr_Error(COM_ERR_2592,scrContext,"failed to create physics for script item");
       }
-      if (((int)pGVar13->_padding_ == 1) && (fVar17 < auVar19._0_4_)) {
-        uVar7 = *(uint *)((longlong)&pGVar13->_padding_ + 4);
+      if (((int)pGVar12->_padding_ == 1) && (fVar15 < auVar17._0_4_)) {
+        uVar7 = *(uint *)((longlong)&pGVar12->_padding_ + 4);
         uVar8 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar7);
         if (uVar8 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -931,45 +929,45 @@ LAB_140cdb3bc:
         }
         Physics_ApplyImpulse
                   (PHYSICS_WORLD_ID_FIRST,*(uint *)CONCAT44(extraout_var,hVar9.m_serialAndIndex),
-                   &local_4e0,&local_530,auVar19._0_4_);
+                   &local_4e0,&local_530,auVar17._0_4_);
       }
     }
-    SV_LinkEntity(param_1);
+    SV_LinkEntity(mSelf);
     Sys_ProfEndNamedEvent();
     return;
   }
-  uVar7 = Scr_GetNumParam(psVar10);
+  uVar7 = Scr_GetNumParam(scrContext);
   if ((int)uVar7 < 5) {
-    G_FreeEntity(param_1);
-    pcVar12 = 
+    G_FreeEntity(mSelf);
+    pcVar11 = 
     "Expected at least 5 arguments, USAGE: SpawnScriptItem( classname, origin, angles, spawnflags, model, optional:hintstring, optional:impulseVector, optional:impulseContactPoint )"
     ;
-    CVar14 = COM_ERR_2589;
+    uniqueErrorCode = COM_ERR_2589;
   }
   else {
     if (7 < (int)uVar7) {
-      Scr_GetVector(psVar10,7,&local_4e0);
+      Scr_GetVector(scrContext,7,&local_4e0);
     }
     if (6 < (int)uVar7) {
-      Scr_GetVector(psVar10,6,&local_520);
+      Scr_GetVector(scrContext,6,&local_520);
     }
     if (5 < (int)uVar7) {
-      VVar5 = Scr_GetType(psVar10,5);
+      VVar5 = Scr_GetType(scrContext,5);
       if (VVar5 == VAR_STRING) {
-        pcVar12 = "";
-        pcVar11 = Scr_GetString(psVar10,5);
-        if (pcVar11 == (char *)0x0) {
+        pcVar11 = "";
+        pcVar10 = Scr_GetString(scrContext,5);
+        if (pcVar10 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar15 = 0x7fffffff;
+        lVar13 = 0x7fffffff;
         do {
-          bVar1 = (pcVar11 + -0x143c190d7)[(longlong)pcVar12];
+          bVar1 = (pcVar10 + -0x143c190d7)[(longlong)pcVar11];
           uVar7 = (uint)bVar1;
-          bVar2 = *pcVar12;
-          pcVar12 = pcVar12 + 1;
-          if (lVar15 == 0) break;
+          bVar2 = *pcVar11;
+          pcVar11 = pcVar11 + 1;
+          if (lVar13 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
             uVar7 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
@@ -981,7 +979,7 @@ LAB_140cdb3bc:
             }
             if (uVar7 != uVar8) goto LAB_140cdb77a;
           }
-          lVar15 = lVar15 + -1;
+          lVar13 = lVar13 + -1;
         } while (uVar7 != 0);
         uVar7 = 0;
       }
@@ -993,7 +991,7 @@ LAB_140cdb77a:
                              ASSERT_TYPE_ASSERT,"( ms_gScriptSystem )","%s");
         }
         (**(code **)((longlong)*GScript::ms_gScriptSystem + 0x18))
-                  (GScript::ms_gScriptSystem,psVar10);
+                  (GScript::ms_gScriptSystem,scrContext);
         if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
@@ -1002,29 +1000,29 @@ LAB_140cdb77a:
         uVar7 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))
                           (GConfigStrings::ms_gConfigStrings,local_458);
         if (uVar7 == 0) {
-          G_FreeEntity(param_1);
+          G_FreeEntity(mSelf);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e29f60);
           goto LAB_140cdba2d;
         }
       }
-      (param_1->hint).hintString = uVar7;
-      (param_1->hint).ownerHintString = 0;
+      (mSelf->hint).hintString = uVar7;
+      (mSelf->hint).ownerHintString = 0;
     }
-    pcVar12 = Scr_GetString(psVar10,4);
-    if ((pcVar12 != (char *)0x0) && (*pcVar12 != '\0')) {
-      G_Utils_SetModel(param_1,pcVar12);
-      uVar7 = Scr_GetInt(psVar10,3);
-      Scr_GetVector(psVar10,2,&local_4f0);
-      Scr_GetVector(psVar10,1,&local_500);
-      G_SetOriginAndAngle(param_1,&local_500,&local_4f0,true,true);
-      param_1->spawnflags = uVar7;
+    pcVar11 = Scr_GetString(scrContext,4);
+    if ((pcVar11 != (char *)0x0) && (*pcVar11 != '\0')) {
+      G_Utils_SetModel(mSelf,pcVar11);
+      uVar7 = Scr_GetInt(scrContext,3);
+      Scr_GetVector(scrContext,2,&local_4f0);
+      Scr_GetVector(scrContext,1,&local_500);
+      G_SetOriginAndAngle(mSelf,&local_500,&local_4f0,true,true);
+      mSelf->spawnflags = uVar7;
       goto LAB_140cdb3bc;
     }
-    G_FreeEntity(param_1);
-    pcVar12 = "Error spawning script item, no model name provided";
-    CVar14 = COM_ERR_2590;
+    G_FreeEntity(mSelf);
+    pcVar11 = "Error spawning script item, no model name provided";
+    uniqueErrorCode = COM_ERR_2590;
   }
-  Scr_Error(CVar14,psVar10,pcVar12);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar11);
 LAB_140cdba2d:
   Sys_ProfEndNamedEvent();
   return;
@@ -1065,7 +1063,7 @@ LAB_140cdba2d:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SetAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
+void __cdecl G_SetAffector(gentity_s *ent,EntityStateFlagsMP flag)
 
 {
   entityType_s eVar1;
@@ -1078,7 +1076,7 @@ void __cdecl G_SetAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
   LerpEntityState *this;
   
   uVar4 = 0;
-  while (*(EntityStateFlagsMP *)((longlong)g_affectorFlags + uVar4) != param_2) {
+  while (*(EntityStateFlagsMP *)((longlong)g_affectorFlags + uVar4) != flag) {
     uVar4 = uVar4 + 4;
     if (7 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -1094,15 +1092,15 @@ void __cdecl G_SetAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
                        "%s\n\tThis function must be used in a MP-only context");
   }
   bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,0x1e);
+          ::TestFlagInternal(&(ent->s).lerp,ACTIVE,0x1e);
   if (bVar2) {
     psVar5 = ScriptContext_Server();
     Scr_Error(COM_ERR_2594,psVar5,"Cannot change a \'willNeverChange\' entity");
   }
-  eVar1 = (param_1->s).eType;
+  eVar1 = (ent->s).eType;
   if (eVar1 == ET_PLAYER) {
 LAB_140cdbe4c:
-    ppVar7 = G_GetEntityPlayerState(param_1);
+    ppVar7 = G_GetEntityPlayerState(ent);
     if (ppVar7 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",800,
@@ -1124,8 +1122,8 @@ LAB_140cdbe4c:
       psVar5 = ScriptContext_Server();
       Scr_ParamError(COM_ERR_2595,psVar5,0,"Owner entity is not a player\n");
     }
-    this = &(param_1->s).lerp;
-    (param_1->s).otherEntityNum = (pgVar6->s).number;
+    this = &(ent->s).lerp;
+    (ent->s).otherEntityNum = (pgVar6->s).number;
   }
   if (this != (LerpEntityState *)0x0) {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
@@ -1135,8 +1133,8 @@ LAB_140cdbe4c:
                          "%s\n\tThis function must be used in a MP-only context");
     }
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::SetFlagInternal(this,ACTIVE,param_2);
-    iVar3 = SV_BotRegisterEntAffecter(param_1);
+    ::SetFlagInternal(this,ACTIVE,flag);
+    iVar3 = SV_BotRegisterEntAffecter(ent);
     if (iVar3 == 0) {
       psVar5 = ScriptContext_Server();
       Scr_Error(COM_ERR_2597,psVar5,"Could not register entity as bot affecter");
@@ -1172,7 +1170,7 @@ LAB_140cdbe99:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_ClearAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
+void __cdecl G_ClearAffector(gentity_s *ent,EntityStateFlagsMP flag)
 
 {
   entityType_s eVar1;
@@ -1185,7 +1183,7 @@ void __cdecl G_ClearAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
   
   uVar6 = 0;
   uVar3 = uVar6;
-  while (*(EntityStateFlagsMP *)((longlong)g_affectorFlags + uVar3) != param_2) {
+  while (*(EntityStateFlagsMP *)((longlong)g_affectorFlags + uVar3) != flag) {
     uVar3 = uVar3 + 4;
     if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -1194,7 +1192,7 @@ void __cdecl G_ClearAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
                          "%s\n\tThe specified flag %i is not an \'affector\' flag.");
     }
   }
-  this = &(param_1->s).lerp;
+  this = &(ent->s).lerp;
   if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xbe,
@@ -1207,10 +1205,10 @@ void __cdecl G_ClearAffector(gentity_s *param_1,EntityStateFlagsMP param_2)
     psVar4 = ScriptContext_Server();
     Scr_Error(COM_ERR_2598,psVar4,"Cannot change a \'willNeverChange\' entity");
   }
-  eVar1 = (param_1->s).eType;
+  eVar1 = (ent->s).eType;
   if (eVar1 == ET_PLAYER) {
 LAB_140cdae15:
-    ppVar5 = G_GetEntityPlayerState(param_1);
+    ppVar5 = G_GetEntityPlayerState(ent);
     if (ppVar5 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_misc.cpp",0x35d,
@@ -1227,8 +1225,8 @@ LAB_140cdae15:
       }
       goto LAB_140cdae15;
     }
-    if (param_2 == JAMMING) {
-      BG_ClearJammingType(&param_1->s);
+    if (flag == JAMMING) {
+      BG_ClearJammingType(&ent->s);
     }
   }
   if (this != (LerpEntityState *)0x0) {
@@ -1239,7 +1237,7 @@ LAB_140cdae15:
                          "%s\n\tThis function must be used in a MP-only context");
     }
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(this,ACTIVE,param_2);
+    ::ClearFlagInternal(this,ACTIVE,flag);
     do {
       bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this,GameModeFlagValues::ms_mpValue,
@@ -1249,7 +1247,7 @@ LAB_140cdae15:
       }
       uVar6 = uVar6 + 4;
     } while (uVar6 < 8);
-    SV_BotUnregisterEntAffecter(param_1);
+    SV_BotUnregisterEntAffecter(ent);
     return;
   }
 LAB_140cdae62:
@@ -1278,9 +1276,9 @@ LAB_140cdae62:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_ClearAffector(gentity_s *param_1,
+G_ClearAffector(gentity_s *ent,
                GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
-               *param_2)
+               *eFlags)
 
 {
   ulonglong uVar1;
@@ -1288,12 +1286,12 @@ G_ClearAffector(gentity_s *param_1,
   uVar1 = 0;
   do {
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(&(param_1->s).lerp,GameModeFlagValues::ms_mpValue,
+    ::ClearFlagInternal(&(ent->s).lerp,GameModeFlagValues::ms_mpValue,
                         *(uint *)((longlong)g_affectorFlags + uVar1));
     uVar1 = uVar1 + 4;
   } while (uVar1 < 8);
-  BG_ClearJammingType(&param_1->s);
-  SV_BotUnregisterEntAffecter(param_1);
+  BG_ClearJammingType(&ent->s);
+  SV_BotUnregisterEntAffecter(ent);
   return;
 }
 
@@ -1303,7 +1301,7 @@ G_ClearAffector(gentity_s *param_1,
 
 bool __cdecl
 G_IsAffector(GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
-             *param_1)
+             *eFlags)
 
 {
   bool bVar1;
@@ -1312,7 +1310,7 @@ G_IsAffector(GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,Ent
   uVar2 = 0;
   do {
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(param_1,GameModeFlagValues::ms_mpValue,
+            ::TestFlagInternal(eFlags,GameModeFlagValues::ms_mpValue,
                                *(uint *)((longlong)g_affectorFlags + uVar2));
     if (bVar1) {
       return true;

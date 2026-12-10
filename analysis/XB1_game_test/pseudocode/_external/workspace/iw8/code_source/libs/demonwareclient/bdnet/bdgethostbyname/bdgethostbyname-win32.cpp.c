@@ -2,13 +2,13 @@
 
 // 143723380  run  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdgethostbyname/bdgethostbyname-win32.cpp:17)
 
-uint __thiscall bdGetHostByName::run(bdGetHostByName *this,void *param_1)
+uint __thiscall bdGetHostByName::run(bdGetHostByName *this,void *args)
 
 {
   uint uVar1;
   
   if (this->m_status == BD_LOOKUP_PENDING) {
-    uVar1 = bdPlatformSocket::getHostByName(param_1,this->m_addresses,4,this->m_handle);
+    uVar1 = bdPlatformSocket::getHostByName(args,this->m_addresses,4,this->m_handle);
     this->m_numAddresses = uVar1;
     this->m_status = (uVar1 == 0) + BD_LOOKUP_SUCCEEDED;
     return 0;

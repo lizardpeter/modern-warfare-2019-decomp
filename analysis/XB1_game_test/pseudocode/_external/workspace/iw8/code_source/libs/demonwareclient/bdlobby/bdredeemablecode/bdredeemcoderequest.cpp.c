@@ -49,12 +49,13 @@ bdRedeemCodeRequest * __thiscall bdRedeemCodeRequest::bdRedeemCodeRequest(bdRede
 // 1436F0370  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcoderequest.cpp:19)
 
 void __thiscall
-bdRedeemCodeRequest::init(bdRedeemCodeRequest *this,char *param_1,char *param_2,char *param_3)
+bdRedeemCodeRequest::init
+          (bdRedeemCodeRequest *this,char *context,char *clientTransactionId,char *code)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_context).m_buffer,param_1,0x11);
+  uVar1 = bdStrlcpy((this->m_context).m_buffer,context,0x11);
   if (0x10 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -65,8 +66,8 @@ bdRedeemCodeRequest::init(bdRedeemCodeRequest *this,char *param_1,char *param_2,
                  ,"bdStructFixedSizeString<16>::copy",0x56,
                  "bdStructFixedSizeString buffer is too small");
   }
-  bdStructFixedSizeString<25>::operator=(&this->m_clientTransactionId,param_2);
-  bdStructFixedSizeString<25>::operator=(&this->m_code,param_3);
+  bdStructFixedSizeString<25>::operator=(&this->m_clientTransactionId,clientTransactionId);
+  bdStructFixedSizeString<25>::operator=(&this->m_code,code);
   return;
 }
 
@@ -74,22 +75,22 @@ bdRedeemCodeRequest::init(bdRedeemCodeRequest *this,char *param_1,char *param_2,
 // 1436F0470  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcoderequest.cpp:26)
 
 bool __thiscall
-bdRedeemCodeRequest::serialize(bdRedeemCodeRequest *this,bdStructBufferSerializer *param_1)
+bdRedeemCodeRequest::serialize(bdRedeemCodeRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<16> *_Buf;
+  bdStructFixedSizeString<16> *value;
   bdStructFixedSizeString<25> *pbVar1;
   bool bVar2;
   void *pvVar3;
   uint uVar4;
   
-  _Buf = &this->m_context;
-  pvVar3 = memchr(_Buf,0,0x10);
+  value = &this->m_context;
+  pvVar3 = memchr(value,0,0x10);
   uVar4 = 0x10;
   if (pvVar3 != (void *)0x0) {
-    uVar4 = (int)pvVar3 - (int)_Buf;
+    uVar4 = (int)pvVar3 - (int)value;
   }
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar4);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar4);
   if (bVar2) {
     pbVar1 = &this->m_clientTransactionId;
     pvVar3 = memchr(pbVar1,0,0x19);
@@ -97,7 +98,7 @@ bdRedeemCodeRequest::serialize(bdRedeemCodeRequest *this,bdStructBufferSerialize
     if (pvVar3 != (void *)0x0) {
       uVar4 = (int)pvVar3 - (int)pbVar1;
     }
-    bVar2 = bdStructBufferSerializer::writeString(param_1,2,pbVar1->m_buffer,uVar4);
+    bVar2 = bdStructBufferSerializer::writeString(serializer,2,pbVar1->m_buffer,uVar4);
     if (bVar2) {
       pbVar1 = &this->m_code;
       pvVar3 = memchr(pbVar1,0,0x19);
@@ -105,7 +106,7 @@ bdRedeemCodeRequest::serialize(bdRedeemCodeRequest *this,bdStructBufferSerialize
       if (pvVar3 != (void *)0x0) {
         uVar4 = (int)pvVar3 - (int)pbVar1;
       }
-      bVar2 = bdStructBufferSerializer::writeString(param_1,3,pbVar1->m_buffer,uVar4);
+      bVar2 = bdStructBufferSerializer::writeString(serializer,3,pbVar1->m_buffer,uVar4);
       if (bVar2) {
         return true;
       }
@@ -118,7 +119,7 @@ bdRedeemCodeRequest::serialize(bdRedeemCodeRequest *this,bdStructBufferSerialize
 // 1436F0320  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcoderequest.cpp:35)
 
 bool __thiscall
-bdRedeemCodeRequest::deserialize(bdRedeemCodeRequest *this,bdStructBufferDeserializer *param_1)
+bdRedeemCodeRequest::deserialize(bdRedeemCodeRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

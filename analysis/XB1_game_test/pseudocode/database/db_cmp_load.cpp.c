@@ -2,46 +2,46 @@
 
 // 140489BC0  DB_CmpLoad_ResetForNewFile  (database/db_cmp_load.cpp:49)
 
-void __cdecl DB_CmpLoad_ResetForNewFile(DB_DecompressState *param_1,EncryptionInfo *param_2)
+void __cdecl DB_CmpLoad_ResetForNewFile(DB_DecompressState *state,EncryptionInfo *encryptInfo)
 
 {
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  param_1->uncompSizeLeft = 0;
-  param_1->currentUncompDataSize = 0;
-  param_1->currentUncompDataPtr = 0;
-  param_1->pendingSize = 0;
-  param_1->pendingPadding = 0;
-  if ((param_2 == (EncryptionInfo *)0x0) || ((param_2->header).isEncrypted == 0)) {
-    param_2 = (EncryptionInfo *)0x0;
+  state->uncompSizeLeft = 0;
+  state->currentUncompDataSize = 0;
+  state->currentUncompDataPtr = 0;
+  state->pendingSize = 0;
+  state->pendingPadding = 0;
+  if ((encryptInfo == (EncryptionInfo *)0x0) || ((encryptInfo->header).isEncrypted == 0)) {
+    encryptInfo = (EncryptionInfo *)0x0;
   }
-  param_1->encryptInfo = param_2;
-  (param_1->currentHeader).compressedSize = 0;
-  (param_1->currentHeader).uncompressedSize = 0;
-  (param_1->currentHeader).encryptionCTR = 0;
+  state->encryptInfo = encryptInfo;
+  (state->currentHeader).compressedSize = 0;
+  (state->currentHeader).uncompressedSize = 0;
+  (state->currentHeader).encryptionCTR = 0;
   return;
 }
 
 
 // 1404879B0  Com_sprintf_truncate<128>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<128>(char (*param_1) [128],char *param_2)
+int __cdecl Com_sprintf_truncate<128>(char (*dest) [128],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x80,0x80,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x80,0x80,fmt,local_res18);
   return iVar1;
 }
 
 
 // 140487A00  UNUSED_VAR<void_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<void_const_*>(void **param_1)
+void __cdecl UNUSED_VAR<void_const_*>(void **__formal)
 
 {
   return;
@@ -51,20 +51,19 @@ void __cdecl UNUSED_VAR<void_const_*>(void **param_1)
 // 140487FD0  DB_Block_DecompressLZ4  (database/db_cmp_load.cpp:121)
 
 int __cdecl
-DB_Block_DecompressLZ4
-          (DB_DecompressState *param_1,void *param_2,void *param_3,uint param_4,uint param_5)
+DB_Block_DecompressLZ4(DB_DecompressState *state,void *in,void *out,uint inSize,uint outSize)
 
 {
   int iVar1;
   
-  iVar1 = LZ4_decompress_fast(param_2,param_3,param_5);
+  iVar1 = LZ4_decompress_fast(in,out,outSize);
   if (-1 >= iVar1) {
     Com_PrintError(10,"DB_Block_DecompressLZ4: Error decompressing data.\n");
     Com_PrintError(10,"\tin      = 0x%p\n");
     Com_PrintError(10,"\tout     = 0x%p\n");
     Com_PrintError(10,"\tinSize  = %u\n");
     Com_PrintError(10,"\toutSize = %u\n");
-    DB_CmpLoad_DumpState(param_1);
+    DB_CmpLoad_DumpState(state);
   }
   return (uint)(-1 < iVar1);
 }
@@ -73,16 +72,15 @@ DB_Block_DecompressLZ4
 // 1404880C0  DB_Block_DecompressNone  (database/db_cmp_load.cpp:141)
 
 int __cdecl
-DB_Block_DecompressNone
-          (DB_DecompressState *param_1,void *param_2,void *param_3,uint param_4,uint param_5)
+DB_Block_DecompressNone(DB_DecompressState *__formal,void *in,void *out,uint inSize,uint outSize)
 
 {
-  if (param_5 < param_4) {
+  if (outSize < inSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(inSize <= outSize)","%s");
   }
-  memcpy(param_3,param_2,(ulonglong)param_4);
+  memcpy(out,in,(ulonglong)inSize);
   return 1;
 }
 
@@ -93,8 +91,7 @@ DB_Block_DecompressNone
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-DB_Block_DecompressXB3Zlib
-          (DB_DecompressState *param_1,void *param_2,void *param_3,uint param_4,uint param_5)
+DB_Block_DecompressXB3Zlib(DB_DecompressState *state,void *in,void *out,uint inSize,uint outSize)
 
 {
   uint uVar1;
@@ -103,8 +100,8 @@ DB_Block_DecompressXB3Zlib
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 != (DB_DecompressState *)0x0) {
-    uVar1 = XB3_HwZlib_Decompress(param_2,(ulonglong)param_4,param_3);
+  if (state != (DB_DecompressState *)0x0) {
+    uVar1 = XB3_HwZlib_Decompress(in,(ulonglong)inSize,out);
     if (uVar1 != 0) {
       Com_PrintError(10,"DB_Block_DecompressXB3Zlib: Error decompressing data.\n");
       Com_PrintError(10,"\tin                 = 0x%p\n");
@@ -112,7 +109,7 @@ DB_Block_DecompressXB3Zlib
       Com_PrintError(10,"\tinSize             = %u\n");
       Com_PrintError(10,"\toutSize            = %u\n");
       Com_PrintError(10,"\tdmaErrorCode       = 0x%08x\n");
-      DB_CmpLoad_DumpState(param_1);
+      DB_CmpLoad_DumpState(state);
       Com_sprintf_truncate<128>(&local_b8,"DB_Block_DecompressXB3Zlib::Error %u, In: %u, Out: %u\n")
       ;
       DLog_RecordErrorEvent(DLOG_ERROR_CODE_SYS_ERROR,local_b8,(char *)0x0);
@@ -127,7 +124,7 @@ DB_Block_DecompressXB3Zlib
 
 // 1404879F0  NOWARN_UNUSED_VARIABLE<EncryptionInfo_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<EncryptionInfo_const_*>(EncryptionInfo **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<EncryptionInfo_const_*>(EncryptionInfo **__formal)
 
 {
   return;
@@ -136,78 +133,78 @@ void __cdecl NOWARN_UNUSED_VARIABLE<EncryptionInfo_const_*>(EncryptionInfo **par
 
 // 140487B00  DB_Block_CopyFromStreamIn  (database/db_cmp_load.cpp:235)
 
-void __cdecl DB_Block_CopyFromStreamIn(DB_ReadStream *param_1,char *param_2,uint param_3)
+void __cdecl DB_Block_CopyFromStreamIn(DB_ReadStream *stream,char *dest,uint bytes)
 
 {
   ulonglong _Size;
   
-  _Size = (ulonglong)param_3;
-  if (param_1->avail_in < _Size) {
+  _Size = (ulonglong)bytes;
+  if (stream->avail_in < _Size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0xec,
                        ASSERT_TYPE_ASSERT,"(stream->avail_in >= bytes)","%s");
   }
   ProfLoad_DB_Begin("DB_Block-memcpy1");
-  memcpy(param_2,param_1->next_in,_Size);
+  memcpy(dest,stream->next_in,_Size);
   ProfLoad_DB_End();
-  param_1->avail_in = param_1->avail_in - _Size;
-  param_1->next_in = param_1->next_in + _Size;
-  param_1->total_in = param_1->total_in + _Size;
+  stream->avail_in = stream->avail_in - _Size;
+  stream->next_in = stream->next_in + _Size;
+  stream->total_in = stream->total_in + _Size;
   return;
 }
 
 
 // 140488780  DB_Block_ReadData  (database/db_cmp_load.cpp:267)
 
-char * __cdecl DB_Block_ReadData(DB_DecompressState *param_1,DB_ReadStream *param_2,uint param_3)
+char * __cdecl DB_Block_ReadData(DB_DecompressState *state,DB_ReadStream *stream,uint bytes)
 
 {
   uint uVar1;
   uchar *puVar2;
   ulonglong uVar3;
   uint uVar4;
-  ulonglong uVar5;
-  uint uVar6;
+  ulonglong val;
+  uint uVar5;
   
-  uVar3 = (ulonglong)param_3;
-  if (0x24800 < param_3) {
+  uVar3 = (ulonglong)bytes;
+  if (0x24800 < bytes) {
     Com_PrintError(10,"DB_Block_ReadData: Error decompressing data.\n");
     Com_PrintError(10,"\tbytes                              = %u\n");
     Com_PrintError(10,"\tMAX_PENDING_COMPRESSION_BLOCK_SIZE = %u\n");
-    DB_CmpLoad_DumpState(param_1);
+    DB_CmpLoad_DumpState(state);
     return (char *)0x0;
   }
-  if (param_1->pendingSize != 0) {
-    if (param_3 <= param_1->pendingSize) {
+  if (state->pendingSize != 0) {
+    if (bytes <= state->pendingSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x11c,
                          ASSERT_TYPE_ASSERT,"(state->pendingSize < bytes)","%s");
     }
-    uVar6 = param_3 - param_1->pendingSize;
-    if ((ulonglong)uVar6 <= param_2->avail_in) {
-      DB_Block_CopyFromStreamIn(param_2,param_1->pendingData + param_1->pendingSize,uVar6);
-      param_1->pendingSize = 0;
-      return param_1->pendingData;
+    uVar5 = bytes - state->pendingSize;
+    if ((ulonglong)uVar5 <= stream->avail_in) {
+      DB_Block_CopyFromStreamIn(stream,state->pendingData + state->pendingSize,uVar5);
+      state->pendingSize = 0;
+      return state->pendingData;
     }
   }
-  uVar5 = param_2->avail_in;
-  if (uVar3 <= uVar5) {
-    puVar2 = param_2->next_in;
-    uVar5 = uVar5 - uVar3;
-    param_2->total_in = param_2->total_in + uVar3;
-    param_2->avail_in = uVar5;
-    param_2->next_in = puVar2 + uVar3;
+  val = stream->avail_in;
+  if (uVar3 <= val) {
+    puVar2 = stream->next_in;
+    val = val - uVar3;
+    stream->total_in = stream->total_in + uVar3;
+    stream->avail_in = val;
+    stream->next_in = puVar2 + uVar3;
     if (puVar2 != (uchar *)0x0) {
       return (char *)puVar2;
     }
   }
-  uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uVar5);
-  if (param_1->pendingSize + uVar6 <= param_3) {
-    uVar1 = param_1->pendingSize;
-    uVar4 = uVar1 + uVar6;
-    param_1->pendingSize = uVar4;
+  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(val);
+  if (state->pendingSize + uVar5 <= bytes) {
+    uVar1 = state->pendingSize;
+    uVar4 = uVar1 + uVar5;
+    state->pendingSize = uVar4;
     if (uVar4 < 0x24801) {
-      DB_Block_CopyFromStreamIn(param_2,param_1->pendingData + uVar1,uVar6);
+      DB_Block_CopyFromStreamIn(stream,state->pendingData + uVar1,uVar5);
       return (char *)0x0;
     }
                     /* WARNING: Subroutine does not return */
@@ -227,7 +224,7 @@ char * __cdecl DB_Block_ReadData(DB_DecompressState *param_1,DB_ReadStream *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl DB_Block_NewFile(DB_DecompressState *param_1,DB_ReadStream *param_2)
+int __cdecl DB_Block_NewFile(DB_DecompressState *state,DB_ReadStream *stream)
 
 {
   byte bVar1;
@@ -239,53 +236,53 @@ int __cdecl DB_Block_NewFile(DB_DecompressState *param_1,DB_ReadStream *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x143,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_2 == (DB_ReadStream *)0x0) {
+  if (stream == (DB_ReadStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (((ulonglong)param_2->next_in & 3) != 0) {
+  if (((ulonglong)stream->next_in & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x145,
                        ASSERT_TYPE_ASSERT,
                        "(( reinterpret_cast<size_t>( stream->next_in ) & 0x03 ) == 0)","%s");
   }
-  if (param_1->currentUncompDataPtr != param_1->currentUncompDataSize) {
+  if (state->currentUncompDataPtr != state->currentUncompDataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x147,
                        ASSERT_TYPE_ASSERT,
                        "(state->currentUncompDataPtr == state->currentUncompDataSize)","%s");
   }
-  if (param_1->uncompSizeLeft != 0) {
+  if (state->uncompSizeLeft != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"(state->uncompSizeLeft == 0)","%s");
   }
-  if (param_1->pendingPadding != 0) {
+  if (state->pendingPadding != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(state->pendingPadding == 0)","%s");
   }
-  if ((param_1->currentHeader).compressedSize != 0) {
+  if ((state->currentHeader).compressedSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(state->currentHeader.compressedSize == 0)","%s");
   }
-  if ((param_1->currentHeader).uncompressedSize != 0) {
+  if ((state->currentHeader).uncompressedSize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(state->currentHeader.uncompressedSize == 0)","%s");
   }
-  puVar2 = (uint *)DB_Block_ReadData(param_1,param_2,8);
+  puVar2 = (uint *)DB_Block_ReadData(state,stream,8);
   if (puVar2 == (uint *)0x0) {
     return 0;
   }
-  param_1->uncompSizeLeft = (ulonglong)*puVar2;
+  state->uncompSizeLeft = (ulonglong)*puVar2;
   if (0x20000 < (puVar2[1] & 0xffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x15f,
@@ -311,7 +308,7 @@ LAB_1404885bb:
       pcVar3 = DB_Block_DecompressXB3Zlib;
     }
   }
-  param_1->decompressionFunc = pcVar3;
+  state->decompressionFunc = pcVar3;
 LAB_1404885df:
   local_28.compType = '\x02';
   local_28.zlibLevel = '\0';
@@ -334,34 +331,35 @@ LAB_1404885df:
 
 int __cdecl
 DB_Block_DecompressData
-          (DB_DecompressState *param_1,void *param_2,void *param_3,uint param_4,uint param_5)
+          (DB_DecompressState *state,void *compBuffer,void *destBuffer,uint compressedSize,
+          uint destSize)
 
 {
   int iVar1;
   
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (compBuffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(compBuffer)","%s");
   }
-  if (param_3 == (void *)0x0) {
+  if (destBuffer == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(destBuffer)","%s");
   }
   ProfLoad_DB_Begin("Block decompression func");
-  if (param_1->decompressionFunc ==
+  if (state->decompressionFunc ==
       (_func___cdecl_int_DB_DecompressState_ptr_void_ptr_void_ptr_uint_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1ba,
                        ASSERT_TYPE_ASSERT,"(state->decompressionFunc)","%s");
   }
-  iVar1 = (*param_1->decompressionFunc)(param_1,param_2,param_3,param_4,param_5);
+  iVar1 = (*state->decompressionFunc)(state,compBuffer,destBuffer,compressedSize,destSize);
   if (iVar1 != 0) {
     ProfLoad_DB_End();
   }
@@ -371,7 +369,7 @@ DB_Block_DecompressData
     Com_PrintError(10,"\tdestBuffer        = 0x%p\n");
     Com_PrintError(10,"\tcompressedSize    = %u\n");
     Com_PrintError(10,"\tdestSize          = %u\n");
-    DB_CmpLoad_DumpState(param_1);
+    DB_CmpLoad_DumpState(state);
   }
   return (uint)(iVar1 != 0);
 }
@@ -379,77 +377,77 @@ DB_Block_DecompressData
 
 // 140487A10  DB_Block_AdvanceOutputAmount  (database/db_cmp_load.cpp:470)
 
-void __cdecl DB_Block_AdvanceOutputAmount(DB_DecompressState *param_1,uint param_2)
+void __cdecl DB_Block_AdvanceOutputAmount(DB_DecompressState *state,uint amount)
 
 {
   ulong64 *puVar1;
   uchar **ppuVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)param_2;
-  if (param_1 == (DB_DecompressState *)0x0) {
+  uVar3 = (ulonglong)amount;
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  puVar1 = &(param_1->stream).avail_out;
+  puVar1 = &(state->stream).avail_out;
   *puVar1 = *puVar1 - uVar3;
-  ppuVar2 = &(param_1->stream).next_out;
+  ppuVar2 = &(state->stream).next_out;
   *ppuVar2 = *ppuVar2 + uVar3;
-  puVar1 = &(param_1->stream).total_out;
+  puVar1 = &(state->stream).total_out;
   *puVar1 = *puVar1 + uVar3;
-  if (param_1->uncompSizeLeft < uVar3) {
+  if (state->uncompSizeLeft < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(state->uncompSizeLeft >= amount)","%s");
   }
-  param_1->uncompSizeLeft = param_1->uncompSizeLeft - uVar3;
+  state->uncompSizeLeft = state->uncompSizeLeft - uVar3;
   return;
 }
 
 
 // 140487BC0  DB_Block_CopyFromUncompBuffer  (database/db_cmp_load.cpp:485)
 
-void __cdecl DB_Block_CopyFromUncompBuffer(DB_DecompressState *param_1)
+void __cdecl DB_Block_CopyFromUncompBuffer(DB_DecompressState *state)
 
 {
-  uint uVar1;
-  ulonglong uVar2;
-  ulonglong uVar3;
+  uint amount;
+  ulonglong val;
+  ulonglong uVar1;
   
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (param_1 == (DB_DecompressState *)0xfffffffffffbb7d0) {
+  if (state == (DB_DecompressState *)0xfffffffffffbb7d0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (param_1->currentUncompDataPtr == param_1->currentUncompDataSize) {
+  if (state->currentUncompDataPtr == state->currentUncompDataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1eb,
                        ASSERT_TYPE_ASSERT,
                        "(state->currentUncompDataPtr != state->currentUncompDataSize)","%s");
   }
-  uVar3 = (ulonglong)(param_1->currentUncompDataSize - param_1->currentUncompDataPtr);
-  uVar2 = (param_1->stream).avail_out;
-  if (uVar3 < uVar2) {
-    uVar2 = uVar3;
+  uVar1 = (ulonglong)(state->currentUncompDataSize - state->currentUncompDataPtr);
+  val = (state->stream).avail_out;
+  if (uVar1 < val) {
+    val = uVar1;
   }
-  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(uVar2);
-  if (0x20000 < uVar1) {
+  amount = truncate_cast<unsigned_int,unsigned___int64>(val);
+  if (0x20000 < amount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(amountToCopy <= MAX_COMPRESSION_BLOCK_SIZE)","%s");
   }
   ProfLoad_DB_Begin("DB_Block-memcpy2");
-  memcpy((param_1->stream).next_out,param_1->currentUncompData + param_1->currentUncompDataPtr,
-         (ulonglong)uVar1);
+  memcpy((state->stream).next_out,state->currentUncompData + state->currentUncompDataPtr,
+         (ulonglong)amount);
   ProfLoad_DB_End();
-  param_1->currentUncompDataPtr = param_1->currentUncompDataPtr + uVar1;
-  DB_Block_AdvanceOutputAmount(param_1,uVar1);
+  state->currentUncompDataPtr = state->currentUncompDataPtr + amount;
+  DB_Block_AdvanceOutputAmount(state,amount);
   return;
 }
 
@@ -461,131 +459,131 @@ void __cdecl DB_Block_CopyFromUncompBuffer(DB_DecompressState *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl DB_Block_TryNewBlock(DB_DecompressState *param_1)
+int __cdecl DB_Block_TryNewBlock(DB_DecompressState *state)
 
 {
-  DB_ReadStream *pDVar1;
-  undefined8 uVar2;
-  uchar *puVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
-  char *pcVar7;
-  uchar *puVar8;
-  uint uVar9;
-  uint uVar10;
+  DB_ReadStream *stream;
+  undefined8 uVar1;
+  uchar *ptr;
+  dvar_t *pdVar2;
+  bool bVar3;
+  int iVar4;
+  char *pcVar5;
+  uchar *ciphertext;
+  uint uVar6;
+  uint uVar7;
   undefined1 auStackY_498 [32];
   symmetric_CTR local_448;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  pDVar1 = &param_1->stream;
-  if (pDVar1 == (DB_ReadStream *)0x0) {
+  stream = &state->stream;
+  if (stream == (DB_ReadStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x220,
                        ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (param_1->currentUncompDataPtr != param_1->currentUncompDataSize) {
+  if (state->currentUncompDataPtr != state->currentUncompDataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x221,
                        ASSERT_TYPE_ASSERT,
                        "(state->currentUncompDataPtr == state->currentUncompDataSize)","%s");
   }
-  if ((param_1->uncompSizeLeft == 0) && (iVar6 = DB_Block_NewFile(param_1,pDVar1), iVar6 == 0)) {
+  if ((state->uncompSizeLeft == 0) && (iVar4 = DB_Block_NewFile(state,stream), iVar4 == 0)) {
     return 0;
   }
-  uVar9 = (param_1->currentHeader).compressedSize;
-  if (uVar9 == 0) {
-    if ((param_1->currentHeader).uncompressedSize != 0) {
+  uVar6 = (state->currentHeader).compressedSize;
+  if (uVar6 == 0) {
+    if ((state->currentHeader).uncompressedSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x22d,
                          ASSERT_TYPE_ASSERT,"(state->currentHeader.uncompressedSize == 0)","%s");
     }
-    if (param_1->pendingPadding != 0) {
+    if (state->pendingPadding != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x22e,
                          ASSERT_TYPE_ASSERT,"(state->pendingPadding == 0)","%s");
     }
-    pcVar7 = DB_Block_ReadData(param_1,pDVar1,0xc);
-    if (pcVar7 == (char *)0x0) {
+    pcVar5 = DB_Block_ReadData(state,stream,0xc);
+    if (pcVar5 == (char *)0x0) {
       return 0;
     }
-    uVar2 = *(undefined8 *)pcVar7;
-    (param_1->currentHeader).compressedSize = (int)uVar2;
-    (param_1->currentHeader).uncompressedSize = (int)((ulonglong)uVar2 >> 0x20);
-    (param_1->currentHeader).encryptionCTR = *(uint *)(pcVar7 + 8);
-    if ((param_1->currentHeader).compressedSize == 0) {
+    uVar1 = *(undefined8 *)pcVar5;
+    (state->currentHeader).compressedSize = (int)uVar1;
+    (state->currentHeader).uncompressedSize = (int)((ulonglong)uVar1 >> 0x20);
+    (state->currentHeader).encryptionCTR = *(uint *)(pcVar5 + 8);
+    if ((state->currentHeader).compressedSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x23b,
                          ASSERT_TYPE_ASSERT,"(state->currentHeader.compressedSize)","%s");
     }
-    if ((param_1->currentHeader).uncompressedSize == 0) {
+    if ((state->currentHeader).uncompressedSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x23c,
                          ASSERT_TYPE_ASSERT,"(state->currentHeader.uncompressedSize)","%s");
     }
-    if (0x24800 < (param_1->currentHeader).compressedSize) {
+    if (0x24800 < (state->currentHeader).compressedSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x23d,
                          ASSERT_TYPE_ASSERT,
                          "( state->currentHeader.compressedSize ) <= ( MAX_PENDING_COMPRESSION_BLOCK_SIZE )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    if (0x20000 < (param_1->currentHeader).uncompressedSize) {
+    if (0x20000 < (state->currentHeader).uncompressedSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x23e,
                          ASSERT_TYPE_ASSERT,
                          "( state->currentHeader.uncompressedSize ) <= ( MAX_COMPRESSION_BLOCK_SIZE )"
                          ,"%s <= %s\n\t%u, %u");
     }
-    uVar9 = (param_1->currentHeader).compressedSize;
-    uVar10 = uVar9 & 3;
-    param_1->pendingPadding = uVar10;
-    if (uVar10 != 0) {
-      param_1->pendingPadding = 4 - uVar10;
+    uVar6 = (state->currentHeader).compressedSize;
+    uVar7 = uVar6 & 3;
+    state->pendingPadding = uVar7;
+    if (uVar7 != 0) {
+      state->pendingPadding = 4 - uVar7;
     }
   }
-  puVar8 = (uchar *)DB_Block_ReadData(param_1,pDVar1,param_1->pendingPadding + uVar9);
-  if (puVar8 == (uchar *)0x0) {
+  ciphertext = (uchar *)DB_Block_ReadData(state,stream,state->pendingPadding + uVar6);
+  if (ciphertext == (uchar *)0x0) {
     return 0;
   }
-  if (param_1->encryptInfo != (EncryptionInfo *)0x0) {
-    if ((param_1->encryptInfo->header).isEncrypted == 0) {
+  if (state->encryptInfo != (EncryptionInfo *)0x0) {
+    if ((state->encryptInfo->header).isEncrypted == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x204,
                          ASSERT_TYPE_ASSERT,"(state->encryptInfo->header.isEncrypted)","%s");
     }
-    iVar6 = DB_SetupCTRWithKey(&local_448,(ulonglong)(param_1->currentHeader).encryptionCTR,
-                               (param_1->encryptInfo->header).IV,param_1->encryptInfo->privateKey);
-    if (iVar6 == 0) {
-      bVar5 = DB_Decrypt(puVar8,(param_1->currentHeader).compressedSize + param_1->pendingPadding,
+    iVar4 = DB_SetupCTRWithKey(&local_448,(ulonglong)(state->currentHeader).encryptionCTR,
+                               (state->encryptInfo->header).IV,state->encryptInfo->privateKey);
+    if (iVar4 == 0) {
+      bVar3 = DB_Decrypt(ciphertext,(state->currentHeader).compressedSize + state->pendingPadding,
                          &local_448);
-      if (bVar5) goto LAB_140488dda;
-      pcVar7 = "%s: Decrypt failure!!\n";
+      if (bVar3) goto LAB_140488dda;
+      pcVar5 = "%s: Decrypt failure!!\n";
     }
     else {
-      error_to_string(iVar6);
-      pcVar7 = "Could not start cipher in CTR mode: %s\n";
+      error_to_string(iVar4);
+      pcVar5 = "Could not start cipher in CTR mode: %s\n";
     }
-    Com_PrintError(10,pcVar7);
+    Com_PrintError(10,pcVar5);
   }
 LAB_140488dda:
-  uVar9 = (param_1->currentHeader).uncompressedSize;
-  param_1->pendingPadding = 0;
-  pdVar4 = DCONST_DVARBOOL_db_allowDirectDecompression;
-  if ((ulonglong)uVar9 <= (param_1->stream).avail_out) {
+  uVar6 = (state->currentHeader).uncompressedSize;
+  state->pendingPadding = 0;
+  pdVar2 = DCONST_DVARBOOL_db_allowDirectDecompression;
+  if ((ulonglong)uVar6 <= (state->stream).avail_out) {
     if (DCONST_DVARBOOL_db_allowDirectDecompression == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    if ((((g_checkServerThread != false) && (bVar5 = Sys_IsAnyServerThreadWork(), bVar5)) &&
-        (uVar9 = pdVar4->flags, (uVar9 & 0x81488) != 0)) && ((uVar9 >> 0x12 & 1) == 0)) {
+    if ((((g_checkServerThread != false) && (bVar3 = Sys_IsAnyServerThreadWork(), bVar3)) &&
+        (uVar6 = pdVar2->flags, (uVar6 & 0x81488) != 0)) && ((uVar6 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -594,105 +592,105 @@ LAB_140488dda:
                          "%s\n\tAccessing dvar \'%s\' from server context when we were not expected to, this can cause performance issues all the way to complete deadlocks."
                         );
     }
-    if ((((pdVar4->current).enabled != false) &&
-        (param_1->decompressionFunc == DB_Block_DecompressXB3Zlib)) &&
-       ((puVar3 = (param_1->stream).next_out, ((ulonglong)puVar3 & 3) == 0 &&
-        ((bVar5 = Mem_Paged_IsInVirtualGrab(puVar3), bVar5 &&
-         (bVar5 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,(param_1->stream).next_out),
-         !bVar5)))))) {
-      if (((ulonglong)pDVar1->next_in & 3) != 0) {
+    if ((((pdVar2->current).enabled != false) &&
+        (state->decompressionFunc == DB_Block_DecompressXB3Zlib)) &&
+       ((ptr = (state->stream).next_out, ((ulonglong)ptr & 3) == 0 &&
+        ((bVar3 = Mem_Paged_IsInVirtualGrab(ptr), bVar3 &&
+         (bVar3 = Mem_Paged_IsInPoolVARange(MEM_POOL_GPU_CPU_READ_ONLY,(state->stream).next_out),
+         !bVar3)))))) {
+      if (((ulonglong)stream->next_in & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x271,
                            ASSERT_TYPE_ASSERT,
                            "(( reinterpret_cast<size_t>( stream->next_in ) & 0x03 ) == 0)","%s");
       }
-      iVar6 = DB_Block_DecompressData
-                        (param_1,puVar8,(param_1->stream).next_out,
-                         (param_1->currentHeader).compressedSize,
-                         (param_1->currentHeader).uncompressedSize);
-      if (iVar6 == 0) {
+      iVar4 = DB_Block_DecompressData
+                        (state,ciphertext,(state->stream).next_out,
+                         (state->currentHeader).compressedSize,
+                         (state->currentHeader).uncompressedSize);
+      if (iVar4 == 0) {
         return 0;
       }
-      DB_Block_AdvanceOutputAmount(param_1,(param_1->currentHeader).uncompressedSize);
+      DB_Block_AdvanceOutputAmount(state,(state->currentHeader).uncompressedSize);
       goto LAB_140489030;
     }
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)state & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(IsAligned( state->currentUncompData, 4 ))","%s");
   }
-  if (0x20000 < (param_1->currentHeader).uncompressedSize) {
+  if (0x20000 < (state->currentHeader).uncompressedSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x280,
                        ASSERT_TYPE_ASSERT,
                        "( state->currentHeader.uncompressedSize ) <= ( ( sizeof( *array_counter( state->currentUncompData ) ) + 0 ) )"
                        ,"%s <= %s\n\t%llu, %llu");
   }
-  iVar6 = DB_Block_DecompressData
-                    (param_1,puVar8,param_1,(param_1->currentHeader).compressedSize,
-                     (param_1->currentHeader).uncompressedSize);
-  if (iVar6 == 0) {
+  iVar4 = DB_Block_DecompressData
+                    (state,ciphertext,state,(state->currentHeader).compressedSize,
+                     (state->currentHeader).uncompressedSize);
+  if (iVar4 == 0) {
     return 0;
   }
-  param_1->currentUncompDataSize = (param_1->currentHeader).uncompressedSize;
-  param_1->currentUncompDataPtr = 0;
-  DB_Block_CopyFromUncompBuffer(param_1);
+  state->currentUncompDataSize = (state->currentHeader).uncompressedSize;
+  state->currentUncompDataPtr = 0;
+  DB_Block_CopyFromUncompBuffer(state);
 LAB_140489030:
-  (param_1->currentHeader).compressedSize = 0;
-  (param_1->currentHeader).uncompressedSize = 0;
-  (param_1->currentHeader).encryptionCTR = 0;
+  (state->currentHeader).compressedSize = 0;
+  (state->currentHeader).uncompressedSize = 0;
+  (state->currentHeader).encryptionCTR = 0;
   return 1;
 }
 
 
 // 140489860  DB_CmpLoad_InflateBlock  (database/db_cmp_load.cpp:661)
 
-bool __cdecl DB_CmpLoad_InflateBlock(DB_DecompressState *param_1)
+bool __cdecl DB_CmpLoad_InflateBlock(DB_DecompressState *state)
 
 {
   int iVar1;
   
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x296,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (&param_1->stream == (DB_ReadStream *)0x0) {
+  if (&state->stream == (DB_ReadStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x299,
                        ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (((ulonglong)(param_1->stream).next_in & 3) != 0) {
+  if (((ulonglong)(state->stream).next_in & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x29a,
                        ASSERT_TYPE_ASSERT,
                        "(( reinterpret_cast<size_t>( stream->next_in ) & 0x03 ) == 0)","%s");
   }
-  if ((param_1->stream).avail_out == 0) {
+  if ((state->stream).avail_out == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x29b,
                        ASSERT_TYPE_ASSERT,"(stream->avail_out)","%s");
   }
   do {
-    if (param_1->currentUncompDataPtr == param_1->currentUncompDataSize) {
-      iVar1 = DB_Block_TryNewBlock(param_1);
+    if (state->currentUncompDataPtr == state->currentUncompDataSize) {
+      iVar1 = DB_Block_TryNewBlock(state);
       if (iVar1 == 0) break;
     }
     else {
-      DB_Block_CopyFromUncompBuffer(param_1);
+      DB_Block_CopyFromUncompBuffer(state);
     }
-  } while ((param_1->stream).avail_out != 0);
-  if (((param_1->stream).avail_out != 0) &&
-     (param_1->currentUncompDataPtr != param_1->currentUncompDataSize)) {
+  } while ((state->stream).avail_out != 0);
+  if (((state->stream).avail_out != 0) &&
+     (state->currentUncompDataPtr != state->currentUncompDataSize)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2b0,
                        ASSERT_TYPE_ASSERT,
                        "(state->currentUncompDataPtr == state->currentUncompDataSize)","%s");
   }
-  if (((param_1->stream).avail_in != 0) && ((param_1->stream).avail_out != 0)) {
+  if (((state->stream).avail_in != 0) && ((state->stream).avail_out != 0)) {
     Com_PrintError(10,"DB_AuthLoad_InflateBlockInternal: Error decompressing data.\n");
-    DB_CmpLoad_DumpState(param_1);
+    DB_CmpLoad_DumpState(state);
     return false;
   }
   return true;
@@ -701,34 +699,34 @@ bool __cdecl DB_CmpLoad_InflateBlock(DB_DecompressState *param_1)
 
 // 140489A90  DB_CmpLoad_OneTimeInit  (database/db_cmp_load.cpp:706)
 
-void __cdecl DB_CmpLoad_OneTimeInit(DB_DecompressState *param_1)
+void __cdecl DB_CmpLoad_OneTimeInit(DB_DecompressState *state)
 
 {
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if (((ulonglong)param_1 & 0x7f) != 0) {
+  if (((ulonglong)state & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2c5,
                        ASSERT_TYPE_ASSERT,
                        "(IsAligned( &state->currentUncompData, MIN_ALIGNMENT_FOR_BUFFERS ))","%s");
   }
-  (param_1->stream).next_in = (uchar *)0x0;
-  (param_1->stream).avail_in = 0;
-  (param_1->stream).total_in = 0;
-  (param_1->stream).next_out = (uchar *)0x0;
-  (param_1->stream).avail_out = 0;
-  (param_1->stream).total_out = 0;
-  *(undefined8 *)&(param_1->stream).compressor = 0;
+  (state->stream).next_in = (uchar *)0x0;
+  (state->stream).avail_in = 0;
+  (state->stream).total_in = 0;
+  (state->stream).next_out = (uchar *)0x0;
+  (state->stream).avail_out = 0;
+  (state->stream).total_out = 0;
+  *(undefined8 *)&(state->stream).compressor = 0;
   return;
 }
 
 
 // 140489220  DB_CmpLoad_Decompress  (database/db_cmp_load.cpp:750)
 
-bool __cdecl DB_CmpLoad_Decompress(DB_DecompressState *param_1)
+bool __cdecl DB_CmpLoad_Decompress(DB_DecompressState *state)
 
 {
   ulong64 *puVar1;
@@ -740,43 +738,43 @@ bool __cdecl DB_CmpLoad_Decompress(DB_DecompressState *param_1)
   ulonglong uVar7;
   DB_CompressorType DVar8;
   
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2ef,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  pDVar3 = &param_1->stream;
+  pDVar3 = &state->stream;
   if (pDVar3 == (DB_ReadStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2f2,
                        ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  DVar8 = (param_1->stream).compressor;
+  DVar8 = (state->stream).compressor;
   if (DVar8 == DB_COMPRESSOR_INVALID) {
-    uVar7 = (param_1->stream).avail_in;
+    uVar7 = (state->stream).avail_in;
     if (uVar7 < 4) {
       return true;
     }
     pbVar4 = pDVar3->next_in;
     DVar8 = (DB_CompressorType)*pbVar4;
-    (param_1->stream).compressor = (uint)*pbVar4;
+    (state->stream).compressor = (uint)*pbVar4;
     if (((pbVar4[1] != 0x49) || (pbVar4[2] != 0x57)) || (pbVar4[3] != 0x43)) {
       Com_PrintError(10,"DB_AuthLoad_InflateInternal: Bad fastfile data header sentinels.\n");
-      DB_CmpLoad_DumpState(param_1);
+      DB_CmpLoad_DumpState(state);
       return false;
     }
-    puVar1 = &(param_1->stream).total_in;
+    puVar1 = &(state->stream).total_in;
     *puVar1 = *puVar1 + 4;
-    (param_1->stream).avail_in = uVar7 - 4;
+    (state->stream).avail_in = uVar7 - 4;
     pDVar3->next_in = pbVar4 + 4;
   }
   if (DVar8 == DB_COMPRESSOR_PASSTHROUGH) {
-    uVar7 = (param_1->stream).avail_in;
-    uVar5 = (param_1->stream).avail_out;
+    uVar7 = (state->stream).avail_in;
+    uVar5 = (state->stream).avail_out;
     if (uVar5 <= uVar7) {
       uVar7 = uVar5;
     }
-    if ((param_1->stream).next_out == (uchar *)0x0) {
+    if ((state->stream).next_out == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2dd,
                          ASSERT_TYPE_ASSERT,"(stream->next_out != 0)","%s");
@@ -786,26 +784,26 @@ bool __cdecl DB_CmpLoad_Decompress(DB_DecompressState *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2de,
                          ASSERT_TYPE_ASSERT,"(stream->next_in != 0)","%s");
     }
-    memcpy((param_1->stream).next_out,pDVar3->next_in,uVar7);
-    puVar1 = &(param_1->stream).avail_in;
+    memcpy((state->stream).next_out,pDVar3->next_in,uVar7);
+    puVar1 = &(state->stream).avail_in;
     *puVar1 = *puVar1 - uVar7;
     pDVar3->next_in = pDVar3->next_in + uVar7;
-    puVar1 = &(param_1->stream).total_in;
+    puVar1 = &(state->stream).total_in;
     *puVar1 = *puVar1 + uVar7;
-    puVar1 = &(param_1->stream).avail_out;
+    puVar1 = &(state->stream).avail_out;
     *puVar1 = *puVar1 - uVar7;
-    ppuVar2 = &(param_1->stream).next_out;
+    ppuVar2 = &(state->stream).next_out;
     *ppuVar2 = *ppuVar2 + uVar7;
-    puVar1 = &(param_1->stream).total_out;
+    puVar1 = &(state->stream).total_out;
     *puVar1 = *puVar1 + uVar7;
   }
   else {
     if (DVar8 != DB_COMPRESSOR_BLOCK) {
       Com_PrintError(10,"DB_AuthLoad_InflateInternal: Invalid compressor type. %d\n");
-      DB_CmpLoad_DumpState(param_1);
+      DB_CmpLoad_DumpState(state);
       return false;
     }
-    if (param_1 == (DB_DecompressState *)0x0) {
+    if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x296,
                          ASSERT_TYPE_ASSERT,"(state)","%s");
@@ -821,30 +819,30 @@ bool __cdecl DB_CmpLoad_Decompress(DB_DecompressState *param_1)
                          ASSERT_TYPE_ASSERT,
                          "(( reinterpret_cast<size_t>( stream->next_in ) & 0x03 ) == 0)","%s");
     }
-    if ((param_1->stream).avail_out == 0) {
+    if ((state->stream).avail_out == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x29b,
                          ASSERT_TYPE_ASSERT,"(stream->avail_out)","%s");
     }
     do {
-      if (param_1->currentUncompDataPtr == param_1->currentUncompDataSize) {
-        iVar6 = DB_Block_TryNewBlock(param_1);
+      if (state->currentUncompDataPtr == state->currentUncompDataSize) {
+        iVar6 = DB_Block_TryNewBlock(state);
         if (iVar6 == 0) break;
       }
       else {
-        DB_Block_CopyFromUncompBuffer(param_1);
+        DB_Block_CopyFromUncompBuffer(state);
       }
-    } while ((param_1->stream).avail_out != 0);
-    if (((param_1->stream).avail_out != 0) &&
-       (param_1->currentUncompDataPtr != param_1->currentUncompDataSize)) {
+    } while ((state->stream).avail_out != 0);
+    if (((state->stream).avail_out != 0) &&
+       (state->currentUncompDataPtr != state->currentUncompDataSize)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x2b0,
                          ASSERT_TYPE_ASSERT,
                          "(state->currentUncompDataPtr == state->currentUncompDataSize)","%s");
     }
-    if (((param_1->stream).avail_in != 0) && ((param_1->stream).avail_out != 0)) {
+    if (((state->stream).avail_in != 0) && ((state->stream).avail_out != 0)) {
       Com_PrintError(10,"DB_AuthLoad_InflateBlockInternal: Error decompressing data.\n");
-      DB_CmpLoad_DumpState(param_1);
+      DB_CmpLoad_DumpState(state);
       return false;
     }
   }
@@ -854,13 +852,13 @@ bool __cdecl DB_CmpLoad_Decompress(DB_DecompressState *param_1)
 
 // 140489670  DB_CmpLoad_DumpState  (database/db_cmp_load.cpp:800)
 
-void __cdecl DB_CmpLoad_DumpState(DB_DecompressState *param_1)
+void __cdecl DB_CmpLoad_DumpState(DB_DecompressState *state)
 
 {
   bool local_res8 [8];
   bool local_res10 [24];
   
-  if (param_1 == (DB_DecompressState *)0x0) {
+  if (state == (DB_DecompressState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_cmp_load.cpp",0x321,
                        ASSERT_TYPE_ASSERT,"(state)","%s");

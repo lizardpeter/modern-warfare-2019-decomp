@@ -2,12 +2,11 @@
 
 // 1437B2860  der_decode_boolean  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/boolean/der_decode_boolean.c:28)
 
-int __cdecl der_decode_boolean(uchar *param_1,ulong param_2,int *param_3)
+int __cdecl der_decode_boolean(uchar *in,ulong inlen,int *out)
 
 {
-  if ((((2 < param_2) && (*param_1 == '\x01')) && (param_1[1] == '\x01')) &&
-     ((param_1[2] + 1 & 0xfe) == 0)) {
-    *param_3 = (uint)(param_1[2] == 0xff);
+  if ((((2 < inlen) && (*in == '\x01')) && (in[1] == '\x01')) && ((in[2] + 1 & 0xfe) == 0)) {
+    *out = (uint)(in[2] == 0xff);
     return 0;
   }
   return 0x10;

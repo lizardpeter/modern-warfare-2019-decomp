@@ -15,7 +15,7 @@ void __thiscall bfx::Planner3DReplayManager::~Planner3DReplayManager(Planner3DRe
 
 Planner3DReplayManagerImpl * __thiscall
 bfx::Planner3DReplayManagerImpl::Planner3DReplayManagerImpl
-          (Planner3DReplayManagerImpl *this,ReplayPlayer *param_1)
+          (Planner3DReplayManagerImpl *this,ReplayPlayer *pReplayPlayer)
 
 {
   bfxMemTag bVar1;
@@ -27,7 +27,7 @@ bfx::Planner3DReplayManagerImpl::Planner3DReplayManagerImpl
   (this->m_path3Ds).m_array.m_cap = 0;
   (this->m_path3Ds).m_array.m_flags = bVar1;
   ReplayPlayer::RegisterReplayComponent
-            (param_1,COMPONENTID_VOLUME_PLANNER,ReplayEvent_Planner3D,ClearPlanner3DReplayer,
+            (pReplayPlayer,COMPONENTID_VOLUME_PLANNER,ReplayEvent_Planner3D,ClearPlanner3DReplayer,
              (_func___cdecl_char_ptr_ushort *)0x0,1.0);
   return this;
 }
@@ -67,30 +67,30 @@ void __thiscall bfx::Planner3DReplayManagerImpl::Clear(Planner3DReplayManagerImp
 
 {
   uint uVar1;
-  Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *pPVar2;
+  Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *ptr;
   MemoryManager *this_00;
-  longlong lVar3;
-  int iVar4;
+  longlong lVar2;
+  int iVar3;
   
-  iVar4 = (this->m_path3Ds).m_array.m_size + -1;
-  if (-1 < iVar4) {
-    lVar3 = (longlong)iVar4 * 0xc;
+  iVar3 = (this->m_path3Ds).m_array.m_size + -1;
+  if (-1 < iVar3) {
+    lVar2 = (longlong)iVar3 * 0xc;
     do {
       PolylinePath3DRCPtr::~PolylinePath3DRCPtr
                 ((PolylinePath3DRCPtr *)
-                 ((longlong)&(((this->m_path3Ds).m_array.m_data)->m_second).m_pProxy + lVar3));
-      iVar4 = iVar4 + -1;
-      lVar3 = lVar3 + -0xc;
-    } while (-1 < iVar4);
+                 ((longlong)&(((this->m_path3Ds).m_array.m_data)->m_second).m_pProxy + lVar2));
+      iVar3 = iVar3 + -1;
+      lVar2 = lVar2 + -0xc;
+    } while (-1 < iVar3);
   }
-  pPVar2 = (this->m_path3Ds).m_array.m_data;
+  ptr = (this->m_path3Ds).m_array.m_data;
   (this->m_path3Ds).m_array.m_size = 0;
-  if (pPVar2 != (Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *)0x0) {
+  if (ptr != (Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *)0x0) {
     uVar1 = (this->m_path3Ds).m_array.m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
-        MemoryManager::Free(this_00,pPVar2);
+        MemoryManager::Free(this_00,ptr);
         (this->m_path3Ds).m_array.m_cap = 0;
         (this->m_path3Ds).m_array.m_data = (Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *)0x0;
         return;
@@ -113,7 +113,7 @@ void __thiscall bfx::Planner3DReplayManagerImpl::Clear(Planner3DReplayManagerImp
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ClearPlanner3DReplayer(SystemInstance *param_1)
+void __cdecl bfx::ClearPlanner3DReplayer(SystemInstance *pInstance)
 
 {
   longlong lVar1;
@@ -159,7 +159,7 @@ void __cdecl bfx::ClearPlanner3DReplayer(SystemInstance *param_1)
 // global MEM_REPLAY 1564a4090 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-Planner3DReplayManager * __cdecl bfx::CreatePlanner3DReplayer(ReplayPlayer *param_1)
+Planner3DReplayManager * __cdecl bfx::CreatePlanner3DReplayer(ReplayPlayer *pReplayPlayer)
 
 {
   MemoryManager *this;
@@ -188,7 +188,7 @@ Planner3DReplayManager * __cdecl bfx::CreatePlanner3DReplayer(ReplayPlayer *para
   pPVar2[2] = (Planner3DReplayManager)0x0;
   *(bfxMemTag *)(pPVar2 + 3) = bVar1;
   ReplayPlayer::RegisterReplayComponent
-            (param_1,COMPONENTID_VOLUME_PLANNER,ReplayEvent_Planner3D,ClearPlanner3DReplayer,
+            (pReplayPlayer,COMPONENTID_VOLUME_PLANNER,ReplayEvent_Planner3D,ClearPlanner3DReplayer,
              (_func___cdecl_char_ptr_ushort *)0x0,1.0);
   return pPVar2;
 }
@@ -196,13 +196,13 @@ Planner3DReplayManager * __cdecl bfx::CreatePlanner3DReplayer(ReplayPlayer *para
 
 // 142AC2700  DestroyPlanner3DReplayer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3dreplay.cpp:102)
 
-void __cdecl bfx::DestroyPlanner3DReplayer(Planner3DReplayManager *param_1)
+void __cdecl bfx::DestroyPlanner3DReplayer(Planner3DReplayManager *pPlanner3DReplayManager)
 
 {
-  if (param_1 != (Planner3DReplayManager *)0x0) {
+  if (pPlanner3DReplayManager != (Planner3DReplayManager *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142ac270d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)*param_1)(param_1,1);
+    (**(code **)*pPlanner3DReplayManager)(pPlanner3DReplayManager,1);
     return;
   }
   return;
@@ -211,7 +211,7 @@ void __cdecl bfx::DestroyPlanner3DReplayer(Planner3DReplayManager *param_1)
 
 // 142AC3210  LogVolumeHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3dreplay.cpp:108)
 
-void __cdecl bfx::LogVolumeHandle(ReplayLogOut *param_1,VolumeHandle *param_2)
+void __cdecl bfx::LogVolumeHandle(ReplayLogOut *pLog,VolumeHandle *volume)
 
 {
   uint uVar1;
@@ -220,28 +220,28 @@ void __cdecl bfx::LogVolumeHandle(ReplayLogOut *param_1,VolumeHandle *param_2)
   bool bVar4;
   uint uVar5;
   Volume *this;
-  Space *pSVar6;
+  Space *pSpace;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"VolumeHandle");
-  bVar4 = VolumeHandle::IsValid(param_2);
-  pcVar3 = *(code **)(param_1->_padding_ + 0x38);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"VolumeHandle");
+  bVar4 = VolumeHandle::IsValid(volume);
+  pcVar3 = *(code **)(pLog->_padding_ + 0x38);
   if (bVar4) {
-    (*pcVar3)(param_1,"IsValid",CONCAT71((int7)((ulonglong)param_1->_padding_ >> 8),1));
-    this = GetVolume(param_2);
-    pSVar6 = Volume::GetSpace(this);
-    uVar5 = GetSpaceID(pSVar6);
+    (*pcVar3)(pLog,"IsValid",CONCAT71((int7)((ulonglong)pLog->_padding_ >> 8),1));
+    this = GetVolume(volume);
+    pSpace = Volume::GetSpace(this);
+    uVar5 = GetSpaceID(pSpace);
     uVar1 = this->m_volumeIndex;
     uVar2 = this->m_pParentGraph->m_replayID;
-    (**(code **)(param_1->_padding_ + 0x48))(param_1,"spaceID",uVar5,0);
-    (**(code **)(param_1->_padding_ + 0x48))(param_1,"replayID",uVar2,0);
-    (**(code **)(param_1->_padding_ + 0x48))(param_1,"volumeIndex",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar5,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"replayID",uVar2,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"volumeIndex",uVar1,0);
   }
   else {
-    (*pcVar3)(param_1,"IsValid",0);
+    (*pcVar3)(pLog,"IsValid",0);
   }
                     /* WARNING: Could not recover jumptable at 0x000142ac32e0. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -251,17 +251,17 @@ void __cdecl bfx::LogVolumeHandle(ReplayLogOut *param_1,VolumeHandle *param_2)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogVolumeHandleSetUsageFlags(VolumeHandle *param_1,uint param_2)
+void __cdecl bfx::LogVolumeHandleSetUsageFlags(VolumeHandle *volume,uint volumeUsageFlags)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0,
-                      "VolumeHandle::SetVolumeUsageFlags",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogVolumeHandle(pRVar1,param_1);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"volumeUsageFlags",param_2,0);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0,
+                    "VolumeHandle::SetVolumeUsageFlags",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogVolumeHandle(pLog,volume);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"volumeUsageFlags",volumeUsageFlags,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -273,20 +273,20 @@ void __cdecl bfx::LogVolumeHandleSetUsageFlags(VolumeHandle *param_1,uint param_
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogVolumeHandleSetPenaltyMult(VolumeHandle *param_1,float param_2)
+void __cdecl bfx::LogVolumeHandleSetPenaltyMult(VolumeHandle *volume,float penaltyMult)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   undefined1 in_register_00001244 [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,1,
-                      "VolumeHandle::SetPenaltyMult",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogVolumeHandle(pRVar1,param_1);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"penaltyMult",auVar2._0_8_);
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001244,penaltyMult));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,1,
+                    "VolumeHandle::SetPenaltyMult",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogVolumeHandle(pLog,volume);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"penaltyMult",auVar1._0_8_);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -298,14 +298,14 @@ void __cdecl bfx::LogVolumeHandleSetPenaltyMult(VolumeHandle *param_1,float para
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogOverrideMaxVolumePenaltyMult(float param_1)
+void __cdecl bfx::LogOverrideMaxVolumePenaltyMult(float penaltyMult)
 
 {
   ReplayLogOut *pRVar1;
   undefined1 in_register_00001204 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001204,param_1));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001204,penaltyMult));
   pRVar1 = ReplayRecorder::OpenLogEvent
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,2,
                       "OverrideMaxVolumePenaltyMult",0);
@@ -322,16 +322,16 @@ void __cdecl bfx::LogOverrideMaxVolumePenaltyMult(float param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogVolumeHandleRelease(VolumeHandle *param_1)
+void __cdecl bfx::LogVolumeHandleRelease(VolumeHandle *volume)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,3,
-                      "VolumeHandle::Release",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogVolumeHandle(pRVar1,param_1);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,3,
+                    "VolumeHandle::Release",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogVolumeHandle(pLog,volume);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -341,18 +341,17 @@ void __cdecl bfx::LogVolumeHandleRelease(VolumeHandle *param_1)
 
 // 142AC30E0  LogPath3DSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3dreplay.cpp:184)
 
-void __cdecl bfx::LogPath3DSpec(ReplayLogOut *param_1,Path3DSpec *param_2)
+void __cdecl bfx::LogPath3DSpec(ReplayLogOut *pLog,Path3DSpec *path3DSpec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"Path3DSpec");
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"m_volumeUsageFlags",param_2->m_volumeUsageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"m_applyPenaltyFlags",param_2->m_applyPenaltyFlags,1);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_maxSearchDist",param_2->m_maxSearchDist);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"Path3DSpec");
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_volumeUsageFlags",path3DSpec->m_volumeUsageFlags,1);
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"m_applyPenaltyFlags",path3DSpec->m_applyPenaltyFlags,1);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_maxSearchDist",path3DSpec->m_maxSearchDist);
                     /* WARNING: Could not recover jumptable at 0x000142ac3158. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -364,22 +363,23 @@ void __cdecl bfx::LogPath3DSpec(ReplayLogOut *param_1,Path3DSpec *param_2)
 
 void __cdecl
 bfx::LogCreatePolylinePath3D
-          (SpaceHandle *param_1,uint param_2,Vector3 *param_3,Vector3 *param_4,Path3DSpec *param_5)
+          (SpaceHandle *spaceHandle,uint path3DReplayID,Vector3 *startPos,Vector3 *goalPos,
+          Path3DSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,4,
-                      "CreatePolylinePath3D",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"path3DReplayID",param_2,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"goalPos",param_4);
-    LogPath3DSpec(pRVar2,param_5);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,4,
+                    "CreatePolylinePath3D",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"path3DReplayID",path3DReplayID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"goalPos",goalPos);
+    LogPath3DSpec(pLog,pathSpec);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -393,22 +393,22 @@ bfx::LogCreatePolylinePath3D
 
 void __cdecl
 bfx::LogCreatePolylinePath3D
-          (uint param_1,VolumeHandle *param_2,Vector3 *param_3,VolumeHandle *param_4,
-          Vector3 *param_5,Path3DSpec *param_6)
+          (uint path3DReplayID,VolumeHandle *startVolume,Vector3 *startPos,VolumeHandle *goalVolume,
+          Vector3 *goalPos,Path3DSpec *pathSpec)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,5,
-                      "CreatePolylinePath3D_Version2",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"path3DReplayID",param_1,0);
-    LogVolumeHandle(pRVar1,param_2);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"startPos",param_3);
-    LogVolumeHandle(pRVar1,param_4);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"goalPos",param_5);
-    LogPath3DSpec(pRVar1,param_6);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,5,
+                    "CreatePolylinePath3D_Version2",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"path3DReplayID",path3DReplayID,0);
+    LogVolumeHandle(pLog,startVolume);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    LogVolumeHandle(pLog,goalVolume);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"goalPos",goalPos);
+    LogPath3DSpec(pLog,pathSpec);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -420,7 +420,7 @@ bfx::LogCreatePolylinePath3D
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogSetPath3DQualityLevel(Path3DQualityLevel param_1)
+void __cdecl bfx::LogSetPath3DQualityLevel(Path3DQualityLevel qualityLevel)
 
 {
   ReplayLogOut *pRVar1;
@@ -429,7 +429,7 @@ void __cdecl bfx::LogSetPath3DQualityLevel(Path3DQualityLevel param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0xd,
                       "SetPath3DQualityLevel",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"qualityLevel",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"qualityLevel",qualityLevel,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -442,7 +442,7 @@ void __cdecl bfx::LogSetPath3DQualityLevel(Path3DQualityLevel param_1)
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogDestroyPath3D(uint param_1)
+void __cdecl bfx::LogDestroyPath3D(uint path3DReplayID)
 
 {
   ReplayLogOut *pRVar1;
@@ -451,7 +451,7 @@ void __cdecl bfx::LogDestroyPath3D(uint param_1)
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,6,"DestroyPath3D"
                       ,0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"path3DReplayID",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"path3DReplayID",path3DReplayID,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -465,26 +465,25 @@ void __cdecl bfx::LogDestroyPath3D(uint param_1)
 // ptradd PTRSUB 1564a4080 120 1
 
 void __cdecl
-bfx::LogNavProbe3D(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,float param_4,
-                  Path3DSpec *param_5)
+bfx::LogNavProbe3D(SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *dir,float dist,
+                  Path3DSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,7,"NavProbe3D",0)
-  ;
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_2);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"dir",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"dist",auVar3._0_8_);
-    LogPath3DSpec(pRVar2,param_5);
+  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,dist));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,7,"NavProbe3D",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"dir",dir);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"dist",auVar2._0_8_);
+    LogPath3DSpec(pLog,pathSpec);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -496,20 +495,20 @@ bfx::LogNavProbe3D(SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,float 
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogGetClosestVolume(SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
+void __cdecl bfx::LogGetClosestVolume(SpaceHandle *spaceHandle,Vector3 *pos,Path3DSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,8,
-                      "GetClosestVolume",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_2);
-    LogPath3DSpec(pRVar2,param_3);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,8,
+                    "GetClosestVolume",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogPath3DSpec(pLog,pathSpec);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -522,18 +521,18 @@ void __cdecl bfx::LogGetClosestVolume(SpaceHandle *param_1,Vector3 *param_2,Path
 // ptradd PTRSUB 1564a4080 120 1
 
 void __cdecl
-bfx::LogGetClosestReachableVolume(VolumeHandle *param_1,Vector3 *param_2,Path3DSpec *param_3)
+bfx::LogGetClosestReachableVolume(VolumeHandle *startVolume,Vector3 *pos,Path3DSpec *pathSpec)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,9,
-                      "GetClosestReachableVolume",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogVolumeHandle(pRVar1,param_1);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"pos",param_2);
-    LogPath3DSpec(pRVar1,param_3);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,9,
+                    "GetClosestReachableVolume",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogVolumeHandle(pLog,startVolume);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogPath3DSpec(pLog,pathSpec);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -546,18 +545,19 @@ bfx::LogGetClosestReachableVolume(VolumeHandle *param_1,Vector3 *param_2,Path3DS
 // ptradd PTRSUB 1564a4080 120 1
 
 void __cdecl
-bfx::LogIsVolumeReachableFromVolume(VolumeHandle *param_1,VolumeHandle *param_2,Path3DSpec *param_3)
+bfx::LogIsVolumeReachableFromVolume
+          (VolumeHandle *startVolume,VolumeHandle *endVolume,Path3DSpec *pathSpec)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,10,
-                      "IsVolumeReachableFromVolume",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogVolumeHandle(pRVar1,param_1);
-    LogVolumeHandle(pRVar1,param_2);
-    LogPath3DSpec(pRVar1,param_3);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,10,
+                    "IsVolumeReachableFromVolume",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogVolumeHandle(pLog,startVolume);
+    LogVolumeHandle(pLog,endVolume);
+    LogPath3DSpec(pLog,pathSpec);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -571,25 +571,26 @@ bfx::LogIsVolumeReachableFromVolume(VolumeHandle *param_1,VolumeHandle *param_2,
 
 void __cdecl
 bfx::LogGetClosestVolumes
-          (SpaceHandle *param_1,Vector3 *param_2,Path3DSpec *param_3,float param_4,int param_5)
+          (SpaceHandle *spaceHandle,Vector3 *pos,Path3DSpec *pathSpec,float radius,int maxNumVolumes
+          )
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0xb,
-                      "LogGetClosestVolumes",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_2);
-    LogPath3DSpec(pRVar2,param_3);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"radius",auVar3._0_8_);
-    (**(code **)(pRVar2->_padding_ + 0x60))(pRVar2,"maxNumVolumes",param_5);
+  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,radius));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0xb,
+                    "LogGetClosestVolumes",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogPath3DSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",auVar2._0_8_);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"maxNumVolumes",maxNumVolumes);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -603,23 +604,24 @@ bfx::LogGetClosestVolumes
 
 void __cdecl
 bfx::LogGetClosestReachableVolumes
-          (VolumeHandle *param_1,Vector3 *param_2,Path3DSpec *param_3,float param_4,int param_5)
+          (VolumeHandle *startVolume,Vector3 *pos,Path3DSpec *pathSpec,float radius,
+          int maxNumVolumes)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0xc,
-                      "LogGetClosestReachableVolumes",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogVolumeHandle(pRVar1,param_1);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"pos",param_2);
-    LogPath3DSpec(pRVar1,param_3);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"radius",auVar2._0_8_);
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"maxNumVolumes",param_5);
+  auVar1 = ZEXT1664(CONCAT124(in_register_000012c4,radius));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (g_pCurInstance->m_pReplayRecorder,COMPONENTID_VOLUME_PLANNER,0xc,
+                    "LogGetClosestReachableVolumes",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogVolumeHandle(pLog,startVolume);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogPath3DSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",auVar1._0_8_);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"maxNumVolumes",maxNumVolumes);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
   }
   return;
@@ -633,7 +635,7 @@ bfx::LogGetClosestReachableVolumes
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -643,7 +645,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::expand_cap
   Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *pPVar4;
   
   pPVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0xc,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0xc,
                       (uint)(byte)this->m_flags);
   iVar3 = 0;
   pPVar4 = pPVar1;
@@ -675,40 +677,40 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::expand_cap
     }
   }
   this->m_data = pPVar1;
-  this->m_cap = param_1;
+  this->m_cap = size;
   return;
 }
 
 
 // 142AC35A0  ReadVolumeHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3dreplay.cpp:359)
 
-void __cdecl bfx::ReadVolumeHandle(ReplayLogIn *param_1,VolumeHandle *param_2)
+void __cdecl bfx::ReadVolumeHandle(ReplayLogIn *pLog,VolumeHandle *volumeHandle)
 
 {
-  SpaceHandle *pSVar1;
-  Space *pSVar2;
+  SpaceHandle *spaceHandle;
+  Space *pSpace;
   Planner3D *this;
-  VolumeHandle VVar3;
+  VolumeHandle rhs;
   char local_res8;
   uint local_res18;
   uint local_res20;
   undefined1 local_18 [4];
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"VolumeHandle");
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"IsValid",&stack0x00000008);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"VolumeHandle");
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"IsValid",&stack0x00000008);
   if (local_res8 != '\0') {
-    (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",&stack0x00000018,0);
-    (**(code **)((longlong)*param_1 + 0x48))(param_1,"replayID",&stack0x00000020,0);
-    (**(code **)((longlong)*param_1 + 0x48))(param_1,"volumeIndex",local_18,0);
-    pSVar1 = GetSpace(local_res18);
-    pSVar2 = GetSpace(pSVar1);
-    this = GetPlanner3D(pSVar2);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&stack0x00000018,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"replayID",&stack0x00000020,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"volumeIndex",local_18,0);
+    spaceHandle = GetSpace(local_res18);
+    pSpace = GetSpace(spaceHandle);
+    this = GetPlanner3D(pSpace);
     Planner3D::GetVolumeGraph(this,local_res20);
-    VVar3 = CreateVolumeHandle((Volume *)&stack0xffffffffffffffec);
-    VolumeHandle::operator=(param_2,VVar3.m_pProxy);
+    rhs = CreateVolumeHandle((Volume *)&stack0xffffffffffffffec);
+    VolumeHandle::operator=(volumeHandle,rhs.m_pProxy);
     VolumeHandle::~VolumeHandle((VolumeHandle *)&stack0xffffffffffffffec);
   }
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -717,7 +719,7 @@ void __cdecl bfx::ReadVolumeHandle(ReplayLogIn *param_1,VolumeHandle *param_2)
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_> *this,int size)
 
 {
   int iVar1;
@@ -725,9 +727,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::shrink
   ulonglong uVar3;
   
   iVar1 = this->m_size + -1;
-  if (param_1 <= iVar1) {
+  if (size <= iVar1) {
     lVar2 = (longlong)iVar1 * 0xc;
-    uVar3 = (ulonglong)((iVar1 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar1 - size) + 1);
     do {
       PolylinePath3DRCPtr::~PolylinePath3DRCPtr
                 ((PolylinePath3DRCPtr *)((longlong)&(this->m_data->m_second).m_pProxy + lVar2));
@@ -735,7 +737,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::shrink
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -745,7 +747,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::shrink
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_> *this,
-          Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *param_1)
+          Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *ptr)
 
 {
   int iVar1;
@@ -753,11 +755,11 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::erase
   
   iVar1 = this->m_size;
   pPVar2 = this->m_data;
-  for (; param_1 < pPVar2 + (iVar1 + -1); param_1 = param_1 + 1) {
-    param_1->m_first = param_1[1].m_first;
-    PolylinePath3DRCPtr::operator=(&param_1->m_second,&param_1[1].m_second);
+  for (; ptr < pPVar2 + (iVar1 + -1); ptr = ptr + 1) {
+    ptr->m_first = ptr[1].m_first;
+    PolylinePath3DRCPtr::operator=(&ptr->m_second,&ptr[1].m_second);
   }
-  PolylinePath3DRCPtr::~PolylinePath3DRCPtr(&param_1->m_second);
+  PolylinePath3DRCPtr::~PolylinePath3DRCPtr(&ptr->m_second);
   this->m_size = this->m_size + -1;
   return;
 }
@@ -765,15 +767,15 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::erase
 
 // 142AC3500  ReadPath3DSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxplanner3dreplay.cpp:434)
 
-bool __cdecl bfx::ReadPath3DSpec(ReplayLogIn *param_1,Path3DSpec *param_2)
+bool __cdecl bfx::ReadPath3DSpec(ReplayLogIn *pLog,Path3DSpec *path3DSpec)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"Path3DSpec");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_volumeUsageFlags",param_2,1);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"m_applyPenaltyFlags",&param_2->m_applyPenaltyFlags,1);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_maxSearchDist",&param_2->m_maxSearchDist);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",path3DSpec,1);
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"m_applyPenaltyFlags",&path3DSpec->m_applyPenaltyFlags,1);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&path3DSpec->m_maxSearchDist);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
@@ -876,24 +878,24 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_> *this,
-          Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *param_1)
+          Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *val)
 
 {
   Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *pPVar1;
   uint uVar2;
-  int iVar3;
+  int size;
   PolylinePath3DRCPtr local_14;
   
   if (this->m_cap == this->m_size) {
-    uVar2 = param_1->m_first;
-    PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_14,&param_1->m_second);
+    uVar2 = val->m_first;
+    PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_14,&val->m_second);
     if (this->m_cap == 0) {
-      iVar3 = 1;
+      size = 1;
     }
     else {
-      iVar3 = this->m_cap * 2;
+      size = this->m_cap * 2;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     pPVar1 = this->m_data + this->m_size;
     if (pPVar1 != (Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *)0x0) {
       pPVar1->m_first = uVar2;
@@ -905,8 +907,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::push_back
   }
   pPVar1 = this->m_data + this->m_size;
   if (pPVar1 != (Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *)0x0) {
-    pPVar1->m_first = param_1->m_first;
-    PolylinePath3DRCPtr::PolylinePath3DRCPtr(&pPVar1->m_second,&param_1->m_second);
+    pPVar1->m_first = val->m_first;
+    PolylinePath3DRCPtr::PolylinePath3DRCPtr(&pPVar1->m_second,&val->m_second);
   }
   this->m_size = this->m_size + 1;
   return;
@@ -920,7 +922,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::push_back
 // ptradd PTRSUB 1564a4080 24 1
 
 bool __cdecl
-bfx::ReplayEvent_Planner3D(ushort param_1,uint param_2,ReplayLogIn *param_3,void *param_4)
+bfx::ReplayEvent_Planner3D(ushort eventID,uint __formal,ReplayLogIn *pLog,void *__formal_2)
 
 {
   undefined4 *puVar1;
@@ -928,9 +930,9 @@ bfx::ReplayEvent_Planner3D(ushort param_1,uint param_2,ReplayLogIn *param_3,void
   longlong lVar3;
   longlong lVar4;
   PolylinePath3DRCPtr PVar5;
-  SpaceHandle *pSVar6;
-  Vector3 *pVVar7;
-  int iVar8;
+  SpaceHandle *spaceHandle;
+  Vector3 *pVVar6;
+  int iVar7;
   float afStackX_8 [2];
   Path3DSpec PStack_88;
   undefined1 auStack_78 [8];
@@ -941,46 +943,46 @@ bfx::ReplayEvent_Planner3D(ushort param_1,uint param_2,ReplayLogIn *param_3,void
   Path3DSpec PStack_40;
   Probe3DResults PStack_30;
   
-  switch(param_1) {
+  switch(eventID) {
   case 0:
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_78);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_78);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"volumeUsageFlags",afStackX_8,0);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_78);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"volumeUsageFlags",afStackX_8,0);
     VolumeHandle::SetVolumeUsageFlags((VolumeHandle *)auStack_78,(uint)afStackX_8[0]);
     VolumeHandle::~VolumeHandle((VolumeHandle *)auStack_78);
     return true;
   case 1:
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_78);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_78);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"penaltyMult",afStackX_8);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_78);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"penaltyMult",afStackX_8);
     VolumeHandle::SetPenaltyMult((VolumeHandle *)auStack_78,afStackX_8[0]);
     VolumeHandle::~VolumeHandle((VolumeHandle *)auStack_78);
     return true;
   case 2:
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"penaltyMult",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"penaltyMult",afStackX_8);
     OverrideMaxVolumePenaltyMult(afStackX_8[0]);
     return true;
   case 3:
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_78);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_78);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_78);
     VolumeHandle::Release((VolumeHandle *)auStack_78);
     VolumeHandle::~VolumeHandle((VolumeHandle *)auStack_78);
     return true;
   case 4:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"path3DReplayID",auStack_70,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&PStack_40);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"goalPos",&PStack_88);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"path3DReplayID",auStack_70,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&PStack_40);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",&PStack_88);
     PStack_50.m_pProxy = (void *)0xffffffffffffffff;
     auStack_48[0] = 0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_50,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",(undefined1 *)((longlong)&PStack_50.m_pProxy + 4),1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",auStack_48);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    pVVar7 = (Vector3 *)GetSpace((uint)afStackX_8[0]);
-    CreatePolylinePath3D((SpaceHandle *)auStack_78,pVVar7,(Vector3 *)&PStack_40,&PStack_88);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_50,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",(undefined1 *)((longlong)&PStack_50.m_pProxy + 4),1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",auStack_48);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    pVVar6 = (Vector3 *)GetSpace((uint)afStackX_8[0]);
+    CreatePolylinePath3D((SpaceHandle *)auStack_78,pVVar6,(Vector3 *)&PStack_40,&PStack_88);
     lVar3 = g_pCurInstance->m_pComponentManager->m_components[2][1]._padding_;
     PVar5.m_pProxy =
          PolylinePath3DRCPtr::PolylinePath3DRCPtr
@@ -990,22 +992,22 @@ bfx::ReplayEvent_Planner3D(ushort param_1,uint param_2,ReplayLogIn *param_3,void
     PolylinePath3DRCPtr::~PolylinePath3DRCPtr((PolylinePath3DRCPtr *)auStack_78);
     return true;
   case 5:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"path3DReplayID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"path3DReplayID",afStackX_8,0);
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_70);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_70);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&PStack_60);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_70);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&PStack_60);
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_78);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_78);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"goalPos",&PStack_40);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_78);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",&PStack_40);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     CreatePolylinePath3D
               ((VolumeHandle *)(auStack_70 + 8),(Vector3 *)auStack_70,(VolumeHandle *)&PStack_60,
                (Vector3 *)auStack_78,&PStack_40);
@@ -1022,124 +1024,124 @@ bfx::ReplayEvent_Planner3D(ushort param_1,uint param_2,ReplayLogIn *param_3,void
   case 6:
     break;
   case 7:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&PStack_40);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"dir",&PStack_60);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"dist",auStack_70);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&PStack_40);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"dir",&PStack_60);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"dist",auStack_70);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    pSVar6 = GetSpace((uint)afStackX_8[0]);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    spaceHandle = GetSpace((uint)afStackX_8[0]);
     PStack_30.m_collided = false;
-    NavProbe3D(pSVar6,(Vector3 *)&PStack_40,(Vector3 *)&PStack_60,(float)auStack_70._0_4_,&PStack_88
-               ,&PStack_30);
+    NavProbe3D(spaceHandle,(Vector3 *)&PStack_40,(Vector3 *)&PStack_60,(float)auStack_70._0_4_,
+               &PStack_88,&PStack_30);
     return true;
   case 8:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&PStack_60);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&PStack_60);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    pVVar7 = (Vector3 *)GetSpace((uint)afStackX_8[0]);
-    GetClosestVolume((SpaceHandle *)(auStack_70 + 8),pVVar7,&PStack_60);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    pVVar6 = (Vector3 *)GetSpace((uint)afStackX_8[0]);
+    GetClosestVolume((SpaceHandle *)(auStack_70 + 8),pVVar6,&PStack_60);
     VolumeHandle::~VolumeHandle((VolumeHandle *)(auStack_70 + 8));
     return true;
   case 9:
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_78);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_78);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&PStack_60);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_78);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&PStack_60);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     GetClosestReachableVolume((VolumeHandle *)(auStack_70 + 8),(Vector3 *)auStack_78,&PStack_60);
     VolumeHandle::~VolumeHandle((VolumeHandle *)(auStack_70 + 8));
     VolumeHandle::~VolumeHandle((VolumeHandle *)auStack_78);
     return true;
   case 10:
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_70);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_70);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_70);
     VolumeHandle::VolumeHandle((VolumeHandle *)auStack_78);
-    ReadVolumeHandle(param_3,(VolumeHandle *)auStack_78);
+    ReadVolumeHandle(pLog,(VolumeHandle *)auStack_78);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     IsVolumeReachableFromVolume((VolumeHandle *)auStack_70,(VolumeHandle *)auStack_78,&PStack_88);
     VolumeHandle::~VolumeHandle((VolumeHandle *)auStack_78);
     VolumeHandle::~VolumeHandle((VolumeHandle *)auStack_70);
     return true;
   case 0xb:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&PStack_60);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&PStack_60);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",auStack_70);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"maxNumVolumes",auStack_78);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",auStack_70);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumVolumes",auStack_78);
     return true;
   case 0xc:
     VolumeHandle::VolumeHandle((VolumeHandle *)(auStack_70 + 8));
-    ReadVolumeHandle(param_3,(VolumeHandle *)(auStack_70 + 8));
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&PStack_60);
+    ReadVolumeHandle(pLog,(VolumeHandle *)(auStack_70 + 8));
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&PStack_60);
     PStack_88.m_volumeUsageFlags = 0xffffffff;
     PStack_88.m_applyPenaltyFlags = 0xffffffff;
     PStack_88.m_maxSearchDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Path3DSpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_volumeUsageFlags",&PStack_88,1);
-    (**(code **)((longlong)*param_3 + 0x48))
-              (param_3,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",afStackX_8);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"maxNumVolumes",auStack_78);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Path3DSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_volumeUsageFlags",&PStack_88,1);
+    (**(code **)((longlong)*pLog + 0x48))
+              (pLog,"m_applyPenaltyFlags",&PStack_88.m_applyPenaltyFlags,1);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&PStack_88.m_maxSearchDist);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumVolumes",auStack_78);
     VolumeHandle::~VolumeHandle((VolumeHandle *)(auStack_70 + 8));
     return true;
   case 0xd:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"qualityLevel",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"qualityLevel",afStackX_8,0);
     SetPath3DQualityLevel((Path3DQualityLevel)afStackX_8[0]);
     return true;
   default:
     return false;
   }
-  (**(code **)((longlong)*param_3 + 0x48))(param_3,"path3DReplayID",afStackX_8,0);
-  iVar8 = 0;
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"path3DReplayID",afStackX_8,0);
+  iVar7 = 0;
   lVar3 = g_pCurInstance->m_pComponentManager->m_components[2][1]._padding_;
   iVar2 = *(int *)(lVar3 + 0x10);
   if (0 < iVar2) {
     lVar4 = *(longlong *)(lVar3 + 8);
-    while (puVar1 = (undefined4 *)(lVar4 + (longlong)iVar8 * 0xc),
-          *(float *)(lVar4 + (longlong)iVar8 * 0xc) != afStackX_8[0]) {
-      iVar8 = iVar8 + 1;
-      if (iVar2 <= iVar8) {
+    while (puVar1 = (undefined4 *)(lVar4 + (longlong)iVar7 * 0xc),
+          *(float *)(lVar4 + (longlong)iVar7 * 0xc) != afStackX_8[0]) {
+      iVar7 = iVar7 + 1;
+      if (iVar2 <= iVar7) {
         return true;
       }
     }
@@ -1186,12 +1188,12 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePath3DRCPtr>_>::FreeData
 
 void __thiscall
 bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::add
-          (ArrayMap<bfx::PolylinePath3DRCPtr> *this,uint param_1,PolylinePath3DRCPtr param_2)
+          (ArrayMap<bfx::PolylinePath3DRCPtr> *this,uint key,PolylinePath3DRCPtr val)
 
 {
   int *piVar1;
   Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *pPVar2;
-  PolylinePath3DRCPtr *this_00;
+  PolylinePath3DRCPtr *rhs;
   int iVar3;
   int iVar4;
   PolylinePath3DRCPtr local_res8;
@@ -1204,19 +1206,19 @@ bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::add
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        PolylinePath3DRCPtr::operator=(&pPVar2[iVar4].m_second,param_2.m_pProxy);
+      if (pPVar2[iVar4].m_first == key) {
+        PolylinePath3DRCPtr::operator=(&pPVar2[iVar4].m_second,val.m_pProxy);
         goto LAB_142ac455d;
       }
       iVar4 = iVar4 + 1;
     } while (iVar4 < iVar3);
   }
-  this_00 = PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_res8,param_2.m_pProxy);
-  PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_24,this_00);
-  PolylinePath3DRCPtr::~PolylinePath3DRCPtr(this_00);
+  rhs = PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_res8,val.m_pProxy);
+  PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_24,rhs);
+  PolylinePath3DRCPtr::~PolylinePath3DRCPtr(rhs);
   iVar3 = (this->m_array).m_size;
   if ((this->m_array).m_cap == iVar3) {
-    local_18 = param_1;
+    local_18 = key;
     PolylinePath3DRCPtr::PolylinePath3DRCPtr(&local_14,&local_24);
     iVar3 = (this->m_array).m_cap;
     if (iVar3 == 0) {
@@ -1236,7 +1238,7 @@ bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::add
   else {
     pPVar2 = (this->m_array).m_data + iVar3;
     if (pPVar2 != (Pair<unsigned_int,bfx::PolylinePath3DRCPtr> *)0x0) {
-      pPVar2->m_first = param_1;
+      pPVar2->m_first = key;
       PolylinePath3DRCPtr::PolylinePath3DRCPtr(&pPVar2->m_second,&local_24);
     }
   }
@@ -1244,7 +1246,7 @@ bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::add
   *piVar1 = *piVar1 + 1;
   PolylinePath3DRCPtr::~PolylinePath3DRCPtr(&local_24);
 LAB_142ac455d:
-  PolylinePath3DRCPtr::~PolylinePath3DRCPtr(param_2.m_pProxy);
+  PolylinePath3DRCPtr::~PolylinePath3DRCPtr(val.m_pProxy);
   return;
 }
 
@@ -1252,8 +1254,7 @@ LAB_142ac455d:
 // 142AC4940  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
 void __thiscall
-bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::remove
-          (ArrayMap<bfx::PolylinePath3DRCPtr> *this,uint param_1)
+bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::remove(ArrayMap<bfx::PolylinePath3DRCPtr> *this,uint key)
 
 {
   int *piVar1;
@@ -1266,7 +1267,7 @@ bfx::ArrayMap<bfx::PolylinePath3DRCPtr>::remove
   iVar5 = 0;
   if (0 < iVar2) {
     pPVar3 = (this->m_array).m_data;
-    while (pPVar4 = pPVar3 + iVar5, pPVar3[iVar5].m_first != param_1) {
+    while (pPVar4 = pPVar3 + iVar5, pPVar3[iVar5].m_first != key) {
       iVar5 = iVar5 + 1;
       if (iVar2 <= iVar5) {
         return;

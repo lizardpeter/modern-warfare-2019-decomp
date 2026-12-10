@@ -2,23 +2,23 @@
 
 // 14024E510  BG_ActorIsProne  (bgame/bg_actor_prone.cpp:7)
 
-int __cdecl BG_ActorIsProne(actor_prone_info_t *param_1,int param_2)
+int __cdecl BG_ActorIsProne(actor_prone_info_t *pInfo,int iCurrentTime)
 
 {
   int iVar1;
   
-  if (((param_1->prone != false) && (param_1->bCorpseOrientation == false)) &&
-     (param_1->orientPitch == false)) {
-    iVar1 = param_1->iProneTrans;
+  if (((pInfo->prone != false) && (pInfo->bCorpseOrientation == false)) &&
+     (pInfo->orientPitch == false)) {
+    iVar1 = pInfo->iProneTrans;
     if (iVar1 != 0) {
       if (iVar1 < 0) {
-        if (param_1->iProneTime - iVar1 < param_2) {
-          param_1->prone = false;
+        if (pInfo->iProneTime - iVar1 < iCurrentTime) {
+          pInfo->prone = false;
           return 0;
         }
       }
-      else if (iVar1 + param_1->iProneTime < param_2) {
-        param_1->iProneTrans = 0;
+      else if (iVar1 + pInfo->iProneTime < iCurrentTime) {
+        pInfo->iProneTrans = 0;
       }
     }
     return 1;
@@ -43,11 +43,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14024E4E0  BG_ActorGoalIsProne  (bgame/bg_actor_prone.cpp:42)
 
-int __cdecl BG_ActorGoalIsProne(actor_prone_info_t *param_1)
+int __cdecl BG_ActorGoalIsProne(actor_prone_info_t *pInfo)
 
 {
-  if ((((param_1->prone != false) && (param_1->bCorpseOrientation == false)) &&
-      (param_1->orientPitch == false)) && (-1 < param_1->iProneTrans)) {
+  if ((((pInfo->prone != false) && (pInfo->bCorpseOrientation == false)) &&
+      (pInfo->orientPitch == false)) && (-1 < pInfo->iProneTrans)) {
     return 1;
   }
   return 0;
@@ -56,29 +56,29 @@ int __cdecl BG_ActorGoalIsProne(actor_prone_info_t *param_1)
 
 // 14024E570  BG_GetActorProneFraction  (bgame/bg_actor_prone.cpp:48)
 
-float __cdecl BG_GetActorProneFraction(actor_prone_info_t *param_1,int param_2)
+float __cdecl BG_GetActorProneFraction(actor_prone_info_t *pInfo,int iCurrentTime)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1->prone == false) {
+  if (pInfo->prone == false) {
     return 0.0;
   }
-  iVar1 = param_1->iProneTrans;
+  iVar1 = pInfo->iProneTrans;
   if (iVar1 != 0) {
-    iVar2 = param_1->iProneTime;
+    iVar2 = pInfo->iProneTime;
     if (iVar1 < 0) {
-      if (iVar2 - iVar1 < param_2) {
-        param_1->prone = false;
+      if (iVar2 - iVar1 < iCurrentTime) {
+        pInfo->prone = false;
         return 0.0;
       }
-      return 1.0 - (float)(param_2 - iVar2) / (float)-iVar1;
+      return 1.0 - (float)(iCurrentTime - iVar2) / (float)-iVar1;
     }
-    if (param_2 <= iVar2 + iVar1) {
-      return (float)(param_2 - iVar2) / (float)iVar1;
+    if (iCurrentTime <= iVar2 + iVar1) {
+      return (float)(iCurrentTime - iVar2) / (float)iVar1;
     }
-    param_1->iProneTrans = 0;
+    pInfo->iProneTrans = 0;
   }
   return 1.0;
 }

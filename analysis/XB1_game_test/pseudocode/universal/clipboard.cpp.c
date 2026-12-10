@@ -12,10 +12,10 @@ char * __cdecl Sys_GetClipboardData(void)
 // 1418059C0  Sys_FreeClipboardData  (universal/clipboard.cpp:213)
 // global s_clipboardBuff 14f903440 HighGlobal char (1)
 
-void __cdecl Sys_FreeClipboardData(char *param_1)
+void __cdecl Sys_FreeClipboardData(char *text)
 
 {
-  if (param_1 != s_clipboardBuff) {
+  if (text != s_clipboardBuff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\clipboard.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(text == s_clipboardBuff)","%s");
@@ -27,7 +27,7 @@ void __cdecl Sys_FreeClipboardData(char *param_1)
 
 // 141805A50  Sys_SetClipboardData  (universal/clipboard.cpp:221)
 
-int __cdecl Sys_SetClipboardData(char *param_1)
+int __cdecl Sys_SetClipboardData(char *text)
 
 {
   return 1;
@@ -45,11 +45,11 @@ char * __cdecl Sys_GetUnicodeClipboardData(void)
 
 // 141805A60  Sys_SetUnicodeClipboardData  (universal/clipboard.cpp:234)
 
-bool __cdecl Sys_SetUnicodeClipboardData(char *param_1)
+bool __cdecl Sys_SetUnicodeClipboardData(char *text)
 
 {
-  if (param_1 != (char *)0x0) {
-    Core_strcpy(s_clipboardBuff,0x800,param_1);
+  if (text != (char *)0x0) {
+    Core_strcpy(s_clipboardBuff,0x800,text);
     return true;
   }
   return false;

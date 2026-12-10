@@ -7,7 +7,7 @@
 
 void __cdecl
 silk_process_gains_FLP
-          (silk_encoder_state_FLP *param_1,silk_encoder_control_FLP *param_2,int param_3)
+          (silk_encoder_state_FLP *psEnc,silk_encoder_control_FLP *psEncCtrl,int condCoding)
 
 {
   char cVar1;
@@ -28,30 +28,30 @@ silk_process_gains_FLP
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
   fVar11 = 1.0;
   iVar9 = 0;
-  if ((param_1->sCmn).indices.signalType == '\x02') {
-    dVar10 = exp((double)((param_2->LTPredCodGain - 12.0) * -0.25));
+  if ((psEnc->sCmn).indices.signalType == '\x02') {
+    dVar10 = exp((double)((psEncCtrl->LTPredCodGain - 12.0) * -0.25));
     iVar4 = 0;
-    psVar3 = param_2;
-    if (0 < (param_1->sCmn).nb_subfr) {
+    psVar3 = psEncCtrl;
+    if (0 < (psEnc->sCmn).nb_subfr) {
       do {
         psVar3->Gains[0] = (fVar11 - (float)(1.0 / (dVar10 + 1.0)) * 0.5) * psVar3->Gains[0];
         iVar4 = iVar4 + 1;
         psVar3 = (silk_encoder_control_FLP *)(psVar3->Gains + 1);
-      } while (iVar4 < (param_1->sCmn).nb_subfr);
+      } while (iVar4 < (psEnc->sCmn).nb_subfr);
     }
   }
-  dVar10 = pow(2.0,(double)(6.9300003 - (float)(param_1->sCmn).SNR_dB_Q7 * 0.002578125));
-  uVar5 = (param_1->sCmn).nb_subfr;
+  dVar10 = pow(2.0,(double)(6.9300003 - (float)(psEnc->sCmn).SNR_dB_Q7 * 0.002578125));
+  uVar5 = (psEnc->sCmn).nb_subfr;
   iVar7 = 0;
-  iVar4 = (param_1->sCmn).subfr_length;
+  iVar4 = (psEnc->sCmn).subfr_length;
   if (0 < (int)uVar5) {
-    psVar3 = param_2;
+    psVar3 = psEncCtrl;
     do {
       auVar2 = vminss_avx(ZEXT416((uint)SQRT((float)(dVar10 / (double)iVar4) * psVar3->ResNrg[0] +
                                              psVar3->Gains[0] * psVar3->Gains[0])),
                           SUB6416(ZEXT464(0x46fffe00),0));
       psVar3->Gains[0] = auVar2._0_4_;
-      uVar5 = (param_1->sCmn).nb_subfr;
+      uVar5 = (psEnc->sCmn).nb_subfr;
       psVar3 = (silk_encoder_control_FLP *)(psVar3->Gains + 1);
       iVar7 = iVar7 + 1;
     } while (iVar7 < (int)uVar5);
@@ -59,38 +59,38 @@ silk_process_gains_FLP
       uVar8 = (ulonglong)uVar5;
       piVar6 = local_58;
       do {
-        *piVar6 = (int)(*(float *)(((longlong)param_2 - (longlong)local_58) + (longlong)piVar6) *
+        *piVar6 = (int)(*(float *)(((longlong)psEncCtrl - (longlong)local_58) + (longlong)piVar6) *
                        65536.0);
         uVar8 = uVar8 - 1;
         piVar6 = piVar6 + 1;
       } while (uVar8 != 0);
     }
   }
-  memcpy(param_2->GainsUnq_Q16,local_58,(longlong)(int)uVar5 << 2);
-  param_2->lastGainIndexPrev = (param_1->sShape).LastGainIndex;
-  silk_gains_quant((param_1->sCmn).indices.GainsIndices,local_58,&(param_1->sShape).LastGainIndex,
-                   (uint)(param_3 == 2),(param_1->sCmn).nb_subfr);
-  if (0 < (param_1->sCmn).nb_subfr) {
-    psVar3 = param_2;
+  memcpy(psEncCtrl->GainsUnq_Q16,local_58,(longlong)(int)uVar5 << 2);
+  psEncCtrl->lastGainIndexPrev = (psEnc->sShape).LastGainIndex;
+  silk_gains_quant((psEnc->sCmn).indices.GainsIndices,local_58,&(psEnc->sShape).LastGainIndex,
+                   (uint)(condCoding == 2),(psEnc->sCmn).nb_subfr);
+  if (0 < (psEnc->sCmn).nb_subfr) {
+    psVar3 = psEncCtrl;
     do {
       psVar3->Gains[0] =
-           (float)*(int *)(((longlong)local_58 - (longlong)param_2) + (longlong)psVar3) *
+           (float)*(int *)(((longlong)local_58 - (longlong)psEncCtrl) + (longlong)psVar3) *
            1.5258789e-05;
       iVar9 = iVar9 + 1;
       psVar3 = (silk_encoder_control_FLP *)(psVar3->Gains + 1);
-    } while (iVar9 < (param_1->sCmn).nb_subfr);
+    } while (iVar9 < (psEnc->sCmn).nb_subfr);
   }
-  cVar1 = (param_1->sCmn).indices.signalType;
+  cVar1 = (psEnc->sCmn).indices.signalType;
   if (cVar1 == '\x02') {
-    (param_1->sCmn).indices.quantOffsetType =
-         (float)(param_1->sCmn).input_tilt_Q15 * 3.0517578e-05 + param_2->LTPredCodGain <= fVar11;
+    (psEnc->sCmn).indices.quantOffsetType =
+         (float)(psEnc->sCmn).input_tilt_Q15 * 3.0517578e-05 + psEncCtrl->LTPredCodGain <= fVar11;
   }
-  param_2->Lambda =
-       ((((1.2 - (float)(param_1->sCmn).nStatesDelayedDecision * 0.05) -
-         (float)(param_1->sCmn).speech_activity_Q8 * 0.00078125) - param_2->input_quality * 0.1) -
-       param_2->coding_quality * 0.2) +
+  psEncCtrl->Lambda =
+       ((((1.2 - (float)(psEnc->sCmn).nStatesDelayedDecision * 0.05) -
+         (float)(psEnc->sCmn).speech_activity_Q8 * 0.00078125) - psEncCtrl->input_quality * 0.1) -
+       psEncCtrl->coding_quality * 0.2) +
        (float)(int)silk_Quantization_Offsets_Q10[(longlong)cVar1 >> 1]
-                   [(param_1->sCmn).indices.quantOffsetType] * 0.00078125;
+                   [(psEnc->sCmn).indices.quantOffsetType] * 0.00078125;
   return;
 }
 

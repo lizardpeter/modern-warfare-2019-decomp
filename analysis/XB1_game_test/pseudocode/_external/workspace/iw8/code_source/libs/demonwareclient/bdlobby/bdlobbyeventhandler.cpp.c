@@ -24,7 +24,7 @@ void __thiscall bdLobbyEventHandler::~bdLobbyEventHandler(bdLobbyEventHandler *t
 
 void __thiscall
 bdLobbyEventHandler::onPlayerStatusUpdate
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,uchar param_3)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,uchar __formal_3)
 
 {
   return;
@@ -35,8 +35,8 @@ bdLobbyEventHandler::onPlayerStatusUpdate
 
 void __thiscall
 bdLobbyEventHandler::onTeamMemberStatusUpdate
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,ulong64 param_3,char *param_4,
-          uchar param_5)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,ulong64 __formal_3,
+          char *__formal_4,uchar __formal_5)
 
 {
   return;
@@ -47,8 +47,8 @@ bdLobbyEventHandler::onTeamMemberStatusUpdate
 
 void __thiscall
 bdLobbyEventHandler::onRichPresenceUpdate
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,void *param_3,uint param_4,
-          ulong64 param_5)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,void *__formal_3,
+          uint __formal_4,ulong64 __formal_5)
 
 {
   return;
@@ -59,7 +59,8 @@ bdLobbyEventHandler::onRichPresenceUpdate
 
 void __thiscall
 bdLobbyEventHandler::onChatChannelUpdate
-          (bdLobbyEventHandler *this,ulong64 param_1,ulong64 param_2,char *param_3,uchar param_4)
+          (bdLobbyEventHandler *this,ulong64 __formal,ulong64 __formal_2,char *__formal_3,
+          uchar __formal_4)
 
 {
   return;
@@ -70,7 +71,8 @@ bdLobbyEventHandler::onChatChannelUpdate
 
 void __thiscall
 bdLobbyEventHandler::onChatChannelUpdate
-          (bdLobbyEventHandler *this,bdChannelInfo *param_1,bdChannelMember *param_2,uchar param_3)
+          (bdLobbyEventHandler *this,bdChannelInfo *__formal,bdChannelMember *__formal_2,
+          uchar __formal_3)
 
 {
   return;
@@ -81,8 +83,8 @@ bdLobbyEventHandler::onChatChannelUpdate
 
 void __thiscall
 bdLobbyEventHandler::onChatChannelMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,ulong64 param_2,char *param_3,uint param_4,
-          void *param_5,uint param_6)
+          (bdLobbyEventHandler *this,ulong64 __formal,ulong64 __formal_2,char *__formal_3,
+          uint __formal_4,void *__formal_5,uint __formal_6)
 
 {
   return;
@@ -93,8 +95,8 @@ bdLobbyEventHandler::onChatChannelMessage
 
 void __thiscall
 bdLobbyEventHandler::onChatChannelMessage
-          (bdLobbyEventHandler *this,char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,
-          uint param_5,void *param_6,uint param_7)
+          (bdLobbyEventHandler *this,char *__formal,ulong64 __formal_2,ulong64 __formal_3,
+          char *__formal_4,uint __formal_5,void *__formal_6,uint __formal_7)
 
 {
   return;
@@ -105,8 +107,8 @@ bdLobbyEventHandler::onChatChannelMessage
 
 void __thiscall
 bdLobbyEventHandler::onChatChannelUserPromoted
-          (bdLobbyEventHandler *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3)
+          (bdLobbyEventHandler *this,bdChannelInfo *__formal,bdChannelMember *__formal_2,
+          bdChannelMember *__formal_3)
 
 {
   return;
@@ -117,8 +119,8 @@ bdLobbyEventHandler::onChatChannelUserPromoted
 
 void __thiscall
 bdLobbyEventHandler::onChatChannelUserKicked
-          (bdLobbyEventHandler *this,bdChannelInfo *param_1,bdChannelMember *param_2,
-          bdChannelMember *param_3,uint param_4,bool param_5)
+          (bdLobbyEventHandler *this,bdChannelInfo *__formal,bdChannelMember *__formal_2,
+          bdChannelMember *__formal_3,uint __formal_4,bool __formal_5)
 
 {
   return;
@@ -129,8 +131,8 @@ bdLobbyEventHandler::onChatChannelUserKicked
 
 void __thiscall
 bdLobbyEventHandler::onInstantMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,void *param_3,uint param_4,
-          ulong64 param_5)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,void *__formal_3,
+          uint __formal_4,ulong64 __formal_5)
 
 {
   return;
@@ -140,7 +142,7 @@ bdLobbyEventHandler::onInstantMessage
 // 1436A0040  onSessionInvite  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:99)
 
 void __thiscall
-bdLobbyEventHandler::onSessionInvite(bdLobbyEventHandler *this,bdSessionInvite *param_1)
+bdLobbyEventHandler::onSessionInvite(bdLobbyEventHandler *this,bdSessionInvite *__formal)
 
 {
   return;
@@ -186,13 +188,14 @@ void __thiscall bdLobbyEventHandler::onNewMail(bdLobbyEventHandler *this)
 // 14369FEC0  onNotifyLeave  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:120)
 
 void __thiscall
-bdLobbyEventHandler::onNotifyLeave(bdLobbyEventHandler *this,ulong64 param_1,bdSessionID *param_2)
+bdLobbyEventHandler::onNotifyLeave
+          (bdLobbyEventHandler *this,ulong64 __formal,bdSessionID *__formal_2)
 
 {
-  bdSecurityID::~bdSecurityID(&param_2->m_sessionID);
-  bdSerializable::~bdSerializable((bdSerializable *)&param_2->m_sessionID);
-  bdTaskResult::~bdTaskResult((bdTaskResult *)&param_2->field_0x10);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x28);
+  bdSecurityID::~bdSecurityID(&__formal_2->m_sessionID);
+  bdSerializable::~bdSerializable((bdSerializable *)&__formal_2->m_sessionID);
+  bdTaskResult::~bdTaskResult((bdTaskResult *)&__formal_2->field_0x10);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal_2->field_0x28);
   return;
 }
 
@@ -201,25 +204,25 @@ bdLobbyEventHandler::onNotifyLeave(bdLobbyEventHandler *this,ulong64 param_1,bdS
 
 void __thiscall
 bdLobbyEventHandler::onChallengesReceived
-          (bdLobbyEventHandler *this,ulong64 param_1,bdReference<bdAntiCheatChallenges> param_2)
+          (bdLobbyEventHandler *this,ulong64 __formal,bdReference<bdAntiCheatChallenges> __formal_2)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_2.m_ptr)->_padding_ != 0) {
+  if ((__formal_2.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_2.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal_2.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_2.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal_2.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_2.m_ptr)->_padding_ = 0;
+      (__formal_2.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -228,7 +231,7 @@ bdLobbyEventHandler::onChallengesReceived
 
 // 14369FE70  onMultipleLogon  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:129)
 
-void __thiscall bdLobbyEventHandler::onMultipleLogon(bdLobbyEventHandler *this,ulong64 param_1)
+void __thiscall bdLobbyEventHandler::onMultipleLogon(bdLobbyEventHandler *this,ulong64 __formal)
 
 {
   return;
@@ -239,7 +242,7 @@ void __thiscall bdLobbyEventHandler::onMultipleLogon(bdLobbyEventHandler *this,u
 
 void __thiscall
 bdLobbyEventHandler::onPlayerDisconnected
-          (bdLobbyEventHandler *this,ulong64 param_1,bdAntiCheatReason param_2)
+          (bdLobbyEventHandler *this,ulong64 __formal,bdAntiCheatReason __formal_2)
 
 {
   return;
@@ -250,7 +253,8 @@ bdLobbyEventHandler::onPlayerDisconnected
 
 void __thiscall
 bdLobbyEventHandler::onPlayerBanned
-          (bdLobbyEventHandler *this,ulong64 param_1,uint param_2,long64 param_3,uint param_4)
+          (bdLobbyEventHandler *this,ulong64 __formal,uint __formal_2,long64 __formal_3,
+          uint __formal_4)
 
 {
   return;
@@ -259,7 +263,7 @@ bdLobbyEventHandler::onPlayerBanned
 
 // 14369FB70  onConsoleBanned  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:146)
 
-void __thiscall bdLobbyEventHandler::onConsoleBanned(bdLobbyEventHandler *this,ulong64 param_1)
+void __thiscall bdLobbyEventHandler::onConsoleBanned(bdLobbyEventHandler *this,ulong64 __formal)
 
 {
   return;
@@ -270,11 +274,11 @@ void __thiscall bdLobbyEventHandler::onConsoleBanned(bdLobbyEventHandler *this,u
 
 void __thiscall
 bdLobbyEventHandler::onMultipleLinkedAccountLogons
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -282,18 +286,19 @@ bdLobbyEventHandler::onMultipleLinkedAccountLogons
 // 14369FD80  onLinkedAccountStatusChange  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:155)
 
 void __thiscall
-bdLobbyEventHandler::onLinkedAccountStatusChange(bdLobbyEventHandler *this,bdUserAccountID *param_1)
+bdLobbyEventHandler::onLinkedAccountStatusChange
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
 
 // 14369FEA0  onNotWhiteListed  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:159)
 
-void __thiscall bdLobbyEventHandler::onNotWhiteListed(bdLobbyEventHandler *this,ulong64 param_1)
+void __thiscall bdLobbyEventHandler::onNotWhiteListed(bdLobbyEventHandler *this,ulong64 __formal)
 
 {
   return;
@@ -304,7 +309,7 @@ void __thiscall bdLobbyEventHandler::onNotWhiteListed(bdLobbyEventHandler *this,
 
 void __thiscall
 bdLobbyEventHandler::onNotWhiteListedWithMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2)
 
 {
   return;
@@ -313,7 +318,7 @@ bdLobbyEventHandler::onNotWhiteListedWithMessage
 
 // 1436A0060  onTOTPMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:168)
 
-void __thiscall bdLobbyEventHandler::onTOTPMessage(bdLobbyEventHandler *this,ulong64 param_1)
+void __thiscall bdLobbyEventHandler::onTOTPMessage(bdLobbyEventHandler *this,ulong64 __formal)
 
 {
   return;
@@ -324,7 +329,8 @@ void __thiscall bdLobbyEventHandler::onTOTPMessage(bdLobbyEventHandler *this,ulo
 
 void __thiscall
 bdLobbyEventHandler::onGlobalInstantMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,void *__formal_3,
+          uint __formal_4)
 
 {
   return;
@@ -334,7 +340,7 @@ bdLobbyEventHandler::onGlobalInstantMessage
 // 14369FBE0  onFeatureBan  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:179)
 
 void __thiscall
-bdLobbyEventHandler::onFeatureBan(bdLobbyEventHandler *this,bdFeatureBanInfo *param_1)
+bdLobbyEventHandler::onFeatureBan(bdLobbyEventHandler *this,bdFeatureBanInfo *__formal)
 
 {
   return;
@@ -345,7 +351,8 @@ bdLobbyEventHandler::onFeatureBan(bdLobbyEventHandler *this,bdFeatureBanInfo *pa
 
 void __thiscall
 bdLobbyEventHandler::onGroupMessagingMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,void *__formal_3,
+          uint __formal_4)
 
 {
   return;
@@ -356,7 +363,8 @@ bdLobbyEventHandler::onGroupMessagingMessage
 
 void __thiscall
 bdLobbyEventHandler::onBroadcastMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,void *param_3,uint param_4)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,void *__formal_3,
+          uint __formal_4)
 
 {
   return;
@@ -367,7 +375,7 @@ bdLobbyEventHandler::onBroadcastMessage
 
 void __thiscall
 bdLobbyEventHandler::onTencentAASRecordReceived
-          (bdLobbyEventHandler *this,bdTencentAASRecord *param_1)
+          (bdLobbyEventHandler *this,bdTencentAASRecord *__formal)
 
 {
   return;
@@ -377,7 +385,7 @@ bdLobbyEventHandler::onTencentAASRecordReceived
 // 1436A00D0  onTencentAntibotData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:202)
 
 void __thiscall
-bdLobbyEventHandler::onTencentAntibotData(bdLobbyEventHandler *this,char *param_1,uint param_2)
+bdLobbyEventHandler::onTencentAntibotData(bdLobbyEventHandler *this,char *__formal,uint __formal_2)
 
 {
   return;
@@ -388,8 +396,8 @@ bdLobbyEventHandler::onTencentAntibotData(bdLobbyEventHandler *this,char *param_
 
 void __thiscall
 bdLobbyEventHandler::onTencentAntibotPunish
-          (bdLobbyEventHandler *this,uint param_1,uint param_2,char *param_3,uint param_4,
-          char *param_5,uint param_6)
+          (bdLobbyEventHandler *this,uint __formal,uint __formal_2,char *__formal_3,uint __formal_4,
+          char *__formal_5,uint __formal_6)
 
 {
   return;
@@ -409,13 +417,13 @@ void __thiscall bdLobbyEventHandler::onTencentAntibotServerReady(bdLobbyEventHan
 
 void __thiscall
 bdLobbyEventHandler::onTencentNotifyLeaveReason
-          (bdLobbyEventHandler *this,ulong64 param_1,bdSessionID *param_2,uint param_3)
+          (bdLobbyEventHandler *this,ulong64 __formal,bdSessionID *__formal_2,uint __formal_3)
 
 {
-  bdSecurityID::~bdSecurityID(&param_2->m_sessionID);
-  bdSerializable::~bdSerializable((bdSerializable *)&param_2->m_sessionID);
-  bdTaskResult::~bdTaskResult((bdTaskResult *)&param_2->field_0x10);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x28);
+  bdSecurityID::~bdSecurityID(&__formal_2->m_sessionID);
+  bdSerializable::~bdSerializable((bdSerializable *)&__formal_2->m_sessionID);
+  bdTaskResult::~bdTaskResult((bdTaskResult *)&__formal_2->field_0x10);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal_2->field_0x28);
   return;
 }
 
@@ -424,8 +432,8 @@ bdLobbyEventHandler::onTencentNotifyLeaveReason
 
 void __thiscall
 bdLobbyEventHandler::onTencentLoudSpeakerMessage
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2,bdCODOLoudSpeakerType param_3,
-          void *param_4,uint param_5)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2,
+          bdCODOLoudSpeakerType __formal_3,void *__formal_4,uint __formal_5)
 
 {
   return;
@@ -435,7 +443,7 @@ bdLobbyEventHandler::onTencentLoudSpeakerMessage
 // 14369FF30  onPlayerMuted  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:236)
 
 void __thiscall
-bdLobbyEventHandler::onPlayerMuted(bdLobbyEventHandler *this,ulong64 param_1,ulong64 param_2)
+bdLobbyEventHandler::onPlayerMuted(bdLobbyEventHandler *this,ulong64 __formal,ulong64 __formal_2)
 
 {
   return;
@@ -445,7 +453,8 @@ bdLobbyEventHandler::onPlayerMuted(bdLobbyEventHandler *this,ulong64 param_1,ulo
 // 14369FF40  onPlayerStabilised  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:241)
 
 void __thiscall
-bdLobbyEventHandler::onPlayerStabilised(bdLobbyEventHandler *this,ulong64 param_1,ulong64 param_2)
+bdLobbyEventHandler::onPlayerStabilised
+          (bdLobbyEventHandler *this,ulong64 __formal,ulong64 __formal_2)
 
 {
   return;
@@ -456,8 +465,8 @@ bdLobbyEventHandler::onPlayerStabilised(bdLobbyEventHandler *this,ulong64 param_
 
 void __thiscall
 bdLobbyEventHandler::onTencentPlayerReward
-          (bdLobbyEventHandler *this,ulong64 param_1,uint param_2,char *param_3,uint param_4,
-          uchar *param_5)
+          (bdLobbyEventHandler *this,ulong64 __formal,uint __formal_2,char *__formal_3,
+          uint __formal_4,uchar *__formal_5)
 
 {
   return;
@@ -468,7 +477,7 @@ bdLobbyEventHandler::onTencentPlayerReward
 
 void __thiscall
 bdLobbyEventHandler::onTencentPlayerNoReward
-          (bdLobbyEventHandler *this,ulong64 param_1,uint param_2,char *param_3)
+          (bdLobbyEventHandler *this,ulong64 __formal,uint __formal_2,char *__formal_3)
 
 {
   return;
@@ -478,7 +487,7 @@ bdLobbyEventHandler::onTencentPlayerNoReward
 // 1436A0070  onTSSResponseReceived  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:259)
 
 void __thiscall
-bdLobbyEventHandler::onTSSResponseReceived(bdLobbyEventHandler *this,bdTSSStructMessage *param_1)
+bdLobbyEventHandler::onTSSResponseReceived(bdLobbyEventHandler *this,bdTSSStructMessage *__formal)
 
 {
   return;
@@ -488,7 +497,8 @@ bdLobbyEventHandler::onTSSResponseReceived(bdLobbyEventHandler *this,bdTSSStruct
 // 1436A0180  onTencentUsernameChanged  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:264)
 
 void __thiscall
-bdLobbyEventHandler::onTencentUsernameChanged(bdLobbyEventHandler *this,char *param_1,uint param_2)
+bdLobbyEventHandler::onTencentUsernameChanged
+          (bdLobbyEventHandler *this,char *__formal,uint __formal_2)
 
 {
   return;
@@ -499,12 +509,12 @@ bdLobbyEventHandler::onTencentUsernameChanged(bdLobbyEventHandler *this,char *pa
 
 void __thiscall
 bdLobbyEventHandler::onMarketplaceCouponsGranted
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,char (*param_5) [25])
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          uint __formal_4,char (*__formal_5) [25])
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -513,12 +523,12 @@ bdLobbyEventHandler::onMarketplaceCouponsGranted
 
 void __thiscall
 bdLobbyEventHandler::onMarketplaceItemsExpired
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,uint *param_5)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          uint __formal_4,uint *__formal_5)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -527,12 +537,12 @@ bdLobbyEventHandler::onMarketplaceItemsExpired
 
 void __thiscall
 bdLobbyEventHandler::onInventoryItemUpdate
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          bdMarketplaceInventory *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          bdMarketplaceInventory *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -541,12 +551,12 @@ bdLobbyEventHandler::onInventoryItemUpdate
 
 void __thiscall
 bdLobbyEventHandler::onInventoryCouponUpdate
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          bdMarketplaceCouponInventory *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          bdMarketplaceCouponInventory *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -555,12 +565,12 @@ bdLobbyEventHandler::onInventoryCouponUpdate
 
 void __thiscall
 bdLobbyEventHandler::onInventoryCouponUpdateV2
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          bdMarketplaceCouponInventoryV2 *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          bdMarketplaceCouponInventoryV2 *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -569,12 +579,12 @@ bdLobbyEventHandler::onInventoryCouponUpdateV2
 
 void __thiscall
 bdLobbyEventHandler::onInventoryCouponUpdateV3
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          bdMarketplaceCouponInventoryV3 *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          bdMarketplaceCouponInventoryV3 *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -583,12 +593,12 @@ bdLobbyEventHandler::onInventoryCouponUpdateV3
 
 void __thiscall
 bdLobbyEventHandler::onInventoryCouponUpdateV4
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          bdMarketplaceCouponInventoryV4 *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          bdMarketplaceCouponInventoryV4 *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -597,12 +607,12 @@ bdLobbyEventHandler::onInventoryCouponUpdateV4
 
 void __thiscall
 bdLobbyEventHandler::onBalanceUpdate
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,uint param_2,
-          bdMarketplaceCurrency *param_3)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,uint __formal_2,
+          bdMarketplaceCurrency *__formal_3)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -611,7 +621,7 @@ bdLobbyEventHandler::onBalanceUpdate
 
 void __thiscall
 bdLobbyEventHandler::onBalanceUpdate
-          (bdLobbyEventHandler *this,bdMarketplaceBalanceUpdatePushMessage *param_1)
+          (bdLobbyEventHandler *this,bdMarketplaceBalanceUpdatePushMessage *pushMessage)
 
 {
   return;
@@ -622,12 +632,12 @@ bdLobbyEventHandler::onBalanceUpdate
 
 void __thiscall
 bdLobbyEventHandler::onClaimAchievement
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint param_4,bdMarketplaceInventory *param_5)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          uint __formal_4,bdMarketplaceInventory *__formal_5)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -636,12 +646,12 @@ bdLobbyEventHandler::onClaimAchievement
 
 void __thiscall
 bdLobbyEventHandler::onDepositGranted
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,uint param_2,
-          bdMarketplaceCurrency *param_3)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,uint __formal_2,
+          bdMarketplaceCurrency *__formal_3)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -650,12 +660,12 @@ bdLobbyEventHandler::onDepositGranted
 
 void __thiscall
 bdLobbyEventHandler::onItemsGranted
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          uint *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -664,12 +674,12 @@ bdLobbyEventHandler::onItemsGranted
 
 void __thiscall
 bdLobbyEventHandler::onItemsGranted
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint *param_4,uint *param_5)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          uint *__formal_4,uint *__formal_5)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -678,12 +688,12 @@ bdLobbyEventHandler::onItemsGranted
 
 void __thiscall
 bdLobbyEventHandler::onEntitlementsGranted
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,uint param_3,
-          uint *param_4)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,uint __formal_3,
+          uint *__formal_4)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -692,7 +702,7 @@ bdLobbyEventHandler::onEntitlementsGranted
 
 void __thiscall
 bdLobbyEventHandler::onWebserviceStorageFileWrite
-          (bdLobbyEventHandler *this,char *param_1,char *param_2)
+          (bdLobbyEventHandler *this,char *__formal,char *__formal_2)
 
 {
   return;
@@ -703,12 +713,12 @@ bdLobbyEventHandler::onWebserviceStorageFileWrite
 
 void __thiscall
 bdLobbyEventHandler::onRewardEventJSONMessage
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSON *param_3)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,
+          bdRewardEventJSON *__formal_3)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -717,12 +727,12 @@ bdLobbyEventHandler::onRewardEventJSONMessage
 
 void __thiscall
 bdLobbyEventHandler::onRewardEventJSONMessage
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,
+          bdRewardEventJSONV2 *__formal_3)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -731,12 +741,12 @@ bdLobbyEventHandler::onRewardEventJSONMessage
 
 void __thiscall
 bdLobbyEventHandler::onRewardAchievementJSONMessage
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSON *param_3)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,
+          bdRewardEventJSON *__formal_3)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -745,12 +755,12 @@ bdLobbyEventHandler::onRewardAchievementJSONMessage
 
 void __thiscall
 bdLobbyEventHandler::onRewardAchievementJSONMessage
-          (bdLobbyEventHandler *this,bdUserAccountID *param_1,char *param_2,
-          bdRewardEventJSONV2 *param_3)
+          (bdLobbyEventHandler *this,bdUserAccountID *__formal,char *__formal_2,
+          bdRewardEventJSONV2 *__formal_3)
 
 {
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&__formal->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&__formal->field_0x38);
   return;
 }
 
@@ -768,8 +778,8 @@ void __thiscall bdLobbyEventHandler::onMarketingCommsAssignmentsAvailable(bdLobb
 
 void __thiscall
 bdLobbyEventHandler::onPublisherVariablesUpdate
-          (bdLobbyEventHandler *this,char *param_1,char *param_2,ushort param_3,ushort param_4,
-          bool param_5)
+          (bdLobbyEventHandler *this,char *__formal,char *__formal_2,ushort __formal_3,
+          ushort __formal_4,bool __formal_5)
 
 {
   return;
@@ -789,7 +799,8 @@ void __thiscall bdLobbyEventHandler::onUserPrivateProfileUpdated(bdLobbyEventHan
 
 void __thiscall
 bdLobbyEventHandler::onTeamMemberRichPresenceUpdate
-          (bdLobbyEventHandler *this,ulong64 param_1,void *param_2,uint param_3,bool param_4)
+          (bdLobbyEventHandler *this,ulong64 __formal,void *__formal_2,uint __formal_3,
+          bool __formal_4)
 
 {
   return;
@@ -800,7 +811,7 @@ bdLobbyEventHandler::onTeamMemberRichPresenceUpdate
 
 void __thiscall
 bdLobbyEventHandler::onTeamMemberUserNameUpdate
-          (bdLobbyEventHandler *this,ulong64 param_1,char *param_2)
+          (bdLobbyEventHandler *this,ulong64 __formal,char *__formal_2)
 
 {
   return;
@@ -810,7 +821,7 @@ bdLobbyEventHandler::onTeamMemberUserNameUpdate
 // 1436A0190  onTitleVersionDisabled  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:426)
 
 void __thiscall
-bdLobbyEventHandler::onTitleVersionDisabled(bdLobbyEventHandler *this,ulong64 param_1)
+bdLobbyEventHandler::onTitleVersionDisabled(bdLobbyEventHandler *this,ulong64 __formal)
 
 {
   return;
@@ -821,7 +832,7 @@ bdLobbyEventHandler::onTitleVersionDisabled(bdLobbyEventHandler *this,ulong64 pa
 
 void __thiscall
 bdLobbyEventHandler::onUserPrivateProfileUpdatedWithCallerInfo
-          (bdLobbyEventHandler *this,bool param_1)
+          (bdLobbyEventHandler *this,bool __formal)
 
 {
   return;
@@ -832,7 +843,7 @@ bdLobbyEventHandler::onUserPrivateProfileUpdatedWithCallerInfo
 
 void __thiscall
 bdLobbyEventHandler::onCODOTeamMarketplaceLevelChange
-          (bdLobbyEventHandler *this,ulong64 param_1,uint param_2,uint param_3)
+          (bdLobbyEventHandler *this,ulong64 __formal,uint __formal_2,uint __formal_3)
 
 {
   return;
@@ -843,8 +854,8 @@ bdLobbyEventHandler::onCODOTeamMarketplaceLevelChange
 
 void __thiscall
 bdLobbyEventHandler::onSubscribedRichPresenceUpdate
-          (bdLobbyEventHandler *this,char *param_1,uint param_2,uchar param_3,
-          bdRichPresenceData *param_4)
+          (bdLobbyEventHandler *this,char *__formal,uint __formal_2,uchar __formal_3,
+          bdRichPresenceData *__formal_4)
 
 {
   return;
@@ -854,7 +865,8 @@ bdLobbyEventHandler::onSubscribedRichPresenceUpdate
 // 14369FDB0  onLogonTimeProhibited  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbyeventhandler.cpp:448)
 
 void __thiscall
-bdLobbyEventHandler::onLogonTimeProhibited(bdLobbyEventHandler *this,uchar *param_1,uint param_2)
+bdLobbyEventHandler::onLogonTimeProhibited
+          (bdLobbyEventHandler *this,uchar *__formal,uint __formal_2)
 
 {
   return;
@@ -865,7 +877,7 @@ bdLobbyEventHandler::onLogonTimeProhibited(bdLobbyEventHandler *this,uchar *para
 
 void __thiscall
 bdLobbyEventHandler::onLogonTimeProhibitedWarning
-          (bdLobbyEventHandler *this,uint param_1,uchar *param_2,uint param_3)
+          (bdLobbyEventHandler *this,uint __formal,uchar *__formal_2,uint __formal_3)
 
 {
   return;
@@ -876,7 +888,7 @@ bdLobbyEventHandler::onLogonTimeProhibitedWarning
 
 void __thiscall
 bdLobbyEventHandler::onAchievementsUpdated
-          (bdLobbyEventHandler *this,bdAchievementsUpdatedPushMessage *param_1)
+          (bdLobbyEventHandler *this,bdAchievementsUpdatedPushMessage *pushMessage)
 
 {
   return;

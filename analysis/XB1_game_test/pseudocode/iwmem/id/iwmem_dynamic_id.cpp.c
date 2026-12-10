@@ -33,7 +33,7 @@ void __cdecl IWMem_DynamicID_Init(void)
 
 /* WARNING: Removing unreachable block (ram,0x000140b39bd5) */
 
-uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
+uint __cdecl IWMem_DynamicID_Add(ulong64 refPtr)
 
 {
   undefined1 *puVar1;
@@ -48,7 +48,7 @@ uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
   uint uStack_20;
   undefined4 uStack_1c;
   
-  if (param_1 == 0) {
+  if (refPtr == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\id\\iwmem_dynamic_id.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"(refPtr != 0)","%s");
@@ -71,7 +71,7 @@ uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
   lVar6 = s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10 >> 4;
   while (lVar3 = lVar6, 0 < lVar3) {
     lVar6 = lVar3 >> 1;
-    if (*(ulonglong *)(&(pIVar8->idMap).field_0x0 + lVar6 * 0x10) < param_1) {
+    if (*(ulonglong *)(&(pIVar8->idMap).field_0x0 + lVar6 * 0x10) < refPtr) {
       pIVar8 = (IWMemDynamicIDGlob *)(&(pIVar8->idMap).field_0x10 + lVar6 * 0x10);
       lVar6 = lVar3 + (-1 - lVar6);
     }
@@ -79,7 +79,7 @@ uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
   pIVar7 = (IWMemDynamicIDGlob *)
            (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10);
   if (pIVar8 != pIVar7) {
-    if (param_1 < *(ulonglong *)&pIVar8->idMap) {
+    if (refPtr < *(ulonglong *)&pIVar8->idMap) {
       pIVar8 = pIVar7;
     }
     if (pIVar8 != pIVar7) {
@@ -101,16 +101,16 @@ uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
   lVar6 = s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10 >> 4;
   while (lVar3 = lVar6, 0 < lVar3) {
     lVar6 = lVar3 >> 1;
-    if (*(ulonglong *)(&(pIVar8->idMap).field_0x0 + lVar6 * 0x10) < param_1) {
+    if (*(ulonglong *)(&(pIVar8->idMap).field_0x0 + lVar6 * 0x10) < refPtr) {
       pIVar8 = (IWMemDynamicIDGlob *)(&(pIVar8->idMap).field_0x10 + lVar6 * 0x10);
       lVar6 = lVar3 + (-1 - lVar6);
     }
   }
-  local_28 = param_1;
+  local_28 = refPtr;
   uStack_20 = uVar5;
   if ((pIVar8 == (IWMemDynamicIDGlob *)
                  (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10
-                 )) || (param_1 < *(ulonglong *)&pIVar8->idMap)) {
+                 )) || (refPtr < *(ulonglong *)&pIVar8->idMap)) {
     if (s_iwMemDynamicIDGlob.idMap._2048_8_ == 0x80) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x11c,
@@ -162,7 +162,7 @@ uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
       }
     }
     s_iwMemDynamicIDGlob.idMap._2048_8_ = s_iwMemDynamicIDGlob.idMap._2048_8_ + 1;
-    *(ulong64 *)&pIVar8->idMap = param_1;
+    *(ulong64 *)&pIVar8->idMap = refPtr;
     *(ulonglong *)&(pIVar8->idMap).field_0x8 = CONCAT44(uStack_1c,uVar5);
   }
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMemDynamicIDGlob.lock);
@@ -175,39 +175,39 @@ uint __cdecl IWMem_DynamicID_Add(ulong64 param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000140b3a1b0) */
 
-void __cdecl IWMem_DynamicID_Remove(ulong64 param_1)
+void __cdecl IWMem_DynamicID_Remove(ulong64 refPtr)
 
 {
-  uint uVar1;
-  undefined8 uVar2;
+  uint index;
+  undefined8 uVar1;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
+  IWMemDynamicIDGlob *pIVar4;
   IWMemDynamicIDGlob *pIVar5;
   IWMemDynamicIDGlob *pIVar6;
-  IWMemDynamicIDGlob *pIVar7;
   
   AcquireSRWLockExclusive((PSRWLOCK)&s_iwMemDynamicIDGlob.lock);
-  pIVar5 = &s_iwMemDynamicIDGlob;
-  lVar4 = s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10 >> 4;
-  while (lVar3 = lVar4, 0 < lVar3) {
-    lVar4 = lVar3 >> 1;
-    if (*(ulonglong *)(&(pIVar5->idMap).field_0x0 + lVar4 * 0x10) < param_1) {
-      pIVar5 = (IWMemDynamicIDGlob *)(&(pIVar5->idMap).field_0x10 + lVar4 * 0x10);
-      lVar4 = lVar3 + (-1 - lVar4);
+  pIVar4 = &s_iwMemDynamicIDGlob;
+  lVar3 = s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10 >> 4;
+  while (lVar2 = lVar3, 0 < lVar2) {
+    lVar3 = lVar2 >> 1;
+    if (*(ulonglong *)(&(pIVar4->idMap).field_0x0 + lVar3 * 0x10) < refPtr) {
+      pIVar4 = (IWMemDynamicIDGlob *)(&(pIVar4->idMap).field_0x10 + lVar3 * 0x10);
+      lVar3 = lVar2 + (-1 - lVar3);
     }
   }
-  pIVar6 = (IWMemDynamicIDGlob *)
+  pIVar5 = (IWMemDynamicIDGlob *)
            (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10);
-  if ((pIVar5 != pIVar6) && (param_1 < *(ulonglong *)&pIVar5->idMap)) {
-    pIVar5 = pIVar6;
+  if ((pIVar4 != pIVar5) && (refPtr < *(ulonglong *)&pIVar4->idMap)) {
+    pIVar4 = pIVar5;
   }
-  uVar1 = *(uint *)&(pIVar5->idMap).field_0x8;
-  if (uVar1 == 0) {
+  index = *(uint *)&(pIVar4->idMap).field_0x8;
+  if (index == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\id\\iwmem_dynamic_id.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(allocatorIndex)","%s");
   }
-  if (0x17f < uVar1) {
+  if (0x17f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\id\\iwmem_dynamic_id.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,
@@ -219,52 +219,52 @@ void __cdecl IWMem_DynamicID_Remove(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if ((pIVar5 < &s_iwMemDynamicIDGlob) ||
+  if ((pIVar4 < &s_iwMemDynamicIDGlob) ||
      ((IWMemDynamicIDGlob *)
-      (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10) < pIVar5)
+      (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10) < pIVar4)
      ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee,
                        ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
   }
-  if (pIVar5 == (IWMemDynamicIDGlob *)
+  if (pIVar4 == (IWMemDynamicIDGlob *)
                 (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10)
      ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x157,
                        ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
   }
-  pIVar6 = &s_iwMemDynamicIDGlob;
+  pIVar5 = &s_iwMemDynamicIDGlob;
   if (s_iwMemDynamicIDGlob.idMap._2048_8_ != 0) {
-    pIVar6 = pIVar5;
+    pIVar5 = pIVar4;
   }
-  pIVar5 = (IWMemDynamicIDGlob *)&(pIVar6->idMap).field_0x10;
-  pIVar7 = (IWMemDynamicIDGlob *)
+  pIVar4 = (IWMemDynamicIDGlob *)&(pIVar5->idMap).field_0x10;
+  pIVar6 = (IWMemDynamicIDGlob *)
            (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10);
-  if (pIVar5 == pIVar6) {
+  if (pIVar4 == pIVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cc,
                        ASSERT_TYPE_ASSERT,"( first != result )","%s");
   }
-  if (pIVar7 == pIVar6) {
+  if (pIVar6 == pIVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cd,
                        ASSERT_TYPE_ASSERT,"( last != result )","%s");
   }
-  if (pIVar7 < pIVar5) {
+  if (pIVar6 < pIVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cf,
                        ASSERT_TYPE_ASSERT,"( last >= first )","%s");
   }
-  for (; pIVar5 < pIVar7; pIVar5 = (IWMemDynamicIDGlob *)&(pIVar5->idMap).field_0x10) {
-    uVar2 = *(undefined8 *)&(pIVar5->idMap).field_0x8;
-    *(undefined8 *)&pIVar6->idMap = *(undefined8 *)&pIVar5->idMap;
-    *(undefined8 *)&(pIVar6->idMap).field_0x8 = uVar2;
-    pIVar6 = (IWMemDynamicIDGlob *)&(pIVar6->idMap).field_0x10;
+  for (; pIVar4 < pIVar6; pIVar4 = (IWMemDynamicIDGlob *)&(pIVar4->idMap).field_0x10) {
+    uVar1 = *(undefined8 *)&(pIVar4->idMap).field_0x8;
+    *(undefined8 *)&pIVar5->idMap = *(undefined8 *)&pIVar4->idMap;
+    *(undefined8 *)&(pIVar5->idMap).field_0x8 = uVar1;
+    pIVar5 = (IWMemDynamicIDGlob *)&(pIVar5->idMap).field_0x10;
   }
   s_iwMemDynamicIDGlob.idMap._2048_8_ = s_iwMemDynamicIDGlob.idMap._2048_8_ + -1;
   ReleaseSRWLockExclusive((PSRWLOCK)&s_iwMemDynamicIDGlob.lock);
-  IWMem_FixedID_Remove(uVar1);
+  IWMem_FixedID_Remove(index);
   return;
 }
 
@@ -272,7 +272,7 @@ void __cdecl IWMem_DynamicID_Remove(ulong64 param_1)
 // 140B39F00  IWMem_DynamicID_Lookup  (iwmem/id/iwmem_dynamic_id.cpp:110)
 // global s_iwMemDynamicIDGlob 149e9b9e0 HighGlobal undefined8 (8)
 
-uint __cdecl IWMem_DynamicID_Lookup(ulong64 param_1)
+uint __cdecl IWMem_DynamicID_Lookup(ulong64 refPtr)
 
 {
   IWMemDynamicIDGlob *pIVar1;
@@ -286,7 +286,7 @@ uint __cdecl IWMem_DynamicID_Lookup(ulong64 param_1)
   lVar4 = s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10 >> 4;
   while (lVar3 = lVar4, 0 < lVar3) {
     lVar4 = lVar3 >> 1;
-    if (*(ulonglong *)(&(pIVar5->idMap).field_0x0 + lVar4 * 0x10) < param_1) {
+    if (*(ulonglong *)(&(pIVar5->idMap).field_0x0 + lVar4 * 0x10) < refPtr) {
       pIVar5 = (IWMemDynamicIDGlob *)(&(pIVar5->idMap).field_0x10 + lVar4 * 0x10);
       lVar4 = lVar3 + (-1 - lVar4);
     }
@@ -294,7 +294,7 @@ uint __cdecl IWMem_DynamicID_Lookup(ulong64 param_1)
   pIVar1 = (IWMemDynamicIDGlob *)
            (&s_iwMemDynamicIDGlob.idMap.field_0x0 + s_iwMemDynamicIDGlob.idMap._2048_8_ * 0x10);
   if (pIVar5 != pIVar1) {
-    if (param_1 < *(ulonglong *)&pIVar5->idMap) {
+    if (refPtr < *(ulonglong *)&pIVar5->idMap) {
       pIVar5 = pIVar1;
     }
     if (pIVar5 != pIVar1) {

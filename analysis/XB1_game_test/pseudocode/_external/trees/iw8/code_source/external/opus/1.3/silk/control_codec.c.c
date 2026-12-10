@@ -4,8 +4,8 @@
 
 int __cdecl
 silk_control_encoder
-          (silk_encoder_state_FLP *param_1,silk_EncControlStruct *param_2,int param_3,int param_4,
-          int param_5)
+          (silk_encoder_state_FLP *psEnc,silk_EncControlStruct *encControl,int allow_bw_switch,
+          int channelNb,int force_fs_kHz)
 
 {
   int iVar1;
@@ -14,51 +14,51 @@ silk_control_encoder
   int iVar4;
   int iVar5;
   
-  (param_1->sCmn).useDTX = param_2->useDTX;
-  (param_1->sCmn).useCBR = param_2->useCBR;
-  iVar2 = param_2->API_sampleRate;
-  (param_1->sCmn).API_fs_Hz = iVar2;
-  (param_1->sCmn).maxInternal_fs_Hz = param_2->maxInternalSampleRate;
-  (param_1->sCmn).minInternal_fs_Hz = param_2->minInternalSampleRate;
-  (param_1->sCmn).desiredInternal_fs_Hz = param_2->desiredInternalSampleRate;
-  (param_1->sCmn).useInBandFEC = param_2->useInBandFEC;
-  (param_1->sCmn).nChannelsAPI = param_2->nChannelsAPI;
-  (param_1->sCmn).nChannelsInternal = param_2->nChannelsInternal;
-  (param_1->sCmn).allow_bandwidth_switch = param_3;
-  (param_1->sCmn).channelNb = param_4;
-  if (((param_1->sCmn).controlled_since_last_payload != 0) && ((param_1->sCmn).prefillFlag == 0)) {
+  (psEnc->sCmn).useDTX = encControl->useDTX;
+  (psEnc->sCmn).useCBR = encControl->useCBR;
+  iVar2 = encControl->API_sampleRate;
+  (psEnc->sCmn).API_fs_Hz = iVar2;
+  (psEnc->sCmn).maxInternal_fs_Hz = encControl->maxInternalSampleRate;
+  (psEnc->sCmn).minInternal_fs_Hz = encControl->minInternalSampleRate;
+  (psEnc->sCmn).desiredInternal_fs_Hz = encControl->desiredInternalSampleRate;
+  (psEnc->sCmn).useInBandFEC = encControl->useInBandFEC;
+  (psEnc->sCmn).nChannelsAPI = encControl->nChannelsAPI;
+  (psEnc->sCmn).nChannelsInternal = encControl->nChannelsInternal;
+  (psEnc->sCmn).allow_bandwidth_switch = allow_bw_switch;
+  (psEnc->sCmn).channelNb = channelNb;
+  if (((psEnc->sCmn).controlled_since_last_payload != 0) && ((psEnc->sCmn).prefillFlag == 0)) {
     iVar1 = 0;
-    if ((iVar2 != (param_1->sCmn).prev_API_fs_Hz) &&
-       (iVar2 = (param_1->sCmn).fs_kHz, iVar1 = 0, 0 < iVar2)) {
-      iVar1 = silk_setup_resamplers(param_1,iVar2);
+    if ((iVar2 != (psEnc->sCmn).prev_API_fs_Hz) &&
+       (iVar2 = (psEnc->sCmn).fs_kHz, iVar1 = 0, 0 < iVar2)) {
+      iVar1 = silk_setup_resamplers(psEnc,iVar2);
     }
     return iVar1;
   }
-  iVar2 = silk_control_audio_bandwidth(&param_1->sCmn,param_2);
-  if (param_5 != 0) {
-    iVar2 = param_5;
+  iVar2 = silk_control_audio_bandwidth(&psEnc->sCmn,encControl);
+  if (force_fs_kHz != 0) {
+    iVar2 = force_fs_kHz;
   }
-  iVar3 = silk_setup_resamplers(param_1,iVar2);
-  iVar4 = silk_setup_fs(param_1,iVar2,param_2->payloadSize_ms);
-  iVar5 = silk_setup_complexity(&param_1->sCmn,param_2->complexity);
-  (param_1->sCmn).PacketLoss_perc = param_2->packetLossPercentage;
-  iVar2 = param_2->LBRR_coded;
-  iVar1 = (param_1->sCmn).LBRR_enabled;
-  (param_1->sCmn).LBRR_enabled = iVar2;
+  iVar3 = silk_setup_resamplers(psEnc,iVar2);
+  iVar4 = silk_setup_fs(psEnc,iVar2,encControl->payloadSize_ms);
+  iVar5 = silk_setup_complexity(&psEnc->sCmn,encControl->complexity);
+  (psEnc->sCmn).PacketLoss_perc = encControl->packetLossPercentage;
+  iVar2 = encControl->LBRR_coded;
+  iVar1 = (psEnc->sCmn).LBRR_enabled;
+  (psEnc->sCmn).LBRR_enabled = iVar2;
   if (iVar2 != 0) {
     if (iVar1 == 0) {
-      (param_1->sCmn).LBRR_GainIncreases = 7;
+      (psEnc->sCmn).LBRR_GainIncreases = 7;
     }
     else {
-      iVar1 = 7 - (int)((ulonglong)((longlong)(param_1->sCmn).PacketLoss_perc * 0x6666) >> 0x10);
+      iVar1 = 7 - (int)((ulonglong)((longlong)(psEnc->sCmn).PacketLoss_perc * 0x6666) >> 0x10);
       iVar2 = 2;
       if (2 < iVar1) {
         iVar2 = iVar1;
       }
-      (param_1->sCmn).LBRR_GainIncreases = iVar2;
+      (psEnc->sCmn).LBRR_GainIncreases = iVar2;
     }
   }
-  (param_1->sCmn).controlled_since_last_payload = 1;
+  (psEnc->sCmn).controlled_since_last_payload = 1;
   return iVar5 + iVar3 + iVar4;
 }
 
@@ -69,29 +69,29 @@ silk_control_encoder
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 
-int __cdecl silk_setup_resamplers(silk_encoder_state_FLP *param_1,int param_2)
+int __cdecl silk_setup_resamplers(silk_encoder_state_FLP *psEnc,int fs_kHz)
 
 {
-  short *psVar1;
-  longlong lVar2;
-  float fVar3;
-  ulonglong uVar4;
+  short *in;
+  longlong lVar1;
+  float fVar2;
+  ulonglong uVar3;
+  longlong lVar4;
   longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  _silk_resampler_state_struct *p_Var8;
-  short sVar9;
+  _silk_resampler_state_struct *S;
+  short sVar7;
+  int iVar8;
+  uint uVar9;
   int iVar10;
-  uint uVar11;
-  int iVar12;
+  int iVar11;
+  ulonglong uVar12;
   int iVar13;
-  ulonglong uVar14;
-  int iVar15;
-  longlong lVar16;
-  short *psVar17;
-  float *pfVar18;
-  int *piVar19;
-  uint uVar20;
+  longlong lVar14;
+  short *psVar15;
+  float *pfVar16;
+  int *piVar17;
+  uint uVar18;
   undefined8 uStack_1a0;
   undefined1 auStack_198 [32];
   _silk_resampler_state_struct _Stack_178;
@@ -101,125 +101,125 @@ int __cdecl silk_setup_resamplers(silk_encoder_state_FLP *param_1,int param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)&local_48;
-  uVar20 = (param_1->sCmn).fs_kHz;
-  iVar10 = 0;
-  iVar12 = (param_1->sCmn).API_fs_Hz;
-  if ((uVar20 != param_2) ||
-     (piVar19 = &_Stack_178.invRatio_Q16, (param_1->sCmn).prev_API_fs_Hz != iVar12)) {
-    if (uVar20 == 0) {
+  uVar18 = (psEnc->sCmn).fs_kHz;
+  iVar8 = 0;
+  iVar10 = (psEnc->sCmn).API_fs_Hz;
+  if ((uVar18 != fs_kHz) ||
+     (piVar17 = &_Stack_178.invRatio_Q16, (psEnc->sCmn).prev_API_fs_Hz != iVar10)) {
+    if (uVar18 == 0) {
       _Stack_178.resampler_function = 0x435199b4;
       _Stack_178.batchSize = 1;
-      iVar10 = silk_resampler_init(&(param_1->sCmn).resampler_state,iVar12,param_2 * 1000,1);
-      piVar19 = &_Stack_178.invRatio_Q16;
+      iVar8 = silk_resampler_init(&(psEnc->sCmn).resampler_state,iVar10,fs_kHz * 1000,1);
+      piVar17 = &_Stack_178.invRatio_Q16;
     }
     else {
-      iVar10 = (param_1->sCmn).nb_subfr * 10 + 5;
-      local_40 = uVar20 * iVar10;
-      local_3c = iVar10 * param_2;
-      uVar11 = param_2;
+      iVar8 = (psEnc->sCmn).nb_subfr * 10 + 5;
+      local_40 = uVar18 * iVar8;
+      local_3c = iVar8 * fs_kHz;
+      uVar9 = fs_kHz;
       if (local_3c < local_40) {
-        uVar11 = uVar20;
+        uVar9 = uVar18;
       }
-      uVar4 = (longlong)(int)(uVar11 * iVar10) * 2;
-      uVar14 = uVar4 + 0xf;
-      if (uVar14 <= uVar4) {
-        uVar14 = 0xffffffffffffff0;
+      uVar3 = (longlong)(int)(uVar9 * iVar8) * 2;
+      uVar12 = uVar3 + 0xf;
+      if (uVar12 <= uVar3) {
+        uVar12 = 0xffffffffffffff0;
       }
       _Stack_178.resampler_function = 0x43519a0c;
       _Stack_178.batchSize = 1;
-      lVar5 = -(uVar14 & 0xfffffffffffffff0);
-      iVar15 = local_40 + -1;
-      psVar1 = (short *)((longlong)&local_48 + lVar5);
-      if (-1 < iVar15) {
-        psVar17 = psVar1 + iVar15;
-        pfVar18 = param_1->x_buf + iVar15;
+      lVar4 = -(uVar12 & 0xfffffffffffffff0);
+      iVar13 = local_40 + -1;
+      in = (short *)((longlong)&local_48 + lVar4);
+      if (-1 < iVar13) {
+        psVar15 = in + iVar13;
+        pfVar16 = psEnc->x_buf + iVar13;
         do {
-          fVar3 = *pfVar18;
-          if ((int)ROUND(fVar3) < 0x8000) {
-            if ((int)ROUND(fVar3) < -0x8000) {
-              sVar9 = -0x8000;
+          fVar2 = *pfVar16;
+          if ((int)ROUND(fVar2) < 0x8000) {
+            if ((int)ROUND(fVar2) < -0x8000) {
+              sVar7 = -0x8000;
             }
             else {
-              sVar9 = (short)(int)ROUND(fVar3);
+              sVar7 = (short)(int)ROUND(fVar2);
             }
           }
           else {
-            sVar9 = 0x7fff;
+            sVar7 = 0x7fff;
           }
-          *psVar17 = sVar9;
-          pfVar18 = pfVar18 + -1;
-          psVar17 = psVar17 + -1;
-          iVar15 = iVar15 + -1;
-        } while (-1 < iVar15);
-        iVar12 = (param_1->sCmn).API_fs_Hz;
-        uVar20 = (uint)(ushort)(param_1->sCmn).fs_kHz;
+          *psVar15 = sVar7;
+          pfVar16 = pfVar16 + -1;
+          psVar15 = psVar15 + -1;
+          iVar13 = iVar13 + -1;
+        } while (-1 < iVar13);
+        iVar10 = (psEnc->sCmn).API_fs_Hz;
+        uVar18 = (uint)(ushort)(psEnc->sCmn).fs_kHz;
       }
-      local_48 = (_silk_resampler_state_struct *)((longlong)&_Stack_178 + lVar5);
-      *(undefined8 *)((longlong)&uStack_1a0 + lVar5) = 0x143519aaf;
-      iVar12 = silk_resampler_init((_silk_resampler_state_struct *)((longlong)&_Stack_178 + lVar5),
-                                   (short)uVar20 * 1000,iVar12,0);
-      iVar10 = ((param_1->sCmn).API_fs_Hz / 1000) * iVar10;
-      uVar4 = (longlong)iVar10 * 2;
-      uVar14 = uVar4 + 0xf;
-      if (uVar14 <= uVar4) {
-        uVar14 = 0xffffffffffffff0;
+      local_48 = (_silk_resampler_state_struct *)((longlong)&_Stack_178 + lVar4);
+      *(undefined8 *)((longlong)&uStack_1a0 + lVar4) = 0x143519aaf;
+      iVar10 = silk_resampler_init((_silk_resampler_state_struct *)((longlong)&_Stack_178 + lVar4),
+                                   (short)uVar18 * 1000,iVar10,0);
+      iVar8 = ((psEnc->sCmn).API_fs_Hz / 1000) * iVar8;
+      uVar3 = (longlong)iVar8 * 2;
+      uVar12 = uVar3 + 0xf;
+      if (uVar12 <= uVar3) {
+        uVar12 = 0xffffffffffffff0;
       }
-      *(undefined8 *)((longlong)&uStack_1a0 + lVar5) = 0x143519af6;
-      iVar15 = local_40;
-      p_Var8 = local_48;
-      lVar6 = -(uVar14 & 0xfffffffffffffff0);
-      psVar17 = (short *)((longlong)&_Stack_178 + lVar6 + lVar5);
-      *(undefined8 *)((longlong)&uStack_1a0 + lVar6 + lVar5) = 0x143519b11;
-      iVar13 = silk_resampler(p_Var8,psVar17,psVar1,iVar15);
-      iVar15 = (param_1->sCmn).API_fs_Hz;
-      *(undefined8 *)((longlong)&uStack_1a0 + lVar6 + lVar5) = 0x143519b37;
-      iVar15 = silk_resampler_init(&(param_1->sCmn).resampler_state,iVar15,(short)param_2 * 1000,1);
-      *(undefined8 *)((longlong)&uStack_1a0 + lVar6 + lVar5) = 0x143519b4f;
-      iVar10 = silk_resampler(&(param_1->sCmn).resampler_state,psVar1,psVar17,iVar10);
-      iVar10 = iVar12 + iVar13 + iVar15 + iVar10;
-      lVar16 = (longlong)(local_3c + -1);
-      piVar19 = (int *)(auStack_198 + lVar6 + lVar5);
+      *(undefined8 *)((longlong)&uStack_1a0 + lVar4) = 0x143519af6;
+      iVar13 = local_40;
+      S = local_48;
+      lVar5 = -(uVar12 & 0xfffffffffffffff0);
+      psVar15 = (short *)((longlong)&_Stack_178 + lVar5 + lVar4);
+      *(undefined8 *)((longlong)&uStack_1a0 + lVar5 + lVar4) = 0x143519b11;
+      iVar11 = silk_resampler(S,psVar15,in,iVar13);
+      iVar13 = (psEnc->sCmn).API_fs_Hz;
+      *(undefined8 *)((longlong)&uStack_1a0 + lVar5 + lVar4) = 0x143519b37;
+      iVar13 = silk_resampler_init(&(psEnc->sCmn).resampler_state,iVar13,(short)fs_kHz * 1000,1);
+      *(undefined8 *)((longlong)&uStack_1a0 + lVar5 + lVar4) = 0x143519b4f;
+      iVar8 = silk_resampler(&(psEnc->sCmn).resampler_state,in,psVar15,iVar8);
+      iVar8 = iVar10 + iVar11 + iVar13 + iVar8;
+      lVar14 = (longlong)(local_3c + -1);
+      piVar17 = (int *)(auStack_198 + lVar5 + lVar4);
       if (-1 < local_3c + -1) {
-        if (2 < lVar16) {
-          uVar14 = lVar16 + 1U >> 2;
-          lVar2 = lVar16 * 2;
-          lVar7 = lVar16 + -1;
-          lVar16 = lVar16 + uVar14 * -4;
-          psVar17 = (short *)((longlong)&_Stack_178 + lVar2 + lVar5 + 300);
-          pfVar18 = param_1->x_buf + lVar7;
+        if (2 < lVar14) {
+          uVar12 = lVar14 + 1U >> 2;
+          lVar1 = lVar14 * 2;
+          lVar6 = lVar14 + -1;
+          lVar14 = lVar14 + uVar12 * -4;
+          psVar15 = (short *)((longlong)&_Stack_178 + lVar1 + lVar4 + 300);
+          pfVar16 = psEnc->x_buf + lVar6;
           do {
-            pfVar18[1] = (float)(int)psVar17[2];
-            *pfVar18 = (float)(int)psVar17[1];
-            pfVar18[-1] = (float)(int)*psVar17;
-            pfVar18[-2] = (float)(int)psVar17[-1];
-            uVar14 = uVar14 - 1;
-            psVar17 = psVar17 + -4;
-            pfVar18 = pfVar18 + -4;
-          } while (uVar14 != 0);
+            pfVar16[1] = (float)(int)psVar15[2];
+            *pfVar16 = (float)(int)psVar15[1];
+            pfVar16[-1] = (float)(int)*psVar15;
+            pfVar16[-2] = (float)(int)psVar15[-1];
+            uVar12 = uVar12 - 1;
+            psVar15 = psVar15 + -4;
+            pfVar16 = pfVar16 + -4;
+          } while (uVar12 != 0);
         }
-        piVar19 = (int *)(auStack_198 + lVar6 + lVar5);
-        if (-1 < lVar16) {
-          pfVar18 = param_1->x_buf + lVar16;
+        piVar17 = (int *)(auStack_198 + lVar5 + lVar4);
+        if (-1 < lVar14) {
+          pfVar16 = psEnc->x_buf + lVar14;
           do {
-            psVar17 = psVar1 + lVar16;
-            lVar16 = lVar16 + -1;
-            *pfVar18 = (float)(int)*psVar17;
-            pfVar18 = pfVar18 + -1;
-            piVar19 = (int *)(auStack_198 + lVar6 + lVar5);
-          } while (-1 < lVar16);
+            psVar15 = in + lVar14;
+            lVar14 = lVar14 + -1;
+            *pfVar16 = (float)(int)*psVar15;
+            pfVar16 = pfVar16 + -1;
+            piVar17 = (int *)(auStack_198 + lVar5 + lVar4);
+          } while (-1 < lVar14);
         }
       }
     }
   }
-  (param_1->sCmn).prev_API_fs_Hz = (param_1->sCmn).API_fs_Hz;
-  *(undefined8 *)((longlong)piVar19 + -8) = 0x143519c21;
-  return iVar10;
+  (psEnc->sCmn).prev_API_fs_Hz = (psEnc->sCmn).API_fs_Hz;
+  *(undefined8 *)((longlong)piVar17 + -8) = 0x143519c21;
+  return iVar8;
 }
 
 
 // 143519600  silk_setup_fs  (<external>/trees/iw8/code_source/external/opus/1.3/silk/control_codec.c:204)
 
-int __cdecl silk_setup_fs(silk_encoder_state_FLP *param_1,int param_2,int param_3)
+int __cdecl silk_setup_fs(silk_encoder_state_FLP *psEnc,int fs_kHz,int PacketSize_ms)
 
 {
   uchar *puVar1;
@@ -231,57 +231,57 @@ int __cdecl silk_setup_fs(silk_encoder_state_FLP *param_1,int param_2,int param_
   
   puVar6 = silk_pitch_contour_NB_iCDF;
   iVar5 = 0;
-  if (param_3 != (param_1->sCmn).PacketSize_ms) {
-    if ((0x3c < (uint)param_3) ||
-       ((0x1000010000100400U >> ((ulonglong)(uint)param_3 & 0x3f) & 1) == 0)) {
+  if (PacketSize_ms != (psEnc->sCmn).PacketSize_ms) {
+    if ((0x3c < (uint)PacketSize_ms) ||
+       ((0x1000010000100400U >> ((ulonglong)(uint)PacketSize_ms & 0x3f) & 1) == 0)) {
       iVar5 = -0x67;
     }
-    iVar4 = (param_1->sCmn).fs_kHz;
-    iVar3 = (int)(short)param_2;
-    if (param_3 < 0xb) {
-      (param_1->sCmn).nFramesPerPacket = 1;
-      (param_1->sCmn).nb_subfr = (param_3 == 10) + 1;
-      (param_1->sCmn).frame_length = (short)param_3 * iVar3;
-      (param_1->sCmn).pitch_LPC_win_length = iVar3 * 0xe;
+    iVar4 = (psEnc->sCmn).fs_kHz;
+    iVar3 = (int)(short)fs_kHz;
+    if (PacketSize_ms < 0xb) {
+      (psEnc->sCmn).nFramesPerPacket = 1;
+      (psEnc->sCmn).nb_subfr = (PacketSize_ms == 10) + 1;
+      (psEnc->sCmn).frame_length = (short)PacketSize_ms * iVar3;
+      (psEnc->sCmn).pitch_LPC_win_length = iVar3 * 0xe;
       puVar1 = "q?";
       if (iVar4 != 8) {
         puVar1 = silk_pitch_contour_10_ms_iCDF;
       }
     }
     else {
-      (param_1->sCmn).nb_subfr = 4;
-      (param_1->sCmn).frame_length = iVar3 * 0x14;
-      (param_1->sCmn).pitch_LPC_win_length = iVar3 * 0x18;
+      (psEnc->sCmn).nb_subfr = 4;
+      (psEnc->sCmn).frame_length = iVar3 * 0x14;
+      (psEnc->sCmn).pitch_LPC_win_length = iVar3 * 0x18;
       puVar1 = silk_pitch_contour_NB_iCDF;
-      (param_1->sCmn).nFramesPerPacket = param_3 / 0x14;
+      (psEnc->sCmn).nFramesPerPacket = PacketSize_ms / 0x14;
       if (iVar4 != 8) {
         puVar1 = silk_pitch_contour_iCDF;
       }
     }
-    (param_1->sCmn).pitch_contour_iCDF = puVar1;
-    (param_1->sCmn).PacketSize_ms = param_3;
-    (param_1->sCmn).TargetRate_bps = 0;
+    (psEnc->sCmn).pitch_contour_iCDF = puVar1;
+    (psEnc->sCmn).PacketSize_ms = PacketSize_ms;
+    (psEnc->sCmn).TargetRate_bps = 0;
   }
-  if ((param_1->sCmn).fs_kHz != param_2) {
-    (param_1->sShape).LastGainIndex = '\0';
-    *(undefined3 *)&(param_1->sShape).field_0x1 = 0;
-    (param_1->sShape).HarmShapeGain_smth = 0.0;
-    (param_1->sShape).Tilt_smth = 0.0;
-    memset(&(param_1->sCmn).sNSQ,0,0x1120);
-    (param_1->sCmn).sLP.In_LP_State[0] = 0;
-    (param_1->sCmn).sLP.In_LP_State[1] = 0;
-    (param_1->sCmn).prevSignalType = '\0';
-    iVar4 = (param_1->sCmn).nb_subfr;
-    (param_1->sCmn).inputBufIx = 0;
-    (param_1->sCmn).nFramesEncoded = 0;
-    (param_1->sCmn).TargetRate_bps = 0;
-    (param_1->sCmn).prevLag = 100;
-    (param_1->sCmn).first_frame_after_reset = 1;
-    (param_1->sShape).LastGainIndex = '\n';
-    (param_1->sCmn).sNSQ.lagPrev = 100;
-    (param_1->sCmn).sNSQ.prev_gain_Q16 = 0x10000;
-    (param_1->sCmn).fs_kHz = param_2;
-    if (param_2 == 8) {
+  if ((psEnc->sCmn).fs_kHz != fs_kHz) {
+    (psEnc->sShape).LastGainIndex = '\0';
+    *(undefined3 *)&(psEnc->sShape).field_0x1 = 0;
+    (psEnc->sShape).HarmShapeGain_smth = 0.0;
+    (psEnc->sShape).Tilt_smth = 0.0;
+    memset(&(psEnc->sCmn).sNSQ,0,0x1120);
+    (psEnc->sCmn).sLP.In_LP_State[0] = 0;
+    (psEnc->sCmn).sLP.In_LP_State[1] = 0;
+    (psEnc->sCmn).prevSignalType = '\0';
+    iVar4 = (psEnc->sCmn).nb_subfr;
+    (psEnc->sCmn).inputBufIx = 0;
+    (psEnc->sCmn).nFramesEncoded = 0;
+    (psEnc->sCmn).TargetRate_bps = 0;
+    (psEnc->sCmn).prevLag = 100;
+    (psEnc->sCmn).first_frame_after_reset = 1;
+    (psEnc->sShape).LastGainIndex = '\n';
+    (psEnc->sCmn).sNSQ.lagPrev = 100;
+    (psEnc->sCmn).sNSQ.prev_gain_Q16 = 0x10000;
+    (psEnc->sCmn).fs_kHz = fs_kHz;
+    if (fs_kHz == 8) {
       if (iVar4 != 4) {
         puVar6 = "q?";
       }
@@ -292,8 +292,8 @@ int __cdecl silk_setup_fs(silk_encoder_state_FLP *param_1,int param_2,int param_
         puVar6 = silk_pitch_contour_10_ms_iCDF;
       }
     }
-    (param_1->sCmn).pitch_contour_iCDF = puVar6;
-    if ((param_2 - 8U & 0xfffffffb) == 0) {
+    (psEnc->sCmn).pitch_contour_iCDF = puVar6;
+    if ((fs_kHz - 8U & 0xfffffffb) == 0) {
       psVar2 = &silk_NLSF_CB_NB_MB;
       iVar4 = 10;
     }
@@ -301,29 +301,29 @@ int __cdecl silk_setup_fs(silk_encoder_state_FLP *param_1,int param_2,int param_
       psVar2 = &silk_NLSF_CB_WB;
       iVar4 = 0x10;
     }
-    (param_1->sCmn).predictLPCOrder = iVar4;
-    (param_1->sCmn).psNLSF_CB = psVar2;
-    (param_1->sCmn).subfr_length = param_2 * 5;
-    iVar3 = (int)(short)param_2;
-    (param_1->sCmn).frame_length = (int)(short)(param_2 * 5) * (int)(short)(param_1->sCmn).nb_subfr;
-    (param_1->sCmn).ltp_mem_length = iVar3 * 0x14;
-    (param_1->sCmn).la_pitch = iVar3 * 2;
-    (param_1->sCmn).max_pitch_lag = iVar3 * 0x12;
+    (psEnc->sCmn).predictLPCOrder = iVar4;
+    (psEnc->sCmn).psNLSF_CB = psVar2;
+    (psEnc->sCmn).subfr_length = fs_kHz * 5;
+    iVar3 = (int)(short)fs_kHz;
+    (psEnc->sCmn).frame_length = (int)(short)(fs_kHz * 5) * (int)(short)(psEnc->sCmn).nb_subfr;
+    (psEnc->sCmn).ltp_mem_length = iVar3 * 0x14;
+    (psEnc->sCmn).la_pitch = iVar3 * 2;
+    (psEnc->sCmn).max_pitch_lag = iVar3 * 0x12;
     iVar4 = 0x18;
-    if ((param_1->sCmn).nb_subfr != 4) {
+    if ((psEnc->sCmn).nb_subfr != 4) {
       iVar4 = 0xe;
     }
-    (param_1->sCmn).pitch_LPC_win_length = iVar4 * iVar3;
-    if (param_2 == 0x10) {
+    (psEnc->sCmn).pitch_LPC_win_length = iVar4 * iVar3;
+    if (fs_kHz == 0x10) {
       puVar6 = silk_uniform8_iCDF;
     }
     else {
       puVar6 = silk_uniform6_iCDF;
-      if (param_2 != 0xc) {
+      if (fs_kHz != 0xc) {
         puVar6 = silk_uniform4_iCDF;
       }
     }
-    (param_1->sCmn).pitch_lag_low_bits_iCDF = puVar6;
+    (psEnc->sCmn).pitch_lag_low_bits_iCDF = puVar6;
   }
   return iVar5;
 }
@@ -331,97 +331,97 @@ int __cdecl silk_setup_fs(silk_encoder_state_FLP *param_1,int param_2,int param_
 
 // 1435192E0  silk_setup_complexity  (<external>/trees/iw8/code_source/external/opus/1.3/silk/control_codec.c:311)
 
-int __cdecl silk_setup_complexity(silk_encoder_state *param_1,int param_2)
+int __cdecl silk_setup_complexity(silk_encoder_state *psEncC,int Complexity)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   
-  iVar1 = param_1->fs_kHz;
-  if (param_2 < 1) {
+  iVar1 = psEncC->fs_kHz;
+  if (Complexity < 1) {
     iVar2 = 0;
-    param_1->pitchEstimationThreshold_Q16 = 0xcccd;
-    param_1->pitchEstimationComplexity = 0;
+    psEncC->pitchEstimationThreshold_Q16 = 0xcccd;
+    psEncC->pitchEstimationComplexity = 0;
     iVar3 = iVar1 * 3;
-    param_1->pitchEstimationLPCOrder = 6;
-    param_1->shapingLPCOrder = 0xc;
-    param_1->nStatesDelayedDecision = 1;
-    param_1->useInterpolatedNLSFs = 0;
-    param_1->NLSF_MSVQ_Survivors = 2;
+    psEncC->pitchEstimationLPCOrder = 6;
+    psEncC->shapingLPCOrder = 0xc;
+    psEncC->nStatesDelayedDecision = 1;
+    psEncC->useInterpolatedNLSFs = 0;
+    psEncC->NLSF_MSVQ_Survivors = 2;
   }
-  else if (param_2 < 2) {
-    param_1->pitchEstimationComplexity = 1;
+  else if (Complexity < 2) {
+    psEncC->pitchEstimationComplexity = 1;
     iVar3 = iVar1 * 5;
-    param_1->pitchEstimationThreshold_Q16 = 0xc28f;
+    psEncC->pitchEstimationThreshold_Q16 = 0xc28f;
     iVar2 = 0;
-    param_1->pitchEstimationLPCOrder = 8;
-    param_1->shapingLPCOrder = 0xe;
-    param_1->nStatesDelayedDecision = 1;
-    param_1->useInterpolatedNLSFs = 0;
-    param_1->NLSF_MSVQ_Survivors = 3;
+    psEncC->pitchEstimationLPCOrder = 8;
+    psEncC->shapingLPCOrder = 0xe;
+    psEncC->nStatesDelayedDecision = 1;
+    psEncC->useInterpolatedNLSFs = 0;
+    psEncC->NLSF_MSVQ_Survivors = 3;
   }
-  else if (param_2 < 3) {
+  else if (Complexity < 3) {
     iVar2 = 0;
-    param_1->pitchEstimationThreshold_Q16 = 0xcccd;
-    param_1->pitchEstimationComplexity = 0;
+    psEncC->pitchEstimationThreshold_Q16 = 0xcccd;
+    psEncC->pitchEstimationComplexity = 0;
     iVar3 = iVar1 * 3;
-    param_1->pitchEstimationLPCOrder = 6;
-    param_1->shapingLPCOrder = 0xc;
-    param_1->nStatesDelayedDecision = 2;
-    param_1->useInterpolatedNLSFs = 0;
-    param_1->NLSF_MSVQ_Survivors = 2;
+    psEncC->pitchEstimationLPCOrder = 6;
+    psEncC->shapingLPCOrder = 0xc;
+    psEncC->nStatesDelayedDecision = 2;
+    psEncC->useInterpolatedNLSFs = 0;
+    psEncC->NLSF_MSVQ_Survivors = 2;
   }
   else {
     iVar3 = iVar1 * 5;
-    if (param_2 < 4) {
-      param_1->pitchEstimationComplexity = 1;
+    if (Complexity < 4) {
+      psEncC->pitchEstimationComplexity = 1;
       iVar2 = 0;
-      param_1->pitchEstimationThreshold_Q16 = 0xc28f;
-      param_1->pitchEstimationLPCOrder = 8;
-      param_1->shapingLPCOrder = 0xe;
-      param_1->nStatesDelayedDecision = 2;
-      param_1->useInterpolatedNLSFs = 0;
-      param_1->NLSF_MSVQ_Survivors = 4;
+      psEncC->pitchEstimationThreshold_Q16 = 0xc28f;
+      psEncC->pitchEstimationLPCOrder = 8;
+      psEncC->shapingLPCOrder = 0xe;
+      psEncC->nStatesDelayedDecision = 2;
+      psEncC->useInterpolatedNLSFs = 0;
+      psEncC->NLSF_MSVQ_Survivors = 4;
     }
     else {
       iVar2 = iVar1 * 0x3d7;
-      param_1->useInterpolatedNLSFs = 1;
-      if (param_2 < 6) {
-        param_1->pitchEstimationComplexity = 1;
-        param_1->pitchEstimationThreshold_Q16 = 0xbd71;
-        param_1->pitchEstimationLPCOrder = 10;
-        param_1->shapingLPCOrder = 0x10;
-        param_1->nStatesDelayedDecision = 2;
-        param_1->NLSF_MSVQ_Survivors = 6;
+      psEncC->useInterpolatedNLSFs = 1;
+      if (Complexity < 6) {
+        psEncC->pitchEstimationComplexity = 1;
+        psEncC->pitchEstimationThreshold_Q16 = 0xbd71;
+        psEncC->pitchEstimationLPCOrder = 10;
+        psEncC->shapingLPCOrder = 0x10;
+        psEncC->nStatesDelayedDecision = 2;
+        psEncC->NLSF_MSVQ_Survivors = 6;
       }
-      else if (param_2 < 8) {
-        param_1->pitchEstimationComplexity = 1;
-        param_1->pitchEstimationThreshold_Q16 = 0xb852;
-        param_1->pitchEstimationLPCOrder = 0xc;
-        param_1->shapingLPCOrder = 0x14;
-        param_1->nStatesDelayedDecision = 3;
-        param_1->NLSF_MSVQ_Survivors = 8;
+      else if (Complexity < 8) {
+        psEncC->pitchEstimationComplexity = 1;
+        psEncC->pitchEstimationThreshold_Q16 = 0xb852;
+        psEncC->pitchEstimationLPCOrder = 0xc;
+        psEncC->shapingLPCOrder = 0x14;
+        psEncC->nStatesDelayedDecision = 3;
+        psEncC->NLSF_MSVQ_Survivors = 8;
       }
       else {
-        param_1->pitchEstimationComplexity = 2;
-        param_1->pitchEstimationThreshold_Q16 = 0xb333;
-        param_1->pitchEstimationLPCOrder = 0x10;
-        param_1->shapingLPCOrder = 0x18;
-        param_1->nStatesDelayedDecision = 4;
-        param_1->NLSF_MSVQ_Survivors = 0x10;
+        psEncC->pitchEstimationComplexity = 2;
+        psEncC->pitchEstimationThreshold_Q16 = 0xb333;
+        psEncC->pitchEstimationLPCOrder = 0x10;
+        psEncC->shapingLPCOrder = 0x18;
+        psEncC->nStatesDelayedDecision = 4;
+        psEncC->NLSF_MSVQ_Survivors = 0x10;
       }
     }
   }
-  param_1->la_shape = iVar3;
-  param_1->warping_Q16 = iVar2;
-  param_1->Complexity = param_2;
-  iVar1 = param_1->predictLPCOrder;
-  if (param_1->pitchEstimationLPCOrder < param_1->predictLPCOrder) {
-    iVar1 = param_1->pitchEstimationLPCOrder;
+  psEncC->la_shape = iVar3;
+  psEncC->warping_Q16 = iVar2;
+  psEncC->Complexity = Complexity;
+  iVar1 = psEncC->predictLPCOrder;
+  if (psEncC->pitchEstimationLPCOrder < psEncC->predictLPCOrder) {
+    iVar1 = psEncC->pitchEstimationLPCOrder;
   }
-  param_1->pitchEstimationLPCOrder = iVar1;
-  param_1->shapeWinLength = param_1->fs_kHz * 5 + param_1->la_shape * 2;
+  psEncC->pitchEstimationLPCOrder = iVar1;
+  psEncC->shapeWinLength = psEncC->fs_kHz * 5 + psEncC->la_shape * 2;
   return 0;
 }
 

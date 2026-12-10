@@ -18,54 +18,54 @@
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_CopyRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3,
-         GfxViewport *param_4,Material *param_5)
+RB_CopyRT(GfxCmdBufContext *gfxContext,R_RT_ColorHandle *dstColorRt,R_RT_ColorHandle *srcColorRt,
+         GfxViewport *viewport,Material *copyMaterial)
 
 {
   ushort uVar1;
-  GfxCmdBufSourceState *pGVar2;
-  R_RT_Surface *pRVar3;
+  GfxCmdBufSourceState *source;
+  R_RT_Surface *pRVar2;
   undefined1 local_58 [16];
   char *pcStack_48;
   char *pcStack_40;
   R_RT_ColorHandle local_38;
   
-  local_58._0_8_ = *(undefined8 *)param_2;
-  local_58._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  pcStack_48 = *(char **)&param_2->field_0x10;
-  pcStack_40 = *(char **)&param_2->field_0x18;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)local_58);
-  uVar1 = (pRVar3->m_image).m_base.height;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)local_58);
-  pGVar2 = param_1->source;
+  local_58._0_8_ = *(undefined8 *)dstColorRt;
+  local_58._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  pcStack_48 = *(char **)&dstColorRt->field_0x10;
+  pcStack_40 = *(char **)&dstColorRt->field_0x18;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_58);
+  uVar1 = (pRVar2->m_image).m_base.height;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_58);
+  source = gfxContext->source;
   R_SetRenderTargetSize
-            (pGVar2,(uint)(pRVar3->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
-  local_38._0_8_ = *(undefined8 *)param_2;
-  local_38._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  local_38._16_8_ = *(undefined8 *)&param_2->field_0x10;
-  local_38._24_8_ = *(undefined8 *)&param_2->field_0x18;
-  local_58._0_8_ = param_1->source;
-  local_58._8_8_ = param_1->state;
+            (source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
+  local_38._0_8_ = *(undefined8 *)dstColorRt;
+  local_38._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_38._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_38._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  local_58._0_8_ = gfxContext->source;
+  local_58._8_8_ = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)local_58,&local_38,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp(11)");
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (pGVar2 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_58._0_8_ = param_1->source;
-  local_58._8_8_ = param_1->state;
-  (pGVar2->input).codeImages[4] = &(pRVar3->m_image).m_base;
+  local_58._0_8_ = gfxContext->source;
+  local_58._8_8_ = gfxContext->state;
+  (source->input).codeImages[4] = &(pRVar2->m_image).m_base;
   RB_ViewportFilterDirectInternal
-            ((GfxCmdBufContext *)local_58,param_5,0xffffffff,param_4,0.0,0.0,(float)param_4->width,
-             (float)param_4->height,0.0,0.0,1.0,1.0,
+            ((GfxCmdBufContext *)local_58,copyMaterial,0xffffffff,viewport,0.0,0.0,
+             (float)viewport->width,(float)viewport->height,0.0,0.0,1.0,1.0,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp(13)");
   return;
 }
@@ -89,20 +89,20 @@ RB_CopyRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_CopyPartialRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,GfxViewport *param_3,
-               GfxViewport *param_4,Material *param_5)
+R_CopyPartialRT(GfxCmdBufContext *gfxContext,R_RT_ColorHandle *srcColorRt,GfxViewport *dstViewport,
+               GfxViewport *srcViewport,Material *copyMaterial)
 
 {
   GfxCmdBufSourceState *pGVar1;
   R_RT_Surface *pRVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
+  float y1;
+  float x1;
   GfxCmdBufContext local_68 [5];
   
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -114,19 +114,20 @@ R_CopyPartialRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,GfxViewport 
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[4] = &(pRVar2->m_image).m_base;
-  fVar6 = (float)param_3->width;
-  fVar5 = (float)param_3->height;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  x1 = (float)dstViewport->width;
+  y1 = (float)dstViewport->height;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   fVar3 = 1.0;
   fVar4 = 1.0 / (float)(pRVar2->m_image).m_base.width;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   fVar3 = fVar3 / (float)(pRVar2->m_image).m_base.height;
-  local_68[0].source = param_1->source;
-  local_68[0].state = param_1->state;
+  local_68[0].source = gfxContext->source;
+  local_68[0].state = gfxContext->state;
   RB_ViewportFilterDirectInternal
-            (local_68,param_5,0xffffffff,param_3,0.0,0.0,fVar6,fVar5,(float)param_4->x * fVar4,
-             (float)param_4->y * fVar3,(float)(param_4->width + param_4->x) * fVar4,
-             (float)(param_4->height + param_4->y) * fVar3,
+            (local_68,copyMaterial,0xffffffff,dstViewport,0.0,0.0,x1,y1,
+             (float)srcViewport->x * fVar4,(float)srcViewport->y * fVar3,
+             (float)(srcViewport->width + srcViewport->x) * fVar4,
+             (float)(srcViewport->height + srcViewport->y) * fVar3,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp(33)");
   return;
 }
@@ -150,77 +151,78 @@ R_CopyPartialRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,GfxViewport 
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_CopyPartialRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3,
-                GfxViewport *param_4,GfxViewport *param_5,Material *param_6)
+RB_CopyPartialRT(GfxCmdBufContext *gfxContext,R_RT_ColorHandle *dstColorRt,
+                R_RT_ColorHandle *srcColorRt,GfxViewport *dstViewport,GfxViewport *srcViewport,
+                Material *copyMaterial)
 
 {
   ushort uVar1;
   R_RT_Surface *pRVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  GfxCmdBufSourceState *pGVar7;
-  GfxCmdBufState *pGVar8;
+  float y1;
+  float x1;
+  GfxCmdBufSourceState *pGVar5;
+  GfxCmdBufState *pGVar6;
   undefined1 local_98 [16];
   char *pcStack_88;
   char *pcStack_80;
   R_RT_ColorHandle local_78 [3];
   
-  local_98._0_8_ = *(undefined8 *)param_2;
-  local_98._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  pcStack_88 = *(char **)&param_2->field_0x10;
-  pcStack_80 = *(char **)&param_2->field_0x18;
+  local_98._0_8_ = *(undefined8 *)dstColorRt;
+  local_98._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  pcStack_88 = *(char **)&dstColorRt->field_0x10;
+  pcStack_80 = *(char **)&dstColorRt->field_0x18;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   uVar1 = (pRVar2->m_image).m_base.height;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL)
-  ;
-  local_78[0]._0_8_ = *(undefined8 *)param_2;
-  local_78[0]._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  local_78[0]._16_8_ = *(undefined8 *)&param_2->field_0x10;
-  local_78[0]._24_8_ = *(undefined8 *)&param_2->field_0x18;
-  local_98._0_8_ = param_1->source;
-  local_98._8_8_ = param_1->state;
+            (gfxContext->source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,
+             GFX_USE_VIEWPORT_FULL);
+  local_78[0]._0_8_ = *(undefined8 *)dstColorRt;
+  local_78[0]._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_78[0]._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_78[0]._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  local_98._0_8_ = gfxContext->source;
+  local_98._8_8_ = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)local_98,local_78,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp(40)");
-  local_98._0_8_ = *(undefined8 *)param_3;
-  local_98._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_88 = *(char **)&param_3->field_0x10;
-  pcStack_80 = *(char **)&param_3->field_0x18;
-  pGVar7 = param_1->source;
-  pGVar8 = param_1->state;
+  local_98._0_8_ = *(undefined8 *)srcColorRt;
+  local_98._8_8_ = *(undefined8 *)&srcColorRt->field_0x8;
+  pcStack_88 = *(char **)&srcColorRt->field_0x10;
+  pcStack_80 = *(char **)&srcColorRt->field_0x18;
+  pGVar5 = gfxContext->source;
+  pGVar6 = gfxContext->state;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
-  if (pGVar7 == (GfxCmdBufSourceState *)0x0) {
+  if (pGVar5 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
                        ASSERT_TYPE_ASSERT,"(source)","%s");
   }
-  if (pGVar7 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (pGVar5 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar7->input).codeImages[4] = &(pRVar2->m_image).m_base;
-  fVar6 = (float)param_4->width;
-  fVar5 = (float)param_4->height;
+  (pGVar5->input).codeImages[4] = &(pRVar2->m_image).m_base;
+  x1 = (float)dstViewport->width;
+  y1 = (float)dstViewport->height;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   fVar3 = 1.0;
   fVar4 = 1.0 / (float)(pRVar2->m_image).m_base.width;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   fVar3 = fVar3 / (float)(pRVar2->m_image).m_base.height;
-  local_98._0_8_ = pGVar7;
-  local_98._8_8_ = pGVar8;
+  local_98._0_8_ = pGVar5;
+  local_98._8_8_ = pGVar6;
   RB_ViewportFilterDirectInternal
-            ((GfxCmdBufContext *)local_98,param_6,0xffffffff,param_4,0.0,0.0,fVar6,fVar5,
-             (float)param_5->x * fVar4,(float)param_5->y * fVar3,
-             (float)(param_5->width + param_5->x) * fVar4,
-             (float)(param_5->height + param_5->y) * fVar3,
+            ((GfxCmdBufContext *)local_98,copyMaterial,0xffffffff,dstViewport,0.0,0.0,x1,y1,
+             (float)srcViewport->x * fVar4,(float)srcViewport->y * fVar3,
+             (float)(srcViewport->width + srcViewport->x) * fVar4,
+             (float)(srcViewport->height + srcViewport->y) * fVar3,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp(33)");
-  local_98._0_8_ = pGVar7;
-  local_98._8_8_ = pGVar8;
+  local_98._0_8_ = pGVar5;
+  local_98._8_8_ = pGVar6;
   R_UnbindRenderTarget((GfxCmdBufContext *)local_98);
   return;
 }
@@ -244,8 +246,7 @@ RB_CopyPartialRT(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorH
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_CopyDepthStencilRT
-          (ComputeCmdBufState *param_1,R_RT_DepthHandle *param_2,R_RT_DepthHandle *param_3)
+R_CopyDepthStencilRT(ComputeCmdBufState *state,R_RT_DepthHandle *dstRt,R_RT_DepthHandle *srcRt)
 
 {
   ushort uVar1;
@@ -263,14 +264,14 @@ R_CopyDepthStencilRT
   uint uVar12;
   
   uVar12 = (uint)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
-  bVar5 = R_IsLockedIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  bVar5 = R_IsLockedIfGfxImmediateContext((GfxDevice *)state->_padding_);
   if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  pRVar7 = R_RT_Handle::GetBaseSurface((R_RT_Handle *)param_2);
-  pRVar8 = R_RT_Handle::GetBaseSurface((R_RT_Handle *)param_3);
+  pRVar7 = R_RT_Handle::GetBaseSurface((R_RT_Handle *)dstRt);
+  pRVar8 = R_RT_Handle::GetBaseSurface((R_RT_Handle *)srcRt);
   if (pRVar7->m_htileOffset != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp",0x62,
@@ -281,20 +282,20 @@ R_CopyDepthStencilRT
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_utils.cpp",99,
                        ASSERT_TYPE_ASSERT,"(srcSurface->m_htileOffset == 0)","%s");
   }
-  pIVar9 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)param_2);
+  pIVar9 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)dstRt);
   lVar10 = (**(code **)(*(longlong *)pIVar9 + 0x58))(pIVar9);
   uVar3 = pRVar7->m_htileSize;
-  pIVar9 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)param_3);
+  pIVar9 = R_RT_Handle::GetD3DTextureResource((R_RT_Handle *)srcRt);
   lVar11 = (**(code **)(*(longlong *)pIVar9 + 0x58))(pIVar9);
   uVar4 = pRVar8->m_htileSize;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)dstRt);
   uVar1 = (pRVar7->m_image).m_base.width;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)dstRt);
   uVar2 = (pRVar7->m_image).m_base.height;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)dstRt);
   uVar6 = PixelFormat_GetBytesPerPixel((pRVar7->m_image).m_base.format);
-  (**(code **)(*(longlong *)param_1->_padding_ + 0x1e0))
-            ((longlong *)param_1->_padding_,(ulonglong)uVar3 + lVar10,(ulonglong)uVar4 + lVar11,
+  (**(code **)(*(longlong *)state->_padding_ + 0x1e0))
+            ((longlong *)state->_padding_,(ulonglong)uVar3 + lVar10,(ulonglong)uVar4 + lVar11,
              uVar6 * uVar2 * (uint)uVar1,(ulonglong)uVar12 << 0x20);
   return;
 }

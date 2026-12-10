@@ -48,7 +48,7 @@ int __cdecl Nav_CreateDefaultSpace(void)
 
 {
   nav_space_s *this;
-  SpaceHandle SVar1;
+  SpaceHandle rhs;
   SpaceHandle local_res8 [4];
   
   if (g_NavData.spacePoolInfo.count != 0) {
@@ -63,8 +63,8 @@ int __cdecl Nav_CreateDefaultSpace(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  SVar1 = bfx::CreateSpace();
-  bfx::SpaceHandle::operator=(&this->hSpace,SVar1.m_pProxy);
+  rhs = bfx::CreateSpace();
+  bfx::SpaceHandle::operator=(&this->hSpace,rhs.m_pProxy);
   bfx::SpaceHandle::~SpaceHandle(local_res8);
   this->parentEntNum = 0x7ff;
   this->name = 0;
@@ -97,13 +97,13 @@ int __cdecl Nav_CreateDefaultSpace(void)
 // global g_NavData 14ba77cb0 HighGlobal int (4)
 // global g_NavData 14ba77cba HighGlobal short (2)
 
-nav_space_s * __cdecl Nav_CreateSpaceWithName(scr_string_t param_1,int param_2)
+nav_space_s * __cdecl Nav_CreateSpaceWithName(scr_string_t spaceName,int parentEntNum)
 
 {
   short sVar1;
   nav_space_s *pnVar2;
-  SpaceHandle SVar3;
-  uint uVar4;
+  SpaceHandle rhs;
+  uint uVar3;
   SpaceHandle local_res18;
   
   if (0x7f < g_NavData.spacePoolInfo.count) {
@@ -111,18 +111,18 @@ nav_space_s * __cdecl Nav_CreateSpaceWithName(scr_string_t param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"","Exceeded max number of supported spaces (%d).");
   }
-  pnVar2 = Nav_GetSpaceByEntNum(param_2);
+  pnVar2 = Nav_GetSpaceByEntNum(parentEntNum);
   if (pnVar2 != (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"(!pSpace)",
                        "%s\n\tSpace attached to this ent already exists: %d");
   }
-  if (param_1 == 0) {
+  if (spaceName == 0) {
     pnVar2 = Nav_GetDefaultSpace();
 LAB_140d75aa3:
     if (pnVar2 != (nav_space_s *)0x0) {
-      SL_ConvertToString(param_1);
+      SL_ConvertToString(spaceName);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x6a,
                          ASSERT_TYPE_ASSERT,"(!pSpace)",
@@ -130,22 +130,22 @@ LAB_140d75aa3:
     }
   }
   else {
-    uVar4 = (uint)g_NavData.spacePoolInfo.firstUsed;
-    if (-1 < (int)uVar4) {
+    uVar3 = (uint)g_NavData.spacePoolInfo.firstUsed;
+    if (-1 < (int)uVar3) {
       do {
-        if (0x7f < uVar4) {
+        if (0x7f < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3fd,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( iSpace ) < (unsigned)( NAV_MAX_SPACES )",
                              "iSpace doesn\'t index NAV_MAX_SPACES\n\t%i not in [0, %i)");
         }
-        if (g_NavData.spaces[(int)uVar4].name == param_1) {
-          pnVar2 = g_NavData.spaces + (int)uVar4;
+        if (g_NavData.spaces[(int)uVar3].name == spaceName) {
+          pnVar2 = g_NavData.spaces + (int)uVar3;
           goto LAB_140d75aa3;
         }
-        sVar1 = g_NavData.spaces[(int)uVar4].nextIdx;
-        uVar4 = (uint)sVar1;
+        sVar1 = g_NavData.spaces[(int)uVar3].nextIdx;
+        uVar3 = (uint)sVar1;
       } while (-1 < sVar1);
     }
   }
@@ -155,12 +155,12 @@ LAB_140d75aa3:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  SVar3 = bfx::CreateSpace();
-  bfx::SpaceHandle::operator=(&pnVar2->hSpace,SVar3.m_pProxy);
+  rhs = bfx::CreateSpace();
+  bfx::SpaceHandle::operator=(&pnVar2->hSpace,rhs.m_pProxy);
   bfx::SpaceHandle::~SpaceHandle(&local_res18);
-  if ((uint)param_2 < 0x800) {
-    pnVar2->parentEntNum = param_2;
-    Scr_SetString(&pnVar2->name,param_1);
+  if ((uint)parentEntNum < 0x800) {
+    pnVar2->parentEntNum = parentEntNum;
+    Scr_SetString(&pnVar2->name,spaceName);
     (pnVar2->linkList).name = 0;
     (pnVar2->linkList).pSpace = (nav_space_s *)0x0;
     (pnVar2->linkList).pPrev = &pnVar2->linkList;
@@ -197,11 +197,11 @@ LAB_140d75aa3:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-nav_space_s * __cdecl Nav_CreateSpace(int param_1)
+nav_space_s * __cdecl Nav_CreateSpace(int parentEntNum)
 
 {
-  scr_string_t sVar1;
-  nav_space_s *pnVar2;
+  scr_string_t spaceName;
+  nav_space_s *pnVar1;
   undefined1 auStackY_68 [32];
   char local_38 [32];
   ulonglong local_18;
@@ -214,58 +214,58 @@ nav_space_s * __cdecl Nav_CreateSpace(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(s_NavSpaceUniquifier < 0xffffffff)","%s");
   }
-  sVar1 = SL_GetString(local_38,0);
-  pnVar2 = Nav_CreateSpaceWithName(sVar1,param_1);
-  if (pnVar2 == (nav_space_s *)0x0) {
+  spaceName = SL_GetString(local_38,0);
+  pnVar1 = Nav_CreateSpaceWithName(spaceName,parentEntNum);
+  if (pnVar1 == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  SL_RemoveRefToString(sVar1);
-  return pnVar2;
+  SL_RemoveRefToString(spaceName);
+  return pnVar1;
 }
 
 
 // 140D76090  Nav_DestroySpace  (game/nav_space.cpp:141)
 
-void __cdecl Nav_DestroySpace(nav_space_s *param_1)
+void __cdecl Nav_DestroySpace(nav_space_s *pSpace)
 
 {
-  if (((param_1->resourceList).pNext != &param_1->resourceList) ||
-     ((param_1->resourceList).pPrev != &param_1->resourceList)) {
-    SL_ConvertToString(param_1->name);
+  if (((pSpace->resourceList).pNext != &pSpace->resourceList) ||
+     ((pSpace->resourceList).pPrev != &pSpace->resourceList)) {
+    SL_ConvertToString(pSpace->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,
                        "(Nav_IsListEmpty<nav_resource_t>( &pSpace->resourceList ))",
                        "%s\n\tSpace %s still has resources within it.");
   }
-  if (((param_1->linkList).pNext != &param_1->linkList) ||
-     ((param_1->linkList).pPrev != &param_1->linkList)) {
-    SL_ConvertToString(param_1->name);
+  if (((pSpace->linkList).pNext != &pSpace->linkList) ||
+     ((pSpace->linkList).pPrev != &pSpace->linkList)) {
+    SL_ConvertToString(pSpace->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(Nav_IsListEmpty<nav_link_t>( &pSpace->linkList ))",
                        "%s\n\tSpace %s still has links pointing to it.");
   }
-  if (((param_1->obstacleList).pNext != &param_1->obstacleList) ||
-     ((param_1->obstacleList).pPrev != &param_1->obstacleList)) {
-    SL_ConvertToString(param_1->name);
+  if (((pSpace->obstacleList).pNext != &pSpace->obstacleList) ||
+     ((pSpace->obstacleList).pPrev != &pSpace->obstacleList)) {
+    SL_ConvertToString(pSpace->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x90,
                        ASSERT_TYPE_ASSERT,
                        "(Nav_IsListEmpty<nav_obstacle_t>( &pSpace->obstacleList ))",
                        "%s\n\tSpace %s still has obstacles pointing to it.");
   }
-  if (((param_1->repulsorList).pNext == &param_1->repulsorList) &&
-     ((param_1->repulsorList).pPrev == &param_1->repulsorList)) {
-    bfx::DestroySpace(&param_1->hSpace);
-    bfx::SpaceHandle::Release(&param_1->hSpace);
-    Scr_SetString(&param_1->name,0);
-    Nav_FreeSpace(param_1);
+  if (((pSpace->repulsorList).pNext == &pSpace->repulsorList) &&
+     ((pSpace->repulsorList).pPrev == &pSpace->repulsorList)) {
+    bfx::DestroySpace(&pSpace->hSpace);
+    bfx::SpaceHandle::Release(&pSpace->hSpace);
+    Scr_SetString(&pSpace->name,0);
+    Nav_FreeSpace(pSpace);
     return;
   }
-  SL_ConvertToString(param_1->name);
+  SL_ConvertToString(pSpace->name);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x91,
                      ASSERT_TYPE_ASSERT,"(Nav_IsListEmpty<nav_repulsor_t>( &pSpace->repulsorList ))"
@@ -284,7 +284,7 @@ void __cdecl Nav_DestroyAllSpaces(void)
   uint uVar1;
   longlong lVar2;
   longlong lVar3;
-  nav_space_s *this;
+  nav_space_s *pSpace;
   
   if (g_NavData.bNavPowerInitialized) {
     while (uVar1 = (uint)g_NavData.spacePoolInfo.firstUsed, -1 < (int)uVar1) {
@@ -296,7 +296,7 @@ void __cdecl Nav_DestroyAllSpaces(void)
       }
       lVar2 = (longlong)(int)uVar1;
       lVar3 = lVar2 * 0x280;
-      this = g_NavData.spaces + lVar2;
+      pSpace = g_NavData.spaces + lVar2;
       if ((g_NavData.spaces[lVar2].resourceList.pNext != (nav_resource_s *)(lVar3 + 0x14ba63eb8)) ||
          (g_NavData.spaces[lVar2].resourceList.pPrev != (nav_resource_s *)(lVar3 + 0x14ba63eb8))) {
         SL_ConvertToString(g_NavData.spaces[lVar2].name);
@@ -332,10 +332,10 @@ void __cdecl Nav_DestroyAllSpaces(void)
                            "(Nav_IsListEmpty<nav_repulsor_t>( &pSpace->repulsorList ))",
                            "%s\n\tSpace %s still has repulsors pointing to it.");
       }
-      bfx::DestroySpace(&this->hSpace);
-      bfx::SpaceHandle::Release(&this->hSpace);
+      bfx::DestroySpace(&pSpace->hSpace);
+      bfx::SpaceHandle::Release(&pSpace->hSpace);
       Scr_SetString(&g_NavData.spaces[lVar2].name,0);
-      Nav_FreeSpace(this);
+      Nav_FreeSpace(pSpace);
     }
     if (g_NavData.spacePoolInfo.count != 0) {
                     /* WARNING: Subroutine does not return */
@@ -375,8 +375,8 @@ void __cdecl Nav_DestroyAllSpaces(void)
 
 nav_space_s * __cdecl
 Nav_FindMostLikelySpaceCustom
-          (vec3_t *param_1,float param_2,AINavLayer param_3,nav_space_s *param_4,PathSpec *param_5,
-          vec3_t *param_6,AreaHandle *param_7)
+          (vec3_t *pos,float radius,AINavLayer layer,nav_space_s *pIgnoreSpace,PathSpec *pPathSpec,
+          vec3_t *outPos,AreaHandle *pOutArea)
 
 {
   short sVar1;
@@ -396,11 +396,11 @@ Nav_FindMostLikelySpaceCustom
   undefined4 uVar16;
   bool bVar17;
   nav_space_s *pnVar18;
-  AreaHandle *pAVar19;
+  AreaHandle *rhs;
+  uint uVar19;
   uint uVar20;
-  uint uVar21;
+  float fVar21;
   float fVar22;
-  float fVar23;
   undefined1 auStackY_218 [32];
   float local_1d8;
   float local_1d4;
@@ -426,11 +426,11 @@ Nav_FindMostLikelySpaceCustom
   
   local_168 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_218;
-  local_198 = param_6;
-  local_190 = param_7;
+  local_198 = outPos;
+  local_190 = pOutArea;
   local_1d4 = 3.4028235e+38;
   local_1cc = 3.4028235e+38;
-  uVar21 = 0xffffffff;
+  uVar20 = 0xffffffff;
   local_1c8 = 0xffffffff;
   bfx::AreaHandle::AreaHandle(&local_178);
   local_1d0 = 0xffffffff;
@@ -441,34 +441,34 @@ Nav_FindMostLikelySpaceCustom
   local_138.m_areaPenaltyFlags = 0xffffffff;
   local_138.m_linkUsageFlags = 0xffffffff;
   local_138._20_4_ = local_138._20_4_ & 0xffffff00;
-  fVar22 = 0.0;
+  fVar21 = 0.0;
   local_138.m_pathSharingPenalty = 0.0;
   local_138.m_maxPathSharingPenalty = 0.0;
   local_138._32_8_ = (ulonglong)local_138.m_penaltyTable.m_mode << 0x20;
   bfx::PenaltyTable::PenaltyTable(&local_138.m_penaltyTable);
   local_138.m_snapMode = SNAP_CLOSEST;
-  if (param_5 != (PathSpec *)0x0) {
-    uVar7 = param_5->m_obstacleMode;
-    uVar8 = param_5->m_obstacleBlockageFlags;
-    uVar9 = param_5->m_areaUsageFlags;
-    uVar10 = param_5->m_areaPenaltyFlags;
-    uVar11 = param_5->m_linkUsageFlags;
-    uVar12 = param_5->m_usePathSharingPenalty;
-    uVar14 = *(undefined3 *)&param_5->field_0x15;
+  if (pPathSpec != (PathSpec *)0x0) {
+    uVar7 = pPathSpec->m_obstacleMode;
+    uVar8 = pPathSpec->m_obstacleBlockageFlags;
+    uVar9 = pPathSpec->m_areaUsageFlags;
+    uVar10 = pPathSpec->m_areaPenaltyFlags;
+    uVar11 = pPathSpec->m_linkUsageFlags;
+    uVar12 = pPathSpec->m_usePathSharingPenalty;
+    uVar14 = *(undefined3 *)&pPathSpec->field_0x15;
     uVar13 = CONCAT31(uVar14,uVar12);
-    local_138.m_pathSharingPenalty = param_5->m_pathSharingPenalty;
-    local_138.m_maxPathSharingPenalty = param_5->m_maxPathSharingPenalty;
-    local_138.m_maxSearchDist = param_5->m_maxSearchDist;
-    local_138.m_penaltyTable.m_mode = (param_5->m_penaltyTable).m_mode;
+    local_138.m_pathSharingPenalty = pPathSpec->m_pathSharingPenalty;
+    local_138.m_maxPathSharingPenalty = pPathSpec->m_maxPathSharingPenalty;
+    local_138.m_maxSearchDist = pPathSpec->m_maxSearchDist;
+    local_138.m_penaltyTable.m_mode = (pPathSpec->m_penaltyTable).m_mode;
     local_138.m_penaltyTable.m_perFlagPenalties._0_8_ =
-         *(undefined8 *)(param_5->m_penaltyTable).m_perFlagPenalties;
+         *(undefined8 *)(pPathSpec->m_penaltyTable).m_perFlagPenalties;
     local_138.m_penaltyTable.m_perFlagPenalties._8_8_ =
-         *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 8);
+         *(undefined8 *)((pPathSpec->m_penaltyTable).m_perFlagPenalties + 8);
     local_138.m_penaltyTable.m_perFlagPenalties._16_8_ =
-         *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x10);
+         *(undefined8 *)((pPathSpec->m_penaltyTable).m_perFlagPenalties + 0x10);
     local_138.m_penaltyTable.m_perFlagPenalties._24_8_ =
-         *(undefined8 *)((param_5->m_penaltyTable).m_perFlagPenalties + 0x18);
-    local_138._72_8_ = *(undefined8 *)&(param_5->m_penaltyTable).m_fixedPointDenominator;
+         *(undefined8 *)((pPathSpec->m_penaltyTable).m_perFlagPenalties + 0x18);
+    local_138._72_8_ = *(undefined8 *)&(pPathSpec->m_penaltyTable).m_fixedPointDenominator;
     local_138.m_obstacleMode = uVar7;
     local_138.m_obstacleBlockageFlags = uVar8;
     local_138.m_areaUsageFlags = uVar9;
@@ -476,16 +476,16 @@ Nav_FindMostLikelySpaceCustom
     local_138.m_linkUsageFlags = uVar11;
     local_138._20_4_ = uVar13;
   }
-  uVar20 = (uint)g_NavData.spacePoolInfo.firstUsed;
-  local_1d8 = (float)param_3;
-  local_1b0 = param_4;
-  if ((int)uVar20 < 0) {
+  uVar19 = (uint)g_NavData.spacePoolInfo.firstUsed;
+  local_1d8 = (float)layer;
+  local_1b0 = pIgnoreSpace;
+  if ((int)uVar19 < 0) {
 LAB_140d76918:
-    param_6->v[0] = param_1->v[0];
-    param_6->v[1] = param_1->v[1];
-    param_6->v[2] = param_1->v[2];
-    if (param_7 != (AreaHandle *)0x0) {
-      bfx::AreaHandle::Release(param_7);
+    outPos->v[0] = pos->v[0];
+    outPos->v[1] = pos->v[1];
+    outPos->v[2] = pos->v[2];
+    if (pOutArea != (AreaHandle *)0x0) {
+      bfx::AreaHandle::Release(pOutArea);
     }
     pnVar18 = Nav_GetDefaultSpace();
     if (pnVar18 == (nav_space_s *)0x0) {
@@ -495,7 +495,7 @@ LAB_140d76918:
       Com_PrintWarning(0x12,"FindMostLikelySpace: returning default even though it is invalid.\n");
     }
     else {
-      vtos(param_1);
+      vtos(pos);
       Com_PrintWarning(0x12,
                        "FindMostLikelySpace: returning default, which is not considered valid for pos %s\n"
                       );
@@ -503,8 +503,8 @@ LAB_140d76918:
   }
   else {
     do {
-      pnVar18 = g_NavData.spaces + (int)uVar20;
-      if (0x7f < uVar20) {
+      pnVar18 = g_NavData.spaces + (int)uVar19;
+      if (0x7f < uVar19) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",200,
                            ASSERT_TYPE_ASSERT,"(unsigned)( iSpace ) < (unsigned)( NAV_MAX_SPACES )",
@@ -516,12 +516,12 @@ LAB_140d76918:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0xc9,
                            ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
       }
-      if ((g_NavData.spaces[(int)uVar20].numResources != 0) && (param_4 != pnVar18)) {
-        uVar2 = g_NavData.spaces[(int)uVar20].parentEntNum;
+      if ((g_NavData.spaces[(int)uVar19].numResources != 0) && (pIgnoreSpace != pnVar18)) {
+        uVar2 = g_NavData.spaces[(int)uVar19].parentEntNum;
         if (uVar2 == 0x7ff) {
           local_160.v[2] = 1.0;
-          local_160.v[0] = fVar22;
-          local_160.v[1] = fVar22;
+          local_160.v[0] = fVar21;
+          local_160.v[1] = fVar21;
         }
         else {
           if (0x7ff < uVar2) {
@@ -532,8 +532,8 @@ LAB_140d76918:
                                "pSpace->parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                               );
           }
-          uVar21 = g_NavData.spaces[(int)uVar20].parentEntNum;
-          if (0x7ff < uVar21) {
+          uVar20 = g_NavData.spaces[(int)uVar19].parentEntNum;
+          if (0x7ff < uVar20) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                ASSERT_TYPE_ASSERT,
@@ -545,77 +545,75 @@ LAB_140d76918:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
           }
-          if (g_entities[(int)uVar21].r.isInUse != g_entityIsInUse[(int)uVar21]) {
+          if (g_entities[(int)uVar20].r.isInUse != g_entityIsInUse[(int)uVar20]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                ASSERT_TYPE_ASSERT,
                                "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                ,"%s");
           }
-          if (g_entityIsInUse[(int)uVar21] == '\0') {
+          if (g_entityIsInUse[(int)uVar20] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x13c,
                                ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( pSpace->parentEntNum ) )","%s"
                               );
           }
-          AngleVectors(&g_entities[g_NavData.spaces[(int)uVar20].parentEntNum].r.currentAngles,
+          AngleVectors(&g_entities[g_NavData.spaces[(int)uVar19].parentEntNum].r.currentAngles,
                        (vec3_t *)0x0,(vec3_t *)0x0,&local_160);
-          uVar21 = local_1d0;
+          uVar20 = local_1d0;
         }
         bfx::AreaHandle::AreaHandle(&local_1a8);
         bVar17 = Nav_GetClosestVerticalPos
-                           (param_1,&local_160,param_3,&pnVar18->hSpace,&local_138,local_150,
-                            &local_1a8);
+                           (pos,&local_160,layer,&pnVar18->hSpace,&local_138,local_150,&local_1a8);
         if (bVar17) {
-          fVar22 = (float)local_150[0]._0_4_ - param_1->v[0];
-          fVar23 = (float)local_150[0]._4_4_ - param_1->v[1];
-          fVar3 = (float)local_150[0]._8_4_ - param_1->v[2];
-          fVar23 = fVar23 * fVar23 + fVar22 * fVar22 + fVar3 * fVar3;
-          fVar4 = param_1->v[0] - (float)local_150[0]._0_4_;
-          fVar5 = param_1->v[1] - (float)local_150[0]._4_4_;
-          fVar6 = param_1->v[2] - (float)local_150[0]._8_4_;
+          fVar21 = (float)local_150[0]._0_4_ - pos->v[0];
+          fVar22 = (float)local_150[0]._4_4_ - pos->v[1];
+          fVar3 = (float)local_150[0]._8_4_ - pos->v[2];
+          fVar22 = fVar22 * fVar22 + fVar21 * fVar21 + fVar3 * fVar3;
+          fVar4 = pos->v[0] - (float)local_150[0]._0_4_;
+          fVar5 = pos->v[1] - (float)local_150[0]._4_4_;
+          fVar6 = pos->v[2] - (float)local_150[0]._8_4_;
           fVar3 = fVar5 * local_160.v[1] + fVar4 * local_160.v[0] + fVar6 * local_160.v[2];
-          fVar22 = -fVar3;
-          fVar4 = fVar22 * local_160.v[0] + fVar4;
-          fVar5 = fVar22 * local_160.v[1] + fVar5;
-          fVar6 = fVar22 * local_160.v[2] + fVar6;
-          fVar22 = 0.0;
-          if ((((0.0 < param_2) &&
-               (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6 < param_2 * param_2)) &&
-              (-12.0 < fVar3)) && ((fVar3 < 128.0 && (ABS(fVar3) <= local_1d4)))) {
+          fVar21 = -fVar3;
+          fVar4 = fVar21 * local_160.v[0] + fVar4;
+          fVar5 = fVar21 * local_160.v[1] + fVar5;
+          fVar6 = fVar21 * local_160.v[2] + fVar6;
+          fVar21 = 0.0;
+          if ((((0.0 < radius) && (fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6 < radius * radius))
+              && (-12.0 < fVar3)) && ((fVar3 < 128.0 && (ABS(fVar3) <= local_1d4)))) {
             local_1d8 = (float)local_150[0]._0_4_;
             local_1c0 = (float)local_150[0]._4_4_;
             local_1bc = (float)local_150[0]._8_4_;
             bfx::AreaHandle::operator=(&local_188,&local_1a8);
-            uVar21 = uVar20;
+            uVar20 = uVar19;
             local_1d4 = ABS(fVar3);
-            local_1d0 = uVar20;
+            local_1d0 = uVar19;
           }
           uVar16 = local_150[0].v[1];
           uVar15 = local_150[0].v[0];
-          if (fVar23 < local_1cc) {
+          if (fVar22 < local_1cc) {
             local_1b0 = (nav_space_s *)(ulonglong)(uint)local_150[0]._8_4_;
             bfx::AreaHandle::operator=(&local_178,&local_1a8);
-            local_1cc = fVar23;
-            local_1c8 = uVar20;
+            local_1cc = fVar22;
+            local_1c8 = uVar19;
             local_1b8 = (float)uVar15;
             local_1b4 = (float)uVar16;
           }
         }
         bfx::AreaHandle::~AreaHandle(&local_1a8);
       }
-      sVar1 = g_NavData.spaces[(int)uVar20].nextIdx;
-      uVar20 = (uint)sVar1;
+      sVar1 = g_NavData.spaces[(int)uVar19].nextIdx;
+      uVar19 = (uint)sVar1;
     } while (-1 < sVar1);
-    if ((int)uVar21 < 0) {
-      param_7 = local_190;
-      param_6 = local_198;
+    if ((int)uVar20 < 0) {
+      pOutArea = local_190;
+      outPos = local_198;
       if ((int)local_1c8 < 0) goto LAB_140d76918;
       local_198->v[0] = local_1b8;
       local_198->v[1] = local_1b4;
       local_198->v[2] = local_1b0._0_4_;
       if (local_190 != (AreaHandle *)0x0) {
-        pAVar19 = &local_178;
+        rhs = &local_178;
         goto LAB_140d768f9;
       }
     }
@@ -623,11 +621,11 @@ LAB_140d76918:
       local_198->v[0] = local_1d8;
       local_198->v[1] = local_1c0;
       local_198->v[2] = local_1bc;
-      local_1c8 = uVar21;
+      local_1c8 = uVar20;
       if (local_190 != (AreaHandle *)0x0) {
-        pAVar19 = &local_188;
+        rhs = &local_188;
 LAB_140d768f9:
-        bfx::AreaHandle::operator=(local_190,pAVar19);
+        bfx::AreaHandle::operator=(local_190,rhs);
       }
     }
     pnVar18 = g_NavData.spaces + (int)local_1c8;
@@ -645,7 +643,7 @@ LAB_140d768f9:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 nav_space_s * __cdecl
-Nav_FindMostLikelySpace(vec3_t *param_1,AINavLayer param_2,nav_space_s *param_3)
+Nav_FindMostLikelySpace(vec3_t *pos,AINavLayer layer,nav_space_s *pIgnoreSpace)
 
 {
   nav_space_s *pnVar1;
@@ -655,7 +653,7 @@ Nav_FindMostLikelySpace(vec3_t *param_1,AINavLayer param_2,nav_space_s *param_3)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
   pnVar1 = Nav_FindMostLikelySpaceCustom
-                     (param_1,-1.0,param_2,param_3,(PathSpec *)0x0,&local_28,(AreaHandle *)0x0);
+                     (pos,-1.0,layer,pIgnoreSpace,(PathSpec *)0x0,&local_28,(AreaHandle *)0x0);
   return pnVar1;
 }
 
@@ -668,7 +666,7 @@ Nav_FindMostLikelySpace(vec3_t *param_1,AINavLayer param_2,nav_space_s *param_3)
 
 nav_space_s * __cdecl
 Nav_FindMostLikelySpaceWithRadius
-          (vec3_t *param_1,float param_2,AINavLayer param_3,nav_space_s *param_4)
+          (vec3_t *pos,float radius,AINavLayer layer,nav_space_s *pIgnoreSpace)
 
 {
   nav_space_s *pnVar1;
@@ -678,7 +676,7 @@ Nav_FindMostLikelySpaceWithRadius
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
   pnVar1 = Nav_FindMostLikelySpaceCustom
-                     (param_1,param_2,param_3,param_4,(PathSpec *)0x0,&local_28,(AreaHandle *)0x0);
+                     (pos,radius,layer,pIgnoreSpace,(PathSpec *)0x0,&local_28,(AreaHandle *)0x0);
   return pnVar1;
 }
 
@@ -689,14 +687,14 @@ Nav_FindMostLikelySpaceWithRadius
 
 nav_space_s * __cdecl
 Nav_GetClosestVerticalPosInMostLikelySpace
-          (vec3_t *param_1,AINavLayer param_2,float param_3,PathSpec *param_4,vec3_t *param_5,
-          AreaHandle *param_6)
+          (vec3_t *pos,AINavLayer layer,float radius,PathSpec *pPathSpec,vec3_t *outPos,
+          AreaHandle *pOutArea)
 
 {
   nav_space_s *pnVar1;
   
   pnVar1 = Nav_FindMostLikelySpaceCustom
-                     (param_1,param_3,param_2,(nav_space_s *)0x0,param_4,param_5,param_6);
+                     (pos,radius,layer,(nav_space_s *)0x0,pPathSpec,outPos,pOutArea);
   return pnVar1;
 }
 
@@ -724,29 +722,29 @@ Nav_GetClosestVerticalPosInMostLikelySpace
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_GetSpaceUp(nav_space_s *param_1,vec3_t *param_2)
+void __cdecl Nav_GetSpaceUp(nav_space_s *pSpace,vec3_t *outUp)
 
 {
   uint uVar1;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_1->parentEntNum == 0x7ff) {
-    param_2->v[2] = 1.0;
-    *(undefined8 *)param_2 = 0;
+  if (pSpace->parentEntNum == 0x7ff) {
+    outUp->v[2] = 1.0;
+    *(undefined8 *)outUp = 0;
     return;
   }
-  if (0x7ff < (uint)param_1->parentEntNum) {
+  if (0x7ff < (uint)pSpace->parentEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pSpace->parentEntNum ) < (unsigned)( ( 2048 ) )",
                        "pSpace->parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->parentEntNum;
+  uVar1 = pSpace->parentEntNum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -770,8 +768,7 @@ void __cdecl Nav_GetSpaceUp(nav_space_s *param_1,vec3_t *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( pSpace->parentEntNum ) )","%s");
   }
-  AngleVectors(&g_entities[param_1->parentEntNum].r.currentAngles,(vec3_t *)0x0,(vec3_t *)0x0,
-               param_2);
+  AngleVectors(&g_entities[pSpace->parentEntNum].r.currentAngles,(vec3_t *)0x0,(vec3_t *)0x0,outUp);
   return;
 }
 
@@ -811,14 +808,14 @@ void __cdecl Nav_GetSpaceUp(nav_space_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Nav_GetEntNumForTargetName(scr_string_t param_1)
+int __cdecl Nav_GetEntNumForTargetName(scr_string_t targetName)
 
 {
   uint uVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if (param_1 == 0) {
+  if (targetName == 0) {
     return 0x7ff;
   }
   uVar1 = 0;
@@ -845,7 +842,7 @@ int __cdecl Nav_GetEntNumForTargetName(scr_string_t param_1)
                            "%s");
       }
       if ((g_entityIsInUse[lVar3] != '\0') &&
-         (*(scr_string_t *)((longlong)(g_entities->flags).m_flags + lVar2 + -0xc) == param_1)) {
+         (*(scr_string_t *)((longlong)(g_entities->flags).m_flags + lVar2 + -0xc) == targetName)) {
         return uVar1;
       }
       uVar1 = uVar1 + 1;
@@ -853,7 +850,7 @@ int __cdecl Nav_GetEntNumForTargetName(scr_string_t param_1)
       lVar2 = lVar2 + 0x5b0;
     } while ((int)uVar1 < level.num_entities);
   }
-  SL_ConvertToString(param_1);
+  SL_ConvertToString(targetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x150,
                      ASSERT_TYPE_ASSERT,"","Unable to find parent ent for space %s");
@@ -896,7 +893,7 @@ int __cdecl Nav_GetEntNumForTargetName(scr_string_t param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl Nav_GetEntNumForModelIdx(int param_1)
+int __cdecl Nav_GetEntNumForModelIdx(int modelIdx)
 
 {
   int iVar1;
@@ -904,7 +901,7 @@ int __cdecl Nav_GetEntNumForModelIdx(int param_1)
   longlong lVar3;
   longlong lVar4;
   
-  if ((-1 < param_1) && (uVar2 = 0, 0 < level.num_entities)) {
+  if ((-1 < modelIdx) && (uVar2 = 0, 0 < level.num_entities)) {
     lVar4 = 0;
     lVar3 = 0;
     do {
@@ -929,7 +926,7 @@ int __cdecl Nav_GetEntNumForModelIdx(int param_1)
       if ((((g_entityIsInUse[lVar4] != '\0') &&
            ((&((entityShared_t *)(&g_entities->s + 1))->modelType)[lVar3] == '\x05')) &&
           (iVar1 = *(int *)((longlong)((g_entities->s).events + 4) + lVar3), iVar1 != 0)) &&
-         (iVar1 == param_1)) {
+         (iVar1 == modelIdx)) {
         return uVar2;
       }
       uVar2 = uVar2 + 1;
@@ -943,28 +940,28 @@ int __cdecl Nav_GetEntNumForModelIdx(int param_1)
 
 // 140D75550  Nav_ClearSpace  (game/nav_space.cpp:374)
 
-void __cdecl Nav_ClearSpace(nav_space_s *param_1,bool param_2,nav_space_s *param_3)
+void __cdecl Nav_ClearSpace(nav_space_s *pOldSpace,bool bDeleteAll,nav_space_s *pNewSpace)
 
 {
-  Nav_ClearObstaclesFromSpace(param_1,param_2,param_3);
-  Nav_ClearLinksFromSpace(param_1,param_2,param_3);
-  Nav_ClearRepulsorsFromSpace(param_1,param_2,param_3);
-  Nav_ClearNavigatorsFromSpace(param_1,param_3);
+  Nav_ClearObstaclesFromSpace(pOldSpace,bDeleteAll,pNewSpace);
+  Nav_ClearLinksFromSpace(pOldSpace,bDeleteAll,pNewSpace);
+  Nav_ClearRepulsorsFromSpace(pOldSpace,bDeleteAll,pNewSpace);
+  Nav_ClearNavigatorsFromSpace(pOldSpace,pNewSpace);
   return;
 }
 
 
 // 140D752F0  Nav_ClearResourcesFromSpace  (game/nav_space.cpp:385)
 
-void __cdecl Nav_ClearResourcesFromSpace(nav_space_s *param_1)
+void __cdecl Nav_ClearResourcesFromSpace(nav_space_s *pSpace)
 
 {
   nav_resource_s *pnVar1;
-  uchar *puVar2;
+  uchar *pBinaryImage;
   
-  pnVar1 = (param_1->resourceList).pNext;
+  pnVar1 = (pSpace->resourceList).pNext;
   while( true ) {
-    if (pnVar1 == &param_1->resourceList) {
+    if (pnVar1 == &pSpace->resourceList) {
       return;
     }
     if (pnVar1 == (nav_resource_s *)0x0) {
@@ -973,7 +970,7 @@ void __cdecl Nav_ClearResourcesFromSpace(nav_space_s *param_1)
                          ASSERT_TYPE_ASSERT,"(pResource)","%s");
     }
     if (pnVar1->bDockable == false) {
-      puVar2 = pnVar1->pGraphBuffer;
+      pBinaryImage = pnVar1->pGraphBuffer;
     }
     else {
       if (pnVar1->pWorkingGraph == (uchar *)0x0) {
@@ -981,10 +978,10 @@ void __cdecl Nav_ClearResourcesFromSpace(nav_space_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3af,
                            ASSERT_TYPE_ASSERT,"(pResource->pWorkingGraph)","%s");
       }
-      puVar2 = pnVar1->pWorkingGraph;
+      pBinaryImage = pnVar1->pWorkingGraph;
     }
-    bfx::RemoveResource(&param_1->hSpace,(char *)puVar2);
-    if (param_1 == (nav_space_s *)0xfffffffffffffdf8) break;
+    bfx::RemoveResource(&pSpace->hSpace,(char *)pBinaryImage);
+    if (pSpace == (nav_space_s *)0xfffffffffffffdf8) break;
     if ((pnVar1->pPrev == (nav_resource_s *)0x0) || (pnVar1->pNext == (nav_resource_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x259,
@@ -995,14 +992,14 @@ void __cdecl Nav_ClearResourcesFromSpace(nav_space_s *param_1)
     pnVar1->pNext->pPrev = pnVar1->pPrev;
     pnVar1->pPrev = (nav_resource_s *)0x0;
     pnVar1->pNext = (nav_resource_s *)0x0;
-    param_1->numResources = param_1->numResources + -1;
+    pSpace->numResources = pSpace->numResources + -1;
     pnVar1->pSpace = (nav_space_s *)0x0;
-    if (param_1->numResources < 0) {
+    if (pSpace->numResources < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3bc,
                          ASSERT_TYPE_ASSERT,"(pSpace->numResources >= 0)","%s");
     }
-    pnVar1 = (param_1->resourceList).pNext;
+    pnVar1 = (pSpace->resourceList).pNext;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",599,
@@ -1012,13 +1009,13 @@ void __cdecl Nav_ClearResourcesFromSpace(nav_space_s *param_1)
 
 // 140D79BD0  Nav_TransferObjsToSpace  (game/nav_space.cpp:398)
 
-void __cdecl Nav_TransferObjsToSpace(nav_space_s *param_1)
+void __cdecl Nav_TransferObjsToSpace(nav_space_s *pNewSpace)
 
 {
-  Nav_TransferLinksToSpace(param_1);
-  Nav_TransferRepulsorsToSpace(param_1);
-  Nav_TransferObstaclesToSpace(param_1);
-  Nav_TransferNavigatorsToSpace(param_1);
+  Nav_TransferLinksToSpace(pNewSpace);
+  Nav_TransferRepulsorsToSpace(pNewSpace);
+  Nav_TransferObstaclesToSpace(pNewSpace);
+  Nav_TransferNavigatorsToSpace(pNewSpace);
   return;
 }
 
@@ -1030,7 +1027,8 @@ void __cdecl Nav_TransferObjsToSpace(nav_space_s *param_1)
 
 void __cdecl
 Nav_SpaceConvertWorldToLocal
-          (nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec4_t *param_5)
+          (nav_space_s *pSpace,vec3_t *worldPos,vec4_t *worldRot,vec3_t *outLocalPos,
+          vec4_t *outLocalRot)
 
 {
   bool bVar1;
@@ -1047,47 +1045,47 @@ Nav_SpaceConvertWorldToLocal
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  if (param_3 == param_5) {
+  if (worldRot == outLocalRot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"( &worldRot != &outLocalRot )","%s");
   }
   pnVar2 = Nav_GetDefaultSpace();
-  if (param_1 == pnVar2) {
-    param_4->v[0] = param_2->v[0];
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    param_5->v[0] = param_3->v[0];
-    param_5->v[1] = param_3->v[1];
-    param_5->v[2] = param_3->v[2];
-    param_5->v[3] = param_3->v[3];
+  if (pSpace == pnVar2) {
+    outLocalPos->v[0] = worldPos->v[0];
+    outLocalPos->v[1] = worldPos->v[1];
+    outLocalPos->v[2] = worldPos->v[2];
+    outLocalRot->v[0] = worldRot->v[0];
+    outLocalRot->v[1] = worldRot->v[1];
+    outLocalRot->v[2] = worldRot->v[2];
+    outLocalRot->v[3] = worldRot->v[3];
   }
   else {
-    pVVar3 = bfx::SpaceHandle::GetPos(&param_1->hSpace,(Vector3 *)&local_98);
+    pVVar3 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,(Vector3 *)&local_98);
     fVar5 = pVVar3->m_x;
     fVar6 = pVVar3->m_y;
     fVar7 = pVVar3->m_z;
-    pQVar4 = bfx::SpaceHandle::GetRot(&param_1->hSpace,&local_98);
+    pQVar4 = bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_98);
     local_88.v[3] = pQVar4->m_w;
     local_88.v[0] = -pQVar4->m_x;
     local_88.v[1] = -pQVar4->m_y;
     local_88.v[2] = -pQVar4->m_z;
-    local_78.v[0] = param_2->v[0] - fVar5;
-    local_78.v[1] = param_2->v[1] - fVar6;
-    local_78.v[2] = param_2->v[2] - fVar7;
-    QuatTransform(&local_88,&local_78,param_4);
-    QuatMultiply(param_3,&local_88,param_5);
+    local_78.v[0] = worldPos->v[0] - fVar5;
+    local_78.v[1] = worldPos->v[1] - fVar6;
+    local_78.v[2] = worldPos->v[2] - fVar7;
+    QuatTransform(&local_88,&local_78,outLocalPos);
+    QuatMultiply(worldRot,&local_88,outLocalRot);
   }
   return;
 }
@@ -1100,7 +1098,8 @@ Nav_SpaceConvertWorldToLocal
 
 void __cdecl
 Nav_SpaceConvertLocalToWorld
-          (nav_space_s *param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4,vec4_t *param_5)
+          (nav_space_s *pSpace,vec3_t *localPos,vec4_t *localRot,vec3_t *outWorldPos,
+          vec4_t *outWorldRot)
 
 {
   bool bVar1;
@@ -1116,47 +1115,47 @@ Nav_SpaceConvertLocalToWorld
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1b9,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1ba,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  if (param_2 == param_4) {
+  if (localPos == outWorldPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"( &localPos != &outWorldPos )","%s");
   }
   pnVar2 = Nav_GetDefaultSpace();
-  if (param_1 == pnVar2) {
-    param_4->v[0] = param_2->v[0];
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    param_5->v[0] = param_3->v[0];
-    param_5->v[1] = param_3->v[1];
-    param_5->v[2] = param_3->v[2];
-    param_5->v[3] = param_3->v[3];
+  if (pSpace == pnVar2) {
+    outWorldPos->v[0] = localPos->v[0];
+    outWorldPos->v[1] = localPos->v[1];
+    outWorldPos->v[2] = localPos->v[2];
+    outWorldRot->v[0] = localRot->v[0];
+    outWorldRot->v[1] = localRot->v[1];
+    outWorldRot->v[2] = localRot->v[2];
+    outWorldRot->v[3] = localRot->v[3];
   }
   else {
-    pVVar3 = bfx::SpaceHandle::GetPos(&param_1->hSpace,(Vector3 *)&local_98);
+    pVVar3 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,(Vector3 *)&local_98);
     fVar5 = pVVar3->m_x;
     fVar6 = pVVar3->m_y;
     fVar7 = pVVar3->m_z;
-    pQVar4 = bfx::SpaceHandle::GetRot(&param_1->hSpace,&local_98);
+    pQVar4 = bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_98);
     local_88.v[3] = pQVar4->m_w;
     local_88.v[2] = pQVar4->m_z;
     local_88.v[1] = pQVar4->m_y;
     local_88.v[0] = pQVar4->m_x;
-    QuatTransform(&local_88,param_2,param_4);
-    param_4->v[0] = fVar5 + param_4->v[0];
-    param_4->v[2] = fVar7 + param_4->v[2];
-    param_4->v[1] = fVar6 + param_4->v[1];
-    QuatMultiply(&local_88,param_3,param_5);
+    QuatTransform(&local_88,localPos,outWorldPos);
+    outWorldPos->v[0] = fVar5 + outWorldPos->v[0];
+    outWorldPos->v[2] = fVar7 + outWorldPos->v[2];
+    outWorldPos->v[1] = fVar6 + outWorldPos->v[1];
+    QuatMultiply(&local_88,localRot,outWorldRot);
   }
   return;
 }
@@ -1167,7 +1166,7 @@ Nav_SpaceConvertLocalToWorld
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_SpaceConvertWorldToLocal(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl Nav_SpaceConvertWorldToLocal(nav_space_s *pSpace,vec3_t *worldPos,vec3_t *outLocalPos)
 
 {
   bool bVar1;
@@ -1184,37 +1183,37 @@ void __cdecl Nav_SpaceConvertWorldToLocal(nav_space_s *param_1,vec3_t *param_2,v
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
   pnVar2 = Nav_GetDefaultSpace();
-  if (param_1 == pnVar2) {
-    param_3->v[0] = param_2->v[0];
-    param_3->v[1] = param_2->v[1];
-    param_3->v[2] = param_2->v[2];
+  if (pSpace == pnVar2) {
+    outLocalPos->v[0] = worldPos->v[0];
+    outLocalPos->v[1] = worldPos->v[1];
+    outLocalPos->v[2] = worldPos->v[2];
   }
   else {
-    pVVar3 = bfx::SpaceHandle::GetPos(&param_1->hSpace,(Vector3 *)&local_88);
+    pVVar3 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,(Vector3 *)&local_88);
     fVar5 = pVVar3->m_x;
     fVar6 = pVVar3->m_y;
     fVar7 = pVVar3->m_z;
-    pQVar4 = bfx::SpaceHandle::GetRot(&param_1->hSpace,&local_88);
+    pQVar4 = bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_88);
     local_68.v[3] = pQVar4->m_w;
     local_68.v[0] = -pQVar4->m_x;
     local_68.v[1] = -pQVar4->m_y;
     local_68.v[2] = -pQVar4->m_z;
-    local_78.v[0] = param_2->v[0] - fVar5;
-    local_78.v[1] = param_2->v[1] - fVar6;
-    local_78.v[2] = param_2->v[2] - fVar7;
-    QuatTransform(&local_68,&local_78,param_3);
+    local_78.v[0] = worldPos->v[0] - fVar5;
+    local_78.v[1] = worldPos->v[1] - fVar6;
+    local_78.v[2] = worldPos->v[2] - fVar7;
+    QuatTransform(&local_68,&local_78,outLocalPos);
   }
   return;
 }
@@ -1225,7 +1224,7 @@ void __cdecl Nav_SpaceConvertWorldToLocal(nav_space_s *param_1,vec3_t *param_2,v
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_SpaceConvertLocalToWorld(nav_space_s *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl Nav_SpaceConvertLocalToWorld(nav_space_s *pSpace,vec3_t *localPos,vec3_t *outWorldPos)
 
 {
   bool bVar1;
@@ -1241,42 +1240,42 @@ void __cdecl Nav_SpaceConvertLocalToWorld(nav_space_s *param_1,vec3_t *param_2,v
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  bVar1 = bfx::SpaceHandle::IsValid(&param_1->hSpace);
+  bVar1 = bfx::SpaceHandle::IsValid(&pSpace->hSpace);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"( pSpace->hSpace.IsValid() )","%s");
   }
-  if (param_2 == param_3) {
+  if (localPos == outWorldPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x1ee,
                        ASSERT_TYPE_ASSERT,"( &localPos != &outWorldPos )","%s");
   }
   pnVar2 = Nav_GetDefaultSpace();
-  if (param_1 == pnVar2) {
-    param_3->v[0] = param_2->v[0];
-    param_3->v[1] = param_2->v[1];
-    param_3->v[2] = param_2->v[2];
+  if (pSpace == pnVar2) {
+    outWorldPos->v[0] = localPos->v[0];
+    outWorldPos->v[1] = localPos->v[1];
+    outWorldPos->v[2] = localPos->v[2];
   }
   else {
-    pVVar3 = bfx::SpaceHandle::GetPos(&param_1->hSpace,(Vector3 *)&local_78);
+    pVVar3 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,(Vector3 *)&local_78);
     fVar5 = pVVar3->m_x;
     fVar6 = pVVar3->m_y;
     fVar7 = pVVar3->m_z;
-    pQVar4 = bfx::SpaceHandle::GetRot(&param_1->hSpace,&local_78);
+    pQVar4 = bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_78);
     local_68.v[3] = pQVar4->m_w;
     local_68.v[2] = pQVar4->m_z;
     local_68.v[1] = pQVar4->m_y;
     local_68.v[0] = pQVar4->m_x;
-    QuatTransform(&local_68,param_2,param_3);
-    param_3->v[0] = fVar5 + param_3->v[0];
-    param_3->v[2] = fVar7 + param_3->v[2];
-    param_3->v[1] = fVar6 + param_3->v[1];
+    QuatTransform(&local_68,localPos,outWorldPos);
+    outWorldPos->v[0] = fVar5 + outWorldPos->v[0];
+    outWorldPos->v[2] = fVar7 + outWorldPos->v[2];
+    outWorldPos->v[1] = fVar6 + outWorldPos->v[1];
   }
   return;
 }
@@ -1310,7 +1309,7 @@ void __cdecl Nav_SpaceConvertLocalToWorld(nav_space_s *param_1,vec3_t *param_2,v
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Nav_UpdateSpace(nav_space_s *param_1)
+void __cdecl Nav_UpdateSpace(nav_space_s *pSpace)
 
 {
   uint uVar1;
@@ -1322,14 +1321,14 @@ void __cdecl Nav_UpdateSpace(nav_space_s *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0x7ff < (uint)param_1->parentEntNum) {
+  if (0x7ff < (uint)pSpace->parentEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x206,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pSpace->parentEntNum ) < (unsigned)( ( 2048 ) )",
                        "pSpace->parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->parentEntNum;
+  uVar1 = pSpace->parentEntNum;
   if (uVar1 != 0x7ff) {
     if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1354,7 +1353,7 @@ void __cdecl Nav_UpdateSpace(nav_space_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x20b,
                          ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( pSpace->parentEntNum ) )","%s");
     }
-    iVar2 = param_1->parentEntNum;
+    iVar2 = pSpace->parentEntNum;
     local_48.m_x = g_entities[iVar2].r.currentOrigin.v[0];
     local_48.m_y = g_entities[iVar2].r.currentOrigin.v[1];
     local_48.m_z = g_entities[iVar2].r.currentOrigin.v[2];
@@ -1363,8 +1362,8 @@ void __cdecl Nav_UpdateSpace(nav_space_s *param_1)
     local_38.m_y = local_28.v[1];
     local_38.m_z = local_28.v[2];
     local_38.m_w = local_28.v[3];
-    bfx::SpaceHandle::SetPos(&param_1->hSpace,&local_48);
-    bfx::SpaceHandle::SetRot(&param_1->hSpace,&local_38);
+    bfx::SpaceHandle::SetPos(&pSpace->hSpace,&local_48);
+    bfx::SpaceHandle::SetRot(&pSpace->hSpace,&local_38);
   }
   return;
 }
@@ -1405,7 +1404,7 @@ void __cdecl Nav_UpdateSpace(nav_space_s *param_1)
 void __cdecl Nav_UpdateSpaces(void)
 
 {
-  nav_space_s *this;
+  nav_space_s *pSpace;
   short sVar1;
   uint uVar2;
   bool bVar3;
@@ -1421,7 +1420,7 @@ void __cdecl Nav_UpdateSpaces(void)
   if ((bVar3) && (iVar4 = (int)g_NavData.spacePoolInfo.firstUsed, -1 < iVar4)) {
     do {
       sVar1 = g_NavData.spaces[iVar4].nextIdx;
-      this = g_NavData.spaces + iVar4;
+      pSpace = g_NavData.spaces + iVar4;
       uVar2 = g_NavData.spaces[iVar4].parentEntNum;
       if (uVar2 != 0x7ff) {
         if (0x7ff < uVar2) {
@@ -1443,7 +1442,7 @@ void __cdecl Nav_UpdateSpaces(void)
                              ,"%s");
         }
         if (g_entityIsInUse[(int)uVar2] == '\0') {
-          Nav_ClearResourcesFromSpace(this);
+          Nav_ClearResourcesFromSpace(pSpace);
         }
       }
       uVar2 = g_NavData.spaces[iVar4].parentEntNum;
@@ -1453,11 +1452,11 @@ void __cdecl Nav_UpdateSpaces(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x22e,
                              ASSERT_TYPE_ASSERT,"( pSpace->parentEntNum != ENTITYNUM_NONE )","%s");
         }
-        Nav_ClearObstaclesFromSpace(this,false,(nav_space_s *)0x0);
-        Nav_ClearLinksFromSpace(this,false,(nav_space_s *)0x0);
-        Nav_ClearRepulsorsFromSpace(this,false,(nav_space_s *)0x0);
-        Nav_ClearNavigatorsFromSpace(this,(nav_space_s *)0x0);
-        Nav_DestroySpace(this);
+        Nav_ClearObstaclesFromSpace(pSpace,false,(nav_space_s *)0x0);
+        Nav_ClearLinksFromSpace(pSpace,false,(nav_space_s *)0x0);
+        Nav_ClearRepulsorsFromSpace(pSpace,false,(nav_space_s *)0x0);
+        Nav_ClearNavigatorsFromSpace(pSpace,(nav_space_s *)0x0);
+        Nav_DestroySpace(pSpace);
       }
       else {
         if (0x7ff < uVar2) {
@@ -1504,8 +1503,8 @@ void __cdecl Nav_UpdateSpaces(void)
           local_58.m_y = local_48.v[1];
           local_58.m_z = local_48.v[2];
           local_58.m_w = local_48.v[3];
-          bfx::SpaceHandle::SetPos(&this->hSpace,&local_68);
-          bfx::SpaceHandle::SetRot(&this->hSpace,&local_58);
+          bfx::SpaceHandle::SetPos(&pSpace->hSpace,&local_68);
+          bfx::SpaceHandle::SetRot(&pSpace->hSpace,&local_58);
         }
       }
       iVar4 = (int)sVar1;
@@ -1517,50 +1516,50 @@ void __cdecl Nav_UpdateSpaces(void)
 
 // 140D75240  Nav_CleanupAndDestroySpace  (game/nav_space.cpp:570)
 
-void __cdecl Nav_CleanupAndDestroySpace(nav_space_s *param_1)
+void __cdecl Nav_CleanupAndDestroySpace(nav_space_s *pSpace)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  Nav_ClearResourcesFromSpace(param_1);
-  Nav_ClearObstaclesFromSpace(param_1,false,(nav_space_s *)0x0);
-  Nav_ClearLinksFromSpace(param_1,false,(nav_space_s *)0x0);
-  Nav_ClearRepulsorsFromSpace(param_1,false,(nav_space_s *)0x0);
-  Nav_ClearNavigatorsFromSpace(param_1,(nav_space_s *)0x0);
-  Nav_DestroySpace(param_1);
+  Nav_ClearResourcesFromSpace(pSpace);
+  Nav_ClearObstaclesFromSpace(pSpace,false,(nav_space_s *)0x0);
+  Nav_ClearLinksFromSpace(pSpace,false,(nav_space_s *)0x0);
+  Nav_ClearRepulsorsFromSpace(pSpace,false,(nav_space_s *)0x0);
+  Nav_ClearNavigatorsFromSpace(pSpace,(nav_space_s *)0x0);
+  Nav_DestroySpace(pSpace);
   return;
 }
 
 
 // 140D73E60  Nav_AddObjToList<nav_obstacle_s>  (game/nav_space.cpp:583)
 
-void __cdecl Nav_AddObjToList<nav_obstacle_s>(nav_obstacle_s *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_AddObjToList<nav_obstacle_s>(nav_obstacle_s *pHead,nav_obstacle_s *pObj)
 
 {
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pHead == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObj == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_obstacle_s *)0x0) || (param_2->pNext != (nav_obstacle_s *)0x0)) {
+  if ((pObj->pPrev != (nav_obstacle_s *)0x0) || (pObj->pNext != (nav_obstacle_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(!pObj->pPrev && !pObj->pNext)",
                        "%s\n\tpObj is already in a list.");
   }
-  if ((param_1->pPrev != (nav_obstacle_s *)0x0) && (param_1->pNext != (nav_obstacle_s *)0x0)) {
-    param_2->pPrev = param_1;
-    param_2->pNext = param_1->pNext;
-    param_1->pNext->pPrev = param_2;
-    param_1->pNext = param_2;
+  if ((pHead->pPrev != (nav_obstacle_s *)0x0) && (pHead->pNext != (nav_obstacle_s *)0x0)) {
+    pObj->pPrev = pHead;
+    pObj->pNext = pHead->pNext;
+    pHead->pNext->pPrev = pObj;
+    pHead->pNext = pObj;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1571,30 +1570,30 @@ void __cdecl Nav_AddObjToList<nav_obstacle_s>(nav_obstacle_s *param_1,nav_obstac
 
 // 140D74010  Nav_AddObjToList<nav_resource_s>  (game/nav_space.cpp:583)
 
-void __cdecl Nav_AddObjToList<nav_resource_s>(nav_resource_s *param_1,nav_resource_s *param_2)
+void __cdecl Nav_AddObjToList<nav_resource_s>(nav_resource_s *pHead,nav_resource_s *pObj)
 
 {
-  if (param_1 == (nav_resource_s *)0x0) {
+  if (pHead == (nav_resource_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_resource_s *)0x0) {
+  if (pObj == (nav_resource_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_resource_s *)0x0) || (param_2->pNext != (nav_resource_s *)0x0)) {
+  if ((pObj->pPrev != (nav_resource_s *)0x0) || (pObj->pNext != (nav_resource_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(!pObj->pPrev && !pObj->pNext)",
                        "%s\n\tpObj is already in a list.");
   }
-  if ((param_1->pPrev != (nav_resource_s *)0x0) && (param_1->pNext != (nav_resource_s *)0x0)) {
-    param_2->pPrev = param_1;
-    param_2->pNext = param_1->pNext;
-    param_1->pNext->pPrev = param_2;
-    param_1->pNext = param_2;
+  if ((pHead->pPrev != (nav_resource_s *)0x0) && (pHead->pNext != (nav_resource_s *)0x0)) {
+    pObj->pPrev = pHead;
+    pObj->pNext = pHead->pNext;
+    pHead->pNext->pPrev = pObj;
+    pHead->pNext = pObj;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1605,24 +1604,24 @@ void __cdecl Nav_AddObjToList<nav_resource_s>(nav_resource_s *param_1,nav_resour
 
 // 140D741A0  Nav_RemoveObjFromList<nav_obstacle_s>  (game/nav_space.cpp:598)
 
-void __cdecl Nav_RemoveObjFromList<nav_obstacle_s>(nav_obstacle_s *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_RemoveObjFromList<nav_obstacle_s>(nav_obstacle_s *pHead,nav_obstacle_s *pObj)
 
 {
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pHead == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",599,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObj == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",600,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_obstacle_s *)0x0) && (param_2->pNext != (nav_obstacle_s *)0x0)) {
-    param_2->pPrev->pNext = param_2->pNext;
-    param_2->pNext->pPrev = param_2->pPrev;
-    param_2->pPrev = (nav_obstacle_s *)0x0;
-    param_2->pNext = (nav_obstacle_s *)0x0;
+  if ((pObj->pPrev != (nav_obstacle_s *)0x0) && (pObj->pNext != (nav_obstacle_s *)0x0)) {
+    pObj->pPrev->pNext = pObj->pNext;
+    pObj->pNext->pPrev = pObj->pPrev;
+    pObj->pPrev = (nav_obstacle_s *)0x0;
+    pObj->pNext = (nav_obstacle_s *)0x0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1634,44 +1633,44 @@ void __cdecl Nav_RemoveObjFromList<nav_obstacle_s>(nav_obstacle_s *param_1,nav_o
 
 // 140D74310  Nav_AddLinkToSpace  (game/nav_space.cpp:611)
 
-void __cdecl Nav_AddLinkToSpace(nav_space_s *param_1,nav_link_s *param_2)
+void __cdecl Nav_AddLinkToSpace(nav_space_s *pSpace,nav_link_s *pLink)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x265,
                        ASSERT_TYPE_ASSERT,"(pLink)","%s");
   }
-  if (&param_1->linkList == (nav_link_s *)0x0) {
+  if (&pSpace->linkList == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_link_s *)0x0) || (param_2->pNext != (nav_link_s *)0x0)) {
+  if ((pLink->pPrev != (nav_link_s *)0x0) || (pLink->pNext != (nav_link_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(!pObj->pPrev && !pObj->pNext)",
                        "%s\n\tpObj is already in a list.");
   }
-  if (((param_1->linkList).pPrev != (nav_link_s *)0x0) &&
-     ((param_1->linkList).pNext != (nav_link_s *)0x0)) {
-    param_2->pPrev = &param_1->linkList;
-    param_2->pNext = (param_1->linkList).pNext;
-    ((param_1->linkList).pNext)->pPrev = param_2;
-    (param_1->linkList).pNext = param_2;
-    param_1->numLinks = param_1->numLinks + 1;
-    param_2->pSpace = param_1;
-    if (0x900 < param_1->numLinks) {
+  if (((pSpace->linkList).pPrev != (nav_link_s *)0x0) &&
+     ((pSpace->linkList).pNext != (nav_link_s *)0x0)) {
+    pLink->pPrev = &pSpace->linkList;
+    pLink->pNext = (pSpace->linkList).pNext;
+    ((pSpace->linkList).pNext)->pPrev = pLink;
+    (pSpace->linkList).pNext = pLink;
+    pSpace->numLinks = pSpace->numLinks + 1;
+    pLink->pSpace = pSpace;
+    if (0x900 < pSpace->numLinks) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x26c,
                          ASSERT_TYPE_ASSERT,"(pSpace->numLinks <= NAV_MAX_LINKS)","%s");
@@ -1686,31 +1685,31 @@ void __cdecl Nav_AddLinkToSpace(nav_space_s *param_1,nav_link_s *param_2)
 
 // 140D74590  Nav_AddObstacleToSpace  (game/nav_space.cpp:623)
 
-void __cdecl Nav_AddObstacleToSpace(nav_space_s *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_AddObstacleToSpace(nav_space_s *pSpace,nav_obstacle_s *pObstacle)
 
 {
   int iVar1;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x270,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x271,
                        ASSERT_TYPE_ASSERT,"(pObstacle)","%s");
   }
-  if (param_2->m_bPending != false) {
+  if (pObstacle->m_bPending != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x272,
                        ASSERT_TYPE_ASSERT,"( !pObstacle->m_bPending )","%s");
   }
-  Nav_AddObjToList<nav_obstacle_s>(&param_1->obstacleList,param_2);
-  param_1->numObstacles = param_1->numObstacles + 1;
-  param_2->pSpace = param_1;
+  Nav_AddObjToList<nav_obstacle_s>(&pSpace->obstacleList,pObstacle);
+  pSpace->numObstacles = pSpace->numObstacles + 1;
+  pObstacle->pSpace = pSpace;
   iVar1 = Nav_GetMaxNumObstacles();
-  if (iVar1 < param_1->numObstacles) {
+  if (iVar1 < pSpace->numObstacles) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x279,
                        ASSERT_TYPE_ASSERT,"(pSpace->numObstacles <= Nav_GetMaxNumObstacles())","%s")
@@ -1722,44 +1721,44 @@ void __cdecl Nav_AddObstacleToSpace(nav_space_s *param_1,nav_obstacle_s *param_2
 
 // 140D74700  Nav_AddRepulsorToSpace  (game/nav_space.cpp:636)
 
-void __cdecl Nav_AddRepulsorToSpace(nav_space_s *param_1,nav_repulsor_s *param_2)
+void __cdecl Nav_AddRepulsorToSpace(nav_space_s *pSpace,nav_repulsor_s *pRepulsor)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x27e,
                        ASSERT_TYPE_ASSERT,"(pRepulsor)","%s");
   }
-  if (&param_1->repulsorList == (nav_repulsor_s *)0x0) {
+  if (&pSpace->repulsorList == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_repulsor_s *)0x0) || (param_2->pNext != (nav_repulsor_s *)0x0)) {
+  if ((pRepulsor->pPrev != (nav_repulsor_s *)0x0) || (pRepulsor->pNext != (nav_repulsor_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(!pObj->pPrev && !pObj->pNext)",
                        "%s\n\tpObj is already in a list.");
   }
-  if (((param_1->repulsorList).pPrev != (nav_repulsor_s *)0x0) &&
-     ((param_1->repulsorList).pNext != (nav_repulsor_s *)0x0)) {
-    param_2->pPrev = &param_1->repulsorList;
-    param_2->pNext = (param_1->repulsorList).pNext;
-    ((param_1->repulsorList).pNext)->pPrev = param_2;
-    (param_1->repulsorList).pNext = param_2;
-    param_1->numRepulsors = param_1->numRepulsors + 1;
-    param_2->pSpace = param_1;
-    if (0x100 < param_1->numRepulsors) {
+  if (((pSpace->repulsorList).pPrev != (nav_repulsor_s *)0x0) &&
+     ((pSpace->repulsorList).pNext != (nav_repulsor_s *)0x0)) {
+    pRepulsor->pPrev = &pSpace->repulsorList;
+    pRepulsor->pNext = (pSpace->repulsorList).pNext;
+    ((pSpace->repulsorList).pNext)->pPrev = pRepulsor;
+    (pSpace->repulsorList).pNext = pRepulsor;
+    pSpace->numRepulsors = pSpace->numRepulsors + 1;
+    pRepulsor->pSpace = pSpace;
+    if (0x100 < pSpace->numRepulsors) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x285,
                          ASSERT_TYPE_ASSERT,"(pSpace->numRepulsors <= NAV_MAX_REPULSORS)","%s");
@@ -1774,37 +1773,37 @@ void __cdecl Nav_AddRepulsorToSpace(nav_space_s *param_1,nav_repulsor_s *param_2
 
 // 140D77E80  Nav_RemoveLinkFromSpace  (game/nav_space.cpp:649)
 
-void __cdecl Nav_RemoveLinkFromSpace(nav_space_s *param_1,nav_link_s *param_2)
+void __cdecl Nav_RemoveLinkFromSpace(nav_space_s *pSpace,nav_link_s *pLink)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(pLink)","%s");
   }
-  if (param_1 == (nav_space_s *)&DAT_fffffffffffffff0) {
+  if (pSpace == (nav_space_s *)&DAT_fffffffffffffff0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",599,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_link_s *)0x0) {
+  if (pLink == (nav_link_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",600,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_link_s *)0x0) && (param_2->pNext != (nav_link_s *)0x0)) {
-    param_2->pPrev->pNext = param_2->pNext;
-    param_2->pNext->pPrev = param_2->pPrev;
-    param_2->pPrev = (nav_link_s *)0x0;
-    param_2->pNext = (nav_link_s *)0x0;
-    param_1->numLinks = param_1->numLinks + -1;
-    param_2->pSpace = (nav_space_s *)0x0;
-    if (param_1->numLinks < 0) {
+  if ((pLink->pPrev != (nav_link_s *)0x0) && (pLink->pNext != (nav_link_s *)0x0)) {
+    pLink->pPrev->pNext = pLink->pNext;
+    pLink->pNext->pPrev = pLink->pPrev;
+    pLink->pPrev = (nav_link_s *)0x0;
+    pLink->pNext = (nav_link_s *)0x0;
+    pSpace->numLinks = pSpace->numLinks + -1;
+    pLink->pSpace = (nav_space_s *)0x0;
+    if (pSpace->numLinks < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x292,
                          ASSERT_TYPE_ASSERT,"(pSpace->numLinks >= 0)","%s");
@@ -1823,7 +1822,8 @@ void __cdecl Nav_RemoveLinkFromSpace(nav_space_s *param_1,nav_link_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_RemoveObstacleFromSpace(nav_space_s *param_1,nav_obstacle_s *param_2,bool param_3)
+void __cdecl
+Nav_RemoveObstacleFromSpace(nav_space_s *pSpace,nav_obstacle_s *pObstacle,bool bPreserveOrdering)
 
 {
   nav_obstacle_s **ppnVar1;
@@ -1835,35 +1835,35 @@ void __cdecl Nav_RemoveObstacleFromSpace(nav_space_s *param_1,nav_obstacle_s *pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x296,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x297,
                        ASSERT_TYPE_ASSERT,"(pObstacle)","%s");
   }
-  if (param_2->pSpace == (nav_space_s *)0x0) {
+  if (pObstacle->pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(pObstacle->pSpace)","%s");
   }
-  if (param_2->pSpace != param_1) {
+  if (pObstacle->pSpace != pSpace) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x299,
                        ASSERT_TYPE_ASSERT,"( pObstacle->pSpace == pSpace )",
                        "attempting to remove obstacle from space it is not in.");
   }
-  if ((param_2->pPrev == (nav_obstacle_s *)0x0) || (param_2->pNext == (nav_obstacle_s *)0x0)) {
+  if ((pObstacle->pPrev == (nav_obstacle_s *)0x0) || (pObstacle->pNext == (nav_obstacle_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x29b,
                        ASSERT_TYPE_ASSERT,"( pObstacle->pPrev && pObstacle->pNext )",
                        "obstacle is not in this or any nav space.");
   }
-  if ((param_2->pPrev != (nav_obstacle_s *)0x0) && (param_2->pNext != (nav_obstacle_s *)0x0)) {
-    iVar2 = param_1->numObstacles;
+  if ((pObstacle->pPrev != (nav_obstacle_s *)0x0) && (pObstacle->pNext != (nav_obstacle_s *)0x0)) {
+    iVar2 = pSpace->numObstacles;
     bfx::ObstacleHandle::ObstacleHandle(&local_198.hObstacle);
     local_198.obsData.m_layerMask = 0xffffffff;
     local_198.obsData.m_obstacleBehavior = OBSTACLE_BEHAVIOR_AUTOMATIC;
@@ -1873,20 +1873,20 @@ void __cdecl Nav_RemoveObstacleFromSpace(nav_space_s *param_1,nav_obstacle_s *pa
     local_198.obsData.m_obstacleName = (char *)0x0;
     local_198.pPrev = &local_198;
     local_198.pNext = &local_198;
-    if (param_3) {
-      pnVar4 = (param_1->obstacleList).pNext;
-      while ((pnVar4 != &param_1->obstacleList && (pnVar4 != param_2))) {
+    if (bPreserveOrdering) {
+      pnVar4 = (pSpace->obstacleList).pNext;
+      while ((pnVar4 != &pSpace->obstacleList && (pnVar4 != pObstacle))) {
         pnVar3 = pnVar4->pNext;
-        Nav_RemoveObstacleFromSpace(param_1,pnVar4,false);
+        Nav_RemoveObstacleFromSpace(pSpace,pnVar4,false);
         bfx::DestroyObstacle(&pnVar4->hObstacle);
         bfx::ObstacleHandle::Release(&pnVar4->hObstacle);
         Nav_AddObjToList<nav_obstacle_s>(&local_198,pnVar4);
         pnVar4 = pnVar3;
       }
     }
-    Nav_RemoveObjFromList<nav_obstacle_s>(&param_1->obstacleList,param_2);
-    param_1->numObstacles = param_1->numObstacles + -1;
-    if ((param_3) && (pnVar4 = local_198.pNext, local_198.pNext != &local_198)) {
+    Nav_RemoveObjFromList<nav_obstacle_s>(&pSpace->obstacleList,pObstacle);
+    pSpace->numObstacles = pSpace->numObstacles + -1;
+    if ((bPreserveOrdering) && (pnVar4 = local_198.pNext, local_198.pNext != &local_198)) {
       do {
         ppnVar1 = &pnVar4->pNext;
         pnVar3 = *ppnVar1;
@@ -1900,18 +1900,18 @@ void __cdecl Nav_RemoveObstacleFromSpace(nav_space_s *param_1,nav_obstacle_s *pa
         (*ppnVar1)->pPrev = pnVar4->pPrev;
         pnVar4->pPrev = (nav_obstacle_s *)0x0;
         *ppnVar1 = (nav_obstacle_s *)0x0;
-        Nav_AddExistingObstacleToSpace(param_1,pnVar4);
+        Nav_AddExistingObstacleToSpace(pSpace,pnVar4);
         pnVar4 = pnVar3;
       } while (pnVar3 != &local_198);
     }
-    param_2->pSpace = (nav_space_s *)0x0;
-    if (iVar2 + -1 != param_1->numObstacles) {
+    pObstacle->pSpace = (nav_space_s *)0x0;
+    if (iVar2 + -1 != pSpace->numObstacles) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x2c7,
                          ASSERT_TYPE_ASSERT,"(numObstaclesInSpace - 1 == pSpace->numObstacles)","%s"
                         );
     }
-    if (param_1->numObstacles < 0) {
+    if (pSpace->numObstacles < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x2c8,
                          ASSERT_TYPE_ASSERT,"(pSpace->numObstacles >= 0)","%s");
@@ -1927,21 +1927,21 @@ void __cdecl Nav_RemoveObstacleFromSpace(nav_space_s *param_1,nav_obstacle_s *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromSpace(nav_space_s *param_1,bool param_2)
+void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromSpace(nav_space_s *pSpace,bool bPreserveOrdering)
 
 {
   nav_obstacle_s **ppnVar1;
   nav_obstacle_s *pnVar2;
   bool bVar3;
-  nav_obstacle_s *this;
-  nav_obstacle_s *this_00;
+  nav_obstacle_s *pObstacle;
+  nav_obstacle_s *pObj;
   nav_obstacle_s *pnVar4;
   undefined1 auStackY_1c8 [32];
   nav_obstacle_s local_188;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x2cd,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
@@ -1957,36 +1957,36 @@ void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromSpace(nav_space_s *param_1,bo
   local_188.obsData.m_obstacleName = (char *)0x0;
   local_188.pPrev = &local_188;
   local_188.pNext = &local_188;
-  pnVar2 = (param_1->obstacleList).pNext;
-  this = pnVar2;
+  pnVar2 = (pSpace->obstacleList).pNext;
+  pObstacle = pnVar2;
   pnVar4 = local_188.pNext;
-  while (this_00 = pnVar2, local_188.pNext = pnVar4, this_00 != &param_1->obstacleList) {
-    pnVar2 = this_00->pNext;
-    if (this_00->m_bDeleteMe != false) {
-      if (param_2) {
+  while (pObj = pnVar2, local_188.pNext = pnVar4, pObj != &pSpace->obstacleList) {
+    pnVar2 = pObj->pNext;
+    if (pObj->m_bDeleteMe != false) {
+      if (bPreserveOrdering) {
         Sys_ProfBeginNamedEvent(0xffffffff,"RemoveObstacles_PreserveOrdering");
-        while (this != this_00) {
-          pnVar4 = this->pNext;
-          Nav_RemoveObstacleFromSpace(param_1,this,false);
-          bfx::DestroyObstacle(&this->hObstacle);
-          bfx::ObstacleHandle::Release(&this->hObstacle);
-          Nav_AddObjToList<nav_obstacle_s>(&local_188,this);
-          this = pnVar4;
+        while (pObstacle != pObj) {
+          pnVar4 = pObstacle->pNext;
+          Nav_RemoveObstacleFromSpace(pSpace,pObstacle,false);
+          bfx::DestroyObstacle(&pObstacle->hObstacle);
+          bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
+          Nav_AddObjToList<nav_obstacle_s>(&local_188,pObstacle);
+          pObstacle = pnVar4;
         }
         Sys_ProfEndNamedEvent();
       }
-      bfx::DestroyObstacle(&this_00->hObstacle);
-      bfx::ObstacleHandle::Release(&this_00->hObstacle);
-      Nav_RemoveObjFromList<nav_obstacle_s>(&param_1->obstacleList,this_00);
-      param_1->numObstacles = param_1->numObstacles + -1;
-      this_00->pSpace = (nav_space_s *)0x0;
-      Nav_FreeObstacle(this_00);
+      bfx::DestroyObstacle(&pObj->hObstacle);
+      bfx::ObstacleHandle::Release(&pObj->hObstacle);
+      Nav_RemoveObjFromList<nav_obstacle_s>(&pSpace->obstacleList,pObj);
+      pSpace->numObstacles = pSpace->numObstacles + -1;
+      pObj->pSpace = (nav_space_s *)0x0;
+      Nav_FreeObstacle(pObj);
       bVar3 = true;
-      this = pnVar2;
+      pObstacle = pnVar2;
       pnVar4 = local_188.pNext;
     }
   }
-  if ((param_2) && (pnVar4 != &local_188)) {
+  if ((bPreserveOrdering) && (pnVar4 != &local_188)) {
     do {
       ppnVar1 = &pnVar4->pNext;
       pnVar2 = *ppnVar1;
@@ -2000,14 +2000,14 @@ void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromSpace(nav_space_s *param_1,bo
       (*ppnVar1)->pPrev = pnVar4->pPrev;
       pnVar4->pPrev = (nav_obstacle_s *)0x0;
       *ppnVar1 = (nav_obstacle_s *)0x0;
-      Nav_AddExistingObstacleToSpace(param_1,pnVar4);
+      Nav_AddExistingObstacleToSpace(pSpace,pnVar4);
       pnVar4 = pnVar2;
     } while (pnVar2 != &local_188);
   }
   if (bVar3) {
-    Nav_ClearCachedData(param_1);
+    Nav_ClearCachedData(pSpace);
   }
-  if (param_1->numObstacles < 0) {
+  if (pSpace->numObstacles < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(pSpace->numObstacles >= 0)","%s");
@@ -2024,38 +2024,38 @@ void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromSpace(nav_space_s *param_1,bo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromAllSpaces(bool param_1)
+void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromAllSpaces(bool bPreserveOrdering)
 
 {
   int *piVar1;
   nav_obstacle_s **ppnVar2;
-  nav_space_s *pnVar3;
-  short sVar4;
+  nav_space_s *pSpace;
+  short sVar3;
+  nav_obstacle_s *pnVar4;
   nav_obstacle_s *pnVar5;
-  nav_obstacle_s *pnVar6;
-  nav_obstacle_s *this;
-  bool bVar7;
-  nav_obstacle_s *this_00;
-  int iVar8;
-  nav_obstacle_s *pnVar9;
-  float fVar10;
+  nav_obstacle_s *pObstacle;
+  bool bVar6;
+  nav_obstacle_s *pObj;
+  int iVar7;
+  nav_obstacle_s *pnVar8;
+  float fVar9;
   undefined1 auStackY_1e8 [32];
   nav_obstacle_s local_198;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  iVar8 = (int)g_NavData.spacePoolInfo.firstUsed;
-  if (-1 < iVar8) {
-    fVar10 = 15.0;
+  iVar7 = (int)g_NavData.spacePoolInfo.firstUsed;
+  if (-1 < iVar7) {
+    fVar9 = 15.0;
     do {
-      pnVar3 = g_NavData.spaces + iVar8;
-      if (pnVar3 == (nav_space_s *)0x0) {
+      pSpace = g_NavData.spaces + iVar7;
+      if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x2cd,
                            ASSERT_TYPE_ASSERT,"(pSpace)","%s");
       }
       Sys_ProfBeginNamedEvent(0xffffffff,"Nav_RemoveObstaclesMarkedForDeleteFromSpace");
-      bVar7 = false;
+      bVar6 = false;
       bfx::ObstacleHandle::ObstacleHandle(&local_198.hObstacle);
       local_198.obsData.m_layerMask = 0xffffffff;
       local_198.obsData.m_obstacleBehavior = OBSTACLE_BEHAVIOR_AUTOMATIC;
@@ -2064,69 +2064,69 @@ void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromAllSpaces(bool param_1)
       local_198.obsData.m_obstacleName = (char *)0x0;
       local_198.pPrev = &local_198;
       local_198.pNext = &local_198;
-      pnVar5 = g_NavData.spaces[iVar8].obstacleList.pNext;
-      pnVar6 = &g_NavData.spaces[iVar8].obstacleList;
-      this = pnVar5;
-      local_198.obsData.m_penaltyMult = fVar10;
-      pnVar9 = local_198.pNext;
-      while (this_00 = pnVar5, local_198.pNext = pnVar9, this_00 != pnVar6) {
-        pnVar5 = this_00->pNext;
-        if (this_00->m_bDeleteMe != false) {
-          if (param_1) {
+      pnVar4 = g_NavData.spaces[iVar7].obstacleList.pNext;
+      pnVar5 = &g_NavData.spaces[iVar7].obstacleList;
+      pObstacle = pnVar4;
+      local_198.obsData.m_penaltyMult = fVar9;
+      pnVar8 = local_198.pNext;
+      while (pObj = pnVar4, local_198.pNext = pnVar8, pObj != pnVar5) {
+        pnVar4 = pObj->pNext;
+        if (pObj->m_bDeleteMe != false) {
+          if (bPreserveOrdering) {
             Sys_ProfBeginNamedEvent(0xffffffff,"RemoveObstacles_PreserveOrdering");
-            while (this != this_00) {
-              pnVar9 = this->pNext;
-              Nav_RemoveObstacleFromSpace(pnVar3,this,false);
-              bfx::DestroyObstacle(&this->hObstacle);
-              bfx::ObstacleHandle::Release(&this->hObstacle);
-              Nav_AddObjToList<nav_obstacle_s>(&local_198,this);
-              this = pnVar9;
+            while (pObstacle != pObj) {
+              pnVar8 = pObstacle->pNext;
+              Nav_RemoveObstacleFromSpace(pSpace,pObstacle,false);
+              bfx::DestroyObstacle(&pObstacle->hObstacle);
+              bfx::ObstacleHandle::Release(&pObstacle->hObstacle);
+              Nav_AddObjToList<nav_obstacle_s>(&local_198,pObstacle);
+              pObstacle = pnVar8;
             }
             Sys_ProfEndNamedEvent();
           }
-          bfx::DestroyObstacle(&this_00->hObstacle);
-          bfx::ObstacleHandle::Release(&this_00->hObstacle);
-          Nav_RemoveObjFromList<nav_obstacle_s>(pnVar6,this_00);
-          piVar1 = &g_NavData.spaces[iVar8].numObstacles;
+          bfx::DestroyObstacle(&pObj->hObstacle);
+          bfx::ObstacleHandle::Release(&pObj->hObstacle);
+          Nav_RemoveObjFromList<nav_obstacle_s>(pnVar5,pObj);
+          piVar1 = &g_NavData.spaces[iVar7].numObstacles;
           *piVar1 = *piVar1 + -1;
-          this_00->pSpace = (nav_space_s *)0x0;
-          Nav_FreeObstacle(this_00);
-          bVar7 = true;
-          this = pnVar5;
-          pnVar9 = local_198.pNext;
+          pObj->pSpace = (nav_space_s *)0x0;
+          Nav_FreeObstacle(pObj);
+          bVar6 = true;
+          pObstacle = pnVar4;
+          pnVar8 = local_198.pNext;
         }
       }
-      if ((param_1) && (pnVar9 != &local_198)) {
+      if ((bPreserveOrdering) && (pnVar8 != &local_198)) {
         do {
-          ppnVar2 = &pnVar9->pNext;
-          pnVar6 = *ppnVar2;
-          if ((pnVar9->pPrev == (nav_obstacle_s *)0x0) || (pnVar6 == (nav_obstacle_s *)0x0)) {
+          ppnVar2 = &pnVar8->pNext;
+          pnVar5 = *ppnVar2;
+          if ((pnVar8->pPrev == (nav_obstacle_s *)0x0) || (pnVar5 == (nav_obstacle_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x259,
                                ASSERT_TYPE_ASSERT,"(pObj->pPrev && pObj->pNext)",
                                "%s\n\tpObj is not in a list.");
           }
-          pnVar9->pPrev->pNext = *ppnVar2;
-          (*ppnVar2)->pPrev = pnVar9->pPrev;
-          pnVar9->pPrev = (nav_obstacle_s *)0x0;
+          pnVar8->pPrev->pNext = *ppnVar2;
+          (*ppnVar2)->pPrev = pnVar8->pPrev;
+          pnVar8->pPrev = (nav_obstacle_s *)0x0;
           *ppnVar2 = (nav_obstacle_s *)0x0;
-          Nav_AddExistingObstacleToSpace(pnVar3,pnVar9);
-          pnVar9 = pnVar6;
-        } while (pnVar6 != &local_198);
+          Nav_AddExistingObstacleToSpace(pSpace,pnVar8);
+          pnVar8 = pnVar5;
+        } while (pnVar5 != &local_198);
       }
-      if (bVar7) {
-        Nav_ClearCachedData(pnVar3);
+      if (bVar6) {
+        Nav_ClearCachedData(pSpace);
       }
-      if (g_NavData.spaces[iVar8].numObstacles < 0) {
+      if (g_NavData.spaces[iVar7].numObstacles < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x312,
                            ASSERT_TYPE_ASSERT,"(pSpace->numObstacles >= 0)","%s");
       }
       Sys_ProfEndNamedEvent();
       bfx::ObstacleHandle::~ObstacleHandle(&local_198.hObstacle);
-      sVar4 = g_NavData.spaces[iVar8].nextIdx;
-      iVar8 = (int)sVar4;
-    } while (-1 < sVar4);
+      sVar3 = g_NavData.spaces[iVar7].nextIdx;
+      iVar7 = (int)sVar3;
+    } while (-1 < sVar3);
   }
   return;
 }
@@ -2134,37 +2134,37 @@ void __cdecl Nav_RemoveObstaclesMarkedForDeleteFromAllSpaces(bool param_1)
 
 // 140D78DA0  Nav_RemoveRepulsorFromSpace  (game/nav_space.cpp:801)
 
-void __cdecl Nav_RemoveRepulsorFromSpace(nav_space_s *param_1,nav_repulsor_s *param_2)
+void __cdecl Nav_RemoveRepulsorFromSpace(nav_space_s *pSpace,nav_repulsor_s *pRepulsor)
 
 {
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x322,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x323,
                        ASSERT_TYPE_ASSERT,"(pRepulsor)","%s");
   }
-  if (param_1 == (nav_space_s *)0xfffffffffffffe58) {
+  if (pSpace == (nav_space_s *)0xfffffffffffffe58) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",599,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_repulsor_s *)0x0) {
+  if (pRepulsor == (nav_repulsor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",600,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_repulsor_s *)0x0) && (param_2->pNext != (nav_repulsor_s *)0x0)) {
-    param_2->pPrev->pNext = param_2->pNext;
-    param_2->pNext->pPrev = param_2->pPrev;
-    param_2->pPrev = (nav_repulsor_s *)0x0;
-    param_2->pNext = (nav_repulsor_s *)0x0;
-    param_1->numRepulsors = param_1->numRepulsors + -1;
-    param_2->pSpace = (nav_space_s *)0x0;
-    if (param_1->numRepulsors < 0) {
+  if ((pRepulsor->pPrev != (nav_repulsor_s *)0x0) && (pRepulsor->pNext != (nav_repulsor_s *)0x0)) {
+    pRepulsor->pPrev->pNext = pRepulsor->pNext;
+    pRepulsor->pNext->pPrev = pRepulsor->pPrev;
+    pRepulsor->pPrev = (nav_repulsor_s *)0x0;
+    pRepulsor->pNext = (nav_repulsor_s *)0x0;
+    pSpace->numRepulsors = pSpace->numRepulsors + -1;
+    pRepulsor->pSpace = (nav_space_s *)0x0;
+    if (pSpace->numRepulsors < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x32a,
                          ASSERT_TYPE_ASSERT,"(pSpace->numRepulsors >= 0)","%s");
@@ -2180,30 +2180,30 @@ void __cdecl Nav_RemoveRepulsorFromSpace(nav_space_s *param_1,nav_repulsor_s *pa
 
 // 140D74580  Nav_AddObstacleToList  (game/nav_space.cpp:814)
 
-void __cdecl Nav_AddObstacleToList(nav_obstacle_s *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_AddObstacleToList(nav_obstacle_s *pList,nav_obstacle_s *pObstacle)
 
 {
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pList == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_obstacle_s *)0x0) || (param_2->pNext != (nav_obstacle_s *)0x0)) {
+  if ((pObstacle->pPrev != (nav_obstacle_s *)0x0) || (pObstacle->pNext != (nav_obstacle_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x24a,
                        ASSERT_TYPE_ASSERT,"(!pObj->pPrev && !pObj->pNext)",
                        "%s\n\tpObj is already in a list.");
   }
-  if ((param_1->pPrev != (nav_obstacle_s *)0x0) && (param_1->pNext != (nav_obstacle_s *)0x0)) {
-    param_2->pPrev = param_1;
-    param_2->pNext = param_1->pNext;
-    param_1->pNext->pPrev = param_2;
-    param_1->pNext = param_2;
+  if ((pList->pPrev != (nav_obstacle_s *)0x0) && (pList->pNext != (nav_obstacle_s *)0x0)) {
+    pObstacle->pPrev = pList;
+    pObstacle->pNext = pList->pNext;
+    pList->pNext->pPrev = pObstacle;
+    pList->pNext = pObstacle;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2214,24 +2214,24 @@ void __cdecl Nav_AddObstacleToList(nav_obstacle_s *param_1,nav_obstacle_s *param
 
 // 140D780A0  Nav_RemoveObstacleFromList  (game/nav_space.cpp:818)
 
-void __cdecl Nav_RemoveObstacleFromList(nav_obstacle_s *param_1,nav_obstacle_s *param_2)
+void __cdecl Nav_RemoveObstacleFromList(nav_obstacle_s *pList,nav_obstacle_s *pObstacle)
 
 {
-  if (param_1 == (nav_obstacle_s *)0x0) {
+  if (pList == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",599,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if (param_2 == (nav_obstacle_s *)0x0) {
+  if (pObstacle == (nav_obstacle_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",600,
                        ASSERT_TYPE_ASSERT,"(pObj)","%s");
   }
-  if ((param_2->pPrev != (nav_obstacle_s *)0x0) && (param_2->pNext != (nav_obstacle_s *)0x0)) {
-    param_2->pPrev->pNext = param_2->pNext;
-    param_2->pNext->pPrev = param_2->pPrev;
-    param_2->pPrev = (nav_obstacle_s *)0x0;
-    param_2->pNext = (nav_obstacle_s *)0x0;
+  if ((pObstacle->pPrev != (nav_obstacle_s *)0x0) && (pObstacle->pNext != (nav_obstacle_s *)0x0)) {
+    pObstacle->pPrev->pNext = pObstacle->pNext;
+    pObstacle->pNext->pPrev = pObstacle->pPrev;
+    pObstacle->pPrev = (nav_obstacle_s *)0x0;
+    pObstacle->pNext = (nav_obstacle_s *)0x0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2248,16 +2248,17 @@ void __cdecl Nav_RemoveObstacleFromList(nav_obstacle_s *param_1,nav_obstacle_s *
 
 void __cdecl
 Nav_AddResourceToNewSpace
-          (nav_space_s *param_1,nav_resource_s *param_2,vec3_t *param_3,vec4_t *param_4,int param_5)
+          (nav_space_s *pSpace,nav_resource_s *pResource,vec3_t *localOffsetPos,
+          vec4_t *localOffsetRot,int offsetLayer)
 
 {
   bool bVar1;
   Vector3 *pVVar2;
   Quaternion *pQVar3;
-  uchar *puVar4;
+  uchar *pBinaryImage;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_e8 [32];
   ResourceOffset local_a8;
   Quaternion local_88;
@@ -2268,63 +2269,63 @@ Nav_AddResourceToNewSpace
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x33b,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_2 == (nav_resource_s *)0x0) {
+  if (pResource == (nav_resource_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x33c,
                        ASSERT_TYPE_ASSERT,"( pResource )","%s");
   }
-  if ((param_2->pNext == (nav_resource_s *)0x0) && (param_2->pPrev == (nav_resource_s *)0x0)) {
-    local_a8.m_positionOffset.m_x = param_3->v[0];
-    local_a8.m_positionOffset.m_y = param_3->v[1];
-    local_a8.m_positionOffset.m_z = param_3->v[2];
-    local_a8.m_rotationOffset.m_y = param_4->v[1];
-    local_a8.m_rotationOffset.m_x = param_4->v[0];
-    local_a8.m_rotationOffset.m_w = param_4->v[3];
-    local_a8.m_rotationOffset.m_z = param_4->v[2];
-    local_a8.m_layerOffset = param_5;
-    if (param_2->bDockable == false) {
-      puVar4 = param_2->pGraphBuffer;
+  if ((pResource->pNext == (nav_resource_s *)0x0) && (pResource->pPrev == (nav_resource_s *)0x0)) {
+    local_a8.m_positionOffset.m_x = localOffsetPos->v[0];
+    local_a8.m_positionOffset.m_y = localOffsetPos->v[1];
+    local_a8.m_positionOffset.m_z = localOffsetPos->v[2];
+    local_a8.m_rotationOffset.m_y = localOffsetRot->v[1];
+    local_a8.m_rotationOffset.m_x = localOffsetRot->v[0];
+    local_a8.m_rotationOffset.m_w = localOffsetRot->v[3];
+    local_a8.m_rotationOffset.m_z = localOffsetRot->v[2];
+    local_a8.m_layerOffset = offsetLayer;
+    if (pResource->bDockable == false) {
+      pBinaryImage = pResource->pGraphBuffer;
     }
     else {
-      if (param_2->pGraphBuffer == (uchar *)0x0) {
+      if (pResource->pGraphBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x345,
                            ASSERT_TYPE_ASSERT,"( pResource->pGraphBuffer )","%s");
       }
-      memcpy(param_2->pWorkingGraph,param_2->pGraphBuffer,(longlong)param_2->graphSize);
-      puVar4 = param_2->pWorkingGraph;
+      memcpy(pResource->pWorkingGraph,pResource->pGraphBuffer,(longlong)pResource->graphSize);
+      pBinaryImage = pResource->pWorkingGraph;
     }
-    bfx::AddResource(&param_1->hSpace,(char *)puVar4,&local_a8);
-    param_2->pSpace = param_1;
-    pVVar2 = bfx::SpaceHandle::GetPos(&param_1->hSpace,(Vector3 *)&local_88);
-    fVar5 = pVVar2->m_x;
-    fVar6 = pVVar2->m_y;
-    fVar7 = pVVar2->m_z;
-    pQVar3 = bfx::SpaceHandle::GetRot(&param_1->hSpace,&local_88);
+    bfx::AddResource(&pSpace->hSpace,(char *)pBinaryImage,&local_a8);
+    pResource->pSpace = pSpace;
+    pVVar2 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,(Vector3 *)&local_88);
+    fVar4 = pVVar2->m_x;
+    fVar5 = pVVar2->m_y;
+    fVar6 = pVVar2->m_z;
+    pQVar3 = bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_88);
     local_78 = pQVar3->m_x;
     local_6c = pQVar3->m_w;
     local_70 = pQVar3->m_z;
     local_74 = pQVar3->m_y;
-    if ((0.0 - fVar6) * (0.0 - fVar6) + (0.0 - fVar5) * (0.0 - fVar5) +
-        (0.0 - fVar7) * (0.0 - fVar7) < 1.0) {
+    if ((0.0 - fVar5) * (0.0 - fVar5) + (0.0 - fVar4) * (0.0 - fVar4) +
+        (0.0 - fVar6) * (0.0 - fVar6) < 1.0) {
       bVar1 = VecNCompareCustomEpsilon(&local_78,quat_identity.v,1.0,4);
       if (bVar1) {
-        (param_2->localOffsetPos).v[0] = param_3->v[0];
-        (param_2->localOffsetPos).v[1] = param_3->v[1];
-        (param_2->localOffsetPos).v[2] = param_3->v[2];
-        (param_2->localOffsetRot).v[0] = param_4->v[0];
-        (param_2->localOffsetRot).v[1] = param_4->v[1];
-        (param_2->localOffsetRot).v[2] = param_4->v[2];
-        (param_2->localOffsetRot).v[3] = param_4->v[3];
-        param_2->offsetLayer = param_5;
-        Nav_AddObjToList<nav_resource_s>(&param_1->resourceList,param_2);
-        param_1->numResources = param_1->numResources + 1;
-        param_2->pSpace = param_1;
+        (pResource->localOffsetPos).v[0] = localOffsetPos->v[0];
+        (pResource->localOffsetPos).v[1] = localOffsetPos->v[1];
+        (pResource->localOffsetPos).v[2] = localOffsetPos->v[2];
+        (pResource->localOffsetRot).v[0] = localOffsetRot->v[0];
+        (pResource->localOffsetRot).v[1] = localOffsetRot->v[1];
+        (pResource->localOffsetRot).v[2] = localOffsetRot->v[2];
+        (pResource->localOffsetRot).v[3] = localOffsetRot->v[3];
+        pResource->offsetLayer = offsetLayer;
+        Nav_AddObjToList<nav_resource_s>(&pSpace->resourceList,pResource);
+        pSpace->numResources = pSpace->numResources + 1;
+        pResource->pSpace = pSpace;
         return;
       }
     }
@@ -2334,7 +2335,7 @@ Nav_AddResourceToNewSpace
                        "( Vec3DistanceSq( spacePos, vec3_origin ) < 1.f && Vec4CompareCustomEpsilon( qSpaceRot, quat_identity, 1.f ) )"
                        ,"%s");
   }
-  SL_ConvertToString(param_2->targetName);
+  SL_ConvertToString(pResource->targetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x33d,
                      ASSERT_TYPE_ASSERT,"(!pResource->pNext && !pResource->pPrev)",
@@ -2365,12 +2366,13 @@ Nav_AddResourceToNewSpace
 
 void __cdecl
 Nav_AddResourceToOldSpace
-          (nav_space_s *param_1,nav_resource_s *param_2,vec3_t *param_3,vec4_t *param_4,int param_5)
+          (nav_space_s *pSpace,nav_resource_s *pResource,vec3_t *currentResourcePos,
+          vec4_t *qCurrentResourceRot,int offsetLayer)
 
 {
   int iVar1;
   gentity_s *pgVar2;
-  uchar *puVar3;
+  uchar *pBinaryImage;
   undefined1 auStackY_108 [32];
   Quaternion local_c8;
   ResourceOffset local_b8;
@@ -2382,30 +2384,30 @@ Nav_AddResourceToOldSpace
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x369,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  if (param_2 == (nav_resource_s *)0x0) {
+  if (pResource == (nav_resource_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x36a,
                        ASSERT_TYPE_ASSERT,"( pResource )","%s");
   }
-  if ((param_2->pNext == (nav_resource_s *)0x0) && (param_2->pPrev == (nav_resource_s *)0x0)) {
-    param_2->pSpace = param_1;
+  if ((pResource->pNext == (nav_resource_s *)0x0) && (pResource->pPrev == (nav_resource_s *)0x0)) {
+    pResource->pSpace = pSpace;
     pgVar2 = g_entities;
-    if (param_1->name == 0) {
-      (param_2->localOffsetPos).v[0] = param_3->v[0];
-      (param_2->localOffsetPos).v[1] = param_3->v[1];
-      (param_2->localOffsetPos).v[2] = param_3->v[2];
-      (param_2->localOffsetRot).v[0] = param_4->v[0];
-      (param_2->localOffsetRot).v[1] = param_4->v[1];
-      (param_2->localOffsetRot).v[2] = param_4->v[2];
-      (param_2->localOffsetRot).v[3] = param_4->v[3];
+    if (pSpace->name == 0) {
+      (pResource->localOffsetPos).v[0] = currentResourcePos->v[0];
+      (pResource->localOffsetPos).v[1] = currentResourcePos->v[1];
+      (pResource->localOffsetPos).v[2] = currentResourcePos->v[2];
+      (pResource->localOffsetRot).v[0] = qCurrentResourceRot->v[0];
+      (pResource->localOffsetRot).v[1] = qCurrentResourceRot->v[1];
+      (pResource->localOffsetRot).v[2] = qCurrentResourceRot->v[2];
+      (pResource->localOffsetRot).v[3] = qCurrentResourceRot->v[3];
     }
     else {
-      if (0x7ff < (uint)param_1->parentEntNum) {
+      if (0x7ff < (uint)pSpace->parentEntNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x37b,
                            ASSERT_TYPE_ASSERT,
@@ -2413,56 +2415,56 @@ Nav_AddResourceToOldSpace
                            "pSpace->parentEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)")
         ;
       }
-      iVar1 = param_1->parentEntNum;
+      iVar1 = pSpace->parentEntNum;
       AnglesToQuat(&g_entities[iVar1].r.currentAngles,&local_58);
       local_78.v[0] = -local_58.v[0];
       local_78.v[1] = -local_58.v[1];
       local_78.v[2] = -local_58.v[2];
       local_78.v[3] = local_58.v[3];
-      local_68.v[0] = param_3->v[0] - pgVar2[iVar1].r.currentOrigin.v[0];
-      local_68.v[1] = param_3->v[1] - pgVar2[iVar1].r.currentOrigin.v[1];
-      local_68.v[2] = param_3->v[2] - pgVar2[iVar1].r.currentOrigin.v[2];
-      QuatTransform(&local_78,&local_68,&param_2->localOffsetPos);
-      QuatMultiply(param_4,&local_78,&param_2->localOffsetRot);
+      local_68.v[0] = currentResourcePos->v[0] - pgVar2[iVar1].r.currentOrigin.v[0];
+      local_68.v[1] = currentResourcePos->v[1] - pgVar2[iVar1].r.currentOrigin.v[1];
+      local_68.v[2] = currentResourcePos->v[2] - pgVar2[iVar1].r.currentOrigin.v[2];
+      QuatTransform(&local_78,&local_68,&pResource->localOffsetPos);
+      QuatMultiply(qCurrentResourceRot,&local_78,&pResource->localOffsetRot);
     }
-    param_2->offsetLayer = param_5;
-    local_b8.m_positionOffset.m_x = (param_2->localOffsetPos).v[0];
-    local_b8.m_positionOffset.m_y = (param_2->localOffsetPos).v[1];
-    local_b8.m_positionOffset.m_z = (param_2->localOffsetPos).v[2];
-    local_b8.m_rotationOffset.m_y = (param_2->localOffsetRot).v[1];
-    local_b8.m_rotationOffset.m_x = (param_2->localOffsetRot).v[0];
-    local_b8.m_rotationOffset.m_w = (param_2->localOffsetRot).v[3];
-    local_b8.m_rotationOffset.m_z = (param_2->localOffsetRot).v[2];
-    local_b8.m_layerOffset = param_5;
-    bfx::SpaceHandle::GetPos(&param_1->hSpace,&local_98);
-    bfx::SpaceHandle::GetRot(&param_1->hSpace,&local_88);
+    pResource->offsetLayer = offsetLayer;
+    local_b8.m_positionOffset.m_x = (pResource->localOffsetPos).v[0];
+    local_b8.m_positionOffset.m_y = (pResource->localOffsetPos).v[1];
+    local_b8.m_positionOffset.m_z = (pResource->localOffsetPos).v[2];
+    local_b8.m_rotationOffset.m_y = (pResource->localOffsetRot).v[1];
+    local_b8.m_rotationOffset.m_x = (pResource->localOffsetRot).v[0];
+    local_b8.m_rotationOffset.m_w = (pResource->localOffsetRot).v[3];
+    local_b8.m_rotationOffset.m_z = (pResource->localOffsetRot).v[2];
+    local_b8.m_layerOffset = offsetLayer;
+    bfx::SpaceHandle::GetPos(&pSpace->hSpace,&local_98);
+    bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_88);
     local_c8.m_x = 0.0;
     local_c8.m_y = 0.0;
     local_c8.m_z = 0.0;
     local_c8.m_w = 1.0;
-    bfx::SpaceHandle::SetPos(&param_1->hSpace,&bfx::ZERO_VECTOR);
-    bfx::SpaceHandle::SetRot(&param_1->hSpace,&local_c8);
-    if (param_2->bDockable == false) {
-      puVar3 = param_2->pGraphBuffer;
+    bfx::SpaceHandle::SetPos(&pSpace->hSpace,&bfx::ZERO_VECTOR);
+    bfx::SpaceHandle::SetRot(&pSpace->hSpace,&local_c8);
+    if (pResource->bDockable == false) {
+      pBinaryImage = pResource->pGraphBuffer;
     }
     else {
-      if (param_2->pGraphBuffer == (uchar *)0x0) {
+      if (pResource->pGraphBuffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x395,
                            ASSERT_TYPE_ASSERT,"( pResource->pGraphBuffer )","%s");
       }
-      memcpy(param_2->pWorkingGraph,param_2->pGraphBuffer,(longlong)param_2->graphSize);
-      puVar3 = param_2->pWorkingGraph;
+      memcpy(pResource->pWorkingGraph,pResource->pGraphBuffer,(longlong)pResource->graphSize);
+      pBinaryImage = pResource->pWorkingGraph;
     }
-    bfx::AddResource(&param_1->hSpace,(char *)puVar3,&local_b8);
-    bfx::SpaceHandle::SetPos(&param_1->hSpace,&local_98);
-    bfx::SpaceHandle::SetRot(&param_1->hSpace,&local_88);
-    Nav_AddObjToList<nav_resource_s>(&param_1->resourceList,param_2);
-    param_1->numResources = param_1->numResources + 1;
-    param_2->pSpace = param_1;
+    bfx::AddResource(&pSpace->hSpace,(char *)pBinaryImage,&local_b8);
+    bfx::SpaceHandle::SetPos(&pSpace->hSpace,&local_98);
+    bfx::SpaceHandle::SetRot(&pSpace->hSpace,&local_88);
+    Nav_AddObjToList<nav_resource_s>(&pSpace->resourceList,pResource);
+    pSpace->numResources = pSpace->numResources + 1;
+    pResource->pSpace = pSpace;
     return;
   }
-  SL_ConvertToString(param_2->targetName);
+  SL_ConvertToString(pResource->targetName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x36b,
                      ASSERT_TYPE_ASSERT,"(!pResource->pNext && !pResource->pPrev)",
@@ -2472,46 +2474,46 @@ Nav_AddResourceToOldSpace
 
 // 140D78FD0  Nav_RemoveResourceFromSpace  (game/nav_space.cpp:937)
 
-void __cdecl Nav_RemoveResourceFromSpace(nav_space_s *param_1,nav_resource_s *param_2)
+void __cdecl Nav_RemoveResourceFromSpace(nav_space_s *pSpace,nav_resource_s *pResource)
 
 {
-  uchar *puVar1;
+  uchar *pBinaryImage;
   
-  if (param_1 == (nav_space_s *)0x0) {
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(pSpace)","%s");
   }
-  if (param_2 == (nav_resource_s *)0x0) {
+  if (pResource == (nav_resource_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"(pResource)","%s");
   }
-  if (param_2->bDockable == false) {
-    puVar1 = param_2->pGraphBuffer;
+  if (pResource->bDockable == false) {
+    pBinaryImage = pResource->pGraphBuffer;
   }
   else {
-    if (param_2->pWorkingGraph == (uchar *)0x0) {
+    if (pResource->pWorkingGraph == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3af,
                          ASSERT_TYPE_ASSERT,"(pResource->pWorkingGraph)","%s");
     }
-    puVar1 = param_2->pWorkingGraph;
+    pBinaryImage = pResource->pWorkingGraph;
   }
-  bfx::RemoveResource(&param_1->hSpace,(char *)puVar1);
-  if (param_1 == (nav_space_s *)0xfffffffffffffdf8) {
+  bfx::RemoveResource(&pSpace->hSpace,(char *)pBinaryImage);
+  if (pSpace == (nav_space_s *)0xfffffffffffffdf8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",599,
                        ASSERT_TYPE_ASSERT,"(pHead)","%s");
   }
-  if ((param_2->pPrev != (nav_resource_s *)0x0) && (param_2->pNext != (nav_resource_s *)0x0)) {
-    param_2->pPrev->pNext = param_2->pNext;
-    param_2->pNext->pPrev = param_2->pPrev;
-    param_2->pPrev = (nav_resource_s *)0x0;
-    param_2->pNext = (nav_resource_s *)0x0;
-    param_1->numResources = param_1->numResources + -1;
-    param_2->pSpace = (nav_space_s *)0x0;
-    if (param_1->numResources < 0) {
+  if ((pResource->pPrev != (nav_resource_s *)0x0) && (pResource->pNext != (nav_resource_s *)0x0)) {
+    pResource->pPrev->pNext = pResource->pNext;
+    pResource->pNext->pPrev = pResource->pPrev;
+    pResource->pPrev = (nav_resource_s *)0x0;
+    pResource->pNext = (nav_resource_s *)0x0;
+    pSpace->numResources = pSpace->numResources + -1;
+    pResource->pSpace = (nav_space_s *)0x0;
+    if (pSpace->numResources < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3bc,
                          ASSERT_TYPE_ASSERT,"(pSpace->numResources >= 0)","%s");
@@ -2545,14 +2547,14 @@ void __cdecl Nav_RemoveResourceFromSpace(nav_space_s *param_1,nav_resource_s *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-nav_space_s * __cdecl Nav_GetSpaceByEntity(gentity_s *param_1)
+nav_space_s * __cdecl Nav_GetSpaceByEntity(gentity_s *pEnt)
 
 {
   short sVar1;
   uint uVar2;
   
   if (g_NavData.bNavPowerInitialized) {
-    if (param_1 == (gentity_s *)0x0) {
+    if (pEnt == (gentity_s *)0x0) {
       if ((uint)g_NavData.defaultSpaceIdx < 0x80) {
         return g_NavData.spaces + g_NavData.defaultSpaceIdx;
       }
@@ -2573,7 +2575,7 @@ nav_space_s * __cdecl Nav_GetSpaceByEntity(gentity_s *param_1)
                              "(unsigned)( iSpace ) < (unsigned)( NAV_MAX_SPACES )",
                              "iSpace doesn\'t index NAV_MAX_SPACES\n\t%i not in [0, %i)");
         }
-        if (g_NavData.spaces[(int)uVar2].parentEntNum == (int)(param_1->s).number) {
+        if (g_NavData.spaces[(int)uVar2].parentEntNum == (int)(pEnt->s).number) {
           return g_NavData.spaces + (int)uVar2;
         }
         sVar1 = g_NavData.spaces[(int)uVar2].nextIdx;
@@ -2589,19 +2591,19 @@ nav_space_s * __cdecl Nav_GetSpaceByEntity(gentity_s *param_1)
 // global g_NavData 14ba77cc0 HighGlobal int (4)
 // global g_NavData 14ba77cba HighGlobal short (2)
 
-nav_space_s * __cdecl Nav_GetSpaceByEntNum(int param_1)
+nav_space_s * __cdecl Nav_GetSpaceByEntNum(int entNum)
 
 {
   short sVar1;
   uint uVar2;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3de,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_1 - 0x7feU < 2) {
+  if (entNum - 0x7feU < 2) {
     if (0x7f < (uint)g_NavData.defaultSpaceIdx) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x3e1,
@@ -2621,7 +2623,7 @@ nav_space_s * __cdecl Nav_GetSpaceByEntNum(int param_1)
                            ASSERT_TYPE_ASSERT,"(unsigned)( iSpace ) < (unsigned)( NAV_MAX_SPACES )",
                            "iSpace doesn\'t index NAV_MAX_SPACES\n\t%i not in [0, %i)");
       }
-      if (g_NavData.spaces[(int)uVar2].parentEntNum == param_1) {
+      if (g_NavData.spaces[(int)uVar2].parentEntNum == entNum) {
         return g_NavData.spaces + (int)uVar2;
       }
       sVar1 = g_NavData.spaces[(int)uVar2].nextIdx;
@@ -2635,14 +2637,14 @@ nav_space_s * __cdecl Nav_GetSpaceByEntNum(int param_1)
 // 140D77470  Nav_GetSpaceByName  (game/nav_space.cpp:1011)
 // global g_NavData 14ba77cba HighGlobal short (2)
 
-nav_space_s * __cdecl Nav_GetSpaceByName(scr_string_t param_1)
+nav_space_s * __cdecl Nav_GetSpaceByName(scr_string_t spaceName)
 
 {
   short sVar1;
   nav_space_s *pnVar2;
   uint uVar3;
   
-  if (param_1 == 0) {
+  if (spaceName == 0) {
     pnVar2 = Nav_GetDefaultSpace();
     return pnVar2;
   }
@@ -2655,7 +2657,7 @@ nav_space_s * __cdecl Nav_GetSpaceByName(scr_string_t param_1)
                            ASSERT_TYPE_ASSERT,"(unsigned)( iSpace ) < (unsigned)( NAV_MAX_SPACES )",
                            "iSpace doesn\'t index NAV_MAX_SPACES\n\t%i not in [0, %i)");
       }
-      if (g_NavData.spaces[(int)uVar3].name == param_1) {
+      if (g_NavData.spaces[(int)uVar3].name == spaceName) {
         return g_NavData.spaces + (int)uVar3;
       }
       sVar1 = g_NavData.spaces[(int)uVar3].nextIdx;
@@ -2671,16 +2673,16 @@ nav_space_s * __cdecl Nav_GetSpaceByName(scr_string_t param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_WriteSpace(MemoryFile *param_1,nav_space_s *param_2)
+void __cdecl Nav_WriteSpace(MemoryFile *memFile,nav_space_s *pSpace)
 
 {
   nav_resource_s *pnVar1;
-  nav_link_s *pnVar2;
-  nav_obstacle_s *pnVar3;
-  nav_repulsor_s *pnVar4;
-  char *pcVar5;
-  Vector3 *pVVar6;
-  Quaternion *pQVar7;
+  nav_link_s *pLink;
+  nav_obstacle_s *pObstacle;
+  nav_repulsor_s *pRepulsor;
+  char *string;
+  Vector3 *pVVar2;
+  Quaternion *pQVar3;
   undefined1 auStackY_88 [32];
   int local_58 [2];
   Quaternion local_50;
@@ -2694,54 +2696,54 @@ void __cdecl Nav_WriteSpace(MemoryFile *param_1,nav_space_s *param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x412,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 != (nav_space_s *)0x0) {
-    pcVar5 = SL_ConvertToString(param_2->name);
-    MemFile_WriteCString(param_1,pcVar5);
-    local_58[0] = param_2->parentEntNum;
-    MemFile_WriteData(param_1,4,local_58);
-    pVVar6 = bfx::SpaceHandle::GetPos(&param_2->hSpace,(Vector3 *)&local_50);
-    local_38 = pVVar6->m_z;
-    local_3c = pVVar6->m_y;
-    local_40 = pVVar6->m_x;
-    pQVar7 = bfx::SpaceHandle::GetRot(&param_2->hSpace,&local_50);
-    local_24 = pQVar7->m_w;
-    local_28 = pQVar7->m_z;
-    local_2c = pQVar7->m_y;
-    local_30 = pQVar7->m_x;
-    MemFile_WriteData(param_1,0xc,&local_40);
-    MemFile_WriteData(param_1,0x10,&local_30);
-    local_58[0] = param_2->numResources;
-    MemFile_WriteData(param_1,4,local_58);
-    for (pnVar1 = (param_2->resourceList).pNext; pnVar1 != &param_2->resourceList;
+  if (pSpace != (nav_space_s *)0x0) {
+    string = SL_ConvertToString(pSpace->name);
+    MemFile_WriteCString(memFile,string);
+    local_58[0] = pSpace->parentEntNum;
+    MemFile_WriteData(memFile,4,local_58);
+    pVVar2 = bfx::SpaceHandle::GetPos(&pSpace->hSpace,(Vector3 *)&local_50);
+    local_38 = pVVar2->m_z;
+    local_3c = pVVar2->m_y;
+    local_40 = pVVar2->m_x;
+    pQVar3 = bfx::SpaceHandle::GetRot(&pSpace->hSpace,&local_50);
+    local_24 = pQVar3->m_w;
+    local_28 = pQVar3->m_z;
+    local_2c = pQVar3->m_y;
+    local_30 = pQVar3->m_x;
+    MemFile_WriteData(memFile,0xc,&local_40);
+    MemFile_WriteData(memFile,0x10,&local_30);
+    local_58[0] = pSpace->numResources;
+    MemFile_WriteData(memFile,4,local_58);
+    for (pnVar1 = (pSpace->resourceList).pNext; pnVar1 != &pSpace->resourceList;
         pnVar1 = pnVar1->pNext) {
       local_58[0] = pnVar1->targetEntNum;
-      MemFile_WriteData(param_1,4,local_58);
-      MemFile_WriteData(param_1,0xc,&pnVar1->localOffsetPos);
-      MemFile_WriteData(param_1,0x10,&pnVar1->localOffsetRot);
+      MemFile_WriteData(memFile,4,local_58);
+      MemFile_WriteData(memFile,0xc,&pnVar1->localOffsetPos);
+      MemFile_WriteData(memFile,0x10,&pnVar1->localOffsetRot);
       local_58[0] = pnVar1->offsetLayer;
-      MemFile_WriteData(param_1,4,local_58);
+      MemFile_WriteData(memFile,4,local_58);
     }
-    local_58[0] = param_2->numLinks;
-    MemFile_WriteData(param_1,4,local_58);
-    for (pnVar2 = (param_2->linkList).pNext; pnVar2 != &param_2->linkList; pnVar2 = pnVar2->pNext) {
-      Nav_WriteLink(param_1,pnVar2);
+    local_58[0] = pSpace->numLinks;
+    MemFile_WriteData(memFile,4,local_58);
+    for (pLink = (pSpace->linkList).pNext; pLink != &pSpace->linkList; pLink = pLink->pNext) {
+      Nav_WriteLink(memFile,pLink);
     }
-    local_58[0] = param_2->numObstacles;
-    MemFile_WriteData(param_1,4,local_58);
-    for (pnVar3 = (param_2->obstacleList).pPrev; pnVar3 != &param_2->obstacleList;
-        pnVar3 = pnVar3->pPrev) {
-      Nav_WriteObstacle(param_1,pnVar3);
+    local_58[0] = pSpace->numObstacles;
+    MemFile_WriteData(memFile,4,local_58);
+    for (pObstacle = (pSpace->obstacleList).pPrev; pObstacle != &pSpace->obstacleList;
+        pObstacle = pObstacle->pPrev) {
+      Nav_WriteObstacle(memFile,pObstacle);
     }
-    local_58[0] = param_2->numRepulsors;
-    MemFile_WriteData(param_1,4,local_58);
-    for (pnVar4 = (param_2->repulsorList).pNext; pnVar4 != &param_2->repulsorList;
-        pnVar4 = pnVar4->pNext) {
-      Nav_WriteRepulsor(param_1,pnVar4);
+    local_58[0] = pSpace->numRepulsors;
+    MemFile_WriteData(memFile,4,local_58);
+    for (pRepulsor = (pSpace->repulsorList).pNext; pRepulsor != &pSpace->repulsorList;
+        pRepulsor = pRepulsor->pNext) {
+      Nav_WriteRepulsor(memFile,pRepulsor);
     }
     return;
   }
@@ -2756,28 +2758,28 @@ void __cdecl Nav_WriteSpace(MemoryFile *param_1,nav_space_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Nav_ReadSpace(MemoryFile *param_1)
+void __cdecl Nav_ReadSpace(MemoryFile *memFile)
 
 {
-  nav_space_s *pnVar1;
+  nav_space_s *pSpace;
+  uint uVar1;
+  scr_string_t spaceName;
   uint uVar2;
-  scr_string_t sVar3;
-  uint uVar4;
-  char *pcVar5;
-  nav_space_s *this;
-  nav_resource_s *pnVar6;
-  int iVar7;
-  ulonglong uVar8;
+  char *pcVar3;
+  nav_space_s *pSpace_00;
+  nav_resource_s *pResource;
+  int line;
+  ulonglong uVar4;
+  float fVar5;
+  float fVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
   undefined1 auStackY_168 [32];
   uint local_128;
   uint local_124;
@@ -2789,91 +2791,92 @@ void __cdecl Nav_ReadSpace(MemoryFile *param_1)
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_168;
-  pcVar5 = MemFile_ReadCString(param_1);
-  if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
-    sVar3 = 0;
+  pcVar3 = MemFile_ReadCString(memFile);
+  if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
+    spaceName = 0;
   }
   else {
-    sVar3 = SL_GetString(pcVar5,0);
+    spaceName = SL_GetString(pcVar3,0);
   }
-  local_120 = sVar3;
-  MemFile_ReadData(param_1,4,&local_124);
-  uVar2 = local_124;
-  this = Nav_GetSpaceByEntNum(local_124);
-  if ((this == (nav_space_s *)0x0) &&
-     (this = Nav_CreateSpaceWithName(sVar3,uVar2), this == (nav_space_s *)0x0)) {
+  local_120 = spaceName;
+  MemFile_ReadData(memFile,4,&local_124);
+  uVar1 = local_124;
+  pSpace_00 = Nav_GetSpaceByEntNum(local_124);
+  if ((pSpace_00 == (nav_space_s *)0x0) &&
+     (pSpace_00 = Nav_CreateSpaceWithName(spaceName,uVar1), pSpace_00 == (nav_space_s *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x463,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
   }
-  fVar9 = MemFile_ReadFloat(param_1);
-  fVar10 = MemFile_ReadFloat(param_1);
-  fVar11 = MemFile_ReadFloat(param_1);
-  fVar12 = MemFile_ReadFloat(param_1);
-  fVar13 = MemFile_ReadFloat(param_1);
-  fVar14 = MemFile_ReadFloat(param_1);
-  fVar15 = MemFile_ReadFloat(param_1);
-  MemFile_ReadData(param_1,4,&local_124);
+  fVar5 = MemFile_ReadFloat(memFile);
+  fVar6 = MemFile_ReadFloat(memFile);
+  fVar7 = MemFile_ReadFloat(memFile);
+  fVar8 = MemFile_ReadFloat(memFile);
+  fVar9 = MemFile_ReadFloat(memFile);
+  fVar10 = MemFile_ReadFloat(memFile);
+  fVar11 = MemFile_ReadFloat(memFile);
+  MemFile_ReadData(memFile,4,&local_124);
   if (0 < (int)local_124) {
-    uVar8 = (ulonglong)local_124;
+    uVar4 = (ulonglong)local_124;
     do {
-      MemFile_ReadData(param_1,4,&local_124);
-      fVar16 = MemFile_ReadFloat(param_1);
-      local_f8.v[0] = fVar16;
-      fVar17 = MemFile_ReadFloat(param_1);
-      local_f8.v[1] = fVar17;
-      fVar18 = MemFile_ReadFloat(param_1);
-      local_f8.v[2] = fVar18;
-      local_e8.v[0] = MemFile_ReadFloat(param_1);
-      local_e8.v[1] = MemFile_ReadFloat(param_1);
-      local_e8.v[2] = MemFile_ReadFloat(param_1);
-      local_e8.v[3] = MemFile_ReadFloat(param_1);
-      MemFile_ReadData(param_1,4,&local_128);
-      pnVar6 = Nav_GetResourceByEntNum(local_124);
-      if (pnVar6 != (nav_resource_s *)0x0) {
-        if (pnVar6->bDockable == false) {
-          if (((pnVar6->pNext == (nav_resource_s *)0x0) || (pnVar6->pPrev == (nav_resource_s *)0x0))
-             || (pnVar6->pSpace == (nav_space_s *)0x0)) {
-            pcVar5 = "( pResource->pNext && pResource->pPrev && pResource->pSpace )";
-            iVar7 = 0x495;
+      MemFile_ReadData(memFile,4,&local_124);
+      fVar12 = MemFile_ReadFloat(memFile);
+      local_f8.v[0] = fVar12;
+      fVar13 = MemFile_ReadFloat(memFile);
+      local_f8.v[1] = fVar13;
+      fVar14 = MemFile_ReadFloat(memFile);
+      local_f8.v[2] = fVar14;
+      local_e8.v[0] = MemFile_ReadFloat(memFile);
+      local_e8.v[1] = MemFile_ReadFloat(memFile);
+      local_e8.v[2] = MemFile_ReadFloat(memFile);
+      local_e8.v[3] = MemFile_ReadFloat(memFile);
+      MemFile_ReadData(memFile,4,&local_128);
+      pResource = Nav_GetResourceByEntNum(local_124);
+      if (pResource != (nav_resource_s *)0x0) {
+        if (pResource->bDockable == false) {
+          if (((pResource->pNext == (nav_resource_s *)0x0) ||
+              (pResource->pPrev == (nav_resource_s *)0x0)) ||
+             (pResource->pSpace == (nav_space_s *)0x0)) {
+            pcVar3 = "( pResource->pNext && pResource->pPrev && pResource->pSpace )";
+            line = 0x495;
 LAB_140d77acb:
                     /* WARNING: Subroutine does not return */
-            CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",iVar7,
-                               ASSERT_TYPE_ASSERT,pcVar5,"%s");
+            CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",line,
+                               ASSERT_TYPE_ASSERT,pcVar3,"%s");
           }
         }
         else {
-          pnVar1 = pnVar6->pSpace;
-          if (pnVar1 != this) {
-            if (pnVar1 != (nav_space_s *)0x0) {
-              Nav_RemoveResourceFromSpace(pnVar1,pnVar6);
+          pSpace = pResource->pSpace;
+          if (pSpace != pSpace_00) {
+            if (pSpace != (nav_space_s *)0x0) {
+              Nav_RemoveResourceFromSpace(pSpace,pResource);
             }
-            Nav_AddResourceToNewSpace(this,pnVar6,&local_f8,&local_e8,local_128);
-            if (((fVar16 != (pnVar6->localOffsetPos).v[0]) ||
-                (fVar17 != (pnVar6->localOffsetPos).v[1])) ||
-               (fVar18 != (pnVar6->localOffsetPos).v[2])) {
-              pcVar5 = "( Vec3Compare( pResource->localOffsetPos, localPos ) )";
-              iVar7 = 0x490;
+            Nav_AddResourceToNewSpace(pSpace_00,pResource,&local_f8,&local_e8,local_128);
+            if (((fVar12 != (pResource->localOffsetPos).v[0]) ||
+                (fVar13 != (pResource->localOffsetPos).v[1])) ||
+               (fVar14 != (pResource->localOffsetPos).v[2])) {
+              pcVar3 = "( Vec3Compare( pResource->localOffsetPos, localPos ) )";
+              line = 0x490;
               goto LAB_140d77acb;
             }
           }
         }
       }
-      uVar8 = uVar8 - 1;
-      sVar3 = local_120;
-    } while (uVar8 != 0);
+      uVar4 = uVar4 - 1;
+      spaceName = local_120;
+    } while (uVar4 != 0);
   }
-  local_118.m_x = fVar9;
-  local_118.m_y = fVar10;
-  local_118.m_z = fVar11;
-  local_108.m_w = fVar15;
-  local_108.m_x = fVar12;
-  local_108.m_y = fVar13;
-  local_108.m_z = fVar14;
-  bfx::SpaceHandle::SetPos(&this->hSpace,&local_118);
-  bfx::SpaceHandle::SetRot(&this->hSpace,&local_108);
-  MemFile_ReadData(param_1,4,&local_128);
-  uVar8 = (ulonglong)local_128;
+  local_118.m_x = fVar5;
+  local_118.m_y = fVar6;
+  local_118.m_z = fVar7;
+  local_108.m_w = fVar11;
+  local_108.m_x = fVar8;
+  local_108.m_y = fVar9;
+  local_108.m_z = fVar10;
+  bfx::SpaceHandle::SetPos(&pSpace_00->hSpace,&local_118);
+  bfx::SpaceHandle::SetRot(&pSpace_00->hSpace,&local_108);
+  MemFile_ReadData(memFile,4,&local_128);
+  uVar4 = (ulonglong)local_128;
   if (0x8ff < local_128) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\nav_space.cpp",0x49f,
@@ -2882,32 +2885,32 @@ LAB_140d77acb:
   }
   if (0 < (int)local_128) {
     do {
-      Nav_ReadLink(param_1,this);
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      Nav_ReadLink(memFile,pSpace_00);
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  MemFile_ReadData(param_1,4,&local_128);
-  uVar2 = local_128;
-  uVar8 = (ulonglong)local_128;
-  uVar4 = Nav_GetMaxNumObstacles();
-  if (uVar2 < uVar4) {
-    if (0 < (int)uVar2) {
+  MemFile_ReadData(memFile,4,&local_128);
+  uVar1 = local_128;
+  uVar4 = (ulonglong)local_128;
+  uVar2 = Nav_GetMaxNumObstacles();
+  if (uVar1 < uVar2) {
+    if (0 < (int)uVar1) {
       do {
-        Nav_ReadAndCreateObstacle(param_1,this);
-        uVar8 = uVar8 - 1;
-      } while (uVar8 != 0);
+        Nav_ReadAndCreateObstacle(memFile,pSpace_00);
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    MemFile_ReadData(param_1,4,&local_128);
-    uVar8 = (ulonglong)local_128;
+    MemFile_ReadData(memFile,4,&local_128);
+    uVar4 = (ulonglong)local_128;
     if (local_128 < 0x100) {
       if (0 < (int)local_128) {
         do {
-          Nav_ReadRepulsor(param_1,this);
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          Nav_ReadRepulsor(memFile,pSpace_00);
+          uVar4 = uVar4 - 1;
+        } while (uVar4 != 0);
       }
-      if (sVar3 != 0) {
-        SL_RemoveRefToString(sVar3);
+      if (spaceName != 0) {
+        SL_RemoveRefToString(spaceName);
       }
       return;
     }

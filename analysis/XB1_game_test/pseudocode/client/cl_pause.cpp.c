@@ -18,10 +18,10 @@ void __cdecl CL_Pause_UnpauseGame(void)
 // 141A342B0  CL_Pause_UnpauseGameForReason  (client/cl_pause.cpp:15)
 // global cl_pause_reason 150b017b4 HighGlobal CLPauseReason (4)
 
-void __cdecl CL_Pause_UnpauseGameForReason(CLPauseReason param_1)
+void __cdecl CL_Pause_UnpauseGameForReason(CLPauseReason pauseReason)
 
 {
-  cl_pause_reason = cl_pause_reason & ~param_1;
+  cl_pause_reason = cl_pause_reason & ~pauseReason;
   return;
 }
 
@@ -70,10 +70,10 @@ bool __cdecl CL_Pause_IsPendingPause(void)
 // 141A34250  CL_Pause_IsPausedForReason  (client/cl_pause.cpp:44)
 // global cl_pause_reason 150b017b4 HighGlobal CLPauseReason (4)
 
-bool __cdecl CL_Pause_IsPausedForReason(CLPauseReason param_1)
+bool __cdecl CL_Pause_IsPausedForReason(CLPauseReason pauseReason)
 
 {
-  return (cl_pause_reason & param_1) != NONE;
+  return (cl_pause_reason & pauseReason) != NONE;
 }
 
 
@@ -90,10 +90,10 @@ CLPauseReason __cdecl CL_Pause_GetPauseReason(void)
 // 141A34270  CL_Pause_SetPauseReason  (client/cl_pause.cpp:56)
 // global cl_pause_reason 150b017b4 HighGlobal CLPauseReason (4)
 
-void __cdecl CL_Pause_SetPauseReason(CLPauseReason param_1)
+void __cdecl CL_Pause_SetPauseReason(CLPauseReason pauseReason)
 
 {
-  cl_pause_reason = param_1;
+  cl_pause_reason = pauseReason;
   return;
 }
 

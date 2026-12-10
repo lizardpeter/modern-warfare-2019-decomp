@@ -2,19 +2,19 @@
 
 // 1431018F0  FT_Bitmap_New  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftbitmap.c:35)
 
-void __cdecl FT_Bitmap_New(FT_Bitmap_ *param_1)
+void __cdecl FT_Bitmap_New(FT_Bitmap_ *abitmap)
 
 {
-  param_1->rows = 0;
-  param_1->width = 0;
-  param_1->pitch = 0;
-  *(undefined4 *)&param_1->field_0xc = 0;
-  param_1->buffer = (uchar *)0x0;
-  param_1->num_grays = 0;
-  param_1->pixel_mode = '\0';
-  param_1->palette_mode = '\0';
-  *(undefined4 *)&param_1->field_0x1c = 0;
-  param_1->palette = (void *)0x0;
+  abitmap->rows = 0;
+  abitmap->width = 0;
+  abitmap->pitch = 0;
+  *(undefined4 *)&abitmap->field_0xc = 0;
+  abitmap->buffer = (uchar *)0x0;
+  abitmap->num_grays = 0;
+  abitmap->pixel_mode = '\0';
+  abitmap->palette_mode = '\0';
+  *(undefined4 *)&abitmap->field_0x1c = 0;
+  abitmap->palette = (void *)0x0;
   return;
 }
 
@@ -23,7 +23,7 @@ void __cdecl FT_Bitmap_New(FT_Bitmap_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Bitmap_Copy(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,FT_Bitmap_ *param_3)
+int __cdecl FT_Bitmap_Copy(FT_LibraryRec_ *library,FT_Bitmap_ *source,FT_Bitmap_ *target)
 
 {
   uchar *puVar1;
@@ -35,78 +35,78 @@ int __cdecl FT_Bitmap_Copy(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,FT_Bitmap
   undefined4 uVar7;
   int iVar8;
   uchar *puVar9;
-  uint uVar10;
-  uint uVar11;
+  uint size;
+  uint cur_count;
   int local_res8 [2];
   
-  iVar8 = param_2->pitch;
+  iVar8 = source->pitch;
   local_res8[0] = 0;
-  if (param_2 == param_3) {
+  if (source == target) {
     return 0;
   }
-  if (param_2->buffer == (uchar *)0x0) {
-    iVar8 = param_2->width;
-    iVar2 = param_2->pitch;
-    uVar3 = *(undefined4 *)&param_2->field_0xc;
-    puVar9 = param_2->buffer;
-    sVar4 = param_2->num_grays;
-    cVar5 = param_2->pixel_mode;
-    cVar6 = param_2->palette_mode;
-    uVar7 = *(undefined4 *)&param_2->field_0x1c;
-    param_3->rows = param_2->rows;
-    param_3->width = iVar8;
-    param_3->pitch = iVar2;
-    *(undefined4 *)&param_3->field_0xc = uVar3;
-    param_3->buffer = puVar9;
-    param_3->num_grays = sVar4;
-    param_3->pixel_mode = cVar5;
-    param_3->palette_mode = cVar6;
-    *(undefined4 *)&param_3->field_0x1c = uVar7;
-    param_3->palette = param_2->palette;
+  if (source->buffer == (uchar *)0x0) {
+    iVar8 = source->width;
+    iVar2 = source->pitch;
+    uVar3 = *(undefined4 *)&source->field_0xc;
+    puVar9 = source->buffer;
+    sVar4 = source->num_grays;
+    cVar5 = source->pixel_mode;
+    cVar6 = source->palette_mode;
+    uVar7 = *(undefined4 *)&source->field_0x1c;
+    target->rows = source->rows;
+    target->width = iVar8;
+    target->pitch = iVar2;
+    *(undefined4 *)&target->field_0xc = uVar3;
+    target->buffer = puVar9;
+    target->num_grays = sVar4;
+    target->pixel_mode = cVar5;
+    target->palette_mode = cVar6;
+    *(undefined4 *)&target->field_0x1c = uVar7;
+    target->palette = source->palette;
     return 0;
   }
   if (iVar8 < 0) {
     iVar8 = -iVar8;
   }
-  uVar10 = param_2->rows * iVar8;
-  if (param_3->buffer == (uchar *)0x0) {
-    puVar9 = ft_mem_qalloc(param_1->memory,uVar10,local_res8);
+  size = source->rows * iVar8;
+  if (target->buffer == (uchar *)0x0) {
+    puVar9 = ft_mem_qalloc(library->memory,size,local_res8);
   }
   else {
-    iVar8 = param_3->pitch;
+    iVar8 = target->pitch;
     if (iVar8 < 0) {
       iVar8 = -iVar8;
     }
-    uVar11 = param_3->rows * iVar8;
-    if (uVar11 == uVar10) goto LAB_143101383;
-    puVar9 = ft_mem_qrealloc(param_1->memory,1,uVar11,uVar10,param_3->buffer,local_res8);
+    cur_count = target->rows * iVar8;
+    if (cur_count == size) goto LAB_143101383;
+    puVar9 = ft_mem_qrealloc(library->memory,1,cur_count,size,target->buffer,local_res8);
   }
-  param_3->buffer = puVar9;
+  target->buffer = puVar9;
   if (local_res8[0] != 0) {
     return local_res8[0];
   }
 LAB_143101383:
-  iVar8 = param_2->width;
-  iVar2 = param_2->pitch;
-  uVar3 = *(undefined4 *)&param_2->field_0xc;
-  puVar1 = param_2->buffer;
-  sVar4 = param_2->num_grays;
-  cVar5 = param_2->pixel_mode;
-  cVar6 = param_2->palette_mode;
-  uVar7 = *(undefined4 *)&param_2->field_0x1c;
-  puVar9 = param_3->buffer;
-  param_3->rows = param_2->rows;
-  param_3->width = iVar8;
-  param_3->pitch = iVar2;
-  *(undefined4 *)&param_3->field_0xc = uVar3;
-  param_3->buffer = puVar1;
-  param_3->num_grays = sVar4;
-  param_3->pixel_mode = cVar5;
-  param_3->palette_mode = cVar6;
-  *(undefined4 *)&param_3->field_0x1c = uVar7;
-  param_3->palette = param_2->palette;
-  param_3->buffer = puVar9;
-  memcpy(puVar9,param_2->buffer,(ulonglong)uVar10);
+  iVar8 = source->width;
+  iVar2 = source->pitch;
+  uVar3 = *(undefined4 *)&source->field_0xc;
+  puVar1 = source->buffer;
+  sVar4 = source->num_grays;
+  cVar5 = source->pixel_mode;
+  cVar6 = source->palette_mode;
+  uVar7 = *(undefined4 *)&source->field_0x1c;
+  puVar9 = target->buffer;
+  target->rows = source->rows;
+  target->width = iVar8;
+  target->pitch = iVar2;
+  *(undefined4 *)&target->field_0xc = uVar3;
+  target->buffer = puVar1;
+  target->num_grays = sVar4;
+  target->pixel_mode = cVar5;
+  target->palette_mode = cVar6;
+  *(undefined4 *)&target->field_0x1c = uVar7;
+  target->palette = source->palette;
+  target->buffer = puVar9;
+  memcpy(puVar9,source->buffer,(ulonglong)size);
   return local_res8[0];
 }
 
@@ -114,7 +114,7 @@ LAB_143101383:
 // 1431019C0  ft_bitmap_assure_buffer  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftbitmap.c:104)
 
 int __cdecl
-ft_bitmap_assure_buffer(FT_MemoryRec_ *param_1,FT_Bitmap_ *param_2,uint param_3,uint param_4)
+ft_bitmap_assure_buffer(FT_MemoryRec_ *memory,FT_Bitmap_ *bitmap,uint xpixels,uint ypixels)
 
 {
   uchar *puVar1;
@@ -132,38 +132,38 @@ ft_bitmap_assure_buffer(FT_MemoryRec_ *param_1,FT_Bitmap_ *param_2,uint param_3,
   int iVar12;
   int aiStackX_10 [2];
   
-  iVar12 = param_2->pitch;
-  iVar7 = param_2->width;
-  iVar8 = param_2->rows;
+  iVar12 = bitmap->pitch;
+  iVar7 = bitmap->width;
+  iVar8 = bitmap->rows;
   if (iVar12 < 0) {
     iVar12 = -iVar12;
   }
-  switch(param_2->pixel_mode) {
+  switch(bitmap->pixel_mode) {
   case '\x01':
     iVar4 = 1;
-    uVar2 = iVar7 + param_3 + 7 >> 3;
+    uVar2 = iVar7 + xpixels + 7 >> 3;
     break;
   case '\x02':
   case '\x05':
   case '\x06':
-    uVar2 = iVar7 + param_3;
+    uVar2 = iVar7 + xpixels;
     iVar4 = 8;
     break;
   case '\x03':
     iVar4 = 2;
-    uVar2 = iVar7 + param_3 + 3 >> 2;
+    uVar2 = iVar7 + xpixels + 3 >> 2;
     break;
   case '\x04':
     iVar4 = 4;
-    uVar2 = iVar7 + param_3 + 1 >> 1;
+    uVar2 = iVar7 + xpixels + 1 >> 1;
     break;
   default:
     return 0x12;
   }
-  if ((param_4 == 0) && ((int)uVar2 <= iVar12)) {
-    uVar2 = (iVar7 + param_3) * iVar4;
+  if ((ypixels == 0) && ((int)uVar2 <= iVar12)) {
+    uVar2 = (iVar7 + xpixels) * iVar4;
     if ((int)uVar2 < iVar12 * 8) {
-      pbVar11 = param_2->buffer;
+      pbVar11 = bitmap->buffer;
       pbVar3 = pbVar11 + ((longlong)(int)uVar2 >> 3);
       for (; 0 < iVar8; iVar8 = iVar8 + -1) {
         pbVar11 = pbVar11 + iVar12;
@@ -183,35 +183,35 @@ ft_bitmap_assure_buffer(FT_MemoryRec_ *param_1,FT_Bitmap_ *param_2,uint param_3,
   else {
     iVar9 = 0;
     iVar10 = 0;
-    puVar1 = ft_mem_qrealloc(param_1,iVar8 + param_4,0,uVar2,(void *)0x0,aiStackX_10);
+    puVar1 = ft_mem_qrealloc(memory,iVar8 + ypixels,0,uVar2,(void *)0x0,aiStackX_10);
     if (aiStackX_10[0] == 0) {
       uVar5 = iVar4 * iVar7 + 7U >> 3;
-      if (param_2->pitch < 1) {
-        if (0 < param_2->rows) {
+      if (bitmap->pitch < 1) {
+        if (0 < bitmap->rows) {
           iVar7 = iVar9;
           do {
-            memcpy(puVar1 + iVar7,param_2->buffer + iVar9,(ulonglong)uVar5);
+            memcpy(puVar1 + iVar7,bitmap->buffer + iVar9,(ulonglong)uVar5);
             iVar10 = iVar10 + 1;
             iVar9 = iVar9 + iVar12;
             iVar7 = iVar7 + uVar2;
-          } while (iVar10 < param_2->rows);
+          } while (iVar10 < bitmap->rows);
         }
       }
-      else if (0 < param_2->rows) {
-        uVar6 = uVar2 * param_4;
+      else if (0 < bitmap->rows) {
+        uVar6 = uVar2 * ypixels;
         do {
-          memcpy(puVar1 + uVar6,param_2->buffer + iVar9,(ulonglong)uVar5);
+          memcpy(puVar1 + uVar6,bitmap->buffer + iVar9,(ulonglong)uVar5);
           iVar10 = iVar10 + 1;
           uVar6 = uVar6 + uVar2;
           iVar9 = iVar9 + iVar12;
-        } while (iVar10 < param_2->rows);
+        } while (iVar10 < bitmap->rows);
       }
-      ft_mem_free(param_1,param_2->buffer);
-      param_2->buffer = puVar1;
-      if (param_2->pitch < 0) {
+      ft_mem_free(memory,bitmap->buffer);
+      bitmap->buffer = puVar1;
+      if (bitmap->pitch < 0) {
         uVar2 = -uVar2;
       }
-      param_2->pitch = uVar2;
+      bitmap->pitch = uVar2;
       aiStackX_10[0] = 0;
     }
   }
@@ -224,7 +224,7 @@ ft_bitmap_assure_buffer(FT_MemoryRec_ *param_1,FT_Bitmap_ *param_2,uint param_3,
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long param_4)
+FT_Bitmap_Embolden(FT_LibraryRec_ *library,FT_Bitmap_ *bitmap,long xStrength,long yStrength)
 
 {
   byte bVar1;
@@ -238,64 +238,64 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
   int iVar9;
   int iVar10;
   uint uVar11;
-  uint uVar12;
+  uint xpixels;
   uint local_res8;
   int local_68;
   FT_Bitmap_ FStack_58;
   
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if ((param_2 == (FT_Bitmap_ *)0x0) || (param_2->buffer == (uchar *)0x0)) {
+  if ((bitmap == (FT_Bitmap_ *)0x0) || (bitmap->buffer == (uchar *)0x0)) {
     return 6;
   }
-  uVar12 = param_3 + 0x20 >> 6;
-  local_res8 = param_4 + 0x20 >> 6;
-  if (uVar12 == 0) {
+  xpixels = xStrength + 0x20 >> 6;
+  local_res8 = yStrength + 0x20 >> 6;
+  if (xpixels == 0) {
     if (local_res8 == 0) {
       return 0;
     }
   }
-  else if ((int)uVar12 < 0) {
+  else if ((int)xpixels < 0) {
     return 6;
   }
   if ((int)local_res8 < 0) {
     return 6;
   }
-  switch(param_2->pixel_mode) {
+  switch(bitmap->pixel_mode) {
   case '\x01':
-    if (8 < (int)uVar12) {
-      uVar12 = 8;
+    if (8 < (int)xpixels) {
+      xpixels = 8;
     }
     break;
   case '\x03':
   case '\x04':
-    if (param_2->pixel_mode == '\x03') {
-      iVar2 = param_2->width + 3 + uVar12;
+    if (bitmap->pixel_mode == '\x03') {
+      iVar2 = bitmap->width + 3 + xpixels;
       iVar2 = (int)((iVar2 >> 0x1f & 3U) + iVar2) >> 2;
     }
     else {
-      iVar2 = (int)(param_2->width + 1 + uVar12) / 2;
+      iVar2 = (int)(bitmap->width + 1 + xpixels) / 2;
     }
     FT_Bitmap_New(&FStack_58);
-    iVar2 = FT_Bitmap_Convert(param_1,param_2,&FStack_58,iVar2);
+    iVar2 = FT_Bitmap_Convert(library,bitmap,&FStack_58,iVar2);
     if (iVar2 != 0) {
       return iVar2;
     }
-    FT_Bitmap_Done(param_1,param_2);
-    param_2->rows = FStack_58.rows;
-    param_2->width = FStack_58.width;
-    param_2->pitch = FStack_58.pitch;
-    *(undefined4 *)&param_2->field_0xc = FStack_58._12_4_;
-    param_2->buffer = FStack_58.buffer;
-    param_2->num_grays = FStack_58.num_grays;
-    param_2->pixel_mode = FStack_58.pixel_mode;
-    param_2->palette_mode = FStack_58.palette_mode;
-    *(undefined4 *)&param_2->field_0x1c = FStack_58._28_4_;
-    param_2->palette = FStack_58.palette;
+    FT_Bitmap_Done(library,bitmap);
+    bitmap->rows = FStack_58.rows;
+    bitmap->width = FStack_58.width;
+    bitmap->pitch = FStack_58.pitch;
+    *(undefined4 *)&bitmap->field_0xc = FStack_58._12_4_;
+    bitmap->buffer = FStack_58.buffer;
+    bitmap->num_grays = FStack_58.num_grays;
+    bitmap->pixel_mode = FStack_58.pixel_mode;
+    bitmap->palette_mode = FStack_58.palette_mode;
+    *(undefined4 *)&bitmap->field_0x1c = FStack_58._28_4_;
+    bitmap->palette = FStack_58.palette;
     break;
   case '\x05':
-    uVar12 = uVar12 * 3;
+    xpixels = xpixels * 3;
     break;
   case '\x06':
     local_res8 = local_res8 * 3;
@@ -303,19 +303,19 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
   case '\a':
     return 0;
   }
-  iVar2 = ft_bitmap_assure_buffer(param_1->memory,param_2,uVar12,local_res8);
+  iVar2 = ft_bitmap_assure_buffer(library->memory,bitmap,xpixels,local_res8);
   if (iVar2 == 0) {
-    uVar11 = param_2->pitch;
+    uVar11 = bitmap->pitch;
     if ((int)uVar11 < 1) {
       uVar11 = -uVar11;
-      iVar2 = (param_2->rows + -1) * uVar11;
+      iVar2 = (bitmap->rows + -1) * uVar11;
     }
     else {
       iVar2 = uVar11 * local_res8;
     }
-    pbVar5 = param_2->buffer + iVar2;
+    pbVar5 = bitmap->buffer + iVar2;
     local_68 = 0;
-    if (0 < param_2->rows) {
+    if (0 < bitmap->rows) {
       do {
         iVar2 = uVar11 - 1;
         if (-1 < (longlong)(int)uVar11 + -1) {
@@ -326,9 +326,9 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
             bVar1 = *pbVar3;
             iVar9 = 1;
             iVar10 = iVar2;
-            if (0 < (int)uVar12) {
+            if (0 < (int)xpixels) {
               do {
-                if (param_2->pixel_mode == '\x01') {
+                if (bitmap->pixel_mode == '\x01') {
                   bVar7 = bVar1 >> ((byte)iVar9 & 0x1f) | *pbVar3;
                   *pbVar3 = bVar7;
                   if (pbVar3 != pbVar5 && -1 < -(longlong)pbVar5 + (longlong)pbVar3) {
@@ -337,18 +337,18 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
                 }
                 else {
                   if (iVar10 < 0) break;
-                  if (param_2->num_grays + -1 <
-                      (int)((uint)*pbVar3 + (uint)pbVar3[-(longlong)iVar9])) {
-                    *pbVar3 = (char)param_2->num_grays - 1;
+                  if (bitmap->num_grays + -1 < (int)((uint)*pbVar3 + (uint)pbVar3[-(longlong)iVar9])
+                     ) {
+                    *pbVar3 = (char)bitmap->num_grays - 1;
                     break;
                   }
                   bVar7 = pbVar3[-(longlong)iVar9] + *pbVar3;
                   *pbVar3 = bVar7;
-                  if ((uint)bVar7 == (int)param_2->num_grays - 1U) break;
+                  if ((uint)bVar7 == (int)bitmap->num_grays - 1U) break;
                 }
                 iVar9 = iVar9 + 1;
                 iVar10 = iVar10 + -1;
-              } while (iVar9 <= (int)uVar12);
+              } while (iVar9 <= (int)xpixels);
             }
             pbVar3 = pbVar3 + -1;
             iVar6 = iVar6 + 1;
@@ -357,7 +357,7 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
         iVar2 = 1;
         if (0 < (int)local_res8) {
           do {
-            pbVar3 = pbVar5 + -(longlong)(param_2->pitch * iVar2);
+            pbVar3 = pbVar5 + -(longlong)(bitmap->pitch * iVar2);
             if (0 < (int)uVar11) {
               uVar4 = (ulonglong)uVar11;
               lVar8 = (longlong)pbVar5 - (longlong)pbVar3;
@@ -370,12 +370,12 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
             iVar2 = iVar2 + 1;
           } while (iVar2 <= (int)local_res8);
         }
-        pbVar5 = pbVar5 + param_2->pitch;
+        pbVar5 = pbVar5 + bitmap->pitch;
         local_68 = local_68 + 1;
-      } while (local_68 < param_2->rows);
+      } while (local_68 < bitmap->rows);
     }
-    param_2->width = param_2->width + uVar12;
-    param_2->rows = param_2->rows + local_res8;
+    bitmap->width = bitmap->width + xpixels;
+    bitmap->rows = bitmap->rows + local_res8;
     iVar2 = 0;
   }
   return iVar2;
@@ -384,7 +384,7 @@ FT_Bitmap_Embolden(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,long param_3,long
 
 // 143101C80  ft_gray_for_premultiplied_srgb_bgra  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/base/ftbitmap.c:380)
 
-uchar __cdecl ft_gray_for_premultiplied_srgb_bgra(uchar *param_1)
+uchar __cdecl ft_gray_for_premultiplied_srgb_bgra(uchar *bgra)
 
 {
   byte bVar1;
@@ -393,22 +393,22 @@ uchar __cdecl ft_gray_for_premultiplied_srgb_bgra(uchar *param_1)
   long lVar4;
   long lVar5;
   long lVar6;
-  uint uVar7;
+  uint c;
   
-  bVar1 = param_1[3];
-  uVar7 = (uint)bVar1;
-  bVar2 = param_1[1];
-  bVar3 = param_1[2];
-  lVar4 = FT_MulDiv((uint)*param_1,0x10000,uVar7);
+  bVar1 = bgra[3];
+  c = (uint)bVar1;
+  bVar2 = bgra[1];
+  bVar3 = bgra[2];
+  lVar4 = FT_MulDiv((uint)*bgra,0x10000,c);
   lVar5 = FT_MulDiv((uint)bVar2,0x10000,(uint)bVar1);
-  lVar6 = FT_MulDiv((uint)bVar3,0x10000,uVar7);
+  lVar6 = FT_MulDiv((uint)bVar3,0x10000,c);
   lVar4 = FT_MulFix(lVar4,lVar4);
   lVar5 = FT_MulFix(lVar5,lVar5);
   lVar6 = FT_MulFix(lVar6,lVar6);
   lVar4 = FT_MulFix(lVar4,0x127b);
   lVar5 = FT_MulFix(lVar5,0xb717);
   lVar6 = FT_MulFix(lVar6,0x366d);
-  lVar4 = FT_MulFix(0xffff - (lVar6 + lVar5 + lVar4),uVar7 << 8);
+  lVar4 = FT_MulFix(0xffff - (lVar6 + lVar5 + lVar4),c << 8);
   return (uchar)((uint)lVar4 >> 8);
 }
 
@@ -418,59 +418,59 @@ uchar __cdecl ft_gray_for_premultiplied_srgb_bgra(uchar *param_1)
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FT_Bitmap_Convert(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,FT_Bitmap_ *param_3,int param_4)
+FT_Bitmap_Convert(FT_LibraryRec_ *library,FT_Bitmap_ *source,FT_Bitmap_ *target,int alignment)
 
 {
   uchar *puVar1;
   byte bVar2;
   int iVar3;
-  FT_MemoryRec_ *pFVar4;
-  uchar uVar5;
-  uchar *puVar6;
-  int iVar7;
-  byte *pbVar8;
-  int iVar9;
-  byte *pbVar10;
-  uchar *puVar11;
-  long lVar12;
-  uint uVar13;
-  int iVar14;
-  uint uVar15;
-  byte *pbVar16;
-  byte *pbVar17;
-  uchar *puVar18;
+  FT_MemoryRec_ *memory;
+  uchar uVar4;
+  uchar *puVar5;
+  int iVar6;
+  byte *pbVar7;
+  int iVar8;
+  byte *pbVar9;
+  uchar *bgra;
+  long cur_count;
+  uint uVar10;
+  int iVar11;
+  uint uVar12;
+  byte *pbVar13;
+  byte *pbVar14;
+  uchar *puVar15;
   int local_res8 [2];
   
-  iVar14 = 0;
+  iVar11 = 0;
   local_res8[0] = 0;
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  pFVar4 = param_1->memory;
-  if ((byte)(param_2->pixel_mode - 1U) < 7) {
-    lVar12 = param_3->rows * param_3->pitch;
-    if (lVar12 < 0) {
-      lVar12 = -lVar12;
+  memory = library->memory;
+  if ((byte)(source->pixel_mode - 1U) < 7) {
+    cur_count = target->rows * target->pitch;
+    if (cur_count < 0) {
+      cur_count = -cur_count;
     }
-    param_3->pixel_mode = '\x02';
-    param_3->rows = param_2->rows;
-    param_3->width = param_2->width;
-    if (0 < param_4) {
-      iVar7 = param_2->width % param_4;
-      iVar14 = 0;
-      if (iVar7 != 0) {
-        iVar14 = param_4 - iVar7;
+    target->pixel_mode = '\x02';
+    target->rows = source->rows;
+    target->width = source->width;
+    if (0 < alignment) {
+      iVar6 = source->width % alignment;
+      iVar11 = 0;
+      if (iVar6 != 0) {
+        iVar11 = alignment - iVar6;
       }
     }
-    uVar15 = param_2->width + iVar14;
-    param_3->pitch = uVar15;
-    if ((0 < (int)uVar15) && ((uint)(0xffffffff / (ulonglong)uVar15) < (uint)param_3->rows)) {
+    uVar12 = source->width + iVar11;
+    target->pitch = uVar12;
+    if ((0 < (int)uVar12) && ((uint)(0xffffffff / (ulonglong)uVar12) < (uint)target->rows)) {
       return 6;
     }
-    iVar14 = uVar15 * param_3->rows;
-    if (lVar12 < iVar14) {
-      puVar6 = ft_mem_qrealloc(pFVar4,1,lVar12,iVar14,param_3->buffer,local_res8);
-      param_3->buffer = puVar6;
+    iVar11 = uVar12 * target->rows;
+    if (cur_count < iVar11) {
+      puVar5 = ft_mem_qrealloc(memory,1,cur_count,iVar11,target->buffer,local_res8);
+      target->buffer = puVar5;
       if (local_res8[0] != 0) {
         return local_res8[0];
       }
@@ -479,131 +479,131 @@ FT_Bitmap_Convert(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,FT_Bitmap_ *param_
   else {
     local_res8[0] = 6;
   }
-  switch(param_2->pixel_mode) {
+  switch(source->pixel_mode) {
   case '\x01':
-    pbVar17 = param_2->buffer;
-    pbVar10 = param_3->buffer;
-    param_3->num_grays = 2;
-    for (iVar14 = param_2->rows; 0 < iVar14; iVar14 = iVar14 + -1) {
-      pbVar8 = pbVar10;
-      pbVar16 = pbVar17;
-      for (iVar7 = param_2->width >> 3; 0 < iVar7; iVar7 = iVar7 + -1) {
-        bVar2 = *pbVar16;
-        uVar15 = (uint)bVar2;
-        pbVar16 = pbVar16 + 1;
-        *pbVar8 = (byte)((int)uVar15 >> 7);
-        pbVar8[1] = (byte)((int)(uint)bVar2 >> 6) & 1;
-        pbVar8[2] = (byte)((int)uVar15 >> 5) & 1;
-        pbVar8[3] = (byte)((int)uVar15 >> 4) & 1;
-        pbVar8[4] = (byte)((int)uVar15 >> 3) & 1;
-        pbVar8[5] = (byte)((int)uVar15 >> 2) & 1;
-        pbVar8[7] = bVar2 & 1;
-        pbVar8[6] = (byte)((int)uVar15 >> 1) & 1;
-        pbVar8 = pbVar8 + 8;
+    pbVar14 = source->buffer;
+    pbVar9 = target->buffer;
+    target->num_grays = 2;
+    for (iVar11 = source->rows; 0 < iVar11; iVar11 = iVar11 + -1) {
+      pbVar7 = pbVar9;
+      pbVar13 = pbVar14;
+      for (iVar6 = source->width >> 3; 0 < iVar6; iVar6 = iVar6 + -1) {
+        bVar2 = *pbVar13;
+        uVar12 = (uint)bVar2;
+        pbVar13 = pbVar13 + 1;
+        *pbVar7 = (byte)((int)uVar12 >> 7);
+        pbVar7[1] = (byte)((int)(uint)bVar2 >> 6) & 1;
+        pbVar7[2] = (byte)((int)uVar12 >> 5) & 1;
+        pbVar7[3] = (byte)((int)uVar12 >> 4) & 1;
+        pbVar7[4] = (byte)((int)uVar12 >> 3) & 1;
+        pbVar7[5] = (byte)((int)uVar12 >> 2) & 1;
+        pbVar7[7] = bVar2 & 1;
+        pbVar7[6] = (byte)((int)uVar12 >> 1) & 1;
+        pbVar7 = pbVar7 + 8;
       }
-      uVar15 = param_2->width & 7;
-      if (uVar15 != 0) {
-        uVar13 = (uint)*pbVar16;
+      uVar12 = source->width & 7;
+      if (uVar12 != 0) {
+        uVar10 = (uint)*pbVar13;
         do {
-          iVar7 = (int)uVar13 >> 7;
-          uVar13 = uVar13 * 2;
-          uVar15 = uVar15 - 1;
-          *pbVar8 = (byte)iVar7 & 1;
-          pbVar8 = pbVar8 + 1;
-        } while (0 < (int)uVar15);
+          iVar6 = (int)uVar10 >> 7;
+          uVar10 = uVar10 * 2;
+          uVar12 = uVar12 - 1;
+          *pbVar7 = (byte)iVar6 & 1;
+          pbVar7 = pbVar7 + 1;
+        } while (0 < (int)uVar12);
       }
-      pbVar17 = pbVar17 + param_2->pitch;
-      pbVar10 = pbVar10 + param_3->pitch;
+      pbVar14 = pbVar14 + source->pitch;
+      pbVar9 = pbVar9 + target->pitch;
     }
     break;
   case '\x02':
   case '\x05':
   case '\x06':
-    iVar14 = param_2->width;
-    puVar6 = param_2->buffer;
-    iVar7 = param_2->pitch;
-    puVar18 = param_3->buffer;
-    iVar3 = param_3->pitch;
-    param_3->num_grays = 0x100;
-    for (iVar9 = param_2->rows; 0 < iVar9; iVar9 = iVar9 + -1) {
-      memcpy(puVar18,puVar6,(longlong)iVar14);
-      puVar6 = puVar6 + iVar7;
-      puVar18 = puVar18 + iVar3;
+    iVar11 = source->width;
+    puVar5 = source->buffer;
+    iVar6 = source->pitch;
+    puVar15 = target->buffer;
+    iVar3 = target->pitch;
+    target->num_grays = 0x100;
+    for (iVar8 = source->rows; 0 < iVar8; iVar8 = iVar8 + -1) {
+      memcpy(puVar15,puVar5,(longlong)iVar11);
+      puVar5 = puVar5 + iVar6;
+      puVar15 = puVar15 + iVar3;
     }
     break;
   case '\x03':
-    pbVar17 = param_2->buffer;
-    pbVar10 = param_3->buffer;
-    param_3->num_grays = 4;
-    for (iVar14 = param_2->rows; 0 < iVar14; iVar14 = iVar14 + -1) {
-      pbVar8 = pbVar10;
-      pbVar16 = pbVar17;
-      for (iVar7 = param_2->width >> 2; 0 < iVar7; iVar7 = iVar7 + -1) {
-        bVar2 = *pbVar16;
-        pbVar16 = pbVar16 + 1;
-        *pbVar8 = (byte)((int)(uint)bVar2 >> 6);
-        pbVar8[1] = (byte)((int)(uint)bVar2 >> 4) & 3;
-        pbVar8[3] = bVar2 & 3;
-        pbVar8[2] = (byte)((int)(uint)bVar2 >> 2) & 3;
-        pbVar8 = pbVar8 + 4;
+    pbVar14 = source->buffer;
+    pbVar9 = target->buffer;
+    target->num_grays = 4;
+    for (iVar11 = source->rows; 0 < iVar11; iVar11 = iVar11 + -1) {
+      pbVar7 = pbVar9;
+      pbVar13 = pbVar14;
+      for (iVar6 = source->width >> 2; 0 < iVar6; iVar6 = iVar6 + -1) {
+        bVar2 = *pbVar13;
+        pbVar13 = pbVar13 + 1;
+        *pbVar7 = (byte)((int)(uint)bVar2 >> 6);
+        pbVar7[1] = (byte)((int)(uint)bVar2 >> 4) & 3;
+        pbVar7[3] = bVar2 & 3;
+        pbVar7[2] = (byte)((int)(uint)bVar2 >> 2) & 3;
+        pbVar7 = pbVar7 + 4;
       }
-      uVar15 = param_2->width & 3;
-      if (uVar15 != 0) {
-        uVar13 = (uint)*pbVar16;
+      uVar12 = source->width & 3;
+      if (uVar12 != 0) {
+        uVar10 = (uint)*pbVar13;
         do {
-          iVar7 = (int)uVar13 >> 6;
-          uVar15 = uVar15 - 1;
-          uVar13 = uVar13 << 2;
-          *pbVar8 = (byte)iVar7 & 3;
-          pbVar8 = pbVar8 + 1;
-        } while (0 < (int)uVar15);
+          iVar6 = (int)uVar10 >> 6;
+          uVar12 = uVar12 - 1;
+          uVar10 = uVar10 << 2;
+          *pbVar7 = (byte)iVar6 & 3;
+          pbVar7 = pbVar7 + 1;
+        } while (0 < (int)uVar12);
       }
-      pbVar17 = pbVar17 + param_2->pitch;
-      pbVar10 = pbVar10 + param_3->pitch;
+      pbVar14 = pbVar14 + source->pitch;
+      pbVar9 = pbVar9 + target->pitch;
     }
     break;
   case '\x04':
-    pbVar17 = param_2->buffer;
-    pbVar10 = param_3->buffer;
-    param_3->num_grays = 0x10;
-    for (iVar14 = param_2->rows; 0 < iVar14; iVar14 = iVar14 + -1) {
-      pbVar8 = pbVar10;
-      pbVar16 = pbVar17;
-      for (iVar7 = param_2->width >> 1; 0 < iVar7; iVar7 = iVar7 + -1) {
-        bVar2 = *pbVar16;
-        pbVar16 = pbVar16 + 1;
-        pbVar8[1] = bVar2 & 0xf;
-        *pbVar8 = (byte)((int)(uint)bVar2 >> 4);
-        pbVar8 = pbVar8 + 2;
+    pbVar14 = source->buffer;
+    pbVar9 = target->buffer;
+    target->num_grays = 0x10;
+    for (iVar11 = source->rows; 0 < iVar11; iVar11 = iVar11 + -1) {
+      pbVar7 = pbVar9;
+      pbVar13 = pbVar14;
+      for (iVar6 = source->width >> 1; 0 < iVar6; iVar6 = iVar6 + -1) {
+        bVar2 = *pbVar13;
+        pbVar13 = pbVar13 + 1;
+        pbVar7[1] = bVar2 & 0xf;
+        *pbVar7 = (byte)((int)(uint)bVar2 >> 4);
+        pbVar7 = pbVar7 + 2;
       }
-      if ((param_2->width & 1) != 0) {
-        *pbVar8 = *pbVar16 >> 4;
+      if ((source->width & 1) != 0) {
+        *pbVar7 = *pbVar13 >> 4;
       }
-      pbVar17 = pbVar17 + param_2->pitch;
-      pbVar10 = pbVar10 + param_3->pitch;
+      pbVar14 = pbVar14 + source->pitch;
+      pbVar9 = pbVar9 + target->pitch;
     }
     break;
   case '\a':
-    puVar6 = param_2->buffer;
-    iVar14 = param_2->pitch;
-    param_3->num_grays = 0x100;
-    iVar7 = param_2->rows;
-    puVar18 = param_3->buffer;
-    if (0 < iVar7) {
-      iVar3 = param_3->pitch;
+    puVar5 = source->buffer;
+    iVar11 = source->pitch;
+    target->num_grays = 0x100;
+    iVar6 = source->rows;
+    puVar15 = target->buffer;
+    if (0 < iVar6) {
+      iVar3 = target->pitch;
       do {
-        puVar1 = puVar18;
-        puVar11 = puVar6;
-        for (iVar9 = param_2->width; 0 < iVar9; iVar9 = iVar9 + -1) {
-          uVar5 = ft_gray_for_premultiplied_srgb_bgra(puVar11);
-          puVar11 = puVar11 + 4;
-          *puVar1 = uVar5;
+        puVar1 = puVar15;
+        bgra = puVar5;
+        for (iVar8 = source->width; 0 < iVar8; iVar8 = iVar8 + -1) {
+          uVar4 = ft_gray_for_premultiplied_srgb_bgra(bgra);
+          bgra = bgra + 4;
+          *puVar1 = uVar4;
           puVar1 = puVar1 + 1;
         }
-        puVar6 = puVar6 + iVar14;
-        puVar18 = puVar18 + iVar3;
-        iVar7 = iVar7 + -1;
-      } while (0 < iVar7);
+        puVar5 = puVar5 + iVar11;
+        puVar15 = puVar15 + iVar3;
+        iVar6 = iVar6 + -1;
+      } while (0 < iVar6);
     }
   }
   return local_res8[0];
@@ -614,7 +614,7 @@ FT_Bitmap_Convert(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2,FT_Bitmap_ *param_
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_GlyphSlot_Own_Bitmap(FT_GlyphSlotRec_ *param_1)
+int __cdecl FT_GlyphSlot_Own_Bitmap(FT_GlyphSlotRec_ *slot)
 
 {
   uint *puVar1;
@@ -622,24 +622,24 @@ int __cdecl FT_GlyphSlot_Own_Bitmap(FT_GlyphSlotRec_ *param_1)
   int iVar3;
   FT_Bitmap_ local_38;
   
-  if (((param_1 != (FT_GlyphSlotRec_ *)0x0) && (param_1->format == FT_GLYPH_FORMAT_BITMAP)) &&
-     ((param_1->internal->flags & 1) == 0)) {
+  if (((slot != (FT_GlyphSlotRec_ *)0x0) && (slot->format == FT_GLYPH_FORMAT_BITMAP)) &&
+     ((slot->internal->flags & 1) == 0)) {
     FT_Bitmap_New(&local_38);
-    iVar3 = FT_Bitmap_Copy(param_1->library,&param_1->bitmap,&local_38);
+    iVar3 = FT_Bitmap_Copy(slot->library,&slot->bitmap,&local_38);
     if (iVar3 != 0) {
       return iVar3;
     }
-    pFVar2 = param_1->internal;
-    (param_1->bitmap).rows = local_38.rows;
-    (param_1->bitmap).width = local_38.width;
-    (param_1->bitmap).pitch = local_38.pitch;
-    *(undefined4 *)&(param_1->bitmap).field_0xc = local_38._12_4_;
-    (param_1->bitmap).buffer = local_38.buffer;
-    (param_1->bitmap).num_grays = local_38.num_grays;
-    (param_1->bitmap).pixel_mode = local_38.pixel_mode;
-    (param_1->bitmap).palette_mode = local_38.palette_mode;
-    *(undefined4 *)&(param_1->bitmap).field_0x1c = local_38._28_4_;
-    (param_1->bitmap).palette = local_38.palette;
+    pFVar2 = slot->internal;
+    (slot->bitmap).rows = local_38.rows;
+    (slot->bitmap).width = local_38.width;
+    (slot->bitmap).pitch = local_38.pitch;
+    *(undefined4 *)&(slot->bitmap).field_0xc = local_38._12_4_;
+    (slot->bitmap).buffer = local_38.buffer;
+    (slot->bitmap).num_grays = local_38.num_grays;
+    (slot->bitmap).pixel_mode = local_38.pixel_mode;
+    (slot->bitmap).palette_mode = local_38.palette_mode;
+    *(undefined4 *)&(slot->bitmap).field_0x1c = local_38._28_4_;
+    (slot->bitmap).palette = local_38.palette;
     puVar1 = &pFVar2->flags;
     *puVar1 = *puVar1 | 1;
   }
@@ -651,27 +651,27 @@ int __cdecl FT_GlyphSlot_Own_Bitmap(FT_GlyphSlotRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl FT_Bitmap_Done(FT_LibraryRec_ *param_1,FT_Bitmap_ *param_2)
+int __cdecl FT_Bitmap_Done(FT_LibraryRec_ *library,FT_Bitmap_ *bitmap)
 
 {
-  if (param_1 == (FT_LibraryRec_ *)0x0) {
+  if (library == (FT_LibraryRec_ *)0x0) {
     return 0x21;
   }
-  if (param_2 == (FT_Bitmap_ *)0x0) {
+  if (bitmap == (FT_Bitmap_ *)0x0) {
     return 6;
   }
-  ft_mem_free(param_1->memory,param_2->buffer);
-  param_2->buffer = (uchar *)0x0;
-  param_2->rows = 0;
-  param_2->width = 0;
-  param_2->pitch = 0;
-  *(undefined4 *)&param_2->field_0xc = 0;
-  param_2->buffer = (uchar *)0x0;
-  param_2->num_grays = 0;
-  param_2->pixel_mode = '\0';
-  param_2->palette_mode = '\0';
-  *(undefined4 *)&param_2->field_0x1c = 0;
-  param_2->palette = (void *)0x0;
+  ft_mem_free(library->memory,bitmap->buffer);
+  bitmap->buffer = (uchar *)0x0;
+  bitmap->rows = 0;
+  bitmap->width = 0;
+  bitmap->pitch = 0;
+  *(undefined4 *)&bitmap->field_0xc = 0;
+  bitmap->buffer = (uchar *)0x0;
+  bitmap->num_grays = 0;
+  bitmap->pixel_mode = '\0';
+  bitmap->palette_mode = '\0';
+  *(undefined4 *)&bitmap->field_0x1c = 0;
+  bitmap->palette = (void *)0x0;
   return 0;
 }
 

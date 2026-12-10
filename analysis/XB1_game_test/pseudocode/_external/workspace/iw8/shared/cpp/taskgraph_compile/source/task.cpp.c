@@ -12,13 +12,13 @@ Task * __thiscall tg::Task::Task(Task *this)
 
 // 143833660  Task  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:16)
 
-Task * __thiscall tg::Task::Task(Task *this,char *param_1)
+Task * __thiscall tg::Task::Task(Task *this,char *pName)
 
 {
   this->_padding_ = (longlong)vftable;
   memset(&this->m_nameHash,0,0x158);
   memset(&this->m_conditionType,0,0xac);
-  this->m_pName = param_1;
+  this->m_pName = pName;
   this->m_conditionIndex = 0xffffffff;
   return this;
 }
@@ -36,18 +36,18 @@ void __thiscall tg::Task::~Task(Task *this)
 
 // 143835240  SetName  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:27)
 
-void __thiscall tg::Task::SetName(Task *this,char *param_1)
+void __thiscall tg::Task::SetName(Task *this,char *pName)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  this->m_pName = param_1;
+  this->m_pName = pName;
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
-  uVar1 = HashRaw((uchar *)param_1,(uint)lVar2,0);
+  } while (pName[lVar2] != '\0');
+  uVar1 = HashRaw((uchar *)pName,(uint)lVar2,0);
   this->m_nameHash = uVar1;
   return;
 }
@@ -55,70 +55,71 @@ void __thiscall tg::Task::SetName(Task *this,char *param_1)
 
 // 143834250  ClearColour  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:33)
 
-void __thiscall tg::Task::ClearColour(Task *this,float *param_1)
+void __thiscall tg::Task::ClearColour(Task *this,float *pData)
 
 {
-  this->m_pClearColour = param_1;
+  this->m_pClearColour = pData;
   return;
 }
 
 
 // 143834260  ClearDepth  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:38)
 
-void __thiscall tg::Task::ClearDepth(Task *this,float *param_1)
+void __thiscall tg::Task::ClearDepth(Task *this,float *pData)
 
 {
-  this->m_pClearDepth = param_1;
+  this->m_pClearDepth = pData;
   return;
 }
 
 
 // 143835290  SetOrderHint  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:43)
 
-void __thiscall tg::Task::SetOrderHint(Task *this,int param_1)
+void __thiscall tg::Task::SetOrderHint(Task *this,int hint)
 
 {
-  this->m_orderHint = param_1;
+  this->m_orderHint = hint;
   return;
 }
 
 
 // 1438352C0  SetUserData  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:48)
 
-void __thiscall tg::Task::SetUserData(Task *this,uint *param_1,uint param_2)
+void __thiscall tg::Task::SetUserData(Task *this,uint *pUserData,uint userDataCount)
 
 {
-  this->m_pUserData = param_1;
-  this->m_userDataCount = param_2;
+  this->m_pUserData = pUserData;
+  this->m_userDataCount = userDataCount;
   return;
 }
 
 
 // 1438352A0  SetSystemData  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:54)
 
-void __thiscall tg::Task::SetSystemData(Task *this,uint *param_1,uint param_2)
+void __thiscall tg::Task::SetSystemData(Task *this,uint *pSystemData,uint systemDataCount)
 
 {
-  this->m_pSystemData = param_1;
-  this->m_systemDataCount = param_2;
+  this->m_pSystemData = pSystemData;
+  this->m_systemDataCount = systemDataCount;
   return;
 }
 
 
 // 143835220  SetCondition  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:60)
 
-void __thiscall tg::Task::SetCondition(Task *this,eCondition param_1,uint param_2)
+void __thiscall tg::Task::SetCondition(Task *this,eCondition conditionType,uint conditionIndex)
 
 {
-  this->m_conditionIndex = param_2;
-  this->m_conditionType = param_1;
+  this->m_conditionIndex = conditionIndex;
+  this->m_conditionType = conditionType;
   return;
 }
 
 
 // 1438348B0  HasOutputResource  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:66)
 
-bool __thiscall tg::Task::HasOutputResource(Task *this,uint param_1,uint *param_2,uint *param_3)
+bool __thiscall
+tg::Task::HasOutputResource(Task *this,uint nameHash,uint *pOutHashes,uint *outHashCount)
 
 {
   ResourceAttachment *pRVar1;
@@ -129,14 +130,14 @@ bool __thiscall tg::Task::HasOutputResource(Task *this,uint param_1,uint *param_
   if (this->m_attachmentCount != 0) {
     pRVar1 = this->m_attachments;
     do {
-      if ((pRVar1[uVar3].nameHashOutput == param_1) && (pRVar1[uVar3].state == eResourceState_Write)
-         ) {
+      if ((pRVar1[uVar3].nameHashOutput == nameHash) &&
+         (pRVar1[uVar3].state == eResourceState_Write)) {
         return true;
       }
-      if ((pRVar1[uVar3].nameHashInput == param_1) && (pRVar1[uVar3].state == eResourceState_Write))
-      {
-        param_2[*param_3] = pRVar1[uVar3].nameHashOutput;
-        *param_3 = *param_3 + 1;
+      if ((pRVar1[uVar3].nameHashInput == nameHash) && (pRVar1[uVar3].state == eResourceState_Write)
+         ) {
+        pOutHashes[*outHashCount] = pRVar1[uVar3].nameHashOutput;
+        *outHashCount = *outHashCount + 1;
         return true;
       }
       uVar2 = (int)uVar3 + 1;
@@ -151,8 +152,8 @@ bool __thiscall tg::Task::HasOutputResource(Task *this,uint param_1,uint *param_
 
 void __thiscall
 tg::Task::AddColourSurface
-          (Task *this,DebugLogs *param_1,char *param_2,uchar param_3,uchar param_4,uchar param_5,
-          uchar param_6,uint param_7,void *param_8,char *param_9)
+          (Task *this,DebugLogs *logs,char *pName,uchar arrayIndex,uchar levelIndex,
+          uchar segmentIndex,uchar temporalIndex,uint flags,void *pData,char *pOutputName)
 
 {
   uint uVar1;
@@ -162,7 +163,7 @@ tg::Task::AddColourSurface
   longlong lVar5;
   
   if ((this->m_inputTypeFlags & 0x100) != 0) {
-    DebugLog::Print((DebugLog *)&param_1->error,
+    DebugLog::Print((DebugLog *)&logs->error,
                     "ERROR: Cannot add input resource \'%s\' to task \'%s\'. Task already has a RenderTexture input!\n"
                    );
     return;
@@ -172,37 +173,37 @@ tg::Task::AddColourSurface
   lVar4 = -1;
   this->m_attachmentCount = uVar1 + 1;
   this->m_attachments[uVar1].pDesc = (ResourceDesc *)0x0;
-  this->m_attachments[uVar1].pNameInput = param_2;
+  this->m_attachments[uVar1].pNameInput = pName;
   do {
     lVar4 = lVar4 + 1;
-  } while (param_2[lVar4] != '\0');
-  uVar2 = HashRaw((uchar *)param_2,(uint)lVar4,0);
+  } while (pName[lVar4] != '\0');
+  uVar2 = HashRaw((uchar *)pName,(uint)lVar4,0);
   this->m_attachments[uVar1].nameHashInput = uVar2;
-  if (param_9 != (char *)0x0) {
-    param_2 = param_9;
+  if (pOutputName != (char *)0x0) {
+    pName = pOutputName;
   }
-  this->m_attachments[uVar1].pNameOutput = param_2;
-  if (param_9 == (char *)0x0) {
+  this->m_attachments[uVar1].pNameOutput = pName;
+  if (pOutputName == (char *)0x0) {
     pRVar3 = this->m_attachments;
     uVar2 = pRVar3[uVar1].nameHashInput;
   }
   else {
     do {
       lVar5 = lVar5 + 1;
-    } while (param_9[lVar5] != '\0');
-    uVar2 = HashRaw((uchar *)param_9,(uint)lVar5,0);
+    } while (pOutputName[lVar5] != '\0');
+    uVar2 = HashRaw((uchar *)pOutputName,(uint)lVar5,0);
     pRVar3 = this->m_attachments;
   }
   pRVar3[uVar1].nameHashOutput = uVar2;
   this->m_attachments[uVar1].type = eResourceType_ColorTarget;
   this->m_attachments[uVar1].state = eResourceState_Write;
   this->m_attachments[uVar1].access = 0x40;
-  this->m_attachments[uVar1].arrayIndex = param_3;
-  this->m_attachments[uVar1].levelIndex = param_4;
-  this->m_attachments[uVar1].segmentIndex = param_5;
-  this->m_attachments[uVar1].temporalIndex = param_6;
-  this->m_attachments[uVar1].flags = param_7;
-  this->m_attachments[uVar1].pData = param_8;
+  this->m_attachments[uVar1].arrayIndex = arrayIndex;
+  this->m_attachments[uVar1].levelIndex = levelIndex;
+  this->m_attachments[uVar1].segmentIndex = segmentIndex;
+  this->m_attachments[uVar1].temporalIndex = temporalIndex;
+  this->m_attachments[uVar1].flags = flags;
+  this->m_attachments[uVar1].pData = pData;
   this->m_attachments[uVar1].globalLogicalIndex[0] = 0xffffffff;
   this->m_attachments[uVar1].globalLogicalIndex[1] = 0xffffffff;
   pRVar3 = this->m_attachments;
@@ -215,8 +216,8 @@ tg::Task::AddColourSurface
   this->m_inputTypeFlags = this->m_inputTypeFlags | 0x20;
   this->m_writeHash =
        this->m_writeHash +
-       (uint)param_4 * 0x100 + (uint)param_5 * 0x10000 + (uint)param_6 * 0x1000000 + uVar1 + 0x408 +
-       (uint)param_3;
+       (uint)levelIndex * 0x100 + (uint)segmentIndex * 0x10000 + (uint)temporalIndex * 0x1000000 +
+       uVar1 + 0x408 + (uint)arrayIndex;
   this->m_outputTypeFlags = this->m_outputTypeFlags | 0x20;
   return;
 }
@@ -226,12 +227,12 @@ tg::Task::AddColourSurface
 
 void __thiscall
 tg::Task::AddDepthSurface
-          (Task *this,DebugLogs *param_1,char *param_2,bool param_3,uint param_4,void *param_5,
-          char *param_6)
+          (Task *this,DebugLogs *logs,char *pName,bool readOnly,uint flags,void *pData,
+          char *pOutputName)
 
 {
-  AddAttachment(this,param_1,param_2,param_6,eResourceType_DepthTarget,
-                (uint)param_3 * 8 + eResourceState_Write,0,0xff,0xff,0xff,0xff,param_4,param_5);
+  AddAttachment(this,logs,pName,pOutputName,eResourceType_DepthTarget,
+                (uint)readOnly * 8 + eResourceState_Write,0,0xff,0xff,0xff,0xff,flags,pData);
   return;
 }
 
@@ -240,8 +241,8 @@ tg::Task::AddDepthSurface
 
 void __thiscall
 tg::Task::AddInputTexture
-          (Task *this,DebugLogs *param_1,char *param_2,uint param_3,uchar param_4,uchar param_5,
-          uchar param_6,uchar param_7)
+          (Task *this,DebugLogs *logs,char *pName,uint access,uchar arrayIndex,uchar levelIndex,
+          uchar segmentIndex,uchar temporalIndex)
 
 {
   uint uVar1;
@@ -252,42 +253,42 @@ tg::Task::AddInputTexture
   this->m_attachmentCount = uVar1 + 1;
   lVar3 = -1;
   this->m_attachments[uVar1].pDesc = (ResourceDesc *)0x0;
-  this->m_attachments[uVar1].pNameInput = param_2;
+  this->m_attachments[uVar1].pNameInput = pName;
   do {
     lVar3 = lVar3 + 1;
-  } while (param_2[lVar3] != '\0');
-  uVar2 = HashRaw((uchar *)param_2,(uint)lVar3,0);
+  } while (pName[lVar3] != '\0');
+  uVar2 = HashRaw((uchar *)pName,(uint)lVar3,0);
   this->m_attachments[uVar1].nameHashInput = uVar2;
-  this->m_attachments[uVar1].pNameOutput = param_2;
+  this->m_attachments[uVar1].pNameOutput = pName;
   this->m_attachments[uVar1].nameHashOutput = this->m_attachments[uVar1].nameHashInput;
   this->m_attachments[uVar1].type = eResourceType_Texture;
   this->m_attachments[uVar1].state = eResourceState_ReadOnly;
-  if ((param_3 & 0x1ff) == 0) {
+  if ((access & 0x1ff) == 0) {
     if ((this->m_flags >> 8 & 1) == 0) {
       if ((this->m_flags >> 9 & 1) == 0) {
-        param_3 = param_3 | 0x20;
+        access = access | 0x20;
       }
       else {
-        param_3 = param_3 | 0x80;
+        access = access | 0x80;
       }
     }
     else {
-      param_3 = param_3 | 0x100;
+      access = access | 0x100;
     }
   }
-  this->m_attachments[uVar1].access = param_3;
-  this->m_attachments[uVar1].arrayIndex = param_4;
-  this->m_attachments[uVar1].levelIndex = param_5;
-  this->m_attachments[uVar1].segmentIndex = param_6;
-  this->m_attachments[uVar1].temporalIndex = param_7;
+  this->m_attachments[uVar1].access = access;
+  this->m_attachments[uVar1].arrayIndex = arrayIndex;
+  this->m_attachments[uVar1].levelIndex = levelIndex;
+  this->m_attachments[uVar1].segmentIndex = segmentIndex;
+  this->m_attachments[uVar1].temporalIndex = temporalIndex;
   this->m_attachments[uVar1].flags = 0;
   this->m_attachments[uVar1].pData = (void *)0x0;
   this->m_attachments[uVar1].globalLogicalIndex[0] = 0xffffffff;
   this->m_attachments[uVar1].globalLogicalIndex[1] = 0xffffffff;
   this->m_readHash =
        this->m_readHash +
-       (uint)param_5 * 0x100 + (uint)param_6 * 0x10000 + (uint)param_7 * 0x1000000 +
-       this->m_attachments[uVar1].nameHashInput + 0x1010 + (uint)param_4;
+       (uint)levelIndex * 0x100 + (uint)segmentIndex * 0x10000 + (uint)temporalIndex * 0x1000000 +
+       this->m_attachments[uVar1].nameHashInput + 0x1010 + (uint)arrayIndex;
   this->m_inputTypeFlags = this->m_inputTypeFlags | 0x80;
   return;
 }
@@ -297,117 +298,117 @@ tg::Task::AddInputTexture
 
 uint __thiscall
 tg::Task::AddAttachment
-          (Task *this,DebugLogs *param_1,char *param_2,char *param_3,eResourceType param_4,
-          eResourceState param_5,uint param_6,uchar param_7,uchar param_8,uchar param_9,
-          uchar param_10,uint param_11,void *param_12)
+          (Task *this,DebugLogs *logs,char *pInputName,char *pOutputName,eResourceType type,
+          eResourceState state,uint access,uchar arrayIndex,uchar levelIndex,uchar segmentIndex,
+          uchar temporalIndex,uint flags,void *pData)
 
 {
   uint uVar1;
   uint uVar2;
   float *pfVar3;
   ResourceAttachment *pRVar4;
-  char *pcVar5;
+  char *format;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  int iVar8;
+  int iVar7;
   
   uVar1 = this->m_inputTypeFlags;
-  if ((param_4 == eResourceType_RenderTexture) && ((uVar1 & 0x60) != 0)) {
-    pcVar5 = 
+  if ((type == eResourceType_RenderTexture) && ((uVar1 & 0x60) != 0)) {
+    format = 
     "ERROR: Cannot add input RenderTexture \'%s\' to task \'%s\'. RenderTexture is mutually exclusive with color/depth targets!\n"
     ;
 LAB_1438337b1:
-    DebugLog::Print((DebugLog *)&param_1->error,pcVar5);
+    DebugLog::Print((DebugLog *)&logs->error,format);
     return 0xffffffff;
   }
-  if (((param_4 & eResourceUsage_Surface) != eResourceType_Unknown) && ((uVar1 >> 8 & 1) != 0)) {
-    pcVar5 = 
+  if (((type & eResourceUsage_Surface) != eResourceType_Unknown) && ((uVar1 >> 8 & 1) != 0)) {
+    format = 
     "ERROR: Cannot add input resource \'%s\' to task \'%s\'. Task already has a RenderTexture input!\n"
     ;
     goto LAB_1438337b1;
   }
-  if ((param_4 == eResourceType_DepthTarget) && ((uVar1 & 0x40) != 0)) {
-    pcVar5 = 
+  if ((type == eResourceType_DepthTarget) && ((uVar1 & 0x40) != 0)) {
+    format = 
     "ERROR: Cannot add depth target \'%s\' to task \'%s\'. Task already has a depth target!\n";
     goto LAB_1438337b1;
   }
-  lVar7 = -1;
   lVar6 = -1;
+  lVar5 = -1;
   uVar1 = this->m_attachmentCount;
   this->m_attachmentCount = uVar1 + 1;
   this->m_attachments[uVar1].pDesc = (ResourceDesc *)0x0;
-  this->m_attachments[uVar1].pNameInput = param_2;
+  this->m_attachments[uVar1].pNameInput = pInputName;
   do {
-    lVar6 = lVar6 + 1;
-  } while (param_2[lVar6] != '\0');
-  uVar2 = HashRaw((uchar *)param_2,(uint)lVar6,0);
-  if (param_3 != (char *)0x0) {
-    param_2 = param_3;
+    lVar5 = lVar5 + 1;
+  } while (pInputName[lVar5] != '\0');
+  uVar2 = HashRaw((uchar *)pInputName,(uint)lVar5,0);
+  if (pOutputName != (char *)0x0) {
+    pInputName = pOutputName;
   }
   this->m_attachments[uVar1].nameHashInput = uVar2;
-  this->m_attachments[uVar1].pNameOutput = param_2;
-  if (param_3 == (char *)0x0) {
+  this->m_attachments[uVar1].pNameOutput = pInputName;
+  if (pOutputName == (char *)0x0) {
     pRVar4 = this->m_attachments;
     uVar2 = pRVar4[uVar1].nameHashInput;
   }
   else {
     do {
-      lVar7 = lVar7 + 1;
-    } while (param_3[lVar7] != '\0');
-    uVar2 = HashRaw((uchar *)param_3,(uint)lVar7,0);
+      lVar6 = lVar6 + 1;
+    } while (pOutputName[lVar6] != '\0');
+    uVar2 = HashRaw((uchar *)pOutputName,(uint)lVar6,0);
     pRVar4 = this->m_attachments;
   }
   pRVar4[uVar1].nameHashOutput = uVar2;
-  this->m_attachments[uVar1].type = param_4;
-  this->m_attachments[uVar1].state = param_5;
-  if ((param_6 & 0x1ff) == 0) {
-    if ((param_4 - eResourceType_ColorTarget & 0xffffffdf) == 0) {
+  this->m_attachments[uVar1].type = type;
+  this->m_attachments[uVar1].state = state;
+  if ((access & 0x1ff) == 0) {
+    if ((type - eResourceType_ColorTarget & 0xffffffdf) == 0) {
 LAB_1438338dc:
-      param_6 = param_6 | 0x40;
+      access = access | 0x40;
     }
-    else if (param_4 == eResourceType_RenderTexture) {
-      if (param_5 == eResourceState_ReadOnly) {
-        param_6 = param_6 | 0x20;
+    else if (type == eResourceType_RenderTexture) {
+      if (state == eResourceState_ReadOnly) {
+        access = access | 0x20;
       }
-      else if (param_5 == eResourceState_Write) goto LAB_1438338dc;
+      else if (state == eResourceState_Write) goto LAB_1438338dc;
     }
-    else if ((param_4 == eResourceType_Texture) || (param_4 == eResourceType_Buffer)) {
+    else if ((type == eResourceType_Texture) || (type == eResourceType_Buffer)) {
       if ((this->m_flags >> 8 & 1) == 0) {
         if ((this->m_flags >> 9 & 1) == 0) {
-          if (param_5 == eResourceState_ReadOnly) {
-            param_6 = param_6 | 0x20;
+          if (state == eResourceState_ReadOnly) {
+            access = access | 0x20;
           }
-          else if (param_5 == eResourceState_Write) {
-            param_6 = param_6 | 0x100;
+          else if (state == eResourceState_Write) {
+            access = access | 0x100;
           }
         }
         else {
-          param_6 = param_6 | 0x80;
+          access = access | 0x80;
         }
       }
       else {
-        param_6 = param_6 | 0x100;
+        access = access | 0x100;
       }
     }
   }
-  this->m_attachments[uVar1].access = param_6;
-  this->m_attachments[uVar1].arrayIndex = param_7;
-  this->m_attachments[uVar1].levelIndex = param_8;
-  this->m_attachments[uVar1].segmentIndex = param_9;
-  this->m_attachments[uVar1].temporalIndex = param_10;
-  this->m_attachments[uVar1].flags = param_11;
-  this->m_attachments[uVar1].pData = param_12;
+  this->m_attachments[uVar1].access = access;
+  this->m_attachments[uVar1].arrayIndex = arrayIndex;
+  this->m_attachments[uVar1].levelIndex = levelIndex;
+  this->m_attachments[uVar1].segmentIndex = segmentIndex;
+  this->m_attachments[uVar1].temporalIndex = temporalIndex;
+  this->m_attachments[uVar1].flags = flags;
+  this->m_attachments[uVar1].pData = pData;
   this->m_attachments[uVar1].globalLogicalIndex[0] = 0xffffffff;
   this->m_attachments[uVar1].globalLogicalIndex[1] = 0xffffffff;
   pRVar4 = this->m_attachments;
   if (pRVar4[uVar1].pData == (void *)0x0) {
-    if (param_4 == eResourceType_ColorTarget) {
+    if (type == eResourceType_ColorTarget) {
       if (this->m_pClearColour == (float *)0x0) goto LAB_143833a3c;
       pRVar4[uVar1].flags = pRVar4[uVar1].flags | 2;
       pfVar3 = this->m_pClearColour;
     }
     else {
-      if ((param_4 != eResourceType_DepthTarget) || (this->m_pClearDepth == (float *)0x0))
+      if ((type != eResourceType_DepthTarget) || (this->m_pClearDepth == (float *)0x0))
       goto LAB_143833a3c;
       pRVar4[uVar1].flags = pRVar4[uVar1].flags | 2;
       pfVar3 = this->m_pClearDepth;
@@ -415,19 +416,19 @@ LAB_1438338dc:
     this->m_attachments[uVar1].pData = pfVar3;
   }
 LAB_143833a3c:
-  iVar8 = (uint)param_7 +
-          param_4 * 0x20 + param_5 +
-          (uint)param_8 * 0x100 + (uint)param_9 * 0x10000 + (uint)param_10 * 0x1000000 +
-          this->m_attachments[uVar1].nameHashInput;
-  if (param_5 == eResourceState_ReadOnly) {
-    this->m_readHash = this->m_readHash + iVar8;
+  iVar7 = (uint)arrayIndex +
+          type * 0x20 + state +
+          (uint)levelIndex * 0x100 + (uint)segmentIndex * 0x10000 + (uint)temporalIndex * 0x1000000
+          + this->m_attachments[uVar1].nameHashInput;
+  if (state == eResourceState_ReadOnly) {
+    this->m_readHash = this->m_readHash + iVar7;
   }
   else {
-    this->m_writeHash = this->m_writeHash + iVar8;
+    this->m_writeHash = this->m_writeHash + iVar7;
   }
-  this->m_inputTypeFlags = this->m_inputTypeFlags | param_4;
-  if (param_5 == eResourceState_Write) {
-    this->m_outputTypeFlags = this->m_outputTypeFlags | param_4;
+  this->m_inputTypeFlags = this->m_inputTypeFlags | type;
+  if (state == eResourceState_Write) {
+    this->m_outputTypeFlags = this->m_outputTypeFlags | type;
   }
   return uVar1;
 }
@@ -435,7 +436,7 @@ LAB_143833a3c:
 
 // 143834660  CreateResource  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:201)
 
-void __thiscall tg::Task::CreateResource(Task *this,char *param_1,ResourceDesc *param_2)
+void __thiscall tg::Task::CreateResource(Task *this,char *pName,ResourceDesc *desc)
 
 {
   ResourceDesc *pRVar1;
@@ -461,8 +462,8 @@ void __thiscall tg::Task::CreateResource(Task *this,char *param_1,ResourceDesc *
   bVar9 = false;
   do {
     lVar17 = lVar17 + 1;
-  } while (param_1[lVar17] != '\0');
-  uVar15 = HashRaw((uchar *)param_1,(uint)lVar17,0);
+  } while (pName[lVar17] != '\0');
+  uVar15 = HashRaw((uchar *)pName,(uint)lVar17,0);
   uVar18 = 0;
   if (this->m_attachmentCount != 0) {
     do {
@@ -475,34 +476,34 @@ void __thiscall tg::Task::CreateResource(Task *this,char *param_1,ResourceDesc *
           *puVar2 = *puVar2 | 8;
         }
         else {
-          uVar10 = param_2->resourceFlags;
-          SVar4 = param_2->size;
-          uVar11 = param_2->depth;
-          uVar12 = param_2->arraySize;
-          uVar13 = param_2->levels;
-          uVar14 = param_2->count;
+          uVar10 = desc->resourceFlags;
+          SVar4 = desc->size;
+          uVar11 = desc->depth;
+          uVar12 = desc->arraySize;
+          uVar13 = desc->levels;
+          uVar14 = desc->count;
           bVar9 = true;
           pRVar1 = pRVar3 + uVar16;
-          pRVar1->type = param_2->type;
+          pRVar1->type = desc->type;
           pRVar1->resourceFlags = uVar10;
           pRVar1->size = SVar4;
           pRVar1->depth = uVar11;
           pRVar1->arraySize = uVar12;
           pRVar1->levels = uVar13;
           pRVar1->count = uVar14;
-          uVar10 = param_2->textureFormat;
-          uVar6 = *(undefined8 *)&param_2->multisample;
-          uVar7 = *(undefined8 *)&param_2->conditionType;
-          pfVar8 = param_2->pClear;
+          uVar10 = desc->textureFormat;
+          uVar6 = *(undefined8 *)&desc->multisample;
+          uVar7 = *(undefined8 *)&desc->conditionType;
+          pfVar8 = desc->pClear;
           pRVar1 = pRVar3 + uVar16;
           puVar2 = &pRVar1->surfaceFormat;
-          pRVar1->surfaceFormat = param_2->surfaceFormat;
+          pRVar1->surfaceFormat = desc->surfaceFormat;
           pRVar1->textureFormat = uVar10;
           *(undefined8 *)(puVar2 + 2) = uVar6;
           *(undefined8 *)(puVar2 + 4) = uVar7;
           *(float **)(puVar2 + 6) = pfVar8;
-          pSVar5 = param_2->pDynamicSizes;
-          pRVar3[uVar16].pResource = param_2->pResource;
+          pSVar5 = desc->pDynamicSizes;
+          pRVar3[uVar16].pResource = desc->pResource;
           (&pRVar3[uVar16].pResource)[1] = pSVar5;
           this->m_attachments[uVar18].pDesc = this->m_descs + this->m_descCount;
           puVar2 = &this->m_attachments[uVar18].flags;
@@ -522,7 +523,7 @@ void __thiscall tg::Task::CreateResource(Task *this,char *param_1,ResourceDesc *
 
 // 1438345A0  CreateResource  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:226)
 
-void __thiscall tg::Task::CreateResource(Task *this,uint param_1,ResourceDesc *param_2)
+void __thiscall tg::Task::CreateResource(Task *this,uint index,ResourceDesc *desc)
 
 {
   ResourceDesc *pRVar1;
@@ -541,37 +542,37 @@ void __thiscall tg::Task::CreateResource(Task *this,uint param_1,ResourceDesc *p
   uint uVar14;
   
   uVar3 = this->m_descCount;
-  uVar10 = param_2->resourceFlags;
-  SVar6 = param_2->size;
-  uVar11 = param_2->depth;
-  uVar12 = param_2->arraySize;
-  uVar13 = param_2->levels;
-  uVar14 = param_2->count;
+  uVar10 = desc->resourceFlags;
+  SVar6 = desc->size;
+  uVar11 = desc->depth;
+  uVar12 = desc->arraySize;
+  uVar13 = desc->levels;
+  uVar14 = desc->count;
   pRVar4 = this->m_descs;
   pRVar1 = pRVar4 + uVar3;
-  pRVar1->type = param_2->type;
+  pRVar1->type = desc->type;
   pRVar1->resourceFlags = uVar10;
   pRVar1->size = SVar6;
   pRVar1->depth = uVar11;
   pRVar1->arraySize = uVar12;
   pRVar1->levels = uVar13;
   pRVar1->count = uVar14;
-  uVar10 = param_2->textureFormat;
-  uVar7 = *(undefined8 *)&param_2->multisample;
-  uVar8 = *(undefined8 *)&param_2->conditionType;
-  pfVar9 = param_2->pClear;
+  uVar10 = desc->textureFormat;
+  uVar7 = *(undefined8 *)&desc->multisample;
+  uVar8 = *(undefined8 *)&desc->conditionType;
+  pfVar9 = desc->pClear;
   pRVar1 = pRVar4 + uVar3;
   puVar2 = &pRVar1->surfaceFormat;
-  pRVar1->surfaceFormat = param_2->surfaceFormat;
+  pRVar1->surfaceFormat = desc->surfaceFormat;
   pRVar1->textureFormat = uVar10;
   *(undefined8 *)(puVar2 + 2) = uVar7;
   *(undefined8 *)(puVar2 + 4) = uVar8;
   *(float **)(puVar2 + 6) = pfVar9;
-  pSVar5 = param_2->pDynamicSizes;
-  pRVar4[uVar3].pResource = param_2->pResource;
+  pSVar5 = desc->pDynamicSizes;
+  pRVar4[uVar3].pResource = desc->pResource;
   (&pRVar4[uVar3].pResource)[1] = pSVar5;
-  this->m_attachments[param_1].pDesc = this->m_descs + this->m_descCount;
-  puVar2 = &this->m_attachments[param_1].flags;
+  this->m_attachments[index].pDesc = this->m_descs + this->m_descCount;
+  puVar2 = &this->m_attachments[index].flags;
   *puVar2 = *puVar2 | 8;
   this->m_descs[this->m_descCount].pResource = (void *)0x0;
   this->m_descCount = this->m_descCount + 1;
@@ -583,8 +584,8 @@ void __thiscall tg::Task::CreateResource(Task *this,uint param_1,ResourceDesc *p
 
 void __thiscall
 tg::Task::CreateOutputResource
-          (Task *this,DebugLogs *param_1,char *param_2,eResourceType param_3,eResourceState param_4,
-          uint param_5,uint param_6,ResourceDesc *param_7)
+          (Task *this,DebugLogs *logs,char *pName,eResourceType type,eResourceState state,
+          uint access,uint flags,ResourceDesc *pDesc)
 
 {
   ResourceDesc *pRVar1;
@@ -604,31 +605,31 @@ tg::Task::CreateOutputResource
   void *local_18;
   Size *pSStack_10;
   
-  uVar6 = AddAttachment(this,param_1,param_2,(char *)0x0,param_3,param_4,param_5,0xff,0xff,0xff,0xff
-                        ,param_6,(void *)0x0);
+  uVar6 = AddAttachment(this,logs,pName,(char *)0x0,type,state,access,0xff,0xff,0xff,0xff,flags,
+                        (void *)0x0);
   memset(&local_58,0,0x50);
-  if (param_7 != (ResourceDesc *)0x0) {
-    uVar5 = param_7->resourceFlags;
-    SStack_50 = param_7->size;
-    uStack_48._0_4_ = param_7->depth;
-    uStack_48._4_4_ = param_7->arraySize;
-    uStack_40._0_4_ = param_7->levels;
-    uStack_40._4_4_ = param_7->count;
-    local_38._0_4_ = param_7->surfaceFormat;
-    local_38._4_4_ = param_7->textureFormat;
-    uStack_30._0_4_ = param_7->multisample;
-    uStack_30._4_4_ = param_7->displayFlags;
-    uStack_28._0_4_ = param_7->conditionType;
-    uStack_28._4_4_ = param_7->conditionFlag;
-    pfStack_20 = param_7->pClear;
-    local_18 = param_7->pResource;
-    pSStack_10 = param_7->pDynamicSizes;
+  if (pDesc != (ResourceDesc *)0x0) {
+    uVar5 = pDesc->resourceFlags;
+    SStack_50 = pDesc->size;
+    uStack_48._0_4_ = pDesc->depth;
+    uStack_48._4_4_ = pDesc->arraySize;
+    uStack_40._0_4_ = pDesc->levels;
+    uStack_40._4_4_ = pDesc->count;
+    local_38._0_4_ = pDesc->surfaceFormat;
+    local_38._4_4_ = pDesc->textureFormat;
+    uStack_30._0_4_ = pDesc->multisample;
+    uStack_30._4_4_ = pDesc->displayFlags;
+    uStack_28._0_4_ = pDesc->conditionType;
+    uStack_28._4_4_ = pDesc->conditionFlag;
+    pfStack_20 = pDesc->pClear;
+    local_18 = pDesc->pResource;
+    pSStack_10 = pDesc->pDynamicSizes;
     local_58._4_4_ = uVar5;
   }
   uVar3 = this->m_descCount;
   pRVar4 = this->m_descs;
   pRVar1 = pRVar4 + uVar3;
-  pRVar1->type = param_3;
+  pRVar1->type = type;
   pRVar1->resourceFlags = local_58._4_4_;
   pRVar1->size = SStack_50;
   pRVar1->depth = (undefined4)uStack_48;
@@ -655,8 +656,7 @@ tg::Task::CreateOutputResource
 
 // 143834DD0  SetAttachmentResource  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:246)
 
-ResourceDesc * __thiscall
-tg::Task::SetAttachmentResource(Task *this,uint param_1,ResourceDesc *param_2)
+ResourceDesc * __thiscall tg::Task::SetAttachmentResource(Task *this,uint index,ResourceDesc *desc)
 
 {
   ResourceDesc *pRVar1;
@@ -674,39 +674,39 @@ tg::Task::SetAttachmentResource(Task *this,uint param_1,ResourceDesc *param_2)
   uint uVar13;
   uint uVar14;
   
-  if (param_1 < this->m_attachmentCount) {
+  if (index < this->m_attachmentCount) {
     uVar3 = this->m_descCount;
-    uVar10 = param_2->resourceFlags;
-    SVar6 = param_2->size;
-    uVar11 = param_2->depth;
-    uVar12 = param_2->arraySize;
-    uVar13 = param_2->levels;
-    uVar14 = param_2->count;
+    uVar10 = desc->resourceFlags;
+    SVar6 = desc->size;
+    uVar11 = desc->depth;
+    uVar12 = desc->arraySize;
+    uVar13 = desc->levels;
+    uVar14 = desc->count;
     pRVar4 = this->m_descs;
     pRVar1 = pRVar4 + uVar3;
-    pRVar1->type = param_2->type;
+    pRVar1->type = desc->type;
     pRVar1->resourceFlags = uVar10;
     pRVar1->size = SVar6;
     pRVar1->depth = uVar11;
     pRVar1->arraySize = uVar12;
     pRVar1->levels = uVar13;
     pRVar1->count = uVar14;
-    uVar10 = param_2->textureFormat;
-    uVar7 = *(undefined8 *)&param_2->multisample;
-    uVar8 = *(undefined8 *)&param_2->conditionType;
-    pfVar9 = param_2->pClear;
+    uVar10 = desc->textureFormat;
+    uVar7 = *(undefined8 *)&desc->multisample;
+    uVar8 = *(undefined8 *)&desc->conditionType;
+    pfVar9 = desc->pClear;
     pRVar1 = pRVar4 + uVar3;
     puVar2 = &pRVar1->surfaceFormat;
-    pRVar1->surfaceFormat = param_2->surfaceFormat;
+    pRVar1->surfaceFormat = desc->surfaceFormat;
     pRVar1->textureFormat = uVar10;
     *(undefined8 *)(puVar2 + 2) = uVar7;
     *(undefined8 *)(puVar2 + 4) = uVar8;
     *(float **)(puVar2 + 6) = pfVar9;
-    pSVar5 = param_2->pDynamicSizes;
-    pRVar4[uVar3].pResource = param_2->pResource;
+    pSVar5 = desc->pDynamicSizes;
+    pRVar4[uVar3].pResource = desc->pResource;
     (&pRVar4[uVar3].pResource)[1] = pSVar5;
-    this->m_attachments[param_1].pDesc = this->m_descs + this->m_descCount;
-    this->m_attachments[param_1].flags = 8;
+    this->m_attachments[index].pDesc = this->m_descs + this->m_descCount;
+    this->m_attachments[index].flags = 8;
     uVar3 = this->m_descCount;
     this->m_descCount = uVar3 + 1;
     return this->m_descs + uVar3;
@@ -717,7 +717,7 @@ tg::Task::SetAttachmentResource(Task *this,uint param_1,ResourceDesc *param_2)
 
 // 143834860  GetAttachmentIndex  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:260)
 
-uint __thiscall tg::Task::GetAttachmentIndex(Task *this,ResourceAttachment *param_1)
+uint __thiscall tg::Task::GetAttachmentIndex(Task *this,ResourceAttachment *pResource)
 
 {
   uint uVar1;
@@ -725,7 +725,7 @@ uint __thiscall tg::Task::GetAttachmentIndex(Task *this,ResourceAttachment *para
   uVar1 = 0;
   if (this->m_attachmentCount != 0) {
     do {
-      if (this->m_attachments[uVar1].nameHashInput == param_1->nameHashOutput) {
+      if (this->m_attachments[uVar1].nameHashInput == pResource->nameHashOutput) {
         return uVar1;
       }
       uVar1 = uVar1 + 1;
@@ -737,7 +737,7 @@ uint __thiscall tg::Task::GetAttachmentIndex(Task *this,ResourceAttachment *para
 
 // 143834EA0  SetAttachments  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:271)
 
-bool __thiscall tg::Task::SetAttachments(Task *this,DebugLogs *param_1,Task *param_2)
+bool __thiscall tg::Task::SetAttachments(Task *this,DebugLogs *logs,Task *pTask)
 
 {
   ResourceAttachment *pRVar1;
@@ -758,10 +758,10 @@ bool __thiscall tg::Task::SetAttachments(Task *this,DebugLogs *param_1,Task *par
   pRVar12 = (ResourceAttachment *)0x0;
   local_res8 = 0;
   pRVar5 = pRVar12;
-  if (param_2->m_attachmentCount != 0) {
+  if (pTask->m_attachmentCount != 0) {
     do {
       bVar11 = 0;
-      pRVar5 = param_2->m_attachments + (longlong)pRVar5;
+      pRVar5 = pTask->m_attachments + (longlong)pRVar5;
       pRVar8 = pRVar12;
       bVar4 = 0;
       if (this->m_attachmentCount != 0) {
@@ -771,7 +771,7 @@ bool __thiscall tg::Task::SetAttachments(Task *this,DebugLogs *param_1,Task *par
           if (pRVar1[(longlong)pRVar8].nameHashInput == pRVar5->nameHashOutput) {
             if ((pRVar1[(longlong)pRVar8].type == eResourceType_Buffer) &&
                (pRVar5->pDesc->type != eResourceType_Buffer)) {
-              DebugLog::Print((DebugLog *)&param_1->error,
+              DebugLog::Print((DebugLog *)&logs->error,
                               "ERROR: Adding resource \'%s\' to task \'%s\', expected buffer but resource is not a buffer!\n"
                              );
             }
@@ -799,7 +799,7 @@ bool __thiscall tg::Task::SetAttachments(Task *this,DebugLogs *param_1,Task *par
                   else if (((pRVar2->size).v[0] != (pRVar3->size).v[0]) ||
                           ((pRVar2->size).v[1] != (pRVar3->size).v[1])) {
 LAB_143835051:
-                    DebugLog::Print((DebugLog *)&param_1->error,
+                    DebugLog::Print((DebugLog *)&logs->error,
                                     "ERROR: Adding surface \'%s\' to task \'%s\' but dimensions don\'t match existing surface \'%s\'!\n"
                                    );
                     goto LAB_1438350ca;
@@ -808,13 +808,13 @@ LAB_143835051:
               }
               if (((byte)(pRVar1[(longlong)pRVar8].levelIndex - 1) < 0xfe) &&
                  (pRVar5->pDesc->levels <= (uint)pRVar1[(longlong)pRVar8].levelIndex)) {
-                DebugLog::Print((DebugLog *)&param_1->error,
+                DebugLog::Print((DebugLog *)&logs->error,
                                 "ERROR: Adding resource \'%s\' to task \'%s\' but attachment mip index \'%d\' is greater than resource maximum of \'%d\'!\n"
                                );
               }
               else if (((byte)(pRVar1[(longlong)pRVar8].arrayIndex - 1) < 0xfe) &&
                       (pRVar5->pDesc->arraySize <= (uint)pRVar1[(longlong)pRVar8].arrayIndex)) {
-                DebugLog::Print((DebugLog *)&param_1->error,
+                DebugLog::Print((DebugLog *)&logs->error,
                                 "ERROR: Adding resource \'%s\' to task \'%s\' but attachment array index \'%d\' is greater than resource maximum of \'%d\'!\n"
                                );
               }
@@ -836,11 +836,11 @@ LAB_1438350ca:
       bVar10 = (bool)(bVar10 | bVar11);
       local_res8 = local_res8 + 1;
       pRVar5 = (ResourceAttachment *)(ulonglong)local_res8;
-    } while (local_res8 < param_2->m_attachmentCount);
+    } while (local_res8 < pTask->m_attachmentCount);
   }
   if (this->m_dependencyCount != 0) {
     do {
-      if (this->m_dependencies[(longlong)pRVar12] == param_2->m_taskIndex) {
+      if (this->m_dependencies[(longlong)pRVar12] == pTask->m_taskIndex) {
         this->m_dependencies[(longlong)pRVar12] = 0xffff;
         bVar10 = true;
       }
@@ -857,7 +857,7 @@ LAB_1438350ca:
 
 // 143834B20  SetAttachment  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:350)
 
-bool __thiscall tg::Task::SetAttachment(Task *this,DebugLogs *param_1,ResourceAttachment *param_2)
+bool __thiscall tg::Task::SetAttachment(Task *this,DebugLogs *logs,ResourceAttachment *pAttachment)
 
 {
   ResourceAttachment *pRVar1;
@@ -876,10 +876,10 @@ bool __thiscall tg::Task::SetAttachment(Task *this,DebugLogs *param_1,ResourceAt
     do {
       pRVar1 = this->m_attachments;
       bVar7 = bVar8;
-      if (pRVar1[uVar5].nameHashInput == param_2->nameHashOutput) {
+      if (pRVar1[uVar5].nameHashInput == pAttachment->nameHashOutput) {
         if ((pRVar1[uVar5].type == eResourceType_Buffer) &&
-           (param_2->pDesc->type != eResourceType_Buffer)) {
-          DebugLog::Print((DebugLog *)&param_1->error,
+           (pAttachment->pDesc->type != eResourceType_Buffer)) {
+          DebugLog::Print((DebugLog *)&logs->error,
                           "ERROR: Adding resource \'%s\' to task \'%s\', expected buffer but resource is not a buffer!\n"
                          );
         }
@@ -897,8 +897,8 @@ bool __thiscall tg::Task::SetAttachment(Task *this,DebugLogs *param_1,ResourceAt
             else {
               pRVar4 = pRVar1 + this->m_colourSurfaceIndices[0];
             }
-            pRVar2 = param_2->pDesc;
-            if ((param_2->type - eResourceType_ColorTarget & 0xffffffdf) == 0) {
+            pRVar2 = pAttachment->pDesc;
+            if ((pAttachment->type - eResourceType_ColorTarget & 0xffffffdf) == 0) {
               if ((((pRVar4 == (ResourceAttachment *)0x0) ||
                    (pRVar3 = pRVar4->pDesc, pRVar3 == (ResourceDesc *)0x0)) ||
                   (0x1ffffff < (pRVar3->size).v[0])) || (0x1ffffff < (pRVar3->size).v[1])) {
@@ -911,7 +911,7 @@ bool __thiscall tg::Task::SetAttachment(Task *this,DebugLogs *param_1,ResourceAt
               else if (((pRVar2->size).v[0] != (pRVar3->size).v[0]) ||
                       ((pRVar2->size).v[1] != (pRVar3->size).v[1])) {
 LAB_143834c9d:
-                DebugLog::Print((DebugLog *)&param_1->error,
+                DebugLog::Print((DebugLog *)&logs->error,
                                 "ERROR: Adding surface \'%s\' to task \'%s\' but dimensions don\'t match existing surface \'%s\'!\n"
                                );
                 goto LAB_143834d17;
@@ -919,14 +919,14 @@ LAB_143834c9d:
             }
           }
           if (((byte)(pRVar1[uVar5].levelIndex - 1) < 0xfe) &&
-             (param_2->pDesc->levels <= (uint)pRVar1[uVar5].levelIndex)) {
-            DebugLog::Print((DebugLog *)&param_1->error,
+             (pAttachment->pDesc->levels <= (uint)pRVar1[uVar5].levelIndex)) {
+            DebugLog::Print((DebugLog *)&logs->error,
                             "ERROR: Adding resource \'%s\' to task \'%s\' but attachment mip index \'%d\' is greater than resource maximum of \'%d\'!\n"
                            );
           }
           else if (((byte)(pRVar1[uVar5].arrayIndex - 1) < 0xfe) &&
-                  (param_2->pDesc->arraySize <= (uint)pRVar1[uVar5].arrayIndex)) {
-            DebugLog::Print((DebugLog *)&param_1->error,
+                  (pAttachment->pDesc->arraySize <= (uint)pRVar1[uVar5].arrayIndex)) {
+            DebugLog::Print((DebugLog *)&logs->error,
                             "ERROR: Adding resource \'%s\' to task \'%s\' but attachment array index \'%d\' is greater than resource maximum of \'%d\'!\n"
                            );
           }
@@ -934,7 +934,7 @@ LAB_143834c9d:
             pRVar1[uVar5].ref = pRVar1[uVar5].ref - 1;
             bVar7 = true;
             if (this->m_attachments[uVar5].ref == 0) {
-              this->m_attachments[uVar5].pDesc = param_2->pDesc;
+              this->m_attachments[uVar5].pDesc = pAttachment->pDesc;
             }
           }
         }
@@ -950,7 +950,7 @@ LAB_143834d17:
 
 // 143834A20  ResolveInputResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:378)
 
-bool __thiscall tg::Task::ResolveInputResources(Task *this,Task *param_1)
+bool __thiscall tg::Task::ResolveInputResources(Task *this,Task *pTask)
 
 {
   uint *puVar1;
@@ -965,11 +965,11 @@ bool __thiscall tg::Task::ResolveInputResources(Task *this,Task *param_1)
   
   bVar8 = false;
   uVar7 = 0;
-  if (param_1->m_attachmentCount != 0) {
+  if (pTask->m_attachmentCount != 0) {
     do {
       bVar9 = 0;
       uVar4 = 0;
-      pRVar3 = param_1->m_attachments;
+      pRVar3 = pTask->m_attachments;
       if (this->m_attachmentCount != 0) {
         do {
           if (this->m_attachments[uVar4].nameHashInput == pRVar3[uVar7].nameHashOutput) {
@@ -982,7 +982,7 @@ bool __thiscall tg::Task::ResolveInputResources(Task *this,Task *param_1)
       }
       bVar8 = (bool)(bVar8 | bVar9);
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->m_attachmentCount);
+    } while (uVar7 < pTask->m_attachmentCount);
   }
   uVar5 = (ulonglong)this->m_dependencyCount;
   if (this->m_dependencyCount != 0) {
@@ -990,7 +990,7 @@ bool __thiscall tg::Task::ResolveInputResources(Task *this,Task *param_1)
     do {
       uVar2 = *puVar6;
       puVar6 = puVar6 + 1;
-      bVar8 = (bool)(bVar8 | param_1->m_taskIndex == uVar2);
+      bVar8 = (bool)(bVar8 | pTask->m_taskIndex == uVar2);
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
@@ -1003,7 +1003,7 @@ bool __thiscall tg::Task::ResolveInputResources(Task *this,Task *param_1)
 
 // 1438349C0  ResolveInputResource  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:394)
 
-bool __thiscall tg::Task::ResolveInputResource(Task *this,ResourceAttachment *param_1)
+bool __thiscall tg::Task::ResolveInputResource(Task *this,ResourceAttachment *pResource)
 
 {
   uint *puVar1;
@@ -1014,7 +1014,7 @@ bool __thiscall tg::Task::ResolveInputResource(Task *this,ResourceAttachment *pa
   uVar2 = 0;
   if (this->m_attachmentCount != 0) {
     do {
-      if (this->m_attachments[uVar2].nameHashInput == param_1->nameHashOutput) {
+      if (this->m_attachments[uVar2].nameHashInput == pResource->nameHashOutput) {
         puVar1 = &this->m_attachments[uVar2].ref;
         *puVar1 = *puVar1 + 1;
         bVar3 = true;
@@ -1092,7 +1092,7 @@ void __thiscall tg::Task::ProcessAttachments(Task *this)
 
 void __thiscall
 tg::Task::UpdateAttachmentsAndDescs
-          (Task *this,Task **param_1,uint param_2,DebugLogs *param_3,DynamicSizeData *param_4)
+          (Task *this,Task **ppTasks,uint queueIndex,DebugLogs *logs,DynamicSizeData *dynamicSize)
 
 {
   uint *puVar1;
@@ -1122,7 +1122,7 @@ tg::Task::UpdateAttachmentsAndDescs
   
   local_48 = __security_cookie ^ (ulonglong)auStack_108;
   pRVar7 = (ResourceAttachment *)0x0;
-  this->m_queueIndex = param_2;
+  this->m_queueIndex = queueIndex;
   pRVar17 = pRVar7;
   if (this->m_attachmentCount != 0) {
     pRVar15 = pRVar7;
@@ -1143,9 +1143,9 @@ tg::Task::UpdateAttachmentsAndDescs
       if (((((uVar13 & 0xfe000000) != 0) || ((pRVar2[(longlong)pRVar7].size.v[1] & 0xfe000000) != 0)
            ) && (pRVar17->pDesc->pDynamicSizes != (Size *)0x0)) &&
          ((~(byte)(pRVar2[(longlong)pRVar7].resourceFlags >> 0xe) & 1) != 0)) {
-        pSVar16 = param_4->pSizes + param_4->count;
+        pSVar16 = dynamicSize->pSizes + dynamicSize->count;
         pRVar2[(longlong)pRVar7].pDynamicSizes = pSVar16;
-        param_4->count = param_4->count + param_4->stepCount;
+        dynamicSize->count = dynamicSize->count + dynamicSize->stepCount;
         uVar13 = pRVar2[(longlong)pRVar7].size.v[0];
       }
       if ((uVar13 & 0xfe000000) != 0) {
@@ -1172,7 +1172,7 @@ tg::Task::UpdateAttachmentsAndDescs
           uVar4 = uVar3;
         }
         pRVar2[(longlong)pRVar7].size.v[0] = uVar4;
-        if ((pSVar16 != (Size *)0x0) && (uVar11 = 0, param_4->stepCount != 0)) {
+        if ((pSVar16 != (Size *)0x0) && (uVar11 = 0, dynamicSize->stepCount != 0)) {
           do {
             uVar3 = pRVar17->pDesc->pDynamicSizes[uVar11].v[0];
             uVar4 = uVar3 >> (pRVar17->levelIndex & 0x1f);
@@ -1199,7 +1199,7 @@ tg::Task::UpdateAttachmentsAndDescs
             pSVar16[uVar11].v[0] = uVar3;
             uVar3 = (int)uVar11 + 1;
             uVar11 = (ulonglong)uVar3;
-          } while (uVar3 < param_4->stepCount);
+          } while (uVar3 < dynamicSize->stepCount);
         }
       }
       uVar13 = pRVar2[(longlong)pRVar7].size.v[1];
@@ -1227,7 +1227,7 @@ tg::Task::UpdateAttachmentsAndDescs
           uVar4 = uVar3;
         }
         pRVar2[(longlong)pRVar7].size.v[1] = uVar4;
-        if ((pSVar16 != (Size *)0x0) && (uVar11 = 0, param_4->stepCount != 0)) {
+        if ((pSVar16 != (Size *)0x0) && (uVar11 = 0, dynamicSize->stepCount != 0)) {
           do {
             uVar3 = *(uint *)((longlong)pRVar17->pDesc->pDynamicSizes + uVar11 * 8 + 4);
             uVar4 = uVar3 >> (pRVar17->levelIndex & 0x1f);
@@ -1254,7 +1254,7 @@ tg::Task::UpdateAttachmentsAndDescs
             *(uint *)((longlong)pSVar16 + uVar11 * 8 + 4) = uVar3;
             uVar3 = (int)uVar11 + 1;
             uVar11 = (ulonglong)uVar3;
-          } while (uVar3 < param_4->stepCount);
+          } while (uVar3 < dynamicSize->stepCount);
         }
       }
       uVar13 = pRVar2[(longlong)pRVar7].depth;
@@ -1329,7 +1329,7 @@ tg::Task::UpdateAttachmentsAndDescs
         uVar12 = uVar9 * (char)uVar13 + uVar12;
       }
       pRVar17->subresourceIndex = uVar12;
-      pRVar17->queueIndex = (uchar)param_2;
+      pRVar17->queueIndex = (uchar)queueIndex;
       uVar13 = (uint)uVar11;
       if (pRVar17->state == eResourceState_ReadOnly) {
         uVar10 = 0;
@@ -1362,12 +1362,12 @@ tg::Task::UpdateAttachmentsAndDescs
     } while (uVar13 < this->m_attachmentCount);
   }
   uVar11 = 0;
-  local_e8 = param_2;
-  local_d8 = param_3;
+  local_e8 = queueIndex;
+  local_d8 = logs;
   if (this->m_nextCount != 0) {
     do {
-      this_00 = param_1[this->m_next[uVar11]];
-      SetAttachments(this_00,param_3,this);
+      this_00 = ppTasks[this->m_next[uVar11]];
+      SetAttachments(this_00,logs,this);
       uVar13 = this_00->m_nextCount;
       uVar8 = 0;
       if (uVar13 != 0) {
@@ -1392,10 +1392,10 @@ tg::Task::UpdateAttachmentsAndDescs
 
 // 143834120  AddNext  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:589)
 
-void __thiscall tg::Task::AddNext(Task *this,Task *param_1)
+void __thiscall tg::Task::AddNext(Task *this,Task *pTask)
 
 {
-  this->m_next[this->m_nextCount] = param_1->m_taskIndex;
+  this->m_next[this->m_nextCount] = pTask->m_taskIndex;
   this->m_nextCount = this->m_nextCount + 1;
   return;
 }
@@ -1403,7 +1403,7 @@ void __thiscall tg::Task::AddNext(Task *this,Task *param_1)
 
 // 143834800  FindNext  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:596)
 
-uint __thiscall tg::Task::FindNext(Task *this,Task *param_1)
+uint __thiscall tg::Task::FindNext(Task *this,Task *pTask)
 
 {
   uint uVar1;
@@ -1412,7 +1412,7 @@ uint __thiscall tg::Task::FindNext(Task *this,Task *param_1)
   uVar2 = 0;
   if (this->m_nextCount != 0) {
     do {
-      if (this->m_next[uVar2] == param_1->m_taskIndex) goto LAB_143834837;
+      if (this->m_next[uVar2] == pTask->m_taskIndex) goto LAB_143834837;
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
     } while (uVar1 < this->m_nextCount);
@@ -1425,10 +1425,10 @@ LAB_143834837:
 
 // 143834150  AddPrevious  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:606)
 
-void __thiscall tg::Task::AddPrevious(Task *this,Task *param_1)
+void __thiscall tg::Task::AddPrevious(Task *this,Task *pTask)
 
 {
-  this->m_previous[this->m_previousCount] = param_1->m_taskIndex;
+  this->m_previous[this->m_previousCount] = pTask->m_taskIndex;
   this->m_previousCount = this->m_previousCount + 1;
   return;
 }
@@ -1436,7 +1436,7 @@ void __thiscall tg::Task::AddPrevious(Task *this,Task *param_1)
 
 // 143834280  ClearNext  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:613)
 
-bool __thiscall tg::Task::ClearNext(Task *this,Task *param_1)
+bool __thiscall tg::Task::ClearNext(Task *this,Task *pTask)
 
 {
   uint uVar1;
@@ -1447,7 +1447,7 @@ bool __thiscall tg::Task::ClearNext(Task *this,Task *param_1)
   uVar1 = this->m_nextCount;
   if (uVar1 != 0) {
     do {
-      if (this->m_next[uVar3] == param_1->m_taskIndex) {
+      if (this->m_next[uVar3] == pTask->m_taskIndex) {
         this->m_nextCount = uVar1 - 1;
         this->m_next[uVar3] = this->m_next[uVar1 - 1];
         this->m_next[this->m_nextCount] = 0xffff;
@@ -1463,7 +1463,7 @@ bool __thiscall tg::Task::ClearNext(Task *this,Task *param_1)
 
 // 143834310  ClearPrevious  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/task.cpp:627)
 
-bool __thiscall tg::Task::ClearPrevious(Task *this,Task *param_1)
+bool __thiscall tg::Task::ClearPrevious(Task *this,Task *pTask)
 
 {
   uint uVar1;
@@ -1474,7 +1474,7 @@ bool __thiscall tg::Task::ClearPrevious(Task *this,Task *param_1)
   uVar1 = this->m_previousCount;
   if (uVar1 != 0) {
     do {
-      if (this->m_previous[uVar3] == param_1->m_taskIndex) {
+      if (this->m_previous[uVar3] == pTask->m_taskIndex) {
         this->m_previousCount = uVar1 - 1;
         this->m_previous[uVar3] = this->m_previous[uVar1 - 1];
         this->m_previous[this->m_previousCount] = 0xffff;

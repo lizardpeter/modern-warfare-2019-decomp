@@ -36,19 +36,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-SentientScr_ReadOnly(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s *param_3)
+SentientScr_ReadOnly(scrContext_t *scrContext,sentient_s *pSelf,sentient_fields_s *pField)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  SL_ConvertToString(*param_3->name);
-  pcVar1 = va("sentient property \'%s\' is read-only");
-  Scr_Error(COM_ERR_2444,param_1,pcVar1);
+  SL_ConvertToString(*pField->name);
+  error = va("sentient property \'%s\' is read-only");
+  Scr_Error(COM_ERR_2444,scrContext,error);
   return;
 }
 
@@ -76,7 +76,7 @@ SentientScr_ReadOnly(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-SentientScr_SetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s *param_3)
+SentientScr_SetTeam(scrContext_t *scrContext,sentient_s *pSelf,sentient_fields_s *pField)
 
 {
   bool bVar1;
@@ -86,12 +86,12 @@ SentientScr_SetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s 
   scr_string_t **ppsVar5;
   team_t local_res10;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x137,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
+  sVar2 = Scr_GetConstString(scrContext,0);
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
     uVar3 = 1;
@@ -102,7 +102,7 @@ SentientScr_SetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s 
       uVar3 = uVar3 + 1;
     } while (uVar3 < 5);
     if (sVar2 == scr_const.only_sky) {
-      Sentient_SetTeam(param_2,TEAM_BAD);
+      Sentient_SetTeam(pSelf,TEAM_BAD);
       return;
     }
   }
@@ -110,7 +110,7 @@ SentientScr_SetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s 
     if (sVar2 == scr_const.freelook) {
       bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (!bVar1) {
-        Sentient_SetTeam(param_2,TEAM_MP_NUM_TEAMS);
+        Sentient_SetTeam(pSelf,TEAM_MP_NUM_TEAMS);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -131,11 +131,11 @@ SentientScr_SetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s 
     if (((sVar2 == scr_const.none) || (sVar2 == scr_const.neutral)) || (sVar2 == scr_const.only_sky)
        ) {
 LAB_14122f1aa:
-      Sentient_SetTeam(param_2,(team_t)uVar3);
+      Sentient_SetTeam(pSelf,(team_t)uVar3);
       return;
     }
   }
-  Sentient_SetTeam(param_2,local_res10);
+  Sentient_SetTeam(pSelf,local_res10);
   return;
 }
 
@@ -162,23 +162,23 @@ LAB_14122f1aa:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-SentientScr_GetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s *param_3)
+SentientScr_GetTeam(scrContext_t *scrContext,sentient_s *pSelf,sentient_fields_s *pField)
 
 {
   uint uVar1;
   scr_string_t **ppsVar2;
   bool bVar3;
-  int iVar4;
-  char *pcVar5;
+  int line;
+  char *expr;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  uVar1 = *(uint *)&param_2->eTeam;
+  uVar1 = *(uint *)&pSelf->eTeam;
   if (uVar1 == 0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
   bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -193,11 +193,11 @@ SentientScr_GetTeam(scrContext_t *param_1,sentient_s *param_2,sentient_fields_s 
     ppsVar2 = S_TEAMS_SP_SCR_STRINGS;
     if (S_TEAMS_SP_SCR_STRINGS[(int)uVar1] != (scr_string_t *)0x0) {
 LAB_14122f37c:
-      Scr_AddConstString(param_1,*ppsVar2[(int)uVar1]);
+      Scr_AddConstString(scrContext,*ppsVar2[(int)uVar1]);
       return;
     }
-    pcVar5 = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x113;
+    expr = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
+    line = 0x113;
   }
   else {
     if (((int)uVar1 < 0) || (0xca < uVar1)) {
@@ -209,12 +209,12 @@ LAB_14122f37c:
     }
     ppsVar2 = S_TEAMS_MP_SCR_STRINGS;
     if (S_TEAMS_MP_SCR_STRINGS[(int)uVar1] != (scr_string_t *)0x0) goto LAB_14122f37c;
-    pcVar5 = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x11c;
+    expr = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
+    line = 0x11c;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"( team ) = %i");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"( team ) = %i");
 }
 
 
@@ -241,19 +241,19 @@ LAB_14122f37c:
 
 void __cdecl
 SentientScr_SetMaxSightDistSqrd
-          (scrContext_t *param_1,sentient_s *param_2,sentient_fields_s *param_3)
+          (scrContext_t *scrContext,sentient_s *pSelf,sentient_fields_s *pField)
 
 {
-  float fVar1;
+  float maxSightDistSqrd;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2->ai != (ai_common_t *)0x0) {
-    fVar1 = Scr_GetFloat(param_1,0);
-    Sentient_SetMaxSightDistSqrd(param_2,fVar1);
+  if (pSelf->ai != (ai_common_t *)0x0) {
+    maxSightDistSqrd = Scr_GetFloat(scrContext,0);
+    Sentient_SetMaxSightDistSqrd(pSelf,maxSightDistSqrd);
   }
   return;
 }
@@ -282,19 +282,19 @@ SentientScr_SetMaxSightDistSqrd
 
 void __cdecl
 SentientScr_GetMaxSightDistSqrd
-          (scrContext_t *param_1,sentient_s *param_2,sentient_fields_s *param_3)
+          (scrContext_t *scrContext,sentient_s *pSelf,sentient_fields_s *pField)
 
 {
-  float fVar1;
+  float value;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (pSelf == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2->ai != (ai_common_t *)0x0) {
-    fVar1 = Sentient_GetMaxSightDistSqrd(param_2);
-    Scr_AddFloat(param_1,fVar1);
+  if (pSelf->ai != (ai_common_t *)0x0) {
+    value = Sentient_GetMaxSightDistSqrd(pSelf);
+    Scr_AddFloat(scrContext,value);
   }
   return;
 }
@@ -322,7 +322,7 @@ SentientScr_GetMaxSightDistSqrd
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForSentient(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForSentient(scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -339,7 +339,7 @@ void __cdecl GScr_AddFieldsForSentient(scrContext_t *param_1)
                          ASSERT_TYPE_ASSERT,"(!((f - fields) & ENTFIELD_MASK))","%s");
     }
     if (uVar2 != (uVar2 & 0xffff)) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*psVar3->name,psVar3->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*psVar3->name,psVar3->canonicalString,
                       (uint)(uVar2 & 0xffff) | 0x2000);
     psVar3 = psVar3 + 1;
     if (psVar3->name == (scr_string_t *)0x0) {
@@ -373,26 +373,26 @@ void __cdecl GScr_AddFieldsForSentient(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_SetSentientField(scrContext_t *param_1,sentient_s *param_2,int param_3)
+void __cdecl Scr_SetSentientField(scrContext_t *scrContext,sentient_s *sentient,int offset)
 
 {
-  if (param_2 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x173,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
   }
-  if (0x15 < (uint)param_3) {
+  if (0x15 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x174,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)","%s");
   }
-  if (fields[param_3].setter ==
+  if (fields[offset].setter ==
       (_func___cdecl_void_scrContext_t_ptr_sentient_s_ptr_sentient_fields_s_ptr *)0x0) {
-    Scr_SetGenericField(param_1,(uchar *)param_2,fields[param_3].type,fields[param_3].ofs);
+    Scr_SetGenericField(scrContext,(uchar *)sentient,fields[offset].type,fields[offset].ofs);
   }
   else {
-    (*fields[param_3].setter)(param_1,param_2,fields + param_3);
+    (*fields[offset].setter)(scrContext,sentient,fields + offset);
   }
   return;
 }
@@ -419,26 +419,26 @@ void __cdecl Scr_SetSentientField(scrContext_t *param_1,sentient_s *param_2,int 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetSentientField(scrContext_t *param_1,sentient_s *param_2,int param_3)
+void __cdecl Scr_GetSentientField(scrContext_t *scrContext,sentient_s *sentient,int offset)
 
 {
-  if (param_2 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(sentient)","%s");
   }
-  if (0x15 < (uint)param_3) {
+  if (0x15 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient_fields.cpp",0x187,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)","%s");
   }
-  if (fields[param_3].getter ==
+  if (fields[offset].getter ==
       (_func___cdecl_void_scrContext_t_ptr_sentient_s_ptr_sentient_fields_s_ptr *)0x0) {
-    Scr_GetGenericField(param_1,(uchar *)param_2,fields[param_3].type,fields[param_3].ofs);
+    Scr_GetGenericField(scrContext,(uchar *)sentient,fields[offset].type,fields[offset].ofs);
   }
   else {
-    (*fields[param_3].getter)(param_1,param_2,fields + param_3);
+    (*fields[offset].getter)(scrContext,sentient,fields + offset);
   }
   return;
 }

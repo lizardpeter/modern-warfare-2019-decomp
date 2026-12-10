@@ -9,7 +9,7 @@
 
 int __cdecl
 PM_Damage_CalcMeleeDamage
-          (BgHandler *param_1,bool param_2,Weapon *param_3,bool param_4,short param_5)
+          (BgHandler *handler,bool isFatalDamage,Weapon *weapon,bool isAlternate,short victim)
 
 {
   dvar_t *pdVar1;
@@ -22,12 +22,12 @@ PM_Damage_CalcMeleeDamage
   
   pdVar1 = DCONST_DVARINT_bg_MeleeFinisherDamage;
   local_20 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_damage.cpp",0xe,
                        ASSERT_TYPE_ASSERT,"( handler ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_2) {
+  if (isFatalDamage) {
     if (DCONST_DVARINT_bg_MeleeFinisherDamage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -37,8 +37,8 @@ PM_Damage_CalcMeleeDamage
     iVar3 = (pdVar1->current).integer;
   }
   else {
-    iVar3 = BG_GetMeleeDamage(param_3,param_4);
-    cVar2 = (**(code **)((longlong)*param_1 + 0x78))(param_1,param_5);
+    iVar3 = BG_GetMeleeDamage(weapon,isAlternate);
+    cVar2 = (**(code **)((longlong)*handler + 0x78))(handler,victim);
     if (cVar2 != '\0') {
       uVar4 = BG_GetPerkNetworkPriorityIndex(0x40);
       if (-1 < (int)uVar4) {
@@ -104,8 +104,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 PM_Damage_CalcMeleeCountToFinisher
-          (BgHandler *param_1,playerState_s *param_2,Weapon *param_3,bool param_4,short param_5,
-          int *param_6)
+          (BgHandler *handler,playerState_s *attackerPs,Weapon *weapon,bool isAlternate,short victim
+          ,int *outCountToFinisher)
 
 {
   bool bVar1;
@@ -118,23 +118,23 @@ PM_Damage_CalcMeleeCountToFinisher
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_damage.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"( handler ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_6 == (int *)0x0) {
+  if (outCountToFinisher == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_damage.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"( outCountToFinisher ) != ( nullptr )",
                        "%s != %s\n\t%p, %p");
   }
   local_58[0] = 0;
-  bVar1 = BG_GetMeleeCountToFinisher(param_3,param_4,local_58);
+  bVar1 = BG_GetMeleeCountToFinisher(weapon,isAlternate,local_58);
   if (!bVar1) {
     return bVar1;
   }
-  cVar2 = (**(code **)((longlong)*param_1 + 0x78))(param_1,param_5);
+  cVar2 = (**(code **)((longlong)*handler + 0x78))(handler,victim);
   if (cVar2 != '\0') {
     uVar3 = BG_GetPerkNetworkPriorityIndex(0x40);
     if (-1 < (int)uVar3) {
@@ -145,7 +145,7 @@ PM_Damage_CalcMeleeCountToFinisher
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       if ((local_50[uVar3 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) != 0) {
-        *param_6 = 0x7fffffff;
+        *outCountToFinisher = 0x7fffffff;
         return true;
       }
     }
@@ -165,7 +165,7 @@ PM_Damage_CalcMeleeCountToFinisher
       }
     }
   }
-  *param_6 = local_58[0];
+  *outCountToFinisher = local_58[0];
   return true;
 }
 

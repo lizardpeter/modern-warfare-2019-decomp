@@ -61,20 +61,20 @@ bdNetImpl * __cdecl bdSingleton<bdNetImpl>::getInstance(void)
 
 // 14371E840  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdipdiscoveryclient.h:20)
 
-void __cdecl bdIPDiscoveryClient::operator_delete(void *param_1)
+void __cdecl bdIPDiscoveryClient::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14371E880  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsocket.h:26)
 
-void __cdecl bdSocket::operator_delete(void *param_1)
+void __cdecl bdSocket::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -85,7 +85,7 @@ void __cdecl bdSocket::operator_delete(void *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
+bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *params)
 
 {
   longlong *plVar1;
@@ -109,17 +109,17 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
   undefined2 uVar19;
   longlong lVar20;
   bool bVar21;
-  schar sVar22;
-  uint uVar23;
-  bdAddr *pbVar24;
-  bdCommonAddr *pbVar25;
+  schar state;
+  uint uVar22;
+  bdAddr *pbVar23;
+  bdCommonAddr *pbVar24;
   bdCommonAddr *this_00;
-  bdString *pbVar26;
-  char *pcVar27;
-  bdUPnPConfig *pbVar28;
-  bdSockAddr *pbVar29;
-  ushort uVar30;
-  bdGetHostByNameConfig bVar31;
+  bdString *pbVar25;
+  char *pcVar26;
+  bdUPnPConfig *config;
+  bdSockAddr *pbVar27;
+  ushort uVar28;
+  bdGetHostByNameConfig config_00;
   undefined1 auStackY_518 [32];
   bdCommonAddr *local_4d8;
   bdArray<bdAddr> local_4d0;
@@ -146,163 +146,163 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
                  "bdNet can only be started when in the uninitialized state. Call stop() to reset");
     return false;
   }
-  bdNetTelemetry::setNetStart(&this->m_telemetry,param_1);
+  bdNetTelemetry::setNetStart(&this->m_telemetry,params);
   this->m_telemetryCurrentGetHostIndex = 0xffffffff;
   this->m_telemetryPending = true;
-  (this->m_params).m_onlineGame = param_1->m_onlineGame;
-  (this->m_params).m_gamePort = param_1->m_gamePort;
-  (this->m_params).m_socket = param_1->m_socket;
-  bdArray<bdString>::operator=(&(this->m_params).m_natTravHosts,&param_1->m_natTravHosts);
-  (this->m_params).m_natTravPort = param_1->m_natTravPort;
-  bdArray<bdSockAddr>::operator=(&(this->m_params).m_localAddresses,&param_1->m_localAddresses);
-  lVar5 = (param_1->m_overridePublicAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x10);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x18);
+  (this->m_params).m_onlineGame = params->m_onlineGame;
+  (this->m_params).m_gamePort = params->m_gamePort;
+  (this->m_params).m_socket = params->m_socket;
+  bdArray<bdString>::operator=(&(this->m_params).m_natTravHosts,&params->m_natTravHosts);
+  (this->m_params).m_natTravPort = params->m_natTravPort;
+  bdArray<bdSockAddr>::operator=(&(this->m_params).m_localAddresses,&params->m_localAddresses);
+  lVar5 = (params->m_overridePublicAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar4 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x10);
+  uVar6 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this->m_params).m_overridePublicAddr.m_address.inUn =
-       *(undefined8 *)&(param_1->m_overridePublicAddr).m_address.inUn;
+       *(undefined8 *)&(params->m_overridePublicAddr).m_address.inUn;
   (this->m_params).m_overridePublicAddr.m_address.inUn.m_sockaddrStorage.__ss_align = lVar5;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x10) = uVar4;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x18) = uVar6;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x28);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x30);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x38);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x28);
+  uVar6 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x30);
+  uVar7 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x28) = uVar4;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x30) = uVar6;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x38) = uVar7;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x48);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x50);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x58);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x48);
+  uVar6 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x50);
+  uVar7 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x48) = uVar4;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x50) = uVar6;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x58) = uVar7;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x68);
-  uVar6 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x70);
-  uVar7 = *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x78);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x68);
+  uVar6 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x70);
+  uVar7 = *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_overridePublicAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(params->m_overridePublicAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x68) = uVar4;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x70) = uVar6;
   *(undefined8 *)((longlong)&(this->m_params).m_overridePublicAddr.m_address.inUn + 0x78) = uVar7;
-  uVar23 = (param_1->m_overridePublicAddr).m_relayRoute.m_relayRoutingID;
-  uVar10 = *(undefined4 *)&(param_1->m_overridePublicAddr).m_relayRoute.field_0xc;
+  uVar22 = (params->m_overridePublicAddr).m_relayRoute.m_relayRoutingID;
+  uVar10 = *(undefined4 *)&(params->m_overridePublicAddr).m_relayRoute.field_0xc;
   (this->m_params).m_overridePublicAddr.m_relayRoute.m_relayID =
-       (param_1->m_overridePublicAddr).m_relayRoute.m_relayID;
-  (this->m_params).m_overridePublicAddr.m_relayRoute.m_relayRoutingID = uVar23;
+       (params->m_overridePublicAddr).m_relayRoute.m_relayID;
+  (this->m_params).m_overridePublicAddr.m_relayRoute.m_relayRoutingID = uVar22;
   *(undefined4 *)&(this->m_params).m_overridePublicAddr.m_relayRoute.field_0xc = uVar10;
-  uVar10 = *(undefined4 *)&(param_1->m_overridePublicAddr).field_0x94;
-  (this->m_params).m_overridePublicAddr.m_type = (param_1->m_overridePublicAddr).m_type;
+  uVar10 = *(undefined4 *)&(params->m_overridePublicAddr).field_0x94;
+  (this->m_params).m_overridePublicAddr.m_type = (params->m_overridePublicAddr).m_type;
   *(undefined4 *)&(this->m_params).m_overridePublicAddr.field_0x94 = uVar10;
-  (this->m_params).m_overrideNATType = param_1->m_overrideNATType;
-  (this->m_params).m_overridePlatformID = param_1->m_overridePlatformID;
-  (this->m_params).m_hostNameLookupConfig.m_timeout = (param_1->m_hostNameLookupConfig).m_timeout;
-  fVar11 = (param_1->m_UPnPConfig).m_responseTimeout;
-  fVar12 = (param_1->m_UPnPConfig).m_connectTimeout;
-  bVar13 = (param_1->m_UPnPConfig).m_runMode;
-  (this->m_params).m_UPnPConfig.m_discoveryTimeout = (param_1->m_UPnPConfig).m_discoveryTimeout;
+  (this->m_params).m_overrideNATType = params->m_overrideNATType;
+  (this->m_params).m_overridePlatformID = params->m_overridePlatformID;
+  (this->m_params).m_hostNameLookupConfig.m_timeout = (params->m_hostNameLookupConfig).m_timeout;
+  fVar11 = (params->m_UPnPConfig).m_responseTimeout;
+  fVar12 = (params->m_UPnPConfig).m_connectTimeout;
+  bVar13 = (params->m_UPnPConfig).m_runMode;
+  (this->m_params).m_UPnPConfig.m_discoveryTimeout = (params->m_UPnPConfig).m_discoveryTimeout;
   (this->m_params).m_UPnPConfig.m_responseTimeout = fVar11;
   (this->m_params).m_UPnPConfig.m_connectTimeout = fVar12;
   (this->m_params).m_UPnPConfig.m_runMode = bVar13;
-  uVar23 = (param_1->m_UPnPConfig).m_mappingRetries;
-  bVar14 = (param_1->m_UPnPConfig).m_portSelectionMode;
-  uVar15 = (param_1->m_UPnPConfig).m_portPoolSize;
-  (this->m_params).m_UPnPConfig.m_discoveryRetries = (param_1->m_UPnPConfig).m_discoveryRetries;
-  (this->m_params).m_UPnPConfig.m_mappingRetries = uVar23;
+  uVar22 = (params->m_UPnPConfig).m_mappingRetries;
+  bVar14 = (params->m_UPnPConfig).m_portSelectionMode;
+  uVar15 = (params->m_UPnPConfig).m_portPoolSize;
+  (this->m_params).m_UPnPConfig.m_discoveryRetries = (params->m_UPnPConfig).m_discoveryRetries;
+  (this->m_params).m_UPnPConfig.m_mappingRetries = uVar22;
   (this->m_params).m_UPnPConfig.m_portSelectionMode = bVar14;
   (this->m_params).m_UPnPConfig.m_portPoolSize = uVar15;
-  uVar16 = *(undefined7 *)&(param_1->m_UPnPConfig).field_0x21;
-  uVar4 = *(undefined8 *)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn;
-  (this->m_params).m_UPnPConfig.m_disabled = (param_1->m_UPnPConfig).m_disabled;
+  uVar16 = *(undefined7 *)&(params->m_UPnPConfig).field_0x21;
+  uVar4 = *(undefined8 *)&(params->m_UPnPConfig).m_gatewayAddr.inUn;
+  (this->m_params).m_UPnPConfig.m_disabled = (params->m_UPnPConfig).m_disabled;
   *(undefined7 *)&(this->m_params).m_UPnPConfig.field_0x21 = uVar16;
   *(undefined8 *)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x10);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x10);
   (this->m_params).m_UPnPConfig.m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align =
-       (param_1->m_UPnPConfig).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align;
+       (params->m_UPnPConfig).m_gatewayAddr.inUn.m_sockaddrStorage.__ss_align;
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x10) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x20);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x18) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x18);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x18);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x20) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x30);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x28) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x28);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x28);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x30) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x40);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x38) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x38);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x40) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x50);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x48) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x48);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x48);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x50) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x60);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x58) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x58);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x60) = uVar4;
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x70);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x68) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x68);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x68);
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x70) = uVar4;
-  bVar21 = (param_1->m_UPnPConfig).m_onlyUseGateway;
-  uVar16 = *(undefined7 *)&(param_1->m_UPnPConfig).field_0xa9;
+  bVar21 = (params->m_UPnPConfig).m_onlyUseGateway;
+  uVar16 = *(undefined7 *)&(params->m_UPnPConfig).field_0xa9;
   *(undefined8 *)((longlong)&(this->m_params).m_UPnPConfig.m_gatewayAddr.inUn + 0x78) =
-       *(undefined8 *)((longlong)&(param_1->m_UPnPConfig).m_gatewayAddr.inUn + 0x78);
+       *(undefined8 *)((longlong)&(params->m_UPnPConfig).m_gatewayAddr.inUn + 0x78);
   (this->m_params).m_UPnPConfig.m_onlyUseGateway = bVar21;
   *(undefined7 *)&(this->m_params).m_UPnPConfig.field_0xa9 = uVar16;
-  (this->m_params).m_useAnyIP = param_1->m_useAnyIP;
-  (this->m_params).m_useMediaStreamingMode = param_1->m_useMediaStreamingMode;
-  (this->m_params).m_threadStackSize = param_1->m_threadStackSize;
-  uVar17 = *(undefined3 *)&(param_1->m_socketRouterConfig).field_0x1;
-  fVar11 = (param_1->m_socketRouterConfig).m_DTLSAssociationReceiveTimeout;
-  uVar23 = (param_1->m_socketRouterConfig).m_maxConnectionResets;
-  bVar21 = (param_1->m_socketRouterConfig).m_simulateNAT;
-  uVar18 = (param_1->m_socketRouterConfig).field_0xd;
-  uVar30 = (param_1->m_socketRouterConfig).m_cypherSuite;
-  pbVar8 = (param_1->m_socketRouterConfig).m_listener;
-  pbVar9 = (param_1->m_socketRouterConfig).m_relayManager;
+  (this->m_params).m_useAnyIP = params->m_useAnyIP;
+  (this->m_params).m_useMediaStreamingMode = params->m_useMediaStreamingMode;
+  (this->m_params).m_threadStackSize = params->m_threadStackSize;
+  uVar17 = *(undefined3 *)&(params->m_socketRouterConfig).field_0x1;
+  fVar11 = (params->m_socketRouterConfig).m_DTLSAssociationReceiveTimeout;
+  uVar22 = (params->m_socketRouterConfig).m_maxConnectionResets;
+  bVar21 = (params->m_socketRouterConfig).m_simulateNAT;
+  uVar18 = (params->m_socketRouterConfig).field_0xd;
+  uVar28 = (params->m_socketRouterConfig).m_cypherSuite;
+  pbVar8 = (params->m_socketRouterConfig).m_listener;
+  pbVar9 = (params->m_socketRouterConfig).m_relayManager;
   (this->m_params).m_socketRouterConfig.m_ignoreConnectionReset =
-       (param_1->m_socketRouterConfig).m_ignoreConnectionReset;
+       (params->m_socketRouterConfig).m_ignoreConnectionReset;
   *(undefined3 *)&(this->m_params).m_socketRouterConfig.field_0x1 = uVar17;
   (this->m_params).m_socketRouterConfig.m_DTLSAssociationReceiveTimeout = fVar11;
-  (this->m_params).m_socketRouterConfig.m_maxConnectionResets = uVar23;
+  (this->m_params).m_socketRouterConfig.m_maxConnectionResets = uVar22;
   (this->m_params).m_socketRouterConfig.m_simulateNAT = bVar21;
   (this->m_params).m_socketRouterConfig.field_0xd = uVar18;
-  (this->m_params).m_socketRouterConfig.m_cypherSuite = uVar30;
+  (this->m_params).m_socketRouterConfig.m_cypherSuite = uVar28;
   (this->m_params).m_socketRouterConfig.m_listener = pbVar8;
   (this->m_params).m_socketRouterConfig.m_relayManager = pbVar9;
-  fVar11 = (param_1->m_connectionStoreConfig).m_maxShutdownDuration;
-  uVar23 = (param_1->m_connectionStoreConfig).m_maxFlushIterations;
-  bVar21 = (param_1->m_connectionStoreConfig).m_acceptOutOfOrder;
-  uVar17 = *(undefined3 *)&(param_1->m_connectionStoreConfig).field_0xd;
+  fVar11 = (params->m_connectionStoreConfig).m_maxShutdownDuration;
+  uVar22 = (params->m_connectionStoreConfig).m_maxFlushIterations;
+  bVar21 = (params->m_connectionStoreConfig).m_acceptOutOfOrder;
+  uVar17 = *(undefined3 *)&(params->m_connectionStoreConfig).field_0xd;
   (this->m_params).m_connectionStoreConfig.m_maxReceiveIterations =
-       (param_1->m_connectionStoreConfig).m_maxReceiveIterations;
+       (params->m_connectionStoreConfig).m_maxReceiveIterations;
   (this->m_params).m_connectionStoreConfig.m_maxShutdownDuration = fVar11;
-  (this->m_params).m_connectionStoreConfig.m_maxFlushIterations = uVar23;
+  (this->m_params).m_connectionStoreConfig.m_maxFlushIterations = uVar22;
   (this->m_params).m_connectionStoreConfig.m_acceptOutOfOrder = bVar21;
   *(undefined3 *)&(this->m_params).m_connectionStoreConfig.field_0xd = uVar17;
-  uVar17 = *(undefined3 *)&(param_1->m_IPDiscoveryConfig).field_0x1;
-  fVar11 = (param_1->m_IPDiscoveryConfig).m_requestTimeout;
-  (this->m_params).m_IPDiscoveryConfig.m_retries = (param_1->m_IPDiscoveryConfig).m_retries;
+  uVar17 = *(undefined3 *)&(params->m_IPDiscoveryConfig).field_0x1;
+  fVar11 = (params->m_IPDiscoveryConfig).m_requestTimeout;
+  (this->m_params).m_IPDiscoveryConfig.m_retries = (params->m_IPDiscoveryConfig).m_retries;
   *(undefined3 *)&(this->m_params).m_IPDiscoveryConfig.field_0x1 = uVar17;
   (this->m_params).m_IPDiscoveryConfig.m_requestTimeout = fVar11;
-  uVar19 = *(undefined2 *)&(param_1->m_IPDiscoveryConfig).field_0xa;
-  (this->m_params).m_IPDiscoveryConfig.m_version = (param_1->m_IPDiscoveryConfig).m_version;
+  uVar19 = *(undefined2 *)&(params->m_IPDiscoveryConfig).field_0xa;
+  (this->m_params).m_IPDiscoveryConfig.m_version = (params->m_IPDiscoveryConfig).m_version;
   *(undefined2 *)&(this->m_params).m_IPDiscoveryConfig.field_0xa = uVar19;
   bdAddr::bdAddr((bdAddr *)&local_3f8.m_sockaddrStorage);
   if ((this->m_params).m_useAnyIP == false) {
-    uVar23 = (this->m_params).m_localAddresses.m_size;
-    if (1 < uVar23) {
+    uVar22 = (this->m_params).m_localAddresses.m_size;
+    if (1 < uVar22) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                    "bdNetImpl::getBindAddr",0x32a,
                    "When binding to a specific IP, entries in m_localAddresses other than the zeroth are ignored"
                   );
-      uVar23 = (this->m_params).m_localAddresses.m_size;
+      uVar22 = (this->m_params).m_localAddresses.m_size;
     }
-    if (uVar23 == 0) {
+    if (uVar22 == 0) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdNet/net",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                    "bdNetImpl::getBindAddr",0x334,
@@ -311,51 +311,51 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                    "bdNetImpl::start",0x37,"Failed to configure bind address");
       this->m_status = BD_NET_PARAMS_CONFIG_ERROR;
-      sVar22 = -4;
+      state = -4;
       goto LAB_1437220a1;
     }
-    uVar30 = (this->m_params).m_gamePort;
+    uVar28 = (this->m_params).m_gamePort;
     bdHandleAssert((this->m_params).m_localAddresses.m_size != 0,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdSockAddr>::operator []",0x68,
                    "bdArray<T>::operator[], rangecheck failed");
-    pbVar29 = (this->m_params).m_localAddresses.m_data;
-    pbVar24 = &local_198;
+    pbVar27 = (this->m_params).m_localAddresses.m_data;
+    pbVar23 = &local_198;
   }
   else {
-    uVar30 = (this->m_params).m_gamePort;
-    pbVar29 = bdSockAddr::Any(&local_218,2,0);
-    pbVar24 = &local_f8;
+    uVar28 = (this->m_params).m_gamePort;
+    pbVar27 = bdSockAddr::Any(&local_218,2,0);
+    pbVar23 = &local_f8;
   }
-  pbVar24 = bdAddr::bdAddr(pbVar24,pbVar29,uVar30);
-  local_3f8._0_8_ = *(undefined8 *)&(pbVar24->m_address).inUn;
-  local_3f8.m_sockaddrStorage.__ss_align = (pbVar24->m_address).inUn.m_sockaddrStorage.__ss_align;
-  local_3f8._16_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x10);
-  local_3f8._24_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x18);
-  local_3f8._32_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x20);
-  local_3f8._40_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x28);
-  local_3f8._48_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x30);
-  local_3f8._56_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x38);
-  local_3f8._64_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x40);
-  local_3f8._72_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x48);
-  local_3f8._80_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x50);
-  local_3f8._88_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x58);
-  local_3f8._96_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x60);
-  local_3f8._104_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x68);
-  local_3f8._112_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x70);
-  local_3f8._120_8_ = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x78);
-  local_378 = (pbVar24->m_relayRoute).m_relayID;
-  uStack_370 = *(undefined8 *)&(pbVar24->m_relayRoute).m_relayRoutingID;
-  local_368 = *(undefined8 *)&pbVar24->m_type;
+  pbVar23 = bdAddr::bdAddr(pbVar23,pbVar27,uVar28);
+  local_3f8._0_8_ = *(undefined8 *)&(pbVar23->m_address).inUn;
+  local_3f8.m_sockaddrStorage.__ss_align = (pbVar23->m_address).inUn.m_sockaddrStorage.__ss_align;
+  local_3f8._16_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x10);
+  local_3f8._24_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x18);
+  local_3f8._32_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x20);
+  local_3f8._40_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x28);
+  local_3f8._48_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x30);
+  local_3f8._56_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x38);
+  local_3f8._64_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x40);
+  local_3f8._72_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x48);
+  local_3f8._80_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x50);
+  local_3f8._88_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x58);
+  local_3f8._96_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x60);
+  local_3f8._104_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x68);
+  local_3f8._112_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x70);
+  local_3f8._120_8_ = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x78);
+  local_378 = (pbVar23->m_relayRoute).m_relayID;
+  uStack_370 = *(undefined8 *)&(pbVar23->m_relayRoute).m_relayRoutingID;
+  local_368 = *(undefined8 *)&pbVar23->m_type;
   bVar21 = bindRandPort(&this->m_params,(bdAddr *)&local_3f8.m_sockaddrStorage);
   if (bVar21) {
     local_4d8 = bdMemory::allocate(0x4b8);
     this_00 = (bdCommonAddr *)0x0;
-    pbVar25 = this_00;
+    pbVar24 = this_00;
     if (local_4d8 != (bdCommonAddr *)0x0) {
-      pbVar25 = (bdCommonAddr *)bdSocketRouter::bdSocketRouter((bdSocketRouter *)local_4d8);
+      pbVar24 = (bdCommonAddr *)bdSocketRouter::bdSocketRouter((bdSocketRouter *)local_4d8);
     }
-    this->m_socketRouter = (bdSocketRouter *)pbVar25;
+    this->m_socketRouter = (bdSocketRouter *)pbVar24;
     if ((this->m_params).m_onlineGame == false) {
       this->m_status = BD_NET_DONE;
       bdNetTelemetry::setStatus(&this->m_telemetry,'\x02');
@@ -363,8 +363,8 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
         bdTelemetry::addNet(&this->m_telemetry);
         this->m_telemetryPending = false;
       }
-      uVar23 = (this->m_params).m_localAddresses.m_size;
-      if (uVar23 == 0) {
+      uVar22 = (this->m_params).m_localAddresses.m_size;
+      if (uVar22 == 0) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                      "bdNetImpl::start",0x6f,
@@ -374,17 +374,17 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
       local_4d0.m_data = (bdAddr *)0x0;
       local_4d0.m_capacity = 0;
       local_4d0.m_size = 0;
-      pbVar25 = this_00;
-      if (uVar23 != 0) {
+      pbVar24 = this_00;
+      if (uVar22 != 0) {
         do {
-          uVar30 = (this->m_params).m_gamePort;
-          pbVar29 = bdArray<bdSockAddr>::operator[]
-                              (&(this->m_params).m_localAddresses,(uint)pbVar25);
-          bdAddr::bdAddr(&local_358,pbVar29,uVar30);
+          uVar28 = (this->m_params).m_gamePort;
+          pbVar27 = bdArray<bdSockAddr>::operator[]
+                              (&(this->m_params).m_localAddresses,(uint)pbVar24);
+          bdAddr::bdAddr(&local_358,pbVar27,uVar28);
           bdArray<bdAddr>::pushBack(&local_4d0,&local_358);
-          uVar23 = (uint)pbVar25 + 1;
-          pbVar25 = (bdCommonAddr *)(ulonglong)uVar23;
-        } while (uVar23 < (this->m_params).m_localAddresses.m_size);
+          uVar22 = (uint)pbVar24 + 1;
+          pbVar24 = (bdCommonAddr *)(ulonglong)uVar22;
+        } while (uVar22 < (this->m_params).m_localAddresses.m_size);
       }
       bdAddr::bdAddr(&local_2b8);
       local_4d8 = bdMemory::allocate(0x4e0);
@@ -432,23 +432,23 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
     if (local_4d8 != (bdCommonAddr *)0x0) {
       this_00 = (bdCommonAddr *)
                 bdGetHostByName::bdGetHostByName
-                          ((bdGetHostByName *)local_4d8,param_1->m_threadStackSize);
+                          ((bdGetHostByName *)local_4d8,params->m_threadStackSize);
     }
     this->m_getHostByName = (bdGetHostByName *)this_00;
-    bVar31.m_timeout = (this->m_params).m_hostNameLookupConfig.m_timeout;
-    pbVar26 = bdArray<bdString>::operator[]
+    config_00.m_timeout = (this->m_params).m_hostNameLookupConfig.m_timeout;
+    pbVar25 = bdArray<bdString>::operator[]
                         (&(this->m_params).m_natTravHosts,this->m_currentNatTravHostIndex);
-    pcVar27 = bdString::getBuffer(pbVar26);
-    bVar21 = bdGetHostByName::start((bdGetHostByName *)this_00,pcVar27,bVar31);
-    pbVar26 = bdArray<bdString>::operator[]
+    pcVar26 = bdString::getBuffer(pbVar25);
+    bVar21 = bdGetHostByName::start((bdGetHostByName *)this_00,pcVar26,config_00);
+    pbVar25 = bdArray<bdString>::operator[]
                         (&(this->m_params).m_natTravHosts,this->m_currentNatTravHostIndex);
-    pcVar27 = bdString::getBuffer(pbVar26);
-    uVar23 = bdNetTelemetry::startGetHostByName(&this->m_telemetry,pcVar27);
-    this->m_telemetryCurrentGetHostIndex = uVar23;
+    pcVar26 = bdString::getBuffer(pbVar25);
+    uVar22 = bdNetTelemetry::startGetHostByName(&this->m_telemetry,pcVar26);
+    this->m_telemetryCurrentGetHostIndex = uVar22;
     if (bVar21) {
-      pbVar28 = bdUPnPConfig::bdUPnPConfig(&local_4b0,&(this->m_params).m_UPnPConfig);
+      config = bdUPnPConfig::bdUPnPConfig(&local_4b0,&(this->m_params).m_UPnPConfig);
       bVar21 = bdUPnP::init(&this->m_UPnP,(this->m_params).m_gamePort,
-                            &(this->m_params).m_localAddresses,pbVar28);
+                            &(this->m_params).m_localAddresses,config);
       if (!bVar21) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
@@ -461,17 +461,17 @@ bool __thiscall bdNetImpl::start(bdNetImpl *this,bdNetStartParams *param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                  "bdNetImpl::start",0x59,"Failed to start DNS lookup task.");
     this->m_status = BD_NET_INIT_FAILED;
-    sVar22 = -1;
+    state = -1;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                  "bdNetImpl::start",0x89,"Failed to find a free port");
     this->m_status = BD_NET_BIND_FAILED;
-    sVar22 = -3;
+    state = -3;
   }
 LAB_1437220a1:
-  bdNetTelemetry::setStatus(&this->m_telemetry,sVar22);
+  bdNetTelemetry::setStatus(&this->m_telemetry,state);
   if (this->m_telemetryPending != false) {
     bdTelemetry::addNet(&this->m_telemetry);
     this->m_telemetryPending = false;
@@ -482,10 +482,10 @@ LAB_1437220a1:
 
 // 14371E860  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdnat/bdnattypediscoveryclient.h:30)
 
-void __cdecl bdNATTypeDiscoveryClient::operator_delete(void *param_1)
+void __cdecl bdNATTypeDiscoveryClient::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -505,8 +505,7 @@ void __thiscall bdArray<bdSockAddr>::~bdArray<bdSockAddr>(bdArray<bdSockAddr> *t
 
 // 14371E8C0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:54)
 
-void __thiscall
-bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *param_1)
+void __thiscall bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *a)
 
 {
   undefined8 *puVar1;
@@ -537,17 +536,17 @@ bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *pa
   uint uVar26;
   bdSockAddr *pbVar27;
   
-  if (this != param_1) {
-    uVar3 = param_1->m_size;
+  if (this != a) {
+    uVar3 = a->m_size;
     uVar26 = this->m_capacity;
     if (uVar26 < uVar3) {
       bdMemory::deallocate(this->m_data);
       this->m_data = (bdSockAddr *)0x0;
       this->m_capacity = 0;
       this->m_size = 0;
-      pbVar22 = uninitializedCopy(this,param_1);
+      pbVar22 = uninitializedCopy(this,a);
       this->m_data = pbVar22;
-      this->m_capacity = param_1->m_capacity;
+      this->m_capacity = a->m_capacity;
       this->m_size = uVar3;
     }
     else {
@@ -556,11 +555,11 @@ bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *pa
         uVar26 = 0;
         if (this->m_size != 0) {
           do {
-            bdHandleAssert((uint)pbVar22 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar22 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdSockAddr>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
-            pbVar27 = param_1->m_data;
+            pbVar27 = a->m_data;
             pbVar24 = pbVar27 + (longlong)pbVar22;
             lVar5 = (pbVar24->inUn).m_sockaddrStorage.__ss_align;
             uVar6 = *(undefined8 *)((longlong)&pbVar24->inUn + 0x10);
@@ -606,7 +605,7 @@ bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *pa
             uVar26 = this->m_size;
           } while (uVar23 < uVar26);
         }
-        pbVar22 = param_1->m_data;
+        pbVar22 = a->m_data;
         pbVar24 = this->m_data + uVar26;
         if (uVar3 - uVar26 != 0) {
           lVar21 = (ulonglong)uVar26 * 0x80 - (longlong)pbVar24;
@@ -627,11 +626,11 @@ bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *pa
         pbVar27 = pbVar22;
         if (uVar3 != 0) {
           do {
-            bdHandleAssert((uint)pbVar27 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar27 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdSockAddr>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
-            pbVar4 = param_1->m_data;
+            pbVar4 = a->m_data;
             puVar1 = (undefined8 *)((longlong)&pbVar24->inUn + (longlong)pbVar4);
             uVar6 = puVar1[1];
             uVar7 = puVar1[2];
@@ -704,7 +703,7 @@ bdArray<bdSockAddr>::operator=(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *pa
 
 // 14371EB80  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:54)
 
-void __thiscall bdArray<bdString>::operator=(bdArray<bdString> *this,bdArray<bdString> *param_1)
+void __thiscall bdArray<bdString>::operator=(bdArray<bdString> *this,bdArray<bdString> *a)
 
 {
   uint uVar1;
@@ -717,14 +716,14 @@ void __thiscall bdArray<bdString>::operator=(bdArray<bdString> *this,bdArray<bdS
   ulonglong uVar8;
   bdString *pbVar9;
   
-  if (this != param_1) {
-    uVar1 = param_1->m_size;
+  if (this != a) {
+    uVar1 = a->m_size;
     uVar7 = (ulonglong)uVar1;
     if (this->m_capacity < uVar1) {
       clear(this);
-      pbVar3 = uninitializedCopy(this,param_1);
+      pbVar3 = uninitializedCopy(this,a);
       this->m_data = pbVar3;
-      this->m_capacity = param_1->m_capacity;
+      this->m_capacity = a->m_capacity;
       this->m_size = uVar1;
     }
     else {
@@ -734,17 +733,17 @@ void __thiscall bdArray<bdString>::operator=(bdArray<bdString> *this,bdArray<bdS
         uVar4 = 0;
         if (uVar6 != 0) {
           do {
-            bdHandleAssert((uint)pbVar3 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar3 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdString>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
-            bdString::operator=(this->m_data + (longlong)pbVar3,param_1->m_data + (longlong)pbVar3);
+            bdString::operator=(this->m_data + (longlong)pbVar3,a->m_data + (longlong)pbVar3);
             uVar6 = (uint)pbVar3 + 1;
             pbVar3 = (bdString *)(ulonglong)uVar6;
             uVar4 = this->m_size;
           } while (uVar6 < uVar4);
         }
-        pbVar5 = param_1->m_data;
+        pbVar5 = a->m_data;
         pbVar3 = this->m_data + uVar4;
         if (uVar1 - uVar4 != 0) {
           lVar2 = (ulonglong)uVar4 * 8 - (longlong)pbVar3;
@@ -764,13 +763,12 @@ void __thiscall bdArray<bdString>::operator=(bdArray<bdString> *this,bdArray<bdS
         pbVar9 = pbVar3;
         if (uVar1 != 0) {
           do {
-            bdHandleAssert((uint)pbVar5 < param_1->m_size,"rangeCheck(i)",
+            bdHandleAssert((uint)pbVar5 < a->m_size,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<class bdString>::operator []",0x70,
                            "bdArray<T>::operator[], rangecheck failed");
             bdString::operator=((bdString *)((longlong)&pbVar9->m_string + (longlong)this->m_data),
-                                (bdString *)
-                                ((longlong)&pbVar9->m_string + (longlong)param_1->m_data));
+                                (bdString *)((longlong)&pbVar9->m_string + (longlong)a->m_data));
             uVar6 = (uint)pbVar5 + 1;
             pbVar5 = (bdString *)(ulonglong)uVar6;
             pbVar9 = pbVar9 + 1;
@@ -817,50 +815,50 @@ void __thiscall bdArray<bdString>::operator=(bdArray<bdString> *this,bdArray<bdS
 
 // 14371E8A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdsocketrouter.h:78)
 
-void __cdecl bdSocketRouter::operator_delete(void *param_1)
+void __cdecl bdSocketRouter::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14371EE20  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:103)
 
-bdAddr * __thiscall bdArray<bdAddr>::operator[](bdArray<bdAddr> *this,uint param_1)
+bdAddr * __thiscall bdArray<bdAddr>::operator[](bdArray<bdAddr> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdAddr>::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
 // 14371EEA0  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:103)
 
-bdSockAddr * __thiscall bdArray<bdSockAddr>::operator[](bdArray<bdSockAddr> *this,uint param_1)
+bdSockAddr * __thiscall bdArray<bdSockAddr>::operator[](bdArray<bdSockAddr> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdSockAddr>::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
 // 14371EF10  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:103)
 
-bdString * __thiscall bdArray<bdString>::operator[](bdArray<bdString> *this,uint param_1)
+bdString * __thiscall bdArray<bdString>::operator[](bdArray<bdString> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdString>::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -893,26 +891,26 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
   int iVar17;
   bdIPDiscoveryClientStatus bVar18;
   bdNATTypeDiscoveryClientState bVar19;
-  bdNATType bVar20;
-  bdNetImpl *pbVar21;
-  bdString *pbVar22;
-  char *pcVar23;
-  bdAddr *pbVar24;
-  bdNATTypeDiscoveryClient *pbVar25;
-  bdNATTypeDiscoveryConfig *pbVar26;
-  bdSockAddr *pbVar27;
-  bdNATTypeDiscoveryClient *pbVar28;
-  bdIPDiscoveryConfig *pbVar29;
-  char cVar30;
-  uint uVar31;
-  longlong lVar33;
-  bdUPnP *pbVar34;
-  char cVar35;
-  ulonglong uVar36;
-  bdGetHostByNameConfig bVar37;
-  undefined8 uVar38;
-  ulong64 uVar39;
-  ulong64 uVar40;
+  bdNATType natType;
+  bdNetImpl *pbVar20;
+  bdString *pbVar21;
+  char *pcVar22;
+  bdAddr *pbVar23;
+  bdNATTypeDiscoveryClient *pbVar24;
+  bdNATTypeDiscoveryConfig *pbVar25;
+  bdSockAddr *pbVar26;
+  bdNATTypeDiscoveryClient *pbVar27;
+  bdIPDiscoveryConfig *pbVar28;
+  char cVar29;
+  uint uVar30;
+  longlong lVar32;
+  bdUPnP *pbVar33;
+  char cVar34;
+  ulonglong uVar35;
+  bdGetHostByNameConfig config;
+  undefined8 uVar36;
+  ulong64 uVar37;
+  ulong64 uVar38;
   undefined1 auStackY_1518 [32];
   bdNATTypeDiscoveryClient *local_14c0;
   bdNATTypeDiscoveryClient *local_14b8;
@@ -972,7 +970,7 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
   char local_580 [24];
   uchar local_568 [1296];
   ulonglong local_58;
-  bdNATTypeDiscoveryClient *pbVar32;
+  bdNATTypeDiscoveryClient *pbVar31;
   
   local_1438 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1518;
@@ -995,16 +993,16 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
   uVar12 = (this->m_params).m_natTravHosts.m_size;
   local_14a0 = (bdNATTypeDiscoveryClient *)
                CONCAT44(local_14a0._4_4_,this->m_currentNatTravHostIndex);
-  pbVar34 = &this->m_UPnP;
-  bVar10 = bdUPnP::isRunning(pbVar34);
-  pbVar28 = (bdNATTypeDiscoveryClient *)0x0;
+  pbVar33 = &this->m_UPnP;
+  bVar10 = bdUPnP::isRunning(pbVar33);
+  pbVar27 = (bdNATTypeDiscoveryClient *)0x0;
   if (bVar10) {
-    bdUPnP::pump(pbVar34);
+    bdUPnP::pump(pbVar33);
   }
   else {
-    bVar14 = bdUPnP::getState(pbVar34);
+    bVar14 = bdUPnP::getState(pbVar33);
     if ((bVar14 == BD_UPNP_FINISHED) &&
-       (bVar16 = bdUPnP::getPortStatus(pbVar34), bVar16 == BD_UPNP_PORT_COLLISION_FOUND)) {
+       (bVar16 = bdUPnP::getPortStatus(pbVar33), bVar16 == BD_UPNP_PORT_COLLISION_FOUND)) {
       this->m_upnpCollisionRetryCount = this->m_upnpCollisionRetryCount + 1;
       if (this->m_upnpCollisionRetryCount < 6) {
         bdNetStartParams::bdNetStartParams(&local_f78,&this->m_params);
@@ -1013,8 +1011,8 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
         bdLogMessage(BD_LOG_INFO,"info/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                      "bdNetImpl::pump",0xd3,"UPnP Mapping collision found. New port Selected: %d");
-        pbVar21 = bdSingleton<bdNetImpl>::getInstance();
-        stop(pbVar21);
+        pbVar20 = bdSingleton<bdNetImpl>::getInstance();
+        stop(pbVar20);
         start(this,&local_f78);
         bdMemory::deallocate(local_f78.m_localAddresses.m_data);
         local_f78.m_localAddresses.m_data = (bdSockAddr *)0x0;
@@ -1023,7 +1021,7 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
         pbVar9 = &local_f78;
       }
       else {
-        bdUPnP::startShutdown(pbVar34,BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE);
+        bdUPnP::startShutdown(pbVar33,BD_UPNP_DEVICE_SHUTDOWN_IMMEDIATE);
         bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                      "bdNetImpl::pump",0xb3,"UPnP stopping after %u port collisions. ");
@@ -1031,8 +1029,8 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
         local_1158.m_socket = (bdSocket *)0x0;
         local_1158.m_gamePort = 0xc03;
         local_1158.m_UPnPConfig.m_runMode = BD_UPNP_EXTERNAL_IP_ONLY;
-        pbVar21 = bdSingleton<bdNetImpl>::getInstance();
-        stop(pbVar21);
+        pbVar20 = bdSingleton<bdNetImpl>::getInstance();
+        stop(pbVar20);
         start(this,&local_1158);
         bdMemory::deallocate(local_1158.m_localAddresses.m_data);
         local_1158.m_localAddresses.m_data = (bdSockAddr *)0x0;
@@ -1050,70 +1048,70 @@ void __thiscall bdNetImpl::pump(bdNetImpl *this)
     }
     else if (bVar15 == BD_LOOKUP_SUCCEEDED) {
       uVar13 = bdGetHostByName::getNumAddresses(this->m_getHostByName);
-      pbVar25 = pbVar28;
+      pbVar24 = pbVar27;
       if (uVar13 != 0) {
         do {
-          bdGetHostByName::getAddressAt(this->m_getHostByName,&local_b18,(uint)pbVar25);
+          bdGetHostByName::getAddressAt(this->m_getHostByName,&local_b18,(uint)pbVar24);
           bdAddr::bdAddr(&local_cf8,&local_b18,(this->m_params).m_natTravPort);
           bdAddr::toString(&local_cf8,local_598,0x16);
-          pbVar32 = pbVar28;
+          pbVar31 = pbVar27;
           if ((this->m_natTravAddrs).m_size != 0) {
             do {
               bVar10 = bdSockAddr::compare(&local_cf8.m_address,
-                                           &(this->m_natTravAddrs).m_data[(longlong)pbVar32].
+                                           &(this->m_natTravAddrs).m_data[(longlong)pbVar31].
                                             m_address,true);
               if (bVar10) {
-                pbVar22 = bdArray<bdString>::operator[]
+                pbVar21 = bdArray<bdString>::operator[]
                                     (&(this->m_params).m_natTravHosts,
                                      this->m_currentNatTravHostIndex);
-                bdString::getBuffer(pbVar22);
+                bdString::getBuffer(pbVar21);
                 bdLogMessage(BD_LOG_INFO,"info/","bdNet/net",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp"
                              ,"bdNetImpl::pump",0xfc,"Duplicate IP %s for Host: %s ignored");
                 goto LAB_143720011;
               }
-              uVar31 = (int)pbVar32 + 1;
-              pbVar32 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar31;
-            } while (uVar31 < (this->m_natTravAddrs).m_size);
+              uVar30 = (int)pbVar31 + 1;
+              pbVar31 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar30;
+            } while (uVar30 < (this->m_natTravAddrs).m_size);
           }
-          pbVar22 = bdArray<bdString>::operator[]
+          pbVar21 = bdArray<bdString>::operator[]
                               (&(this->m_params).m_natTravHosts,this->m_currentNatTravHostIndex);
-          bdString::getBuffer(pbVar22);
+          bdString::getBuffer(pbVar21);
           bdLogMessage(BD_LOG_INFO,"info/","bdNet/net",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                        "bdNetImpl::pump",0xf7,"Adding IP %s for Host: %s ");
           bdArray<bdAddr>::pushBack(&this->m_natTravAddrs,&local_cf8);
 LAB_143720011:
-          pbVar27 = bdSockAddr::bdSockAddr(&local_1390,&local_b18);
+          pbVar26 = bdSockAddr::bdSockAddr(&local_1390,&local_b18);
           bdNetTelemetry::finishGetHostByName
-                    (&this->m_telemetry,this->m_telemetryCurrentGetHostIndex,pbVar27);
-          uVar31 = (uint)pbVar25 + 1;
-          pbVar25 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar31;
-        } while (uVar31 < uVar13);
+                    (&this->m_telemetry,this->m_telemetryCurrentGetHostIndex,pbVar26);
+          uVar30 = (uint)pbVar24 + 1;
+          pbVar24 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar30;
+        } while (uVar30 < uVar13);
       }
       this->m_currentNatTravHostIndex = this->m_currentNatTravHostIndex + 1;
     }
     else {
-      pbVar22 = bdArray<bdString>::operator[]
+      pbVar21 = bdArray<bdString>::operator[]
                           (&(this->m_params).m_natTravHosts,this->m_currentNatTravHostIndex);
-      bdString::getBuffer(pbVar22);
+      bdString::getBuffer(pbVar21);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                    "bdNetImpl::pump",0x106,"No IP found for Host: %s ");
       this->m_currentNatTravHostIndex = this->m_currentNatTravHostIndex + 1;
-      pbVar27 = bdSockAddr::bdSockAddr(&local_1310,0xff00ff00);
+      pbVar26 = bdSockAddr::bdSockAddr(&local_1310,0xff00ff00);
       bdNetTelemetry::finishGetHostByName
-                (&this->m_telemetry,this->m_telemetryCurrentGetHostIndex,pbVar27);
+                (&this->m_telemetry,this->m_telemetryCurrentGetHostIndex,pbVar26);
     }
     uVar13 = this->m_currentNatTravHostIndex;
     if ((uVar13 < uVar12) && (bVar15 != BD_LOOKUP_PENDING)) {
       bdGetHostByName::quit(this->m_getHostByName);
       pbVar4 = this->m_getHostByName;
-      bVar37.m_timeout = (this->m_params).m_hostNameLookupConfig.m_timeout;
+      config.m_timeout = (this->m_params).m_hostNameLookupConfig.m_timeout;
       this_00 = &(this->m_params).m_natTravHosts;
-      pbVar22 = bdArray<bdString>::operator[](this_00,this->m_currentNatTravHostIndex);
-      pcVar23 = bdString::getBuffer(pbVar22);
-      bVar10 = bdGetHostByName::start(pbVar4,pcVar23,bVar37);
+      pbVar21 = bdArray<bdString>::operator[](this_00,this->m_currentNatTravHostIndex);
+      pcVar22 = bdString::getBuffer(pbVar21);
+      bVar10 = bdGetHostByName::start(pbVar4,pcVar22,config);
       if (!bVar10) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
@@ -1125,9 +1123,9 @@ LAB_143720011:
           this->m_telemetryPending = false;
         }
       }
-      pbVar22 = bdArray<bdString>::operator[](this_00,this->m_currentNatTravHostIndex);
-      pcVar23 = bdString::getBuffer(pbVar22);
-      uVar13 = bdNetTelemetry::startGetHostByName(&this->m_telemetry,pcVar23);
+      pbVar21 = bdArray<bdString>::operator[](this_00,this->m_currentNatTravHostIndex);
+      pcVar22 = bdString::getBuffer(pbVar21);
+      uVar13 = bdNetTelemetry::startGetHostByName(&this->m_telemetry,pcVar22);
       this->m_telemetryCurrentGetHostIndex = uVar13;
       uVar13 = this->m_currentNatTravHostIndex;
     }
@@ -1140,58 +1138,58 @@ LAB_143720011:
       this->m_getHostByName = (bdGetHostByName *)0x0;
     }
   }
-  pbVar34 = &this->m_UPnP;
+  pbVar33 = &this->m_UPnP;
   if ((((this->m_getHostByName == (bdGetHostByName *)0x0) &&
-       (bVar10 = bdUPnP::isRunning(pbVar34), !bVar10)) &&
-      (bVar16 = bdUPnP::getPortStatus(pbVar34), bVar16 != BD_UPNP_PORT_COLLISION_FOUND)) &&
+       (bVar10 = bdUPnP::isRunning(pbVar33), !bVar10)) &&
+      (bVar16 = bdUPnP::getPortStatus(pbVar33), bVar16 != BD_UPNP_PORT_COLLISION_FOUND)) &&
      ((this->m_ipDiscClient == (bdIPDiscoveryClient *)0x0 &&
       (this->m_natTypeDiscClient == (bdNATTypeDiscoveryClient *)0x0)))) {
-    pbVar24 = bdAddr::bdAddr(&local_638);
+    pbVar23 = bdAddr::bdAddr(&local_638);
     bVar10 = bdSockAddr::compare(&(this->m_params).m_overridePublicAddr.m_address,
-                                 &pbVar24->m_address,true);
+                                 &pbVar23->m_address,true);
     if (bVar10) {
       if ((this->m_natTravAddrs).m_size == 0) {
-        pbVar25 = pbVar28;
+        pbVar24 = pbVar27;
         if ((this->m_params).m_natTravHosts.m_size != 0) {
           do {
-            pbVar22 = bdArray<bdString>::operator[](&(this->m_params).m_natTravHosts,(uint)pbVar25);
-            bdString::getBuffer(pbVar22);
+            pbVar21 = bdArray<bdString>::operator[](&(this->m_params).m_natTravHosts,(uint)pbVar24);
+            bdString::getBuffer(pbVar21);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                          "bdNetImpl::pump",0x149,"Failed to lookup address %s");
-            uVar13 = (uint)pbVar25 + 1;
-            pbVar25 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar13;
+            uVar13 = (uint)pbVar24 + 1;
+            pbVar24 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar13;
           } while (uVar13 < (this->m_params).m_natTravHosts.m_size);
         }
       }
       else {
-        pbVar24 = bdArray<bdAddr>::operator[](&this->m_natTravAddrs,this->m_currentNatTravAddrIndex)
+        pbVar23 = bdArray<bdAddr>::operator[](&this->m_natTravAddrs,this->m_currentNatTravAddrIndex)
         ;
-        bdAddr::bdAddr(&local_a98,pbVar24);
+        bdAddr::bdAddr(&local_a98,pbVar23);
         local_14b8 = bdMemory::allocate(0x2d8);
-        pbVar25 = pbVar28;
+        pbVar24 = pbVar27;
         if (local_14b8 != (bdNATTypeDiscoveryClient *)0x0) {
-          pbVar25 = (bdNATTypeDiscoveryClient *)
+          pbVar24 = (bdNATTypeDiscoveryClient *)
                     bdIPDiscoveryClient::bdIPDiscoveryClient((bdIPDiscoveryClient *)local_14b8);
         }
-        this->m_ipDiscClient = (bdIPDiscoveryClient *)pbVar25;
+        this->m_ipDiscClient = (bdIPDiscoveryClient *)pbVar24;
         local_1458.m_retries = (this->m_params).m_IPDiscoveryConfig.m_retries;
         local_1458._1_3_ = *(undefined3 *)&(this->m_params).m_IPDiscoveryConfig.field_0x1;
         local_1458.m_requestTimeout = (this->m_params).m_IPDiscoveryConfig.m_requestTimeout;
         local_1458.m_version = (this->m_params).m_IPDiscoveryConfig.m_version;
         local_1458._10_2_ = *(undefined2 *)&(this->m_params).m_IPDiscoveryConfig.field_0xa;
         bVar10 = bdIPDiscoveryClient::init
-                           ((bdIPDiscoveryClient *)pbVar25,(this->m_params).m_socket,&local_a98,
+                           ((bdIPDiscoveryClient *)pbVar24,(this->m_params).m_socket,&local_a98,
                             &local_1458);
         local_14b8 = bdMemory::allocate(0x10d0);
-        pbVar25 = pbVar28;
+        pbVar24 = pbVar27;
         if (local_14b8 != (bdNATTypeDiscoveryClient *)0x0) {
-          pbVar25 = bdNATTypeDiscoveryClient::bdNATTypeDiscoveryClient(local_14b8);
+          pbVar24 = bdNATTypeDiscoveryClient::bdNATTypeDiscoveryClient(local_14b8);
         }
-        this->m_natTypeDiscClient = pbVar25;
-        pbVar26 = bdNATTypeDiscoveryConfig::bdNATTypeDiscoveryConfig(&local_1460);
+        this->m_natTypeDiscClient = pbVar24;
+        pbVar25 = bdNATTypeDiscoveryConfig::bdNATTypeDiscoveryConfig(&local_1460);
         bVar11 = bdNATTypeDiscoveryClient::init
-                           (pbVar25,(this->m_params).m_socket,&local_a98,*pbVar26);
+                           (pbVar24,(this->m_params).m_socket,&local_a98,*pbVar25);
         if (!bVar10) {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
@@ -1219,16 +1217,16 @@ LAB_143720011:
       local_1470.m_data = (bdAddr *)0x0;
       local_1470.m_capacity = 0;
       local_1470.m_size = 0;
-      pbVar25 = pbVar28;
+      pbVar24 = pbVar27;
       if ((this->m_params).m_localAddresses.m_size != 0) {
         do {
           uVar3 = (this->m_params).m_gamePort;
-          pbVar27 = bdArray<bdSockAddr>::operator[]
-                              (&(this->m_params).m_localAddresses,(uint)pbVar25);
-          bdAddr::bdAddr(&local_778,pbVar27,uVar3);
+          pbVar26 = bdArray<bdSockAddr>::operator[]
+                              (&(this->m_params).m_localAddresses,(uint)pbVar24);
+          bdAddr::bdAddr(&local_778,pbVar26,uVar3);
           bdArray<bdAddr>::pushBack(&local_1470,&local_778);
-          uVar13 = (uint)pbVar25 + 1;
-          pbVar25 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar13;
+          uVar13 = (uint)pbVar24 + 1;
+          pbVar24 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar13;
         } while (uVar13 < (this->m_params).m_localAddresses.m_size);
       }
       bdAddr::bdAddr(&local_c58,&(this->m_params).m_overridePublicAddr);
@@ -1238,46 +1236,46 @@ LAB_143720011:
                    "bdNetImpl::pump",0x160,
                    "Public IP overriding specified. Disabling STUN. Public address: %s.");
       bdAddr::bdAddr(&local_9f8);
-      bVar10 = bdUPnP::getExternalAddr(pbVar34,&local_9f8);
+      bVar10 = bdUPnP::getExternalAddr(pbVar33,&local_9f8);
       if (bVar10) {
         bVar10 = bdSockAddr::compare(&local_9f8.m_address,&local_c58.m_address,true);
         if (bVar10) {
-          pcVar23 = "UPnP mapping confirmed.";
+          pcVar22 = "UPnP mapping confirmed.";
           uVar13 = 0x167;
         }
         else {
-          pcVar23 = "Public IP specified does not match the one detected through UPnP.";
+          pcVar22 = "Public IP specified does not match the one detected through UPnP.";
           uVar13 = 0x16b;
         }
         bdLogMessage(BD_LOG_INFO,"info/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
-                     "bdNetImpl::pump",uVar13,pcVar23);
+                     "bdNetImpl::pump",uVar13,pcVar22);
       }
       local_1460 = (bdNATTypeDiscoveryConfig)bdMemory::allocate(0x4e0);
-      pbVar25 = pbVar28;
+      pbVar24 = pbVar27;
       if (local_1460 != (bdNATTypeDiscoveryConfig)0x0) {
-        pbVar25 = (bdNATTypeDiscoveryClient *)
+        pbVar24 = (bdNATTypeDiscoveryClient *)
                   bdCommonAddr::bdCommonAddr
                             ((bdCommonAddr *)local_1460,&local_1470,&local_c58,
                              (this->m_params).m_overrideNATType,
                              (this->m_params).m_overridePlatformID);
       }
-      if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
+      if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
         LOCK();
-        *(int *)&(pbVar25->m_serverAddr1).m_address.inUn =
-             *(int *)&(pbVar25->m_serverAddr1).m_address.inUn + 1;
+        *(int *)&(pbVar24->m_serverAddr1).m_address.inUn =
+             *(int *)&(pbVar24->m_serverAddr1).m_address.inUn + 1;
         UNLOCK();
       }
       pbVar7 = this->m_socketRouter;
       pcVar8 = *(code **)(pbVar7->_padding_ + 0x18);
-      if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
+      if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
         LOCK();
-        *(int *)&(pbVar25->m_serverAddr1).m_address.inUn =
-             *(int *)&(pbVar25->m_serverAddr1).m_address.inUn + 1;
+        *(int *)&(pbVar24->m_serverAddr1).m_address.inUn =
+             *(int *)&(pbVar24->m_serverAddr1).m_address.inUn + 1;
         UNLOCK();
       }
-      local_14c0 = pbVar25;
-      local_1430 = pbVar25;
+      local_14c0 = pbVar24;
+      local_1430 = pbVar24;
       (*pcVar8)(pbVar7,(this->m_params).m_socket,&local_14c0,&(this->m_params).m_socketRouterConfig)
       ;
       bdConnectionStore::init
@@ -1289,14 +1287,14 @@ LAB_143720011:
         bdTelemetry::addNet(&this->m_telemetry);
         this->m_telemetryPending = false;
       }
-      if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
+      if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
         LOCK();
-        pbVar24 = &pbVar25->m_serverAddr1;
-        iVar17 = *(int *)&(pbVar24->m_address).inUn;
-        *(int *)&(pbVar24->m_address).inUn = *(int *)&(pbVar24->m_address).inUn + -1;
+        pbVar23 = &pbVar24->m_serverAddr1;
+        iVar17 = *(int *)&(pbVar23->m_address).inUn;
+        *(int *)&(pbVar23->m_address).inUn = *(int *)&(pbVar23->m_address).inUn + -1;
         UNLOCK();
         if (iVar17 == 1) {
-          (*(code *)pbVar25->m_socket->_padding_)(pbVar25,1);
+          (*(code *)pbVar24->m_socket->_padding_)(pbVar24,1);
         }
       }
       bdMemory::deallocate(local_1470.m_data);
@@ -1309,31 +1307,31 @@ LAB_143720781:
     iVar17 = (**(code **)(pbVar5->_padding_ + 0x50))(pbVar5,&local_bb8,local_568,0x508);
     pbVar6 = this->m_ipDiscClient;
     if (pbVar6 == (bdIPDiscoveryClient *)0x0) {
-      cVar35 = (char)local_1498;
+      cVar34 = (char)local_1498;
     }
     else {
-      pbVar24 = bdAddr::bdAddr(&local_1290,&local_bb8);
-      bdIPDiscoveryClient::pump(pbVar6,pbVar24,local_568,iVar17);
+      pbVar23 = bdAddr::bdAddr(&local_1290,&local_bb8);
+      bdIPDiscoveryClient::pump(pbVar6,pbVar23,local_568,iVar17);
       bVar18 = bdIPDiscoveryClient::getStatus(this->m_ipDiscClient);
-      cVar35 = (char)local_1498;
+      cVar34 = (char)local_1498;
       if (bVar18 != BD_IP_DISC_RUNNING) {
-        cVar35 = '\x01';
+        cVar34 = '\x01';
       }
     }
-    pbVar25 = this->m_natTypeDiscClient;
-    if (pbVar25 == (bdNATTypeDiscoveryClient *)0x0) {
-      cVar30 = (char)local_1490;
+    pbVar24 = this->m_natTypeDiscClient;
+    if (pbVar24 == (bdNATTypeDiscoveryClient *)0x0) {
+      cVar29 = (char)local_1490;
     }
     else {
-      pbVar24 = bdAddr::bdAddr(&local_11f8,&local_bb8);
-      bdNATTypeDiscoveryClient::pump(pbVar25,pbVar24,local_568,iVar17);
+      pbVar23 = bdAddr::bdAddr(&local_11f8,&local_bb8);
+      bdNATTypeDiscoveryClient::pump(pbVar24,pbVar23,local_568,iVar17);
       bVar10 = bdNATTypeDiscoveryClient::isRunning(this->m_natTypeDiscClient);
-      cVar30 = (char)local_1490;
+      cVar29 = (char)local_1490;
       if (!bVar10) {
-        cVar30 = '\x01';
+        cVar29 = '\x01';
       }
     }
-    if ((((uint)local_14a0 == uVar12) && (cVar35 != '\0')) && (cVar30 != '\0')) {
+    if ((((uint)local_14a0 == uVar12) && (cVar34 != '\0')) && (cVar29 != '\0')) {
       bdHandleAssert(this->m_ipDiscClient != (bdIPDiscoveryClient *)0x0,"m_ipDiscClient != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                      "bdNetImpl::pump",0x19a,"null m_ipDiscClient");
@@ -1348,54 +1346,54 @@ LAB_143720781:
         local_1488.m_data = (bdAddr *)0x0;
         local_1488.m_capacity = 0;
         local_1488.m_size = 0;
-        pbVar25 = pbVar28;
+        pbVar24 = pbVar27;
         if ((this->m_params).m_localAddresses.m_size != 0) {
           do {
             uVar3 = (this->m_params).m_gamePort;
-            pbVar27 = bdArray<bdSockAddr>::operator[]
-                                (&(this->m_params).m_localAddresses,(uint)pbVar25);
-            bdAddr::bdAddr(&local_6d8,pbVar27,uVar3);
+            pbVar26 = bdArray<bdSockAddr>::operator[]
+                                (&(this->m_params).m_localAddresses,(uint)pbVar24);
+            bdAddr::bdAddr(&local_6d8,pbVar26,uVar3);
             bdArray<bdAddr>::pushBack(&local_1488,&local_6d8);
-            uVar12 = (uint)pbVar25 + 1;
-            pbVar25 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar12;
+            uVar12 = (uint)pbVar24 + 1;
+            pbVar24 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar12;
           } while (uVar12 < (this->m_params).m_localAddresses.m_size);
         }
-        pbVar24 = bdIPDiscoveryClient::getPublicAddress(this->m_ipDiscClient);
-        bdAddr::bdAddr(&local_8b8,pbVar24);
-        bVar20 = bdNATTypeDiscoveryClient::getNATType(this->m_natTypeDiscClient);
+        pbVar23 = bdIPDiscoveryClient::getPublicAddress(this->m_ipDiscClient);
+        bdAddr::bdAddr(&local_8b8,pbVar23);
+        natType = bdNATTypeDiscoveryClient::getNATType(this->m_natTypeDiscClient);
         bdAddr::bdAddr(&local_958);
         bVar10 = bdUPnP::getExternalAddr(&this->m_UPnP,&local_958);
         if (bVar10) {
           bVar10 = bdSockAddr::compare(&local_958.m_address,&local_8b8.m_address,true);
           if (bVar10) {
-            pcVar23 = "UPnP mapping confirmed.";
+            pcVar22 = "UPnP mapping confirmed.";
             uVar12 = 0x1b1;
           }
           else {
-            pcVar23 = 
+            pcVar22 = 
             "External IP detected through STUN server does not match the one detected through UPnP. Possible Nested NATs."
             ;
             uVar12 = 0x1b5;
           }
           bdLogMessage(BD_LOG_INFO,"info/","bdNet/net",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
-                       "bdNetImpl::pump",uVar12,pcVar23);
+                       "bdNetImpl::pump",uVar12,pcVar22);
         }
         local_14a0 = bdMemory::allocate(0x4e0);
-        pbVar25 = pbVar28;
+        pbVar24 = pbVar27;
         if (local_14a0 != (bdNATTypeDiscoveryClient *)0x0) {
-          pbVar25 = (bdNATTypeDiscoveryClient *)
+          pbVar24 = (bdNATTypeDiscoveryClient *)
                     bdCommonAddr::bdCommonAddr
-                              ((bdCommonAddr *)local_14a0,&local_1488,&local_8b8,bVar20,
+                              ((bdCommonAddr *)local_14a0,&local_1488,&local_8b8,natType,
                                (this->m_params).m_overridePlatformID);
         }
-        if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
+        if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
           LOCK();
-          *(int *)&(pbVar25->m_serverAddr1).m_address.inUn =
-               *(int *)&(pbVar25->m_serverAddr1).m_address.inUn + 1;
+          *(int *)&(pbVar24->m_serverAddr1).m_address.inUn =
+               *(int *)&(pbVar24->m_serverAddr1).m_address.inUn + 1;
           UNLOCK();
         }
-        local_1478 = pbVar25;
+        local_1478 = pbVar24;
         if (this->m_ipDiscClient != (bdIPDiscoveryClient *)0x0) {
           bdIPDiscoveryClient::quit(this->m_ipDiscClient);
           pbVar6 = this->m_ipDiscClient;
@@ -1407,60 +1405,60 @@ LAB_143720781:
         }
         if (this->m_natTypeDiscClient != (bdNATTypeDiscoveryClient *)0x0) {
           bdNATTypeDiscoveryClient::quit(this->m_natTypeDiscClient);
-          pbVar32 = this->m_natTypeDiscClient;
-          if (pbVar32 != (bdNATTypeDiscoveryClient *)0x0) {
-            bdNATTypeDiscoveryClient::~bdNATTypeDiscoveryClient(pbVar32);
-            bdMemory::deallocate(pbVar32);
+          pbVar31 = this->m_natTypeDiscClient;
+          if (pbVar31 != (bdNATTypeDiscoveryClient *)0x0) {
+            bdNATTypeDiscoveryClient::~bdNATTypeDiscoveryClient(pbVar31);
+            bdMemory::deallocate(pbVar31);
           }
           this->m_natTypeDiscClient = (bdNATTypeDiscoveryClient *)0x0;
         }
         local_14b0.m_capacity = (this->m_natTravAddrs).m_capacity;
         local_14b0.m_size = (this->m_natTravAddrs).m_size;
-        local_14b0.m_data = (bdAddr *)pbVar28;
+        local_14b0.m_data = (bdAddr *)pbVar27;
         if (local_14b0.m_capacity != 0) {
-          pbVar28 = bdMemory::allocate((ulonglong)local_14b0.m_capacity * 0x98);
+          pbVar27 = bdMemory::allocate((ulonglong)local_14b0.m_capacity * 0x98);
           uVar12 = (this->m_natTravAddrs).m_size;
-          local_14b0.m_data = (bdAddr *)pbVar28;
-          local_14a0 = pbVar28;
+          local_14b0.m_data = (bdAddr *)pbVar27;
+          local_14a0 = pbVar27;
           if (uVar12 != 0) {
-            lVar33 = (longlong)(this->m_natTravAddrs).m_data - (longlong)pbVar28;
-            uVar36 = (ulonglong)uVar12;
+            lVar32 = (longlong)(this->m_natTravAddrs).m_data - (longlong)pbVar27;
+            uVar35 = (ulonglong)uVar12;
             do {
-              local_1498 = pbVar28;
-              local_1490 = pbVar28;
-              if (pbVar28 != (bdNATTypeDiscoveryClient *)0x0) {
-                bdAddr::bdAddr((bdAddr *)pbVar28,(bdAddr *)(lVar33 + (longlong)pbVar28));
+              local_1498 = pbVar27;
+              local_1490 = pbVar27;
+              if (pbVar27 != (bdNATTypeDiscoveryClient *)0x0) {
+                bdAddr::bdAddr((bdAddr *)pbVar27,(bdAddr *)(lVar32 + (longlong)pbVar27));
               }
-              pbVar28 = (bdNATTypeDiscoveryClient *)&(pbVar28->m_serverAddr1).m_type;
-              uVar36 = uVar36 - 1;
+              pbVar27 = (bdNATTypeDiscoveryClient *)&(pbVar27->m_serverAddr1).m_type;
+              uVar35 = uVar35 - 1;
               local_14b0.m_data = (bdAddr *)local_14a0;
-            } while (uVar36 != 0);
+            } while (uVar35 != 0);
           }
         }
         if (this->m_currentNatTravAddrIndex != 0) {
-          pbVar24 = bdArray<bdAddr>::operator[](&this->m_natTravAddrs,0);
-          bdAddr::bdAddr((bdAddr *)&local_d98.m_sockaddrStorage,pbVar24);
-          pbVar24 = bdArray<bdAddr>::operator[]
+          pbVar23 = bdArray<bdAddr>::operator[](&this->m_natTravAddrs,0);
+          bdAddr::bdAddr((bdAddr *)&local_d98.m_sockaddrStorage,pbVar23);
+          pbVar23 = bdArray<bdAddr>::operator[]
                               (&this->m_natTravAddrs,this->m_currentNatTravAddrIndex);
-          local_13c0 = *(bdSocket **)&(pbVar24->m_address).inUn;
-          lStack_13b8 = (pbVar24->m_address).inUn.m_sockaddrStorage.__ss_align;
-          uStack_13b0 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x10);
-          uStack_13a8 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x18);
-          local_1420 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x20);
-          uStack_1418 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x28);
-          uStack_1410 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x30);
-          uStack_1408 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x38);
-          local_1400 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x40);
-          uStack_13f8 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x48);
-          uStack_13f0 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x50);
-          uStack_13e8 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x58);
-          local_13e0 = *(bdSocket **)((longlong)&(pbVar24->m_address).inUn + 0x60);
-          lStack_13d8 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x68);
-          uStack_13d0 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x70);
-          uStack_13c8 = *(undefined8 *)((longlong)&(pbVar24->m_address).inUn + 0x78);
-          uVar39 = (pbVar24->m_relayRoute).m_relayID;
-          uVar40 = *(ulong64 *)&(pbVar24->m_relayRoute).m_relayRoutingID;
-          uVar38 = *(undefined8 *)&pbVar24->m_type;
+          local_13c0 = *(bdSocket **)&(pbVar23->m_address).inUn;
+          lStack_13b8 = (pbVar23->m_address).inUn.m_sockaddrStorage.__ss_align;
+          uStack_13b0 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x10);
+          uStack_13a8 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x18);
+          local_1420 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x20);
+          uStack_1418 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x28);
+          uStack_1410 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x30);
+          uStack_1408 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x38);
+          local_1400 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x40);
+          uStack_13f8 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x48);
+          uStack_13f0 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x50);
+          uStack_13e8 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x58);
+          local_13e0 = *(bdSocket **)((longlong)&(pbVar23->m_address).inUn + 0x60);
+          lStack_13d8 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x68);
+          uStack_13d0 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x70);
+          uStack_13c8 = *(undefined8 *)((longlong)&(pbVar23->m_address).inUn + 0x78);
+          uVar37 = (pbVar23->m_relayRoute).m_relayID;
+          uVar38 = *(ulong64 *)&(pbVar23->m_relayRoute).m_relayRoutingID;
+          uVar36 = *(undefined8 *)&pbVar23->m_type;
           bdHandleAssert(local_14b0.m_size != 0,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdAddr>::operator []",0x68,
@@ -1513,10 +1511,10 @@ LAB_143720781:
                uStack_13c8;
           *(ulong64 *)
            ((longlong)&(((bdAddr *)((longlong)local_14b0.m_data + 8))->m_address).inUn + 0x78) =
-               uVar39;
-          (((bdAddr *)((longlong)local_14b0.m_data + 8))->m_relayRoute).m_relayID = uVar40;
+               uVar37;
+          (((bdAddr *)((longlong)local_14b0.m_data + 8))->m_relayRoute).m_relayID = uVar38;
           *(undefined8 *)
-           &(((bdAddr *)((longlong)local_14b0.m_data + 8))->m_relayRoute).m_relayRoutingID = uVar38;
+           &(((bdAddr *)((longlong)local_14b0.m_data + 8))->m_relayRoute).m_relayRoutingID = uVar36;
           local_13e0 = (bdSocket *)local_d98._0_8_;
           lStack_13d8 = local_d98.m_sockaddrStorage.__ss_align;
           uStack_13d0 = local_d98._16_8_;
@@ -1533,56 +1531,56 @@ LAB_143720781:
           lStack_13b8 = local_d98._104_8_;
           uStack_13b0 = local_d98._112_8_;
           uStack_13a8 = local_d98._120_8_;
-          uVar36 = (ulonglong)this->m_currentNatTravAddrIndex;
+          uVar35 = (ulonglong)this->m_currentNatTravAddrIndex;
           bdHandleAssert(this->m_currentNatTravAddrIndex < local_14b0.m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdAddr>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          ppbVar1 = (bdSocket **)((longlong)&(local_14b0.m_data)->m_address + uVar36 * 0x13 * 8);
+          ppbVar1 = (bdSocket **)((longlong)&(local_14b0.m_data)->m_address + uVar35 * 0x13 * 8);
           *ppbVar1 = local_13e0;
           *(longlong *)&(((bdAddr *)(ppbVar1 + 1))->m_address).inUn = lStack_13d8;
           *(undefined8 *)&((bdFixedArray<bdAddr,5> *)(ppbVar1 + 2))->m_array[0].m_address.inUn =
                uStack_13d0;
           ppbVar1[3] = (bdSocket *)uStack_13c8;
           puVar2 = (undefined8 *)
-                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar36].m_address.inUn
+                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar35].m_address.inUn
                    + 0x18);
           *puVar2 = local_1400;
           puVar2[1] = uStack_13f8;
           puVar2[2] = uStack_13f0;
           puVar2[3] = uStack_13e8;
           puVar2 = (undefined8 *)
-                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar36].m_address.inUn
+                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar35].m_address.inUn
                    + 0x38);
           *puVar2 = local_1420;
           puVar2[1] = uStack_1418;
           puVar2[2] = uStack_1410;
           puVar2[3] = uStack_1408;
           puVar2 = (undefined8 *)
-                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar36].m_address.inUn
+                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar35].m_address.inUn
                    + 0x58);
           *puVar2 = local_13c0;
           puVar2[1] = lStack_13b8;
           puVar2[2] = uStack_13b0;
           puVar2[3] = uStack_13a8;
           puVar2 = (undefined8 *)
-                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar36].m_address.inUn
+                   ((longlong)&((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar35].m_address.inUn
                    + 0x78);
           *puVar2 = local_d18;
           puVar2[1] = uStack_d10;
           *(undefined8 *)
-           &((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar36].m_relayRoute.m_relayRoutingID =
+           &((bdAddr *)((longlong)local_14b0.m_data + 8))[uVar35].m_relayRoute.m_relayRoutingID =
                local_d08;
         }
         pbVar7 = this->m_socketRouter;
         pcVar8 = *(code **)(pbVar7->_padding_ + 0x18);
-        if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
+        if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
           LOCK();
-          *(int *)&(pbVar25->m_serverAddr1).m_address.inUn =
-               *(int *)&(pbVar25->m_serverAddr1).m_address.inUn + 1;
+          *(int *)&(pbVar24->m_serverAddr1).m_address.inUn =
+               *(int *)&(pbVar24->m_serverAddr1).m_address.inUn + 1;
           UNLOCK();
         }
-        local_14b8 = pbVar25;
+        local_14b8 = pbVar24;
         (*pcVar8)(pbVar7,(this->m_params).m_socket,&local_14b8,
                   &(this->m_params).m_socketRouterConfig);
         bdSocketRouter::setupIntroducers(this->m_socketRouter,&local_14b0);
@@ -1599,14 +1597,14 @@ LAB_143720781:
         local_14b0.m_data = (bdAddr *)0x0;
         local_14b0.m_capacity = 0;
         local_14b0.m_size = 0;
-        if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
+        if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
           LOCK();
-          pbVar24 = &pbVar25->m_serverAddr1;
-          iVar17 = *(int *)&(pbVar24->m_address).inUn;
-          *(int *)&(pbVar24->m_address).inUn = *(int *)&(pbVar24->m_address).inUn + -1;
+          pbVar23 = &pbVar24->m_serverAddr1;
+          iVar17 = *(int *)&(pbVar23->m_address).inUn;
+          *(int *)&(pbVar23->m_address).inUn = *(int *)&(pbVar23->m_address).inUn + -1;
           UNLOCK();
           if (iVar17 == 1) {
-            (*(code *)pbVar25->m_socket->_padding_)(pbVar25,1);
+            (*(code *)pbVar24->m_socket->_padding_)(pbVar24,1);
           }
         }
         bdMemory::deallocate(local_1488.m_data);
@@ -1617,9 +1615,9 @@ LAB_143720781:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                        "bdNetImpl::pump",0x1e8,"Trying next IP address for IP and NAT discovery.");
           this->m_currentNatTravAddrIndex = this->m_currentNatTravAddrIndex + 1;
-          pbVar24 = bdArray<bdAddr>::operator[]
+          pbVar23 = bdArray<bdAddr>::operator[]
                               (&this->m_natTravAddrs,this->m_currentNatTravAddrIndex);
-          bdAddr::bdAddr(&local_818,pbVar24);
+          bdAddr::bdAddr(&local_818,pbVar23);
           if (this->m_ipDiscClient != (bdIPDiscoveryClient *)0x0) {
             bdIPDiscoveryClient::quit(this->m_ipDiscClient);
             pbVar6 = this->m_ipDiscClient;
@@ -1630,38 +1628,38 @@ LAB_143720781:
             this->m_ipDiscClient = (bdIPDiscoveryClient *)0x0;
           }
           local_1478 = bdMemory::allocate(0x2d8);
-          pbVar25 = pbVar28;
+          pbVar24 = pbVar27;
           if (local_1478 != (bdNATTypeDiscoveryClient *)0x0) {
-            pbVar25 = (bdNATTypeDiscoveryClient *)
+            pbVar24 = (bdNATTypeDiscoveryClient *)
                       bdIPDiscoveryClient::bdIPDiscoveryClient((bdIPDiscoveryClient *)local_1478);
           }
-          this->m_ipDiscClient = (bdIPDiscoveryClient *)pbVar25;
-          pbVar29 = bdIPDiscoveryConfig::bdIPDiscoveryConfig(&local_13a0);
-          local_1448.m_retries = pbVar29->m_retries;
-          local_1448._1_3_ = *(undefined3 *)&pbVar29->field_0x1;
-          local_1448.m_requestTimeout = pbVar29->m_requestTimeout;
-          local_1448.m_version = pbVar29->m_version;
-          local_1448._10_2_ = *(undefined2 *)&pbVar29->field_0xa;
+          this->m_ipDiscClient = (bdIPDiscoveryClient *)pbVar24;
+          pbVar28 = bdIPDiscoveryConfig::bdIPDiscoveryConfig(&local_13a0);
+          local_1448.m_retries = pbVar28->m_retries;
+          local_1448._1_3_ = *(undefined3 *)&pbVar28->field_0x1;
+          local_1448.m_requestTimeout = pbVar28->m_requestTimeout;
+          local_1448.m_version = pbVar28->m_version;
+          local_1448._10_2_ = *(undefined2 *)&pbVar28->field_0xa;
           bVar10 = bdIPDiscoveryClient::init
-                             ((bdIPDiscoveryClient *)pbVar25,(this->m_params).m_socket,&local_818,
+                             ((bdIPDiscoveryClient *)pbVar24,(this->m_params).m_socket,&local_818,
                               &local_1448);
           if (this->m_natTypeDiscClient != (bdNATTypeDiscoveryClient *)0x0) {
             bdNATTypeDiscoveryClient::quit(this->m_natTypeDiscClient);
-            pbVar25 = this->m_natTypeDiscClient;
-            if (pbVar25 != (bdNATTypeDiscoveryClient *)0x0) {
-              bdNATTypeDiscoveryClient::~bdNATTypeDiscoveryClient(pbVar25);
-              bdMemory::deallocate(pbVar25);
+            pbVar24 = this->m_natTypeDiscClient;
+            if (pbVar24 != (bdNATTypeDiscoveryClient *)0x0) {
+              bdNATTypeDiscoveryClient::~bdNATTypeDiscoveryClient(pbVar24);
+              bdMemory::deallocate(pbVar24);
             }
             this->m_natTypeDiscClient = (bdNATTypeDiscoveryClient *)0x0;
           }
           local_1478 = bdMemory::allocate(0x10d0);
           if (local_1478 != (bdNATTypeDiscoveryClient *)0x0) {
-            pbVar28 = bdNATTypeDiscoveryClient::bdNATTypeDiscoveryClient(local_1478);
+            pbVar27 = bdNATTypeDiscoveryClient::bdNATTypeDiscoveryClient(local_1478);
           }
-          this->m_natTypeDiscClient = pbVar28;
-          pbVar26 = bdNATTypeDiscoveryConfig::bdNATTypeDiscoveryConfig(&local_1428);
+          this->m_natTypeDiscClient = pbVar27;
+          pbVar25 = bdNATTypeDiscoveryConfig::bdNATTypeDiscoveryConfig(&local_1428);
           bVar11 = bdNATTypeDiscoveryClient::init
-                             (pbVar28,(this->m_params).m_socket,&local_818,*pbVar26);
+                             (pbVar27,(this->m_params).m_socket,&local_818,*pbVar25);
           if (!bVar10) {
             bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
@@ -1682,13 +1680,13 @@ LAB_143720781:
         }
         else if ((this->m_params).m_natTravHosts.m_size != 0) {
           do {
-            pbVar22 = bdArray<bdString>::operator[](&(this->m_params).m_natTravHosts,(uint)pbVar28);
-            bdString::getBuffer(pbVar22);
+            pbVar21 = bdArray<bdString>::operator[](&(this->m_params).m_natTravHosts,(uint)pbVar27);
+            bdString::getBuffer(pbVar21);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                          "bdNetImpl::pump",0x20f,"Failed to do IP and NAT discovery using %s");
-            uVar12 = (uint)pbVar28 + 1;
-            pbVar28 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar12;
+            uVar12 = (uint)pbVar27 + 1;
+            pbVar27 = (bdNATTypeDiscoveryClient *)(ulonglong)uVar12;
           } while (uVar12 < (this->m_params).m_natTravHosts.m_size);
         }
         this->m_status = BD_NET_ONLINE_FAILED;
@@ -1732,7 +1730,7 @@ void __thiscall bdArray<bdString>::clear(bdArray<bdString> *this)
 
 // 143721630  pushBack  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:288)
 
-void __thiscall bdArray<bdAddr>::pushBack(bdArray<bdAddr> *this,bdAddr *param_1)
+void __thiscall bdArray<bdAddr>::pushBack(bdArray<bdAddr> *this,bdAddr *value)
 
 {
   uint uVar1;
@@ -1776,7 +1774,7 @@ void __thiscall bdArray<bdAddr>::pushBack(bdArray<bdAddr> *this,bdAddr *param_1)
     pbVar3 = this->m_data;
   }
   if (pbVar3 + uVar5 != (bdAddr *)0x0) {
-    bdAddr::bdAddr(pbVar3 + uVar5,param_1);
+    bdAddr::bdAddr(pbVar3 + uVar5,value);
     uVar5 = this->m_size;
   }
   this->m_size = uVar5 + 1;
@@ -1788,20 +1786,20 @@ void __thiscall bdArray<bdAddr>::pushBack(bdArray<bdAddr> *this,bdAddr *param_1)
 
 void __thiscall
 bdArray<bdSockAddr>::copyConstructArrayArray
-          (bdArray<bdSockAddr> *this,bdSockAddr *param_1,bdSockAddr *param_2,uint param_3)
+          (bdArray<bdSockAddr> *this,bdSockAddr *dest,bdSockAddr *src,uint n)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (param_3 != 0) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
-    uVar2 = (ulonglong)param_3;
+  if (n != 0) {
+    lVar1 = (longlong)src - (longlong)dest;
+    uVar2 = (ulonglong)n;
     do {
-      if (param_1 != (bdSockAddr *)0x0) {
-        bdSockAddr::bdSockAddr(param_1,(bdSockAddr *)(lVar1 + (longlong)param_1));
+      if (dest != (bdSockAddr *)0x0) {
+        bdSockAddr::bdSockAddr(dest,(bdSockAddr *)(lVar1 + (longlong)dest));
       }
-      param_1 = param_1 + 1;
+      dest = dest + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -1813,20 +1811,20 @@ bdArray<bdSockAddr>::copyConstructArrayArray
 
 void __thiscall
 bdArray<bdString>::copyConstructArrayArray
-          (bdArray<bdString> *this,bdString *param_1,bdString *param_2,uint param_3)
+          (bdArray<bdString> *this,bdString *dest,bdString *src,uint n)
 
 {
   longlong lVar1;
   ulonglong uVar2;
   
-  if (param_3 != 0) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
-    uVar2 = (ulonglong)param_3;
+  if (n != 0) {
+    lVar1 = (longlong)src - (longlong)dest;
+    uVar2 = (ulonglong)n;
     do {
-      if (param_1 != (bdString *)0x0) {
-        bdString::bdString(param_1,(bdString *)(lVar1 + (longlong)param_1));
+      if (dest != (bdString *)0x0) {
+        bdString::bdString(dest,(bdString *)(lVar1 + (longlong)dest));
       }
-      param_1 = param_1 + 1;
+      dest = dest + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -1837,7 +1835,7 @@ bdArray<bdString>::copyConstructArrayArray
 // 143722790  uninitializedCopy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:511)
 
 bdSockAddr * __thiscall
-bdArray<bdSockAddr>::uninitializedCopy(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *param_1)
+bdArray<bdSockAddr>::uninitializedCopy(bdArray<bdSockAddr> *this,bdArray<bdSockAddr> *a)
 
 {
   bdSockAddr *pbVar1;
@@ -1845,11 +1843,11 @@ bdArray<bdSockAddr>::uninitializedCopy(bdArray<bdSockAddr> *this,bdArray<bdSockA
   bdSockAddr *this_00;
   ulonglong uVar3;
   
-  if (param_1->m_capacity != 0) {
-    pbVar2 = bdMemory::allocate((ulonglong)param_1->m_capacity << 7);
-    pbVar1 = param_1->m_data;
-    if (param_1->m_size != 0) {
-      uVar3 = (ulonglong)param_1->m_size;
+  if (a->m_capacity != 0) {
+    pbVar2 = bdMemory::allocate((ulonglong)a->m_capacity << 7);
+    pbVar1 = a->m_data;
+    if (a->m_size != 0) {
+      uVar3 = (ulonglong)a->m_size;
       this_00 = pbVar2;
       do {
         if (this_00 != (bdSockAddr *)0x0) {
@@ -1870,7 +1868,7 @@ bdArray<bdSockAddr>::uninitializedCopy(bdArray<bdSockAddr> *this,bdArray<bdSockA
 // 143722840  uninitializedCopy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:511)
 
 bdString * __thiscall
-bdArray<bdString>::uninitializedCopy(bdArray<bdString> *this,bdArray<bdString> *param_1)
+bdArray<bdString>::uninitializedCopy(bdArray<bdString> *this,bdArray<bdString> *a)
 
 {
   bdString *pbVar1;
@@ -1878,11 +1876,11 @@ bdArray<bdString>::uninitializedCopy(bdArray<bdString> *this,bdArray<bdString> *
   bdString *this_00;
   ulonglong uVar3;
   
-  if (param_1->m_capacity != 0) {
-    pbVar2 = bdMemory::allocate((ulonglong)param_1->m_capacity * 8);
-    pbVar1 = param_1->m_data;
-    if (param_1->m_size != 0) {
-      uVar3 = (ulonglong)param_1->m_size;
+  if (a->m_capacity != 0) {
+    pbVar2 = bdMemory::allocate((ulonglong)a->m_capacity * 8);
+    pbVar1 = a->m_data;
+    if (a->m_size != 0) {
+      uVar3 = (ulonglong)a->m_size;
       this_00 = pbVar2;
       do {
         if (this_00 != (bdString *)0x0) {
@@ -2269,7 +2267,7 @@ void __thiscall bdNetImpl::~bdNetImpl(bdNetImpl *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl bdNetImpl::bindRandPort(bdNetStartParams *param_1,bdAddr *param_2)
+bool __cdecl bdNetImpl::bindRandPort(bdNetStartParams *params,bdAddr *addr)
 
 {
   longlong lVar1;
@@ -2283,7 +2281,7 @@ bool __cdecl bdNetImpl::bindRandPort(bdNetStartParams *param_1,bdAddr *param_2)
   bdSocket *pbVar8;
   undefined1 auStackY_148 [32];
   uint uVar9;
-  char *pcVar10;
+  char *format;
   bdSocket *local_f8;
   undefined8 local_f0;
   bdAddr local_e8;
@@ -2291,51 +2289,51 @@ bool __cdecl bdNetImpl::bindRandPort(bdNetStartParams *param_1,bdAddr *param_2)
   
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar3 = bdSockAddr::getPort(&param_2->m_address);
+  uVar3 = bdSockAddr::getPort(&addr->m_address);
   pbVar8 = (bdSocket *)0x0;
   uVar4 = uVar3;
-  if (param_1->m_socket == (bdSocket *)0x0) {
+  if (params->m_socket == (bdSocket *)0x0) {
     local_f8 = bdMemory::allocate(0x10);
     pbVar6 = pbVar8;
     if (local_f8 != (bdSocket *)0x0) {
       pbVar6 = bdSocket::bdSocket(local_f8);
     }
-    param_1->m_socket = pbVar6;
+    params->m_socket = pbVar6;
   }
   do {
-    cVar2 = (**(code **)(param_1->m_socket->_padding_ + 0x10))(param_1->m_socket,0,1);
+    cVar2 = (**(code **)(params->m_socket->_padding_ + 0x10))(params->m_socket,0,1);
     if (cVar2 == '\0') {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                    "bdNetImpl::bindRandPort",0x2fb,"Create socket failed ");
       return false;
     }
-    bdAddr::bdAddr(&local_e8,&param_2->m_address,uVar4);
-    iVar5 = (**(code **)(param_1->m_socket->_padding_ + 0x20))(param_1->m_socket,&local_e8);
+    bdAddr::bdAddr(&local_e8,&addr->m_address,uVar4);
+    iVar5 = (**(code **)(params->m_socket->_padding_ + 0x20))(params->m_socket,&local_e8);
     if (iVar5 == 1) {
       uVar4 = bdSockAddr::getPort(&local_e8.m_address);
-      param_1->m_gamePort = uVar4;
+      params->m_gamePort = uVar4;
       bdLogMessage(BD_LOG_INFO,"info/","bdNet/net",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
                    "bdNetImpl::bindRandPort",0x305,"Requested port %u, using port %u");
       return true;
     }
-    lVar1 = param_1->m_socket->_padding_;
+    lVar1 = params->m_socket->_padding_;
     if (iVar5 == -4) {
       cVar2 = (**(code **)(lVar1 + 0x58))();
       if (cVar2 != '\0') {
-        pcVar10 = "Socket bind failed, but subsequent close succeeded!";
+        format = "Socket bind failed, but subsequent close succeeded!";
         uVar9 = 0x311;
 LAB_14371f275:
         bdLogMessage(BD_LOG_WARNING,"warn/","bdNet/net",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdnet.cpp",
-                     "bdNetImpl::bindRandPort",uVar9,pcVar10);
+                     "bdNetImpl::bindRandPort",uVar9,format);
       }
     }
     else {
       cVar2 = (**(code **)(lVar1 + 0x58))();
       if (cVar2 == '\0') {
-        pcVar10 = "Socket failed to close with an error";
+        format = "Socket failed to close with an error";
         uVar9 = 0x319;
         goto LAB_14371f275;
       }
@@ -2358,7 +2356,7 @@ LAB_14371f275:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdNetImpl::getBindAddr(bdNetImpl *this,bdAddr *param_1)
+bool __thiscall bdNetImpl::getBindAddr(bdNetImpl *this,bdAddr *addr)
 
 {
   long64 lVar1;
@@ -2367,9 +2365,9 @@ bool __thiscall bdNetImpl::getBindAddr(bdNetImpl *this,bdAddr *param_1)
   undefined8 uVar4;
   undefined4 uVar5;
   uint uVar6;
-  bdSockAddr *pbVar7;
-  bdAddr *pbVar8;
-  ushort uVar9;
+  bdSockAddr *address;
+  bdAddr *pbVar7;
+  ushort port;
   undefined1 auStackY_198 [32];
   bdAddr local_158;
   bdAddr local_b8;
@@ -2393,59 +2391,59 @@ bool __thiscall bdNetImpl::getBindAddr(bdNetImpl *this,bdAddr *param_1)
                    "When binding to a specific IP, m_localAddresses should not be empty");
       return false;
     }
-    uVar9 = (this->m_params).m_gamePort;
+    port = (this->m_params).m_gamePort;
     bdHandleAssert((this->m_params).m_localAddresses.m_size != 0,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdSockAddr>::operator []",0x68,
                    "bdArray<T>::operator[], rangecheck failed");
-    pbVar7 = (this->m_params).m_localAddresses.m_data;
-    pbVar8 = &local_158;
+    address = (this->m_params).m_localAddresses.m_data;
+    pbVar7 = &local_158;
   }
   else {
-    uVar9 = (this->m_params).m_gamePort;
-    pbVar7 = bdSockAddr::Any(&local_158.m_address,2,0);
-    pbVar8 = &local_b8;
+    port = (this->m_params).m_gamePort;
+    address = bdSockAddr::Any(&local_158.m_address,2,0);
+    pbVar7 = &local_b8;
   }
-  pbVar8 = bdAddr::bdAddr(pbVar8,pbVar7,uVar9);
-  lVar1 = (pbVar8->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x18);
-  *(undefined8 *)&(param_1->m_address).inUn = *(undefined8 *)&(pbVar8->m_address).inUn;
-  (param_1->m_address).inUn.m_sockaddrStorage.__ss_align = lVar1;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x38);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20) =
-       *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x20);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30) = uVar3;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x58);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40) =
-       *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x40);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50) = uVar3;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x78);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60) =
-       *(undefined8 *)((longlong)&(pbVar8->m_address).inUn + 0x60);
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68) = uVar2;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70) = uVar3;
-  *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78) = uVar4;
-  uVar6 = (pbVar8->m_relayRoute).m_relayRoutingID;
-  uVar5 = *(undefined4 *)&(pbVar8->m_relayRoute).field_0xc;
-  (param_1->m_relayRoute).m_relayID = (pbVar8->m_relayRoute).m_relayID;
-  (param_1->m_relayRoute).m_relayRoutingID = uVar6;
-  *(undefined4 *)&(param_1->m_relayRoute).field_0xc = uVar5;
-  uVar5 = *(undefined4 *)&pbVar8->field_0x94;
-  param_1->m_type = pbVar8->m_type;
-  *(undefined4 *)&param_1->field_0x94 = uVar5;
+  pbVar7 = bdAddr::bdAddr(pbVar7,address,port);
+  lVar1 = (pbVar7->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x18);
+  *(undefined8 *)&(addr->m_address).inUn = *(undefined8 *)&(pbVar7->m_address).inUn;
+  (addr->m_address).inUn.m_sockaddrStorage.__ss_align = lVar1;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x10) = uVar2;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x18) = uVar3;
+  uVar2 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x38);
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x20) =
+       *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x20);
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x28) = uVar2;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x30) = uVar3;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x38) = uVar4;
+  uVar2 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x58);
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x40) =
+       *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x40);
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x48) = uVar2;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x50) = uVar3;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x58) = uVar4;
+  uVar2 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x78);
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x60) =
+       *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x60);
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x68) = uVar2;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x70) = uVar3;
+  *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x78) = uVar4;
+  uVar6 = (pbVar7->m_relayRoute).m_relayRoutingID;
+  uVar5 = *(undefined4 *)&(pbVar7->m_relayRoute).field_0xc;
+  (addr->m_relayRoute).m_relayID = (pbVar7->m_relayRoute).m_relayID;
+  (addr->m_relayRoute).m_relayRoutingID = uVar6;
+  *(undefined4 *)&(addr->m_relayRoute).field_0xc = uVar5;
+  uVar5 = *(undefined4 *)&pbVar7->field_0x94;
+  addr->m_type = pbVar7->m_type;
+  *(undefined4 *)&addr->field_0x94 = uVar5;
   return true;
 }
 
@@ -2473,12 +2471,12 @@ bdUPnPPortStatus __thiscall bdNetImpl::getUPnPStatus(bdNetImpl *this)
 
 // 143721860  setStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdnet.cpp:861)
 
-void __thiscall bdNetImpl::setStatus(bdNetImpl *this,bdNetStatus param_1)
+void __thiscall bdNetImpl::setStatus(bdNetImpl *this,bdNetStatus status)
 
 {
-  this->m_status = param_1;
-  bdNetTelemetry::setStatus(&this->m_telemetry,(schar)param_1);
-  if ((param_1 != BD_NET_PENDING) && (this->m_telemetryPending != false)) {
+  this->m_status = status;
+  bdNetTelemetry::setStatus(&this->m_telemetry,(schar)status);
+  if ((status != BD_NET_PENDING) && (this->m_telemetryPending != false)) {
     bdTelemetry::addNet(&this->m_telemetry);
     this->m_telemetryPending = false;
   }
@@ -2537,7 +2535,7 @@ char * __thiscall bdNetImpl::getUPnPDeviceDescriptor(bdNetImpl *this)
 // 14371E430  bdNetStartParams  (line unknown)
 
 bdNetStartParams * __thiscall
-bdNetStartParams::bdNetStartParams(bdNetStartParams *this,bdNetStartParams *param_1)
+bdNetStartParams::bdNetStartParams(bdNetStartParams *this,bdNetStartParams *__that)
 
 {
   bdSocketRouterListener *pbVar1;
@@ -2552,37 +2550,37 @@ bdNetStartParams::bdNetStartParams(bdNetStartParams *this,bdNetStartParams *para
   bdString *pbVar10;
   bdSockAddr *pbVar11;
   
-  this->m_onlineGame = param_1->m_onlineGame;
-  this->m_gamePort = param_1->m_gamePort;
-  this->m_socket = param_1->m_socket;
-  (this->m_natTravHosts).m_capacity = (param_1->m_natTravHosts).m_capacity;
-  (this->m_natTravHosts).m_size = (param_1->m_natTravHosts).m_size;
-  pbVar10 = bdArray<bdString>::uninitializedCopy(&this->m_natTravHosts,&param_1->m_natTravHosts);
+  this->m_onlineGame = __that->m_onlineGame;
+  this->m_gamePort = __that->m_gamePort;
+  this->m_socket = __that->m_socket;
+  (this->m_natTravHosts).m_capacity = (__that->m_natTravHosts).m_capacity;
+  (this->m_natTravHosts).m_size = (__that->m_natTravHosts).m_size;
+  pbVar10 = bdArray<bdString>::uninitializedCopy(&this->m_natTravHosts,&__that->m_natTravHosts);
   (this->m_natTravHosts).m_data = pbVar10;
-  this->m_natTravPort = param_1->m_natTravPort;
-  (this->m_localAddresses).m_capacity = (param_1->m_localAddresses).m_capacity;
-  (this->m_localAddresses).m_size = (param_1->m_localAddresses).m_size;
+  this->m_natTravPort = __that->m_natTravPort;
+  (this->m_localAddresses).m_capacity = (__that->m_localAddresses).m_capacity;
+  (this->m_localAddresses).m_size = (__that->m_localAddresses).m_size;
   pbVar11 = bdArray<bdSockAddr>::uninitializedCopy
-                      (&this->m_localAddresses,&param_1->m_localAddresses);
+                      (&this->m_localAddresses,&__that->m_localAddresses);
   (this->m_localAddresses).m_data = pbVar11;
-  bdAddr::bdAddr(&this->m_overridePublicAddr,&param_1->m_overridePublicAddr);
-  this->m_overrideNATType = param_1->m_overrideNATType;
-  this->m_overridePlatformID = param_1->m_overridePlatformID;
-  (this->m_hostNameLookupConfig).m_timeout = (param_1->m_hostNameLookupConfig).m_timeout;
-  bdUPnPConfig::bdUPnPConfig(&this->m_UPnPConfig,&param_1->m_UPnPConfig);
-  this->m_useAnyIP = param_1->m_useAnyIP;
-  this->m_useMediaStreamingMode = param_1->m_useMediaStreamingMode;
-  this->m_threadStackSize = param_1->m_threadStackSize;
-  uVar3 = *(undefined3 *)&(param_1->m_socketRouterConfig).field_0x1;
-  fVar4 = (param_1->m_socketRouterConfig).m_DTLSAssociationReceiveTimeout;
-  uVar5 = (param_1->m_socketRouterConfig).m_maxConnectionResets;
-  bVar6 = (param_1->m_socketRouterConfig).m_simulateNAT;
-  uVar7 = (param_1->m_socketRouterConfig).field_0xd;
-  uVar8 = (param_1->m_socketRouterConfig).m_cypherSuite;
-  pbVar1 = (param_1->m_socketRouterConfig).m_listener;
-  pbVar2 = (param_1->m_socketRouterConfig).m_relayManager;
+  bdAddr::bdAddr(&this->m_overridePublicAddr,&__that->m_overridePublicAddr);
+  this->m_overrideNATType = __that->m_overrideNATType;
+  this->m_overridePlatformID = __that->m_overridePlatformID;
+  (this->m_hostNameLookupConfig).m_timeout = (__that->m_hostNameLookupConfig).m_timeout;
+  bdUPnPConfig::bdUPnPConfig(&this->m_UPnPConfig,&__that->m_UPnPConfig);
+  this->m_useAnyIP = __that->m_useAnyIP;
+  this->m_useMediaStreamingMode = __that->m_useMediaStreamingMode;
+  this->m_threadStackSize = __that->m_threadStackSize;
+  uVar3 = *(undefined3 *)&(__that->m_socketRouterConfig).field_0x1;
+  fVar4 = (__that->m_socketRouterConfig).m_DTLSAssociationReceiveTimeout;
+  uVar5 = (__that->m_socketRouterConfig).m_maxConnectionResets;
+  bVar6 = (__that->m_socketRouterConfig).m_simulateNAT;
+  uVar7 = (__that->m_socketRouterConfig).field_0xd;
+  uVar8 = (__that->m_socketRouterConfig).m_cypherSuite;
+  pbVar1 = (__that->m_socketRouterConfig).m_listener;
+  pbVar2 = (__that->m_socketRouterConfig).m_relayManager;
   (this->m_socketRouterConfig).m_ignoreConnectionReset =
-       (param_1->m_socketRouterConfig).m_ignoreConnectionReset;
+       (__that->m_socketRouterConfig).m_ignoreConnectionReset;
   *(undefined3 *)&(this->m_socketRouterConfig).field_0x1 = uVar3;
   (this->m_socketRouterConfig).m_DTLSAssociationReceiveTimeout = fVar4;
   (this->m_socketRouterConfig).m_maxConnectionResets = uVar5;
@@ -2591,23 +2589,23 @@ bdNetStartParams::bdNetStartParams(bdNetStartParams *this,bdNetStartParams *para
   (this->m_socketRouterConfig).m_cypherSuite = uVar8;
   (this->m_socketRouterConfig).m_listener = pbVar1;
   (this->m_socketRouterConfig).m_relayManager = pbVar2;
-  fVar4 = (param_1->m_connectionStoreConfig).m_maxShutdownDuration;
-  uVar5 = (param_1->m_connectionStoreConfig).m_maxFlushIterations;
-  bVar6 = (param_1->m_connectionStoreConfig).m_acceptOutOfOrder;
-  uVar3 = *(undefined3 *)&(param_1->m_connectionStoreConfig).field_0xd;
+  fVar4 = (__that->m_connectionStoreConfig).m_maxShutdownDuration;
+  uVar5 = (__that->m_connectionStoreConfig).m_maxFlushIterations;
+  bVar6 = (__that->m_connectionStoreConfig).m_acceptOutOfOrder;
+  uVar3 = *(undefined3 *)&(__that->m_connectionStoreConfig).field_0xd;
   (this->m_connectionStoreConfig).m_maxReceiveIterations =
-       (param_1->m_connectionStoreConfig).m_maxReceiveIterations;
+       (__that->m_connectionStoreConfig).m_maxReceiveIterations;
   (this->m_connectionStoreConfig).m_maxShutdownDuration = fVar4;
   (this->m_connectionStoreConfig).m_maxFlushIterations = uVar5;
   (this->m_connectionStoreConfig).m_acceptOutOfOrder = bVar6;
   *(undefined3 *)&(this->m_connectionStoreConfig).field_0xd = uVar3;
-  uVar3 = *(undefined3 *)&(param_1->m_IPDiscoveryConfig).field_0x1;
-  fVar4 = (param_1->m_IPDiscoveryConfig).m_requestTimeout;
-  (this->m_IPDiscoveryConfig).m_retries = (param_1->m_IPDiscoveryConfig).m_retries;
+  uVar3 = *(undefined3 *)&(__that->m_IPDiscoveryConfig).field_0x1;
+  fVar4 = (__that->m_IPDiscoveryConfig).m_requestTimeout;
+  (this->m_IPDiscoveryConfig).m_retries = (__that->m_IPDiscoveryConfig).m_retries;
   *(undefined3 *)&(this->m_IPDiscoveryConfig).field_0x1 = uVar3;
   (this->m_IPDiscoveryConfig).m_requestTimeout = fVar4;
-  uVar9 = *(undefined2 *)&(param_1->m_IPDiscoveryConfig).field_0xa;
-  (this->m_IPDiscoveryConfig).m_version = (param_1->m_IPDiscoveryConfig).m_version;
+  uVar9 = *(undefined2 *)&(__that->m_IPDiscoveryConfig).field_0xa;
+  (this->m_IPDiscoveryConfig).m_version = (__that->m_IPDiscoveryConfig).m_version;
   *(undefined2 *)&(this->m_IPDiscoveryConfig).field_0xa = uVar9;
   return this;
 }
@@ -2615,20 +2613,20 @@ bdNetStartParams::bdNetStartParams(bdNetStartParams *this,bdNetStartParams *para
 
 // 14371E5C0  bdUPnPConfig  (line unknown)
 
-bdUPnPConfig * __thiscall bdUPnPConfig::bdUPnPConfig(bdUPnPConfig *this,bdUPnPConfig *param_1)
+bdUPnPConfig * __thiscall bdUPnPConfig::bdUPnPConfig(bdUPnPConfig *this,bdUPnPConfig *__that)
 
 {
-  this->m_discoveryTimeout = param_1->m_discoveryTimeout;
-  this->m_responseTimeout = param_1->m_responseTimeout;
-  this->m_connectTimeout = param_1->m_connectTimeout;
-  this->m_runMode = param_1->m_runMode;
-  this->m_discoveryRetries = param_1->m_discoveryRetries;
-  this->m_mappingRetries = param_1->m_mappingRetries;
-  this->m_portSelectionMode = param_1->m_portSelectionMode;
-  this->m_portPoolSize = param_1->m_portPoolSize;
-  this->m_disabled = param_1->m_disabled;
-  bdSockAddr::bdSockAddr(&this->m_gatewayAddr,&param_1->m_gatewayAddr);
-  this->m_onlyUseGateway = param_1->m_onlyUseGateway;
+  this->m_discoveryTimeout = __that->m_discoveryTimeout;
+  this->m_responseTimeout = __that->m_responseTimeout;
+  this->m_connectTimeout = __that->m_connectTimeout;
+  this->m_runMode = __that->m_runMode;
+  this->m_discoveryRetries = __that->m_discoveryRetries;
+  this->m_mappingRetries = __that->m_mappingRetries;
+  this->m_portSelectionMode = __that->m_portSelectionMode;
+  this->m_portPoolSize = __that->m_portPoolSize;
+  this->m_disabled = __that->m_disabled;
+  bdSockAddr::bdSockAddr(&this->m_gatewayAddr,&__that->m_gatewayAddr);
+  this->m_onlyUseGateway = __that->m_onlyUseGateway;
   return this;
 }
 

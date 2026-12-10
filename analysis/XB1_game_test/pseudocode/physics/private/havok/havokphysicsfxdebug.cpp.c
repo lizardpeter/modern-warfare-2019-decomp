@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global s_havokPhysicsFXNumQueuedSoundStart 150e0a644 HighGlobal uint (4)
 // global s_havokPhysicsFXNumQueuedSounds 150e0a640 HighGlobal uint (4)
 
-void __cdecl HavokPhysicsFX_Debug_RegisterSoundEvent(HavokPhysicsFX_QueuedSound *param_1)
+void __cdecl HavokPhysicsFX_Debug_RegisterSoundEvent(HavokPhysicsFX_QueuedSound *queuedSound)
 
 {
   undefined8 uVar1;
@@ -29,18 +29,19 @@ void __cdecl HavokPhysicsFX_Debug_RegisterSoundEvent(HavokPhysicsFX_QueuedSound 
   uint uVar6;
   ulonglong uVar7;
   
-  uVar1 = *(undefined8 *)((longlong)&param_1->position + 8);
-  pcVar2 = param_1->soundAlias;
-  fVar3 = param_1->impulse;
-  fVar4 = param_1->volume;
+  uVar1 = *(undefined8 *)((longlong)&queuedSound->position + 8);
+  pcVar2 = queuedSound->soundAlias;
+  fVar3 = queuedSound->impulse;
+  fVar4 = queuedSound->volume;
   uVar7 = (ulonglong)s_havokPhysicsFXNumQueuedSoundStart;
-  *(undefined8 *)&s_havokPhysicsFXQueuedSounds[uVar7].position = *(undefined8 *)&param_1->position;
+  *(undefined8 *)&s_havokPhysicsFXQueuedSounds[uVar7].position =
+       *(undefined8 *)&queuedSound->position;
   *(undefined8 *)((longlong)&s_havokPhysicsFXQueuedSounds[uVar7].position + 8) = uVar1;
   s_havokPhysicsFXQueuedSounds[uVar7].soundAlias = pcVar2;
   s_havokPhysicsFXQueuedSounds[uVar7].impulse = fVar3;
   s_havokPhysicsFXQueuedSounds[uVar7].volume = fVar4;
-  uVar5 = *(undefined4 *)&param_1->field_0x24;
-  s_havokPhysicsFXQueuedSounds[uVar7].surfFlags = param_1->surfFlags;
+  uVar5 = *(undefined4 *)&queuedSound->field_0x24;
+  s_havokPhysicsFXQueuedSounds[uVar7].surfFlags = queuedSound->surfFlags;
   *(undefined4 *)&s_havokPhysicsFXQueuedSounds[uVar7].field_0x24 = uVar5;
   s_havokPhysicsFXNumQueuedSoundStart = s_havokPhysicsFXNumQueuedSoundStart + 1 & 0x7f;
   uVar6 = 0x80;
@@ -59,7 +60,7 @@ void __cdecl HavokPhysicsFX_Debug_RegisterSoundEvent(HavokPhysicsFX_QueuedSound 
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXPipelines
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   int iVar1;
@@ -78,8 +79,8 @@ HavokPhysicsFX_Debug_DrawFXPipelines
   if (phVar2 != (hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>
                  *)0x0) {
     Com_sprintf(local_168,0x100,"%i Pipelines");
-    Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     iVar5 = 0;
     iVar1 = *(int *)&(phVar2->m_elem).field_0x8 + -1;
     if (-1 < iVar1) {
@@ -92,13 +93,13 @@ HavokPhysicsFX_Debug_DrawFXPipelines
         plVar3 = plVar3 + 1;
       } while (lVar4 <= iVar1);
     }
-    fVar6 = param_4 + *param_2;
-    *param_2 = fVar6;
+    fVar6 = tabWidth + *x;
+    *x = fVar6;
     if (iVar5 <= *(int *)&(phVar2->m_elem).field_0x8 + -1) {
       do {
         Com_sprintf(local_168,0x100,"%i - %s");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-        *param_3 = param_5 + *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
         iVar1 = *(int *)&(phVar2->m_elem).field_0x8 + -1;
         iVar5 = iVar5 + 1;
         if (iVar5 <= iVar1) {
@@ -112,9 +113,9 @@ HavokPhysicsFX_Debug_DrawFXPipelines
           } while (lVar4 <= iVar1);
         }
       } while (iVar5 <= iVar1);
-      fVar6 = *param_2;
+      fVar6 = *x;
     }
-    *param_2 = fVar6 - param_4;
+    *x = fVar6 - tabWidth;
   }
   HavokPhysicsFX_UnlockAssetRead();
   return;
@@ -128,8 +129,8 @@ HavokPhysicsFX_Debug_DrawFXPipelines
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXPipeline
-          (int param_1,ScreenPlacement *param_2,float *param_3,float *param_4,float param_5,
-          float param_6)
+          (int pipelineId,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_> *phVar1;
@@ -150,7 +151,7 @@ HavokPhysicsFX_Debug_DrawFXPipeline
     Com_sprintf(local_148,0x100,"No pipelines found");
   }
   else {
-    if ((-1 < param_1) && (param_1 < (int)(phVar1->m_numElems & 0x7fffffffU))) {
+    if ((-1 < pipelineId) && (pipelineId < (int)(phVar1->m_numElems & 0x7fffffffU))) {
       iVar5 = 0;
       iVar6 = *(int *)&(phVar1->m_elem).field_0x8 + -1;
       iVar3 = 0;
@@ -166,10 +167,10 @@ HavokPhysicsFX_Debug_DrawFXPipeline
       }
       if (iVar3 <= iVar6) {
         do {
-          if (param_1 == iVar5) {
+          if (pipelineId == iVar5) {
             HavokPhysicsFX_Debug_DrawFXPipeline
                       (*(PhysicsFXPipeline **)(*(longlong *)&phVar1->m_elem + (longlong)iVar3 * 8),
-                       param_2,param_3,param_4,param_5,param_6);
+                       scrPlace,x,y,tabWidth,charHeight);
             break;
           }
           iVar3 = iVar3 + 1;
@@ -188,8 +189,8 @@ HavokPhysicsFX_Debug_DrawFXPipeline
     }
     Com_sprintf(local_148,0x100,"%i is not a valid Pipeline - we only found %i");
   }
-  Physics_DrawDebugString(param_2,*param_3,*param_4,local_148,&colorWhite,0,1,param_6,0);
-  *param_4 = param_6 + *param_4;
+  Physics_DrawDebugString(scrPlace,*x,*y,local_148,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
 LAB_141b92ea2:
   HavokPhysicsFX_UnlockAssetRead();
   return;
@@ -203,8 +204,8 @@ LAB_141b92ea2:
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXPipeline
-          (PhysicsFXPipeline *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (PhysicsFXPipeline *pipeline,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   PhysicsFXPipelineIntegratorType PVar1;
@@ -213,52 +214,52 @@ HavokPhysicsFX_Debug_DrawFXPipeline
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (PhysicsFXPipeline *)0x0) {
+  if (pipeline == (PhysicsFXPipeline *)0x0) {
     Com_sprintf(local_168,0x100,"No pipeline found");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
   }
   else {
     Com_sprintf(local_168,0x100,"Name: %s");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     Com_sprintf(local_168,0x100,"Number of Particles Per Instance: %i");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     Com_sprintf(local_168,0x100,"Friction: %.2f Restitution: %.2f");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     Com_sprintf(local_168,0x100,"Particle to Particle collisions are %s");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     Com_sprintf(local_168,0x100,"Does%s raise collision callbacks");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
-    if (param_1->raiseCollisionCallbacks != false) {
-      *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    if (pipeline->raiseCollisionCallbacks != false) {
+      *x = tabWidth + *x;
       Com_sprintf(local_168,0x100,"Collision callback Impulse Threshold %.2f");
-      Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-      *param_4 = param_6 + *param_4;
-      *param_3 = *param_3 - param_5;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
+      *x = *x - tabWidth;
     }
-    PVar1 = (param_1->integrator).type;
+    PVar1 = (pipeline->integrator).type;
     if (PVar1 == Types_PhysicsFXPipelineIntegrator_Basic) {
       Com_sprintf(local_168,0x100,"Basic Integrator");
-      Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-      *param_4 = param_6 + *param_4;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
     }
     else if (PVar1 == Types_PhysicsFXPipelineIntegrator_LinAngDamping) {
       Com_sprintf(local_168,0x100,"Lin/Ang Damping Integrator");
-      Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-      *param_4 = param_6 + *param_4;
-      *param_3 = param_5 + *param_3;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
+      *x = tabWidth + *x;
       Com_sprintf(local_168,0x100,"Linear Damping %.2f");
-      Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-      *param_4 = param_6 + *param_4;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
       Com_sprintf(local_168,0x100,"Angular Damping %.2f");
-      Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-      *param_4 = param_6 + *param_4;
-      *param_3 = *param_3 - param_5;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
+      *x = *x - tabWidth;
     }
   }
   return;
@@ -272,7 +273,7 @@ HavokPhysicsFX_Debug_DrawFXPipeline
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXShapes
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   int iVar1;
@@ -291,8 +292,8 @@ HavokPhysicsFX_Debug_DrawFXShapes
   if (phVar2 != (hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>
                  *)0x0) {
     Com_sprintf(local_168,0x100,"%i Shapes");
-    Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-    *param_3 = param_5 + *param_3;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     iVar5 = 0;
     iVar1 = *(int *)&(phVar2->m_elem).field_0x8 + -1;
     if (-1 < iVar1) {
@@ -305,8 +306,8 @@ HavokPhysicsFX_Debug_DrawFXShapes
         plVar3 = plVar3 + 1;
       } while (lVar4 <= iVar1);
     }
-    fVar6 = param_4 + *param_2;
-    *param_2 = fVar6;
+    fVar6 = tabWidth + *x;
+    *x = fVar6;
     if (iVar5 <= *(int *)&(phVar2->m_elem).field_0x8 + -1) {
       do {
         if (*(longlong *)(*(longlong *)&phVar2->m_elem + (longlong)iVar5 * 8) == 0) {
@@ -315,8 +316,8 @@ HavokPhysicsFX_Debug_DrawFXShapes
                              ,0x15d,ASSERT_TYPE_ASSERT,"(shape)","%s");
         }
         Com_sprintf(local_168,0x100,"%i - %s");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-        *param_3 = param_5 + *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
         iVar1 = *(int *)&(phVar2->m_elem).field_0x8 + -1;
         iVar5 = iVar5 + 1;
         if (iVar5 <= iVar1) {
@@ -330,9 +331,9 @@ HavokPhysicsFX_Debug_DrawFXShapes
           } while (lVar4 <= iVar1);
         }
       } while (iVar5 <= iVar1);
-      fVar6 = *param_2;
+      fVar6 = *x;
     }
-    *param_2 = fVar6 - param_4;
+    *x = fVar6 - tabWidth;
   }
   HavokPhysicsFX_UnlockAssetRead();
   return;
@@ -346,71 +347,70 @@ HavokPhysicsFX_Debug_DrawFXShapes
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXShape
-          (int param_1,ScreenPlacement *param_2,float *param_3,float *param_4,float param_5,
-          float param_6)
+          (int shapeId,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
-  PhysicsFXShape *pPVar1;
-  hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_> *phVar2;
-  longlong *plVar3;
-  longlong lVar4;
+  PhysicsFXShape *shape;
+  hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_> *phVar1;
+  longlong *plVar2;
+  longlong lVar3;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
   undefined1 auStackY_1b8 [32];
   char local_168 [256];
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1b8;
   HavokPhysicsFX_LockAssetRead();
-  phVar2 = HavokPhysicsFX_GetFXShapes();
-  if (phVar2 != (hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>
+  phVar1 = HavokPhysicsFX_GetFXShapes();
+  if (phVar1 != (hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>
                  *)0x0) {
-    if ((param_1 < 0) || ((int)(phVar2->m_numElems & 0x7fffffffU) <= param_1)) {
+    if ((shapeId < 0) || ((int)(phVar1->m_numElems & 0x7fffffffU) <= shapeId)) {
       Com_sprintf(local_168,0x100,"%i is not a valid Shape - we only found %i");
-      Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-      *param_4 = param_6 + *param_4;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
     }
     else {
-      iVar6 = 0;
-      iVar7 = *(int *)&(phVar2->m_elem).field_0x8 + -1;
       iVar5 = 0;
-      if (-1 < iVar7) {
-        plVar3 = *(longlong **)&phVar2->m_elem;
-        lVar4 = 0;
+      iVar6 = *(int *)&(phVar1->m_elem).field_0x8 + -1;
+      iVar4 = 0;
+      if (-1 < iVar6) {
+        plVar2 = *(longlong **)&phVar1->m_elem;
+        lVar3 = 0;
         do {
-          if (*plVar3 != -1) break;
-          iVar5 = iVar5 + 1;
-          lVar4 = lVar4 + 1;
-          plVar3 = plVar3 + 1;
-        } while (lVar4 <= iVar7);
+          if (*plVar2 != -1) break;
+          iVar4 = iVar4 + 1;
+          lVar3 = lVar3 + 1;
+          plVar2 = plVar2 + 1;
+        } while (lVar3 <= iVar6);
       }
-      if (iVar5 <= iVar7) {
+      if (iVar4 <= iVar6) {
         do {
-          pPVar1 = *(PhysicsFXShape **)(*(longlong *)&phVar2->m_elem + (longlong)iVar5 * 8);
-          if (pPVar1 == (PhysicsFXShape *)0x0) {
+          shape = *(PhysicsFXShape **)(*(longlong *)&phVar1->m_elem + (longlong)iVar4 * 8);
+          if (shape == (PhysicsFXShape *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxdebug.cpp"
                                ,400,ASSERT_TYPE_ASSERT,"(shape)","%s");
           }
-          if (param_1 == iVar6) {
-            HavokPhysicsFX_Debug_DrawFXShape(pPVar1,param_2,param_3,param_4,param_5,param_6);
+          if (shapeId == iVar5) {
+            HavokPhysicsFX_Debug_DrawFXShape(shape,scrPlace,x,y,tabWidth,charHeight);
             break;
           }
-          iVar7 = *(int *)&(phVar2->m_elem).field_0x8 + -1;
-          iVar5 = iVar5 + 1;
-          if (iVar5 <= iVar7) {
-            lVar4 = (longlong)iVar5;
-            plVar3 = (longlong *)(*(longlong *)&phVar2->m_elem + lVar4 * 8);
+          iVar6 = *(int *)&(phVar1->m_elem).field_0x8 + -1;
+          iVar4 = iVar4 + 1;
+          if (iVar4 <= iVar6) {
+            lVar3 = (longlong)iVar4;
+            plVar2 = (longlong *)(*(longlong *)&phVar1->m_elem + lVar3 * 8);
             do {
-              if (*plVar3 != -1) break;
-              iVar5 = iVar5 + 1;
-              lVar4 = lVar4 + 1;
-              plVar3 = plVar3 + 1;
-            } while (lVar4 <= iVar7);
+              if (*plVar2 != -1) break;
+              iVar4 = iVar4 + 1;
+              lVar3 = lVar3 + 1;
+              plVar2 = plVar2 + 1;
+            } while (lVar3 <= iVar6);
           }
-          iVar6 = iVar6 + 1;
-        } while (iVar5 <= iVar7);
+          iVar5 = iVar5 + 1;
+        } while (iVar4 <= iVar6);
       }
     }
   }
@@ -426,8 +426,8 @@ HavokPhysicsFX_Debug_DrawFXShape
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXShape
-          (PhysicsFXShape *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (PhysicsFXShape *shape,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   longlong lVar1;
@@ -436,35 +436,35 @@ HavokPhysicsFX_Debug_DrawFXShape
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (PhysicsFXShape *)0x0) {
+  if (shape == (PhysicsFXShape *)0x0) {
     Com_sprintf(local_168,0x100,"No Shape found");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
   }
   else {
     Com_sprintf(local_168,0x100,"Name: %s");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
-    if (param_1->soundAlias != (char *)0x0) {
+    Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    if (shape->soundAlias != (char *)0x0) {
       lVar1 = -1;
       do {
         lVar1 = lVar1 + 1;
-      } while (param_1->soundAlias[lVar1] != '\0');
+      } while (shape->soundAlias[lVar1] != '\0');
       if ((int)lVar1 != 0) {
         Com_sprintf(local_168,0x100,"Audio Data");
-        Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-        *param_4 = param_6 + *param_4;
-        *param_3 = param_5 + *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
+        *x = tabWidth + *x;
         Com_sprintf(local_168,0x100,"Sound %s");
-        Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-        *param_4 = param_6 + *param_4;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
         Com_sprintf(local_168,0x100,"Impulse Range %.2f %.2f");
-        Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-        *param_4 = param_6 + *param_4;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
         Com_sprintf(local_168,0x100,"Impulse Volume Range %.2f %.2f");
-        Physics_DrawDebugString(param_2,*param_3,*param_4,local_168,&colorWhite,0,1,param_6,0);
-        *param_4 = param_6 + *param_4;
-        *param_3 = *param_3 - param_5;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
+        *x = *x - tabWidth;
       }
     }
   }
@@ -480,25 +480,25 @@ HavokPhysicsFX_Debug_DrawFXShape
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXPipelineInstances
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   longlong lVar1;
   HavokPhysicsFX_World *pHVar2;
   longlong lVar3;
   longlong *plVar4;
-  Physics_WorldId PVar5;
-  float fVar6;
+  Physics_WorldId worldId;
+  float fVar5;
   undefined1 auStackY_1d8 [32];
   Physics_WorldId local_188;
   char local_168 [256];
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  PVar5 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  worldId = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   local_188 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   do {
-    pHVar2 = HavokPhysicsFX_GetFXWorld(PVar5);
+    pHVar2 = HavokPhysicsFX_GetFXWorld(worldId);
     if ((pHVar2 != (HavokPhysicsFX_World *)0x0) && (pHVar2->isInitialized != false)) {
       if (pHVar2->pipelineInstances ==
           (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0) {
@@ -511,13 +511,13 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstances
       for (; lVar3 != lVar1; lVar3 = lVar3 + 8) {
       }
     }
-    PVar5 = PVar5 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-  } while ((int)PVar5 < 5);
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+  } while ((int)worldId < 5);
   Com_sprintf(local_168,0x100,
               "%i Pipeline Instances in %i world%s with %i particles used out of %i allocated");
-  Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
-  *param_2 = param_4 + *param_2;
+  Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
+  *x = tabWidth + *x;
   do {
     pHVar2 = HavokPhysicsFX_GetFXWorld(local_188);
     if ((pHVar2 != (HavokPhysicsFX_World *)0x0) && (pHVar2->isInitialized != false)) {
@@ -529,29 +529,29 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstances
       }
       Physics_GetWorldName(local_188);
       Com_sprintf(local_168,0x100,"World %s has %i Pipeline Instances");
-      Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-      *param_3 = param_5 + *param_3;
-      fVar6 = param_4 + *param_2;
-      *param_2 = fVar6;
+      Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+      *y = charHeight + *y;
+      fVar5 = tabWidth + *x;
+      *x = fVar5;
       plVar4 = *(longlong **)pHVar2->pipelineInstances;
       if (plVar4 != plVar4 + *(int *)&pHVar2->pipelineInstances->field_0x8) {
         do {
           if (*plVar4 != 0) {
             Com_sprintf(local_168,0x100,"%i: %i: %s (%i/%i)");
-            Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-            *param_3 = param_5 + *param_3;
+            Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+            *y = charHeight + *y;
           }
           plVar4 = plVar4 + 1;
         } while (plVar4 != (longlong *)
                            (*(longlong *)pHVar2->pipelineInstances +
                            (longlong)*(int *)&pHVar2->pipelineInstances->field_0x8 * 8));
-        fVar6 = *param_2;
+        fVar5 = *x;
       }
-      *param_2 = fVar6 - param_4;
+      *x = fVar5 - tabWidth;
     }
     local_188 = local_188 + PHYSICS_WORLD_ID_SERVER_DETAIL;
   } while ((int)local_188 < 5);
-  *param_2 = *param_2 - param_4;
+  *x = *x - tabWidth;
   return;
 }
 
@@ -565,8 +565,8 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstances
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXPipelineInstance
-          (int param_1,ScreenPlacement *param_2,float *param_3,float *param_4,float param_5,
-          float param_6)
+          (int pipelineId,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   undefined8 *puVar1;
@@ -574,20 +574,20 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstance
   HavokPhysicsFX_World *pHVar3;
   undefined8 *puVar4;
   int iVar5;
-  Physics_WorldId PVar6;
+  Physics_WorldId worldId;
   undefined1 auStackY_1a8 [32];
   char local_158 [256];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  PVar6 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  worldId = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   do {
-    pHVar3 = HavokPhysicsFX_GetFXWorld(PVar6);
+    pHVar3 = HavokPhysicsFX_GetFXWorld(worldId);
     if (((pHVar3 != (HavokPhysicsFX_World *)0x0) && (pHVar3->isInitialized != false)) &&
        (phVar2 = pHVar3->pipelineInstances,
        phVar2 != (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0)) {
-      if (param_1 < pHVar3->numPipelineInstances) {
-        if ((int)PVar6 < 5) {
+      if (pipelineId < pHVar3->numPipelineInstances) {
+        if ((int)worldId < 5) {
           puVar4 = *(undefined8 **)phVar2;
           iVar5 = 0;
           puVar1 = puVar4 + *(int *)&phVar2->field_0x8;
@@ -596,10 +596,9 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstance
               return;
             }
             if ((HavokPhysicsFX_Pipeline *)*puVar4 != (HavokPhysicsFX_Pipeline *)0x0) {
-              if (param_1 == iVar5) {
+              if (pipelineId == iVar5) {
                 HavokPhysicsFX_Debug_DrawFXPipelineInstance
-                          ((HavokPhysicsFX_Pipeline *)*puVar4,param_2,param_3,param_4,param_5,
-                           param_6);
+                          ((HavokPhysicsFX_Pipeline *)*puVar4,scrPlace,x,y,tabWidth,charHeight);
                 return;
               }
               iVar5 = iVar5 + 1;
@@ -609,13 +608,13 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstance
         }
         break;
       }
-      param_1 = param_1 - pHVar3->numPipelineInstances;
+      pipelineId = pipelineId - pHVar3->numPipelineInstances;
     }
-    PVar6 = PVar6 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-  } while ((int)PVar6 < 5);
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+  } while ((int)worldId < 5);
   Com_sprintf(local_158,0x100,"%i is not a valid Pipeline Instance Id");
-  Physics_DrawDebugString(param_2,*param_3,*param_4,local_158,&colorWhite,0,1,param_6,0);
-  *param_4 = param_6 + *param_4;
+  Physics_DrawDebugString(scrPlace,*x,*y,local_158,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
   return;
 }
 
@@ -629,8 +628,8 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstance
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawFXPipelineInstance
-          (HavokPhysicsFX_Pipeline *param_1,ScreenPlacement *param_2,float *param_3,float *param_4,
-          float param_5,float param_6)
+          (HavokPhysicsFX_Pipeline *pipeline,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
   longlong lVar1;
@@ -641,39 +640,39 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstance
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (param_1 == (HavokPhysicsFX_Pipeline *)0x0) {
+  if (pipeline == (HavokPhysicsFX_Pipeline *)0x0) {
     Com_sprintf(local_178,0x100,"No pipeline instance found");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_178,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
   }
   else {
     Com_sprintf(local_178,0x100,"Pipeline: %s");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_178,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     Com_sprintf(local_178,0x100,"%i/%i remaining particles");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_178,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
     Com_sprintf(local_178,0x100,"%i shapes");
-    Physics_DrawDebugString(param_2,*param_3,*param_4,local_178,&colorWhite,0,1,param_6,0);
-    *param_4 = param_6 + *param_4;
-    fVar3 = param_5 + *param_3;
-    *param_3 = fVar3;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
+    fVar3 = tabWidth + *x;
+    *x = fVar3;
     iVar2 = 0;
-    if (0 < *(int *)&(param_1->m_shapes).field_0x8) {
+    if (0 < *(int *)&(pipeline->m_shapes).field_0x8) {
       lVar1 = 0;
       do {
         HavokPhysicsFX_GetShapeScale
-                  (*(PhysicsFXShape **)(lVar1 + *(longlong *)&param_1->m_shapes),
-                   *(int *)(lVar1 + 8 + *(longlong *)&param_1->m_shapes));
+                  (*(PhysicsFXShape **)(lVar1 + *(longlong *)&pipeline->m_shapes),
+                   *(int *)(lVar1 + 8 + *(longlong *)&pipeline->m_shapes));
         Com_sprintf(local_178,0x100,"shape %i %s scaled to %i %.2f");
-        Physics_DrawDebugString(param_2,*param_3,*param_4,local_178,&colorWhite,0,1,param_6,0);
+        Physics_DrawDebugString(scrPlace,*x,*y,local_178,&colorWhite,0,1,charHeight,0);
         iVar2 = iVar2 + 1;
         lVar1 = lVar1 + 0x10;
-        *param_4 = param_6 + *param_4;
-      } while (iVar2 < *(int *)&(param_1->m_shapes).field_0x8);
-      fVar3 = *param_3;
+        *y = charHeight + *y;
+      } while (iVar2 < *(int *)&(pipeline->m_shapes).field_0x8);
+      fVar3 = *x;
     }
-    *param_3 = fVar3 - param_5;
+    *x = fVar3 - tabWidth;
   }
   return;
 }
@@ -688,24 +687,24 @@ HavokPhysicsFX_Debug_DrawFXPipelineInstance
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl HavokPhysicsFX_Debug_DrawFXParticles(int param_1)
+void __cdecl HavokPhysicsFX_Debug_DrawFXParticles(int pipelineId)
 
 {
   undefined8 *puVar1;
   hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *phVar2;
-  HavokPhysicsFX_Pipeline *pHVar3;
-  longlong *plVar4;
-  undefined1 auVar5 [16];
-  HavokPhysicsFX_World *pHVar6;
-  hknpWorld *phVar7;
-  longlong lVar8;
-  undefined8 *puVar9;
-  int iVar10;
-  Physics_WorldId PVar11;
-  longlong lVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  float fVar15;
+  HavokPhysicsFX_Pipeline *pipelineInstance;
+  longlong *plVar3;
+  undefined1 auVar4 [16];
+  HavokPhysicsFX_World *pHVar5;
+  hknpWorld *phVar6;
+  longlong lVar7;
+  undefined8 *puVar8;
+  int iVar9;
+  Physics_WorldId worldId;
+  longlong lVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
+  float fVar13;
   undefined1 auStackY_138 [32];
   vec3_t local_108;
   float local_fc;
@@ -730,53 +729,54 @@ void __cdecl HavokPhysicsFX_Debug_DrawFXParticles(int param_1)
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_138;
-  PVar11 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  worldId = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   do {
-    pHVar6 = HavokPhysicsFX_GetFXWorld(PVar11);
-    if (((pHVar6 != (HavokPhysicsFX_World *)0x0) && (pHVar6->isInitialized != false)) &&
-       (phVar2 = pHVar6->pipelineInstances,
+    pHVar5 = HavokPhysicsFX_GetFXWorld(worldId);
+    if (((pHVar5 != (HavokPhysicsFX_World *)0x0) && (pHVar5->isInitialized != false)) &&
+       (phVar2 = pHVar5->pipelineInstances,
        phVar2 != (hkArray<HavokPhysicsFX_Pipeline_*,hkContainerHeapAllocator> *)0x0)) {
-      if (param_1 < pHVar6->numPipelineInstances) {
-        if (4 < (int)PVar11) {
+      if (pipelineId < pHVar5->numPipelineInstances) {
+        if (4 < (int)worldId) {
           return;
         }
-        puVar9 = *(undefined8 **)phVar2;
-        iVar10 = 0;
-        puVar1 = puVar9 + *(int *)&phVar2->field_0x8;
+        puVar8 = *(undefined8 **)phVar2;
+        iVar9 = 0;
+        puVar1 = puVar8 + *(int *)&phVar2->field_0x8;
         do {
-          if (puVar9 == puVar1) {
+          if (puVar8 == puVar1) {
             return;
           }
-          pHVar3 = (HavokPhysicsFX_Pipeline *)*puVar9;
-          if (pHVar3 != (HavokPhysicsFX_Pipeline *)0x0) {
-            if (param_1 == iVar10) {
-              phVar7 = HavokPhysics_GetWorld(PVar11);
-              if (phVar7 == (hknpWorld *)0x0) {
+          pipelineInstance = (HavokPhysicsFX_Pipeline *)*puVar8;
+          if (pipelineInstance != (HavokPhysicsFX_Pipeline *)0x0) {
+            if (pipelineId == iVar9) {
+              phVar6 = HavokPhysics_GetWorld(worldId);
+              if (phVar6 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxdebug.cpp"
                                    ,0x2c9,ASSERT_TYPE_ASSERT,"(hknpWorld)","%s");
               }
-              lVar8 = (**(code **)(*(longlong *)&phVar7->field_0x20 + 0x118))
-                                (&phVar7->field_0x20,(pHVar3->m_colliderId).m_serialAndIndex);
-              if (lVar8 != 0) {
-                iVar10 = 0;
-                if (*(int *)(lVar8 + 0x1650) < 1) {
+              lVar7 = (**(code **)(*(longlong *)&phVar6->field_0x20 + 0x118))
+                                (&phVar6->field_0x20,
+                                 (pipelineInstance->m_colliderId).m_serialAndIndex);
+              if (lVar7 != 0) {
+                iVar9 = 0;
+                if (*(int *)(lVar7 + 0x1650) < 1) {
                   return;
                 }
-                lVar12 = 0;
-                fVar15 = 32.0;
+                lVar10 = 0;
+                fVar13 = 32.0;
                 do {
-                  if (*(char *)(lVar12 + *(longlong *)(lVar8 + 0x1648)) != '\0') {
-                    PhysicsFX_GetParticlePosition(PVar11,pHVar3,iVar10,&local_f0);
-                    PhysicsFX_GetParticleOrientation(PVar11,pHVar3,iVar10,&local_e0);
+                  if (*(char *)(lVar10 + *(longlong *)(lVar7 + 0x1648)) != '\0') {
+                    PhysicsFX_GetParticlePosition(worldId,pipelineInstance,iVar9,&local_f0);
+                    PhysicsFX_GetParticleOrientation(worldId,pipelineInstance,iVar9,&local_e0);
                     QuatToAxis(&local_e0,&local_68);
-                    plVar4 = *(longlong **)
+                    plVar3 = *(longlong **)
                               (*(longlong *)
-                                (*(longlong *)(*(longlong *)(lVar8 + 0x18) + 0x18) +
+                                (*(longlong *)(*(longlong *)(lVar7 + 0x18) + 0x18) +
                                 (longlong)
-                                *(int *)(*(longlong *)&pHVar3->m_shapeIndices + lVar12 * 4) * 8) +
-                              0xf0);
-                    if (plVar4 == (longlong *)0x0) {
+                                *(int *)(*(longlong *)&pipelineInstance->m_shapeIndices + lVar10 * 4
+                                        ) * 8) + 0xf0);
+                    if (plVar3 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxdebug.cpp"
                                          ,0x2e6,ASSERT_TYPE_ASSERT,"(shape)","%s");
@@ -789,55 +789,55 @@ void __cdecl HavokPhysicsFX_Debug_DrawFXParticles(int param_1)
                     uStack_80 = g_vectorfConstants[0x22].m128_u64[1];
                     uStack_78 = g_vectorfConstants[0x23].m128_u64[0];
                     uStack_70 = g_vectorfConstants[0x23].m128_u64[1];
-                    (**(code **)(*plVar4 + 0x20))(plVar4,&local_a8,&local_c8);
-                    auVar13._0_4_ =
+                    (**(code **)(*plVar3 + 0x20))(plVar3,&local_a8,&local_c8);
+                    auVar11._0_4_ =
                          (local_b8._0_4_ + local_c8) * g_vectorfConstants[0x15].m128_f32[0];
-                    auVar13._4_4_ =
+                    auVar11._4_4_ =
                          (local_b8._4_4_ + fStack_c4) * g_vectorfConstants[0x15].m128_f32[1];
-                    auVar13._8_4_ =
+                    auVar11._8_4_ =
                          (local_b8._8_4_ + fStack_c0) * g_vectorfConstants[0x15].m128_f32[2];
-                    auVar13._12_4_ =
+                    auVar11._12_4_ =
                          (local_b8._12_4_ + fStack_bc) * g_vectorfConstants[0x15].m128_f32[3];
-                    auVar5._4_4_ = fStack_c4;
-                    auVar5._0_4_ = local_c8;
-                    auVar5._8_4_ = fStack_c0;
-                    auVar5._12_4_ = fStack_bc;
-                    auVar5 = vsubps_avx(local_b8,auVar5);
-                    auVar14._0_4_ = auVar5._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
-                    auVar14._4_4_ = auVar5._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
-                    auVar14._8_4_ = auVar5._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
-                    auVar14._12_4_ = auVar5._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
-                    local_108.v[0] = auVar13._0_4_ * fVar15;
-                    auVar5 = vshufps_avx(auVar13,auVar13,0x55);
-                    local_108.v[1] = auVar5._0_4_ * fVar15;
-                    auVar5 = vshufps_avx(auVar14,auVar14,0x55);
-                    auVar13 = vshufps_avx(auVar13,auVar13,0xaa);
-                    local_108.v[2] = auVar13._0_4_ * fVar15;
-                    local_fc = auVar14._0_4_ * fVar15;
-                    local_f8 = auVar5._0_4_ * fVar15;
-                    auVar5 = vshufps_avx(auVar14,auVar14,0xaa);
-                    local_f4 = auVar5._0_4_ * fVar15;
+                    auVar4._4_4_ = fStack_c4;
+                    auVar4._0_4_ = local_c8;
+                    auVar4._8_4_ = fStack_c0;
+                    auVar4._12_4_ = fStack_bc;
+                    auVar4 = vsubps_avx(local_b8,auVar4);
+                    auVar12._0_4_ = auVar4._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
+                    auVar12._4_4_ = auVar4._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
+                    auVar12._8_4_ = auVar4._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
+                    auVar12._12_4_ = auVar4._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
+                    local_108.v[0] = auVar11._0_4_ * fVar13;
+                    auVar4 = vshufps_avx(auVar11,auVar11,0x55);
+                    local_108.v[1] = auVar4._0_4_ * fVar13;
+                    auVar4 = vshufps_avx(auVar12,auVar12,0x55);
+                    auVar11 = vshufps_avx(auVar11,auVar11,0xaa);
+                    local_108.v[2] = auVar11._0_4_ * fVar13;
+                    local_fc = auVar12._0_4_ * fVar13;
+                    local_f8 = auVar4._0_4_ * fVar13;
+                    auVar4 = vshufps_avx(auVar12,auVar12,0xaa);
+                    local_f4 = auVar4._0_4_ * fVar13;
                     CG_DebugBoxOriented(&local_f0,(Bounds *)&local_108._s_1,&local_68,&colorWhite,0,
                                         1);
                   }
-                  iVar10 = iVar10 + 1;
-                  lVar12 = lVar12 + 1;
-                } while (iVar10 < *(int *)(lVar8 + 0x1650));
+                  iVar9 = iVar9 + 1;
+                  lVar10 = lVar10 + 1;
+                } while (iVar9 < *(int *)(lVar7 + 0x1650));
                 return;
               }
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxdebug.cpp"
                                  ,0x2cd,ASSERT_TYPE_ASSERT,"(collider)","%s");
             }
-            iVar10 = iVar10 + 1;
+            iVar9 = iVar9 + 1;
           }
-          puVar9 = puVar9 + 1;
+          puVar8 = puVar8 + 1;
         } while( true );
       }
-      param_1 = param_1 - pHVar6->numPipelineInstances;
+      pipelineId = pipelineId - pHVar5->numPipelineInstances;
     }
-    PVar11 = PVar11 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-    if (4 < (int)PVar11) {
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+    if (4 < (int)worldId) {
       return;
     }
   } while( true );
@@ -854,18 +854,18 @@ void __cdecl HavokPhysicsFX_Debug_DrawFXParticles(int param_1)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __cdecl
-HavokPhysicsFX_Debug_DrawFXParticles(Physics_WorldId param_1,HavokPhysicsFX_Pipeline *param_2)
+HavokPhysicsFX_Debug_DrawFXParticles(Physics_WorldId worldId,HavokPhysicsFX_Pipeline *pipeline)
 
 {
   longlong *plVar1;
   undefined1 auVar2 [16];
   hknpWorld *phVar3;
   longlong lVar4;
-  int iVar5;
-  longlong lVar6;
+  int particleId;
+  longlong lVar5;
+  undefined1 auVar6 [16];
   undefined1 auVar7 [16];
-  undefined1 auVar8 [16];
-  float fVar9;
+  float fVar8;
   undefined1 auStackY_148 [32];
   vec3_t local_118;
   float local_10c;
@@ -890,28 +890,28 @@ HavokPhysicsFX_Debug_DrawFXParticles(Physics_WorldId param_1,HavokPhysicsFX_Pipe
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_148;
-  phVar3 = HavokPhysics_GetWorld(param_1);
+  phVar3 = HavokPhysics_GetWorld(worldId);
   if (phVar3 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxdebug.cpp"
                        ,0x2c9,ASSERT_TYPE_ASSERT,"(hknpWorld)","%s");
   }
   lVar4 = (**(code **)(*(longlong *)&phVar3->field_0x20 + 0x118))
-                    (&phVar3->field_0x20,(param_2->m_colliderId).m_serialAndIndex);
+                    (&phVar3->field_0x20,(pipeline->m_colliderId).m_serialAndIndex);
   if (lVar4 != 0) {
-    iVar5 = 0;
+    particleId = 0;
     if (0 < *(int *)(lVar4 + 0x1650)) {
-      lVar6 = 0;
-      fVar9 = 32.0;
+      lVar5 = 0;
+      fVar8 = 32.0;
       do {
-        if (*(char *)(lVar6 + *(longlong *)(lVar4 + 0x1648)) != '\0') {
-          PhysicsFX_GetParticlePosition(param_1,param_2,iVar5,&local_100);
-          PhysicsFX_GetParticleOrientation(param_1,param_2,iVar5,&local_f0);
+        if (*(char *)(lVar5 + *(longlong *)(lVar4 + 0x1648)) != '\0') {
+          PhysicsFX_GetParticlePosition(worldId,pipeline,particleId,&local_100);
+          PhysicsFX_GetParticleOrientation(worldId,pipeline,particleId,&local_f0);
           QuatToAxis(&local_f0,&local_78);
           plVar1 = *(longlong **)
                     (*(longlong *)
                       (*(longlong *)(*(longlong *)(lVar4 + 0x18) + 0x18) +
-                      (longlong)*(int *)(*(longlong *)&param_2->m_shapeIndices + lVar6 * 4) * 8) +
+                      (longlong)*(int *)(*(longlong *)&pipeline->m_shapeIndices + lVar5 * 4) * 8) +
                     0xf0);
           if (plVar1 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -927,34 +927,34 @@ HavokPhysicsFX_Debug_DrawFXParticles(Physics_WorldId param_1,HavokPhysicsFX_Pipe
           uStack_88 = g_vectorfConstants[0x23].m128_u64[0];
           uStack_80 = g_vectorfConstants[0x23].m128_u64[1];
           (**(code **)(*plVar1 + 0x20))(plVar1,&local_b8,&local_d8);
-          auVar7._0_4_ = (local_c8._0_4_ + local_d8) * g_vectorfConstants[0x15].m128_f32[0];
-          auVar7._4_4_ = (local_c8._4_4_ + fStack_d4) * g_vectorfConstants[0x15].m128_f32[1];
-          auVar7._8_4_ = (local_c8._8_4_ + fStack_d0) * g_vectorfConstants[0x15].m128_f32[2];
-          auVar7._12_4_ = (local_c8._12_4_ + fStack_cc) * g_vectorfConstants[0x15].m128_f32[3];
+          auVar6._0_4_ = (local_c8._0_4_ + local_d8) * g_vectorfConstants[0x15].m128_f32[0];
+          auVar6._4_4_ = (local_c8._4_4_ + fStack_d4) * g_vectorfConstants[0x15].m128_f32[1];
+          auVar6._8_4_ = (local_c8._8_4_ + fStack_d0) * g_vectorfConstants[0x15].m128_f32[2];
+          auVar6._12_4_ = (local_c8._12_4_ + fStack_cc) * g_vectorfConstants[0x15].m128_f32[3];
           auVar2._4_4_ = fStack_d4;
           auVar2._0_4_ = local_d8;
           auVar2._8_4_ = fStack_d0;
           auVar2._12_4_ = fStack_cc;
           auVar2 = vsubps_avx(local_c8,auVar2);
-          auVar8._0_4_ = auVar2._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
-          auVar8._4_4_ = auVar2._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
-          auVar8._8_4_ = auVar2._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
-          auVar8._12_4_ = auVar2._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
-          local_118.v[0] = auVar7._0_4_ * fVar9;
+          auVar7._0_4_ = auVar2._0_4_ * g_vectorfConstants[0x15].m128_f32[0];
+          auVar7._4_4_ = auVar2._4_4_ * g_vectorfConstants[0x15].m128_f32[1];
+          auVar7._8_4_ = auVar2._8_4_ * g_vectorfConstants[0x15].m128_f32[2];
+          auVar7._12_4_ = auVar2._12_4_ * g_vectorfConstants[0x15].m128_f32[3];
+          local_118.v[0] = auVar6._0_4_ * fVar8;
+          auVar2 = vshufps_avx(auVar6,auVar6,0x55);
+          local_118.v[1] = auVar2._0_4_ * fVar8;
           auVar2 = vshufps_avx(auVar7,auVar7,0x55);
-          local_118.v[1] = auVar2._0_4_ * fVar9;
-          auVar2 = vshufps_avx(auVar8,auVar8,0x55);
-          auVar7 = vshufps_avx(auVar7,auVar7,0xaa);
-          local_118.v[2] = auVar7._0_4_ * fVar9;
-          local_10c = auVar8._0_4_ * fVar9;
-          local_108 = auVar2._0_4_ * fVar9;
-          auVar2 = vshufps_avx(auVar8,auVar8,0xaa);
-          local_104 = auVar2._0_4_ * fVar9;
+          auVar6 = vshufps_avx(auVar6,auVar6,0xaa);
+          local_118.v[2] = auVar6._0_4_ * fVar8;
+          local_10c = auVar7._0_4_ * fVar8;
+          local_108 = auVar2._0_4_ * fVar8;
+          auVar2 = vshufps_avx(auVar7,auVar7,0xaa);
+          local_104 = auVar2._0_4_ * fVar8;
           CG_DebugBoxOriented(&local_100,(Bounds *)&local_118._s_1,&local_78,&colorWhite,0,1);
         }
-        iVar5 = iVar5 + 1;
-        lVar6 = lVar6 + 1;
-      } while (iVar5 < *(int *)(lVar4 + 0x1650));
+        particleId = particleId + 1;
+        lVar5 = lVar5 + 1;
+      } while (particleId < *(int *)(lVar4 + 0x1650));
     }
     return;
   }
@@ -972,33 +972,33 @@ HavokPhysicsFX_Debug_DrawFXParticles(Physics_WorldId param_1,HavokPhysicsFX_Pipe
 
 void __cdecl
 HavokPhysicsFX_Debug_DrawSounds
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
-  char *pcVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  float fVar4;
+  char *text;
+  uint uVar1;
+  ulonglong uVar2;
+  float scale;
   undefined1 auStackY_198 [32];
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
   Com_sprintf(local_148,0x100,"Showing %i recent sounds");
-  Physics_DrawDebugString(param_1,*param_2,*param_3,local_148,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
+  Physics_DrawDebugString(scrPlace,*x,*y,local_148,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
   Com_sprintf(local_148,0x100,"Entry shows sound, volume, impulse, surfType");
-  Physics_DrawDebugString(param_1,*param_2,*param_3,local_148,&colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
-  uVar3 = 0;
+  Physics_DrawDebugString(scrPlace,*x,*y,local_148,&colorWhite,0,1,charHeight,0);
+  *y = charHeight + *y;
+  uVar2 = 0;
   if (s_havokPhysicsFXNumQueuedSounds != 0) {
-    fVar4 = 0.25;
+    scale = 0.25;
     do {
-      pcVar1 = va("%s:%.2f:%.2f:%s");
-      CL_AddDebugString(&s_havokPhysicsFXQueuedSounds[uVar3].position,&colorWhite,fVar4,pcVar1,0,0);
-      uVar2 = (int)uVar3 + 1;
-      uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < s_havokPhysicsFXNumQueuedSounds);
+      text = va("%s:%.2f:%.2f:%s");
+      CL_AddDebugString(&s_havokPhysicsFXQueuedSounds[uVar2].position,&colorWhite,scale,text,0,0);
+      uVar1 = (int)uVar2 + 1;
+      uVar2 = (ulonglong)uVar1;
+    } while (uVar1 < s_havokPhysicsFXNumQueuedSounds);
   }
   return;
 }

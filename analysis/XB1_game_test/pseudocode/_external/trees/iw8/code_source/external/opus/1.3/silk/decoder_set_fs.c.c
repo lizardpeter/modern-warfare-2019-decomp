@@ -2,7 +2,7 @@
 
 // 14351FED0  silk_decoder_set_fs  (<external>/trees/iw8/code_source/external/opus/1.3/silk/decoder_set_fs.c:40)
 
-int __cdecl silk_decoder_set_fs(silk_decoder_state *param_1,int param_2,int param_3)
+int __cdecl silk_decoder_set_fs(silk_decoder_state *psDec,int fs_kHz,int fs_API_Hz)
 
 {
   int iVar1;
@@ -12,37 +12,37 @@ int __cdecl silk_decoder_set_fs(silk_decoder_state *param_1,int param_2,int para
   int iVar5;
   int iVar6;
   
-  iVar5 = (int)(short)param_2;
+  iVar5 = (int)(short)fs_kHz;
   iVar1 = 0;
-  param_1->subfr_length = iVar5 * 5;
-  iVar6 = (int)(short)(iVar5 * 5) * (int)(short)param_1->nb_subfr;
-  iVar2 = param_1->fs_kHz;
-  if ((iVar2 != param_2) || (param_1->fs_API_hz != param_3)) {
-    iVar1 = silk_resampler_init(&param_1->resampler_state,iVar5 * 1000,param_3,0);
-    param_1->fs_API_hz = param_3;
-    iVar2 = param_1->fs_kHz;
+  psDec->subfr_length = iVar5 * 5;
+  iVar6 = (int)(short)(iVar5 * 5) * (int)(short)psDec->nb_subfr;
+  iVar2 = psDec->fs_kHz;
+  if ((iVar2 != fs_kHz) || (psDec->fs_API_hz != fs_API_Hz)) {
+    iVar1 = silk_resampler_init(&psDec->resampler_state,iVar5 * 1000,fs_API_Hz,0);
+    psDec->fs_API_hz = fs_API_Hz;
+    iVar2 = psDec->fs_kHz;
   }
-  if ((iVar2 == param_2) && (iVar6 == param_1->frame_length)) {
+  if ((iVar2 == fs_kHz) && (iVar6 == psDec->frame_length)) {
     return iVar1;
   }
-  if (param_2 == 8) {
+  if (fs_kHz == 8) {
     puVar3 = silk_pitch_contour_NB_iCDF;
-    if (param_1->nb_subfr != 4) {
+    if (psDec->nb_subfr != 4) {
       puVar3 = "q?";
     }
-    param_1->pitch_contour_iCDF = puVar3;
-    iVar2 = param_1->fs_kHz;
+    psDec->pitch_contour_iCDF = puVar3;
+    iVar2 = psDec->fs_kHz;
   }
   else {
     puVar3 = silk_pitch_contour_iCDF;
-    if (param_1->nb_subfr != 4) {
+    if (psDec->nb_subfr != 4) {
       puVar3 = silk_pitch_contour_10_ms_iCDF;
     }
-    param_1->pitch_contour_iCDF = puVar3;
+    psDec->pitch_contour_iCDF = puVar3;
   }
-  if (iVar2 == param_2) goto LAB_14352004c;
-  param_1->ltp_mem_length = iVar5 * 0x14;
-  if ((param_2 - 8U & 0xfffffffb) == 0) {
+  if (iVar2 == fs_kHz) goto LAB_14352004c;
+  psDec->ltp_mem_length = iVar5 * 0x14;
+  if ((fs_kHz - 8U & 0xfffffffb) == 0) {
     psVar4 = &silk_NLSF_CB_NB_MB;
     iVar2 = 10;
   }
@@ -50,31 +50,31 @@ int __cdecl silk_decoder_set_fs(silk_decoder_state *param_1,int param_2,int para
     psVar4 = &silk_NLSF_CB_WB;
     iVar2 = 0x10;
   }
-  param_1->LPC_order = iVar2;
-  param_1->psNLSF_CB = psVar4;
-  if (param_2 == 0x10) {
+  psDec->LPC_order = iVar2;
+  psDec->psNLSF_CB = psVar4;
+  if (fs_kHz == 0x10) {
     puVar3 = silk_uniform8_iCDF;
 LAB_14352000c:
-    param_1->pitch_lag_low_bits_iCDF = puVar3;
+    psDec->pitch_lag_low_bits_iCDF = puVar3;
   }
   else {
-    if (param_2 == 0xc) {
+    if (fs_kHz == 0xc) {
       puVar3 = silk_uniform6_iCDF;
       goto LAB_14352000c;
     }
-    if (param_2 == 8) {
+    if (fs_kHz == 8) {
       puVar3 = silk_uniform4_iCDF;
       goto LAB_14352000c;
     }
   }
-  param_1->first_frame_after_reset = 1;
-  param_1->lagPrev = 100;
-  param_1->LastGainIndex = '\n';
-  param_1->prevSignalType = 0;
-  memset(param_1->sLPC_Q14_buf,0,0x400);
+  psDec->first_frame_after_reset = 1;
+  psDec->lagPrev = 100;
+  psDec->LastGainIndex = '\n';
+  psDec->prevSignalType = 0;
+  memset(psDec->sLPC_Q14_buf,0,0x400);
 LAB_14352004c:
-  param_1->fs_kHz = param_2;
-  param_1->frame_length = iVar6;
+  psDec->fs_kHz = fs_kHz;
+  psDec->frame_length = iVar6;
   return iVar1;
 }
 

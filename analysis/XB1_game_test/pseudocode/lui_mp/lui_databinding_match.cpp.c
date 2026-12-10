@@ -7,32 +7,32 @@
 int __cdecl LUI_DataBinding_Match_GetScoreLimit(void)
 
 {
-  uint uVar1;
-  OmnvarDef *pOVar2;
-  OmnvarData *pOVar3;
+  uint idx;
+  OmnvarDef *pOVar1;
+  OmnvarData *pOVar2;
   
-  uVar1 = BG_Omnvar_GetIndexByName("ui_scorelimit");
-  if (uVar1 == 0xffffffff) {
+  idx = BG_Omnvar_GetIndexByName("ui_scorelimit");
+  if (idx == 0xffffffff) {
     return 0;
   }
-  pOVar2 = BG_Omnvar_GetDef(uVar1);
-  pOVar3 = CG_Omnvar_GetData(LOCAL_CLIENT_0,uVar1);
-  if (pOVar2 == (OmnvarDef *)0x0) {
+  pOVar1 = BG_Omnvar_GetDef(idx);
+  pOVar2 = CG_Omnvar_GetData(LOCAL_CLIENT_0,idx);
+  if (pOVar1 == (OmnvarDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xce,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (pOVar3 == (OmnvarData *)0x0) {
+  if (pOVar2 == (OmnvarData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (pOVar2->type != OMNVAR_TYPE_INT) {
+  if (pOVar1->type != OMNVAR_TYPE_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_omnvar.h",0xd0,
                        ASSERT_TYPE_ASSERT,"(def->type == OMNVAR_TYPE_INT)","%s");
   }
-  return (pOVar3->current).integer + pOVar2->minvalue;
+  return (pOVar2->current).integer + pOVar1->minvalue;
 }
 
 
@@ -60,7 +60,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_DataBinding_Match_GetFriendlyScore(LocalClientNum_t param_1)
+int __cdecl LUI_DataBinding_Match_GetFriendlyScore(LocalClientNum_t localClientNum)
 
 {
   team_t tVar1;
@@ -69,7 +69,7 @@ int __cdecl LUI_DataBinding_Match_GetFriendlyScore(LocalClientNum_t param_1)
   undefined7 extraout_var;
   score_t *psVar4;
   
-  tVar1 = Game_GetPlayerTeam(param_1);
+  tVar1 = Game_GetPlayerTeam(localClientNum);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -80,14 +80,14 @@ int __cdecl LUI_DataBinding_Match_GetFriendlyScore(LocalClientNum_t param_1)
   }
   iVar3 = (int)CONCAT71(extraout_var,tVar1);
   if (iVar3 - 0xc9U < 2) {
-    iVar3 = Game_GetTeamScore(param_1,2);
+    iVar3 = Game_GetTeamScore(localClientNum,2);
     return iVar3;
   }
   if (iVar3 != 0) {
-    iVar3 = Game_GetTeamScore(param_1,iVar3);
+    iVar3 = Game_GetTeamScore(localClientNum,iVar3);
     return iVar3;
   }
-  psVar4 = CG_ScoreboardMP_GetOurClientScore(param_1);
+  psVar4 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
   if (psVar4 != (score_t *)0x0) {
     return psVar4->score;
   }
@@ -107,7 +107,7 @@ int __cdecl LUI_DataBinding_Match_GetFriendlyScore(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_DataBinding_Match_GetEnemyScore(LocalClientNum_t param_1)
+int __cdecl LUI_DataBinding_Match_GetEnemyScore(LocalClientNum_t localClientNum)
 
 {
   team_t tVar1;
@@ -122,16 +122,16 @@ int __cdecl LUI_DataBinding_Match_GetEnemyScore(LocalClientNum_t param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  tVar1 = Game_GetPlayerTeam(param_1);
+  tVar1 = Game_GetPlayerTeam(localClientNum);
   uVar3 = (uint)CONCAT71(extraout_var,tVar1);
   if (uVar3 - 0xc9 < 2) {
-    iVar4 = Game_GetTeamScore(param_1,1);
+    iVar4 = Game_GetTeamScore(localClientNum,1);
   }
   else if (uVar3 == 0) {
-    psVar5 = CG_ScoreboardMP_GetOurClientScore(param_1);
-    psVar6 = CG_ScoreboardMP_GetScoreAtRank(param_1,1);
+    psVar5 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
+    psVar6 = CG_ScoreboardMP_GetScoreAtRank(localClientNum,1);
     if (psVar5 == psVar6) {
-      psVar6 = CG_ScoreboardMP_GetScoreAtRank(param_1,2);
+      psVar6 = CG_ScoreboardMP_GetScoreAtRank(localClientNum,2);
     }
     if (psVar6 == (score_t *)0x0) {
       iVar4 = 0;
@@ -167,7 +167,7 @@ int __cdecl LUI_DataBinding_Match_GetEnemyScore(LocalClientNum_t param_1)
       }
       iVar4 = local_38[(int)uVar3];
     }
-    iVar4 = Game_GetTeamScore(param_1,iVar4);
+    iVar4 = Game_GetTeamScore(localClientNum,iVar4);
   }
   return iVar4;
 }
@@ -204,7 +204,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_GameType__(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_GameType(ulong64 param_1,char *param_2)
+bool __cdecl s_LUI_DataBinding_Get_GameType(ulong64 outStringSize,char *outString)
 
 {
   if (cls.m_activeGameTypeName[0] == '\0') {
@@ -213,7 +213,7 @@ bool __cdecl s_LUI_DataBinding_Get_GameType(ulong64 param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(m_activeGameTypeName[0])",
                        "%s\n\tRequested gametype before it was set");
   }
-  Core_strcpy(param_2,param_1,cls.m_activeGameTypeName);
+  Core_strcpy(outString,outStringSize,cls.m_activeGameTypeName);
   return true;
 }
 
@@ -270,7 +270,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ScoreFriendly__(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ScoreFriendly(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ScoreFriendly(LocalClientNum_t localClientNum)
 
 {
   team_t tVar1;
@@ -279,7 +279,7 @@ int __cdecl s_LUI_DataBinding_Get_ScoreFriendly(LocalClientNum_t param_1)
   undefined7 extraout_var;
   score_t *psVar4;
   
-  tVar1 = Game_GetPlayerTeam(param_1);
+  tVar1 = Game_GetPlayerTeam(localClientNum);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -290,14 +290,14 @@ int __cdecl s_LUI_DataBinding_Get_ScoreFriendly(LocalClientNum_t param_1)
   }
   iVar3 = (int)CONCAT71(extraout_var,tVar1);
   if (iVar3 - 0xc9U < 2) {
-    iVar3 = Game_GetTeamScore(param_1,2);
+    iVar3 = Game_GetTeamScore(localClientNum,2);
     return iVar3;
   }
   if (iVar3 != 0) {
-    iVar3 = Game_GetTeamScore(param_1,iVar3);
+    iVar3 = Game_GetTeamScore(localClientNum,iVar3);
     return iVar3;
   }
-  psVar4 = CG_ScoreboardMP_GetOurClientScore(param_1);
+  psVar4 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
   if (psVar4 != (score_t *)0x0) {
     return psVar4->score;
   }
@@ -331,7 +331,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ScoreEnemy__(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ScoreEnemy(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ScoreEnemy(LocalClientNum_t localClientNum)
 
 {
   team_t tVar1;
@@ -346,16 +346,16 @@ int __cdecl s_LUI_DataBinding_Get_ScoreEnemy(LocalClientNum_t param_1)
   ulonglong uStack_10;
   
   uStack_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  tVar1 = Game_GetPlayerTeam(param_1);
+  tVar1 = Game_GetPlayerTeam(localClientNum);
   uVar3 = (uint)CONCAT71(extraout_var,tVar1);
   if (uVar3 - 0xc9 < 2) {
-    iVar4 = Game_GetTeamScore(param_1,1);
+    iVar4 = Game_GetTeamScore(localClientNum,1);
   }
   else if (uVar3 == 0) {
-    psVar5 = CG_ScoreboardMP_GetOurClientScore(param_1);
-    psVar6 = CG_ScoreboardMP_GetScoreAtRank(param_1,1);
+    psVar5 = CG_ScoreboardMP_GetOurClientScore(localClientNum);
+    psVar6 = CG_ScoreboardMP_GetScoreAtRank(localClientNum,1);
     if (psVar5 == psVar6) {
-      psVar6 = CG_ScoreboardMP_GetScoreAtRank(param_1,2);
+      psVar6 = CG_ScoreboardMP_GetScoreAtRank(localClientNum,2);
     }
     if (psVar6 == (score_t *)0x0) {
       iVar4 = 0;
@@ -391,7 +391,7 @@ int __cdecl s_LUI_DataBinding_Get_ScoreEnemy(LocalClientNum_t param_1)
       }
       iVar4 = aiStack_38[(int)uVar3];
     }
-    iVar4 = Game_GetTeamScore(param_1,iVar4);
+    iVar4 = Game_GetTeamScore(localClientNum,iVar4);
   }
   return iVar4;
 }
@@ -415,14 +415,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ScoreFriendlyWinProgres
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ScoreFriendlyWinProgress(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ScoreFriendlyWinProgress(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   int iVar2;
   float fVar3;
   
-  iVar1 = LUI_DataBinding_Match_GetFriendlyScore(param_1);
+  iVar1 = LUI_DataBinding_Match_GetFriendlyScore(localClientNum);
   iVar2 = LUI_DataBinding_Match_GetScoreLimit();
   fVar3 = 0.0;
   if (iVar2 != 0) {
@@ -450,14 +450,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ScoreEnemyWinProgress__
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ScoreEnemyWinProgress(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ScoreEnemyWinProgress(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   int iVar2;
   float fVar3;
   
-  iVar1 = LUI_DataBinding_Match_GetEnemyScore(param_1);
+  iVar1 = LUI_DataBinding_Match_GetEnemyScore(localClientNum);
   iVar2 = LUI_DataBinding_Match_GetScoreLimit();
   fVar3 = 0.0;
   if (iVar2 != 0) {
@@ -512,21 +512,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Team__(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_Team(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_Team(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   connstate_t cVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   CgStatic *this;
-  cg_t *pcVar5;
-  characterInfo_t *pcVar6;
+  cg_t *pcVar4;
+  characterInfo_t *pcVar5;
   XUID aXStackX_10 [3];
   
-  cVar2 = CL_GetLocalClientGameConnectionState(param_1);
+  cVar2 = CL_GetLocalClientGameConnectionState(localClientNum);
   if ((int)cVar2 < 8) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar1 = Live_IsSignedIn(iVar3);
     if (bVar1) {
       bVar1 = Live_IsUserSignedInToLive(iVar3);
@@ -534,21 +534,21 @@ int __cdecl s_LUI_DataBinding_Get_Team(LocalClientNum_t param_1)
         Live_GetXuid((int)aXStackX_10);
         bVar1 = Lobby_IsInLobby();
         if (bVar1) {
-          pPVar4 = Lobby_GetPartyData();
-          iVar3 = Party_GetAssignedTeam(pPVar4,aXStackX_10[0]);
+          party = Lobby_GetPartyData();
+          iVar3 = Party_GetAssignedTeam(party,aXStackX_10[0]);
           return iVar3;
         }
       }
     }
   }
   else {
-    this = CgStatic::GetLocalClientStatics(param_1);
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    pcVar6 = CgStatic::GetCharacterInfo(this,pcVar5->clientNum);
-    if ((pcVar6 != (characterInfo_t *)0x0) && (pcVar6->infoValid != 0)) {
-      iVar3._0_1_ = pcVar6->team;
-      iVar3._1_1_ = pcVar6->field_0xd;
-      iVar3._2_2_ = pcVar6->_padding_;
+    this = CgStatic::GetLocalClientStatics(localClientNum);
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    pcVar5 = CgStatic::GetCharacterInfo(this,pcVar4->clientNum);
+    if ((pcVar5 != (characterInfo_t *)0x0) && (pcVar5->infoValid != 0)) {
+      iVar3._0_1_ = pcVar5->team;
+      iVar3._1_1_ = pcVar5->field_0xd;
+      iVar3._2_2_ = pcVar5->_padding_;
       return iVar3;
     }
   }
@@ -600,30 +600,31 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SpectatingTeam__(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_SpectatingTeam(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_SpectatingTeam(LocalClientNum_t localClientNum)
 
 {
-  uint uVar1;
-  team_t tVar2;
-  char cVar3;
-  int iVar4;
+  uint characterIndex;
+  team_t tVar1;
+  char cVar2;
+  int iVar3;
   undefined7 extraout_var;
-  cg_t *pcVar5;
+  cg_t *pcVar4;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar6;
+  characterInfo_t *pcVar5;
   
-  tVar2 = Game_GetPlayerTeam(param_1);
-  iVar4 = (int)CONCAT71(extraout_var,tVar2);
-  if (iVar4 == 0xc9) {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
-    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
-    uVar1 = (pcVar5->predictedPlayerState).clientNum;
-    cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar3 == '\0') {
-      pcVar6 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+  tVar1 = Game_GetPlayerTeam(localClientNum);
+  iVar3 = (int)CONCAT71(extraout_var,tVar1);
+  if (iVar3 == 0xc9) {
+    pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
+    characterIndex = (pcVar4->predictedPlayerState).clientNum;
+    cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar2 == '\0') {
+      pcVar5 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar1) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -632,18 +633,18 @@ int __cdecl s_LUI_DataBinding_Get_SpectatingTeam(LocalClientNum_t param_1)
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar6 = (characterInfo_t *)
-               ((longlong)(int)uVar1 * 0x39c8 +
+      pcVar5 = (characterInfo_t *)
+               ((longlong)(int)characterIndex * 0x39c8 +
                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    if ((pcVar6 != (characterInfo_t *)0x0) && (pcVar6->infoValid != 0)) {
-      iVar4._0_1_ = pcVar6->team;
-      iVar4._1_1_ = pcVar6->field_0xd;
-      iVar4._2_2_ = pcVar6->_padding_;
-      return iVar4;
+    if ((pcVar5 != (characterInfo_t *)0x0) && (pcVar5->infoValid != 0)) {
+      iVar3._0_1_ = pcVar5->team;
+      iVar3._1_1_ = pcVar5->field_0xd;
+      iVar3._2_2_ = pcVar5->_padding_;
+      return iVar3;
     }
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -662,13 +663,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MatchID__(void)
 
 // 1426439D0  s_LUI_DataBinding_Get_MatchID  (lui_mp/lui_databinding_match.cpp:159)
 
-bool __cdecl s_LUI_DataBinding_Get_MatchID(ulong64 param_1,char *param_2)
+bool __cdecl s_LUI_DataBinding_Get_MatchID(ulong64 outStringSize,char *outString)
 
 {
-  char *pcVar1;
+  char *src;
   
-  pcVar1 = OnlineMatchId::GetMatchIdString();
-  Core_strcpy_truncate(param_2,param_1,pcVar1);
+  src = OnlineMatchId::GetMatchIdString();
+  Core_strcpy_truncate(outString,outStringSize,src);
   return true;
 }
 
@@ -776,33 +777,33 @@ int __cdecl s_LUI_DataBinding_Get_SquadsRemaining(void)
   int iVar1;
   bool bVar2;
   cg_t *pcVar3;
-  score_t *psVar4;
+  score_t *score;
+  int rank;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  int iVar7;
-  int *piVar8;
+  int *piVar6;
   
   pcVar3 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-  iVar6 = 0;
-  iVar7 = 0;
-  piVar8 = pcVar3->teamPlayers;
+  iVar4 = 0;
+  iVar5 = 0;
+  piVar6 = pcVar3->teamPlayers;
   do {
-    iVar1 = *piVar8;
-    iVar5 = 0;
+    iVar1 = *piVar6;
+    rank = 0;
     if (0 < iVar1) {
       do {
-        iVar5 = iVar5 + 1;
-        psVar4 = CG_ScoreboardMP_GetScoreAtRankForTeam(LOCAL_CLIENT_0,(team_t)iVar7,iVar5);
-        if ((psVar4 != (score_t *)0x0) && (bVar2 = CG_ScoreboardMP_IsPlayerDead(psVar4), !bVar2)) {
-          iVar6 = iVar6 + 1;
+        rank = rank + 1;
+        score = CG_ScoreboardMP_GetScoreAtRankForTeam(LOCAL_CLIENT_0,(team_t)iVar5,rank);
+        if ((score != (score_t *)0x0) && (bVar2 = CG_ScoreboardMP_IsPlayerDead(score), !bVar2)) {
+          iVar4 = iVar4 + 1;
           break;
         }
-      } while (iVar5 < iVar1);
+      } while (rank < iVar1);
     }
-    iVar7 = iVar7 + 1;
-    piVar8 = piVar8 + 1;
-    if (0xca < iVar7) {
-      return iVar6;
+    iVar5 = iVar5 + 1;
+    piVar6 = piVar6 + 1;
+    if (0xca < iVar5) {
+      return iVar4;
     }
   } while( true );
 }
@@ -838,7 +839,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MapName__(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_MapName(ulong64 param_1,char *param_2)
+bool __cdecl s_LUI_DataBinding_Get_MapName(ulong64 outStringSize,char *outString)
 
 {
   if (cls.m_activeGameMapName[0] == '\0') {
@@ -847,7 +848,7 @@ bool __cdecl s_LUI_DataBinding_Get_MapName(ulong64 param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                        "%s\n\tRequested mapname before it was set");
   }
-  Core_strcpy(param_2,param_1,cls.m_activeGameMapName);
+  Core_strcpy(outString,outStringSize,cls.m_activeGameMapName);
   return true;
 }
 
@@ -856,15 +857,15 @@ bool __cdecl s_LUI_DataBinding_Get_MapName(ulong64 param_1,char *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Match_SnapshotUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Match_SnapshotUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  ushort uVar2;
-  uint uVar3;
-  LUIModelDataType LVar4;
-  OmnvarData *pOVar5;
-  char cVar6;
+  ushort model;
+  uint omnIdx;
+  LUIModelDataType LVar2;
+  OmnvarData *pOVar3;
+  char cVar4;
   
   LUIBinding::PushString(&s_LUI_DataBinding_MatchID);
   LUIBinding::PushInt(&s_LUI_DataBinding_ClientCount);
@@ -875,23 +876,23 @@ void __cdecl LUI_DataBinding_Match_SnapshotUpdate(LocalClientNum_t param_1)
   }
   LUIBinding::PushString(&s_LUI_DataBinding_GameType);
   LUIBinding::PushInt(&s_LUI_DataBinding_EndTime);
-  LUIBinding::PushInt(&s_LUI_DataBinding_SpectatingTeam,param_1);
+  LUIBinding::PushInt(&s_LUI_DataBinding_SpectatingTeam,localClientNum);
   LUIBinding::PushInt(&s_LUI_DataBinding_SquadsRemaining);
-  cVar6 = '\0';
-  uVar3 = BG_Omnvar_GetIndexByName("ui_scoreboard_freeze");
-  if (uVar3 != 0xffffffff) {
-    pOVar5 = CG_Omnvar_GetData(param_1,uVar3);
-    cVar6 = (pOVar5->current).enabled;
+  cVar4 = '\0';
+  omnIdx = BG_Omnvar_GetIndexByName("ui_scoreboard_freeze");
+  if (omnIdx != 0xffffffff) {
+    pOVar3 = CG_Omnvar_GetData(localClientNum,omnIdx);
+    cVar4 = (pOVar3->current).enabled;
   }
-  uVar2 = LUIBinding::GetModel(&s_LUI_DataBinding_Team,param_1);
-  if ((cVar6 != '\0') && (LVar4 = LUI_Model_GetDataType(uVar2), LVar4 != LUI_MODEL_DT_INVALID)) {
+  model = LUIBinding::GetModel(&s_LUI_DataBinding_Team,localClientNum);
+  if ((cVar4 != '\0') && (LVar2 = LUI_Model_GetDataType(model), LVar2 != LUI_MODEL_DT_INVALID)) {
     return;
   }
-  LUIBinding::PushInt(&s_LUI_DataBinding_ScoreFriendly,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ScoreEnemy,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ScoreFriendlyWinProgress,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ScoreEnemyWinProgress,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_Team,param_1);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ScoreFriendly,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ScoreEnemy,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ScoreFriendlyWinProgress,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ScoreEnemyWinProgress,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_Team,localClientNum);
   return;
 }
 

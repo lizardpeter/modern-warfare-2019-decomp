@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -136,28 +136,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUICountdown * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUICountdown>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUICountdown>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUICountdown *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,8);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   pLVar2->oneSecondIntervalTrackedTime = 0;
   pLVar2->showDecimalsAtTime = 0;
   return pLVar2;
@@ -175,28 +175,28 @@ LUI_LUIElement_AllocateCustomElementData<LUICountdown>(LUIElement *param_1,lua_S
 
 LUIIconImageRenderData * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUIIconImageRenderData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIIconImageRenderData *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,8);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   pLVar2->iconName = (char *)0x0;
   return pLVar2;
 }
@@ -212,28 +212,28 @@ LUI_LUIElement_AllocateCustomElementData<LUIIconImageRenderData>
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUITextTween * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUITextTween>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUITextTween>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUITextTween *pLVar2;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  pLVar2 = lua_newuserdata(param_2,0x28);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  pLVar2 = lua_newuserdata(luaVM,0x28);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = pLVar2;
+  element->customElementData = pLVar2;
   pLVar2->textTweenDuration = 0;
   pLVar2->textTweenStartValue = 0;
   pLVar2->textTweenTargetValue = 0;
@@ -270,15 +270,15 @@ LUI_LUIElement_AllocateCustomElementData<LUITextTween>(LUIElement *param_1,lua_S
 
 LUIIconImageRenderData * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUIIconImageRenderData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -292,15 +292,15 @@ LUI_LUIElement_RetrieveCustomElementData<LUIIconImageRenderData>
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUITextTween * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUITextTween>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUITextTween>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -313,13 +313,12 @@ LUI_LUIElement_RetrieveCustomElementData<LUITextTween>(LUIElement *param_1,lua_S
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl
-LUI_LUIElement_RegisterMethods(LUIElement *param_1,lua_State *param_2,luaL_Reg *param_3)
+void __cdecl LUI_LUIElement_RegisterMethods(LUIElement *element,lua_State *luaVM,luaL_Reg *methods)
 
 {
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  luaL_register(param_2,(char *)0x0,param_3);
-  lua_settop(param_2,-2);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  luaL_register(luaVM,(char *)0x0,methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -335,21 +334,21 @@ LUI_LUIElement_RegisterMethods(LUIElement *param_1,lua_State *param_2,luaL_Reg *
 
 void __cdecl
 LUIElement_UIImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   
-  bVar1 = LUIElement_IsImageLike(param_2);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x6b,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
   LUI_Render_ImageFill
-            (param_1,param_2,param_5,param_6,param_7,param_4,
-             (param_2->field36_0x110).imageData.image,param_8);
+            (localClientNum,element,red,green,blue,alpha,(element->field36_0x110).imageData.image,
+             luaVM);
   return;
 }
 
@@ -364,16 +363,16 @@ LUIElement_UIImageRender
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_InitTextLikeElement(LUIElement *param_1)
+void __cdecl LUIElement_InitTextLikeElement(LUIElement *element)
 
 {
-  if ((param_1->usageFlags & TEXT_LIKE) == NONE) {
-    param_1->usageFlags = param_1->usageFlags | TEXT_LIKE;
-    (param_1->field36_0x110).imageData.image = (GfxImage *)0x0;
-    *(undefined8 *)((longlong)&param_1->field36_0x110 + 8) = 0;
-    *(undefined8 *)((longlong)&param_1->field36_0x110 + 0x10) = 0;
-    (param_1->field36_0x110).textData.textRef = INVALID_INDEX;
-    (param_1->field36_0x110).textData.font = LUI_DefaultFont;
+  if ((element->usageFlags & TEXT_LIKE) == NONE) {
+    element->usageFlags = element->usageFlags | TEXT_LIKE;
+    (element->field36_0x110).imageData.image = (GfxImage *)0x0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 8) = 0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 0x10) = 0;
+    (element->field36_0x110).textData.textRef = INVALID_INDEX;
+    (element->field36_0x110).textData.font = LUI_DefaultFont;
   }
   return;
 }
@@ -390,23 +389,23 @@ void __cdecl LUIElement_InitTextLikeElement(LUIElement *param_1)
 
 void __cdecl
 LUI_LUIElement_SetupUIBaseImage
-          (LUIElement *param_1,
+          (LUIElement *element,
           _func___cdecl_void_LocalClientNum_t_LUIElement_ptr_LUIElement_ptr_float_float_float_float_lua_State_ptr
-          *param_2)
+          *renderFunction)
 
 {
   bool bVar1;
   
-  param_1->renderFunction = param_2;
-  bVar1 = LUIElement_IsImageLike(param_1);
+  element->renderFunction = renderFunction;
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  *(undefined8 *)((longlong)&param_1->field36_0x110 + 0xc) = 0x3f800000;
-  (param_1->field36_0x110).imageData.uMin = 0.0;
-  (param_1->field36_0x110).imageData.vMax = 1.0;
+  *(undefined8 *)((longlong)&element->field36_0x110 + 0xc) = 0x3f800000;
+  (element->field36_0x110).imageData.uMin = 0.0;
+  (element->field36_0x110).imageData.vMax = 1.0;
   return;
 }
 
@@ -433,41 +432,41 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupUIImage__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupUIImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupUIImage(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
+  LUIElement *element;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x89,
                        ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 1)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x8a,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->renderFunction = LUIElement_UIImageRender;
-  bVar1 = LUIElement_IsImageLike(pLVar3);
+  element = LUI_ToElement(luaVM,1);
+  element->renderFunction = LUIElement_UIImageRender;
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  *(undefined8 *)((longlong)&pLVar3->field36_0x110 + 0xc) = 0x3f800000;
-  (pLVar3->field36_0x110).imageData.uMin = 0.0;
-  (pLVar3->field36_0x110).imageData.vMax = 1.0;
-  iVar2 = lua_gettop(param_1);
+  *(undefined8 *)((longlong)&element->field36_0x110 + 0xc) = 0x3f800000;
+  (element->field36_0x110).imageData.uMin = 0.0;
+  (element->field36_0x110).imageData.vMax = 1.0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -486,43 +485,43 @@ int __cdecl LUI_LuaCall_LUIElement_setupUIImage(lua_State *param_1)
 
 void __cdecl
 LUIElement_UITextRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
-  LUISharedTextRefIndex LVar1;
-  bool bVar2;
-  int iVar3;
-  char *pcVar4;
-  float fVar5;
-  float fVar6;
+  LUISharedTextRefIndex index;
+  bool bVar1;
+  int iVar2;
+  char *text;
+  float fVar3;
+  float boxWidth;
   
-  bVar2 = LUIElement_IsTextLike(param_2);
-  if (!bVar2) {
+  bVar1 = LUIElement_IsTextLike(element);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
-  LVar1 = (param_2->field36_0x110).textData.textRef;
-  if (LVar1 != INVALID_INDEX) {
-    LUI_SharedTextRef_PushRefOnStack(param_8,LVar1);
-    iVar3 = lua_isstring(param_8,-1);
-    if (iVar3 == 0) {
+  index = (element->field36_0x110).textData.textRef;
+  if (index != INVALID_INDEX) {
+    LUI_SharedTextRef_PushRefOnStack(luaVM,index);
+    iVar2 = lua_isstring(luaVM,-1);
+    if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xa6,
                          ASSERT_TYPE_ASSERT,"(lua_isstring( luaVM, -1 ))","%s");
     }
-    pcVar4 = lua_tolstring(param_8,-1,(ulong64 *)0x0);
-    fVar6 = param_2->right - param_2->left;
-    fVar5 = LUI_Render_GetCurrentUnitScale();
+    text = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    boxWidth = element->right - element->left;
+    fVar3 = LUI_Render_GetCurrentUnitScale();
     LUI_Interface_DrawText
-              (param_1,param_3,param_2,param_2->left,param_2->bottom,param_5,param_6,param_7,param_4
-               ,pcVar4,(param_2->field36_0x110).textData.font,param_2->bottom - param_2->top,fVar6,
-               (char)(int)(fVar5 * (param_2->field36_0x110).imageData.vMin + 0.5),
-               (char)(int)(fVar5 * (param_2->field36_0x110).imageData.vMax + 0.5),
-               (param_2->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
-               (FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,param_8);
-    lua_settop(param_8,-2);
+              (localClientNum,root,element,element->left,element->bottom,red,green,blue,alpha,text,
+               (element->field36_0x110).textData.font,element->bottom - element->top,boxWidth,
+               (char)(int)(fVar3 * (element->field36_0x110).imageData.vMin + 0.5),
+               (char)(int)(fVar3 * (element->field36_0x110).imageData.vMax + 0.5),
+               (element->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
+               (FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,luaVM);
+    lua_settop(luaVM,-2);
   }
   return;
 }
@@ -551,26 +550,26 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupUIText__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupUIText(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupUIText(lua_State *luaVM)
 
 {
   LUIElementUsageFlag LVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 1)","%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   pLVar3->renderFunction = LUIElement_UITextRender;
   LVar1 = pLVar3->usageFlags;
   pLVar3->usageFlags = LVar1 | WORD_WRAP;
@@ -582,11 +581,11 @@ int __cdecl LUI_LuaCall_LUIElement_setupUIText(lua_State *param_1)
     (pLVar3->field36_0x110).textData.textRef = INVALID_INDEX;
     (pLVar3->field36_0x110).textData.font = LUI_DefaultFont;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -600,12 +599,12 @@ int __cdecl LUI_LuaCall_LUIElement_setupUIText(lua_State *param_1)
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<LUIOwnerDrawRenderData>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUIOwnerDrawRenderData_ptr *param_2,
-          LUIOwnerDrawRenderData *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_LUIOwnerDrawRenderData_ptr *function,
+          LUIOwnerDrawRenderData *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,0x50,8);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,0x50,8);
   return;
 }
 
@@ -616,12 +615,12 @@ LUI_QuadCache_AddDrawListCommand<LUIOwnerDrawRenderData>
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<LUISubtitlesRenderData>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUISubtitlesRenderData_ptr *param_2,
-          LUISubtitlesRenderData *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_LUISubtitlesRenderData_ptr *function,
+          LUISubtitlesRenderData *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,0x38,8);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,0x38,8);
   return;
 }
 
@@ -632,12 +631,12 @@ LUI_QuadCache_AddDrawListCommand<LUISubtitlesRenderData>
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<enum_LocalClientNum_t>
-          (LocalClientNum_t param_1,_func___cdecl_void_LocalClientNum_t_ptr *param_2,
-          LocalClientNum_t *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_LocalClientNum_t_ptr *function,
+          LocalClientNum_t *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,4,4);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,4,4);
   return;
 }
 
@@ -664,52 +663,52 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetIgnoreKeybindBackin
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetIgnoreKeybindBacking(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetIgnoreKeybindBacking(lua_State *luaVM)
 
 {
   uint uVar1;
   uint uVar2;
   bool bVar3;
   int iVar4;
-  LUIElement *pLVar5;
+  LUIElement *element;
   
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(lua_gettop( luaVM ) == 2)","%s");
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  iVar4 = lua_type(param_1,2);
+  iVar4 = lua_type(luaVM,2);
   if (iVar4 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"((lua_type(luaVM, (2)) == 1))","%s");
   }
-  pLVar5 = LUI_ToElement(param_1,1);
-  bVar3 = LUIElement_IsTextLike(pLVar5);
+  element = LUI_ToElement(luaVM,1);
+  bVar3 = LUIElement_IsTextLike(element);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( self ))","%s");
   }
-  iVar4 = lua_toboolean(param_1,2);
-  uVar1 = (pLVar5->currentAnimationState).flags;
+  iVar4 = lua_toboolean(luaVM,2);
+  uVar1 = (element->currentAnimationState).flags;
   uVar2 = uVar1 & 0xffffffbf;
   if (iVar4 != 0) {
     uVar2 = uVar1 | 0x40;
   }
-  (pLVar5->currentAnimationState).flags = uVar2;
-  iVar4 = lua_gettop(param_1);
+  (element->currentAnimationState).flags = uVar2;
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -732,18 +731,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupTextValueIntTween
 
 // 1425C0A30  LUI_LuaCall_LUIElement_setupTextValueIntTween  (lui/lui_customelements.cpp:241)
 
-int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_setupTextValueIntTween_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_setupTextValueIntTween_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -761,7 +760,7 @@ int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween_impl(lua_State *luaVM)
 
 {
   char cVar1;
@@ -770,115 +769,115 @@ int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween_impl(lua_State *param_
   int iVar4;
   int iVar5;
   long64 lVar6;
-  LUIElement *pLVar7;
-  int *piVar8;
+  LUIElement *element;
+  int *piVar7;
+  char *pcVar8;
   char *pcVar9;
-  char *pcVar10;
-  undefined1 uVar11;
+  undefined1 uVar10;
+  double dVar11;
   double dVar12;
   double dVar13;
-  double dVar14;
   
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 < 4) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar5 = lua_isuserdata(param_1,1);
+  iVar5 = lua_isuserdata(luaVM,1);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar5 = lua_isnumber(param_1,2);
+  iVar5 = lua_isnumber(luaVM,2);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar5 = lua_isnumber(param_1,3);
+  iVar5 = lua_isnumber(luaVM,3);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar5 = lua_isnumber(param_1,4);
+  iVar5 = lua_isnumber(luaVM,4);
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  dVar12 = lua_tonumber(param_1,2);
-  dVar13 = lua_tonumber(param_1,3);
-  dVar14 = lua_tonumber(param_1,4);
-  uVar11 = 0;
-  iVar5 = lua_gettop(param_1);
+  dVar11 = lua_tonumber(luaVM,2);
+  dVar12 = lua_tonumber(luaVM,3);
+  dVar13 = lua_tonumber(luaVM,4);
+  uVar10 = 0;
+  iVar5 = lua_gettop(luaVM);
   if (4 < iVar5) {
-    lVar6 = lua_tointeger(param_1,5);
-    uVar11 = (undefined1)lVar6;
+    lVar6 = lua_tointeger(luaVM,5);
+    uVar10 = (undefined1)lVar6;
   }
-  pcVar9 = "";
+  pcVar8 = "";
   if (iVar4 == 6) {
-    iVar4 = lua_isstring(param_1,6);
+    iVar4 = lua_isstring(luaVM,6);
     if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
-    pcVar9 = lua_tolstring(param_1,6,(ulong64 *)0x0);
-    if (pcVar9 == (char *)0x0) {
+    pcVar8 = lua_tolstring(luaVM,6,(ulong64 *)0x0);
+    if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  pLVar7 = LUI_ToElement(param_1,1);
-  piVar8 = pLVar7->customElementData;
-  if (piVar8 == (int *)0x0) {
-    bVar3 = LUI_ElementHasWeakTableEntry(pLVar7,param_1);
+  element = LUI_ToElement(luaVM,1);
+  piVar7 = element->customElementData;
+  if (piVar7 == (int *)0x0) {
+    bVar3 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar7,param_1);
-    piVar8 = lua_newuserdata(param_1,0x28);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar7->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    piVar7 = lua_newuserdata(luaVM,0x28);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar7->customElementData = piVar8;
-    piVar8[0] = 0;
-    piVar8[1] = 0;
-    piVar8[2] = 0;
-    piVar8[3] = 0;
-    piVar8[4] = 0;
-    piVar8[5] = 0;
-    piVar8[6] = 0;
-    piVar8[7] = 0;
-    piVar8[8] = 0;
-    piVar8[9] = 0;
+    element->customElementData = piVar7;
+    piVar7[0] = 0;
+    piVar7[1] = 0;
+    piVar7[2] = 0;
+    piVar7[3] = 0;
+    piVar7[4] = 0;
+    piVar7[5] = 0;
+    piVar7[6] = 0;
+    piVar7[7] = 0;
+    piVar7[8] = 0;
+    piVar7[9] = 0;
   }
-  *piVar8 = (int)dVar14;
-  piVar8[1] = (int)dVar12;
-  piVar8[2] = (int)dVar13;
-  *(undefined1 *)(piVar8 + 4) = uVar11;
-  piVar8[3] = 0;
-  pcVar10 = pcVar9;
+  *piVar7 = (int)dVar13;
+  piVar7[1] = (int)dVar11;
+  piVar7[2] = (int)dVar12;
+  *(undefined1 *)(piVar7 + 4) = uVar10;
+  piVar7[3] = 0;
+  pcVar9 = pcVar8;
   do {
-    cVar1 = *pcVar10;
-    pcVar10[(longlong)piVar8 + (0x11 - (longlong)pcVar9)] = cVar1;
-    pcVar10 = pcVar10 + 1;
+    cVar1 = *pcVar9;
+    pcVar9[(longlong)piVar7 + (0x11 - (longlong)pcVar8)] = cVar1;
+    pcVar9 = pcVar9 + 1;
   } while (cVar1 != '\0');
-  pLVar7->layoutFunction = LUIElement_UpdateTextTweenLayout;
-  pLVar7->renderFunction = LUIElement_UITextRender;
-  LVar2 = pLVar7->usageFlags;
-  pLVar7->usageFlags = LVar2 | RUN_LAYOUT_EVERY_FRAME;
+  element->layoutFunction = LUIElement_UpdateTextTweenLayout;
+  element->renderFunction = LUIElement_UITextRender;
+  LVar2 = element->usageFlags;
+  element->usageFlags = LVar2 | RUN_LAYOUT_EVERY_FRAME;
   if ((LVar2 & TEXT_LIKE) == NONE) {
-    pLVar7->usageFlags = LVar2 | (TEXT_LIKE|RUN_LAYOUT_EVERY_FRAME);
-    (pLVar7->field36_0x110).imageData.image = (GfxImage *)0x0;
-    *(undefined8 *)((longlong)&pLVar7->field36_0x110 + 8) = 0;
-    *(undefined8 *)((longlong)&pLVar7->field36_0x110 + 0x10) = 0;
-    (pLVar7->field36_0x110).textData.textRef = INVALID_INDEX;
-    (pLVar7->field36_0x110).textData.font = LUI_DefaultFont;
+    element->usageFlags = LVar2 | (TEXT_LIKE|RUN_LAYOUT_EVERY_FRAME);
+    (element->field36_0x110).imageData.image = (GfxImage *)0x0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 8) = 0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 0x10) = 0;
+    (element->field36_0x110).textData.textRef = INVALID_INDEX;
+    (element->field36_0x110).textData.font = LUI_DefaultFont;
   }
   return 0;
 }
@@ -896,8 +895,8 @@ int __cdecl LUI_LuaCall_LUIElement_setupTextValueIntTween_impl(lua_State *param_
 
 void __cdecl
 LUIElement_UILetterboxLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   bool bVar1;
@@ -910,11 +909,11 @@ LUIElement_UILetterboxLayout
   undefined1 auVar7 [64];
   
   auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
+  auVar7._0_4_ = unitScale;
   auVar7 = ZEXT1664(auVar7._0_16_);
-  if (param_2->layoutCached == false) {
+  if (element->layoutCached == false) {
     bVar1 = LUI_CoD_UsingSplitscreenUpscaling();
-    param_3 = auVar7._0_4_;
+    unitScale = auVar7._0_4_;
     if (bVar1) {
       fVar2 = -216.0;
       fVar4 = 216.0;
@@ -933,17 +932,17 @@ LUIElement_UILetterboxLayout
     else {
       fVar6 = 0.0;
     }
-    (param_2->currentAnimationState).scale = fVar6;
-    (param_2->currentAnimationState).position.x.offsets[0] = fVar5;
-    (param_2->currentAnimationState).position.x.offsets[1] = fVar3;
-    (param_2->currentAnimationState).position.y.offsets[0] = fVar2;
-    (param_2->currentAnimationState).position.y.offsets[1] = fVar4;
-    (param_2->currentAnimationState).position.y.anchors[0] = 0.5;
-    (param_2->currentAnimationState).position.y.anchors[1] = 0.5;
-    (param_2->currentAnimationState).position.x.anchors[0] = 0.5;
-    (param_2->currentAnimationState).position.x.anchors[1] = 0.5;
+    (element->currentAnimationState).scale = fVar6;
+    (element->currentAnimationState).position.x.offsets[0] = fVar5;
+    (element->currentAnimationState).position.x.offsets[1] = fVar3;
+    (element->currentAnimationState).position.y.offsets[0] = fVar2;
+    (element->currentAnimationState).position.y.offsets[1] = fVar4;
+    (element->currentAnimationState).position.y.anchors[0] = 0.5;
+    (element->currentAnimationState).position.y.anchors[1] = 0.5;
+    (element->currentAnimationState).position.x.anchors[0] = 0.5;
+    (element->currentAnimationState).position.x.anchors[1] = 0.5;
   }
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
   return;
 }
 
@@ -964,55 +963,55 @@ LUIElement_UILetterboxLayout
 
 void __cdecl
 LUIElement_UILetterboxRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
+  float uMin;
+  float uMax;
+  float bottom;
   float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
   undefined1 auStackY_128 [32];
   vec4_t local_d8;
   vec4_t local_c8 [4];
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_128;
-  if ((param_2->usageFlags & NO_LETTERBOX_BLACK_BARS) == NONE) {
-    fVar5 = 1.0;
-    fVar1 = 1.0 / ((param_2->currentAnimationState).scale + 1.0);
+  if ((element->usageFlags & NO_LETTERBOX_BLACK_BARS) == NONE) {
+    uMax = 1.0;
+    fVar1 = 1.0 / ((element->currentAnimationState).scale + 1.0);
     fVar2 = (float)vidConfig.displayWidth;
-    fVar6 = (float)vidConfig.displayHeight;
+    bottom = (float)vidConfig.displayHeight;
     local_d8._0_8_ = 0;
     local_d8._8_8_ = 0x3f80000000000000;
-    fVar3 = fVar1 * fVar6;
-    fVar7 = fVar3 - fVar6;
+    fVar3 = fVar1 * bottom;
+    fVar4 = fVar3 - bottom;
     fVar1 = fVar1 * fVar2;
     if (vidConfig.windowAspectRatio <= 1.7777778) {
       fVar2 = (fVar1 - fVar2) * -0.5;
-      fVar4 = 0.0;
-      LUI_CoD_GenerateQuadVerts(fVar2,0.0,fVar1,fVar7 * -0.5,&local_c8);
+      uMin = 0.0;
+      LUI_CoD_GenerateQuadVerts(fVar2,0.0,fVar1,fVar4 * -0.5,&local_c8);
       LUI_Render_DrawImage
-                (param_1,param_2,param_8,&local_c8,fVar4,fVar4,fVar5,fVar5,&local_d8,
+                (localClientNum,element,luaVM,&local_c8,uMin,uMin,uMax,uMax,&local_d8,
                  LUI_DefaultMaterial);
-      LUI_CoD_GenerateQuadVerts(fVar2,fVar3 - fVar7,fVar1,fVar3,&local_c8);
+      LUI_CoD_GenerateQuadVerts(fVar2,fVar3 - fVar4,fVar1,fVar3,&local_c8);
     }
     else {
-      fVar3 = fVar6 * 0.8888889;
-      fVar4 = 0.0;
-      LUI_CoD_GenerateQuadVerts(0.0,0.0,fVar2 * 0.5 - fVar3,fVar6,&local_c8);
+      fVar3 = bottom * 0.8888889;
+      uMin = 0.0;
+      LUI_CoD_GenerateQuadVerts(0.0,0.0,fVar2 * 0.5 - fVar3,bottom,&local_c8);
       LUI_Render_DrawImage
-                (param_1,param_2,param_8,&local_c8,fVar4,fVar4,fVar5,fVar5,&local_d8,
+                (localClientNum,element,luaVM,&local_c8,uMin,uMin,uMax,uMax,&local_d8,
                  LUI_DefaultMaterial);
       LUI_CoD_GenerateQuadVerts
-                ((float)vidConfig.displayWidth * 0.5 + fVar3,0.0,(float)vidConfig.displayWidth,fVar6
-                 ,&local_c8);
+                ((float)vidConfig.displayWidth * 0.5 + fVar3,0.0,(float)vidConfig.displayWidth,
+                 bottom,&local_c8);
     }
     LUI_Render_DrawImage
-              (param_1,param_2,param_8,&local_c8,fVar4,fVar4,fVar5,fVar5,&local_d8,
+              (localClientNum,element,luaVM,&local_c8,uMin,uMin,uMax,uMax,&local_d8,
                LUI_DefaultMaterial);
   }
   return;
@@ -1041,15 +1040,15 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupLetterboxElement_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupLetterboxElement(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupLetterboxElement(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",400,
@@ -1057,27 +1056,27 @@ int __cdecl LUI_LuaCall_LUIElement_setupLetterboxElement(lua_State *param_1)
                          ,"%s");
     }
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, 1 ))","%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_UILetterboxLayout;
   pLVar2->renderFunction = LUIElement_UILetterboxRender;
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 == 1) {
-    iVar1 = lua_toboolean(param_1,2);
+    iVar1 = lua_toboolean(luaVM,2);
     if (iVar1 != 0) {
       pLVar2->usageFlags = pLVar2->usageFlags | NO_LETTERBOX_BLACK_BARS;
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1096,25 +1095,25 @@ int __cdecl LUI_LuaCall_LUIElement_setupLetterboxElement(lua_State *param_1)
 
 void __cdecl
 LUIElement_GetCommonParams
-          (LocalClientNum_t param_1,LUIElement *param_2,rectDef_s *param_3,vec4_t *param_4)
+          (LocalClientNum_t localClientNum,LUIElement *element,rectDef_s *rect,vec4_t *color)
 
 {
-  ScreenPlacement *pSVar1;
+  ScreenPlacement *scrPlace;
   
-  if (param_3 != (rectDef_s *)0x0) {
-    param_3->x = param_2->left;
-    param_3->y = param_2->top;
-    param_3->w = param_2->right - param_2->left;
-    param_3->h = param_2->bottom - param_2->top;
-    pSVar1 = ScrPlace_GetActivePlacement(param_1);
-    ScrPlace_ApplyRect(pSVar1,&param_3->x,&param_3->y,&param_3->w,&param_3->h,6,6);
-    param_3->horzAlign = '\f';
-    param_3->vertAlign = '\r';
+  if (rect != (rectDef_s *)0x0) {
+    rect->x = element->left;
+    rect->y = element->top;
+    rect->w = element->right - element->left;
+    rect->h = element->bottom - element->top;
+    scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+    ScrPlace_ApplyRect(scrPlace,&rect->x,&rect->y,&rect->w,&rect->h,6,6);
+    rect->horzAlign = '\f';
+    rect->vertAlign = '\r';
   }
-  param_4->v[0] = (param_2->currentAnimationState).red;
-  param_4->v[1] = (param_2->currentAnimationState).green;
-  param_4->v[2] = (param_2->currentAnimationState).blue;
-  param_4->v[3] = (param_2->currentAnimationState).alpha;
+  color->v[0] = (element->currentAnimationState).red;
+  color->v[1] = (element->currentAnimationState).green;
+  color->v[2] = (element->currentAnimationState).blue;
+  color->v[3] = (element->currentAnimationState).alpha;
   return;
 }
 
@@ -1132,8 +1131,8 @@ LUIElement_GetCommonParams
 
 void __cdecl
 LUIElement_UI9SliceImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -1144,109 +1143,109 @@ LUIElement_UI9SliceImageRender
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  float fVar13;
+  float uMax;
+  float uMax_00;
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
+  float vMax;
   undefined1 auStackY_158 [32];
   vec4_t local_108;
   vec4_t local_f8 [4];
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_158;
-  fVar13 = 0.33333334;
+  vMax = 0.33333334;
   uVar5 = 0;
   uVar4 = 0;
-  fVar10 = fVar13;
+  uMax_00 = vMax;
   fVar6 = LUI_Render_GetCurrentUnitScale();
-  bVar1 = (param_2->currentAnimationState).field7_0x48.userDataBytes[0];
+  bVar1 = (element->currentAnimationState).field7_0x48.userDataBytes[0];
   if (bVar1 == 0) {
-    pGVar2 = (param_2->field36_0x110).imageData.image;
+    pGVar2 = (element->field36_0x110).imageData.image;
     if (pGVar2 != (GfxImage *)0x0) {
       uVar4 = (uint)pGVar2->height;
       uVar5 = (uint)pGVar2->width;
     }
-    fVar8 = param_2->left;
-    fVar7 = param_2->top;
+    fVar8 = element->left;
+    fVar7 = element->top;
     auVar3 = vcvtdq2ps_avx(ZEXT416(uVar5));
-    auVar3 = vminss_avx(ZEXT416((uint)((param_2->right - fVar8) * fVar10)),
-                        ZEXT416((uint)(auVar3._0_4_ * fVar6 * fVar10)));
-    auVar11 = ZEXT1664(auVar3);
+    auVar3 = vminss_avx(ZEXT416((uint)((element->right - fVar8) * uMax_00)),
+                        ZEXT416((uint)(auVar3._0_4_ * fVar6 * uMax_00)));
+    auVar9 = ZEXT1664(auVar3);
     auVar3 = vcvtdq2ps_avx(ZEXT416(uVar4));
-    auVar3 = vminss_avx(ZEXT416((uint)((param_2->bottom - fVar7) * fVar10)),
-                        ZEXT416((uint)(auVar3._0_4_ * fVar6 * fVar10)));
-    auVar12 = ZEXT1664(auVar3);
+    auVar3 = vminss_avx(ZEXT416((uint)((element->bottom - fVar7) * uMax_00)),
+                        ZEXT416((uint)(auVar3._0_4_ * fVar6 * uMax_00)));
+    auVar10 = ZEXT1664(auVar3);
   }
   else {
-    fVar7 = param_2->top;
-    fVar8 = param_2->left;
-    auVar11 = ZEXT464((uint)((float)bVar1 * fVar6));
-    auVar12 = ZEXT464((uint)((float)(param_2->currentAnimationState).field7_0x48.userDataBytes[1] *
+    fVar7 = element->top;
+    fVar8 = element->left;
+    auVar9 = ZEXT464((uint)((float)bVar1 * fVar6));
+    auVar10 = ZEXT464((uint)((float)(element->currentAnimationState).field7_0x48.userDataBytes[1] *
                             fVar6));
-    fVar10 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[2] * 0.003921569;
-    fVar13 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[3] * 0.003921569;
+    uMax_00 = (float)(element->currentAnimationState).field7_0x48.userDataBytes[2] * 0.003921569;
+    vMax = (float)(element->currentAnimationState).field7_0x48.userDataBytes[3] * 0.003921569;
   }
-  local_108.v[0] = (param_2->currentAnimationState).red;
-  local_108.v[1] = (param_2->currentAnimationState).green;
-  local_108.v[2] = (param_2->currentAnimationState).blue;
-  local_108.v[3] = param_4;
-  LUI_CoD_GenerateQuadVerts(fVar8,fVar7,fVar8 + auVar11._0_4_,fVar7 + auVar12._0_4_,&local_f8);
+  local_108.v[0] = (element->currentAnimationState).red;
+  local_108.v[1] = (element->currentAnimationState).green;
+  local_108.v[2] = (element->currentAnimationState).blue;
+  local_108.v[3] = alpha;
+  LUI_CoD_GenerateQuadVerts(fVar8,fVar7,fVar8 + auVar9._0_4_,fVar7 + auVar10._0_4_,&local_f8);
   fVar8 = 0.0;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,0.0,0.0,fVar10,fVar13,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,0.0,0.0,uMax_00,vMax,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (auVar11._0_4_ + param_2->left,param_2->top,param_2->right - auVar11._0_4_,
-             param_2->top + auVar12._0_4_,&local_f8);
-  fVar9 = 1.0;
-  fVar6 = 1.0 - fVar10;
+            (auVar9._0_4_ + element->left,element->top,element->right - auVar9._0_4_,
+             element->top + auVar10._0_4_,&local_f8);
+  uMax = 1.0;
+  fVar6 = 1.0 - uMax_00;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar10,fVar8,fVar6,fVar13,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,uMax_00,fVar8,fVar6,vMax,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->right - auVar11._0_4_,param_2->top,param_2->right,param_2->top + auVar12._0_4_
-             ,&local_f8);
+            (element->right - auVar9._0_4_,element->top,element->right,element->top + auVar10._0_4_,
+             &local_f8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar6,fVar8,fVar9,fVar13,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,fVar6,fVar8,uMax,vMax,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,auVar12._0_4_ + param_2->top,param_2->left + auVar11._0_4_,
-             param_2->bottom - auVar12._0_4_,&local_f8);
-  fVar7 = fVar9 - fVar13;
+            (element->left,auVar10._0_4_ + element->top,element->left + auVar9._0_4_,
+             element->bottom - auVar10._0_4_,&local_f8);
+  fVar7 = uMax - vMax;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar8,fVar13,fVar10,fVar7,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,fVar8,vMax,uMax_00,fVar7,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (auVar11._0_4_ + param_2->left,auVar12._0_4_ + param_2->top,
-             param_2->right - auVar11._0_4_,param_2->bottom - auVar12._0_4_,&local_f8);
+            (auVar9._0_4_ + element->left,auVar10._0_4_ + element->top,element->right - auVar9._0_4_
+             ,element->bottom - auVar10._0_4_,&local_f8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar10,fVar13,fVar6,fVar7,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,uMax_00,vMax,fVar6,fVar7,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->right - auVar11._0_4_,auVar12._0_4_ + param_2->top,param_2->right,
-             param_2->bottom - auVar12._0_4_,&local_f8);
+            (element->right - auVar9._0_4_,auVar10._0_4_ + element->top,element->right,
+             element->bottom - auVar10._0_4_,&local_f8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar6,fVar13,fVar9,fVar7,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,fVar6,vMax,uMax,fVar7,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->bottom - auVar12._0_4_,param_2->left + auVar11._0_4_,
-             param_2->bottom,&local_f8);
+            (element->left,element->bottom - auVar10._0_4_,element->left + auVar9._0_4_,
+             element->bottom,&local_f8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar8,fVar7,fVar10,fVar9,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,fVar8,fVar7,uMax_00,uMax,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (auVar11._0_4_ + param_2->left,param_2->bottom - auVar12._0_4_,
-             param_2->right - auVar11._0_4_,param_2->bottom,&local_f8);
+            (auVar9._0_4_ + element->left,element->bottom - auVar10._0_4_,
+             element->right - auVar9._0_4_,element->bottom,&local_f8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar10,fVar7,fVar6,fVar9,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,uMax_00,fVar7,fVar6,uMax,&local_108,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->right - auVar11._0_4_,param_2->bottom - auVar12._0_4_,param_2->right,
-             param_2->bottom,&local_f8);
+            (element->right - auVar9._0_4_,element->bottom - auVar10._0_4_,element->right,
+             element->bottom,&local_f8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_f8,fVar6,fVar7,fVar9,fVar9,&local_108,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_f8,fVar6,fVar7,uMax,uMax,&local_108,
+             (element->field36_0x110).imageData.image);
   return;
 }
 
@@ -1273,7 +1272,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_Setup9SliceImage__(voi
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_Setup9SliceImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_Setup9SliceImage(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1283,65 +1282,65 @@ int __cdecl LUI_LuaCall_LUIElement_Setup9SliceImage(lua_State *param_1)
   undefined1 extraout_var_02 [56];
   undefined1 auVar4 [64];
   undefined1 auVar5 [64];
+  float max;
   float fVar6;
-  float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
+  float val;
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [64];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 5) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->renderFunction = LUIElement_UI9SliceImageRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 5) {
-    auVar9._0_8_ = lua_tonumber(param_1,2);
-    auVar9._8_56_ = extraout_var_01;
-    auVar9 = ZEXT1664(CONCAT124(auVar9._4_12_,(float)auVar9._0_8_));
-    auVar10._0_8_ = lua_tonumber(param_1,3);
-    auVar10._8_56_ = extraout_var_02;
-    fVar6 = 255.0;
-    fVar8 = auVar9._0_4_;
-    fVar7 = (float)auVar10._0_8_;
-    auVar9 = ZEXT1664(CONCAT124(auVar10._4_12_,fVar7));
-    if ((255.0 < fVar8) || (255.0 < fVar7)) {
-      auVar4._0_4_ = I_fclamp(fVar8,0.0,255.0);
+    auVar7._0_8_ = lua_tonumber(luaVM,2);
+    auVar7._8_56_ = extraout_var_01;
+    auVar7 = ZEXT1664(CONCAT124(auVar7._4_12_,(float)auVar7._0_8_));
+    auVar8._0_8_ = lua_tonumber(luaVM,3);
+    auVar8._8_56_ = extraout_var_02;
+    max = 255.0;
+    val = auVar7._0_4_;
+    fVar6 = (float)auVar8._0_8_;
+    auVar7 = ZEXT1664(CONCAT124(auVar8._4_12_,fVar6));
+    if ((255.0 < val) || (255.0 < fVar6)) {
+      auVar4._0_4_ = I_fclamp(val,0.0,255.0);
       auVar4._4_60_ = extraout_var;
-      auVar10 = ZEXT1664(auVar4._0_16_);
-      auVar5._0_4_ = I_fclamp(auVar9._0_4_,0.0,fVar6);
+      auVar8 = ZEXT1664(auVar4._0_16_);
+      auVar5._0_4_ = I_fclamp(auVar7._0_4_,0.0,max);
       auVar5._4_60_ = extraout_var_00;
-      auVar9 = ZEXT1664(auVar5._0_16_);
+      auVar7 = ZEXT1664(auVar5._0_16_);
       Com_PrintWarning(0xd,
                        "WARNING: 9slicing is used with a value greater than 382 pixels and will be clamped! Things might not look as desired!\n"
                       );
-      fVar7 = auVar9._0_4_;
-      fVar8 = auVar10._0_4_;
+      fVar6 = auVar7._0_4_;
+      val = auVar8._0_4_;
     }
-    (pLVar2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)fVar8;
-    (pLVar2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)fVar7;
-    dVar3 = lua_tonumber(param_1,4);
+    (pLVar2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)val;
+    (pLVar2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)fVar6;
+    dVar3 = lua_tonumber(luaVM,4);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[2] = (uchar)(int)(dVar3 * 255.0);
-    dVar3 = lua_tonumber(param_1,5);
+    dVar3 = lua_tonumber(luaVM,5);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[3] = (uchar)(int)(dVar3 * 255.0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1358,7 +1357,7 @@ int __cdecl LUI_LuaCall_LUIElement_Setup9SliceImage(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Setup9Slice(lua_State *param_1,LUIElement *param_2)
+void __cdecl LUIElement_Setup9Slice(lua_State *luaVM,LUIElement *element)
 
 {
   int iVar1;
@@ -1367,45 +1366,45 @@ void __cdecl LUIElement_Setup9Slice(lua_State *param_1,LUIElement *param_2)
   undefined1 extraout_var_02 [56];
   undefined1 auVar3 [64];
   undefined1 auVar4 [64];
+  float max;
   float fVar5;
-  float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
+  float val;
+  undefined1 auVar6 [64];
+  undefined1 auVar7 [64];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   
-  param_2->renderFunction = LUIElement_UI9SliceImageRender;
-  iVar1 = lua_gettop(param_1);
+  element->renderFunction = LUIElement_UI9SliceImageRender;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 5) {
-    auVar8._0_8_ = lua_tonumber(param_1,2);
-    auVar8._8_56_ = extraout_var_01;
-    auVar8 = ZEXT1664(CONCAT124(auVar8._4_12_,(float)auVar8._0_8_));
-    auVar9._0_8_ = lua_tonumber(param_1,3);
-    auVar9._8_56_ = extraout_var_02;
-    fVar5 = 255.0;
-    fVar7 = auVar8._0_4_;
-    fVar6 = (float)auVar9._0_8_;
-    auVar8 = ZEXT1664(CONCAT124(auVar9._4_12_,fVar6));
-    if ((255.0 < fVar7) || (255.0 < fVar6)) {
-      auVar3._0_4_ = I_fclamp(fVar7,0.0,255.0);
+    auVar6._0_8_ = lua_tonumber(luaVM,2);
+    auVar6._8_56_ = extraout_var_01;
+    auVar6 = ZEXT1664(CONCAT124(auVar6._4_12_,(float)auVar6._0_8_));
+    auVar7._0_8_ = lua_tonumber(luaVM,3);
+    auVar7._8_56_ = extraout_var_02;
+    max = 255.0;
+    val = auVar6._0_4_;
+    fVar5 = (float)auVar7._0_8_;
+    auVar6 = ZEXT1664(CONCAT124(auVar7._4_12_,fVar5));
+    if ((255.0 < val) || (255.0 < fVar5)) {
+      auVar3._0_4_ = I_fclamp(val,0.0,255.0);
       auVar3._4_60_ = extraout_var;
-      auVar9 = ZEXT1664(auVar3._0_16_);
-      auVar4._0_4_ = I_fclamp(auVar8._0_4_,0.0,fVar5);
+      auVar7 = ZEXT1664(auVar3._0_16_);
+      auVar4._0_4_ = I_fclamp(auVar6._0_4_,0.0,max);
       auVar4._4_60_ = extraout_var_00;
-      auVar8 = ZEXT1664(auVar4._0_16_);
+      auVar6 = ZEXT1664(auVar4._0_16_);
       Com_PrintWarning(0xd,
                        "WARNING: 9slicing is used with a value greater than 382 pixels and will be clamped! Things might not look as desired!\n"
                       );
-      fVar6 = auVar8._0_4_;
-      fVar7 = auVar9._0_4_;
+      fVar5 = auVar6._0_4_;
+      val = auVar7._0_4_;
     }
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)fVar7;
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)fVar6;
-    dVar2 = lua_tonumber(param_1,4);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[2] = (uchar)(int)(dVar2 * 255.0);
-    dVar2 = lua_tonumber(param_1,5);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[3] = (uchar)(int)(dVar2 * 255.0);
+    (element->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)val;
+    (element->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)fVar5;
+    dVar2 = lua_tonumber(luaVM,4);
+    (element->currentAnimationState).field7_0x48.userDataBytes[2] = (uchar)(int)(dVar2 * 255.0);
+    dVar2 = lua_tonumber(luaVM,5);
+    (element->currentAnimationState).field7_0x48.userDataBytes[3] = (uchar)(int)(dVar2 * 255.0);
   }
   return;
 }
@@ -1424,38 +1423,38 @@ void __cdecl LUIElement_Setup9Slice(lua_State *param_1,LUIElement *param_2)
 
 void __cdecl
 LUIElement_UI3SliceHorizontalImageRender_Internal
-          (LocalClientNum_t param_1,LUIElement *param_2,vec4_t *param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,lua_State *param_9)
+          (LocalClientNum_t localClientNum,LUIElement *element,vec4_t *colorLinearSrgb,
+          float edgeWidth,float uMin,float firstSlice,float secondSlice,float uMax,lua_State *luaVM)
 
 {
-  float fVar1;
-  float fVar2;
+  float vMin;
+  float vMax;
   undefined1 auStackY_118 [32];
   vec4_t local_c8;
   vec4_t local_b8 [4];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_c8._0_8_ = *(undefined8 *)param_3;
-  local_c8._8_8_ = *(undefined8 *)(param_3->v + 2);
+  local_c8._0_8_ = *(undefined8 *)colorLinearSrgb;
+  local_c8._8_8_ = *(undefined8 *)(colorLinearSrgb->v + 2);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->top,param_2->left + param_4,param_2->bottom,&local_b8);
-  fVar2 = 1.0;
-  fVar1 = 0.0;
+            (element->left,element->top,element->left + edgeWidth,element->bottom,&local_b8);
+  vMax = 1.0;
+  vMin = 0.0;
   LUI_Render_DrawImage
-            (param_1,param_2,param_9,&local_b8,param_5,0.0,param_6,1.0,&local_c8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_b8,uMin,0.0,firstSlice,1.0,&local_c8,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_4 + param_2->left,param_2->top,param_2->right - param_4,param_2->bottom,&local_b8
-            );
+            (edgeWidth + element->left,element->top,element->right - edgeWidth,element->bottom,
+             &local_b8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_9,&local_b8,param_6,fVar1,param_7,fVar2,&local_c8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_b8,firstSlice,vMin,secondSlice,vMax,&local_c8,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->right - param_4,param_2->top,param_2->right,param_2->bottom,&local_b8);
+            (element->right - edgeWidth,element->top,element->right,element->bottom,&local_b8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_9,&local_b8,param_7,fVar1,param_8,fVar2,&local_c8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_b8,secondSlice,vMin,uMax,vMax,&local_c8,
+             (element->field36_0x110).imageData.image);
   return;
 }
 
@@ -1471,8 +1470,8 @@ LUIElement_UI3SliceHorizontalImageRender_Internal
 
 void __cdecl
 LUIElement_UI3SliceHorizontalImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -1480,32 +1479,32 @@ LUIElement_UI3SliceHorizontalImageRender
   undefined1 auVar3 [16];
   ushort uVar4;
   float fVar5;
-  float fVar6;
+  float firstSlice;
   vec4_t local_38 [3];
   
-  fVar6 = 0.33333334;
+  firstSlice = 0.33333334;
   uVar4 = 0;
   fVar5 = LUI_Render_GetCurrentUnitScale();
-  bVar1 = (param_2->currentAnimationState).field7_0x48.userDataBytes[0];
+  bVar1 = (element->currentAnimationState).field7_0x48.userDataBytes[0];
   if (bVar1 == 0) {
-    pGVar2 = (param_2->field36_0x110).imageData.image;
+    pGVar2 = (element->field36_0x110).imageData.image;
     if (pGVar2 != (GfxImage *)0x0) {
       uVar4 = pGVar2->width;
     }
-    auVar3 = vminss_avx(ZEXT416((uint)((param_2->right - param_2->left) * fVar6)),
-                        ZEXT416((uint)((float)uVar4 * fVar5 * fVar6)));
+    auVar3 = vminss_avx(ZEXT416((uint)((element->right - element->left) * firstSlice)),
+                        ZEXT416((uint)((float)uVar4 * fVar5 * firstSlice)));
     fVar5 = auVar3._0_4_;
   }
   else {
     fVar5 = (float)bVar1 * fVar5;
-    fVar6 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[1] * 0.003921569;
+    firstSlice = (float)(element->currentAnimationState).field7_0x48.userDataBytes[1] * 0.003921569;
   }
-  local_38[0]._4_4_ = (param_2->currentAnimationState).green;
-  local_38[0]._0_4_ = (param_2->currentAnimationState).red;
-  local_38[0]._8_4_ = (param_2->currentAnimationState).blue;
-  local_38[0]._12_4_ = param_4;
+  local_38[0]._4_4_ = (element->currentAnimationState).green;
+  local_38[0]._0_4_ = (element->currentAnimationState).red;
+  local_38[0]._8_4_ = (element->currentAnimationState).blue;
+  local_38[0]._12_4_ = alpha;
   LUIElement_UI3SliceHorizontalImageRender_Internal
-            (param_1,param_2,local_38,fVar5,0.0,fVar6,1.0 - fVar6,1.0,param_8);
+            (localClientNum,element,local_38,fVar5,0.0,firstSlice,1.0 - firstSlice,1.0,luaVM);
   return;
 }
 
@@ -1521,8 +1520,8 @@ LUIElement_UI3SliceHorizontalImageRender
 
 void __cdecl
 LUIElement_UI3SliceHorizontalMirrorImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -1530,32 +1529,33 @@ LUIElement_UI3SliceHorizontalMirrorImageRender
   undefined1 auVar3 [16];
   ushort uVar4;
   float fVar5;
-  float fVar6;
+  float secondSlice;
   vec4_t local_38 [3];
   
-  fVar6 = 0.33333334;
+  secondSlice = 0.33333334;
   uVar4 = 0;
   fVar5 = LUI_Render_GetCurrentUnitScale();
-  bVar1 = (param_2->currentAnimationState).field7_0x48.userDataBytes[0];
+  bVar1 = (element->currentAnimationState).field7_0x48.userDataBytes[0];
   if (bVar1 == 0) {
-    pGVar2 = (param_2->field36_0x110).imageData.image;
+    pGVar2 = (element->field36_0x110).imageData.image;
     if (pGVar2 != (GfxImage *)0x0) {
       uVar4 = pGVar2->width;
     }
-    auVar3 = vminss_avx(ZEXT416((uint)((param_2->right - param_2->left) * fVar6)),
-                        ZEXT416((uint)((float)uVar4 * fVar5 * fVar6)));
+    auVar3 = vminss_avx(ZEXT416((uint)((element->right - element->left) * secondSlice)),
+                        ZEXT416((uint)((float)uVar4 * fVar5 * secondSlice)));
     fVar5 = auVar3._0_4_;
   }
   else {
     fVar5 = (float)bVar1 * fVar5;
-    fVar6 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[1] * 0.003921569;
+    secondSlice = (float)(element->currentAnimationState).field7_0x48.userDataBytes[1] * 0.003921569
+    ;
   }
-  local_38[0]._0_4_ = (param_2->currentAnimationState).red;
-  local_38[0]._4_4_ = (param_2->currentAnimationState).green;
-  local_38[0]._8_4_ = (param_2->currentAnimationState).blue;
-  local_38[0]._12_4_ = param_4;
+  local_38[0]._0_4_ = (element->currentAnimationState).red;
+  local_38[0]._4_4_ = (element->currentAnimationState).green;
+  local_38[0]._8_4_ = (element->currentAnimationState).blue;
+  local_38[0]._12_4_ = alpha;
   LUIElement_UI3SliceHorizontalImageRender_Internal
-            (param_1,param_2,local_38,fVar5,1.0,1.0 - fVar6,fVar6,0.0,param_8);
+            (localClientNum,element,local_38,fVar5,1.0,1.0 - secondSlice,secondSlice,0.0,luaVM);
   return;
 }
 
@@ -1582,40 +1582,40 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_Setup3SliceHorizontalI
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_Setup3SliceHorizontalImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_Setup3SliceHorizontalImage(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->renderFunction = LUIElement_UI3SliceHorizontalImageRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    dVar3 = lua_tonumber(param_1,2);
+    dVar3 = lua_tonumber(luaVM,2);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar3;
-    dVar3 = lua_tonumber(param_1,3);
+    dVar3 = lua_tonumber(luaVM,3);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar3 * 255.0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1632,19 +1632,19 @@ int __cdecl LUI_LuaCall_LUIElement_Setup3SliceHorizontalImage(lua_State *param_1
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Setup3SliceHorizontal(lua_State *param_1,LUIElement *param_2)
+void __cdecl LUIElement_Setup3SliceHorizontal(lua_State *luaVM,LUIElement *element)
 
 {
   int iVar1;
   double dVar2;
   
-  param_2->renderFunction = LUIElement_UI3SliceHorizontalImageRender;
-  iVar1 = lua_gettop(param_1);
+  element->renderFunction = LUIElement_UI3SliceHorizontalImageRender;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    dVar2 = lua_tonumber(param_1,2);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar2;
-    dVar2 = lua_tonumber(param_1,3);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar2 * 255.0);
+    dVar2 = lua_tonumber(luaVM,2);
+    (element->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar2;
+    dVar2 = lua_tonumber(luaVM,3);
+    (element->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar2 * 255.0);
   }
   return;
 }
@@ -1672,40 +1672,40 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_Setup3SliceHorizontalM
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_Setup3SliceHorizontalMirrorImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_Setup3SliceHorizontalMirrorImage(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->renderFunction = LUIElement_UI3SliceHorizontalMirrorImageRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    dVar3 = lua_tonumber(param_1,2);
+    dVar3 = lua_tonumber(luaVM,2);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar3;
-    dVar3 = lua_tonumber(param_1,3);
+    dVar3 = lua_tonumber(luaVM,3);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar3 * 255.0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1722,19 +1722,19 @@ int __cdecl LUI_LuaCall_LUIElement_Setup3SliceHorizontalMirrorImage(lua_State *p
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Setup3SliceHorizontalMirror(lua_State *param_1,LUIElement *param_2)
+void __cdecl LUIElement_Setup3SliceHorizontalMirror(lua_State *luaVM,LUIElement *element)
 
 {
   int iVar1;
   double dVar2;
   
-  param_2->renderFunction = LUIElement_UI3SliceHorizontalMirrorImageRender;
-  iVar1 = lua_gettop(param_1);
+  element->renderFunction = LUIElement_UI3SliceHorizontalMirrorImageRender;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    dVar2 = lua_tonumber(param_1,2);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar2;
-    dVar2 = lua_tonumber(param_1,3);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar2 * 255.0);
+    dVar2 = lua_tonumber(luaVM,2);
+    (element->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar2;
+    dVar2 = lua_tonumber(luaVM,3);
+    (element->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar2 * 255.0);
   }
   return;
 }
@@ -1753,8 +1753,8 @@ void __cdecl LUIElement_Setup3SliceHorizontalMirror(lua_State *param_1,LUIElemen
 
 void __cdecl
 LUIElement_UI3SliceVerticalImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   byte bVar1;
@@ -1764,57 +1764,57 @@ LUIElement_UI3SliceVerticalImageRender
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  float vMax;
+  undefined1 auVar8 [64];
   undefined1 auStackY_118 [32];
   vec4_t local_c8;
   vec4_t local_b8 [4];
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_118;
-  fVar8 = 0.33333334;
+  vMax = 0.33333334;
   uVar4 = 0;
   fVar5 = LUI_Render_GetCurrentUnitScale();
-  bVar1 = (param_2->currentAnimationState).field7_0x48.userDataBytes[0];
+  bVar1 = (element->currentAnimationState).field7_0x48.userDataBytes[0];
   if (bVar1 == 0) {
-    pGVar2 = (param_2->field36_0x110).imageData.image;
+    pGVar2 = (element->field36_0x110).imageData.image;
     if (pGVar2 != (GfxImage *)0x0) {
       uVar4 = pGVar2->height;
     }
-    fVar6 = param_2->right;
-    fVar7 = param_2->left;
-    auVar3 = vminss_avx(ZEXT416((uint)((float)uVar4 * fVar5 * fVar8)),
-                        ZEXT416((uint)((fVar6 - fVar7) * fVar8)));
-    auVar9 = ZEXT1664(auVar3);
+    fVar6 = element->right;
+    fVar7 = element->left;
+    auVar3 = vminss_avx(ZEXT416((uint)((float)uVar4 * fVar5 * vMax)),
+                        ZEXT416((uint)((fVar6 - fVar7) * vMax)));
+    auVar8 = ZEXT1664(auVar3);
   }
   else {
-    fVar6 = param_2->right;
-    fVar7 = param_2->left;
-    auVar9 = ZEXT464((uint)((float)bVar1 * fVar5));
-    fVar8 = (float)(param_2->currentAnimationState).field7_0x48.userDataBytes[1] * 0.003921569;
+    fVar6 = element->right;
+    fVar7 = element->left;
+    auVar8 = ZEXT464((uint)((float)bVar1 * fVar5));
+    vMax = (float)(element->currentAnimationState).field7_0x48.userDataBytes[1] * 0.003921569;
   }
-  local_c8.v[0] = (param_2->currentAnimationState).red;
-  local_c8.v[1] = (param_2->currentAnimationState).green;
-  local_c8.v[2] = (param_2->currentAnimationState).blue;
-  local_c8.v[3] = param_4;
-  LUI_CoD_GenerateQuadVerts(fVar7,param_2->top,fVar6,param_2->top + auVar9._0_4_,&local_b8);
+  local_c8.v[0] = (element->currentAnimationState).red;
+  local_c8.v[1] = (element->currentAnimationState).green;
+  local_c8.v[2] = (element->currentAnimationState).blue;
+  local_c8.v[3] = alpha;
+  LUI_CoD_GenerateQuadVerts(fVar7,element->top,fVar6,element->top + auVar8._0_4_,&local_b8);
   fVar6 = 1.0;
   fVar7 = 0.0;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,0.0,0.0,1.0,fVar8,&local_c8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_b8,0.0,0.0,1.0,vMax,&local_c8,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,auVar9._0_4_ + param_2->top,param_2->right,param_2->bottom - auVar9._0_4_
+            (element->left,auVar8._0_4_ + element->top,element->right,element->bottom - auVar8._0_4_
              ,&local_b8);
-  fVar5 = fVar6 - fVar8;
+  fVar5 = fVar6 - vMax;
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,fVar7,fVar8,fVar6,fVar5,&local_c8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_b8,fVar7,vMax,fVar6,fVar5,&local_c8,
+             (element->field36_0x110).imageData.image);
   LUI_CoD_GenerateQuadVerts
-            (param_2->left,param_2->bottom - auVar9._0_4_,param_2->right,param_2->bottom,&local_b8);
+            (element->left,element->bottom - auVar8._0_4_,element->right,element->bottom,&local_b8);
   LUI_Render_DrawImage
-            (param_1,param_2,param_8,&local_b8,fVar7,fVar5,fVar6,fVar6,&local_c8,
-             (param_2->field36_0x110).imageData.image);
+            (localClientNum,element,luaVM,&local_b8,fVar7,fVar5,fVar6,fVar6,&local_c8,
+             (element->field36_0x110).imageData.image);
   return;
 }
 
@@ -1841,40 +1841,40 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_Setup3SliceVerticalIma
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_Setup3SliceVerticalImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_Setup3SliceVerticalImage(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
-    iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(luaVM);
     if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->renderFunction = LUIElement_UI3SliceVerticalImageRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    dVar3 = lua_tonumber(param_1,2);
+    dVar3 = lua_tonumber(luaVM,2);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar3;
-    dVar3 = lua_tonumber(param_1,3);
+    dVar3 = lua_tonumber(luaVM,3);
     (pLVar2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar3 * 255.0);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1891,19 +1891,19 @@ int __cdecl LUI_LuaCall_LUIElement_Setup3SliceVerticalImage(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-void __cdecl LUIElement_Setup3SliceVertical(lua_State *param_1,LUIElement *param_2)
+void __cdecl LUIElement_Setup3SliceVertical(lua_State *luaVM,LUIElement *element)
 
 {
   int iVar1;
   double dVar2;
   
-  param_2->renderFunction = LUIElement_UI3SliceVerticalImageRender;
-  iVar1 = lua_gettop(param_1);
+  element->renderFunction = LUIElement_UI3SliceVerticalImageRender;
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    dVar2 = lua_tonumber(param_1,2);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar2;
-    dVar2 = lua_tonumber(param_1,3);
-    (param_2->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar2 * 255.0);
+    dVar2 = lua_tonumber(luaVM,2);
+    (element->currentAnimationState).field7_0x48.userDataBytes[0] = (uchar)(int)dVar2;
+    dVar2 = lua_tonumber(luaVM,3);
+    (element->currentAnimationState).field7_0x48.userDataBytes[1] = (uchar)(int)(dVar2 * 255.0);
   }
   return;
 }
@@ -1936,13 +1936,14 @@ void __cdecl LUIElement_Setup3SliceVertical(lua_State *param_1,LUIElement *param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-PlayerHandIndex __cdecl LUI_GetPlayerHandIndexToUseForWidget(LocalClientNum_t param_1,bool param_2)
+PlayerHandIndex __cdecl
+LUI_GetPlayerHandIndexToUseForWidget(LocalClientNum_t localClientNum,bool useLeftHandIfAkimbo)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (param_2) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (useLeftHandIfAkimbo) {
     return (pcVar1->predictedPlayerState).weapCommon.lastWeaponHand;
   }
   return WEAPON_HAND_DEFAULT;
@@ -1982,36 +1983,36 @@ PlayerHandIndex __cdecl LUI_GetPlayerHandIndexToUseForWidget(LocalClientNum_t pa
 
 bool __cdecl
 LUI_GetViewModelBoneTransformData
-          (LocalClientNum_t param_1,PlayerHandIndex param_2,scr_string_t param_3,
-          tmat33_t<vec3_t> *param_4,dvec3_t *param_5)
+          (LocalClientNum_t localClientNum,PlayerHandIndex handIndex,scr_string_t tagName,
+          tmat33_t<vec3_t> *outLocalAxis,dvec3_t *outWorldPosition)
 
 {
-  DObj *pDVar1;
-  bool bVar2;
-  cg_t *pcVar3;
-  Weapon *pWVar4;
-  DObjAnimMat *pDVar5;
+  DObj *obj;
+  bool bVar1;
+  cg_t *pcVar2;
+  Weapon *pWVar3;
+  DObjAnimMat *mat;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar4 = BG_GetCurrentWeaponForPlayer
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                      &pcVar3->predictedPlayerState);
-  if (pWVar4->weaponIdx != 0) {
-    if (WEAPON_HAND_LEFT < param_2) {
+  pWVar3 = BG_GetCurrentWeaponForPlayer
+                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                      &pcVar2->predictedPlayerState);
+  if (pWVar3->weaponIdx != 0) {
+    if (WEAPON_HAND_LEFT < handIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b0,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    pDVar1 = pcVar3->m_weaponHand[(int)param_2].viewModelDObj;
-    if ((pDVar1 != (DObj *)0x0) && (bVar2 = DObjVerifyNumBones(pDVar1), bVar2)) {
-      if (&pcVar3->viewModelPose == (cpose_t *)0x0) {
+    obj = pcVar2->m_weaponHand[(int)handIndex].viewModelDObj;
+    if ((obj != (DObj *)0x0) && (bVar1 = DObjVerifyNumBones(obj), bVar1)) {
+      if (&pcVar2->viewModelPose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x96,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
@@ -2021,15 +2022,15 @@ LUI_GetViewModelBoneTransformData
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h",0x97,
                            ASSERT_TYPE_ASSERT,"(g_activeRefDef)","%s");
       }
-      pDVar5 = CG_DObjGetLocalTagMatrix(&pcVar3->viewModelPose,pDVar1,param_3);
-      if (pDVar5 != (DObjAnimMat *)0x0) {
-        LocalConvertQuatToMat(pDVar5,param_4);
-        (param_5->_s_0).x = (double)(g_activeRefDef->viewOffset).v[0] + (double)(pDVar5->trans).v[0]
-        ;
-        (param_5->_s_0).y = (double)(g_activeRefDef->viewOffset).v[1] + (double)(pDVar5->trans).v[1]
-        ;
-        (param_5->_s_0).z = (double)(g_activeRefDef->viewOffset).v[2] + (double)(pDVar5->trans).v[2]
-        ;
+      mat = CG_DObjGetLocalTagMatrix(&pcVar2->viewModelPose,obj,tagName);
+      if (mat != (DObjAnimMat *)0x0) {
+        LocalConvertQuatToMat(mat,outLocalAxis);
+        (outWorldPosition->_s_0).x =
+             (double)(g_activeRefDef->viewOffset).v[0] + (double)(mat->trans).v[0];
+        (outWorldPosition->_s_0).y =
+             (double)(g_activeRefDef->viewOffset).v[1] + (double)(mat->trans).v[1];
+        (outWorldPosition->_s_0).z =
+             (double)(g_activeRefDef->viewOffset).v[2] + (double)(mat->trans).v[2];
         return true;
       }
     }
@@ -2061,46 +2062,47 @@ LUI_GetViewModelBoneTransformData
 
 bool __cdecl
 LUI_GetEntityTagPositionAndAxis
-          (LocalClientNum_t param_1,int param_2,char *param_3,tmat33_t<vec3_t> *param_4,
-          vec3_t *param_5)
+          (LocalClientNum_t localClientNum,int entityNum,char *tagName,
+          tmat33_t<vec3_t> *outLocalAxis,vec3_t *outWorldPosition)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  centity_t *pcVar4;
-  DObj *pDVar5;
+  scr_string_t tagName_00;
+  int iVar2;
+  centity_t *pose;
+  DObj *obj;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((clientUIActives[(int)param_1].connectionState != CA_ACTIVE) || (param_2 == 0x7ff)) ||
-     (pcVar4 = CG_GetEntity(param_1,param_2), (pcVar4->flags & 1) == 0)) {
+  if (((clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) || (entityNum == 0x7ff))
+     || (pose = CG_GetEntity(localClientNum,entityNum), (pose->flags & 1) == 0)) {
     return false;
   }
-  bVar1 = CG_Entity_CanUseDObj(param_1,param_2);
+  bVar1 = CG_Entity_CanUseDObj(localClientNum,entityNum);
   if (((bVar1) &&
-      (pDVar5 = Com_GetClientDObj((int)(pcVar4->nextState).number,param_1), pDVar5 != (DObj *)0x0))
-     && (bVar1 = DObjVerifyNumBones(pDVar5), bVar1)) {
-    if ((param_3 != (char *)0x0) && (*param_3 != '\0')) {
-      sVar2 = SL_GetString(param_3,0);
-      iVar3 = CG_DObjGetWorldTagMatrix(&pcVar4->pose,pDVar5,sVar2,param_4,param_5);
-      SL_RemoveRefToString(sVar2);
-      if (iVar3 != 0) {
+      (obj = Com_GetClientDObj((int)(pose->nextState).number,localClientNum), obj != (DObj *)0x0))
+     && (bVar1 = DObjVerifyNumBones(obj), bVar1)) {
+    if ((tagName != (char *)0x0) && (*tagName != '\0')) {
+      tagName_00 = SL_GetString(tagName,0);
+      iVar2 = CG_DObjGetWorldTagMatrix(&pose->pose,obj,tagName_00,outLocalAxis,outWorldPosition);
+      SL_RemoveRefToString(tagName_00);
+      if (iVar2 != 0) {
         return true;
       }
     }
-    iVar3 = CG_DObjGetWorldTagMatrix(&pcVar4->pose,pDVar5,scr_const.tag_origin,param_4,param_5);
-    if (iVar3 != 0) {
+    iVar2 = CG_DObjGetWorldTagMatrix
+                      (&pose->pose,obj,scr_const.tag_origin,outLocalAxis,outWorldPosition);
+    if (iVar2 != 0) {
       return true;
     }
   }
-  CG_GetPoseOrigin(&pcVar4->pose,param_5);
-  MatrixIdentity33(param_4);
+  CG_GetPoseOrigin(&pose->pose,outWorldPosition);
+  MatrixIdentity33(outLocalAxis);
   return true;
 }
 
@@ -2113,21 +2115,23 @@ LUI_GetEntityTagPositionAndAxis
 
 bool __cdecl
 LUI_GetViewModelTransform
-          (LocalClientNum_t param_1,PlayerHandIndex param_2,char *param_3,tmat33_t<vec3_t> *param_4,
-          dvec3_t *param_5)
+          (LocalClientNum_t localClientNum,PlayerHandIndex handIndex,char *tagName,
+          tmat33_t<vec3_t> *outLocalAxis,dvec3_t *outWorldPosition)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
+  scr_string_t tagName_00;
   
-  if ((param_3 == (char *)0x0) || (*param_3 == '\0')) {
+  if ((tagName == (char *)0x0) || (*tagName == '\0')) {
     bVar1 = LUI_GetViewModelBoneTransformData
-                      (param_1,param_2,scr_const.tag_reticle_attach,param_4,param_5);
+                      (localClientNum,handIndex,scr_const.tag_reticle_attach,outLocalAxis,
+                       outWorldPosition);
   }
   else {
-    sVar2 = SL_GetString(param_3,0);
-    bVar1 = LUI_GetViewModelBoneTransformData(param_1,param_2,sVar2,param_4,param_5);
-    SL_RemoveRefToString(sVar2);
+    tagName_00 = SL_GetString(tagName,0);
+    bVar1 = LUI_GetViewModelBoneTransformData
+                      (localClientNum,handIndex,tagName_00,outLocalAxis,outWorldPosition);
+    SL_RemoveRefToString(tagName_00);
   }
   return bVar1 != false;
 }
@@ -2164,8 +2168,8 @@ LUI_GetViewModelTransform
 
 bool __cdecl
 LUI_GetViewModelReticleTransform
-          (LocalClientNum_t param_1,PlayerHandIndex param_2,char *param_3,bool param_4,
-          tmat33_t<vec3_t> *param_5,dvec3_t *param_6)
+          (LocalClientNum_t localClientNum,PlayerHandIndex handIndex,char *tagName,
+          bool isLockedToTag,tmat33_t<vec3_t> *outLocalAxis,dvec3_t *outWorldPosition)
 
 {
   float fVar1;
@@ -2173,35 +2177,37 @@ LUI_GetViewModelReticleTransform
   float fVar3;
   dvar_t *pdVar4;
   bool bVar5;
-  scr_string_t sVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
-  float fVar10;
+  scr_string_t tagName_00;
+  cg_t *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  float fVar13;
   float fVar14;
-  float fVar15;
   vec3_t local_88 [2];
   undefined8 local_70;
   
   local_70 = 0xfffffffffffffffe;
-  if ((param_3 == (char *)0x0) || (*param_3 == '\0')) {
+  if ((tagName == (char *)0x0) || (*tagName == '\0')) {
     bVar5 = LUI_GetViewModelBoneTransformData
-                      (param_1,param_2,scr_const.tag_reticle_attach,param_5,param_6);
+                      (localClientNum,handIndex,scr_const.tag_reticle_attach,outLocalAxis,
+                       outWorldPosition);
   }
   else {
-    sVar6 = SL_GetString(param_3,0);
-    bVar5 = LUI_GetViewModelBoneTransformData(param_1,param_2,sVar6,param_5,param_6);
-    SL_RemoveRefToString(sVar6);
+    tagName_00 = SL_GetString(tagName,0);
+    bVar5 = LUI_GetViewModelBoneTransformData
+                      (localClientNum,handIndex,tagName_00,outLocalAxis,outWorldPosition);
+    SL_RemoveRefToString(tagName_00);
   }
   pdVar4 = DVARFLT_cg_maxReflexSightDrift;
   if (bVar5 == false) {
     bVar5 = false;
   }
   else {
-    if (!param_4) {
+    if (!isLockedToTag) {
       if (DVARFLT_cg_maxReflexSightDrift == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -2209,39 +2215,47 @@ LUI_GetViewModelReticleTransform
                           );
       }
       Dvar_CheckFrontendServerThread(DVARFLT_cg_maxReflexSightDrift);
-      fVar15 = (pdVar4->current).value;
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      RefdefView_GetOrg(&(pcVar7->refdef).view,local_88);
-      auVar11._8_8_ = 0;
-      auVar11._0_8_ = (param_6->_s_0).x;
-      auVar11 = vcvtpd2ps_avx(auVar11);
-      fVar1 = auVar11._0_4_ - (float)local_88[0]._0_4_;
-      auVar13._8_8_ = 0;
-      auVar13._0_8_ = (param_6->_s_0).y;
-      auVar11 = vcvtpd2ps_avx(auVar13);
-      fVar2 = auVar11._0_4_ - (float)local_88[0]._4_4_;
+      fVar14 = (pdVar4->current).value;
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+      RefdefView_GetOrg(&(pcVar6->refdef).view,local_88);
+      auVar10._8_8_ = 0;
+      auVar10._0_8_ = (outWorldPosition->_s_0).x;
+      auVar10 = vcvtpd2ps_avx(auVar10);
+      fVar1 = auVar10._0_4_ - (float)local_88[0]._0_4_;
       auVar12._8_8_ = 0;
-      auVar12._0_8_ = (param_6->_s_0).z;
-      auVar11 = vcvtpd2ps_avx(auVar12);
-      fVar3 = auVar11._0_4_ - (float)local_88[0]._8_4_;
-      auVar12 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3));
-      auVar11 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-      auVar11 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar11);
-      fVar10 = 1.0 / auVar11._0_4_;
-      fVar14 = -((fVar2 * fVar10 * (param_5->_s_1).row1.v[1] + fVar1 * fVar10 * param_5->m[1].v[0] +
-                 fVar3 * fVar10 * (param_5->_s_1).row1.v[2]) * fVar15);
-      (param_6->_s_0).x = (double)(param_5->m[1].v[0] * fVar14) + (param_6->_s_0).x;
-      (param_6->_s_0).y = (double)(fVar14 * (param_5->_s_1).row1.v[1]) + (param_6->_s_0).y;
-      (param_6->_s_0).z = (double)(fVar14 * (param_5->_s_1).row1.v[2]) + (param_6->_s_0).z;
-      fVar15 = -((fVar2 * fVar10 * (param_5->_s_1).row2.v[1] + fVar1 * fVar10 * param_5->m[2].v[0] +
-                 fVar3 * fVar10 * (param_5->_s_1).row2.v[2]) * fVar15);
-      (param_6->_s_0).x = (double)(param_5->m[2].v[0] * fVar15) + (param_6->_s_0).x;
-      (param_6->_s_0).y = (double)(fVar15 * (param_5->_s_1).row2.v[1]) + (param_6->_s_0).y;
-      (param_6->_s_0).z = (double)(fVar15 * (param_5->_s_1).row2.v[2]) + (param_6->_s_0).z;
-      pvVar9 = local_88;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar9 = 0;
-        pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
+      auVar12._0_8_ = (outWorldPosition->_s_0).y;
+      auVar10 = vcvtpd2ps_avx(auVar12);
+      fVar2 = auVar10._0_4_ - (float)local_88[0]._4_4_;
+      auVar11._8_8_ = 0;
+      auVar11._0_8_ = (outWorldPosition->_s_0).z;
+      auVar10 = vcvtpd2ps_avx(auVar11);
+      fVar3 = auVar10._0_4_ - (float)local_88[0]._8_4_;
+      auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3));
+      auVar10 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+      auVar10 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar10);
+      fVar9 = 1.0 / auVar10._0_4_;
+      fVar13 = -((fVar2 * fVar9 * (outLocalAxis->_s_1).row1.v[1] +
+                  fVar1 * fVar9 * outLocalAxis->m[1].v[0] +
+                 fVar3 * fVar9 * (outLocalAxis->_s_1).row1.v[2]) * fVar14);
+      (outWorldPosition->_s_0).x =
+           (double)(outLocalAxis->m[1].v[0] * fVar13) + (outWorldPosition->_s_0).x;
+      (outWorldPosition->_s_0).y =
+           (double)(fVar13 * (outLocalAxis->_s_1).row1.v[1]) + (outWorldPosition->_s_0).y;
+      (outWorldPosition->_s_0).z =
+           (double)(fVar13 * (outLocalAxis->_s_1).row1.v[2]) + (outWorldPosition->_s_0).z;
+      fVar14 = -((fVar2 * fVar9 * (outLocalAxis->_s_1).row2.v[1] +
+                  fVar1 * fVar9 * outLocalAxis->m[2].v[0] +
+                 fVar3 * fVar9 * (outLocalAxis->_s_1).row2.v[2]) * fVar14);
+      (outWorldPosition->_s_0).x =
+           (double)(outLocalAxis->m[2].v[0] * fVar14) + (outWorldPosition->_s_0).x;
+      (outWorldPosition->_s_0).y =
+           (double)(fVar14 * (outLocalAxis->_s_1).row2.v[1]) + (outWorldPosition->_s_0).y;
+      (outWorldPosition->_s_0).z =
+           (double)(fVar14 * (outLocalAxis->_s_1).row2.v[2]) + (outWorldPosition->_s_0).z;
+      pvVar8 = local_88;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar8 = 0;
+        pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
       }
     }
     bVar5 = true;
@@ -2262,8 +2276,8 @@ LUI_GetViewModelReticleTransform
 
 void __cdecl
 LUI_ComputeWorldOffset
-          (LocalClientNum_t param_1,int param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4,
-          vec3_t *param_5,vec3_t *param_6,vec3_t *param_7)
+          (LocalClientNum_t localClientNum,int entityNum,tmat33_t<vec3_t> *tagTransform,
+          vec3_t *tagOffset,vec3_t *entityOffset,vec3_t *worldOffset,vec3_t *outOffset)
 
 {
   float fVar1;
@@ -2278,82 +2292,82 @@ LUI_ComputeWorldOffset
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == 0x7ff) {
+  if (entityNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x421,
                        ASSERT_TYPE_ASSERT,"(entityNum != ENTITYNUM_NONE)","%s");
   }
   bVar3 = false;
-  *(undefined8 *)param_7 = 0;
-  param_7->v[2] = 0.0;
-  fVar1 = param_4->v[0];
-  if (((fVar1 != 0.0) || (param_4->v[1] != 0.0)) || (param_4->v[2] != 0.0)) {
+  *(undefined8 *)outOffset = 0;
+  outOffset->v[2] = 0.0;
+  fVar1 = tagOffset->v[0];
+  if (((fVar1 != 0.0) || (tagOffset->v[1] != 0.0)) || (tagOffset->v[2] != 0.0)) {
     bVar3 = true;
   }
   fVar7 = 0.0;
   fVar6 = 0.0;
   fVar5 = 0.0;
   if (bVar3) {
-    fVar7 = *(float *)param_3;
-    param_7->v[0] = fVar1 * fVar7;
-    fVar6 = fVar1 * (param_3->_s_1).row0.v[1];
-    param_7->v[1] = fVar6;
-    fVar5 = fVar1 * (param_3->_s_1).row0.v[2];
-    param_7->v[2] = fVar5;
-    fVar2 = param_4->v[1];
-    fVar7 = fVar2 * param_3->m[1].v[0] + fVar1 * fVar7;
-    param_7->v[0] = fVar7;
-    fVar6 = fVar2 * (param_3->_s_1).row1.v[1] + fVar6;
-    param_7->v[1] = fVar6;
-    fVar5 = fVar2 * (param_3->_s_1).row1.v[2] + fVar5;
-    param_7->v[2] = fVar5;
-    fVar1 = param_4->v[2];
-    fVar7 = fVar1 * param_3->m[2].v[0] + fVar7;
-    param_7->v[0] = fVar7;
-    fVar6 = fVar1 * (param_3->_s_1).row2.v[1] + fVar6;
-    param_7->v[1] = fVar6;
-    fVar5 = fVar1 * (param_3->_s_1).row2.v[2] + fVar5;
-    param_7->v[2] = fVar5;
+    fVar7 = *(float *)tagTransform;
+    outOffset->v[0] = fVar1 * fVar7;
+    fVar6 = fVar1 * (tagTransform->_s_1).row0.v[1];
+    outOffset->v[1] = fVar6;
+    fVar5 = fVar1 * (tagTransform->_s_1).row0.v[2];
+    outOffset->v[2] = fVar5;
+    fVar2 = tagOffset->v[1];
+    fVar7 = fVar2 * tagTransform->m[1].v[0] + fVar1 * fVar7;
+    outOffset->v[0] = fVar7;
+    fVar6 = fVar2 * (tagTransform->_s_1).row1.v[1] + fVar6;
+    outOffset->v[1] = fVar6;
+    fVar5 = fVar2 * (tagTransform->_s_1).row1.v[2] + fVar5;
+    outOffset->v[2] = fVar5;
+    fVar1 = tagOffset->v[2];
+    fVar7 = fVar1 * tagTransform->m[2].v[0] + fVar7;
+    outOffset->v[0] = fVar7;
+    fVar6 = fVar1 * (tagTransform->_s_1).row2.v[1] + fVar6;
+    outOffset->v[1] = fVar6;
+    fVar5 = fVar1 * (tagTransform->_s_1).row2.v[2] + fVar5;
+    outOffset->v[2] = fVar5;
   }
-  if (((param_5->v[0] == 0.0) && (param_5->v[1] == 0.0)) && (param_5->v[2] == 0.0)) {
+  if (((entityOffset->v[0] == 0.0) && (entityOffset->v[1] == 0.0)) && (entityOffset->v[2] == 0.0)) {
     bVar3 = false;
   }
   else {
     bVar3 = true;
   }
   if (bVar3) {
-    pcVar4 = CG_GetEntity(param_1,param_2);
+    pcVar4 = CG_GetEntity(localClientNum,entityNum);
     if ((pcVar4->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x431,
                          ASSERT_TYPE_ASSERT,"(CENextValid( entity ))","%s");
     }
     AnglesToAxis(&(pcVar4->pose).angles,&local_78);
-    fVar1 = param_5->v[0];
-    fVar7 = fVar1 * (float)local_78._0_4_ + param_7->v[0];
-    fVar5 = fVar1 * (float)local_78._8_4_ + param_7->v[2];
-    fVar6 = fVar1 * (float)local_78._4_4_ + param_7->v[1];
-    param_7->v[1] = fVar6;
-    param_7->v[2] = fVar5;
-    param_7->v[0] = fVar7;
-    fVar1 = param_5->v[1];
+    fVar1 = entityOffset->v[0];
+    fVar7 = fVar1 * (float)local_78._0_4_ + outOffset->v[0];
+    fVar5 = fVar1 * (float)local_78._8_4_ + outOffset->v[2];
+    fVar6 = fVar1 * (float)local_78._4_4_ + outOffset->v[1];
+    outOffset->v[1] = fVar6;
+    outOffset->v[2] = fVar5;
+    outOffset->v[0] = fVar7;
+    fVar1 = entityOffset->v[1];
     fVar7 = fVar1 * (float)local_78._12_4_ + fVar7;
     fVar5 = fVar1 * (float)local_78._20_4_ + fVar5;
     fVar6 = fVar1 * (float)local_78._16_4_ + fVar6;
-    param_7->v[1] = fVar6;
-    param_7->v[2] = fVar5;
-    param_7->v[0] = fVar7;
-    fVar1 = param_5->v[2];
+    outOffset->v[1] = fVar6;
+    outOffset->v[2] = fVar5;
+    outOffset->v[0] = fVar7;
+    fVar1 = entityOffset->v[2];
     fVar7 = fVar1 * (float)local_78._24_4_ + fVar7;
     fVar5 = fVar1 * (float)local_78._32_4_ + fVar5;
     fVar6 = fVar1 * (float)local_78._28_4_ + fVar6;
-    param_7->v[2] = fVar5;
-    param_7->v[0] = fVar7;
-    param_7->v[1] = fVar6;
+    outOffset->v[2] = fVar5;
+    outOffset->v[0] = fVar7;
+    outOffset->v[1] = fVar6;
   }
-  param_7->v[0] = fVar7 + param_6->v[0];
-  param_7->v[1] = fVar6 + param_6->v[1];
-  param_7->v[2] = fVar5 + param_6->v[2];
+  outOffset->v[0] = fVar7 + worldOffset->v[0];
+  outOffset->v[1] = fVar6 + worldOffset->v[1];
+  outOffset->v[2] = fVar5 + worldOffset->v[2];
   return;
 }
 
@@ -2389,8 +2403,8 @@ LUI_ComputeWorldOffset
 
 void __cdecl
 LUIElement_DirectionalImageRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
@@ -2404,10 +2418,10 @@ LUIElement_DirectionalImageRender
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar3->nextSnap != (snapshot_t *)0x0) {
     fVar5 = pcVar3->compassNorthYaw - (pcVar3->refdefViewAngles).v[1];
-    fVar6 = (param_2->currentAnimationState).field7_0x48.userData;
+    fVar6 = (element->currentAnimationState).field7_0x48.userData;
     AnglesToAxis(&pcVar3->refdefViewAngles,&local_98);
     if ((float)local_98._32_4_ < 0.0) {
       fVar5 = fVar5 * 0.0027777778 + 0.5;
@@ -2416,23 +2430,23 @@ LUIElement_DirectionalImageRender
     }
     fVar4 = fVar5 * 0.0027777778 - fVar6 * 0.5;
     fVar6 = fVar6 * 0.5 + fVar5 * 0.0027777778;
-    bVar2 = LUIElement_IsImageLike(param_2);
+    bVar2 = LUIElement_IsImageLike(element);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x451,
                          ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
     }
-    (param_2->field36_0x110).imageData.uMin = fVar4;
-    (param_2->field36_0x110).imageData.uMax = fVar6;
-    bVar2 = LUIElement_IsImageLike(param_2);
+    (element->field36_0x110).imageData.uMin = fVar4;
+    (element->field36_0x110).imageData.uMax = fVar6;
+    bVar2 = LUIElement_IsImageLike(element);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x455,
                          ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
     }
     LUI_Render_ImageFill
-              (param_1,param_2,param_5,param_6,param_7,param_4,
-               (param_2->field36_0x110).imageData.image,param_8);
+              (localClientNum,element,red,green,blue,alpha,(element->field36_0x110).imageData.image,
+               luaVM);
   }
   return;
 }
@@ -2460,38 +2474,38 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupDirectionalImage_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupDirectionalImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupDirectionalImage(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  float fVar3;
+  LUIElement *element;
+  float fVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
-              LUI_LUIElement_SetupUIBaseImage(pLVar2,LUIElement_DirectionalImageRender);
-              fVar3 = lui_tonumber32(param_1,2);
-              (pLVar2->currentAnimationState).field7_0x48.userData = fVar3;
+              element = LUI_ToElement(luaVM,1);
+              element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+              LUI_LUIElement_SetupUIBaseImage(element,LUIElement_DirectionalImageRender);
+              fVar2 = lui_tonumber32(luaVM,2);
+              (element->currentAnimationState).field7_0x48.userData = fVar2;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2500,7 +2514,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupDirectionalImage(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetupDirectionalImage( <stretch> )");
+  luaL_error(luaVM,"USAGE: element:SetupDirectionalImage( <stretch> )");
 }
 
 
@@ -2517,37 +2531,37 @@ int __cdecl LUI_LuaCall_LUIElement_SetupDirectionalImage(lua_State *param_1)
 
 void __cdecl
 LUIElement_IconImage_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
-  char *pcVar2;
-  GfxImage *pGVar3;
+  char *directive;
+  GfxImage *pGVar2;
   undefined1 auStackY_b8 [32];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pcVar2 = SEH_StringEd_GetString(*(char **)param_2->customElementData);
-  bVar1 = FontIcons_GetIconNameForDirective(param_1,pcVar2,0x40,local_78);
+  directive = SEH_StringEd_GetString(*(char **)element->customElementData);
+  bVar1 = FontIcons_GetIconNameForDirective(localClientNum,directive,0x40,local_78);
   if (bVar1) {
-    pGVar3 = Image_Register(local_78,IMAGE_TRACK_UI);
-    (param_2->field36_0x110).imageData.image = pGVar3;
-    bVar1 = LUIElement_IsImageLike(param_2);
+    pGVar2 = Image_Register(local_78,IMAGE_TRACK_UI);
+    (element->field36_0x110).imageData.image = pGVar2;
+    bVar1 = LUIElement_IsImageLike(element);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x489,
                          ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
     }
     LUI_Render_ImageFill
-              (param_1,param_2,param_5,param_6,param_7,param_4,
-               (param_2->field36_0x110).imageData.image,param_8);
+              (localClientNum,element,red,green,blue,alpha,(element->field36_0x110).imageData.image,
+               luaVM);
   }
   return;
 }
@@ -2575,59 +2589,59 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupIconImage__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupIconImage(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupIconImage(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  undefined8 *puVar4;
-  char *pcVar5;
+  LUIElement *element;
+  undefined8 *puVar3;
+  char *pcVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isuserdata(param_1,1);
+          iVar2 = lua_isuserdata(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isstring(param_1,2);
+            iVar2 = lua_isstring(luaVM,2);
             if (iVar2 != 0) {
-              pLVar3 = LUI_ToElement(param_1,1);
-              bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+              element = LUI_ToElement(luaVM,1);
+              bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
               if (!bVar1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h"
                                    ,0x30,ASSERT_TYPE_ASSERT,
                                    "(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
               }
-              LUI_PutElementOnTopOfStack(pLVar3,param_1);
-              puVar4 = lua_newuserdata(param_1,8);
-              lua_setfield(param_1,-2,"_customElementData");
-              lua_settop(param_1,-2);
-              if (pLVar3->customElementData != (void *)0x0) {
+              LUI_PutElementOnTopOfStack(element,luaVM);
+              puVar3 = lua_newuserdata(luaVM,8);
+              lua_setfield(luaVM,-2,"_customElementData");
+              lua_settop(luaVM,-2);
+              if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h"
                                    ,0x36,ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s"
                                   );
               }
-              pLVar3->customElementData = puVar4;
-              *puVar4 = 0;
-              pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
-              pcVar5 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-              *puVar4 = pcVar5;
-              LUI_LUIElement_SetupUIBaseImage(pLVar3,LUIElement_IconImage_Render);
+              element->customElementData = puVar3;
+              *puVar3 = 0;
+              element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+              pcVar4 = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+              *puVar3 = pcVar4;
+              LUI_LUIElement_SetupUIBaseImage(element,LUIElement_IconImage_Render);
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2636,7 +2650,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupIconImage(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetupIconImage( <iconString> )");
+  luaL_error(luaVM,"USAGE: element:SetupIconImage( <iconString> )");
 }
 
 
@@ -2652,30 +2666,30 @@ int __cdecl LUI_LuaCall_LUIElement_SetupIconImage(lua_State *param_1)
 
 void __cdecl
 LUIElement_WorldBlurLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
   dvar_t *pdVar2;
-  LUIElement *pLVar3;
-  LUIRootData *pLVar4;
+  LUIElement *root;
+  LUIRootData *pLVar3;
   
-  pLVar3 = LUI_CoD_GetCurrentRoot(param_5);
-  if (pLVar3 == (LUIElement *)0x0) {
+  root = LUI_CoD_GetCurrentRoot(luaVM);
+  if (root == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,"(root)","%s");
   }
-  pLVar4 = LUI_GetRootData(pLVar3);
-  if (pLVar4 == (LUIRootData *)0x0) {
+  pLVar3 = LUI_GetRootData(root);
+  if (pLVar3 == (LUIRootData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(rootData)","%s");
   }
-  auVar1 = vmaxss_avx(ZEXT416((uint)(param_2->currentAnimationState).field7_0x48.userDataInt),
-                      ZEXT416((uint)pLVar4->worldBlurRadius));
-  pLVar4->worldBlurRadius = auVar1._0_4_;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(element->currentAnimationState).field7_0x48.userDataInt),
+                      ZEXT416((uint)pLVar3->worldBlurRadius));
+  pLVar3->worldBlurRadius = auVar1._0_4_;
   pdVar2 = DVARBOOL_lui_world_blur_fullscreen_layout_safety;
   if (DVARBOOL_lui_world_blur_fullscreen_layout_safety == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2684,10 +2698,10 @@ LUIElement_WorldBlurLayout
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_lui_world_blur_fullscreen_layout_safety);
   if ((pdVar2->current).enabled == false) {
-    LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+    LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
   }
   else {
-    LUIElement_ScaleFullscreenStretchAnchorToRoot(param_1,param_2,param_3,param_4,param_5);
+    LUIElement_ScaleFullscreenStretchAnchorToRoot(localClientNum,element,unitScale,deltaTime,luaVM);
   }
   return;
 }
@@ -2715,20 +2729,20 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupWorldBlur__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupWorldBlur(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupWorldBlur(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_WorldBlurLayout;
   pLVar2->usageFlags = pLVar2->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2747,27 +2761,27 @@ int __cdecl LUI_LuaCall_LUIElement_setupWorldBlur(lua_State *param_1)
 
 void __cdecl
 LUIElement_ScaleFullscreenLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   bool bVar1;
   LUIElement *pLVar2;
   
-  pLVar2 = LUI_CoD_GetCurrentRoot(param_5);
-  (param_2->currentAnimationState).position.x.global[0] =
+  pLVar2 = LUI_CoD_GetCurrentRoot(luaVM);
+  (element->currentAnimationState).position.x.global[0] =
        (pLVar2->currentAnimationState).position.x.global[0];
-  (param_2->currentAnimationState).position.x.global[1] =
+  (element->currentAnimationState).position.x.global[1] =
        (pLVar2->currentAnimationState).position.x.global[1];
-  (param_2->currentAnimationState).position.y.global[0] =
+  (element->currentAnimationState).position.y.global[0] =
        (pLVar2->currentAnimationState).position.y.global[0];
-  (param_2->currentAnimationState).position.y.global[1] =
+  (element->currentAnimationState).position.y.global[1] =
        (pLVar2->currentAnimationState).position.y.global[1];
-  LUIElement_SetDimensions(param_2,param_3);
-  param_2->layoutDeeplyCached = param_2->canCacheLayout;
-  bVar1 = LUIElement_LayoutChildren(param_1,param_2->firstChild,param_3,param_4,param_5);
-  param_2->layoutDeeplyCached = (bool)(param_2->layoutDeeplyCached & bVar1);
-  param_2->layoutCached = param_2->canCacheLayout;
+  LUIElement_SetDimensions(element,unitScale);
+  element->layoutDeeplyCached = element->canCacheLayout;
+  bVar1 = LUIElement_LayoutChildren(localClientNum,element->firstChild,unitScale,deltaTime,luaVM);
+  element->layoutDeeplyCached = (bool)(element->layoutDeeplyCached & bVar1);
+  element->layoutCached = element->canCacheLayout;
   return;
 }
 
@@ -2794,19 +2808,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupScaleFullscreen__
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupScaleFullscreen(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupScaleFullscreen(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_ScaleFullscreenLayout;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2825,46 +2839,46 @@ int __cdecl LUI_LuaCall_LUIElement_setupScaleFullscreen(lua_State *param_1)
 
 void __cdecl
 LUIElement_ScaleFullscreenStretchAnchorToRoot
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   bool bVar1;
   LUIElement *pLVar2;
   float fVar3;
   
-  pLVar2 = LUI_CoD_GetCurrentRoot(param_5);
+  pLVar2 = LUI_CoD_GetCurrentRoot(luaVM);
   fVar3 = 0.0;
-  if (((param_2->currentAnimationState).position.x.anchors[0] == 0.0) &&
-     ((param_2->currentAnimationState).position.x.anchors[1] == 0.0)) {
-    (param_2->currentAnimationState).position.x.global[0] =
+  if (((element->currentAnimationState).position.x.anchors[0] == 0.0) &&
+     ((element->currentAnimationState).position.x.anchors[1] == 0.0)) {
+    (element->currentAnimationState).position.x.global[0] =
          (pLVar2->currentAnimationState).position.x.global[0];
-    (param_2->currentAnimationState).position.x.global[1] =
+    (element->currentAnimationState).position.x.global[1] =
          (pLVar2->currentAnimationState).position.x.global[1];
   }
   else {
     fVar3 = 0.0;
     LUI_CalculateGlobalPosition
-              ((LUIElementAxisPosition *)param_2->parent,(LUIElementAxisPosition *)param_2);
+              ((LUIElementAxisPosition *)element->parent,(LUIElementAxisPosition *)element);
   }
-  if ((fVar3 == (param_2->currentAnimationState).position.y.anchors[0]) &&
-     (fVar3 == (param_2->currentAnimationState).position.y.anchors[1])) {
-    (param_2->currentAnimationState).position.y.global[0] =
+  if ((fVar3 == (element->currentAnimationState).position.y.anchors[0]) &&
+     (fVar3 == (element->currentAnimationState).position.y.anchors[1])) {
+    (element->currentAnimationState).position.y.global[0] =
          (pLVar2->currentAnimationState).position.y.global[0];
-    (param_2->currentAnimationState).position.y.global[1] =
+    (element->currentAnimationState).position.y.global[1] =
          (pLVar2->currentAnimationState).position.y.global[1];
   }
   else {
     LUI_CalculateGlobalPosition
-              (&(param_2->parent->currentAnimationState).position.y,
-               &(param_2->currentAnimationState).position.y);
+              (&(element->parent->currentAnimationState).position.y,
+               &(element->currentAnimationState).position.y);
   }
-  LUIElement_SetDimensions(param_2,param_3);
-  param_2->layoutDeeplyCached = param_2->canCacheLayout;
-  bVar1 = LUIElement_LayoutChildren(param_1,param_2->firstChild,param_3,param_4,param_5);
-  param_2->layoutCached = param_2->canCacheLayout;
-  param_2->layoutDeeplyCached =
-       (bool)(~(byte)(param_2->usageFlags >> 1) & bVar1 & param_2->layoutDeeplyCached);
+  LUIElement_SetDimensions(element,unitScale);
+  element->layoutDeeplyCached = element->canCacheLayout;
+  bVar1 = LUIElement_LayoutChildren(localClientNum,element->firstChild,unitScale,deltaTime,luaVM);
+  element->layoutCached = element->canCacheLayout;
+  element->layoutDeeplyCached =
+       (bool)(~(byte)(element->usageFlags >> 1) & bVar1 & element->layoutDeeplyCached);
   return;
 }
 
@@ -2891,19 +2905,19 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_scaleStretchAnchorToRo
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_scaleStretchAnchorToRoot(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_scaleStretchAnchorToRoot(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_ScaleFullscreenStretchAnchorToRoot;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2922,8 +2936,8 @@ int __cdecl LUI_LuaCall_LUIElement_scaleStretchAnchorToRoot(lua_State *param_1)
 
 void __cdecl
 LUIElement_ScreenshotRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   return;
@@ -2939,12 +2953,12 @@ LUIElement_ScreenshotRender
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupScreenshotViewer(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupScreenshotViewer(lua_State *luaVM)
 
 {
   LUIElement *pLVar1;
   
-  pLVar1 = LUI_ToElement(param_1,1);
+  pLVar1 = LUI_ToElement(luaVM,1);
   pLVar1->renderFunction = LUIElement_ScreenshotRender;
   return 0;
 }
@@ -2964,8 +2978,8 @@ int __cdecl LUI_LuaCall_LUIElement_SetupScreenshotViewer(lua_State *param_1)
 
 void __cdecl
 LUIElement_UICountdownLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   int *piVar1;
@@ -2974,123 +2988,125 @@ LUIElement_UICountdownLayout
   int iVar4;
   int iVar5;
   int iVar6;
-  LUICountdownCustomFormatType LVar7;
+  LUICountdownCustomFormatType customFormatType;
+  long64 lVar7;
   long64 lVar8;
-  long64 lVar9;
-  char *pcVar10;
-  LUIElement *pLVar11;
-  uint uVar12;
-  char *pcVar13;
+  char *pcVar9;
+  LUIElement *element_00;
+  uint durationInMS;
+  char *eventName;
   undefined1 in_register_00001284 [60];
-  float fVar14;
-  undefined1 auVar15 [64];
+  float unitScale_00;
+  undefined1 auVar10 [64];
   undefined1 auStackY_4c8 [32];
   long64 local_478;
   undefined4 local_470;
   char local_468 [1024];
   ulonglong local_68;
   
-  auVar15._4_60_ = in_register_00001284;
-  auVar15._0_4_ = param_3;
+  auVar10._4_60_ = in_register_00001284;
+  auVar10._0_4_ = unitScale;
   local_68 = __security_cookie ^ (ulonglong)auStackY_4c8;
-  auVar15 = ZEXT1664(auVar15._0_16_);
-  if (param_2->customElementData == (void *)0x0) {
+  auVar10 = ZEXT1664(auVar10._0_16_);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  piVar1 = param_2->customElementData;
-  bVar2 = LUI_ElementHasWeakTableEntry(param_2,param_5);
+  piVar1 = element->customElementData;
+  bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x545,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_5);
-  lua_getfield(param_5,-1,"m_frozen");
-  iVar3 = lua_toboolean(param_5,-1);
-  lua_settop(param_5,-2);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"m_frozen");
+  iVar3 = lua_toboolean(luaVM,-1);
+  lua_settop(luaVM,-2);
   iVar6 = 0;
   if (iVar3 != 0) {
-    lua_getfield(param_5,-1,"m_timeWhenFrozen");
-    iVar4 = lua_type(param_5,-1);
+    lua_getfield(luaVM,-1,"m_timeWhenFrozen");
+    iVar4 = lua_type(luaVM,-1);
     iVar6 = 0;
-    if ((iVar4 != 0) && (iVar4 = lua_isnumber(param_5,-1), iVar4 != 0)) {
-      lVar8 = lua_tointeger(param_5,-1);
-      iVar6 = (int)lVar8;
+    if ((iVar4 != 0) && (iVar4 = lua_isnumber(luaVM,-1), iVar4 != 0)) {
+      lVar7 = lua_tointeger(luaVM,-1);
+      iVar6 = (int)lVar7;
     }
-    lua_settop(param_5,-2);
+    lua_settop(luaVM,-2);
   }
-  lua_getfield(param_5,-1,"m_useLocalizedCountdownFormat");
-  iVar4 = lua_toboolean(param_5,-1);
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"m_timeToStart1SecEvents");
-  local_478 = lua_tointeger(param_5,-1);
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"m_customEventThreshold");
-  lVar8 = lua_tointeger(param_5,-1);
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"m_customFormatType");
-  lVar9 = lua_tointeger(param_5,-1);
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"m_customFormat");
-  pcVar10 = lua_tolstring(param_5,-1,(ulong64 *)0x0);
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"m_endTimeWasSet");
-  iVar5 = lua_toboolean(param_5,-1);
-  lua_settop(param_5,-2);
-  lua_pushboolean(param_5,0);
-  lua_setfield(param_5,-2,"m_endTimeWasSet");
-  lua_settop(param_5,-2);
-  fVar14 = auVar15._0_4_;
-  if ((param_2->firstChild == (LUIElement *)0x0) || ((iVar3 != 0 && (iVar5 == 0))))
+  lua_getfield(luaVM,-1,"m_useLocalizedCountdownFormat");
+  iVar4 = lua_toboolean(luaVM,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"m_timeToStart1SecEvents");
+  local_478 = lua_tointeger(luaVM,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"m_customEventThreshold");
+  lVar7 = lua_tointeger(luaVM,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"m_customFormatType");
+  lVar8 = lua_tointeger(luaVM,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"m_customFormat");
+  pcVar9 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"m_endTimeWasSet");
+  iVar5 = lua_toboolean(luaVM,-1);
+  lua_settop(luaVM,-2);
+  lua_pushboolean(luaVM,0);
+  lua_setfield(luaVM,-2,"m_endTimeWasSet");
+  lua_settop(luaVM,-2);
+  unitScale_00 = auVar10._0_4_;
+  if ((element->firstChild == (LUIElement *)0x0) || ((iVar3 != 0 && (iVar5 == 0))))
   goto LAB_1425bc775;
-  iVar3 = (param_2->currentAnimationState).field7_0x48.userDataInt;
+  iVar3 = (element->currentAnimationState).field7_0x48.userDataInt;
   if (iVar3 == 0) {
-    iVar3 = Game_GetGameEndTime(param_1);
+    iVar3 = Game_GetGameEndTime(localClientNum);
   }
   bVar2 = LUI_CoD_InFrontend();
   if (bVar2) {
     iVar6 = Sys_Milliseconds();
   }
   else if (iVar6 == 0) {
-    iVar6 = Game_GetServerTime(param_1);
+    iVar6 = Game_GetServerTime(localClientNum);
   }
-  uVar12 = iVar3 - iVar6;
-  LVar7 = (LUICountdownCustomFormatType)lVar9;
-  if (0 < (int)uVar12) {
-    iVar6 = (int)lVar8;
-    if ((((-1 < iVar6) && (iVar6 <= (param_2->field34_0x104).timeValue)) && ((int)uVar12 <= iVar6))
-       && (bVar2 = LUI_BeginEventWithElement(param_1,param_2,"customThresholdReached",param_5),
-          bVar2)) {
-      LUI_EndEventWithElement(param_5);
+  durationInMS = iVar3 - iVar6;
+  customFormatType = (LUICountdownCustomFormatType)lVar8;
+  if (0 < (int)durationInMS) {
+    iVar6 = (int)lVar7;
+    if ((((-1 < iVar6) && (iVar6 <= (element->field34_0x104).timeValue)) &&
+        ((int)durationInMS <= iVar6)) &&
+       (bVar2 = LUI_BeginEventWithElement(localClientNum,element,"customThresholdReached",luaVM),
+       bVar2)) {
+      LUI_EndEventWithElement(luaVM);
     }
-    iVar6 = (param_2->field34_0x104).timeValue;
-    if ((iVar6 < 30000) || (30000 < (int)uVar12)) {
-      if ((9999 < iVar6) && ((int)uVar12 < 0x2711)) {
-        pcVar13 = "time10sec";
+    iVar6 = (element->field34_0x104).timeValue;
+    if ((iVar6 < 30000) || (30000 < (int)durationInMS)) {
+      if ((9999 < iVar6) && ((int)durationInMS < 0x2711)) {
+        eventName = "time10sec";
         goto LAB_1425bc546;
       }
-      if ((iVar6 < (int)uVar12) &&
-         (bVar2 = LUI_BeginEventWithElement(param_1,param_2,"timeReset",param_5), bVar2)) {
-        LUI_SetTableInt("timeValue",(longlong)(int)uVar12,LUI_luaVM);
+      if ((iVar6 < (int)durationInMS) &&
+         (bVar2 = LUI_BeginEventWithElement(localClientNum,element,"timeReset",luaVM), bVar2)) {
+        LUI_SetTableInt("timeValue",(longlong)(int)durationInMS,LUI_luaVM);
         goto LAB_1425bc5a3;
       }
     }
     else {
-      pcVar13 = "time30sec";
+      eventName = "time30sec";
 LAB_1425bc546:
-      bVar2 = LUI_BeginEventWithElement(param_1,param_2,pcVar13,param_5);
+      bVar2 = LUI_BeginEventWithElement(localClientNum,element,eventName,luaVM);
       if (bVar2) {
 LAB_1425bc5a3:
-        LUI_EndEventWithElement(param_5);
+        LUI_EndEventWithElement(luaVM);
       }
     }
     if (1000 < *piVar1) {
-      if ((((param_2->field34_0x104).timeValue <= (int)local_478) || ((int)local_478 == -1)) &&
-         (bVar2 = LUI_BeginEventWithElement(param_1,param_2,"time1secElapsed",param_5), bVar2)) {
-        LUI_SetTableInt("timeValue",(longlong)(int)uVar12,LUI_luaVM);
-        LUI_EndEventWithElement(param_5);
+      if ((((element->field34_0x104).timeValue <= (int)local_478) || ((int)local_478 == -1)) &&
+         (bVar2 = LUI_BeginEventWithElement(localClientNum,element,"time1secElapsed",luaVM), bVar2))
+      {
+        LUI_SetTableInt("timeValue",(longlong)(int)durationInMS,LUI_luaVM);
+        LUI_EndEventWithElement(luaVM);
       }
       iVar6 = *piVar1;
       while (1000 < iVar6) {
@@ -3098,63 +3114,64 @@ LAB_1425bc5a3:
         iVar6 = *piVar1;
       }
     }
-    LUI_CoD_FormatDuration(uVar12,0x400,local_468,iVar4 != 0,piVar1[1],LVar7,pcVar10);
-    LUI_LUIElement_SetText(param_2->firstChild,local_468,param_5);
-    fVar14 = auVar15._0_4_;
-    (param_2->field34_0x104).timeValue = uVar12;
-    *piVar1 = *piVar1 + param_4;
+    LUI_CoD_FormatDuration
+              (durationInMS,0x400,local_468,iVar4 != 0,piVar1[1],customFormatType,pcVar9);
+    LUI_LUIElement_SetText(element->firstChild,local_468,luaVM);
+    unitScale_00 = auVar10._0_4_;
+    (element->field34_0x104).timeValue = durationInMS;
+    *piVar1 = *piVar1 + deltaTime;
     goto LAB_1425bc775;
   }
-  if (((param_2->field34_0x104).timeValue != 0) &&
-     (bVar2 = LUI_BeginEventWithElement(param_1,param_2,"timeout",param_5), bVar2)) {
-    LUI_EndEventWithElement(param_5);
+  if (((element->field34_0x104).timeValue != 0) &&
+     (bVar2 = LUI_BeginEventWithElement(localClientNum,element,"timeout",luaVM), bVar2)) {
+    LUI_EndEventWithElement(luaVM);
   }
-  fVar14 = auVar15._0_4_;
+  unitScale_00 = auVar10._0_4_;
   if (iVar4 == 0) {
-    pcVar10 = "0:00.0";
-    pLVar11 = param_2->firstChild;
+    pcVar9 = "0:00.0";
+    element_00 = element->firstChild;
     if (piVar1[1] < 1) {
-      pcVar10 = "0:00";
+      pcVar9 = "0:00";
     }
     goto LAB_1425bc75d;
   }
   local_478 = 0;
   local_470 = 0;
-  if (LVar7 == LUI_COUNTDOWN_FORMAT_NONE) {
-    pcVar10 = "LUA_MENU_MP/COUNTDOWN";
+  if (customFormatType == LUI_COUNTDOWN_FORMAT_NONE) {
+    pcVar9 = "LUA_MENU_MP/COUNTDOWN";
 LAB_1425bc6f8:
-    pcVar10 = UI_SafeTranslateString(pcVar10);
-    pcVar10 = UI_ReplaceConversionInts(pcVar10,2,(int *)&local_478);
-    pLVar11 = param_2->firstChild;
+    pcVar9 = UI_SafeTranslateString(pcVar9);
+    pcVar9 = UI_ReplaceConversionInts(pcVar9,2,(int *)&local_478);
+    element_00 = element->firstChild;
     goto LAB_1425bc75d;
   }
-  switch(LVar7) {
+  switch(customFormatType) {
   case LUI_COUNTDOWN_FORMAT_HRMINSEC:
   case LUI_COUNTDOWN_FORMAT_DAYHRMIN:
-    pcVar10 = UI_SafeTranslateString(pcVar10);
-    pcVar10 = UI_ReplaceConversionInts(pcVar10,3,(int *)&local_478);
-    pLVar11 = param_2->firstChild;
+    pcVar9 = UI_SafeTranslateString(pcVar9);
+    pcVar9 = UI_ReplaceConversionInts(pcVar9,3,(int *)&local_478);
+    element_00 = element->firstChild;
     break;
   case LUI_COUNTDOWN_FORMAT_MINSEC:
   case LUI_COUNTDOWN_FORMAT_SECMSEC:
     goto LAB_1425bc6f8;
   case LUI_COUNTDOWN_FORMAT_SEC:
   case LUI_COUNTDOWN_FORMAT_MSEC:
-    pcVar10 = UI_SafeTranslateString(pcVar10);
-    pcVar10 = UI_ReplaceConversionInts(pcVar10,1,(int *)&local_478);
-    pLVar11 = param_2->firstChild;
+    pcVar9 = UI_SafeTranslateString(pcVar9);
+    pcVar9 = UI_ReplaceConversionInts(pcVar9,1,(int *)&local_478);
+    element_00 = element->firstChild;
     break;
   default:
     goto switchD_1425bc6d0_default;
   }
 LAB_1425bc75d:
-  LUI_LUIElement_SetText(pLVar11,pcVar10,param_5);
-  fVar14 = auVar15._0_4_;
+  LUI_LUIElement_SetText(element_00,pcVar9,luaVM);
+  unitScale_00 = auVar10._0_4_;
 switchD_1425bc6d0_default:
-  (param_2->field34_0x104).timeValue = 0;
+  (element->field34_0x104).timeValue = 0;
   *piVar1 = 0;
 LAB_1425bc775:
-  LUIElement_DefaultLayout(param_1,param_2,fVar14,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale_00,deltaTime,luaVM);
   return;
 }
 
@@ -3174,18 +3191,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupUICountdown__(voi
 
 // 1425C0EA0  LUI_LuaCall_LUIElement_setupUICountdown  (lui/lui_customelements.cpp:1564)
 
-int __cdecl LUI_LuaCall_LUIElement_setupUICountdown(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupUICountdown(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_setupUICountdown_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_setupUICountdown_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3203,76 +3220,76 @@ int __cdecl LUI_LuaCall_LUIElement_setupUICountdown(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupUICountdown_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupUICountdown_impl(lua_State *luaVM)
 
 {
   LUIElementUsageFlag LVar1;
   bool bVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUICountdown *pLVar5;
+  LUIElement *element;
+  LUICountdown *pLVar4;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (2 < iVar3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar4->renderFunction = LUIElement_UITextRender;
-  pLVar4->layoutFunction = LUIElement_UICountdownLayout;
-  LVar1 = pLVar4->usageFlags;
-  pLVar4->usageFlags = LVar1 | RUN_LAYOUT_EVERY_FRAME;
+  element = LUI_ToElement(luaVM,1);
+  element->renderFunction = LUIElement_UITextRender;
+  element->layoutFunction = LUIElement_UICountdownLayout;
+  LVar1 = element->usageFlags;
+  element->usageFlags = LVar1 | RUN_LAYOUT_EVERY_FRAME;
   if ((LVar1 & TEXT_LIKE) == NONE) {
-    pLVar4->usageFlags = LVar1 | (TEXT_LIKE|RUN_LAYOUT_EVERY_FRAME);
-    (pLVar4->field36_0x110).imageData.image = (GfxImage *)0x0;
-    *(undefined8 *)((longlong)&pLVar4->field36_0x110 + 8) = 0;
-    *(undefined8 *)((longlong)&pLVar4->field36_0x110 + 0x10) = 0;
-    (pLVar4->field36_0x110).textData.textRef = INVALID_INDEX;
-    (pLVar4->field36_0x110).textData.font = LUI_DefaultFont;
+    element->usageFlags = LVar1 | (TEXT_LIKE|RUN_LAYOUT_EVERY_FRAME);
+    (element->field36_0x110).imageData.image = (GfxImage *)0x0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 8) = 0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 0x10) = 0;
+    (element->field36_0x110).textData.textRef = INVALID_INDEX;
+    (element->field36_0x110).textData.font = LUI_DefaultFont;
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 == 2) {
-    iVar3 = lua_isnumber(param_1,2);
+    iVar3 = lua_isnumber(luaVM,2);
     if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"%s");
+      luaL_error(luaVM,"%s");
     }
-    iVar3 = lui_tointeger32(param_1,2);
+    iVar3 = lui_tointeger32(luaVM,2);
   }
   else {
     iVar3 = 0;
   }
-  (pLVar4->currentAnimationState).field7_0x48.userDataInt = iVar3;
-  (pLVar4->field34_0x104).timeValue = 0;
-  if (pLVar4->customElementData == (void *)0x0) {
-    bVar2 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  (element->currentAnimationState).field7_0x48.userDataInt = iVar3;
+  (element->field34_0x104).timeValue = 0;
+  if (element->customElementData == (void *)0x0) {
+    bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar4,param_1);
-    pLVar5 = lua_newuserdata(param_1,8);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar4->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    pLVar4 = lua_newuserdata(luaVM,8);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar4->customElementData = pLVar5;
+    element->customElementData = pLVar4;
   }
   else {
-    pLVar5 = LUI_LUIElement_RetrieveCustomElementData<LUICountdown>(pLVar4,param_1);
+    pLVar4 = LUI_LUIElement_RetrieveCustomElementData<LUICountdown>(element,luaVM);
   }
-  pLVar5->oneSecondIntervalTrackedTime = 0;
-  pLVar5->showDecimalsAtTime = 0x1e;
+  pLVar4->oneSecondIntervalTrackedTime = 0;
+  pLVar4->showDecimalsAtTime = 0x1e;
   return 0;
 }
 
@@ -3290,8 +3307,8 @@ int __cdecl LUI_LuaCall_LUIElement_setupUICountdown_impl(lua_State *param_1)
 
 void __cdecl
 LUIElement_UILongCountdownLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   bool bVar1;
@@ -3307,20 +3324,20 @@ LUIElement_UILongCountdownLayout
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar5 = (param_2->currentAnimationState).field7_0x48.userDataInt;
-  bVar1 = LUI_ElementHasWeakTableEntry(param_2,param_5);
+  uVar5 = (element->currentAnimationState).field7_0x48.userDataInt;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x64e,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_5);
-  lua_getfield(param_5,-1,"m_useLocalizedCountdownFormat");
-  iVar2 = lua_toboolean(param_5,-1);
-  lua_settop(param_5,-2);
-  lua_getfield(param_5,-1,"m_localizedFormatString");
-  pcVar4 = lua_tolstring(param_5,-1,(ulong64 *)0x0);
-  lua_settop(param_5,-2);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"m_useLocalizedCountdownFormat");
+  iVar2 = lua_toboolean(luaVM,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,-1,"m_localizedFormatString");
+  pcVar4 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+  lua_settop(luaVM,-2);
   if (uVar5 != 0) {
     uVar3 = LiveStorage_GetUTC();
     if (uVar3 < uVar5) {
@@ -3343,8 +3360,8 @@ LUIElement_UILongCountdownLayout
   }
   pcVar4 = "00:00:00";
 LAB_1425bd0c0:
-  LUI_LUIElement_SetText(param_2->firstChild,pcVar4,param_5);
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
+  LUI_LUIElement_SetText(element->firstChild,pcVar4,luaVM);
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
   return;
 }
 
@@ -3372,24 +3389,24 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupUILongCountdown__
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupUILongCountdown(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupUILongCountdown(lua_State *luaVM)
 
 {
   LUIElementUsageFlag LVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (2 < iVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   pLVar3->renderFunction = LUIElement_UITextRender;
   pLVar3->layoutFunction = LUIElement_UILongCountdownLayout;
   LVar1 = pLVar3->usageFlags;
@@ -3403,11 +3420,11 @@ int __cdecl LUI_LuaCall_LUIElement_setupUILongCountdown(lua_State *param_1)
     (pLVar3->field36_0x110).textData.font = LUI_DefaultFont;
   }
   (pLVar3->currentAnimationState).field7_0x48.userData = 0.0;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3419,23 +3436,23 @@ int __cdecl LUI_LuaCall_LUIElement_setupUILongCountdown(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LUIElement_IsCGameInitialized(LocalClientNum_t param_1)
+bool __cdecl LUIElement_IsCGameInitialized(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   connstate_t cVar2;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    cVar2 = CL_GetLocalClientAnyConnectionState(param_1);
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    cVar2 = CL_GetLocalClientAnyConnectionState(localClientNum);
     if (cVar2 == CA_ACTIVE) {
-      bVar1 = CG_IsFullyInitialized(param_1);
+      bVar1 = CG_IsFullyInitialized(localClientNum);
       if (bVar1) {
         return true;
       }
@@ -3449,23 +3466,22 @@ bool __cdecl LUIElement_IsCGameInitialized(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIElement_OwnerdrawRenderImmediate(LUIOwnerDrawRenderData *param_1)
+void __cdecl LUIElement_OwnerdrawRenderImmediate(LUIOwnerDrawRenderData *data)
 
 {
   rectDef_s local_28 [2];
   
-  local_28[0].horzAlign = (param_1->rect).horzAlign;
-  local_28[0].vertAlign = (param_1->rect).vertAlign;
-  local_28[0]._18_2_ = *(undefined2 *)&(param_1->rect).field_0x12;
-  local_28[0].x = (param_1->rect).x;
-  local_28[0].y = (param_1->rect).y;
-  local_28[0].w = (param_1->rect).w;
-  local_28[0].h = (param_1->rect).h;
-  UI_OwnerDraw(param_1->localClientNum,(param_1->rect).x,(param_1->rect).y,(param_1->rect).w,
-               (param_1->rect).h,local_28[0]._16_4_ & 0xff,(uint)(param_1->rect).vertAlign,
-               param_1->textX,param_1->textY,param_1->ownerDraw,0,0,0.0,param_1->font,
-               param_1->fontScale,&param_1->color,param_1->textStyle,local_28,param_1->textAlign,
-               (char *)0x0);
+  local_28[0].horzAlign = (data->rect).horzAlign;
+  local_28[0].vertAlign = (data->rect).vertAlign;
+  local_28[0]._18_2_ = *(undefined2 *)&(data->rect).field_0x12;
+  local_28[0].x = (data->rect).x;
+  local_28[0].y = (data->rect).y;
+  local_28[0].w = (data->rect).w;
+  local_28[0].h = (data->rect).h;
+  UI_OwnerDraw(data->localClientNum,(data->rect).x,(data->rect).y,(data->rect).w,(data->rect).h,
+               local_28[0]._16_4_ & 0xff,(uint)(data->rect).vertAlign,data->textX,data->textY,
+               data->ownerDraw,0,0,0.0,data->font,data->fontScale,&data->color,data->textStyle,
+               local_28,data->textAlign,(char *)0x0);
   return;
 }
 
@@ -3483,8 +3499,8 @@ void __cdecl LUIElement_OwnerdrawRenderImmediate(LUIOwnerDrawRenderData *param_1
 
 void __cdecl
 LUIElement_OwnerdrawRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   char cVar1;
@@ -3506,23 +3522,23 @@ LUIElement_OwnerdrawRender
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_78 = param_1;
+  local_78 = localClientNum;
   bVar3 = Sys_IsRenderThread();
   if ((bVar3) && (iVar4 = R_IsInRemoteScreenUpdate(), iVar4 != 0)) {
     return;
   }
-  bVar3 = LUIElement_IsCGameInitialized(param_1);
+  bVar3 = LUIElement_IsCGameInitialized(localClientNum);
   if ((!bVar3) && (bVar3 = LUI_CoD_InFrontend(), !bVar3)) {
     return;
   }
-  bVar3 = LUIElement_IsTextLike(param_2);
+  bVar3 = LUIElement_IsTextLike(element);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x6cd,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
-  LUIElement_GetCommonParams(param_1,param_2,&local_74,&local_44);
-  cVar1 = (param_2->currentAnimationState).alignment;
+  LUIElement_GetCommonParams(localClientNum,element,&local_74,&local_44);
+  cVar1 = (element->currentAnimationState).alignment;
   if (cVar1 == '\0') {
     local_30 = 0;
   }
@@ -3533,20 +3549,20 @@ LUIElement_OwnerdrawRender
       local_74.y = local_74.h * 0.5 + local_74.y;
     }
   }
-  local_48 = (param_2->bottom - param_2->top) * 0.020833334;
-  if ((param_2->currentAnimationState).field7_0x48.userDataBytes[2] == '\x01') {
-    bVar3 = LUI_ElementHasWeakTableEntry(param_2,param_8);
+  local_48 = (element->bottom - element->top) * 0.020833334;
+  if ((element->currentAnimationState).field7_0x48.userDataBytes[2] == '\x01') {
+    bVar3 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x6e2,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(param_2,param_8);
-    lua_getfield(param_8,-1,"m_ownerDrawTextScale");
-    iVar4 = lua_isnumber(param_8,-1);
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    lua_getfield(luaVM,-1,"m_ownerDrawTextScale");
+    iVar4 = lua_isnumber(luaVM,-1);
     if (iVar4 != 0) {
-      local_48 = lui_tonumber32(param_8,-1);
+      local_48 = lui_tonumber32(luaVM,-1);
       bVar3 = LUI_CoD_UsingSplitscreenUpscaling();
       if (bVar3) {
         local_48 = local_48 * 1.1111112;
@@ -3554,13 +3570,13 @@ LUIElement_OwnerdrawRender
       else {
         local_48 = local_48 * 0.6666667;
       }
-      fVar5 = R_NormalizedTextScale((param_2->field36_0x110).textData.font,1.0);
+      fVar5 = R_NormalizedTextScale((element->field36_0x110).textData.font,1.0);
       local_48 = local_48 / fVar5;
     }
-    lua_settop(param_8,-3);
+    lua_settop(luaVM,-3);
   }
   bVar3 = LUI_CoD_InFrontend();
-  sVar2 = (param_2->currentAnimationState).field7_0x48.userDataShorts[0];
+  sVar2 = (element->currentAnimationState).field7_0x48.userDataShorts[0];
   if ((bVar3) || (sVar2 == 0x16d)) {
     local_60 = 0.0;
     local_5c = 0.0;
@@ -3570,10 +3586,10 @@ LUIElement_OwnerdrawRender
     local_5c = (float)local_74.vertAlign;
   }
   local_58 = (int)sVar2;
-  local_50 = (param_2->field36_0x110).imageData.image;
-  local_34 = (uint)(param_2->currentAnimationState).field7_0x48.userDataBytes[3];
+  local_50 = (element->field36_0x110).imageData.image;
+  local_34 = (uint)(element->currentAnimationState).field7_0x48.userDataBytes[3];
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,LUIElement_OwnerdrawRenderImmediate,&local_78,0x50,8);
+            (localClientNum,LUIElement_OwnerdrawRenderImmediate,&local_78,0x50,8);
   return;
 }
 
@@ -3601,7 +3617,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupOwnerdraw__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupOwnerdraw(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupOwnerdraw(lua_State *luaVM)
 
 {
   uchar uVar1;
@@ -3609,17 +3625,17 @@ int __cdecl LUI_LuaCall_LUIElement_setupOwnerdraw(lua_State *param_1)
   LUIElement *pLVar3;
   float fVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (4 < iVar2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
   pLVar3->renderFunction = LUIElement_OwnerdrawRender;
   if ((pLVar3->usageFlags & TEXT_LIKE) == NONE) {
@@ -3630,32 +3646,32 @@ int __cdecl LUI_LuaCall_LUIElement_setupOwnerdraw(lua_State *param_1)
     (pLVar3->field36_0x110).textData.textRef = INVALID_INDEX;
     (pLVar3->field36_0x110).textData.font = LUI_DefaultFont;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (1 < iVar2) {
-    iVar2 = lua_isnumber(param_1,2);
+    iVar2 = lua_isnumber(luaVM,2);
     if (iVar2 != 0) {
-      iVar2 = lui_tointeger32(param_1,2);
+      iVar2 = lui_tointeger32(luaVM,2);
       (pLVar3->currentAnimationState).field7_0x48._s_0.dataSource = (ushort)iVar2;
     }
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 3) {
 LAB_1425c0548:
     uVar1 = '\0';
   }
   else {
-    iVar2 = lua_isnumber(param_1,3);
+    iVar2 = lua_isnumber(luaVM,3);
     if (iVar2 == 0) goto LAB_1425c0548;
-    lua_pushvalue(param_1,3);
-    lua_setfield(param_1,1,"m_ownerDrawTextScale");
+    lua_pushvalue(luaVM,3);
+    lua_setfield(luaVM,1,"m_ownerDrawTextScale");
     uVar1 = '\x01';
   }
   (pLVar3->currentAnimationState).field7_0x48.userDataBytes[2] = uVar1;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 4) {
-    iVar2 = lua_isnumber(param_1,4);
+    iVar2 = lua_isnumber(luaVM,4);
     if (iVar2 != 0) {
-      fVar4 = lui_tonumber32(param_1,4);
+      fVar4 = lui_tonumber32(luaVM,4);
       uVar1 = (uchar)(int)fVar4;
       goto LAB_1425c057d;
     }
@@ -3663,11 +3679,11 @@ LAB_1425c0548:
   uVar1 = '\0';
 LAB_1425c057d:
   (pLVar3->currentAnimationState).field7_0x48.userDataBytes[3] = uVar1;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3686,8 +3702,8 @@ LAB_1425c057d:
 
 void __cdecl
 LUIElement_UITechyDigitsLayout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   bool bVar1;
@@ -3700,59 +3716,59 @@ LUIElement_UITechyDigitsLayout
   int iVar8;
   int iVar9;
   int iVar10;
-  char *pcVar11;
-  longlong lVar12;
-  float fVar13;
+  char *dest;
+  longlong lVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
   
-  auVar18._4_60_ = in_register_00001284;
-  auVar18._0_4_ = param_3;
-  auVar18 = ZEXT1664(auVar18._0_16_);
-  bVar1 = LUI_ElementHasWeakTableEntry(param_2,param_5);
+  auVar17._4_60_ = in_register_00001284;
+  auVar17._0_4_ = unitScale;
+  auVar17 = ZEXT1664(auVar17._0_16_);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x74e,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_5);
-  lua_getfield(param_5,-1,"digits");
-  iVar2 = lui_tointeger32(param_5,-1);
-  lVar12 = (longlong)iVar2;
-  lua_getfield(param_5,-2,"longWait");
-  iVar3 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-3,"m_shortWait");
-  iVar4 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-4,"m_pulsesDone");
-  iVar5 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-5,"m_pulsesTotal");
-  iVar6 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-6,"m_lastUpdated");
-  iVar7 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-7,"minValue");
-  iVar8 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-8,"maxValue");
-  iVar9 = lui_tointeger32(param_5,-1);
-  lua_getfield(param_5,-9,"m_techyData");
-  iVar10 = lua_isuserdata(param_5,-1);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"digits");
+  iVar2 = lui_tointeger32(luaVM,-1);
+  lVar11 = (longlong)iVar2;
+  lua_getfield(luaVM,-2,"longWait");
+  iVar3 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-3,"m_shortWait");
+  iVar4 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-4,"m_pulsesDone");
+  iVar5 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-5,"m_pulsesTotal");
+  iVar6 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-6,"m_lastUpdated");
+  iVar7 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-7,"minValue");
+  iVar8 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-8,"maxValue");
+  iVar9 = lui_tointeger32(luaVM,-1);
+  lua_getfield(luaVM,-9,"m_techyData");
+  iVar10 = lua_isuserdata(luaVM,-1);
   if (iVar10 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x761,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   }
-  pcVar11 = lua_touserdata(param_5,-1);
-  lua_settop(param_5,-0xb);
-  if (((param_2->currentAnimationState).flags & 0x10) == 0) {
+  dest = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-0xb);
+  if (((element->currentAnimationState).flags & 0x10) == 0) {
     iVar10 = Sys_Milliseconds();
   }
   else {
-    iVar10 = Game_GetServerTime(param_1);
+    iVar10 = Game_GetServerTime(localClientNum);
   }
-  fVar13 = auVar18._0_4_;
+  fVar12 = auVar17._0_4_;
   if ((iVar3 < iVar10 - iVar7) || ((0 < iVar5 && (iVar4 < iVar10 - iVar7)))) {
     if (0xff < iVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3766,7 +3782,7 @@ LUIElement_UITechyDigitsLayout
     }
     if (iVar8 < iVar9) {
       rand();
-      Com_sprintf(pcVar11,0x100,"%s%0*d");
+      Com_sprintf(dest,0x100,"%s%0*d");
     }
     else {
       iVar3 = 9;
@@ -3774,65 +3790,65 @@ LUIElement_UITechyDigitsLayout
         iVar3 = iVar2;
       }
       powf(10.0,(float)(iVar3 + -1));
-      Com_sprintf(pcVar11,0x100,"%s");
+      Com_sprintf(dest,0x100,"%s");
       for (; 0 < iVar2; iVar2 = iVar2 + -9) {
-        if (pcVar11 == (char *)0x0) {
+        if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",
                              0x732,ASSERT_TYPE_ASSERT,"(techyData)","%s");
         }
         rand();
-        Com_sprintf(pcVar11,0x100,"%s%0*d");
+        Com_sprintf(dest,0x100,"%s%0*d");
       }
-      pcVar11[lVar12 + 1] = '\0';
+      dest[lVar11 + 1] = '\0';
     }
-    bVar1 = LUI_ElementHasWeakTableEntry(param_2,param_5);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x78f,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(param_2,param_5);
-    LUI_SetTableNumber("m_lastUpdated",(double)iVar10,param_5);
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    LUI_SetTableNumber("m_lastUpdated",(double)iVar10,luaVM);
     iVar6 = (iVar5 + 1) % iVar6;
-    LUI_SetTableNumber("m_pulsesDone",(double)iVar6,param_5);
-    lua_settop(param_5,-2);
+    LUI_SetTableNumber("m_pulsesDone",(double)iVar6,luaVM);
+    lua_settop(luaVM,-2);
     if (iVar6 == 0) {
-      LUI_PutElementOnTopOfStack(param_2,param_5);
-      lua_getfield(param_5,-1,"pulsesMin");
-      iVar2 = lui_tointeger32(param_5,-1);
-      lua_getfield(param_5,-2,"pulsesMax");
-      iVar3 = lui_tointeger32(param_5,-1);
-      lua_settop(param_5,-3);
-      fVar13 = I_random();
-      auVar14._0_12_ = ZEXT812(0);
-      auVar14._12_4_ = 0;
-      auVar16._4_8_ = SUB128(ZEXT812(0),4);
-      auVar16._0_4_ = fVar13 * (float)(iVar3 - iVar2) + 0.5;
-      auVar16._12_4_ = 0;
-      auVar14 = vroundss_avx(auVar14,auVar16,1);
-      LUI_SetTableNumber("m_pulsesTotal",(double)((int)auVar14._0_4_ + iVar2),param_5);
-      lua_settop(param_5,-2);
+      LUI_PutElementOnTopOfStack(element,luaVM);
+      lua_getfield(luaVM,-1,"pulsesMin");
+      iVar2 = lui_tointeger32(luaVM,-1);
+      lua_getfield(luaVM,-2,"pulsesMax");
+      iVar3 = lui_tointeger32(luaVM,-1);
+      lua_settop(luaVM,-3);
+      fVar12 = I_random();
+      auVar13._0_12_ = ZEXT812(0);
+      auVar13._12_4_ = 0;
+      auVar15._4_8_ = SUB128(ZEXT812(0),4);
+      auVar15._0_4_ = fVar12 * (float)(iVar3 - iVar2) + 0.5;
+      auVar15._12_4_ = 0;
+      auVar13 = vroundss_avx(auVar13,auVar15,1);
+      LUI_SetTableNumber("m_pulsesTotal",(double)((int)auVar13._0_4_ + iVar2),luaVM);
+      lua_settop(luaVM,-2);
     }
-    LUI_PutElementOnTopOfStack(param_2,param_5);
-    lua_getfield(param_5,-1,"shortWaitMin");
-    iVar2 = lui_tointeger32(param_5,-1);
-    lua_getfield(param_5,-2,"shortWaitMax");
-    iVar3 = lui_tointeger32(param_5,-1);
-    lua_settop(param_5,-3);
-    fVar13 = I_random();
-    auVar15._0_12_ = ZEXT812(0);
-    auVar15._12_4_ = 0;
-    auVar17._4_8_ = SUB128(ZEXT812(0),4);
-    auVar17._0_4_ = fVar13 * (float)(iVar3 - iVar2) + 0.5;
-    auVar17._12_4_ = 0;
-    auVar14 = vroundss_avx(auVar15,auVar17,1);
-    LUI_SetTableNumber("m_shortWait",(double)((int)auVar14._0_4_ + iVar2),param_5);
-    lua_settop(param_5,-2);
-    fVar13 = auVar18._0_4_;
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    lua_getfield(luaVM,-1,"shortWaitMin");
+    iVar2 = lui_tointeger32(luaVM,-1);
+    lua_getfield(luaVM,-2,"shortWaitMax");
+    iVar3 = lui_tointeger32(luaVM,-1);
+    lua_settop(luaVM,-3);
+    fVar12 = I_random();
+    auVar14._0_12_ = ZEXT812(0);
+    auVar14._12_4_ = 0;
+    auVar16._4_8_ = SUB128(ZEXT812(0),4);
+    auVar16._0_4_ = fVar12 * (float)(iVar3 - iVar2) + 0.5;
+    auVar16._12_4_ = 0;
+    auVar13 = vroundss_avx(auVar14,auVar16,1);
+    LUI_SetTableNumber("m_shortWait",(double)((int)auVar13._0_4_ + iVar2),luaVM);
+    lua_settop(luaVM,-2);
+    fVar12 = auVar17._0_4_;
   }
-  LUIElement_DefaultLayout(param_1,param_2,fVar13,param_4,param_5);
+  LUIElement_DefaultLayout(localClientNum,element,fVar12,deltaTime,luaVM);
   return;
 }
 
@@ -3848,43 +3864,43 @@ LUIElement_UITechyDigitsLayout
 
 void __cdecl
 LUIElement_UITechyDigitsRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  float fVar4;
+  char *text;
+  float boxWidth;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_2,param_8);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x7c0,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_2,param_8);
-  lua_getfield(param_8,-1,"m_techyData");
-  iVar2 = lua_isuserdata(param_8,-1);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  lua_getfield(luaVM,-1,"m_techyData");
+  iVar2 = lua_isuserdata(luaVM,-1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x7c3,
                        ASSERT_TYPE_ASSERT,"(lua_isuserdata( luaVM, -1 ))","%s");
   }
-  pcVar3 = lua_touserdata(param_8,-1);
-  lua_settop(param_8,-3);
-  fVar4 = param_2->right - param_2->left;
-  bVar1 = LUIElement_IsTextLike(param_2);
+  text = lua_touserdata(luaVM,-1);
+  lua_settop(luaVM,-3);
+  boxWidth = element->right - element->left;
+  bVar1 = LUIElement_IsTextLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x7cc,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
   LUI_Interface_DrawText
-            (param_1,param_3,param_2,param_2->left,param_2->bottom,param_5,param_6,param_7,param_4,
-             pcVar3,(param_2->field36_0x110).textData.font,param_2->bottom - param_2->top,fVar4,'\0'
-             ,'\0',(param_2->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
-             (FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,param_8);
+            (localClientNum,root,element,element->left,element->bottom,red,green,blue,alpha,text,
+             (element->field36_0x110).textData.font,element->bottom - element->top,boxWidth,'\0',
+             '\0',(element->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
+             (FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,luaVM);
   return;
 }
 
@@ -3912,58 +3928,58 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupTechyDigits__(voi
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupTechyDigits(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupTechyDigits(lua_State *luaVM)
 
 {
   LUIElementUsageFlag LVar1;
   bool bVar2;
   int iVar3;
-  LUIElement *pLVar4;
+  LUIElement *element;
   void *_Dst;
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  LVar1 = pLVar4->usageFlags;
-  pLVar4->usageFlags = LVar1 | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  pLVar4->renderFunction = LUIElement_UITechyDigitsRender;
-  pLVar4->layoutFunction = LUIElement_UITechyDigitsLayout;
+  element = LUI_ToElement(luaVM,1);
+  LVar1 = element->usageFlags;
+  element->usageFlags = LVar1 | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
+  element->renderFunction = LUIElement_UITechyDigitsRender;
+  element->layoutFunction = LUIElement_UITechyDigitsLayout;
   if ((LVar1 & TEXT_LIKE) == NONE) {
-    pLVar4->usageFlags = LVar1 | (TEXT_LIKE|RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-    (pLVar4->field36_0x110).imageData.image = (GfxImage *)0x0;
-    *(undefined8 *)((longlong)&pLVar4->field36_0x110 + 8) = 0;
-    *(undefined8 *)((longlong)&pLVar4->field36_0x110 + 0x10) = 0;
-    (pLVar4->field36_0x110).textData.textRef = INVALID_INDEX;
-    (pLVar4->field36_0x110).textData.font = LUI_DefaultFont;
+    element->usageFlags = LVar1 | (TEXT_LIKE|RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
+    (element->field36_0x110).imageData.image = (GfxImage *)0x0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 8) = 0;
+    *(undefined8 *)((longlong)&element->field36_0x110 + 0x10) = 0;
+    (element->field36_0x110).textData.textRef = INVALID_INDEX;
+    (element->field36_0x110).textData.font = LUI_DefaultFont;
   }
-  bVar2 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x7f6,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( self, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  LUI_SetTableNumber("m_lastUpdated",0.0,param_1);
-  LUI_SetTableNumber("m_shortWait",0.0,param_1);
-  LUI_SetTableNumber("m_pulsesDone",-1.0,param_1);
-  LUI_SetTableNumber("m_pulsesTotal",1.0,param_1);
-  _Dst = lua_newuserdata(param_1,0x100);
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  LUI_SetTableNumber("m_lastUpdated",0.0,luaVM);
+  LUI_SetTableNumber("m_shortWait",0.0,luaVM);
+  LUI_SetTableNumber("m_pulsesDone",-1.0,luaVM);
+  LUI_SetTableNumber("m_pulsesTotal",1.0,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x100);
   memset(_Dst,0,0x100);
-  lua_setfield(param_1,-2,"m_techyData");
-  lua_settop(param_1,-2);
-  iVar3 = lua_gettop(param_1);
+  lua_setfield(luaVM,-2,"m_techyData");
+  lua_settop(luaVM,-2);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3982,30 +3998,31 @@ int __cdecl LUI_LuaCall_LUIElement_setupTechyDigits(lua_State *param_1)
 
 void __cdecl
 LUIElement_LayoutUpdateEvent
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   bool bVar1;
   undefined1 in_register_00001284 [60];
-  float fVar2;
-  undefined1 auVar3 [64];
+  float unitScale_00;
+  undefined1 auVar2 [64];
   
-  auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_3;
-  auVar3 = ZEXT1664(auVar3._0_16_);
-  LUIElement_UpdateLayout(param_2,param_3,param_4,param_5);
-  bVar1 = LUI_BeginEventWithElement(param_1,param_2,"self_layout_updated",param_5);
-  fVar2 = auVar3._0_4_;
+  auVar2._4_60_ = in_register_00001284;
+  auVar2._0_4_ = unitScale;
+  auVar2 = ZEXT1664(auVar2._0_16_);
+  LUIElement_UpdateLayout(element,unitScale,deltaTime,luaVM);
+  bVar1 = LUI_BeginEventWithElement(localClientNum,element,"self_layout_updated",luaVM);
+  unitScale_00 = auVar2._0_4_;
   if (bVar1) {
-    LUI_EndEventWithElement(param_5);
-    fVar2 = auVar3._0_4_;
+    LUI_EndEventWithElement(luaVM);
+    unitScale_00 = auVar2._0_4_;
   }
-  param_2->layoutDeeplyCached = param_2->canCacheLayout;
-  bVar1 = LUIElement_LayoutChildren(param_1,param_2->firstChild,fVar2,param_4,param_5);
-  param_2->layoutCached = param_2->canCacheLayout;
-  param_2->layoutDeeplyCached =
-       (bool)(~(byte)(param_2->usageFlags >> 1) & bVar1 & param_2->layoutDeeplyCached);
+  element->layoutDeeplyCached = element->canCacheLayout;
+  bVar1 = LUIElement_LayoutChildren(localClientNum,element->firstChild,unitScale_00,deltaTime,luaVM)
+  ;
+  element->layoutCached = element->canCacheLayout;
+  element->layoutDeeplyCached =
+       (bool)(~(byte)(element->usageFlags >> 1) & bVar1 & element->layoutDeeplyCached);
   return;
 }
 
@@ -4032,29 +4049,29 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupLayoutUpdateEvent
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupLayoutUpdateEvent(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupLayoutUpdateEvent(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_LayoutUpdateEvent;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4094,28 +4111,28 @@ int __cdecl LUI_LuaCall_LUIElement_SetupLayoutUpdateEvent(lua_State *param_1)
 
 void __cdecl
 LUIElement_ObjectiveDistance_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
+  short sVar1;
   short sVar2;
-  short sVar3;
-  code *pcVar4;
-  byte bVar5;
-  CalloutMarkerPingPool CVar6;
-  bool bVar7;
-  int iVar8;
-  int iVar9;
-  cg_t *pcVar10;
-  CalloutMarkerPingView *pCVar11;
-  ObjectiveSettings *pOVar12;
-  centity_t *pcVar13;
-  longlong lVar14;
-  uchar uVar15;
-  byte bVar16;
-  vec3_t *pvVar17;
-  float fVar18;
+  code *pcVar3;
+  byte bVar4;
+  CalloutMarkerPingPool pool;
+  bool bVar5;
+  int iVar6;
+  int iVar7;
+  cg_t *pcVar8;
+  CalloutMarkerPingView *view;
+  ObjectiveSettings *pOVar9;
+  centity_t *pose;
+  longlong lVar10;
+  uchar viewIndex;
+  byte objectiveIndex;
+  vec3_t *pvVar11;
+  float boxWidth;
   undefined1 auStackY_208 [32];
   vec3_t local_158;
   vec3_t local_148;
@@ -4124,103 +4141,103 @@ LUIElement_ObjectiveDistance_Render
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_208;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar10->predictedPlayerState;
-  sVar2 = (param_2->currentAnimationState).field7_0x48.userDataShorts[0];
-  sVar3 = (param_2->currentAnimationState).field7_0x48.userDataShorts[1];
-  if ((sVar2 < 0) &&
-     (iVar8 = CoreAssert_Handler_AssertTypeAssert
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar8->predictedPlayerState;
+  sVar1 = (element->currentAnimationState).field7_0x48.userDataShorts[0];
+  sVar2 = (element->currentAnimationState).field7_0x48.userDataShorts[1];
+  if ((sVar1 < 0) &&
+     (iVar6 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x828,
-                         "objectiveIndex >= 0"), iVar8 != 0)) {
-    pcVar4 = (code *)swi(3);
-    (*pcVar4)();
+                         "objectiveIndex >= 0"), iVar6 != 0)) {
+    pcVar3 = (code *)swi(3);
+    (*pcVar3)();
     return;
   }
-  if ((sVar3 < 0) &&
-     (iVar8 = CoreAssert_Handler_AssertTypeAssert
+  if ((sVar2 < 0) &&
+     (iVar6 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x829,
-                         "locationIndex >= 0"), iVar8 != 0)) {
-    pcVar4 = (code *)swi(3);
-    (*pcVar4)();
+                         "locationIndex >= 0"), iVar6 != 0)) {
+    pcVar3 = (code *)swi(3);
+    (*pcVar3)();
     return;
   }
-  if ((7 < sVar3) &&
-     (iVar8 = CoreAssert_Handler_AssertTypeAssert
+  if ((7 < sVar2) &&
+     (iVar6 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x82a,
-                         "locationIndex < 8"), iVar8 != 0)) {
-    pcVar4 = (code *)swi(3);
-    (*pcVar4)();
+                         "locationIndex < 8"), iVar6 != 0)) {
+    pcVar3 = (code *)swi(3);
+    (*pcVar3)();
     return;
   }
-  bVar5 = ScriptableCl_ObjectivePeak(param_1);
-  iVar8 = bVar5 + 0x20;
-  if (((int)(bVar5 + 0x55) <= (int)sVar2) &&
-     (iVar9 = CoreAssert_Handler_AssertTypeAssert
+  bVar4 = ScriptableCl_ObjectivePeak(localClientNum);
+  iVar6 = bVar4 + 0x20;
+  if (((int)(bVar4 + 0x55) <= (int)sVar1) &&
+     (iVar7 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x82f,
                          "objectiveIndex < ( numObjectivesAndScriptableObjectives + CG_CALLOUTMARKERPING_VIEW_INDEX_MAX )"
-                        ), iVar9 != 0)) {
-    pcVar4 = (code *)swi(3);
-    (*pcVar4)();
+                        ), iVar7 != 0)) {
+    pcVar3 = (code *)swi(3);
+    (*pcVar3)();
     return;
   }
-  if (sVar2 < iVar8) {
-    if (sVar2 < 0x20) {
-      if ((ppVar1->objectives[sVar2].flags & SHOW_DISTANCE) == NONE) {
+  if (sVar1 < iVar6) {
+    if (sVar1 < 0x20) {
+      if ((ps->objectives[sVar1].flags & SHOW_DISTANCE) == NONE) {
         return;
       }
-      lVar14 = (longlong)sVar3;
-      iVar8 = ppVar1->objectives[sVar2].entNum[lVar14];
-      if (iVar8 == 0x7ff) {
-        local_148.v[0] = ppVar1->objectives[sVar2].origin[lVar14].v[0];
-        local_148.v[1] = *(float *)((longlong)ppVar1->objectives[sVar2].origin + lVar14 * 0xc + 4);
-        local_148.v[2] = *(float *)((longlong)ppVar1->objectives[sVar2].origin + lVar14 * 0xc + 8);
+      lVar10 = (longlong)sVar2;
+      iVar6 = ps->objectives[sVar1].entNum[lVar10];
+      if (iVar6 == 0x7ff) {
+        local_148.v[0] = ps->objectives[sVar1].origin[lVar10].v[0];
+        local_148.v[1] = *(float *)((longlong)ps->objectives[sVar1].origin + lVar10 * 0xc + 4);
+        local_148.v[2] = *(float *)((longlong)ps->objectives[sVar1].origin + lVar10 * 0xc + 8);
       }
       else {
-        pcVar13 = CG_GetEntity(param_1,iVar8);
-        if ((pcVar13 == (centity_t *)0x0) || ((pcVar13->flags & 1) == 0)) goto LAB_1425b9213;
-        CG_GetPoseOrigin(&pcVar13->pose,&local_158);
+        pose = CG_GetEntity(localClientNum,iVar6);
+        if ((pose == (centity_t *)0x0) || ((pose->flags & 1) == 0)) goto LAB_1425b9213;
+        CG_GetPoseOrigin(&pose->pose,&local_158);
         local_148.v[0] = local_158.v[0];
         local_148.v[1] = local_158.v[1];
-        local_148.v[2] = (float)ppVar1->objectives[sVar2].zOffset + local_158.v[2];
-        pvVar17 = &local_158;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)pvVar17 = 0;
-          pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+        local_148.v[2] = (float)ps->objectives[sVar1].zOffset + local_158.v[2];
+        pvVar11 = &local_158;
+        for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+          *(undefined1 *)pvVar11 = 0;
+          pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
         }
       }
     }
     else {
-      bVar16 = (char)sVar2 - 0x20;
-      bVar5 = ScriptableCl_ObjectiveCount(param_1);
-      if (bVar5 <= bVar16) {
+      objectiveIndex = (char)sVar1 - 0x20;
+      bVar4 = ScriptableCl_ObjectiveCount(localClientNum);
+      if (bVar4 <= objectiveIndex) {
         return;
       }
-      pOVar12 = ScriptableCl_ObjectiveGet(param_1,bVar16,&local_158);
-      if (pOVar12 == (ObjectiveSettings *)0x0) {
+      pOVar9 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,&local_158);
+      if (pOVar9 == (ObjectiveSettings *)0x0) {
         return;
       }
-      if ((pOVar12->flags & SHOW_DISTANCE) == NONE) {
+      if ((pOVar9->flags & SHOW_DISTANCE) == NONE) {
         return;
       }
       local_148.v[0] = local_158.v[0];
       local_148.v[1] = local_158.v[1];
-      local_148.v[2] = (float)pOVar12->zOffset + local_158.v[2];
+      local_148.v[2] = (float)pOVar9->zOffset + local_158.v[2];
     }
   }
   else {
-    uVar15 = (char)sVar2 - (char)iVar8;
-    CVar6 = CG_CalloutMarkerPing_ViewIndexToPool(param_1,uVar15);
-    pCVar11 = CG_CalloutMarkerPing_GetView(param_1,uVar15,ppVar1);
-    if ((pCVar11->origin).owner == '\0') {
+    viewIndex = (char)sVar1 - (char)iVar6;
+    pool = CG_CalloutMarkerPing_ViewIndexToPool(localClientNum,viewIndex);
+    view = CG_CalloutMarkerPing_GetView(localClientNum,viewIndex,ps);
+    if ((view->origin).owner == '\0') {
       return;
     }
-    bVar7 = CG_CalloutMarkerPing_GetWorldOrigin(CVar6,pCVar11,param_1,&local_148);
-    if (!bVar7) {
+    bVar5 = CG_CalloutMarkerPing_GetWorldOrigin(pool,view,localClientNum,&local_148);
+    if (!bVar5) {
       return;
     }
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  RefdefView_GetOrg(&(pcVar10->refdef).view,&local_158);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  RefdefView_GetOrg(&(pcVar8->refdef).view,&local_158);
   CG_BuildCompassDistanceString
             (SQRT((local_158.v[1] - local_148.v[1]) * (local_158.v[1] - local_148.v[1]) +
                   (local_158.v[0] - local_148.v[0]) * (local_158.v[0] - local_148.v[0]) +
@@ -4233,23 +4250,23 @@ LUIElement_ObjectiveDistance_Render
   local_138._0_4_ = -0.3;
   local_138._16_8_ = 0x3e99999a3e99999a;
   local_138._24_8_ = 0x3f8000003e99999a;
-  fVar18 = param_2->right - param_2->left;
-  bVar7 = LUIElement_IsTextLike(param_2);
-  if (!bVar7) {
+  boxWidth = element->right - element->left;
+  bVar5 = LUIElement_IsTextLike(element);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x887,
                        ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
   }
   LUI_Interface_DrawText
-            (param_1,param_3,param_2,param_2->left,param_2->bottom,param_5,param_6,param_7,param_4,
-             local_f8,(param_2->field36_0x110).textData.font,param_2->bottom - param_2->top,fVar18,
-             '\0','\0',(param_2->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
-             (FontGlowStyle *)local_138,(AutoScrollStyle *)0x0,param_8);
+            (localClientNum,root,element,element->left,element->bottom,red,green,blue,alpha,local_f8
+             ,(element->field36_0x110).textData.font,element->bottom - element->top,boxWidth,'\0',
+             '\0',(element->currentAnimationState).alignment,(FontDecodeStyle *)0x0,
+             (FontGlowStyle *)local_138,(AutoScrollStyle *)0x0,luaVM);
 LAB_1425b9213:
-  pvVar17 = &local_158;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *(undefined1 *)pvVar17 = 0;
-    pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+  pvVar11 = &local_158;
+  for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+    *(undefined1 *)pvVar11 = 0;
+    pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
   }
   return;
 }
@@ -4278,7 +4295,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupObjectiveDistance
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupObjectiveDistance(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupObjectiveDistance(lua_State *luaVM)
 
 {
   int iVar1;
@@ -4286,27 +4303,27 @@ int __cdecl LUI_LuaCall_LUIElement_SetupObjectiveDistance(lua_State *param_1)
   long64 lVar3;
   long64 lVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isnumber(param_1,3);
+  iVar1 = lua_isnumber(luaVM,3);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
   pLVar2->renderFunction = LUIElement_ObjectiveDistance_Render;
   if ((pLVar2->usageFlags & TEXT_LIKE) == NONE) {
@@ -4317,15 +4334,15 @@ int __cdecl LUI_LuaCall_LUIElement_SetupObjectiveDistance(lua_State *param_1)
     (pLVar2->field36_0x110).textData.textRef = INVALID_INDEX;
     (pLVar2->field36_0x110).textData.font = LUI_DefaultFont;
   }
-  lVar3 = lua_tointeger(param_1,2);
-  lVar4 = lua_tointeger(param_1,3);
+  lVar3 = lua_tointeger(luaVM,2);
+  lVar4 = lua_tointeger(luaVM,3);
   (pLVar2->currentAnimationState).field7_0x48._s_0.dataSource = (ushort)lVar3;
   (pLVar2->currentAnimationState).field7_0x48.userDataShorts[1] = (short)lVar4;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4344,17 +4361,17 @@ int __cdecl LUI_LuaCall_LUIElement_SetupObjectiveDistance(lua_State *param_1)
 
 void __cdecl
 LUIElement_FlashFadeRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   
   bVar1 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
   if (!bVar1) {
-    bVar1 = LUIElement_IsCGameInitialized(param_1);
+    bVar1 = LUIElement_IsCGameInitialized(localClientNum);
     if (bVar1) {
-      CG_DrawSP_FlashFade(param_1);
+      CG_DrawSP_FlashFade(localClientNum);
       return;
     }
   }
@@ -4384,29 +4401,29 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setFlashFade__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setFlashFade(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setFlashFade(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->renderFunction = LUIElement_FlashFadeRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4418,10 +4435,10 @@ int __cdecl LUI_LuaCall_LUIElement_setFlashFade(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIElement_HudElemLayerRenderImmediate(LocalClientNum_t *param_1)
+void __cdecl LUIElement_HudElemLayerRenderImmediate(LocalClientNum_t *localClientNum)
 
 {
-  CG_Draw2dHudElems(*param_1,3);
+  CG_Draw2dHudElems(*localClientNum,3);
   return;
 }
 
@@ -4437,15 +4454,15 @@ void __cdecl LUIElement_HudElemLayerRenderImmediate(LocalClientNum_t *param_1)
 
 void __cdecl
 LUIElement_HudElemLayerRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
   LocalClientNum_t local_res8 [8];
   
-  local_res8[0] = param_1;
-  bVar1 = LUIElement_IsCGameInitialized(param_1);
+  local_res8[0] = localClientNum;
+  bVar1 = LUIElement_IsCGameInitialized(localClientNum);
   if (bVar1) {
     LUI_QuadCache_AddDrawListCommandInternal
               (local_res8[0],LUIElement_HudElemLayerRenderImmediate,local_res8,4,4);
@@ -4476,30 +4493,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setHudElemLayer__(void
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setHudElemLayer(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setHudElemLayer(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
   pLVar2->renderFunction = LUIElement_HudElemLayerRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4511,13 +4528,13 @@ int __cdecl LUI_LuaCall_LUIElement_setHudElemLayer(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIElement_SubtitlesRenderImmediate(LUISubtitlesRenderData *param_1)
+void __cdecl LUIElement_SubtitlesRenderImmediate(LUISubtitlesRenderData *data)
 
 {
   Con_DrawGameMessageWindow
-            (param_1->localClientNum,2,(int)(param_1->rect).x,(int)(param_1->rect).y,
-             (uint)(param_1->rect).horzAlign,(uint)(param_1->rect).vertAlign,param_1->font,
-             param_1->scale,&param_1->color,3,param_1->textAlign,MWM_BOTTOMUP_ALIGN_BOTTOM);
+            (data->localClientNum,2,(int)(data->rect).x,(int)(data->rect).y,
+             (uint)(data->rect).horzAlign,(uint)(data->rect).vertAlign,data->font,data->scale,
+             &data->color,3,data->textAlign,MWM_BOTTOMUP_ALIGN_BOTTOM);
   return;
 }
 
@@ -4535,12 +4552,12 @@ void __cdecl LUIElement_SubtitlesRenderImmediate(LUISubtitlesRenderData *param_1
 
 void __cdecl
 LUIElement_SubtitlesRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
-  ScreenPlacement *pSVar2;
+  ScreenPlacement *scrPlace;
   undefined1 auStackY_88 [32];
   LocalClientNum_t local_48;
   float local_44;
@@ -4556,40 +4573,40 @@ LUIElement_SubtitlesRender
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  local_48 = param_1;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_48 = localClientNum;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) &&
-     (clientUIActives[(int)param_1].cgameInitialized != false)) {
-    bVar1 = UI_AnyCinematicSubtitlesVisible(param_1);
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) &&
+     (clientUIActives[(int)localClientNum].cgameInitialized != false)) {
+    bVar1 = UI_AnyCinematicSubtitlesVisible(localClientNum);
     if (!bVar1) {
-      local_44 = param_2->left;
-      local_40 = param_2->top;
-      local_3c = param_2->right - local_44;
-      local_38 = param_2->bottom - local_40;
-      pSVar2 = ScrPlace_GetActivePlacement(param_1);
-      ScrPlace_ApplyRect(pSVar2,&local_44,&local_40,&local_3c,&local_38,6,6);
-      local_30._0_4_ = (param_2->currentAnimationState).red;
-      local_30._4_4_ = (param_2->currentAnimationState).green;
-      uStack_28._0_4_ = (param_2->currentAnimationState).blue;
-      uStack_28._4_4_ = (param_2->currentAnimationState).alpha;
+      local_44 = element->left;
+      local_40 = element->top;
+      local_3c = element->right - local_44;
+      local_38 = element->bottom - local_40;
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      ScrPlace_ApplyRect(scrPlace,&local_44,&local_40,&local_3c,&local_38,6,6);
+      local_30._0_4_ = (element->currentAnimationState).red;
+      local_30._4_4_ = (element->currentAnimationState).green;
+      uStack_28._0_4_ = (element->currentAnimationState).blue;
+      uStack_28._4_4_ = (element->currentAnimationState).alpha;
       local_34 = 0xd0c;
-      bVar1 = LUIElement_IsTextLike(param_2);
+      bVar1 = LUIElement_IsTextLike(element);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x914
                            ,ASSERT_TYPE_ASSERT,"(LUIElement_IsTextLike( element ))","%s");
       }
-      local_20 = (param_2->field36_0x110).imageData.image;
-      local_18 = (param_2->currentAnimationState).scale;
-      local_14 = (int)(param_2->currentAnimationState).alignment;
+      local_20 = (element->field36_0x110).imageData.image;
+      local_18 = (element->currentAnimationState).scale;
+      local_14 = (int)(element->currentAnimationState).alignment;
       LUI_QuadCache_AddDrawListCommandInternal
-                (param_1,LUIElement_SubtitlesRenderImmediate,&local_48,0x38,8);
+                (localClientNum,LUIElement_SubtitlesRenderImmediate,&local_48,0x38,8);
     }
   }
   return;
@@ -4619,23 +4636,23 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_setupSubtitles__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_setupSubtitles(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_setupSubtitles(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
   pLVar2->renderFunction = LUIElement_SubtitlesRender;
   if ((pLVar2->usageFlags & TEXT_LIKE) == NONE) {
@@ -4646,11 +4663,11 @@ int __cdecl LUI_LuaCall_LUIElement_setupSubtitles(lua_State *param_1)
     (pLVar2->field36_0x110).textData.textRef = INVALID_INDEX;
     (pLVar2->field36_0x110).textData.font = LUI_DefaultFont;
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4662,10 +4679,10 @@ int __cdecl LUI_LuaCall_LUIElement_setupSubtitles(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIElement_CinematicSubtitlesRenderImmediate(LocalClientNum_t *param_1)
+void __cdecl LUIElement_CinematicSubtitlesRenderImmediate(LocalClientNum_t *localClientNum)
 
 {
-  UI_DrawCinematicSubtitles(*param_1);
+  UI_DrawCinematicSubtitles(*localClientNum);
   return;
 }
 
@@ -4681,15 +4698,15 @@ void __cdecl LUIElement_CinematicSubtitlesRenderImmediate(LocalClientNum_t *para
 
 void __cdecl
 LUIElement_CinematicSubtitlesRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   LocalClientNum_t local_res8 [8];
   
-  local_res8[0] = param_1;
+  local_res8[0] = localClientNum;
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,LUIElement_CinematicSubtitlesRenderImmediate,local_res8,4,4);
+            (localClientNum,LUIElement_CinematicSubtitlesRenderImmediate,local_res8,4,4);
   return;
 }
 
@@ -4716,30 +4733,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupCinematicSubtitle
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupCinematicSubtitles(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupCinematicSubtitles(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
   pLVar2->renderFunction = LUIElement_CinematicSubtitlesRender;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4751,10 +4768,10 @@ int __cdecl LUI_LuaCall_LUIElement_SetupCinematicSubtitles(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIElement_ChatBoxRenderImmediate(LocalClientNum_t *param_1)
+void __cdecl LUIElement_ChatBoxRenderImmediate(LocalClientNum_t *localClientNum)
 
 {
-  CG_DrawMP_DrawChatMessages(*param_1);
+  CG_DrawMP_DrawChatMessages(*localClientNum);
   return;
 }
 
@@ -4770,15 +4787,15 @@ void __cdecl LUIElement_ChatBoxRenderImmediate(LocalClientNum_t *param_1)
 
 void __cdecl
 LUIElement_ChatBoxRender
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   LocalClientNum_t local_res8 [8];
   
-  local_res8[0] = param_1;
-  LUI_QuadCache_AddDrawListCommandInternal(param_1,LUIElement_ChatBoxRenderImmediate,local_res8,4,4)
-  ;
+  local_res8[0] = localClientNum;
+  LUI_QuadCache_AddDrawListCommandInternal
+            (localClientNum,LUIElement_ChatBoxRenderImmediate,local_res8,4,4);
   return;
 }
 
@@ -4805,22 +4822,22 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupChatBox__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupChatBox(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupChatBox(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
   bVar1 = LUI_CoD_InFrontend();
   if (bVar1) {
@@ -4828,14 +4845,14 @@ int __cdecl LUI_LuaCall_LUIElement_SetupChatBox(lua_State *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x968,
                        ASSERT_TYPE_ASSERT,"(!LUI_CoD_InFrontend())","%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
   pLVar3->renderFunction = LUIElement_ChatBoxRender;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -4879,8 +4896,8 @@ int __cdecl LUI_LuaCall_LUIElement_SetupChatBox(lua_State *param_1)
 
 void __cdecl
 LUIElement_RenderMinimizedInteractiveObjects
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   UsableClass UVar1;
@@ -4890,27 +4907,27 @@ LUIElement_RenderMinimizedInteractiveObjects
   dvar_t *pdVar5;
   bool bVar6;
   int iVar7;
-  scr_string_t sVar8;
-  ScreenPlacement *pSVar9;
-  cg_t *pcVar10;
-  centity_t *pcVar11;
-  DObj *pDVar12;
-  char *pcVar13;
-  longlong lVar14;
-  uchar *puVar15;
-  undefined1 *puVar16;
-  vec3_t *pvVar17;
-  playerState_s *ppVar18;
+  scr_string_t tagName;
+  ScreenPlacement *pSVar8;
+  cg_t *pcVar9;
+  centity_t *pcVar10;
+  DObj *pDVar11;
+  char *str;
+  longlong lVar12;
+  uchar *puVar13;
+  undefined1 *puVar14;
+  vec3_t *pvVar15;
+  playerState_s *ps;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  float max;
+  float min;
   float fVar19;
   float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
   undefined1 auStackY_2d8 [32];
   int local_288;
   undefined1 local_280 [16];
@@ -4933,8 +4950,8 @@ LUIElement_RenderMinimizedInteractiveObjects
   
   local_230 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_2d8;
-  local_238 = param_8;
-  local_240 = param_2;
+  local_238 = luaVM;
+  local_240 = element;
   bVar6 = Com_GameMode_SupportsFeature(UI_MINIMIZED_CURSOR_HINTS);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
@@ -4945,64 +4962,62 @@ LUIElement_RenderMinimizedInteractiveObjects
   }
   bVar6 = Sys_IsRenderThread();
   if ((!bVar6) || (iVar7 = R_IsInRemoteScreenUpdate(), iVar7 == 0)) {
-    bVar6 = LUIElement_IsImageLike(param_2);
+    bVar6 = LUIElement_IsImageLike(element);
     if (!bVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0x991,
                          ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
     }
-    pSVar9 = ScrPlace_GetActivePlacement(param_1);
-    fVar25 = (param_2->currentAnimationState).field7_0x48.userData * 0.5;
-    local_220.v[0] = param_5;
-    local_220.v[1] = param_6;
-    local_220.v[2] = param_7;
-    local_248 = pSVar9;
-    local_220.v[3] = param_4;
-    pcVar10 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar10->nextSnap != (snapshot_t *)0x0) {
-      ppVar18 = &pcVar10->predictedPlayerState;
-      local_258 = pcVar10;
-      local_250 = ppVar18;
-      CG_GetPlayerViewOrigin(param_1,ppVar18,&local_200);
+    pSVar8 = ScrPlace_GetActivePlacement(localClientNum);
+    fVar20 = (element->currentAnimationState).field7_0x48.userData * 0.5;
+    local_220.v[0] = red;
+    local_220.v[1] = green;
+    local_220.v[2] = blue;
+    local_248 = pSVar8;
+    local_220.v[3] = alpha;
+    pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar9->nextSnap != (snapshot_t *)0x0) {
+      ps = &pcVar9->predictedPlayerState;
+      local_258 = pcVar9;
+      local_250 = ps;
+      CG_GetPlayerViewOrigin(localClientNum,ps,&local_200);
       local_260[0] = 0;
-      CG_GetMinimizedUseTargets(param_1,local_260,local_188);
-      fVar24 = -fVar25;
-      fVar27 = fVar25 + (pSVar9->realViewportSize).v[0];
-      fVar26 = fVar25 + (pSVar9->realViewportSize).v[1];
+      CG_GetMinimizedUseTargets(localClientNum,local_260,local_188);
+      fVar19 = -fVar20;
+      fVar22 = fVar20 + (pSVar8->realViewportSize).v[0];
+      fVar21 = fVar20 + (pSVar8->realViewportSize).v[1];
       local_288 = 0;
       if (0 < local_260[0]) {
-        puVar15 = &local_188[0].usableData;
-        fVar23 = 0.0;
-        fVar28 = 3.4028235e+38;
-        fVar22 = 1.0;
+        puVar13 = &local_188[0].usableData;
+        min = 0.0;
+        fVar23 = 3.4028235e+38;
+        max = 1.0;
         do {
-          UVar1 = ((MinimizedUseTarget *)(puVar15 + -8))->usableClass;
-          if (((ppVar18->cursorHintClass != UVar1) ||
-              (ppVar18->cursorHintEntIndex != *(uint *)(puVar15 + -4))) ||
-             (ppVar18->cursorHintData != *puVar15)) {
+          UVar1 = ((MinimizedUseTarget *)(puVar13 + -8))->usableClass;
+          if (((ps->cursorHintClass != UVar1) || (ps->cursorHintEntIndex != *(uint *)(puVar13 + -4))
+              ) || (ps->cursorHintData != *puVar13)) {
             if (UVar1 == USE_CLASS_GENTITY) {
-              uVar2 = *(uint *)(puVar15 + -4);
-              pcVar11 = CG_GetEntity(param_1,uVar2);
-              if ((pcVar11 == (centity_t *)0x0) || ((pcVar11->flags & 1) == 0)) {
+              uVar2 = *(uint *)(puVar13 + -4);
+              pcVar10 = CG_GetEntity(localClientNum,uVar2);
+              if ((pcVar10 == (centity_t *)0x0) || ((pcVar10->flags & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
                                    ,0x9c2,ASSERT_TYPE_ASSERT,"(cent != 0 && CENextValid( cent ))",
                                    "%s");
               }
-              CG_GetPoseOrigin(&pcVar11->pose,&local_270);
+              CG_GetPoseOrigin(&pcVar10->pose,&local_270);
               local_280._0_8_ = CONCAT44(local_270.v[1],local_270.v[0]);
               local_280._8_4_ = local_270.v[2];
-              if ((*(uint *)(puVar15 + 4) != 0xff) && (*(uint *)(puVar15 + 4) != 0xfe)) {
-                pcVar13 = (char *)0x0;
-                pDVar12 = Com_GetClientDObj((int)(pcVar11->nextState).number,param_1);
-                if ((pDVar12 != (DObj *)0x0) &&
-                   (pcVar13 = DObjGetBoneName(pDVar12,*(uint *)(puVar15 + 4)),
-                   pcVar13 == (char *)0x0)) {
+              if ((*(uint *)(puVar13 + 4) != 0xff) && (*(uint *)(puVar13 + 4) != 0xfe)) {
+                str = (char *)0x0;
+                pDVar11 = Com_GetClientDObj((int)(pcVar10->nextState).number,localClientNum);
+                if ((pDVar11 != (DObj *)0x0) &&
+                   (str = DObjGetBoneName(pDVar11,*(uint *)(puVar13 + 4)), str == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
                                      ,0x9d1,ASSERT_TYPE_ASSERT,"(tagName)","%s");
                 }
-                if (LOCAL_CLIENT_1 < param_1) {
+                if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h"
                                      ,0xae,ASSERT_TYPE_ASSERT,
@@ -5010,43 +5025,43 @@ LUIElement_RenderMinimizedInteractiveObjects
                                      "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                     );
                 }
-                pcVar10 = local_258;
-                if (((clientUIActives[(int)param_1].connectionState == CA_ACTIVE) &&
+                pcVar9 = local_258;
+                if (((clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) &&
                     (uVar2 != 0x7ff)) &&
-                   (pcVar11 = CG_GetEntity(param_1,uVar2), pcVar10 = local_258,
-                   (pcVar11->flags & 1) != 0)) {
-                  bVar6 = CG_Entity_CanUseDObj(param_1,uVar2);
+                   (pcVar10 = CG_GetEntity(localClientNum,uVar2), pcVar9 = local_258,
+                   (pcVar10->flags & 1) != 0)) {
+                  bVar6 = CG_Entity_CanUseDObj(localClientNum,uVar2);
                   if (((bVar6) &&
-                      (pDVar12 = Com_GetClientDObj((int)(pcVar11->nextState).number,param_1),
-                      pDVar12 != (DObj *)0x0)) && (bVar6 = DObjVerifyNumBones(pDVar12), bVar6)) {
-                    if ((pcVar13 == (char *)0x0) || (*pcVar13 == '\0')) {
+                      (pDVar11 = Com_GetClientDObj((int)(pcVar10->nextState).number,localClientNum),
+                      pDVar11 != (DObj *)0x0)) && (bVar6 = DObjVerifyNumBones(pDVar11), bVar6)) {
+                    if ((str == (char *)0x0) || (*str == '\0')) {
 LAB_1425b9cb0:
                       iVar7 = CG_DObjGetWorldTagMatrix
-                                        (&pcVar11->pose,pDVar12,scr_const.tag_origin,&local_1f0,
+                                        (&pcVar10->pose,pDVar11,scr_const.tag_origin,&local_1f0,
                                          (vec3_t *)local_280);
                       if (iVar7 == 0) goto LAB_1425b9cd4;
                     }
                     else {
-                      sVar8 = SL_GetString(pcVar13,0);
+                      tagName = SL_GetString(str,0);
                       iVar7 = CG_DObjGetWorldTagMatrix
-                                        (&pcVar11->pose,pDVar12,sVar8,&local_1f0,(vec3_t *)local_280
-                                        );
-                      SL_RemoveRefToString(sVar8);
+                                        (&pcVar10->pose,pDVar11,tagName,&local_1f0,
+                                         (vec3_t *)local_280);
+                      SL_RemoveRefToString(tagName);
                       if (iVar7 == 0) goto LAB_1425b9cb0;
                     }
                   }
                   else {
 LAB_1425b9cd4:
-                    CG_GetPoseOrigin(&pcVar11->pose,(vec3_t *)local_280);
+                    CG_GetPoseOrigin(&pcVar10->pose,(vec3_t *)local_280);
                     MatrixIdentity33(&local_1f0);
                   }
                   LUI_ComputeWorldOffset
-                            (param_1,uVar2,&local_1f0,&vec3_origin,&vec3_origin,&vec3_origin,
+                            (localClientNum,uVar2,&local_1f0,&vec3_origin,&vec3_origin,&vec3_origin,
                              &local_210);
                   local_280._4_4_ = (float)local_280._4_4_ + local_210.v[1];
                   local_280._0_4_ = (float)local_280._0_4_ + local_210.v[0];
                   local_280._8_4_ = (float)local_280._8_4_ + local_210.v[2];
-                  pcVar10 = local_258;
+                  pcVar9 = local_258;
                 }
               }
             }
@@ -5056,7 +5071,7 @@ LAB_1425b9cd4:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
                                    ,0x9eb,ASSERT_TYPE_ASSERT,"","Unexpected usable class %i");
               }
-              bVar6 = ScriptableCl_GetInstanceInUse(param_1,*(uint *)(puVar15 + -4));
+              bVar6 = ScriptableCl_GetInstanceInUse(localClientNum,*(uint *)(puVar13 + -4));
               if (!bVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
@@ -5064,7 +5079,8 @@ LAB_1425b9cd4:
                                    "(ScriptableCl_GetInstanceInUse( localClientNum, r_useTarget.usableIndex ))"
                                    ,"%s");
               }
-              bVar6 = ScriptableCl_GetPartIsUsable(param_1,*(uint *)(puVar15 + -4),(uint)*puVar15);
+              bVar6 = ScriptableCl_GetPartIsUsable
+                                (localClientNum,*(uint *)(puVar13 + -4),(uint)*puVar13);
               if (!bVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
@@ -5073,27 +5089,28 @@ LAB_1425b9cd4:
                                    ,"%s");
               }
               ScriptableCl_GetPartUsePosition
-                        (param_1,*(uint *)(puVar15 + -4),(uint)*puVar15,&local_270);
+                        (localClientNum,*(uint *)(puVar13 + -4),(uint)*puVar13,&local_270);
               local_280._0_8_ = CONCAT44(local_270.v[1],local_270.v[0]);
               local_280._8_4_ = local_270.v[2];
             }
-            bVar6 = CG_WorldPosToScreenPosReal(param_1,local_248,(vec3_t *)local_280,&local_228);
+            bVar6 = CG_WorldPosToScreenPosReal
+                              (localClientNum,local_248,(vec3_t *)local_280,&local_228);
             pdVar4 = DCONST_DVARMPFLT_bg_minimizedPromptFadeInDistanceMult;
-            if ((((bVar6) && (fVar24 <= local_228.v[0])) && (fVar24 <= local_228.v[1])) &&
-               ((local_228.v[0] <= fVar27 && (local_228.v[1] <= fVar26)))) {
-              if (*(float *)(puVar15 + 8) < fVar23) {
+            if ((((bVar6) && (fVar19 <= local_228.v[0])) && (fVar19 <= local_228.v[1])) &&
+               ((local_228.v[0] <= fVar22 && (local_228.v[1] <= fVar21)))) {
+              if (*(float *)(puVar13 + 8) < min) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
                                    ,0xa04,ASSERT_TYPE_ASSERT,"(r_useTarget.displayDistance >= 0.0f)"
                                    ,"%s");
               }
-              fVar19 = fVar28;
-              if (fVar23 < *(float *)(puVar15 + 8)) {
-                fVar19 = SQRT((local_270.v[1] - local_200.v[1]) * (local_270.v[1] - local_200.v[1])
+              fVar16 = fVar23;
+              if (min < *(float *)(puVar13 + 8)) {
+                fVar16 = SQRT((local_270.v[1] - local_200.v[1]) * (local_270.v[1] - local_200.v[1])
                               + (local_270.v[0] - local_200.v[0]) *
                                 (local_270.v[0] - local_200.v[0]) +
                               (local_270.v[2] - local_200.v[2]) * (local_270.v[2] - local_200.v[2]))
-                         / *(float *)(puVar15 + 8);
+                         / *(float *)(puVar13 + 8);
               }
               if (DCONST_DVARMPFLT_bg_minimizedPromptFadeInDistanceMult == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5102,17 +5119,16 @@ LAB_1425b9cd4:
                                    "%s\n\tDvar %s accessed after deregistration");
               }
               Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_bg_minimizedPromptFadeInDistanceMult);
-              if ((pdVar4->current).value < fVar22) {
+              if ((pdVar4->current).value < max) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
                                    ,0xa07,ASSERT_TYPE_ASSERT,"(fadeInDistFrac >= 1.0f)","%s");
               }
-              fVar19 = I_fclamp((fVar19 - fVar22) / ((pdVar4->current).value - fVar22),fVar23,fVar22
-                               );
+              fVar16 = I_fclamp((fVar16 - max) / ((pdVar4->current).value - max),min,max);
               pdVar4 = DCONST_DVARMPINT_lui_minimizedPromptPulsePeriod;
-              fVar19 = fVar22 - fVar19;
-              iVar7 = pcVar10->time;
-              uVar2 = *(uint *)(puVar15 + -4);
+              fVar16 = max - fVar16;
+              iVar7 = pcVar9->time;
+              uVar2 = *(uint *)(puVar13 + -4);
               if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
@@ -5144,31 +5160,31 @@ LAB_1425b9cd4:
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp"
                                    ,0x979,ASSERT_TYPE_ASSERT,"(modulo > 0)","%s");
               }
-              fVar21 = fVar22 - (pdVar5->current).value;
-              fVar20 = sinf(((float)(((iVar3 / modulo) * ((int)uVar2 % modulo) + iVar7) % iVar3) /
+              fVar18 = max - (pdVar5->current).value;
+              fVar17 = sinf(((float)(((iVar3 / modulo) * ((int)uVar2 % modulo) + iVar7) % iVar3) /
                             (float)iVar3) * 6.2831855);
-              local_220.v[3] = param_4 * fVar19 * (fVar22 - fVar20 * fVar21);
+              local_220.v[3] = alpha * fVar16 * (max - fVar17 * fVar18);
               LUI_CoD_GenerateQuadVerts
-                        (local_228.v[0] - fVar25,local_228.v[1] - fVar25,fVar25 + local_228.v[0],
-                         fVar25 + local_228.v[1],&local_1c8);
+                        (local_228.v[0] - fVar20,local_228.v[1] - fVar20,fVar20 + local_228.v[0],
+                         fVar20 + local_228.v[1],&local_1c8);
               LUI_Render_DrawImage
-                        (param_1,local_240,local_238,&local_1c8,fVar23,fVar23,fVar22,fVar22,
-                         &local_220,(local_240->field36_0x110).imageData.image);
+                        (localClientNum,local_240,local_238,&local_1c8,min,min,max,max,&local_220,
+                         (local_240->field36_0x110).imageData.image);
             }
-            puVar16 = local_280;
-            for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-              *puVar16 = 0;
-              puVar16 = puVar16 + 1;
+            puVar14 = local_280;
+            for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
+              *puVar14 = 0;
+              puVar14 = puVar14 + 1;
             }
-            pvVar17 = &local_270;
-            for (lVar14 = 0xc; ppVar18 = local_250, lVar14 != 0; lVar14 = lVar14 + -1) {
-              *(undefined1 *)pvVar17 = 0;
-              pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+            pvVar15 = &local_270;
+            for (lVar12 = 0xc; ps = local_250, lVar12 != 0; lVar12 = lVar12 + -1) {
+              *(undefined1 *)pvVar15 = 0;
+              pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
             }
           }
           local_288 = local_288 + 1;
-          puVar15 = puVar15 + 0x14;
-          pcVar10 = local_258;
+          puVar13 = puVar13 + 0x14;
+          pcVar9 = local_258;
         } while (local_288 < local_260[0]);
       }
     }
@@ -5199,7 +5215,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupMinimizedInteract
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupMinimizedInteractiveObjects(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupMinimizedInteractiveObjects(lua_State *luaVM)
 
 {
   bool bVar1;
@@ -5215,31 +5231,31 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMinimizedInteractiveObjects(lua_State *p
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::UI_MINIMIZED_CURSOR_HINTS ))"
                        ,"%s");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isuserdata(param_1,1);
+          iVar2 = lua_isuserdata(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              pLVar3 = LUI_ToElement(param_1,1);
+              pLVar3 = LUI_ToElement(luaVM,1);
               pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
               pLVar3->renderFunction = LUIElement_RenderMinimizedInteractiveObjects;
-              fVar4 = lui_tonumber32(param_1,2);
+              fVar4 = lui_tonumber32(luaVM,2);
               (pLVar3->currentAnimationState).field7_0x48.userData = fVar4;
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5248,7 +5264,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMinimizedInteractiveObjects(lua_State *p
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetupMinimizedInteractiveObjects( <dotDiameterPx> )");
+  luaL_error(luaVM,"USAGE: element:SetupMinimizedInteractiveObjects( <dotDiameterPx> )");
 }
 
 
@@ -5287,8 +5303,8 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMinimizedInteractiveObjects(lua_State *p
 
 void __cdecl
 LUIElement_RenderMountHint
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   ContextMountType CVar1;
@@ -5296,15 +5312,15 @@ LUIElement_RenderMountHint
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  ScreenPlacement *pSVar6;
-  cg_t *pcVar7;
+  ScreenPlacement *scrPlace;
+  cg_t *pcVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
+  undefined1 auVar12 [64];
+  float max;
   undefined1 auStackY_158 [32];
   vec2_t local_c0;
   vec3_t local_b8;
@@ -5313,7 +5329,7 @@ LUIElement_RenderMountHint
   local_a8 = __security_cookie ^ (ulonglong)auStackY_158;
   bVar4 = Sys_IsRenderThread();
   if ((!bVar4) || (iVar5 = R_IsInRemoteScreenUpdate(), iVar5 == 0)) {
-    bVar4 = LUIElement_IsImageLike(param_2);
+    bVar4 = LUIElement_IsImageLike(element);
     pdVar3 = DCONST_DVARMPBOOL_mount_indicator_inworld;
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -5327,61 +5343,61 @@ LUIElement_RenderMountHint
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_mount_indicator_inworld);
     if ((pdVar3->current).enabled != false) {
-      pSVar6 = ScrPlace_GetActivePlacement(param_1);
-      fVar8 = LUI_Render_GetCurrentUnitScale();
-      fVar8 = fVar8 * (param_2->currentAnimationState).field7_0x48.userData;
-      fVar12 = fVar8 * 0.5;
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      if (((pcVar7->mountHint).type != MOUNT_TYPE_NONE) &&
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      fVar7 = LUI_Render_GetCurrentUnitScale();
+      fVar7 = fVar7 * (element->currentAnimationState).field7_0x48.userData;
+      fVar11 = fVar7 * 0.5;
+      pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+      if (((pcVar6->mountHint).type != MOUNT_TYPE_NONE) &&
          (bVar4 = CG_WorldPosToScreenPosReal
-                            (param_1,pSVar6,&(pcVar7->mountHint).refinedOrigin,&local_c0), bVar4)) {
-        if ((-fVar12 <= local_c0.v[0]) &&
-           (((-fVar12 <= local_c0.v[1] &&
-             (local_c0.v[0] <= fVar12 + (pSVar6->realViewportSize).v[0])) &&
-            (local_c0.v[1] <= fVar12 + (pSVar6->realViewportSize).v[1])))) {
-          CG_GetPlayerViewOrigin(param_1,&pcVar7->predictedPlayerState,&local_b8);
-          fVar12 = (pcVar7->mountHint).origin.v[0] - local_b8.v[0];
-          fVar10 = (pcVar7->mountHint).origin.v[2] - local_b8.v[2];
-          fVar11 = (pcVar7->mountHint).origin.v[1] - local_b8.v[1];
-          fVar9 = Dvar_GetFloat_Internal_DebugName
+                            (localClientNum,scrPlace,&(pcVar6->mountHint).refinedOrigin,&local_c0),
+         bVar4)) {
+        if ((-fVar11 <= local_c0.v[0]) &&
+           (((-fVar11 <= local_c0.v[1] &&
+             (local_c0.v[0] <= fVar11 + (scrPlace->realViewportSize).v[0])) &&
+            (local_c0.v[1] <= fVar11 + (scrPlace->realViewportSize).v[1])))) {
+          CG_GetPlayerViewOrigin(localClientNum,&pcVar6->predictedPlayerState,&local_b8);
+          fVar11 = (pcVar6->mountHint).origin.v[0] - local_b8.v[0];
+          fVar9 = (pcVar6->mountHint).origin.v[2] - local_b8.v[2];
+          fVar10 = (pcVar6->mountHint).origin.v[1] - local_b8.v[1];
+          fVar8 = Dvar_GetFloat_Internal_DebugName
                             (DCONST_DVARMPFLT_mount_tuning_query_distance,
                              "mount_tuning_query_distance");
-          fVar14 = 1.0;
-          auVar13 = ZEXT1264(ZEXT812(0));
-          if (fVar9 <= 0.0) {
-            fVar12 = 0.0;
+          max = 1.0;
+          auVar12 = ZEXT1264(ZEXT812(0));
+          if (fVar8 <= 0.0) {
+            fVar11 = 0.0;
           }
           else {
-            fVar12 = SQRT(fVar11 * fVar11 + fVar12 * fVar12 + fVar10 * fVar10) * (1.0 / fVar9);
+            fVar11 = SQRT(fVar10 * fVar10 + fVar11 * fVar11 + fVar9 * fVar9) * (1.0 / fVar8);
           }
-          fVar10 = Dvar_GetFloat_Internal_DebugName
-                             (DCONST_DVARFLT_mount_indicator_inworld_fadein_dist_frac,
-                              "mount_indicator_inworld_fadein_dist_frac");
-          if (fVar14 <= fVar10) {
+          fVar9 = Dvar_GetFloat_Internal_DebugName
+                            (DCONST_DVARFLT_mount_indicator_inworld_fadein_dist_frac,
+                             "mount_indicator_inworld_fadein_dist_frac");
+          if (max <= fVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",
                                0xa71,ASSERT_TYPE_ASSERT,"(fadeInDistFrac < 1.0f)","%s");
           }
-          fVar10 = I_fclamp((fVar12 - fVar10) / (fVar14 - fVar10),0.0,fVar14);
-          fVar12 = fVar14 - (pcVar7->predictedPlayerState).mountState.mountFraction;
-          fVar10 = fVar14 - fVar10;
-          fVar11 = Dvar_GetFloat_Internal_DebugName
+          fVar9 = I_fclamp((fVar11 - fVar9) / (max - fVar9),0.0,max);
+          fVar11 = max - (pcVar6->predictedPlayerState).mountState.mountFraction;
+          fVar9 = max - fVar9;
+          fVar10 = Dvar_GetFloat_Internal_DebugName
                              (DCONST_DVARFLT_mount_indicator_alphascale,"mount_indicator_alphascale"
                              );
-          CVar1 = (pcVar7->mountHint).type;
+          CVar1 = (pcVar6->mountHint).type;
           if (CVar1 == MOUNT_TYPE_LEFT) {
-            fVar9 = -90.0;
+            fVar8 = -90.0;
           }
           else {
             auVar2 = vpcmpeqd_avx(ZEXT416(CVar1),ZEXT416(3));
-            auVar2 = vblendvps_avx(auVar13._0_16_,SUB6416(ZEXT464(0x42b40000),0),auVar2);
-            fVar9 = auVar2._0_4_;
+            auVar2 = vblendvps_avx(auVar12._0_16_,SUB6416(ZEXT464(0x42b40000),0),auVar2);
+            fVar8 = auVar2._0_4_;
           }
           LUI_Render_DrawQuadRotated
-                    (param_1,param_2,local_c0.v[0],local_c0.v[1],fVar8,fVar8,auVar13._0_4_,
-                     auVar13._0_4_,fVar14,fVar14,fVar9,param_5,param_6,param_7,
-                     fVar11 * param_4 * fVar10 * fVar12,(param_2->field36_0x110).imageData.image,
-                     param_8);
+                    (localClientNum,element,local_c0.v[0],local_c0.v[1],fVar7,fVar7,auVar12._0_4_,
+                     auVar12._0_4_,max,max,fVar8,red,green,blue,fVar10 * alpha * fVar9 * fVar11,
+                     (element->field36_0x110).imageData.image,luaVM);
         }
       }
     }
@@ -5412,38 +5428,38 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupMountHint__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupMountHint(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupMountHint(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
+              pLVar2 = LUI_ToElement(luaVM,1);
               pLVar2->usageFlags = pLVar2->usageFlags | DISABLE_QUADCACHE;
               pLVar2->renderFunction = LUIElement_RenderMountHint;
-              fVar3 = lui_tonumber32(param_1,2);
+              fVar3 = lui_tonumber32(luaVM,2);
               (pLVar2->currentAnimationState).field7_0x48.userData = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -5452,7 +5468,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMountHint(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetupMountHint( <dotDiameterPx> )");
+  luaL_error(luaVM,"USAGE: element:SetupMountHint( <dotDiameterPx> )");
 }
 
 
@@ -5488,17 +5504,17 @@ int __cdecl LUI_LuaCall_LUIElement_SetupMountHint(lua_State *param_1)
 
 void __cdecl
 LUIElement_DynamicCrosshair_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
-  LUIElement *pLVar1;
+  LUIElement *element_00;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  dvar_t *pdVar4;
-  cg_t *pcVar5;
-  ScreenPlacement *pSVar6;
-  float fVar7;
+  dvar_t *pdVar3;
+  cg_t *cgameGlob;
+  ScreenPlacement *pSVar4;
+  float fVar5;
   undefined1 auStackY_168 [32];
   float local_120;
   float local_11c;
@@ -5509,52 +5525,53 @@ LUIElement_DynamicCrosshair_Layout
   tmat33_t<vec3_t> local_90;
   ulonglong local_68;
   
-  pdVar4 = DVARBOOL_cg_crosshairDynamic;
+  pdVar3 = DVARBOOL_cg_crosshairDynamic;
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (((param_2->currentAnimationState).flags & 1) == 0) {
+  if (((element->currentAnimationState).flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xaa2,
                        ASSERT_TYPE_ASSERT,"(element->currentAnimationState.flags & ( 1 << 0 ))","%s"
                       );
   }
-  fVar7 = 0.0;
+  fVar5 = 0.0;
   local_120 = 0.0;
   local_11c = 0.0;
   if (DVARBOOL_cg_crosshairDynamic != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_crosshairDynamic);
-    if ((pdVar4->current).enabled != false) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      pSVar6 = ScrPlace_GetActivePlacement(param_1);
+    if ((pdVar3->current).enabled != false) {
+      cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+      pSVar4 = ScrPlace_GetActivePlacement(localClientNum);
       CG_CalcCrosshairPosition
-                (pcVar5,(pSVar6->realViewportSize).v[0],(pSVar6->realViewportSize).v[1],&local_120,
-                 &local_11c);
-      AnglesToAxis(&pcVar5->refdefViewAngles,&local_108);
+                (cgameGlob,(pSVar4->realViewportSize).v[0],(pSVar4->realViewportSize).v[1],
+                 &local_120,&local_11c);
+      AnglesToAxis(&cgameGlob->refdefViewAngles,&local_108);
       MatrixTranspose(&local_108,&local_e0);
-      AnglesToAxis(&pcVar5->gunAnglesExtrapolated,&local_b8);
+      AnglesToAxis(&cgameGlob->gunAnglesExtrapolated,&local_b8);
       MatrixMultiply(&local_b8,&local_e0,&local_90);
       AxisToAngles(&local_90,&local_118);
-      fVar7 = -local_118.v[2];
-      if (((uint)fVar7 & 0x7f800000) == 0x7f800000) {
+      fVar5 = -local_118.v[2];
+      if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.cpp",0xabd
                            ,ASSERT_TYPE_ASSERT,"(!IS_NAN( roll ))","%s");
       }
     }
-    fVar2 = (1.0 / param_3) * local_120;
-    fVar3 = (1.0 / param_3) * local_11c;
-    (param_2->currentAnimationState).position.x.offsets[0] = fVar2;
-    (param_2->currentAnimationState).position.x.offsets[1] = fVar2;
-    (param_2->currentAnimationState).position.y.offsets[0] = fVar3;
-    (param_2->currentAnimationState).position.y.offsets[1] = fVar3;
-    (param_2->currentAnimationState).position.x.anchors[0] = 0.5;
-    (param_2->currentAnimationState).position.x.anchors[1] = 0.5;
-    (param_2->currentAnimationState).position.y.anchors[0] = 0.5;
-    (param_2->currentAnimationState).position.y.anchors[1] = 0.5;
-    (param_2->currentAnimationState).zRot = fVar7;
-    param_2->layoutCached = false;
-    LUIElement_UpdateLayout(param_2,param_3,param_4,param_5);
-    for (pLVar1 = param_2->firstChild; pLVar1 != (LUIElement *)0x0; pLVar1 = pLVar1->nextSibling) {
-      LUIElement_Layout(param_1,pLVar1,param_3,param_4,param_5);
+    fVar1 = (1.0 / unitScale) * local_120;
+    fVar2 = (1.0 / unitScale) * local_11c;
+    (element->currentAnimationState).position.x.offsets[0] = fVar1;
+    (element->currentAnimationState).position.x.offsets[1] = fVar1;
+    (element->currentAnimationState).position.y.offsets[0] = fVar2;
+    (element->currentAnimationState).position.y.offsets[1] = fVar2;
+    (element->currentAnimationState).position.x.anchors[0] = 0.5;
+    (element->currentAnimationState).position.x.anchors[1] = 0.5;
+    (element->currentAnimationState).position.y.anchors[0] = 0.5;
+    (element->currentAnimationState).position.y.anchors[1] = 0.5;
+    (element->currentAnimationState).zRot = fVar5;
+    element->layoutCached = false;
+    LUIElement_UpdateLayout(element,unitScale,deltaTime,luaVM);
+    for (element_00 = element->firstChild; element_00 != (LUIElement *)0x0;
+        element_00 = element_00->nextSibling) {
+      LUIElement_Layout(localClientNum,element_00,unitScale,deltaTime,luaVM);
     }
     return;
   }
@@ -5586,30 +5603,30 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupDynamicCrosshair_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupDynamicCrosshair(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupDynamicCrosshair(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   pLVar2->layoutFunction = LUIElement_DynamicCrosshair_Layout;
   pLVar2->usageFlags = pLVar2->usageFlags | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

@@ -40,7 +40,7 @@ MutableTypeReg * __cdecl hkReflect::getTypeReg(void)
 // 142B09E90  typeFromName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.cpp:32)
 // global singleton 1564ae408 HighGlobal RefPtrNoDtor<hkReflect::Detail::BuiltinTypeReg> (8)
 
-Type * __cdecl hkReflect::typeFromName(char *param_1)
+Type * __cdecl hkReflect::typeFromName(char *name)
 
 {
   Type *pTVar1;
@@ -48,7 +48,7 @@ Type * __cdecl hkReflect::typeFromName(char *param_1)
                     /* WARNING: Could not recover jumptable at 0x000142b09e9d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pTVar1 = (Type *)(**(code **)(*(longlong *)Detail::BuiltinTypeReg::singleton + 0x18))
-                             (Detail::BuiltinTypeReg::singleton,param_1);
+                             (Detail::BuiltinTypeReg::singleton,name);
   return pTVar1;
 }
 
@@ -56,7 +56,7 @@ Type * __cdecl hkReflect::typeFromName(char *param_1)
 // 142B09EB0  typeFromType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.cpp:37)
 // global singleton 1564ae408 HighGlobal RefPtrNoDtor<hkReflect::Detail::BuiltinTypeReg> (8)
 
-Type * __cdecl hkReflect::typeFromType(Type *param_1)
+Type * __cdecl hkReflect::typeFromType(Type *type)
 
 {
   Type *pTVar1;
@@ -64,7 +64,7 @@ Type * __cdecl hkReflect::typeFromType(Type *param_1)
                     /* WARNING: Could not recover jumptable at 0x000142b09ebd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pTVar1 = (Type *)(**(code **)(*(longlong *)Detail::BuiltinTypeReg::singleton + 0x20))
-                             (Detail::BuiltinTypeReg::singleton,param_1);
+                             (Detail::BuiltinTypeReg::singleton,type);
   return pTVar1;
 }
 

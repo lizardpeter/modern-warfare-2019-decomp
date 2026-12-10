@@ -31,7 +31,7 @@ void __thiscall LargeLocalAllocator::Reset(LargeLocalAllocator *this)
 
 void * __thiscall
 LargeLocalAllocator::Push
-          (LargeLocalAllocator *this,LargeLocalAllocator *param_1,ulong64 param_2,char *param_3)
+          (LargeLocalAllocator *this,LargeLocalAllocator *otherAllocator,ulong64 size,char *name)
 
 {
   undefined1 *puVar1;
@@ -40,30 +40,30 @@ LargeLocalAllocator::Push
   ulonglong uVar4;
   char *pcVar5;
   
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  if ((param_2 & 0x7f) != 0) {
+  if ((size & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(IsAligned( size, LARGE_LOCAL_ALIGNMENT ))","%s");
   }
-  if (param_1->m_direction == this->m_direction) {
+  if (otherAllocator->m_direction == this->m_direction) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x58,
                        ASSERT_TYPE_ASSERT,"(otherAllocator.m_direction != m_direction)","%s");
   }
   Sys_LockWrite(&s_largeLocalCritSect);
   if (this->m_direction == BottomUp) {
-    if (param_1->m_curPos < this->m_curPos) {
+    if (otherAllocator->m_curPos < this->m_curPos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x60,
                          ASSERT_TYPE_ASSERT,"(m_curPos <= otherAllocator.m_curPos)","%s");
     }
     pcVar5 = this->m_curPos;
-    if (param_1->m_curPos < pcVar5 + param_2) {
+    if (otherAllocator->m_curPos < pcVar5 + size) {
       Mem_LargeLocal_DumpStatsInternal();
       Mem_Error_CannotAlloc_Dev
                 (LARGELOCAL,"LargeLocalAllocator::AllocFailure",
@@ -71,20 +71,20 @@ LargeLocalAllocator::Push
                  "size=%zu name=%s\n");
       pcVar5 = this->m_curPos;
     }
-    this->m_curPos = pcVar5 + param_2;
-    uVar4 = (longlong)param_1->m_curPos - (longlong)(pcVar5 + param_2);
+    this->m_curPos = pcVar5 + size;
+    uVar4 = (longlong)otherAllocator->m_curPos - (longlong)(pcVar5 + size);
     if (uVar4 < s_largeLocalMinFree) {
       s_largeLocalMinFree = uVar4;
     }
   }
   else {
-    if (this->m_curPos < param_1->m_curPos) {
+    if (this->m_curPos < otherAllocator->m_curPos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x70,
                          ASSERT_TYPE_ASSERT,"(m_curPos >= otherAllocator.m_curPos)","%s");
     }
     pcVar5 = this->m_curPos;
-    if (pcVar5 + -param_2 < param_1->m_curPos) {
+    if (pcVar5 + -size < otherAllocator->m_curPos) {
       Mem_LargeLocal_DumpStatsInternal();
       Mem_Error_CannotAlloc_Dev
                 (LARGELOCAL,"LargeLocalAllocator::AllocFailure",
@@ -92,9 +92,9 @@ LargeLocalAllocator::Push
                  "size=%zu name=%s\n");
       pcVar5 = this->m_curPos;
     }
-    pcVar5 = pcVar5 + -param_2;
+    pcVar5 = pcVar5 + -size;
     this->m_curPos = pcVar5;
-    uVar4 = (longlong)pcVar5 - (longlong)param_1->m_curPos;
+    uVar4 = (longlong)pcVar5 - (longlong)otherAllocator->m_curPos;
     if (uVar4 < s_largeLocalMinFree) {
       s_largeLocalMinFree = uVar4;
     }
@@ -108,8 +108,8 @@ LargeLocalAllocator::Push
     if (*(ulonglong *)&(this->m_debugInfo).field_0x600 < 0x40) {
       lVar3 = *(longlong *)&(this->m_debugInfo).field_0x600;
       puVar2 = (undefined8 *)(&(this->m_debugInfo).field_0x0 + lVar3 * 0x18);
-      *puVar2 = param_3;
-      puVar2[1] = param_2;
+      *puVar2 = name;
+      puVar2[1] = size;
       *(char **)(&(this->m_debugInfo).field_0x10 + lVar3 * 0x18) = pcVar5;
       puVar1 = &(this->m_debugInfo).field_0x600;
       *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
@@ -129,7 +129,7 @@ LargeLocalAllocator::Push
 // 140DE35D0  Pop  (memory/mem_largelocal.cpp:144)
 
 void __thiscall
-LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2,char *param_3)
+LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *voidPtr,ulong64 size,char *name)
 
 {
   undefined1 *puVar1;
@@ -137,22 +137,22 @@ LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2
   bool bVar3;
   
   Sys_LockWrite(&s_largeLocalCritSect);
-  if (param_1 < s_largeLocalBuffer) {
+  if (voidPtr < s_largeLocalBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(ptr >= s_largeLocalBuffer)","%s");
   }
-  if (&s_largeLocalCritSect < param_1) {
+  if (&s_largeLocalCritSect < voidPtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x116,
                        ASSERT_TYPE_ASSERT,
                        "(ptr <= ( s_largeLocalBuffer + sizeof( s_largeLocalBuffer ) ))","%s");
   }
   if (this->m_direction == BottomUp) {
-    bVar3 = param_1 <= this->m_curPos;
+    bVar3 = voidPtr <= this->m_curPos;
   }
   else {
-    bVar3 = this->m_curPos <= param_1;
+    bVar3 = this->m_curPos <= voidPtr;
   }
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -170,7 +170,7 @@ LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                        ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
   }
-  if ((&this->m_basePos)[lVar2 * 3] != (char *)param_2) {
+  if ((&this->m_basePos)[lVar2 * 3] != (char *)size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(m_debugInfo.back().m_size == size)","%s");
@@ -186,7 +186,7 @@ LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                        ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
   }
-  if (*(char **)(&this->m_direction + lVar2 * 6) != param_3) {
+  if (*(char **)(&this->m_direction + lVar2 * 6) != name) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(m_debugInfo.back().m_name == name)","%s");
@@ -202,7 +202,7 @@ LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                        ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
   }
-  if ((&this->m_curPos)[lVar2 * 3] != param_1) {
+  if ((&this->m_curPos)[lVar2 * 3] != voidPtr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(m_debugInfo.back().m_ptr == ptr)","%s");
@@ -215,10 +215,10 @@ LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2
   puVar1 = &(this->m_debugInfo).field_0x600;
   *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
   if (this->m_direction != BottomUp) {
-    param_1 = (char *)(param_2 + (longlong)param_1);
+    voidPtr = (char *)(size + (longlong)voidPtr);
   }
-  this->m_curPos = param_1;
-  if (((ulonglong)param_1 & 0x7f) != 0) {
+  this->m_curPos = voidPtr;
+  if (((ulonglong)voidPtr & 0x7f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(IsAligned( m_curPos, LARGE_LOCAL_ALIGNMENT ))","%s");
@@ -230,7 +230,7 @@ LargeLocalAllocator::Pop(LargeLocalAllocator *this,void *param_1,ulong64 param_2
 
 // 140DE3F70  ResetToMark  (memory/mem_largelocal.cpp:174)
 
-void __thiscall LargeLocalAllocator::ResetToMark(LargeLocalAllocator *this,ulong64 param_1)
+void __thiscall LargeLocalAllocator::ResetToMark(LargeLocalAllocator *this,ulong64 mark)
 
 {
   undefined1 *puVar1;
@@ -238,22 +238,22 @@ void __thiscall LargeLocalAllocator::ResetToMark(LargeLocalAllocator *this,ulong
   bool bVar3;
   
   Sys_LockWrite(&s_largeLocalCritSect);
-  if (param_1 < s_largeLocalBuffer) {
+  if (mark < s_largeLocalBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(ptr >= s_largeLocalBuffer)","%s");
   }
-  if (&s_largeLocalCritSect < param_1) {
+  if (&s_largeLocalCritSect < mark) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x116,
                        ASSERT_TYPE_ASSERT,
                        "(ptr <= ( s_largeLocalBuffer + sizeof( s_largeLocalBuffer ) ))","%s");
   }
   if (this->m_direction == BottomUp) {
-    bVar3 = param_1 <= this->m_curPos;
+    bVar3 = mark <= this->m_curPos;
   }
   else {
-    bVar3 = this->m_curPos <= param_1;
+    bVar3 = this->m_curPos <= mark;
   }
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -274,7 +274,7 @@ void __thiscall LargeLocalAllocator::ResetToMark(LargeLocalAllocator *this,ulong
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      if ((&this->m_curPos)[lVar2 * 3] < param_1) break;
+      if ((&this->m_curPos)[lVar2 * 3] < mark) break;
     }
     else {
       if (*(longlong *)&(this->m_debugInfo).field_0x600 == 0) {
@@ -288,7 +288,7 @@ void __thiscall LargeLocalAllocator::ResetToMark(LargeLocalAllocator *this,ulong
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      if (param_1 <= (&this->m_curPos)[lVar2 * 3]) break;
+      if (mark <= (&this->m_curPos)[lVar2 * 3]) break;
     }
     if (*(longlong *)&(this->m_debugInfo).field_0x600 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -299,7 +299,7 @@ void __thiscall LargeLocalAllocator::ResetToMark(LargeLocalAllocator *this,ulong
     *(longlong *)puVar1 = *(longlong *)puVar1 + -1;
     lVar2 = *(longlong *)puVar1;
   }
-  this->m_curPos = (char *)param_1;
+  this->m_curPos = (char *)mark;
   Sys_UnlockWrite(&s_largeLocalCritSect);
   return;
 }
@@ -473,41 +473,41 @@ LargeLocalAllocator * __cdecl Mem_LargeLocal_GetCurrentAllocator(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 Mem_LargeLocal * __thiscall
-Mem_LargeLocal::Mem_LargeLocal(Mem_LargeLocal *this,ulong64 param_1,char *param_2)
+Mem_LargeLocal::Mem_LargeLocal(Mem_LargeLocal *this,ulong64 size,char *name)
 
 {
   bool bVar1;
   int iVar2;
-  ThreadContext TVar3;
+  ThreadContext threadContext;
   LargeLocalAllocator *this_00;
-  void *pvVar4;
-  LargeLocalAllocator *pLVar5;
-  ulonglong uVar6;
+  void *pvVar3;
+  LargeLocalAllocator *otherAllocator;
+  ulonglong size_00;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
     iVar2 = Mem_CanUseServerLargeLocal();
     if (iVar2 == 0) {
-      TVar3 = Sys_GetCurrentThreadContext();
-      Sys_GetThreadContextName(TVar3);
+      threadContext = Sys_GetCurrentThreadContext();
+      Sys_GetThreadContextName(threadContext);
       Sys_Error((ObfuscateErrorText)0x143e5ca58);
     }
   }
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_largelocal.cpp",0x176,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  this->m_name = param_2;
-  uVar6 = param_1 + 0x7f & 0xffffffffffffff80;
+  this->m_name = name;
+  size_00 = size + 0x7f & 0xffffffffffffff80;
   this_00 = Mem_LargeLocal_GetCurrentAllocator();
-  pLVar5 = &s_largeLocalMain;
+  otherAllocator = &s_largeLocalMain;
   if (this_00 == &s_largeLocalMain) {
-    pLVar5 = &s_largeLocalServer;
+    otherAllocator = &s_largeLocalServer;
   }
-  pvVar4 = LargeLocalAllocator::Push(this_00,pLVar5,uVar6,param_2);
-  this->m_ptr = pvVar4;
-  this->m_size = uVar6;
+  pvVar3 = LargeLocalAllocator::Push(this_00,otherAllocator,size_00,name);
+  this->m_ptr = pvVar3;
+  this->m_size = size_00;
   return this;
 }
 
@@ -521,15 +521,15 @@ void __thiscall Mem_LargeLocal::~Mem_LargeLocal(Mem_LargeLocal *this)
 {
   bool bVar1;
   int iVar2;
-  ThreadContext TVar3;
+  ThreadContext threadContext;
   LargeLocalAllocator *this_00;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
     iVar2 = Mem_CanUseServerLargeLocal();
     if (iVar2 == 0) {
-      TVar3 = Sys_GetCurrentThreadContext();
-      Sys_GetThreadContextName(TVar3);
+      threadContext = Sys_GetCurrentThreadContext();
+      Sys_GetThreadContextName(threadContext);
       Sys_Error((ObfuscateErrorText)0x143e5ca58);
     }
   }
@@ -604,19 +604,19 @@ ulong64 __cdecl Mem_LargeLocal_GetMark(void)
 {
   bool bVar1;
   int iVar2;
-  ThreadContext TVar3;
-  threadId_t tVar4;
-  LargeLocalAllocator *pLVar5;
+  ThreadContext threadContext;
+  threadId_t tVar3;
+  LargeLocalAllocator *pLVar4;
   
   bVar1 = Sys_IsMainThread();
   if ((!bVar1) && (iVar2 = Mem_CanUseServerLargeLocal(), iVar2 == 0)) {
-    TVar3 = Sys_GetCurrentThreadContext();
-    Sys_GetThreadContextName(TVar3);
+    threadContext = Sys_GetCurrentThreadContext();
+    Sys_GetThreadContextName(threadContext);
     Sys_Error((ObfuscateErrorText)0x143e5ca58);
   }
-  pLVar5 = Mem_LargeLocal_GetCurrentAllocator();
-  tVar4 = Sys_GetCurrentThreadId();
-  if (s_largeLocalCritSect.writeThreadId != tVar4) {
+  pLVar4 = Mem_LargeLocal_GetCurrentAllocator();
+  tVar3 = Sys_GetCurrentThreadId();
+  if (s_largeLocalCritSect.writeThreadId != tVar3) {
     LOCK();
     s_largeLocalCritSect.readCount = s_largeLocalCritSect.readCount + 1;
     UNLOCK();
@@ -631,7 +631,7 @@ ulong64 __cdecl Mem_LargeLocal_GetMark(void)
     LOCK();
     s_largeLocalCritSect.readCount = s_largeLocalCritSect.readCount + -1;
     UNLOCK();
-    return (ulong64)pLVar5->m_curPos;
+    return (ulong64)pLVar4->m_curPos;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
@@ -645,25 +645,25 @@ ulong64 __cdecl Mem_LargeLocal_GetMark(void)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Mem_LargeLocal_ResetToMark(ulong64 param_1)
+void __cdecl Mem_LargeLocal_ResetToMark(ulong64 markPos)
 
 {
   bool bVar1;
   int iVar2;
-  ThreadContext TVar3;
+  ThreadContext threadContext;
   LargeLocalAllocator *this;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
     iVar2 = Mem_CanUseServerLargeLocal();
     if (iVar2 == 0) {
-      TVar3 = Sys_GetCurrentThreadContext();
-      Sys_GetThreadContextName(TVar3);
+      threadContext = Sys_GetCurrentThreadContext();
+      Sys_GetThreadContextName(threadContext);
       Sys_Error((ObfuscateErrorText)0x143e5ca58);
     }
   }
   this = Mem_LargeLocal_GetCurrentAllocator();
-  LargeLocalAllocator::ResetToMark(this,param_1);
+  LargeLocalAllocator::ResetToMark(this,markPos);
   return;
 }
 

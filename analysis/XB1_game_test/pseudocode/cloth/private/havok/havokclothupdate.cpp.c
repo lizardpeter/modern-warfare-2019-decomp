@@ -4,41 +4,41 @@
 
 void __thiscall
 bitarray_base<bitarray<1024>_>::copyBitArray
-          (bitarray_base<bitarray<1024>_> *this,bitarray_base<bitarray<1024>_> *param_1)
+          (bitarray_base<bitarray<1024>_> *this,bitarray_base<bitarray<1024>_> *otherBitSet)
 
 {
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  *(undefined4 *)(this + 4) = *(undefined4 *)(param_1 + 4);
-  *(undefined4 *)(this + 8) = *(undefined4 *)(param_1 + 8);
-  *(undefined4 *)(this + 0xc) = *(undefined4 *)(param_1 + 0xc);
-  *(undefined4 *)(this + 0x10) = *(undefined4 *)(param_1 + 0x10);
-  *(undefined4 *)(this + 0x14) = *(undefined4 *)(param_1 + 0x14);
-  *(undefined4 *)(this + 0x18) = *(undefined4 *)(param_1 + 0x18);
-  *(undefined4 *)(this + 0x1c) = *(undefined4 *)(param_1 + 0x1c);
-  *(undefined4 *)(this + 0x20) = *(undefined4 *)(param_1 + 0x20);
-  *(undefined4 *)(this + 0x24) = *(undefined4 *)(param_1 + 0x24);
-  *(undefined4 *)(this + 0x28) = *(undefined4 *)(param_1 + 0x28);
-  *(undefined4 *)(this + 0x2c) = *(undefined4 *)(param_1 + 0x2c);
-  *(undefined4 *)(this + 0x30) = *(undefined4 *)(param_1 + 0x30);
-  *(undefined4 *)(this + 0x34) = *(undefined4 *)(param_1 + 0x34);
-  *(undefined4 *)(this + 0x38) = *(undefined4 *)(param_1 + 0x38);
-  *(undefined4 *)(this + 0x3c) = *(undefined4 *)(param_1 + 0x3c);
-  *(undefined4 *)(this + 0x40) = *(undefined4 *)(param_1 + 0x40);
-  *(undefined4 *)(this + 0x44) = *(undefined4 *)(param_1 + 0x44);
-  *(undefined4 *)(this + 0x48) = *(undefined4 *)(param_1 + 0x48);
-  *(undefined4 *)(this + 0x4c) = *(undefined4 *)(param_1 + 0x4c);
-  *(undefined4 *)(this + 0x50) = *(undefined4 *)(param_1 + 0x50);
-  *(undefined4 *)(this + 0x54) = *(undefined4 *)(param_1 + 0x54);
-  *(undefined4 *)(this + 0x58) = *(undefined4 *)(param_1 + 0x58);
-  *(undefined4 *)(this + 0x5c) = *(undefined4 *)(param_1 + 0x5c);
-  *(undefined4 *)(this + 0x60) = *(undefined4 *)(param_1 + 0x60);
-  *(undefined4 *)(this + 100) = *(undefined4 *)(param_1 + 100);
-  *(undefined4 *)(this + 0x68) = *(undefined4 *)(param_1 + 0x68);
-  *(undefined4 *)(this + 0x6c) = *(undefined4 *)(param_1 + 0x6c);
-  *(undefined4 *)(this + 0x70) = *(undefined4 *)(param_1 + 0x70);
-  *(undefined4 *)(this + 0x74) = *(undefined4 *)(param_1 + 0x74);
-  *(undefined4 *)(this + 0x78) = *(undefined4 *)(param_1 + 0x78);
-  *(undefined4 *)(this + 0x7c) = *(undefined4 *)(param_1 + 0x7c);
+  *(undefined4 *)this = *(undefined4 *)otherBitSet;
+  *(undefined4 *)(this + 4) = *(undefined4 *)(otherBitSet + 4);
+  *(undefined4 *)(this + 8) = *(undefined4 *)(otherBitSet + 8);
+  *(undefined4 *)(this + 0xc) = *(undefined4 *)(otherBitSet + 0xc);
+  *(undefined4 *)(this + 0x10) = *(undefined4 *)(otherBitSet + 0x10);
+  *(undefined4 *)(this + 0x14) = *(undefined4 *)(otherBitSet + 0x14);
+  *(undefined4 *)(this + 0x18) = *(undefined4 *)(otherBitSet + 0x18);
+  *(undefined4 *)(this + 0x1c) = *(undefined4 *)(otherBitSet + 0x1c);
+  *(undefined4 *)(this + 0x20) = *(undefined4 *)(otherBitSet + 0x20);
+  *(undefined4 *)(this + 0x24) = *(undefined4 *)(otherBitSet + 0x24);
+  *(undefined4 *)(this + 0x28) = *(undefined4 *)(otherBitSet + 0x28);
+  *(undefined4 *)(this + 0x2c) = *(undefined4 *)(otherBitSet + 0x2c);
+  *(undefined4 *)(this + 0x30) = *(undefined4 *)(otherBitSet + 0x30);
+  *(undefined4 *)(this + 0x34) = *(undefined4 *)(otherBitSet + 0x34);
+  *(undefined4 *)(this + 0x38) = *(undefined4 *)(otherBitSet + 0x38);
+  *(undefined4 *)(this + 0x3c) = *(undefined4 *)(otherBitSet + 0x3c);
+  *(undefined4 *)(this + 0x40) = *(undefined4 *)(otherBitSet + 0x40);
+  *(undefined4 *)(this + 0x44) = *(undefined4 *)(otherBitSet + 0x44);
+  *(undefined4 *)(this + 0x48) = *(undefined4 *)(otherBitSet + 0x48);
+  *(undefined4 *)(this + 0x4c) = *(undefined4 *)(otherBitSet + 0x4c);
+  *(undefined4 *)(this + 0x50) = *(undefined4 *)(otherBitSet + 0x50);
+  *(undefined4 *)(this + 0x54) = *(undefined4 *)(otherBitSet + 0x54);
+  *(undefined4 *)(this + 0x58) = *(undefined4 *)(otherBitSet + 0x58);
+  *(undefined4 *)(this + 0x5c) = *(undefined4 *)(otherBitSet + 0x5c);
+  *(undefined4 *)(this + 0x60) = *(undefined4 *)(otherBitSet + 0x60);
+  *(undefined4 *)(this + 100) = *(undefined4 *)(otherBitSet + 100);
+  *(undefined4 *)(this + 0x68) = *(undefined4 *)(otherBitSet + 0x68);
+  *(undefined4 *)(this + 0x6c) = *(undefined4 *)(otherBitSet + 0x6c);
+  *(undefined4 *)(this + 0x70) = *(undefined4 *)(otherBitSet + 0x70);
+  *(undefined4 *)(this + 0x74) = *(undefined4 *)(otherBitSet + 0x74);
+  *(undefined4 *)(this + 0x78) = *(undefined4 *)(otherBitSet + 0x78);
+  *(undefined4 *)(this + 0x7c) = *(undefined4 *)(otherBitSet + 0x7c);
   return;
 }
 
@@ -46,8 +46,7 @@ bitarray_base<bitarray<1024>_>::copyBitArray
 // 141F944A0  copy<hkGeometry::Triangle>  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
 void __cdecl
-hkArrayBase<hkGeometry::Triangle>::copy<hkGeometry::Triangle>
-          (Triangle *param_1,Triangle *param_2,int param_3)
+hkArrayBase<hkGeometry::Triangle>::copy<hkGeometry::Triangle>(Triangle *dst,Triangle *src,int n)
 
 {
   undefined8 *puVar1;
@@ -56,18 +55,18 @@ hkArrayBase<hkGeometry::Triangle>::copy<hkGeometry::Triangle>
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar5 = (longlong)param_2 - (longlong)param_1;
+  lVar4 = (longlong)n;
+  if (0 < n) {
+    lVar5 = (longlong)src - (longlong)dst;
     do {
-      puVar1 = (undefined8 *)(lVar5 + (longlong)param_1);
+      puVar1 = (undefined8 *)(lVar5 + (longlong)dst);
       uVar2 = *puVar1;
       uVar3 = puVar1[1];
-      param_1->m_a = (int)uVar2;
-      param_1->m_b = (int)((ulonglong)uVar2 >> 0x20);
-      param_1->m_c = (int)uVar3;
-      param_1->m_material = (int)((ulonglong)uVar3 >> 0x20);
-      param_1 = param_1 + 1;
+      dst->m_a = (int)uVar2;
+      dst->m_b = (int)((ulonglong)uVar2 >> 0x20);
+      dst->m_c = (int)uVar3;
+      dst->m_material = (int)((ulonglong)uVar3 >> 0x20);
+      dst = dst + 1;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
   }
@@ -108,7 +107,7 @@ void __cdecl HavokCloth_Update_AllocateMemory(void)
 // 141F9D440  fire  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.hxx:156)
 
 void __thiscall
-hkSignal2<hclWorld_*,float>::fire(hkSignal2<hclWorld_*,float> *this,hclWorld *param_1,float param_2)
+hkSignal2<hclWorld_*,float>::fire(hkSignal2<hclWorld_*,float> *this,hclWorld *p0,float p1)
 
 {
   hkSignal2<hclWorld_*,float> hVar1;
@@ -121,7 +120,7 @@ hkSignal2<hclWorld_*,float>::fire(hkSignal2<hclWorld_*,float> *this,hclWorld *pa
   undefined1 auVar7 [64];
   
   auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = p1;
   hVar1 = *this;
   hVar2 = (hkSignal2<hclWorld_*,float>)((ulonglong)hVar1 & 0xfffffffffffffffd | 1);
   *this = hVar2;
@@ -133,7 +132,7 @@ hkSignal2<hclWorld_*,float>::fire(hkSignal2<hclWorld_*,float> *this,hclWorld *pa
       phVar6 = (hkSignal2<hclWorld_*,float> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,auVar7._0_8_);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,auVar7._0_8_);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -172,7 +171,7 @@ void __cdecl HavokCloth_Update_FreeMemory(void)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_GlobalWorldCreated(uint param_1)
+void __cdecl HavokCloth_Update_GlobalWorldCreated(uint globalWorldId)
 
 {
   bool bVar1;
@@ -185,13 +184,13 @@ void __cdecl HavokCloth_Update_GlobalWorldCreated(uint param_1)
                        ,0xac,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xad,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  memset(s_havokCloth_Update_Datas + param_1,0,0x13d0);
+  memset(s_havokCloth_Update_Datas + globalWorldId,0,0x13d0);
   return;
 }
 
@@ -200,7 +199,7 @@ void __cdecl HavokCloth_Update_GlobalWorldCreated(uint param_1)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_GlobalWorldDestroyed(uint param_1)
+void __cdecl HavokCloth_Update_GlobalWorldDestroyed(uint globalWorldId)
 
 {
   bool bVar1;
@@ -213,13 +212,13 @@ void __cdecl HavokCloth_Update_GlobalWorldDestroyed(uint param_1)
                        ,0xba,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xbb,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  memset(s_havokCloth_Update_Datas + param_1,0,0x13d0);
+  memset(s_havokCloth_Update_Datas + globalWorldId,0,0x13d0);
   return;
 }
 
@@ -230,7 +229,7 @@ void __cdecl HavokCloth_Update_GlobalWorldDestroyed(uint param_1)
 
 void __cdecl
 HavokCloth_Update_SetInstanceTransform
-          (uint param_1,uint param_2,hkVector4f *param_3,hkQuaternionf *param_4)
+          (uint globalWorldId,uint instanceId,hkVector4f *origin,hkQuaternionf *orientation)
 
 {
   dvar_t *pdVar1;
@@ -246,18 +245,18 @@ HavokCloth_Update_SetInstanceTransform
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xc9,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xca,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xcb,ASSERT_TYPE_ASSERT,
@@ -283,9 +282,9 @@ HavokCloth_Update_SetInstanceTransform
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
-    HavokCloth_SetInstancePosition(param_1,param_2,param_3);
-    HavokCloth_SetInstanceOrientation(param_1,param_2,param_4);
+  if (instanceId < (pdVar1->current).unsignedInt) {
+    HavokCloth_SetInstancePosition(globalWorldId,instanceId,origin);
+    HavokCloth_SetInstanceOrientation(globalWorldId,instanceId,orientation);
     return;
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
@@ -319,7 +318,7 @@ HavokCloth_Update_SetInstanceTransform
 // global DCONST_DVARINT_cloth_MaxInstances 1515152c0 HighGlobal dvar_t * (8)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
-void __cdecl HavokCloth_Update_SetInstanceAnimated(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_SetInstanceAnimated(uint globalWorldId,uint instanceId)
 
 {
   dvar_t *pdVar1;
@@ -329,7 +328,7 @@ void __cdecl HavokCloth_Update_SetInstanceAnimated(uint param_1,uint param_2)
   uint uVar5;
   ClothAsset *pCVar6;
   hclClothInstance *this;
-  uint uVar7;
+  uint clothInstanceIdx;
   
   bVar3 = Cloth_IsInitialized();
   if (!bVar3) {
@@ -339,19 +338,19 @@ void __cdecl HavokCloth_Update_SetInstanceAnimated(uint param_1,uint param_2)
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xd8,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xd9,ASSERT_TYPE_ASSERT,"(instanceId != HAVOKCLOTH_INSTANCEID_INVALID)","%s"
                       );
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0xda,ASSERT_TYPE_ASSERT,
@@ -374,22 +373,22 @@ void __cdecl HavokCloth_Update_SetInstanceAnimated(uint param_1,uint param_2)
                       );
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
-    bVar3 = HavokCloth_IsInstanceInUse(param_1,param_2);
+  if (instanceId < (pdVar1->current).unsignedInt) {
+    bVar3 = HavokCloth_IsInstanceInUse(globalWorldId,instanceId);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0xdc,ASSERT_TYPE_ASSERT,
                          "(HavokCloth_IsInstanceInUse( globalWorldId, instanceId ))","%s");
     }
-    pCVar6 = HavokCloth_GetClothAsset(param_1,param_2);
+    pCVar6 = HavokCloth_GetClothAsset(globalWorldId,instanceId);
     if (pCVar6 != (ClothAsset *)0x0) {
       uVar4 = pCVar6->animationStateIdx;
-      uVar5 = HavokCloth_GetNumClothInstances(param_1,param_2);
-      uVar7 = 0;
+      uVar5 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
+      clothInstanceIdx = 0;
       if (uVar5 != 0) {
         do {
-          this = HavokCloth_GetClothInstance(param_1,param_2,uVar7);
+          this = HavokCloth_GetClothInstance(globalWorldId,instanceId,clothInstanceIdx);
           if (this == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -398,8 +397,8 @@ void __cdecl HavokCloth_Update_SetInstanceAnimated(uint param_1,uint param_2)
           if (this->m_currentState != uVar4) {
             hclClothInstance::setCurrentState(this,uVar4);
           }
-          uVar7 = uVar7 + 1;
-        } while (uVar7 < uVar5);
+          clothInstanceIdx = clothInstanceIdx + 1;
+        } while (clothInstanceIdx < uVar5);
       }
       return;
     }
@@ -436,7 +435,7 @@ void __cdecl HavokCloth_Update_SetInstanceAnimated(uint param_1,uint param_2)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-float __cdecl HavokCloth_Update_GetCurrentTimestep(uint param_1)
+float __cdecl HavokCloth_Update_GetCurrentTimestep(uint globalWorldId)
 
 {
   bool bVar1;
@@ -449,42 +448,41 @@ float __cdecl HavokCloth_Update_GetCurrentTimestep(uint param_1)
                        ,0xff,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x100,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  return s_havokCloth_Update_Datas[param_1].timeStep;
+  return s_havokCloth_Update_Datas[globalWorldId].timeStep;
 }
 
 
 // 141F9D5E0  setBitTo  (qcommon/bitarray.h:268)
 
 void __thiscall
-bitarray_base<bitarray<1024>_>::setBitTo
-          (bitarray_base<bitarray<1024>_> *this,uint param_1,bool param_2)
+bitarray_base<bitarray<1024>_>::setBitTo(bitarray_base<bitarray<1024>_> *this,uint pos,bool value)
 
 {
-  if (!param_2) {
-    if (0x3ff < param_1) {
+  if (!value) {
+    if (0x3ff < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-         *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+    *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+         *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
     return;
   }
-  if (0x3ff < param_1) {
+  if (0x3ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -492,17 +490,17 @@ bitarray_base<bitarray<1024>_>::setBitTo
 // 141F9D520  resetBit  (qcommon/bitarray.h:289)
 
 void __thiscall
-bitarray_base<bitarray<1024>_>::resetBit(bitarray_base<bitarray<1024>_> *this,uint param_1)
+bitarray_base<bitarray<1024>_>::resetBit(bitarray_base<bitarray<1024>_> *this,uint pos)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) & ~(0x80000000U >> ((byte)pos & 0x1f));
   return;
 }
 
@@ -516,7 +514,7 @@ bitarray_base<bitarray<1024>_>::resetBit(bitarray_base<bitarray<1024>_> *this,ui
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
+void __cdecl HavokCloth_Update_CalculateTargetStates(uint globalWorldId)
 
 {
   ClothAssetSimulationLOD *pCVar1;
@@ -531,18 +529,18 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
   ulonglong uVar10;
   ulonglong uVar11;
   uint uVar12;
-  uint uVar13;
-  float fVar14;
+  uint instanceId;
+  float fVar13;
   undefined1 auStackY_98 [32];
   __m128 local_58;
   ulonglong local_48;
-  undefined1 auVar15 [64];
+  undefined1 auVar14 [64];
   
   pHVar4 = s_havokCloth_Update_Datas;
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
   uVar6 = Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_cloth_MaxInstances,"cloth_MaxInstances");
-  memset(pHVar4[param_1].targetStateIds,0,(ulonglong)uVar6 << 2);
-  uVar6 = pHVar4[param_1].updatedLastFrame.generalUseBitArray.array[0];
+  memset(pHVar4[globalWorldId].targetStateIds,0,(ulonglong)uVar6 << 2);
+  uVar6 = pHVar4[globalWorldId].updatedLastFrame.generalUseBitArray.array[0];
   uVar11 = 0;
   do {
     while( true ) {
@@ -552,11 +550,11 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
         if (0x1f < uVar6) {
           return;
         }
-        uVar6 = ((<unnamed_type_updatedLastFrame> *)(&pHVar4[param_1].updatedLastLastFrame + -1))->
-                threadSafeBitArray[uVar11];
+        uVar6 = ((<unnamed_type_updatedLastFrame> *)
+                (&pHVar4[globalWorldId].updatedLastLastFrame + -1))->threadSafeBitArray[uVar11];
       }
       uVar12 = LZCOUNT(uVar6);
-      uVar13 = (int)uVar11 * 0x20 + uVar12;
+      instanceId = (int)uVar11 * 0x20 + uVar12;
       if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -570,14 +568,14 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
       uVar6 = uVar6 & ~uVar12;
-      bVar5 = HavokCloth_IsInstanceInUse(param_1,uVar13);
+      bVar5 = HavokCloth_IsInstanceInUse(globalWorldId,instanceId);
       if (!bVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x136,ASSERT_TYPE_ASSERT,
                            "(HavokCloth_IsInstanceInUse( globalWorldId, instanceId ))","%s");
       }
-      pCVar7 = HavokCloth_GetClothAsset(param_1,uVar13);
+      pCVar7 = HavokCloth_GetClothAsset(globalWorldId,instanceId);
       if (pCVar7 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -585,13 +583,13 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
       }
       uVar12 = pCVar7->simulationLodCount;
       pCVar1 = pCVar7->simulationLods;
-      HavokCloth_GetInstancePosition(param_1,uVar13,(hkVector4f *)&local_58);
+      HavokCloth_GetInstancePosition(globalWorldId,instanceId,(hkVector4f *)&local_58);
       pdVar3 = DCONST_DVARINT_cloth_LODOverride;
-      auVar2 = vsubps_avx((undefined1  [16])pHVar4[param_1].focusPosition.m_quad,
+      auVar2 = vsubps_avx((undefined1  [16])pHVar4[globalWorldId].focusPosition.m_quad,
                           (undefined1  [16])local_58);
       auVar2 = vdpps_avx(auVar2,auVar2,0x7f);
-      auVar15 = ZEXT1664(auVar2);
-      fVar14 = auVar2._0_4_;
+      auVar14 = ZEXT1664(auVar2);
+      fVar13 = auVar2._0_4_;
       if (DCONST_DVARINT_cloth_LODOverride == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -600,7 +598,7 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
       }
       if (g_checkServerThread != false) {
         bVar5 = Sys_IsAnyServerThreadWork();
-        fVar14 = auVar15._0_4_;
+        fVar13 = auVar14._0_4_;
         if (((bVar5) && (uVar9 = pdVar3->flags, (uVar9 & 0x81488) != 0)) &&
            ((uVar9 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
@@ -619,16 +617,16 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
         pfVar8 = &pCVar1->hkMaxDistanceSq;
         do {
           uVar9 = (uint)uVar10;
-          if (fVar14 < *pfVar8) goto LAB_141f94f59;
-          if (fVar14 < pfVar8[6]) {
+          if (fVar13 < *pfVar8) goto LAB_141f94f59;
+          if (fVar13 < pfVar8[6]) {
             uVar9 = uVar9 + 1;
             goto LAB_141f94f59;
           }
-          if (fVar14 < pfVar8[0xc]) {
+          if (fVar13 < pfVar8[0xc]) {
             uVar9 = uVar9 + 2;
             goto LAB_141f94f59;
           }
-          if (fVar14 < pfVar8[0x12]) {
+          if (fVar13 < pfVar8[0x12]) {
             uVar9 = uVar9 + 3;
             goto LAB_141f94f59;
           }
@@ -640,7 +638,7 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
         pfVar8 = &pCVar1[uVar10].hkMaxDistanceSq;
         do {
           uVar9 = (uint)uVar10;
-          if (fVar14 < *pfVar8) break;
+          if (fVar13 < *pfVar8) break;
           pfVar8 = pfVar8 + 6;
           uVar9 = uVar9 + 1;
           uVar10 = (ulonglong)uVar9;
@@ -648,11 +646,12 @@ void __cdecl HavokCloth_Update_CalculateTargetStates(uint param_1)
         break;
       }
 LAB_141f94f5d:
-      pHVar4[param_1].targetStateIds[uVar13] = HAVOK_CLOTH_UPDATE_STATEID_ANIMATED;
+      pHVar4[globalWorldId].targetStateIds[instanceId] = HAVOK_CLOTH_UPDATE_STATEID_ANIMATED;
     }
 LAB_141f94f59:
     if (uVar12 <= uVar9) goto LAB_141f94f5d;
-    pHVar4[param_1].targetStateIds[uVar13] = uVar9 + HAVOK_CLOTH_UPDATE_STATEID_SIMULATED_LOD0;
+    pHVar4[globalWorldId].targetStateIds[instanceId] =
+         uVar9 + HAVOK_CLOTH_UPDATE_STATEID_SIMULATED_LOD0;
   } while( true );
 }
 
@@ -663,7 +662,7 @@ LAB_141f94f59:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl HavokCloth_Update_QueueSounds(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_QueueSounds(uint globalWorldId,uint instanceId)
 
 {
   float fVar1;
@@ -687,19 +686,19 @@ void __cdecl HavokCloth_Update_QueueSounds(uint param_1,uint param_2)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_QueueSounds");
-  pCVar10 = HavokCloth_GetClothAsset(param_1,param_2);
+  pCVar10 = HavokCloth_GetClothAsset(globalWorldId,instanceId);
   pHVar7 = s_havokCloth_Update_Datas;
   if (pCVar10 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x16d,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  HavokCloth_GetInstancePosition(param_1,param_2,(hkVector4f *)&local_48);
-  auVar6 = vsubps_avx((undefined1  [16])pHVar7[param_1].focusPosition.m_quad,
+  HavokCloth_GetInstancePosition(globalWorldId,instanceId,(hkVector4f *)&local_48);
+  auVar6 = vsubps_avx((undefined1  [16])pHVar7[globalWorldId].focusPosition.m_quad,
                       (undefined1  [16])local_48);
   auVar6 = vdpps_avx(auVar6,auVar6,0x7f);
   if (auVar6._0_4_ <= pCVar10->soundHKMaxDistanceSq) {
-    uVar8 = HavokCloth_GetCurrentSoundIdx(param_1,param_2);
+    uVar8 = HavokCloth_GetCurrentSoundIdx(globalWorldId,instanceId);
     uVar11 = (ulonglong)uVar8;
     if (pCVar10->soundCount <= uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -709,7 +708,7 @@ void __cdecl HavokCloth_Update_QueueSounds(uint param_1,uint param_2)
                          "currentSoundIdx doesn\'t index clothAsset->soundCount\n\t%i not in [0, %i)"
                         );
     }
-    fVar13 = HavokCloth_GetBlendedSpeed(param_1,param_2);
+    fVar13 = HavokCloth_GetBlendedSpeed(globalWorldId,instanceId);
     pCVar4 = pCVar10->sounds;
     pCVar12 = pCVar4 + uVar11;
     if (pCVar12->minSpeed <= fVar13) {
@@ -735,7 +734,7 @@ LAB_141f9a9a2:
   Sys_ProfEndNamedEvent();
   return;
 LAB_141f9a8c2:
-  iVar9 = Sys_InterlockedIncrement(&pHVar7[param_1].numQueuedSounds);
+  iVar9 = Sys_InterlockedIncrement(&pHVar7[globalWorldId].numQueuedSounds);
   uVar8 = iVar9 - 1;
   if ((int)uVar8 < 10) {
     if (9 < uVar8) {
@@ -754,14 +753,16 @@ LAB_141f9a8c2:
     fVar1 = pCVar12->pitchMinSpeed;
     fVar2 = pCVar12->volumeMinSpeed;
     fVar3 = pCVar12->volumeMaxSpeed;
-    pHVar7[param_1].queuedSounds[(int)uVar8].instanceId = param_2;
+    pHVar7[globalWorldId].queuedSounds[(int)uVar8].instanceId = instanceId;
     pcVar5 = pCVar12->soundAlias;
-    pHVar7[param_1].queuedSounds[(int)uVar8].volume = (fVar15 - fVar14) * fVar2 + fVar14 * fVar3;
-    pHVar7[param_1].queuedSounds[(int)uVar8].soundAlias = pcVar5;
-    pHVar7[param_1].queuedSounds[(int)uVar8].pitch = (fVar15 - fVar14) * fVar1 + fVar14 * fVar13;
+    pHVar7[globalWorldId].queuedSounds[(int)uVar8].volume =
+         (fVar15 - fVar14) * fVar2 + fVar14 * fVar3;
+    pHVar7[globalWorldId].queuedSounds[(int)uVar8].soundAlias = pcVar5;
+    pHVar7[globalWorldId].queuedSounds[(int)uVar8].pitch =
+         (fVar15 - fVar14) * fVar1 + fVar14 * fVar13;
   }
   else {
-    Sys_InterlockedDecrement(&pHVar7[param_1].numQueuedSounds);
+    Sys_InterlockedDecrement(&pHVar7[globalWorldId].numQueuedSounds);
   }
   goto LAB_141f9a9a2;
 }
@@ -771,7 +772,7 @@ LAB_141f9a8c2:
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_BlendedSpeed(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_BlendedSpeed(uint globalWorldId,uint instanceId)
 
 {
   undefined1 auVar1 [16];
@@ -783,19 +784,19 @@ void __cdecl HavokCloth_Update_BlendedSpeed(uint param_1,uint param_2)
   float fVar7;
   float local_res8 [2];
   
-  pCVar3 = HavokCloth_GetClothAsset(param_1,param_2);
+  pCVar3 = HavokCloth_GetClothAsset(globalWorldId,instanceId);
   if (pCVar3 != (ClothAsset *)0x0) {
-    fVar7 = s_havokCloth_Update_Datas[param_1].timeStep;
+    fVar7 = s_havokCloth_Update_Datas[globalWorldId].timeStep;
     if (0.0 < fVar7) {
       local_res8[0] = 0.0;
-      bVar2 = HavokCloth_GetSimulatedSpeed(param_1,param_2,local_res8);
+      bVar2 = HavokCloth_GetSimulatedSpeed(globalWorldId,instanceId,local_res8);
       fVar5 = local_res8[0];
       if (!bVar2) {
         fVar5 = pCVar3->defaultSpeed;
       }
       auVar6 = ZEXT464((uint)fVar5);
       fVar5 = pCVar3->speedBlendSpeed;
-      fVar4 = HavokCloth_GetBlendedSpeed(param_1,param_2);
+      fVar4 = HavokCloth_GetBlendedSpeed(globalWorldId,instanceId);
       if (fVar4 < auVar6._0_4_) {
         auVar1 = vminss_avx(ZEXT416((uint)(fVar7 * fVar5 + fVar4)),auVar6._0_16_);
         fVar7 = auVar1._0_4_;
@@ -804,9 +805,9 @@ void __cdecl HavokCloth_Update_BlendedSpeed(uint param_1,uint param_2)
         auVar1 = vmaxss_avx(ZEXT416((uint)(fVar4 - fVar7 * fVar5)),auVar6._0_16_);
         fVar7 = auVar1._0_4_;
       }
-      HavokCloth_SetBlendedSpeed(param_1,param_2,fVar7);
+      HavokCloth_SetBlendedSpeed(globalWorldId,instanceId,fVar7);
       if (pCVar3->soundCount != 0) {
-        HavokCloth_Update_QueueSounds(param_1,param_2);
+        HavokCloth_Update_QueueSounds(globalWorldId,instanceId);
       }
     }
     return;
@@ -921,7 +922,7 @@ void __cdecl HavokCloth_Update_BlendedSpeed(uint param_1,uint param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint param_1)
+void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint globalWorldId)
 
 {
   uint uVar1;
@@ -1025,38 +1026,61 @@ void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint param_1)
   pHVar7 = s_havokCloth_Update_Datas;
   local_38 = __security_cookie ^ (ulonglong)auStackY_208;
   lVar10 = 2;
-  uVar11 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0];
-  uVar13 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[1];
-  uVar14 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[2];
-  uVar1 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[3];
-  uVar2 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[4];
-  uVar3 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[5];
-  uVar4 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[6];
-  uVar5 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[7];
-  local_198 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[8];
-  uStack_194 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[9];
-  uStack_190 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[10];
-  uStack_18c = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0xb];
-  local_188 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0xc];
-  uStack_184 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0xd];
-  uStack_180 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0xe];
-  uStack_17c = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0xf];
-  local_178 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x10];
-  local_174 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x11];
-  local_170 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x12];
-  local_16c = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x13];
-  local_168 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x14];
-  local_164 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x15];
-  local_160 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x16];
-  local_15c = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x17];
-  local_158 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x18];
-  local_154 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x19];
-  local_150 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x1a];
-  local_14c = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x1b];
-  local_148 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x1c];
-  local_144 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x1d];
-  local_140 = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x1e];
-  local_13c = s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray.array[0x1f];
+  uVar11 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[0];
+  uVar13 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[1];
+  uVar14 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[2];
+  uVar1 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[3];
+  uVar2 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[4];
+  uVar3 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[5];
+  uVar4 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[6];
+  uVar5 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[7];
+  local_198 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[8];
+  uStack_194 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array[9]
+  ;
+  uStack_190 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+               [10];
+  uStack_18c = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+               [0xb];
+  local_188 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0xc];
+  uStack_184 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+               [0xd];
+  uStack_180 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+               [0xe];
+  uStack_17c = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+               [0xf];
+  local_178 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x10];
+  local_174 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x11];
+  local_170 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x12];
+  local_16c = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x13];
+  local_168 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x14];
+  local_164 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x15];
+  local_160 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x16];
+  local_15c = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x17];
+  local_158 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x18];
+  local_154 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x19];
+  local_150 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x1a];
+  local_14c = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x1b];
+  local_148 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x1c];
+  local_144 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x1d];
+  local_140 = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x1e];
+  local_13c = s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray.array
+              [0x1f];
   pauVar9 = (undefined1 (*) [16])&local_198;
   do {
     auVar6 = vpandn_avx(pauVar9[-2],___xmm_ffffffffffffffffffffffffffffffff);
@@ -1070,70 +1094,70 @@ void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint param_1)
     lVar10 = lVar10 + -1;
     pauVar9 = pauVar9 + 4;
   } while (lVar10 != 0);
-  local_138[0] = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0] & uVar11;
-  local_138[1] = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[1] & uVar13;
-  local_138[2] = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[2] & uVar14;
-  local_138[3] = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[3] & uVar1;
-  local_138[4] = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[4] & uVar2;
-  local_124 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[5] & uVar3;
-  local_120 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[6] & uVar4;
-  local_11c = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[7] & uVar5;
-  local_118 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[8] & local_198;
-  local_114 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[9] & uStack_194;
-  local_110 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[10] & uStack_190;
-  local_10c = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0xb] & uStack_18c;
-  local_108 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0xc] & local_188;
-  local_104 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0xd] & uStack_184;
-  local_100 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0xe] & uStack_180;
-  local_fc = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0xf] & uStack_17c;
-  local_f8 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x10] & local_178;
-  local_f4 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x11] & local_174;
-  local_f0 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x12] & local_170;
-  local_ec = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x13] & local_16c;
-  local_e8 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x14] & local_168;
-  local_e4 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x15] & local_164;
-  local_e0 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x16] & local_160;
-  local_dc = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x17] & local_15c;
-  local_d8 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x18] & local_158;
-  local_d4 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x19] & local_154;
-  local_d0 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x1a] & local_150;
-  local_cc = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x1b] & local_14c;
-  local_c8 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x1c] & local_148;
-  local_c4 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x1d] & local_144;
-  local_c0 = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x1e] & local_140;
-  local_bc = s_havokCloth_Update_Datas[param_1].updatedLastLastFrame.array[0x1f] & local_13c;
-  local_b8[0] = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0] & uVar11;
-  local_b8[1] = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[1] & uVar13;
-  local_b8[2] = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[2] & uVar14;
-  local_b8[3] = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[3] & uVar1;
-  local_a8 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[4] & uVar2;
-  local_a4 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[5] & uVar3;
-  local_a0 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[6] & uVar4;
-  local_9c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[7] & uVar5;
-  local_98 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[8] & local_198;
-  local_94 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[9] & uStack_194;
-  local_90 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[10] & uStack_190;
-  local_8c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0xb] & uStack_18c;
-  local_88 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0xc] & local_188;
-  local_84 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0xd] & uStack_184;
-  local_80 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0xe] & uStack_180;
-  local_7c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0xf] & uStack_17c;
-  local_78 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x10] & local_178;
-  local_74 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x11] & local_174;
-  local_70 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x12] & local_170;
-  local_6c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x13] & local_16c;
-  local_68 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x14] & local_168;
-  local_64 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x15] & local_164;
-  local_60 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x16] & local_160;
-  local_5c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x17] & local_15c;
-  local_58 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x18] & local_158;
-  local_54 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x19] & local_154;
-  local_50 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x1a] & local_150;
-  local_4c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x1b] & local_14c;
-  local_48 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x1c] & local_148;
-  local_44 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x1d] & local_144;
-  local_40 = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x1e] & local_140;
-  local_3c = s_havokCloth_Update_Datas[param_1].needsSoundUpdate.array[0x1f] & local_13c;
+  local_138[0] = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0] & uVar11;
+  local_138[1] = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[1] & uVar13;
+  local_138[2] = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[2] & uVar14;
+  local_138[3] = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[3] & uVar1;
+  local_138[4] = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[4] & uVar2;
+  local_124 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[5] & uVar3;
+  local_120 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[6] & uVar4;
+  local_11c = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[7] & uVar5;
+  local_118 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[8] & local_198;
+  local_114 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[9] & uStack_194;
+  local_110 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[10] & uStack_190;
+  local_10c = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0xb] & uStack_18c;
+  local_108 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0xc] & local_188;
+  local_104 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0xd] & uStack_184;
+  local_100 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0xe] & uStack_180;
+  local_fc = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0xf] & uStack_17c;
+  local_f8 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x10] & local_178;
+  local_f4 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x11] & local_174;
+  local_f0 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x12] & local_170;
+  local_ec = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x13] & local_16c;
+  local_e8 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x14] & local_168;
+  local_e4 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x15] & local_164;
+  local_e0 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x16] & local_160;
+  local_dc = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x17] & local_15c;
+  local_d8 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x18] & local_158;
+  local_d4 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x19] & local_154;
+  local_d0 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x1a] & local_150;
+  local_cc = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x1b] & local_14c;
+  local_c8 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x1c] & local_148;
+  local_c4 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x1d] & local_144;
+  local_c0 = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x1e] & local_140;
+  local_bc = s_havokCloth_Update_Datas[globalWorldId].updatedLastLastFrame.array[0x1f] & local_13c;
+  local_b8[0] = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0] & uVar11;
+  local_b8[1] = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[1] & uVar13;
+  local_b8[2] = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[2] & uVar14;
+  local_b8[3] = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[3] & uVar1;
+  local_a8 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[4] & uVar2;
+  local_a4 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[5] & uVar3;
+  local_a0 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[6] & uVar4;
+  local_9c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[7] & uVar5;
+  local_98 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[8] & local_198;
+  local_94 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[9] & uStack_194;
+  local_90 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[10] & uStack_190;
+  local_8c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0xb] & uStack_18c;
+  local_88 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0xc] & local_188;
+  local_84 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0xd] & uStack_184;
+  local_80 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0xe] & uStack_180;
+  local_7c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0xf] & uStack_17c;
+  local_78 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x10] & local_178;
+  local_74 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x11] & local_174;
+  local_70 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x12] & local_170;
+  local_6c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x13] & local_16c;
+  local_68 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x14] & local_168;
+  local_64 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x15] & local_164;
+  local_60 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x16] & local_160;
+  local_5c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x17] & local_15c;
+  local_58 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x18] & local_158;
+  local_54 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x19] & local_154;
+  local_50 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x1a] & local_150;
+  local_4c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x1b] & local_14c;
+  local_48 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x1c] & local_148;
+  local_44 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x1d] & local_144;
+  local_40 = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x1e] & local_140;
+  local_3c = s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate.array[0x1f] & local_13c;
   Sys_ProfBeginNamedEvent(0xfffa8072,"Just Disabled Cloth to Animated State");
   uVar12 = 0;
   uVar11 = local_138[0];
@@ -1171,16 +1195,17 @@ void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint param_1)
                                0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
           }
           uVar11 = uVar11 & ~uVar14;
-          bVar8 = HavokCloth_IsInstanceInUse(param_1,uVar13);
+          bVar8 = HavokCloth_IsInstanceInUse(globalWorldId,uVar13);
           if (!bVar8) break;
-          if (pHVar7[param_1].targetStateIds[uVar13] != HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED) {
+          if (pHVar7[globalWorldId].targetStateIds[uVar13] != HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED
+             ) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x23a,ASSERT_TYPE_ASSERT,
                                "(updateData->targetStateIds[instanceId] == HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED)"
                                ,"%s");
           }
-          HavokCloth_Update_BlendedSpeed(param_1,uVar13);
+          HavokCloth_Update_BlendedSpeed(globalWorldId,uVar13);
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1200,21 +1225,21 @@ void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint param_1)
     uVar13 = 0x80000000 >> ((byte)uVar13 & 0x1f);
     if ((uVar13 & uVar11) == 0) break;
     uVar11 = uVar11 & ~uVar13;
-    bVar8 = HavokCloth_IsInstanceInUse(param_1,uVar14);
+    bVar8 = HavokCloth_IsInstanceInUse(globalWorldId,uVar14);
     if (!bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x229,ASSERT_TYPE_ASSERT,
                          "(HavokCloth_IsInstanceInUse( globalWorldId, instanceId ))","%s");
     }
-    if (pHVar7[param_1].targetStateIds[uVar14] != HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED) {
+    if (pHVar7[globalWorldId].targetStateIds[uVar14] != HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x22a,ASSERT_TYPE_ASSERT,
                          "(updateData->targetStateIds[instanceId] == HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED)"
                          ,"%s");
     }
-    HavokCloth_Update_SetInstanceAnimated(param_1,uVar14);
+    HavokCloth_Update_SetInstanceAnimated(globalWorldId,uVar14);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
@@ -1226,7 +1251,7 @@ void __cdecl HavokCloth_Update_UpdateInactiveInstances(uint param_1)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-uint __cdecl HavokCloth_Update_GetTickerCount(uint param_1)
+uint __cdecl HavokCloth_Update_GetTickerCount(uint globalWorldId)
 
 {
   bool bVar1;
@@ -1239,13 +1264,13 @@ uint __cdecl HavokCloth_Update_GetTickerCount(uint param_1)
                        ,0x280,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x281,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  return s_havokCloth_Update_Datas[param_1].tickerCount;
+  return s_havokCloth_Update_Datas[globalWorldId].tickerCount;
 }
 
 
@@ -1260,7 +1285,8 @@ uint __cdecl HavokCloth_Update_GetTickerCount(uint param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl HavokCloth_Update_FrameFlip(uint param_1,float param_2,hkVector4f *param_3)
+void __cdecl
+HavokCloth_Update_FrameFlip(uint globalWorldId,float timeStep,hkVector4f *focusPosition)
 
 {
   float fVar1;
@@ -1275,14 +1301,14 @@ void __cdecl HavokCloth_Update_FrameFlip(uint param_1,float param_2,hkVector4f *
   HavokCloth_Update_Data *pHVar10;
   bool bVar11;
   uint uVar12;
-  hclWorld *phVar13;
-  SndAliasList *pSVar14;
-  ulong64 uVar15;
-  char **ppcVar16;
-  HavokCloth_Update_Data *pHVar17;
-  int iVar18;
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
+  hclWorld *p0;
+  SndAliasList *aliasList;
+  ulong64 uVar13;
+  char **ppcVar14;
+  HavokCloth_Update_Data *pHVar15;
+  int iVar16;
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [64];
   undefined1 auStackY_b8 [32];
   vec3_t local_70;
   ulonglong local_60;
@@ -1296,98 +1322,99 @@ void __cdecl HavokCloth_Update_FrameFlip(uint param_1,float param_2,hkVector4f *
                        ,0x291,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar12 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (param_1 <= uVar12) {
-    pHVar17 = s_havokCloth_Update_Datas + param_1;
-    phVar13 = HavokCloth_GetGlobalClothWorld(param_1);
+  if (globalWorldId <= uVar12) {
+    pHVar15 = s_havokCloth_Update_Datas + globalWorldId;
+    p0 = HavokCloth_GetGlobalClothWorld(globalWorldId);
     pHVar10 = s_havokCloth_Update_Datas;
-    if (phVar13 == (hclWorld *)0x0) {
+    if (p0 == (hclWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x110,ASSERT_TYPE_ASSERT,"(world)","%s");
     }
-    if (s_havokCloth_Update_Datas[param_1].worldActive != false) {
+    if (s_havokCloth_Update_Datas[globalWorldId].worldActive != false) {
       hkSignal2<hclWorld_*,float>::fire
-                ((hkSignal2<hclWorld_*,float> *)&(phVar13->m_signals).m_postStep,phVar13,0.0);
+                ((hkSignal2<hclWorld_*,float> *)&(p0->m_signals).m_postStep,p0,0.0);
     }
     hkSignal2<hclWorld_*,float>::fire
-              ((hkSignal2<hclWorld_*,float> *)&(phVar13->m_signals).m_preStep,phVar13,0.0);
-    pHVar10[param_1].worldActive = true;
-    uVar15 = (param_3->m_quad).m128_u64[1];
-    (pHVar17->focusPosition).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
-    (pHVar17->focusPosition).m_quad.m128_u64[1] = uVar15;
-    HavokCloth_Update_CalculateTargetStates(param_1);
-    HavokCloth_Update_UpdateInactiveInstances(param_1);
+              ((hkSignal2<hclWorld_*,float> *)&(p0->m_signals).m_preStep,p0,0.0);
+    pHVar10[globalWorldId].worldActive = true;
+    uVar13 = (focusPosition->m_quad).m128_u64[1];
+    (pHVar15->focusPosition).m_quad.m128_u64[0] = (focusPosition->m_quad).m128_u64[0];
+    (pHVar15->focusPosition).m_quad.m128_u64[1] = uVar13;
+    HavokCloth_Update_CalculateTargetStates(globalWorldId);
+    HavokCloth_Update_UpdateInactiveInstances(globalWorldId);
     pHVar10 = s_havokCloth_Update_Datas;
-    iVar18 = 0;
-    if (0 < s_havokCloth_Update_Datas[param_1].numQueuedSounds) {
-      ppcVar16 = &s_havokCloth_Update_Datas[param_1].queuedSounds[0].soundAlias;
+    iVar16 = 0;
+    if (0 < s_havokCloth_Update_Datas[globalWorldId].numQueuedSounds) {
+      ppcVar14 = &s_havokCloth_Update_Datas[globalWorldId].queuedSounds[0].soundAlias;
       do {
-        uVar12 = ((HavokCloth_Update_QueuedSound *)(ppcVar16 + -1))->instanceId;
+        uVar12 = ((HavokCloth_Update_QueuedSound *)(ppcVar14 + -1))->instanceId;
         if (uVar12 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                              ,0x256,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)",
                              "%s");
         }
-        bVar11 = Cloth_IsInstanceInUse(param_1,uVar12);
+        bVar11 = Cloth_IsInstanceInUse(globalWorldId,uVar12);
         if (bVar11) {
-          if (*ppcVar16 == (char *)0x0) {
+          if (*ppcVar14 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x25d,ASSERT_TYPE_ASSERT,"(queuedSound->soundAlias)","%s");
           }
-          pSVar14 = SND_FindAlias(*ppcVar16);
-          if (pSVar14 != (SndAliasList *)0x0) {
-            auVar20 = ZEXT464((uint)*(float *)(ppcVar16 + 1));
-            auVar19 = ZEXT464((uint)*(float *)((longlong)ppcVar16 + 0xc));
+          aliasList = SND_FindAlias(*ppcVar14);
+          if (aliasList != (SndAliasList *)0x0) {
+            auVar18 = ZEXT464((uint)*(float *)(ppcVar14 + 1));
+            auVar17 = ZEXT464((uint)*(float *)((longlong)ppcVar14 + 0xc));
             Cloth_GetInstancePosition
-                      (param_1,((HavokCloth_Update_QueuedSound *)(ppcVar16 + -1))->instanceId,
+                      (globalWorldId,((HavokCloth_Update_QueuedSound *)(ppcVar14 + -1))->instanceId,
                        &local_70);
-            uVar15 = CG_GenerateClothSndEntHandle(param_1,uVar12);
+            uVar13 = CG_GenerateClothSndEntHandle(globalWorldId,uVar12);
             SND_PlayScaledSoundAlias
-                      (pSVar14,uVar15,auVar20._0_4_,auVar19._0_4_,&local_70,0,SASYS_CGAME);
+                      (aliasList,uVar13,auVar18._0_4_,auVar17._0_4_,&local_70,0,SASYS_CGAME);
           }
         }
-        iVar18 = iVar18 + 1;
-        ppcVar16 = ppcVar16 + 3;
-      } while (iVar18 < pHVar10[param_1].numQueuedSounds);
+        iVar16 = iVar16 + 1;
+        ppcVar14 = ppcVar14 + 3;
+      } while (iVar16 < pHVar10[globalWorldId].numQueuedSounds);
     }
     HavokCloth_Debug_Sound_SetCache
-              (param_1,pHVar10[param_1].queuedSounds,pHVar10[param_1].numQueuedSounds);
-    pHVar10[param_1].numQueuedSounds = 0;
+              (globalWorldId,pHVar10[globalWorldId].queuedSounds,
+               pHVar10[globalWorldId].numQueuedSounds);
+    pHVar10[globalWorldId].numQueuedSounds = 0;
     bitarray_base<bitarray<1024>_>::copyBitArray
-              ((bitarray_base<bitarray<1024>_> *)&pHVar17->updatedLastLastFrame,
-               (bitarray_base<bitarray<1024>_> *)&(pHVar17->updatedLastFrame).generalUseBitArray);
-    *(undefined8 *)&pHVar17->updatedLastFrame = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 8) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x10) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x18) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x20) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x28) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x30) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x38) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x40) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x48) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x50) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x58) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x60) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x68) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x70) = 0;
-    *(undefined8 *)((longlong)&pHVar17->updatedLastFrame + 0x78) = 0;
-    pHVar17->timeStepHistory[pHVar17->timeStepHistoryLocation] = param_2;
-    pHVar17->timeStepHistoryLocation = (pHVar17->timeStepHistoryLocation + 1U) % 10;
-    fVar1 = pHVar17->timeStepHistory[1];
-    fVar2 = pHVar17->timeStepHistory[2];
-    fVar3 = pHVar17->timeStepHistory[3];
-    fVar4 = pHVar17->timeStepHistory[4];
-    fVar5 = pHVar17->timeStepHistory[5];
-    fVar6 = pHVar17->timeStepHistory[6];
-    fVar7 = pHVar17->timeStepHistory[7];
-    fVar8 = pHVar17->timeStepHistory[8];
-    fVar9 = pHVar17->timeStepHistory[9];
-    pHVar17->tickerCount = pHVar17->tickerCount + 1;
-    pHVar17->timeStep =
-         (fVar1 + pHVar17->timeStepHistory[0] + fVar2 + fVar3 + fVar4 + fVar5 + fVar6 + fVar7 +
+              ((bitarray_base<bitarray<1024>_> *)&pHVar15->updatedLastLastFrame,
+               (bitarray_base<bitarray<1024>_> *)&(pHVar15->updatedLastFrame).generalUseBitArray);
+    *(undefined8 *)&pHVar15->updatedLastFrame = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 8) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x10) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x18) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x20) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x28) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x30) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x38) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x40) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x48) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x50) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x58) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x60) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x68) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x70) = 0;
+    *(undefined8 *)((longlong)&pHVar15->updatedLastFrame + 0x78) = 0;
+    pHVar15->timeStepHistory[pHVar15->timeStepHistoryLocation] = timeStep;
+    pHVar15->timeStepHistoryLocation = (pHVar15->timeStepHistoryLocation + 1U) % 10;
+    fVar1 = pHVar15->timeStepHistory[1];
+    fVar2 = pHVar15->timeStepHistory[2];
+    fVar3 = pHVar15->timeStepHistory[3];
+    fVar4 = pHVar15->timeStepHistory[4];
+    fVar5 = pHVar15->timeStepHistory[5];
+    fVar6 = pHVar15->timeStepHistory[6];
+    fVar7 = pHVar15->timeStepHistory[7];
+    fVar8 = pHVar15->timeStepHistory[8];
+    fVar9 = pHVar15->timeStepHistory[9];
+    pHVar15->tickerCount = pHVar15->tickerCount + 1;
+    pHVar15->timeStep =
+         (fVar1 + pHVar15->timeStepHistory[0] + fVar2 + fVar3 + fVar4 + fVar5 + fVar6 + fVar7 +
           fVar8 + fVar9) * 0.1;
     Sys_ProfEndNamedEvent();
     return;
@@ -1403,7 +1430,7 @@ void __cdecl HavokCloth_Update_FrameFlip(uint param_1,float param_2,hkVector4f *
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-hkVector4f * __cdecl HavokCloth_GetFocusPosition(uint param_1)
+hkVector4f * __cdecl HavokCloth_GetFocusPosition(uint globalWorldId)
 
 {
   bool bVar1;
@@ -1416,13 +1443,13 @@ hkVector4f * __cdecl HavokCloth_GetFocusPosition(uint param_1)
                        ,0x2c2,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
   uVar2 = Cloth_GetMaxSupportedGlobalWorlds();
-  if (uVar2 < param_1) {
+  if (uVar2 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x2c3,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  return &s_havokCloth_Update_Datas[param_1].focusPosition;
+  return &s_havokCloth_Update_Datas[globalWorldId].focusPosition;
 }
 
 
@@ -1435,7 +1462,8 @@ hkVector4f * __cdecl HavokCloth_GetFocusPosition(uint param_1)
 
 void __cdecl
 HavokCloth_Update_HavokClothInstance
-          (uint param_1,uint param_2,hclWorld *param_3,hclClothInstance *param_4,float param_5)
+          (uint globalWorldId,uint instanceId,hclWorld *world,hclClothInstance *clothInstance,
+          float timeStep)
 
 {
   __m128 _Var1;
@@ -1448,17 +1476,17 @@ HavokCloth_Update_HavokClothInstance
   undefined1 auVar7 [16];
   uint uVar8;
   int iVar9;
-  Cloth_OwnerType CVar10;
-  hkMemoryAllocator *phVar11;
-  OverridableSimulationInfo *pOVar12;
-  uint *puVar13;
+  Cloth_OwnerType ownerType;
+  hkMemoryAllocator *phVar10;
+  OverridableSimulationInfo *pOVar11;
+  uint *puVar12;
+  ulonglong uVar13;
   ulonglong uVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
-  float fVar20;
+  uint uVar15;
+  ulonglong uVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
+  float fVar19;
   undefined1 auStackY_8108 [32];
   hkArray<hclClothInstance_*,hkContainerHeapAllocator> local_80d8;
   uint local_80c8;
@@ -1474,27 +1502,27 @@ HavokCloth_Update_HavokClothInstance
   uStack_48 = 0x141f9779f;
   local_8088 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_8108;
-  local_80c8 = param_1;
-  local_80c4 = param_2;
-  if (param_3 == (hclWorld *)0x0) {
+  local_80c8 = globalWorldId;
+  local_80c4 = instanceId;
+  if (world == (hclWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x338,ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  if (param_4 == (hclClothInstance *)0x0) {
+  if (clothInstance == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x339,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
   }
-  if ((param_4->m_update).m_bool != '\0') {
-    local_80b8 = param_4->m_clothData;
+  if ((clothInstance->m_update).m_bool != '\0') {
+    local_80b8 = clothInstance->m_clothData;
     if (local_80b8 == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x343,ASSERT_TYPE_ASSERT,"(clothData)","%s");
     }
-    uVar16 = param_4->m_currentState;
-    lVar2 = *(longlong *)(*(longlong *)&local_80b8->m_clothStateDatas + (longlong)(int)uVar16 * 8);
+    uVar15 = clothInstance->m_currentState;
+    lVar2 = *(longlong *)(*(longlong *)&local_80b8->m_clothStateDatas + (longlong)(int)uVar15 * 8);
     if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1502,37 +1530,39 @@ HavokCloth_Update_HavokClothInstance
     }
     if (*(int *)(lVar2 + 0x28) != 0) {
       Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_HavokClothInstance");
-      uVar14 = 0;
-      iVar9 = *(int *)&(param_4->m_statesInstanceData).field_0x8;
-      uVar15 = uVar14;
+      uVar13 = 0;
+      iVar9 = *(int *)&(clothInstance->m_statesInstanceData).field_0x8;
+      uVar14 = uVar13;
       if (0 < iVar9) {
-        uVar17 = uVar14;
-        puVar13 = *(uint **)&param_4->m_statesInstanceData;
+        uVar16 = uVar13;
+        puVar12 = *(uint **)&clothInstance->m_statesInstanceData;
         do {
-          if (*puVar13 == uVar16) {
+          if (*puVar12 == uVar15) {
             lVar3 = *(longlong *)
-                     (*(uint **)&param_4->m_statesInstanceData + (longlong)(int)uVar17 * 4 + 2);
+                     (*(uint **)&clothInstance->m_statesInstanceData + (longlong)(int)uVar16 * 4 + 2
+                     );
             if (lVar3 != 0) {
-              uVar15 = *(ulonglong *)(lVar3 + 0x18);
+              uVar14 = *(ulonglong *)(lVar3 + 0x18);
             }
             break;
           }
-          uVar8 = (int)uVar17 + 1;
-          uVar17 = (ulonglong)uVar8;
-          puVar13 = puVar13 + 4;
+          uVar8 = (int)uVar16 + 1;
+          uVar16 = (ulonglong)uVar8;
+          puVar12 = puVar12 + 4;
         } while ((int)uVar8 < iVar9);
       }
       local_80d8._0_8_ = (void *)0x0;
       local_80d8._8_4_ = 0;
       local_80d8._12_4_ = 0x80000000;
-      local_80c0 = uVar15;
-      phVar11 = hkMemHeapAllocator();
+      local_80c0 = uVar14;
+      phVar10 = hkMemHeapAllocator();
       if (local_80d8._8_4_ == (local_80d8._12_4_ & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar11,&local_80d8,8);
+        hkArrayUtil::_reserveMore(phVar10,&local_80d8,8);
       }
-      *(hclClothInstance **)(local_80d8._0_8_ + (longlong)(int)local_80d8._8_4_ * 8) = param_4;
+      *(hclClothInstance **)(local_80d8._0_8_ + (longlong)(int)local_80d8._8_4_ * 8) = clothInstance
+      ;
       local_80d8._8_4_ = local_80d8._8_4_ + 1;
-      iVar9 = hclWorld::calcStepBufferSize(param_3,1,&local_80d8);
+      iVar9 = hclWorld::calcStepBufferSize(world,1,&local_80d8);
       if (0x7fff < iVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1544,92 +1574,93 @@ HavokCloth_Update_HavokClothInstance
                            ,0x361,ASSERT_TYPE_ASSERT,"(((hkUlong)clothStepBuffer & 0xf) == 0)","%s")
         ;
       }
-      *(undefined4 *)&(param_3->m_buffers).field_0x8 = 0;
+      *(undefined4 *)&(world->m_buffers).field_0x8 = 0;
       Sys_ProfBeginNamedEvent(0xfffa8072,"PrepareTempBuffers");
-      hclClothInstance::_prepareTempBuffers(param_4,param_3,local_8068);
+      hclClothInstance::_prepareTempBuffers(clothInstance,world,local_8068);
       Sys_ProfEndNamedEvent();
       local_80b0.m_stateTiming = 0.0;
-      local_80b0.m_timeStep = param_5;
-      local_80b0.m_world = param_3;
-      local_80b0.m_clothInstance = param_4;
-      local_80b0.m_runtimeBuffer = hclWorld::_getNextAvailableBuffer(param_3);
+      local_80b0.m_timeStep = timeStep;
+      local_80b0.m_world = world;
+      local_80b0.m_clothInstance = clothInstance;
+      local_80b0.m_runtimeBuffer = hclWorld::_getNextAvailableBuffer(world);
       local_80b0.m_onTheFlyNotifications.m_bool = '\0';
       Sys_ProfBeginNamedEvent(0xfffa8072,"PreExecute");
-      hclClothInstance::_preExecuteCloth(param_4,&local_80b0);
+      hclClothInstance::_preExecuteCloth(clothInstance,&local_80b0);
       Sys_ProfEndNamedEvent();
       if (0 < *(int *)(lVar2 + 0x28)) {
-        fVar20 = 32.0;
-        uVar17 = uVar14;
+        fVar19 = 32.0;
+        uVar16 = uVar13;
         do {
-          if (uVar15 == 0) {
-            uVar16 = 1;
+          if (uVar14 == 0) {
+            uVar15 = 1;
           }
           else {
-            uVar16 = *(uint *)(uVar17 + *(longlong *)(uVar15 + 0x18));
+            uVar15 = *(uint *)(uVar16 + *(longlong *)(uVar14 + 0x18));
           }
           plVar4 = *(longlong **)
                     (*(longlong *)&local_80b8->m_operators +
-                    (longlong)*(int *)(uVar17 + *(longlong *)(lVar2 + 0x20)) * 8);
+                    (longlong)*(int *)(uVar16 + *(longlong *)(lVar2 + 0x20)) * 8);
           if (plVar4 == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x37d,ASSERT_TYPE_ASSERT,"(op)","%s");
           }
-          if (0 < (int)uVar16) {
-            uVar15 = (ulonglong)uVar16;
+          if (0 < (int)uVar15) {
+            uVar14 = (ulonglong)uVar15;
             do {
               Sys_ProfBeginNamedEvent(0xfffa8072,(char *)(plVar4[3] & 0xfffffffffffffffe));
               (**(code **)(*plVar4 + 0x20))(plVar4,&local_80b0);
               Sys_ProfEndNamedEvent();
-              uVar15 = uVar15 - 1;
-            } while (uVar15 != 0);
+              uVar14 = uVar14 - 1;
+            } while (uVar14 != 0);
           }
           if (*(int *)((longlong)plVar4 + 0x24) == 1) {
             this = *(hclSimClothInstance **)
-                    (*(longlong *)&param_4->m_simClothInstances + (longlong)(int)plVar4[9] * 8);
+                    (*(longlong *)&clothInstance->m_simClothInstances + (longlong)(int)plVar4[9] * 8
+                    );
             if (this == (hclSimClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x392,ASSERT_TYPE_ASSERT,"(simClothInstance)","%s");
             }
-            pOVar12 = hclSimClothInstance::getSimulationInfo(this);
+            pOVar11 = hclSimClothInstance::getSimulationInfo(this);
             uVar8 = local_80c8;
-            if ((pOVar12->m_computeVelocity).m_bool != '\0') {
+            if ((pOVar11->m_computeVelocity).m_bool != '\0') {
               _Var1 = (this->m_averageParticleVelocity).m_quad;
               auVar6 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
               auVar5 = vcmpps_avx(auVar6,ZEXT816(0) << 0x20,2);
               auVar7 = vrsqrtps_avx(auVar6);
-              fVar18 = auVar7._0_4_;
-              auVar19._0_4_ = fVar18 * auVar6._0_4_ * fVar18;
-              auVar19._4_4_ = auVar7._4_4_ * auVar6._4_4_ * auVar7._4_4_;
-              auVar19._8_4_ = auVar7._8_4_ * auVar6._8_4_ * auVar7._8_4_;
-              auVar19._12_4_ = auVar7._12_4_ * auVar6._12_4_ * auVar7._12_4_;
-              auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar19);
+              fVar17 = auVar7._0_4_;
+              auVar18._0_4_ = fVar17 * auVar6._0_4_ * fVar17;
+              auVar18._4_4_ = auVar7._4_4_ * auVar6._4_4_ * auVar7._4_4_;
+              auVar18._8_4_ = auVar7._8_4_ * auVar6._8_4_ * auVar7._8_4_;
+              auVar18._12_4_ = auVar7._12_4_ * auVar6._12_4_ * auVar7._12_4_;
+              auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar18);
               HavokCloth_AddSimulatedSpeed
                         (local_80c8,local_80c4,
                          (float)(~auVar5._0_4_ &
-                                (uint)(auVar7._0_4_ * fVar18 * (float)0x3f000000 * auVar6._0_4_)) *
-                         fVar20);
+                                (uint)(auVar7._0_4_ * fVar17 * (float)0x3f000000 * auVar6._0_4_)) *
+                         fVar19);
             }
             iVar9 = *(int *)&(this->m_particlePositions).field_0x8;
-            CVar10 = Cloth_GetOwnerType(uVar8,local_80c4);
-            Cloth_Debug_Perf_AddParticleSimulatedCount(uVar8,CVar10,iVar9 * uVar16);
+            ownerType = Cloth_GetOwnerType(uVar8,local_80c4);
+            Cloth_Debug_Perf_AddParticleSimulatedCount(uVar8,ownerType,iVar9 * uVar15);
           }
-          uVar16 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar16;
-          uVar17 = uVar17 + 4;
-          uVar15 = local_80c0;
-        } while ((int)uVar16 < *(int *)(lVar2 + 0x28));
+          uVar15 = (int)uVar13 + 1;
+          uVar13 = (ulonglong)uVar15;
+          uVar16 = uVar16 + 4;
+          uVar14 = local_80c0;
+        } while ((int)uVar15 < *(int *)(lVar2 + 0x28));
       }
       Sys_ProfBeginNamedEvent(0xfffa8072,"PostExecute");
-      hclClothInstance::_postExecuteCloth(param_4,&local_80b0);
+      hclClothInstance::_postExecuteCloth(clothInstance,&local_80b0);
       Sys_ProfEndNamedEvent();
       Sys_ProfEndNamedEvent();
-      phVar11 = hkMemHeapAllocator();
+      phVar10 = hkMemHeapAllocator();
       local_80d8._8_4_ = 0;
       if (-1 < (int)local_80d8._12_4_) {
         hkMemoryAllocator::bufFree2
-                  (phVar11,(void *)local_80d8._0_8_,8,local_80d8._12_4_ & 0x3fffffff);
+                  (phVar10,(void *)local_80d8._0_8_,8,local_80d8._12_4_ & 0x3fffffff);
       }
     }
   }
@@ -1641,7 +1672,7 @@ HavokCloth_Update_HavokClothInstance
 // global DCONST_DVARINT_cloth_MaxInstances 1515152c0 HighGlobal dvar_t * (8)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
-void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_InstanceState(uint globalWorldId,uint instanceId)
 
 {
   uint uVar1;
@@ -1658,7 +1689,7 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
   hclClothInstance *this_00;
   longlong lVar11;
   longlong lVar12;
-  uint uVar13;
+  uint stateTransitionIndex;
   uint local_res18;
   
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_InstanceState");
@@ -1670,18 +1701,18 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
   }
   uVar6 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar3 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar6 < param_1) {
+  if (uVar6 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3b6,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3b7,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3b8,ASSERT_TYPE_ASSERT,
@@ -1704,7 +1735,7 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
                       );
   }
   pdVar4 = DCONST_DVARINT_cloth_MaxInstances;
-  if ((pdVar3->current).unsignedInt <= param_2) {
+  if ((pdVar3->current).unsignedInt <= instanceId) {
     if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1728,7 +1759,7 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
                        "instanceId doesn\'t index static_cast<uint>(Dconst_GetInt( cloth_MaxInstances ))\n\t%i not in [0, %i)"
                       );
   }
-  bVar5 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  bVar5 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
   if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1736,13 +1767,13 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
                        "(!HavokCloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))",
                        "%s");
   }
-  pCVar10 = HavokCloth_GetClothAsset(param_1,param_2);
+  pCVar10 = HavokCloth_GetClothAsset(globalWorldId,instanceId);
   if (pCVar10 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3be,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
   }
-  HVar7 = HavokCloth_Update_GetTargetStateId(param_1,param_2);
+  HVar7 = HavokCloth_Update_GetTargetStateId(globalWorldId,instanceId);
   if (pCVar10 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1760,11 +1791,11 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
     }
     uVar6 = pCVar10->simulationLods[HVar7 - HAVOK_CLOTH_UPDATE_STATEID_SIMULATED_LOD0].stateIdx;
   }
-  uVar8 = HavokCloth_GetNumClothInstances(param_1,param_2);
+  uVar8 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
   local_res18 = 0;
   if (uVar8 != 0) {
     do {
-      this_00 = HavokCloth_GetClothInstance(param_1,param_2,local_res18);
+      this_00 = HavokCloth_GetClothInstance(globalWorldId,instanceId,local_res18);
       if (this_00 == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1788,7 +1819,7 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
                             );
         }
         lVar12 = (longlong)*(int *)&(phVar2->m_stateTransitions).field_0x8;
-        uVar13 = 0;
+        stateTransitionIndex = 0;
         lVar11 = 0;
         if (0 < lVar12) {
           do {
@@ -1796,10 +1827,10 @@ void __cdecl HavokCloth_Update_InstanceState(uint param_1,uint param_2)
             uVar9 = hclStateTransition::getFromState(this);
             if ((uVar9 == uVar1) && (uVar9 = hclStateTransition::getToState(this), uVar9 == uVar6))
             {
-              hclClothInstance::setStateTransition(this_00,uVar13);
+              hclClothInstance::setStateTransition(this_00,stateTransitionIndex);
               goto LAB_141f9951e;
             }
-            uVar13 = uVar13 + 1;
+            stateTransitionIndex = stateTransitionIndex + 1;
             lVar11 = lVar11 + 1;
           } while (lVar11 < lVar12);
         }
@@ -1841,16 +1872,16 @@ hkArray<hclClothInstance_*,hkContainerHeapAllocator>::
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_InstanceStateTransition(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_InstanceStateTransition(uint globalWorldId,uint instanceId)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
   uint uVar4;
-  hclClothInstance *phVar5;
-  uint uVar6;
-  undefined1 auVar7 [64];
+  hclClothInstance *clothInstance;
+  uint clothInstanceIdx;
+  undefined1 auVar5 [64];
   
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_InstanceStateTransition");
   bVar3 = Cloth_IsInitialized();
@@ -1861,18 +1892,18 @@ void __cdecl HavokCloth_Update_InstanceStateTransition(uint param_1,uint param_2
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3da,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3db,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3dc,ASSERT_TYPE_ASSERT,
@@ -1895,8 +1926,8 @@ void __cdecl HavokCloth_Update_InstanceStateTransition(uint param_1,uint param_2
                       );
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
-    bVar3 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  if (instanceId < (pdVar1->current).unsignedInt) {
+    bVar3 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
     if (bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -1904,31 +1935,32 @@ void __cdecl HavokCloth_Update_InstanceStateTransition(uint param_1,uint param_2
                          "(!HavokCloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))"
                          ,"%s");
     }
-    auVar7 = ZEXT464((uint)s_havokCloth_Update_Datas[param_1].timeStep);
-    if (0.0 < s_havokCloth_Update_Datas[param_1].timeStep) {
-      uVar4 = HavokCloth_GetNumClothInstances(param_1,param_2);
-      uVar6 = 0;
+    auVar5 = ZEXT464((uint)s_havokCloth_Update_Datas[globalWorldId].timeStep);
+    if (0.0 < s_havokCloth_Update_Datas[globalWorldId].timeStep) {
+      uVar4 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
+      clothInstanceIdx = 0;
       if (uVar4 != 0) {
         do {
-          phVar5 = HavokCloth_GetClothInstance(param_1,param_2,uVar6);
-          if (phVar5 == (hclClothInstance *)0x0) {
+          clothInstance = HavokCloth_GetClothInstance(globalWorldId,instanceId,clothInstanceIdx);
+          if (clothInstance == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x3ed,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
           }
-          if (phVar5->m_stateTransitionIndex != 0x7fffffff) {
-            if (phVar5->m_clothData == (hclClothData *)0x0) {
+          if (clothInstance->m_stateTransitionIndex != 0x7fffffff) {
+            if (clothInstance->m_clothData == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x32b,ASSERT_TYPE_ASSERT,"(clothData)","%s");
             }
             hclStateTransition::step
                       (*(hclStateTransition **)
-                        (*(longlong *)&phVar5->m_clothData->m_stateTransitions +
-                        (longlong)(int)phVar5->m_stateTransitionIndex * 8),phVar5,auVar7._0_4_);
+                        (*(longlong *)&clothInstance->m_clothData->m_stateTransitions +
+                        (longlong)(int)clothInstance->m_stateTransitionIndex * 8),clothInstance,
+                       auVar5._0_4_);
           }
-          uVar6 = uVar6 + 1;
-        } while (uVar6 < uVar4);
+          clothInstanceIdx = clothInstanceIdx + 1;
+        } while (clothInstanceIdx < uVar4);
       }
       Sys_ProfEndNamedEvent();
       return;
@@ -1967,7 +1999,7 @@ void __cdecl HavokCloth_Update_InstanceStateTransition(uint param_1,uint param_2
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 
-void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_Instance(uint globalWorldId,uint instanceId)
 
 {
   uint *puVar1;
@@ -1983,11 +2015,11 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
   uint uVar11;
   uint uVar12;
   ClothAsset *pCVar13;
-  hclWorld *phVar14;
-  hclClothInstance *phVar15;
+  hclWorld *world;
+  hclClothInstance *clothInstance;
   HavokCloth_PhysicsProxyAction *this;
-  uint uVar16;
-  float fVar17;
+  uint clothInstanceIdx;
+  float timeStep;
   
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_Instance");
   bVar7 = Cloth_IsInitialized();
@@ -1998,18 +2030,18 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
   }
   uVar10 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar4 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar10 < param_1) {
+  if (uVar10 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3fd,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3fe,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x3ff,ASSERT_TYPE_ASSERT,
@@ -2032,8 +2064,8 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
                       );
   }
   pdVar5 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar4->current).unsignedInt) {
-    bVar7 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+  if (instanceId < (pdVar4->current).unsignedInt) {
+    bVar7 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
     pHVar6 = s_havokCloth_Update_Datas;
     if (bVar7) {
                     /* WARNING: Subroutine does not return */
@@ -2042,25 +2074,25 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
                          "(!HavokCloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))"
                          ,"%s");
     }
-    pCVar13 = HavokCloth_GetClothAsset(param_1,param_2);
+    pCVar13 = HavokCloth_GetClothAsset(globalWorldId,instanceId);
     if (pCVar13 == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x408,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
     }
-    fVar17 = pHVar6[param_1].timeStep;
-    uVar10 = 0x80000000 >> ((byte)param_2 & 0x1f);
+    timeStep = pHVar6[globalWorldId].timeStep;
+    uVar10 = 0x80000000 >> ((byte)instanceId & 0x1f);
     puVar1 = (uint *)(((<unnamed_type_updatedLastFrame> *)
-                      (&pHVar6[param_1].updatedLastLastFrame + -1))->threadSafeBitArray +
-                     (param_2 >> 5));
-    if (0.0 < fVar17) {
-      phVar14 = HavokCloth_GetGlobalClothWorld(param_1);
-      if (phVar14 == (hclWorld *)0x0) {
+                      (&pHVar6[globalWorldId].updatedLastLastFrame + -1))->threadSafeBitArray +
+                     (instanceId >> 5));
+    if (0.0 < timeStep) {
+      world = HavokCloth_GetGlobalClothWorld(globalWorldId);
+      if (world == (hclWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x41c,ASSERT_TYPE_ASSERT,"(world)","%s");
       }
-      uVar11 = Cloth_Update_GetTickerCount(param_1);
+      uVar11 = Cloth_Update_GetTickerCount(globalWorldId);
       uVar2 = pCVar13->bulletProxyUpdateRate;
       if ((int)uVar2 < 1) {
                     /* WARNING: Subroutine does not return */
@@ -2068,24 +2100,26 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
                            ,0x423,ASSERT_TYPE_ASSERT,"(physicsProxyUpdateRate > 0)","%s");
       }
       bVar7 = false;
-      HavokCloth_ClearSimulatedSpeed(param_1,param_2);
-      uVar12 = HavokCloth_GetNumClothInstances(param_1,param_2);
-      uVar16 = 0;
+      HavokCloth_ClearSimulatedSpeed(globalWorldId,instanceId);
+      uVar12 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
+      clothInstanceIdx = 0;
       if (uVar12 != 0) {
         do {
-          phVar15 = HavokCloth_GetClothInstance(param_1,param_2,uVar16);
-          if (phVar15 == (hclClothInstance *)0x0) {
+          clothInstance = HavokCloth_GetClothInstance(globalWorldId,instanceId,clothInstanceIdx);
+          if (clothInstance == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x436,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
           }
-          uVar3 = phVar15->m_currentState;
-          this = HavokCloth_GetPhysicsProxyAction(param_1,param_2,uVar16);
-          HavokCloth_Update_HavokClothInstance(param_1,param_2,phVar14,phVar15,fVar17);
+          uVar3 = clothInstance->m_currentState;
+          this = HavokCloth_GetPhysicsProxyAction(globalWorldId,instanceId,clothInstanceIdx);
+          HavokCloth_Update_HavokClothInstance
+                    (globalWorldId,instanceId,world,clothInstance,timeStep);
           if ((this != (HavokCloth_PhysicsProxyAction *)0x0) &&
-             (HavokCloth_PhysicsProxyAction::FlipBuffers(this), (uVar11 + param_2) % uVar2 == 0)) {
+             (HavokCloth_PhysicsProxyAction::FlipBuffers(this), (uVar11 + instanceId) % uVar2 == 0))
+          {
             HavokCloth_PhysicsProxyAction::UpdateShapeLocalGeo(this);
-            HavokCloth_Update_FlagForPhysicsProxyRebuild(param_1,param_2,true);
+            HavokCloth_Update_FlagForPhysicsProxyRebuild(globalWorldId,instanceId,true);
           }
           if ((uVar3 == pCVar13->animationStateIdx) ||
              (this == (HavokCloth_PhysicsProxyAction *)0x0)) {
@@ -2095,14 +2129,14 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
             bVar8 = 1;
           }
           bVar7 = (bool)(bVar7 | bVar8);
-          uVar16 = uVar16 + 1;
-        } while (uVar16 < uVar12);
+          clothInstanceIdx = clothInstanceIdx + 1;
+        } while (clothInstanceIdx < uVar12);
       }
       bVar9 = bitarray_base<bitarray<1024>_>::testBit
-                        ((bitarray_base<bitarray<1024>_> *)&pHVar6[param_1].needsSoundUpdate,param_2
-                        );
+                        ((bitarray_base<bitarray<1024>_> *)&pHVar6[globalWorldId].needsSoundUpdate,
+                         instanceId);
       if (bVar9) {
-        HavokCloth_Update_BlendedSpeed(param_1,param_2);
+        HavokCloth_Update_BlendedSpeed(globalWorldId,instanceId);
       }
       if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -2114,7 +2148,7 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
       LOCK();
       *puVar1 = *puVar1 | uVar10;
       UNLOCK();
-      HavokCloth_Update_FlagForPhysicsProxyUpdate(param_1,param_2,bVar7);
+      HavokCloth_Update_FlagForPhysicsProxyUpdate(globalWorldId,instanceId,bVar7);
     }
     else {
       if (((ulonglong)puVar1 & 3) != 0) {
@@ -2162,7 +2196,8 @@ void __cdecl HavokCloth_Update_Instance(uint param_1,uint param_2)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_SetNeedsSoundUpdate(uint param_1,uint param_2,bool param_3)
+void __cdecl
+HavokCloth_Update_SetNeedsSoundUpdate(uint globalWorldId,uint instanceId,bool needsUpdate)
 
 {
   dvar_t *pdVar1;
@@ -2178,18 +2213,18 @@ void __cdecl HavokCloth_Update_SetNeedsSoundUpdate(uint param_1,uint param_2,boo
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x469,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x46a,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x46b,ASSERT_TYPE_ASSERT,
@@ -2215,10 +2250,10 @@ void __cdecl HavokCloth_Update_SetNeedsSoundUpdate(uint param_1,uint param_2,boo
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
+  if (instanceId < (pdVar1->current).unsignedInt) {
     bitarray_base<bitarray<1024>_>::setBitTo
               ((bitarray_base<bitarray<1024>_> *)
-               &s_havokCloth_Update_Datas[param_1].needsSoundUpdate,param_2,param_3);
+               &s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate,instanceId,needsUpdate);
     return;
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
@@ -2254,7 +2289,7 @@ void __cdecl HavokCloth_Update_SetNeedsSoundUpdate(uint param_1,uint param_2,boo
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-bool __cdecl HavokCloth_Update_GetNeedsSoundUpdate(uint param_1,uint param_2)
+bool __cdecl HavokCloth_Update_GetNeedsSoundUpdate(uint globalWorldId,uint instanceId)
 
 {
   dvar_t *pdVar1;
@@ -2270,18 +2305,18 @@ bool __cdecl HavokCloth_Update_GetNeedsSoundUpdate(uint param_1,uint param_2)
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x47a,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x47b,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x47c,ASSERT_TYPE_ASSERT,
@@ -2307,10 +2342,10 @@ bool __cdecl HavokCloth_Update_GetNeedsSoundUpdate(uint param_1,uint param_2)
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
+  if (instanceId < (pdVar1->current).unsignedInt) {
     bVar3 = bitarray_base<bitarray<1024>_>::testBit
                       ((bitarray_base<bitarray<1024>_> *)
-                       &s_havokCloth_Update_Datas[param_1].needsSoundUpdate,param_2);
+                       &s_havokCloth_Update_Datas[globalWorldId].needsSoundUpdate,instanceId);
     return bVar3;
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
@@ -2346,7 +2381,7 @@ bool __cdecl HavokCloth_Update_GetNeedsSoundUpdate(uint param_1,uint param_2)
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_ClearInstance(uint param_1,uint param_2)
+void __cdecl HavokCloth_Update_ClearInstance(uint globalWorldId,uint instanceId)
 
 {
   dvar_t *pdVar1;
@@ -2363,18 +2398,18 @@ void __cdecl HavokCloth_Update_ClearInstance(uint param_1,uint param_2)
   }
   uVar5 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar5 < param_1) {
+  if (uVar5 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x48c,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x48d,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x48e,ASSERT_TYPE_ASSERT,
@@ -2401,15 +2436,18 @@ void __cdecl HavokCloth_Update_ClearInstance(uint param_1,uint param_2)
   }
   pHVar3 = s_havokCloth_Update_Datas;
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
+  if (instanceId < (pdVar1->current).unsignedInt) {
     bitarray_base<bitarray<1024>_>::resetBit
               ((bitarray_base<bitarray<1024>_> *)
-               &s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray,param_2);
+               &s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray,
+               instanceId);
     bitarray_base<bitarray<1024>_>::resetBit
-              ((bitarray_base<bitarray<1024>_> *)&pHVar3[param_1].updatedLastLastFrame,param_2);
+              ((bitarray_base<bitarray<1024>_> *)&pHVar3[globalWorldId].updatedLastLastFrame,
+               instanceId);
     bitarray_base<bitarray<1024>_>::resetBit
-              ((bitarray_base<bitarray<1024>_> *)&pHVar3[param_1].needsSoundUpdate,param_2);
-    pHVar3[param_1].targetStateIds[param_2] = HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED;
+              ((bitarray_base<bitarray<1024>_> *)&pHVar3[globalWorldId].needsSoundUpdate,instanceId)
+    ;
+    pHVar3[globalWorldId].targetStateIds[instanceId] = HAVOK_CLOTH_UPDATE_STATEID_NOT_UPDATED;
     return;
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
@@ -2461,9 +2499,9 @@ void __cdecl HavokCloth_Update_ClearInstance(uint param_1,uint param_2)
 
 void __cdecl
 HavokCloth_Update_SetBoneTransform
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,
-          XAnimCalcBuffer *param_5,ushort param_6,HavokClothTransformSet *param_7,uint param_8,
-          float4 *param_9,bool param_10)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          XAnimCalcBuffer *animCalcBuffer,ushort boneIdx,HavokClothTransformSet *transformSet,
+          uint transformIdx,float4 *viewOffset,bool useBindPose)
 
 {
   hkMatrix4Impl<float> *this;
@@ -2481,13 +2519,14 @@ HavokCloth_Update_SetBoneTransform
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  this_00 = (hkMatrix4Impl<float> *)(param_7->_padding_ + (longlong)(int)param_8 * 0x40);
-  this = (hkMatrix4Impl<float> *)(param_7->_padding_ + (longlong)(int)param_8 * 0x40);
-  if ((param_10) && (param_6 != 0)) {
-    XAnimGetLocalBoneTransform(param_3,param_4,param_5,0,(float4 *)&local_a8,(float4 *)&local_98);
+  this_00 = (hkMatrix4Impl<float> *)(transformSet->_padding_ + (longlong)(int)transformIdx * 0x40);
+  this = (hkMatrix4Impl<float> *)(transformSet->_padding_ + (longlong)(int)transformIdx * 0x40);
+  if ((useBindPose) && (boneIdx != 0)) {
+    XAnimGetLocalBoneTransform
+              (animCalcInfo,dObj,animCalcBuffer,0,(float4 *)&local_a8,(float4 *)&local_98);
     local_48[0].m128_u64[0] = local_a8.m128_u64[0];
     local_48[0].m128_u64[1] = local_a8.m128_u64[1];
-    XAnimGetLocalBindposeTransform(param_4,(uint)param_6,(float4 *)&local_a8,(float4 *)&local_98);
+    XAnimGetLocalBindposeTransform(dObj,(uint)boneIdx,(float4 *)&local_a8,(float4 *)&local_98);
     local_68[0].m128_u64[0] = local_a8.m128_u64[0];
     local_68[0].m128_u64[1] = local_a8.m128_u64[1];
     hkQTransformf::setMul
@@ -2495,7 +2534,8 @@ HavokCloth_Update_SetBoneTransform
   }
   else {
     XAnimGetLocalBoneTransform
-              (param_3,param_4,param_5,(uint)param_6,(float4 *)&local_a8,(float4 *)&local_98);
+              (animCalcInfo,dObj,animCalcBuffer,(uint)boneIdx,(float4 *)&local_a8,
+               (float4 *)&local_98);
     local_88.m128_u64[0] = local_a8.m128_u64[0];
     local_88.m128_u64[1] = local_a8.m128_u64[1];
     local_78 = local_98.m128_f32[0];
@@ -2503,10 +2543,10 @@ HavokCloth_Update_SetBoneTransform
     fStack_70 = local_98.m128_f32[2];
     fStack_6c = local_98.m128_f32[3];
   }
-  local_78 = (local_78 + (param_9->v).m128_f32[0]) * 0.03125;
-  fStack_74 = (fStack_74 + (param_9->v).m128_f32[1]) * 0.03125;
-  fStack_70 = (fStack_70 + (param_9->v).m128_f32[2]) * 0.03125;
-  fStack_6c = (fStack_6c + (param_9->v).m128_f32[3]) * 0.03125;
+  local_78 = (local_78 + (viewOffset->v).m128_f32[0]) * 0.03125;
+  fStack_74 = (fStack_74 + (viewOffset->v).m128_f32[1]) * 0.03125;
+  fStack_70 = (fStack_70 + (viewOffset->v).m128_f32[2]) * 0.03125;
+  fStack_6c = (fStack_6c + (viewOffset->v).m128_f32[3]) * 0.03125;
   hkMatrix4Impl<float>::set(this_00,(hkQTransformf *)&local_88);
   hkTransformf::setInverse((hkTransformf *)this,(hkTransformf *)this_00);
   hkMatrix4Impl<float>::transpose(this);
@@ -2534,8 +2574,9 @@ HavokCloth_Update_SetBoneTransform
 
 void __cdecl
 HavokCloth_Update_SetBoneTransformsForState
-          (uint param_1,uint param_2,hclClothInstance *param_3,hclClothState *param_4,
-          XAnimCalcAnimInfo *param_5,DObj *param_6,XAnimCalcBuffer *param_7,float4 *param_8)
+          (uint globalWorldId,uint instanceId,hclClothInstance *clothInstance,hclClothState *state,
+          XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,XAnimCalcBuffer *animCalcBuffer,
+          float4 *viewOffset)
 
 {
   ushort uVar1;
@@ -2543,36 +2584,36 @@ HavokCloth_Update_SetBoneTransformsForState
   longlong *plVar3;
   uint *puVar4;
   HavokClothTransformSet *pHVar5;
-  bool bVar6;
-  Cloth_OwnerType CVar7;
-  int iVar8;
-  longlong lVar9;
+  bool useBindPose;
+  Cloth_OwnerType CVar6;
+  int iVar7;
+  longlong lVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  longlong lVar14;
-  uint uVar15;
-  int iVar16;
-  char *pcVar17;
+  ulonglong uVar11;
+  uint uVar12;
+  longlong lVar13;
+  uint uVar14;
+  int numBones;
+  char *pcVar15;
   longlong local_68;
   longlong local_60;
   
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_SetBoneTransformsForState");
-  phVar2 = param_3->m_clothData;
+  phVar2 = clothInstance->m_clothData;
   if (phVar2 == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x4d6,ASSERT_TYPE_ASSERT,"(clothData)","%s");
   }
-  bVar6 = HavokCloth_GetInstanceBindPoseBased(param_1,param_2);
-  local_68 = (longlong)*(int *)&(param_4->m_usedTransformSets).field_0x8;
+  useBindPose = HavokCloth_GetInstanceBindPoseBased(globalWorldId,instanceId);
+  local_68 = (longlong)*(int *)&(state->m_usedTransformSets).field_0x8;
   if (0 < local_68) {
     local_60 = 0;
     do {
       Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_SetBoneTransformsForTSet");
-      lVar9 = *(longlong *)&param_4->m_usedTransformSets;
-      if (*(uint *)&(param_3->m_transformSets).field_0x8 <= *(uint *)(lVar9 + local_60)) {
+      lVar8 = *(longlong *)&state->m_usedTransformSets;
+      if (*(uint *)&(clothInstance->m_transformSets).field_0x8 <= *(uint *)(lVar8 + local_60)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x4e5,ASSERT_TYPE_ASSERT,
@@ -2581,35 +2622,36 @@ HavokCloth_Update_SetBoneTransformsForState
                            "usedTransformSet->m_transformSetIndex doesn\'t index clothInstance->m_transformSets.getSize()\n\t%i not in [0, %i)"
                           );
       }
-      plVar3 = *(longlong **)(lVar9 + 0x10 + local_60);
+      plVar3 = *(longlong **)(lVar8 + 0x10 + local_60);
+      uVar10 = 0;
       uVar11 = 0;
-      uVar12 = 0;
-      uVar10 = *(uint *)(plVar3 + 1);
+      uVar9 = *(uint *)(plVar3 + 1);
       puVar4 = (uint *)*plVar3;
       pHVar5 = *(HavokClothTransformSet **)
-                (*(longlong *)&param_3->m_transformSets + (longlong)*(int *)(lVar9 + local_60) * 8);
-      if (uVar10 != 0) {
-        uVar11 = *puVar4;
+                (*(longlong *)&clothInstance->m_transformSets +
+                (longlong)*(int *)(lVar8 + local_60) * 8);
+      if (uVar9 != 0) {
+        uVar10 = *puVar4;
       }
 joined_r0x000141f9b5d4:
-      while (uVar11 != 0) {
-        uVar13 = LZCOUNT(uVar11);
-        if (0x1f < uVar13) {
+      while (uVar10 != 0) {
+        uVar12 = LZCOUNT(uVar10);
+        if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar15 = 0x80000000 >> ((byte)uVar13 & 0x1f);
-        if ((uVar11 & uVar15) == 0) {
+        uVar14 = 0x80000000 >> ((byte)uVar12 & 0x1f);
+        if ((uVar10 & uVar14) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar11 = uVar11 & ~uVar15;
-        iVar8 = (int)uVar12 * 0x20 - uVar13;
-        uVar13 = iVar8 + 0x1f;
-        if (*(uint *)&(pHVar5->m_boneIndices).field_0x8 <= uVar13) {
+        uVar10 = uVar10 & ~uVar14;
+        iVar7 = (int)uVar11 * 0x20 - uVar12;
+        uVar12 = iVar7 + 0x1f;
+        if (*(uint *)&(pHVar5->m_boneIndices).field_0x8 <= uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                              ,0x4f6,ASSERT_TYPE_ASSERT,
@@ -2618,54 +2660,55 @@ joined_r0x000141f9b5d4:
                              "transformSetTransformIdx doesn\'t index transformSet->m_boneIndices.getSize()\n\t%i not in [0, %i)"
                             );
         }
-        uVar1 = *(ushort *)(*(longlong *)&pHVar5->m_boneIndices + 0x3e + (longlong)iVar8 * 2);
+        uVar1 = *(ushort *)(*(longlong *)&pHVar5->m_boneIndices + 0x3e + (longlong)iVar7 * 2);
         if (uVar1 == 0xff) {
-          iVar8 = 0x4fa;
-          pcVar17 = "(boneIdx != 255)";
+          iVar7 = 0x4fa;
+          pcVar15 = "(boneIdx != 255)";
 LAB_141f9b714:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
-                             ,iVar8,ASSERT_TYPE_ASSERT,pcVar17,"%s");
+                             ,iVar7,ASSERT_TYPE_ASSERT,pcVar15,"%s");
         }
         if (uVar1 == 0xfe) {
-          iVar8 = 0x4fb;
-          pcVar17 = "(boneIdx != 254)";
+          iVar7 = 0x4fb;
+          pcVar15 = "(boneIdx != 254)";
           goto LAB_141f9b714;
         }
         HavokCloth_Update_SetBoneTransform
-                  (param_1,param_2,param_5,param_6,param_7,uVar1,pHVar5,uVar13,param_8,bVar6);
+                  (globalWorldId,instanceId,animCalcInfo,dObj,animCalcBuffer,uVar1,pHVar5,uVar12,
+                   viewOffset,useBindPose);
       }
-      uVar11 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar11;
-      if (uVar11 < uVar10) {
-        uVar11 = puVar4[uVar12];
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+      if (uVar10 < uVar9) {
+        uVar10 = puVar4[uVar11];
         goto joined_r0x000141f9b5d4;
       }
-      CVar7 = Cloth_GetOwnerType(param_1,param_2);
-      iVar16 = 0;
-      uVar10 = ~(-1 << ((char)(int)plVar3[2] - 1U & 0x1f)) * 2 | 1;
-      iVar8 = (int)plVar3[1] + -1;
-      lVar9 = (longlong)iVar8;
-      if (-1 < iVar8) {
+      CVar6 = Cloth_GetOwnerType(globalWorldId,instanceId);
+      numBones = 0;
+      uVar9 = ~(-1 << ((char)(int)plVar3[2] - 1U & 0x1f)) * 2 | 1;
+      iVar7 = (int)plVar3[1] + -1;
+      lVar8 = (longlong)iVar7;
+      if (-1 < iVar7) {
         do {
-          uVar11 = *(uint *)(*plVar3 + lVar9 * 4) & uVar10;
-          uVar10 = 0xffffffff;
-          iVar16 = iVar16 + POPCOUNT(uVar11);
-          lVar9 = lVar9 + -1;
-        } while (-1 < lVar9);
+          uVar10 = *(uint *)(*plVar3 + lVar8 * 4) & uVar9;
+          uVar9 = 0xffffffff;
+          numBones = numBones + POPCOUNT(uVar10);
+          lVar8 = lVar8 + -1;
+        } while (-1 < lVar8);
       }
-      Cloth_Debug_Perf_AddBoneReadCount(param_1,CVar7,iVar16);
+      Cloth_Debug_Perf_AddBoneReadCount(globalWorldId,CVar6,numBones);
       Sys_ProfEndNamedEvent();
       local_60 = local_60 + 0x20;
       local_68 = local_68 + -1;
     } while (local_68 != 0);
   }
-  uVar10 = *(uint *)&(param_4->m_usedSimCloths).field_0x8;
-  uVar11 = 0;
-  if (uVar10 != 0) {
+  uVar9 = *(uint *)&(state->m_usedSimCloths).field_0x8;
+  uVar10 = 0;
+  if (uVar9 != 0) {
     do {
-      uVar13 = *(uint *)(*(longlong *)&param_4->m_usedSimCloths + (longlong)(int)uVar11 * 4);
-      if (*(uint *)&(phVar2->m_simClothDatas).field_0x8 <= uVar13) {
+      uVar12 = *(uint *)(*(longlong *)&state->m_usedSimCloths + (longlong)(int)uVar10 * 4);
+      if (*(uint *)&(phVar2->m_simClothDatas).field_0x8 <= uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x50d,ASSERT_TYPE_ASSERT,
@@ -2674,16 +2717,16 @@ LAB_141f9b714:
                            "simClothIdx doesn\'t index clothData->m_simClothDatas.getSize()\n\t%i not in [0, %i)"
                           );
       }
-      lVar9 = *(longlong *)(*(longlong *)&phVar2->m_simClothDatas + (longlong)(int)uVar13 * 8);
-      if (lVar9 == 0) {
+      lVar8 = *(longlong *)(*(longlong *)&phVar2->m_simClothDatas + (longlong)(int)uVar12 * 8);
+      if (lVar8 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x511,ASSERT_TYPE_ASSERT,"(simClothData)","%s");
       }
-      uVar13 = *(uint *)(lVar9 + 0xa8);
-      if (-1 < (int)uVar13) {
+      uVar12 = *(uint *)(lVar8 + 0xa8);
+      if (-1 < (int)uVar12) {
         Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_SetBoneTransformsForSimCloth");
-        if (*(uint *)&(param_3->m_transformSets).field_0x8 <= uVar13) {
+        if (*(uint *)&(clothInstance->m_transformSets).field_0x8 <= uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                              ,0x520,ASSERT_TYPE_ASSERT,
@@ -2692,14 +2735,14 @@ LAB_141f9b714:
                              "transformSetIndex doesn\'t index clothInstance->m_transformSets.getSize()\n\t%i not in [0, %i)"
                             );
         }
-        lVar14 = 0;
-        iVar8 = *(int *)(lVar9 + 0xb8);
+        lVar13 = 0;
+        iVar7 = *(int *)(lVar8 + 0xb8);
         pHVar5 = *(HavokClothTransformSet **)
-                  (*(longlong *)&param_3->m_transformSets + (longlong)(int)uVar13 * 8);
-        if (0 < iVar8) {
+                  (*(longlong *)&clothInstance->m_transformSets + (longlong)(int)uVar12 * 8);
+        if (0 < iVar7) {
           do {
-            uVar13 = *(uint *)(*(longlong *)(lVar9 + 0xb0) + lVar14 * 4);
-            if (*(uint *)&(pHVar5->m_boneIndices).field_0x8 <= uVar13) {
+            uVar12 = *(uint *)(*(longlong *)(lVar8 + 0xb0) + lVar13 * 4);
+            if (*(uint *)&(pHVar5->m_boneIndices).field_0x8 <= uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x529,ASSERT_TYPE_ASSERT,
@@ -2708,7 +2751,7 @@ LAB_141f9b714:
                                  "transformIdx doesn\'t index transformSet->m_boneIndices.getSize()\n\t%i not in [0, %i)"
                                 );
             }
-            if ((uint)pHVar5->_padding_ <= uVar13) {
+            if ((uint)pHVar5->_padding_ <= uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x52a,ASSERT_TYPE_ASSERT,
@@ -2717,7 +2760,7 @@ LAB_141f9b714:
                                  "transformIdx doesn\'t index transformSet->m_transforms.getSize()\n\t%i not in [0, %i)"
                                 );
             }
-            if ((uint)pHVar5->_padding_ <= uVar13) {
+            if ((uint)pHVar5->_padding_ <= uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x52b,ASSERT_TYPE_ASSERT,
@@ -2726,31 +2769,32 @@ LAB_141f9b714:
                                  "transformIdx doesn\'t index transformSet->m_inverseTransposes.getSize()\n\t%i not in [0, %i)"
                                 );
             }
-            uVar1 = *(ushort *)(*(longlong *)&pHVar5->m_boneIndices + (longlong)(int)uVar13 * 2);
+            uVar1 = *(ushort *)(*(longlong *)&pHVar5->m_boneIndices + (longlong)(int)uVar12 * 2);
             if (uVar1 == 0xff) {
-              iVar8 = 0x52f;
-              pcVar17 = "(boneIdx != 255)";
+              iVar7 = 0x52f;
+              pcVar15 = "(boneIdx != 255)";
 LAB_141f9ba70:
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
-                                 ,iVar8,ASSERT_TYPE_ASSERT,pcVar17,"%s");
+                                 ,iVar7,ASSERT_TYPE_ASSERT,pcVar15,"%s");
             }
             if (uVar1 == 0xfe) {
-              iVar8 = 0x530;
-              pcVar17 = "(boneIdx != 254)";
+              iVar7 = 0x530;
+              pcVar15 = "(boneIdx != 254)";
               goto LAB_141f9ba70;
             }
             HavokCloth_Update_SetBoneTransform
-                      (param_1,param_2,param_5,param_6,param_7,uVar1,pHVar5,uVar13,param_8,bVar6);
-            lVar14 = lVar14 + 1;
-          } while (lVar14 < iVar8);
+                      (globalWorldId,instanceId,animCalcInfo,dObj,animCalcBuffer,uVar1,pHVar5,uVar12
+                       ,viewOffset,useBindPose);
+            lVar13 = lVar13 + 1;
+          } while (lVar13 < iVar7);
         }
-        CVar7 = Cloth_GetOwnerType(param_1,param_2);
-        Cloth_Debug_Perf_AddBoneReadCount(param_1,CVar7,iVar8);
+        CVar6 = Cloth_GetOwnerType(globalWorldId,instanceId);
+        Cloth_Debug_Perf_AddBoneReadCount(globalWorldId,CVar6,iVar7);
         Sys_ProfEndNamedEvent();
       }
-      uVar11 = uVar11 + 1;
-    } while (uVar11 < uVar10);
+      uVar10 = uVar10 + 1;
+    } while (uVar10 < uVar9);
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -2778,8 +2822,8 @@ LAB_141f9ba70:
 
 void __cdecl
 HavokCloth_Update_SetBoneTransforms
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,
-          XAnimCalcBuffer *param_5,float4 *param_6)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          XAnimCalcBuffer *animCalcBuffer,float4 *viewOffset)
 
 {
   int iVar1;
@@ -2790,8 +2834,8 @@ HavokCloth_Update_SetBoneTransforms
   dvar_t *pdVar6;
   bool bVar7;
   uint uVar8;
-  hclClothInstance *phVar9;
-  longlong lVar10;
+  hclClothInstance *clothInstance;
+  longlong lVar9;
   uint local_res8;
   
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_SetBoneTransforms");
@@ -2803,18 +2847,18 @@ HavokCloth_Update_SetBoneTransforms
   }
   uVar8 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar5 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar8 < param_1) {
+  if (uVar8 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x546,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x547,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x548,ASSERT_TYPE_ASSERT,
@@ -2837,15 +2881,15 @@ HavokCloth_Update_SetBoneTransforms
                       );
   }
   pdVar6 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar5->current).unsignedInt) {
-    bVar7 = HavokCloth_IsInstanceInUse(param_1,param_2);
+  if (instanceId < (pdVar5->current).unsignedInt) {
+    bVar7 = HavokCloth_IsInstanceInUse(globalWorldId,instanceId);
     if (!bVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x54a,ASSERT_TYPE_ASSERT,
                          "(HavokCloth_IsInstanceInUse( globalWorldId, instanceId ))","%s");
     }
-    bVar7 = HavokCloth_Update_InstanceUpdatedThisFrame(param_1,param_2);
+    bVar7 = HavokCloth_Update_InstanceUpdatedThisFrame(globalWorldId,instanceId);
     if (bVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -2853,39 +2897,39 @@ HavokCloth_Update_SetBoneTransforms
                          "(!HavokCloth_Update_InstanceUpdatedThisFrame( globalWorldId, instanceId ))"
                          ,"%s");
     }
-    if (param_3 == (XAnimCalcAnimInfo *)0x0) {
+    if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                          ,0x54c,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
     }
-    if (param_4 != (DObj *)0x0) {
-      if (param_5 == (XAnimCalcBuffer *)0x0) {
+    if (dObj != (DObj *)0x0) {
+      if (animCalcBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x54e,ASSERT_TYPE_ASSERT,"(animCalcBuffer)","%s");
       }
-      if (param_6 == (float4 *)0x0) {
+      if (viewOffset == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x54f,ASSERT_TYPE_ASSERT,"(viewOffset)","%s");
       }
-      uVar8 = HavokCloth_GetNumClothInstances(param_1,param_2);
+      uVar8 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
       local_res8 = 0;
       if (uVar8 != 0) {
         do {
-          phVar9 = HavokCloth_GetClothInstance(param_1,param_2,local_res8);
-          if (phVar9 == (hclClothInstance *)0x0) {
+          clothInstance = HavokCloth_GetClothInstance(globalWorldId,instanceId,local_res8);
+          if (clothInstance == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x557,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
           }
-          phVar3 = phVar9->m_clothData;
+          phVar3 = clothInstance->m_clothData;
           if (phVar3 == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x55b,ASSERT_TYPE_ASSERT,"(clothData)","%s");
           }
-          if (*(uint *)&(phVar3->m_clothStateDatas).field_0x8 <= phVar9->m_currentState) {
+          if (*(uint *)&(phVar3->m_clothStateDatas).field_0x8 <= clothInstance->m_currentState) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x55f,ASSERT_TYPE_ASSERT,
@@ -2895,25 +2939,26 @@ HavokCloth_Update_SetBoneTransforms
                               );
           }
           HavokCloth_Update_SetBoneTransformsForState
-                    (param_1,param_2,phVar9,
+                    (globalWorldId,instanceId,clothInstance,
                      *(hclClothState **)
                       (*(longlong *)&phVar3->m_clothStateDatas +
-                      (longlong)(int)phVar9->m_currentState * 8),param_3,param_4,param_5,param_6);
-          if (phVar9->m_stateTransitionIndex != 0x7fffffff) {
+                      (longlong)(int)clothInstance->m_currentState * 8),animCalcInfo,dObj,
+                     animCalcBuffer,viewOffset);
+          if (clothInstance->m_stateTransitionIndex != 0x7fffffff) {
             Sys_ProfBeginNamedEvent(0xfffa8072,"Transition State Bones");
             lVar4 = *(longlong *)
                      (*(longlong *)&phVar3->m_stateTransitions +
-                     (longlong)(int)phVar9->m_stateTransitionIndex * 8);
+                     (longlong)(int)clothInstance->m_stateTransitionIndex * 8);
             if (lVar4 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x56c,ASSERT_TYPE_ASSERT,"(stateTransition)","%s");
             }
             iVar1 = *(int *)(lVar4 + 0x28);
-            lVar10 = 0;
+            lVar9 = 0;
             if (0 < (longlong)iVar1) {
               do {
-                uVar2 = *(uint *)(*(longlong *)(lVar4 + 0x20) + lVar10 * 4);
+                uVar2 = *(uint *)(*(longlong *)(lVar4 + 0x20) + lVar9 * 4);
                 if (*(uint *)&(phVar3->m_clothStateDatas).field_0x8 <= uVar2) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
@@ -2924,12 +2969,12 @@ HavokCloth_Update_SetBoneTransforms
                                     );
                 }
                 HavokCloth_Update_SetBoneTransformsForState
-                          (param_1,param_2,phVar9,
+                          (globalWorldId,instanceId,clothInstance,
                            *(hclClothState **)
                             (*(longlong *)&phVar3->m_clothStateDatas + (longlong)(int)uVar2 * 8),
-                           param_3,param_4,param_5,param_6);
-                lVar10 = lVar10 + 1;
-              } while (lVar10 < iVar1);
+                           animCalcInfo,dObj,animCalcBuffer,viewOffset);
+                lVar9 = lVar9 + 1;
+              } while (lVar9 < iVar1);
             }
             Sys_ProfEndNamedEvent();
           }
@@ -2991,8 +3036,9 @@ HavokCloth_Update_SetBoneTransforms
 
 void __cdecl
 HavokCloth_Update_GetBoneTransforms
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,bitarray<768> *param_5
-          ,XAnimCalcBuffer *param_6,float param_7,float4 *param_8)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          bitarray<768> *requestedBones,XAnimCalcBuffer *animCalcBuffer,float weightScale,
+          float4 *viewOffset)
 
 {
   ushort uVar1;
@@ -3003,20 +3049,20 @@ HavokCloth_Update_GetBoneTransforms
   dvar_t *pdVar6;
   bool bVar7;
   uint uVar8;
-  Cloth_OwnerType CVar9;
-  int iVar10;
-  uint uVar11;
-  hclClothInstance *phVar12;
-  longlong lVar13;
-  uint uVar14;
-  longlong lVar15;
-  int iVar16;
-  char *pcVar17;
-  hkRotationImpl<float> *phVar18;
+  Cloth_OwnerType ownerType;
+  int iVar9;
+  uint uVar10;
+  hclClothInstance *phVar11;
+  longlong lVar12;
+  uint uVar13;
+  longlong lVar14;
+  int numBones;
+  char *expr;
+  hkRotationImpl<float> *r;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar19 [64];
+  undefined1 auVar15 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar20 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_128 [32];
   float4 *in_stack_fffffffffffffef8;
   float4 *in_stack_ffffffffffffff00;
@@ -3038,18 +3084,18 @@ HavokCloth_Update_GetBoneTransforms
   }
   uVar8 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar5 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar8 < param_1) {
+  if (uVar8 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x589,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x58a,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x58b,ASSERT_TYPE_ASSERT,
@@ -3072,7 +3118,7 @@ HavokCloth_Update_GetBoneTransforms
                       );
   }
   pdVar6 = DCONST_DVARINT_cloth_MaxInstances;
-  if ((pdVar5->current).unsignedInt <= param_2) {
+  if ((pdVar5->current).unsignedInt <= instanceId) {
     if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -3096,57 +3142,57 @@ HavokCloth_Update_GetBoneTransforms
                        "instanceId doesn\'t index static_cast<uint>(Dconst_GetInt( cloth_MaxInstances ))\n\t%i not in [0, %i)"
                       );
   }
-  bVar7 = HavokCloth_IsInstanceInUse(param_1,param_2);
+  bVar7 = HavokCloth_IsInstanceInUse(globalWorldId,instanceId);
   if (!bVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x58d,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_IsInstanceInUse( globalWorldId, instanceId ))","%s");
   }
-  if (param_3 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x58e,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x58f,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  if (param_5 == (bitarray<768> *)0x0) {
+  if (requestedBones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x590,ASSERT_TYPE_ASSERT,"(requestedBones)","%s");
   }
-  if (param_6 == (XAnimCalcBuffer *)0x0) {
+  if (animCalcBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x591,ASSERT_TYPE_ASSERT,"(animCalcBuffer)","%s");
   }
-  if (param_8 == (float4 *)0x0) {
+  if (viewOffset == (float4 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x592,ASSERT_TYPE_ASSERT,"(viewOffset)","%s");
   }
-  uVar8 = HavokCloth_GetNumClothInstances(param_1,param_2);
+  uVar8 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
   local_e0 = 0;
   if (uVar8 != 0) {
     local_58 = in_ZMM6._0_16_;
     local_68 = in_ZMM7._0_16_;
     do {
-      phVar12 = HavokCloth_GetClothInstance(param_1,param_2,local_e0);
-      if (phVar12 == (hclClothInstance *)0x0) {
+      phVar11 = HavokCloth_GetClothInstance(globalWorldId,instanceId,local_e0);
+      if (phVar11 == (hclClothInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x59a,ASSERT_TYPE_ASSERT,"(clothInstance)","%s");
       }
-      phVar2 = phVar12->m_clothData;
+      phVar2 = phVar11->m_clothData;
       if (phVar2 == (hclClothData *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x59e,ASSERT_TYPE_ASSERT,"(clothData)","%s");
       }
-      if (*(uint *)&(phVar2->m_clothStateDatas).field_0x8 <= phVar12->m_currentState) {
+      if (*(uint *)&(phVar2->m_clothStateDatas).field_0x8 <= phVar11->m_currentState) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x5a2,ASSERT_TYPE_ASSERT,
@@ -3156,14 +3202,14 @@ HavokCloth_Update_GetBoneTransforms
                           );
       }
       lVar3 = *(longlong *)
-               (*(longlong *)&phVar2->m_clothStateDatas + (longlong)(int)phVar12->m_currentState * 8
+               (*(longlong *)&phVar2->m_clothStateDatas + (longlong)(int)phVar11->m_currentState * 8
                );
-      lVar15 = (longlong)*(int *)(lVar3 + 0x48);
-      if (0 < lVar15) {
+      lVar14 = (longlong)*(int *)(lVar3 + 0x48);
+      if (0 < lVar14) {
         local_d0 = 0;
         do {
           lVar4 = *(longlong *)(lVar3 + 0x40);
-          if (*(uint *)&(phVar12->m_transformSets).field_0x8 <= *(uint *)(local_d0 + lVar4)) {
+          if (*(uint *)&(phVar11->m_transformSets).field_0x8 <= *(uint *)(local_d0 + lVar4)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x5ad,ASSERT_TYPE_ASSERT,
@@ -3172,27 +3218,27 @@ HavokCloth_Update_GetBoneTransforms
                                "usedTransformSet->m_transformSetIndex doesn\'t index clothInstance->m_transformSets.getSize()\n\t%i not in [0, %i)"
                               );
           }
-          lVar13 = *(longlong *)
-                    (*(longlong *)&phVar12->m_transformSets +
+          lVar12 = *(longlong *)
+                    (*(longlong *)&phVar11->m_transformSets +
                     (longlong)*(int *)(local_d0 + lVar4) * 8);
           if ((*(byte *)(local_d0 + 8 + lVar4) & 2) != 0) {
             lVar4 = *(longlong *)(local_d0 + 0x10 + lVar4);
-            uVar14 = 0;
-            iVar10 = *(int *)(lVar4 + 0x40);
-            if (0 < iVar10) {
+            uVar13 = 0;
+            iVar9 = *(int *)(lVar4 + 0x40);
+            if (0 < iVar9) {
               local_e8 = **(uint **)(lVar4 + 0x30);
               do {
                 if ((local_e8 & 1) == 0) {
-                  if (((uVar14 + 1 & 0x1f) == 0) && ((int)(uVar14 + 1) < iVar10)) {
+                  if (((uVar13 + 1 & 0x1f) == 0) && ((int)(uVar13 + 1) < iVar9)) {
                     local_e8 = *(uint *)(*(longlong *)(lVar4 + 0x30) +
-                                        ((longlong)(int)uVar14 + 1 >> 5) * 4);
+                                        ((longlong)(int)uVar13 + 1 >> 5) * 4);
                   }
                   else {
                     local_e8 = local_e8 >> 1;
                   }
                 }
                 else {
-                  if (*(uint *)(lVar13 + 0x40) <= uVar14) {
+                  if (*(uint *)(lVar12 + 0x40) <= uVar13) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                        ,0x5c5,ASSERT_TYPE_ASSERT,
@@ -3201,73 +3247,73 @@ HavokCloth_Update_GetBoneTransforms
                                        "transformSetTransformIdx doesn\'t index transformSet->m_boneIndices.getSize()\n\t%i not in [0, %i)"
                                       );
                   }
-                  if (((uVar14 + 1 & 0x1f) == 0) && ((int)(uVar14 + 1) < *(int *)(lVar4 + 0x40))) {
+                  if (((uVar13 + 1 & 0x1f) == 0) && ((int)(uVar13 + 1) < *(int *)(lVar4 + 0x40))) {
                     local_e8 = *(uint *)(*(longlong *)(lVar4 + 0x30) +
-                                        ((longlong)(int)uVar14 + 1 >> 5) * 4);
+                                        ((longlong)(int)uVar13 + 1 >> 5) * 4);
                   }
                   else {
                     local_e8 = local_e8 >> 1;
                   }
-                  uVar1 = *(ushort *)(*(longlong *)(lVar13 + 0x38) + (longlong)(int)uVar14 * 2);
+                  uVar1 = *(ushort *)(*(longlong *)(lVar12 + 0x38) + (longlong)(int)uVar13 * 2);
                   if (uVar1 == 0xff) {
-                    iVar10 = 0x5ca;
-                    pcVar17 = "(boneIdx != 255)";
+                    iVar9 = 0x5ca;
+                    expr = "(boneIdx != 255)";
 LAB_141f968c6:
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
-                                       ,iVar10,ASSERT_TYPE_ASSERT,pcVar17,"%s");
+                                       ,iVar9,ASSERT_TYPE_ASSERT,expr,"%s");
                   }
                   if (uVar1 == 0xfe) {
-                    iVar10 = 0x5cb;
-                    pcVar17 = "(boneIdx != 254)";
+                    iVar9 = 0x5cb;
+                    expr = "(boneIdx != 254)";
                     goto LAB_141f968c6;
                   }
-                  uVar11 = uVar1 & 0x7fff;
-                  if (0x2ff < uVar11) {
+                  uVar10 = uVar1 & 0x7fff;
+                  if (0x2ff < uVar10) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  if ((param_5->array[uVar11 >> 5] & 0x80000000U >> ((byte)uVar11 & 0x1f)) != 0) {
-                    phVar18 = (hkRotationImpl<float> *)
-                              ((longlong)(int)uVar14 * 0x40 + *(longlong *)(lVar13 + 0x18));
-                    auVar20 = ZEXT1664((undefined1  [16])param_8->v);
-                    auVar19 = ZEXT1664(CONCAT412(*(float *)&phVar18[1].field_0xc * 32.0,
-                                                 CONCAT48(*(float *)&phVar18[1].field_0x8 * 32.0,
-                                                          CONCAT44(*(float *)&phVar18[1].field_0x4 *
-                                                                   32.0,*(float *)(phVar18 + 1) *
-                                                                        32.0))));
-                    hkQuaternionf::set(&local_98,phVar18);
-                    vsubps_avx(auVar19._0_16_,auVar20._0_16_);
+                  if ((requestedBones->array[uVar10 >> 5] & 0x80000000U >> ((byte)uVar10 & 0x1f)) !=
+                      0) {
+                    r = (hkRotationImpl<float> *)
+                        ((longlong)(int)uVar13 * 0x40 + *(longlong *)(lVar12 + 0x18));
+                    auVar16 = ZEXT1664((undefined1  [16])viewOffset->v);
+                    auVar15 = ZEXT1664(CONCAT412(*(float *)&r[1].field_0xc * 32.0,
+                                                 CONCAT48(*(float *)&r[1].field_0x8 * 32.0,
+                                                          CONCAT44(*(float *)&r[1].field_0x4 * 32.0,
+                                                                   *(float *)(r + 1) * 32.0))));
+                    hkQuaternionf::set(&local_98,r);
+                    vsubps_avx(auVar15._0_16_,auVar16._0_16_);
                     XAnimSetLocalBoneTransform
-                              (param_3,param_4,param_6,(uint)uVar1,in_stack_fffffffffffffef8,
-                               in_stack_ffffffffffffff00,param_7);
+                              (animCalcInfo,dObj,animCalcBuffer,(uint)uVar1,
+                               in_stack_fffffffffffffef8,in_stack_ffffffffffffff00,weightScale);
                   }
                 }
-                uVar14 = uVar14 + 1;
-                iVar10 = *(int *)(lVar4 + 0x40);
-              } while ((int)uVar14 < iVar10);
+                uVar13 = uVar13 + 1;
+                iVar9 = *(int *)(lVar4 + 0x40);
+              } while ((int)uVar13 < iVar9);
             }
-            CVar9 = Cloth_GetOwnerType(param_1,param_2);
-            iVar16 = 0;
-            uVar14 = ~(-1 << ((char)*(undefined4 *)(lVar4 + 0x40) - 1U & 0x1f)) * 2 | 1;
-            iVar10 = *(int *)(lVar4 + 0x38) + -1;
-            lVar13 = (longlong)iVar10;
-            if (-1 < iVar10) {
+            ownerType = Cloth_GetOwnerType(globalWorldId,instanceId);
+            numBones = 0;
+            uVar13 = ~(-1 << ((char)*(undefined4 *)(lVar4 + 0x40) - 1U & 0x1f)) * 2 | 1;
+            iVar9 = *(int *)(lVar4 + 0x38) + -1;
+            lVar12 = (longlong)iVar9;
+            if (-1 < iVar9) {
               do {
-                uVar11 = *(uint *)(*(longlong *)(lVar4 + 0x30) + lVar13 * 4) & uVar14;
-                uVar14 = 0xffffffff;
-                iVar16 = iVar16 + POPCOUNT(uVar11);
-                lVar13 = lVar13 + -1;
-              } while (-1 < lVar13);
+                uVar10 = *(uint *)(*(longlong *)(lVar4 + 0x30) + lVar12 * 4) & uVar13;
+                uVar13 = 0xffffffff;
+                numBones = numBones + POPCOUNT(uVar10);
+                lVar12 = lVar12 + -1;
+              } while (-1 < lVar12);
             }
-            Cloth_Debug_Perf_AddBoneWrittenCount(param_1,CVar9,iVar16);
+            Cloth_Debug_Perf_AddBoneWrittenCount(globalWorldId,ownerType,numBones);
           }
           local_d0 = local_d0 + 0x20;
-          lVar15 = lVar15 + -1;
-        } while (lVar15 != 0);
+          lVar14 = lVar14 + -1;
+        } while (lVar14 != 0);
       }
       local_e0 = local_e0 + 1;
     } while (local_e0 < uVar8);
@@ -3300,27 +3346,27 @@ LAB_141f968c6:
 
 void __cdecl
 HavokCloth_Update_HideByCollapsing
-          (uint param_1,uint param_2,XAnimCalcAnimInfo *param_3,DObj *param_4,bitarray<768> *param_5
-          ,XAnimCalcBuffer *param_6,float param_7)
+          (uint globalWorldId,uint instanceId,XAnimCalcAnimInfo *animCalcInfo,DObj *dObj,
+          bitarray<768> *requestedBones,XAnimCalcBuffer *animCalcBuffer,float weightScale)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  undefined8 uVar3;
-  bool bVar4;
-  ushort uVar5;
-  uint uVar6;
-  int iVar7;
-  uint uVar8;
-  Cloth_OwnerType CVar9;
-  bitarray<768> *pbVar10;
+  undefined8 obj;
+  bool bVar3;
+  ushort uVar4;
+  uint uVar5;
+  int iVar6;
+  uint uVar7;
+  Cloth_OwnerType ownerType;
+  bitarray<768> *pbVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint boneIndex;
   uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  uint uVar14;
   undefined1 auStackY_918 [32];
-  float4 *pfVar15;
-  __m128 *p_Var16;
+  float4 *outModelQuat;
+  __m128 *outModelTranslation;
   int local_8c0;
   __m128 local_8a8;
   float4 local_898;
@@ -3328,28 +3374,28 @@ HavokCloth_Update_HideByCollapsing
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_918;
-  local_8a8.m128_u64[0] = (ulong64)param_4;
+  local_8a8.m128_u64[0] = (ulong64)dObj;
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_HideByCollapsing");
-  bVar4 = Cloth_IsInitialized();
-  if (!bVar4) {
+  bVar3 = Cloth_IsInitialized();
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f2,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
-  uVar6 = Cloth_GetMaxSupportedGlobalWorlds();
+  uVar5 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar6 < param_1) {
+  if (uVar5 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f3,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f4,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f5,ASSERT_TYPE_ASSERT,
@@ -3361,8 +3407,8 @@ HavokCloth_Update_HideByCollapsing
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  if ((((g_checkServerThread != false) && (bVar4 = Sys_IsAnyServerThreadWork(), bVar4)) &&
-      (uVar6 = pdVar1->flags, (uVar6 & 0x81488) != 0)) && ((uVar6 >> 0x12 & 1) == 0)) {
+  if ((((g_checkServerThread != false) && (bVar3 = Sys_IsAnyServerThreadWork(), bVar3)) &&
+      (uVar5 = pdVar1->flags, (uVar5 & 0x81488) != 0)) && ((uVar5 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                        ASSERT_TYPE_ASSERT,
@@ -3372,13 +3418,13 @@ HavokCloth_Update_HideByCollapsing
                       );
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if ((pdVar1->current).unsignedInt <= param_2) {
+  if ((pdVar1->current).unsignedInt <= instanceId) {
     if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    if (((g_checkServerThread != false) && (bVar4 = Sys_IsAnyServerThreadWork(), bVar4)) &&
+    if (((g_checkServerThread != false) && (bVar3 = Sys_IsAnyServerThreadWork(), bVar3)) &&
        (((pdVar2->flags & 0x81488) != 0 && ((pdVar2->flags >> 0x12 & 1) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
@@ -3396,137 +3442,140 @@ HavokCloth_Update_HideByCollapsing
                        "instanceId doesn\'t index static_cast<uint>( Dconst_GetInt( cloth_MaxInstances ) )\n\t%i not in [0, %i)"
                       );
   }
-  bVar4 = HavokCloth_IsInstanceInUse(param_1,param_2);
-  if (!bVar4) {
+  bVar3 = HavokCloth_IsInstanceInUse(globalWorldId,instanceId);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f7,ASSERT_TYPE_ASSERT,
                        "(HavokCloth_IsInstanceInUse( globalWorldId, instanceId ))","%s");
   }
-  if (param_3 == (XAnimCalcAnimInfo *)0x0) {
+  if (animCalcInfo == (XAnimCalcAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f8,ASSERT_TYPE_ASSERT,"(animCalcInfo)","%s");
   }
-  if (param_4 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5f9,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  if (param_5 == (bitarray<768> *)0x0) {
+  if (requestedBones == (bitarray<768> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5fa,ASSERT_TYPE_ASSERT,"(requestedBones)","%s");
   }
-  if (param_6 == (XAnimCalcBuffer *)0x0) {
+  if (animCalcBuffer == (XAnimCalcBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x5fb,ASSERT_TYPE_ASSERT,"(animCalcBuffer)","%s");
   }
-  pbVar10 = Cloth_GetReadBones(param_1,param_2);
-  iVar7 = DObjNumBones(param_4);
-  uVar6 = pbVar10->array[0];
-  uVar12 = 0;
+  pbVar8 = Cloth_GetReadBones(globalWorldId,instanceId);
+  iVar6 = DObjNumBones(dObj);
+  uVar5 = pbVar8->array[0];
+  uVar10 = 0;
   local_8c0 = 0;
-  uVar11 = 0xff;
-  uVar14 = param_1;
+  uVar9 = 0xff;
+  uVar11 = globalWorldId;
 joined_r0x000141f98297:
   do {
-    uVar13 = uVar11;
-    if (uVar6 == 0) {
-      uVar11 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar11;
-      if (uVar11 < 0x18) {
-        uVar6 = pbVar10->array[uVar12];
-        uVar11 = uVar13;
+    boneIndex = uVar9;
+    if (uVar5 == 0) {
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+      if (uVar9 < 0x18) {
+        uVar5 = pbVar8->array[uVar10];
+        uVar9 = boneIndex;
         goto joined_r0x000141f98297;
       }
-      bVar4 = false;
+      bVar3 = false;
     }
     else {
-      uVar11 = LZCOUNT(uVar6);
-      uVar14 = (int)uVar12 * 0x20 + uVar11;
-      if (0x1f < uVar11) {
+      uVar9 = LZCOUNT(uVar5);
+      uVar11 = (int)uVar10 * 0x20 + uVar9;
+      if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                            ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                            "count doesn\'t index 32\n\t%i not in [0, %i)");
       }
-      uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
-      if ((uVar11 & uVar6) == 0) {
+      uVar9 = 0x80000000 >> ((byte)uVar9 & 0x1f);
+      if ((uVar9 & uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                            ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
       }
-      uVar6 = uVar6 & ~uVar11;
-      bVar4 = true;
-      param_4 = (DObj *)local_8a8.m128_u64[0];
+      uVar5 = uVar5 & ~uVar9;
+      bVar3 = true;
+      dObj = (DObj *)local_8a8.m128_u64[0];
     }
-    if (!bVar4) {
-      if (uVar13 == 0xff) {
+    if (!bVar3) {
+      if (boneIndex == 0xff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                            ,0x61a,ASSERT_TYPE_ASSERT,"(firstNonClientBoneParent != 255)","%s");
       }
-      pbVar10 = Cloth_GetWrittenBones(param_1,param_2);
-      uVar3 = local_8a8.m128_u64[0];
-      uVar12 = 0;
-      uVar6 = pbVar10->array[0];
+      pbVar8 = Cloth_GetWrittenBones(globalWorldId,instanceId);
+      obj = local_8a8.m128_u64[0];
+      uVar10 = 0;
+      uVar5 = pbVar8->array[0];
       while( true ) {
-        while (uVar6 == 0) {
-          uVar6 = (int)uVar12 + 1;
-          uVar12 = (ulonglong)uVar6;
-          if (0x17 < uVar6) {
-            CVar9 = Cloth_GetOwnerType(param_1,param_2);
-            Cloth_Debug_Perf_AddBoneWrittenCount(param_1,CVar9,local_8c0);
+        while (uVar5 == 0) {
+          uVar5 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar5;
+          if (0x17 < uVar5) {
+            ownerType = Cloth_GetOwnerType(globalWorldId,instanceId);
+            Cloth_Debug_Perf_AddBoneWrittenCount(globalWorldId,ownerType,local_8c0);
             Sys_ProfEndNamedEvent();
             return;
           }
-          uVar6 = pbVar10->array[uVar12];
+          uVar5 = pbVar8->array[uVar10];
         }
-        uVar14 = LZCOUNT(uVar6);
-        uVar11 = (int)uVar12 * 0x20 + uVar14;
-        if (0x1f < uVar14) {
+        uVar11 = LZCOUNT(uVar5);
+        uVar9 = (int)uVar10 * 0x20 + uVar11;
+        if (0x1f < uVar11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar14 = 0x80000000 >> ((byte)uVar14 & 0x1f);
-        if ((uVar14 & uVar6) == 0) {
+        uVar11 = 0x80000000 >> ((byte)uVar11 & 0x1f);
+        if ((uVar11 & uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar6 = uVar6 & ~uVar14;
-        if (0xffff < uVar11) break;
-        p_Var16 = &local_8a8;
-        uVar5 = (ushort)uVar11 | 0x8000;
-        if ((int)(uVar11 & 0xffff) < iVar7) {
-          uVar5 = (ushort)uVar11;
+        uVar5 = uVar5 & ~uVar11;
+        if (0xffff < uVar9) break;
+        outModelTranslation = &local_8a8;
+        uVar4 = (ushort)uVar9 | 0x8000;
+        if ((int)(uVar9 & 0xffff) < iVar6) {
+          uVar4 = (ushort)uVar9;
         }
-        pfVar15 = &local_898;
-        XAnimGetLocalBoneTransform(param_3,(DObj *)uVar3,param_6,uVar13,pfVar15,(float4 *)p_Var16);
+        outModelQuat = &local_898;
+        XAnimGetLocalBoneTransform
+                  (animCalcInfo,(DObj *)obj,animCalcBuffer,boneIndex,outModelQuat,
+                   (float4 *)outModelTranslation);
         XAnimSetLocalBoneTransform
-                  (param_3,(DObj *)uVar3,param_6,(uint)uVar5,pfVar15,(float4 *)p_Var16,param_7);
+                  (animCalcInfo,(DObj *)obj,animCalcBuffer,(uint)uVar4,outModelQuat,
+                   (float4 *)outModelTranslation,weightScale);
         local_8c0 = local_8c0 + 1;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (0xffff < uVar14) {
+    if (0xffff < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    uVar5 = (ushort)uVar14 | 0x8000;
-    if ((int)(uVar14 & 0xffff) < iVar7) {
-      uVar5 = (ushort)uVar14;
+    uVar4 = (ushort)uVar11 | 0x8000;
+    if ((int)(uVar11 & 0xffff) < iVar6) {
+      uVar4 = (ushort)uVar11;
     }
-    uVar8 = DObjHierarchyIterator_Begin(&local_888,param_4,(uint)uVar5);
-    while ((uVar11 = uVar13, uVar8 != 0xff && (uVar11 = uVar8, (uVar8 >> 0xf & 1) != 0))) {
-      uVar8 = DObjHierarchyIterator_NextParent(&local_888);
+    uVar7 = DObjHierarchyIterator_Begin(&local_888,dObj,(uint)uVar4);
+    while ((uVar9 = boneIndex, uVar7 != 0xff && (uVar9 = uVar7, (uVar7 >> 0xf & 1) != 0))) {
+      uVar7 = DObjHierarchyIterator_NextParent(&local_888);
     }
   } while( true );
 }
@@ -3538,7 +3587,8 @@ joined_r0x000141f98297:
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_FlagForPhysicsProxyUpdate(uint param_1,uint param_2,bool param_3)
+void __cdecl
+HavokCloth_Update_FlagForPhysicsProxyUpdate(uint globalWorldId,uint instanceId,bool needsUpdate)
 
 {
   dvar_t *pdVar1;
@@ -3554,18 +3604,18 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyUpdate(uint param_1,uint param
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x641,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x642,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x643,ASSERT_TYPE_ASSERT,
@@ -3591,11 +3641,11 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyUpdate(uint param_1,uint param
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
+  if (instanceId < (pdVar1->current).unsignedInt) {
     bitarray_base<bitarray<1024>_>::setBitTo
               ((bitarray_base<bitarray<1024>_> *)
-               &s_havokCloth_Update_Datas[param_1].instancesNeedingPhysicsProxyUpdate,param_2,
-               param_3);
+               &s_havokCloth_Update_Datas[globalWorldId].instancesNeedingPhysicsProxyUpdate,
+               instanceId,needsUpdate);
     return;
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
@@ -3631,7 +3681,8 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyUpdate(uint param_1,uint param
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-void __cdecl HavokCloth_Update_FlagForPhysicsProxyRebuild(uint param_1,uint param_2,bool param_3)
+void __cdecl
+HavokCloth_Update_FlagForPhysicsProxyRebuild(uint globalWorldId,uint instanceId,bool needsRebuild)
 
 {
   long *plVar1;
@@ -3648,18 +3699,18 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyRebuild(uint param_1,uint para
   }
   uVar5 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar5 < param_1) {
+  if (uVar5 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x651,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x652,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x653,ASSERT_TYPE_ASSERT,
@@ -3685,9 +3736,9 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyRebuild(uint param_1,uint para
     }
   }
   pdVar3 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar2->current).unsignedInt) {
-    plVar1 = s_havokCloth_Update_Datas[param_1].instancesNeedingPhysicsProxyRebuild + (param_2 >> 5)
-    ;
+  if (instanceId < (pdVar2->current).unsignedInt) {
+    plVar1 = s_havokCloth_Update_Datas[globalWorldId].instancesNeedingPhysicsProxyRebuild +
+             (instanceId >> 5);
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -3695,7 +3746,7 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyRebuild(uint param_1,uint para
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    *plVar1 = *plVar1 | 1 << ((byte)param_2 & 0x1f);
+    *plVar1 = *plVar1 | 1 << ((byte)instanceId & 0x1f);
     UNLOCK();
     return;
   }
@@ -3733,32 +3784,32 @@ void __cdecl HavokCloth_Update_FlagForPhysicsProxyRebuild(uint param_1,uint para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokCloth_Update_PhysicsProxies(uint param_1)
+void __cdecl HavokCloth_Update_PhysicsProxies(uint globalWorldId)
 
 {
   undefined8 *puVar1;
-  hknpBodyId hVar2;
-  hknpBodyId hVar3;
-  int iVar4;
+  hknpBodyId bodyId;
+  hknpBodyId bodyId_00;
+  int iVar2;
   hknpExternMeshShape *this;
-  hknpExternMeshShapeGeometry *phVar5;
-  undefined8 uVar6;
-  HavokCloth_Update_Data *pHVar7;
-  bool bVar8;
-  uint uVar9;
-  uint uVar10;
-  HavokCloth_PhysicsProxyAction *pHVar11;
-  hkMemoryAllocator *phVar12;
-  undefined8 *puVar13;
-  longlong lVar14;
-  uint uVar15;
-  longlong lVar16;
-  uint uVar17;
-  uint uVar18;
-  ulonglong uVar19;
+  hknpExternMeshShapeGeometry *phVar3;
+  undefined8 uVar4;
+  HavokCloth_Update_Data *pHVar5;
+  bool bVar6;
+  uint uVar7;
+  uint uVar8;
+  HavokCloth_PhysicsProxyAction *pHVar9;
+  hkMemoryAllocator *phVar10;
+  undefined8 *puVar11;
+  longlong lVar12;
+  uint instanceId;
+  longlong lVar13;
+  uint uVar14;
+  uint clothInstanceIdx;
+  ulonglong uVar15;
   float in_XMM2_Da;
-  float fVar20;
-  float fVar21;
+  float stepTimeOverride;
+  float velocityScale;
   undefined1 auStackY_f8 [32];
   uint local_b8;
   undefined1 local_88 [16];
@@ -3768,156 +3819,156 @@ void __cdecl HavokCloth_Update_PhysicsProxies(uint param_1)
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
   Sys_ProfBeginNamedEvent(0xfffa8072,"HavokCloth_Update_PhysicsProxies");
-  bVar8 = Cloth_IsInitialized();
-  if (!bVar8) {
+  bVar6 = Cloth_IsInitialized();
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x666,ASSERT_TYPE_ASSERT,"(Cloth_IsInitialized())","%s");
   }
-  uVar9 = Cloth_GetMaxSupportedGlobalWorlds();
-  pHVar7 = s_havokCloth_Update_Datas;
-  if (uVar9 < param_1) {
+  uVar7 = Cloth_GetMaxSupportedGlobalWorlds();
+  pHVar5 = s_havokCloth_Update_Datas;
+  if (uVar7 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x667,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Update proxies");
-  uVar9 = pHVar7[param_1].instancesNeedingPhysicsProxyUpdate.array[0];
-  fVar21 = 1.0;
-  uVar19 = 0;
+  uVar7 = pHVar5[globalWorldId].instancesNeedingPhysicsProxyUpdate.array[0];
+  velocityScale = 1.0;
+  uVar15 = 0;
   local_b8 = 0;
-  fVar20 = 0.0;
+  stepTimeOverride = 0.0;
   while( true ) {
-    lVar14 = 0x20;
-    while (uVar9 == 0) {
-      local_b8 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)local_b8;
+    lVar12 = 0x20;
+    while (uVar7 == 0) {
+      local_b8 = (int)uVar15 + 1;
+      uVar15 = (ulonglong)local_b8;
       if (0x1f < local_b8) {
         Sys_ProfEndNamedEvent();
         Sys_ProfBeginNamedEvent(0xfffa8072,"Reset Proxy Rebuild Array");
-        lVar16 = 0;
+        lVar13 = 0;
         do {
-          *(undefined4 *)((longlong)pHVar7[param_1].instancesNeedingPhysicsProxyRebuild + lVar16) =
-               0;
-          lVar16 = lVar16 + 4;
-          lVar14 = lVar14 + -1;
-        } while (lVar14 != 0);
+          *(undefined4 *)
+           ((longlong)pHVar5[globalWorldId].instancesNeedingPhysicsProxyRebuild + lVar13) = 0;
+          lVar13 = lVar13 + 4;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
         Sys_ProfEndNamedEvent();
         Sys_ProfEndNamedEvent();
         return;
       }
-      uVar9 = pHVar7[param_1].instancesNeedingPhysicsProxyUpdate.array[uVar19];
+      uVar7 = pHVar5[globalWorldId].instancesNeedingPhysicsProxyUpdate.array[uVar15];
     }
-    uVar17 = LZCOUNT(uVar9);
-    uVar15 = (int)uVar19 * 0x20 + uVar17;
-    if (0x1f < uVar17) {
+    uVar14 = LZCOUNT(uVar7);
+    instanceId = (int)uVar15 * 0x20 + uVar14;
+    if (0x1f < uVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                          ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                          "count doesn\'t index 32\n\t%i not in [0, %i)");
     }
-    uVar17 = 0x80000000 >> ((byte)uVar17 & 0x1f);
-    if ((uVar17 & uVar9) == 0) {
+    uVar14 = 0x80000000 >> ((byte)uVar14 & 0x1f);
+    if ((uVar14 & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar9 = uVar9 & ~uVar17;
-    bVar8 = HavokCloth_IsInstanceInUse(param_1,uVar15);
-    if (!bVar8) break;
-    uVar17 = pHVar7[param_1].instancesNeedingPhysicsProxyRebuild[uVar15 >> 5];
-    HavokCloth_GetInstancePosition(param_1,uVar15,&local_68);
-    HavokCloth_GetInstanceOrientation(param_1,uVar15,&local_78);
-    uVar10 = HavokCloth_GetNumClothInstances(param_1,uVar15);
-    uVar18 = 0;
-    if (uVar10 != 0) {
+    uVar7 = uVar7 & ~uVar14;
+    bVar6 = HavokCloth_IsInstanceInUse(globalWorldId,instanceId);
+    if (!bVar6) break;
+    uVar14 = pHVar5[globalWorldId].instancesNeedingPhysicsProxyRebuild[instanceId >> 5];
+    HavokCloth_GetInstancePosition(globalWorldId,instanceId,&local_68);
+    HavokCloth_GetInstanceOrientation(globalWorldId,instanceId,&local_78);
+    uVar8 = HavokCloth_GetNumClothInstances(globalWorldId,instanceId);
+    clothInstanceIdx = 0;
+    if (uVar8 != 0) {
       do {
-        pHVar11 = HavokCloth_GetPhysicsProxyAction(param_1,uVar15,uVar18);
-        if (pHVar11 != (HavokCloth_PhysicsProxyAction *)0x0) {
-          hVar2.m_serialAndIndex = (pHVar11->m_authBodyId).m_serialAndIndex;
-          hVar3.m_serialAndIndex = (pHVar11->m_detailBodyId).m_serialAndIndex;
-          if ((hVar2.m_serialAndIndex & 0xffffff) == 0xffffff) {
+        pHVar9 = HavokCloth_GetPhysicsProxyAction(globalWorldId,instanceId,clothInstanceIdx);
+        if (pHVar9 != (HavokCloth_PhysicsProxyAction *)0x0) {
+          bodyId.m_serialAndIndex = (pHVar9->m_authBodyId).m_serialAndIndex;
+          bodyId_00.m_serialAndIndex = (pHVar9->m_detailBodyId).m_serialAndIndex;
+          if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x699,ASSERT_TYPE_ASSERT,"(authBodyId.isValid())","%s");
           }
-          if ((hVar3.m_serialAndIndex & 0xffffff) == 0xffffff) {
+          if ((bodyId_00.m_serialAndIndex & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                ,0x69a,ASSERT_TYPE_ASSERT,"(detailBodyId.isValid())","%s");
           }
           HavokPhysics_KeyframeRigidBodyTo
-                    (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,hVar2,&local_68,&local_78,
-                     fVar21,false,false,fVar20);
+                    (globalWorldId * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,bodyId,&local_68,
+                     &local_78,velocityScale,false,false,stepTimeOverride);
           HavokPhysics_WarpRigidBodyTo
-                    (param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,hVar3,&local_68,&local_78,false,
-                     false);
-          if ((uVar17 & 1 << ((byte)uVar15 & 0x1f)) != 0) {
-            this = pHVar11->m_shape;
+                    (globalWorldId * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,bodyId_00,&local_68,
+                     &local_78,false,false);
+          if ((uVar14 & 1 << ((byte)instanceId & 0x1f)) != 0) {
+            this = pHVar9->m_shape;
             if (this == (hknpExternMeshShape *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x6a5,ASSERT_TYPE_ASSERT,"(shape)","%s");
             }
-            phVar5 = this->m_geometry;
-            if (phVar5 == (hknpExternMeshShapeGeometry *)0x0) {
+            phVar3 = this->m_geometry;
+            if (phVar3 == (hknpExternMeshShapeGeometry *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                                  ,0x6aa,ASSERT_TYPE_ASSERT,"(geometry)","%s");
             }
-            EnterCriticalSection((LPCRITICAL_SECTION)(phVar5 + 1));
+            EnterCriticalSection((LPCRITICAL_SECTION)(phVar3 + 1));
             hkPropertyBag::operator=
-                      ((hkPropertyBag *)&phVar5[5].field_0x8,(hkPropertyBag *)(phVar5 + 3));
-            iVar4 = *(int *)(phVar5 + 4);
-            lVar16 = (longlong)iVar4;
-            lVar14 = *(longlong *)&phVar5[3].field_0x10;
-            phVar12 = hkMemHeapAllocator();
-            if ((int)(*(uint *)&phVar5[6].field_0xc & 0x3fffffff) < iVar4) {
-              hkArrayUtil::_reserve(phVar12,phVar5 + 6,iVar4,0x10);
+                      ((hkPropertyBag *)&phVar3[5].field_0x8,(hkPropertyBag *)(phVar3 + 3));
+            iVar2 = *(int *)(phVar3 + 4);
+            lVar13 = (longlong)iVar2;
+            lVar12 = *(longlong *)&phVar3[3].field_0x10;
+            phVar10 = hkMemHeapAllocator();
+            if ((int)(*(uint *)&phVar3[6].field_0xc & 0x3fffffff) < iVar2) {
+              hkArrayUtil::_reserve(phVar10,phVar3 + 6,iVar2,0x10);
             }
-            puVar13 = *(undefined8 **)(phVar5 + 6);
-            if (0 < iVar4) {
-              lVar14 = lVar14 - (longlong)puVar13;
+            puVar11 = *(undefined8 **)(phVar3 + 6);
+            if (0 < iVar2) {
+              lVar12 = lVar12 - (longlong)puVar11;
               do {
-                puVar1 = (undefined8 *)(lVar14 + (longlong)puVar13);
-                uVar6 = puVar1[1];
-                *puVar13 = *puVar1;
-                puVar13[1] = uVar6;
-                puVar13 = puVar13 + 2;
-                lVar16 = lVar16 + -1;
-              } while (lVar16 != 0);
+                puVar1 = (undefined8 *)(lVar12 + (longlong)puVar11);
+                uVar4 = puVar1[1];
+                *puVar11 = *puVar1;
+                puVar11[1] = uVar4;
+                puVar11 = puVar11 + 2;
+                lVar13 = lVar13 + -1;
+              } while (lVar13 != 0);
             }
-            *(int *)&phVar5[6].field_0x8 = iVar4;
-            iVar4 = *(int *)&phVar5[4].field_0x10;
-            lVar16 = (longlong)iVar4;
-            lVar14 = *(longlong *)&phVar5[4].field_0x8;
-            phVar12 = hkMemHeapAllocator();
-            if ((int)(*(uint *)&phVar5[7].field_0x4 & 0x3fffffff) < iVar4) {
-              hkArrayUtil::_reserve(phVar12,&phVar5[6].field_0x10,iVar4,0x10);
+            *(int *)&phVar3[6].field_0x8 = iVar2;
+            iVar2 = *(int *)&phVar3[4].field_0x10;
+            lVar13 = (longlong)iVar2;
+            lVar12 = *(longlong *)&phVar3[4].field_0x8;
+            phVar10 = hkMemHeapAllocator();
+            if ((int)(*(uint *)&phVar3[7].field_0x4 & 0x3fffffff) < iVar2) {
+              hkArrayUtil::_reserve(phVar10,&phVar3[6].field_0x10,iVar2,0x10);
             }
-            puVar13 = *(undefined8 **)&phVar5[6].field_0x10;
-            if (0 < iVar4) {
-              lVar14 = lVar14 - (longlong)puVar13;
+            puVar11 = *(undefined8 **)&phVar3[6].field_0x10;
+            if (0 < iVar2) {
+              lVar12 = lVar12 - (longlong)puVar11;
               do {
-                puVar1 = (undefined8 *)(lVar14 + (longlong)puVar13);
-                uVar6 = puVar1[1];
-                *puVar13 = *puVar1;
-                puVar13[1] = uVar6;
-                puVar13 = puVar13 + 2;
-                lVar16 = lVar16 + -1;
-              } while (lVar16 != 0);
+                puVar1 = (undefined8 *)(lVar12 + (longlong)puVar11);
+                uVar4 = puVar1[1];
+                *puVar11 = *puVar1;
+                puVar11[1] = uVar4;
+                puVar11 = puVar11 + 2;
+                lVar13 = lVar13 + -1;
+              } while (lVar13 != 0);
             }
-            *(int *)(phVar5 + 7) = iVar4;
-            LeaveCriticalSection((LPCRITICAL_SECTION)(phVar5 + 1));
+            *(int *)(phVar3 + 7) = iVar2;
+            LeaveCriticalSection((LPCRITICAL_SECTION)(phVar3 + 1));
             hknpExternMeshShape::rebuild
                       (this,(hkFlags<hknpExternMeshShape::RebuildFlagsEnum,unsigned_int>)
                             (uint)local_88,in_XMM2_Da);
           }
         }
-        uVar18 = uVar18 + 1;
-      } while (uVar18 < uVar10);
-      uVar19 = (ulonglong)local_b8;
+        clothInstanceIdx = clothInstanceIdx + 1;
+      } while (clothInstanceIdx < uVar8);
+      uVar15 = (ulonglong)local_b8;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -3933,9 +3984,9 @@ void __cdecl HavokCloth_Update_PhysicsProxies(uint param_1)
 
 void __cdecl
 HavokCloth_Update_ApplyBulletImpact
-          (uint param_1,uint param_2,uint param_3,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_4,hkVector4f *param_5,
-          hkVector4f *param_6)
+          (uint globalWorldId,uint instanceId,uint clothInstanceIdx,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKey,hkVector4f *start,
+          hkVector4f *hitPos)
 
 {
   dvar_t *pdVar1;
@@ -3952,18 +4003,18 @@ HavokCloth_Update_ApplyBulletImpact
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6c8,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6c9,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6ca,ASSERT_TYPE_ASSERT,
@@ -3989,10 +4040,10 @@ HavokCloth_Update_ApplyBulletImpact
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
-    this = HavokCloth_GetPhysicsProxyAction(param_1,param_2,param_3);
+  if (instanceId < (pdVar1->current).unsignedInt) {
+    this = HavokCloth_GetPhysicsProxyAction(globalWorldId,instanceId,clothInstanceIdx);
     if (this != (HavokCloth_PhysicsProxyAction *)0x0) {
-      HavokCloth_PhysicsProxyAction::AddBulletImpact(this,param_4,param_5,param_6);
+      HavokCloth_PhysicsProxyAction::AddBulletImpact(this,shapeKey,start,hitPos);
     }
     return;
   }
@@ -4029,7 +4080,7 @@ HavokCloth_Update_ApplyBulletImpact
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-bool __cdecl HavokCloth_Update_InstanceUpdatedThisFrame(uint param_1,uint param_2)
+bool __cdecl HavokCloth_Update_InstanceUpdatedThisFrame(uint globalWorldId,uint instanceId)
 
 {
   dvar_t *pdVar1;
@@ -4045,18 +4096,18 @@ bool __cdecl HavokCloth_Update_InstanceUpdatedThisFrame(uint param_1,uint param_
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6dd,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6de,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6df,ASSERT_TYPE_ASSERT,
@@ -4082,11 +4133,11 @@ bool __cdecl HavokCloth_Update_InstanceUpdatedThisFrame(uint param_1,uint param_
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
+  if (instanceId < (pdVar1->current).unsignedInt) {
     bVar3 = bitarray_base<bitarray<1024>_>::testBit
                       ((bitarray_base<bitarray<1024>_> *)
-                       &s_havokCloth_Update_Datas[param_1].updatedLastFrame.generalUseBitArray,
-                       param_2);
+                       &s_havokCloth_Update_Datas[globalWorldId].updatedLastFrame.generalUseBitArray
+                       ,instanceId);
     return bVar3;
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
@@ -4122,7 +4173,8 @@ bool __cdecl HavokCloth_Update_InstanceUpdatedThisFrame(uint param_1,uint param_
 // global s_havokCloth_Update_Datas 151535070 HighGlobal HavokCloth_Update_Data * (8)
 // ptradd PTRADD 151535070 -1 5072
 
-HavokCloth_Update_StateId __cdecl HavokCloth_Update_GetTargetStateId(uint param_1,uint param_2)
+HavokCloth_Update_StateId __cdecl
+HavokCloth_Update_GetTargetStateId(uint globalWorldId,uint instanceId)
 
 {
   dvar_t *pdVar1;
@@ -4138,18 +4190,18 @@ HavokCloth_Update_StateId __cdecl HavokCloth_Update_GetTargetStateId(uint param_
   }
   uVar4 = Cloth_GetMaxSupportedGlobalWorlds();
   pdVar1 = DCONST_DVARINT_cloth_MaxInstances;
-  if (uVar4 < param_1) {
+  if (uVar4 < globalWorldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6ef,ASSERT_TYPE_ASSERT,
                        "(globalWorldId <= Cloth_GetMaxSupportedGlobalWorlds())","%s");
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6f0,ASSERT_TYPE_ASSERT,"(instanceId != CLOTH_INSTANCEID_INVALID)","%s");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < instanceId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cloth\\private\\havok\\havokclothupdate.cpp"
                        ,0x6f1,ASSERT_TYPE_ASSERT,
@@ -4175,8 +4227,8 @@ HavokCloth_Update_StateId __cdecl HavokCloth_Update_GetTargetStateId(uint param_
     }
   }
   pdVar2 = DCONST_DVARINT_cloth_MaxInstances;
-  if (param_2 < (pdVar1->current).unsignedInt) {
-    return s_havokCloth_Update_Datas[param_1].targetStateIds[param_2];
+  if (instanceId < (pdVar1->current).unsignedInt) {
+    return s_havokCloth_Update_Datas[globalWorldId].targetStateIds[instanceId];
   }
   if (DCONST_DVARINT_cloth_MaxInstances == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */

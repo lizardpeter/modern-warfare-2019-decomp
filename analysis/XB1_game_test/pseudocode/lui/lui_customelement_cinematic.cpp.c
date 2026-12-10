@@ -22,16 +22,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl LUIElement_Cinematic_RenderImmediate(LUICinematicRenderData *param_1)
+void __cdecl LUIElement_Cinematic_RenderImmediate(LUICinematicRenderData *data)
 
 {
-  if (param_1->fullscreenCinematic != false) {
+  if (data->fullscreenCinematic != false) {
     R_Cinematic_DrawFullscreen_Letterboxed();
     return;
   }
   R_AddCmdDrawQuadPicST
-            (param_1->drawVerts,param_1->uMin,param_1->vMin,param_1->uMax,param_1->vMax,
-             &param_1->color,param_1->material);
+            (data->drawVerts,data->uMin,data->vMin,data->uMax,data->vMax,&data->color,data->material
+            );
   return;
 }
 
@@ -47,28 +47,28 @@ void __cdecl LUIElement_Cinematic_RenderImmediate(LUICinematicRenderData *param_
 
 LUICinematicRenderData * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUICinematicRenderData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUICinematicRenderData *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x58);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x58);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x58);
   return _Dst;
 }
@@ -89,18 +89,18 @@ LUI_LUIElement_AllocateCustomElementData<LUICinematicRenderData>
 
 void __cdecl
 LUIElement_Cinematic_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   uchar uVar1;
   uchar uVar2;
-  float *pfVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  Material *pMVar6;
+  float *data;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  Material *pMVar5;
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   undefined1 auStackY_b8 [32];
   vec4_t local_78;
   float local_68;
@@ -111,59 +111,59 @@ LUIElement_Cinematic_Render
   float local_44;
   ulonglong local_38;
   
-  auVar7._4_60_ = in_register_000012c4;
-  auVar7._0_4_ = param_4;
+  auVar6._4_60_ = in_register_000012c4;
+  auVar6._0_4_ = alpha;
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  uVar1 = (param_2->currentAnimationState).field7_0x48.userDataBytes[1];
-  pfVar3 = param_2->customElementData;
-  *(bool *)(pfVar3 + 0x14) = uVar1 != '\0';
-  uVar2 = (param_2->currentAnimationState).field7_0x48.userDataBytes[0];
+  uVar1 = (element->currentAnimationState).field7_0x48.userDataBytes[1];
+  data = element->customElementData;
+  *(bool *)(data + 0x14) = uVar1 != '\0';
+  uVar2 = (element->currentAnimationState).field7_0x48.userDataBytes[0];
   if ((uVar2 != '\0') && (uVar1 != '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_cinematic.cpp",
                        0x37,ASSERT_TYPE_ASSERT,"(!isMP4 || ( isMP4 && !data->fullscreenCinematic ))"
                        ,"%s");
   }
-  if (*(char *)(pfVar3 + 0x14) == '\0') {
-    auVar4 = vcmpss_avx(ZEXT416((uint)pfVar3[0xc]),ZEXT416(0x3f800000),1);
-    auVar4 = vblendvps_avx(auVar7._0_16_,ZEXT416((uint)pfVar3[0xc]),auVar4);
-    pfVar3[0xd] = param_5;
-    pfVar3[0xf] = param_7;
-    pfVar3[0xe] = param_6;
-    pfVar3[0x10] = auVar4._0_4_;
+  if (*(char *)(data + 0x14) == '\0') {
+    auVar3 = vcmpss_avx(ZEXT416((uint)data[0xc]),ZEXT416(0x3f800000),1);
+    auVar3 = vblendvps_avx(auVar6._0_16_,ZEXT416((uint)data[0xc]),auVar3);
+    data[0xd] = red;
+    data[0xf] = blue;
+    data[0xe] = green;
+    data[0x10] = auVar3._0_4_;
     LUI_CoD_GenerateQuadVerts
-              (param_2->left,param_2->top,param_2->right,param_2->bottom,(vec4_t (*) [4])&local_78);
-    *pfVar3 = local_78.v[0];
-    pfVar3[1] = local_78.v[1];
-    pfVar3[2] = local_68;
-    pfVar3[3] = local_64;
-    pfVar3[4] = local_58;
-    pfVar3[5] = local_54;
-    pfVar3[6] = local_48;
-    pfVar3[7] = local_44;
-    pMVar6 = s_luiCinematicMaterial;
+              (element->left,element->top,element->right,element->bottom,(vec4_t (*) [4])&local_78);
+    *data = local_78.v[0];
+    data[1] = local_78.v[1];
+    data[2] = local_68;
+    data[3] = local_64;
+    data[4] = local_58;
+    data[5] = local_54;
+    data[6] = local_48;
+    data[7] = local_44;
+    pMVar5 = s_luiCinematicMaterial;
     if (uVar2 != '\0') {
-      pMVar6 = s_luiCinematicMP4Material;
+      pMVar5 = s_luiCinematicMP4Material;
     }
-    *(Material **)(pfVar3 + 0x12) = pMVar6;
-    bVar5 = LUIElement_IsImageLike(param_2);
-    if (!bVar5) {
+    *(Material **)(data + 0x12) = pMVar5;
+    bVar4 = LUIElement_IsImageLike(element);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_cinematic.cpp"
                          ,0x4e,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
     }
-    pfVar3[8] = (param_2->field36_0x110).imageData.uMin;
-    pfVar3[9] = (param_2->field36_0x110).imageData.vMin;
-    pfVar3[10] = (param_2->field36_0x110).imageData.uMax;
-    pfVar3[0xb] = (param_2->field36_0x110).imageData.vMax;
+    data[8] = (element->field36_0x110).imageData.uMin;
+    data[9] = (element->field36_0x110).imageData.vMin;
+    data[10] = (element->field36_0x110).imageData.uMax;
+    data[0xb] = (element->field36_0x110).imageData.vMax;
   }
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,LUIElement_Cinematic_RenderImmediate,pfVar3,0x58,8);
+            (localClientNum,LUIElement_Cinematic_RenderImmediate,data,0x58,8);
   return;
 }
 
@@ -179,15 +179,15 @@ LUIElement_Cinematic_Render
 
 LUICinematicRenderData * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUICinematicRenderData>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -206,18 +206,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupCinematic__(void)
 
 // 1425CCEF0  LUI_LuaCall_LUIElement_SetupCinematic  (lui/lui_customelement_cinematic.cpp:90)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupCinematic(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupCinematic(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupCinematic_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupCinematic_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -234,99 +234,99 @@ int __cdecl LUI_LuaCall_LUIElement_SetupCinematic(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupCinematic_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupCinematic_impl(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   int iVar3;
-  LUIElement *pLVar4;
+  LUIElement *element;
   LUICinematicRenderData *_Dst;
-  float fVar5;
+  float fVar4;
   undefined1 extraout_var [12];
-  undefined1 auVar6 [16];
+  undefined1 auVar5 [16];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (0 < iVar3) {
-    iVar3 = lua_gettop(param_1);
+    iVar3 = lua_gettop(luaVM);
     if (iVar3 < 3) {
-      iVar3 = lua_isuserdata(param_1,1);
+      iVar3 = lua_isuserdata(luaVM,1);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"%s");
+        luaL_error(luaVM,"%s");
       }
-      iVar3 = lua_gettop(param_1);
+      iVar3 = lua_gettop(luaVM);
       if (1 < iVar3) {
-        iVar3 = lua_type(param_1,2);
+        iVar3 = lua_type(luaVM,2);
         if (iVar3 != 5) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,"%s");
+          luaL_error(luaVM,"%s");
         }
       }
-      pLVar4 = LUI_ToElement(param_1,1);
-      pLVar4->usageFlags = pLVar4->usageFlags | DISABLE_QUADCACHE;
-      LUI_LUIElement_SetupUIBaseImage(pLVar4,LUIElement_Cinematic_Render);
-      if (pLVar4->customElementData == (void *)0x0) {
-        bVar2 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+      element = LUI_ToElement(luaVM,1);
+      element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+      LUI_LUIElement_SetupUIBaseImage(element,LUIElement_Cinematic_Render);
+      if (element->customElementData == (void *)0x0) {
+        bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                              ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))",
                              "%s");
         }
-        LUI_PutElementOnTopOfStack(pLVar4,param_1);
-        _Dst = lua_newuserdata(param_1,0x58);
-        lua_setfield(param_1,-2,"_customElementData");
-        lua_settop(param_1,-2);
-        if (pLVar4->customElementData != (void *)0x0) {
+        LUI_PutElementOnTopOfStack(element,luaVM);
+        _Dst = lua_newuserdata(luaVM,0x58);
+        lua_setfield(luaVM,-2,"_customElementData");
+        lua_settop(luaVM,-2);
+        if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                              ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
         }
-        pLVar4->customElementData = _Dst;
+        element->customElementData = _Dst;
         memset(_Dst,0,0x58);
       }
       else {
-        _Dst = LUI_LUIElement_RetrieveCustomElementData<LUICinematicRenderData>(pLVar4,param_1);
+        _Dst = LUI_LUIElement_RetrieveCustomElementData<LUICinematicRenderData>(element,luaVM);
       }
-      iVar3 = lua_gettop(param_1);
+      iVar3 = lua_gettop(luaVM);
       if (1 < iVar3) {
-        lua_getfield(param_1,2,"mp4");
-        iVar3 = lua_type(param_1,-1);
+        lua_getfield(luaVM,2,"mp4");
+        iVar3 = lua_type(luaVM,-1);
         if (iVar3 == 1) {
-          iVar3 = lua_toboolean(param_1,-1);
-          (pLVar4->currentAnimationState).field7_0x48.userDataBytes[0] = 0 < iVar3;
+          iVar3 = lua_toboolean(luaVM,-1);
+          (element->currentAnimationState).field7_0x48.userDataBytes[0] = 0 < iVar3;
         }
-        lua_settop(param_1,-2);
-        lua_getfield(param_1,2,"fullscreen");
-        iVar3 = lua_type(param_1,-1);
+        lua_settop(luaVM,-2);
+        lua_getfield(luaVM,2,"fullscreen");
+        iVar3 = lua_type(luaVM,-1);
         if (iVar3 == 1) {
-          iVar3 = lua_toboolean(param_1,-1);
-          (pLVar4->currentAnimationState).field7_0x48.userDataBytes[1] = 0 < iVar3;
+          iVar3 = lua_toboolean(luaVM,-1);
+          (element->currentAnimationState).field7_0x48.userDataBytes[1] = 0 < iVar3;
         }
-        lua_settop(param_1,-2);
-        lua_getfield(param_1,2,"forcedAlpha");
-        iVar3 = lua_isnumber(param_1,-1);
+        lua_settop(luaVM,-2);
+        lua_getfield(luaVM,2,"forcedAlpha");
+        iVar3 = lua_isnumber(luaVM,-1);
         if (iVar3 == 0) {
-          fVar5 = 1.0;
+          fVar4 = 1.0;
         }
         else {
-          fVar5 = lui_tonumber32(param_1,-1);
-          auVar6._0_12_ = ZEXT812(0);
-          auVar6._12_4_ = 0;
+          fVar4 = lui_tonumber32(luaVM,-1);
+          auVar5._0_12_ = ZEXT812(0);
+          auVar5._12_4_ = 0;
           auVar1._4_12_ = extraout_var;
-          auVar1._0_4_ = fVar5;
-          auVar1 = vmaxss_avx(auVar1,auVar6);
-          fVar5 = auVar1._0_4_;
+          auVar1._0_4_ = fVar4;
+          auVar1 = vmaxss_avx(auVar1,auVar5);
+          fVar4 = auVar1._0_4_;
         }
-        _Dst->forcedAlpha = fVar5;
-        lua_settop(param_1,-2);
+        _Dst->forcedAlpha = fVar4;
+        lua_settop(luaVM,-2);
       }
       return 0;
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"%s");
+  luaL_error(luaVM,"%s");
 }
 
 
@@ -341,12 +341,12 @@ int __cdecl LUI_LuaCall_LUIElement_SetupCinematic_impl(lua_State *param_1)
 
 void __cdecl
 LUI_QuadCache_AddDrawListCommand<LUICinematicRenderData>
-          (LocalClientNum_t param_1,_func___cdecl_void_LUICinematicRenderData_ptr *param_2,
-          LUICinematicRenderData *param_3)
+          (LocalClientNum_t localClientNum,_func___cdecl_void_LUICinematicRenderData_ptr *function,
+          LUICinematicRenderData *data)
 
 {
   LUI_QuadCache_AddDrawListCommandInternal
-            (param_1,(_func___cdecl_void_void_ptr *)param_2,param_3,0x58,8);
+            (localClientNum,(_func___cdecl_void_void_ptr *)function,data,0x58,8);
   return;
 }
 

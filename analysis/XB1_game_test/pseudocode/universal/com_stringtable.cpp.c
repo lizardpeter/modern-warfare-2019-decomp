@@ -3,7 +3,7 @@
 // 141832040  StringTable_LookupRowNumForValue  (universal/com_stringtable.cpp:18)
 // global DVARINT_stringtable_debug 14cdc9fc8 HighGlobal dvar_t * (8)
 
-int __cdecl StringTable_LookupRowNumForValue(StringTable *param_1,int param_2,char *param_3)
+int __cdecl StringTable_LookupRowNumForValue(StringTable *table,int comparisonColumn,char *value)
 
 {
   byte bVar1;
@@ -18,51 +18,52 @@ int __cdecl StringTable_LookupRowNumForValue(StringTable *param_1,int param_2,ch
   longlong lVar10;
   longlong lVar11;
   
-  iVar5 = StringTable_HashString(param_3);
-  if (param_1 == (StringTable *)0x0) {
+  iVar5 = StringTable_HashString(value);
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if (param_1->columnCount != 0) {
-    if (param_1->columnCount <= param_2) {
+  if (table->columnCount != 0) {
+    if (table->columnCount <= comparisonColumn) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14416a140);
     }
-    iVar9 = param_1->rowCount + -1;
-    if (param_1->cellIndices == (ushort *)0x0) {
+    iVar9 = table->rowCount + -1;
+    if (table->cellIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x22
                          ,ASSERT_TYPE_ASSERT,"(table->cellIndices)","%s");
     }
-    if (param_1->hashes == (int *)0x0) {
+    if (table->hashes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x23
                          ,ASSERT_TYPE_ASSERT,"(table->hashes)","%s");
     }
-    if (param_1->strings == (char **)0x0) {
+    if (table->strings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x24
                          ,ASSERT_TYPE_ASSERT,"(table->strings)","%s");
     }
     if (-1 < iVar9) {
       do {
-        if (((param_1->columnCount <= param_2) || (param_1->rowCount <= iVar9)) || (param_2 < 0)) {
+        if (((table->columnCount <= comparisonColumn) || (table->rowCount <= iVar9)) ||
+           (comparisonColumn < 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                              0x27,ASSERT_TYPE_ASSERT,
                              "(comparisonColumn < table->columnCount && row < table->rowCount && row >= 0 && comparisonColumn >= 0)"
                              ,"%s");
         }
-        uVar3 = param_1->cellIndices[param_1->columnCount * iVar9 + param_2];
-        if (param_1->uniqueCellCount <= (int)(uint)uVar3) {
+        uVar3 = table->cellIndices[table->columnCount * iVar9 + comparisonColumn];
+        if (table->uniqueCellCount <= (int)(uint)uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                              0x2a,ASSERT_TYPE_ASSERT,
                              "(index < table->uniqueCellCount && index >= 0)","%s");
         }
-        if ((param_1->hashes[uVar3] == iVar5) &&
-           (pbVar8 = (byte *)param_1->strings[uVar3], pbVar8 != (byte *)0x0)) {
-          if (param_3 == (char *)0x0) {
+        if ((table->hashes[uVar3] == iVar5) &&
+           (pbVar8 = (byte *)table->strings[uVar3], pbVar8 != (byte *)0x0)) {
+          if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -72,7 +73,7 @@ int __cdecl StringTable_LookupRowNumForValue(StringTable *param_1,int param_2,ch
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar11 = (longlong)param_3 - (longlong)pbVar8;
+          lVar11 = (longlong)value - (longlong)pbVar8;
           lVar10 = 0x7fffffff;
           do {
             bVar1 = pbVar8[lVar11];
@@ -117,7 +118,7 @@ int __cdecl StringTable_LookupRowNumForValue(StringTable *param_1,int param_2,ch
 
 int __cdecl
 StringTable_LookupRowNumForValue_ReverseFromIndex
-          (StringTable *param_1,int param_2,char *param_3,int param_4)
+          (StringTable *table,int comparisonColumn,char *value,int index)
 
 {
   byte bVar1;
@@ -131,51 +132,51 @@ StringTable_LookupRowNumForValue_ReverseFromIndex
   longlong lVar9;
   longlong lVar10;
   
-  iVar5 = StringTable_HashString(param_3);
-  if (param_1 == (StringTable *)0x0) {
+  iVar5 = StringTable_HashString(value);
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if (param_1->columnCount != 0) {
-    if (param_1->columnCount <= param_2) {
+  if (table->columnCount != 0) {
+    if (table->columnCount <= comparisonColumn) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14416a3f0);
     }
-    if (param_1->cellIndices == (ushort *)0x0) {
+    if (table->cellIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x4e
                          ,ASSERT_TYPE_ASSERT,"(table->cellIndices)","%s");
     }
-    if (param_1->hashes == (int *)0x0) {
+    if (table->hashes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x4f
                          ,ASSERT_TYPE_ASSERT,"(table->hashes)","%s");
     }
-    if (param_1->strings == (char **)0x0) {
+    if (table->strings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x50
                          ,ASSERT_TYPE_ASSERT,"(table->strings)","%s");
     }
-    if (-1 < param_4) {
+    if (-1 < index) {
       do {
-        if (((param_1->columnCount <= param_2) || (param_1->rowCount <= param_4)) || (param_2 < 0))
-        {
+        if (((table->columnCount <= comparisonColumn) || (table->rowCount <= index)) ||
+           (comparisonColumn < 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                              0x53,ASSERT_TYPE_ASSERT,
                              "(comparisonColumn < table->columnCount && row < table->rowCount && row >= 0 && comparisonColumn >= 0)"
                              ,"%s");
         }
-        uVar3 = param_1->cellIndices[param_1->columnCount * param_4 + param_2];
-        if (param_1->uniqueCellCount <= (int)(uint)uVar3) {
+        uVar3 = table->cellIndices[table->columnCount * index + comparisonColumn];
+        if (table->uniqueCellCount <= (int)(uint)uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                              0x56,ASSERT_TYPE_ASSERT,
                              "(rowIndex < table->uniqueCellCount && rowIndex >= 0)","%s");
         }
-        if ((param_1->hashes[uVar3] == iVar5) &&
-           (pbVar8 = (byte *)param_1->strings[uVar3], pbVar8 != (byte *)0x0)) {
-          if (param_3 == (char *)0x0) {
+        if ((table->hashes[uVar3] == iVar5) &&
+           (pbVar8 = (byte *)table->strings[uVar3], pbVar8 != (byte *)0x0)) {
+          if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -185,7 +186,7 @@ StringTable_LookupRowNumForValue_ReverseFromIndex
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar10 = (longlong)param_3 - (longlong)pbVar8;
+          lVar10 = (longlong)value - (longlong)pbVar8;
           lVar9 = 0x7fffffff;
           do {
             bVar1 = pbVar8[lVar10];
@@ -193,7 +194,7 @@ StringTable_LookupRowNumForValue_ReverseFromIndex
             bVar2 = *pbVar8;
             pbVar8 = pbVar8 + 1;
             if (lVar9 == 0) {
-              return param_4;
+              return index;
             }
             if ((uint)bVar1 != (uint)bVar2) {
               uVar6 = bVar1 + 0x20;
@@ -208,12 +209,12 @@ StringTable_LookupRowNumForValue_ReverseFromIndex
             }
             lVar9 = lVar9 + -1;
             if (uVar6 == 0) {
-              return param_4;
+              return index;
             }
           } while( true );
         }
-        bVar4 = 0 < param_4;
-        param_4 = param_4 + -1;
+        bVar4 = 0 < index;
+        index = index + -1;
       } while (bVar4);
     }
     iVar5 = Dvar_GetInt_Internal_DebugName(DVARINT_stringtable_debug,"stringtable_debug");
@@ -230,7 +231,7 @@ StringTable_LookupRowNumForValue_ReverseFromIndex
 
 int __cdecl
 StringTable_LookupRowNumForValue_StartFromIndex
-          (StringTable *param_1,int param_2,char *param_3,int param_4)
+          (StringTable *table,int comparisonColumn,char *value,int index)
 
 {
   byte bVar1;
@@ -243,49 +244,49 @@ StringTable_LookupRowNumForValue_StartFromIndex
   longlong lVar8;
   longlong lVar9;
   
-  iVar4 = StringTable_HashString(param_3);
-  if (param_1 == (StringTable *)0x0) {
+  iVar4 = StringTable_HashString(value);
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if (param_1->columnCount != 0) {
-    if (param_1->columnCount <= param_2) {
+  if (table->columnCount != 0) {
+    if (table->columnCount <= comparisonColumn) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14416a3f0);
     }
-    if (param_1->cellIndices == (ushort *)0x0) {
+    if (table->cellIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x7d
                          ,ASSERT_TYPE_ASSERT,"(table->cellIndices)","%s");
     }
-    if (param_1->hashes == (int *)0x0) {
+    if (table->hashes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x7e
                          ,ASSERT_TYPE_ASSERT,"(table->hashes)","%s");
     }
-    if (param_1->strings == (char **)0x0) {
+    if (table->strings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x7f
                          ,ASSERT_TYPE_ASSERT,"(table->strings)","%s");
     }
-    for (; param_4 < param_1->rowCount; param_4 = param_4 + 1) {
-      if (((param_1->columnCount <= param_2) || (param_4 < 0)) || (param_2 < 0)) {
+    for (; index < table->rowCount; index = index + 1) {
+      if (((table->columnCount <= comparisonColumn) || (index < 0)) || (comparisonColumn < 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                            0x82,ASSERT_TYPE_ASSERT,
                            "(comparisonColumn < table->columnCount && row < table->rowCount && row >= 0 && comparisonColumn >= 0)"
                            ,"%s");
       }
-      uVar3 = param_1->cellIndices[param_1->columnCount * param_4 + param_2];
-      if (param_1->uniqueCellCount <= (int)(uint)uVar3) {
+      uVar3 = table->cellIndices[table->columnCount * index + comparisonColumn];
+      if (table->uniqueCellCount <= (int)(uint)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                            0x85,ASSERT_TYPE_ASSERT,
                            "(rowIndex < table->uniqueCellCount && rowIndex >= 0)","%s");
       }
-      if ((param_1->hashes[uVar3] == iVar4) &&
-         (pbVar7 = (byte *)param_1->strings[uVar3], pbVar7 != (byte *)0x0)) {
-        if (param_3 == (char *)0x0) {
+      if ((table->hashes[uVar3] == iVar4) &&
+         (pbVar7 = (byte *)table->strings[uVar3], pbVar7 != (byte *)0x0)) {
+        if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -295,7 +296,7 @@ StringTable_LookupRowNumForValue_StartFromIndex
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar9 = (longlong)param_3 - (longlong)pbVar7;
+        lVar9 = (longlong)value - (longlong)pbVar7;
         lVar8 = 0x7fffffff;
         do {
           bVar1 = pbVar7[lVar9];
@@ -303,7 +304,7 @@ StringTable_LookupRowNumForValue_StartFromIndex
           bVar2 = *pbVar7;
           pbVar7 = pbVar7 + 1;
           if (lVar8 == 0) {
-            return param_4;
+            return index;
           }
           if ((uint)bVar1 != (uint)bVar2) {
             uVar5 = bVar1 + 0x20;
@@ -318,7 +319,7 @@ StringTable_LookupRowNumForValue_StartFromIndex
           }
           lVar8 = lVar8 + -1;
           if (uVar5 == 0) {
-            return param_4;
+            return index;
           }
         } while( true );
       }
@@ -340,7 +341,7 @@ StringTable_LookupRowNumForValue_StartFromIndex
 
 int __cdecl
 StringTable_LookupRowNumForMultipleKeyValues
-          (StringTable *param_1,int *param_2,char **param_3,int param_4)
+          (StringTable *table,int *lookupColumns,char **lookupKeys,int numLookupPairs)
 
 {
   byte bVar1;
@@ -364,25 +365,25 @@ StringTable_LookupRowNumForMultipleKeyValues
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if ((param_1->columnCount == 0) || (param_4 == 0)) {
+  if ((table->columnCount == 0) || (numLookupPairs == 0)) {
 LAB_141831ee7:
     iVar6 = -1;
   }
   else {
-    if (0 < param_4) {
-      uVar12 = (ulonglong)(uint)param_4;
-      piVar8 = param_2;
-      ppcVar14 = param_3;
+    if (0 < numLookupPairs) {
+      uVar12 = (ulonglong)(uint)numLookupPairs;
+      piVar8 = lookupColumns;
+      ppcVar14 = lookupKeys;
       do {
         iVar4 = StringTable_HashString(*ppcVar14);
         iVar6 = *piVar8;
-        *(int *)(((longlong)local_58 - (longlong)param_2) + (longlong)piVar8) = iVar4;
-        if (param_1->columnCount <= iVar6) {
+        *(int *)(((longlong)local_58 - (longlong)lookupColumns) + (longlong)piVar8) = iVar4;
+        if (table->columnCount <= iVar6) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14416a140);
         }
         ppcVar14 = ppcVar14 + 1;
@@ -390,23 +391,23 @@ LAB_141831ee7:
         uVar12 = uVar12 - 1;
       } while (uVar12 != 0);
     }
-    iVar6 = param_1->rowCount;
-    if (param_1->cellIndices == (ushort *)0x0) {
+    iVar6 = table->rowCount;
+    if (table->cellIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0xaf
                          ,ASSERT_TYPE_ASSERT,"(table->cellIndices)","%s");
     }
-    if (param_1->hashes == (int *)0x0) {
+    if (table->hashes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0xb0
                          ,ASSERT_TYPE_ASSERT,"(table->hashes)","%s");
     }
-    if (param_1->strings == (char **)0x0) {
+    if (table->strings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0xb1
                          ,ASSERT_TYPE_ASSERT,"(table->strings)","%s");
     }
-    lVar9 = (longlong)param_4;
+    lVar9 = (longlong)numLookupPairs;
     do {
       iVar6 = iVar6 + -1;
       if (iVar6 < 0) {
@@ -430,8 +431,8 @@ LAB_141831ee7:
       if (0 < lVar9) {
         while( true ) {
           uVar16 = (uint)uVar12;
-          iVar4 = param_2[uVar11];
-          if ((((param_1->columnCount <= iVar4) || (param_1->rowCount <= iVar6)) || (iVar6 < 0)) ||
+          iVar4 = lookupColumns[uVar11];
+          if ((((table->columnCount <= iVar4) || (table->rowCount <= iVar6)) || (iVar6 < 0)) ||
              (iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp"
@@ -439,16 +440,16 @@ LAB_141831ee7:
                                "(column < table->columnCount && row < table->rowCount && row >= 0 && column >= 0)"
                                ,"%s");
           }
-          uVar3 = param_1->cellIndices[param_1->columnCount * iVar6 + iVar4];
-          if (param_1->uniqueCellCount <= (int)(uint)uVar3) {
+          uVar3 = table->cellIndices[table->columnCount * iVar6 + iVar4];
+          if (table->uniqueCellCount <= (int)(uint)uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp"
                                ,0xbb,ASSERT_TYPE_ASSERT,
                                "(index < table->uniqueCellCount && index >= 0)","%s");
           }
-          if ((param_1->hashes[uVar3] != local_58[uVar11]) ||
-             (pbVar10 = (byte *)param_1->strings[uVar3], pbVar10 == (byte *)0x0)) break;
-          if (param_3[uVar11] == (char *)0x0) {
+          if ((table->hashes[uVar3] != local_58[uVar11]) ||
+             (pbVar10 = (byte *)table->strings[uVar3], pbVar10 == (byte *)0x0)) break;
+          if (lookupKeys[uVar11] == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -458,7 +459,7 @@ LAB_141831ee7:
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar13 = (longlong)param_3[uVar11] - (longlong)pbVar10;
+          lVar13 = (longlong)lookupKeys[uVar11] - (longlong)pbVar10;
           lVar15 = 0x7fffffff;
           do {
             bVar1 = pbVar10[lVar13];
@@ -486,7 +487,7 @@ LAB_141831ee7:
         }
       }
 LAB_141831e6c:
-    } while (uVar16 != param_4);
+    } while (uVar16 != numLookupPairs);
   }
   return iVar6;
 }
@@ -495,22 +496,20 @@ LAB_141831e6c:
 // 141831420  StringTable_GetColumnValueForRow  (universal/com_stringtable.cpp:216)
 // global DVARINT_stringtable_debug 14cdc9fc8 HighGlobal dvar_t * (8)
 
-char * __cdecl StringTable_GetColumnValueForRow(StringTable *param_1,int param_2,int param_3)
+char * __cdecl StringTable_GetColumnValueForRow(StringTable *table,int row,int column)
 
 {
   int iVar1;
   char *pcVar2;
   
-  if (param_1 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0xda,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  if ((((param_3 < param_1->columnCount) && (param_2 < param_1->rowCount)) && (-1 < param_2)) &&
-     (-1 < param_3)) {
-    if ((int)(uint)param_1->cellIndices[param_1->columnCount * param_2 + param_3] <
-        param_1->uniqueCellCount) {
-      pcVar2 = param_1->strings[param_1->cellIndices[param_1->columnCount * param_2 + param_3]];
+  if ((((column < table->columnCount) && (row < table->rowCount)) && (-1 < row)) && (-1 < column)) {
+    if ((int)(uint)table->cellIndices[table->columnCount * row + column] < table->uniqueCellCount) {
+      pcVar2 = table->strings[table->cellIndices[table->columnCount * row + column]];
       if ((pcVar2 != (char *)0x0) && (*pcVar2 != '\0')) {
         return pcVar2;
       }
@@ -541,7 +540,7 @@ LAB_1418315c7:
 
 // 141831740  StringTable_LookupColumnNumForValue  (universal/com_stringtable.cpp:253)
 
-int __cdecl StringTable_LookupColumnNumForValue(StringTable *param_1,int param_2,char *param_3)
+int __cdecl StringTable_LookupColumnNumForValue(StringTable *table,int comparisonRow,char *value)
 
 {
   ushort uVar1;
@@ -549,43 +548,43 @@ int __cdecl StringTable_LookupColumnNumForValue(StringTable *param_1,int param_2
   int iVar3;
   int iVar4;
   
-  iVar3 = StringTable_HashString(param_3);
-  iVar2 = param_1->columnCount;
+  iVar3 = StringTable_HashString(value);
+  iVar2 = table->columnCount;
   if (iVar2 != 0) {
-    if (param_2 < param_1->rowCount) {
-      if (param_1->cellIndices == (ushort *)0x0) {
+    if (comparisonRow < table->rowCount) {
+      if (table->cellIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                            0x111,ASSERT_TYPE_ASSERT,"(table->cellIndices)","%s");
       }
-      if (param_1->hashes == (int *)0x0) {
+      if (table->hashes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                            0x112,ASSERT_TYPE_ASSERT,"(table->hashes)","%s");
       }
-      if (param_1->strings == (char **)0x0) {
+      if (table->strings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                            0x113,ASSERT_TYPE_ASSERT,"(table->strings)","%s");
       }
       while (iVar2 = iVar2 + -1, -1 < iVar2) {
-        if ((((param_1->rowCount <= param_2) || (param_1->columnCount <= iVar2)) || (iVar2 < 0)) ||
-           (param_2 < 0)) {
+        if ((((table->rowCount <= comparisonRow) || (table->columnCount <= iVar2)) || (iVar2 < 0))
+           || (comparisonRow < 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                              0x116,ASSERT_TYPE_ASSERT,
                              "(comparisonRow < table->rowCount && col < table->columnCount && col >= 0 && comparisonRow >= 0)"
                              ,"%s");
         }
-        uVar1 = param_1->cellIndices[iVar2 * param_1->rowCount + param_2];
-        if (param_1->uniqueCellCount <= (int)(uint)uVar1) {
+        uVar1 = table->cellIndices[iVar2 * table->rowCount + comparisonRow];
+        if (table->uniqueCellCount <= (int)(uint)uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",
                              0x119,ASSERT_TYPE_ASSERT,
                              "(index < table->uniqueCellCount && index >= 0)","%s");
         }
-        if (((param_1->hashes[uVar1] == iVar3) && (param_1->strings[uVar1] != (char *)0x0)) &&
-           (iVar4 = I_stricmp(param_3,param_1->strings[uVar1]), iVar4 == 0)) {
+        if (((table->hashes[uVar1] == iVar3) && (table->strings[uVar1] != (char *)0x0)) &&
+           (iVar4 = I_stricmp(value,table->strings[uVar1]), iVar4 == 0)) {
           return iVar2;
         }
       }
@@ -600,19 +599,20 @@ int __cdecl StringTable_LookupColumnNumForValue(StringTable *param_1,int param_2
 
 // 1418316D0  StringTable_Lookup  (universal/com_stringtable.cpp:293)
 
-char * __cdecl StringTable_Lookup(StringTable *param_1,int param_2,char *param_3,int param_4)
+char * __cdecl
+StringTable_Lookup(StringTable *table,int comparisonColumn,char *value,int valueColumn)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int row;
+  char *pcVar1;
   
-  if (param_1 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
     Com_PrintError(0xd,"Unable to find the lookup table in the fastfile, aborting lookup\n");
     return "";
   }
-  iVar1 = StringTable_LookupRowNumForValue(param_1,param_2,param_3);
-  pcVar2 = StringTable_GetColumnValueForRow(param_1,iVar1,param_4);
-  return pcVar2;
+  row = StringTable_LookupRowNumForValue(table,comparisonColumn,value);
+  pcVar1 = StringTable_GetColumnValueForRow(table,row,valueColumn);
+  return pcVar1;
 }
 
 
@@ -620,19 +620,20 @@ char * __cdecl StringTable_Lookup(StringTable *param_1,int param_2,char *param_3
 
 char * __cdecl
 StringTable_MultipleKeyLookup
-          (StringTable *param_1,int *param_2,char **param_3,int param_4,int param_5)
+          (StringTable *table,int *lookupColumns,char **lookupKeys,int numLookupPairs,
+          int returnValueColumn)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int row;
+  char *pcVar1;
   
-  if (param_1 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
     Com_PrintError(0xd,"Unable to find the lookup table in the fastfile, aborting lookup\n");
     return "";
   }
-  iVar1 = StringTable_LookupRowNumForMultipleKeyValues(param_1,param_2,param_3,param_4);
-  pcVar2 = StringTable_GetColumnValueForRow(param_1,iVar1,param_5);
-  return pcVar2;
+  row = StringTable_LookupRowNumForMultipleKeyValues(table,lookupColumns,lookupKeys,numLookupPairs);
+  pcVar1 = StringTable_GetColumnValueForRow(table,row,returnValueColumn);
+  return pcVar1;
 }
 
 
@@ -665,61 +666,63 @@ StringTable_MultipleKeyLookup
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl StringTable_LookupFromAsset(char *param_1,int param_2,char *param_3,int param_4)
+char * __cdecl
+StringTable_LookupFromAsset
+          (char *filename,int comparisonColumn,char *stringValue,int returnValueColumn)
 
 {
   int iVar1;
-  XAssetHeader XVar2;
-  char *pcVar3;
+  XAssetHeader table;
+  char *pcVar2;
   
-  XVar2 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,param_1,1);
-  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,param_1);
+  table = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,filename,1);
+  iVar1 = DB_IsXAssetDefault(ASSET_TYPE_STRINGTABLE,filename);
   if (iVar1 != 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14416a930);
   }
-  if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (table.physicsLibrary == (PhysicsLibrary *)0x0) {
     Com_PrintError(0xd,"Unable to find the lookup table in the fastfile, aborting lookup\n");
-    pcVar3 = "";
+    pcVar2 = "";
   }
   else {
-    iVar1 = StringTable_LookupRowNumForValue(XVar2.stringTable,param_2,param_3);
-    pcVar3 = StringTable_GetColumnValueForRow(XVar2.stringTable,iVar1,param_4);
+    iVar1 = StringTable_LookupRowNumForValue(table.stringTable,comparisonColumn,stringValue);
+    pcVar2 = StringTable_GetColumnValueForRow(table.stringTable,iVar1,returnValueColumn);
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
 // 141831660  StringTable_GetRowCount  (universal/com_stringtable.cpp:334)
 
-int __cdecl StringTable_GetRowCount(StringTable *param_1)
+int __cdecl StringTable_GetRowCount(StringTable *table)
 
 {
-  if (param_1 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  return param_1->rowCount;
+  return table->rowCount;
 }
 
 
 // 1418313B0  StringTable_GetColumnCount  (universal/com_stringtable.cpp:341)
 
-int __cdecl StringTable_GetColumnCount(StringTable *param_1)
+int __cdecl StringTable_GetColumnCount(StringTable *table)
 
 {
-  if (param_1 == (StringTable *)0x0) {
+  if (table == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(table)","%s");
   }
-  return param_1->columnCount;
+  return table->columnCount;
 }
 
 
 // 141831060  StringTable_Checksum  (universal/com_stringtable.cpp:348)
 
-uint __cdecl StringTable_Checksum(StringTable *param_1,uint param_2)
+uint __cdecl StringTable_Checksum(StringTable *table,uint initialCrc)
 
 {
   byte bVar1;
@@ -731,13 +734,13 @@ uint __cdecl StringTable_Checksum(StringTable *param_1,uint param_2)
   int iVar7;
   ulonglong uVar8;
   
-  pbVar4 = (byte *)param_1->name;
+  pbVar4 = (byte *)table->name;
   uVar3 = 0xffffffffffffffff;
   do {
     uVar3 = uVar3 + 1;
   } while (pbVar4[uVar3] != 0);
   uVar8 = uVar3 & 0xffffffff;
-  uVar5 = ~param_2;
+  uVar5 = ~initialCrc;
   if ((int)uVar3 != 0) {
     do {
       bVar1 = *pbVar4;
@@ -747,42 +750,41 @@ uint __cdecl StringTable_Checksum(StringTable *param_1,uint param_2)
     } while (uVar8 != 0);
   }
   uVar5 = ~uVar5;
-  if (param_1->cellIndices == (ushort *)0x0) {
+  if (table->cellIndices == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"(table->cellIndices)","%s");
   }
-  if (param_1->hashes == (int *)0x0) {
+  if (table->hashes == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(table->hashes)","%s");
   }
-  if (param_1->strings != (char **)0x0) {
+  if (table->strings != (char **)0x0) {
     iVar6 = 0;
-    if (0 < param_1->columnCount) {
+    if (0 < table->columnCount) {
       do {
-        iVar2 = param_1->rowCount;
+        iVar2 = table->rowCount;
         iVar7 = 0;
         if (0 < iVar2) {
           do {
-            if ((((param_1->columnCount <= iVar6) || (iVar2 <= iVar7)) || (iVar7 < 0)) ||
-               (iVar6 < 0)) {
+            if ((((table->columnCount <= iVar6) || (iVar2 <= iVar7)) || (iVar7 < 0)) || (iVar6 < 0))
+            {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp"
                                  ,0x16d,ASSERT_TYPE_ASSERT,
                                  "(col < table->columnCount && row < table->rowCount && row >= 0 && col >= 0)"
                                  ,"%s");
             }
-            if (param_1->uniqueCellCount <=
-                (int)(uint)param_1->cellIndices[param_1->columnCount * iVar7 + iVar6]) {
+            if (table->uniqueCellCount <=
+                (int)(uint)table->cellIndices[table->columnCount * iVar7 + iVar6]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp"
                                  ,0x170,ASSERT_TYPE_ASSERT,
                                  "(index < table->uniqueCellCount && index >= 0)","%s");
             }
             uVar5 = ~uVar5;
-            pbVar4 = (byte *)param_1->strings
-                             [param_1->cellIndices[param_1->columnCount * iVar7 + iVar6]];
+            pbVar4 = (byte *)table->strings[table->cellIndices[table->columnCount * iVar7 + iVar6]];
             uVar3 = 0xffffffffffffffff;
             do {
               uVar3 = uVar3 + 1;
@@ -796,13 +798,13 @@ uint __cdecl StringTable_Checksum(StringTable *param_1,uint param_2)
                 uVar8 = uVar8 - 1;
               } while (uVar8 != 0);
             }
-            iVar2 = param_1->rowCount;
+            iVar2 = table->rowCount;
             iVar7 = iVar7 + 1;
             uVar5 = ~uVar5;
           } while (iVar7 < iVar2);
         }
         iVar6 = iVar6 + 1;
-      } while (iVar6 < param_1->columnCount);
+      } while (iVar6 < table->columnCount);
     }
     return uVar5;
   }
@@ -841,13 +843,13 @@ uint __cdecl StringTable_Checksum(StringTable *param_1,uint param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl StringTable_GetAsset_FastFile(char *param_1,StringTable **param_2)
+void __cdecl StringTable_GetAsset_FastFile(char *filename,StringTable **tablePtr)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,param_1,1);
-  *param_2 = (StringTable *)XVar1;
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,filename,1);
+  *tablePtr = (StringTable *)XVar1;
   return;
 }
 
@@ -881,13 +883,13 @@ void __cdecl StringTable_GetAsset_FastFile(char *param_1,StringTable **param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl StringTable_GetAsset(char *param_1,StringTable **param_2)
+void __cdecl StringTable_GetAsset(char *filename,StringTable **tablePtr)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,param_1,1);
-  *param_2 = (StringTable *)XVar1;
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,filename,1);
+  *tablePtr = (StringTable *)XVar1;
   return;
 }
 
@@ -921,18 +923,18 @@ void __cdecl StringTable_GetAsset(char *param_1,StringTable **param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __cdecl Stringtable_GetAssetNonDefault(char *param_1,StringTable **param_2)
+bool __cdecl Stringtable_GetAssetNonDefault(char *fileName,StringTable **tablePtr)
 
 {
   XAssetHeader XVar1;
   
-  if (param_2 == (StringTable **)0x0) {
+  if (tablePtr == (StringTable **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_stringtable.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(tablePtr)","%s");
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,param_1,0);
-  *param_2 = (StringTable *)XVar1;
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_STRINGTABLE,fileName,0);
+  *tablePtr = (StringTable *)XVar1;
   return XVar1.physicsLibrary != (PhysicsLibrary *)0x0;
 }
 

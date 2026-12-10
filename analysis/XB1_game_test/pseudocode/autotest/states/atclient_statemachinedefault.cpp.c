@@ -4,7 +4,8 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineDefaultReset(LocalClientNum_t param_1,errorParm_t param_2)
+void __cdecl
+ATClient_StateMachineDefaultReset(LocalClientNum_t localClientNum,errorParm_t errorcode)
 
 {
   return;
@@ -15,7 +16,7 @@ void __cdecl ATClient_StateMachineDefaultReset(LocalClientNum_t param_1,errorPar
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineDefaultEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineDefaultEnter(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -26,7 +27,7 @@ void __cdecl ATClient_StateMachineDefaultEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineDefaultUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineDefaultUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   return;
@@ -37,7 +38,7 @@ void __cdecl ATClient_StateMachineDefaultUpdate(LocalClientNum_t param_1,int par
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineDefaultExit(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineDefaultExit(LocalClientNum_t localClientNum)
 
 {
   return;

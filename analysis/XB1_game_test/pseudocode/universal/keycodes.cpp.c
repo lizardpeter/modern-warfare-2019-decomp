@@ -2,10 +2,10 @@
 
 // 1418826B0  Com_Keys_IsValidGamePadChar  (universal/keycodes.cpp:4)
 
-bool __cdecl Com_Keys_IsValidGamePadChar(int param_1)
+bool __cdecl Com_Keys_IsValidGamePadChar(int key)
 
 {
-  if (((uint)param_1 < 0x20) && ((0xf3ffc07eU >> (param_1 & 0x1fU) & 1) != 0)) {
+  if (((uint)key < 0x20) && ((0xf3ffc07eU >> (key & 0x1fU) & 1) != 0)) {
     return true;
   }
   return false;
@@ -16,10 +16,10 @@ bool __cdecl Com_Keys_IsValidGamePadChar(int param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __cdecl KeyCodes_IsGamepadKey(keyNum_t param_1)
+bool __cdecl KeyCodes_IsGamepadKey(keyNum_t key)
 
 {
-  switch(param_1) {
+  switch(key) {
   case K_BUTTON_A:
   case K_BUTTON_B:
   case K_BUTTON_X:
@@ -55,10 +55,10 @@ bool __cdecl KeyCodes_IsGamepadKey(keyNum_t param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __cdecl KeyCodes_IsMouseKey(keyNum_t param_1)
+bool __cdecl KeyCodes_IsMouseKey(keyNum_t key)
 
 {
-  return (byte)(param_1 + ~K_KP_EQUALS) < 9;
+  return (byte)(key + ~K_KP_EQUALS) < 9;
 }
 
 
@@ -66,10 +66,10 @@ bool __cdecl KeyCodes_IsMouseKey(keyNum_t param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __cdecl KeyCodes_IsControllerKey(keyNum_t param_1)
+bool __cdecl KeyCodes_IsControllerKey(keyNum_t key)
 
 {
-  switch(param_1) {
+  switch(key) {
   case K_BUTTON_A:
   case K_BUTTON_B:
   case K_BUTTON_X:
@@ -105,7 +105,7 @@ bool __cdecl KeyCodes_IsControllerKey(keyNum_t param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<enum_keyNum_t>(keyNum_t *param_1)
+void __cdecl UNUSED_VAR<enum_keyNum_t>(keyNum_t *__formal)
 
 {
   return;
@@ -116,7 +116,7 @@ void __cdecl UNUSED_VAR<enum_keyNum_t>(keyNum_t *param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-bool __cdecl KeyCodes_IsVitaKey(keyNum_t param_1)
+bool __cdecl KeyCodes_IsVitaKey(keyNum_t key)
 
 {
   return false;
@@ -127,10 +127,10 @@ bool __cdecl KeyCodes_IsVitaKey(keyNum_t param_1)
 
 /* WARNING: Enum "keyNum_t": Some values do not have unique names */
 
-InputMethod __cdecl KeyCodes_GetInputMethod(keyNum_t param_1)
+InputMethod __cdecl KeyCodes_GetInputMethod(keyNum_t key)
 
 {
-  switch(param_1) {
+  switch(key) {
   case K_BUTTON_A:
   case K_BUTTON_B:
   case K_BUTTON_X:

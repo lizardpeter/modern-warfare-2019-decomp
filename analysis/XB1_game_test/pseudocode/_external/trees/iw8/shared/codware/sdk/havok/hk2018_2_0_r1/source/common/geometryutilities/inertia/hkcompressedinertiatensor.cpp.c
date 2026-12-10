@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkCompressedMassProperties::pack(hkCompressedMassProperties *this,hkMassProperties *param_1)
+hkCompressedMassProperties::pack(hkCompressedMassProperties *this,hkMassProperties *mP)
 
 {
   undefined1 auVar1 [16];
@@ -27,15 +27,15 @@ hkCompressedMassProperties::pack(hkCompressedMassProperties *this,hkMassProperti
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  hkPackedVector3::pack(&this->m_centerOfMass,&param_1->m_centerOfMass);
-  this->m_mass = param_1->m_mass;
-  this->m_volume = param_1->m_volume;
-  local_78.m128_u64[0] = (param_1->m_inertiaTensor).m_col0.m_quad.m128_u64[0];
-  local_78.m128_u64[1] = (param_1->m_inertiaTensor).m_col0.m_quad.m128_u64[1];
-  uStack_68 = (param_1->m_inertiaTensor).m_col1.m_quad.m128_u64[0];
-  uStack_60 = (param_1->m_inertiaTensor).m_col1.m_quad.m128_u64[1];
-  local_58 = (param_1->m_inertiaTensor).m_col2.m_quad.m128_u64[0];
-  uStack_50 = (param_1->m_inertiaTensor).m_col2.m_quad.m128_u64[1];
+  hkPackedVector3::pack(&this->m_centerOfMass,&mP->m_centerOfMass);
+  this->m_mass = mP->m_mass;
+  this->m_volume = mP->m_volume;
+  local_78.m128_u64[0] = (mP->m_inertiaTensor).m_col0.m_quad.m128_u64[0];
+  local_78.m128_u64[1] = (mP->m_inertiaTensor).m_col0.m_quad.m128_u64[1];
+  uStack_68 = (mP->m_inertiaTensor).m_col1.m_quad.m128_u64[0];
+  uStack_60 = (mP->m_inertiaTensor).m_col1.m_quad.m128_u64[1];
+  local_58 = (mP->m_inertiaTensor).m_col2.m_quad.m128_u64[0];
+  uStack_50 = (mP->m_inertiaTensor).m_col2.m_quad.m128_u64[1];
   hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
             ((hkMatrix3Impl<float> *)&local_78,&local_48);
   auVar1._8_8_ = local_78.m128_u64[1];
@@ -68,7 +68,7 @@ hkCompressedMassProperties::pack(hkCompressedMassProperties *this,hkMassProperti
 
 void __thiscall
 hkCompressedMassProperties::pack
-          (hkCompressedMassProperties *this,hkDiagonalizedMassProperties *param_1)
+          (hkCompressedMassProperties *this,hkDiagonalizedMassProperties *massPropertiesIn)
 
 {
   float fVar1;
@@ -78,22 +78,23 @@ hkCompressedMassProperties::pack
   float fVar5;
   float fVar6;
   
-  hkPackedVector3::pack(&this->m_centerOfMass,&param_1->m_centerOfMass);
-  hkPackedVector3::pack(&this->m_inertia,&param_1->m_inertiaTensor);
-  fVar1 = (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[1];
-  fVar2 = (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[2];
-  fVar3 = (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[3];
+  hkPackedVector3::pack(&this->m_centerOfMass,&massPropertiesIn->m_centerOfMass);
+  hkPackedVector3::pack(&this->m_inertia,&massPropertiesIn->m_inertiaTensor);
+  fVar1 = (massPropertiesIn->m_majorAxisSpace).m_vec.m_quad.m128_f32[1];
+  fVar2 = (massPropertiesIn->m_majorAxisSpace).m_vec.m_quad.m128_f32[2];
+  fVar3 = (massPropertiesIn->m_majorAxisSpace).m_vec.m_quad.m128_f32[3];
   fVar4 = g_vectorfConstants[0x34].m128_f32[1];
   fVar5 = g_vectorfConstants[0x34].m128_f32[2];
   fVar6 = g_vectorfConstants[0x34].m128_f32[3];
   (this->m_majorAxisSpace).m_vec[0] =
        (ushort)((int)(g_vectorfConstants[0x34].m128_f32[0] *
-                     (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[0]) + 0x80000000U >> 0x10);
+                     (massPropertiesIn->m_majorAxisSpace).m_vec.m_quad.m128_f32[0]) + 0x80000000U >>
+               0x10);
   (this->m_majorAxisSpace).m_vec[1] = (ushort)((int)(fVar4 * fVar1) + 0x80000000U >> 0x10);
   (this->m_majorAxisSpace).m_vec[2] = (ushort)((int)(fVar5 * fVar2) + 0x80000000U >> 0x10);
   (this->m_majorAxisSpace).m_vec[3] = (ushort)((int)(fVar6 * fVar3) + 0x80000000U >> 0x10);
-  this->m_mass = param_1->m_mass;
-  this->m_volume = param_1->m_volume;
+  this->m_mass = massPropertiesIn->m_mass;
+  this->m_volume = massPropertiesIn->m_volume;
   return;
 }
 
@@ -105,7 +106,7 @@ hkCompressedMassProperties::pack
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkCompressedMassProperties::unpack(hkCompressedMassProperties *this,hkMassProperties *param_1)
+hkCompressedMassProperties::unpack(hkCompressedMassProperties *this,hkMassProperties *props)
 
 {
   float fVar1;
@@ -201,19 +202,19 @@ hkCompressedMassProperties::unpack(hkCompressedMassProperties *this,hkMassProper
   fStack_40 = auVar5._8_4_ * fStack_70;
   fStack_3c = auVar5._12_4_ * fStack_6c;
   hkMatrix3Impl<float>::setMulInverse
-            (&param_1->m_inertiaTensor,(hkMatrix3Impl<float> *)&local_68,
+            (&props->m_inertiaTensor,(hkMatrix3Impl<float> *)&local_68,
              (hkRotationImpl<float> *)&local_98);
-  param_1->m_volume = this->m_volume;
+  props->m_volume = this->m_volume;
   auVar8._8_8_ = 0;
   auVar8._0_8_ = *(ulonglong *)(this->m_centerOfMass).m_values;
   auVar5 = vpunpcklwd_avx(auVar12._0_16_,auVar8);
   auVar6 = vpshufd_avx(auVar5,0xff);
   auVar5 = vcvtdq2ps_avx(auVar5);
-  (param_1->m_centerOfMass).m_quad.m128_f32[0] = auVar5._0_4_ * auVar6._0_4_;
-  (param_1->m_centerOfMass).m_quad.m128_f32[1] = auVar5._4_4_ * auVar6._4_4_;
-  (param_1->m_centerOfMass).m_quad.m128_f32[2] = auVar5._8_4_ * auVar6._8_4_;
-  (param_1->m_centerOfMass).m_quad.m128_f32[3] = auVar5._12_4_ * auVar6._12_4_;
-  param_1->m_mass = this->m_mass;
+  (props->m_centerOfMass).m_quad.m128_f32[0] = auVar5._0_4_ * auVar6._0_4_;
+  (props->m_centerOfMass).m_quad.m128_f32[1] = auVar5._4_4_ * auVar6._4_4_;
+  (props->m_centerOfMass).m_quad.m128_f32[2] = auVar5._8_4_ * auVar6._8_4_;
+  (props->m_centerOfMass).m_quad.m128_f32[3] = auVar5._12_4_ * auVar6._12_4_;
+  props->m_mass = this->m_mass;
   return;
 }
 
@@ -223,7 +224,7 @@ hkCompressedMassProperties::unpack(hkCompressedMassProperties *this,hkMassProper
 
 void __thiscall
 hkDiagonalizedMassProperties::initAsSphere
-          (hkDiagonalizedMassProperties *this,float param_1,float param_2)
+          (hkDiagonalizedMassProperties *this,float radius,float mass)
 
 {
   __m128 _Var1;
@@ -233,12 +234,12 @@ hkDiagonalizedMassProperties::initAsSphere
   _Var1.m128_f32[3] = 0.0;
   (this->m_centerOfMass).m_quad = _Var1;
   _Var1 = g_vectorfConstants[0x23];
-  this->m_mass = param_2;
+  this->m_mass = mass;
   (this->m_majorAxisSpace).m_vec.m_quad = _Var1;
-  auVar2 = ZEXT416((uint)(param_1 * 0.4 * param_1 * param_2));
+  auVar2 = ZEXT416((uint)(radius * 0.4 * radius * mass));
   _Var1 = (__m128)vshufps_avx(auVar2,auVar2,0);
   (this->m_inertiaTensor).m_quad = _Var1;
-  this->m_volume = param_1 * 4.1887903 * param_1 * param_1;
+  this->m_volume = radius * 4.1887903 * radius * radius;
   return;
 }
 
@@ -249,7 +250,7 @@ hkDiagonalizedMassProperties::initAsSphere
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkDiagonalizedMassProperties::pack(hkDiagonalizedMassProperties *this,hkMassProperties *param_1)
+hkDiagonalizedMassProperties::pack(hkDiagonalizedMassProperties *this,hkMassProperties *mp)
 
 {
   float fVar1;
@@ -269,17 +270,17 @@ hkDiagonalizedMassProperties::pack(hkDiagonalizedMassProperties *this,hkMassProp
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  uVar4 = (param_1->m_centerOfMass).m_quad.m128_u64[1];
-  (this->m_centerOfMass).m_quad.m128_u64[0] = (param_1->m_centerOfMass).m_quad.m128_u64[0];
+  uVar4 = (mp->m_centerOfMass).m_quad.m128_u64[1];
+  (this->m_centerOfMass).m_quad.m128_u64[0] = (mp->m_centerOfMass).m_quad.m128_u64[0];
   (this->m_centerOfMass).m_quad.m128_u64[1] = uVar4;
-  this->m_mass = param_1->m_mass;
-  this->m_volume = param_1->m_volume;
-  local_78.m128_u64[0] = (param_1->m_inertiaTensor).m_col0.m_quad.m128_u64[0];
-  local_78.m128_u64[1] = (param_1->m_inertiaTensor).m_col0.m_quad.m128_u64[1];
-  uStack_68 = (param_1->m_inertiaTensor).m_col1.m_quad.m128_u64[0];
-  uStack_60 = (param_1->m_inertiaTensor).m_col1.m_quad.m128_u64[1];
-  local_58 = (param_1->m_inertiaTensor).m_col2.m_quad.m128_u64[0];
-  uStack_50 = (param_1->m_inertiaTensor).m_col2.m_quad.m128_u64[1];
+  this->m_mass = mp->m_mass;
+  this->m_volume = mp->m_volume;
+  local_78.m128_u64[0] = (mp->m_inertiaTensor).m_col0.m_quad.m128_u64[0];
+  local_78.m128_u64[1] = (mp->m_inertiaTensor).m_col0.m_quad.m128_u64[1];
+  uStack_68 = (mp->m_inertiaTensor).m_col1.m_quad.m128_u64[0];
+  uStack_60 = (mp->m_inertiaTensor).m_col1.m_quad.m128_u64[1];
+  local_58 = (mp->m_inertiaTensor).m_col2.m_quad.m128_u64[0];
+  uStack_50 = (mp->m_inertiaTensor).m_col2.m_quad.m128_u64[1];
   hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
             ((hkMatrix3Impl<float> *)&local_78,&local_48);
   auVar2._8_8_ = local_78.m128_u64[1];
@@ -291,7 +292,7 @@ hkDiagonalizedMassProperties::pack(hkDiagonalizedMassProperties *this,hkMassProp
   auVar6._0_8_ = local_58;
   _Var3 = (__m128)vblendps_avx(auVar2,auVar6,4);
   (this->m_inertiaTensor).m_quad = _Var3;
-  fVar1 = param_1->m_volume;
+  fVar1 = mp->m_volume;
   auVar7._4_4_ = fVar1;
   auVar7._0_4_ = fVar1;
   auVar7._8_4_ = fVar1;
@@ -308,7 +309,7 @@ hkDiagonalizedMassProperties::pack(hkDiagonalizedMassProperties *this,hkMassProp
 
 void __thiscall
 hkCompressedMassProperties::unpack
-          (hkCompressedMassProperties *this,hkDiagonalizedMassProperties *param_1)
+          (hkCompressedMassProperties *this,hkDiagonalizedMassProperties *props)
 
 {
   float fVar1;
@@ -358,24 +359,24 @@ hkCompressedMassProperties::unpack
   auVar8 = vpunpcklwd_avx((undefined1  [16])0x0,auVar11);
   auVar10 = vpshufd_avx(auVar8,0xff);
   auVar8 = vcvtdq2ps_avx(auVar8);
-  (param_1->m_inertiaTensor).m_quad.m128_f32[0] = auVar2._0_4_ * auVar9._0_4_;
-  (param_1->m_inertiaTensor).m_quad.m128_f32[1] = auVar2._4_4_ * auVar9._4_4_;
-  (param_1->m_inertiaTensor).m_quad.m128_f32[2] = auVar2._8_4_ * auVar9._8_4_;
-  (param_1->m_inertiaTensor).m_quad.m128_f32[3] = auVar2._12_4_ * auVar9._12_4_;
-  param_1->m_volume = fVar1;
+  (props->m_inertiaTensor).m_quad.m128_f32[0] = auVar2._0_4_ * auVar9._0_4_;
+  (props->m_inertiaTensor).m_quad.m128_f32[1] = auVar2._4_4_ * auVar9._4_4_;
+  (props->m_inertiaTensor).m_quad.m128_f32[2] = auVar2._8_4_ * auVar9._8_4_;
+  (props->m_inertiaTensor).m_quad.m128_f32[3] = auVar2._12_4_ * auVar9._12_4_;
+  props->m_volume = fVar1;
   fVar1 = this->m_mass;
-  (param_1->m_centerOfMass).m_quad.m128_f32[0] = auVar8._0_4_ * auVar10._0_4_;
-  (param_1->m_centerOfMass).m_quad.m128_f32[1] = auVar8._4_4_ * auVar10._4_4_;
-  (param_1->m_centerOfMass).m_quad.m128_f32[2] = auVar8._8_4_ * auVar10._8_4_;
-  (param_1->m_centerOfMass).m_quad.m128_f32[3] = auVar8._12_4_ * auVar10._12_4_;
-  param_1->m_mass = fVar1;
-  (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[0] =
+  (props->m_centerOfMass).m_quad.m128_f32[0] = auVar8._0_4_ * auVar10._0_4_;
+  (props->m_centerOfMass).m_quad.m128_f32[1] = auVar8._4_4_ * auVar10._4_4_;
+  (props->m_centerOfMass).m_quad.m128_f32[2] = auVar8._8_4_ * auVar10._8_4_;
+  (props->m_centerOfMass).m_quad.m128_f32[3] = auVar8._12_4_ * auVar10._12_4_;
+  props->m_mass = fVar1;
+  (props->m_majorAxisSpace).m_vec.m_quad.m128_f32[0] =
        auVar7._0_4_ * fVar3 * (float)0x3f000000 * auVar12._0_4_;
-  (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[1] =
+  (props->m_majorAxisSpace).m_vec.m_quad.m128_f32[1] =
        auVar7._4_4_ * fVar4 * (float)0x3f000000 * auVar12._4_4_;
-  (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[2] =
+  (props->m_majorAxisSpace).m_vec.m_quad.m128_f32[2] =
        auVar7._8_4_ * fVar5 * (float)0x3f000000 * auVar12._8_4_;
-  (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[3] =
+  (props->m_majorAxisSpace).m_vec.m_quad.m128_f32[3] =
        auVar7._12_4_ * fVar6 * (float)0x3f000000 * auVar12._12_4_;
   return;
 }
@@ -387,7 +388,7 @@ hkCompressedMassProperties::unpack
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkDiagonalizedMassProperties::unpack(hkDiagonalizedMassProperties *this,hkMassProperties *param_1)
+hkDiagonalizedMassProperties::unpack(hkDiagonalizedMassProperties *this,hkMassProperties *props)
 
 {
   __m128 _Var1;
@@ -437,14 +438,14 @@ hkDiagonalizedMassProperties::unpack(hkDiagonalizedMassProperties *this,hkMassPr
   fStack_20 = auVar2._8_4_ * fStack_50;
   fStack_1c = auVar2._12_4_ * fStack_4c;
   hkMatrix3Impl<float>::setMulInverse
-            (&param_1->m_inertiaTensor,(hkMatrix3Impl<float> *)&local_48,
+            (&props->m_inertiaTensor,(hkMatrix3Impl<float> *)&local_48,
              (hkRotationImpl<float> *)&local_78);
   uVar3 = (this->m_centerOfMass).m_quad.m128_u64[0];
   uVar4 = (this->m_centerOfMass).m_quad.m128_u64[1];
-  param_1->m_volume = this->m_volume;
-  param_1->m_mass = this->m_mass;
-  (param_1->m_centerOfMass).m_quad.m128_u64[0] = uVar3;
-  (param_1->m_centerOfMass).m_quad.m128_u64[1] = uVar4;
+  props->m_volume = this->m_volume;
+  props->m_mass = this->m_mass;
+  (props->m_centerOfMass).m_quad.m128_u64[0] = uVar3;
+  (props->m_centerOfMass).m_quad.m128_u64[1] = uVar4;
   return;
 }
 

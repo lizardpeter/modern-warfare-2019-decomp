@@ -46,7 +46,7 @@ bdSendFriendInvitationsRequest::bdSendFriendInvitationsRequest(bdSendFriendInvit
 
 bdSendFriendInvitationsRequest * __thiscall
 bdSendFriendInvitationsRequest::bdSendFriendInvitationsRequest
-          (bdSendFriendInvitationsRequest *this,char *param_1,uint param_2,bdUserAccountID *param_3)
+          (bdSendFriendInvitationsRequest *this,char *context,uint numUsers,bdUserAccountID *users)
 
 {
   uint uVar1;
@@ -57,20 +57,20 @@ bdSendFriendInvitationsRequest::bdSendFriendInvitationsRequest
   bdStructBufferSerializable local_60;
   
   local_60._24_8_ = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar2 = (ulonglong)param_2;
+  uVar2 = (ulonglong)numUsers;
   this->_padding_ = (longlong)&_vftable_;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _eh_vector_vbase_constructor_iterator_
             (&this->m_users,0x58,100,bdStructUserAccountID::bdStructUserAccountID,
              bdStructUserAccountID::_vbase_destructor_);
   (this->m_users).m_size = 0;
-  bdHandleAssert(param_2 < 0x65,"numUsers <= BD_CROSS_PLATFORM_FRIENDS_MAX_FRIENDS_PAGE_SIZE",
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_FRIENDS_MAX_FRIENDS_PAGE_SIZE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdsendfriendinvitationsrequest.cpp"
                  ,"bdSendFriendInvitationsRequest::bdSendFriendInvitationsRequest",0x1a,
                  "Number of users in the request exceeded the max limit.");
-  if (param_2 != 0) {
+  if (numUsers != 0) {
     do {
-      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_a8,param_3);
+      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_a8,users);
       bdHandleAssert((this->m_users).m_size < 100,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::pushBack",0x40,
@@ -89,7 +89,7 @@ bdSendFriendInvitationsRequest::bdSendFriendInvitationsRequest
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_60);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)&local_60);
-      param_3 = param_3 + 1;
+      users = users + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -116,10 +116,10 @@ bdSendFriendInvitationsRequest::~bdSendFriendInvitationsRequest
 // 143672FE0  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdsendfriendinvitationsrequest.cpp:38)
 
 void __thiscall
-bdSendFriendInvitationsRequest::setContext(bdSendFriendInvitationsRequest *this,char *param_1)
+bdSendFriendInvitationsRequest::setContext(bdSendFriendInvitationsRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -131,7 +131,7 @@ bdSendFriendInvitationsRequest::setContext(bdSendFriendInvitationsRequest *this,
 
 void __thiscall
 bdSendFriendInvitationsRequest::setUsers
-          (bdSendFriendInvitationsRequest *this,uint param_1,bdUserAccountID *param_2)
+          (bdSendFriendInvitationsRequest *this,uint numUsers,bdUserAccountID *users)
 
 {
   uint uVar1;
@@ -142,15 +142,15 @@ bdSendFriendInvitationsRequest::setUsers
   bdStructBufferSerializable local_50;
   
   local_50._24_8_ = __security_cookie ^ (ulonglong)auStackY_d8;
-  bdHandleAssert(param_1 < 0x65,"numUsers <= BD_CROSS_PLATFORM_FRIENDS_MAX_FRIENDS_PAGE_SIZE",
+  bdHandleAssert(numUsers < 0x65,"numUsers <= BD_CROSS_PLATFORM_FRIENDS_MAX_FRIENDS_PAGE_SIZE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformfriends\\friends\\bdsendfriendinvitationsrequest.cpp"
                  ,"bdSendFriendInvitationsRequest::setUsers",0x2c,
                  "Number of users in the request exceeded the max limit.");
   (this->m_users).m_size = 0;
-  if (param_1 != 0) {
-    uVar2 = (ulonglong)param_1;
+  if (numUsers != 0) {
+    uVar2 = (ulonglong)numUsers;
     do {
-      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,param_2);
+      bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,users);
       bdHandleAssert((this->m_users).m_size < 100,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::pushBack",0x40,
@@ -169,7 +169,7 @@ bdSendFriendInvitationsRequest::setUsers
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_50);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)&local_50);
-      param_2 = param_2 + 1;
+      users = users + 1;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
   }
@@ -184,7 +184,7 @@ bdSendFriendInvitationsRequest::setUsers
 
 bool __thiscall
 bdSendFriendInvitationsRequest::restSerializeRequest
-          (bdSendFriendInvitationsRequest *this,bdRESTRequestBuilder *param_1)
+          (bdSendFriendInvitationsRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -199,13 +199,13 @@ bdSendFriendInvitationsRequest::restSerializeRequest
   bdDummyArg local_28 [8];
   char *local_20;
   
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"friends");
-  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_POST), bVar1)) &&
-     (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Friends","invite_friend"), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"friends");
+  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_POST), bVar1)) &&
+     (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Friends","invite_friend"), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
     if (bVar1) {
-      pbVar2 = bdRESTRequestBuilder::headers(param_1);
+      pbVar2 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
       if (bVar1) {
         bVar1 = true;
@@ -215,10 +215,10 @@ bdSendFriendInvitationsRequest::restSerializeRequest
   }
   bVar1 = false;
 LAB_143672ba9:
-  this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_00 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar3 = bdLobbyService::getAuthInfo(this_00);
   if (bVar1) {
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
     uVar6 = 0;
     local_20 = "/v1/friends/{account_type}-{user_id}/invitation/";
     pbVar4->m_path[0] = '\0';
@@ -245,17 +245,17 @@ LAB_143672ba9:
     }
     bVar1 = bdRESTURI::isOK(pbVar4);
     if (bVar1) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar4,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar4 = bdRESTRequestBuilder::uri(param_1);
+        pbVar4 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar3->m_clientID);
         if (bVar1) {
-          pbVar4 = bdRESTRequestBuilder::uri(param_1);
+          pbVar4 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar4,"titleID",pbVar3->m_titleID);
           if (bVar1) {
             local_res18 = (bdJSONSerializer *)0x0;
-            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,&local_res18);
+            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,&local_res18);
             if (((bVar1) && (bVar1 = bdJSONSerializer::writeBeginObject(local_res18), bVar1)) &&
                (bVar1 = bdJSONSerializer::writeBeginArray(local_res18,"users"), bVar1)) {
               bVar1 = true;

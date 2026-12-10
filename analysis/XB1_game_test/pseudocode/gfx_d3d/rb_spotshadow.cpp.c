@@ -6,7 +6,7 @@
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-SpotComputerShaderIndex __cdecl R_SpotShadow_GetComputeShaderIndex(R_RT_DepthHandle *param_1)
+SpotComputerShaderIndex __cdecl R_SpotShadow_GetComputeShaderIndex(R_RT_DepthHandle *depth)
 
 {
   SpotComputerShaderIndex SVar1;
@@ -16,24 +16,24 @@ SpotComputerShaderIndex __cdecl R_SpotShadow_GetComputeShaderIndex(R_RT_DepthHan
   uint local_res10 [2];
   R_RT_DepthHandle local_28;
   
-  local_28._0_8_ = *(undefined8 *)param_1;
-  local_28._8_8_ = *(undefined8 *)&param_1->field_0x8;
-  local_28._16_8_ = *(undefined8 *)&param_1->field_0x10;
-  local_28._24_8_ = *(undefined8 *)&param_1->field_0x18;
+  local_28._0_8_ = *(undefined8 *)depth;
+  local_28._8_8_ = *(undefined8 *)&depth->field_0x8;
+  local_28._16_8_ = *(undefined8 *)&depth->field_0x10;
+  local_28._24_8_ = *(undefined8 *)&depth->field_0x18;
   R_RT_GetHtileInfo(&local_28,local_res10,local_res8);
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depth);
   if (((pRVar3->m_image).m_base.width & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(depth.GetWidth() % 8 == 0)","%s");
   }
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depth);
   if ((pRVar3->m_image).m_base.width >> 3 != local_res8[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(depth.GetWidth() / 8 == htilePitch)","%s");
   }
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_1);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)depth);
   if ((pRVar3->m_image).m_base.format != GFX_PF_D16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x2b,
@@ -81,9 +81,10 @@ SpotComputerShaderIndex __cdecl R_SpotShadow_GetComputeShaderIndex(R_RT_DepthHan
 
 void __cdecl
 R_SpotShadow_Downsample
-          (ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_DepthHandle *param_3,
-          R_RT_DepthHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-          R_RT_BufferHandle *param_7,GfxSpotShadowUpdate *param_8,bool param_9,uint param_10)
+          (ComputeCmdBufState *state,R_RT_ColorHandle *dstArray,R_RT_DepthHandle *staticShadowsCache
+          ,R_RT_DepthHandle *dynamicShadowsArray,R_RT_BufferHandle *htileMask,
+          R_RT_BufferHandle *htileMaskCounter,R_RT_BufferHandle *htileMaskIndirectArgs,
+          GfxSpotShadowUpdate *spotShadowUpdate,bool useArrayBindings,uint islice)
 
 {
   ushort uVar1;
@@ -96,12 +97,12 @@ R_SpotShadow_Downsample
   GfxTexture_u_0 *pGVar7;
   R_RT_Surface *pRVar8;
   GfxWrappedRWBuffer *pGVar9;
-  ComputeShader *pCVar10;
+  ComputeShader *computeShader;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
-  GfxTexture *pGVar13;
-  int iVar14;
-  float fVar15;
+  GfxTexture *pGVar12;
+  int iVar13;
+  float fVar14;
   undefined1 auStackY_1a8 [32];
   GfxTexture *local_170;
   GfxTexture_u_0 local_168;
@@ -136,16 +137,16 @@ R_SpotShadow_Downsample
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_168 = *(GfxTexture_u_0 *)param_2;
-  GStack_160 = *(GfxTexture_u_0 *)&param_2->field_0x8;
-  GStack_158 = *(GfxTexture_u_0 *)&param_2->field_0x10;
-  GStack_150 = *(GfxTexture_u_0 *)&param_2->field_0x18;
-  local_138[0] = (R_RT_Handle *)param_5;
-  local_108 = (R_RT_Handle *)param_6;
-  local_148 = (GfxTexture *)param_7;
-  local_170 = (GfxTexture *)param_4;
-  local_e0[0] = (GfxTexture *)param_3;
-  pGVar7 = (GfxTexture_u_0 *)R_RT_GetViewInternal(&local_100,(R_RT_Handle *)&local_168,param_10,-1);
+  local_168 = *(GfxTexture_u_0 *)dstArray;
+  GStack_160 = *(GfxTexture_u_0 *)&dstArray->field_0x8;
+  GStack_158 = *(GfxTexture_u_0 *)&dstArray->field_0x10;
+  GStack_150 = *(GfxTexture_u_0 *)&dstArray->field_0x18;
+  local_138[0] = (R_RT_Handle *)htileMask;
+  local_108 = (R_RT_Handle *)htileMaskCounter;
+  local_148 = (GfxTexture *)htileMaskIndirectArgs;
+  local_170 = (GfxTexture *)dynamicShadowsArray;
+  local_e0[0] = (GfxTexture *)staticShadowsCache;
+  pGVar7 = (GfxTexture_u_0 *)R_RT_GetViewInternal(&local_100,(R_RT_Handle *)&local_168,islice,-1);
   local_128._0_4_ = *(undefined4 *)pGVar7;
   local_128._4_4_ = *(undefined4 *)((longlong)pGVar7 + 4);
   local_168 = *pGVar7;
@@ -176,10 +177,10 @@ R_SpotShadow_Downsample
                         );
     }
   }
-  local_168 = *(GfxTexture_u_0 *)param_4;
-  GStack_160 = *(GfxTexture_u_0 *)&param_4->field_0x8;
-  GStack_158 = *(GfxTexture_u_0 *)&param_4->field_0x10;
-  GStack_150 = *(GfxTexture_u_0 *)&param_4->field_0x18;
+  local_168 = *(GfxTexture_u_0 *)dynamicShadowsArray;
+  GStack_160 = *(GfxTexture_u_0 *)&dynamicShadowsArray->field_0x8;
+  GStack_158 = *(GfxTexture_u_0 *)&dynamicShadowsArray->field_0x10;
+  GStack_150 = *(GfxTexture_u_0 *)&dynamicShadowsArray->field_0x18;
   local_100._0_4_ = local_128._0_4_;
   local_100._4_4_ = local_128._4_4_;
   local_100.m_tracking.m_allocCounter = GStack_120._0_4_;
@@ -188,7 +189,7 @@ R_SpotShadow_Downsample
   local_100.m_tracking.m_name._4_4_ = GStack_118._4_4_;
   local_100.m_tracking.m_location._0_4_ = GStack_110._0_4_;
   local_100.m_tracking.m_location._4_4_ = GStack_110._4_4_;
-  pGVar7 = (GfxTexture_u_0 *)R_RT_GetViewInternal(&local_88,(R_RT_Handle *)&local_168,param_10,-1);
+  pGVar7 = (GfxTexture_u_0 *)R_RT_GetViewInternal(&local_88,(R_RT_Handle *)&local_168,islice,-1);
   local_168._0_4_ = *(undefined4 *)pGVar7;
   local_168._4_4_ = *(undefined4 *)((longlong)pGVar7 + 4);
   local_128 = *pGVar7;
@@ -227,32 +228,32 @@ R_SpotShadow_Downsample
     GStack_110._0_4_ = GStack_150._0_4_;
   }
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_168);
-  uVar12 = (uint)((pRVar8->m_image).m_base.width >> 3);
+  uVar11 = (uint)((pRVar8->m_image).m_base.width >> 3);
   pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_168);
   uVar1 = (pRVar8->m_image).m_base.height >> 3;
-  uVar11 = (uint)uVar1;
+  uVar10 = (uint)uVar1;
   local_b0 = 0;
   local_a8 = 0;
   local_8c = 0;
-  iVar14 = uVar11 * uVar12 * 4;
+  iVar13 = uVar10 * uVar11 * 4;
   pRVar8 = R_RT_Handle::GetSurface(&local_100);
-  fVar15 = 1.0;
+  fVar14 = 1.0;
   local_b8 = 1.0 / (float)(pRVar8->m_image).m_base.width;
   pRVar8 = R_RT_Handle::GetSurface(&local_100);
-  local_bc = (param_8->viewportParms).viewParms.camera.zPlanes[3];
-  this = param_8->active;
-  local_b4 = fVar15 / (float)(pRVar8->m_image).m_base.height;
-  local_c0 = (param_8->viewportParms).viewParms.camera.zPlanes[2];
-  local_90 = param_10 * iVar14;
+  local_bc = (spotShadowUpdate->viewportParms).viewParms.camera.zPlanes[3];
+  this = spotShadowUpdate->active;
+  local_b4 = fVar14 / (float)(pRVar8->m_image).m_base.height;
+  local_c0 = (spotShadowUpdate->viewportParms).viewParms.camera.zPlanes[2];
+  local_90 = islice * iVar13;
   local_98 = local_90 * 2;
-  local_94 = param_10 * 8;
-  local_a0 = (ulonglong)CONCAT24(uVar1,uVar12);
-  local_140 = uVar12;
-  uStack_13c = uVar11;
-  local_c8 = fVar15;
-  local_c4 = fVar15;
+  local_94 = islice * 8;
+  local_a0 = (ulonglong)CONCAT24(uVar1,uVar11);
+  local_140 = uVar11;
+  uStack_13c = uVar10;
+  local_c8 = fVar14;
+  local_c4 = fVar14;
   local_8c = local_90;
-  if ((*(ushort *)&local_e0[0]->field0_0x0 == 0) || (param_8->activeStatus == 0)) {
+  if ((*(ushort *)&local_e0[0]->field0_0x0 == 0) || (spotShadowUpdate->activeStatus == 0)) {
     bVar3 = false;
   }
   else {
@@ -269,23 +270,23 @@ R_SpotShadow_Downsample
     GStack_120 = pGVar7[1];
     GStack_118 = pGVar7[2];
     GStack_110 = pGVar7[3];
-    uVar11 = R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(this);
-    local_90 = (uVar11 + 1) * iVar14;
+    uVar10 = R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(this);
+    local_90 = (uVar10 + 1) * iVar13;
   }
-  R_UploadAndSetComputeConstants(param_1,0,&local_c8,0x40,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,0,&local_c8,0x40,(void *)0x0);
   if ((local_138[0]->m_surfaceID == 0) ||
-     (bVar5 = R_SpotShadow_ShouldUseHTileMask(param_8), pGVar13 = local_e0[0], !bVar5)) {
+     (bVar5 = R_SpotShadow_ShouldUseHTileMask(spotShadowUpdate), pGVar12 = local_e0[0], !bVar5)) {
     pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_168);
     local_148 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-    R_SetComputeTextures(param_1,(uint)param_9,1,&local_148);
+    R_SetComputeTextures(state,(uint)useArrayBindings,1,&local_148);
     pRVar8 = R_RT_Handle::GetSurface(&local_100);
     local_148 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,(uint)param_9,1,&local_148);
-    pCVar10 = rgp.spotDownsampleLegacy;
-    if (param_9) {
-      pCVar10 = rgp.spotDownsample;
+    R_SetComputeRWTextures(state,(uint)useArrayBindings,1,&local_148);
+    computeShader = rgp.spotDownsampleLegacy;
+    if (useArrayBindings) {
+      computeShader = rgp.spotDownsample;
     }
-    R_SetComputeShader(param_1,pCVar10);
+    R_SetComputeShader(state,computeShader);
     pRVar8 = R_RT_Handle::GetSurface(&local_100);
     uVar1 = (pRVar8->m_image).m_base.height;
     pRVar8 = R_RT_Handle::GetSurface(&local_100);
@@ -297,10 +298,10 @@ R_SpotShadow_Downsample
                          "(xThreads > 0 && yThreads > 0 && zThreads > 0 && xGroupSize > 0 && yGroupSize > 0 && zGroupSize > 0)"
                          ,"%s\n\tCompute thread count or group size is 0.");
     }
-    R_Dispatch(param_1,uVar2 + 7 >> 3,uVar1 + 7 >> 3,1);
+    R_Dispatch(state,uVar2 + 7 >> 3,uVar1 + 7 >> 3,1);
   }
   else {
-    if (!param_9) {
+    if (!useArrayBindings) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x6b,
                          ASSERT_TYPE_ASSERT,"(useArrayBindings)","%s");
@@ -318,36 +319,36 @@ R_SpotShadow_Downsample
     }
     pRVar8 = R_RT_Handle::GetSurface(&local_100);
     local_170 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,1,1,&local_170);
+    R_SetComputeRWTextures(state,1,1,&local_170);
     pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_128);
     local_170 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-    R_SetComputeTextures(param_1,2,1,&local_170);
+    R_SetComputeTextures(state,2,1,&local_170);
     pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_168);
     local_170 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
-    R_SetComputeTextures(param_1,3,1,&local_170);
+    R_SetComputeTextures(state,3,1,&local_170);
     if (!bVar3) {
-      pGVar13 = pGVar4;
+      pGVar12 = pGVar4;
     }
-    local_168 = pGVar13->field0_0x0;
-    GStack_160 = *(GfxTexture_u_0 *)&pGVar13->shaderView;
-    GStack_158 = (GfxTexture_u_0)((R_RT_Tracking_HandleInfo *)&pGVar13->shaderView)->m_name;
-    GStack_150 = *(GfxTexture_u_0 *)&pGVar13->shaderRWView;
+    local_168 = pGVar12->field0_0x0;
+    GStack_160 = *(GfxTexture_u_0 *)&pGVar12->shaderView;
+    GStack_158 = (GfxTexture_u_0)((R_RT_Tracking_HandleInfo *)&pGVar12->shaderView)->m_name;
+    GStack_150 = *(GfxTexture_u_0 *)&pGVar12->shaderRWView;
     local_170 = (GfxTexture *)
                 R_RT_GetHtileView((GfxShaderBufferView *)local_e0,(R_RT_DepthHandle *)&local_168);
-    R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&local_170);
+    R_SetComputeViews(state,4,1,(GfxShaderBufferView **)&local_170);
     local_168 = pGVar4->field0_0x0;
     GStack_160 = *(GfxTexture_u_0 *)&pGVar4->shaderView;
     GStack_158 = (GfxTexture_u_0)((R_RT_Tracking_HandleInfo *)&pGVar4->shaderView)->m_name;
     GStack_150 = *(GfxTexture_u_0 *)&pGVar4->shaderRWView;
     local_170 = (GfxTexture *)
                 R_RT_GetHtileView((GfxShaderBufferView *)local_e0,(R_RT_DepthHandle *)&local_168);
-    R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&local_170);
+    R_SetComputeViews(state,5,1,(GfxShaderBufferView **)&local_170);
     pGVar9 = R_RT_Handle::GetWrappedBuffer(local_138[0]);
     local_138[0] = (R_RT_Handle *)&pGVar9->_padding_;
-    R_SetComputeViews(param_1,6,1,(GfxShaderBufferView **)local_138);
+    R_SetComputeViews(state,6,1,(GfxShaderBufferView **)local_138);
     pGVar9 = R_RT_Handle::GetWrappedBuffer(local_108);
     local_108 = (R_RT_Handle *)&pGVar9->_padding_;
-    R_SetComputeViews(param_1,7,1,(GfxShaderBufferView **)&local_108);
+    R_SetComputeViews(state,7,1,(GfxShaderBufferView **)&local_108);
     local_168 = pGVar4->field0_0x0;
     GStack_160 = *(GfxTexture_u_0 *)&pGVar4->shaderView;
     GStack_158 = (GfxTexture_u_0)((R_RT_Tracking_HandleInfo *)&pGVar4->shaderView)->m_name;
@@ -377,13 +378,13 @@ R_SpotShadow_Downsample
                          "%s\n\tSpot shaders support only 16 bit depth");
     }
     XVar6 = Sys_GetXB3ConsoleType();
-    uVar11 = (int)local_e0[0] != 0 | 2;
+    uVar10 = (int)local_e0[0] != 0 | 2;
     if (XVar6 != XB3_CONSOLE_SCORPIO) {
-      uVar11 = (uint)((int)local_e0[0] != 0);
+      uVar10 = (uint)((int)local_e0[0] != 0);
     }
-    R_SetComputeShader(param_1,rgp.spotDownsampleMasked[uVar11]);
+    R_SetComputeShader(state,rgp.spotDownsampleMasked[uVar10]);
     pGVar9 = R_RT_Handle::GetWrappedBuffer((R_RT_Handle *)local_148);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar9->_padding_,param_10 << 6);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar9->_padding_,islice << 6);
   }
   return;
 }
@@ -420,9 +421,10 @@ R_SpotShadow_Downsample
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_SpotShadow_Blur(ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3,
-                 R_RT_BufferHandle *param_4,R_RT_BufferHandle *param_5,R_RT_BufferHandle *param_6,
-                 GfxSpotShadowUpdate *param_7,uint param_8)
+R_SpotShadow_Blur(ComputeCmdBufState *state,R_RT_ColorHandle *src,R_RT_ColorHandle *dst,
+                 R_RT_BufferHandle *htileMask,R_RT_BufferHandle *htileMaskCounter,
+                 R_RT_BufferHandle *htileMaskIndirectArgs,GfxSpotShadowUpdate *spotShadowUpdate,
+                 uint islice)
 
 {
   ushort uVar1;
@@ -452,18 +454,18 @@ R_SpotShadow_Blur(ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_Col
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_c0 = (R_RT_Handle *)param_5;
-  local_b8 = (R_RT_Handle *)param_6;
-  local_d0 = (GfxTexture *)param_3;
-  local_c8 = (R_RT_Handle *)param_4;
-  uVar6 = R_SpotShadow_StaleCacheEntry::GetAtlasIndex(param_7->stale);
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  local_c0 = (R_RT_Handle *)htileMaskCounter;
+  local_b8 = (R_RT_Handle *)htileMaskIndirectArgs;
+  local_d0 = (GfxTexture *)dst;
+  local_c8 = (R_RT_Handle *)htileMask;
+  uVar6 = R_SpotShadow_StaleCacheEntry::GetAtlasIndex(spotShadowUpdate->stale);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   uVar1 = (pRVar7->m_image).m_base.width;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   uVar2 = (pRVar7->m_image).m_base.height;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)dst);
   uVar3 = (pRVar7->m_image).m_base.width;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   if ((uint)uVar3 != (uint)(pRVar7->m_image).m_base.width * 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x8d,
@@ -471,9 +473,9 @@ R_SpotShadow_Blur(ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_Col
                        "(dst.GetWidth() == R_SPOTSHADOW_LAYER_ATLAS_COUNT_DIM * src.GetWidth())",
                        "%s");
   }
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)dst);
   uVar3 = (pRVar7->m_image).m_base.height;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   if ((uint)uVar3 != (uint)(pRVar7->m_image).m_base.height * 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x8e,
@@ -481,44 +483,45 @@ R_SpotShadow_Blur(ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_Col
                        "(dst.GetHeight() == R_SPOTSHADOW_LAYER_ATLAS_COUNT_DIM * src.GetHeight())",
                        "%s");
   }
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   uVar3 = (pRVar7->m_image).m_base.width;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   uVar4 = (pRVar7->m_image).m_base.height;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   fVar9 = 1.0;
   local_98 = 1.0 / (float)(pRVar7->m_image).m_base.width;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  local_a0 = (param_7->viewportParms).viewParms.camera.zPlanes[2];
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
+  local_a0 = (spotShadowUpdate->viewportParms).viewParms.camera.zPlanes[2];
   local_94 = fVar9 / (float)(pRVar7->m_image).m_base.height;
-  local_74 = param_8 * 8 + 4;
-  local_9c = (param_7->viewportParms).viewParms.camera.zPlanes[3];
+  local_74 = islice * 8 + 4;
+  local_9c = (spotShadowUpdate->viewportParms).viewParms.camera.zPlanes[3];
   local_78 = (uint)(uVar4 >> 2) * (uint)(uVar3 >> 2) * local_74;
   local_88 = (uVar6 & 1) * (uint)uVar1;
   local_84 = (uVar6 >> 1) * (uint)uVar2;
-  R_UploadAndSetComputeConstants(param_1,0,local_a8,0x40,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,0,local_a8,0x40,(void *)0x0);
   pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)local_d0);
   local_d0 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,1,1,&local_d0);
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  R_SetComputeRWTextures(state,1,1,&local_d0);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)src);
   local_d0 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-  R_SetComputeTextures(param_1,0,1,&local_d0);
+  R_SetComputeTextures(state,0,1,&local_d0);
   this = local_c8;
-  if ((local_c8->m_surfaceID != 0) && (bVar5 = R_SpotShadow_ShouldUseHTileMask(param_7), bVar5)) {
+  if ((local_c8->m_surfaceID != 0) &&
+     (bVar5 = R_SpotShadow_ShouldUseHTileMask(spotShadowUpdate), bVar5)) {
     pGVar8 = R_RT_Handle::GetWrappedBuffer(this);
     local_c8 = (R_RT_Handle *)&pGVar8->_padding_;
-    R_SetComputeViews(param_1,6,1,(GfxShaderBufferView **)&local_c8);
+    R_SetComputeViews(state,6,1,(GfxShaderBufferView **)&local_c8);
     pGVar8 = R_RT_Handle::GetWrappedBuffer(local_c0);
     local_c0 = (R_RT_Handle *)&pGVar8->_padding_;
-    R_SetComputeViews(param_1,7,1,(GfxShaderBufferView **)&local_c0);
-    R_SetComputeShader(param_1,rgp.spotBlurMasked);
+    R_SetComputeViews(state,7,1,(GfxShaderBufferView **)&local_c0);
+    R_SetComputeShader(state,rgp.spotBlurMasked);
     pGVar8 = R_RT_Handle::GetWrappedBuffer(local_b8);
-    R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar8->_padding_,param_8 * 0x40 + 0x20);
+    R_DispatchIndirect(state,(ID3D12Resource *)pGVar8->_padding_,islice * 0x40 + 0x20);
     return;
   }
-  R_SetComputeShader(param_1,rgp.spotBlur);
+  R_SetComputeShader(state,rgp.spotBlur);
   if ((uVar1 != 0) && (uVar2 != 0)) {
-    R_Dispatch(param_1,uVar1 + 7 >> 3,uVar2 + 7 >> 3,1);
+    R_Dispatch(state,uVar1 + 7 >> 3,uVar2 + 7 >> 3,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -552,20 +555,21 @@ R_SpotShadow_Blur(ComputeCmdBufState *param_1,R_RT_ColorHandle *param_2,R_RT_Col
 
 void __cdecl
 RB_SpotShadow_Resolve
-          (GfxCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,uint param_4)
+          (GfxCmdBufState *gfxState,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          uint spotShadowUpdateIndex)
 
 {
   R_RT_DepthHandle *pRVar1;
-  GfxSpotShadowUpdate *pGVar2;
-  R_RT_Tracking_HandleInfo *pRVar3;
+  GfxSpotShadowUpdate *spotShadowUpdate;
+  R_RT_Tracking_HandleInfo *pRVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  R_RT_Surface *pRVar6;
-  R_RT_Handle *pRVar7;
-  GfxTexture *pGVar8;
+  R_RT_Surface *pRVar5;
+  R_RT_Handle *pRVar6;
+  GfxTexture *pGVar7;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  ushort uVar11;
+  ushort uVar10;
   undefined1 auStackY_c08 [32];
   undefined1 local_b68 [24];
   char *pcStack_b50;
@@ -587,11 +591,11 @@ RB_SpotShadow_Resolve
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c08;
-  R_InitComputeCmdBufState(&local_a48,param_2,COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND);
-  R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-  R_ComputeWaitForGraphics(&local_a48,param_1);
-  pGVar2 = param_2->spotShadowUpdates + param_4;
-  pRVar1 = (param_3->sceneRtInput).m_spotShadowRts + param_4;
+  R_InitComputeCmdBufState(&local_a48,data,COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND);
+  R_LockIfGfxImmediateContext(*(GfxDevice **)&gfxState->field_0x550);
+  R_ComputeWaitForGraphics(&local_a48,gfxState);
+  spotShadowUpdate = data->spotShadowUpdates + spotShadowUpdateIndex;
+  pRVar1 = (viewInfo->sceneRtInput).m_spotShadowRts + spotShadowUpdateIndex;
   local_b68._0_2_ = *(ushort *)&pRVar1->field_0x0;
   local_b68._2_6_ = *(undefined6 *)&pRVar1->field_0x2;
   local_b68._8_4_ = *(uint *)&pRVar1->field_0x8;
@@ -601,22 +605,23 @@ RB_SpotShadow_Resolve
   unique0x10000c26 = *(undefined1 (*) [16])&pRVar1->field_0x10;
   local_a88._0_8_ = local_b68._0_8_;
   local_a88.m_tracking._0_8_ = local_b68._8_8_;
-  if (pGVar2->stale == (R_SpotShadow_StaleCacheEntry *)0x0) {
+  if (spotShadowUpdate->stale == (R_SpotShadow_StaleCacheEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(spotShadowUpdate->stale != nullptr)","%s");
   }
-  R_SpotShadow_StaleCacheEntry::GetColorRtDraw3D(pGVar2->stale,(R_RT_ColorHandle *)local_a68);
+  R_SpotShadow_StaleCacheEntry::GetColorRtDraw3D
+            (spotShadowUpdate->stale,(R_RT_ColorHandle *)local_a68);
   if (local_a68._0_2_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(!staleCacheRT.IsNull())","%s");
   }
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
-  uVar10 = (uint)((pRVar6->m_image).m_base.height >> 1);
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
-  uVar9 = (uint)((pRVar6->m_image).m_base.width >> 1);
-  pRVar7 = R_RT_CreateInternal(&local_ae8,uVar9,uVar10,uVar9,uVar10,1,1,1,DAT_148003a3c,
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
+  uVar9 = (uint)((pRVar5->m_image).m_base.height >> 1);
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
+  uVar8 = (uint)((pRVar5->m_image).m_base.width >> 1);
+  pRVar6 = R_RT_CreateInternal(&local_ae8,uVar8,uVar9,uVar8,uVar9,1,1,1,DAT_148003a3c,
                                R_RT_Flag_RWView|R_RT_Flag_RTView|R_RT_Flag_PreferESRAM,
                                R_RT_FlagInternal_None,&colorBlack,
                                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
@@ -624,19 +629,19 @@ RB_SpotShadow_Resolve
                                (R_RT_TiledPlacement *)0x0,(R_RT_DisplayContext *)0x0,
                                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(225)"
                               );
-  local_b48._0_8_ = *(undefined8 *)pRVar7;
-  local_ac8 = *(ulonglong *)pRVar7;
-  pRVar3 = &pRVar7->m_tracking;
-  local_b48._8_8_ = *(undefined8 *)pRVar3;
-  uStack_ac0 = *(ulonglong *)pRVar3;
-  pcStack_ab8 = (pRVar7->m_tracking).m_name;
-  local_b48._16_8_ = (pRVar7->m_tracking).m_name;
-  pcStack_b30 = (pRVar7->m_tracking).m_location;
-  pcStack_ab0 = (pRVar7->m_tracking).m_location;
-  if ((short)*(undefined4 *)pRVar7 == 0) {
-    uVar9 = 0;
-    uVar11 = 0;
-    if (pRVar3->m_allocCounter != 0) {
+  local_b48._0_8_ = *(undefined8 *)pRVar6;
+  local_ac8 = *(ulonglong *)pRVar6;
+  pRVar2 = &pRVar6->m_tracking;
+  local_b48._8_8_ = *(undefined8 *)pRVar2;
+  uStack_ac0 = *(ulonglong *)pRVar2;
+  pcStack_ab8 = (pRVar6->m_tracking).m_name;
+  local_b48._16_8_ = (pRVar6->m_tracking).m_name;
+  pcStack_b30 = (pRVar6->m_tracking).m_location;
+  pcStack_ab0 = (pRVar6->m_tracking).m_location;
+  if ((short)*(undefined4 *)pRVar6 == 0) {
+    uVar8 = 0;
+    uVar10 = 0;
+    if (pRVar2->m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -644,8 +649,8 @@ RB_SpotShadow_Resolve
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)local_b48);
-    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b48);
-    if ((pRVar6->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b48);
+    if ((pRVar5->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
@@ -656,8 +661,8 @@ RB_SpotShadow_Resolve
     uStack_ac0 = local_b48._8_8_;
     pcStack_ab8 = (char *)local_b48._16_8_;
     pcStack_ab0 = pcStack_b30;
-    uVar9 = local_b48._8_4_;
-    uVar11 = local_b48._0_2_;
+    uVar8 = local_b48._8_4_;
+    uVar10 = local_b48._0_2_;
   }
   local_b48._0_8_ = local_ac8;
   local_b48._8_8_ = uStack_ac0;
@@ -667,10 +672,10 @@ RB_SpotShadow_Resolve
   local_b68._16_8_ = pcStack_ab8;
   pcStack_b50 = pcStack_ab0;
   R_ProfBeginNamedEvent((CmdBufState *)&local_a48,"Resolve Exponential Shadow Map");
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
-  pGVar8 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
+  pGVar7 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)&local_a48,pGVar8,0xffffffff,
+            ((CmdBufState *)&local_a48,pGVar7,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_HW_FlushResourceTransitions((CmdBufState *)&local_a48);
@@ -693,11 +698,12 @@ RB_SpotShadow_Resolve
   R_SpotShadow_Downsample
             (&local_a48,(R_RT_ColorHandle *)&local_ae8,(R_RT_DepthHandle *)local_b08,
              (R_RT_DepthHandle *)&local_a88,(R_RT_BufferHandle *)local_b28,
-             (R_RT_BufferHandle *)local_aa8,(R_RT_BufferHandle *)local_b48,pGVar2,false,0);
-  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
-  pGVar8 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+             (R_RT_BufferHandle *)local_aa8,(R_RT_BufferHandle *)local_b48,spotShadowUpdate,false,0)
+  ;
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b68);
+  pGVar7 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)&local_a48,pGVar8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)&local_a48,pGVar7,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_HW_FlushResourceTransitions((CmdBufState *)&local_a48);
   R_ProfEndNamedEvent((CmdBufState *)&local_a48);
@@ -717,9 +723,9 @@ RB_SpotShadow_Resolve
   local_b68._0_8_ = local_b68._0_8_ & 0xffffffffffff0000;
   local_b68._8_8_ = local_b68._8_8_ & 0xffffffff00000000;
   local_b28._0_8_ = local_b28._0_8_ & 0xffffffffffff0000;
-  uVar4 = local_b28._0_8_;
+  uVar3 = local_b28._0_8_;
   local_b28._8_8_ = (ulonglong)(uint)local_b28._12_4_ << 0x20;
-  uVar5 = local_b28._8_8_;
+  uVar4 = local_b28._8_8_;
   local_b08._8_8_ = local_a68._8_8_;
   local_ae8._0_8_ = local_b68._0_8_;
   local_ae8.m_tracking._0_8_ = local_b68._8_8_;
@@ -729,13 +735,13 @@ RB_SpotShadow_Resolve
   local_b28._8_8_ = uStack_ac0;
   auStack_b18._8_8_ = pcStack_ab0;
   auStack_b18._0_8_ = pcStack_ab8;
-  local_b68._0_8_ = uVar4;
-  local_b68._8_8_ = uVar5;
+  local_b68._0_8_ = uVar3;
+  local_b68._8_8_ = uVar4;
   local_b68._16_8_ = (char *)0x0;
   pcStack_b50 = (char *)0x0;
   R_SpotShadow_Blur(&local_a48,(R_RT_ColorHandle *)local_b28,(R_RT_ColorHandle *)local_b08,
                     (R_RT_BufferHandle *)local_b68,(R_RT_BufferHandle *)&local_a88,
-                    (R_RT_BufferHandle *)&local_ae8,pGVar2,param_4);
+                    (R_RT_BufferHandle *)&local_ae8,spotShadowUpdate,spotShadowUpdateIndex);
   local_ae8._0_8_ = CONCAT62(local_a68._2_6_,local_a68._0_2_);
   local_ae8.m_tracking._0_8_ = local_a68._8_8_;
   local_ae8.m_tracking.m_name = (char *)local_a68._16_8_;
@@ -749,8 +755,8 @@ RB_SpotShadow_Resolve
   local_b68._16_8_ = pcStack_ab8;
   local_b68._16_8_ = pcStack_ab8;
   pcStack_b50 = pcStack_ab0;
-  if (uVar11 == 0) {
-    if (uVar9 != 0) {
+  if (uVar10 == 0) {
+    if (uVar8 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -765,7 +771,7 @@ RB_SpotShadow_Resolve
     R_RT_DestroyInternal(&local_ae8);
   }
   R_ProfEndNamedEvent((CmdBufState *)&local_a48);
-  R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
+  R_UnlockIfGfxImmediateContext(*(GfxDevice **)&gfxState->field_0x550);
   R_ShutdownComputeCmdBufState(&local_a48);
   return;
 }
@@ -791,15 +797,15 @@ RB_SpotShadow_Resolve
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-RB_SpotShadowMap(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,uint param_4
-                )
+RB_SpotShadowMap(GfxCmdBufContext *gfxContext,GfxBackEndData *data,GfxViewInfo *viewInfo,
+                uint spotShadowUpdateIndex)
 
 {
-  GfxCmdBufState *pGVar1;
-  bool bVar2;
-  GfxDrawListType GVar3;
-  R_RT_DepthHandle *pRVar4;
-  GfxCmdBufInput *pGVar5;
+  GfxCmdBufState *state;
+  bool bVar1;
+  GfxDrawListType GVar2;
+  R_RT_DepthHandle *pRVar3;
+  GfxCmdBufInput *input;
   undefined1 auStackY_2488 [32];
   undefined1 local_2448 [32];
   R_RT_DepthHandle local_2428;
@@ -809,17 +815,17 @@ RB_SpotShadowMap(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
   
   uStack_48 = 0x142408d37;
   local_58 = __security_cookie ^ (ulonglong)auStackY_2488;
-  if (param_2 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  if (param_2->spotShadowUpdateCount <= param_4) {
+  if (data->spotShadowUpdateCount <= spotShadowUpdateIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x103,
                        ASSERT_TYPE_ASSERT,
@@ -828,77 +834,78 @@ RB_SpotShadowMap(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
                        "spotShadowUpdateIndex doesn\'t index data->spotShadowUpdateCount\n\t%i not in [0, %i)"
                       );
   }
-  pGVar1 = param_1->state;
-  pGVar5 = &param_1->source->input;
-  R_InitLocalCmdBufState(pGVar1,pGVar5);
-  local_2448._0_8_ = param_1->source;
-  local_2448._8_8_ = param_1->state;
-  pRVar4 = (param_3->sceneRtInput).m_spotShadowRts + param_4;
-  local_2428._0_8_ = *(undefined8 *)pRVar4;
-  local_2428._8_8_ = *(undefined8 *)&pRVar4->field_0x8;
-  local_2428._16_8_ = *(undefined8 *)&pRVar4->field_0x10;
-  local_2428._24_8_ = *(undefined8 *)&pRVar4->field_0x18;
+  state = gfxContext->state;
+  input = &gfxContext->source->input;
+  R_InitLocalCmdBufState(state,input);
+  local_2448._0_8_ = gfxContext->source;
+  local_2448._8_8_ = gfxContext->state;
+  pRVar3 = (viewInfo->sceneRtInput).m_spotShadowRts + spotShadowUpdateIndex;
+  local_2428._0_8_ = *(undefined8 *)pRVar3;
+  local_2428._8_8_ = *(undefined8 *)&pRVar3->field_0x8;
+  local_2428._16_8_ = *(undefined8 *)&pRVar3->field_0x10;
+  local_2428._24_8_ = *(undefined8 *)&pRVar3->field_0x18;
   R_SetRenderTargetsInternal_DepthOnly
             ((GfxCmdBufContext *)local_2448,&local_2428,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(263)");
-  R_ClearScreen(pGVar1,'\x10','\0');
-  R_ShutdownLocalCmdBufState(pGVar1,pGVar5);
-  GVar3 = param_4 + DRAWLIST_SPOTSHADOW_0_STATIC;
-  bVar2 = R_RunDrawListCommandBuffer(param_2,GVar3);
-  if (bVar2) {
-    R_InitDrawCallOutput(param_2,&local_2408);
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar1->field_0x550);
-    R_ProfBeginDrawListImmediate(GVar3);
-    R_GPU_BeginRunDrawListTimer(GVar3);
-    local_2428._0_8_ = *(undefined8 *)&param_3->spotshadowActiveCache;
-    local_2428._8_8_ = *(undefined8 *)&(param_3->spotshadowActiveCache).field_0x8;
-    local_2428._16_8_ = *(undefined8 *)&(param_3->spotshadowActiveCache).field_0x10;
-    local_2428._24_8_ = *(undefined8 *)&(param_3->spotshadowActiveCache).field_0x18;
-    local_2448._0_8_ = *(undefined8 *)pRVar4;
-    local_2448._8_8_ = *(undefined8 *)&pRVar4->field_0x8;
-    local_2448._16_8_ = *(undefined8 *)&pRVar4->field_0x10;
-    local_2448._24_8_ = *(undefined8 *)&pRVar4->field_0x18;
+  R_ClearScreen(state,'\x10','\0');
+  R_ShutdownLocalCmdBufState(state,input);
+  GVar2 = spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_STATIC;
+  bVar1 = R_RunDrawListCommandBuffer(data,GVar2);
+  if (bVar1) {
+    R_InitDrawCallOutput(data,&local_2408);
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfBeginDrawListImmediate(GVar2);
+    R_GPU_BeginRunDrawListTimer(GVar2);
+    local_2428._0_8_ = *(undefined8 *)&viewInfo->spotshadowActiveCache;
+    local_2428._8_8_ = *(undefined8 *)&(viewInfo->spotshadowActiveCache).field_0x8;
+    local_2428._16_8_ = *(undefined8 *)&(viewInfo->spotshadowActiveCache).field_0x10;
+    local_2428._24_8_ = *(undefined8 *)&(viewInfo->spotshadowActiveCache).field_0x18;
+    local_2448._0_8_ = *(undefined8 *)pRVar3;
+    local_2448._8_8_ = *(undefined8 *)&pRVar3->field_0x8;
+    local_2448._16_8_ = *(undefined8 *)&pRVar3->field_0x10;
+    local_2448._24_8_ = *(undefined8 *)&pRVar3->field_0x18;
     R_DrawSpotShadowMapStatics
-              (param_3,param_3->drawList + (int)GVar3,GVar3,(R_RT_DepthHandle *)local_2448,
-               &local_2428,param_4,&local_2408,false);
+              (viewInfo,viewInfo->drawList + (int)GVar2,GVar2,(R_RT_DepthHandle *)local_2448,
+               &local_2428,spotShadowUpdateIndex,&local_2408,false);
     R_GPU_EndTimer();
     R_ProfEndDrawListImmediate();
     R_FlushImmediateContext();
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar1->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
   }
-  GVar3 = param_4 + DRAWLIST_SPOTSHADOW_0_DYNAMIC;
-  bVar2 = R_RunDrawListCommandBuffer(param_2,GVar3);
-  if (bVar2) {
-    R_InitDrawCallOutput(param_2,&local_2408);
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar1->field_0x550);
-    R_ProfBeginDrawListImmediate(GVar3);
-    R_GPU_BeginRunDrawListTimer(GVar3);
-    local_2428._0_8_ = *(undefined8 *)pRVar4;
-    local_2428._8_8_ = *(undefined8 *)&pRVar4->field_0x8;
-    local_2428._16_8_ = *(undefined8 *)&pRVar4->field_0x10;
-    local_2428._24_8_ = *(undefined8 *)&pRVar4->field_0x18;
+  GVar2 = spotShadowUpdateIndex + DRAWLIST_SPOTSHADOW_0_DYNAMIC;
+  bVar1 = R_RunDrawListCommandBuffer(data,GVar2);
+  if (bVar1) {
+    R_InitDrawCallOutput(data,&local_2408);
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfBeginDrawListImmediate(GVar2);
+    R_GPU_BeginRunDrawListTimer(GVar2);
+    local_2428._0_8_ = *(undefined8 *)pRVar3;
+    local_2428._8_8_ = *(undefined8 *)&pRVar3->field_0x8;
+    local_2428._16_8_ = *(undefined8 *)&pRVar3->field_0x10;
+    local_2428._24_8_ = *(undefined8 *)&pRVar3->field_0x18;
     R_DrawSpotShadowMapDynamics
-              (param_3,param_3->drawList + (int)GVar3,GVar3,&local_2428,param_4,&local_2408,false);
+              (viewInfo,viewInfo->drawList + (int)GVar2,GVar2,&local_2428,spotShadowUpdateIndex,
+               &local_2408,false);
     R_GPU_EndTimer();
     R_ProfEndDrawListImmediate();
     R_FlushImmediateContext();
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar1->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
   }
-  R_InitLocalCmdBufState(pGVar1,pGVar5);
-  local_2428._0_8_ = *(undefined8 *)pRVar4;
-  local_2428._8_8_ = *(undefined8 *)&pRVar4->field_0x8;
-  local_2428._16_8_ = *(undefined8 *)&pRVar4->field_0x10;
-  local_2428._24_8_ = *(undefined8 *)&pRVar4->field_0x18;
-  local_2448._0_8_ = param_1->source;
-  local_2448._8_8_ = param_1->state;
+  R_InitLocalCmdBufState(state,input);
+  local_2428._0_8_ = *(undefined8 *)pRVar3;
+  local_2428._8_8_ = *(undefined8 *)&pRVar3->field_0x8;
+  local_2428._16_8_ = *(undefined8 *)&pRVar3->field_0x10;
+  local_2428._24_8_ = *(undefined8 *)&pRVar3->field_0x18;
+  local_2448._0_8_ = gfxContext->source;
+  local_2448._8_8_ = gfxContext->state;
   R_SetRenderTargetsInternal_DepthOnly
             ((GfxCmdBufContext *)local_2448,&local_2428,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(327)");
-  local_2448._0_8_ = param_1->source;
-  local_2448._8_8_ = param_1->state;
+  local_2448._0_8_ = gfxContext->source;
+  local_2448._8_8_ = gfxContext->state;
   R_ResolveDepth((GfxCmdBufContext *)local_2448);
-  R_ShutdownLocalCmdBufState(pGVar1,pGVar5);
-  RB_SpotShadow_Resolve(pGVar1,param_2,param_3,param_4);
+  R_ShutdownLocalCmdBufState(state,input);
+  RB_SpotShadow_Resolve(state,data,viewInfo,spotShadowUpdateIndex);
   return;
 }
 
@@ -920,38 +927,38 @@ RB_SpotShadowMap(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-RB_SpotShadowMaps(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3)
+RB_SpotShadowMaps(GfxCmdBufContext *gfxContext,GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint spotShadowUpdateIndex;
   GfxCmdBufContext local_18;
   
-  if (param_2 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  uVar1 = param_2->spotShadowUpdateCount;
+  uVar1 = data->spotShadowUpdateCount;
   if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x157,
                        ASSERT_TYPE_ASSERT,
                        "(spotShadowUpdateCount <= R_SPOTSHADOW_UPDATE_PER_FRAME_LIMIT)","%s");
   }
-  uVar2 = 0;
+  spotShadowUpdateIndex = 0;
   if (uVar1 != 0) {
     do {
-      local_18.source = param_1->source;
-      local_18.state = param_1->state;
-      RB_SpotShadowMap(&local_18,param_2,param_3,uVar2);
-      uVar2 = uVar2 + 1;
-    } while (uVar2 < uVar1);
+      local_18.source = gfxContext->source;
+      local_18.state = gfxContext->state;
+      RB_SpotShadowMap(&local_18,data,viewInfo,spotShadowUpdateIndex);
+      spotShadowUpdateIndex = spotShadowUpdateIndex + 1;
+    } while (spotShadowUpdateIndex < uVar1);
   }
   return;
 }
@@ -977,8 +984,8 @@ RB_SpotShadowMaps(GfxCmdBufContext *param_1,GfxBackEndData *param_2,GfxViewInfo 
 
 void __cdecl
 RB_DrawSpotShadowOverlayExtents
-          (GfxCmdBufContext *param_1,uint param_2,float param_3,float param_4,float param_5,
-          GfxExtents2D *param_6)
+          (GfxCmdBufContext *gfxContext,uint spotShadowIndex,float x0,float y0,float ratio,
+          GfxExtents2D *extents)
 
 {
   ulonglong uVar1;
@@ -1020,13 +1027,13 @@ RB_DrawSpotShadowOverlayExtents
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar1 = (ulonglong)param_2;
+  uVar1 = (ulonglong)spotShadowIndex;
   local_58.source = (GfxCmdBufSourceState *)0xff00ff00ff0000ff;
   local_58.state = (GfxCmdBufState *)0xff00ffffffff0000;
   local_48 = 0xffff00ff;
   local_44 = 0xffffffffffffff00;
   local_3c = 0xff000080;
-  if (7 < param_2) {
+  if (7 < spotShadowIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x199,
                        ASSERT_TYPE_ASSERT,
@@ -1039,12 +1046,12 @@ RB_DrawSpotShadowOverlayExtents
                                         *(undefined1 *)((longlong)&local_58.source + uVar1 * 4 + 2))
                                ,*(undefined1 *)((longlong)&local_58.source + uVar1 * 4 + 1)),
                       *(undefined1 *)((longlong)&local_58.source + uVar1 * 4));
-  local_d8.v[0] = param_5 * param_6->minX + param_3;
-  local_d8.v[1] = param_5 * param_6->minY + param_4;
-  local_c8 = param_5 * param_6->maxX + param_3;
-  local_a4 = param_5 * param_6->maxY + param_4;
-  local_58.source = param_1->source;
-  local_58.state = param_1->state;
+  local_d8.v[0] = ratio * extents->minX + x0;
+  local_d8.v[1] = ratio * extents->minY + y0;
+  local_c8 = ratio * extents->maxX + x0;
+  local_a4 = ratio * extents->maxY + y0;
+  local_58.source = gfxContext->source;
+  local_58.state = gfxContext->state;
   local_d8.v[2] = 1.0;
   local_c0 = 0x3f800000;
   local_b0 = 0x3f800000;
@@ -1114,9 +1121,9 @@ RB_DrawSpotShadowOverlayExtents
 
 void __cdecl
 RB_DrawSpotShadowOverlayItem
-          (GfxCmdBufContext *param_1,GfxBackEndData *param_2,int param_3,GfxSpotShadow *param_4,
-          uint param_5,float param_6,float param_7,float param_8,R_RT_ColorHandle *param_9,
-          R_RT_DepthHandle *param_10)
+          (GfxCmdBufContext *gfxContext,GfxBackEndData *data,int overlayType,
+          GfxSpotShadow *spotShadow,uint spotShadowIndex,float x0,float y0,float imageWidth,
+          R_RT_ColorHandle *spotshadowsStaleCache,R_RT_DepthHandle *spotshadowActiveCache)
 
 {
   undefined8 uVar1;
@@ -1137,25 +1144,25 @@ RB_DrawSpotShadowOverlayItem
   R_RT_Surface *pRVar15;
   char *pcVar16;
   ushort uVar17;
-  GfxColor GVar18;
-  GfxSpotShadowUpdate *pGVar19;
-  uint uVar20;
-  GfxColor GVar21;
-  GfxCmdBufState *pGVar23;
-  GfxSpotShadowUpdate *pGVar24;
-  GfxFont *pGVar25;
+  GfxColor color;
+  GfxSpotShadowUpdate *pGVar18;
+  uint spotShadowIndex_00;
+  GfxColor color_00;
+  GfxCmdBufState *pGVar20;
+  GfxSpotShadowUpdate *pGVar21;
+  GfxFont *pGVar22;
+  float fVar23;
+  float fVar24;
+  undefined1 auVar25 [16];
   float fVar26;
   float fVar27;
-  undefined1 auVar28 [16];
-  float fVar29;
+  float fVar28;
+  undefined1 auVar29 [64];
   float fVar30;
-  float fVar31;
-  undefined1 auVar32 [64];
-  float fVar33;
-  undefined1 auVar34 [64];
-  undefined1 auVar35 [16];
-  undefined1 auVar36 [64];
-  float fVar37;
+  undefined1 auVar31 [64];
+  undefined1 auVar32 [16];
+  undefined1 auVar33 [64];
+  float fVar34;
   undefined1 auStackY_1f8 [32];
   float fStack_184;
   __m128 local_128;
@@ -1163,71 +1170,71 @@ RB_DrawSpotShadowOverlayItem
   undefined8 uStack_110;
   undefined1 local_108 [32];
   ulonglong local_e8;
-  GfxSpotShadowUpdate *pGVar22;
+  GfxSpotShadowUpdate *pGVar19;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  bVar5 = param_3 - 6U < 2;
-  this = R_SpotShadow_GetActiveCacheEntryForSceneLight(param_4->sceneLightIndex);
-  uVar14 = param_4->sceneLightIndex;
-  fVar26 = 128.0;
-  fVar30 = 2.0;
-  fVar37 = 18.0;
-  bVar6 = param_8 < 128.0;
+  bVar5 = overlayType - 6U < 2;
+  this = R_SpotShadow_GetActiveCacheEntryForSceneLight(spotShadow->sceneLightIndex);
+  uVar14 = spotShadow->sceneLightIndex;
+  fVar23 = 128.0;
+  fVar27 = 2.0;
+  fVar34 = 18.0;
+  bVar6 = imageWidth < 128.0;
   uVar13 = 1;
   if (this != (R_SpotShadow_ActiveCacheEntry *)0x0) {
     uVar13 = bVar5 + 1;
   }
-  fVar7 = (float)(bVar5 + 1) * param_8;
-  local_108._0_8_ = param_1->source;
-  local_108._8_8_ = param_1->state;
+  fVar7 = (float)(bVar5 + 1) * imageWidth;
+  local_108._0_8_ = gfxContext->source;
+  local_108._8_8_ = gfxContext->state;
   uVar9 = uVar14;
   if ((rgp.world)->primaryLightCount <= uVar14) {
     uVar9 = uVar14 - (rgp.world)->primaryLightCount;
   }
   RB_SetUIColorimetryParams((GfxCmdBufContext *)local_108);
-  pGVar19 = (GfxSpotShadowUpdate *)0x0;
-  uVar20 = 0;
+  pGVar18 = (GfxSpotShadowUpdate *)0x0;
+  spotShadowIndex_00 = 0;
   bVar11 = false;
-  pGVar24 = pGVar19;
-  fVar33 = param_7;
-  if (param_2->spotShadowUpdateCount != 0) {
-    pGVar22 = pGVar19;
+  pGVar21 = pGVar18;
+  fVar30 = y0;
+  if (data->spotShadowUpdateCount != 0) {
+    pGVar19 = pGVar18;
     do {
-      uVar20 = (uint)pGVar22;
-      pGVar24 = param_2->spotShadowUpdates + (longlong)pGVar22;
-      if (param_2->spotShadowUpdates[(longlong)pGVar22].sceneLightIndex == param_4->sceneLightIndex)
+      spotShadowIndex_00 = (uint)pGVar19;
+      pGVar21 = data->spotShadowUpdates + (longlong)pGVar19;
+      if (data->spotShadowUpdates[(longlong)pGVar19].sceneLightIndex == spotShadow->sceneLightIndex)
       {
-        local_108._0_8_ = param_1->source;
-        local_108._8_8_ = param_1->state;
-        RB_DrawRect2D((GfxCmdBufContext *)local_108,param_6 - fVar30,param_7 - fVar30,param_8 + 4.0,
-                      (float)uVar13 * param_8 + (float)(uVar13 - 1) * fVar30 + 4.0,
+        local_108._0_8_ = gfxContext->source;
+        local_108._8_8_ = gfxContext->state;
+        RB_DrawRect2D((GfxCmdBufContext *)local_108,x0 - fVar27,y0 - fVar27,imageWidth + 4.0,
+                      (float)uVar13 * imageWidth + (float)(uVar13 - 1) * fVar27 + 4.0,
                       (GfxColor)0xff00ff00);
-        local_108._0_8_ = param_1->source;
-        local_108._8_8_ = param_1->state;
+        local_108._0_8_ = gfxContext->source;
+        local_108._8_8_ = gfxContext->state;
         RB_EndTessSurfaceInternal
                   ((GfxCmdBufContext *)local_108,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(498)");
         bVar11 = true;
         break;
       }
-      uVar20 = uVar20 + 1;
-      pGVar22 = (GfxSpotShadowUpdate *)(ulonglong)uVar20;
-    } while (uVar20 < param_2->spotShadowUpdateCount);
+      spotShadowIndex_00 = spotShadowIndex_00 + 1;
+      pGVar19 = (GfxSpotShadowUpdate *)(ulonglong)spotShadowIndex_00;
+    } while (spotShadowIndex_00 < data->spotShadowUpdateCount);
   }
-  pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)param_9);
-  uVar13 = param_4->arraySliceIndex;
+  pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)spotshadowsStaleCache);
+  uVar13 = spotShadow->arraySliceIndex;
   local_108._0_8_ = &pRVar15->m_image;
   if ((pRVar15->m_image).m_base.numElements <= uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x200,
                        ASSERT_TYPE_ASSERT,"(slice < shadowArray->numElements)","%s");
   }
-  R_SpotShadow_GetAtlasUVOffsetAndScale((float4 *)&local_128,param_4);
+  R_SpotShadow_GetAtlasUVOffsetAndScale((float4 *)&local_128,spotShadow);
   pcVar16 = va("%s light(%d) shadow slice(%d,%d)");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,pcVar16);
-  pGVar3 = param_1->source;
-  auVar36 = ZEXT464(0x3f800000);
-  fVar30 = 0.0;
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,pcVar16);
+  pGVar3 = gfxContext->source;
+  auVar33 = ZEXT464(0x3f800000);
+  fVar27 = 0.0;
   if (((((pGVar3->input).consts[0x10].v[0] != 1.0) ||
        (*(float *)((longlong)(pGVar3->input).consts + 0x104) != 0.0)) ||
       (*(float *)((longlong)(pGVar3->input).consts + 0x108) != 0.0)) ||
@@ -1236,18 +1243,18 @@ RB_DrawSpotShadowOverlayItem
     *(undefined8 *)((longlong)(pGVar3->input).consts + 0x108) = 0;
     pGVar3->constVersions[0x10] = pGVar3->constVersions[0x10] + 1;
   }
-  auVar28._8_8_ = local_128.m128_u64[1];
-  auVar28._0_8_ = local_128.m128_u64[0];
-  fVar27 = (float)uVar13;
-  auVar8 = vshufps_avx(auVar28,auVar28,0xaa);
-  auVar28 = vshufps_avx(auVar28,auVar28,0x55);
-  if (((fVar27 != (pGVar3->input).consts[0x11].v[0]) ||
+  auVar25._8_8_ = local_128.m128_u64[1];
+  auVar25._0_8_ = local_128.m128_u64[0];
+  fVar24 = (float)uVar13;
+  auVar8 = vshufps_avx(auVar25,auVar25,0xaa);
+  auVar25 = vshufps_avx(auVar25,auVar25,0x55);
+  if (((fVar24 != (pGVar3->input).consts[0x11].v[0]) ||
       ((float)local_128.m128_u64[0] != *(float *)((longlong)(pGVar3->input).consts + 0x114))) ||
-     ((auVar28._0_4_ != *(float *)((longlong)(pGVar3->input).consts + 0x118) ||
+     ((auVar25._0_4_ != *(float *)((longlong)(pGVar3->input).consts + 0x118) ||
       (auVar8._0_4_ != *(float *)((longlong)(pGVar3->input).consts + 0x11c))))) {
-    (pGVar3->input).consts[0x11].v[0] = fVar27;
+    (pGVar3->input).consts[0x11].v[0] = fVar24;
     *(float *)((longlong)(pGVar3->input).consts + 0x114) = (float)local_128.m128_u64[0];
-    *(float *)((longlong)(pGVar3->input).consts + 0x118) = auVar28._0_4_;
+    *(float *)((longlong)(pGVar3->input).consts + 0x118) = auVar25._0_4_;
     *(float *)((longlong)(pGVar3->input).consts + 0x11c) = auVar8._0_4_;
     pGVar3->constVersions[0x11] = pGVar3->constVersions[0x11] + 1;
   }
@@ -1261,71 +1268,71 @@ RB_DrawSpotShadowOverlayItem
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  pGVar10 = param_1->source;
-  local_108._8_8_ = param_1->state;
+  pGVar10 = gfxContext->source;
+  local_108._8_8_ = gfxContext->state;
   (pGVar3->input).codeImages[4] = (GfxImage *)local_108._0_8_;
   local_108._0_8_ = pGVar10;
-  RB_DrawStretchPic((GfxCmdBufContext *)local_108,rgp.shadowArrayOverlayMaterial,param_6,fVar33,
-                    param_8,param_8,0.0,0.0,1.0,1.0,0xffffffff,GFX_PRIM_STATS_HUD);
-  local_108._0_8_ = param_1->source;
-  local_108._8_8_ = param_1->state;
+  RB_DrawStretchPic((GfxCmdBufContext *)local_108,rgp.shadowArrayOverlayMaterial,x0,fVar30,
+                    imageWidth,imageWidth,0.0,0.0,1.0,1.0,0xffffffff,GFX_PRIM_STATS_HUD);
+  local_108._0_8_ = gfxContext->source;
+  local_108._8_8_ = gfxContext->state;
   RB_EndTessSurfaceInternal
             ((GfxCmdBufContext *)local_108,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(520)");
-  pGVar23 = param_1->state;
-  R_ProfEndNamedEvent((CmdBufState *)pGVar23);
+  pGVar20 = gfxContext->state;
+  R_ProfEndNamedEvent((CmdBufState *)pGVar20);
   if ((bVar5) && (this != (R_SpotShadow_ActiveCacheEntry *)0x0)) {
-    local_128.m128_u64[0] = *(undefined8 *)param_10;
-    local_128.m128_u64[1] = *(undefined8 *)&param_10->field_0x8;
-    uStack_118 = *(undefined8 *)&param_10->field_0x10;
-    uStack_110 = *(undefined8 *)&param_10->field_0x18;
+    local_128.m128_u64[0] = *(undefined8 *)spotshadowActiveCache;
+    local_128.m128_u64[1] = *(undefined8 *)&spotshadowActiveCache->field_0x8;
+    uStack_118 = *(undefined8 *)&spotshadowActiveCache->field_0x10;
+    uStack_110 = *(undefined8 *)&spotshadowActiveCache->field_0x18;
     R_SpotShadow_ActiveCacheEntry::GetSubsetDepthRt
-              (this,(R_RT_DepthHandle *)local_108,(uint)(param_3 != 6),
+              (this,(R_RT_DepthHandle *)local_108,(uint)(overlayType != 6),
                (R_RT_DepthHandle *)&local_128);
-    uVar1 = *(undefined8 *)&param_2->sceneLights[uVar14].bulbLength;
-    fVar27 = param_2->sceneLights[uVar14].bulbLength.v[2];
-    fVar26 = param_2->sceneLights[uVar14].bulbRadius;
-    uVar2 = *(ulonglong *)&param_2->sceneLights[uVar14].dir;
-    auVar35._8_8_ = 0;
-    auVar35._0_8_ = uVar2;
-    fVar33 = param_2->sceneLights[uVar14].cosHalfFovOuter;
-    fVar31 = (float)uVar1;
+    uVar1 = *(undefined8 *)&data->sceneLights[uVar14].bulbLength;
+    fVar24 = data->sceneLights[uVar14].bulbLength.v[2];
+    fVar23 = data->sceneLights[uVar14].bulbRadius;
+    uVar2 = *(ulonglong *)&data->sceneLights[uVar14].dir;
+    auVar32._8_8_ = 0;
+    auVar32._0_8_ = uVar2;
+    fVar30 = data->sceneLights[uVar14].cosHalfFovOuter;
+    fVar28 = (float)uVar1;
     fStack_184 = (float)((ulonglong)uVar1 >> 0x20);
-    auVar28 = ZEXT416((uint)SQRT(fVar31 * fVar31 + fStack_184 * fStack_184 + fVar27 * fVar27));
-    auVar8 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
-    auVar8 = vblendvps_avx(auVar28,auVar36._0_16_,auVar8);
-    fVar29 = auVar36._0_4_ / auVar8._0_4_;
-    fVar31 = fVar29 * fVar31 * fVar26 + fVar31;
-    fStack_184 = fVar29 * fStack_184 * fVar26 + fStack_184;
-    fVar27 = fVar29 * fVar27 * fVar26 + fVar27;
-    auVar8 = vshufps_avx(auVar35,auVar35,0x55);
-    fVar29 = ABS(fStack_184 * auVar8._0_4_ + fVar31 * (float)uVar2 +
-                 fVar27 * param_2->sceneLights[uVar14].dir.v[2]);
-    fVar26 = (SQRT((fStack_184 * fStack_184 + fVar31 * fVar31 + fVar27 * fVar27) - fVar29 * fVar29)
-             * fVar33) / SQRT(auVar36._0_4_ - fVar33 * fVar33) + fVar29;
-    auVar32 = ZEXT464((uint)(fVar26 + param_2->sceneLights[uVar14].radius));
-    auVar8 = vmaxss_avx(ZEXT416((uint)(fVar26 + fVar29 +
-                                      param_2->sceneLights[uVar14].shadowNearPlaneBias)),
-                        auVar36._0_16_);
-    auVar34 = ZEXT1664(auVar8);
+    auVar25 = ZEXT416((uint)SQRT(fVar28 * fVar28 + fStack_184 * fStack_184 + fVar24 * fVar24));
+    auVar8 = vcmpss_avx(auVar25,ZEXT416(0x80000000),2);
+    auVar8 = vblendvps_avx(auVar25,auVar33._0_16_,auVar8);
+    fVar26 = auVar33._0_4_ / auVar8._0_4_;
+    fVar28 = fVar26 * fVar28 * fVar23 + fVar28;
+    fStack_184 = fVar26 * fStack_184 * fVar23 + fStack_184;
+    fVar24 = fVar26 * fVar24 * fVar23 + fVar24;
+    auVar8 = vshufps_avx(auVar32,auVar32,0x55);
+    fVar26 = ABS(fStack_184 * auVar8._0_4_ + fVar28 * (float)uVar2 +
+                 fVar24 * data->sceneLights[uVar14].dir.v[2]);
+    fVar23 = (SQRT((fStack_184 * fStack_184 + fVar28 * fVar28 + fVar24 * fVar24) - fVar26 * fVar26)
+             * fVar30) / SQRT(auVar33._0_4_ - fVar30 * fVar30) + fVar26;
+    auVar29 = ZEXT464((uint)(fVar23 + data->sceneLights[uVar14].radius));
+    auVar8 = vmaxss_avx(ZEXT416((uint)(fVar23 + fVar26 +
+                                      data->sceneLights[uVar14].shadowNearPlaneBias)),auVar33._0_16_
+                       );
+    auVar31 = ZEXT1664(auVar8);
     pcVar16 = va("%s light(%d) cached %s shadow(%d)");
-    R_ProfBeginNamedEvent((CmdBufState *)pGVar23,pcVar16);
-    pGVar3 = param_1->source;
-    auVar8 = vmaxss_avx(ZEXT416((uint)(auVar34._0_4_ + auVar36._0_4_)),auVar32._0_16_);
-    fVar26 = -auVar34._0_4_;
-    if ((((fVar30 != (pGVar3->input).consts[0x10].v[0]) ||
-         (fVar30 != *(float *)((longlong)(pGVar3->input).consts + 0x104))) ||
-        (fVar26 != *(float *)((longlong)(pGVar3->input).consts + 0x108))) ||
+    R_ProfBeginNamedEvent((CmdBufState *)pGVar20,pcVar16);
+    pGVar3 = gfxContext->source;
+    auVar8 = vmaxss_avx(ZEXT416((uint)(auVar31._0_4_ + auVar33._0_4_)),auVar29._0_16_);
+    fVar23 = -auVar31._0_4_;
+    if ((((fVar27 != (pGVar3->input).consts[0x10].v[0]) ||
+         (fVar27 != *(float *)((longlong)(pGVar3->input).consts + 0x104))) ||
+        (fVar23 != *(float *)((longlong)(pGVar3->input).consts + 0x108))) ||
        (-auVar8._0_4_ != *(float *)((longlong)(pGVar3->input).consts + 0x10c))) {
-      *(float *)((longlong)(pGVar3->input).consts + 0x108) = fVar26;
+      *(float *)((longlong)(pGVar3->input).consts + 0x108) = fVar23;
       *(float *)((longlong)(pGVar3->input).consts + 0x10c) = -auVar8._0_4_;
       *(undefined8 *)((pGVar3->input).consts + 0x10) = 0;
       pGVar3->constVersions[0x10] = pGVar3->constVersions[0x10] + 1;
     }
-    if (((fVar30 != (pGVar3->input).consts[0x11].v[0]) ||
-        (fVar30 != *(float *)((longlong)(pGVar3->input).consts + 0x114))) ||
-       ((fVar30 != *(float *)((longlong)(pGVar3->input).consts + 0x118) ||
-        (fVar30 != *(float *)((longlong)(pGVar3->input).consts + 0x11c))))) {
+    if (((fVar27 != (pGVar3->input).consts[0x11].v[0]) ||
+        (fVar27 != *(float *)((longlong)(pGVar3->input).consts + 0x114))) ||
+       ((fVar27 != *(float *)((longlong)(pGVar3->input).consts + 0x118) ||
+        (fVar27 != *(float *)((longlong)(pGVar3->input).consts + 0x11c))))) {
       *(undefined8 *)((pGVar3->input).consts + 0x11) = 0;
       *(undefined8 *)((longlong)(pGVar3->input).consts + 0x118) = 0;
       pGVar3->constVersions[0x11] = pGVar3->constVersions[0x11] + 1;
@@ -1341,65 +1348,65 @@ RB_DrawSpotShadowOverlayItem
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
     (pGVar3->input).codeImages[4] = &(pRVar15->m_image).m_base;
-    fVar33 = param_7;
-    RB_DrawStretchPic((GfxCmdBufContext *)&local_128,rgp.shadowOverlayMaterial,param_6,
-                      param_7 + param_8 + 2.0,param_8,param_8,fVar30,fVar30,auVar36._0_4_,
-                      auVar36._0_4_,0xffffffff,GFX_PRIM_STATS_HUD);
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
+    fVar30 = y0;
+    RB_DrawStretchPic((GfxCmdBufContext *)&local_128,rgp.shadowOverlayMaterial,x0,
+                      y0 + imageWidth + 2.0,imageWidth,imageWidth,fVar27,fVar27,auVar33._0_4_,
+                      auVar33._0_4_,0xffffffff,GFX_PRIM_STATS_HUD);
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
     RB_EndTessSurfaceInternal
               ((GfxCmdBufContext *)&local_128,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(547)");
-    pGVar23 = param_1->state;
-    R_ProfEndNamedEvent((CmdBufState *)pGVar23);
-    if ((bVar11) && (pGVar24->smodelsChangedCount != 0)) {
+    pGVar20 = gfxContext->state;
+    R_ProfEndNamedEvent((CmdBufState *)pGVar20);
+    if ((bVar11) && (pGVar21->smodelsChangedCount != 0)) {
       uVar14 = R_SpotShadow_GetMapSize();
-      fVar27 = 0.5;
-      fVar26 = (0.5 / (float)uVar14) * param_8;
-      if ((fVar26 <= fVar30) || (auVar36._0_4_ < fVar26)) {
+      fVar24 = 0.5;
+      fVar23 = (0.5 / (float)uVar14) * imageWidth;
+      if ((fVar23 <= fVar27) || (auVar33._0_4_ < fVar23)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp",0x229,
                            ASSERT_TYPE_ASSERT,"( ( ratio > 0.0f && ratio <= 1.0f ) )",
                            "( ratio ) = %g");
       }
       pcVar16 = va("%s light(%d) cached shadow extents");
-      R_ProfBeginNamedEvent((CmdBufState *)pGVar23,pcVar16);
-      if (pGVar24->smodelsChangedCount != 0) {
+      R_ProfBeginNamedEvent((CmdBufState *)pGVar20,pcVar16);
+      if (pGVar21->smodelsChangedCount != 0) {
         do {
-          local_128.m128_u64[0] = (ulong64)param_1->source;
-          local_128.m128_u64[1] = (ulong64)param_1->state;
+          local_128.m128_u64[0] = (ulong64)gfxContext->source;
+          local_128.m128_u64[1] = (ulong64)gfxContext->state;
           RB_DrawSpotShadowOverlayExtents
-                    ((GfxCmdBufContext *)&local_128,uVar20,param_6,fVar33,fVar26,
-                     pGVar24->smodelChangedBoundingBox + (longlong)&pGVar19->viewportParms);
-          uVar14 = (int)pGVar19 + 1;
-          pGVar19 = (GfxSpotShadowUpdate *)(ulonglong)uVar14;
-        } while (uVar14 < pGVar24->smodelsChangedCount);
-        pGVar23 = param_1->state;
+                    ((GfxCmdBufContext *)&local_128,spotShadowIndex_00,x0,fVar30,fVar23,
+                     pGVar21->smodelChangedBoundingBox + (longlong)&pGVar18->viewportParms);
+          uVar14 = (int)pGVar18 + 1;
+          pGVar18 = (GfxSpotShadowUpdate *)(ulonglong)uVar14;
+        } while (uVar14 < pGVar21->smodelsChangedCount);
+        pGVar20 = gfxContext->state;
       }
-      R_ProfEndNamedEvent((CmdBufState *)pGVar23);
+      R_ProfEndNamedEvent((CmdBufState *)pGVar20);
     }
     else {
-      fVar27 = 0.5;
+      fVar24 = 0.5;
     }
-    fVar26 = 128.0;
+    fVar23 = 128.0;
   }
   else {
-    fVar27 = 0.5;
+    fVar24 = 0.5;
   }
-  pGVar25 = backEnd.debugFont;
-  fVar33 = fVar33 + fVar7 + (float)bVar5 * 2.0 + 18.0;
-  GVar21.packed = 0xff808080;
-  pRVar4 = param_4->staleCacheEntry;
+  pGVar22 = backEnd.debugFont;
+  fVar30 = fVar30 + fVar7 + (float)bVar5 * 2.0 + 18.0;
+  color_00.packed = 0xff808080;
+  pRVar4 = spotShadow->staleCacheEntry;
   if (g_lightScore[uVar9].ranking0 == 0xff) {
-    GVar18.packed = 0xff808080;
+    color.packed = 0xff808080;
   }
   else {
-    GVar18.packed = 0xff40ff00;
+    color.packed = 0xff40ff00;
     if (!bVar11) {
-      GVar18.packed = 0xff4000ff;
+      color.packed = 0xff4000ff;
     }
   }
   if (bVar6) {
@@ -1409,19 +1416,19 @@ RB_DrawSpotShadowOverlayItem
     if (this != (R_SpotShadow_ActiveCacheEntry *)0x0) {
       R_SpotShadow_ActiveCacheEntry::GetArraySliceIndex(this);
     }
-    pGVar25 = backEnd.debugFont;
+    pGVar22 = backEnd.debugFont;
     pcVar16 = va("%s(%d):%d,%d-%d");
   }
-  local_128.m128_u64[0] = (ulong64)param_1->source;
-  local_128.m128_u64[1] = (ulong64)param_1->state;
-  fVar30 = param_6 + auVar36._0_4_;
-  RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+  local_128.m128_u64[0] = (ulong64)gfxContext->source;
+  local_128.m128_u64[1] = (ulong64)gfxContext->state;
+  fVar27 = x0 + auVar33._0_4_;
+  RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
               (GfxColor)0xff000000);
-  local_128.m128_u64[0] = (ulong64)param_1->source;
-  local_128.m128_u64[1] = (ulong64)param_1->state;
-  RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-  pGVar25 = backEnd.debugFont;
-  fVar33 = fVar33 + fVar37;
+  local_128.m128_u64[0] = (ulong64)gfxContext->source;
+  local_128.m128_u64[1] = (ulong64)gfxContext->state;
+  RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+  pGVar22 = backEnd.debugFont;
+  fVar30 = fVar30 + fVar34;
   if (this != (R_SpotShadow_ActiveCacheEntry *)0x0) {
     if (bVar6) {
       pcVar16 = va("SU:%d,%d,%d");
@@ -1429,75 +1436,75 @@ RB_DrawSpotShadowOverlayItem
     else {
       if (this->bspUpdateCount != 0) {
         pcVar16 = va("bsp U%d F%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if (this->smodelUpdateCount != 0) {
         pcVar16 = va("sm U%d F%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if (this->smodelLODUpdateCount == 0) goto LAB_1424080dc;
       pcVar16 = va("smLOD U%d F%d");
     }
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
-    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
+    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                 (GfxColor)0xff000000);
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
-    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-    fVar33 = fVar33 + fVar37;
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
+    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+    fVar30 = fVar30 + fVar34;
   }
 LAB_1424080dc:
-  pGVar25 = backEnd.debugFont;
+  pGVar22 = backEnd.debugFont;
   if (pRVar4 != (R_SpotShadow_StaleCacheEntry *)0x0) {
     uVar17 = pRVar4->missingTransientBSP;
     if ((uVar17 != 0) || (pRVar4->missingTransientSModel != 0)) {
-      GVar21.packed = 0xffffffff;
+      color_00.packed = 0xffffffff;
     }
     auVar8 = vroundss_avx(ZEXT816(0) << 0x40,
-                          ZEXT416((uint)((float)pRVar4->staleness * fVar27 + fVar26)),1);
+                          ZEXT416((uint)((float)pRVar4->staleness * fVar24 + fVar23)),1);
     uVar14 = (int)auVar8._0_4_ & 0xff;
     if (bVar6) {
       if (pRVar4->dynUpdateCount != 0) {
         pcVar16 = va("DU:%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
         uVar17 = pRVar4->missingTransientBSP;
-        fVar33 = fVar33 + fVar37;
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if ((uint)uVar17 + (uint)pRVar4->missingSModelLOD + (uint)pRVar4->missingTransientSModel != 0)
       {
         pcVar16 = va("M:%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar21);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color_00);
+        fVar30 = fVar30 + fVar34;
       }
       if (bVar11) goto LAB_142408604;
       pcVar16 = "S:%d";
@@ -1505,77 +1512,77 @@ LAB_1424080dc:
     else {
       if (pRVar4->updateCount != 0) {
         pcVar16 = va("staticUpdate:%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if (pRVar4->dynUpdateCount != 0) {
         pcVar16 = va("dynUpdate:%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if (pRVar4->maskedUpdateCount != 0) {
         pcVar16 = va("maskedUpdate:%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar18);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color);
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if (pRVar4->missingTransientBSP != 0) {
         pcVar16 = va("MissingBSP:%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar21);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color_00);
+        fVar30 = fVar30 + fVar34;
       }
-      pGVar25 = backEnd.debugFont;
+      pGVar22 = backEnd.debugFont;
       if ((uint)pRVar4->missingTransientSModel + (uint)pRVar4->missingSModelLOD != 0) {
         pcVar16 = va("MissingSM:%d,%d");
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                     (GfxColor)0xff000000);
-        local_128.m128_u64[0] = (ulong64)param_1->source;
-        local_128.m128_u64[1] = (ulong64)param_1->state;
-        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,GVar21);
-        fVar33 = fVar33 + fVar37;
+        local_128.m128_u64[0] = (ulong64)gfxContext->source;
+        local_128.m128_u64[1] = (ulong64)gfxContext->state;
+        RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,color_00);
+        fVar30 = fVar30 + fVar34;
       }
       if (bVar11) goto LAB_142408604;
       pcVar16 = "Staleness:%d";
     }
-    pGVar25 = backEnd.debugFont;
+    pGVar22 = backEnd.debugFont;
     pcVar16 = va(pcVar16);
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
-    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar33 + auVar36._0_4_,
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
+    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar30 + auVar33._0_4_,
                 (GfxColor)0xff000000);
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
-    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
+    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,
                 (GfxColor)(((uVar14 | 0xffffff00) << 8 | uVar14) << 8 | uVar14));
-    fVar33 = fVar33 + fVar37;
+    fVar30 = fVar30 + fVar34;
   }
 LAB_142408604:
   pdVar12 = DVARINT_sm_spotShadowScoreSystem;
@@ -1586,30 +1593,30 @@ LAB_142408604:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sm_spotShadowScoreSystem);
-    pGVar25 = backEnd.debugFont;
+    pGVar22 = backEnd.debugFont;
     if ((pdVar12->current).integer == 0) {
-      fVar26 = (float)g_lightScore[uVar9].ranking0 * 0.015625;
+      fVar23 = (float)g_lightScore[uVar9].ranking0 * 0.015625;
     }
     else {
-      fVar26 = g_lightScore[uVar9].score;
+      fVar23 = g_lightScore[uVar9].score;
     }
-    uVar14 = (int)((fVar26 + auVar36._0_4_) * 127.5) & 0xff;
+    uVar14 = (int)((fVar23 + auVar33._0_4_) * 127.5) & 0xff;
     pcVar16 = "Rank:%d Score:%03.2f";
-    fVar26 = fVar33 + auVar36._0_4_;
+    fVar23 = fVar30 + auVar33._0_4_;
     if (bVar6) {
       pcVar16 = "%d:%03.2f";
     }
     pcVar16 = va(pcVar16);
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
-    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,fVar30,fVar26,(GfxColor)0xff000000);
-    local_128.m128_u64[0] = (ulong64)param_1->source;
-    local_128.m128_u64[1] = (ulong64)param_1->state;
-    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar25,param_6,fVar33,
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
+    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,fVar27,fVar23,(GfxColor)0xff000000);
+    local_128.m128_u64[0] = (ulong64)gfxContext->source;
+    local_128.m128_u64[1] = (ulong64)gfxContext->state;
+    RB_DrawText((GfxCmdBufContext *)&local_128,pcVar16,pGVar22,x0,fVar30,
                 (GfxColor)(((uVar14 | 0xffffff00) << 8 | uVar14) << 8 | uVar14));
   }
-  local_128.m128_u64[0] = (ulong64)param_1->source;
-  local_128.m128_u64[1] = (ulong64)param_1->state;
+  local_128.m128_u64[0] = (ulong64)gfxContext->source;
+  local_128.m128_u64[1] = (ulong64)gfxContext->state;
   RB_EndTessSurfaceInternal
             ((GfxCmdBufContext *)&local_128,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_spotshadow.cpp(739)");
@@ -1619,10 +1626,10 @@ LAB_142408604:
 
 // 1424099C0  R_SpotShadowOverlayCompLightIndex  (gfx_d3d/rb_spotshadow.cpp:744)
 
-int __cdecl R_SpotShadowOverlayCompLightIndex(void *param_1,void *param_2)
+int __cdecl R_SpotShadowOverlayCompLightIndex(void *a,void *b)
 
 {
-  return *(int *)(*(longlong *)param_1 + 0x40) - *(int *)(*(longlong *)param_2 + 0x40);
+  return *(int *)(*(longlong *)a + 0x40) - *(int *)(*(longlong *)b + 0x40);
 }
 
 
@@ -1659,8 +1666,8 @@ int __cdecl R_SpotShadowOverlayCompLightIndex(void *param_1,void *param_2)
 
 void __cdecl
 R_SpotShadow_DrawOverlay
-          (GfxCmdBufContext *param_1,int param_2,R_RT_ColorHandle *param_3,R_RT_DepthHandle *param_4
-          )
+          (GfxCmdBufContext *gfxContext,int overlayType,R_RT_ColorHandle *spotshadowsActiveCache,
+          R_RT_DepthHandle *spotshadowsStaleCache)
 
 {
   int iVar1;
@@ -1676,11 +1683,11 @@ R_SpotShadow_DrawOverlay
   uint uVar10;
   longlong *plVar11;
   GfxSpotShadow *pGVar12;
-  GfxSpotShadow *pGVar13;
+  GfxSpotShadow *spotShadow;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
   undefined1 auStackY_358 [32];
   GfxCmdBufContext local_2e8;
   R_RT_DepthHandle local_2d8;
@@ -1692,7 +1699,7 @@ R_SpotShadow_DrawOverlay
   local_98 = __security_cookie ^ (ulonglong)auStackY_358;
   iVar1 = (sm_showOverlayFocus->current).integer;
   if (backEndData->spotShadowCount != 0) {
-    local_2e8.source = (GfxCmdBufSourceState *)param_1;
+    local_2e8.source = (GfxCmdBufSourceState *)gfxContext;
     if (DCONST_DVARFLT_sm_showOverlayDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1700,9 +1707,9 @@ R_SpotShadow_DrawOverlay
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_showOverlayDistance);
     _NumOfElements = (GfxSpotShadow *)0x0;
-    fVar14 = (float)(pdVar4->current).integer;
+    fVar13 = (float)(pdVar4->current).integer;
     if (backEndData->spotShadowCount != 0) {
-      fVar15 = 0.01;
+      fVar14 = 0.01;
       pGVar8 = _NumOfElements;
       do {
         pGVar6 = backEndData;
@@ -1739,16 +1746,16 @@ LAB_14240aa51:
             Dvar_CheckFrontendServerThread(DCONST_DVARINT_sm_spotShadowOverlayTarget);
             if (((pdVar5->current).integer != -2) ||
                (pGVar6->sceneLights[uVar10].needsDynamicShadows == '\0')) {
-              if (fVar15 < fVar14) {
+              if (fVar14 < fVar13) {
                 uVar7 = backEndData->viewInfoIndex;
                 pGVar2 = backEndData->viewInfo;
-                fVar17 = *(float *)((longlong)&pGVar2[uVar7].field0_0x0 + 0x100) -
+                fVar16 = *(float *)((longlong)&pGVar2[uVar7].field0_0x0 + 0x100) -
                          pGVar6->sceneLights[uVar10].origin.v[0];
-                fVar16 = *(float *)((longlong)&pGVar2[uVar7].field0_0x0 + 0x104) -
+                fVar15 = *(float *)((longlong)&pGVar2[uVar7].field0_0x0 + 0x104) -
                          pGVar6->sceneLights[uVar10].origin.v[1];
                 fVar3 = *(float *)((longlong)&pGVar2[uVar7].field0_0x0 + 0x108) -
                         pGVar6->sceneLights[uVar10].origin.v[2];
-                if (fVar14 <= SQRT(fVar16 * fVar16 + fVar17 * fVar17 + fVar3 * fVar3))
+                if (fVar13 <= SQRT(fVar15 * fVar15 + fVar16 * fVar16 + fVar3 * fVar3))
                 goto LAB_14240ab7c;
               }
               local_298[(longlong)_NumOfElements] = (longlong)pGVar12;
@@ -1769,70 +1776,72 @@ LAB_14240aa51:
 LAB_14240ab7c:
         uVar10 = (int)pGVar8 + 1;
         pGVar8 = (GfxSpotShadow *)(ulonglong)uVar10;
-        param_1 = (GfxCmdBufContext *)local_2e8.source;
+        gfxContext = (GfxCmdBufContext *)local_2e8.source;
       } while (uVar10 < backEndData->spotShadowCount);
     }
     pGVar8 = (GfxSpotShadow *)0x0;
     uVar10 = (uint)_NumOfElements;
     qsort(local_298,(size_t)_NumOfElements,8,R_SpotShadowOverlayCompLightIndex);
-    fVar17 = 2.0;
-    fVar14 = (float)vidConfig.displayHeight * 0.25;
-    fVar15 = fVar14;
+    fVar16 = 2.0;
+    fVar13 = (float)vidConfig.displayHeight * 0.25;
+    fVar14 = fVar13;
     if (6 < uVar10) {
-      fVar15 = (((float)vidConfig.displayWidth - 16.0) - (float)(longlong)_NumOfElements * 2.0) /
+      fVar14 = (((float)vidConfig.displayWidth - 16.0) - (float)(longlong)_NumOfElements * 2.0) /
                (float)(longlong)_NumOfElements;
     }
     if (uVar10 != 0) {
-      fVar16 = 8.0;
+      fVar15 = 8.0;
       plVar11 = local_298;
       pGVar12 = pGVar8;
       do {
-        pGVar13 = (GfxSpotShadow *)*plVar11;
+        spotShadow = (GfxSpotShadow *)*plVar11;
         uVar7 = (uint)pGVar8;
         if ((iVar1 == 0) || (pGVar9 = pGVar8, uVar7 + 1 != iVar1)) {
-          local_2d8._0_8_ = *(undefined8 *)param_4;
-          local_2d8._8_8_ = *(undefined8 *)&param_4->field_0x8;
-          local_2d8._16_8_ = *(undefined8 *)&param_4->field_0x10;
-          local_2d8._24_8_ = *(undefined8 *)&param_4->field_0x18;
+          local_2d8._0_8_ = *(undefined8 *)spotshadowsStaleCache;
+          local_2d8._8_8_ = *(undefined8 *)&spotshadowsStaleCache->field_0x8;
+          local_2d8._16_8_ = *(undefined8 *)&spotshadowsStaleCache->field_0x10;
+          local_2d8._24_8_ = *(undefined8 *)&spotshadowsStaleCache->field_0x18;
           local_2e8.source =
-               *(GfxCmdBufSourceState **)&(((GfxCmdBufSourceState *)param_1)->matrices).matrix[0].m;
+               *(GfxCmdBufSourceState **)
+                &(((GfxCmdBufSourceState *)gfxContext)->matrices).matrix[0].m;
           local_2e8.state =
                *(GfxCmdBufState **)
-                ((longlong)&(((GfxCmdBufSourceState *)param_1)->matrices).matrix[0].m + 8);
-          local_2b8._0_8_ = *(undefined8 *)param_3;
-          local_2b8._8_8_ = *(undefined8 *)&param_3->field_0x8;
-          local_2b8._16_8_ = *(undefined8 *)&param_3->field_0x10;
-          local_2b8._24_8_ = *(undefined8 *)&param_3->field_0x18;
+                ((longlong)&(((GfxCmdBufSourceState *)gfxContext)->matrices).matrix[0].m + 8);
+          local_2b8._0_8_ = *(undefined8 *)spotshadowsActiveCache;
+          local_2b8._8_8_ = *(undefined8 *)&spotshadowsActiveCache->field_0x8;
+          local_2b8._16_8_ = *(undefined8 *)&spotshadowsActiveCache->field_0x10;
+          local_2b8._24_8_ = *(undefined8 *)&spotshadowsActiveCache->field_0x18;
           RB_DrawSpotShadowOverlayItem
-                    (&local_2e8,backEndData,param_2,pGVar13,uVar7,
-                     (fVar15 + fVar17) * (float)(longlong)pGVar8 + fVar16,fVar16,fVar15,&local_2b8,
+                    (&local_2e8,backEndData,overlayType,spotShadow,uVar7,
+                     (fVar14 + fVar16) * (float)(longlong)pGVar8 + fVar15,fVar15,fVar14,&local_2b8,
                      &local_2d8);
           pGVar9 = _NumOfElements;
-          pGVar13 = pGVar12;
+          spotShadow = pGVar12;
         }
         pGVar8 = (GfxSpotShadow *)(ulonglong)(uVar7 + 1);
         plVar11 = plVar11 + 1;
         _NumOfElements = pGVar9;
-        pGVar12 = pGVar13;
+        pGVar12 = spotShadow;
       } while (uVar7 + 1 < uVar10);
-      if (pGVar13 != (GfxSpotShadow *)0x0) {
-        local_2b8._0_8_ = *(undefined8 *)param_4;
-        local_2b8._8_8_ = *(undefined8 *)&param_4->field_0x8;
-        local_2b8._16_8_ = *(undefined8 *)&param_4->field_0x10;
-        local_2b8._24_8_ = *(undefined8 *)&param_4->field_0x18;
+      if (spotShadow != (GfxSpotShadow *)0x0) {
+        local_2b8._0_8_ = *(undefined8 *)spotshadowsStaleCache;
+        local_2b8._8_8_ = *(undefined8 *)&spotshadowsStaleCache->field_0x8;
+        local_2b8._16_8_ = *(undefined8 *)&spotshadowsStaleCache->field_0x10;
+        local_2b8._24_8_ = *(undefined8 *)&spotshadowsStaleCache->field_0x18;
         local_2e8.source =
-             *(GfxCmdBufSourceState **)&(((GfxCmdBufSourceState *)param_1)->matrices).matrix[0].m;
+             *(GfxCmdBufSourceState **)&(((GfxCmdBufSourceState *)gfxContext)->matrices).matrix[0].m
+        ;
         local_2e8.state =
              *(GfxCmdBufState **)
-              ((longlong)&(((GfxCmdBufSourceState *)param_1)->matrices).matrix[0].m + 8);
-        local_2d8._0_8_ = *(undefined8 *)param_3;
-        local_2d8._8_8_ = *(undefined8 *)&param_3->field_0x8;
-        local_2d8._16_8_ = *(undefined8 *)&param_3->field_0x10;
-        local_2d8._24_8_ = *(undefined8 *)&param_3->field_0x18;
+              ((longlong)&(((GfxCmdBufSourceState *)gfxContext)->matrices).matrix[0].m + 8);
+        local_2d8._0_8_ = *(undefined8 *)spotshadowsActiveCache;
+        local_2d8._8_8_ = *(undefined8 *)&spotshadowsActiveCache->field_0x8;
+        local_2d8._16_8_ = *(undefined8 *)&spotshadowsActiveCache->field_0x10;
+        local_2d8._24_8_ = *(undefined8 *)&spotshadowsActiveCache->field_0x18;
         RB_DrawSpotShadowOverlayItem
-                  (&local_2e8,backEndData,param_2,pGVar13,(uint)pGVar9,
-                   ((fVar15 - fVar14) / (float)(backEndData->spotShadowCount - 1) + fVar15 + fVar17)
-                   * (float)(iVar1 - 1) + fVar16,fVar16,fVar14,(R_RT_ColorHandle *)&local_2d8,
+                  (&local_2e8,backEndData,overlayType,spotShadow,(uint)pGVar9,
+                   ((fVar14 - fVar13) / (float)(backEndData->spotShadowCount - 1) + fVar14 + fVar16)
+                   * (float)(iVar1 - 1) + fVar15,fVar15,fVar13,(R_RT_ColorHandle *)&local_2d8,
                    (R_RT_DepthHandle *)&local_2b8);
       }
     }

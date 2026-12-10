@@ -29,10 +29,10 @@ xbox::services::tournaments::tournament_request_result::tournament_request_resul
 
 void __thiscall
 xbox::services::tournaments::tournament_request_result::_Init_next_page_info
-          (tournament_request_result *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3,
-          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *param_4)
+          (tournament_request_result *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig,
+          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *rtaService)
 
 {
   longlong *plVar1;
@@ -43,10 +43,10 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&userContext->field_0x8;
+  uVar5 = *(undefined8 *)userContext;
+  *(undefined8 *)userContext = 0;
+  *(undefined8 *)&userContext->field_0x8 = 0;
   *(undefined8 *)&this->m_userContext = uVar5;
   plVar6 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar4;
@@ -68,10 +68,10 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)param_2;
-  *(undefined8 *)param_2 = 0;
-  *(undefined8 *)&param_2->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&xboxLiveContextSettings->field_0x8;
+  uVar5 = *(undefined8 *)xboxLiveContextSettings;
+  *(undefined8 *)xboxLiveContextSettings = 0;
+  *(undefined8 *)&xboxLiveContextSettings->field_0x8 = 0;
   *(undefined8 *)&this->m_xboxLiveContextSettings = uVar5;
   plVar6 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar4;
@@ -93,10 +93,10 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)param_3;
-  *(undefined8 *)param_3 = 0;
-  *(undefined8 *)&param_3->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&appConfig->field_0x8;
+  uVar5 = *(undefined8 *)appConfig;
+  *(undefined8 *)appConfig = 0;
+  *(undefined8 *)&appConfig->field_0x8 = 0;
   *(undefined8 *)&this->m_appConfig = uVar5;
   plVar6 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar4;
@@ -118,10 +118,10 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  uVar4 = *(undefined8 *)&param_4->field_0x8;
-  uVar5 = *(undefined8 *)param_4;
-  *(undefined8 *)param_4 = 0;
-  *(undefined8 *)&param_4->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&rtaService->field_0x8;
+  uVar5 = *(undefined8 *)rtaService;
+  *(undefined8 *)rtaService = 0;
+  *(undefined8 *)&rtaService->field_0x8 = 0;
   *(undefined8 *)&this->m_realTimeActivityService = uVar5;
   plVar6 = *(longlong **)&(this->m_realTimeActivityService).field_0x8;
   *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = uVar4;
@@ -143,7 +143,7 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_1->field_0x8;
+  plVar6 = *(longlong **)&userContext->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -162,7 +162,7 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_2->field_0x8;
+  plVar6 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -181,7 +181,7 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_3->field_0x8;
+  plVar6 = *(longlong **)&appConfig->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -200,7 +200,7 @@ xbox::services::tournaments::tournament_request_result::_Init_next_page_info
       }
     }
   }
-  plVar6 = *(longlong **)&param_4->field_0x8;
+  plVar6 = *(longlong **)&rtaService->field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar6 + 1;
@@ -265,8 +265,8 @@ xbox::services::tournaments::tournament_request_result::get_next
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
   xbox_live_result<xbox::services::tournaments::tournament_request_result> *pxVar7;
   tournament_service *this_00;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStackY_2d8 [32];
   task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
   *local_2a8;
@@ -361,17 +361,17 @@ xbox::services::tournaments::tournament_request_result::get_next
               (__return_storage_ptr__,pxVar7,(task_options *)local_248);
     Concurrency::task_options::~task_options((task_options *)local_248);
     if (0xf < uStack_38) {
-      uVar9 = uStack_38 + 1;
-      pvVar8 = local_50;
-      if (0xfff < uVar9) {
-        uVar9 = uStack_38 + 0x28;
-        pvVar8 = *(void **)((longlong)local_50 + -8);
-        if (0x1f < (ulonglong)((longlong)local_50 + (-8 - (longlong)pvVar8))) {
+      size = uStack_38 + 1;
+      ptr = local_50;
+      if (0xfff < size) {
+        size = uStack_38 + 0x28;
+        ptr = *(void **)((longlong)local_50 + -8);
+        if (0x1f < (ulonglong)((longlong)local_50 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar8,uVar9);
+      ::operator_delete(ptr,size);
     }
     uStack_40 = 0;
     uStack_38 = 0xf;
@@ -536,14 +536,14 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
 {
   void *pvVar1;
   value_type vVar2;
-  vector<web::json::value,std::allocator<web::json::value>_> *pvVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  void *pvVar5;
-  ulonglong uVar6;
-  ulong64 uVar7;
-  ulonglong uVar8;
-  tournament *this;
-  tournament *ptVar9;
+  vector<web::json::value,std::allocator<web::json::value>_> *_Right;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
+  void *pvVar4;
+  ulonglong uVar5;
+  ulong64 size;
+  ulonglong size_00;
+  tournament *_Whereptr;
+  tournament *ptVar6;
   undefined1 auStackY_458 [32];
   error_code local_428;
   value local_418;
@@ -589,7 +589,7 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
     local_2e8._32_16_ = (undefined1  [16])0x0;
     local_2e8._48_16_ = (undefined1  [16])0x0;
     local_2a8 = (undefined1  [16])0x0;
-    ptVar9 = (tournament *)0x0;
+    ptVar6 = (tournament *)0x0;
     local_298 = (tournament *)0x0;
     uStack_280 = 0;
     uStack_278 = 7;
@@ -608,50 +608,50 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)param_1,
                (error_code *)&local_268,SUB81(&local_428,0));
     if (7 < (ulonglong)local_268._24_8_) {
-      uVar6 = local_268._24_8_ * 2 + 2;
+      uVar5 = local_268._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_268._2_6_,local_268._0_2_);
-      pvVar5 = pvVar1;
-      if (0xfff < uVar6) {
-        uVar6 = local_268._24_8_ * 2 + 0x29;
-        pvVar5 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_268._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar5,uVar6);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_268._16_8_ = 0;
     local_268._24_8_ = 7;
     local_268._0_2_ = 0;
-    pvVar3 = &web::json::value::as_array(&local_418)->m_elements;
+    _Right = &web::json::value::as_array(&local_418)->m_elements;
     std::vector<web::json::value,std::allocator<web::json::value>_>::
     vector<web::json::value,std::allocator<web::json::value>_>
-              ((vector<web::json::value,std::allocator<web::json::value>_> *)&local_400,pvVar3);
-    uVar6 = 7;
+              ((vector<web::json::value,std::allocator<web::json::value>_> *)&local_400,_Right);
+    uVar5 = 7;
     if (local_400 != local_3f8) {
-      pbVar4 = local_400;
-      this = (tournament *)local_2a8._8_8_;
+      pbVar3 = local_400;
+      _Whereptr = (tournament *)local_2a8._8_8_;
       do {
         local_328._16_8_ = 0;
         local_328._24_8_ = 7;
         local_328._0_2_ = 0;
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (&local_328,L"tournament",10);
-        utils::extract_json_field(&local_408,pbVar4,SUB81(&local_328,0));
+        utils::extract_json_field(&local_408,pbVar3,SUB81(&local_328,0));
         if (7 < (ulonglong)local_328._24_8_) {
-          uVar6 = local_328._24_8_ * 2 + 2;
+          uVar5 = local_328._24_8_ * 2 + 2;
           pvVar1 = (void *)CONCAT62(local_328._2_6_,local_328._0_2_);
-          pvVar5 = pvVar1;
-          if (0xfff < uVar6) {
-            uVar6 = local_328._24_8_ * 2 + 0x29;
-            pvVar5 = *(void **)((longlong)pvVar1 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+          pvVar4 = pvVar1;
+          if (0xfff < uVar5) {
+            uVar5 = local_328._24_8_ * 2 + 0x29;
+            pvVar4 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar5,uVar6);
+          ::operator_delete(pvVar4,uVar5);
         }
         local_328._16_8_ = 0;
         local_328._24_8_ = 7;
@@ -661,20 +661,20 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
         local_308._0_2_ = 0;
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                   (&local_308,L"team",4);
-        utils::extract_json_field(&local_410,pbVar4,SUB81(&local_308,0));
+        utils::extract_json_field(&local_410,pbVar3,SUB81(&local_308,0));
         if (7 < (ulonglong)local_308._24_8_) {
-          uVar6 = local_308._24_8_ * 2 + 2;
+          uVar5 = local_308._24_8_ * 2 + 2;
           pvVar1 = (void *)CONCAT62(local_308._2_6_,local_308._0_2_);
-          pvVar5 = pvVar1;
-          if (0xfff < uVar6) {
-            uVar6 = local_308._24_8_ * 2 + 0x29;
-            pvVar5 = *(void **)((longlong)pvVar1 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+          pvVar4 = pvVar1;
+          if (0xfff < uVar5) {
+            uVar5 = local_308._24_8_ * 2 + 0x29;
+            pvVar4 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar5,uVar6);
+          ::operator_delete(pvVar4,uVar5);
         }
         local_308._16_8_ = 0;
         local_308._24_8_ = 7;
@@ -684,33 +684,33 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
           local_428._0_8_ = CONCAT44(local_1e8.m_errorCode._4_4_,local_1e8.m_errorCode._Myval);
           local_428._Mycat = local_1e8.m_errorCode._Mycat;
         }
-        if (ptVar9 == this) {
+        if (ptVar6 == _Whereptr) {
           std::
           vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
           ::_Emplace_reallocate<xbox::services::tournaments::tournament_const_&>
                     ((vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
-                      *)local_2a8,this,&local_1e8.m_payload);
-          this = (tournament *)local_2a8._8_8_;
-          ptVar9 = local_298;
+                      *)local_2a8,_Whereptr,&local_1e8.m_payload);
+          _Whereptr = (tournament *)local_2a8._8_8_;
+          ptVar6 = local_298;
         }
         else {
-          tournament::tournament(this,&local_1e8.m_payload);
-          local_2a8._8_8_ = this + 1;
-          this = this + 1;
+          tournament::tournament(_Whereptr,&local_1e8.m_payload);
+          local_2a8._8_8_ = _Whereptr + 1;
+          _Whereptr = _Whereptr + 1;
         }
         if (0xf < (ulonglong)local_1e8.m_errorMessage._24_8_) {
-          uVar7 = local_1e8.m_errorMessage._24_8_ + 1;
+          size = local_1e8.m_errorMessage._24_8_ + 1;
           pvVar1 = (void *)CONCAT71(local_1e8.m_errorMessage._1_7_,local_1e8.m_errorMessage._0_1_);
-          pvVar5 = pvVar1;
-          if (0xfff < uVar7) {
-            uVar7 = local_1e8.m_errorMessage._24_8_ + 0x28;
-            pvVar5 = *(void **)((longlong)pvVar1 + -8);
-            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+          pvVar4 = pvVar1;
+          if (0xfff < size) {
+            size = local_1e8.m_errorMessage._24_8_ + 0x28;
+            pvVar4 = *(void **)((longlong)pvVar1 + -8);
+            if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
               _invalid_parameter_noinfo_noreturn();
             }
           }
-          ::operator_delete(pvVar5,uVar7);
+          ::operator_delete(pvVar4,size);
         }
         local_1e8.m_errorMessage._16_8_ = 0;
         local_1e8.m_errorMessage._24_8_ = 0xf;
@@ -726,10 +726,10 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
             )0x0) {
           (**(code **)(*(longlong *)local_408.m_value + 0xc0))(local_408.m_value,1);
         }
-        pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                 &pbVar4->field_0x8;
-        uVar6 = uStack_278;
-      } while (pbVar4 != local_3f8);
+        pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                 &pbVar3->field_0x8;
+        uVar5 = uStack_278;
+      } while (pbVar3 != local_3f8);
     }
     local_228._16_8_ = 0;
     local_228._24_8_ = 7;
@@ -741,77 +741,77 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
     local_248._0_2_ = 0;
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               (&local_248,L"@nextLink",9);
-    pbVar4 = utils::extract_json_string(&local_208,param_1,&local_248,&local_428,false,&local_228);
+    pbVar3 = utils::extract_json_string(&local_208,param_1,&local_248,&local_428,false,&local_228);
     if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)local_290 !=
-        pbVar4) {
-      if (7 < uVar6) {
-        uVar8 = uVar6 * 2 + 2;
-        pvVar5 = local_290[0];
-        if (0xfff < uVar8) {
-          uVar8 = uVar6 * 2 + 0x29;
-          pvVar5 = *(void **)((longlong)local_290[0] + -8);
-          if (0x1f < (ulonglong)((longlong)local_290[0] + (-8 - (longlong)pvVar5))) {
+        pbVar3) {
+      if (7 < uVar5) {
+        size_00 = uVar5 * 2 + 2;
+        pvVar4 = local_290[0];
+        if (0xfff < size_00) {
+          size_00 = uVar5 * 2 + 0x29;
+          pvVar4 = *(void **)((longlong)local_290[0] + -8);
+          if (0x1f < (ulonglong)((longlong)local_290[0] + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(pvVar5,uVar8);
+        ::operator_delete(pvVar4,size_00);
       }
-      local_290[0] = *(void **)pbVar4;
-      local_290[1] = *(void **)&pbVar4->field_0x8;
-      uStack_280 = *(undefined8 *)&pbVar4->field_0x10;
-      uStack_278 = *(ulonglong *)&pbVar4->field_0x18;
-      *(undefined8 *)&pbVar4->field_0x10 = 0;
-      *(undefined8 *)&pbVar4->field_0x18 = 7;
-      *(undefined2 *)pbVar4 = 0;
+      local_290[0] = *(void **)pbVar3;
+      local_290[1] = *(void **)&pbVar3->field_0x8;
+      uStack_280 = *(undefined8 *)&pbVar3->field_0x10;
+      uStack_278 = *(ulonglong *)&pbVar3->field_0x18;
+      *(undefined8 *)&pbVar3->field_0x10 = 0;
+      *(undefined8 *)&pbVar3->field_0x18 = 7;
+      *(undefined2 *)pbVar3 = 0;
     }
     if (7 < (ulonglong)local_208._24_8_) {
-      uVar6 = local_208._24_8_ * 2 + 2;
+      uVar5 = local_208._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_208._2_6_,local_208._0_2_);
-      pvVar5 = pvVar1;
-      if (0xfff < uVar6) {
-        uVar6 = local_208._24_8_ * 2 + 0x29;
-        pvVar5 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_208._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar5,uVar6);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_208._16_8_ = 0;
     local_208._24_8_ = 7;
     local_208._0_2_ = 0;
     if (7 < (ulonglong)local_248._24_8_) {
-      uVar6 = local_248._24_8_ * 2 + 2;
+      uVar5 = local_248._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_248._2_6_,local_248._0_2_);
-      pvVar5 = pvVar1;
-      if (0xfff < uVar6) {
-        uVar6 = local_248._24_8_ * 2 + 0x29;
-        pvVar5 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_248._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar5,uVar6);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_248._16_8_ = 0;
     local_248._24_8_ = 7;
     local_248._0_2_ = 0;
     if (7 < (ulonglong)local_228._24_8_) {
-      uVar6 = local_228._24_8_ * 2 + 2;
+      uVar5 = local_228._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_228._2_6_,local_228._0_2_);
-      pvVar5 = pvVar1;
-      if (0xfff < uVar6) {
-        uVar6 = local_228._24_8_ * 2 + 0x29;
-        pvVar5 = *(void **)((longlong)pvVar1 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar5))) {
+      pvVar4 = pvVar1;
+      if (0xfff < uVar5) {
+        uVar5 = local_228._24_8_ * 2 + 0x29;
+        pvVar4 = *(void **)((longlong)pvVar1 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar4))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar5,uVar6);
+      ::operator_delete(pvVar4,uVar5);
     }
     local_348 = &local_3e8;
     local_340 = &local_3c8;
@@ -881,7 +881,7 @@ xbox::services::tournaments::tournament_request_result::_Deserialize
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -907,14 +907,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -974,29 +974,29 @@ void __thiscall
 Concurrency::details::
 _ResultHolder<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
 ::Set(_ResultHolder<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-      *this,xbox_live_result<xbox::services::tournaments::tournament_request_result> *param_1)
+      *this,xbox_live_result<xbox::services::tournaments::tournament_request_result> *_type)
 
 {
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr;
   
   xbox::services::tournaments::tournament_request_result::operator=
-            ((tournament_request_result *)this,&param_1->m_payload);
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar3 = &param_1->m_errorMessage;
+            ((tournament_request_result *)this,&_type->m_payload);
+  uVar2 = *(undefined4 *)&(_type->m_errorCode).field_0x4;
+  peVar1 = (_type->m_errorCode)._Mycat;
+  _Ptr = &_type->m_errorMessage;
   this_00 = &(this->_Result).m_errorMessage;
-  (this->_Result).m_errorCode._Myval = (param_1->m_errorCode)._Myval;
+  (this->_Result).m_errorCode._Myval = (_type->m_errorCode)._Myval;
   *(undefined4 *)&(this->_Result).m_errorCode.field_0x4 = uVar2;
   (this->_Result).m_errorCode._Mycat = peVar1;
-  if (this_00 != pbVar3) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
+  if (this_00 != _Ptr) {
+    if (0xf < *(ulonglong *)&(_type->m_errorMessage).field_0x18) {
+      _Ptr = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (this_00,(char *)pbVar3,*(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (this_00,(char *)_Ptr,*(ulong64 *)&(_type->m_errorMessage).field_0x10);
   }
   return;
 }
@@ -1012,31 +1012,31 @@ vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::to
 vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
           (vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
            *this,vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
-                 *param_1)
+                 *_Right)
 
 {
   tournament *ptVar1;
-  ulonglong uVar2;
-  longlong lVar3;
+  ulonglong _Count;
+  longlong lVar2;
   
   *(undefined8 *)this = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined8 *)&this->field_0x10 = 0;
-  lVar3 = *(longlong *)&param_1->field_0x8 - *(longlong *)param_1;
-  lVar3 = lVar3 + SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar3),8);
-  uVar2 = (lVar3 >> 8) - (lVar3 >> 0x3f);
-  if (uVar2 != 0) {
-    if (0xb21642c8590b21 < uVar2) {
+  lVar2 = *(longlong *)&_Right->field_0x8 - *(longlong *)_Right;
+  lVar2 = lVar2 + SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar2),8);
+  _Count = (lVar2 >> 8) - (lVar2 >> 0x3f);
+  if (_Count != 0) {
+    if (0xb21642c8590b21 < _Count) {
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     ptVar1 = allocator<xbox::services::tournaments::tournament>::allocate
-                       ((allocator<xbox::services::tournaments::tournament> *)this,uVar2);
+                       ((allocator<xbox::services::tournaments::tournament> *)this,_Count);
     *(tournament **)this = ptVar1;
     *(tournament **)&this->field_0x8 = ptVar1;
-    *(ulonglong *)&this->field_0x10 = uVar2 * 0x170 + *(longlong *)this;
+    *(ulonglong *)&this->field_0x10 = _Count * 0x170 + *(longlong *)this;
     ptVar1 = _Ucopy<xbox::services::tournaments::tournament_*>
-                       (this,*(tournament **)param_1,*(tournament **)&param_1->field_0x8,
+                       (this,*(tournament **)_Right,*(tournament **)&_Right->field_0x8,
                         *(tournament **)this);
     *(tournament **)&this->field_0x8 = ptVar1;
   }
@@ -1074,8 +1074,8 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
         **)this !=
@@ -1089,17 +1089,17 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
                (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
                 *)this);
     pvVar1 = *(void **)this;
-    uVar3 = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff0;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1120,33 +1120,33 @@ vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::to
 
 {
   longlong lVar1;
-  ulong64 uVar2;
+  ulong64 size;
   tournament *this_00;
-  tournament *ptVar3;
+  tournament *ptVar2;
   
   this_00 = *(tournament **)this;
   if (this_00 != (tournament *)0x0) {
-    ptVar3 = *(tournament **)&this->field_0x8;
-    if (this_00 != ptVar3) {
+    ptVar2 = *(tournament **)&this->field_0x8;
+    if (this_00 != ptVar2) {
       do {
         xbox::services::tournaments::tournament::~tournament(this_00);
         this_00 = this_00 + 1;
-      } while (this_00 != ptVar3);
+      } while (this_00 != ptVar2);
       this_00 = *(tournament **)this;
     }
     lVar1 = *(longlong *)&this->field_0x10 - (longlong)this_00;
     lVar1 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar1),8) + lVar1;
-    uVar2 = ((lVar1 >> 8) - (lVar1 >> 0x3f)) * 0x170;
-    ptVar3 = this_00;
-    if (0xfff < uVar2) {
-      ptVar3 = *(tournament **)&this_00[-1].m_teamSummary.m_state;
-      uVar2 = uVar2 + 0x27;
-      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)ptVar3))) {
+    size = ((lVar1 >> 8) - (lVar1 >> 0x3f)) * 0x170;
+    ptVar2 = this_00;
+    if (0xfff < size) {
+      ptVar2 = *(tournament **)&this_00[-1].m_teamSummary.m_state;
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)this_00 + (-8 - (longlong)ptVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ptVar3,uVar2);
+    ::operator_delete(ptVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -1165,9 +1165,9 @@ vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_liv
 _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_const_&>
           (vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                 *param_1,
+                 *_Whereptr,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-          *param_2)
+          *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -1183,22 +1183,22 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
   *psVar10;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar11;
-  void *pvVar12;
-  longlong lVar13;
+  *_First;
+  void *ptr;
+  longlong lVar11;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar14;
+  *psVar12;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar15;
+  *psVar13;
   
-  lVar13 = *(longlong *)this;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar13 >> 4;
+  lVar11 = *(longlong *)this;
+  lVar5 = *(longlong *)&this->field_0x8 - lVar11 >> 4;
   if (lVar5 == 0xfffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
   uVar1 = lVar5 + 1;
-  uVar8 = *(longlong *)&this->field_0x10 - lVar13 >> 4;
+  uVar8 = *(longlong *)&this->field_0x10 - lVar11 >> 4;
   uVar6 = uVar1;
   if ((uVar8 <= 0xfffffffffffffff - (uVar8 >> 1)) && (uVar6 = (uVar8 >> 1) + uVar8, uVar6 < uVar1))
   {
@@ -1208,11 +1208,11 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
   if (uVar6 < 0x1000000000000000) {
     if (uVar9 < 0x1000) {
       if (uVar9 == 0) {
-        psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+        psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
                    *)0x0;
       }
       else {
-        psVar14 = ::operator_new(uVar9);
+        psVar12 = ::operator_new(uVar9);
       }
       goto LAB_14344b355;
     }
@@ -1229,56 +1229,56 @@ _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::servi
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  psVar14 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+  psVar12 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
              *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)&psVar14[-1].field_0x8 = pvVar7;
+  *(void **)&psVar12[-1].field_0x8 = pvVar7;
 LAB_14344b355:
-  uVar8 = (longlong)param_1 - lVar13 & 0xfffffffffffffff0;
-  puVar3 = (undefined8 *)((longlong)&psVar14->field_0x0 + uVar8);
+  uVar8 = (longlong)_Whereptr - lVar11 & 0xfffffffffffffff0;
+  puVar3 = (undefined8 *)((longlong)&psVar12->field_0x0 + uVar8);
   *puVar3 = 0;
   puVar3[1] = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&<_Val_0>->field_0x8 != 0) {
     LOCK();
-    piVar2 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar2 = (int *)(*(longlong *)&<_Val_0>->field_0x8 + 8);
     *piVar2 = *piVar2 + 1;
     UNLOCK();
   }
-  *puVar3 = *(undefined8 *)param_2;
-  puVar3[1] = *(undefined8 *)&param_2->field_0x8;
+  *puVar3 = *(undefined8 *)<_Val_0>;
+  puVar3[1] = *(undefined8 *)&<_Val_0>->field_0x8;
   psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
               **)&this->field_0x8;
-  psVar15 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+  psVar13 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
               **)this;
-  if (param_1 == psVar10) {
-    psVar11 = psVar14;
-    if (psVar15 != psVar10) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+  if (_Whereptr == psVar10) {
+    _First = psVar12;
+    if (psVar13 != psVar10) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
-        *(undefined8 *)psVar11 = 0;
-        *(undefined8 *)&psVar11->field_0x8 = 0;
-        *(undefined8 *)psVar11 = *(undefined8 *)((longlong)psVar11 + lVar13);
-        *(undefined8 *)&psVar11->field_0x8 = *(undefined8 *)((longlong)psVar11 + lVar13 + 8);
-        *(undefined8 *)((longlong)psVar11 + lVar13) = 0;
-        *(undefined8 *)((longlong)psVar11 + lVar13 + 8) = 0;
-        psVar11 = psVar11 + 1;
+        *(undefined8 *)_First = 0;
+        *(undefined8 *)&_First->field_0x8 = 0;
+        *(undefined8 *)_First = *(undefined8 *)((longlong)_First + lVar11);
+        *(undefined8 *)&_First->field_0x8 = *(undefined8 *)((longlong)_First + lVar11 + 8);
+        *(undefined8 *)((longlong)_First + lVar11) = 0;
+        *(undefined8 *)((longlong)_First + lVar11 + 8) = 0;
+        _First = _First + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                *)((longlong)psVar11 + lVar13) != psVar10);
+                *)((longlong)_First + lVar11) != psVar10);
     }
   }
   else {
-    psVar10 = psVar14;
-    if (psVar15 != param_1) {
-      lVar13 = (longlong)psVar15 - (longlong)psVar14;
+    psVar10 = psVar12;
+    if (psVar13 != _Whereptr) {
+      lVar11 = (longlong)psVar13 - (longlong)psVar12;
       do {
         *(undefined8 *)psVar10 = 0;
         *(undefined8 *)&psVar10->field_0x8 = 0;
-        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar13);
-        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar13 + 8 + (longlong)psVar10);
-        *(undefined8 *)((longlong)psVar10 + lVar13) = 0;
-        *(undefined8 *)(lVar13 + 8 + (longlong)psVar10) = 0;
+        *(undefined8 *)psVar10 = *(undefined8 *)((longlong)psVar10 + lVar11);
+        *(undefined8 *)&psVar10->field_0x8 = *(undefined8 *)(lVar11 + 8 + (longlong)psVar10);
+        *(undefined8 *)((longlong)psVar10 + lVar11) = 0;
+        *(undefined8 *)(lVar11 + 8 + (longlong)psVar10) = 0;
         psVar10 = psVar10 + 1;
       } while ((shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                *)((longlong)psVar10 + lVar13) != param_1);
+                *)((longlong)psVar10 + lVar11) != _Whereptr);
     }
     _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
               (psVar10,psVar10,
@@ -1286,28 +1286,28 @@ LAB_14344b355:
                 *)this);
     psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
                 **)&this->field_0x8;
-    psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-               *)(puVar3 + 2);
-    if (param_1 != psVar10) {
-      lVar13 = (longlong)param_1 + (-(longlong)psVar14 - uVar8);
-      psVar15 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+    _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+              *)(puVar3 + 2);
+    if (_Whereptr != psVar10) {
+      lVar11 = (longlong)_Whereptr + (-(longlong)psVar12 - uVar8);
+      psVar13 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
                  *)(puVar3 + 2);
       do {
-        *(undefined8 *)psVar15 = 0;
-        *(undefined8 *)&psVar15->field_0x8 = 0;
-        *(undefined8 *)psVar15 = *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10);
-        *(undefined8 *)&psVar15->field_0x8 = *(undefined8 *)((longlong)psVar15 + lVar13 + -8);
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -0x10) = 0;
-        *(undefined8 *)((longlong)psVar15 + lVar13 + -8) = 0;
+        *(undefined8 *)psVar13 = 0;
+        *(undefined8 *)&psVar13->field_0x8 = 0;
+        *(undefined8 *)psVar13 = *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10);
+        *(undefined8 *)&psVar13->field_0x8 = *(undefined8 *)((longlong)psVar13 + lVar11 + -8);
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -0x10) = 0;
+        *(undefined8 *)((longlong)psVar13 + lVar11 + -8) = 0;
         psVar4 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                  *)((longlong)psVar15 + lVar13);
-        psVar11 = psVar15 + 1;
-        psVar15 = psVar15 + 1;
+                  *)((longlong)psVar13 + lVar11);
+        _First = psVar13 + 1;
+        psVar13 = psVar13 + 1;
       } while (psVar4 != psVar10);
     }
   }
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
-            (psVar11,psVar11,
+            (_First,_First,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
               *)this);
   if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
@@ -1323,23 +1323,23 @@ LAB_14344b355:
                 *)this);
     pvVar7 = *(void **)this;
     uVar9 = *(longlong *)&this->field_0x10 - (longlong)pvVar7 & 0xfffffffffffffff0;
-    pvVar12 = pvVar7;
+    ptr = pvVar7;
     if (0xfff < uVar9) {
       uVar9 = uVar9 + 0x27;
-      pvVar12 = *(void **)((longlong)pvVar7 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)pvVar12))) {
+      ptr = *(void **)((longlong)pvVar7 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar12,uVar9);
+    ::operator_delete(ptr,uVar9);
   }
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-    **)this = psVar14;
+    **)this = psVar12;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-    **)&this->field_0x8 = psVar14 + uVar1;
+    **)&this->field_0x8 = psVar12 + uVar1;
   *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-    **)&this->field_0x10 = psVar14 + uVar6;
+    **)&this->field_0x10 = psVar12 + uVar6;
   return (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
           *)(*(longlong *)this + uVar8);
 }
@@ -1352,7 +1352,7 @@ std::
 vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
 ::_Emplace_reallocate<xbox::services::tournaments::tournament_const_&>
           (vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
-           *this,tournament *param_1,tournament *param_2)
+           *this,tournament *_Whereptr,tournament *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -1360,16 +1360,16 @@ vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::to
   longlong lVar3;
   longlong lVar4;
   ulonglong uVar5;
-  ulong64 uVar6;
+  ulong64 size;
+  tournament *ptVar6;
   tournament *ptVar7;
-  tournament *ptVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  longlong lVar8;
+  ulonglong _Count;
   
   lVar4 = *(longlong *)this;
-  lVar3 = ((longlong)param_1 - lVar4) +
-          SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)param_1 - lVar4),8);
-  lVar9 = (lVar3 >> 8) - (lVar3 >> 0x3f);
+  lVar3 = ((longlong)_Whereptr - lVar4) +
+          SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816((longlong)_Whereptr - lVar4),8);
+  lVar8 = (lVar3 >> 8) - (lVar3 >> 0x3f);
   lVar3 = *(longlong *)&this->field_0x8 - lVar4;
   lVar3 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar3),8) + lVar3;
   lVar3 = (lVar3 >> 8) - (lVar3 >> 0x3f);
@@ -1381,74 +1381,75 @@ vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::to
   lVar4 = *(longlong *)&this->field_0x10 - lVar4;
   lVar4 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar4),8) + lVar4;
   uVar5 = (lVar4 >> 8) - (lVar4 >> 0x3f);
-  uVar10 = uVar1;
-  if ((uVar5 <= 0xb21642c8590b21 - (uVar5 >> 1)) && (uVar10 = (uVar5 >> 1) + uVar5, uVar10 < uVar1))
+  _Count = uVar1;
+  if ((uVar5 <= 0xb21642c8590b21 - (uVar5 >> 1)) && (_Count = (uVar5 >> 1) + uVar5, _Count < uVar1))
   {
-    uVar10 = uVar1;
+    _Count = uVar1;
   }
   ptVar2 = allocator<xbox::services::tournaments::tournament>::allocate
-                     ((allocator<xbox::services::tournaments::tournament> *)this,uVar10);
-  lVar3 = lVar9 * 0x170;
-  xbox::services::tournaments::tournament::tournament(ptVar2 + lVar9,param_2);
-  ptVar7 = *(tournament **)&this->field_0x8;
-  if (param_1 == ptVar7) {
-    ptVar8 = *(tournament **)this;
-    if (ptVar8 != ptVar7) {
-      lVar4 = (longlong)ptVar2 - (longlong)ptVar8;
+                     ((allocator<xbox::services::tournaments::tournament> *)this,_Count);
+  lVar3 = lVar8 * 0x170;
+  xbox::services::tournaments::tournament::tournament(ptVar2 + lVar8,<_Val_0>);
+  ptVar6 = *(tournament **)&this->field_0x8;
+  if (_Whereptr == ptVar6) {
+    ptVar7 = *(tournament **)this;
+    if (ptVar7 != ptVar6) {
+      lVar4 = (longlong)ptVar2 - (longlong)ptVar7;
       do {
         xbox::services::tournaments::tournament::tournament
-                  ((tournament *)((longlong)ptVar8 + lVar4),ptVar8);
-        ptVar8 = ptVar8 + 1;
-      } while (ptVar8 != ptVar7);
+                  ((tournament *)((longlong)ptVar7 + lVar4),ptVar7);
+        ptVar7 = ptVar7 + 1;
+      } while (ptVar7 != ptVar6);
     }
   }
   else {
-    ptVar8 = *(tournament **)this;
-    if (ptVar8 != param_1) {
-      lVar4 = (longlong)ptVar2 - (longlong)ptVar8;
+    ptVar7 = *(tournament **)this;
+    if (ptVar7 != _Whereptr) {
+      lVar4 = (longlong)ptVar2 - (longlong)ptVar7;
       do {
         xbox::services::tournaments::tournament::tournament
-                  ((tournament *)((longlong)ptVar8 + lVar4),ptVar8);
-        ptVar8 = ptVar8 + 1;
-      } while (ptVar8 != param_1);
-      ptVar7 = *(tournament **)&this->field_0x8;
+                  ((tournament *)((longlong)ptVar7 + lVar4),ptVar7);
+        ptVar7 = ptVar7 + 1;
+      } while (ptVar7 != _Whereptr);
+      ptVar6 = *(tournament **)&this->field_0x8;
     }
-    if (param_1 != ptVar7) {
-      lVar4 = lVar3 - (longlong)param_1;
+    if (_Whereptr != ptVar6) {
+      lVar4 = lVar3 - (longlong)_Whereptr;
       do {
         xbox::services::tournaments::tournament::tournament
-                  ((tournament *)((longlong)param_1 + lVar4 + 0x170 + (longlong)ptVar2),param_1);
-        param_1 = param_1 + 1;
-      } while (param_1 != ptVar7);
+                  ((tournament *)((longlong)_Whereptr + lVar4 + 0x170 + (longlong)ptVar2),_Whereptr)
+        ;
+        _Whereptr = _Whereptr + 1;
+      } while (_Whereptr != ptVar6);
     }
   }
-  ptVar7 = *(tournament **)this;
-  if (ptVar7 != (tournament *)0x0) {
-    ptVar8 = *(tournament **)&this->field_0x8;
-    if (ptVar7 != ptVar8) {
+  ptVar6 = *(tournament **)this;
+  if (ptVar6 != (tournament *)0x0) {
+    ptVar7 = *(tournament **)&this->field_0x8;
+    if (ptVar6 != ptVar7) {
       do {
-        xbox::services::tournaments::tournament::~tournament(ptVar7);
-        ptVar7 = ptVar7 + 1;
-      } while (ptVar7 != ptVar8);
-      ptVar7 = *(tournament **)this;
+        xbox::services::tournaments::tournament::~tournament(ptVar6);
+        ptVar6 = ptVar6 + 1;
+      } while (ptVar6 != ptVar7);
+      ptVar6 = *(tournament **)this;
     }
-    lVar4 = *(longlong *)&this->field_0x10 - (longlong)ptVar7;
+    lVar4 = *(longlong *)&this->field_0x10 - (longlong)ptVar6;
     lVar4 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) * SEXT816(lVar4),8) + lVar4;
-    uVar6 = ((lVar4 >> 8) - (lVar4 >> 0x3f)) * 0x170;
-    ptVar8 = ptVar7;
-    if (0xfff < uVar6) {
-      uVar6 = uVar6 + 0x27;
-      ptVar8 = *(tournament **)&ptVar7[-1].m_teamSummary.m_state;
-      if (0x1f < (ulonglong)((longlong)ptVar7 + (-8 - (longlong)ptVar8))) {
+    size = ((lVar4 >> 8) - (lVar4 >> 0x3f)) * 0x170;
+    ptVar7 = ptVar6;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptVar7 = *(tournament **)&ptVar6[-1].m_teamSummary.m_state;
+      if (0x1f < (ulonglong)((longlong)ptVar6 + (-8 - (longlong)ptVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ptVar8,uVar6);
+    ::operator_delete(ptVar7,size);
   }
   *(tournament **)this = ptVar2;
   *(tournament **)&this->field_0x8 = ptVar2 + uVar1;
-  *(tournament **)&this->field_0x10 = ptVar2 + uVar10;
+  *(tournament **)&this->field_0x10 = ptVar2 + _Count;
   return (tournament *)(*(longlong *)this + lVar3);
 }
 
@@ -1509,25 +1510,25 @@ std::
 allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
 ::deallocate(allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
              *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                   *param_1,ulong64 param_2)
+                   *_Ptr,ulong64 _Count)
 
 {
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar1;
-  ulong64 uVar2;
+  *ptr;
+  ulong64 size;
   
-  uVar2 = param_2 * 0x10;
-  psVar1 = param_1;
-  if (0xfff < uVar2) {
-    psVar1 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-               **)&param_1[-1].field_0x8;
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)psVar1))) {
+  size = _Count * 0x10;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+            **)&_Ptr[-1].field_0x8;
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(psVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -1536,36 +1537,36 @@ allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_
 
 tournament * __thiscall
 std::allocator<xbox::services::tournaments::tournament>::allocate
-          (allocator<xbox::services::tournaments::tournament> *this,ulong64 param_1)
+          (allocator<xbox::services::tournaments::tournament> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  tournament *ptVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  tournament *ptVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 0x170;
-  if (param_1 < 0xb21642c8590b22) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ptVar3 = ::operator_new(uVar1);
-        return ptVar3;
+  size = _Count * 0x170;
+  if (_Count < 0xb21642c8590b22) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ptVar2 = ::operator_new(size);
+        return ptVar2;
       }
       return (tournament *)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    ptVar3 = (tournament *)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    *(void **)&ptVar3[-1].m_teamSummary.m_state = pvVar2;
-    return ptVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    ptVar2 = (tournament *)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    *(void **)&ptVar2[-1].m_teamSummary.m_state = pvVar1;
+    return ptVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1578,9 +1579,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-           *param_1,
+           *__formal,
           _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1593,9 +1594,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>,Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
           (shared_ptr<Concurrency::details::_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-           *param_1,
-          _Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-          *param_2)
+           *_This,_Task_completion_event_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -1608,10 +1608,10 @@ void __cdecl
 std::
 _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-           *param_1,
-          shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-          *param_2,allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
-                   *param_3)
+           *_First,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                   *_Last,
+          allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
+          *_Al)
 
 {
   longlong *plVar1;
@@ -1620,8 +1620,8 @@ _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<x
   longlong *plVar4;
   longlong lVar5;
   
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    plVar4 = *(longlong **)&param_1->field_0x8;
+  for (; _First != _Last; _First = _First + 1) {
+    plVar4 = *(longlong **)&_First->field_0x8;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar4 + 1;
@@ -1751,8 +1751,8 @@ xbox_live_result<xbox::services::tournaments::tournament_request_result> * __thi
 xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>::
 xbox_live_result<xbox::services::tournaments::tournament_request_result>
           (xbox_live_result<xbox::services::tournaments::tournament_request_result> *this,
-          tournament_request_result *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          tournament_request_result *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -1763,99 +1763,99 @@ xbox_live_result<xbox::services::tournaments::tournament_request_result>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
   *(undefined8 *)&(this->m_payload).m_userContext = 0;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&(this->m_payload).m_userContext = *(undefined8 *)&payload->m_userContext;
   *(undefined8 *)&(this->m_payload).m_userContext.field_0x8 =
-       *(undefined8 *)&(param_1->m_userContext).field_0x8;
-  *(undefined8 *)&param_1->m_userContext = 0;
-  *(undefined8 *)&(param_1->m_userContext).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_userContext).field_0x8;
+  *(undefined8 *)&payload->m_userContext = 0;
+  *(undefined8 *)&(payload->m_userContext).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&payload->m_xboxLiveContextSettings;
   *(undefined8 *)&(this->m_payload).m_xboxLiveContextSettings.field_0x8 =
-       *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
-  *(undefined8 *)&param_1->m_xboxLiveContextSettings = 0;
-  *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8;
+  *(undefined8 *)&payload->m_xboxLiveContextSettings = 0;
+  *(undefined8 *)&(payload->m_xboxLiveContextSettings).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig = 0;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 = 0;
-  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&(this->m_payload).m_appConfig = *(undefined8 *)&payload->m_appConfig;
   *(undefined8 *)&(this->m_payload).m_appConfig.field_0x8 =
-       *(undefined8 *)&(param_1->m_appConfig).field_0x8;
-  *(undefined8 *)&param_1->m_appConfig = 0;
-  *(undefined8 *)&(param_1->m_appConfig).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_appConfig).field_0x8;
+  *(undefined8 *)&payload->m_appConfig = 0;
+  *(undefined8 *)&(payload->m_appConfig).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_realTimeActivityService = 0;
   *(undefined8 *)&(this->m_payload).m_realTimeActivityService.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_realTimeActivityService =
-       *(undefined8 *)&param_1->m_realTimeActivityService;
+       *(undefined8 *)&payload->m_realTimeActivityService;
   *(undefined8 *)&(this->m_payload).m_realTimeActivityService.field_0x8 =
-       *(undefined8 *)&(param_1->m_realTimeActivityService).field_0x8;
-  *(undefined8 *)&param_1->m_realTimeActivityService = 0;
-  *(undefined8 *)&(param_1->m_realTimeActivityService).field_0x8 = 0;
+       *(undefined8 *)&(payload->m_realTimeActivityService).field_0x8;
+  *(undefined8 *)&payload->m_realTimeActivityService = 0;
+  *(undefined8 *)&(payload->m_realTimeActivityService).field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_items = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&param_1->m_items;
-  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(param_1->m_items).field_0x8
+  *(undefined8 *)&(this->m_payload).m_items = *(undefined8 *)&payload->m_items;
+  *(undefined8 *)&(this->m_payload).m_items.field_0x8 = *(undefined8 *)&(payload->m_items).field_0x8
   ;
   *(undefined8 *)&(this->m_payload).m_items.field_0x10 =
-       *(undefined8 *)&(param_1->m_items).field_0x10;
-  *(undefined8 *)&param_1->m_items = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_items).field_0x10 = 0;
+       *(undefined8 *)&(payload->m_items).field_0x10;
+  *(undefined8 *)&payload->m_items = 0;
+  *(undefined8 *)&(payload->m_items).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_items).field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_nextLinkUrl.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_nextLinkUrl.field_0x18 = 0;
-  uVar4 = *(undefined8 *)&(param_1->m_nextLinkUrl).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_nextLinkUrl).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_nextLinkUrl).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_nextLinkUrl = *(undefined8 *)&param_1->m_nextLinkUrl;
+  uVar4 = *(undefined8 *)&(payload->m_nextLinkUrl).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_nextLinkUrl).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_nextLinkUrl).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_nextLinkUrl = *(undefined8 *)&payload->m_nextLinkUrl;
   *(undefined8 *)&(this->m_payload).m_nextLinkUrl.field_0x8 = uVar4;
   *(undefined8 *)&(this->m_payload).m_nextLinkUrl.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_nextLinkUrl.field_0x18 = uVar6;
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  *(undefined8 *)&(param_1->m_nextLinkUrl).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_nextLinkUrl).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_nextLinkUrl = 0;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  *(undefined8 *)&(payload->m_nextLinkUrl).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_nextLinkUrl).field_0x18 = 7;
+  *(undefined2 *)&payload->m_nextLinkUrl = 0;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  tournaments::tournament_request_result::~tournament_request_result(param_1);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  tournaments::tournament_request_result::~tournament_request_result(payload);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -1954,13 +1954,13 @@ std::
 vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
 ::_Destroy(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
            *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                 *param_1,
+                 *_First,
           shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-          *param_2)
+          *_Last)
 
 {
   _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
-            (param_1,param_2,
+            (_First,_Last,
              (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
               *)this);
   return;
@@ -1973,11 +1973,11 @@ void __thiscall
 std::
 vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
 ::_Destroy(vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
-           *this,tournament *param_1,tournament *param_2)
+           *this,tournament *_First,tournament *_Last)
 
 {
-  for (; param_1 != param_2; param_1 = param_1 + 1) {
-    xbox::services::tournaments::tournament::~tournament(param_1);
+  for (; _First != _Last; _First = _First + 1) {
+    xbox::services::tournaments::tournament::~tournament(_First);
   }
   return;
 }
@@ -2005,7 +2005,7 @@ bool __thiscall
 Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
 ::set(task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-      *this,xbox_live_result<xbox::services::tournaments::tournament_request_result> *param_1)
+      *this,xbox_live_result<xbox::services::tournaments::tournament_request_result> *_Result)
 
 {
   longlong lVar1;
@@ -2018,11 +2018,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
   *psVar7;
   ulong64 uVar8;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+  *_Last;
+  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
   *psVar9;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar10;
-  shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar11;
+  *_First;
   undefined1 auStack_148 [32];
   longlong *local_128;
   undefined1 local_118 [16];
@@ -2037,11 +2037,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
   local_f8 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_148;
   lVar6 = *(longlong *)&this->_M_Impl;
-  local_48 = param_1;
+  local_48 = _Result;
   if ((*(char *)(lVar6 + 0x120) == '\0') && (*(char *)(lVar6 + 0x121) == '\0')) {
     local_118 = (undefined1  [16])0x0;
-    psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-               *)0x0;
+    psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+              *)0x0;
     psVar7 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
               *)0x0;
     local_108 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
@@ -2058,49 +2058,49 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
       Concurrency::details::
       _ResultHolder<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
       ::Set((_ResultHolder<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-             *)(lVar1 + 0x68),param_1);
+             *)(lVar1 + 0x68),_Result);
       *(undefined1 *)(*(longlong *)&this->_M_Impl + 0x120) = 1;
       puVar2 = *(undefined8 **)&this->_M_Impl;
       if ((undefined8 *)local_118 == puVar2) {
         bVar4 = true;
-        psVar7 = psVar10;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                  *)local_118._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                   *)local_118._0_8_;
+        psVar7 = psVar9;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                 *)local_118._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                  *)local_118._0_8_;
       }
       else {
-        psVar10 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                   *)*puVar2;
+        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                  *)*puVar2;
         *puVar2 = 0;
         local_118._8_8_ = puVar2[1];
-        local_118._0_8_ = psVar10;
+        local_118._0_8_ = psVar9;
         puVar2[1] = 0;
         local_108 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
                      *)puVar2[2];
         puVar2[2] = 0;
         bVar4 = true;
         psVar7 = local_108;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                  *)local_118._8_8_;
-        psVar11 = psVar10;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                 *)local_118._8_8_;
+        _First = psVar9;
       }
     }
     else {
-      psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                *)local_118._8_8_;
-      psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                 *)local_118._0_8_;
+      _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+               *)local_118._8_8_;
+      _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                *)local_118._0_8_;
     }
     iVar5 = _Mtx_unlock(lVar6);
     if (iVar5 != 0) {
       std::_Throw_C_error(iVar5);
     }
     if (bVar4) {
-      if (psVar10 != psVar9) {
+      if (psVar9 != _Last) {
         do {
-          if (*(int *)(*(longlong *)psVar10 + 8) == 2) {
-            plVar3 = *(longlong **)psVar10;
+          if (*(int *)(*(longlong *)psVar9 + 8) == 2) {
+            plVar3 = *(longlong **)psVar9;
             local_128 = plVar3 + 2;
             (**(code **)(*plVar3 + 8))(plVar3,1,0,0);
           }
@@ -2114,58 +2114,55 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
             _Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
             ::_FinalizeAndRunContinuations
                       (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-                         **)psVar10,&local_f0);
+                         **)psVar9,&local_f0);
           }
-          psVar10 = psVar10 + 1;
-        } while (psVar10 !=
-                 (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                  *)local_118._8_8_);
+          psVar9 = psVar9 + 1;
+        } while (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                            *)local_118._8_8_);
         psVar7 = local_108;
-        psVar9 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                  *)local_118._8_8_;
-        psVar11 = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                   *)local_118._0_8_;
+        _Last = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                 *)local_118._8_8_;
+        _First = (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                  *)local_118._0_8_;
       }
-      if (psVar11 !=
-          (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-           *)0x0) {
+      if (_First != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                     *)0x0) {
         std::
         _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
-                  (psVar11,psVar9,
+                  (_First,_Last,
                    (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
                     *)local_118);
-        uVar8 = (longlong)psVar7 - (longlong)psVar11 & 0xfffffffffffffff0;
-        psVar10 = psVar11;
+        uVar8 = (longlong)psVar7 - (longlong)_First & 0xfffffffffffffff0;
+        psVar9 = _First;
         if (0xfff < uVar8) {
           uVar8 = uVar8 + 0x27;
-          psVar10 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                      **)&psVar11[-1].field_0x8;
-          if (0x1f < (ulonglong)((longlong)psVar11 + (-8 - (longlong)psVar10))) {
+          psVar9 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                     **)&_First[-1].field_0x8;
+          if (0x1f < (ulonglong)((longlong)_First + (-8 - (longlong)psVar9))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        ::operator_delete(psVar10,uVar8);
+        ::operator_delete(psVar9,uVar8);
       }
       xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>::
-      ~xbox_live_result<xbox::services::tournaments::tournament_request_result>(param_1);
+      ~xbox_live_result<xbox::services::tournaments::tournament_request_result>(_Result);
       return true;
     }
-    if (psVar10 !=
-        (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-         *)0x0) {
+    if (psVar9 != (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                   *)0x0) {
       std::
       _Destroy_range<std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
-                (psVar10,psVar9,
+                (psVar9,_Last,
                  (allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>
                   *)local_118);
-      uVar8 = (longlong)psVar7 - (longlong)psVar10 & 0xfffffffffffffff0;
-      psVar7 = psVar10;
+      uVar8 = (longlong)psVar7 - (longlong)psVar9 & 0xfffffffffffffff0;
+      psVar7 = psVar9;
       if (0xfff < uVar8) {
         uVar8 = uVar8 + 0x27;
         psVar7 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                   **)&psVar10[-1].field_0x8;
-        if (0x1f < (ulonglong)((longlong)psVar10 + (-8 - (longlong)psVar7))) {
+                   **)&psVar9[-1].field_0x8;
+        if (0x1f < (ulonglong)((longlong)psVar9 + (-8 - (longlong)psVar7))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
@@ -2174,7 +2171,7 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
     }
   }
   xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>::
-  ~xbox_live_result<xbox::services::tournaments::tournament_request_result>(param_1);
+  ~xbox_live_result<xbox::services::tournaments::tournament_request_result>(_Result);
   return false;
 }
 
@@ -2186,65 +2183,65 @@ Concurrency::
 task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
 ::_RegisterTask(task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
                 *this,shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                      *param_1)
+                      *_TaskParam)
 
 {
   int *piVar1;
   vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
   *this_00;
   shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-  *psVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
+  *_Whereptr;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
   xbox_live_result<xbox::services::tournaments::tournament_request_result> local_b0;
   
-  iVar5 = 0;
-  lVar4 = *(longlong *)&this->_M_Impl + 0x18;
-  iVar3 = _Mtx_lock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar4 = 0;
+  lVar3 = *(longlong *)&this->_M_Impl + 0x18;
+  iVar2 = _Mtx_lock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
   this_00 = *(vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
               **)&this->_M_Impl;
   if (*(longlong *)&this_00[0xb].field_0x8 == 0) {
     if (*(char *)(this_00 + 0xc) == '\0') {
-      psVar2 = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-                 **)&this_00->field_0x8;
+      _Whereptr = *(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
+                    **)&this_00->field_0x8;
       if (*(shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
-            **)&this_00->field_0x10 == psVar2) {
+            **)&this_00->field_0x10 == _Whereptr) {
         std::
         vector<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>,std::allocator<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_>_>
         ::
         _Emplace_reallocate<std::shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>_const_&>
-                  (this_00,psVar2,param_1);
+                  (this_00,_Whereptr,_TaskParam);
       }
       else {
-        *(undefined8 *)psVar2 = 0;
-        *(undefined8 *)&psVar2->field_0x8 = 0;
-        if (*(longlong *)&param_1->field_0x8 != 0) {
+        *(undefined8 *)_Whereptr = 0;
+        *(undefined8 *)&_Whereptr->field_0x8 = 0;
+        if (*(longlong *)&_TaskParam->field_0x8 != 0) {
           LOCK();
-          piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+          piVar1 = (int *)(*(longlong *)&_TaskParam->field_0x8 + 8);
           *piVar1 = *piVar1 + 1;
           UNLOCK();
         }
-        *(undefined8 *)psVar2 = *(undefined8 *)param_1;
-        *(undefined8 *)&psVar2->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+        *(undefined8 *)_Whereptr = *(undefined8 *)_TaskParam;
+        *(undefined8 *)&_Whereptr->field_0x8 = *(undefined8 *)&_TaskParam->field_0x8;
         *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 0x10;
       }
     }
     else {
-      iVar5 = 1;
+      iVar4 = 1;
     }
   }
   else {
-    iVar5 = 2;
+    iVar4 = 2;
   }
-  iVar3 = _Mtx_unlock(lVar4);
-  if (iVar3 != 0) {
-    std::_Throw_C_error(iVar3);
+  iVar2 = _Mtx_unlock(lVar3);
+  if (iVar2 != 0) {
+    std::_Throw_C_error(iVar2);
   }
-  if (iVar5 == 1) {
+  if (iVar4 == 1) {
     xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>::
     xbox_live_result<xbox::services::tournaments::tournament_request_result>
               (&local_b0,
@@ -2254,11 +2251,11 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
     _Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
     ::_FinalizeAndRunContinuations
               (*(_Task_impl<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-                 **)param_1,&local_b0);
+                 **)_TaskParam,&local_b0);
   }
-  else if (iVar5 == 2) {
-    (**(code **)(**(longlong **)param_1 + 8))
-              (*(longlong **)param_1,1,1,1,*(longlong *)&this->_M_Impl + 0x110);
+  else if (iVar4 == 2) {
+    (**(code **)(**(longlong **)_TaskParam + 8))
+              (*(longlong **)_TaskParam,1,1,1,*(longlong *)&this->_M_Impl + 0x110);
   }
   return;
 }
@@ -2270,7 +2267,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>,Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
           (task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-           *param_1)
+           *_Param)
 
 {
   return;
@@ -2286,7 +2283,7 @@ task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_re
 task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_><Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
           (task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
            *this,task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-                 *param_1,task_options *param_2)
+                 *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -2296,10 +2293,10 @@ task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_re
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   void *pvVar7;
-  _CancellationTokenState *p_Var8;
-  _TaskCreationCallstack *p_Var9;
-  ulonglong uVar10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar8;
+  bool bVar9;
   scheduler_ptr local_a0;
   undefined1 local_88 [8];
   undefined1 local_80 [16];
@@ -2309,7 +2306,7 @@ task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_re
   
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar4 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a0._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
@@ -2317,21 +2314,22 @@ task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_re
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a0._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a0._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a0._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var5 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a0._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a0._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var5 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var5 == (_CancellationTokenState *)0x0) {
-    p_Var8 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var5->_padding_ = (int)p_Var5->_padding_ + 1;
     UNLOCK();
-    p_Var8 = p_Var5;
+    _Ct = p_Var5;
   }
-  _CreateImpl(this,p_Var8,&local_a0);
+  _CreateImpl(this,_Ct,&local_a0);
   if (p_Var5 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar6 = &p_Var5->_padding_;
@@ -2342,50 +2340,51 @@ task<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_re
       (**(code **)(p_Var5->_padding_ + 8))(p_Var5);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar9 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar9) {
     local_80 = (undefined1  [16])0x0;
     local_70 = 0;
-    p_Var9 = (_TaskCreationCallstack *)local_88;
+    __that = (_TaskCreationCallstack *)local_88;
   }
   else {
     local_68 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_60,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var9 = (_TaskCreationCallstack *)local_68;
+              (&local_60,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_68;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var9);
-  if ((bVar11) && ((void *)local_80._0_8_ != (void *)0x0)) {
-    uVar10 = (local_70 - local_80._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar9) && ((void *)local_80._0_8_ != (void *)0x0)) {
+    uVar8 = (local_70 - local_80._0_8_ >> 3) * 8;
     pvVar7 = (void *)local_80._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_80._0_8_ + -8);
       if (0x1f < (ulonglong)(local_80._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
-  if ((!bVar11) && ((void *)local_60._0_8_ != (void *)0x0)) {
-    uVar10 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
+  if ((!bVar9) && ((void *)local_60._0_8_ != (void *)0x0)) {
+    uVar8 = ((longlong)(local_60._16_8_ - local_60._0_8_) >> 3) * 8;
     pvVar7 = (void *)local_60._0_8_;
-    if (0xfff < uVar10) {
-      uVar10 = uVar10 + 0x27;
+    if (0xfff < uVar8) {
+      uVar8 = uVar8 + 0x27;
       pvVar7 = *(void **)(local_60._0_8_ + -8);
       if (0x1f < (ulonglong)(local_60._0_8_ + (-8 - (longlong)pvVar7))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar10);
+    ::operator_delete(pvVar7,uVar8);
   }
   task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-  ::_RegisterTask(param_1,&this->_M_Impl);
-  plVar6 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+  ::_RegisterTask(_Param,&this->_M_Impl);
+  plVar6 = *(longlong **)&(_Param->_M_Impl).field_0x8;
   if (plVar6 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar6 + 1;
@@ -2424,8 +2423,8 @@ __cdecl Concurrency::
   int iVar3;
   longlong lVar4;
   longlong *plVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
   local_50;
   undefined1 local_40 [8];
@@ -2439,17 +2438,17 @@ __cdecl Concurrency::
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar7 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar6 = (void *)local_38._0_8_;
-    if (0xfff < uVar7) {
-      uVar7 = uVar7 + 0x27;
-      pvVar6 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar6))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar7);
+    ::operator_delete(ptr,size);
   }
   lVar4 = *(longlong *)&(param_1->_M_Impl).field_0x8;
   local_50._M_Impl._8_8_ = 0;
@@ -2507,8 +2506,8 @@ __cdecl Concurrency::
   longlong lVar3;
   longlong *plVar4;
   longlong *plVar5;
-  xbox_live_result<xbox::services::tournaments::tournament_request_result> *pxVar6;
-  task_options *ptVar7;
+  xbox_live_result<xbox::services::tournaments::tournament_request_result> *_Result;
+  task_options *ptVar6;
   undefined1 auStack_198 [32];
   longlong *local_178;
   longlong *plStack_170;
@@ -2551,13 +2550,13 @@ __cdecl Concurrency::
     plStack_170 = plVar5;
   }
   local_178 = plStack_170 + 2;
-  pxVar6 = xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>
-           ::xbox_live_result<xbox::services::tournaments::tournament_request_result>
-                     (&local_e8,param_1);
+  _Result = xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>
+            ::xbox_live_result<xbox::services::tournaments::tournament_request_result>
+                      (&local_e8,param_1);
   task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
   ::set((task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-         *)&local_178,pxVar6);
-  ptVar7 = task_options::task_options(&local_148,param_2);
+         *)&local_178,_Result);
+  ptVar6 = task_options::task_options(&local_148,param_2);
   plVar5 = plStack_170;
   if (plStack_170 != (longlong *)0x0) {
     LOCK();
@@ -2569,7 +2568,7 @@ __cdecl Concurrency::
   create_task<Concurrency::task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>_>
             (__return_storage_ptr__,
              (task_completion_event<xbox::services::xbox_live_result<xbox::services::tournaments::tournament_request_result>_>
-              *)&local_168,ptVar7);
+              *)&local_168,ptVar6);
   plVar4 = plStack_170;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -2598,53 +2597,53 @@ __cdecl Concurrency::
 // 14344BF40  tournament  (line unknown)
 
 tournament * __thiscall
-xbox::services::tournaments::tournament::tournament(tournament *this,tournament *param_1)
+xbox::services::tournaments::tournament::tournament(tournament *this,tournament *__that)
 
 {
-  this->m_isRegistrationOpen = param_1->m_isRegistrationOpen;
-  this->m_isCheckinOpen = param_1->m_isCheckinOpen;
-  this->m_isPlayingOpen = param_1->m_isPlayingOpen;
-  this->m_hasPrize = param_1->m_hasPrize;
-  this->m_isPaused = param_1->m_isPaused;
-  this->m_minTeamSize = param_1->m_minTeamSize;
-  this->m_maxTeamSize = param_1->m_maxTeamSize;
-  this->m_numTeamsRegistered = param_1->m_numTeamsRegistered;
-  this->m_minTeamsRegistered = param_1->m_minTeamsRegistered;
-  this->m_maxTeamsRegistered = param_1->m_maxTeamsRegistered;
+  this->m_isRegistrationOpen = __that->m_isRegistrationOpen;
+  this->m_isCheckinOpen = __that->m_isCheckinOpen;
+  this->m_isPlayingOpen = __that->m_isPlayingOpen;
+  this->m_hasPrize = __that->m_hasPrize;
+  this->m_isPaused = __that->m_isPaused;
+  this->m_minTeamSize = __that->m_minTeamSize;
+  this->m_maxTeamSize = __that->m_maxTeamSize;
+  this->m_numTeamsRegistered = __that->m_numTeamsRegistered;
+  this->m_minTeamsRegistered = __that->m_minTeamsRegistered;
+  this->m_maxTeamsRegistered = __that->m_maxTeamsRegistered;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_tournamentId,&param_1->m_tournamentId);
+            (&this->m_tournamentId,&__that->m_tournamentId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_organizerId,&param_1->m_organizerId);
+            (&this->m_organizerId,&__that->m_organizerId);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_organizerName,&param_1->m_organizerName);
+            (&this->m_organizerName,&__that->m_organizerName);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_name,&param_1->m_name);
+            (&this->m_name,&__that->m_name);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_description,&param_1->m_description);
+            (&this->m_description,&__that->m_description);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_gameMode,&param_1->m_gameMode);
+            (&this->m_gameMode,&__that->m_gameMode);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&this->m_tournamentStyle,&param_1->m_tournamentStyle);
-  (this->m_registrationStartTime).m_interval = (param_1->m_registrationStartTime).m_interval;
-  (this->m_registrationEndTime).m_interval = (param_1->m_registrationEndTime).m_interval;
-  (this->m_checkinStartTime).m_interval = (param_1->m_checkinStartTime).m_interval;
-  (this->m_checkinEndTime).m_interval = (param_1->m_checkinEndTime).m_interval;
-  (this->m_playingStartTime).m_interval = (param_1->m_playingStartTime).m_interval;
-  (this->m_playingEndTime).m_interval = (param_1->m_playingEndTime).m_interval;
-  (this->m_tournamentEndTime).m_interval = (param_1->m_tournamentEndTime).m_interval;
-  this->m_tournamentState = param_1->m_tournamentState;
+            (&this->m_tournamentStyle,&__that->m_tournamentStyle);
+  (this->m_registrationStartTime).m_interval = (__that->m_registrationStartTime).m_interval;
+  (this->m_registrationEndTime).m_interval = (__that->m_registrationEndTime).m_interval;
+  (this->m_checkinStartTime).m_interval = (__that->m_checkinStartTime).m_interval;
+  (this->m_checkinEndTime).m_interval = (__that->m_checkinEndTime).m_interval;
+  (this->m_playingStartTime).m_interval = (__that->m_playingStartTime).m_interval;
+  (this->m_playingEndTime).m_interval = (__that->m_playingEndTime).m_interval;
+  (this->m_tournamentEndTime).m_interval = (__that->m_tournamentEndTime).m_interval;
+  this->m_tournamentState = __that->m_tournamentState;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
-            (&(this->m_teamSummary).m_id,&(param_1->m_teamSummary).m_id);
-  (this->m_teamSummary).m_ranking = (param_1->m_teamSummary).m_ranking;
-  (this->m_teamSummary).m_state = (param_1->m_teamSummary).m_state;
+            (&(this->m_teamSummary).m_id,&(__that->m_teamSummary).m_id);
+  (this->m_teamSummary).m_ranking = (__that->m_teamSummary).m_ranking;
+  (this->m_teamSummary).m_state = (__that->m_teamSummary).m_state;
   return this;
 }
 
@@ -2693,7 +2692,7 @@ task_completion_event<xbox::services::xbox_live_result<xbox::services::tournamen
 
 tournament_request_result * __thiscall
 xbox::services::tournaments::tournament_request_result::operator=
-          (tournament_request_result *this,tournament_request_result *param_1)
+          (tournament_request_result *this,tournament_request_result *__that)
 
 {
   int *piVar1;
@@ -2702,19 +2701,19 @@ xbox::services::tournaments::tournament_request_result::operator=
   longlong lVar4;
   longlong *plVar5;
   undefined8 uVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   forward_iterator_tag local_res8;
   
-  lVar4 = *(longlong *)&(param_1->m_userContext).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_userContext).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_userContext).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_userContext).field_0x8;
   }
-  *(undefined8 *)&this->m_userContext = *(undefined8 *)&param_1->m_userContext;
+  *(undefined8 *)&this->m_userContext = *(undefined8 *)&__that->m_userContext;
   plVar5 = *(longlong **)&(this->m_userContext).field_0x8;
   *(undefined8 *)&(this->m_userContext).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -2735,17 +2734,17 @@ xbox::services::tournaments::tournament_request_result::operator=
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_xboxLiveContextSettings).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_xboxLiveContextSettings).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_xboxLiveContextSettings).field_0x8;
   }
   *(undefined8 *)&this->m_xboxLiveContextSettings =
-       *(undefined8 *)&param_1->m_xboxLiveContextSettings;
+       *(undefined8 *)&__that->m_xboxLiveContextSettings;
   plVar5 = *(longlong **)&(this->m_xboxLiveContextSettings).field_0x8;
   *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -2766,16 +2765,16 @@ xbox::services::tournaments::tournament_request_result::operator=
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_appConfig).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_appConfig).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_appConfig).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_appConfig).field_0x8;
   }
-  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&param_1->m_appConfig;
+  *(undefined8 *)&this->m_appConfig = *(undefined8 *)&__that->m_appConfig;
   plVar5 = *(longlong **)&(this->m_appConfig).field_0x8;
   *(undefined8 *)&(this->m_appConfig).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -2796,17 +2795,17 @@ xbox::services::tournaments::tournament_request_result::operator=
       }
     }
   }
-  lVar4 = *(longlong *)&(param_1->m_realTimeActivityService).field_0x8;
+  lVar4 = *(longlong *)&(__that->m_realTimeActivityService).field_0x8;
   uVar6 = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&(param_1->m_realTimeActivityService).field_0x8;
+    uVar6 = *(undefined8 *)&(__that->m_realTimeActivityService).field_0x8;
   }
   *(undefined8 *)&this->m_realTimeActivityService =
-       *(undefined8 *)&param_1->m_realTimeActivityService;
+       *(undefined8 *)&__that->m_realTimeActivityService;
   plVar5 = *(longlong **)&(this->m_realTimeActivityService).field_0x8;
   *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = uVar6;
   if (plVar5 != (longlong *)0x0) {
@@ -2827,21 +2826,21 @@ xbox::services::tournaments::tournament_request_result::operator=
       }
     }
   }
-  if (&this->m_items != &param_1->m_items) {
+  if (&this->m_items != &__that->m_items) {
     std::
     vector<xbox::services::tournaments::tournament,std::allocator<xbox::services::tournaments::tournament>_>
     ::_Assign_range<xbox::services::tournaments::tournament_*>
-              (&this->m_items,*(tournament **)&param_1->m_items,
-               *(tournament **)&(param_1->m_items).field_0x8,local_res8);
+              (&this->m_items,*(tournament **)&__that->m_items,
+               *(tournament **)&(__that->m_items).field_0x8,local_res8);
   }
-  pbVar7 = &param_1->m_nextLinkUrl;
-  if (&this->m_nextLinkUrl != pbVar7) {
-    if (7 < *(ulonglong *)&(param_1->m_nextLinkUrl).field_0x18) {
-      pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar7;
+  _Ptr = &__that->m_nextLinkUrl;
+  if (&this->m_nextLinkUrl != _Ptr) {
+    if (7 < *(ulonglong *)&(__that->m_nextLinkUrl).field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_nextLinkUrl,(wchar_t *)pbVar7,
-               *(ulong64 *)&(param_1->m_nextLinkUrl).field_0x10);
+              (&this->m_nextLinkUrl,(wchar_t *)_Ptr,*(ulong64 *)&(__that->m_nextLinkUrl).field_0x10)
+    ;
   }
   return this;
 }

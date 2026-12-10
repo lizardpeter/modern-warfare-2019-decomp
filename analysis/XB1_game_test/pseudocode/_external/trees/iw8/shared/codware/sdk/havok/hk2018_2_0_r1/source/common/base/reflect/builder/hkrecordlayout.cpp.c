@@ -2,7 +2,7 @@
 
 // 142BDB080  getUsedSizeOf  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:22)
 
-int __cdecl `anonymous_namespace'::getUsedSizeOf(Type *param_1,int param_2)
+int __cdecl `anonymous_namespace'::getUsedSizeOf(Type *type,int sizeofPointer)
 
 {
   short *psVar1;
@@ -17,38 +17,37 @@ int __cdecl `anonymous_namespace'::getUsedSizeOf(Type *param_1,int param_2)
   Decl local_res8;
   
   while( true ) {
-    if (param_1 == (Type *)0x0) {
+    if (type == (Type *)0x0) {
       return 0;
     }
-    if ((((((uint)param_1->m_optional >> 0x1a & 1) != 0) &&
-         (puVar6 = hkReflect::Type::addressLocalUnchecked(param_1,DECLS), puVar6 != (ulong64 *)0x0))
-        && (psVar1 = (short *)*puVar6, psVar1 != (short *)0x0)) && (*psVar1 != 0)) break;
-    if (((((uint)param_1->m_optional >> 0x11 & 1) != 0) &&
-        (puVar6 = hkReflect::Type::addressLocalUnchecked(param_1,INTERFACES),
-        puVar6 != (ulong64 *)0x0)) &&
-       (((int *)*puVar6 != (int *)0x0 && (iVar5 = *(int *)*puVar6, iVar5 != 0)))) {
-      if (param_1->m_parent == (Type *)0x0) {
+    if ((((((uint)type->m_optional >> 0x1a & 1) != 0) &&
+         (puVar6 = hkReflect::Type::addressLocalUnchecked(type,DECLS), puVar6 != (ulong64 *)0x0)) &&
+        (psVar1 = (short *)*puVar6, psVar1 != (short *)0x0)) && (*psVar1 != 0)) break;
+    if (((((uint)type->m_optional >> 0x11 & 1) != 0) &&
+        (puVar6 = hkReflect::Type::addressLocalUnchecked(type,INTERFACES), puVar6 != (ulong64 *)0x0)
+        ) && (((int *)*puVar6 != (int *)0x0 && (iVar5 = *(int *)*puVar6, iVar5 != 0)))) {
+      if (type->m_parent == (Type *)0x0) {
         iVar3 = 0;
       }
       else {
-        iVar3 = getUsedSizeOf(param_1->m_parent,param_2);
+        iVar3 = getUsedSizeOf(type->m_parent,sizeofPointer);
       }
-      uVar7 = iVar3 + -1 + param_2 & -param_2;
-      hVar2 = hkReflect::Type::getTypeFlags(param_1);
-      uVar4 = uVar7 + param_2;
+      uVar7 = iVar3 + -1 + sizeofPointer & -sizeofPointer;
+      hVar2 = hkReflect::Type::getTypeFlags(type);
+      uVar4 = uVar7 + sizeofPointer;
       if ((*(uint *)CONCAT44(extraout_var_00,hVar2.m_storage) >> 7 & 1) == 0) {
         uVar4 = uVar7;
       }
-      return uVar4 + iVar5 * param_2;
+      return uVar4 + iVar5 * sizeofPointer;
     }
-    hVar2 = hkReflect::Type::getTypeFlags(param_1);
-    param_1 = param_1->m_parent;
+    hVar2 = hkReflect::Type::getTypeFlags(type);
+    type = type->m_parent;
     if ((*(uint *)CONCAT44(extraout_var,hVar2.m_storage) >> 7 & 1) != 0) {
-      if (param_1 != (Type *)0x0) {
-        iVar5 = getUsedSizeOf(param_1,param_2);
-        return (iVar5 + -1 + param_2 & -param_2) + param_2;
+      if (type != (Type *)0x0) {
+        iVar5 = getUsedSizeOf(type,sizeofPointer);
+        return (iVar5 + -1 + sizeofPointer & -sizeofPointer) + sizeofPointer;
       }
-      return (param_2 - 1U & -param_2) + param_2;
+      return (sizeofPointer - 1U & -sizeofPointer) + sizeofPointer;
     }
   }
   hkReflect::Decl::Decl(&local_res8,*(Type **)(psVar1 + (longlong)(*psVar1 + -1) * 4 + 4));
@@ -71,7 +70,7 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 // 142BDAE20  computeEffectiveAlignment  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:63)
 
-int __cdecl `anonymous_namespace'::computeEffectiveAlignment(Type *param_1,int param_2,int param_3)
+int __cdecl `anonymous_namespace'::computeEffectiveAlignment(Type *type,int curAlign,int sizeOfReal)
 
 {
   uint uVar1;
@@ -79,8 +78,8 @@ int __cdecl `anonymous_namespace'::computeEffectiveAlignment(Type *param_1,int p
   ulong64 *puVar3;
   SizeAlign local_res8;
   
-  if (((uint)param_1->m_optional >> 0x17 & 1) != 0) {
-    puVar3 = hkReflect::Type::addressLocalUnchecked(param_1,SIZE_ALIGN);
+  if (((uint)type->m_optional >> 0x17 & 1) != 0) {
+    puVar3 = hkReflect::Type::addressLocalUnchecked(type,SIZE_ALIGN);
     if (puVar3 != (ulong64 *)0x0) {
       uVar1 = (uint)*puVar3;
       goto LAB_142bdae4e;
@@ -90,17 +89,17 @@ int __cdecl `anonymous_namespace'::computeEffectiveAlignment(Type *param_1,int p
 LAB_142bdae4e:
   local_res8._4_4_ = 0;
   local_res8._0_4_ = uVar1;
-  iVar2 = hkReflect::Detail::SizeAlign::retargetAlignment(&local_res8,param_3);
-  if (param_2 < iVar2) {
-    param_2 = iVar2;
+  iVar2 = hkReflect::Detail::SizeAlign::retargetAlignment(&local_res8,sizeOfReal);
+  if (curAlign < iVar2) {
+    curAlign = iVar2;
   }
-  return param_2;
+  return curAlign;
 }
 
 
 // 142BDAE90  computeMaxExplicitClassAlign  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:76)
 
-int __cdecl `anonymous_namespace'::computeMaxExplicitClassAlign(Type *param_1,int param_2)
+int __cdecl `anonymous_namespace'::computeMaxExplicitClassAlign(Type *type,int sizeOfReal)
 
 {
   ulonglong uVar1;
@@ -109,17 +108,17 @@ int __cdecl `anonymous_namespace'::computeMaxExplicitClassAlign(Type *param_1,in
   int iVar4;
   
   iVar4 = 0;
-  if (param_1 == (Type *)0x0) {
+  if (type == (Type *)0x0) {
     return 0;
   }
   do {
-    if (((((uint)param_1->m_optional >> 0x17 & 1) != 0) &&
-        (puVar2 = hkReflect::Type::addressLocalUnchecked(param_1,SIZE_ALIGN),
-        puVar2 != (ulong64 *)0x0)) && (uVar1 = *puVar2, uVar1 != 0)) {
+    if (((((uint)type->m_optional >> 0x17 & 1) != 0) &&
+        (puVar2 = hkReflect::Type::addressLocalUnchecked(type,SIZE_ALIGN), puVar2 != (ulong64 *)0x0)
+        ) && (uVar1 = *puVar2, uVar1 != 0)) {
       iVar3 = 0;
       if ((uVar1 & 0xf0000000) != 0) {
         if ((uVar1 & 0xf0000000) == 0xf0000000) {
-          iVar3 = param_2 * 4;
+          iVar3 = sizeOfReal * 4;
         }
         else {
           iVar3 = 1 << ((byte)(uVar1 >> 0x1c) & 0xf);
@@ -129,30 +128,29 @@ int __cdecl `anonymous_namespace'::computeMaxExplicitClassAlign(Type *param_1,in
         iVar4 = iVar3;
       }
     }
-  } while (((param_1->m_optional & 1) == 0) && (param_1 = param_1->m_parent, param_1 != (Type *)0x0)
-          );
+  } while (((type->m_optional & 1) == 0) && (type = type->m_parent, type != (Type *)0x0));
   return iVar4;
 }
 
 
 // 142BDAF70  computeMaxFieldAlign  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:105)
 
-int __cdecl `anonymous_namespace'::computeMaxFieldAlign(Type *param_1,int param_2,int param_3)
+int __cdecl `anonymous_namespace'::computeMaxFieldAlign(Type *type,int sizeofReal,int sizeofPtr)
 
 {
   undefined1 auVar1 [16];
   Decl *pDVar2;
   bool bVar3;
   DeclFlags DVar4;
-  uint uVar5;
-  hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar6;
+  uint curAlign;
+  hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar5;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
   Decl local_res20;
   DeclIterAll local_38;
   
-  uVar5 = 1;
-  hkReflect::DeclIterAll::DeclIterAll(&local_38,param_1,(Type *)0x0);
+  curAlign = 1;
+  hkReflect::DeclIterAll::DeclIterAll(&local_38,type,(Type *)0x0);
   while ((pDVar2 = local_38.m_declCur + 1, local_38.m_declCur + 1 < local_38.m_declEnd ||
          (bVar3 = hkReflect::DeclIterAll::advance2(&local_38), pDVar2 = local_38.m_declCur, bVar3)))
   {
@@ -160,18 +158,18 @@ int __cdecl `anonymous_namespace'::computeMaxFieldAlign(Type *param_1,int param_
     DVar4 = hkReflect::Decl::getFlags(local_38.m_declCur);
     if ((*(byte *)CONCAT44(extraout_var,DVar4) & 0x20) != 0) {
       hkReflect::Decl::Decl(&local_res20,((local_38.m_declCur)->m_type).m_type);
-      uVar5 = computeEffectiveAlignment((Type *)local_res20.m_type.m_type,uVar5,param_2);
+      curAlign = computeEffectiveAlignment((Type *)local_res20.m_type.m_type,curAlign,sizeofReal);
     }
   }
   while( true ) {
-    if (param_1 == (Type *)0x0) {
-      return uVar5;
+    if (type == (Type *)0x0) {
+      return curAlign;
     }
-    hVar6 = hkReflect::Type::getTypeFlags(param_1);
-    if ((*(uint *)CONCAT44(extraout_var_00,hVar6.m_storage) >> 7 & 1) != 0) break;
-    param_1 = param_1->m_parent;
+    hVar5 = hkReflect::Type::getTypeFlags(type);
+    if ((*(uint *)CONCAT44(extraout_var_00,hVar5.m_storage) >> 7 & 1) != 0) break;
+    type = type->m_parent;
   }
-  auVar1 = vpmaxsd_avx(ZEXT416(uVar5),ZEXT416((uint)param_3));
+  auVar1 = vpmaxsd_avx(ZEXT416(curAlign),ZEXT416((uint)sizeofPtr));
   return auVar1._0_4_;
 }
 
@@ -181,7 +179,7 @@ int __cdecl `anonymous_namespace'::computeMaxFieldAlign(Type *param_1,int param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl `anonymous_namespace'::recomputeFromDecls(Type *param_1,Options *param_2)
+void __cdecl `anonymous_namespace'::recomputeFromDecls(Type *type,Options *options)
 
 {
   ushort uVar1;
@@ -217,30 +215,30 @@ void __cdecl `anonymous_namespace'::recomputeFromDecls(Type *param_1,Options *pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_2a8;
-  this = param_1->m_parent;
+  this = type->m_parent;
   uVar14 = 0;
   local_288 = 0;
   uVar7 = 1;
-  local_270 = param_1;
+  local_270 = type;
   if (this != (Type *)0x0) {
     uVar6 = hkReflect::Type::getSizeOf(this);
     uVar14 = (ulonglong)uVar6;
     uVar7 = hkReflect::Type::getAlignOf(this);
-    if ((param_2->m_emptyBaseClassOptimization == false) || (uVar6 != 1)) {
+    if ((options->m_emptyBaseClassOptimization == false) || (uVar6 != 1)) {
       if (uVar6 != 0) {
 LAB_142bdb5e2:
-        if (param_2->m_reuseParentPadding == false) {
-          if (((param_2->m_reuseClassAlignPadding != false) &&
-              (uVar6 = computeMaxExplicitClassAlign(this,param_2->m_sizeofReal), uVar7 == uVar6)) &&
-             ((uVar8 = computeMaxFieldAlign(this,param_2->m_sizeofReal,param_2->m_pointerSize),
+        if (options->m_reuseParentPadding == false) {
+          if (((options->m_reuseClassAlignPadding != false) &&
+              (uVar6 = computeMaxExplicitClassAlign(this,options->m_sizeofReal), uVar7 == uVar6)) &&
+             ((uVar8 = computeMaxFieldAlign(this,options->m_sizeofReal,options->m_pointerSize),
               (int)uVar8 < (int)uVar6 &&
-              (local_288 = uVar6, uVar6 = getUsedSizeOf(this,param_2->m_pointerSize), uVar7 = uVar8,
+              (local_288 = uVar6, uVar6 = getUsedSizeOf(this,options->m_pointerSize), uVar7 = uVar8,
               (int)uVar6 < (int)uVar14)))) {
             uVar14 = (ulonglong)uVar6;
           }
         }
         else {
-          uVar6 = getUsedSizeOf(this,param_2->m_pointerSize);
+          uVar6 = getUsedSizeOf(this,options->m_pointerSize);
           if ((int)uVar6 < (int)uVar14) {
             uVar14 = (ulonglong)uVar6;
           }
@@ -263,10 +261,10 @@ LAB_142bdb5e2:
     }
   }
   iVar12 = (int)uVar14;
-  uVar7 = computeEffectiveAlignment(param_1,uVar7,param_2->m_sizeofReal);
-  hVar9 = hkReflect::Type::getTypeFlags(param_1);
+  uVar7 = computeEffectiveAlignment(type,uVar7,options->m_sizeofReal);
+  hVar9 = hkReflect::Type::getTypeFlags(type);
   if ((*(uint *)CONCAT44(extraout_var,hVar9.m_storage) >> 7 & 1) != 0) {
-    uVar6 = param_2->m_pointerSize;
+    uVar6 = options->m_pointerSize;
     if ((int)uVar7 < (int)uVar6) {
       uVar7 = uVar6;
     }
@@ -275,9 +273,9 @@ LAB_142bdb5e2:
     }
     uVar14 = (ulonglong)(iVar12 + uVar6);
   }
-  if (((((uint)param_1->m_optional >> 0x11 & 1) != 0) &&
-      (puVar11 = hkReflect::Type::addressLocalUnchecked(param_1,INTERFACES),
-      puVar11 != (ulong64 *)0x0)) && (plVar2 = (longlong *)*puVar11, plVar2 != (longlong *)0x0)) {
+  if (((((uint)type->m_optional >> 0x11 & 1) != 0) &&
+      (puVar11 = hkReflect::Type::addressLocalUnchecked(type,INTERFACES), puVar11 != (ulong64 *)0x0)
+      ) && (plVar2 = (longlong *)*puVar11, plVar2 != (longlong *)0x0)) {
     plVar18 = plVar2 + 1;
     iVar12 = (int)((*plVar2 << 4) >> 4);
     lVar15 = (longlong)iVar12;
@@ -297,13 +295,13 @@ LAB_142bdb5e2:
         plVar18[1] = (longlong)iVar13;
         plVar18 = plVar18 + 2;
         lVar15 = lVar15 + -1;
-        param_1 = local_270;
+        type = local_270;
       } while (lVar15 != 0);
     }
   }
   psVar16 = (short *)0x0;
   uVar6 = (uint)uVar14;
-  puVar11 = hkReflect::Type::addressDecorator(param_1,DECLS);
+  puVar11 = hkReflect::Type::addressDecorator(type,DECLS);
   if (puVar11 != (ulong64 *)0x0) {
     psVar16 = (short *)*puVar11;
   }
@@ -313,9 +311,9 @@ LAB_142bdb5e2:
   for (; psVar19 != psVar16; psVar19 = psVar19 + 4) {
     hkReflect::Decl::Decl(&local_280,*(Type **)psVar19);
     this_00.m_type.m_type = local_280.m_type.m_type;
-    hkReflect::RecordLayout::recompute((Type *)local_280.m_type.m_type,param_2);
+    hkReflect::RecordLayout::recompute((Type *)local_280.m_type.m_type,options);
     iVar12 = hkReflect::Type::getAlignOf((Type *)this_00.m_type.m_type);
-    uVar6 = computeEffectiveAlignment((Type *)this_00.m_type.m_type,iVar12,param_2->m_sizeofReal);
+    uVar6 = computeEffectiveAlignment((Type *)this_00.m_type.m_type,iVar12,options->m_sizeofReal);
     if (uVar6 != 0) {
       bVar3 = (int)uVar7 < (int)uVar6;
       uVar7 = uVar8;
@@ -337,7 +335,7 @@ LAB_142bdb5e2:
     uVar6 = (int)uVar14 + iVar12;
     uVar14 = (ulonglong)uVar6;
   }
-  auVar5 = vpmaxsd_avx(ZEXT416(uVar6),ZEXT416((uint)param_2->m_minimumRecordSize));
+  auVar5 = vpmaxsd_avx(ZEXT416(uVar6),ZEXT416((uint)options->m_minimumRecordSize));
   uVar6 = auVar5._0_4_;
   auVar5 = vpmaxsd_avx(ZEXT416(local_288),ZEXT416(uVar7));
   iVar12 = auVar5._0_4_;
@@ -367,7 +365,7 @@ LAB_142bdb5e2:
 
 // 142BDBB30  visit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:312)
 
-void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,Type *param_1)
+void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,Type *t)
 
 {
   return;
@@ -376,7 +374,7 @@ void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,Type *param
 
 // 142BDBA10  visit  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:317)
 
-void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,ArrayType *param_1)
+void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,ArrayType *type)
 
 {
   ushort uVar1;
@@ -384,24 +382,24 @@ void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,ArrayType *
   ulonglong uVar3;
   ulonglong uVar4;
   Type *pTVar5;
-  Type *this_00;
+  Type *typeIn;
   Type *pTVar6;
   ulonglong uVar7;
   
-  puVar2 = hkReflect::Type::addressDecorator((Type *)param_1,FORMAT);
+  puVar2 = hkReflect::Type::addressDecorator((Type *)type,FORMAT);
   pTVar6 = (Type *)0x0;
   pTVar5 = pTVar6;
   if (puVar2 != (ulong64 *)0x0) {
     pTVar5 = (Type *)*puVar2;
   }
   if (0 < (int)((ulonglong)pTVar5 >> 8)) {
-    puVar2 = hkReflect::Type::addressDecorator((Type *)param_1,SUBTYPE);
-    this_00 = pTVar6;
+    puVar2 = hkReflect::Type::addressDecorator((Type *)type,SUBTYPE);
+    typeIn = pTVar6;
     if (puVar2 != (ulong64 *)0x0) {
-      this_00 = (Type *)*puVar2;
+      typeIn = (Type *)*puVar2;
     }
-    hkReflect::RecordLayout::recompute(this_00,&this->m_options);
-    puVar2 = hkReflect::Type::addressDecorator(this_00,SIZE_ALIGN);
+    hkReflect::RecordLayout::recompute(typeIn,&this->m_options);
+    puVar2 = hkReflect::Type::addressDecorator(typeIn,SIZE_ALIGN);
     if (puVar2 != (ulong64 *)0x0) {
       pTVar6 = (Type *)*puVar2;
     }
@@ -412,7 +410,7 @@ void __thiscall _anon_7D736D90::SizeVisitor::visit(SizeVisitor *this,ArrayType *
     if (uVar7 <= uVar3) {
       uVar4 = uVar3;
     }
-    puVar2 = hkReflect::Type::accessLocal((Type *)param_1,SIZE_ALIGN);
+    puVar2 = hkReflect::Type::accessLocal((Type *)type,SIZE_ALIGN);
     *puVar2 = (ulonglong)(ushort)((ushort)uVar4 ^ uVar1) ^ (uVar7 | (ulonglong)pTVar6 & 0xffff0000);
   }
   return;
@@ -453,7 +451,7 @@ UnaryVisitorBase<`anonymous_namespace'::SizeVisitor,hkReflect::Detail::VisitType
 
 // 142BDB260  recompute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:343)
 
-void __cdecl hkReflect::RecordLayout::recompute(Type *param_1,Options *param_2)
+void __cdecl hkReflect::RecordLayout::recompute(Type *typeIn,Options *options)
 
 {
   short sVar1;
@@ -470,7 +468,7 @@ void __cdecl hkReflect::RecordLayout::recompute(Type *param_1,Options *param_2)
   undefined8 local_28;
   undefined8 uStack_20;
   
-  puVar3 = Type::addressGlobal(param_1,FORMAT);
+  puVar3 = Type::addressGlobal(typeIn,FORMAT);
   pTVar9 = (Type *)0x0;
   uVar8 = 0;
   uVar7 = 0;
@@ -480,63 +478,63 @@ void __cdecl hkReflect::RecordLayout::recompute(Type *param_1,Options *param_2)
   }
   pTVar4 = pTVar9;
   if ((bVar6 & 0xf) == 1) {
-    pTVar4 = param_1;
+    pTVar4 = typeIn;
   }
   if (pTVar4 == (Type *)0x0) {
-    puVar3 = Type::addressGlobal(param_1,FORMAT);
+    puVar3 = Type::addressGlobal(typeIn,FORMAT);
     if (puVar3 != (ulong64 *)0x0) {
       uVar7 = (uint)*puVar3;
     }
     pTVar4 = pTVar9;
     if ((uVar7 & 0xf) == 0) {
-      pTVar4 = param_1;
+      pTVar4 = typeIn;
     }
     if (pTVar4 == (Type *)0x0) {
-      uVar5 = param_1->m_optional;
+      uVar5 = typeIn->m_optional;
       while ((uVar5 >> 0x17 & 1) == 0) {
-        param_1 = param_1->m_parent;
-        uVar5 = param_1->m_optional;
+        typeIn = typeIn->m_parent;
+        uVar5 = typeIn->m_optional;
       }
       if (((uVar5 >> 0x17 & 1) == 0) ||
-         (puVar3 = Type::addressLocalUnchecked(param_1,SIZE_ALIGN), puVar3 == (ulong64 *)0x0)) {
+         (puVar3 = Type::addressLocalUnchecked(typeIn,SIZE_ALIGN), puVar3 == (ulong64 *)0x0)) {
         sVar1 = 0;
       }
       else {
         sVar1 = (short)*puVar3;
       }
       if (sVar1 == 0) {
-        if (param_1->m_parent != (Type *)0x0) {
-          recompute(param_1->m_parent,param_2);
+        if (typeIn->m_parent != (Type *)0x0) {
+          recompute(typeIn->m_parent,options);
         }
-        if ((((param_1->m_optional & 1) != 0) &&
-            (puVar3 = Type::addressLocalUnchecked(param_1,FORMAT), puVar3 != (ulong64 *)0x0)) &&
+        if ((((typeIn->m_optional & 1) != 0) &&
+            (puVar3 = Type::addressLocalUnchecked(typeIn,FORMAT), puVar3 != (ulong64 *)0x0)) &&
            (*puVar3 != 0)) {
-          if (((((uint)param_1->m_optional >> 0x1a & 1) != 0) &&
-              (puVar3 = Type::addressLocalUnchecked(param_1,DECLS), puVar3 != (ulong64 *)0x0)) &&
+          if (((((uint)typeIn->m_optional >> 0x1a & 1) != 0) &&
+              (puVar3 = Type::addressLocalUnchecked(typeIn,DECLS), puVar3 != (ulong64 *)0x0)) &&
              (*puVar3 != 0)) {
-            `anonymous_namespace'::recomputeFromDecls(param_1,param_2);
+            `anonymous_namespace'::recomputeFromDecls(typeIn,options);
             return;
           }
-          local_28._0_4_ = param_2->m_pointerSize;
-          local_28._4_4_ = param_2->m_sizeofReal;
-          uStack_20._0_1_ = param_2->m_reuseParentPadding;
-          uStack_20._1_1_ = param_2->m_reuseClassAlignPadding;
-          uStack_20._2_1_ = param_2->m_emptyBaseClassOptimization;
-          uStack_20._3_1_ = param_2->field_0xb;
-          uStack_20._4_4_ = param_2->m_minimumRecordSize;
-          puVar3 = Type::addressGlobal(param_1,FORMAT);
+          local_28._0_4_ = options->m_pointerSize;
+          local_28._4_4_ = options->m_sizeofReal;
+          uStack_20._0_1_ = options->m_reuseParentPadding;
+          uStack_20._1_1_ = options->m_reuseClassAlignPadding;
+          uStack_20._2_1_ = options->m_emptyBaseClassOptimization;
+          uStack_20._3_1_ = options->field_0xb;
+          uStack_20._4_4_ = options->m_minimumRecordSize;
+          puVar3 = Type::addressGlobal(typeIn,FORMAT);
           if (puVar3 != (ulong64 *)0x0) {
             uVar8 = (uint)*puVar3;
           }
-          (*(code *)(&DAT_1564aee20)[uVar8 & 0xf])(&local_28,param_1);
+          (*(code *)(&DAT_1564aee20)[uVar8 & 0xf])(&local_28,typeIn);
           return;
         }
-        puVar3 = Type::addressDecorator(param_1->m_parent,SIZE_ALIGN);
+        puVar3 = Type::addressDecorator(typeIn->m_parent,SIZE_ALIGN);
         if (puVar3 != (ulong64 *)0x0) {
           uVar8 = (uint)*puVar3;
         }
-        if ((((uint)param_1->m_optional >> 0x17 & 1) != 0) &&
-           (puVar3 = Type::addressLocalUnchecked(param_1,SIZE_ALIGN), puVar3 != (ulong64 *)0x0)) {
+        if ((((uint)typeIn->m_optional >> 0x17 & 1) != 0) &&
+           (puVar3 = Type::addressLocalUnchecked(typeIn,SIZE_ALIGN), puVar3 != (ulong64 *)0x0)) {
           pTVar9 = (Type *)*puVar3;
         }
         uVar5 = ((ulonglong)pTVar9 & 0xf0000000) >> 0x1c;
@@ -544,12 +542,12 @@ void __cdecl hkReflect::RecordLayout::recompute(Type *param_1,Options *param_2)
           uVar5 = (ulonglong)(uVar8 >> 0x1c);
         }
         local_res8 = (SizeAlign)(uVar5 << 0x1c | (ulonglong)(uVar8 & 0xfffffff));
-        iVar2 = Detail::SizeAlign::retargetAlignment(&local_res8,param_2->m_sizeofReal);
+        iVar2 = Detail::SizeAlign::retargetAlignment(&local_res8,options->m_sizeofReal);
         SVar10 = (SizeAlign)
                  ((ulonglong)((iVar2 << 0x10 ^ local_res8._0_4_) & 0xfff0000) ^
                  (ulonglong)local_res8);
         local_res8 = SVar10;
-        puVar3 = Type::accessLocal(param_1,SIZE_ALIGN);
+        puVar3 = Type::accessLocal(typeIn,SIZE_ALIGN);
         *puVar3 = (ulonglong)SVar10 & 0xffffffff;
       }
     }
@@ -590,7 +588,7 @@ Options * __thiscall hkReflect::RecordLayout::Options::setNative(Options *this)
 
 // 142BDB9A0  recomputeNative  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/builder/hkrecordlayout.cpp:461)
 
-void __cdecl hkReflect::RecordLayout::recomputeNative(Type *param_1)
+void __cdecl hkReflect::RecordLayout::recomputeNative(Type *typeInOut)
 
 {
   Options *pOVar1;
@@ -598,7 +596,7 @@ void __cdecl hkReflect::RecordLayout::recomputeNative(Type *param_1)
   
   pOVar1 = Options::Options(&local_18);
   pOVar1 = Options::setNative(pOVar1);
-  recompute(param_1,pOVar1);
+  recompute(typeInOut,pOVar1);
   return;
 }
 

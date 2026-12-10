@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl InGameStore_GetErrorName(InGameStoreError param_1)
+char * __cdecl InGameStore_GetErrorName(InGameStoreError error)
 
 {
   char *local_178 [4];
@@ -94,19 +94,19 @@ char * __cdecl InGameStore_GetErrorName(InGameStoreError param_1)
   local_38 = "INGAMESTORE_ERROR_PC_WEGAME_GET_PRODUCTS";
   local_30 = "INGAMESTORE_ERROR_PC_WEGAME_DISPLAY_PURCHASE_DIALOG";
   local_28 = "INGAMESTORE_ERROR_PC_WEGAME_RECONCILIATION";
-  return local_178[(int)param_1];
+  return local_178[(int)error];
 }
 
 
 // 1438390A0  InGameStore_Print  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:92)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-void __cdecl InGameStore_Print(InGameStorePrintType param_1,char *param_2,char *param_3)
+void __cdecl InGameStore_Print(InGameStorePrintType type,char *fmt,char *vargs)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001438390b6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,param_1,param_2,param_3);
+  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,type,fmt,vargs);
   return;
 }
 
@@ -114,12 +114,12 @@ void __cdecl InGameStore_Print(InGameStorePrintType param_1,char *param_2,char *
 // 143839110  InGameStore_PrintInfo  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:99)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-void __cdecl InGameStore_PrintInfo(char *param_1)
+void __cdecl InGameStore_PrintInfo(char *fmt)
 
 {
   undefined1 local_res10 [24];
   
-  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,0,param_1,local_res10);
+  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,0,fmt,local_res10);
   return;
 }
 
@@ -127,12 +127,12 @@ void __cdecl InGameStore_PrintInfo(char *param_1)
 // 143839270  InGameStore_PrintWarning  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:109)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-void __cdecl InGameStore_PrintWarning(char *param_1)
+void __cdecl InGameStore_PrintWarning(char *fmt)
 
 {
   undefined1 local_res10 [24];
   
-  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,1,param_1,local_res10);
+  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,1,fmt,local_res10);
   return;
 }
 
@@ -140,25 +140,25 @@ void __cdecl InGameStore_PrintWarning(char *param_1)
 // 1438390C0  InGameStore_PrintError  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:119)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-void __cdecl InGameStore_PrintError(char *param_1)
+void __cdecl InGameStore_PrintError(char *fmt)
 
 {
   undefined1 local_res10 [24];
   
-  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,2,param_1,local_res10);
+  (**(code **)((longlong)*s_hooks + 0x18))(s_hooks,2,fmt,local_res10);
   return;
 }
 
 
 // 143839160  InGameStore_PrintProducts  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:128)
 
-void __cdecl InGameStore_PrintProducts(int param_1)
+void __cdecl InGameStore_PrintProducts(int controllerIndex)
 
 {
   InGameStoreCatalog *pIVar1;
   int iVar2;
   
-  pIVar1 = InGameStore_GetCatalog(param_1);
+  pIVar1 = InGameStore_GetCatalog(controllerIndex);
   if ((pIVar1 != (InGameStoreCatalog *)0x0) && (iVar2 = 0, 0 < pIVar1->productCount)) {
     do {
       InGameStore_PrintInfo("Controller %d: %17s %s %s %d %s\n");
@@ -196,7 +196,7 @@ void __thiscall stdext::bad_alloc::~bad_alloc(bad_alloc *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_ErrorVA(int param_1,InGameStoreError param_2,char *param_3,char *param_4)
+bool __cdecl InGameStore_ErrorVA(int controllerIndex,InGameStoreError error,char *fmt,char *args)
 
 {
   InGameStoreUserContext *pIVar1;
@@ -205,17 +205,17 @@ bool __cdecl InGameStore_ErrorVA(int param_1,InGameStoreError param_2,char *para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  Com_vsprintf_truncate(local_138,0x100,0x100,param_3,param_4);
-  InGameStore_GetErrorName(param_2);
+  Com_vsprintf_truncate(local_138,0x100,0x100,fmt,args);
+  InGameStore_GetErrorName(error);
   InGameStore_PrintInfo("Controller %d: ERROR - %s \'%s\'\n");
-  if (-1 < param_1) {
-    pIVar1 = InGameStore_GetUserContext(param_1);
+  if (-1 < controllerIndex) {
+    pIVar1 = InGameStore_GetUserContext(controllerIndex);
     if ((pIVar1 != (InGameStoreUserContext *)0x0) && (pIVar1->error == INGAMESTORE_ERROR_NONE)) {
-      pIVar1->error = param_2;
-      Com_vsprintf_truncate(pIVar1->errorMessage,0x100,0x100,param_3,param_4);
+      pIVar1->error = error;
+      Com_vsprintf_truncate(pIVar1->errorMessage,0x100,0x100,fmt,args);
     }
   }
-  (**(code **)((longlong)*s_hooks + 0x30))(s_hooks,param_1,param_2,local_138);
+  (**(code **)((longlong)*s_hooks + 0x30))(s_hooks,controllerIndex,error,local_138);
   return false;
 }
 
@@ -236,7 +236,7 @@ void __thiscall stdext::bad_alloc::_Doraise(bad_alloc *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_Error(int param_1,InGameStoreError param_2,char *param_3)
+bool __cdecl InGameStore_Error(int controllerIndex,InGameStoreError error,char *fmt)
 
 {
   InGameStoreUserContext *pIVar1;
@@ -246,29 +246,29 @@ bool __cdecl InGameStore_Error(int param_1,InGameStoreError param_2,char *param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  Com_vsprintf_truncate(local_138,0x100,0x100,param_3,local_res20);
-  InGameStore_GetErrorName(param_2);
+  Com_vsprintf_truncate(local_138,0x100,0x100,fmt,local_res20);
+  InGameStore_GetErrorName(error);
   InGameStore_PrintInfo("Controller %d: ERROR - %s \'%s\'\n");
-  if (-1 < param_1) {
-    pIVar1 = InGameStore_GetUserContext(param_1);
+  if (-1 < controllerIndex) {
+    pIVar1 = InGameStore_GetUserContext(controllerIndex);
     if ((pIVar1 != (InGameStoreUserContext *)0x0) && (pIVar1->error == INGAMESTORE_ERROR_NONE)) {
-      pIVar1->error = param_2;
-      Com_vsprintf_truncate(pIVar1->errorMessage,0x100,0x100,param_3,local_res20);
+      pIVar1->error = error;
+      Com_vsprintf_truncate(pIVar1->errorMessage,0x100,0x100,fmt,local_res20);
     }
   }
-  (**(code **)((longlong)*s_hooks + 0x30))(s_hooks,param_1,param_2,local_138);
+  (**(code **)((longlong)*s_hooks + 0x30))(s_hooks,controllerIndex,error,local_138);
   return false;
 }
 
 
 // 143837FA0  InGameStore_ClearError  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:206)
 
-void __cdecl InGameStore_ClearError(int param_1)
+void __cdecl InGameStore_ClearError(int controllerIndex)
 
 {
   InGameStoreUserContext *pIVar1;
   
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 != (InGameStoreUserContext *)0x0) {
     pIVar1->error = INGAMESTORE_ERROR_NONE;
     pIVar1->errorMessage[0] = '\0';
@@ -279,38 +279,38 @@ void __cdecl InGameStore_ClearError(int param_1)
 
 // 143836D10  get_abi<winrt::Windows::Foundation::IUnknown>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:216)
 
-IUnknown * __cdecl winrt::get_abi<winrt::Windows::Foundation::IUnknown>(IUnknown *param_1)
+IUnknown * __cdecl winrt::get_abi<winrt::Windows::Foundation::IUnknown>(IUnknown *object)
 
 {
-  return param_1->m_ptr;
+  return object->m_ptr;
 }
 
 
 // 143836D20  get_abi<winrt::hstring_view>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:216)
 
-HSTRING__ * __cdecl winrt::get_abi<winrt::hstring_view>(hstring_view *param_1)
+HSTRING__ * __cdecl winrt::get_abi<winrt::hstring_view>(hstring_view *object)
 
 {
-  return param_1->m_handle;
+  return object->m_handle;
 }
 
 
 // 143838790  InGameStore_GetError  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:219)
 
-InGameStoreError __cdecl InGameStore_GetError(int param_1,char *param_2,int param_3)
+InGameStoreError __cdecl InGameStore_GetError(int controllerIndex,char *message,int messageSize)
 
 {
   InGameStoreUserContext *pIVar1;
   
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 == (InGameStoreUserContext *)0x0) {
-    if (param_2 != (char *)0x0) {
-      *param_2 = '\0';
+    if (message != (char *)0x0) {
+      *message = '\0';
     }
     return INGAMESTORE_ERROR_NONE;
   }
-  if (param_2 != (char *)0x0) {
-    Core_strcpy(param_2,(longlong)param_3,pIVar1->errorMessage);
+  if (message != (char *)0x0) {
+    Core_strcpy(message,(longlong)messageSize,pIVar1->errorMessage);
   }
   return pIVar1->error;
 }
@@ -318,40 +318,39 @@ InGameStoreError __cdecl InGameStore_GetError(int param_1,char *param_2,int para
 
 // 1438370A0  put_abi<winrt::com_ptr<IAgileObject>_>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
-IAgileObject ** __cdecl
-winrt::put_abi<winrt::com_ptr<IAgileObject>_>(com_ptr<IAgileObject> *param_1)
+IAgileObject ** __cdecl winrt::put_abi<winrt::com_ptr<IAgileObject>_>(com_ptr<IAgileObject> *object)
 
 {
-  return &param_1->m_ptr;
+  return &object->m_ptr;
 }
 
 
 // 1438370B0  put_abi<winrt::com_ptr<IRestrictedErrorInfo>_>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 IRestrictedErrorInfo ** __cdecl
-winrt::put_abi<winrt::com_ptr<IRestrictedErrorInfo>_>(com_ptr<IRestrictedErrorInfo> *param_1)
+winrt::put_abi<winrt::com_ptr<IRestrictedErrorInfo>_>(com_ptr<IRestrictedErrorInfo> *object)
 
 {
-  return &param_1->m_ptr;
+  return &object->m_ptr;
 }
 
 
 // 1438370C0  put_abi<winrt::Windows::Xbox::System::IUserStatics>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 IUserStatics ** __cdecl
-winrt::put_abi<winrt::Windows::Xbox::System::IUserStatics>(IUserStatics *param_1)
+winrt::put_abi<winrt::Windows::Xbox::System::IUserStatics>(IUserStatics *object)
 
 {
-  return (IUserStatics **)param_1;
+  return (IUserStatics **)object;
 }
 
 
 // 1438370D0  put_abi<winrt::Windows::Xbox::System::User>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
-IUser ** __cdecl winrt::put_abi<winrt::Windows::Xbox::System::User>(User *param_1)
+IUser ** __cdecl winrt::put_abi<winrt::Windows::Xbox::System::User>(User *object)
 
 {
-  return (IUser **)param_1;
+  return (IUser **)object;
 }
 
 
@@ -361,7 +360,7 @@ IUser ** __cdecl winrt::put_abi<winrt::Windows::Xbox::System::User>(User *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_FenceBegin(int param_1,InGameStoreFence param_2)
+void __cdecl InGameStore_FenceBegin(int controllerIndex,InGameStoreFence fence)
 
 {
   undefined1 auStack_68 [32];
@@ -381,7 +380,7 @@ void __cdecl InGameStore_FenceBegin(int param_1,InGameStoreFence param_2)
   local_28 = "INGAMESTORE_FENCE_PURCHASE_ITEM";
   local_20 = "INGAMESTORE_FENCE_DOWNLOAD_PRODUCT";
   InGameStore_PrintInfo("Controller %d: Fence Begin - %s\n");
-  (**(code **)((longlong)*s_hooks + 0x20))(s_hooks,param_1,param_2);
+  (**(code **)((longlong)*s_hooks + 0x20))(s_hooks,controllerIndex,fence);
   return;
 }
 
@@ -392,11 +391,11 @@ void __cdecl InGameStore_FenceBegin(int param_1,InGameStoreFence param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_FenceEnd(int param_1,InGameStoreFence param_2)
+void __cdecl InGameStore_FenceEnd(int controllerIndex,InGameStoreFence fence)
 
 {
   InGameStoreUserContext *pIVar1;
-  InGameStoreError IVar2;
+  InGameStoreError error;
   undefined1 auStack_f8 [32];
   char *local_d8;
   char *local_c8;
@@ -409,14 +408,14 @@ void __cdecl InGameStore_FenceEnd(int param_1,InGameStoreFence param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_f8;
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 == (InGameStoreUserContext *)0x0) {
     local_98[0] = '\0';
-    IVar2 = INGAMESTORE_ERROR_NONE;
+    error = INGAMESTORE_ERROR_NONE;
   }
   else {
     Core_strcpy(local_98,0x80,pIVar1->errorMessage);
-    IVar2 = pIVar1->error;
+    error = pIVar1->error;
   }
   local_c8 = "INGAMESTORE_FENCE_NONE";
   local_c0 = "INGAMESTORE_FENCE_FETCH_CATALOG";
@@ -424,11 +423,11 @@ void __cdecl InGameStore_FenceEnd(int param_1,InGameStoreFence param_2)
   local_b0 = "INGAMESTORE_FENCE_PURCHASE_PRODUCT";
   local_a8 = "INGAMESTORE_FENCE_PURCHASE_ITEM";
   local_a0 = "INGAMESTORE_FENCE_DOWNLOAD_PRODUCT";
-  InGameStore_GetErrorName(IVar2);
+  InGameStore_GetErrorName(error);
   local_d8 = local_98;
   InGameStore_PrintInfo("Controller %d: Fence End   - %s %s \'%s\'\n");
   local_d8 = local_98;
-  (**(code **)((longlong)*s_hooks + 0x28))(s_hooks,param_1,param_2,IVar2);
+  (**(code **)((longlong)*s_hooks + 0x28))(s_hooks,controllerIndex,fence,error);
   return;
 }
 
@@ -439,7 +438,7 @@ void __cdecl InGameStore_FenceEnd(int param_1,InGameStoreFence param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_OnPurchaseProduct(int param_1,char *param_2)
+void __cdecl InGameStore_OnPurchaseProduct(int controllerIndex,char *productId)
 
 {
   InGameStoreUserContext *pIVar1;
@@ -450,7 +449,7 @@ void __cdecl InGameStore_OnPurchaseProduct(int param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 == (InGameStoreUserContext *)0x0) {
     local_98[0] = '\0';
     IVar2 = INGAMESTORE_ERROR_NONE;
@@ -460,7 +459,7 @@ void __cdecl InGameStore_OnPurchaseProduct(int param_1,char *param_2)
     IVar2 = pIVar1->error;
   }
   local_a8 = local_98;
-  (**(code **)((longlong)*s_hooks + 0x38))(s_hooks,param_1,param_2,IVar2);
+  (**(code **)((longlong)*s_hooks + 0x38))(s_hooks,controllerIndex,productId,IVar2);
   return;
 }
 
@@ -471,7 +470,7 @@ void __cdecl InGameStore_OnPurchaseProduct(int param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_OnDownloadProduct(int param_1,char *param_2)
+void __cdecl InGameStore_OnDownloadProduct(int controllerIndex,char *productId)
 
 {
   InGameStoreUserContext *pIVar1;
@@ -482,7 +481,7 @@ void __cdecl InGameStore_OnDownloadProduct(int param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 == (InGameStoreUserContext *)0x0) {
     local_98[0] = '\0';
     IVar2 = INGAMESTORE_ERROR_NONE;
@@ -492,7 +491,7 @@ void __cdecl InGameStore_OnDownloadProduct(int param_1,char *param_2)
     IVar2 = pIVar1->error;
   }
   local_a8 = local_98;
-  (**(code **)((longlong)*s_hooks + 0x40))(s_hooks,param_1,param_2,IVar2);
+  (**(code **)((longlong)*s_hooks + 0x40))(s_hooks,controllerIndex,productId,IVar2);
   return;
 }
 
@@ -502,10 +501,10 @@ void __cdecl InGameStore_OnDownloadProduct(int param_1,char *param_2)
 
 void __cdecl
 InGameStore_GetProductAvailability
-          (int param_1,InGameStoreProduct *param_2,bool *param_3,bool *param_4)
+          (int controllerIndex,InGameStoreProduct *product,bool *available,bool *owned)
 
 {
-  (**(code **)((longlong)*s_hooks + 0x70))(s_hooks,param_1,param_2,param_3,param_4);
+  (**(code **)((longlong)*s_hooks + 0x70))(s_hooks,controllerIndex,product,available,owned);
   return;
 }
 
@@ -514,28 +513,28 @@ InGameStore_GetProductAvailability
 // global s_config 15676f9c0 HighGlobal char[8] (8)
 // global s_config 15676f9c8 HighGlobal undefined8 (8)
 
-void __cdecl InGameStore_SetConfig(InGameStoreConfig *param_1)
+void __cdecl InGameStore_SetConfig(InGameStoreConfig *config)
 
 {
-  s_config.languageCode = *&param_1->languageCode;
-  s_config.ps4TitleId._0_8_ = *(undefined8 *)param_1->ps4TitleId;
-  s_config.ps4TitleId._8_8_ = *(undefined8 *)(param_1->ps4TitleId + 8);
-  s_config.objectStorePublisher._0_8_ = *(undefined8 *)param_1->objectStorePublisher;
-  s_config.objectStorePublisher._8_8_ = *(undefined8 *)(param_1->objectStorePublisher + 8);
-  s_config.objectStorePublisher._16_8_ = *(undefined8 *)(param_1->objectStorePublisher + 0x10);
-  s_config.objectStorePublisher._24_8_ = *(undefined8 *)(param_1->objectStorePublisher + 0x18);
-  s_config.objectStoreClient._0_8_ = *(undefined8 *)param_1->objectStoreClient;
-  s_config.objectStoreClient._8_8_ = *(undefined8 *)(param_1->objectStoreClient + 8);
-  s_config.objectStoreClient._16_8_ = *(undefined8 *)(param_1->objectStoreClient + 0x10);
-  s_config.objectStoreClient._24_8_ = *(undefined8 *)(param_1->objectStoreClient + 0x18);
-  s_config.objectStoreClient._32_8_ = *(undefined8 *)(param_1->objectStoreClient + 0x20);
-  s_config.objectStoreClient._40_8_ = *(undefined8 *)(param_1->objectStoreClient + 0x28);
-  s_config.objectStoreClient._48_8_ = *(undefined8 *)(param_1->objectStoreClient + 0x30);
-  s_config.objectStoreClient._56_8_ = *(undefined8 *)(param_1->objectStoreClient + 0x38);
-  s_config.objectStoreContext._0_8_ = *(undefined8 *)param_1->objectStoreContext;
-  s_config.objectStoreContext._8_8_ = *(undefined8 *)(param_1->objectStoreContext + 8);
-  s_config.marketplaceContext._0_8_ = *(undefined8 *)param_1->marketplaceContext;
-  s_config.marketplaceContext._8_8_ = *(undefined8 *)(param_1->marketplaceContext + 8);
+  s_config.languageCode = *&config->languageCode;
+  s_config.ps4TitleId._0_8_ = *(undefined8 *)config->ps4TitleId;
+  s_config.ps4TitleId._8_8_ = *(undefined8 *)(config->ps4TitleId + 8);
+  s_config.objectStorePublisher._0_8_ = *(undefined8 *)config->objectStorePublisher;
+  s_config.objectStorePublisher._8_8_ = *(undefined8 *)(config->objectStorePublisher + 8);
+  s_config.objectStorePublisher._16_8_ = *(undefined8 *)(config->objectStorePublisher + 0x10);
+  s_config.objectStorePublisher._24_8_ = *(undefined8 *)(config->objectStorePublisher + 0x18);
+  s_config.objectStoreClient._0_8_ = *(undefined8 *)config->objectStoreClient;
+  s_config.objectStoreClient._8_8_ = *(undefined8 *)(config->objectStoreClient + 8);
+  s_config.objectStoreClient._16_8_ = *(undefined8 *)(config->objectStoreClient + 0x10);
+  s_config.objectStoreClient._24_8_ = *(undefined8 *)(config->objectStoreClient + 0x18);
+  s_config.objectStoreClient._32_8_ = *(undefined8 *)(config->objectStoreClient + 0x20);
+  s_config.objectStoreClient._40_8_ = *(undefined8 *)(config->objectStoreClient + 0x28);
+  s_config.objectStoreClient._48_8_ = *(undefined8 *)(config->objectStoreClient + 0x30);
+  s_config.objectStoreClient._56_8_ = *(undefined8 *)(config->objectStoreClient + 0x38);
+  s_config.objectStoreContext._0_8_ = *(undefined8 *)config->objectStoreContext;
+  s_config.objectStoreContext._8_8_ = *(undefined8 *)(config->objectStoreContext + 8);
+  s_config.marketplaceContext._0_8_ = *(undefined8 *)config->marketplaceContext;
+  s_config.marketplaceContext._8_8_ = *(undefined8 *)(config->marketplaceContext + 8);
   return;
 }
 
@@ -571,7 +570,7 @@ int __cdecl InGameStore_GetVersion(void)
 
 bool __cdecl
 InGameStore_StartRemoteTask
-          (int param_1,ulong64 param_2,InGameStoreTaskID param_3,bdReference<bdRemoteTask> param_4)
+          (int controllerIndex,ulong64 co,InGameStoreTaskID id,bdReference<bdRemoteTask> remoteTask)
 
 {
   int *piVar1;
@@ -585,8 +584,8 @@ InGameStore_StartRemoteTask
   
   local_20 = (undefined8 *)0x0;
   local_28 = 1;
-  if (param_4.m_ptr != (bdRemoteTask *)&stack0xffffffffffffffe0) {
-    local_20 = (undefined8 *)(param_4.m_ptr)->_padding_;
+  if (remoteTask.m_ptr != (bdRemoteTask *)&stack0xffffffffffffffe0) {
+    local_20 = (undefined8 *)(remoteTask.m_ptr)->_padding_;
     if (local_20 != (undefined8 *)0x0) {
       LOCK();
       *(int *)(local_20 + 1) = *(int *)(local_20 + 1) + 1;
@@ -594,9 +593,9 @@ InGameStore_StartRemoteTask
     }
   }
   plStack_18 = (longlong *)0x0;
-  local_30[0] = param_3;
+  local_30[0] = id;
   uVar4 = (**(code **)((longlong)*s_hooks + 0x10))
-                    (s_hooks,param_1,param_2,local_30,0xfffffffffffffffe);
+                    (s_hooks,controllerIndex,co,local_30,0xfffffffffffffffe);
   if (plStack_18 != (longlong *)0x0) {
     (**(code **)(*plStack_18 + 0x10))();
   }
@@ -613,18 +612,18 @@ InGameStore_StartRemoteTask
       local_20 = (undefined8 *)0x0;
     }
   }
-  if ((param_4.m_ptr)->_padding_ != 0) {
+  if ((remoteTask.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_4.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remoteTask.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_4.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remoteTask.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_4.m_ptr)->_padding_ = 0;
+      (remoteTask.m_ptr)->_padding_ = 0;
     }
   }
   return (bool)uVar4;
@@ -635,7 +634,7 @@ InGameStore_StartRemoteTask
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
 bool __cdecl
-InGameStore_StartAsyncTask(int param_1,ulong64 param_2,InGameStoreTaskID param_3,IAsyncInfo param_4)
+InGameStore_StartAsyncTask(int controllerIndex,ulong64 co,InGameStoreTaskID id,IAsyncInfo asyncInfo)
 
 {
   int *piVar1;
@@ -654,9 +653,9 @@ InGameStore_StartAsyncTask(int param_1,ulong64 param_2,InGameStoreTaskID param_3
   local_40 = 0xfffffffffffffffe;
   local_20._0_16_ = (undefined1  [16])0x0;
   local_28 = 2;
-  puVar2 = *(undefined8 **)param_4;
+  puVar2 = *(undefined8 **)asyncInfo;
   local_48 = (longlong *)0x0;
-  local_30[0] = param_3;
+  local_30[0] = id;
   if ((puVar2 != (undefined8 *)0x0) &&
      (iVar6 = (**(code **)*puVar2)(puVar2,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_48),
      iVar6 < 0)) {
@@ -682,7 +681,7 @@ InGameStore_StartAsyncTask(int param_1,ulong64 param_2,InGameStoreTaskID param_3
   if (plVar3 != (longlong *)0x0) {
     (**(code **)(*plVar3 + 0x10))(plVar3);
   }
-  uVar5 = (**(code **)((longlong)*s_hooks + 0x10))(s_hooks,param_1,param_2,local_30);
+  uVar5 = (**(code **)((longlong)*s_hooks + 0x10))(s_hooks,controllerIndex,co,local_30);
   if ((longlong *)local_20._8_8_ != (longlong *)0x0) {
     (**(code **)(*(longlong *)local_20._8_8_ + 0x10))();
   }
@@ -701,9 +700,9 @@ InGameStore_StartAsyncTask(int param_1,ulong64 param_2,InGameStoreTaskID param_3
       local_20._0_16_ = auVar4 << 0x40;
     }
   }
-  plVar3 = *(longlong **)param_4;
+  plVar3 = *(longlong **)asyncInfo;
   if (plVar3 != (longlong *)0x0) {
-    *(undefined8 *)param_4 = 0;
+    *(undefined8 *)asyncInfo = 0;
     (**(code **)(*plVar3 + 0x10))();
   }
   return (bool)uVar5;
@@ -712,7 +711,7 @@ InGameStore_StartAsyncTask(int param_1,ulong64 param_2,InGameStoreTaskID param_3
 
 // 143839810  TaskComplete  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:377)
 
-bool __thiscall InGameStoreHooks::TaskComplete(InGameStoreHooks *this,void *param_1,bool param_2)
+bool __thiscall InGameStoreHooks::TaskComplete(InGameStoreHooks *this,void *handle,bool success)
 
 {
   bool bVar1;
@@ -722,7 +721,7 @@ bool __thiscall InGameStoreHooks::TaskComplete(InGameStoreHooks *this,void *para
   if (!bVar1) {
     return false;
   }
-  uVar2 = Co_Resume((ulong64)param_1,(ulonglong)param_2);
+  uVar2 = Co_Resume((ulong64)handle,(ulonglong)success);
   return uVar2 != 0;
 }
 
@@ -731,11 +730,11 @@ bool __thiscall InGameStoreHooks::TaskComplete(InGameStoreHooks *this,void *para
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 // global s_acquiredLobbyController 14888dba8 HighGlobal int (4)
 
-void __cdecl InGameStore_ReleaseLobbyService(int param_1)
+void __cdecl InGameStore_ReleaseLobbyService(int controllerIndex)
 
 {
-  (**(code **)((longlong)*s_hooks + 8))(s_hooks,param_1);
-  if (s_acquiredLobbyController != param_1) {
+  (**(code **)((longlong)*s_hooks + 8))(s_hooks,controllerIndex);
+  if (s_acquiredLobbyController != controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,
@@ -752,27 +751,27 @@ void __cdecl InGameStore_ReleaseLobbyService(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLobbyService * __cdecl InGameStore_AcquireLobbyService(int param_1)
+bdLobbyService * __cdecl InGameStore_AcquireLobbyService(int controllerIndex)
 
 {
   bool bVar1;
   bdLobbyService *this;
   
-  this = (bdLobbyService *)(**(code **)*s_hooks)(s_hooks,param_1);
+  this = (bdLobbyService *)(**(code **)*s_hooks)(s_hooks,controllerIndex);
   if (s_acquiredLobbyController != -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                        ,0x18e,ASSERT_TYPE_ASSERT,"( s_acquiredLobbyController ) == ( -1 )",
                        "%s == %s\n\t%i, %i");
   }
-  s_acquiredLobbyController = param_1;
+  s_acquiredLobbyController = controllerIndex;
   if (this != (bdLobbyService *)0x0) {
     bVar1 = bdLobbyService::isConnected(this);
     if (bVar1) {
       return this;
     }
   }
-  InGameStore_ReleaseLobbyService(param_1);
+  InGameStore_ReleaseLobbyService(controllerIndex);
   return (bdLobbyService *)0x0;
 }
 
@@ -781,19 +780,19 @@ bdLobbyService * __cdecl InGameStore_AcquireLobbyService(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdObjectStore * __cdecl InGameStore_AcquireObjectStore(int param_1)
+bdObjectStore * __cdecl InGameStore_AcquireObjectStore(int controllerIndex)
 
 {
   bdLobbyService *this;
   bdObjectStore *pbVar1;
   
-  this = InGameStore_AcquireLobbyService(param_1);
+  this = InGameStore_AcquireLobbyService(controllerIndex);
   if (this != (bdLobbyService *)0x0) {
     pbVar1 = bdLobbyService::getObjectStore(this,(char *)0x0);
     if (pbVar1 != (bdObjectStore *)0x0) {
       return pbVar1;
     }
-    InGameStore_ReleaseLobbyService(param_1);
+    InGameStore_ReleaseLobbyService(controllerIndex);
   }
   return (bdObjectStore *)0x0;
 }
@@ -803,11 +802,11 @@ bdObjectStore * __cdecl InGameStore_AcquireObjectStore(int param_1)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 // global s_acquiredLobbyController 14888dba8 HighGlobal int (4)
 
-void __cdecl InGameStore_ReleaseObjectStore(int param_1)
+void __cdecl InGameStore_ReleaseObjectStore(int controllerIndex)
 
 {
-  (**(code **)((longlong)*s_hooks + 8))(s_hooks,param_1);
-  if (s_acquiredLobbyController != param_1) {
+  (**(code **)((longlong)*s_hooks + 8))(s_hooks,controllerIndex);
+  if (s_acquiredLobbyController != controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,
@@ -822,19 +821,19 @@ void __cdecl InGameStore_ReleaseObjectStore(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMarketingComms * __cdecl InGameStore_AcquireMarketingComms(int param_1)
+bdMarketingComms * __cdecl InGameStore_AcquireMarketingComms(int controllerIndex)
 
 {
   bdLobbyService *this;
   bdMarketingComms *pbVar1;
   
-  this = InGameStore_AcquireLobbyService(param_1);
+  this = InGameStore_AcquireLobbyService(controllerIndex);
   if (this != (bdLobbyService *)0x0) {
     pbVar1 = bdLobbyService::getMarketingComms(this,"");
     if (pbVar1 != (bdMarketingComms *)0x0) {
       return pbVar1;
     }
-    InGameStore_ReleaseLobbyService(param_1);
+    InGameStore_ReleaseLobbyService(controllerIndex);
   }
   return (bdMarketingComms *)0x0;
 }
@@ -844,11 +843,11 @@ bdMarketingComms * __cdecl InGameStore_AcquireMarketingComms(int param_1)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 // global s_acquiredLobbyController 14888dba8 HighGlobal int (4)
 
-void __cdecl InGameStore_ReleaseMarketingComms(int param_1)
+void __cdecl InGameStore_ReleaseMarketingComms(int controllerIndex)
 
 {
-  (**(code **)((longlong)*s_hooks + 8))(s_hooks,param_1);
-  if (s_acquiredLobbyController != param_1) {
+  (**(code **)((longlong)*s_hooks + 8))(s_hooks,controllerIndex);
+  if (s_acquiredLobbyController != controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,
@@ -863,19 +862,19 @@ void __cdecl InGameStore_ReleaseMarketingComms(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMarketplace * __cdecl InGameStore_AcquireMarketplace(int param_1)
+bdMarketplace * __cdecl InGameStore_AcquireMarketplace(int controllerIndex)
 
 {
   bdLobbyService *this;
   bdMarketplace *pbVar1;
   
-  this = InGameStore_AcquireLobbyService(param_1);
+  this = InGameStore_AcquireLobbyService(controllerIndex);
   if (this != (bdLobbyService *)0x0) {
     pbVar1 = bdLobbyService::getMarketplace(this,s_config.marketplaceContext);
     if (pbVar1 != (bdMarketplace *)0x0) {
       return pbVar1;
     }
-    InGameStore_ReleaseLobbyService(param_1);
+    InGameStore_ReleaseLobbyService(controllerIndex);
   }
   return (bdMarketplace *)0x0;
 }
@@ -885,11 +884,11 @@ bdMarketplace * __cdecl InGameStore_AcquireMarketplace(int param_1)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 // global s_acquiredLobbyController 14888dba8 HighGlobal int (4)
 
-void __cdecl InGameStore_ReleaseMarketplace(int param_1)
+void __cdecl InGameStore_ReleaseMarketplace(int controllerIndex)
 
 {
-  (**(code **)((longlong)*s_hooks + 8))(s_hooks,param_1);
-  if (s_acquiredLobbyController != param_1) {
+  (**(code **)((longlong)*s_hooks + 8))(s_hooks,controllerIndex);
+  if (s_acquiredLobbyController != controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                        ,0x186,ASSERT_TYPE_ASSERT,
@@ -903,14 +902,14 @@ void __cdecl InGameStore_ReleaseMarketplace(int param_1)
 // 143838EC0  InGameStore_GetXuid  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:486)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-ulong64 __cdecl InGameStore_GetXuid(int param_1)
+ulong64 __cdecl InGameStore_GetXuid(int controllerIndex)
 
 {
   ulong64 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000143838ecc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)((longlong)*s_hooks + 0x48))(s_hooks,param_1);
+  uVar1 = (**(code **)((longlong)*s_hooks + 0x48))(s_hooks,controllerIndex);
   return uVar1;
 }
 
@@ -918,14 +917,14 @@ ulong64 __cdecl InGameStore_GetXuid(int param_1)
 // 143838770  InGameStore_GetControllerIndex  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:492)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-int __cdecl InGameStore_GetControllerIndex(ulong64 param_1)
+int __cdecl InGameStore_GetControllerIndex(ulong64 xuid)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014383877d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*s_hooks + 0x50))(s_hooks,param_1);
+  iVar1 = (**(code **)((longlong)*s_hooks + 0x50))(s_hooks,xuid);
   return iVar1;
 }
 
@@ -933,14 +932,14 @@ int __cdecl InGameStore_GetControllerIndex(ulong64 param_1)
 // 143838EE0  InGameStore_ImageExists  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:498)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-bool __cdecl InGameStore_ImageExists(char *param_1)
+bool __cdecl InGameStore_ImageExists(char *name)
 
 {
   undefined1 uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000143838eed. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)((longlong)*s_hooks + 0x58))(s_hooks,param_1);
+  uVar1 = (**(code **)((longlong)*s_hooks + 0x58))(s_hooks,name);
   return (bool)uVar1;
 }
 
@@ -948,14 +947,14 @@ bool __cdecl InGameStore_ImageExists(char *param_1)
 // 143838B30  InGameStore_GetString  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:504)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-char * __cdecl InGameStore_GetString(char *param_1)
+char * __cdecl InGameStore_GetString(char *stringRef)
 
 {
   char *pcVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000143838b3d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = (char *)(**(code **)((longlong)*s_hooks + 0x60))(s_hooks,param_1);
+  pcVar1 = (char *)(**(code **)((longlong)*s_hooks + 0x60))(s_hooks,stringRef);
   return pcVar1;
 }
 
@@ -970,7 +969,7 @@ char * __cdecl InGameStore_GetString(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-User __cdecl InGameStore_GetUser(int param_1)
+User __cdecl InGameStore_GetUser(int controllerIndex)
 
 {
   IUserStatics IVar1;
@@ -990,7 +989,7 @@ User __cdecl InGameStore_GetUser(int param_1)
   ulonglong local_28;
   
   UVar4._4_4_ = in_register_0000000c;
-  UVar4._0_4_ = param_1;
+  UVar4._0_4_ = controllerIndex;
   local_60 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_98;
   local_78 = 0;
@@ -1066,17 +1065,17 @@ User __cdecl InGameStore_GetUser(int param_1)
 // 143839400  InGameStore_SetHooks  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:527)
 // global s_hooks 1567150a8 HighGlobal InGameStoreHooks * (8)
 
-void __cdecl InGameStore_SetHooks(InGameStoreHooks *param_1)
+void __cdecl InGameStore_SetHooks(InGameStoreHooks *hooks)
 
 {
-  s_hooks = param_1;
+  s_hooks = hooks;
   return;
 }
 
 
 // 143838420  InGameStore_FindCategory  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:533)
 
-InGameStoreCategory * __cdecl InGameStore_FindCategory(InGameStoreCatalog *param_1,char *param_2)
+InGameStoreCategory * __cdecl InGameStore_FindCategory(InGameStoreCatalog *catalog,char *categoryId)
 
 {
   char *pcVar1;
@@ -1087,8 +1086,8 @@ InGameStoreCategory * __cdecl InGameStore_FindCategory(InGameStoreCatalog *param
   longlong lVar6;
   InGameStoreCatalog *pIVar7;
   
-  if ((param_1 != (InGameStoreCatalog *)0x0) &&
-     (iVar5 = 0, pIVar7 = param_1, 0 < param_1->categoryCount)) {
+  if ((catalog != (InGameStoreCatalog *)0x0) &&
+     (iVar5 = 0, pIVar7 = catalog, 0 < catalog->categoryCount)) {
     do {
       pcVar3 = pIVar7->categories[0].categoryId;
       if (pcVar3 == (char *)0x0) {
@@ -1096,15 +1095,15 @@ InGameStoreCategory * __cdecl InGameStore_FindCategory(InGameStoreCatalog *param
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_2 == (char *)0x0) {
+      if (categoryId == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar4 = param_2;
+      pcVar4 = categoryId;
       lVar6 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar4 + ((longlong)pcVar3 - (longlong)param_2);
+        pcVar1 = pcVar4 + ((longlong)pcVar3 - (longlong)categoryId);
         cVar2 = *pcVar4;
         pcVar4 = pcVar4 + 1;
         if (lVar6 == 0) goto LAB_14383851e;
@@ -1112,12 +1111,12 @@ InGameStoreCategory * __cdecl InGameStore_FindCategory(InGameStoreCatalog *param
         lVar6 = lVar6 + -1;
         if (*pcVar1 == '\0') {
 LAB_14383851e:
-          return param_1->categories + iVar5;
+          return catalog->categories + iVar5;
         }
       }
       iVar5 = iVar5 + 1;
       pIVar7 = (InGameStoreCatalog *)(pIVar7->categories + 1);
-    } while (iVar5 < param_1->categoryCount);
+    } while (iVar5 < catalog->categoryCount);
   }
   return (InGameStoreCategory *)0x0;
 }
@@ -1125,7 +1124,7 @@ LAB_14383851e:
 
 // 1438385C0  InGameStore_FindProduct  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:551)
 
-InGameStoreProduct * __cdecl InGameStore_FindProduct(InGameStoreCatalog *param_1,char *param_2)
+InGameStoreProduct * __cdecl InGameStore_FindProduct(InGameStoreCatalog *catalog,char *productId)
 
 {
   char *pcVar1;
@@ -1135,23 +1134,23 @@ InGameStoreProduct * __cdecl InGameStore_FindProduct(InGameStoreCatalog *param_1
   longlong lVar5;
   InGameStoreProduct *pIVar6;
   
-  if ((param_1 != (InGameStoreCatalog *)0x0) && (iVar4 = 0, 0 < param_1->productCount)) {
-    pIVar6 = param_1->products;
+  if ((catalog != (InGameStoreCatalog *)0x0) && (iVar4 = 0, 0 < catalog->productCount)) {
+    pIVar6 = catalog->products;
     do {
       if (pIVar6->productId == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_2 == (char *)0x0) {
+      if (productId == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar3 = param_2;
+      pcVar3 = productId;
       lVar5 = 0x7fffffff;
       while( true ) {
-        pcVar1 = pcVar3 + ((longlong)pIVar6->productId - (longlong)param_2);
+        pcVar1 = pcVar3 + ((longlong)pIVar6->productId - (longlong)productId);
         cVar2 = *pcVar3;
         pcVar3 = pcVar3 + 1;
         if (lVar5 == 0) goto LAB_1438386be;
@@ -1159,12 +1158,12 @@ InGameStoreProduct * __cdecl InGameStore_FindProduct(InGameStoreCatalog *param_1
         lVar5 = lVar5 + -1;
         if (*pcVar1 == '\0') {
 LAB_1438386be:
-          return param_1->products + iVar4;
+          return catalog->products + iVar4;
         }
       }
       iVar4 = iVar4 + 1;
       pIVar6 = pIVar6 + 1;
-    } while (iVar4 < param_1->productCount);
+    } while (iVar4 < catalog->productCount);
   }
   return (InGameStoreProduct *)0x0;
 }
@@ -1172,12 +1171,12 @@ LAB_1438386be:
 
 // 143838B00  InGameStore_GetState  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:569)
 
-InGameStoreState __cdecl InGameStore_GetState(int param_1)
+InGameStoreState __cdecl InGameStore_GetState(int controllerIndex)
 
 {
   InGameStoreUserContext *pIVar1;
   
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 != (InGameStoreUserContext *)0x0) {
     return pIVar1->state;
   }
@@ -1190,7 +1189,7 @@ InGameStoreState __cdecl InGameStore_GetState(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_SetState(int param_1,InGameStoreState param_2)
+void __cdecl InGameStore_SetState(int controllerIndex,InGameStoreState state)
 
 {
   InGameStoreUserContext *pIVar1;
@@ -1206,7 +1205,7 @@ void __cdecl InGameStore_SetState(int param_1,InGameStoreState param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  pIVar1 = InGameStore_GetUserContext(param_1);
+  pIVar1 = InGameStore_GetUserContext(controllerIndex);
   if (pIVar1 != (InGameStoreUserContext *)0x0) {
     local_68[0] = "IDLE";
     local_68[2] = "PURCHASING_PRODUCT";
@@ -1217,10 +1216,10 @@ void __cdecl InGameStore_SetState(int param_1,InGameStoreState param_2)
     local_40 = &s_IDLE;
     local_28 = "PURCHASING_ITEM";
     local_48 = "DOWNLOADING_PRODUCT";
-    local_78 = local_68[(int)param_2];
+    local_78 = local_68[(int)state];
     local_38 = "FETCHING_CONFIG";
     InGameStore_PrintInfo("InGameStoreState [%2d:%-19s]->[%2d:%-19s]\n");
-    pIVar1->state = param_2;
+    pIVar1->state = state;
   }
   return;
 }
@@ -1245,11 +1244,11 @@ void __thiscall winrt::com_ptr<IAgileObject>::~com_ptr<IAgileObject>(com_ptr<IAg
 // 143838DA0  InGameStore_GetUserContext  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_utils.cpp:597)
 // global s_userContext 1567150b0 HighGlobal undefined4 (4)
 
-InGameStoreUserContext * __cdecl InGameStore_GetUserContext(int param_1)
+InGameStoreUserContext * __cdecl InGameStore_GetUserContext(int controllerIndex)
 
 {
-  if (param_1 != -1) {
-    if (7 < (uint)param_1) {
+  if (controllerIndex != -1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                          ,0x259,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )"
@@ -1257,10 +1256,10 @@ InGameStoreUserContext * __cdecl InGameStore_GetUserContext(int param_1)
                          "controllerIndex doesn\'t index INGAMESTORE_MAX_USER_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
       return (InGameStoreUserContext *)0x0;
     }
-    if (param_1 != s_userContext._0_4_) {
+    if (controllerIndex != s_userContext._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_utils.cpp"
                          ,0x25f,ASSERT_TYPE_ASSERT,
@@ -1274,10 +1273,10 @@ InGameStoreUserContext * __cdecl InGameStore_GetUserContext(int param_1)
 // 1438373F0  hresult_error  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1507)
 
 hresult_error * __thiscall
-winrt::hresult_error::hresult_error(hresult_error *this,undefined4 param_1,from_abi_t param_2)
+winrt::hresult_error::hresult_error(hresult_error *this,undefined4 code,from_abi_t __formal)
 
 {
-  this->m_code = param_1;
+  this->m_code = code;
   (this->m_info).m_ptr = (IRestrictedErrorInfo *)0x0;
   GetRestrictedErrorInfo();
   return this;
@@ -1288,36 +1287,36 @@ winrt::hresult_error::hresult_error(hresult_error *this,undefined4 param_1,from_
 
 User __thiscall
 winrt::Windows::Xbox::System::impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics>::
-GetUserById(impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *this,uint param_1)
+GetUserById(impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *this,uint id)
 
 {
-  int iVar1;
-  impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *piVar2;
+  int result;
+  impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *piVar1;
   undefined4 in_register_00000014;
-  User UVar3;
+  User UVar2;
   undefined4 in_R8D;
   
-  UVar3._4_4_ = in_register_00000014;
-  UVar3._0_4_ = param_1;
-  *(undefined8 *)UVar3 = 0;
-  piVar2 = this + -8;
+  UVar2._4_4_ = in_register_00000014;
+  UVar2._0_4_ = id;
+  *(undefined8 *)UVar2 = 0;
+  piVar1 = this + -8;
   if (this == (impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *)0x0) {
-    piVar2 = (impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *)0x0;
+    piVar1 = (impl_IUserStatics<winrt::Windows::Xbox::System::IUserStatics> *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x70))
-                    (*(longlong **)piVar2,in_R8D,UVar3,in_R8D,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return UVar3;
+  result = (**(code **)(**(longlong **)piVar1 + 0x70))
+                     (*(longlong **)piVar1,in_R8D,UVar2,in_R8D,1,0xfffffffffffffffe);
+  if (result == 0) {
+    return UVar2;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
 // 143837170  hresult_access_denied  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1576)
 
 hresult_access_denied * __thiscall
-winrt::hresult_access_denied::hresult_access_denied(hresult_access_denied *this,from_abi_t param_1)
+winrt::hresult_access_denied::hresult_access_denied(hresult_access_denied *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80070005;
@@ -1330,7 +1329,7 @@ winrt::hresult_access_denied::hresult_access_denied(hresult_access_denied *this,
 // 1438377E0  hresult_wrong_thread  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1583)
 
 hresult_wrong_thread * __thiscall
-winrt::hresult_wrong_thread::hresult_wrong_thread(hresult_wrong_thread *this,from_abi_t param_1)
+winrt::hresult_wrong_thread::hresult_wrong_thread(hresult_wrong_thread *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x8001010e;
@@ -1344,7 +1343,7 @@ winrt::hresult_wrong_thread::hresult_wrong_thread(hresult_wrong_thread *this,fro
 
 hresult_not_implemented * __thiscall
 winrt::hresult_not_implemented::hresult_not_implemented
-          (hresult_not_implemented *this,from_abi_t param_1)
+          (hresult_not_implemented *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80004001;
@@ -1358,7 +1357,7 @@ winrt::hresult_not_implemented::hresult_not_implemented
 
 hresult_invalid_argument * __thiscall
 winrt::hresult_invalid_argument::hresult_invalid_argument
-          (hresult_invalid_argument *this,from_abi_t param_1)
+          (hresult_invalid_argument *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80070057;
@@ -1371,7 +1370,7 @@ winrt::hresult_invalid_argument::hresult_invalid_argument
 // 143837760  hresult_out_of_bounds  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1604)
 
 hresult_out_of_bounds * __thiscall
-winrt::hresult_out_of_bounds::hresult_out_of_bounds(hresult_out_of_bounds *this,from_abi_t param_1)
+winrt::hresult_out_of_bounds::hresult_out_of_bounds(hresult_out_of_bounds *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x8000000b;
@@ -1384,7 +1383,7 @@ winrt::hresult_out_of_bounds::hresult_out_of_bounds(hresult_out_of_bounds *this,
 // 143837660  hresult_no_interface  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1611)
 
 hresult_no_interface * __thiscall
-winrt::hresult_no_interface::hresult_no_interface(hresult_no_interface *this,from_abi_t param_1)
+winrt::hresult_no_interface::hresult_no_interface(hresult_no_interface *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80004002;
@@ -1397,7 +1396,7 @@ winrt::hresult_no_interface::hresult_no_interface(hresult_no_interface *this,fro
 // 143837370  hresult_disconnected  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1618)
 
 hresult_disconnected * __thiscall
-winrt::hresult_disconnected::hresult_disconnected(hresult_disconnected *this,from_abi_t param_1)
+winrt::hresult_disconnected::hresult_disconnected(hresult_disconnected *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80010108;
@@ -1411,7 +1410,7 @@ winrt::hresult_disconnected::hresult_disconnected(hresult_disconnected *this,fro
 
 hresult_class_not_available * __thiscall
 winrt::hresult_class_not_available::hresult_class_not_available
-          (hresult_class_not_available *this,from_abi_t param_1)
+          (hresult_class_not_available *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80040111;
@@ -1424,7 +1423,7 @@ winrt::hresult_class_not_available::hresult_class_not_available
 // 143837270  hresult_changed_state  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1632)
 
 hresult_changed_state * __thiscall
-winrt::hresult_changed_state::hresult_changed_state(hresult_changed_state *this,from_abi_t param_1)
+winrt::hresult_changed_state::hresult_changed_state(hresult_changed_state *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x8000000c;
@@ -1438,7 +1437,7 @@ winrt::hresult_changed_state::hresult_changed_state(hresult_changed_state *this,
 
 hresult_illegal_method_call * __thiscall
 winrt::hresult_illegal_method_call::hresult_illegal_method_call
-          (hresult_illegal_method_call *this,from_abi_t param_1)
+          (hresult_illegal_method_call *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x8000000e;
@@ -1452,7 +1451,7 @@ winrt::hresult_illegal_method_call::hresult_illegal_method_call
 
 hresult_illegal_state_change * __thiscall
 winrt::hresult_illegal_state_change::hresult_illegal_state_change
-          (hresult_illegal_state_change *this,from_abi_t param_1)
+          (hresult_illegal_state_change *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x8000000d;
@@ -1466,7 +1465,7 @@ winrt::hresult_illegal_state_change::hresult_illegal_state_change
 
 hresult_illegal_delegate_assignment * __thiscall
 winrt::hresult_illegal_delegate_assignment::hresult_illegal_delegate_assignment
-          (hresult_illegal_delegate_assignment *this,from_abi_t param_1)
+          (hresult_illegal_delegate_assignment *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x80000018;
@@ -1479,7 +1478,7 @@ winrt::hresult_illegal_delegate_assignment::hresult_illegal_delegate_assignment
 // 1438371F0  hresult_canceled  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1660)
 
 hresult_canceled * __thiscall
-winrt::hresult_canceled::hresult_canceled(hresult_canceled *this,from_abi_t param_1)
+winrt::hresult_canceled::hresult_canceled(hresult_canceled *this,from_abi_t __formal)
 
 {
   *(undefined4 *)this = 0x800704c7;
@@ -1491,91 +1490,91 @@ winrt::hresult_canceled::hresult_canceled(hresult_canceled *this,from_abi_t para
 
 // 1438398A0  throw_hresult  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1666)
 
-void __cdecl winrt::impl::throw_hresult(int param_1)
+void __cdecl winrt::impl::throw_hresult(int result)
 
 {
   hresult_error local_18;
   
-  if (param_1 == -0x7ff8fff2) {
+  if (result == -0x7ff8fff2) {
     stdext::bad_alloc::bad_alloc((bad_alloc *)&local_18);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AVbad_alloc_stdext__);
   }
-  if (param_1 == -0x7ff8fffb) {
+  if (result == -0x7ff8fffb) {
     hresult_access_denied::hresult_access_denied((hresult_access_denied *)&local_18,(from_abi_t)0x0)
     ;
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_access_denied_winrt__);
   }
-  if (param_1 == -0x7ffefef2) {
+  if (result == -0x7ffefef2) {
     hresult_wrong_thread::hresult_wrong_thread((hresult_wrong_thread *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_wrong_thread_winrt__);
   }
-  if (param_1 == -0x7fffbfff) {
+  if (result == -0x7fffbfff) {
     hresult_not_implemented::hresult_not_implemented
               ((hresult_not_implemented *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_not_implemented_winrt__);
   }
-  if (param_1 == -0x7ff8ffa9) {
+  if (result == -0x7ff8ffa9) {
     hresult_invalid_argument::hresult_invalid_argument
               ((hresult_invalid_argument *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_invalid_argument_winrt__);
   }
-  if (param_1 == -0x7ffffff5) {
+  if (result == -0x7ffffff5) {
     hresult_out_of_bounds::hresult_out_of_bounds((hresult_out_of_bounds *)&local_18,(from_abi_t)0x0)
     ;
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_out_of_bounds_winrt__);
   }
-  if (param_1 == -0x7fffbffe) {
+  if (result == -0x7fffbffe) {
     hresult_no_interface::hresult_no_interface((hresult_no_interface *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_no_interface_winrt__);
   }
-  if (param_1 == -0x7ffefef8) {
+  if (result == -0x7ffefef8) {
     hresult_disconnected::hresult_disconnected((hresult_disconnected *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_disconnected_winrt__);
   }
-  if (param_1 == -0x7ffbfeef) {
+  if (result == -0x7ffbfeef) {
     hresult_class_not_available::hresult_class_not_available
               ((hresult_class_not_available *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_class_not_available_winrt__);
   }
-  if (param_1 == -0x7ffffff4) {
+  if (result == -0x7ffffff4) {
     hresult_changed_state::hresult_changed_state((hresult_changed_state *)&local_18,(from_abi_t)0x0)
     ;
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_changed_state_winrt__);
   }
-  if (param_1 == -0x7ffffff2) {
+  if (result == -0x7ffffff2) {
     hresult_illegal_method_call::hresult_illegal_method_call
               ((hresult_illegal_method_call *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_illegal_method_call_winrt__);
   }
-  if (param_1 == -0x7ffffff3) {
+  if (result == -0x7ffffff3) {
     hresult_illegal_state_change::hresult_illegal_state_change
               ((hresult_illegal_state_change *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_illegal_state_change_winrt__);
   }
-  if (param_1 == -0x7fffffe8) {
+  if (result == -0x7fffffe8) {
     hresult_illegal_delegate_assignment::hresult_illegal_delegate_assignment
               ((hresult_illegal_delegate_assignment *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_illegal_delegate_assignment_winrt__);
   }
-  if (param_1 == -0x7ff8fb39) {
+  if (result == -0x7ff8fb39) {
     hresult_canceled::hresult_canceled((hresult_canceled *)&local_18,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_18,(ThrowInfo *)&_TI2_AUhresult_canceled_winrt__);
   }
-  hresult_error::hresult_error(&local_18,param_1,(from_abi_t)0x0);
+  hresult_error::hresult_error(&local_18,result,(from_abi_t)0x0);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI1_AUhresult_error_winrt__);
 }
@@ -1594,7 +1593,7 @@ get_agile_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::
 {
   longlong *plVar1;
   longlong *plVar2;
-  int iVar3;
+  int result;
   IUserStatics in_RCX;
   undefined1 auStack_78 [32];
   longlong *local_58;
@@ -1610,8 +1609,8 @@ get_agile_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::
   local_48 = 0;
   __Platform_WindowsCreateStringReference(L"Windows.Xbox.System.User",0x18,local_30,&local_38);
   local_58 = (longlong *)0x0;
-  iVar3 = RoGetActivationFactory(local_38,&_GUID_b4f23a93_7fc6_4a50_b153_950016389e50,&local_58);
-  if (iVar3 == 0) {
+  result = RoGetActivationFactory(local_38,&_GUID_b4f23a93_7fc6_4a50_b153_950016389e50,&local_58);
+  if (result == 0) {
     local_50 = (longlong *)0x0;
     local_48 = 2;
     (**(code **)*local_58)(local_58,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_50);
@@ -1632,7 +1631,7 @@ get_agile_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar3);
+  throw_hresult(result);
 }
 
 
@@ -1647,7 +1646,7 @@ get_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::Xbox::
           (void)
 
 {
-  int iVar1;
+  int result;
   IUserStatics in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -1662,12 +1661,12 @@ get_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::Xbox::
   __Platform_WindowsCreateStringReference(L"Windows.Xbox.System.User",0x18,local_28,&local_30);
   *(undefined8 *)in_RCX = 0;
   local_48 = 1;
-  iVar1 = RoGetActivationFactory(local_30,&_GUID_b4f23a93_7fc6_4a50_b153_950016389e50);
-  if (iVar1 == 0) {
+  result = RoGetActivationFactory(local_30,&_GUID_b4f23a93_7fc6_4a50_b153_950016389e50);
+  if (result == 0) {
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar1);
+  throw_hresult(result);
 }
 
 
@@ -1687,7 +1686,7 @@ get_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::Xbox::
 
 {
   IUserStatics IVar1;
-  int iVar2;
+  int result;
   IUserStatics in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -1723,10 +1722,10 @@ get_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::Xbox::
     __Platform_WindowsCreateStringReference(L"Windows.Xbox.System.User",0x18,local_28,&local_30);
     *(IUserStatics *)in_RCX = (IUserStatics)0x0;
     local_48 = 8;
-    iVar2 = RoGetActivationFactory(local_30,&_GUID_b4f23a93_7fc6_4a50_b153_950016389e50);
-    if (iVar2 != 0) {
+    result = RoGetActivationFactory(local_30,&_GUID_b4f23a93_7fc6_4a50_b153_950016389e50);
+    if (result != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar2);
+      impl::throw_hresult(result);
     }
   }
   else {
@@ -1743,11 +1742,11 @@ get_activation_factory<winrt::Windows::Xbox::System::User,winrt::Windows::Xbox::
 
 // 1438370E0  bad_alloc  (line unknown)
 
-bad_alloc * __thiscall stdext::bad_alloc::bad_alloc(bad_alloc *this,bad_alloc *param_1)
+bad_alloc * __thiscall stdext::bad_alloc::bad_alloc(bad_alloc *this,bad_alloc *__that)
 
 {
   *(undefined ***)this = exception::vftable;
-  *(undefined8 *)&this->field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->field_0x8 = *(undefined8 *)&__that->field_0x8;
   *(undefined ***)this = vftable;
   return this;
 }
@@ -1757,13 +1756,13 @@ bad_alloc * __thiscall stdext::bad_alloc::bad_alloc(bad_alloc *this,bad_alloc *p
 
 hresult_access_denied * __thiscall
 winrt::hresult_access_denied::hresult_access_denied
-          (hresult_access_denied *this,hresult_access_denied *param_1)
+          (hresult_access_denied *this,hresult_access_denied *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1775,13 +1774,13 @@ winrt::hresult_access_denied::hresult_access_denied
 // 1438371B0  hresult_canceled  (line unknown)
 
 hresult_canceled * __thiscall
-winrt::hresult_canceled::hresult_canceled(hresult_canceled *this,hresult_canceled *param_1)
+winrt::hresult_canceled::hresult_canceled(hresult_canceled *this,hresult_canceled *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1794,13 +1793,13 @@ winrt::hresult_canceled::hresult_canceled(hresult_canceled *this,hresult_cancele
 
 hresult_changed_state * __thiscall
 winrt::hresult_changed_state::hresult_changed_state
-          (hresult_changed_state *this,hresult_changed_state *param_1)
+          (hresult_changed_state *this,hresult_changed_state *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1813,13 +1812,13 @@ winrt::hresult_changed_state::hresult_changed_state
 
 hresult_class_not_available * __thiscall
 winrt::hresult_class_not_available::hresult_class_not_available
-          (hresult_class_not_available *this,hresult_class_not_available *param_1)
+          (hresult_class_not_available *this,hresult_class_not_available *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1832,13 +1831,13 @@ winrt::hresult_class_not_available::hresult_class_not_available
 
 hresult_disconnected * __thiscall
 winrt::hresult_disconnected::hresult_disconnected
-          (hresult_disconnected *this,hresult_disconnected *param_1)
+          (hresult_disconnected *this,hresult_disconnected *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1850,13 +1849,13 @@ winrt::hresult_disconnected::hresult_disconnected
 // 1438373B0  hresult_error  (line unknown)
 
 hresult_error * __thiscall
-winrt::hresult_error::hresult_error(hresult_error *this,hresult_error *param_1)
+winrt::hresult_error::hresult_error(hresult_error *this,hresult_error *__that)
 
 {
   IRestrictedErrorInfo *pIVar1;
   
-  this->m_code = param_1->m_code;
-  pIVar1 = (param_1->m_info).m_ptr;
+  this->m_code = __that->m_code;
+  pIVar1 = (__that->m_info).m_ptr;
   (this->m_info).m_ptr = pIVar1;
   if (pIVar1 != (IRestrictedErrorInfo *)0x0) {
     (**(code **)((longlong)*pIVar1 + 8))();
@@ -1869,13 +1868,13 @@ winrt::hresult_error::hresult_error(hresult_error *this,hresult_error *param_1)
 
 hresult_illegal_delegate_assignment * __thiscall
 winrt::hresult_illegal_delegate_assignment::hresult_illegal_delegate_assignment
-          (hresult_illegal_delegate_assignment *this,hresult_illegal_delegate_assignment *param_1)
+          (hresult_illegal_delegate_assignment *this,hresult_illegal_delegate_assignment *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1888,13 +1887,13 @@ winrt::hresult_illegal_delegate_assignment::hresult_illegal_delegate_assignment
 
 hresult_illegal_method_call * __thiscall
 winrt::hresult_illegal_method_call::hresult_illegal_method_call
-          (hresult_illegal_method_call *this,hresult_illegal_method_call *param_1)
+          (hresult_illegal_method_call *this,hresult_illegal_method_call *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1907,13 +1906,13 @@ winrt::hresult_illegal_method_call::hresult_illegal_method_call
 
 hresult_illegal_state_change * __thiscall
 winrt::hresult_illegal_state_change::hresult_illegal_state_change
-          (hresult_illegal_state_change *this,hresult_illegal_state_change *param_1)
+          (hresult_illegal_state_change *this,hresult_illegal_state_change *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1926,13 +1925,13 @@ winrt::hresult_illegal_state_change::hresult_illegal_state_change
 
 hresult_invalid_argument * __thiscall
 winrt::hresult_invalid_argument::hresult_invalid_argument
-          (hresult_invalid_argument *this,hresult_invalid_argument *param_1)
+          (hresult_invalid_argument *this,hresult_invalid_argument *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1945,13 +1944,13 @@ winrt::hresult_invalid_argument::hresult_invalid_argument
 
 hresult_no_interface * __thiscall
 winrt::hresult_no_interface::hresult_no_interface
-          (hresult_no_interface *this,hresult_no_interface *param_1)
+          (hresult_no_interface *this,hresult_no_interface *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1964,13 +1963,13 @@ winrt::hresult_no_interface::hresult_no_interface
 
 hresult_not_implemented * __thiscall
 winrt::hresult_not_implemented::hresult_not_implemented
-          (hresult_not_implemented *this,hresult_not_implemented *param_1)
+          (hresult_not_implemented *this,hresult_not_implemented *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -1983,13 +1982,13 @@ winrt::hresult_not_implemented::hresult_not_implemented
 
 hresult_out_of_bounds * __thiscall
 winrt::hresult_out_of_bounds::hresult_out_of_bounds
-          (hresult_out_of_bounds *this,hresult_out_of_bounds *param_1)
+          (hresult_out_of_bounds *this,hresult_out_of_bounds *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();
@@ -2002,13 +2001,13 @@ winrt::hresult_out_of_bounds::hresult_out_of_bounds
 
 hresult_wrong_thread * __thiscall
 winrt::hresult_wrong_thread::hresult_wrong_thread
-          (hresult_wrong_thread *this,hresult_wrong_thread *param_1)
+          (hresult_wrong_thread *this,hresult_wrong_thread *__that)
 
 {
   longlong *plVar1;
   
-  *(undefined4 *)this = *(undefined4 *)param_1;
-  plVar1 = *(longlong **)&param_1->field_0x8;
+  *(undefined4 *)this = *(undefined4 *)__that;
+  plVar1 = *(longlong **)&__that->field_0x8;
   *(longlong **)&this->field_0x8 = plVar1;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))();

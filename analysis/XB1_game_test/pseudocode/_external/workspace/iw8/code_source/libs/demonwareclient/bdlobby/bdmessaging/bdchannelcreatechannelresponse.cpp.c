@@ -38,13 +38,14 @@ void __thiscall bdChannelCreateChannelResponse::reset(bdChannelCreateChannelResp
 
 bool __thiscall
 bdChannelCreateChannelResponse::deserialize
-          (bdChannelCreateChannelResponse *this,bdStructBufferDeserializer *param_1)
+          (bdChannelCreateChannelResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_channelInfo).field_0x10);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_channelInfo).field_0x10)
+  ;
   return bVar1;
 }
 

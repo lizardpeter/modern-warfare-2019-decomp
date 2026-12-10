@@ -2,12 +2,12 @@
 
 // 142C14CF0  outputDebugString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemoryinitutil.cpp:33)
 
-void __cdecl hkMemoryInitUtil::outputDebugString(char *param_1,void *param_2)
+void __cdecl hkMemoryInitUtil::outputDebugString(char *s,void *__formal)
 
 {
   FILE *_File;
   
-  OutputDebugStringA(param_1);
+  OutputDebugStringA(s);
   printf("%s");
   _File = (FILE *)__acrt_iob_func(1);
                     /* WARNING: Could not recover jumptable at 0x000142c14d21. Too many branches */
@@ -62,44 +62,44 @@ void __cdecl hkMemoryInitUtil::refreshDebugSymbols(void)
 
 // 142C14BC0  findByName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemoryinitutil.cpp:117)
 
-InitNode * __cdecl findByName(InitNode *param_1,char *param_2)
+InitNode * __cdecl findByName(InitNode *list,char *name)
 
 {
   char *pcVar1;
   int iVar2;
   
   while( true ) {
-    if (param_1 == (InitNode *)0x0) {
+    if (list == (InitNode *)0x0) {
       return (InitNode *)0x0;
     }
-    pcVar1 = param_1->m_name;
+    pcVar1 = list->m_name;
     if (((pcVar1 != (char *)0x0) && (*pcVar1 == '$')) &&
-       (iVar2 = hkString::strCmp(param_2,pcVar1 + 1), iVar2 == 0)) break;
-    param_1 = param_1->m_next;
+       (iVar2 = hkString::strCmp(name,pcVar1 + 1), iVar2 == 0)) break;
+    list = list->m_next;
   }
-  return param_1;
+  return list;
 }
 
 
 // 142C15010  s_moveToFront  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemoryinitutil.cpp:131)
 
-void __cdecl s_moveToFront(InitNode **param_1,InitNode *param_2)
+void __cdecl s_moveToFront(InitNode **oldHead,InitNode *newHead)
 
 {
   InitNode *pIVar1;
   InitNode *pIVar2;
   
-  pIVar2 = *param_1;
-  if ((pIVar2 != param_2) && (pIVar2 != (InitNode *)0x0)) {
-    while (pIVar1 = pIVar2->m_next, pIVar1 != param_2) {
+  pIVar2 = *oldHead;
+  if ((pIVar2 != newHead) && (pIVar2 != (InitNode *)0x0)) {
+    while (pIVar1 = pIVar2->m_next, pIVar1 != newHead) {
       pIVar2 = pIVar1;
       if (pIVar1 == (InitNode *)0x0) {
         return;
       }
     }
     pIVar2->m_next = pIVar1->m_next;
-    param_2->m_next = *param_1;
-    *param_1 = param_2;
+    newHead->m_next = *oldHead;
+    *oldHead = newHead;
   }
   return;
 }
@@ -107,17 +107,17 @@ void __cdecl s_moveToFront(InitNode **param_1,InitNode *param_2)
 
 // 142C14D40  populate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemoryinitutil.cpp:150)
 
-void __cdecl populate(InitNode **param_1,InitNode *param_2)
+void __cdecl populate(InitNode **dstBaseAddr,InitNode *srcBase)
 
 {
-  InitNode *pIVar1;
-  char *pcVar2;
-  undefined8 *puVar3;
-  undefined8 *puVar4;
-  hkReferencedObject *phVar5;
-  ulong64 uVar6;
-  hkMemoryAllocator *phVar7;
-  longlong lVar8;
+  InitNode *val;
+  char *key;
+  undefined8 *puVar1;
+  undefined8 *puVar2;
+  hkReferencedObject *phVar3;
+  ulong64 uVar4;
+  hkMemoryAllocator *phVar5;
+  longlong lVar6;
   hkStringMapOperations local_res8;
   void *local_48;
   uint local_40;
@@ -126,48 +126,48 @@ void __cdecl populate(InitNode **param_1,InitNode *param_2)
   
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&local_38,local_res8);
-  for (pIVar1 = *param_1; pIVar1 != (InitNode *)0x0; pIVar1 = pIVar1->m_next) {
+  for (val = *dstBaseAddr; val != (InitNode *)0x0; val = val->m_next) {
     hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-              (&local_38,(ulong64)pIVar1->m_name,(ulong64)pIVar1);
+              (&local_38,(ulong64)val->m_name,(ulong64)val);
   }
   local_3c = 0x80000000;
   local_48 = (void *)0x0;
   local_40 = 0;
-  for (; param_2 != (InitNode *)0x0; param_2 = param_2->m_next) {
-    pcVar2 = param_2->m_name;
-    if (((pcVar2 != (char *)0x0) && (*pcVar2 == '$')) &&
-       (uVar6 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
-                          (&local_38,(ulong64)pcVar2,0), uVar6 != 0)) {
-      puVar3 = param_2->m_arg;
-      puVar4 = *(undefined8 **)(uVar6 + 0x18);
-      phVar5 = (hkReferencedObject *)*puVar3;
-      if (phVar5 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::addReference(phVar5);
+  for (; srcBase != (InitNode *)0x0; srcBase = srcBase->m_next) {
+    key = srcBase->m_name;
+    if (((key != (char *)0x0) && (*key == '$')) &&
+       (uVar4 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getWithDefault
+                          (&local_38,(ulong64)key,0), uVar4 != 0)) {
+      puVar1 = srcBase->m_arg;
+      puVar2 = *(undefined8 **)(uVar4 + 0x18);
+      phVar3 = (hkReferencedObject *)*puVar1;
+      if (phVar3 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::addReference(phVar3);
       }
-      phVar5 = (hkReferencedObject *)*puVar4;
-      if (phVar5 != (hkReferencedObject *)0x0) {
-        hkReferencedObject::removeReference(phVar5);
+      phVar3 = (hkReferencedObject *)*puVar2;
+      if (phVar3 != (hkReferencedObject *)0x0) {
+        hkReferencedObject::removeReference(phVar3);
       }
-      *puVar4 = *puVar3;
-      phVar7 = hkMemHeapAllocator();
+      *puVar2 = *puVar1;
+      phVar5 = hkMemHeapAllocator();
       if (local_40 == (local_3c & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,&local_48,8);
+        hkArrayUtil::_reserveMore(phVar5,&local_48,8);
       }
-      *(ulong64 *)((longlong)local_48 + (longlong)(int)local_40 * 8) = uVar6;
+      *(ulong64 *)((longlong)local_48 + (longlong)(int)local_40 * 8) = uVar4;
       local_40 = local_40 + 1;
     }
   }
-  lVar8 = (longlong)(int)(local_40 - 1);
+  lVar6 = (longlong)(int)(local_40 - 1);
   if (-1 < (int)(local_40 - 1)) {
     do {
-      s_moveToFront(param_1,*(InitNode **)((longlong)local_48 + lVar8 * 8));
-      lVar8 = lVar8 + -1;
-    } while (-1 < lVar8);
+      s_moveToFront(dstBaseAddr,*(InitNode **)((longlong)local_48 + lVar6 * 8));
+      lVar6 = lVar6 + -1;
+    } while (-1 < lVar6);
   }
-  phVar7 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_40 = 0;
   if (-1 < (int)local_3c) {
-    hkMemoryAllocator::bufFree2(phVar7,local_48,8,local_3c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar5,local_48,8,local_3c & 0x3fffffff);
   }
   local_48 = (void *)0x0;
   local_3c = 0x80000000;
@@ -197,7 +197,7 @@ SyncInfo * __thiscall hkMemoryInitUtil::SyncInfo::SyncInfo(SyncInfo *this)
 // global s_singleton 1564ad1d8 HighGlobal hkMemoryTracker * (8)
 // global hkThreadNumber 1564ad1e4 HighGlobal hkThreadLocalData<int> (4)
 
-void __cdecl hkMemoryInitUtil::SyncInfo::getLocalInfo(SyncInfo *param_1)
+void __cdecl hkMemoryInitUtil::SyncInfo::getLocalInfo(SyncInfo *s)
 
 {
   hkMemoryRouter *phVar1;
@@ -207,21 +207,21 @@ void __cdecl hkMemoryInitUtil::SyncInfo::getLocalInfo(SyncInfo *param_1)
   LPVOID pvVar5;
   
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  param_1->m_memoryRouter = phVar1;
-  param_1->m_fallBackMemoryRouter = hkMemoryRouter::s_fallbackRouter;
-  param_1->m_systemInitNodes = hkBaseSystem::InitNode::s_listHead;
+  s->m_memoryRouter = phVar1;
+  s->m_fallBackMemoryRouter = hkMemoryRouter::s_fallbackRouter;
+  s->m_systemInitNodes = hkBaseSystem::InitNode::s_listHead;
   phVar2 = hkMemorySystem::getInstancePtr();
-  param_1->m_memorySystem = phVar2;
+  s->m_memorySystem = phVar2;
   phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  param_1->m_monitors = phVar3;
-  param_1->m_mtCheckSection = hkMultiThreadCheck::s_criticalSection;
+  s->m_monitors = phVar3;
+  s->m_mtCheckSection = hkMultiThreadCheck::s_criticalSection;
   pvVar4 = hkStackTracer::getImplementation();
-  param_1->m_stackTracerImpl = pvVar4;
-  param_1->m_mtCheckStackTree = hkMultiThreadCheck::s_stackTree;
-  param_1->m_patchRegistry = (PatchRegistry *)hkReflect::Version::PatchRegistry::singleton;
-  param_1->m_memoryTracker = hkMemoryTracker::s_singleton;
+  s->m_stackTracerImpl = pvVar4;
+  s->m_mtCheckStackTree = hkMultiThreadCheck::s_stackTree;
+  s->m_patchRegistry = (PatchRegistry *)hkReflect::Version::PatchRegistry::singleton;
+  s->m_memoryTracker = hkMemoryTracker::s_singleton;
   pvVar5 = TlsGetValue(hkThreadNumber.m_slotID);
-  param_1->m_threadNumber = (int)pvVar5;
+  s->m_threadNumber = (int)pvVar5;
   return;
 }
 
@@ -232,33 +232,33 @@ void __cdecl hkMemoryInitUtil::SyncInfo::getLocalInfo(SyncInfo *param_1)
 
 void __cdecl
 hkMemoryInitUtil::SyncInfo::syncLocalInitNodes
-          (SyncInfo *param_1,
-          hkFlags<hkMemoryInitUtil::SyncInfo::ExcludeFlagsBits,unsigned_char> param_2)
+          (SyncInfo *baseSystemInfo,
+          hkFlags<hkMemoryInitUtil::SyncInfo::ExcludeFlagsBits,unsigned_char> exclude)
 
 {
   InitNode *pIVar1;
   char *pcVar2;
   
-  hkMemoryTracker::setInstance(param_1->m_memoryTracker);
-  hkMemoryRouter::s_fallbackRouter = param_1->m_fallBackMemoryRouter;
-  hkStackTracer::replaceImplementation(param_1->m_stackTracerImpl);
-  hkMemoryRouter::replaceInstance(param_1->m_memoryRouter);
-  hkMemorySystem::replaceInstance(param_1->m_memorySystem);
-  if (param_1->m_systemInitNodes != (InitNode *)0x0) {
-    pIVar1 = findByName(param_1->m_systemInitNodes,"hkReflect::Version::PatchRegistry");
+  hkMemoryTracker::setInstance(baseSystemInfo->m_memoryTracker);
+  hkMemoryRouter::s_fallbackRouter = baseSystemInfo->m_fallBackMemoryRouter;
+  hkStackTracer::replaceImplementation(baseSystemInfo->m_stackTracerImpl);
+  hkMemoryRouter::replaceInstance(baseSystemInfo->m_memoryRouter);
+  hkMemorySystem::replaceInstance(baseSystemInfo->m_memorySystem);
+  if (baseSystemInfo->m_systemInitNodes != (InitNode *)0x0) {
+    pIVar1 = findByName(baseSystemInfo->m_systemInitNodes,"hkReflect::Version::PatchRegistry");
     pcVar2 = (char *)0x0;
-    if ((pIVar1 != (InitNode *)0x0) && ((param_2.m_storage & 2) != 0)) {
+    if ((pIVar1 != (InitNode *)0x0) && ((exclude.m_storage & 2) != 0)) {
       pcVar2 = pIVar1->m_name;
       pIVar1->m_name = "DONOTSYNC";
     }
-    populate(&hkBaseSystem::InitNode::s_listHead,param_1->m_systemInitNodes);
+    populate(&hkBaseSystem::InitNode::s_listHead,baseSystemInfo->m_systemInitNodes);
     if (pcVar2 != (char *)0x0) {
       pIVar1->m_name = pcVar2;
     }
   }
                     /* WARNING: Could not recover jumptable at 0x000142c1513f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  TlsSetValue(hkThreadNumber.m_slotID,(LPVOID)(longlong)param_1->m_threadNumber);
+  TlsSetValue(hkThreadNumber.m_slotID,(LPVOID)(longlong)baseSystemInfo->m_threadNumber);
   return;
 }
 
@@ -267,10 +267,10 @@ hkMemoryInitUtil::SyncInfo::syncLocalInitNodes
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 // global hkMonitorStream__m_lockCount 1564ac350 HighGlobal hkThreadLocalData<int> (4)
 
-void __cdecl hkMemoryInitUtil::SyncInfo::syncDebugInfo(SyncInfo *param_1)
+void __cdecl hkMemoryInitUtil::SyncInfo::syncDebugInfo(SyncInfo *info)
 
 {
-  TlsSetValue(hkMonitorStream__m_instance.m_slotID,param_1->m_monitors);
+  TlsSetValue(hkMonitorStream__m_instance.m_slotID,info->m_monitors);
                     /* WARNING: Could not recover jumptable at 0x000142c15080. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   TlsSetValue(hkMonitorStream__m_lockCount.m_slotID,(LPVOID)0x0);

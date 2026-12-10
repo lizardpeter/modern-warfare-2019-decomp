@@ -4,15 +4,15 @@
 
 hkServerTextHandler * __thiscall
 hkServerTextHandler::hkServerTextHandler
-          (hkServerTextHandler *this,hkVdbOStream *param_1,hkCriticalSection *param_2)
+          (hkServerTextHandler *this,hkVdbOStream *outStream,hkCriticalSection *outStreamLock)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkVisualDebuggerReporter__Output_;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_outStreamLock = param_2;
-  this->m_outStream = param_1;
+  this->m_outStreamLock = outStreamLock;
+  this->m_outStream = outStream;
   return this;
 }
 
@@ -20,8 +20,7 @@ hkServerTextHandler::hkServerTextHandler
 // 142C51660  outputText  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/hkservertexthandler.cpp:24)
 
 hkResult __thiscall
-hkServerTextHandler::outputText
-          (hkServerTextHandler *this,ulong64 param_1,Enum param_2,char *param_3,int param_4)
+hkServerTextHandler::outputText(hkServerTextHandler *this,ulong64 id,Enum level,char *text,int tag)
 
 {
   bool bVar1;
@@ -35,13 +34,12 @@ hkServerTextHandler::outputText
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->_padding_);
   if (this->_padding_ != 0) {
-    iVar3 = hkString::strLen((char *)CONCAT44(in_stack_0000002c,param_4));
+    iVar3 = hkString::strLen((char *)CONCAT44(in_stack_0000002c,tag));
     hkOArchive::write32((hkOArchive *)this->_padding_,iVar3 + 0xf);
     hkOArchive::write8u((hkOArchive *)this->_padding_,'0');
-    hkOArchive::write64u((hkOArchive *)this->_padding_,CONCAT44(in_register_00000084,param_2));
-    hkOArchive::write8u((hkOArchive *)this->_padding_,(uchar)param_3);
-    hkOArchive::writeString
-              ((hkOArchive *)this->_padding_,(char *)CONCAT44(in_stack_0000002c,param_4));
+    hkOArchive::write64u((hkOArchive *)this->_padding_,CONCAT44(in_register_00000084,level));
+    hkOArchive::write8u((hkOArchive *)this->_padding_,(uchar)text);
+    hkOArchive::writeString((hkOArchive *)this->_padding_,(char *)CONCAT44(in_stack_0000002c,tag));
     hkOArchive::write32((hkOArchive *)this->_padding_,in_stack_00000030);
     if ((hkOArchive *)this->_padding_ != (hkOArchive *)0x0) {
       hVar2 = hkOArchive::isOk((hkOArchive *)this->_padding_);
@@ -58,8 +56,8 @@ LAB_142c51705:
   if (!bVar1) {
     uVar4 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar4;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)id = uVar4;
+  return (hkResult)(int)id;
 }
 
 

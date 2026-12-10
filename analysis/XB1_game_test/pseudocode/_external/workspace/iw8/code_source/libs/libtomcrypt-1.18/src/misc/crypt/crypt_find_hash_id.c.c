@@ -2,7 +2,7 @@
 
 // 1437A60A0  find_hash_id  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_find_hash_id.c:22)
 
-int __cdecl find_hash_id(uchar param_1)
+int __cdecl find_hash_id(uchar ID)
 
 {
   uchar *puVar1;
@@ -11,7 +11,7 @@ int __cdecl find_hash_id(uchar param_1)
   iVar2 = 0;
   puVar1 = &DAT_156674828;
   do {
-    if (*puVar1 == param_1) {
+    if (*puVar1 == ID) {
       if (*(longlong *)(&hash_descriptor + (longlong)iVar2 * 0x80) == 0) {
         iVar2 = -1;
       }

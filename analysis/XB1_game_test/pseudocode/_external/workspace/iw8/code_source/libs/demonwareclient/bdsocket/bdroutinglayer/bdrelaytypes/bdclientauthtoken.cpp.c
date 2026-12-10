@@ -25,27 +25,28 @@ void __thiscall bdClientAuthToken::~bdClientAuthToken(bdClientAuthToken *this)
 
 bool __thiscall
 bdClientAuthToken::deserialize
-          (bdClientAuthToken *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdClientAuthToken *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if ((((bVar1) && (this->m_version == '\x01')) &&
       (bVar1 = bdBytePacker::removeBuffer
-                         (param_1,param_2,local_res20[0],local_res20,this->m_encrypted,0x38), bVar1)
-      ) && ((bVar1 = bdBytePacker::removeBuffer
-                               (param_1,param_2,local_res20[0],local_res20,this->m_secret,0x10),
-            bVar1 && (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                                        (param_1,param_2,local_res20[0],local_res20,
-                                         &this->m_expiresIn), bVar1)))) {
-    *param_4 = local_res20[0];
+                         (buffer,bufferSize,local_res20[0],local_res20,this->m_encrypted,0x38),
+      bVar1)) &&
+     ((bVar1 = bdBytePacker::removeBuffer
+                         (buffer,bufferSize,local_res20[0],local_res20,this->m_secret,0x10), bVar1
+      && (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
+                            (buffer,bufferSize,local_res20[0],local_res20,&this->m_expiresIn), bVar1
+         )))) {
+    *newOffset = local_res20[0];
     return true;
   }
-  *param_4 = *param_4;
+  *newOffset = *newOffset;
   return false;
 }
 
@@ -54,7 +55,7 @@ bdClientAuthToken::deserialize
 
 bool __thiscall
 bdClientAuthToken::serializeInit
-          (bdClientAuthToken *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdClientAuthToken *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
@@ -62,8 +63,8 @@ bdClientAuthToken::serializeInit
   uint uVar3;
   uint local_res20 [2];
   
-  uVar3 = param_3 + 1;
-  if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+  uVar3 = offset + 1;
+  if ((bufferSize < uVar3) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -73,24 +74,24 @@ bdClientAuthToken::serializeInit
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_143750399:
-    if (param_2 < uVar3) goto LAB_14375039d;
+    if (bufferSize < uVar3) goto LAB_14375039d;
   }
   else {
-    if (uVar3 <= param_2) {
-      *(uchar *)((longlong)param_1 + (ulonglong)param_3) = this->m_version;
+    if (uVar3 <= bufferSize) {
+      *(uchar *)((longlong)buffer + (ulonglong)offset) = this->m_version;
       goto LAB_143750399;
     }
 LAB_14375039d:
-    if (param_1 != (void *)0x0) goto LAB_14375044a;
+    if (buffer != (void *)0x0) goto LAB_14375044a;
   }
   bVar1 = bdBytePacker::appendBuffer
-                    (param_1,param_2,local_res20[0],local_res20,this->m_encrypted,0x38);
+                    (buffer,bufferSize,local_res20[0],local_res20,this->m_encrypted,0x38);
   if (!bVar1) goto LAB_14375044a;
   uVar2 = (ulonglong)local_res20[0];
   uVar3 = local_res20[0] + 4;
-  if ((param_2 < uVar3) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < uVar3) && (buffer != (void *)0x0)) {
     bVar1 = false;
   }
   else {
@@ -100,21 +101,21 @@ LAB_14375039d:
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
 LAB_14375042f:
-    if (uVar3 <= param_2) goto LAB_143750438;
+    if (uVar3 <= bufferSize) goto LAB_143750438;
   }
-  else if (uVar3 <= param_2) {
-    *(uint *)((longlong)param_1 + uVar2) = this->m_expiresIn;
+  else if (uVar3 <= bufferSize) {
+    *(uint *)((longlong)buffer + uVar2) = this->m_expiresIn;
     goto LAB_14375042f;
   }
-  if (param_1 != (void *)0x0) {
+  if (buffer != (void *)0x0) {
 LAB_14375044a:
-    *param_4 = *param_4;
+    *newOffset = *newOffset;
     return false;
   }
 LAB_143750438:
-  *param_4 = local_res20[0];
+  *newOffset = local_res20[0];
   return true;
 }
 
@@ -123,25 +124,25 @@ LAB_143750438:
 
 bool __thiscall
 bdClientAuthToken::deserializeInit
-          (bdClientAuthToken *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+          (bdClientAuthToken *this,void *buffer,uint bufferSize,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   uint local_res20 [2];
   
-  local_res20[0] = param_3;
+  local_res20[0] = offset;
   bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,local_res20,&this->m_version);
+                    (buffer,bufferSize,offset,local_res20,&this->m_version);
   if ((((bVar1) && (this->m_version == '\x01')) &&
       (bVar1 = bdBytePacker::removeBuffer
-                         (param_1,param_2,local_res20[0],local_res20,this->m_encrypted,0x38), bVar1)
-      ) && (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
-                              (param_1,param_2,local_res20[0],local_res20,&this->m_expiresIn), bVar1
-           )) {
-    *param_4 = local_res20[0];
+                         (buffer,bufferSize,local_res20[0],local_res20,this->m_encrypted,0x38),
+      bVar1)) &&
+     (bVar1 = bdBytePacker::removeBasicType<unsigned_int>
+                        (buffer,bufferSize,local_res20[0],local_res20,&this->m_expiresIn), bVar1)) {
+    *newOffset = local_res20[0];
     return true;
   }
-  *param_4 = *param_4;
+  *newOffset = *newOffset;
   return false;
 }
 
@@ -149,45 +150,45 @@ bdClientAuthToken::deserializeInit
 // 14374FFB0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdclientauthtoken.cpp:67)
 
 bdClientAuthToken * __thiscall
-bdClientAuthToken::operator=(bdClientAuthToken *this,bdClientAuthToken *param_1)
+bdClientAuthToken::operator=(bdClientAuthToken *this,bdClientAuthToken *other)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 8);
-  uVar2 = *(undefined8 *)(param_1->m_encrypted + 0x10);
-  uVar3 = *(undefined8 *)(param_1->m_encrypted + 0x18);
-  *(undefined8 *)this->m_encrypted = *(undefined8 *)param_1->m_encrypted;
+  uVar1 = *(undefined8 *)(other->m_encrypted + 8);
+  uVar2 = *(undefined8 *)(other->m_encrypted + 0x10);
+  uVar3 = *(undefined8 *)(other->m_encrypted + 0x18);
+  *(undefined8 *)this->m_encrypted = *(undefined8 *)other->m_encrypted;
   *(undefined8 *)(this->m_encrypted + 8) = uVar1;
   *(undefined8 *)(this->m_encrypted + 0x10) = uVar2;
   *(undefined8 *)(this->m_encrypted + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1->m_encrypted + 0x28);
-  *(undefined8 *)(this->m_encrypted + 0x20) = *(undefined8 *)(param_1->m_encrypted + 0x20);
+  uVar1 = *(undefined8 *)(other->m_encrypted + 0x28);
+  *(undefined8 *)(this->m_encrypted + 0x20) = *(undefined8 *)(other->m_encrypted + 0x20);
   *(undefined8 *)(this->m_encrypted + 0x28) = uVar1;
-  *(undefined8 *)(this->m_encrypted + 0x30) = *(undefined8 *)(param_1->m_encrypted + 0x30);
-  this->m_version = param_1->m_version;
-  uVar1 = *(undefined8 *)(param_1->m_secret + 8);
-  *(undefined8 *)this->m_secret = *(undefined8 *)param_1->m_secret;
+  *(undefined8 *)(this->m_encrypted + 0x30) = *(undefined8 *)(other->m_encrypted + 0x30);
+  this->m_version = other->m_version;
+  uVar1 = *(undefined8 *)(other->m_secret + 8);
+  *(undefined8 *)this->m_secret = *(undefined8 *)other->m_secret;
   *(undefined8 *)(this->m_secret + 8) = uVar1;
-  this->m_expiresIn = param_1->m_expiresIn;
+  this->m_expiresIn = other->m_expiresIn;
   return this;
 }
 
 
 // 143750000  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelaytypes/bdclientauthtoken.cpp:77)
 
-bool __thiscall bdClientAuthToken::operator==(bdClientAuthToken *this,bdClientAuthToken *param_1)
+bool __thiscall bdClientAuthToken::operator==(bdClientAuthToken *this,bdClientAuthToken *other)
 
 {
   int iVar1;
   
-  iVar1 = memcmp(this->m_encrypted,param_1->m_encrypted,0x38);
-  if ((((iVar1 == 0) && (this->m_version == param_1->m_version)) &&
-      (*(longlong *)this->m_secret == *(longlong *)param_1->m_secret)) &&
-     ((*(longlong *)(this->m_secret + 8) == *(longlong *)(param_1->m_secret + 8) &&
-      (this->m_expiresIn == param_1->m_expiresIn)))) {
+  iVar1 = memcmp(this->m_encrypted,other->m_encrypted,0x38);
+  if ((((iVar1 == 0) && (this->m_version == other->m_version)) &&
+      (*(longlong *)this->m_secret == *(longlong *)other->m_secret)) &&
+     ((*(longlong *)(this->m_secret + 8) == *(longlong *)(other->m_secret + 8) &&
+      (this->m_expiresIn == other->m_expiresIn)))) {
     return true;
   }
   return false;

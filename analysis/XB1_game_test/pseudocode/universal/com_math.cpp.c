@@ -26,7 +26,7 @@ float __cdecl I_crandom(void)
 
 // 14181D090  GaussianRandom  (universal/com_math.cpp:200)
 
-void __cdecl GaussianRandom(float *param_1,float *param_2)
+void __cdecl GaussianRandom(float *f0,float *f1)
 
 {
   undefined1 auVar1 [16];
@@ -38,12 +38,12 @@ void __cdecl GaussianRandom(float *param_1,float *param_2)
   float fVar6;
   float fVar7;
   
-  if (param_1 == (float *)0x0) {
+  if (f0 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(f0)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (f1 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(f1)","%s");
@@ -62,46 +62,46 @@ void __cdecl GaussianRandom(float *param_1,float *param_2)
   } while (fVar3 < _X);
   fVar3 = logf(_X);
   fVar3 = SQRT((fVar3 * -2.0) / _X);
-  *param_1 = fVar3 * fVar4;
-  *param_2 = fVar3 * fVar5;
+  *f0 = fVar3 * fVar4;
+  *f1 = fVar3 * fVar5;
   return;
 }
 
 
 // 14181D260  GaussianWeight1D  (universal/com_math.cpp:223)
 
-float __cdecl GaussianWeight1D(float param_1,float param_2)
+float __cdecl GaussianWeight1D(float x,float sigma)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = param_2 * param_2 * 2.0;
-  fVar1 = expf(param_1 * param_1 * (-1.0 / fVar2));
+  fVar2 = sigma * sigma * 2.0;
+  fVar1 = expf(x * x * (-1.0 / fVar2));
   return fVar1 / SQRT(fVar2 * 3.1415927);
 }
 
 
 // 141822D30  PointInCircleFromUniformDeviates  (universal/com_math.cpp:230)
 
-void __cdecl PointInCircleFromUniformDeviates(float param_1,float param_2,vec2_t *param_3)
+void __cdecl PointInCircleFromUniformDeviates(float radiusDeviate,float yawDeviate,vec2_t *point)
 
 {
   float fVar1;
   float local_res8 [2];
   float local_res10 [6];
   
-  fVar1 = SQRT(param_1);
-  FastSinCos(param_2 * 6.2831855,local_res10,local_res8);
-  param_3->v[0] = fVar1 * local_res8[0];
-  param_3->v[1] = fVar1 * local_res10[0];
+  fVar1 = SQRT(radiusDeviate);
+  FastSinCos(yawDeviate * 6.2831855,local_res10,local_res8);
+  point->v[0] = fVar1 * local_res8[0];
+  point->v[1] = fVar1 * local_res10[0];
   return;
 }
 
 
 // 141822FE0  PointOnSphereFromUniformDeviates  (universal/com_math.cpp:247)
 
-void __cdecl PointOnSphereFromUniformDeviates(float param_1,float param_2,vec3_t *param_3)
+void __cdecl PointOnSphereFromUniformDeviates(float azimuthDeviate,float yawDeviate,vec3_t *unitVec)
 
 {
   float fVar1;
@@ -109,37 +109,38 @@ void __cdecl PointOnSphereFromUniformDeviates(float param_1,float param_2,vec3_t
   float local_res8 [2];
   float local_res10 [6];
   
-  fVar2 = param_1 * 2.0 - 1.0;
+  fVar2 = azimuthDeviate * 2.0 - 1.0;
   fVar1 = SQRT(1.0 - fVar2 * fVar2);
-  FastSinCos(param_2 * 6.2831855,local_res10,local_res8);
-  param_3->v[2] = fVar2;
-  param_3->v[0] = fVar1 * local_res8[0];
-  param_3->v[1] = fVar1 * local_res10[0];
+  FastSinCos(yawDeviate * 6.2831855,local_res10,local_res8);
+  unitVec->v[2] = fVar2;
+  unitVec->v[0] = fVar1 * local_res8[0];
+  unitVec->v[1] = fVar1 * local_res10[0];
   return;
 }
 
 
 // 141822F50  PointOnHemisphereFromUniformDeviates  (universal/com_math.cpp:265)
 
-void __cdecl PointOnHemisphereFromUniformDeviates(float param_1,float param_2,vec3_t *param_3)
+void __cdecl
+PointOnHemisphereFromUniformDeviates(float azimuthDeviate,float yawDeviate,vec3_t *unitVec)
 
 {
   float fVar1;
   float local_res8 [2];
   float local_res10 [6];
   
-  fVar1 = SQRT(1.0 - param_1 * param_1);
-  FastSinCos(param_2 * 6.2831855,local_res10,local_res8);
-  param_3->v[2] = param_1;
-  param_3->v[0] = fVar1 * local_res8[0];
-  param_3->v[1] = fVar1 * local_res10[0];
+  fVar1 = SQRT(1.0 - azimuthDeviate * azimuthDeviate);
+  FastSinCos(yawDeviate * 6.2831855,local_res10,local_res8);
+  unitVec->v[2] = azimuthDeviate;
+  unitVec->v[0] = fVar1 * local_res8[0];
+  unitVec->v[1] = fVar1 * local_res10[0];
   return;
 }
 
 
 // 1418298C0  UniformPointsInCircle  (universal/com_math.cpp:283)
 
-void __cdecl UniformPointsInCircle(uint param_1,void *param_2,uint param_3)
+void __cdecl UniformPointsInCircle(uint pointCount,void *points,uint stride)
 
 {
   float fVar1;
@@ -149,23 +150,23 @@ void __cdecl UniformPointsInCircle(uint param_1,void *param_2,uint param_3)
   float fVar5;
   float fVar6;
   
-  uVar3 = (ulonglong)param_1;
-  if (param_2 == (void *)0x0) {
+  uVar3 = (ulonglong)pointCount;
+  if (points == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(points)","%s");
   }
-  if (7 < param_3) {
+  if (7 < stride) {
     fVar6 = 0.32556814;
     fVar5 = 0.94551855;
     fVar4 = (float)uVar3;
     fVar1 = (1.0 / fVar4) * 0.5;
-    if (param_1 != 0) {
+    if (pointCount != 0) {
       do {
-        *(float *)((longlong)param_2 + 4) = SQRT(fVar1) * fVar6;
-        *(float *)param_2 = SQRT(fVar1) * fVar5;
+        *(float *)((longlong)points + 4) = SQRT(fVar1) * fVar6;
+        *(float *)points = SQRT(fVar1) * fVar5;
         fVar2 = fVar5 * 0.6754903;
-        param_2 = (void *)((longlong)param_2 + (ulonglong)param_3);
+        points = (void *)((longlong)points + (ulonglong)stride);
         fVar5 = fVar5 * -0.7373689 - fVar6 * -0.6754903;
         fVar1 = fVar1 + 1.0 / fVar4;
         uVar3 = uVar3 - 1;
@@ -182,7 +183,7 @@ void __cdecl UniformPointsInCircle(uint param_1,void *param_2,uint param_3)
 
 // 141829A80  UniformPointsOnHemisphere  (universal/com_math.cpp:320)
 
-void __cdecl UniformPointsOnHemisphere(uint param_1,void *param_2,uint param_3)
+void __cdecl UniformPointsOnHemisphere(uint pointCount,void *points,uint stride)
 
 {
   ulonglong uVar1;
@@ -192,25 +193,25 @@ void __cdecl UniformPointsOnHemisphere(uint param_1,void *param_2,uint param_3)
   float fVar5;
   float fVar6;
   
-  uVar1 = (ulonglong)param_1;
-  if (param_2 == (void *)0x0) {
+  uVar1 = (ulonglong)pointCount;
+  if (points == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(points)","%s");
   }
-  if (0xb < param_3) {
+  if (0xb < stride) {
     fVar6 = 1.0;
     fVar2 = (float)uVar1;
     fVar4 = (1.0 / fVar2) * 0.5;
     fVar5 = 0.0;
-    if (param_1 != 0) {
+    if (pointCount != 0) {
       do {
         fVar3 = SQRT(1.0 - fVar4 * fVar4);
-        *(float *)param_2 = fVar3 * fVar6;
-        *(float *)((longlong)param_2 + 4) = fVar3 * fVar5;
+        *(float *)points = fVar3 * fVar6;
+        *(float *)((longlong)points + 4) = fVar3 * fVar5;
         fVar3 = fVar6 * 0.6754903;
-        *(float *)((longlong)param_2 + 8) = fVar4;
-        param_2 = (void *)((longlong)param_2 + (ulonglong)param_3);
+        *(float *)((longlong)points + 8) = fVar4;
+        points = (void *)((longlong)points + (ulonglong)stride);
         fVar6 = fVar6 * -0.7373689 - fVar5 * -0.6754903;
         fVar4 = fVar4 + 1.0 / fVar2;
         uVar1 = uVar1 - 1;
@@ -227,7 +228,7 @@ void __cdecl UniformPointsOnHemisphere(uint param_1,void *param_2,uint param_3)
 
 // 141829C70  UniformPointsOnSphere  (universal/com_math.cpp:360)
 
-void __cdecl UniformPointsOnSphere(uint param_1,void *param_2,uint param_3)
+void __cdecl UniformPointsOnSphere(uint pointCount,void *points,uint stride)
 
 {
   float fVar1;
@@ -238,26 +239,26 @@ void __cdecl UniformPointsOnSphere(uint param_1,void *param_2,uint param_3)
   float fVar6;
   float fVar7;
   
-  uVar2 = (ulonglong)param_1;
-  if (param_2 == (void *)0x0) {
+  uVar2 = (ulonglong)pointCount;
+  if (points == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x174,
                        ASSERT_TYPE_ASSERT,"(points)","%s");
   }
-  if (0xb < param_3) {
+  if (0xb < stride) {
     fVar6 = 1.0;
     fVar3 = (float)uVar2;
     fVar7 = (1.0 / fVar3) * 0.5;
     fVar5 = 0.0;
-    if (param_1 != 0) {
+    if (pointCount != 0) {
       do {
         fVar1 = fVar7 * 2.0 - 1.0;
         fVar4 = SQRT(1.0 - fVar1 * fVar1);
-        *(float *)param_2 = fVar4 * fVar6;
-        *(float *)((longlong)param_2 + 4) = fVar4 * fVar5;
+        *(float *)points = fVar4 * fVar6;
+        *(float *)((longlong)points + 4) = fVar4 * fVar5;
         fVar4 = fVar6 * 0.6754903;
-        *(float *)((longlong)param_2 + 8) = fVar1;
-        param_2 = (void *)((longlong)param_2 + (ulonglong)param_3);
+        *(float *)((longlong)points + 8) = fVar1;
+        points = (void *)((longlong)points + (ulonglong)stride);
         fVar6 = fVar6 * -0.7373689 - fVar5 * -0.6754903;
         fVar7 = fVar7 + 1.0 / fVar3;
         uVar2 = uVar2 - 1;
@@ -274,7 +275,7 @@ void __cdecl UniformPointsOnSphere(uint param_1,void *param_2,uint param_3)
 
 // 14181AF10  DiffTrack  (universal/com_math.cpp:400)
 
-void __cdecl DiffTrack(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5)
+void __cdecl DiffTrack(vec3_t *tgt,vec3_t *cur,float rate,float deltaTime,vec3_t *out)
 
 {
   uint uVar1;
@@ -282,8 +283,8 @@ void __cdecl DiffTrack(vec3_t *param_1,vec3_t *param_2,float param_3,float param
   longlong lVar3;
   float fVar4;
   
-  lVar3 = (longlong)param_2 - (longlong)param_1;
-  lVar2 = (longlong)param_5 - (longlong)param_1;
+  lVar3 = (longlong)cur - (longlong)tgt;
+  lVar2 = (longlong)out - (longlong)tgt;
   uVar1 = 0;
   do {
     if (2 < uVar1) {
@@ -300,7 +301,7 @@ void __cdecl DiffTrack(vec3_t *param_1,vec3_t *param_2,float param_3,float param
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar4 = DiffTrack(param_1->v[0],*(float *)(lVar3 + (longlong)param_1),param_3,param_4);
+    fVar4 = DiffTrack(tgt->v[0],*(float *)(lVar3 + (longlong)tgt),rate,deltaTime);
     if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -308,8 +309,8 @@ void __cdecl DiffTrack(vec3_t *param_1,vec3_t *param_2,float param_3,float param
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)param_1 + lVar2) = fVar4;
-    param_1 = (vec3_t *)(param_1->v + 1);
+    *(float *)((longlong)tgt + lVar2) = fVar4;
+    tgt = (vec3_t *)(tgt->v + 1);
     uVar1 = uVar1 + 1;
   } while ((int)uVar1 < 3);
   return;
@@ -318,8 +319,7 @@ void __cdecl DiffTrack(vec3_t *param_1,vec3_t *param_2,float param_3,float param
 
 // 14181B0C0  DiffTrackAngles  (universal/com_math.cpp:409)
 
-void __cdecl
-DiffTrackAngles(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5)
+void __cdecl DiffTrackAngles(vec3_t *tgt,vec3_t *cur,float rate,float deltaTime,vec3_t *outAngles)
 
 {
   uint uVar1;
@@ -327,8 +327,8 @@ DiffTrackAngles(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3
   longlong lVar3;
   float fVar4;
   
-  lVar3 = (longlong)param_2 - (longlong)param_1;
-  lVar2 = (longlong)param_5 - (longlong)param_1;
+  lVar3 = (longlong)cur - (longlong)tgt;
+  lVar2 = (longlong)outAngles - (longlong)tgt;
   uVar1 = 0;
   do {
     if (2 < uVar1) {
@@ -345,7 +345,7 @@ DiffTrackAngles(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar4 = DiffTrackAngle(param_1->v[0],*(float *)(lVar3 + (longlong)param_1),param_3,param_4);
+    fVar4 = DiffTrackAngle(tgt->v[0],*(float *)(lVar3 + (longlong)tgt),rate,deltaTime);
     if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -353,8 +353,8 @@ DiffTrackAngles(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    *(float *)((longlong)param_1 + lVar2) = fVar4;
-    param_1 = (vec3_t *)(param_1->v + 1);
+    *(float *)((longlong)tgt + lVar2) = fVar4;
+    tgt = (vec3_t *)(tgt->v + 1);
     uVar1 = uVar1 + 1;
   } while ((int)uVar1 < 3);
   return;
@@ -363,7 +363,7 @@ DiffTrackAngles(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3
 
 // 14181DB10  GraphGetValueFromFraction  (universal/com_math.cpp:418)
 
-float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_3)
+float __cdecl GraphGetValueFromFraction(int knotCount,vec2_t *knots,float fraction)
 
 {
   float fVar1;
@@ -373,31 +373,31 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
   int iVar5;
   float fVar6;
   
-  if (param_2 == (vec2_t *)0x0) {
+  if (knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1a7,
                        ASSERT_TYPE_ASSERT,"(knots)","%s");
   }
-  if (param_1 < 2) {
+  if (knotCount < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1a8,
                        ASSERT_TYPE_ASSERT,"( ( knotCount >= 2 ) )","( knotCount ) = %i");
   }
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((fraction < 0.0) || (1.0 < fraction)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"( ( fraction >= 0.0f && fraction <= 1.0f ) )",
                        "( fraction ) = %g");
   }
-  if (param_2[(longlong)param_1 + -1].v[0] != 1.0) {
+  if (knots[(longlong)knotCount + -1].v[0] != 1.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"( ( knots[knotCount - 1][0] == 1.0f ) )",
                        "( knots[knotCount - 1][0] ) = %g");
   }
   iVar5 = 1;
-  pvVar2 = param_2;
-  if (1 < param_1) {
+  pvVar2 = knots;
+  if (1 < knotCount) {
     do {
       pvVar3 = pvVar2 + 1;
       if (pvVar3->v[0] - pvVar2->v[0] <= 0.0) {
@@ -408,8 +408,8 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
                            "%s\n\tGraph query with 0 length between 2 knots");
       }
       fVar6 = pvVar3->v[0] - pvVar2->v[0];
-      if ((fVar6 != 0.0) && (param_3 <= pvVar3->v[0])) {
-        fVar6 = (param_3 - pvVar2->v[0]) / fVar6;
+      if ((fVar6 != 0.0) && (fraction <= pvVar3->v[0])) {
+        fVar6 = (fraction - pvVar2->v[0]) / fVar6;
         if ((fVar6 < 0.0) || (1.0 < fVar6)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1b9,
@@ -418,7 +418,7 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
                              "( adjustedFrac ) = %g");
         }
         lVar4 = (longlong)iVar5;
-        fVar1 = *(float *)((longlong)param_2 + lVar4 * 8 + -4);
+        fVar1 = *(float *)((longlong)knots + lVar4 * 8 + -4);
         if ((fVar1 < 0.0) || (1.0 < fVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1ba,
@@ -426,7 +426,7 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
                              "( ( knots[knotIndex - 1][1] >= 0.0f && knots[knotIndex - 1][1] <= 1.0f ) )"
                              ,"( knots[knotIndex - 1][1] ) = %g");
         }
-        fVar1 = *(float *)((longlong)param_2 + lVar4 * 8 + 4);
+        fVar1 = *(float *)((longlong)knots + lVar4 * 8 + 4);
         if ((fVar1 < 0.0) || (1.0 < fVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1bb,
@@ -434,9 +434,9 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
                              "( ( knots[knotIndex][1] >= 0.0f && knots[knotIndex][1] <= 1.0f ) )",
                              "( knots[knotIndex][1] ) = %g");
         }
-        fVar6 = (*(float *)((longlong)param_2 + lVar4 * 8 + 4) -
-                *(float *)((longlong)param_2 + lVar4 * 8 + -4)) * fVar6 +
-                *(float *)((longlong)param_2 + lVar4 * 8 + -4);
+        fVar6 = (*(float *)((longlong)knots + lVar4 * 8 + 4) -
+                *(float *)((longlong)knots + lVar4 * 8 + -4)) * fVar6 +
+                *(float *)((longlong)knots + lVar4 * 8 + -4);
         if ((0.0 <= fVar6) && (fVar6 <= 1.0)) {
           return fVar6;
         }
@@ -444,7 +444,7 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
       }
       iVar5 = iVar5 + 1;
       pvVar2 = pvVar3;
-    } while (iVar5 < param_1);
+    } while (iVar5 < knotCount);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1c2,
@@ -455,7 +455,7 @@ float __cdecl GraphGetValueFromFraction(int param_1,vec2_t *param_2,float param_
 
 // 14181DF30  GraphGetValueFromFractionUnnormalized  (universal/com_math.cpp:456)
 
-float __cdecl GraphGetValueFromFractionUnnormalized(int param_1,vec2_t *param_2,float param_3)
+float __cdecl GraphGetValueFromFractionUnnormalized(int knotCount,vec2_t *knots,float fraction)
 
 {
   float fVar1;
@@ -464,22 +464,22 @@ float __cdecl GraphGetValueFromFractionUnnormalized(int param_1,vec2_t *param_2,
   longlong lVar4;
   int iVar5;
   
-  if (param_2 == (vec2_t *)0x0) {
+  if (knots == (vec2_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(knots)","%s");
   }
-  if (param_1 < 2) {
+  if (knotCount < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1ce,
                        ASSERT_TYPE_ASSERT,"( ( knotCount >= 2 ) )","( knotCount ) = %i");
   }
   iVar5 = 1;
-  if (1 < (longlong)param_1) {
+  if (1 < (longlong)knotCount) {
     lVar4 = 1;
     do {
-      fVar1 = param_2[lVar4].v[0];
-      fVar2 = param_2[lVar4 + -1].v[0];
+      fVar1 = knots[lVar4].v[0];
+      fVar2 = knots[lVar4 + -1].v[0];
       if (fVar1 <= fVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1da,
@@ -493,11 +493,11 @@ float __cdecl GraphGetValueFromFractionUnnormalized(int param_1,vec2_t *param_2,
                            ASSERT_TYPE_ASSERT,"(currentX - prevX > 0.f)",
                            "%s\n\tGraph with 0 length between two X values.");
       }
-      if ((fVar3 != 0.0) && (param_3 <= fVar1)) {
+      if ((fVar3 != 0.0) && (fraction <= fVar1)) {
         lVar4 = (longlong)iVar5;
-        fVar1 = (*(float *)((longlong)param_2 + lVar4 * 8 + 4) -
-                *(float *)((longlong)param_2 + lVar4 * 8 + -4)) * ((param_3 - fVar2) / fVar3) +
-                *(float *)((longlong)param_2 + lVar4 * 8 + -4);
+        fVar1 = (*(float *)((longlong)knots + lVar4 * 8 + 4) -
+                *(float *)((longlong)knots + lVar4 * 8 + -4)) * ((fraction - fVar2) / fVar3) +
+                *(float *)((longlong)knots + lVar4 * 8 + -4);
         if (fVar1 != 3.4028235e+38) {
           return fVar1;
         }
@@ -505,7 +505,7 @@ float __cdecl GraphGetValueFromFractionUnnormalized(int param_1,vec2_t *param_2,
       }
       iVar5 = iVar5 + 1;
       lVar4 = lVar4 + 1;
-    } while (lVar4 < param_1);
+    } while (lVar4 < knotCount);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1ee,
@@ -516,42 +516,42 @@ float __cdecl GraphGetValueFromFractionUnnormalized(int param_1,vec2_t *param_2,
 // 1418170F0  BoxMullerTransform  (universal/com_math.cpp:503)
 
 void __cdecl
-BoxMullerTransform(float param_1,float param_2,float param_3,float param_4,float *param_5,
-                  float *param_6)
+BoxMullerTransform(float uniformRandomA,float uniformRandomB,float mean,float standardDeviation,
+                  float *outNormalRandomA,float *outNormalRandomB)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if ((param_1 <= 0.0) || (1.0 <= param_1)) {
+  if ((uniformRandomA <= 0.0) || (1.0 <= uniformRandomA)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1f8,
                        ASSERT_TYPE_ASSERT,"(0.0f < uniformRandomA && uniformRandomA < 1.0f)",
                        "%s\n\tBoxMullerTransform(): uniformRandomA must be greater than 0.0 and less than 1.0.  Provided: %f"
                       );
   }
-  if ((0.0 < param_2) && (param_2 < 1.0)) {
-    if (param_4 < 0.0) {
+  if ((0.0 < uniformRandomB) && (uniformRandomB < 1.0)) {
+    if (standardDeviation < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1fa,
                          ASSERT_TYPE_ASSERT,"(standardDeviation >= 0.0f)",
                          "%s\n\tBoxMullerTransform(): standardDeviation must be non-negative.  Provided %f."
                         );
     }
-    if (param_5 == (float *)0x0) {
+    if (outNormalRandomA == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1fb,
                          ASSERT_TYPE_ASSERT,"(outNormalRandomA)","%s");
     }
-    fVar1 = logf(param_1);
-    fVar2 = param_2 * 6.2831855;
+    fVar1 = logf(uniformRandomA);
+    fVar2 = uniformRandomB * 6.2831855;
     fVar3 = SQRT(fVar1 * -2.0);
     fVar1 = cosf(fVar2);
-    *param_5 = fVar1 * fVar3 * param_4 + param_3;
-    if (param_6 != (float *)0x0) {
+    *outNormalRandomA = fVar1 * fVar3 * standardDeviation + mean;
+    if (outNormalRandomB != (float *)0x0) {
       fVar2 = sinf(fVar2);
-      *param_6 = fVar2 * fVar3 * param_4 + param_3;
+      *outNormalRandomB = fVar2 * fVar3 * standardDeviation + mean;
     }
     return;
   }
@@ -565,13 +565,13 @@ BoxMullerTransform(float param_1,float param_2,float param_3,float param_4,float
 
 // 141824AB0  Q_log2  (universal/com_math.cpp:526)
 
-int __cdecl Q_log2(int param_1)
+int __cdecl Q_log2(int val)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  while (param_1 = param_1 >> 1, param_1 != 0) {
+  while (val = val >> 1, val != 0) {
     iVar1 = iVar1 + 1;
   }
   return iVar1;
@@ -580,7 +580,7 @@ int __cdecl Q_log2(int param_1)
 
 // 14181B270  DirToByte  (universal/com_math.cpp:544)
 
-uchar __cdecl DirToByte(vec3_t *param_1)
+uchar __cdecl DirToByte(vec3_t *dir)
 
 {
   float fVar1;
@@ -595,9 +595,9 @@ uchar __cdecl DirToByte(vec3_t *param_1)
   auVar6._12_4_ = 0;
   bVar5 = 0;
   do {
-    fVar1 = param_1->v[1] * *(float *)((longlong)bytedirs + uVar4 * 0xc + 4) +
-            param_1->v[0] * bytedirs[uVar4].v[0] +
-            param_1->v[2] * *(float *)((longlong)bytedirs + uVar4 * 0xc + 8);
+    fVar1 = dir->v[1] * *(float *)((longlong)bytedirs + uVar4 * 0xc + 4) +
+            dir->v[0] * bytedirs[uVar4].v[0] +
+            dir->v[2] * *(float *)((longlong)bytedirs + uVar4 * 0xc + 8);
     bVar2 = (byte)uVar4;
     if (fVar1 <= auVar6._0_4_) {
       bVar2 = bVar5;
@@ -619,37 +619,37 @@ uchar __cdecl DirToByte(vec3_t *param_1)
 
 // 141818BF0  ByteToDir  (universal/com_math.cpp:566)
 
-void __cdecl ByteToDir(int param_1,vec3_t *param_2)
+void __cdecl ByteToDir(int b,vec3_t *dir)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_1;
-  if (0xa1 < (uint)param_1) {
+  lVar1 = (longlong)b;
+  if (0xa1 < (uint)b) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x237,
                        ASSERT_TYPE_ASSERT,"( 0 ) <= ( b ) && ( b ) <= ( (162 - 1) )",
                        "b not in [0, (NUMVERTEXNORMALS - 1)]\n\t%i not in [%i, %i]");
   }
-  param_2->v[0] = bytedirs[lVar1].v[0];
-  param_2->v[1] = *(float *)((longlong)bytedirs + lVar1 * 0xc + 4);
-  param_2->v[2] = *(float *)((longlong)bytedirs + lVar1 * 0xc + 8);
+  dir->v[0] = bytedirs[lVar1].v[0];
+  dir->v[1] = *(float *)((longlong)bytedirs + lVar1 * 0xc + 4);
+  dir->v[2] = *(float *)((longlong)bytedirs + lVar1 * 0xc + 8);
   return;
 }
 
 
 // 14182B0C0  Vec2MinorAxis  (universal/com_math.cpp:579)
 
-int __cdecl Vec2MinorAxis(vec2_t *param_1)
+int __cdecl Vec2MinorAxis(vec2_t *dir)
 
 {
-  return (int)(param_1->v[1] * param_1->v[1] < param_1->v[0] * param_1->v[0]);
+  return (int)(dir->v[1] * dir->v[1] < dir->v[0] * dir->v[0]);
 }
 
 
 // 14182B0F0  Vec3ProjectionCoords  (universal/com_math.cpp:592)
 
-int __cdecl Vec3ProjectionCoords(vec3_t *param_1,int *param_2,int *param_3)
+int __cdecl Vec3ProjectionCoords(vec3_t *dir,int *xCoord,int *yCoord)
 
 {
   float fVar1;
@@ -660,14 +660,14 @@ int __cdecl Vec3ProjectionCoords(vec3_t *param_1,int *param_2,int *param_3)
   int iVar6;
   int iVar7;
   
-  fVar1 = param_1->v[0];
-  fVar2 = param_1->v[2];
-  fVar3 = param_1->v[1];
+  fVar1 = dir->v[0];
+  fVar2 = dir->v[2];
+  fVar3 = dir->v[1];
   fVar4 = fVar2 * fVar2;
   fVar5 = fVar3 * fVar3;
   if ((fVar1 * fVar1 <= fVar4) && (fVar5 <= fVar4)) {
-    *param_2 = (uint)(fVar2 <= 0.0);
-    *param_3 = (uint)(0.0 < fVar2);
+    *xCoord = (uint)(fVar2 <= 0.0);
+    *yCoord = (uint)(0.0 < fVar2);
     return 2;
   }
   if ((fVar1 * fVar1 <= fVar5) && (fVar4 <= fVar5)) {
@@ -677,17 +677,17 @@ int __cdecl Vec3ProjectionCoords(vec3_t *param_1,int *param_2,int *param_3)
       iVar6 = 2;
       iVar7 = 0;
     }
-    *param_2 = iVar7;
-    *param_3 = iVar6;
+    *xCoord = iVar7;
+    *yCoord = iVar6;
     return 1;
   }
   if (fVar1 <= 0.0) {
-    *param_2 = 2;
-    *param_3 = 1;
+    *xCoord = 2;
+    *yCoord = 1;
     return 0;
   }
-  *param_2 = 1;
-  *param_3 = 2;
+  *xCoord = 1;
+  *yCoord = 2;
   return 0;
 }
 
@@ -697,7 +697,7 @@ int __cdecl Vec3ProjectionCoords(vec3_t *param_1,int *param_2,int *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Vec3RotateSelf(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl Vec3RotateSelf(vec3_t *v,tmat33_t<vec3_t> *matrix)
 
 {
   undefined1 auStack_48 [32];
@@ -705,10 +705,10 @@ void __cdecl Vec3RotateSelf(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28.v[0] = param_1->v[0];
-  local_28.v[1] = param_1->v[1];
-  local_28.v[2] = param_1->v[2];
-  Vec3Rotate(&local_28,param_2,param_1);
+  local_28.v[0] = v->v[0];
+  local_28.v[1] = v->v[1];
+  local_28.v[2] = v->v[2];
+  Vec3Rotate(&local_28,matrix,v);
   return;
 }
 
@@ -716,7 +716,7 @@ void __cdecl Vec3RotateSelf(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
 // 1418256A0  RotatePointAroundPoint  (universal/com_math.cpp:654)
 
 void __cdecl
-RotatePointAroundPoint(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4)
+RotatePointAroundPoint(vec3_t *dst,vec3_t *point,vec3_t *pivotPoint,tmat33_t<vec3_t> *rotation)
 
 {
   float fVar1;
@@ -729,20 +729,19 @@ RotatePointAroundPoint(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<
   float fVar8;
   float fVar9;
   
-  fVar1 = (param_4->_s_1).row0.v[1];
-  fVar2 = (param_4->_s_1).row1.v[1];
-  fVar3 = (param_4->_s_1).row2.v[1];
-  fVar4 = (param_4->_s_1).row0.v[2];
-  fVar5 = (param_4->_s_1).row1.v[2];
-  fVar6 = (param_4->_s_1).row2.v[2];
-  fVar7 = param_2->v[1] - param_3->v[1];
-  fVar8 = param_2->v[0] - param_3->v[0];
-  fVar9 = param_2->v[2] - param_3->v[2];
-  param_1->v[0] =
-       fVar7 * param_4->m[1].v[0] + fVar8 * *(float *)param_4 + fVar9 * param_4->m[2].v[0] +
-       param_3->v[0];
-  param_1->v[1] = fVar8 * fVar1 + fVar7 * fVar2 + fVar9 * fVar3 + param_3->v[1];
-  param_1->v[2] = fVar8 * fVar4 + fVar7 * fVar5 + fVar9 * fVar6 + param_3->v[2];
+  fVar1 = (rotation->_s_1).row0.v[1];
+  fVar2 = (rotation->_s_1).row1.v[1];
+  fVar3 = (rotation->_s_1).row2.v[1];
+  fVar4 = (rotation->_s_1).row0.v[2];
+  fVar5 = (rotation->_s_1).row1.v[2];
+  fVar6 = (rotation->_s_1).row2.v[2];
+  fVar7 = point->v[1] - pivotPoint->v[1];
+  fVar8 = point->v[0] - pivotPoint->v[0];
+  fVar9 = point->v[2] - pivotPoint->v[2];
+  dst->v[0] = fVar7 * rotation->m[1].v[0] + fVar8 * *(float *)rotation + fVar9 * rotation->m[2].v[0]
+              + pivotPoint->v[0];
+  dst->v[1] = fVar8 * fVar1 + fVar7 * fVar2 + fVar9 * fVar3 + pivotPoint->v[1];
+  dst->v[2] = fVar8 * fVar4 + fVar7 * fVar5 + fVar9 * fVar6 + pivotPoint->v[2];
   return;
 }
 
@@ -754,8 +753,8 @@ RotatePointAroundPoint(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,tmat33_t<
 
 void __cdecl
 RotateAxisAroundVectors
-          (tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3,
-          tmat33_t<vec3_t> *param_4)
+          (tmat33_t<vec3_t> *inAxis,tmat33_t<vec3_t> *aroundAxes,vec3_t *angles,
+          tmat33_t<vec3_t> *outAxis)
 
 {
   float fVar1;
@@ -766,28 +765,28 @@ RotateAxisAroundVectors
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_c8;
-  AxisCopy(param_1,param_4);
+  AxisCopy(inAxis,outAxis);
   fVar1 = 0.0;
-  if (0.0 < ABS(param_3->v[0])) {
-    AxisCopy(param_4,(tmat33_t<vec3_t> *)local_80);
-    MatrixRotationRad(&local_a8,param_2->m + 1,param_3->v[0] * 0.017453292);
-    Vec3Rotate((vec3_t *)local_80,&local_a8,param_4->m);
-    Vec3Rotate((vec3_t *)(local_80 + 0xc),&local_a8,param_4->m + 1);
-    Vec3Rotate(&local_68,&local_a8,param_4->m + 2);
+  if (0.0 < ABS(angles->v[0])) {
+    AxisCopy(outAxis,(tmat33_t<vec3_t> *)local_80);
+    MatrixRotationRad(&local_a8,aroundAxes->m + 1,angles->v[0] * 0.017453292);
+    Vec3Rotate((vec3_t *)local_80,&local_a8,outAxis->m);
+    Vec3Rotate((vec3_t *)(local_80 + 0xc),&local_a8,outAxis->m + 1);
+    Vec3Rotate(&local_68,&local_a8,outAxis->m + 2);
   }
-  if (fVar1 < ABS(param_3->v[1])) {
-    AxisCopy(param_4,(tmat33_t<vec3_t> *)local_80);
-    MatrixRotationRad(&local_a8,param_2->m + 2,param_3->v[1] * 0.017453292);
-    Vec3Rotate((vec3_t *)local_80,&local_a8,param_4->m);
-    Vec3Rotate((vec3_t *)(local_80 + 0xc),&local_a8,param_4->m + 1);
-    Vec3Rotate(&local_68,&local_a8,param_4->m + 2);
+  if (fVar1 < ABS(angles->v[1])) {
+    AxisCopy(outAxis,(tmat33_t<vec3_t> *)local_80);
+    MatrixRotationRad(&local_a8,aroundAxes->m + 2,angles->v[1] * 0.017453292);
+    Vec3Rotate((vec3_t *)local_80,&local_a8,outAxis->m);
+    Vec3Rotate((vec3_t *)(local_80 + 0xc),&local_a8,outAxis->m + 1);
+    Vec3Rotate(&local_68,&local_a8,outAxis->m + 2);
   }
-  if (fVar1 < ABS(param_3->v[2])) {
-    AxisCopy(param_4,(tmat33_t<vec3_t> *)local_80);
-    MatrixRotationRad(&local_a8,param_2->m,param_3->v[2] * 0.017453292);
-    Vec3Rotate((vec3_t *)local_80,&local_a8,param_4->m);
-    Vec3Rotate((vec3_t *)(local_80 + 0xc),&local_a8,param_4->m + 1);
-    Vec3Rotate(&local_68,&local_a8,param_4->m + 2);
+  if (fVar1 < ABS(angles->v[2])) {
+    AxisCopy(outAxis,(tmat33_t<vec3_t> *)local_80);
+    MatrixRotationRad(&local_a8,aroundAxes->m,angles->v[2] * 0.017453292);
+    Vec3Rotate((vec3_t *)local_80,&local_a8,outAxis->m);
+    Vec3Rotate((vec3_t *)(local_80 + 0xc),&local_a8,outAxis->m + 1);
+    Vec3Rotate(&local_68,&local_a8,outAxis->m + 2);
   }
   return;
 }
@@ -795,7 +794,7 @@ RotateAxisAroundVectors
 
 // 141822AE0  OrthonormalBasis  (universal/com_math.cpp:711)
 
-void __cdecl OrthonormalBasis(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl OrthonormalBasis(vec3_t *n,tmat33_t<vec3_t> *dst)
 
 {
   float fVar1;
@@ -804,21 +803,21 @@ void __cdecl OrthonormalBasis(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
   float fVar4;
   float fVar5;
   
-  fVar4 = (float)copysignf(0x3f800000,param_1->v[2]);
-  fVar1 = param_1->v[0];
-  fVar5 = -1.0 / (fVar4 + param_1->v[2]);
-  fVar2 = fVar1 * param_1->v[1] * fVar5;
+  fVar4 = (float)copysignf(0x3f800000,n->v[2]);
+  fVar1 = n->v[0];
+  fVar5 = -1.0 / (fVar4 + n->v[2]);
+  fVar2 = fVar1 * n->v[1] * fVar5;
   auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar1 * fVar4 * fVar1 * fVar5 + 1.0)),
                          ZEXT416((uint)(fVar2 * fVar4)));
-  *(longlong *)param_2 = auVar3._0_8_;
-  (param_2->_s_1).row0.v[2] = -(fVar1 * fVar4);
-  fVar1 = param_1->v[1];
+  *(longlong *)dst = auVar3._0_8_;
+  (dst->_s_1).row0.v[2] = -(fVar1 * fVar4);
+  fVar1 = n->v[1];
   auVar3 = vunpcklps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)(fVar1 * fVar1 * fVar5 + fVar4)));
-  *(longlong *)(param_2->m + 1) = auVar3._0_8_;
-  (param_2->_s_1).row1.v[2] = -fVar1;
-  fVar1 = param_1->v[2];
-  *(undefined8 *)(param_2->m + 2) = *(undefined8 *)param_1;
-  (param_2->_s_1).row2.v[2] = fVar1;
+  *(longlong *)(dst->m + 1) = auVar3._0_8_;
+  (dst->_s_1).row1.v[2] = -fVar1;
+  fVar1 = n->v[2];
+  *(undefined8 *)(dst->m + 2) = *(undefined8 *)n;
+  (dst->_s_1).row2.v[2] = fVar1;
   return;
 }
 
@@ -828,8 +827,7 @@ void __cdecl OrthonormalBasis(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-GetPerpendicularViewVector(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl GetPerpendicularViewVector(vec3_t *point,vec3_t *p1,vec3_t *p2,vec3_t *up)
 
 {
   undefined1 auVar1 [16];
@@ -845,20 +843,20 @@ GetPerpendicularViewVector(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_a8;
-  fVar2 = param_1->v[0] - param_2->v[0];
-  fVar5 = param_1->v[1] - param_2->v[1];
-  fVar3 = param_1->v[2] - param_2->v[2];
+  fVar2 = point->v[0] - p1->v[0];
+  fVar5 = point->v[1] - p1->v[1];
+  fVar3 = point->v[2] - p1->v[2];
   auVar7 = ZEXT464(0x3f800000);
   auVar6 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar2 * fVar2 + fVar3 * fVar3));
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar6,auVar7._0_16_,auVar1);
   fVar4 = 1.0 / auVar1._0_4_;
   local_78.v[0] = fVar2 * fVar4;
-  fVar2 = param_1->v[0] - param_3->v[0];
+  fVar2 = point->v[0] - p2->v[0];
   local_78.v[2] = fVar3 * fVar4;
-  fVar3 = param_1->v[2] - param_3->v[2];
+  fVar3 = point->v[2] - p2->v[2];
   local_78.v[1] = fVar5 * fVar4;
-  fVar5 = param_1->v[1] - param_3->v[1];
+  fVar5 = point->v[1] - p2->v[1];
   auVar6 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar2 * fVar2 + fVar3 * fVar3));
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar6,auVar7._0_16_,auVar1);
@@ -866,16 +864,15 @@ GetPerpendicularViewVector(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_
   local_88.v[0] = fVar2 * fVar4;
   local_88.v[2] = fVar3 * fVar4;
   local_88.v[1] = fVar5 * fVar4;
-  Vec3Cross(&local_78,&local_88,param_4);
-  fVar2 = param_4->v[0];
-  auVar6 = ZEXT416((uint)SQRT(fVar2 * fVar2 + param_4->v[1] * param_4->v[1] +
-                              param_4->v[2] * param_4->v[2]));
+  Vec3Cross(&local_78,&local_88,up);
+  fVar2 = up->v[0];
+  auVar6 = ZEXT416((uint)SQRT(fVar2 * fVar2 + up->v[1] * up->v[1] + up->v[2] * up->v[2]));
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar6,auVar7._0_16_,auVar1);
   fVar5 = auVar7._0_4_ / auVar1._0_4_;
-  param_4->v[0] = fVar2 * fVar5;
-  param_4->v[1] = fVar5 * param_4->v[1];
-  param_4->v[2] = fVar5 * param_4->v[2];
+  up->v[0] = fVar2 * fVar5;
+  up->v[1] = fVar5 * up->v[1];
+  up->v[2] = fVar5 * up->v[2];
   return;
 }
 
@@ -884,7 +881,7 @@ GetPerpendicularViewVector(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_
 
 void __cdecl
 ProjectPointOntoVector
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float *param_5)
+          (vec3_t *point,vec3_t *start,vec3_t *end,vec3_t *vProj,float *outDistFromStart)
 
 {
   float fVar1;
@@ -893,27 +890,27 @@ ProjectPointOntoVector
   float fVar4;
   float fVar5;
   
-  fVar1 = param_2->v[0];
-  fVar2 = param_3->v[0] - fVar1;
-  fVar3 = param_3->v[1] - param_2->v[1];
-  fVar4 = param_3->v[2] - param_2->v[2];
+  fVar1 = start->v[0];
+  fVar2 = end->v[0] - fVar1;
+  fVar3 = end->v[1] - start->v[1];
+  fVar4 = end->v[2] - start->v[2];
   fVar5 = fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
   if (fVar5 == 0.0) {
-    param_4->v[0] = fVar1;
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    if (param_5 != (float *)0x0) {
-      *param_5 = 0.0;
+    vProj->v[0] = fVar1;
+    vProj->v[1] = start->v[1];
+    vProj->v[2] = start->v[2];
+    if (outDistFromStart != (float *)0x0) {
+      *outDistFromStart = 0.0;
     }
   }
   else {
-    fVar5 = ((param_1->v[1] - param_2->v[1]) * fVar3 + (param_1->v[0] - fVar1) * fVar2 +
-            (param_1->v[2] - param_2->v[2]) * fVar4) / fVar5;
-    param_4->v[0] = fVar2 * fVar5 + fVar1;
-    param_4->v[1] = fVar3 * fVar5 + param_2->v[1];
-    param_4->v[2] = fVar4 * fVar5 + param_2->v[2];
-    if (param_5 != (float *)0x0) {
-      *param_5 = fVar5;
+    fVar5 = ((point->v[1] - start->v[1]) * fVar3 + (point->v[0] - fVar1) * fVar2 +
+            (point->v[2] - start->v[2]) * fVar4) / fVar5;
+    vProj->v[0] = fVar2 * fVar5 + fVar1;
+    vProj->v[1] = fVar3 * fVar5 + start->v[1];
+    vProj->v[2] = fVar4 * fVar5 + start->v[2];
+    if (outDistFromStart != (float *)0x0) {
+      *outDistFromStart = fVar5;
     }
   }
   return;
@@ -924,7 +921,7 @@ ProjectPointOntoVector
 
 void __cdecl
 ProjectPointOntoVectorClamped
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float *param_5)
+          (vec3_t *point,vec3_t *start,vec3_t *end,vec3_t *vProj,float *outDistFromStart)
 
 {
   float fVar1;
@@ -936,33 +933,33 @@ ProjectPointOntoVectorClamped
   float fVar7;
   float fVar8;
   
-  fVar1 = param_2->v[0];
-  fVar5 = param_3->v[0] - fVar1;
-  fVar6 = param_3->v[1] - param_2->v[1];
-  fVar7 = param_3->v[2] - param_2->v[2];
+  fVar1 = start->v[0];
+  fVar5 = end->v[0] - fVar1;
+  fVar6 = end->v[1] - start->v[1];
+  fVar7 = end->v[2] - start->v[2];
   fVar2 = fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7;
   fVar8 = 0.0;
   if (fVar2 == 0.0) {
-    param_4->v[0] = fVar1;
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    if (param_5 != (float *)0x0) {
-      *param_5 = 0.0;
+    vProj->v[0] = fVar1;
+    vProj->v[1] = start->v[1];
+    vProj->v[2] = start->v[2];
+    if (outDistFromStart != (float *)0x0) {
+      *outDistFromStart = 0.0;
     }
   }
   else {
-    fVar3 = (param_1->v[1] - param_2->v[1]) * fVar6 + (param_1->v[0] - fVar1) * fVar5 +
-            (param_1->v[2] - param_2->v[2]) * fVar7;
+    fVar3 = (point->v[1] - start->v[1]) * fVar6 + (point->v[0] - fVar1) * fVar5 +
+            (point->v[2] - start->v[2]) * fVar7;
     if (0.0 <= fVar3) {
       auVar4 = vminss_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar2));
       fVar8 = auVar4._0_4_;
     }
     fVar8 = fVar8 / fVar2;
-    param_4->v[0] = fVar5 * fVar8 + fVar1;
-    param_4->v[1] = fVar6 * fVar8 + param_2->v[1];
-    param_4->v[2] = fVar7 * fVar8 + param_2->v[2];
-    if (param_5 != (float *)0x0) {
-      *param_5 = fVar8;
+    vProj->v[0] = fVar5 * fVar8 + fVar1;
+    vProj->v[1] = fVar6 * fVar8 + start->v[1];
+    vProj->v[2] = fVar7 * fVar8 + start->v[2];
+    if (outDistFromStart != (float *)0x0) {
+      *outDistFromStart = fVar8;
     }
   }
   return;
@@ -973,31 +970,30 @@ ProjectPointOntoVectorClamped
 
 void __cdecl
 ProjectPointOntoVectorDir
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float *param_5)
+          (vec3_t *point,vec3_t *start,vec3_t *dir,vec3_t *result_projectedPoint,
+          float *result_projectedDistanceFromStart)
 
 {
   float fVar1;
   
-  if (0.002 <= ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-                   param_3->v[2] * param_3->v[2]) - 1.0)) {
+  if (0.002 <= ABS((dir->v[0] * dir->v[0] + dir->v[1] * dir->v[1] + dir->v[2] * dir->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x356,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( dir ) )","(%g, %g, %g) len %g");
   }
-  fVar1 = (param_1->v[1] - param_2->v[1]) * param_3->v[1] +
-          (param_1->v[0] - param_2->v[0]) * param_3->v[0] +
-          (param_1->v[2] - param_2->v[2]) * param_3->v[2];
-  param_4->v[0] = fVar1 * param_3->v[0] + param_2->v[0];
-  param_4->v[1] = fVar1 * param_3->v[1] + param_2->v[1];
-  param_4->v[2] = fVar1 * param_3->v[2] + param_2->v[2];
-  *param_5 = fVar1;
+  fVar1 = (point->v[1] - start->v[1]) * dir->v[1] + (point->v[0] - start->v[0]) * dir->v[0] +
+          (point->v[2] - start->v[2]) * dir->v[2];
+  result_projectedPoint->v[0] = fVar1 * dir->v[0] + start->v[0];
+  result_projectedPoint->v[1] = fVar1 * dir->v[1] + start->v[1];
+  result_projectedPoint->v[2] = fVar1 * dir->v[2] + start->v[2];
+  *result_projectedDistanceFromStart = fVar1;
   return;
 }
 
 
 // 141823080  PointToLineDirDistSq  (universal/com_math.cpp:864)
 
-float __cdecl PointToLineDirDistSq(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+float __cdecl PointToLineDirDistSq(vec3_t *point,vec3_t *linePoint,vec3_t *lineDir)
 
 {
   float fVar1;
@@ -1005,48 +1001,48 @@ float __cdecl PointToLineDirDistSq(vec3_t *param_1,vec3_t *param_2,vec3_t *param
   float fVar3;
   float fVar4;
   
-  fVar1 = param_3->v[1];
-  fVar2 = param_3->v[0];
-  fVar3 = param_3->v[2];
+  fVar1 = lineDir->v[1];
+  fVar2 = lineDir->v[0];
+  fVar3 = lineDir->v[2];
   fVar4 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
   if (fVar4 == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x36c,
                        ASSERT_TYPE_ASSERT,"(lineDirDot)","%s");
   }
-  fVar4 = ((param_2->v[1] - param_1->v[1]) * fVar1 + (param_2->v[0] - param_1->v[0]) * fVar2 +
-          (param_2->v[2] - param_1->v[2]) * fVar3) / fVar4;
-  fVar1 = fVar4 * param_3->v[0] + (param_1->v[0] - param_2->v[0]);
-  fVar2 = fVar4 * param_3->v[1] + (param_1->v[1] - param_2->v[1]);
-  fVar3 = fVar4 * param_3->v[2] + (param_1->v[2] - param_2->v[2]);
+  fVar4 = ((linePoint->v[1] - point->v[1]) * fVar1 + (linePoint->v[0] - point->v[0]) * fVar2 +
+          (linePoint->v[2] - point->v[2]) * fVar3) / fVar4;
+  fVar1 = fVar4 * lineDir->v[0] + (point->v[0] - linePoint->v[0]);
+  fVar2 = fVar4 * lineDir->v[1] + (point->v[1] - linePoint->v[1]);
+  fVar3 = fVar4 * lineDir->v[2] + (point->v[2] - linePoint->v[2]);
   return fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
 }
 
 
 // 141820990  MatrixCopy44To43  (universal/com_math.cpp:884)
 
-void __cdecl MatrixCopy44To43(tmat44_t<vec4_t> *param_1,tmat43_t<vec3_t> *param_2)
+void __cdecl MatrixCopy44To43(tmat44_t<vec4_t> *src,tmat43_t<vec3_t> *dst)
 
 {
-  *(undefined4 *)param_2 = *(undefined4 *)param_1;
-  (param_2->_s_1).row0.v[1] = (param_1->_s_1).row0.v[1];
-  (param_2->_s_1).row0.v[2] = (param_1->_s_1).row0.v[2];
-  param_2->m[1].v[0] = param_1->m[1].v[0];
-  (param_2->_s_1).row1.v[1] = (param_1->_s_1).row1.v[1];
-  (param_2->_s_1).row1.v[2] = (param_1->_s_1).row1.v[2];
-  param_2->m[2].v[0] = param_1->m[2].v[0];
-  (param_2->_s_1).row2.v[1] = (param_1->_s_1).row2.v[1];
-  (param_2->_s_1).row2.v[2] = (param_1->_s_1).row2.v[2];
-  param_2->m[3].v[0] = param_1->m[3].v[0];
-  (param_2->_s_1).row3.v[1] = (param_1->_s_1).row3.v[1];
-  (param_2->_s_1).row3.v[2] = (param_1->_s_1).row3.v[2];
+  *(undefined4 *)dst = *(undefined4 *)src;
+  (dst->_s_1).row0.v[1] = (src->_s_1).row0.v[1];
+  (dst->_s_1).row0.v[2] = (src->_s_1).row0.v[2];
+  dst->m[1].v[0] = src->m[1].v[0];
+  (dst->_s_1).row1.v[1] = (src->_s_1).row1.v[1];
+  (dst->_s_1).row1.v[2] = (src->_s_1).row1.v[2];
+  dst->m[2].v[0] = src->m[2].v[0];
+  (dst->_s_1).row2.v[1] = (src->_s_1).row2.v[1];
+  (dst->_s_1).row2.v[2] = (src->_s_1).row2.v[2];
+  dst->m[3].v[0] = src->m[3].v[0];
+  (dst->_s_1).row3.v[1] = (src->_s_1).row3.v[1];
+  (dst->_s_1).row3.v[2] = (src->_s_1).row3.v[2];
   return;
 }
 
 
 // 141821BD0  MatrixMultiplyEquals  (universal/com_math.cpp:894)
 
-void __cdecl MatrixMultiplyEquals(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl MatrixMultiplyEquals(tmat33_t<vec3_t> *in,tmat33_t<vec3_t> *out)
 
 {
   float fVar1;
@@ -1065,38 +1061,35 @@ void __cdecl MatrixMultiplyEquals(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *pa
   float fVar14;
   float fVar15;
   
-  fVar1 = param_2->m[1].v[0];
-  fVar2 = param_2->m[2].v[0];
-  fVar3 = *(float *)param_1;
-  fVar4 = (param_2->_s_1).row1.v[1];
-  fVar5 = (param_2->_s_1).row1.v[2];
-  fVar6 = (param_1->_s_1).row0.v[2];
-  fVar7 = param_1->m[1].v[0];
-  fVar8 = (param_1->_s_1).row0.v[1];
-  fVar9 = (param_1->_s_1).row1.v[1];
-  fVar10 = (param_1->_s_1).row1.v[2];
-  fVar11 = *(float *)param_2;
-  fVar12 = (param_2->_s_1).row0.v[1];
-  fVar13 = (param_2->_s_1).row2.v[1];
-  fVar14 = (param_2->_s_1).row0.v[2];
-  fVar15 = (param_2->_s_1).row2.v[2];
-  param_2->m[2].v[0] =
-       fVar11 * param_1->m[2].v[0] + fVar1 * (param_1->_s_1).row2.v[1] +
-       fVar2 * (param_1->_s_1).row2.v[2];
-  (param_2->_s_1).row2.v[1] =
-       (param_2->_s_1).row1.v[1] * (param_1->_s_1).row2.v[1] +
-       (param_2->_s_1).row0.v[1] * param_1->m[2].v[0] +
-       (param_1->_s_1).row2.v[2] * (param_2->_s_1).row2.v[1];
-  (param_2->_s_1).row2.v[2] =
-       (param_1->_s_1).row2.v[1] * (param_2->_s_1).row1.v[2] +
-       param_1->m[2].v[0] * (param_2->_s_1).row0.v[2] +
-       (param_1->_s_1).row2.v[2] * (param_2->_s_1).row2.v[2];
-  *(float *)param_2 = fVar3 * fVar11 + fVar8 * fVar1 + fVar6 * fVar2;
-  (param_2->_s_1).row0.v[1] = fVar3 * fVar12 + fVar8 * fVar4 + fVar6 * fVar13;
-  (param_2->_s_1).row0.v[2] = fVar3 * fVar14 + fVar8 * fVar5 + fVar6 * fVar15;
-  param_2->m[1].v[0] = fVar7 * fVar11 + fVar9 * fVar1 + fVar10 * fVar2;
-  (param_2->_s_1).row1.v[1] = fVar7 * fVar12 + fVar9 * fVar4 + fVar10 * fVar13;
-  (param_2->_s_1).row1.v[2] = fVar7 * fVar14 + fVar9 * fVar5 + fVar10 * fVar15;
+  fVar1 = out->m[1].v[0];
+  fVar2 = out->m[2].v[0];
+  fVar3 = *(float *)in;
+  fVar4 = (out->_s_1).row1.v[1];
+  fVar5 = (out->_s_1).row1.v[2];
+  fVar6 = (in->_s_1).row0.v[2];
+  fVar7 = in->m[1].v[0];
+  fVar8 = (in->_s_1).row0.v[1];
+  fVar9 = (in->_s_1).row1.v[1];
+  fVar10 = (in->_s_1).row1.v[2];
+  fVar11 = *(float *)out;
+  fVar12 = (out->_s_1).row0.v[1];
+  fVar13 = (out->_s_1).row2.v[1];
+  fVar14 = (out->_s_1).row0.v[2];
+  fVar15 = (out->_s_1).row2.v[2];
+  out->m[2].v[0] =
+       fVar11 * in->m[2].v[0] + fVar1 * (in->_s_1).row2.v[1] + fVar2 * (in->_s_1).row2.v[2];
+  (out->_s_1).row2.v[1] =
+       (out->_s_1).row1.v[1] * (in->_s_1).row2.v[1] + (out->_s_1).row0.v[1] * in->m[2].v[0] +
+       (in->_s_1).row2.v[2] * (out->_s_1).row2.v[1];
+  (out->_s_1).row2.v[2] =
+       (in->_s_1).row2.v[1] * (out->_s_1).row1.v[2] + in->m[2].v[0] * (out->_s_1).row0.v[2] +
+       (in->_s_1).row2.v[2] * (out->_s_1).row2.v[2];
+  *(float *)out = fVar3 * fVar11 + fVar8 * fVar1 + fVar6 * fVar2;
+  (out->_s_1).row0.v[1] = fVar3 * fVar12 + fVar8 * fVar4 + fVar6 * fVar13;
+  (out->_s_1).row0.v[2] = fVar3 * fVar14 + fVar8 * fVar5 + fVar6 * fVar15;
+  out->m[1].v[0] = fVar7 * fVar11 + fVar9 * fVar1 + fVar10 * fVar2;
+  (out->_s_1).row1.v[1] = fVar7 * fVar12 + fVar9 * fVar4 + fVar10 * fVar13;
+  (out->_s_1).row1.v[2] = fVar7 * fVar14 + fVar9 * fVar5 + fVar10 * fVar15;
   return;
 }
 
@@ -1104,8 +1097,7 @@ void __cdecl MatrixMultiplyEquals(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *pa
 // 141821A00  MatrixMultiply44Aligned  (universal/com_math.cpp:915)
 
 void __cdecl
-MatrixMultiply44Aligned
-          (tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2,tmat44_t<vec4_t> *param_3)
+MatrixMultiply44Aligned(tmat44_t<vec4_t> *in1,tmat44_t<vec4_t> *in2,tmat44_t<vec4_t> *out)
 
 {
   longlong lVar1;
@@ -1119,57 +1111,57 @@ MatrixMultiply44Aligned
   vector4 local_88;
   vector4 local_48;
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)in1 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x394,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&in1 & 15 ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)in2 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x395,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&in2 & 15 ))","%s");
   }
-  if (((ulonglong)param_3 & 0xf) != 0) {
+  if (((ulonglong)out & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x396,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&out & 15 ))","%s");
   }
-  local_48._padding_ = *(longlong *)param_1;
-  local_48._padding_ = *(longlong *)((longlong)&(param_1->_s_1).row0 + 8);
-  local_48._padding_ = *(longlong *)(param_1->m + 1);
-  local_48._padding_ = *(longlong *)((longlong)&(param_1->_s_1).row1 + 8);
-  local_48._padding_ = *(longlong *)(param_1->m + 2);
-  local_48._padding_ = *(longlong *)((longlong)&(param_1->_s_1).row2 + 8);
-  local_48.w.v.m128_u64[0] = *(undefined8 *)(param_1->m + 3);
-  local_48.w.v.m128_u64[1] = *(ulong64 *)((longlong)&(param_1->_s_1).row3 + 8);
-  lVar1 = *(longlong *)param_2;
-  lVar2 = *(longlong *)((longlong)&(param_2->_s_1).row0 + 8);
-  local_88._padding_ = *(longlong *)(param_2->m + 1);
-  local_88._padding_ = *(longlong *)((longlong)&(param_2->_s_1).row1 + 8);
-  lVar3 = *(longlong *)(param_2->m + 2);
-  lVar4 = *(longlong *)((longlong)&(param_2->_s_1).row2 + 8);
-  local_88.w.v.m128_u64[0] = *(undefined8 *)(param_2->m + 3);
-  local_88.w.v.m128_u64[1] = *(ulong64 *)((longlong)&(param_2->_s_1).row3 + 8);
+  local_48._padding_ = *(longlong *)in1;
+  local_48._padding_ = *(longlong *)((longlong)&(in1->_s_1).row0 + 8);
+  local_48._padding_ = *(longlong *)(in1->m + 1);
+  local_48._padding_ = *(longlong *)((longlong)&(in1->_s_1).row1 + 8);
+  local_48._padding_ = *(longlong *)(in1->m + 2);
+  local_48._padding_ = *(longlong *)((longlong)&(in1->_s_1).row2 + 8);
+  local_48.w.v.m128_u64[0] = *(undefined8 *)(in1->m + 3);
+  local_48.w.v.m128_u64[1] = *(ulong64 *)((longlong)&(in1->_s_1).row3 + 8);
+  lVar1 = *(longlong *)in2;
+  lVar2 = *(longlong *)((longlong)&(in2->_s_1).row0 + 8);
+  local_88._padding_ = *(longlong *)(in2->m + 1);
+  local_88._padding_ = *(longlong *)((longlong)&(in2->_s_1).row1 + 8);
+  lVar3 = *(longlong *)(in2->m + 2);
+  lVar4 = *(longlong *)((longlong)&(in2->_s_1).row2 + 8);
+  local_88.w.v.m128_u64[0] = *(undefined8 *)(in2->m + 3);
+  local_88.w.v.m128_u64[1] = *(ulong64 *)((longlong)&(in2->_s_1).row3 + 8);
   local_88._padding_ = lVar1;
   local_88._padding_ = lVar2;
   local_88._padding_ = lVar3;
   local_88._padding_ = lVar4;
-  Float4x4Mul(&local_48,&local_88,(vector4 *)&param_3->_s_1);
-  *(longlong *)param_3 = lVar1;
-  *(longlong *)((longlong)&(param_3->_s_1).row0 + 8) = lVar2;
-  *(longlong *)(param_3->m + 1) = lVar3;
-  *(longlong *)((longlong)&(param_3->_s_1).row1 + 8) = lVar4;
-  *(undefined8 *)(param_3->m + 2) = in_XMM2_Qa;
-  *(undefined8 *)((longlong)&(param_3->_s_1).row2 + 8) = in_XMM2_Qb;
-  *(undefined8 *)(param_3->m + 3) = in_XMM3_Qa;
-  *(undefined8 *)((longlong)&(param_3->_s_1).row3 + 8) = in_XMM3_Qb;
+  Float4x4Mul(&local_48,&local_88,(vector4 *)&out->_s_1);
+  *(longlong *)out = lVar1;
+  *(longlong *)((longlong)&(out->_s_1).row0 + 8) = lVar2;
+  *(longlong *)(out->m + 1) = lVar3;
+  *(longlong *)((longlong)&(out->_s_1).row1 + 8) = lVar4;
+  *(undefined8 *)(out->m + 2) = in_XMM2_Qa;
+  *(undefined8 *)((longlong)&(out->_s_1).row2 + 8) = in_XMM2_Qb;
+  *(undefined8 *)(out->m + 3) = in_XMM3_Qa;
+  *(undefined8 *)((longlong)&(out->_s_1).row3 + 8) = in_XMM3_Qb;
   return;
 }
 
 
 // 1418223A0  MatrixTranspose44Aligned  (universal/com_math.cpp:936)
 
-void __cdecl MatrixTranspose44Aligned(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl MatrixTranspose44Aligned(tmat44_t<vec4_t> *in,tmat44_t<vec4_t> *out)
 
 {
   undefined1 auVar1 [16];
@@ -1178,28 +1170,28 @@ void __cdecl MatrixTranspose44Aligned(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t>
   undefined1 auVar4 [16];
   vec4_t vVar5;
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)in & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x3a9,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&in & 15 ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)out & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x3aa,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&out & 15 ))","%s");
   }
-  auVar1 = vshufps_avx((undefined1  [16])param_1->m[0],(undefined1  [16])param_1->m[1],0x44);
-  auVar2 = vshufps_avx((undefined1  [16])param_1->m[2],(undefined1  [16])param_1->m[3],0x44);
-  auVar3 = vshufps_avx((undefined1  [16])param_1->m[0],(undefined1  [16])param_1->m[1],0xee);
-  auVar4 = vshufps_avx((undefined1  [16])param_1->m[2],(undefined1  [16])param_1->m[3],0xee);
+  auVar1 = vshufps_avx((undefined1  [16])in->m[0],(undefined1  [16])in->m[1],0x44);
+  auVar2 = vshufps_avx((undefined1  [16])in->m[2],(undefined1  [16])in->m[3],0x44);
+  auVar3 = vshufps_avx((undefined1  [16])in->m[0],(undefined1  [16])in->m[1],0xee);
+  auVar4 = vshufps_avx((undefined1  [16])in->m[2],(undefined1  [16])in->m[3],0xee);
   vVar5 = (vec4_t)vshufps_avx(auVar1,auVar2,0x88);
-  param_2->m[0] = vVar5;
+  out->m[0] = vVar5;
   vVar5 = (vec4_t)vshufps_avx(auVar1,auVar2,0xdd);
-  param_2->m[1] = vVar5;
+  out->m[1] = vVar5;
   vVar5 = (vec4_t)vshufps_avx(auVar3,auVar4,0x88);
-  param_2->m[2] = vVar5;
+  out->m[2] = vVar5;
   vVar5 = (vec4_t)vshufps_avx(auVar3,auVar4,0xdd);
-  param_2->m[3] = vVar5;
+  out->m[3] = vVar5;
   return;
 }
 
@@ -1209,7 +1201,7 @@ void __cdecl MatrixTranspose44Aligned(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2)
+int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *mat,tmat44_t<vec4_t> *out)
 
 {
   float fVar1;
@@ -1237,12 +1229,12 @@ int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *para
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (param_1 == param_2) {
+  if (mat == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x3bf,
                        ASSERT_TYPE_ASSERT,"(&mat != &out)","%s");
   }
-  MatrixTranspose44(param_1,&local_f8);
+  MatrixTranspose44(mat,&local_f8);
   fVar1 = (float)local_f8._60_4_ * (float)local_f8._40_4_;
   fVar2 = (float)local_f8._48_4_ * (float)local_f8._40_4_;
   fVar3 = (float)local_f8._44_4_ * (float)local_f8._56_4_;
@@ -1257,37 +1249,37 @@ int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *para
            ((float)local_f8._24_4_ * (float)local_f8._36_4_ * (float)local_f8._60_4_ +
             fVar3 * (float)local_f8._20_4_ +
            (float)local_f8._28_4_ * (float)local_f8._52_4_ * (float)local_f8._40_4_);
-  *(float *)param_2 = fVar13;
+  *(float *)out = fVar13;
   fVar14 = ((float)local_f8._24_4_ * fVar7 + (float)local_f8._16_4_ * fVar3 +
            (float)local_f8._28_4_ * fVar2) -
            (fVar6 * (float)local_f8._24_4_ + (float)local_f8._16_4_ * fVar1 +
            (float)local_f8._28_4_ * fVar5);
-  (param_2->_s_1).row0.v[1] = fVar14;
+  (out->_s_1).row0.v[1] = fVar14;
   fVar15 = (fVar6 * (float)local_f8._20_4_ +
             (float)local_f8._16_4_ * (float)local_f8._36_4_ * (float)local_f8._60_4_ +
            (float)local_f8._28_4_ * fVar8) -
            (fVar7 * (float)local_f8._20_4_ + (float)local_f8._16_4_ * fVar4 +
            (float)local_f8._28_4_ * fVar17);
-  (param_2->_s_1).row0.v[2] = fVar15;
+  (out->_s_1).row0.v[2] = fVar15;
   fVar16 = (fVar5 * (float)local_f8._20_4_ +
             (float)local_f8._16_4_ * (float)local_f8._52_4_ * (float)local_f8._40_4_ +
            fVar17 * (float)local_f8._24_4_) -
            (fVar2 * (float)local_f8._20_4_ +
             (float)local_f8._16_4_ * (float)local_f8._36_4_ * (float)local_f8._56_4_ +
            fVar8 * (float)local_f8._24_4_);
-  (param_2->_s_1).row0.v[3] = fVar16;
-  param_2->m[1].v[0] =
+  (out->_s_1).row0.v[3] = fVar16;
+  out->m[1].v[0] =
        ((float)local_f8._36_4_ * (float)local_f8._60_4_ * (float)local_f8._8_4_ +
         fVar3 * (float)local_f8._4_4_ +
        (float)local_f8._52_4_ * (float)local_f8._40_4_ * (float)local_f8._12_4_) -
        (fVar4 * (float)local_f8._8_4_ + fVar1 * (float)local_f8._4_4_ +
        (float)local_f8._36_4_ * (float)local_f8._56_4_ * (float)local_f8._12_4_);
-  (param_2->_s_1).row1.v[1] =
+  (out->_s_1).row1.v[1] =
        (fVar6 * (float)local_f8._8_4_ + fVar1 * (float)local_f8._0_4_ +
        fVar5 * (float)local_f8._12_4_) -
        (fVar7 * (float)local_f8._8_4_ + fVar3 * (float)local_f8._0_4_ +
        fVar2 * (float)local_f8._12_4_);
-  (param_2->_s_1).row1.v[2] =
+  (out->_s_1).row1.v[2] =
        ((float)local_f8._4_4_ * fVar7 + (float)local_f8._0_4_ * fVar4 +
        fVar17 * (float)local_f8._12_4_) -
        ((float)local_f8._4_4_ * fVar6 +
@@ -1304,50 +1296,50 @@ int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *para
   fVar9 = (float)local_f8._0_4_ * (float)local_f8._20_4_;
   fVar10 = (float)local_f8._12_4_ * (float)local_f8._16_4_;
   fVar11 = (float)local_f8._16_4_ * (float)local_f8._4_4_;
-  (param_2->_s_1).row1.v[3] =
+  (out->_s_1).row1.v[3] =
        ((float)local_f8._4_4_ * fVar2 +
         (float)local_f8._0_4_ * (float)local_f8._36_4_ * (float)local_f8._56_4_ +
        (float)local_f8._8_4_ * fVar8) -
        ((float)local_f8._4_4_ * fVar5 +
         (float)local_f8._0_4_ * (float)local_f8._52_4_ * (float)local_f8._40_4_ +
        (float)local_f8._8_4_ * fVar17);
-  param_2->m[2].v[0] =
+  out->m[2].v[0] =
        (fVar18 * (float)local_f8._56_4_ + fVar4 * (float)local_f8._52_4_ +
        fVar3 * (float)local_f8._60_4_) -
        (fVar6 * (float)local_f8._52_4_ + fVar7 * (float)local_f8._56_4_ +
        (float)local_f8._8_4_ * (float)local_f8._20_4_ * (float)local_f8._60_4_);
-  (param_2->_s_1).row2.v[1] =
+  (out->_s_1).row2.v[1] =
        (fVar19 * (float)local_f8._56_4_ + fVar6 * (float)local_f8._48_4_ +
        fVar1 * (float)local_f8._60_4_) -
        (fVar10 * (float)local_f8._56_4_ + fVar4 * (float)local_f8._48_4_ +
        fVar20 * (float)local_f8._60_4_);
-  (param_2->_s_1).row2.v[2] =
+  (out->_s_1).row2.v[2] =
        (fVar10 * (float)local_f8._52_4_ + fVar7 * (float)local_f8._48_4_ +
        fVar9 * (float)local_f8._60_4_) -
        (fVar19 * (float)local_f8._52_4_ + fVar18 * (float)local_f8._48_4_ +
        fVar11 * (float)local_f8._60_4_);
-  (param_2->_s_1).row2.v[3] =
+  (out->_s_1).row2.v[3] =
        (fVar20 * (float)local_f8._52_4_ +
         (float)local_f8._8_4_ * (float)local_f8._20_4_ * (float)local_f8._48_4_ +
        fVar11 * (float)local_f8._56_4_) -
        (fVar1 * (float)local_f8._52_4_ + fVar3 * (float)local_f8._48_4_ +
        fVar9 * (float)local_f8._56_4_);
-  param_2->m[3].v[0] =
+  out->m[3].v[0] =
        ((float)local_f8._8_4_ * (float)local_f8._20_4_ * (float)local_f8._44_4_ +
         fVar7 * (float)local_f8._40_4_ + fVar6 * (float)local_f8._36_4_) -
        (fVar3 * (float)local_f8._44_4_ + fVar4 * (float)local_f8._36_4_ +
        fVar18 * (float)local_f8._40_4_);
-  (param_2->_s_1).row3.v[1] =
+  (out->_s_1).row3.v[1] =
        (fVar20 * (float)local_f8._44_4_ + fVar4 * (float)local_f8._32_4_ +
        fVar10 * (float)local_f8._40_4_) -
        ((float)local_f8._44_4_ * fVar1 + fVar19 * (float)local_f8._40_4_ +
        fVar6 * (float)local_f8._32_4_);
-  (param_2->_s_1).row3.v[2] =
+  (out->_s_1).row3.v[2] =
        ((float)local_f8._44_4_ * fVar11 + fVar19 * (float)local_f8._36_4_ +
        (float)local_f8._32_4_ * fVar18) -
        ((float)local_f8._44_4_ * fVar9 + (float)local_f8._32_4_ * fVar7 +
        (float)local_f8._36_4_ * fVar10);
-  (param_2->_s_1).row3.v[3] =
+  (out->_s_1).row3.v[3] =
        (fVar9 * (float)local_f8._40_4_ + (float)local_f8._32_4_ * fVar3 +
        (float)local_f8._36_4_ * fVar1) -
        (fVar11 * (float)local_f8._40_4_ + (float)local_f8._36_4_ * fVar20 +
@@ -1356,40 +1348,40 @@ int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *para
           (float)local_f8._8_4_ * fVar15 + (float)local_f8._12_4_ * fVar16;
   if (fVar1 != 0.0) {
     auVar12 = vshufps_avx(ZEXT416((uint)(1.0 / fVar1)),ZEXT416((uint)(1.0 / fVar1)),0);
-    fVar2 = (param_2->_s_1).row0.v[1];
-    fVar3 = (param_2->_s_1).row0.v[2];
-    fVar4 = (param_2->_s_1).row0.v[3];
-    fVar5 = param_2->m[1].v[0];
-    fVar6 = (param_2->_s_1).row1.v[1];
-    fVar7 = (param_2->_s_1).row1.v[2];
-    fVar8 = (param_2->_s_1).row1.v[3];
+    fVar2 = (out->_s_1).row0.v[1];
+    fVar3 = (out->_s_1).row0.v[2];
+    fVar4 = (out->_s_1).row0.v[3];
+    fVar5 = out->m[1].v[0];
+    fVar6 = (out->_s_1).row1.v[1];
+    fVar7 = (out->_s_1).row1.v[2];
+    fVar8 = (out->_s_1).row1.v[3];
     fVar17 = auVar12._0_4_;
     fVar18 = auVar12._4_4_;
     fVar19 = auVar12._8_4_;
     fVar20 = auVar12._12_4_;
-    *(float *)param_2 = fVar17 * *(float *)param_2;
-    (param_2->_s_1).row0.v[1] = fVar18 * fVar2;
-    (param_2->_s_1).row0.v[2] = fVar19 * fVar3;
-    (param_2->_s_1).row0.v[3] = fVar20 * fVar4;
-    param_2->m[1].v[0] = fVar17 * fVar5;
-    (param_2->_s_1).row1.v[1] = fVar18 * fVar6;
-    (param_2->_s_1).row1.v[2] = fVar19 * fVar7;
-    (param_2->_s_1).row1.v[3] = fVar20 * fVar8;
-    fVar2 = (param_2->_s_1).row2.v[1];
-    fVar3 = (param_2->_s_1).row2.v[2];
-    fVar4 = (param_2->_s_1).row2.v[3];
-    fVar5 = param_2->m[3].v[0];
-    fVar6 = (param_2->_s_1).row3.v[1];
-    fVar7 = (param_2->_s_1).row3.v[2];
-    fVar8 = (param_2->_s_1).row3.v[3];
-    param_2->m[2].v[0] = fVar17 * param_2->m[2].v[0];
-    (param_2->_s_1).row2.v[1] = fVar18 * fVar2;
-    (param_2->_s_1).row2.v[2] = fVar19 * fVar3;
-    (param_2->_s_1).row2.v[3] = fVar20 * fVar4;
-    param_2->m[3].v[0] = fVar17 * fVar5;
-    (param_2->_s_1).row3.v[1] = fVar18 * fVar6;
-    (param_2->_s_1).row3.v[2] = fVar19 * fVar7;
-    (param_2->_s_1).row3.v[3] = fVar20 * fVar8;
+    *(float *)out = fVar17 * *(float *)out;
+    (out->_s_1).row0.v[1] = fVar18 * fVar2;
+    (out->_s_1).row0.v[2] = fVar19 * fVar3;
+    (out->_s_1).row0.v[3] = fVar20 * fVar4;
+    out->m[1].v[0] = fVar17 * fVar5;
+    (out->_s_1).row1.v[1] = fVar18 * fVar6;
+    (out->_s_1).row1.v[2] = fVar19 * fVar7;
+    (out->_s_1).row1.v[3] = fVar20 * fVar8;
+    fVar2 = (out->_s_1).row2.v[1];
+    fVar3 = (out->_s_1).row2.v[2];
+    fVar4 = (out->_s_1).row2.v[3];
+    fVar5 = out->m[3].v[0];
+    fVar6 = (out->_s_1).row3.v[1];
+    fVar7 = (out->_s_1).row3.v[2];
+    fVar8 = (out->_s_1).row3.v[3];
+    out->m[2].v[0] = fVar17 * out->m[2].v[0];
+    (out->_s_1).row2.v[1] = fVar18 * fVar2;
+    (out->_s_1).row2.v[2] = fVar19 * fVar3;
+    (out->_s_1).row2.v[3] = fVar20 * fVar4;
+    out->m[3].v[0] = fVar17 * fVar5;
+    (out->_s_1).row3.v[1] = fVar18 * fVar6;
+    (out->_s_1).row3.v[2] = fVar19 * fVar7;
+    (out->_s_1).row3.v[3] = fVar20 * fVar8;
   }
   return (uint)(fVar1 != 0.0);
 }
@@ -1397,7 +1389,7 @@ int __cdecl MatrixInverse44Safe(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *para
 
 // 141821070  MatrixInverse44Aligned  (universal/com_math.cpp:1043)
 
-void __cdecl MatrixInverse44Aligned(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl MatrixInverse44Aligned(tmat44_t<vec4_t> *mat,tmat44_t<vec4_t> *dst)
 
 {
   longlong lVar1;
@@ -1410,37 +1402,37 @@ void __cdecl MatrixInverse44Aligned(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *
   undefined8 in_XMM3_Qb;
   vector4 local_48;
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)mat & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x414,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&mat & 15 ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)dst & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&dst & 15 ))","%s");
   }
-  lVar1 = *(longlong *)param_1;
-  lVar2 = *(longlong *)((longlong)&(param_1->_s_1).row0 + 8);
-  local_48._padding_ = *(longlong *)(param_1->m + 1);
-  local_48._padding_ = *(longlong *)((longlong)&(param_1->_s_1).row1 + 8);
-  lVar3 = *(longlong *)(param_1->m + 2);
-  lVar4 = *(longlong *)((longlong)&(param_1->_s_1).row2 + 8);
-  local_48.w.v.m128_u64[0] = *(undefined8 *)(param_1->m + 3);
-  local_48.w.v.m128_u64[1] = *(ulong64 *)((longlong)&(param_1->_s_1).row3 + 8);
+  lVar1 = *(longlong *)mat;
+  lVar2 = *(longlong *)((longlong)&(mat->_s_1).row0 + 8);
+  local_48._padding_ = *(longlong *)(mat->m + 1);
+  local_48._padding_ = *(longlong *)((longlong)&(mat->_s_1).row1 + 8);
+  lVar3 = *(longlong *)(mat->m + 2);
+  lVar4 = *(longlong *)((longlong)&(mat->_s_1).row2 + 8);
+  local_48.w.v.m128_u64[0] = *(undefined8 *)(mat->m + 3);
+  local_48.w.v.m128_u64[1] = *(ulong64 *)((longlong)&(mat->_s_1).row3 + 8);
   local_48._padding_ = lVar1;
   local_48._padding_ = lVar2;
   local_48._padding_ = lVar3;
   local_48._padding_ = lVar4;
-  Float4x4Inverse(&local_48,(vector4 *)&param_2->_s_1);
-  *(longlong *)param_2 = lVar1;
-  *(longlong *)((longlong)&(param_2->_s_1).row0 + 8) = lVar2;
-  *(longlong *)(param_2->m + 1) = lVar3;
-  *(longlong *)((longlong)&(param_2->_s_1).row1 + 8) = lVar4;
-  *(undefined8 *)(param_2->m + 2) = in_XMM2_Qa;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 8) = in_XMM2_Qb;
-  *(undefined8 *)(param_2->m + 3) = in_XMM3_Qa;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row3 + 8) = in_XMM3_Qb;
+  Float4x4Inverse(&local_48,(vector4 *)&dst->_s_1);
+  *(longlong *)dst = lVar1;
+  *(longlong *)((longlong)&(dst->_s_1).row0 + 8) = lVar2;
+  *(longlong *)(dst->m + 1) = lVar3;
+  *(longlong *)((longlong)&(dst->_s_1).row1 + 8) = lVar4;
+  *(undefined8 *)(dst->m + 2) = in_XMM2_Qa;
+  *(undefined8 *)((longlong)&(dst->_s_1).row2 + 8) = in_XMM2_Qb;
+  *(undefined8 *)(dst->m + 3) = in_XMM3_Qa;
+  *(undefined8 *)((longlong)&(dst->_s_1).row3 + 8) = in_XMM3_Qb;
   return;
 }
 
@@ -1449,8 +1441,7 @@ void __cdecl MatrixInverse44Aligned(tmat44_t<vec4_t> *param_1,tmat44_t<vec4_t> *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-MatrixTransformVector44Aligned(vec4_t *param_1,tmat44_t<vec4_t> *param_2,vec4_t *param_3)
+void __cdecl MatrixTransformVector44Aligned(vec4_t *vec,tmat44_t<vec4_t> *mat,vec4_t *out)
 
 {
   vec4_t vVar1;
@@ -1471,56 +1462,53 @@ MatrixTransformVector44Aligned(vec4_t *param_1,tmat44_t<vec4_t> *param_2,vec4_t 
   float fVar16;
   float fVar17;
   
-  if (((ulonglong)param_1 & 0xf) != 0) {
+  if (((ulonglong)vec & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x425,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)vec.v & 15 ))","%s");
   }
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)mat & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x426,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)&mat & 15 ))","%s");
   }
-  if (((ulonglong)param_3 & 0xf) != 0) {
+  if (((ulonglong)out & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x427,
                        ASSERT_TYPE_ASSERT,"(!( (uintptr_t)out.v & 15 ))","%s");
   }
-  vVar1 = *param_1;
+  vVar1 = *vec;
   auVar2 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0x55);
-  fVar6 = (param_2->_s_1).row1.v[1];
-  fVar7 = (param_2->_s_1).row1.v[2];
-  fVar8 = (param_2->_s_1).row1.v[3];
+  fVar6 = (mat->_s_1).row1.v[1];
+  fVar7 = (mat->_s_1).row1.v[2];
+  fVar8 = (mat->_s_1).row1.v[3];
   auVar3 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0);
   auVar4 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xaa);
   auVar5 = vshufps_avx((undefined1  [16])vVar1,(undefined1  [16])vVar1,0xff);
-  fVar9 = (param_2->_s_1).row0.v[1];
-  fVar10 = (param_2->_s_1).row0.v[2];
-  fVar11 = (param_2->_s_1).row0.v[3];
-  fVar12 = (param_2->_s_1).row2.v[1];
-  fVar13 = (param_2->_s_1).row2.v[2];
-  fVar14 = (param_2->_s_1).row2.v[3];
-  fVar15 = (param_2->_s_1).row3.v[1];
-  fVar16 = (param_2->_s_1).row3.v[2];
-  fVar17 = (param_2->_s_1).row3.v[3];
-  param_3->v[0] =
-       auVar5._0_4_ * param_2->m[3].v[0] + auVar2._0_4_ * param_2->m[1].v[0] +
-       auVar4._0_4_ * param_2->m[2].v[0] + auVar3._0_4_ * *(float *)param_2;
-  param_3->v[1] =
-       auVar5._4_4_ * fVar15 + auVar2._4_4_ * fVar6 + auVar4._4_4_ * fVar12 + auVar3._4_4_ * fVar9;
-  param_3->v[2] =
-       auVar5._8_4_ * fVar16 + auVar2._8_4_ * fVar7 + auVar4._8_4_ * fVar13 + auVar3._8_4_ * fVar10;
-  param_3->v[3] =
-       auVar5._12_4_ * fVar17 + auVar2._12_4_ * fVar8 +
-       auVar4._12_4_ * fVar14 + auVar3._12_4_ * fVar11;
+  fVar9 = (mat->_s_1).row0.v[1];
+  fVar10 = (mat->_s_1).row0.v[2];
+  fVar11 = (mat->_s_1).row0.v[3];
+  fVar12 = (mat->_s_1).row2.v[1];
+  fVar13 = (mat->_s_1).row2.v[2];
+  fVar14 = (mat->_s_1).row2.v[3];
+  fVar15 = (mat->_s_1).row3.v[1];
+  fVar16 = (mat->_s_1).row3.v[2];
+  fVar17 = (mat->_s_1).row3.v[3];
+  out->v[0] = auVar5._0_4_ * mat->m[3].v[0] + auVar2._0_4_ * mat->m[1].v[0] +
+              auVar4._0_4_ * mat->m[2].v[0] + auVar3._0_4_ * *(float *)mat;
+  out->v[1] = auVar5._4_4_ * fVar15 + auVar2._4_4_ * fVar6 +
+              auVar4._4_4_ * fVar12 + auVar3._4_4_ * fVar9;
+  out->v[2] = auVar5._8_4_ * fVar16 + auVar2._8_4_ * fVar7 +
+              auVar4._8_4_ * fVar13 + auVar3._8_4_ * fVar10;
+  out->v[3] = auVar5._12_4_ * fVar17 + auVar2._12_4_ * fVar8 +
+              auVar4._12_4_ * fVar14 + auVar3._12_4_ * fVar11;
   return;
 }
 
 
 // 141821E50  MatrixMultiplyUniformScale  (universal/com_math.cpp:1081)
 
-void __cdecl
-MatrixMultiplyUniformScale(tmat33_t<vec3_t> *param_1,float param_2,tmat33_t<vec3_t> *param_3)
+void __cdecl MatrixMultiplyUniformScale(tmat33_t<vec3_t> *a,float b,tmat33_t<vec3_t> *out)
 
 {
   float fVar1;
@@ -1537,34 +1525,33 @@ MatrixMultiplyUniformScale(tmat33_t<vec3_t> *param_1,float param_2,tmat33_t<vec3
   undefined1 auVar11 [64];
   
   auVar11._4_60_ = in_register_00001244;
-  auVar11._0_4_ = param_2;
+  auVar11._0_4_ = b;
   auVar2 = vshufps_avx(auVar11._0_16_,auVar11._0_16_,0);
-  fVar3 = (param_1->_s_1).row0.v[1];
-  fVar4 = (param_1->_s_1).row0.v[2];
-  fVar5 = param_1->m[1].v[0];
-  fVar6 = (param_1->_s_1).row1.v[1];
-  fVar7 = (param_1->_s_1).row1.v[2];
-  fVar8 = param_1->m[2].v[0];
-  fVar9 = (param_1->_s_1).row2.v[1];
+  fVar3 = (a->_s_1).row0.v[1];
+  fVar4 = (a->_s_1).row0.v[2];
+  fVar5 = a->m[1].v[0];
+  fVar6 = (a->_s_1).row1.v[1];
+  fVar7 = (a->_s_1).row1.v[2];
+  fVar8 = a->m[2].v[0];
+  fVar9 = (a->_s_1).row2.v[1];
   fVar10 = auVar2._0_4_;
-  fVar1 = (param_1->_s_1).row2.v[2];
-  *(float *)param_3 = fVar10 * *(float *)param_1;
-  (param_3->_s_1).row0.v[1] = auVar2._4_4_ * fVar3;
-  (param_3->_s_1).row0.v[2] = auVar2._8_4_ * fVar4;
-  param_3->m[1].v[0] = auVar2._12_4_ * fVar5;
-  (param_3->_s_1).row1.v[1] = fVar10 * fVar6;
-  (param_3->_s_1).row1.v[2] = auVar2._4_4_ * fVar7;
-  param_3->m[2].v[0] = auVar2._8_4_ * fVar8;
-  (param_3->_s_1).row2.v[1] = auVar2._12_4_ * fVar9;
-  (param_3->_s_1).row2.v[2] = fVar10 * fVar1;
+  fVar1 = (a->_s_1).row2.v[2];
+  *(float *)out = fVar10 * *(float *)a;
+  (out->_s_1).row0.v[1] = auVar2._4_4_ * fVar3;
+  (out->_s_1).row0.v[2] = auVar2._8_4_ * fVar4;
+  out->m[1].v[0] = auVar2._12_4_ * fVar5;
+  (out->_s_1).row1.v[1] = fVar10 * fVar6;
+  (out->_s_1).row1.v[2] = auVar2._4_4_ * fVar7;
+  out->m[2].v[0] = auVar2._8_4_ * fVar8;
+  (out->_s_1).row2.v[1] = auVar2._12_4_ * fVar9;
+  (out->_s_1).row2.v[2] = fVar10 * fVar1;
   return;
 }
 
 
 // 141820810  MatrixAdd  (universal/com_math.cpp:1097)
 
-void __cdecl
-MatrixAdd(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *param_3)
+void __cdecl MatrixAdd(tmat33_t<vec3_t> *a,tmat33_t<vec3_t> *b,tmat33_t<vec3_t> *out)
 
 {
   float fVar1;
@@ -1584,86 +1571,85 @@ MatrixAdd(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *
   float fVar15;
   float fVar16;
   
-  fVar3 = (param_1->_s_1).row0.v[1];
-  fVar4 = (param_1->_s_1).row0.v[2];
-  fVar5 = param_1->m[1].v[0];
-  fVar6 = (param_1->_s_1).row1.v[1];
-  fVar7 = (param_1->_s_1).row1.v[2];
-  fVar8 = param_1->m[2].v[0];
-  fVar9 = (param_1->_s_1).row2.v[1];
-  fVar1 = (param_1->_s_1).row2.v[2];
-  fVar10 = (param_2->_s_1).row0.v[1];
-  fVar11 = (param_2->_s_1).row0.v[2];
-  fVar12 = param_2->m[1].v[0];
-  fVar13 = (param_2->_s_1).row1.v[1];
-  fVar14 = (param_2->_s_1).row1.v[2];
-  fVar15 = param_2->m[2].v[0];
-  fVar16 = (param_2->_s_1).row2.v[1];
-  fVar2 = (param_2->_s_1).row2.v[2];
-  *(float *)param_3 = *(float *)param_1 + *(float *)param_2;
-  (param_3->_s_1).row0.v[1] = fVar3 + fVar10;
-  (param_3->_s_1).row0.v[2] = fVar4 + fVar11;
-  param_3->m[1].v[0] = fVar5 + fVar12;
-  (param_3->_s_1).row1.v[1] = fVar6 + fVar13;
-  (param_3->_s_1).row1.v[2] = fVar7 + fVar14;
-  param_3->m[2].v[0] = fVar8 + fVar15;
-  (param_3->_s_1).row2.v[1] = fVar9 + fVar16;
-  (param_3->_s_1).row2.v[2] = fVar1 + fVar2;
+  fVar3 = (a->_s_1).row0.v[1];
+  fVar4 = (a->_s_1).row0.v[2];
+  fVar5 = a->m[1].v[0];
+  fVar6 = (a->_s_1).row1.v[1];
+  fVar7 = (a->_s_1).row1.v[2];
+  fVar8 = a->m[2].v[0];
+  fVar9 = (a->_s_1).row2.v[1];
+  fVar1 = (a->_s_1).row2.v[2];
+  fVar10 = (b->_s_1).row0.v[1];
+  fVar11 = (b->_s_1).row0.v[2];
+  fVar12 = b->m[1].v[0];
+  fVar13 = (b->_s_1).row1.v[1];
+  fVar14 = (b->_s_1).row1.v[2];
+  fVar15 = b->m[2].v[0];
+  fVar16 = (b->_s_1).row2.v[1];
+  fVar2 = (b->_s_1).row2.v[2];
+  *(float *)out = *(float *)a + *(float *)b;
+  (out->_s_1).row0.v[1] = fVar3 + fVar10;
+  (out->_s_1).row0.v[2] = fVar4 + fVar11;
+  out->m[1].v[0] = fVar5 + fVar12;
+  (out->_s_1).row1.v[1] = fVar6 + fVar13;
+  (out->_s_1).row1.v[2] = fVar7 + fVar14;
+  out->m[2].v[0] = fVar8 + fVar15;
+  (out->_s_1).row2.v[1] = fVar9 + fVar16;
+  (out->_s_1).row2.v[2] = fVar1 + fVar2;
   return;
 }
 
 
 // 141821F30  MatrixSub  (universal/com_math.cpp:1117)
 
-void __cdecl
-MatrixSub(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *param_3)
+void __cdecl MatrixSub(tmat33_t<vec3_t> *a,tmat33_t<vec3_t> *b,tmat33_t<vec3_t> *out)
 
 {
   float fVar1;
   float fVar2;
   undefined1 auVar3 [32];
   
-  fVar1 = (param_1->_s_1).row2.v[2];
-  auVar3 = vsubps_avx(*(undefined1 (*) [32])param_1,*(undefined1 (*) [32])param_2);
-  fVar2 = (param_2->_s_1).row2.v[2];
-  *(undefined1 (*) [32])param_3 = auVar3;
-  (param_3->_s_1).row2.v[2] = fVar1 - fVar2;
+  fVar1 = (a->_s_1).row2.v[2];
+  auVar3 = vsubps_avx(*(undefined1 (*) [32])a,*(undefined1 (*) [32])b);
+  fVar2 = (b->_s_1).row2.v[2];
+  *(undefined1 (*) [32])out = auVar3;
+  (out->_s_1).row2.v[2] = fVar1 - fVar2;
   return;
 }
 
 
 // 14182B230  VectorAngleMultiply  (universal/com_math.cpp:1137)
 
-void __cdecl VectorAngleMultiply(vec2_t *param_1,float param_2)
+void __cdecl VectorAngleMultiply(vec2_t *vec,float angle)
 
 {
   float fVar1;
   float local_res8 [2];
   float local_res10 [6];
   
-  FastSinCos(param_2 * 0.017453292,local_res8,local_res10);
-  fVar1 = param_1->v[1];
-  param_1->v[1] = fVar1 * local_res10[0] + param_1->v[0] * local_res8[0];
-  param_1->v[0] = param_1->v[0] * local_res10[0] - fVar1 * local_res8[0];
+  FastSinCos(angle * 0.017453292,local_res8,local_res10);
+  fVar1 = vec->v[1];
+  vec->v[1] = fVar1 * local_res10[0] + vec->v[0] * local_res8[0];
+  vec->v[0] = vec->v[0] * local_res10[0] - fVar1 * local_res8[0];
   return;
 }
 
 
 // 14182A120  UnitQuatToForward  (universal/com_math.cpp:1151)
 
-void __cdecl UnitQuatToForward(vec4_t *param_1,vec3_t *param_2)
+void __cdecl UnitQuatToForward(vec4_t *quat,vec3_t *forward)
 
 {
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                    param_1->v[2] * param_1->v[2] + param_1->v[3] * param_1->v[3]) - 1.0)) {
+  if (0.002 <= ABS((quat->v[0] * quat->v[0] + quat->v[1] * quat->v[1] + quat->v[2] * quat->v[2] +
+                   quat->v[3] * quat->v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  param_2->v[0] = 1.0 - (param_1->v[1] * param_1->v[1] + param_1->v[2] * param_1->v[2]) * 2.0;
-  param_2->v[1] = (param_1->v[0] * param_1->v[1] + param_1->v[3] * param_1->v[2]) * 2.0;
-  param_2->v[2] = (param_1->v[0] * param_1->v[2] - param_1->v[3] * param_1->v[1]) * 2.0;
+  forward->v[0] = 1.0 - (quat->v[1] * quat->v[1] + quat->v[2] * quat->v[2]) * 2.0;
+  forward->v[1] = (quat->v[0] * quat->v[1] + quat->v[3] * quat->v[2]) * 2.0;
+  forward->v[2] = (quat->v[0] * quat->v[2] - quat->v[3] * quat->v[1]) * 2.0;
   return;
 }
 
@@ -1673,7 +1659,7 @@ void __cdecl UnitQuatToForward(vec4_t *param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl UnitQuatToAngles(vec4_t *param_1,vec3_t *param_2)
+void __cdecl UnitQuatToAngles(vec4_t *quat,vec3_t *angles)
 
 {
   float fVar1;
@@ -1688,17 +1674,17 @@ void __cdecl UnitQuatToAngles(vec4_t *param_1,vec3_t *param_2)
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                    param_1->v[2] * param_1->v[2] + param_1->v[3] * param_1->v[3]) - 1.0)) {
+  if (0.002 <= ABS((quat->v[0] * quat->v[0] + quat->v[1] * quat->v[1] + quat->v[2] * quat->v[2] +
+                   quat->v[3] * quat->v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x302,
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  fVar4 = param_1->v[0] * 2.0;
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  fVar3 = param_1->v[3];
+  fVar4 = quat->v[0] * 2.0;
+  fVar1 = quat->v[1];
+  fVar2 = quat->v[2];
+  fVar3 = quat->v[3];
   fVar5 = fVar1 * 2.0;
   fVar6 = fVar3 * fVar2 * 2.0;
   fVar7 = fVar2 * fVar2 * 2.0;
@@ -1707,18 +1693,18 @@ void __cdecl UnitQuatToAngles(vec4_t *param_1,vec3_t *param_2)
   local_b8._4_4_ = fVar6 + fVar1 * fVar4;
   local_b8._12_4_ = fVar1 * fVar4 - fVar6;
   local_b8._20_4_ = fVar2 * fVar5 + fVar3 * fVar4;
-  local_b8._16_4_ = 1.0 - (fVar7 + fVar4 * param_1->v[0]);
+  local_b8._16_4_ = 1.0 - (fVar7 + fVar4 * quat->v[0]);
   local_b8._24_4_ = fVar3 * fVar5 + fVar2 * fVar4;
-  local_b8._32_4_ = 1.0 - (fVar1 * fVar5 + fVar4 * param_1->v[0]);
+  local_b8._32_4_ = 1.0 - (fVar1 * fVar5 + fVar4 * quat->v[0]);
   local_b8._28_4_ = fVar2 * fVar5 - fVar3 * fVar4;
-  AxisToAngles(&local_b8,param_2);
+  AxisToAngles(&local_b8,angles);
   return;
 }
 
 
 // 141824E20  QuatSlerpLimited  (universal/com_math.cpp:1170)
 
-void __cdecl QuatSlerpLimited(vec4_t *param_1,vec4_t *param_2,float param_3,vec4_t *param_4)
+void __cdecl QuatSlerpLimited(vec4_t *from,vec4_t *to,float limit,vec4_t *result)
 
 {
   float fVar1;
@@ -1734,15 +1720,15 @@ void __cdecl QuatSlerpLimited(vec4_t *param_1,vec4_t *param_2,float param_3,vec4
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar5 = ZEXT1664(auVar4);
-  if (param_3 <= 0.0) {
+  if (limit <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x49d,
                        ASSERT_TYPE_ASSERT,"( limit ) > ( 0.f )","%s > %s\n\t%g, %g");
   }
   auVar7 = ZEXT464(0x3f800000);
-  fVar3 = param_2->v[0];
-  fVar6 = fVar3 * param_1->v[0] + param_1->v[1] * param_2->v[1] + param_2->v[2] * param_1->v[2] +
-          param_2->v[3] * param_1->v[3];
+  fVar3 = to->v[0];
+  fVar6 = fVar3 * from->v[0] + from->v[1] * to->v[1] + to->v[2] * from->v[2] + to->v[3] * from->v[3]
+  ;
   auVar4 = vcmpss_avx(auVar4,ZEXT416((uint)fVar6),2);
   auVar4 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar7._0_16_,auVar4);
   auVar9 = ZEXT1664(auVar4);
@@ -1751,13 +1737,13 @@ void __cdecl QuatSlerpLimited(vec4_t *param_1,vec4_t *param_2,float param_3,vec4
     fVar1 = acosf(fVar6);
     fVar8 = auVar9._0_4_;
     fVar2 = fVar1 * 2.0;
-    if (param_3 <= fVar2) {
+    if (limit <= fVar2) {
       if (fVar2 == auVar5._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x4b4,
                            ASSERT_TYPE_ASSERT,"( theta ) != ( 0.f )","%s != %s\n\t%g, %g");
       }
-      fVar2 = param_3 / fVar2;
+      fVar2 = limit / fVar2;
       if (fVar6 <= 0.95) {
         fVar2 = fVar2 * fVar1;
         fVar3 = sinf(fVar1 - fVar2);
@@ -1768,24 +1754,24 @@ void __cdecl QuatSlerpLimited(vec4_t *param_1,vec4_t *param_2,float param_3,vec4
         fVar3 = auVar7._0_4_ - fVar2;
       }
       fVar2 = fVar2 * fVar8;
-      param_4->v[0] = fVar3 * param_1->v[0] + fVar2 * param_2->v[0];
-      param_4->v[1] = fVar3 * param_1->v[1] + fVar2 * param_2->v[1];
-      param_4->v[2] = fVar2 * param_2->v[2] + fVar3 * param_1->v[2];
-      param_4->v[3] = fVar2 * param_2->v[3] + fVar3 * param_1->v[3];
-      Vec4Normalize(param_4);
+      result->v[0] = fVar3 * from->v[0] + fVar2 * to->v[0];
+      result->v[1] = fVar3 * from->v[1] + fVar2 * to->v[1];
+      result->v[2] = fVar2 * to->v[2] + fVar3 * from->v[2];
+      result->v[3] = fVar2 * to->v[3] + fVar3 * from->v[3];
+      Vec4Normalize(result);
     }
     else {
-      param_4->v[0] = fVar3;
-      param_4->v[1] = param_2->v[1];
-      param_4->v[2] = param_2->v[2];
-      param_4->v[3] = param_2->v[3];
+      result->v[0] = fVar3;
+      result->v[1] = to->v[1];
+      result->v[2] = to->v[2];
+      result->v[3] = to->v[3];
     }
   }
   else {
-    param_4->v[0] = fVar3;
-    param_4->v[1] = param_2->v[1];
-    param_4->v[2] = param_2->v[2];
-    param_4->v[3] = param_2->v[3];
+    result->v[0] = fVar3;
+    result->v[1] = to->v[1];
+    result->v[2] = to->v[2];
+    result->v[3] = to->v[3];
   }
   return;
 }
@@ -1793,16 +1779,15 @@ void __cdecl QuatSlerpLimited(vec4_t *param_1,vec4_t *param_2,float param_3,vec4
 
 // 141824AE0  QuatEigenTrace  (universal/com_math.cpp:1233)
 
-float __cdecl QuatEigenTrace(vec4_t *param_1)
+float __cdecl QuatEigenTrace(vec4_t *quat)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->v[1] * param_1->v[1] + param_1->v[0] * param_1->v[0] +
-          param_1->v[2] * param_1->v[2];
-  fVar2 = param_1->v[3] * param_1->v[3] + fVar1;
+  fVar1 = quat->v[1] * quat->v[1] + quat->v[0] * quat->v[0] + quat->v[2] * quat->v[2];
+  fVar2 = quat->v[3] * quat->v[3] + fVar1;
   fVar3 = 0.0;
   if (fVar2 != 0.0) {
     fVar3 = fVar1 / fVar2;
@@ -1813,8 +1798,7 @@ float __cdecl QuatEigenTrace(vec4_t *param_1)
 
 // 141820270  LocalMatrixTransformVectorQuatTrans  (xanim/xanim_public.h:1261)
 
-void __cdecl
-LocalMatrixTransformVectorQuatTrans(vec3_t *param_1,DObjAnimMat *param_2,vec3_t *param_3)
+void __cdecl LocalMatrixTransformVectorQuatTrans(vec3_t *in,DObjAnimMat *mat,vec3_t *out)
 
 {
   float fVar1;
@@ -1826,34 +1810,31 @@ LocalMatrixTransformVectorQuatTrans(vec3_t *param_1,DObjAnimMat *param_2,vec3_t 
   float fVar7;
   float fVar8;
   
-  if ((((((uint)(param_2->quat).v[0] & 0x7f800000) != 0x7f800000) &&
-       (((uint)(param_2->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
-      (((uint)(param_2->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_2->quat).v[3] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)param_2->transWeight & 0x7f800000) == 0x7f800000) {
+  if ((((((uint)(mat->quat).v[0] & 0x7f800000) != 0x7f800000) &&
+       (((uint)(mat->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
+      (((uint)(mat->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(mat->quat).v[3] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)mat->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x49b,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
     }
-    fVar1 = param_2->transWeight;
-    fVar5 = fVar1 * (param_2->quat).v[0];
-    fVar6 = fVar5 * (param_2->quat).v[0];
-    fVar2 = (param_2->quat).v[1];
-    fVar3 = (param_2->quat).v[2];
+    fVar1 = mat->transWeight;
+    fVar5 = fVar1 * (mat->quat).v[0];
+    fVar6 = fVar5 * (mat->quat).v[0];
+    fVar2 = (mat->quat).v[1];
+    fVar3 = (mat->quat).v[2];
     fVar7 = fVar2 * fVar1;
-    fVar4 = (param_2->quat).v[3];
+    fVar4 = (mat->quat).v[3];
     fVar8 = fVar3 * fVar1 * fVar3;
     fVar1 = fVar3 * fVar1 * fVar4;
-    param_3->v[0] =
-         (1.0 - (fVar8 + fVar7 * fVar2)) * param_1->v[0] + (fVar5 * fVar2 - fVar1) * param_1->v[1] +
-         (fVar7 * fVar4 + fVar5 * fVar3) * param_1->v[2] + (param_2->trans).v[0];
-    param_3->v[1] =
-         (1.0 - (fVar8 + fVar6)) * param_1->v[1] + (fVar1 + fVar5 * fVar2) * param_1->v[0] +
-         (fVar7 * fVar3 - fVar5 * fVar4) * param_1->v[2] + (param_2->trans).v[1];
-    param_3->v[2] =
-         (fVar7 * fVar3 + fVar5 * fVar4) * param_1->v[1] +
-         (fVar5 * fVar3 - fVar7 * fVar4) * param_1->v[0] +
-         (1.0 - (fVar7 * fVar2 + fVar6)) * param_1->v[2] + (param_2->trans).v[2];
+    out->v[0] = (1.0 - (fVar8 + fVar7 * fVar2)) * in->v[0] + (fVar5 * fVar2 - fVar1) * in->v[1] +
+                (fVar7 * fVar4 + fVar5 * fVar3) * in->v[2] + (mat->trans).v[0];
+    out->v[1] = (1.0 - (fVar8 + fVar6)) * in->v[1] + (fVar1 + fVar5 * fVar2) * in->v[0] +
+                (fVar7 * fVar3 - fVar5 * fVar4) * in->v[2] + (mat->trans).v[1];
+    out->v[2] = (fVar7 * fVar3 + fVar5 * fVar4) * in->v[1] +
+                (fVar5 * fVar3 - fVar7 * fVar4) * in->v[0] +
+                (1.0 - (fVar7 * fVar2 + fVar6)) * in->v[2] + (mat->trans).v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1866,12 +1847,12 @@ LocalMatrixTransformVectorQuatTrans(vec3_t *param_1,DObjAnimMat *param_2,vec3_t 
 
 // 141816590  AngleEigenTrace  (universal/com_math.cpp:1265)
 
-float __cdecl AngleEigenTrace(float param_1)
+float __cdecl AngleEigenTrace(float angle)
 
 {
   float fVar1;
   
-  fVar1 = sinf(param_1 * 0.017453292);
+  fVar1 = sinf(angle * 0.017453292);
   return fVar1 * fVar1;
 }
 
@@ -1881,7 +1862,7 @@ float __cdecl AngleEigenTrace(float param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl QuatRatioEigenTrace(vec4_t *param_1,vec4_t *param_2)
+float __cdecl QuatRatioEigenTrace(vec4_t *quat1,vec4_t *quat2)
 
 {
   float fVar1;
@@ -1893,15 +1874,15 @@ float __cdecl QuatRatioEigenTrace(vec4_t *param_1,vec4_t *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if ((((param_2->v[0] == param_1->v[0]) && (param_2->v[1] == param_1->v[1])) &&
-      (param_2->v[2] == param_1->v[2])) && (param_2->v[3] == param_1->v[3])) {
+  if ((((quat2->v[0] == quat1->v[0]) && (quat2->v[1] == quat1->v[1])) &&
+      (quat2->v[2] == quat1->v[2])) && (quat2->v[3] == quat1->v[3])) {
     return 0.0;
   }
-  local_38.v[0] = -param_2->v[0];
-  local_38.v[1] = -param_2->v[1];
-  local_38.v[3] = param_2->v[3];
-  local_38.v[2] = -param_2->v[2];
-  QuatMultiply(param_1,&local_38,&local_28);
+  local_38.v[0] = -quat2->v[0];
+  local_38.v[1] = -quat2->v[1];
+  local_38.v[3] = quat2->v[3];
+  local_38.v[2] = -quat2->v[2];
+  QuatMultiply(quat1,&local_38,&local_28);
   fVar1 = local_28.v[1] * local_28.v[1] + local_28.v[0] * local_28.v[0] +
           local_28.v[2] * local_28.v[2];
   fVar2 = local_28.v[3] * local_28.v[3] + fVar1;
@@ -1919,7 +1900,7 @@ float __cdecl QuatRatioEigenTrace(vec4_t *param_1,vec4_t *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-QuatTrans_MultiplyEquals(vec4_t *param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4)
+QuatTrans_MultiplyEquals(vec4_t *inoutQuat1,vec3_t *inoutTrans1,vec4_t *quat2,vec3_t *trans2)
 
 {
   undefined1 auStack_68 [32];
@@ -1928,33 +1909,33 @@ QuatTrans_MultiplyEquals(vec4_t *param_1,vec3_t *param_2,vec4_t *param_3,vec3_t 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  QuatMultiply(param_1,param_3,&local_38);
-  QuatTransform(param_3,param_2,&local_48);
-  param_2->v[0] = local_48.v[0] + param_4->v[0];
-  param_2->v[1] = local_48.v[1] + param_4->v[1];
-  param_2->v[2] = local_48.v[2] + param_4->v[2];
-  *(undefined8 *)param_1 = local_38._0_8_;
-  *(undefined8 *)(param_1->v + 2) = local_38._8_8_;
+  QuatMultiply(inoutQuat1,quat2,&local_38);
+  QuatTransform(quat2,inoutTrans1,&local_48);
+  inoutTrans1->v[0] = local_48.v[0] + trans2->v[0];
+  inoutTrans1->v[1] = local_48.v[1] + trans2->v[1];
+  inoutTrans1->v[2] = local_48.v[2] + trans2->v[2];
+  *(undefined8 *)inoutQuat1 = local_38._0_8_;
+  *(undefined8 *)(inoutQuat1->v + 2) = local_38._8_8_;
   return;
 }
 
 
 // 141825280  QuatTrans_Inverse  (universal/com_math.cpp:1321)
 
-void __cdecl QuatTrans_Inverse(vec4_t *param_1,vec3_t *param_2,vec4_t *param_3,vec3_t *param_4)
+void __cdecl QuatTrans_Inverse(vec4_t *quat,vec3_t *trans,vec4_t *outInvQuat,vec3_t *outInvTrans)
 
 {
   uint uVar1;
   
   uVar1 = 0x80000000;
-  param_3->v[0] = -param_1->v[0];
-  param_3->v[1] = -param_1->v[1];
-  param_3->v[2] = -param_1->v[2];
-  param_3->v[3] = param_1->v[3];
-  QuatTransform(param_3,param_2,param_4);
-  param_4->v[0] = (float)((uint)param_4->v[0] ^ uVar1);
-  param_4->v[1] = (float)((uint)param_4->v[1] ^ uVar1);
-  param_4->v[2] = (float)((uint)param_4->v[2] ^ uVar1);
+  outInvQuat->v[0] = -quat->v[0];
+  outInvQuat->v[1] = -quat->v[1];
+  outInvQuat->v[2] = -quat->v[2];
+  outInvQuat->v[3] = quat->v[3];
+  QuatTransform(outInvQuat,trans,outInvTrans);
+  outInvTrans->v[0] = (float)((uint)outInvTrans->v[0] ^ uVar1);
+  outInvTrans->v[1] = (float)((uint)outInvTrans->v[1] ^ uVar1);
+  outInvTrans->v[2] = (float)((uint)outInvTrans->v[2] ^ uVar1);
   return;
 }
 
@@ -1965,7 +1946,7 @@ void __cdecl QuatTrans_Inverse(vec4_t *param_1,vec3_t *param_2,vec4_t *param_3,v
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-QuatTrans_TransformPoint(vec4_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+QuatTrans_TransformPoint(vec4_t *quat,vec3_t *trans,vec3_t *point,vec3_t *outTransformedPoint)
 
 {
   undefined1 auStack_48 [32];
@@ -1973,31 +1954,31 @@ QuatTrans_TransformPoint(vec4_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  QuatTransform(param_1,param_3,&local_28);
-  param_4->v[0] = local_28.v[0] + param_2->v[0];
-  param_4->v[1] = local_28.v[1] + param_2->v[1];
-  param_4->v[2] = local_28.v[2] + param_2->v[2];
+  QuatTransform(quat,point,&local_28);
+  outTransformedPoint->v[0] = local_28.v[0] + trans->v[0];
+  outTransformedPoint->v[1] = local_28.v[1] + trans->v[1];
+  outTransformedPoint->v[2] = local_28.v[2] + trans->v[2];
   return;
 }
 
 
 // 1418257D0  RotationToYaw  (universal/com_math.cpp:1344)
 
-float __cdecl RotationToYaw(vec2_t *param_1)
+float __cdecl RotationToYaw(vec2_t *rot)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = param_1->v[0] * param_1->v[0];
-  fVar2 = param_1->v[1] * param_1->v[1] + fVar1;
+  fVar1 = rot->v[0] * rot->v[0];
+  fVar2 = rot->v[1] * rot->v[1] + fVar1;
   if (fVar2 == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x547,
                        ASSERT_TYPE_ASSERT,"(r)","%s");
   }
   fVar2 = 2.0 / fVar2;
-  fVar2 = atan2f(param_1->v[1] * param_1->v[0] * fVar2,1.0 - fVar2 * fVar1);
+  fVar2 = atan2f(rot->v[1] * rot->v[0] * fVar2,1.0 - fVar2 * fVar1);
   return fVar2 * 57.295776;
 }
 
@@ -2007,7 +1988,7 @@ float __cdecl RotationToYaw(vec2_t *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CalcRotationQuatFromVectors(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3)
+void __cdecl CalcRotationQuatFromVectors(vec3_t *vec1,vec3_t *vec2,vec4_t *quat)
 
 {
   undefined1 auVar1 [16];
@@ -2028,48 +2009,45 @@ void __cdecl CalcRotationQuatFromVectors(vec3_t *param_1,vec3_t *param_2,vec4_t 
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] + param_1->v[2] * param_1->v[2]
-      <= 0.0) {
+  if (vec1->v[0] * vec1->v[0] + vec1->v[1] * vec1->v[1] + vec1->v[2] * vec1->v[2] <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x551,
                        ASSERT_TYPE_ASSERT,"(Vec3Length( vec1 ) > 0.0f)","%s");
   }
-  if (param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] + param_2->v[2] * param_2->v[2]
-      <= 0.0) {
+  if (vec2->v[0] * vec2->v[0] + vec2->v[1] * vec2->v[1] + vec2->v[2] * vec2->v[2] <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x552,
                        ASSERT_TYPE_ASSERT,"(Vec3Length( vec2 ) > 0.0f)","%s");
   }
   auVar6 = ZEXT464(0x3f800000);
-  fVar2 = param_2->v[1];
-  fVar7 = param_1->v[0];
-  fVar8 = param_2->v[0];
-  fVar9 = param_1->v[2];
-  fVar10 = param_2->v[2];
+  fVar2 = vec2->v[1];
+  fVar7 = vec1->v[0];
+  fVar8 = vec2->v[0];
+  fVar9 = vec1->v[2];
+  fVar10 = vec2->v[2];
   local_c8.v[1] = 0.0;
   local_c8.v[2] = 0.0;
   local_d8.v[0] = 0.0;
   local_d8.v[2] = 0.0;
-  fVar4 = param_1->v[1];
+  fVar4 = vec1->v[1];
   fVar11 = fVar8 * fVar7 + fVar2 * fVar4 + fVar10 * fVar9;
   local_c8.v[0] = 1.0;
   local_d8.v[1] = 1.0;
   if (fVar11 < 0.999999) {
     if (-0.999999 <= fVar11) {
-      Vec3Cross(param_1,param_2,&local_d8);
-      param_3->v[0] = local_d8.v[0];
-      param_3->v[1] = local_d8.v[1];
-      param_3->v[2] = local_d8.v[2];
-      param_3->v[3] =
-           SQRT((fVar7 * fVar7 + fVar4 * fVar4 + fVar9 * fVar9) *
-                (fVar2 * fVar2 + fVar8 * fVar8 + fVar10 * fVar10)) + fVar11;
+      Vec3Cross(vec1,vec2,&local_d8);
+      quat->v[0] = local_d8.v[0];
+      quat->v[1] = local_d8.v[1];
+      quat->v[2] = local_d8.v[2];
+      quat->v[3] = SQRT((fVar7 * fVar7 + fVar4 * fVar4 + fVar9 * fVar9) *
+                        (fVar2 * fVar2 + fVar8 * fVar8 + fVar10 * fVar10)) + fVar11;
     }
     else {
-      Vec3Cross(param_1,&local_c8,&local_e8);
+      Vec3Cross(vec1,&local_c8,&local_e8);
       auVar5 = auVar6._0_16_;
       if (local_e8.v[0] * local_e8.v[0] + local_e8.v[1] * local_e8.v[1] +
           local_e8.v[2] * local_e8.v[2] < 1e-06) {
-        Vec3Cross(param_1,&local_d8,&local_e8);
+        Vec3Cross(vec1,&local_d8,&local_e8);
         auVar5 = auVar6._0_16_;
       }
       auVar3 = ZEXT416((uint)SQRT(local_e8.v[0] * local_e8.v[0] + local_e8.v[1] * local_e8.v[1] +
@@ -2080,14 +2058,14 @@ void __cdecl CalcRotationQuatFromVectors(vec3_t *param_1,vec3_t *param_2,vec4_t 
       local_e8.v[0] = local_e8.v[0] * fVar2;
       local_e8.v[2] = local_e8.v[2] * fVar2;
       local_e8.v[1] = local_e8.v[1] * fVar2;
-      AngleRadAxisToQuat(3.1415927,&local_e8,param_3);
+      AngleRadAxisToQuat(3.1415927,&local_e8,quat);
     }
-    Vec4Normalize(param_3);
+    Vec4Normalize(quat);
   }
   else {
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
-    param_3->v[3] = 1.0;
+    *(undefined8 *)quat = 0;
+    quat->v[2] = 0.0;
+    quat->v[3] = 1.0;
   }
   return;
 }
@@ -2095,7 +2073,7 @@ void __cdecl CalcRotationQuatFromVectors(vec3_t *param_1,vec3_t *param_2,vec4_t 
 
 // 141821FB0  MatrixToAngleRadAxis  (universal/com_math.cpp:1411)
 
-void __cdecl MatrixToAngleRadAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float *param_3)
+void __cdecl MatrixToAngleRadAxis(tmat33_t<vec3_t> *matrix,vec3_t *outAxis,float *outRadians)
 
 {
   undefined1 auVar1 [16];
@@ -2106,205 +2084,205 @@ void __cdecl MatrixToAngleRadAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,floa
   float fVar6;
   undefined1 auVar7 [64];
   
-  fVar3 = (param_1->_s_1).row1.v[2] - (param_1->_s_1).row2.v[1];
-  param_2->v[0] = fVar3;
-  fVar2 = param_1->m[2].v[0] - (param_1->_s_1).row0.v[2];
-  param_2->v[1] = fVar2;
-  fVar6 = (param_1->_s_1).row0.v[1] - param_1->m[1].v[0];
-  param_2->v[2] = fVar6;
+  fVar3 = (matrix->_s_1).row1.v[2] - (matrix->_s_1).row2.v[1];
+  outAxis->v[0] = fVar3;
+  fVar2 = matrix->m[2].v[0] - (matrix->_s_1).row0.v[2];
+  outAxis->v[1] = fVar2;
+  fVar6 = (matrix->_s_1).row0.v[1] - matrix->m[1].v[0];
+  outAxis->v[2] = fVar6;
   auVar7 = ZEXT464(0x3f800000);
   fVar3 = fVar2 * fVar2 + fVar3 * fVar3 + fVar6 * fVar6;
-  fVar2 = (((param_1->_s_1).row1.v[1] + *(float *)param_1 + (param_1->_s_1).row2.v[2]) - 1.0) * 0.5;
+  fVar2 = (((matrix->_s_1).row1.v[1] + *(float *)matrix + (matrix->_s_1).row2.v[2]) - 1.0) * 0.5;
   if (0.0001 < fVar3) {
     fVar2 = I_fclamp(fVar2,-1.0,1.0);
     fVar2 = acosf(fVar2);
-    *param_3 = fVar2;
+    *outRadians = fVar2;
     fVar3 = auVar7._0_4_ / SQRT(fVar3);
-    param_2->v[0] = fVar3 * param_2->v[0];
-    param_2->v[2] = fVar3 * param_2->v[2];
-    param_2->v[1] = fVar3 * param_2->v[1];
+    outAxis->v[0] = fVar3 * outAxis->v[0];
+    outAxis->v[2] = fVar3 * outAxis->v[2];
+    outAxis->v[1] = fVar3 * outAxis->v[1];
     return;
   }
   if (0.0 < fVar2) {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
-    *param_3 = 0.0;
+    *(undefined8 *)outAxis = 0;
+    outAxis->v[2] = 0.0;
+    *outRadians = 0.0;
     return;
   }
-  *param_3 = 3.1415927;
-  fVar3 = *(float *)param_1;
-  fVar2 = (param_1->_s_1).row1.v[1];
-  fVar6 = (param_1->_s_1).row2.v[2];
+  *outRadians = 3.1415927;
+  fVar3 = *(float *)matrix;
+  fVar2 = (matrix->_s_1).row1.v[1];
+  fVar6 = (matrix->_s_1).row2.v[2];
   if (fVar3 <= fVar2) {
     if (fVar6 < fVar2) {
       fVar3 = (((fVar2 - fVar3) - fVar6) + 1.0) * 0.5;
-      param_2->v[1] = fVar3;
-      fVar6 = (param_1->_s_1).row0.v[1];
-      param_2->v[0] = fVar6;
-      fVar2 = (param_1->_s_1).row1.v[2];
+      outAxis->v[1] = fVar3;
+      fVar6 = (matrix->_s_1).row0.v[1];
+      outAxis->v[0] = fVar6;
+      fVar2 = (matrix->_s_1).row1.v[2];
       goto LAB_141822131;
     }
   }
   else if (fVar6 < fVar3) {
     fVar6 = (((fVar3 - fVar2) - fVar6) + 1.0) * 0.5;
-    param_2->v[0] = fVar6;
-    fVar3 = (param_1->_s_1).row0.v[1];
-    param_2->v[1] = fVar3;
-    fVar2 = (param_1->_s_1).row0.v[2];
+    outAxis->v[0] = fVar6;
+    fVar3 = (matrix->_s_1).row0.v[1];
+    outAxis->v[1] = fVar3;
+    fVar2 = (matrix->_s_1).row0.v[2];
     goto LAB_141822131;
   }
   fVar2 = (((fVar6 - fVar3) - fVar2) + 1.0) * 0.5;
-  param_2->v[2] = fVar2;
-  fVar6 = (param_1->_s_1).row0.v[2];
-  param_2->v[0] = fVar6;
-  fVar3 = (param_1->_s_1).row1.v[2];
+  outAxis->v[2] = fVar2;
+  fVar6 = (matrix->_s_1).row0.v[2];
+  outAxis->v[0] = fVar6;
+  fVar3 = (matrix->_s_1).row1.v[2];
 LAB_141822131:
   auVar5 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar6 * fVar6 + fVar2 * fVar2));
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,auVar7._0_16_,auVar1);
   fVar4 = 1.0 / auVar1._0_4_;
-  param_2->v[0] = fVar6 * fVar4;
-  param_2->v[1] = fVar3 * fVar4;
-  param_2->v[2] = fVar2 * fVar4;
+  outAxis->v[0] = fVar6 * fVar4;
+  outAxis->v[1] = fVar3 * fVar4;
+  outAxis->v[2] = fVar2 * fVar4;
   return;
 }
 
 
 // 141825160  QuatToAngleRadAxis  (universal/com_math.cpp:1477)
 
-void __cdecl QuatToAngleRadAxis(vec4_t *param_1,float *param_2,vec3_t *param_3)
+void __cdecl QuatToAngleRadAxis(vec4_t *quat,float *outRadians,vec3_t *outAxis)
 
 {
   float fVar1;
   float fVar2;
   
   fVar2 = 1.0;
-  if (1.0 < param_1->v[3]) {
+  if (1.0 < quat->v[3]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"(quat[3] <= 1.f)","%s");
   }
-  fVar1 = acosf(param_1->v[3]);
-  *param_2 = fVar1 * 2.0;
-  fVar1 = SQRT(fVar2 - param_1->v[3] * param_1->v[3]);
+  fVar1 = acosf(quat->v[3]);
+  *outRadians = fVar1 * 2.0;
+  fVar1 = SQRT(fVar2 - quat->v[3] * quat->v[3]);
   if (0.001 <= fVar1) {
     fVar2 = fVar2 / fVar1;
-    param_3->v[0] = param_1->v[0] * fVar2;
-    param_3->v[1] = fVar2 * param_1->v[1];
-    fVar2 = fVar2 * param_1->v[2];
+    outAxis->v[0] = quat->v[0] * fVar2;
+    outAxis->v[1] = fVar2 * quat->v[1];
+    fVar2 = fVar2 * quat->v[2];
   }
   else {
-    param_3->v[0] = param_1->v[0];
-    param_3->v[1] = param_1->v[1];
-    fVar2 = param_1->v[2];
+    outAxis->v[0] = quat->v[0];
+    outAxis->v[1] = quat->v[1];
+    fVar2 = quat->v[2];
   }
-  param_3->v[2] = fVar2;
+  outAxis->v[2] = fVar2;
   return;
 }
 
 
 // 141821F00  MatrixScale  (universal/com_math.cpp:1498)
 
-void __cdecl MatrixScale(vec3_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl MatrixScale(vec3_t *scale,tmat33_t<vec3_t> *out)
 
 {
-  *(float *)param_2 = param_1->v[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 4) = 0;
-  param_2->m[1].v[0] = 0.0;
-  (param_2->_s_1).row1.v[1] = param_1->v[1];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 8) = 0;
-  (param_2->_s_1).row2.v[1] = 0.0;
-  (param_2->_s_1).row2.v[2] = param_1->v[2];
+  *(float *)out = scale->v[0];
+  *(undefined8 *)((longlong)&(out->_s_1).row0 + 4) = 0;
+  out->m[1].v[0] = 0.0;
+  (out->_s_1).row1.v[1] = scale->v[1];
+  *(undefined8 *)((longlong)&(out->_s_1).row1 + 8) = 0;
+  (out->_s_1).row2.v[1] = 0.0;
+  (out->_s_1).row2.v[2] = scale->v[2];
   return;
 }
 
 
 // 141821EC0  MatrixScale44  (universal/com_math.cpp:1514)
 
-void __cdecl MatrixScale44(vec3_t *param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl MatrixScale44(vec3_t *scale,tmat44_t<vec4_t> *out)
 
 {
-  *(float *)param_2 = param_1->v[0];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 4) = 0;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 0xc) = 0;
-  (param_2->_s_1).row1.v[1] = param_1->v[1];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_2->m + 2) = 0;
-  (param_2->_s_1).row2.v[2] = param_1->v[2];
-  *(undefined8 *)((longlong)&(param_2->_s_1).row2 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row3 + 4) = 0;
-  (param_2->_s_1).row3.v[3] = 1.0;
+  *(float *)out = scale->v[0];
+  *(undefined8 *)((longlong)&(out->_s_1).row0 + 4) = 0;
+  *(undefined8 *)((longlong)&(out->_s_1).row0 + 0xc) = 0;
+  (out->_s_1).row1.v[1] = scale->v[1];
+  *(undefined8 *)((longlong)&(out->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(out->m + 2) = 0;
+  (out->_s_1).row2.v[2] = scale->v[2];
+  *(undefined8 *)((longlong)&(out->_s_1).row2 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(out->_s_1).row3 + 4) = 0;
+  (out->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 141820890  MatrixAffine44  (universal/com_math.cpp:1538)
 
-void __cdecl MatrixAffine44(tmat33_t<vec3_t> *param_1,vec3_t *param_2,tmat44_t<vec4_t> *param_3)
+void __cdecl MatrixAffine44(tmat33_t<vec3_t> *basis,vec3_t *translation,tmat44_t<vec4_t> *out)
 
 {
-  *(undefined4 *)param_3 = *(undefined4 *)param_1;
-  (param_3->_s_1).row0.v[1] = (param_1->_s_1).row0.v[1];
-  (param_3->_s_1).row0.v[2] = (param_1->_s_1).row0.v[2];
-  (param_3->_s_1).row0.v[3] = 0.0;
-  param_3->m[1].v[0] = param_1->m[1].v[0];
-  (param_3->_s_1).row1.v[1] = (param_1->_s_1).row1.v[1];
-  (param_3->_s_1).row1.v[2] = (param_1->_s_1).row1.v[2];
-  (param_3->_s_1).row1.v[3] = 0.0;
-  param_3->m[2].v[0] = param_1->m[2].v[0];
-  (param_3->_s_1).row2.v[1] = (param_1->_s_1).row2.v[1];
-  (param_3->_s_1).row2.v[2] = (param_1->_s_1).row2.v[2];
-  (param_3->_s_1).row2.v[3] = 0.0;
-  param_3->m[3].v[0] = param_2->v[0];
-  (param_3->_s_1).row3.v[1] = param_2->v[1];
-  (param_3->_s_1).row3.v[2] = param_2->v[2];
-  (param_3->_s_1).row3.v[3] = 1.0;
+  *(undefined4 *)out = *(undefined4 *)basis;
+  (out->_s_1).row0.v[1] = (basis->_s_1).row0.v[1];
+  (out->_s_1).row0.v[2] = (basis->_s_1).row0.v[2];
+  (out->_s_1).row0.v[3] = 0.0;
+  out->m[1].v[0] = basis->m[1].v[0];
+  (out->_s_1).row1.v[1] = (basis->_s_1).row1.v[1];
+  (out->_s_1).row1.v[2] = (basis->_s_1).row1.v[2];
+  (out->_s_1).row1.v[3] = 0.0;
+  out->m[2].v[0] = basis->m[2].v[0];
+  (out->_s_1).row2.v[1] = (basis->_s_1).row2.v[1];
+  (out->_s_1).row2.v[2] = (basis->_s_1).row2.v[2];
+  (out->_s_1).row2.v[3] = 0.0;
+  out->m[3].v[0] = translation->v[0];
+  (out->_s_1).row3.v[1] = translation->v[1];
+  (out->_s_1).row3.v[2] = translation->v[2];
+  (out->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 141820920  MatrixClear33  (universal/com_math.cpp:1562)
 
-void __cdecl MatrixClear33(tmat33_t<vec3_t> *param_1)
+void __cdecl MatrixClear33(tmat33_t<vec3_t> *dst)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 4) = 0;
-  *(undefined8 *)(param_1->m + 2) = 0;
-  (param_1->_s_1).row2.v[2] = 0.0;
+  *(undefined8 *)dst = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row0 + 8) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row1 + 4) = 0;
+  *(undefined8 *)(dst->m + 2) = 0;
+  (dst->_s_1).row2.v[2] = 0.0;
   return;
 }
 
 
 // 141820940  MatrixClear43  (universal/com_math.cpp:1570)
 
-void __cdecl MatrixClear43(tmat43_t<vec3_t> *param_1)
+void __cdecl MatrixClear43(tmat43_t<vec3_t> *dst)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 4) = 0;
-  *(undefined8 *)(param_1->m + 2) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row2 + 8) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row3 + 4) = 0;
+  *(undefined8 *)dst = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row0 + 8) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row1 + 4) = 0;
+  *(undefined8 *)(dst->m + 2) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row2 + 8) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row3 + 4) = 0;
   return;
 }
 
 
 // 141820960  MatrixClear44  (universal/com_math.cpp:1577)
 
-void __cdecl MatrixClear44(tmat44_t<vec4_t> *param_1)
+void __cdecl MatrixClear44(tmat44_t<vec4_t> *dst)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8) = 0;
-  *(undefined8 *)(param_1->m + 1) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_1->m + 2) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row2 + 8) = 0;
-  *(undefined8 *)(param_1->m + 3) = 0;
-  *(undefined8 *)((longlong)&(param_1->_s_1).row3 + 8) = 0;
+  *(undefined8 *)dst = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row0 + 8) = 0;
+  *(undefined8 *)(dst->m + 1) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(dst->m + 2) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row2 + 8) = 0;
+  *(undefined8 *)(dst->m + 3) = 0;
+  *(undefined8 *)((longlong)&(dst->_s_1).row3 + 8) = 0;
   return;
 }
 
@@ -2313,33 +2291,33 @@ void __cdecl MatrixClear44(tmat44_t<vec4_t> *param_1)
 
 void __cdecl
 FinitePerspectiveMatrix
-          (float param_1,float param_2,float param_3,float param_4,tmat44_t<vec4_t> *param_5)
+          (float tanHalfFovX,float tanHalfFovY,float zNear,float zFar,tmat44_t<vec4_t> *mtx)
 
 {
   float fVar1;
   
-  if (param_3 <= 0.0) {
+  if (zNear <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x633,
                        ASSERT_TYPE_ASSERT,"( zNear ) > ( 0.0f )","%s > %s\n\t%g, %g");
   }
-  if (param_4 <= param_3) {
+  if (zFar <= zNear) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x634,
                        ASSERT_TYPE_ASSERT,"( zFar ) > ( zNear )","%s > %s\n\t%g, %g");
   }
-  *(undefined8 *)((longlong)&(param_5->_s_1).row0 + 4) = 0;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row0 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_5->m + 2) = 0;
-  *(undefined8 *)(param_5->m + 3) = 0;
-  (param_5->_s_1).row3.v[3] = 0.0;
-  *(float *)param_5 = 1.0 / param_1;
-  (param_5->_s_1).row1.v[1] = 1.0 / param_2;
-  fVar1 = 1.0 / (param_4 - param_3);
-  (param_5->_s_1).row2.v[2] = -(fVar1 * param_3);
-  (param_5->_s_1).row2.v[3] = 1.0;
-  (param_5->_s_1).row3.v[2] = param_3 * param_4 * fVar1;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 4) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(mtx->m + 2) = 0;
+  *(undefined8 *)(mtx->m + 3) = 0;
+  (mtx->_s_1).row3.v[3] = 0.0;
+  *(float *)mtx = 1.0 / tanHalfFovX;
+  (mtx->_s_1).row1.v[1] = 1.0 / tanHalfFovY;
+  fVar1 = 1.0 / (zFar - zNear);
+  (mtx->_s_1).row2.v[2] = -(fVar1 * zNear);
+  (mtx->_s_1).row2.v[3] = 1.0;
+  (mtx->_s_1).row3.v[2] = zNear * zFar * fVar1;
   return;
 }
 
@@ -2347,70 +2325,70 @@ FinitePerspectiveMatrix
 // 14181E5F0  InfinitePerspectiveMatrix  (universal/com_math.cpp:1603)
 
 void __cdecl
-InfinitePerspectiveMatrix(float param_1,float param_2,float param_3,tmat44_t<vec4_t> *param_4)
+InfinitePerspectiveMatrix(float tanHalfFovX,float tanHalfFovY,float zNear,tmat44_t<vec4_t> *mtx)
 
 {
-  if (param_3 <= 0.0) {
+  if (zNear <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x644,
                        ASSERT_TYPE_ASSERT,"(zNear > 0)","%s");
   }
-  if (param_1 <= 0.0) {
+  if (tanHalfFovX <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x645,
                        ASSERT_TYPE_ASSERT,"(tanHalfFovX > 0)","%s");
   }
-  if (param_2 <= 0.0) {
+  if (tanHalfFovY <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x646,
                        ASSERT_TYPE_ASSERT,"(tanHalfFovY > 0)","%s");
   }
-  *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 4) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_4->m + 2) = 0;
-  (param_4->_s_1).row2.v[2] = 0.0;
-  *(undefined8 *)(param_4->m + 3) = 0;
-  (param_4->_s_1).row3.v[3] = 0.0;
-  *(float *)param_4 = 1.0 / param_1;
-  (param_4->_s_1).row1.v[1] = 1.0 / param_2;
-  (param_4->_s_1).row2.v[3] = 1.0;
-  (param_4->_s_1).row3.v[2] = param_3;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 4) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(mtx->m + 2) = 0;
+  (mtx->_s_1).row2.v[2] = 0.0;
+  *(undefined8 *)(mtx->m + 3) = 0;
+  (mtx->_s_1).row3.v[3] = 0.0;
+  *(float *)mtx = 1.0 / tanHalfFovX;
+  (mtx->_s_1).row1.v[1] = 1.0 / tanHalfFovY;
+  (mtx->_s_1).row2.v[3] = 1.0;
+  (mtx->_s_1).row3.v[2] = zNear;
   return;
 }
 
 
 // 141822740  OrthographicMatrix  (universal/com_math.cpp:1621)
 
-void __cdecl OrthographicMatrix(float param_1,float param_2,float param_3,tmat44_t<vec4_t> *param_4)
+void __cdecl OrthographicMatrix(float width,float height,float depth,tmat44_t<vec4_t> *mtx)
 
 {
-  if (param_1 == 0.0) {
+  if (width == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x656,
                        ASSERT_TYPE_ASSERT,"(width != 0)","%s");
   }
-  if (param_2 == 0.0) {
+  if (height == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x657,
                        ASSERT_TYPE_ASSERT,"(height != 0)","%s");
   }
-  if (param_3 == 0.0) {
+  if (depth == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x658,
                        ASSERT_TYPE_ASSERT,"(depth != 0)","%s");
   }
-  *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 4) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row0 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_4->m + 2) = 0;
-  *(undefined8 *)((longlong)&(param_4->_s_1).row2 + 0xc) = 0;
-  (param_4->_s_1).row3.v[1] = 0.0;
-  *(float *)param_4 = 2.0 / param_1;
-  (param_4->_s_1).row1.v[1] = 2.0 / param_2;
-  (param_4->_s_1).row2.v[2] = -0.5 / param_3;
-  (param_4->_s_1).row3.v[2] = 0.5;
-  (param_4->_s_1).row3.v[3] = 1.0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 4) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(mtx->m + 2) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row2 + 0xc) = 0;
+  (mtx->_s_1).row3.v[1] = 0.0;
+  *(float *)mtx = 2.0 / width;
+  (mtx->_s_1).row1.v[1] = 2.0 / height;
+  (mtx->_s_1).row2.v[2] = -0.5 / depth;
+  (mtx->_s_1).row3.v[2] = 0.5;
+  (mtx->_s_1).row3.v[3] = 1.0;
   return;
 }
 
@@ -2418,243 +2396,239 @@ void __cdecl OrthographicMatrix(float param_1,float param_2,float param_3,tmat44
 // 1418228F0  OrthographicMatrixFull  (universal/com_math.cpp:1637)
 
 void __cdecl
-OrthographicMatrixFull
-          (float param_1,float param_2,float param_3,float param_4,tmat44_t<vec4_t> *param_5)
+OrthographicMatrixFull(float width,float height,float zNear,float zFar,tmat44_t<vec4_t> *mtx)
 
 {
   float fVar1;
   
-  if (param_1 == 0.0) {
+  if (width == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x666,
                        ASSERT_TYPE_ASSERT,"(width != 0)","%s");
   }
-  if (param_2 == 0.0) {
+  if (height == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x667,
                        ASSERT_TYPE_ASSERT,"(height != 0)","%s");
   }
-  if (param_3 - param_4 == 0.0) {
+  if (zNear - zFar == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x668,
                        ASSERT_TYPE_ASSERT,"(( zNear - zFar ) != 0)","%s");
   }
-  *(undefined8 *)((longlong)&(param_5->_s_1).row0 + 4) = 0;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row0 + 0xc) = 0;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row1 + 8) = 0;
-  *(undefined8 *)(param_5->m + 2) = 0;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row2 + 0xc) = 0;
-  (param_5->_s_1).row3.v[1] = 0.0;
-  *(float *)param_5 = 2.0 / param_1;
-  (param_5->_s_1).row1.v[1] = 2.0 / param_2;
-  fVar1 = 1.0 / (param_4 - param_3);
-  (param_5->_s_1).row2.v[2] = -fVar1;
-  (param_5->_s_1).row3.v[2] = fVar1 * param_3 + 1.0;
-  (param_5->_s_1).row3.v[3] = 1.0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 4) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 0xc) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row1 + 8) = 0;
+  *(undefined8 *)(mtx->m + 2) = 0;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row2 + 0xc) = 0;
+  (mtx->_s_1).row3.v[1] = 0.0;
+  *(float *)mtx = 2.0 / width;
+  (mtx->_s_1).row1.v[1] = 2.0 / height;
+  fVar1 = 1.0 / (zFar - zNear);
+  (mtx->_s_1).row2.v[2] = -fVar1;
+  (mtx->_s_1).row3.v[2] = fVar1 * zNear + 1.0;
+  (mtx->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 1418209F0  MatrixForViewerOrthogonal  (universal/com_math.cpp:1653)
 
-void __cdecl
-MatrixForViewerOrthogonal(vec3_t *param_1,tmat33_t<vec3_t> *param_2,tmat44_t<vec4_t> *param_3)
+void __cdecl MatrixForViewerOrthogonal(vec3_t *origin,tmat33_t<vec3_t> *axis,tmat44_t<vec4_t> *mtx)
 
 {
   float fVar1;
   
-  if (0.001 <= ABS((param_2->_s_1).row0.v[1] * (param_2->_s_1).row1.v[1] +
-                   *(float *)param_2 * param_2->m[1].v[0] +
-                   (param_2->_s_1).row0.v[2] * (param_2->_s_1).row1.v[2])) {
+  if (0.001 <= ABS((axis->_s_1).row0.v[1] * (axis->_s_1).row1.v[1] +
+                   *(float *)axis * axis->m[1].v[0] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row1.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x676,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS((param_2->_s_1).row0.v[1] * (param_2->_s_1).row2.v[1] +
-                   *(float *)param_2 * param_2->m[2].v[0] +
-                   (param_2->_s_1).row0.v[2] * (param_2->_s_1).row2.v[2])) {
+  if (0.001 <= ABS((axis->_s_1).row0.v[1] * (axis->_s_1).row2.v[1] +
+                   *(float *)axis * axis->m[2].v[0] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row2.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x677,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[2] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  *(float *)param_3 = -param_2->m[1].v[0];
-  param_3->m[1].v[0] = -(param_2->_s_1).row1.v[1];
-  fVar1 = (param_2->_s_1).row1.v[2];
-  param_3->m[2].v[0] = -fVar1;
-  param_3->m[3].v[0] =
-       -(param_1->v[0] * *(float *)param_3 + param_1->v[1] * param_3->m[1].v[0] +
-        -fVar1 * param_1->v[2]);
-  (param_3->_s_1).row0.v[1] = param_2->m[2].v[0];
-  (param_3->_s_1).row1.v[1] = (param_2->_s_1).row2.v[1];
-  fVar1 = (param_2->_s_1).row2.v[2];
-  (param_3->_s_1).row2.v[1] = fVar1;
-  (param_3->_s_1).row3.v[1] =
-       -((param_3->_s_1).row1.v[1] * param_1->v[1] + (param_3->_s_1).row0.v[1] * param_1->v[0] +
-        fVar1 * param_1->v[2]);
-  (param_3->_s_1).row0.v[2] = *(float *)param_2;
-  (param_3->_s_1).row1.v[2] = (param_2->_s_1).row0.v[1];
-  fVar1 = (param_2->_s_1).row0.v[2];
-  (param_3->_s_1).row2.v[2] = fVar1;
-  (param_3->_s_1).row3.v[2] =
-       -(param_1->v[0] * (param_3->_s_1).row0.v[2] + param_1->v[1] * (param_3->_s_1).row1.v[2] +
-        fVar1 * param_1->v[2]);
-  (param_3->_s_1).row0.v[3] = 0.0;
-  (param_3->_s_1).row1.v[3] = 0.0;
-  (param_3->_s_1).row2.v[3] = 0.0;
-  (param_3->_s_1).row3.v[3] = 1.0;
+  *(float *)mtx = -axis->m[1].v[0];
+  mtx->m[1].v[0] = -(axis->_s_1).row1.v[1];
+  fVar1 = (axis->_s_1).row1.v[2];
+  mtx->m[2].v[0] = -fVar1;
+  mtx->m[3].v[0] =
+       -(origin->v[0] * *(float *)mtx + origin->v[1] * mtx->m[1].v[0] + -fVar1 * origin->v[2]);
+  (mtx->_s_1).row0.v[1] = axis->m[2].v[0];
+  (mtx->_s_1).row1.v[1] = (axis->_s_1).row2.v[1];
+  fVar1 = (axis->_s_1).row2.v[2];
+  (mtx->_s_1).row2.v[1] = fVar1;
+  (mtx->_s_1).row3.v[1] =
+       -((mtx->_s_1).row1.v[1] * origin->v[1] + (mtx->_s_1).row0.v[1] * origin->v[0] +
+        fVar1 * origin->v[2]);
+  (mtx->_s_1).row0.v[2] = *(float *)axis;
+  (mtx->_s_1).row1.v[2] = (axis->_s_1).row0.v[1];
+  fVar1 = (axis->_s_1).row0.v[2];
+  (mtx->_s_1).row2.v[2] = fVar1;
+  (mtx->_s_1).row3.v[2] =
+       -(origin->v[0] * (mtx->_s_1).row0.v[2] + origin->v[1] * (mtx->_s_1).row1.v[2] +
+        fVar1 * origin->v[2]);
+  (mtx->_s_1).row0.v[3] = 0.0;
+  (mtx->_s_1).row1.v[3] = 0.0;
+  (mtx->_s_1).row2.v[3] = 0.0;
+  (mtx->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 141820D40  MatrixForViewerOrthogonalNoOrigin  (universal/com_math.cpp:1680)
 
-void __cdecl MatrixForViewerOrthogonalNoOrigin(tmat33_t<vec3_t> *param_1,tmat44_t<vec4_t> *param_2)
+void __cdecl MatrixForViewerOrthogonalNoOrigin(tmat33_t<vec3_t> *axis,tmat44_t<vec4_t> *mtx)
 
 {
-  if (0.001 <= ABS((param_1->_s_1).row0.v[1] * (param_1->_s_1).row1.v[1] +
-                   *(float *)param_1 * param_1->m[1].v[0] +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row1.v[2])) {
+  if (0.001 <= ABS((axis->_s_1).row0.v[1] * (axis->_s_1).row1.v[1] +
+                   *(float *)axis * axis->m[1].v[0] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row1.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x691,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS((param_1->_s_1).row0.v[1] * (param_1->_s_1).row2.v[1] +
-                   *(float *)param_1 * param_1->m[2].v[0] +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row2.v[2])) {
+  if (0.001 <= ABS((axis->_s_1).row0.v[1] * (axis->_s_1).row2.v[1] +
+                   *(float *)axis * axis->m[2].v[0] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row2.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x692,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[2] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  *(float *)param_2 = -param_1->m[1].v[0];
-  param_2->m[1].v[0] = -(param_1->_s_1).row1.v[1];
-  param_2->m[2].v[0] = -(param_1->_s_1).row1.v[2];
-  param_2->m[3].v[0] = 0.0;
-  (param_2->_s_1).row0.v[1] = param_1->m[2].v[0];
-  (param_2->_s_1).row1.v[1] = (param_1->_s_1).row2.v[1];
-  (param_2->_s_1).row2.v[1] = (param_1->_s_1).row2.v[2];
-  (param_2->_s_1).row3.v[1] = 0.0;
-  (param_2->_s_1).row0.v[2] = *(float *)param_1;
-  (param_2->_s_1).row1.v[2] = (param_1->_s_1).row0.v[1];
-  (param_2->_s_1).row2.v[2] = (param_1->_s_1).row0.v[2];
-  (param_2->_s_1).row3.v[2] = 0.0;
-  (param_2->_s_1).row0.v[3] = 0.0;
-  (param_2->_s_1).row1.v[3] = 0.0;
-  (param_2->_s_1).row2.v[3] = 0.0;
-  (param_2->_s_1).row3.v[3] = 1.0;
+  *(float *)mtx = -axis->m[1].v[0];
+  mtx->m[1].v[0] = -(axis->_s_1).row1.v[1];
+  mtx->m[2].v[0] = -(axis->_s_1).row1.v[2];
+  mtx->m[3].v[0] = 0.0;
+  (mtx->_s_1).row0.v[1] = axis->m[2].v[0];
+  (mtx->_s_1).row1.v[1] = (axis->_s_1).row2.v[1];
+  (mtx->_s_1).row2.v[1] = (axis->_s_1).row2.v[2];
+  (mtx->_s_1).row3.v[1] = 0.0;
+  (mtx->_s_1).row0.v[2] = *(float *)axis;
+  (mtx->_s_1).row1.v[2] = (axis->_s_1).row0.v[1];
+  (mtx->_s_1).row2.v[2] = (axis->_s_1).row0.v[2];
+  (mtx->_s_1).row3.v[2] = 0.0;
+  (mtx->_s_1).row0.v[3] = 0.0;
+  (mtx->_s_1).row1.v[3] = 0.0;
+  (mtx->_s_1).row2.v[3] = 0.0;
+  (mtx->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 141820FF0  MatrixForViewport  (universal/com_math.cpp:1707)
 
-void __cdecl
-MatrixForViewport(float param_1,float param_2,float param_3,float param_4,tmat44_t<vec4_t> *param_5)
+void __cdecl MatrixForViewport(float width,float height,float minZ,float maxZ,tmat44_t<vec4_t> *mtx)
 
 {
-  *(float *)param_5 = param_1 * 0.5;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row0 + 0xc) = 0;
-  *(undefined8 *)(param_5->m + 2) = 0;
-  param_5->m[3].v[0] = param_1 * 0.5;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row0 + 4) = 0;
-  (param_5->_s_1).row1.v[1] = param_2 * -0.5;
-  (param_5->_s_1).row3.v[1] = param_2 * 0.5;
-  *(undefined8 *)((longlong)&(param_5->_s_1).row1 + 8) = 0;
-  (param_5->_s_1).row2.v[2] = param_4 - param_3;
-  (param_5->_s_1).row3.v[2] = param_3;
-  (param_5->_s_1).row2.v[3] = 0.0;
-  (param_5->_s_1).row3.v[3] = 1.0;
+  *(float *)mtx = width * 0.5;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 0xc) = 0;
+  *(undefined8 *)(mtx->m + 2) = 0;
+  mtx->m[3].v[0] = width * 0.5;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row0 + 4) = 0;
+  (mtx->_s_1).row1.v[1] = height * -0.5;
+  (mtx->_s_1).row3.v[1] = height * 0.5;
+  *(undefined8 *)((longlong)&(mtx->_s_1).row1 + 8) = 0;
+  (mtx->_s_1).row2.v[2] = maxZ - minZ;
+  (mtx->_s_1).row3.v[2] = minZ;
+  (mtx->_s_1).row2.v[3] = 0.0;
+  (mtx->_s_1).row3.v[3] = 1.0;
   return;
 }
 
 
 // 141820590  LookAtAxisAndDistance  (universal/com_math.cpp:1731)
 
-float __cdecl LookAtAxisAndDistance(vec3_t *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+float __cdecl LookAtAxisAndDistance(vec3_t *origin,vec3_t *lookAt,tmat33_t<vec3_t> *axis)
 
 {
-  vec3_t *pvVar1;
-  undefined1 auVar2 [16];
+  vec3_t *v1;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
+  undefined1 auVar5 [16];
+  float fVar6;
   float fVar7;
-  float fVar8;
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
   
-  fVar5 = param_2->v[0] - param_1->v[0];
-  *(float *)param_3 = fVar5;
-  fVar3 = param_2->v[1] - param_1->v[1];
-  (param_3->_s_1).row0.v[1] = fVar3;
-  fVar8 = param_2->v[2] - param_1->v[2];
-  pvVar1 = param_3->m + 1;
-  auVar6 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar5 * fVar5 + fVar8 * fVar8));
-  auVar9 = ZEXT1664(auVar6);
-  auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
-  auVar10 = ZEXT464(0x3f800000);
-  auVar2 = vblendvps_avx(auVar6,auVar10._0_16_,auVar2);
-  fVar4 = 1.0 / auVar2._0_4_;
-  fVar3 = fVar3 * fVar4;
-  fVar7 = -fVar3;
-  (param_3->_s_1).row0.v[2] = fVar8 * fVar4;
-  (param_3->_s_1).row0.v[1] = fVar3;
-  fVar5 = fVar5 * fVar4;
-  *(float *)param_3 = fVar5;
-  pvVar1->v[0] = fVar7;
-  (param_3->_s_1).row1.v[1] = fVar5;
-  (param_3->_s_1).row1.v[2] = 0.0;
-  fVar8 = 0.0;
-  if ((fVar3 == -0.0) && ((param_3->_s_1).row1.v[1] == 0.0)) {
-    pvVar1->v[0] = 1.0;
-    fVar5 = (param_3->_s_1).row1.v[1];
-    fVar8 = (param_3->_s_1).row1.v[2];
-    fVar7 = 1.0;
+  fVar4 = lookAt->v[0] - origin->v[0];
+  *(float *)axis = fVar4;
+  fVar2 = lookAt->v[1] - origin->v[1];
+  (axis->_s_1).row0.v[1] = fVar2;
+  fVar7 = lookAt->v[2] - origin->v[2];
+  v1 = axis->m + 1;
+  auVar5 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar4 * fVar4 + fVar7 * fVar7));
+  auVar8 = ZEXT1664(auVar5);
+  auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+  auVar9 = ZEXT464(0x3f800000);
+  auVar1 = vblendvps_avx(auVar5,auVar9._0_16_,auVar1);
+  fVar3 = 1.0 / auVar1._0_4_;
+  fVar2 = fVar2 * fVar3;
+  fVar6 = -fVar2;
+  (axis->_s_1).row0.v[2] = fVar7 * fVar3;
+  (axis->_s_1).row0.v[1] = fVar2;
+  fVar4 = fVar4 * fVar3;
+  *(float *)axis = fVar4;
+  v1->v[0] = fVar6;
+  (axis->_s_1).row1.v[1] = fVar4;
+  (axis->_s_1).row1.v[2] = 0.0;
+  fVar7 = 0.0;
+  if ((fVar2 == -0.0) && ((axis->_s_1).row1.v[1] == 0.0)) {
+    v1->v[0] = 1.0;
+    fVar4 = (axis->_s_1).row1.v[1];
+    fVar7 = (axis->_s_1).row1.v[2];
+    fVar6 = 1.0;
   }
-  auVar6 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar5 * fVar5 + fVar8 * fVar8));
-  auVar2 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar6,auVar10._0_16_,auVar2);
-  fVar5 = 1.0 / auVar2._0_4_;
-  pvVar1->v[0] = fVar7 * fVar5;
-  (param_3->_s_1).row1.v[1] = fVar5 * (param_3->_s_1).row1.v[1];
-  (param_3->_s_1).row1.v[2] = fVar5 * (param_3->_s_1).row1.v[2];
-  Vec3Cross(param_3->m,pvVar1,param_3->m + 2);
-  if (0.002 <= ABS((param_3->m[2].v[0] * param_3->m[2].v[0] +
-                    (param_3->_s_1).row2.v[1] * (param_3->_s_1).row2.v[1] +
-                   (param_3->_s_1).row2.v[2] * (param_3->_s_1).row2.v[2]) - auVar10._0_4_)) {
+  auVar5 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar4 * fVar4 + fVar7 * fVar7));
+  auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar5,auVar9._0_16_,auVar1);
+  fVar4 = 1.0 / auVar1._0_4_;
+  v1->v[0] = fVar6 * fVar4;
+  (axis->_s_1).row1.v[1] = fVar4 * (axis->_s_1).row1.v[1];
+  (axis->_s_1).row1.v[2] = fVar4 * (axis->_s_1).row1.v[2];
+  Vec3Cross(axis->m,v1,axis->m + 2);
+  if (0.002 <= ABS((axis->m[2].v[0] * axis->m[2].v[0] +
+                    (axis->_s_1).row2.v[1] * (axis->_s_1).row2.v[1] +
+                   (axis->_s_1).row2.v[2] * (axis->_s_1).row2.v[2]) - auVar9._0_4_)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x6cd,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[2] ) )","(%g, %g, %g) len %g");
   }
-  return auVar9._0_4_;
+  return auVar8._0_4_;
 }
 
 
 // 1418164D0  AngleClamp  (universal/com_math.cpp:1755)
 
-float __cdecl AngleClamp(float param_1,float param_2,float param_3)
+float __cdecl AngleClamp(float angle1,float angle2,float range)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   
-  fVar1 = (param_1 - param_2) * 0.0027777778;
+  fVar1 = (angle1 - angle2) * 0.0027777778;
   auVar2._4_8_ = SUB128(ZEXT812(0),4);
   auVar2._0_4_ = fVar1 + 0.5;
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(ZEXT816(0),auVar2,1);
   fVar1 = (fVar1 - auVar2._0_4_) * 360.0;
-  if (param_3 < fVar1) {
-    return param_2 + param_3;
+  if (range < fVar1) {
+    return angle2 + range;
   }
-  if (fVar1 < -param_3) {
-    return param_2 - param_3;
+  if (fVar1 < -range) {
+    return angle2 - range;
   }
-  return param_1;
+  return angle1;
 }
 
 
@@ -2663,7 +2637,7 @@ float __cdecl AngleClamp(float param_1,float param_2,float param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AxisRandomAroundForward(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl AxisRandomAroundForward(vec3_t *forward,vec3_t *left,vec3_t *up)
 
 {
   float fVar1;
@@ -2678,25 +2652,24 @@ void __cdecl AxisRandomAroundForward(vec3_t *param_1,vec3_t *param_2,vec3_t *par
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  fVar1 = param_1->v[2];
-  fVar5 = param_1->v[1];
-  fVar2 = param_1->v[0];
+  fVar1 = forward->v[2];
+  fVar5 = forward->v[1];
+  fVar2 = forward->v[0];
   fVar6 = -((fVar5 - fVar1) * fVar2 + -fVar5 * fVar1);
   local_68.v[0] = fVar2 * fVar6 - fVar1;
   local_68.v[1] = fVar5 * fVar6 + fVar2;
   local_68.v[2] = fVar1 * fVar6 + -fVar5;
   iVar4 = rand();
-  RotatePointAroundVector(param_2,param_1,&local_68,(float)iVar4 * 0.010986328);
-  fVar1 = param_2->v[0];
-  auVar7 = ZEXT416((uint)SQRT(fVar1 * fVar1 + param_2->v[1] * param_2->v[1] +
-                              param_2->v[2] * param_2->v[2]));
+  RotatePointAroundVector(left,forward,&local_68,(float)iVar4 * 0.010986328);
+  fVar1 = left->v[0];
+  auVar7 = ZEXT416((uint)SQRT(fVar1 * fVar1 + left->v[1] * left->v[1] + left->v[2] * left->v[2]));
   auVar3 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
   auVar3 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar3);
   fVar5 = 1.0 / auVar3._0_4_;
-  param_2->v[0] = fVar1 * fVar5;
-  param_2->v[1] = fVar5 * param_2->v[1];
-  param_2->v[2] = fVar5 * param_2->v[2];
-  Vec3Cross(param_1,param_2,param_3);
+  left->v[0] = fVar1 * fVar5;
+  left->v[1] = fVar5 * left->v[1];
+  left->v[2] = fVar5 * left->v[2];
+  Vec3Cross(forward,left,up);
   return;
 }
 
@@ -2706,7 +2679,7 @@ void __cdecl AxisRandomAroundForward(vec3_t *param_1,vec3_t *param_2,vec3_t *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AxisToSignedAngles(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
+void __cdecl AxisToSignedAngles(tmat33_t<vec3_t> *axis,vec3_t *angles)
 
 {
   float fVar1;
@@ -2720,14 +2693,14 @@ void __cdecl AxisToSignedAngles(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
   undefined1 extraout_var [60];
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  vectosignedangles(param_1->m,param_2);
-  local_30.v[0] = param_1->m[1].v[0];
-  local_30.v[1] = (param_1->_s_1).row1.v[1];
-  local_30.v[2] = (param_1->_s_1).row1.v[2];
-  FastSinCos(param_2->v[1] * -0.017453292,&local_38,&local_34);
+  vectosignedangles(axis->m,angles);
+  local_30.v[0] = axis->m[1].v[0];
+  local_30.v[1] = (axis->_s_1).row1.v[1];
+  local_30.v[2] = (axis->_s_1).row1.v[2];
+  FastSinCos(angles->v[1] * -0.017453292,&local_38,&local_34);
   fVar1 = local_30.v[0] * local_34 - local_30.v[1] * local_38;
   local_30.v[1] = local_30.v[0] * local_38 + local_30.v[1] * local_34;
-  FastSinCos(param_2->v[0] * -0.017453292,&local_38,&local_34);
+  FastSinCos(angles->v[0] * -0.017453292,&local_38,&local_34);
   local_30.v[0] = local_30.v[2] * local_38 + fVar1 * local_34;
   local_30.v[2] = local_30.v[2] * local_34 - fVar1 * local_38;
   auVar2._0_4_ = vectosignedpitch(&local_30);
@@ -2742,32 +2715,29 @@ void __cdecl AxisToSignedAngles(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
     auVar3 = vblendvps_avx(SUB6416(ZEXT464(0xc3340000),0),SUB6416(ZEXT464(0x43340000),0),auVar3);
     fVar1 = auVar3._0_4_ + auVar2._0_4_;
   }
-  param_2->v[2] = fVar1;
+  angles->v[2] = fVar1;
   return;
 }
 
 
 // 141816330  AngleBetween  (universal/com_math.cpp:1839)
 
-float __cdecl AngleBetween(vec3_t *param_1,vec3_t *param_2)
+float __cdecl AngleBetween(vec3_t *a,vec3_t *b)
 
 {
   float fVar1;
   
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                   param_1->v[2] * param_1->v[2]) - 1.0)) {
+  if (0.002 <= ABS((a->v[0] * a->v[0] + a->v[1] * a->v[1] + a->v[2] * a->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x730,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( a ))","%s");
   }
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((b->v[0] * b->v[0] + b->v[1] * b->v[1] + b->v[2] * b->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x731,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( b ))","%s");
   }
-  fVar1 = I_fclamp(param_1->v[0] * param_2->v[0] + param_2->v[1] * param_1->v[1] +
-                   param_2->v[2] * param_1->v[2],-1.0,1.0);
+  fVar1 = I_fclamp(a->v[0] * b->v[0] + b->v[1] * a->v[1] + b->v[2] * a->v[2],-1.0,1.0);
   fVar1 = acosf(fVar1);
   return fVar1 * 57.295776;
 }
@@ -2778,7 +2748,7 @@ float __cdecl AngleBetween(vec3_t *param_1,vec3_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl SignedAngleBetween(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+float __cdecl SignedAngleBetween(vec3_t *a,vec3_t *b,vec3_t *reference)
 
 {
   float fVar1;
@@ -2789,34 +2759,29 @@ float __cdecl SignedAngleBetween(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_a8;
   uVar2 = 0x7fffffff;
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                   param_1->v[2] * param_1->v[2]) - 1.0)) {
+  if (0.002 <= ABS((a->v[0] * a->v[0] + a->v[1] * a->v[1] + a->v[2] * a->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x73b,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( a ))","%s");
   }
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((b->v[0] * b->v[0] + b->v[1] * b->v[1] + b->v[2] * b->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x73c,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( b ))","%s");
   }
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                   param_1->v[2] * param_1->v[2]) - 1.0)) {
+  if (0.002 <= ABS((a->v[0] * a->v[0] + a->v[1] * a->v[1] + a->v[2] * a->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x730,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( a ))","%s");
   }
-  if (ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-          param_2->v[2] * param_2->v[2]) - 1.0) < 0.002) {
-    fVar1 = I_fclamp(param_2->v[0] * param_1->v[0] + param_2->v[1] * param_1->v[1] +
-                     param_2->v[2] * param_1->v[2],-1.0,1.0);
+  if (ABS((b->v[0] * b->v[0] + b->v[1] * b->v[1] + b->v[2] * b->v[2]) - 1.0) < 0.002) {
+    fVar1 = I_fclamp(b->v[0] * a->v[0] + b->v[1] * a->v[1] + b->v[2] * a->v[2],-1.0,1.0);
     fVar1 = acosf(fVar1);
     fVar1 = fVar1 * 57.295776;
     if ((1e-06 < (float)((uint)fVar1 & uVar2)) &&
-       (Vec3Cross(param_1,param_2,&local_78),
-       local_78.v[1] * param_3->v[1] + local_78.v[0] * param_3->v[0] + local_78.v[2] * param_3->v[2]
-       < 0.0)) {
+       (Vec3Cross(a,b,&local_78),
+       local_78.v[1] * reference->v[1] + local_78.v[0] * reference->v[0] +
+       local_78.v[2] * reference->v[2] < 0.0)) {
       fVar1 = -fVar1;
     }
     return fVar1;
@@ -2832,7 +2797,7 @@ float __cdecl SignedAngleBetween(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl IntersectTwoPlanesIfNotParallel(vec4_t (*param_1) [2],vec3_t *param_2,vec3_t *param_3)
+int __cdecl IntersectTwoPlanesIfNotParallel(vec4_t (*plane) [2],vec3_t *outPoint,vec3_t *outDir)
 
 {
   float fVar1;
@@ -2851,38 +2816,35 @@ int __cdecl IntersectTwoPlanesIfNotParallel(vec4_t (*param_1) [2],vec3_t *param_
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
   auVar7 = ZEXT464(0x3f800000);
   uVar6 = 0x7fffffff;
-  if (0.002 <= ABS(((*param_1)[0].v[0] * (*param_1)[0].v[0] +
-                    (*param_1)[0].v[1] * (*param_1)[0].v[1] +
-                   (*param_1)[0].v[2] * (*param_1)[0].v[2]) - 1.0)) {
+  if (0.002 <= ABS(((*plane)[0].v[0] * (*plane)[0].v[0] + (*plane)[0].v[1] * (*plane)[0].v[1] +
+                   (*plane)[0].v[2] * (*plane)[0].v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x751,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( plane[0] ))","%s");
   }
-  fVar8 = *(float *)((longlong)*param_1 + 0x14);
-  fVar4 = *(float *)((longlong)*param_1 + 0x18);
-  if (ABS(((*param_1)[1].v[0] * (*param_1)[1].v[0] + fVar8 * fVar8 + fVar4 * fVar4) - 1.0) < 0.002)
-  {
-    Vec3Cross((vec3_t *)param_1,(vec3_t *)(*param_1 + 1),param_3);
-    fVar8 = param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-            param_3->v[2] * param_3->v[2];
+  fVar8 = *(float *)((longlong)*plane + 0x14);
+  fVar4 = *(float *)((longlong)*plane + 0x18);
+  if (ABS(((*plane)[1].v[0] * (*plane)[1].v[0] + fVar8 * fVar8 + fVar4 * fVar4) - 1.0) < 0.002) {
+    Vec3Cross((vec3_t *)plane,(vec3_t *)(*plane + 1),outDir);
+    fVar8 = outDir->v[0] * outDir->v[0] + outDir->v[1] * outDir->v[1] + outDir->v[2] * outDir->v[2];
     bVar3 = 1e-06 < (float)((uint)fVar8 & uVar6);
     if (bVar3) {
-      Vec3Cross(param_3,(vec3_t *)(*param_1 + 1),&local_78);
-      fVar4 = (*param_1)[0].v[3];
-      Vec3Cross((vec3_t *)param_1,param_3,&local_88);
-      fVar1 = *(float *)((longlong)*param_1 + 0x1c);
-      param_2->v[0] = (fVar1 * local_88.v[0] + fVar4 * local_78.v[0]) / fVar8;
-      param_2->v[1] = (fVar1 * local_88.v[1] + fVar4 * local_78.v[1]) / fVar8;
-      param_2->v[2] = (fVar1 * local_88.v[2] + fVar4 * local_78.v[2]) / fVar8;
-      fVar8 = param_3->v[0];
-      auVar5 = ZEXT416((uint)SQRT(fVar8 * fVar8 + param_3->v[1] * param_3->v[1] +
-                                  param_3->v[2] * param_3->v[2]));
+      Vec3Cross(outDir,(vec3_t *)(*plane + 1),&local_78);
+      fVar4 = (*plane)[0].v[3];
+      Vec3Cross((vec3_t *)plane,outDir,&local_88);
+      fVar1 = *(float *)((longlong)*plane + 0x1c);
+      outPoint->v[0] = (fVar1 * local_88.v[0] + fVar4 * local_78.v[0]) / fVar8;
+      outPoint->v[1] = (fVar1 * local_88.v[1] + fVar4 * local_78.v[1]) / fVar8;
+      outPoint->v[2] = (fVar1 * local_88.v[2] + fVar4 * local_78.v[2]) / fVar8;
+      fVar8 = outDir->v[0];
+      auVar5 = ZEXT416((uint)SQRT(fVar8 * fVar8 + outDir->v[1] * outDir->v[1] +
+                                  outDir->v[2] * outDir->v[2]));
       auVar2 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
       auVar2 = vblendvps_avx(auVar5,auVar7._0_16_,auVar2);
       fVar4 = auVar7._0_4_ / auVar2._0_4_;
-      param_3->v[0] = fVar8 * fVar4;
-      param_3->v[1] = fVar4 * param_3->v[1];
-      param_3->v[2] = fVar4 * param_3->v[2];
+      outDir->v[0] = fVar8 * fVar4;
+      outDir->v[1] = fVar4 * outDir->v[1];
+      outDir->v[2] = fVar4 * outDir->v[2];
     }
     return (uint)bVar3;
   }
@@ -2895,8 +2857,7 @@ int __cdecl IntersectTwoPlanesIfNotParallel(vec4_t (*param_1) [2],vec3_t *param_
 // 1418239D0  ProjectedWindingContainsCoplanarPoint  (universal/com_math.cpp:1902)
 
 int __cdecl
-ProjectedWindingContainsCoplanarPoint
-          (vec3_t *param_1,int param_2,int param_3,int param_4,vec3_t *param_5)
+ProjectedWindingContainsCoplanarPoint(vec3_t *verts,int vertCount,int x,int y,vec3_t *point)
 
 {
   longlong lVar1;
@@ -2906,50 +2867,50 @@ ProjectedWindingContainsCoplanarPoint
   int iVar5;
   
   iVar5 = 0;
-  lVar2 = (longlong)param_4;
-  lVar3 = (longlong)param_3;
-  if (0 < param_2) {
-    lVar1 = (longlong)(param_2 + -1) * 0xc;
-    pfVar4 = param_1->v + lVar3;
+  lVar2 = (longlong)y;
+  lVar3 = (longlong)x;
+  if (0 < vertCount) {
+    lVar1 = (longlong)(vertCount + -1) * 0xc;
+    pfVar4 = verts->v + lVar3;
     do {
-      if (2 < (uint)param_4) {
+      if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (2 < (uint)param_3) {
+      if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (2 < (uint)param_3) {
+      if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (2 < (uint)param_4) {
+      if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if ((param_5->v[lVar2] - *(float *)((longlong)param_1 + lVar2 * 4 + lVar1)) *
-          (*(float *)((longlong)param_1 + lVar3 * 4 + lVar1) - *pfVar4) +
-          (pfVar4[lVar2 - lVar3] - *(float *)((longlong)param_1 + lVar2 * 4 + lVar1)) *
-          (param_5->v[lVar3] - *(float *)((longlong)param_1 + lVar3 * 4 + lVar1)) < 0.0) {
+      if ((point->v[lVar2] - *(float *)((longlong)verts + lVar2 * 4 + lVar1)) *
+          (*(float *)((longlong)verts + lVar3 * 4 + lVar1) - *pfVar4) +
+          (pfVar4[lVar2 - lVar3] - *(float *)((longlong)verts + lVar2 * 4 + lVar1)) *
+          (point->v[lVar3] - *(float *)((longlong)verts + lVar3 * 4 + lVar1)) < 0.0) {
         return 0;
       }
       iVar5 = iVar5 + 1;
-      lVar1 = (longlong)pfVar4 - (longlong)(param_1->v + lVar3);
+      lVar1 = (longlong)pfVar4 - (longlong)(verts->v + lVar3);
       pfVar4 = pfVar4 + 3;
-    } while (iVar5 < param_2);
+    } while (iVar5 < vertCount);
   }
   return 1;
 }
@@ -2959,7 +2920,7 @@ ProjectedWindingContainsCoplanarPoint
 
 int __cdecl
 ProjectedWindingContainsCoplanarPointEpsilon
-          (vec3_t *param_1,int param_2,int param_3,int param_4,vec3_t *param_5,float param_6)
+          (vec3_t *verts,int vertCount,int x,int y,vec3_t *point,float epsilon)
 
 {
   float fVar1;
@@ -2972,51 +2933,51 @@ ProjectedWindingContainsCoplanarPointEpsilon
   int iVar8;
   
   iVar8 = 0;
-  lVar7 = (longlong)param_4;
-  lVar5 = (longlong)param_3;
-  if (0 < param_2) {
-    lVar4 = (longlong)(param_2 + -1) * 0xc;
-    pfVar6 = param_1->v + lVar5;
+  lVar7 = (longlong)y;
+  lVar5 = (longlong)x;
+  if (0 < vertCount) {
+    lVar4 = (longlong)(vertCount + -1) * 0xc;
+    pfVar6 = verts->v + lVar5;
     do {
-      if (2 < (uint)param_4) {
+      if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar2 = pfVar6[lVar7 - lVar5] - *(float *)((longlong)param_1 + lVar7 * 4 + lVar4);
-      if (2 < (uint)param_3) {
+      fVar2 = pfVar6[lVar7 - lVar5] - *(float *)((longlong)verts + lVar7 * 4 + lVar4);
+      if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar3 = *(float *)((longlong)param_1 + lVar5 * 4 + lVar4) - *pfVar6;
-      if (2 < (uint)param_3) {
+      fVar3 = *(float *)((longlong)verts + lVar5 * 4 + lVar4) - *pfVar6;
+      if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (2 < (uint)param_4) {
+      if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar1 = (param_5->v[lVar7] - *(float *)((longlong)param_1 + lVar7 * 4 + lVar4)) * fVar3 +
-              fVar2 * (param_5->v[lVar5] - *(float *)((longlong)param_1 + lVar5 * 4 + lVar4));
-      if ((fVar1 < 0.0) && ((fVar2 * fVar2 + fVar3 * fVar3) * param_6 < fVar1 * fVar1)) {
+      fVar1 = (point->v[lVar7] - *(float *)((longlong)verts + lVar7 * 4 + lVar4)) * fVar3 +
+              fVar2 * (point->v[lVar5] - *(float *)((longlong)verts + lVar5 * 4 + lVar4));
+      if ((fVar1 < 0.0) && ((fVar2 * fVar2 + fVar3 * fVar3) * epsilon < fVar1 * fVar1)) {
         return 0;
       }
       iVar8 = iVar8 + 1;
-      lVar4 = (longlong)pfVar6 - (longlong)(param_1->v + lVar5);
+      lVar4 = (longlong)pfVar6 - (longlong)(verts->v + lVar5);
       pfVar6 = pfVar6 + 3;
-    } while (iVar8 < param_2);
+    } while (iVar8 < vertCount);
   }
   return 1;
 }
@@ -3026,8 +2987,7 @@ ProjectedWindingContainsCoplanarPointEpsilon
 
 int __cdecl
 ProjectedWindingSegmentFractionToEdge
-          (vec3_t *param_1,int param_2,int param_3,int param_4,vec3_t *param_5,vec3_t *param_6,
-          float *param_7)
+          (vec3_t *verts,int vertCount,int x,int y,vec3_t *point,vec3_t *centroid,float *fracToEdge)
 
 {
   longlong lVar1;
@@ -3045,100 +3005,101 @@ ProjectedWindingSegmentFractionToEdge
   undefined1 auVar13 [64];
   
   iVar11 = 0;
-  lVar8 = (longlong)param_4;
-  lVar10 = (longlong)param_3;
+  lVar8 = (longlong)y;
+  lVar10 = (longlong)x;
   auVar13 = ZEXT464(0x7f7fffff);
-  if (0 < param_2) {
+  if (0 < vertCount) {
     lVar1 = lVar10 * 4;
     lVar2 = lVar8 * 4;
-    lVar7 = (longlong)(param_2 + -1) * 0xc;
-    uVar12 = (ulonglong)(uint)param_2;
-    pfVar9 = param_1->v + lVar10;
+    lVar7 = (longlong)(vertCount + -1) * 0xc;
+    uVar12 = (ulonglong)(uint)vertCount;
+    pfVar9 = verts->v + lVar10;
     do {
-      if (2 < (uint)param_4) {
+      if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar5 = pfVar9[lVar8 - lVar10] - *(float *)((longlong)param_1 + lVar2 + lVar7);
-      if (2 < (uint)param_3) {
+      fVar5 = pfVar9[lVar8 - lVar10] - *(float *)((longlong)verts + lVar2 + lVar7);
+      if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar6 = *(float *)((longlong)param_1 + lVar1 + lVar7) - *pfVar9;
-      if (2 < (uint)param_3) {
+      fVar6 = *(float *)((longlong)verts + lVar1 + lVar7) - *pfVar9;
+      if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (2 < (uint)param_4) {
+      if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar3 = (param_5->v[lVar8] - *(float *)((longlong)param_1 + lVar2 + lVar7)) * fVar6 +
-              fVar5 * (param_5->v[lVar10] - *(float *)((longlong)param_1 + lVar1 + lVar7));
+      fVar3 = (point->v[lVar8] - *(float *)((longlong)verts + lVar2 + lVar7)) * fVar6 +
+              fVar5 * (point->v[lVar10] - *(float *)((longlong)verts + lVar1 + lVar7));
       if (fVar3 < 0.0) {
-        if (2 < (uint)param_3) {
+        if (2 < (uint)x) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (2 < (uint)param_4) {
+        if (2 < (uint)y) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                              ASSERT_TYPE_SANITY,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar5 = (param_6->v[lVar8] - *(float *)((longlong)param_1 + lVar2 + lVar7)) * fVar6 +
-                fVar5 * (param_6->v[lVar10] - *(float *)((longlong)param_1 + lVar1 + lVar7));
+        fVar5 = (centroid->v[lVar8] - *(float *)((longlong)verts + lVar2 + lVar7)) * fVar6 +
+                fVar5 * (centroid->v[lVar10] - *(float *)((longlong)verts + lVar1 + lVar7));
         if (0.0 <= fVar5) {
           auVar4 = vminss_avx(ZEXT416((uint)(fVar5 / (fVar5 - fVar3))),auVar13._0_16_);
           auVar13 = ZEXT1664(auVar4);
           iVar11 = 1;
         }
       }
-      lVar7 = (longlong)pfVar9 - (longlong)(param_1->v + lVar10);
+      lVar7 = (longlong)pfVar9 - (longlong)(verts->v + lVar10);
       uVar12 = uVar12 - 1;
       pfVar9 = pfVar9 + 3;
     } while (uVar12 != 0);
   }
-  *param_7 = auVar13._0_4_;
+  *fracToEdge = auVar13._0_4_;
   return iVar11;
 }
 
 
 // 141823400  ProjectPointOnPlane  (universal/com_math.cpp:2049)
 
-void __cdecl ProjectPointOnPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl
+ProjectPointOnPlane(vec3_t *relativePoint,vec3_t *planeNormal,vec3_t *outProjectedPoint)
 
 {
   float fVar1;
   
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((planeNormal->v[0] * planeNormal->v[0] + planeNormal->v[1] * planeNormal->v[1] +
+                   planeNormal->v[2] * planeNormal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x802,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( planeNormal ) )",
                        "(%g, %g, %g) len %g");
   }
-  fVar1 = -(param_1->v[1] * param_2->v[1] + param_2->v[0] * param_1->v[0] +
-           param_1->v[2] * param_2->v[2]);
-  param_3->v[0] = param_2->v[0] * fVar1 + param_1->v[0];
-  param_3->v[1] = fVar1 * param_2->v[1] + param_1->v[1];
-  param_3->v[2] = fVar1 * param_2->v[2] + param_1->v[2];
+  fVar1 = -(relativePoint->v[1] * planeNormal->v[1] + planeNormal->v[0] * relativePoint->v[0] +
+           relativePoint->v[2] * planeNormal->v[2]);
+  outProjectedPoint->v[0] = planeNormal->v[0] * fVar1 + relativePoint->v[0];
+  outProjectedPoint->v[1] = fVar1 * planeNormal->v[1] + relativePoint->v[1];
+  outProjectedPoint->v[2] = fVar1 * planeNormal->v[2] + relativePoint->v[2];
   return;
 }
 
@@ -3148,7 +3109,8 @@ void __cdecl ProjectPointOnPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ProjectPointOnPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl
+ProjectPointOnPlane(vec3_t *point,vec3_t *planePoint,vec3_t *planeNormal,vec3_t *outProjectedPoint)
 
 {
   undefined1 auStackY_88 [32];
@@ -3156,39 +3118,38 @@ void __cdecl ProjectPointOnPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0.002 <= ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-                   param_3->v[2] * param_3->v[2]) - 1.0)) {
+  if (0.002 <= ABS((planeNormal->v[0] * planeNormal->v[0] + planeNormal->v[1] * planeNormal->v[1] +
+                   planeNormal->v[2] * planeNormal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x80b,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( planeNormal ) )",
                        "(%g, %g, %g) len %g");
   }
-  local_38.v[0] = param_1->v[0] - param_2->v[0];
-  local_38.v[1] = param_1->v[1] - param_2->v[1];
-  local_38.v[2] = param_1->v[2] - param_2->v[2];
-  ProjectPointOnPlane(&local_38,param_3,param_4);
-  param_4->v[0] = param_4->v[0] + param_2->v[0];
-  param_4->v[1] = param_4->v[1] + param_2->v[1];
-  param_4->v[2] = param_4->v[2] + param_2->v[2];
+  local_38.v[0] = point->v[0] - planePoint->v[0];
+  local_38.v[1] = point->v[1] - planePoint->v[1];
+  local_38.v[2] = point->v[2] - planePoint->v[2];
+  ProjectPointOnPlane(&local_38,planeNormal,outProjectedPoint);
+  outProjectedPoint->v[0] = outProjectedPoint->v[0] + planePoint->v[0];
+  outProjectedPoint->v[1] = outProjectedPoint->v[1] + planePoint->v[1];
+  outProjectedPoint->v[2] = outProjectedPoint->v[2] + planePoint->v[2];
   return;
 }
 
 
 // 14181E8C0  Intersect2DPlanes  (universal/com_math.cpp:2122)
 
-int __cdecl
-Intersect2DPlanes(vec2_t *param_1,float param_2,vec2_t *param_3,float param_4,vec2_t *param_5)
+int __cdecl Intersect2DPlanes(vec2_t *dir1,float dist1,vec2_t *dir2,float dist2,vec2_t *result)
 
 {
   float fVar1;
   
-  fVar1 = param_3->v[1] * param_1->v[0] - param_1->v[1] * param_3->v[0];
+  fVar1 = dir2->v[1] * dir1->v[0] - dir1->v[1] * dir2->v[0];
   if (ABS(fVar1) < 0.001) {
     return 0;
   }
   fVar1 = 1.0 / fVar1;
-  param_5->v[0] = (param_3->v[1] * param_2 - param_1->v[1] * param_4) * fVar1;
-  param_5->v[1] = (param_4 * param_1->v[0] - param_2 * param_3->v[0]) * fVar1;
+  result->v[0] = (dir2->v[1] * dist1 - dir1->v[1] * dist2) * fVar1;
+  result->v[1] = (dist2 * dir1->v[0] - dist1 * dir2->v[0]) * fVar1;
   return 1;
 }
 
@@ -3199,8 +3160,8 @@ Intersect2DPlanes(vec2_t *param_1,float param_2,vec2_t *param_3,float param_4,ve
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-IntersectPlanes(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-               vec3_t *param_6)
+IntersectPlanes(vec3_t *pointA,vec3_t *normalA,vec3_t *pointB,vec3_t *normalB,vec3_t *outPointLine,
+               vec3_t *outAxisLine)
 
 {
   undefined1 auVar1 [16];
@@ -3225,41 +3186,41 @@ IntersectPlanes(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
   auVar11 = ZEXT464(0x3f800000);
   uVar5 = 0x7fffffff;
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((normalA->v[0] * normalA->v[0] + normalA->v[1] * normalA->v[1] +
+                   normalA->v[2] * normalA->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x85d,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( normalA ))","%s");
   }
-  if (ABS((param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-          param_4->v[2] * param_4->v[2]) - 1.0) < 0.002) {
-    Vec3Cross(param_2,param_4,&local_d8);
+  if (ABS((normalB->v[0] * normalB->v[0] + normalB->v[1] * normalB->v[1] +
+          normalB->v[2] * normalB->v[2]) - 1.0) < 0.002) {
+    Vec3Cross(normalA,normalB,&local_d8);
     fVar4 = local_d8.v[0] * local_d8.v[0] + local_d8.v[1] * local_d8.v[1] +
             local_d8.v[2] * local_d8.v[2];
     auVar13 = ZEXT464((uint)fVar4);
     bVar2 = 1e-06 < (float)((uint)fVar4 & uVar5);
     if (bVar2) {
-      fVar7 = -(param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-               param_1->v[2] * param_2->v[2]);
-      fVar6 = -(param_3->v[1] * param_4->v[1] + param_4->v[0] * param_3->v[0] +
-               param_3->v[2] * param_4->v[2]);
+      fVar7 = -(pointA->v[1] * normalA->v[1] + pointA->v[0] * normalA->v[0] +
+               pointA->v[2] * normalA->v[2]);
+      fVar6 = -(pointB->v[1] * normalB->v[1] + normalB->v[0] * pointB->v[0] +
+               pointB->v[2] * normalB->v[2]);
       uVar8 = local_d8.v[0];
       uVar9 = local_d8.v[1];
       uVar10 = local_d8.v[2];
-      Vec3Cross(&local_d8,param_4,&local_b8);
-      Vec3Cross(param_2,&local_d8,&local_c8);
+      Vec3Cross(&local_d8,normalB,&local_b8);
+      Vec3Cross(normalA,&local_d8,&local_c8);
       fVar12 = auVar13._0_4_;
-      param_5->v[0] = (fVar6 * local_c8.v[0] + fVar7 * local_b8.v[0]) / fVar12;
-      param_5->v[1] = (fVar6 * local_c8.v[1] + fVar7 * local_b8.v[1]) / fVar12;
+      outPointLine->v[0] = (fVar6 * local_c8.v[0] + fVar7 * local_b8.v[0]) / fVar12;
+      outPointLine->v[1] = (fVar6 * local_c8.v[1] + fVar7 * local_b8.v[1]) / fVar12;
       auVar3._0_4_ = SQRT(fVar12);
       auVar3._4_12_ = auVar13._4_12_;
       auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
       auVar1 = vblendvps_avx(auVar3,auVar11._0_16_,auVar1);
       fVar4 = auVar11._0_4_ / auVar1._0_4_;
-      param_5->v[2] = (fVar6 * local_c8.v[2] + fVar7 * local_b8.v[2]) / fVar12;
-      param_6->v[0] = (float)uVar8 * fVar4;
-      param_6->v[2] = (float)uVar10 * fVar4;
-      param_6->v[1] = (float)uVar9 * fVar4;
+      outPointLine->v[2] = (fVar6 * local_c8.v[2] + fVar7 * local_b8.v[2]) / fVar12;
+      outAxisLine->v[0] = (float)uVar8 * fVar4;
+      outAxisLine->v[2] = (float)uVar10 * fVar4;
+      outAxisLine->v[1] = (float)uVar9 * fVar4;
     }
     return bVar2;
   }
@@ -3275,8 +3236,8 @@ IntersectPlanes(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-IsPosInsideArc(vec3_t *param_1,float param_2,vec3_t *param_3,float param_4,float param_5,
-              float param_6,float param_7)
+IsPosInsideArc(vec3_t *pos,float posRadius,vec3_t *arcOrigin,float arcRadius,float arcAngle0,
+              float arcAngle1,float arcHalfHeight)
 
 {
   float fVar1;
@@ -3292,10 +3253,10 @@ IsPosInsideArc(vec3_t *param_1,float param_2,vec3_t *param_3,float param_4,float
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_98;
-  fVar3 = param_1->v[0] - param_3->v[0];
-  fVar4 = param_1->v[1] - param_3->v[1];
-  fVar5 = param_1->v[2];
-  fVar1 = param_3->v[2];
+  fVar3 = pos->v[0] - arcOrigin->v[0];
+  fVar4 = pos->v[1] - arcOrigin->v[1];
+  fVar5 = pos->v[2];
+  fVar1 = arcOrigin->v[2];
   local_70 = fVar5 - fVar1;
   fVar7 = SQRT(fVar4 * fVar4 + fVar3 * fVar3);
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
@@ -3303,19 +3264,19 @@ IsPosInsideArc(vec3_t *param_1,float param_2,vec3_t *param_3,float param_4,float
   fVar6 = 1.0 / auVar2._0_4_;
   local_78.v[0] = fVar3 * fVar6;
   local_78.v[1] = fVar4 * fVar6;
-  if ((((fVar7 - param_2) * (fVar7 - param_2) <= param_4 * param_4) && (fVar1 - param_7 <= fVar5))
-     && (fVar5 <= fVar1 + param_7)) {
+  if ((((fVar7 - posRadius) * (fVar7 - posRadius) <= arcRadius * arcRadius) &&
+      (fVar1 - arcHalfHeight <= fVar5)) && (fVar5 <= fVar1 + arcHalfHeight)) {
     fVar5 = vectoyaw(&local_78);
     fVar5 = AngleNormalize360(fVar5);
-    if (param_6 <= param_5) {
-      if (fVar5 < param_6) {
+    if (arcAngle1 <= arcAngle0) {
+      if (fVar5 < arcAngle1) {
         return 1;
       }
     }
-    else if (param_6 <= fVar5) {
+    else if (arcAngle1 <= fVar5) {
       return 0;
     }
-    if (param_5 < fVar5) {
+    if (arcAngle0 < fVar5) {
       return 1;
     }
   }
@@ -3339,14 +3300,14 @@ vector4 * Float4x4Mul(vector4 *__return_storage_ptr__,vector4 *param_1,vector4 *
 
 // 141824AC0  Q_rint  (universal/com_math.cpp:2212)
 
-float __cdecl Q_rint(float param_1)
+float __cdecl Q_rint(float in)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar1,ZEXT416((uint)(param_1 + 0.5)),1);
+  auVar1 = vroundss_avx(auVar1,ZEXT416((uint)(in + 0.5)),1);
   return auVar1._0_4_;
 }
 
@@ -3356,8 +3317,7 @@ float __cdecl Q_rint(float param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-VectorRotateQuatAroundPoint(vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl VectorRotateQuatAroundPoint(vec3_t *vIn,vec4_t *vQuat,vec3_t *vOrigin,vec3_t *out)
 
 {
   undefined1 auStack_58 [32];
@@ -3366,13 +3326,13 @@ VectorRotateQuatAroundPoint(vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,vec3
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  local_38.v[0] = param_1->v[0] - param_3->v[0];
-  local_38.v[1] = param_1->v[1] - param_3->v[1];
-  local_38.v[2] = param_1->v[2] - param_3->v[2];
-  QuatTransform(param_2,&local_38,&local_28);
-  param_4->v[0] = local_28.v[0] + param_3->v[0];
-  param_4->v[1] = local_28.v[1] + param_3->v[1];
-  param_4->v[2] = local_28.v[2] + param_3->v[2];
+  local_38.v[0] = vIn->v[0] - vOrigin->v[0];
+  local_38.v[1] = vIn->v[1] - vOrigin->v[1];
+  local_38.v[2] = vIn->v[2] - vOrigin->v[2];
+  QuatTransform(vQuat,&local_38,&local_28);
+  out->v[0] = local_28.v[0] + vOrigin->v[0];
+  out->v[1] = local_28.v[1] + vOrigin->v[1];
+  out->v[2] = local_28.v[2] + vOrigin->v[2];
   return;
 }
 
@@ -3382,7 +3342,7 @@ VectorRotateQuatAroundPoint(vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,vec3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl PitchForYawOnNormal(float param_1,vec3_t *param_2)
+float __cdecl PitchForYawOnNormal(float fYaw,vec3_t *normal)
 
 {
   float fVar1;
@@ -3392,17 +3352,17 @@ float __cdecl PitchForYawOnNormal(float param_1,vec3_t *param_2)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
   fVar1 = 0.0;
-  if (((param_2->v[0] == 0.0) && (param_2->v[1] == 0.0)) && (param_2->v[2] == 0.0)) {
+  if (((normal->v[0] == 0.0) && (normal->v[1] == 0.0)) && (normal->v[2] == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x8c0,
                        ASSERT_TYPE_ASSERT,"(normal[0] || normal[1] || normal[2])","%s");
   }
-  YawVectors(param_1,&local_48,(vec3_t *)0x0);
-  if (param_2->v[2] == fVar1) {
+  YawVectors(fYaw,&local_48,(vec3_t *)0x0);
+  if (normal->v[2] == fVar1) {
     fVar1 = 270.0;
   }
   else {
-    fVar1 = atanf((local_48.v[1] * param_2->v[1] + local_48.v[0] * param_2->v[0]) / param_2->v[2]);
+    fVar1 = atanf((local_48.v[1] * normal->v[1] + local_48.v[0] * normal->v[0]) / normal->v[2]);
     fVar1 = fVar1 * 57.295776;
   }
   return fVar1;
@@ -3657,7 +3617,7 @@ vector4 * Float4x4Inverse(vector4 *__return_storage_ptr__,vector4 *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl NearestPitchAndYawOnPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl NearestPitchAndYawOnPlane(vec3_t *angles,vec3_t *normal,vec3_t *result)
 
 {
   undefined1 auStackY_78 [32];
@@ -3666,14 +3626,14 @@ void __cdecl NearestPitchAndYawOnPlane(vec3_t *param_1,vec3_t *param_2,vec3_t *p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (((param_2->v[0] == 0.0) && (param_2->v[1] == 0.0)) && (param_2->v[2] == 0.0)) {
+  if (((normal->v[0] == 0.0) && (normal->v[1] == 0.0)) && (normal->v[2] == 0.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x8df,
                        ASSERT_TYPE_ASSERT,"(normal[0] || normal[1] || normal[2])","%s");
   }
-  AngleVectors(param_1,&local_48,(vec3_t *)0x0,(vec3_t *)0x0);
-  ProjectPointOnPlane(&local_48,param_2,&local_38);
-  vectoangles(&local_38,param_3);
+  AngleVectors(angles,&local_48,(vec3_t *)0x0,(vec3_t *)0x0);
+  ProjectPointOnPlane(&local_48,normal,&local_38);
+  vectoangles(&local_38,result);
   return;
 }
 
@@ -3690,29 +3650,28 @@ uint * __cdecl GetRandSeed(void)
 // 14181E530  I_flrand  (universal/com_math.cpp:2299)
 // global holdrand register:00000000 HighGlobal uint (4)
 
-float __cdecl I_flrand(float param_1,float param_2)
+float __cdecl I_flrand(float min,float max)
 
 {
   holdrand = holdrand * 0x343fd + 0x269ec3;
-  return (float)(holdrand >> 0x11) * (param_2 - param_1) * 3.0517578e-05 + param_1;
+  return (float)(holdrand >> 0x11) * (max - min) * 3.0517578e-05 + min;
 }
 
 
 // 14181E580  I_irand  (universal/com_math.cpp:2313)
 // global holdrand register:00000000 HighGlobal uint (4)
 
-int __cdecl I_irand(int param_1,int param_2)
+int __cdecl I_irand(int min,int max)
 
 {
   holdrand = holdrand * 0x343fd + 0x269ec3;
-  return (int)((longlong)((ulonglong)(holdrand >> 0x11) * (longlong)(param_2 - param_1)) >> 0xf) +
-         param_1;
+  return (int)((longlong)((ulonglong)(holdrand >> 0x11) * (longlong)(max - min)) >> 0xf) + min;
 }
 
 
 // 141822390  MatrixTransformVectorQuatTrans  (universal/com_math.cpp:2326)
 
-void __cdecl MatrixTransformVectorQuatTrans(vec3_t *param_1,DObjAnimMat *param_2,vec3_t *param_3)
+void __cdecl MatrixTransformVectorQuatTrans(vec3_t *in,DObjAnimMat *mat,vec3_t *out)
 
 {
   float fVar1;
@@ -3724,34 +3683,31 @@ void __cdecl MatrixTransformVectorQuatTrans(vec3_t *param_1,DObjAnimMat *param_2
   float fVar7;
   float fVar8;
   
-  if ((((((uint)(param_2->quat).v[0] & 0x7f800000) != 0x7f800000) &&
-       (((uint)(param_2->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
-      (((uint)(param_2->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_2->quat).v[3] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)param_2->transWeight & 0x7f800000) == 0x7f800000) {
+  if ((((((uint)(mat->quat).v[0] & 0x7f800000) != 0x7f800000) &&
+       (((uint)(mat->quat).v[1] & 0x7f800000) != 0x7f800000)) &&
+      (((uint)(mat->quat).v[2] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(mat->quat).v[3] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)mat->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x49b,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
     }
-    fVar1 = param_2->transWeight;
-    fVar5 = fVar1 * (param_2->quat).v[0];
-    fVar6 = fVar5 * (param_2->quat).v[0];
-    fVar2 = (param_2->quat).v[1];
-    fVar3 = (param_2->quat).v[2];
+    fVar1 = mat->transWeight;
+    fVar5 = fVar1 * (mat->quat).v[0];
+    fVar6 = fVar5 * (mat->quat).v[0];
+    fVar2 = (mat->quat).v[1];
+    fVar3 = (mat->quat).v[2];
     fVar7 = fVar2 * fVar1;
-    fVar4 = (param_2->quat).v[3];
+    fVar4 = (mat->quat).v[3];
     fVar8 = fVar3 * fVar1 * fVar3;
     fVar1 = fVar3 * fVar1 * fVar4;
-    param_3->v[0] =
-         (1.0 - (fVar8 + fVar7 * fVar2)) * param_1->v[0] + (fVar5 * fVar2 - fVar1) * param_1->v[1] +
-         (fVar7 * fVar4 + fVar5 * fVar3) * param_1->v[2] + (param_2->trans).v[0];
-    param_3->v[1] =
-         (1.0 - (fVar8 + fVar6)) * param_1->v[1] + (fVar1 + fVar5 * fVar2) * param_1->v[0] +
-         (fVar7 * fVar3 - fVar5 * fVar4) * param_1->v[2] + (param_2->trans).v[1];
-    param_3->v[2] =
-         (fVar7 * fVar3 + fVar5 * fVar4) * param_1->v[1] +
-         (fVar5 * fVar3 - fVar7 * fVar4) * param_1->v[0] +
-         (1.0 - (fVar7 * fVar2 + fVar6)) * param_1->v[2] + (param_2->trans).v[2];
+    out->v[0] = (1.0 - (fVar8 + fVar7 * fVar2)) * in->v[0] + (fVar5 * fVar2 - fVar1) * in->v[1] +
+                (fVar7 * fVar4 + fVar5 * fVar3) * in->v[2] + (mat->trans).v[0];
+    out->v[1] = (1.0 - (fVar8 + fVar6)) * in->v[1] + (fVar1 + fVar5 * fVar2) * in->v[0] +
+                (fVar7 * fVar3 - fVar5 * fVar4) * in->v[2] + (mat->trans).v[1];
+    out->v[2] = (fVar7 * fVar3 + fVar5 * fVar4) * in->v[1] +
+                (fVar5 * fVar3 - fVar7 * fVar4) * in->v[0] +
+                (1.0 - (fVar7 * fVar2 + fVar6)) * in->v[2] + (mat->trans).v[2];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3764,39 +3720,38 @@ void __cdecl MatrixTransformVectorQuatTrans(vec3_t *param_1,DObjAnimMat *param_2
 
 // 141824B30  QuatLerp  (universal/com_math.cpp:2332)
 
-void __cdecl QuatLerp(vec4_t *param_1,vec4_t *param_2,float param_3,vec4_t *param_4)
+void __cdecl QuatLerp(vec4_t *qa,vec4_t *qb,float frac,vec4_t *out)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = param_1->v[0];
-  fVar1 = param_2->v[0];
-  if (fVar1 * fVar2 + param_2->v[1] * param_1->v[1] + param_2->v[2] * param_1->v[2] +
-      param_2->v[3] * param_1->v[3] < 0.0) {
-    param_4->v[0] = -fVar1;
-    param_4->v[1] = -param_2->v[1];
-    param_4->v[2] = -param_2->v[2];
-    param_4->v[3] = -param_2->v[3];
-    param_4->v[0] = (param_4->v[0] - param_1->v[0]) * param_3 + param_1->v[0];
-    param_4->v[1] = (param_4->v[1] - param_1->v[1]) * param_3 + param_1->v[1];
-    fVar2 = param_4->v[3];
-    param_4->v[2] = (param_4->v[2] - param_1->v[2]) * param_3 + param_1->v[2];
+  fVar2 = qa->v[0];
+  fVar1 = qb->v[0];
+  if (fVar1 * fVar2 + qb->v[1] * qa->v[1] + qb->v[2] * qa->v[2] + qb->v[3] * qa->v[3] < 0.0) {
+    out->v[0] = -fVar1;
+    out->v[1] = -qb->v[1];
+    out->v[2] = -qb->v[2];
+    out->v[3] = -qb->v[3];
+    out->v[0] = (out->v[0] - qa->v[0]) * frac + qa->v[0];
+    out->v[1] = (out->v[1] - qa->v[1]) * frac + qa->v[1];
+    fVar2 = out->v[3];
+    out->v[2] = (out->v[2] - qa->v[2]) * frac + qa->v[2];
   }
   else {
-    param_4->v[0] = (fVar1 - fVar2) * param_3 + fVar2;
-    param_4->v[1] = (param_2->v[1] - param_1->v[1]) * param_3 + param_1->v[1];
-    param_4->v[2] = (param_2->v[2] - param_1->v[2]) * param_3 + param_1->v[2];
-    fVar2 = param_2->v[3];
+    out->v[0] = (fVar1 - fVar2) * frac + fVar2;
+    out->v[1] = (qb->v[1] - qa->v[1]) * frac + qa->v[1];
+    out->v[2] = (qb->v[2] - qa->v[2]) * frac + qa->v[2];
+    fVar2 = qb->v[3];
   }
-  param_4->v[3] = (fVar2 - param_1->v[3]) * param_3 + param_1->v[3];
+  out->v[3] = (fVar2 - qa->v[3]) * frac + qa->v[3];
   return;
 }
 
 
 // 14181A550  CullBoxFromCone  (universal/com_math.cpp:2353)
 
-bool __cdecl CullBoxFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,Bounds *param_4)
+bool __cdecl CullBoxFromCone(vec3_t *coneOrg,vec3_t *coneDir,float cosHalfFov,Bounds *bounds)
 
 {
   float fVar1;
@@ -3819,25 +3774,25 @@ bool __cdecl CullBoxFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,Bound
   
   auVar17._0_12_ = ZEXT812(0);
   auVar17._12_4_ = 0;
-  if (param_3 < 0.0) {
+  if (cosHalfFov < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x93e,
                        ASSERT_TYPE_ASSERT,"(cosHalfFov >= 0.0f)","%s");
   }
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
-  fVar3 = param_2->v[2];
-  uVar4 = *(uint *)((longlong)&param_4->halfSize + 4);
-  fVar11 = (param_4->midPoint).v[0] - param_1->v[0];
-  fVar12 = (param_4->midPoint).v[1] - param_1->v[1];
-  fVar13 = (param_4->midPoint).v[2] - param_1->v[2];
-  uVar5 = *(uint *)((longlong)&param_4->halfSize + 8);
+  fVar1 = coneDir->v[0];
+  fVar2 = coneDir->v[1];
+  fVar3 = coneDir->v[2];
+  uVar4 = *(uint *)((longlong)&bounds->halfSize + 4);
+  fVar11 = (bounds->midPoint).v[0] - coneOrg->v[0];
+  fVar12 = (bounds->midPoint).v[1] - coneOrg->v[1];
+  fVar13 = (bounds->midPoint).v[2] - coneOrg->v[2];
+  uVar5 = *(uint *)((longlong)&bounds->halfSize + 8);
   fVar16 = fVar12 * fVar2 + fVar11 * fVar1 + fVar13 * fVar3;
   auVar9 = vcmpss_avx(auVar17,ZEXT416((uint)fVar2),2);
   auVar9 = vblendvps_avx(ZEXT416(uVar4 ^ 0x80000000),ZEXT416(uVar4),auVar9);
   auVar10 = vcmpss_avx(auVar17,ZEXT416((uint)fVar1),2);
-  auVar10 = vblendvps_avx(ZEXT416(*(uint *)&param_4->halfSize ^ 0x80000000),
-                          ZEXT416(*(uint *)&param_4->halfSize),auVar10);
+  auVar10 = vblendvps_avx(ZEXT416(*(uint *)&bounds->halfSize ^ 0x80000000),
+                          ZEXT416(*(uint *)&bounds->halfSize),auVar10);
   auVar17 = vcmpss_avx(auVar17,ZEXT416((uint)fVar3),2);
   auVar17 = vblendvps_avx(ZEXT416(uVar5 ^ 0x80000000),ZEXT416(uVar5),auVar17);
   if (fVar16 < auVar9._0_4_ * fVar2 + auVar10._0_4_ * fVar1 + auVar17._0_4_ * fVar3) {
@@ -3846,12 +3801,12 @@ bool __cdecl CullBoxFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,Bound
     fVar7 = fVar2 * fVar15 + fVar12;
     fVar15 = fVar3 * fVar15 + fVar13;
     fVar8 = fVar7 * fVar7 + fVar6 * fVar6 + fVar15 * fVar15;
-    fVar14 = 1.0 - param_3 * param_3;
-    if ((param_3 * param_3 * fVar8 <= fVar16 * fVar16 * fVar14) ||
-       (fVar16 = param_3 / SQRT(fVar14 * fVar8), fVar1 = fVar16 * fVar6 + fVar1,
+    fVar14 = 1.0 - cosHalfFov * cosHalfFov;
+    if ((cosHalfFov * cosHalfFov * fVar8 <= fVar16 * fVar16 * fVar14) ||
+       (fVar16 = cosHalfFov / SQRT(fVar14 * fVar8), fVar1 = fVar16 * fVar6 + fVar1,
        fVar2 = fVar16 * fVar7 + fVar2, fVar3 = fVar16 * fVar15 + fVar3,
-       (((fVar2 * fVar12 + fVar1 * fVar11 + fVar3 * fVar13) - ABS(fVar1 * (param_4->halfSize).v[0]))
-       - ABS(fVar2 * (param_4->halfSize).v[1])) - ABS(fVar3 * (param_4->halfSize).v[2]) < 0.0)) {
+       (((fVar2 * fVar12 + fVar1 * fVar11 + fVar3 * fVar13) - ABS(fVar1 * (bounds->halfSize).v[0]))
+       - ABS(fVar2 * (bounds->halfSize).v[1])) - ABS(fVar3 * (bounds->halfSize).v[2]) < 0.0)) {
       return false;
     }
   }
@@ -3861,7 +3816,7 @@ bool __cdecl CullBoxFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,Bound
 
 // 14181AC10  CullBoxFromSphere  (universal/com_math.cpp:2412)
 
-bool __cdecl CullBoxFromSphere(vec3_t *param_1,float param_2,Bounds *param_3)
+bool __cdecl CullBoxFromSphere(vec3_t *sphereOrg,float radius,Bounds *bounds)
 
 {
   undefined1 auVar1 [16];
@@ -3870,13 +3825,13 @@ bool __cdecl CullBoxFromSphere(vec3_t *param_1,float param_2,Bounds *param_3)
   
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(ABS(param_1->v[0] - (param_3->midPoint).v[0]) -
-                                    (param_3->halfSize).v[0])),auVar3);
-  auVar2 = vmaxss_avx(ZEXT416((uint)(ABS(param_1->v[1] - (param_3->midPoint).v[1]) -
-                                    (param_3->halfSize).v[1])),auVar3);
-  auVar3 = vmaxss_avx(ZEXT416((uint)(ABS(param_1->v[2] - (param_3->midPoint).v[2]) -
-                                    (param_3->halfSize).v[2])),auVar3);
-  return param_2 * param_2 <
+  auVar1 = vmaxss_avx(ZEXT416((uint)(ABS(sphereOrg->v[0] - (bounds->midPoint).v[0]) -
+                                    (bounds->halfSize).v[0])),auVar3);
+  auVar2 = vmaxss_avx(ZEXT416((uint)(ABS(sphereOrg->v[1] - (bounds->midPoint).v[1]) -
+                                    (bounds->halfSize).v[1])),auVar3);
+  auVar3 = vmaxss_avx(ZEXT416((uint)(ABS(sphereOrg->v[2] - (bounds->midPoint).v[2]) -
+                                    (bounds->halfSize).v[2])),auVar3);
+  return radius * radius <
          auVar2._0_4_ * auVar2._0_4_ + auVar1._0_4_ * auVar1._0_4_ + auVar3._0_4_ * auVar3._0_4_;
 }
 
@@ -3884,7 +3839,7 @@ bool __cdecl CullBoxFromSphere(vec3_t *param_1,float param_2,Bounds *param_3)
 // 141822D90  PointInsideCone  (universal/com_math.cpp:2427)
 
 bool __cdecl
-PointInsideCone(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5)
+PointInsideCone(vec3_t *coneTip,vec3_t *coneDir,float cosHalfFov,float coneHeight,vec3_t *point)
 
 {
   float fVar1;
@@ -3893,21 +3848,22 @@ PointInsideCone(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3
   float fVar4;
   bool bVar5;
   
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((coneDir->v[0] * coneDir->v[0] + coneDir->v[1] * coneDir->v[1] +
+                   coneDir->v[2] * coneDir->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x97f,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( coneDir ) )","(%g, %g, %g) len %g");
   }
-  fVar2 = param_5->v[0] - param_1->v[0];
-  fVar3 = param_5->v[1] - param_1->v[1];
-  fVar4 = param_5->v[2] - param_1->v[2];
-  fVar1 = fVar3 * param_2->v[1] + fVar2 * param_2->v[0] + fVar4 * param_2->v[2];
-  if ((param_4 < fVar1) || (fVar1 < 0.0)) {
+  fVar2 = point->v[0] - coneTip->v[0];
+  fVar3 = point->v[1] - coneTip->v[1];
+  fVar4 = point->v[2] - coneTip->v[2];
+  fVar1 = fVar3 * coneDir->v[1] + fVar2 * coneDir->v[0] + fVar4 * coneDir->v[2];
+  if ((coneHeight < fVar1) || (fVar1 < 0.0)) {
     bVar5 = false;
   }
   else {
-    bVar5 = (fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) * param_3 * param_3 < fVar1 * fVar1;
+    bVar5 = (fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) * cosHalfFov * cosHalfFov <
+            fVar1 * fVar1;
   }
   return bVar5;
 }
@@ -3917,7 +3873,7 @@ PointInsideCone(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3
 
 bool __cdecl
 CullBoxFromConicSectionOfSphere
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,Bounds *param_5)
+          (vec3_t *coneOrg,vec3_t *coneDir,float cosHalfFov,float radius,Bounds *bounds)
 
 {
   float fVar1;
@@ -3939,30 +3895,30 @@ CullBoxFromConicSectionOfSphere
   
   auVar16._0_12_ = ZEXT812(0);
   auVar16._12_4_ = 0;
-  if (param_3 < 0.0) {
+  if (cosHalfFov < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x9a0,
                        ASSERT_TYPE_ASSERT,"(cosHalfFov >= 0.0f)","%s");
   }
-  fVar10 = (param_5->midPoint).v[1] - param_1->v[1];
-  fVar11 = (param_5->midPoint).v[0] - param_1->v[0];
-  fVar12 = (param_5->midPoint).v[2] - param_1->v[2];
-  auVar7 = vmaxss_avx(ZEXT416((uint)(ABS(fVar11) - (param_5->halfSize).v[0])),auVar16);
-  auVar8 = vmaxss_avx(ZEXT416((uint)(ABS(fVar10) - (param_5->halfSize).v[1])),auVar16);
-  auVar9 = vmaxss_avx(ZEXT416((uint)(ABS(fVar12) - (param_5->halfSize).v[2])),auVar16);
+  fVar10 = (bounds->midPoint).v[1] - coneOrg->v[1];
+  fVar11 = (bounds->midPoint).v[0] - coneOrg->v[0];
+  fVar12 = (bounds->midPoint).v[2] - coneOrg->v[2];
+  auVar7 = vmaxss_avx(ZEXT416((uint)(ABS(fVar11) - (bounds->halfSize).v[0])),auVar16);
+  auVar8 = vmaxss_avx(ZEXT416((uint)(ABS(fVar10) - (bounds->halfSize).v[1])),auVar16);
+  auVar9 = vmaxss_avx(ZEXT416((uint)(ABS(fVar12) - (bounds->halfSize).v[2])),auVar16);
   if (auVar8._0_4_ * auVar8._0_4_ + auVar7._0_4_ * auVar7._0_4_ + auVar9._0_4_ * auVar9._0_4_ <=
-      param_4 * param_4) {
-    fVar1 = param_2->v[0];
-    fVar2 = param_2->v[1];
-    fVar3 = param_2->v[2];
+      radius * radius) {
+    fVar1 = coneDir->v[0];
+    fVar2 = coneDir->v[1];
+    fVar3 = coneDir->v[2];
     fVar15 = fVar10 * fVar2 + fVar11 * fVar1 + fVar12 * fVar3;
-    uVar4 = *(uint *)((longlong)&param_5->halfSize + 4);
+    uVar4 = *(uint *)((longlong)&bounds->halfSize + 4);
     auVar7 = vcmpss_avx(auVar16,ZEXT416((uint)fVar2),2);
     auVar7 = vblendvps_avx(ZEXT416(uVar4 ^ 0x80000000),ZEXT416(uVar4),auVar7);
     auVar8 = vcmpss_avx(auVar16,ZEXT416((uint)fVar1),2);
-    auVar8 = vblendvps_avx(ZEXT416(*(uint *)&param_5->halfSize ^ 0x80000000),
-                           ZEXT416(*(uint *)&param_5->halfSize),auVar8);
-    uVar4 = *(uint *)((longlong)&param_5->halfSize + 8);
+    auVar8 = vblendvps_avx(ZEXT416(*(uint *)&bounds->halfSize ^ 0x80000000),
+                           ZEXT416(*(uint *)&bounds->halfSize),auVar8);
+    uVar4 = *(uint *)((longlong)&bounds->halfSize + 8);
     auVar16 = vcmpss_avx(auVar16,ZEXT416((uint)fVar3),2);
     auVar16 = vblendvps_avx(ZEXT416(uVar4 ^ 0x80000000),ZEXT416(uVar4),auVar16);
     if (fVar15 < auVar7._0_4_ * fVar2 + auVar8._0_4_ * fVar1 + auVar16._0_4_ * fVar3) {
@@ -3970,14 +3926,13 @@ CullBoxFromConicSectionOfSphere
       fVar5 = fVar1 * fVar14 + fVar11;
       fVar6 = fVar2 * fVar14 + fVar10;
       fVar3 = fVar3 * fVar14 + fVar12;
-      fVar13 = 1.0 - param_3 * param_3;
+      fVar13 = 1.0 - cosHalfFov * cosHalfFov;
       fVar14 = fVar6 * fVar6 + fVar5 * fVar5 + fVar3 * fVar3;
-      if ((param_3 * param_3 * fVar14 <= fVar15 * fVar15 * fVar13) ||
-         (fVar15 = param_3 / SQRT(fVar13 * fVar14), fVar2 = fVar15 * fVar6 + fVar2,
-         fVar1 = fVar15 * fVar5 + fVar1, fVar3 = fVar15 * fVar3 + param_2->v[2],
-         (((fVar10 * fVar2 + fVar11 * fVar1 + fVar12 * fVar3) -
-          ABS(fVar1 * (param_5->halfSize).v[0])) - ABS(fVar2 * (param_5->halfSize).v[1])) -
-         ABS(fVar3 * (param_5->halfSize).v[2]) < 0.0)) {
+      if ((cosHalfFov * cosHalfFov * fVar14 <= fVar15 * fVar15 * fVar13) ||
+         (fVar15 = cosHalfFov / SQRT(fVar13 * fVar14), fVar2 = fVar15 * fVar6 + fVar2,
+         fVar1 = fVar15 * fVar5 + fVar1, fVar3 = fVar15 * fVar3 + coneDir->v[2],
+         (((fVar10 * fVar2 + fVar11 * fVar1 + fVar12 * fVar3) - ABS(fVar1 * (bounds->halfSize).v[0])
+          ) - ABS(fVar2 * (bounds->halfSize).v[1])) - ABS(fVar3 * (bounds->halfSize).v[2]) < 0.0)) {
         return false;
       }
     }
@@ -3989,7 +3944,8 @@ CullBoxFromConicSectionOfSphere
 // 14181ACE0  CullSphereFromCone  (universal/com_math.cpp:2519)
 
 bool __cdecl
-CullSphereFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,float param_5)
+CullSphereFromCone(vec3_t *coneOrg,vec3_t *coneDir,float cosHalfFov,vec3_t *sphereCenter,
+                  float radius)
 
 {
   float fVar1;
@@ -3998,20 +3954,20 @@ CullSphereFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4
   bool bVar4;
   float fVar5;
   
-  if (param_3 < 0.0) {
+  if (cosHalfFov < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x9e0,
                        ASSERT_TYPE_ASSERT,"(cosHalfFov >= 0.0f)","%s");
   }
-  fVar1 = param_2->v[1] * (param_4->v[1] - param_1->v[1]) +
-          param_2->v[0] * (param_4->v[0] - param_1->v[0]) +
-          param_2->v[2] * (param_4->v[2] - param_1->v[2]);
-  if ((param_5 <= fVar1) ||
-     (fVar5 = -fVar1, fVar2 = param_2->v[0] * fVar5 + (param_4->v[0] - param_1->v[0]),
-     fVar3 = param_2->v[2] * fVar5 + (param_4->v[2] - param_1->v[2]),
-     fVar5 = param_2->v[1] * fVar5 + (param_4->v[1] - param_1->v[1]),
-     fVar1 = SQRT(1.0 - param_3 * param_3) * fVar1 - param_5,
-     fVar1 * fVar1 <= (fVar5 * fVar5 + fVar2 * fVar2 + fVar3 * fVar3) * param_3 * param_3)) {
+  fVar1 = coneDir->v[1] * (sphereCenter->v[1] - coneOrg->v[1]) +
+          coneDir->v[0] * (sphereCenter->v[0] - coneOrg->v[0]) +
+          coneDir->v[2] * (sphereCenter->v[2] - coneOrg->v[2]);
+  if ((radius <= fVar1) ||
+     (fVar5 = -fVar1, fVar2 = coneDir->v[0] * fVar5 + (sphereCenter->v[0] - coneOrg->v[0]),
+     fVar3 = coneDir->v[2] * fVar5 + (sphereCenter->v[2] - coneOrg->v[2]),
+     fVar5 = coneDir->v[1] * fVar5 + (sphereCenter->v[1] - coneOrg->v[1]),
+     fVar1 = SQRT(1.0 - cosHalfFov * cosHalfFov) * fVar1 - radius,
+     fVar1 * fVar1 <= (fVar5 * fVar5 + fVar2 * fVar2 + fVar3 * fVar3) * cosHalfFov * cosHalfFov)) {
     bVar4 = true;
   }
   else {
@@ -4023,7 +3979,8 @@ CullSphereFromCone(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4
 
 // 14181B360  DistanceFromConeToPoint  (universal/com_math.cpp:2553)
 
-float __cdecl DistanceFromConeToPoint(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+float __cdecl
+DistanceFromConeToPoint(vec3_t *coneOrg,vec3_t *coneDir,float cosHalfFov,vec3_t *point)
 
 {
   float fVar1;
@@ -4038,23 +3995,23 @@ float __cdecl DistanceFromConeToPoint(vec3_t *param_1,vec3_t *param_2,float para
   
   auVar9._0_12_ = ZEXT812(0);
   auVar9._12_4_ = 0;
-  if (param_3 < 0.0) {
+  if (cosHalfFov < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xa01,
                        ASSERT_TYPE_ASSERT,"(cosHalfFov >= 0.0f)","%s");
   }
-  fVar2 = param_4->v[0] - param_1->v[0];
-  fVar3 = param_4->v[1] - param_1->v[1];
-  fVar4 = param_4->v[2] - param_1->v[2];
-  fVar5 = fVar3 * param_2->v[1] + fVar2 * param_2->v[0] + fVar4 * param_2->v[2];
+  fVar2 = point->v[0] - coneOrg->v[0];
+  fVar3 = point->v[1] - coneOrg->v[1];
+  fVar4 = point->v[2] - coneOrg->v[2];
+  fVar5 = fVar3 * coneDir->v[1] + fVar2 * coneDir->v[0] + fVar4 * coneDir->v[2];
   fVar6 = -fVar5;
-  fVar8 = fVar6 * param_2->v[0] + fVar2;
-  fVar1 = fVar6 * param_2->v[1] + fVar3;
-  fVar6 = fVar6 * param_2->v[2] + fVar4;
-  fVar7 = SQRT(1.0 - param_3 * param_3);
+  fVar8 = fVar6 * coneDir->v[0] + fVar2;
+  fVar1 = fVar6 * coneDir->v[1] + fVar3;
+  fVar6 = fVar6 * coneDir->v[2] + fVar4;
+  fVar7 = SQRT(1.0 - cosHalfFov * cosHalfFov);
   fVar8 = SQRT(fVar1 * fVar1 + fVar8 * fVar8 + fVar6 * fVar6);
-  if (fVar5 * param_3 <= fVar7 * fVar8) {
-    auVar9 = vmaxss_avx(ZEXT416((uint)(fVar7 * fVar5 + fVar8 * param_3)),auVar9);
+  if (fVar5 * cosHalfFov <= fVar7 * fVar8) {
+    auVar9 = vmaxss_avx(ZEXT416((uint)(fVar7 * fVar5 + fVar8 * cosHalfFov)),auVar9);
     fVar5 = auVar9._0_4_;
   }
   else {
@@ -4068,7 +4025,7 @@ float __cdecl DistanceFromConeToPoint(vec3_t *param_1,vec3_t *param_2,float para
 
 float __cdecl
 DistanceFromConicSectionOfSphereToPoint
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5)
+          (vec3_t *coneOrg,vec3_t *coneDir,float cosHalfFov,float radius,vec3_t *point)
 
 {
   float fVar1;
@@ -4084,33 +4041,33 @@ DistanceFromConicSectionOfSphereToPoint
   float fVar10;
   
   auVar8._4_60_ = in_register_000012c4;
-  auVar8._0_4_ = param_4;
-  if (0.0 <= param_3) {
-    fVar3 = param_5->v[0] - param_1->v[0];
-    fVar4 = param_5->v[1] - param_1->v[1];
-    fVar5 = param_5->v[2] - param_1->v[2];
+  auVar8._0_4_ = radius;
+  if (0.0 <= cosHalfFov) {
+    fVar3 = point->v[0] - coneOrg->v[0];
+    fVar4 = point->v[1] - coneOrg->v[1];
+    fVar5 = point->v[2] - coneOrg->v[2];
     fVar7 = fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5;
-    fVar1 = param_2->v[1] * fVar4 + param_2->v[0] * fVar3 + fVar5 * param_2->v[2];
-    fVar10 = SQRT(1.0 - param_3 * param_3);
+    fVar1 = coneDir->v[1] * fVar4 + coneDir->v[0] * fVar3 + fVar5 * coneDir->v[2];
+    fVar10 = SQRT(1.0 - cosHalfFov * cosHalfFov);
     fVar9 = SQRT(fVar7 - fVar1 * fVar1);
-    if ((0.0 < fVar1) || (0.0 < fVar10 * fVar1 + fVar9 * param_3)) {
-      fVar6 = fVar10 * fVar9 - fVar1 * param_3;
+    if ((0.0 < fVar1) || (0.0 < fVar10 * fVar1 + fVar9 * cosHalfFov)) {
+      fVar6 = fVar10 * fVar9 - fVar1 * cosHalfFov;
       if (0.0 < fVar6) {
         auVar2 = vminss_avx(ZEXT416((uint)fVar6),auVar8._0_16_);
         fVar9 = (auVar2._0_4_ * fVar10) / fVar9;
         fVar10 = 1.0 - fVar9;
-        fVar7 = fVar9 * fVar1 + auVar2._0_4_ * param_3;
-        fVar1 = param_2->v[0] * fVar7 + fVar10 * fVar3;
-        fVar3 = param_2->v[1] * fVar7 + fVar10 * fVar4;
-        fVar7 = fVar7 * param_2->v[2] + fVar10 * fVar5;
+        fVar7 = fVar9 * fVar1 + auVar2._0_4_ * cosHalfFov;
+        fVar1 = coneDir->v[0] * fVar7 + fVar10 * fVar3;
+        fVar3 = coneDir->v[1] * fVar7 + fVar10 * fVar4;
+        fVar7 = fVar7 * coneDir->v[2] + fVar10 * fVar5;
         fVar7 = SQRT(fVar3 * fVar3 + fVar1 * fVar1 + fVar7 * fVar7);
       }
       else {
         fVar7 = SQRT(fVar7);
       }
     }
-    else if (param_4 * param_4 <= fVar7) {
-      fVar7 = SQRT(fVar7) - param_4;
+    else if (radius * radius <= fVar7) {
+      fVar7 = SQRT(fVar7) - radius;
     }
     else {
       fVar7 = 0.0;
@@ -4129,7 +4086,8 @@ DistanceFromConicSectionOfSphereToPoint
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-DotFromProjectedLineSegment(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+DotFromProjectedLineSegment
+          (vec3_t *viewPos,vec3_t *startSegmentPos,vec3_t *endSegmentPos,vec3_t *testPos)
 
 {
   bool bVar1;
@@ -4159,18 +4117,18 @@ DotFromProjectedLineSegment(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3
   undefined1 auVar14 [64];
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_138;
-  fVar2 = param_1->v[1];
-  fVar16 = param_1->v[2];
-  fVar15 = param_1->v[0];
-  local_100.v[0] = param_2->v[0] - fVar15;
-  local_100.v[1] = param_2->v[1] - fVar2;
-  local_100.v[2] = param_2->v[2] - fVar16;
-  local_f0.v[1] = param_3->v[1] - fVar2;
-  local_f0.v[0] = param_3->v[0] - fVar15;
-  local_f0.v[2] = param_3->v[2] - fVar16;
-  fVar2 = param_4->v[1] - fVar2;
-  fVar15 = param_4->v[0] - fVar15;
-  fVar16 = param_4->v[2] - fVar16;
+  fVar2 = viewPos->v[1];
+  fVar16 = viewPos->v[2];
+  fVar15 = viewPos->v[0];
+  local_100.v[0] = startSegmentPos->v[0] - fVar15;
+  local_100.v[1] = startSegmentPos->v[1] - fVar2;
+  local_100.v[2] = startSegmentPos->v[2] - fVar16;
+  local_f0.v[1] = endSegmentPos->v[1] - fVar2;
+  local_f0.v[0] = endSegmentPos->v[0] - fVar15;
+  local_f0.v[2] = endSegmentPos->v[2] - fVar16;
+  fVar2 = testPos->v[1] - fVar2;
+  fVar15 = testPos->v[0] - fVar15;
+  fVar16 = testPos->v[2] - fVar16;
   if (((local_100.v[1] * local_100.v[1] + local_100.v[0] * local_100.v[0] +
         local_100.v[2] * local_100.v[2] <= 1e-06) ||
       (local_f0.v[1] * local_f0.v[1] + local_f0.v[0] * local_f0.v[0] + local_f0.v[2] * local_f0.v[2]
@@ -4260,7 +4218,8 @@ LAB_14181bb4f:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-DotFromProjectedLineSegmentVec(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+DotFromProjectedLineSegmentVec
+          (vec3_t *viewPos,vec3_t *startSegmentPos,vec3_t *endSegmentPos,vec3_t *testVec)
 
 {
   float fVar1;
@@ -4269,10 +4228,10 @@ DotFromProjectedLineSegmentVec(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,v
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28.v[0] = param_1->v[0] + param_4->v[0];
-  local_28.v[1] = param_1->v[1] + param_4->v[1];
-  local_28.v[2] = param_1->v[2] + param_4->v[2];
-  fVar1 = DotFromProjectedLineSegment(param_1,param_2,param_3,&local_28);
+  local_28.v[0] = viewPos->v[0] + testVec->v[0];
+  local_28.v[1] = viewPos->v[1] + testVec->v[1];
+  local_28.v[2] = viewPos->v[2] + testVec->v[2];
+  fVar1 = DotFromProjectedLineSegment(viewPos,startSegmentPos,endSegmentPos,&local_28);
   return fVar1;
 }
 
@@ -4281,8 +4240,8 @@ DotFromProjectedLineSegmentVec(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,v
 
 void __cdecl
 ClosestPointOnConicSectionOfSphereToPoint
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (vec3_t *coneOrg,vec3_t *coneDir,float cosHalfFov,float radius,vec3_t *point,
+          vec3_t *closestPoint)
 
 {
   float fVar1;
@@ -4294,36 +4253,36 @@ ClosestPointOnConicSectionOfSphereToPoint
   float fVar7;
   float fVar8;
   
-  if (param_3 < 0.0) {
+  if (cosHalfFov < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xab7,
                        ASSERT_TYPE_ASSERT,"(cosHalfFov >= 0.0f)","%s");
   }
-  fVar1 = param_1->v[0];
-  fVar3 = param_5->v[1] - param_1->v[1];
-  fVar4 = param_5->v[2] - param_1->v[2];
-  fVar5 = param_5->v[0] - fVar1;
+  fVar1 = coneOrg->v[0];
+  fVar3 = point->v[1] - coneOrg->v[1];
+  fVar4 = point->v[2] - coneOrg->v[2];
+  fVar5 = point->v[0] - fVar1;
   fVar6 = fVar3 * fVar3 + fVar5 * fVar5 + fVar4 * fVar4;
-  fVar2 = fVar3 * param_2->v[1] + fVar5 * param_2->v[0] + fVar4 * param_2->v[2];
-  fVar8 = SQRT(1.0 - param_3 * param_3);
+  fVar2 = fVar3 * coneDir->v[1] + fVar5 * coneDir->v[0] + fVar4 * coneDir->v[2];
+  fVar8 = SQRT(1.0 - cosHalfFov * cosHalfFov);
   fVar7 = SQRT(fVar6 - fVar2 * fVar2);
-  if ((0.0 < fVar2) || (0.0 < fVar8 * fVar2 + fVar7 * param_3)) {
-    if (fVar8 * fVar7 - fVar2 * param_3 <= 0.0) {
-      param_6->v[0] = fVar1;
-      param_6->v[1] = param_1->v[1];
-      param_6->v[2] = param_1->v[2];
+  if ((0.0 < fVar2) || (0.0 < fVar8 * fVar2 + fVar7 * cosHalfFov)) {
+    if (fVar8 * fVar7 - fVar2 * cosHalfFov <= 0.0) {
+      closestPoint->v[0] = fVar1;
+      closestPoint->v[1] = coneOrg->v[1];
+      closestPoint->v[2] = coneOrg->v[2];
     }
   }
-  else if (param_4 * param_4 <= fVar6) {
-    fVar6 = param_4 / SQRT(fVar6);
-    param_6->v[0] = fVar6 * fVar5 + fVar1;
-    param_6->v[1] = fVar3 * fVar6 + param_1->v[1];
-    param_6->v[2] = fVar4 * fVar6 + param_1->v[2];
+  else if (radius * radius <= fVar6) {
+    fVar6 = radius / SQRT(fVar6);
+    closestPoint->v[0] = fVar6 * fVar5 + fVar1;
+    closestPoint->v[1] = fVar3 * fVar6 + coneOrg->v[1];
+    closestPoint->v[2] = fVar4 * fVar6 + coneOrg->v[2];
   }
   else {
-    param_6->v[0] = param_5->v[0];
-    param_6->v[1] = param_5->v[1];
-    param_6->v[2] = param_5->v[2];
+    closestPoint->v[0] = point->v[0];
+    closestPoint->v[1] = point->v[1];
+    closestPoint->v[2] = point->v[2];
   }
   return;
 }
@@ -4332,21 +4291,21 @@ ClosestPointOnConicSectionOfSphereToPoint
 // 14181FB60  IntersectRayPlane  (universal/com_math.cpp:2792)
 
 bool __cdecl
-IntersectRayPlane(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,float *param_4,vec3_t *param_5)
+IntersectRayPlane(vec3_t *origin,vec3_t *direction,vec4_t *plane,float *t,vec3_t *outHitPoint)
 
 {
   float fVar1;
   
-  fVar1 = param_3->v[0] * param_2->v[0] + param_3->v[1] * param_2->v[1] +
-          param_3->v[2] * param_2->v[2];
+  fVar1 = plane->v[0] * direction->v[0] + plane->v[1] * direction->v[1] +
+          plane->v[2] * direction->v[2];
   if (fVar1 != 0.0) {
-    fVar1 = -((param_3->v[0] * param_1->v[0] + param_3->v[1] * param_1->v[1] +
-               param_3->v[2] * param_1->v[2] + param_3->v[3]) / fVar1);
-    *param_4 = fVar1;
+    fVar1 = -((plane->v[0] * origin->v[0] + plane->v[1] * origin->v[1] + plane->v[2] * origin->v[2]
+              + plane->v[3]) / fVar1);
+    *t = fVar1;
     if (0.0 <= fVar1) {
-      param_5->v[0] = fVar1 * param_2->v[0] + param_1->v[0];
-      param_5->v[1] = fVar1 * param_2->v[1] + param_1->v[1];
-      param_5->v[2] = fVar1 * param_2->v[2] + param_1->v[2];
+      outHitPoint->v[0] = fVar1 * direction->v[0] + origin->v[0];
+      outHitPoint->v[1] = fVar1 * direction->v[1] + origin->v[1];
+      outHitPoint->v[2] = fVar1 * direction->v[2] + origin->v[2];
       return true;
     }
   }
@@ -4357,7 +4316,8 @@ IntersectRayPlane(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,float *param_4
 // 14181E9B0  IntersectLinePlane  (universal/com_math.cpp:2816)
 
 bool __cdecl
-IntersectLinePlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+IntersectLinePlane(vec3_t *linePoint,vec3_t *lineAxis,vec3_t *planePoint,vec3_t *planeNormal,
+                  vec3_t *outHitPoint)
 
 {
   float fVar1;
@@ -4366,37 +4326,38 @@ IntersectLinePlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param
   bool bVar4;
   float fVar5;
   
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((lineAxis->v[0] * lineAxis->v[0] + lineAxis->v[1] * lineAxis->v[1] +
+                   lineAxis->v[2] * lineAxis->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xb01,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( lineAxis ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                   param_4->v[2] * param_4->v[2]) - 1.0)) {
+  if (0.002 <= ABS((planeNormal->v[0] * planeNormal->v[0] + planeNormal->v[1] * planeNormal->v[1] +
+                   planeNormal->v[2] * planeNormal->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xb02,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( planeNormal ) )",
                        "(%g, %g, %g) len %g");
   }
-  fVar1 = param_4->v[0];
-  fVar2 = param_4->v[1];
-  fVar3 = param_4->v[2];
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  fVar1 = planeNormal->v[0];
+  fVar2 = planeNormal->v[1];
+  fVar3 = planeNormal->v[2];
+  if (0.002 <= ABS((lineAxis->v[0] * lineAxis->v[0] + lineAxis->v[1] * lineAxis->v[1] +
+                   lineAxis->v[2] * lineAxis->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xb17,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( lineAxis ))","%s");
   }
   if (ABS((fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) - 1.0) < 0.002) {
-    fVar5 = fVar2 * param_2->v[1] + param_2->v[0] * fVar1 + fVar3 * param_2->v[2];
+    fVar5 = fVar2 * lineAxis->v[1] + lineAxis->v[0] * fVar1 + fVar3 * lineAxis->v[2];
     bVar4 = 1e-06 <= ABS(fVar5);
     if (bVar4) {
-      fVar5 = ((fVar2 * param_3->v[1] + fVar1 * param_3->v[0] + fVar3 * param_3->v[2]) -
-              (fVar2 * param_1->v[1] + fVar1 * param_1->v[0] + fVar3 * param_1->v[2])) / fVar5;
-      param_5->v[0] = param_2->v[0] * fVar5 + param_1->v[0];
-      param_5->v[1] = fVar5 * param_2->v[1] + param_1->v[1];
-      param_5->v[2] = fVar5 * param_2->v[2] + param_1->v[2];
+      fVar5 = ((fVar2 * planePoint->v[1] + fVar1 * planePoint->v[0] + fVar3 * planePoint->v[2]) -
+              (fVar2 * linePoint->v[1] + fVar1 * linePoint->v[0] + fVar3 * linePoint->v[2])) / fVar5
+      ;
+      outHitPoint->v[0] = lineAxis->v[0] * fVar5 + linePoint->v[0];
+      outHitPoint->v[1] = fVar5 * lineAxis->v[1] + linePoint->v[1];
+      outHitPoint->v[2] = fVar5 * lineAxis->v[2] + linePoint->v[2];
     }
     return bVar4;
   }
@@ -4408,26 +4369,26 @@ IntersectLinePlane(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param
 
 // 14181EDA0  IntersectLinePlane  (universal/com_math.cpp:2838)
 
-bool __cdecl IntersectLinePlane(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,float *param_4)
+bool __cdecl IntersectLinePlane(vec3_t *linePoint,vec3_t *lineAxis,vec4_t *plane,float *t)
 
 {
   bool bVar1;
   float fVar2;
   
-  if (0.002 <= ABS((param_2->v[0] * param_2->v[0] + param_2->v[1] * param_2->v[1] +
-                   param_2->v[2] * param_2->v[2]) - 1.0)) {
+  if (0.002 <= ABS((lineAxis->v[0] * lineAxis->v[0] + lineAxis->v[1] * lineAxis->v[1] +
+                   lineAxis->v[2] * lineAxis->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xb17,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( lineAxis ))","%s");
   }
-  if (ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-          param_3->v[2] * param_3->v[2]) - 1.0) < 0.002) {
-    fVar2 = param_3->v[1] * param_2->v[1] + param_3->v[0] * param_2->v[0] +
-            param_3->v[2] * param_2->v[2];
+  if (ABS((plane->v[0] * plane->v[0] + plane->v[1] * plane->v[1] + plane->v[2] * plane->v[2]) - 1.0)
+      < 0.002) {
+    fVar2 = plane->v[1] * lineAxis->v[1] + plane->v[0] * lineAxis->v[0] +
+            plane->v[2] * lineAxis->v[2];
     bVar1 = 1e-06 <= ABS(fVar2);
     if (bVar1) {
-      *param_4 = -((param_3->v[1] * param_1->v[1] + param_3->v[0] * param_1->v[0] +
-                    param_3->v[2] * param_1->v[2] + param_3->v[3]) / fVar2);
+      *t = -((plane->v[1] * linePoint->v[1] + plane->v[0] * linePoint->v[0] +
+              plane->v[2] * linePoint->v[2] + plane->v[3]) / fVar2);
     }
     return bVar1;
   }
@@ -4440,8 +4401,8 @@ bool __cdecl IntersectLinePlane(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,
 // 14181FC60  IntersectRaySphere  (universal/com_math.cpp:2855)
 
 bool __cdecl
-IntersectRaySphere(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float *param_5,
-                  vec3_t *param_6)
+IntersectRaySphere(vec3_t *origin,vec3_t *direction,vec3_t *sphereCenter,float radius,float *t,
+                  vec3_t *outHitPoint)
 
 {
   float fVar1;
@@ -4449,21 +4410,21 @@ IntersectRaySphere(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
   float fVar3;
   float fVar4;
   
-  fVar1 = param_1->v[1] - param_3->v[1];
-  fVar2 = param_1->v[0] - param_3->v[0];
-  fVar3 = param_1->v[2] - param_3->v[2];
-  fVar4 = fVar1 * param_2->v[1] + fVar2 * param_2->v[0] + fVar3 * param_2->v[2];
-  fVar1 = (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) - param_4 * param_4;
+  fVar1 = origin->v[1] - sphereCenter->v[1];
+  fVar2 = origin->v[0] - sphereCenter->v[0];
+  fVar3 = origin->v[2] - sphereCenter->v[2];
+  fVar4 = fVar1 * direction->v[1] + fVar2 * direction->v[0] + fVar3 * direction->v[2];
+  fVar1 = (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) - radius * radius;
   if (((fVar1 <= 0.0) || (fVar4 <= 0.0)) && (fVar1 = fVar4 * fVar4 - fVar1, 0.0 <= fVar1)) {
     fVar4 = -fVar4 - SQRT(fVar1);
-    *param_5 = fVar4;
+    *t = fVar4;
     if (fVar4 < 0.0) {
-      *param_5 = 0.0;
+      *t = 0.0;
       fVar4 = 0.0;
     }
-    param_6->v[0] = fVar4 * param_2->v[0] + param_1->v[0];
-    param_6->v[1] = fVar4 * param_2->v[1] + param_1->v[1];
-    param_6->v[2] = fVar4 * param_2->v[2] + param_1->v[2];
+    outHitPoint->v[0] = fVar4 * direction->v[0] + origin->v[0];
+    outHitPoint->v[1] = fVar4 * direction->v[1] + origin->v[1];
+    outHitPoint->v[2] = fVar4 * direction->v[2] + origin->v[2];
     return true;
   }
   return false;
@@ -4476,7 +4437,7 @@ IntersectRaySphere(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_4,vec3_t *param_5)
+IntersectRayBounds(vec3_t *origin,vec3_t *direction,Bounds *bounds,float *tmin,vec3_t *outHitPoint)
 
 {
   float *pfVar1;
@@ -4498,13 +4459,13 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
   auVar8 = ZEXT464(0x7f7fffff);
   uVar3 = 0;
   local_48 = in_ZMM7._0_16_;
-  *param_4 = 0.0;
-  local_a8[0] = (param_3->midPoint).v[0] + (param_3->halfSize).v[0];
-  local_a8[1] = (param_3->midPoint).v[1] + (param_3->halfSize).v[1];
-  local_a8[2] = (param_3->midPoint).v[2] + (param_3->halfSize).v[2];
-  local_b8[0] = (param_3->midPoint).v[0] - (param_3->halfSize).v[0];
-  local_b8[1] = (param_3->midPoint).v[1] - (param_3->halfSize).v[1];
-  local_b8[2] = (param_3->midPoint).v[2] - (param_3->halfSize).v[2];
+  *tmin = 0.0;
+  local_a8[0] = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  local_a8[1] = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+  local_a8[2] = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+  local_b8[0] = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  local_b8[1] = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  local_b8[2] = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
   lVar4 = 0;
   do {
     if (2 < uVar3) {
@@ -4515,7 +4476,7 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     pfVar1 = (float *)((longlong)local_b8 + lVar4);
-    if (ABS(*(float *)(((longlong)param_2 - (longlong)local_b8) + (longlong)pfVar1)) < 1e-06) {
+    if (ABS(*(float *)(((longlong)direction - (longlong)local_b8) + (longlong)pfVar1)) < 1e-06) {
       if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
@@ -4523,7 +4484,7 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)(lVar4 + (longlong)param_1) < *pfVar1) {
+      if (*(float *)(lVar4 + (longlong)origin) < *pfVar1) {
         return false;
       }
       if (2 < uVar3) {
@@ -4533,7 +4494,7 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)((longlong)local_a8 + lVar4) < *(float *)(lVar4 + (longlong)param_1)) {
+      if (*(float *)((longlong)local_a8 + lVar4) < *(float *)(lVar4 + (longlong)origin)) {
         return false;
       }
     }
@@ -4545,7 +4506,7 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar7 = 1.0 / *(float *)(((longlong)param_2 - (longlong)local_b8) + (longlong)pfVar1);
+      fVar7 = 1.0 / *(float *)(((longlong)direction - (longlong)local_b8) + (longlong)pfVar1);
       if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -4561,14 +4522,14 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
       auVar5 = ZEXT416((uint)((*(float *)((longlong)local_a8 + lVar4) -
-                              *(float *)(lVar4 + (longlong)param_1)) * fVar7));
-      auVar6 = ZEXT416((uint)((*pfVar1 - *(float *)(lVar4 + (longlong)param_1)) * fVar7));
+                              *(float *)(lVar4 + (longlong)origin)) * fVar7));
+      auVar6 = ZEXT416((uint)((*pfVar1 - *(float *)(lVar4 + (longlong)origin)) * fVar7));
       auVar2 = vminss_avx(auVar6,auVar5);
-      auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)*param_4));
+      auVar2 = vmaxss_avx(auVar2,ZEXT416((uint)*tmin));
       auVar5 = vmaxss_avx(auVar6,auVar5);
       auVar5 = vminss_avx(auVar5,auVar8._0_16_);
       auVar8 = ZEXT1664(auVar5);
-      *param_4 = auVar2._0_4_;
+      *tmin = auVar2._0_4_;
       if (auVar5._0_4_ < auVar2._0_4_) {
         return false;
       }
@@ -4576,10 +4537,10 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
     uVar3 = uVar3 + 1;
     lVar4 = lVar4 + 4;
     if (2 < (int)uVar3) {
-      fVar7 = *param_4;
-      param_5->v[0] = fVar7 * param_2->v[0] + param_1->v[0];
-      param_5->v[1] = fVar7 * param_2->v[1] + param_1->v[1];
-      param_5->v[2] = fVar7 * param_2->v[2] + param_1->v[2];
+      fVar7 = *tmin;
+      outHitPoint->v[0] = fVar7 * direction->v[0] + origin->v[0];
+      outHitPoint->v[1] = fVar7 * direction->v[1] + origin->v[1];
+      outHitPoint->v[2] = fVar7 * direction->v[2] + origin->v[2];
       return true;
     }
   } while( true );
@@ -4590,8 +4551,7 @@ IntersectRayBounds(vec3_t *param_1,vec3_t *param_2,Bounds *param_3,float *param_
 
 bool __cdecl
 IntersectLineSegmentSphere
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float *param_5,
-          float *param_6)
+          (vec3_t *p1,vec3_t *p2,vec3_t *sphereCenter,float radius,float *outT1,float *outT2)
 
 {
   float fVar1;
@@ -4606,31 +4566,31 @@ IntersectLineSegmentSphere
   bool bVar10;
   float fVar11;
   
-  fVar11 = param_3->v[1];
-  fVar1 = param_3->v[0];
-  fVar2 = param_3->v[2];
-  fVar3 = param_1->v[1];
-  fVar7 = param_2->v[1] - fVar3;
-  fVar4 = param_1->v[2];
-  fVar5 = param_1->v[0];
-  fVar8 = param_2->v[0] - fVar5;
-  fVar9 = param_2->v[2] - fVar4;
+  fVar11 = sphereCenter->v[1];
+  fVar1 = sphereCenter->v[0];
+  fVar2 = sphereCenter->v[2];
+  fVar3 = p1->v[1];
+  fVar7 = p2->v[1] - fVar3;
+  fVar4 = p1->v[2];
+  fVar5 = p1->v[0];
+  fVar8 = p2->v[0] - fVar5;
+  fVar9 = p2->v[2] - fVar4;
   fVar6 = fVar7 * fVar7 + fVar8 * fVar8 + fVar9 * fVar9;
   fVar7 = (fVar3 - fVar11) * fVar7 + (fVar5 - fVar1) * fVar8 + (fVar4 - fVar2) * fVar9;
   fVar11 = fVar7 * fVar7 * 4.0 -
            (((fVar1 * fVar1 + fVar11 * fVar11 + fVar2 * fVar2 +
              fVar3 * fVar3 + fVar5 * fVar5 + fVar4 * fVar4) -
-            (fVar11 * fVar3 + fVar1 * fVar5 + fVar2 * fVar4) * 2.0) - param_4 * param_4) * fVar6 *
-           4.0;
+            (fVar11 * fVar3 + fVar1 * fVar5 + fVar2 * fVar4) * 2.0) - radius * radius) * fVar6 * 4.0
+  ;
   if ((ABS(fVar6) < 1e-06) || (fVar11 < 0.0)) {
-    *param_5 = 0.0;
+    *outT1 = 0.0;
     bVar10 = false;
-    *param_6 = 0.0;
+    *outT2 = 0.0;
   }
   else {
     fVar11 = SQRT(fVar11);
-    *param_5 = (fVar11 - fVar7 * 2.0) * (0.5 / fVar6);
-    *param_6 = (-(fVar7 * 2.0) - fVar11) * (0.5 / fVar6);
+    *outT1 = (fVar11 - fVar7 * 2.0) * (0.5 / fVar6);
+    *outT2 = (-(fVar7 * 2.0) - fVar11) * (0.5 / fVar6);
     bVar10 = true;
   }
   return bVar10;
@@ -4639,33 +4599,33 @@ IntersectLineSegmentSphere
 
 // 141825EF0  TanHalfAngles  (universal/com_math.cpp:2977)
 
-void __cdecl TanHalfAngles(float param_1,float param_2,float *param_3,float *param_4)
+void __cdecl TanHalfAngles(float fovdeg_x,float viewAspect,float *tanHalfFovX,float *tanHalfFovY)
 
 {
   float fVar1;
   
-  fVar1 = tanf(param_1 * 0.008726646);
-  *param_3 = fVar1 * 0.75 * param_2;
-  *param_4 = fVar1 * 0.75;
+  fVar1 = tanf(fovdeg_x * 0.008726646);
+  *tanHalfFovX = fVar1 * 0.75 * viewAspect;
+  *tanHalfFovY = fVar1 * 0.75;
   return;
 }
 
 
 // 1418165C0  AngleFromTanHalfFovY  (universal/com_math.cpp:2993)
 
-float __cdecl AngleFromTanHalfFovY(float param_1)
+float __cdecl AngleFromTanHalfFovY(float tanHalfFovY)
 
 {
   float fVar1;
   
-  fVar1 = atanf(param_1 * 1.3333334);
+  fVar1 = atanf(tanHalfFovY * 1.3333334);
   return fVar1 * 114.59155;
 }
 
 
 // 14181E330  HalfFromFloat  (universal/com_math.cpp:3006)
 
-ushort __cdecl HalfFromFloat(float param_1)
+ushort __cdecl HalfFromFloat(float f)
 
 {
   ushort uVar1;
@@ -4674,16 +4634,16 @@ ushort __cdecl HalfFromFloat(float param_1)
   uint uVar4;
   ushort uVar5;
   
-  if (((uint)param_1 & 0x7f800000) == 0x7f800000) {
+  if (((uint)f & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xbca,
                        ASSERT_TYPE_ASSERT,"(IS_FINITE(f))","%s");
   }
-  uVar1 = (ushort)((uint)param_1 >> 0x10);
-  if (ABS(param_1) != 0.0) {
+  uVar1 = (ushort)((uint)f >> 0x10);
+  if (ABS(f) != 0.0) {
     uVar1 = uVar1 & 0x8000;
-    uVar4 = (uint)param_1 & 0x7fffff;
-    uVar2 = (uint)param_1 & 0x7f800000;
+    uVar4 = (uint)f & 0x7fffff;
+    uVar2 = (uint)f & 0x7f800000;
     if (uVar2 != 0) {
       if (uVar2 == 0x7f800000) {
         if (uVar4 != 0) {
@@ -4696,7 +4656,7 @@ ushort __cdecl HalfFromFloat(float param_1)
           if (0 < iVar3) {
             uVar1 = (ushort)(uVar4 >> 0xd) | (short)iVar3 << 10 | uVar1;
             uVar5 = uVar1 + 1;
-            if (((uint)param_1 & 0x1000) == 0) {
+            if (((uint)f & 0x1000) == 0) {
               uVar5 = uVar1;
             }
             return uVar5;
@@ -4720,142 +4680,141 @@ ushort __cdecl HalfFromFloat(float param_1)
 
 // 141822660  NonNegativeHalfFromFloat  (universal/com_math.cpp:3077)
 
-ushort __cdecl NonNegativeHalfFromFloat(float param_1)
+ushort __cdecl NonNegativeHalfFromFloat(float f)
 
 {
   ushort uVar1;
-  float fVar2;
+  float f_00;
   
-  fVar2 = I_fclamp(param_1,0.0,65504.0);
-  uVar1 = HalfFromFloat(fVar2);
+  f_00 = I_fclamp(f,0.0,65504.0);
+  uVar1 = HalfFromFloat(f_00);
   return uVar1;
 }
 
 
 // 14181E2C0  Half4FromFloat  (universal/com_math.cpp:3084)
 
-void __cdecl Half4FromFloat(vec4_t *param_1,ushort *param_2)
+void __cdecl Half4FromFloat(vec4_t *from,ushort *to)
 
 {
   ushort uVar1;
   
-  uVar1 = HalfFromFloat(param_1->v[0]);
-  *param_2 = uVar1;
-  uVar1 = HalfFromFloat(param_1->v[1]);
-  param_2[1] = uVar1;
-  uVar1 = HalfFromFloat(param_1->v[2]);
-  param_2[2] = uVar1;
-  uVar1 = HalfFromFloat(param_1->v[3]);
-  param_2[3] = uVar1;
+  uVar1 = HalfFromFloat(from->v[0]);
+  *to = uVar1;
+  uVar1 = HalfFromFloat(from->v[1]);
+  to[1] = uVar1;
+  uVar1 = HalfFromFloat(from->v[2]);
+  to[2] = uVar1;
+  uVar1 = HalfFromFloat(from->v[3]);
+  to[3] = uVar1;
   return;
 }
 
 
 // 14181E260  Half3FromFloat  (universal/com_math.cpp:3093)
 
-void __cdecl Half3FromFloat(vec3_t *param_1,ushort *param_2)
+void __cdecl Half3FromFloat(vec3_t *from,ushort *to)
 
 {
   ushort uVar1;
   
-  uVar1 = HalfFromFloat(param_1->v[0]);
-  *param_2 = uVar1;
-  uVar1 = HalfFromFloat(param_1->v[1]);
-  param_2[1] = uVar1;
-  uVar1 = HalfFromFloat(param_1->v[2]);
-  param_2[2] = uVar1;
+  uVar1 = HalfFromFloat(from->v[0]);
+  *to = uVar1;
+  uVar1 = HalfFromFloat(from->v[1]);
+  to[1] = uVar1;
+  uVar1 = HalfFromFloat(from->v[2]);
+  to[2] = uVar1;
   return;
 }
 
 
 // 14181CFF0  FloatFromHalf  (universal/com_math.cpp:3101)
 
-float __cdecl FloatFromHalf(ushort param_1)
+float __cdecl FloatFromHalf(ushort h)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = param_1 >> 10 & 0x1f;
+  uVar1 = h >> 10 & 0x1f;
   uVar2 = uVar1 - 1 >> 0x10;
   return (float)(((uVar2 & 0x3fe | uVar2 << 10) &
-                  (uint)s_halfToFloatSubnormalExponentAndMantissa[param_1 & 0x3ff] * 2 |
-                  ((uint)""[uVar1] << 7 | param_1 & 0xffff8000) << 3 | ~uVar2 & param_1 & 0x3ff) <<
-                0xd);
+                  (uint)s_halfToFloatSubnormalExponentAndMantissa[h & 0x3ff] * 2 |
+                  ((uint)""[uVar1] << 7 | h & 0xffff8000) << 3 | ~uVar2 & h & 0x3ff) << 0xd);
 }
 
 
 // 14181CD70  FloatFromHalf4  (universal/com_math.cpp:3194)
 
-void __cdecl FloatFromHalf4(ushort *param_1,vec4_t *param_2)
+void __cdecl FloatFromHalf4(ushort *from,vec4_t *to)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = *param_1;
+  uVar1 = *from;
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[0] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
-  uVar1 = param_1[1];
+  to->v[0] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
+  uVar1 = from[1];
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[1] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
-  uVar1 = param_1[2];
+  to->v[1] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
+  uVar1 = from[2];
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[2] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
-  uVar1 = param_1[3];
+  to->v[2] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
+  uVar1 = from[3];
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[3] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
+  to->v[3] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
   return;
 }
 
 
 // 14181CB80  FloatFromHalf3  (universal/com_math.cpp:3203)
 
-void __cdecl FloatFromHalf3(ushort *param_1,vec3_t *param_2)
+void __cdecl FloatFromHalf3(ushort *from,vec3_t *to)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
   
-  uVar1 = *param_1;
+  uVar1 = *from;
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[0] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
-  uVar1 = param_1[1];
+  to->v[0] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
+  uVar1 = from[1];
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[1] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
-  uVar1 = param_1[2];
+  to->v[1] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
+  uVar1 = from[2];
   uVar2 = uVar1 >> 10 & 0x1f;
   uVar3 = uVar2 - 1 >> 0x10;
-  param_2->v[2] =
-       (float)(((uVar3 & 0x3fe | uVar3 << 10) &
-                (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
-                ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) << 0xd);
+  to->v[2] = (float)(((uVar3 & 0x3fe | uVar3 << 10) &
+                      (uint)s_halfToFloatSubnormalExponentAndMantissa[uVar1 & 0x3ff] * 2 |
+                      ((uint)""[uVar2] << 7 | uVar1 & 0xffff8000) << 3 | ~uVar3 & uVar1 & 0x3ff) <<
+                    0xd);
   return;
 }
 
@@ -4864,50 +4823,54 @@ void __cdecl FloatFromHalf3(ushort *param_1,vec3_t *param_2)
 
 void __cdecl
 TrajectoryCalculateInitialVelocity
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,vec3_t *param_5)
+          (vec3_t *startPos,vec3_t *endPos,vec3_t *gravityVector,float totalTime,
+          vec3_t *returnVector)
 
 {
   float fVar1;
   float fVar2;
   
-  if (param_4 <= 0.0) {
+  if (totalTime <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xc94,
                        ASSERT_TYPE_ASSERT,"(totalTime > 0.0)","%s");
   }
-  fVar1 = param_4 * 0.5 * param_4;
-  fVar2 = 1.0 / param_4;
-  param_5->v[0] = ((param_2->v[0] - param_1->v[0]) - fVar1 * param_3->v[0]) * fVar2;
-  param_5->v[1] = ((param_2->v[1] - param_1->v[1]) - fVar1 * param_3->v[1]) * fVar2;
-  param_5->v[2] = ((param_2->v[2] - param_1->v[2]) - fVar1 * param_3->v[2]) * fVar2;
+  fVar1 = totalTime * 0.5 * totalTime;
+  fVar2 = 1.0 / totalTime;
+  returnVector->v[0] = ((endPos->v[0] - startPos->v[0]) - fVar1 * gravityVector->v[0]) * fVar2;
+  returnVector->v[1] = ((endPos->v[1] - startPos->v[1]) - fVar1 * gravityVector->v[1]) * fVar2;
+  returnVector->v[2] = ((endPos->v[2] - startPos->v[2]) - fVar1 * gravityVector->v[2]) * fVar2;
   return;
 }
 
 
 // 141826160  TrajectoryCalculateMinimumVelocity  (universal/com_math.cpp:3231)
 
-float __cdecl TrajectoryCalculateMinimumVelocity(vec3_t *param_1,vec3_t *param_2,float param_3)
+float __cdecl TrajectoryCalculateMinimumVelocity(vec3_t *startPos,vec3_t *endPos,float gravity)
 
 {
   float fVar1;
   
-  fVar1 = param_2->v[2] - param_1->v[2];
-  return SQRT(SQRT(((param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-                   (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0])) *
-                   param_3 * param_3 * 4.0 + param_3 * param_3 * 4.0 * fVar1 * fVar1) * 0.5 +
-              param_3 * fVar1);
+  fVar1 = endPos->v[2] - startPos->v[2];
+  return SQRT(SQRT(((endPos->v[1] - startPos->v[1]) * (endPos->v[1] - startPos->v[1]) +
+                   (endPos->v[0] - startPos->v[0]) * (endPos->v[0] - startPos->v[0])) *
+                   gravity * gravity * 4.0 + gravity * gravity * 4.0 * fVar1 * fVar1) * 0.5 +
+              gravity * fVar1);
 }
 
 
 // 141825F50  TrajectoryCalculateExitAngle  (universal/com_math.cpp:3267)
 
-float __cdecl TrajectoryCalculateExitAngle(float param_1,float param_2,float param_3,float param_4)
+float __cdecl
+TrajectoryCalculateExitAngle
+          (float velocity,float gravity,float horizontalDistance,float verticalDistance)
 
 {
   float fVar1;
   
-  fVar1 = param_1 * param_1 * param_1 * param_1 -
-          (param_4 * 2.0 * param_1 * param_1 + param_2 * param_3 * param_3) * param_2;
+  fVar1 = velocity * velocity * velocity * velocity -
+          (verticalDistance * 2.0 * velocity * velocity +
+          gravity * horizontalDistance * horizontalDistance) * gravity;
   if (fVar1 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xcd2,
@@ -4915,7 +4878,7 @@ float __cdecl TrajectoryCalculateExitAngle(float param_1,float param_2,float par
                        "%s\n\tThe given velocity is unable to reach the target.  Increase the velocity."
                       );
   }
-  fVar1 = atanf((param_1 * param_1 - SQRT(fVar1)) / (param_2 * param_3));
+  fVar1 = atanf((velocity * velocity - SQRT(fVar1)) / (gravity * horizontalDistance));
   return fVar1 * 57.295776;
 }
 
@@ -4923,17 +4886,17 @@ float __cdecl TrajectoryCalculateExitAngle(float param_1,float param_2,float par
 // 141826240  TrajectoryEstimateDesiredInAirTime  (universal/com_math.cpp:3291)
 
 float __cdecl
-TrajectoryEstimateDesiredInAirTime(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4)
+TrajectoryEstimateDesiredInAirTime(vec3_t *startPos,vec3_t *endPos,float velocity,float gravity)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = SQRT((param_2->v[1] - param_1->v[1]) * (param_2->v[1] - param_1->v[1]) +
-               (param_2->v[0] - param_1->v[0]) * (param_2->v[0] - param_1->v[0]));
-  fVar1 = param_3 * param_3 * param_3 * param_3 -
-          ((param_2->v[2] - param_1->v[2]) * 2.0 * param_3 * param_3 + fVar2 * param_4 * fVar2) *
-          param_4;
+  fVar2 = SQRT((endPos->v[1] - startPos->v[1]) * (endPos->v[1] - startPos->v[1]) +
+               (endPos->v[0] - startPos->v[0]) * (endPos->v[0] - startPos->v[0]));
+  fVar1 = velocity * velocity * velocity * velocity -
+          ((endPos->v[2] - startPos->v[2]) * 2.0 * velocity * velocity + fVar2 * gravity * fVar2) *
+          gravity;
   if (fVar1 < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xcd2,
@@ -4941,27 +4904,25 @@ TrajectoryEstimateDesiredInAirTime(vec3_t *param_1,vec3_t *param_2,float param_3
                        "%s\n\tThe given velocity is unable to reach the target.  Increase the velocity."
                       );
   }
-  fVar1 = atanf((param_3 * param_3 - SQRT(fVar1)) / (fVar2 * param_4));
+  fVar1 = atanf((velocity * velocity - SQRT(fVar1)) / (fVar2 * gravity));
   fVar1 = cosf(fVar1 * 0.99999994);
-  return fVar2 / (fVar1 * param_3);
+  return fVar2 / (fVar1 * velocity);
 }
 
 
 // 141826220  TrajectoryComputeDeltaHeightAtTime  (universal/com_math.cpp:3318)
 
-float __cdecl TrajectoryComputeDeltaHeightAtTime(float param_1,float param_2,float param_3)
+float __cdecl TrajectoryComputeDeltaHeightAtTime(float verticalVelocity,float gravity,float time)
 
 {
-  return (param_1 - param_2 * 0.5 * param_3) * param_3;
+  return (verticalVelocity - gravity * 0.5 * time) * time;
 }
 
 
 // 141819B40  ClosestPointsTwoSegs  (universal/com_math.cpp:3337)
 
 void __cdecl
-ClosestPointsTwoSegs
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float *param_5,
-          float *param_6)
+ClosestPointsTwoSegs(vec3_t *s00,vec3_t *s01,vec3_t *s10,vec3_t *s11,float *t0,float *t1)
 
 {
   float fVar1;
@@ -4977,25 +4938,25 @@ ClosestPointsTwoSegs
   float fVar11;
   float fVar12;
   
-  if (param_5 == (float *)0x0) {
+  if (t0 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xd12,
                        ASSERT_TYPE_ASSERT,"(t0)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (t1 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xd13,
                        ASSERT_TYPE_ASSERT,"(t1)","%s");
   }
-  fVar3 = param_1->v[1] - param_3->v[1];
-  fVar4 = param_2->v[1] - param_1->v[1];
-  fVar9 = param_4->v[0] - param_3->v[0];
-  fVar5 = param_4->v[2] - param_3->v[2];
-  fVar11 = param_2->v[0] - param_1->v[0];
-  fVar10 = param_1->v[0] - param_3->v[0];
-  fVar6 = param_2->v[2] - param_1->v[2];
-  fVar7 = param_1->v[2] - param_3->v[2];
-  fVar8 = param_4->v[1] - param_3->v[1];
+  fVar3 = s00->v[1] - s10->v[1];
+  fVar4 = s01->v[1] - s00->v[1];
+  fVar9 = s11->v[0] - s10->v[0];
+  fVar5 = s11->v[2] - s10->v[2];
+  fVar11 = s01->v[0] - s00->v[0];
+  fVar10 = s00->v[0] - s10->v[0];
+  fVar6 = s01->v[2] - s00->v[2];
+  fVar7 = s00->v[2] - s10->v[2];
+  fVar8 = s11->v[1] - s10->v[1];
   fVar1 = fVar4 * fVar4 + fVar11 * fVar11 + fVar6 * fVar6;
   fVar2 = fVar8 * fVar4 + fVar9 * fVar11 + fVar5 * fVar6;
   fVar12 = fVar8 * fVar8 + fVar9 * fVar9 + fVar5 * fVar5;
@@ -5051,12 +5012,12 @@ LAB_141819db1:
   else {
     fVar10 = 0.0;
   }
-  *param_5 = fVar10;
+  *t0 = fVar10;
   if (0.0001 <= ABS(fVar9)) {
-    *param_6 = fVar9 / fVar5;
+    *t1 = fVar9 / fVar5;
   }
   else {
-    *param_6 = 0.0;
+    *t1 = 0.0;
   }
   return;
 }
@@ -5065,8 +5026,8 @@ LAB_141819db1:
 // 1418247B0  ProjectileIntercept  (universal/com_math.cpp:3445)
 
 bool __cdecl
-ProjectileIntercept(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-                   vec3_t *param_6)
+ProjectileIntercept(vec3_t *startPos,vec3_t *startVel,float projSpeed,vec3_t *targetPos,
+                   vec3_t *targetVel,vec3_t *intercept)
 
 {
   float fVar1;
@@ -5080,19 +5041,19 @@ ProjectileIntercept(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_
   float fVar9;
   float fVar10;
   
-  fVar3 = param_4->v[0] - param_1->v[0];
-  fVar4 = param_5->v[0] - param_2->v[0];
-  fVar5 = param_5->v[2] - param_2->v[2];
-  fVar6 = param_5->v[1] - param_2->v[1];
-  fVar7 = param_4->v[1] - param_1->v[1];
-  fVar8 = param_4->v[2] - param_1->v[2];
+  fVar3 = targetPos->v[0] - startPos->v[0];
+  fVar4 = targetVel->v[0] - startVel->v[0];
+  fVar5 = targetVel->v[2] - startVel->v[2];
+  fVar6 = targetVel->v[1] - startVel->v[1];
+  fVar7 = targetPos->v[1] - startPos->v[1];
+  fVar8 = targetPos->v[2] - startPos->v[2];
   fVar1 = fVar6 * fVar6 + fVar4 * fVar4 + fVar5 * fVar5;
-  fVar9 = fVar1 - param_3 * param_3;
+  fVar9 = fVar1 - projSpeed * projSpeed;
   fVar10 = fVar3 * fVar3 + fVar7 * fVar7 + fVar8 * fVar8;
   if (((SQRT(fVar1) < 0.001) || (ABS(fVar9) < 0.001)) || (fVar10 < 1.0000001e-06)) {
-    param_6->v[0] = param_4->v[0];
-    param_6->v[1] = param_4->v[1];
-    param_6->v[2] = param_4->v[2];
+    intercept->v[0] = targetPos->v[0];
+    intercept->v[1] = targetPos->v[1];
+    intercept->v[2] = targetPos->v[2];
   }
   else {
     fVar1 = fVar3 * fVar4 + fVar7 * fVar6 + fVar8 * fVar5;
@@ -5126,9 +5087,9 @@ ProjectileIntercept(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0xdbb,
                          ASSERT_TYPE_ASSERT,"(time >= 0.f)","%s");
     }
-    param_6->v[0] = fVar4 * fVar10 + param_4->v[0];
-    param_6->v[1] = fVar6 * fVar10 + param_4->v[1];
-    param_6->v[2] = fVar5 * fVar10 + param_4->v[2];
+    intercept->v[0] = fVar4 * fVar10 + targetPos->v[0];
+    intercept->v[1] = fVar6 * fVar10 + targetPos->v[1];
+    intercept->v[2] = fVar5 * fVar10 + targetPos->v[2];
   }
   return true;
 }
@@ -5137,41 +5098,40 @@ ProjectileIntercept(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_
 // 1418259D0  SegmentPointClosestToPoint  (universal/com_math.cpp:3524)
 
 void __cdecl
-SegmentPointClosestToPoint(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+SegmentPointClosestToPoint(vec3_t *orig,vec3_t *segMidPoint,vec3_t *segHalfDir,vec3_t *pointOut)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = param_3->v[0];
-  fVar1 = param_3->v[2];
-  fVar2 = param_3->v[1];
-  fVar3 = I_fclamp(((param_1->v[1] - param_2->v[1]) * fVar2 +
-                    (param_1->v[0] - param_2->v[0]) * fVar3 +
-                   (param_1->v[2] - param_2->v[2]) * fVar1) /
+  fVar3 = segHalfDir->v[0];
+  fVar1 = segHalfDir->v[2];
+  fVar2 = segHalfDir->v[1];
+  fVar3 = I_fclamp(((orig->v[1] - segMidPoint->v[1]) * fVar2 +
+                    (orig->v[0] - segMidPoint->v[0]) * fVar3 +
+                   (orig->v[2] - segMidPoint->v[2]) * fVar1) /
                    (fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1),-1.0,1.0);
-  param_4->v[0] = fVar3 * param_3->v[0] + param_2->v[0];
-  param_4->v[1] = fVar3 * param_3->v[1] + param_2->v[1];
-  param_4->v[2] = fVar3 * param_3->v[2] + param_2->v[2];
+  pointOut->v[0] = fVar3 * segHalfDir->v[0] + segMidPoint->v[0];
+  pointOut->v[1] = fVar3 * segHalfDir->v[1] + segMidPoint->v[1];
+  pointOut->v[2] = fVar3 * segHalfDir->v[2] + segMidPoint->v[2];
   return;
 }
 
 
 // 14181DAF0  GetWorldUnitsPerPixel  (universal/com_math.cpp:3537)
 
-float __cdecl GetWorldUnitsPerPixel(float param_1,float param_2,float param_3)
+float __cdecl GetWorldUnitsPerPixel(float distance,float tanHalfFov,float vpDim)
 
 {
-  return (param_2 * 2.0 * param_1) / param_3;
+  return (tanHalfFov * 2.0 * distance) / vpDim;
 }
 
 
 // 1418258C0  SH4VisToConeAngle  (universal/com_math.cpp:3543)
 
 void __cdecl
-SH4VisToConeAngle(float *param_1,vec3_t *param_2,float *param_3,float *param_4,float *param_5,
-                 float *param_6)
+SH4VisToConeAngle(float *visibilityData,vec3_t *normal,float *x,float *y,float *z,float *angleCos)
 
 {
   float fVar1;
@@ -5182,33 +5142,33 @@ SH4VisToConeAngle(float *param_1,vec3_t *param_2,float *param_3,float *param_4,f
   float fVar6;
   float fVar7;
   
-  fVar3 = param_1[2];
-  fVar7 = -param_1[3];
-  fVar6 = -param_1[1];
+  fVar3 = visibilityData[2];
+  fVar7 = -visibilityData[3];
+  fVar6 = -visibilityData[1];
   fVar5 = SQRT(fVar6 * fVar6 + fVar7 * fVar7 + fVar3 * fVar3);
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar5),ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(ZEXT416((uint)fVar5),SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar4 = 1.0 / auVar2._0_4_;
-  fVar1 = *param_1;
+  fVar1 = *visibilityData;
   if ((0.0 < fVar5) && (0.0 < fVar1 * 0.88622695)) {
-    *param_3 = fVar7 * fVar4;
-    *param_4 = fVar6 * fVar4;
-    *param_5 = fVar3 * fVar4;
+    *x = fVar7 * fVar4;
+    *y = fVar6 * fVar4;
+    *z = fVar3 * fVar4;
     fVar3 = cosf(fVar1 * 0.88622695);
-    *param_6 = fVar3;
+    *angleCos = fVar3;
     return;
   }
-  *param_3 = param_2->v[0];
-  *param_4 = param_2->v[1];
-  *param_5 = param_2->v[2];
-  *param_6 = 1.0;
+  *x = normal->v[0];
+  *y = normal->v[1];
+  *z = normal->v[2];
+  *angleCos = 1.0;
   return;
 }
 
 
 // 141817370  BuildSHRotMat4  (universal/com_math.cpp:3569)
 
-void __cdecl BuildSHRotMat4(float *param_1,float *param_2)
+void __cdecl BuildSHRotMat4(float *rotMat,float *pOut)
 
 {
   float fVar1;
@@ -5255,364 +5215,333 @@ void __cdecl BuildSHRotMat4(float *param_1,float *param_2)
   float fVar42;
   float fVar43;
   
-  fVar1 = param_1[4];
-  fVar2 = param_1[7];
-  fVar3 = param_1[8];
-  fVar4 = param_1[5];
-  fVar5 = param_1[2];
-  fVar6 = param_1[1];
-  fVar7 = param_1[3];
-  fVar8 = *param_1;
-  param_2[1] = -fVar4;
-  param_2[3] = -fVar2;
-  param_2[7] = -fVar5;
-  fVar9 = param_1[6];
-  param_2[5] = -fVar9;
+  fVar1 = rotMat[4];
+  fVar2 = rotMat[7];
+  fVar3 = rotMat[8];
+  fVar4 = rotMat[5];
+  fVar5 = rotMat[2];
+  fVar6 = rotMat[1];
+  fVar7 = rotMat[3];
+  fVar8 = *rotMat;
+  pOut[1] = -fVar4;
+  pOut[3] = -fVar2;
+  pOut[7] = -fVar5;
+  fVar9 = rotMat[6];
+  pOut[5] = -fVar9;
   fVar27 = fVar5 * fVar5;
   fVar28 = fVar8 * fVar8;
   fVar29 = fVar7 * fVar7;
   fVar30 = fVar6 * fVar6;
   fVar20 = fVar7 * fVar6 + fVar1 * fVar8;
-  param_2[9] = fVar20;
+  pOut[9] = fVar20;
   fVar31 = fVar1 * fVar5;
   fVar32 = fVar4 * fVar6;
-  param_2[10] = -fVar31 - fVar32;
-  *param_2 = fVar1;
-  param_2[0xb] = fVar5 * 1.7320508 * fVar4;
-  param_2[6] = fVar6;
-  param_2[0xc] = -(fVar7 * fVar5) - fVar4 * fVar8;
-  fVar10 = param_1[4];
-  param_2[8] = fVar8;
+  pOut[10] = -fVar31 - fVar32;
+  *pOut = fVar1;
+  pOut[0xb] = fVar5 * 1.7320508 * fVar4;
+  pOut[6] = fVar6;
+  pOut[0xc] = -(fVar7 * fVar5) - fVar4 * fVar8;
+  fVar10 = rotMat[4];
+  pOut[8] = fVar8;
   fVar33 = fVar7 * fVar8;
-  param_2[2] = fVar7;
-  fVar34 = fVar10 * param_1[1];
-  param_2[0xd] = fVar33 - fVar34;
+  pOut[2] = fVar7;
+  fVar34 = fVar10 * rotMat[1];
+  pOut[0xd] = fVar33 - fVar34;
   fVar35 = fVar4 * fVar4;
-  param_2[4] = fVar3;
-  fVar11 = param_1[4];
-  param_2[0xe] = -(fVar9 * fVar10) - fVar2 * fVar7;
+  pOut[4] = fVar3;
+  fVar11 = rotMat[4];
+  pOut[0xe] = -(fVar9 * fVar10) - fVar2 * fVar7;
   fVar21 = fVar2 * fVar4 + fVar3 * fVar11;
-  fVar10 = param_1[5];
-  param_2[0xf] = fVar21;
-  fVar11 = param_1[3];
-  param_2[0x10] = param_1[5] * -1.7320508 * fVar3;
-  param_2[0x11] = fVar9 * fVar10 + fVar3 * fVar11;
-  param_2[0x12] = fVar2 * fVar1 - fVar9 * fVar7;
-  param_2[0x13] = ((fVar6 * fVar8 + fVar1 * fVar7) - fVar9 * 2.0 * param_1[7]) * -0.57735026;
-  fVar36 = param_1[2] * param_1[1];
+  fVar10 = rotMat[5];
+  pOut[0xf] = fVar21;
+  fVar11 = rotMat[3];
+  pOut[0x10] = rotMat[5] * -1.7320508 * fVar3;
+  pOut[0x11] = fVar9 * fVar10 + fVar3 * fVar11;
+  pOut[0x12] = fVar2 * fVar1 - fVar9 * fVar7;
+  pOut[0x13] = ((fVar6 * fVar8 + fVar1 * fVar7) - fVar9 * 2.0 * rotMat[7]) * -0.57735026;
+  fVar36 = rotMat[2] * rotMat[1];
   fVar22 = fVar36 + fVar4 * fVar1;
-  fVar40 = fVar22 - param_1[7] * 2.0 * param_1[8];
-  param_2[0x14] = fVar40 * 0.57735026;
-  fVar1 = param_1[5];
-  fVar10 = param_1[3];
-  fVar11 = param_1[2];
-  fVar12 = *param_1;
-  fVar13 = param_1[8];
-  param_2[0x15] = fVar3 * fVar3 - (fVar35 + fVar27) * 0.5;
+  fVar40 = fVar22 - rotMat[7] * 2.0 * rotMat[8];
+  pOut[0x14] = fVar40 * 0.57735026;
+  fVar1 = rotMat[5];
+  fVar10 = rotMat[3];
+  fVar11 = rotMat[2];
+  fVar12 = *rotMat;
+  fVar13 = rotMat[8];
+  pOut[0x15] = fVar3 * fVar3 - (fVar35 + fVar27) * 0.5;
   fVar23 = fVar11 * fVar12 + fVar1 * fVar10;
-  fVar3 = param_1[4];
-  param_2[0x16] = (fVar23 - fVar9 * 2.0 * fVar13) * 0.57735026;
+  fVar3 = rotMat[4];
+  pOut[0x16] = (fVar23 - fVar9 * 2.0 * fVar13) * 0.57735026;
   fVar41 = ((fVar9 * fVar9 * 2.0 - (fVar29 + fVar28)) + fVar30 + fVar3 * fVar3) -
            fVar2 * fVar2 * 2.0;
-  fVar3 = param_1[6];
-  fVar37 = fVar3 * param_1[1];
-  fVar9 = param_1[2];
-  param_2[0x17] = fVar41 * 0.28867513;
-  fVar13 = param_1[8];
-  fVar24 = fVar13 * param_1[1] + fVar2 * fVar9;
-  param_2[0x18] = -fVar37 - fVar2 * fVar8;
-  param_2[0x19] = fVar24;
-  fVar14 = *param_1;
-  param_2[0x1a] = fVar9 * -1.7320508 * fVar13;
-  param_2[0x1b] = fVar13 * fVar14 + fVar3 * fVar9;
-  fVar13 = param_1[4];
-  fVar14 = param_1[3];
-  param_2[0x1c] = fVar6 * fVar2 - fVar3 * fVar8;
-  fVar15 = *param_1;
-  param_2[0x1e] = fVar13 * param_1[5] - fVar36;
+  fVar3 = rotMat[6];
+  fVar37 = fVar3 * rotMat[1];
+  fVar9 = rotMat[2];
+  pOut[0x17] = fVar41 * 0.28867513;
+  fVar13 = rotMat[8];
+  fVar24 = fVar13 * rotMat[1] + fVar2 * fVar9;
+  pOut[0x18] = -fVar37 - fVar2 * fVar8;
+  pOut[0x19] = fVar24;
+  fVar14 = *rotMat;
+  pOut[0x1a] = fVar9 * -1.7320508 * fVar13;
+  pOut[0x1b] = fVar13 * fVar14 + fVar3 * fVar9;
+  fVar13 = rotMat[4];
+  fVar14 = rotMat[3];
+  pOut[0x1c] = fVar6 * fVar2 - fVar3 * fVar8;
+  fVar15 = *rotMat;
+  pOut[0x1e] = fVar13 * rotMat[5] - fVar36;
   fVar42 = fVar27 - fVar35;
-  fVar16 = param_1[4];
-  param_2[0x1d] = fVar6 * fVar15 - fVar13 * fVar14;
-  param_2[0x1f] = fVar42 * 0.8660254;
-  fVar13 = param_1[4];
-  param_2[0x20] = fVar1 * fVar10 - fVar11 * fVar12;
+  fVar16 = rotMat[4];
+  pOut[0x1d] = fVar6 * fVar15 - fVar13 * fVar14;
+  pOut[0x1f] = fVar42 * 0.8660254;
+  fVar13 = rotMat[4];
+  pOut[0x20] = fVar1 * fVar10 - fVar11 * fVar12;
   fVar25 = ((fVar28 - fVar29) - fVar30) + fVar13 * fVar13;
-  param_2[0x21] = fVar25 * 0.5;
-  fVar1 = param_1[5];
-  param_2[0x22] =
-       (((fVar8 * 1.5 * param_1[3] * param_1[1] + fVar28 * 0.75 * fVar16) - fVar29 * 0.75 * fVar16)
-       - fVar30 * 0.75 * fVar16) + fVar16 * fVar16 * fVar16 * 0.25;
-  fVar10 = param_1[1];
-  param_2[0x23] =
-       ((param_1[1] * *param_1 * fVar1 + fVar20 * param_1[2]) - param_1[3] * fVar16 * fVar1) *
-       -1.2247449;
-  param_2[0x24] = fVar10 * 1.9364917 * param_1[2] * fVar1 + fVar42 * fVar16 * 0.96824586;
-  fVar10 = *param_1;
-  fVar11 = param_1[2];
-  param_2[0x25] = (fVar35 - fVar27 * 3.0) * fVar1 * 0.7905694;
-  fVar12 = param_1[1];
-  fVar38 = *param_1 * 2.0;
-  fVar13 = param_1[3];
-  param_2[0x26] = fVar10 * 1.9364917 * fVar11 * fVar1 + fVar42 * param_1[3] * 0.96824586;
+  pOut[0x21] = fVar25 * 0.5;
+  fVar1 = rotMat[5];
+  pOut[0x22] = (((fVar8 * 1.5 * rotMat[3] * rotMat[1] + fVar28 * 0.75 * fVar16) -
+                fVar29 * 0.75 * fVar16) - fVar30 * 0.75 * fVar16) + fVar16 * fVar16 * fVar16 * 0.25;
+  fVar10 = rotMat[1];
+  pOut[0x23] = ((rotMat[1] * *rotMat * fVar1 + fVar20 * rotMat[2]) - rotMat[3] * fVar16 * fVar1) *
+               -1.2247449;
+  pOut[0x24] = fVar10 * 1.9364917 * rotMat[2] * fVar1 + fVar42 * fVar16 * 0.96824586;
+  fVar10 = *rotMat;
+  fVar11 = rotMat[2];
+  pOut[0x25] = (fVar35 - fVar27 * 3.0) * fVar1 * 0.7905694;
+  fVar12 = rotMat[1];
+  fVar38 = *rotMat * 2.0;
+  fVar13 = rotMat[3];
+  pOut[0x26] = fVar10 * 1.9364917 * fVar11 * fVar1 + fVar42 * rotMat[3] * 0.96824586;
   fVar39 = fVar12 * 2.0 * fVar16;
   fVar43 = (fVar29 + fVar30) - fVar16 * fVar16;
-  param_2[0x27] =
-       (((fVar39 - fVar38 * fVar13) * param_1[2] - fVar28 * param_1[5]) + fVar43 * param_1[5]) *
-       0.61237246;
-  fVar1 = param_1[6];
-  fVar10 = *param_1;
-  fVar11 = param_1[7];
-  fVar13 = param_1[3];
-  fVar14 = param_1[1];
-  fVar15 = param_1[4];
-  param_2[0x28] =
-       ((fVar28 * 3.0 * param_1[3] - fVar8 * 6.0 * param_1[1] * fVar16) -
-       ((fVar30 * 3.0 + fVar29) - fVar16 * fVar16 * 3.0) * param_1[3]) * 0.25;
-  fVar16 = param_1[4];
-  fVar42 = param_1[8];
-  fVar17 = *param_1;
-  fVar18 = param_1[3];
-  param_2[0x29] =
-       ((fVar1 * fVar10 * fVar15 + fVar1 * fVar13 * fVar14 + fVar33 * fVar11) - fVar34 * fVar11) *
-       -1.2247449;
+  pOut[0x27] = (((fVar39 - fVar38 * fVar13) * rotMat[2] - fVar28 * rotMat[5]) + fVar43 * rotMat[5])
+               * 0.61237246;
+  fVar1 = rotMat[6];
+  fVar10 = *rotMat;
+  fVar11 = rotMat[7];
+  fVar13 = rotMat[3];
+  fVar14 = rotMat[1];
+  fVar15 = rotMat[4];
+  pOut[0x28] = ((fVar28 * 3.0 * rotMat[3] - fVar8 * 6.0 * rotMat[1] * fVar16) -
+               ((fVar30 * 3.0 + fVar29) - fVar16 * fVar16 * 3.0) * rotMat[3]) * 0.25;
+  fVar16 = rotMat[4];
+  fVar42 = rotMat[8];
+  fVar17 = *rotMat;
+  fVar18 = rotMat[3];
+  pOut[0x29] = ((fVar1 * fVar10 * fVar15 + fVar1 * fVar13 * fVar14 + fVar33 * fVar11) -
+               fVar34 * fVar11) * -1.2247449;
   fVar26 = fVar11 * fVar17 + fVar37;
-  param_2[0x2a] =
-       (fVar11 * fVar18 + fVar1 * fVar16) * param_1[2] + fVar26 * param_1[5] + fVar42 * fVar20;
-  fVar13 = param_1[5];
-  param_2[0x2b] =
-       fVar42 * fVar32 * -1.5811388 - (fVar2 * fVar9 * param_1[5] + fVar42 * fVar31) * 1.5811388;
-  param_2[0x2c] = param_1[2] * 3.8729835 * param_1[5] * fVar42;
-  fVar14 = param_1[6];
-  fVar15 = param_1[3];
-  fVar16 = param_1[2];
-  fVar17 = param_1[4];
-  fVar18 = param_1[2];
-  fVar19 = param_1[1];
-  param_2[0x2d] =
-       fVar4 * fVar8 * fVar42 * -1.5811388 -
-       (fVar3 * fVar9 * fVar13 + fVar7 * fVar5 * fVar42) * 1.5811388;
-  fVar3 = param_1[4];
-  fVar4 = param_1[3];
-  param_2[0x2e] =
-       ((((fVar14 * fVar15 * fVar16 - fVar11 * fVar17 * fVar18) + fVar1 * fVar10 * fVar13) -
-        fVar11 * fVar19 * fVar13) + fVar33 * fVar42) - fVar34 * fVar42;
+  pOut[0x2a] = (fVar11 * fVar18 + fVar1 * fVar16) * rotMat[2] + fVar26 * rotMat[5] + fVar42 * fVar20
+  ;
+  fVar13 = rotMat[5];
+  pOut[0x2b] = fVar42 * fVar32 * -1.5811388 -
+               (fVar2 * fVar9 * rotMat[5] + fVar42 * fVar31) * 1.5811388;
+  pOut[0x2c] = rotMat[2] * 3.8729835 * rotMat[5] * fVar42;
+  fVar14 = rotMat[6];
+  fVar15 = rotMat[3];
+  fVar16 = rotMat[2];
+  fVar17 = rotMat[4];
+  fVar18 = rotMat[2];
+  fVar19 = rotMat[1];
+  pOut[0x2d] = fVar4 * fVar8 * fVar42 * -1.5811388 -
+               (fVar3 * fVar9 * fVar13 + fVar7 * fVar5 * fVar42) * 1.5811388;
+  fVar3 = rotMat[4];
+  fVar4 = rotMat[3];
+  pOut[0x2e] = ((((fVar14 * fVar15 * fVar16 - fVar11 * fVar17 * fVar18) + fVar1 * fVar10 * fVar13) -
+                fVar11 * fVar19 * fVar13) + fVar33 * fVar42) - fVar34 * fVar42;
   fVar7 = fVar29 * 3.0 + fVar28;
-  param_2[0x2f] =
-       (fVar37 * fVar3 * 1.2247449 - fVar33 * fVar14 * 1.2247449) + fVar11 * fVar20 * 1.2247449;
+  pOut[0x2f] = (fVar37 * fVar3 * 1.2247449 - fVar33 * fVar14 * 1.2247449) +
+               fVar11 * fVar20 * 1.2247449;
   fVar8 = fVar4 * 8.0 * fVar14;
   fVar9 = fVar11 * fVar11 * 4.0;
   fVar10 = fVar14 * fVar14 * 4.0;
-  fVar1 = param_1[4];
-  fVar3 = param_1[8];
-  param_2[0x30] =
-       (((fVar7 * param_1[4] + fVar4 * fVar38 * param_1[1]) - fVar8 * fVar11) -
-       ((fVar10 + fVar30 + fVar1 * fVar1) - fVar9) * fVar1) * -0.19364917;
+  fVar1 = rotMat[4];
+  fVar3 = rotMat[8];
+  pOut[0x30] = (((fVar7 * rotMat[4] + fVar4 * fVar38 * rotMat[1]) - fVar8 * fVar11) -
+               ((fVar10 + fVar30 + fVar1 * fVar1) - fVar9) * fVar1) * -0.19364917;
   fVar11 = fVar11 * 4.0 * fVar3;
-  fVar12 = fVar12 * 2.0 * param_1[2];
-  param_2[0x31] =
-       (((fVar32 + fVar31) * *param_1 - fVar14 * fVar21 * 4.0) +
-       ((param_1[4] * 3.0 * param_1[5] + fVar36) - fVar11) * fVar4) * 0.31622776;
-  fVar13 = param_1[6] * 8.0;
+  fVar12 = fVar12 * 2.0 * rotMat[2];
+  pOut[0x31] = (((fVar32 + fVar31) * *rotMat - fVar14 * fVar21 * 4.0) +
+               ((rotMat[4] * 3.0 * rotMat[5] + fVar36) - fVar11) * fVar4) * 0.31622776;
+  fVar13 = rotMat[6] * 8.0;
   fVar14 = fVar3 * fVar3 * 4.0;
-  fVar1 = param_1[5];
+  fVar1 = rotMat[5];
   fVar15 = (fVar35 * 3.0 + fVar27) - fVar14;
-  param_2[0x32] =
-       ((fVar2 * 8.0 * param_1[5] * fVar3 - fVar12 * param_1[5]) - fVar15 * param_1[4]) * 0.25;
+  pOut[0x32] = ((fVar2 * 8.0 * rotMat[5] * fVar3 - fVar12 * rotMat[5]) - fVar15 * rotMat[4]) * 0.25;
   fVar18 = (fVar35 + fVar27) - fVar14;
-  param_2[0x33] = fVar18 * fVar1 * 0.61237246;
-  param_2[0x34] = ((fVar13 * fVar1 * param_1[8] - fVar38 * fVar5 * fVar1) - fVar15 * fVar4) * 0.25;
-  fVar15 = param_1[4] * param_1[4] * 3.0;
-  fVar2 = param_1[4];
-  param_2[0x35] =
-       (((((((fVar38 * fVar4 * param_1[2] - param_1[2] * fVar39) + fVar7 * fVar1) - fVar10 * fVar1)
-          - fVar1 * fVar30) - fVar15 * param_1[5]) + param_1[5] * fVar9) - fVar8 * param_1[8]) *
-       0.15811388 + param_1[4] * 1.264911 * param_1[7] * param_1[8];
-  fVar1 = param_1[6];
+  pOut[0x33] = fVar18 * fVar1 * 0.61237246;
+  pOut[0x34] = ((fVar13 * fVar1 * rotMat[8] - fVar38 * fVar5 * fVar1) - fVar15 * fVar4) * 0.25;
+  fVar15 = rotMat[4] * rotMat[4] * 3.0;
+  fVar2 = rotMat[4];
+  pOut[0x35] = (((((((fVar38 * fVar4 * rotMat[2] - rotMat[2] * fVar39) + fVar7 * fVar1) -
+                   fVar10 * fVar1) - fVar1 * fVar30) - fVar15 * rotMat[5]) + rotMat[5] * fVar9) -
+               fVar8 * rotMat[8]) * 0.15811388 + rotMat[4] * 1.264911 * rotMat[7] * rotMat[8];
+  fVar1 = rotMat[6];
   fVar16 = (fVar29 + fVar28) * 0.47434163;
-  fVar3 = param_1[7];
-  fVar5 = param_1[1];
-  fVar7 = param_1[4];
-  fVar8 = *param_1;
-  param_2[0x36] =
-       ((((fVar29 + fVar28) * fVar4 - fVar38 * fVar6 * fVar2) + fVar13 * param_1[4] * param_1[7]) -
-       ((fVar10 + fVar30 + fVar15) - fVar9) * fVar4) * -0.19364917;
+  fVar3 = rotMat[7];
+  fVar5 = rotMat[1];
+  fVar7 = rotMat[4];
+  fVar8 = *rotMat;
+  pOut[0x36] = ((((fVar29 + fVar28) * fVar4 - fVar38 * fVar6 * fVar2) +
+                fVar13 * rotMat[4] * rotMat[7]) - ((fVar10 + fVar30 + fVar15) - fVar9) * fVar4) *
+               -0.19364917;
   fVar15 = (fVar7 * fVar7 + fVar30) * 0.47434163;
-  param_2[0x37] =
-       ((fVar4 * 0.94868326 * fVar1 * fVar7 + fVar8 * 0.94868326 * fVar1 * fVar6 + fVar16 * fVar3) -
-       (fVar1 * fVar1 * 0.94868326 + fVar15) * fVar3) + fVar3 * fVar3 * fVar3 * 0.31622776;
-  fVar42 = fVar3 * fVar4 * param_1[5];
-  param_2[0x38] =
-       fVar1 * fVar40 * -0.7745967 -
-       (fVar3 * *param_1 * param_1[2] + fVar42 +
-       (fVar5 * *param_1 + param_1[3] * param_1[4]) * param_1[8]) * 0.7745967;
-  fVar3 = param_1[8] * param_1[8];
+  pOut[0x37] = ((fVar4 * 0.94868326 * fVar1 * fVar7 + fVar8 * 0.94868326 * fVar1 * fVar6 +
+                fVar16 * fVar3) - (fVar1 * fVar1 * 0.94868326 + fVar15) * fVar3) +
+               fVar3 * fVar3 * fVar3 * 0.31622776;
+  fVar42 = fVar3 * fVar4 * rotMat[5];
+  pOut[0x38] = fVar1 * fVar40 * -0.7745967 -
+               (fVar3 * *rotMat * rotMat[2] + fVar42 +
+               (fVar5 * *rotMat + rotMat[3] * rotMat[4]) * rotMat[8]) * 0.7745967;
+  fVar3 = rotMat[8] * rotMat[8];
   fVar4 = (fVar35 + fVar27) - fVar3 * 2.0;
-  fVar1 = param_1[8];
-  param_2[0x39] = fVar4 * param_1[7] * 0.61237246 + fVar22 * 1.2247449 * param_1[8];
-  fVar2 = param_1[6];
-  param_2[0x3a] = fVar3 * fVar1 - (fVar35 + fVar27) * 1.5 * fVar1;
-  param_2[0x3b] = fVar23 * 1.2247449 * fVar1 + fVar4 * fVar2 * 0.61237246;
-  fVar1 = *param_1;
-  fVar2 = param_1[6];
-  fVar3 = param_1[3];
-  param_2[0x3c] =
-       ((fVar5 * 0.7745967 * param_1[7] - fVar1 * 0.7745967 * param_1[6]) * param_1[2] -
-       param_1[3] * 0.7745967 * param_1[6] * param_1[5]) +
-       param_1[4] * 0.7745967 * param_1[7] * param_1[5] + fVar41 * param_1[8] * 0.38729835;
-  fVar4 = param_1[7];
-  fVar17 = param_1[6] * 1.5491934;
-  fVar6 = param_1[5];
-  param_2[0x3d] =
-       (((fVar16 - fVar2 * fVar2 * 0.31622776) - fVar15) * fVar2 -
-       (fVar5 * fVar1 + fVar3 * param_1[4]) * 0.94868326 * fVar4) +
-       param_1[6] * 0.94868326 * fVar4 * fVar4;
-  fVar2 = param_1[4];
-  fVar3 = param_1[6];
-  fVar7 = param_1[3];
-  param_2[0x3e] =
-       ((fVar17 * fVar4 - param_1[3] * 0.38729835 * fVar2) * fVar1 - fVar28 * 0.5809475 * fVar5) +
-       (((fVar10 - fVar29) + fVar30 + fVar2 * fVar2) - fVar9) * fVar5 * 0.19364917;
+  fVar1 = rotMat[8];
+  pOut[0x39] = fVar4 * rotMat[7] * 0.61237246 + fVar22 * 1.2247449 * rotMat[8];
+  fVar2 = rotMat[6];
+  pOut[0x3a] = fVar3 * fVar1 - (fVar35 + fVar27) * 1.5 * fVar1;
+  pOut[0x3b] = fVar23 * 1.2247449 * fVar1 + fVar4 * fVar2 * 0.61237246;
+  fVar1 = *rotMat;
+  fVar2 = rotMat[6];
+  fVar3 = rotMat[3];
+  pOut[0x3c] = ((fVar5 * 0.7745967 * rotMat[7] - fVar1 * 0.7745967 * rotMat[6]) * rotMat[2] -
+               rotMat[3] * 0.7745967 * rotMat[6] * rotMat[5]) +
+               rotMat[4] * 0.7745967 * rotMat[7] * rotMat[5] + fVar41 * rotMat[8] * 0.38729835;
+  fVar4 = rotMat[7];
+  fVar17 = rotMat[6] * 1.5491934;
+  fVar6 = rotMat[5];
+  pOut[0x3d] = (((fVar16 - fVar2 * fVar2 * 0.31622776) - fVar15) * fVar2 -
+               (fVar5 * fVar1 + fVar3 * rotMat[4]) * 0.94868326 * fVar4) +
+               rotMat[6] * 0.94868326 * fVar4 * fVar4;
+  fVar2 = rotMat[4];
+  fVar3 = rotMat[6];
+  fVar7 = rotMat[3];
+  pOut[0x3e] = ((fVar17 * fVar4 - rotMat[3] * 0.38729835 * fVar2) * fVar1 -
+               fVar28 * 0.5809475 * fVar5) +
+               (((fVar10 - fVar29) + fVar30 + fVar2 * fVar2) - fVar9) * fVar5 * 0.19364917;
   fVar14 = (fVar27 * 3.0 + fVar35) - fVar14;
-  fVar4 = param_1[2];
-  param_2[0x3f] =
-       (((fVar32 + fVar31) * fVar7 - fVar24 * fVar3 * 4.0) +
-       ((fVar5 * 3.0 * param_1[2] + fVar6 * fVar2) - fVar11) * fVar1) * 0.31622776;
-  fVar11 = param_1[3] * 2.0;
-  fVar3 = param_1[2];
-  fVar7 = param_1[2];
-  param_2[0x40] =
-       ((param_1[7] * 8.0 * param_1[2] * param_1[8] - fVar2 * 2.0 * param_1[2] * fVar6) -
-       fVar14 * fVar5) * 0.25;
-  fVar5 = param_1[2];
-  fVar8 = param_1[8];
-  param_2[0x41] = fVar18 * fVar3 * 0.61237246;
-  fVar16 = fVar38 * param_1[3] * fVar6;
-  param_2[0x42] = ((fVar13 * fVar5 * fVar8 - fVar11 * fVar7 * fVar6) - fVar14 * fVar1) * 0.25;
-  param_2[0x43] =
-       (((((((fVar28 * 3.0 + fVar29) * fVar4 - fVar10 * fVar4) - fVar30 * 3.0 * fVar4) -
-          fVar2 * fVar2 * fVar4) + fVar9 * param_1[2] + fVar16) - fVar39 * param_1[5]) -
-       fVar1 * 8.0 * param_1[6] * param_1[8]) * 0.15811388 +
-       param_1[1] * 1.264911 * param_1[7] * param_1[8];
-  fVar1 = param_1[1];
-  fVar3 = param_1[6];
-  fVar4 = param_1[7];
-  param_2[0x44] =
-       ((((fVar29 - fVar10) - fVar30 * 3.0) - fVar2 * fVar2) + fVar9) * *param_1 * -0.19364917 -
-       ((fVar28 * *param_1 - fVar11 * fVar1 * fVar2) * 0.19364917 + fVar17 * fVar1 * fVar4);
-  fVar5 = param_1[4];
-  fVar6 = param_1[2];
-  param_2[0x45] =
-       (((fVar11 * fVar3 * fVar5 - fVar38 * fVar3 * fVar1) - fVar28 * fVar4) + fVar4 * fVar43) *
-       0.61237246;
-  fVar4 = param_1[8];
+  fVar4 = rotMat[2];
+  pOut[0x3f] = (((fVar32 + fVar31) * fVar7 - fVar24 * fVar3 * 4.0) +
+               ((fVar5 * 3.0 * rotMat[2] + fVar6 * fVar2) - fVar11) * fVar1) * 0.31622776;
+  fVar11 = rotMat[3] * 2.0;
+  fVar3 = rotMat[2];
+  fVar7 = rotMat[2];
+  pOut[0x40] = ((rotMat[7] * 8.0 * rotMat[2] * rotMat[8] - fVar2 * 2.0 * rotMat[2] * fVar6) -
+               fVar14 * fVar5) * 0.25;
+  fVar5 = rotMat[2];
+  fVar8 = rotMat[8];
+  pOut[0x41] = fVar18 * fVar3 * 0.61237246;
+  fVar16 = fVar38 * rotMat[3] * fVar6;
+  pOut[0x42] = ((fVar13 * fVar5 * fVar8 - fVar11 * fVar7 * fVar6) - fVar14 * fVar1) * 0.25;
+  pOut[0x43] = (((((((fVar28 * 3.0 + fVar29) * fVar4 - fVar10 * fVar4) - fVar30 * 3.0 * fVar4) -
+                  fVar2 * fVar2 * fVar4) + fVar9 * rotMat[2] + fVar16) - fVar39 * rotMat[5]) -
+               fVar1 * 8.0 * rotMat[6] * rotMat[8]) * 0.15811388 +
+               rotMat[1] * 1.264911 * rotMat[7] * rotMat[8];
+  fVar1 = rotMat[1];
+  fVar3 = rotMat[6];
+  fVar4 = rotMat[7];
+  pOut[0x44] = ((((fVar29 - fVar10) - fVar30 * 3.0) - fVar2 * fVar2) + fVar9) * *rotMat *
+               -0.19364917 -
+               ((fVar28 * *rotMat - fVar11 * fVar1 * fVar2) * 0.19364917 + fVar17 * fVar1 * fVar4);
+  fVar5 = rotMat[4];
+  fVar6 = rotMat[2];
+  pOut[0x45] = (((fVar11 * fVar3 * fVar5 - fVar38 * fVar3 * fVar1) - fVar28 * fVar4) +
+               fVar4 * fVar43) * 0.61237246;
+  fVar4 = rotMat[8];
   fVar17 = fVar35 - fVar27;
-  fVar7 = param_1[7];
-  param_2[0x46] =
-       (((fVar26 * fVar6 - fVar3 * fVar5 * param_1[5]) - fVar42) + fVar1 * *param_1 * fVar4) -
-       fVar5 * param_1[3] * fVar4;
-  fVar1 = param_1[4];
-  fVar5 = param_1[5];
-  fVar6 = param_1[5];
-  fVar8 = param_1[2];
-  param_2[0x48] = (fVar27 - fVar35) * 1.9364917 * fVar4;
-  param_2[0x47] = (fVar17 * fVar7 - fVar4 * fVar12) * 0.7905694 + fVar1 * 1.5811388 * fVar5 * fVar4;
-  fVar1 = *param_1;
-  fVar5 = param_1[2];
-  fVar7 = param_1[7];
-  fVar9 = param_1[1];
-  fVar10 = param_1[2];
-  param_2[0x49] =
-       (fVar17 * fVar3 - fVar38 * fVar8 * fVar4) * 0.7905694 +
-       param_1[3] * 1.5811388 * fVar6 * fVar4;
-  fVar8 = param_1[7];
-  fVar11 = param_1[3];
-  fVar12 = param_1[4];
-  fVar13 = param_1[1];
-  fVar14 = param_1[7];
-  fVar15 = param_1[2];
-  param_2[0x4a] =
-       ((fVar3 * fVar1 * fVar5 - fVar7 * fVar9 * fVar10) - fVar3 * param_1[3] * fVar6) +
-       fVar8 * param_1[4] * fVar6 + fVar4 * fVar25 * 0.5;
-  fVar1 = param_1[1];
-  fVar4 = *param_1;
-  fVar5 = param_1[3];
-  fVar6 = param_1[4];
-  fVar7 = param_1[3];
-  fVar9 = param_1[5];
-  param_2[0x4b] =
-       fVar11 * -1.2247449 * fVar12 * fVar8 -
-       (fVar3 * fVar25 - fVar38 * fVar13 * fVar14) * 0.61237246;
-  fVar3 = param_1[1];
-  fVar8 = param_1[4];
-  fVar10 = *param_1;
-  param_2[0x4c] =
-       ((fVar28 * 3.0 * fVar1 - fVar4 * 6.0 * fVar5 * fVar6) -
-       ((fVar29 * 3.0 + fVar30) - fVar2 * fVar2 * 3.0) * fVar3) * 0.25;
-  fVar1 = param_1[4];
-  param_2[0x4d] =
-       (fVar7 * fVar8 * fVar15 * 1.2247449 - fVar3 * fVar10 * fVar15 * 1.2247449) +
-       fVar9 * fVar20 * 1.2247449;
-  param_2[0x4e] = fVar1 * -1.9364917 * fVar15 * fVar9 - fVar17 * param_1[1] * 0.96824586;
-  param_2[0x4f] = (fVar27 - fVar35 * 3.0) * fVar15 * -0.7905694;
-  fVar1 = param_1[1];
-  fVar2 = param_1[4];
-  param_2[0x50] = fVar7 * -1.9364917 * fVar15 * fVar9 - fVar17 * *param_1 * 0.96824586;
-  fVar3 = param_1[1];
-  fVar4 = param_1[4];
-  fVar5 = *param_1;
-  param_2[0x51] = fVar1 * -1.2247449 * fVar2 * fVar9 - (fVar15 * fVar25 - fVar16) * 0.61237246;
-  param_2[0x52] = ((fVar7 * 6.0 * fVar3 * fVar4 + fVar28 * fVar5) - fVar43 * *param_1 * 3.0) * 0.25;
+  fVar7 = rotMat[7];
+  pOut[0x46] = (((fVar26 * fVar6 - fVar3 * fVar5 * rotMat[5]) - fVar42) + fVar1 * *rotMat * fVar4) -
+               fVar5 * rotMat[3] * fVar4;
+  fVar1 = rotMat[4];
+  fVar5 = rotMat[5];
+  fVar6 = rotMat[5];
+  fVar8 = rotMat[2];
+  pOut[0x48] = (fVar27 - fVar35) * 1.9364917 * fVar4;
+  pOut[0x47] = (fVar17 * fVar7 - fVar4 * fVar12) * 0.7905694 + fVar1 * 1.5811388 * fVar5 * fVar4;
+  fVar1 = *rotMat;
+  fVar5 = rotMat[2];
+  fVar7 = rotMat[7];
+  fVar9 = rotMat[1];
+  fVar10 = rotMat[2];
+  pOut[0x49] = (fVar17 * fVar3 - fVar38 * fVar8 * fVar4) * 0.7905694 +
+               rotMat[3] * 1.5811388 * fVar6 * fVar4;
+  fVar8 = rotMat[7];
+  fVar11 = rotMat[3];
+  fVar12 = rotMat[4];
+  fVar13 = rotMat[1];
+  fVar14 = rotMat[7];
+  fVar15 = rotMat[2];
+  pOut[0x4a] = ((fVar3 * fVar1 * fVar5 - fVar7 * fVar9 * fVar10) - fVar3 * rotMat[3] * fVar6) +
+               fVar8 * rotMat[4] * fVar6 + fVar4 * fVar25 * 0.5;
+  fVar1 = rotMat[1];
+  fVar4 = *rotMat;
+  fVar5 = rotMat[3];
+  fVar6 = rotMat[4];
+  fVar7 = rotMat[3];
+  fVar9 = rotMat[5];
+  pOut[0x4b] = fVar11 * -1.2247449 * fVar12 * fVar8 -
+               (fVar3 * fVar25 - fVar38 * fVar13 * fVar14) * 0.61237246;
+  fVar3 = rotMat[1];
+  fVar8 = rotMat[4];
+  fVar10 = *rotMat;
+  pOut[0x4c] = ((fVar28 * 3.0 * fVar1 - fVar4 * 6.0 * fVar5 * fVar6) -
+               ((fVar29 * 3.0 + fVar30) - fVar2 * fVar2 * 3.0) * fVar3) * 0.25;
+  fVar1 = rotMat[4];
+  pOut[0x4d] = (fVar7 * fVar8 * fVar15 * 1.2247449 - fVar3 * fVar10 * fVar15 * 1.2247449) +
+               fVar9 * fVar20 * 1.2247449;
+  pOut[0x4e] = fVar1 * -1.9364917 * fVar15 * fVar9 - fVar17 * rotMat[1] * 0.96824586;
+  pOut[0x4f] = (fVar27 - fVar35 * 3.0) * fVar15 * -0.7905694;
+  fVar1 = rotMat[1];
+  fVar2 = rotMat[4];
+  pOut[0x50] = fVar7 * -1.9364917 * fVar15 * fVar9 - fVar17 * *rotMat * 0.96824586;
+  fVar3 = rotMat[1];
+  fVar4 = rotMat[4];
+  fVar5 = *rotMat;
+  pOut[0x51] = fVar1 * -1.2247449 * fVar2 * fVar9 - (fVar15 * fVar25 - fVar16) * 0.61237246;
+  pOut[0x52] = ((fVar7 * 6.0 * fVar3 * fVar4 + fVar28 * fVar5) - fVar43 * *rotMat * 3.0) * 0.25;
   return;
 }
 
 
 // 141816650  ApplySHRotation4  (universal/com_math.cpp:3690)
 
-void __cdecl ApplySHRotation4(float *param_1,float *param_2,float *param_3)
+void __cdecl ApplySHRotation4(float *pMat,float *pSHIn,float *pSHOut)
 
 {
-  *param_3 = *param_2;
-  param_3[1] = param_1[1] * param_2[2] + *param_1 * param_2[1] + param_1[2] * param_2[3];
-  param_3[2] = param_1[4] * param_2[2] + param_1[3] * param_2[1] + param_1[5] * param_2[3];
-  param_3[3] = param_1[7] * param_2[2] + param_1[6] * param_2[1] + param_1[8] * param_2[3];
-  param_3[4] = param_1[9] * param_2[4] + param_1[10] * param_2[5] + param_1[0xb] * param_2[6] +
-               param_1[0xc] * param_2[7] + param_1[0xd] * param_2[8];
-  param_3[5] = param_1[0xe] * param_2[4] + param_1[0xf] * param_2[5] + param_1[0x10] * param_2[6] +
-               param_1[0x11] * param_2[7] + param_1[0x12] * param_2[8];
-  param_3[6] = param_1[0x13] * param_2[4] + param_1[0x14] * param_2[5] + param_1[0x15] * param_2[6]
-               + param_1[0x16] * param_2[7] + param_1[0x17] * param_2[8];
-  param_3[7] = param_1[0x18] * param_2[4] + param_1[0x19] * param_2[5] + param_1[0x1a] * param_2[6]
-               + param_1[0x1b] * param_2[7] + param_1[0x1c] * param_2[8];
-  param_3[8] = param_1[0x1d] * param_2[4] + param_1[0x1e] * param_2[5] + param_1[0x1f] * param_2[6]
-               + param_1[0x20] * param_2[7] + param_1[0x21] * param_2[8];
-  param_3[9] = param_1[0x23] * param_2[10] + param_1[0x22] * param_2[9] +
-               param_1[0x24] * param_2[0xb] + param_1[0x25] * param_2[0xc] +
-               param_1[0x26] * param_2[0xd] + param_1[0x27] * param_2[0xe] +
-               param_1[0x28] * param_2[0xf];
-  param_3[10] = param_1[0x2a] * param_2[10] + param_1[0x29] * param_2[9] +
-                param_1[0x2b] * param_2[0xb] + param_1[0x2c] * param_2[0xc] +
-                param_1[0x2d] * param_2[0xd] + param_1[0x2e] * param_2[0xe] +
-                param_1[0x2f] * param_2[0xf];
-  param_3[0xb] = param_1[0x31] * param_2[10] + param_1[0x30] * param_2[9] +
-                 param_1[0x32] * param_2[0xb] + param_1[0x33] * param_2[0xc] +
-                 param_1[0x34] * param_2[0xd] + param_1[0x35] * param_2[0xe] +
-                 param_1[0x36] * param_2[0xf];
-  param_3[0xc] = param_1[0x38] * param_2[10] + param_1[0x37] * param_2[9] +
-                 param_1[0x39] * param_2[0xb] + param_1[0x3a] * param_2[0xc] +
-                 param_1[0x3b] * param_2[0xd] + param_1[0x3c] * param_2[0xe] +
-                 param_1[0x3d] * param_2[0xf];
-  param_3[0xd] = param_1[0x3f] * param_2[10] + param_1[0x3e] * param_2[9] +
-                 param_1[0x40] * param_2[0xb] + param_1[0x41] * param_2[0xc] +
-                 param_1[0x42] * param_2[0xd] + param_1[0x43] * param_2[0xe] +
-                 param_1[0x44] * param_2[0xf];
-  param_3[0xe] = param_1[0x46] * param_2[10] + param_1[0x45] * param_2[9] +
-                 param_1[0x47] * param_2[0xb] + param_1[0x48] * param_2[0xc] +
-                 param_1[0x49] * param_2[0xd] + param_1[0x4a] * param_2[0xe] +
-                 param_1[0x4b] * param_2[0xf];
-  param_3[0xf] = param_1[0x4d] * param_2[10] + param_1[0x4c] * param_2[9] +
-                 param_1[0x4e] * param_2[0xb] + param_1[0x4f] * param_2[0xc] +
-                 param_1[0x50] * param_2[0xd] + param_1[0x51] * param_2[0xe] +
-                 param_1[0x52] * param_2[0xf];
+  *pSHOut = *pSHIn;
+  pSHOut[1] = pMat[1] * pSHIn[2] + *pMat * pSHIn[1] + pMat[2] * pSHIn[3];
+  pSHOut[2] = pMat[4] * pSHIn[2] + pMat[3] * pSHIn[1] + pMat[5] * pSHIn[3];
+  pSHOut[3] = pMat[7] * pSHIn[2] + pMat[6] * pSHIn[1] + pMat[8] * pSHIn[3];
+  pSHOut[4] = pMat[9] * pSHIn[4] + pMat[10] * pSHIn[5] + pMat[0xb] * pSHIn[6] + pMat[0xc] * pSHIn[7]
+              + pMat[0xd] * pSHIn[8];
+  pSHOut[5] = pMat[0xe] * pSHIn[4] + pMat[0xf] * pSHIn[5] + pMat[0x10] * pSHIn[6] +
+              pMat[0x11] * pSHIn[7] + pMat[0x12] * pSHIn[8];
+  pSHOut[6] = pMat[0x13] * pSHIn[4] + pMat[0x14] * pSHIn[5] + pMat[0x15] * pSHIn[6] +
+              pMat[0x16] * pSHIn[7] + pMat[0x17] * pSHIn[8];
+  pSHOut[7] = pMat[0x18] * pSHIn[4] + pMat[0x19] * pSHIn[5] + pMat[0x1a] * pSHIn[6] +
+              pMat[0x1b] * pSHIn[7] + pMat[0x1c] * pSHIn[8];
+  pSHOut[8] = pMat[0x1d] * pSHIn[4] + pMat[0x1e] * pSHIn[5] + pMat[0x1f] * pSHIn[6] +
+              pMat[0x20] * pSHIn[7] + pMat[0x21] * pSHIn[8];
+  pSHOut[9] = pMat[0x23] * pSHIn[10] + pMat[0x22] * pSHIn[9] + pMat[0x24] * pSHIn[0xb] +
+              pMat[0x25] * pSHIn[0xc] + pMat[0x26] * pSHIn[0xd] + pMat[0x27] * pSHIn[0xe] +
+              pMat[0x28] * pSHIn[0xf];
+  pSHOut[10] = pMat[0x2a] * pSHIn[10] + pMat[0x29] * pSHIn[9] + pMat[0x2b] * pSHIn[0xb] +
+               pMat[0x2c] * pSHIn[0xc] + pMat[0x2d] * pSHIn[0xd] + pMat[0x2e] * pSHIn[0xe] +
+               pMat[0x2f] * pSHIn[0xf];
+  pSHOut[0xb] = pMat[0x31] * pSHIn[10] + pMat[0x30] * pSHIn[9] + pMat[0x32] * pSHIn[0xb] +
+                pMat[0x33] * pSHIn[0xc] + pMat[0x34] * pSHIn[0xd] + pMat[0x35] * pSHIn[0xe] +
+                pMat[0x36] * pSHIn[0xf];
+  pSHOut[0xc] = pMat[0x38] * pSHIn[10] + pMat[0x37] * pSHIn[9] + pMat[0x39] * pSHIn[0xb] +
+                pMat[0x3a] * pSHIn[0xc] + pMat[0x3b] * pSHIn[0xd] + pMat[0x3c] * pSHIn[0xe] +
+                pMat[0x3d] * pSHIn[0xf];
+  pSHOut[0xd] = pMat[0x3f] * pSHIn[10] + pMat[0x3e] * pSHIn[9] + pMat[0x40] * pSHIn[0xb] +
+                pMat[0x41] * pSHIn[0xc] + pMat[0x42] * pSHIn[0xd] + pMat[0x43] * pSHIn[0xe] +
+                pMat[0x44] * pSHIn[0xf];
+  pSHOut[0xe] = pMat[0x46] * pSHIn[10] + pMat[0x45] * pSHIn[9] + pMat[0x47] * pSHIn[0xb] +
+                pMat[0x48] * pSHIn[0xc] + pMat[0x49] * pSHIn[0xd] + pMat[0x4a] * pSHIn[0xe] +
+                pMat[0x4b] * pSHIn[0xf];
+  pSHOut[0xf] = pMat[0x4d] * pSHIn[10] + pMat[0x4c] * pSHIn[9] + pMat[0x4e] * pSHIn[0xb] +
+                pMat[0x4f] * pSHIn[0xc] + pMat[0x50] * pSHIn[0xd] + pMat[0x51] * pSHIn[0xe] +
+                pMat[0x52] * pSHIn[0xf];
   return;
 }
 
@@ -5641,37 +5570,37 @@ void __thiscall SH4VisToScaledCone::~SH4VisToScaledCone(SH4VisToScaledCone *this
 
 // 14181E7C0  Init  (universal/com_math.cpp:3728)
 
-void __thiscall SH4VisToScaledCone::Init(SH4VisToScaledCone *this,int param_1)
+void __thiscall SH4VisToScaledCone::Init(SH4VisToScaledCone *this,int numDataPoints)
 
 {
   undefined1 auVar1 [16];
-  ulong64 uVar2;
-  double *pdVar3;
-  int iVar4;
-  longlong lVar5;
+  ulong64 size;
+  double *pdVar2;
+  int iVar3;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   
-  this->m_numDataPoints = param_1;
+  this->m_numDataPoints = numDataPoints;
   auVar1._8_8_ = 0;
-  auVar1._0_8_ = (longlong)(param_1 * 10);
-  uVar2 = SUB168(ZEXT816(8) * auVar1,0);
+  auVar1._0_8_ = (longlong)(numDataPoints * 10);
+  size = SUB168(ZEXT816(8) * auVar1,0);
   if (SUB168(ZEXT816(8) * auVar1,8) != 0) {
-    uVar2 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  pdVar3 = ::operator_new__(uVar2);
-  iVar4 = 0;
-  this->m_minimizerCoeffs = pdVar3;
-  if (0 < param_1) {
-    lVar5 = 0;
-    fVar7 = 1.5707964;
-    fVar6 = 1.0 / (float)(param_1 + -1);
+  pdVar2 = ::operator_new__(size);
+  iVar3 = 0;
+  this->m_minimizerCoeffs = pdVar2;
+  if (0 < numDataPoints) {
+    lVar4 = 0;
+    fVar6 = 1.5707964;
+    fVar5 = 1.0 / (float)(numDataPoints + -1);
     do {
-      EvalMinimizerCoeffs(this,(float)iVar4 * fVar7 * fVar6,
-                          (double *)((longlong)this->m_minimizerCoeffs + lVar5));
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 0x50;
-    } while (iVar4 < param_1);
+      EvalMinimizerCoeffs(this,(float)iVar3 * fVar6 * fVar5,
+                          (double *)((longlong)this->m_minimizerCoeffs + lVar4));
+      iVar3 = iVar3 + 1;
+      lVar4 = lVar4 + 0x50;
+    } while (iVar3 < numDataPoints);
   }
   return;
 }
@@ -5680,7 +5609,7 @@ void __thiscall SH4VisToScaledCone::Init(SH4VisToScaledCone *this,int param_1)
 // 14181BF40  EvalMinimizerCoeffs  (universal/com_math.cpp:3745)
 
 void __thiscall
-SH4VisToScaledCone::EvalMinimizerCoeffs(SH4VisToScaledCone *this,float param_1,double *param_2)
+SH4VisToScaledCone::EvalMinimizerCoeffs(SH4VisToScaledCone *this,float angle,double *outCoeffs)
 
 {
   undefined1 auVar1 [16];
@@ -5699,12 +5628,12 @@ SH4VisToScaledCone::EvalMinimizerCoeffs(SH4VisToScaledCone *this,float param_1,d
   double dVar14;
   double dVar15;
   
-  dVar13 = (double)param_1;
+  dVar13 = (double)angle;
   auVar9 = ZEXT864((ulonglong)(dVar13 * 0.5));
   dVar8 = dVar13;
   __libm_sse2_sincos_();
   auVar12 = ZEXT1664(auVar9._0_16_);
-  auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),param_1));
+  auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),angle));
   __libm_sse2_sincosf_();
   auVar1 = vshufps_avx(auVar9._0_16_,auVar9._0_16_,1);
   dVar10 = (double)auVar9._0_4_;
@@ -5719,31 +5648,32 @@ SH4VisToScaledCone::EvalMinimizerCoeffs(SH4VisToScaledCone *this,float param_1,d
   auVar1 = vshufpd_avx(auVar12._0_16_,auVar12._0_16_,1);
   dVar10 = dVar10 * dVar10;
   dVar8 = auVar1._0_8_ * dVar8 * dVar8 * dVar11 * 1.772453850905516;
-  *param_2 = (dVar15 * 85840.0 + 50960.0 + dVar2 * 57920.0 + dVar3 * 32840.0 + dVar4 * 14000.0 +
-             dVar5 * 4200.0) * dVar8;
-  param_2[1] = (dVar15 * 105447.25316479325 + 50756.016864998375 + dVar2 * 78600.46564747565 +
-                dVar3 * 46903.93586896519 + dVar4 * 21962.404239973363 + dVar5 * 7274.613391789284 +
-               dVar6 * 1212.435565298214) * dVar8;
+  *outCoeffs = (dVar15 * 85840.0 + 50960.0 + dVar2 * 57920.0 + dVar3 * 32840.0 + dVar4 * 14000.0 +
+               dVar5 * 4200.0) * dVar8;
+  outCoeffs[1] = (dVar15 * 105447.25316479325 + 50756.016864998375 + dVar2 * 78600.46564747565 +
+                  dVar3 * 46903.93586896519 + dVar4 * 21962.404239973363 + dVar5 * 7274.613391789284
+                 + dVar6 * 1212.435565298214) * dVar8;
   dVar11 = dVar15 * dVar15;
   dVar14 = dVar11 * dVar11;
   dVar7 = cos(dVar13 * 7.0);
-  param_2[2] = (dVar7 * 391.31189606246323 +
-               dVar15 * 12819.377715006294 + 4033.866631409621 + dVar2 * 35933.612398421625 +
-               dVar3 * 29728.523760859705 + dVar4 * 17217.72342674838 + dVar5 * 7434.926025186801 +
-               dVar6 * 2347.871376374779) * dVar8;
-  param_2[3] = ((((((-86399.65481412527 - dVar15 * 148585.39362938743) - dVar2 * 101067.70008266736)
-                  - dVar3 * 37887.15877444494) - dVar4 * 12487.946188224869) -
-                dVar5 * 3174.9015732775088) - dVar6 * 529.1502622129182) * dVar8;
-  param_2[4] = (((568.0 - dVar15 * 1024.0) + dVar11 * 480.0 + dVar14 * 1296.0) -
-               dVar14 * dVar11 * 2720.0) + dVar14 * dVar14 * 1400.0 + dVar10 * dVar10 * 384.0;
-  param_2[5] = dVar15 * 8192.0 - 8192.0;
-  param_2[6] = dVar2 * 3547.2400539010605 - 3547.2400539010605;
-  param_2[7] = dVar3 * 2289.7336089597848 - dVar15 * 2289.7336089597848;
-  param_2[8] = dVar4 * 1693.280839081338 - (dVar2 * 1354.6246712650704 + 338.6561678162676);
+  outCoeffs[2] = (dVar7 * 391.31189606246323 +
+                 dVar15 * 12819.377715006294 + 4033.866631409621 + dVar2 * 35933.612398421625 +
+                 dVar3 * 29728.523760859705 + dVar4 * 17217.72342674838 + dVar5 * 7434.926025186801
+                 + dVar6 * 2347.871376374779) * dVar8;
+  outCoeffs[3] = ((((((-86399.65481412527 - dVar15 * 148585.39362938743) -
+                     dVar2 * 101067.70008266736) - dVar3 * 37887.15877444494) -
+                   dVar4 * 12487.946188224869) - dVar5 * 3174.9015732775088) -
+                 dVar6 * 529.1502622129182) * dVar8;
+  outCoeffs[4] = (((568.0 - dVar15 * 1024.0) + dVar11 * 480.0 + dVar14 * 1296.0) -
+                 dVar14 * dVar11 * 2720.0) + dVar14 * dVar14 * 1400.0 + dVar10 * dVar10 * 384.0;
+  outCoeffs[5] = dVar15 * 8192.0 - 8192.0;
+  outCoeffs[6] = dVar2 * 3547.2400539010605 - 3547.2400539010605;
+  outCoeffs[7] = dVar3 * 2289.7336089597848 - dVar15 * 2289.7336089597848;
+  outCoeffs[8] = dVar4 * 1693.280839081338 - (dVar2 * 1354.6246712650704 + 338.6561678162676);
   dVar8 = cos(dVar13 * 8.0);
-  param_2[9] = dVar8 * 310.1794239084653 +
-               (27531.52566611538 - dVar15 * 29039.883893235976) + dVar2 * 950.0352640853566 +
-               dVar4 * 177.24538509055162 + dVar6 * 70.89815403622065;
+  outCoeffs[9] = dVar8 * 310.1794239084653 +
+                 (27531.52566611538 - dVar15 * 29039.883893235976) + dVar2 * 950.0352640853566 +
+                 dVar4 * 177.24538509055162 + dVar6 * 70.89815403622065;
   return;
 }
 
@@ -5752,8 +5682,7 @@ SH4VisToScaledCone::EvalMinimizerCoeffs(SH4VisToScaledCone *this,float param_1,d
 
 double __thiscall
 SH4VisToScaledCone::EvalMinimizer
-          (SH4VisToScaledCone *this,float param_1,float param_2,float param_3,float param_4,
-          int param_5)
+          (SH4VisToScaledCone *this,float zh0,float zh1,float zh2,float zh3,int dataPoint)
 
 {
   double *pdVar1;
@@ -5762,9 +5691,9 @@ SH4VisToScaledCone::EvalMinimizer
   double dVar4;
   
   pdVar1 = this->m_minimizerCoeffs;
-  lVar3 = (longlong)(param_5 * 10);
-  dVar2 = (double)param_2 * pdVar1[lVar3 + 1] + (double)param_1 * pdVar1[lVar3] +
-          (double)param_3 * pdVar1[lVar3 + 2] + (double)param_4 * pdVar1[lVar3 + 3];
+  lVar3 = (longlong)(dataPoint * 10);
+  dVar2 = (double)zh1 * pdVar1[lVar3 + 1] + (double)zh0 * pdVar1[lVar3] +
+          (double)zh2 * pdVar1[lVar3 + 2] + (double)zh3 * pdVar1[lVar3 + 3];
   dVar4 = 0.0;
   if ((pdVar1[lVar3 + 4] != 0.0) || (dVar2 != 0.0)) {
     dVar4 = -(dVar2 / pdVar1[lVar3 + 4]);
@@ -5777,8 +5706,7 @@ SH4VisToScaledCone::EvalMinimizer
 
 double __thiscall
 SH4VisToScaledCone::EvalScale
-          (SH4VisToScaledCone *this,float param_1,float param_2,float param_3,float param_4,
-          int param_5)
+          (SH4VisToScaledCone *this,float zh0,float zh1,float zh2,float zh3,int dataPoint)
 
 {
   double *pdVar1;
@@ -5787,9 +5715,9 @@ SH4VisToScaledCone::EvalScale
   double dVar4;
   
   pdVar1 = this->m_minimizerCoeffs;
-  lVar3 = (longlong)(param_5 * 10);
-  dVar2 = (double)param_1 * pdVar1[lVar3 + 5] + (double)param_2 * pdVar1[lVar3 + 6] +
-          (double)param_3 * pdVar1[lVar3 + 7] + (double)param_4 * pdVar1[lVar3 + 8];
+  lVar3 = (longlong)(dataPoint * 10);
+  dVar2 = (double)zh0 * pdVar1[lVar3 + 5] + (double)zh1 * pdVar1[lVar3 + 6] +
+          (double)zh2 * pdVar1[lVar3 + 7] + (double)zh3 * pdVar1[lVar3 + 8];
   dVar4 = 0.0;
   if ((pdVar1[lVar3 + 9] != 0.0) || (dVar2 != 0.0)) {
     dVar4 = -(dVar2 / pdVar1[lVar3 + 9]);
@@ -5805,8 +5733,8 @@ SH4VisToScaledCone::EvalScale
 
 void __thiscall
 SH4VisToScaledCone::Convert
-          (SH4VisToScaledCone *this,float *param_1,vec3_t *param_2,float *param_3,float *param_4,
-          float *param_5,float *param_6,float *param_7)
+          (SH4VisToScaledCone *this,float *visibilityData,vec3_t *normal,float *x,float *y,float *z,
+          float *angleCos,float *scale)
 
 {
   double *pdVar1;
@@ -5848,9 +5776,9 @@ SH4VisToScaledCone::Convert
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_298;
-  local_274 = param_1[2];
-  fVar16 = -param_1[3];
-  fVar18 = -param_1[1];
+  local_274 = visibilityData[2];
+  fVar16 = -visibilityData[3];
+  fVar18 = -visibilityData[1];
   fVar13 = SQRT(fVar18 * fVar18 + fVar16 * fVar16 + local_274 * local_274);
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar13),SUB6416(ZEXT464(0x80000000),0),2);
   auVar2 = vblendvps_avx(ZEXT416((uint)fVar13),SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -5859,9 +5787,9 @@ SH4VisToScaledCone::Convert
   fVar16 = fVar16 * fVar12;
   fVar18 = fVar18 * fVar12;
   if (fVar13 < 0.0001) {
-    local_274 = param_2->v[2];
-    fVar16 = param_2->v[0];
-    fVar18 = param_2->v[1];
+    local_274 = normal->v[2];
+    fVar16 = normal->v[0];
+    fVar18 = normal->v[1];
   }
   fVar12 = 0.0;
   if (ABS(fVar16) <= ABS(local_274)) {
@@ -5889,7 +5817,7 @@ SH4VisToScaledCone::Convert
   local_24c = fVar18;
   local_248 = local_274;
   BuildSHRotMat4(&local_268,local_228);
-  ApplySHRotation4(local_228,param_1,&local_268);
+  ApplySHRotation4(local_228,visibilityData,&local_268);
   pdVar1 = this->m_minimizerCoeffs;
   iVar9 = 0;
   dVar20 = (double)local_260;
@@ -5952,12 +5880,12 @@ LAB_14181a26f:
     if ((int)uVar8 <= (int)uVar7) break;
   }
 LAB_14181a2ed:
-  *param_3 = fVar16;
-  *param_4 = fVar18;
+  *x = fVar16;
+  *y = fVar18;
   lVar3 = (longlong)(int)(uVar6 * 10);
   auVar2 = vcvtdq2ps_avx(ZEXT416(uVar6));
   fVar16 = (auVar2._0_4_ / local_278) * 1.5707964;
-  *param_5 = local_274;
+  *z = local_274;
   pdVar1 = this->m_minimizerCoeffs;
   dVar17 = dVar19 * pdVar1[lVar3 + 5] + dVar20 * pdVar1[lVar3 + 6] + dVar21 * pdVar1[lVar3 + 7] +
            dVar22 * pdVar1[lVar3 + 8];
@@ -5965,10 +5893,10 @@ LAB_14181a2ed:
     dVar15 = -(dVar17 / pdVar1[lVar3 + 9]);
   }
   fVar18 = I_fclamp((float)dVar15,fVar12,1.0);
-  *param_7 = fVar18;
+  *scale = fVar18;
   fVar16 = cosf(fVar16);
   fVar16 = I_fclamp(fVar16,fVar12,1.0);
-  *param_6 = fVar16;
+  *angleCos = fVar16;
   return;
 }
 
@@ -5976,58 +5904,58 @@ LAB_14181a2ed:
 // 14181D480  GenerateAxisFromUpVector  (universal/com_math.cpp:3929)
 
 void __cdecl
-GenerateAxisFromUpVector(vec3_t *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *param_3)
+GenerateAxisFromUpVector(vec3_t *up,tmat33_t<vec3_t> *refAxis,tmat33_t<vec3_t> *outAxis)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
+  tmat33_t<vec3_t> *v1;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  tmat33_t<vec3_t> *ptVar5;
-  tmat33_t<vec3_t> *ptVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  undefined1 auVar3 [16];
+  tmat33_t<vec3_t> *v0;
+  tmat33_t<vec3_t> *cross;
+  float fVar4;
+  undefined1 auVar5 [16];
   
-  fVar2 = param_1->v[0];
-  ptVar1 = (tmat33_t<vec3_t> *)(param_3->m + 2);
-  *(float *)ptVar1 = fVar2;
-  fVar7 = param_1->v[1];
-  (param_3->_s_1).row2.v[1] = fVar7;
-  fVar3 = param_1->v[2];
-  (param_3->_s_1).row2.v[2] = fVar3;
-  if (0.999 <= ABS(fVar7 * (param_2->_s_1).row0.v[1] + fVar2 * *(float *)param_2 +
-                   fVar3 * (param_2->_s_1).row0.v[2])) {
-    Vec3Cross(param_2->m + 1,ptVar1->m,param_3->m);
-    fVar2 = *(float *)param_3;
-    auVar8 = ZEXT416((uint)SQRT(fVar2 * fVar2 +
-                                (param_3->_s_1).row0.v[1] * (param_3->_s_1).row0.v[1] +
-                                (param_3->_s_1).row0.v[2] * (param_3->_s_1).row0.v[2]));
-    auVar4 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-    fVar7 = 1.0 / auVar4._0_4_;
-    *(float *)param_3 = fVar2 * fVar7;
-    (param_3->_s_1).row0.v[1] = fVar7 * (param_3->_s_1).row0.v[1];
-    (param_3->_s_1).row0.v[2] = fVar7 * (param_3->_s_1).row0.v[2];
-    ptVar6 = (tmat33_t<vec3_t> *)(param_3->m + 1);
-    ptVar5 = ptVar1;
+  fVar1 = up->v[0];
+  v1 = (tmat33_t<vec3_t> *)(outAxis->m + 2);
+  *(float *)v1 = fVar1;
+  fVar4 = up->v[1];
+  (outAxis->_s_1).row2.v[1] = fVar4;
+  fVar2 = up->v[2];
+  (outAxis->_s_1).row2.v[2] = fVar2;
+  if (0.999 <= ABS(fVar4 * (refAxis->_s_1).row0.v[1] + fVar1 * *(float *)refAxis +
+                   fVar2 * (refAxis->_s_1).row0.v[2])) {
+    Vec3Cross(refAxis->m + 1,v1->m,outAxis->m);
+    fVar1 = *(float *)outAxis;
+    auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                (outAxis->_s_1).row0.v[1] * (outAxis->_s_1).row0.v[1] +
+                                (outAxis->_s_1).row0.v[2] * (outAxis->_s_1).row0.v[2]));
+    auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar4 = 1.0 / auVar3._0_4_;
+    *(float *)outAxis = fVar1 * fVar4;
+    (outAxis->_s_1).row0.v[1] = fVar4 * (outAxis->_s_1).row0.v[1];
+    (outAxis->_s_1).row0.v[2] = fVar4 * (outAxis->_s_1).row0.v[2];
+    cross = (tmat33_t<vec3_t> *)(outAxis->m + 1);
+    v0 = v1;
   }
   else {
-    Vec3Cross(ptVar1->m,param_2->m,param_3->m + 1);
-    fVar2 = param_3->m[1].v[0];
-    auVar8 = ZEXT416((uint)SQRT(fVar2 * fVar2 +
-                                (param_3->_s_1).row1.v[1] * (param_3->_s_1).row1.v[1] +
-                                (param_3->_s_1).row1.v[2] * (param_3->_s_1).row1.v[2]));
-    auVar4 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar4 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar4);
-    fVar7 = 1.0 / auVar4._0_4_;
-    param_3->m[1].v[0] = fVar2 * fVar7;
-    (param_3->_s_1).row1.v[1] = fVar7 * (param_3->_s_1).row1.v[1];
-    (param_3->_s_1).row1.v[2] = fVar7 * (param_3->_s_1).row1.v[2];
-    ptVar5 = (tmat33_t<vec3_t> *)(param_3->m + 1);
-    ptVar6 = param_3;
-    param_3 = ptVar1;
+    Vec3Cross(v1->m,refAxis->m,outAxis->m + 1);
+    fVar1 = outAxis->m[1].v[0];
+    auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                (outAxis->_s_1).row1.v[1] * (outAxis->_s_1).row1.v[1] +
+                                (outAxis->_s_1).row1.v[2] * (outAxis->_s_1).row1.v[2]));
+    auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar4 = 1.0 / auVar3._0_4_;
+    outAxis->m[1].v[0] = fVar1 * fVar4;
+    (outAxis->_s_1).row1.v[1] = fVar4 * (outAxis->_s_1).row1.v[1];
+    (outAxis->_s_1).row1.v[2] = fVar4 * (outAxis->_s_1).row1.v[2];
+    v0 = (tmat33_t<vec3_t> *)(outAxis->m + 1);
+    cross = outAxis;
+    outAxis = v1;
   }
-  Vec3Cross(ptVar5->m,param_3->m,ptVar6->m);
+  Vec3Cross(v0->m,outAxis->m,cross->m);
   return;
 }
 
@@ -6035,65 +5963,65 @@ GenerateAxisFromUpVector(vec3_t *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3
 // 14181D2C0  GenerateAxisFromForwardVector  (universal/com_math.cpp:3948)
 
 void __cdecl
-GenerateAxisFromForwardVector(vec3_t *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *param_3)
+GenerateAxisFromForwardVector(vec3_t *forward,tmat33_t<vec3_t> *refAxis,tmat33_t<vec3_t> *outAxis)
 
 {
   float fVar1;
   float fVar2;
   undefined1 auVar3 [16];
-  tmat33_t<vec3_t> *ptVar4;
-  tmat33_t<vec3_t> *ptVar5;
-  tmat33_t<vec3_t> *ptVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  tmat33_t<vec3_t> *v1;
+  tmat33_t<vec3_t> *cross;
+  tmat33_t<vec3_t> *cross_00;
+  float fVar4;
+  undefined1 auVar5 [16];
   
-  fVar1 = param_1->v[0];
-  *(float *)param_3 = fVar1;
-  fVar7 = param_1->v[1];
-  (param_3->_s_1).row0.v[1] = fVar7;
-  fVar2 = param_1->v[2];
-  (param_3->_s_1).row0.v[2] = fVar2;
-  ptVar6 = (tmat33_t<vec3_t> *)(param_3->m + 1);
-  if (0.999 <= ABS(fVar7 * (param_2->_s_1).row2.v[1] + fVar1 * param_2->m[2].v[0] +
-                   fVar2 * (param_2->_s_1).row2.v[2])) {
-    ptVar5 = (tmat33_t<vec3_t> *)(param_3->m + 2);
-    Vec3Cross(param_3->m,param_2->m + 1,ptVar5->m);
-    fVar1 = *(float *)ptVar5;
-    auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
-                                (param_3->_s_1).row2.v[1] * (param_3->_s_1).row2.v[1] +
-                                (param_3->_s_1).row2.v[2] * (param_3->_s_1).row2.v[2]));
-    auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    fVar7 = 1.0 / auVar3._0_4_;
-    *(float *)ptVar5 = fVar1 * fVar7;
-    (param_3->_s_1).row2.v[1] = fVar7 * (param_3->_s_1).row2.v[1];
-    (param_3->_s_1).row2.v[2] = fVar7 * (param_3->_s_1).row2.v[2];
-    ptVar4 = param_3;
+  fVar1 = forward->v[0];
+  *(float *)outAxis = fVar1;
+  fVar4 = forward->v[1];
+  (outAxis->_s_1).row0.v[1] = fVar4;
+  fVar2 = forward->v[2];
+  (outAxis->_s_1).row0.v[2] = fVar2;
+  cross_00 = (tmat33_t<vec3_t> *)(outAxis->m + 1);
+  if (0.999 <= ABS(fVar4 * (refAxis->_s_1).row2.v[1] + fVar1 * refAxis->m[2].v[0] +
+                   fVar2 * (refAxis->_s_1).row2.v[2])) {
+    cross = (tmat33_t<vec3_t> *)(outAxis->m + 2);
+    Vec3Cross(outAxis->m,refAxis->m + 1,cross->m);
+    fVar1 = *(float *)cross;
+    auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                (outAxis->_s_1).row2.v[1] * (outAxis->_s_1).row2.v[1] +
+                                (outAxis->_s_1).row2.v[2] * (outAxis->_s_1).row2.v[2]));
+    auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar4 = 1.0 / auVar3._0_4_;
+    *(float *)cross = fVar1 * fVar4;
+    (outAxis->_s_1).row2.v[1] = fVar4 * (outAxis->_s_1).row2.v[1];
+    (outAxis->_s_1).row2.v[2] = fVar4 * (outAxis->_s_1).row2.v[2];
+    v1 = outAxis;
   }
   else {
-    Vec3Cross(param_2->m + 2,param_3->m,ptVar6->m);
-    fVar1 = *(float *)ptVar6;
-    auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
-                                (param_3->_s_1).row1.v[1] * (param_3->_s_1).row1.v[1] +
-                                (param_3->_s_1).row1.v[2] * (param_3->_s_1).row1.v[2]));
-    auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    fVar7 = 1.0 / auVar3._0_4_;
-    *(float *)ptVar6 = fVar1 * fVar7;
-    (param_3->_s_1).row1.v[1] = fVar7 * (param_3->_s_1).row1.v[1];
-    (param_3->_s_1).row1.v[2] = fVar7 * (param_3->_s_1).row1.v[2];
-    ptVar4 = ptVar6;
-    ptVar5 = param_3;
-    ptVar6 = (tmat33_t<vec3_t> *)(param_3->m + 2);
+    Vec3Cross(refAxis->m + 2,outAxis->m,cross_00->m);
+    fVar1 = *(float *)cross_00;
+    auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                (outAxis->_s_1).row1.v[1] * (outAxis->_s_1).row1.v[1] +
+                                (outAxis->_s_1).row1.v[2] * (outAxis->_s_1).row1.v[2]));
+    auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar4 = 1.0 / auVar3._0_4_;
+    *(float *)cross_00 = fVar1 * fVar4;
+    (outAxis->_s_1).row1.v[1] = fVar4 * (outAxis->_s_1).row1.v[1];
+    (outAxis->_s_1).row1.v[2] = fVar4 * (outAxis->_s_1).row1.v[2];
+    v1 = cross_00;
+    cross = outAxis;
+    cross_00 = (tmat33_t<vec3_t> *)(outAxis->m + 2);
   }
-  Vec3Cross(ptVar5->m,ptVar4->m,ptVar6->m);
+  Vec3Cross(cross->m,v1->m,cross_00->m);
   return;
 }
 
 
 // 1418165F0  ApplyLinearMap  (universal/com_math.cpp:3967)
 
-float __cdecl ApplyLinearMap(float param_1,float param_2,float param_3)
+float __cdecl ApplyLinearMap(float value,float min,float max)
 
 {
   undefined1 auVar1 [16];
@@ -6105,24 +6033,24 @@ float __cdecl ApplyLinearMap(float param_1,float param_2,float param_3)
   undefined1 auVar5 [64];
   
   auVar5._4_60_ = in_register_00001244;
-  auVar5._0_4_ = param_2;
+  auVar5._0_4_ = min;
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
-  if (ABS(param_3 - param_2) < 0.001) {
+  auVar3._0_4_ = value;
+  if (ABS(max - min) < 0.001) {
     auVar1 = vcmpss_avx(auVar3._0_16_,auVar5._0_16_,1);
     auVar4._0_12_ = ZEXT412(0);
     auVar4._12_4_ = 0;
     auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar4,auVar1);
     return auVar1._0_4_;
   }
-  fVar2 = I_fclamp((param_1 - param_2) / (param_3 - param_2),0.0,1.0);
+  fVar2 = I_fclamp((value - min) / (max - min),0.0,1.0);
   return fVar2;
 }
 
 
 // 141827AA0  TriDiagReduce  (universal/com_math.cpp:3993)
 
-void __cdecl TriDiagReduce(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl TriDiagReduce(tmat33_t<vec3_t> *V,vec3_t *d,vec3_t *e)
 
 {
   float fVar1;
@@ -6157,8 +6085,8 @@ void __cdecl TriDiagReduce(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *par
   longlong local_f8;
   
   uVar3 = 0;
-  pvVar13 = &(param_1->_s_1).row2;
-  pvVar17 = param_2;
+  pvVar13 = &(V->_s_1).row2;
+  pvVar17 = d;
   do {
     if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -6174,7 +6102,7 @@ void __cdecl TriDiagReduce(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *par
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    pvVar17->v[0] = *(float *)(((longlong)pvVar13 - (longlong)param_2) + (longlong)pvVar17);
+    pvVar17->v[0] = *(float *)(((longlong)pvVar13 - (longlong)d) + (longlong)pvVar17);
     pvVar17 = (vec3_t *)(pvVar17->v + 1);
     uVar3 = uVar3 + 1;
   } while ((int)uVar3 < 3);
@@ -6205,10 +6133,10 @@ LAB_1418287eb:
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
       uVar4 = 0;
-      param_3->v[local_118] = param_2->v[local_118 + -1];
+      e->v[local_118] = d->v[local_118 + -1];
       if (0 < (int)uVar3) {
-        puVar11 = (undefined4 *)((longlong)param_1 + local_118 * 4);
-        pvVar17 = param_2;
+        puVar11 = (undefined4 *)((longlong)V + local_118 * 4);
+        pvVar17 = d;
         do {
           if (2 < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -6232,8 +6160,7 @@ LAB_1418287eb:
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
           pvVar17->v[0] =
-               *(float *)((longlong)pvVar17 +
-                         (longlong)param_1 + ((local_118 + -1) * 0xc - (longlong)param_2));
+               *(float *)((longlong)pvVar17 + (longlong)V + ((local_118 + -1) * 0xc - (longlong)d));
           if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
@@ -6248,8 +6175,7 @@ LAB_1418287eb:
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(undefined4 *)
-           ((longlong)param_1 + (local_118 * 0xc - (longlong)param_2) + (longlong)pvVar17) = 0;
+          *(undefined4 *)((longlong)V + (local_118 * 0xc - (longlong)d) + (longlong)pvVar17) = 0;
           if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
@@ -6280,7 +6206,7 @@ LAB_1418287eb:
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        pfVar10 = param_2->v + lVar14;
+        pfVar10 = d->v + lVar14;
         lVar14 = lVar14 + 1;
         uVar4 = uVar4 + 1;
         fVar1 = auVar22._0_4_ + ABS(*pfVar10);
@@ -6297,7 +6223,7 @@ LAB_1418287eb:
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        param_2->v[lVar14] = (1.0 / fVar1) * param_2->v[lVar14];
+        d->v[lVar14] = (1.0 / fVar1) * d->v[lVar14];
         if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -6305,7 +6231,7 @@ LAB_1418287eb:
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        pfVar10 = param_2->v + lVar14;
+        pfVar10 = d->v + lVar14;
         lVar14 = lVar14 + 1;
         uVar4 = uVar4 + 1;
         fVar23 = auVar24._0_4_ + *pfVar10 * *pfVar10;
@@ -6320,7 +6246,7 @@ LAB_1418287eb:
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      fVar21 = param_2->v[lVar14];
+      fVar21 = d->v[lVar14];
       auVar2 = vcmpss_avx(auVar25,ZEXT416((uint)fVar21),1);
       auVar2 = vblendvps_avx(ZEXT416((uint)SQRT(fVar23)),ZEXT416((uint)-SQRT(fVar23)),auVar2);
       fVar20 = auVar2._0_4_;
@@ -6331,7 +6257,7 @@ LAB_1418287eb:
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      param_3->v[local_118] = fVar20 * fVar1;
+      e->v[local_118] = fVar20 * fVar1;
       fVar23 = fVar23 - fVar20 * fVar21;
       if (2 < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -6340,7 +6266,7 @@ LAB_1418287eb:
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      param_2->v[lVar14] = fVar21 - fVar20;
+      d->v[lVar14] = fVar21 - fVar20;
       uVar5 = 0;
       lVar15 = 0;
       do {
@@ -6351,14 +6277,14 @@ LAB_1418287eb:
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        param_3->v[lVar15] = 0.0;
+        e->v[lVar15] = 0.0;
         uVar5 = uVar5 + 1;
         lVar15 = lVar15 + 1;
       } while (lVar15 < local_118);
       if (0 < (int)uVar3) {
         lVar15 = 0xc;
-        ptVar8 = param_1;
-        pvVar17 = param_3;
+        ptVar8 = V;
+        pvVar17 = e;
         uVar5 = 0;
         do {
           if (2 < uVar5) {
@@ -6368,7 +6294,7 @@ LAB_1418287eb:
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          pfVar10 = (float *)((longlong)pvVar17 + ((longlong)param_2 - (longlong)param_3));
+          pfVar10 = (float *)((longlong)pvVar17 + ((longlong)d - (longlong)e));
           fVar1 = *pfVar10;
           if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -6384,7 +6310,7 @@ LAB_1418287eb:
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)param_1 + lVar15 + local_118 * 4 + -0xc) = fVar1;
+          *(float *)((longlong)V + lVar15 + local_118 * 4 + -0xc) = fVar1;
           if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
@@ -6395,9 +6321,8 @@ LAB_1418287eb:
           fVar21 = fVar1 * *(float *)ptVar8 + pvVar17->v[0];
           uVar7 = uVar5 + 1;
           if ((int)uVar7 <= (int)uVar4) {
-            pfVar10 = (float *)((longlong)pfVar10 + (longlong)param_3 + (4 - (longlong)param_2));
-            pfVar16 = (float *)((longlong)pvVar17 + (lVar15 - (longlong)param_3) + (longlong)param_1
-                               );
+            pfVar10 = (float *)((longlong)pfVar10 + (longlong)e + (4 - (longlong)d));
+            pfVar16 = (float *)((longlong)pvVar17 + (lVar15 - (longlong)e) + (longlong)V);
             uVar6 = uVar7;
             do {
               if (2 < uVar6) {
@@ -6421,8 +6346,8 @@ LAB_1418287eb:
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              fVar21 = fVar21 + *(float *)(((longlong)param_2 - (longlong)param_3) +
-                                          (longlong)pfVar10) * *pfVar16;
+              fVar21 = fVar21 + *(float *)(((longlong)d - (longlong)e) + (longlong)pfVar10) *
+                                *pfVar16;
               if (2 < uVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
@@ -6465,10 +6390,10 @@ LAB_1418287eb:
         } while ((int)uVar7 < (int)uVar3);
       }
       uVar5 = 0;
-      lVar19 = (longlong)param_2 - (longlong)param_3;
+      lVar19 = (longlong)d - (longlong)e;
       auVar22 = ZEXT1664(auVar25);
       lVar15 = local_118;
-      pvVar17 = param_3;
+      pvVar17 = e;
       do {
         if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -6495,7 +6420,7 @@ LAB_1418287eb:
       } while (lVar15 != 0);
       uVar5 = 0;
       lVar15 = local_118;
-      pvVar17 = param_3;
+      pvVar17 = e;
       do {
         if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -6520,7 +6445,7 @@ LAB_1418287eb:
       uVar5 = 0;
       if (0 < (int)uVar3) {
         local_108 = 0;
-        pvVar17 = param_3;
+        pvVar17 = e;
         do {
           if (2 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -6539,8 +6464,7 @@ LAB_1418287eb:
           }
           fVar21 = pvVar17->v[0];
           if ((int)uVar5 <= (int)uVar4) {
-            pfVar10 = (float *)((longlong)pvVar17 + (local_108 - (longlong)param_3) +
-                               (longlong)param_1);
+            pfVar10 = (float *)((longlong)pvVar17 + (local_108 - (longlong)e) + (longlong)V);
             pvVar9 = pvVar17;
             uVar7 = uVar5;
             do {
@@ -6594,8 +6518,7 @@ LAB_1418287eb:
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
           *(undefined4 *)(lVar19 + (longlong)pvVar17) =
-               *(undefined4 *)
-                ((longlong)param_1 + (lVar14 * 0xc - (longlong)param_3) + (longlong)pvVar17);
+               *(undefined4 *)((longlong)V + (lVar14 * 0xc - (longlong)e) + (longlong)pvVar17);
           if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
@@ -6611,8 +6534,7 @@ LAB_1418287eb:
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
           local_108 = local_108 + 0xc;
-          *(undefined4 *)
-           ((longlong)pvVar17 + (longlong)param_1 + (local_118 * 0xc - (longlong)param_3)) = 0;
+          *(undefined4 *)((longlong)pvVar17 + (longlong)V + (local_118 * 0xc - (longlong)e)) = 0;
           pvVar17 = (vec3_t *)(pvVar17->v + 1);
           uVar5 = uVar5 + 1;
         } while ((int)uVar5 < (int)uVar3);
@@ -6626,14 +6548,14 @@ LAB_1418287eb:
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_2->v[local_118] = fVar23;
+    d->v[local_118] = fVar23;
     local_118 = local_118 + -1;
     uVar3 = uVar4;
     if ((int)uVar4 < 1) {
       local_res20 = 0;
       local_100 = 0;
-      ptVar18 = param_1;
-      ptVar8 = param_1;
+      ptVar18 = V;
+      ptVar8 = V;
       do {
         pfVar10 = &(ptVar8->_s_1).row0._s_1.y;
         if (2 < local_res20) {
@@ -6667,7 +6589,7 @@ LAB_1418287eb:
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        fVar23 = *(float *)(((longlong)param_2 - (longlong)param_1) + (longlong)pfVar10);
+        fVar23 = *(float *)(((longlong)d - (longlong)V) + (longlong)pfVar10);
         if (fVar23 != 0.0) {
           uVar4 = 0;
           lVar14 = 0;
@@ -6698,15 +6620,15 @@ LAB_1418287eb:
               }
               uVar4 = uVar4 + 1;
               pfVar16 = pfVar16 + 3;
-              param_2->v[lVar14] = (1.0 / fVar23) * fVar1;
+              d->v[lVar14] = (1.0 / fVar23) * fVar1;
               lVar14 = lVar14 + 1;
             } while (lVar14 <= local_100);
           }
           uVar4 = 0;
           if (-1 < local_100) {
-            lVar14 = (longlong)pfVar10 - (longlong)param_1;
+            lVar14 = (longlong)pfVar10 - (longlong)V;
             local_f8 = local_100 + 1;
-            ptVar8 = param_1;
+            ptVar8 = V;
             do {
               lVar15 = local_100 + 1;
               uVar5 = 0;
@@ -6767,7 +6689,7 @@ LAB_1418287eb:
                                      "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                      ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
                 }
-                *(float *)ptVar12 = *(float *)ptVar12 - fVar23 * param_2->v[lVar15];
+                *(float *)ptVar12 = *(float *)ptVar12 - fVar23 * d->v[lVar15];
                 ptVar12 = (tmat33_t<vec3_t> *)(ptVar12->m + 1);
                 uVar5 = uVar5 + 1;
                 lVar15 = lVar15 + 1;
@@ -6810,7 +6732,7 @@ LAB_1418287eb:
         ptVar8 = (tmat33_t<vec3_t> *)pfVar10;
       } while ((int)local_res20 < 2);
       uVar3 = 0;
-      lVar14 = (longlong)param_2 - (longlong)pvVar13;
+      lVar14 = (longlong)d - (longlong)pvVar13;
       do {
         if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -6838,8 +6760,8 @@ LAB_1418287eb:
         uVar3 = uVar3 + 1;
         pvVar13 = (vec3_t *)((longlong)pvVar13 + 4);
       } while ((int)uVar3 < 3);
-      (param_1->_s_1).row2.v[2] = 1.0;
-      param_3->v[0] = 0.0;
+      (V->_s_1).row2.v[2] = 1.0;
+      e->v[0] = 0.0;
       return;
     }
   } while( true );
@@ -6848,7 +6770,7 @@ LAB_1418287eb:
 
 // 1418263A0  TriDiagQL  (universal/com_math.cpp:4133)
 
-void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl TriDiagQL(tmat33_t<vec3_t> *V,vec3_t *d,vec3_t *e)
 
 {
   uint uVar1;
@@ -6886,7 +6808,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
   longlong local_120;
   
   uVar9 = 1;
-  pvVar17 = param_3;
+  pvVar17 = e;
   do {
     if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -6907,7 +6829,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
     pvVar17 = (vec3_t *)(pvVar17->v + 1);
   } while ((int)uVar9 < 3);
   local_144 = 0;
-  param_3->v[2] = 0.0;
+  e->v[2] = 0.0;
   bVar20 = true;
   auVar30 = ZEXT1264(ZEXT812(0));
   fVar23 = 0.0;
@@ -6928,8 +6850,8 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    auVar29 = vmaxss_avx(ZEXT416((uint)(ABS(param_3->v[local_128]) + ABS(param_2->v[local_128]))),
-                         auVar25._0_16_);
+    auVar29 = vmaxss_avx(ZEXT416((uint)(ABS(e->v[local_128]) + ABS(d->v[local_128]))),auVar25._0_16_
+                        );
     auVar25 = ZEXT1664(auVar29);
     fVar24 = auVar29._0_4_;
     if ((int)local_144 < 3) {
@@ -6943,7 +6865,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        if (ABS(param_3->v[lVar19]) <= fVar24 * 9.536743e-07) break;
+        if (ABS(e->v[lVar19]) <= fVar24 * 9.536743e-07) break;
         uVar9 = uVar9 + 1;
         lVar19 = lVar19 + 1;
       } while ((int)uVar9 < 3);
@@ -6958,7 +6880,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar22 = param_2->v[local_128];
+          fVar22 = d->v[local_128];
           if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -6973,8 +6895,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar7 = (*(float *)((longlong)param_2 + local_128 * 4 + 4) - fVar22) *
-                  (0.5 / param_3->v[local_128]);
+          fVar7 = (*(float *)((longlong)d + local_128 * 4 + 4) - fVar22) * (0.5 / e->v[local_128]);
           fVar21 = SQRT(fVar7 * fVar7 + 1.0);
           auVar6 = vcmpss_avx(ZEXT416((uint)fVar7),auVar29,1);
           auVar6 = vblendvps_avx(ZEXT416((uint)fVar21),ZEXT416((uint)-fVar21),auVar6);
@@ -6993,7 +6914,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          param_2->v[local_128] = param_3->v[local_128] / fVar7;
+          d->v[local_128] = e->v[local_128] / fVar7;
           if (2 < local_144) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7008,7 +6929,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          *(float *)((longlong)param_2 + local_128 * 4 + 4) = fVar7 * param_3->v[local_128];
+          *(float *)((longlong)d + local_128 * 4 + 4) = fVar7 * e->v[local_128];
           if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7016,7 +6937,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar7 = *(float *)((longlong)param_2 + local_128 * 4 + 4);
+          fVar7 = *(float *)((longlong)d + local_128 * 4 + 4);
           if (2 < local_144) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7024,10 +6945,10 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar22 = fVar22 - param_2->v[local_128];
+          fVar22 = fVar22 - d->v[local_128];
           uVar10 = local_144 + 2;
           if ((int)uVar10 < 3) {
-            pfVar13 = (float *)((longlong)param_2 + local_128 * 4 + 8);
+            pfVar13 = (float *)((longlong)d + local_128 * 4 + 8);
             do {
               if (2 < uVar10) {
                     /* WARNING: Subroutine does not return */
@@ -7049,7 +6970,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar22 = param_2->v[lVar19];
+          fVar22 = d->v[lVar19];
           fVar27 = 1.0;
           fVar21 = 1.0;
           if (2 < uVar1) {
@@ -7061,10 +6982,10 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
           }
           auVar25 = ZEXT1664(auVar29);
           fVar28 = 0.0;
-          fVar3 = *(float *)((longlong)param_3 + local_128 * 4 + 4);
+          fVar3 = *(float *)((longlong)e + local_128 * 4 + 4);
           if (local_128 <= lVar19 + -1) {
-            pfVar13 = param_3->v + lVar19 + -1;
-            lVar16 = (longlong)param_2 - (longlong)param_3;
+            pfVar13 = e->v + lVar19 + -1;
+            lVar16 = (longlong)d - (longlong)e;
             local_120 = lVar19 - local_128;
             uVar10 = uVar9;
             uVar12 = uVar9;
@@ -7099,8 +7020,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
               pfVar2 = (float *)(lVar16 + 4 + (longlong)pfVar13);
-              *(float *)((longlong)pfVar2 + ((longlong)param_3 - (longlong)param_2)) =
-                   auVar25._0_4_ * fVar21;
+              *(float *)((longlong)pfVar2 + ((longlong)e - (longlong)d)) = auVar25._0_4_ * fVar21;
               if (2 < uVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
@@ -7134,7 +7054,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              pfVar14 = (float *)(((longlong)param_1 - (longlong)param_3) + (longlong)pfVar13);
+              pfVar14 = (float *)(((longlong)V - (longlong)e) + (longlong)pfVar13);
               *pfVar2 = (fVar28 * *(float *)(lVar16 + (longlong)pfVar13) + fVar21 * fVar26 * fVar4)
                         * fVar28 + fVar8;
               uVar11 = 0;
@@ -7229,7 +7149,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          fVar22 = -((auVar29._0_4_ * fVar28 * fVar27 * fVar3 * param_3->v[local_128]) / fVar7);
+          fVar22 = -((auVar29._0_4_ * fVar28 * fVar27 * fVar3 * e->v[local_128]) / fVar7);
           if (2 < local_144) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7237,7 +7157,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          param_3->v[local_128] = fVar28 * fVar22;
+          e->v[local_128] = fVar28 * fVar22;
           if (2 < local_144) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7245,7 +7165,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          param_2->v[local_128] = fVar21 * fVar22;
+          d->v[local_128] = fVar21 * fVar22;
           if (2 < local_144) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7255,7 +7175,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
           }
           auVar25 = ZEXT464((uint)fVar24);
           auVar30 = ZEXT1264(ZEXT812(0));
-        } while (fVar24 * 9.536743e-07 < ABS(param_3->v[local_128]));
+        } while (fVar24 * 9.536743e-07 < ABS(e->v[local_128]));
       }
     }
     if (2 < local_144) {
@@ -7272,7 +7192,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    param_2->v[local_128] = fVar23 + param_2->v[local_128];
+    d->v[local_128] = fVar23 + d->v[local_128];
     if (2 < local_144) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7281,11 +7201,11 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
     local_144 = local_144 + 1;
-    param_3->v[local_128] = 0.0;
+    e->v[local_128] = 0.0;
     local_128 = local_128 + 1;
     bVar20 = local_144 < 3;
     if (2 < (int)local_144) {
-      pvVar17 = param_2;
+      pvVar17 = d;
       lVar19 = 0;
       uVar9 = 0;
       do {
@@ -7311,7 +7231,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            if (param_2->v[lVar16] < fVar23) {
+            if (d->v[lVar16] < fVar23) {
               if (2 < uVar10) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",
@@ -7319,7 +7239,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                    "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                    ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
               }
-              fVar23 = param_2->v[lVar16];
+              fVar23 = d->v[lVar16];
               lVar19 = lVar16;
               uVar12 = uVar10;
             }
@@ -7341,7 +7261,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                  "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
-            param_2->v[lVar19] = pvVar17->v[0];
+            d->v[lVar19] = pvVar17->v[0];
             if (2 < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -7350,8 +7270,8 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
             uVar10 = 0;
-            puVar15 = (undefined4 *)((longlong)param_1 + lVar19 * 4);
-            lVar19 = (longlong)pvVar17 + (lVar19 * -4 - (longlong)param_2);
+            puVar15 = (undefined4 *)((longlong)V + lVar19 * 4);
+            lVar19 = (longlong)pvVar17 + (lVar19 * -4 - (longlong)d);
             pvVar17->v[0] = fVar23;
             do {
               if (2 < uVar10) {
@@ -7435,7 +7355,7 @@ void __cdecl TriDiagQL(tmat33_t<vec3_t> *param_1,vec3_t *param_2,vec3_t *param_3
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl EigenDecomposition(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3)
+void __cdecl EigenDecomposition(tmat33_t<vec3_t> *A,tmat33_t<vec3_t> *V,vec3_t *d)
 
 {
   undefined8 uVar1;
@@ -7446,34 +7366,34 @@ void __cdecl EigenDecomposition(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->_s_1).row0 + 8);
-  uVar2 = *(undefined8 *)((longlong)&(param_1->_s_1).row1 + 4);
-  uVar3 = *(undefined8 *)(param_1->m + 2);
-  *(undefined8 *)param_2 = *(undefined8 *)param_1;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row0 + 8) = uVar1;
-  *(undefined8 *)((longlong)&(param_2->_s_1).row1 + 4) = uVar2;
-  *(undefined8 *)(param_2->m + 2) = uVar3;
-  (param_2->_s_1).row2.v[2] = (param_1->_s_1).row2.v[2];
-  TriDiagReduce(param_2,param_3,&local_28);
-  TriDiagQL(param_2,param_3,&local_28);
+  uVar1 = *(undefined8 *)((longlong)&(A->_s_1).row0 + 8);
+  uVar2 = *(undefined8 *)((longlong)&(A->_s_1).row1 + 4);
+  uVar3 = *(undefined8 *)(A->m + 2);
+  *(undefined8 *)V = *(undefined8 *)A;
+  *(undefined8 *)((longlong)&(V->_s_1).row0 + 8) = uVar1;
+  *(undefined8 *)((longlong)&(V->_s_1).row1 + 4) = uVar2;
+  *(undefined8 *)(V->m + 2) = uVar3;
+  (V->_s_1).row2.v[2] = (A->_s_1).row2.v[2];
+  TriDiagReduce(V,d,&local_28);
+  TriDiagQL(V,d,&local_28);
   return;
 }
 
 
 // 1418224C0  ModuloWrapD  (universal/com_math.cpp:4274)
 
-double __cdecl ModuloWrapD(double param_1,double param_2)
+double __cdecl ModuloWrapD(double val,double divisor)
 
 {
   double dVar1;
   
-  if (param_2 <= 0.0) {
+  if (divisor <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x10b3,
                        ASSERT_TYPE_ASSERT,"(divisor > 0.0)","%s");
   }
-  dVar1 = fmod(param_1,param_2);
-  dVar1 = fmod(dVar1 + param_2,param_2);
+  dVar1 = fmod(val,divisor);
+  dVar1 = fmod(dVar1 + divisor,divisor);
   return dVar1;
 }
 
@@ -7483,7 +7403,7 @@ double __cdecl ModuloWrapD(double param_1,double param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SlerpAngles(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4)
+void __cdecl SlerpAngles(vec3_t *start,vec3_t *end,float fraction,vec3_t *outAngles)
 
 {
   undefined1 auStack_88 [32];
@@ -7493,10 +7413,10 @@ void __cdecl SlerpAngles(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *p
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_88;
-  AnglesToQuat(param_1,&local_58);
-  AnglesToQuat(param_2,&local_68);
-  QuatSlerp(&local_58,&local_68,param_3,&local_48);
-  UnitQuatToAngles(&local_48,param_4);
+  AnglesToQuat(start,&local_58);
+  AnglesToQuat(end,&local_68);
+  QuatSlerp(&local_58,&local_68,fraction,&local_48);
+  UnitQuatToAngles(&local_48,outAngles);
   return;
 }
 
@@ -7506,7 +7426,7 @@ void __cdecl SlerpAngles(vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl AddAnglesAsQuatMultiply(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl AddAnglesAsQuatMultiply(vec3_t *a0,vec3_t *a1,vec3_t *outAngles)
 
 {
   undefined1 auVar1 [16];
@@ -7519,35 +7439,35 @@ void __cdecl AddAnglesAsQuatMultiply(vec3_t *param_1,vec3_t *param_2,vec3_t *par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_78;
-  AnglesToQuat(param_1,&local_48);
-  AnglesToQuat(param_2,&local_58);
+  AnglesToQuat(a0,&local_48);
+  AnglesToQuat(a1,&local_58);
   QuatMultiply(&local_48,&local_58,&local_38);
-  UnitQuatToAngles(&local_38,param_3);
+  UnitQuatToAngles(&local_38,outAngles);
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(param_3->v[0] * 0.0027777778 + 0.5)),1);
-  auVar2 = vroundss_avx(auVar3,ZEXT416((uint)(param_3->v[1] * 0.0027777778 + 0.5)),1);
-  param_3->v[0] = (param_3->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
-  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(param_3->v[2] * 0.0027777778 + 0.5)),1);
-  param_3->v[1] = (param_3->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
-  param_3->v[2] = (param_3->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
+  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(outAngles->v[0] * 0.0027777778 + 0.5)),1);
+  auVar2 = vroundss_avx(auVar3,ZEXT416((uint)(outAngles->v[1] * 0.0027777778 + 0.5)),1);
+  outAngles->v[0] = (outAngles->v[0] * 0.0027777778 - auVar1._0_4_) * 360.0;
+  auVar1 = vroundss_avx(auVar3,ZEXT416((uint)(outAngles->v[2] * 0.0027777778 + 0.5)),1);
+  outAngles->v[1] = (outAngles->v[1] * 0.0027777778 - auVar2._0_4_) * 360.0;
+  outAngles->v[2] = (outAngles->v[2] * 0.0027777778 - auVar1._0_4_) * 360.0;
   return;
 }
 
 
 // 14181E790  Init  (universal/com_math.cpp:4312)
 
-void __thiscall BarycentricTriangle::Init(BarycentricTriangle *this,vec2_t *param_1)
+void __thiscall BarycentricTriangle::Init(BarycentricTriangle *this,vec2_t *cartesianVertices)
 
 {
-  this->m_cartesianVerts[0].v[0] = param_1->v[0];
-  this->m_cartesianVerts[0].v[1] = param_1->v[1];
-  this->m_cartesianVerts[1].v[0] = param_1[1].v[0];
-  *(undefined4 *)((longlong)this->m_cartesianVerts + 0xc) = *(undefined4 *)((longlong)param_1 + 0xc)
-  ;
-  this->m_cartesianVerts[2].v[0] = param_1[2].v[0];
+  this->m_cartesianVerts[0].v[0] = cartesianVertices->v[0];
+  this->m_cartesianVerts[0].v[1] = cartesianVertices->v[1];
+  this->m_cartesianVerts[1].v[0] = cartesianVertices[1].v[0];
+  *(undefined4 *)((longlong)this->m_cartesianVerts + 0xc) =
+       *(undefined4 *)((longlong)cartesianVertices + 0xc);
+  this->m_cartesianVerts[2].v[0] = cartesianVertices[2].v[0];
   *(undefined4 *)((longlong)this->m_cartesianVerts + 0x14) =
-       *(undefined4 *)((longlong)param_1 + 0x14);
+       *(undefined4 *)((longlong)cartesianVertices + 0x14);
   this->m_inited = true;
   return;
 }
@@ -7557,7 +7477,7 @@ void __thiscall BarycentricTriangle::Init(BarycentricTriangle *this,vec2_t *para
 
 void __thiscall
 BarycentricTriangle::GetBarycentricCoordinates
-          (BarycentricTriangle *this,vec2_t *param_1,vec3_t *param_2)
+          (BarycentricTriangle *this,vec2_t *cartesianPoint,vec3_t *outBarycentricCoords)
 
 {
   float fVar1;
@@ -7578,12 +7498,12 @@ BarycentricTriangle::GetBarycentricCoordinates
   fVar4 = this->m_cartesianVerts[0].v[0] - fVar2;
   fVar5 = *(float *)((longlong)this->m_cartesianVerts + 0xc) - fVar1;
   fVar6 = 1.0 / ((this->m_cartesianVerts[0].v[1] - fVar1) * fVar3 + fVar4 * fVar5);
-  fVar3 = ((param_1->v[1] - fVar1) * fVar3 + (param_1->v[0] - fVar2) * fVar5) * fVar6;
-  fVar6 = ((fVar1 - this->m_cartesianVerts[0].v[1]) * (param_1->v[0] - fVar2) +
-          (param_1->v[1] - fVar1) * fVar4) * fVar6;
-  param_2->v[2] = (1.0 - fVar3) - fVar6;
-  param_2->v[0] = fVar3;
-  param_2->v[1] = fVar6;
+  fVar3 = ((cartesianPoint->v[1] - fVar1) * fVar3 + (cartesianPoint->v[0] - fVar2) * fVar5) * fVar6;
+  fVar6 = ((fVar1 - this->m_cartesianVerts[0].v[1]) * (cartesianPoint->v[0] - fVar2) +
+          (cartesianPoint->v[1] - fVar1) * fVar4) * fVar6;
+  outBarycentricCoords->v[2] = (1.0 - fVar3) - fVar6;
+  outBarycentricCoords->v[0] = fVar3;
+  outBarycentricCoords->v[1] = fVar6;
   return;
 }
 
@@ -7592,7 +7512,7 @@ BarycentricTriangle::GetBarycentricCoordinates
 
 void __thiscall
 BarycentricTriangle::GetCartesianCoordinates
-          (BarycentricTriangle *this,vec3_t *param_1,vec2_t *param_2)
+          (BarycentricTriangle *this,vec3_t *barycentricPoint,vec2_t *outCartesianCoords)
 
 {
   float fVar1;
@@ -7607,16 +7527,16 @@ BarycentricTriangle::GetCartesianCoordinates
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x10fd,
                        ASSERT_TYPE_ASSERT,"(m_inited)","%s");
   }
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[1];
+  fVar1 = barycentricPoint->v[2];
+  fVar2 = barycentricPoint->v[1];
   fVar3 = *(float *)((longlong)this->m_cartesianVerts + 0xc);
-  fVar4 = param_1->v[0];
+  fVar4 = barycentricPoint->v[0];
   fVar5 = this->m_cartesianVerts[0].v[1];
   fVar6 = *(float *)((longlong)this->m_cartesianVerts + 0x14);
-  param_2->v[0] =
+  outCartesianCoords->v[0] =
        fVar4 * this->m_cartesianVerts[0].v[0] + fVar2 * this->m_cartesianVerts[1].v[0] +
        fVar1 * this->m_cartesianVerts[2].v[0];
-  param_2->v[1] = fVar4 * fVar5 + fVar2 * fVar3 + fVar1 * fVar6;
+  outCartesianCoords->v[1] = fVar4 * fVar5 + fVar2 * fVar3 + fVar1 * fVar6;
   return;
 }
 
@@ -7624,16 +7544,16 @@ BarycentricTriangle::GetCartesianCoordinates
 // 141816160  DampedSpring  (universal/com_math.cpp:4375)
 
 DampedSpring * __thiscall
-DampedSpring::DampedSpring(DampedSpring *this,float param_1,float param_2,float param_3)
+DampedSpring::DampedSpring(DampedSpring *this,float springConst,float accelWeight,float deltaTime)
 
 {
   this->m_maxDeltaTime = 0.016;
   this->m_deltaTime = 0.0;
   this->m_appliedDeltaTime = 0.0;
-  this->m_springConst = param_1;
-  this->m_startDeltaTime = param_3;
-  this->m_accelWeight = param_2;
-  this->m_springConstSqr = param_1 * param_1;
+  this->m_springConst = springConst;
+  this->m_startDeltaTime = deltaTime;
+  this->m_accelWeight = accelWeight;
+  this->m_springConstSqr = springConst * springConst;
   return this;
 }
 
@@ -7642,7 +7562,7 @@ DampedSpring::DampedSpring(DampedSpring *this,float param_1,float param_2,float 
 
 void __thiscall
 DampedSpring::Update1DAngleSpringInternal
-          (DampedSpring *this,float *param_1,float param_2,float *param_3)
+          (DampedSpring *this,float *currentPos,float targetPos,float *velocity)
 
 {
   undefined1 auVar1 [16];
@@ -7651,24 +7571,24 @@ DampedSpring::Update1DAngleSpringInternal
   undefined1 auVar4 [16];
   undefined1 auVar5 [64];
   
-  fVar2 = (*param_1 - param_2) * 0.0027777778;
+  fVar2 = (*currentPos - targetPos) * 0.0027777778;
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar5 = ZEXT1664(auVar4);
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(fVar2 + 0.5)),1);
   fVar2 = (-((fVar2 - auVar1._0_4_) * 360.0 * this->m_springConstSqr) -
-          this->m_springConst * 2.0 * *param_3) * this->m_deltaTime * this->m_accelWeight + *param_3
-  ;
-  *param_3 = fVar2;
+          this->m_springConst * 2.0 * *velocity) * this->m_deltaTime * this->m_accelWeight +
+          *velocity;
+  *velocity = fVar2;
   fVar2 = I_fclamp(fVar2,-20000.0,20000.0);
-  *param_3 = fVar2;
-  fVar2 = (fVar2 * this->m_deltaTime + *param_1) * 0.0027777778;
+  *velocity = fVar2;
+  fVar2 = (fVar2 * this->m_deltaTime + *currentPos) * 0.0027777778;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar3._4_12_ = SUB1612(auVar1 << 0x40,4);
   auVar3._0_4_ = fVar2 + 0.5;
   auVar1 = vroundss_avx(auVar5._0_16_,auVar3,1);
-  *param_1 = (fVar2 - auVar1._0_4_) * 360.0;
+  *currentPos = (fVar2 - auVar1._0_4_) * 360.0;
   return;
 }
 
@@ -7677,17 +7597,18 @@ DampedSpring::Update1DAngleSpringInternal
 
 void __thiscall
 DampedSpring::Update1DLinearSpringInternal
-          (DampedSpring *this,float *param_1,float param_2,float *param_3)
+          (DampedSpring *this,float *currentPos,float targetPos,float *velocity)
 
 {
   float fVar1;
   
-  fVar1 = (-((*param_1 - param_2) * this->m_springConstSqr) - this->m_springConst * 2.0 * *param_3)
-          * this->m_deltaTime * this->m_accelWeight + *param_3;
-  *param_3 = fVar1;
+  fVar1 = (-((*currentPos - targetPos) * this->m_springConstSqr) -
+          this->m_springConst * 2.0 * *velocity) * this->m_deltaTime * this->m_accelWeight +
+          *velocity;
+  *velocity = fVar1;
   fVar1 = I_fclamp(fVar1,-20000.0,20000.0);
-  *param_3 = fVar1;
-  *param_1 = fVar1 * this->m_deltaTime + *param_1;
+  *velocity = fVar1;
+  *currentPos = fVar1 * this->m_deltaTime + *currentPos;
   return;
 }
 
@@ -7699,8 +7620,8 @@ DampedSpring::Update1DLinearSpringInternal
 
 void __thiscall
 DampedSpring::DeltaAxis
-          (DampedSpring *this,tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2,
-          tmat33_t<vec3_t> *param_3)
+          (DampedSpring *this,tmat33_t<vec3_t> *start,tmat33_t<vec3_t> *end,
+          tmat33_t<vec3_t> *outDeltaAxis)
 
 {
   undefined1 auStack_58 [32];
@@ -7708,8 +7629,8 @@ DampedSpring::DeltaAxis
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  MatrixTranspose(param_1,&local_38);
-  MatrixMultiply(&local_38,param_2,param_3);
+  MatrixTranspose(start,&local_38);
+  MatrixMultiply(&local_38,end,outDeltaAxis);
   return;
 }
 
@@ -7717,19 +7638,19 @@ DampedSpring::DeltaAxis
 // 141816F10  AxisToAxisAngle  (universal/com_math.cpp:4415)
 
 float __thiscall
-DampedSpring::AxisToAxisAngle(DampedSpring *this,tmat33_t<vec3_t> *param_1,vec3_t *param_2)
+DampedSpring::AxisToAxisAngle(DampedSpring *this,tmat33_t<vec3_t> *axis,vec3_t *outAxisAngle)
 
 {
   float local_res20 [2];
   
-  MatrixToAngleRadAxis(param_1,param_2,local_res20);
+  MatrixToAngleRadAxis(axis,outAxisAngle,local_res20);
   return local_res20[0] * 57.295776;
 }
 
 
 // 141822690  Normalize  (universal/com_math.cpp:4424)
 
-float __thiscall DampedSpring::Normalize(DampedSpring *this,vec3_t *param_1)
+float __thiscall DampedSpring::Normalize(DampedSpring *this,vec3_t *vec)
 
 {
   float fVar1;
@@ -7737,17 +7658,17 @@ float __thiscall DampedSpring::Normalize(DampedSpring *this,vec3_t *param_1)
   float fVar3;
   float fVar4;
   
-  fVar1 = param_1->v[0];
-  if (((fVar1 == 0.0) && (param_1->v[1] == 0.0)) && (param_1->v[2] == 0.0)) {
+  fVar1 = vec->v[0];
+  if (((fVar1 == 0.0) && (vec->v[1] == 0.0)) && (vec->v[2] == 0.0)) {
     return 0.0;
   }
-  fVar3 = SQRT(param_1->v[1] * param_1->v[1] + fVar1 * fVar1 + param_1->v[2] * param_1->v[2]);
+  fVar3 = SQRT(vec->v[1] * vec->v[1] + fVar1 * fVar1 + vec->v[2] * vec->v[2]);
   auVar2 = vcmpss_avx(ZEXT416((uint)fVar3),ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(ZEXT416((uint)fVar3),SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar4 = 1.0 / auVar2._0_4_;
-  param_1->v[0] = fVar1 * fVar4;
-  param_1->v[1] = fVar4 * param_1->v[1];
-  param_1->v[2] = fVar4 * param_1->v[2];
+  vec->v[0] = fVar1 * fVar4;
+  vec->v[1] = fVar4 * vec->v[1];
+  vec->v[2] = fVar4 * vec->v[2];
   return fVar3;
 }
 
@@ -7758,7 +7679,7 @@ float __thiscall DampedSpring::Normalize(DampedSpring *this,vec3_t *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-DampedSpring::AxisAngleToAngles(DampedSpring *this,float param_1,vec3_t *param_2,vec3_t *param_3)
+DampedSpring::AxisAngleToAngles(DampedSpring *this,float angle,vec3_t *axis,vec3_t *outAngles)
 
 {
   undefined1 auStack_68 [32];
@@ -7767,9 +7688,9 @@ DampedSpring::AxisAngleToAngles(DampedSpring *this,float param_1,vec3_t *param_2
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  AngleRadAxisToQuat(param_1 * 0.017453292,param_2,&local_48);
+  AngleRadAxisToQuat(angle * 0.017453292,axis,&local_48);
   QuatToAxis(&local_48,&local_38);
-  AxisToAngles(&local_38,param_3);
+  AxisToAngles(&local_38,outAngles);
   return;
 }
 
@@ -7781,7 +7702,7 @@ DampedSpring::AxisAngleToAngles(DampedSpring *this,float param_1,vec3_t *param_2
 
 void __thiscall
 DampedSpring::Update3dSpringInternal
-          (DampedSpring *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+          (DampedSpring *this,vec3_t *currentAngles,vec3_t *targetAngles,vec3_t *velocity)
 
 {
   undefined1 auVar1 [16];
@@ -7809,45 +7730,45 @@ DampedSpring::Update3dSpringInternal
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_208;
-  local_1d8[0] = param_1->v[0];
+  local_1d8[0] = currentAngles->v[0];
   if (((((uint)local_1d8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_1d8[0] = param_1->v[1], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_1d8[0] = param_1->v[2], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_1d8[0] = currentAngles->v[1], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_1d8[0] = currentAngles->v[2], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x115f,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( currentAngles )[0] ) && !IS_NAN( ( currentAngles )[1] ) && !IS_NAN( ( currentAngles )[2] ) )"
                        ,"%s");
   }
-  local_1d8[0] = param_2->v[0];
+  local_1d8[0] = targetAngles->v[0];
   if (((((uint)local_1d8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_1d8[0] = param_2->v[1], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_1d8[0] = param_2->v[2], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_1d8[0] = targetAngles->v[1], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_1d8[0] = targetAngles->v[2], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1160,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( targetAngles )[0] ) && !IS_NAN( ( targetAngles )[1] ) && !IS_NAN( ( targetAngles )[2] ) )"
                        ,"%s");
   }
-  local_1d8[0] = param_3->v[0];
+  local_1d8[0] = velocity->v[0];
   if (((((uint)local_1d8[0] & 0x7f800000) == 0x7f800000) ||
-      (local_1d8[0] = param_3->v[1], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) ||
-     (local_1d8[0] = param_3->v[2], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) {
+      (local_1d8[0] = velocity->v[1], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) ||
+     (local_1d8[0] = velocity->v[2], ((uint)local_1d8[0] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x1161,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( velocity )[0] ) && !IS_NAN( ( velocity )[1] ) && !IS_NAN( ( velocity )[2] ) )"
                        ,"%s");
   }
-  AnglesToAxis(param_2,&local_150);
-  AnglesToAxis(param_1,&local_178);
+  AnglesToAxis(targetAngles,&local_150);
+  AnglesToAxis(currentAngles,&local_178);
   MatrixTranspose(&local_150,&local_1a0);
   MatrixMultiply(&local_1a0,&local_178,&local_128);
   MatrixToAngleRadAxis(&local_128,&local_1c0.xyz,local_1d8);
-  fVar4 = param_3->v[0];
+  fVar4 = velocity->v[0];
   fVar5 = local_1d8[0] * 57.295776;
-  fVar7 = param_3->v[1];
-  fVar8 = param_3->v[2];
+  fVar7 = velocity->v[1];
+  fVar8 = velocity->v[2];
   auVar11 = ZEXT464(0x3f800000);
   auVar10 = ZEXT1264(ZEXT812(0));
   if (((fVar4 == 0.0) && (fVar7 == 0.0)) && (fVar8 == 0.0)) {
@@ -7868,12 +7789,12 @@ DampedSpring::Update3dSpringInternal
   fVar6 = -(fVar5 * this->m_springConstSqr);
   fVar2 = this->m_springConst * -2.0 * fVar2;
   fVar3 = this->m_accelWeight * this->m_deltaTime;
-  fVar5 = (fVar4 * fVar2 + fVar6 * local_1c0.v[0]) * fVar3 + param_3->v[0];
-  fVar7 = (fVar6 * local_1c0.v[1] + fVar7 * fVar2) * fVar3 + param_3->v[1];
-  param_3->v[0] = fVar5;
-  param_3->v[1] = fVar7;
-  fVar8 = (fVar8 * fVar2 + fVar6 * local_1c0.v[2]) * fVar3 + param_3->v[2];
-  param_3->v[2] = fVar8;
+  fVar5 = (fVar4 * fVar2 + fVar6 * local_1c0.v[0]) * fVar3 + velocity->v[0];
+  fVar7 = (fVar6 * local_1c0.v[1] + fVar7 * fVar2) * fVar3 + velocity->v[1];
+  velocity->v[0] = fVar5;
+  velocity->v[1] = fVar7;
+  fVar8 = (fVar8 * fVar2 + fVar6 * local_1c0.v[2]) * fVar3 + velocity->v[2];
+  velocity->v[2] = fVar8;
   fVar4 = this->m_deltaTime;
   local_1d0.v[0] = fVar5 * fVar4;
   local_1d0.v[1] = fVar7 * fVar4;
@@ -7893,15 +7814,15 @@ DampedSpring::Update3dSpringInternal
   AxisToAngles(&local_1a0,&local_1b0);
   AnglesToAxis(&local_1b0,&local_100);
   MatrixMultiply(&local_178,&local_100,&local_d8);
-  AxisToAngles(&local_d8,param_1);
-  local_1d8[0] = param_1->v[0];
+  AxisToAngles(&local_d8,currentAngles);
+  local_1d8[0] = currentAngles->v[0];
   if (((((uint)local_1d8[0] & 0x7f800000) != 0x7f800000) &&
-      (local_1d8[0] = param_1->v[1], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) &&
-     (local_1d8[0] = param_1->v[2], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) {
-    local_1d8[0] = param_3->v[0];
+      (local_1d8[0] = currentAngles->v[1], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) &&
+     (local_1d8[0] = currentAngles->v[2], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) {
+    local_1d8[0] = velocity->v[0];
     if (((((uint)local_1d8[0] & 0x7f800000) != 0x7f800000) &&
-        (local_1d8[0] = param_3->v[1], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) &&
-       (local_1d8[0] = param_3->v[2], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) {
+        (local_1d8[0] = velocity->v[1], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) &&
+       (local_1d8[0] = velocity->v[2], ((uint)local_1d8[0] & 0x7f800000) != 0x7f800000)) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -7944,7 +7865,8 @@ bool __thiscall DampedSpring::UpdateDeltaTime(DampedSpring *this)
 // 14182A2E0  Update1DAngleSpring  (universal/com_math.cpp:4526)
 
 void __thiscall
-DampedSpring::Update1DAngleSpring(DampedSpring *this,float *param_1,float param_2,float *param_3)
+DampedSpring::Update1DAngleSpring
+          (DampedSpring *this,float *currentPos,float targetPos,float *velocity)
 
 {
   float fVar1;
@@ -7959,8 +7881,8 @@ DampedSpring::Update1DAngleSpring(DampedSpring *this,float *param_1,float param_
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  float fVar15;
+  float max;
+  float min;
   undefined1 auVar8 [64];
   
   fVar3 = this->m_appliedDeltaTime;
@@ -7971,8 +7893,8 @@ DampedSpring::Update1DAngleSpring(DampedSpring *this,float *param_1,float param_
     fVar11 = 0.5;
     fVar12 = 360.0;
     fVar13 = 2.0;
-    fVar14 = 20000.0;
-    fVar15 = -20000.0;
+    max = 20000.0;
+    min = -20000.0;
     do {
       fVar1 = this->m_maxDeltaTime;
       fVar6 = fVar4 - fVar3;
@@ -7988,24 +7910,24 @@ DampedSpring::Update1DAngleSpring(DampedSpring *this,float *param_1,float param_
       if (fVar4 < fVar9) {
         return;
       }
-      fVar3 = (*param_1 - param_2) * fVar10;
+      fVar3 = (*currentPos - targetPos) * fVar10;
       auVar7._0_12_ = ZEXT812(0);
       auVar7._12_4_ = 0;
       auVar8 = ZEXT1664(auVar7);
       auVar2 = vroundss_avx(auVar7,ZEXT416((uint)(fVar3 + fVar11)),1);
-      fVar3 = *param_3 -
+      fVar3 = *velocity -
               ((fVar3 - auVar2._0_4_) * fVar12 * this->m_springConstSqr +
-              fVar13 * this->m_springConst * *param_3) * fVar6 * this->m_accelWeight;
-      *param_3 = fVar3;
-      fVar3 = I_fclamp(fVar3,fVar15,fVar14);
-      *param_3 = fVar3;
-      fVar3 = (fVar3 * this->m_deltaTime + *param_1) * fVar10;
+              fVar13 * this->m_springConst * *velocity) * fVar6 * this->m_accelWeight;
+      *velocity = fVar3;
+      fVar3 = I_fclamp(fVar3,min,max);
+      *velocity = fVar3;
+      fVar3 = (fVar3 * this->m_deltaTime + *currentPos) * fVar10;
       auVar2._8_8_ = 0;
       auVar2._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
       auVar5._4_12_ = SUB1612(auVar2 << 0x40,4);
       auVar5._0_4_ = fVar3 + fVar11;
       auVar2 = vroundss_avx(auVar8._0_16_,auVar5,1);
-      *param_1 = (fVar3 - auVar2._0_4_) * fVar12;
+      *currentPos = (fVar3 - auVar2._0_4_) * fVar12;
       fVar3 = this->m_appliedDeltaTime;
       fVar4 = this->m_startDeltaTime;
     } while (fVar3 < fVar4);
@@ -8017,7 +7939,8 @@ DampedSpring::Update1DAngleSpring(DampedSpring *this,float *param_1,float param_
 // 14182A650  Update1DLinearSpring  (universal/com_math.cpp:4539)
 
 void __thiscall
-DampedSpring::Update1DLinearSpring(DampedSpring *this,float *param_1,float param_2,float *param_3)
+DampedSpring::Update1DLinearSpring
+          (DampedSpring *this,float *currentPos,float targetPos,float *velocity)
 
 {
   float fVar1;
@@ -8026,16 +7949,16 @@ DampedSpring::Update1DLinearSpring(DampedSpring *this,float *param_1,float param
   float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  float fVar8;
+  float max;
+  float min;
   
   fVar2 = this->m_appliedDeltaTime;
   fVar3 = this->m_startDeltaTime;
   if (fVar2 < fVar3) {
     fVar5 = 1.1920929e-07;
     fVar6 = 2.0;
-    fVar7 = 20000.0;
-    fVar8 = -20000.0;
+    max = 20000.0;
+    min = -20000.0;
     do {
       fVar1 = this->m_maxDeltaTime;
       fVar4 = fVar3 - fVar2;
@@ -8051,13 +7974,13 @@ DampedSpring::Update1DLinearSpring(DampedSpring *this,float *param_1,float param
       if (fVar3 < fVar5) {
         return;
       }
-      fVar2 = *param_3 -
-              ((*param_1 - param_2) * this->m_springConstSqr +
-              fVar6 * this->m_springConst * *param_3) * fVar4 * this->m_accelWeight;
-      *param_3 = fVar2;
-      fVar2 = I_fclamp(fVar2,fVar8,fVar7);
-      *param_3 = fVar2;
-      *param_1 = fVar2 * this->m_deltaTime + *param_1;
+      fVar2 = *velocity -
+              ((*currentPos - targetPos) * this->m_springConstSqr +
+              fVar6 * this->m_springConst * *velocity) * fVar4 * this->m_accelWeight;
+      *velocity = fVar2;
+      fVar2 = I_fclamp(fVar2,min,max);
+      *velocity = fVar2;
+      *currentPos = fVar2 * this->m_deltaTime + *currentPos;
       fVar2 = this->m_appliedDeltaTime;
       fVar3 = this->m_startDeltaTime;
     } while (fVar2 < fVar3);
@@ -8069,7 +7992,8 @@ DampedSpring::Update1DLinearSpring(DampedSpring *this,float *param_1,float param
 // 14182A880  Update3dSpring  (universal/com_math.cpp:4552)
 
 void __thiscall
-DampedSpring::Update3dSpring(DampedSpring *this,vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+DampedSpring::Update3dSpring
+          (DampedSpring *this,vec3_t *currentAngles,vec3_t *targetAngles,vec3_t *velocity)
 
 {
   float fVar1;
@@ -8097,7 +8021,7 @@ DampedSpring::Update3dSpring(DampedSpring *this,vec3_t *param_1,vec3_t *param_2,
       if (fVar3 < fVar5) {
         return;
       }
-      Update3dSpringInternal(this,param_1,param_2,param_3);
+      Update3dSpringInternal(this,currentAngles,targetAngles,velocity);
       fVar4 = this->m_appliedDeltaTime;
       fVar3 = this->m_startDeltaTime;
     } while (fVar4 < fVar3);
@@ -8109,8 +8033,8 @@ DampedSpring::Update3dSpring(DampedSpring *this,vec3_t *param_1,vec3_t *param_2,
 // 141819670  CalculatePointOnArc  (universal/com_math.cpp:4566)
 
 void __cdecl
-CalculatePointOnArc(float param_1,float param_2,float param_3,vec3_t *param_4,float param_5,
-                   vec3_t *param_6,vec3_t *param_7,vec3_t *param_8)
+CalculatePointOnArc(float t,float startAngle,float deltaAngle,vec3_t *center,float radius,
+                   vec3_t *right,vec3_t *up,vec3_t *outVert)
 
 {
   float fVar1;
@@ -8119,30 +8043,29 @@ CalculatePointOnArc(float param_1,float param_2,float param_3,vec3_t *param_4,fl
   float local_res8 [2];
   float local_res10 [2];
   
-  if (0.002 <= ABS((param_6->v[0] * param_6->v[0] + param_6->v[1] * param_6->v[1] +
-                   param_6->v[2] * param_6->v[2]) - 1.0)) {
+  if (0.002 <= ABS((right->v[0] * right->v[0] + right->v[1] * right->v[1] +
+                   right->v[2] * right->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x11d7,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( right ))","%s");
   }
-  if (0.002 <= ABS((param_7->v[0] * param_7->v[0] + param_7->v[1] * param_7->v[1] +
-                   param_7->v[2] * param_7->v[2]) - 1.0)) {
+  if (0.002 <= ABS((up->v[0] * up->v[0] + up->v[1] * up->v[1] + up->v[2] * up->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x11d8,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( up ))","%s");
   }
-  FastSinCos(param_1 * param_3 + param_2,local_res8,local_res10);
-  local_res8[0] = param_5 * local_res8[0];
-  fVar1 = local_res8[0] * param_7->v[0] + param_4->v[0];
-  local_res10[0] = param_5 * local_res10[0];
-  param_8->v[0] = fVar1;
-  fVar2 = local_res8[0] * param_7->v[1] + param_4->v[1];
-  param_8->v[1] = fVar2;
-  fVar3 = local_res8[0] * param_7->v[2] + param_4->v[2];
-  param_8->v[2] = fVar3;
-  param_8->v[0] = local_res10[0] * param_6->v[0] + fVar1;
-  param_8->v[1] = local_res10[0] * param_6->v[1] + fVar2;
-  param_8->v[2] = local_res10[0] * param_6->v[2] + fVar3;
+  FastSinCos(t * deltaAngle + startAngle,local_res8,local_res10);
+  local_res8[0] = radius * local_res8[0];
+  fVar1 = local_res8[0] * up->v[0] + center->v[0];
+  local_res10[0] = radius * local_res10[0];
+  outVert->v[0] = fVar1;
+  fVar2 = local_res8[0] * up->v[1] + center->v[1];
+  outVert->v[1] = fVar2;
+  fVar3 = local_res8[0] * up->v[2] + center->v[2];
+  outVert->v[2] = fVar3;
+  outVert->v[0] = local_res10[0] * right->v[0] + fVar1;
+  outVert->v[1] = local_res10[0] * right->v[1] + fVar2;
+  outVert->v[2] = local_res10[0] * right->v[2] + fVar3;
   return;
 }
 
@@ -8150,8 +8073,8 @@ CalculatePointOnArc(float param_1,float param_2,float param_3,vec3_t *param_4,fl
 // 1418190D0  CalculatePointOnArc  (universal/com_math.cpp:4584)
 
 void __cdecl
-CalculatePointOnArc(float param_1,float param_2,vec3_t *param_3,float param_4,vec3_t *param_5,
-                   vec3_t *param_6,vec3_t *param_7)
+CalculatePointOnArc(float t,float arcAngle,vec3_t *center,float radius,vec3_t *right,vec3_t *up,
+                   vec3_t *outVert)
 
 {
   float fVar1;
@@ -8160,30 +8083,29 @@ CalculatePointOnArc(float param_1,float param_2,vec3_t *param_3,float param_4,ve
   float local_res8 [2];
   float local_res10 [2];
   
-  if (0.002 <= ABS((param_5->v[0] * param_5->v[0] + param_5->v[1] * param_5->v[1] +
-                   param_5->v[2] * param_5->v[2]) - 1.0)) {
+  if (0.002 <= ABS((right->v[0] * right->v[0] + right->v[1] * right->v[1] +
+                   right->v[2] * right->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x11d7,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( right ))","%s");
   }
-  if (0.002 <= ABS((param_6->v[0] * param_6->v[0] + param_6->v[1] * param_6->v[1] +
-                   param_6->v[2] * param_6->v[2]) - 1.0)) {
+  if (0.002 <= ABS((up->v[0] * up->v[0] + up->v[1] * up->v[1] + up->v[2] * up->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x11d8,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( up ))","%s");
   }
-  FastSinCos(param_1 * param_2,local_res8,local_res10);
-  local_res8[0] = param_4 * local_res8[0];
-  fVar1 = local_res8[0] * param_6->v[0] + param_3->v[0];
-  local_res10[0] = param_4 * local_res10[0];
-  param_7->v[0] = fVar1;
-  fVar2 = local_res8[0] * param_6->v[1] + param_3->v[1];
-  param_7->v[1] = fVar2;
-  fVar3 = local_res8[0] * param_6->v[2] + param_3->v[2];
-  param_7->v[2] = fVar3;
-  param_7->v[0] = local_res10[0] * param_5->v[0] + fVar1;
-  param_7->v[1] = local_res10[0] * param_5->v[1] + fVar2;
-  param_7->v[2] = local_res10[0] * param_5->v[2] + fVar3;
+  FastSinCos(t * arcAngle,local_res8,local_res10);
+  local_res8[0] = radius * local_res8[0];
+  fVar1 = local_res8[0] * up->v[0] + center->v[0];
+  local_res10[0] = radius * local_res10[0];
+  outVert->v[0] = fVar1;
+  fVar2 = local_res8[0] * up->v[1] + center->v[1];
+  outVert->v[1] = fVar2;
+  fVar3 = local_res8[0] * up->v[2] + center->v[2];
+  outVert->v[2] = fVar3;
+  outVert->v[0] = local_res10[0] * right->v[0] + fVar1;
+  outVert->v[1] = local_res10[0] * right->v[1] + fVar2;
+  outVert->v[2] = local_res10[0] * right->v[2] + fVar3;
   return;
 }
 
@@ -8194,8 +8116,7 @@ CalculatePointOnArc(float param_1,float param_2,vec3_t *param_3,float param_4,ve
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CalculatePointOnArc(float param_1,float param_2,vec3_t *param_3,float param_4,vec3_t *param_5,
-                   vec3_t *param_6)
+CalculatePointOnArc(float t,float arcAngle,vec3_t *center,float radius,vec3_t *dir,vec3_t *outVert)
 
 {
   undefined1 auVar1 [16];
@@ -8214,9 +8135,9 @@ CalculatePointOnArc(float param_1,float param_2,vec3_t *param_3,float param_4,ve
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_e8;
   auVar7 = ZEXT464(0x3f800000);
-  fVar4 = param_5->v[1];
-  fVar5 = param_5->v[0];
-  fVar6 = param_5->v[2];
+  fVar4 = dir->v[1];
+  fVar5 = dir->v[0];
+  fVar6 = dir->v[2];
   auVar3 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
   auVar1 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar3,auVar7._0_16_,auVar1);
@@ -8239,17 +8160,17 @@ CalculatePointOnArc(float param_1,float param_2,vec3_t *param_3,float param_4,ve
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.cpp",0x11d8,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( up ))","%s");
   }
-  FastSinCos(param_1 * param_2,&local_b8,&local_b4);
-  local_b8 = param_4 * local_b8;
-  local_b4 = param_4 * local_b4;
-  fVar2 = local_b8 * fVar4 + param_3->v[0];
-  param_6->v[0] = fVar2;
-  fVar5 = local_b8 * fVar5 + param_3->v[1];
-  param_6->v[1] = fVar5;
-  fVar4 = param_3->v[2];
-  param_6->v[0] = local_b4 * local_a0.v[0] + fVar2;
-  param_6->v[1] = local_b4 * local_a0.v[1] + fVar5;
-  param_6->v[2] = local_b8 * fVar6 + fVar4 + local_b4 * local_a0.v[2];
+  FastSinCos(t * arcAngle,&local_b8,&local_b4);
+  local_b8 = radius * local_b8;
+  local_b4 = radius * local_b4;
+  fVar2 = local_b8 * fVar4 + center->v[0];
+  outVert->v[0] = fVar2;
+  fVar5 = local_b8 * fVar5 + center->v[1];
+  outVert->v[1] = fVar5;
+  fVar4 = center->v[2];
+  outVert->v[0] = local_b4 * local_a0.v[0] + fVar2;
+  outVert->v[1] = local_b4 * local_a0.v[1] + fVar5;
+  outVert->v[2] = local_b8 * fVar6 + fVar4 + local_b4 * local_a0.v[2];
   return;
 }
 

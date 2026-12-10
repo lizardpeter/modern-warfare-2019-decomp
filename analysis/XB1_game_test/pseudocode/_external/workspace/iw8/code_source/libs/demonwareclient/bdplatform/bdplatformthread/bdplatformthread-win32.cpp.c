@@ -4,18 +4,18 @@
 
 bool __cdecl
 bdPlatformThread::createThread
-          (_func___cdecl_ulong_void_ptr *param_1,void *param_2,void **param_3,int param_4,
-          uint param_5,void *param_6,int param_7,char *param_8)
+          (_func___cdecl_ulong_void_ptr *threadProc,void *args,void **handle,int priority,
+          uint stackSize,void *__formal,int coreAffinity,char *__formal_2)
 
 {
   HANDLE hThread;
   
-  hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0,(ulonglong)param_5,
-                         (LPTHREAD_START_ROUTINE)param_1,param_2,4,(LPDWORD)0x0);
-  *param_3 = hThread;
+  hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0,(ulonglong)stackSize,
+                         (LPTHREAD_START_ROUTINE)threadProc,args,4,(LPDWORD)0x0);
+  *handle = hThread;
   if (hThread != (HANDLE)0x0) {
-    SetThreadAffinityMask(hThread,1L << ((byte)param_7 & 0x3f));
-    SetThreadPriority(*param_3,param_4);
+    SetThreadAffinityMask(hThread,1L << ((byte)coreAffinity & 0x3f));
+    SetThreadPriority(*handle,priority);
     return true;
   }
   return false;
@@ -24,19 +24,19 @@ bdPlatformThread::createThread
 
 // 14372E720  startThread  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:51)
 
-bool __cdecl bdPlatformThread::startThread(void **param_1,void *param_2,uint param_3)
+bool __cdecl bdPlatformThread::startThread(void **handle,void *__formal,uint __formal_2)
 
 {
   DWORD DVar1;
   
-  DVar1 = ResumeThread(*param_1);
+  DVar1 = ResumeThread(*handle);
   return DVar1 != 0xffffffff;
 }
 
 
 // 14372E670  nameThread  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:63)
 
-bool __cdecl bdPlatformThread::nameThread(void **param_1,char *param_2)
+bool __cdecl bdPlatformThread::nameThread(void **handle,char *threadName)
 
 {
   undefined4 local_28 [2];
@@ -44,12 +44,12 @@ bool __cdecl bdPlatformThread::nameThread(void **param_1,char *param_2)
   DWORD local_18;
   undefined4 local_14;
   
-  if (*param_1 != (HANDLE)0x0) {
-    GetThreadContext(*param_1,(LPCONTEXT)0x0);
-    local_18 = GetThreadId(*param_1);
+  if (*handle != (HANDLE)0x0) {
+    GetThreadContext(*handle,(LPCONTEXT)0x0);
+    local_18 = GetThreadId(*handle);
     local_28[0] = 0x1000;
     local_14 = 0;
-    local_20 = param_2;
+    local_20 = threadName;
     RaiseException(0x406d1388,0,3,(ULONG_PTR *)local_28);
     return true;
   }
@@ -59,19 +59,19 @@ bool __cdecl bdPlatformThread::nameThread(void **param_1,char *param_2)
 
 // 14372E650  joinThread  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:100)
 
-void __cdecl bdPlatformThread::joinThread(void **param_1)
+void __cdecl bdPlatformThread::joinThread(void **handle)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014372e658. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  WaitForSingleObject(*param_1,0xffffffff);
+  WaitForSingleObject(*handle,0xffffffff);
   return;
 }
 
 
 // 14372E560  cancelThread  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:105)
 
-void __cdecl bdPlatformThread::cancelThread(void **param_1)
+void __cdecl bdPlatformThread::cancelThread(void **__formal)
 
 {
   return;
@@ -80,38 +80,38 @@ void __cdecl bdPlatformThread::cancelThread(void **param_1)
 
 // 14372E600  deleteThread  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:109)
 
-void __cdecl bdPlatformThread::deleteThread(void **param_1)
+void __cdecl bdPlatformThread::deleteThread(void **handle)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014372e603. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CloseHandle(*param_1);
+  CloseHandle(*handle);
   return;
 }
 
 
 // 14372E710  setPriority  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:115)
 
-void __cdecl bdPlatformThread::setPriority(void **param_1,int param_2)
+void __cdecl bdPlatformThread::setPriority(void **handle,int priority)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014372e713. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  SetThreadPriority(*param_1,param_2);
+  SetThreadPriority(*handle,priority);
   return;
 }
 
 
 // 14372E610  getPriority  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformthread-win32.cpp:120)
 
-int __cdecl bdPlatformThread::getPriority(void **param_1)
+int __cdecl bdPlatformThread::getPriority(void **handle)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014372e613. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = GetThreadPriority(*param_1);
+  iVar1 = GetThreadPriority(*handle);
   return iVar1;
 }
 

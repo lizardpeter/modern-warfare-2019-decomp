@@ -61,7 +61,7 @@ void __cdecl _dynamic_initializer_for__s_CG_Cloth_Legs_RuntimeData__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_Init(LocalClientNum_t param_1)
+void __cdecl CG_Cloth_Legs_Init(LocalClientNum_t localClientNum)
 
 {
   if (!s_CG_Cloth_Legs_AllocatorsSetup) {
@@ -78,10 +78,10 @@ void __cdecl CG_Cloth_Legs_Init(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_Cloth_Legs_IsInitialized(LocalClientNum_t param_1)
+bool __cdecl CG_Cloth_Legs_IsInitialized(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -99,36 +99,37 @@ bool __cdecl CG_Cloth_Legs_IsInitialized(LocalClientNum_t param_1)
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_Shutdown(LocalClientNum_t param_1)
+void __cdecl CG_Cloth_Legs_Shutdown(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   ulong64 uVar2;
-  uint *puVar3;
-  ulonglong uVar4;
-  CG_Cloth_Legs_RuntimeData (*paCVar5) [1];
-  ulonglong uVar6;
+  uint *p_addr;
+  ulonglong uVar3;
+  CG_Cloth_Legs_RuntimeData (*paCVar4) [1];
+  ulonglong uVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  paCVar5 = s_CG_Cloth_Legs_RuntimeData + (int)param_1;
-  uVar1 = (uint)s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size;
+  paCVar4 = s_CG_Cloth_Legs_RuntimeData + (int)localClientNum;
+  uVar1 = (uint)s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size;
   if (uVar1 != 0) {
-    uVar4 = 0;
+    uVar3 = 0;
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
+      uVar5 = (ulonglong)uVar1;
       do {
-        if (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size <= uVar4) {
+        if (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size <=
+            uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                              ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        uVar1 = (*paCVar5)[0].clothInstances.m_data.m_buffer[uVar4];
+        uVar1 = (*paCVar4)[0].clothInstances.m_data.m_buffer[uVar3];
         if (com_errorEnteredCount < 1) {
           if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -137,15 +138,15 @@ void __cdecl CG_Cloth_Legs_Shutdown(LocalClientNum_t param_1)
                                "(clothInstanceId != CLOTH_INSTANCEID_INVALID)","%s");
           }
 LAB_140400198:
-          Cloth_DestroyInstance(param_1,uVar1);
+          Cloth_DestroyInstance(localClientNum,uVar1);
         }
         else if (uVar1 != 0xffffffff) goto LAB_140400198;
-        uVar4 = uVar4 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        uVar3 = uVar3 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    uVar4 = 0;
-    uVar2 = s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size;
+    uVar3 = 0;
+    uVar2 = s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size;
     if (uVar2 != 0) {
       if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -153,11 +154,12 @@ LAB_140400198:
                            ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
       }
       do {
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.
+                       m_size);
     }
-    puVar3 = (*paCVar5)[0].clothInstances.m_data.m_buffer;
-    if (puVar3 != (uint *)0x0) {
+    p_addr = (*paCVar4)[0].clothInstances.m_data.m_buffer;
+    if (p_addr != (uint *)0x0) {
       if (ntl::
           static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
           ::mp_allocator == (fixed_heap_allocator<56,0> *)0x0) {
@@ -169,9 +171,9 @@ LAB_140400198:
       ntl::nxheap::free((nxheap *)
                         ntl::
                         static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
-                        ::mp_allocator,puVar3);
-      (*paCVar5)[0].clothInstances.m_data.m_buffer = (uint *)0x0;
-      s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size = 0;
+                        ::mp_allocator,p_addr);
+      (*paCVar4)[0].clothInstances.m_data.m_buffer = (uint *)0x0;
+      s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size = 0;
     }
   }
   return;
@@ -201,29 +203,29 @@ LAB_140400198:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_SetupModel(LocalClientNum_t param_1,cpose_t *param_2,DObj *param_3)
+void __cdecl CG_Cloth_Legs_SetupModel(LocalClientNum_t localClientNum,cpose_t *pose,DObj *dObj)
 
 {
   byte bVar1;
   XModel *pXVar2;
-  ClothAsset *pCVar3;
+  ClothAsset *clothAsset;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
-  undefined8 uVar6;
-  DObj *pDVar7;
-  uchar uVar8;
-  bool bVar9;
-  uint uVar10;
-  char *pcVar11;
-  uint *puVar12;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var13;
-  longlong lVar14;
-  CG_Cloth_Legs_RuntimeData (*paCVar15) [1];
-  ulonglong uVar16;
-  ulonglong uVar17;
-  ulonglong uVar18;
-  undefined1 *puVar19;
-  double dVar20;
+  undefined8 pose_00;
+  DObj *dObj_00;
+  uchar uVar5;
+  bool bVar6;
+  uint uVar7;
+  char *ownerDesc;
+  uint *puVar8;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
+  longlong lVar10;
+  CG_Cloth_Legs_RuntimeData (*paCVar11) [1];
+  ulonglong uVar12;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  undefined1 *puVar15;
+  double dVar16;
   undefined1 auStackY_e8 [32];
   undefined1 local_98 [16];
   LocalClientNum_t local_88;
@@ -235,41 +237,41 @@ void __cdecl CG_Cloth_Legs_SetupModel(LocalClientNum_t param_1,cpose_t *param_2,
   
   local_70 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_98._0_8_ = param_2;
-  local_88 = param_1;
-  local_78 = param_3;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_98._0_8_ = pose;
+  local_88 = localClientNum;
+  local_78 = dObj;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x66,
                        ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  uVar16 = 0;
-  if (param_2 == (cpose_t *)0x0) {
+  uVar12 = 0;
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x67,
                        ASSERT_TYPE_ASSERT,"( pose ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_3 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"( dObj ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  AnglesToQuat(&param_2->angles,&local_68);
-  if (param_3->numModels == '\0') {
+  AnglesToQuat(&pose->angles,&local_68);
+  if (dObj->numModels == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"(dObj->numModels > 0)","%s");
   }
-  pXVar2 = *param_3->models;
+  pXVar2 = *dObj->models;
   if (pXVar2 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
   bVar1 = pXVar2->numClothAssets;
-  uVar17 = (ulonglong)bVar1;
+  uVar13 = (ulonglong)bVar1;
   if (bVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x73,
@@ -281,22 +283,22 @@ void __cdecl CG_Cloth_Legs_SetupModel(LocalClientNum_t param_1,cpose_t *param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(clothAssets)","%s");
   }
-  pcVar11 = va("Player Legs %s");
-  Cloth_AnimTreeNode_EnableClothNode(pcVar11,param_3,0);
-  uVar8 = truncate_cast<unsigned_char,enum_LocalClientNum_t>(param_1);
-  bVar9 = XAnimSetByteGameParameterByName(param_3,scr_const.xanimClothLCN,uVar8);
-  if (!bVar9) {
+  ownerDesc = va("Player Legs %s");
+  Cloth_AnimTreeNode_EnableClothNode(ownerDesc,dObj,0);
+  uVar5 = truncate_cast<unsigned_char,enum_LocalClientNum_t>(localClientNum);
+  bVar6 = XAnimSetByteGameParameterByName(dObj,scr_const.xanimClothLCN,uVar5);
+  if (!bVar6) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cf7b60);
   }
-  XAnimSetBoolGameParameterByName(param_3,scr_const.xanimClothHide,true);
-  uVar8 = truncate_cast<unsigned_char,enum_LocalClientNum_t>(param_1);
-  bVar9 = XAnimSetByteGameParameterByName(param_3,scr_const.xanimClothLCN,uVar8);
-  if (!bVar9) {
+  XAnimSetBoolGameParameterByName(dObj,scr_const.xanimClothHide,true);
+  uVar5 = truncate_cast<unsigned_char,enum_LocalClientNum_t>(localClientNum);
+  bVar6 = XAnimSetByteGameParameterByName(dObj,scr_const.xanimClothLCN,uVar5);
+  if (!bVar6) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cf7940);
   }
-  paCVar15 = s_CG_Cloth_Legs_RuntimeData + (int)param_1;
-  if (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size == 0) {
-    if ((*paCVar15)[0].clothInstances.m_data.m_buffer != (uint *)0x0) {
+  paCVar11 = s_CG_Cloth_Legs_RuntimeData + (int)localClientNum;
+  if (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size == 0) {
+    if ((*paCVar11)[0].clothInstances.m_data.m_buffer != (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0x52,
                          ASSERT_TYPE_ASSERT,
@@ -310,107 +312,109 @@ void __cdecl CG_Cloth_Legs_SetupModel(LocalClientNum_t param_1,cpose_t *param_2,
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\shared_allocator.h"
                          ,0x89,ASSERT_TYPE_ASSERT,"( mp_allocator )","Shared allocator is not set");
     }
-    puVar12 = ntl::nxheap::allocate
-                        ((nxheap *)
-                         ntl::
-                         static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
-                         ::mp_allocator,uVar17 * 4,4,true);
-    pDVar7 = local_78;
-    uVar6 = local_98._0_8_;
-    (*paCVar15)[0].clothInstances.m_data.m_buffer = puVar12;
-    s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size = uVar17;
-    uVar18 = uVar16;
+    puVar8 = ntl::nxheap::allocate
+                       ((nxheap *)
+                        ntl::
+                        static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
+                        ::mp_allocator,uVar13 * 4,4,true);
+    dObj_00 = local_78;
+    pose_00 = local_98._0_8_;
+    (*paCVar11)[0].clothInstances.m_data.m_buffer = puVar8;
+    s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size = uVar13;
+    uVar14 = uVar12;
     if (bVar1 != 0) {
       do {
-        if (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size <= uVar18) {
+        if (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size <=
+            uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\buffer_memory_block.h"
                              ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
         }
-        puVar12 = (*paCVar15)[0].clothInstances.m_data.m_buffer + uVar18;
-        if (puVar12 != (uint *)0x0) {
-          *puVar12 = 0;
+        puVar8 = (*paCVar11)[0].clothInstances.m_data.m_buffer + uVar14;
+        if (puVar8 != (uint *)0x0) {
+          *puVar8 = 0;
         }
-        uVar18 = uVar18 + 1;
-      } while (uVar18 < uVar17);
-      uVar18 = uVar16;
+        uVar14 = uVar14 + 1;
+      } while (uVar14 < uVar13);
+      uVar14 = uVar12;
       if (bVar1 != 0) {
         do {
-          if (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size <= uVar18) {
+          if (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size <=
+              uVar14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          (*paCVar15)[0].clothInstances.m_data.m_buffer[uVar18] = 0xffffffff;
-          uVar17 = uVar17 - 1;
-          uVar18 = uVar18 + 1;
-        } while (uVar17 != 0);
+          (*paCVar11)[0].clothInstances.m_data.m_buffer[uVar14] = 0xffffffff;
+          uVar13 = uVar13 - 1;
+          uVar14 = uVar14 + 1;
+        } while (uVar13 != 0);
         if (bVar1 != 0) {
-          dVar20 = 0.000244140625;
-          uVar17 = uVar16;
+          dVar16 = 0.000244140625;
+          uVar13 = uVar12;
           do {
-            pCVar3 = *local_80;
-            if (pCVar3 == (ClothAsset *)0x0) {
+            clothAsset = *local_80;
+            if (clothAsset == (ClothAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp"
                                  ,0x95,ASSERT_TYPE_ASSERT,"(clothAsset)","%s");
             }
-            if (0xff < (uint)uVar16) {
+            if (0xff < (uint)uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            uVar10 = CG_Cloth_MakeRef(CG_CLOTH_REF_SYSTEM_PLAYER_LEGS,0x842,(uchar)uVar16);
-            if ((cpose_t *)uVar6 == (cpose_t *)0x0) {
+            uVar7 = CG_Cloth_MakeRef(CG_CLOTH_REF_SYSTEM_PLAYER_LEGS,0x842,(uchar)uVar12);
+            if ((cpose_t *)pose_00 == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                                  ASSERT_TYPE_ASSERT,"(pose)","%s");
             }
-            if (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(uVar6 + 0x30) ==
+            if (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(pose_00 + 0x30) ==
                 (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                  ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
             }
-            p_Var13 = ObfuscateGetFunctionPointer_origin
-                                (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(uVar6 + 0x30),
-                                 (cpose_t *)uVar6);
-            (*p_Var13)((vec4_t *)(uVar6 + 0x38),(vec3_t *)local_98);
-            if (*(uchar *)(uVar6 + 2) != '\0') {
-              auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_98._0_4_));
-              auVar5 = vcvtdq2pd_avx(ZEXT416((uint)local_98._4_4_));
-              local_98._4_4_ = (float)(auVar5._0_8_ * dVar20);
-              local_98._0_4_ = (float)(auVar4._0_8_ * dVar20);
-              auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_98._8_4_));
-              local_98._8_4_ = (undefined4)(auVar4._0_8_ * dVar20);
+            p_Var9 = ObfuscateGetFunctionPointer_origin
+                               (*(_func___cdecl_void_vec4_t_ptr_vec3_t_ptr **)(pose_00 + 0x30),
+                                (cpose_t *)pose_00);
+            (*p_Var9)((vec4_t *)(pose_00 + 0x38),(vec3_t *)local_98);
+            if (*(uchar *)(pose_00 + 2) != '\0') {
+              auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_98._0_4_));
+              auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_98._4_4_));
+              local_98._4_4_ = (float)(auVar4._0_8_ * dVar16);
+              local_98._0_4_ = (float)(auVar3._0_8_ * dVar16);
+              auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_98._8_4_));
+              local_98._8_4_ = (undefined4)(auVar3._0_8_ * dVar16);
             }
-            uVar10 = Cloth_InstantiateAsset
-                               (local_88,pCVar3,uVar10,Cloth_OwnerType_Character,(vec3_t *)local_98,
-                                &local_68,pDVar7,false);
-            if (uVar10 == 0xffffffff) {
+            uVar7 = Cloth_InstantiateAsset
+                              (local_88,clothAsset,uVar7,Cloth_OwnerType_Character,
+                               (vec3_t *)local_98,&local_68,dObj_00,false);
+            if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp"
                                  ,0xa0,ASSERT_TYPE_ASSERT,
                                  "(clothInstanceId != CLOTH_INSTANCEID_INVALID)","%s");
             }
-            if (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size <= uVar17)
-            {
+            if (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size <=
+                uVar13) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",
                                  0xa9,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            (*paCVar15)[0].clothInstances.m_data.m_buffer[uVar17] = uVar10;
-            puVar19 = local_98;
-            for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-              *puVar19 = 0;
-              puVar19 = puVar19 + 1;
+            (*paCVar11)[0].clothInstances.m_data.m_buffer[uVar13] = uVar7;
+            puVar15 = local_98;
+            for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+              *puVar15 = 0;
+              puVar15 = puVar15 + 1;
             }
-            uVar10 = (uint)uVar16 + 1;
-            uVar16 = (ulonglong)uVar10;
-            uVar17 = uVar17 + 1;
+            uVar7 = (uint)uVar12 + 1;
+            uVar12 = (ulonglong)uVar7;
+            uVar13 = uVar13 + 1;
             local_80 = local_80 + 1;
-          } while (uVar10 < bVar1);
+          } while (uVar7 < bVar1);
         }
       }
     }
@@ -429,36 +433,37 @@ void __cdecl CG_Cloth_Legs_SetupModel(LocalClientNum_t param_1,cpose_t *param_2,
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_DestroyModel(LocalClientNum_t param_1)
+void __cdecl CG_Cloth_Legs_DestroyModel(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   ulong64 uVar2;
-  uint *puVar3;
-  ulonglong uVar4;
-  CG_Cloth_Legs_RuntimeData (*paCVar5) [1];
-  ulonglong uVar6;
+  uint *p_addr;
+  ulonglong uVar3;
+  CG_Cloth_Legs_RuntimeData (*paCVar4) [1];
+  ulonglong uVar5;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  paCVar5 = s_CG_Cloth_Legs_RuntimeData + (int)param_1;
-  uVar1 = (uint)s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size;
+  paCVar4 = s_CG_Cloth_Legs_RuntimeData + (int)localClientNum;
+  uVar1 = (uint)s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size;
   if (uVar1 != 0) {
-    uVar4 = 0;
+    uVar3 = 0;
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
+      uVar5 = (ulonglong)uVar1;
       do {
-        if (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size <= uVar4) {
+        if (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size <=
+            uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\array.h",0xa9,
                              ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        uVar1 = (*paCVar5)[0].clothInstances.m_data.m_buffer[uVar4];
+        uVar1 = (*paCVar4)[0].clothInstances.m_data.m_buffer[uVar3];
         if (com_errorEnteredCount < 1) {
           if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
@@ -467,15 +472,15 @@ void __cdecl CG_Cloth_Legs_DestroyModel(LocalClientNum_t param_1)
                                "(clothInstanceId != CLOTH_INSTANCEID_INVALID)","%s");
           }
 LAB_140400198:
-          Cloth_DestroyInstance(param_1,uVar1);
+          Cloth_DestroyInstance(localClientNum,uVar1);
         }
         else if (uVar1 != 0xffffffff) goto LAB_140400198;
-        uVar4 = uVar4 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        uVar3 = uVar3 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    uVar4 = 0;
-    uVar2 = s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size;
+    uVar3 = 0;
+    uVar2 = s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size;
     if (uVar2 != 0) {
       if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -483,11 +488,12 @@ LAB_140400198:
                            ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
       }
       do {
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.
+                       m_size);
     }
-    puVar3 = (*paCVar5)[0].clothInstances.m_data.m_buffer;
-    if (puVar3 != (uint *)0x0) {
+    p_addr = (*paCVar4)[0].clothInstances.m_data.m_buffer;
+    if (p_addr != (uint *)0x0) {
       if (ntl::
           static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
           ::mp_allocator == (fixed_heap_allocator<56,0> *)0x0) {
@@ -499,9 +505,9 @@ LAB_140400198:
       ntl::nxheap::free((nxheap *)
                         ntl::
                         static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
-                        ::mp_allocator,puVar3);
-      (*paCVar5)[0].clothInstances.m_data.m_buffer = (uint *)0x0;
-      s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size = 0;
+                        ::mp_allocator,p_addr);
+      (*paCVar4)[0].clothInstances.m_data.m_buffer = (uint *)0x0;
+      s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size = 0;
     }
   }
   return;
@@ -512,28 +518,30 @@ LAB_140400198:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_GetInstanceIds(LocalClientNum_t param_1,uint *param_2,uint **param_3)
+void __cdecl
+CG_Cloth_Legs_GetInstanceIds(LocalClientNum_t localClientNum,uint *instanceCount,uint **instanceIds)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0xda,
                        ASSERT_TYPE_ASSERT,
                        "(localClientNum >= LOCAL_CLIENT_0 && localClientNum <= LOCAL_CLIENT_LAST)",
                        "%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (instanceCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(instanceCount)","%s");
   }
-  if (param_3 == (uint **)0x0) {
+  if (instanceIds == (uint **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(instanceIds)","%s");
   }
-  *param_2 = (uint)s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size;
-  *param_3 = s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_buffer;
+  *instanceCount =
+       (uint)s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size;
+  *instanceIds = s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_buffer;
   return;
 }
 
@@ -557,12 +565,12 @@ void __cdecl CG_Cloth_Legs_GetInstanceIds(LocalClientNum_t param_1,uint *param_2
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl CG_Cloth_Legs_ShouldCreateCloth(LocalClientNum_t param_1,DObj *param_2)
+bool __cdecl CG_Cloth_Legs_ShouldCreateCloth(LocalClientNum_t localClientNum,DObj *dobj)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -571,7 +579,7 @@ bool __cdecl CG_Cloth_Legs_ShouldCreateCloth(LocalClientNum_t param_1,DObj *para
   }
   bVar1 = Cloth_IsInitialized();
   if (bVar1) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",
                          0x4a,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -579,21 +587,21 @@ bool __cdecl CG_Cloth_Legs_ShouldCreateCloth(LocalClientNum_t param_1,DObj *para
                         );
     }
     if (s_CG_Cloth_Legs_AllocatorsSetup != false) {
-      bVar1 = Cloth_HasGlobalWorld(param_1);
+      bVar1 = Cloth_HasGlobalWorld(localClientNum);
       if ((((bVar1) &&
-           (s_CG_Cloth_Legs_RuntimeData[(int)param_1][0].clothInstances.m_data.m_size == 0)) &&
-          (param_2 != (DObj *)0x0)) && (param_2->tree != (XAnimTree *)0x0)) {
-        if (param_2->numModels == '\0') {
+           (s_CG_Cloth_Legs_RuntimeData[(int)localClientNum][0].clothInstances.m_data.m_size == 0))
+          && (dobj != (DObj *)0x0)) && (dobj->tree != (XAnimTree *)0x0)) {
+        if (dobj->numModels == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp"
                              ,0x112,ASSERT_TYPE_ASSERT,"(dobj->numModels > 0)","%s");
         }
-        if (*param_2->models == (XModel *)0x0) {
+        if (*dobj->models == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp"
                              ,0x114,ASSERT_TYPE_ASSERT,"(model)","%s");
         }
-        if ((*param_2->models)->numClothAssets != '\0') {
+        if ((*dobj->models)->numClothAssets != '\0') {
           return true;
         }
       }
@@ -622,22 +630,22 @@ bool __cdecl CG_Cloth_Legs_ShouldCreateCloth(LocalClientNum_t param_1,DObj *para
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_ActivateClothNode(LocalClientNum_t param_1,DObj *param_2)
+void __cdecl CG_Cloth_Legs_ActivateClothNode(LocalClientNum_t localClientNum,DObj *dObj)
 
 {
-  uchar uVar1;
-  bool bVar2;
-  char *pcVar3;
+  uchar value;
+  bool bVar1;
+  char *ownerDesc;
   
-  if (param_2 != (DObj *)0x0) {
-    pcVar3 = va("Player Legs %s");
-    Cloth_AnimTreeNode_EnableClothNode(pcVar3,param_2,0);
-    uVar1 = truncate_cast<unsigned_char,enum_LocalClientNum_t>(param_1);
-    bVar2 = XAnimSetByteGameParameterByName(param_2,scr_const.xanimClothLCN,uVar1);
-    if (!bVar2) {
+  if (dObj != (DObj *)0x0) {
+    ownerDesc = va("Player Legs %s");
+    Cloth_AnimTreeNode_EnableClothNode(ownerDesc,dObj,0);
+    value = truncate_cast<unsigned_char,enum_LocalClientNum_t>(localClientNum);
+    bVar1 = XAnimSetByteGameParameterByName(dObj,scr_const.xanimClothLCN,value);
+    if (!bVar1) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cf7b60);
     }
-    XAnimSetBoolGameParameterByName(param_2,scr_const.xanimClothHide,true);
+    XAnimSetBoolGameParameterByName(dObj,scr_const.xanimClothHide,true);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -664,15 +672,15 @@ void __cdecl CG_Cloth_Legs_ActivateClothNode(LocalClientNum_t param_1,DObj *para
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Cloth_Legs_DeactivateClothNode(LocalClientNum_t param_1,DObj *param_2)
+void __cdecl CG_Cloth_Legs_DeactivateClothNode(LocalClientNum_t localClientNum,DObj *dObj)
 
 {
-  if (param_2 == (DObj *)0x0) {
+  if (dObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cloth\\cg_cloth_legs.cpp",0x137
                        ,ASSERT_TYPE_ASSERT,"(dObj)","%s");
   }
-  Cloth_AnimTreeNode_DisableClothNode(param_2,0);
+  Cloth_AnimTreeNode_DisableClothNode(dObj,0);
   return;
 }
 
@@ -681,11 +689,11 @@ void __cdecl CG_Cloth_Legs_DeactivateClothNode(LocalClientNum_t param_1,DObj *pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar __cdecl truncate_cast<unsigned_char,enum_LocalClientNum_t>(LocalClientNum_t param_1)
+uchar __cdecl truncate_cast<unsigned_char,enum_LocalClientNum_t>(LocalClientNum_t val)
 
 {
-  if ((-1 < (int)param_1) && (param_1 < 0x100)) {
-    return (uchar)param_1;
+  if ((-1 < (int)val) && (val < 0x100)) {
+    return (uchar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -727,10 +735,10 @@ CG_Cloth_Legs_RuntimeData::~CG_Cloth_Legs_RuntimeData(CG_Cloth_Legs_RuntimeData 
 
 {
   ulong64 uVar1;
-  uint *puVar2;
-  ulonglong uVar3;
+  uint *p_addr;
+  ulonglong uVar2;
   
-  uVar3 = 0;
+  uVar2 = 0;
   uVar1 = (this->clothInstances).m_data.m_size;
   if (uVar1 != 0) {
     if (uVar1 == 0) {
@@ -739,11 +747,11 @@ CG_Cloth_Legs_RuntimeData::~CG_Cloth_Legs_RuntimeData(CG_Cloth_Legs_RuntimeData 
                          ,0x79,ASSERT_TYPE_ASSERT,"( index < m_size )","%s");
     }
     do {
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < (this->clothInstances).m_data.m_size);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < (this->clothInstances).m_data.m_size);
   }
-  puVar2 = (this->clothInstances).m_data.m_buffer;
-  if (puVar2 != (uint *)0x0) {
+  p_addr = (this->clothInstances).m_data.m_buffer;
+  if (p_addr != (uint *)0x0) {
     if (ntl::
         static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>::
         mp_allocator == (fixed_heap_allocator<56,0> *)0x0) {
@@ -754,7 +762,7 @@ CG_Cloth_Legs_RuntimeData::~CG_Cloth_Legs_RuntimeData(CG_Cloth_Legs_RuntimeData 
     ntl::nxheap::free((nxheap *)
                       ntl::
                       static_shared_allocator<CG_Cloth_Legs_InstanceAllocator,ntl::fixed_heap_allocator<56,0>_>
-                      ::mp_allocator,puVar2);
+                      ::mp_allocator,p_addr);
     (this->clothInstances).m_data.m_buffer = (uint *)0x0;
     (this->clothInstances).m_data.m_size = 0;
   }

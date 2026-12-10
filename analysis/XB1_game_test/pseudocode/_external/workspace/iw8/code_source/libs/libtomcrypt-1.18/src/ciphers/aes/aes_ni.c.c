@@ -2,7 +2,7 @@
 
 // 1437ABC50  aesni_expand_key_128  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes_ni.c:104)
 
-void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
+void __cdecl aesni_expand_key_128(uchar *key,Symmetric_key *skey)
 
 {
   undefined8 uVar1;
@@ -13,11 +13,11 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  iVar2 = sse2_aligned(param_2);
-  auVar5 = *(undefined1 (*) [16])param_1;
+  iVar2 = sse2_aligned(skey);
+  auVar5 = *(undefined1 (*) [16])key;
   auVar3 = vpslldq_avx(auVar5,4);
   auVar3 = auVar3 ^ auVar5;
-  *(undefined1 (*) [16])param_2 = auVar5;
+  *(undefined1 (*) [16])skey = auVar5;
   auVar7 = aeskeygenassist(auVar5,1);
   if (iVar2 != 0) {
     auVar6 = vpslldq_avx(auVar3,4);
@@ -30,7 +30,7 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar3 = aeskeygenassist(auVar5,2);
     auVar3 = vpshufd_avx(auVar3,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 4) = auVar5;
+    *(undefined1 (*) [16])((skey->des).ek + 4) = auVar5;
     auVar3 = auVar4 ^ auVar7 ^ auVar3;
     auVar5 = vpslldq_avx(auVar3,4);
     auVar7 = vpslldq_avx(auVar5 ^ auVar3,4);
@@ -38,7 +38,7 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar5 = aeskeygenassist(auVar3,4);
     auVar5 = vpshufd_avx(auVar5,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 8) = auVar3;
+    *(undefined1 (*) [16])((skey->des).ek + 8) = auVar3;
     auVar5 = auVar4 ^ auVar7 ^ auVar5;
     auVar3 = vpslldq_avx(auVar5,4);
     auVar7 = vpslldq_avx(auVar3 ^ auVar5,4);
@@ -46,7 +46,7 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar3 = aeskeygenassist(auVar5,8);
     auVar3 = vpshufd_avx(auVar3,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0xc) = auVar5;
+    *(undefined1 (*) [16])((skey->des).ek + 0xc) = auVar5;
     auVar3 = auVar4 ^ auVar7 ^ auVar3;
     auVar5 = vpslldq_avx(auVar3,4);
     auVar7 = vpslldq_avx(auVar5 ^ auVar3,4);
@@ -54,7 +54,7 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar5 = aeskeygenassist(auVar3,0x10);
     auVar5 = vpshufd_avx(auVar5,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x10) = auVar3;
+    *(undefined1 (*) [16])((skey->des).ek + 0x10) = auVar3;
     auVar5 = auVar4 ^ auVar7 ^ auVar5;
     auVar3 = vpslldq_avx(auVar5,4);
     auVar7 = vpslldq_avx(auVar3 ^ auVar5,4);
@@ -62,7 +62,7 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar3 = aeskeygenassist(auVar5,0x20);
     auVar3 = vpshufd_avx(auVar3,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x14) = auVar5;
+    *(undefined1 (*) [16])((skey->des).ek + 0x14) = auVar5;
     auVar3 = auVar4 ^ auVar7 ^ auVar3;
     auVar5 = vpslldq_avx(auVar3,4);
     auVar7 = vpslldq_avx(auVar5 ^ auVar3,4);
@@ -70,7 +70,7 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar5 = aeskeygenassist(auVar3,0x40);
     auVar5 = vpshufd_avx(auVar5,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x18) = auVar3;
+    *(undefined1 (*) [16])((skey->des).ek + 0x18) = auVar3;
     auVar5 = auVar4 ^ auVar7 ^ auVar5;
     auVar3 = vpslldq_avx(auVar5,4);
     auVar7 = vpslldq_avx(auVar3 ^ auVar5,4);
@@ -78,17 +78,17 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar3 = aeskeygenassist(auVar5,0x80);
     auVar3 = vpshufd_avx(auVar3,0xff);
     auVar4 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x1c) = auVar5;
+    *(undefined1 (*) [16])((skey->des).ek + 0x1c) = auVar5;
     auVar3 = auVar4 ^ auVar7 ^ auVar3;
     auVar5 = vpslldq_avx(auVar3,4);
     auVar7 = vpslldq_avx(auVar5 ^ auVar3,4);
-    *(undefined1 (*) [16])(param_2->des).dk = auVar3;
+    *(undefined1 (*) [16])(skey->des).dk = auVar3;
     auVar4 = aeskeygenassist(auVar3,0x1b);
     auVar7 = auVar7 ^ auVar5 ^ auVar3;
     auVar3 = vpslldq_avx(auVar7,4);
     auVar5 = vpshufd_avx(auVar4,0xff);
     auVar5 = auVar3 ^ auVar7 ^ auVar5;
-    *(undefined1 (*) [16])((param_2->des).dk + 4) = auVar5;
+    *(undefined1 (*) [16])((skey->des).dk + 4) = auVar5;
     auVar7 = vpslldq_avx(auVar5,4);
     auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
     auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -96,39 +96,39 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
     auVar5 = aeskeygenassist(auVar5,0x36);
     auVar5 = vpshufd_avx(auVar5,0xff);
     auVar5 = auVar7 ^ auVar3 ^ auVar5;
-    *(undefined1 (*) [16])((param_2->des).dk + 8) = auVar5;
-    *(undefined1 (*) [16])((param_2->des).dk + 0x1c) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 4));
-    *(undefined1 (*) [16])(param_2->des3).ek[2] = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])(param_2->des).dk);
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 4) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x1c));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 8) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x18));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0xc) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x14));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x10) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x10));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x14) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0xc));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x18) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 8));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x1c) = auVar5;
-    auVar5 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 4));
-    *(undefined1 (*) [16])(param_2->des3).dk[0] = auVar5;
-    uVar1 = *(undefined8 *)((param_2->des).ek + 2);
-    *(void **)((param_2->des3).dk[0] + 4) = param_2->data;
-    *(undefined8 *)((param_2->des3).dk[0] + 6) = uVar1;
+    *(undefined1 (*) [16])((skey->des).dk + 8) = auVar5;
+    *(undefined1 (*) [16])((skey->des).dk + 0x1c) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 4));
+    *(undefined1 (*) [16])(skey->des3).ek[2] = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])(skey->des).dk);
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 4) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x1c));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 8) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x18));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0xc) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x14));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x10) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x10));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x14) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0xc));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x18) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 8));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x1c) = auVar5;
+    auVar5 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 4));
+    *(undefined1 (*) [16])(skey->des3).dk[0] = auVar5;
+    uVar1 = *(undefined8 *)((skey->des).ek + 2);
+    *(void **)((skey->des3).dk[0] + 4) = skey->data;
+    *(undefined8 *)((skey->des3).dk[0] + 6) = uVar1;
     return;
   }
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 4) = auVar5;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 4) = auVar5;
   auVar6 = vpslldq_avx(auVar3,4);
   auVar4 = vpslldq_avx(auVar6 ^ auVar3,4);
   auVar5 = vpshufd_avx(auVar7,0xff);
   auVar5 = auVar4 ^ auVar6 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).ek + 4) = auVar5;
+  *(undefined1 (*) [16])((skey->des).ek + 4) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])(param_2->des3).dk[0] = auVar3;
+  *(undefined1 (*) [16])(skey->des3).dk[0] = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -136,9 +136,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar3,4);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).ek + 8) = auVar5;
+  *(undefined1 (*) [16])((skey->des).ek + 8) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x1c) = auVar3;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x1c) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -146,9 +146,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar3,4);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).ek + 0xc) = auVar5;
+  *(undefined1 (*) [16])((skey->des).ek + 0xc) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x18) = auVar3;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x18) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -156,9 +156,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar3,4);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).ek + 0x10) = auVar5;
+  *(undefined1 (*) [16])((skey->des).ek + 0x10) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x14) = auVar3;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x14) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -166,9 +166,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar3,4);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).ek + 0x14) = auVar5;
+  *(undefined1 (*) [16])((skey->des).ek + 0x14) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x10) = auVar3;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x10) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -177,8 +177,8 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des).ek + 0x18) = auVar5;
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0xc) = auVar3;
+  *(undefined1 (*) [16])((skey->des).ek + 0x18) = auVar5;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0xc) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -186,9 +186,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar5 = aeskeygenassist(auVar5,0x40);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).ek + 0x1c) = auVar5;
+  *(undefined1 (*) [16])((skey->des).ek + 0x1c) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 8) = auVar3;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 8) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -196,9 +196,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar5 = aeskeygenassist(auVar5,0x80);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])(param_2->des).dk = auVar5;
+  *(undefined1 (*) [16])(skey->des).dk = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 4) = auVar3;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 4) = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -206,9 +206,9 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar5 = aeskeygenassist(auVar5,0x1b);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).dk + 4) = auVar5;
+  *(undefined1 (*) [16])((skey->des).dk + 4) = auVar5;
   auVar3 = aesimc(auVar5);
-  *(undefined1 (*) [16])(param_2->des3).ek[2] = auVar3;
+  *(undefined1 (*) [16])(skey->des3).ek[2] = auVar3;
   auVar7 = vpslldq_avx(auVar5,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar5,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar5;
@@ -216,15 +216,15 @@ void __cdecl aesni_expand_key_128(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar3,4);
   auVar5 = vpshufd_avx(auVar5,0xff);
   auVar5 = auVar7 ^ auVar3 ^ auVar5;
-  *(undefined1 (*) [16])((param_2->des).dk + 8) = auVar5;
-  *(undefined1 (*) [16])((param_2->des).dk + 0x1c) = auVar5;
+  *(undefined1 (*) [16])((skey->des).dk + 8) = auVar5;
+  *(undefined1 (*) [16])((skey->des).dk + 0x1c) = auVar5;
   return;
 }
 
 
 // 1437AC2A0  aesni_expand_key_192  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes_ni.c:190)
 
-void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
+void __cdecl aesni_expand_key_192(uchar *key,Symmetric_key *skey)
 
 {
   undefined8 uVar1;
@@ -236,12 +236,12 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  iVar2 = sse2_aligned(param_2);
-  auVar8 = *(undefined1 (*) [16])param_1;
-  auVar6 = *(undefined1 (*) [16])(param_1 + 0x10);
+  iVar2 = sse2_aligned(skey);
+  auVar8 = *(undefined1 (*) [16])key;
+  auVar6 = *(undefined1 (*) [16])(key + 0x10);
   auVar3 = vpslldq_avx(auVar8,4);
   auVar3 = auVar3 ^ auVar8;
-  *(undefined1 (*) [16])param_2 = auVar8;
+  *(undefined1 (*) [16])skey = auVar8;
   auVar7 = aeskeygenassist(auVar6,1);
   if (iVar2 != 0) {
     auVar5 = vpslldq_avx(auVar3,4);
@@ -252,9 +252,9 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
     auVar7 = vpslldq_avx(auVar6,4);
     auVar3 = auVar7 ^ auVar6 ^ auVar3;
     auVar6 = vshufpd_avx(auVar6,auVar8,0);
-    *(undefined1 (*) [16])((param_2->des).ek + 4) = auVar6;
+    *(undefined1 (*) [16])((skey->des).ek + 4) = auVar6;
     auVar6 = vshufpd_avx(auVar8,auVar3,1);
-    *(undefined1 (*) [16])((param_2->des).ek + 8) = auVar6;
+    *(undefined1 (*) [16])((skey->des).ek + 8) = auVar6;
     auVar7 = vpslldq_avx(auVar8,4);
     auVar6 = vpslldq_avx(auVar7 ^ auVar8,4);
     auVar6 = auVar6 ^ auVar7 ^ auVar8;
@@ -272,14 +272,14 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
     auVar3 = aeskeygenassist(auVar6,4);
     auVar3 = vpshufd_avx(auVar3,0x55);
     auVar5 = vpslldq_avx(auVar6,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0xc) = auVar8;
+    *(undefined1 (*) [16])((skey->des).ek + 0xc) = auVar8;
     auVar3 = auVar4 ^ auVar7 ^ auVar3;
     auVar8 = vshufpd_avx(auVar6,auVar3,0);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x10) = auVar8;
+    *(undefined1 (*) [16])((skey->des).ek + 0x10) = auVar8;
     auVar8 = vpshufd_avx(auVar3,0xff);
     auVar8 = auVar5 ^ auVar6 ^ auVar8;
     auVar6 = vshufpd_avx(auVar3,auVar8,1);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x14) = auVar6;
+    *(undefined1 (*) [16])((skey->des).ek + 0x14) = auVar6;
     auVar6 = vpslldq_avx(auVar3,4);
     auVar7 = vpslldq_avx(auVar6 ^ auVar3,4);
     auVar7 = auVar7 ^ auVar6 ^ auVar3;
@@ -297,22 +297,22 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
     auVar8 = aeskeygenassist(auVar3,0x10);
     auVar8 = vpshufd_avx(auVar8,0x55);
     auVar5 = vpslldq_avx(auVar3,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x18) = auVar6;
+    *(undefined1 (*) [16])((skey->des).ek + 0x18) = auVar6;
     auVar8 = auVar4 ^ auVar7 ^ auVar8;
     auVar6 = vpshufd_avx(auVar8,0xff);
     auVar6 = auVar5 ^ auVar3 ^ auVar6;
     auVar3 = vshufpd_avx(auVar3,auVar8,0);
     auVar7 = vshufpd_avx(auVar8,auVar6,1);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x1c) = auVar3;
+    *(undefined1 (*) [16])((skey->des).ek + 0x1c) = auVar3;
     auVar4 = vpslldq_avx(auVar8,4);
-    *(undefined1 (*) [16])(param_2->des).dk = auVar7;
+    *(undefined1 (*) [16])(skey->des).dk = auVar7;
     auVar3 = vpslldq_avx(auVar4 ^ auVar8,4);
     auVar3 = auVar3 ^ auVar4 ^ auVar8;
     auVar8 = aeskeygenassist(auVar6,0x20);
     auVar7 = vpslldq_avx(auVar3,4);
     auVar8 = vpshufd_avx(auVar8,0x55);
     auVar8 = auVar7 ^ auVar3 ^ auVar8;
-    *(undefined1 (*) [16])((param_2->des).dk + 4) = auVar8;
+    *(undefined1 (*) [16])((skey->des).dk + 4) = auVar8;
     auVar7 = vpslldq_avx(auVar6,4);
     auVar3 = vpshufd_avx(auVar8,0xff);
     auVar3 = auVar7 ^ auVar6 ^ auVar3;
@@ -327,46 +327,46 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
     auVar6 = vpshufd_avx(auVar8,0xff);
     auVar6 = auVar7 ^ auVar3 ^ auVar6;
     auVar7 = vshufpd_avx(auVar8,auVar6,1);
-    *(undefined1 (*) [16])((param_2->des).dk + 0xc) = auVar7;
+    *(undefined1 (*) [16])((skey->des).dk + 0xc) = auVar7;
     auVar7 = aeskeygenassist(auVar6,0x80);
     auVar6 = vshufpd_avx(auVar3,auVar8,0);
-    *(undefined1 (*) [16])((param_2->des).dk + 8) = auVar6;
+    *(undefined1 (*) [16])((skey->des).dk + 8) = auVar6;
     auVar3 = vpslldq_avx(auVar8,4);
     auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
     auVar6 = auVar6 ^ auVar3 ^ auVar8;
     auVar3 = vpslldq_avx(auVar6,4);
     auVar8 = vpshufd_avx(auVar7,0x55);
     auVar8 = auVar3 ^ auVar6 ^ auVar8;
-    *(undefined1 (*) [16])((param_2->des).dk + 0x10) = auVar8;
-    *(undefined1 (*) [16])((param_2->des).dk + 0x1c) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 0xc));
-    *(undefined1 (*) [16])(param_2->des3).ek[2] = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 8));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 4) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 4));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 8) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])(param_2->des).dk);
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0xc) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x1c));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x10) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x18));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x14) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x14));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x18) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x10));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x1c) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0xc));
-    *(undefined1 (*) [16])(param_2->des3).dk[0] = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 8));
-    *(undefined1 (*) [16])((param_2->des3).dk[0] + 4) = auVar8;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 4));
-    *(undefined1 (*) [16])((param_2->des3).dk[0] + 8) = auVar8;
-    uVar1 = *(undefined8 *)((param_2->des).ek + 2);
-    *(void **)((param_2->des3).dk[0] + 0xc) = param_2->data;
-    *(undefined8 *)((param_2->des3).dk[0] + 0xe) = uVar1;
+    *(undefined1 (*) [16])((skey->des).dk + 0x10) = auVar8;
+    *(undefined1 (*) [16])((skey->des).dk + 0x1c) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 0xc));
+    *(undefined1 (*) [16])(skey->des3).ek[2] = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 8));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 4) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 4));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 8) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])(skey->des).dk);
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0xc) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x1c));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x10) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x18));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x14) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x14));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x18) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x10));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x1c) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0xc));
+    *(undefined1 (*) [16])(skey->des3).dk[0] = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 8));
+    *(undefined1 (*) [16])((skey->des3).dk[0] + 4) = auVar8;
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 4));
+    *(undefined1 (*) [16])((skey->des3).dk[0] + 8) = auVar8;
+    uVar1 = *(undefined8 *)((skey->des).ek + 2);
+    *(void **)((skey->des3).dk[0] + 0xc) = skey->data;
+    *(undefined8 *)((skey->des3).dk[0] + 0xe) = uVar1;
     return;
   }
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 0xc) = auVar8;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 0xc) = auVar8;
   auVar5 = vpslldq_avx(auVar3,4);
   auVar4 = vpslldq_avx(auVar5 ^ auVar3,4);
   auVar8 = vpshufd_avx(auVar7,0x55);
@@ -376,12 +376,12 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar3 = auVar7 ^ auVar6 ^ auVar3;
   auVar7 = vshufpd_avx(auVar8,auVar3,1);
   auVar6 = vshufpd_avx(auVar6,auVar8,0);
-  *(undefined1 (*) [16])((param_2->des).ek + 4) = auVar6;
-  *(undefined1 (*) [16])((param_2->des).ek + 8) = auVar7;
+  *(undefined1 (*) [16])((skey->des).ek + 4) = auVar6;
+  *(undefined1 (*) [16])((skey->des).ek + 8) = auVar7;
   auVar6 = aesimc(auVar6);
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 8) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 8) = auVar6;
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 4) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 4) = auVar6;
   auVar7 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar7 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar7 ^ auVar8;
@@ -389,12 +389,12 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar8 = aeskeygenassist(auVar3,2);
   auVar8 = vpshufd_avx(auVar8,0x55);
   auVar8 = auVar7 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).ek + 0xc) = auVar8;
+  *(undefined1 (*) [16])((skey->des).ek + 0xc) = auVar8;
   auVar6 = vpshufd_avx(auVar8,0xff);
   auVar7 = vpslldq_avx(auVar3,4);
   auVar6 = auVar7 ^ auVar3 ^ auVar6;
   auVar3 = aesimc(auVar8);
-  *(undefined1 (*) [16])(param_2->des3).dk[0] = auVar3;
+  *(undefined1 (*) [16])(skey->des3).dk[0] = auVar3;
   auVar7 = vpslldq_avx(auVar8,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar8,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar8;
@@ -406,13 +406,13 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar6,4);
   auVar3 = auVar7 ^ auVar6 ^ auVar3;
   auVar6 = vshufpd_avx(auVar6,auVar8,0);
-  *(undefined1 (*) [16])((param_2->des).ek + 0x10) = auVar6;
+  *(undefined1 (*) [16])((skey->des).ek + 0x10) = auVar6;
   auVar7 = aesimc(auVar6);
   auVar6 = vshufpd_avx(auVar8,auVar3,1);
-  *(undefined1 (*) [16])((param_2->des).ek + 0x14) = auVar6;
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x1c) = auVar7;
+  *(undefined1 (*) [16])((skey->des).ek + 0x14) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x1c) = auVar7;
   auVar6 = aesimc(auVar6);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x18) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x18) = auVar6;
   auVar7 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar7 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar7 ^ auVar8;
@@ -424,8 +424,8 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpslldq_avx(auVar3,4);
   auVar6 = auVar7 ^ auVar3 ^ auVar6;
   auVar3 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des).ek + 0x18) = auVar8;
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x14) = auVar3;
+  *(undefined1 (*) [16])((skey->des).ek + 0x18) = auVar8;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x14) = auVar3;
   auVar7 = vpslldq_avx(auVar8,4);
   auVar3 = vpslldq_avx(auVar7 ^ auVar8,4);
   auVar3 = auVar3 ^ auVar7 ^ auVar8;
@@ -435,15 +435,15 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar8 = auVar7 ^ auVar3 ^ auVar8;
   auVar7 = vpslldq_avx(auVar6,4);
   auVar3 = vshufpd_avx(auVar6,auVar8,0);
-  *(undefined1 (*) [16])((param_2->des).ek + 0x1c) = auVar3;
+  *(undefined1 (*) [16])((skey->des).ek + 0x1c) = auVar3;
   auVar4 = aesimc(auVar3);
   auVar3 = vpshufd_avx(auVar8,0xff);
   auVar3 = auVar7 ^ auVar6 ^ auVar3;
   auVar6 = vshufpd_avx(auVar8,auVar3,1);
-  *(undefined1 (*) [16])(param_2->des).dk = auVar6;
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x10) = auVar4;
+  *(undefined1 (*) [16])(skey->des).dk = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x10) = auVar4;
   auVar6 = aesimc(auVar6);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0xc) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0xc) = auVar6;
   auVar7 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar7 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar7 ^ auVar8;
@@ -451,10 +451,10 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar8 = aeskeygenassist(auVar3,0x20);
   auVar8 = vpshufd_avx(auVar8,0x55);
   auVar8 = auVar7 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).dk + 4) = auVar8;
+  *(undefined1 (*) [16])((skey->des).dk + 4) = auVar8;
   auVar7 = vpslldq_avx(auVar3,4);
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 8) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 8) = auVar6;
   auVar6 = vpshufd_avx(auVar8,0xff);
   auVar6 = auVar7 ^ auVar3 ^ auVar6;
   auVar7 = vpslldq_avx(auVar8,4);
@@ -466,15 +466,15 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar8 = auVar7 ^ auVar3 ^ auVar8;
   auVar7 = vpslldq_avx(auVar6,4);
   auVar3 = vshufpd_avx(auVar6,auVar8,0);
-  *(undefined1 (*) [16])((param_2->des).dk + 8) = auVar3;
+  *(undefined1 (*) [16])((skey->des).dk + 8) = auVar3;
   auVar4 = aesimc(auVar3);
   auVar3 = vpshufd_avx(auVar8,0xff);
   auVar3 = auVar7 ^ auVar6 ^ auVar3;
   auVar6 = vshufpd_avx(auVar8,auVar3,1);
-  *(undefined1 (*) [16])((param_2->des).dk + 0xc) = auVar6;
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 4) = auVar4;
+  *(undefined1 (*) [16])((skey->des).dk + 0xc) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 4) = auVar4;
   auVar6 = aesimc(auVar6);
-  *(undefined1 (*) [16])(param_2->des3).ek[2] = auVar6;
+  *(undefined1 (*) [16])(skey->des3).ek[2] = auVar6;
   auVar7 = aeskeygenassist(auVar3,0x80);
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
@@ -482,15 +482,15 @@ void __cdecl aesni_expand_key_192(uchar *param_1,Symmetric_key *param_2)
   auVar3 = vpslldq_avx(auVar6,4);
   auVar8 = vpshufd_avx(auVar7,0x55);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).dk + 0x10) = auVar8;
-  *(undefined1 (*) [16])((param_2->des).dk + 0x1c) = auVar8;
+  *(undefined1 (*) [16])((skey->des).dk + 0x10) = auVar8;
+  *(undefined1 (*) [16])((skey->des).dk + 0x1c) = auVar8;
   return;
 }
 
 
 // 1437ACA60  aesni_expand_key_256  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes_ni.c:316)
 
-void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
+void __cdecl aesni_expand_key_256(uchar *key,Symmetric_key *skey)
 
 {
   undefined8 uVar1;
@@ -504,12 +504,12 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   undefined1 auVar9 [32];
   undefined1 auVar10 [32];
   
-  iVar2 = sse2_aligned(param_2);
-  auVar7 = *(undefined1 (*) [16])param_1;
+  iVar2 = sse2_aligned(skey);
+  auVar7 = *(undefined1 (*) [16])key;
   if (iVar2 != 0) {
     auVar3 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])param_2 = auVar7;
-    auVar8 = *(undefined1 (*) [16])(param_1 + 0x10);
+    *(undefined1 (*) [16])skey = auVar7;
+    auVar8 = *(undefined1 (*) [16])(key + 0x10);
     auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
     auVar6 = auVar6 ^ auVar3 ^ auVar7;
     auVar3 = vpslldq_avx(auVar6,4);
@@ -523,7 +523,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar6 = aeskeygenassist(auVar7,0);
     auVar6 = vpshufd_avx(auVar6,0xaa);
     auVar5 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 4) = auVar8;
+    *(undefined1 (*) [16])((skey->des).ek + 4) = auVar8;
     auVar6 = auVar4 ^ auVar3 ^ auVar6;
     auVar3 = vpslldq_avx(auVar5 ^ auVar7,4);
     auVar3 = auVar3 ^ auVar5 ^ auVar7;
@@ -531,7 +531,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar8 = aeskeygenassist(auVar6,2);
     auVar8 = vpshufd_avx(auVar8,0xff);
     auVar5 = vpslldq_avx(auVar6,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 8) = auVar7;
+    *(undefined1 (*) [16])((skey->des).ek + 8) = auVar7;
     auVar8 = auVar4 ^ auVar3 ^ auVar8;
     auVar3 = vpslldq_avx(auVar5 ^ auVar6,4);
     auVar3 = auVar3 ^ auVar5 ^ auVar6;
@@ -539,7 +539,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar7 = aeskeygenassist(auVar8,0);
     auVar7 = vpshufd_avx(auVar7,0xaa);
     auVar5 = vpslldq_avx(auVar8,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0xc) = auVar6;
+    *(undefined1 (*) [16])((skey->des).ek + 0xc) = auVar6;
     auVar7 = auVar4 ^ auVar3 ^ auVar7;
     auVar3 = vpslldq_avx(auVar5 ^ auVar8,4);
     auVar3 = auVar3 ^ auVar5 ^ auVar8;
@@ -547,7 +547,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar6 = aeskeygenassist(auVar7,4);
     auVar6 = vpshufd_avx(auVar6,0xff);
     auVar5 = vpslldq_avx(auVar7,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x10) = auVar8;
+    *(undefined1 (*) [16])((skey->des).ek + 0x10) = auVar8;
     auVar6 = auVar4 ^ auVar3 ^ auVar6;
     auVar3 = vpslldq_avx(auVar5 ^ auVar7,4);
     auVar3 = auVar3 ^ auVar5 ^ auVar7;
@@ -555,7 +555,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar8 = aeskeygenassist(auVar6,0);
     auVar8 = vpshufd_avx(auVar8,0xaa);
     auVar5 = vpslldq_avx(auVar6,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x14) = auVar7;
+    *(undefined1 (*) [16])((skey->des).ek + 0x14) = auVar7;
     auVar8 = auVar4 ^ auVar3 ^ auVar8;
     auVar3 = vpslldq_avx(auVar5 ^ auVar6,4);
     auVar3 = auVar3 ^ auVar5 ^ auVar6;
@@ -563,17 +563,17 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar7 = aeskeygenassist(auVar8,8);
     auVar7 = vpshufd_avx(auVar7,0xff);
     auVar5 = vpslldq_avx(auVar8,4);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x18) = auVar6;
+    *(undefined1 (*) [16])((skey->des).ek + 0x18) = auVar6;
     auVar7 = auVar4 ^ auVar3 ^ auVar7;
     auVar6 = vpslldq_avx(auVar5 ^ auVar8,4);
     auVar6 = auVar6 ^ auVar5 ^ auVar8;
     auVar3 = vpslldq_avx(auVar6,4);
     auVar4 = aeskeygenassist(auVar7,0);
-    *(undefined1 (*) [16])((param_2->des).ek + 0x1c) = auVar8;
-    *(undefined1 (*) [16])(param_2->des).dk = auVar7;
+    *(undefined1 (*) [16])((skey->des).ek + 0x1c) = auVar8;
+    *(undefined1 (*) [16])(skey->des).dk = auVar7;
     auVar8 = vpshufd_avx(auVar4,0xaa);
     auVar8 = auVar3 ^ auVar6 ^ auVar8;
-    *(undefined1 (*) [16])((param_2->des).dk + 4) = auVar8;
+    *(undefined1 (*) [16])((skey->des).dk + 4) = auVar8;
     auVar4 = aeskeygenassist(auVar8,0x10);
     auVar3 = vpslldq_avx(auVar7,4);
     auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
@@ -581,7 +581,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar7 = vpshufd_avx(auVar4,0xff);
     auVar3 = vpslldq_avx(auVar6,4);
     auVar7 = auVar3 ^ auVar6 ^ auVar7;
-    *(undefined1 (*) [16])((param_2->des).dk + 8) = auVar7;
+    *(undefined1 (*) [16])((skey->des).dk + 8) = auVar7;
     auVar3 = vpslldq_avx(auVar8,4);
     auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
     auVar6 = auVar6 ^ auVar3 ^ auVar8;
@@ -589,7 +589,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar8 = aeskeygenassist(auVar7,0);
     auVar8 = vpshufd_avx(auVar8,0xaa);
     auVar8 = auVar3 ^ auVar6 ^ auVar8;
-    *(undefined1 (*) [16])((param_2->des).dk + 0xc) = auVar8;
+    *(undefined1 (*) [16])((skey->des).dk + 0xc) = auVar8;
     auVar4 = aeskeygenassist(auVar8,0x20);
     auVar3 = vpslldq_avx(auVar7,4);
     auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
@@ -597,7 +597,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar7 = vpshufd_avx(auVar4,0xff);
     auVar3 = vpslldq_avx(auVar6,4);
     auVar7 = auVar3 ^ auVar6 ^ auVar7;
-    *(undefined1 (*) [16])((param_2->des).dk + 0x10) = auVar7;
+    *(undefined1 (*) [16])((skey->des).dk + 0x10) = auVar7;
     auVar3 = vpslldq_avx(auVar8,4);
     auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
     auVar6 = auVar6 ^ auVar3 ^ auVar8;
@@ -605,7 +605,7 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar8 = aeskeygenassist(auVar7,0);
     auVar8 = vpshufd_avx(auVar8,0xaa);
     auVar8 = auVar3 ^ auVar6 ^ auVar8;
-    *(undefined1 (*) [16])((param_2->des).dk + 0x14) = auVar8;
+    *(undefined1 (*) [16])((skey->des).dk + 0x14) = auVar8;
     auVar3 = aeskeygenassist(auVar8,0x40);
     auVar6 = vpslldq_avx(auVar7,4);
     auVar8 = vpslldq_avx(auVar6 ^ auVar7,4);
@@ -613,46 +613,46 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
     auVar6 = vpslldq_avx(auVar8,4);
     auVar7 = vpshufd_avx(auVar3,0xff);
     auVar7 = auVar6 ^ auVar8 ^ auVar7;
-    auVar8 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 0x14));
+    auVar8 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 0x14));
     auVar9._16_16_ = auVar7;
     auVar9._0_16_ = auVar7;
-    *(undefined1 (*) [32])((param_2->des).dk + 0x18) = auVar9;
-    *(undefined1 (*) [16])(param_2->des3).ek[2] = auVar8;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 0x10));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 4) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 0xc));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 8) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 8));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0xc) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).dk + 4));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x10) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])(param_2->des).dk);
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x14) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x1c));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x18) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x18));
-    *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x1c) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x14));
-    *(undefined1 (*) [16])(param_2->des3).dk[0] = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0x10));
-    *(undefined1 (*) [16])((param_2->des3).dk[0] + 4) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 0xc));
-    *(undefined1 (*) [16])((param_2->des3).dk[0] + 8) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 8));
-    *(undefined1 (*) [16])((param_2->des3).dk[0] + 0xc) = auVar7;
-    auVar7 = aesimc(*(undefined1 (*) [16])((param_2->des).ek + 4));
-    *(undefined1 (*) [16])((param_2->des3).dk[0] + 0x10) = auVar7;
-    uVar1 = *(undefined8 *)((param_2->des).ek + 2);
-    *(void **)((param_2->des3).dk[0] + 0x14) = param_2->data;
-    *(undefined8 *)((param_2->des3).dk[0] + 0x16) = uVar1;
+    *(undefined1 (*) [32])((skey->des).dk + 0x18) = auVar9;
+    *(undefined1 (*) [16])(skey->des3).ek[2] = auVar8;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 0x10));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 4) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 0xc));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 8) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 8));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0xc) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).dk + 4));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x10) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])(skey->des).dk);
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x14) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x1c));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x18) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x18));
+    *(undefined1 (*) [16])((skey->des3).ek[2] + 0x1c) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x14));
+    *(undefined1 (*) [16])(skey->des3).dk[0] = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0x10));
+    *(undefined1 (*) [16])((skey->des3).dk[0] + 4) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 0xc));
+    *(undefined1 (*) [16])((skey->des3).dk[0] + 8) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 8));
+    *(undefined1 (*) [16])((skey->des3).dk[0] + 0xc) = auVar7;
+    auVar7 = aesimc(*(undefined1 (*) [16])((skey->des).ek + 4));
+    *(undefined1 (*) [16])((skey->des3).dk[0] + 0x10) = auVar7;
+    uVar1 = *(undefined8 *)((skey->des).ek + 2);
+    *(void **)((skey->des3).dk[0] + 0x14) = skey->data;
+    *(undefined8 *)((skey->des3).dk[0] + 0x16) = uVar1;
     return;
   }
-  auVar8 = *(undefined1 (*) [16])(param_1 + 0x10);
-  *(undefined1 (*) [16])param_2 = auVar7;
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 0x14) = auVar7;
-  *(undefined1 (*) [16])((param_2->des).ek + 4) = auVar8;
+  auVar8 = *(undefined1 (*) [16])(key + 0x10);
+  *(undefined1 (*) [16])skey = auVar7;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 0x14) = auVar7;
+  *(undefined1 (*) [16])((skey->des).ek + 4) = auVar8;
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 0x10) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 0x10) = auVar6;
   auVar3 = vpslldq_avx(auVar7,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar7;
@@ -660,9 +660,9 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar7 = aeskeygenassist(auVar8,1);
   auVar7 = vpshufd_avx(auVar7,0xff);
   auVar7 = auVar3 ^ auVar6 ^ auVar7;
-  *(undefined1 (*) [16])((param_2->des).ek + 8) = auVar7;
+  *(undefined1 (*) [16])((skey->des).ek + 8) = auVar7;
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 0xc) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 0xc) = auVar6;
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar8;
@@ -670,9 +670,9 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar8 = aeskeygenassist(auVar7,0);
   auVar8 = vpshufd_avx(auVar8,0xaa);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).ek + 0xc) = auVar8;
+  *(undefined1 (*) [16])((skey->des).ek + 0xc) = auVar8;
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 8) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 8) = auVar6;
   auVar3 = vpslldq_avx(auVar7,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar7;
@@ -680,9 +680,9 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar7 = aeskeygenassist(auVar8,2);
   auVar7 = vpshufd_avx(auVar7,0xff);
   auVar7 = auVar3 ^ auVar6 ^ auVar7;
-  *(undefined1 (*) [16])((param_2->des).ek + 0x10) = auVar7;
+  *(undefined1 (*) [16])((skey->des).ek + 0x10) = auVar7;
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).dk[0] + 4) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).dk[0] + 4) = auVar6;
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar8;
@@ -690,9 +690,9 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar8 = aeskeygenassist(auVar7,0);
   auVar8 = vpshufd_avx(auVar8,0xaa);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).ek + 0x14) = auVar8;
+  *(undefined1 (*) [16])((skey->des).ek + 0x14) = auVar8;
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])(param_2->des3).dk[0] = auVar6;
+  *(undefined1 (*) [16])(skey->des3).dk[0] = auVar6;
   auVar3 = vpslldq_avx(auVar7,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar7;
@@ -700,9 +700,9 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar7 = aeskeygenassist(auVar8,4);
   auVar7 = vpshufd_avx(auVar7,0xff);
   auVar7 = auVar3 ^ auVar6 ^ auVar7;
-  *(undefined1 (*) [16])((param_2->des).ek + 0x18) = auVar7;
+  *(undefined1 (*) [16])((skey->des).ek + 0x18) = auVar7;
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x1c) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x1c) = auVar6;
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar8;
@@ -711,8 +711,8 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar8 = vpshufd_avx(auVar8,0xaa);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des).ek + 0x1c) = auVar8;
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x18) = auVar6;
+  *(undefined1 (*) [16])((skey->des).ek + 0x1c) = auVar8;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x18) = auVar6;
   auVar3 = vpslldq_avx(auVar7,4);
   auVar4 = aeskeygenassist(auVar8,8);
   auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
@@ -720,50 +720,50 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar7 = vpshufd_avx(auVar4,0xff);
   auVar3 = vpslldq_avx(auVar6,4);
   auVar7 = auVar3 ^ auVar6 ^ auVar7;
-  *(undefined1 (*) [16])(param_2->des).dk = auVar7;
+  *(undefined1 (*) [16])(skey->des).dk = auVar7;
   auVar4 = aeskeygenassist(auVar7,0);
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x14) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x14) = auVar6;
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar8;
   auVar8 = vpshufd_avx(auVar4,0xaa);
   auVar3 = vpslldq_avx(auVar6,4);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).dk + 4) = auVar8;
+  *(undefined1 (*) [16])((skey->des).dk + 4) = auVar8;
   auVar4 = aeskeygenassist(auVar8,0x10);
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0x10) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0x10) = auVar6;
   auVar3 = vpslldq_avx(auVar7,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar7;
   auVar7 = vpshufd_avx(auVar4,0xff);
   auVar3 = vpslldq_avx(auVar6,4);
   auVar7 = auVar3 ^ auVar6 ^ auVar7;
-  *(undefined1 (*) [16])((param_2->des).dk + 8) = auVar7;
+  *(undefined1 (*) [16])((skey->des).dk + 8) = auVar7;
   auVar4 = aeskeygenassist(auVar7,0);
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 0xc) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 0xc) = auVar6;
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar8;
   auVar8 = vpshufd_avx(auVar4,0xaa);
   auVar3 = vpslldq_avx(auVar6,4);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
-  *(undefined1 (*) [16])((param_2->des).dk + 0xc) = auVar8;
+  *(undefined1 (*) [16])((skey->des).dk + 0xc) = auVar8;
   auVar4 = aeskeygenassist(auVar8,0x20);
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 8) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 8) = auVar6;
   auVar3 = vpslldq_avx(auVar7,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar7,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar7;
   auVar7 = vpshufd_avx(auVar4,0xff);
   auVar3 = vpslldq_avx(auVar6,4);
   auVar7 = auVar3 ^ auVar6 ^ auVar7;
-  *(undefined1 (*) [16])((param_2->des).dk + 0x10) = auVar7;
+  *(undefined1 (*) [16])((skey->des).dk + 0x10) = auVar7;
   auVar4 = aeskeygenassist(auVar7,0);
   auVar6 = aesimc(auVar7);
-  *(undefined1 (*) [16])((param_2->des3).ek[2] + 4) = auVar6;
+  *(undefined1 (*) [16])((skey->des3).ek[2] + 4) = auVar6;
   auVar3 = vpslldq_avx(auVar8,4);
   auVar6 = vpslldq_avx(auVar3 ^ auVar8,4);
   auVar6 = auVar6 ^ auVar3 ^ auVar8;
@@ -771,8 +771,8 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar3 = vpslldq_avx(auVar6,4);
   auVar8 = auVar3 ^ auVar6 ^ auVar8;
   auVar6 = aesimc(auVar8);
-  *(undefined1 (*) [16])((param_2->des).dk + 0x14) = auVar8;
-  *(undefined1 (*) [16])(param_2->des3).ek[2] = auVar6;
+  *(undefined1 (*) [16])((skey->des).dk + 0x14) = auVar8;
+  *(undefined1 (*) [16])(skey->des3).ek[2] = auVar6;
   auVar3 = aeskeygenassist(auVar8,0x40);
   auVar6 = vpslldq_avx(auVar7,4);
   auVar8 = vpslldq_avx(auVar6 ^ auVar7,4);
@@ -782,29 +782,29 @@ void __cdecl aesni_expand_key_256(uchar *param_1,Symmetric_key *param_2)
   auVar7 = auVar6 ^ auVar8 ^ auVar7;
   auVar10._16_16_ = auVar7;
   auVar10._0_16_ = auVar7;
-  *(undefined1 (*) [32])((param_2->des).dk + 0x18) = auVar10;
+  *(undefined1 (*) [32])((skey->des).dk + 0x18) = auVar10;
   return;
 }
 
 
 // 1437ABBE0  aes_ni_setup  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes_ni.c:428)
 
-int __cdecl aes_ni_setup(uchar *param_1,int param_2,int param_3,Symmetric_key *param_4)
+int __cdecl aes_ni_setup(uchar *key,int keylen,int num_rounds,Symmetric_key *skey)
 
 {
   uint uVar1;
   
-  uVar1 = (param_4->des3).dk[0][0x18];
+  uVar1 = (skey->des3).dk[0][0x18];
   if (uVar1 == 10) {
-    aesni_expand_key_128(param_1,param_4);
+    aesni_expand_key_128(key,skey);
     return 0;
   }
   if (uVar1 == 0xc) {
-    aesni_expand_key_192(param_1,param_4);
+    aesni_expand_key_192(key,skey);
     return 0;
   }
   if (uVar1 == 0xe) {
-    aesni_expand_key_256(param_1,param_4);
+    aesni_expand_key_256(key,skey);
     return 0;
   }
   return 1;
@@ -816,7 +816,7 @@ int __cdecl aes_ni_setup(uchar *param_1,int param_2,int param_3,Symmetric_key *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl aes_ni_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl aes_ni_ecb_encrypt(uchar *pt,uchar *ct,Symmetric_key *skey)
 
 {
   int iVar1;
@@ -856,43 +856,43 @@ int __cdecl aes_ni_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *para
   undefined8 local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_138;
-  auVar4 = ZEXT1664(*(undefined1 (*) [16])param_1);
-  iVar1 = sse2_aligned(param_3);
-  pSVar2 = param_3;
+  auVar4 = ZEXT1664(*(undefined1 (*) [16])pt);
+  iVar1 = sse2_aligned(skey);
+  pSVar2 = skey;
   if (iVar1 == 0) {
-    local_108 = *(undefined8 *)((param_3->des).ek + 4);
-    uStack_100 = *(undefined8 *)((param_3->des).ek + 6);
-    uStack_f8 = *(undefined8 *)((param_3->des).ek + 8);
-    uStack_f0 = *(undefined8 *)((param_3->des).ek + 10);
-    local_e8 = *(undefined8 *)((param_3->des).ek + 0xc);
-    uStack_e0 = *(undefined8 *)((param_3->des).ek + 0xe);
-    uStack_d8 = *(undefined8 *)((param_3->des).ek + 0x10);
-    uStack_d0 = *(undefined8 *)((param_3->des).ek + 0x12);
-    local_c8 = *(undefined8 *)((param_3->des).ek + 0x14);
-    uStack_c0 = *(undefined8 *)((param_3->des).ek + 0x16);
-    uStack_b8 = *(undefined8 *)((param_3->des).ek + 0x18);
-    uStack_b0 = *(undefined8 *)((param_3->des).ek + 0x1a);
-    local_a8 = *(undefined8 *)((param_3->des).ek + 0x1c);
-    uStack_a0 = *(undefined8 *)((param_3->des).ek + 0x1e);
-    uStack_98 = *(undefined8 *)(param_3->des).dk;
-    uStack_90 = *(undefined8 *)((param_3->des).dk + 2);
-    local_88 = *(undefined8 *)((param_3->des).dk + 4);
-    uStack_80 = *(undefined8 *)((param_3->des).dk + 6);
-    uStack_78 = *(undefined8 *)((param_3->des).dk + 8);
-    uStack_70 = *(undefined8 *)((param_3->des).dk + 10);
-    local_68 = *(undefined8 *)((param_3->des).dk + 0xc);
-    uStack_60 = *(undefined8 *)((param_3->des).dk + 0xe);
-    uStack_58 = *(undefined8 *)((param_3->des).dk + 0x10);
-    uStack_50 = *(undefined8 *)((param_3->des).dk + 0x12);
-    local_48 = *(undefined8 *)((param_3->des).dk + 0x14);
-    uStack_40 = *(undefined8 *)((param_3->des).dk + 0x16);
-    uStack_38 = *(undefined8 *)((param_3->des).dk + 0x18);
-    uStack_30 = *(undefined8 *)((param_3->des).dk + 0x1a);
-    local_118 = *(undefined1 (*) [16])param_3;
+    local_108 = *(undefined8 *)((skey->des).ek + 4);
+    uStack_100 = *(undefined8 *)((skey->des).ek + 6);
+    uStack_f8 = *(undefined8 *)((skey->des).ek + 8);
+    uStack_f0 = *(undefined8 *)((skey->des).ek + 10);
+    local_e8 = *(undefined8 *)((skey->des).ek + 0xc);
+    uStack_e0 = *(undefined8 *)((skey->des).ek + 0xe);
+    uStack_d8 = *(undefined8 *)((skey->des).ek + 0x10);
+    uStack_d0 = *(undefined8 *)((skey->des).ek + 0x12);
+    local_c8 = *(undefined8 *)((skey->des).ek + 0x14);
+    uStack_c0 = *(undefined8 *)((skey->des).ek + 0x16);
+    uStack_b8 = *(undefined8 *)((skey->des).ek + 0x18);
+    uStack_b0 = *(undefined8 *)((skey->des).ek + 0x1a);
+    local_a8 = *(undefined8 *)((skey->des).ek + 0x1c);
+    uStack_a0 = *(undefined8 *)((skey->des).ek + 0x1e);
+    uStack_98 = *(undefined8 *)(skey->des).dk;
+    uStack_90 = *(undefined8 *)((skey->des).dk + 2);
+    local_88 = *(undefined8 *)((skey->des).dk + 4);
+    uStack_80 = *(undefined8 *)((skey->des).dk + 6);
+    uStack_78 = *(undefined8 *)((skey->des).dk + 8);
+    uStack_70 = *(undefined8 *)((skey->des).dk + 10);
+    local_68 = *(undefined8 *)((skey->des).dk + 0xc);
+    uStack_60 = *(undefined8 *)((skey->des).dk + 0xe);
+    uStack_58 = *(undefined8 *)((skey->des).dk + 0x10);
+    uStack_50 = *(undefined8 *)((skey->des).dk + 0x12);
+    local_48 = *(undefined8 *)((skey->des).dk + 0x14);
+    uStack_40 = *(undefined8 *)((skey->des).dk + 0x16);
+    uStack_38 = *(undefined8 *)((skey->des).dk + 0x18);
+    uStack_30 = *(undefined8 *)((skey->des).dk + 0x1a);
+    local_118 = *(undefined1 (*) [16])skey;
     pSVar2 = (Symmetric_key *)&stack0xfffffffffffffee8;
   }
-  iVar1 = (param_3->rijndael).Nr;
-  auVar3 = aesenc(*(undefined1 (*) [16])param_3 ^ auVar4._0_16_,
+  iVar1 = (skey->rijndael).Nr;
+  auVar3 = aesenc(*(undefined1 (*) [16])skey ^ auVar4._0_16_,
                   *(undefined1 (*) [16])((pSVar2->des).ek + 4));
   auVar3 = aesenc(auVar3,*(undefined1 (*) [16])((pSVar2->des).ek + 8));
   auVar3 = aesenc(auVar3,*(undefined1 (*) [16])((pSVar2->des).ek + 0xc));
@@ -911,7 +911,7 @@ int __cdecl aes_ni_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *para
     auVar3 = aesenc(auVar3,*(undefined1 (*) [16])((pSVar2->des).dk + 0x14));
   }
   auVar3 = aesenclast(auVar3,*(undefined1 (*) [16])((longlong)pSVar2 + (longlong)iVar1 * 0x10));
-  *(undefined1 (*) [16])param_2 = auVar3;
+  *(undefined1 (*) [16])ct = auVar3;
   return 0;
 }
 
@@ -921,13 +921,13 @@ int __cdecl aes_ni_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl aes_ni_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl aes_ni_ecb_decrypt(uchar *ct,uchar *pt,Symmetric_key *skey)
 
 {
   int iVar1;
-  uint *puVar2;
-  undefined1 auVar3 [16];
-  undefined1 auVar4 [64];
+  uint *p;
+  undefined1 auVar2 [16];
+  undefined1 auVar3 [64];
   undefined1 auStack_148 [32];
   undefined1 local_128 [16];
   undefined8 local_118;
@@ -961,61 +961,61 @@ int __cdecl aes_ni_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_148;
-  auVar4 = ZEXT1664(*(undefined1 (*) [16])param_1);
-  puVar2 = (param_3->des3).ek[1] + 0x1c;
-  iVar1 = sse2_aligned(puVar2);
-  local_128 = *(undefined1 (*) [16])puVar2;
+  auVar3 = ZEXT1664(*(undefined1 (*) [16])ct);
+  p = (skey->des3).ek[1] + 0x1c;
+  iVar1 = sse2_aligned(p);
+  local_128 = *(undefined1 (*) [16])p;
   if (iVar1 == 0) {
-    local_118 = *(undefined8 *)(param_3->des3).ek[2];
-    uStack_110 = *(undefined8 *)((param_3->des3).ek[2] + 2);
-    uStack_108 = *(undefined8 *)((param_3->des3).ek[2] + 4);
-    uStack_100 = *(undefined8 *)((param_3->des3).ek[2] + 6);
-    local_f8 = *(undefined8 *)((param_3->des3).ek[2] + 8);
-    uStack_f0 = *(undefined8 *)((param_3->des3).ek[2] + 10);
-    uStack_e8 = *(undefined8 *)((param_3->des3).ek[2] + 0xc);
-    uStack_e0 = *(undefined8 *)((param_3->des3).ek[2] + 0xe);
-    local_d8 = *(undefined8 *)((param_3->des3).ek[2] + 0x10);
-    uStack_d0 = *(undefined8 *)((param_3->des3).ek[2] + 0x12);
-    uStack_c8 = *(undefined8 *)((param_3->des3).ek[2] + 0x14);
-    uStack_c0 = *(undefined8 *)((param_3->des3).ek[2] + 0x16);
-    local_b8 = *(undefined8 *)((param_3->des3).ek[2] + 0x18);
-    uStack_b0 = *(undefined8 *)((param_3->des3).ek[2] + 0x1a);
-    uStack_a8 = *(undefined8 *)((param_3->des3).ek[2] + 0x1c);
-    uStack_a0 = *(undefined8 *)((param_3->des3).ek[2] + 0x1e);
-    local_98 = *(undefined8 *)(param_3->des3).dk[0];
-    uStack_90 = *(undefined8 *)((param_3->des3).dk[0] + 2);
-    uStack_88 = *(undefined8 *)((param_3->des3).dk[0] + 4);
-    uStack_80 = *(undefined8 *)((param_3->des3).dk[0] + 6);
-    local_78 = *(undefined8 *)((param_3->des3).dk[0] + 8);
-    uStack_70 = *(undefined8 *)((param_3->des3).dk[0] + 10);
-    uStack_68 = *(undefined8 *)((param_3->des3).dk[0] + 0xc);
-    uStack_60 = *(undefined8 *)((param_3->des3).dk[0] + 0xe);
-    local_58 = *(undefined8 *)((param_3->des3).dk[0] + 0x10);
-    uStack_50 = *(undefined8 *)((param_3->des3).dk[0] + 0x12);
-    uStack_48 = *(undefined8 *)((param_3->des3).dk[0] + 0x14);
-    uStack_40 = *(undefined8 *)((param_3->des3).dk[0] + 0x16);
-    puVar2 = (uint *)local_128;
+    local_118 = *(undefined8 *)(skey->des3).ek[2];
+    uStack_110 = *(undefined8 *)((skey->des3).ek[2] + 2);
+    uStack_108 = *(undefined8 *)((skey->des3).ek[2] + 4);
+    uStack_100 = *(undefined8 *)((skey->des3).ek[2] + 6);
+    local_f8 = *(undefined8 *)((skey->des3).ek[2] + 8);
+    uStack_f0 = *(undefined8 *)((skey->des3).ek[2] + 10);
+    uStack_e8 = *(undefined8 *)((skey->des3).ek[2] + 0xc);
+    uStack_e0 = *(undefined8 *)((skey->des3).ek[2] + 0xe);
+    local_d8 = *(undefined8 *)((skey->des3).ek[2] + 0x10);
+    uStack_d0 = *(undefined8 *)((skey->des3).ek[2] + 0x12);
+    uStack_c8 = *(undefined8 *)((skey->des3).ek[2] + 0x14);
+    uStack_c0 = *(undefined8 *)((skey->des3).ek[2] + 0x16);
+    local_b8 = *(undefined8 *)((skey->des3).ek[2] + 0x18);
+    uStack_b0 = *(undefined8 *)((skey->des3).ek[2] + 0x1a);
+    uStack_a8 = *(undefined8 *)((skey->des3).ek[2] + 0x1c);
+    uStack_a0 = *(undefined8 *)((skey->des3).ek[2] + 0x1e);
+    local_98 = *(undefined8 *)(skey->des3).dk[0];
+    uStack_90 = *(undefined8 *)((skey->des3).dk[0] + 2);
+    uStack_88 = *(undefined8 *)((skey->des3).dk[0] + 4);
+    uStack_80 = *(undefined8 *)((skey->des3).dk[0] + 6);
+    local_78 = *(undefined8 *)((skey->des3).dk[0] + 8);
+    uStack_70 = *(undefined8 *)((skey->des3).dk[0] + 10);
+    uStack_68 = *(undefined8 *)((skey->des3).dk[0] + 0xc);
+    uStack_60 = *(undefined8 *)((skey->des3).dk[0] + 0xe);
+    local_58 = *(undefined8 *)((skey->des3).dk[0] + 0x10);
+    uStack_50 = *(undefined8 *)((skey->des3).dk[0] + 0x12);
+    uStack_48 = *(undefined8 *)((skey->des3).dk[0] + 0x14);
+    uStack_40 = *(undefined8 *)((skey->des3).dk[0] + 0x16);
+    p = (uint *)local_128;
   }
-  iVar1 = (param_3->rijndael).Nr;
-  auVar3 = aesdec(local_128 ^ auVar4._0_16_,*(undefined1 (*) [16])(puVar2 + 4));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 8));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0xc));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x10));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x14));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x18));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x1c));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x20));
-  auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x24));
+  iVar1 = (skey->rijndael).Nr;
+  auVar2 = aesdec(local_128 ^ auVar3._0_16_,*(undefined1 (*) [16])(p + 4));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 8));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0xc));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x10));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x14));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x18));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x1c));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x20));
+  auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x24));
   if (10 < iVar1) {
-    auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x28));
-    auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x2c));
+    auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x28));
+    auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x2c));
   }
   if (0xc < iVar1) {
-    auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x30));
-    auVar3 = aesdec(auVar3,*(undefined1 (*) [16])(puVar2 + 0x34));
+    auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x30));
+    auVar2 = aesdec(auVar2,*(undefined1 (*) [16])(p + 0x34));
   }
-  auVar3 = aesdeclast(auVar3,*(undefined1 (*) [16])(puVar2 + (longlong)iVar1 * 4));
-  *(undefined1 (*) [16])param_2 = auVar3;
+  auVar2 = aesdeclast(auVar2,*(undefined1 (*) [16])(p + (longlong)iVar1 * 4));
+  *(undefined1 (*) [16])pt = auVar2;
   return 0;
 }
 

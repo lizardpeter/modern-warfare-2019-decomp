@@ -5,7 +5,7 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<ReflectStrings,ReflectStrings>(hkRefPtr<ReflectStrings> *param_1)
+hkSingletonUtil::initWith<ReflectStrings,ReflectStrings>(hkRefPtr<ReflectStrings> *ptr)
 
 {
   ReflectStrings *this;
@@ -13,7 +13,7 @@ hkSingletonUtil::initWith<ReflectStrings,ReflectStrings>(hkRefPtr<ReflectStrings
   ReflectStrings *pRVar2;
   hkStringMapOperations local_res8;
   
-  if (param_1->m_ptr == (ReflectStrings *)0x0) {
+  if (ptr->m_ptr == (ReflectStrings *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -42,12 +42,12 @@ hkSingletonUtil::initWith<ReflectStrings,ReflectStrings>(hkRefPtr<ReflectStrings
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>
                 (&(pRVar2->m_flagFromString).m_map,local_res8);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pRVar2 != this) {
       if (this != (ReflectStrings *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pRVar2;
+      ptr->m_ptr = pRVar2;
     }
     return (hkResult)0;
   }
@@ -59,7 +59,7 @@ hkSingletonUtil::initWith<ReflectStrings,ReflectStrings>(hkRefPtr<ReflectStrings
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<ReflectStrings>(hkRefPtr<ReflectStrings> *param_1)
+hkResult __cdecl hkSingletonUtil::init<ReflectStrings>(hkRefPtr<ReflectStrings> *ptr)
 
 {
   ReflectStrings *this;
@@ -67,7 +67,7 @@ hkResult __cdecl hkSingletonUtil::init<ReflectStrings>(hkRefPtr<ReflectStrings> 
   ReflectStrings *pRVar2;
   hkStringMapOperations hStackX_8;
   
-  if (param_1->m_ptr == (ReflectStrings *)0x0) {
+  if (ptr->m_ptr == (ReflectStrings *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -96,12 +96,12 @@ hkResult __cdecl hkSingletonUtil::init<ReflectStrings>(hkRefPtr<ReflectStrings> 
       hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>
                 (&(pRVar2->m_flagFromString).m_map,hStackX_8);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (pRVar2 != this) {
       if (this != (ReflectStrings *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = pRVar2;
+      ptr->m_ptr = pRVar2;
     }
     return (hkResult)0;
   }
@@ -111,22 +111,22 @@ hkResult __cdecl hkSingletonUtil::init<ReflectStrings>(hkRefPtr<ReflectStrings> 
 
 // 142C08F90  quit<ReflectStrings>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<ReflectStrings>(hkRefPtr<ReflectStrings> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<ReflectStrings>(hkRefPtr<ReflectStrings> *ptr)
 
 {
   ReflectStrings *this;
   ReflectStrings *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (ReflectStrings *)0x0;
   if (this != (ReflectStrings *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (ReflectStrings *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (ReflectStrings *)0x0;
+  ptr->m_ptr = (ReflectStrings *)0x0;
   if (this != (ReflectStrings *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -136,66 +136,65 @@ hkResult __cdecl hkSingletonUtil::quit<ReflectStrings>(hkRefPtr<ReflectStrings> 
 
 // 142C09700  intern  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectutil.cpp:36)
 
-char * __thiscall
-ReflectStrings::intern(ReflectStrings *this,char *param_1,int param_2,bool param_3)
+char * __thiscall ReflectStrings::intern(ReflectStrings *this,char *str,int len,bool copy)
 
 {
   hkStringMap<int,hkContainerHeapAllocator> *this_00;
   int iVar1;
   uint uVar2;
-  Dummy *pDVar3;
-  char *pcVar4;
+  Dummy *it;
+  char *pcVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   char *local_18;
   int local_10;
   uint local_c;
   
-  lVar6 = (longlong)param_2;
+  lVar5 = (longlong)len;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   local_18 = (char *)0x0;
   local_10 = 0;
   local_c = 0x80000000;
-  if (param_2 != -1) {
+  if (len != -1) {
     iVar1 = 0;
-    if (0 < param_2) {
-      hkArrayUtil::_reserve
-                ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_18,param_2,1);
+    if (0 < len) {
+      hkArrayUtil::_reserve((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_18,len,1)
+      ;
       iVar1 = local_10;
     }
-    pcVar4 = local_18 + iVar1;
-    if (0 < param_2) {
-      lVar5 = (longlong)param_1 - (longlong)pcVar4;
+    pcVar3 = local_18 + iVar1;
+    if (0 < len) {
+      lVar4 = (longlong)str - (longlong)pcVar3;
       do {
-        *pcVar4 = pcVar4[lVar5];
-        pcVar4 = pcVar4 + 1;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
+        *pcVar3 = pcVar3[lVar4];
+        pcVar3 = pcVar3 + 1;
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
     }
-    local_10 = param_2;
-    if (param_2 == (local_c & 0x3fffffff)) {
+    local_10 = len;
+    if (len == (local_c & 0x3fffffff)) {
       hkArrayUtil::_reserveMore((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,&local_18,1)
       ;
     }
     local_18[local_10] = '\0';
     local_10 = local_10 + 1;
-    param_1 = local_18;
+    str = local_18;
   }
   this_00 = &this->m_flagFromString;
-  pDVar3 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
-                     (&this_00->m_map,(ulong64)param_1);
+  it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
+                 (&this_00->m_map,(ulong64)str);
   uVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                    (&this_00->m_map,pDVar3);
+                    (&this_00->m_map,it);
   if (uVar2 == 0) {
-    if (param_3) {
-      param_1 = hkString::strDup(param_1);
+    if (copy) {
+      str = hkString::strDup(str);
     }
     hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert
-              (&this_00->m_map,(ulong64)param_1,(ulonglong)param_3);
+              (&this_00->m_map,(ulong64)str,(ulonglong)copy);
   }
   else {
-    param_1 = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
-                                (&this_00->m_map,pDVar3);
+    str = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
+                            (&this_00->m_map,it);
   }
   local_10 = 0;
   if (-1 < (int)local_c) {
@@ -206,7 +205,7 @@ ReflectStrings::intern(ReflectStrings *this,char *param_1,int param_2,bool param
   local_18 = (char *)0x0;
   local_c = 0x80000000;
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  return param_1;
+  return str;
 }
 
 
@@ -235,12 +234,12 @@ void __cdecl `dynamic_initializer_for_'ReflectStrings::singletonEntry__(void)
 // 142C09900  internCopy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectutil.cpp:69)
 // global singleton 1564af350 HighGlobal RefPtrNoDtor<ReflectStrings> (8)
 
-char * __cdecl hkReflectUtil::internCopy(char *param_1,int param_2)
+char * __cdecl hkReflectUtil::internCopy(char *str,int len)
 
 {
   char *pcVar1;
   
-  pcVar1 = ReflectStrings::intern((ReflectStrings *)ReflectStrings::singleton,param_1,param_2,true);
+  pcVar1 = ReflectStrings::intern((ReflectStrings *)ReflectStrings::singleton,str,len,true);
   return pcVar1;
 }
 
@@ -248,13 +247,13 @@ char * __cdecl hkReflectUtil::internCopy(char *param_1,int param_2)
 // 142C09920  internStatic  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectutil.cpp:73)
 // global singleton 1564af350 HighGlobal RefPtrNoDtor<ReflectStrings> (8)
 
-char * __cdecl hkReflectUtil::internStatic(char *param_1)
+char * __cdecl hkReflectUtil::internStatic(char *str)
 
 {
   LPCRITICAL_SECTION lpCriticalSection;
   RefPtrNoDtor<ReflectStrings> RVar1;
   uint uVar2;
-  Dummy *pDVar3;
+  Dummy *it;
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *this;
   
   RVar1 = ReflectStrings::singleton;
@@ -262,35 +261,31 @@ char * __cdecl hkReflectUtil::internStatic(char *param_1)
   EnterCriticalSection(lpCriticalSection);
   this = (hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator> *)((longlong)RVar1 + 0x40)
   ;
-  pDVar3 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey
-                     (this,(ulong64)param_1);
-  uVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid(this,pDVar3);
+  it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::findKey(this,(ulong64)str);
+  uVar2 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid(this,it);
   if (uVar2 == 0) {
-    hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert(this,(ulong64)param_1,0)
-    ;
+    hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::insert(this,(ulong64)str,0);
     LeaveCriticalSection(lpCriticalSection);
   }
   else {
-    param_1 = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
-                                (this,pDVar3);
+    str = (char *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey(this,it);
     LeaveCriticalSection(lpCriticalSection);
   }
-  return param_1;
+  return str;
 }
 
 
 // 142C096A0  getRecordNumFieldsWithAncestors  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectutil.cpp:78)
 
-int __cdecl hkReflectUtil::getRecordNumFieldsWithAncestors(RecordType *param_1)
+int __cdecl hkReflectUtil::getRecordNumFieldsWithAncestors(RecordType *self)
 
 {
   int iVar1;
   int iVar2;
   
   iVar2 = 0;
-  for (; (Type *)param_1 != (Type *)0x0; param_1 = hkReflect::RecordType::getParentRecord(param_1))
-  {
-    iVar1 = hkReflect::Type::getNumFields((Type *)param_1);
+  for (; (Type *)self != (Type *)0x0; self = hkReflect::RecordType::getParentRecord(self)) {
+    iVar1 = hkReflect::Type::getNumFields((Type *)self);
     iVar2 = iVar2 + iVar1;
   }
   return iVar2;
@@ -299,7 +294,7 @@ int __cdecl hkReflectUtil::getRecordNumFieldsWithAncestors(RecordType *param_1)
 
 // 142C095E0  getRecordFieldWithAncestors  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectutil.cpp:88)
 
-FieldDecl __cdecl hkReflectUtil::getRecordFieldWithAncestors(RecordType *param_1,int param_2)
+FieldDecl __cdecl hkReflectUtil::getRecordFieldWithAncestors(RecordType *self,int index)
 
 {
   int iVar1;
@@ -308,27 +303,27 @@ FieldDecl __cdecl hkReflectUtil::getRecordFieldWithAncestors(RecordType *param_1
   int in_R8D;
   hkArrayView<hkReflect::FieldDecl_const_> local_18;
   
-  this = (Type *)CONCAT44(in_register_00000014,param_2);
+  this = (Type *)CONCAT44(in_register_00000014,index);
   iVar1 = getRecordNumFieldsWithAncestors((RecordType *)this);
   iVar1 = in_R8D - iVar1;
   while( true ) {
     if (this == (Type *)0x0) {
-      *(undefined8 *)param_1 = 0;
-      return (FieldDecl)param_1;
+      *(undefined8 *)self = 0;
+      return (FieldDecl)self;
     }
     hkReflect::Type::getFields(this,&local_18);
     iVar1 = iVar1 + (int)((longlong)local_18.m_end - (longlong)local_18.m_begin >> 3);
     if (-1 < iVar1) break;
     this = (Type *)hkReflect::RecordType::getParentRecord((RecordType *)this);
   }
-  hkReflect::Decl::Decl((Decl *)param_1,*(Type **)(local_18.m_begin + iVar1));
-  return (FieldDecl)param_1;
+  hkReflect::Decl::Decl((Decl *)self,*(Type **)(local_18.m_begin + iVar1));
+  return (FieldDecl)self;
 }
 
 
 // 142C09520  getRecordFieldIndexWithAncestors  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/util/hkreflectutil.cpp:108)
 
-int __cdecl hkReflectUtil::getRecordFieldIndexWithAncestors(RecordType *param_1,char *param_2)
+int __cdecl hkReflectUtil::getRecordFieldIndexWithAncestors(RecordType *self,char *fieldName)
 
 {
   Decl *pDVar1;
@@ -336,24 +331,24 @@ int __cdecl hkReflectUtil::getRecordFieldIndexWithAncestors(RecordType *param_1,
   DeclFlags DVar3;
   int iVar4;
   undefined4 extraout_var;
-  char *pcVar5;
-  int iVar6;
+  char *b;
+  int iVar5;
   DeclIterAll local_28;
   
-  iVar6 = 0;
-  hkReflect::DeclIterAll::DeclIterAll(&local_28,(Type *)param_1,(Type *)0x0);
+  iVar5 = 0;
+  hkReflect::DeclIterAll::DeclIterAll(&local_28,(Type *)self,(Type *)0x0);
   while ((pDVar1 = local_28.m_declCur + 1, local_28.m_declCur + 1 < local_28.m_declEnd ||
          (bVar2 = hkReflect::DeclIterAll::advance2(&local_28), pDVar1 = local_28.m_declCur, bVar2)))
   {
     local_28.m_declCur = pDVar1;
     DVar3 = hkReflect::Decl::getFlags(local_28.m_declCur);
     if ((*(byte *)CONCAT44(extraout_var,DVar3) & 0x30) != 0) {
-      pcVar5 = hkReflect::Decl::getName(local_28.m_declCur);
-      iVar4 = hkString::strCmp(param_2,pcVar5);
+      b = hkReflect::Decl::getName(local_28.m_declCur);
+      iVar4 = hkString::strCmp(fieldName,b);
       if (iVar4 == 0) {
-        return iVar6;
+        return iVar5;
       }
-      iVar6 = iVar6 + 1;
+      iVar5 = iVar5 + 1;
     }
   }
   return -1;
@@ -601,32 +596,32 @@ void * __thiscall ReflectStrings::_scalar_deleting_destructor_(ReflectStrings *t
   short sVar1;
   hkMemoryAllocator *phVar2;
   uint uVar3;
-  Dummy *pDVar4;
-  ulong64 uVar5;
-  void *pvVar6;
-  hkMemoryRouter *phVar7;
+  Dummy *it;
+  ulong64 uVar4;
+  void *p;
+  hkMemoryRouter *phVar5;
   
   this->_padding_ = (longlong)vftable;
-  pDVar4 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
-                     (&(this->m_flagFromString).m_map);
+  it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getIterator
+                 (&(this->m_flagFromString).m_map);
   uVar3 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                    (&(this->m_flagFromString).m_map,pDVar4);
+                    (&(this->m_flagFromString).m_map,it);
   while (uVar3 != 0) {
-    uVar5 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
-                      (&(this->m_flagFromString).m_map,pDVar4);
-    if ((int)uVar5 != 0) {
-      pvVar6 = (void *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
-                                 (&(this->m_flagFromString).m_map,pDVar4);
-      phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar7 == (hkMemoryRouter *)0x0) {
-        phVar7 = hkMemoryRouter::s_fallbackRouter;
+    uVar4 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getValue
+                      (&(this->m_flagFromString).m_map,it);
+    if ((int)uVar4 != 0) {
+      p = (void *)hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getKey
+                            (&(this->m_flagFromString).m_map,it);
+      phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar5 == (hkMemoryRouter *)0x0) {
+        phVar5 = hkMemoryRouter::s_fallbackRouter;
       }
-      hkMemoryRouter::easyFree(phVar7->m_heap,pvVar6);
+      hkMemoryRouter::easyFree(phVar5->m_heap,p);
     }
-    pDVar4 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
-                       (&(this->m_flagFromString).m_map,pDVar4);
+    it = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::getNext
+                   (&(this->m_flagFromString).m_map,it);
     uVar3 = hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::isValid
-                      (&(this->m_flagFromString).m_map,pDVar4);
+                      (&(this->m_flagFromString).m_map,it);
   }
   hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>::
   ~hkCachedHashMap<hkStringMapOperations,hkContainerHeapAllocator>(&(this->m_flagFromString).m_map);
@@ -634,11 +629,11 @@ void * __thiscall ReflectStrings::_scalar_deleting_destructor_(ReflectStrings *t
   hkReferencedObject::~hkReferencedObject((hkReferencedObject *)this);
   if ((param_1 & 1) != 0) {
     if ((param_1 & 4) == 0) {
-      phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-      if (phVar7 == (hkMemoryRouter *)0x0) {
-        phVar7 = hkMemoryRouter::s_fallbackRouter;
+      phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+      if (phVar5 == (hkMemoryRouter *)0x0) {
+        phVar5 = hkMemoryRouter::s_fallbackRouter;
       }
-      phVar2 = phVar7->m_heap;
+      phVar2 = phVar5->m_heap;
       sVar1 = (short)this->_padding_;
       if (sVar1 == -1) {
         (**(code **)((longlong)*phVar2 + 0x10))(phVar2,this,0x58);

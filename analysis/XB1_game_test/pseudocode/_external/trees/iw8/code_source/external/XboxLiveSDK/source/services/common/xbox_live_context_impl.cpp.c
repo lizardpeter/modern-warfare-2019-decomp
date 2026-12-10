@@ -4,7 +4,7 @@
 
 xbox_live_context_impl * __thiscall
 xbox::services::xbox_live_context_impl::xbox_live_context_impl
-          (xbox_live_context_impl *this,User *param_1)
+          (xbox_live_context_impl *this,User *user)
 
 {
   int *piVar1;
@@ -15,8 +15,8 @@ xbox::services::xbox_live_context_impl::xbox_live_context_impl
   longlong *local_40;
   longlong *local_38;
   
-  if (param_1 != (User *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (user != (User *)0x0) {
+    (**(code **)(*(longlong *)user + 8))(user);
   }
   plVar5 = (longlong *)0x0;
   this->_padding_ = 0;
@@ -70,7 +70,7 @@ xbox::services::xbox_live_context_impl::xbox_live_context_impl
   tournaments::tournament_service::tournament_service(&this->m_tournamentService);
   *(undefined8 *)&this->m_realTimeActivityService = 0;
   *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = 0;
-  presence::presence_service::presence_service(&this->m_presenceService);
+  services::presence::presence_service::presence_service(&this->m_presenceService);
   *(undefined8 *)&(this->m_gameServerPlatformService).m_userContext = 0;
   *(undefined8 *)&(this->m_gameServerPlatformService).m_userContext.field_0x8 = 0;
   *(undefined8 *)&(this->m_gameServerPlatformService).m_xboxLiveContextSettings = 0;
@@ -95,7 +95,7 @@ xbox::services::xbox_live_context_impl::xbox_live_context_impl
   *(undefined8 *)&(this->m_contextualSearchService).m_settings.field_0x8 = 0;
   *(undefined8 *)&(this->m_contextualSearchService).m_appConfig = 0;
   *(undefined8 *)&(this->m_contextualSearchService).m_appConfig.field_0x8 = 0;
-  system::string_service::string_service(&this->m_stringService);
+  services::system::string_service::string_service(&this->m_stringService);
   *(undefined8 *)&(this->m_clubsService).m_clubsServiceImpl = 0;
   *(undefined8 *)&(this->m_clubsService).m_clubsServiceImpl.field_0x8 = 0;
   marketplace::catalog_service::catalog_service(&this->m_catalogService);
@@ -120,7 +120,7 @@ xbox::services::xbox_live_context_impl::xbox_live_context_impl
     *(undefined4 *)(plVar4 + 1) = 1;
     *(undefined4 *)((longlong)plVar4 + 0xc) = 1;
     *plVar4 = (longlong)std::_Ref_count_obj<xbox::services::user_context>::vftable;
-    services::user_context::user_context((user_context *)(plVar4 + 2),param_1);
+    services::user_context::user_context((user_context *)(plVar4 + 2),user);
     plVar5 = plVar4;
   }
   local_40 = plVar5 + 2;
@@ -146,8 +146,8 @@ xbox::services::xbox_live_context_impl::xbox_live_context_impl
       }
     }
   }
-  if (param_1 != (User *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (user != (User *)0x0) {
+    (**(code **)(*(longlong *)user + 0x10))(user);
   }
   return this;
 }
@@ -266,7 +266,7 @@ xbox::services::xbox_live_context_impl::~xbox_live_context_impl(xbox_live_contex
       }
     }
   }
-  system::string_service::~string_service(&this->m_stringService);
+  services::system::string_service::~string_service(&this->m_stringService);
   contextual_search::contextual_search_service::~contextual_search_service
             (&this->m_contextualSearchService);
   privacy::privacy_service::~privacy_service(&this->m_privacyService);
@@ -408,33 +408,33 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
   weak_ptr<xbox::services::xbox_live_context_impl> wVar4;
   longlong lVar5;
   int iVar6;
-  long lVar7;
-  shared_ptr<xbox::services::xbox_live_app_config> *psVar8;
-  longlong *plVar9;
-  DispatchedHandler *pDVar10;
-  shared_ptr<xbox::services::service_call_logging_config> *psVar11;
-  profile_service *ppVar12;
-  reputation_service *prVar13;
-  leaderboard_service *plVar14;
-  achievement_service *paVar15;
-  matchmaking_service *pmVar16;
-  game_server_platform_service *pgVar17;
-  title_storage_service *ptVar18;
-  privacy_service *ppVar19;
-  presence_service *ppVar20;
-  user_statistics_service *puVar21;
-  multiplayer_service *pmVar22;
-  tournament_service *ptVar23;
-  social_service *psVar24;
-  contextual_search_service *pcVar25;
-  string_service *psVar26;
-  clubs_service *pcVar27;
-  catalog_service *pcVar28;
-  inventory_service *piVar29;
-  entertainment_profile_list_service *peVar30;
-  longlong *plVar31;
-  CoreDispatcher *pCVar32;
-  bool bVar33;
+  long __hrArg;
+  shared_ptr<xbox::services::xbox_live_app_config> *_Right;
+  longlong *plVar7;
+  DispatchedHandler *pDVar8;
+  shared_ptr<xbox::services::service_call_logging_config> *psVar9;
+  profile_service *_Right_00;
+  reputation_service *_Right_01;
+  leaderboard_service *_Right_02;
+  achievement_service *_Right_03;
+  matchmaking_service *_Right_04;
+  game_server_platform_service *_Right_05;
+  title_storage_service *_Right_06;
+  privacy_service *_Right_07;
+  presence_service *ppVar10;
+  user_statistics_service *_Right_08;
+  multiplayer_service *_Right_09;
+  tournament_service *_Right_10;
+  social_service *_Right_11;
+  contextual_search_service *_Right_12;
+  string_service *_Right_13;
+  clubs_service *pcVar11;
+  catalog_service *_Right_14;
+  inventory_service *_Right_15;
+  entertainment_profile_list_service *_Right_16;
+  longlong *plVar12;
+  CoreDispatcher *pCVar13;
+  bool bVar14;
   undefined1 auStackY_ab8 [32];
   Guid local_a78;
   longlong *local_a68;
@@ -551,7 +551,7 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
   
   local_5e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_ab8;
-  plVar31 = (longlong *)0x0;
+  plVar12 = (longlong *)0x0;
   local_190 = local_190 & 0xffffffff00000000;
   local_630 = this;
   iVar6 = std::_Execute_once((once_flag *)
@@ -572,14 +572,14 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
   local_a38._0_8_ = local_a38._4_8_ << 0x20;
   local_a38._8_8_ = p_Stack_188;
   local_190 = local_a38._0_8_;
-  psVar8 = xbox_live_app_config::get_app_config_singleton
+  _Right = xbox_live_app_config::get_app_config_singleton
                      ((shared_ptr<xbox::services::xbox_live_app_config> *)local_5a8);
-  std::shared_ptr<xbox::services::xbox_live_app_config>::operator=(&this->m_appConfig,psVar8);
+  std::shared_ptr<xbox::services::xbox_live_app_config>::operator=(&this->m_appConfig,_Right);
   if ((longlong *)local_5a8._8_8_ != (longlong *)0x0) {
     LOCK();
-    plVar9 = (longlong *)(local_5a8._8_8_ + 8);
-    lVar5 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar7 = (longlong *)(local_5a8._8_8_ + 8);
+    lVar5 = *plVar7;
+    *(int *)plVar7 = (int)*plVar7 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
       (*(code *)**(undefined8 **)local_5a8._8_8_)(local_5a8._8_8_);
@@ -593,31 +593,31 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
       }
     }
   }
-  plVar9 = ::operator_new(0xe0);
-  if (plVar9 != (longlong *)0x0) {
-    *(undefined4 *)(plVar9 + 1) = 1;
-    *(undefined4 *)((longlong)plVar9 + 0xc) = 1;
-    *plVar9 = (longlong)std::_Ref_count_obj<xbox::services::xbox_live_context_settings>::vftable;
+  plVar7 = ::operator_new(0xe0);
+  if (plVar7 != (longlong *)0x0) {
+    *(undefined4 *)(plVar7 + 1) = 1;
+    *(undefined4 *)((longlong)plVar7 + 0xc) = 1;
+    *plVar7 = (longlong)std::_Ref_count_obj<xbox::services::xbox_live_context_settings>::vftable;
     xbox_live_context_settings::xbox_live_context_settings
-              ((xbox_live_context_settings *)(plVar9 + 2));
-    plVar31 = plVar9;
+              ((xbox_live_context_settings *)(plVar7 + 2));
+    plVar12 = plVar7;
   }
-  local_a28 = plVar31 + 2;
-  local_a20 = plVar31;
+  local_a28 = plVar12 + 2;
+  local_a20 = plVar12;
   std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
             (&this->m_xboxLiveContextSettings,
              (shared_ptr<xbox::services::xbox_live_context_settings> *)&local_a28);
-  plVar31 = local_a20;
+  plVar12 = local_a20;
   if (local_a20 != (longlong *)0x0) {
     LOCK();
-    plVar9 = local_a20 + 1;
-    lVar5 = *plVar9;
-    *(int *)plVar9 = (int)*plVar9 + -1;
+    plVar7 = local_a20 + 1;
+    lVar5 = *plVar7;
+    *(int *)plVar7 = (int)*plVar7 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
       (**(code **)*local_a20)(local_a20);
       LOCK();
-      piVar1 = (int *)((longlong)plVar31 + 0xc);
+      piVar1 = (int *)((longlong)plVar12 + 0xc);
       iVar6 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
@@ -645,15 +645,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
     local_a78.__j = '\x04';
     local_a78.__k = '\x19';
     local_a60 = (longlong *)0x0;
-    lVar7 = __winRT::__getActivationFactoryByPCWSTR
-                      (L"Windows.ApplicationModel.Core.CoreApplication",&local_a78,&local_a60);
-    if (lVar7 < 0) {
+    __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                        (L"Windows.ApplicationModel.Core.CoreApplication",&local_a78,&local_a60);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar7);
+      __abi_WinRTraiseException(__hrArg);
     }
     local_a68 = (longlong *)0x0;
     iVar6 = (**(code **)(*local_a60 + 0x30))(local_a60,&local_a68);
-    plVar31 = local_a68;
+    plVar12 = local_a68;
     if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
@@ -667,12 +667,12 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
     if (local_a60 != (longlong *)0x0) {
       (**(code **)(*local_a60 + 0x10))();
     }
-    local_a18 = plVar31;
-    pCVar32 = (CoreDispatcher *)0x0;
-    if (plVar31 != (longlong *)0x0) {
+    local_a18 = plVar12;
+    pCVar13 = (CoreDispatcher *)0x0;
+    if (plVar12 != (longlong *)0x0) {
       local_a58 = (longlong *)0x0;
-      iVar6 = (**(code **)(*plVar31 + 0x30))(plVar31,&local_a58);
-      plVar9 = local_a58;
+      iVar6 = (**(code **)(*plVar12 + 0x30))(plVar12,&local_a58);
+      plVar7 = local_a58;
       if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar6);
@@ -683,10 +683,10 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
       if (local_a58 != (longlong *)0x0) {
         (**(code **)(*local_a58 + 0x10))();
       }
-      if (plVar9 != (longlong *)0x0) {
+      if (plVar7 != (longlong *)0x0) {
         local_a50 = (CoreDispatcher *)0x0;
-        iVar6 = (**(code **)(*plVar9 + 0x38))(plVar9,&local_a50);
-        pCVar32 = local_a50;
+        iVar6 = (**(code **)(*plVar7 + 0x38))(plVar7,&local_a50);
+        pCVar13 = local_a50;
         if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar6);
@@ -697,23 +697,23 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
         if (local_a50 != (CoreDispatcher *)0x0) {
           (**(code **)(*(longlong *)local_a50 + 0x10))();
         }
-        local_a40 = pCVar32;
+        local_a40 = pCVar13;
       }
-      if (plVar9 != (longlong *)0x0) {
-        (**(code **)(*plVar9 + 0x10))(plVar9);
+      if (plVar7 != (longlong *)0x0) {
+        (**(code **)(*plVar7 + 0x10))(plVar7);
       }
     }
-    if (plVar31 != (longlong *)0x0) {
-      (**(code **)(*plVar31 + 0x10))(plVar31);
+    if (plVar12 != (longlong *)0x0) {
+      (**(code **)(*plVar12 + 0x10))(plVar12);
     }
-    if (pCVar32 != (CoreDispatcher *)0x0) {
-      pDVar10 = Platform::Details::Heap::Allocate(0x18,0x130);
-      pDVar10 = Windows::UI::Core::DispatchedHandler::
-                DispatchedHandler<<lambda_652bbd7d342986973639e1e91e002e9e>_>
-                          (pDVar10,(<lambda_652bbd7d342986973639e1e91e002e9e>)0x0,Any,false);
+    if (pCVar13 != (CoreDispatcher *)0x0) {
+      pDVar8 = Platform::Details::Heap::Allocate(0x18,0x130);
+      pDVar8 = Windows::UI::Core::DispatchedHandler::
+               DispatchedHandler<<lambda_652bbd7d342986973639e1e91e002e9e>_>
+                         (pDVar8,(<lambda_652bbd7d342986973639e1e91e002e9e>)0x0,Any,false);
       local_a48 = (longlong *)0x0;
-      iVar6 = (**(code **)(*(longlong *)pCVar32 + 0x40))(pCVar32,0,pDVar10,&local_a48);
-      plVar31 = local_a48;
+      iVar6 = (**(code **)(*(longlong *)pCVar13 + 0x40))(pCVar13,0,pDVar8,&local_a48);
+      plVar12 = local_a48;
       if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar6);
@@ -724,22 +724,22 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
       if (local_a48 != (longlong *)0x0) {
         (**(code **)(*local_a48 + 0x10))();
       }
-      if (plVar31 != (longlong *)0x0) {
-        (**(code **)(*plVar31 + 0x10))(plVar31);
+      if (plVar12 != (longlong *)0x0) {
+        (**(code **)(*plVar12 + 0x10))(plVar12);
       }
-      if (pDVar10 != (DispatchedHandler *)0x0) {
-        (**(code **)(pDVar10->_padding_ + 0x10))(pDVar10);
+      if (pDVar8 != (DispatchedHandler *)0x0) {
+        (**(code **)(pDVar8->_padding_ + 0x10))(pDVar8);
       }
     }
   }
-  psVar11 = service_call_logging_config::get_singleton_instance
-                      ((shared_ptr<xbox::services::service_call_logging_config> *)local_598);
-  service_call_logging_config::_ReadLocalConfig(*(service_call_logging_config **)psVar11);
+  psVar9 = service_call_logging_config::get_singleton_instance
+                     ((shared_ptr<xbox::services::service_call_logging_config> *)local_598);
+  service_call_logging_config::_ReadLocalConfig(*(service_call_logging_config **)psVar9);
   if ((longlong *)local_598._8_8_ != (longlong *)0x0) {
     LOCK();
-    plVar31 = (longlong *)(local_598._8_8_ + 8);
-    lVar5 = *plVar31;
-    *(int *)plVar31 = (int)*plVar31 + -1;
+    plVar12 = (longlong *)(local_598._8_8_ + 8);
+    lVar5 = *plVar12;
+    *(int *)plVar12 = (int)*plVar12 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
       (*(code *)**(undefined8 **)local_598._8_8_)(local_598._8_8_);
@@ -758,34 +758,34 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
     iVar6 = *(int *)(lVar5 + 8);
     while (iVar6 != 0) {
       LOCK();
-      bVar33 = iVar6 == *(int *)(lVar5 + 8);
-      if (bVar33) {
+      bVar14 = iVar6 == *(int *)(lVar5 + 8);
+      if (bVar14) {
         *(int *)(lVar5 + 8) = iVar6 + 1;
       }
       UNLOCK();
-      if (bVar33) {
+      if (bVar14) {
         local_588 = this->_padding_;
-        plVar31 = (longlong *)this->_padding_;
+        plVar12 = (longlong *)this->_padding_;
         wVar4 = *(weak_ptr<xbox::services::xbox_live_context_impl> *)this;
-        local_580 = plVar31;
-        if (plVar31 != (longlong *)0x0) {
+        local_580 = plVar12;
+        if (plVar12 != (longlong *)0x0) {
           LOCK();
-          *(int *)((longlong)plVar31 + 0xc) = *(int *)((longlong)plVar31 + 0xc) + 1;
+          *(int *)((longlong)plVar12 + 0xc) = *(int *)((longlong)plVar12 + 0xc) + 1;
           UNLOCK();
           LOCK();
-          plVar9 = plVar31 + 1;
-          lVar5 = *plVar9;
-          *(int *)plVar9 = (int)*plVar9 + -1;
+          plVar7 = plVar12 + 1;
+          lVar5 = *plVar7;
+          *(int *)plVar7 = (int)*plVar7 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar31)(plVar31);
+            (**(code **)*plVar12)(plVar12);
             LOCK();
-            piVar1 = (int *)((longlong)plVar31 + 0xc);
+            piVar1 = (int *)((longlong)plVar12 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar31 + 8))(plVar31);
+              (**(code **)(*plVar12 + 8))(plVar12);
             }
           }
         }
@@ -819,15 +819,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_960._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_960._0_8_ = *(undefined8 *)&this->m_userContext;
-        ppVar12 = social::profile_service::profile_service
-                            (&local_510,&local_960,&local_970,&local_980);
+        _Right_00 = social::profile_service::profile_service
+                              (&local_510,&local_960,&local_970,&local_980);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_profileService).m_userContext,&ppVar12->m_userContext);
+                  (&(this->m_profileService).m_userContext,&_Right_00->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_profileService).m_xboxLiveContextSettings,
-                   &ppVar12->m_xboxLiveContextSettings);
+                   &_Right_00->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_profileService).m_appConfig,&ppVar12->m_appConfig);
+                  (&(this->m_profileService).m_appConfig,&_Right_00->m_appConfig);
         social::profile_service::~profile_service(&local_510);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_950._8_8_ = 0;
@@ -859,15 +859,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_930._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_930._0_8_ = *(undefined8 *)&this->m_userContext;
-        prVar13 = social::reputation_service::reputation_service
-                            (&local_4e0,&local_930,&local_940,&local_950);
+        _Right_01 = social::reputation_service::reputation_service
+                              (&local_4e0,&local_930,&local_940,&local_950);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_reputationService).m_userContext,&prVar13->m_userContext);
+                  (&(this->m_reputationService).m_userContext,&_Right_01->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_reputationService).m_xboxLiveContextSettings,
-                   &prVar13->m_xboxLiveContextSettings);
+                   &_Right_01->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_reputationService).m_appConfig,&prVar13->m_appConfig);
+                  (&(this->m_reputationService).m_appConfig,&_Right_01->m_appConfig);
         social::reputation_service::~reputation_service(&local_4e0);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_9d0._8_8_ = 0;
@@ -899,19 +899,19 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_910._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_910._0_8_ = *(undefined8 *)&this->m_userContext;
-        plVar14 = leaderboard::leaderboard_service::leaderboard_service
-                            (&local_4b0,&local_910,&local_920,&local_9d0);
+        _Right_02 = leaderboard::leaderboard_service::leaderboard_service
+                              (&local_4b0,&local_910,&local_920,&local_9d0);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_leaderboardService).m_userContext,&plVar14->m_userContext);
+                  (&(this->m_leaderboardService).m_userContext,&_Right_02->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_leaderboardService).m_xboxLiveContextSettings,
-                   &plVar14->m_xboxLiveContextSettings);
+                   &_Right_02->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_leaderboardService).m_appConfig,&plVar14->m_appConfig);
+                  (&(this->m_leaderboardService).m_appConfig,&_Right_02->m_appConfig);
         leaderboard::leaderboard_service::~leaderboard_service(&local_4b0);
-        if (plVar31 != (longlong *)0x0) {
+        if (plVar12 != (longlong *)0x0) {
           LOCK();
-          *(int *)((longlong)plVar31 + 0xc) = *(int *)((longlong)plVar31 + 0xc) + 1;
+          *(int *)((longlong)plVar12 + 0xc) = *(int *)((longlong)plVar12 + 0xc) + 1;
           UNLOCK();
         }
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
@@ -945,30 +945,30 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
         }
         local_8d0._0_8_ = *(undefined8 *)&this->m_userContext;
         local_900 = wVar4;
-        paVar15 = achievements::achievement_service::achievement_service
-                            (&local_300,&local_8d0,&local_8e0,&local_8f0,&local_900);
+        _Right_03 = achievements::achievement_service::achievement_service
+                              (&local_300,&local_8d0,&local_8e0,&local_8f0,&local_900);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_achievementService).m_userContext,&paVar15->m_userContext);
+                  (&(this->m_achievementService).m_userContext,&_Right_03->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_achievementService).m_xboxLiveContextSettings,
-                   &paVar15->m_xboxLiveContextSettings);
+                   &_Right_03->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_achievementService).m_appConfig,&paVar15->m_appConfig);
-        uVar3 = *(undefined8 *)&paVar15->m_xboxLiveContextImpl;
-        local_5e0 = *(undefined8 *)&(paVar15->m_xboxLiveContextImpl).field_0x8;
-        *(undefined8 *)&paVar15->m_xboxLiveContextImpl = 0;
-        *(undefined8 *)&(paVar15->m_xboxLiveContextImpl).field_0x8 = 0;
+                  (&(this->m_achievementService).m_appConfig,&_Right_03->m_appConfig);
+        uVar3 = *(undefined8 *)&_Right_03->m_xboxLiveContextImpl;
+        local_5e0 = *(undefined8 *)&(_Right_03->m_xboxLiveContextImpl).field_0x8;
+        *(undefined8 *)&_Right_03->m_xboxLiveContextImpl = 0;
+        *(undefined8 *)&(_Right_03->m_xboxLiveContextImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_achievementService).m_xboxLiveContextImpl = uVar3;
-        plVar9 = *(longlong **)&(this->m_achievementService).m_xboxLiveContextImpl.field_0x8;
+        plVar7 = *(longlong **)&(this->m_achievementService).m_xboxLiveContextImpl.field_0x8;
         *(undefined8 *)&(this->m_achievementService).m_xboxLiveContextImpl.field_0x8 = local_5e0;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          piVar1 = (int *)((longlong)plVar9 + 0xc);
+          piVar1 = (int *)((longlong)plVar7 + 0xc);
           iVar6 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
           if (iVar6 == 1) {
-            (**(code **)(*plVar9 + 8))();
+            (**(code **)(*plVar7 + 8))();
           }
         }
         achievements::achievement_service::~achievement_service(&local_300);
@@ -1002,15 +1002,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_8a0._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_8a0._0_8_ = *(undefined8 *)&this->m_userContext;
-        pmVar16 = matchmaking::matchmaking_service::matchmaking_service
-                            (&local_480,&local_8a0,&local_8b0,&local_8c0);
+        _Right_04 = matchmaking::matchmaking_service::matchmaking_service
+                              (&local_480,&local_8a0,&local_8b0,&local_8c0);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_matchmakingService).m_userContext,&pmVar16->m_userContext);
+                  (&(this->m_matchmakingService).m_userContext,&_Right_04->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_matchmakingService).m_xboxLiveContextSettings,
-                   &pmVar16->m_xboxLiveContextSettings);
+                   &_Right_04->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_matchmakingService).m_appConfig,&pmVar16->m_appConfig);
+                  (&(this->m_matchmakingService).m_appConfig,&_Right_04->m_appConfig);
         matchmaking::matchmaking_service::~matchmaking_service(&local_480);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_890._8_8_ = 0;
@@ -1042,15 +1042,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_870._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_870._0_8_ = *(undefined8 *)&this->m_userContext;
-        pgVar17 = game_server_platform::game_server_platform_service::game_server_platform_service
-                            (&local_450,&local_870,&local_880,&local_890);
+        _Right_05 = game_server_platform::game_server_platform_service::game_server_platform_service
+                              (&local_450,&local_870,&local_880,&local_890);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_gameServerPlatformService).m_userContext,&pgVar17->m_userContext);
+                  (&(this->m_gameServerPlatformService).m_userContext,&_Right_05->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_gameServerPlatformService).m_xboxLiveContextSettings,
-                   &pgVar17->m_xboxLiveContextSettings);
+                   &_Right_05->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_gameServerPlatformService).m_appConfig,&pgVar17->m_appConfig);
+                  (&(this->m_gameServerPlatformService).m_appConfig,&_Right_05->m_appConfig);
         game_server_platform::game_server_platform_service::~game_server_platform_service
                   (&local_450);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
@@ -1083,15 +1083,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_840._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_840._0_8_ = *(undefined8 *)&this->m_userContext;
-        ptVar18 = title_storage::title_storage_service::title_storage_service
-                            (&local_420,&local_840,&local_850,&local_860);
+        _Right_06 = title_storage::title_storage_service::title_storage_service
+                              (&local_420,&local_840,&local_850,&local_860);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_titleStorageService).m_userContext,&ptVar18->m_userContext);
+                  (&(this->m_titleStorageService).m_userContext,&_Right_06->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_titleStorageService).m_xboxLiveContextSettings,
-                   &ptVar18->m_xboxLiveContextSettings);
+                   &_Right_06->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_titleStorageService).m_appConfig,&ptVar18->m_appConfig);
+                  (&(this->m_titleStorageService).m_appConfig,&_Right_06->m_appConfig);
         title_storage::title_storage_service::~title_storage_service(&local_420);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_830._8_8_ = 0;
@@ -1123,15 +1123,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_810._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_810._0_8_ = *(undefined8 *)&this->m_userContext;
-        ppVar19 = privacy::privacy_service::privacy_service
-                            (&local_3f0,&local_810,&local_820,&local_830);
+        _Right_07 = privacy::privacy_service::privacy_service
+                              (&local_3f0,&local_810,&local_820,&local_830);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_privacyService).m_userContext,&ppVar19->m_userContext);
+                  (&(this->m_privacyService).m_userContext,&_Right_07->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_privacyService).m_xboxLiveContextSettings,
-                   &ppVar19->m_xboxLiveContextSettings);
+                   &_Right_07->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_privacyService).m_appConfig,&ppVar19->m_appConfig);
+                  (&(this->m_privacyService).m_appConfig,&_Right_07->m_appConfig);
         privacy::privacy_service::~privacy_service(&local_3f0);
         lVar5 = *(longlong *)&(this->m_realTimeActivityService).field_0x8;
         local_800._8_8_ = 0;
@@ -1173,39 +1173,39 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_7d0._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_7d0._0_8_ = *(undefined8 *)&this->m_userContext;
-        ppVar20 = presence::presence_service::presence_service
+        ppVar10 = services::presence::presence_service::presence_service
                             ((presence_service *)local_578,&local_7d0,&local_7e0,&local_7f0,
                              &local_800);
-        uVar3 = *(undefined8 *)&ppVar20->m_presenceServiceImpl;
-        local_5d8 = *(undefined8 *)&(ppVar20->m_presenceServiceImpl).field_0x8;
-        *(undefined8 *)&ppVar20->m_presenceServiceImpl = 0;
-        *(undefined8 *)&(ppVar20->m_presenceServiceImpl).field_0x8 = 0;
+        uVar3 = *(undefined8 *)&ppVar10->m_presenceServiceImpl;
+        local_5d8 = *(undefined8 *)&(ppVar10->m_presenceServiceImpl).field_0x8;
+        *(undefined8 *)&ppVar10->m_presenceServiceImpl = 0;
+        *(undefined8 *)&(ppVar10->m_presenceServiceImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_presenceService).m_presenceServiceImpl = uVar3;
-        plVar9 = *(longlong **)&(this->m_presenceService).m_presenceServiceImpl.field_0x8;
+        plVar7 = *(longlong **)&(this->m_presenceService).m_presenceServiceImpl.field_0x8;
         *(undefined8 *)&(this->m_presenceService).m_presenceServiceImpl.field_0x8 = local_5d8;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          plVar2 = plVar9 + 1;
+          plVar2 = plVar7 + 1;
           lVar5 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar9)(plVar9);
+            (**(code **)*plVar7)(plVar7);
             LOCK();
-            piVar1 = (int *)((longlong)plVar9 + 0xc);
+            piVar1 = (int *)((longlong)plVar7 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar9 + 8))(plVar9);
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
           }
         }
         if ((longlong *)local_578._8_8_ != (longlong *)0x0) {
           LOCK();
-          plVar9 = (longlong *)(local_578._8_8_ + 8);
-          lVar5 = *plVar9;
-          *(int *)plVar9 = (int)*plVar9 + -1;
+          plVar7 = (longlong *)(local_578._8_8_ + 8);
+          lVar5 = *plVar7;
+          *(int *)plVar7 = (int)*plVar7 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
             (*(code *)**(undefined8 **)local_578._8_8_)(local_578._8_8_);
@@ -1259,39 +1259,39 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_790._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_790._0_8_ = *(undefined8 *)&this->m_userContext;
-        puVar21 = user_statistics::user_statistics_service::user_statistics_service
-                            (&local_2c0,&local_790,&local_7a0,&local_7b0,&local_7c0);
+        _Right_08 = user_statistics::user_statistics_service::user_statistics_service
+                              (&local_2c0,&local_790,&local_7a0,&local_7b0,&local_7c0);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_userStatisticsService).m_userContext,&puVar21->m_userContext);
+                  (&(this->m_userStatisticsService).m_userContext,&_Right_08->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_userStatisticsService).m_xboxLiveContextSettings,
-                   &puVar21->m_xboxLiveContextSettings);
+                   &_Right_08->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_userStatisticsService).m_appConfig,&puVar21->m_appConfig);
-        uVar3 = *(undefined8 *)&puVar21->m_userStatisticsServiceImpl;
-        local_5b0 = *(undefined8 *)&(puVar21->m_userStatisticsServiceImpl).field_0x8;
-        *(undefined8 *)&puVar21->m_userStatisticsServiceImpl = 0;
-        *(undefined8 *)&(puVar21->m_userStatisticsServiceImpl).field_0x8 = 0;
+                  (&(this->m_userStatisticsService).m_appConfig,&_Right_08->m_appConfig);
+        uVar3 = *(undefined8 *)&_Right_08->m_userStatisticsServiceImpl;
+        local_5b0 = *(undefined8 *)&(_Right_08->m_userStatisticsServiceImpl).field_0x8;
+        *(undefined8 *)&_Right_08->m_userStatisticsServiceImpl = 0;
+        *(undefined8 *)&(_Right_08->m_userStatisticsServiceImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_userStatisticsService).m_userStatisticsServiceImpl = uVar3;
-        plVar9 = *(longlong **)
+        plVar7 = *(longlong **)
                   &(this->m_userStatisticsService).m_userStatisticsServiceImpl.field_0x8;
         *(undefined8 *)&(this->m_userStatisticsService).m_userStatisticsServiceImpl.field_0x8 =
              local_5b0;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          plVar2 = plVar9 + 1;
+          plVar2 = plVar7 + 1;
           lVar5 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar9)(plVar9);
+            (**(code **)*plVar7)(plVar7);
             LOCK();
-            piVar1 = (int *)((longlong)plVar9 + 0xc);
+            piVar1 = (int *)((longlong)plVar7 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar9 + 8))(plVar9);
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
           }
         }
@@ -1336,37 +1336,37 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_750._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_750._0_8_ = *(undefined8 *)&this->m_userContext;
-        pmVar22 = multiplayer::multiplayer_service::multiplayer_service
-                            (&local_280,&local_750,&local_760,&local_770,&local_780);
+        _Right_09 = multiplayer::multiplayer_service::multiplayer_service
+                              (&local_280,&local_750,&local_760,&local_770,&local_780);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_multiplayerService).m_userContext,&pmVar22->m_userContext);
+                  (&(this->m_multiplayerService).m_userContext,&_Right_09->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_multiplayerService).m_xboxLiveContextSettings,
-                   &pmVar22->m_xboxLiveContextSettings);
+                   &_Right_09->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_multiplayerService).m_appConfig,&pmVar22->m_appConfig);
-        uVar3 = *(undefined8 *)&pmVar22->m_multiplayerServiceImpl;
-        local_5d0 = *(undefined8 *)&(pmVar22->m_multiplayerServiceImpl).field_0x8;
-        *(undefined8 *)&pmVar22->m_multiplayerServiceImpl = 0;
-        *(undefined8 *)&(pmVar22->m_multiplayerServiceImpl).field_0x8 = 0;
+                  (&(this->m_multiplayerService).m_appConfig,&_Right_09->m_appConfig);
+        uVar3 = *(undefined8 *)&_Right_09->m_multiplayerServiceImpl;
+        local_5d0 = *(undefined8 *)&(_Right_09->m_multiplayerServiceImpl).field_0x8;
+        *(undefined8 *)&_Right_09->m_multiplayerServiceImpl = 0;
+        *(undefined8 *)&(_Right_09->m_multiplayerServiceImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_multiplayerService).m_multiplayerServiceImpl = uVar3;
-        plVar9 = *(longlong **)&(this->m_multiplayerService).m_multiplayerServiceImpl.field_0x8;
+        plVar7 = *(longlong **)&(this->m_multiplayerService).m_multiplayerServiceImpl.field_0x8;
         *(undefined8 *)&(this->m_multiplayerService).m_multiplayerServiceImpl.field_0x8 = local_5d0;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          plVar2 = plVar9 + 1;
+          plVar2 = plVar7 + 1;
           lVar5 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar9)(plVar9);
+            (**(code **)*plVar7)(plVar7);
             LOCK();
-            piVar1 = (int *)((longlong)plVar9 + 0xc);
+            piVar1 = (int *)((longlong)plVar7 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar9 + 8))(plVar9);
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
           }
         }
@@ -1411,43 +1411,43 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_710._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_710._0_8_ = *(undefined8 *)&this->m_userContext;
-        ptVar23 = tournaments::tournament_service::tournament_service
-                            (&local_240,&local_710,&local_720,&local_730,&local_740);
+        _Right_10 = tournaments::tournament_service::tournament_service
+                              (&local_240,&local_710,&local_720,&local_730,&local_740);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_tournamentService).m_userContext,&ptVar23->m_userContext);
+                  (&(this->m_tournamentService).m_userContext,&_Right_10->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_tournamentService).m_xboxLiveContextSettings,
-                   &ptVar23->m_xboxLiveContextSettings);
+                   &_Right_10->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_tournamentService).m_appConfig,&ptVar23->m_appConfig);
-        uVar3 = *(undefined8 *)&ptVar23->m_tournamentServiceImpl;
-        local_5c8 = *(undefined8 *)&(ptVar23->m_tournamentServiceImpl).field_0x8;
-        *(undefined8 *)&ptVar23->m_tournamentServiceImpl = 0;
-        *(undefined8 *)&(ptVar23->m_tournamentServiceImpl).field_0x8 = 0;
+                  (&(this->m_tournamentService).m_appConfig,&_Right_10->m_appConfig);
+        uVar3 = *(undefined8 *)&_Right_10->m_tournamentServiceImpl;
+        local_5c8 = *(undefined8 *)&(_Right_10->m_tournamentServiceImpl).field_0x8;
+        *(undefined8 *)&_Right_10->m_tournamentServiceImpl = 0;
+        *(undefined8 *)&(_Right_10->m_tournamentServiceImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_tournamentService).m_tournamentServiceImpl = uVar3;
-        plVar9 = *(longlong **)&(this->m_tournamentService).m_tournamentServiceImpl.field_0x8;
+        plVar7 = *(longlong **)&(this->m_tournamentService).m_tournamentServiceImpl.field_0x8;
         *(undefined8 *)&(this->m_tournamentService).m_tournamentServiceImpl.field_0x8 = local_5c8;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          plVar2 = plVar9 + 1;
+          plVar2 = plVar7 + 1;
           lVar5 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar9)(plVar9);
+            (**(code **)*plVar7)(plVar7);
             LOCK();
-            piVar1 = (int *)((longlong)plVar9 + 0xc);
+            piVar1 = (int *)((longlong)plVar7 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar9 + 8))(plVar9);
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
           }
         }
         std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>::operator=
                   (&(this->m_tournamentService).m_realTimeActivityService,
-                   &ptVar23->m_realTimeActivityService);
+                   &_Right_10->m_realTimeActivityService);
         tournaments::tournament_service::~tournament_service(&local_240);
         lVar5 = *(longlong *)&(this->m_realTimeActivityService).field_0x8;
         local_700._8_8_ = 0;
@@ -1489,35 +1489,35 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_6d0._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_6d0._0_8_ = *(undefined8 *)&this->m_userContext;
-        psVar24 = social::social_service::social_service
-                            (&local_3c0,&local_6d0,&local_6e0,&local_6f0,&local_700);
+        _Right_11 = social::social_service::social_service
+                              (&local_3c0,&local_6d0,&local_6e0,&local_6f0,&local_700);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_socialService).m_userContext,&psVar24->m_userContext);
+                  (&(this->m_socialService).m_userContext,&_Right_11->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_socialService).m_xboxLiveContextSettings,
-                   &psVar24->m_xboxLiveContextSettings);
-        uVar3 = *(undefined8 *)&psVar24->m_socialServiceImpl;
-        local_5c0 = *(undefined8 *)&(psVar24->m_socialServiceImpl).field_0x8;
-        *(undefined8 *)&psVar24->m_socialServiceImpl = 0;
-        *(undefined8 *)&(psVar24->m_socialServiceImpl).field_0x8 = 0;
+                   &_Right_11->m_xboxLiveContextSettings);
+        uVar3 = *(undefined8 *)&_Right_11->m_socialServiceImpl;
+        local_5c0 = *(undefined8 *)&(_Right_11->m_socialServiceImpl).field_0x8;
+        *(undefined8 *)&_Right_11->m_socialServiceImpl = 0;
+        *(undefined8 *)&(_Right_11->m_socialServiceImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_socialService).m_socialServiceImpl = uVar3;
-        plVar9 = *(longlong **)&(this->m_socialService).m_socialServiceImpl.field_0x8;
+        plVar7 = *(longlong **)&(this->m_socialService).m_socialServiceImpl.field_0x8;
         *(undefined8 *)&(this->m_socialService).m_socialServiceImpl.field_0x8 = local_5c0;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          plVar2 = plVar9 + 1;
+          plVar2 = plVar7 + 1;
           lVar5 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar9)(plVar9);
+            (**(code **)*plVar7)(plVar7);
             LOCK();
-            piVar1 = (int *)((longlong)plVar9 + 0xc);
+            piVar1 = (int *)((longlong)plVar7 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar9 + 8))(plVar9);
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
           }
         }
@@ -1552,14 +1552,14 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_6a0._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_6a0._0_8_ = *(undefined8 *)&this->m_userContext;
-        pcVar25 = contextual_search::contextual_search_service::contextual_search_service
-                            (&local_390,&local_6a0,&local_6b0,&local_6c0);
+        _Right_12 = contextual_search::contextual_search_service::contextual_search_service
+                              (&local_390,&local_6a0,&local_6b0,&local_6c0);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_contextualSearchService).m_userContext,&pcVar25->m_userContext);
+                  (&(this->m_contextualSearchService).m_userContext,&_Right_12->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
-                  (&(this->m_contextualSearchService).m_settings,&pcVar25->m_settings);
+                  (&(this->m_contextualSearchService).m_settings,&_Right_12->m_settings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_contextualSearchService).m_appConfig,&pcVar25->m_appConfig);
+                  (&(this->m_contextualSearchService).m_appConfig,&_Right_12->m_appConfig);
         contextual_search::contextual_search_service::~contextual_search_service(&local_390);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_690._8_8_ = 0;
@@ -1591,16 +1591,16 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_670._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_670._0_8_ = *(undefined8 *)&this->m_userContext;
-        psVar26 = system::string_service::string_service
-                            (&local_360,&local_670,&local_680,&local_690);
+        _Right_13 = services::system::string_service::string_service
+                              (&local_360,&local_670,&local_680,&local_690);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_stringService).m_userContext,&psVar26->m_userContext);
+                  (&(this->m_stringService).m_userContext,&_Right_13->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_stringService).m_xboxLiveContextSettings,
-                   &psVar26->m_xboxLiveContextSettings);
+                   &_Right_13->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_stringService).m_appConfig,&psVar26->m_appConfig);
-        system::string_service::~string_service(&local_360);
+                  (&(this->m_stringService).m_appConfig,&_Right_13->m_appConfig);
+        services::system::string_service::~string_service(&local_360);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_660._8_8_ = 0;
         if (lVar5 != 0) {
@@ -1631,38 +1631,38 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_640._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_640._0_8_ = *(undefined8 *)&this->m_userContext;
-        pcVar27 = services::clubs::clubs_service::clubs_service
+        pcVar11 = services::clubs::clubs_service::clubs_service
                             ((clubs_service *)local_568,&local_640,&local_650,&local_660);
-        uVar3 = *(undefined8 *)&pcVar27->m_clubsServiceImpl;
-        local_5b8 = *(undefined8 *)&(pcVar27->m_clubsServiceImpl).field_0x8;
-        *(undefined8 *)&pcVar27->m_clubsServiceImpl = 0;
-        *(undefined8 *)&(pcVar27->m_clubsServiceImpl).field_0x8 = 0;
+        uVar3 = *(undefined8 *)&pcVar11->m_clubsServiceImpl;
+        local_5b8 = *(undefined8 *)&(pcVar11->m_clubsServiceImpl).field_0x8;
+        *(undefined8 *)&pcVar11->m_clubsServiceImpl = 0;
+        *(undefined8 *)&(pcVar11->m_clubsServiceImpl).field_0x8 = 0;
         *(undefined8 *)&(this->m_clubsService).m_clubsServiceImpl = uVar3;
-        plVar9 = *(longlong **)&(this->m_clubsService).m_clubsServiceImpl.field_0x8;
+        plVar7 = *(longlong **)&(this->m_clubsService).m_clubsServiceImpl.field_0x8;
         *(undefined8 *)&(this->m_clubsService).m_clubsServiceImpl.field_0x8 = local_5b8;
-        if (plVar9 != (longlong *)0x0) {
+        if (plVar7 != (longlong *)0x0) {
           LOCK();
-          plVar2 = plVar9 + 1;
+          plVar2 = plVar7 + 1;
           lVar5 = *plVar2;
           *(int *)plVar2 = (int)*plVar2 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
-            (**(code **)*plVar9)(plVar9);
+            (**(code **)*plVar7)(plVar7);
             LOCK();
-            piVar1 = (int *)((longlong)plVar9 + 0xc);
+            piVar1 = (int *)((longlong)plVar7 + 0xc);
             iVar6 = *piVar1;
             *piVar1 = *piVar1 + -1;
             UNLOCK();
             if (iVar6 == 1) {
-              (**(code **)(*plVar9 + 8))(plVar9);
+              (**(code **)(*plVar7 + 8))(plVar7);
             }
           }
         }
         if ((longlong *)local_568._8_8_ != (longlong *)0x0) {
           LOCK();
-          plVar9 = (longlong *)(local_568._8_8_ + 8);
-          lVar5 = *plVar9;
-          *(int *)plVar9 = (int)*plVar9 + -1;
+          plVar7 = (longlong *)(local_568._8_8_ + 8);
+          lVar5 = *plVar7;
+          *(int *)plVar7 = (int)*plVar7 + -1;
           UNLOCK();
           if ((int)lVar5 == 1) {
             (*(code *)**(undefined8 **)local_568._8_8_)(local_568._8_8_);
@@ -1706,15 +1706,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_9f0._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_9f0._0_8_ = *(undefined8 *)&this->m_userContext;
-        pcVar28 = marketplace::catalog_service::catalog_service
-                            (&local_330,&local_9f0,&local_a00,&local_a10);
+        _Right_14 = marketplace::catalog_service::catalog_service
+                              (&local_330,&local_9f0,&local_a00,&local_a10);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_catalogService).m_userContext,&pcVar28->m_userContext);
+                  (&(this->m_catalogService).m_userContext,&_Right_14->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_catalogService).m_xboxLiveContextSettings,
-                   &pcVar28->m_xboxLiveContextSettings);
+                   &_Right_14->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_catalogService).m_appConfig,&pcVar28->m_appConfig);
+                  (&(this->m_catalogService).m_appConfig,&_Right_14->m_appConfig);
         marketplace::catalog_service::~catalog_service(&local_330);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_9e0._8_8_ = 0;
@@ -1746,15 +1746,15 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_9b0._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_9b0._0_8_ = *(undefined8 *)&this->m_userContext;
-        piVar29 = marketplace::inventory_service::inventory_service
-                            (&local_540,&local_9b0,&local_9c0,&local_9e0);
+        _Right_15 = marketplace::inventory_service::inventory_service
+                              (&local_540,&local_9b0,&local_9c0,&local_9e0);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_inventoryService).m_userContext,&piVar29->m_userContext);
+                  (&(this->m_inventoryService).m_userContext,&_Right_15->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_inventoryService).m_xboxLiveContextSettings,
-                   &piVar29->m_xboxLiveContextSettings);
+                   &_Right_15->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_inventoryService).m_appConfig,&piVar29->m_appConfig);
+                  (&(this->m_inventoryService).m_appConfig,&_Right_15->m_appConfig);
         marketplace::inventory_service::~inventory_service(&local_540);
         lVar5 = *(longlong *)&(this->m_appConfig).field_0x8;
         local_9a0._8_8_ = 0;
@@ -1786,36 +1786,36 @@ void __thiscall xbox::services::xbox_live_context_impl::init(xbox_live_context_i
           local_a38._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
         }
         local_a38._0_8_ = *(undefined8 *)&this->m_userContext;
-        peVar30 = entertainment_profile::entertainment_profile_list_service::
-                  entertainment_profile_list_service
-                            (&local_1f0,(shared_ptr<xbox::services::user_context> *)local_a38,
-                             &local_990,&local_9a0);
+        _Right_16 = entertainment_profile::entertainment_profile_list_service::
+                    entertainment_profile_list_service
+                              (&local_1f0,(shared_ptr<xbox::services::user_context> *)local_a38,
+                               &local_990,&local_9a0);
         std::shared_ptr<xbox::services::user_context>::operator=
-                  (&(this->m_entertainmentProfileService).m_userContext,&peVar30->m_userContext);
+                  (&(this->m_entertainmentProfileService).m_userContext,&_Right_16->m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_entertainmentProfileService).m_xboxLiveContextSettings,
-                   &peVar30->m_xboxLiveContextSettings);
+                   &_Right_16->m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
-                  (&(this->m_entertainmentProfileService).m_appConfig,&peVar30->m_appConfig);
+                  (&(this->m_entertainmentProfileService).m_appConfig,&_Right_16->m_appConfig);
         std::shared_ptr<xbox::services::user_context>::operator=
                   (&(this->m_entertainmentProfileService).m_xboxOnePins.m_userContext,
-                   &(peVar30->m_xboxOnePins).m_userContext);
+                   &(_Right_16->m_xboxOnePins).m_userContext);
         std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
                   (&(this->m_entertainmentProfileService).m_xboxOnePins.m_xboxLiveContextSettings,
-                   &(peVar30->m_xboxOnePins).m_xboxLiveContextSettings);
+                   &(_Right_16->m_xboxOnePins).m_xboxLiveContextSettings);
         std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
                   (&(this->m_entertainmentProfileService).m_xboxOnePins.m_appConfig,
-                   &(peVar30->m_xboxOnePins).m_appConfig);
+                   &(_Right_16->m_xboxOnePins).m_appConfig);
         entertainment_profile::entertainment_profile_list_service::
         ~entertainment_profile_list_service(&local_1f0);
-        if (plVar31 != (longlong *)0x0) {
+        if (plVar12 != (longlong *)0x0) {
           LOCK();
-          piVar1 = (int *)((longlong)plVar31 + 0xc);
+          piVar1 = (int *)((longlong)plVar12 + 0xc);
           iVar6 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
           if (iVar6 == 1) {
-            (**(code **)(*plVar31 + 8))(plVar31);
+            (**(code **)(*plVar12 + 8))(plVar12);
           }
         }
         if (local_a40 != (CoreDispatcher *)0x0) {
@@ -1839,7 +1839,7 @@ undefined *
 
 {
   shared_ptr<xbox::services::logger> *psVar1;
-  log_entry *plVar2;
+  log_entry *logEntry;
   
   psVar1 = xbox::services::logger::get_logger();
   if (*(longlong *)psVar1 != 0) {
@@ -1856,14 +1856,14 @@ undefined *
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
               ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0x4b0),
                "",0);
-    plVar2 = xbox::services::log_entry::log_entry
-                       ((log_entry *)(param_2 + 0x960),error,
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x4b0),
-                        (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                        (param_2 + 0x490));
+    logEntry = xbox::services::log_entry::log_entry
+                         ((log_entry *)(param_2 + 0x960),error,
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x4b0),
+                          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                          (param_2 + 0x490));
     psVar1 = xbox::services::logger::get_logger();
-    xbox::services::logger::add_log(*(logger **)psVar1,plVar2);
+    xbox::services::logger::add_log(*(logger **)psVar1,logEntry);
     xbox::services::log_entry::~log_entry((log_entry *)(param_2 + 0x960));
   }
   return &DAT_14322a3a7;
@@ -2053,11 +2053,11 @@ xbox::services::xbox_live_context_impl::init_real_time_activity_service_instance
   longlong *plVar4;
   caller_context_type cVar5;
   real_time_activity_service *this_00;
-  real_time_activity_service *prVar6;
-  shared_ptr<xbox::services::real_time_activity::real_time_activity_service_factory> *psVar7;
-  shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *psVar8;
-  longlong lVar9;
-  undefined8 uVar10;
+  real_time_activity_service *_Px;
+  shared_ptr<xbox::services::real_time_activity::real_time_activity_service_factory> *psVar6;
+  shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *psVar7;
+  longlong lVar8;
+  undefined8 uVar9;
   integral_constant<bool,0> local_res8;
   undefined1 local_a8 [16];
   shared_ptr<xbox::services::xbox_live_app_config> local_98;
@@ -2073,52 +2073,52 @@ xbox::services::xbox_live_context_impl::init_real_time_activity_service_instance
   cVar5 = services::user_context::caller_context_type(*(user_context **)&this->m_userContext);
   if (cVar5 == title) {
     this_00 = ::operator_new(0x1d0);
-    prVar6 = (real_time_activity_service *)0x0;
+    _Px = (real_time_activity_service *)0x0;
     if (this_00 != (real_time_activity_service *)0x0) {
-      lVar9 = *(longlong *)&(this->m_appConfig).field_0x8;
+      lVar8 = *(longlong *)&(this->m_appConfig).field_0x8;
       local_98._8_8_ = 0;
-      if (lVar9 != 0) {
+      if (lVar8 != 0) {
         LOCK();
-        piVar1 = (int *)(lVar9 + 8);
+        piVar1 = (int *)(lVar8 + 8);
         *piVar1 = *piVar1 + 1;
         UNLOCK();
         local_98._8_8_ = *(undefined8 *)&(this->m_appConfig).field_0x8;
       }
       local_98._0_8_ = *(undefined8 *)&this->m_appConfig;
-      lVar9 = *(longlong *)&(this->m_xboxLiveContextSettings).field_0x8;
+      lVar8 = *(longlong *)&(this->m_xboxLiveContextSettings).field_0x8;
       local_88._8_8_ = 0;
-      if (lVar9 != 0) {
+      if (lVar8 != 0) {
         LOCK();
-        piVar1 = (int *)(lVar9 + 8);
+        piVar1 = (int *)(lVar8 + 8);
         *piVar1 = *piVar1 + 1;
         UNLOCK();
         local_88._8_8_ = *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8;
       }
       local_88._0_8_ = *(undefined8 *)&this->m_xboxLiveContextSettings;
-      lVar9 = *(longlong *)&(this->m_userContext).field_0x8;
+      lVar8 = *(longlong *)&(this->m_userContext).field_0x8;
       local_78._8_8_ = 0;
-      if (lVar9 != 0) {
+      if (lVar8 != 0) {
         LOCK();
-        piVar1 = (int *)(lVar9 + 8);
+        piVar1 = (int *)(lVar8 + 8);
         *piVar1 = *piVar1 + 1;
         UNLOCK();
         local_78._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
       }
       local_78._0_8_ = *(undefined8 *)&this->m_userContext;
-      prVar6 = real_time_activity::real_time_activity_service::real_time_activity_service
-                         (this_00,&local_78,&local_88,&local_98);
+      _Px = real_time_activity::real_time_activity_service::real_time_activity_service
+                      (this_00,&local_78,&local_88,&local_98);
     }
     local_a8 = (undefined1  [16])0x0;
     local_res8 = SUB81(this_00,0);
     std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>::
     _Setp<xbox::services::real_time_activity::real_time_activity_service>
               ((shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *)
-               local_a8,prVar6,local_res8);
+               local_a8,_Px,local_res8);
     std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>::operator=
               (&this->m_realTimeActivityService,
                (shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *)
                local_a8);
-    uVar10 = local_a8._8_8_;
+    uVar9 = local_a8._8_8_;
     if ((undefined8 *)local_a8._8_8_ == (undefined8 *)0x0) {
       return;
     }
@@ -2132,14 +2132,14 @@ xbox::services::xbox_live_context_impl::init_real_time_activity_service_instance
     }
     (*(code *)**(undefined8 **)local_a8._8_8_)(local_a8._8_8_);
     LOCK();
-    piVar1 = (int *)(uVar10 + 0xc);
+    piVar1 = (int *)(uVar9 + 0xc);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 != 1) {
       return;
     }
-    lVar9 = *(longlong *)local_a8._8_8_;
+    lVar8 = *(longlong *)local_a8._8_8_;
     local_30._8_8_ = local_a8._8_8_;
   }
   else {
@@ -2149,60 +2149,60 @@ xbox::services::xbox_live_context_impl::init_real_time_activity_service_instance
        cVar5 != social_manager)) {
       return;
     }
-    lVar9 = *(longlong *)&(this->m_appConfig).field_0x8;
+    lVar8 = *(longlong *)&(this->m_appConfig).field_0x8;
     local_68._8_8_ = 0;
-    if (lVar9 != 0) {
+    if (lVar8 != 0) {
       LOCK();
-      piVar1 = (int *)(lVar9 + 8);
+      piVar1 = (int *)(lVar8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
       local_68._8_8_ = *(undefined8 *)&(this->m_appConfig).field_0x8;
     }
     local_68._0_8_ = *(undefined8 *)&this->m_appConfig;
-    lVar9 = *(longlong *)&(this->m_xboxLiveContextSettings).field_0x8;
+    lVar8 = *(longlong *)&(this->m_xboxLiveContextSettings).field_0x8;
     local_58._8_8_ = 0;
-    if (lVar9 != 0) {
+    if (lVar8 != 0) {
       LOCK();
-      piVar1 = (int *)(lVar9 + 8);
+      piVar1 = (int *)(lVar8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
       local_58._8_8_ = *(undefined8 *)&(this->m_xboxLiveContextSettings).field_0x8;
     }
     local_58._0_8_ = *(undefined8 *)&this->m_xboxLiveContextSettings;
-    lVar9 = *(longlong *)&(this->m_userContext).field_0x8;
+    lVar8 = *(longlong *)&(this->m_userContext).field_0x8;
     local_48._8_8_ = 0;
-    if (lVar9 != 0) {
+    if (lVar8 != 0) {
       LOCK();
-      piVar1 = (int *)(lVar9 + 8);
+      piVar1 = (int *)(lVar8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
       local_48._8_8_ = *(undefined8 *)&(this->m_userContext).field_0x8;
     }
     local_48._0_8_ = *(undefined8 *)&this->m_userContext;
-    psVar7 = real_time_activity::real_time_activity_service_factory::get_singleton_instance
+    psVar6 = real_time_activity::real_time_activity_service_factory::get_singleton_instance
                        ((shared_ptr<xbox::services::real_time_activity::real_time_activity_service_factory>
                          *)local_30);
-    psVar8 = real_time_activity::real_time_activity_service_factory::get_rta_instance
-                       (*(real_time_activity_service_factory **)psVar7,&local_48,&local_58,&local_68
+    psVar7 = real_time_activity::real_time_activity_service_factory::get_rta_instance
+                       (*(real_time_activity_service_factory **)psVar6,&local_48,&local_58,&local_68
                        );
-    uVar10 = 0;
-    if (*(longlong *)&psVar8->field_0x8 != 0) {
+    uVar9 = 0;
+    if (*(longlong *)&psVar7->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&psVar8->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&psVar7->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      uVar10 = *(undefined8 *)&psVar8->field_0x8;
+      uVar9 = *(undefined8 *)&psVar7->field_0x8;
     }
-    *(undefined8 *)&this->m_realTimeActivityService = *(undefined8 *)psVar8;
+    *(undefined8 *)&this->m_realTimeActivityService = *(undefined8 *)psVar7;
     plVar4 = *(longlong **)&(this->m_realTimeActivityService).field_0x8;
-    *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = uVar10;
+    *(undefined8 *)&(this->m_realTimeActivityService).field_0x8 = uVar9;
     if (plVar4 != (longlong *)0x0) {
       LOCK();
       plVar2 = plVar4 + 1;
-      lVar9 = *plVar2;
+      lVar8 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
-      if ((int)lVar9 == 1) {
+      if ((int)lVar8 == 1) {
         (**(code **)*plVar4)(plVar4);
         LOCK();
         piVar1 = (int *)((longlong)plVar4 + 0xc);
@@ -2219,10 +2219,10 @@ xbox::services::xbox_live_context_impl::init_real_time_activity_service_instance
     }
     LOCK();
     plVar4 = (longlong *)(local_30._8_8_ + 8);
-    lVar9 = *plVar4;
+    lVar8 = *plVar4;
     *(int *)plVar4 = (int)*plVar4 + -1;
     UNLOCK();
-    if ((int)lVar9 != 1) {
+    if ((int)lVar8 != 1) {
       return;
     }
     (*(code *)**(undefined8 **)local_30._8_8_)(local_30._8_8_);
@@ -2234,9 +2234,9 @@ xbox::services::xbox_live_context_impl::init_real_time_activity_service_instance
     if (iVar3 != 1) {
       return;
     }
-    lVar9 = *(longlong *)local_30._8_8_;
+    lVar8 = *(longlong *)local_30._8_8_;
   }
-  (**(code **)(lVar9 + 8))(local_30._8_8_);
+  (**(code **)(lVar8 + 8))(local_30._8_8_);
   return;
 }
 
@@ -2464,8 +2464,8 @@ std::_Ref_count<xbox::services::real_time_activity::real_time_activity_service>:
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::real_time_activity::real_time_activity_service,xbox::services::real_time_activity::real_time_activity_service>
-          (shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *param_1,
-          real_time_activity_service *param_2)
+          (shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *_This,
+          real_time_activity_service *_Ptr)
 
 {
   int *piVar1;
@@ -2474,24 +2474,24 @@ _Enable_shared_from_this<xbox::services::real_time_activity::real_time_activity_
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (real_time_activity_service *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (real_time_activity_service *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -2530,7 +2530,7 @@ _Enable_shared_from_this<xbox::services::real_time_activity::real_time_activity_
 shared_ptr<xbox::services::real_time_activity::real_time_activity_service> * __thiscall
 std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>::operator=
           (shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *this,
-          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *param_1)
+          shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *_Right)
 
 {
   longlong *plVar1;
@@ -2541,10 +2541,10 @@ std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>:
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2576,7 +2576,7 @@ std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>:
 shared_ptr<xbox::services::xbox_live_app_config> * __thiscall
 std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
           (shared_ptr<xbox::services::xbox_live_app_config> *this,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_1)
+          shared_ptr<xbox::services::xbox_live_app_config> *_Right)
 
 {
   longlong *plVar1;
@@ -2587,10 +2587,10 @@ std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2622,7 +2622,7 @@ std::shared_ptr<xbox::services::xbox_live_app_config>::operator=
 shared_ptr<xbox::services::xbox_live_context_settings> * __thiscall
 std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
           (shared_ptr<xbox::services::xbox_live_context_settings> *this,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_1)
+          shared_ptr<xbox::services::xbox_live_context_settings> *_Right)
 
 {
   longlong *plVar1;
@@ -2633,10 +2633,10 @@ std::shared_ptr<xbox::services::xbox_live_context_settings>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2669,7 +2669,7 @@ void __thiscall
 std::shared_ptr<xbox::services::real_time_activity::real_time_activity_service>::
 _Setp<xbox::services::real_time_activity::real_time_activity_service>
           (shared_ptr<xbox::services::real_time_activity::real_time_activity_service> *this,
-          real_time_activity_service *param_1,integral_constant<bool,0> param_2)
+          real_time_activity_service *_Px,integral_constant<bool,0> __formal)
 
 {
   int *piVar1;
@@ -2684,12 +2684,12 @@ _Setp<xbox::services::real_time_activity::real_time_activity_service>
     *(undefined4 *)(puVar5 + 1) = 1;
     *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
     *puVar5 = _Ref_count<xbox::services::real_time_activity::real_time_activity_service>::vftable;
-    puVar5[2] = param_1;
+    puVar5[2] = _Px;
   }
-  *(real_time_activity_service **)this = param_1;
+  *(real_time_activity_service **)this = _Px;
   *(undefined8 **)&this->field_0x8 = puVar5;
-  if ((param_1 != (real_time_activity_service *)0x0) &&
-     ((param_1->_padding_ == 0 || (*(int *)(param_1->_padding_ + 8) == 0)))) {
+  if ((_Px != (real_time_activity_service *)0x0) &&
+     ((_Px->_padding_ == 0 || (*(int *)(_Px->_padding_ + 8) == 0)))) {
     plVar6 = (longlong *)0x0;
     if (puVar5 != (undefined8 *)0x0) {
       LOCK();
@@ -2702,9 +2702,9 @@ _Setp<xbox::services::real_time_activity::real_time_activity_service>
         UNLOCK();
       }
     }
-    param_1->_padding_ = (longlong)param_1;
-    plVar3 = (longlong *)param_1->_padding_;
-    param_1->_padding_ = (longlong)plVar6;
+    _Px->_padding_ = (longlong)_Px;
+    plVar3 = (longlong *)_Px->_padding_;
+    _Px->_padding_ = (longlong)plVar6;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);
@@ -2789,8 +2789,8 @@ std::weak_ptr<xbox::services::xbox_live_context_impl>::
 
 DispatchedHandler * __thiscall
 Windows::UI::Core::DispatchedHandler::DispatchedHandler<<lambda_652bbd7d342986973639e1e91e002e9e>_>
-          (DispatchedHandler *this,<lambda_652bbd7d342986973639e1e91e002e9e> param_1,
-          CallbackContext param_2,bool param_3)
+          (DispatchedHandler *this,<lambda_652bbd7d342986973639e1e91e002e9e> __param0,
+          CallbackContext __param_context,bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -2799,7 +2799,8 @@ Windows::UI::Core::DispatchedHandler::DispatchedHandler<<lambda_652bbd7d34298697
   this->_padding_ = (longlong)vftable_for___abi_IUnknown_;
   this->_padding_ = (longlong)vftable_for_Platform__Object_;
   this->_padding_ = (longlong)vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
@@ -4251,15 +4252,15 @@ Windows::ApplicationModel::Core::ICoreApplicationView::CoreWindow::get(void *thi
 
 {
   CoreWindow *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   CoreWindow *local_res8 [4];
   
   local_res8[0] = (CoreWindow *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (CoreWindow *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4269,7 +4270,7 @@ Windows::ApplicationModel::Core::ICoreApplicationView::CoreWindow::get(void *thi
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4280,15 +4281,15 @@ Windows::ApplicationModel::Core::ICoreImmersiveApplication::MainView::get(void *
 
 {
   CoreApplicationView *pCVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   CoreApplicationView *local_res8 [4];
   
   local_res8[0] = (CoreApplicationView *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pCVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (CoreApplicationView *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4298,7 +4299,7 @@ Windows::ApplicationModel::Core::ICoreImmersiveApplication::MainView::get(void *
     return pCVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

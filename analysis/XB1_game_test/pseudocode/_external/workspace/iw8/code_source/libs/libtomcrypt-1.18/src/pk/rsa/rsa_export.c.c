@@ -5,41 +5,41 @@
 // global ltc_malloc 148741540 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl rsa_export(uchar *param_1,ulong *param_2,int param_3,Rsa_key *param_4)
+int __cdecl rsa_export(uchar *out,ulong *outlen,int type,Rsa_key *key)
 
 {
   int iVar1;
-  uchar *puVar2;
-  ulong *puVar3;
+  uchar *out_00;
+  ulong *outlen_00;
   ulong local_res20 [2];
   
-  if (param_3 == 1) {
-    if (param_4->type == 1) {
-      iVar1 = der_encode_sequence_multi(param_1,param_2);
+  if (type == 1) {
+    if (key->type == 1) {
+      iVar1 = der_encode_sequence_multi(out,outlen);
     }
     else {
       iVar1 = 0x12;
     }
   }
   else {
-    puVar3 = param_2;
-    puVar2 = param_1;
-    if ((param_3 & 0x1000U) != 0) {
-      iVar1 = (*ltc_mp.count_bits)(param_4->N);
+    outlen_00 = outlen;
+    out_00 = out;
+    if ((type & 0x1000U) != 0) {
+      iVar1 = (*ltc_mp.count_bits)(key->N);
       local_res20[0] = ((int)(iVar1 + (iVar1 >> 0x1f & 7U)) >> 3) * 2 + 8;
-      puVar2 = (*ltc_malloc)((ulong64)local_res20[0]);
-      puVar3 = local_res20;
-      if (puVar2 == (uchar *)0x0) {
+      out_00 = (*ltc_malloc)((ulong64)local_res20[0]);
+      outlen_00 = local_res20;
+      if (out_00 == (uchar *)0x0) {
         return 0xd;
       }
     }
-    iVar1 = der_encode_sequence_multi(puVar2,puVar3);
-    if ((iVar1 == 0) && ((param_3 & 0x1000U) != 0)) {
-      iVar1 = der_encode_subject_public_key_info
-                        (param_1,param_2,0,puVar2,local_res20[0],6,(void *)0x0,0);
+    iVar1 = der_encode_sequence_multi(out_00,outlen_00);
+    if ((iVar1 == 0) && ((type & 0x1000U) != 0)) {
+      iVar1 = der_encode_subject_public_key_info(out,outlen,0,out_00,local_res20[0],6,(void *)0x0,0)
+      ;
     }
-    if (puVar2 != param_1) {
-      (*ltc_free)(puVar2);
+    if (out_00 != out) {
+      (*ltc_free)(out_00);
     }
   }
   return iVar1;

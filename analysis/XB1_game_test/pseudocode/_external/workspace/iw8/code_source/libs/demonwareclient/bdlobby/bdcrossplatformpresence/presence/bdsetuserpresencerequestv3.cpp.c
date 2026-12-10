@@ -16,25 +16,25 @@ bdSetUserPresenceRequestV3::bdSetUserPresenceRequestV3(bdSetUserPresenceRequestV
 
 bdSetUserPresenceRequestV3 * __thiscall
 bdSetUserPresenceRequestV3::bdSetUserPresenceRequestV3
-          (bdSetUserPresenceRequestV3 *this,bdUserPresenceV3 *param_1)
+          (bdSetUserPresenceRequestV3 *this,bdUserPresenceV3 *userPresence)
 
 {
   bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *this_00;
   undefined8 uVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  uVar1 = *(undefined8 *)((param_1->m_context).m_buffer + 8);
+  uVar1 = *(undefined8 *)((userPresence->m_context).m_buffer + 8);
   *(undefined8 *)(this->m_userPresence).m_context.m_buffer =
-       *(undefined8 *)(param_1->m_context).m_buffer;
+       *(undefined8 *)(userPresence->m_context).m_buffer;
   *(undefined8 *)((this->m_userPresence).m_context.m_buffer + 8) = uVar1;
-  (this->m_userPresence).m_context.m_buffer[0x10] = (param_1->m_context).m_buffer[0x10];
+  (this->m_userPresence).m_context.m_buffer[0x10] = (userPresence->m_context).m_buffer[0x10];
   this_00 = &(this->m_userPresence).m_presences;
   _eh_vector_constructor_iterator_
             (this_00,0x2a0,3,bdUserPresenceInfoV3::bdUserPresenceInfoV3,
              bdUserPresenceInfoV3::~bdUserPresenceInfoV3);
   (this->m_userPresence).m_presences.m_size = 0;
-  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy(this_00,&param_1->m_presences);
-  bdUserDetails::bdUserDetails(&(this->m_userPresence).m_userDetails,&param_1->m_userDetails);
+  bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy(this_00,&userPresence->m_presences);
+  bdUserDetails::bdUserDetails(&(this->m_userPresence).m_userDetails,&userPresence->m_userDetails);
   return this;
 }
 
@@ -43,22 +43,22 @@ bdSetUserPresenceRequestV3::bdSetUserPresenceRequestV3
 
 void __thiscall
 bdSetUserPresenceRequestV3::setUserPresence
-          (bdSetUserPresenceRequestV3 *this,bdUserPresenceV3 *param_1)
+          (bdSetUserPresenceRequestV3 *this,bdUserPresenceV3 *userPresence)
 
 {
   undefined8 uVar1;
   bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *this_00;
   
-  uVar1 = *(undefined8 *)((param_1->m_context).m_buffer + 8);
+  uVar1 = *(undefined8 *)((userPresence->m_context).m_buffer + 8);
   *(undefined8 *)(this->m_userPresence).m_context.m_buffer =
-       *(undefined8 *)(param_1->m_context).m_buffer;
+       *(undefined8 *)(userPresence->m_context).m_buffer;
   *(undefined8 *)((this->m_userPresence).m_context.m_buffer + 8) = uVar1;
-  (this->m_userPresence).m_context.m_buffer[0x10] = (param_1->m_context).m_buffer[0x10];
+  (this->m_userPresence).m_context.m_buffer[0x10] = (userPresence->m_context).m_buffer[0x10];
   this_00 = &(this->m_userPresence).m_presences;
-  if (this_00 != &param_1->m_presences) {
-    bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy(this_00,&param_1->m_presences);
+  if (this_00 != &userPresence->m_presences) {
+    bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy(this_00,&userPresence->m_presences);
   }
-  bdUserDetails::operator=(&(this->m_userPresence).m_userDetails,&param_1->m_userDetails);
+  bdUserDetails::operator=(&(this->m_userPresence).m_userDetails,&userPresence->m_userDetails);
   return;
 }
 
@@ -72,7 +72,7 @@ bdSetUserPresenceRequestV3::setUserPresence
 
 bool __thiscall
 bdSetUserPresenceRequestV3::restSerializeRequest
-          (bdSetUserPresenceRequestV3 *this,bdRESTRequestBuilder *param_1)
+          (bdSetUserPresenceRequestV3 *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -80,8 +80,8 @@ bdSetUserPresenceRequestV3::restSerializeRequest
   bdLobbyService *this_00;
   bdAuthInfo *pbVar3;
   bdRESTURI *pbVar4;
-  char *pcVar5;
-  bdUserPresenceInfoV3 *pbVar6;
+  char *value;
+  bdUserPresenceInfoV3 *pbVar5;
   undefined1 auStackY_328 [32];
   bdJSONSerializer *local_2e8;
   bdDummyArg local_2e0;
@@ -93,14 +93,14 @@ bdSetUserPresenceRequestV3::restSerializeRequest
   
   local_2d8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_328;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"presence");
-  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_PUT), bVar1)) &&
-     (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UserPresence","set_user_presence_v3"),
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"presence");
+  if (((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_PUT), bVar1)) &&
+     (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UserPresence","set_user_presence_v3"),
      bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldContentType(pbVar2,BD_MIME_JSON);
     if (bVar1) {
-      pbVar2 = bdRESTRequestBuilder::headers(param_1);
+      pbVar2 = bdRESTRequestBuilder::headers(builder);
       bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
       if (bVar1) {
         bVar1 = true;
@@ -110,10 +110,10 @@ bdSetUserPresenceRequestV3::restSerializeRequest
   }
   bVar1 = false;
 LAB_143664f33:
-  this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+  this_00 = bdRESTRequestBuilder::lobbyService(builder);
   pbVar3 = bdLobbyService::getAuthInfo(this_00);
   if (bVar1) {
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
     local_2e8 = (bdJSONSerializer *)0x1446d4108;
     pbVar4->m_path[0] = '\0';
     pbVar4->m_pathLength = 0;
@@ -139,37 +139,37 @@ LAB_143664f33:
     }
     bVar1 = bdRESTURI::isOK(pbVar4);
     if (bVar1) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
-      pcVar5 = bdUserPresenceV3::getContext(&this->m_userPresence);
-      bVar1 = bdRESTURI::addQueryParam(pbVar4,"context",pcVar5);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
+      value = bdUserPresenceV3::getContext(&this->m_userPresence);
+      bVar1 = bdRESTURI::addQueryParam(pbVar4,"context",value);
       if (bVar1) {
-        pbVar4 = bdRESTRequestBuilder::uri(param_1);
+        pbVar4 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar3->m_clientID);
         if (bVar1) {
-          pbVar4 = bdRESTRequestBuilder::uri(param_1);
+          pbVar4 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar4,"titleID",pbVar3->m_titleID);
           if (bVar1) {
-            pbVar6 = bdUserPresenceV3::getPresence(&this->m_userPresence,0);
-            local_2c8.m_online = pbVar6->m_online;
-            local_2c8.m_platform.m_hasValue = (pbVar6->m_platform).m_hasValue;
+            pbVar5 = bdUserPresenceV3::getPresence(&this->m_userPresence,0);
+            local_2c8.m_online = pbVar5->m_online;
+            local_2c8.m_platform.m_hasValue = (pbVar5->m_platform).m_hasValue;
             local_2c8.m_platform.m_value.m_buffer._0_8_ =
-                 *(undefined8 *)(pbVar6->m_platform).m_value.m_buffer;
+                 *(undefined8 *)(pbVar5->m_platform).m_value.m_buffer;
             local_2c8.m_platform.m_value.m_buffer._8_8_ =
-                 *(undefined8 *)((pbVar6->m_platform).m_value.m_buffer + 8);
+                 *(undefined8 *)((pbVar5->m_platform).m_value.m_buffer + 8);
             local_2c8.m_platform.m_value.m_buffer[0x10] =
-                 (pbVar6->m_platform).m_value.m_buffer[0x10];
+                 (pbVar5->m_platform).m_value.m_buffer[0x10];
             bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-                      (&local_2c8.m_titleToken,&pbVar6->m_titleToken);
+                      (&local_2c8.m_titleToken,&pbVar5->m_titleToken);
             bdStructOptionalObject<bdLocalizationToken>::bdStructOptionalObject<bdLocalizationToken>
-                      (&local_2c8.m_presenceToken,&pbVar6->m_presenceToken);
-            local_2c8.m_titleID.m_hasValue = (pbVar6->m_titleID).m_hasValue;
-            local_2c8.m_titleID.m_value = (pbVar6->m_titleID).m_value;
-            local_2c8.m_data.m_hasValue = (pbVar6->m_data).m_hasValue;
-            bdPresenceData::bdPresenceData(&local_2c8.m_data.m_value,&(pbVar6->m_data).m_value);
-            local_2c8.m_updateTime.m_hasValue = (pbVar6->m_updateTime).m_hasValue;
-            local_2c8.m_updateTime.m_value = (pbVar6->m_updateTime).m_value;
+                      (&local_2c8.m_presenceToken,&pbVar5->m_presenceToken);
+            local_2c8.m_titleID.m_hasValue = (pbVar5->m_titleID).m_hasValue;
+            local_2c8.m_titleID.m_value = (pbVar5->m_titleID).m_value;
+            local_2c8.m_data.m_hasValue = (pbVar5->m_data).m_hasValue;
+            bdPresenceData::bdPresenceData(&local_2c8.m_data.m_value,&(pbVar5->m_data).m_value);
+            local_2c8.m_updateTime.m_hasValue = (pbVar5->m_updateTime).m_hasValue;
+            local_2c8.m_updateTime.m_value = (pbVar5->m_updateTime).m_value;
             local_2e8 = (bdJSONSerializer *)0x0;
-            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(param_1,&local_2e8);
+            bVar1 = bdRESTRequestBuilder::getBodyJSONSerializer(builder,&local_2e8);
             if ((bVar1) && (bVar1 = bdUserPresenceInfoV3::serialize(&local_2c8,local_2e8), bVar1)) {
               bVar1 = true;
             }
@@ -192,7 +192,7 @@ LAB_143664f33:
 void __thiscall
 bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy
           (bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *this,
-          bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *param_1)
+          bdStructFixedSizeArray<bdUserPresenceInfoV3,3> *a)
 
 {
   bdStructOptionalObject<bdStructFixedSizeString<16>_> *pbVar1;
@@ -207,14 +207,14 @@ bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy
   uint uVar10;
   ulonglong uVar11;
   
-  uVar10 = param_1->m_size;
+  uVar10 = a->m_size;
   uVar11 = 0;
   this->m_size = uVar10;
   if (uVar10 != 0) {
     do {
-      pbVar1 = &param_1->m_elements[uVar11].m_platform;
+      pbVar1 = &a->m_elements[uVar11].m_platform;
       pbVar2 = &this->m_elements[uVar11].m_platform;
-      this->m_elements[uVar11].m_online = param_1->m_elements[uVar11].m_online;
+      this->m_elements[uVar11].m_online = a->m_elements[uVar11].m_online;
       if (pbVar2 != pbVar1) {
         pbVar2->m_hasValue = pbVar1->m_hasValue;
         uVar9 = *(undefined8 *)((pbVar1->m_value).m_buffer + 8);
@@ -223,17 +223,16 @@ bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy
         (pbVar2->m_value).m_buffer[0x10] = (pbVar1->m_value).m_buffer[0x10];
       }
       bdStructOptionalObject<bdLocalizationToken>::operator=
-                (&this->m_elements[uVar11].m_titleToken,&param_1->m_elements[uVar11].m_titleToken);
+                (&this->m_elements[uVar11].m_titleToken,&a->m_elements[uVar11].m_titleToken);
       bdStructOptionalObject<bdLocalizationToken>::operator=
-                (&this->m_elements[uVar11].m_presenceToken,
-                 &param_1->m_elements[uVar11].m_presenceToken);
-      pbVar3 = &param_1->m_elements[uVar11].m_titleID;
+                (&this->m_elements[uVar11].m_presenceToken,&a->m_elements[uVar11].m_presenceToken);
+      pbVar3 = &a->m_elements[uVar11].m_titleID;
       pbVar4 = &this->m_elements[uVar11].m_titleID;
       if (pbVar4 != pbVar3) {
         pbVar4->m_hasValue = pbVar3->m_hasValue;
         pbVar4->m_value = pbVar3->m_value;
       }
-      pbVar5 = &param_1->m_elements[uVar11].m_data;
+      pbVar5 = &a->m_elements[uVar11].m_data;
       pbVar6 = &this->m_elements[uVar11].m_data;
       if (pbVar6 != pbVar5) {
         pbVar6->m_hasValue = pbVar5->m_hasValue;
@@ -241,7 +240,7 @@ bdStructFixedSizeArray<bdUserPresenceInfoV3,3>::copy
                   ((bdCrossPlatformUserMetadata *)&pbVar6->m_value,
                    (bdCrossPlatformUserMetadata *)&pbVar5->m_value);
       }
-      pbVar7 = &param_1->m_elements[uVar11].m_updateTime;
+      pbVar7 = &a->m_elements[uVar11].m_updateTime;
       pbVar8 = &this->m_elements[uVar11].m_updateTime;
       if (pbVar8 != pbVar7) {
         pbVar8->m_hasValue = pbVar7->m_hasValue;

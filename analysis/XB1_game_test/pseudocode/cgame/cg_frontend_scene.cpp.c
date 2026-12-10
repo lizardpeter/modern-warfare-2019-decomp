@@ -17,17 +17,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 141CC7AA0  CG_FrontEndScene_GetCinematicState  (cgame/cg_frontend_scene.cpp:117)
 // global s_cgFrontEndSceneState 151148b44 HighGlobal uint (4)
 
-void __cdecl CG_FrontEndScene_GetCinematicState(CinematicState *param_1)
+void __cdecl CG_FrontEndScene_GetCinematicState(CinematicState *frontendSceneRequest)
 
 {
-  if (param_1 == (CinematicState *)0x0) {
+  if (frontendSceneRequest == (CinematicState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_frontend_scene.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(frontendSceneRequest)","%s");
   }
-  param_1->playbackFlags = s_cgFrontEndSceneState.m_activeCinematicFlags;
-  Core_strcpy(param_1->name,0x40,s_cgFrontEndSceneState.m_activeCinematic);
-  param_1->startOffsetMSec = 0;
+  frontendSceneRequest->playbackFlags = s_cgFrontEndSceneState.m_activeCinematicFlags;
+  Core_strcpy(frontendSceneRequest->name,0x40,s_cgFrontEndSceneState.m_activeCinematic);
+  frontendSceneRequest->startOffsetMSec = 0;
   return;
 }
 
@@ -42,39 +42,41 @@ void __cdecl CG_FrontEndScene_GetCinematicState(CinematicState *param_1)
 
 void __cdecl
 CG_FrontEndScene_UpdateRequiredTransients
-          (LocalClientNum_t param_1,int param_2,BgScriptedCameraState *param_3)
+          (LocalClientNum_t localClientNum,int cgameTime,
+          BgScriptedCameraState *r_scriptedCameraState)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
-  uint uVar4;
-  uint uVar5;
-  bool *pbVar6;
-  bool *pbVar7;
+  uint clientIndex;
+  uint clientIndex_00;
+  bool *pbVar4;
+  bool *pbVar5;
   
-  if (param_2 < param_3->m_requiredCharacersTime) {
+  if (cgameTime < r_scriptedCameraState->m_requiredCharacersTime) {
     if (s_cgFrontEndSceneState.m_requiredTransientsLoaded) {
       return;
     }
   }
   else {
-    pbVar6 = param_3->m_requiredCharacters;
-    uVar4 = 0;
-    uVar5 = 0;
+    pbVar4 = r_scriptedCameraState->m_requiredCharacters;
+    clientIndex = 0;
+    clientIndex_00 = 0;
     bVar3 = true;
-    pbVar7 = pbVar6;
+    pbVar5 = pbVar4;
     do {
-      if ((*pbVar7 != false) &&
-         ((bVar2 = CG_ClientCharacter_HasCharacterModels(param_1,uVar5), !bVar2 ||
-          (bVar2 = CG_ClientCharacter_GetCharacterLoaded(param_1,uVar5), !bVar2)))) {
+      if ((*pbVar5 != false) &&
+         ((bVar2 = CG_ClientCharacter_HasCharacterModels(localClientNum,clientIndex_00), !bVar2 ||
+          (bVar2 = CG_ClientCharacter_GetCharacterLoaded(localClientNum,clientIndex_00), !bVar2))))
+      {
         bVar3 = false;
         break;
       }
-      uVar5 = uVar5 + 1;
-      pbVar7 = pbVar7 + 1;
-    } while (uVar5 < 0x18);
-    bVar2 = CG_ClientModel_AreSubAssetsLoadingForAnyModel(param_1);
+      clientIndex_00 = clientIndex_00 + 1;
+      pbVar5 = pbVar5 + 1;
+    } while (clientIndex_00 < 0x18);
+    bVar2 = CG_ClientModel_AreSubAssetsLoadingForAnyModel(localClientNum);
     pdVar1 = DCONST_DVARINT_cg_frontEndSceneTransientTimeout;
     if ((!bVar2) && (bVar3)) {
       s_cgFrontEndSceneState.m_requiredTransientsLoaded = true;
@@ -89,23 +91,23 @@ CG_FrontEndScene_UpdateRequiredTransients
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_cg_frontEndSceneTransientTimeout);
-      s_cgFrontEndSceneState.m_requiredTransientsTimeout = (pdVar1->current).integer + param_2;
+      s_cgFrontEndSceneState.m_requiredTransientsTimeout = (pdVar1->current).integer + cgameTime;
       s_cgFrontEndSceneState.m_requiredTransientsLoaded = false;
     }
     else {
-      if (s_cgFrontEndSceneState.m_requiredTransientsTimeout < param_2) {
+      if (s_cgFrontEndSceneState.m_requiredTransientsTimeout < cgameTime) {
         if (s_cgFrontEndSceneState.m_requiredTransientsLoaded == false) {
           Com_PrintError(0x10,
                          "CG_FrontEndScene_UpdateRequiredTransients: Timed out monitoring required transients, have requests been made correclty?\n"
                         );
           do {
-            if (*pbVar6 != false) {
-              bVar3 = CG_ClientCharacter_HasCharacterModels(param_1,uVar4);
+            if (*pbVar4 != false) {
+              bVar3 = CG_ClientCharacter_HasCharacterModels(localClientNum,clientIndex);
               if (bVar3) {
                 Com_Printf(0xe,
                            "CG_FrontEndScene_UpdateRequiredTransients: Transients were not loaded in time for character %i (DB Problem)\n"
                           );
-                CG_ClientCharacter_PrintCharacterNotLoadedModels(param_1,uVar4);
+                CG_ClientCharacter_PrintCharacterNotLoadedModels(localClientNum,clientIndex);
               }
               else {
                 Com_Printf(0xe,
@@ -113,15 +115,15 @@ CG_FrontEndScene_UpdateRequiredTransients
                           );
               }
             }
-            uVar4 = uVar4 + 1;
-            pbVar6 = pbVar6 + 1;
-          } while (uVar4 < 0x18);
-          bVar3 = CG_ClientModel_AreSubAssetsLoadingForAnyModel(param_1);
+            clientIndex = clientIndex + 1;
+            pbVar4 = pbVar4 + 1;
+          } while (clientIndex < 0x18);
+          bVar3 = CG_ClientModel_AreSubAssetsLoadingForAnyModel(localClientNum);
           if (bVar3) {
             Com_Printf(0xe,
                        "CG_FrontEndScene_UpdateRequiredTransients: Transients were not loaded in time for some client models (DB Problem)\n"
                       );
-            CG_ClientModel_Debug_PrintLoadingSubAssets(param_1);
+            CG_ClientModel_Debug_PrintLoadingSubAssets(localClientNum);
           }
         }
         s_cgFrontEndSceneState.m_requiredTransientsLoaded = true;
@@ -285,7 +287,7 @@ bool __cdecl CG_FrontEndScene_HasActiveCinematicPlayback(void)
 
 /* WARNING: Removing unreachable block (ram,0x000141cc7d13) */
 
-void __cdecl CG_FrontEndScene_SetActiveSection(char *param_1,uint param_2)
+void __cdecl CG_FrontEndScene_SetActiveSection(char *sectionName,uint sectionParam)
 
 {
   char cVar1;
@@ -296,18 +298,18 @@ void __cdecl CG_FrontEndScene_SetActiveSection(char *param_1,uint param_2)
   TempThreadPriority local_18;
   
   Sys_LockWrite(&s_cgFrontEndSceneActiveSectionLock);
-  pcVar4 = param_1;
+  pcVar4 = sectionName;
   do {
     cVar1 = *pcVar4;
-    cVar2 = pcVar4[0x151148ac0 - (longlong)param_1];
+    cVar2 = pcVar4[0x151148ac0 - (longlong)sectionName];
     if (cVar1 != cVar2) break;
     pcVar4 = pcVar4 + 1;
   } while (cVar2 != '\0');
   if (cVar1 != cVar2) {
-    Dvar_SetString_Internal(DVARSTR_lui_fe_transitioning_scene,param_1);
+    Dvar_SetString_Internal(DVARSTR_lui_fe_transitioning_scene,sectionName);
   }
-  Core_strcpy(s_cgFrontEndSceneState.m_activeSectionName,0x40,param_1);
-  s_cgFrontEndSceneState.m_activeSectionParam = param_2;
+  Core_strcpy(s_cgFrontEndSceneState.m_activeSectionName,0x40,sectionName);
+  s_cgFrontEndSceneState.m_activeSectionParam = sectionParam;
   if (s_cgFrontEndSceneActiveSectionLock.writeCount != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xb8,
@@ -349,22 +351,23 @@ void __cdecl CG_FrontEndScene_SetActiveSection(char *param_1,uint param_2)
 /* WARNING: Removing unreachable block (ram,0x000141cc78e5) */
 
 void __cdecl
-CG_FrontEndScene_GetActiveSectionNameAndParam(char *param_1,ulong64 param_2,uint *param_3)
+CG_FrontEndScene_GetActiveSectionNameAndParam
+          (char *outSectionName,ulong64 outNameSize,uint *outSectionParam)
 
 {
   threadId_t tVar1;
   
-  if (param_3 == (uint *)0x0) {
+  if (outSectionParam == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_frontend_scene.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"(outSectionParam)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (outSectionName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_frontend_scene.cpp",299,
                        ASSERT_TYPE_ASSERT,"(outSectionName)","%s");
   }
-  if (param_2 == 0) {
+  if (outNameSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_frontend_scene.cpp",300,
                        ASSERT_TYPE_ASSERT,"(outNameSize)","%s");
@@ -383,8 +386,8 @@ CG_FrontEndScene_GetActiveSectionNameAndParam(char *param_1,ulong64 param_2,uint
   while (s_cgFrontEndSceneActiveSectionLock.writeCount != 0) {
     Sys_Sleep(0);
   }
-  Core_strcpy(param_1,param_2,s_cgFrontEndSceneState.m_activeSectionName);
-  *param_3 = s_cgFrontEndSceneState.m_activeSectionParam;
+  Core_strcpy(outSectionName,outNameSize,s_cgFrontEndSceneState.m_activeSectionName);
+  *outSectionParam = s_cgFrontEndSceneState.m_activeSectionParam;
   if (s_cgFrontEndSceneActiveSectionLock.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -441,7 +444,7 @@ float __cdecl CG_FrontEndScene_GetCameraFOV(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -450,9 +453,9 @@ void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
   undefined1 auVar4 [16];
   bool bVar5;
   float fVar6;
-  float fVar7;
+  float max;
   
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -460,7 +463,7 @@ void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -474,7 +477,7 @@ void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar2 = cg_t::ms_cgArray[(int)param_1];
+  pcVar2 = cg_t::ms_cgArray[(int)localClientNum];
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_frontend_scene.cpp",0x140,
@@ -482,9 +485,9 @@ void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
   }
   if (pcVar2->m_frontEndScene != false) {
     CG_FrontEndScene_UpdateRequiredTransients
-              (param_1,pcVar2->time,&s_cgFrontEndSceneState.m_activeScriptedCameraState);
+              (localClientNum,pcVar2->time,&s_cgFrontEndSceneState.m_activeScriptedCameraState);
     iVar1 = pcVar2->time;
-    fVar7 = 1.0;
+    max = 1.0;
     if ((s_cgFrontEndSceneState.m_requiredTransientsLoaded == false) ||
        (s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeTarget != VISIBLE)) {
       if ((s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeStartTime ==
@@ -522,12 +525,12 @@ void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
                                             m_fovEndTime -
                                            s_cgFrontEndSceneState.m_activeScriptedCameraState.
                                            m_fovStartTime)));
-      fVar6 = I_fclamp(auVar3._0_4_ / auVar4._0_4_,0.0,fVar7);
+      fVar6 = I_fclamp(auVar3._0_4_ / auVar4._0_4_,0.0,max);
       auVar3 = vcvtdq2ps_avx(ZEXT416((uint)s_cgFrontEndSceneState.m_activeScriptedCameraState.
                                            m_fovSource));
       auVar4 = vcvtdq2ps_avx(ZEXT416((uint)s_cgFrontEndSceneState.m_activeScriptedCameraState.
                                            m_fovTarget));
-      s_cgFrontEndSceneState.m_currentFov = (fVar7 - fVar6) * auVar3._0_4_ + auVar4._0_4_ * fVar6;
+      s_cgFrontEndSceneState.m_currentFov = (max - fVar6) * auVar3._0_4_ + auVar4._0_4_ * fVar6;
     }
     if (s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackTime <= pcVar2->time)
     {
@@ -549,51 +552,59 @@ void __cdecl CG_FrontEndScene_FrameUpdate(LocalClientNum_t param_1)
 // global s_cgFrontEndSceneState 151148a60 HighGlobal undefined8 (8)
 // global s_cgFrontEndSceneState 151148ab9 HighGlobal undefined3 (3)
 
-void __cdecl CG_FrontEndScene_SetScriptedCameraState(BgScriptedCameraState *param_1)
+void __cdecl CG_FrontEndScene_SetScriptedCameraState(BgScriptedCameraState *r_scriptedCameraState)
 
 {
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeTarget = param_1->m_fadeTarget;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeStartTime = param_1->m_fadeStartTime;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeEndTime = param_1->m_fadeEndTime;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovSource = param_1->m_fovSource;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovTarget = param_1->m_fovTarget;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovStartTime = param_1->m_fovStartTime;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovEndTime = param_1->m_fovEndTime;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeTarget =
+       r_scriptedCameraState->m_fadeTarget;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeStartTime =
+       r_scriptedCameraState->m_fadeStartTime;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fadeEndTime =
+       r_scriptedCameraState->m_fadeEndTime;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovSource =
+       r_scriptedCameraState->m_fovSource;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovTarget =
+       r_scriptedCameraState->m_fovTarget;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovStartTime =
+       r_scriptedCameraState->m_fovStartTime;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState.m_fovEndTime =
+       r_scriptedCameraState->m_fovEndTime;
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_requiredCharacters[0] =
-       param_1->m_requiredCharacters[0];
+       r_scriptedCameraState->m_requiredCharacters[0];
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_requiredCharacters[1] =
-       param_1->m_requiredCharacters[1];
+       r_scriptedCameraState->m_requiredCharacters[1];
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_requiredCharacters[2] =
-       param_1->m_requiredCharacters[2];
+       r_scriptedCameraState->m_requiredCharacters[2];
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_requiredCharacters[3] =
-       param_1->m_requiredCharacters[3];
+       r_scriptedCameraState->m_requiredCharacters[3];
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_requiredCharacters._4_8_ =
-       *(undefined8 *)(param_1->m_requiredCharacters + 4);
+       *(undefined8 *)(r_scriptedCameraState->m_requiredCharacters + 4);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_requiredCharacters._12_8_ =
-       *(undefined8 *)(param_1->m_requiredCharacters + 0xc);
+       *(undefined8 *)(r_scriptedCameraState->m_requiredCharacters + 0xc);
   s_cgFrontEndSceneState.m_activeScriptedCameraState._48_8_ =
-       *(undefined8 *)(param_1->m_requiredCharacters + 0x14);
+       *(undefined8 *)(r_scriptedCameraState->m_requiredCharacters + 0x14);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._0_8_ =
-       *(undefined8 *)param_1->m_cinematicPlaybackName;
+       *(undefined8 *)r_scriptedCameraState->m_cinematicPlaybackName;
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._8_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 8);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 8);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._16_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 0x10);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 0x10);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._24_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 0x18);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 0x18);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._32_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 0x20);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 0x20);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._40_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 0x28);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 0x28);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._48_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 0x30);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 0x30);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackName._56_8_ =
-       *(undefined8 *)(param_1->m_cinematicPlaybackName + 0x38);
+       *(undefined8 *)(r_scriptedCameraState->m_cinematicPlaybackName + 0x38);
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackLooping =
-       param_1->m_cinematicPlaybackLooping;
-  s_cgFrontEndSceneState.m_activeScriptedCameraState._121_3_ = *(undefined3 *)&param_1->field_0x79;
+       r_scriptedCameraState->m_cinematicPlaybackLooping;
+  s_cgFrontEndSceneState.m_activeScriptedCameraState._121_3_ =
+       *(undefined3 *)&r_scriptedCameraState->field_0x79;
   s_cgFrontEndSceneState.m_activeScriptedCameraState.m_cinematicPlaybackTime =
-       param_1->m_cinematicPlaybackTime;
+       r_scriptedCameraState->m_cinematicPlaybackTime;
   return;
 }
 

@@ -12,7 +12,7 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl BG_ExampleSystemFunctions_OnPmoveTick(pmove_t *param_1)
+void __cdecl BG_ExampleSystemFunctions_OnPmoveTick(pmove_t *pm)
 
 {
   return;

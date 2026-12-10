@@ -2,54 +2,56 @@
 
 // 14358CE40  toString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecurityinfo.cpp:16)
 
-uint __cdecl bdSecurityInfo::toString(bdSecurityID *param_1,char *param_2,uint param_3)
+uint __cdecl bdSecurityInfo::toString(bdSecurityID *id,char *buffer,uint len)
 
 {
   uint uVar1;
   
-  uVar1 = bufferToString(param_1->ab,8,param_2,param_3);
+  uVar1 = bufferToString(id->ab,8,buffer,len);
   return uVar1;
 }
 
 
 // 14358CE60  toString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecurityinfo.cpp:21)
 
-uint __cdecl bdSecurityInfo::toString(bdSecurityKey *param_1,char *param_2,uint param_3)
+uint __cdecl bdSecurityInfo::toString(bdSecurityKey *key,char *buffer,uint len)
 
 {
   uint uVar1;
   
-  uVar1 = bufferToString(param_1->ab,0x10,param_2,param_3);
+  uVar1 = bufferToString(key->ab,0x10,buffer,len);
   return uVar1;
 }
 
 
 // 14358CD70  bufferToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdsecurityinfo.cpp:29)
 
-uint __cdecl bdSecurityInfo::bufferToString(uchar *param_1,uint param_2,char *param_3,uint param_4)
+uint __cdecl
+bdSecurityInfo::bufferToString(uchar *buffer,uint bufferLen,char *outBuffer,uint outBufferLen)
 
 {
   int iVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *buf;
+  uint uVar2;
   
-  uVar3 = 0;
-  pcVar2 = param_3;
-  if (param_2 != 0) {
+  uVar2 = 0;
+  buf = outBuffer;
+  if (bufferLen != 0) {
     do {
-      if (((uVar3 & 3) == 0) && (uVar3 != 0)) {
-        iVar1 = bdSnprintf(pcVar2,(ulong64)(param_3 + ((ulonglong)param_4 - (longlong)pcVar2))," ");
-        pcVar2 = pcVar2 + iVar1;
+      if (((uVar2 & 3) == 0) && (uVar2 != 0)) {
+        iVar1 = bdSnprintf(buf,(ulong64)(outBuffer + ((ulonglong)outBufferLen - (longlong)buf))," ")
+        ;
+        buf = buf + iVar1;
       }
-      iVar1 = bdSnprintf(pcVar2,(ulong64)(param_3 + ((ulonglong)param_4 - (longlong)pcVar2)),
+      iVar1 = bdSnprintf(buf,(ulong64)(outBuffer + ((ulonglong)outBufferLen - (longlong)buf)),
                          "%02hhx");
       if (iVar1 != 2) {
         return 0;
       }
-      pcVar2 = pcVar2 + 2;
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < param_2);
+      buf = buf + 2;
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < bufferLen);
   }
-  return (int)pcVar2 - (int)param_3;
+  return (int)buf - (int)outBuffer;
 }
 

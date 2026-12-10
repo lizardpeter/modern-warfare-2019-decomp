@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140E1CA10  SetNextSystem  (online/online_system.h:82)
 
-void __thiscall OnlineSystem::SetNextSystem(OnlineSystem *this,OnlineSystem *param_1)
+void __thiscall OnlineSystem::SetNextSystem(OnlineSystem *this,OnlineSystem *system)
 
 {
   if (this->m_nextSystem != (OnlineSystem *)0x0) {
@@ -24,7 +24,7 @@ void __thiscall OnlineSystem::SetNextSystem(OnlineSystem *this,OnlineSystem *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.h",0x52,
                        ASSERT_TYPE_ASSERT,"(m_nextSystem == nullptr)","%s");
   }
-  this->m_nextSystem = param_1;
+  this->m_nextSystem = system;
   return;
 }
 
@@ -121,11 +121,11 @@ void __cdecl OnlineMgr_ShowOnlineStatus_f(void)
   int iVar4;
   uint uVar5;
   uint uVar6;
-  char *pcVar7;
-  uint uVar8;
-  char *pcVar9;
+  char *s0;
+  uint uVar7;
+  char *pcVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
   
   iVar4 = Cmd_Argc();
   if (iVar4 != 3) {
@@ -140,50 +140,50 @@ void __cdecl OnlineMgr_ShowOnlineStatus_f(void)
                    "Invalid controller, usage: showOnlineStatus <controller> <system_name|all>.\n");
     return;
   }
-  pcVar7 = Cmd_Argv(2);
-  if (pcVar7 == (char *)0x0) {
+  s0 = Cmd_Argv(2);
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0x2b5,
                        ASSERT_TYPE_ASSERT,"(system_name)","%s");
   }
-  iVar4 = I_stricmp(pcVar7,"all");
+  iVar4 = I_stricmp(s0,"all");
   pOVar3 = g_onlineMgr.m_firstSystem;
   do {
     if (pOVar3 == (OnlineSystem *)0x0) {
       return;
     }
     if (iVar4 != 0) {
-      pcVar9 = pOVar3->m_name;
-      if (pcVar7 == (char *)0x0) {
+      pcVar8 = pOVar3->m_name;
+      if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pcVar9 == (char *)0x0) {
+      if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar11 = (longlong)pcVar7 - (longlong)pcVar9;
-      lVar10 = 0x7fffffff;
+      lVar10 = (longlong)s0 - (longlong)pcVar8;
+      lVar9 = 0x7fffffff;
       do {
-        bVar1 = pcVar9[lVar11];
+        bVar1 = pcVar8[lVar10];
         uVar6 = (uint)bVar1;
-        bVar2 = *pcVar9;
-        pcVar9 = pcVar9 + 1;
-        if (lVar10 == 0) break;
+        bVar2 = *pcVar8;
+        pcVar8 = pcVar8 + 1;
+        if (lVar9 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
           uVar6 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
             uVar6 = (uint)bVar1;
           }
-          uVar8 = bVar2 + 0x20;
+          uVar7 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar8 = (uint)bVar2;
+            uVar7 = (uint)bVar2;
           }
-          if (uVar6 != uVar8) goto LAB_140e1c5db;
+          if (uVar6 != uVar7) goto LAB_140e1c5db;
         }
-        lVar10 = lVar10 + -1;
+        lVar9 = lVar9 + -1;
       } while (uVar6 != 0);
     }
     (**(code **)(pOVar3->_padding_ + 0x78))(pOVar3,uVar5);
@@ -200,7 +200,8 @@ LAB_140e1c5db:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 dwMailHandlerReturnCode_t __cdecl
-OnlineMgr_HandleDemonwareMail(int param_1,char *param_2,int param_3,bdMailInfo *param_4)
+OnlineMgr_HandleDemonwareMail
+          (int controllerindex_in,char *bufferptr_in,int buffersize_in,bdMailInfo *mailInfo)
 
 {
   OnlineSystem **ppOVar1;
@@ -214,13 +215,13 @@ OnlineMgr_HandleDemonwareMail(int param_1,char *param_2,int param_3,bdMailInfo *
   longlong lVar9;
   longlong lVar10;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerindex_in) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (bufferptr_in == (char *)0x0) {
     return DWMAILHANDLERRETURNCODE_PROCESSING_DONE;
   }
   pOVar8 = g_onlineMgr.m_firstSystem;
@@ -230,20 +231,21 @@ OnlineMgr_HandleDemonwareMail(int param_1,char *param_2,int param_3,bdMailInfo *
   do {
     OVar4 = pOVar8->m_dependencyFlags;
     if ((((((OVar4 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY) == 0) ||
-          (bVar5 = Live_IsSignedIn(param_1), bVar5)) &&
+          (bVar5 = Live_IsSignedIn(controllerindex_in), bVar5)) &&
          (((OVar4 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE) == 0 ||
-          (bVar5 = Live_IsUserSignedInToLive(param_1), bVar5)))) &&
+          (bVar5 = Live_IsUserSignedInToLive(controllerindex_in), bVar5)))) &&
         (((OVar4 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW) == 0 ||
-         (DVar6 = dwGetLogOnStatus(param_1), DVar6 == DW_LIVE_CONNECTED)))) &&
+         (DVar6 = dwGetLogOnStatus(controllerindex_in), DVar6 == DW_LIVE_CONNECTED)))) &&
        (((OVar4 & ONLINE_DEPENDENCY_FLAG_HAS_CLIENT) == 0 ||
-        (bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0), bVar5)))) {
+        (bVar5 = CL_Mgr_IsControllerMappedToClient(controllerindex_in,(LocalClientNum_t *)0x0),
+        bVar5)))) {
       pcVar7 = pOVar8->m_msgHeaderName;
       if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar10 = (longlong)param_2 - (longlong)pcVar7;
+      lVar10 = (longlong)bufferptr_in - (longlong)pcVar7;
       lVar9 = 5;
       do {
         pcVar2 = pcVar7 + lVar10;
@@ -253,7 +255,8 @@ OnlineMgr_HandleDemonwareMail(int param_1,char *param_2,int param_3,bdMailInfo *
         if (*pcVar2 != cVar3) goto LAB_140e1c355;
         lVar9 = lVar9 + -1;
       } while (*pcVar2 != '\0');
-      (**(code **)(pOVar8->_padding_ + 0x68))(pOVar8,param_1,param_2,param_3,param_4);
+      (**(code **)(pOVar8->_padding_ + 0x68))
+                (pOVar8,controllerindex_in,bufferptr_in,buffersize_in,mailInfo);
     }
 LAB_140e1c355:
     ppOVar1 = &pOVar8->m_nextSystem;
@@ -271,7 +274,8 @@ LAB_140e1c355:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMgr::HandleDWMail(OnlineMgr *this,int param_1,char *param_2,int param_3,bdMailInfo *param_4)
+OnlineMgr::HandleDWMail
+          (OnlineMgr *this,int controllerIndex,char *msg,int msg_size,bdMailInfo *mailInfo)
 
 {
   char *pcVar1;
@@ -284,31 +288,32 @@ OnlineMgr::HandleDWMail(OnlineMgr *this,int param_1,char *param_2,int param_3,bd
   longlong lVar8;
   longlong lVar9;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 != (char *)0x0) {
+  if (msg != (char *)0x0) {
     for (pOVar4 = this->m_firstSystem; pOVar4 != (OnlineSystem *)0x0; pOVar4 = pOVar4->m_nextSystem)
     {
       OVar3 = pOVar4->m_dependencyFlags;
       if ((((((OVar3 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY) == 0) ||
-            (bVar5 = Live_IsSignedIn(param_1), bVar5)) &&
+            (bVar5 = Live_IsSignedIn(controllerIndex), bVar5)) &&
            (((OVar3 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE) == 0 ||
-            (bVar5 = Live_IsUserSignedInToLive(param_1), bVar5)))) &&
+            (bVar5 = Live_IsUserSignedInToLive(controllerIndex), bVar5)))) &&
           (((OVar3 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW) == 0 ||
-           (DVar6 = dwGetLogOnStatus(param_1), DVar6 == DW_LIVE_CONNECTED)))) &&
+           (DVar6 = dwGetLogOnStatus(controllerIndex), DVar6 == DW_LIVE_CONNECTED)))) &&
          (((OVar3 & ONLINE_DEPENDENCY_FLAG_HAS_CLIENT) == 0 ||
-          (bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0), bVar5)))) {
+          (bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0), bVar5
+          )))) {
         pcVar7 = pOVar4->m_msgHeaderName;
         if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar9 = (longlong)param_2 - (longlong)pcVar7;
+        lVar9 = (longlong)msg - (longlong)pcVar7;
         lVar8 = 5;
         do {
           pcVar1 = pcVar7 + lVar9;
@@ -318,7 +323,7 @@ OnlineMgr::HandleDWMail(OnlineMgr *this,int param_1,char *param_2,int param_3,bd
           if (*pcVar1 != cVar2) goto LAB_140e1b3b5;
           lVar8 = lVar8 + -1;
         } while (*pcVar1 != '\0');
-        (**(code **)(pOVar4->_padding_ + 0x68))(pOVar4,param_1,param_2,param_3,param_4);
+        (**(code **)(pOVar4->_padding_ + 0x68))(pOVar4,controllerIndex,msg,msg_size,mailInfo);
       }
 LAB_140e1b3b5:
     }
@@ -341,46 +346,46 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
 {
   bool bVar1;
   OnlineSystem *pOVar2;
-  Online_Loot *pOVar3;
-  Online_BlockList *pOVar4;
-  Online_PatchStreamer *pOVar5;
-  Online_CachedContentStreamer *pOVar6;
-  Online_ErrorReporting *pOVar7;
-  Online_Commerce *pOVar8;
-  Online_Upsell *pOVar9;
-  Online_Dailylogin *pOVar10;
-  Online_DailyChurnLogin *pOVar11;
-  Online_LootCrate *pOVar12;
-  Online_GunSmith *pOVar13;
-  Online_VideoStreaming *pOVar14;
-  OnlineTimeSeriesLog *pOVar15;
-  Online_Redeemables *pOVar16;
-  MarketingCommsManager *pMVar17;
-  Online_HardwareSurvey *pOVar18;
-  Online_BandwidthTest *pOVar19;
-  Online_MetPlayer *pOVar20;
-  OnlineChatManager *pOVar21;
-  Online_Friends *pOVar22;
-  OnlineChallengesManager *pOVar23;
-  OnlineStorage *pOVar24;
-  OnlineOperatorChallenges *pOVar25;
-  OnlineProgression *pOVar26;
-  OnlineCommunityChallenges *pOVar27;
-  OnlineScheduledChallenges *pOVar28;
-  OnlineTrials *pOVar29;
-  OnlineQuests *pOVar30;
-  OnlineBattlepass *pOVar31;
-  OnlineStickerBookChallenges *pOVar32;
-  OnlineMiscChallenges *pOVar33;
-  dvar_t *pdVar34;
-  Online_InvitationManager *pOVar35;
-  OnlineUserLists *pOVar36;
-  Online_AAR *pOVar37;
-  Online_AB_Testing *pOVar38;
-  Online_AccountRegistration *pOVar39;
-  Online_CommsAssetLoader *pOVar40;
-  Online_Store *pOVar41;
-  Online_Regulations *pOVar42;
+  Online_Loot *system;
+  Online_BlockList *system_00;
+  Online_PatchStreamer *system_01;
+  Online_CachedContentStreamer *system_02;
+  Online_ErrorReporting *system_03;
+  Online_Commerce *system_04;
+  Online_Upsell *system_05;
+  Online_Dailylogin *system_06;
+  Online_DailyChurnLogin *system_07;
+  Online_LootCrate *system_08;
+  Online_GunSmith *system_09;
+  Online_VideoStreaming *system_10;
+  OnlineTimeSeriesLog *system_11;
+  Online_Redeemables *system_12;
+  MarketingCommsManager *system_13;
+  Online_HardwareSurvey *system_14;
+  Online_BandwidthTest *system_15;
+  Online_MetPlayer *system_16;
+  OnlineChatManager *system_17;
+  Online_Friends *system_18;
+  OnlineChallengesManager *system_19;
+  OnlineStorage *system_20;
+  OnlineOperatorChallenges *system_21;
+  OnlineProgression *system_22;
+  OnlineCommunityChallenges *system_23;
+  OnlineScheduledChallenges *system_24;
+  OnlineTrials *system_25;
+  OnlineQuests *system_26;
+  OnlineBattlepass *system_27;
+  OnlineStickerBookChallenges *system_28;
+  OnlineMiscChallenges *system_29;
+  dvar_t *pdVar3;
+  Online_InvitationManager *system_30;
+  OnlineUserLists *system_31;
+  Online_AAR *system_32;
+  Online_AB_Testing *system_33;
+  Online_AccountRegistration *system_34;
+  Online_CommsAssetLoader *system_35;
+  Online_Store *system_36;
+  Online_Regulations *system_37;
   undefined1 auStackY_48 [32];
   char local_18;
   char local_17 [7];
@@ -395,41 +400,41 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     pOVar2 = (OnlineSystem *)PublisherVariableManager::GetInstancePtr();
     Register(this,pOVar2,"publishervariables",(char (*) [8])"PVAR:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
-    pOVar3 = Online_Loot::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar3,"loot",(char (*) [8])"SOLO:",
+    system = Online_Loot::GetInstancePtr();
+    Register(this,(OnlineSystem *)system,"loot",(char (*) [8])"SOLO:",
              ONLINE_DEPENDENCY_FLAG_HAS_CLIENT|ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar4 = Online_BlockList::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar4,"blocklist",(char (*) [8])"BLK:",
+    system_00 = Online_BlockList::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_00,"blocklist",(char (*) [8])"BLK:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE);
-    pOVar5 = Online_PatchStreamer::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar5,"patchstreamer",(char (*) [8])"PS:",
+    system_01 = Online_PatchStreamer::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_01,"patchstreamer",(char (*) [8])"PS:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
-    pOVar6 = Online_CachedContentStreamer::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar6,"cachedcontentstreamer",(char (*) [8])"CCS:",
+    system_02 = Online_CachedContentStreamer::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_02,"cachedcontentstreamer",(char (*) [8])"CCS:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
-    pOVar7 = Online_ErrorReporting::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar7,"onlineerrorreporting",(char (*) [8])"ONLERR:",
+    system_03 = Online_ErrorReporting::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_03,"onlineerrorreporting",(char (*) [8])"ONLERR:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
-    pOVar8 = Online_Commerce::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar8,"commerce",(char (*) [8])"COMM:",
+    system_04 = Online_Commerce::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_04,"commerce",(char (*) [8])"COMM:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar9 = Online_Upsell::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar9,"upsell",(char (*) [8])"UPSL:",
+    system_05 = Online_Upsell::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_05,"upsell",(char (*) [8])"UPSL:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE);
-    pOVar10 = Online_Dailylogin::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar10,"dailylogin",(char (*) [8])"DLGI:",
+    system_06 = Online_Dailylogin::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_06,"dailylogin",(char (*) [8])"DLGI:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar11 = Online_DailyChurnLogin::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar11,"dailychurnlogin",(char (*) [8])"DCLGI:",
+    system_07 = Online_DailyChurnLogin::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_07,"dailychurnlogin",(char (*) [8])"DCLGI:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar12 = Online_LootCrate::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar12,"lootcrate",(char (*) [8])"LTCR:",
+    system_08 = Online_LootCrate::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_08,"lootcrate",(char (*) [8])"LTCR:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar13 = Online_GunSmith::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar13,"gunsmith",(char (*) [8])"GNSM:",
+    system_09 = Online_GunSmith::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_09,"gunsmith",(char (*) [8])"GNSM:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar14 = Online_VideoStreaming::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar14,"videostreaming",(char (*) [8])"VIDSTM:",
+    system_10 = Online_VideoStreaming::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_10,"videostreaming",(char (*) [8])"VIDSTM:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -439,8 +444,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar15 = OnlineTimeSeriesLog::Get();
-    Register(this,(OnlineSystem *)pOVar15,"logging_timeseries",(char (*) [8])&local_18,
+    system_11 = OnlineTimeSeriesLog::Get();
+    Register(this,(OnlineSystem *)system_11,"logging_timeseries",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -452,26 +457,26 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_18 = '\0';
     Register(this,(OnlineSystem *)&QosPayload::ms_qosPayload,"qos",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar16 = Online_Redeemables::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar16,"redeemables",(char (*) [8])"REDEEM:",
+    system_12 = Online_Redeemables::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_12,"redeemables",(char (*) [8])"REDEEM:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pMVar17 = MarketingCommsManager::GetInstance();
-    Register(this,(OnlineSystem *)pMVar17,"CRM_manager",(char (*) [8])"CRM:",
+    system_13 = MarketingCommsManager::GetInstance();
+    Register(this,(OnlineSystem *)system_13,"CRM_manager",(char (*) [8])"CRM:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar18 = Online_HardwareSurvey::GetInstance();
-    Register(this,(OnlineSystem *)pOVar18,"hardwaresurvey",(char (*) [8])"HS:",
+    system_14 = Online_HardwareSurvey::GetInstance();
+    Register(this,(OnlineSystem *)system_14,"hardwaresurvey",(char (*) [8])"HS:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar19 = Online_BandwidthTest::GetInstance();
-    Register(this,(OnlineSystem *)pOVar19,"bandwidthtest",(char (*) [8])"BWTEST:",
+    system_15 = Online_BandwidthTest::GetInstance();
+    Register(this,(OnlineSystem *)system_15,"bandwidthtest",(char (*) [8])"BWTEST:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
-    pOVar20 = Online_MetPlayer::GetInstance();
-    Register(this,(OnlineSystem *)pOVar20,"metplayer",(char (*) [8])"MPLYR:",
+    system_16 = Online_MetPlayer::GetInstance();
+    Register(this,(OnlineSystem *)system_16,"metplayer",(char (*) [8])"MPLYR:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar21 = OnlineChatManager::GetInstance();
-    Register(this,(OnlineSystem *)pOVar21,"onlinechat",(char (*) [8])"CHAT:",
+    system_17 = OnlineChatManager::GetInstance();
+    Register(this,(OnlineSystem *)system_17,"onlinechat",(char (*) [8])"CHAT:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar22 = Online_Friends::GetInstance();
-    Register(this,(OnlineSystem *)pOVar22,"friends",(char (*) [8])"FRND:",
+    system_18 = Online_Friends::GetInstance();
+    Register(this,(OnlineSystem *)system_18,"friends",(char (*) [8])"FRND:",
              ONLINE_DEPENDENCY_FLAG_HAS_CLIENT|ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -481,8 +486,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar23 = OnlineChallengesManager::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar23,"socialchallenges",(char (*) [8])&local_18,
+    system_19 = OnlineChallengesManager::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_19,"socialchallenges",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_HAS_CLIENT|ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -492,25 +497,14 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar24 = OnlineStorage::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar24,"storage",(char (*) [8])&local_18,
+    system_20 = OnlineStorage::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_20,"storage",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar25 = OnlineOperatorChallenges::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar25,"op_challenges",(char (*) [8])"OPCH:",
+    system_21 = OnlineOperatorChallenges::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_21,"op_challenges",(char (*) [8])"OPCH:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar26 = OnlineProgression::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar26,"progression",(char (*) [8])"PROG:",
-             ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    local_17[0] = '\0';
-    local_17[1] = '\0';
-    local_17[2] = '\0';
-    local_17[3] = '\0';
-    local_17[4] = '\0';
-    local_17[5] = '\0';
-    local_17[6] = '\0';
-    local_18 = '\0';
-    pOVar27 = OnlineCommunityChallenges::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar27,"com_challenges",(char (*) [8])&local_18,
+    system_22 = OnlineProgression::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_22,"progression",(char (*) [8])"PROG:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -520,8 +514,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar28 = OnlineScheduledChallenges::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar28,"sched_challenges",(char (*) [8])&local_18,
+    system_23 = OnlineCommunityChallenges::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_23,"com_challenges",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -531,8 +525,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar29 = OnlineTrials::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar29,"trials",(char (*) [8])&local_18,
+    system_24 = OnlineScheduledChallenges::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_24,"sched_challenges",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -542,8 +536,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar30 = OnlineQuests::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar30,"quests",(char (*) [8])&local_18,
+    system_25 = OnlineTrials::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_25,"trials",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -553,45 +547,45 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar31 = OnlineBattlepass::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar31,"battlepass",(char (*) [8])&local_18,
+    system_26 = OnlineQuests::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_26,"quests",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar32 = OnlineStickerBookChallenges::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar32,"sticker_book_challenges",(char (*) [8])"SBCH:",
+    local_17[0] = '\0';
+    local_17[1] = '\0';
+    local_17[2] = '\0';
+    local_17[3] = '\0';
+    local_17[4] = '\0';
+    local_17[5] = '\0';
+    local_17[6] = '\0';
+    local_18 = '\0';
+    system_27 = OnlineBattlepass::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_27,"battlepass",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar33 = OnlineMiscChallenges::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar33,"misc_challenges",(char (*) [8])"MCH:",
+    system_28 = OnlineStickerBookChallenges::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_28,"sticker_book_challenges",(char (*) [8])"SBCH:",
+             ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
+    system_29 = OnlineMiscChallenges::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_29,"misc_challenges",(char (*) [8])"MCH:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     dwMail_RegisterHandler
               (1,OnlineMgr_HandleDemonwareMail,(_func___cdecl_dwMailHandlerReturnCode_t *)0x0);
     dwMail_Enable(1);
     Dvar_BeginPermanentRegistration();
-    pdVar34 = Dvar_RegisterBool("MLSSTQTOPO",false,0,
-                                "DEV ONLY: Used to send extra data and perform deeper analytics during FnF"
-                               );
-    this->analyticsFnFMode = pdVar34;
+    pdVar3 = Dvar_RegisterBool("MLSSTQTOPO",false,0,
+                               "DEV ONLY: Used to send extra data and perform deeper analytics during FnF"
+                              );
+    this->analyticsFnFMode = pdVar3;
     Dvar_EndPermanentRegistration();
     Cmd_AddCommandInternal
               ("showOnlineStatus",OnlineMgr_ShowOnlineStatus_f,&OnlineMgr_ShowOnlineStatus_f_VAR);
-    pOVar35 = Online_InvitationManager::GetInstance();
-    Register(this,(OnlineSystem *)pOVar35,"online_invitations_manager",(char (*) [8])"INV:",
+    system_30 = Online_InvitationManager::GetInstance();
+    Register(this,(OnlineSystem *)system_30,"online_invitations_manager",(char (*) [8])"INV:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar36 = OnlineUserLists::GetInstance();
-    Register(this,(OnlineSystem *)pOVar36,"online_userlists",(char (*) [8])"USRLST:",
+    system_31 = OnlineUserLists::GetInstance();
+    Register(this,(OnlineSystem *)system_31,"online_userlists",(char (*) [8])"USRLST:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    pOVar37 = Online_AAR::GetInstance();
-    Register(this,(OnlineSystem *)pOVar37,"online_aar",(char (*) [8])"OAAR:",
-             ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
-    local_17[0] = '\0';
-    local_17[1] = '\0';
-    local_17[2] = '\0';
-    local_17[3] = '\0';
-    local_17[4] = '\0';
-    local_17[5] = '\0';
-    local_17[6] = '\0';
-    local_18 = '\0';
-    pOVar38 = Online_AB_Testing::GetInstance();
-    Register(this,(OnlineSystem *)pOVar38,"online_ab_testing",(char (*) [8])&local_18,
+    system_32 = Online_AAR::GetInstance();
+    Register(this,(OnlineSystem *)system_32,"online_aar",(char (*) [8])"OAAR:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -601,11 +595,22 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar39 = Online_AccountRegistration::GetInstance();
-    Register(this,(OnlineSystem *)pOVar39,"online_accountRegistration",(char (*) [8])&local_18,
+    system_33 = Online_AB_Testing::GetInstance();
+    Register(this,(OnlineSystem *)system_33,"online_ab_testing",(char (*) [8])&local_18,
+             ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
+    local_17[0] = '\0';
+    local_17[1] = '\0';
+    local_17[2] = '\0';
+    local_17[3] = '\0';
+    local_17[4] = '\0';
+    local_17[5] = '\0';
+    local_17[6] = '\0';
+    local_18 = '\0';
+    system_34 = Online_AccountRegistration::GetInstance();
+    Register(this,(OnlineSystem *)system_34,"online_accountRegistration",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY);
-    pOVar40 = Online_CommsAssetLoader::GetInstance();
-    Register(this,(OnlineSystem *)pOVar40,"online_commsassetloader",(char (*) [8])"CHAT:",
+    system_35 = Online_CommsAssetLoader::GetInstance();
+    Register(this,(OnlineSystem *)system_35,"online_commsassetloader",(char (*) [8])"CHAT:",
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     local_17[0] = '\0';
     local_17[1] = '\0';
@@ -615,8 +620,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar41 = Online_Store::GetInstance();
-    Register(this,(OnlineSystem *)pOVar41,"online_store",(char (*) [8])&local_18,
+    system_36 = Online_Store::GetInstance();
+    Register(this,(OnlineSystem *)system_36,"online_store",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     pOVar2 = (OnlineSystem *)OnlineClansManager::GetInstance();
     Register(this,pOVar2,"online_clans_manager",(char (*) [8])"CLANS:",
@@ -632,8 +637,8 @@ void __thiscall OnlineMgr::Init(OnlineMgr *this)
     local_17[5] = '\0';
     local_17[6] = '\0';
     local_18 = '\0';
-    pOVar42 = Online_Regulations::GetInstancePtr();
-    Register(this,(OnlineSystem *)pOVar42,"online_regulations",(char (*) [8])&local_18,
+    system_37 = Online_Regulations::GetInstancePtr();
+    Register(this,(OnlineSystem *)system_37,"online_regulations",(char (*) [8])&local_18,
              ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW);
     this->m_bInitialized = true;
   }
@@ -751,11 +756,11 @@ void __thiscall OnlineMgr::Frame(OnlineMgr *this)
   OnlineSystem *pOVar3;
   undefined8 uVar4;
   bool bVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
+  ThreadContext threadContext;
+  void *pvVar6;
   
-  pvVar7 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar7 + 0x8828);
+  pvVar6 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar6 + 0x8828);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -775,8 +780,8 @@ void __thiscall OnlineMgr::Frame(OnlineMgr *this)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
-  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -785,17 +790,17 @@ void __thiscall OnlineMgr::Frame(OnlineMgr *this)
   *puVar2 = *puVar2 + 8;
   if ((ulonglong *)*puVar2 < puVar2) {
     *(uint **)*puVar2 = puVar1;
-    if ((longlong)pvVar7 + 0x28U < *puVar2) {
+    if ((longlong)pvVar6 + 0x28U < *puVar2) {
       uVar4 = rdtsc();
-      *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x8830) = (int)uVar4;
+      *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x8830) = (int)uVar4;
       bVar5 = Sys_HasValidCurrentThreadContext();
       if (bVar5) {
-        TVar6 = Sys_GetCurrentThreadContext();
+        threadContext = Sys_GetCurrentThreadContext();
       }
       else {
-        TVar6 = THREAD_CONTEXT_COUNT;
+        threadContext = THREAD_CONTEXT_COUNT;
       }
-      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,0x333,(char *)0x0,0);
+      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x333,(char *)0x0,0);
       for (pOVar3 = this->m_firstSystem; pOVar3 != (OnlineSystem *)0x0;
           pOVar3 = pOVar3->m_nextSystem) {
         if (pOVar3->m_initialized != false) {
@@ -821,14 +826,14 @@ void __thiscall OnlineMgr::Frame(OnlineMgr *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::ControllerFrame(OnlineMgr *this,int param_1)
+void __thiscall OnlineMgr::ControllerFrame(OnlineMgr *this,int controllerIndex)
 
 {
   OnlineSystem *pOVar1;
   
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x38))(pOVar1,param_1);
+      (**(code **)(pOVar1->_padding_ + 0x38))(pOVar1,controllerIndex);
     }
   }
   return;
@@ -839,15 +844,16 @@ void __thiscall OnlineMgr::ControllerFrame(OnlineMgr *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::OnSignedIn(OnlineMgr *this,int param_1,GenericSignInState param_2)
+void __thiscall
+OnlineMgr::OnSignedIn(OnlineMgr *this,int controllerIndex,GenericSignInState signinState)
 
 {
   OnlineSystem *pOVar1;
   
-  TryToStartSystems(this,param_1);
+  TryToStartSystems(this,controllerIndex);
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x40))(pOVar1,param_1,param_2);
+      (**(code **)(pOVar1->_padding_ + 0x40))(pOVar1,controllerIndex,signinState);
     }
   }
   return;
@@ -859,15 +865,16 @@ void __thiscall OnlineMgr::OnSignedIn(OnlineMgr *this,int param_1,GenericSignInS
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineMgr::OnClientActivated(OnlineMgr *this,int param_1,LocalClientNum_t param_2)
+void __thiscall
+OnlineMgr::OnClientActivated(OnlineMgr *this,int controllerIndex,LocalClientNum_t localClientNum)
 
 {
   OnlineSystem *pOVar1;
   
-  TryToStartSystems(this,param_1);
+  TryToStartSystems(this,controllerIndex);
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x40))(pOVar1,param_1,4);
+      (**(code **)(pOVar1->_padding_ + 0x40))(pOVar1,controllerIndex,4);
     }
   }
   return;
@@ -879,14 +886,15 @@ void __thiscall OnlineMgr::OnClientActivated(OnlineMgr *this,int param_1,LocalCl
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineMgr::OnClientDeactivated(OnlineMgr *this,int param_1,LocalClientNum_t param_2)
+void __thiscall
+OnlineMgr::OnClientDeactivated(OnlineMgr *this,int controllerIndex,LocalClientNum_t localClientNum)
 
 {
   OnlineSystem *pOVar1;
   
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x50))(pOVar1,param_1,2);
+      (**(code **)(pOVar1->_padding_ + 0x50))(pOVar1,controllerIndex,2);
     }
   }
   return;
@@ -897,14 +905,15 @@ void __thiscall OnlineMgr::OnClientDeactivated(OnlineMgr *this,int param_1,Local
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::OnUserStatsFetched(OnlineMgr *this,int param_1,StatsSource param_2)
+void __thiscall
+OnlineMgr::OnUserStatsFetched(OnlineMgr *this,int controllerIndex,StatsSource statsSource)
 
 {
   OnlineSystem *pOVar1;
   
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x48))(pOVar1,param_1,param_2);
+      (**(code **)(pOVar1->_padding_ + 0x48))(pOVar1,controllerIndex,statsSource);
     }
   }
   return;
@@ -915,14 +924,15 @@ void __thiscall OnlineMgr::OnUserStatsFetched(OnlineMgr *this,int param_1,StatsS
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::OnSignedOut(OnlineMgr *this,int param_1,GenericSignOutState param_2)
+void __thiscall
+OnlineMgr::OnSignedOut(OnlineMgr *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   OnlineSystem *pOVar1;
   
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x50))(pOVar1,param_1,param_2);
+      (**(code **)(pOVar1->_padding_ + 0x50))(pOVar1,controllerIndex,signOutState);
     }
   }
   return;
@@ -933,14 +943,14 @@ void __thiscall OnlineMgr::OnSignedOut(OnlineMgr *this,int param_1,GenericSignOu
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::OnDisconnect(OnlineMgr *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineMgr::OnDisconnect(OnlineMgr *this,ONLINE_DISCONNECT reason)
 
 {
   OnlineSystem *pOVar1;
   
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
     if (pOVar1->m_initialized != false) {
-      (**(code **)(pOVar1->_padding_ + 0x58))(pOVar1,param_1);
+      (**(code **)(pOVar1->_padding_ + 0x58))(pOVar1,reason);
     }
   }
   return;
@@ -952,14 +962,14 @@ void __thiscall OnlineMgr::OnDisconnect(OnlineMgr *this,ONLINE_DISCONNECT param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineMgr::Register(OnlineMgr *this,OnlineSystem *param_1,char *param_2,char (*param_3) [8],
-                   ONLINE_DEPENDENCY_FLAGS param_4)
+OnlineMgr::Register(OnlineMgr *this,OnlineSystem *system,char *name,char (*message_header) [8],
+                   ONLINE_DEPENDENCY_FLAGS flags)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (OnlineSystem *)0x0) {
+  if (system == (OnlineSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0x225,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
@@ -968,7 +978,7 @@ OnlineMgr::Register(OnlineMgr *this,OnlineSystem *param_1,char *param_2,char (*p
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_2[uVar1] != '\0');
+  } while (name[uVar1] != '\0');
   if (0xffffffff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -981,15 +991,15 @@ OnlineMgr::Register(OnlineMgr *this,OnlineSystem *param_1,char *param_2,char (*p
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0x22a,
                            ASSERT_TYPE_ASSERT,"(m_currentSystem == nullptr)","%s");
       }
-      this->m_firstSystem = param_1;
+      this->m_firstSystem = system;
     }
     else {
-      OnlineSystem::SetNextSystem(this->m_currentSystem,param_1);
+      OnlineSystem::SetNextSystem(this->m_currentSystem,system);
     }
-    this->m_currentSystem = param_1;
-    param_1->m_dependencyFlags = param_4;
-    Core_strcpy(this->m_currentSystem->m_name,0x20,param_2);
-    Core_strcpy(this->m_currentSystem->m_msgHeaderName,8,*param_3);
+    this->m_currentSystem = system;
+    system->m_dependencyFlags = flags;
+    Core_strcpy(this->m_currentSystem->m_name,0x20,name);
+    Core_strcpy(this->m_currentSystem->m_msgHeaderName,8,*message_header);
                     /* WARNING: Could not recover jumptable at 0x000140e1c91a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)this->m_currentSystem->_padding_)();
@@ -997,7 +1007,7 @@ OnlineMgr::Register(OnlineMgr *this,OnlineSystem *param_1,char *param_2,char (*p
   }
   do {
     uVar2 = uVar2 + 1;
-  } while (param_2[uVar2] != '\0');
+  } while (name[uVar2] != '\0');
   if (0xffffffff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1014,36 +1024,36 @@ OnlineMgr::Register(OnlineMgr *this,OnlineSystem *param_1,char *param_2,char (*p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-OnlineSystem * __thiscall OnlineMgr::Unregister(OnlineMgr *this,OnlineSystem *param_1)
+OnlineSystem * __thiscall OnlineMgr::Unregister(OnlineMgr *this,OnlineSystem *system)
 
 {
   OnlineSystem *this_00;
   OnlineSystem *pOVar1;
-  OnlineSystem *pOVar2;
+  OnlineSystem *system_00;
   
-  if (param_1 == (OnlineSystem *)0x0) {
+  if (system == (OnlineSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,"(system)","%s");
   }
-  if (param_1 == (OnlineSystem *)0x0) {
+  if (system == (OnlineSystem *)0x0) {
     return (OnlineSystem *)0x0;
   }
   this_00 = this->m_firstSystem;
-  pOVar2 = param_1->m_nextSystem;
-  if (param_1 == this_00) {
-    this->m_firstSystem = pOVar2;
+  system_00 = system->m_nextSystem;
+  if (system == this_00) {
+    this->m_firstSystem = system_00;
   }
   else if (this_00 != (OnlineSystem *)0x0) {
-    pOVar1 = pOVar2;
+    pOVar1 = system_00;
     do {
-      pOVar2 = pOVar1;
+      system_00 = pOVar1;
       pOVar1 = this_00->m_nextSystem;
-    } while (this_00->m_nextSystem != param_1);
-    OnlineSystem::SetNextSystem(this_00,pOVar2);
+    } while (this_00->m_nextSystem != system);
+    OnlineSystem::SetNextSystem(this_00,system_00);
   }
-  (**(code **)(param_1->_padding_ + 8))(param_1);
-  return pOVar2;
+  (**(code **)(system->_padding_ + 8))(system);
+  return system_00;
 }
 
 
@@ -1057,29 +1067,29 @@ void __thiscall OnlineMgr::UnregisterAll(OnlineMgr *this)
   OnlineSystem *this_00;
   OnlineSystem *pOVar1;
   OnlineSystem *pOVar2;
-  OnlineSystem *pOVar3;
+  OnlineSystem *system;
   
-  pOVar3 = this->m_firstSystem;
+  system = this->m_firstSystem;
   while( true ) {
-    pOVar1 = pOVar3;
+    pOVar1 = system;
     if (pOVar1 == (OnlineSystem *)0x0) {
       return;
     }
     if (pOVar1 == (OnlineSystem *)0x0) break;
-    pOVar3 = (OnlineSystem *)0x0;
+    system = (OnlineSystem *)0x0;
     if (pOVar1 != (OnlineSystem *)0x0) {
       this_00 = this->m_firstSystem;
-      pOVar3 = pOVar1->m_nextSystem;
+      system = pOVar1->m_nextSystem;
       if (pOVar1 == this_00) {
-        this->m_firstSystem = pOVar3;
+        this->m_firstSystem = system;
       }
       else if (this_00 != (OnlineSystem *)0x0) {
-        pOVar2 = pOVar3;
+        pOVar2 = system;
         do {
-          pOVar3 = pOVar2;
+          system = pOVar2;
           pOVar2 = this_00->m_nextSystem;
         } while (this_00->m_nextSystem != pOVar1);
-        OnlineSystem::SetNextSystem(this_00,pOVar3);
+        OnlineSystem::SetNextSystem(this_00,system);
       }
       (**(code **)(pOVar1->_padding_ + 8))(pOVar1);
     }
@@ -1095,7 +1105,7 @@ void __thiscall OnlineMgr::UnregisterAll(OnlineMgr *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineMgr::TryToStartSystems(OnlineMgr *this,int param_1)
+void __thiscall OnlineMgr::TryToStartSystems(OnlineMgr *this,int controllerIndex)
 
 {
   ONLINE_DEPENDENCY_FLAGS OVar1;
@@ -1108,14 +1118,14 @@ void __thiscall OnlineMgr::TryToStartSystems(OnlineMgr *this,int param_1)
     if ((((pOVar2->m_initialized == false) &&
          ((OVar1 = pOVar2->m_dependencyFlags,
           (OVar1 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY) == 0 ||
-          (bVar3 = Live_IsSignedIn(param_1), bVar3)))) &&
+          (bVar3 = Live_IsSignedIn(controllerIndex), bVar3)))) &&
         (((OVar1 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE) == 0 ||
-         (bVar3 = Live_IsUserSignedInToLive(param_1), bVar3)))) &&
+         (bVar3 = Live_IsUserSignedInToLive(controllerIndex), bVar3)))) &&
        (((((OVar1 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW) == 0 ||
-          (DVar5 = dwGetLogOnStatus(param_1), DVar5 == DW_LIVE_CONNECTED)) &&
+          (DVar5 = dwGetLogOnStatus(controllerIndex), DVar5 == DW_LIVE_CONNECTED)) &&
          (((OVar1 & ONLINE_DEPENDENCY_FLAG_HAS_CLIENT) == 0 ||
-          (bVar3 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0), bVar3)))) &&
-        (cVar4 = (**(code **)(pOVar2->_padding_ + 0x20))(pOVar2), cVar4 != '\0')))) {
+          (bVar3 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0), bVar3
+          )))) && (cVar4 = (**(code **)(pOVar2->_padding_ + 0x20))(pOVar2), cVar4 != '\0')))) {
       pOVar2->m_initialized = true;
     }
   }
@@ -1127,13 +1137,13 @@ void __thiscall OnlineMgr::TryToStartSystems(OnlineMgr *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::RegisterLuaFunctions(OnlineMgr *this,lua_State *param_1)
+void __thiscall OnlineMgr::RegisterLuaFunctions(OnlineMgr *this,lua_State *luaVM)
 
 {
   OnlineSystem *pOVar1;
   
   for (pOVar1 = this->m_firstSystem; pOVar1 != (OnlineSystem *)0x0; pOVar1 = pOVar1->m_nextSystem) {
-    (**(code **)(pOVar1->_padding_ + 0x70))(pOVar1,param_1);
+    (**(code **)(pOVar1->_padding_ + 0x70))(pOVar1,luaVM);
   }
   return;
 }
@@ -1144,26 +1154,27 @@ void __thiscall OnlineMgr::RegisterLuaFunctions(OnlineMgr *this,lua_State *param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall OnlineMgr::CanStart(OnlineMgr *this,int param_1,ONLINE_DEPENDENCY_FLAGS param_2)
+bool __thiscall
+OnlineMgr::CanStart(OnlineMgr *this,int controllerIndex,ONLINE_DEPENDENCY_FLAGS flags)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   
-  if (((param_2 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY) != 0) &&
-     (bVar1 = Live_IsSignedIn(param_1), !bVar1)) {
+  if (((flags & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY) != 0) &&
+     (bVar1 = Live_IsSignedIn(controllerIndex), !bVar1)) {
     return false;
   }
-  if (((param_2 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE) != 0) &&
-     (bVar1 = Live_IsUserSignedInToLive(param_1), !bVar1)) {
+  if (((flags & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE) != 0) &&
+     (bVar1 = Live_IsUserSignedInToLive(controllerIndex), !bVar1)) {
     return false;
   }
-  if (((param_2 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW) != 0) &&
-     (DVar2 = dwGetLogOnStatus(param_1), DVar2 != DW_LIVE_CONNECTED)) {
+  if (((flags & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW) != 0) &&
+     (DVar2 = dwGetLogOnStatus(controllerIndex), DVar2 != DW_LIVE_CONNECTED)) {
     return false;
   }
-  if (((param_2 & ONLINE_DEPENDENCY_FLAG_HAS_CLIENT) != 0) &&
-     (bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0), !bVar1)) {
+  if (((flags & ONLINE_DEPENDENCY_FLAG_HAS_CLIENT) != 0) &&
+     (bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0), !bVar1)) {
     return false;
   }
   return true;
@@ -1174,16 +1185,16 @@ bool __thiscall OnlineMgr::CanStart(OnlineMgr *this,int param_1,ONLINE_DEPENDENC
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineMgr::IsFullyOnline(OnlineMgr *this,int param_1)
+bool __thiscall OnlineMgr::IsFullyOnline(OnlineMgr *this,int controllerIndex)
 
 {
   bool bVar1;
   bool bVar2;
   DWServicesAccess *this_00;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   this_00 = DWServicesAccess::GetInstance();
-  bVar2 = DWServicesAccess::isReady(this_00,param_1);
+  bVar2 = DWServicesAccess::isReady(this_00,controllerIndex);
   if ((bVar1) && (bVar2)) {
     return true;
   }
@@ -1195,7 +1206,7 @@ bool __thiscall OnlineMgr::IsFullyOnline(OnlineMgr *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall OnlineMgr::ShowOnlineStatus(OnlineMgr *this,int param_1,char *param_2)
+void __thiscall OnlineMgr::ShowOnlineStatus(OnlineMgr *this,int controllerIndex,char *system_name)
 
 {
   byte bVar1;
@@ -1208,12 +1219,12 @@ void __thiscall OnlineMgr::ShowOnlineStatus(OnlineMgr *this,int param_1,char *pa
   longlong lVar8;
   longlong lVar9;
   
-  if (param_2 == (char *)0x0) {
+  if (system_name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0x2b5,
                        ASSERT_TYPE_ASSERT,"(system_name)","%s");
   }
-  iVar4 = I_stricmp(param_2,"all");
+  iVar4 = I_stricmp(system_name,"all");
   pOVar3 = this->m_firstSystem;
   do {
     if (pOVar3 == (OnlineSystem *)0x0) {
@@ -1221,7 +1232,7 @@ void __thiscall OnlineMgr::ShowOnlineStatus(OnlineMgr *this,int param_1,char *pa
     }
     if (iVar4 != 0) {
       pcVar7 = pOVar3->m_name;
-      if (param_2 == (char *)0x0) {
+      if (system_name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1231,7 +1242,7 @@ void __thiscall OnlineMgr::ShowOnlineStatus(OnlineMgr *this,int param_1,char *pa
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar9 = (longlong)param_2 - (longlong)pcVar7;
+      lVar9 = (longlong)system_name - (longlong)pcVar7;
       lVar8 = 0x7fffffff;
       do {
         bVar1 = pcVar7[lVar9];
@@ -1253,7 +1264,7 @@ void __thiscall OnlineMgr::ShowOnlineStatus(OnlineMgr *this,int param_1,char *pa
         lVar8 = lVar8 + -1;
       } while (uVar5 != 0);
     }
-    (**(code **)(pOVar3->_padding_ + 0x78))(pOVar3,param_1);
+    (**(code **)(pOVar3->_padding_ + 0x78))(pOVar3,controllerIndex);
 LAB_140e1cbff:
     pOVar3 = pOVar3->m_nextSystem;
   } while( true );
@@ -1267,7 +1278,8 @@ LAB_140e1cbff:
 
 void __thiscall
 OnlineMgr::HandleDWInstantMessage
-          (OnlineMgr *this,int param_1,ulong64 param_2,char *param_3,char *param_4,uint param_5)
+          (OnlineMgr *this,int controllerIndex,ulong64 senderID,char *senderName,char *message,
+          uint messageSize)
 
 {
   char *pcVar1;
@@ -1280,31 +1292,32 @@ OnlineMgr::HandleDWInstantMessage
   longlong lVar8;
   longlong lVar9;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_mgr.cpp",0x2c9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_4 != (char *)0x0) {
+  if (message != (char *)0x0) {
     for (pOVar4 = this->m_firstSystem; pOVar4 != (OnlineSystem *)0x0; pOVar4 = pOVar4->m_nextSystem)
     {
       OVar3 = pOVar4->m_dependencyFlags;
       if ((((((OVar3 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_LOCALLY) == 0) ||
-            (bVar5 = Live_IsSignedIn(param_1), bVar5)) &&
+            (bVar5 = Live_IsSignedIn(controllerIndex), bVar5)) &&
            (((OVar3 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_LIVE) == 0 ||
-            (bVar5 = Live_IsUserSignedInToLive(param_1), bVar5)))) &&
+            (bVar5 = Live_IsUserSignedInToLive(controllerIndex), bVar5)))) &&
           (((OVar3 & ONLINE_DEPENDENCY_FLAG_AUTH_CONNECTED_TO_DW) == 0 ||
-           (DVar6 = dwGetLogOnStatus(param_1), DVar6 == DW_LIVE_CONNECTED)))) &&
+           (DVar6 = dwGetLogOnStatus(controllerIndex), DVar6 == DW_LIVE_CONNECTED)))) &&
          (((OVar3 & ONLINE_DEPENDENCY_FLAG_HAS_CLIENT) == 0 ||
-          (bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)0x0), bVar5)))) {
+          (bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)0x0), bVar5
+          )))) {
         pcVar7 = pOVar4->m_msgHeaderName;
         if (pcVar7 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar9 = (longlong)param_4 - (longlong)pcVar7;
+        lVar9 = (longlong)message - (longlong)pcVar7;
         lVar8 = 5;
         do {
           pcVar1 = pcVar7 + lVar9;
@@ -1314,7 +1327,8 @@ OnlineMgr::HandleDWInstantMessage
           if (*pcVar1 != cVar2) goto LAB_140e1b19a;
           lVar8 = lVar8 + -1;
         } while (*pcVar1 != '\0');
-        (**(code **)(pOVar4->_padding_ + 0x60))(pOVar4,param_1,param_2,param_3,param_4,param_5);
+        (**(code **)(pOVar4->_padding_ + 0x60))
+                  (pOVar4,controllerIndex,senderID,senderName,message,messageSize);
       }
 LAB_140e1b19a:
     }

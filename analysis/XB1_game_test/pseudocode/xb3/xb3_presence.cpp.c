@@ -53,15 +53,15 @@ void __cdecl _dynamic_initializer_for__s_presenceData__(void)
 void __cdecl Live_PresenceInit(void)
 
 {
-  String *pSVar1;
+  String *__param1;
+  PresenceData *pPVar1;
   PresenceData *pPVar2;
-  PresenceData *pPVar3;
-  int iVar4;
-  PresenceData **ppPVar5;
+  int iVar3;
+  PresenceData **ppPVar4;
   
   TaskManager_ConstructTaskSet(&tasks,"Live_PresenceInit");
   Dvar_BeginPermanentRegistration();
-  iVar4 = 0;
+  iVar3 = 0;
   xb3_presence_update_interval =
        Dvar_RegisterInt("NPLRMMNOSK",15000,0,0x7fffffff,0,"Wait between presence set updates.");
   xb3_presence_stat_string_sync_delay =
@@ -79,33 +79,33 @@ void __cdecl Live_PresenceInit(void)
   s_perControllerPresenceUpdateTime[5] = 0;
   s_perControllerPresenceUpdateTime[6] = 0;
   s_perControllerPresenceUpdateTime[7] = 0;
-  pSVar1 = Platform::String::String((String *)0x0,L"not_in_game");
+  __param1 = Platform::String::String((String *)0x0,L"not_in_game");
   __Platform_WindowsDeleteString();
-  ppPVar5 = &s_presenceData[0].pendingPresence;
+  ppPVar4 = &s_presenceData[0].pendingPresence;
   do {
-    pPVar2 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                       ((PresenceData *)0x0,g_serviceConfigurationId,pSVar1);
-    pPVar3 = *ppPVar5;
-    if (pPVar2 != pPVar3) {
+    pPVar1 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                       ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+    pPVar2 = *ppPVar4;
+    if (pPVar1 != pPVar2) {
+      if (pPVar1 != (PresenceData *)0x0) {
+        (**(code **)(*(longlong *)pPVar1 + 8))(pPVar1);
+        pPVar2 = *ppPVar4;
+      }
       if (pPVar2 != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)pPVar2 + 8))(pPVar2);
-        pPVar3 = *ppPVar5;
+        (**(code **)(*(longlong *)pPVar2 + 0x10))();
       }
-      if (pPVar3 != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)pPVar3 + 0x10))();
-      }
-      *ppPVar5 = pPVar2;
+      *ppPVar4 = pPVar1;
     }
-    if (pPVar2 != (PresenceData *)0x0) {
-      (**(code **)(*(longlong *)pPVar2 + 0x10))(pPVar2);
+    if (pPVar1 != (PresenceData *)0x0) {
+      (**(code **)(*(longlong *)pPVar1 + 0x10))(pPVar1);
     }
-    __Platform_WindowsGetStringRawBuffer(pSVar1,0);
+    __Platform_WindowsGetStringRawBuffer(__param1,0);
     Com_Printf(0x19,
                "Initializing presence to Main Menu for controller (%i).  PresenceID is (%ls).\n");
-    iVar4 = iVar4 + 1;
-    ppPVar5 = ppPVar5 + 3;
-  } while (iVar4 < 8);
-  __Platform_WindowsDeleteString(pSVar1);
+    iVar3 = iVar3 + 1;
+    ppPVar4 = ppPVar4 + 3;
+  } while (iVar3 < 8);
+  __Platform_WindowsDeleteString(__param1);
   return;
 }
 
@@ -117,21 +117,21 @@ void __cdecl Live_PresenceInit(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl CheckUpdatePresence(int param_1)
+void __cdecl CheckUpdatePresence(int controllerIndex)
 
 {
   longlong *plVar1;
   int *piVar2;
-  PresenceData **ppPVar3;
-  longlong lVar4;
-  IAsyncAction *pIVar5;
-  bool bVar6;
-  int iVar7;
-  overlappedTask *poVar8;
-  XboxLiveContext *pXVar9;
-  task_options *ptVar10;
+  PresenceData **__ppTargetArg;
+  longlong lVar3;
+  IAsyncAction *pIVar4;
+  bool bVar5;
+  int iVar6;
+  overlappedTask *poVar7;
+  XboxLiveContext *pXVar8;
+  task_options *ptVar9;
   task<void> *this;
-  longlong *plVar11;
+  longlong *plVar10;
   longlong local_res10;
   longlong *local_res18;
   IAsyncAction *local_res20;
@@ -149,57 +149,58 @@ void __cdecl CheckUpdatePresence(int param_1)
   task_options local_98;
   
   local_138 = 0xfffffffffffffffe;
-  if ((((s_presenceData[param_1].pendingPresence != (PresenceData *)0x0) &&
-       (iVar7 = Sys_Milliseconds(), s_nextPresenceUpdateTime <= iVar7)) &&
-      (s_perControllerPresenceUpdateTime[param_1] <= iVar7)) &&
-     (bVar6 = Live_HasWANConnectivity(), bVar6)) {
-    bVar6 = TaskManager_TaskIsInProgressForController(&tasks,0,param_1);
-    if (bVar6) {
+  if ((((s_presenceData[controllerIndex].pendingPresence != (PresenceData *)0x0) &&
+       (iVar6 = Sys_Milliseconds(), s_nextPresenceUpdateTime <= iVar6)) &&
+      (s_perControllerPresenceUpdateTime[controllerIndex] <= iVar6)) &&
+     (bVar5 = Live_HasWANConnectivity(), bVar5)) {
+    bVar5 = TaskManager_TaskIsInProgressForController(&tasks,0,controllerIndex);
+    if (bVar5) {
       Com_Printf(0x19,
                  "Delaying presence set on controller(%i) until current presence set is complete.\n"
                 );
     }
     else {
-      poVar8 = TaskManager_GetOpenTaskSlot(&tasks,param_1,0);
-      poVar8->active = true;
-      (poVar8->u).rest_results = TASK_NOTCOMPLETE;
-      ppPVar3 = &s_presenceData[param_1].sendingPresence;
-      local_150 = poVar8;
-      __abi_winrt_ptr_assign(ppPVar3,(Object *)s_presenceData[param_1].pendingPresence);
-      if (s_presenceData[param_1].pendingPresence != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)s_presenceData[param_1].pendingPresence + 0x10))();
-        s_presenceData[param_1].pendingPresence = (PresenceData *)0x0;
+      poVar7 = TaskManager_GetOpenTaskSlot(&tasks,controllerIndex,0);
+      poVar7->active = true;
+      (poVar7->u).rest_results = TASK_NOTCOMPLETE;
+      __ppTargetArg = &s_presenceData[controllerIndex].sendingPresence;
+      local_150 = poVar7;
+      __abi_winrt_ptr_assign
+                (__ppTargetArg,(Object *)s_presenceData[controllerIndex].pendingPresence);
+      if (s_presenceData[controllerIndex].pendingPresence != (PresenceData *)0x0) {
+        (**(code **)(*(longlong *)s_presenceData[controllerIndex].pendingPresence + 0x10))();
+        s_presenceData[controllerIndex].pendingPresence = (PresenceData *)0x0;
       }
-      s_nextPresenceUpdateTime = (xb3_presence_update_interval->current).integer + iVar7;
+      s_nextPresenceUpdateTime = (xb3_presence_update_interval->current).integer + iVar6;
       local_res10 = 0;
-      iVar7 = (**(code **)(*(longlong *)*ppPVar3 + 0x38))(*ppPVar3,&local_res10);
-      if (iVar7 < 0) {
+      iVar6 = (**(code **)(*(longlong *)*__ppTargetArg + 0x38))(*__ppTargetArg,&local_res10);
+      if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
-      plVar11 = (longlong *)0x0;
+      plVar10 = (longlong *)0x0;
       if ((local_res10 != 0) &&
-         (iVar7 = __Platform_WindowsDuplicateString(local_res10,&local_158), plVar11 = local_158,
-         iVar7 < 0)) {
+         (iVar6 = __Platform_WindowsDuplicateString(local_res10,&local_158), plVar10 = local_158,
+         iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar7);
+        __abi_WinRTraiseException(iVar6);
       }
       __Platform_WindowsDeleteString(local_res10);
-      local_res18 = plVar11;
-      __Platform_WindowsGetStringRawBuffer(plVar11,0);
+      local_res18 = plVar10;
+      __Platform_WindowsGetStringRawBuffer(plVar10,0);
       Com_Printf(0x19,
                  "Setting presence for controller (%i) at (%i) to (%ls).  Next presence update at (%i).\n"
                 );
-      __Platform_WindowsDeleteString(plVar11);
-      pXVar9 = Live_GetUsersXboxLiveContext(param_1);
-      if (pXVar9 != (XboxLiveContext *)0x0) {
+      __Platform_WindowsDeleteString(plVar10);
+      pXVar8 = Live_GetUsersXboxLiveContext(controllerIndex);
+      if (pXVar8 != (XboxLiveContext *)0x0) {
         local_res18 = (longlong *)0x0;
-        local_148 = pXVar9;
-        iVar7 = (**(code **)(*(longlong *)pXVar9 + 0x88))(pXVar9,&local_res18);
-        plVar11 = local_res18;
-        if (iVar7 < 0) {
+        local_148 = pXVar8;
+        iVar6 = (**(code **)(*(longlong *)pXVar8 + 0x88))(pXVar8,&local_res18);
+        plVar10 = local_res18;
+        if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar7);
+          __abi_WinRTraiseException(iVar6);
         }
         local_140 = local_res18;
         if (local_res18 != (longlong *)0x0) {
@@ -208,13 +209,13 @@ void __cdecl CheckUpdatePresence(int param_1)
         if (local_res18 != (longlong *)0x0) {
           (**(code **)(*local_res18 + 0x10))();
         }
-        local_130 = plVar11;
+        local_130 = plVar10;
         local_res20 = (IAsyncAction *)0x0;
-        iVar7 = (**(code **)(*plVar11 + 0x58))(plVar11,1,*ppPVar3,&local_res20);
-        pIVar5 = local_res20;
-        if (iVar7 < 0) {
+        iVar6 = (**(code **)(*plVar10 + 0x58))(plVar10,1,*__ppTargetArg,&local_res20);
+        pIVar4 = local_res20;
+        if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar7);
+          __abi_WinRTraiseException(iVar6);
         }
         if (local_res20 != (IAsyncAction *)0x0) {
           (**(code **)(*(longlong *)local_res20 + 8))();
@@ -222,30 +223,30 @@ void __cdecl CheckUpdatePresence(int param_1)
         if (local_res20 != (IAsyncAction *)0x0) {
           (**(code **)(*(longlong *)local_res20 + 0x10))();
         }
-        local_128 = pIVar5;
+        local_128 = pIVar4;
         local_168.overTask = (overlappedTask *)0x0;
-        ptVar10 = Concurrency::task_options::task_options(&local_f8);
+        ptVar9 = Concurrency::task_options::task_options(&local_f8);
         this = Concurrency::create_task<Windows::Foundation::IAsyncAction__>
-                         ((task<void> *)local_108,pIVar5,ptVar10);
-        ptVar10 = Concurrency::task_options::task_options(&local_98);
-        local_168.overTask = poVar8;
-        local_168.controllerIndex = param_1;
+                         ((task<void> *)local_108,pIVar4,ptVar9);
+        ptVar9 = Concurrency::task_options::task_options(&local_98);
+        local_168.overTask = poVar7;
+        local_168.controllerIndex = controllerIndex;
         Concurrency::task<void>::then<<lambda_419bceded0385b4d579ee7cf01516bd0>_>
-                  (this,(task<void> *)local_118,&local_168,ptVar10);
+                  (this,(task<void> *)local_118,&local_168,ptVar9);
         if ((longlong *)local_118._8_8_ != (longlong *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_118._8_8_ + 8);
-          lVar4 = *plVar1;
+          lVar3 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar4 == 1) {
+          if ((int)lVar3 == 1) {
             (*(code *)**(undefined8 **)local_118._8_8_)(local_118._8_8_);
             LOCK();
             piVar2 = (int *)(local_118._8_8_ + 0xc);
-            iVar7 = *piVar2;
+            iVar6 = *piVar2;
             *piVar2 = *piVar2 + -1;
             UNLOCK();
-            if (iVar7 == 1) {
+            if (iVar6 == 1) {
               (**(code **)(*(longlong *)local_118._8_8_ + 8))(local_118._8_8_);
             }
           }
@@ -253,26 +254,26 @@ void __cdecl CheckUpdatePresence(int param_1)
         if ((longlong *)local_108._8_8_ != (longlong *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_108._8_8_ + 8);
-          lVar4 = *plVar1;
+          lVar3 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if ((int)lVar4 == 1) {
+          if ((int)lVar3 == 1) {
             (*(code *)**(undefined8 **)local_108._8_8_)(local_108._8_8_);
             LOCK();
             piVar2 = (int *)(local_108._8_8_ + 0xc);
-            iVar7 = *piVar2;
+            iVar6 = *piVar2;
             *piVar2 = *piVar2 + -1;
             UNLOCK();
-            if (iVar7 == 1) {
+            if (iVar6 == 1) {
               (**(code **)(*(longlong *)local_108._8_8_ + 8))(local_108._8_8_);
             }
           }
         }
-        if (pIVar5 != (IAsyncAction *)0x0) {
-          (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+        if (pIVar4 != (IAsyncAction *)0x0) {
+          (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
         }
-        (**(code **)(*plVar11 + 0x10))(plVar11);
-        (**(code **)(*(longlong *)pXVar9 + 0x10))(pXVar9);
+        (**(code **)(*plVar10 + 0x10))(plVar10);
+        (**(code **)(*(longlong *)pXVar8 + 0x10))(pXVar8);
       }
     }
   }
@@ -286,7 +287,7 @@ void __cdecl CheckUpdatePresence(int param_1)
 
 void __thiscall
 <lambda_419bceded0385b4d579ee7cf01516bd0>::operator()
-          (<lambda_419bceded0385b4d579ee7cf01516bd0> *this,task<void> *param_1)
+          (<lambda_419bceded0385b4d579ee7cf01516bd0> *this,task<void> *t)
 
 {
   longlong *plVar1;
@@ -301,7 +302,7 @@ void __thiscall
   int iVar8;
   task_canceled local_38;
   
-  this_00 = *(_Task_impl_base **)&(param_1->_M_unitTask)._M_Impl;
+  this_00 = *(_Task_impl_base **)&(t->_M_unitTask)._M_Impl;
   if (this_00 == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -329,7 +330,7 @@ void __thiscall
       s_presenceData[iVar8].sendingPresence = (PresenceData *)0x0;
     }
     (this->overTask->u).rest_results = TASK_COMPLETE;
-    plVar5 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
+    plVar5 = *(longlong **)&(t->_M_unitTask)._M_Impl.field_0x8;
     if (plVar5 != (longlong *)0x0) {
       LOCK();
       plVar1 = plVar5 + 1;
@@ -422,7 +423,7 @@ undefined * `CheckUpdatePresence'::__l1::catch_19(undefined8 param_1,longlong pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Live_PresenceFrame(int param_1)
+void __cdecl Live_PresenceFrame(int controllerIndex)
 
 {
   bool bVar1;
@@ -446,9 +447,9 @@ void __cdecl Live_PresenceFrame(int param_1)
     }
     piVar2 = piVar2 + 10;
   } while ((longlong)piVar2 < 0x1564996a0);
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (bVar1) {
-    CheckUpdatePresence(param_1);
+    CheckUpdatePresence(controllerIndex);
     return;
   }
   return;
@@ -462,7 +463,7 @@ void __cdecl Live_PresenceFrame(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Live_SetGametype(int param_1,char *param_2)
+void __cdecl Live_SetGametype(int controllerIndex,char *gametype)
 
 {
   char *pcVar1;
@@ -472,15 +473,15 @@ void __cdecl Live_SetGametype(int param_1,char *param_2)
   char *pcVar5;
   longlong lVar6;
   longlong lVar7;
+  int gameType;
   int iVar8;
-  int iVar9;
   undefined1 auStackY_a8 [32];
   wchar_t local_68 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0xcc,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -489,21 +490,21 @@ void __cdecl Live_SetGametype(int param_1,char *param_2)
     uVar3 = 0xffffffffffffffff;
     do {
       uVar3 = uVar3 + 1;
-    } while (param_2[uVar3] != '\0');
+    } while (gametype[uVar3] != '\0');
     if (0xf < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0xd0,
                          ASSERT_TYPE_ASSERT,"(strlen( gametype ) < maxGameTypeLength)","%s");
     }
-    mbstowcs(local_68,param_2,0x10);
+    mbstowcs(local_68,gametype,0x10);
     Com_Printf(0x19,"Setting gametype presence stat for controller(%i) to (%ls).\n");
-    XB3GameEvent_GameTypeStarted(param_1,local_68);
+    XB3GameEvent_GameTypeStarted(controllerIndex,local_68);
+    gameType = 0;
     iVar8 = 0;
-    iVar9 = 0;
     pcVar5 = "dm";
     do {
-      pcVar4 = &gametypeRichPresenceInfo + (longlong)iVar9 * 0x24;
-      if (param_2 == (char *)0x0) {
+      pcVar4 = &gametypeRichPresenceInfo + (longlong)iVar8 * 0x24;
+      if (gametype == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -513,7 +514,7 @@ void __cdecl Live_SetGametype(int param_1,char *param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar7 = (longlong)param_2 - (longlong)pcVar4;
+      lVar7 = (longlong)gametype - (longlong)pcVar4;
       lVar6 = 0x7fffffff;
 LAB_1428b4900:
       pcVar1 = pcVar4 + lVar7;
@@ -522,18 +523,18 @@ LAB_1428b4900:
       if (lVar6 == 0) goto LAB_1428b491f;
       if (*pcVar1 == cVar2) goto code_r0x0001428b491b;
       pcVar5 = pcVar5 + 0x24;
-      iVar9 = iVar9 + 1;
+      iVar8 = iVar8 + 1;
     } while (*pcVar5 != '\0');
     Com_PrintWarning(0x19,"Unknown gametype \'%s\', must add it to xlast\n");
 LAB_1428b495e:
-    Social_SetGameTypePresence(param_1,iVar8);
+    Social_SetGameTypePresence(controllerIndex,gameType);
   }
   return;
 code_r0x0001428b491b:
   lVar6 = lVar6 + -1;
   if (*pcVar1 == '\0') {
 LAB_1428b491f:
-    iVar8 = (&DAT_1441690d0)[(longlong)iVar9 * 9];
+    gameType = (&DAT_1441690d0)[(longlong)iVar8 * 9];
     goto LAB_1428b495e;
   }
   goto LAB_1428b4900;
@@ -545,19 +546,19 @@ LAB_1428b491f:
 // global g_serviceConfigurationId 1564412a8 HighGlobal String * (8)
 // ptradd PTRSUB 150a508a0 40 1
 
-void __cdecl Live_SetMainMenuPresence(int param_1)
+void __cdecl Live_SetMainMenuPresence(int controllerIndex)
 
 {
   PresenceData **ppPVar1;
-  String *pSVar2;
-  int iVar3;
-  PresenceData *pPVar4;
+  String *__param1;
+  int __hrArg;
+  PresenceData *pPVar2;
   String *local_res10;
   String *local_res18;
   PresenceData *local_res20;
   
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0xe5,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -569,37 +570,37 @@ void __cdecl Live_SetMainMenuPresence(int param_1)
       local_res18 = (String *)0x0;
     }
     else {
-      iVar3 = __Platform_WindowsDuplicateString(local_res18,&local_res10);
-      if (iVar3 < 0) {
+      __hrArg = __Platform_WindowsDuplicateString(local_res18,&local_res10);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(__hrArg);
       }
       local_res18 = local_res10;
     }
-    pSVar2 = local_res18;
+    __param1 = local_res18;
     __Platform_WindowsDeleteString();
     local_res20 = (PresenceData *)0x0;
-    pPVar4 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                       ((PresenceData *)0x0,g_serviceConfigurationId,pSVar2);
-    ppPVar1 = &s_presenceData[param_1].pendingPresence;
-    local_res20 = pPVar4;
-    if (pPVar4 != *ppPVar1) {
-      if (pPVar4 != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)pPVar4 + 8))(pPVar4);
+    pPVar2 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                       ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+    ppPVar1 = &s_presenceData[controllerIndex].pendingPresence;
+    local_res20 = pPVar2;
+    if (pPVar2 != *ppPVar1) {
+      if (pPVar2 != (PresenceData *)0x0) {
+        (**(code **)(*(longlong *)pPVar2 + 8))(pPVar2);
       }
       if (*ppPVar1 != (PresenceData *)0x0) {
         (**(code **)(*(longlong *)*ppPVar1 + 0x10))();
       }
-      *ppPVar1 = pPVar4;
+      *ppPVar1 = pPVar2;
     }
-    if (pPVar4 != (PresenceData *)0x0) {
-      (**(code **)(*(longlong *)pPVar4 + 0x10))(pPVar4);
+    if (pPVar2 != (PresenceData *)0x0) {
+      (**(code **)(*(longlong *)pPVar2 + 0x10))(pPVar2);
     }
-    __Platform_WindowsGetStringRawBuffer(pSVar2,0);
+    __Platform_WindowsGetStringRawBuffer(__param1,0);
     Com_Printf(0x19,
                "Setting pending presence to Main Menu for controller (%i).  PresenceID is (%ls).\n")
     ;
-    __Platform_WindowsDeleteString(pSVar2);
+    __Platform_WindowsDeleteString(__param1);
   }
   return;
 }
@@ -626,62 +627,62 @@ undefined8 `Live_SetMainMenuPresence'::__l1::catch_6(undefined8 param_1,longlong
 // global g_serviceConfigurationId 1564412a8 HighGlobal String * (8)
 // ptradd PTRSUB 150a508a0 40 1
 
-void __cdecl Live_NotPlaying(int param_1)
+void __cdecl Live_NotPlaying(int controllerIndex)
 
 {
   PresenceData **ppPVar1;
-  String *pSVar2;
-  int iVar3;
-  PresenceData *pPVar4;
+  String *__param1;
+  int __hrArg;
+  PresenceData *pPVar2;
   String *local_res10;
   String *local_res18;
   PresenceData *local_res20;
   
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0xfc,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    Social_SetNotPlayingPresence(param_1);
+    Social_SetNotPlayingPresence(controllerIndex);
     local_res10 = (String *)0x0;
     local_res18 = Platform::String::String((String *)0x0,L"not_in_game");
     if (local_res18 == (String *)0x0) {
       local_res18 = (String *)0x0;
     }
     else {
-      iVar3 = __Platform_WindowsDuplicateString(local_res18,&local_res10);
-      if (iVar3 < 0) {
+      __hrArg = __Platform_WindowsDuplicateString(local_res18,&local_res10);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(__hrArg);
       }
       local_res18 = local_res10;
     }
-    pSVar2 = local_res18;
+    __param1 = local_res18;
     __Platform_WindowsDeleteString();
     local_res20 = (PresenceData *)0x0;
-    pPVar4 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                       ((PresenceData *)0x0,g_serviceConfigurationId,pSVar2);
-    ppPVar1 = &s_presenceData[param_1].pendingPresence;
-    local_res20 = pPVar4;
-    if (pPVar4 != *ppPVar1) {
-      if (pPVar4 != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)pPVar4 + 8))(pPVar4);
+    pPVar2 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                       ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+    ppPVar1 = &s_presenceData[controllerIndex].pendingPresence;
+    local_res20 = pPVar2;
+    if (pPVar2 != *ppPVar1) {
+      if (pPVar2 != (PresenceData *)0x0) {
+        (**(code **)(*(longlong *)pPVar2 + 8))(pPVar2);
       }
       if (*ppPVar1 != (PresenceData *)0x0) {
         (**(code **)(*(longlong *)*ppPVar1 + 0x10))();
       }
-      *ppPVar1 = pPVar4;
+      *ppPVar1 = pPVar2;
     }
-    if (pPVar4 != (PresenceData *)0x0) {
-      (**(code **)(*(longlong *)pPVar4 + 0x10))(pPVar4);
+    if (pPVar2 != (PresenceData *)0x0) {
+      (**(code **)(*(longlong *)pPVar2 + 0x10))(pPVar2);
     }
-    __Platform_WindowsGetStringRawBuffer(pSVar2,0);
+    __Platform_WindowsGetStringRawBuffer(__param1,0);
     Com_Printf(0x19,
                "Setting pending presence to Not Playing for controller (%i).  PresenceID is (%ls).\n"
               );
-    __Platform_WindowsDeleteString(pSVar2);
+    __Platform_WindowsDeleteString(__param1);
   }
   return;
 }
@@ -724,67 +725,67 @@ void __cdecl Live_SetCreditsContext(void)
 
 {
   PresenceData **ppPVar1;
-  String *pSVar2;
-  bool bVar3;
-  int iVar4;
-  int iVar5;
-  PresenceData *pPVar6;
-  PresenceData *pPVar7;
-  LocalClientNum_t LVar8;
+  String *__param1;
+  bool bVar2;
+  int controllerIndex;
+  int __hrArg;
+  PresenceData *pPVar3;
+  PresenceData *pPVar4;
+  LocalClientNum_t localClientNum;
   String *local_res8;
   String *local_res10;
   String *local_res18;
   PresenceData *local_res20;
   
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    LVar8 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     do {
-      bVar3 = CL_IsLocalClientActive(LVar8);
-      if (bVar3) {
-        iVar4 = CL_Mgr_GetControllerFromClient(LVar8);
-        Social_SetWatchingCreditsPresence(iVar4);
+      bVar2 = CL_IsLocalClientActive(localClientNum);
+      if (bVar2) {
+        controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+        Social_SetWatchingCreditsPresence(controllerIndex);
         local_res18 = (String *)0x0;
         local_res18 = Platform::String::String((String *)0x0,L"watching_credits");
         if (local_res18 == (String *)0x0) {
           local_res10 = (String *)0x0;
         }
         else {
-          iVar5 = __Platform_WindowsDuplicateString(local_res18,&local_res8);
-          if (iVar5 < 0) {
+          __hrArg = __Platform_WindowsDuplicateString(local_res18,&local_res8);
+          if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(iVar5);
+            __abi_WinRTraiseException(__hrArg);
           }
           local_res10 = local_res8;
         }
-        pSVar2 = local_res10;
+        __param1 = local_res10;
         __Platform_WindowsDeleteString();
         local_res20 = (PresenceData *)0x0;
-        pPVar6 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                           ((PresenceData *)0x0,g_serviceConfigurationId,pSVar2);
-        ppPVar1 = &s_presenceData[iVar4].pendingPresence;
-        pPVar7 = *ppPVar1;
-        local_res20 = pPVar6;
-        if (pPVar6 != pPVar7) {
-          if (pPVar6 != (PresenceData *)0x0) {
-            (**(code **)(*(longlong *)pPVar6 + 8))(pPVar6);
-            pPVar7 = *ppPVar1;
+        pPVar3 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                           ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+        ppPVar1 = &s_presenceData[controllerIndex].pendingPresence;
+        pPVar4 = *ppPVar1;
+        local_res20 = pPVar3;
+        if (pPVar3 != pPVar4) {
+          if (pPVar3 != (PresenceData *)0x0) {
+            (**(code **)(*(longlong *)pPVar3 + 8))(pPVar3);
+            pPVar4 = *ppPVar1;
           }
-          if (pPVar7 != (PresenceData *)0x0) {
-            (**(code **)(*(longlong *)pPVar7 + 0x10))();
+          if (pPVar4 != (PresenceData *)0x0) {
+            (**(code **)(*(longlong *)pPVar4 + 0x10))();
           }
-          *ppPVar1 = pPVar6;
+          *ppPVar1 = pPVar3;
         }
-        if (pPVar6 != (PresenceData *)0x0) {
-          (**(code **)(*(longlong *)pPVar6 + 0x10))(pPVar6);
+        if (pPVar3 != (PresenceData *)0x0) {
+          (**(code **)(*(longlong *)pPVar3 + 0x10))(pPVar3);
         }
-        __Platform_WindowsGetStringRawBuffer(pSVar2,0);
+        __Platform_WindowsGetStringRawBuffer(__param1,0);
         Com_Printf(0x19,
                    "Setting pending presence to Watching Credits for controller (%i).  PresenceID is (%ls).\n"
                   );
-        __Platform_WindowsDeleteString(pSVar2);
+        __Platform_WindowsDeleteString(__param1);
       }
-      LVar8 = LVar8 + LOCAL_CLIENT_1;
-    } while ((int)LVar8 < 2);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
   }
   return;
 }
@@ -795,54 +796,54 @@ void __cdecl Live_SetCreditsContext(void)
 // global g_serviceConfigurationId 1564412a8 HighGlobal String * (8)
 // ptradd PTRSUB 150a508a0 40 1
 
-void __cdecl Live_SetLobbyPresence(int param_1)
+void __cdecl Live_SetLobbyPresence(int controllerIndex)
 
 {
   PresenceData **ppPVar1;
-  int iVar2;
-  String *pSVar3;
-  PresenceData *pPVar4;
-  String *pSVar5;
+  int __hrArg;
+  String *pSVar2;
+  PresenceData *pPVar3;
+  String *__param1;
   String *local_res18;
   PresenceData *local_res20;
   
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0x138,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    pSVar3 = Platform::String::String((String *)0x0,L"lobby");
-    pSVar5 = (String *)0x0;
-    if ((pSVar3 != (String *)0x0) &&
-       (iVar2 = __Platform_WindowsDuplicateString(pSVar3,&local_res18), pSVar5 = local_res18,
-       iVar2 < 0)) {
+    pSVar2 = Platform::String::String((String *)0x0,L"lobby");
+    __param1 = (String *)0x0;
+    if ((pSVar2 != (String *)0x0) &&
+       (__hrArg = __Platform_WindowsDuplicateString(pSVar2,&local_res18), __param1 = local_res18,
+       __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     __Platform_WindowsDeleteString();
     local_res20 = (PresenceData *)0x0;
-    pPVar4 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                       ((PresenceData *)0x0,g_serviceConfigurationId,pSVar5);
-    ppPVar1 = &s_presenceData[param_1].pendingPresence;
-    local_res20 = pPVar4;
-    if (pPVar4 != *ppPVar1) {
-      if (pPVar4 != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)pPVar4 + 8))(pPVar4);
+    pPVar3 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                       ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+    ppPVar1 = &s_presenceData[controllerIndex].pendingPresence;
+    local_res20 = pPVar3;
+    if (pPVar3 != *ppPVar1) {
+      if (pPVar3 != (PresenceData *)0x0) {
+        (**(code **)(*(longlong *)pPVar3 + 8))(pPVar3);
       }
       if (*ppPVar1 != (PresenceData *)0x0) {
         (**(code **)(*(longlong *)*ppPVar1 + 0x10))();
       }
-      *ppPVar1 = pPVar4;
+      *ppPVar1 = pPVar3;
     }
-    if (pPVar4 != (PresenceData *)0x0) {
-      (**(code **)(*(longlong *)pPVar4 + 0x10))(pPVar4);
+    if (pPVar3 != (PresenceData *)0x0) {
+      (**(code **)(*(longlong *)pPVar3 + 0x10))(pPVar3);
     }
-    __Platform_WindowsGetStringRawBuffer(pSVar5,0);
+    __Platform_WindowsGetStringRawBuffer(__param1,0);
     Com_Printf(0x19,"Setting pending presence to Lobby for controller (%i).  PresenceID is (%ls).\n"
               );
-    __Platform_WindowsDeleteString(pSVar5);
+    __Platform_WindowsDeleteString(__param1);
   }
   return;
 }
@@ -869,54 +870,54 @@ undefined * `Live_SetLobbyPresence'::__l1::catch_6(undefined8 param_1,longlong p
 // global g_serviceConfigurationId 1564412a8 HighGlobal String * (8)
 // ptradd PTRSUB 150a508a0 40 1
 
-void __cdecl Live_SetPartyPresence(int param_1)
+void __cdecl Live_SetPartyPresence(int controllerIndex)
 
 {
   PresenceData **ppPVar1;
-  int iVar2;
-  String *pSVar3;
-  PresenceData *pPVar4;
-  String *pSVar5;
+  int __hrArg;
+  String *pSVar2;
+  PresenceData *pPVar3;
+  String *__param1;
   String *local_res18;
   PresenceData *local_res20;
   
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0x150,
                          ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    pSVar3 = Platform::String::String((String *)0x0,L"party");
-    pSVar5 = (String *)0x0;
-    if ((pSVar3 != (String *)0x0) &&
-       (iVar2 = __Platform_WindowsDuplicateString(pSVar3,&local_res18), pSVar5 = local_res18,
-       iVar2 < 0)) {
+    pSVar2 = Platform::String::String((String *)0x0,L"party");
+    __param1 = (String *)0x0;
+    if ((pSVar2 != (String *)0x0) &&
+       (__hrArg = __Platform_WindowsDuplicateString(pSVar2,&local_res18), __param1 = local_res18,
+       __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     __Platform_WindowsDeleteString();
     local_res20 = (PresenceData *)0x0;
-    pPVar4 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                       ((PresenceData *)0x0,g_serviceConfigurationId,pSVar5);
-    ppPVar1 = &s_presenceData[param_1].pendingPresence;
-    local_res20 = pPVar4;
-    if (pPVar4 != *ppPVar1) {
-      if (pPVar4 != (PresenceData *)0x0) {
-        (**(code **)(*(longlong *)pPVar4 + 8))(pPVar4);
+    pPVar3 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                       ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+    ppPVar1 = &s_presenceData[controllerIndex].pendingPresence;
+    local_res20 = pPVar3;
+    if (pPVar3 != *ppPVar1) {
+      if (pPVar3 != (PresenceData *)0x0) {
+        (**(code **)(*(longlong *)pPVar3 + 8))(pPVar3);
       }
       if (*ppPVar1 != (PresenceData *)0x0) {
         (**(code **)(*(longlong *)*ppPVar1 + 0x10))();
       }
-      *ppPVar1 = pPVar4;
+      *ppPVar1 = pPVar3;
     }
-    if (pPVar4 != (PresenceData *)0x0) {
-      (**(code **)(*(longlong *)pPVar4 + 0x10))(pPVar4);
+    if (pPVar3 != (PresenceData *)0x0) {
+      (**(code **)(*(longlong *)pPVar3 + 0x10))(pPVar3);
     }
-    __Platform_WindowsGetStringRawBuffer(pSVar5,0);
+    __Platform_WindowsGetStringRawBuffer(__param1,0);
     Com_Printf(0x19,"Setting pending presence to Party for controller (%i).  PresenceID is (%ls).\n"
               );
-    __Platform_WindowsDeleteString(pSVar5);
+    __Platform_WindowsDeleteString(__param1);
   }
   return;
 }
@@ -950,23 +951,23 @@ undefined * `Live_SetPartyPresence'::__l1::catch_6(undefined8 param_1,longlong p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Live_SetCurrentMapname(char *param_1)
+void __cdecl Live_SetCurrentMapname(char *mapname)
 
 {
   PresenceData **ppPVar1;
   dvar_t *pdVar2;
-  uint uVar3;
-  GameModeType GVar4;
-  bool bVar5;
-  int iVar6;
-  int iVar7;
-  ulonglong uVar8;
-  String *pSVar9;
-  PresenceData *pPVar10;
-  PresenceData *pPVar11;
-  char *pcVar12;
-  LocalClientNum_t LVar13;
-  LocalClientNum_t LVar14;
+  uint mapIndex;
+  GameModeType GVar3;
+  bool bVar4;
+  int iVar5;
+  int controllerIndex;
+  ulonglong uVar6;
+  String *__param1;
+  PresenceData *pPVar7;
+  PresenceData *pPVar8;
+  char *fmt;
+  LocalClientNum_t controllerIndex_00;
+  LocalClientNum_t localClientNum;
   undefined1 auStackY_118 [32];
   uint local_d0 [2];
   String *local_c8;
@@ -977,51 +978,51 @@ void __cdecl Live_SetCurrentMapname(char *param_1)
   local_c0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
   if ((xblive_loggedin != (dvar_t *)0x0) && ((xblive_loggedin->current).enabled != false)) {
-    LVar14 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     local_c8 = (String *)0x0;
-    uVar8 = 0xffffffffffffffff;
+    uVar6 = 0xffffffffffffffff;
     do {
-      uVar8 = uVar8 + 1;
-    } while (param_1[uVar8] != '\0');
-    if (0x3f < uVar8) {
+      uVar6 = uVar6 + 1;
+    } while (mapname[uVar6] != '\0');
+    if (0x3f < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0x188,
                          ASSERT_TYPE_ASSERT,"(strlen( mapname ) < maxMapNameLength)","%s");
     }
-    mbstowcs(local_b8,param_1,0x40);
-    GVar4 = Com_GameMode_GetActiveGameMode();
-    if (GVar4 < MP) {
-      pSVar9 = Platform::String::String((String *)0x0,L"playing_sp");
+    mbstowcs(local_b8,mapname,0x40);
+    GVar3 = Com_GameMode_GetActiveGameMode();
+    if (GVar3 < MP) {
+      __param1 = Platform::String::String((String *)0x0,L"playing_sp");
       __Platform_WindowsDeleteString(0);
-      local_c8 = pSVar9;
+      local_c8 = __param1;
       __Platform_WindowsDeleteString(0);
-      __Platform_WindowsGetStringRawBuffer(pSVar9,0);
-      pcVar12 = "Setting pending presence SP.  PresenceID is (%ls).\n";
+      __Platform_WindowsGetStringRawBuffer(__param1,0);
+      fmt = "Setting pending presence SP.  PresenceID is (%ls).\n";
     }
-    else if (GVar4 == MP) {
-      pSVar9 = Platform::String::String((String *)0x0,L"playing_mp");
+    else if (GVar3 == MP) {
+      __param1 = Platform::String::String((String *)0x0,L"playing_mp");
       __Platform_WindowsDeleteString(0);
-      local_c8 = pSVar9;
+      local_c8 = __param1;
       __Platform_WindowsDeleteString(0);
-      __Platform_WindowsGetStringRawBuffer(pSVar9,0);
-      pcVar12 = "Setting pending presence MP.  PresenceID is (%ls).\n";
+      __Platform_WindowsGetStringRawBuffer(__param1,0);
+      fmt = "Setting pending presence MP.  PresenceID is (%ls).\n";
     }
     else {
-      if (GVar4 != CP) {
+      if (GVar3 != CP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_presence.cpp",0x1a4,
                            ASSERT_TYPE_ASSERT,"","Unhandled game mode type");
       }
-      pSVar9 = Platform::String::String((String *)0x0,L"playing_mp");
+      __param1 = Platform::String::String((String *)0x0,L"playing_mp");
       __Platform_WindowsDeleteString(0);
-      local_c8 = pSVar9;
+      local_c8 = __param1;
       __Platform_WindowsDeleteString(0);
-      __Platform_WindowsGetStringRawBuffer(pSVar9,0);
-      pcVar12 = "Setting pending presence Aliens.  PresenceID is (%ls).\n";
+      __Platform_WindowsGetStringRawBuffer(__param1,0);
+      fmt = "Setting pending presence Aliens.  PresenceID is (%ls).\n";
     }
-    Com_Printf(0x19,pcVar12);
-    Com_GetMapPresenceContext(param_1,local_d0);
-    iVar6 = Sys_Milliseconds();
+    Com_Printf(0x19,fmt);
+    Com_GetMapPresenceContext(mapname,local_d0);
+    iVar5 = Sys_Milliseconds();
     pdVar2 = DVARBOOL_systemlink;
     if (DVARBOOL_systemlink == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1029,55 +1030,55 @@ void __cdecl Live_SetCurrentMapname(char *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
-    LVar13 = LVar14;
+    controllerIndex_00 = localClientNum;
     if ((pdVar2->current).enabled == false) {
       do {
-        bVar5 = CL_Mgr_IsControllerMappedToClient(LVar13,(LocalClientNum_t *)0x0);
-        if (!bVar5) {
-          Live_NotPlaying(LVar13);
+        bVar4 = CL_Mgr_IsControllerMappedToClient(controllerIndex_00,(LocalClientNum_t *)0x0);
+        if (!bVar4) {
+          Live_NotPlaying(controllerIndex_00);
         }
-        LVar13 = LVar13 + LOCAL_CLIENT_1;
-      } while ((int)LVar13 < 8);
+        controllerIndex_00 = controllerIndex_00 + LOCAL_CLIENT_1;
+      } while ((int)controllerIndex_00 < 8);
     }
     do {
-      bVar5 = CL_IsLocalClientActive(LVar14);
-      if (bVar5) {
-        iVar7 = CL_Mgr_GetControllerFromClient(LVar14);
-        pPVar10 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-                            ((PresenceData *)0x0,g_serviceConfigurationId,pSVar9);
-        ppPVar1 = &s_presenceData[iVar7].pendingPresence;
-        pPVar11 = *ppPVar1;
-        if (pPVar10 != pPVar11) {
-          if (pPVar10 != (PresenceData *)0x0) {
-            (**(code **)(*(longlong *)pPVar10 + 8))(pPVar10);
-            pPVar11 = *ppPVar1;
+      bVar4 = CL_IsLocalClientActive(localClientNum);
+      if (bVar4) {
+        controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+        pPVar7 = Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
+                           ((PresenceData *)0x0,g_serviceConfigurationId,__param1);
+        ppPVar1 = &s_presenceData[controllerIndex].pendingPresence;
+        pPVar8 = *ppPVar1;
+        if (pPVar7 != pPVar8) {
+          if (pPVar7 != (PresenceData *)0x0) {
+            (**(code **)(*(longlong *)pPVar7 + 8))(pPVar7);
+            pPVar8 = *ppPVar1;
           }
-          if (pPVar11 != (PresenceData *)0x0) {
-            (**(code **)(*(longlong *)pPVar11 + 0x10))();
+          if (pPVar8 != (PresenceData *)0x0) {
+            (**(code **)(*(longlong *)pPVar8 + 0x10))();
           }
-          *ppPVar1 = pPVar10;
+          *ppPVar1 = pPVar7;
         }
-        if (pPVar10 != (PresenceData *)0x0) {
-          (**(code **)(*(longlong *)pPVar10 + 0x10))(pPVar10);
+        if (pPVar7 != (PresenceData *)0x0) {
+          (**(code **)(*(longlong *)pPVar7 + 0x10))(pPVar7);
         }
-        bVar5 = Com_GameMode_SupportsFeature(PRESENCE_MULTIPLAYER);
-        if (bVar5) {
+        bVar4 = Com_GameMode_SupportsFeature(PRESENCE_MULTIPLAYER);
+        if (bVar4) {
           Com_Printf(0x19,"Setting mp map presence stat for controller(%i) to (%ls).\n");
-          XB3GameEvent_MpMapStarted(iVar7,local_b8);
+          XB3GameEvent_MpMapStarted(controllerIndex,local_b8);
         }
         else {
           Com_Printf(0x19,"Setting sp map presence stat for controller(%i) to (%ls).\n");
-          XB3GameEvent_SpMapStarted(iVar7,local_b8);
+          XB3GameEvent_SpMapStarted(controllerIndex,local_b8);
         }
-        uVar3 = local_d0[0];
-        s_perControllerPresenceUpdateTime[iVar7] =
-             (xb3_presence_stat_string_sync_delay->current).integer + iVar6;
-        bVar5 = Com_GameMode_SupportsFeature(PRESENCE_MULTIPLAYER);
-        Social_SetMapPresence(iVar7,2 - (uint)bVar5,uVar3);
+        mapIndex = local_d0[0];
+        s_perControllerPresenceUpdateTime[controllerIndex] =
+             (xb3_presence_stat_string_sync_delay->current).integer + iVar5;
+        bVar4 = Com_GameMode_SupportsFeature(PRESENCE_MULTIPLAYER);
+        Social_SetMapPresence(controllerIndex,2 - (uint)bVar4,mapIndex);
       }
-      LVar14 = LVar14 + LOCAL_CLIENT_1;
-    } while ((int)LVar14 < 2);
-    __Platform_WindowsDeleteString(pSVar9);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < 2);
+    __Platform_WindowsDeleteString(__param1);
   }
   return;
 }
@@ -1097,7 +1098,7 @@ void __cdecl Plat_MakePlatformSessionPrivate(void)
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1122,14 +1123,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1197,16 +1198,16 @@ bool __cdecl Plat_Session_IsInviteOnly(void)
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>::
 _Copy(_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   undefined8 uVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   uVar1 = *(undefined8 *)&(this->_Callee).controllerIndex;
-  *(overlappedTask **)((longlong)param_1 + 8) = (this->_Callee).overTask;
-  *(undefined8 *)((longlong)param_1 + 0x10) = uVar1;
-  return param_1;
+  *(overlappedTask **)((longlong)_Where + 8) = (this->_Callee).overTask;
+  *(undefined8 *)((longlong)_Where + 0x10) = uVar1;
+  return _Where;
 }
 
 
@@ -1216,7 +1217,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1246,16 +1247,16 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 _Func_base<void,Concurrency::task<void>_> * __thiscall
 std::_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>::
 _Move(_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>
-      *this,void *param_1)
+      *this,void *_Where)
 
 {
   undefined8 uVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   uVar1 = *(undefined8 *)&(this->_Callee).controllerIndex;
-  *(overlappedTask **)((longlong)param_1 + 8) = (this->_Callee).overTask;
-  *(undefined8 *)((longlong)param_1 + 0x10) = uVar1;
-  return param_1;
+  *(overlappedTask **)((longlong)_Where + 8) = (this->_Callee).overTask;
+  *(undefined8 *)((longlong)_Where + 0x10) = uVar1;
+  return _Where;
 }
 
 
@@ -1265,7 +1266,7 @@ _Func_base<unsigned_char,Concurrency::task<void>_> * __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Move(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1273,14 +1274,14 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -1345,10 +1346,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>::
 _Delete_this(_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>
-             *this,bool param_1)
+             *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -1362,7 +1363,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -1376,7 +1377,7 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -1401,8 +1402,8 @@ Concurrency::task<void>::then<<lambda_419bceded0385b4d579ee7cf01516bd0>_>
   int iVar3;
   longlong lVar4;
   undefined8 uVar5;
-  void *pvVar6;
-  ulonglong uVar7;
+  void *ptr;
+  ulonglong size;
   void *unaff_retaddr;
   undefined1 auStack_158 [32];
   forward_iterator_tag local_138;
@@ -1487,17 +1488,17 @@ Concurrency::task<void>::then<<lambda_419bceded0385b4d579ee7cf01516bd0>_>
       local_50 = (longlong *)0x0;
     }
     if (local_b0 != (void *)0x0) {
-      uVar7 = (local_a8._8_8_ - (longlong)local_b0 >> 3) * 8;
-      pvVar6 = local_b0;
-      if (0xfff < uVar7) {
-        uVar7 = uVar7 + 0x27;
-        pvVar6 = *(void **)((longlong)local_b0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_b0 + (-8 - (longlong)pvVar6))) {
+      size = (local_a8._8_8_ - (longlong)local_b0 >> 3) * 8;
+      ptr = local_b0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_b0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_b0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar7);
+      ::operator_delete(ptr,size);
       local_b0 = (void *)0x0;
       local_a8 = (undefined1  [16])0x0;
     }
@@ -1532,12 +1533,12 @@ Concurrency::task<void>::then<<lambda_419bceded0385b4d579ee7cf01516bd0>_>
 
 PresenceData * __thiscall
 Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
-          (PresenceData *this,String *param_1,String *param_2)
+          (PresenceData *this,String *__param0,String *__param1)
 
 {
   PresenceData *pPVar1;
-  long lVar2;
-  int iVar3;
+  long __hrArg;
+  int __hrArg_00;
   PresenceData *local_res20;
   longlong *local_28;
   undefined8 local_20;
@@ -1556,16 +1557,16 @@ Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
   local_18.__j = 'X';
   local_18.__k = 'd';
   local_28 = (longlong *)0x0;
-  lVar2 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Microsoft.Xbox.Services.Presence.PresenceData",&local_18,&local_28);
-  if (lVar2 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Microsoft.Xbox.Services.Presence.PresenceData",&local_18,&local_28);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar2);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res20 = (PresenceData *)0x0;
-  iVar3 = (**(code **)(*local_28 + 0x30))(local_28,param_1,param_2,&local_res20);
+  __hrArg_00 = (**(code **)(*local_28 + 0x30))(local_28,__param0,__param1,&local_res20);
   pPVar1 = local_res20;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg_00) {
     if (local_res20 != (PresenceData *)0x0) {
       (**(code **)(*(longlong *)local_res20 + 8))();
     }
@@ -1579,7 +1580,7 @@ Microsoft::Xbox::Services::Presence::PresenceData::PresenceData
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -1638,15 +1639,15 @@ void __thiscall PresenceDataStruct::~PresenceDataStruct(PresenceDataStruct *this
 
 PresenceData * __thiscall
 Microsoft::Xbox::Services::Presence::__IPresenceDataFactory::CreateInstance
-          (__IPresenceDataFactory *this,String *param_1,String *param_2)
+          (__IPresenceDataFactory *this,String *__param0,String *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x30))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x30))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (PresenceData *)0x0;
 }
@@ -1656,20 +1657,20 @@ Microsoft::Xbox::Services::Presence::__IPresenceDataFactory::CreateInstance
 
 IAsyncAction * __thiscall
 Microsoft::Xbox::Services::Presence::__IPresenceServicePublicNonVirtuals::SetPresenceAsync
-          (__IPresenceServicePublicNonVirtuals *this,bool param_1,PresenceData *param_2)
+          (__IPresenceServicePublicNonVirtuals *this,bool __param0,PresenceData *__param1)
 
 {
   IAsyncAction *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined7 in_register_00000011;
   IAsyncAction *local_res8 [4];
   
   local_res8[0] = (IAsyncAction *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x58))
-                    (this,CONCAT71(in_register_00000011,param_1),param_2,local_res8,
-                     0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x58))
+                      (this,CONCAT71(in_register_00000011,__param0),__param1,local_res8,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAsyncAction *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -1679,7 +1680,7 @@ Microsoft::Xbox::Services::Presence::__IPresenceServicePublicNonVirtuals::SetPre
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1690,15 +1691,16 @@ Microsoft::Xbox::Services::Presence::__IPresenceServicePublicNonVirtuals::SetPre
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>::
 _Do_call(_Func_impl_no_alloc<<lambda_419bceded0385b4d579ee7cf01516bd0>,void,Concurrency::task<void>_>
-         *this,task<void> *param_1)
+         *this,task<void> *<_Args_0>)
 
 {
   task<void> local_20 [2];
   
-  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20[0]._M_unitTask._M_Impl._0_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  local_20[0]._M_unitTask._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8
+  ;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   <lambda_419bceded0385b4d579ee7cf01516bd0>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -1710,7 +1712,7 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Concurrency::task<void>_>
-           *this,task<void> *param_1)
+           *this,task<void> *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -1724,10 +1726,10 @@ _Func_impl_no_alloc<<lambda_dfadb08385c0ecb100cd522a7df6a8ea>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&(param_1->_M_unitTask)._M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_unitTask)._M_Impl.field_0x8;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_unitTask)._M_Impl.field_0x8 = 0;
+  local_20 = *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_unitTask)._M_Impl.field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;

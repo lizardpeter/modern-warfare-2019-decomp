@@ -32,24 +32,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_Notify(gentity_s *param_1,coverWallNotification param_2)
+void __cdecl G_CoverWall_Notify(gentity_s *ent,coverWallNotification notifyType)
 
 {
-  scr_string_t sVar1;
+  scr_string_t stringValue;
   
-  sVar1 = scr_const.coverwall_expand_start;
-  if ((((param_2 != COVERWALL_EXPAND_START) &&
-       (sVar1 = scr_const.coverwall_expand_finish, param_2 != COVERWALL_EXPAND_FINISH)) &&
-      (sVar1 = scr_const.coverwall_contract_start, param_2 != COVERWALL_CONTRACT_START)) &&
-     (sVar1 = scr_const.coverwall_contract_finish, param_2 != COVERWALL_CONTRACT_FINISH)) {
+  stringValue = scr_const.coverwall_expand_start;
+  if ((((notifyType != COVERWALL_EXPAND_START) &&
+       (stringValue = scr_const.coverwall_expand_finish, notifyType != COVERWALL_EXPAND_FINISH)) &&
+      (stringValue = scr_const.coverwall_contract_start, notifyType != COVERWALL_CONTRACT_START)) &&
+     (stringValue = scr_const.coverwall_contract_finish, notifyType != COVERWALL_CONTRACT_FINISH)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"","Coverwall Unknown notification type");
   }
-  if (sVar1 == 0) {
+  if (stringValue == 0) {
     return;
   }
-  GScr_Notify(param_1,sVar1,0);
+  GScr_Notify(ent,stringValue,0);
   return;
 }
 
@@ -72,24 +72,24 @@ void __cdecl G_CoverWall_Notify(gentity_s *param_1,coverWallNotification param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_NotifyActor(gentity_s *param_1,gentity_s *param_2)
+void __cdecl G_CoverWall_NotifyActor(gentity_s *wall,gentity_s *actor)
 
 {
-  scr_string_t sVar1;
+  scr_string_t stringValue;
   
-  sVar1 = scr_const.coverwall_expand_hit_actor;
-  if (param_1 == (gentity_s *)0x0) {
+  stringValue = scr_const.coverwall_expand_hit_actor;
+  if (wall == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(wall)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (actor == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
-  GScr_AddEntity(param_2);
-  GScr_Notify(param_1,sVar1,1);
+  GScr_AddEntity(actor);
+  GScr_Notify(wall,stringValue,1);
   return;
 }
 
@@ -142,27 +142,27 @@ void __cdecl G_CoverWall_InitSystem(void)
 void __cdecl G_CoverWall_ShutdownSystem(void)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
-  CoverWall_t *pCVar3;
+  gentity_s *ent;
+  longlong lVar1;
+  CoverWall_t *pCVar2;
   
-  pCVar3 = s_coverWalls;
-  lVar2 = 0x10;
+  pCVar2 = s_coverWalls;
+  lVar1 = 0x10;
   do {
-    pgVar1 = pCVar3->ent;
-    if (pgVar1 != (gentity_s *)0x0) {
-      GScr_Notify(pgVar1,scr_const.death,0);
-      GScr_Notify(pgVar1,scr_const.death_or_disconnect,0);
+    ent = pCVar2->ent;
+    if (ent != (gentity_s *)0x0) {
+      GScr_Notify(ent,scr_const.death,0);
+      GScr_Notify(ent,scr_const.death_or_disconnect,0);
       if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                            ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
       }
-      (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,pgVar1);
+      (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,ent);
     }
-    pCVar3 = pCVar3 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    pCVar2 = pCVar2 + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -184,15 +184,15 @@ void __cdecl G_CoverWall_ShutdownSystem(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CoverWall_t * __cdecl G_CoverWall_GetCoverDataFromIdx(uint param_1)
+CoverWall_t * __cdecl G_CoverWall_GetCoverDataFromIdx(uint idx)
 
 {
-  if (0xf < param_1) {
+  if (0xf < idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(idx < 16)","%s");
   }
-  return s_coverWalls + param_1;
+  return s_coverWalls + idx;
 }
 
 
@@ -213,17 +213,17 @@ CoverWall_t * __cdecl G_CoverWall_GetCoverDataFromIdx(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-CoverWall_t * __cdecl G_CoverWall_GetCoverData(gentity_s *param_1)
+CoverWall_t * __cdecl G_CoverWall_GetCoverData(gentity_s *ent)
 
 {
   uint uVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar1 = (param_1->c).coverWall.coverIdx;
+  uVar1 = (ent->c).coverWall.coverIdx;
   if (0xf < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x78,
@@ -251,34 +251,34 @@ CoverWall_t * __cdecl G_CoverWall_GetCoverData(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_InitStaticData(gentity_s *param_1,int param_2)
+void __cdecl G_CoverWall_InitStaticData(gentity_s *ent,int maxHealthPerCoverBlock)
 
 {
   dvar_t *pdVar1;
   CoverWall_t *pCVar2;
-  uint uVar3;
+  uint idx;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar3 = 0;
+  idx = 0;
   pCVar2 = s_coverWalls;
   while (pCVar2->ent != (gentity_s *)0x0) {
-    uVar3 = uVar3 + 1;
+    idx = idx + 1;
     pCVar2 = pCVar2 + 1;
-    if (0xf < uVar3) {
+    if (0xf < idx) {
       return;
     }
   }
-  if (uVar3 == 0xffffffff) {
+  if (idx == 0xffffffff) {
     return;
   }
-  (param_1->c).coverWall.coverIdx = uVar3;
-  (param_1->c).item[0].clipAmmoCount[0] = -1;
-  pCVar2 = G_CoverWall_GetCoverDataFromIdx(uVar3);
-  pCVar2->ent = param_1;
+  (ent->c).coverWall.coverIdx = idx;
+  (ent->c).item[0].clipAmmoCount[0] = -1;
+  pCVar2 = G_CoverWall_GetCoverDataFromIdx(idx);
+  pCVar2->ent = ent;
   pdVar1 = DVARINT_g_coverWall_coverHealth;
   if (pCVar2->flags != 0) {
                     /* WARNING: Subroutine does not return */
@@ -325,10 +325,10 @@ void __cdecl G_CoverWall_InitStaticData(gentity_s *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(coverWall->damageState == 0)","%s");
   }
-  if (param_2 - 1U < 0xff) {
-    if (param_2 != 0) goto LAB_140cc8cfc;
+  if (maxHealthPerCoverBlock - 1U < 0xff) {
+    if (maxHealthPerCoverBlock != 0) goto LAB_140cc8cfc;
   }
-  else if (param_2 != 0) {
+  else if (maxHealthPerCoverBlock != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,
@@ -341,9 +341,9 @@ void __cdecl G_CoverWall_InitStaticData(gentity_s *param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_coverWall_coverHealth);
-  param_2 = (pdVar1->current).integer;
+  maxHealthPerCoverBlock = (pdVar1->current).integer;
 LAB_140cc8cfc:
-  pCVar2->maxHealthPerCoverBlock = param_2;
+  pCVar2->maxHealthPerCoverBlock = maxHealthPerCoverBlock;
   return;
 }
 
@@ -365,28 +365,28 @@ LAB_140cc8cfc:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_FreeStaticData(gentity_s *param_1)
+void __cdecl G_CoverWall_FreeStaticData(gentity_s *ent)
 
 {
   uint uVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->c).item[0].ammoCount == -1) {
+  if ((ent->c).item[0].ammoCount == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(ent->c.coverWall.coverIdx != 0xFFFFFFFF)","%s");
   }
-  if (0xf < (param_1->c).coverWall.coverIdx) {
+  if (0xf < (ent->c).coverWall.coverIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(ent->c.coverWall.coverIdx < 16)","%s");
   }
-  uVar1 = (param_1->c).coverWall.coverIdx;
-  (param_1->c).item[0].ammoCount = -1;
+  uVar1 = (ent->c).coverWall.coverIdx;
+  (ent->c).item[0].ammoCount = -1;
   memset(s_coverWalls + uVar1,0,0x178);
   return;
 }
@@ -411,7 +411,7 @@ void __cdecl G_CoverWall_FreeStaticData(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_WriteSaveGame(MemoryFile *param_1)
+void __cdecl G_CoverWall_WriteSaveGame(MemoryFile *memFile)
 
 {
   longlong lVar1;
@@ -424,30 +424,30 @@ void __cdecl G_CoverWall_WriteSaveGame(MemoryFile *param_1)
   longlong *plVar8;
   CoverWall_t *pCVar9;
   longlong lVar10;
-  CoverWall_t *pCVar11;
-  uint uVar12;
+  CoverWall_t *original;
+  uint uVar11;
   undefined1 auStackY_1e8 [32];
   uint local_1b8 [4];
   longlong local_1a8 [48];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  uVar12 = 0;
-  pCVar11 = s_coverWalls;
+  uVar11 = 0;
+  original = s_coverWalls;
   do {
-    if (0xf < uVar12) {
+    if (0xf < uVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x78,
                          ASSERT_TYPE_ASSERT,"(idx < 16)","%s");
     }
     lVar10 = 2;
     plVar6 = local_1a8;
-    pCVar7 = pCVar11;
+    pCVar7 = original;
     do {
       pCVar9 = pCVar7;
       plVar8 = plVar6;
@@ -509,15 +509,15 @@ void __cdecl G_CoverWall_WriteSaveGame(MemoryFile *param_1)
     plVar8[0x1c] = *(longlong *)(pCVar9->healthGrid + 0x4c);
     plVar8[0x1d] = lVar1;
     plVar8[0x1e] = lVar10;
-    local_1b8[0] = (uint)(pCVar11->ent != (gentity_s *)0x0);
-    MemFile_WriteData(param_1,4,local_1b8);
+    local_1b8[0] = (uint)(original->ent != (gentity_s *)0x0);
+    MemFile_WriteData(memFile,4,local_1b8);
     if (local_1b8[0] != 0) {
       G_SaveField_WriteStruct
-                (COVERWALL_SAVE_FIELDS,(uchar *)pCVar11,(uchar *)local_1a8,0x178,param_1);
+                (COVERWALL_SAVE_FIELDS,(uchar *)original,(uchar *)local_1a8,0x178,memFile);
     }
-    uVar12 = uVar12 + 1;
-    pCVar11 = pCVar11 + 1;
-  } while ((longlong)pCVar11 < 0x14a626140);
+    uVar11 = uVar11 + 1;
+    original = original + 1;
+  } while ((longlong)original < 0x14a626140);
   return;
 }
 
@@ -539,13 +539,13 @@ void __cdecl G_CoverWall_WriteSaveGame(MemoryFile *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_ReadSaveGame(SaveGame *param_1)
+void __cdecl G_CoverWall_ReadSaveGame(SaveGame *save)
 
 {
   uint uVar1;
   int local_res8 [2];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
@@ -558,9 +558,9 @@ void __cdecl G_CoverWall_ReadSaveGame(SaveGame *param_1)
                          ASSERT_TYPE_ASSERT,"(idx < 16)","%s");
     }
     local_res8[0] = 0;
-    SaveMemory_LoadRead(local_res8,4,param_1);
+    SaveMemory_LoadRead(local_res8,4,save);
     if (local_res8[0] != 0) {
-      G_SaveField_ReadStruct(COVERWALL_SAVE_FIELDS,(uchar *)(s_coverWalls + uVar1),0x178,param_1);
+      G_SaveField_ReadStruct(COVERWALL_SAVE_FIELDS,(uchar *)(s_coverWalls + uVar1),0x178,save);
     }
     uVar1 = uVar1 + 1;
   } while ((int)uVar1 < 0x10);
@@ -587,8 +587,7 @@ void __cdecl G_CoverWall_ReadSaveGame(SaveGame *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_CoverWall_SetHealthForGridPos
-          (gentity_s *param_1,int param_2,uint param_3,uint param_4,uint param_5)
+G_CoverWall_SetHealthForGridPos(gentity_s *ent,int newHealth,uint xPos,uint yPos,uint zPos)
 
 {
   dvar_t *pdVar1;
@@ -596,30 +595,30 @@ G_CoverWall_SetHealthForGridPos
   uint uVar3;
   CoverWall_t *pCVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x100,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(coverData)","%s");
   }
-  uVar3 = BG_CoverWall_GridPosToDataArrayIndex(param_3,param_4,param_5);
+  uVar3 = BG_CoverWall_GridPosToDataArrayIndex(xPos,yPos,zPos);
   if (0xdf < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(gridArrayIdx < 32 * 7)","%s");
   }
-  if ((-1 < param_2) && ((uint)param_2 < 0x100)) {
-    if ((param_2 & 0xffU) != param_2) {
+  if ((-1 < newHealth) && ((uint)newHealth < 0x100)) {
+    if ((newHealth & 0xffU) != newHealth) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x108,
                          ASSERT_TYPE_ASSERT,"(truncate_cast<byte>( newHealth ) == newHealth)","%s");
     }
-    uVar2 = truncate_cast<unsigned_char,int>(param_2);
+    uVar2 = truncate_cast<unsigned_char,int>(newHealth);
     pCVar4->healthGrid[uVar3] = uVar2;
     pdVar1 = DVARBOOL_g_coverWall_debugPrintHealth;
     if (DVARBOOL_g_coverWall_debugPrintHealth == (dvar_t *)0x0) {
@@ -656,25 +655,24 @@ G_CoverWall_SetHealthForGridPos
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl
-G_CoverWall_GetHealthForGridPos(gentity_s *param_1,uint param_2,uint param_3,uint param_4)
+int __cdecl G_CoverWall_GetHealthForGridPos(gentity_s *ent,uint xPos,uint yPos,uint zPos)
 
 {
   uint uVar1;
   CoverWall_t *pCVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar2 = G_CoverWall_GetCoverData(param_1);
+  pCVar2 = G_CoverWall_GetCoverData(ent);
   if (pCVar2 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"(coverData)","%s");
   }
-  uVar1 = BG_CoverWall_GridPosToDataArrayIndex(param_2,param_3,param_4);
+  uVar1 = BG_CoverWall_GridPosToDataArrayIndex(xPos,yPos,zPos);
   if (0xdf < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x11e,
@@ -688,39 +686,39 @@ G_CoverWall_GetHealthForGridPos(gentity_s *param_1,uint param_2,uint param_3,uin
 // global DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMinPercent 14bb2f550 HighGlobal dvar_t * (8)
 // global DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMaxPercent 14bb2f558 HighGlobal dvar_t * (8)
 
-int __cdecl G_CoverWall_CalcRandomDamageAmount(int param_1)
+int __cdecl G_CoverWall_CalcRandomDamageAmount(int originalDamageAmt)
 
 {
-  float fVar1;
+  float max;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  float fVar4;
+  float min;
   
-  pdVar2 = DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMinPercent;
+  pdVar1 = DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMinPercent;
   if (DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMinPercent == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMinPercent);
-  pdVar3 = DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMaxPercent;
-  fVar4 = (pdVar2->current).value;
+  pdVar2 = DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMaxPercent;
+  min = (pdVar1->current).value;
   if (DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMaxPercent == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverwall_propogateDamageMaxPercent);
-  fVar1 = (pdVar3->current).value;
-  if (fVar1 < fVar4) {
+  max = (pdVar2->current).value;
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x129,
                        ASSERT_TYPE_ASSERT,"(minDamagePercent <= maxDamagePercent)","%s");
   }
-  if (fVar4 != fVar1) {
-    fVar4 = G_flrand(fVar4,fVar1);
+  if (min != max) {
+    min = G_flrand(min,max);
   }
-  return (int)((float)param_1 * fVar4);
+  return (int)((float)originalDamageAmt * min);
 }
 
 
@@ -747,8 +745,7 @@ int __cdecl G_CoverWall_CalcRandomDamageAmount(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_CoverWall_DoPropogatedDamage
-          (gentity_s *param_1,int param_2,uint param_3,uint param_4,uint param_5)
+G_CoverWall_DoPropogatedDamage(gentity_s *hitEnt,int damage,uint xPos,uint yPos,uint zPos)
 
 {
   dvar_t *pdVar1;
@@ -761,12 +758,12 @@ G_CoverWall_DoPropogatedDamage
   float fVar8;
   
   pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_progogateBulletDamage;
-  if (param_1 == (gentity_s *)0x0) {
+  if (hitEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"(hitEnt)","%s");
   }
-  if ((param_1->s).eType != ET_COVERWALL) {
+  if ((hitEnt->s).eType != ET_COVERWALL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"(hitEnt->s.eType == ET_COVERWALL)","%s");
@@ -812,20 +809,20 @@ G_CoverWall_DoPropogatedDamage
     fVar5 = (pdVar1->current).value;
     fVar4 = G_flrand(0.0,1.0);
     if (fVar4 <= fVar8) {
-      iVar3 = G_CoverWall_CalcRandomDamageAmount(param_2);
-      G_CoverWall_DamageCoverAtGridPos(param_1,iVar3,false,param_3,param_4,param_5 + 1);
+      iVar3 = G_CoverWall_CalcRandomDamageAmount(damage);
+      G_CoverWall_DamageCoverAtGridPos(hitEnt,iVar3,false,xPos,yPos,zPos + 1);
     }
     if (fVar4 <= fVar7) {
-      iVar3 = G_CoverWall_CalcRandomDamageAmount(param_2);
-      G_CoverWall_DamageCoverAtGridPos(param_1,iVar3,false,param_3 + 1,param_4,param_5);
+      iVar3 = G_CoverWall_CalcRandomDamageAmount(damage);
+      G_CoverWall_DamageCoverAtGridPos(hitEnt,iVar3,false,xPos + 1,yPos,zPos);
     }
     if (fVar4 <= fVar6) {
-      iVar3 = G_CoverWall_CalcRandomDamageAmount(param_2);
-      G_CoverWall_DamageCoverAtGridPos(param_1,iVar3,false,param_3,param_4,param_5 - 1);
+      iVar3 = G_CoverWall_CalcRandomDamageAmount(damage);
+      G_CoverWall_DamageCoverAtGridPos(hitEnt,iVar3,false,xPos,yPos,zPos - 1);
     }
     if (fVar4 <= fVar5) {
-      iVar3 = G_CoverWall_CalcRandomDamageAmount(param_2);
-      G_CoverWall_DamageCoverAtGridPos(param_1,iVar3,false,param_3 - 1,param_4,param_5);
+      iVar3 = G_CoverWall_CalcRandomDamageAmount(damage);
+      G_CoverWall_DamageCoverAtGridPos(hitEnt,iVar3,false,xPos - 1,yPos,zPos);
     }
   }
   return;
@@ -851,40 +848,39 @@ G_CoverWall_DoPropogatedDamage
 
 void __cdecl
 G_CoverWall_DamageCoverAtGridPos
-          (gentity_s *param_1,int param_2,bool param_3,uint param_4,uint param_5,uint param_6)
+          (gentity_s *hitEnt,int damage,bool propogateDamage,uint xPos,uint yPos,uint zPos)
 
 {
   bool bVar1;
   int iVar2;
   CoverWall_t *pCVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (hitEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"(hitEnt)","%s");
   }
-  if ((param_1->s).eType == ET_COVERWALL) {
-    bVar1 = BG_CoverWall_IsPosOnGrid(param_4,param_5,param_6);
-    if ((bVar1) &&
-       (iVar2 = G_CoverWall_GetHealthForGridPos(param_1,param_4,param_5,param_6), 0 < iVar2)) {
-      iVar2 = iVar2 - param_2;
+  if ((hitEnt->s).eType == ET_COVERWALL) {
+    bVar1 = BG_CoverWall_IsPosOnGrid(xPos,yPos,zPos);
+    if ((bVar1) && (iVar2 = G_CoverWall_GetHealthForGridPos(hitEnt,xPos,yPos,zPos), 0 < iVar2)) {
+      iVar2 = iVar2 - damage;
       if (iVar2 < 0) {
         iVar2 = 0;
       }
-      G_CoverWall_SetHealthForGridPos(param_1,iVar2,param_4,param_5,param_6);
+      G_CoverWall_SetHealthForGridPos(hitEnt,iVar2,xPos,yPos,zPos);
       if (iVar2 == 0) {
-        pCVar3 = G_CoverWall_GetCoverData(param_1);
+        pCVar3 = G_CoverWall_GetCoverData(hitEnt);
         if (pCVar3 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x17d,
                              ASSERT_TYPE_ASSERT,"(coverWall)","%s");
         }
-        BG_CoverWall_SetGridPos(pCVar3->coverGrid,false,param_4,param_5,param_6);
-        BG_CoverWall_SetGridPos(pCVar3->anchorsGrid,false,param_4,param_5,param_6);
+        BG_CoverWall_SetGridPos(pCVar3->coverGrid,false,xPos,yPos,zPos);
+        BG_CoverWall_SetGridPos(pCVar3->anchorsGrid,false,xPos,yPos,zPos);
         pCVar3->removeDisconnectedCoverBlocks = true;
       }
-      if (param_3) {
-        G_CoverWall_DoPropogatedDamage(param_1,param_2,param_4,param_5,param_6);
+      if (propogateDamage) {
+        G_CoverWall_DoPropogatedDamage(hitEnt,damage,xPos,yPos,zPos);
       }
     }
     return;
@@ -931,7 +927,7 @@ G_CoverWall_DamageCoverAtGridPos
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_DebugDrawCoverWall(gentity_s *param_1)
+void __cdecl G_CoverWall_DebugDrawCoverWall(gentity_s *ent)
 
 {
   bool bVar1;
@@ -947,9 +943,9 @@ void __cdecl G_CoverWall_DebugDrawCoverWall(gentity_s *param_1)
   bool bVar11;
   int iVar12;
   CoverWall_t *pCVar13;
-  int iVar14;
-  vec4_t *pvVar15;
-  float fVar16;
+  int gridXCoord;
+  vec4_t *color;
+  float sagAmount;
   undefined1 auStackY_108 [32];
   vec3_t local_a0;
   vec3_t local_90;
@@ -966,7 +962,7 @@ void __cdecl G_CoverWall_DebugDrawCoverWall(gentity_s *param_1)
   
   pdVar6 = DVARBOOL_g_coverWall_drawCover;
   local_40 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x1ad,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
@@ -1012,14 +1008,14 @@ void __cdecl G_CoverWall_DebugDrawCoverWall(gentity_s *param_1)
   bVar5 = (pdVar6->current).enabled;
   if ((((bVar1 != false) || (bVar2 != false)) || (bVar3 != false)) ||
      ((bVar4 != false || (bVar5 != false)))) {
-    fVar16 = BG_CoverWall_CalcSagAnimWeight((param_1->s).time2,level.time);
-    pCVar13 = G_CoverWall_GetCoverData(param_1);
-    local_68.v[0] = (param_1->r).currentOrigin.v[0];
-    local_a0.v[0] = (param_1->r).currentAngles.v[0];
-    local_68.v[1] = (param_1->r).currentOrigin.v[1];
-    local_68.v[2] = (param_1->r).currentOrigin.v[2];
-    local_a0.v[1] = (param_1->r).currentAngles.v[1];
-    local_a0.v[2] = (param_1->r).currentAngles.v[2];
+    sagAmount = BG_CoverWall_CalcSagAnimWeight((ent->s).time2,level.time);
+    pCVar13 = G_CoverWall_GetCoverData(ent);
+    local_68.v[0] = (ent->r).currentOrigin.v[0];
+    local_a0.v[0] = (ent->r).currentAngles.v[0];
+    local_68.v[1] = (ent->r).currentOrigin.v[1];
+    local_68.v[2] = (ent->r).currentOrigin.v[2];
+    local_a0.v[1] = (ent->r).currentAngles.v[1];
+    local_a0.v[2] = (ent->r).currentAngles.v[2];
     iVar12 = BG_CoverWall_GetGridSize();
     local_74 = (float)iVar12 * 0.5 - 1.0;
     local_4c = (float)iVar12 * 0.5 - 2.0;
@@ -1035,22 +1031,22 @@ void __cdecl G_CoverWall_DebugDrawCoverWall(gentity_s *param_1)
     local_48 = local_4c;
     local_44 = local_4c;
     do {
-      iVar14 = -6;
+      gridXCoord = -6;
       do {
-        BG_CoverWall_GridPosToWorldPos(&local_68,&local_a0,iVar14,0,iVar12,fVar16,&local_90);
-        bVar8 = BG_CoverWall_GetGridPos(pCVar13->coverGrid,iVar14,0,iVar12);
-        bVar9 = BG_CoverWall_GetGridPos(pCVar13->testGrid,iVar14,0,iVar12);
-        bVar10 = BG_CoverWall_GetGridPos(pCVar13->anchorsGrid,iVar14,0,iVar12);
-        bVar11 = BG_CoverWall_GetGridPos(pCVar13->shapeGrid,iVar14,0,iVar12);
+        BG_CoverWall_GridPosToWorldPos(&local_68,&local_a0,gridXCoord,0,iVar12,sagAmount,&local_90);
+        bVar8 = BG_CoverWall_GetGridPos(pCVar13->coverGrid,gridXCoord,0,iVar12);
+        bVar9 = BG_CoverWall_GetGridPos(pCVar13->testGrid,gridXCoord,0,iVar12);
+        bVar10 = BG_CoverWall_GetGridPos(pCVar13->anchorsGrid,gridXCoord,0,iVar12);
+        bVar11 = BG_CoverWall_GetGridPos(pCVar13->shapeGrid,gridXCoord,0,iVar12);
         if (bVar8) {
           if ((bVar1 != false) || (bVar2 != false)) {
-            pvVar15 = &colorGreen;
+            color = &colorGreen;
 LAB_140cc732d:
-            G_DebugBox(&local_90,(Bounds *)&local_80._s_1,local_a0.v[1],pvVar15,0,0);
+            G_DebugBox(&local_90,(Bounds *)&local_80._s_1,local_a0.v[1],color,0,0);
           }
         }
         else if (bVar2 != false) {
-          pvVar15 = &colorRedTrans;
+          color = &colorRedTrans;
           goto LAB_140cc732d;
         }
         if ((bVar3 != false) && (bVar9)) {
@@ -1062,8 +1058,8 @@ LAB_140cc732d:
         if ((bVar5 != false) && (bVar11)) {
           G_DebugBox(&local_90,(Bounds *)&local_80._s_1,local_a0.v[1],&colorBlue,0,0);
         }
-        iVar14 = iVar14 + 1;
-      } while (iVar14 < 7);
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
       iVar12 = iVar12 + 1;
     } while (iVar12 < 10);
   }
@@ -1104,7 +1100,7 @@ LAB_140cc732d:
 
 void __cdecl
 G_CoverWall_DebugDrawGridPos
-          (gentity_s *param_1,vec4_t *param_2,int param_3,int param_4,int param_5,int param_6)
+          (gentity_s *ent,vec4_t *color,int drawDuration_fms,int xPos,int yPos,int zPos)
 
 {
   int iVar1;
@@ -1119,18 +1115,18 @@ G_CoverWall_DebugDrawGridPos
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x1f7,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  local_68.v[0] = (param_1->r).currentOrigin.v[0];
-  local_68.v[1] = (param_1->r).currentOrigin.v[1];
-  local_68.v[2] = (param_1->r).currentOrigin.v[2];
-  local_78.v[0] = (param_1->r).currentAngles.v[0];
-  local_78.v[1] = (param_1->r).currentAngles.v[1];
-  local_78.v[2] = (param_1->r).currentAngles.v[2];
-  BG_CoverWall_CalcSagAnimWeight((param_1->s).time2,level.time);
+  local_68.v[0] = (ent->r).currentOrigin.v[0];
+  local_68.v[1] = (ent->r).currentOrigin.v[1];
+  local_68.v[2] = (ent->r).currentOrigin.v[2];
+  local_78.v[0] = (ent->r).currentAngles.v[0];
+  local_78.v[1] = (ent->r).currentAngles.v[1];
+  local_78.v[2] = (ent->r).currentAngles.v[2];
+  BG_CoverWall_CalcSagAnimWeight((ent->s).time2,level.time);
   iVar1 = BG_CoverWall_GetGridSize();
   local_4c = (float)iVar1 * 0.5;
   local_58.v[0] = 0.0;
@@ -1138,8 +1134,8 @@ G_CoverWall_DebugDrawGridPos
   local_58.v[2] = 0.0;
   local_48 = local_4c;
   local_44 = local_4c;
-  BG_CoverWall_GridPosToWorldPos(&local_68,&local_78,param_4,param_5,param_6,0.0,&local_40);
-  G_DebugBox(&local_40,(Bounds *)&local_58._s_1,local_78.v[1],param_2,1,param_3);
+  BG_CoverWall_GridPosToWorldPos(&local_68,&local_78,xPos,yPos,zPos,0.0,&local_40);
+  G_DebugBox(&local_40,(Bounds *)&local_58._s_1,local_78.v[1],color,1,drawDuration_fms);
   return;
 }
 
@@ -1162,19 +1158,19 @@ G_CoverWall_DebugDrawGridPos
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_ValidateData(gentity_s *param_1)
+void __cdecl G_CoverWall_ValidateData(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   CoverWall_t *pCVar3;
+  int gridXCoord;
   int iVar4;
-  int iVar5;
   int local_res8 [2];
   int local_res10 [2];
   
   pdVar1 = DVARBOOL_g_coverWall_debugPrint;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
@@ -1186,61 +1182,61 @@ void __cdecl G_CoverWall_ValidateData(gentity_s *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_coverWall_debugPrint);
   if ((pdVar1->current).enabled != false) {
-    if (param_1 == (gentity_s *)0x0) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x20c,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    iVar5 = -4;
+    iVar4 = -4;
     do {
-      iVar4 = -6;
+      gridXCoord = -6;
       do {
-        BG_CoverWall_GridPosToDataArrayIndex(iVar4,0,iVar5);
+        BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,0,iVar4);
         Com_Printf(0x10,"DataArrayIndex for block at location ( %d, %d, %d ) is %d\n");
-        iVar4 = iVar4 + 1;
-      } while (iVar4 < 7);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 10);
-    if (param_1 == (gentity_s *)0x0) {
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < 10);
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x21e,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    pCVar3 = G_CoverWall_GetCoverData(param_1);
+    pCVar3 = G_CoverWall_GetCoverData(ent);
     if (pCVar3 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x221,
                          ASSERT_TYPE_ASSERT,"(coverWall)","%s");
     }
-    iVar5 = -6;
+    iVar4 = -6;
     do {
-      bVar2 = BG_CoverWall_GetColumnHeight(pCVar3->coverGrid,iVar5,0,local_res8);
+      bVar2 = BG_CoverWall_GetColumnHeight(pCVar3->coverGrid,iVar4,0,local_res8);
       if (bVar2) {
         Com_Printf(0x10,"Column at x:%d, y:%d has height %d.\n");
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 7);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < 7);
     local_res10[0] = 0;
     local_res8[0] = 0;
-    if (param_1 == (gentity_s *)0x0) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x236,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    pCVar3 = G_CoverWall_GetCoverData(param_1);
+    pCVar3 = G_CoverWall_GetCoverData(ent);
     if (pCVar3 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x239,
                          ASSERT_TYPE_ASSERT,"(coverWall)","%s");
     }
-    iVar5 = -4;
+    iVar4 = -4;
     do {
-      bVar2 = BG_CoverWall_GetRowMinMax(pCVar3->coverGrid,0,iVar5,local_res10,local_res8);
+      bVar2 = BG_CoverWall_GetRowMinMax(pCVar3->coverGrid,0,iVar4,local_res10,local_res8);
       if (bVar2) {
         Com_Printf(0x10,"Row at y:%d, z:%d has xMin %d and xMax %d.\n");
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 10);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < 10);
     Com_Printf(0x10,"Cover Wall Dims are (width)x:%d, (depth)y:%d, (height)z:%d\n");
     Com_Printf(0x10,"X_Range (width ) is [%d, %d]\n");
     Com_Printf(0x10,"Y_Range (depth ) is [%d, %d]\n");
@@ -1252,13 +1248,13 @@ void __cdecl G_CoverWall_ValidateData(gentity_s *param_1)
 
 // 140CCBC40  compareCoverBlocks  (game/g_coverwall.cpp:642)
 
-int __cdecl compareCoverBlocks(void *param_1,void *param_2)
+int __cdecl compareCoverBlocks(void *c1,void *c2)
 
 {
-  if (*(float *)param_1 < *(float *)param_2) {
+  if (*(float *)c1 < *(float *)c2) {
     return -1;
   }
-  return (int)(*(float *)param_2 < *(float *)param_1);
+  return (int)(*(float *)c2 < *(float *)c1);
 }
 
 
@@ -1284,26 +1280,26 @@ int __cdecl compareCoverBlocks(void *param_1,void *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_CoverWall_Damage(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,vec3_t *param_4,
-                  vec3_t *param_5,int param_6,int param_7,int param_8,Weapon *param_9,bool param_10,
-                  int param_11)
+G_CoverWall_Damage(gentity_s *targ,gentity_s *inflictor,gentity_s *attacker,vec3_t *dir,
+                  vec3_t *point,int damage,int dFlags,int mod,Weapon *weapon,bool isAlternate,
+                  int timeOffset)
 
 {
   dvar_t *pdVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  uint uVar4;
+  gentity_s *hitEnt;
+  bool bVar2;
+  uint uVar3;
+  int damage_00;
+  CoverWall_t *pCVar4;
   int iVar5;
-  CoverWall_t *pCVar6;
+  short *psVar6;
   int iVar7;
-  short *psVar8;
-  int iVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  float fVar14;
-  float fVar15;
+  ulonglong uVar8;
+  uint yPos;
+  ulonglong uVar9;
+  uint zPos;
+  float fVar10;
+  float sagAmount;
   undefined1 auStackY_6e8 [32];
   uint local_698 [2];
   gentity_s *local_690;
@@ -1316,24 +1312,24 @@ G_CoverWall_Damage(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,vec3
   ulonglong local_58;
   
   pdVar1 = DCONST_DVARMPSPFLT_g_coverWall_splashDamageScalar;
-  if ((param_1 != (gentity_s *)0x0) &&
-     (local_58 = __security_cookie ^ (ulonglong)auStackY_6e8, (param_1->s).eType == ET_COVERWALL)) {
-    local_690 = param_1;
-    if ((param_7 & 1U) == 0) {
-      iVar9 = (param_1->c).item[0].clipAmmoCount[0];
-      if (iVar9 != -1) {
-        (param_1->c).item[0].clipAmmoCount[0] = -1;
+  if ((targ != (gentity_s *)0x0) &&
+     (local_58 = __security_cookie ^ (ulonglong)auStackY_6e8, (targ->s).eType == ET_COVERWALL)) {
+    local_690 = targ;
+    if ((dFlags & 1U) == 0) {
+      iVar7 = (targ->c).item[0].clipAmmoCount[0];
+      if (iVar7 != -1) {
+        (targ->c).item[0].clipAmmoCount[0] = -1;
         BG_CoverWall_DataArrayIndexToGridPos
-                  (iVar9,(int *)&local_688,(int *)&local_690,(int *)local_698);
-        bVar3 = Dvar_GetBool_Internal_DebugName
+                  (iVar7,(int *)&local_688,(int *)&local_690,(int *)local_698);
+        bVar2 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_g_coverWall_drawDamage,"g_coverWall_drawDamage");
-        if (bVar3) {
+        if (bVar2) {
           G_CoverWall_DebugDrawGridPos
-                    (param_1,&colorRed,10,(uint)local_688,(uint)local_690,local_698[0]);
+                    (targ,&colorRed,10,(uint)local_688,(uint)local_690,local_698[0]);
         }
-        fVar14 = BG_Coverwall_WeaponDamageScalar(param_9,param_10);
+        fVar10 = BG_Coverwall_WeaponDamageScalar(weapon,isAlternate);
         G_CoverWall_DamageCoverAtGridPos
-                  (param_1,(int)(fVar14 * (float)param_6),true,(uint)local_688,(uint)local_690,
+                  (targ,(int)(fVar10 * (float)damage),true,(uint)local_688,(uint)local_690,
                    local_698[0]);
       }
     }
@@ -1345,88 +1341,88 @@ G_CoverWall_Damage(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,vec3
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_splashDamageScalar);
-      fVar14 = (float)(pdVar1->current).integer;
-      pCVar6 = G_CoverWall_GetCoverData(param_1);
-      if (pCVar6 == (CoverWall_t *)0x0) {
+      fVar10 = (float)(pdVar1->current).integer;
+      pCVar4 = G_CoverWall_GetCoverData(targ);
+      if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x299,
                            ASSERT_TYPE_ASSERT,"(coverWall)","%s");
       }
-      local_678 = pCVar6->coverGrid;
-      uVar4 = BG_CoverWall_NumFilledGridPositions(local_678);
-      if (0x7f < uVar4) {
+      local_678 = pCVar4->coverGrid;
+      uVar3 = BG_CoverWall_NumFilledGridPositions(local_678);
+      if (0x7f < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x29f,
                            ASSERT_TYPE_ASSERT,"",
                            "Coverwall sort buffer of size %d is not big enough to hold %d elements, increase buffer size\n"
                           );
       }
-      iVar9 = -4;
-      uVar10 = 0;
+      iVar7 = -4;
+      uVar8 = 0;
       local_680 = 0;
       local_688 = -4;
-      fVar15 = 0.0;
-      uVar12 = uVar10;
+      sagAmount = 0.0;
+      uVar9 = uVar8;
       do {
-        iVar7 = -6;
-        psVar8 = local_654 + uVar12 * 6;
+        iVar5 = -6;
+        psVar6 = local_654 + uVar9 * 6;
         do {
-          bVar3 = BG_CoverWall_GetGridPos(local_678,iVar7,0,iVar9);
-          if (bVar3) {
+          bVar2 = BG_CoverWall_GetGridPos(local_678,iVar5,0,iVar7);
+          if (bVar2) {
             BG_CoverWall_GridPosToWorldPos
-                      (&(param_1->r).currentOrigin,&(param_1->r).currentAngles,iVar7,0,iVar9,fVar15,
+                      (&(targ->r).currentOrigin,&(targ->r).currentAngles,iVar5,0,iVar7,sagAmount,
                        local_670);
-            if (param_5 == (vec3_t *)0x0) {
+            if (point == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x2ae
                                  ,ASSERT_TYPE_ASSERT,"(point)","%s");
             }
-            *(float *)(psVar8 + -2) =
-                 ((float)local_670[0]._4_4_ - param_5->v[1]) *
-                 ((float)local_670[0]._4_4_ - param_5->v[1]) +
-                 ((float)local_670[0]._0_4_ - param_5->v[0]) *
-                 ((float)local_670[0]._0_4_ - param_5->v[0]) +
-                 ((float)local_670[0]._8_4_ - param_5->v[2]) *
-                 ((float)local_670[0]._8_4_ - param_5->v[2]);
+            *(float *)(psVar6 + -2) =
+                 ((float)local_670[0]._4_4_ - point->v[1]) *
+                 ((float)local_670[0]._4_4_ - point->v[1]) +
+                 ((float)local_670[0]._0_4_ - point->v[0]) *
+                 ((float)local_670[0]._0_4_ - point->v[0]) +
+                 ((float)local_670[0]._8_4_ - point->v[2]) *
+                 ((float)local_670[0]._8_4_ - point->v[2]);
+            if (0xffff < iVar5 + 0x8000U) {
+                    /* WARNING: Subroutine does not return */
+              CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
+                                 ASSERT_TYPE_ASSERT,"",
+                                 "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
+            }
+            *psVar6 = (short)iVar5;
+            psVar6[1] = 0;
             if (0xffff < iVar7 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            *psVar8 = (short)iVar7;
-            psVar8[1] = 0;
-            if (0xffff < iVar9 + 0x8000U) {
-                    /* WARNING: Subroutine does not return */
-              CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
-                                 ASSERT_TYPE_ASSERT,"",
-                                 "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
-            }
-            uVar10 = (ulonglong)((int)uVar10 + 1);
-            psVar8[2] = (short)iVar9;
-            uVar12 = uVar12 + 1;
-            psVar8 = psVar8 + 6;
+            uVar8 = (ulonglong)((int)uVar8 + 1);
+            psVar6[2] = (short)iVar7;
+            uVar9 = uVar9 + 1;
+            psVar6 = psVar6 + 6;
           }
-          iVar7 = iVar7 + 1;
-        } while (iVar7 < 7);
+          iVar5 = iVar5 + 1;
+        } while (iVar5 < 7);
         local_688 = local_688 + 1;
-        iVar9 = iVar9 + 1;
-        uVar4 = (uint)uVar10;
-        local_698[0] = uVar4;
-      } while (iVar9 < 10);
-      qsort(local_658,(longlong)(int)uVar4,0xc,compareCoverBlocks);
-      iVar9 = (int)((float)param_6 * fVar14);
-      if (0 < (int)uVar4) {
-        psVar8 = local_654 + 1;
+        iVar7 = iVar7 + 1;
+        uVar3 = (uint)uVar8;
+        local_698[0] = uVar3;
+      } while (iVar7 < 10);
+      qsort(local_658,(longlong)(int)uVar3,0xc,compareCoverBlocks);
+      iVar7 = (int)((float)damage * fVar10);
+      if (0 < (int)uVar3) {
+        psVar6 = local_654 + 1;
         do {
-          uVar4 = (uint)psVar8[-1];
-          uVar11 = (uint)*psVar8;
-          uVar13 = (uint)psVar8[1];
-          iVar5 = G_CoverWall_GetHealthForGridPos(param_1,uVar4,uVar11,uVar13);
+          uVar3 = (uint)psVar6[-1];
+          yPos = (uint)*psVar6;
+          zPos = (uint)psVar6[1];
+          damage_00 = G_CoverWall_GetHealthForGridPos(targ,uVar3,yPos,zPos);
           pdVar1 = DVARBOOL_g_coverWall_drawDamage;
-          iVar7 = iVar9;
-          if (iVar5 <= iVar9) {
-            iVar7 = iVar5;
+          iVar5 = iVar7;
+          if (damage_00 <= iVar7) {
+            iVar5 = damage_00;
           }
           if (DVARBOOL_g_coverWall_drawDamage == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1435,18 +1431,18 @@ G_CoverWall_Damage(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,vec3
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_g_coverWall_drawDamage);
-          pgVar2 = local_690;
+          hitEnt = local_690;
           if ((pdVar1->current).enabled != false) {
-            G_CoverWall_DebugDrawGridPos(local_690,&colorOrange,0x28,uVar4,uVar11,uVar13);
+            G_CoverWall_DebugDrawGridPos(local_690,&colorOrange,0x28,uVar3,yPos,zPos);
           }
-          G_CoverWall_DamageCoverAtGridPos(pgVar2,iVar5,false,uVar4,uVar11,uVar13);
-          iVar9 = iVar9 - iVar7;
-          if (iVar9 < 1) {
+          G_CoverWall_DamageCoverAtGridPos(hitEnt,damage_00,false,uVar3,yPos,zPos);
+          iVar7 = iVar7 - iVar5;
+          if (iVar7 < 1) {
             return;
           }
-          psVar8 = psVar8 + 6;
+          psVar6 = psVar6 + 6;
           local_680 = local_680 + 1;
-          param_1 = local_690;
+          targ = local_690;
         } while (local_680 < (int)local_698[0]);
       }
     }
@@ -1472,25 +1468,25 @@ G_CoverWall_Damage(gentity_s *param_1,gentity_s *param_2,gentity_s *param_3,vec3
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_CoverWall_DamageCheckHit(BulletTraceResults *param_1,int param_2)
+bool __cdecl G_CoverWall_DamageCheckHit(BulletTraceResults *br,int damage)
 
 {
   gentity_s *pgVar1;
   
-  if (param_1 == (BulletTraceResults *)0x0) {
+  if (br == (BulletTraceResults *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x302,
                        ASSERT_TYPE_ASSERT,"(br)","%s");
   }
-  pgVar1 = param_1->hitEnt;
+  pgVar1 = br->hitEnt;
   if ((pgVar1 != (gentity_s *)0x0) && ((pgVar1->s).eType == ET_COVERWALL)) {
-    if ((param_1->trace).hitSubType != TRACE_HITSUBTYPE_COVERWALL) {
+    if ((br->trace).hitSubType != TRACE_HITSUBTYPE_COVERWALL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x308,
                          ASSERT_TYPE_ASSERT,"(br->trace.hitSubType == TRACE_HITSUBTYPE_COVERWALL)",
                          "%s");
     }
-    *(uint *)((longlong)&pgVar1->c + 4) = (uint)(ushort)(param_1->trace).subTypeData;
+    *(uint *)((longlong)&pgVar1->c + 4) = (uint)(ushort)(br->trace).subTypeData;
     return true;
   }
   return false;
@@ -1524,18 +1520,17 @@ bool __cdecl G_CoverWall_DamageCheckHit(BulletTraceResults *param_1,int param_2)
 
 bool __cdecl
 G_CoverWall_TraceBetweenGridPositions
-          (gentity_s *param_1,int param_2,int param_3,int param_4,int param_5,int param_6,
-          int param_7)
+          (gentity_s *ent,int fromX,int fromY,int fromZ,int toX,int toY,int toZ)
 
 {
   short sVar1;
   dvar_t *pdVar2;
-  scr_string_t sVar3;
+  scr_string_t stringValue;
+  bool bVar3;
+  gentity_s *ent_00;
+  vec4_t *color;
   bool bVar4;
-  gentity_s *pgVar5;
-  vec4_t *pvVar6;
-  bool bVar7;
-  float fVar8;
+  float sagAmount;
   undefined1 auStackY_168 [32];
   trace_t local_108;
   vec3_t local_a8;
@@ -1545,50 +1540,50 @@ G_CoverWall_TraceBetweenGridPositions
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->s).eType != ET_COVERWALL) {
+  if ((ent->s).eType != ET_COVERWALL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_COVERWALL)","%s");
   }
-  local_78.v[0] = (param_1->r).currentOrigin.v[0];
-  local_78.v[1] = (param_1->r).currentOrigin.v[1];
-  fVar8 = 1.0;
-  sVar1 = (param_1->s).number;
-  local_78.v[2] = (param_1->r).currentOrigin.v[2];
-  local_88.v[0] = (param_1->r).currentAngles.v[0];
-  local_88.v[1] = (param_1->r).currentAngles.v[1];
-  local_88.v[2] = (param_1->r).currentAngles.v[2];
-  BG_CoverWall_GridPosToWorldPos(&local_78,&local_88,param_2,param_3,param_4,1.0,&local_98);
-  BG_CoverWall_GridPosToWorldPos(&local_78,&local_88,param_5,param_6,param_7,fVar8,&local_a8);
+  local_78.v[0] = (ent->r).currentOrigin.v[0];
+  local_78.v[1] = (ent->r).currentOrigin.v[1];
+  sagAmount = 1.0;
+  sVar1 = (ent->s).number;
+  local_78.v[2] = (ent->r).currentOrigin.v[2];
+  local_88.v[0] = (ent->r).currentAngles.v[0];
+  local_88.v[1] = (ent->r).currentAngles.v[1];
+  local_88.v[2] = (ent->r).currentAngles.v[2];
+  BG_CoverWall_GridPosToWorldPos(&local_78,&local_88,fromX,fromY,fromZ,1.0,&local_98);
+  BG_CoverWall_GridPosToWorldPos(&local_78,&local_88,toX,toY,toZ,sagAmount,&local_a8);
   local_a8.v[0] = local_a8.v[0] + (local_a8.v[0] - local_98.v[0]) * 0.5;
   local_a8.v[1] = local_a8.v[1] + (local_a8.v[1] - local_98.v[1]) * 0.5;
   local_a8.v[2] = local_a8.v[2] + (local_a8.v[2] - local_98.v[2]) * 0.5;
   PhysicsQuery_LegacyTrace
             (PHYSICS_WORLD_ID_FIRST,&local_108,&local_98,&local_a8,&bounds_origin,(int)sVar1,0,
              0x2814101,0,(uchar *)0x0,All);
-  sVar3 = scr_const.coverwall_expand_hit_actor;
-  bVar7 = 0.66667 <= local_108.fraction;
+  stringValue = scr_const.coverwall_expand_hit_actor;
+  bVar4 = 0.66667 <= local_108.fraction;
   if (local_108.hitType == TRACE_HITTYPE_ENTITY) {
-    pgVar5 = g_entities + local_108.hitId;
-    if (pgVar5 == (gentity_s *)0x0) {
+    ent_00 = g_entities + local_108.hitId;
+    if (ent_00 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x788,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    bVar7 = ((pgVar5->s).eType - ET_ACTOR & 0xfffd) != 0;
-    if (!bVar7) {
-      GScr_AddEntity(pgVar5);
-      GScr_Notify(param_1,sVar3,1);
+    bVar4 = ((ent_00->s).eType - ET_ACTOR & 0xfffd) != 0;
+    if (!bVar4) {
+      GScr_AddEntity(ent_00);
+      GScr_Notify(ent,stringValue,1);
     }
-    bVar4 = BG_CoverWall_IsCoverWall(&pgVar5->s);
-    bVar7 = bVar4 || bVar7 && 0.66667 <= local_108.fraction;
-    if (((pgVar5->s).eType - ET_PLAYER & 0xffef) == 0) {
-      bVar7 = false;
+    bVar3 = BG_CoverWall_IsCoverWall(&ent_00->s);
+    bVar4 = bVar3 || bVar4 && 0.66667 <= local_108.fraction;
+    if (((ent_00->s).eType - ET_PLAYER & 0xffef) == 0) {
+      bVar4 = false;
     }
   }
   pdVar2 = DVARBOOL_g_coverWall_drawTraces;
@@ -1600,13 +1595,13 @@ G_CoverWall_TraceBetweenGridPositions
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_coverWall_drawTraces);
   if ((pdVar2->current).enabled != false) {
-    pvVar6 = &colorRed;
-    if (bVar7 != false) {
-      pvVar6 = &colorGreen;
+    color = &colorRed;
+    if (bVar4 != false) {
+      color = &colorGreen;
     }
-    G_DebugLineWithDuration(&local_98,&local_a8,pvVar6,0,0x3c);
+    G_DebugLineWithDuration(&local_98,&local_a8,color,0,0x3c);
   }
-  return bVar7;
+  return bVar4;
 }
 
 
@@ -1627,24 +1622,24 @@ G_CoverWall_TraceBetweenGridPositions
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_InitCoverAtGridPos(gentity_s *param_1,int param_2,int param_3,int param_4)
+void __cdecl G_CoverWall_InitCoverAtGridPos(gentity_s *ent,int xPos,int yPos,int zPos)
 
 {
   CoverWall_t *pCVar1;
   CoverWall_t *pCVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x362,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar1 = G_CoverWall_GetCoverData(param_1);
+  pCVar1 = G_CoverWall_GetCoverData(ent);
   if (pCVar1 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x365,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
-  pCVar2 = G_CoverWall_GetCoverData(param_1);
+  pCVar2 = G_CoverWall_GetCoverData(ent);
   if (pCVar2 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x357,
@@ -1652,9 +1647,9 @@ void __cdecl G_CoverWall_InitCoverAtGridPos(gentity_s *param_1,int param_2,int p
   }
   if (pCVar2->numCoverBlocksInitialized < 0x7f) {
     pCVar1->numCoverBlocksInitialized = pCVar1->numCoverBlocksInitialized + 1;
-    BG_CoverWall_SetGridPos(pCVar1->coverGrid,true,param_2,param_3,param_4);
-    G_CoverWall_SetHealthForGridPos(param_1,pCVar1->maxHealthPerCoverBlock,param_2,param_3,param_4);
-    BG_CoverWall_SetGridPos(pCVar1->shapeGrid,true,param_2,param_3,param_4);
+    BG_CoverWall_SetGridPos(pCVar1->coverGrid,true,xPos,yPos,zPos);
+    G_CoverWall_SetHealthForGridPos(ent,pCVar1->maxHealthPerCoverBlock,xPos,yPos,zPos);
+    BG_CoverWall_SetGridPos(pCVar1->shapeGrid,true,xPos,yPos,zPos);
   }
   return;
 }
@@ -1677,25 +1672,25 @@ void __cdecl G_CoverWall_InitCoverAtGridPos(gentity_s *param_1,int param_2,int p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_ClearCoverAtGridPos(gentity_s *param_1,int param_2,int param_3,int param_4)
+void __cdecl G_CoverWall_ClearCoverAtGridPos(gentity_s *ent,int xPos,int yPos,int zPos)
 
 {
   CoverWall_t *pCVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x374,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar1 = G_CoverWall_GetCoverData(param_1);
+  pCVar1 = G_CoverWall_GetCoverData(ent);
   if (pCVar1 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x377,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
-  BG_CoverWall_SetGridPos(pCVar1->coverGrid,false,param_2,param_3,param_4);
-  BG_CoverWall_SetGridPos(pCVar1->anchorsGrid,false,param_2,param_3,param_4);
-  G_CoverWall_SetHealthForGridPos(param_1,0,param_2,param_3,param_4);
+  BG_CoverWall_SetGridPos(pCVar1->coverGrid,false,xPos,yPos,zPos);
+  BG_CoverWall_SetGridPos(pCVar1->anchorsGrid,false,xPos,yPos,zPos);
+  G_CoverWall_SetHealthForGridPos(ent,0,xPos,yPos,zPos);
   return;
 }
 
@@ -1719,16 +1714,16 @@ void __cdecl G_CoverWall_ClearCoverAtGridPos(gentity_s *param_1,int param_2,int 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_RemoveDisconnectedCoverBlocks(gentity_s *param_1)
+void __cdecl G_CoverWall_RemoveDisconnectedCoverBlocks(gentity_s *ent)
 
 {
-  uint *puVar1;
-  bool bVar2;
-  CoverWall_t *pCVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
+  uint *grid;
+  bool bVar1;
+  CoverWall_t *pCVar2;
+  int gridXCoord;
+  int iVar3;
+  int gridZCoord;
+  int gridZCoord_00;
   undefined1 auStackY_78 [32];
   undefined8 local_48;
   undefined8 uStack_40;
@@ -1737,55 +1732,56 @@ void __cdecl G_CoverWall_RemoveDisconnectedCoverBlocks(gentity_s *param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x386,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar3 = G_CoverWall_GetCoverData(param_1);
-  if (pCVar3 != (CoverWall_t *)0x0) {
-    local_48 = *(undefined8 *)pCVar3->anchorsGrid;
-    uStack_40 = *(undefined8 *)(pCVar3->anchorsGrid + 2);
-    local_38 = *(undefined8 *)(pCVar3->anchorsGrid + 4);
-    local_30 = pCVar3->anchorsGrid[6];
-    puVar1 = pCVar3->coverGrid;
-    iVar7 = -4;
+  pCVar2 = G_CoverWall_GetCoverData(ent);
+  if (pCVar2 != (CoverWall_t *)0x0) {
+    local_48 = *(undefined8 *)pCVar2->anchorsGrid;
+    uStack_40 = *(undefined8 *)(pCVar2->anchorsGrid + 2);
+    local_38 = *(undefined8 *)(pCVar2->anchorsGrid + 4);
+    local_30 = pCVar2->anchorsGrid[6];
+    grid = pCVar2->coverGrid;
+    gridZCoord_00 = -4;
     do {
-      iVar5 = 0;
-      iVar6 = -4;
+      iVar3 = 0;
+      gridZCoord = -4;
       do {
-        iVar4 = -6;
+        gridXCoord = -6;
         do {
-          bVar2 = BG_CoverWall_GetGridPos(puVar1,iVar4,0,iVar6);
-          if (((bVar2) && (bVar2 = BG_CoverWall_GetGridPos((uint *)&local_48,iVar4,0,iVar6), !bVar2)
-              ) && (bVar2 = BG_CoverWall_IsAnyNeighborSet((uint *)&local_48,iVar4,0,iVar6), bVar2))
-          {
-            BG_CoverWall_SetGridPos((uint *)&local_48,true,iVar4,0,iVar6);
-            iVar5 = iVar5 + 1;
+          bVar1 = BG_CoverWall_GetGridPos(grid,gridXCoord,0,gridZCoord);
+          if (((bVar1) &&
+              (bVar1 = BG_CoverWall_GetGridPos((uint *)&local_48,gridXCoord,0,gridZCoord), !bVar1))
+             && (bVar1 = BG_CoverWall_IsAnyNeighborSet((uint *)&local_48,gridXCoord,0,gridZCoord),
+                bVar1)) {
+            BG_CoverWall_SetGridPos((uint *)&local_48,true,gridXCoord,0,gridZCoord);
+            iVar3 = iVar3 + 1;
           }
-          iVar4 = iVar4 + 1;
-        } while (iVar4 < 7);
-        iVar6 = iVar6 + 1;
-      } while (iVar6 < 10);
-    } while (iVar5 != 0);
+          gridXCoord = gridXCoord + 1;
+        } while (gridXCoord < 7);
+        gridZCoord = gridZCoord + 1;
+      } while (gridZCoord < 10);
+    } while (iVar3 != 0);
     do {
-      iVar5 = -6;
+      iVar3 = -6;
       do {
-        bVar2 = BG_CoverWall_GetGridPos((uint *)&local_48,iVar5,0,iVar7);
-        if ((bVar2) && (bVar2 = BG_CoverWall_GetGridPos(puVar1,iVar5,0,iVar7), !bVar2)) {
+        bVar1 = BG_CoverWall_GetGridPos((uint *)&local_48,iVar3,0,gridZCoord_00);
+        if ((bVar1) && (bVar1 = BG_CoverWall_GetGridPos(grid,iVar3,0,gridZCoord_00), !bVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x3ab,
                              ASSERT_TYPE_ASSERT,"(BG_CoverWall_GetGridPos( coverGrid, x, y, z ))",
                              "%s");
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 7);
-      iVar7 = iVar7 + 1;
-      if (9 < iVar7) {
-        *(undefined8 *)puVar1 = local_48;
-        *(undefined8 *)(pCVar3->coverGrid + 2) = uStack_40;
-        *(undefined8 *)(pCVar3->coverGrid + 4) = local_38;
-        pCVar3->coverGrid[6] = local_30;
+        iVar3 = iVar3 + 1;
+      } while (iVar3 < 7);
+      gridZCoord_00 = gridZCoord_00 + 1;
+      if (9 < gridZCoord_00) {
+        *(undefined8 *)grid = local_48;
+        *(undefined8 *)(pCVar2->coverGrid + 2) = uStack_40;
+        *(undefined8 *)(pCVar2->coverGrid + 4) = local_38;
+        pCVar2->coverGrid[6] = local_30;
         return;
       }
     } while( true );
@@ -1813,69 +1809,83 @@ void __cdecl G_CoverWall_RemoveDisconnectedCoverBlocks(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_SetAnchors(gentity_s *param_1)
+void __cdecl G_CoverWall_SetAnchors(gentity_s *ent)
 
 {
   bool bVar1;
   CoverWall_t *pCVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
+  int gridXCoord;
+  int gridYCoord;
+  int gridZCoord;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar2 = G_CoverWall_GetCoverData(param_1);
+  pCVar2 = G_CoverWall_GetCoverData(ent);
   if (pCVar2 != (CoverWall_t *)0x0) {
     pCVar2->anchorsGrid[0] = 0;
     pCVar2->anchorsGrid[1] = 0;
-    iVar4 = 0;
+    gridYCoord = 0;
     pCVar2->anchorsGrid[2] = 0;
     pCVar2->anchorsGrid[3] = 0;
     pCVar2->anchorsGrid[4] = 0;
     pCVar2->anchorsGrid[5] = 0;
     pCVar2->anchorsGrid[6] = 0;
     do {
-      iVar5 = -4;
+      gridZCoord = -4;
       do {
-        iVar3 = -6;
+        gridXCoord = -6;
         do {
-          bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3,iVar4,iVar5);
+          bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,gridXCoord,gridYCoord,gridZCoord);
           if ((bVar1) &&
-             (((((-6 < iVar3 &&
-                 (bVar1 = BG_CoverWall_GetGridPos(pCVar2->testGrid,iVar3 + -1,iVar4,iVar5), bVar1))
-                && (bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3 + -1,iVar4,iVar5),
+             (((((-6 < gridXCoord &&
+                 (bVar1 = BG_CoverWall_GetGridPos
+                                    (pCVar2->testGrid,gridXCoord + -1,gridYCoord,gridZCoord), bVar1)
+                 ) && (bVar1 = BG_CoverWall_GetGridPos
+                                         (pCVar2->coverGrid,gridXCoord + -1,gridYCoord,gridZCoord),
+                      !bVar1)) ||
+               ((((((gridXCoord < 6 &&
+                    (bVar1 = BG_CoverWall_GetGridPos
+                                       (pCVar2->testGrid,gridXCoord + 1,gridYCoord,gridZCoord),
+                    bVar1)) &&
+                   (bVar1 = BG_CoverWall_GetGridPos
+                                      (pCVar2->coverGrid,gridXCoord + 1,gridYCoord,gridZCoord),
                    !bVar1)) ||
-               ((((((iVar3 < 6 &&
-                    (bVar1 = BG_CoverWall_GetGridPos(pCVar2->testGrid,iVar3 + 1,iVar4,iVar5), bVar1)
-                    ) && (bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3 + 1,iVar4,iVar5),
-                         !bVar1)) ||
-                  (((0 < iVar4 &&
-                    (bVar1 = BG_CoverWall_GetGridPos(pCVar2->testGrid,iVar3,iVar4 + -1,iVar5), bVar1
-                    )) && (bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3,iVar4 + -1,iVar5)
-                          , !bVar1)))) ||
-                 (((iVar4 < 0 &&
-                   (bVar1 = BG_CoverWall_GetGridPos(pCVar2->testGrid,iVar3,iVar4 + 1,iVar5), bVar1))
-                  && (bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3,iVar4 + 1,iVar5),
-                     !bVar1)))) ||
-                (((-4 < iVar5 &&
-                  (bVar1 = BG_CoverWall_GetGridPos(pCVar2->testGrid,iVar3,iVar4,iVar5 + -1), bVar1))
-                 && (bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3,iVar4,iVar5 + -1),
-                    !bVar1)))))) ||
-              (((iVar5 < 9 &&
-                (bVar1 = BG_CoverWall_GetGridPos(pCVar2->testGrid,iVar3,iVar4,iVar5 + 1), bVar1)) &&
-               (bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar3,iVar4,iVar5 + 1), !bVar1))))
-             )) {
-            BG_CoverWall_SetGridPos(pCVar2->anchorsGrid,true,iVar3,iVar4,iVar5);
+                  (((0 < gridYCoord &&
+                    (bVar1 = BG_CoverWall_GetGridPos
+                                       (pCVar2->testGrid,gridXCoord,gridYCoord + -1,gridZCoord),
+                    bVar1)) &&
+                   (bVar1 = BG_CoverWall_GetGridPos
+                                      (pCVar2->coverGrid,gridXCoord,gridYCoord + -1,gridZCoord),
+                   !bVar1)))) ||
+                 (((gridYCoord < 0 &&
+                   (bVar1 = BG_CoverWall_GetGridPos
+                                      (pCVar2->testGrid,gridXCoord,gridYCoord + 1,gridZCoord), bVar1
+                   )) && (bVar1 = BG_CoverWall_GetGridPos
+                                            (pCVar2->coverGrid,gridXCoord,gridYCoord + 1,gridZCoord)
+                         , !bVar1)))) ||
+                (((-4 < gridZCoord &&
+                  (bVar1 = BG_CoverWall_GetGridPos
+                                     (pCVar2->testGrid,gridXCoord,gridYCoord,gridZCoord + -1), bVar1
+                  )) && (bVar1 = BG_CoverWall_GetGridPos
+                                           (pCVar2->coverGrid,gridXCoord,gridYCoord,gridZCoord + -1)
+                        , !bVar1)))))) ||
+              (((gridZCoord < 9 &&
+                (bVar1 = BG_CoverWall_GetGridPos
+                                   (pCVar2->testGrid,gridXCoord,gridYCoord,gridZCoord + 1), bVar1))
+               && (bVar1 = BG_CoverWall_GetGridPos
+                                     (pCVar2->coverGrid,gridXCoord,gridYCoord,gridZCoord + 1),
+                  !bVar1)))))) {
+            BG_CoverWall_SetGridPos(pCVar2->anchorsGrid,true,gridXCoord,gridYCoord,gridZCoord);
           }
-          iVar3 = iVar3 + 1;
-        } while (iVar3 < 7);
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 10);
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 1);
+          gridXCoord = gridXCoord + 1;
+        } while (gridXCoord < 7);
+        gridZCoord = gridZCoord + 1;
+      } while (gridZCoord < 10);
+      gridYCoord = gridYCoord + 1;
+    } while (gridYCoord < 1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1903,18 +1913,18 @@ void __cdecl G_CoverWall_SetAnchors(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_Expand(gentity_s *param_1)
+void __cdecl G_CoverWall_Expand(gentity_s *ent)
 
 {
-  uint *puVar1;
+  uint *grid;
+  bool bVar1;
   bool bVar2;
   bool bVar3;
-  bool bVar4;
-  int iVar5;
-  CoverWall_t *pCVar6;
+  int iVar4;
+  CoverWall_t *pCVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  uint *puVar9;
+  uint *grid_00;
   undefined1 auStackY_a8 [32];
   int local_68;
   int local_64;
@@ -1927,39 +1937,39 @@ void __cdecl G_CoverWall_Expand(gentity_s *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x3f5,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar6 = G_CoverWall_GetCoverData(param_1);
-  if (pCVar6 == (CoverWall_t *)0x0) {
+  pCVar5 = G_CoverWall_GetCoverData(ent);
+  if (pCVar5 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x3f8,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
-  puVar1 = pCVar6->coverGrid;
-  iVar7 = -6;
-  local_58 = *(undefined8 *)puVar1;
-  uStack_50 = *(undefined8 *)(pCVar6->coverGrid + 2);
-  local_48 = *(undefined8 *)(pCVar6->coverGrid + 4);
-  local_40 = pCVar6->coverGrid[6];
-  puVar9 = pCVar6->testGrid;
-  bVar2 = false;
+  grid = pCVar5->coverGrid;
+  iVar6 = -6;
+  local_58 = *(undefined8 *)grid;
+  uStack_50 = *(undefined8 *)(pCVar5->coverGrid + 2);
+  local_48 = *(undefined8 *)(pCVar5->coverGrid + 4);
+  local_40 = pCVar5->coverGrid[6];
+  grid_00 = pCVar5->testGrid;
+  bVar1 = false;
   do {
-    bVar3 = BG_CoverWall_GetColumnHeight((uint *)&local_58,iVar7,0,&local_5c);
-    if (bVar3) {
-      iVar8 = local_5c + 1;
-      BG_CoverWall_GetColumnSize((uint *)&local_58,iVar7,0,&local_68);
-      if (iVar8 < 10) {
-        iVar5 = BG_CoverWall_GetZMax();
-        if ((iVar8 <= iVar5) || (local_68 < 4)) {
-          bVar3 = BG_CoverWall_GetGridPos(puVar9,iVar7,0,iVar8);
-          if (!bVar3) {
-            BG_CoverWall_SetGridPos(puVar9,true,iVar7,0,iVar8);
-            bVar3 = G_CoverWall_TraceBetweenGridPositions(param_1,iVar7,0,local_5c,iVar7,0,iVar8);
-            if (bVar3) {
-              G_CoverWall_InitCoverAtGridPos(param_1,iVar7,0,iVar8);
+    bVar2 = BG_CoverWall_GetColumnHeight((uint *)&local_58,iVar6,0,&local_5c);
+    if (bVar2) {
+      iVar7 = local_5c + 1;
+      BG_CoverWall_GetColumnSize((uint *)&local_58,iVar6,0,&local_68);
+      if (iVar7 < 10) {
+        iVar4 = BG_CoverWall_GetZMax();
+        if ((iVar7 <= iVar4) || (local_68 < 4)) {
+          bVar2 = BG_CoverWall_GetGridPos(grid_00,iVar6,0,iVar7);
+          if (!bVar2) {
+            BG_CoverWall_SetGridPos(grid_00,true,iVar6,0,iVar7);
+            bVar2 = G_CoverWall_TraceBetweenGridPositions(ent,iVar6,0,local_5c,iVar6,0,iVar7);
+            if (bVar2) {
+              G_CoverWall_InitCoverAtGridPos(ent,iVar6,0,iVar7);
             }
           }
           goto LAB_140cc7dc5;
@@ -1968,47 +1978,77 @@ void __cdecl G_CoverWall_Expand(gentity_s *param_1)
     }
     else {
 LAB_140cc7dc5:
-      bVar3 = BG_CoverWall_GetColumnFloor((uint *)&local_58,iVar7,0,&local_60);
-      if ((bVar3) && (iVar8 = local_60 + -1, -5 < iVar8)) {
-        bVar3 = BG_CoverWall_GetGridPos(puVar9,iVar7,0,iVar8);
-        if (!bVar3) {
-          BG_CoverWall_SetGridPos(puVar9,true,iVar7,0,iVar8);
-          bVar3 = G_CoverWall_TraceBetweenGridPositions(param_1,iVar7,0,local_60,iVar7,0,iVar8);
-          if (bVar3) {
-            G_CoverWall_InitCoverAtGridPos(param_1,iVar7,0,iVar8);
+      bVar2 = BG_CoverWall_GetColumnFloor((uint *)&local_58,iVar6,0,&local_60);
+      if ((bVar2) && (iVar7 = local_60 + -1, -5 < iVar7)) {
+        bVar2 = BG_CoverWall_GetGridPos(grid_00,iVar6,0,iVar7);
+        if (!bVar2) {
+          BG_CoverWall_SetGridPos(grid_00,true,iVar6,0,iVar7);
+          bVar2 = G_CoverWall_TraceBetweenGridPositions(ent,iVar6,0,local_60,iVar6,0,iVar7);
+          if (bVar2) {
+            G_CoverWall_InitCoverAtGridPos(ent,iVar6,0,iVar7);
           }
         }
       }
     }
-    iVar7 = iVar7 + 1;
-    if (6 < iVar7) {
-      bVar3 = false;
-      iVar7 = -4;
+    iVar6 = iVar6 + 1;
+    if (6 < iVar6) {
+      bVar2 = false;
+      iVar6 = -4;
       do {
-        bVar4 = BG_CoverWall_GetRowMinMax((uint *)&local_58,0,iVar7,&local_64,&local_68);
-        if (bVar4) {
-          iVar5 = local_64 + -1;
-          iVar8 = BG_CoverWall_GetXMin();
-          if (iVar8 <= iVar5) {
-            bVar4 = BG_CoverWall_GetGridPos(puVar9,iVar5,0,iVar7);
-            if (!bVar4) {
-              BG_CoverWall_SetGridPos(puVar9,true,iVar5,0,iVar7);
-              bVar4 = G_CoverWall_TraceBetweenGridPositions(param_1,local_64,0,iVar7,iVar5,0,iVar7);
-              if (bVar4) {
-                G_CoverWall_InitCoverAtGridPos(param_1,iVar5,0,iVar7);
+        bVar3 = BG_CoverWall_GetRowMinMax((uint *)&local_58,0,iVar6,&local_64,&local_68);
+        if (bVar3) {
+          iVar4 = local_64 + -1;
+          iVar7 = BG_CoverWall_GetXMin();
+          if (iVar7 <= iVar4) {
+            bVar3 = BG_CoverWall_GetGridPos(grid_00,iVar4,0,iVar6);
+            if (!bVar3) {
+              BG_CoverWall_SetGridPos(grid_00,true,iVar4,0,iVar6);
+              bVar3 = G_CoverWall_TraceBetweenGridPositions(ent,local_64,0,iVar6,iVar4,0,iVar6);
+              if (bVar3) {
+                G_CoverWall_InitCoverAtGridPos(ent,iVar4,0,iVar6);
               }
               else {
-                bVar4 = BG_CoverWall_GetColumnHeight(puVar1,local_64,0,&local_60);
-                if ((bVar4) && (!bVar2)) {
-                  iVar8 = BG_CoverWall_GetZMin();
-                  if ((iVar8 <= iVar7) && (local_60 + 1 < 10)) {
-                    bVar4 = BG_CoverWall_GetGridPos(puVar9,local_64,0,local_60 + 1);
-                    if (!bVar4) {
-                      bVar4 = G_CoverWall_TraceBetweenGridPositions
-                                        (param_1,local_64,0,local_60,local_64,0,local_60 + 1);
-                      BG_CoverWall_SetGridPos(puVar9,true,local_64,0,local_60 + 1);
-                      if (bVar4) {
-                        G_CoverWall_InitCoverAtGridPos(param_1,local_64,0,local_60 + 1);
+                bVar3 = BG_CoverWall_GetColumnHeight(grid,local_64,0,&local_60);
+                if ((bVar3) && (!bVar1)) {
+                  iVar7 = BG_CoverWall_GetZMin();
+                  if ((iVar7 <= iVar6) && (local_60 + 1 < 10)) {
+                    bVar3 = BG_CoverWall_GetGridPos(grid_00,local_64,0,local_60 + 1);
+                    if (!bVar3) {
+                      bVar3 = G_CoverWall_TraceBetweenGridPositions
+                                        (ent,local_64,0,local_60,local_64,0,local_60 + 1);
+                      BG_CoverWall_SetGridPos(grid_00,true,local_64,0,local_60 + 1);
+                      if (bVar3) {
+                        G_CoverWall_InitCoverAtGridPos(ent,local_64,0,local_60 + 1);
+                        bVar1 = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          iVar4 = local_68 + 1;
+          iVar7 = BG_CoverWall_GetXMax();
+          if (iVar4 <= iVar7) {
+            bVar3 = BG_CoverWall_GetGridPos(grid_00,iVar4,0,iVar6);
+            if (!bVar3) {
+              BG_CoverWall_SetGridPos(grid_00,true,iVar4,0,iVar6);
+              bVar3 = G_CoverWall_TraceBetweenGridPositions(ent,local_68,0,iVar6,iVar4,0,iVar6);
+              if (bVar3) {
+                G_CoverWall_InitCoverAtGridPos(ent,iVar4,0,iVar6);
+              }
+              else {
+                bVar3 = BG_CoverWall_GetColumnHeight(grid,local_68,0,&local_5c);
+                if ((bVar3) && (!bVar2)) {
+                  iVar7 = BG_CoverWall_GetZMin();
+                  if ((iVar7 <= iVar6) && (local_5c + 1 < 10)) {
+                    bVar3 = BG_CoverWall_GetGridPos(grid_00,local_68,0,local_5c + 1);
+                    if (!bVar3) {
+                      bVar3 = G_CoverWall_TraceBetweenGridPositions
+                                        (ent,local_68,0,local_5c,local_68,0,local_5c + 1);
+                      BG_CoverWall_SetGridPos(grid_00,true,local_68,0,local_5c + 1);
+                      if (bVar3) {
+                        G_CoverWall_InitCoverAtGridPos(ent,local_68,0,local_5c + 1);
                         bVar2 = true;
                       }
                     }
@@ -2017,40 +2057,10 @@ LAB_140cc7dc5:
               }
             }
           }
-          iVar5 = local_68 + 1;
-          iVar8 = BG_CoverWall_GetXMax();
-          if (iVar5 <= iVar8) {
-            bVar4 = BG_CoverWall_GetGridPos(puVar9,iVar5,0,iVar7);
-            if (!bVar4) {
-              BG_CoverWall_SetGridPos(puVar9,true,iVar5,0,iVar7);
-              bVar4 = G_CoverWall_TraceBetweenGridPositions(param_1,local_68,0,iVar7,iVar5,0,iVar7);
-              if (bVar4) {
-                G_CoverWall_InitCoverAtGridPos(param_1,iVar5,0,iVar7);
-              }
-              else {
-                bVar4 = BG_CoverWall_GetColumnHeight(puVar1,local_68,0,&local_5c);
-                if ((bVar4) && (!bVar3)) {
-                  iVar8 = BG_CoverWall_GetZMin();
-                  if ((iVar8 <= iVar7) && (local_5c + 1 < 10)) {
-                    bVar4 = BG_CoverWall_GetGridPos(puVar9,local_68,0,local_5c + 1);
-                    if (!bVar4) {
-                      bVar4 = G_CoverWall_TraceBetweenGridPositions
-                                        (param_1,local_68,0,local_5c,local_68,0,local_5c + 1);
-                      BG_CoverWall_SetGridPos(puVar9,true,local_68,0,local_5c + 1);
-                      if (bVar4) {
-                        G_CoverWall_InitCoverAtGridPos(param_1,local_68,0,local_5c + 1);
-                        bVar3 = true;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < 10);
-      G_CoverWall_SetAnchors(param_1);
+        iVar6 = iVar6 + 1;
+      } while (iVar6 < 10);
+      G_CoverWall_SetAnchors(ent);
       return;
     }
   } while( true );
@@ -2087,7 +2097,7 @@ LAB_140cc7dc5:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_SetModel(gentity_s *param_1,char *param_2)
+void __cdecl G_CoverWall_SetModel(gentity_s *ent,char *name)
 
 {
   char *pcVar1;
@@ -2100,19 +2110,19 @@ void __cdecl G_CoverWall_SetModel(gentity_s *param_1,char *param_2)
   longlong lVar8;
   longlong lVar9;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x4cf,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  G_Utils_SetModel(param_1,param_2);
+  G_Utils_SetModel(ent,name);
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,param_1);
-  uVar3 = param_1->model;
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,ent);
+  uVar3 = ent->model;
   if (uVar3 == 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e1e590);
   }
@@ -2171,7 +2181,7 @@ void __cdecl G_CoverWall_SetModel(gentity_s *param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_CoverWall_UpdateBounds(gentity_s *param_1)
+bool __cdecl G_CoverWall_UpdateBounds(gentity_s *ent)
 
 {
   float fVar1;
@@ -2195,12 +2205,12 @@ bool __cdecl G_CoverWall_UpdateBounds(gentity_s *param_1)
   int local_78;
   int local_74 [19];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar7 = G_CoverWall_GetCoverData(param_1);
+  pCVar7 = G_CoverWall_GetCoverData(ent);
   if (pCVar7 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x4e9,
@@ -2220,27 +2230,27 @@ bool __cdecl G_CoverWall_UpdateBounds(gentity_s *param_1)
   fVar11 = (float)iVar9 * 0.5 + fVar11;
   fVar13 = (float)((iVar5 * local_7c + iVar8 / 2) - iVar6);
   fVar12 = (float)((iVar5 * local_74[0] + iVar9 / 2) - iVar6);
-  if (((fVar14 == (param_1->r).box.midPoint.v[0]) && (fVar13 == (param_1->r).box.midPoint.v[1])) &&
-     (fVar12 == (param_1->r).box.midPoint.v[2])) {
+  if (((fVar14 == (ent->r).box.midPoint.v[0]) && (fVar13 == (ent->r).box.midPoint.v[1])) &&
+     (fVar12 == (ent->r).box.midPoint.v[2])) {
     bVar4 = false;
   }
   else {
     bVar4 = true;
   }
-  if (((fVar1 == (param_1->r).box.halfSize.v[0]) && (fVar2 == (param_1->r).box.halfSize.v[1])) &&
-     (fVar11 == (param_1->r).box.halfSize.v[2])) {
+  if (((fVar1 == (ent->r).box.halfSize.v[0]) && (fVar2 == (ent->r).box.halfSize.v[1])) &&
+     (fVar11 == (ent->r).box.halfSize.v[2])) {
     bVar3 = true;
   }
   else {
     bVar3 = false;
   }
   if ((bVar4) || (!bVar3)) {
-    (param_1->r).box.midPoint.v[0] = fVar14;
-    (param_1->r).box.midPoint.v[1] = fVar13;
-    (param_1->r).box.midPoint.v[2] = fVar12;
-    (param_1->r).box.halfSize.v[0] = fVar1;
-    (param_1->r).box.halfSize.v[1] = fVar2;
-    (param_1->r).box.halfSize.v[2] = fVar11;
+    (ent->r).box.midPoint.v[0] = fVar14;
+    (ent->r).box.midPoint.v[1] = fVar13;
+    (ent->r).box.midPoint.v[2] = fVar12;
+    (ent->r).box.halfSize.v[0] = fVar1;
+    (ent->r).box.halfSize.v[1] = fVar2;
+    (ent->r).box.halfSize.v[2] = fVar11;
     bVar4 = true;
   }
   else {
@@ -2279,60 +2289,60 @@ bool __cdecl G_CoverWall_UpdateBounds(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_UpdateContraction(gentity_s *param_1)
+void __cdecl G_CoverWall_UpdateContraction(gentity_s *ent)
 
 {
-  int iVar1;
-  bool bVar2;
+  int zPos;
+  bool bVar1;
+  CoverWall_t *pCVar2;
   CoverWall_t *pCVar3;
-  CoverWall_t *pCVar4;
-  int iVar5;
-  uint *puVar6;
+  int iVar4;
+  uint *grid;
   int local_res8 [2];
   int local_res10 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x565,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar3 = G_CoverWall_GetCoverData(param_1);
-  if (pCVar3 == (CoverWall_t *)0x0) {
+  pCVar2 = G_CoverWall_GetCoverData(ent);
+  if (pCVar2 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x568,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
-  if ((pCVar3->contractionTime <= level.time) && ((pCVar3->flags >> 1 & 1) != 0)) {
-    if (param_1 == (gentity_s *)0x0) {
+  if ((pCVar2->contractionTime <= level.time) && ((pCVar2->flags >> 1 & 1) != 0)) {
+    if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x4a4,
                          ASSERT_TYPE_ASSERT,"(ent)","%s");
     }
-    pCVar4 = G_CoverWall_GetCoverData(param_1);
-    if (pCVar4 == (CoverWall_t *)0x0) {
+    pCVar3 = G_CoverWall_GetCoverData(ent);
+    if (pCVar3 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x4a7,
                          ASSERT_TYPE_ASSERT,"(coverWall)","%s");
     }
-    puVar6 = pCVar4->coverGrid;
-    iVar5 = -6;
+    grid = pCVar3->coverGrid;
+    iVar4 = -6;
     do {
-      bVar2 = BG_CoverWall_GetColumnHeight(puVar6,iVar5,0,local_res8);
-      iVar1 = local_res8[0];
-      if ((bVar2) && (-1 < local_res8[0])) {
-        bVar2 = BG_CoverWall_GetGridPos(puVar6,iVar5,0,local_res8[0]);
-        if (bVar2) {
-          G_CoverWall_ClearCoverAtGridPos(param_1,iVar5,0,iVar1);
+      bVar1 = BG_CoverWall_GetColumnHeight(grid,iVar4,0,local_res8);
+      zPos = local_res8[0];
+      if ((bVar1) && (-1 < local_res8[0])) {
+        bVar1 = BG_CoverWall_GetGridPos(grid,iVar4,0,local_res8[0]);
+        if (bVar1) {
+          G_CoverWall_ClearCoverAtGridPos(ent,iVar4,0,zPos);
         }
       }
-      bVar2 = BG_CoverWall_GetColumnFloor(puVar6,iVar5,0,local_res10);
-      if ((bVar2) && (local_res10[0] < 0)) {
-        G_CoverWall_ClearCoverAtGridPos(param_1,iVar5,0,local_res10[0]);
+      bVar1 = BG_CoverWall_GetColumnFloor(grid,iVar4,0,local_res10);
+      if ((bVar1) && (local_res10[0] < 0)) {
+        G_CoverWall_ClearCoverAtGridPos(ent,iVar4,0,local_res10[0]);
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 7);
-    iVar5 = BG_CoverWall_GetCollapseRateMS();
-    pCVar3->contractionTime = pCVar3->contractionTime + iVar5;
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < 7);
+    iVar4 = BG_CoverWall_GetCollapseRateMS();
+    pCVar2->contractionTime = pCVar2->contractionTime + iVar4;
   }
   return;
 }
@@ -2356,22 +2366,22 @@ void __cdecl G_CoverWall_UpdateContraction(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_RunThreeBlockRule(gentity_s *param_1)
+void __cdecl G_CoverWall_RunThreeBlockRule(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   CoverWall_t *pCVar3;
   int iVar4;
-  int iVar5;
-  int iVar6;
+  int gridZCoord;
+  int gridZCoord_00;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x592,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar3 = G_CoverWall_GetCoverData(param_1);
+  pCVar3 = G_CoverWall_GetCoverData(ent);
   pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_useThreeBlockRule;
   if (pCVar3 != (CoverWall_t *)0x0) {
     if (DCONST_DVARMPSPBOOL_g_coverWall_useThreeBlockRule == (dvar_t *)0x0) {
@@ -2381,7 +2391,7 @@ void __cdecl G_CoverWall_RunThreeBlockRule(gentity_s *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useThreeBlockRule);
     if ((pdVar1->current).enabled != false) {
-      iVar6 = -5;
+      gridZCoord_00 = -5;
       do {
         iVar4 = -6;
         do {
@@ -2390,22 +2400,25 @@ void __cdecl G_CoverWall_RunThreeBlockRule(gentity_s *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x574,
                                ASSERT_TYPE_ASSERT,"(coverWall)","%s");
           }
-          if (((iVar4 + 5U < 0xb) && (iVar5 = iVar6 + 1, -4 < iVar5)) &&
-             (bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4,0,iVar5), bVar2)) {
-            bVar2 = BG_CoverWall_GetGridPos(pCVar3->shapeGrid,iVar4 + -1,0,iVar6);
+          if (((iVar4 + 5U < 0xb) && (gridZCoord = gridZCoord_00 + 1, -4 < gridZCoord)) &&
+             (bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4,0,gridZCoord), bVar2)) {
+            bVar2 = BG_CoverWall_GetGridPos(pCVar3->shapeGrid,iVar4 + -1,0,gridZCoord_00);
             if ((((bVar2) &&
-                 (bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4 + -1,0,iVar6), !bVar2)) &&
-                ((bVar2 = BG_CoverWall_GetGridPos(pCVar3->shapeGrid,iVar4,0,iVar6), bVar2 &&
-                 ((bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4,0,iVar6), !bVar2 &&
-                  (bVar2 = BG_CoverWall_GetGridPos(pCVar3->shapeGrid,iVar4 + 1,0,iVar6), bVar2))))))
-               && (bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4 + 1,0,iVar6), !bVar2)) {
-              G_CoverWall_ClearCoverAtGridPos(param_1,iVar4,0,iVar5);
+                 (bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4 + -1,0,gridZCoord_00),
+                 !bVar2)) &&
+                ((bVar2 = BG_CoverWall_GetGridPos(pCVar3->shapeGrid,iVar4,0,gridZCoord_00), bVar2 &&
+                 ((bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4,0,gridZCoord_00), !bVar2
+                  && (bVar2 = BG_CoverWall_GetGridPos(pCVar3->shapeGrid,iVar4 + 1,0,gridZCoord_00),
+                     bVar2)))))) &&
+               (bVar2 = BG_CoverWall_GetGridPos(pCVar3->coverGrid,iVar4 + 1,0,gridZCoord_00), !bVar2
+               )) {
+              G_CoverWall_ClearCoverAtGridPos(ent,iVar4,0,gridZCoord);
             }
           }
           iVar4 = iVar4 + 1;
         } while (iVar4 < 7);
-        iVar4 = iVar6 + 2;
-        iVar6 = iVar6 + 1;
+        iVar4 = gridZCoord_00 + 2;
+        gridZCoord_00 = gridZCoord_00 + 1;
       } while (iVar4 < 10);
     }
     return;
@@ -2434,22 +2447,22 @@ void __cdecl G_CoverWall_RunThreeBlockRule(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_RunTwoBlockRule(gentity_s *param_1)
+void __cdecl G_CoverWall_RunTwoBlockRule(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   bool bVar3;
   CoverWall_t *pCVar4;
-  int iVar5;
+  int gridXCoord;
   int local_res8 [2];
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x5c1,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_useTwoBlockRule;
   if (pCVar4 != (CoverWall_t *)0x0) {
     if (DCONST_DVARMPSPBOOL_g_coverWall_useTwoBlockRule == (dvar_t *)0x0) {
@@ -2459,9 +2472,9 @@ void __cdecl G_CoverWall_RunTwoBlockRule(gentity_s *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useTwoBlockRule);
     if ((pdVar1->current).enabled != false) {
-      iVar5 = -6;
+      gridXCoord = -6;
       do {
-        bVar3 = BG_CoverWall_GetColumnHeight(pCVar4->coverGrid,iVar5,0,local_res8);
+        bVar3 = BG_CoverWall_GetColumnHeight(pCVar4->coverGrid,gridXCoord,0,local_res8);
         iVar2 = local_res8[0];
         if (bVar3) {
           if (pCVar4 == (CoverWall_t *)0x0) {
@@ -2470,16 +2483,18 @@ void __cdecl G_CoverWall_RunTwoBlockRule(gentity_s *param_1)
                                ASSERT_TYPE_ASSERT,"(coverWall)","%s");
           }
           if ((((-3 < local_res8[0]) &&
-               (bVar3 = BG_CoverWall_GetGridPos(pCVar4->coverGrid,iVar5,0,local_res8[0]), bVar3)) &&
-              (bVar3 = BG_CoverWall_GetGridPos(pCVar4->shapeGrid,iVar5,0,iVar2 + -1), bVar3)) &&
-             (((bVar3 = BG_CoverWall_GetGridPos(pCVar4->coverGrid,iVar5,0,iVar2 + -1), !bVar3 &&
-               (bVar3 = BG_CoverWall_GetGridPos(pCVar4->shapeGrid,iVar5,0,iVar2 + -2), bVar3)) &&
-              (bVar3 = BG_CoverWall_GetGridPos(pCVar4->coverGrid,iVar5,0,iVar2 + -2), !bVar3)))) {
-            G_CoverWall_ClearCoverAtGridPos(param_1,iVar5,0,local_res8[0]);
+               (bVar3 = BG_CoverWall_GetGridPos(pCVar4->coverGrid,gridXCoord,0,local_res8[0]), bVar3
+               )) && (bVar3 = BG_CoverWall_GetGridPos(pCVar4->shapeGrid,gridXCoord,0,iVar2 + -1),
+                     bVar3)) &&
+             (((bVar3 = BG_CoverWall_GetGridPos(pCVar4->coverGrid,gridXCoord,0,iVar2 + -1), !bVar3
+               && (bVar3 = BG_CoverWall_GetGridPos(pCVar4->shapeGrid,gridXCoord,0,iVar2 + -2), bVar3
+                  )) && (bVar3 = BG_CoverWall_GetGridPos(pCVar4->coverGrid,gridXCoord,0,iVar2 + -2),
+                        !bVar3)))) {
+            G_CoverWall_ClearCoverAtGridPos(ent,gridXCoord,0,local_res8[0]);
           }
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < 7);
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
     }
     return;
   }
@@ -2528,7 +2543,7 @@ void __cdecl G_CoverWall_RunTwoBlockRule(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_CheckModelSwap(gentity_s *param_1)
+void __cdecl G_CoverWall_CheckModelSwap(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
@@ -2539,7 +2554,7 @@ void __cdecl G_CoverWall_CheckModelSwap(gentity_s *param_1)
   int iVar6;
   float fVar7;
   
-  pCVar5 = G_CoverWall_GetCoverData(param_1);
+  pCVar5 = G_CoverWall_GetCoverData(ent);
   if (pCVar5 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x5de,
@@ -2548,7 +2563,7 @@ void __cdecl G_CoverWall_CheckModelSwap(gentity_s *param_1)
   iVar4 = pCVar5->numCoverBlocksInitialized;
   iVar3 = BG_CoverWall_NumFilledGridPositions(pCVar5->coverGrid);
   pdVar1 = DCONST_DVARMPSPFLT_g_coverWall_damageThreshold_5;
-  iVar6 = level.time - (param_1->s).time2;
+  iVar6 = level.time - (ent->s).time2;
   fVar7 = (float)iVar3 / (float)iVar4;
   if (iVar4 < 1) {
                     /* WARNING: Subroutine does not return */
@@ -2575,7 +2590,7 @@ void __cdecl G_CoverWall_CheckModelSwap(gentity_s *param_1)
   if (fVar7 <= (pdVar1->current).value) {
 LAB_140cc5a43:
     if (pCVar5->damageState < 5) {
-      G_CoverWall_SetModel(param_1,"barrier_cover_foam_128_d5");
+      G_CoverWall_SetModel(ent,"barrier_cover_foam_128_d5");
       pCVar5->damageState = 5;
       return;
     }
@@ -2600,7 +2615,7 @@ LAB_140cc5a43:
   if (fVar7 <= (pdVar1->current).value) {
 LAB_140cc5b04:
     if (pCVar5->damageState < 4) {
-      G_CoverWall_SetModel(param_1,"barrier_cover_foam_128_d4");
+      G_CoverWall_SetModel(ent,"barrier_cover_foam_128_d4");
       pCVar5->damageState = 4;
       return;
     }
@@ -2625,7 +2640,7 @@ LAB_140cc5b04:
   if (fVar7 <= (pdVar1->current).value) {
 LAB_140cc5bc5:
     if (pCVar5->damageState < 3) {
-      G_CoverWall_SetModel(param_1,"barrier_cover_foam_128_d3");
+      G_CoverWall_SetModel(ent,"barrier_cover_foam_128_d3");
       pCVar5->damageState = 3;
       return;
     }
@@ -2657,7 +2672,7 @@ LAB_140cc5bc5:
     if (iVar6 < (pdVar2->current).integer) goto LAB_140cc5ca7;
   }
   if (pCVar5->damageState < 2) {
-    G_CoverWall_SetModel(param_1,"barrier_cover_foam_128_d2");
+    G_CoverWall_SetModel(ent,"barrier_cover_foam_128_d2");
     pCVar5->damageState = 2;
     return;
   }
@@ -2676,7 +2691,7 @@ LAB_140cc5ca7:
     return;
   }
   if (pCVar5->damageState < 1) {
-    G_CoverWall_SetModel(param_1,"barrier_cover_foam_128_d1");
+    G_CoverWall_SetModel(ent,"barrier_cover_foam_128_d1");
     pCVar5->damageState = 1;
   }
   return;
@@ -2700,7 +2715,7 @@ LAB_140cc5ca7:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_UpdateEnt(gentity_s *param_1)
+void __cdecl G_CoverWall_UpdateEnt(gentity_s *ent)
 
 {
   undefined8 uVar1;
@@ -2708,29 +2723,29 @@ void __cdecl G_CoverWall_UpdateEnt(gentity_s *param_1)
   int iVar3;
   CoverWall_t *pCVar4;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x62a,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x62d,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
-  iVar3 = memcmp(&(param_1->s).lerp.u,pCVar4->coverGrid,0x1c);
+  iVar3 = memcmp(&(ent->s).lerp.u,pCVar4->coverGrid,0x1c);
   if (iVar3 != 0) {
     uVar2 = pCVar4->coverGrid[1];
     uVar1 = *(undefined8 *)(pCVar4->coverGrid + 2);
-    *(float *)&(param_1->s).lerp.u = (float)pCVar4->coverGrid[0];
-    *(uint *)((longlong)&(param_1->s).lerp.u + 4) = uVar2;
-    *(undefined8 *)((longlong)&(param_1->s).lerp.u + 8) = uVar1;
-    *(undefined8 *)((longlong)&(param_1->s).lerp.u + 0x10) = *(undefined8 *)(pCVar4->coverGrid + 4);
-    (param_1->s).lerp.u.anonymous.data[6] = pCVar4->coverGrid[6];
+    *(float *)&(ent->s).lerp.u = (float)pCVar4->coverGrid[0];
+    *(uint *)((longlong)&(ent->s).lerp.u + 4) = uVar2;
+    *(undefined8 *)((longlong)&(ent->s).lerp.u + 8) = uVar1;
+    *(undefined8 *)((longlong)&(ent->s).lerp.u + 0x10) = *(undefined8 *)(pCVar4->coverGrid + 4);
+    (ent->s).lerp.u.anonymous.data[6] = pCVar4->coverGrid[6];
   }
-  if ((param_1->s).lerp.u.anonymous.data[7] != pCVar4->flags) {
-    (param_1->s).lerp.u.anonymous.data[7] = pCVar4->flags;
+  if ((ent->s).lerp.u.anonymous.data[7] != pCVar4->flags) {
+    (ent->s).lerp.u.anonymous.data[7] = pCVar4->flags;
   }
   return;
 }
@@ -2768,14 +2783,14 @@ void __cdecl G_CoverWall_UpdateEnt(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-gentity_s * __cdecl G_CoverWall_Spawn(vec3_t *param_1,vec3_t *param_2,int param_3)
+gentity_s * __cdecl G_CoverWall_Spawn(vec3_t *origin,vec3_t *angles,int maxHealthPerCoverBlock)
 
 {
   uint *puVar1;
   uint uVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  CoverWall_t *pCVar5;
+  gentity_s *ent;
+  CoverWall_t *pCVar4;
   undefined1 auStackY_68 [32];
   vec3_t local_38;
   ulonglong local_28;
@@ -2783,52 +2798,52 @@ gentity_s * __cdecl G_CoverWall_Spawn(vec3_t *param_1,vec3_t *param_2,int param_
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_CoverWall_Spawn");
   uVar2 = 0;
-  pCVar5 = s_coverWalls;
+  pCVar4 = s_coverWalls;
   do {
-    if (pCVar5->ent == (gentity_s *)0x0) {
+    if (pCVar4->ent == (gentity_s *)0x0) {
       if (uVar2 != 0xffffffff) {
-        pgVar4 = G_Utils_SpawnEntity();
-        Scr_SetString(&pgVar4->classname,scr_const.script_coverwall);
-        Scr_SetString(&pgVar4->script_classname,scr_const.script_coverwall);
-        local_38.v[0] = (float)(int)param_1->v[0];
-        local_38.v[1] = (float)(int)param_1->v[1];
-        local_38.v[2] = (float)(int)param_1->v[2];
-        G_SetOriginAndAngle(pgVar4,&local_38,param_2,true,true);
-        pgVar4->handler = '\x1e';
-        (pgVar4->s).eType = ET_COVERWALL;
+        ent = G_Utils_SpawnEntity();
+        Scr_SetString(&ent->classname,scr_const.script_coverwall);
+        Scr_SetString(&ent->script_classname,scr_const.script_coverwall);
+        local_38.v[0] = (float)(int)origin->v[0];
+        local_38.v[1] = (float)(int)origin->v[1];
+        local_38.v[2] = (float)(int)origin->v[2];
+        G_SetOriginAndAngle(ent,&local_38,angles,true,true);
+        ent->handler = '\x1e';
+        (ent->s).eType = ET_COVERWALL;
         GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-        ::SetFlagInternal(&(pgVar4->s).lerp,ACTIVE,0x10);
-        pgVar4->maxHealth = 0x7fffffff;
-        pgVar4->health = 0x7fffffff;
-        G_CoverWall_InitStaticData(pgVar4,param_3);
-        G_CoverWall_UpdateBounds(pgVar4);
-        G_CoverWall_SetModel(pgVar4,"barrier_cover_foam_128");
-        pCVar5 = G_CoverWall_GetCoverData(pgVar4);
-        if (pCVar5 == (CoverWall_t *)0x0) {
+        ::SetFlagInternal(&(ent->s).lerp,ACTIVE,0x10);
+        ent->maxHealth = 0x7fffffff;
+        ent->health = 0x7fffffff;
+        G_CoverWall_InitStaticData(ent,maxHealthPerCoverBlock);
+        G_CoverWall_UpdateBounds(ent);
+        G_CoverWall_SetModel(ent,"barrier_cover_foam_128");
+        pCVar4 = G_CoverWall_GetCoverData(ent);
+        if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x51d,
                              ASSERT_TYPE_ASSERT,"(coverWall)","%s");
         }
-        G_CoverWall_InitCoverAtGridPos(pgVar4,0,0,0);
-        BG_CoverWall_SetGridPos(pCVar5->testGrid,true,0,0,0);
-        BG_CoverWall_SetGridPos(pCVar5->anchorsGrid,true,0,0,0);
-        puVar1 = &pCVar5->flags;
+        G_CoverWall_InitCoverAtGridPos(ent,0,0,0);
+        BG_CoverWall_SetGridPos(pCVar4->testGrid,true,0,0,0);
+        BG_CoverWall_SetGridPos(pCVar4->anchorsGrid,true,0,0,0);
+        puVar1 = &pCVar4->flags;
         if (puVar1 != (uint *)0x0) {
           uVar2 = *puVar1;
           *puVar1 = uVar2 | 1;
           if ((uVar2 & 2) == 0) {
-            (pgVar4->s).time2 = level.time;
+            (ent->s).time2 = level.time;
             iVar3 = BG_CoverWall_GetExpansionRateMS();
-            pCVar5->expansionTime = iVar3 + level.time;
+            pCVar4->expansionTime = iVar3 + level.time;
             if (scr_const.coverwall_expand_start != 0) {
-              GScr_Notify(pgVar4,scr_const.coverwall_expand_start,0);
+              GScr_Notify(ent,scr_const.coverwall_expand_start,0);
             }
-            G_PhysicsCoverWall_AddCoverWall(pgVar4);
-            G_CoverWall_UpdateEnt(pgVar4);
-            G_CoverWall_ValidateData(pgVar4);
-            SV_LinkEntity(pgVar4);
+            G_PhysicsCoverWall_AddCoverWall(ent);
+            G_CoverWall_UpdateEnt(ent);
+            G_CoverWall_ValidateData(ent);
+            SV_LinkEntity(ent);
             Sys_ProfEndNamedEvent();
-            return pgVar4;
+            return ent;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x525,
@@ -2843,7 +2858,7 @@ gentity_s * __cdecl G_CoverWall_Spawn(vec3_t *param_1,vec3_t *param_2,int param_
       break;
     }
     uVar2 = uVar2 + 1;
-    pCVar5 = pCVar5 + 1;
+    pCVar4 = pCVar4 + 1;
   } while (uVar2 < 0x10);
   Com_PrintWarning(0x10,
                    "Warning: Attempt to exceed max of %d coverwalls, spawn failed to generate a coverwall ent.\n"
@@ -2869,29 +2884,29 @@ gentity_s * __cdecl G_CoverWall_Spawn(vec3_t *param_1,vec3_t *param_2,int param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_Free(gentity_s *param_1)
+void __cdecl G_CoverWall_Free(gentity_s *ent)
 
 {
   uint uVar1;
   
-  G_PhysicsCoverWall_RemoveCoverWall(param_1);
-  if (param_1 == (gentity_s *)0x0) {
+  G_PhysicsCoverWall_RemoveCoverWall(ent);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xbc,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->c).item[0].ammoCount == -1) {
+  if ((ent->c).item[0].ammoCount == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,"(ent->c.coverWall.coverIdx != 0xFFFFFFFF)","%s");
   }
-  if (0xf < (param_1->c).coverWall.coverIdx) {
+  if (0xf < (ent->c).coverWall.coverIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"(ent->c.coverWall.coverIdx < 16)","%s");
   }
-  uVar1 = (param_1->c).coverWall.coverIdx;
-  (param_1->c).item[0].ammoCount = -1;
+  uVar1 = (ent->c).coverWall.coverIdx;
+  (ent->c).item[0].ammoCount = -1;
   memset(s_coverWalls + uVar1,0,0x178);
   return;
 }
@@ -2917,11 +2932,11 @@ void __cdecl G_CoverWall_Free(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_CoverWall_Destroy(gentity_s *param_1)
+void __cdecl G_CoverWall_Destroy(gentity_s *ent)
 
 {
-  GScr_Notify(param_1,scr_const.death,0);
-  GScr_Notify(param_1,scr_const.death_or_disconnect,0);
+  GScr_Notify(ent,scr_const.death,0);
+  GScr_Notify(ent,scr_const.death_or_disconnect,0);
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
@@ -2929,7 +2944,7 @@ void __cdecl G_CoverWall_Destroy(gentity_s *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000140cc77db. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,param_1);
+  (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))(GUtils::ms_gUtils,ent);
   return;
 }
 
@@ -2964,23 +2979,23 @@ void __cdecl G_CoverWall_Destroy(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_DeSpawn(gentity_s *param_1,bool param_2)
+void __cdecl G_CoverWall_DeSpawn(gentity_s *ent,bool immediate)
 
 {
   uint *puVar1;
   int iVar2;
   CoverWall_t *pCVar3;
   
-  if (param_2) {
-    G_CoverWall_Destroy(param_1);
+  if (immediate) {
+    G_CoverWall_Destroy(ent);
     return;
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x550,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar3 = G_CoverWall_GetCoverData(param_1);
+  pCVar3 = G_CoverWall_GetCoverData(ent);
   if (pCVar3 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x553,
@@ -3005,7 +3020,7 @@ void __cdecl G_CoverWall_DeSpawn(gentity_s *param_1,bool param_2)
   iVar2 = BG_CoverWall_GetCollapseRateMS();
   pCVar3->contractionTime = iVar2 + level.time;
   if (scr_const.coverwall_contract_start != 0) {
-    GScr_Notify(param_1,scr_const.coverwall_contract_start,0);
+    GScr_Notify(ent,scr_const.coverwall_contract_start,0);
     return;
   }
   return;
@@ -3045,7 +3060,7 @@ void __cdecl G_CoverWall_DeSpawn(gentity_s *param_1,bool param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_Update(gentity_s *param_1)
+void __cdecl G_CoverWall_Update(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
@@ -3054,45 +3069,45 @@ void __cdecl G_CoverWall_Update(gentity_s *param_1)
   CoverWall_t *pCVar4;
   uint *puVar5;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6ad,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   s_tracesThisFrame = 0;
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x68e,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x690,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
   if (pCVar4->markForDelete != false) {
-    G_CoverWall_Destroy(param_1);
+    G_CoverWall_Destroy(ent);
     return;
   }
-  G_CoverWall_UpdateContraction(param_1);
-  if (param_1 == (gentity_s *)0x0) {
+  G_CoverWall_UpdateContraction(ent);
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x533,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x536,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
   if ((pCVar4->expansionTime <= level.time) && ((pCVar4->flags & 1) != 0)) {
-    G_CoverWall_Expand(param_1);
+    G_CoverWall_Expand(ent);
     iVar2 = BG_CoverWall_GetExpansionRateMS();
     pCVar4->expansionTime = pCVar4->expansionTime + iVar2;
   }
-  iVar2 = level.time - (param_1->s).time2;
+  iVar2 = level.time - (ent->s).time2;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x540,
@@ -3110,24 +3125,24 @@ void __cdecl G_CoverWall_Update(gentity_s *param_1)
       }
       *puVar5 = *puVar5 & 0xfffffffe;
       if (scr_const.coverwall_expand_finish != 0) {
-        GScr_Notify(param_1,scr_const.coverwall_expand_finish,0);
+        GScr_Notify(ent,scr_const.coverwall_expand_finish,0);
       }
     }
   }
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x61b,
                        ASSERT_TYPE_ASSERT,"(coverWall)","%s");
   }
   if (pCVar4->removeDisconnectedCoverBlocks != false) {
-    G_CoverWall_RunTwoBlockRule(param_1);
-    G_CoverWall_RunThreeBlockRule(param_1);
-    G_CoverWall_RemoveDisconnectedCoverBlocks(param_1);
+    G_CoverWall_RunTwoBlockRule(ent);
+    G_CoverWall_RunThreeBlockRule(ent);
+    G_CoverWall_RemoveDisconnectedCoverBlocks(ent);
     pCVar4->removeDisconnectedCoverBlocks = false;
   }
-  G_CoverWall_UpdateBounds(param_1);
-  pCVar4 = G_CoverWall_GetCoverData(param_1);
+  G_CoverWall_UpdateBounds(ent);
+  pCVar4 = G_CoverWall_GetCoverData(ent);
   pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_useDamageStates;
   if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3141,10 +3156,10 @@ void __cdecl G_CoverWall_Update(gentity_s *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useDamageStates);
   if (((pdVar1->current).enabled != false) && ((pCVar4->flags & 3) == 0)) {
-    G_CoverWall_CheckModelSwap(param_1);
+    G_CoverWall_CheckModelSwap(ent);
   }
-  G_PhysicsCoverWall_UpdateCoverWall(param_1);
-  G_CoverWall_DebugDrawCoverWall(param_1);
+  G_PhysicsCoverWall_UpdateCoverWall(ent);
+  G_CoverWall_DebugDrawCoverWall(ent);
   pdVar1 = DVARBOOL_g_coverWall_debugPrint;
   if (s_tracesThisFrame != 0) {
     if (DVARBOOL_g_coverWall_debugPrint == (dvar_t *)0x0) {
@@ -3157,18 +3172,18 @@ void __cdecl G_CoverWall_Update(gentity_s *param_1)
       Com_Printf(0x10,"Cover Wall Performed %d Traces This frame\n");
     }
   }
-  G_CoverWall_UpdateEnt(param_1);
-  iVar2 = level.time - (param_1->s).time2;
+  G_CoverWall_UpdateEnt(ent);
+  iVar2 = level.time - (ent->s).time2;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6d1,
                        ASSERT_TYPE_ASSERT,"(lifeTime >= 0)","%s");
   }
-  iVar3 = BG_CoverWall_NumFilledGridPositions((uint *)&(param_1->s).lerp.u);
+  iVar3 = BG_CoverWall_NumFilledGridPositions((uint *)&(ent->s).lerp.u);
   if (iVar3 == 0) {
     iVar3 = BG_CoverWall_GetExpansionRateMS();
     if (iVar3 < iVar2) {
-      pCVar4 = G_CoverWall_GetCoverData(param_1);
+      pCVar4 = G_CoverWall_GetCoverData(ent);
       if (pCVar4 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x687,
@@ -3198,17 +3213,17 @@ void __cdecl G_CoverWall_Update(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint * __cdecl G_CoverWall_GetCoverGrid(gentity_s *param_1)
+uint * __cdecl G_CoverWall_GetCoverGrid(gentity_s *ent)
 
 {
   CoverWall_t *pCVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6e0,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  pCVar1 = G_CoverWall_GetCoverData(param_1);
+  pCVar1 = G_CoverWall_GetCoverData(ent);
   if (pCVar1 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6e2,
@@ -3249,39 +3264,39 @@ uint * __cdecl G_CoverWall_GetCoverGrid(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_CoverWall_Controller(gentity_s *param_1,DObjPartBits *param_2)
+void __cdecl G_CoverWall_Controller(gentity_s *pSelf,DObjPartBits *partBits)
 
 {
   bool bVar1;
   CoverWall_t *pCVar2;
-  DObj *pDVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
+  DObj *obj;
+  int gridXCoord;
+  int iVar3;
+  int gridZCoord;
   undefined1 extraout_var [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar4 [64];
   undefined1 auStackY_a8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (pSelf == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6e9,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2 == (DObjPartBits *)0x0) {
+  if (partBits == (DObjPartBits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6ea,
                        ASSERT_TYPE_ASSERT,"(partBits)","%s");
   }
-  if ((param_1->s).eType != ET_COVERWALL) {
+  if ((pSelf->s).eType != ET_COVERWALL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6eb,
                        ASSERT_TYPE_ASSERT,"(pSelf->s.eType == ET_COVERWALL)","%s");
   }
-  pCVar2 = G_CoverWall_GetCoverData(param_1);
+  pCVar2 = G_CoverWall_GetCoverData(pSelf);
   if (pCVar2 == (CoverWall_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6ee,
@@ -3293,37 +3308,37 @@ void __cdecl G_CoverWall_Controller(gentity_s *param_1,DObjPartBits *param_2)
   local_78.v[0] = 0.0;
   local_78.v[1] = 0.0;
   local_78.v[2] = 0.0;
-  pDVar3 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar3 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(pSelf);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x6f8,
                        ASSERT_TYPE_ASSERT,"( obj )","%s");
   }
-  iVar5 = 0;
-  auVar7._0_4_ = BG_CoverWall_CalcSagAnimWeight((param_1->s).time2,level.time);
-  auVar7._4_60_ = extraout_var;
-  auVar7 = ZEXT1664(auVar7._0_16_);
-  iVar6 = -4;
+  iVar3 = 0;
+  auVar4._0_4_ = BG_CoverWall_CalcSagAnimWeight((pSelf->s).time2,level.time);
+  auVar4._4_60_ = extraout_var;
+  auVar4 = ZEXT1664(auVar4._0_16_);
+  gridZCoord = -4;
   do {
-    iVar4 = -6;
+    gridXCoord = -6;
     do {
-      bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,iVar4,0,iVar6);
+      bVar1 = BG_CoverWall_GetGridPos(pCVar2->coverGrid,gridXCoord,0,gridZCoord);
       if (bVar1) {
-        if (0xff < iVar5 + 1) {
+        if (0xff < iVar3 + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_coverwall.cpp",0x705,
                              ASSERT_TYPE_ASSERT,"(1 + coverBlockCount <= 255)","%s");
         }
-        if (0x7f < (byte)(iVar5 + 1U)) break;
-        BG_CoverWall_GridPosToLocalPos(iVar4,0,iVar6,auVar7._0_4_,&local_68);
-        BG_CoverWall_CalcAnglesForPosition(iVar4,0,iVar6,&local_78);
-        DObjSetLocalBoneIndex(pDVar3,param_2,iVar5 + 1U & 0xff,&local_68,&local_78);
-        iVar5 = iVar5 + 1;
+        if (0x7f < (byte)(iVar3 + 1U)) break;
+        BG_CoverWall_GridPosToLocalPos(gridXCoord,0,gridZCoord,auVar4._0_4_,&local_68);
+        BG_CoverWall_CalcAnglesForPosition(gridXCoord,0,gridZCoord,&local_78);
+        DObjSetLocalBoneIndex(obj,partBits,iVar3 + 1U & 0xff,&local_68,&local_78);
+        iVar3 = iVar3 + 1;
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 7);
-    iVar6 = iVar6 + 1;
-    if (9 < iVar6) {
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
+    gridZCoord = gridZCoord + 1;
+    if (9 < gridZCoord) {
       return;
     }
   } while( true );

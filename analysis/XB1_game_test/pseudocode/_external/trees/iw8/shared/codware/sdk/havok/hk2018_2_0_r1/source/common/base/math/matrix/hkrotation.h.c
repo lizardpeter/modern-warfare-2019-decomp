@@ -2,7 +2,7 @@
 
 // 142AFBF60  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.cpp:16)
 
-void __thiscall hkRotationImpl<float>::set(hkRotationImpl<float> *this,hkQuaternionf *param_1)
+void __thiscall hkRotationImpl<float>::set(hkRotationImpl<float> *this,hkQuaternionf *qi)
 
 {
   undefined1 auVar1 [16];
@@ -15,7 +15,7 @@ void __thiscall hkRotationImpl<float>::set(hkRotationImpl<float> *this,hkQuatern
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_vec).m_quad.m128_f32;
+  auVar1 = *(undefined1 (*) [16])(qi->m_vec).m_quad.m128_f32;
   fVar2 = auVar1._0_4_;
   auVar9._0_4_ = fVar2 + fVar2;
   auVar9._4_4_ = auVar1._4_4_ + auVar1._4_4_;
@@ -52,7 +52,7 @@ void __thiscall hkRotationImpl<float>::set(hkRotationImpl<float> *this,hkQuatern
 // 142AFC040  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.cpp:16)
 // global g_vectordConstants 1486ed660 HighGlobal __m128d (16)
 
-void __thiscall hkRotationImpl<double>::set(hkRotationImpl<double> *this,hkQuaterniond *param_1)
+void __thiscall hkRotationImpl<double>::set(hkRotationImpl<double> *this,hkQuaterniond *qi)
 
 {
   hkQuadDouble64 hVar1;
@@ -80,7 +80,7 @@ void __thiscall hkRotationImpl<double>::set(hkRotationImpl<double> *this,hkQuate
   undefined8 uStack_68;
   
   _Var6.m128d_f64 = g_vectordConstants[0x20].xy.m128d_f64;
-  hVar1 = (param_1->m_vec).m_quad;
+  hVar1 = (qi->m_vec).m_quad;
   dVar2 = hVar1.xy.m128d_f64[0];
   auVar11._0_8_ = dVar2 + dVar2;
   dVar4 = hVar1.xy.m128d_f64[1];
@@ -146,7 +146,7 @@ void __thiscall hkRotationImpl<double>::set(hkRotationImpl<double> *this,hkQuate
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkRotationImpl<float>::setAxisAngle(hkRotationImpl<float> *this,hkVector4f *param_1,float param_2)
+hkRotationImpl<float>::setAxisAngle(hkRotationImpl<float> *this,hkVector4f *axis,float angle)
 
 {
   undefined1 auStack_48 [32];
@@ -154,7 +154,7 @@ hkRotationImpl<float>::setAxisAngle(hkRotationImpl<float> *this,hkVector4f *para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  hkQuaternionf::setAxisAngle(&local_28,param_1,param_2);
+  hkQuaternionf::setAxisAngle(&local_28,axis,angle);
   set(this,&local_28);
   return;
 }
@@ -166,8 +166,7 @@ hkRotationImpl<float>::setAxisAngle(hkRotationImpl<float> *this,hkVector4f *para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkRotationImpl<double>::setAxisAngle
-          (hkRotationImpl<double> *this,hkVector4d *param_1,double param_2)
+hkRotationImpl<double>::setAxisAngle(hkRotationImpl<double> *this,hkVector4d *axis,double angle)
 
 {
   undefined1 auStack_78 [56];
@@ -175,7 +174,7 @@ hkRotationImpl<double>::setAxisAngle
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  hkQuaterniond::setAxisAngle(&local_40,param_1,param_2);
+  hkQuaterniond::setAxisAngle(&local_40,axis,angle);
   set(this,&local_40);
   return;
 }
@@ -185,7 +184,7 @@ hkRotationImpl<double>::setAxisAngle
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkRotationImpl<float>::operator_new(ulong64 param_1)
+void * __cdecl hkRotationImpl<float>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -197,18 +196,17 @@ void * __cdecl hkRotationImpl<float>::operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142afb4de. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
 
 // 142AFB4F0  operator_new  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void * __cdecl hkRotationImpl<float>::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl hkRotationImpl<float>::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
@@ -216,7 +214,7 @@ void * __cdecl hkRotationImpl<float>::operator_new(ulong64 param_1,void *param_2
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkRotationImpl<double>::operator_new(ulong64 param_1)
+void * __cdecl hkRotationImpl<double>::operator_new(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -228,24 +226,23 @@ void * __cdecl hkRotationImpl<double>::operator_new(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142afb52e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
 
 // 142AFB540  operator_new  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void * __cdecl hkRotationImpl<double>::operator_new(ulong64 param_1,void *param_2)
+void * __cdecl hkRotationImpl<double>::operator_new(ulong64 nbytes,void *p)
 
 {
-  return param_2;
+  return p;
 }
 
 
 // 142AFB550  operator_delete  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void __cdecl hkRotationImpl<float>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkRotationImpl<float>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -256,17 +253,17 @@ void __cdecl hkRotationImpl<float>::operator_delete(void *param_1,void *param_2)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkRotationImpl<float>::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hkRotationImpl<float>::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -274,7 +271,7 @@ void __cdecl hkRotationImpl<float>::operator_delete(void *param_1,ulong64 param_
 
 // 142AFB5C0  operator_delete  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void __cdecl hkRotationImpl<double>::operator_delete(void *param_1,void *param_2)
+void __cdecl hkRotationImpl<double>::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -285,17 +282,17 @@ void __cdecl hkRotationImpl<double>::operator_delete(void *param_1,void *param_2
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkRotationImpl<double>::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl hkRotationImpl<double>::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+    (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   }
   return;
 }
@@ -303,7 +300,7 @@ void __cdecl hkRotationImpl<double>::operator_delete(void *param_1,ulong64 param
 
 // 142AFB630  operator_new[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void * __cdecl hkRotationImpl<float>::operator_new__(ulong64 param_1,void *param_2)
+void * __cdecl hkRotationImpl<float>::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -317,7 +314,7 @@ void * __cdecl hkRotationImpl<float>::operator_new__(ulong64 param_1,void *param
 
 // 142AFB640  operator_new[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void * __cdecl hkRotationImpl<double>::operator_new__(ulong64 param_1,void *param_2)
+void * __cdecl hkRotationImpl<double>::operator_new__(ulong64 nbytes,void *p)
 
 {
   code *pcVar1;
@@ -331,7 +328,7 @@ void * __cdecl hkRotationImpl<double>::operator_new__(ulong64 param_1,void *para
 
 // 142AFB650  operator_delete[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void __cdecl hkRotationImpl<float>::operator_delete__(void *param_1,void *param_2)
+void __cdecl hkRotationImpl<float>::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -344,7 +341,7 @@ void __cdecl hkRotationImpl<float>::operator_delete__(void *param_1,void *param_
 
 // 142AFB660  operator_delete[]  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.h:27)
 
-void __cdecl hkRotationImpl<double>::operator_delete__(void *param_1,void *param_2)
+void __cdecl hkRotationImpl<double>::operator_delete__(void *__formal,void *__formal_2)
 
 {
   code *pcVar1;
@@ -362,7 +359,7 @@ void __cdecl hkRotationImpl<double>::operator_delete__(void *param_1,void *param
 
 void __thiscall
 hkRotationImpl<float>::setAxisAngle
-          (hkRotationImpl<float> *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+          (hkRotationImpl<float> *this,hkVector4f *axis,hkSimdFloat32 *angle)
 
 {
   undefined1 auStack_48 [32];
@@ -370,7 +367,7 @@ hkRotationImpl<float>::setAxisAngle
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  hkQuaternionf::setAxisAngle(&local_28,param_1,param_2);
+  hkQuaternionf::setAxisAngle(&local_28,axis,angle);
   set(this,&local_28);
   return;
 }
@@ -383,7 +380,7 @@ hkRotationImpl<float>::setAxisAngle
 
 void __thiscall
 hkRotationImpl<double>::setAxisAngle
-          (hkRotationImpl<double> *this,hkVector4d *param_1,hkSimdDouble64 *param_2)
+          (hkRotationImpl<double> *this,hkVector4d *axis,hkSimdDouble64 *angle)
 
 {
   undefined1 auStack_78 [56];
@@ -391,7 +388,7 @@ hkRotationImpl<double>::setAxisAngle
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_78;
-  hkQuaterniond::setAxisAngle(&local_40,param_1,param_2);
+  hkQuaterniond::setAxisAngle(&local_40,axis,angle);
   set(this,&local_40);
   return;
 }
@@ -619,25 +616,25 @@ hkRotationImpl<double> * __cdecl hkRotationImpl<double>::getIdentity(void)
 
 // 142AFB750  isOrthonormal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.cpp:75)
 
-bool __thiscall hkRotationImpl<float>::isOrthonormal(hkRotationImpl<float> *this,float param_1)
+bool __thiscall hkRotationImpl<float>::isOrthonormal(hkRotationImpl<float> *this,float epsilon)
 
 {
   float fVar1;
   
   fVar1 = orthonormalDeviation(this);
-  return fVar1 < param_1;
+  return fVar1 < epsilon;
 }
 
 
 // 142AFB780  isOrthonormal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/math/matrix/hkrotation.cpp:75)
 
-bool __thiscall hkRotationImpl<double>::isOrthonormal(hkRotationImpl<double> *this,double param_1)
+bool __thiscall hkRotationImpl<double>::isOrthonormal(hkRotationImpl<double> *this,double epsilon)
 
 {
   double dVar1;
   
   dVar1 = orthonormalDeviation(this);
-  return dVar1 < param_1;
+  return dVar1 < epsilon;
 }
 
 

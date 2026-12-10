@@ -2,7 +2,7 @@
 
 // 14359B520  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashmd5.h:18)
 
-void __cdecl bdHashMD5::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHashMD5::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -11,17 +11,17 @@ void __cdecl bdHashMD5::operator_delete(void *param_1,void *param_2)
 
 // 14359B530  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashmd5.h:18)
 
-void __cdecl bdHashMD5::operator_delete(void *param_1)
+void __cdecl bdHashMD5::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B550  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha1.h:18)
 
-void __cdecl bdHashSHA1::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHashSHA1::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -30,17 +30,17 @@ void __cdecl bdHashSHA1::operator_delete(void *param_1,void *param_2)
 
 // 14359B560  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha1.h:18)
 
-void __cdecl bdHashSHA1::operator_delete(void *param_1)
+void __cdecl bdHashSHA1::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B580  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha256.h:18)
 
-void __cdecl bdHashSHA256::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHashSHA256::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -49,17 +49,17 @@ void __cdecl bdHashSHA256::operator_delete(void *param_1,void *param_2)
 
 // 14359B590  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha256.h:18)
 
-void __cdecl bdHashSHA256::operator_delete(void *param_1)
+void __cdecl bdHashSHA256::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B5B0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha384.h:18)
 
-void __cdecl bdHashSHA384::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHashSHA384::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -68,17 +68,17 @@ void __cdecl bdHashSHA384::operator_delete(void *param_1,void *param_2)
 
 // 14359B5C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha384.h:18)
 
-void __cdecl bdHashSHA384::operator_delete(void *param_1)
+void __cdecl bdHashSHA384::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B5E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha512.h:18)
 
-void __cdecl bdHashSHA512::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHashSHA512::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -87,17 +87,17 @@ void __cdecl bdHashSHA512::operator_delete(void *param_1,void *param_2)
 
 // 14359B5F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashsha512.h:18)
 
-void __cdecl bdHashSHA512::operator_delete(void *param_1)
+void __cdecl bdHashSHA512::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B610  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashtiger192.h:18)
 
-void __cdecl bdHashTiger192::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHashTiger192::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -106,20 +106,20 @@ void __cdecl bdHashTiger192::operator_delete(void *param_1,void *param_2)
 
 // 14359B620  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhashtiger192.h:18)
 
-void __cdecl bdHashTiger192::operator_delete(void *param_1)
+void __cdecl bdHashTiger192::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359C040  getCypherAlgorithmKeySize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:18)
 
-uint __cdecl bdCryptoDynamic::getCypherAlgorithmKeySize(bdCypherAlgorithms param_1)
+uint __cdecl bdCryptoDynamic::getCypherAlgorithmKeySize(bdCypherAlgorithms cypherAlgorithm)
 
 {
-  switch(param_1) {
+  switch(cypherAlgorithm) {
   case BD_CYPHER_AES128_CBC:
   case BD_CYPHER_AES128_GCM:
     return 0x10;
@@ -146,7 +146,7 @@ uint __cdecl bdCryptoDynamic::getCypherAlgorithmKeySize(bdCypherAlgorithms param
 
 // 14359B460  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha1.h:19)
 
-void __cdecl bdHMacSHA1::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHMacSHA1::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -155,17 +155,17 @@ void __cdecl bdHMacSHA1::operator_delete(void *param_1,void *param_2)
 
 // 14359B470  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha1.h:19)
 
-void __cdecl bdHMacSHA1::operator_delete(void *param_1)
+void __cdecl bdHMacSHA1::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B490  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha256.h:19)
 
-void __cdecl bdHMacSHA256::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHMacSHA256::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -174,17 +174,17 @@ void __cdecl bdHMacSHA256::operator_delete(void *param_1,void *param_2)
 
 // 14359B4A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha256.h:19)
 
-void __cdecl bdHMacSHA256::operator_delete(void *param_1)
+void __cdecl bdHMacSHA256::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B4C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha384.h:19)
 
-void __cdecl bdHMacSHA384::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHMacSHA384::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -193,17 +193,17 @@ void __cdecl bdHMacSHA384::operator_delete(void *param_1,void *param_2)
 
 // 14359B4D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha384.h:19)
 
-void __cdecl bdHMacSHA384::operator_delete(void *param_1)
+void __cdecl bdHMacSHA384::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B4F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha512.h:19)
 
-void __cdecl bdHMacSHA512::operator_delete(void *param_1,void *param_2)
+void __cdecl bdHMacSHA512::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -212,17 +212,17 @@ void __cdecl bdHMacSHA512::operator_delete(void *param_1,void *param_2)
 
 // 14359B500  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha512.h:19)
 
-void __cdecl bdHMacSHA512::operator_delete(void *param_1)
+void __cdecl bdHMacSHA512::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B3D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypher3des.h:23)
 
-void __cdecl bdCypher3Des::operator_delete(void *param_1,void *param_2)
+void __cdecl bdCypher3Des::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -231,17 +231,17 @@ void __cdecl bdCypher3Des::operator_delete(void *param_1,void *param_2)
 
 // 14359B3E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypher3des.h:23)
 
-void __cdecl bdCypher3Des::operator_delete(void *param_1)
+void __cdecl bdCypher3Des::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B400  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraes.h:25)
 
-void __cdecl bdCypherAES::operator_delete(void *param_1,void *param_2)
+void __cdecl bdCypherAES::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -250,17 +250,17 @@ void __cdecl bdCypherAES::operator_delete(void *param_1,void *param_2)
 
 // 14359B410  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraes.h:25)
 
-void __cdecl bdCypherAES::operator_delete(void *param_1)
+void __cdecl bdCypherAES::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B430  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraesgcm.h:26)
 
-void __cdecl bdCypherAESGCM::operator_delete(void *param_1,void *param_2)
+void __cdecl bdCypherAESGCM::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -269,17 +269,18 @@ void __cdecl bdCypherAESGCM::operator_delete(void *param_1,void *param_2)
 
 // 14359B440  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypheraesgcm.h:26)
 
-void __cdecl bdCypherAESGCM::operator_delete(void *param_1)
+void __cdecl bdCypherAESGCM::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 14359B820  allocateCypher  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:38)
 
-bdCypher * __cdecl bdCryptoDynamic::allocateCypher(bdCypherAlgorithms param_1,void *param_2)
+bdCypher * __cdecl
+bdCryptoDynamic::allocateCypher(bdCypherAlgorithms cypherAlgorithm,void *alignedBuffer)
 
 {
   bdCypherAESGCM *pbVar1;
@@ -288,10 +289,10 @@ bdCypher * __cdecl bdCryptoDynamic::allocateCypher(bdCypherAlgorithms param_1,vo
   bdCypherAES *pbVar3;
   
   pbVar1 = (bdCypherAESGCM *)0x0;
-  if (-1 < (int)param_1) {
-    if ((int)param_1 < 3) {
-      if (param_2 != (void *)0x0) {
-        pbVar3 = bdCypherAES::bdCypherAES(param_2);
+  if (-1 < (int)cypherAlgorithm) {
+    if ((int)cypherAlgorithm < 3) {
+      if (alignedBuffer != (void *)0x0) {
+        pbVar3 = bdCypherAES::bdCypherAES(alignedBuffer);
         return (bdCypher *)pbVar3;
       }
       pbVar3 = bdMemory::allocate(0x20);
@@ -300,9 +301,9 @@ bdCypher * __cdecl bdCryptoDynamic::allocateCypher(bdCypherAlgorithms param_1,vo
       }
       return (bdCypher *)pbVar1;
     }
-    if (param_1 == BD_CYPHER_3DES_CBC) {
-      if (param_2 != (void *)0x0) {
-        pbVar2 = bdCypher3Des::bdCypher3Des(param_2);
+    if (cypherAlgorithm == BD_CYPHER_3DES_CBC) {
+      if (alignedBuffer != (void *)0x0) {
+        pbVar2 = bdCypher3Des::bdCypher3Des(alignedBuffer);
         return (bdCypher *)pbVar2;
       }
       pbVar2 = bdMemory::allocate(0x18);
@@ -311,9 +312,9 @@ bdCypher * __cdecl bdCryptoDynamic::allocateCypher(bdCypherAlgorithms param_1,vo
       }
       return (bdCypher *)pbVar1;
     }
-    if (param_1 - BD_CYPHER_AES128_GCM < 3) {
-      if (param_2 != (void *)0x0) {
-        pbVar1 = bdCypherAESGCM::bdCypherAESGCM(param_2);
+    if (cypherAlgorithm - BD_CYPHER_AES128_GCM < 3) {
+      if (alignedBuffer != (void *)0x0) {
+        pbVar1 = bdCypherAESGCM::bdCypherAESGCM(alignedBuffer);
         return (bdCypher *)pbVar1;
       }
       this = bdMemory::allocate(0x50);
@@ -337,7 +338,7 @@ bdCypher * __cdecl bdCryptoDynamic::allocateCypher(bdCypherAlgorithms param_1,vo
 
 // 14359BCA0  allocateHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:64)
 
-bdHash * __cdecl bdCryptoDynamic::allocateHash(bdHashAlgorithms param_1,void *param_2)
+bdHash * __cdecl bdCryptoDynamic::allocateHash(bdHashAlgorithms hashAlgorithm,void *alignedBuffer)
 
 {
   bdHashSHA256 *pbVar1;
@@ -350,58 +351,58 @@ bdHash * __cdecl bdCryptoDynamic::allocateHash(bdHashAlgorithms param_1,void *pa
   bdHashMD5 *this_00;
   
   pbVar4 = (bdHashMD5 *)0x0;
-  switch(param_1) {
+  switch(hashAlgorithm) {
   case BD_HASH_SHA256:
     break;
   case BD_HASH_TIGER192:
-    if (param_2 == (void *)0x0) {
+    if (alignedBuffer == (void *)0x0) {
       this = bdMemory::allocate(0x10);
       if (this != (bdHashTiger192 *)0x0) {
         pbVar4 = (bdHashMD5 *)bdHashTiger192::bdHashTiger192(this);
       }
       return (bdHash *)(bdHashSHA256 *)pbVar4;
     }
-    pbVar6 = (bdHash *)bdHashTiger192::bdHashTiger192(param_2);
+    pbVar6 = (bdHash *)bdHashTiger192::bdHashTiger192(alignedBuffer);
     return pbVar6;
   case BD_HASH_SHA1:
-    if (param_2 == (void *)0x0) {
+    if (alignedBuffer == (void *)0x0) {
       pbVar5 = bdMemory::allocate(0x18);
       if (pbVar5 != (bdHashSHA1 *)0x0) {
         pbVar4 = (bdHashMD5 *)bdHashSHA1::bdHashSHA1(pbVar5);
       }
       return (bdHash *)(bdHashSHA256 *)pbVar4;
     }
-    pbVar5 = bdHashSHA1::bdHashSHA1(param_2);
+    pbVar5 = bdHashSHA1::bdHashSHA1(alignedBuffer);
     return (bdHash *)pbVar5;
   case BD_HASH_MD5:
-    if (param_2 == (void *)0x0) {
+    if (alignedBuffer == (void *)0x0) {
       this_00 = bdMemory::allocate(0x18);
       if (this_00 != (bdHashMD5 *)0x0) {
         pbVar4 = bdHashMD5::bdHashMD5(this_00);
       }
       return (bdHash *)(bdHashSHA256 *)pbVar4;
     }
-    pbVar4 = bdHashMD5::bdHashMD5(param_2);
+    pbVar4 = bdHashMD5::bdHashMD5(alignedBuffer);
     return (bdHash *)pbVar4;
   case BD_HASH_SHA384:
-    if (param_2 == (void *)0x0) {
+    if (alignedBuffer == (void *)0x0) {
       pbVar2 = bdMemory::allocate(0x18);
       if (pbVar2 != (bdHashSHA384 *)0x0) {
         pbVar4 = (bdHashMD5 *)bdHashSHA384::bdHashSHA384(pbVar2);
       }
       return (bdHash *)(bdHashSHA256 *)pbVar4;
     }
-    pbVar2 = bdHashSHA384::bdHashSHA384(param_2);
+    pbVar2 = bdHashSHA384::bdHashSHA384(alignedBuffer);
     return (bdHash *)pbVar2;
   case BD_HASH_SHA512:
-    if (param_2 == (void *)0x0) {
+    if (alignedBuffer == (void *)0x0) {
       pbVar3 = bdMemory::allocate(0x18);
       if (pbVar3 != (bdHashSHA512 *)0x0) {
         pbVar4 = (bdHashMD5 *)bdHashSHA512::bdHashSHA512(pbVar3);
       }
       return (bdHash *)(bdHashSHA256 *)pbVar4;
     }
-    pbVar3 = bdHashSHA512::bdHashSHA512(param_2);
+    pbVar3 = bdHashSHA512::bdHashSHA512(alignedBuffer);
     return (bdHash *)pbVar3;
   default:
     bdHandleAssert(false,"\"false\" && false",
@@ -414,14 +415,14 @@ bdHash * __cdecl bdCryptoDynamic::allocateHash(bdHashAlgorithms param_1,void *pa
                  "Invalid bdHashAlgorithm[%d] passed to allocateHash()");
     return (bdHash *)0x0;
   }
-  if (param_2 == (void *)0x0) {
+  if (alignedBuffer == (void *)0x0) {
     pbVar1 = bdMemory::allocate(0x18);
     if (pbVar1 != (bdHashSHA256 *)0x0) {
       pbVar4 = (bdHashMD5 *)bdHashSHA256::bdHashSHA256(pbVar1);
     }
     return (bdHash *)(bdHashSHA256 *)pbVar4;
   }
-  pbVar1 = bdHashSHA256::bdHashSHA256(param_2);
+  pbVar1 = bdHashSHA256::bdHashSHA256(alignedBuffer);
   return (bdHash *)pbVar1;
 }
 
@@ -429,7 +430,8 @@ bdHash * __cdecl bdCryptoDynamic::allocateHash(bdHashAlgorithms param_1,void *pa
 // 14359BA50  allocateHMAC  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:97)
 
 bdHMac * __cdecl
-bdCryptoDynamic::allocateHMAC(bdHashAlgorithms param_1,uchar *param_2,uint param_3,void *param_4)
+bdCryptoDynamic::allocateHMAC
+          (bdHashAlgorithms hashAlgorithm,uchar *key,uint keySize,void *alignedBuffer)
 
 {
   bdHMacSHA512 *pbVar1;
@@ -439,49 +441,49 @@ bdCryptoDynamic::allocateHMAC(bdHashAlgorithms param_1,uchar *param_2,uint param
   bdHMacSHA256 *this_02;
   
   pbVar1 = (bdHMacSHA512 *)0x0;
-  if (param_1 == BD_HASH_SHA256) {
-    if (param_4 == (void *)0x0) {
+  if (hashAlgorithm == BD_HASH_SHA256) {
+    if (alignedBuffer == (void *)0x0) {
       this_02 = bdMemory::allocate(0x18);
       pbVar1 = (bdHMacSHA512 *)0x0;
       if (this_02 != (bdHMacSHA256 *)0x0) {
-        pbVar1 = (bdHMacSHA512 *)bdHMacSHA256::bdHMacSHA256(this_02,param_2,param_3);
+        pbVar1 = (bdHMacSHA512 *)bdHMacSHA256::bdHMacSHA256(this_02,key,keySize);
       }
     }
     else {
-      pbVar1 = (bdHMacSHA512 *)bdHMacSHA256::bdHMacSHA256(param_4,param_2,param_3);
+      pbVar1 = (bdHMacSHA512 *)bdHMacSHA256::bdHMacSHA256(alignedBuffer,key,keySize);
     }
   }
-  else if (param_1 == BD_HASH_SHA1) {
-    if (param_4 == (void *)0x0) {
+  else if (hashAlgorithm == BD_HASH_SHA1) {
+    if (alignedBuffer == (void *)0x0) {
       this_01 = bdMemory::allocate(0x18);
       if (this_01 != (bdHMacSHA1 *)0x0) {
-        pbVar1 = (bdHMacSHA512 *)bdHMacSHA1::bdHMacSHA1(this_01,param_2,param_3);
+        pbVar1 = (bdHMacSHA512 *)bdHMacSHA1::bdHMacSHA1(this_01,key,keySize);
       }
     }
     else {
-      pbVar1 = (bdHMacSHA512 *)bdHMacSHA1::bdHMacSHA1(param_4,param_2,param_3);
+      pbVar1 = (bdHMacSHA512 *)bdHMacSHA1::bdHMacSHA1(alignedBuffer,key,keySize);
     }
   }
-  else if (param_1 == BD_HASH_SHA384) {
-    if (param_4 == (void *)0x0) {
+  else if (hashAlgorithm == BD_HASH_SHA384) {
+    if (alignedBuffer == (void *)0x0) {
       this_00 = bdMemory::allocate(0x18);
       if (this_00 != (bdHMacSHA384 *)0x0) {
-        pbVar1 = (bdHMacSHA512 *)bdHMacSHA384::bdHMacSHA384(this_00,param_2,param_3);
+        pbVar1 = (bdHMacSHA512 *)bdHMacSHA384::bdHMacSHA384(this_00,key,keySize);
       }
     }
     else {
-      pbVar1 = (bdHMacSHA512 *)bdHMacSHA384::bdHMacSHA384(param_4,param_2,param_3);
+      pbVar1 = (bdHMacSHA512 *)bdHMacSHA384::bdHMacSHA384(alignedBuffer,key,keySize);
     }
   }
-  else if (param_1 == BD_HASH_SHA512) {
-    if (param_4 == (void *)0x0) {
+  else if (hashAlgorithm == BD_HASH_SHA512) {
+    if (alignedBuffer == (void *)0x0) {
       this = bdMemory::allocate(0x18);
       if (this != (bdHMacSHA512 *)0x0) {
-        pbVar1 = bdHMacSHA512::bdHMacSHA512(this,param_2,param_3);
+        pbVar1 = bdHMacSHA512::bdHMacSHA512(this,key,keySize);
       }
     }
     else {
-      pbVar1 = bdHMacSHA512::bdHMacSHA512(param_4,param_2,param_3);
+      pbVar1 = bdHMacSHA512::bdHMacSHA512(alignedBuffer,key,keySize);
     }
   }
   else {
@@ -501,13 +503,13 @@ bdCryptoDynamic::allocateHMAC(bdHashAlgorithms param_1,uchar *param_2,uint param
 // 14359B240  bdDynamicCypher  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:121)
 
 bdDynamicCypher * __thiscall
-bdDynamicCypher::bdDynamicCypher(bdDynamicCypher *this,bdCypherAlgorithms param_1)
+bdDynamicCypher::bdDynamicCypher(bdDynamicCypher *this,bdCypherAlgorithms algorithm)
 
 {
   bdCypher *pbVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  pbVar1 = bdCryptoDynamic::allocateCypher(param_1,&this->field2_0x10);
+  pbVar1 = bdCryptoDynamic::allocateCypher(algorithm,&this->field2_0x10);
   this->m_cypher = pbVar1;
   return this;
 }
@@ -533,13 +535,13 @@ void __thiscall bdDynamicCypher::~bdDynamicCypher(bdDynamicCypher *this)
 // 14359B2D0  bdDynamicHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:135)
 
 bdDynamicHash * __thiscall
-bdDynamicHash::bdDynamicHash(bdDynamicHash *this,bdHashAlgorithms param_1)
+bdDynamicHash::bdDynamicHash(bdDynamicHash *this,bdHashAlgorithms algorithm)
 
 {
   bdHash *pbVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  pbVar1 = bdCryptoDynamic::allocateHash(param_1,&this->field2_0x10);
+  pbVar1 = bdCryptoDynamic::allocateHash(algorithm,&this->field2_0x10);
   this->m_hash = pbVar1;
   return this;
 }
@@ -565,14 +567,13 @@ void __thiscall bdDynamicHash::~bdDynamicHash(bdDynamicHash *this)
 // 14359B280  bdDynamicHMAC  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcryptodynamic.cpp:151)
 
 bdDynamicHMAC * __thiscall
-bdDynamicHMAC::bdDynamicHMAC
-          (bdDynamicHMAC *this,bdHashAlgorithms param_1,uchar *param_2,uint param_3)
+bdDynamicHMAC::bdDynamicHMAC(bdDynamicHMAC *this,bdHashAlgorithms algorithm,uchar *key,uint keySize)
 
 {
   bdHMac *pbVar1;
   
   this->_padding_ = (longlong)&_vftable_;
-  pbVar1 = bdCryptoDynamic::allocateHMAC(param_1,param_2,param_3,&this->field2_0x10);
+  pbVar1 = bdCryptoDynamic::allocateHMAC(algorithm,key,keySize,&this->field2_0x10);
   this->m_hmac = pbVar1;
   return this;
 }

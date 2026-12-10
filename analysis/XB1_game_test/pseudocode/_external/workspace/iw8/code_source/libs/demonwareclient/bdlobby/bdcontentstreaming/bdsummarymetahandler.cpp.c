@@ -38,7 +38,7 @@ void __thiscall bdSummaryMetaHandler::~bdSummaryMetaHandler(bdSummaryMetaHandler
 // 1436D9830  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcontentstreaming/bdsummarymetahandler.cpp:22)
 
 bool __thiscall
-bdSummaryMetaHandler::deserialize(bdSummaryMetaHandler *this,bdReference<bdByteBuffer> param_1)
+bdSummaryMetaHandler::deserialize(bdSummaryMetaHandler *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -50,10 +50,10 @@ bdSummaryMetaHandler::deserialize(bdSummaryMetaHandler *this,bdReference<bdByteB
   
   uVar5 = 0xfffffffffffffffe;
   bVar4 = bdByteBuffer::readString
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->field_0xf2,0x400);
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->field_0xf2,0x400);
   if (bVar4) {
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0x20);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0x20);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436d987d;
@@ -61,18 +61,18 @@ bdSummaryMetaHandler::deserialize(bdSummaryMetaHandler *this,bdReference<bdByteB
   }
   bVar4 = false;
 LAB_1436d987d:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

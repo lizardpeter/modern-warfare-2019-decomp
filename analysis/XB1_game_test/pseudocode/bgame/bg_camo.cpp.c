@@ -32,26 +32,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl BG_Camo_LoadCache_Callback<1>(uint param_1,char *param_2)
+void __cdecl BG_Camo_LoadCache_Callback<1>(uint index,char *camoName)
 
 {
   Camo *pCVar1;
   
   pCVar1 = (Camo *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(camoName)","%s");
   }
-  if (0xfe < param_1) {
+  if (0xfe < index) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ca0a68);
   }
-  if (*param_2 != '\0') {
-    pCVar1 = Camo_Register(param_2);
+  if (*camoName != '\0') {
+    pCVar1 = Camo_Register(camoName);
   }
-  s_bgCamoGlob[1].ncsCamos[param_1] = pCVar1;
-  if (s_bgCamoGlob[1].ncsCamoCount < param_1 + 1) {
-    s_bgCamoGlob[1].ncsCamoCount = param_1 + 1;
+  s_bgCamoGlob[1].ncsCamos[index] = pCVar1;
+  if (s_bgCamoGlob[1].ncsCamoCount < index + 1) {
+    s_bgCamoGlob[1].ncsCamoCount = index + 1;
   }
   return;
 }
@@ -75,26 +75,26 @@ void __cdecl BG_Camo_LoadCache_Callback<1>(uint param_1,char *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl BG_Camo_LoadCache_Callback<0>(uint param_1,char *param_2)
+void __cdecl BG_Camo_LoadCache_Callback<0>(uint index,char *camoName)
 
 {
   Camo *pCVar1;
   
   pCVar1 = (Camo *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(camoName)","%s");
   }
-  if (0xfe < param_1) {
+  if (0xfe < index) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ca0a68);
   }
-  if (*param_2 != '\0') {
-    pCVar1 = Camo_Register(param_2);
+  if (*camoName != '\0') {
+    pCVar1 = Camo_Register(camoName);
   }
-  s_bgCamoGlob[0].ncsCamos[param_1] = pCVar1;
-  if (s_bgCamoGlob[0].ncsCamoCount < param_1 + 1) {
-    s_bgCamoGlob[0].ncsCamoCount = param_1 + 1;
+  s_bgCamoGlob[0].ncsCamos[index] = pCVar1;
+  if (s_bgCamoGlob[0].ncsCamoCount < index + 1) {
+    s_bgCamoGlob[0].ncsCamoCount = index + 1;
   }
   return;
 }
@@ -118,7 +118,7 @@ void __cdecl BG_Camo_LoadCache_Callback<0>(uint param_1,char *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl BG_Camo_Validate_Callback<1>(uint param_1,char *param_2)
+void __cdecl BG_Camo_Validate_Callback<1>(uint index,char *camoName)
 
 {
   byte bVar1;
@@ -131,13 +131,13 @@ void __cdecl BG_Camo_Validate_Callback<1>(uint param_1,char *param_2)
   ulonglong uVar8;
   BG_CamoGlob *pBVar9;
   
-  uVar8 = (ulonglong)param_1;
-  if (param_2 == (char *)0x0) {
+  uVar8 = (ulonglong)index;
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(camoName)","%s");
   }
-  if (0xfe < param_1) {
+  if (0xfe < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x58,
                        ASSERT_TYPE_ASSERT,
@@ -145,7 +145,7 @@ void __cdecl BG_Camo_Validate_Callback<1>(uint param_1,char *param_2)
                        "index doesn\'t index s_bgCamoGlobMaxSize[camoGlobIndex]\n\t%i not in [0, %i)"
                       );
   }
-  if (s_bgCamoGlob[1].ncsCamoCount <= param_1) {
+  if (s_bgCamoGlob[1].ncsCamoCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x59,
                        ASSERT_TYPE_ASSERT,
@@ -164,15 +164,15 @@ void __cdecl BG_Camo_Validate_Callback<1>(uint param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)camoName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)camoName];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -196,7 +196,7 @@ void __cdecl BG_Camo_Validate_Callback<1>(uint param_1,char *param_2)
     }
     lVar7 = lVar7 + -1;
   } while (uVar5 != 0);
-  if (param_1 == 0) {
+  if (index == 0) {
     return;
   }
 LAB_1402669a4:
@@ -206,15 +206,15 @@ LAB_1402669a4:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)camoName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)camoName];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -266,7 +266,7 @@ LAB_140266a64:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl BG_Camo_Validate_Callback<0>(uint param_1,char *param_2)
+void __cdecl BG_Camo_Validate_Callback<0>(uint index,char *camoName)
 
 {
   byte bVar1;
@@ -279,13 +279,13 @@ void __cdecl BG_Camo_Validate_Callback<0>(uint param_1,char *param_2)
   ulonglong uVar8;
   BG_CamoGlob *pBVar9;
   
-  uVar8 = (ulonglong)param_1;
-  if (param_2 == (char *)0x0) {
+  uVar8 = (ulonglong)index;
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"(camoName)","%s");
   }
-  if (0xfe < param_1) {
+  if (0xfe < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x58,
                        ASSERT_TYPE_ASSERT,
@@ -293,7 +293,7 @@ void __cdecl BG_Camo_Validate_Callback<0>(uint param_1,char *param_2)
                        "index doesn\'t index s_bgCamoGlobMaxSize[camoGlobIndex]\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)s_bgCamoGlob._2052_8_ <= param_1) {
+  if ((uint)s_bgCamoGlob._2052_8_ <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x59,
                        ASSERT_TYPE_ASSERT,
@@ -312,15 +312,15 @@ void __cdecl BG_Camo_Validate_Callback<0>(uint param_1,char *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)camoName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)camoName];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -344,7 +344,7 @@ void __cdecl BG_Camo_Validate_Callback<0>(uint param_1,char *param_2)
     }
     lVar7 = lVar7 + -1;
   } while (uVar5 != 0);
-  if (param_1 == 0) {
+  if (index == 0) {
     return;
   }
 LAB_140266dd5:
@@ -354,15 +354,15 @@ LAB_140266dd5:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (camoName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar6 = (byte *)param_2;
+  pbVar6 = (byte *)camoName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+    bVar1 = pbVar6[(longlong)pcVar3 - (longlong)camoName];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar6;
     pbVar6 = pbVar6 + 1;
@@ -418,7 +418,7 @@ LAB_140266e95:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl InitCamoGlob<1>(bool param_1)
+void __cdecl InitCamoGlob<1>(bool isFullInit)
 
 {
   byte bVar1;
@@ -430,7 +430,7 @@ void __cdecl InitCamoGlob<1>(bool param_1)
   longlong lVar6;
   
   UNRECOVERED_JUMPTABLE = s_bgProcessCamoStringsFunc[1];
-  if (param_1) {
+  if (isFullInit) {
     if (s_bgCamoGlob[1].ncsCamosInited) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x70,
@@ -512,7 +512,7 @@ void __cdecl InitCamoGlob<1>(bool param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl InitCamoGlob<0>(bool param_1)
+void __cdecl InitCamoGlob<0>(bool isFullInit)
 
 {
   byte bVar1;
@@ -524,7 +524,7 @@ void __cdecl InitCamoGlob<0>(bool param_1)
   longlong lVar6;
   
   UNRECOVERED_JUMPTABLE = s_bgProcessCamoStringsFunc[0];
-  if (param_1) {
+  if (isFullInit) {
     if (s_bgCamoGlob[0].ncsCamosInited) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0x70,
@@ -601,30 +601,30 @@ void __cdecl InitCamoGlob<0>(bool param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-uint __cdecl BG_Camo_GetIndexFromScrString(BG_CamoType param_1,scr_string_t param_2)
+uint __cdecl BG_Camo_GetIndexFromScrString(BG_CamoType camoType,scr_string_t str)
 
 {
   uint uVar1;
   BG_CamoGlob *pBVar2;
   
-  if (ENUM_VEHICLE_CAMO < param_1) {
+  if (ENUM_VEHICLE_CAMO < camoType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( camoType ) < (unsigned)( ENUM_CAMO_TYPE_COUNT )",
                        "camoType doesn\'t index ENUM_CAMO_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pBVar2 = s_bgCamoGlob + param_1;
-  if (s_bgCamoGlob[param_1].ncsCamosInited != false) {
+  pBVar2 = s_bgCamoGlob + camoType;
+  if (s_bgCamoGlob[camoType].ncsCamosInited != false) {
     uVar1 = 0;
-    if (s_bgCamoGlob[param_1].ncsCamoCount != 0) {
+    if (s_bgCamoGlob[camoType].ncsCamoCount != 0) {
       do {
-        if (pBVar2->ncsCamos[0]->internalName == param_2) {
+        if (pBVar2->ncsCamos[0]->internalName == str) {
           return uVar1;
         }
         uVar1 = uVar1 + 1;
         pBVar2 = (BG_CamoGlob *)(pBVar2->ncsCamos + 1);
-      } while (uVar1 < s_bgCamoGlob[param_1].ncsCamoCount);
+      } while (uVar1 < s_bgCamoGlob[camoType].ncsCamoCount);
     }
     return 0xffffffff;
   }
@@ -653,18 +653,18 @@ uint __cdecl BG_Camo_GetIndexFromScrString(BG_CamoType param_1,scr_string_t para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl BG_Camo_InitNCS(bool param_1)
+void __cdecl BG_Camo_InitNCS(bool isFullInit)
 
 {
   bool bVar1;
   
-  InitCamoGlob<0>(param_1);
+  InitCamoGlob<0>(isFullInit);
   bVar1 = Com_GameMode_SupportsFeature(VEHICLE_CAMO);
   if (bVar1) {
-    InitCamoGlob<1>(param_1);
+    InitCamoGlob<1>(isFullInit);
     return;
   }
-  if (param_1) {
+  if (isFullInit) {
     s_bgCamoGlob[1].ncsCamosInited = false;
     s_bgCamoGlob[1].ncsCamoCount = 0;
     memset(s_bgCamoGlob + 1,0,0x800);
@@ -728,10 +728,10 @@ void __cdecl BG_Camo_ClearNCS(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-Camo * __cdecl BG_Camo_GetCamo(uint param_1)
+Camo * __cdecl BG_Camo_GetCamo(uint index)
 
 {
-  return s_bgCamoGlob[0].ncsCamos[param_1];
+  return s_bgCamoGlob[0].ncsCamos[index];
 }
 
 
@@ -762,12 +762,12 @@ uint __cdecl BG_Camo_GetCamoCount(void)
 
 // 1402676D0  BG_Camo_GetIndexFromScrString  (bgame/bg_camo.cpp:230)
 
-uint __cdecl BG_Camo_GetIndexFromScrString(scr_string_t param_1)
+uint __cdecl BG_Camo_GetIndexFromScrString(scr_string_t str)
 
 {
   uint uVar1;
   
-  uVar1 = BG_Camo_GetIndexFromScrString(ENUM_WEAPON_CAMO,param_1);
+  uVar1 = BG_Camo_GetIndexFromScrString(ENUM_WEAPON_CAMO,str);
   return uVar1;
 }
 
@@ -791,28 +791,28 @@ uint __cdecl BG_Camo_GetIndexFromScrString(scr_string_t param_1)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 DObjCamoParams * __cdecl
-BG_Camo_GetWeaponDObjCamoParams(Weapon *param_1,bool param_2,DObjCamoParams *param_3)
+BG_Camo_GetWeaponDObjCamoParams(Weapon *r_weapon,bool viewModel,DObjCamoParams *outLocalParams)
 
 {
   bool bVar1;
   
-  bVar1 = BG_WeaponIsUsingCamo(param_1);
+  bVar1 = BG_WeaponIsUsingCamo(r_weapon);
   if (!bVar1) {
     return (DObjCamoParams *)0x0;
   }
-  if (s_bgCamoGlob[0].ncsCamoCount <= param_1->weaponCamo) {
+  if (s_bgCamoGlob[0].ncsCamoCount <= r_weapon->weaponCamo) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"","Camo index out of range: %d >= %d");
   }
-  if (s_bgCamoGlob[0].ncsCamos[param_1->weaponCamo] == (Camo *)0x0) {
+  if (s_bgCamoGlob[0].ncsCamos[r_weapon->weaponCamo] == (Camo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_camo.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(camo)","%s");
   }
-  (param_3->field0_0x0).camo = s_bgCamoGlob[0].ncsCamos[param_1->weaponCamo];
-  param_3->overrideType = MATERIAL_OVERRIDETYPE_CAMO;
-  return param_3;
+  (outLocalParams->field0_0x0).camo = s_bgCamoGlob[0].ncsCamos[r_weapon->weaponCamo];
+  outLocalParams->overrideType = MATERIAL_OVERRIDETYPE_CAMO;
+  return outLocalParams;
 }
 
 
@@ -833,7 +833,7 @@ BG_Camo_GetWeaponDObjCamoParams(Weapon *param_1,bool param_2,DObjCamoParams *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-Camo * __cdecl BG_Camo_GetVehicleCamo(uint param_1)
+Camo * __cdecl BG_Camo_GetVehicleCamo(uint index)
 
 {
   bool bVar1;
@@ -845,7 +845,7 @@ Camo * __cdecl BG_Camo_GetVehicleCamo(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_CAMO ))","%s");
   }
-  return s_bgCamoGlob[1].ncsCamos[param_1];
+  return s_bgCamoGlob[1].ncsCamos[index];
 }
 
 
@@ -885,7 +885,7 @@ uint __cdecl BG_Camo_GetVehicleCamoCount(void)
 
 // 1402677D0  BG_Camo_GetVehicleCamoIndexFromScrString  (bgame/bg_camo.cpp:275)
 
-uint __cdecl BG_Camo_GetVehicleCamoIndexFromScrString(scr_string_t param_1)
+uint __cdecl BG_Camo_GetVehicleCamoIndexFromScrString(scr_string_t str)
 
 {
   bool bVar1;
@@ -898,7 +898,7 @@ uint __cdecl BG_Camo_GetVehicleCamoIndexFromScrString(scr_string_t param_1)
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_CAMO ))","%s");
   }
-  uVar2 = BG_Camo_GetIndexFromScrString(ENUM_VEHICLE_CAMO,param_1);
+  uVar2 = BG_Camo_GetIndexFromScrString(ENUM_VEHICLE_CAMO,str);
   return uVar2;
 }
 

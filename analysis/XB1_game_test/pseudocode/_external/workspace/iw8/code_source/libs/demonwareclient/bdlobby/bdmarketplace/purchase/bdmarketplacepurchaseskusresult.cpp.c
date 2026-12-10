@@ -28,7 +28,8 @@ bdMarketplacePurchaseSkusResult::bdMarketplacePurchaseSkusResult
 
 bdMarketplacePurchaseSkusResult * __thiscall
 bdMarketplacePurchaseSkusResult::bdMarketplacePurchaseSkusResult
-          (bdMarketplacePurchaseSkusResult *this,uint param_1,bdMarketplaceCouponInventory *param_2)
+          (bdMarketplacePurchaseSkusResult *this,uint numCouponInventories,
+          bdMarketplaceCouponInventory *couponInventories)
 
 {
   int in_R9D;
@@ -42,8 +43,8 @@ bdMarketplacePurchaseSkusResult::bdMarketplacePurchaseSkusResult
   *(undefined ***)this = &_vftable__for__bdTaskResult__;
   *(undefined ***)(this->m_auditLogId + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8)
        = &_vftable__for__bdReferencable__;
-  this->m_numCouponInventories = param_1;
-  this->m_couponInventories = param_2;
+  this->m_numCouponInventories = numCouponInventories;
+  this->m_couponInventories = couponInventories;
   return this;
 }
 
@@ -52,7 +53,7 @@ bdMarketplacePurchaseSkusResult::bdMarketplacePurchaseSkusResult
 
 bool __thiscall
 bdMarketplacePurchaseSkusResult::deserialize
-          (bdMarketplacePurchaseSkusResult *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplacePurchaseSkusResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -70,12 +71,12 @@ bdMarketplacePurchaseSkusResult::deserialize
   undefined8 uVar10;
   
   uVar10 = 0xfffffffffffffffe;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar6 = bdByteBuffer::readString
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_auditLogId,0x19);
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_auditLogId,0x19);
   if (bVar6) {
     bVar6 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numCouponInventories);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numCouponInventories);
     if (bVar6) {
       bVar6 = true;
       goto LAB_1436887dd;
@@ -93,7 +94,7 @@ LAB_143688826:
       else {
         pbVar3 = this->m_couponInventories;
         pcVar4 = (code *)**(undefined8 **)(pbVar3 + uVar9);
-        local_res8 = (param_1.m_ptr)->_padding_;
+        local_res8 = (buffer.m_ptr)->_padding_;
         if (local_res8 != 0) {
           LOCK();
           *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
@@ -107,18 +108,18 @@ LAB_143688826:
       uVar9 = (ulonglong)bVar8;
     } while ((uint)bVar8 < this->m_numCouponInventories);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;

@@ -20,7 +20,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-float __cdecl BG_Ballistics_TravelTimeForDistance(Weapon *param_1,bool param_2,float param_3)
+float __cdecl BG_Ballistics_TravelTimeForDistance(Weapon *weapon,bool isAlternate,float distance)
 
 {
   uint uVar1;
@@ -58,14 +58,14 @@ float __cdecl BG_Ballistics_TravelTimeForDistance(Weapon *param_1,bool param_2,f
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c48;
   fVar21 = 0.0;
-  if (param_3 < 0.0) {
+  if (distance < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"(distance >= 0.0f)","%s");
   }
-  pBVar11 = BG_GetBallisticInfo(param_1,param_2);
+  pBVar11 = BG_GetBallisticInfo(weapon,isAlternate);
   pfVar17 = pBVar11->calculated->distances;
-  auVar23._0_4_ = BG_GetBallisticMuzzleVelocityScale(param_1,param_2);
+  auVar23._0_4_ = BG_GetBallisticMuzzleVelocityScale(weapon,isAlternate);
   auVar23._4_60_ = extraout_var;
   auVar4 = vshufps_avx(auVar23._0_16_,auVar23._0_16_,0);
   if (auVar23._0_4_ != 1.0) {
@@ -161,7 +161,7 @@ float __cdecl BG_Ballistics_TravelTimeForDistance(Weapon *param_1,bool param_2,f
   if (0 < iVar2) {
     do {
       lVar14 = lVar18 >> 1;
-      if (pfVar16[lVar14] < param_3) {
+      if (pfVar16[lVar14] < distance) {
         pfVar16 = pfVar16 + lVar14 + 1;
         lVar14 = lVar18 + (-1 - lVar14);
       }
@@ -187,7 +187,7 @@ float __cdecl BG_Ballistics_TravelTimeForDistance(Weapon *param_1,bool param_2,f
       if (lVar18 < 0) {
         fVar22 = fVar22 + 1.8446744e+19;
       }
-      fVar21 = ((param_3 - pfVar16[-1]) / fVar21) * 0.008 + fVar22 * 0.001;
+      fVar21 = ((distance - pfVar16[-1]) / fVar21) * 0.008 + fVar22 * 0.001;
     }
   }
   else {
@@ -201,7 +201,7 @@ float __cdecl BG_Ballistics_TravelTimeForDistance(Weapon *param_1,bool param_2,f
 
 float __cdecl
 BG_Ballistics_HorizontalTravelTimeToTarget
-          (Weapon *param_1,bool param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (Weapon *weapon,bool isAlternate,vec3_t *shooterPos,vec3_t *shooterDir,vec3_t *targetPos)
 
 {
   undefined1 auVar1 [16];
@@ -210,25 +210,25 @@ BG_Ballistics_HorizontalTravelTimeToTarget
   float fVar4;
   float fVar5;
   
-  if (0.002 <= ABS((param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                   param_4->v[2] * param_4->v[2]) - 1.0)) {
+  if (0.002 <= ABS((shooterDir->v[0] * shooterDir->v[0] + shooterDir->v[1] * shooterDir->v[1] +
+                   shooterDir->v[2] * shooterDir->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,"(Vec3IsNormalized( shooterDir ))","%s");
   }
-  fVar3 = param_5->v[0] - param_3->v[0];
-  fVar2 = param_5->v[1] - param_3->v[1];
-  if (0.0 <= param_4->v[1] * fVar2 + param_4->v[0] * fVar3 +
-             (param_5->v[2] - param_3->v[2]) * param_4->v[2]) {
+  fVar3 = targetPos->v[0] - shooterPos->v[0];
+  fVar2 = targetPos->v[1] - shooterPos->v[1];
+  if (0.0 <= shooterDir->v[1] * fVar2 + shooterDir->v[0] * fVar3 +
+             (targetPos->v[2] - shooterPos->v[2]) * shooterDir->v[2]) {
     fVar5 = SQRT(fVar2 * fVar2 + fVar3 * fVar3);
     auVar1 = vcmpss_avx(ZEXT416((uint)fVar5),ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(ZEXT416((uint)fVar5),SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar4 = 1.0 / auVar1._0_4_;
-    fVar3 = fVar3 * fVar4 * param_4->v[0] + fVar2 * fVar4 * param_4->v[1];
+    fVar3 = fVar3 * fVar4 * shooterDir->v[0] + fVar2 * fVar4 * shooterDir->v[1];
     if (1e-06 <= fVar3) {
       fVar5 = fVar5 / fVar3;
       if (0.0 < fVar5) {
-        fVar3 = BG_Ballistics_TravelTimeForDistance(param_1,param_2,fVar5);
+        fVar3 = BG_Ballistics_TravelTimeForDistance(weapon,isAlternate,fVar5);
         return fVar3;
       }
                     /* WARNING: Subroutine does not return */
@@ -245,7 +245,8 @@ BG_Ballistics_HorizontalTravelTimeToTarget
 
 void __cdecl
 BG_Ballistics_CalculateDisplacement
-          (BallisticInfo *param_1,int param_2,float param_3,vec3_t *param_4,vec3_t *param_5)
+          (BallisticInfo *ballisticInfo,int timeInFlightMs,float scalar,vec3_t *dir,
+          vec3_t *outDisplacement)
 
 {
   float fVar1;
@@ -253,29 +254,30 @@ BG_Ballistics_CalculateDisplacement
   float fVar3;
   int iVar4;
   
-  if (param_1 == (BallisticInfo *)0x0) {
+  if (ballisticInfo == (BallisticInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(ballisticInfo)","%s");
   }
-  if (param_2 < 0) {
+  if (timeInFlightMs < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(timeInFlightMs >= 0)","%s");
   }
-  iVar2 = param_1->calculated->numDistanceEntries;
+  iVar2 = ballisticInfo->calculated->numDistanceEntries;
   iVar4 = iVar2 + -1;
-  if (param_2 >> 3 < iVar2) {
-    iVar4 = param_2 >> 3;
+  if (timeInFlightMs >> 3 < iVar2) {
+    iVar4 = timeInFlightMs >> 3;
   }
-  fVar3 = param_3 * param_1->calculated->distances[iVar4];
-  param_5->v[0] = fVar3 * param_4->v[0];
-  param_5->v[1] = fVar3 * param_4->v[1];
-  fVar1 = param_4->v[2];
-  param_5->v[2] = fVar3 * fVar1;
-  param_5->v[2] =
+  fVar3 = scalar * ballisticInfo->calculated->distances[iVar4];
+  outDisplacement->v[0] = fVar3 * dir->v[0];
+  outDisplacement->v[1] = fVar3 * dir->v[1];
+  fVar1 = dir->v[2];
+  outDisplacement->v[2] = fVar3 * fVar1;
+  outDisplacement->v[2] =
        fVar3 * fVar1 -
-       param_1->gravityFactor * 193.0 * (float)param_2 * 0.001 * (float)param_2 * 0.001;
+       ballisticInfo->gravityFactor * 193.0 * (float)timeInFlightMs * 0.001 *
+       (float)timeInFlightMs * 0.001;
   return;
 }
 

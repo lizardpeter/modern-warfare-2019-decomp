@@ -3,7 +3,7 @@
 // 1417E5030  AutomatedInput_KeyBits  (client/cl_input_automated.h:23)
 
 AutomatedInput_KeyBits * __thiscall
-AutomatedInput_KeyBits::AutomatedInput_KeyBits(AutomatedInput_KeyBits *this,int param_1)
+AutomatedInput_KeyBits::AutomatedInput_KeyBits(AutomatedInput_KeyBits *this,int keyNum)
 
 {
   uint *puVar1;
@@ -15,15 +15,15 @@ AutomatedInput_KeyBits::AutomatedInput_KeyBits(AutomatedInput_KeyBits *this,int 
   (this->keyBits).array[4] = 0;
   (this->keyBits).array[5] = 0;
   (this->keyBits).array[6] = 0;
-  if (param_1 != 0) {
-    if (0xdf < (uint)param_1) {
+  if (keyNum != 0) {
+    if (0xdf < (uint)keyNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar1 = (this->keyBits).array + ((uint)param_1 >> 5);
-    *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_1 & 0x1f);
+    puVar1 = (this->keyBits).array + ((uint)keyNum >> 5);
+    *puVar1 = *puVar1 | 0x80000000U >> ((byte)keyNum & 0x1f);
   }
   return this;
 }
@@ -135,7 +135,8 @@ IWStaticCircularQueue<UINavCommand,256,unsigned_short>::PopFront
 
 void __cdecl
 UI_AutoNavigation_CreateInputSequence
-          (bdJSONDeserializer *param_1,bdJSONDeserializer *param_2,UINavConnection *param_3)
+          (bdJSONDeserializer *connection,bdJSONDeserializer *inputList,
+          UINavConnection *navConnection)
 
 {
   bool bVar1;
@@ -156,7 +157,7 @@ UI_AutoNavigation_CreateInputSequence
   
   local_870 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_8f8;
-  local_868 = param_2;
+  local_868 = inputList;
   bdJSONDeserializer::bdJSONDeserializer(&local_8b0);
   if (0x7ff < (uint)s_uiNavGlob.inputRecordCount) {
                     /* WARNING: Subroutine does not return */
@@ -168,11 +169,11 @@ UI_AutoNavigation_CreateInputSequence
                       );
   }
   lVar3 = (longlong)s_uiNavGlob.inputRecordCount;
-  if (param_2->m_count + s_uiNavGlob.inputRecordCount < 0x800) {
-    s_uiNavGlob.inputRecordCount = s_uiNavGlob.inputRecordCount + param_2->m_count;
-    (param_3->field2_0x10).abInputs = s_uiNavGlob.inputRecords + lVar3;
-    param_3->abInputsCount = param_2->m_count;
-    bdJSONDeserializer::getChild(param_2,&local_8b0,(char *)0x0,0);
+  if (inputList->m_count + s_uiNavGlob.inputRecordCount < 0x800) {
+    s_uiNavGlob.inputRecordCount = s_uiNavGlob.inputRecordCount + inputList->m_count;
+    (navConnection->field2_0x10).abInputs = s_uiNavGlob.inputRecords + lVar3;
+    navConnection->abInputsCount = inputList->m_count;
+    bdJSONDeserializer::getChild(inputList,&local_8b0,(char *)0x0,0);
     if (local_8b0.m_parsed != false) {
       this = (bitarray_base<bitarray<224>_> *)&s_uiNavGlob.inputRecords[lVar3].keys;
       do {
@@ -198,7 +199,7 @@ UI_AutoNavigation_CreateInputSequence
               uVar2 = Com_Keys_StringToKeynum(local_838);
               if ((int)uVar2 < 1) {
                 if (uVar2 != 0) {
-                  bdJSONDeserializer::getString(param_1,"name",local_438,0x400);
+                  bdJSONDeserializer::getString(connection,"name",local_438,0x400);
                   Com_PrintWarning(0xd,
                                    "ui_nav: Connection \'%s\' has an unrecognized input key \'%s\'. Valid keys:\n"
                                   );
@@ -224,7 +225,7 @@ UI_AutoNavigation_CreateInputSequence
       } while (local_8b0.m_parsed != false);
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_8b0);
-    bdJSONDeserializer::~bdJSONDeserializer(param_2);
+    bdJSONDeserializer::~bdJSONDeserializer(inputList);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -241,7 +242,8 @@ UI_AutoNavigation_CreateInputSequence
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl UI_AutoNavigation_AddTargetButton(bdJSONDeserializer *param_1,UINavConnection *param_2)
+void __cdecl
+UI_AutoNavigation_AddTargetButton(bdJSONDeserializer *targetList,UINavConnection *navConnection)
 
 {
   bool bVar1;
@@ -255,32 +257,33 @@ void __cdecl UI_AutoNavigation_AddTargetButton(bdJSONDeserializer *param_1,UINav
   
   local_428 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_478;
-  local_420 = param_1;
+  local_420 = targetList;
   bdJSONDeserializer::bdJSONDeserializer(&local_448);
-  if (param_2 == (UINavConnection *)0x0) {
+  if (navConnection == (UINavConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_automation.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(navConnection)","%s");
   }
-  param_2->abInputsCount = 0;
-  param_2->field2_0x10 = (UINavConnection_u_16)0xffffffffffffffff;
-  bdJSONDeserializer::getChild(param_1,&local_448,(char *)0x0,0);
+  navConnection->abInputsCount = 0;
+  navConnection->field2_0x10 = (UINavConnection_u_16)0xffffffffffffffff;
+  bdJSONDeserializer::getChild(targetList,&local_448,(char *)0x0,0);
   do {
     if (local_448.m_parsed == false) {
       bdJSONDeserializer::~bdJSONDeserializer(&local_448);
-      bdJSONDeserializer::~bdJSONDeserializer(param_1);
+      bdJSONDeserializer::~bdJSONDeserializer(targetList);
       return;
     }
     bVar1 = bdJSONDeserializer::hasKey(&local_448,"button");
     if ((bVar1) &&
        (bVar1 = bdJSONDeserializer::getString(&local_448,"button",local_418,0x400), bVar1)) {
       if (s_uiNavGlob.targetElementNameCount < 0x100) {
-        (param_2->field2_0x10)._s_1.targetButtonNameIndex = s_uiNavGlob.targetElementNameCount;
+        (navConnection->field2_0x10)._s_1.targetButtonNameIndex = s_uiNavGlob.targetElementNameCount
+        ;
         s_uiNavGlob.targetElementNameCount = s_uiNavGlob.targetElementNameCount + 1;
         bVar1 = Core_strncpy_truncate
                           (s_uiNavGlob.targetElementNames
-                           [(param_2->field2_0x10)._s_1.targetButtonNameIndex],0x100,local_418,0x20)
-        ;
+                           [(navConnection->field2_0x10)._s_1.targetButtonNameIndex],0x100,local_418
+                           ,0x20);
         if (bVar1) goto LAB_1417e55d2;
         pcVar2 = "ui_nav: Target button \'%s\' has a name that\'s longer than %d characters.\n";
       }
@@ -294,11 +297,12 @@ LAB_1417e55d2:
     if ((bVar1) && (bVar1 = bdJSONDeserializer::getString(&local_448,"tab",local_418,0x400), bVar1))
     {
       if (s_uiNavGlob.targetElementNameCount < 0x100) {
-        (param_2->field2_0x10)._s_1.targetTabNameIndex = s_uiNavGlob.targetElementNameCount;
+        (navConnection->field2_0x10)._s_1.targetTabNameIndex = s_uiNavGlob.targetElementNameCount;
         s_uiNavGlob.targetElementNameCount = s_uiNavGlob.targetElementNameCount + 1;
         bVar1 = Core_strncpy_truncate
                           (s_uiNavGlob.targetElementNames
-                           [(param_2->field2_0x10)._s_1.targetTabNameIndex],0x100,local_418,0x20);
+                           [(navConnection->field2_0x10)._s_1.targetTabNameIndex],0x100,local_418,
+                           0x20);
         if (bVar1) goto LAB_1417e566f;
         pcVar2 = "ui_nav: Target tab \'%s\' has a name that\'s longer than %d characters.\n";
       }
@@ -321,9 +325,9 @@ LAB_1417e566f:
 
 void __cdecl
 UI_AutoNavigation_CreateNodeConnections
-          (bdJSONDeserializer *param_1,
-          fixed_map<unsigned_int,UINavNode_*,256,ntl::less<unsigned_int,unsigned_int>_> *param_2,
-          uint param_3)
+          (bdJSONDeserializer *node,
+          fixed_map<unsigned_int,UINavNode_*,256,ntl::less<unsigned_int,unsigned_int>_> *nodeMap,
+          uint nodeIndex)
 
 {
   undefined1 *puVar1;
@@ -333,12 +337,12 @@ UI_AutoNavigation_CreateNodeConnections
   bool bVar5;
   byte bVar6;
   byte bVar7;
-  char *pcVar8;
-  undefined1 *puVar9;
-  longlong lVar10;
-  UINavConnection *pUVar11;
-  uint uVar12;
-  byte *pbVar13;
+  char *fmt;
+  undefined1 *puVar8;
+  longlong lVar9;
+  UINavConnection *navConnection;
+  uint uVar10;
+  byte *pbVar11;
   undefined1 auStackY_538 [32];
   bdJSONDeserializer local_4f8;
   bdJSONDeserializer local_4d8;
@@ -352,11 +356,11 @@ UI_AutoNavigation_CreateNodeConnections
   
   local_498 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_538;
-  uVar3 = (ulonglong)param_3;
+  uVar3 = (ulonglong)nodeIndex;
   bdJSONDeserializer::bdJSONDeserializer(&local_490);
-  bVar5 = bdJSONDeserializer::hasKey(param_1,"connections");
-  if ((bVar5) && (bVar5 = bdJSONDeserializer::getArray(param_1,"connections",&local_490), bVar5)) {
-    if (0xff < param_3) {
+  bVar5 = bdJSONDeserializer::hasKey(node,"connections");
+  if ((bVar5) && (bVar5 = bdJSONDeserializer::getArray(node,"connections",&local_490), bVar5)) {
+    if (0xff < nodeIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_automation.cpp",0x104,
                          ASSERT_TYPE_ASSERT,
@@ -368,50 +372,50 @@ UI_AutoNavigation_CreateNodeConnections
     while (local_4f8.m_parsed != false) {
       bVar5 = bdJSONDeserializer::getString(&local_4f8,"name",(char *)&local_448,0x400);
       if (bVar5) {
-        uVar12 = 0x1505;
+        uVar10 = 0x1505;
         if (local_448 != 0) {
-          pbVar13 = &local_448;
+          pbVar11 = &local_448;
           bVar6 = local_448;
           do {
             bVar7 = bVar6 | 0x20;
             if (0x19 < (int)(char)bVar6 - 0x41U) {
               bVar7 = bVar6;
             }
-            uVar12 = uVar12 * 0x21 + (int)(char)bVar7;
-            pbVar13 = pbVar13 + 1;
-            bVar6 = *pbVar13;
+            uVar10 = uVar10 * 0x21 + (int)(char)bVar7;
+            pbVar11 = pbVar11 + 1;
+            bVar6 = *pbVar11;
           } while (bVar6 != 0);
         }
-        puVar1 = &param_2->field_0x3008;
+        puVar1 = &nodeMap->field_0x3008;
         puVar4 = puVar1;
-        puVar9 = *(undefined1 **)&param_2->field_0x3010;
-        while (puVar9 != (undefined1 *)0x0) {
-          if (*(uint *)(puVar9 + 0x20) < uVar12) {
-            puVar9 = *(undefined1 **)(puVar9 + 0x18);
+        puVar8 = *(undefined1 **)&nodeMap->field_0x3010;
+        while (puVar8 != (undefined1 *)0x0) {
+          if (*(uint *)(puVar8 + 0x20) < uVar10) {
+            puVar8 = *(undefined1 **)(puVar8 + 0x18);
           }
           else {
-            puVar4 = puVar9;
-            puVar9 = *(undefined1 **)(puVar9 + 0x10);
+            puVar4 = puVar8;
+            puVar8 = *(undefined1 **)(puVar8 + 0x10);
           }
         }
         if (puVar4 == puVar1) {
 LAB_1417e667c:
-          pcVar8 = "ui_nav: Could not find ui navigation screen: \'%s\'\n";
+          fmt = "ui_nav: Could not find ui navigation screen: \'%s\'\n";
           goto LAB_1417e66a9;
         }
-        puVar9 = puVar1;
-        if (*(uint *)(puVar4 + 0x20) <= uVar12) {
-          puVar9 = puVar4;
+        puVar8 = puVar1;
+        if (*(uint *)(puVar4 + 0x20) <= uVar10) {
+          puVar8 = puVar4;
         }
-        if (puVar9 == puVar1) goto LAB_1417e667c;
+        if (puVar8 == puVar1) goto LAB_1417e667c;
         bdJSONDeserializer::bdJSONDeserializer(&local_4b8);
         bdJSONDeserializer::bdJSONDeserializer(&local_4d8);
-        if (puVar9 == (undefined1 *)0x0) {
+        if (puVar8 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x57
                              ,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pUVar2 = *(UINavNode **)(puVar9 + 0x28);
+        pUVar2 = *(UINavNode **)(puVar8 + 0x28);
         if (0x3ff < (uint)s_uiNavGlob.connectionCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_automation.cpp",0x11a,
@@ -421,12 +425,12 @@ LAB_1417e667c:
                              "s_uiNavGlob.connectionCount doesn\'t index s_uiNavGlob.connections\n\t%i not in [0, %i)"
                             );
         }
-        lVar10 = (longlong)s_uiNavGlob.connectionCount;
-        pUVar11 = s_uiNavGlob.connections + lVar10;
+        lVar9 = (longlong)s_uiNavGlob.connectionCount;
+        navConnection = s_uiNavGlob.connections + lVar9;
         s_uiNavGlob.connectionCount = s_uiNavGlob.connectionCount + 1;
-        pUVar11->next = s_uiNavGlob.nodes[uVar3].children;
-        s_uiNavGlob.nodes[uVar3].children = pUVar11;
-        s_uiNavGlob.connections[lVar10].dest = pUVar2;
+        navConnection->next = s_uiNavGlob.nodes[uVar3].children;
+        s_uiNavGlob.nodes[uVar3].children = navConnection;
+        s_uiNavGlob.connections[lVar9].dest = pUVar2;
         bVar5 = bdJSONDeserializer::hasKey(&local_4f8,"target");
         if (((bVar5) &&
             (bVar5 = bdJSONDeserializer::getArray(&local_4f8,"target",&local_4d8), bVar5)) &&
@@ -435,7 +439,7 @@ LAB_1417e667c:
           local_468._4_4_ = local_4d8._4_4_;
           local_468.m_ptr = local_4d8.m_ptr;
           local_468.m_end = local_4d8.m_end;
-          UI_AutoNavigation_AddTargetButton(&local_468,pUVar11);
+          UI_AutoNavigation_AddTargetButton(&local_468,navConnection);
         }
         else {
           bVar5 = bdJSONDeserializer::hasKey(&local_4f8,"inputs");
@@ -446,7 +450,7 @@ LAB_1417e667c:
             local_468._4_4_ = local_4b8._4_4_;
             local_468.m_ptr = local_4b8.m_ptr;
             local_468.m_end = local_4b8.m_end;
-            UI_AutoNavigation_CreateInputSequence(&local_4f8,&local_468,pUVar11);
+            UI_AutoNavigation_CreateInputSequence(&local_4f8,&local_468,navConnection);
           }
           else {
             bdJSONDeserializer::getString(&local_4f8,"name",(char *)&local_448,0x400);
@@ -464,20 +468,20 @@ LAB_1417e667c:
                              "s_uiNavGlob.connectionCount doesn\'t index s_uiNavGlob.connections\n\t%i not in [0, %i)"
                             );
         }
-        lVar10 = (longlong)s_uiNavGlob.connectionCount;
+        lVar9 = (longlong)s_uiNavGlob.connectionCount;
         s_uiNavGlob.connectionCount = s_uiNavGlob.connectionCount + 1;
-        s_uiNavGlob.connections[lVar10].next = pUVar2->parents;
-        pUVar2->parents = s_uiNavGlob.connections + lVar10;
-        s_uiNavGlob.connections[lVar10].dest = (UINavNode *)(uVar3 * 0x20 + 0x14f7c3558);
+        s_uiNavGlob.connections[lVar9].next = pUVar2->parents;
+        pUVar2->parents = s_uiNavGlob.connections + lVar9;
+        s_uiNavGlob.connections[lVar9].dest = (UINavNode *)(uVar3 * 0x20 + 0x14f7c3558);
         bdJSONDeserializer::~bdJSONDeserializer(&local_4d8);
         bdJSONDeserializer::~bdJSONDeserializer(&local_4b8);
       }
       else {
         local_448 = 0;
-        bdJSONDeserializer::getString(param_1,"name",(char *)&local_448,0x400);
-        pcVar8 = "ui_nav: A connection on screen \'%s\' is missing the \'name\' field.\n";
+        bdJSONDeserializer::getString(node,"name",(char *)&local_448,0x400);
+        fmt = "ui_nav: A connection on screen \'%s\' is missing the \'name\' field.\n";
 LAB_1417e66a9:
-        Com_PrintWarning(0xd,pcVar8);
+        Com_PrintWarning(0xd,fmt);
       }
       bdJSONDeserializer::getNext(&local_4f8,&local_4f8,(char *)0x0,0);
     }
@@ -496,8 +500,8 @@ LAB_1417e66a9:
 
 void __cdecl
 UI_AutoNavigation_CreateNode
-          (bdJSONDeserializer *param_1,
-          fixed_map<unsigned_int,UINavNode_*,256,ntl::less<unsigned_int,unsigned_int>_> *param_2)
+          (bdJSONDeserializer *node,
+          fixed_map<unsigned_int,UINavNode_*,256,ntl::less<unsigned_int,unsigned_int>_> *nodeMap)
 
 {
   AutomatedInput_Record *pAVar1;
@@ -518,7 +522,7 @@ UI_AutoNavigation_CreateNode
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_498;
-  bVar2 = bdJSONDeserializer::getString(param_1,"name",(char *)&local_438,0x400);
+  bVar2 = bdJSONDeserializer::getString(node,"name",(char *)&local_438,0x400);
   if (!bVar2) {
     Com_PrintWarning(0xd,"ui_nav: Screen missing \'name\' field.  Text: \'%s\'\n");
     return;
@@ -552,14 +556,14 @@ UI_AutoNavigation_CreateNode
   }
   prVar6->m_color = EVar9;
   s_uiNavGlob.nodes[lVar5].displayId = EVar9;
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"splitscreenjoin");
+  bVar2 = bdJSONDeserializer::hasKey(node,"splitscreenjoin");
   if (bVar2) {
     s_uiNavGlob.nodes[lVar5].splitScreenJoin = true;
   }
   Com_Printf(0xd,"ui_nav: Parsed screen %s, id %u\n");
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"screen");
+  bVar2 = bdJSONDeserializer::hasKey(node,"screen");
   if ((bVar2) &&
-     (bVar2 = bdJSONDeserializer::getString(param_1,"screen",(char *)&local_438,0x400), bVar2)) {
+     (bVar2 = bdJSONDeserializer::getString(node,"screen",(char *)&local_438,0x400), bVar2)) {
     if (local_438 != 0) {
       pbVar11 = &local_438;
       do {
@@ -576,8 +580,8 @@ UI_AutoNavigation_CreateNode
   }
   local_458.mp_parent._0_4_ = prVar6->m_color;
   bVar2 = true;
-  pAVar8 = *(AutomatedInput_Record **)&param_2->field_0x3010;
-  pAVar1 = (AutomatedInput_Record *)&param_2->field_0x3008;
+  pAVar8 = *(AutomatedInput_Record **)&nodeMap->field_0x3010;
+  pAVar1 = (AutomatedInput_Record *)&nodeMap->field_0x3008;
   while (pAVar8 != (AutomatedInput_Record *)0x0) {
     bVar2 = (ENodeColor)local_458.mp_parent < (pAVar8->keys).keyBits.array[6];
     pAVar1 = pAVar8;
@@ -592,7 +596,7 @@ UI_AutoNavigation_CreateNode
   local_458.mp_left = prVar6;
   if (bVar2) {
     if (pAVar1 == (AutomatedInput_Record *)
-                  *(pair<unsigned_int,UINavNode_*> **)&param_2->field_0x3018) {
+                  *(pair<unsigned_int,UINavNode_*> **)&nodeMap->field_0x3018) {
       bVar2 = true;
       goto LAB_1417e6149;
     }
@@ -640,7 +644,7 @@ LAB_1417e6149:
   ntl::
   red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
   ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
-                 *)param_2,&local_458,(pair<unsigned_int,UINavNode_*> *)pAVar1,
+                 *)nodeMap,&local_458,(pair<unsigned_int,UINavNode_*> *)pAVar1,
                 (bool)((char)&local_458 + '\b'),bVar2);
   return;
 }
@@ -653,15 +657,15 @@ LAB_1417e6149:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl UI_AutoNavigation_LoadGraph(char *param_1)
+bool __cdecl UI_AutoNavigation_LoadGraph(char *filename)
 
 {
-  uint uVar1;
-  red_black_tree_node_base *prVar2;
-  bool bVar3;
-  char *pcVar4;
-  ulonglong uVar5;
-  red_black_tree_node_base *prVar6;
+  uint nodeIndex;
+  red_black_tree_node_base *prVar1;
+  bool bVar2;
+  char *pcVar3;
+  ulonglong len;
+  red_black_tree_node_base *prVar4;
   fileHandle_t fStack_230b8;
   bdJSONDeserializer bStack_230b0;
   undefined8 uStack_23090;
@@ -680,54 +684,54 @@ bool __cdecl UI_AutoNavigation_LoadGraph(char *param_1)
   s_uiNavGlob.inputRecordCount = 0;
   s_uiNavGlob.targetElementNameCount = 0;
   s_uiNavGlob.navGraph = (UINavNode *)0x0;
-  pcVar4 = DB_ReadRawFile(param_1,acStack_20028,0x18000);
-  if (pcVar4 == (char *)0x0) {
+  pcVar3 = DB_ReadRawFile(filename,acStack_20028,0x18000);
+  if (pcVar3 == (char *)0x0) {
     Com_PrintWarning(0xd,"ui_nav: Could not find rawfile ui navigation graph: \'%s\'\n");
-    uVar5 = FS_FOpenFileRead(param_1,&fStack_230b8);
-    if ((longlong)uVar5 < 0) {
+    len = FS_FOpenFileRead(filename,&fStack_230b8);
+    if ((longlong)len < 0) {
       Com_PrintWarning(0xd,"ui_nav: Could not find loose ui navigation graph: \'%s\'\n");
-      pcVar4 = Sys_DefaultHomePath();
-      FS_BuildOSPath(pcVar4,"",param_1,(char (*) [256])auStack_23068);
-      uVar5 = FS_FOpenFileRead(auStack_23068,&fStack_230b8);
-      if ((longlong)uVar5 < 0) {
+      pcVar3 = Sys_DefaultHomePath();
+      FS_BuildOSPath(pcVar3,"",filename,(char (*) [256])auStack_23068);
+      len = FS_FOpenFileRead(auStack_23068,&fStack_230b8);
+      if ((longlong)len < 0) {
         Com_PrintWarning(0xd,"ui_nav: Could not find loose ui navigation graph: \'%s\'\n");
       }
       else {
-        if (0x1ffff < uVar5) {
+        if (0x1ffff < len) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\ui\\ui_automation.cpp",0x18e,
                              ASSERT_TYPE_ASSERT,"(fileLength < sizeof( fileBuffer ))","%s");
         }
-        FS_Read(acStack_20028,uVar5,fStack_230b8);
-        if (0x1ffff < uVar5) {
+        FS_Read(acStack_20028,len,fStack_230b8);
+        if (0x1ffff < len) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        acStack_20028[uVar5] = '\0';
+        acStack_20028[len] = '\0';
         FS_FCloseFile(fStack_230b8);
       }
     }
   }
   else {
-    uVar5 = 0xffffffffffffffff;
+    len = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (pcVar4[uVar5] != '\0');
+      len = len + 1;
+    } while (pcVar3[len] != '\0');
   }
-  if ((longlong)uVar5 < 1) {
+  if ((longlong)len < 1) {
     Com_PrintWarning(0xd,"ui_nav: Could not find ui navigation graph file: \'%s\'\n");
-    bVar3 = false;
+    bVar2 = false;
   }
   else {
     bdJSONDeserializer::bdJSONDeserializer(&bStack_23088,acStack_20028);
     bdJSONDeserializer::bdJSONDeserializer(&bStack_230b0);
-    prVar2 = (red_black_tree_node_base *)(auStack_23068 + 0x2fd0);
-    prVar6 = (red_black_tree_node_base *)&prStack_20068;
+    prVar1 = (red_black_tree_node_base *)(auStack_23068 + 0x2fd0);
+    prVar4 = (red_black_tree_node_base *)&prStack_20068;
     do {
-      prStack_20068 = prVar2;
-      *(red_black_tree_node_base **)prStack_20068 = prVar6;
-      prVar2 = (red_black_tree_node_base *)&prStack_20068[-2].mp_left;
-      prVar6 = prStack_20068;
+      prStack_20068 = prVar1;
+      *(red_black_tree_node_base **)prStack_20068 = prVar4;
+      prVar1 = (red_black_tree_node_base *)&prStack_20068[-2].mp_left;
+      prVar4 = prStack_20068;
     } while (auStack_23068 < prStack_20068);
     if (prStack_20068 == (red_black_tree_node_base *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -749,27 +753,27 @@ bool __cdecl UI_AutoNavigation_LoadGraph(char *param_1)
       bdJSONDeserializer::getNext(&bStack_230b0,&bStack_230b0,(char *)0x0,0);
     }
     bdJSONDeserializer::getChild(&bStack_23088,&bStack_230b0,(char *)0x0,0);
-    uVar1 = 0;
+    nodeIndex = 0;
     while (bStack_230b0.m_parsed != false) {
       UI_AutoNavigation_CreateNodeConnections
                 (&bStack_230b0,
                  (fixed_map<unsigned_int,UINavNode_*,256,ntl::less<unsigned_int,unsigned_int>_> *)
-                 auStack_23068,uVar1);
+                 auStack_23068,nodeIndex);
       bdJSONDeserializer::getNext(&bStack_230b0,&bStack_230b0,(char *)0x0,0);
-      uVar1 = uVar1 + 1;
+      nodeIndex = nodeIndex + 1;
     }
     s_uiNavGlob.navGraph = s_uiNavGlob.nodes;
-    prVar2 = rStack_20060.mp_parent;
+    prVar1 = rStack_20060.mp_parent;
     if (uStack_20040 != 0) {
-      while (prVar2 != (red_black_tree_node_base *)0x0) {
+      while (prVar1 != (red_black_tree_node_base *)0x0) {
         ntl::
         red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
         ::erase_tree((red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
                       *)auStack_23068,
-                     (red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)prVar2->mp_right);
-        *(red_black_tree_node_base **)prVar2 = prStack_20068;
-        prStack_20068 = prVar2;
-        prVar2 = prVar2->mp_left;
+                     (red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)prVar1->mp_right);
+        *(red_black_tree_node_base **)prVar1 = prStack_20068;
+        prStack_20068 = prVar1;
+        prVar1 = prVar1->mp_left;
       }
       rStack_20060.mp_parent = (red_black_tree_node_base *)0x0;
       rStack_20060.mp_left = &rStack_20060;
@@ -778,49 +782,49 @@ bool __cdecl UI_AutoNavigation_LoadGraph(char *param_1)
     }
     bdJSONDeserializer::~bdJSONDeserializer(&bStack_230b0);
     bdJSONDeserializer::~bdJSONDeserializer(&bStack_23088);
-    bVar3 = true;
+    bVar2 = true;
   }
-  return bVar3;
+  return bVar2;
 }
 
 
 // 1417E4FF0  Core_strncpy_truncate<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:366)
 
-bool __cdecl Core_strncpy_truncate<256>(char (*param_1) [256],char *param_2,ulong64 param_3)
+bool __cdecl Core_strncpy_truncate<256>(char (*dest) [256],char *src,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strncpy_truncate(*param_1,0x100,param_2,param_3);
+  bVar1 = Core_strncpy_truncate(*dest,0x100,src,count);
   return bVar1;
 }
 
 
 // 1417E5010  Core_strncpy_truncate<32>  (<external>/workspace/iw8/shared/codware/core/core_string.h:366)
 
-bool __cdecl Core_strncpy_truncate<32>(char (*param_1) [32],char *param_2,ulong64 param_3)
+bool __cdecl Core_strncpy_truncate<32>(char (*dest) [32],char *src,ulong64 count)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strncpy_truncate(*param_1,0x20,param_2,param_3);
+  bVar1 = Core_strncpy_truncate(*dest,0x20,src,count);
   return bVar1;
 }
 
 
 // 1417E5420  UIAutoNavigation_PopulateNodeDistances  (ui/ui_automation.cpp:509)
 
-void __cdecl UIAutoNavigation_PopulateNodeDistances(UINavNode *param_1,ushort param_2)
+void __cdecl UIAutoNavigation_PopulateNodeDistances(UINavNode *node,ushort depth)
 
 {
   UINavConnection *pUVar1;
   
-  if ((param_1->distance == 0) || (param_2 < param_1->distance)) {
-    pUVar1 = param_1->parents;
-    param_1->distance = param_2;
+  if ((node->distance == 0) || (depth < node->distance)) {
+    pUVar1 = node->parents;
+    node->distance = depth;
     if (pUVar1 != (UINavConnection *)0x0) {
       do {
-        UIAutoNavigation_PopulateNodeDistances(pUVar1->dest,param_2 + 1);
+        UIAutoNavigation_PopulateNodeDistances(pUVar1->dest,depth + 1);
         pUVar1 = pUVar1->next;
       } while (pUVar1 != (UINavConnection *)0x0);
     }
@@ -834,7 +838,7 @@ void __cdecl UIAutoNavigation_PopulateNodeDistances(UINavNode *param_1,ushort pa
 // global s_uiNavGlob 14f7ec180 HighGlobal int (4)
 // global s_uiNavGlob unique:10000387 HighGlobal UINavNode * (8)
 
-void __cdecl UI_AutoNavigation_BuildPath(uint param_1,uint param_2)
+void __cdecl UI_AutoNavigation_BuildPath(uint sourceId,uint destId)
 
 {
   UINavNode *pUVar1;
@@ -849,14 +853,14 @@ void __cdecl UI_AutoNavigation_BuildPath(uint param_1,uint param_2)
   s_uiNavGlob.currentPath.nodeCount = 0;
   pUVar3 = (UINavNode *)0x0;
   pUVar4 = (UINavNode *)0x0;
-  if ((param_1 != param_2) && (iVar5 = 0, 0 < s_uiNavGlob.nodeCount)) {
+  if ((sourceId != destId) && (iVar5 = 0, 0 < s_uiNavGlob.nodeCount)) {
     pUVar1 = s_uiNavGlob.nodes;
     do {
       pUVar1->distance = 0;
-      if ((pUVar3 == (UINavNode *)0x0) && (pUVar1->id == param_1)) {
+      if ((pUVar3 == (UINavNode *)0x0) && (pUVar1->id == sourceId)) {
         pUVar3 = s_uiNavGlob.nodes + iVar5;
       }
-      if ((pUVar4 == (UINavNode *)0x0) && (pUVar1->id == param_2)) {
+      if ((pUVar4 == (UINavNode *)0x0) && (pUVar1->id == destId)) {
         pUVar4 = s_uiNavGlob.nodes + iVar5;
       }
       iVar5 = iVar5 + 1;
@@ -997,7 +1001,7 @@ void __cdecl UI_AutoNavigation_NavigateTab_f(void)
 {
   bool bVar1;
   int iVar2;
-  UINavCommand *pUVar3;
+  UINavCommand *dest;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -1017,9 +1021,9 @@ void __cdecl UI_AutoNavigation_NavigateTab_f(void)
                          ASSERT_TYPE_ASSERT,"(curSize < s_capacity)","%s");
     }
     s_uiNavGlob.navCommands.size = s_uiNavGlob.navCommands.size + 1;
-    pUVar3 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
-    pUVar3->type = Tab;
-    bVar1 = Core_strncpy_truncate((char *)pUVar3,0x20,local_418,0x20);
+    dest = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
+    dest->type = Tab;
+    bVar1 = Core_strncpy_truncate((char *)dest,0x20,local_418,0x20);
     if (!bVar1) {
       Com_PrintWarning(0xd,
                        "ui_nav: Target navigation command tab element \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1042,7 +1046,7 @@ void __cdecl UI_AutoNavigation_NavigateButton_f(void)
 {
   bool bVar1;
   int iVar2;
-  UINavCommand *pUVar3;
+  UINavCommand *dest;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -1062,9 +1066,9 @@ void __cdecl UI_AutoNavigation_NavigateButton_f(void)
                          ASSERT_TYPE_ASSERT,"(curSize < s_capacity)","%s");
     }
     s_uiNavGlob.navCommands.size = s_uiNavGlob.navCommands.size + 1;
-    pUVar3 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
-    pUVar3->type = Button;
-    bVar1 = Core_strncpy_truncate((char *)pUVar3,0x20,local_418,0x20);
+    dest = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
+    dest->type = Button;
+    bVar1 = Core_strncpy_truncate((char *)dest,0x20,local_418,0x20);
     if (!bVar1) {
       Com_PrintWarning(0xd,
                        "ui_nav: Target navigation command button element \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1087,7 +1091,7 @@ void __cdecl UI_AutoNavigation_NavigateButtonTry_f(void)
 {
   bool bVar1;
   int iVar2;
-  UINavCommand *pUVar3;
+  UINavCommand *dest;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -1107,9 +1111,9 @@ void __cdecl UI_AutoNavigation_NavigateButtonTry_f(void)
                          ASSERT_TYPE_ASSERT,"(curSize < s_capacity)","%s");
     }
     s_uiNavGlob.navCommands.size = s_uiNavGlob.navCommands.size + 1;
-    pUVar3 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
-    pUVar3->type = ButtonTry;
-    bVar1 = Core_strncpy_truncate((char *)pUVar3,0x20,local_418,0x20);
+    dest = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
+    dest->type = ButtonTry;
+    bVar1 = Core_strncpy_truncate((char *)dest,0x20,local_418,0x20);
     if (!bVar1) {
       Com_PrintWarning(0xd,
                        "ui_nav: Target navigation command button element \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1127,22 +1131,22 @@ red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
 ::insert_node(red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
-              *this,red_black_tree_node_base *param_1,pair<unsigned_int,UINavNode_*> *param_2,
-             bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,pair<unsigned_int,UINavNode_*> *r_element,
+             bool hintElementLessInsert,bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  UINavNode *pUVar2;
-  red_black_tree_node_base *prVar3;
+  UINavNode *p_node;
+  red_black_tree_node_base *prVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
   undefined7 in_register_00000089;
-  uint *puVar6;
+  uint *puVar5;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar6 = (uint *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<unsigned_int,UINavNode_*> *)0x0) {
+  puVar5 = (uint *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<unsigned_int,UINavNode_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1160,42 +1164,43 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pUVar2 = (UINavNode *)*plVar1;
-  *plVar1 = *(longlong *)pUVar2;
-  uVar4 = puVar6[0];
-  uVar5 = puVar6[1];
-  prVar3 = *(red_black_tree_node_base **)(puVar6 + 2);
-  pUVar2->id = (int)((ulonglong)uStack_44 << 0x20);
-  pUVar2->displayId = (int)(((ulonglong)uStack_44 << 0x20) >> 0x20);
-  pUVar2->children = (UINavConnection *)param_2;
-  pUVar2->parents = (UINavConnection *)0x0;
-  *(red_black_tree_node_base **)&pUVar2->distance = (red_black_tree_node_base *)0x0;
-  pUVar2[1].id = uVar4;
-  pUVar2[1].displayId = uVar5;
-  pUVar2[1].children = (UINavConnection *)prVar3;
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pUVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pUVar2;
+  p_node = (UINavNode *)*plVar1;
+  *plVar1 = *(longlong *)p_node;
+  uVar3 = puVar5[0];
+  uVar4 = puVar5[1];
+  prVar2 = *(red_black_tree_node_base **)(puVar5 + 2);
+  p_node->id = (int)((ulonglong)uStack_44 << 0x20);
+  p_node->displayId = (int)(((ulonglong)uStack_44 << 0x20) >> 0x20);
+  p_node->children = (UINavConnection *)r_element;
+  p_node->parents = (UINavConnection *)0x0;
+  *(red_black_tree_node_base **)&p_node->distance = (red_black_tree_node_base *)0x0;
+  p_node[1].id = uVar3;
+  p_node[1].displayId = uVar4;
+  p_node[1].children = (UINavConnection *)prVar2;
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*puVar6 < param_2[2].first)))) {
-      *(UINavNode **)(param_2 + 1) = pUVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pUVar2;
+    if ((in_stack_00000030 == '\0') && ((hintInsertLessElement || (*puVar5 < r_element[2].first))))
+    {
+      *(UINavNode **)(r_element + 1) = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_1417e8069;
     }
-    param_2[1].second = pUVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_1417e8069;
+    r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_1417e8069;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pUVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_1417e8069:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pUVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(UINavNode **)param_1 = pUVar2;
+  *(UINavNode **)p_insert = p_node;
   return (red_black_tree_iterator<unsigned_int,ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,ntl::pair<unsigned_int,UINavNode_*>_*,ntl::pair<unsigned_int,UINavNode_*>_&>
-          )(red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)p_insert;
 }
 
 
@@ -1211,7 +1216,7 @@ void __cdecl UI_AutoNavigation_NavigateInput_f(void)
 {
   bool bVar1;
   int iVar2;
-  UINavCommand *pUVar3;
+  UINavCommand *dest;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -1231,9 +1236,9 @@ void __cdecl UI_AutoNavigation_NavigateInput_f(void)
                          ASSERT_TYPE_ASSERT,"(curSize < s_capacity)","%s");
     }
     s_uiNavGlob.navCommands.size = s_uiNavGlob.navCommands.size + 1;
-    pUVar3 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
-    pUVar3->type = Input;
-    bVar1 = Core_strncpy_truncate((char *)pUVar3,0x20,local_418,0x20);
+    dest = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
+    dest->type = Input;
+    bVar1 = Core_strncpy_truncate((char *)dest,0x20,local_418,0x20);
     if (!bVar1) {
       Com_PrintWarning(0xd,
                        "ui_nav: Target navigation command input key \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1291,7 +1296,7 @@ void __cdecl UI_AutoNavigation_Test_f(void)
 {
   bool bVar1;
   int iVar2;
-  UINavCommand *pUVar3;
+  UINavCommand *dest;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -1311,9 +1316,9 @@ void __cdecl UI_AutoNavigation_Test_f(void)
                          ASSERT_TYPE_ASSERT,"(curSize < s_capacity)","%s");
     }
     s_uiNavGlob.navCommands.size = s_uiNavGlob.navCommands.size + 1;
-    pUVar3 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
-    pUVar3->type = Test;
-    bVar1 = Core_strncpy_truncate((char *)pUVar3,0x20,local_418,0x20);
+    dest = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
+    dest->type = Test;
+    bVar1 = Core_strncpy_truncate((char *)dest,0x20,local_418,0x20);
     if (!bVar1) {
       Com_PrintWarning(0xd,
                        "ui_nav: Target test config file \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1357,7 +1362,7 @@ void __cdecl UI_AutoNavigation_Graph_f(void)
 {
   bool bVar1;
   int iVar2;
-  UINavCommand *pUVar3;
+  UINavCommand *dest;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -1377,9 +1382,9 @@ void __cdecl UI_AutoNavigation_Graph_f(void)
                          ASSERT_TYPE_ASSERT,"(curSize < s_capacity)","%s");
     }
     s_uiNavGlob.navCommands.size = s_uiNavGlob.navCommands.size + 1;
-    pUVar3 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
-    pUVar3->type = Graph;
-    bVar1 = Core_strncpy_truncate((char *)pUVar3,0x20,local_418,0x20);
+    dest = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back(&s_uiNavGlob.navCommands);
+    dest->type = Graph;
+    bVar1 = Core_strncpy_truncate((char *)dest,0x20,local_418,0x20);
     if (!bVar1) {
       Com_PrintWarning(0xd,
                        "ui_nav: Target navigation graph \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1396,18 +1401,17 @@ void __thiscall
 ntl::
 red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
 ::erase_tree(red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_>,256,8>,ntl::return_pair_first<unsigned_int,UINavNode_*>,ntl::less<unsigned_int,unsigned_int>_>
-             *this,red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)0x0) {
-    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)param_1->_padding_)
-    ;
-    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+  while (p_node != (red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)0x0) {
+    erase_tree(this,(red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<unsigned_int,UINavNode_*>_> *)p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1420,13 +1424,13 @@ red_black_tree<unsigned_int,ntl::pair<unsigned_int,UINavNode_*>,ntl::fixed_pool_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl UI_AutoNavigation_TraversePathToTarget(char *param_1,char *param_2)
+bool __cdecl UI_AutoNavigation_TraversePathToTarget(char *targetTabName,char *targetButtonName)
 
 {
-  uint uVar1;
-  int iVar2;
-  longlong lVar3;
-  longlong lVar4;
+  uint pos;
+  int numRecords;
+  longlong lVar1;
+  longlong lVar2;
   AutomatedInput_Record *this;
   bitarray_base<bitarray<224>_> *this_00;
   undefined1 auStackY_1c58 [32];
@@ -1436,9 +1440,10 @@ bool __cdecl UI_AutoNavigation_TraversePathToTarget(char *param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_1c58;
-  iVar2 = LUI_GetPathToElement(LOCAL_CLIENT_0,param_1,param_2,(int *)local_1c28,0x80);
-  if (0 < iVar2) {
-    lVar3 = 0;
+  numRecords = LUI_GetPathToElement
+                         (LOCAL_CLIENT_0,targetTabName,targetButtonName,(int *)local_1c28,0x80);
+  if (0 < numRecords) {
+    lVar1 = 0;
     local_1a28.keys.keyBits.array[1] = 0;
     local_1a28.keys.keyBits.array[2] = 0;
     local_1a28.keys.keyBits.array[3] = 0;
@@ -1450,28 +1455,28 @@ bool __cdecl UI_AutoNavigation_TraversePathToTarget(char *param_1,char *param_2)
     local_1a28.keys.keyBits.array[0] = 0;
     memset(&local_1a28.moveStick,0,0x19dc);
     this = local_19f4;
-    lVar4 = 0x7f;
+    lVar2 = 0x7f;
     do {
       AutomatedInput_Record::AutomatedInput_Record(this);
       this = this + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
-    if (0 < iVar2) {
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    if (0 < numRecords) {
       this_00 = (bitarray_base<bitarray<224>_> *)&local_1a28.keys;
       do {
-        uVar1 = local_1c28[lVar3];
+        pos = local_1c28[lVar1];
         *(undefined4 *)(this_00 + -4) = 0x3dcccccd;
         *(undefined4 *)(this_00 + -8) = 0x3f800000;
-        if (0 < (int)uVar1) {
-          bitarray_base<bitarray<224>_>::setBit(this_00,uVar1);
+        if (0 < (int)pos) {
+          bitarray_base<bitarray<224>_>::setBit(this_00,pos);
         }
-        lVar3 = lVar3 + 1;
+        lVar1 = lVar1 + 1;
         this_00 = this_00 + 0x34;
-      } while (lVar3 < iVar2);
+      } while (lVar1 < numRecords);
     }
-    CL_Input_AddAutomatedSequence(LOCAL_CLIENT_0,&local_1a28,iVar2);
+    CL_Input_AddAutomatedSequence(LOCAL_CLIENT_0,&local_1a28,numRecords);
   }
-  return -1 < iVar2;
+  return -1 < numRecords;
 }
 
 
@@ -1482,7 +1487,7 @@ bool __cdecl UI_AutoNavigation_TraversePathToTarget(char *param_1,char *param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl UI_AutoNavigation_TraversePath(uint param_1)
+bool __cdecl UI_AutoNavigation_TraversePath(uint currentLocationId)
 
 {
   uint uVar1;
@@ -1493,18 +1498,18 @@ bool __cdecl UI_AutoNavigation_TraversePath(uint param_1)
   int iVar6;
   uint uVar7;
   char (*pacVar8) [256];
-  char (*pacVar9) [256];
+  char (*targetButtonName) [256];
   
   if ((s_uiNavGlob.nextDestinationNode == s_uiNavGlob.desiredDestinationNode) &&
-     ((s_uiNavGlob.desiredDestinationNode)->displayId == param_1)) {
+     ((s_uiNavGlob.desiredDestinationNode)->displayId == currentLocationId)) {
     return false;
   }
   if (s_uiNavGlob.currentPath.nodeCount == 0) {
     return true;
   }
-  pacVar9 = (char (*) [256])0x0;
+  targetButtonName = (char (*) [256])0x0;
   iVar5 = 0;
-  pacVar8 = pacVar9;
+  pacVar8 = targetButtonName;
   if (s_uiNavGlob.currentPath.nodeCount == 0) {
     s_uiNavGlob.currentPath.nodeCount = 0;
     s_uiNavGlob.nextDestinationNode = (UINavNode *)0x0;
@@ -1512,7 +1517,8 @@ bool __cdecl UI_AutoNavigation_TraversePath(uint param_1)
   }
   while( true ) {
     pUVar2 = s_uiNavGlob.currentPath.nodes[(longlong)pacVar8];
-    if ((s_uiNavGlob.nextDestinationNode == pUVar2) && (pUVar2->displayId == param_1)) break;
+    if ((s_uiNavGlob.nextDestinationNode == pUVar2) && (pUVar2->displayId == currentLocationId))
+    break;
     uVar7 = (int)pacVar8 + 1;
     pacVar8 = (char (*) [256])(ulonglong)uVar7;
     if (s_uiNavGlob.currentPath.nodeCount <= uVar7) {
@@ -1553,7 +1559,7 @@ bool __cdecl UI_AutoNavigation_TraversePath(uint param_1)
     else {
       iVar6 = 1;
     }
-    pacVar8 = pacVar9;
+    pacVar8 = targetButtonName;
     if ((iVar5 == iVar6) || (bVar4 = CL_Mgr_IsControllerActive(iVar6), !bVar4)) {
       do {
         iVar6 = (int)pacVar8;
@@ -1572,7 +1578,7 @@ bool __cdecl UI_AutoNavigation_TraversePath(uint param_1)
        ((uVar7 = (pUVar3->field2_0x10)._s_1.targetButtonNameIndex, uVar7 != 0xffffffff ||
         ((pUVar3->field2_0x10)._s_1.targetTabNameIndex != 0xffffffff)))) {
       uVar1 = (pUVar3->field2_0x10)._s_1.targetTabNameIndex;
-      pacVar8 = pacVar9;
+      pacVar8 = targetButtonName;
       if (uVar1 != 0xffffffff) {
         if (0xff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1596,9 +1602,10 @@ bool __cdecl UI_AutoNavigation_TraversePath(uint param_1)
                              "connection->targetButtonNameIndex doesn\'t index MAX_AUTOMATED_TARGET_ELEMENT_NAMES\n\t%i not in [0, %i)"
                             );
         }
-        pacVar9 = s_uiNavGlob.targetElementNames + (pUVar3->field2_0x10)._s_1.targetButtonNameIndex;
+        targetButtonName =
+             s_uiNavGlob.targetElementNames + (pUVar3->field2_0x10)._s_1.targetButtonNameIndex;
       }
-      UI_AutoNavigation_TraversePathToTarget(*pacVar8,*pacVar9);
+      UI_AutoNavigation_TraversePathToTarget(*pacVar8,*targetButtonName);
     }
   }
   else {
@@ -1699,10 +1706,10 @@ void __cdecl UI_AutoNavigation_Frame(void)
   UINavCommand *pUVar15;
   byte bVar16;
   int iVar17;
-  UINavCommand *pUVar18;
-  uint uVar19;
-  byte *pbVar20;
-  char *pcVar21;
+  UINavCommand *targetButtonName;
+  uint uVar18;
+  byte *pbVar19;
+  char *pcVar20;
   undefined1 auStackY_4d8 [32];
   AutomatedInput_Record local_478;
   byte local_438;
@@ -1729,41 +1736,41 @@ void __cdecl UI_AutoNavigation_Frame(void)
     pUVar15 = (UINavCommand *)0x0;
     iVar12 = 0;
     bVar7 = true;
-    uVar19 = 0;
+    uVar18 = 0;
     if ((s_uiNavGlob.navGraph != (UINavNode *)0x0) &&
        (s_uiNavGlob.desiredDestinationNode != (UINavNode *)0x0)) {
       iVar10 = LUI_GetVisibleMenu(LOCAL_CLIENT_0,(char (*) [1024])&local_438);
       iVar17 = 0x1505;
-      if ((iVar10 != 0) && (uVar19 = 0x1505, local_438 != 0)) {
-        pbVar20 = &local_438;
+      if ((iVar10 != 0) && (uVar18 = 0x1505, local_438 != 0)) {
+        pbVar19 = &local_438;
         do {
-          pbVar20 = pbVar20 + 1;
+          pbVar19 = pbVar19 + 1;
           bVar9 = local_438 | 0x20;
           if (0x19 < (int)(char)local_438 - 0x41U) {
             bVar9 = local_438;
           }
-          uVar19 = uVar19 * 0x21 + (int)(char)bVar9;
-          local_438 = *pbVar20;
+          uVar18 = uVar18 * 0x21 + (int)(char)bVar9;
+          local_438 = *pbVar19;
         } while (local_438 != 0);
       }
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x6ec) < DAT_14f7f4414) &&
          (_Init_thread_header(&DAT_14f7f4414), DAT_14f7f4414 == -1)) {
         bVar9 = 0x65;
-        pcVar21 = "error_popmenu";
+        pcVar20 = "error_popmenu";
         do {
-          pcVar21 = pcVar21 + 1;
+          pcVar20 = pcVar20 + 1;
           bVar16 = bVar9 | 0x20;
           if (0x19 < (int)(char)bVar9 - 0x41U) {
             bVar16 = bVar9;
           }
           iVar17 = (int)(char)bVar16 + iVar17 * 0x21;
-          bVar9 = *pcVar21;
+          bVar9 = *pcVar20;
         } while (bVar9 != 0);
         _DAT_14f7f4410 = iVar17;
         _Init_thread_footer(&DAT_14f7f4414);
       }
-      if (uVar19 == 0xf21f0cb2) {
+      if (uVar18 == 0xf21f0cb2) {
         local_478.keys.keyBits.array[1] = 0;
         local_478.keys.keyBits.array[2] = 0;
         local_478.keys.keyBits.array[3] = 0;
@@ -1779,14 +1786,14 @@ void __cdecl UI_AutoNavigation_Frame(void)
         return;
       }
       bVar7 = false;
-      if (uVar19 != 0) {
+      if (uVar18 != 0) {
         if (((s_uiNavGlob.currentLocationNode == (UINavNode *)0x0) ||
-            ((s_uiNavGlob.currentLocationNode)->displayId != uVar19)) &&
+            ((s_uiNavGlob.currentLocationNode)->displayId != uVar18)) &&
            (s_uiNavGlob.currentLocationNode = (UINavNode *)pUVar15, 0 < s_uiNavGlob.nodeCount)) {
           pUVar14 = s_uiNavGlob.nodes;
           pUVar13 = pUVar15;
           do {
-            if (pUVar14->id == uVar19) {
+            if (pUVar14->id == uVar18) {
               s_uiNavGlob.currentLocationNode = s_uiNavGlob.nodes + (int)pUVar13;
               break;
             }
@@ -1797,13 +1804,13 @@ void __cdecl UI_AutoNavigation_Frame(void)
         }
         if (s_uiNavGlob.currentPath.nodeCount == 0) {
           if ((s_uiNavGlob.currentLocationNode == (UINavNode *)0x0) ||
-             ((s_uiNavGlob.currentLocationNode)->displayId != uVar19)) {
-            UI_AutoNavigation_BuildPath(uVar19,(s_uiNavGlob.desiredDestinationNode)->id);
+             ((s_uiNavGlob.currentLocationNode)->displayId != uVar18)) {
+            UI_AutoNavigation_BuildPath(uVar18,(s_uiNavGlob.desiredDestinationNode)->id);
             pUVar13 = pUVar15;
             if (s_uiNavGlob.currentPath.nodeCount != 0) {
               do {
                 pUVar14 = s_uiNavGlob.currentPath.nodes[(longlong)pUVar13];
-                if (pUVar14->displayId == uVar19) {
+                if (pUVar14->displayId == uVar18) {
                   s_uiNavGlob.nextDestinationNode = pUVar14;
                   break;
                 }
@@ -1819,7 +1826,7 @@ void __cdecl UI_AutoNavigation_Frame(void)
             s_uiNavGlob.nextDestinationNode = s_uiNavGlob.currentLocationNode;
           }
         }
-        bVar8 = UI_AutoNavigation_TraversePath(uVar19);
+        bVar8 = UI_AutoNavigation_TraversePath(uVar18);
         bVar7 = !bVar8;
         if ((!bVar8) && (s_uiNavGlob.desiredDestinationNode != (UINavNode *)0x0)) {
           s_uiNavGlob.desiredDestinationNode = (UINavNode *)0x0;
@@ -1836,8 +1843,8 @@ void __cdecl UI_AutoNavigation_Frame(void)
     }
     if ((s_uiNavGlob.navCommands.size == 0) && (DVARSTR_uinav_deferred != (dvar_t *)0x0)) {
       Dvar_CheckFrontendServerThread(DVARSTR_uinav_deferred);
-      pcVar21 = (pdVar6->current).string;
-      if ((pcVar21 != (char *)0x0) && (*pcVar21 != '\0')) {
+      pcVar20 = (pdVar6->current).string;
+      if ((pcVar20 != (char *)0x0) && (*pcVar20 != '\0')) {
         memset(&local_438,0,0x400);
         iVar10 = LUI_GetVisibleMenu(LOCAL_CLIENT_0,(char (*) [1024])&local_438);
         if ((iVar10 != 0) && (iVar10 = strcmp((char *)&local_438,"MainLockoutMenu"), iVar10 == 0)) {
@@ -1855,7 +1862,7 @@ void __cdecl UI_AutoNavigation_Frame(void)
           pUVar13 = IWStaticCircularQueue<UINavCommand,256,unsigned_short>::Back
                               (&s_uiNavGlob.navCommands);
           pUVar13->type = Test;
-          bVar8 = Core_strncpy_truncate((char *)pUVar13,0x20,pcVar21,0x20);
+          bVar8 = Core_strncpy_truncate((char *)pUVar13,0x20,pcVar20,0x20);
           if (!bVar8) {
             Com_PrintWarning(0xd,
                              "ui_nav: Target test config file \'%s\' has a name that\'s longer than %lu characters.\n"
@@ -1888,10 +1895,10 @@ void __cdecl UI_AutoNavigation_Frame(void)
                      (UINavNode *)((longlong)(int)pUVar15 * 0x20 + 0x14f7c3558);
                 break;
               }
-              uVar19 = (int)pUVar15 + 1;
-              pUVar15 = (UINavCommand *)(ulonglong)uVar19;
+              uVar18 = (int)pUVar15 + 1;
+              pUVar15 = (UINavCommand *)(ulonglong)uVar18;
               pUVar14 = pUVar14 + 1;
-            } while ((int)uVar19 < s_uiNavGlob.nodeCount);
+            } while ((int)uVar18 < s_uiNavGlob.nodeCount);
           }
         }
         else if (CVar1 == Wait) {
@@ -1917,7 +1924,7 @@ void __cdecl UI_AutoNavigation_Frame(void)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h"
                                  ,0x24,ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
             }
-            uVar19 = (uint)s_uiNavGlob.navCommands.size;
+            uVar18 = (uint)s_uiNavGlob.navCommands.size;
             bVar7 = CL_Mgr_IsClientActive(LOCAL_CLIENT_0);
             if (bVar7) {
               iVar12 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
@@ -1928,7 +1935,7 @@ void __cdecl UI_AutoNavigation_Frame(void)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h"
                                  ,0x24,ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
             }
-            iVar12 = s_uiNavGlob.navCommands.size - uVar19;
+            iVar12 = s_uiNavGlob.navCommands.size - uVar18;
             while( true ) {
               if (iVar12 == 0) {
                 s_uiNavGlob.desiredDestinationNode = (UINavNode *)s_uiNavGlob.desiredDestinationNode
@@ -1988,12 +1995,12 @@ void __cdecl UI_AutoNavigation_Frame(void)
                 Com_PrintWarning(0xd,
                                  "ui_nav: command ui_nav_input has an unrecognized input key \'%s\'. Valid keys:\n"
                                 );
-                uVar19 = 1;
+                uVar18 = 1;
                 do {
-                  Com_Keys_KeynumToString(uVar19);
+                  Com_Keys_KeynumToString(uVar18);
                   Com_Printf(0xd,"%s\n");
-                  uVar19 = uVar19 + 1;
-                } while (uVar19 < 0xde);
+                  uVar18 = uVar18 + 1;
+                } while (uVar18 < 0xde);
               }
             }
             else {
@@ -2013,14 +2020,15 @@ void __cdecl UI_AutoNavigation_Frame(void)
                                  "(command->type == UINavCommand::CommandType::Tab || command->type == UINavCommand::Button || command->type == UINavCommand::ButtonTry)"
                                  ,"%s");
             }
-            pUVar18 = pUVar15;
+            targetButtonName = pUVar15;
             if (pUVar13->type - Button < 2) {
-              pUVar18 = pUVar13;
+              targetButtonName = pUVar13;
             }
             if (pUVar13->type == Tab) {
               pUVar15 = pUVar13;
             }
-            bVar7 = UI_AutoNavigation_TraversePathToTarget((char *)pUVar15,(char *)pUVar18);
+            bVar7 = UI_AutoNavigation_TraversePathToTarget((char *)pUVar15,(char *)targetButtonName)
+            ;
             if ((!bVar7) && (pUVar13->type != ButtonTry)) {
               return;
             }

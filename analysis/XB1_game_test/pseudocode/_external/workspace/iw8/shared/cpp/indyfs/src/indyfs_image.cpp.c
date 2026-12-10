@@ -2,7 +2,7 @@
 
 // 14387DA60  read_from_stream  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_image.cpp:50)
 
-ulong64 __cdecl read_from_stream(IndyFsStream *param_1,uchar *param_2,ulong64 param_3)
+ulong64 __cdecl read_from_stream(IndyFsStream *stream,uchar *dest,ulong64 size)
 
 {
   BOOL BVar1;
@@ -14,19 +14,19 @@ ulong64 __cdecl read_from_stream(IndyFsStream *param_1,uchar *param_2,ulong64 pa
   ulonglong uVar5;
   uint local_res8 [2];
   
-  puVar2 = param_1->end;
+  puVar2 = stream->end;
   uVar4 = 0;
-  _Src = (IndyFsStream *)param_1->cursor;
-  _Size = param_3;
+  _Src = (IndyFsStream *)stream->cursor;
+  _Size = size;
   uVar5 = uVar4;
-  if (puVar2 < _Src->buffer + param_3) {
+  if (puVar2 < _Src->buffer + size) {
     do {
-      memcpy(param_2,_Src,(longlong)puVar2 - (longlong)_Src);
+      memcpy(dest,_Src,(longlong)puVar2 - (longlong)_Src);
       uVar5 = uVar5 + ((longlong)puVar2 - (longlong)_Src);
-      _Size = param_3 - uVar5;
+      _Size = size - uVar5;
       uVar3 = uVar4;
       do {
-        BVar1 = ReadFile(param_1->fd,param_1->buffer + uVar3,0x2000 - (int)uVar3,local_res8,
+        BVar1 = ReadFile(stream->fd,stream->buffer + uVar3,0x2000 - (int)uVar3,local_res8,
                          (LPOVERLAPPED)0x0);
         if (BVar1 == 0) {
           GetLastError();
@@ -40,14 +40,14 @@ ulong64 __cdecl read_from_stream(IndyFsStream *param_1,uchar *param_2,ulong64 pa
           return 0;
         }
       } while (uVar3 != 0x2000);
-      puVar2 = param_1->buffer + uVar3;
-      param_1->cursor = param_1->buffer;
-      param_1->end = puVar2;
-      _Src = param_1;
-    } while (puVar2 < (uchar *)(_Size + (longlong)param_1));
+      puVar2 = stream->buffer + uVar3;
+      stream->cursor = stream->buffer;
+      stream->end = puVar2;
+      _Src = stream;
+    } while (puVar2 < (uchar *)(_Size + (longlong)stream));
   }
-  memcpy(param_2 + uVar5,_Src,_Size);
-  param_1->cursor = param_1->cursor + _Size;
+  memcpy(dest + uVar5,_Src,_Size);
+  stream->cursor = stream->cursor + _Size;
   return _Size + uVar5;
 }
 
@@ -57,7 +57,7 @@ ulong64 __cdecl read_from_stream(IndyFsStream *param_1,uchar *param_2,ulong64 pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl read_u64(IndyFsStream *param_1,ulong64 *param_2)
+bool __cdecl read_u64(IndyFsStream *stream,ulong64 *value)
 
 {
   ulong64 uVar1;
@@ -66,58 +66,58 @@ bool __cdecl read_u64(IndyFsStream *param_1,ulong64 *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_38;
-  uVar1 = read_from_stream(param_1,(uchar *)&local_18,8);
+  uVar1 = read_from_stream(stream,(uchar *)&local_18,8);
   if (uVar1 != 8) {
     indyfs_log_message(Error,"End of file: Tried to read 8 bytes, but only got %zu");
     return false;
   }
-  *param_2 = local_18;
+  *value = local_18;
   return true;
 }
 
 
 // 14387D5C0  parse_header  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_image.cpp:268)
 
-bool __cdecl parse_header(IndyFsStream *param_1,uint *param_2,ulong64 *param_3)
+bool __cdecl parse_header(IndyFsStream *stream,uint *fileCount,ulong64 *chunkCount)
 
 {
   bool bVar1;
   ulong64 uVar2;
-  char *pcVar3;
+  char *format;
   uint local_res20 [2];
   
-  uVar2 = read_from_stream(param_1,(uchar *)local_res20,4);
+  uVar2 = read_from_stream(stream,(uchar *)local_res20,4);
   if (uVar2 == 4) {
     if (local_res20[0] != 0x474d4949) {
       indyfs_log_message(Error,"Magic number did not match. Expected: %u  Actual: %u");
       return false;
     }
-    uVar2 = read_from_stream(param_1,(uchar *)local_res20,1);
+    uVar2 = read_from_stream(stream,(uchar *)local_res20,1);
     if (uVar2 != 1) {
-      pcVar3 = "End of file: Tried to read 1 byte, but only got %zu";
+      format = "End of file: Tried to read 1 byte, but only got %zu";
       goto LAB_14387d5f8;
     }
     if ((char)local_res20[0] != '\x01') {
       return false;
     }
-    uVar2 = read_from_stream(param_1,(uchar *)local_res20,3);
+    uVar2 = read_from_stream(stream,(uchar *)local_res20,3);
     if (uVar2 != 3) {
       indyfs_log_message(Error,"End of file: Tried to read %u bytes, but only got %zu");
       return false;
     }
-    uVar2 = read_from_stream(param_1,(uchar *)local_res20,4);
+    uVar2 = read_from_stream(stream,(uchar *)local_res20,4);
     if (uVar2 == 4) {
-      *param_2 = local_res20[0];
-      bVar1 = read_u64(param_1,param_3);
+      *fileCount = local_res20[0];
+      bVar1 = read_u64(stream,chunkCount);
       if (!bVar1) {
         return false;
       }
       return true;
     }
   }
-  pcVar3 = "End of file: Tried to read 4 bytes, but only got %zu";
+  format = "End of file: Tried to read 4 bytes, but only got %zu";
 LAB_14387d5f8:
-  indyfs_log_message(Error,pcVar3);
+  indyfs_log_message(Error,format);
   return false;
 }
 
@@ -127,93 +127,93 @@ LAB_14387d5f8:
 /* WARNING: Type propagation algorithm not settling */
 
 bool __cdecl
-parse_image(IndyFsStream *param_1,IndyFsImage *param_2,IndyFsFile *param_3,ulong64 param_4,
-           IndyFsChunk *param_5,ulong64 param_6)
+parse_image(IndyFsStream *stream,IndyFsImage *image,IndyFsFile *fileArray,ulong64 fileArrayLength,
+           IndyFsChunk *chunkArray,ulong64 chunkArrayLength)
 
 {
-  ulong64 *puVar1;
-  bool bVar2;
-  IndyFsFile *pIVar3;
-  ulong64 uVar4;
-  IndyFsChunk *pIVar5;
-  IndyFsFile *pIVar6;
-  char *pcVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  ulong64 *value;
+  bool bVar1;
+  IndyFsFile *pIVar2;
+  ulong64 uVar3;
+  IndyFsChunk *pIVar4;
+  IndyFsFile *pIVar5;
+  char *format;
+  ulonglong uVar6;
+  uint uVar7;
   ulong64 local_res10;
   IndyFsFile *local_res18;
   
-  bVar2 = parse_header(param_1,&param_2->fileCount,&local_res10);
-  if (bVar2) {
-    if (param_4 == param_2->fileCount) {
-      if (param_6 == CONCAT62(local_res10._2_6_,(ushort)local_res10)) {
-        pIVar6 = (IndyFsFile *)0x0;
-        pIVar3 = param_3;
-        if (param_2->fileCount == 0) {
-          pIVar3 = pIVar6;
+  bVar1 = parse_header(stream,&image->fileCount,&local_res10);
+  if (bVar1) {
+    if (fileArrayLength == image->fileCount) {
+      if (chunkArrayLength == CONCAT62(local_res10._2_6_,(ushort)local_res10)) {
+        pIVar5 = (IndyFsFile *)0x0;
+        pIVar2 = fileArray;
+        if (image->fileCount == 0) {
+          pIVar2 = pIVar5;
         }
-        param_2->files = pIVar3;
-        pIVar3 = pIVar6;
-        if (param_2->fileCount != 0) {
+        image->files = pIVar2;
+        pIVar2 = pIVar5;
+        if (image->fileCount != 0) {
           do {
-            local_res18 = param_3 + 1;
-            uVar4 = read_from_stream(param_1,(uchar *)&local_res10,2);
-            if (uVar4 != 2) {
-              pcVar7 = "End of file: Tried to read 2 bytes, but only got %zu";
+            local_res18 = fileArray + 1;
+            uVar3 = read_from_stream(stream,(uchar *)&local_res10,2);
+            if (uVar3 != 2) {
+              format = "End of file: Tried to read 2 bytes, but only got %zu";
 LAB_14387d967:
-              indyfs_log_message(Error,pcVar7);
+              indyfs_log_message(Error,format);
               return false;
             }
-            uVar8 = (ulonglong)(ushort)local_res10;
-            if (0x104 < uVar8 + 1) {
+            uVar6 = (ulonglong)(ushort)local_res10;
+            if (0x104 < uVar6 + 1) {
               indyfs_log_message(Error,
                                  "Not enough space in buffer for the null terminator. Buffer size: %zu  Required size: %u"
                                 );
               return false;
             }
-            uVar4 = read_from_stream(param_1,(uchar *)param_3,(ulonglong)(ushort)local_res10);
-            param_3->path[uVar8] = '\0';
-            if (uVar4 != uVar8) {
+            uVar3 = read_from_stream(stream,(uchar *)fileArray,(ulonglong)(ushort)local_res10);
+            fileArray->path[uVar6] = '\0';
+            if (uVar3 != uVar6) {
               indyfs_log_message(Error,"End of file: Tried to read %u bytes, but only got %zu");
               return false;
             }
-            puVar1 = &param_3->chunkCount;
-            bVar2 = read_u64(param_1,puVar1);
-            if (!bVar2) {
+            value = &fileArray->chunkCount;
+            bVar1 = read_u64(stream,value);
+            if (!bVar1) {
               return false;
             }
-            if (*puVar1 == 0) {
-              pIVar5 = (IndyFsChunk *)0x0;
+            if (*value == 0) {
+              pIVar4 = (IndyFsChunk *)0x0;
             }
             else {
-              pIVar5 = param_5 + (longlong)pIVar3;
+              pIVar4 = chunkArray + (longlong)pIVar2;
             }
-            uVar8 = 0;
-            param_3->chunks = pIVar5;
-            if (*puVar1 != 0) {
-              pIVar5 = param_5 + (longlong)pIVar3;
+            uVar6 = 0;
+            fileArray->chunks = pIVar4;
+            if (*value != 0) {
+              pIVar4 = chunkArray + (longlong)pIVar2;
               do {
-                pIVar3 = (IndyFsFile *)(pIVar3->path + 1);
-                uVar4 = read_from_stream(param_1,pIVar5->sha1,0x14);
-                if (uVar4 != 0x14) {
-                  pcVar7 = "End of file: Tried to read 20 bytes, but only got %zu";
+                pIVar2 = (IndyFsFile *)(pIVar2->path + 1);
+                uVar3 = read_from_stream(stream,pIVar4->sha1,0x14);
+                if (uVar3 != 0x14) {
+                  format = "End of file: Tried to read 20 bytes, but only got %zu";
                   goto LAB_14387d967;
                 }
-                bVar2 = read_u64(param_1,&pIVar5->size);
-                if (!bVar2) {
+                bVar1 = read_u64(stream,&pIVar4->size);
+                if (!bVar1) {
                   return false;
                 }
-                if (pIVar5->size == 0) {
+                if (pIVar4->size == 0) {
                   return false;
                 }
-                uVar8 = uVar8 + 1;
-                pIVar5 = pIVar5 + 1;
-              } while (uVar8 < *puVar1);
+                uVar6 = uVar6 + 1;
+                pIVar4 = pIVar4 + 1;
+              } while (uVar6 < *value);
             }
-            uVar9 = (int)pIVar6 + 1;
-            pIVar6 = (IndyFsFile *)(ulonglong)uVar9;
-            param_3 = local_res18;
-          } while (uVar9 < param_2->fileCount);
+            uVar7 = (int)pIVar5 + 1;
+            pIVar5 = (IndyFsFile *)(ulonglong)uVar7;
+            fileArray = local_res18;
+          } while (uVar7 < image->fileCount);
         }
         return true;
       }
@@ -233,7 +233,7 @@ LAB_14387d967:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl indyfs_image_parse_header(uint *param_1,ulong64 *param_2,char *param_3)
+int __cdecl indyfs_image_parse_header(uint *fileCount,ulong64 *chunkCount,char *filePath)
 
 {
   bool bVar1;
@@ -247,13 +247,13 @@ int __cdecl indyfs_image_parse_header(uint *param_1,ulong64 *param_2,char *param
   local_28 = __security_cookie ^ (ulonglong)auStackY_2088;
   local_2048.cursor = local_2048.buffer;
   local_2048.end = local_2048.buffer;
-  local_2048.fd = CreateFileA(param_3,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  local_2048.fd = CreateFileA(filePath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   if (local_2048.fd == (HANDLE)0xffffffffffffffff) {
     indyfs_log_message(Error,"Failed to open \"%s\"");
     iVar2 = -1;
   }
   else {
-    bVar1 = parse_header(&local_2048,param_1,param_2);
+    bVar1 = parse_header(&local_2048,fileCount,chunkCount);
     CloseHandle(local_2048.fd);
     iVar2 = bVar1 - 1;
   }
@@ -268,8 +268,8 @@ int __cdecl indyfs_image_parse_header(uint *param_1,ulong64 *param_2,char *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-indyfs_image_parse(IndyFsImage *param_1,IndyFsFile *param_2,ulong64 param_3,IndyFsChunk *param_4,
-                  ulong64 param_5,char *param_6)
+indyfs_image_parse(IndyFsImage *image,IndyFsFile *fileArray,ulong64 fileArrayLength,
+                  IndyFsChunk *chunkArray,ulong64 chunkArrayLength,char *filePath)
 
 {
   bool bVar1;
@@ -285,13 +285,13 @@ indyfs_image_parse(IndyFsImage *param_1,IndyFsFile *param_2,ulong64 param_3,Indy
   IndyFsScopedEvent::IndyFsScopedEvent(&local_248,"Image","Parse");
   local_2268.cursor = local_2268.buffer;
   local_2268.end = local_2268.buffer;
-  local_2268.fd = CreateFileA(param_6,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  local_2268.fd = CreateFileA(filePath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
   if (local_2268.fd == (HANDLE)0xffffffffffffffff) {
     indyfs_log_message(Error,"Failed to open \"%s\"");
     iVar2 = -1;
   }
   else {
-    bVar1 = parse_image(&local_2268,param_1,param_2,param_3,param_4,param_5);
+    bVar1 = parse_image(&local_2268,image,fileArray,fileArrayLength,chunkArray,chunkArrayLength);
     CloseHandle(local_2268.fd);
     iVar2 = bVar1 - 1;
   }

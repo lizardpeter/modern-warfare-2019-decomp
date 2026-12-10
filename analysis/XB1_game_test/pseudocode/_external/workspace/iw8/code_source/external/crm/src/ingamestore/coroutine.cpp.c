@@ -3,15 +3,15 @@
 // 143841C40  Co_Entry  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/coroutine.cpp:70)
 // global co_done 156781c81 HighGlobal bool (1)
 
-void __cdecl Co_Entry(void *param_1)
+void __cdecl Co_Entry(void *functor)
 
 {
-  ulong64 uVar1;
+  ulong64 value;
   
-  if (*(longlong **)((longlong)param_1 + 0x38) != (longlong *)0x0) {
-    uVar1 = (**(code **)(**(longlong **)((longlong)param_1 + 0x38) + 0x10))();
+  if (*(longlong **)((longlong)functor + 0x38) != (longlong *)0x0) {
+    value = (**(code **)(**(longlong **)((longlong)functor + 0x38) + 0x10))();
     co_done = true;
-    Co_Yield(uVar1);
+    Co_Yield(value);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
                        ,0x4b,ASSERT_TYPE_ASSERT,"","Co_Entry - Co_Yield should never return");
@@ -24,13 +24,13 @@ void __cdecl Co_Entry(void *param_1)
 // 143841EB0  Co_Free  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/coroutine.cpp:352)
 // global co_freeCount 156781d98 HighGlobal int (4)
 
-void __cdecl Co_Free(ulong64 param_1)
+void __cdecl Co_Free(ulong64 handle)
 
 {
   longlong lVar1;
   
-  if (((uint)param_1 < 0x20) &&
-     (co_coroutines[param_1 & 0xffffffff].generation == (uint)(param_1 >> 0x20))) {
+  if (((uint)handle < 0x20) &&
+     (co_coroutines[handle & 0xffffffff].generation == (uint)(handle >> 0x20))) {
     if (0x1f < (uint)co_freeCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
@@ -39,7 +39,7 @@ void __cdecl Co_Free(ulong64 param_1)
     }
     lVar1 = (longlong)co_freeCount;
     co_freeCount = co_freeCount + 1;
-    co_free[lVar1] = (uint)param_1;
+    co_free[lVar1] = (uint)handle;
   }
   return;
 }
@@ -155,39 +155,39 @@ void __cdecl Co_Init(void)
 void __cdecl Co_Shutdown(void)
 
 {
-  ulonglong uVar1;
-  uint uVar2;
-  uint *puVar3;
-  Coroutine *pCVar4;
+  ulonglong handle;
+  uint uVar1;
+  uint *puVar2;
+  Coroutine *pCVar3;
   
-  puVar3 = &co_coroutines[0].generation;
-  uVar2 = 0;
+  puVar2 = &co_coroutines[0].generation;
+  uVar1 = 0;
   co_shutdown = true;
   do {
-    if (puVar3[-1] == CO_STATE_SUSPENDED) {
-      uVar1 = (ulonglong)*puVar3 << 0x20 | (longlong)(int)uVar2;
-      if (uVar1 == 0xffffffffffffffff) {
-        pCVar4 = &co_main;
+    if (puVar2[-1] == CO_STATE_SUSPENDED) {
+      handle = (ulonglong)*puVar2 << 0x20 | (longlong)(int)uVar1;
+      if (handle == 0xffffffffffffffff) {
+        pCVar3 = &co_main;
       }
-      else if (((0x1f < uVar2) || (co_coroutines[uVar2].generation != (uint)(uVar1 >> 0x20))) ||
-              (pCVar4 = co_coroutines + uVar2, pCVar4 == (Coroutine *)0x0)) goto LAB_143842849;
-      if (pCVar4->state != CO_STATE_NONE) {
-        pCVar4->parent = co_self;
-        pCVar4->state = CO_STATE_EXECUTING;
+      else if (((0x1f < uVar1) || (co_coroutines[uVar1].generation != (uint)(handle >> 0x20))) ||
+              (pCVar3 = co_coroutines + uVar1, pCVar3 == (Coroutine *)0x0)) goto LAB_143842849;
+      if (pCVar3->state != CO_STATE_NONE) {
+        pCVar3->parent = co_self;
+        pCVar3->state = CO_STATE_EXECUTING;
         co_resumeValue = 0;
-        co_self = uVar1;
-        SwitchToFiber(pCVar4->fiber);
-        co_self = pCVar4->parent;
-        if (pCVar4->state == CO_STATE_NONE) {
-          DeleteFiber(pCVar4->fiber);
-          Co_Free(uVar1);
+        co_self = handle;
+        SwitchToFiber(pCVar3->fiber);
+        co_self = pCVar3->parent;
+        if (pCVar3->state == CO_STATE_NONE) {
+          DeleteFiber(pCVar3->fiber);
+          Co_Free(handle);
         }
       }
     }
 LAB_143842849:
-    uVar2 = uVar2 + 1;
-    puVar3 = puVar3 + 8;
-    if (0x1f < uVar2) {
+    uVar1 = uVar1 + 1;
+    puVar2 = puVar2 + 8;
+    if (0x1f < uVar1) {
       memset(co_coroutines,0,0x400);
       if (co_freeCount != 0x20) {
                     /* WARNING: Subroutine does not return */
@@ -214,59 +214,59 @@ LAB_143842849:
 void __cdecl Co_Frame(void)
 
 {
+  ulonglong handle;
   ulonglong uVar1;
-  ulonglong uVar2;
-  int iVar3;
-  longlong lVar4;
-  Coroutine *pCVar5;
-  longlong lVar6;
-  ulonglong *puVar7;
+  int iVar2;
+  longlong lVar3;
+  Coroutine *pCVar4;
+  longlong lVar5;
+  ulonglong *puVar6;
   undefined1 auStack_248 [32];
   ulonglong local_228 [64];
   ulonglong local_28;
   
-  iVar3 = co_scheduledCount;
+  iVar2 = co_scheduledCount;
   local_28 = __security_cookie ^ (ulonglong)auStack_248;
-  lVar4 = (longlong)co_scheduledCount;
-  memcpy(local_228,co_scheduled,lVar4 << 4);
-  lVar6 = 0;
+  lVar3 = (longlong)co_scheduledCount;
+  memcpy(local_228,co_scheduled,lVar3 << 4);
+  lVar5 = 0;
   co_scheduledCount = 0;
-  if (0 < iVar3) {
-    puVar7 = local_228;
+  if (0 < iVar2) {
+    puVar6 = local_228;
     do {
-      uVar1 = *puVar7;
-      uVar2 = puVar7[1];
-      if (uVar1 == 0xffffffffffffffff) {
-        pCVar5 = &co_main;
+      handle = *puVar6;
+      uVar1 = puVar6[1];
+      if (handle == 0xffffffffffffffff) {
+        pCVar4 = &co_main;
 LAB_143841d6d:
-        if (pCVar5->state != CO_STATE_NONE) {
-          pCVar5->parent = co_self;
-          pCVar5->state = CO_STATE_EXECUTING;
-          co_self = uVar1;
-          co_resumeValue = uVar2;
-          SwitchToFiber(pCVar5->fiber);
-          co_self = pCVar5->parent;
-          if (pCVar5->state == CO_STATE_NONE) {
-            DeleteFiber(pCVar5->fiber);
-            Co_Free(uVar1);
+        if (pCVar4->state != CO_STATE_NONE) {
+          pCVar4->parent = co_self;
+          pCVar4->state = CO_STATE_EXECUTING;
+          co_self = handle;
+          co_resumeValue = uVar1;
+          SwitchToFiber(pCVar4->fiber);
+          co_self = pCVar4->parent;
+          if (pCVar4->state == CO_STATE_NONE) {
+            DeleteFiber(pCVar4->fiber);
+            Co_Free(handle);
           }
         }
       }
-      else if ((((uint)uVar1 < 0x20) &&
-               (co_coroutines[uVar1 & 0xffffffff].generation == (uint)(uVar1 >> 0x20))) &&
-              (pCVar5 = co_coroutines + (uVar1 & 0xffffffff), pCVar5 != (Coroutine *)0x0))
+      else if ((((uint)handle < 0x20) &&
+               (co_coroutines[handle & 0xffffffff].generation == (uint)(handle >> 0x20))) &&
+              (pCVar4 = co_coroutines + (handle & 0xffffffff), pCVar4 != (Coroutine *)0x0))
       goto LAB_143841d6d;
-      puVar7 = puVar7 + 2;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar6 = puVar6 + 2;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
-  lVar4 = (longlong)co_awaitCount;
-  memcpy(local_228,co_awaits,lVar4 * 8);
-  if (0 < lVar4) {
+  lVar3 = (longlong)co_awaitCount;
+  memcpy(local_228,co_awaits,lVar3 * 8);
+  if (0 < lVar3) {
     do {
-      Co_Resume(local_228[lVar6],1);
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar4);
+      Co_Resume(local_228[lVar5],1);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < lVar3);
   }
   return;
 }
@@ -281,7 +281,7 @@ LAB_143841d6d:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 ulong64 __cdecl
-Co_RunInternal(ulong64 *param_1,int param_2,function<unsigned___int64___cdecl(void)> *param_3)
+Co_RunInternal(ulong64 *handle,int contextSize,function<unsigned___int64___cdecl(void)> *f)
 
 {
   int iVar1;
@@ -292,12 +292,12 @@ Co_RunInternal(ulong64 *param_1,int param_2,function<unsigned___int64___cdecl(vo
   ulonglong uVar6;
   Coroutine *pCVar7;
   
-  if (param_1 == (ulong64 *)0x0) {
+  if (handle == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
                        ,0x1d8,ASSERT_TYPE_SANITY,"( handle != nullptr )","%s");
   }
-  *param_1 = 0xffffffffffffffff;
+  *handle = 0xffffffffffffffff;
   iVar1 = co_free[0];
   if (co_shutdown == false) {
     if (co_freeCount < 1) {
@@ -329,30 +329,30 @@ Co_RunInternal(ulong64 *param_1,int param_2,function<unsigned___int64___cdecl(vo
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
                          ,0x1e7,ASSERT_TYPE_SANITY,"( co )","%s");
     }
-    pvVar3 = CreateFiber((longlong)param_2,Co_Entry,param_3);
+    pvVar3 = CreateFiber((longlong)contextSize,Co_Entry,f);
     pCVar7->fiber = pvVar3;
     if (pvVar3 != (LPVOID)0x0) {
-      *param_1 = uVar5;
+      *handle = uVar5;
       pCVar7->state = CO_STATE_EXECUTING;
       uVar5 = Co_Resume(uVar5,0xffffffffffffffff);
-      pfVar4 = *(function<unsigned___int64___cdecl(void)> **)&param_3->field_0x38;
+      pfVar4 = *(function<unsigned___int64___cdecl(void)> **)&f->field_0x38;
       if (pfVar4 == (function<unsigned___int64___cdecl(void)> *)0x0) {
         return uVar5;
       }
-      (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != param_3);
-      *(undefined8 *)&param_3->field_0x38 = 0;
+      (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != f);
+      *(undefined8 *)&f->field_0x38 = 0;
       return uVar5;
     }
     Co_Free(uVar5);
     DeleteFiber(pCVar7->fiber);
-    pfVar4 = *(function<unsigned___int64___cdecl(void)> **)&param_3->field_0x38;
+    pfVar4 = *(function<unsigned___int64___cdecl(void)> **)&f->field_0x38;
   }
   else {
-    pfVar4 = *(function<unsigned___int64___cdecl(void)> **)&param_3->field_0x38;
+    pfVar4 = *(function<unsigned___int64___cdecl(void)> **)&f->field_0x38;
   }
   if (pfVar4 != (function<unsigned___int64___cdecl(void)> *)0x0) {
-    (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != param_3);
-    *(undefined8 *)&param_3->field_0x38 = 0;
+    (**(code **)(*(longlong *)pfVar4 + 0x20))(pfVar4,pfVar4 != f);
+    *(undefined8 *)&f->field_0x38 = 0;
   }
   return 0;
 }
@@ -379,19 +379,19 @@ ulong64 __cdecl Co_Self(void)
 // global co_shutdown 156781c80 HighGlobal bool (1)
 // global co_resumeValue 156782430 HighGlobal ulong64 (8)
 
-ulong64 __cdecl Co_Yield(ulong64 param_1)
+ulong64 __cdecl Co_Yield(ulong64 value)
 
 {
   ulonglong uVar1;
   bool bVar2;
   CoState CVar3;
   ulonglong uVar4;
-  int iVar5;
-  Coroutine *pCVar6;
-  char *pcVar7;
+  int line;
+  Coroutine *pCVar5;
+  char *expr;
   
   bVar2 = co_done;
-  pCVar6 = &co_main;
+  pCVar5 = &co_main;
   if (co_self == 0xffffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
@@ -405,31 +405,31 @@ ulong64 __cdecl Co_Yield(ulong64 param_1)
       if ((uVar1 != 0xffffffffffffffff) &&
          (((0x1f < (uint)uVar1 ||
            (co_coroutines[uVar1 & 0xffffffff].generation != (uint)(uVar1 >> 0x20))) ||
-          (pCVar6 = co_coroutines + (uVar1 & 0xffffffff), pCVar6 == (Coroutine *)0x0)))) {
-        iVar5 = 0x211;
-        pcVar7 = "( co_parent )";
+          (pCVar5 = co_coroutines + (uVar1 & 0xffffffff), pCVar5 == (Coroutine *)0x0)))) {
+        line = 0x211;
+        expr = "( co_parent )";
         goto LAB_143842ab0;
       }
-      co_coroutines[uVar4].returnValue = param_1;
+      co_coroutines[uVar4].returnValue = value;
       co_done = false;
       CVar3 = CO_STATE_SUSPENDED;
       if (bVar2) {
         CVar3 = CO_STATE_NONE;
       }
       co_coroutines[uVar4].state = CVar3;
-      SwitchToFiber(pCVar6->fiber);
+      SwitchToFiber(pCVar5->fiber);
       if (co_shutdown == false) {
         return co_resumeValue;
       }
     }
     return 0;
   }
-  iVar5 = 0x205;
-  pcVar7 = "( co )";
+  line = 0x205;
+  expr = "( co )";
 LAB_143842ab0:
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
-                     ,iVar5,ASSERT_TYPE_SANITY,pcVar7,"%s");
+                     ,line,ASSERT_TYPE_SANITY,expr,"%s");
 }
 
 
@@ -438,7 +438,7 @@ LAB_143842ab0:
 // global co_shutdown 156781c80 HighGlobal bool (1)
 // global co_self 156782428 HighGlobal ulong64 (8)
 
-ulong64 __cdecl Co_Await(ulong64 param_1)
+ulong64 __cdecl Co_Await(ulong64 handle)
 
 {
   bool bVar1;
@@ -448,12 +448,12 @@ ulong64 __cdecl Co_Await(ulong64 param_1)
   ulong64 *puVar5;
   int iVar6;
   
-  if (param_1 == 0xffffffffffffffff) {
+  if (handle == 0xffffffffffffffff) {
     pCVar4 = &co_main;
   }
-  else if (((0x1f < (uint)param_1) ||
-           (co_coroutines[param_1 & 0xffffffff].generation != (uint)(param_1 >> 0x20))) ||
-          (pCVar4 = co_coroutines + (param_1 & 0xffffffff), pCVar4 == (Coroutine *)0x0)) {
+  else if (((0x1f < (uint)handle) ||
+           (co_coroutines[handle & 0xffffffff].generation != (uint)(handle >> 0x20))) ||
+          (pCVar4 = co_coroutines + (handle & 0xffffffff), pCVar4 == (Coroutine *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\coroutine.cpp"
                        ,0x228,ASSERT_TYPE_SANITY,"( co != nullptr )","%s");
@@ -462,13 +462,13 @@ ulong64 __cdecl Co_Await(ulong64 param_1)
   co_awaits[co_awaitCount] = uVar2;
   iVar3 = co_awaitCount + 1;
   co_awaitCount = iVar3;
-  bVar1 = Co_IsStarted(param_1);
+  bVar1 = Co_IsStarted(handle);
   if (bVar1) {
     do {
       Co_Yield(1);
       iVar3 = co_awaitCount;
       if (co_shutdown != false) break;
-      bVar1 = Co_IsStarted(param_1);
+      bVar1 = Co_IsStarted(handle);
       iVar3 = co_awaitCount;
     } while (bVar1);
   }
@@ -501,22 +501,22 @@ ulong64 __cdecl Co_Await(ulong64 param_1)
 // global co_self 156782428 HighGlobal ulong64 (8)
 // global co_resumeValue unique:1000011a HighGlobal ulong64 (8)
 
-ulong64 __cdecl Co_Resume(ulong64 param_1,ulong64 param_2)
+ulong64 __cdecl Co_Resume(ulong64 handle,ulong64 value)
 
 {
   Coroutine *pCVar1;
   
-  if (param_1 == 0xffffffffffffffff) {
+  if (handle == 0xffffffffffffffff) {
     pCVar1 = &co_main;
   }
   else {
-    if (0x1f < (uint)param_1) {
+    if (0x1f < (uint)handle) {
       return 0;
     }
-    if (co_coroutines[param_1 & 0xffffffff].generation != (uint)(param_1 >> 0x20)) {
+    if (co_coroutines[handle & 0xffffffff].generation != (uint)(handle >> 0x20)) {
       return 0;
     }
-    pCVar1 = co_coroutines + (param_1 & 0xffffffff);
+    pCVar1 = co_coroutines + (handle & 0xffffffff);
     if (pCVar1 == (Coroutine *)0x0) {
       return 0;
     }
@@ -526,13 +526,13 @@ ulong64 __cdecl Co_Resume(ulong64 param_1,ulong64 param_2)
   }
   pCVar1->parent = co_self;
   pCVar1->state = CO_STATE_EXECUTING;
-  co_self = param_1;
-  co_resumeValue = param_2;
+  co_self = handle;
+  co_resumeValue = value;
   SwitchToFiber(pCVar1->fiber);
   co_self = pCVar1->parent;
   if (pCVar1->state == CO_STATE_NONE) {
     DeleteFiber(pCVar1->fiber);
-    Co_Free(param_1);
+    Co_Free(handle);
   }
   return pCVar1->returnValue;
 }
@@ -542,20 +542,20 @@ ulong64 __cdecl Co_Resume(ulong64 param_1,ulong64 param_2)
 // global co_shutdown 156781c80 HighGlobal bool (1)
 // global co_scheduledCount 156781d94 HighGlobal int (4)
 
-void __cdecl Co_Schedule(ulong64 param_1,ulong64 param_2)
+void __cdecl Co_Schedule(ulong64 handle,ulong64 value)
 
 {
   longlong lVar1;
   
   if ((!co_shutdown) &&
-     ((param_1 == 0xffffffffffffffff ||
-      ((((uint)param_1 < 0x20 &&
-        (co_coroutines[param_1 & 0xffffffff].generation == (uint)(param_1 >> 0x20))) &&
-       ((param_1 & 0xffffffff) != 0x7fffffff54c3f03)))))) {
+     ((handle == 0xffffffffffffffff ||
+      ((((uint)handle < 0x20 &&
+        (co_coroutines[handle & 0xffffffff].generation == (uint)(handle >> 0x20))) &&
+       ((handle & 0xffffffff) != 0x7fffffff54c3f03)))))) {
     lVar1 = (longlong)co_scheduledCount;
     co_scheduledCount = co_scheduledCount + 1;
-    co_scheduled[lVar1].handle = param_1;
-    co_scheduled[lVar1].value = param_2;
+    co_scheduled[lVar1].handle = handle;
+    co_scheduled[lVar1].value = value;
   }
   return;
 }
@@ -563,22 +563,22 @@ void __cdecl Co_Schedule(ulong64 param_1,ulong64 param_2)
 
 // 1438421E0  Co_IsStarted  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/coroutine.cpp:630)
 
-bool __cdecl Co_IsStarted(ulong64 param_1)
+bool __cdecl Co_IsStarted(ulong64 handle)
 
 {
   Coroutine *pCVar1;
   
-  if (param_1 == 0xffffffffffffffff) {
+  if (handle == 0xffffffffffffffff) {
     pCVar1 = &co_main;
   }
   else {
-    if (0x1f < (uint)param_1) {
+    if (0x1f < (uint)handle) {
       return false;
     }
-    if (co_coroutines[param_1 & 0xffffffff].generation != (uint)(param_1 >> 0x20)) {
+    if (co_coroutines[handle & 0xffffffff].generation != (uint)(handle >> 0x20)) {
       return false;
     }
-    pCVar1 = co_coroutines + (param_1 & 0xffffffff);
+    pCVar1 = co_coroutines + (handle & 0xffffffff);
     if (pCVar1 == (Coroutine *)0x0) {
       return false;
     }

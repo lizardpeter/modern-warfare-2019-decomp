@@ -4,14 +4,14 @@
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl ft_smooth_init(FT_RendererRec_ *param_1)
+int __cdecl ft_smooth_init(FT_RendererRec_ *render)
 
 {
   FT_LibraryRec_ *pFVar1;
   
-  pFVar1 = (param_1->root).library;
-  (*param_1->clazz->raster_class->raster_reset)
-            (param_1->raster,pFVar1->raster_pool,pFVar1->raster_pool_size);
+  pFVar1 = (render->root).library;
+  (*render->clazz->raster_class->raster_reset)
+            (render->raster,pFVar1->raster_pool,pFVar1->raster_pool_size);
   return 0;
 }
 
@@ -20,14 +20,14 @@ int __cdecl ft_smooth_init(FT_RendererRec_ *param_1)
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-int __cdecl ft_smooth_set_mode(FT_RendererRec_ *param_1,ulong param_2,void *param_3)
+int __cdecl ft_smooth_set_mode(FT_RendererRec_ *render,ulong mode_tag,void *data)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001430f5dec. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (*param_1->clazz->raster_class->raster_set_mode)(param_1->raster,param_2,param_3);
+  iVar1 = (*render->clazz->raster_class->raster_set_mode)(render->raster,mode_tag,data);
   return iVar1;
 }
 
@@ -37,18 +37,18 @@ int __cdecl ft_smooth_set_mode(FT_RendererRec_ *param_1,ulong param_2,void *para
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-ft_smooth_transform(FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Matrix_ *param_3,
-                   FT_Vector_ *param_4)
+ft_smooth_transform(FT_RendererRec_ *render,FT_GlyphSlotRec_ *slot,FT_Matrix_ *matrix,
+                   FT_Vector_ *delta)
 
 {
-  if (param_2->format != param_1->glyph_format) {
+  if (slot->format != render->glyph_format) {
     return 6;
   }
-  if (param_3 != (FT_Matrix_ *)0x0) {
-    FT_Outline_Transform(&param_2->outline,param_3);
+  if (matrix != (FT_Matrix_ *)0x0) {
+    FT_Outline_Transform(&slot->outline,matrix);
   }
-  if (param_4 != (FT_Vector_ *)0x0) {
-    FT_Outline_Translate(&param_2->outline,param_4->x,param_4->y);
+  if (delta != (FT_Vector_ *)0x0) {
+    FT_Outline_Translate(&slot->outline,delta->x,delta->y);
   }
   return 0;
 }
@@ -58,16 +58,15 @@ ft_smooth_transform(FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Matrix
 
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
-void __cdecl
-ft_smooth_get_cbox(FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_BBox_ *param_3)
+void __cdecl ft_smooth_get_cbox(FT_RendererRec_ *render,FT_GlyphSlotRec_ *slot,FT_BBox_ *cbox)
 
 {
-  param_3->xMin = 0;
-  param_3->yMin = 0;
-  param_3->xMax = 0;
-  param_3->yMax = 0;
-  if (param_2->format == param_1->glyph_format) {
-    FT_Outline_Get_CBox(&param_2->outline,param_3);
+  cbox->xMin = 0;
+  cbox->yMin = 0;
+  cbox->xMax = 0;
+  cbox->yMax = 0;
+  if (slot->format == render->glyph_format) {
+    FT_Outline_Get_CBox(&slot->outline,cbox);
     return;
   }
   return;
@@ -81,27 +80,27 @@ ft_smooth_get_cbox(FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_BBox_ *
 
 int __cdecl
 ft_smooth_render_generic
-          (FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Render_Mode_ param_3,
-          FT_Vector_ *param_4,FT_Render_Mode_ param_5)
+          (FT_RendererRec_ *render,FT_GlyphSlotRec_ *slot,FT_Render_Mode_ mode,FT_Vector_ *origin,
+          FT_Render_Mode_ required_mode)
 
 {
   uint *puVar1;
   uchar uVar2;
-  long lVar3;
-  long lVar4;
+  long xOffset;
+  long yOffset;
+  uint uVar3;
+  uchar *puVar4;
   uint uVar5;
-  uchar *puVar6;
-  uint uVar7;
-  uint uVar8;
-  uchar *puVar9;
-  int iVar10;
-  int iVar11;
+  uint uVar6;
+  uchar *puVar7;
+  int iVar8;
+  int iVar9;
   size_t _Size;
-  uint uVar12;
-  ulonglong uVar13;
-  int iVar14;
-  int iVar15;
-  bool bVar16;
+  uint uVar10;
+  ulonglong uVar11;
+  int iVar12;
+  int iVar13;
+  bool bVar14;
   int local_res10 [2];
   char local_res18;
   FT_Vector_ *local_res20;
@@ -110,125 +109,125 @@ ft_smooth_render_generic
   FT_MemoryRec_ *local_a8;
   FT_Raster_Params_ local_98;
   
-  local_a8 = (param_1->root).memory;
+  local_a8 = (render->root).memory;
   local_res18 = '\0';
-  if (param_2->format != param_1->glyph_format) {
+  if (slot->format != render->glyph_format) {
     return 6;
   }
-  if (param_3 != param_5) {
+  if (mode != required_mode) {
     return 0x13;
   }
-  bVar16 = param_4 != (FT_Vector_ *)0x0;
-  local_res20 = param_4;
-  if (bVar16) {
-    FT_Outline_Translate(&param_2->outline,param_4->x,param_4->y);
+  bVar14 = origin != (FT_Vector_ *)0x0;
+  local_res20 = origin;
+  if (bVar14) {
+    FT_Outline_Translate(&slot->outline,origin->x,origin->y);
   }
-  FT_Outline_Get_CBox(&param_2->outline,&local_c0);
+  FT_Outline_Get_CBox(&slot->outline,&local_c0);
   local_c0.xMin = local_c0.xMin & 0xffffffc0;
   local_c0.yMin = local_c0.yMin & 0xffffffc0;
   local_c0.xMax = local_c0.xMax + 0x3fU & 0xffffffc0;
   local_c0.yMax = local_c0.yMax + 0x3fU & 0xffffffc0;
   if (((-1 < local_c0.xMin) || (local_c0.xMax <= (int)(local_c0.xMin + 0x7fffffffU))) &&
-     ((uVar7 = local_c0.xMax - local_c0.xMin >> 6, -1 < local_c0.yMin ||
+     ((uVar5 = local_c0.xMax - local_c0.xMin >> 6, -1 < local_c0.yMin ||
       (local_c0.yMax <= (int)(local_c0.yMin + 0x7fffffffU))))) {
-    iVar10 = local_c0.yMax - local_c0.yMin >> 6;
-    if ((param_2->internal->flags & 1) != 0) {
-      ft_mem_free(local_a8,(param_2->bitmap).buffer);
-      (param_2->bitmap).buffer = (uchar *)0x0;
-      puVar1 = &param_2->internal->flags;
+    iVar8 = local_c0.yMax - local_c0.yMin >> 6;
+    if ((slot->internal->flags & 1) != 0) {
+      ft_mem_free(local_a8,(slot->bitmap).buffer);
+      (slot->bitmap).buffer = (uchar *)0x0;
+      puVar1 = &slot->internal->flags;
       *puVar1 = *puVar1 & 0xfffffffe;
     }
-    lVar4 = local_c0.yMin;
-    lVar3 = local_c0.xMin;
-    uVar8 = uVar7;
-    uVar5 = uVar7;
-    if (param_3 == FT_RENDER_MODE_LCD) {
-      uVar8 = uVar7 * 3;
-      uVar5 = uVar8 + 3 & 0xfffffffc;
+    yOffset = local_c0.yMin;
+    xOffset = local_c0.xMin;
+    uVar6 = uVar5;
+    uVar3 = uVar5;
+    if (mode == FT_RENDER_MODE_LCD) {
+      uVar6 = uVar5 * 3;
+      uVar3 = uVar6 + 3 & 0xfffffffc;
     }
-    iVar11 = iVar10;
-    if (param_3 == FT_RENDER_MODE_LCD_V) {
-      iVar11 = iVar10 * 3;
+    iVar9 = iVar8;
+    if (mode == FT_RENDER_MODE_LCD_V) {
+      iVar9 = iVar8 * 3;
     }
-    iVar15 = local_c0.yMax >> 6;
+    iVar13 = local_c0.yMax >> 6;
     local_b0 = local_c0.xMin >> 6;
-    param_4 = local_res20;
-    if (((int)uVar8 < 0x8000) && (iVar11 < 0x8000)) {
-      (param_2->bitmap).pixel_mode = '\x02';
-      (param_2->bitmap).num_grays = 0x100;
-      (param_2->bitmap).width = uVar8;
-      (param_2->bitmap).rows = iVar11;
-      (param_2->bitmap).pitch = uVar5;
-      FT_Outline_Translate(&param_2->outline,-local_c0.xMin,-local_c0.yMin);
-      puVar6 = ft_mem_alloc(local_a8,uVar5 * iVar11,local_res10);
-      (param_2->bitmap).buffer = puVar6;
+    origin = local_res20;
+    if (((int)uVar6 < 0x8000) && (iVar9 < 0x8000)) {
+      (slot->bitmap).pixel_mode = '\x02';
+      (slot->bitmap).num_grays = 0x100;
+      (slot->bitmap).width = uVar6;
+      (slot->bitmap).rows = iVar9;
+      (slot->bitmap).pitch = uVar3;
+      FT_Outline_Translate(&slot->outline,-local_c0.xMin,-local_c0.yMin);
+      puVar4 = ft_mem_alloc(local_a8,uVar3 * iVar9,local_res10);
+      (slot->bitmap).buffer = puVar4;
       if (local_res10[0] == 0) {
         local_res18 = '\x01';
-        puVar1 = &param_2->internal->flags;
+        puVar1 = &slot->internal->flags;
         *puVar1 = *puVar1 | 1;
-        local_98.source = &param_2->outline;
+        local_98.source = &slot->outline;
         local_98.flags = 1;
-        local_98.target = &param_2->bitmap;
-        local_res10[0] = (*param_1->raster_render)(param_1->raster,&local_98);
+        local_98.target = &slot->bitmap;
+        local_res10[0] = (*render->raster_render)(render->raster,&local_98);
         if (local_res10[0] == 0) {
-          if ((param_3 == FT_RENDER_MODE_LCD) && (puVar6 = (param_2->bitmap).buffer, iVar10 != 0)) {
-            iVar14 = iVar10;
+          if ((mode == FT_RENDER_MODE_LCD) && (puVar4 = (slot->bitmap).buffer, iVar8 != 0)) {
+            iVar12 = iVar8;
             do {
-              uVar13 = (ulonglong)uVar7;
-              if (uVar7 != 0) {
-                puVar9 = puVar6 + (longlong)(int)uVar8 + -2;
+              uVar11 = (ulonglong)uVar5;
+              if (uVar5 != 0) {
+                puVar7 = puVar4 + (longlong)(int)uVar6 + -2;
                 do {
-                  uVar12 = (int)uVar13 - 1;
-                  uVar13 = (ulonglong)uVar12;
-                  uVar2 = puVar6[uVar13];
-                  puVar9[-1] = uVar2;
-                  *puVar9 = uVar2;
-                  puVar9[1] = uVar2;
-                  puVar9 = puVar9 + -3;
-                } while (uVar12 != 0);
+                  uVar10 = (int)uVar11 - 1;
+                  uVar11 = (ulonglong)uVar10;
+                  uVar2 = puVar4[uVar11];
+                  puVar7[-1] = uVar2;
+                  *puVar7 = uVar2;
+                  puVar7[1] = uVar2;
+                  puVar7 = puVar7 + -3;
+                } while (uVar10 != 0);
               }
-              puVar6 = puVar6 + (int)uVar5;
-              iVar14 = iVar14 + -1;
-            } while (iVar14 != 0);
+              puVar4 = puVar4 + (int)uVar3;
+              iVar12 = iVar12 + -1;
+            } while (iVar12 != 0);
           }
-          if (param_3 == FT_RENDER_MODE_LCD_V) {
-            puVar6 = (param_2->bitmap).buffer;
-            puVar9 = puVar6 + (int)((iVar11 - iVar10) * uVar5);
-            if (iVar10 != 0) {
-              _Size = (size_t)(int)uVar5;
+          if (mode == FT_RENDER_MODE_LCD_V) {
+            puVar4 = (slot->bitmap).buffer;
+            puVar7 = puVar4 + (int)((iVar9 - iVar8) * uVar3);
+            if (iVar8 != 0) {
+              _Size = (size_t)(int)uVar3;
               local_res10[0] = 0;
               do {
-                memcpy(puVar6,puVar9,_Size);
-                puVar6 = puVar6 + _Size;
-                memcpy(puVar6,puVar9,_Size);
-                memcpy(puVar6 + _Size,puVar9,_Size);
-                puVar6 = puVar6 + _Size + _Size;
-                puVar9 = puVar9 + _Size;
-                iVar10 = iVar10 + -1;
-              } while (iVar10 != 0);
+                memcpy(puVar4,puVar7,_Size);
+                puVar4 = puVar4 + _Size;
+                memcpy(puVar4,puVar7,_Size);
+                memcpy(puVar4 + _Size,puVar7,_Size);
+                puVar4 = puVar4 + _Size + _Size;
+                puVar7 = puVar7 + _Size;
+                iVar8 = iVar8 + -1;
+              } while (iVar8 != 0);
             }
           }
-          param_2->format = FT_GLYPH_FORMAT_BITMAP;
-          param_2->bitmap_left = local_b0;
-          param_2->bitmap_top = iVar15;
+          slot->format = FT_GLYPH_FORMAT_BITMAP;
+          slot->bitmap_left = local_b0;
+          slot->bitmap_top = iVar13;
           local_res18 = '\0';
           local_res10[0] = 0;
         }
       }
-      FT_Outline_Translate(&param_2->outline,lVar3,lVar4);
-      param_4 = local_res20;
+      FT_Outline_Translate(&slot->outline,xOffset,yOffset);
+      origin = local_res20;
       goto LAB_1430f668f;
     }
   }
   local_res10[0] = 0x62;
 LAB_1430f668f:
-  if (bVar16) {
-    FT_Outline_Translate(&param_2->outline,-param_4->x,-param_4->y);
+  if (bVar14) {
+    FT_Outline_Translate(&slot->outline,-origin->x,-origin->y);
   }
   if (local_res18 != '\0') {
-    ft_mem_free(local_a8,(param_2->bitmap).buffer);
-    (param_2->bitmap).buffer = (uchar *)0x0;
-    puVar1 = &param_2->internal->flags;
+    ft_mem_free(local_a8,(slot->bitmap).buffer);
+    (slot->bitmap).buffer = (uchar *)0x0;
+    puVar1 = &slot->internal->flags;
     *puVar1 = *puVar1 & 0xfffffffe;
   }
   return local_res10[0];
@@ -240,16 +239,16 @@ LAB_1430f668f:
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-ft_smooth_render(FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Render_Mode_ param_3,
-                FT_Vector_ *param_4)
+ft_smooth_render(FT_RendererRec_ *render,FT_GlyphSlotRec_ *slot,FT_Render_Mode_ mode,
+                FT_Vector_ *origin)
 
 {
   int iVar1;
   
-  if (param_3 == FT_RENDER_MODE_LIGHT) {
-    param_3 = FT_RENDER_MODE_NORMAL;
+  if (mode == FT_RENDER_MODE_LIGHT) {
+    mode = FT_RENDER_MODE_NORMAL;
   }
-  iVar1 = ft_smooth_render_generic(param_1,param_2,param_3,param_4,FT_RENDER_MODE_NORMAL);
+  iVar1 = ft_smooth_render_generic(render,slot,mode,origin,FT_RENDER_MODE_NORMAL);
   return iVar1;
 }
 
@@ -260,15 +259,14 @@ ft_smooth_render(FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Render_Mo
 
 int __cdecl
 ft_smooth_render_lcd
-          (FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Render_Mode_ param_3,
-          FT_Vector_ *param_4)
+          (FT_RendererRec_ *render,FT_GlyphSlotRec_ *slot,FT_Render_Mode_ mode,FT_Vector_ *origin)
 
 {
   int iVar1;
   
-  iVar1 = ft_smooth_render_generic(param_1,param_2,param_3,param_4,FT_RENDER_MODE_LCD);
+  iVar1 = ft_smooth_render_generic(render,slot,mode,origin,FT_RENDER_MODE_LCD);
   if (iVar1 == 0) {
-    (param_2->bitmap).pixel_mode = '\x05';
+    (slot->bitmap).pixel_mode = '\x05';
   }
   return iVar1;
 }
@@ -280,15 +278,14 @@ ft_smooth_render_lcd
 
 int __cdecl
 ft_smooth_render_lcd_v
-          (FT_RendererRec_ *param_1,FT_GlyphSlotRec_ *param_2,FT_Render_Mode_ param_3,
-          FT_Vector_ *param_4)
+          (FT_RendererRec_ *render,FT_GlyphSlotRec_ *slot,FT_Render_Mode_ mode,FT_Vector_ *origin)
 
 {
   int iVar1;
   
-  iVar1 = ft_smooth_render_generic(param_1,param_2,param_3,param_4,FT_RENDER_MODE_LCD_V);
+  iVar1 = ft_smooth_render_generic(render,slot,mode,origin,FT_RENDER_MODE_LCD_V);
   if (iVar1 == 0) {
-    (param_2->bitmap).pixel_mode = '\x06';
+    (slot->bitmap).pixel_mode = '\x06';
   }
   return iVar1;
 }
@@ -296,25 +293,25 @@ ft_smooth_render_lcd_v
 
 // 1430F70F0  gray_init_cells  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:447)
 
-void __cdecl gray_init_cells(gray_TWorker_ *param_1,void *param_2,long param_3)
+void __cdecl gray_init_cells(gray_TWorker_ *worker,void *buffer,long byte_size)
 
 {
-  param_1->buffer = param_2;
-  param_1->cells = (TCell_ *)0x0;
-  param_1->max_cells = 0;
-  param_1->num_cells = 0;
-  param_1->area = 0;
-  param_1->cover = 0;
-  param_1->buffer_size = param_3;
-  param_1->ycells = param_2;
-  param_1->invalid = 1;
+  worker->buffer = buffer;
+  worker->cells = (TCell_ *)0x0;
+  worker->max_cells = 0;
+  worker->num_cells = 0;
+  worker->area = 0;
+  worker->cover = 0;
+  worker->buffer_size = byte_size;
+  worker->ycells = buffer;
+  worker->invalid = 1;
   return;
 }
 
 
 // 1430F67F0  gray_compute_cbox  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:467)
 
-void __cdecl gray_compute_cbox(gray_TWorker_ *param_1)
+void __cdecl gray_compute_cbox(gray_TWorker_ *worker)
 
 {
   FT_Vector_ *pFVar1;
@@ -327,55 +324,55 @@ void __cdecl gray_compute_cbox(gray_TWorker_ *param_1)
   int iVar8;
   int iVar9;
   
-  sVar2 = (param_1->outline).n_points;
-  pFVar5 = (param_1->outline).points;
+  sVar2 = (worker->outline).n_points;
+  pFVar5 = (worker->outline).points;
   pFVar1 = pFVar5 + sVar2;
   if (0 < sVar2) {
     iVar8 = pFVar5->x;
-    param_1->max_ex = iVar8;
-    param_1->min_ex = iVar8;
+    worker->max_ex = iVar8;
+    worker->min_ex = iVar8;
     iVar9 = pFVar5->y;
-    param_1->max_ey = iVar9;
-    param_1->min_ey = iVar9;
+    worker->max_ey = iVar9;
+    worker->min_ey = iVar9;
     iVar7 = iVar8;
     iVar6 = iVar9;
     while (pFVar5 = pFVar5 + 1, pFVar5 < pFVar1) {
       iVar3 = pFVar5->x;
       iVar4 = pFVar5->y;
       if (iVar3 < iVar7) {
-        param_1->min_ex = iVar3;
+        worker->min_ex = iVar3;
         iVar7 = iVar3;
       }
       if (iVar8 < iVar3) {
-        param_1->max_ex = iVar3;
+        worker->max_ex = iVar3;
         iVar8 = iVar3;
       }
       if (iVar4 < iVar9) {
-        param_1->min_ey = iVar4;
+        worker->min_ey = iVar4;
         iVar9 = iVar4;
       }
       if (iVar6 < iVar4) {
-        param_1->max_ey = iVar4;
+        worker->max_ey = iVar4;
         iVar6 = iVar4;
       }
     }
-    param_1->min_ex = param_1->min_ex >> 6;
-    param_1->min_ey = param_1->min_ey >> 6;
-    param_1->max_ex = param_1->max_ex + 0x3f >> 6;
-    param_1->max_ey = param_1->max_ey + 0x3f >> 6;
+    worker->min_ex = worker->min_ex >> 6;
+    worker->min_ey = worker->min_ey >> 6;
+    worker->max_ex = worker->max_ex + 0x3f >> 6;
+    worker->max_ey = worker->max_ey + 0x3f >> 6;
     return;
   }
-  param_1->min_ex = 0;
-  param_1->max_ex = 0;
-  param_1->min_ey = 0;
-  param_1->max_ey = 0;
+  worker->min_ex = 0;
+  worker->max_ex = 0;
+  worker->min_ey = 0;
+  worker->max_ey = 0;
   return;
 }
 
 
 // 1430F6E90  gray_find_cell  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:511)
 
-TCell_ * __cdecl gray_find_cell(gray_TWorker_ *param_1)
+TCell_ * __cdecl gray_find_cell(gray_TWorker_ *worker)
 
 {
   TCell_ **ppTVar1;
@@ -383,22 +380,22 @@ TCell_ * __cdecl gray_find_cell(gray_TWorker_ *param_1)
   longlong lVar3;
   int iVar4;
   
-  iVar4 = param_1->ex;
-  if (param_1->count_ex < param_1->ex) {
-    iVar4 = param_1->count_ex;
+  iVar4 = worker->ex;
+  if (worker->count_ex < worker->ex) {
+    iVar4 = worker->count_ex;
   }
-  ppTVar1 = param_1->ycells + param_1->ey;
-  for (pTVar2 = param_1->ycells[param_1->ey]; (pTVar2 != (TCell_ *)0x0 && (pTVar2->x <= iVar4));
+  ppTVar1 = worker->ycells + worker->ey;
+  for (pTVar2 = worker->ycells[worker->ey]; (pTVar2 != (TCell_ *)0x0 && (pTVar2->x <= iVar4));
       pTVar2 = pTVar2->next) {
     if (pTVar2->x == iVar4) {
       return pTVar2;
     }
     ppTVar1 = &pTVar2->next;
   }
-  lVar3 = param_1->num_cells;
-  if (lVar3 < param_1->max_cells) {
-    pTVar2 = param_1->cells + lVar3;
-    param_1->num_cells = lVar3 + 1;
+  lVar3 = worker->num_cells;
+  if (lVar3 < worker->max_cells) {
+    pTVar2 = worker->cells + lVar3;
+    worker->num_cells = lVar3 + 1;
     pTVar2->cover = 0;
     pTVar2->area = 0;
     pTVar2->x = iVar4;
@@ -407,21 +404,21 @@ TCell_ * __cdecl gray_find_cell(gray_TWorker_ *param_1)
     return pTVar2;
   }
                     /* WARNING: Subroutine does not return */
-  longjmp((_JBTYPE *)param_1->jump_buffer,1);
+  longjmp((_JBTYPE *)worker->jump_buffer,1);
 }
 
 
 // 1430F7130  gray_record_cell  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:550)
 
-void __cdecl gray_record_cell(gray_TWorker_ *param_1)
+void __cdecl gray_record_cell(gray_TWorker_ *worker)
 
 {
   TCell_ *pTVar1;
   
-  if ((param_1->invalid == 0) && (param_1->area != 0 || param_1->cover != 0)) {
-    pTVar1 = gray_find_cell(param_1);
-    pTVar1->area = pTVar1->area + param_1->area;
-    pTVar1->cover = pTVar1->cover + param_1->cover;
+  if ((worker->invalid == 0) && (worker->area != 0 || worker->cover != 0)) {
+    pTVar1 = gray_find_cell(worker);
+    pTVar1->area = pTVar1->area + worker->area;
+    pTVar1->cover = pTVar1->cover + worker->cover;
   }
   return;
 }
@@ -429,304 +426,302 @@ void __cdecl gray_record_cell(gray_TWorker_ *param_1)
 
 // 1430F7C80  gray_set_cell  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:569)
 
-void __cdecl gray_set_cell(gray_TWorker_ *param_1,long param_2,long param_3)
+void __cdecl gray_set_cell(gray_TWorker_ *worker,long ex,long ey)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = param_3 - param_1->min_ey;
-  if (param_1->max_ex < param_2) {
-    param_2 = param_1->max_ex;
+  uVar1 = ey - worker->min_ey;
+  if (worker->max_ex < ex) {
+    ex = worker->max_ex;
   }
-  iVar2 = param_2 - param_1->min_ex;
+  iVar2 = ex - worker->min_ex;
   if (iVar2 < 0) {
     iVar2 = -1;
   }
-  if ((iVar2 != param_1->ex) || (uVar1 != param_1->ey)) {
-    if (param_1->invalid == 0) {
-      gray_record_cell(param_1);
+  if ((iVar2 != worker->ex) || (uVar1 != worker->ey)) {
+    if (worker->invalid == 0) {
+      gray_record_cell(worker);
     }
-    param_1->area = 0;
-    param_1->cover = 0;
+    worker->area = 0;
+    worker->cover = 0;
   }
-  param_1->ex = iVar2;
-  param_1->ey = uVar1;
-  if ((uVar1 < (uint)param_1->count_ey) && (iVar2 < param_1->count_ex)) {
-    param_1->invalid = 0;
+  worker->ex = iVar2;
+  worker->ey = uVar1;
+  if ((uVar1 < (uint)worker->count_ey) && (iVar2 < worker->count_ex)) {
+    worker->invalid = 0;
     return;
   }
-  param_1->invalid = 1;
+  worker->invalid = 1;
   return;
 }
 
 
 // 1430F7EA0  gray_start_cell  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:616)
 
-void __cdecl gray_start_cell(gray_TWorker_ *param_1,long param_2,long param_3)
+void __cdecl gray_start_cell(gray_TWorker_ *worker,long ex,long ey)
 
 {
   int iVar1;
   
-  iVar1 = param_1->min_ex;
-  if (param_1->max_ex < param_2) {
-    param_2 = param_1->max_ex;
+  iVar1 = worker->min_ex;
+  if (worker->max_ex < ex) {
+    ex = worker->max_ex;
   }
-  if (param_2 < iVar1) {
-    param_2 = iVar1 + -1;
+  if (ex < iVar1) {
+    ex = iVar1 + -1;
   }
-  param_1->area = 0;
-  param_1->cover = 0;
-  param_1->ex = param_2 - iVar1;
-  param_1->ey = param_3 - param_1->min_ey;
-  param_1->last_ey = param_3 << 8;
-  param_1->invalid = 0;
-  gray_set_cell(param_1,param_2,param_3);
+  worker->area = 0;
+  worker->cover = 0;
+  worker->ex = ex - iVar1;
+  worker->ey = ey - worker->min_ey;
+  worker->last_ey = ey << 8;
+  worker->invalid = 0;
+  gray_set_cell(worker,ex,ey);
   return;
 }
 
 
 // 1430F78F0  gray_render_scanline  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:644)
 
-void __cdecl
-gray_render_scanline
-          (gray_TWorker_ *param_1,long param_2,long param_3,long param_4,long param_5,long param_6)
+void __cdecl gray_render_scanline(gray_TWorker_ *worker,long ey,long x1,long y1,long x2,long y2)
 
 {
   int iVar1;
   int iVar2;
+  int ex;
   int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
   int iVar8;
-  int iVar9;
   int local_res18;
   int local_res20;
   int local_44;
   
-  iVar5 = param_3 >> 8;
-  iVar4 = param_5 - param_3;
-  iVar3 = param_5 >> 8;
-  iVar6 = param_3 + iVar5 * -0x100;
-  iVar9 = param_5 + iVar3 * -0x100;
-  if (param_4 != param_6) {
-    if (iVar5 == iVar3) {
-      iVar8 = param_6 - param_4;
-      param_1->area = param_1->area + (iVar9 + iVar6) * iVar8;
+  iVar4 = x1 >> 8;
+  iVar3 = x2 - x1;
+  ex = x2 >> 8;
+  iVar5 = x1 + iVar4 * -0x100;
+  iVar8 = x2 + ex * -0x100;
+  if (y1 != y2) {
+    if (iVar4 == ex) {
+      iVar7 = y2 - y1;
+      worker->area = worker->area + (iVar8 + iVar5) * iVar7;
     }
     else {
-      iVar7 = 0x100;
+      iVar6 = 0x100;
       local_44 = 0x100;
-      iVar8 = 1;
+      iVar7 = 1;
       local_res20 = 1;
-      iVar1 = 0x100 - iVar6;
-      if (iVar4 < 0) {
-        iVar7 = 0;
-        iVar8 = -1;
+      iVar1 = 0x100 - iVar5;
+      if (iVar3 < 0) {
+        iVar6 = 0;
+        iVar7 = -1;
         local_44 = 0;
-        iVar4 = -iVar4;
+        iVar3 = -iVar3;
         local_res20 = -1;
-        iVar1 = iVar6;
+        iVar1 = iVar5;
       }
-      iVar1 = iVar1 * (param_6 - param_4);
-      iVar2 = iVar1 / iVar4;
-      iVar1 = iVar1 % iVar4;
+      iVar1 = iVar1 * (y2 - y1);
+      iVar2 = iVar1 / iVar3;
+      iVar1 = iVar1 % iVar3;
       if (iVar1 < 0) {
         iVar2 = iVar2 + -1;
-        iVar1 = iVar1 + iVar4;
+        iVar1 = iVar1 + iVar3;
       }
-      param_1->cover = param_1->cover + iVar2;
-      iVar5 = iVar5 + iVar8;
-      param_1->area = param_1->area + (iVar7 + iVar6) * iVar2;
-      gray_set_cell(param_1,iVar5,param_2);
-      iVar8 = param_4 + iVar2;
-      if (iVar5 != iVar3) {
-        local_res18 = (param_6 + (iVar2 - iVar8)) * 0x100;
-        iVar6 = local_res18 / iVar4;
-        local_res18 = local_res18 % iVar4;
+      worker->cover = worker->cover + iVar2;
+      iVar4 = iVar4 + iVar7;
+      worker->area = worker->area + (iVar6 + iVar5) * iVar2;
+      gray_set_cell(worker,iVar4,ey);
+      iVar7 = y1 + iVar2;
+      if (iVar4 != ex) {
+        local_res18 = (y2 + (iVar2 - iVar7)) * 0x100;
+        iVar5 = local_res18 / iVar3;
+        local_res18 = local_res18 % iVar3;
         if (local_res18 < 0) {
-          iVar6 = iVar6 + -1;
-          local_res18 = local_res18 + iVar4;
+          iVar5 = iVar5 + -1;
+          local_res18 = local_res18 + iVar3;
         }
-        iVar1 = iVar1 - iVar4;
+        iVar1 = iVar1 - iVar3;
         do {
           iVar1 = iVar1 + local_res18;
-          iVar7 = iVar6;
+          iVar6 = iVar5;
           if (-1 < iVar1) {
-            iVar1 = iVar1 - iVar4;
-            iVar7 = iVar6 + 1;
+            iVar1 = iVar1 - iVar3;
+            iVar6 = iVar5 + 1;
           }
-          param_1->cover = param_1->cover + iVar7;
-          iVar5 = iVar5 + local_res20;
-          iVar8 = iVar8 + iVar7;
-          param_1->area = param_1->area + iVar7 * 0x100;
-          gray_set_cell(param_1,iVar5,param_2);
-        } while (iVar5 != iVar3);
+          worker->cover = worker->cover + iVar6;
+          iVar4 = iVar4 + local_res20;
+          iVar7 = iVar7 + iVar6;
+          worker->area = worker->area + iVar6 * 0x100;
+          gray_set_cell(worker,iVar4,ey);
+        } while (iVar4 != ex);
       }
-      iVar8 = param_6 - iVar8;
-      param_1->area = param_1->area + ((iVar9 - local_44) + 0x100) * iVar8;
+      iVar7 = y2 - iVar7;
+      worker->area = worker->area + ((iVar8 - local_44) + 0x100) * iVar7;
     }
-    param_1->cover = param_1->cover + iVar8;
+    worker->cover = worker->cover + iVar7;
     return;
   }
-  gray_set_cell(param_1,iVar3,param_2);
+  gray_set_cell(worker,ex,ey);
   return;
 }
 
 
 // 1430F7540  gray_render_line  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:751)
 
-void __cdecl gray_render_line(gray_TWorker_ *param_1,long param_2,long param_3)
+void __cdecl gray_render_line(gray_TWorker_ *worker,long to_x,long to_y)
 
 {
   ulonglong uVar1;
   int iVar2;
   int iVar3;
   int iVar4;
-  long lVar5;
-  int iVar6;
-  ulonglong uVar7;
+  long y2;
+  int iVar5;
+  ulonglong uVar6;
+  int iVar7;
+  int y2_00;
+  int y1;
   int iVar8;
   int iVar9;
   int iVar10;
-  int iVar11;
-  int iVar12;
-  int iVar13;
   int local_res8;
   int local_res20;
   uint local_58;
   
-  iVar13 = param_1->x;
-  iVar10 = param_1->y - param_1->last_ey;
-  iVar6 = param_2 - iVar13;
-  iVar12 = param_3 - param_1->y;
-  iVar11 = param_3 >> 8;
-  iVar8 = param_1->last_ey >> 8;
-  iVar9 = param_3 + iVar11 * -0x100;
-  iVar4 = iVar11;
-  iVar2 = iVar8;
-  if (iVar11 < iVar8) {
-    iVar4 = iVar8;
-    iVar2 = iVar11;
+  iVar10 = worker->x;
+  y1 = worker->y - worker->last_ey;
+  iVar5 = to_x - iVar10;
+  iVar9 = to_y - worker->y;
+  iVar8 = to_y >> 8;
+  iVar7 = worker->last_ey >> 8;
+  y2_00 = to_y + iVar8 * -0x100;
+  iVar4 = iVar8;
+  iVar2 = iVar7;
+  if (iVar8 < iVar7) {
+    iVar4 = iVar7;
+    iVar2 = iVar8;
   }
-  if ((iVar2 < param_1->max_ey) && (param_1->min_ey <= iVar4)) {
-    if (iVar8 == iVar11) {
-      gray_render_scanline(param_1,iVar8,iVar13,iVar10,param_2,iVar9);
+  if ((iVar2 < worker->max_ey) && (worker->min_ey <= iVar4)) {
+    if (iVar7 == iVar8) {
+      gray_render_scanline(worker,iVar7,iVar10,y1,to_x,y2_00);
     }
     else {
       iVar4 = 1;
-      if (iVar6 == 0) {
+      if (iVar5 == 0) {
         iVar2 = 0x100;
-        iVar6 = iVar13 >> 8;
-        iVar13 = (iVar13 + iVar6 * -0x100) * 2;
-        if (iVar12 < 0) {
+        iVar5 = iVar10 >> 8;
+        iVar10 = (iVar10 + iVar5 * -0x100) * 2;
+        if (iVar9 < 0) {
           iVar2 = 0;
           iVar4 = -1;
         }
-        iVar8 = iVar8 + iVar4;
-        param_1->cover = param_1->cover + (iVar2 - iVar10);
-        param_1->area = param_1->area + (iVar2 - iVar10) * iVar13;
-        gray_set_cell(param_1,iVar6,iVar8);
-        if (iVar8 != iVar11) {
+        iVar7 = iVar7 + iVar4;
+        worker->cover = worker->cover + (iVar2 - y1);
+        worker->area = worker->area + (iVar2 - y1) * iVar10;
+        gray_set_cell(worker,iVar5,iVar7);
+        if (iVar7 != iVar8) {
           do {
-            param_1->area = param_1->area + (iVar2 * 2 + -0x100) * iVar13;
-            iVar8 = iVar8 + iVar4;
-            param_1->cover = param_1->cover + iVar2 * 2 + -0x100;
-            gray_set_cell(param_1,iVar6,iVar8);
-          } while (iVar8 != iVar11);
+            worker->area = worker->area + (iVar2 * 2 + -0x100) * iVar10;
+            iVar7 = iVar7 + iVar4;
+            worker->cover = worker->cover + iVar2 * 2 + -0x100;
+            gray_set_cell(worker,iVar5,iVar7);
+          } while (iVar7 != iVar8);
         }
-        iVar2 = iVar9 + -0x100 + iVar2;
-        param_1->area = param_1->area + iVar2 * iVar13;
-        param_1->cover = param_1->cover + iVar2;
+        iVar2 = y2_00 + -0x100 + iVar2;
+        worker->area = worker->area + iVar2 * iVar10;
+        worker->cover = worker->cover + iVar2;
       }
       else {
-        lVar5 = 0x100;
+        y2 = 0x100;
         local_res20 = 0x100;
-        iVar2 = 0x100 - iVar10;
-        if (iVar12 < 0) {
-          lVar5 = 0;
+        iVar2 = 0x100 - y1;
+        if (iVar9 < 0) {
+          y2 = 0;
           iVar4 = -1;
-          iVar12 = -iVar12;
+          iVar9 = -iVar9;
           local_res20 = 0;
-          iVar2 = iVar10;
+          iVar2 = y1;
         }
-        iVar3 = (iVar2 * iVar6) / iVar12;
-        iVar2 = (iVar2 * iVar6) % iVar12;
+        iVar3 = (iVar2 * iVar5) / iVar9;
+        iVar2 = (iVar2 * iVar5) % iVar9;
         if (iVar2 < 0) {
           iVar3 = iVar3 + -1;
-          iVar2 = iVar2 + iVar12;
+          iVar2 = iVar2 + iVar9;
         }
-        iVar3 = iVar3 + iVar13;
-        gray_render_scanline(param_1,iVar8,iVar13,iVar10,iVar3,lVar5);
-        iVar8 = iVar8 + iVar4;
-        gray_set_cell(param_1,iVar3 >> 8,iVar8);
-        if (iVar8 != iVar11) {
-          iVar13 = (iVar6 * 0x100) / iVar12;
-          uVar1 = (longlong)(iVar6 * 0x100) % (longlong)iVar12;
-          uVar7 = uVar1 & 0xffffffff;
+        iVar3 = iVar3 + iVar10;
+        gray_render_scanline(worker,iVar7,iVar10,y1,iVar3,y2);
+        iVar7 = iVar7 + iVar4;
+        gray_set_cell(worker,iVar3 >> 8,iVar7);
+        if (iVar7 != iVar8) {
+          iVar10 = (iVar5 * 0x100) / iVar9;
+          uVar1 = (longlong)(iVar5 * 0x100) % (longlong)iVar9;
+          uVar6 = uVar1 & 0xffffffff;
           local_58 = (uint)uVar1;
           if ((int)local_58 < 0) {
-            iVar13 = iVar13 + -1;
-            local_58 = local_58 + iVar12;
-            uVar7 = (ulonglong)local_58;
+            iVar10 = iVar10 + -1;
+            local_58 = local_58 + iVar9;
+            uVar6 = (ulonglong)local_58;
           }
-          iVar2 = iVar2 - iVar12;
+          iVar2 = iVar2 - iVar9;
           local_res8 = iVar3;
           do {
-            iVar2 = iVar2 + (int)uVar7;
-            iVar3 = iVar13;
+            iVar2 = iVar2 + (int)uVar6;
+            iVar3 = iVar10;
             if (-1 < iVar2) {
-              iVar2 = iVar2 - iVar12;
-              iVar3 = iVar13 + 1;
+              iVar2 = iVar2 - iVar9;
+              iVar3 = iVar10 + 1;
             }
             iVar3 = local_res8 + iVar3;
-            gray_render_scanline(param_1,iVar8,local_res8,0x100 - local_res20,iVar3,local_res20);
-            iVar8 = iVar8 + iVar4;
-            gray_set_cell(param_1,iVar3 >> 8,iVar8);
-            uVar7 = (ulonglong)local_58;
+            gray_render_scanline(worker,iVar7,local_res8,0x100 - local_res20,iVar3,local_res20);
+            iVar7 = iVar7 + iVar4;
+            gray_set_cell(worker,iVar3 >> 8,iVar7);
+            uVar6 = (ulonglong)local_58;
             local_res8 = iVar3;
-          } while (iVar8 != iVar11);
+          } while (iVar7 != iVar8);
         }
-        gray_render_scanline(param_1,iVar8,iVar3,0x100 - local_res20,param_2,iVar9);
+        gray_render_scanline(worker,iVar7,iVar3,0x100 - local_res20,to_x,y2_00);
       }
     }
   }
-  param_1->y = param_3;
-  param_1->last_ey = iVar11 * 0x100;
-  param_1->x = param_2;
+  worker->y = to_y;
+  worker->last_ey = iVar8 * 0x100;
+  worker->x = to_x;
   return;
 }
 
 
 // 1430F7D30  gray_split_conic  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:907)
 
-void __cdecl gray_split_conic(FT_Vector_ *param_1)
+void __cdecl gray_split_conic(FT_Vector_ *base)
 
 {
   int iVar1;
   int iVar2;
   
-  param_1[4].x = param_1[2].x;
-  iVar1 = (param_1[2].x + param_1[1].x) / 2;
-  param_1[3].x = iVar1;
-  iVar2 = (param_1->x + param_1[1].x) / 2;
-  param_1[1].x = iVar2;
-  param_1[2].x = (iVar2 + iVar1) / 2;
-  param_1[4].y = param_1[2].y;
-  iVar1 = (param_1[2].y + param_1[1].y) / 2;
-  param_1[3].y = iVar1;
-  iVar2 = (param_1->y + param_1[1].y) / 2;
-  param_1[1].y = iVar2;
-  param_1[2].y = (iVar2 + iVar1) / 2;
+  base[4].x = base[2].x;
+  iVar1 = (base[2].x + base[1].x) / 2;
+  base[3].x = iVar1;
+  iVar2 = (base->x + base[1].x) / 2;
+  base[1].x = iVar2;
+  base[2].x = (iVar2 + iVar1) / 2;
+  base[4].y = base[2].y;
+  iVar1 = (base[2].y + base[1].y) / 2;
+  base[3].y = iVar1;
+  iVar2 = (base->y + base[1].y) / 2;
+  base[1].y = iVar2;
+  base[2].y = (iVar2 + iVar1) / 2;
   return;
 }
 
 
 // 1430F7170  gray_render_conic  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:928)
 
-void __cdecl gray_render_conic(gray_TWorker_ *param_1,FT_Vector_ *param_2,FT_Vector_ *param_3)
+void __cdecl gray_render_conic(gray_TWorker_ *worker,FT_Vector_ *control,FT_Vector_ *to)
 
 {
   int iVar1;
@@ -734,38 +729,38 @@ void __cdecl gray_render_conic(gray_TWorker_ *param_1,FT_Vector_ *param_2,FT_Vec
   int iVar3;
   int iVar4;
   int iVar5;
-  FT_Vector_ *pFVar6;
+  FT_Vector_ *base;
+  int iVar6;
   int iVar7;
-  int iVar8;
   
-  pFVar6 = param_1->bez_stack;
-  iVar4 = param_3->x;
+  base = worker->bez_stack;
+  iVar4 = to->x;
   iVar5 = iVar4 * 4;
-  pFVar6->x = iVar5;
-  param_1->bez_stack[0].y = param_3->y << 2;
-  iVar8 = param_2->x;
-  param_1->bez_stack[1].x = iVar8 * 4;
-  iVar3 = param_2->y;
+  base->x = iVar5;
+  worker->bez_stack[0].y = to->y << 2;
+  iVar7 = control->x;
+  worker->bez_stack[1].x = iVar7 * 4;
+  iVar3 = control->y;
   iVar2 = iVar3 * 4;
-  param_1->bez_stack[1].y = iVar2;
-  iVar1 = param_1->x;
-  iVar7 = iVar5 + iVar8 * -8 + iVar1;
-  param_1->bez_stack[2].x = iVar1;
-  iVar5 = param_1->y;
-  param_1->bez_stack[2].y = iVar5;
+  worker->bez_stack[1].y = iVar2;
+  iVar1 = worker->x;
+  iVar6 = iVar5 + iVar7 * -8 + iVar1;
+  worker->bez_stack[2].x = iVar1;
+  iVar5 = worker->y;
+  worker->bez_stack[2].y = iVar5;
+  if (iVar6 < 0) {
+    iVar6 = (iVar7 * 8 + iVar4 * -4) - iVar1;
+  }
+  iVar4 = worker->bez_stack[0].y;
+  iVar7 = iVar4 + iVar3 * -8 + iVar5;
   if (iVar7 < 0) {
-    iVar7 = (iVar8 * 8 + iVar4 * -4) - iVar1;
+    iVar7 = (iVar3 * 8 - iVar4) - iVar5;
   }
-  iVar4 = param_1->bez_stack[0].y;
-  iVar8 = iVar4 + iVar3 * -8 + iVar5;
-  if (iVar8 < 0) {
-    iVar8 = (iVar3 * 8 - iVar4) - iVar5;
+  if (iVar6 < iVar7) {
+    iVar6 = iVar7;
   }
-  if (iVar7 < iVar8) {
-    iVar7 = iVar8;
-  }
-  iVar8 = 0;
-  if (iVar7 < 0x40) goto LAB_1430f7244;
+  iVar7 = 0;
+  if (iVar6 < 0x40) goto LAB_1430f7244;
   iVar3 = iVar4;
   if (iVar2 < iVar4) {
     iVar3 = iVar2;
@@ -779,39 +774,39 @@ void __cdecl gray_render_conic(gray_TWorker_ *param_1,FT_Vector_ *param_2,FT_Vec
   if (iVar4 < iVar5) {
     iVar4 = iVar5;
   }
-  iVar8 = 0;
-  if (param_1->max_ey <= iVar3 >> 8) goto LAB_1430f7244;
-  if (iVar4 >> 8 < param_1->min_ey) goto LAB_1430f7244;
+  iVar7 = 0;
+  if (worker->max_ey <= iVar3 >> 8) goto LAB_1430f7244;
+  if (iVar4 >> 8 < worker->min_ey) goto LAB_1430f7244;
   iVar4 = 0;
   do {
-    iVar7 = iVar7 >> 2;
+    iVar6 = iVar6 >> 2;
     iVar4 = iVar4 + 1;
-  } while (0x40 < iVar7);
-  param_1->lev_stack[0] = iVar4;
-  iVar8 = 0;
+  } while (0x40 < iVar6);
+  worker->lev_stack[0] = iVar4;
+  iVar7 = 0;
   do {
-    iVar4 = param_1->lev_stack[iVar8];
+    iVar4 = worker->lev_stack[iVar7];
     if (iVar4 < 1) {
 LAB_1430f7244:
-      gray_render_line(param_1,pFVar6->x,pFVar6->y);
-      iVar8 = iVar8 + -1;
-      pFVar6 = pFVar6 + -2;
+      gray_render_line(worker,base->x,base->y);
+      iVar7 = iVar7 + -1;
+      base = base + -2;
     }
     else {
-      gray_split_conic(pFVar6);
-      pFVar6 = pFVar6 + 2;
-      iVar8 = iVar8 + 1;
-      param_1->lev_stack[(longlong)iVar8 + -1] = iVar4 + -1;
-      param_1->lev_stack[iVar8] = iVar4 + -1;
+      gray_split_conic(base);
+      base = base + 2;
+      iVar7 = iVar7 + 1;
+      worker->lev_stack[(longlong)iVar7 + -1] = iVar4 + -1;
+      worker->lev_stack[iVar7] = iVar4 + -1;
     }
-  } while (-1 < iVar8);
+  } while (-1 < iVar7);
   return;
 }
 
 
 // 1430F7DA0  gray_split_cubic  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1001)
 
-void __cdecl gray_split_cubic(FT_Vector_ *param_1)
+void __cdecl gray_split_cubic(FT_Vector_ *base)
 
 {
   int iVar1;
@@ -821,32 +816,32 @@ void __cdecl gray_split_cubic(FT_Vector_ *param_1)
   int iVar5;
   int iVar6;
   
-  iVar4 = param_1[1].x;
-  param_1[6].x = param_1[3].x;
-  iVar1 = (param_1->x + iVar4) / 2;
-  param_1[1].x = iVar1;
-  iVar2 = (param_1[3].x + param_1[2].x) / 2;
-  param_1[5].x = iVar2;
-  iVar5 = param_1[1].y;
-  iVar6 = param_1[2].y;
-  iVar3 = (param_1[2].x + iVar4) / 2;
+  iVar4 = base[1].x;
+  base[6].x = base[3].x;
+  iVar1 = (base->x + iVar4) / 2;
+  base[1].x = iVar1;
+  iVar2 = (base[3].x + base[2].x) / 2;
+  base[5].x = iVar2;
+  iVar5 = base[1].y;
+  iVar6 = base[2].y;
+  iVar3 = (base[2].x + iVar4) / 2;
   iVar1 = (iVar3 + iVar1) / 2;
-  param_1[2].x = iVar1;
-  iVar4 = param_1[3].y;
-  param_1[6].y = iVar4;
+  base[2].x = iVar1;
+  iVar4 = base[3].y;
+  base[6].y = iVar4;
   iVar2 = (iVar2 + iVar3) / 2;
-  param_1[4].x = iVar2;
-  param_1[3].x = (iVar2 + iVar1) / 2;
-  iVar1 = (param_1->y + iVar5) / 2;
-  param_1[1].y = iVar1;
+  base[4].x = iVar2;
+  base[3].x = (iVar2 + iVar1) / 2;
+  iVar1 = (base->y + iVar5) / 2;
+  base[1].y = iVar1;
   iVar4 = (iVar4 + iVar6) / 2;
-  param_1[5].y = iVar4;
+  base[5].y = iVar4;
   iVar5 = (iVar6 + iVar5) / 2;
   iVar6 = (iVar5 + iVar1) / 2;
-  param_1[2].y = iVar6;
+  base[2].y = iVar6;
   iVar4 = (iVar4 + iVar5) / 2;
-  param_1[4].y = iVar4;
-  param_1[3].y = (iVar4 + iVar6) / 2;
+  base[4].y = iVar4;
+  base[3].y = (iVar4 + iVar6) / 2;
   return;
 }
 
@@ -854,8 +849,7 @@ void __cdecl gray_split_cubic(FT_Vector_ *param_1)
 // 1430F72F0  gray_render_cubic  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1031)
 
 void __cdecl
-gray_render_cubic(gray_TWorker_ *param_1,FT_Vector_ *param_2,FT_Vector_ *param_3,FT_Vector_ *param_4
-                 )
+gray_render_cubic(gray_TWorker_ *worker,FT_Vector_ *control1,FT_Vector_ *control2,FT_Vector_ *to)
 
 {
   FT_Vector_ *pFVar1;
@@ -863,123 +857,123 @@ gray_render_cubic(gray_TWorker_ *param_1,FT_Vector_ *param_2,FT_Vector_ *param_3
   uint uVar3;
   int iVar4;
   uint uVar5;
-  FT_Vector_ *pFVar6;
+  FT_Vector_ *base;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  uint uVar9;
-  int iVar10;
-  uint uVar11;
+  uint uVar8;
+  int iVar9;
+  uint uVar10;
   
-  pFVar1 = param_1->bez_stack;
-  pFVar1->x = param_4->x << 2;
-  iVar10 = param_4->y * 4;
-  param_1->bez_stack[0].y = iVar10;
-  param_1->bez_stack[1].x = param_3->x << 2;
-  iVar4 = param_3->y * 4;
-  param_1->bez_stack[1].y = iVar4;
-  param_1->bez_stack[2].x = param_2->x << 2;
-  iVar7 = param_2->y << 2;
-  param_1->bez_stack[2].y = iVar7;
-  iVar8 = iVar10;
-  if (iVar4 < iVar10) {
-    iVar8 = iVar4;
+  pFVar1 = worker->bez_stack;
+  pFVar1->x = to->x << 2;
+  iVar9 = to->y * 4;
+  worker->bez_stack[0].y = iVar9;
+  worker->bez_stack[1].x = control2->x << 2;
+  iVar4 = control2->y * 4;
+  worker->bez_stack[1].y = iVar4;
+  worker->bez_stack[2].x = control1->x << 2;
+  iVar6 = control1->y << 2;
+  worker->bez_stack[2].y = iVar6;
+  iVar7 = iVar9;
+  if (iVar4 < iVar9) {
+    iVar7 = iVar4;
   }
-  param_1->bez_stack[3].x = param_1->x;
-  iVar2 = param_1->y;
-  if (iVar10 < iVar4) {
-    iVar10 = iVar4;
+  worker->bez_stack[3].x = worker->x;
+  iVar2 = worker->y;
+  if (iVar9 < iVar4) {
+    iVar9 = iVar4;
   }
-  param_1->bez_stack[3].y = iVar2;
-  if (iVar7 < iVar8) {
-    iVar8 = iVar7;
+  worker->bez_stack[3].y = iVar2;
+  if (iVar6 < iVar7) {
+    iVar7 = iVar6;
   }
-  if (iVar10 < iVar7) {
-    iVar10 = iVar7;
+  if (iVar9 < iVar6) {
+    iVar9 = iVar6;
   }
-  if (iVar2 < iVar8) {
-    iVar8 = iVar2;
+  if (iVar2 < iVar7) {
+    iVar7 = iVar2;
   }
-  if (iVar10 < iVar2) {
-    iVar10 = iVar2;
+  if (iVar9 < iVar2) {
+    iVar9 = iVar2;
   }
-  pFVar6 = pFVar1;
-  if ((iVar8 >> 8 < param_1->max_ey) && (param_1->min_ey <= iVar10 >> 8)) goto LAB_1430f73c2;
+  base = pFVar1;
+  if ((iVar7 >> 8 < worker->max_ey) && (worker->min_ey <= iVar9 >> 8)) goto LAB_1430f73c2;
 LAB_1430f73a7:
-  gray_render_line(param_1,pFVar6->x,pFVar6->y);
-  if (pFVar6 == pFVar1) {
+  gray_render_line(worker,base->x,base->y);
+  if (base == pFVar1) {
     return;
   }
-  pFVar6 = pFVar6 + -3;
+  base = base + -3;
 LAB_1430f73c2:
   do {
-    iVar8 = pFVar6->x;
-    uVar9 = pFVar6[3].x - iVar8;
-    iVar10 = pFVar6->y;
-    uVar11 = pFVar6[3].y - iVar10;
-    iVar7 = (uVar9 ^ (int)uVar9 >> 0x1f) - ((int)uVar9 >> 0x1f);
-    iVar2 = (uVar11 ^ (int)uVar11 >> 0x1f) - ((int)uVar11 >> 0x1f);
+    iVar7 = base->x;
+    uVar8 = base[3].x - iVar7;
+    iVar9 = base->y;
+    uVar10 = base[3].y - iVar9;
+    iVar6 = (uVar8 ^ (int)uVar8 >> 0x1f) - ((int)uVar8 >> 0x1f);
+    iVar2 = (uVar10 ^ (int)uVar10 >> 0x1f) - ((int)uVar10 >> 0x1f);
     iVar4 = iVar2;
-    if (iVar2 < iVar7) {
-      iVar4 = iVar7;
-      iVar7 = iVar2;
+    if (iVar2 < iVar6) {
+      iVar4 = iVar6;
+      iVar6 = iVar2;
     }
-    iVar4 = iVar4 * 0xec + iVar7 * 0x61 >> 8;
+    iVar4 = iVar4 * 0xec + iVar6 * 0x61 >> 8;
     if (iVar4 < 0x8000) {
-      iVar2 = pFVar6[1].x - iVar8;
+      iVar2 = base[1].x - iVar7;
       iVar4 = iVar4 * 0x2a;
-      iVar7 = pFVar6[1].y - iVar10;
-      uVar3 = iVar2 * uVar11 - iVar7 * uVar9;
+      iVar6 = base[1].y - iVar9;
+      uVar3 = iVar2 * uVar10 - iVar6 * uVar8;
       uVar5 = (int)uVar3 >> 0x1f;
       if ((int)((uVar3 ^ uVar5) - uVar5) <= iVar4) {
-        iVar8 = pFVar6[2].x - iVar8;
-        iVar10 = pFVar6[2].y - iVar10;
-        uVar3 = iVar8 * uVar11 - iVar10 * uVar9;
+        iVar7 = base[2].x - iVar7;
+        iVar9 = base[2].y - iVar9;
+        uVar3 = iVar7 * uVar10 - iVar9 * uVar8;
         uVar5 = (int)uVar3 >> 0x1f;
         if ((((int)((uVar3 ^ uVar5) - uVar5) <= iVar4) &&
-            ((int)((iVar7 - uVar11) * iVar7 + (iVar2 - uVar9) * iVar2) < 1)) &&
-           ((int)((iVar10 - uVar11) * iVar10 + (iVar8 - uVar9) * iVar8) < 1)) goto LAB_1430f73a7;
+            ((int)((iVar6 - uVar10) * iVar6 + (iVar2 - uVar8) * iVar2) < 1)) &&
+           ((int)((iVar9 - uVar10) * iVar9 + (iVar7 - uVar8) * iVar7) < 1)) goto LAB_1430f73a7;
       }
     }
-    gray_split_cubic(pFVar6);
-    pFVar6 = pFVar6 + 3;
+    gray_split_cubic(base);
+    base = base + 3;
   } while( true );
 }
 
 
 // 1430F5F40  gray_move_to  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1169)
 
-int __cdecl gray_move_to(FT_Vector_ *param_1,gray_TWorker_ *param_2)
+int __cdecl gray_move_to(FT_Vector_ *to,gray_TWorker_ *worker)
 
 {
   int iVar1;
   int iVar2;
   
-  gray_record_cell(param_2);
-  iVar1 = param_1->y << 2;
-  iVar2 = param_1->x << 2;
-  gray_start_cell(param_2,iVar2 >> 8,iVar1 >> 8);
-  param_2->y = iVar1;
-  param_2->x = iVar2;
+  gray_record_cell(worker);
+  iVar1 = to->y << 2;
+  iVar2 = to->x << 2;
+  gray_start_cell(worker,iVar2 >> 8,iVar1 >> 8);
+  worker->y = iVar1;
+  worker->x = iVar2;
   return 0;
 }
 
 
 // 1430F5FB0  gray_line_to  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1191)
 
-int __cdecl gray_line_to(FT_Vector_ *param_1,gray_TWorker_ *param_2)
+int __cdecl gray_line_to(FT_Vector_ *to,gray_TWorker_ *worker)
 
 {
-  gray_render_line(param_2,param_1->x << 2,param_1->y << 2);
+  gray_render_line(worker,to->x << 2,to->y << 2);
   return 0;
 }
 
 
 // 1430F5FE0  gray_conic_to  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1201)
 
-int __cdecl gray_conic_to(FT_Vector_ *param_1,FT_Vector_ *param_2,gray_TWorker_ *param_3)
+int __cdecl gray_conic_to(FT_Vector_ *control,FT_Vector_ *to,gray_TWorker_ *worker)
 
 {
-  gray_render_conic(param_3,param_1,param_2);
+  gray_render_conic(worker,control,to);
   return 0;
 }
 
@@ -987,17 +981,17 @@ int __cdecl gray_conic_to(FT_Vector_ *param_1,FT_Vector_ *param_2,gray_TWorker_ 
 // 1430F6010  gray_cubic_to  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1212)
 
 int __cdecl
-gray_cubic_to(FT_Vector_ *param_1,FT_Vector_ *param_2,FT_Vector_ *param_3,gray_TWorker_ *param_4)
+gray_cubic_to(FT_Vector_ *control1,FT_Vector_ *control2,FT_Vector_ *to,gray_TWorker_ *worker)
 
 {
-  gray_render_cubic(param_4,param_1,param_2,param_3);
+  gray_render_cubic(worker,control1,control2,to);
   return 0;
 }
 
 
 // 1430F7B30  gray_render_span  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1223)
 
-void __cdecl gray_render_span(int param_1,int param_2,FT_Span_ *param_3,gray_TWorker_ *param_4)
+void __cdecl gray_render_span(int y,int count,FT_Span_ *spans,gray_TWorker_ *worker)
 
 {
   byte bVar1;
@@ -1007,13 +1001,13 @@ void __cdecl gray_render_span(int param_1,int param_2,FT_Span_ *param_3,gray_TWo
   ushort *puVar5;
   longlong lVar6;
   
-  iVar3 = (param_4->target).pitch;
-  lVar6 = (longlong)(param_4->target).buffer - (longlong)(iVar3 * param_1);
+  iVar3 = (worker->target).pitch;
+  lVar6 = (longlong)(worker->target).buffer - (longlong)(iVar3 * y);
   if (-1 < iVar3) {
-    lVar6 = lVar6 + (ulonglong)(uint)(((param_4->target).rows + -1) * iVar3);
+    lVar6 = lVar6 + (ulonglong)(uint)(((worker->target).rows + -1) * iVar3);
   }
-  if (0 < param_2) {
-    puVar5 = &param_3->len;
+  if (0 < count) {
+    puVar5 = &spans->len;
     do {
       bVar1 = *(byte *)(puVar5 + 1);
       if (bVar1 != 0) {
@@ -1047,9 +1041,9 @@ void __cdecl gray_render_span(int param_1,int param_2,FT_Span_ *param_3,gray_TWo
           memset((void *)(((FT_Span_ *)(puVar5 + -1))->x + lVar6),(uint)bVar1,(ulonglong)uVar2);
         }
       }
-      param_2 = param_2 + -1;
+      count = count + -1;
       puVar5 = puVar5 + 3;
-    } while (0 < param_2);
+    } while (0 < count);
   }
   return;
 }
@@ -1057,7 +1051,7 @@ void __cdecl gray_render_span(int param_1,int param_2,FT_Span_ *param_3,gray_TWo
 
 // 1430F6F50  gray_hline  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1274)
 
-void __cdecl gray_hline(gray_TWorker_ *param_1,long param_2,long param_3,long param_4,long param_5)
+void __cdecl gray_hline(gray_TWorker_ *worker,long x,long y,long area,long acount)
 
 {
   ushort uVar1;
@@ -1067,11 +1061,11 @@ void __cdecl gray_hline(gray_TWorker_ *param_1,long param_2,long param_3,long pa
   int iVar5;
   int iVar6;
   
-  uVar4 = param_4 >> 9;
+  uVar4 = area >> 9;
   if ((int)uVar4 < 0) {
     uVar4 = -uVar4;
   }
-  if (((param_1->outline).flags & 2) == 0) {
+  if (((worker->outline).flags & 2) == 0) {
     if (0xff < (int)uVar4) {
       uVar4 = 0xff;
     }
@@ -1087,8 +1081,8 @@ void __cdecl gray_hline(gray_TWorker_ *param_1,long param_2,long param_3,long pa
       uVar4 = 0x200 - uVar4;
     }
   }
-  iVar6 = param_3 + param_1->min_ey;
-  iVar5 = param_2 + param_1->min_ex;
+  iVar6 = y + worker->min_ey;
+  iVar5 = x + worker->min_ex;
   if (0x7ffe < iVar5) {
     iVar5 = 0x7fff;
   }
@@ -1096,29 +1090,28 @@ void __cdecl gray_hline(gray_TWorker_ *param_1,long param_2,long param_3,long pa
     iVar6 = 0x7fffffff;
   }
   if (uVar4 != 0) {
-    iVar2 = param_1->num_gray_spans;
-    pgVar3 = (gray_TWorker_ *)((longlong)param_1->bez_stack + (longlong)iVar2 * 6 + -0x5c);
-    if ((((iVar2 < 1) || (param_1->span_y != iVar6)) ||
+    iVar2 = worker->num_gray_spans;
+    pgVar3 = (gray_TWorker_ *)((longlong)worker->bez_stack + (longlong)iVar2 * 6 + -0x5c);
+    if ((((iVar2 < 1) || (worker->span_y != iVar6)) ||
         (uVar1 = (ushort)(pgVar3->clip_box).yMax,
         (int)*(short *)((longlong)&(pgVar3->clip_box).xMax + 2) + (uint)uVar1 != iVar5)) ||
        (*(byte *)((longlong)&(pgVar3->clip_box).yMax + 2) != uVar4)) {
-      if ((param_1->span_y != iVar6) || (0x1f < iVar2)) {
-        if ((param_1->render_span != (_func___cdecl_void_int_int_FT_Span__ptr_void_ptr *)0x0) &&
+      if ((worker->span_y != iVar6) || (0x1f < iVar2)) {
+        if ((worker->render_span != (_func___cdecl_void_int_int_FT_Span__ptr_void_ptr *)0x0) &&
            (0 < iVar2)) {
-          (*param_1->render_span)
-                    (param_1->span_y,iVar2,param_1->gray_spans,param_1->render_span_data);
+          (*worker->render_span)(worker->span_y,iVar2,worker->gray_spans,worker->render_span_data);
         }
-        param_1->num_gray_spans = 0;
-        param_1->span_y = iVar6;
-        pgVar3 = param_1;
+        worker->num_gray_spans = 0;
+        worker->span_y = iVar6;
+        pgVar3 = worker;
       }
-      pgVar3->gray_spans[0].len = (ushort)param_5;
+      pgVar3->gray_spans[0].len = (ushort)acount;
       pgVar3->gray_spans[0].x = (short)iVar5;
       pgVar3->gray_spans[0].coverage = (uchar)uVar4;
-      param_1->num_gray_spans = param_1->num_gray_spans + 1;
+      worker->num_gray_spans = worker->num_gray_spans + 1;
     }
     else {
-      *(ushort *)&(pgVar3->clip_box).yMax = uVar1 + (ushort)param_5;
+      *(ushort *)&(pgVar3->clip_box).yMax = uVar1 + (ushort)acount;
     }
   }
   return;
@@ -1127,55 +1120,54 @@ void __cdecl gray_hline(gray_TWorker_ *param_1,long param_2,long param_3,long pa
 
 // 1430F7EF0  gray_sweep  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1403)
 
-void __cdecl gray_sweep(gray_TWorker_ *param_1,FT_Bitmap_ *param_2)
+void __cdecl gray_sweep(gray_TWorker_ *worker,FT_Bitmap_ *target)
 
 {
   int iVar1;
   int *piVar2;
-  long lVar3;
-  int iVar4;
-  int iVar5;
-  longlong lVar6;
+  long area;
+  int iVar3;
+  int y;
+  longlong lVar4;
   
-  if (param_1->num_cells != 0) {
-    iVar5 = 0;
-    param_1->num_gray_spans = 0;
-    if (0 < param_1->ycount) {
-      lVar6 = 0;
+  if (worker->num_cells != 0) {
+    y = 0;
+    worker->num_gray_spans = 0;
+    if (0 < worker->ycount) {
+      lVar4 = 0;
       do {
-        iVar4 = 0;
+        iVar3 = 0;
         iVar1 = 0;
-        piVar2 = *(int **)(lVar6 + (longlong)param_1->ycells);
+        piVar2 = *(int **)(lVar4 + (longlong)worker->ycells);
         if (piVar2 != (int *)0x0) {
-          lVar3 = 0;
+          area = 0;
           do {
-            if ((iVar1 < *piVar2) && (iVar4 != 0)) {
-              gray_hline(param_1,iVar1,iVar5,lVar3,*piVar2 - iVar1);
+            if ((iVar1 < *piVar2) && (iVar3 != 0)) {
+              gray_hline(worker,iVar1,y,area,*piVar2 - iVar1);
             }
-            iVar4 = iVar4 + piVar2[1];
-            lVar3 = iVar4 * 0x200;
-            if ((lVar3 - piVar2[2] != 0) && (-1 < *piVar2)) {
-              gray_hline(param_1,*piVar2,iVar5,lVar3 - piVar2[2],1);
+            iVar3 = iVar3 + piVar2[1];
+            area = iVar3 * 0x200;
+            if ((area - piVar2[2] != 0) && (-1 < *piVar2)) {
+              gray_hline(worker,*piVar2,y,area - piVar2[2],1);
             }
             iVar1 = *piVar2;
             piVar2 = *(int **)(piVar2 + 4);
             iVar1 = iVar1 + 1;
           } while (piVar2 != (int *)0x0);
-          if (iVar4 != 0) {
-            gray_hline(param_1,iVar1,iVar5,iVar4 * 0x200,param_1->count_ex - iVar1);
+          if (iVar3 != 0) {
+            gray_hline(worker,iVar1,y,iVar3 * 0x200,worker->count_ex - iVar1);
           }
         }
-        iVar5 = iVar5 + 1;
-        lVar6 = lVar6 + 8;
-      } while (iVar5 < param_1->ycount);
+        y = y + 1;
+        lVar4 = lVar4 + 8;
+      } while (y < worker->ycount);
     }
-    if ((param_1->render_span != (_func___cdecl_void_int_int_FT_Span__ptr_void_ptr *)0x0) &&
-       (0 < param_1->num_gray_spans)) {
+    if ((worker->render_span != (_func___cdecl_void_int_int_FT_Span__ptr_void_ptr *)0x0) &&
+       (0 < worker->num_gray_spans)) {
                     /* WARNING: Could not recover jumptable at 0x0001430f8025. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-      (*param_1->render_span)
-                (param_1->span_y,param_1->num_gray_spans,param_1->gray_spans,
-                 param_1->render_span_data);
+      (*worker->render_span)
+                (worker->span_y,worker->num_gray_spans,worker->gray_spans,worker->render_span_data);
       return;
     }
   }
@@ -1185,7 +1177,7 @@ void __cdecl gray_sweep(gray_TWorker_ *param_1,FT_Bitmap_ *param_2)
 
 // 1430F6E00  gray_convert_glyph_inner  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1772)
 
-int __cdecl gray_convert_glyph_inner(gray_TWorker_ *param_1)
+int __cdecl gray_convert_glyph_inner(gray_TWorker_ *worker)
 
 {
   int iVar1;
@@ -1193,10 +1185,10 @@ int __cdecl gray_convert_glyph_inner(gray_TWorker_ *param_1)
   int local_18;
   
   local_18 = 0;
-  iVar1 = _setjmp(param_1->jump_buffer,auStack_38);
+  iVar1 = _setjmp(worker->jump_buffer,auStack_38);
   if (iVar1 == 0) {
-    local_18 = FT_Outline_Decompose(&param_1->outline,&func_interface,param_1);
-    gray_record_cell(param_1);
+    local_18 = FT_Outline_Decompose(&worker->outline,&func_interface,worker);
+    gray_record_cell(worker);
     return local_18;
   }
   return 0x40;
@@ -1205,7 +1197,7 @@ int __cdecl gray_convert_glyph_inner(gray_TWorker_ *param_1)
 
 // 1430F68D0  gray_convert_glyph  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1795)
 
-int __cdecl gray_convert_glyph(gray_TWorker_ *param_1)
+int __cdecl gray_convert_glyph(gray_TWorker_ *worker)
 
 {
   int iVar1;
@@ -1226,92 +1218,91 @@ int __cdecl gray_convert_glyph(gray_TWorker_ *param_1)
   int local_168;
   int local_164;
   
-  pgVar4 = param_1;
-  gray_compute_cbox(param_1);
+  pgVar4 = worker;
+  gray_compute_cbox(worker);
   iVar1 = pgVar4->max_ex;
   iVar10 = (pgVar4->clip_box).xMin;
-  if ((((iVar1 <= iVar10) || ((param_1->clip_box).xMax <= pgVar4->min_ex)) ||
-      (param_1->max_ey <= (param_1->clip_box).yMin)) ||
-     ((param_1->clip_box).yMax <= param_1->min_ey)) {
+  if ((((iVar1 <= iVar10) || ((worker->clip_box).xMax <= pgVar4->min_ex)) ||
+      (worker->max_ey <= (worker->clip_box).yMin)) || ((worker->clip_box).yMax <= worker->min_ey)) {
     return 0;
   }
   if (pgVar4->min_ex < iVar10) {
-    param_1->min_ex = iVar10;
+    worker->min_ex = iVar10;
   }
-  iVar10 = (param_1->clip_box).yMin;
-  if (param_1->min_ey < iVar10) {
-    param_1->min_ey = iVar10;
+  iVar10 = (worker->clip_box).yMin;
+  if (worker->min_ey < iVar10) {
+    worker->min_ey = iVar10;
   }
-  iVar10 = (param_1->clip_box).xMax;
+  iVar10 = (worker->clip_box).xMax;
   if (iVar10 < iVar1) {
-    param_1->max_ex = iVar10;
+    worker->max_ex = iVar10;
   }
-  iVar1 = (param_1->clip_box).yMax;
-  if (iVar1 < param_1->max_ey) {
-    param_1->max_ey = iVar1;
+  iVar1 = (worker->clip_box).yMax;
+  if (iVar1 < worker->max_ey) {
+    worker->max_ey = iVar1;
   }
-  param_1->count_ex = param_1->max_ex - param_1->min_ex;
-  local_res8 = param_1->max_ey - param_1->min_ey;
-  param_1->count_ey = local_res8;
-  local_res8 = local_res8 / param_1->band_size;
+  worker->count_ex = worker->max_ex - worker->min_ex;
+  local_res8 = worker->max_ey - worker->min_ey;
+  worker->count_ey = local_res8;
+  local_res8 = local_res8 / worker->band_size;
   if (local_res8 == 0) {
     local_res8 = 1;
   }
   if (0x26 < local_res8) {
     local_res8 = 0x27;
   }
-  local_168 = param_1->min_ey;
-  param_1->band_shoot = 0;
-  iVar1 = param_1->max_ey;
+  local_168 = worker->min_ey;
+  worker->band_shoot = 0;
+  iVar1 = worker->max_ey;
   local_res10 = 0;
   if (0 < local_res8) {
     do {
-      local_res18 = local_168 + param_1->band_size;
+      local_res18 = local_168 + worker->band_size;
       if ((local_res10 == local_res8 + -1) || (iVar1 < local_res18)) {
         local_res18 = iVar1;
       }
       local_164 = local_res18;
       local_res20 = &local_168;
       do {
-        param_1->ycells = param_1->buffer;
+        worker->ycells = worker->buffer;
         iVar11 = local_res20[1] - *local_res20;
-        param_1->ycount = iVar11;
+        worker->ycount = iVar11;
         iVar10 = iVar11 * 8;
         iVar3 = iVar10 + (int)((ulonglong)(longlong)iVar10 / 0x18) * -0x18;
         if (0 < iVar3) {
           iVar10 = iVar10 + (0x18 - iVar3);
         }
-        pTVar8 = (TCell_ *)((longlong)iVar10 + (longlong)param_1->buffer);
-        param_1->cells = pTVar8;
+        pTVar8 = (TCell_ *)((longlong)iVar10 + (longlong)worker->buffer);
+        worker->cells = pTVar8;
         pTVar5 = (TCell_ *)
-                 ((longlong)((int)((ulonglong)(longlong)param_1->buffer_size / 0x18) * 0x18) +
-                 (longlong)param_1->buffer);
+                 ((longlong)((int)((ulonglong)(longlong)worker->buffer_size / 0x18) * 0x18) +
+                 (longlong)worker->buffer);
         if ((pTVar8 < pTVar5) &&
-           (lVar2 = ((longlong)pTVar5 - (longlong)pTVar8) / 0x18, param_1->max_cells = lVar2,
+           (lVar2 = ((longlong)pTVar5 - (longlong)pTVar8) / 0x18, worker->max_cells = lVar2,
            1 < lVar2)) {
           uVar6 = 0;
           uVar9 = 0;
           if (0 < iVar11) {
             do {
               uVar7 = (int)uVar9 + 1;
-              *(undefined8 *)(uVar6 + (longlong)param_1->ycells) = 0;
+              *(undefined8 *)(uVar6 + (longlong)worker->ycells) = 0;
               uVar6 = uVar6 + 8;
               uVar9 = (ulonglong)uVar7;
-            } while ((int)uVar7 < param_1->ycount);
+            } while ((int)uVar7 < worker->ycount);
           }
-          param_1->num_cells = 0;
-          param_1->invalid = 1;
-          param_1->min_ey = *local_res20;
-          param_1->max_ey = local_res20[1];
-          param_1->count_ey = local_res20[1] - *local_res20;
-          iVar10 = gray_convert_glyph_inner(param_1);
+          worker->num_cells = 0;
+          worker->invalid = 1;
+          worker->min_ey = *local_res20;
+          worker->max_ey = local_res20[1];
+          worker->count_ey = local_res20[1] - *local_res20;
+          iVar10 = gray_convert_glyph_inner(worker);
           if (iVar10 != 0) {
             if (iVar10 != 0x40) {
               return 1;
             }
             goto LAB_1430f6be7;
           }
-          gray_sweep(param_1,&param_1->target);
+          gray_sweep(worker,&worker->target);
           local_res20 = local_res20 + -2;
         }
         else {
@@ -1322,8 +1313,8 @@ LAB_1430f6be7:
           if (iVar11 == iVar10) {
             return 1;
           }
-          if (param_1->band_size <= iVar10 - iVar3) {
-            param_1->band_shoot = param_1->band_shoot + 1;
+          if (worker->band_size <= iVar10 - iVar3) {
+            worker->band_shoot = worker->band_shoot + 1;
           }
           local_res20[2] = iVar10;
           local_res20[3] = iVar11;
@@ -1336,8 +1327,8 @@ LAB_1430f6be7:
       local_168 = local_res18;
     } while (local_res10 < local_res8);
   }
-  if ((8 < param_1->band_shoot) && (0x10 < param_1->band_size)) {
-    param_1->band_size = param_1->band_size / 2;
+  if ((8 < worker->band_shoot) && (0x10 < worker->band_size)) {
+    worker->band_size = worker->band_size / 2;
   }
   return 0;
 }
@@ -1345,7 +1336,7 @@ LAB_1430f6be7:
 
 // 1430F6040  gray_raster_render  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:1933)
 
-int __cdecl gray_raster_render(gray_TRaster_ *param_1,FT_Raster_Params_ *param_2)
+int __cdecl gray_raster_render(gray_TRaster_ *raster,FT_Raster_Params_ *params)
 
 {
   undefined8 uVar1;
@@ -1367,115 +1358,115 @@ int __cdecl gray_raster_render(gray_TRaster_ *param_1,FT_Raster_Params_ *param_2
   char cVar17;
   undefined4 uVar18;
   int iVar19;
-  gray_TWorker_ *pgVar20;
-  FT_Bitmap_ *pFVar21;
-  short *psVar22;
+  gray_TWorker_ *worker;
+  FT_Bitmap_ *pFVar20;
+  short *psVar21;
   
-  psVar22 = param_2->source;
-  pFVar21 = param_2->target;
-  if (param_1 == (gray_TRaster_ *)0x0) {
+  psVar21 = params->source;
+  pFVar20 = params->target;
+  if (raster == (gray_TRaster_ *)0x0) {
     return 6;
   }
-  if (param_1->buffer == (void *)0x0) {
+  if (raster->buffer == (void *)0x0) {
     return 6;
   }
-  if (param_1->buffer_size == 0) {
+  if (raster->buffer_size == 0) {
     return 6;
   }
-  if (psVar22 != (short *)0x0) {
-    if ((psVar22[1] == 0) || (*psVar22 < 1)) {
+  if (psVar21 != (short *)0x0) {
+    if ((psVar21[1] == 0) || (*psVar21 < 1)) {
       return 0;
     }
-    if (((*(longlong *)(psVar22 + 0xc) != 0) && (*(longlong *)(psVar22 + 4) != 0)) &&
-       ((int)psVar22[1] ==
-        *(short *)(*(longlong *)(psVar22 + 0xc) + -2 + (longlong)*psVar22 * 2) + 1)) {
-      uVar3 = param_2->flags;
-      pgVar20 = param_1->worker;
+    if (((*(longlong *)(psVar21 + 0xc) != 0) && (*(longlong *)(psVar21 + 4) != 0)) &&
+       ((int)psVar21[1] ==
+        *(short *)(*(longlong *)(psVar21 + 0xc) + -2 + (longlong)*psVar21 * 2) + 1)) {
+      uVar3 = params->flags;
+      worker = raster->worker;
       if ((uVar3 & 2) != 0) {
 LAB_1430f60f3:
         if ((uVar3 & 1) == 0) {
           return 0x13;
         }
         if ((uVar3 & 2) == 0) {
-          (pgVar20->clip_box).xMin = 0;
-          (pgVar20->clip_box).yMin = 0;
-          (pgVar20->clip_box).xMax = pFVar21->width;
-          (pgVar20->clip_box).yMax = pFVar21->rows;
+          (worker->clip_box).xMin = 0;
+          (worker->clip_box).yMin = 0;
+          (worker->clip_box).xMax = pFVar20->width;
+          (worker->clip_box).yMax = pFVar20->rows;
         }
         else if ((uVar3 & 4) == 0) {
-          (pgVar20->clip_box).xMin = -0x8000;
-          (pgVar20->clip_box).yMin = -0x8000;
-          (pgVar20->clip_box).xMax = 0x7fff;
-          (pgVar20->clip_box).yMax = 0x7fff;
+          (worker->clip_box).xMin = -0x8000;
+          (worker->clip_box).yMin = -0x8000;
+          (worker->clip_box).xMax = 0x7fff;
+          (worker->clip_box).yMax = 0x7fff;
         }
         else {
-          lVar8 = (param_2->clip_box).yMin;
-          lVar9 = (param_2->clip_box).xMax;
-          lVar10 = (param_2->clip_box).yMax;
-          (pgVar20->clip_box).xMin = (param_2->clip_box).xMin;
-          (pgVar20->clip_box).yMin = lVar8;
-          (pgVar20->clip_box).xMax = lVar9;
-          (pgVar20->clip_box).yMax = lVar10;
+          lVar8 = (params->clip_box).yMin;
+          lVar9 = (params->clip_box).xMax;
+          lVar10 = (params->clip_box).yMax;
+          (worker->clip_box).xMin = (params->clip_box).xMin;
+          (worker->clip_box).yMin = lVar8;
+          (worker->clip_box).xMax = lVar9;
+          (worker->clip_box).yMax = lVar10;
         }
-        gray_init_cells(pgVar20,param_1->buffer,param_1->buffer_size);
-        sVar11 = psVar22[1];
-        sVar12 = psVar22[2];
-        sVar13 = psVar22[3];
-        pFVar4 = *(FT_Vector_ **)(psVar22 + 4);
-        pcVar5 = *(char **)(psVar22 + 8);
-        psVar6 = *(short **)(psVar22 + 0xc);
-        (pgVar20->outline).n_contours = psVar22[0];
-        (pgVar20->outline).n_points = sVar11;
-        *(short *)&(pgVar20->outline).field_0x4 = sVar12;
-        *(short *)&(pgVar20->outline).field_0x6 = sVar13;
-        (pgVar20->outline).points = pFVar4;
-        (pgVar20->outline).tags = pcVar5;
-        (pgVar20->outline).contours = psVar6;
-        uVar1 = *(undefined8 *)(psVar22 + 0x10);
-        pgVar20->num_cells = 0;
-        *(undefined8 *)&(pgVar20->outline).flags = uVar1;
-        pgVar20->invalid = 1;
-        iVar19 = param_1->band_size;
-        pgVar20->num_gray_spans = 0;
-        pgVar20->band_size = iVar19;
-        if ((param_2->flags & 2) == 0) {
-          iVar19 = pFVar21->width;
-          iVar14 = pFVar21->pitch;
-          uVar15 = *(undefined4 *)&pFVar21->field_0xc;
-          puVar7 = pFVar21->buffer;
-          sVar11 = pFVar21->num_grays;
-          cVar16 = pFVar21->pixel_mode;
-          cVar17 = pFVar21->palette_mode;
-          uVar18 = *(undefined4 *)&pFVar21->field_0x1c;
-          (pgVar20->target).rows = pFVar21->rows;
-          (pgVar20->target).width = iVar19;
-          (pgVar20->target).pitch = iVar14;
-          *(undefined4 *)&(pgVar20->target).field_0xc = uVar15;
-          (pgVar20->target).buffer = puVar7;
-          (pgVar20->target).num_grays = sVar11;
-          (pgVar20->target).pixel_mode = cVar16;
-          (pgVar20->target).palette_mode = cVar17;
-          *(undefined4 *)&(pgVar20->target).field_0x1c = uVar18;
-          pvVar2 = pFVar21->palette;
-          pgVar20->render_span_data = pgVar20;
-          (pgVar20->target).palette = pvVar2;
-          pgVar20->render_span = gray_render_span;
-          iVar19 = gray_convert_glyph(pgVar20);
+        gray_init_cells(worker,raster->buffer,raster->buffer_size);
+        sVar11 = psVar21[1];
+        sVar12 = psVar21[2];
+        sVar13 = psVar21[3];
+        pFVar4 = *(FT_Vector_ **)(psVar21 + 4);
+        pcVar5 = *(char **)(psVar21 + 8);
+        psVar6 = *(short **)(psVar21 + 0xc);
+        (worker->outline).n_contours = psVar21[0];
+        (worker->outline).n_points = sVar11;
+        *(short *)&(worker->outline).field_0x4 = sVar12;
+        *(short *)&(worker->outline).field_0x6 = sVar13;
+        (worker->outline).points = pFVar4;
+        (worker->outline).tags = pcVar5;
+        (worker->outline).contours = psVar6;
+        uVar1 = *(undefined8 *)(psVar21 + 0x10);
+        worker->num_cells = 0;
+        *(undefined8 *)&(worker->outline).flags = uVar1;
+        worker->invalid = 1;
+        iVar19 = raster->band_size;
+        worker->num_gray_spans = 0;
+        worker->band_size = iVar19;
+        if ((params->flags & 2) == 0) {
+          iVar19 = pFVar20->width;
+          iVar14 = pFVar20->pitch;
+          uVar15 = *(undefined4 *)&pFVar20->field_0xc;
+          puVar7 = pFVar20->buffer;
+          sVar11 = pFVar20->num_grays;
+          cVar16 = pFVar20->pixel_mode;
+          cVar17 = pFVar20->palette_mode;
+          uVar18 = *(undefined4 *)&pFVar20->field_0x1c;
+          (worker->target).rows = pFVar20->rows;
+          (worker->target).width = iVar19;
+          (worker->target).pitch = iVar14;
+          *(undefined4 *)&(worker->target).field_0xc = uVar15;
+          (worker->target).buffer = puVar7;
+          (worker->target).num_grays = sVar11;
+          (worker->target).pixel_mode = cVar16;
+          (worker->target).palette_mode = cVar17;
+          *(undefined4 *)&(worker->target).field_0x1c = uVar18;
+          pvVar2 = pFVar20->palette;
+          worker->render_span_data = worker;
+          (worker->target).palette = pvVar2;
+          worker->render_span = gray_render_span;
+          iVar19 = gray_convert_glyph(worker);
           return iVar19;
         }
-        pgVar20->render_span = param_2->gray_spans;
-        pgVar20->render_span_data = param_2->user;
-        iVar19 = gray_convert_glyph(pgVar20);
+        worker->render_span = params->gray_spans;
+        worker->render_span_data = params->user;
+        iVar19 = gray_convert_glyph(worker);
         return iVar19;
       }
-      if (pFVar21 != (FT_Bitmap_ *)0x0) {
-        if (pFVar21->width == 0) {
+      if (pFVar20 != (FT_Bitmap_ *)0x0) {
+        if (pFVar20->width == 0) {
           return 0;
         }
-        if (pFVar21->rows == 0) {
+        if (pFVar20->rows == 0) {
           return 0;
         }
-        if (pFVar21->buffer != (uchar *)0x0) goto LAB_1430f60f3;
+        if (pFVar20->buffer != (uchar *)0x0) goto LAB_1430f60f3;
       }
       return 6;
     }
@@ -1486,17 +1477,17 @@ LAB_1430f60f3:
 
 // 1430F62A0  gray_raster_new  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:2052)
 
-int __cdecl gray_raster_new(FT_MemoryRec_ *param_1,FT_RasterRec_ **param_2)
+int __cdecl gray_raster_new(FT_MemoryRec_ *memory,FT_RasterRec_ **araster)
 
 {
   FT_RasterRec_ *pFVar1;
   int local_res10 [6];
   
-  *param_2 = (FT_RasterRec_ *)0x0;
-  pFVar1 = ft_mem_alloc(param_1,0x20,local_res10);
+  *araster = (FT_RasterRec_ *)0x0;
+  pFVar1 = ft_mem_alloc(memory,0x20,local_res10);
   if (local_res10[0] == 0) {
-    *(FT_MemoryRec_ **)(pFVar1 + 0x10) = param_1;
-    *param_2 = pFVar1;
+    *(FT_MemoryRec_ **)(pFVar1 + 0x10) = memory;
+    *araster = pFVar1;
     return 0;
   }
   return local_res10[0];
@@ -1505,33 +1496,33 @@ int __cdecl gray_raster_new(FT_MemoryRec_ *param_1,FT_RasterRec_ **param_2)
 
 // 1430F5D20  gray_raster_done  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:2070)
 
-void __cdecl gray_raster_done(FT_RasterRec_ *param_1)
+void __cdecl gray_raster_done(FT_RasterRec_ *raster)
 
 {
-  ft_mem_free(*(FT_MemoryRec_ **)(param_1 + 0x10),param_1);
+  ft_mem_free(*(FT_MemoryRec_ **)(raster + 0x10),raster);
   return;
 }
 
 
 // 1430F5D30  gray_raster_reset  (<external>/trees/iw7/code_source/libs/freetype-2.5.0.1/src/smooth/ftgrays.c:2084)
 
-void __cdecl gray_raster_reset(FT_RasterRec_ *param_1,char *param_2,long param_3)
+void __cdecl gray_raster_reset(FT_RasterRec_ *raster,char *pool_base,long pool_size)
 
 {
   uint uVar1;
   
-  if (param_1 != (FT_RasterRec_ *)0x0) {
-    if ((param_2 != (char *)0x0) && (0xe4f < param_3)) {
-      *(char **)(param_1 + 0x18) = param_2;
-      *(char **)param_1 = param_2 + 0x660;
-      uVar1 = ((int)param_2 - (int)(param_2 + 0x660)) + param_3 & 0xffffffe8;
-      *(uint *)(param_1 + 8) = uVar1;
-      *(int *)(param_1 + 0xc) = (int)((ulonglong)(longlong)(int)uVar1 / 0xc0);
+  if (raster != (FT_RasterRec_ *)0x0) {
+    if ((pool_base != (char *)0x0) && (0xe4f < pool_size)) {
+      *(char **)(raster + 0x18) = pool_base;
+      *(char **)raster = pool_base + 0x660;
+      uVar1 = ((int)pool_base - (int)(pool_base + 0x660)) + pool_size & 0xffffffe8;
+      *(uint *)(raster + 8) = uVar1;
+      *(int *)(raster + 0xc) = (int)((ulonglong)(longlong)(int)uVar1 / 0xc0);
       return;
     }
-    *(undefined8 *)param_1 = 0;
-    *(undefined4 *)(param_1 + 8) = 0;
-    *(undefined8 *)(param_1 + 0x18) = 0;
+    *(undefined8 *)raster = 0;
+    *(undefined4 *)(raster + 8) = 0;
+    *(undefined8 *)(raster + 0x18) = 0;
   }
   return;
 }

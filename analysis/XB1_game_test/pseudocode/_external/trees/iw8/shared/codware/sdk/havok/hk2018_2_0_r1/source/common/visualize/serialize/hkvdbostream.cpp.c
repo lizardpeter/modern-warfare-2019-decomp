@@ -5,7 +5,7 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkVdbOStream * __thiscall
-hkVdbOStream::hkVdbOStream(hkVdbOStream *this,hkStreamWriter *param_1,bool param_2,bool param_3)
+hkVdbOStream::hkVdbOStream(hkVdbOStream *this,hkStreamWriter *sw,bool ensureBuffered,bool bs)
 
 {
   longlong *plVar1;
@@ -15,9 +15,9 @@ hkVdbOStream::hkVdbOStream(hkVdbOStream *this,hkStreamWriter *param_1,bool param
   hkBufferedStreamWriter *phVar4;
   undefined1 local_res18 [16];
   
-  hkOArchive::hkOArchive((hkOArchive *)this,param_1,param_3);
+  hkOArchive::hkOArchive((hkOArchive *)this,sw,bs);
   *(undefined ***)this = vftable;
-  if ((param_2) && (plVar1 = *(longlong **)&this->field_0x18, plVar1 != (longlong *)0x0)) {
+  if ((ensureBuffered) && (plVar1 = *(longlong **)&this->field_0x18, plVar1 != (longlong *)0x0)) {
     pcVar2 = (char *)(**(code **)(*plVar1 + 0x48))(plVar1,local_res18);
     if (*pcVar2 == '\0') {
       phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -48,10 +48,10 @@ hkVdbOStream::hkVdbOStream(hkVdbOStream *this,hkStreamWriter *param_1,bool param
 
 // 142C3B710  hkVdbOStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:49)
 
-hkVdbOStream * __thiscall hkVdbOStream::hkVdbOStream(hkVdbOStream *this,char *param_1,bool param_2)
+hkVdbOStream * __thiscall hkVdbOStream::hkVdbOStream(hkVdbOStream *this,char *filename,bool bs)
 
 {
-  hkOArchive::hkOArchive((hkOArchive *)this,param_1,param_2);
+  hkOArchive::hkOArchive((hkOArchive *)this,filename,bs);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -60,10 +60,10 @@ hkVdbOStream * __thiscall hkVdbOStream::hkVdbOStream(hkVdbOStream *this,char *pa
 // 142C3B6E0  hkVdbOStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:53)
 
 hkVdbOStream * __thiscall
-hkVdbOStream::hkVdbOStream(hkVdbOStream *this,void *param_1,int param_2,bool param_3)
+hkVdbOStream::hkVdbOStream(hkVdbOStream *this,void *mem,int memSize,bool bs)
 
 {
-  hkOArchive::hkOArchive((hkOArchive *)this,param_1,param_2,param_3);
+  hkOArchive::hkOArchive((hkOArchive *)this,mem,memSize,bs);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -72,11 +72,10 @@ hkVdbOStream::hkVdbOStream(hkVdbOStream *this,void *param_1,int param_2,bool par
 // 142C3B5D0  hkVdbOStream  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:57)
 
 hkVdbOStream * __thiscall
-hkVdbOStream::hkVdbOStream
-          (hkVdbOStream *this,hkArray<char,hkContainerHeapAllocator> *param_1,bool param_2)
+hkVdbOStream::hkVdbOStream(hkVdbOStream *this,hkArray<char,hkContainerHeapAllocator> *arr,bool bs)
 
 {
-  hkOArchive::hkOArchive((hkOArchive *)this,param_1,param_2);
+  hkOArchive::hkOArchive((hkOArchive *)this,arr,bs);
   *(undefined ***)this = vftable;
   return this;
 }
@@ -84,12 +83,12 @@ hkVdbOStream::hkVdbOStream
 
 // 142C3C6B0  writePersistentId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:60)
 
-void __thiscall hkVdbOStream::writePersistentId(hkVdbOStream *this,long64 param_1)
+void __thiscall hkVdbOStream::writePersistentId(hkVdbOStream *this,long64 id)
 
 {
   long64 alStackX_10 [3];
   
-  alStackX_10[0] = param_1;
+  alStackX_10[0] = id;
   hkOArchive::writeArrayGeneric((hkOArchive *)this,alStackX_10,8,1);
   return;
 }
@@ -97,12 +96,12 @@ void __thiscall hkVdbOStream::writePersistentId(hkVdbOStream *this,long64 param_
 
 // 142C3C6C0  writePersistentId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:66)
 
-void __thiscall hkVdbOStream::writePersistentId(hkVdbOStream *this,ulong64 param_1)
+void __thiscall hkVdbOStream::writePersistentId(hkVdbOStream *this,ulong64 id)
 
 {
   ulong64 auStackX_10 [3];
   
-  auStackX_10[0] = param_1;
+  auStackX_10[0] = id;
   hkOArchive::writeArrayGeneric((hkOArchive *)this,auStackX_10,8,1);
   return;
 }
@@ -110,10 +109,10 @@ void __thiscall hkVdbOStream::writePersistentId(hkVdbOStream *this,ulong64 param
 
 // 142C3C6D0  writeQuadVector4  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:72)
 
-void __thiscall hkVdbOStream::writeQuadVector4(hkVdbOStream *this,hkVector4f *param_1)
+void __thiscall hkVdbOStream::writeQuadVector4(hkVdbOStream *this,hkVector4f *v)
 
 {
-  hkOArchive::writeArrayFloat32((hkOArchive *)this,(float *)param_1,3);
+  hkOArchive::writeArrayFloat32((hkOArchive *)this,(float *)v,3);
   return;
 }
 
@@ -123,7 +122,7 @@ void __thiscall hkVdbOStream::writeQuadVector4(hkVdbOStream *this,hkVector4f *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkVdbOStream::writeTransform(hkVdbOStream *this,hkTransformf *param_1)
+void __thiscall hkVdbOStream::writeTransform(hkVdbOStream *this,hkTransformf *t)
 
 {
   undefined1 auStack_88 [32];
@@ -134,14 +133,14 @@ void __thiscall hkVdbOStream::writeTransform(hkVdbOStream *this,hkTransformf *pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
-  local_68 = (param_1->m_translation).m_quad.m128_u64[0];
-  uStack_60 = (param_1->m_translation).m_quad.m128_u64[1];
-  local_48._0_8_ = *(undefined8 *)&param_1->m_rotation;
-  local_48._8_8_ = *(undefined8 *)&(param_1->m_rotation).field_0x8;
-  local_48._16_8_ = *(undefined8 *)&(param_1->m_rotation).field_0x10;
-  local_48._24_8_ = *(undefined8 *)&(param_1->m_rotation).field_0x18;
-  local_48._32_8_ = *(undefined8 *)&(param_1->m_rotation).field_0x20;
-  local_48._40_8_ = *(undefined8 *)&(param_1->m_rotation).field_0x28;
+  local_68 = (t->m_translation).m_quad.m128_u64[0];
+  uStack_60 = (t->m_translation).m_quad.m128_u64[1];
+  local_48._0_8_ = *(undefined8 *)&t->m_rotation;
+  local_48._8_8_ = *(undefined8 *)&(t->m_rotation).field_0x8;
+  local_48._16_8_ = *(undefined8 *)&(t->m_rotation).field_0x10;
+  local_48._24_8_ = *(undefined8 *)&(t->m_rotation).field_0x18;
+  local_48._32_8_ = *(undefined8 *)&(t->m_rotation).field_0x20;
+  local_48._40_8_ = *(undefined8 *)&(t->m_rotation).field_0x28;
   hkRotationImpl<float>::renormalize(&local_48);
   hkQuaternionf::set(&local_58,&local_48);
   hkOArchive::writeArrayFloat32((hkOArchive *)this,(float *)&local_68,3);
@@ -152,45 +151,45 @@ void __thiscall hkVdbOStream::writeTransform(hkVdbOStream *this,hkTransformf *pa
 
 // 142C3C6A0  writeMatrix  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:97)
 
-void __thiscall hkVdbOStream::writeMatrix(hkVdbOStream *this,hkMatrix4Impl<float> *param_1)
+void __thiscall hkVdbOStream::writeMatrix(hkVdbOStream *this,hkMatrix4Impl<float> *m)
 
 {
-  hkOArchive::writeArrayFloat32((hkOArchive *)this,(float *)param_1,0x10);
+  hkOArchive::writeArrayFloat32((hkOArchive *)this,(float *)m,0x10);
   return;
 }
 
 
 // 142C3C7A0  writeTriangle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:102)
 
-void __thiscall hkVdbOStream::writeTriangle(hkVdbOStream *this,Triangle *param_1)
+void __thiscall hkVdbOStream::writeTriangle(hkVdbOStream *this,Triangle *ti)
 
 {
-  hkOArchive::write32((hkOArchive *)this,param_1->m_a);
-  hkOArchive::write32((hkOArchive *)this,param_1->m_b);
-  hkOArchive::write32((hkOArchive *)this,param_1->m_c);
+  hkOArchive::write32((hkOArchive *)this,ti->m_a);
+  hkOArchive::write32((hkOArchive *)this,ti->m_b);
+  hkOArchive::write32((hkOArchive *)this,ti->m_c);
   return;
 }
 
 
 // 142C3C7F0  writeVectorArray  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:109)
 
-void __thiscall hkVdbOStream::writeVectorArray(hkVdbOStream *this,hkArrayBase<hkVector4f> *param_1)
+void __thiscall hkVdbOStream::writeVectorArray(hkVdbOStream *this,hkArrayBase<hkVector4f> *v)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  ulonglong uVar3;
+  uint i;
+  longlong lVar1;
+  ulonglong uVar2;
   
-  uVar1 = param_1->m_size;
-  uVar3 = (ulonglong)uVar1;
-  hkOArchive::write32((hkOArchive *)this,uVar1);
-  if (0 < (int)uVar1) {
-    lVar2 = 0;
+  i = v->m_size;
+  uVar2 = (ulonglong)i;
+  hkOArchive::write32((hkOArchive *)this,i);
+  if (0 < (int)i) {
+    lVar1 = 0;
     do {
-      writeQuadVector4(this,(hkVector4f *)((longlong)&param_1->m_data->m_quad + lVar2));
-      lVar2 = lVar2 + 0x10;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      writeQuadVector4(this,(hkVector4f *)((longlong)&v->m_data->m_quad + lVar1));
+      lVar1 = lVar1 + 0x10;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -198,24 +197,24 @@ void __thiscall hkVdbOStream::writeVectorArray(hkVdbOStream *this,hkArrayBase<hk
 
 // 142C3C210  writeGeometry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:122)
 
-void __thiscall hkVdbOStream::writeGeometry(hkVdbOStream *this,hkGeometry *param_1)
+void __thiscall hkVdbOStream::writeGeometry(hkVdbOStream *this,hkGeometry *g)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  ulonglong uVar3;
+  uint i;
+  longlong lVar1;
+  ulonglong uVar2;
   
-  writeVectorArray(this,(hkArrayBase<hkVector4f> *)&param_1->m_vertices);
-  uVar1 = *(uint *)&(param_1->m_triangles).field_0x8;
-  uVar3 = (ulonglong)uVar1;
-  hkOArchive::write32((hkOArchive *)this,uVar1);
-  if (0 < (int)uVar1) {
-    lVar2 = 0;
+  writeVectorArray(this,(hkArrayBase<hkVector4f> *)&g->m_vertices);
+  i = *(uint *)&(g->m_triangles).field_0x8;
+  uVar2 = (ulonglong)i;
+  hkOArchive::write32((hkOArchive *)this,i);
+  if (0 < (int)i) {
+    lVar1 = 0;
     do {
-      writeTriangle(this,(Triangle *)(*(longlong *)&param_1->m_triangles + lVar2));
-      lVar2 = lVar2 + 0x10;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      writeTriangle(this,(Triangle *)(*(longlong *)&g->m_triangles + lVar1));
+      lVar1 = lVar1 + 0x10;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -223,22 +222,22 @@ void __thiscall hkVdbOStream::writeGeometry(hkVdbOStream *this,hkGeometry *param
 
 // 142C3B810  computeBytesRequired  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:138)
 
-uint __cdecl hkVdbOStream::computeBytesRequired(hkGeometry *param_1)
+uint __cdecl hkVdbOStream::computeBytesRequired(hkGeometry *g)
 
 {
   uint uVar1;
   
-  uVar1 = computeBytesRequired((hkArrayBase<hkVector4f> *)&param_1->m_vertices);
-  return uVar1 + 4 + *(int *)&(param_1->m_triangles).field_0x8 * 0xc;
+  uVar1 = computeBytesRequired((hkArrayBase<hkVector4f> *)&g->m_vertices);
+  return uVar1 + 4 + *(int *)&(g->m_triangles).field_0x8 * 0xc;
 }
 
 
 // 142C3B840  computeBytesRequired  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:145)
 
-uint __cdecl hkVdbOStream::computeBytesRequired(hkArrayBase<hkVector4f> *param_1)
+uint __cdecl hkVdbOStream::computeBytesRequired(hkArrayBase<hkVector4f> *v)
 
 {
-  return param_1->m_size * 0xc + 4;
+  return v->m_size * 0xc + 4;
 }
 
 
@@ -247,126 +246,123 @@ uint __cdecl hkVdbOStream::computeBytesRequired(hkArrayBase<hkVector4f> *param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkVdbOStream::writeDisplayGeometry(hkVdbOStream *this,hkDisplayGeometry *param_1)
+void __thiscall hkVdbOStream::writeDisplayGeometry(hkVdbOStream *this,hkDisplayGeometry *dg)
 
 {
   hkDisplayGeometryType hVar1;
   undefined1 auVar2 [16];
   int iVar3;
   hkVector4f *phVar4;
-  char *pcVar5;
-  float fVar6;
+  char *buf;
+  float fVar5;
   undefined1 auStack_48 [32];
   __m128 _Stack_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  hVar1 = param_1->m_type;
+  hVar1 = dg->m_type;
   hkOArchive::write8((hkOArchive *)this,(schar)hVar1);
   switch(hVar1) {
   case HK_DISPLAY_SPHERE:
-    writeTransform(this,&param_1->m_transform);
-    _Stack_28 = *(__m128 *)(param_1 + 1);
+    writeTransform(this,&dg->m_transform);
+    _Stack_28 = *(__m128 *)(dg + 1);
     auVar2 = vshufps_avx((undefined1  [16])_Stack_28,(undefined1  [16])_Stack_28,0xff);
     hkOArchive::writeFloat32((hkOArchive *)this,auVar2._0_4_);
     writeQuadVector4(this,(hkVector4f *)&_Stack_28);
-    hkOArchive::write32((hkOArchive *)this,*(int *)&param_1[1].field_0x10);
+    hkOArchive::write32((hkOArchive *)this,*(int *)&dg[1].field_0x10);
     hkOArchive::write32((hkOArchive *)this,0);
     break;
   case HK_DISPLAY_BOX:
-    writeTransform(this,&param_1->m_transform);
-    writeQuadVector4(this,(hkVector4f *)(param_1 + 1));
+    writeTransform(this,&dg->m_transform);
+    writeQuadVector4(this,(hkVector4f *)(dg + 1));
     break;
   case HK_DISPLAY_AABB:
-    phVar4 = hkDisplayAABB::getMinExtent((hkDisplayAABB *)param_1);
+    phVar4 = hkDisplayAABB::getMinExtent((hkDisplayAABB *)dg);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplayAABB::getMaxExtent((hkDisplayAABB *)param_1);
+    phVar4 = hkDisplayAABB::getMaxExtent((hkDisplayAABB *)dg);
     writeQuadVector4(this,phVar4);
     break;
   case HK_DISPLAY_CONE:
-    phVar4 = hkDisplayCone::getPosition((hkDisplayCone *)param_1,(hkVector4f *)&_Stack_28);
+    phVar4 = hkDisplayCone::getPosition((hkDisplayCone *)dg,(hkVector4f *)&_Stack_28);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplayCone::getAxis((hkDisplayCone *)param_1,(hkVector4f *)&_Stack_28);
+    phVar4 = hkDisplayCone::getAxis((hkDisplayCone *)dg,(hkVector4f *)&_Stack_28);
     writeQuadVector4(this,phVar4);
-    fVar6 = hkDisplayCone::getAngle((hkDisplayCone *)param_1);
-    hkOArchive::writeFloat32((hkOArchive *)this,fVar6);
-    fVar6 = hkDisplayCone::getHeight((hkDisplayCone *)param_1);
-    hkOArchive::writeFloat32((hkOArchive *)this,fVar6);
-    iVar3 = hkDisplayCone::getNumSegments((hkDisplayCone *)param_1);
+    fVar5 = hkDisplayCone::getAngle((hkDisplayCone *)dg);
+    hkOArchive::writeFloat32((hkOArchive *)this,fVar5);
+    fVar5 = hkDisplayCone::getHeight((hkDisplayCone *)dg);
+    hkOArchive::writeFloat32((hkOArchive *)this,fVar5);
+    iVar3 = hkDisplayCone::getNumSegments((hkDisplayCone *)dg);
     hkOArchive::write32((hkOArchive *)this,iVar3);
     break;
   case HK_DISPLAY_SEMICIRCLE:
-    phVar4 = hkDisplaySemiCircle::getCenter((hkDisplaySemiCircle *)param_1,(hkVector4f *)&_Stack_28)
-    ;
+    phVar4 = hkDisplaySemiCircle::getCenter((hkDisplaySemiCircle *)dg,(hkVector4f *)&_Stack_28);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplaySemiCircle::getNormal((hkDisplaySemiCircle *)param_1,(hkVector4f *)&_Stack_28)
-    ;
+    phVar4 = hkDisplaySemiCircle::getNormal((hkDisplaySemiCircle *)dg,(hkVector4f *)&_Stack_28);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplaySemiCircle::getPerp((hkDisplaySemiCircle *)param_1,(hkVector4f *)&_Stack_28);
+    phVar4 = hkDisplaySemiCircle::getPerp((hkDisplaySemiCircle *)dg,(hkVector4f *)&_Stack_28);
     writeQuadVector4(this,phVar4);
-    fVar6 = hkDisplaySemiCircle::getRadius((hkDisplaySemiCircle *)param_1);
-    hkOArchive::writeFloat32((hkOArchive *)this,fVar6);
-    fVar6 = hkDisplaySemiCircle::getThetaMin((hkDisplaySemiCircle *)param_1);
-    hkOArchive::writeFloat32((hkOArchive *)this,fVar6);
-    fVar6 = hkDisplaySemiCircle::getThetaMax((hkDisplaySemiCircle *)param_1);
-    hkOArchive::writeFloat32((hkOArchive *)this,fVar6);
-    iVar3 = hkDisplaySemiCircle::getNumSegments((hkDisplaySemiCircle *)param_1);
+    fVar5 = hkDisplaySemiCircle::getRadius((hkDisplaySemiCircle *)dg);
+    hkOArchive::writeFloat32((hkOArchive *)this,fVar5);
+    fVar5 = hkDisplaySemiCircle::getThetaMin((hkDisplaySemiCircle *)dg);
+    hkOArchive::writeFloat32((hkOArchive *)this,fVar5);
+    fVar5 = hkDisplaySemiCircle::getThetaMax((hkDisplaySemiCircle *)dg);
+    hkOArchive::writeFloat32((hkOArchive *)this,fVar5);
+    iVar3 = hkDisplaySemiCircle::getNumSegments((hkDisplaySemiCircle *)dg);
     hkOArchive::write32((hkOArchive *)this,iVar3);
     break;
   case HK_DISPLAY_ANY:
-    writeTransform(this,&param_1->m_transform);
-    writeGeometry(this,(param_1->m_geometry).m_ptr);
+    writeTransform(this,&dg->m_transform);
+    writeGeometry(this,(dg->m_geometry).m_ptr);
     break;
   case HK_DISPLAY_PLANE:
-    phVar4 = hkDisplayPlane::getCenter((hkDisplayPlane *)param_1);
+    phVar4 = hkDisplayPlane::getCenter((hkDisplayPlane *)dg);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplayPlane::getNormal((hkDisplayPlane *)param_1);
+    phVar4 = hkDisplayPlane::getNormal((hkDisplayPlane *)dg);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplayPlane::getPerpToNormal((hkDisplayPlane *)param_1);
+    phVar4 = hkDisplayPlane::getPerpToNormal((hkDisplayPlane *)dg);
     writeQuadVector4(this,phVar4);
-    phVar4 = hkDisplayPlane::getExtents((hkDisplayPlane *)param_1);
+    phVar4 = hkDisplayPlane::getExtents((hkDisplayPlane *)dg);
     hkOArchive::writeFloat32((hkOArchive *)this,(phVar4->m_quad).m128_f32[0]);
     break;
   case HK_DISPLAY_CAPSULE:
   case HK_DISPLAY_CYLINDER:
-    writeTransform(this,&param_1->m_transform);
-    hkOArchive::writeFloat32((hkOArchive *)this,*(float *)&param_1[1].m_decorations.m_ptr);
-    writeQuadVector4(this,(hkVector4f *)(param_1 + 1));
-    writeQuadVector4(this,(hkVector4f *)&param_1[1].field_0x10);
-    hkOArchive::write32((hkOArchive *)this,*(int *)((longlong)&param_1[1].m_decorations.m_ptr + 4));
-    hkOArchive::write32((hkOArchive *)this,*(int *)&param_1[1].field_0x28);
+    writeTransform(this,&dg->m_transform);
+    hkOArchive::writeFloat32((hkOArchive *)this,*(float *)&dg[1].m_decorations.m_ptr);
+    writeQuadVector4(this,(hkVector4f *)(dg + 1));
+    writeQuadVector4(this,(hkVector4f *)&dg[1].field_0x10);
+    hkOArchive::write32((hkOArchive *)this,*(int *)((longlong)&dg[1].m_decorations.m_ptr + 4));
+    hkOArchive::write32((hkOArchive *)this,*(int *)&dg[1].field_0x28);
     break;
   case HK_DISPLAY_TAPERED_CAPSULE:
-    writeTransform(this,&param_1->m_transform);
+    writeTransform(this,&dg->m_transform);
     hkOArchive::writeFloat32
-              ((hkOArchive *)this,*(float *)((longlong)&param_1[1].m_decorations.m_ptr + 4));
-    hkOArchive::writeFloat32((hkOArchive *)this,*(float *)&param_1[1].m_decorations.m_ptr);
-    writeQuadVector4(this,(hkVector4f *)(param_1 + 1));
-    writeQuadVector4(this,(hkVector4f *)&param_1[1].field_0x10);
-    hkOArchive::write32((hkOArchive *)this,*(int *)&param_1[1].field_0x28);
-    hkOArchive::write32((hkOArchive *)this,*(int *)&param_1[1].field_0x2c);
+              ((hkOArchive *)this,*(float *)((longlong)&dg[1].m_decorations.m_ptr + 4));
+    hkOArchive::writeFloat32((hkOArchive *)this,*(float *)&dg[1].m_decorations.m_ptr);
+    writeQuadVector4(this,(hkVector4f *)(dg + 1));
+    writeQuadVector4(this,(hkVector4f *)&dg[1].field_0x10);
+    hkOArchive::write32((hkOArchive *)this,*(int *)&dg[1].field_0x28);
+    hkOArchive::write32((hkOArchive *)this,*(int *)&dg[1].field_0x2c);
     break;
   case HK_DISPLAY_MESH:
-    iVar3 = hkDisplayMesh::getSeriaizedMeshDataSize((hkDisplayMesh *)param_1);
+    iVar3 = hkDisplayMesh::getSeriaizedMeshDataSize((hkDisplayMesh *)dg);
     hkOArchive::write32((hkOArchive *)this,iVar3);
-    iVar3 = hkDisplayMesh::getSeriaizedMeshDataSize((hkDisplayMesh *)param_1);
-    pcVar5 = hkDisplayMesh::getSeriaizedMeshData((hkDisplayMesh *)param_1);
-    hkOArchive::writeRaw((hkOArchive *)this,pcVar5,iVar3);
-    hkDisplayMesh::freeSerializedMeshData((hkDisplayMesh *)param_1);
+    iVar3 = hkDisplayMesh::getSeriaizedMeshDataSize((hkDisplayMesh *)dg);
+    buf = hkDisplayMesh::getSeriaizedMeshData((hkDisplayMesh *)dg);
+    hkOArchive::writeRaw((hkOArchive *)this,buf,iVar3);
+    hkDisplayMesh::freeSerializedMeshData((hkDisplayMesh *)dg);
     break;
   case HK_DISPLAY_WIREFRAME:
-    writeTransform(this,&param_1->m_transform);
-    writeVectorArray(this,(hkArrayBase<hkVector4f> *)(param_1 + 1));
+    writeTransform(this,&dg->m_transform);
+    writeVectorArray(this,(hkArrayBase<hkVector4f> *)(dg + 1));
   }
-  writeGeometryDecorations(this,(param_1->m_decorations).m_ptr);
+  writeGeometryDecorations(this,(dg->m_decorations).m_ptr);
   return;
 }
 
 
 // 142C3C290  writeGeometryDecorations  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:292)
 
-void __thiscall
-hkVdbOStream::writeGeometryDecorations(hkVdbOStream *this,hkGeometryDecorations *param_1)
+void __thiscall hkVdbOStream::writeGeometryDecorations(hkVdbOStream *this,hkGeometryDecorations *gd)
 
 {
   ulong64 *puVar1;
@@ -374,11 +370,11 @@ hkVdbOStream::writeGeometryDecorations(hkVdbOStream *this,hkGeometryDecorations 
   ulong64 *puVar3;
   uchar *puVar4;
   
-  if (param_1 != (hkGeometryDecorations *)0x0) {
+  if (gd != (hkGeometryDecorations *)0x0) {
     hkOArchive::write8u((hkOArchive *)this,'\x01');
-    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(param_1->m_textMaterials).field_0x8);
-    puVar2 = *(uchar **)&param_1->m_textMaterials;
-    puVar4 = puVar2 + (longlong)*(int *)&(param_1->m_textMaterials).field_0x8 * 0x18;
+    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(gd->m_textMaterials).field_0x8);
+    puVar2 = *(uchar **)&gd->m_textMaterials;
+    puVar4 = puVar2 + (longlong)*(int *)&(gd->m_textMaterials).field_0x8 * 0x18;
     for (; puVar2 != puVar4; puVar2 = puVar2 + 0x18) {
       hkOArchive::write8u((hkOArchive *)this,*puVar2);
       hkOArchive::write32u((hkOArchive *)this,*(uint *)(puVar2 + 4));
@@ -387,68 +383,68 @@ hkVdbOStream::writeGeometryDecorations(hkVdbOStream *this,hkGeometryDecorations 
       hkOArchive::write16u((hkOArchive *)this,*(ushort *)(puVar2 + 0x10));
       hkOArchive::write8u((hkOArchive *)this,puVar2[0x12]);
     }
-    hkOArchive::write32((hkOArchive *)this,*(int *)&(param_1->m_text).field_0x8);
-    puVar3 = *(ulong64 **)&param_1->m_text;
-    puVar1 = puVar3 + (longlong)*(int *)&(param_1->m_text).field_0x8 * 4;
+    hkOArchive::write32((hkOArchive *)this,*(int *)&(gd->m_text).field_0x8);
+    puVar3 = *(ulong64 **)&gd->m_text;
+    puVar1 = puVar3 + (longlong)*(int *)&(gd->m_text).field_0x8 * 4;
     for (; puVar3 != puVar1; puVar3 = puVar3 + 4) {
       writePersistentId(this,*puVar3);
       hkOArchive::write32((hkOArchive *)this,(int)puVar3[1]);
       hkOArchive::writeString((hkOArchive *)this,(char *)(puVar3[2] & 0xfffffffffffffffe));
       hkOArchive::write16u((hkOArchive *)this,(ushort)puVar3[3]);
     }
-    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(param_1->m_pointMaterials).field_0x8);
-    puVar4 = *(uchar **)&param_1->m_pointMaterials;
-    puVar2 = puVar4 + (longlong)*(int *)&(param_1->m_pointMaterials).field_0x8 * 0x10;
+    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(gd->m_pointMaterials).field_0x8);
+    puVar4 = *(uchar **)&gd->m_pointMaterials;
+    puVar2 = puVar4 + (longlong)*(int *)&(gd->m_pointMaterials).field_0x8 * 0x10;
     for (; puVar4 != puVar2; puVar4 = puVar4 + 0x10) {
       hkOArchive::write8u((hkOArchive *)this,*puVar4);
       hkOArchive::write32u((hkOArchive *)this,*(uint *)(puVar4 + 4));
       hkOArchive::writeFloat32((hkOArchive *)this,*(float *)(puVar4 + 8));
       hkOArchive::write8u((hkOArchive *)this,puVar4[0xc]);
     }
-    hkOArchive::write32((hkOArchive *)this,*(int *)&(param_1->m_points).field_0x8);
-    puVar1 = *(ulong64 **)&param_1->m_points;
-    puVar3 = puVar1 + (longlong)*(int *)&(param_1->m_points).field_0x8 * 3;
+    hkOArchive::write32((hkOArchive *)this,*(int *)&(gd->m_points).field_0x8);
+    puVar1 = *(ulong64 **)&gd->m_points;
+    puVar3 = puVar1 + (longlong)*(int *)&(gd->m_points).field_0x8 * 3;
     for (; puVar1 != puVar3; puVar1 = puVar1 + 3) {
       writePersistentId(this,*puVar1);
       hkOArchive::write32((hkOArchive *)this,(int)puVar1[1]);
       hkOArchive::write16u((hkOArchive *)this,*(ushort *)((longlong)puVar1 + 0xc));
-      if ((*(byte *)(*(longlong *)&param_1->m_pointMaterials + 0xc +
+      if ((*(byte *)(*(longlong *)&gd->m_pointMaterials + 0xc +
                     (ulonglong)*(ushort *)((longlong)puVar1 + 0xc) * 0x10) & 1) != 0) {
         hkOArchive::writeFloat32((hkOArchive *)this,*(float *)(puVar1 + 2));
       }
     }
-    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(param_1->m_edgeMaterials).field_0x8);
-    puVar4 = *(uchar **)&param_1->m_edgeMaterials;
-    puVar2 = puVar4 + (longlong)*(int *)&(param_1->m_edgeMaterials).field_0x8 * 0x10;
+    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(gd->m_edgeMaterials).field_0x8);
+    puVar4 = *(uchar **)&gd->m_edgeMaterials;
+    puVar2 = puVar4 + (longlong)*(int *)&(gd->m_edgeMaterials).field_0x8 * 0x10;
     for (; puVar4 != puVar2; puVar4 = puVar4 + 0x10) {
       hkOArchive::write8u((hkOArchive *)this,*puVar4);
       hkOArchive::write32u((hkOArchive *)this,*(uint *)(puVar4 + 4));
       hkOArchive::writeFloat32((hkOArchive *)this,*(float *)(puVar4 + 8));
       hkOArchive::write8u((hkOArchive *)this,puVar4[0xc]);
     }
-    hkOArchive::write32((hkOArchive *)this,*(int *)&(param_1->m_edges).field_0x8);
-    puVar1 = *(ulong64 **)&param_1->m_edges;
-    puVar3 = puVar1 + (longlong)*(int *)&(param_1->m_edges).field_0x8 * 3;
+    hkOArchive::write32((hkOArchive *)this,*(int *)&(gd->m_edges).field_0x8);
+    puVar1 = *(ulong64 **)&gd->m_edges;
+    puVar3 = puVar1 + (longlong)*(int *)&(gd->m_edges).field_0x8 * 3;
     for (; puVar1 != puVar3; puVar1 = puVar1 + 3) {
       writePersistentId(this,*puVar1);
       hkOArchive::write32((hkOArchive *)this,(int)puVar1[1]);
       hkOArchive::write32((hkOArchive *)this,*(int *)((longlong)puVar1 + 0xc));
       hkOArchive::write16u((hkOArchive *)this,(ushort)puVar1[2]);
-      if ((*(byte *)(*(longlong *)&param_1->m_edgeMaterials + 0xc +
-                    (ulonglong)(ushort)puVar1[2] * 0x10) & 1) != 0) {
+      if ((*(byte *)(*(longlong *)&gd->m_edgeMaterials + 0xc + (ulonglong)(ushort)puVar1[2] * 0x10)
+          & 1) != 0) {
         hkOArchive::write32u((hkOArchive *)this,*(uint *)((longlong)puVar1 + 0x14));
       }
     }
-    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(param_1->m_faceMaterials).field_0x8);
-    puVar2 = *(uchar **)&param_1->m_faceMaterials;
-    puVar4 = puVar2 + (longlong)*(int *)&(param_1->m_faceMaterials).field_0x8 * 8;
+    hkOArchive::write16u((hkOArchive *)this,*(ushort *)&(gd->m_faceMaterials).field_0x8);
+    puVar2 = *(uchar **)&gd->m_faceMaterials;
+    puVar4 = puVar2 + (longlong)*(int *)&(gd->m_faceMaterials).field_0x8 * 8;
     for (; puVar2 != puVar4; puVar2 = puVar2 + 8) {
       hkOArchive::write8u((hkOArchive *)this,*puVar2);
       hkOArchive::write32u((hkOArchive *)this,*(uint *)(puVar2 + 4));
     }
-    hkOArchive::write32((hkOArchive *)this,*(int *)&(param_1->m_faces).field_0x8);
-    puVar3 = *(ulong64 **)&param_1->m_faces;
-    puVar1 = puVar3 + (longlong)*(int *)&(param_1->m_faces).field_0x8 * 4;
+    hkOArchive::write32((hkOArchive *)this,*(int *)&(gd->m_faces).field_0x8);
+    puVar3 = *(ulong64 **)&gd->m_faces;
+    puVar1 = puVar3 + (longlong)*(int *)&(gd->m_faces).field_0x8 * 4;
     for (; puVar3 != puVar1; puVar3 = puVar3 + 4) {
       writePersistentId(this,*puVar3);
       hkOArchive::write16u((hkOArchive *)this,(ushort)puVar3[3]);
@@ -465,7 +461,7 @@ hkVdbOStream::writeGeometryDecorations(hkVdbOStream *this,hkGeometryDecorations 
 // 142C3C0F0  writeDisplayMaterialDatas  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:389)
 
 void __thiscall
-hkVdbOStream::writeDisplayMaterialDatas(hkVdbOStream *this,hkDisplayMaterialDatas *param_1)
+hkVdbOStream::writeDisplayMaterialDatas(hkVdbOStream *this,hkDisplayMaterialDatas *dmd)
 
 {
   float *pfVar1;
@@ -473,28 +469,28 @@ hkVdbOStream::writeDisplayMaterialDatas(hkVdbOStream *this,hkDisplayMaterialData
   float *pfVar3;
   uint *puVar4;
   
-  if (param_1 != (hkDisplayMaterialDatas *)0x0) {
+  if (dmd != (hkDisplayMaterialDatas *)0x0) {
     hkOArchive::write8u((hkOArchive *)this,'\x01');
-    hkOArchive::write8u((hkOArchive *)this,(uchar)param_1->m_perTextMaterialDataComponents);
-    hkOArchive::write8u((hkOArchive *)this,(uchar)param_1->m_perPointMaterialDataComponents);
-    if (param_1->m_perPointMaterialDataComponents != (Components)0x0) {
-      hkOArchive::write32((hkOArchive *)this,*(int *)&(param_1->m_perPointMaterialDatas).field_0x8);
-      pfVar3 = *(float **)&param_1->m_perPointMaterialDatas;
-      pfVar1 = pfVar3 + *(int *)&(param_1->m_perPointMaterialDatas).field_0x8;
+    hkOArchive::write8u((hkOArchive *)this,(uchar)dmd->m_perTextMaterialDataComponents);
+    hkOArchive::write8u((hkOArchive *)this,(uchar)dmd->m_perPointMaterialDataComponents);
+    if (dmd->m_perPointMaterialDataComponents != (Components)0x0) {
+      hkOArchive::write32((hkOArchive *)this,*(int *)&(dmd->m_perPointMaterialDatas).field_0x8);
+      pfVar3 = *(float **)&dmd->m_perPointMaterialDatas;
+      pfVar1 = pfVar3 + *(int *)&(dmd->m_perPointMaterialDatas).field_0x8;
       for (; pfVar3 != pfVar1; pfVar3 = pfVar3 + 1) {
         hkOArchive::writeFloat32((hkOArchive *)this,*pfVar3);
       }
     }
-    hkOArchive::write8u((hkOArchive *)this,(uchar)param_1->m_perEdgeMaterialDataComponents);
-    if (param_1->m_perEdgeMaterialDataComponents != (Components)0x0) {
-      hkOArchive::write32((hkOArchive *)this,*(int *)&(param_1->m_perEdgeMaterialDatas).field_0x8);
-      puVar4 = *(uint **)&param_1->m_perEdgeMaterialDatas;
-      puVar2 = puVar4 + *(int *)&(param_1->m_perEdgeMaterialDatas).field_0x8;
+    hkOArchive::write8u((hkOArchive *)this,(uchar)dmd->m_perEdgeMaterialDataComponents);
+    if (dmd->m_perEdgeMaterialDataComponents != (Components)0x0) {
+      hkOArchive::write32((hkOArchive *)this,*(int *)&(dmd->m_perEdgeMaterialDatas).field_0x8);
+      puVar4 = *(uint **)&dmd->m_perEdgeMaterialDatas;
+      puVar2 = puVar4 + *(int *)&(dmd->m_perEdgeMaterialDatas).field_0x8;
       for (; puVar4 != puVar2; puVar4 = puVar4 + 1) {
         hkOArchive::write32u((hkOArchive *)this,*puVar4);
       }
     }
-    hkOArchive::write8u((hkOArchive *)this,(uchar)param_1->m_perFaceMaterialDataComponents);
+    hkOArchive::write8u((hkOArchive *)this,(uchar)dmd->m_perFaceMaterialDataComponents);
     return;
   }
   hkOArchive::write8u((hkOArchive *)this,'\0');
@@ -504,14 +500,14 @@ hkVdbOStream::writeDisplayMaterialDatas(hkVdbOStream *this,hkDisplayMaterialData
 
 // 142C3BAD0  computeBytesRequired  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:448)
 
-uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayGeometry *param_1)
+uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayGeometry *dg)
 
 {
   int iVar1;
   uint uVar2;
   
   iVar1 = 1;
-  switch(param_1->m_type) {
+  switch(dg->m_type) {
   case HK_DISPLAY_SPHERE:
   case HK_DISPLAY_SEMICIRCLE:
     iVar1 = 0x35;
@@ -527,7 +523,7 @@ uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayGeometry *param_1)
     iVar1 = 0x25;
     break;
   case HK_DISPLAY_ANY:
-    uVar2 = computeBytesRequired((param_1->m_geometry).m_ptr);
+    uVar2 = computeBytesRequired((dg->m_geometry).m_ptr);
     goto LAB_142c3bb57;
   case HK_DISPLAY_CAPSULE:
   case HK_DISPLAY_CYLINDER:
@@ -537,23 +533,23 @@ uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayGeometry *param_1)
     iVar1 = 0x45;
     break;
   case HK_DISPLAY_MESH:
-    hkDisplayMesh::serializeMeshData((hkDisplayMesh *)param_1);
-    iVar1 = hkDisplayMesh::getSeriaizedMeshDataSize((hkDisplayMesh *)param_1);
+    hkDisplayMesh::serializeMeshData((hkDisplayMesh *)dg);
+    iVar1 = hkDisplayMesh::getSeriaizedMeshDataSize((hkDisplayMesh *)dg);
     iVar1 = iVar1 + 5;
     break;
   case HK_DISPLAY_WIREFRAME:
-    uVar2 = computeBytesRequired((hkArrayBase<hkVector4f> *)(param_1 + 1));
+    uVar2 = computeBytesRequired((hkArrayBase<hkVector4f> *)(dg + 1));
 LAB_142c3bb57:
     iVar1 = uVar2 + 0x1d;
   }
-  uVar2 = computeBytesRequired((param_1->m_decorations).m_ptr);
+  uVar2 = computeBytesRequired((dg->m_decorations).m_ptr);
   return uVar2 + iVar1;
 }
 
 
 // 142C3B8C0  computeBytesRequired  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:601)
 
-uint __cdecl hkVdbOStream::computeBytesRequired(hkGeometryDecorations *param_1)
+uint __cdecl hkVdbOStream::computeBytesRequired(hkGeometryDecorations *gd)
 
 {
   ushort *puVar1;
@@ -563,50 +559,50 @@ uint __cdecl hkVdbOStream::computeBytesRequired(hkGeometryDecorations *param_1)
   longlong lVar5;
   int iVar6;
   
-  if (param_1 != (hkGeometryDecorations *)0x0) {
-    iVar2 = *(int *)&(param_1->m_textMaterials).field_0x8;
-    lVar4 = *(longlong *)&param_1->m_textMaterials;
+  if (gd != (hkGeometryDecorations *)0x0) {
+    iVar2 = *(int *)&(gd->m_textMaterials).field_0x8;
+    lVar4 = *(longlong *)&gd->m_textMaterials;
     iVar6 = iVar2 * 8 + 3;
     lVar5 = lVar4 + (longlong)iVar2 * 0x18;
     for (; lVar4 != lVar5; lVar4 = lVar4 + 0x18) {
       iVar2 = hkStringPtr::getLength((hkStringPtr *)(lVar4 + 8));
       iVar6 = iVar6 + 1 + iVar2;
     }
-    lVar5 = *(longlong *)&param_1->m_text;
-    lVar4 = (longlong)*(int *)&(param_1->m_text).field_0x8 * 0x20 + lVar5;
-    iVar6 = iVar6 + 4 + *(int *)&(param_1->m_text).field_0x8 * 0xe;
+    lVar5 = *(longlong *)&gd->m_text;
+    lVar4 = (longlong)*(int *)&(gd->m_text).field_0x8 * 0x20 + lVar5;
+    iVar6 = iVar6 + 4 + *(int *)&(gd->m_text).field_0x8 * 0xe;
     for (; lVar5 != lVar4; lVar5 = lVar5 + 0x20) {
       iVar2 = hkStringPtr::getLength((hkStringPtr *)(lVar5 + 0x10));
       iVar6 = iVar6 + 1 + iVar2;
     }
-    lVar4 = *(longlong *)&param_1->m_points;
-    iVar6 = *(int *)&(param_1->m_points).field_0x8 * 0xe + iVar6 + 6 +
-            *(int *)&(param_1->m_pointMaterials).field_0x8 * 10;
-    lVar5 = lVar4 + (longlong)*(int *)&(param_1->m_points).field_0x8 * 0x18;
+    lVar4 = *(longlong *)&gd->m_points;
+    iVar6 = *(int *)&(gd->m_points).field_0x8 * 0xe + iVar6 + 6 +
+            *(int *)&(gd->m_pointMaterials).field_0x8 * 10;
+    lVar5 = lVar4 + (longlong)*(int *)&(gd->m_points).field_0x8 * 0x18;
     if (lVar4 != lVar5) {
       do {
         puVar1 = (ushort *)(lVar4 + 0xc);
         lVar4 = lVar4 + 0x18;
-        iVar6 = iVar6 + (*(byte *)(*(longlong *)&param_1->m_pointMaterials + 0xc +
+        iVar6 = iVar6 + (*(byte *)(*(longlong *)&gd->m_pointMaterials + 0xc +
                                   (ulonglong)*puVar1 * 0x10) & 1) * 4;
       } while (lVar4 != lVar5);
     }
-    lVar4 = *(longlong *)&param_1->m_edges;
-    iVar6 = iVar6 + *(int *)&(param_1->m_edgeMaterials).field_0x8 * 10 + 6 +
-            *(int *)&(param_1->m_edges).field_0x8 * 0x12;
-    lVar5 = lVar4 + (longlong)*(int *)&(param_1->m_edges).field_0x8 * 0x18;
+    lVar4 = *(longlong *)&gd->m_edges;
+    iVar6 = iVar6 + *(int *)&(gd->m_edgeMaterials).field_0x8 * 10 + 6 +
+            *(int *)&(gd->m_edges).field_0x8 * 0x12;
+    lVar5 = lVar4 + (longlong)*(int *)&(gd->m_edges).field_0x8 * 0x18;
     if (lVar4 != lVar5) {
       do {
         puVar1 = (ushort *)(lVar4 + 0x10);
         lVar4 = lVar4 + 0x18;
-        iVar6 = iVar6 + (*(byte *)(*(longlong *)&param_1->m_edgeMaterials + 0xc +
+        iVar6 = iVar6 + (*(byte *)(*(longlong *)&gd->m_edgeMaterials + 0xc +
                                   (ulonglong)*puVar1 * 0x10) & 1) * 4;
       } while (lVar4 != lVar5);
     }
-    lVar5 = *(longlong *)&param_1->m_faces;
-    lVar4 = (longlong)*(int *)&(param_1->m_faces).field_0x8 * 0x20 + lVar5;
-    uVar3 = *(int *)&(param_1->m_faces).field_0x8 * 0xe + iVar6 + 6 +
-            *(int *)&(param_1->m_faceMaterials).field_0x8 * 5;
+    lVar5 = *(longlong *)&gd->m_faces;
+    lVar4 = (longlong)*(int *)&(gd->m_faces).field_0x8 * 0x20 + lVar5;
+    uVar3 = *(int *)&(gd->m_faces).field_0x8 * 0xe + iVar6 + 6 +
+            *(int *)&(gd->m_faceMaterials).field_0x8 * 5;
     for (; lVar5 != lVar4; lVar5 = lVar5 + 0x20) {
       uVar3 = uVar3 + *(int *)(lVar5 + 0x10) * 4;
     }
@@ -618,22 +614,22 @@ uint __cdecl hkVdbOStream::computeBytesRequired(hkGeometryDecorations *param_1)
 
 // 142C3B860  computeBytesRequired  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:659)
 
-uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayMaterialDatas *param_1)
+uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayMaterialDatas *dmd)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (hkDisplayMaterialDatas *)0x0) {
+  if (dmd == (hkDisplayMaterialDatas *)0x0) {
     return 1;
   }
   iVar1 = 3;
-  if (param_1->m_perPointMaterialDataComponents != (Components)0x0) {
-    iVar1 = *(int *)&(param_1->m_perPointMaterialDatas).field_0x8 * 4 + 7;
+  if (dmd->m_perPointMaterialDataComponents != (Components)0x0) {
+    iVar1 = *(int *)&(dmd->m_perPointMaterialDatas).field_0x8 * 4 + 7;
   }
   iVar2 = iVar1 + 1;
-  if (param_1->m_perEdgeMaterialDataComponents != (Components)0x0) {
-    iVar2 = iVar1 + 5 + *(int *)&(param_1->m_perEdgeMaterialDatas).field_0x8 * 4;
+  if (dmd->m_perEdgeMaterialDataComponents != (Components)0x0) {
+    iVar2 = iVar1 + 5 + *(int *)&(dmd->m_perEdgeMaterialDatas).field_0x8 * 4;
   }
   return iVar2 + 1;
 }
@@ -641,11 +637,11 @@ uint __cdecl hkVdbOStream::computeBytesRequired(hkDisplayMaterialDatas *param_1)
 
 // 142C3BBE0  writeAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/visualize/serialize/hkvdbostream.cpp:702)
 
-void __thiscall hkVdbOStream::writeAabb(hkVdbOStream *this,hkAabb *param_1)
+void __thiscall hkVdbOStream::writeAabb(hkVdbOStream *this,hkAabb *aabb)
 
 {
-  writeQuadVector4(this,&param_1->m_min);
-  writeQuadVector4(this,&param_1->m_max);
+  writeQuadVector4(this,&aabb->m_min);
+  writeQuadVector4(this,&aabb->m_max);
   return;
 }
 

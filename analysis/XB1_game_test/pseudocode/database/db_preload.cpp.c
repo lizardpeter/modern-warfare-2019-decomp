@@ -40,12 +40,12 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-DB_LoadXFileReturn __cdecl Preload_XAssetArrayCustom(bool param_1)
+DB_LoadXFileReturn __cdecl Preload_XAssetArrayCustom(bool wasPaused)
 
 {
   bool bVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *label;
+  uint uVar2;
   
   if (varXAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -53,11 +53,11 @@ DB_LoadXFileReturn __cdecl Preload_XAssetArrayCustom(bool param_1)
                        ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
   }
   if ((varXAssetList->assets != (XAsset *)0x0) && (varXAssetList->assetCount != 0)) {
-    if (!param_1) {
+    if (!wasPaused) {
       Load_Stream(AtStart,varXAssetList->assets,(ulonglong)varXAssetList->assetCount << 4);
     }
-    uVar3 = varXAssetList->assetReadPos;
-    if (uVar3 < varXAssetList->assetCount) {
+    uVar2 = varXAssetList->assetReadPos;
+    if (uVar2 < varXAssetList->assetCount) {
       do {
         bVar1 = DB_IsCurrentFastfileLoadCancelled();
         if (bVar1) {
@@ -67,14 +67,14 @@ DB_LoadXFileReturn __cdecl Preload_XAssetArrayCustom(bool param_1)
         if (bVar1) {
           return PAUSED;
         }
-        varXAsset = varXAssetList->assets + uVar3;
-        pcVar2 = DB_GetXAssetTypeName(varXAsset->type);
-        ProfLoad_DB_Begin(pcVar2);
+        varXAsset = varXAssetList->assets + uVar2;
+        label = DB_GetXAssetTypeName(varXAsset->type);
+        ProfLoad_DB_Begin(label);
         Preload_XAsset(NotAtStart);
         ProfLoad_DB_End();
-        uVar3 = uVar3 + 1;
+        uVar2 = uVar2 + 1;
         varXAssetList->assetReadPos = varXAssetList->assetReadPos + 1;
-      } while (uVar3 < varXAssetList->assetCount);
+      } while (uVar2 < varXAssetList->assetCount);
     }
   }
   if (varXAssetList->assetReadPos != varXAssetList->assetCount) {
@@ -129,9 +129,9 @@ DB_LoadXFileReturn __cdecl Preload_XAssetArrayCustom(bool param_1)
 void __cdecl Postload_XAssetArrayCustom(void)
 
 {
-  XAsset *pXVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  XAsset *ptr;
+  uint uVar1;
+  ulonglong size;
   
   if (varXAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -139,24 +139,24 @@ void __cdecl Postload_XAssetArrayCustom(void)
                        ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
   }
   if (varXAssetList->assetReadPos == varXAssetList->assetCount) {
-    pXVar1 = varXAssetList->assets;
-    if ((pXVar1 != (XAsset *)0x0) && (uVar2 = varXAssetList->assetCount, uVar2 != 0)) {
-      uVar3 = (ulonglong)uVar2 << 4;
-      if (pXVar1 != (XAsset *)g_streamPosGlob.pos) {
-        DB_PatchMem_ValidatePostloadStream(AtStart,pXVar1,uVar3);
+    ptr = varXAssetList->assets;
+    if ((ptr != (XAsset *)0x0) && (uVar1 = varXAssetList->assetCount, uVar1 != 0)) {
+      size = (ulonglong)uVar1 << 4;
+      if (ptr != (XAsset *)g_streamPosGlob.pos) {
+        DB_PatchMem_ValidatePostloadStream(AtStart,ptr,size);
       }
-      if ((ulonglong)uVar2 != 0) {
-        if (0x7fffffff < uVar3) {
+      if ((ulonglong)uVar1 != 0) {
+        if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_inline.h",
                              0x62,ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
         }
-        DB_IncStreamPos(uVar3);
+        DB_IncStreamPos(size);
       }
-      uVar2 = 0;
+      uVar1 = 0;
       if (varXAssetList->assetCount != 0) {
         do {
-          varXAsset = varXAssetList->assets + uVar2;
+          varXAsset = varXAssetList->assets + uVar1;
           if (ASSET_TYPE_EDGE_LIST < varXAsset->type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
@@ -167,8 +167,8 @@ void __cdecl Postload_XAssetArrayCustom(void)
           ProfLoad_DB_Begin(*(char **)(&g_assetNames + (longlong)(int)varXAsset->type * 8));
           Postload_XAsset(NotAtStart);
           ProfLoad_DB_End();
-          uVar2 = uVar2 + 1;
-        } while (uVar2 < varXAssetList->assetCount);
+          uVar1 = uVar1 + 1;
+        } while (uVar1 < varXAssetList->assetCount);
       }
     }
     return;
@@ -185,12 +185,12 @@ void __cdecl Postload_XAssetArrayCustom(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 -1 1
 
-void __cdecl DB_CheckCanIncStreamPos(ulong64 param_1)
+void __cdecl DB_CheckCanIncStreamPos(ulong64 size)
 
 {
   if (g_streamPosGlob.archiveBlocks.blocks[g_streamPosGlob.posIndex].data +
       g_streamPosGlob.archiveBlocks.blocks[g_streamPosGlob.posIndex].size <
-      g_streamPosGlob.pos + param_1) {
+      g_streamPosGlob.pos + size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.h",0x84,
                        ASSERT_TYPE_ASSERT,
@@ -205,7 +205,7 @@ void __cdecl DB_CheckCanIncStreamPos(ulong64 param_1)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 -1 1
 
-void __cdecl DB_IncStreamPos(ulong64 param_1)
+void __cdecl DB_IncStreamPos(ulong64 size)
 
 {
   if (g_streamPosGlob.pos == (uchar *)0x0) {
@@ -213,8 +213,8 @@ void __cdecl DB_IncStreamPos(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.h",0xb5,
                        ASSERT_TYPE_ASSERT,"(g_streamPosGlob.pos)","%s");
   }
-  DB_CheckCanIncStreamPos(param_1);
-  g_streamPosGlob.pos = g_streamPosGlob.pos + param_1;
+  DB_CheckCanIncStreamPos(size);
+  g_streamPosGlob.pos = g_streamPosGlob.pos + size;
   return;
 }
 

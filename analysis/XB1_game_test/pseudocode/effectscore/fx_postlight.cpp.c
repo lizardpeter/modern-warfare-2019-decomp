@@ -16,7 +16,7 @@
 
 void __cdecl
 FX_PostLight_GenerateVerts
-          (GfxCodeSurfGlob *param_1,FxPostLightInfo *param_2,FxGenerateVertsCmd *param_3)
+          (GfxCodeSurfGlob *codeSurfGlob,FxPostLightInfo *postLightInfoAddr,FxGenerateVertsCmd *cmd)
 
 {
   float fVar1;
@@ -70,21 +70,21 @@ FX_PostLight_GenerateVerts
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1c8 = param_1;
-  if (param_2 == (FxPostLightInfo *)0x0) {
+  local_1c8 = codeSurfGlob;
+  if (postLightInfoAddr == (FxPostLightInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_postlight.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(postLightInfo)","%s");
   }
-  fVar22 = (param_3->camera).origin.v[0];
-  fVar24 = (param_3->camera).origin.v[1];
-  fVar23 = (param_3->camera).origin.v[2];
+  fVar22 = (cmd->camera).origin.v[0];
+  fVar24 = (cmd->camera).origin.v[1];
+  fVar23 = (cmd->camera).origin.v[2];
   iVar19 = 0x60;
-  if (param_2->postLightCount < 0x60) {
-    iVar19 = param_2->postLightCount;
+  if (postLightInfoAddr->postLightCount < 0x60) {
+    iVar19 = postLightInfoAddr->postLightCount;
   }
   if (iVar19 != 0) {
-    pbVar14 = param_2->postLights[0].color.array + 2;
+    pbVar14 = postLightInfoAddr->postLights[0].color.array + 2;
     lVar20 = 0;
     fVar25 = 0.003921569;
     lVar5 = (longlong)iVar19;
@@ -107,7 +107,7 @@ FX_PostLight_GenerateVerts
       fVar29 = fVar27 * fVar27 + fVar26 * fVar26 + fVar28 * fVar28;
       auVar30 = ZEXT464((uint)fVar29);
       if (0.0001 <= fVar29) {
-        bVar4 = R_ReserveVertCodeSurfBuffers(&local_1c0,param_1,0x10,0x54,2);
+        bVar4 = R_ReserveVertCodeSurfBuffers(&local_1c0,codeSurfGlob,0x10,0x54,2);
         uVar3 = local_1c0.vertIndexOffset;
         uVar18 = local_1c0.vertIndexBase;
         if (!bVar4) {
@@ -120,7 +120,7 @@ FX_PostLight_GenerateVerts
         local_1ec = local_1c0.vertIndexBase;
         local_1e8 = local_1c0.argOffset;
         fVar24 = *(float *)(pbVar14 + -0x1a) - fVar24;
-        pvVar6 = R_CodeSurfArgsIter_Begin(param_1,local_1c0.argOffset);
+        pvVar6 = R_CodeSurfArgsIter_Begin(codeSurfGlob,local_1c0.argOffset);
         auVar21._0_4_ = SQRT(auVar30._0_4_);
         auVar21._4_12_ = auVar30._4_12_;
         pvVar6->v[3] = 1.0 / *(float *)(pbVar14 + -6);
@@ -145,14 +145,14 @@ FX_PostLight_GenerateVerts
                  (float)local_160[0]._8_4_ * local_170.v[0];
         fVar26 = (float)local_160[0]._4_4_ * local_170.v[0] -
                  local_170.v[1] * (float)local_160[0]._0_4_;
-        pGVar7 = R_CodeSurfVertIter_Begin(param_1,uVar18 + uVar16);
+        pGVar7 = R_CodeSurfVertIter_Begin(codeSurfGlob,uVar18 + uVar16);
         fVar24 = fVar22 * 1.4142135;
         pfVar13 = local_140;
         pfVar10 = (pGVar7->color).v + 2;
         do {
           pGVar15 = pGVar7;
           FastSinCos((float)iVar19 * fVar31,&local_1f4,&local_1f0);
-          param_1 = local_1c8;
+          codeSurfGlob = local_1c8;
           local_1f4 = fVar24 * local_1f4;
           local_1f0 = fVar24 * local_1f0;
           fVar27 = local_1f4 * (float)local_160[0]._0_4_ + fVar23 * local_1f0;
@@ -287,7 +287,7 @@ void __cdecl FX_PostLight_Begin(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FX_PostLight_Add(FxPostLight *param_1)
+void __cdecl FX_PostLight_Add(FxPostLight *postLight)
 
 {
   undefined8 uVar1;
@@ -299,18 +299,18 @@ void __cdecl FX_PostLight_Add(FxPostLight *param_1)
   LOCK();
   UNLOCK();
   if (g_postLightInfo.postLightCount < 0x60) {
-    uVar1 = *(undefined8 *)((longlong)&param_1->begin + 8);
-    uVar2 = *(undefined8 *)((longlong)&param_1->end + 4);
-    fVar3 = param_1->radius;
-    GVar4 = param_1->color;
+    uVar1 = *(undefined8 *)((longlong)&postLight->begin + 8);
+    uVar2 = *(undefined8 *)((longlong)&postLight->end + 4);
+    fVar3 = postLight->radius;
+    GVar4 = postLight->color;
     lVar5 = (longlong)g_postLightInfo.postLightCount;
     g_postLightInfo.postLightCount = g_postLightInfo.postLightCount + 1;
-    *(undefined8 *)&g_postLightInfo.postLights[lVar5].begin = *(undefined8 *)&param_1->begin;
+    *(undefined8 *)&g_postLightInfo.postLights[lVar5].begin = *(undefined8 *)&postLight->begin;
     *(undefined8 *)((longlong)&g_postLightInfo.postLights[lVar5].begin + 8) = uVar1;
     *(undefined8 *)((longlong)&g_postLightInfo.postLights[lVar5].end + 4) = uVar2;
     g_postLightInfo.postLights[lVar5].radius = fVar3;
     g_postLightInfo.postLights[lVar5].color = GVar4;
-    g_postLightInfo.postLights[lVar5].material = param_1->material;
+    g_postLightInfo.postLights[lVar5].material = postLight->material;
   }
   else {
     LOCK();

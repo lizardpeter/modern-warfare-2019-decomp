@@ -2,16 +2,16 @@
 
 // 1437BCBB0  mp_clear_multi  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_clear_multi.c:20)
 
-void __cdecl mp_clear_multi(mp_int *param_1)
+void __cdecl mp_clear_multi(mp_int *mp)
 
 {
   undefined1 *puVar1;
   undefined8 local_res10 [3];
   
   puVar1 = (undefined1 *)register0x00000020;
-  while (param_1 != (mp_int *)0x0) {
-    mp_clear(param_1);
-    param_1 = *(mp_int **)(puVar1 + 0x10);
+  while (mp != (mp_int *)0x0) {
+    mp_clear(mp);
+    mp = *(mp_int **)(puVar1 + 0x10);
     puVar1 = puVar1 + 8;
   }
   return;

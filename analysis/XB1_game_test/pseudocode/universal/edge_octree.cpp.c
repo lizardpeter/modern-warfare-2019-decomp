@@ -19,7 +19,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl IntersectThreePlanes(float4 *param_1,float4 *param_2,float4 *param_3,float4 *param_4)
+bool __cdecl
+IntersectThreePlanes(float4 *r_planeA,float4 *r_planeB,float4 *r_planeC,float4 *r_outCorner)
 
 {
   __m128 _Var1;
@@ -36,12 +37,12 @@ bool __cdecl IntersectThreePlanes(float4 *param_1,float4 *param_2,float4 *param_
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  local_48._0_8_ = (param_1->v).m128_u64[0];
-  local_48._8_8_ = (param_1->v).m128_u64[1];
-  local_38 = (param_2->v).m128_u64[0];
-  uStack_30 = (param_2->v).m128_u64[1];
-  local_28 = (param_3->v).m128_u64[0];
-  uStack_20 = (param_3->v).m128_u64[1];
+  local_48._0_8_ = (r_planeA->v).m128_u64[0];
+  local_48._8_8_ = (r_planeA->v).m128_u64[1];
+  local_38 = (r_planeB->v).m128_u64[0];
+  uStack_30 = (r_planeB->v).m128_u64[1];
+  local_28 = (r_planeC->v).m128_u64[0];
+  uStack_20 = (r_planeC->v).m128_u64[1];
   local_58.v[0] = 0.0;
   local_58.v[1] = 0.0;
   local_58.v[2] = 0.0;
@@ -54,7 +55,7 @@ bool __cdecl IntersectThreePlanes(float4 *param_1,float4 *param_2,float4 *param_
   auVar4._12_4_ = 0;
   auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)local_58.v[1]),0x10);
   _Var1 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)local_58.v[2]),0x20);
-  param_4->v = _Var1;
+  r_outCorner->v = _Var1;
   return bVar3;
 }
 
@@ -65,8 +66,8 @@ bool __cdecl IntersectThreePlanes(float4 *param_1,float4 *param_2,float4 *param_
 
 void __cdecl
 TrimLineSegmentByPlanes_Internal<2>
-          (float4 *param_1,float4 *param_2,float4 *param_3,ulong64 param_4,float *param_5,
-          float *param_6)
+          (float4 *r_lineSegmentPoint,float4 *r_lineSegmentDir,float4 *r_planes,ulong64 planeCount,
+          float *r_inOutTMin,float *r_inOutTMax)
 
 {
   float fVar1;
@@ -91,7 +92,7 @@ TrimLineSegmentByPlanes_Internal<2>
   uint uVar19;
   undefined1 extraout_var_00 [56];
   
-  if (param_4 != 2) {
+  if (planeCount != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",200,
                        ASSERT_TYPE_ASSERT,"( PLANE_COUNT ) == ( planeCount )","%s == %s\n\t%i, %i");
@@ -108,62 +109,62 @@ TrimLineSegmentByPlanes_Internal<2>
   auVar10 = ZEXT464(0x80000000);
   uVar2 = 0;
   do {
-    if (*param_6 <= *param_5) {
+    if (*r_inOutTMax <= *r_inOutTMin) {
       return;
     }
-    auVar6._0_4_ = (param_3->v).m128_f32[0] * (param_1->v).m128_f32[0];
-    auVar6._4_4_ = (param_3->v).m128_f32[1] * (param_1->v).m128_f32[1];
-    auVar6._8_4_ = (param_3->v).m128_f32[2] * (param_1->v).m128_f32[2];
-    auVar6._12_4_ = (param_3->v).m128_f32[3] * (param_1->v).m128_f32[3];
+    auVar6._0_4_ = (r_planes->v).m128_f32[0] * (r_lineSegmentPoint->v).m128_f32[0];
+    auVar6._4_4_ = (r_planes->v).m128_f32[1] * (r_lineSegmentPoint->v).m128_f32[1];
+    auVar6._8_4_ = (r_planes->v).m128_f32[2] * (r_lineSegmentPoint->v).m128_f32[2];
+    auVar6._12_4_ = (r_planes->v).m128_f32[3] * (r_lineSegmentPoint->v).m128_f32[3];
     auVar6 = vinsertps_avx(auVar6,auVar6,8);
-    auVar7._0_4_ = (param_3->v).m128_f32[0] * (param_2->v).m128_f32[0];
-    auVar7._4_4_ = (param_3->v).m128_f32[1] * (param_2->v).m128_f32[1];
-    auVar7._8_4_ = (param_3->v).m128_f32[2] * (param_2->v).m128_f32[2];
-    auVar7._12_4_ = (param_3->v).m128_f32[3] * (param_2->v).m128_f32[3];
+    auVar7._0_4_ = (r_planes->v).m128_f32[0] * (r_lineSegmentDir->v).m128_f32[0];
+    auVar7._4_4_ = (r_planes->v).m128_f32[1] * (r_lineSegmentDir->v).m128_f32[1];
+    auVar7._8_4_ = (r_planes->v).m128_f32[2] * (r_lineSegmentDir->v).m128_f32[2];
+    auVar7._12_4_ = (r_planes->v).m128_f32[3] * (r_lineSegmentDir->v).m128_f32[3];
     auVar6 = vhaddps_avx(auVar6,auVar6);
     auVar7 = vinsertps_avx(auVar7,auVar7,8);
     auVar7 = vhaddps_avx(auVar7,auVar7);
     auVar7 = vhaddps_avx(auVar7,auVar7);
     auVar9 = ZEXT1664(auVar7);
     auVar6 = vhaddps_avx(auVar6,auVar6);
-    fVar1 = auVar6._0_4_ - (param_3->v).m128_f32[3];
+    fVar1 = auVar6._0_4_ - (r_planes->v).m128_f32[3];
     if ((float)((uint)auVar7._0_4_ & uVar19) < auVar13._0_4_) {
       auVar6 = vcmpss_avx(ZEXT416((uint)fVar1),auVar10._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_5),auVar11._0_16_,auVar6);
-      *param_5 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMin),auVar11._0_16_,auVar6);
+      *r_inOutTMin = auVar6._0_4_;
       auVar6 = vcmpss_avx(ZEXT416((uint)fVar1),auVar10._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_6),auVar12._0_16_,auVar6);
-      *param_6 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMax),auVar12._0_16_,auVar6);
+      *r_inOutTMax = auVar6._0_4_;
     }
     else {
       uVar3 = CONCAT44(uVar15,(uint)(fVar1 / auVar7._0_4_) ^ uVar14);
       auVar8 = ZEXT1664(CONCAT412(uVar17,CONCAT48(uVar16,uVar3)));
       uVar3 = fminf(uVar3,auVar11._0_8_);
       uVar4 = fmaxf(auVar8._0_8_,auVar12._0_8_);
-      auVar8._0_8_ = fmaxf(*param_5,uVar3);
+      auVar8._0_8_ = fmaxf(*r_inOutTMin,uVar3);
       auVar8._8_56_ = extraout_var;
       auVar8 = ZEXT1664(auVar8._0_16_);
-      auVar5._0_8_ = fminf(*param_6,uVar4);
+      auVar5._0_8_ = fminf(*r_inOutTMax,uVar4);
       auVar5._8_56_ = extraout_var_00;
       auVar6 = vcmpss_avx(auVar13._0_16_,auVar9._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_5),auVar8._0_16_,auVar6);
-      *param_5 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMin),auVar8._0_16_,auVar6);
+      *r_inOutTMin = auVar6._0_4_;
       auVar6 = vcmpss_avx(auVar9._0_16_,auVar18._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_6),auVar5._0_16_,auVar6);
-      *param_6 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMax),auVar5._0_16_,auVar6);
+      *r_inOutTMax = auVar6._0_4_;
     }
-    if (((uint)*param_5 & 0x7f800000) == 0x7f800000) {
+    if (((uint)*r_inOutTMin & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xbb,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( inOutTMin ))","%s");
     }
-    if (((uint)*param_6 & 0x7f800000) == 0x7f800000) {
+    if (((uint)*r_inOutTMax & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xbc,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( inOutTMax ))","%s");
     }
     uVar2 = uVar2 + 1;
-    param_3 = param_3 + 1;
+    r_planes = r_planes + 1;
   } while (uVar2 < 2);
   return;
 }
@@ -175,8 +176,8 @@ TrimLineSegmentByPlanes_Internal<2>
 
 void __cdecl
 TrimLineSegmentByPlanes_Internal<6>
-          (float4 *param_1,float4 *param_2,float4 *param_3,ulong64 param_4,float *param_5,
-          float *param_6)
+          (float4 *r_lineSegmentPoint,float4 *r_lineSegmentDir,float4 *r_planes,ulong64 planeCount,
+          float *r_inOutTMin,float *r_inOutTMax)
 
 {
   float fVar1;
@@ -201,7 +202,7 @@ TrimLineSegmentByPlanes_Internal<6>
   uint uVar19;
   undefined1 extraout_var_00 [56];
   
-  if (param_4 != 6) {
+  if (planeCount != 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",200,
                        ASSERT_TYPE_ASSERT,"( PLANE_COUNT ) == ( planeCount )","%s == %s\n\t%i, %i");
@@ -218,62 +219,62 @@ TrimLineSegmentByPlanes_Internal<6>
   auVar10 = ZEXT464(0x80000000);
   uVar2 = 0;
   do {
-    if (*param_6 <= *param_5) {
+    if (*r_inOutTMax <= *r_inOutTMin) {
       return;
     }
-    auVar6._0_4_ = (param_3->v).m128_f32[0] * (param_1->v).m128_f32[0];
-    auVar6._4_4_ = (param_3->v).m128_f32[1] * (param_1->v).m128_f32[1];
-    auVar6._8_4_ = (param_3->v).m128_f32[2] * (param_1->v).m128_f32[2];
-    auVar6._12_4_ = (param_3->v).m128_f32[3] * (param_1->v).m128_f32[3];
+    auVar6._0_4_ = (r_planes->v).m128_f32[0] * (r_lineSegmentPoint->v).m128_f32[0];
+    auVar6._4_4_ = (r_planes->v).m128_f32[1] * (r_lineSegmentPoint->v).m128_f32[1];
+    auVar6._8_4_ = (r_planes->v).m128_f32[2] * (r_lineSegmentPoint->v).m128_f32[2];
+    auVar6._12_4_ = (r_planes->v).m128_f32[3] * (r_lineSegmentPoint->v).m128_f32[3];
     auVar6 = vinsertps_avx(auVar6,auVar6,8);
-    auVar7._0_4_ = (param_3->v).m128_f32[0] * (param_2->v).m128_f32[0];
-    auVar7._4_4_ = (param_3->v).m128_f32[1] * (param_2->v).m128_f32[1];
-    auVar7._8_4_ = (param_3->v).m128_f32[2] * (param_2->v).m128_f32[2];
-    auVar7._12_4_ = (param_3->v).m128_f32[3] * (param_2->v).m128_f32[3];
+    auVar7._0_4_ = (r_planes->v).m128_f32[0] * (r_lineSegmentDir->v).m128_f32[0];
+    auVar7._4_4_ = (r_planes->v).m128_f32[1] * (r_lineSegmentDir->v).m128_f32[1];
+    auVar7._8_4_ = (r_planes->v).m128_f32[2] * (r_lineSegmentDir->v).m128_f32[2];
+    auVar7._12_4_ = (r_planes->v).m128_f32[3] * (r_lineSegmentDir->v).m128_f32[3];
     auVar6 = vhaddps_avx(auVar6,auVar6);
     auVar7 = vinsertps_avx(auVar7,auVar7,8);
     auVar7 = vhaddps_avx(auVar7,auVar7);
     auVar7 = vhaddps_avx(auVar7,auVar7);
     auVar9 = ZEXT1664(auVar7);
     auVar6 = vhaddps_avx(auVar6,auVar6);
-    fVar1 = auVar6._0_4_ - (param_3->v).m128_f32[3];
+    fVar1 = auVar6._0_4_ - (r_planes->v).m128_f32[3];
     if ((float)((uint)auVar7._0_4_ & uVar19) < auVar13._0_4_) {
       auVar6 = vcmpss_avx(ZEXT416((uint)fVar1),auVar10._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_5),auVar11._0_16_,auVar6);
-      *param_5 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMin),auVar11._0_16_,auVar6);
+      *r_inOutTMin = auVar6._0_4_;
       auVar6 = vcmpss_avx(ZEXT416((uint)fVar1),auVar10._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_6),auVar12._0_16_,auVar6);
-      *param_6 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMax),auVar12._0_16_,auVar6);
+      *r_inOutTMax = auVar6._0_4_;
     }
     else {
       uVar3 = CONCAT44(uVar15,(uint)(fVar1 / auVar7._0_4_) ^ uVar14);
       auVar8 = ZEXT1664(CONCAT412(uVar17,CONCAT48(uVar16,uVar3)));
       uVar3 = fminf(uVar3,auVar11._0_8_);
       uVar4 = fmaxf(auVar8._0_8_,auVar12._0_8_);
-      auVar8._0_8_ = fmaxf(*param_5,uVar3);
+      auVar8._0_8_ = fmaxf(*r_inOutTMin,uVar3);
       auVar8._8_56_ = extraout_var;
       auVar8 = ZEXT1664(auVar8._0_16_);
-      auVar5._0_8_ = fminf(*param_6,uVar4);
+      auVar5._0_8_ = fminf(*r_inOutTMax,uVar4);
       auVar5._8_56_ = extraout_var_00;
       auVar6 = vcmpss_avx(auVar13._0_16_,auVar9._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_5),auVar8._0_16_,auVar6);
-      *param_5 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMin),auVar8._0_16_,auVar6);
+      *r_inOutTMin = auVar6._0_4_;
       auVar6 = vcmpss_avx(auVar9._0_16_,auVar18._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_6),auVar5._0_16_,auVar6);
-      *param_6 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMax),auVar5._0_16_,auVar6);
+      *r_inOutTMax = auVar6._0_4_;
     }
-    if (((uint)*param_5 & 0x7f800000) == 0x7f800000) {
+    if (((uint)*r_inOutTMin & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xbb,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( inOutTMin ))","%s");
     }
-    if (((uint)*param_6 & 0x7f800000) == 0x7f800000) {
+    if (((uint)*r_inOutTMax & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xbc,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( inOutTMax ))","%s");
     }
     uVar2 = uVar2 + 1;
-    param_3 = param_3 + 1;
+    r_planes = r_planes + 1;
   } while (uVar2 < 6);
   return;
 }
@@ -304,7 +305,8 @@ EdgeOctreeQueryCustomClip::EdgeOctreeQueryCustomClip(EdgeOctreeQueryCustomClip *
 
 void __thiscall
 EdgeOctreeQueryCustomClip::Initialize
-          (EdgeOctreeQueryCustomClip *this,ulong64 param_1,vec3_t *param_2,vec3_t *param_3)
+          (EdgeOctreeQueryCustomClip *this,ulong64 numClipPlanes,vec3_t *clipPlanePoints,
+          vec3_t *clipPlaneNormals)
 
 {
   float *pfVar1;
@@ -318,16 +320,16 @@ EdgeOctreeQueryCustomClip::Initialize
   undefined1 local_58 [16];
   undefined1 local_48 [16];
   
-  if (4 < param_1) {
+  if (4 < numClipPlanes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"( numClipPlanes ) <= ( ms_maxCustomPlanes )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1 != 0) {
-    pfVar2 = param_3->v + 2;
+  if (numClipPlanes != 0) {
+    pfVar2 = clipPlaneNormals->v + 2;
     pEVar3 = this;
-    uVar4 = param_1;
+    uVar4 = numClipPlanes;
     do {
       pfVar1 = pfVar2 + 3;
       auVar8._4_8_ = local_58._4_8_;
@@ -337,13 +339,14 @@ EdgeOctreeQueryCustomClip::Initialize
       local_58 = vinsertps_avx(auVar5,ZEXT416((uint)*pfVar2),0x20);
       auVar7._4_8_ = local_48._4_8_;
       auVar7._0_4_ = *(undefined4 *)
-                      ((longlong)param_2 + (-0x14 - (longlong)param_3) + (longlong)pfVar1);
+                      ((longlong)clipPlanePoints + (-0x14 - (longlong)clipPlaneNormals) +
+                      (longlong)pfVar1);
       auVar7._12_4_ = 0;
-      auVar5 = vinsertps_avx(auVar7,ZEXT416(*(uint *)((longlong)param_2 +
-                                                      (-0x10 - (longlong)param_3) + (longlong)pfVar1
-                                                     )),0x10);
-      local_48 = vinsertps_avx(auVar5,ZEXT416(*(uint *)((longlong)param_2 +
-                                                        (-0xc - (longlong)param_3) +
+      auVar5 = vinsertps_avx(auVar7,ZEXT416(*(uint *)((longlong)clipPlanePoints +
+                                                      (-0x10 - (longlong)clipPlaneNormals) +
+                                                     (longlong)pfVar1)),0x10);
+      local_48 = vinsertps_avx(auVar5,ZEXT416(*(uint *)((longlong)clipPlanePoints +
+                                                        (-0xc - (longlong)clipPlaneNormals) +
                                                        (longlong)pfVar1)),0x20);
       auVar5._0_4_ = local_48._0_4_ * local_58._0_4_;
       auVar5._4_4_ = local_48._4_4_ * local_58._4_4_;
@@ -360,7 +363,7 @@ EdgeOctreeQueryCustomClip::Initialize
       pEVar3 = (EdgeOctreeQueryCustomClip *)(pEVar3->m_userClipPlanes + 1);
     } while (uVar4 != 0);
   }
-  this->m_numUserClipPlanes = param_1;
+  this->m_numUserClipPlanes = numClipPlanes;
   _Var6._0_12_ = ZEXT812(0);
   _Var6.m128_f32[3] = 0.0;
   this->m_clipPlaneTestFunc = (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0;
@@ -377,9 +380,10 @@ EdgeOctreeQueryCustomClip::Initialize
 
 void __thiscall
 EdgeOctreeQueryCustomClip::Initialize
-          (EdgeOctreeQueryCustomClip *this,_func___cdecl_bool_float4_ptr_float4_ptr *param_1,
-          vec3_t *param_2,ulong64 param_3,vec3_t *param_4,vec3_t *param_5,ulong64 param_6,
-          vec3_t *param_7,vec3_t *param_8)
+          (EdgeOctreeQueryCustomClip *this,_func___cdecl_bool_float4_ptr_float4_ptr *testFunc,
+          vec3_t *textAxis,ulong64 numTrueClipPlanes,vec3_t *trueClipPlanePoints,
+          vec3_t *trueClipPlaneNormals,ulong64 numFalseClipPlanes,vec3_t *falseClipPlanePoints,
+          vec3_t *falseClipPlaneNormals)
 
 {
   float *pfVar1;
@@ -403,9 +407,9 @@ EdgeOctreeQueryCustomClip::Initialize
   undefined1 local_68 [16];
   undefined1 local_58 [16];
   
-  uVar2 = param_3 + param_6;
-  local_68._0_8_ = param_1;
-  local_58._0_8_ = param_8;
+  uVar2 = numTrueClipPlanes + numFalseClipPlanes;
+  local_68._0_8_ = testFunc;
+  local_58._0_8_ = falseClipPlaneNormals;
   if (4 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x10b,
@@ -413,26 +417,26 @@ EdgeOctreeQueryCustomClip::Initialize
                        "( (numTrueClipPlanes + numFalseClipPlanes) ) <= ( ms_maxCustomPlanes )",
                        "%s <= %s\n\t%i, %i");
   }
-  if ((param_3 != 0) && (param_3 != 2)) {
+  if ((numTrueClipPlanes != 0) && (numTrueClipPlanes != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"( numTrueClipPlanes ) == ( 2 )","%s == %s\n\t%i, %i");
   }
-  if ((param_6 != 0) && (param_6 != 2)) {
+  if ((numFalseClipPlanes != 0) && (numFalseClipPlanes != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"( numFalseClipPlanes ) == ( 2 )","%s == %s\n\t%i, %i");
   }
-  if ((param_1 == (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0) && (uVar2 != 2)) {
+  if ((testFunc == (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0) && (uVar2 != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"( numTrueClipPlanes + numFalseClipPlanes ) == ( 2 )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_3 != 0) {
-    pfVar7 = param_5->v + 2;
+  if (numTrueClipPlanes != 0) {
+    pfVar7 = trueClipPlaneNormals->v + 2;
     pEVar8 = this;
-    uVar10 = param_3;
+    uVar10 = numTrueClipPlanes;
     do {
       pfVar1 = pfVar7 + 3;
       auVar16._4_8_ = local_68._4_8_;
@@ -442,13 +446,15 @@ EdgeOctreeQueryCustomClip::Initialize
       local_68 = vinsertps_avx(auVar11,ZEXT416((uint)*pfVar7),0x20);
       auVar13._4_8_ = local_78._4_8_;
       auVar13._0_4_ =
-           *(undefined4 *)((longlong)param_4 + (-0x14 - (longlong)param_5) + (longlong)pfVar1);
+           *(undefined4 *)
+            ((longlong)trueClipPlanePoints + (-0x14 - (longlong)trueClipPlaneNormals) +
+            (longlong)pfVar1);
       auVar13._12_4_ = 0;
-      auVar11 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)param_4 +
-                                                        (-0x10 - (longlong)param_5) +
+      auVar11 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)trueClipPlanePoints +
+                                                        (-0x10 - (longlong)trueClipPlaneNormals) +
                                                        (longlong)pfVar1)),0x10);
-      local_78 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)param_4 +
-                                                         (-0xc - (longlong)param_5) +
+      local_78 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)trueClipPlanePoints +
+                                                         (-0xc - (longlong)trueClipPlaneNormals) +
                                                         (longlong)pfVar1)),0x20);
       auVar11._0_4_ = local_78._0_4_ * local_68._0_4_;
       auVar11._4_4_ = local_78._4_4_ * local_68._4_4_;
@@ -465,10 +471,10 @@ EdgeOctreeQueryCustomClip::Initialize
       pEVar8 = (EdgeOctreeQueryCustomClip *)(pEVar8->m_userClipPlanes + 1);
     } while (uVar10 != 0);
   }
-  if (param_6 != 0) {
-    pfVar7 = param_8->v + 2;
-    p_Var9 = &this->m_userClipPlanes[param_3].v;
-    uVar10 = param_6;
+  if (numFalseClipPlanes != 0) {
+    pfVar7 = falseClipPlaneNormals->v + 2;
+    p_Var9 = &this->m_userClipPlanes[numTrueClipPlanes].v;
+    uVar10 = numFalseClipPlanes;
     do {
       pfVar1 = pfVar7 + 3;
       auVar17._4_8_ = local_78._4_8_;
@@ -478,13 +484,15 @@ EdgeOctreeQueryCustomClip::Initialize
       local_78 = vinsertps_avx(auVar11,ZEXT416((uint)*pfVar7),0x20);
       auVar14._4_8_ = local_58._4_8_;
       auVar14._0_4_ =
-           *(undefined4 *)((longlong)param_7 + (-0x14 - (longlong)param_8) + (longlong)pfVar1);
+           *(undefined4 *)
+            ((longlong)falseClipPlanePoints + (-0x14 - (longlong)falseClipPlaneNormals) +
+            (longlong)pfVar1);
       auVar14._12_4_ = 0;
-      auVar11 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)param_7 +
-                                                        (-0x10 - (longlong)param_8) +
+      auVar11 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)falseClipPlanePoints +
+                                                        (-0x10 - (longlong)falseClipPlaneNormals) +
                                                        (longlong)pfVar1)),0x10);
-      local_58 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)param_7 +
-                                                         (-0xc - (longlong)param_8) +
+      local_58 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)falseClipPlanePoints +
+                                                         (-0xc - (longlong)falseClipPlaneNormals) +
                                                         (longlong)pfVar1)),0x20);
       auVar12._0_4_ = local_58._0_4_ * local_78._0_4_;
       auVar12._4_4_ = local_58._4_4_ * local_78._4_4_;
@@ -502,18 +510,18 @@ EdgeOctreeQueryCustomClip::Initialize
     } while (uVar10 != 0);
   }
   this->m_numUserClipPlanes = uVar2;
-  this->m_clipPlaneTestFunc = param_1;
-  fVar3 = param_2->v[0];
-  fVar4 = param_2->v[1];
-  fVar5 = param_2->v[2];
-  this->m_numUserClipPlanesTrue = param_3;
+  this->m_clipPlaneTestFunc = testFunc;
+  fVar3 = textAxis->v[0];
+  fVar4 = textAxis->v[1];
+  fVar5 = textAxis->v[2];
+  this->m_numUserClipPlanesTrue = numTrueClipPlanes;
   auVar15._4_8_ = local_78._4_8_;
   auVar15._0_4_ = fVar3;
   auVar15._12_4_ = 0;
   auVar11 = vinsertps_avx(auVar15,ZEXT416((uint)fVar4),0x10);
   _Var6 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)fVar5),0x20);
   (this->m_userClipPlaneTestAxis).v = _Var6;
-  this->m_numUserClipPlanesFalse = param_6;
+  this->m_numUserClipPlanesFalse = numFalseClipPlanes;
   return;
 }
 
@@ -522,8 +530,8 @@ EdgeOctreeQueryCustomClip::Initialize
 
 void __thiscall
 EdgeOctreeQueryCustomClip::TrimLineSegment
-          (EdgeOctreeQueryCustomClip *this,float4 *param_1,float4 *param_2,float *param_3,
-          float *param_4)
+          (EdgeOctreeQueryCustomClip *this,float4 *r_lineSegmentPoint,float4 *r_lineSegmentDir,
+          float *r_inOutTMin,float *r_inOutTMax)
 
 {
   bool bVar1;
@@ -532,7 +540,7 @@ EdgeOctreeQueryCustomClip::TrimLineSegment
   uVar2 = this->m_numUserClipPlanes;
   if (uVar2 != 0) {
     if (this->m_clipPlaneTestFunc != (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0) {
-      bVar1 = (*this->m_clipPlaneTestFunc)(&this->m_userClipPlaneTestAxis,param_2);
+      bVar1 = (*this->m_clipPlaneTestFunc)(&this->m_userClipPlaneTestAxis,r_lineSegmentDir);
       if (bVar1) {
         uVar2 = this->m_numUserClipPlanesTrue;
       }
@@ -547,7 +555,9 @@ EdgeOctreeQueryCustomClip::TrimLineSegment
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x148,
                          ASSERT_TYPE_ASSERT,"( userClipCount ) == ( 2 )","%s == %s\n\t%i, %i");
     }
-    TrimLineSegmentByPlanes_Internal<2>(param_1,param_2,this->m_userClipPlanes,2,param_3,param_4);
+    TrimLineSegmentByPlanes_Internal<2>
+              (r_lineSegmentPoint,r_lineSegmentDir,this->m_userClipPlanes,2,r_inOutTMin,r_inOutTMax)
+    ;
   }
   return;
 }
@@ -559,7 +569,8 @@ EdgeOctreeQueryCustomClip::TrimLineSegment
 
 void __thiscall
 EdgeOctreeQueryShape::SetUserClipPlanes
-          (EdgeOctreeQueryShape *this,ulong64 param_1,vec3_t *param_2,vec3_t *param_3)
+          (EdgeOctreeQueryShape *this,ulong64 numClipPlanes,vec3_t *clipPlanePoints,
+          vec3_t *clipPlaneNormals)
 
 {
   float *pfVar1;
@@ -574,16 +585,16 @@ EdgeOctreeQueryShape::SetUserClipPlanes
   undefined1 local_58 [16];
   undefined1 local_48 [16];
   
-  if (4 < param_1) {
+  if (4 < numClipPlanes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"( numClipPlanes ) <= ( ms_maxCustomPlanes )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_1 != 0) {
-    pfVar3 = param_3->v + 2;
+  if (numClipPlanes != 0) {
+    pfVar3 = clipPlaneNormals->v + 2;
     p_Var4 = (__m128 *)this;
-    uVar5 = param_1;
+    uVar5 = numClipPlanes;
     do {
       pfVar1 = pfVar3 + 3;
       auVar9._4_8_ = local_58._4_8_;
@@ -593,13 +604,14 @@ EdgeOctreeQueryShape::SetUserClipPlanes
       local_58 = vinsertps_avx(auVar6,ZEXT416((uint)*pfVar3),0x20);
       auVar8._4_8_ = local_48._4_8_;
       auVar8._0_4_ = *(undefined4 *)
-                      ((longlong)param_2 + (-0x14 - (longlong)param_3) + (longlong)pfVar1);
+                      ((longlong)clipPlanePoints + (-0x14 - (longlong)clipPlaneNormals) +
+                      (longlong)pfVar1);
       auVar8._12_4_ = 0;
-      auVar6 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)param_2 +
-                                                      (-0x10 - (longlong)param_3) + (longlong)pfVar1
-                                                     )),0x10);
-      local_48 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)param_2 +
-                                                        (-0xc - (longlong)param_3) +
+      auVar6 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)clipPlanePoints +
+                                                      (-0x10 - (longlong)clipPlaneNormals) +
+                                                     (longlong)pfVar1)),0x10);
+      local_48 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)clipPlanePoints +
+                                                        (-0xc - (longlong)clipPlaneNormals) +
                                                        (longlong)pfVar1)),0x20);
       auVar6._0_4_ = local_48._0_4_ * local_58._0_4_;
       auVar6._4_4_ = local_48._4_4_ * local_58._4_4_;
@@ -616,7 +628,7 @@ EdgeOctreeQueryShape::SetUserClipPlanes
       p_Var4 = p_Var4 + 1;
     } while (uVar5 != 0);
   }
-  (this->m_customClip).m_numUserClipPlanes = param_1;
+  (this->m_customClip).m_numUserClipPlanes = numClipPlanes;
   _Var7._0_12_ = ZEXT812(0);
   _Var7.m128_f32[3] = 0.0;
   (this->m_customClip).m_clipPlaneTestFunc = (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0;
@@ -633,9 +645,10 @@ EdgeOctreeQueryShape::SetUserClipPlanes
 
 void __thiscall
 EdgeOctreeQueryShape::SetUserClipPlanes
-          (EdgeOctreeQueryShape *this,_func___cdecl_bool_float4_ptr_float4_ptr *param_1,
-          vec3_t *param_2,ulong64 param_3,vec3_t *param_4,vec3_t *param_5,ulong64 param_6,
-          vec3_t *param_7,vec3_t *param_8)
+          (EdgeOctreeQueryShape *this,_func___cdecl_bool_float4_ptr_float4_ptr *testFunc,
+          vec3_t *textAxis,ulong64 numTrueClipPlanes,vec3_t *trueClipPlanePoints,
+          vec3_t *trueClipPlaneNormals,ulong64 numFalseClipPlanes,vec3_t *falseClipPlanePoints,
+          vec3_t *falseClipPlaneNormals)
 
 {
   float *pfVar1;
@@ -659,9 +672,9 @@ EdgeOctreeQueryShape::SetUserClipPlanes
   undefined1 auStack_68 [16];
   undefined1 auStack_58 [16];
   
-  uVar2 = param_3 + param_6;
-  auStack_68._0_8_ = param_1;
-  auStack_58._0_8_ = param_8;
+  uVar2 = numTrueClipPlanes + numFalseClipPlanes;
+  auStack_68._0_8_ = testFunc;
+  auStack_58._0_8_ = falseClipPlaneNormals;
   if (4 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x10b,
@@ -669,26 +682,26 @@ EdgeOctreeQueryShape::SetUserClipPlanes
                        "( (numTrueClipPlanes + numFalseClipPlanes) ) <= ( ms_maxCustomPlanes )",
                        "%s <= %s\n\t%i, %i");
   }
-  if ((param_3 != 0) && (param_3 != 2)) {
+  if ((numTrueClipPlanes != 0) && (numTrueClipPlanes != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"( numTrueClipPlanes ) == ( 2 )","%s == %s\n\t%i, %i");
   }
-  if ((param_6 != 0) && (param_6 != 2)) {
+  if ((numFalseClipPlanes != 0) && (numFalseClipPlanes != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"( numFalseClipPlanes ) == ( 2 )","%s == %s\n\t%i, %i");
   }
-  if ((param_1 == (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0) && (uVar2 != 2)) {
+  if ((testFunc == (_func___cdecl_bool_float4_ptr_float4_ptr *)0x0) && (uVar2 != 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"( numTrueClipPlanes + numFalseClipPlanes ) == ( 2 )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_3 != 0) {
-    pfVar8 = param_5->v + 2;
+  if (numTrueClipPlanes != 0) {
+    pfVar8 = trueClipPlaneNormals->v + 2;
     p_Var9 = (__m128 *)this;
-    uVar10 = param_3;
+    uVar10 = numTrueClipPlanes;
     do {
       pfVar1 = pfVar8 + 3;
       auVar16._4_8_ = auStack_68._4_8_;
@@ -698,13 +711,15 @@ EdgeOctreeQueryShape::SetUserClipPlanes
       auStack_68 = vinsertps_avx(auVar11,ZEXT416((uint)*pfVar8),0x20);
       auVar13._4_8_ = auStack_78._4_8_;
       auVar13._0_4_ =
-           *(undefined4 *)((longlong)param_4 + (-0x14 - (longlong)param_5) + (longlong)pfVar1);
+           *(undefined4 *)
+            ((longlong)trueClipPlanePoints + (-0x14 - (longlong)trueClipPlaneNormals) +
+            (longlong)pfVar1);
       auVar13._12_4_ = 0;
-      auVar11 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)param_4 +
-                                                        (-0x10 - (longlong)param_5) +
+      auVar11 = vinsertps_avx(auVar13,ZEXT416(*(uint *)((longlong)trueClipPlanePoints +
+                                                        (-0x10 - (longlong)trueClipPlaneNormals) +
                                                        (longlong)pfVar1)),0x10);
-      auStack_78 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)param_4 +
-                                                           (-0xc - (longlong)param_5) +
+      auStack_78 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)trueClipPlanePoints +
+                                                           (-0xc - (longlong)trueClipPlaneNormals) +
                                                           (longlong)pfVar1)),0x20);
       auVar11._0_4_ = auStack_78._0_4_ * auStack_68._0_4_;
       auVar11._4_4_ = auStack_78._4_4_ * auStack_68._4_4_;
@@ -721,10 +736,10 @@ EdgeOctreeQueryShape::SetUserClipPlanes
       p_Var9 = p_Var9 + 1;
     } while (uVar10 != 0);
   }
-  if (param_6 != 0) {
-    pfVar8 = param_8->v + 2;
-    p_Var9 = &(this->m_customClip).m_userClipPlanes[param_3].v;
-    uVar10 = param_6;
+  if (numFalseClipPlanes != 0) {
+    pfVar8 = falseClipPlaneNormals->v + 2;
+    p_Var9 = &(this->m_customClip).m_userClipPlanes[numTrueClipPlanes].v;
+    uVar10 = numFalseClipPlanes;
     do {
       pfVar1 = pfVar8 + 3;
       auVar17._4_8_ = auStack_78._4_8_;
@@ -734,14 +749,16 @@ EdgeOctreeQueryShape::SetUserClipPlanes
       auStack_78 = vinsertps_avx(auVar11,ZEXT416((uint)*pfVar8),0x20);
       auVar14._4_8_ = auStack_58._4_8_;
       auVar14._0_4_ =
-           *(undefined4 *)((longlong)param_7 + (-0x14 - (longlong)param_8) + (longlong)pfVar1);
+           *(undefined4 *)
+            ((longlong)falseClipPlanePoints + (-0x14 - (longlong)falseClipPlaneNormals) +
+            (longlong)pfVar1);
       auVar14._12_4_ = 0;
-      auVar11 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)param_7 +
-                                                        (-0x10 - (longlong)param_8) +
+      auVar11 = vinsertps_avx(auVar14,ZEXT416(*(uint *)((longlong)falseClipPlanePoints +
+                                                        (-0x10 - (longlong)falseClipPlaneNormals) +
                                                        (longlong)pfVar1)),0x10);
-      auStack_58 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)param_7 +
-                                                           (-0xc - (longlong)param_8) +
-                                                          (longlong)pfVar1)),0x20);
+      auStack_58 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)falseClipPlanePoints +
+                                                           (-0xc - (longlong)falseClipPlaneNormals)
+                                                          + (longlong)pfVar1)),0x20);
       auVar12._0_4_ = auStack_58._0_4_ * auStack_78._0_4_;
       auVar12._4_4_ = auStack_58._4_4_ * auStack_78._4_4_;
       auVar12._8_4_ = auStack_58._8_4_ * auStack_78._8_4_;
@@ -758,18 +775,18 @@ EdgeOctreeQueryShape::SetUserClipPlanes
     } while (uVar10 != 0);
   }
   (this->m_customClip).m_numUserClipPlanes = uVar2;
-  (this->m_customClip).m_clipPlaneTestFunc = param_1;
-  fVar3 = param_2->v[0];
-  fVar4 = param_2->v[1];
-  fVar5 = param_2->v[2];
-  (this->m_customClip).m_numUserClipPlanesTrue = param_3;
+  (this->m_customClip).m_clipPlaneTestFunc = testFunc;
+  fVar3 = textAxis->v[0];
+  fVar4 = textAxis->v[1];
+  fVar5 = textAxis->v[2];
+  (this->m_customClip).m_numUserClipPlanesTrue = numTrueClipPlanes;
   auVar15._4_8_ = auStack_78._4_8_;
   auVar15._0_4_ = fVar3;
   auVar15._12_4_ = 0;
   auVar11 = vinsertps_avx(auVar15,ZEXT416((uint)fVar4),0x10);
   _Var7 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)fVar5),0x20);
   (this->m_customClip).m_userClipPlaneTestAxis.v = _Var7;
-  (this->m_customClip).m_numUserClipPlanesFalse = param_6;
+  (this->m_customClip).m_numUserClipPlanesFalse = numFalseClipPlanes;
   return;
 }
 
@@ -780,7 +797,7 @@ EdgeOctreeQueryShape::SetUserClipPlanes
 
 EdgeOctreeQuerySphere * __thiscall
 EdgeOctreeQuerySphere::EdgeOctreeQuerySphere
-          (EdgeOctreeQuerySphere *this,vec3_t *param_1,float param_2)
+          (EdgeOctreeQuerySphere *this,vec3_t *midpoint,float radius)
 
 {
   __m128 _Var1;
@@ -794,25 +811,25 @@ EdgeOctreeQuerySphere::EdgeOctreeQuerySphere
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar3._4_12_ = in_register_00001284;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = radius;
   *(undefined8 *)&this->field_0x50 = 0;
   *(undefined1 (*) [16])&this->field_0x40 = auVar4;
   *(undefined8 *)&this->field_0x58 = 0;
   *(undefined8 *)&this->field_0x60 = 0;
   *(undefined8 *)&this->field_0x68 = 0;
-  if (param_2 <= 0.0) {
+  if (radius <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( radius )","%s < %s\n\t%g, %g");
   }
   auVar5._4_8_ = local_38._4_8_;
-  auVar5._0_4_ = param_1->v[0];
+  auVar5._0_4_ = midpoint->v[0];
   auVar5._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar5,ZEXT416((uint)param_1->v[1]),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar5,ZEXT416((uint)midpoint->v[1]),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)midpoint->v[2]),0x20);
   _Var2 = (__m128)vshufps_avx(auVar3,auVar3,0);
   (this->m_radius).v = _Var2;
-  this->m_radiusSq = param_2 * param_2;
+  this->m_radiusSq = radius * radius;
   (this->m_midpoint).v = _Var1;
   return this;
 }
@@ -826,7 +843,7 @@ EdgeOctreeQuerySphere::EdgeOctreeQuerySphere
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-EdgeFrustumQueryShape::Calculate(EdgeFrustumQueryShape *this,EdgeFrustumQueryDefinition *param_1)
+EdgeFrustumQueryShape::Calculate(EdgeFrustumQueryShape *this,EdgeFrustumQueryDefinition *definition)
 
 {
   float fVar1;
@@ -899,37 +916,37 @@ EdgeFrustumQueryShape::Calculate(EdgeFrustumQueryShape *this,EdgeFrustumQueryDef
   float fVar68;
   float fVar69;
   
-  if (param_1->nearHalfWidth <= 1e-06) {
+  if (definition->nearHalfWidth <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( definition.nearHalfWidth )",
                        "%s < %s\n\t%g, %g");
   }
-  if (param_1->nearHalfHeight <= 1e-06) {
+  if (definition->nearHalfHeight <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( definition.nearHalfHeight )",
                        "%s < %s\n\t%g, %g");
   }
-  if (param_1->farHalfWidth <= 1e-06) {
+  if (definition->farHalfWidth <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( definition.farHalfWidth )",
                        "%s < %s\n\t%g, %g");
   }
-  if (param_1->farHalfHeight <= 1e-06) {
+  if (definition->farHalfHeight <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( definition.farHalfHeight )",
                        "%s < %s\n\t%g, %g");
   }
-  if (param_1->nearDist < 0.0) {
+  if (definition->nearDist < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( definition.nearDist )","%s <= %s\n\t%g, %g"
                       );
   }
-  if (param_1->farDist <= param_1->nearDist) {
+  if (definition->farDist <= definition->nearDist) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x16a,
                        ASSERT_TYPE_ASSERT,"( definition.nearDist ) < ( definition.farDist )",
@@ -938,7 +955,7 @@ EdgeFrustumQueryShape::Calculate(EdgeFrustumQueryShape *this,EdgeFrustumQueryDef
   Sys_ProfBeginNamedEvent(0xff008008,"EdgeOctreeQueryFrustum::Shape::Calculate");
   auVar17 = ___xmm_0000000000000000000000003f800000;
   *(undefined1 (*) [16])(this->m_forward).v.m128_f32 = ___xmm_0000000000000000000000003f800000;
-  fVar65 = param_1->nearDist;
+  fVar65 = definition->nearDist;
   fVar54 = auVar17._0_4_;
   fVar55 = auVar17._4_4_;
   fVar56 = auVar17._8_4_;
@@ -947,20 +964,20 @@ EdgeFrustumQueryShape::Calculate(EdgeFrustumQueryShape *this,EdgeFrustumQueryDef
   (this->m_nearOrigin).v.m128_f32[1] = fVar55 * fVar65;
   (this->m_nearOrigin).v.m128_f32[2] = fVar56 * fVar65;
   (this->m_nearOrigin).v.m128_f32[3] = fVar58 * fVar65;
-  fVar65 = param_1->farDist;
+  fVar65 = definition->farDist;
   (this->m_farOrigin).v.m128_f32[0] = fVar54 * fVar65;
   (this->m_farOrigin).v.m128_f32[1] = fVar55 * fVar65;
   (this->m_farOrigin).v.m128_f32[2] = fVar56 * fVar65;
   (this->m_farOrigin).v.m128_f32[3] = fVar58 * fVar65;
   auVar29 = ___xmm_000000003f8000000000000000000000;
-  fVar65 = param_1->nearHalfWidth;
-  fVar57 = param_1->nearHalfHeight;
-  fVar1 = param_1->farHalfWidth;
-  fVar2 = param_1->farHalfHeight;
+  fVar65 = definition->nearHalfWidth;
+  fVar57 = definition->nearHalfHeight;
+  fVar1 = definition->farHalfWidth;
+  fVar2 = definition->farHalfHeight;
   auVar45._0_12_ = ZEXT812(0);
   auVar45._12_4_ = 0;
   auVar24 = vsubps_avx(auVar45,___xmm_000000003f8000000000000000000000);
-  auVar13 = ZEXT416((uint)(param_1->farDist - param_1->nearDist));
+  auVar13 = ZEXT416((uint)(definition->farDist - definition->nearDist));
   _Var3 = (__m128)vshufps_avx(auVar13,auVar13,0);
   (this->m_nearToFarDist).v = _Var3;
   auVar13 = vshufps_avx(auVar17,auVar17,0xc9);
@@ -1303,7 +1320,7 @@ EdgeFrustumQueryShape::Calculate(EdgeFrustumQueryShape *this,EdgeFrustumQueryDef
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-EdgeFrustumQueryShape::Transform(EdgeFrustumQueryShape *this,tmat43_t<vec3_t> *param_1)
+EdgeFrustumQueryShape::Transform(EdgeFrustumQueryShape *this,tmat43_t<vec3_t> *transform)
 
 {
   __m128 _Var1;
@@ -1339,41 +1356,41 @@ EdgeFrustumQueryShape::Transform(EdgeFrustumQueryShape *this,tmat43_t<vec3_t> *p
   float fVar31;
   undefined1 local_78 [16];
   
-  if (0.002 <= ABS((*(float *)param_1 * *(float *)param_1 +
-                    (param_1->_s_1).row0.v[1] * (param_1->_s_1).row0.v[1] +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row0.v[2]) - 1.0)) {
+  if (0.002 <= ABS((*(float *)transform * *(float *)transform +
+                    (transform->_s_1).row0.v[1] * (transform->_s_1).row0.v[1] +
+                   (transform->_s_1).row0.v[2] * (transform->_s_1).row0.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( transform[0] ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_1->m[1].v[0] * param_1->m[1].v[0] +
-                    (param_1->_s_1).row1.v[1] * (param_1->_s_1).row1.v[1] +
-                   (param_1->_s_1).row1.v[2] * (param_1->_s_1).row1.v[2]) - 1.0)) {
+  if (0.002 <= ABS((transform->m[1].v[0] * transform->m[1].v[0] +
+                    (transform->_s_1).row1.v[1] * (transform->_s_1).row1.v[1] +
+                   (transform->_s_1).row1.v[2] * (transform->_s_1).row1.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x1e3,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( transform[1] ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_1->m[2].v[0] * param_1->m[2].v[0] +
-                    (param_1->_s_1).row2.v[1] * (param_1->_s_1).row2.v[1] +
-                   (param_1->_s_1).row2.v[2] * (param_1->_s_1).row2.v[2]) - 1.0)) {
+  if (0.002 <= ABS((transform->m[2].v[0] * transform->m[2].v[0] +
+                    (transform->_s_1).row2.v[1] * (transform->_s_1).row2.v[1] +
+                   (transform->_s_1).row2.v[2] * (transform->_s_1).row2.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x1e4,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( transform[2] ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.001 <= ABS(*(float *)param_1 * param_1->m[1].v[0] +
-                   (param_1->_s_1).row0.v[1] * (param_1->_s_1).row1.v[1] +
-                   (param_1->_s_1).row0.v[2] * (param_1->_s_1).row1.v[2])) {
+  if (0.001 <= ABS(*(float *)transform * transform->m[1].v[0] +
+                   (transform->_s_1).row0.v[1] * (transform->_s_1).row1.v[1] +
+                   (transform->_s_1).row0.v[2] * (transform->_s_1).row1.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( transform[0], transform[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS(param_1->m[2].v[0] * *(float *)param_1 +
-                   (param_1->_s_1).row2.v[1] * (param_1->_s_1).row0.v[1] +
-                   (param_1->_s_1).row2.v[2] * (param_1->_s_1).row0.v[2])) {
+  if (0.001 <= ABS(transform->m[2].v[0] * *(float *)transform +
+                   (transform->_s_1).row2.v[1] * (transform->_s_1).row0.v[1] +
+                   (transform->_s_1).row2.v[2] * (transform->_s_1).row0.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( transform[0], transform[2] ) )",
@@ -1381,25 +1398,25 @@ EdgeFrustumQueryShape::Transform(EdgeFrustumQueryShape *this,tmat43_t<vec3_t> *p
   }
   Sys_ProfBeginNamedEvent(0xff008008,"EdgeOctreeQueryFrustum::Shape::Transform");
   auVar14._4_8_ = local_78._4_8_;
-  auVar14._0_4_ = *(undefined4 *)param_1;
+  auVar14._0_4_ = *(undefined4 *)transform;
   auVar14._12_4_ = 0;
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(param_1->_s_1).row0.v[1]),0x10);
-  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(param_1->_s_1).row0.v[2]),0x20);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(transform->_s_1).row0.v[1]),0x10);
+  auVar14 = vinsertps_avx(auVar14,ZEXT416((uint)(transform->_s_1).row0.v[2]),0x20);
   auVar19._4_8_ = auVar14._4_8_;
-  auVar19._0_4_ = param_1->m[1].v[0];
+  auVar19._0_4_ = transform->m[1].v[0];
   auVar19._12_4_ = 0;
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)(param_1->_s_1).row1.v[1]),0x10);
-  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)(param_1->_s_1).row1.v[2]),0x20);
+  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)(transform->_s_1).row1.v[1]),0x10);
+  auVar19 = vinsertps_avx(auVar19,ZEXT416((uint)(transform->_s_1).row1.v[2]),0x20);
   auVar24._4_8_ = auVar19._4_8_;
-  auVar24._0_4_ = param_1->m[2].v[0];
+  auVar24._0_4_ = transform->m[2].v[0];
   auVar24._12_4_ = 0;
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(param_1->_s_1).row2.v[1]),0x10);
-  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(param_1->_s_1).row2.v[2]),0x20);
+  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(transform->_s_1).row2.v[1]),0x10);
+  auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)(transform->_s_1).row2.v[2]),0x20);
   auVar10._4_8_ = auVar24._4_8_;
-  auVar10._0_4_ = param_1->m[3].v[0];
+  auVar10._0_4_ = transform->m[3].v[0];
   auVar10._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_1->_s_1).row3.v[1]),0x10);
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_1->_s_1).row3.v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(transform->_s_1).row3.v[1]),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(transform->_s_1).row3.v[2]),0x20);
   fVar28 = (float)(auVar10._0_4_ ^ (auVar10._0_4_ ^ g_one.v._0_4_) & g_keepW.v._0_4_);
   fVar29 = (float)(auVar10._4_4_ ^ (auVar10._4_4_ ^ g_one.v._4_4_) & g_keepW.v._4_4_);
   fVar30 = (float)(auVar10._8_4_ ^ (auVar10._8_4_ ^ g_one.v._8_4_) & g_keepW.v._8_4_);
@@ -1585,7 +1602,7 @@ EdgeFrustumQueryShape::Transform(EdgeFrustumQueryShape *this,tmat43_t<vec3_t> *p
 
 EdgeOctreeQueryFrustum * __thiscall
 EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
-          (EdgeOctreeQueryFrustum *this,EdgeFrustumQueryShape *param_1)
+          (EdgeOctreeQueryFrustum *this,EdgeFrustumQueryShape *shape)
 
 {
   __m128 _Var1;
@@ -1601,7 +1618,7 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
   this->m_centerBias = 1.0;
   this->m_invCenterBias = 1.0;
   this->m_invAxisBias = 1.0;
-  Initialize(this,param_1);
+  Initialize(this,shape);
   return this;
 }
 
@@ -1613,8 +1630,8 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
 
 EdgeOctreeQueryFrustum * __thiscall
 EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
-          (EdgeOctreeQueryFrustum *this,vec3_t *param_1,tmat33_t<vec3_t> *param_2,float param_3,
-          float param_4,float param_5,float param_6)
+          (EdgeOctreeQueryFrustum *this,vec3_t *origin,tmat33_t<vec3_t> *axis,
+          float horizHalfAngleRad,float vertHalfAngleRad,float nearDist,float farDist)
 
 {
   undefined1 auVar1 [16];
@@ -1626,8 +1643,10 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
   bool bVar7;
   bool bVar8;
   bool bVar9;
-  float4 *pfVar10;
-  __m128 *p_Var11;
+  float4 *angle;
+  __m128 *sin;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
@@ -1647,25 +1666,23 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
   undefined1 auVar30 [16];
+  undefined1 in_register_000012c4 [60];
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
-  undefined1 in_register_000012c4 [60];
-  undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
+  float fVar33;
+  float fVar34;
   float fVar35;
   float fVar36;
-  float fVar37;
-  float fVar38;
+  undefined1 auVar37 [16];
+  undefined1 auVar38 [64];
   undefined1 auVar39 [16];
   undefined1 auVar40 [64];
-  undefined1 auVar41 [16];
+  undefined1 auVar41 [64];
   undefined1 auVar42 [64];
-  undefined1 auVar43 [64];
-  undefined1 auVar44 [64];
-  undefined1 auVar45 [16];
+  undefined1 auVar43 [16];
+  undefined1 auVar45 [64];
+  undefined1 auVar46 [16];
   undefined1 auVar47 [64];
-  undefined1 auVar48 [16];
-  undefined1 auVar49 [64];
   undefined1 auStackY_298 [32];
   __m128 local_238;
   __m128 local_228;
@@ -1697,313 +1714,314 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
   undefined8 local_108;
   __m128 local_f8;
   ulonglong local_e0;
-  undefined1 auVar46 [64];
+  undefined1 auVar44 [64];
   
-  auVar43._4_60_ = in_register_000012c4;
-  auVar43._0_4_ = param_3;
+  auVar41._4_60_ = in_register_000012c4;
+  auVar41._0_4_ = horizHalfAngleRad;
   local_108 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_298;
-  auVar43 = ZEXT1664(auVar43._0_16_);
-  auVar45._0_12_ = ZEXT812(0);
-  auVar45._12_4_ = 0;
-  auVar46 = ZEXT1664(auVar45);
-  this->_padding_ = auVar45._0_8_;
-  this->_padding_ = auVar45._8_8_;
+  auVar41 = ZEXT1664(auVar41._0_16_);
+  auVar43._0_12_ = ZEXT812(0);
+  auVar43._12_4_ = 0;
+  auVar44 = ZEXT1664(auVar43);
+  this->_padding_ = auVar43._0_8_;
+  this->_padding_ = auVar43._8_8_;
   this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = 0;
-  *(undefined1 (*) [16])(this->m_userAxis).v.m128_f32 = auVar45;
+  *(undefined1 (*) [16])(this->m_userAxis).v.m128_f32 = auVar43;
   this->m_centerBias = 1.0;
   this->m_invCenterBias = 1.0;
   this->m_invAxisBias = 1.0;
-  pfVar10 = (float4 *)0xff008008;
+  angle = (float4 *)0xff008008;
   Sys_ProfBeginNamedEvent(0xff008008,"EdgeOctreeQueryFrustum Full Constructor");
-  if (0.002 <= ABS((*(float *)param_2 * *(float *)param_2 +
-                    (param_2->_s_1).row0.v[1] * (param_2->_s_1).row0.v[1] +
-                   (param_2->_s_1).row0.v[2] * (param_2->_s_1).row0.v[2]) - 1.0)) {
+  if (0.002 <= ABS((*(float *)axis * *(float *)axis +
+                    (axis->_s_1).row0.v[1] * (axis->_s_1).row0.v[1] +
+                   (axis->_s_1).row0.v[2] * (axis->_s_1).row0.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x220,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[0] ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_2->m[1].v[0] * param_2->m[1].v[0] +
-                    (param_2->_s_1).row1.v[1] * (param_2->_s_1).row1.v[1] +
-                   (param_2->_s_1).row1.v[2] * (param_2->_s_1).row1.v[2]) - 1.0)) {
+  if (0.002 <= ABS((axis->m[1].v[0] * axis->m[1].v[0] +
+                    (axis->_s_1).row1.v[1] * (axis->_s_1).row1.v[1] +
+                   (axis->_s_1).row1.v[2] * (axis->_s_1).row1.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[1] ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_2->m[2].v[0] * param_2->m[2].v[0] +
-                    (param_2->_s_1).row2.v[1] * (param_2->_s_1).row2.v[1] +
-                   (param_2->_s_1).row2.v[2] * (param_2->_s_1).row2.v[2]) - 1.0)) {
+  if (0.002 <= ABS((axis->m[2].v[0] * axis->m[2].v[0] +
+                    (axis->_s_1).row2.v[1] * (axis->_s_1).row2.v[1] +
+                   (axis->_s_1).row2.v[2] * (axis->_s_1).row2.v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis[2] ) )","(%g, %g, %g) len %g");
   }
-  if (0.001 <= ABS(param_2->m[1].v[0] * *(float *)param_2 +
-                   (param_2->_s_1).row1.v[1] * (param_2->_s_1).row0.v[1] +
-                   (param_2->_s_1).row1.v[2] * (param_2->_s_1).row0.v[2])) {
+  if (0.001 <= ABS(axis->m[1].v[0] * *(float *)axis +
+                   (axis->_s_1).row1.v[1] * (axis->_s_1).row0.v[1] +
+                   (axis->_s_1).row1.v[2] * (axis->_s_1).row0.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x223,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[1] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS(param_2->m[2].v[0] * *(float *)param_2 +
-                   (param_2->_s_1).row2.v[1] * (param_2->_s_1).row0.v[1] +
-                   (param_2->_s_1).row2.v[2] * (param_2->_s_1).row0.v[2])) {
+  if (0.001 <= ABS(axis->m[2].v[0] * *(float *)axis +
+                   (axis->_s_1).row2.v[1] * (axis->_s_1).row0.v[1] +
+                   (axis->_s_1).row2.v[2] * (axis->_s_1).row0.v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x224,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( axis[0], axis[2] ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (auVar43._0_4_ <= 0.0) {
+  if (auVar41._0_4_ <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x225,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( horizHalfAngleRad )","%s < %s\n\t%g, %g");
   }
-  if (param_4 <= 0.0) {
+  if (vertHalfAngleRad <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x226,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( vertHalfAngleRad )","%s < %s\n\t%g, %g");
   }
-  if (param_5 <= 0.0) {
+  if (nearDist <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x227,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) < ( nearDist )","%s < %s\n\t%g, %g");
   }
-  if (param_6 <= param_5) {
+  if (farDist <= nearDist) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x228,
                        ASSERT_TYPE_ASSERT,"( nearDist ) < ( farDist )","%s < %s\n\t%g, %g");
   }
-  auVar48._4_8_ = local_f8._4_8_;
-  auVar48._0_4_ = param_1->v[0];
-  auVar48._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar48,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar1 = vinsertps_avx(auVar45,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar49 = ZEXT1664(auVar1);
-  auVar33._4_8_ = auVar1._4_8_;
-  auVar33._0_4_ = *(undefined4 *)param_2;
-  auVar33._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar33,ZEXT416((uint)(param_2->_s_1).row0.v[1]),0x10);
-  _local_118 = vinsertps_avx(auVar45,ZEXT416((uint)(param_2->_s_1).row0.v[2]),0x20);
-  auVar41._4_8_ = local_118._4_8_;
-  auVar41._0_4_ = param_2->m[1].v[0];
-  auVar41._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar41,ZEXT416((uint)(param_2->_s_1).row1.v[1]),0x10);
-  auVar45 = vinsertps_avx(auVar45,ZEXT416((uint)(param_2->_s_1).row1.v[2]),0x20);
-  auVar42 = ZEXT1664(auVar45);
-  auVar13 = vsubps_avx(auVar46._0_16_,auVar45);
-  auVar47 = ZEXT1664(auVar13);
-  auVar39._4_8_ = auVar45._4_8_;
-  auVar39._0_4_ = param_2->m[2].v[0];
+  auVar46._4_8_ = local_f8._4_8_;
+  auVar46._0_4_ = origin->v[0];
+  auVar46._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar46,ZEXT416((uint)origin->v[1]),0x10);
+  auVar1 = vinsertps_avx(auVar43,ZEXT416((uint)origin->v[2]),0x20);
+  auVar47 = ZEXT1664(auVar1);
+  auVar31._4_8_ = auVar1._4_8_;
+  auVar31._0_4_ = *(undefined4 *)axis;
+  auVar31._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar31,ZEXT416((uint)(axis->_s_1).row0.v[1]),0x10);
+  _local_118 = vinsertps_avx(auVar43,ZEXT416((uint)(axis->_s_1).row0.v[2]),0x20);
+  auVar39._4_8_ = local_118._4_8_;
+  auVar39._0_4_ = axis->m[1].v[0];
   auVar39._12_4_ = 0;
-  auVar45 = vinsertps_avx(auVar39,ZEXT416((uint)(param_2->_s_1).row2.v[1]),0x10);
-  local_f8 = (__m128)vinsertps_avx(auVar45,ZEXT416((uint)(param_2->_s_1).row2.v[2]),0x20);
-  auVar46 = ZEXT1664((undefined1  [16])local_f8);
-  auVar45 = vsubps_avx(ZEXT816(0),(undefined1  [16])local_f8);
-  auVar40 = ZEXT1664(auVar45);
-  vshufps_avx(auVar43._0_16_,auVar43._0_16_,0);
-  vshufps_avx(ZEXT416((uint)param_4),ZEXT416((uint)param_4),0);
-  auVar45 = vshufps_avx(ZEXT416((uint)param_5),ZEXT416((uint)param_5),0);
-  auVar43 = ZEXT1664(auVar45);
-  auVar13 = vshufps_avx(ZEXT416((uint)param_6),ZEXT416((uint)param_6),0);
-  auVar44 = ZEXT1664(auVar13);
-  fVar35 = local_118._0_4_;
-  fVar36 = local_118._4_4_;
-  fVar37 = local_118._8_4_;
-  fVar38 = local_118._12_4_;
-  auVar25._0_4_ = fVar35 * (fVar35 * auVar45._0_4_ + auVar1._0_4_);
-  auVar25._4_4_ = fVar36 * (fVar36 * auVar45._4_4_ + auVar1._4_4_);
-  auVar25._8_4_ = fVar37 * (fVar37 * auVar45._8_4_ + auVar1._8_4_);
-  auVar25._12_4_ = fVar38 * (fVar38 * auVar45._12_4_ + auVar1._12_4_);
-  auVar45 = vinsertps_avx(auVar25,auVar25,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vshufps_avx(_local_118,auVar45,0xfa);
-  local_228 = (__m128)vshufps_avx(_local_118,auVar45,0x84);
-  auVar12 = vsubps_avx(ZEXT816(0),_local_118);
-  auVar26._0_4_ = auVar12._0_4_ * (fVar35 * auVar13._0_4_ + auVar1._0_4_);
-  auVar26._4_4_ = auVar12._4_4_ * (fVar36 * auVar13._4_4_ + auVar1._4_4_);
-  auVar26._8_4_ = auVar12._8_4_ * (fVar37 * auVar13._8_4_ + auVar1._8_4_);
-  auVar26._12_4_ = auVar12._12_4_ * (fVar38 * auVar13._12_4_ + auVar1._12_4_);
-  auVar45 = vinsertps_avx(auVar26,auVar26,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vshufps_avx(auVar12,auVar45,0xfa);
-  local_218 = (__m128)vshufps_avx(auVar12,auVar45,0x84);
-  fVar35 = local_f8.m128_f32[0];
-  auVar18._0_4_ = fVar35 * fVar35;
-  fVar36 = local_f8.m128_f32[1];
-  auVar18._4_4_ = fVar36 * fVar36;
-  fVar37 = local_f8.m128_f32[2];
-  auVar18._8_4_ = fVar37 * fVar37;
-  fVar38 = local_f8.m128_f32[3];
-  auVar18._12_4_ = fVar38 * fVar38;
-  auVar45 = vinsertps_avx(auVar18,auVar18,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vrsqrtps_avx(auVar45);
-  fVar35 = auVar45._0_4_ * fVar35;
-  fVar36 = auVar45._4_4_ * fVar36;
-  fVar37 = auVar45._8_4_ * fVar37;
-  fVar38 = auVar45._12_4_ * fVar38;
-  Float4SinCos(pfVar10,(float4 *)&local_f8,(float4 *)&local_238);
-  auVar19._0_4_ = fVar35 * local_f8.m128_f32[0];
-  auVar19._4_4_ = fVar36 * local_f8.m128_f32[1];
-  auVar19._8_4_ = fVar37 * local_f8.m128_f32[2];
-  auVar19._12_4_ = fVar38 * local_f8.m128_f32[3];
+  auVar43 = vinsertps_avx(auVar39,ZEXT416((uint)(axis->_s_1).row1.v[1]),0x10);
+  auVar43 = vinsertps_avx(auVar43,ZEXT416((uint)(axis->_s_1).row1.v[2]),0x20);
+  auVar40 = ZEXT1664(auVar43);
+  auVar11 = vsubps_avx(auVar44._0_16_,auVar43);
+  auVar45 = ZEXT1664(auVar11);
+  auVar37._4_8_ = auVar43._4_8_;
+  auVar37._0_4_ = axis->m[2].v[0];
+  auVar37._12_4_ = 0;
+  auVar43 = vinsertps_avx(auVar37,ZEXT416((uint)(axis->_s_1).row2.v[1]),0x10);
+  local_f8 = (__m128)vinsertps_avx(auVar43,ZEXT416((uint)(axis->_s_1).row2.v[2]),0x20);
+  auVar44 = ZEXT1664((undefined1  [16])local_f8);
+  auVar43 = vsubps_avx(ZEXT816(0),(undefined1  [16])local_f8);
+  auVar38 = ZEXT1664(auVar43);
+  vshufps_avx(auVar41._0_16_,auVar41._0_16_,0);
+  vshufps_avx(ZEXT416((uint)vertHalfAngleRad),ZEXT416((uint)vertHalfAngleRad),0);
+  auVar43 = vshufps_avx(ZEXT416((uint)nearDist),ZEXT416((uint)nearDist),0);
+  auVar41 = ZEXT1664(auVar43);
+  auVar11 = vshufps_avx(ZEXT416((uint)farDist),ZEXT416((uint)farDist),0);
+  auVar42 = ZEXT1664(auVar11);
+  fVar33 = local_118._0_4_;
+  fVar34 = local_118._4_4_;
+  fVar35 = local_118._8_4_;
+  fVar36 = local_118._12_4_;
+  auVar23._0_4_ = fVar33 * (fVar33 * auVar43._0_4_ + auVar1._0_4_);
+  auVar23._4_4_ = fVar34 * (fVar34 * auVar43._4_4_ + auVar1._4_4_);
+  auVar23._8_4_ = fVar35 * (fVar35 * auVar43._8_4_ + auVar1._8_4_);
+  auVar23._12_4_ = fVar36 * (fVar36 * auVar43._12_4_ + auVar1._12_4_);
+  auVar43 = vinsertps_avx(auVar23,auVar23,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vshufps_avx(_local_118,auVar43,0xfa);
+  local_228 = (__m128)vshufps_avx(_local_118,auVar43,0x84);
+  auVar10 = vsubps_avx(ZEXT816(0),_local_118);
+  auVar24._0_4_ = auVar10._0_4_ * (fVar33 * auVar11._0_4_ + auVar1._0_4_);
+  auVar24._4_4_ = auVar10._4_4_ * (fVar34 * auVar11._4_4_ + auVar1._4_4_);
+  auVar24._8_4_ = auVar10._8_4_ * (fVar35 * auVar11._8_4_ + auVar1._8_4_);
+  auVar24._12_4_ = auVar10._12_4_ * (fVar36 * auVar11._12_4_ + auVar1._12_4_);
+  auVar43 = vinsertps_avx(auVar24,auVar24,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vshufps_avx(auVar10,auVar43,0xfa);
+  local_218 = (__m128)vshufps_avx(auVar10,auVar43,0x84);
+  fVar33 = local_f8.m128_f32[0];
+  auVar16._0_4_ = fVar33 * fVar33;
+  fVar34 = local_f8.m128_f32[1];
+  auVar16._4_4_ = fVar34 * fVar34;
+  fVar35 = local_f8.m128_f32[2];
+  auVar16._8_4_ = fVar35 * fVar35;
+  fVar36 = local_f8.m128_f32[3];
+  auVar16._12_4_ = fVar36 * fVar36;
+  auVar43 = vinsertps_avx(auVar16,auVar16,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vrsqrtps_avx(auVar43);
+  fVar33 = auVar43._0_4_ * fVar33;
+  fVar34 = auVar43._4_4_ * fVar34;
+  fVar35 = auVar43._8_4_ * fVar35;
+  fVar36 = auVar43._12_4_ * fVar36;
+  Float4SinCos(angle,(float4 *)&local_f8,(float4 *)&local_238);
+  auVar17._0_4_ = fVar33 * local_f8.m128_f32[0];
+  auVar17._4_4_ = fVar34 * local_f8.m128_f32[1];
+  auVar17._8_4_ = fVar35 * local_f8.m128_f32[2];
+  auVar17._12_4_ = fVar36 * local_f8.m128_f32[3];
   auVar1._4_4_ = local_238.m128_i32[1];
   auVar1._0_4_ = local_238.m128_i32[0];
   auVar1._8_4_ = local_238.m128_i32[2];
   auVar1._12_4_ = local_238.m128_i32[3];
-  auVar45 = vblendps_avx(auVar19,auVar1,8);
-  auVar1 = vshufps_avx(auVar45,auVar45,0xff);
-  auVar13 = vshufps_avx(auVar45,auVar45,0xc9);
-  auVar14 = auVar47._0_16_;
-  auVar12 = vshufps_avx(auVar14,auVar14,0xd2);
-  auVar45 = vshufps_avx(auVar45,auVar45,0xd2);
-  auVar14 = vshufps_avx(auVar14,auVar14,0xc9);
-  auVar20._0_4_ = auVar13._0_4_ * auVar12._0_4_;
-  auVar20._4_4_ = auVar13._4_4_ * auVar12._4_4_;
-  auVar20._8_4_ = auVar13._8_4_ * auVar12._8_4_;
-  auVar20._12_4_ = auVar13._12_4_ * auVar12._12_4_;
-  auVar12._0_4_ = auVar45._0_4_ * auVar14._0_4_;
-  auVar12._4_4_ = auVar45._4_4_ * auVar14._4_4_;
-  auVar12._8_4_ = auVar45._8_4_ * auVar14._8_4_;
-  auVar12._12_4_ = auVar45._12_4_ * auVar14._12_4_;
-  auVar12 = vsubps_avx(auVar20,auVar12);
-  auVar27._0_4_ = auVar12._0_4_ + auVar12._0_4_;
-  auVar27._4_4_ = auVar12._4_4_ + auVar12._4_4_;
-  auVar27._8_4_ = auVar12._8_4_ + auVar12._8_4_;
-  auVar27._12_4_ = auVar12._12_4_ + auVar12._12_4_;
-  auVar12 = vshufps_avx(auVar27,auVar27,0xd2);
-  auVar14 = vshufps_avx(auVar27,auVar27,0xc9);
-  auVar21._0_4_ = auVar13._0_4_ * auVar12._0_4_;
-  auVar21._4_4_ = auVar13._4_4_ * auVar12._4_4_;
-  auVar21._8_4_ = auVar13._8_4_ * auVar12._8_4_;
-  auVar21._12_4_ = auVar13._12_4_ * auVar12._12_4_;
-  auVar13._0_4_ = auVar45._0_4_ * auVar14._0_4_;
-  auVar13._4_4_ = auVar45._4_4_ * auVar14._4_4_;
-  auVar13._8_4_ = auVar45._8_4_ * auVar14._8_4_;
-  auVar13._12_4_ = auVar45._12_4_ * auVar14._12_4_;
-  auVar45 = vsubps_avx(auVar21,auVar13);
-  auVar32._0_4_ = auVar1._0_4_ * auVar27._0_4_ + auVar47._0_4_ + auVar45._0_4_;
-  auVar32._4_4_ = auVar1._4_4_ * auVar27._4_4_ + auVar47._4_4_ + auVar45._4_4_;
-  auVar32._8_4_ = auVar1._8_4_ * auVar27._8_4_ + auVar47._8_4_ + auVar45._8_4_;
-  auVar32._12_4_ = auVar1._12_4_ * auVar27._12_4_ + auVar47._12_4_ + auVar45._12_4_;
-  auVar14._0_4_ = auVar49._0_4_ * auVar32._0_4_;
-  auVar14._4_4_ = auVar49._4_4_ * auVar32._4_4_;
-  auVar14._8_4_ = auVar49._8_4_ * auVar32._8_4_;
-  auVar14._12_4_ = auVar49._12_4_ * auVar32._12_4_;
-  auVar45 = vinsertps_avx(auVar14,auVar14,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vshufps_avx(auVar32,auVar45,0xfa);
-  local_208 = (__m128)vshufps_avx(auVar32,auVar45,0x84);
-  fVar35 = auVar40._0_4_;
-  auVar28._0_4_ = fVar35 * fVar35;
-  fVar36 = auVar40._4_4_;
-  auVar28._4_4_ = fVar36 * fVar36;
-  fVar37 = auVar40._8_4_;
-  auVar28._8_4_ = fVar37 * fVar37;
-  fVar38 = auVar40._12_4_;
-  auVar28._12_4_ = fVar38 * fVar38;
-  auVar45 = vinsertps_avx(auVar28,auVar28,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vrsqrtps_avx(auVar45);
-  fVar35 = auVar45._0_4_ * fVar35;
-  fVar36 = auVar45._4_4_ * fVar36;
-  fVar37 = auVar45._8_4_ * fVar37;
-  fVar38 = auVar45._12_4_ * fVar38;
-  p_Var11 = &local_238;
-  Float4SinCos(pfVar10,(float4 *)p_Var11,(float4 *)&local_f8);
-  auVar22._0_4_ = fVar35 * local_238.m128_f32[0];
-  auVar22._4_4_ = fVar36 * local_238.m128_f32[1];
-  auVar22._8_4_ = fVar37 * local_238.m128_f32[2];
-  auVar22._12_4_ = fVar38 * local_238.m128_f32[3];
-  local_f8.m128_f32 = (float  [4])vblendps_avx(auVar22,local_f8.m128_f32,8);
-  auVar45 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xff);
+  auVar43 = vblendps_avx(auVar17,auVar1,8);
+  auVar1 = vshufps_avx(auVar43,auVar43,0xff);
+  auVar11 = vshufps_avx(auVar43,auVar43,0xc9);
+  auVar12 = auVar45._0_16_;
+  auVar10 = vshufps_avx(auVar12,auVar12,0xd2);
+  auVar43 = vshufps_avx(auVar43,auVar43,0xd2);
+  auVar12 = vshufps_avx(auVar12,auVar12,0xc9);
+  auVar18._0_4_ = auVar11._0_4_ * auVar10._0_4_;
+  auVar18._4_4_ = auVar11._4_4_ * auVar10._4_4_;
+  auVar18._8_4_ = auVar11._8_4_ * auVar10._8_4_;
+  auVar18._12_4_ = auVar11._12_4_ * auVar10._12_4_;
+  auVar10._0_4_ = auVar43._0_4_ * auVar12._0_4_;
+  auVar10._4_4_ = auVar43._4_4_ * auVar12._4_4_;
+  auVar10._8_4_ = auVar43._8_4_ * auVar12._8_4_;
+  auVar10._12_4_ = auVar43._12_4_ * auVar12._12_4_;
+  auVar10 = vsubps_avx(auVar18,auVar10);
+  auVar25._0_4_ = auVar10._0_4_ + auVar10._0_4_;
+  auVar25._4_4_ = auVar10._4_4_ + auVar10._4_4_;
+  auVar25._8_4_ = auVar10._8_4_ + auVar10._8_4_;
+  auVar25._12_4_ = auVar10._12_4_ + auVar10._12_4_;
+  auVar10 = vshufps_avx(auVar25,auVar25,0xd2);
+  auVar12 = vshufps_avx(auVar25,auVar25,0xc9);
+  auVar19._0_4_ = auVar11._0_4_ * auVar10._0_4_;
+  auVar19._4_4_ = auVar11._4_4_ * auVar10._4_4_;
+  auVar19._8_4_ = auVar11._8_4_ * auVar10._8_4_;
+  auVar19._12_4_ = auVar11._12_4_ * auVar10._12_4_;
+  auVar11._0_4_ = auVar43._0_4_ * auVar12._0_4_;
+  auVar11._4_4_ = auVar43._4_4_ * auVar12._4_4_;
+  auVar11._8_4_ = auVar43._8_4_ * auVar12._8_4_;
+  auVar11._12_4_ = auVar43._12_4_ * auVar12._12_4_;
+  auVar43 = vsubps_avx(auVar19,auVar11);
+  auVar30._0_4_ = auVar1._0_4_ * auVar25._0_4_ + auVar45._0_4_ + auVar43._0_4_;
+  auVar30._4_4_ = auVar1._4_4_ * auVar25._4_4_ + auVar45._4_4_ + auVar43._4_4_;
+  auVar30._8_4_ = auVar1._8_4_ * auVar25._8_4_ + auVar45._8_4_ + auVar43._8_4_;
+  auVar30._12_4_ = auVar1._12_4_ * auVar25._12_4_ + auVar45._12_4_ + auVar43._12_4_;
+  auVar12._0_4_ = auVar47._0_4_ * auVar30._0_4_;
+  auVar12._4_4_ = auVar47._4_4_ * auVar30._4_4_;
+  auVar12._8_4_ = auVar47._8_4_ * auVar30._8_4_;
+  auVar12._12_4_ = auVar47._12_4_ * auVar30._12_4_;
+  auVar43 = vinsertps_avx(auVar12,auVar12,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vshufps_avx(auVar30,auVar43,0xfa);
+  local_208 = (__m128)vshufps_avx(auVar30,auVar43,0x84);
+  fVar33 = auVar38._0_4_;
+  auVar26._0_4_ = fVar33 * fVar33;
+  fVar34 = auVar38._4_4_;
+  auVar26._4_4_ = fVar34 * fVar34;
+  fVar35 = auVar38._8_4_;
+  auVar26._8_4_ = fVar35 * fVar35;
+  fVar36 = auVar38._12_4_;
+  auVar26._12_4_ = fVar36 * fVar36;
+  auVar43 = vinsertps_avx(auVar26,auVar26,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vrsqrtps_avx(auVar43);
+  fVar33 = auVar43._0_4_ * fVar33;
+  fVar34 = auVar43._4_4_ * fVar34;
+  fVar35 = auVar43._8_4_ * fVar35;
+  fVar36 = auVar43._12_4_ * fVar36;
+  sin = &local_238;
+  Float4SinCos(angle,(float4 *)sin,(float4 *)&local_f8);
+  auVar20._0_4_ = fVar33 * local_238.m128_f32[0];
+  auVar20._4_4_ = fVar34 * local_238.m128_f32[1];
+  auVar20._8_4_ = fVar35 * local_238.m128_f32[2];
+  auVar20._12_4_ = fVar36 * local_238.m128_f32[3];
+  local_f8.m128_f32 = (float  [4])vblendps_avx(auVar20,local_f8.m128_f32,8);
+  auVar43 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xff);
   auVar1 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xc9);
-  auVar14 = auVar42._0_16_;
-  auVar13 = vshufps_avx(auVar14,auVar14,0xd2);
-  auVar12 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xd2);
-  auVar14 = vshufps_avx(auVar14,auVar14,0xc9);
-  auVar23._0_4_ = auVar1._0_4_ * auVar13._0_4_;
-  auVar23._4_4_ = auVar1._4_4_ * auVar13._4_4_;
-  auVar23._8_4_ = auVar1._8_4_ * auVar13._8_4_;
-  auVar23._12_4_ = auVar1._12_4_ * auVar13._12_4_;
-  auVar15._0_4_ = auVar12._0_4_ * auVar14._0_4_;
-  auVar15._4_4_ = auVar12._4_4_ * auVar14._4_4_;
-  auVar15._8_4_ = auVar12._8_4_ * auVar14._8_4_;
-  auVar15._12_4_ = auVar12._12_4_ * auVar14._12_4_;
-  auVar13 = vsubps_avx(auVar23,auVar15);
-  auVar29._0_4_ = auVar13._0_4_ + auVar13._0_4_;
-  auVar29._4_4_ = auVar13._4_4_ + auVar13._4_4_;
-  auVar29._8_4_ = auVar13._8_4_ + auVar13._8_4_;
-  auVar29._12_4_ = auVar13._12_4_ + auVar13._12_4_;
-  auVar13 = vshufps_avx(auVar29,auVar29,0xd2);
-  auVar14 = vshufps_avx(auVar29,auVar29,0xc9);
-  auVar24._0_4_ = auVar1._0_4_ * auVar13._0_4_;
-  auVar24._4_4_ = auVar1._4_4_ * auVar13._4_4_;
-  auVar24._8_4_ = auVar1._8_4_ * auVar13._8_4_;
-  auVar24._12_4_ = auVar1._12_4_ * auVar13._12_4_;
-  auVar16._0_4_ = auVar12._0_4_ * auVar14._0_4_;
-  auVar16._4_4_ = auVar12._4_4_ * auVar14._4_4_;
-  auVar16._8_4_ = auVar12._8_4_ * auVar14._8_4_;
-  auVar16._12_4_ = auVar12._12_4_ * auVar14._12_4_;
-  auVar1 = vsubps_avx(auVar24,auVar16);
-  auVar34._0_4_ = auVar45._0_4_ * auVar29._0_4_ + auVar42._0_4_ + auVar1._0_4_;
-  auVar34._4_4_ = auVar45._4_4_ * auVar29._4_4_ + auVar42._4_4_ + auVar1._4_4_;
-  auVar34._8_4_ = auVar45._8_4_ * auVar29._8_4_ + auVar42._8_4_ + auVar1._8_4_;
-  auVar34._12_4_ = auVar45._12_4_ * auVar29._12_4_ + auVar42._12_4_ + auVar1._12_4_;
-  auVar30._0_4_ = auVar49._0_4_ * auVar34._0_4_;
-  auVar30._4_4_ = auVar49._4_4_ * auVar34._4_4_;
-  auVar30._8_4_ = auVar49._8_4_ * auVar34._8_4_;
-  auVar30._12_4_ = auVar49._12_4_ * auVar34._12_4_;
-  auVar45 = vinsertps_avx(auVar30,auVar30,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vshufps_avx(auVar34,auVar45,0xfa);
-  local_1f8 = (__m128)vshufps_avx(auVar34,auVar45,0x84);
-  local_1e8 = auVar46._0_16_;
-  Float4QuatRotationAxis(pfVar10,(float4 *)p_Var11,(float4 *)&local_f8);
-  Float4QuatTransform(pfVar10,(float4 *)p_Var11,(float4 *)&local_1e8);
-  auVar31._0_4_ = auVar49._0_4_ * local_1e8.m128_f32[0];
-  auVar31._4_4_ = auVar49._4_4_ * local_1e8.m128_f32[1];
-  auVar31._8_4_ = auVar49._8_4_ * local_1e8.m128_f32[2];
-  auVar31._12_4_ = auVar49._12_4_ * local_1e8.m128_f32[3];
-  auVar45 = vinsertps_avx(auVar31,auVar31,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vshufps_avx((undefined1  [16])local_1e8,auVar45,0xfa);
-  local_1e8.m128_f32 = (float  [4])vshufps_avx(local_1e8.m128_f32,auVar45,0x84);
-  local_1d8 = auVar40._0_16_;
-  Float4QuatRotationAxis(pfVar10,(float4 *)p_Var11,(float4 *)&local_f8);
-  Float4QuatTransform(pfVar10,(float4 *)p_Var11,(float4 *)&local_1d8);
-  local_138 = auVar49._0_4_;
-  auVar17._0_4_ = local_138 * local_1d8.m128_f32[0];
-  fStack_134 = auVar49._4_4_;
-  auVar17._4_4_ = fStack_134 * local_1d8.m128_f32[1];
-  fStack_130 = auVar49._8_4_;
-  auVar17._8_4_ = fStack_130 * local_1d8.m128_f32[2];
-  fStack_12c = auVar49._12_4_;
-  auVar17._12_4_ = fStack_12c * local_1d8.m128_f32[3];
-  auVar45 = vinsertps_avx(auVar17,auVar17,8);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vhaddps_avx(auVar45,auVar45);
-  auVar45 = vshufps_avx((undefined1  [16])local_1d8,auVar45,0xfa);
-  local_1d8.m128_f32 = (float  [4])vshufps_avx(local_1d8.m128_f32,auVar45,0x84);
-  local_148 = local_138 + auVar43._0_4_ * (float)local_118._0_4_;
-  fStack_144 = fStack_134 + auVar43._4_4_ * (float)local_118._4_4_;
-  fStack_140 = fStack_130 + auVar43._8_4_ * fStack_110;
-  fStack_13c = fStack_12c + auVar43._12_4_ * fStack_10c;
-  local_138 = local_138 + auVar44._0_4_ * (float)local_118._0_4_;
-  fStack_134 = fStack_134 + auVar44._4_4_ * (float)local_118._4_4_;
-  fStack_130 = fStack_130 + auVar44._8_4_ * fStack_110;
-  fStack_12c = fStack_12c + auVar44._12_4_ * fStack_10c;
-  local_128 = vshufps_avx(ZEXT416((uint)(param_5 - param_6)),ZEXT416((uint)(param_5 - param_6)),0);
+  auVar12 = auVar40._0_16_;
+  auVar11 = vshufps_avx(auVar12,auVar12,0xd2);
+  auVar10 = vshufps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xd2);
+  auVar12 = vshufps_avx(auVar12,auVar12,0xc9);
+  auVar21._0_4_ = auVar1._0_4_ * auVar11._0_4_;
+  auVar21._4_4_ = auVar1._4_4_ * auVar11._4_4_;
+  auVar21._8_4_ = auVar1._8_4_ * auVar11._8_4_;
+  auVar21._12_4_ = auVar1._12_4_ * auVar11._12_4_;
+  auVar13._0_4_ = auVar10._0_4_ * auVar12._0_4_;
+  auVar13._4_4_ = auVar10._4_4_ * auVar12._4_4_;
+  auVar13._8_4_ = auVar10._8_4_ * auVar12._8_4_;
+  auVar13._12_4_ = auVar10._12_4_ * auVar12._12_4_;
+  auVar11 = vsubps_avx(auVar21,auVar13);
+  auVar27._0_4_ = auVar11._0_4_ + auVar11._0_4_;
+  auVar27._4_4_ = auVar11._4_4_ + auVar11._4_4_;
+  auVar27._8_4_ = auVar11._8_4_ + auVar11._8_4_;
+  auVar27._12_4_ = auVar11._12_4_ + auVar11._12_4_;
+  auVar11 = vshufps_avx(auVar27,auVar27,0xd2);
+  auVar12 = vshufps_avx(auVar27,auVar27,0xc9);
+  auVar22._0_4_ = auVar1._0_4_ * auVar11._0_4_;
+  auVar22._4_4_ = auVar1._4_4_ * auVar11._4_4_;
+  auVar22._8_4_ = auVar1._8_4_ * auVar11._8_4_;
+  auVar22._12_4_ = auVar1._12_4_ * auVar11._12_4_;
+  auVar14._0_4_ = auVar10._0_4_ * auVar12._0_4_;
+  auVar14._4_4_ = auVar10._4_4_ * auVar12._4_4_;
+  auVar14._8_4_ = auVar10._8_4_ * auVar12._8_4_;
+  auVar14._12_4_ = auVar10._12_4_ * auVar12._12_4_;
+  auVar1 = vsubps_avx(auVar22,auVar14);
+  auVar32._0_4_ = auVar43._0_4_ * auVar27._0_4_ + auVar40._0_4_ + auVar1._0_4_;
+  auVar32._4_4_ = auVar43._4_4_ * auVar27._4_4_ + auVar40._4_4_ + auVar1._4_4_;
+  auVar32._8_4_ = auVar43._8_4_ * auVar27._8_4_ + auVar40._8_4_ + auVar1._8_4_;
+  auVar32._12_4_ = auVar43._12_4_ * auVar27._12_4_ + auVar40._12_4_ + auVar1._12_4_;
+  auVar28._0_4_ = auVar47._0_4_ * auVar32._0_4_;
+  auVar28._4_4_ = auVar47._4_4_ * auVar32._4_4_;
+  auVar28._8_4_ = auVar47._8_4_ * auVar32._8_4_;
+  auVar28._12_4_ = auVar47._12_4_ * auVar32._12_4_;
+  auVar43 = vinsertps_avx(auVar28,auVar28,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vshufps_avx(auVar32,auVar43,0xfa);
+  local_1f8 = (__m128)vshufps_avx(auVar32,auVar43,0x84);
+  local_1e8 = auVar44._0_16_;
+  Float4QuatRotationAxis(angle,(float4 *)sin,(float4 *)&local_f8);
+  Float4QuatTransform(angle,(float4 *)sin,(float4 *)&local_1e8);
+  auVar29._0_4_ = auVar47._0_4_ * local_1e8.m128_f32[0];
+  auVar29._4_4_ = auVar47._4_4_ * local_1e8.m128_f32[1];
+  auVar29._8_4_ = auVar47._8_4_ * local_1e8.m128_f32[2];
+  auVar29._12_4_ = auVar47._12_4_ * local_1e8.m128_f32[3];
+  auVar43 = vinsertps_avx(auVar29,auVar29,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vshufps_avx((undefined1  [16])local_1e8,auVar43,0xfa);
+  local_1e8.m128_f32 = (float  [4])vshufps_avx(local_1e8.m128_f32,auVar43,0x84);
+  local_1d8 = auVar38._0_16_;
+  Float4QuatRotationAxis(angle,(float4 *)sin,(float4 *)&local_f8);
+  Float4QuatTransform(angle,(float4 *)sin,(float4 *)&local_1d8);
+  local_138 = auVar47._0_4_;
+  auVar15._0_4_ = local_138 * local_1d8.m128_f32[0];
+  fStack_134 = auVar47._4_4_;
+  auVar15._4_4_ = fStack_134 * local_1d8.m128_f32[1];
+  fStack_130 = auVar47._8_4_;
+  auVar15._8_4_ = fStack_130 * local_1d8.m128_f32[2];
+  fStack_12c = auVar47._12_4_;
+  auVar15._12_4_ = fStack_12c * local_1d8.m128_f32[3];
+  auVar43 = vinsertps_avx(auVar15,auVar15,8);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vhaddps_avx(auVar43,auVar43);
+  auVar43 = vshufps_avx((undefined1  [16])local_1d8,auVar43,0xfa);
+  local_1d8.m128_f32 = (float  [4])vshufps_avx(local_1d8.m128_f32,auVar43,0x84);
+  local_148 = local_138 + auVar41._0_4_ * (float)local_118._0_4_;
+  fStack_144 = fStack_134 + auVar41._4_4_ * (float)local_118._4_4_;
+  fStack_140 = fStack_130 + auVar41._8_4_ * fStack_110;
+  fStack_13c = fStack_12c + auVar41._12_4_ * fStack_10c;
+  local_138 = local_138 + auVar42._0_4_ * (float)local_118._0_4_;
+  fStack_134 = fStack_134 + auVar42._4_4_ * (float)local_118._4_4_;
+  fStack_130 = fStack_130 + auVar42._8_4_ * fStack_110;
+  fStack_12c = fStack_12c + auVar42._12_4_ * fStack_10c;
+  local_128 = vshufps_avx(ZEXT416((uint)(nearDist - farDist)),ZEXT416((uint)(nearDist - farDist)),0)
+  ;
   bVar2 = IntersectThreePlanes
                     ((float4 *)&local_228,(float4 *)&local_1d8,(float4 *)&local_208,&local_1c8);
   bVar3 = IntersectThreePlanes
@@ -2038,8 +2056,9 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
 
 EdgeOctreeQueryFrustum * __thiscall
 EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
-          (EdgeOctreeQueryFrustum *this,vec3_t *param_1,float param_2,float param_3,vec3_t *param_4,
-          float param_5,float param_6,vec3_t *param_7)
+          (EdgeOctreeQueryFrustum *this,vec3_t *nearCenterPoint,float nearHalfWidth,
+          float nearHalfHeight,vec3_t *farCenterPoint,float farHalfWidth,float farHalfHeight,
+          vec3_t *up)
 
 {
   bool bVar1;
@@ -2157,9 +2176,9 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
   undefined1 auVar51 [16];
   
   auVar58._4_60_ = in_register_000012c4;
-  auVar58._0_4_ = param_3;
+  auVar58._0_4_ = nearHalfHeight;
   auVar52._4_60_ = in_register_00001284;
-  auVar52._0_4_ = param_2;
+  auVar52._0_4_ = nearHalfWidth;
   local_118 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_2c8;
   auVar58 = ZEXT1664(auVar58._0_16_);
@@ -2188,35 +2207,35 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x28d,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( nearHalfHeight )","%s < %s\n\t%g, %g");
   }
-  if (param_5 <= 1e-06) {
+  if (farHalfWidth <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( farHalfWidth )","%s < %s\n\t%g, %g");
   }
-  if (param_6 <= 1e-06) {
+  if (farHalfHeight <= 1e-06) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x28f,
                        ASSERT_TYPE_ASSERT,"( 1.0E-6 ) < ( farHalfHeight )","%s < %s\n\t%g, %g");
   }
   auVar69._4_8_ = local_f8._4_8_;
-  auVar69._0_4_ = param_1->v[0];
+  auVar69._0_4_ = nearCenterPoint->v[0];
   auVar69._12_4_ = 0;
-  auVar51 = vinsertps_avx(auVar69,ZEXT416((uint)param_1->v[1]),0x10);
-  local_188 = vinsertps_avx(auVar51,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar51 = vinsertps_avx(auVar69,ZEXT416((uint)nearCenterPoint->v[1]),0x10);
+  local_188 = vinsertps_avx(auVar51,ZEXT416((uint)nearCenterPoint->v[2]),0x20);
   auVar74._4_8_ = local_188._4_8_;
-  auVar74._0_4_ = param_4->v[0];
+  auVar74._0_4_ = farCenterPoint->v[0];
   auVar74._12_4_ = 0;
-  auVar51 = vinsertps_avx(auVar74,ZEXT416((uint)param_4->v[1]),0x10);
-  local_178 = vinsertps_avx(auVar51,ZEXT416((uint)param_4->v[2]),0x20);
+  auVar51 = vinsertps_avx(auVar74,ZEXT416((uint)farCenterPoint->v[1]),0x10);
+  local_178 = vinsertps_avx(auVar51,ZEXT416((uint)farCenterPoint->v[2]),0x20);
   auVar69 = vshufps_avx(auVar64._0_16_,auVar64._0_16_,0);
   _local_108 = vshufps_avx(auVar58._0_16_,auVar58._0_16_,0);
-  auVar74 = vshufps_avx(ZEXT416((uint)param_5),ZEXT416((uint)param_5),0);
-  _local_148 = vshufps_avx(ZEXT416((uint)param_6),ZEXT416((uint)param_6),0);
+  auVar74 = vshufps_avx(ZEXT416((uint)farHalfWidth),ZEXT416((uint)farHalfWidth),0);
+  _local_148 = vshufps_avx(ZEXT416((uint)farHalfHeight),ZEXT416((uint)farHalfHeight),0);
   auVar63._4_8_ = local_178._4_8_;
-  auVar63._0_4_ = param_7->v[0];
+  auVar63._0_4_ = up->v[0];
   auVar63._12_4_ = 0;
-  auVar51 = vinsertps_avx(auVar63,ZEXT416((uint)param_7->v[1]),0x10);
-  auVar63 = vinsertps_avx(auVar51,ZEXT416((uint)param_7->v[2]),0x20);
+  auVar51 = vinsertps_avx(auVar63,ZEXT416((uint)up->v[1]),0x10);
+  auVar63 = vinsertps_avx(auVar51,ZEXT416((uint)up->v[2]),0x20);
   auVar13 = auVar52._0_16_;
   _local_f8 = vsubps_avx(auVar13,auVar63);
   auVar10 = vsubps_avx(local_178,local_188);
@@ -2593,7 +2612,7 @@ EdgeOctreeQueryFrustum::EdgeOctreeQueryFrustum
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-EdgeOctreeQueryFrustum::Initialize(EdgeOctreeQueryFrustum *this,EdgeFrustumQueryShape *param_1)
+EdgeOctreeQueryFrustum::Initialize(EdgeOctreeQueryFrustum *this,EdgeFrustumQueryShape *shape)
 
 {
   __m128 _Var1;
@@ -2622,7 +2641,7 @@ EdgeOctreeQueryFrustum::Initialize(EdgeOctreeQueryFrustum *this,EdgeFrustumQuery
   lVar10 = 2;
   pEVar4 = pEVar9;
   do {
-    pEVar6 = param_1;
+    pEVar6 = shape;
     pEVar5 = pEVar4;
     uVar3 = pEVar6->m_planes[0].v.m128_u64[1];
     pEVar5->m_planes[0].v.m128_u64[0] = pEVar6->m_planes[0].v.m128_u64[0];
@@ -2650,7 +2669,7 @@ EdgeOctreeQueryFrustum::Initialize(EdgeOctreeQueryFrustum *this,EdgeFrustumQuery
     pEVar5->m_corners[1].v.m128_u64[1] = uVar3;
     lVar10 = lVar10 + -1;
     pEVar4 = (EdgeFrustumQueryShape *)(pEVar5->m_corners + 2);
-    param_1 = (EdgeFrustumQueryShape *)(pEVar6->m_corners + 2);
+    shape = (EdgeFrustumQueryShape *)(pEVar6->m_corners + 2);
   } while (lVar10 != 0);
   uVar3 = pEVar6->m_corners[2].v.m128_u64[1];
   auVar14 = ZEXT1664(___xmm_ff7fffffff7fffffff7fffffff7fffff);
@@ -2727,16 +2746,16 @@ EdgeOctreeQueryFrustum::Initialize(EdgeOctreeQueryFrustum *this,EdgeFrustumQuery
 // 141881370  SetDistanceCenterBias  (universal/edge_octree.cpp:806)
 
 void __thiscall
-EdgeOctreeQueryFrustum::SetDistanceCenterBias(EdgeOctreeQueryFrustum *this,float param_1)
+EdgeOctreeQueryFrustum::SetDistanceCenterBias(EdgeOctreeQueryFrustum *this,float centerBias)
 
 {
-  if (param_1 <= 0.001) {
+  if (centerBias <= 0.001) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x327,
                        ASSERT_TYPE_ASSERT,"( 0.001f ) < ( centerBias )","%s < %s\n\t%g, %g");
   }
-  this->m_centerBias = param_1;
-  this->m_invCenterBias = 1.0 / param_1;
+  this->m_centerBias = centerBias;
+  this->m_invCenterBias = 1.0 / centerBias;
   return;
 }
 
@@ -2746,59 +2765,59 @@ EdgeOctreeQueryFrustum::SetDistanceCenterBias(EdgeOctreeQueryFrustum *this,float
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-EdgeOctreeQueryFrustum::SetAxisBias(EdgeOctreeQueryFrustum *this,vec3_t *param_1,float param_2)
+EdgeOctreeQueryFrustum::SetAxisBias(EdgeOctreeQueryFrustum *this,vec3_t *axis,float bias)
 
 {
   __m128 _Var1;
   undefined1 auVar2 [16];
   undefined1 local_48 [12];
   
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                   param_1->v[2] * param_1->v[2]) - 1.0)) {
+  if (0.002 <= ABS((axis->v[0] * axis->v[0] + axis->v[1] * axis->v[1] + axis->v[2] * axis->v[2]) -
+                   1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x32f,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( axis ) )","(%g, %g, %g) len %g");
   }
-  if (param_2 <= 0.001) {
+  if (bias <= 0.001) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x330,
                        ASSERT_TYPE_ASSERT,"( 0.001f ) < ( bias )","%s < %s\n\t%g, %g");
   }
   auVar2._4_8_ = local_48._4_8_;
-  auVar2._0_4_ = param_1->v[0];
+  auVar2._0_4_ = axis->v[0];
   auVar2._12_4_ = 0;
-  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[1]),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)param_1->v[2]),0x20);
+  auVar2 = vinsertps_avx(auVar2,ZEXT416((uint)axis->v[1]),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar2,ZEXT416((uint)axis->v[2]),0x20);
   (this->m_userAxis).v = _Var1;
-  this->m_invAxisBias = 1.0 / param_2;
+  this->m_invAxisBias = 1.0 / bias;
   return;
 }
 
 
 // 1418802A0  Float4Blendxyzw  (universal/edge_octree.cpp:823)
 
-void Float4Blendxyzw(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4Blendxyzw(float4 *v0,float4 *v1,float4 *result)
 
 {
   ulong64 in_XMM0_Qa;
   ulong64 in_XMM0_Qb;
   
-  (param_3->v).m128_u64[0] = in_XMM0_Qa;
-  (param_3->v).m128_u64[1] = in_XMM0_Qb;
+  (result->v).m128_u64[0] = in_XMM0_Qa;
+  (result->v).m128_u64[1] = in_XMM0_Qb;
   return;
 }
 
 
 // 141880110  Float4BlendXYZW  (universal/edge_octree.cpp:829)
 
-void Float4BlendXYZW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendXYZW(float4 *v0,float4 *v1,float4 *result)
 
 {
   ulong64 in_XMM1_Qa;
   ulong64 in_XMM1_Qb;
   
-  (param_3->v).m128_u64[0] = in_XMM1_Qa;
-  (param_3->v).m128_u64[1] = in_XMM1_Qb;
+  (result->v).m128_u64[0] = in_XMM1_Qa;
+  (result->v).m128_u64[1] = in_XMM1_Qb;
   return;
 }
 
@@ -2811,7 +2830,7 @@ void Float4BlendXYZW(float4 *param_1,float4 *param_2,float4 *param_3)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 _func___vectorcall_void_float4_float4_float4_ptr * __cdecl
-EdgeOctreeQueryFrustum::CalcVertexBlendFunc(float4 *param_1)
+EdgeOctreeQueryFrustum::CalcVertexBlendFunc(float4 *r_plane)
 
 {
   ulonglong uVar1;
@@ -2831,10 +2850,10 @@ EdgeOctreeQueryFrustum::CalcVertexBlendFunc(float4 *param_1)
   uVar1 = 0;
   do {
     (**(code **)((longlong)blendFunc + uVar1))(g_negativeOneXYZW.v._0_8_,g_one.v._0_8_,&local_38);
-    auVar3._0_4_ = (param_1->v).m128_f32[0] * local_38;
-    auVar3._4_4_ = (param_1->v).m128_f32[1] * fStack_34;
-    auVar3._8_4_ = (param_1->v).m128_f32[2] * fStack_30;
-    auVar3._12_4_ = (param_1->v).m128_f32[3] * fStack_2c;
+    auVar3._0_4_ = (r_plane->v).m128_f32[0] * local_38;
+    auVar3._4_4_ = (r_plane->v).m128_f32[1] * fStack_34;
+    auVar3._8_4_ = (r_plane->v).m128_f32[2] * fStack_30;
+    auVar3._12_4_ = (r_plane->v).m128_f32[3] * fStack_2c;
     auVar3 = vinsertps_avx(auVar3,auVar3,8);
     auVar3 = vhaddps_avx(auVar3,auVar3);
     auVar3 = vhaddps_avx(auVar3,auVar3);
@@ -2854,7 +2873,7 @@ EdgeOctreeQueryFrustum::CalcVertexBlendFunc(float4 *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Edge_GetEntityTransform(BgHandler *param_1,EdgeId *param_2,vector4 *param_3)
+void __cdecl Edge_GetEntityTransform(BgHandler *handler,EdgeId *edgeId,vector4 *outTransform)
 
 {
   undefined8 uVar1;
@@ -2886,19 +2905,19 @@ void __cdecl Edge_GetEntityTransform(BgHandler *param_1,EdgeId *param_2,vector4 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar2 = EdgeId::GetIsDynamic(param_2);
+  bVar2 = EdgeId::GetIsDynamic(edgeId);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x368,
                        ASSERT_TYPE_SANITY,"( edgeId.GetIsDynamic() )","%s");
   }
-  uVar4 = EdgeId::GetEntityIndex(param_2);
+  uVar4 = EdgeId::GetEntityIndex(edgeId);
   uVar1 = local_58._4_8_;
   if (uVar4 < 0x800) {
-    (**(code **)((longlong)*param_1 + 0x1b8))();
-    (**(code **)((longlong)*param_1 + 8))(param_1,uVar4,&local_48);
+    (**(code **)((longlong)*handler + 0x1b8))();
+    (**(code **)((longlong)*handler + 8))(handler,uVar4,&local_48);
     pfVar7 = (float4 *)(ulonglong)uVar4;
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,pfVar7,&local_38);
+    (**(code **)((longlong)*handler + 0x10))(handler,pfVar7,&local_38);
     auVar11._4_8_ = uVar1;
     auVar11._0_4_ = local_38;
     auVar11._12_4_ = 0;
@@ -2910,20 +2929,20 @@ void __cdecl Edge_GetEntityTransform(BgHandler *param_1,EdgeId *param_2,vector4 
                                           CONCAT44(auVar11._4_4_ * g_degreeToRadian.v._4_4_,
                                                    auVar11._0_4_ * g_degreeToRadian.v._0_4_))));
     uStack_54 = auVar11._4_8_;
-    Float4RadianToQuat((float4 *)param_1,pfVar7);
-    Float4UnitQuatToAxis((vector3 *)param_1,pfVar7);
+    Float4RadianToQuat((float4 *)handler,pfVar7);
+    Float4UnitQuatToAxis((vector3 *)handler,pfVar7);
     local_88 = auVar10._0_8_;
     lStack_80 = auVar10._8_8_;
-    param_3->_padding_ = local_88;
-    param_3->_padding_ = lStack_80;
-    param_3->_padding_ = in_XMM1_Qa;
-    param_3->_padding_ = in_XMM1_Qb;
-    param_3->_padding_ = SUB168(auVar12._0_16_,0);
-    param_3->_padding_ = SUB168(auVar12._0_16_,8);
+    outTransform->_padding_ = local_88;
+    outTransform->_padding_ = lStack_80;
+    outTransform->_padding_ = in_XMM1_Qa;
+    outTransform->_padding_ = in_XMM1_Qb;
+    outTransform->_padding_ = SUB168(auVar12._0_16_,0);
+    outTransform->_padding_ = SUB168(auVar12._0_16_,8);
   }
   else {
     uVar4 = uVar4 - 0x800;
-    cVar3 = (**(code **)((longlong)*param_1 + 0x1b8))();
+    cVar3 = (**(code **)((longlong)*handler + 0x1b8))();
     if (cVar3 == '\0') {
       pvVar5 = ScriptableSv_GetInstanceOrigin(uVar4);
       pfVar7 = (float4 *)(ulonglong)uVar4;
@@ -2933,7 +2952,7 @@ void __cdecl Edge_GetEntityTransform(BgHandler *param_1,EdgeId *param_2,vector4 
       auVar9._12_4_ = 0;
       auVar11 = vinsertps_avx(auVar9,ZEXT416((uint)pvVar6->v[1]),0x10);
       auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)pvVar6->v[2]),0x20);
-      Float4AnglesToAxis(pfVar7,(vector3 *)param_3);
+      Float4AnglesToAxis(pfVar7,(vector3 *)outTransform);
       auVar13._4_8_ = auVar11._4_8_;
       auVar13._0_4_ = pvVar5->v[0];
       auVar13._12_4_ = 0;
@@ -2950,7 +2969,7 @@ void __cdecl Edge_GetEntityTransform(BgHandler *param_1,EdgeId *param_2,vector4 
     auVar11 = vinsertps_avx(auVar8,ZEXT416((uint)pvVar5->v[1]),0x10);
     auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)pvVar5->v[2]),0x20);
     uStack_54 = auVar11._4_8_;
-    Float4AnglesToAxis(pfVar7,(vector3 *)param_3);
+    Float4AnglesToAxis(pfVar7,(vector3 *)outTransform);
   }
   auVar14._4_8_ = uStack_54;
   auVar14._0_4_ = local_48.v[0];
@@ -2958,7 +2977,7 @@ void __cdecl Edge_GetEntityTransform(BgHandler *param_1,EdgeId *param_2,vector4 
   auVar11 = vinsertps_avx(auVar14,ZEXT416((uint)local_48.v[1]),0x10);
   _Var15 = (__m128)vinsertps_avx(auVar11,ZEXT416((uint)local_48.v[2]),0x20);
 LAB_14187fd31:
-  (param_3->w).v = _Var15;
+  (outTransform->w).v = _Var15;
   return;
 }
 
@@ -2969,7 +2988,8 @@ LAB_14187fd31:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Edge_GetDynamicLineSegment(vector4 *param_1,EdgeId *param_2,float4 (*param_3) [2],float4 *param_4)
+Edge_GetDynamicLineSegment
+          (vector4 *entityTransform,EdgeId *edgeId,float4 (*outLineSegment) [2],float4 *outNormal0)
 
 {
   __m128 _Var1;
@@ -2990,24 +3010,24 @@ Edge_GetDynamicLineSegment(vector4 *param_1,EdgeId *param_2,float4 (*param_3) [2
   float fVar16;
   bool bVar17;
   uint uVar18;
-  DiskStaticLineSegment *pDVar19;
-  FlaggedEdgeMetadata *pFVar20;
+  DiskStaticLineSegment *r_edge;
+  FlaggedEdgeMetadata *pFVar19;
+  float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
   undefined1 auStackY_78 [32];
   __m128 local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  bVar17 = EdgeId::GetIsDynamic(param_2);
+  bVar17 = EdgeId::GetIsDynamic(edgeId);
   if (!bVar17) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x399,
                        ASSERT_TYPE_SANITY,"( edgeId.GetIsDynamic() )","%s");
   }
-  uVar18 = EdgeId::GetEdgeIndex(param_2);
+  uVar18 = EdgeId::GetEdgeIndex(edgeId);
   uVar18 = MapEdgeList_GetListIndex(uVar18);
   if (uVar18 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3016,95 +3036,102 @@ Edge_GetDynamicLineSegment(vector4 *param_1,EdgeId *param_2,float4 (*param_3) [2
                        "(MapEdgeList_GetListIndex( edgeId.GetEdgeIndex() ) == TRANSIENT_ZONE_ALWAYSLOADED)"
                        ,"%s");
   }
-  uVar18 = EdgeId::GetEdgeIndex(param_2);
-  pDVar19 = (DiskStaticLineSegment *)MapEdgeList_LookupSegment(uVar18);
-  _Var1 = pDVar19->endPoints[0].v;
+  uVar18 = EdgeId::GetEdgeIndex(edgeId);
+  r_edge = (DiskStaticLineSegment *)MapEdgeList_LookupSegment(uVar18);
+  _Var1 = r_edge->endPoints[0].v;
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
-  fVar21 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar22 = *(float *)&param_1->_padding_;
-  fVar23 = *(float *)((longlong)&param_1->_padding_ + 4);
+  fVar20 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar21 = *(float *)&entityTransform->_padding_;
+  fVar22 = *(float *)((longlong)&entityTransform->_padding_ + 4);
   auVar6 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
-  fVar24 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar9 = *(float *)&param_1->_padding_;
-  fVar10 = *(float *)((longlong)&param_1->_padding_ + 4);
+  fVar23 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar9 = *(float *)&entityTransform->_padding_;
+  fVar10 = *(float *)((longlong)&entityTransform->_padding_ + 4);
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
   auVar8 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
-  fVar11 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar12 = *(float *)&param_1->_padding_;
-  fVar13 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar14 = (param_1->w).v.m128_f32[1];
-  fVar15 = (param_1->w).v.m128_f32[2];
-  fVar16 = (param_1->w).v.m128_f32[3];
-  (*param_3)[0].v.m128_f32[0] =
-       auVar8._0_4_ * (param_1->w).v.m128_f32[0] + auVar6._0_4_ * *(float *)&param_1->_padding_ +
-       auVar7._0_4_ * *(float *)&param_1->_padding_ + auVar5._0_4_ * *(float *)&param_1->_padding_;
-  (*param_3)[0].v.m128_f32[1] =
-       auVar8._4_4_ * fVar14 + auVar6._4_4_ * fVar24 + auVar7._4_4_ * fVar11 + auVar5._4_4_ * fVar21
+  fVar11 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar12 = *(float *)&entityTransform->_padding_;
+  fVar13 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar14 = (entityTransform->w).v.m128_f32[1];
+  fVar15 = (entityTransform->w).v.m128_f32[2];
+  fVar16 = (entityTransform->w).v.m128_f32[3];
+  (*outLineSegment)[0].v.m128_f32[0] =
+       auVar8._0_4_ * (entityTransform->w).v.m128_f32[0] +
+       auVar6._0_4_ * *(float *)&entityTransform->_padding_ +
+       auVar7._0_4_ * *(float *)&entityTransform->_padding_ +
+       auVar5._0_4_ * *(float *)&entityTransform->_padding_;
+  (*outLineSegment)[0].v.m128_f32[1] =
+       auVar8._4_4_ * fVar14 + auVar6._4_4_ * fVar23 + auVar7._4_4_ * fVar11 + auVar5._4_4_ * fVar20
   ;
-  (*param_3)[0].v.m128_f32[2] =
-       auVar8._8_4_ * fVar15 + auVar6._8_4_ * fVar9 + auVar7._8_4_ * fVar12 + auVar5._8_4_ * fVar22;
-  (*param_3)[0].v.m128_f32[3] =
+  (*outLineSegment)[0].v.m128_f32[2] =
+       auVar8._8_4_ * fVar15 + auVar6._8_4_ * fVar9 + auVar7._8_4_ * fVar12 + auVar5._8_4_ * fVar21;
+  (*outLineSegment)[0].v.m128_f32[3] =
        auVar8._12_4_ * fVar16 + auVar6._12_4_ * fVar10 +
-       auVar7._12_4_ * fVar13 + auVar5._12_4_ * fVar23;
-  fVar2.v = pDVar19->endPoints[1].v;
+       auVar7._12_4_ * fVar13 + auVar5._12_4_ * fVar22;
+  fVar2.v = r_edge->endPoints[1].v;
   auVar5 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0);
-  fVar21 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar22 = *(float *)&param_1->_padding_;
-  fVar23 = *(float *)((longlong)&param_1->_padding_ + 4);
+  fVar20 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar21 = *(float *)&entityTransform->_padding_;
+  fVar22 = *(float *)((longlong)&entityTransform->_padding_ + 4);
   auVar6 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0x55);
-  fVar24 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar9 = *(float *)&param_1->_padding_;
-  fVar10 = *(float *)((longlong)&param_1->_padding_ + 4);
+  fVar23 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar9 = *(float *)&entityTransform->_padding_;
+  fVar10 = *(float *)((longlong)&entityTransform->_padding_ + 4);
   auVar7 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0xaa);
   auVar8 = vshufps_avx((undefined1  [16])fVar2.v,(undefined1  [16])fVar2.v,0xff);
-  fVar11 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar12 = *(float *)&param_1->_padding_;
-  fVar13 = *(float *)((longlong)&param_1->_padding_ + 4);
-  fVar14 = (param_1->w).v.m128_f32[1];
-  fVar15 = (param_1->w).v.m128_f32[2];
-  fVar16 = (param_1->w).v.m128_f32[3];
-  (*param_3)[1].v.m128_f32[0] =
-       auVar8._0_4_ * (param_1->w).v.m128_f32[0] + auVar6._0_4_ * *(float *)&param_1->_padding_ +
-       auVar7._0_4_ * *(float *)&param_1->_padding_ + auVar5._0_4_ * *(float *)&param_1->_padding_;
-  (*param_3)[1].v.m128_f32[1] =
-       auVar8._4_4_ * fVar14 + auVar6._4_4_ * fVar24 + auVar7._4_4_ * fVar11 + auVar5._4_4_ * fVar21
+  fVar11 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar12 = *(float *)&entityTransform->_padding_;
+  fVar13 = *(float *)((longlong)&entityTransform->_padding_ + 4);
+  fVar14 = (entityTransform->w).v.m128_f32[1];
+  fVar15 = (entityTransform->w).v.m128_f32[2];
+  fVar16 = (entityTransform->w).v.m128_f32[3];
+  (*outLineSegment)[1].v.m128_f32[0] =
+       auVar8._0_4_ * (entityTransform->w).v.m128_f32[0] +
+       auVar6._0_4_ * *(float *)&entityTransform->_padding_ +
+       auVar7._0_4_ * *(float *)&entityTransform->_padding_ +
+       auVar5._0_4_ * *(float *)&entityTransform->_padding_;
+  (*outLineSegment)[1].v.m128_f32[1] =
+       auVar8._4_4_ * fVar14 + auVar6._4_4_ * fVar23 + auVar7._4_4_ * fVar11 + auVar5._4_4_ * fVar20
   ;
-  (*param_3)[1].v.m128_f32[2] =
-       auVar8._8_4_ * fVar15 + auVar6._8_4_ * fVar9 + auVar7._8_4_ * fVar12 + auVar5._8_4_ * fVar22;
-  (*param_3)[1].v.m128_f32[3] =
+  (*outLineSegment)[1].v.m128_f32[2] =
+       auVar8._8_4_ * fVar15 + auVar6._8_4_ * fVar9 + auVar7._8_4_ * fVar12 + auVar5._8_4_ * fVar21;
+  (*outLineSegment)[1].v.m128_f32[3] =
        auVar8._12_4_ * fVar16 + auVar6._12_4_ * fVar10 +
-       auVar7._12_4_ * fVar13 + auVar5._12_4_ * fVar23;
-  if (param_4 != (float4 *)0x0) {
-    uVar18 = EdgeId::GetEdgeIndex(param_2);
-    pFVar20 = MapEdgeList_LookupMetadata(uVar18);
-    EdgeAdjacentFaceNormalUnpack(pDVar19,pFVar20->packedAdjacentNormal,(float4 *)&local_48);
+       auVar7._12_4_ * fVar13 + auVar5._12_4_ * fVar22;
+  if (outNormal0 != (float4 *)0x0) {
+    uVar18 = EdgeId::GetEdgeIndex(edgeId);
+    pFVar19 = MapEdgeList_LookupMetadata(uVar18);
+    EdgeAdjacentFaceNormalUnpack(r_edge,pFVar19->packedAdjacentNormal,(float4 *)&local_48);
     auVar5 = vshufps_avx((undefined1  [16])local_48,(undefined1  [16])local_48,0);
     auVar6 = vshufps_avx((undefined1  [16])local_48,(undefined1  [16])local_48,0x55);
     auVar7 = vshufps_avx((undefined1  [16])local_48,(undefined1  [16])local_48,0xaa);
-    fVar21 = auVar6._0_4_ * *(float *)&param_1->_padding_ + g_negativeZero.v._0_4_ +
-             auVar7._0_4_ * *(float *)&param_1->_padding_ +
-             auVar5._0_4_ * *(float *)&param_1->_padding_ + g_negativeZero.v._0_4_;
-    fVar22 = auVar6._4_4_ * *(float *)((longlong)&param_1->_padding_ + 4) + g_negativeZero.v._4_4_ +
-             auVar7._4_4_ * *(float *)((longlong)&param_1->_padding_ + 4) +
-             auVar5._4_4_ * *(float *)((longlong)&param_1->_padding_ + 4) + g_negativeZero.v._4_4_;
-    fVar23 = auVar6._8_4_ * *(float *)&param_1->_padding_ + g_negativeZero.v._8_4_ +
-             auVar7._8_4_ * *(float *)&param_1->_padding_ +
-             auVar5._8_4_ * *(float *)&param_1->_padding_ + g_negativeZero.v._8_4_;
-    fVar24 = auVar6._12_4_ * *(float *)((longlong)&param_1->_padding_ + 4) + g_negativeZero.v._12_4_
-             + auVar7._12_4_ * *(float *)((longlong)&param_1->_padding_ + 4) +
-               auVar5._12_4_ * *(float *)((longlong)&param_1->_padding_ + 4) +
-               g_negativeZero.v._12_4_;
-    (param_4->v).m128_f32[0] = fVar21;
-    (param_4->v).m128_f32[1] = fVar22;
-    (param_4->v).m128_f32[2] = fVar23;
-    (param_4->v).m128_f32[3] = fVar24;
+    fVar20 = auVar6._0_4_ * *(float *)&entityTransform->_padding_ + g_negativeZero.v._0_4_ +
+             auVar7._0_4_ * *(float *)&entityTransform->_padding_ +
+             auVar5._0_4_ * *(float *)&entityTransform->_padding_ + g_negativeZero.v._0_4_;
+    fVar21 = auVar6._4_4_ * *(float *)((longlong)&entityTransform->_padding_ + 4) +
+             g_negativeZero.v._4_4_ +
+             auVar7._4_4_ * *(float *)((longlong)&entityTransform->_padding_ + 4) +
+             auVar5._4_4_ * *(float *)((longlong)&entityTransform->_padding_ + 4) +
+             g_negativeZero.v._4_4_;
+    fVar22 = auVar6._8_4_ * *(float *)&entityTransform->_padding_ + g_negativeZero.v._8_4_ +
+             auVar7._8_4_ * *(float *)&entityTransform->_padding_ +
+             auVar5._8_4_ * *(float *)&entityTransform->_padding_ + g_negativeZero.v._8_4_;
+    fVar23 = auVar6._12_4_ * *(float *)((longlong)&entityTransform->_padding_ + 4) +
+             g_negativeZero.v._12_4_ +
+             auVar7._12_4_ * *(float *)((longlong)&entityTransform->_padding_ + 4) +
+             auVar5._12_4_ * *(float *)((longlong)&entityTransform->_padding_ + 4) +
+             g_negativeZero.v._12_4_;
+    (outNormal0->v).m128_f32[0] = fVar20;
+    (outNormal0->v).m128_f32[1] = fVar21;
+    (outNormal0->v).m128_f32[2] = fVar22;
+    (outNormal0->v).m128_f32[3] = fVar23;
     uVar18 = g_keepXYZ.v._4_4_;
     uVar3 = g_keepXYZ.v._8_4_;
     uVar4 = g_keepXYZ.v._12_4_;
-    (param_4->v).m128_u32[0] = (uint)fVar21 & g_keepXYZ.v._0_4_;
-    (param_4->v).m128_u32[1] = (uint)fVar22 & uVar18;
-    (param_4->v).m128_u32[2] = (uint)fVar23 & uVar3;
-    (param_4->v).m128_u32[3] = (uint)fVar24 & uVar4;
+    (outNormal0->v).m128_u32[0] = (uint)fVar20 & g_keepXYZ.v._0_4_;
+    (outNormal0->v).m128_u32[1] = (uint)fVar21 & uVar18;
+    (outNormal0->v).m128_u32[2] = (uint)fVar22 & uVar3;
+    (outNormal0->v).m128_u32[3] = (uint)fVar23 & uVar4;
   }
   return;
 }
@@ -3118,7 +3145,8 @@ Edge_GetDynamicLineSegment(vector4 *param_1,EdgeId *param_2,float4 (*param_3) [2
 
 void __cdecl
 EdgeOctreeQueryShape::Float4CalcNodeExtents
-          (PMROctreeMetadata *param_1,PMROctreeNode *param_2,float4 *param_3,float4 *param_4)
+          (PMROctreeMetadata *r_octree,PMROctreeNode *r_node,float4 *r_outMinExtent,
+          float4 *r_outMaxExtent)
 
 {
   float4 *pfVar1;
@@ -3126,34 +3154,34 @@ EdgeOctreeQueryShape::Float4CalcNodeExtents
   __m128 _Var3;
   undefined1 auVar4 [16];
   
-  auVar2 = vlddqu_avx((undefined1  [16])*param_2);
+  auVar2 = vlddqu_avx((undefined1  [16])*r_node);
   auVar2 = vpunpcklwd_avx(auVar2,(undefined1  [16])0x0);
   auVar2 = vcvtdq2ps_avx(auVar2);
   auVar2 = vinsertps_avx(auVar2,auVar2,8);
-  pfVar1 = param_1->nodeHalfWidth + param_2->depth;
+  pfVar1 = r_octree->nodeHalfWidth + r_node->depth;
   auVar4._0_4_ = (auVar2._0_4_ * g_two.v._0_4_ + g_one.v._0_4_) * (pfVar1->v).m128_f32[0] +
-                 (param_1->minExtent).v.m128_f32[0];
+                 (r_octree->minExtent).v.m128_f32[0];
   auVar4._4_4_ = (auVar2._4_4_ * g_two.v._4_4_ + g_one.v._4_4_) * (pfVar1->v).m128_f32[1] +
-                 (param_1->minExtent).v.m128_f32[1];
+                 (r_octree->minExtent).v.m128_f32[1];
   auVar4._8_4_ = (auVar2._8_4_ * g_two.v._8_4_ + g_one.v._8_4_) * (pfVar1->v).m128_f32[2] +
-                 (param_1->minExtent).v.m128_f32[2];
+                 (r_octree->minExtent).v.m128_f32[2];
   auVar4._12_4_ =
        (auVar2._12_4_ * g_two.v._12_4_ + g_one.v._12_4_) * (pfVar1->v).m128_f32[3] +
-       (param_1->minExtent).v.m128_f32[3];
-  _Var3.m128_f32 = (float  [4])vsubps_avx(auVar4,param_1->nodeHalfWidth[param_2->depth].v);
-  param_3->v = _Var3;
+       (r_octree->minExtent).v.m128_f32[3];
+  _Var3.m128_f32 = (float  [4])vsubps_avx(auVar4,r_octree->nodeHalfWidth[r_node->depth].v);
+  r_outMinExtent->v = _Var3;
   auVar2 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])g_negativeInfinity.v,0xfa);
   _Var3 = (__m128)vshufps_avx((undefined1  [16])_Var3,auVar2,0x84);
-  param_3->v = _Var3;
-  pfVar1 = param_1->nodeHalfWidth + param_2->depth;
+  r_outMinExtent->v = _Var3;
+  pfVar1 = r_octree->nodeHalfWidth + r_node->depth;
   _Var3._0_4_ = auVar4._0_4_ + (pfVar1->v).m128_f32[0];
   _Var3._4_4_ = auVar4._4_4_ + (pfVar1->v).m128_f32[1];
   _Var3._8_4_ = auVar4._8_4_ + (pfVar1->v).m128_f32[2];
   _Var3._12_4_ = auVar4._12_4_ + (pfVar1->v).m128_f32[3];
-  param_4->v = _Var3;
+  r_outMaxExtent->v = _Var3;
   auVar2 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])g_infinity.v,0xfa);
   _Var3.m128_f32 = (float  [4])vshufps_avx(_Var3.m128_f32,auVar2,0x84);
-  param_4->v = _Var3;
+  r_outMaxExtent->v = _Var3;
   return;
 }
 
@@ -3164,8 +3192,8 @@ EdgeOctreeQueryShape::Float4CalcNodeExtents
 
 void __cdecl
 EdgeOctreeQueryShape::Float4ClosestApproachOfTwoLines
-          (float4 *param_1,float4 *param_2,float4 *param_3,float4 *param_4,float4 *param_5,
-          float4 *param_6)
+          (float4 *r_linePointA,float4 *r_lineVecA,float4 *r_linePointB,float4 *r_lineVecB,
+          float4 *r_outS,float4 *r_outT)
 
 {
   __m128 _Var1;
@@ -3181,22 +3209,22 @@ EdgeOctreeQueryShape::Float4ClosestApproachOfTwoLines
   float fVar11;
   float fVar12;
   
-  auVar9 = vsubps_avx((undefined1  [16])param_1->v,(undefined1  [16])param_3->v);
-  auVar4._0_4_ = (param_2->v).m128_f32[0] * (param_2->v).m128_f32[0];
-  auVar4._4_4_ = (param_2->v).m128_f32[1] * (param_2->v).m128_f32[1];
-  auVar4._8_4_ = (param_2->v).m128_f32[2] * (param_2->v).m128_f32[2];
-  auVar4._12_4_ = (param_2->v).m128_f32[3] * (param_2->v).m128_f32[3];
+  auVar9 = vsubps_avx((undefined1  [16])r_linePointA->v,(undefined1  [16])r_linePointB->v);
+  auVar4._0_4_ = (r_lineVecA->v).m128_f32[0] * (r_lineVecA->v).m128_f32[0];
+  auVar4._4_4_ = (r_lineVecA->v).m128_f32[1] * (r_lineVecA->v).m128_f32[1];
+  auVar4._8_4_ = (r_lineVecA->v).m128_f32[2] * (r_lineVecA->v).m128_f32[2];
+  auVar4._12_4_ = (r_lineVecA->v).m128_f32[3] * (r_lineVecA->v).m128_f32[3];
   auVar4 = vinsertps_avx(auVar4,auVar4,8);
-  auVar5._0_4_ = (param_4->v).m128_f32[0] * (param_4->v).m128_f32[0];
-  auVar5._4_4_ = (param_4->v).m128_f32[1] * (param_4->v).m128_f32[1];
-  auVar5._8_4_ = (param_4->v).m128_f32[2] * (param_4->v).m128_f32[2];
-  auVar5._12_4_ = (param_4->v).m128_f32[3] * (param_4->v).m128_f32[3];
+  auVar5._0_4_ = (r_lineVecB->v).m128_f32[0] * (r_lineVecB->v).m128_f32[0];
+  auVar5._4_4_ = (r_lineVecB->v).m128_f32[1] * (r_lineVecB->v).m128_f32[1];
+  auVar5._8_4_ = (r_lineVecB->v).m128_f32[2] * (r_lineVecB->v).m128_f32[2];
+  auVar5._12_4_ = (r_lineVecB->v).m128_f32[3] * (r_lineVecB->v).m128_f32[3];
   auVar4 = vhaddps_avx(auVar4,auVar4);
   auVar5 = vinsertps_avx(auVar5,auVar5,8);
-  auVar6._0_4_ = (param_4->v).m128_f32[0] * (param_2->v).m128_f32[0];
-  auVar6._4_4_ = (param_4->v).m128_f32[1] * (param_2->v).m128_f32[1];
-  auVar6._8_4_ = (param_4->v).m128_f32[2] * (param_2->v).m128_f32[2];
-  auVar6._12_4_ = (param_4->v).m128_f32[3] * (param_2->v).m128_f32[3];
+  auVar6._0_4_ = (r_lineVecB->v).m128_f32[0] * (r_lineVecA->v).m128_f32[0];
+  auVar6._4_4_ = (r_lineVecB->v).m128_f32[1] * (r_lineVecA->v).m128_f32[1];
+  auVar6._8_4_ = (r_lineVecB->v).m128_f32[2] * (r_lineVecA->v).m128_f32[2];
+  auVar6._12_4_ = (r_lineVecB->v).m128_f32[3] * (r_lineVecA->v).m128_f32[3];
   auVar4 = vhaddps_avx(auVar4,auVar4);
   auVar5 = vhaddps_avx(auVar5,auVar5);
   auVar6 = vinsertps_avx(auVar6,auVar6,8);
@@ -3204,10 +3232,10 @@ EdgeOctreeQueryShape::Float4ClosestApproachOfTwoLines
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   fVar12 = -auVar6._0_4_;
-  auVar7._0_4_ = auVar9._0_4_ * (param_2->v).m128_f32[0];
-  auVar7._4_4_ = auVar9._4_4_ * (param_2->v).m128_f32[1];
-  auVar7._8_4_ = auVar9._8_4_ * (param_2->v).m128_f32[2];
-  auVar7._12_4_ = auVar9._12_4_ * (param_2->v).m128_f32[3];
+  auVar7._0_4_ = auVar9._0_4_ * (r_lineVecA->v).m128_f32[0];
+  auVar7._4_4_ = auVar9._4_4_ * (r_lineVecA->v).m128_f32[1];
+  auVar7._8_4_ = auVar9._8_4_ * (r_lineVecA->v).m128_f32[2];
+  auVar7._12_4_ = auVar9._12_4_ * (r_lineVecA->v).m128_f32[3];
   auVar6 = vinsertps_avx(auVar7,auVar7,8);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vhaddps_avx(auVar6,auVar6);
@@ -3215,10 +3243,10 @@ EdgeOctreeQueryShape::Float4ClosestApproachOfTwoLines
   fVar3 = auVar5._0_4_ * fVar10 - fVar12 * fVar12;
   fVar11 = auVar6._0_4_;
   if (ABS(fVar12 * fVar10) * 1e-06 < fVar3 * fVar3) {
-    auVar8._0_4_ = auVar9._0_4_ * (param_4->v).m128_f32[0];
-    auVar8._4_4_ = auVar9._4_4_ * (param_4->v).m128_f32[1];
-    auVar8._8_4_ = auVar9._8_4_ * (param_4->v).m128_f32[2];
-    auVar8._12_4_ = auVar9._12_4_ * (param_4->v).m128_f32[3];
+    auVar8._0_4_ = auVar9._0_4_ * (r_lineVecB->v).m128_f32[0];
+    auVar8._4_4_ = auVar9._4_4_ * (r_lineVecB->v).m128_f32[1];
+    auVar8._8_4_ = auVar9._8_4_ * (r_lineVecB->v).m128_f32[2];
+    auVar8._12_4_ = auVar9._12_4_ * (r_lineVecB->v).m128_f32[3];
     auVar4 = vinsertps_avx(auVar8,auVar8,8);
     auVar4 = vhaddps_avx(auVar4,auVar4);
     auVar4 = vhaddps_avx(auVar4,auVar4);
@@ -3243,8 +3271,8 @@ EdgeOctreeQueryShape::Float4ClosestApproachOfTwoLines
   }
   _Var1 = (__m128)vshufps_avx(auVar9,auVar9,0);
   _Var2 = (__m128)vshufps_avx(auVar4,auVar4,0);
-  param_5->v = _Var1;
-  param_6->v = _Var2;
+  r_outS->v = _Var1;
+  r_outT->v = _Var2;
   return;
 }
 
@@ -3255,8 +3283,8 @@ EdgeOctreeQueryShape::Float4ClosestApproachOfTwoLines
 
 void __cdecl
 EdgeOctreeQueryShape::TrimLineSegmentByPlanes
-          (float4 *param_1,float4 *param_2,float4 *param_3,ulong64 param_4,float *param_5,
-          float *param_6)
+          (float4 *r_lineSegmentPoint,float4 *r_lineSegmentDir,float4 *r_planes,ulong64 planeCount,
+          float *r_inOutTMin,float *r_inOutTMax)
 
 {
   float fVar1;
@@ -3281,7 +3309,7 @@ EdgeOctreeQueryShape::TrimLineSegmentByPlanes
   uint uVar19;
   undefined1 extraout_var_00 [56];
   
-  if (param_4 != 6) {
+  if (planeCount != 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",200,
                        ASSERT_TYPE_ASSERT,"( PLANE_COUNT ) == ( planeCount )","%s == %s\n\t%i, %i");
@@ -3298,62 +3326,62 @@ EdgeOctreeQueryShape::TrimLineSegmentByPlanes
   auVar10 = ZEXT464(0x80000000);
   uVar2 = 0;
   do {
-    if (*param_6 <= *param_5) {
+    if (*r_inOutTMax <= *r_inOutTMin) {
       return;
     }
-    auVar6._0_4_ = (param_3->v).m128_f32[0] * (param_1->v).m128_f32[0];
-    auVar6._4_4_ = (param_3->v).m128_f32[1] * (param_1->v).m128_f32[1];
-    auVar6._8_4_ = (param_3->v).m128_f32[2] * (param_1->v).m128_f32[2];
-    auVar6._12_4_ = (param_3->v).m128_f32[3] * (param_1->v).m128_f32[3];
+    auVar6._0_4_ = (r_planes->v).m128_f32[0] * (r_lineSegmentPoint->v).m128_f32[0];
+    auVar6._4_4_ = (r_planes->v).m128_f32[1] * (r_lineSegmentPoint->v).m128_f32[1];
+    auVar6._8_4_ = (r_planes->v).m128_f32[2] * (r_lineSegmentPoint->v).m128_f32[2];
+    auVar6._12_4_ = (r_planes->v).m128_f32[3] * (r_lineSegmentPoint->v).m128_f32[3];
     auVar6 = vinsertps_avx(auVar6,auVar6,8);
-    auVar7._0_4_ = (param_3->v).m128_f32[0] * (param_2->v).m128_f32[0];
-    auVar7._4_4_ = (param_3->v).m128_f32[1] * (param_2->v).m128_f32[1];
-    auVar7._8_4_ = (param_3->v).m128_f32[2] * (param_2->v).m128_f32[2];
-    auVar7._12_4_ = (param_3->v).m128_f32[3] * (param_2->v).m128_f32[3];
+    auVar7._0_4_ = (r_planes->v).m128_f32[0] * (r_lineSegmentDir->v).m128_f32[0];
+    auVar7._4_4_ = (r_planes->v).m128_f32[1] * (r_lineSegmentDir->v).m128_f32[1];
+    auVar7._8_4_ = (r_planes->v).m128_f32[2] * (r_lineSegmentDir->v).m128_f32[2];
+    auVar7._12_4_ = (r_planes->v).m128_f32[3] * (r_lineSegmentDir->v).m128_f32[3];
     auVar6 = vhaddps_avx(auVar6,auVar6);
     auVar7 = vinsertps_avx(auVar7,auVar7,8);
     auVar7 = vhaddps_avx(auVar7,auVar7);
     auVar7 = vhaddps_avx(auVar7,auVar7);
     auVar9 = ZEXT1664(auVar7);
     auVar6 = vhaddps_avx(auVar6,auVar6);
-    fVar1 = auVar6._0_4_ - (param_3->v).m128_f32[3];
+    fVar1 = auVar6._0_4_ - (r_planes->v).m128_f32[3];
     if ((float)((uint)auVar7._0_4_ & uVar19) < auVar13._0_4_) {
       auVar6 = vcmpss_avx(ZEXT416((uint)fVar1),auVar10._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_5),auVar11._0_16_,auVar6);
-      *param_5 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMin),auVar11._0_16_,auVar6);
+      *r_inOutTMin = auVar6._0_4_;
       auVar6 = vcmpss_avx(ZEXT416((uint)fVar1),auVar10._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_6),auVar12._0_16_,auVar6);
-      *param_6 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMax),auVar12._0_16_,auVar6);
+      *r_inOutTMax = auVar6._0_4_;
     }
     else {
       uVar3 = CONCAT44(uVar15,(uint)(fVar1 / auVar7._0_4_) ^ uVar14);
       auVar8 = ZEXT1664(CONCAT412(uVar17,CONCAT48(uVar16,uVar3)));
       uVar3 = fminf(uVar3,auVar11._0_8_);
       uVar4 = fmaxf(auVar8._0_8_,auVar12._0_8_);
-      auVar8._0_8_ = fmaxf(*param_5,uVar3);
+      auVar8._0_8_ = fmaxf(*r_inOutTMin,uVar3);
       auVar8._8_56_ = extraout_var;
       auVar8 = ZEXT1664(auVar8._0_16_);
-      auVar5._0_8_ = fminf(*param_6,uVar4);
+      auVar5._0_8_ = fminf(*r_inOutTMax,uVar4);
       auVar5._8_56_ = extraout_var_00;
       auVar6 = vcmpss_avx(auVar13._0_16_,auVar9._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_5),auVar8._0_16_,auVar6);
-      *param_5 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMin),auVar8._0_16_,auVar6);
+      *r_inOutTMin = auVar6._0_4_;
       auVar6 = vcmpss_avx(auVar9._0_16_,auVar18._0_16_,2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)*param_6),auVar5._0_16_,auVar6);
-      *param_6 = auVar6._0_4_;
+      auVar6 = vblendvps_avx(ZEXT416((uint)*r_inOutTMax),auVar5._0_16_,auVar6);
+      *r_inOutTMax = auVar6._0_4_;
     }
-    if (((uint)*param_5 & 0x7f800000) == 0x7f800000) {
+    if (((uint)*r_inOutTMin & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xbb,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( inOutTMin ))","%s");
     }
-    if (((uint)*param_6 & 0x7f800000) == 0x7f800000) {
+    if (((uint)*r_inOutTMax & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0xbc,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( inOutTMax ))","%s");
     }
     uVar2 = uVar2 + 1;
-    param_3 = param_3 + 1;
+    r_planes = r_planes + 1;
   } while (uVar2 < 6);
   return;
 }
@@ -3361,42 +3389,42 @@ EdgeOctreeQueryShape::TrimLineSegmentByPlanes
 
 // 14187FE10  Edge_GetLineSegment  (universal/edge_octree.cpp:1020)
 
-void __cdecl Edge_GetLineSegment(BgHandler *param_1,EdgeId param_2,vec3_t (*param_3) [2])
+void __cdecl Edge_GetLineSegment(BgHandler *handler,EdgeId edgeId,vec3_t (*outLineSegment) [2])
 
 {
   float fVar1;
   undefined4 uVar2;
   bool bVar3;
-  uint uVar4;
-  float4 (*pafVar5) [2];
+  uint edgeIndex;
+  float4 (*pafVar4) [2];
   EdgeId local_78 [2];
   __m128 local_68;
   __m128 local_58;
   vector4 local_48;
   
-  local_78[0] = param_2;
+  local_78[0] = edgeId;
   bVar3 = EdgeId::GetIsDynamic(local_78);
   if (bVar3) {
-    Edge_GetEntityTransform(param_1,local_78,&local_48);
+    Edge_GetEntityTransform(handler,local_78,&local_48);
     Edge_GetDynamicLineSegment(&local_48,local_78,(float4 (*) [2])&local_68,(float4 *)0x0);
   }
   else {
-    uVar4 = EdgeId::GetEdgeIndex(local_78);
-    pafVar5 = MapEdgeList_LookupSegment(uVar4);
-    local_68.m128_f32 = *(float (*) [4])(*pafVar5)[0].v.m128_f32;
+    edgeIndex = EdgeId::GetEdgeIndex(local_78);
+    pafVar4 = MapEdgeList_LookupSegment(edgeIndex);
+    local_68.m128_f32 = *(float (*) [4])(*pafVar4)[0].v.m128_f32;
                     /* WARNING: Load size is inaccurate */
-    local_58 = *(__m128 *)(*pafVar5)[1].v.m128_f32;
+    local_58 = *(__m128 *)(*pafVar4)[1].v.m128_f32;
   }
-  (*param_3)[0].v[0] = local_68.m128_f32[0];
+  (*outLineSegment)[0].v[0] = local_68.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_68,1);
-  (*param_3)[0].v[1] = fVar1;
+  (*outLineSegment)[0].v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_68,2);
-  (*param_3)[0].v[2] = fVar1;
-  (*param_3)[1].v[0] = local_58.m128_f32[0];
+  (*outLineSegment)[0].v[2] = fVar1;
+  (*outLineSegment)[1].v[0] = local_58.m128_f32[0];
   uVar2 = vextractps_avx((undefined1  [16])local_58,1);
-  *(undefined4 *)((longlong)*param_3 + 0x10) = uVar2;
+  *(undefined4 *)((longlong)*outLineSegment + 0x10) = uVar2;
   uVar2 = vextractps_avx((undefined1  [16])local_58,2);
-  *(undefined4 *)((longlong)*param_3 + 0x14) = uVar2;
+  *(undefined4 *)((longlong)*outLineSegment + 0x14) = uVar2;
   return;
 }
 
@@ -3413,75 +3441,75 @@ void __cdecl Edge_GetLineSegment(BgHandler *param_1,EdgeId param_2,vec3_t (*para
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Edge_GetLineSegment(pmove_t *param_1,EdgeId param_2,vec3_t (*param_3) [2])
+void __cdecl Edge_GetLineSegment(pmove_t *pm,EdgeId edgeId,vec3_t (*outLineSegment) [2])
 
 {
   float fVar1;
   undefined4 uVar2;
-  BgHandler *pBVar3;
-  bool bVar4;
-  uint uVar5;
-  float4 (*pafVar6) [2];
+  BgHandler *handler;
+  bool bVar3;
+  uint edgeIndex;
+  float4 (*pafVar4) [2];
   EdgeId local_78 [2];
   __m128 local_68;
   __m128 local_58;
   vector4 local_48;
   
-  pBVar3 = param_1->m_bgHandler;
-  local_78[0] = param_2;
-  bVar4 = EdgeId::GetIsDynamic(local_78);
-  if (bVar4) {
-    Edge_GetEntityTransform(pBVar3,local_78,&local_48);
+  handler = pm->m_bgHandler;
+  local_78[0] = edgeId;
+  bVar3 = EdgeId::GetIsDynamic(local_78);
+  if (bVar3) {
+    Edge_GetEntityTransform(handler,local_78,&local_48);
     Edge_GetDynamicLineSegment(&local_48,local_78,(float4 (*) [2])&local_68,(float4 *)0x0);
   }
   else {
-    uVar5 = EdgeId::GetEdgeIndex(local_78);
-    pafVar6 = MapEdgeList_LookupSegment(uVar5);
-    local_68.m128_f32 = *(float (*) [4])(*pafVar6)[0].v.m128_f32;
+    edgeIndex = EdgeId::GetEdgeIndex(local_78);
+    pafVar4 = MapEdgeList_LookupSegment(edgeIndex);
+    local_68.m128_f32 = *(float (*) [4])(*pafVar4)[0].v.m128_f32;
                     /* WARNING: Load size is inaccurate */
-    local_58 = *(__m128 *)(*pafVar6)[1].v.m128_f32;
+    local_58 = *(__m128 *)(*pafVar4)[1].v.m128_f32;
   }
-  (*param_3)[0].v[0] = local_68.m128_f32[0];
+  (*outLineSegment)[0].v[0] = local_68.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_68,1);
-  (*param_3)[0].v[1] = fVar1;
+  (*outLineSegment)[0].v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_68,2);
-  (*param_3)[0].v[2] = fVar1;
-  (*param_3)[1].v[0] = local_58.m128_f32[0];
+  (*outLineSegment)[0].v[2] = fVar1;
+  (*outLineSegment)[1].v[0] = local_58.m128_f32[0];
   uVar2 = vextractps_avx((undefined1  [16])local_58,1);
-  *(undefined4 *)((longlong)*param_3 + 0x10) = uVar2;
+  *(undefined4 *)((longlong)*outLineSegment + 0x10) = uVar2;
   uVar2 = vextractps_avx((undefined1  [16])local_58,2);
-  *(undefined4 *)((longlong)*param_3 + 0x14) = uVar2;
+  *(undefined4 *)((longlong)*outLineSegment + 0x14) = uVar2;
   return;
 }
 
 
 // 14187FEF0  Edge_GetLineSegment  (universal/edge_octree.cpp:1036)
 
-void __cdecl Edge_GetLineSegment(BgHandler *param_1,EdgeId param_2,float4 (*param_3) [2])
+void __cdecl Edge_GetLineSegment(BgHandler *handler,EdgeId edgeId,float4 (*r_outLineSegment) [2])
 
 {
   ulong64 uVar1;
   bool bVar2;
-  uint uVar3;
-  float4 (*pafVar4) [2];
+  uint edgeIndex;
+  float4 (*pafVar3) [2];
   EdgeId local_58 [2];
   vector4 local_48;
   
-  local_58[0] = param_2;
+  local_58[0] = edgeId;
   bVar2 = EdgeId::GetIsDynamic(local_58);
   if (bVar2) {
-    Edge_GetEntityTransform(param_1,local_58,&local_48);
-    Edge_GetDynamicLineSegment(&local_48,local_58,param_3,(float4 *)0x0);
+    Edge_GetEntityTransform(handler,local_58,&local_48);
+    Edge_GetDynamicLineSegment(&local_48,local_58,r_outLineSegment,(float4 *)0x0);
     return;
   }
-  uVar3 = EdgeId::GetEdgeIndex(local_58);
-  pafVar4 = MapEdgeList_LookupSegment(uVar3);
-  uVar1 = (*pafVar4)[0].v.m128_u64[1];
-  (*param_3)[0].v.m128_u64[0] = (*pafVar4)[0].v.m128_u64[0];
-  (*param_3)[0].v.m128_u64[1] = uVar1;
-  uVar1 = (*pafVar4)[1].v.m128_u64[1];
-  (*param_3)[1].v.m128_u64[0] = (*pafVar4)[1].v.m128_u64[0];
-  (*param_3)[1].v.m128_u64[1] = uVar1;
+  edgeIndex = EdgeId::GetEdgeIndex(local_58);
+  pafVar3 = MapEdgeList_LookupSegment(edgeIndex);
+  uVar1 = (*pafVar3)[0].v.m128_u64[1];
+  (*r_outLineSegment)[0].v.m128_u64[0] = (*pafVar3)[0].v.m128_u64[0];
+  (*r_outLineSegment)[0].v.m128_u64[1] = uVar1;
+  uVar1 = (*pafVar3)[1].v.m128_u64[1];
+  (*r_outLineSegment)[1].v.m128_u64[0] = (*pafVar3)[1].v.m128_u64[0];
+  (*r_outLineSegment)[1].v.m128_u64[1] = uVar1;
   return;
 }
 
@@ -3491,7 +3519,8 @@ void __cdecl Edge_GetLineSegment(BgHandler *param_1,EdgeId param_2,float4 (*para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3,vec3_t *param_4)
+void __cdecl
+Edge_CalculatePoint(BgHandler *handler,EdgeId edgeId,float fraction,vec3_t *outEdgePoint)
 
 {
   undefined1 auVar1 [16];
@@ -3511,10 +3540,10 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
   ulonglong local_78;
   
   auVar6._4_60_ = in_register_00001284;
-  auVar6._0_4_ = param_3;
+  auVar6._0_4_ = fraction;
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
   auVar6 = ZEXT1664(auVar6._0_16_);
-  local_e0 = param_2;
+  local_e0 = edgeId;
   uVar3 = EdgeId::GetEntityIndex(&local_e0);
   if (0x7a91f < uVar3) {
     EdgeId::GetEntityIndex(&local_e0);
@@ -3550,7 +3579,7 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
     auVar6 = ZEXT1664(auVar1);
     bVar2 = EdgeId::GetIsDynamic(&local_e8);
     if (bVar2) {
-      Edge_GetEntityTransform(param_1,&local_e8,&local_b8);
+      Edge_GetEntityTransform(handler,&local_e8,&local_b8);
       Edge_GetDynamicLineSegment(&local_b8,&local_e8,(float4 (*) [2])&local_d8,(float4 *)0x0);
       auVar1._4_4_ = local_d8.m128_i32[1];
       auVar1._0_4_ = local_d8.m128_i32[0];
@@ -3571,11 +3600,11 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
       auVar5._8_4_ = auVar1._8_4_ * auVar6._8_4_ + (*pafVar4)[0].v.m128_f32[2];
       auVar5._12_4_ = auVar1._12_4_ * auVar6._12_4_ + (*pafVar4)[0].v.m128_f32[3];
     }
-    param_4->v[0] = auVar5._0_4_;
+    outEdgePoint->v[0] = auVar5._0_4_;
     fVar7 = (float)vextractps_avx(auVar5,1);
-    param_4->v[1] = fVar7;
+    outEdgePoint->v[1] = fVar7;
     fVar7 = (float)vextractps_avx(auVar5,2);
-    param_4->v[2] = fVar7;
+    outEdgePoint->v[2] = fVar7;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3597,17 +3626,18 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Edge_CalculatePoint(pmove_t *param_1,EdgeId param_2,float param_3,vec3_t *param_4)
+void __cdecl Edge_CalculatePoint(pmove_t *pm,EdgeId edgeId,float fraction,vec3_t *outEdgePoint)
 
 {
-  Edge_CalculatePoint(param_1->m_bgHandler,param_2,param_3,param_4);
+  Edge_CalculatePoint(pm->m_bgHandler,edgeId,fraction,outEdgePoint);
   return;
 }
 
 
 // 14187D1B0  Edge_CalculatePoint  (universal/edge_octree.cpp:1075)
 
-void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3,float4 *param_4)
+void __cdecl
+Edge_CalculatePoint(BgHandler *handler,EdgeId edgeId,float fraction,float4 *r_outEdgePoint)
 
 {
   undefined1 auVar1 [16];
@@ -3625,9 +3655,9 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
   vector4 local_68;
   
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = fraction;
   auVar8 = ZEXT1664(auVar8._0_16_);
-  local_98[0] = param_2;
+  local_98[0] = edgeId;
   uVar6 = EdgeId::GetEntityIndex(local_98);
   if (0x7a91f < uVar6) {
     EdgeId::GetEntityIndex(local_98);
@@ -3644,17 +3674,17 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
     auVar8 = ZEXT1664(auVar1);
     bVar5 = EdgeId::GetIsDynamic(local_98);
     if (bVar5) {
-      Edge_GetEntityTransform(param_1,local_98,&local_68);
+      Edge_GetEntityTransform(handler,local_98,&local_68);
       Edge_GetDynamicLineSegment(&local_68,local_98,(float4 (*) [2])&local_88,(float4 *)0x0);
       auVar1._4_4_ = local_88.m128_i32[1];
       auVar1._0_4_ = local_88.m128_i32[0];
       auVar1._8_4_ = local_88.m128_i32[2];
       auVar1._12_4_ = local_88.m128_i32[3];
       auVar1 = vsubps_avx(local_78,auVar1);
-      (param_4->v).m128_f32[0] = auVar1._0_4_ * auVar8._0_4_ + local_88.m128_f32[0];
-      (param_4->v).m128_f32[1] = auVar1._4_4_ * auVar8._4_4_ + local_88.m128_f32[1];
-      (param_4->v).m128_f32[2] = auVar1._8_4_ * auVar8._8_4_ + local_88.m128_f32[2];
-      (param_4->v).m128_f32[3] = auVar1._12_4_ * auVar8._12_4_ + local_88.m128_f32[3];
+      (r_outEdgePoint->v).m128_f32[0] = auVar1._0_4_ * auVar8._0_4_ + local_88.m128_f32[0];
+      (r_outEdgePoint->v).m128_f32[1] = auVar1._4_4_ * auVar8._4_4_ + local_88.m128_f32[1];
+      (r_outEdgePoint->v).m128_f32[2] = auVar1._8_4_ * auVar8._8_4_ + local_88.m128_f32[2];
+      (r_outEdgePoint->v).m128_f32[3] = auVar1._12_4_ * auVar8._12_4_ + local_88.m128_f32[3];
       return;
     }
     uVar6 = EdgeId::GetEdgeIndex(local_98);
@@ -3663,10 +3693,10 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
     fVar2 = (*pafVar7)[0].v.m128_f32[1];
     fVar3 = (*pafVar7)[0].v.m128_f32[2];
     fVar4 = (*pafVar7)[0].v.m128_f32[3];
-    (param_4->v).m128_f32[0] = auVar1._0_4_ * auVar8._0_4_ + (*pafVar7)[0].v.m128_f32[0];
-    (param_4->v).m128_f32[1] = auVar1._4_4_ * auVar8._4_4_ + fVar2;
-    (param_4->v).m128_f32[2] = auVar1._8_4_ * auVar8._8_4_ + fVar3;
-    (param_4->v).m128_f32[3] = auVar1._12_4_ * auVar8._12_4_ + fVar4;
+    (r_outEdgePoint->v).m128_f32[0] = auVar1._0_4_ * auVar8._0_4_ + (*pafVar7)[0].v.m128_f32[0];
+    (r_outEdgePoint->v).m128_f32[1] = auVar1._4_4_ * auVar8._4_4_ + fVar2;
+    (r_outEdgePoint->v).m128_f32[2] = auVar1._8_4_ * auVar8._8_4_ + fVar3;
+    (r_outEdgePoint->v).m128_f32[3] = auVar1._12_4_ * auVar8._12_4_ + fVar4;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3683,7 +3713,8 @@ void __cdecl Edge_CalculatePoint(BgHandler *param_1,EdgeId param_2,float param_3
 
 void __cdecl
 Edge_CalculateClosestPoint
-          (BgHandler *param_1,vec3_t *param_2,EdgeId param_3,float *param_4,vec3_t *param_5)
+          (BgHandler *handler,vec3_t *point,EdgeId edgeId,float *outEdgeFraction,
+          vec3_t *outEdgePoint)
 
 {
   float fVar1;
@@ -3706,7 +3737,7 @@ Edge_CalculateClosestPoint
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_108[0] = param_3;
+  local_108[0] = edgeId;
   uVar3 = EdgeId::GetEntityIndex(local_108);
   if (0x7a91f < uVar3) {
     EdgeId::GetEntityIndex(local_108);
@@ -3719,10 +3750,10 @@ Edge_CalculateClosestPoint
                       );
   }
   auVar6._4_8_ = local_78._4_8_;
-  auVar6._0_4_ = param_2->v[0];
+  auVar6._0_4_ = point->v[0];
   auVar6._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_2->v[1]),0x10);
-  local_c8 = (__m128)vinsertps_avx(auVar6,ZEXT416((uint)param_2->v[2]),0x20);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)point->v[1]),0x10);
+  local_c8 = (__m128)vinsertps_avx(auVar6,ZEXT416((uint)point->v[2]),0x20);
   uStack_70 = local_c8.m128_u64[1];
   local_78.m_edgeIndex = local_108[0].m_edgeIndex;
   local_78.m_entityIndex = local_108[0].m_entityIndex;
@@ -3743,7 +3774,7 @@ Edge_CalculateClosestPoint
   _local_78 = auVar6;
   bVar2 = EdgeId::GetIsDynamic((EdgeId *)local_f8.m128_u64);
   if (bVar2) {
-    Edge_GetEntityTransform(param_1,(EdgeId *)local_f8.m128_u64,&local_b8);
+    Edge_GetEntityTransform(handler,(EdgeId *)local_f8.m128_u64,&local_b8);
     Edge_GetDynamicLineSegment
               (&local_b8,(EdgeId *)local_f8.m128_u64,(float4 (*) [2])&local_e8,(float4 *)0x0);
   }
@@ -3757,17 +3788,17 @@ Edge_CalculateClosestPoint
   auVar7 = ZEXT1664((undefined1  [16])local_e8);
   Float4PointLineSegmentDistSq
             ((float4 *)&local_e8,(float4 *)&local_d8,(float4 *)&local_c8,(float4 *)&local_f8);
-  *param_4 = local_f8.m128_f32[0];
+  *outEdgeFraction = local_f8.m128_f32[0];
   auVar6 = vsubps_avx(auVar8._0_16_,auVar7._0_16_);
   auVar5._0_4_ = auVar6._0_4_ * local_f8.m128_f32[0] + auVar7._0_4_;
   auVar5._4_4_ = auVar6._4_4_ * local_f8.m128_f32[1] + auVar7._4_4_;
   auVar5._8_4_ = auVar6._8_4_ * local_f8.m128_f32[2] + auVar7._8_4_;
   auVar5._12_4_ = auVar6._12_4_ * local_f8.m128_f32[3] + auVar7._12_4_;
-  param_5->v[0] = auVar5._0_4_;
+  outEdgePoint->v[0] = auVar5._0_4_;
   fVar1 = (float)vextractps_avx(auVar5,1);
-  param_5->v[1] = fVar1;
+  outEdgePoint->v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar5,2);
-  param_5->v[2] = fVar1;
+  outEdgePoint->v[2] = fVar1;
   return;
 }
 
@@ -3779,7 +3810,8 @@ Edge_CalculateClosestPoint
 
 void __cdecl
 Edge_CalculateClosestPoint
-          (BgHandler *param_1,float4 *param_2,EdgeId param_3,float *param_4,float4 *param_5)
+          (BgHandler *handler,float4 *point,EdgeId edgeId,float *outEdgeFraction,
+          float4 *outEdgePoint)
 
 {
   undefined1 auVar1 [16];
@@ -3797,7 +3829,7 @@ Edge_CalculateClosestPoint
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d8[0] = param_3;
+  local_d8[0] = edgeId;
   uVar3 = EdgeId::GetEntityIndex(local_d8);
   if (0x7a91f < uVar3) {
     EdgeId::GetEntityIndex(local_d8);
@@ -3813,7 +3845,7 @@ Edge_CalculateClosestPoint
   local_c8.m128_i32[1] = local_d8[0].m_entityIndex;
   bVar2 = EdgeId::GetIsDynamic((EdgeId *)local_c8.m128_u64);
   if (bVar2) {
-    Edge_GetEntityTransform(param_1,(EdgeId *)local_c8.m128_u64,&local_98);
+    Edge_GetEntityTransform(handler,(EdgeId *)local_c8.m128_u64,&local_98);
     Edge_GetDynamicLineSegment
               (&local_98,(EdgeId *)local_c8.m128_u64,(float4 (*) [2])&local_b8,(float4 *)0x0);
   }
@@ -3825,13 +3857,13 @@ Edge_CalculateClosestPoint
   }
   auVar6 = ZEXT1664((undefined1  [16])local_a8);
   auVar5 = ZEXT1664((undefined1  [16])local_b8);
-  Float4PointLineSegmentDistSq((float4 *)&local_b8,(float4 *)&local_a8,param_2,(float4 *)&local_c8);
-  *param_4 = local_c8.m128_f32[0];
+  Float4PointLineSegmentDistSq((float4 *)&local_b8,(float4 *)&local_a8,point,(float4 *)&local_c8);
+  *outEdgeFraction = local_c8.m128_f32[0];
   auVar1 = vsubps_avx(auVar6._0_16_,auVar5._0_16_);
-  (param_5->v).m128_f32[0] = auVar1._0_4_ * local_c8.m128_f32[0] + auVar5._0_4_;
-  (param_5->v).m128_f32[1] = auVar1._4_4_ * local_c8.m128_f32[1] + auVar5._4_4_;
-  (param_5->v).m128_f32[2] = auVar1._8_4_ * local_c8.m128_f32[2] + auVar5._8_4_;
-  (param_5->v).m128_f32[3] = auVar1._12_4_ * local_c8.m128_f32[3] + auVar5._12_4_;
+  (outEdgePoint->v).m128_f32[0] = auVar1._0_4_ * local_c8.m128_f32[0] + auVar5._0_4_;
+  (outEdgePoint->v).m128_f32[1] = auVar1._4_4_ * local_c8.m128_f32[1] + auVar5._4_4_;
+  (outEdgePoint->v).m128_f32[2] = auVar1._8_4_ * local_c8.m128_f32[2] + auVar5._8_4_;
+  (outEdgePoint->v).m128_f32[3] = auVar1._12_4_ * local_c8.m128_f32[3] + auVar5._12_4_;
   return;
 }
 
@@ -3843,8 +3875,8 @@ Edge_CalculateClosestPoint
 
 ulong64 __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,vec3_t *param_4,tmat33_t<vec3_t> *param_5
-          ,vec3_t *param_6,vec3_t *param_7,vec3_t *param_8)
+          (BgHandler *handler,EdgeId edgeId,float fraction,vec3_t *entityUp,
+          tmat33_t<vec3_t> *viewBasis,vec3_t *outNormal,vec3_t *outParallel,vec3_t *outBelow)
 
 {
   uint uVar1;
@@ -3855,7 +3887,7 @@ Edge_CalculateVectors
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  local_68 = param_2;
+  local_68 = edgeId;
   uVar1 = EdgeId::GetEntityIndex(&local_68);
   if (0x7a91f < uVar1) {
     EdgeId::GetEntityIndex(&local_68);
@@ -3867,9 +3899,10 @@ Edge_CalculateVectors
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
+  if ((0.0 <= fraction) && (fraction <= 1.0)) {
     uVar2 = Edge_CalculateVectors
-                      (param_1,local_68,param_3,param_4,param_5,param_6,param_7,param_8,&local_60);
+                      (handler,local_68,fraction,entityUp,viewBasis,outNormal,outParallel,outBelow,
+                       &local_60);
     return uVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -3895,23 +3928,23 @@ Edge_CalculateVectors
 
 ulong64 __cdecl
 Edge_CalculateVectors
-          (pmove_t *param_1,EdgeId param_2,float param_3,vec3_t *param_4,tmat33_t<vec3_t> *param_5,
-          vec3_t *param_6,vec3_t *param_7,vec3_t *param_8)
+          (pmove_t *pm,EdgeId edgeId,float fraction,vec3_t *entityUp,tmat33_t<vec3_t> *viewBasis,
+          vec3_t *outNormal,vec3_t *outParallel,vec3_t *outBelow)
 
 {
-  BgHandler *pBVar1;
-  uint uVar2;
-  ulong64 uVar3;
+  BgHandler *handler;
+  uint uVar1;
+  ulong64 uVar2;
   undefined1 auStackY_b8 [32];
   EdgeId local_68;
   vec3_t local_60;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pBVar1 = param_1->m_bgHandler;
-  local_68 = param_2;
-  uVar2 = EdgeId::GetEntityIndex(&local_68);
-  if (0x7a91f < uVar2) {
+  handler = pm->m_bgHandler;
+  local_68 = edgeId;
+  uVar1 = EdgeId::GetEntityIndex(&local_68);
+  if (0x7a91f < uVar1) {
     EdgeId::GetEntityIndex(&local_68);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x463,
@@ -3921,10 +3954,11 @@ Edge_CalculateVectors
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    uVar3 = Edge_CalculateVectors
-                      (pBVar1,local_68,param_3,param_4,param_5,param_6,param_7,param_8,&local_60);
-    return uVar3;
+  if ((0.0 <= fraction) && (fraction <= 1.0)) {
+    uVar2 = Edge_CalculateVectors
+                      (handler,local_68,fraction,entityUp,viewBasis,outNormal,outParallel,outBelow,
+                       &local_60);
+    return uVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x463,
@@ -3940,8 +3974,9 @@ Edge_CalculateVectors
 
 ulong64 __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,vec3_t *param_4,tmat33_t<vec3_t> *param_5
-          ,vec3_t *param_6,vec3_t *param_7,vec3_t *param_8,vec3_t *param_9)
+          (BgHandler *handler,EdgeId edgeId,float fraction,vec3_t *entityUp,
+          tmat33_t<vec3_t> *viewBasis,vec3_t *outNormal,vec3_t *outParallel,vec3_t *outBelow,
+          vec3_t *outOtherNormmal)
 
 {
   float fVar1;
@@ -3965,7 +4000,7 @@ Edge_CalculateVectors
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_118[0] = param_2;
+  local_118[0] = edgeId;
   uVar2 = EdgeId::GetEntityIndex(local_118);
   if (0x7a91f < uVar2) {
     EdgeId::GetEntityIndex(local_118);
@@ -3978,93 +4013,94 @@ Edge_CalculateVectors
                       );
   }
   fVar8 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((fraction < 0.0) || (1.0 < fraction)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x471,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( fraction ) && ( fraction ) <= ( 1.0f )",
                        "fraction not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
   auVar4._4_8_ = local_98._4_8_;
-  auVar4._0_4_ = param_4->v[0];
+  auVar4._0_4_ = entityUp->v[0];
   auVar4._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)param_4->v[1]),0x10);
-  local_108 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)param_4->v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)entityUp->v[1]),0x10);
+  local_108 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)entityUp->v[2]),0x20);
   auVar5._4_8_ = local_108._4_8_;
-  auVar5._0_4_ = *(undefined4 *)param_5;
+  auVar5._0_4_ = *(undefined4 *)viewBasis;
   auVar5._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar5,ZEXT416((uint)(param_5->_s_1).row0.v[1]),0x10);
-  local_c8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(param_5->_s_1).row0.v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar5,ZEXT416((uint)(viewBasis->_s_1).row0.v[1]),0x10);
+  local_c8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(viewBasis->_s_1).row0.v[2]),0x20);
   auVar6._4_8_ = local_c8._4_8_;
-  auVar6._0_4_ = param_5->m[1].v[0];
+  auVar6._0_4_ = viewBasis->m[1].v[0];
   auVar6._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar6,ZEXT416((uint)(param_5->_s_1).row1.v[1]),0x10);
-  local_b8 = vinsertps_avx(auVar4,ZEXT416((uint)(param_5->_s_1).row1.v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar6,ZEXT416((uint)(viewBasis->_s_1).row1.v[1]),0x10);
+  local_b8 = vinsertps_avx(auVar4,ZEXT416((uint)(viewBasis->_s_1).row1.v[2]),0x20);
   auVar7._4_8_ = local_b8._4_8_;
-  auVar7._0_4_ = param_5->m[2].v[0];
+  auVar7._0_4_ = viewBasis->m[2].v[0];
   auVar7._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar7,ZEXT416((uint)(param_5->_s_1).row2.v[1]),0x10);
-  local_a8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(param_5->_s_1).row2.v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar7,ZEXT416((uint)(viewBasis->_s_1).row2.v[1]),0x10);
+  local_a8 = (__m128)vinsertps_avx(auVar4,ZEXT416((uint)(viewBasis->_s_1).row2.v[2]),0x20);
   local_98 = local_a8;
   uVar3 = Edge_CalculateVectors
-                    (param_1,local_118[0],param_3,(float4 *)&local_108,(float4 *)&local_c8,
+                    (handler,local_118[0],fraction,(float4 *)&local_108,(float4 *)&local_c8,
                      (float4 *)&local_98,(float4 *)&local_f8,(float4 *)&local_e8,(float4 *)&local_d8
                     );
-  param_6->v[0] = local_98.m128_f32[0];
+  outNormal->v[0] = local_98.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_98,1);
-  param_6->v[1] = fVar1;
+  outNormal->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_98,2);
-  param_6->v[2] = fVar1;
-  param_7->v[0] = local_f8.m128_f32[0];
+  outNormal->v[2] = fVar1;
+  outParallel->v[0] = local_f8.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_f8,1);
-  param_7->v[1] = fVar1;
+  outParallel->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_f8,2);
-  param_7->v[2] = fVar1;
-  param_8->v[0] = local_e8.m128_f32[0];
+  outParallel->v[2] = fVar1;
+  outBelow->v[0] = local_e8.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_e8,1);
-  param_8->v[1] = fVar1;
+  outBelow->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_e8,2);
-  param_8->v[2] = fVar1;
-  param_9->v[0] = local_d8.m128_f32[0];
+  outBelow->v[2] = fVar1;
+  outOtherNormmal->v[0] = local_d8.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_d8,1);
-  param_9->v[1] = fVar1;
+  outOtherNormmal->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_d8,2);
-  param_9->v[2] = fVar1;
-  if (0.002 <= ABS((param_6->v[0] * param_6->v[0] + param_6->v[1] * param_6->v[1] +
-                   param_6->v[2] * param_6->v[2]) - fVar8)) {
+  outOtherNormmal->v[2] = fVar1;
+  if (0.002 <= ABS((outNormal->v[0] * outNormal->v[0] + outNormal->v[1] * outNormal->v[1] +
+                   outNormal->v[2] * outNormal->v[2]) - fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x485,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outNormal ) )","(%g, %g, %g) len %g")
     ;
   }
-  if (0.002 <= ABS((param_7->v[0] * param_7->v[0] + param_7->v[1] * param_7->v[1] +
-                   param_7->v[2] * param_7->v[2]) - fVar8)) {
+  if (0.002 <= ABS((outParallel->v[0] * outParallel->v[0] + outParallel->v[1] * outParallel->v[1] +
+                   outParallel->v[2] * outParallel->v[2]) - fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outParallel ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_8->v[0] * param_8->v[0] + param_8->v[1] * param_8->v[1] +
-                   param_8->v[2] * param_8->v[2]) - fVar8)) {
+  if (0.002 <= ABS((outBelow->v[0] * outBelow->v[0] + outBelow->v[1] * outBelow->v[1] +
+                   outBelow->v[2] * outBelow->v[2]) - fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x487,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outBelow ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_9->v[0] * param_9->v[0] + param_9->v[1] * param_9->v[1] +
-                   param_9->v[2] * param_9->v[2]) - fVar8)) {
+  if (0.002 <= ABS((outOtherNormmal->v[0] * outOtherNormmal->v[0] +
+                    outOtherNormmal->v[1] * outOtherNormmal->v[1] +
+                   outOtherNormmal->v[2] * outOtherNormmal->v[2]) - fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x488,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outOtherNormmal ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.001 <= ABS(param_7->v[0] * param_6->v[0] + param_7->v[1] * param_6->v[1] +
-                   param_7->v[2] * param_6->v[2])) {
+  if (0.001 <= ABS(outParallel->v[0] * outNormal->v[0] + outParallel->v[1] * outNormal->v[1] +
+                   outParallel->v[2] * outNormal->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( outNormal, outParallel ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS(param_8->v[0] * param_6->v[0] + param_8->v[1] * param_6->v[1] +
-                   param_8->v[2] * param_6->v[2])) {
+  if (0.001 <= ABS(outBelow->v[0] * outNormal->v[0] + outBelow->v[1] * outNormal->v[1] +
+                   outBelow->v[2] * outNormal->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( outNormal, outBelow ) )",
@@ -4078,8 +4114,8 @@ Edge_CalculateVectors
 
 ulong64 __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,float4 *param_4,float4 *param_5,
-          float4 *param_6,float4 *param_7,float4 *param_8)
+          (BgHandler *handler,EdgeId edgeId,float fraction,float4 *entityUp,float4 *viewBasis,
+          float4 *outNormal,float4 *outParallel,float4 *outBelow)
 
 {
   uint uVar1;
@@ -4087,7 +4123,7 @@ Edge_CalculateVectors
   EdgeId local_res10 [3];
   float4 local_28 [2];
   
-  local_res10[0] = param_2;
+  local_res10[0] = edgeId;
   uVar1 = EdgeId::GetEntityIndex(local_res10);
   if (0x7a91f < uVar1) {
     EdgeId::GetEntityIndex(local_res10);
@@ -4099,10 +4135,10 @@ Edge_CalculateVectors
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
+  if ((0.0 <= fraction) && (fraction <= 1.0)) {
     uVar2 = Edge_CalculateVectors
-                      (param_1,local_res10[0],param_3,param_4,param_5,param_6,param_7,param_8,
-                       local_28);
+                      (handler,local_res10[0],fraction,entityUp,viewBasis,outNormal,outParallel,
+                       outBelow,local_28);
     return uVar2;
   }
                     /* WARNING: Subroutine does not return */
@@ -4119,8 +4155,8 @@ Edge_CalculateVectors
 
 ulong64 __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,float4 *param_4,float4 *param_5,
-          float4 *param_6,float4 *param_7,float4 *param_8,float4 *param_9)
+          (BgHandler *handler,EdgeId edgeId,float fraction,float4 *entityUp,float4 *viewBasis,
+          float4 *outNormal,float4 *outParallel,float4 *outBelow,float4 *outOtherNormal)
 
 {
   __m128 _Var1;
@@ -4150,7 +4186,7 @@ Edge_CalculateVectors
   undefined1 auVar19 [64];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_a8[0] = param_2;
+  local_a8[0] = edgeId;
   uVar4 = EdgeId::GetEntityIndex(local_a8);
   if (0x7a91f < uVar4) {
     EdgeId::GetEntityIndex(local_a8);
@@ -4162,38 +4198,38 @@ Edge_CalculateVectors
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
+  if ((0.0 <= fraction) && (fraction <= 1.0)) {
     auVar18._0_12_ = ZEXT812(0);
     auVar18._12_4_ = 0;
     auVar19 = ZEXT1664(auVar18);
-    auVar11._0_4_ = (param_5->v).m128_f32[0] * (param_4->v).m128_f32[0];
-    auVar11._4_4_ = (param_5->v).m128_f32[1] * (param_4->v).m128_f32[1];
-    auVar11._8_4_ = (param_5->v).m128_f32[2] * (param_4->v).m128_f32[2];
-    auVar11._12_4_ = (param_5->v).m128_f32[3] * (param_4->v).m128_f32[3];
+    auVar11._0_4_ = (viewBasis->v).m128_f32[0] * (entityUp->v).m128_f32[0];
+    auVar11._4_4_ = (viewBasis->v).m128_f32[1] * (entityUp->v).m128_f32[1];
+    auVar11._8_4_ = (viewBasis->v).m128_f32[2] * (entityUp->v).m128_f32[2];
+    auVar11._12_4_ = (viewBasis->v).m128_f32[3] * (entityUp->v).m128_f32[3];
     auVar11 = vinsertps_avx(auVar11,auVar11,8);
     auVar11 = vhaddps_avx(auVar11,auVar11);
     auVar11 = vhaddps_avx(auVar11,auVar11);
     if (0.999 <= ABS(auVar11._0_4_)) {
-      auVar7 = vsubps_avx(auVar18,(undefined1  [16])param_5[2].v);
-      auVar12._0_4_ = auVar7._0_4_ * (param_4->v).m128_f32[0];
-      auVar12._4_4_ = auVar7._4_4_ * (param_4->v).m128_f32[1];
-      auVar12._8_4_ = auVar7._8_4_ * (param_4->v).m128_f32[2];
-      auVar12._12_4_ = auVar7._12_4_ * (param_4->v).m128_f32[3];
+      auVar7 = vsubps_avx(auVar18,(undefined1  [16])viewBasis[2].v);
+      auVar12._0_4_ = auVar7._0_4_ * (entityUp->v).m128_f32[0];
+      auVar12._4_4_ = auVar7._4_4_ * (entityUp->v).m128_f32[1];
+      auVar12._8_4_ = auVar7._8_4_ * (entityUp->v).m128_f32[2];
+      auVar12._12_4_ = auVar7._12_4_ * (entityUp->v).m128_f32[3];
       auVar11 = vinsertps_avx(auVar12,auVar12,8);
       auVar11 = vhaddps_avx(auVar11,auVar11);
       auVar11 = vhaddps_avx(auVar11,auVar11);
       auVar11 = vsubps_avx(auVar18,auVar11);
-      auVar16._0_4_ = auVar11._0_4_ * (param_4->v).m128_f32[0] + auVar7._0_4_;
-      auVar16._4_4_ = auVar11._4_4_ * (param_4->v).m128_f32[1] + auVar7._4_4_;
-      auVar16._8_4_ = auVar11._8_4_ * (param_4->v).m128_f32[2] + auVar7._8_4_;
-      auVar16._12_4_ = auVar11._12_4_ * (param_4->v).m128_f32[3] + auVar7._12_4_;
+      auVar16._0_4_ = auVar11._0_4_ * (entityUp->v).m128_f32[0] + auVar7._0_4_;
+      auVar16._4_4_ = auVar11._4_4_ * (entityUp->v).m128_f32[1] + auVar7._4_4_;
+      auVar16._8_4_ = auVar11._8_4_ * (entityUp->v).m128_f32[2] + auVar7._8_4_;
+      auVar16._12_4_ = auVar11._12_4_ * (entityUp->v).m128_f32[3] + auVar7._12_4_;
     }
     else {
       auVar11 = vsubps_avx(auVar18,auVar11);
-      auVar16._0_4_ = auVar11._0_4_ * (param_4->v).m128_f32[0] + (param_5->v).m128_f32[0];
-      auVar16._4_4_ = auVar11._4_4_ * (param_4->v).m128_f32[1] + (param_5->v).m128_f32[1];
-      auVar16._8_4_ = auVar11._8_4_ * (param_4->v).m128_f32[2] + (param_5->v).m128_f32[2];
-      auVar16._12_4_ = auVar11._12_4_ * (param_4->v).m128_f32[3] + (param_5->v).m128_f32[3];
+      auVar16._0_4_ = auVar11._0_4_ * (entityUp->v).m128_f32[0] + (viewBasis->v).m128_f32[0];
+      auVar16._4_4_ = auVar11._4_4_ * (entityUp->v).m128_f32[1] + (viewBasis->v).m128_f32[1];
+      auVar16._8_4_ = auVar11._8_4_ * (entityUp->v).m128_f32[2] + (viewBasis->v).m128_f32[2];
+      auVar16._12_4_ = auVar11._12_4_ * (entityUp->v).m128_f32[3] + (viewBasis->v).m128_f32[3];
     }
     auVar7._0_4_ = auVar16._0_4_ * auVar16._0_4_;
     auVar7._4_4_ = auVar16._4_4_ * auVar16._4_4_;
@@ -4213,7 +4249,7 @@ Edge_CalculateVectors
                          ASSERT_TYPE_SANITY,"( !Float4IsNaN( viewForwardYaw ) )","%s");
     }
     Edge_CalculateNormals
-              (param_1,local_a8[0],(float4 *)local_88,(float4 *)(local_88 + 1),(float4 *)&local_98);
+              (handler,local_a8[0],(float4 *)local_88,(float4 *)(local_88 + 1),(float4 *)&local_98);
     auVar8._0_4_ = local_98.m128_f32[0] * local_98.m128_f32[0];
     auVar8._4_4_ = local_98.m128_f32[1] * local_98.m128_f32[1];
     auVar8._8_4_ = local_98.m128_f32[2] * local_98.m128_f32[2];
@@ -4225,7 +4261,7 @@ Edge_CalculateVectors
     _Var2.m128_f32 = (float  [4])vdivps_avx(local_98.m128_f32,auVar11);
     auVar11 = vcmpps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,4);
     iVar5 = vmovmskps_avx(auVar11);
-    param_7->v = _Var2;
+    outParallel->v = _Var2;
     if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4bc,
@@ -4260,13 +4296,13 @@ Edge_CalculateVectors
     local_88[1]._12_4_ = auVar11._12_4_;
     uVar6 = (ulonglong)(auVar7._0_4_ < auVar18._0_4_);
     uVar3 = *(ulong64 *)((longlong)local_88 + uVar6 * 0x10 + 8);
-    (param_6->v).m128_u64[0] = local_88[uVar6].m128_u64[0];
-    (param_6->v).m128_u64[1] = uVar3;
+    (outNormal->v).m128_u64[0] = local_88[uVar6].m128_u64[0];
+    (outNormal->v).m128_u64[1] = uVar3;
     uVar3 = *(ulong64 *)((longlong)local_88 + (1 - uVar6) * 0x10 + 8);
-    (param_9->v).m128_u64[0] = local_88[1 - uVar6].m128_u64[0];
-    (param_9->v).m128_u64[1] = uVar3;
-    _Var2 = param_7->v;
-    _Var1 = param_6->v;
+    (outOtherNormal->v).m128_u64[0] = local_88[1 - uVar6].m128_u64[0];
+    (outOtherNormal->v).m128_u64[1] = uVar3;
+    _Var2 = outParallel->v;
+    _Var1 = outNormal->v;
     auVar11 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
     auVar18 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xd2);
     auVar17._0_4_ = auVar11._0_4_ * auVar18._0_4_;
@@ -4280,14 +4316,14 @@ Edge_CalculateVectors
     auVar10._8_4_ = auVar11._8_4_ * auVar18._8_4_;
     auVar10._12_4_ = auVar11._12_4_ * auVar18._12_4_;
     _Var2 = (__m128)vsubps_avx(auVar17,auVar10);
-    param_8->v = _Var2;
+    outBelow->v = _Var2;
     if (uVar6 != 0) {
       _Var2 = (__m128)vsubps_avx(auVar19._0_16_,(undefined1  [16])_Var2);
-      param_8->v = _Var2;
-      _Var2.m128_f32 = (float  [4])vsubps_avx(auVar19._0_16_,param_7->v);
-      param_7->v = _Var2;
+      outBelow->v = _Var2;
+      _Var2.m128_f32 = (float  [4])vsubps_avx(auVar19._0_16_,outParallel->v);
+      outParallel->v = _Var2;
     }
-    auVar11 = *(undefined1 (*) [16])(param_8->v).m128_f32;
+    auVar11 = *(undefined1 (*) [16])(outBelow->v).m128_f32;
     auVar15._0_4_ = auVar11._0_4_ * auVar11._0_4_;
     auVar15._4_4_ = auVar11._4_4_ * auVar11._4_4_;
     auVar15._8_4_ = auVar11._8_4_ * auVar11._8_4_;
@@ -4297,7 +4333,7 @@ Edge_CalculateVectors
     auVar18 = vhaddps_avx(auVar18,auVar18);
     auVar18 = vsqrtps_avx(auVar18);
     _Var2 = (__m128)vdivps_avx(auVar11,auVar18);
-    param_8->v = _Var2;
+    outBelow->v = _Var2;
     return uVar6;
   }
                     /* WARNING: Subroutine does not return */
@@ -4314,8 +4350,8 @@ Edge_CalculateVectors
 
 void __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,ulong64 param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7)
+          (BgHandler *handler,EdgeId edgeId,float fraction,ulong64 normalFaceIndex,vec3_t *outNormal
+          ,vec3_t *outParallel,vec3_t *outBelow)
 
 {
   uint uVar1;
@@ -4325,7 +4361,7 @@ Edge_CalculateVectors
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58 = param_2;
+  local_58 = edgeId;
   uVar1 = EdgeId::GetEntityIndex(&local_58);
   if (0x7a91f < uVar1) {
     EdgeId::GetEntityIndex(&local_58);
@@ -4337,15 +4373,16 @@ Edge_CalculateVectors
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    if (1 < param_4) {
+  if ((0.0 <= fraction) && (fraction <= 1.0)) {
+    if (1 < normalFaceIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4d9,
                          ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( normalFaceIndex ) && ( normalFaceIndex ) <= ( 1 )",
                          "normalFaceIndex not in [0, 1]\n\t%i not in [%i, %i]");
     }
-    Edge_CalculateVectors(param_1,local_58,param_3,param_4,param_5,param_6,param_7,&local_50);
+    Edge_CalculateVectors
+              (handler,local_58,fraction,normalFaceIndex,outNormal,outParallel,outBelow,&local_50);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4362,8 +4399,8 @@ Edge_CalculateVectors
 
 void __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,ulong64 param_4,vec3_t *param_5,
-          vec3_t *param_6,vec3_t *param_7,vec3_t *param_8)
+          (BgHandler *handler,EdgeId edgeId,float fraction,ulong64 normalFaceIndex,vec3_t *outNormal
+          ,vec3_t *outParallel,vec3_t *outBelow,vec3_t *outOtherNormal)
 
 {
   float fVar1;
@@ -4378,7 +4415,7 @@ Edge_CalculateVectors
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_c8[0] = param_2;
+  local_c8[0] = edgeId;
   uVar2 = EdgeId::GetEntityIndex(local_c8);
   if (0x7a91f < uVar2) {
     EdgeId::GetEntityIndex(local_c8);
@@ -4391,13 +4428,13 @@ Edge_CalculateVectors
                       );
   }
   fVar3 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((fraction < 0.0) || (1.0 < fraction)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4e2,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( fraction ) && ( fraction ) <= ( 1.0f )",
                        "fraction not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if (1 < param_4) {
+  if (1 < normalFaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4e3,
                        ASSERT_TYPE_ASSERT,
@@ -4405,64 +4442,65 @@ Edge_CalculateVectors
                        "normalFaceIndex not in [0, 1]\n\t%i not in [%i, %i]");
   }
   Edge_CalculateVectors
-            (param_1,local_c8[0],param_3,param_4,(float4 *)&local_88,(float4 *)&local_b8,
+            (handler,local_c8[0],fraction,normalFaceIndex,(float4 *)&local_88,(float4 *)&local_b8,
              (float4 *)&local_a8,(float4 *)&local_98);
-  param_5->v[0] = local_88.m128_f32[0];
+  outNormal->v[0] = local_88.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_88,1);
-  param_5->v[1] = fVar1;
+  outNormal->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_88,2);
-  param_5->v[2] = fVar1;
-  param_6->v[0] = local_b8.m128_f32[0];
+  outNormal->v[2] = fVar1;
+  outParallel->v[0] = local_b8.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_b8,1);
-  param_6->v[1] = fVar1;
+  outParallel->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_b8,2);
-  param_6->v[2] = fVar1;
-  param_7->v[0] = local_a8.m128_f32[0];
+  outParallel->v[2] = fVar1;
+  outBelow->v[0] = local_a8.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_a8,1);
-  param_7->v[1] = fVar1;
+  outBelow->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_a8,2);
-  param_7->v[2] = fVar1;
-  param_8->v[0] = local_98.m128_f32[0];
+  outBelow->v[2] = fVar1;
+  outOtherNormal->v[0] = local_98.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_98,1);
-  param_8->v[1] = fVar1;
+  outOtherNormal->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_98,2);
-  param_8->v[2] = fVar1;
-  if (0.002 <= ABS((param_5->v[0] * param_5->v[0] + param_5->v[1] * param_5->v[1] +
-                   param_5->v[2] * param_5->v[2]) - fVar3)) {
+  outOtherNormal->v[2] = fVar1;
+  if (0.002 <= ABS((outNormal->v[0] * outNormal->v[0] + outNormal->v[1] * outNormal->v[1] +
+                   outNormal->v[2] * outNormal->v[2]) - fVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4f0,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outNormal ) )","(%g, %g, %g) len %g")
     ;
   }
-  if (0.002 <= ABS((param_6->v[0] * param_6->v[0] + param_6->v[1] * param_6->v[1] +
-                   param_6->v[2] * param_6->v[2]) - fVar3)) {
+  if (0.002 <= ABS((outParallel->v[0] * outParallel->v[0] + outParallel->v[1] * outParallel->v[1] +
+                   outParallel->v[2] * outParallel->v[2]) - fVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4f1,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outParallel ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_7->v[0] * param_7->v[0] + param_7->v[1] * param_7->v[1] +
-                   param_7->v[2] * param_7->v[2]) - fVar3)) {
+  if (0.002 <= ABS((outBelow->v[0] * outBelow->v[0] + outBelow->v[1] * outBelow->v[1] +
+                   outBelow->v[2] * outBelow->v[2]) - fVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4f2,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outBelow ) )","(%g, %g, %g) len %g");
   }
-  if (0.002 <= ABS((param_8->v[0] * param_8->v[0] + param_8->v[1] * param_8->v[1] +
-                   param_8->v[2] * param_8->v[2]) - fVar3)) {
+  if (0.002 <= ABS((outOtherNormal->v[0] * outOtherNormal->v[0] +
+                    outOtherNormal->v[1] * outOtherNormal->v[1] +
+                   outOtherNormal->v[2] * outOtherNormal->v[2]) - fVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4f3,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outOtherNormal ) )",
                        "(%g, %g, %g) len %g");
   }
-  if (0.001 <= ABS(param_6->v[0] * param_5->v[0] + param_6->v[1] * param_5->v[1] +
-                   param_6->v[2] * param_5->v[2])) {
+  if (0.001 <= ABS(outParallel->v[0] * outNormal->v[0] + outParallel->v[1] * outNormal->v[1] +
+                   outParallel->v[2] * outNormal->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4f4,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( outNormal, outParallel ) )",
                        "v0:%g %g %g, v1:%g %g %g, dot product: %g");
   }
-  if (0.001 <= ABS(param_7->v[0] * param_5->v[0] + param_7->v[1] * param_5->v[1] +
-                   param_7->v[2] * param_5->v[2])) {
+  if (0.001 <= ABS(outBelow->v[0] * outNormal->v[0] + outBelow->v[1] * outNormal->v[1] +
+                   outBelow->v[2] * outNormal->v[2])) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x4f5,
                        ASSERT_TYPE_ASSERT,"( Vec3IsOrthogonal( outNormal, outBelow ) )",
@@ -4476,13 +4514,14 @@ Edge_CalculateVectors
 
 void __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,ulong64 param_4,float4 *param_5,
-          float4 *param_6,float4 *param_7)
+          (BgHandler *handler,EdgeId edgeId,float fraction,ulong64 normalFaceIndex,float4 *outNormal
+          ,float4 *outParallel,float4 *outBelow)
 
 {
   float4 local_18;
   
-  Edge_CalculateVectors(param_1,param_2,param_3,param_4,param_5,param_6,param_7,&local_18);
+  Edge_CalculateVectors
+            (handler,edgeId,fraction,normalFaceIndex,outNormal,outParallel,outBelow,&local_18);
   return;
 }
 
@@ -4494,8 +4533,8 @@ Edge_CalculateVectors
 
 void __cdecl
 Edge_CalculateVectors
-          (BgHandler *param_1,EdgeId param_2,float param_3,ulong64 param_4,float4 *param_5,
-          float4 *param_6,float4 *param_7,float4 *param_8)
+          (BgHandler *handler,EdgeId edgeId,float fraction,ulong64 normalFaceIndex,float4 *outNormal
+          ,float4 *outParallel,float4 *outBelow,float4 *outOtherNormal)
 
 {
   __m128 _Var1;
@@ -4515,7 +4554,7 @@ Edge_CalculateVectors
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  local_78[0] = param_2;
+  local_78[0] = edgeId;
   uVar5 = EdgeId::GetEntityIndex(local_78);
   if (0x7a91f < uVar5) {
     EdgeId::GetEntityIndex(local_78);
@@ -4527,20 +4566,20 @@ Edge_CalculateVectors
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((fraction < 0.0) || (1.0 < fraction)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x502,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( fraction ) && ( fraction ) <= ( 1.0f )",
                        "fraction not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if (1 < param_4) {
+  if (1 < normalFaceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x503,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( normalFaceIndex ) && ( normalFaceIndex ) <= ( 1 )",
                        "normalFaceIndex not in [0, 1]\n\t%i not in [%i, %i]");
   }
-  Edge_CalculateNormals(param_1,local_78[0],param_5,param_8,(float4 *)&local_68);
+  Edge_CalculateNormals(handler,local_78[0],outNormal,outOtherNormal,(float4 *)&local_68);
   auVar7._0_4_ = local_68.m128_f32[0] * local_68.m128_f32[0];
   auVar7._4_4_ = local_68.m128_f32[1] * local_68.m128_f32[1];
   auVar7._8_4_ = local_68.m128_f32[2] * local_68.m128_f32[2];
@@ -4552,13 +4591,13 @@ Edge_CalculateVectors
   _Var2.m128_f32 = (float  [4])vdivps_avx(local_68.m128_f32,auVar7);
   auVar7 = vcmpps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,4);
   iVar6 = vmovmskps_avx(auVar7);
-  param_6->v = _Var2;
+  outParallel->v = _Var2;
   if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x508,
                        ASSERT_TYPE_SANITY,"( !Float4IsNaN( outParallel ) )","%s");
   }
-  auVar7 = *(undefined1 (*) [16])(param_8->v).m128_f32;
+  auVar7 = *(undefined1 (*) [16])(outOtherNormal->v).m128_f32;
   auVar9._0_4_ = auVar7._0_4_ * auVar7._0_4_;
   auVar9._4_4_ = auVar7._4_4_ * auVar7._4_4_;
   auVar9._8_4_ = auVar7._8_4_ * auVar7._8_4_;
@@ -4568,16 +4607,16 @@ Edge_CalculateVectors
   auVar9 = vhaddps_avx(auVar9,auVar9);
   auVar9 = vsqrtps_avx(auVar9);
   _Var2 = (__m128)vdivps_avx(auVar7,auVar9);
-  param_8->v = _Var2;
-  if (param_4 != 0) {
-    uVar3 = (param_5->v).m128_u64[0];
-    uVar4 = (param_5->v).m128_u64[1];
-    param_5->v = _Var2;
-    (param_8->v).m128_u64[0] = uVar3;
-    (param_8->v).m128_u64[1] = uVar4;
+  outOtherNormal->v = _Var2;
+  if (normalFaceIndex != 0) {
+    uVar3 = (outNormal->v).m128_u64[0];
+    uVar4 = (outNormal->v).m128_u64[1];
+    outNormal->v = _Var2;
+    (outOtherNormal->v).m128_u64[0] = uVar3;
+    (outOtherNormal->v).m128_u64[1] = uVar4;
   }
-  _Var2 = param_6->v;
-  _Var1 = param_5->v;
+  _Var2 = outParallel->v;
+  _Var1 = outNormal->v;
   auVar7 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
   auVar9 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var2,0xd2);
   auVar11._0_4_ = auVar7._0_4_ * auVar9._0_4_;
@@ -4591,14 +4630,14 @@ Edge_CalculateVectors
   auVar8._8_4_ = auVar7._8_4_ * auVar9._8_4_;
   auVar8._12_4_ = auVar7._12_4_ * auVar9._12_4_;
   _Var2 = (__m128)vsubps_avx(auVar11,auVar8);
-  param_7->v = _Var2;
-  if (param_4 != 0) {
+  outBelow->v = _Var2;
+  if (normalFaceIndex != 0) {
     _Var2 = (__m128)vsubps_avx(ZEXT816(0) << 0x20,(undefined1  [16])_Var2);
-    param_7->v = _Var2;
-    _Var2.m128_f32 = (float  [4])vsubps_avx(ZEXT816(0) << 0x20,param_6->v);
-    param_6->v = _Var2;
+    outBelow->v = _Var2;
+    _Var2.m128_f32 = (float  [4])vsubps_avx(ZEXT816(0) << 0x20,outParallel->v);
+    outParallel->v = _Var2;
   }
-  auVar7 = *(undefined1 (*) [16])(param_7->v).m128_f32;
+  auVar7 = *(undefined1 (*) [16])(outBelow->v).m128_f32;
   auVar10._0_4_ = auVar7._0_4_ * auVar7._0_4_;
   auVar10._4_4_ = auVar7._4_4_ * auVar7._4_4_;
   auVar10._8_4_ = auVar7._8_4_ * auVar7._8_4_;
@@ -4608,25 +4647,25 @@ Edge_CalculateVectors
   auVar9 = vhaddps_avx(auVar9,auVar9);
   auVar9 = vsqrtps_avx(auVar9);
   _Var2 = (__m128)vdivps_avx(auVar7,auVar9);
-  param_7->v = _Var2;
+  outBelow->v = _Var2;
   return;
 }
 
 
 // 14187CE30  Edge_CalculateOpenAngleRad  (universal/edge_octree.cpp:1310)
 
-float __cdecl Edge_CalculateOpenAngleRad(EdgeId param_1)
+float __cdecl Edge_CalculateOpenAngleRad(EdgeId edgeId)
 
 {
   ushort uVar1;
-  uint uVar2;
-  FlaggedEdgeMetadata *pFVar3;
+  uint edgeIndex;
+  FlaggedEdgeMetadata *pFVar2;
   EdgeId local_res8 [4];
   
-  local_res8[0] = param_1;
-  uVar2 = EdgeId::GetEdgeIndex(local_res8);
-  pFVar3 = MapEdgeList_LookupMetadata(uVar2);
-  uVar1 = pFVar3->packedOpenAngle;
+  local_res8[0] = edgeId;
+  edgeIndex = EdgeId::GetEdgeIndex(local_res8);
+  pFVar2 = MapEdgeList_LookupMetadata(edgeIndex);
+  uVar1 = pFVar2->packedOpenAngle;
   if (uVar1 == 0) {
     return 0.0;
   }
@@ -4641,7 +4680,7 @@ float __cdecl Edge_CalculateOpenAngleRad(EdgeId param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Edge_CalculateNormals(BgHandler *param_1,EdgeId param_2,vec3_t *param_3,vec3_t *param_4)
+Edge_CalculateNormals(BgHandler *handler,EdgeId edgeId,vec3_t *outNormal0,vec3_t *outNormal1)
 
 {
   float fVar1;
@@ -4653,7 +4692,7 @@ Edge_CalculateNormals(BgHandler *param_1,EdgeId param_2,vec3_t *param_3,vec3_t *
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  local_58[0] = param_2;
+  local_58[0] = edgeId;
   uVar2 = EdgeId::GetEntityIndex(local_58);
   if (0x7a91f < uVar2) {
     EdgeId::GetEntityIndex(local_58);
@@ -4665,26 +4704,26 @@ Edge_CalculateNormals(BgHandler *param_1,EdgeId param_2,vec3_t *param_3,vec3_t *
                        "edgeId.GetEntityIndex() doesn\'t index MAX_EDGE_ENTITY_INDEX\n\t%i not in [0, %i)"
                       );
   }
-  Edge_CalculateNormals(param_1,local_58[0],(float4 *)&local_38,(float4 *)&local_48,(float4 *)0x0);
-  param_3->v[0] = local_38.m128_f32[0];
+  Edge_CalculateNormals(handler,local_58[0],(float4 *)&local_38,(float4 *)&local_48,(float4 *)0x0);
+  outNormal0->v[0] = local_38.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_38,1);
-  param_3->v[1] = fVar1;
+  outNormal0->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_38,2);
-  param_3->v[2] = fVar1;
-  param_4->v[0] = local_48.m128_f32[0];
+  outNormal0->v[2] = fVar1;
+  outNormal1->v[0] = local_48.m128_f32[0];
   fVar1 = (float)vextractps_avx((undefined1  [16])local_48,1);
-  param_4->v[1] = fVar1;
+  outNormal1->v[1] = fVar1;
   fVar1 = (float)vextractps_avx((undefined1  [16])local_48,2);
-  param_4->v[2] = fVar1;
-  if (0.002 <= ABS((param_3->v[0] * param_3->v[0] + param_3->v[1] * param_3->v[1] +
-                   param_3->v[2] * param_3->v[2]) - 1.0)) {
+  outNormal1->v[2] = fVar1;
+  if (0.002 <= ABS((outNormal0->v[0] * outNormal0->v[0] + outNormal0->v[1] * outNormal0->v[1] +
+                   outNormal0->v[2] * outNormal0->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x530,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outNormal0 ) )","(%g, %g, %g) len %g"
                       );
   }
-  if (0.002 <= ABS((param_4->v[0] * param_4->v[0] + param_4->v[1] * param_4->v[1] +
-                   param_4->v[2] * param_4->v[2]) - 1.0)) {
+  if (0.002 <= ABS((outNormal1->v[0] * outNormal1->v[0] + outNormal1->v[1] * outNormal1->v[1] +
+                   outNormal1->v[2] * outNormal1->v[2]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x531,
                        ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( outNormal1 ) )","(%g, %g, %g) len %g"
@@ -4701,7 +4740,8 @@ Edge_CalculateNormals(BgHandler *param_1,EdgeId param_2,vec3_t *param_3,vec3_t *
 
 void __cdecl
 Edge_CalculateNormals
-          (BgHandler *param_1,EdgeId param_2,float4 *param_3,float4 *param_4,float4 *param_5)
+          (BgHandler *handler,EdgeId edgeId,float4 *r_outNormal0,float4 *outNormal1,
+          float4 *outLineDir)
 
 {
   ushort uVar1;
@@ -4710,7 +4750,8 @@ Edge_CalculateNormals
   bool bVar4;
   uint uVar5;
   FlaggedEdgeMetadata *pFVar6;
-  vector4 *pvVar7;
+  vector4 *entityTransform;
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
@@ -4718,9 +4759,8 @@ Edge_CalculateNormals
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
   undefined1 auStackY_128 [32];
   EdgeId local_e8 [2];
   __m128 local_d8;
@@ -4730,7 +4770,7 @@ Edge_CalculateNormals
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_e8[0] = param_2;
+  local_e8[0] = edgeId;
   uVar5 = EdgeId::GetEntityIndex(local_e8);
   if (0x7a91f < uVar5) {
     EdgeId::GetEntityIndex(local_e8);
@@ -4746,113 +4786,113 @@ Edge_CalculateNormals
   pFVar6 = MapEdgeList_LookupMetadata(uVar5);
   bVar4 = EdgeId::GetIsDynamic(local_e8);
   if (bVar4) {
-    Edge_GetEntityTransform(param_1,local_e8,&local_a8);
-    pvVar7 = &local_a8;
-    Edge_GetDynamicLineSegment(pvVar7,local_e8,(float4 (*) [2])&local_d8,param_3);
+    Edge_GetEntityTransform(handler,local_e8,&local_a8);
+    entityTransform = &local_a8;
+    Edge_GetDynamicLineSegment(entityTransform,local_e8,(float4 (*) [2])&local_d8,r_outNormal0);
     auVar3 = vsubps_avx(local_c8,(undefined1  [16])local_d8);
-    auVar17 = ZEXT1664(auVar3);
+    auVar16 = ZEXT1664(auVar3);
   }
   else {
     uVar5 = EdgeId::GetEdgeIndex(local_e8);
-    pvVar7 = (vector4 *)MapEdgeList_LookupSegment(uVar5);
-    auVar3._0_8_ = pvVar7->_padding_;
-    auVar3._8_8_ = pvVar7->_padding_;
-    auVar2._0_8_ = pvVar7->_padding_;
-    auVar2._8_8_ = pvVar7->_padding_;
+    entityTransform = (vector4 *)MapEdgeList_LookupSegment(uVar5);
+    auVar3._0_8_ = entityTransform->_padding_;
+    auVar3._8_8_ = entityTransform->_padding_;
+    auVar2._0_8_ = entityTransform->_padding_;
+    auVar2._8_8_ = entityTransform->_padding_;
     auVar3 = vsubps_avx(auVar3,auVar2);
-    auVar17 = ZEXT1664(auVar3);
+    auVar16 = ZEXT1664(auVar3);
     EdgeAdjacentFaceNormalUnpack
-              ((DiskStaticLineSegment *)pvVar7,pFVar6->packedAdjacentNormal,param_3);
+              ((DiskStaticLineSegment *)entityTransform,pFVar6->packedAdjacentNormal,r_outNormal0);
   }
-  if (param_5 != (float4 *)0x0) {
-    param_5->v = auVar17._0_16_;
+  if (outLineDir != (float4 *)0x0) {
+    outLineDir->v = auVar16._0_16_;
   }
   uVar1 = pFVar6->packedOpenAngle;
   if (uVar1 == 0) {
-    auVar9._0_12_ = ZEXT812(0);
-    auVar9._12_4_ = 0;
+    auVar8._0_12_ = ZEXT812(0);
+    auVar8._12_4_ = 0;
   }
   else {
     uVar5 = ((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^ 0x80000001) >> 1 |
             (uVar1 & 0xffff8000) << 0x10;
-    pvVar7 = (vector4 *)(ulonglong)uVar5;
+    entityTransform = (vector4 *)(ulonglong)uVar5;
     local_e8[0].m_edgeIndex = uVar5;
-    auVar9 = ZEXT416(uVar5);
+    auVar8 = ZEXT416(uVar5);
   }
-  auVar8._0_4_ = auVar17._0_4_ * auVar17._0_4_;
-  auVar8._4_4_ = auVar17._4_4_ * auVar17._4_4_;
-  auVar8._8_4_ = auVar17._8_4_ * auVar17._8_4_;
-  auVar8._12_4_ = auVar17._12_4_ * auVar17._12_4_;
-  auVar3 = vinsertps_avx(auVar8,auVar8,8);
-  vshufps_avx(auVar9,auVar9,0);
+  auVar7._0_4_ = auVar16._0_4_ * auVar16._0_4_;
+  auVar7._4_4_ = auVar16._4_4_ * auVar16._4_4_;
+  auVar7._8_4_ = auVar16._8_4_ * auVar16._8_4_;
+  auVar7._12_4_ = auVar16._12_4_ * auVar16._12_4_;
+  auVar3 = vinsertps_avx(auVar7,auVar7,8);
+  vshufps_avx(auVar8,auVar8,0);
   auVar3 = vhaddps_avx(auVar3,auVar3);
-  auVar16 = ZEXT1664(auVar3);
-  Float4SinCos((float4 *)pvVar7,(float4 *)&local_b8,(float4 *)&local_d8);
-  auVar3 = vhaddps_avx(auVar16._0_16_,auVar16._0_16_);
+  auVar15 = ZEXT1664(auVar3);
+  Float4SinCos((float4 *)entityTransform,(float4 *)&local_b8,(float4 *)&local_d8);
+  auVar3 = vhaddps_avx(auVar15._0_16_,auVar15._0_16_);
   auVar3 = vrsqrtps_avx(auVar3);
-  auVar12._0_4_ = auVar3._0_4_ * auVar17._0_4_ * local_b8.m128_f32[0];
-  auVar12._4_4_ = auVar3._4_4_ * auVar17._4_4_ * local_b8.m128_f32[1];
-  auVar12._8_4_ = auVar3._8_4_ * auVar17._8_4_ * local_b8.m128_f32[2];
-  auVar12._12_4_ = auVar3._12_4_ * auVar17._12_4_ * local_b8.m128_f32[3];
-  auVar2 = vblendps_avx(auVar12,(undefined1  [16])local_d8,8);
-  auVar3 = *(undefined1 (*) [16])(param_3->v).m128_f32;
-  auVar9 = vshufps_avx(auVar2,auVar2,0xd2);
-  auVar8 = vshufps_avx(auVar2,auVar2,0xc9);
+  auVar11._0_4_ = auVar3._0_4_ * auVar16._0_4_ * local_b8.m128_f32[0];
+  auVar11._4_4_ = auVar3._4_4_ * auVar16._4_4_ * local_b8.m128_f32[1];
+  auVar11._8_4_ = auVar3._8_4_ * auVar16._8_4_ * local_b8.m128_f32[2];
+  auVar11._12_4_ = auVar3._12_4_ * auVar16._12_4_ * local_b8.m128_f32[3];
+  auVar2 = vblendps_avx(auVar11,(undefined1  [16])local_d8,8);
+  auVar3 = *(undefined1 (*) [16])(r_outNormal0->v).m128_f32;
+  auVar8 = vshufps_avx(auVar2,auVar2,0xd2);
+  auVar7 = vshufps_avx(auVar2,auVar2,0xc9);
   auVar2 = vshufps_avx(auVar2,auVar2,0xff);
-  auVar11 = vshufps_avx(auVar3,auVar3,0xd2);
-  auVar13._0_4_ = auVar11._0_4_ * auVar8._0_4_;
-  auVar13._4_4_ = auVar11._4_4_ * auVar8._4_4_;
-  auVar13._8_4_ = auVar11._8_4_ * auVar8._8_4_;
-  auVar13._12_4_ = auVar11._12_4_ * auVar8._12_4_;
-  auVar11 = vshufps_avx(auVar3,auVar3,0xc9);
-  auVar10._0_4_ = auVar11._0_4_ * auVar9._0_4_;
-  auVar10._4_4_ = auVar11._4_4_ * auVar9._4_4_;
-  auVar10._8_4_ = auVar11._8_4_ * auVar9._8_4_;
-  auVar10._12_4_ = auVar11._12_4_ * auVar9._12_4_;
-  auVar11 = vsubps_avx(auVar13,auVar10);
-  auVar15._0_4_ = auVar11._0_4_ + auVar11._0_4_;
-  auVar15._4_4_ = auVar11._4_4_ + auVar11._4_4_;
-  auVar15._8_4_ = auVar11._8_4_ + auVar11._8_4_;
-  auVar15._12_4_ = auVar11._12_4_ + auVar11._12_4_;
-  auVar11 = vshufps_avx(auVar15,auVar15,0xd2);
-  auVar14._0_4_ = auVar11._0_4_ * auVar8._0_4_;
-  auVar14._4_4_ = auVar11._4_4_ * auVar8._4_4_;
-  auVar14._8_4_ = auVar11._8_4_ * auVar8._8_4_;
-  auVar14._12_4_ = auVar11._12_4_ * auVar8._12_4_;
-  auVar8 = vshufps_avx(auVar15,auVar15,0xc9);
-  auVar11._0_4_ = auVar8._0_4_ * auVar9._0_4_;
-  auVar11._4_4_ = auVar8._4_4_ * auVar9._4_4_;
-  auVar11._8_4_ = auVar8._8_4_ * auVar9._8_4_;
-  auVar11._12_4_ = auVar8._12_4_ * auVar9._12_4_;
-  auVar9 = vsubps_avx(auVar14,auVar11);
-  (param_4->v).m128_f32[0] = auVar9._0_4_ + auVar2._0_4_ * auVar15._0_4_ + auVar3._0_4_;
-  (param_4->v).m128_f32[1] = auVar9._4_4_ + auVar2._4_4_ * auVar15._4_4_ + auVar3._4_4_;
-  (param_4->v).m128_f32[2] = auVar9._8_4_ + auVar2._8_4_ * auVar15._8_4_ + auVar3._8_4_;
-  (param_4->v).m128_f32[3] = auVar9._12_4_ + auVar2._12_4_ * auVar15._12_4_ + auVar3._12_4_;
+  auVar10 = vshufps_avx(auVar3,auVar3,0xd2);
+  auVar12._0_4_ = auVar10._0_4_ * auVar7._0_4_;
+  auVar12._4_4_ = auVar10._4_4_ * auVar7._4_4_;
+  auVar12._8_4_ = auVar10._8_4_ * auVar7._8_4_;
+  auVar12._12_4_ = auVar10._12_4_ * auVar7._12_4_;
+  auVar10 = vshufps_avx(auVar3,auVar3,0xc9);
+  auVar9._0_4_ = auVar10._0_4_ * auVar8._0_4_;
+  auVar9._4_4_ = auVar10._4_4_ * auVar8._4_4_;
+  auVar9._8_4_ = auVar10._8_4_ * auVar8._8_4_;
+  auVar9._12_4_ = auVar10._12_4_ * auVar8._12_4_;
+  auVar10 = vsubps_avx(auVar12,auVar9);
+  auVar14._0_4_ = auVar10._0_4_ + auVar10._0_4_;
+  auVar14._4_4_ = auVar10._4_4_ + auVar10._4_4_;
+  auVar14._8_4_ = auVar10._8_4_ + auVar10._8_4_;
+  auVar14._12_4_ = auVar10._12_4_ + auVar10._12_4_;
+  auVar10 = vshufps_avx(auVar14,auVar14,0xd2);
+  auVar13._0_4_ = auVar10._0_4_ * auVar7._0_4_;
+  auVar13._4_4_ = auVar10._4_4_ * auVar7._4_4_;
+  auVar13._8_4_ = auVar10._8_4_ * auVar7._8_4_;
+  auVar13._12_4_ = auVar10._12_4_ * auVar7._12_4_;
+  auVar7 = vshufps_avx(auVar14,auVar14,0xc9);
+  auVar10._0_4_ = auVar7._0_4_ * auVar8._0_4_;
+  auVar10._4_4_ = auVar7._4_4_ * auVar8._4_4_;
+  auVar10._8_4_ = auVar7._8_4_ * auVar8._8_4_;
+  auVar10._12_4_ = auVar7._12_4_ * auVar8._12_4_;
+  auVar8 = vsubps_avx(auVar13,auVar10);
+  (outNormal1->v).m128_f32[0] = auVar8._0_4_ + auVar2._0_4_ * auVar14._0_4_ + auVar3._0_4_;
+  (outNormal1->v).m128_f32[1] = auVar8._4_4_ + auVar2._4_4_ * auVar14._4_4_ + auVar3._4_4_;
+  (outNormal1->v).m128_f32[2] = auVar8._8_4_ + auVar2._8_4_ * auVar14._8_4_ + auVar3._8_4_;
+  (outNormal1->v).m128_f32[3] = auVar8._12_4_ + auVar2._12_4_ * auVar14._12_4_ + auVar3._12_4_;
   return;
 }
 
 
 // 14187C870  Edge_CalculateLengthSq  (universal/edge_octree.cpp:1371)
 
-float __cdecl Edge_CalculateLengthSq(EdgeId param_1)
+float __cdecl Edge_CalculateLengthSq(EdgeId edgeId)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
-  float4 (*pafVar3) [2];
-  undefined1 auVar4 [16];
+  uint edgeIndex;
+  float4 (*pafVar2) [2];
+  undefined1 auVar3 [16];
   EdgeId local_18 [3];
   
-  local_18[0] = param_1;
-  uVar2 = EdgeId::GetEdgeIndex(local_18);
-  pafVar3 = MapEdgeList_LookupSegment(uVar2);
-  auVar1 = vsubps_avx((undefined1  [16])(*pafVar3)[0].v,(undefined1  [16])(*pafVar3)[1].v);
-  auVar4._0_4_ = auVar1._0_4_ * auVar1._0_4_;
-  auVar4._4_4_ = auVar1._4_4_ * auVar1._4_4_;
-  auVar4._8_4_ = auVar1._8_4_ * auVar1._8_4_;
-  auVar4._12_4_ = auVar1._12_4_ * auVar1._12_4_;
-  auVar1 = vhaddps_avx(auVar4,auVar4);
+  local_18[0] = edgeId;
+  edgeIndex = EdgeId::GetEdgeIndex(local_18);
+  pafVar2 = MapEdgeList_LookupSegment(edgeIndex);
+  auVar1 = vsubps_avx((undefined1  [16])(*pafVar2)[0].v,(undefined1  [16])(*pafVar2)[1].v);
+  auVar3._0_4_ = auVar1._0_4_ * auVar1._0_4_;
+  auVar3._4_4_ = auVar1._4_4_ * auVar1._4_4_;
+  auVar3._8_4_ = auVar1._8_4_ * auVar1._8_4_;
+  auVar3._12_4_ = auVar1._12_4_ * auVar1._12_4_;
+  auVar1 = vhaddps_avx(auVar3,auVar3);
   auVar1 = vhaddps_avx(auVar1,auVar1);
   return auVar1._0_4_;
 }
@@ -4860,17 +4900,17 @@ float __cdecl Edge_CalculateLengthSq(EdgeId param_1)
 
 // 14187FDE0  Edge_GetFlags  (universal/edge_octree.cpp:1379)
 
-edgeFlags_t __cdecl Edge_GetFlags(EdgeId param_1)
+edgeFlags_t __cdecl Edge_GetFlags(EdgeId edgeId)
 
 {
-  uint uVar1;
-  FlaggedEdgeMetadata *pFVar2;
+  uint edgeIndex;
+  FlaggedEdgeMetadata *pFVar1;
   EdgeId local_res8 [4];
   
-  local_res8[0] = param_1;
-  uVar1 = EdgeId::GetEdgeIndex(local_res8);
-  pFVar2 = MapEdgeList_LookupMetadata(uVar1);
-  return pFVar2->flags;
+  local_res8[0] = edgeId;
+  edgeIndex = EdgeId::GetEdgeIndex(local_res8);
+  pFVar1 = MapEdgeList_LookupMetadata(edgeIndex);
+  return pFVar1->flags;
 }
 
 
@@ -4907,7 +4947,8 @@ bool __cdecl Edge_HasEdges(void)
 
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 
-ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,AdjacentEdgeInfo *param_3)
+ulong64 __cdecl
+Edge_GetAdjacentEdges(EdgeId edgeId,edgeFlags_t flag,AdjacentEdgeInfo *outAdjacentEdgeInfo)
 
 {
   ushort uVar1;
@@ -4924,11 +4965,11 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
   AdjacentEdgeInfo *this;
   longlong lVar12;
   float fVar13;
-  float fVar14;
+  float max;
   EdgeId local_res8;
   EdgeId local_58 [4];
   
-  local_res8 = param_1;
+  local_res8 = edgeId;
   uVar6 = EdgeId::GetEntityIndex(&local_res8);
   if (0x7a91f < uVar6) {
     EdgeId::GetEntityIndex(&local_res8);
@@ -4945,7 +4986,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
   if ((((pMVar8 == (MapEdgeList *)0x0) ||
        (pMVar8->edgeAdjacencyMetadata == (EdgeAdjacencyMetadata *)0x0)) ||
       (pMVar8->edgeAdjacency == (EdgeAdjacency *)0x0)) ||
-     (bVar4 = EdgeAdjacencySupported(param_2), !bVar4)) {
+     (bVar4 = EdgeAdjacencySupported(flag), !bVar4)) {
     return 0;
   }
   uVar6 = EdgeId::GetEdgeIndex(&local_res8);
@@ -4961,8 +5002,8 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
   }
   uVar10 = 0;
   uVar9 = uVar10;
-  if (param_2 != MOUNT) {
-    if (param_2 != INTERACTION) {
+  if (flag != MOUNT) {
+    if (flag != INTERACTION) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x58e,
                          ASSERT_TYPE_ASSERT,"",
@@ -4972,11 +5013,11 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
   }
   EVar2 = pMVar8->edgeAdjacencyMetadata[uVar6];
   lVar12 = pMVar8->edgeAdjacencyMetadata[uVar6].startIndex + uVar9;
-  if (param_2 == MOUNT) {
+  if (flag == MOUNT) {
     uVar6 = (uint)EVar2 >> 0x17;
   }
   else {
-    if (param_2 != INTERACTION) {
+    if (flag != INTERACTION) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edge_octree.cpp",0x57e,
                          ASSERT_TYPE_ASSERT,"",
@@ -4987,7 +5028,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
   uVar9 = (ulonglong)(uVar6 & 3);
   if ((uVar6 & 3) < 3) {
     if (uVar9 != 0) {
-      fVar14 = 1.0;
+      max = 1.0;
       lVar11 = lVar12 * 0xc;
       do {
         if (pMVar8->numEdgeAdjacency <= (uint)((int)uVar10 + (int)lVar12)) {
@@ -5008,7 +5049,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
         else {
           EdgeId::Set(local_58,*(uint *)((longlong)&pEVar3->adjEdge + lVar11));
         }
-        this = param_3 + uVar10;
+        this = outAdjacentEdgeInfo + uVar10;
         this->id = local_res8;
         uVar1 = *(ushort *)((longlong)&pEVar3->start + lVar11);
         if (uVar1 == 0) {
@@ -5018,7 +5059,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
           fVar13 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^
                            0x80000001) >> 1 | (uVar1 & 0xffff8000) << 0x10);
         }
-        fVar13 = I_fclamp(fVar13,0.0,fVar14);
+        fVar13 = I_fclamp(fVar13,0.0,max);
         this->fractions[0] = fVar13;
         uVar1 = *(ushort *)((longlong)&pEVar3->end + lVar11);
         if (uVar1 == 0) {
@@ -5028,7 +5069,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
           fVar13 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^
                            0x80000001) >> 1 | (uVar1 & 0xffff8000) << 0x10);
         }
-        fVar13 = I_fclamp(fVar13,0.0,fVar14);
+        fVar13 = I_fclamp(fVar13,0.0,max);
         this->fractions[1] = fVar13;
         this->otherId = local_58[0];
         uVar1 = *(ushort *)((longlong)&pEVar3->adjStart + lVar11);
@@ -5039,7 +5080,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
           fVar13 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^
                            0x80000001) >> 1 | (uVar1 & 0xffff8000) << 0x10);
         }
-        fVar13 = I_fclamp(fVar13,0.0,fVar14);
+        fVar13 = I_fclamp(fVar13,0.0,max);
         this->otherFractions[0] = fVar13;
         uVar1 = *(ushort *)((longlong)&pEVar3->adjEnd + lVar11);
         if (uVar1 == 0) {
@@ -5049,7 +5090,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
           fVar13 = (float)(((uVar1 & 0x3fff) * 0x4000 - (~((uint)uVar1 << 0xe) & 0x10000000) ^
                            0x80000001) >> 1 | (uVar1 & 0xffff8000) << 0x10);
         }
-        fVar13 = I_fclamp(fVar13,0.0,fVar14);
+        fVar13 = I_fclamp(fVar13,0.0,max);
         this->otherFractions[1] = fVar13;
         bVar4 = EdgeId::GetIsDynamic(&this->otherId);
         bVar5 = EdgeId::GetIsDynamic(&this->id);
@@ -5091,7 +5132,7 @@ ulong64 __cdecl Edge_GetAdjacentEdges(EdgeId param_1,edgeFlags_t param_2,Adjacen
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4AnglesToAxis(float4 *param_1,vector3 *param_2)
+void Float4AnglesToAxis(float4 *angles,vector3 *axis)
 
 {
   vector3 *pvVar1;
@@ -5114,17 +5155,17 @@ void Float4AnglesToAxis(float4 *param_1,vector3 *param_2)
                               CONCAT48(in_XMM0_Dc * g_degreeToRadian.v._8_4_,
                                        CONCAT44(in_XMM0_Db * g_degreeToRadian.v._4_4_,
                                                 in_XMM0_Da * g_degreeToRadian.v._0_4_))));
-  pvVar1 = param_2;
-  Float4RadianToQuat(param_1,&param_2->x);
-  Float4UnitQuatToAxis((vector3 *)param_1,&pvVar1->x);
+  pvVar1 = axis;
+  Float4RadianToQuat(angles,&axis->x);
+  Float4UnitQuatToAxis((vector3 *)angles,&pvVar1->x);
   local_48 = auVar2._0_8_;
   uStack_40 = auVar2._8_8_;
-  (param_2->x).v.m128_u64[0] = local_48;
-  (param_2->x).v.m128_u64[1] = uStack_40;
-  (param_2->y).v.m128_u64[0] = in_XMM1_Qa;
-  (param_2->y).v.m128_u64[1] = in_XMM1_Qb;
-  (param_2->z).v.m128_u64[0] = in_XMM2_Qa;
-  (param_2->z).v.m128_u64[1] = in_XMM2_Qb;
+  (axis->x).v.m128_u64[0] = local_48;
+  (axis->x).v.m128_u64[1] = uStack_40;
+  (axis->y).v.m128_u64[0] = in_XMM1_Qa;
+  (axis->y).v.m128_u64[1] = in_XMM1_Qb;
+  (axis->z).v.m128_u64[0] = in_XMM2_Qa;
+  (axis->z).v.m128_u64[1] = in_XMM2_Qb;
   return;
 }
 
@@ -5133,7 +5174,7 @@ void Float4AnglesToAxis(float4 *param_1,vector3 *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4BlendxyZW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendxyZW(float4 *v0,float4 *v1,float4 *result)
 
 {
   __m128 _Var1;
@@ -5141,7 +5182,7 @@ void Float4BlendxyZW(float4 *param_1,float4 *param_2,float4 *param_3)
   undefined1 in_XMM1 [16];
   
   _Var1 = (__m128)vblendps_avx(in_ZMM0._0_16_,in_XMM1,3);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5150,7 +5191,7 @@ void Float4BlendxyZW(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4BlendxYzW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendxYzW(float4 *v0,float4 *v1,float4 *result)
 
 {
   __m128 _Var1;
@@ -5158,7 +5199,7 @@ void Float4BlendxYzW(float4 *param_1,float4 *param_2,float4 *param_3)
   undefined1 in_XMM1 [16];
   
   _Var1 = (__m128)vblendps_avx(in_ZMM0._0_16_,in_XMM1,5);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5167,7 +5208,7 @@ void Float4BlendxYzW(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4BlendxYZW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendxYZW(float4 *v0,float4 *v1,float4 *result)
 
 {
   __m128 _Var1;
@@ -5175,7 +5216,7 @@ void Float4BlendxYZW(float4 *param_1,float4 *param_2,float4 *param_3)
   undefined1 in_XMM1 [16];
   
   _Var1 = (__m128)vblendps_avx(in_ZMM0._0_16_,in_XMM1,1);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5184,7 +5225,7 @@ void Float4BlendxYZW(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4BlendXyzW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendXyzW(float4 *v0,float4 *v1,float4 *result)
 
 {
   __m128 _Var1;
@@ -5192,7 +5233,7 @@ void Float4BlendXyzW(float4 *param_1,float4 *param_2,float4 *param_3)
   undefined1 in_XMM1 [16];
   
   _Var1 = (__m128)vblendps_avx(in_ZMM0._0_16_,in_XMM1,6);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5201,7 +5242,7 @@ void Float4BlendXyzW(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4BlendXyZW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendXyZW(float4 *v0,float4 *v1,float4 *result)
 
 {
   __m128 _Var1;
@@ -5209,7 +5250,7 @@ void Float4BlendXyZW(float4 *param_1,float4 *param_2,float4 *param_3)
   undefined1 in_XMM1 [16];
   
   _Var1 = (__m128)vblendps_avx(in_ZMM0._0_16_,in_XMM1,2);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5218,7 +5259,7 @@ void Float4BlendXyZW(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4BlendXYzW(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4BlendXYzW(float4 *v0,float4 *v1,float4 *result)
 
 {
   __m128 _Var1;
@@ -5226,7 +5267,7 @@ void Float4BlendXYzW(float4 *param_1,float4 *param_2,float4 *param_3)
   undefined1 in_XMM1 [16];
   
   _Var1 = (__m128)vblendps_avx(in_ZMM0._0_16_,in_XMM1,4);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5236,7 +5277,7 @@ void Float4BlendXYzW(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4QuatRotationAxis(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4QuatRotationAxis(float4 *axis,float4 *angle,float4 *result)
 
 {
   __m128 _Var1;
@@ -5260,7 +5301,7 @@ void Float4QuatRotationAxis(float4 *param_1,float4 *param_2,float4 *param_3)
   auVar2 = vinsertps_avx(auVar2,auVar2,8);
   auVar2 = vhaddps_avx(auVar2,auVar2);
   auVar4 = ZEXT1664(auVar2);
-  Float4SinCos(param_1,(float4 *)&local_58,(float4 *)&local_48);
+  Float4SinCos(axis,(float4 *)&local_58,(float4 *)&local_48);
   auVar2 = vhaddps_avx(auVar4._0_16_,auVar4._0_16_);
   auVar2 = vrsqrtps_avx(auVar2);
   auVar3._0_4_ = auVar2._0_4_ * in_XMM0_Da * local_58.m128_f32[0];
@@ -5268,7 +5309,7 @@ void Float4QuatRotationAxis(float4 *param_1,float4 *param_2,float4 *param_3)
   auVar3._8_4_ = auVar2._8_4_ * in_XMM0_Dc * local_58.m128_f32[2];
   auVar3._12_4_ = auVar2._12_4_ * in_XMM0_Dd * local_58.m128_f32[3];
   _Var1.m128_f32 = (float  [4])vblendps_avx(auVar3,local_48.m128_f32,8);
-  param_3->v = _Var1;
+  result->v = _Var1;
   return;
 }
 
@@ -5277,7 +5318,7 @@ void Float4QuatRotationAxis(float4 *param_1,float4 *param_2,float4 *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4QuatTransform(float4 *param_1,float4 *param_2,float4 *param_3)
+void Float4QuatTransform(float4 *quat,float4 *v,float4 *outResult)
 
 {
   undefined1 auVar1 [16];
@@ -5322,10 +5363,10 @@ void Float4QuatTransform(float4 *param_1,float4 *param_2,float4 *param_3)
   auVar5._8_4_ = auVar2._8_4_ * auVar1._8_4_;
   auVar5._12_4_ = auVar2._12_4_ * auVar1._12_4_;
   auVar1 = vsubps_avx(auVar7,auVar5);
-  (param_3->v).m128_f32[0] = auVar1._0_4_ + auVar3._0_4_ * auVar4._0_4_ + in_ZMM1._0_4_;
-  (param_3->v).m128_f32[1] = auVar1._4_4_ + auVar3._4_4_ * auVar4._4_4_ + in_ZMM1._4_4_;
-  (param_3->v).m128_f32[2] = auVar1._8_4_ + auVar3._8_4_ * auVar4._8_4_ + in_ZMM1._8_4_;
-  (param_3->v).m128_f32[3] = auVar1._12_4_ + auVar3._12_4_ * auVar4._12_4_ + in_ZMM1._12_4_;
+  (outResult->v).m128_f32[0] = auVar1._0_4_ + auVar3._0_4_ * auVar4._0_4_ + in_ZMM1._0_4_;
+  (outResult->v).m128_f32[1] = auVar1._4_4_ + auVar3._4_4_ * auVar4._4_4_ + in_ZMM1._4_4_;
+  (outResult->v).m128_f32[2] = auVar1._8_4_ + auVar3._8_4_ * auVar4._8_4_ + in_ZMM1._8_4_;
+  (outResult->v).m128_f32[3] = auVar1._12_4_ + auVar3._12_4_ * auVar4._12_4_ + in_ZMM1._12_4_;
   return;
 }
 

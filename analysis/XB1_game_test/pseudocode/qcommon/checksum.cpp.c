@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_BlockChecksum128(void *param_1,ulong64 param_2,int param_3,uint (*param_4) [4])
+void __cdecl Com_BlockChecksum128(void *buffer,ulong64 length,int key,uint (*outChecksum) [4])
 
 {
   uint uVar1;
@@ -33,9 +33,9 @@ void __cdecl Com_BlockChecksum128(void *param_1,ulong64 param_2,int param_3,uint
   local_a8.state[1] = 0xefcdab89;
   local_a8.state[2] = 0x98badcfe;
   local_a8.state[3] = 0x10325476;
-  local_a8.buffer._0_4_ = param_3;
-  if ((param_2 < 0x8000000000000000) && (param_2 + 0x80000000 < 0x100000000)) {
-    MD4Update(&local_a8,param_1,(uint)param_2);
+  local_a8.buffer._0_4_ = key;
+  if ((length < 0x8000000000000000) && (length + 0x80000000 < 0x100000000)) {
+    MD4Update(&local_a8,buffer,(uint)length);
     uVar3 = 0;
     lVar12 = 2;
     puVar5 = local_48 + 2;
@@ -94,7 +94,7 @@ void __cdecl Com_BlockChecksum128(void *param_1,ulong64 param_2,int param_3,uint
     }
     memcpy(local_a8.buffer + uVar4,local_48 + uVar8,(ulonglong)(8 - (int)uVar8));
     lVar12 = 4;
-    puVar6 = (undefined1 *)((longlong)*param_4 + 2);
+    puVar6 = (undefined1 *)((longlong)*outChecksum + 2);
     do {
       puVar6[-2] = (char)local_a8.state[uVar9];
       puVar6[-1] = *(undefined1 *)((longlong)local_a8.state + uVar9 * 4 + 1);
@@ -115,22 +115,22 @@ void __cdecl Com_BlockChecksum128(void *param_1,ulong64 param_2,int param_3,uint
 
 // 140F41840  MD4Init  (qcommon/md4.cpp:62)
 
-void __cdecl MD4Init(MD4_CTX *param_1)
+void __cdecl MD4Init(MD4_CTX *context)
 
 {
-  param_1->state[0] = 0x67452301;
-  param_1->count[0] = 0;
-  param_1->count[1] = 0;
-  param_1->state[1] = 0xefcdab89;
-  param_1->state[2] = 0x98badcfe;
-  param_1->state[3] = 0x10325476;
+  context->state[0] = 0x67452301;
+  context->count[0] = 0;
+  context->count[1] = 0;
+  context->state[1] = 0xefcdab89;
+  context->state[2] = 0x98badcfe;
+  context->state[3] = 0x10325476;
   return;
 }
 
 
 // 140F41FB0  MD4Update  (qcommon/md4.cpp:74)
 
-void __cdecl MD4Update(MD4_CTX *param_1,uchar *param_2,uint param_3)
+void __cdecl MD4Update(MD4_CTX *context,uchar *input,uint inputLen)
 
 {
   uint uVar1;
@@ -138,31 +138,31 @@ void __cdecl MD4Update(MD4_CTX *param_1,uchar *param_2,uint param_3)
   uint uVar4;
   ulonglong uVar2;
   
-  uVar1 = param_1->count[0] >> 3 & 0x3f;
+  uVar1 = context->count[0] >> 3 & 0x3f;
   uVar2 = (ulonglong)uVar1;
-  uVar3 = param_1->count[1];
-  uVar4 = param_1->count[0] + param_3 * 8;
-  param_1->count[0] = uVar4;
-  if (uVar4 < param_3 * 8) {
+  uVar3 = context->count[1];
+  uVar4 = context->count[0] + inputLen * 8;
+  context->count[0] = uVar4;
+  if (uVar4 < inputLen * 8) {
     uVar3 = uVar3 + 1;
   }
   uVar1 = -uVar1;
   uVar4 = uVar1 + 0x40;
-  param_1->count[1] = (param_3 >> 0x1d) + uVar3;
-  if (param_3 < uVar4) {
+  context->count[1] = (inputLen >> 0x1d) + uVar3;
+  if (inputLen < uVar4) {
     uVar3 = 0;
   }
   else {
-    memcpy(param_1->buffer + uVar2,param_2,(ulonglong)uVar4);
-    MD4Transform(param_1->state,param_1->buffer);
-    while (uVar3 = uVar4, uVar1 + 0x7f < param_3) {
-      MD4Transform(param_1->state,param_2 + uVar3);
+    memcpy(context->buffer + uVar2,input,(ulonglong)uVar4);
+    MD4Transform(context->state,context->buffer);
+    while (uVar3 = uVar4, uVar1 + 0x7f < inputLen) {
+      MD4Transform(context->state,input + uVar3);
       uVar4 = uVar3 + 0x40;
       uVar1 = uVar3;
     }
     uVar2 = 0;
   }
-  memcpy(param_1->buffer + uVar2,param_2 + uVar3,(ulonglong)(param_3 - uVar3));
+  memcpy(context->buffer + uVar2,input + uVar3,(ulonglong)(inputLen - uVar3));
   return;
 }
 
@@ -172,55 +172,55 @@ void __cdecl MD4Update(MD4_CTX *param_1,uchar *param_2,uint param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl MD4Final(uchar *param_1,MD4_CTX *param_2)
+void __cdecl MD4Final(uchar *digest,MD4_CTX *context)
 
 {
   longlong lVar1;
   uchar *puVar2;
   uint uVar3;
   ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
+  uint inputLen;
+  ulonglong uVar5;
+  longlong lVar6;
   undefined1 auStack_38 [32];
   uchar local_18 [8];
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_38;
   uVar4 = 0;
-  lVar7 = 2;
+  lVar6 = 2;
   puVar2 = local_18 + 2;
-  uVar6 = uVar4;
+  uVar5 = uVar4;
   do {
-    lVar1 = uVar6 * 4;
-    puVar2[-2] = (uchar)param_2->count[uVar6];
-    puVar2[-1] = *(uchar *)((longlong)param_2->count + lVar1 + 1);
-    *puVar2 = *(uchar *)((longlong)param_2->count + lVar1 + 2);
-    puVar2[1] = *(uchar *)((longlong)param_2->count + lVar1 + 3);
-    lVar7 = lVar7 + -1;
+    lVar1 = uVar5 * 4;
+    puVar2[-2] = (uchar)context->count[uVar5];
+    puVar2[-1] = *(uchar *)((longlong)context->count + lVar1 + 1);
+    *puVar2 = *(uchar *)((longlong)context->count + lVar1 + 2);
+    puVar2[1] = *(uchar *)((longlong)context->count + lVar1 + 3);
+    lVar6 = lVar6 + -1;
     puVar2 = puVar2 + 4;
-    uVar6 = (ulonglong)((int)uVar6 + 1);
-  } while (lVar7 != 0);
-  uVar3 = param_2->count[0] >> 3 & 0x3f;
-  uVar5 = 0x38 - uVar3;
+    uVar5 = (ulonglong)((int)uVar5 + 1);
+  } while (lVar6 != 0);
+  uVar3 = context->count[0] >> 3 & 0x3f;
+  inputLen = 0x38 - uVar3;
   if (0x37 < uVar3) {
-    uVar5 = 0x78 - uVar3;
+    inputLen = 0x78 - uVar3;
   }
-  MD4Update(param_2,PADDING,uVar5);
-  MD4Update(param_2,local_18,8);
-  lVar7 = 4;
-  puVar2 = param_1 + 2;
+  MD4Update(context,PADDING,inputLen);
+  MD4Update(context,local_18,8);
+  lVar6 = 4;
+  puVar2 = digest + 2;
   do {
-    puVar2[-2] = (uchar)param_2->state[uVar4];
-    puVar2[-1] = *(uchar *)((longlong)param_2->state + uVar4 * 4 + 1);
-    *puVar2 = *(uchar *)((longlong)param_2->state + uVar4 * 4 + 2);
+    puVar2[-2] = (uchar)context->state[uVar4];
+    puVar2[-1] = *(uchar *)((longlong)context->state + uVar4 * 4 + 1);
+    *puVar2 = *(uchar *)((longlong)context->state + uVar4 * 4 + 2);
     lVar1 = uVar4 * 4;
     uVar4 = (ulonglong)((int)uVar4 + 1);
-    puVar2[1] = *(uchar *)((longlong)param_2->state + lVar1 + 3);
-    lVar7 = lVar7 + -1;
+    puVar2[1] = *(uchar *)((longlong)context->state + lVar1 + 3);
+    lVar6 = lVar6 + -1;
     puVar2 = puVar2 + 4;
-  } while (lVar7 != 0);
-  memset(param_2,0,0x58);
+  } while (lVar6 != 0);
+  memset(context,0,0x58);
   return;
 }
 
@@ -229,7 +229,7 @@ void __cdecl MD4Final(uchar *param_1,MD4_CTX *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl MD4Transform(uint *param_1,uchar *param_2)
+void __cdecl MD4Transform(uint *state,uchar *block)
 
 {
   uint uVar1;
@@ -256,13 +256,13 @@ void __cdecl MD4Transform(uint *param_1,uchar *param_2)
   int local_40;
   int local_3c;
   
-  uVar1 = *param_1;
-  uVar7 = param_1[1];
+  uVar1 = *state;
+  uVar7 = state[1];
   uVar6 = 0;
-  uVar5 = param_1[2];
-  uVar4 = param_1[3];
+  uVar5 = state[2];
+  uVar4 = state[3];
   lVar9 = 0x10;
-  puVar2 = param_2 + 2;
+  puVar2 = block + 2;
   do {
     local_78[uVar6] = CONCAT31(CONCAT21(*(undefined2 *)puVar2,puVar2[-1]),puVar2[-2]);
     uVar6 = (ulonglong)((int)uVar6 + 1);
@@ -363,11 +363,11 @@ void __cdecl MD4Transform(uint *param_1,uchar *param_2)
   uVar5 = uVar5 * 0x200 | uVar5 >> 0x17;
   uVar4 = (uVar5 ^ uVar3 ^ uVar8) + local_5c + 0x6ed9eba1 + uVar4;
   uVar7 = uVar4 * 0x800 | uVar4 >> 0x15;
-  param_1[2] = param_1[2] + uVar7;
-  *param_1 = uVar1 + uVar8;
+  state[2] = state[2] + uVar7;
+  *state = uVar1 + uVar8;
   uVar3 = (uVar5 ^ uVar7 ^ uVar8) + local_3c + 0x6ed9eba1 + uVar3;
-  param_1[1] = param_1[1] + (uVar3 * 0x8000 | uVar3 >> 0x11);
-  param_1[3] = param_1[3] + uVar5;
+  state[1] = state[1] + (uVar3 * 0x8000 | uVar3 >> 0x11);
+  state[3] = state[3] + uVar5;
   return;
 }
 
@@ -383,7 +383,7 @@ uint __cdecl CoD_XXH_versionNumber(void)
 
 // 140F42920  CoD_XXH32  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:393)
 
-uint __cdecl CoD_XXH32(void *param_1,ulong64 param_2,uint param_3)
+uint __cdecl CoD_XXH32(void *input,ulong64 len,uint seed)
 
 {
   byte *pbVar1;
@@ -397,110 +397,110 @@ uint __cdecl CoD_XXH32(void *param_1,ulong64 param_2,uint param_3)
   uint uVar9;
   uint uVar10;
   
-  if (param_2 < 0x10) {
-    iVar6 = param_3 + 0x165667b1;
+  if (len < 0x10) {
+    iVar6 = seed + 0x165667b1;
   }
   else {
-    pbVar2 = (byte *)((longlong)param_1 + (param_2 - 0xf));
-    uVar4 = param_3 + 0x61c8864f;
-    iVar6 = param_3 + 0x24234428;
-    uVar9 = param_3 + 0x85ebca77;
+    pbVar2 = (byte *)((longlong)input + (len - 0xf));
+    uVar4 = seed + 0x61c8864f;
+    iVar6 = seed + 0x24234428;
+    uVar9 = seed + 0x85ebca77;
     do {
-      uVar7 = iVar6 + *(int *)param_1 * -0x7a143589;
+      uVar7 = iVar6 + *(int *)input * -0x7a143589;
       uVar8 = uVar7 * 0x2000 | uVar7 >> 0x13;
       iVar6 = uVar8 * -0x61c8864f;
-      uVar9 = uVar9 + *(int *)((longlong)param_1 + 4) * -0x7a143589;
+      uVar9 = uVar9 + *(int *)((longlong)input + 4) * -0x7a143589;
       uVar10 = uVar9 * 0x2000 | uVar9 >> 0x13;
       uVar9 = uVar10 * -0x61c8864f;
-      uVar7 = param_3 + *(int *)((longlong)param_1 + 8) * -0x7a143589;
-      pbVar1 = (byte *)((longlong)param_1 + 0xc);
+      uVar7 = seed + *(int *)((longlong)input + 8) * -0x7a143589;
+      pbVar1 = (byte *)((longlong)input + 0xc);
       uVar5 = uVar7 * 0x2000 | uVar7 >> 0x13;
-      param_1 = (void *)((longlong)param_1 + 0x10);
-      param_3 = uVar5 * -0x61c8864f;
+      input = (void *)((longlong)input + 0x10);
+      seed = uVar5 * -0x61c8864f;
       uVar4 = uVar4 + *(int *)pbVar1 * -0x7a143589;
       uVar7 = uVar4 * 0x2000 | uVar4 >> 0x13;
       uVar4 = uVar7 * -0x61c8864f;
-    } while (param_1 < pbVar2);
-    iVar6 = (uVar7 * -0x193c0000 | uVar4 >> 0xe) + (uVar5 * 0x779b1000 | param_3 >> 0x14) +
+    } while (input < pbVar2);
+    iVar6 = (uVar7 * -0x193c0000 | uVar4 >> 0xe) + (uVar5 * 0x779b1000 | seed >> 0x14) +
             (uVar10 * 0x1bbcd880 | uVar9 >> 0x19) + (uVar8 * 0x3c6ef362 | (uint)(iVar6 < 0));
   }
-  uVar4 = iVar6 + (uint)param_2;
-  switch((uint)param_2 & 0xf) {
+  uVar4 = iVar6 + (uint)len;
+  switch((uint)len & 0xf) {
   case 0xc:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 8:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 4:
-    uVar4 = uVar4 + *(int *)param_1 * -0x3d4d51c3;
+    uVar4 = uVar4 + *(int *)input * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
     uVar4 = (uVar4 >> 0xf ^ uVar4) * -0x7a143589;
     uVar4 = (uVar4 >> 0xd ^ uVar4) * -0x3d4d51c3;
     return uVar4 >> 0x10 ^ uVar4;
   case 0xd:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 9:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 5:
-    uVar4 = uVar4 + *(int *)param_1 * -0x3d4d51c3;
+    uVar4 = uVar4 + *(int *)input * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f +
-            (uint)*(byte *)((longlong)param_1 + 4) * 0x165667b1;
+            (uint)*(byte *)((longlong)input + 4) * 0x165667b1;
     break;
   case 0xe:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 10:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 6:
-    uVar4 = uVar4 + *(int *)param_1 * -0x3d4d51c3;
+    uVar4 = uVar4 + *(int *)input * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f +
-            (uint)*(byte *)((longlong)param_1 + 4) * 0x165667b1;
-    uVar4 = (uint)*(byte *)((longlong)param_1 + 5) * 0x165667b1 +
+            (uint)*(byte *)((longlong)input + 4) * 0x165667b1;
+    uVar4 = (uint)*(byte *)((longlong)input + 5) * 0x165667b1 +
             (uVar4 * 0x800 | uVar4 >> 0x15) * -0x61c8864f;
     break;
   case 0xf:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 0xb:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 7:
-    iVar6 = *(int *)param_1;
-    param_1 = (void *)((longlong)param_1 + 4);
+    iVar6 = *(int *)input;
+    input = (void *)((longlong)input + 4);
     uVar4 = uVar4 + iVar6 * -0x3d4d51c3;
     uVar4 = (uVar4 * 0x20000 | uVar4 >> 0xf) * 0x27d4eb2f;
   case 3:
-    bVar3 = *(byte *)param_1;
-    param_1 = (void *)((longlong)param_1 + 1);
+    bVar3 = *(byte *)input;
+    input = (void *)((longlong)input + 1);
     uVar4 = uVar4 + (uint)bVar3 * 0x165667b1;
     uVar4 = (uVar4 * 0x800 | uVar4 >> 0x15) * -0x61c8864f;
   case 2:
-    bVar3 = *(byte *)param_1;
-    param_1 = (void *)((longlong)param_1 + 1);
+    bVar3 = *(byte *)input;
+    input = (void *)((longlong)input + 1);
     uVar4 = uVar4 + (uint)bVar3 * 0x165667b1;
     uVar4 = (uVar4 * 0x800 | uVar4 >> 0x15) * -0x61c8864f;
   case 1:
-    uVar4 = (uint)*(byte *)param_1 * 0x165667b1 + uVar4;
+    uVar4 = (uint)*(byte *)input * 0x165667b1 + uVar4;
     uVar4 = (uVar4 * 0x800 | uVar4 >> 0x15) * -0x61c8864f;
   case 0:
     uVar4 = (uVar4 >> 0xf ^ uVar4) * -0x7a143589;
@@ -530,17 +530,17 @@ XXH32_state_s * __cdecl CoD_XXH32_createState(void)
 
 // 140F43130  CoD_XXH32_freeState  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:427)
 
-XXH_errorcode __cdecl CoD_XXH32_freeState(XXH32_state_s *param_1)
+XXH_errorcode __cdecl CoD_XXH32_freeState(XXH32_state_s *statePtr)
 
 {
-  free(param_1);
+  free(statePtr);
   return XXH_OK;
 }
 
 
 // 140F42D60  CoD_XXH32_copyState  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:433)
 
-void __cdecl CoD_XXH32_copyState(XXH32_state_s *param_1,XXH32_state_s *param_2)
+void __cdecl CoD_XXH32_copyState(XXH32_state_s *dstState,XXH32_state_s *srcState)
 
 {
   undefined8 uVar1;
@@ -550,53 +550,53 @@ void __cdecl CoD_XXH32_copyState(XXH32_state_s *param_1,XXH32_state_s *param_2)
   uint uVar5;
   uint uVar6;
   
-  uVar2 = param_2->large_len;
-  uVar3 = param_2->v1;
-  uVar4 = param_2->v2;
-  uVar5 = param_2->v3;
-  uVar6 = param_2->v4;
-  uVar1 = *(undefined8 *)param_2->mem32;
-  param_1->total_len_32 = param_2->total_len_32;
-  param_1->large_len = uVar2;
-  param_1->v1 = uVar3;
-  param_1->v2 = uVar4;
-  param_1->v3 = uVar5;
-  param_1->v4 = uVar6;
-  *(undefined8 *)param_1->mem32 = uVar1;
-  uVar2 = param_2->memsize;
-  uVar3 = param_2->reserved;
-  *(undefined8 *)(param_1->mem32 + 2) = *(undefined8 *)(param_2->mem32 + 2);
-  param_1->memsize = uVar2;
-  param_1->reserved = uVar3;
+  uVar2 = srcState->large_len;
+  uVar3 = srcState->v1;
+  uVar4 = srcState->v2;
+  uVar5 = srcState->v3;
+  uVar6 = srcState->v4;
+  uVar1 = *(undefined8 *)srcState->mem32;
+  dstState->total_len_32 = srcState->total_len_32;
+  dstState->large_len = uVar2;
+  dstState->v1 = uVar3;
+  dstState->v2 = uVar4;
+  dstState->v3 = uVar5;
+  dstState->v4 = uVar6;
+  *(undefined8 *)dstState->mem32 = uVar1;
+  uVar2 = srcState->memsize;
+  uVar3 = srcState->reserved;
+  *(undefined8 *)(dstState->mem32 + 2) = *(undefined8 *)(srcState->mem32 + 2);
+  dstState->memsize = uVar2;
+  dstState->reserved = uVar3;
   return;
 }
 
 
 // 140F43160  CoD_XXH32_reset  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:438)
 
-XXH_errorcode __cdecl CoD_XXH32_reset(XXH32_state_s *param_1,uint param_2)
+XXH_errorcode __cdecl CoD_XXH32_reset(XXH32_state_s *statePtr,uint seed)
 
 {
   undefined8 uVar1;
   
-  param_1->total_len_32 = 0;
-  param_1->large_len = 0;
-  param_1->v1 = param_2 + 0x24234428;
-  param_1->v2 = param_2 + 0x85ebca77;
-  param_1->v3 = param_2;
-  param_1->v4 = param_2 + 0x61c8864f;
-  param_1->mem32[0] = 0;
-  param_1->mem32[1] = 0;
+  statePtr->total_len_32 = 0;
+  statePtr->large_len = 0;
+  statePtr->v1 = seed + 0x24234428;
+  statePtr->v2 = seed + 0x85ebca77;
+  statePtr->v3 = seed;
+  statePtr->v4 = seed + 0x61c8864f;
+  statePtr->mem32[0] = 0;
+  statePtr->mem32[1] = 0;
   uVar1 = vmovhpd_avx((undefined1  [16])0x0);
-  *(undefined8 *)(param_1->mem32 + 2) = uVar1;
-  param_1->memsize = 0;
+  *(undefined8 *)(statePtr->mem32 + 2) = uVar1;
+  statePtr->memsize = 0;
   return XXH_OK;
 }
 
 
 // 140F431D0  CoD_XXH32_update  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:515)
 
-XXH_errorcode __cdecl CoD_XXH32_update(XXH32_state_s *param_1,void *param_2,ulong64 param_3)
+XXH_errorcode __cdecl CoD_XXH32_update(XXH32_state_s *state_in,void *input,ulong64 len)
 
 {
   int *piVar1;
@@ -608,60 +608,60 @@ XXH_errorcode __cdecl CoD_XXH32_update(XXH32_state_s *param_1,void *param_2,ulon
   uint uVar7;
   uint uVar8;
   
-  piVar2 = (int *)((longlong)param_2 + param_3);
-  if (param_2 == (void *)0x0) {
+  piVar2 = (int *)((longlong)input + len);
+  if (input == (void *)0x0) {
     XVar3 = XXH_ERROR;
   }
   else {
-    param_1->total_len_32 = param_1->total_len_32 + (int)param_3;
-    param_1->large_len = param_1->large_len | (uint)(0xf < param_1->total_len_32 || 0xf < param_3);
-    uVar5 = param_1->memsize;
+    state_in->total_len_32 = state_in->total_len_32 + (int)len;
+    state_in->large_len = state_in->large_len | (uint)(0xf < state_in->total_len_32 || 0xf < len);
+    uVar5 = state_in->memsize;
     uVar6 = (ulonglong)uVar5;
-    if (uVar6 + param_3 < 0x10) {
-      memcpy((void *)((longlong)param_1->mem32 + uVar6),param_2,param_3);
-      param_1->memsize = param_1->memsize + (int)param_3;
+    if (uVar6 + len < 0x10) {
+      memcpy((void *)((longlong)state_in->mem32 + uVar6),input,len);
+      state_in->memsize = state_in->memsize + (int)len;
     }
     else {
       if (uVar5 != 0) {
-        memcpy((void *)((longlong)param_1->mem32 + uVar6),param_2,(ulonglong)(0x10 - uVar5));
-        uVar5 = param_1->memsize;
-        uVar4 = param_1->v1 + param_1->mem32[0] * -0x7a143589;
-        param_1->v1 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
-        uVar4 = param_1->v2 + param_1->mem32[1] * -0x7a143589;
-        param_1->v2 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
-        uVar4 = param_1->v3 + param_1->mem32[2] * -0x7a143589;
-        param_1->v3 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
-        uVar4 = param_1->mem32[3];
-        param_1->memsize = 0;
-        uVar4 = param_1->v4 + uVar4 * -0x7a143589;
-        param_1->v4 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
-        param_2 = (void *)((longlong)param_2 + (ulonglong)(0x10 - uVar5));
+        memcpy((void *)((longlong)state_in->mem32 + uVar6),input,(ulonglong)(0x10 - uVar5));
+        uVar5 = state_in->memsize;
+        uVar4 = state_in->v1 + state_in->mem32[0] * -0x7a143589;
+        state_in->v1 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
+        uVar4 = state_in->v2 + state_in->mem32[1] * -0x7a143589;
+        state_in->v2 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
+        uVar4 = state_in->v3 + state_in->mem32[2] * -0x7a143589;
+        state_in->v3 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
+        uVar4 = state_in->mem32[3];
+        state_in->memsize = 0;
+        uVar4 = state_in->v4 + uVar4 * -0x7a143589;
+        state_in->v4 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
+        input = (void *)((longlong)input + (ulonglong)(0x10 - uVar5));
       }
-      if (param_2 <= piVar2 + -4) {
-        uVar5 = param_1->v1;
-        uVar4 = param_1->v2;
-        uVar7 = param_1->v3;
-        uVar8 = param_1->v4;
+      if (input <= piVar2 + -4) {
+        uVar5 = state_in->v1;
+        uVar4 = state_in->v2;
+        uVar7 = state_in->v3;
+        uVar8 = state_in->v4;
         do {
-          uVar5 = uVar5 + *(int *)param_2 * -0x7a143589;
+          uVar5 = uVar5 + *(int *)input * -0x7a143589;
           uVar5 = (uVar5 * 0x2000 | uVar5 >> 0x13) * -0x61c8864f;
-          uVar4 = uVar4 + *(int *)((longlong)param_2 + 4) * -0x7a143589;
+          uVar4 = uVar4 + *(int *)((longlong)input + 4) * -0x7a143589;
           uVar4 = (uVar4 * 0x2000 | uVar4 >> 0x13) * -0x61c8864f;
-          uVar7 = uVar7 + *(int *)((longlong)param_2 + 8) * -0x7a143589;
-          piVar1 = (int *)((longlong)param_2 + 0xc);
-          param_2 = (void *)((longlong)param_2 + 0x10);
+          uVar7 = uVar7 + *(int *)((longlong)input + 8) * -0x7a143589;
+          piVar1 = (int *)((longlong)input + 0xc);
+          input = (void *)((longlong)input + 0x10);
           uVar7 = (uVar7 * 0x2000 | uVar7 >> 0x13) * -0x61c8864f;
           uVar8 = uVar8 + *piVar1 * -0x7a143589;
           uVar8 = (uVar8 * 0x2000 | uVar8 >> 0x13) * -0x61c8864f;
-        } while (param_2 <= piVar2 + -4);
-        param_1->v1 = uVar5;
-        param_1->v2 = uVar4;
-        param_1->v3 = uVar7;
-        param_1->v4 = uVar8;
+        } while (input <= piVar2 + -4);
+        state_in->v1 = uVar5;
+        state_in->v2 = uVar4;
+        state_in->v3 = uVar7;
+        state_in->v4 = uVar8;
       }
-      if (param_2 < piVar2) {
-        memcpy(param_1->mem32,param_2,(longlong)piVar2 - (longlong)param_2);
-        param_1->memsize = (int)piVar2 - (int)param_2;
+      if (input < piVar2) {
+        memcpy(state_in->mem32,input,(longlong)piVar2 - (longlong)input);
+        state_in->memsize = (int)piVar2 - (int)input;
       }
     }
     XVar3 = XXH_OK;
@@ -672,7 +672,7 @@ XXH_errorcode __cdecl CoD_XXH32_update(XXH32_state_s *param_1,void *param_2,ulon
 
 // 140F42D90  CoD_XXH32_digest  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:546)
 
-uint __cdecl CoD_XXH32_digest(XXH32_state_s *param_1)
+uint __cdecl CoD_XXH32_digest(XXH32_state_s *state_in)
 
 {
   uint uVar1;
@@ -680,20 +680,21 @@ uint __cdecl CoD_XXH32_digest(XXH32_state_s *param_1)
   uint uVar3;
   uint *puVar4;
   
-  if (param_1->large_len == 0) {
-    iVar2 = param_1->v3 + 0x165667b1;
+  if (state_in->large_len == 0) {
+    iVar2 = state_in->v3 + 0x165667b1;
   }
   else {
-    iVar2 = (param_1->v4 << 0x12 | param_1->v4 >> 0xe) + (param_1->v2 << 7 | param_1->v2 >> 0x19) +
-            (param_1->v1 << 1 | (uint)((int)param_1->v1 < 0)) +
-            (param_1->v3 << 0xc | param_1->v3 >> 0x14);
+    iVar2 = (state_in->v4 << 0x12 | state_in->v4 >> 0xe) +
+            (state_in->v2 << 7 | state_in->v2 >> 0x19) +
+            (state_in->v1 << 1 | (uint)((int)state_in->v1 < 0)) +
+            (state_in->v3 << 0xc | state_in->v3 >> 0x14);
   }
-  puVar4 = param_1->mem32;
-  uVar3 = param_1->total_len_32 + iVar2;
-  switch(param_1->memsize & 0xf) {
+  puVar4 = state_in->mem32;
+  uVar3 = state_in->total_len_32 + iVar2;
+  switch(state_in->memsize & 0xf) {
   case 0xc:
     uVar1 = *puVar4;
-    puVar4 = param_1->mem32 + 1;
+    puVar4 = state_in->mem32 + 1;
     uVar3 = uVar3 + uVar1 * -0x3d4d51c3;
     uVar3 = (uVar3 * 0x20000 | uVar3 >> 0xf) * 0x27d4eb2f;
   case 8:
@@ -709,7 +710,7 @@ uint __cdecl CoD_XXH32_digest(XXH32_state_s *param_1)
     return uVar3 >> 0x10 ^ uVar3;
   case 0xd:
     uVar1 = *puVar4;
-    puVar4 = param_1->mem32 + 1;
+    puVar4 = state_in->mem32 + 1;
     uVar3 = uVar3 + uVar1 * -0x3d4d51c3;
     uVar3 = (uVar3 * 0x20000 | uVar3 >> 0xf) * 0x27d4eb2f;
   case 9:
@@ -723,7 +724,7 @@ uint __cdecl CoD_XXH32_digest(XXH32_state_s *param_1)
     break;
   case 0xe:
     uVar1 = *puVar4;
-    puVar4 = param_1->mem32 + 1;
+    puVar4 = state_in->mem32 + 1;
     uVar3 = uVar3 + uVar1 * -0x3d4d51c3;
     uVar3 = (uVar3 * 0x20000 | uVar3 >> 0xf) * 0x27d4eb2f;
   case 10:
@@ -739,7 +740,7 @@ uint __cdecl CoD_XXH32_digest(XXH32_state_s *param_1)
     break;
   case 0xf:
     uVar1 = *puVar4;
-    puVar4 = param_1->mem32 + 1;
+    puVar4 = state_in->mem32 + 1;
     uVar3 = uVar3 + uVar1 * -0x3d4d51c3;
     uVar3 = (uVar3 * 0x20000 | uVar3 >> 0xf) * 0x27d4eb2f;
   case 0xb:
@@ -779,23 +780,23 @@ uint __cdecl CoD_XXH32_digest(XXH32_state_s *param_1)
 
 // 140F42D50  CoD_XXH32_canonicalFromHash  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:565)
 
-void __cdecl CoD_XXH32_canonicalFromHash(XXH32_canonical_t *param_1,uint param_2)
+void __cdecl CoD_XXH32_canonicalFromHash(XXH32_canonical_t *dst,uint hash)
 
 {
-  *(uint *)param_1->digest =
-       param_2 >> 0x18 | (param_2 & 0xff0000) >> 8 | (param_2 & 0xff00) << 8 | param_2 << 0x18;
+  *(uint *)dst->digest = hash >> 0x18 | (hash & 0xff0000) >> 8 | (hash & 0xff00) << 8 | hash << 0x18
+  ;
   return;
 }
 
 
 // 140F43150  CoD_XXH32_hashFromCanonical  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:572)
 
-uint __cdecl CoD_XXH32_hashFromCanonical(XXH32_canonical_t *param_1)
+uint __cdecl CoD_XXH32_hashFromCanonical(XXH32_canonical_t *src)
 
 {
   uint uVar1;
   
-  uVar1 = *(uint *)param_1->digest;
+  uVar1 = *(uint *)src->digest;
   return uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
 }
 
@@ -803,8 +804,7 @@ uint __cdecl CoD_XXH32_hashFromCanonical(XXH32_canonical_t *param_1)
 // 140F420A0  XXH64_finalize  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:703)
 
 ulong64 __cdecl
-XXH64_finalize(ulong64 param_1,void *param_2,ulong64 param_3,XXH_endianess param_4,
-              XXH_alignment param_5)
+XXH64_finalize(ulong64 h64,void *ptr,ulong64 len,XXH_endianess endian,XXH_alignment align)
 
 {
   byte bVar1;
@@ -812,147 +812,147 @@ XXH64_finalize(ulong64 param_1,void *param_2,ulong64 param_3,XXH_endianess param
   ulonglong uVar3;
   ulonglong uVar4;
   
-  switch((uint)param_3 & 0x1f) {
+  switch((uint)len & 0x1f) {
   case 0x18:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x10:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 8:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
     uVar3 = (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-            -0x61c8864e7a143579 ^ param_1;
+            -0x61c8864e7a143579 ^ h64;
     uVar3 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
     uVar3 = uVar3 >> 0x21 ^ uVar3;
     break;
   case 0x19:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x11:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 9:
-    uVar4 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar4 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar4 = uVar4 >> 0x38 | (uVar4 & 0xff000000000000) >> 0x28 | (uVar4 & 0xff0000000000) >> 0x18
               | (uVar4 & 0xff00000000) >> 8 | (uVar4 & 0xff000000) << 8 | (uVar4 & 0xff0000) << 0x18
               | (uVar4 & 0xff00) << 0x28 | uVar4 << 0x38;
     }
-    uVar3 = (ulonglong)(byte)*(ulonglong *)((longlong)param_2 + 8);
+    uVar3 = (ulonglong)(byte)*(ulonglong *)((longlong)ptr + 8);
     uVar4 = (uVar4 * -0x6c158a5880000000 | uVar4 * -0x3d4d51c2d82b14b1 >> 0x21) *
-            -0x61c8864e7a143579 ^ param_1;
+            -0x61c8864e7a143579 ^ h64;
     uVar4 = (uVar4 << 0x1b | uVar4 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
     goto LAB_140f422d9;
   case 0x1a:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x12:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 10:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
     uVar3 = (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-            -0x61c8864e7a143579 ^ param_1;
+            -0x61c8864e7a143579 ^ h64;
     uVar4 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
-            (ulonglong)(byte)*(ulonglong *)((longlong)param_2 + 8) * 0x27d4eb2f165667c5;
-    uVar3 = (ulonglong)*(byte *)((longlong)param_2 + 9);
+            (ulonglong)(byte)*(ulonglong *)((longlong)ptr + 8) * 0x27d4eb2f165667c5;
+    uVar3 = (ulonglong)*(byte *)((longlong)ptr + 9);
     uVar4 = (uVar4 << 0xb | uVar4 >> 0x35) * -0x61c8864e7a143579;
     goto LAB_140f422d9;
   case 0x1b:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x13:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0xb:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
     uVar3 = (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-            -0x61c8864e7a143579 ^ param_1;
+            -0x61c8864e7a143579 ^ h64;
     uVar3 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
-            (ulonglong)(byte)*(ulonglong *)((longlong)param_2 + 8) * 0x27d4eb2f165667c5;
+            (ulonglong)(byte)*(ulonglong *)((longlong)ptr + 8) * 0x27d4eb2f165667c5;
     uVar4 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579 ^
-            (ulonglong)*(byte *)((longlong)param_2 + 9) * 0x27d4eb2f165667c5;
-    uVar3 = (ulonglong)*(byte *)((longlong)param_2 + 10);
+            (ulonglong)*(byte *)((longlong)ptr + 9) * 0x27d4eb2f165667c5;
+    uVar3 = (ulonglong)*(byte *)((longlong)ptr + 10);
     uVar4 = (uVar4 << 0xb | uVar4 >> 0x35) * -0x61c8864e7a143579;
 LAB_140f422d9:
     uVar4 = uVar4 ^ uVar3 * 0x27d4eb2f165667c5;
@@ -960,131 +960,131 @@ LAB_140f422d9:
     uVar3 = uVar3 >> 0x21 ^ uVar3;
     break;
   case 0x1c:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x14:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0xc:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 4:
-    uVar2 = (uint)*(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar2 = (uint)*(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
     }
-    uVar3 = (ulonglong)uVar2 * -0x61c8864e7a143579 ^ param_1;
+    uVar3 = (ulonglong)uVar2 * -0x61c8864e7a143579 ^ h64;
     uVar3 = (uVar3 << 0x17 | uVar3 >> 0x29) * -0x3d4d51c2d82b14b1 + 0x165667b19e3779f9;
     uVar3 = uVar3 >> 0x21 ^ uVar3;
     break;
   case 0x1d:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x15:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0xd:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 5:
-    uVar2 = (uint)*(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar2 = (uint)*(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
     }
-    bVar1 = *(byte *)((longlong)param_2 + 4);
-    uVar3 = (ulonglong)uVar2 * -0x61c8864e7a143579 ^ param_1;
+    bVar1 = *(byte *)((longlong)ptr + 4);
+    uVar3 = (ulonglong)uVar2 * -0x61c8864e7a143579 ^ h64;
     uVar3 = (uVar3 << 0x17 | uVar3 >> 0x29) * -0x3d4d51c2d82b14b1 + 0x165667b19e3779f9;
     goto LAB_140f423a1;
   case 0x1e:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x16:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0xe:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 6:
-    uVar2 = (uint)*(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar2 = (uint)*(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
     }
-    uVar3 = (ulonglong)uVar2 * -0x61c8864e7a143579 ^ param_1;
+    uVar3 = (ulonglong)uVar2 * -0x61c8864e7a143579 ^ h64;
     uVar3 = (uVar3 << 0x17 | uVar3 >> 0x29) * -0x3d4d51c2d82b14b1 + 0x165667b19e3779f9 ^
-            (ulonglong)*(byte *)((longlong)param_2 + 4) * 0x27d4eb2f165667c5;
-    bVar1 = *(byte *)((longlong)param_2 + 5);
+            (ulonglong)*(byte *)((longlong)ptr + 4) * 0x27d4eb2f165667c5;
+    bVar1 = *(byte *)((longlong)ptr + 5);
     uVar3 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
 LAB_140f423a1:
     uVar3 = uVar3 ^ (ulonglong)bVar1 * 0x27d4eb2f165667c5;
@@ -1092,61 +1092,61 @@ LAB_140f423a1:
     uVar3 = uVar3 >> 0x21 ^ uVar3;
     break;
   case 0x1f:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0x17:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 0xf:
-    uVar3 = *(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar3 = *(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar3 = uVar3 >> 0x38 | (uVar3 & 0xff000000000000) >> 0x28 | (uVar3 & 0xff0000000000) >> 0x18
               | (uVar3 & 0xff00000000) >> 8 | (uVar3 & 0xff000000) << 8 | (uVar3 & 0xff0000) << 0x18
               | (uVar3 & 0xff00) << 0x28 | uVar3 << 0x38;
     }
-    param_2 = (void *)((longlong)param_2 + 8);
-    uVar3 = param_1 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
-                      -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
+    ptr = (void *)((longlong)ptr + 8);
+    uVar3 = h64 ^ (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+                  -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x1b | uVar3 >> 0x25) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63;
   case 7:
-    uVar2 = (uint)*(ulonglong *)param_2;
-    if (param_4 != XXH_littleEndian) {
+    uVar2 = (uint)*(ulonglong *)ptr;
+    if (endian != XXH_littleEndian) {
       uVar2 = uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18;
     }
-    param_2 = (void *)((longlong)param_2 + 4);
-    uVar3 = param_1 ^ (ulonglong)uVar2 * -0x61c8864e7a143579;
-    param_1 = (uVar3 << 0x17 | uVar3 >> 0x29) * -0x3d4d51c2d82b14b1 + 0x165667b19e3779f9;
+    ptr = (void *)((longlong)ptr + 4);
+    uVar3 = h64 ^ (ulonglong)uVar2 * -0x61c8864e7a143579;
+    h64 = (uVar3 << 0x17 | uVar3 >> 0x29) * -0x3d4d51c2d82b14b1 + 0x165667b19e3779f9;
   case 3:
-    uVar2 = *(uint *)param_2;
-    param_2 = (void *)((longlong)param_2 + 1);
-    uVar3 = param_1 ^ (ulonglong)(byte)uVar2 * 0x27d4eb2f165667c5;
-    param_1 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
+    uVar2 = *(uint *)ptr;
+    ptr = (void *)((longlong)ptr + 1);
+    uVar3 = h64 ^ (ulonglong)(byte)uVar2 * 0x27d4eb2f165667c5;
+    h64 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
   case 2:
-    bVar1 = *(byte *)param_2;
-    param_2 = (void *)((longlong)param_2 + 1);
-    uVar3 = param_1 ^ (ulonglong)bVar1 * 0x27d4eb2f165667c5;
-    param_1 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
+    bVar1 = *(byte *)ptr;
+    ptr = (void *)((longlong)ptr + 1);
+    uVar3 = h64 ^ (ulonglong)bVar1 * 0x27d4eb2f165667c5;
+    h64 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
   case 1:
-    uVar3 = param_1 ^ (ulonglong)*(byte *)param_2 * 0x27d4eb2f165667c5;
-    param_1 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
+    uVar3 = h64 ^ (ulonglong)*(byte *)ptr * 0x27d4eb2f165667c5;
+    h64 = (uVar3 << 0xb | uVar3 >> 0x35) * -0x61c8864e7a143579;
   case 0:
-    uVar3 = param_1 >> 0x21 ^ param_1;
+    uVar3 = h64 >> 0x21 ^ h64;
   }
   uVar3 = (uVar3 * -0x3d4d51c2d82b14b1 >> 0x1d ^ uVar3 * -0x3d4d51c2d82b14b1) * 0x165667b19e3779f9;
   return uVar3 >> 0x20 ^ uVar3;
@@ -1155,7 +1155,7 @@ LAB_140f423a1:
 
 // 140F433E0  CoD_XXH64  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:856)
 
-ulong64 __cdecl CoD_XXH64(void *param_1,ulong64 param_2,ulong64 param_3)
+ulong64 __cdecl CoD_XXH64(void *input,ulong64 len,ulong64 seed)
 
 {
   longlong *plVar1;
@@ -1169,32 +1169,32 @@ ulong64 __cdecl CoD_XXH64(void *param_1,ulong64 param_2,ulong64 param_3)
   ulonglong uVar9;
   ulonglong uVar10;
   
-  if (param_2 < 0x20) {
-    uVar8 = param_2 + 0x27d4eb2f165667c5 + param_3;
+  if (len < 0x20) {
+    uVar8 = len + 0x27d4eb2f165667c5 + seed;
   }
   else {
-    plVar2 = (longlong *)((longlong)param_1 + (param_2 - 0x20));
-    lVar3 = param_3 + 0x60ea27eeadc0b5d6;
-    uVar9 = param_3 + 0x61c8864e7a143579;
-    uVar6 = param_3 + 0xc2b2ae3d27d4eb4f;
+    plVar2 = (longlong *)((longlong)input + (len - 0x20));
+    lVar3 = seed + 0x60ea27eeadc0b5d6;
+    uVar9 = seed + 0x61c8864e7a143579;
+    uVar6 = seed + 0xc2b2ae3d27d4eb4f;
     do {
-      uVar4 = lVar3 + *(longlong *)param_1 * -0x3d4d51c2d82b14b1;
+      uVar4 = lVar3 + *(longlong *)input * -0x3d4d51c2d82b14b1;
       uVar5 = uVar4 * 0x80000000 | uVar4 >> 0x21;
-      uVar6 = uVar6 + *(longlong *)((longlong)param_1 + 8) * -0x3d4d51c2d82b14b1;
+      uVar6 = uVar6 + *(longlong *)((longlong)input + 8) * -0x3d4d51c2d82b14b1;
       lVar3 = uVar5 * -0x61c8864e7a143579;
-      uVar4 = param_3 + *(longlong *)((longlong)param_1 + 0x10) * -0x3d4d51c2d82b14b1;
+      uVar4 = seed + *(longlong *)((longlong)input + 0x10) * -0x3d4d51c2d82b14b1;
       uVar7 = uVar6 * 0x80000000 | uVar6 >> 0x21;
-      plVar1 = (longlong *)((longlong)param_1 + 0x18);
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      plVar1 = (longlong *)((longlong)input + 0x18);
+      input = (void *)((longlong)input + 0x20);
       uVar6 = uVar7 * -0x61c8864e7a143579;
       uVar9 = uVar9 + *plVar1 * -0x3d4d51c2d82b14b1;
       uVar4 = uVar4 * 0x80000000 | uVar4 >> 0x21;
       uVar10 = uVar9 * 0x80000000 | uVar9 >> 0x21;
       uVar9 = uVar10 * -0x61c8864e7a143579;
-      param_3 = uVar4 * -0x61c8864e7a143579;
-    } while (param_1 <= plVar2);
+      seed = uVar4 * -0x61c8864e7a143579;
+    } while (input <= plVar2);
     uVar8 = (((((uVar10 * -0x1939e850d5e40000 | uVar9 >> 0x2e) +
-                (uVar4 * 0x779b185ebca87000 | param_3 >> 0x34) +
+                (uVar4 * 0x779b185ebca87000 | seed >> 0x34) +
                 (uVar7 * 0x1bbcd8c2f5e54380 | uVar6 >> 0x39) +
                 (uVar5 * 0x3c6ef3630bd7950e | (ulonglong)(lVar3 < 0)) ^
                (uVar5 * -0x784349ab80000000 | uVar5 * -0x210ca4fef0869357 >> 0x21) *
@@ -1204,9 +1204,9 @@ ulong64 __cdecl CoD_XXH64(void *param_1,ulong64 param_2,ulong64 param_3)
              (uVar4 * -0x784349ab80000000 | uVar4 * -0x210ca4fef0869357 >> 0x21) *
              -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
             (uVar10 * -0x784349ab80000000 | uVar10 * -0x210ca4fef0869357 >> 0x21) *
-            -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d + param_2;
+            -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d + len;
   }
-  uVar8 = XXH64_finalize(uVar8,param_1,param_2,XXH_littleEndian,XXH_unaligned);
+  uVar8 = XXH64_finalize(uVar8,input,len,XXH_littleEndian,XXH_unaligned);
   return uVar8;
 }
 
@@ -1227,17 +1227,17 @@ XXH64_state_s * __cdecl CoD_XXH64_createState(void)
 
 // 140F43770  CoD_XXH64_freeState  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:888)
 
-XXH_errorcode __cdecl CoD_XXH64_freeState(XXH64_state_s *param_1)
+XXH_errorcode __cdecl CoD_XXH64_freeState(XXH64_state_s *statePtr)
 
 {
-  free(param_1);
+  free(statePtr);
   return XXH_OK;
 }
 
 
 // 140F435D0  CoD_XXH64_copyState  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:894)
 
-void __cdecl CoD_XXH64_copyState(XXH64_state_s *param_1,XXH64_state_s *param_2)
+void __cdecl CoD_XXH64_copyState(XXH64_state_s *dstState,XXH64_state_s *srcState)
 
 {
   ulong64 uVar1;
@@ -1246,33 +1246,33 @@ void __cdecl CoD_XXH64_copyState(XXH64_state_s *param_1,XXH64_state_s *param_2)
   uint uVar4;
   uint uVar5;
   
-  uVar1 = param_2->v1;
-  uVar2 = param_2->v2;
-  uVar3 = param_2->v3;
-  param_1->total_len = param_2->total_len;
-  param_1->v1 = uVar1;
-  param_1->v2 = uVar2;
-  param_1->v3 = uVar3;
-  uVar1 = param_2->mem64[0];
-  uVar2 = param_2->mem64[1];
-  uVar3 = param_2->mem64[2];
-  param_1->v4 = param_2->v4;
-  param_1->mem64[0] = uVar1;
-  param_1->mem64[1] = uVar2;
-  param_1->mem64[2] = uVar3;
-  uVar4 = param_2->memsize;
-  uVar5 = param_2->reserved[0];
-  param_1->mem64[3] = param_2->mem64[3];
-  param_1->memsize = uVar4;
-  param_1->reserved[0] = uVar5;
-  *(undefined8 *)(param_1->reserved + 1) = *(undefined8 *)(param_2->reserved + 1);
+  uVar1 = srcState->v1;
+  uVar2 = srcState->v2;
+  uVar3 = srcState->v3;
+  dstState->total_len = srcState->total_len;
+  dstState->v1 = uVar1;
+  dstState->v2 = uVar2;
+  dstState->v3 = uVar3;
+  uVar1 = srcState->mem64[0];
+  uVar2 = srcState->mem64[1];
+  uVar3 = srcState->mem64[2];
+  dstState->v4 = srcState->v4;
+  dstState->mem64[0] = uVar1;
+  dstState->mem64[1] = uVar2;
+  dstState->mem64[2] = uVar3;
+  uVar4 = srcState->memsize;
+  uVar5 = srcState->reserved[0];
+  dstState->mem64[3] = srcState->mem64[3];
+  dstState->memsize = uVar4;
+  dstState->reserved[0] = uVar5;
+  *(undefined8 *)(dstState->reserved + 1) = *(undefined8 *)(srcState->reserved + 1);
   return;
 }
 
 
 // 140F437A0  CoD_XXH64_reset  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:899)
 
-XXH_errorcode __cdecl CoD_XXH64_reset(XXH64_state_s *param_1,ulong64 param_2)
+XXH_errorcode __cdecl CoD_XXH64_reset(XXH64_state_s *statePtr,ulong64 seed)
 
 {
   ulong64 local_68 [5];
@@ -1283,24 +1283,24 @@ XXH_errorcode __cdecl CoD_XXH64_reset(XXH64_state_s *param_1,ulong64 param_2)
   undefined8 uStack_20;
   
   memset(local_68,0,0x58);
-  param_1->total_len = local_68[0];
-  param_1->v1 = param_2 + 0x60ea27eeadc0b5d6;
-  param_1->v2 = param_2 + 0xc2b2ae3d27d4eb4f;
-  param_1->v3 = param_2;
-  param_1->v4 = param_2 + 0x61c8864e7a143579;
-  param_1->mem64[0] = uStack_40;
-  param_1->mem64[1] = uStack_38;
-  param_1->mem64[2] = uStack_30;
-  param_1->mem64[3] = local_28;
-  param_1->memsize = (undefined4)uStack_20;
-  param_1->reserved[0] = uStack_20._4_4_;
+  statePtr->total_len = local_68[0];
+  statePtr->v1 = seed + 0x60ea27eeadc0b5d6;
+  statePtr->v2 = seed + 0xc2b2ae3d27d4eb4f;
+  statePtr->v3 = seed;
+  statePtr->v4 = seed + 0x61c8864e7a143579;
+  statePtr->mem64[0] = uStack_40;
+  statePtr->mem64[1] = uStack_38;
+  statePtr->mem64[2] = uStack_30;
+  statePtr->mem64[3] = local_28;
+  statePtr->memsize = (undefined4)uStack_20;
+  statePtr->reserved[0] = uStack_20._4_4_;
   return XXH_OK;
 }
 
 
 // 140F43860  CoD_XXH64_update  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:971)
 
-XXH_errorcode __cdecl CoD_XXH64_update(XXH64_state_s *param_1,void *param_2,ulong64 param_3)
+XXH_errorcode __cdecl CoD_XXH64_update(XXH64_state_s *state_in,void *input,ulong64 len)
 
 {
   longlong *plVar1;
@@ -1313,58 +1313,58 @@ XXH_errorcode __cdecl CoD_XXH64_update(XXH64_state_s *param_1,void *param_2,ulon
   ulong64 uVar8;
   ulong64 uVar9;
   
-  plVar2 = (longlong *)((longlong)param_2 + param_3);
-  if (param_2 == (void *)0x0) {
+  plVar2 = (longlong *)((longlong)input + len);
+  if (input == (void *)0x0) {
     return XXH_ERROR;
   }
-  param_1->total_len = param_1->total_len + param_3;
-  uVar3 = param_1->memsize;
+  state_in->total_len = state_in->total_len + len;
+  uVar3 = state_in->memsize;
   uVar4 = (ulonglong)uVar3;
-  if (uVar4 + param_3 < 0x20) {
-    memcpy((void *)((longlong)param_1->mem64 + uVar4),param_2,param_3);
-    param_1->memsize = param_1->memsize + (int)param_3;
+  if (uVar4 + len < 0x20) {
+    memcpy((void *)((longlong)state_in->mem64 + uVar4),input,len);
+    state_in->memsize = state_in->memsize + (int)len;
     return XXH_OK;
   }
   if (uVar3 != 0) {
-    memcpy((void *)((longlong)param_1->mem64 + uVar4),param_2,(ulonglong)(0x20 - uVar3));
-    uVar3 = param_1->memsize;
-    uVar4 = param_1->mem64[0] * -0x3d4d51c2d82b14b1 + param_1->v1;
-    param_1->v1 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-    uVar4 = param_1->mem64[1] * -0x3d4d51c2d82b14b1 + param_1->v2;
-    param_1->v2 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-    uVar4 = param_1->mem64[2] * -0x3d4d51c2d82b14b1 + param_1->v3;
-    param_1->v3 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-    uVar5 = param_1->mem64[3];
-    param_1->memsize = 0;
-    uVar4 = uVar5 * -0x3d4d51c2d82b14b1 + param_1->v4;
-    param_1->v4 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-    param_2 = (void *)((longlong)param_2 + (ulonglong)(0x20 - uVar3));
+    memcpy((void *)((longlong)state_in->mem64 + uVar4),input,(ulonglong)(0x20 - uVar3));
+    uVar3 = state_in->memsize;
+    uVar4 = state_in->mem64[0] * -0x3d4d51c2d82b14b1 + state_in->v1;
+    state_in->v1 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
+    uVar4 = state_in->mem64[1] * -0x3d4d51c2d82b14b1 + state_in->v2;
+    state_in->v2 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
+    uVar4 = state_in->mem64[2] * -0x3d4d51c2d82b14b1 + state_in->v3;
+    state_in->v3 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
+    uVar5 = state_in->mem64[3];
+    state_in->memsize = 0;
+    uVar4 = uVar5 * -0x3d4d51c2d82b14b1 + state_in->v4;
+    state_in->v4 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
+    input = (void *)((longlong)input + (ulonglong)(0x20 - uVar3));
   }
-  if ((longlong *)((longlong)param_2 + 0x20) <= plVar2) {
-    uVar5 = param_1->v1;
-    uVar7 = param_1->v2;
-    uVar8 = param_1->v3;
-    uVar9 = param_1->v4;
+  if ((longlong *)((longlong)input + 0x20) <= plVar2) {
+    uVar5 = state_in->v1;
+    uVar7 = state_in->v2;
+    uVar8 = state_in->v3;
+    uVar9 = state_in->v4;
     do {
-      uVar4 = uVar5 + *(longlong *)param_2 * -0x3d4d51c2d82b14b1;
-      uVar6 = uVar7 + *(longlong *)((longlong)param_2 + 8) * -0x3d4d51c2d82b14b1;
+      uVar4 = uVar5 + *(longlong *)input * -0x3d4d51c2d82b14b1;
+      uVar6 = uVar7 + *(longlong *)((longlong)input + 8) * -0x3d4d51c2d82b14b1;
       uVar5 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-      uVar4 = uVar8 + *(longlong *)((longlong)param_2 + 0x10) * -0x3d4d51c2d82b14b1;
-      plVar1 = (longlong *)((longlong)param_2 + 0x18);
-      param_2 = (void *)((longlong)param_2 + 0x20);
+      uVar4 = uVar8 + *(longlong *)((longlong)input + 0x10) * -0x3d4d51c2d82b14b1;
+      plVar1 = (longlong *)((longlong)input + 0x18);
+      input = (void *)((longlong)input + 0x20);
       uVar7 = (uVar6 * 0x80000000 | uVar6 >> 0x21) * -0x61c8864e7a143579;
       uVar6 = uVar9 + *plVar1 * -0x3d4d51c2d82b14b1;
       uVar9 = (uVar6 * 0x80000000 | uVar6 >> 0x21) * -0x61c8864e7a143579;
       uVar8 = (uVar4 * 0x80000000 | uVar4 >> 0x21) * -0x61c8864e7a143579;
-    } while (param_2 <= plVar2 + -4);
-    param_1->v1 = uVar5;
-    param_1->v2 = uVar7;
-    param_1->v3 = uVar8;
-    param_1->v4 = uVar9;
+    } while (input <= plVar2 + -4);
+    state_in->v1 = uVar5;
+    state_in->v2 = uVar7;
+    state_in->v3 = uVar8;
+    state_in->v4 = uVar9;
   }
-  if (param_2 < plVar2) {
-    memcpy(param_1->mem64,param_2,(longlong)plVar2 - (longlong)param_2);
-    param_1->memsize = (int)plVar2 - (int)param_2;
+  if (input < plVar2) {
+    memcpy(state_in->mem64,input,(longlong)plVar2 - (longlong)input);
+    state_in->memsize = (int)plVar2 - (int)input;
   }
   return XXH_OK;
 }
@@ -1372,62 +1372,62 @@ XXH_errorcode __cdecl CoD_XXH64_update(XXH64_state_s *param_1,void *param_2,ulon
 
 // 140F43610  CoD_XXH64_digest  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:1005)
 
-ulong64 __cdecl CoD_XXH64_digest(XXH64_state_s *param_1)
+ulong64 __cdecl CoD_XXH64_digest(XXH64_state_s *state_in)
 
 {
+  ulonglong len;
   ulonglong uVar1;
   ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
-  ulong64 uVar5;
-  longlong lVar6;
+  ulong64 uVar4;
+  longlong lVar5;
   
-  uVar1 = param_1->total_len;
-  if (uVar1 < 0x20) {
-    lVar6 = param_1->v3 + 0x27d4eb2f165667c5;
+  len = state_in->total_len;
+  if (len < 0x20) {
+    lVar5 = state_in->v3 + 0x27d4eb2f165667c5;
   }
   else {
-    uVar2 = param_1->v3;
-    uVar3 = param_1->v4;
-    uVar4 = param_1->v2;
-    uVar5 = param_1->v1;
-    lVar6 = (((((uVar3 << 0x12 | uVar3 >> 0x2e) + (uVar2 << 0xc | uVar2 >> 0x34) +
-                (uVar4 << 7 | uVar4 >> 0x39) + (uVar5 << 1 | (ulonglong)((longlong)uVar5 < 0)) ^
-               (uVar5 * -0x6c158a5880000000 | uVar5 * -0x3d4d51c2d82b14b1 >> 0x21) *
+    uVar1 = state_in->v3;
+    uVar2 = state_in->v4;
+    uVar3 = state_in->v2;
+    uVar4 = state_in->v1;
+    lVar5 = (((((uVar2 << 0x12 | uVar2 >> 0x2e) + (uVar1 << 0xc | uVar1 >> 0x34) +
+                (uVar3 << 7 | uVar3 >> 0x39) + (uVar4 << 1 | (ulonglong)((longlong)uVar4 < 0)) ^
+               (uVar4 * -0x6c158a5880000000 | uVar4 * -0x3d4d51c2d82b14b1 >> 0x21) *
                -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
-              (uVar4 * -0x6c158a5880000000 | uVar4 * -0x3d4d51c2d82b14b1 >> 0x21) *
+              (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
               -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
-             (uVar2 * -0x6c158a5880000000 | uVar2 * -0x3d4d51c2d82b14b1 >> 0x21) *
+             (uVar1 * -0x6c158a5880000000 | uVar1 * -0x3d4d51c2d82b14b1 >> 0x21) *
              -0x61c8864e7a143579) * -0x61c8864e7a143579 + 0x85ebca77c2b2ae63 ^
-            (uVar3 * -0x6c158a5880000000 | uVar3 * -0x3d4d51c2d82b14b1 >> 0x21) *
+            (uVar2 * -0x6c158a5880000000 | uVar2 * -0x3d4d51c2d82b14b1 >> 0x21) *
             -0x61c8864e7a143579) * -0x61c8864e7a143579 + -0x7a1435883d4d519d;
   }
-  uVar5 = XXH64_finalize(lVar6 + uVar1,param_1->mem64,uVar1,XXH_littleEndian,XXH_aligned);
-  return uVar5;
+  uVar4 = XXH64_finalize(lVar5 + len,state_in->mem64,len,XXH_littleEndian,XXH_aligned);
+  return uVar4;
 }
 
 
 // 140F435C0  CoD_XXH64_canonicalFromHash  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:1018)
 
-void __cdecl CoD_XXH64_canonicalFromHash(XXH64_canonical_t *param_1,ulong64 param_2)
+void __cdecl CoD_XXH64_canonicalFromHash(XXH64_canonical_t *dst,ulong64 hash)
 
 {
-  *(ulong64 *)param_1->digest =
-       param_2 >> 0x38 | (param_2 & 0xff000000000000) >> 0x28 | (param_2 & 0xff0000000000) >> 0x18 |
-       (param_2 & 0xff00000000) >> 8 | (param_2 & 0xff000000) << 8 | (param_2 & 0xff0000) << 0x18 |
-       (param_2 & 0xff00) << 0x28 | param_2 << 0x38;
+  *(ulong64 *)dst->digest =
+       hash >> 0x38 | (hash & 0xff000000000000) >> 0x28 | (hash & 0xff0000000000) >> 0x18 |
+       (hash & 0xff00000000) >> 8 | (hash & 0xff000000) << 8 | (hash & 0xff0000) << 0x18 |
+       (hash & 0xff00) << 0x28 | hash << 0x38;
   return;
 }
 
 
 // 140F43790  CoD_XXH64_hashFromCanonical  (<external>/workspace/iw8/code_source/external/xxhash-0.6.5/xxhash.c:1025)
 
-ulong64 __cdecl CoD_XXH64_hashFromCanonical(XXH64_canonical_t *param_1)
+ulong64 __cdecl CoD_XXH64_hashFromCanonical(XXH64_canonical_t *src)
 
 {
   ulonglong uVar1;
   
-  uVar1 = *(ulonglong *)param_1->digest;
+  uVar1 = *(ulonglong *)src->digest;
   return uVar1 >> 0x38 | (uVar1 & 0xff000000000000) >> 0x28 | (uVar1 & 0xff0000000000) >> 0x18 |
          (uVar1 & 0xff00000000) >> 8 | (uVar1 & 0xff000000) << 8 | (uVar1 & 0xff0000) << 0x18 |
          (uVar1 & 0xff00) << 0x28 | uVar1 << 0x38;

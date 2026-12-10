@@ -2,7 +2,7 @@
 
 // 1419D4380  PrivateMapRotation_CalculateTotalWeight  (bgame/bg_maprotation.cpp:22)
 
-int __cdecl PrivateMapRotation_CalculateTotalWeight(LobbyMapRotation *param_1)
+int __cdecl PrivateMapRotation_CalculateTotalWeight(LobbyMapRotation *mapRot)
 
 {
   uint uVar1;
@@ -12,20 +12,20 @@ int __cdecl PrivateMapRotation_CalculateTotalWeight(LobbyMapRotation *param_1)
   int iVar5;
   
   while( true ) {
-    if (param_1 == (LobbyMapRotation *)0x0) {
+    if (mapRot == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x19,
                          ASSERT_TYPE_ASSERT,"(mapRot)","%s");
     }
-    if (param_1->entryCount == 0) break;
-    uVar1 = param_1->entryCount;
+    if (mapRot->entryCount == 0) break;
+    uVar1 = mapRot->entryCount;
     iVar5 = 0;
     uVar2 = 0;
     if (uVar1 != 0) {
-      pLVar3 = param_1;
+      pLVar3 = mapRot;
       do {
         pLVar3 = (LobbyMapRotation *)&pLVar3->entry[0].weight;
-        if ((uVar2 != param_1->lastPlayedIndex) || (uVar1 < 2)) {
+        if ((uVar2 != mapRot->lastPlayedIndex) || (uVar1 < 2)) {
           iVar5 = iVar5 + *(int *)pLVar3;
         }
         uVar2 = uVar2 + 1;
@@ -39,8 +39,8 @@ int __cdecl PrivateMapRotation_CalculateTotalWeight(LobbyMapRotation *param_1)
       do {
         uVar4 = (ulonglong)uVar2;
         uVar2 = uVar2 + 1;
-        param_1->entry[uVar4].weight = 1;
-      } while (uVar2 < param_1->entryCount);
+        mapRot->entry[uVar4].weight = 1;
+      } while (uVar2 < mapRot->entryCount);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -65,7 +65,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1419D4640  PrivateMapRotation_GetIndexByWeight  (bgame/bg_maprotation.cpp:50)
 
-int __cdecl PrivateMapRotation_GetIndexByWeight(LobbyMapRotation *param_1,int param_2)
+int __cdecl PrivateMapRotation_GetIndexByWeight(LobbyMapRotation *mapRot,int weight)
 
 {
   uint uVar1;
@@ -76,25 +76,25 @@ int __cdecl PrivateMapRotation_GetIndexByWeight(LobbyMapRotation *param_1,int pa
   uint uVar6;
   int iVar7;
   
-  if (param_1 == (LobbyMapRotation *)0x0) {
+  if (mapRot == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x35,
                        ASSERT_TYPE_ASSERT,"(mapRot)","%s");
   }
-  if (param_1->entryCount == 0) {
+  if (mapRot->entryCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x36,
                        ASSERT_TYPE_ASSERT,"(mapRot->entryCount > 0)","%s");
   }
-  uVar2 = param_1->entryCount;
+  uVar2 = mapRot->entryCount;
   uVar6 = 0;
   uVar5 = 0;
   uVar1 = 0;
   if (uVar2 != 0) {
-    pLVar3 = param_1;
+    pLVar3 = mapRot;
     do {
       pLVar3 = (LobbyMapRotation *)&pLVar3->entry[0].weight;
-      if ((uVar1 != param_1->lastPlayedIndex) || (uVar2 < 2)) {
+      if ((uVar1 != mapRot->lastPlayedIndex) || (uVar2 < 2)) {
         uVar5 = uVar5 + *(int *)pLVar3;
       }
       uVar1 = uVar1 + 1;
@@ -105,14 +105,14 @@ int __cdecl PrivateMapRotation_GetIndexByWeight(LobbyMapRotation *param_1,int pa
   if (uVar2 != 0) {
     do {
       uVar2 = (int)uVar4 + 1;
-      param_1->entry[uVar4].weight = 1;
+      mapRot->entry[uVar4].weight = 1;
       uVar4 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->entryCount);
+    } while (uVar2 < mapRot->entryCount);
   }
-  uVar5 = PrivateMapRotation_CalculateTotalWeight(param_1);
+  uVar5 = PrivateMapRotation_CalculateTotalWeight(mapRot);
 LAB_1419d4763:
-  if (uVar5 <= (uint)param_2) {
-    PrivateMapRotation_CalculateTotalWeight(param_1);
+  if (uVar5 <= (uint)weight) {
+    PrivateMapRotation_CalculateTotalWeight(mapRot);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x39,
                        ASSERT_TYPE_ASSERT,
@@ -121,12 +121,12 @@ LAB_1419d4763:
                        "weight doesn\'t index PrivateMapRotation_CalculateTotalWeight( mapRot )\n\t%i not in [0, %i)"
                       );
   }
-  uVar2 = param_1->entryCount;
-  iVar7 = param_2 + 1;
+  uVar2 = mapRot->entryCount;
+  iVar7 = weight + 1;
   if (uVar2 != 0) {
     do {
-      if ((uVar6 != param_1->lastPlayedIndex) || (uVar2 < 2)) {
-        iVar7 = iVar7 - param_1->entry[uVar6].weight;
+      if ((uVar6 != mapRot->lastPlayedIndex) || (uVar2 < 2)) {
+        iVar7 = iVar7 - mapRot->entry[uVar6].weight;
         if (iVar7 < 1) {
           return uVar6;
         }
@@ -141,23 +141,24 @@ LAB_1419d4763:
 // 1419D4F20  PrivateMapRotation_SetInitialMapSelection  (bgame/bg_maprotation.cpp:77)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
-void __cdecl PrivateMapRotation_SetInitialMapSelection(LobbyMapRotation *param_1,uint param_2)
+void __cdecl
+PrivateMapRotation_SetInitialMapSelection(LobbyMapRotation *mapRot,uint initialMapIndex)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 != (LobbyMapRotation *)0x0) {
-    param_1->lastPlayedIndex = 0xffff;
-    param_1->nextIndex = param_2;
-    Dvar_SetString_Internal(DVARSTR_ui_mapname,param_1->entry[param_2].name);
+  if (mapRot != (LobbyMapRotation *)0x0) {
+    mapRot->lastPlayedIndex = 0xffff;
+    mapRot->nextIndex = initialMapIndex;
+    Dvar_SetString_Internal(DVARSTR_ui_mapname,mapRot->entry[initialMapIndex].name);
     uVar1 = 0;
-    if (param_1->entryCount != 0) {
+    if (mapRot->entryCount != 0) {
       do {
         uVar2 = (ulonglong)uVar1;
         uVar1 = uVar1 + 1;
-        param_1->entry[uVar2].weight = 1;
-      } while (uVar1 < param_1->entryCount);
+        mapRot->entry[uVar2].weight = 1;
+      } while (uVar1 < mapRot->entryCount);
     }
     return;
   }
@@ -170,37 +171,37 @@ void __cdecl PrivateMapRotation_SetInitialMapSelection(LobbyMapRotation *param_1
 // 1419D4880  PrivateMapRotation_GetNextMapSelection  (bgame/bg_maprotation.cpp:88)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
-LobbyMapRotationEntry * __cdecl PrivateMapRotation_GetNextMapSelection(LobbyMapRotation *param_1)
+LobbyMapRotationEntry * __cdecl PrivateMapRotation_GetNextMapSelection(LobbyMapRotation *mapRot)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (LobbyMapRotation *)0x0) {
+  if (mapRot == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x59,
                        ASSERT_TYPE_ASSERT,"(mapRot)","%s");
   }
-  uVar2 = param_1->entryCount;
+  uVar2 = mapRot->entryCount;
   if (uVar2 == 0) {
     return (LobbyMapRotationEntry *)0x0;
   }
-  if ((param_1->nextIndex == 0xffff) || (uVar2 <= param_1->nextIndex)) {
+  if ((mapRot->nextIndex == 0xffff) || (uVar2 <= mapRot->nextIndex)) {
     if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x5f,
                          ASSERT_TYPE_ASSERT,"(mapRot->entryCount > 0)","%s");
     }
-    iVar1 = PrivateMapRotation_CalculateTotalWeight(param_1);
+    iVar1 = PrivateMapRotation_CalculateTotalWeight(mapRot);
     if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x61,
                          ASSERT_TYPE_ASSERT,"(totalweight > 0)","%s");
     }
     iVar1 = I_irand(0,iVar1);
-    uVar2 = PrivateMapRotation_GetIndexByWeight(param_1,iVar1);
-    param_1->nextIndex = uVar2;
-    if (param_1->entryCount <= uVar2) {
+    uVar2 = PrivateMapRotation_GetIndexByWeight(mapRot,iVar1);
+    mapRot->nextIndex = uVar2;
+    if (mapRot->entryCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x66,
                          ASSERT_TYPE_ASSERT,
@@ -209,33 +210,33 @@ LobbyMapRotationEntry * __cdecl PrivateMapRotation_GetNextMapSelection(LobbyMapR
       ;
     }
   }
-  Dvar_SetString_Internal(DVARSTR_ui_mapname,param_1->entry[param_1->nextIndex].name);
-  return param_1->entry + param_1->nextIndex;
+  Dvar_SetString_Internal(DVARSTR_ui_mapname,mapRot->entry[mapRot->nextIndex].name);
+  return mapRot->entry + mapRot->nextIndex;
 }
 
 
 // 1419D4540  PrivateMapRotation_ClearNextMapSelection  (bgame/bg_maprotation.cpp:111)
 
-void __cdecl PrivateMapRotation_ClearNextMapSelection(LobbyMapRotation *param_1)
+void __cdecl PrivateMapRotation_ClearNextMapSelection(LobbyMapRotation *mapRot)
 
 {
   int *piVar1;
   
-  if (param_1 == (LobbyMapRotation *)0x0) {
+  if (mapRot == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(mapRot)","%s");
   }
-  if (param_1->nextIndex != 0xffff) {
-    if (param_1->entry[param_1->nextIndex].weight < 1) {
+  if (mapRot->nextIndex != 0xffff) {
+    if (mapRot->entry[mapRot->nextIndex].weight < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x74,
                          ASSERT_TYPE_ASSERT,"(mapRot->entry[mapRot->nextIndex].weight > 0)","%s");
     }
-    piVar1 = &param_1->entry[param_1->nextIndex].weight;
+    piVar1 = &mapRot->entry[mapRot->nextIndex].weight;
     *piVar1 = *piVar1 + -1;
-    param_1->lastPlayedIndex = param_1->nextIndex;
-    param_1->nextIndex = 0xffff;
+    mapRot->lastPlayedIndex = mapRot->nextIndex;
+    mapRot->nextIndex = 0xffff;
   }
   return;
 }
@@ -244,7 +245,7 @@ void __cdecl PrivateMapRotation_ClearNextMapSelection(LobbyMapRotation *param_1)
 // 1419D4120  PrivateMapRotation_AddNewEntry  (bgame/bg_maprotation.cpp:126)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
-int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *param_1,char *param_2)
+int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *maps,char *name)
 
 {
   char cVar1;
@@ -257,7 +258,7 @@ int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *param_1,char *param
   longlong lVar8;
   uint uVar9;
   
-  if (param_1 == (LobbyMapRotation *)0x0) {
+  if (maps == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(maps)","%s");
@@ -265,10 +266,10 @@ int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *param_1,char *param
   uVar5 = 0;
   uVar9 = 0;
   uVar6 = 0;
-  if (param_1->entryCount != 0) {
+  if (maps->entryCount != 0) {
     do {
-      pLVar4 = param_1->entry + uVar9;
-      if (param_2 == (char *)0x0) {
+      pLVar4 = maps->entry + uVar9;
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -278,7 +279,7 @@ int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *param_1,char *param
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar8 = (longlong)param_2 - (longlong)pLVar4;
+      lVar8 = (longlong)name - (longlong)pLVar4;
       lVar7 = 0x18;
       while( true ) {
         cVar1 = *(char *)((longlong)pLVar4 + lVar8);
@@ -293,24 +294,24 @@ int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *param_1,char *param
           return uVar9;
         }
       }
-      uVar6 = param_1->entryCount;
+      uVar6 = maps->entryCount;
       uVar9 = uVar9 + 1;
     } while (uVar9 < uVar6);
   }
   if (uVar6 < 0x10) {
-    Core_strcpy(param_1->entry[uVar6].name,0x18,param_2);
-    param_1->entry[uVar6].weight = 1;
-    param_1->entryCount = param_1->entryCount + 1;
-    if (param_1->entryCount == 1) {
-      param_1->lastPlayedIndex = 0xffff;
-      param_1->nextIndex = uVar6;
-      Dvar_SetString_Internal(DVARSTR_ui_mapname,param_1->entry[uVar6].name);
-      if (param_1->entryCount != 0) {
+    Core_strcpy(maps->entry[uVar6].name,0x18,name);
+    maps->entry[uVar6].weight = 1;
+    maps->entryCount = maps->entryCount + 1;
+    if (maps->entryCount == 1) {
+      maps->lastPlayedIndex = 0xffff;
+      maps->nextIndex = uVar6;
+      Dvar_SetString_Internal(DVARSTR_ui_mapname,maps->entry[uVar6].name);
+      if (maps->entryCount != 0) {
         do {
           uVar3 = (ulonglong)uVar5;
           uVar5 = uVar5 + 1;
-          param_1->entry[uVar3].weight = 1;
-        } while (uVar5 < param_1->entryCount);
+          maps->entry[uVar3].weight = 1;
+        } while (uVar5 < maps->entryCount);
       }
     }
   }
@@ -324,7 +325,7 @@ int __cdecl PrivateMapRotation_AddNewEntry(LobbyMapRotation *param_1,char *param
 // 1419D4A60  PrivateMapRotation_RemoveEntry  (bgame/bg_maprotation.cpp:155)
 // global DVARSTR_ui_mapname 14cdc9fe8 HighGlobal dvar_t * (8)
 
-void __cdecl PrivateMapRotation_RemoveEntry(LobbyMapRotation *param_1,char *param_2)
+void __cdecl PrivateMapRotation_RemoveEntry(LobbyMapRotation *maps,char *name)
 
 {
   char cVar1;
@@ -337,16 +338,16 @@ void __cdecl PrivateMapRotation_RemoveEntry(LobbyMapRotation *param_1,char *para
   longlong lVar8;
   longlong lVar9;
   
-  if (param_1 == (LobbyMapRotation *)0x0) {
+  if (maps == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"(maps)","%s");
   }
   uVar7 = 0;
-  if (param_1->entryCount != 0) {
+  if (maps->entryCount != 0) {
     do {
-      pLVar6 = param_1->entry + uVar7;
-      if (param_2 == (char *)0x0) {
+      pLVar6 = maps->entry + uVar7;
+      if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -356,7 +357,7 @@ void __cdecl PrivateMapRotation_RemoveEntry(LobbyMapRotation *param_1,char *para
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar9 = (longlong)param_2 - (longlong)pLVar6;
+      lVar9 = (longlong)name - (longlong)pLVar6;
       lVar8 = 0x18;
       while( true ) {
         cVar1 = *(char *)((longlong)pLVar6 + lVar9);
@@ -368,12 +369,12 @@ void __cdecl PrivateMapRotation_RemoveEntry(LobbyMapRotation *param_1,char *para
         if (cVar1 == '\0') goto LAB_1419d4b98;
       }
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->entryCount);
+    } while (uVar7 < maps->entryCount);
   }
 LAB_1419d4b98:
-  if (uVar7 != param_1->entryCount) {
-    uVar4 = param_1->entryCount - 1;
-    param_1->entryCount = uVar4;
+  if (uVar7 != maps->entryCount) {
+    uVar4 = maps->entryCount - 1;
+    maps->entryCount = uVar4;
     if (uVar4 != uVar7) {
       if ((int)((uVar4 - uVar7) * 0x1c) < 0) {
                     /* WARNING: Subroutine does not return */
@@ -384,9 +385,9 @@ LAB_1419d4b98:
                            "%s\n\tMemmove has negative length. (( maps->entryCount - mapIndex ) * sizeof( maps->entry[0] ))"
                           );
       }
-      if ((param_1->entry + (uVar7 + 1) < param_1->entry) ||
-         (&param_1->lastPlayedIndex <
-          param_1->entry + (ulonglong)(param_1->entryCount - uVar7) + (ulonglong)(uVar7 + 1))) {
+      if ((maps->entry + (uVar7 + 1) < maps->entry) ||
+         (&maps->lastPlayedIndex <
+          maps->entry + (ulonglong)(maps->entryCount - uVar7) + (ulonglong)(uVar7 + 1))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0xae,
                            ASSERT_TYPE_ASSERT,
@@ -395,9 +396,9 @@ LAB_1419d4b98:
                            "%s\n\tMemmove from (&maps->entry[mapIndex + 1]) exceeded bounds of maps->entry"
                           );
       }
-      if ((param_1->entry + uVar7 < param_1->entry) ||
-         (&param_1->lastPlayedIndex <
-          param_1->entry + (ulonglong)(param_1->entryCount - uVar7) + (ulonglong)uVar7)) {
+      if ((maps->entry + uVar7 < maps->entry) ||
+         (&maps->lastPlayedIndex <
+          maps->entry + (ulonglong)(maps->entryCount - uVar7) + (ulonglong)uVar7)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0xae,
                            ASSERT_TYPE_ASSERT,
@@ -406,19 +407,19 @@ LAB_1419d4b98:
                            "%s\n\tMemmove to (&maps->entry[mapIndex]) exceeded bounds of maps->entry"
                           );
       }
-      memmove(param_1->entry + uVar7,param_1->entry + (uVar7 + 1),
-              (ulonglong)(param_1->entryCount - uVar7) * 0x1c);
-      uVar4 = param_1->entryCount;
+      memmove(maps->entry + uVar7,maps->entry + (uVar7 + 1),
+              (ulonglong)(maps->entryCount - uVar7) * 0x1c);
+      uVar4 = maps->entryCount;
     }
     if (uVar4 == 0) {
-      param_1->entryCount = 0;
-      param_1->nextIndex = 0xffff;
-      param_1->lastPlayedIndex = 0xffff;
+      maps->entryCount = 0;
+      maps->nextIndex = 0xffff;
+      maps->lastPlayedIndex = 0xffff;
     }
     else {
-      uVar2 = param_1->nextIndex;
+      uVar2 = maps->nextIndex;
       if (uVar7 < uVar2) {
-        param_1->nextIndex = uVar2 - 1;
+        maps->nextIndex = uVar2 - 1;
       }
       else if (uVar2 == uVar7) {
         if ((uVar2 == 0xffff) || (uVar4 <= uVar2)) {
@@ -427,16 +428,16 @@ LAB_1419d4b98:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",
                                0x5f,ASSERT_TYPE_ASSERT,"(mapRot->entryCount > 0)","%s");
           }
-          iVar5 = PrivateMapRotation_CalculateTotalWeight(param_1);
+          iVar5 = PrivateMapRotation_CalculateTotalWeight(maps);
           if (iVar5 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",
                                0x61,ASSERT_TYPE_ASSERT,"(totalweight > 0)","%s");
           }
           iVar5 = I_irand(0,iVar5);
-          uVar4 = PrivateMapRotation_GetIndexByWeight(param_1,iVar5);
-          param_1->nextIndex = uVar4;
-          if (param_1->entryCount <= uVar4) {
+          uVar4 = PrivateMapRotation_GetIndexByWeight(maps,iVar5);
+          maps->nextIndex = uVar4;
+          if (maps->entryCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",
                                0x66,ASSERT_TYPE_ASSERT,
@@ -445,11 +446,11 @@ LAB_1419d4b98:
                               );
           }
         }
-        Dvar_SetString_Internal(DVARSTR_ui_mapname,param_1->entry[param_1->nextIndex].name);
+        Dvar_SetString_Internal(DVARSTR_ui_mapname,maps->entry[maps->nextIndex].name);
       }
     }
-    if (uVar7 <= param_1->lastPlayedIndex) {
-      param_1->lastPlayedIndex = 0xffff;
+    if (uVar7 <= maps->lastPlayedIndex) {
+      maps->lastPlayedIndex = 0xffff;
     }
   }
   return;
@@ -458,17 +459,17 @@ LAB_1419d4b98:
 
 // 1419D44C0  PrivateMapRotation_ClearAll  (bgame/bg_maprotation.cpp:194)
 
-void __cdecl PrivateMapRotation_ClearAll(LobbyMapRotation *param_1)
+void __cdecl PrivateMapRotation_ClearAll(LobbyMapRotation *maps)
 
 {
-  if (param_1 == (LobbyMapRotation *)0x0) {
+  if (maps == (LobbyMapRotation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_maprotation.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"(maps)","%s");
   }
-  param_1->entryCount = 0;
-  param_1->nextIndex = 0xffff;
-  param_1->lastPlayedIndex = 0xffff;
+  maps->entryCount = 0;
+  maps->nextIndex = 0xffff;
+  maps->lastPlayedIndex = 0xffff;
   return;
 }
 

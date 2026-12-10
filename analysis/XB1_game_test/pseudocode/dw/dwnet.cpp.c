@@ -31,7 +31,7 @@ void __cdecl bdSingleton<bdNetImpl>::destroyInstance(void)
 
 // 141994900  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.h:53)
 
-void __cdecl bdString::operator_delete(void *param_1,void *param_2)
+void __cdecl bdString::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -40,20 +40,20 @@ void __cdecl bdString::operator_delete(void *param_1,void *param_2)
 
 // 1419948D0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdnet.h:59)
 
-void __cdecl bdNetImpl::operator_delete(void *param_1)
+void __cdecl bdNetImpl::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 141995530  dwNetGetStatusString  (dw/dwnet.cpp:87)
 
-char * __cdecl dwNetGetStatusString(DWNetStatus param_1)
+char * __cdecl dwNetGetStatusString(DWNetStatus status)
 
 {
-  switch(param_1) {
+  switch(status) {
   case DW_NET_NOT_STARTED:
     return "DW_NET_NOT_STARTED";
   case DW_NET_STARTING:
@@ -74,10 +74,10 @@ char * __cdecl dwNetGetStatusString(DWNetStatus param_1)
 
 // 1419954A0  dwNetGetErrorString  (dw/dwnet.cpp:108)
 
-char * __cdecl dwNetGetErrorString(DWNetError param_1)
+char * __cdecl dwNetGetErrorString(DWNetError error)
 
 {
-  switch(param_1) {
+  switch(error) {
   case DW_NET_ERROR_NONE:
     return "DW_NET_ERROR_NONE";
   case DW_NET_ERROR_START_FAILED:
@@ -99,17 +99,17 @@ char * __cdecl dwNetGetErrorString(DWNetError param_1)
 // 141995D20  dwNetSetStatus  (dw/dwnet.cpp:130)
 // global g_dwNetStatus 1500d4ac0 HighGlobal DWNetStatus (4)
 
-void __cdecl dwNetSetStatus(DWNetStatus param_1)
+void __cdecl dwNetSetStatus(DWNetStatus status)
 
 {
-  DWNetStatus DVar1;
+  DWNetStatus status_00;
   
-  if (g_dwNetStatus != param_1) {
-    DVar1 = g_dwNetStatus;
-    dwNetGetStatusString(param_1);
-    dwNetGetStatusString(DVar1);
+  if (g_dwNetStatus != status) {
+    status_00 = g_dwNetStatus;
+    dwNetGetStatusString(status);
+    dwNetGetStatusString(status_00);
     Com_Printf(0x20019,"[NET] Net status changed %s -> %s (%s mode)\n");
-    g_dwNetStatus = param_1;
+    g_dwNetStatus = status;
   }
   return;
 }
@@ -119,7 +119,7 @@ void __cdecl dwNetSetStatus(DWNetStatus param_1)
 // global g_dwNetStatus 1500d4ac0 HighGlobal DWNetStatus (4)
 // global g_dwNetError 1500d4ac4 HighGlobal DWNetError (4)
 
-void __cdecl dwNetSetError(DWNetError param_1)
+void __cdecl dwNetSetError(DWNetError error)
 
 {
   if (g_dwNetStatus != DW_NET_ERROR) {
@@ -127,16 +127,16 @@ void __cdecl dwNetSetError(DWNetError param_1)
     Com_Printf(0x20019,"[NET] Net status changed %s -> %s (%s mode)\n");
     g_dwNetStatus = DW_NET_ERROR;
   }
-  dwNetGetErrorString(param_1);
+  dwNetGetErrorString(error);
   Com_Printf(0x20019,"[NET] Net error %s (%s mode)\n");
-  g_dwNetError = param_1;
+  g_dwNetError = error;
   return;
 }
 
 
 // 1419948F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformsocket/bdsockaddr.h:159)
 
-void __cdecl bdSockAddr::operator_delete(void *param_1,void *param_2)
+void __cdecl bdSockAddr::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -250,8 +250,9 @@ ulong64 __cdecl dwGetGameSocket(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-dwNetStart(NetMode param_1,bdSocketRouterListener *param_2,bdSocketRouterRelayManager *param_3,
-          _func___cdecl_bool_bool_NetMode_NetMode_ptr *param_4)
+dwNetStart(NetMode mode,bdSocketRouterListener *routerListener,
+          bdSocketRouterRelayManager *relayOverride,
+          _func___cdecl_bool_bool_NetMode_NetMode_ptr *callback)
 
 {
   bool bVar1;
@@ -260,20 +261,20 @@ dwNetStart(NetMode param_1,bdSocketRouterListener *param_2,bdSocketRouterRelayMa
   bdNetStatus bVar4;
   bdNetImpl *this;
   uint *puVar5;
+  bdSockAddr *other;
   bdSockAddr *pbVar6;
-  bdSockAddr *pbVar7;
   HMODULE hModule;
-  FARPROC pFVar8;
-  INT_PTR IVar9;
-  bdNetStartParams *pbVar10;
+  FARPROC pFVar7;
+  INT_PTR IVar8;
+  bdNetStartParams *pbVar9;
   DWServicesAccess *this_00;
-  char *pcVar11;
+  char *fmt;
   bdSockAddr *this_01;
   bdString *this_02;
-  in6_addr *piVar12;
-  ulonglong uVar13;
-  bdSockAddr *pbVar14;
-  uint uVar15;
+  in6_addr *piVar10;
+  ulonglong uVar11;
+  bdSockAddr *other_00;
+  uint uVar12;
   undefined1 auStackY_308 [32];
   bdString local_2d8;
   bdNetImpl *local_2d0;
@@ -295,16 +296,16 @@ dwNetStart(NetMode param_1,bdSocketRouterListener *param_2,bdSocketRouterRelayMa
   this = dwGetNet();
   g_dwNetStartCount = g_dwNetStartCount + 1;
   s_gameSocket = 0xffffffffffffffff;
-  g_dwNetMode = param_1;
-  g_dwNetStartCallback = param_4;
-  g_dwNetRouterListener = param_2;
-  g_dwNetRelayOverride = param_3;
+  g_dwNetMode = mode;
+  g_dwNetStartCallback = callback;
+  g_dwNetRouterListener = routerListener;
+  g_dwNetRelayOverride = relayOverride;
   local_2d0 = this;
   Com_Printf(0x19,"[NET] Starting networking, attempt %d\n");
   bdNetStartParams::bdNetStartParams(&local_2a8);
   local_2a8.m_threadStackSize = 0x8000;
-  local_2a8.m_socketRouterConfig.m_listener = param_2;
-  local_2a8.m_socketRouterConfig.m_relayManager = param_3;
+  local_2a8.m_socketRouterConfig.m_listener = routerListener;
+  local_2a8.m_socketRouterConfig.m_relayManager = relayOverride;
   iVar2 = Sys_GetNumLocalIP();
   iVar3 = 5;
   if (iVar2 < 5) {
@@ -314,65 +315,65 @@ dwNetStart(NetMode param_1,bdSocketRouterListener *param_2,bdSocketRouterRelayMa
   local_2d8.m_string._0_4_ = iVar3;
   if (0 < iVar3) {
     do {
-      pbVar7 = (bdSockAddr *)0x0;
+      pbVar6 = (bdSockAddr *)0x0;
       puVar5 = Sys_GetLocalIP(iVar2);
-      pbVar6 = bdSockAddr::bdSockAddr(&local_c8,*puVar5);
-      uVar15 = local_2a8.m_localAddresses.m_size;
+      other = bdSockAddr::bdSockAddr(&local_c8,*puVar5);
+      uVar12 = local_2a8.m_localAddresses.m_size;
       if (local_2a8.m_localAddresses.m_size == local_2a8.m_localAddresses.m_capacity) {
-        uVar15 = local_2a8.m_localAddresses.m_capacity;
+        uVar12 = local_2a8.m_localAddresses.m_capacity;
         if (local_2a8.m_localAddresses.m_capacity == 0) {
-          uVar15 = 1;
+          uVar12 = 1;
         }
-        uVar15 = uVar15 + local_2a8.m_localAddresses.m_capacity;
-        if (uVar15 != 0) {
-          pbVar7 = bdMemory::allocate((ulonglong)uVar15 << 7);
+        uVar12 = uVar12 + local_2a8.m_localAddresses.m_capacity;
+        if (uVar12 != 0) {
+          pbVar6 = bdMemory::allocate((ulonglong)uVar12 << 7);
           if (local_2a8.m_localAddresses.m_size != 0) {
-            uVar13 = (ulonglong)local_2a8.m_localAddresses.m_size;
-            this_01 = pbVar7;
-            pbVar14 = local_2a8.m_localAddresses.m_data;
+            uVar11 = (ulonglong)local_2a8.m_localAddresses.m_size;
+            this_01 = pbVar6;
+            other_00 = local_2a8.m_localAddresses.m_data;
             do {
               local_2c8 = this_01;
               local_2b8 = this_01;
               if (this_01 != (bdSockAddr *)0x0) {
-                bdSockAddr::bdSockAddr(this_01,pbVar14);
+                bdSockAddr::bdSockAddr(this_01,other_00);
               }
               this_01 = this_01 + 1;
-              pbVar14 = pbVar14 + 1;
-              uVar13 = uVar13 - 1;
+              other_00 = other_00 + 1;
+              uVar11 = uVar11 - 1;
               iVar3 = (int)local_2d8.m_string;
-            } while (uVar13 != 0);
+            } while (uVar11 != 0);
           }
         }
         bdMemory::deallocate(local_2a8.m_localAddresses.m_data);
-        local_2a8.m_localAddresses.m_capacity = uVar15;
-        uVar15 = local_2a8.m_localAddresses.m_size;
-        local_2a8.m_localAddresses.m_data = pbVar7;
+        local_2a8.m_localAddresses.m_capacity = uVar12;
+        uVar12 = local_2a8.m_localAddresses.m_size;
+        local_2a8.m_localAddresses.m_data = pbVar6;
       }
-      local_2c8 = local_2a8.m_localAddresses.m_data + uVar15;
+      local_2c8 = local_2a8.m_localAddresses.m_data + uVar12;
       local_2b0 = local_2c8;
       if (local_2c8 != (bdSockAddr *)0x0) {
-        bdSockAddr::bdSockAddr(local_2c8,pbVar6);
-        uVar15 = local_2a8.m_localAddresses.m_size;
+        bdSockAddr::bdSockAddr(local_2c8,other);
+        uVar12 = local_2a8.m_localAddresses.m_size;
       }
-      local_2a8.m_localAddresses.m_size = uVar15 + 1;
+      local_2a8.m_localAddresses.m_size = uVar12 + 1;
       iVar2 = iVar2 + 1;
       this = local_2d0;
     } while (iVar2 < iVar3);
   }
-  piVar12 = (in6_addr *)0x0;
+  piVar10 = (in6_addr *)0x0;
   if (local_2a8.m_natTravHosts.m_size != 0) {
-    uVar13 = (ulonglong)local_2a8.m_natTravHosts.m_size;
+    uVar11 = (ulonglong)local_2a8.m_natTravHosts.m_size;
     this_02 = local_2a8.m_natTravHosts.m_data;
     do {
       bdString::~bdString(this_02);
       this_02 = this_02 + 1;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
   bdMemory::deallocate(local_2a8.m_natTravHosts.m_data);
   local_2a8.m_natTravHosts.m_capacity = 0;
   local_2a8.m_natTravHosts.m_size = 0;
-  local_2a8.m_natTravHosts.m_data = (bdString *)piVar12;
+  local_2a8.m_natTravHosts.m_data = (bdString *)piVar10;
   bdString::bdString(&local_2d8,"genesis.stun.us.demonware.net");
   bdArray<bdString>::pushBack(&local_2a8.m_natTravHosts,&local_2d8);
   bdString::~bdString(&local_2d8);
@@ -383,21 +384,21 @@ dwNetStart(NetMode param_1,bdSocketRouterListener *param_2,bdSocketRouterRelayMa
   local_2a8.m_UPnPConfig.m_disabled = (net_upnp_enabled->current).enabled == false;
   hModule = LoadLibraryW(L"GetGatewayAddress.dll");
   if (hModule == (HMODULE)0x0) {
-    pcVar11 = "Missing GetGatewayAddress.dll needed for uPnP to operate correctly\n";
+    fmt = "Missing GetGatewayAddress.dll needed for uPnP to operate correctly\n";
   }
   else {
-    pFVar8 = GetProcAddress(hModule,"GetIpv4GatewayAddress");
-    if (pFVar8 != (FARPROC)0x0) {
-      IVar9 = (*pFVar8)(&local_2d8);
-      if ((int)IVar9 == 0) {
+    pFVar7 = GetProcAddress(hModule,"GetIpv4GatewayAddress");
+    if (pFVar7 != (FARPROC)0x0) {
+      IVar8 = (*pFVar7)(&local_2d8);
+      if ((int)IVar8 == 0) {
         bdSockAddr::set(&local_2a8.m_UPnPConfig.m_gatewayAddr,(uchar)local_2d8.m_string,
                         local_2d8.m_string._1_1_,local_2d8.m_string._2_1_,local_2d8.m_string._3_1_);
       }
       goto LAB_1419960be;
     }
-    pcVar11 = "GetGatewayAddress.dll missing function GetIpv4GatewayAddress\n";
+    fmt = "GetGatewayAddress.dll missing function GetIpv4GatewayAddress\n";
   }
-  Com_PrintWarning(0x19,pcVar11);
+  Com_PrintWarning(0x19,fmt);
 LAB_1419960be:
   bVar1 = bdNetImpl::start(this,&local_2a8);
   if (bVar1) {
@@ -406,13 +407,13 @@ LAB_1419960be:
       Com_Printf(0x20019,"[NET] Net status changed %s -> %s (%s mode)\n");
       g_dwNetStatus = DW_NET_STARTING;
     }
-    pbVar10 = bdNetImpl::getParams(this);
-    iVar3 = bdSocket::getHandle(pbVar10->m_socket);
+    pbVar9 = bdNetImpl::getParams(this);
+    iVar3 = bdSocket::getHandle(pbVar9->m_socket);
     s_gameSocket = (ulong64)iVar3;
-    pbVar10 = bdNetImpl::getParams(this);
-    (**(code **)(pbVar10->m_socket->_padding_ + 0x60))(pbVar10->m_socket,0x40000);
-    pbVar10 = bdNetImpl::getParams(this);
-    (**(code **)(pbVar10->m_socket->_padding_ + 0x68))(pbVar10->m_socket,0x10000);
+    pbVar9 = bdNetImpl::getParams(this);
+    (**(code **)(pbVar9->m_socket->_padding_ + 0x60))(pbVar9->m_socket,0x40000);
+    pbVar9 = bdNetImpl::getParams(this);
+    (**(code **)(pbVar9->m_socket->_padding_ + 0x68))(pbVar9->m_socket,0x10000);
     this_00 = DWServicesAccess::GetInstance();
     DWServicesAccess::initSocketRouter(this_00);
     if ((g_dwNetMode != NET_MODE_ONLINE) &&
@@ -437,15 +438,15 @@ LAB_1419960be:
   bdMemory::deallocate(local_2a8.m_localAddresses.m_data);
   local_2a8.m_localAddresses.m_capacity = 0;
   local_2a8.m_localAddresses.m_size = 0;
-  local_2a8.m_localAddresses.m_data = (bdSockAddr *)piVar12;
+  local_2a8.m_localAddresses.m_data = (bdSockAddr *)piVar10;
   if (local_2a8.m_natTravHosts.m_size != 0) {
-    uVar13 = (ulonglong)local_2a8.m_natTravHosts.m_size;
-    piVar12 = (in6_addr *)local_2a8.m_natTravHosts.m_data;
+    uVar11 = (ulonglong)local_2a8.m_natTravHosts.m_size;
+    piVar10 = (in6_addr *)local_2a8.m_natTravHosts.m_data;
     do {
-      bdString::~bdString((bdString *)piVar12);
-      piVar12 = &(((<unnamed_type_inUn> *)&piVar12->u)->m_ipv6Sockaddr).sin6_addr;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
+      bdString::~bdString((bdString *)piVar10);
+      piVar10 = &(((<unnamed_type_inUn> *)&piVar10->u)->m_ipv6Sockaddr).sin6_addr;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
   bdMemory::deallocate(local_2a8.m_natTravHosts.m_data);
   return;
@@ -454,7 +455,7 @@ LAB_1419960be:
 
 // 1419970D0  pushBack  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:288)
 
-void __thiscall bdArray<bdString>::pushBack(bdArray<bdString> *this,bdString *param_1)
+void __thiscall bdArray<bdString>::pushBack(bdArray<bdString> *this,bdString *value)
 
 {
   uint uVar1;
@@ -511,7 +512,7 @@ void __thiscall bdArray<bdString>::pushBack(bdArray<bdString> *this,bdString *pa
   }
   uVar3 = this->m_size;
   if (pbVar2 + uVar3 != (bdString *)0x0) {
-    bdString::bdString(pbVar2 + uVar3,param_1);
+    bdString::bdString(pbVar2 + uVar3,value);
     uVar3 = this->m_size;
   }
   this->m_size = uVar3 + 1;
@@ -582,7 +583,7 @@ bool __cdecl dwNetIsOnline(void)
 // global g_dwNetRelayOverride 1500d4ae0 HighGlobal bdSocketRouterRelayManager * (8)
 // global g_dwNetStartCallback 1500d4ad0 HighGlobal _func___cdecl_bool_bool_NetMode_NetMode_ptr * (8)
 
-void __cdecl dwNetRestart(NetMode param_1)
+void __cdecl dwNetRestart(NetMode mode)
 
 {
   bool bVar1;
@@ -592,9 +593,9 @@ void __cdecl dwNetRestart(NetMode param_1)
   NetMode local_res8 [2];
   
   if (g_dwNetStatus == DW_NET_ERROR) {
-    if (param_1 == g_dwNetMode) goto LAB_141995b5a;
+    if (mode == g_dwNetMode) goto LAB_141995b5a;
   }
-  else if (param_1 == g_dwNetMode) {
+  else if (mode == g_dwNetMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,"(g_dwNetStatus == DW_NET_ERROR || modeSwitch)","%s");
@@ -612,7 +613,7 @@ LAB_141995b5a:
     this = dwGetNet();
     bdNetImpl::stop(this);
     dwNetSetStatus(DW_NET_NOT_STARTED);
-    dwNetStart(param_1,g_dwNetRouterListener,g_dwNetRelayOverride,g_dwNetStartCallback);
+    dwNetStart(mode,g_dwNetRouterListener,g_dwNetRelayOverride,g_dwNetStartCallback);
     return;
   }
   dwNetSetError(DW_NET_ERROR_NO_MORE_RETRIES);
@@ -630,16 +631,16 @@ LAB_141995b5a:
 // 141996C30  dwRelaySetError  (dw/dwnet.cpp:534)
 // global g_dwRelayError 1500d4ae8 HighGlobal DWNetError (4)
 
-void __cdecl dwRelaySetError(DWNetError param_1)
+void __cdecl dwRelaySetError(DWNetError error)
 
 {
   DWNetError DVar1;
   
   DVar1 = g_dwRelayError;
-  if ((g_dwRelayError != param_1) && (DVar1 = param_1, param_1 != DW_NET_ERROR_NONE)) {
-    dwNetGetErrorString(param_1);
+  if ((g_dwRelayError != error) && (DVar1 = error, error != DW_NET_ERROR_NONE)) {
+    dwNetGetErrorString(error);
     Com_Printf(0x19,"[NET] Relay error %s\n");
-    DVar1 = param_1;
+    DVar1 = error;
   }
   g_dwRelayError = DVar1;
   return;
@@ -651,21 +652,21 @@ void __cdecl dwRelaySetError(DWNetError param_1)
 // global g_dwRelayListener unique:10000066 HighGlobal dwNetRelayListener * (8)
 // global g_dwNetStatus 1500d4ac0 HighGlobal DWNetStatus (4)
 
-bool __cdecl dwRelayStart(bdRelayAuthToken *param_1,dwNetRelayListener *param_2)
+bool __cdecl dwRelayStart(bdRelayAuthToken *relayAuthToken,dwNetRelayListener *listener)
 
 {
   bool bVar1;
   bdSocketRouter *this;
   
   g_dwRelayError = DW_NET_ERROR_NONE;
-  g_dwRelayListener = param_2;
+  g_dwRelayListener = listener;
   if (g_dwNetStatus != DW_NET_RELAY_STARTING) {
     dwNetGetStatusString(g_dwNetStatus);
     Com_Printf(0x20019,"[NET] Net status changed %s -> %s (%s mode)\n");
     g_dwNetStatus = DW_NET_RELAY_STARTING;
   }
   this = dwGetSocketRouter();
-  bVar1 = bdSocketRouter::bindToRelay(this,param_1);
+  bVar1 = bdSocketRouter::bindToRelay(this,relayAuthToken);
   return bVar1;
 }
 
@@ -697,7 +698,7 @@ void __cdecl dwRelayDisconnectExcess(void)
 // global g_dwRelayError 1500d4ae8 HighGlobal DWNetError (4)
 // global g_dwRelayListener 1500d4af0 HighGlobal dwNetRelayListener * (8)
 
-void __cdecl dwRelayDisconnected(DWNetError param_1)
+void __cdecl dwRelayDisconnected(DWNetError error)
 
 {
   DWNetError DVar1;
@@ -708,16 +709,16 @@ void __cdecl dwRelayDisconnected(DWNetError param_1)
     g_dwNetStatus = DW_NET_STARTED;
   }
   DVar1 = g_dwRelayError;
-  if ((g_dwRelayError != param_1) && (DVar1 = param_1, param_1 != DW_NET_ERROR_NONE)) {
-    dwNetGetErrorString(param_1);
+  if ((g_dwRelayError != error) && (DVar1 = error, error != DW_NET_ERROR_NONE)) {
+    dwNetGetErrorString(error);
     Com_Printf(0x19,"[NET] Relay error %s\n");
-    DVar1 = param_1;
+    DVar1 = error;
   }
   g_dwRelayError = DVar1;
   if (g_dwRelayListener != (dwNetRelayListener *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141996bbe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*g_dwRelayListener + 8))(g_dwRelayListener,param_1);
+    (**(code **)((longlong)*g_dwRelayListener + 8))(g_dwRelayListener,error);
     return;
   }
   return;
@@ -809,19 +810,19 @@ void __cdecl dwNetPump(void)
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
+  ThreadContext threadContext;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  bdNetStatus bVar8;
-  void *pvVar9;
+  bdNetStatus bVar7;
+  void *pvVar8;
+  bdSocketRouter *pbVar9;
   bdSocketRouter *pbVar10;
-  bdSocketRouter *pbVar11;
   bdNetImpl *this;
-  NetMode NVar12;
+  NetMode mode;
   NetMode local_res8 [2];
   
-  pvVar9 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar9 + 0x4520);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x4520);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -841,8 +842,8 @@ void __cdecl dwNetPump(void)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-  if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -856,55 +857,55 @@ void __cdecl dwNetPump(void)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x4528) = (int)uVar3;
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x4528) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x186,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x186,(char *)0x0,0);
   if (g_dwNetStatus == DW_NET_STARTING) {
     this = dwGetNet();
     bdNetImpl::pump(this);
-    bVar8 = bdNetImpl::getStatus(this);
-    if ((bVar8 == BD_NET_STOPPED) || (bVar8 == BD_NET_PENDING)) goto LAB_1419959a6;
-    if (bVar8 == BD_NET_DONE) {
+    bVar7 = bdNetImpl::getStatus(this);
+    if ((bVar7 == BD_NET_STOPPED) || (bVar7 == BD_NET_PENDING)) goto LAB_1419959a6;
+    if (bVar7 == BD_NET_DONE) {
       dwNetSetStatus(DW_NET_STARTED);
       if (g_dwNetStartCallback == (_func___cdecl_bool_bool_NetMode_NetMode_ptr *)0x0)
       goto LAB_1419959a6;
       local_res8[0] = NET_MODE_NONE;
       (*g_dwNetStartCallback)(true,g_dwNetMode,local_res8);
-      NVar12 = local_res8[0];
+      mode = local_res8[0];
       if (local_res8[0] == NET_MODE_NONE) goto LAB_1419959a6;
     }
     else {
       dwNetSetError(DW_NET_ERROR_START_FAILED);
-      NVar12 = g_dwNetMode;
+      mode = g_dwNetMode;
     }
   }
   else {
     if (g_dwNetStatus == DW_NET_STARTED) {
-      pbVar10 = dwGetSocketRouter();
-      (**(code **)(pbVar10->_padding_ + 0x20))();
+      pbVar9 = dwGetSocketRouter();
+      (**(code **)(pbVar9->_padding_ + 0x20))();
       goto LAB_1419959a6;
     }
     if (g_dwNetStatus == DW_NET_RELAY_STARTING) {
-      pbVar10 = dwGetSocketRouter();
-      (**(code **)(pbVar10->_padding_ + 0x20))(pbVar10);
-      iVar6 = (**(code **)(pbVar10->_padding_ + 0x50))();
-      if (iVar6 == 0) {
+      pbVar9 = dwGetSocketRouter();
+      (**(code **)(pbVar9->_padding_ + 0x20))(pbVar9);
+      iVar5 = (**(code **)(pbVar9->_padding_ + 0x50))();
+      if (iVar5 == 0) {
         dwRelayDisconnected(DW_NET_ERROR_START_FAILED);
       }
-      else if ((iVar6 == 2) &&
+      else if ((iVar5 == 2) &&
               (dwNetSetStatus(DW_NET_RELAY_STARTED), g_dwRelayListener != (dwNetRelayListener *)0x0)
               ) {
         (**(code **)*g_dwRelayListener)();
@@ -912,22 +913,22 @@ void __cdecl dwNetPump(void)
       goto LAB_1419959a6;
     }
     if (g_dwNetStatus == DW_NET_RELAY_STARTED) {
+      pbVar9 = dwGetSocketRouter();
       pbVar10 = dwGetSocketRouter();
-      pbVar11 = dwGetSocketRouter();
-      (**(code **)(pbVar11->_padding_ + 0x20))(pbVar11);
-      iVar6 = (**(code **)(pbVar10->_padding_ + 0x50))();
-      if (iVar6 == 0) {
+      (**(code **)(pbVar10->_padding_ + 0x20))(pbVar10);
+      iVar5 = (**(code **)(pbVar9->_padding_ + 0x50))();
+      if (iVar5 == 0) {
         dwRelayDisconnected(DW_NET_ERROR_RELAY_DISCONNECTED);
       }
-      else if ((iVar6 - 1U < 2) &&
-              (iVar6 = (net_relay_simulate_disconnect->current).integer, -1 < iVar6)) {
+      else if ((iVar5 - 1U < 2) &&
+              (iVar5 = (net_relay_simulate_disconnect->current).integer, -1 < iVar5)) {
         if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                      + 0x6ec) < DAT_1500d4b24) &&
            (_Init_thread_header(&DAT_1500d4b24), DAT_1500d4b24 == -1)) {
           _DAT_1500d4b20 = Sys_Milliseconds();
           _Init_thread_footer(&DAT_1500d4b24);
         }
-        if ((DAT_1500d4b28 == '\0') && (iVar7 = Sys_Milliseconds(), iVar6 < iVar7 - _DAT_1500d4b20))
+        if ((DAT_1500d4b28 == '\0') && (iVar6 = Sys_Milliseconds(), iVar5 < iVar6 - _DAT_1500d4b20))
         {
           dwRelayDisconnected(DW_NET_ERROR_RELAY_DISCONNECTED);
           DAT_1500d4b28 = '\x01';
@@ -936,9 +937,9 @@ void __cdecl dwNetPump(void)
       goto LAB_1419959a6;
     }
     if ((g_dwNetStatus != DW_NET_ERROR) ||
-       (NVar12 = g_dwNetMode, g_dwNetError == DW_NET_ERROR_NO_MORE_RETRIES)) goto LAB_1419959a6;
+       (mode = g_dwNetMode, g_dwNetError == DW_NET_ERROR_NO_MORE_RETRIES)) goto LAB_1419959a6;
   }
-  dwNetRestart(NVar12);
+  dwNetRestart(mode);
 LAB_1419959a6:
   Profile_EndInternal((double *)0x0);
   return;
@@ -947,7 +948,7 @@ LAB_1419959a6:
 
 // 141994930  PacketSummaryString  (dw/dwnet.cpp:769)
 
-char * __cdecl PacketSummaryString(void *param_1,int param_2)
+char * __cdecl PacketSummaryString(void *dataVoid,int length)
 
 {
   byte bVar1;
@@ -958,27 +959,27 @@ char * __cdecl PacketSummaryString(void *param_1,int param_2)
   longlong lVar6;
   longlong lVar7;
   
-  lVar5 = (longlong)param_2;
+  lVar5 = (longlong)length;
   uVar3 = 0;
   lVar6 = 0;
   do {
     if (lVar5 <= lVar6) break;
-    bVar1 = (summary + lVar6)[(longlong)param_1 + -0x1500d4b30];
+    bVar1 = (summary + lVar6)[(longlong)dataVoid + -0x1500d4b30];
     if ((bVar1 & 0xdf) == 0) break;
     summary[lVar6] = bVar1;
-    if (((lVar5 <= lVar6 + 1) || (cVar2 = *(char *)(lVar6 + 1 + (longlong)param_1), cVar2 == '\0'))
+    if (((lVar5 <= lVar6 + 1) || (cVar2 = *(char *)(lVar6 + 1 + (longlong)dataVoid), cVar2 == '\0'))
        || (cVar2 == ' ')) {
       uVar3 = uVar3 + 1;
       break;
     }
     summary[lVar6 + 1] = cVar2;
-    if (((lVar5 <= lVar6 + 2) || (cVar2 = *(char *)(lVar6 + 2 + (longlong)param_1), cVar2 == '\0'))
+    if (((lVar5 <= lVar6 + 2) || (cVar2 = *(char *)(lVar6 + 2 + (longlong)dataVoid), cVar2 == '\0'))
        || (cVar2 == ' ')) {
       uVar3 = uVar3 + 2;
       break;
     }
     summary[lVar6 + 2] = cVar2;
-    if (((lVar5 <= lVar6 + 3) || (cVar2 = *(char *)(lVar6 + 3 + (longlong)param_1), cVar2 == '\0'))
+    if (((lVar5 <= lVar6 + 3) || (cVar2 = *(char *)(lVar6 + 3 + (longlong)dataVoid), cVar2 == '\0'))
        || (cVar2 == ' ')) {
       uVar3 = uVar3 + 3;
       break;
@@ -988,7 +989,7 @@ char * __cdecl PacketSummaryString(void *param_1,int param_2)
     uVar3 = uVar3 + 4;
     lVar6 = lVar7;
   } while (lVar7 < 0x10);
-  if ((int)uVar3 < param_2) {
+  if ((int)uVar3 < length) {
     summary[(int)uVar3] = '.';
     iVar4 = uVar3 + 2;
     summary[(int)(uVar3 + 1)] = '.';
@@ -1016,7 +1017,7 @@ char * __cdecl PacketSummaryString(void *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl dwPrepareSendTo(uint param_1,void *param_2,NetPacket *param_3)
+int __cdecl dwPrepareSendTo(uint length,void *data,NetPacket *packet)
 
 {
   code *pcVar1;
@@ -1040,26 +1041,26 @@ int __cdecl dwPrepareSendTo(uint param_1,void *param_2,NetPacket *param_3)
                        ASSERT_TYPE_ASSERT,"(dwNetIsStarted())","%s");
   }
   uVar2 = bdRelayData::getWrapperSize();
-  if (0x4f6 - uVar2 < param_1) {
+  if (0x4f6 - uVar2 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x31e,
                        ASSERT_TYPE_ASSERT,
                        "(length <= ( ((1288) - (18)) ) - bdRelayData::getWrapperSize())","%s");
   }
-  local_528 = (undefined2)param_1;
+  local_528 = (undefined2)length;
   local_540 = 0;
   local_538 = 0;
   local_550 = (undefined1  [16])0x0;
-  memcpy(local_526,param_2,(ulonglong)param_1);
+  memcpy(local_526,data,(ulonglong)length);
   pbVar4 = dwGetSocketRouter();
-  local_558 = (param_3->addr).m_ptr;
+  local_558 = (packet->addr).m_ptr;
   pcVar1 = *(code **)(pbVar4->_padding_ + 0x78);
   if (local_558 != (bdAddrHandle *)0x0) {
     LOCK();
     *(int *)&local_558->_padding_ = (int)local_558->_padding_ + 1;
     UNLOCK();
   }
-  iVar3 = (*pcVar1)(pbVar4,&local_558,&local_528,param_1 + 2);
+  iVar3 = (*pcVar1)(pbVar4,&local_558,&local_528,length + 2);
   Sys_ProfEndNamedEvent();
   return iVar3;
 }
@@ -1072,21 +1073,21 @@ int __cdecl dwPrepareSendTo(uint param_1,void *param_2,NetPacket *param_3)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl dwSendTo(NetPacket **param_1,int param_2)
+int __cdecl dwSendTo(NetPacket **packets,int packetCount)
 
 {
   uint uVar1;
   NetPacket *pNVar2;
-  void *pvVar3;
-  int iVar4;
-  char *pcVar5;
-  bdSocketRouter *pbVar6;
-  longlong lVar7;
-  int iVar8;
-  bdSocketRouterData *pbVar9;
-  bdSocketRouterData *pbVar10;
-  int iVar11;
-  int iVar12;
+  void *dataVoid;
+  int iVar3;
+  char *str;
+  bdSocketRouter *pbVar4;
+  longlong lVar5;
+  int iVar6;
+  bdSocketRouterData *pbVar7;
+  bdSocketRouterData *pbVar8;
+  int iVar9;
+  int iVar10;
   undefined1 auStackY_1088 [32];
   int local_1058 [4];
   bdSocketRouterData local_1048 [128];
@@ -1094,74 +1095,74 @@ int __cdecl dwSendTo(NetPacket **param_1,int param_2)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_1088;
-  pcVar5 = va("dwSendTo (%u)");
-  Sys_ProfBeginNamedEvent(0xff4169e1,pcVar5);
+  str = va("dwSendTo (%u)");
+  Sys_ProfBeginNamedEvent(0xff4169e1,str);
   if (2 < g_dwNetStatus - DW_NET_STARTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x342,
                        ASSERT_TYPE_ASSERT,"(dwNetIsStarted())","%s");
   }
-  lVar7 = 0x80;
-  if (0x80 < (uint)param_2) {
+  lVar5 = 0x80;
+  if (0x80 < (uint)packetCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x343,
                        ASSERT_TYPE_ASSERT,"(packetCount <= BD_SOCKET_SENDMMSG_MAX)","%s");
   }
-  iVar12 = 0;
-  iVar11 = 0;
-  pbVar6 = dwGetSocketRouter();
-  pbVar9 = local_1048;
+  iVar10 = 0;
+  iVar9 = 0;
+  pbVar4 = dwGetSocketRouter();
+  pbVar7 = local_1048;
   do {
-    bdSocketRouterData::_default_constructor_closure_(pbVar9);
-    pbVar9 = pbVar9 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  if (0 < param_2) {
-    lVar7 = 0;
-    pbVar9 = local_1048;
+    bdSocketRouterData::_default_constructor_closure_(pbVar7);
+    pbVar7 = pbVar7 + 1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
+  if (0 < packetCount) {
+    lVar5 = 0;
+    pbVar7 = local_1048;
     do {
-      pNVar2 = param_1[lVar7];
+      pNVar2 = packets[lVar5];
       uVar1 = pNVar2->length;
-      pbVar10 = pbVar9;
+      pbVar8 = pbVar7;
       if (0 < (int)uVar1) {
-        pbVar10 = pbVar9 + 1;
-        iVar12 = iVar12 + 1;
-        (pbVar9->m_msgHdr).m_addr = &((pNVar2->addr).m_ptr)->m_realAddr;
-        (pbVar9->m_msgHdr).m_data = pNVar2 + 1;
-        (pbVar9->m_msgHdr).m_dataLen = uVar1;
+        pbVar8 = pbVar7 + 1;
+        iVar10 = iVar10 + 1;
+        (pbVar7->m_msgHdr).m_addr = &((pNVar2->addr).m_ptr)->m_realAddr;
+        (pbVar7->m_msgHdr).m_data = pNVar2 + 1;
+        (pbVar7->m_msgHdr).m_dataLen = uVar1;
       }
-      lVar7 = lVar7 + 1;
-      pbVar9 = pbVar10;
-    } while (lVar7 < param_2);
+      lVar5 = lVar5 + 1;
+      pbVar7 = pbVar8;
+    } while (lVar5 < packetCount);
   }
-  iVar8 = 0;
-  if (0 < iVar12) {
+  iVar6 = 0;
+  if (0 < iVar10) {
     do {
       local_1058[0] = 0;
-      iVar4 = (**(code **)(pbVar6->_padding_ + 0x80))
-                        (pbVar6,local_1048 + iVar8,iVar12 - iVar8,local_1058);
-      iVar11 = iVar11 + local_1058[0];
-      iVar8 = iVar8 + local_1058[0];
-      if (iVar4 < 0) {
-        uVar1 = local_1048[iVar8].m_msgHdr.m_dataLen;
-        pvVar3 = local_1048[iVar8].m_msgHdr.m_data;
-        bdAddr::toString(local_1048[iVar8].m_msgHdr.m_addr,local_48,0x16);
+      iVar3 = (**(code **)(pbVar4->_padding_ + 0x80))
+                        (pbVar4,local_1048 + iVar6,iVar10 - iVar6,local_1058);
+      iVar9 = iVar9 + local_1058[0];
+      iVar6 = iVar6 + local_1058[0];
+      if (iVar3 < 0) {
+        uVar1 = local_1048[iVar6].m_msgHdr.m_dataLen;
+        dataVoid = local_1048[iVar6].m_msgHdr.m_data;
+        bdAddr::toString(local_1048[iVar6].m_msgHdr.m_addr,local_48,0x16);
         va("%s");
-        PacketSummaryString(pvVar3,uVar1);
+        PacketSummaryString(dataVoid,uVar1);
         Com_PrintError(0x20019,"DROPPING %i byte packet (\"%s\") to %s error is %i\n");
-        iVar8 = iVar8 + 1;
+        iVar6 = iVar6 + 1;
       }
-    } while (iVar8 < iVar12);
+    } while (iVar6 < iVar10);
   }
   Sys_ProfEndNamedEvent();
-  return iVar11;
+  return iVar9;
 }
 
 
 // 1419967D0  dwRecvFrom  (dw/dwnet.cpp:884)
 // global g_dwNetStatus 1500d4ac0 HighGlobal DWNetStatus (4)
 
-int __cdecl dwRecvFrom(bdReference<bdAddrHandle> *param_1,void *param_2,uint param_3)
+int __cdecl dwRecvFrom(bdReference<bdAddrHandle> *outFrom,void *data,uint size)
 
 {
   int iVar1;
@@ -1178,10 +1179,10 @@ int __cdecl dwRecvFrom(bdReference<bdAddrHandle> *param_1,void *param_2,uint par
   pbVar3 = dwGetSocketRouter();
   iVar1 = (**(code **)(pbVar3->_padding_ + 0x40))(pbVar3);
   if (iVar1 == 1) {
-    iVar2 = (**(code **)(pbVar3->_padding_ + 0x70))(pbVar3,param_1,param_2,param_3);
-    if ((0 < iVar2) && (param_1->m_ptr != (bdAddrHandle *)0x0)) {
+    iVar2 = (**(code **)(pbVar3->_padding_ + 0x70))(pbVar3,outFrom,data,size);
+    if ((0 < iVar2) && (outFrom->m_ptr != (bdAddrHandle *)0x0)) {
       iVar2 = iVar2 + -2;
-      memmove(param_2,(void *)((longlong)param_2 + 2),(longlong)iVar2);
+      memmove(data,(void *)((longlong)data + 2),(longlong)iVar2);
     }
   }
   Sys_ProfEndNamedEvent();
@@ -1195,8 +1196,8 @@ int __cdecl dwRecvFrom(bdReference<bdAddrHandle> *param_1,void *param_2,uint par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-dwRegisterAddress(bdSecurityID *param_1,bdReference<bdCommonAddr> *param_2,
-                 bdReference<bdAddrHandle> *param_3)
+dwRegisterAddress(bdSecurityID *secId,bdReference<bdCommonAddr> *commonAddr,
+                 bdReference<bdAddrHandle> *outAddrHandle)
 
 {
   bool bVar1;
@@ -1213,22 +1214,22 @@ dwRegisterAddress(bdSecurityID *param_1,bdReference<bdCommonAddr> *param_2,
   local_28 = __security_cookie ^ (ulonglong)auStackY_498;
   this = dwGetSocketRouter();
   this_00 = bdSocketRouter::getAddressMap(this);
-  local_450 = param_2->m_ptr;
+  local_450 = commonAddr->m_ptr;
   if (local_450 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_450->_padding_ = (int)local_450->_padding_ + 1;
     UNLOCK();
   }
-  bVar1 = bdAddressMap::getAddrHandle(this_00,(bdCommonAddr *)&local_450,param_1,param_3);
-  if (param_3->m_ptr == (bdAddrHandle *)0x0) {
-    local_458 = param_2->m_ptr;
+  bVar1 = bdAddressMap::getAddrHandle(this_00,(bdCommonAddr *)&local_450,secId,outAddrHandle);
+  if (outAddrHandle->m_ptr == (bdAddrHandle *)0x0) {
+    local_458 = commonAddr->m_ptr;
     if (local_458 != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)&local_458->_padding_ = (int)local_458->_padding_ + 1;
       UNLOCK();
     }
     bdCommonAddrInfo::getInfo((bdCommonAddr *)&local_458,local_428,0x400);
-    this_01 = bdRelayJoinData::getRelayAddr(&param_2->m_ptr->m_joinData);
+    this_01 = bdRelayJoinData::getRelayAddr(&commonAddr->m_ptr->m_joinData);
     bdAddr::toString(this_01,local_448,0x20);
     va("%sRelay :\t%s");
                     /* WARNING: Subroutine does not return */
@@ -1243,7 +1244,8 @@ dwRegisterAddress(bdSecurityID *param_1,bdReference<bdCommonAddr> *param_2,
 // 1419964A0  dwOpenConnection  (dw/dwnet.cpp:928)
 // global g_dwNetStatus 1500d4ac0 HighGlobal DWNetStatus (4)
 
-bool __cdecl dwOpenConnection(bdSecurityID *param_1,bdReference<bdAddrHandle> *param_2,uint param_3)
+bool __cdecl
+dwOpenConnection(bdSecurityID *secId,bdReference<bdAddrHandle> *addrHandle,uint openFlags)
 
 {
   code *pcVar1;
@@ -1253,19 +1255,20 @@ bool __cdecl dwOpenConnection(bdSecurityID *param_1,bdReference<bdAddrHandle> *p
   bdAddrHandle *local_res10;
   
   pbVar4 = dwGetSocketRouter();
-  if ((param_2->m_ptr->m_endpoint).m_ca.m_ptr == (bdCommonAddr *)0x0) {
+  if ((addrHandle->m_ptr->m_endpoint).m_ca.m_ptr == (bdCommonAddr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x3a4,
                        ASSERT_TYPE_ASSERT,"(addrHandle->m_endpoint.getCommonAddrRef().notNull())",
                        "%s");
   }
-  if ((((param_2->m_ptr->m_endpoint).m_ca.m_ptr)->m_isLoopback == false) && ((param_3 & 2) == 0)) {
+  if ((((addrHandle->m_ptr->m_endpoint).m_ca.m_ptr)->m_isLoopback == false) &&
+     ((openFlags & 2) == 0)) {
     if (2 < g_dwNetStatus - DW_NET_STARTED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x3ac,
                          ASSERT_TYPE_ASSERT,"(dwNetIsStarted())","%s");
     }
-    local_res10 = param_2->m_ptr;
+    local_res10 = addrHandle->m_ptr;
     pcVar1 = *(code **)(pbVar4->_padding_ + 0x48);
     if (local_res10 != (bdAddrHandle *)0x0) {
       LOCK();
@@ -1274,12 +1277,12 @@ bool __cdecl dwOpenConnection(bdSecurityID *param_1,bdReference<bdAddrHandle> *p
     }
     iVar3 = (*pcVar1)(pbVar4,&local_res10);
     if (iVar3 == 3) {
-      uVar2 = (**(code **)(pbVar4->_padding_ + 0x30))(pbVar4,param_2);
+      uVar2 = (**(code **)(pbVar4->_padding_ + 0x30))(pbVar4,addrHandle);
       return (bool)uVar2;
     }
   }
   else {
-    param_2->m_ptr->m_status = BD_ADDR_CONNECTED;
+    addrHandle->m_ptr->m_status = BD_ADDR_CONNECTED;
   }
   return true;
 }
@@ -1291,7 +1294,7 @@ bool __cdecl dwOpenConnection(bdSecurityID *param_1,bdReference<bdAddrHandle> *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl dwAddrHandleToNetadr(bdReference<bdAddrHandle> *param_1,netadr_t *param_2)
+void __cdecl dwAddrHandleToNetadr(bdReference<bdAddrHandle> *addrHandle,netadr_t *outAddr)
 
 {
   bdAddrHandle *pbVar1;
@@ -1310,23 +1313,23 @@ void __cdecl dwAddrHandleToNetadr(bdReference<bdAddrHandle> *param_1,netadr_t *p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x3ba,
                        ASSERT_TYPE_ASSERT,"(addrHandle.notNull())","%s");
   }
-  pbVar1 = param_1->m_ptr;
+  pbVar1 = addrHandle->m_ptr;
   if (pbVar1 != (bdAddrHandle *)0x0) {
     bdAddr::bdAddr((bdAddr *)&local_158.m_sockaddrStorage);
     this = (pbVar1->m_endpoint).m_ca.m_ptr;
     if (this->m_isLoopback == false) {
       nVar6 = NA_IP;
-      bVar2 = bdAddrHandle::isResolved(param_1->m_ptr);
+      bVar2 = bdAddrHandle::isResolved(addrHandle->m_ptr);
       if (bVar2) {
-        pbVar4 = bdAddrHandle::getRealAddr(param_1->m_ptr,&local_b8);
+        pbVar4 = bdAddrHandle::getRealAddr(addrHandle->m_ptr,&local_b8);
       }
       else {
-        pbVar4 = bdCommonAddr::getPublicAddr((param_1->m_ptr->m_endpoint).m_ca.m_ptr);
+        pbVar4 = bdCommonAddr::getPublicAddr((addrHandle->m_ptr->m_endpoint).m_ca.m_ptr);
       }
     }
     else {
@@ -1353,11 +1356,11 @@ void __cdecl dwAddrHandleToNetadr(bdReference<bdAddrHandle> *param_1,netadr_t *p
     uStack_d0 = *(undefined8 *)&(pbVar4->m_relayRoute).m_relayRoutingID;
     local_c8 = *(undefined8 *)&pbVar4->m_type;
     p<Var5 = &bdSockAddr::getIn4Addr((bdSockAddr *)&local_158.m_sockaddrStorage)->S_un;
-    *(<unnamed_type_S_un> *)param_2->ip = (<unnamed_type_S_un_b>)*p<Var5;
+    *(<unnamed_type_S_un> *)outAddr->ip = (<unnamed_type_S_un_b>)*p<Var5;
     uVar3 = bdSockAddr::getPort((bdSockAddr *)&local_158.m_sockaddrStorage);
-    param_2->port = uVar3;
-    param_2->flags = 0;
-    param_2->type = nVar6;
+    outAddr->port = uVar3;
+    outAddr->flags = 0;
+    outAddr->type = nVar6;
   }
   return;
 }
@@ -1365,12 +1368,12 @@ void __cdecl dwAddrHandleToNetadr(bdReference<bdAddrHandle> *param_1,netadr_t *p
 
 // 141994F20  dwCloseConnection  (dw/dwnet.cpp:991)
 
-void __cdecl dwCloseConnection(bdReference<bdAddrHandle> *param_1)
+void __cdecl dwCloseConnection(bdReference<bdAddrHandle> *addrHandle)
 
 {
   bdSocketRouter *pbVar1;
   
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x3e0,
                        ASSERT_TYPE_ASSERT,"(addrHandle.notNull())","%s");
@@ -1378,7 +1381,7 @@ void __cdecl dwCloseConnection(bdReference<bdAddrHandle> *param_1)
   pbVar1 = dwGetSocketRouter();
                     /* WARNING: Could not recover jumptable at 0x000141994f7a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pbVar1->_padding_ + 0x38))(pbVar1,param_1);
+  (**(code **)(pbVar1->_padding_ + 0x38))(pbVar1,addrHandle);
   return;
 }
 
@@ -1386,7 +1389,7 @@ void __cdecl dwCloseConnection(bdReference<bdAddrHandle> *param_1)
 // 141995380  dwMigrateConnection  (dw/dwnet.cpp:1000)
 
 bool __cdecl
-dwMigrateConnection(bdReference<bdAddrHandle> *param_1,bdReference<bdCommonAddr> *param_2)
+dwMigrateConnection(bdReference<bdAddrHandle> *addrHandle,bdReference<bdCommonAddr> *commonAddr)
 
 {
   bool bVar1;
@@ -1394,24 +1397,24 @@ dwMigrateConnection(bdReference<bdAddrHandle> *param_1,bdReference<bdCommonAddr>
   bdCommonAddr *local_res8;
   bdAddrHandle *local_res10;
   
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x3e9,
                        ASSERT_TYPE_ASSERT,"(addrHandle.notNull())","%s");
   }
-  if (param_2->m_ptr == (bdCommonAddr *)0x0) {
+  if (commonAddr->m_ptr == (bdCommonAddr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwnet.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"(commonAddr.notNull())","%s");
   }
   this = dwGetSocketRouter();
-  local_res8 = param_2->m_ptr;
+  local_res8 = commonAddr->m_ptr;
   if (local_res8 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_res8->_padding_ = (int)local_res8->_padding_ + 1;
     UNLOCK();
   }
-  local_res10 = param_1->m_ptr;
+  local_res10 = addrHandle->m_ptr;
   if (local_res10 != (bdAddrHandle *)0x0) {
     LOCK();
     *(int *)&local_res10->_padding_ = (int)local_res10->_padding_ + 1;
@@ -1425,44 +1428,44 @@ dwMigrateConnection(bdReference<bdAddrHandle> *param_1,bdReference<bdCommonAddr>
 
 // 141995070  dwCreateSession  (dw/dwnet.cpp:1010)
 
-void __cdecl dwCreateSession(XSECURITY_INFO *param_1)
+void __cdecl dwCreateSession(XSECURITY_INFO *outSecurity)
 
 {
   bdSocketRouter *this;
-  bdSecurityKey *pbVar1;
-  bdSecurityID *pbVar2;
+  bdSecurityKey *key;
+  bdSecurityID *id;
   
   this = dwGetSocketRouter();
   bdSocketRouter::getKeyMap(this);
-  pbVar1 = XSECURITY_INFO::GetKey(param_1);
-  pbVar2 = XSECURITY_INFO::GetId(param_1);
-  bdSecurityKeyMap::initKey(pbVar2,pbVar1);
+  key = XSECURITY_INFO::GetKey(outSecurity);
+  id = XSECURITY_INFO::GetId(outSecurity);
+  bdSecurityKeyMap::initKey(id,key);
   return;
 }
 
 
 // 141996A90  dwRegisterSession  (dw/dwnet.cpp:1017)
 
-void __cdecl dwRegisterSession(XSECURITY_INFO *param_1)
+void __cdecl dwRegisterSession(XSECURITY_INFO *security)
 
 {
   bdSocketRouter *this;
   bdSecurityKeyMap *this_00;
-  bdSecurityKey *pbVar1;
-  bdSecurityID *pbVar2;
+  bdSecurityKey *key;
+  bdSecurityID *id;
   
   this = dwGetSocketRouter();
   this_00 = bdSocketRouter::getKeyMap(this);
-  pbVar1 = XSECURITY_INFO::GetKey(param_1);
-  pbVar2 = XSECURITY_INFO::GetId(param_1);
-  bdSecurityKeyMap::registerKey(this_00,pbVar2,pbVar1);
+  key = XSECURITY_INFO::GetKey(security);
+  id = XSECURITY_INFO::GetId(security);
+  bdSecurityKeyMap::registerKey(this_00,id,key);
   return;
 }
 
 
 // 1419970A0  dwUnregisterSession  (dw/dwnet.cpp:1024)
 
-void __cdecl dwUnregisterSession(bdSecurityID *param_1)
+void __cdecl dwUnregisterSession(bdSecurityID *id)
 
 {
   bdSocketRouter *this;
@@ -1470,14 +1473,14 @@ void __cdecl dwUnregisterSession(bdSecurityID *param_1)
   
   this = dwGetSocketRouter();
   this_00 = bdSocketRouter::getKeyMap(this);
-  bdSecurityKeyMap::unregisterKey(this_00,param_1);
+  bdSecurityKeyMap::unregisterKey(this_00,id);
   return;
 }
 
 
 // 141997070  dwUnregisterAddr  (dw/dwnet.cpp:1031)
 
-void __cdecl dwUnregisterAddr(bdReference<bdAddrHandle> *param_1)
+void __cdecl dwUnregisterAddr(bdReference<bdAddrHandle> *addr)
 
 {
   bdSocketRouter *this;
@@ -1485,7 +1488,7 @@ void __cdecl dwUnregisterAddr(bdReference<bdAddrHandle> *param_1)
   
   this = dwGetSocketRouter();
   this_00 = bdSocketRouter::getAddressMap(this);
-  bdAddressMap::unregisterAddr(this_00,param_1);
+  bdAddressMap::unregisterAddr(this_00,addr);
   return;
 }
 
@@ -1495,7 +1498,7 @@ void __cdecl dwUnregisterAddr(bdReference<bdAddrHandle> *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl dwCommonAddrToString(bdReference<bdCommonAddr> *param_1)
+char * __cdecl dwCommonAddrToString(bdReference<bdCommonAddr> *commonAddr)
 
 {
   bdAddr *this;
@@ -1507,14 +1510,14 @@ char * __cdecl dwCommonAddrToString(bdReference<bdCommonAddr> *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_468;
-  local_448 = param_1->m_ptr;
+  local_448 = commonAddr->m_ptr;
   if (local_448 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_448->_padding_ = (int)local_448->_padding_ + 1;
     UNLOCK();
   }
   bdCommonAddrInfo::getInfo((bdCommonAddr *)&local_448,local_418,0x400);
-  this = bdRelayJoinData::getRelayAddr(&param_1->m_ptr->m_joinData);
+  this = bdRelayJoinData::getRelayAddr(&commonAddr->m_ptr->m_joinData);
   bdAddr::toString(this,local_440,0x20);
   pcVar1 = va("%sRelay :\t%s");
   return pcVar1;
@@ -1526,7 +1529,7 @@ char * __cdecl dwCommonAddrToString(bdReference<bdCommonAddr> *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl dwAddrHandleToString(bdReference<bdAddrHandle> *param_1)
+char * __cdecl dwAddrHandleToString(bdReference<bdAddrHandle> *addrHandle)
 
 {
   bdAddrHandle *this;
@@ -1541,13 +1544,13 @@ char * __cdecl dwAddrHandleToString(bdReference<bdAddrHandle> *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_f8;
-  this = param_1->m_ptr;
+  this = addrHandle->m_ptr;
   if (((this->m_endpoint).m_ca.m_ptr)->m_isLoopback == false) {
     bVar1 = bdAddrHandle::isResolved(this);
     if (bVar1) {
-      this_01 = bdAddrHandle::getRealAddr(param_1->m_ptr,&local_c8);
+      this_01 = bdAddrHandle::getRealAddr(addrHandle->m_ptr,&local_c8);
       bdAddr::toString(this_01,local_28,0x16);
-      bdAddrHandle::getRealAddr(param_1->m_ptr,&local_c8);
+      bdAddrHandle::getRealAddr(addrHandle->m_ptr,&local_c8);
     }
     else {
       pbVar2 = bdCommonAddr::getLocalAddrs((this->m_endpoint).m_ca.m_ptr);
@@ -1578,7 +1581,7 @@ char * __cdecl dwAddrHandleToString(bdReference<bdAddrHandle> *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl dwAddrToString(bdAddr *param_1)
+char * __cdecl dwAddrToString(bdAddr *addr)
 
 {
   char *pcVar1;
@@ -1587,7 +1590,7 @@ char * __cdecl dwAddrToString(bdAddr *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  bdAddr::toString(param_1,local_28,0x16);
+  bdAddr::toString(addr,local_28,0x16);
   pcVar1 = va("%s");
   return pcVar1;
 }
@@ -1598,7 +1601,7 @@ char * __cdecl dwAddrToString(bdAddr *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl dwSecurityIdToString(bdSecurityID *param_1)
+char * __cdecl dwSecurityIdToString(bdSecurityID *securityId)
 
 {
   char *pcVar1;
@@ -1607,7 +1610,7 @@ char * __cdecl dwSecurityIdToString(bdSecurityID *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
-  bdSecurityInfo::toString(param_1,local_28,0x12);
+  bdSecurityInfo::toString(securityId,local_28,0x12);
   pcVar1 = va("%s");
   return pcVar1;
 }
@@ -1618,25 +1621,25 @@ char * __cdecl dwSecurityIdToString(bdSecurityID *param_1)
 // global g_dwNetError 1500d4ac4 HighGlobal DWNetError (4)
 // global g_dwRelayError 1500d4ae8 HighGlobal DWNetError (4)
 
-void __cdecl dwGetRetailDebug(char *param_1,int param_2)
+void __cdecl dwGetRetailDebug(char *destString,int maxLength)
 
 {
   char *pcVar1;
-  ulong64 uVar2;
+  ulong64 destsize;
   
-  uVar2 = (ulong64)param_2;
+  destsize = (ulong64)maxLength;
   dwNetGetStatusString(g_dwNetStatus);
   pcVar1 = va("\nDWNet: %s");
-  I_strcat_truncate(param_1,uVar2,pcVar1);
+  I_strcat_truncate(destString,destsize,pcVar1);
   if (g_dwNetError != DW_NET_ERROR_NONE) {
     dwNetGetErrorString(g_dwNetError);
     pcVar1 = va(", NetErr: %s");
-    I_strcat_truncate(param_1,uVar2,pcVar1);
+    I_strcat_truncate(destString,destsize,pcVar1);
   }
   if (g_dwRelayError != DW_NET_ERROR_NONE) {
     dwNetGetErrorString(g_dwRelayError);
     pcVar1 = va(", RelayErr: %s");
-    I_strcat_truncate(param_1,uVar2,pcVar1);
+    I_strcat_truncate(destString,destsize,pcVar1);
   }
   return;
 }

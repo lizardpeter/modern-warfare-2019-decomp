@@ -4,7 +4,7 @@
 
 int __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::collide
-          (hkAabb16 *param_1,int param_2,KeyPair *param_3,int param_4,int *param_5)
+          (hkAabb16 *pa,int numA,KeyPair *pairsOut,int maxNumPairs,int *numPairsSkippedOut)
 
 {
   KeyPair *pKVar1;
@@ -20,14 +20,14 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
   KeyPair *pKVar11;
   hkAabb16 *phVar12;
   
-  *param_5 = 0;
-  pKVar1 = param_3 + param_4;
-  pKVar11 = param_3;
-  while (phVar10 = param_1, param_2 = param_2 + -1, 0 < param_2) {
-    param_1 = phVar10 + 1;
+  *numPairsSkippedOut = 0;
+  pKVar1 = pairsOut + maxNumPairs;
+  pKVar11 = pairsOut;
+  while (phVar10 = pa, numA = numA + -1, 0 < numA) {
+    pa = phVar10 + 1;
     uVar2 = phVar10->m_max[0];
-    uVar3 = param_1->m_min[0];
-    phVar12 = param_1;
+    uVar3 = pa->m_min[0];
+    phVar12 = pa;
     while (uVar3 <= uVar2) {
       iVar4 = *(int *)(phVar10->m_max + 1);
       iVar5 = *(int *)(phVar10->m_min + 1);
@@ -44,7 +44,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar7 & 0x80008000) == 0) && (phVar12[1].m_min[0] <= uVar2)) {
@@ -54,7 +54,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar8 & 0x80008000) == 0) && (phVar12[2].m_min[0] <= uVar2)) {
@@ -64,7 +64,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar9 & 0x80008000) == 0) && (phVar12[3].m_min[0] <= uVar2)) {
@@ -74,7 +74,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
       }
@@ -82,7 +82,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
       uVar3 = phVar12->m_min[0];
     }
   }
-  return (int)((longlong)pKVar11 - (longlong)param_3 >> 2);
+  return (int)((longlong)pKVar11 - (longlong)pairsOut >> 2);
 }
 
 
@@ -90,7 +90,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::collide
-          (hkAabb16 *param_1,int param_2,KeyPair *param_3,int param_4,int *param_5)
+          (hkAabb16 *pa,int numA,KeyPair *pairsOut,int maxNumPairs,int *numPairsSkippedOut)
 
 {
   KeyPair *pKVar1;
@@ -106,14 +106,14 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
   KeyPair *pKVar11;
   hkAabb16 *phVar12;
   
-  *param_5 = 0;
-  pKVar1 = param_3 + param_4;
-  pKVar11 = param_3;
-  while (phVar10 = param_1, param_2 = param_2 + -1, 0 < param_2) {
-    param_1 = phVar10 + 1;
+  *numPairsSkippedOut = 0;
+  pKVar1 = pairsOut + maxNumPairs;
+  pKVar11 = pairsOut;
+  while (phVar10 = pa, numA = numA + -1, 0 < numA) {
+    pa = phVar10 + 1;
     uVar2 = phVar10->m_max[0];
-    uVar3 = param_1->m_min[0];
-    phVar12 = param_1;
+    uVar3 = pa->m_min[0];
+    phVar12 = pa;
     while (uVar3 <= uVar2) {
       iVar4 = *(int *)(phVar10->m_max + 1);
       iVar5 = *(int *)(phVar10->m_min + 1);
@@ -131,7 +131,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar7 & 0x80008000) == 0) && (phVar12[1].m_min[0] <= uVar2)) {
@@ -142,7 +142,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar8 & 0x80008000) == 0) && (phVar12[2].m_min[0] <= uVar2)) {
@@ -153,7 +153,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar9 & 0x80008000) == 0) && (phVar12[3].m_min[0] <= uVar2)) {
@@ -164,7 +164,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
             pKVar11 = pKVar11 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
       }
@@ -172,7 +172,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
       uVar3 = phVar12->m_min[0];
     }
   }
-  return (int)((longlong)pKVar11 - (longlong)param_3 >> 3);
+  return (int)((longlong)pKVar11 - (longlong)pairsOut >> 3);
 }
 
 
@@ -180,7 +180,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
-          (hkAabb24_16_24_WithKey *param_1,int param_2,KeyPair *param_3,int param_4,int *param_5)
+          (hkAabb24_16_24_WithKey *pa,int numA,KeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkippedOut)
 
 {
   KeyPair *pKVar1;
@@ -198,12 +199,12 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
   ulonglong uVar13;
   longlong *plVar14;
   
-  iVar12 = param_2 + -1;
-  pKVar1 = param_3 + param_4;
-  *param_5 = 0;
-  pKVar7 = param_3;
+  iVar12 = numA + -1;
+  pKVar1 = pairsOut + maxNumPairs;
+  *numPairsSkippedOut = 0;
+  pKVar7 = pairsOut;
   if (0 < iVar12) {
-    plVar11 = (longlong *)&param_1[3].field_0x8;
+    plVar11 = (longlong *)&pa[3].field_0x8;
     do {
       uVar2 = *(uint *)((longlong)plVar11 + -0x5c);
       plVar14 = plVar11 + -9;
@@ -224,7 +225,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
               pKVar7 = pKVar7 + 1;
             }
             else {
-              *param_5 = *param_5 + 1;
+              *numPairsSkippedOut = *numPairsSkippedOut + 1;
             }
           }
           if ((uVar9 == 0) && (*(uint *)((longlong)plVar6 + -0x24) <= uVar2)) {
@@ -234,7 +235,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
               pKVar7 = pKVar7 + 1;
             }
             else {
-              *param_5 = *param_5 + 1;
+              *numPairsSkippedOut = *numPairsSkippedOut + 1;
             }
           }
           if ((uVar13 == 0) && (*(uint *)((longlong)plVar6 + -4) <= uVar2)) {
@@ -244,7 +245,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
               pKVar7 = pKVar7 + 1;
             }
             else {
-              *param_5 = *param_5 + 1;
+              *numPairsSkippedOut = *numPairsSkippedOut + 1;
             }
           }
           if ((uVar8 == 0) && (*(uint *)((longlong)plVar6 + 0x1c) <= uVar2)) {
@@ -254,7 +255,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
               pKVar7 = pKVar7 + 1;
             }
             else {
-              *param_5 = *param_5 + 1;
+              *numPairsSkippedOut = *numPairsSkippedOut + 1;
             }
           }
         }
@@ -266,7 +267,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
       iVar12 = iVar12 + -1;
     } while (0 < iVar12);
   }
-  return (int)((longlong)pKVar7 - (longlong)param_3 >> 3);
+  return (int)((longlong)pKVar7 - (longlong)pairsOut >> 3);
 }
 
 
@@ -274,7 +275,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
 
 int __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
-          (hkAabb16 *param_1,int param_2,KeyPair *param_3,int param_4,int *param_5)
+          (hkAabb16 *pa,int numA,KeyPair *pairsOut,int maxNumPairs,int *numPairsSkippedOut)
 
 {
   ushort uVar1;
@@ -285,13 +286,13 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
   KeyPair *pKVar6;
   hkAabb16 *phVar7;
   
-  *param_5 = 0;
-  pKVar6 = param_3;
-  while (phVar5 = param_1, param_2 = param_2 + -1, 0 < param_2) {
-    param_1 = phVar5 + 1;
+  *numPairsSkippedOut = 0;
+  pKVar6 = pairsOut;
+  while (phVar5 = pa, numA = numA + -1, 0 < numA) {
+    pa = phVar5 + 1;
     uVar1 = phVar5->m_max[0];
-    uVar2 = param_1->m_min[0];
-    phVar7 = param_1;
+    uVar2 = pa->m_min[0];
+    phVar7 = pa;
     while (uVar2 <= uVar1) {
       uVar3 = *(int *)(phVar5->m_max + 1) - *(int *)(phVar7->m_min + 1) |
               *(int *)(phVar7->m_max + 1) - *(int *)(phVar5->m_min + 1);
@@ -299,23 +300,23 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
               *(int *)(phVar7[1].m_max + 1) - *(int *)(phVar5->m_min + 1);
       if ((uVar3 & 0x80008000 & uVar4 & 0x80008000) == 0) {
         if ((uVar3 & 0x80008000) == 0) {
-          if (pKVar6 < param_3 + param_4) {
+          if (pKVar6 < pairsOut + maxNumPairs) {
             pKVar6->m_keyA = phVar5->m_key;
             pKVar6->m_keyB = phVar7->m_key;
             pKVar6 = pKVar6 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar4 & 0x80008000) == 0) && (phVar7[1].m_min[0] <= uVar1)) {
-          if (pKVar6 < param_3 + param_4) {
+          if (pKVar6 < pairsOut + maxNumPairs) {
             pKVar6->m_keyA = phVar5->m_key;
             pKVar6->m_keyB = phVar7[1].m_key;
             pKVar6 = pKVar6 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
       }
@@ -323,7 +324,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
       uVar2 = phVar7->m_min[0];
     }
   }
-  return (int)((longlong)pKVar6 - (longlong)param_3 >> 2);
+  return (int)((longlong)pKVar6 - (longlong)pairsOut >> 2);
 }
 
 
@@ -331,7 +332,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
-          (hkAabb16 *param_1,int param_2,KeyPair *param_3,int param_4,int *param_5)
+          (hkAabb16 *pa,int numA,KeyPair *pairsOut,int maxNumPairs,int *numPairsSkippedOut)
 
 {
   ushort uVar1;
@@ -342,13 +343,13 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
   KeyPair *pKVar6;
   hkAabb16 *phVar7;
   
-  *param_5 = 0;
-  pKVar6 = param_3;
-  while (phVar5 = param_1, param_2 = param_2 + -1, 0 < param_2) {
-    param_1 = phVar5 + 1;
+  *numPairsSkippedOut = 0;
+  pKVar6 = pairsOut;
+  while (phVar5 = pa, numA = numA + -1, 0 < numA) {
+    pa = phVar5 + 1;
     uVar1 = phVar5->m_max[0];
-    uVar2 = param_1->m_min[0];
-    phVar7 = param_1;
+    uVar2 = pa->m_min[0];
+    phVar7 = pa;
     while (uVar2 <= uVar1) {
       uVar3 = *(int *)(phVar5->m_max + 1) - *(int *)(phVar7->m_min + 1) |
               *(int *)(phVar7->m_max + 1) - *(int *)(phVar5->m_min + 1);
@@ -356,25 +357,25 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
               *(int *)(phVar7[1].m_max + 1) - *(int *)(phVar5->m_min + 1);
       if ((uVar3 & 0x80008000 & uVar4 & 0x80008000) == 0) {
         if ((uVar3 & 0x80008000) == 0) {
-          if (pKVar6 < param_3 + param_4) {
+          if (pKVar6 < pairsOut + maxNumPairs) {
             uVar2 = phVar7->m_key;
             pKVar6->m_keyA = CONCAT22(phVar5->m_key1,phVar5->m_key);
             pKVar6->m_keyB = CONCAT22(phVar7->m_key1,uVar2);
             pKVar6 = pKVar6 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if (((uVar4 & 0x80008000) == 0) && (phVar7[1].m_min[0] <= uVar1)) {
-          if (pKVar6 < param_3 + param_4) {
+          if (pKVar6 < pairsOut + maxNumPairs) {
             uVar2 = phVar7[1].m_key;
             pKVar6->m_keyA = CONCAT22(phVar5->m_key1,phVar5->m_key);
             pKVar6->m_keyB = CONCAT22(phVar7[1].m_key1,uVar2);
             pKVar6 = pKVar6 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
       }
@@ -382,7 +383,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
       uVar2 = phVar7->m_min[0];
     }
   }
-  return (int)((longlong)pKVar6 - (longlong)param_3 >> 3);
+  return (int)((longlong)pKVar6 - (longlong)pairsOut >> 3);
 }
 
 
@@ -390,7 +391,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
-          (hkAabb24_16_24_WithKey *param_1,int param_2,KeyPair *param_3,int param_4,int *param_5)
+          (hkAabb24_16_24_WithKey *pa,int numA,KeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkippedOut)
 
 {
   uint uVar1;
@@ -401,36 +403,36 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
   ulonglong uVar6;
   ulonglong uVar7;
   
-  *param_5 = 0;
-  pKVar5 = param_3;
-  while (phVar4 = param_1, param_2 = param_2 + -1, 0 < param_2) {
+  *numPairsSkippedOut = 0;
+  pKVar5 = pairsOut;
+  while (phVar4 = pa, numA = numA + -1, 0 < numA) {
     uVar1 = *(uint *)&phVar4->field_0xc;
     uVar2 = *(uint *)&phVar4[1].field_0x4;
     phVar3 = phVar4 + 1;
-    while (param_1 = phVar4 + 1, uVar2 <= uVar1) {
+    while (pa = phVar4 + 1, uVar2 <= uVar1) {
       uVar7 = (*(longlong *)&phVar3->field_0x8 - *(longlong *)phVar4 |
               *(longlong *)&phVar4->field_0x8 - *(longlong *)phVar3) & 0x8000800000;
       uVar6 = (*(longlong *)&phVar4->field_0x8 - *(longlong *)(phVar3 + 1) |
               *(longlong *)&phVar3[1].field_0x8 - *(longlong *)phVar4) & 0x8000800000;
       if ((uVar7 & uVar6) == 0) {
         if (uVar7 == 0) {
-          if (pKVar5 < param_3 + param_4) {
+          if (pKVar5 < pairsOut + maxNumPairs) {
             pKVar5->m_keyA = phVar4->m_key;
             pKVar5->m_keyB = phVar3->m_key;
             pKVar5 = pKVar5 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
         if ((uVar6 == 0) && (*(uint *)&phVar3[1].field_0x4 <= uVar1)) {
-          if (pKVar5 < param_3 + param_4) {
+          if (pKVar5 < pairsOut + maxNumPairs) {
             pKVar5->m_keyA = phVar4->m_key;
             pKVar5->m_keyB = phVar3[1].m_key;
             pKVar5 = pKVar5 + 1;
           }
           else {
-            *param_5 = *param_5 + 1;
+            *numPairsSkippedOut = *numPairsSkippedOut + 1;
           }
         }
       }
@@ -438,7 +440,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
       phVar3 = phVar3 + 2;
     }
   }
-  return (int)((longlong)pKVar5 - (longlong)param_3 >> 3);
+  return (int)((longlong)pKVar5 - (longlong)pairsOut >> 3);
 }
 
 
@@ -447,8 +449,8 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
 
 int __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
-          (hkAabb16 *param_1,int param_2,void *param_3,int param_4,KeyPair *param_5,int param_6,
-          int *param_7)
+          (hkAabb16 *pa,int numA,void *buffer,int bufferSizeInBytes,KeyPair *pairsOut,
+          int maxNumPairs,int *numPairsSkippedOut)
 
 {
   hkAabb16 *phVar1;
@@ -475,11 +477,11 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
   undefined1 auVar22 [16];
   
   pauVar18 = (undefined1 (*) [16])
-             ((longlong)param_3 + (longlong)(int)((param_2 + 3U & 0xfffffffc) * 2) * 2 + 0x20);
+             ((longlong)buffer + (longlong)(int)((numA + 3U & 0xfffffffc) * 2) * 2 + 0x20);
   iVar9 = 0;
-  if (0 < param_2) {
-    phVar12 = param_1 + 2;
-    uVar10 = (param_2 - 1U >> 2) + 1;
+  if (0 < numA) {
+    phVar12 = pa + 2;
+    uVar10 = (numA - 1U >> 2) + 1;
     uVar16 = (ulonglong)uVar10;
     iVar9 = uVar10 * 4;
     pauVar15 = pauVar18;
@@ -501,31 +503,31 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
       auVar19 = vpunpckldq_avx(auVar19,auVar20);
       auVar20 = vpunpckldq_avx(auVar19,auVar21);
       *(undefined1 (*) [16])
-       ((longlong)param_3 + (-0x10 - (longlong)pauVar18) + (longlong)(pauVar15 + 1)) = auVar20;
+       ((longlong)buffer + (-0x10 - (longlong)pauVar18) + (longlong)(pauVar15 + 1)) = auVar20;
       auVar19 = vpunpckhdq_avx(auVar19,auVar21);
       *pauVar15 = auVar19;
       uVar16 = uVar16 - 1;
       pauVar15 = pauVar15 + 1;
     } while (uVar16 != 0);
   }
-  iVar14 = param_2 + -1;
+  iVar14 = numA + -1;
   *(undefined1 (*) [16])(*pauVar18 + (longlong)(iVar9 * 2) * 2) = (undefined1  [16])0x0;
-  pKVar4 = param_5 + param_6;
-  puVar5 = (uint *)((longlong)param_3 + (longlong)(iVar9 * 2) * 2);
+  pKVar4 = pairsOut + maxNumPairs;
+  puVar5 = (uint *)((longlong)buffer + (longlong)(iVar9 * 2) * 2);
   puVar5[0] = 0x7fff7fff;
   puVar5[1] = 0x7fff7fff;
   puVar5[2] = 0x7fff7fff;
   puVar5[3] = 0x7fff7fff;
-  *param_7 = 0;
-  pKVar11 = param_5;
+  *numPairsSkippedOut = 0;
+  pKVar11 = pairsOut;
   if (0 < iVar14) {
-    puVar17 = &param_1->m_key;
+    puVar17 = &pa->m_key;
     do {
       auVar8 = hk1AxisSweepT_andBitsCst;
       uVar7 = puVar17[1];
       puVar13 = puVar17 + 5;
       pauVar18 = (undefined1 (*) [16])(*pauVar18 + 4);
-      param_3 = (void *)((longlong)param_3 + 4);
+      buffer = (void *)((longlong)buffer + 4);
       auVar21 = vpsrldq_avx((undefined1  [16])*(hkAabb16 *)(puVar17 + -3),2);
       auVar19 = vpshufd_avx(auVar21,0xaa);
       auVar21 = vpshufd_avx(auVar21,0);
@@ -533,7 +535,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
         pauVar15 = pauVar18;
         do {
           auVar20 = vpsubd_avx(auVar19,*(undefined1 (*) [16])
-                                        (((longlong)param_3 - (longlong)pauVar18) +
+                                        (((longlong)buffer - (longlong)pauVar18) +
                                         (longlong)pauVar15));
           auVar22 = vpsubd_avx(*pauVar15,auVar21);
           auVar20 = vpor_avx(auVar22,auVar20);
@@ -548,7 +550,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar10 & 2) != 0) && (puVar13[8] <= uVar7)) {
@@ -558,7 +560,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar10 & 4) != 0) && (puVar13[0x10] <= uVar7)) {
@@ -568,7 +570,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar10 & 8) != 0) && (puVar13[0x18] <= uVar7)) {
@@ -578,7 +580,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
           }
@@ -590,7 +592,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
       iVar14 = iVar14 + -1;
     } while (0 < iVar14);
   }
-  return (int)((longlong)pKVar11 - (longlong)param_5 >> 2);
+  return (int)((longlong)pKVar11 - (longlong)pairsOut >> 2);
 }
 
 
@@ -599,8 +601,8 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
-          (hkAabb16 *param_1,int param_2,void *param_3,int param_4,KeyPair *param_5,int param_6,
-          int *param_7)
+          (hkAabb16 *pa,int numA,void *buffer,int bufferSizeInBytes,KeyPair *pairsOut,
+          int maxNumPairs,int *numPairsSkippedOut)
 
 {
   hkAabb16 *phVar1;
@@ -628,11 +630,11 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
   undefined1 auVar23 [16];
   
   pauVar19 = (undefined1 (*) [16])
-             ((longlong)param_3 + (longlong)(int)((param_2 + 3U & 0xfffffffc) * 2) * 2 + 0x20);
+             ((longlong)buffer + (longlong)(int)((numA + 3U & 0xfffffffc) * 2) * 2 + 0x20);
   iVar10 = 0;
-  if (0 < param_2) {
-    phVar13 = param_1 + 2;
-    uVar11 = (param_2 - 1U >> 2) + 1;
+  if (0 < numA) {
+    phVar13 = pa + 2;
+    uVar11 = (numA - 1U >> 2) + 1;
     uVar15 = (ulonglong)uVar11;
     iVar10 = uVar11 * 4;
     pauVar14 = pauVar19;
@@ -654,31 +656,31 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
       auVar20 = vpunpckldq_avx(auVar20,auVar21);
       auVar21 = vpunpckldq_avx(auVar20,auVar22);
       *(undefined1 (*) [16])
-       ((longlong)param_3 + (-0x10 - (longlong)pauVar19) + (longlong)(pauVar14 + 1)) = auVar21;
+       ((longlong)buffer + (-0x10 - (longlong)pauVar19) + (longlong)(pauVar14 + 1)) = auVar21;
       auVar20 = vpunpckhdq_avx(auVar20,auVar22);
       *pauVar14 = auVar20;
       uVar15 = uVar15 - 1;
       pauVar14 = pauVar14 + 1;
     } while (uVar15 != 0);
   }
-  iVar18 = param_2 + -1;
+  iVar18 = numA + -1;
   *(undefined1 (*) [16])(*pauVar19 + (longlong)(iVar10 * 2) * 2) = (undefined1  [16])0x0;
-  pKVar5 = param_5 + param_6;
-  puVar4 = (uint *)((longlong)param_3 + (longlong)(iVar10 * 2) * 2);
+  pKVar5 = pairsOut + maxNumPairs;
+  puVar4 = (uint *)((longlong)buffer + (longlong)(iVar10 * 2) * 2);
   puVar4[0] = 0x7fff7fff;
   puVar4[1] = 0x7fff7fff;
   puVar4[2] = 0x7fff7fff;
   puVar4[3] = 0x7fff7fff;
-  *param_7 = 0;
-  pKVar12 = param_5;
+  *numPairsSkippedOut = 0;
+  pKVar12 = pairsOut;
   if (0 < iVar18) {
-    puVar17 = &param_1->m_key1;
+    puVar17 = &pa->m_key1;
     do {
       auVar9 = hk1AxisSweepT_andBitsCst;
       uVar7 = puVar17[-3];
       puVar16 = puVar17 + 1;
       pauVar19 = (undefined1 (*) [16])(*pauVar19 + 4);
-      param_3 = (void *)((longlong)param_3 + 4);
+      buffer = (void *)((longlong)buffer + 4);
       auVar22 = vpsrldq_avx((undefined1  [16])*(hkAabb16 *)(puVar17 + -7),2);
       auVar20 = vpshufd_avx(auVar22,0xaa);
       auVar22 = vpshufd_avx(auVar22,0);
@@ -687,7 +689,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
         do {
           auVar21 = vpsubd_avx(auVar20,*(undefined1 (*) [16])
                                         ((longlong)pauVar14 +
-                                        ((longlong)param_3 - (longlong)pauVar19)));
+                                        ((longlong)buffer - (longlong)pauVar19)));
           auVar23 = vpsubd_avx(*pauVar14,auVar22);
           auVar21 = vpor_avx(auVar23,auVar21);
           auVar21 = vpand_avx(auVar21,(undefined1  [16])auVar9);
@@ -702,7 +704,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
                 pKVar12 = pKVar12 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar11 & 2) != 0) && (puVar16[8] <= uVar7)) {
@@ -713,7 +715,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
                 pKVar12 = pKVar12 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar11 & 4) != 0) && (puVar16[0x10] <= uVar7)) {
@@ -724,7 +726,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
                 pKVar12 = pKVar12 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar11 & 8) != 0) && (puVar16[0x18] <= uVar7)) {
@@ -735,7 +737,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
                 pKVar12 = pKVar12 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
           }
@@ -747,7 +749,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
       iVar18 = iVar18 + -1;
     } while (0 < iVar18);
   }
-  return (int)((longlong)pKVar12 - (longlong)param_5 >> 3);
+  return (int)((longlong)pKVar12 - (longlong)pairsOut >> 3);
 }
 
 
@@ -756,8 +758,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
-          (hkAabb24_16_24_WithKey *param_1,int param_2,void *param_3,int param_4,KeyPair *param_5,
-          int param_6,int *param_7)
+          (hkAabb24_16_24_WithKey *pa,int numA,void *buffer,int bufferSizeInBytes,KeyPair *pairsOut,
+          int maxNumPairs,int *numPairsSkippedOut)
 
 {
   hkAabb24_16_24_WithKey *phVar1;
@@ -783,11 +785,11 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
   undefined1 auVar21 [16];
   
   pauVar17 = (undefined1 (*) [16])
-             ((longlong)param_3 + (longlong)(int)((param_2 + 3U & 0xfffffffc) * 2) * 2 + 0x20);
+             ((longlong)buffer + (longlong)(int)((numA + 3U & 0xfffffffc) * 2) * 2 + 0x20);
   iVar7 = 0;
-  if (0 < param_2) {
-    phVar10 = param_1 + 2;
-    uVar8 = (param_2 - 1U >> 2) + 1;
+  if (0 < numA) {
+    phVar10 = pa + 2;
+    uVar8 = (numA - 1U >> 2) + 1;
     uVar14 = (ulonglong)uVar8;
     iVar7 = uVar8 * 4;
     pauVar13 = pauVar17;
@@ -809,30 +811,30 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
       auVar19 = vpunpckldq_avx(auVar18,auVar19);
       auVar18 = vpunpckldq_avx(auVar19,auVar20);
       *(undefined1 (*) [16])
-       ((longlong)param_3 + (-0x10 - (longlong)pauVar17) + (longlong)(pauVar13 + 1)) = auVar18;
+       ((longlong)buffer + (-0x10 - (longlong)pauVar17) + (longlong)(pauVar13 + 1)) = auVar18;
       auVar19 = vpunpckhdq_avx(auVar19,auVar20);
       *pauVar13 = auVar19;
       uVar14 = uVar14 - 1;
       pauVar13 = pauVar13 + 1;
     } while (uVar14 != 0);
   }
-  iVar12 = param_2 + -1;
+  iVar12 = numA + -1;
   *(undefined1 (*) [16])(*pauVar17 + (longlong)(iVar7 * 2) * 2) = (undefined1  [16])0x0;
-  pKVar5 = param_5 + param_6;
-  puVar16 = (uint *)((longlong)param_3 + (longlong)(iVar7 * 2) * 2);
+  pKVar5 = pairsOut + maxNumPairs;
+  puVar16 = (uint *)((longlong)buffer + (longlong)(iVar7 * 2) * 2);
   puVar16[0] = 0x7fff7fff;
   puVar16[1] = 0x7fff7fff;
   puVar16[2] = 0x7fff7fff;
   puVar16[3] = 0x7fff7fff;
-  *param_7 = 0;
-  pKVar9 = param_5;
+  *numPairsSkippedOut = 0;
+  pKVar9 = pairsOut;
   if (0 < iVar12) {
-    puVar16 = &param_1->m_key;
+    puVar16 = &pa->m_key;
     do {
       auVar6 = hk1AxisSweepT_andBitsCst;
       uVar8 = puVar16[-1];
       pauVar17 = (undefined1 (*) [16])(*pauVar17 + 4);
-      param_3 = (void *)((longlong)param_3 + 4);
+      buffer = (void *)((longlong)buffer + 4);
       auVar18 = vpsrldq_avx(*(undefined1 (*) [16])(puVar16 + -4),2);
       auVar19 = vpshufd_avx(auVar18,0xaa);
       auVar18 = vpshufd_avx(auVar18,0);
@@ -841,7 +843,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
         pauVar13 = pauVar17;
         do {
           auVar20 = vpsubd_avx(auVar19,*(undefined1 (*) [16])
-                                        (((longlong)param_3 - (longlong)pauVar17) +
+                                        (((longlong)buffer - (longlong)pauVar17) +
                                         (longlong)pauVar13));
           auVar21 = vpsubd_avx(*pauVar13,auVar18);
           auVar20 = vpor_avx(auVar21,auVar20);
@@ -856,7 +858,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
                 pKVar9 = pKVar9 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar15 & 2) != 0) && (*puVar11 <= uVar8)) {
@@ -866,7 +868,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
                 pKVar9 = pKVar9 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar15 & 4) != 0) && (puVar11[8] <= uVar8)) {
@@ -876,7 +878,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
                 pKVar9 = pKVar9 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
             if (((uVar15 & 8) != 0) && (puVar11[0x10] <= uVar8)) {
@@ -886,7 +888,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
                 pKVar9 = pKVar9 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkippedOut = *numPairsSkippedOut + 1;
               }
             }
           }
@@ -899,7 +901,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
       iVar12 = iVar12 + -1;
     } while (0 < iVar12);
   }
-  return (int)((longlong)pKVar9 - (longlong)param_5 >> 3);
+  return (int)((longlong)pKVar9 - (longlong)pairsOut >> 3);
 }
 
 
@@ -907,8 +909,8 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
 
 int __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::collide
-          (hkAabb16 *param_1,int param_2,hkAabb16 *param_3,int param_4,KeyPair *param_5,int param_6,
-          int *param_7)
+          (hkAabb16 *pa,int numA,hkAabb16 *pb,int numB,KeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkipped)
 
 {
   ushort *puVar1;
@@ -926,12 +928,12 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
   ushort *puVar13;
   int local_res10;
   
-  puVar12 = &param_1->m_key;
-  puVar11 = &param_3->m_key;
-  *param_7 = 0;
-  pKVar2 = param_5 + param_6;
-  pKVar10 = param_5;
-  local_res10 = param_2;
+  puVar12 = &pa->m_key;
+  puVar11 = &pb->m_key;
+  *numPairsSkipped = 0;
+  pKVar2 = pairsOut + maxNumPairs;
+  pKVar10 = pairsOut;
+  local_res10 = numA;
   do {
     if ((hkAabb16 *)(puVar11 + -3) < (hkAabb16 *)(puVar12 + -3)) {
       uVar3 = puVar11[1];
@@ -953,7 +955,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar7 & 0x80008000) == 0) && (puVar13[3] <= uVar3)) {
@@ -963,7 +965,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar8 & 0x80008000) == 0) && (puVar13[0xb] <= uVar3)) {
@@ -973,7 +975,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar9 & 0x80008000) == 0) && (puVar13[0x13] <= uVar3)) {
@@ -983,18 +985,18 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
           puVar1 = puVar13 + 0x1b;
           puVar13 = puVar13 + 0x20;
-          param_2 = local_res10;
+          numA = local_res10;
         } while (*puVar1 <= uVar3);
       }
       puVar11 = puVar11 + 8;
-      param_4 = param_4 + -1;
-      iVar4 = param_4;
+      numB = numB + -1;
+      iVar4 = numB;
     }
     else {
       uVar3 = puVar12[1];
@@ -1016,7 +1018,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar7 & 0x80008000) == 0) && (puVar13[3] <= uVar3)) {
@@ -1026,7 +1028,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar8 & 0x80008000) == 0) && (puVar13[0xb] <= uVar3)) {
@@ -1036,7 +1038,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar9 & 0x80008000) == 0) && (puVar13[0x13] <= uVar3)) {
@@ -1046,22 +1048,22 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
                 pKVar10 = pKVar10 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
           puVar1 = puVar13 + 0x1b;
           puVar13 = puVar13 + 0x20;
-          param_2 = local_res10;
+          numA = local_res10;
         } while (*puVar1 <= uVar3);
       }
-      param_2 = param_2 + -1;
+      numA = numA + -1;
       puVar12 = puVar12 + 8;
-      iVar4 = param_2;
-      local_res10 = param_2;
+      iVar4 = numA;
+      local_res10 = numA;
     }
   } while (0 < iVar4);
-  return (int)((longlong)pKVar10 - (longlong)param_5 >> 2);
+  return (int)((longlong)pKVar10 - (longlong)pairsOut >> 2);
 }
 
 
@@ -1069,8 +1071,8 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collide
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::collide
-          (hkAabb16 *param_1,int param_2,hkAabb16 *param_3,int param_4,KeyPair *param_5,int param_6,
-          int *param_7)
+          (hkAabb16 *pa,int numA,hkAabb16 *pb,int numB,KeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkipped)
 
 {
   ushort *puVar1;
@@ -1090,13 +1092,13 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
   int local_res10;
   int local_res20;
   
-  puVar14 = &param_1->m_key1;
-  puVar12 = &param_3->m_key1;
-  *param_7 = 0;
-  pKVar2 = param_5 + param_6;
-  pKVar11 = param_5;
-  local_res10 = param_2;
-  local_res20 = param_4;
+  puVar14 = &pa->m_key1;
+  puVar12 = &pb->m_key1;
+  *numPairsSkipped = 0;
+  pKVar2 = pairsOut + maxNumPairs;
+  pKVar11 = pairsOut;
+  local_res10 = numA;
+  local_res20 = numB;
   do {
     if ((hkAabb16 *)(puVar12 + -7) < (hkAabb16 *)(puVar14 + -7)) {
       uVar3 = puVar12[-3];
@@ -1119,7 +1121,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar8 & 0x80008000) == 0) && (puVar13[3] <= uVar3)) {
@@ -1131,7 +1133,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar9 & 0x80008000) == 0) && (puVar13[0xb] <= uVar3)) {
@@ -1143,7 +1145,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar10 & 0x80008000) == 0) && (puVar13[0x13] <= uVar3)) {
@@ -1155,20 +1157,20 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
           puVar1 = puVar13 + 0x1b;
           puVar13 = puVar13 + 0x20;
-          param_4 = local_res20;
-          param_2 = local_res10;
+          numB = local_res20;
+          numA = local_res10;
         } while (*puVar1 <= uVar3);
       }
-      param_4 = param_4 + -1;
+      numB = numB + -1;
       puVar12 = puVar12 + 8;
-      iVar5 = param_4;
-      local_res20 = param_4;
+      iVar5 = numB;
+      local_res20 = numB;
     }
     else {
       uVar3 = puVar14[-3];
@@ -1191,7 +1193,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar8 & 0x80008000) == 0) && (puVar13[3] <= uVar3)) {
@@ -1202,7 +1204,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar9 & 0x80008000) == 0) && (puVar13[0xb] <= uVar3)) {
@@ -1213,7 +1215,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar10 & 0x80008000) == 0) && (puVar13[0x13] <= uVar3)) {
@@ -1224,23 +1226,23 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
                 pKVar11 = pKVar11 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
           puVar1 = puVar13 + 0x1b;
           puVar13 = puVar13 + 0x20;
-          param_4 = local_res20;
-          param_2 = local_res10;
+          numB = local_res20;
+          numA = local_res10;
         } while (*puVar1 <= uVar3);
       }
-      param_2 = param_2 + -1;
+      numA = numA + -1;
       puVar14 = puVar14 + 8;
-      iVar5 = param_2;
-      local_res10 = param_2;
+      iVar5 = numA;
+      local_res10 = numA;
     }
   } while (0 < iVar5);
-  return (int)((longlong)pKVar11 - (longlong)param_5 >> 3);
+  return (int)((longlong)pKVar11 - (longlong)pairsOut >> 3);
 }
 
 
@@ -1248,8 +1250,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collide
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
-          (hkAabb24_16_24_WithKey *param_1,int param_2,hkAabb24_16_24_WithKey *param_3,int param_4,
-          KeyPair *param_5,int param_6,int *param_7)
+          (hkAabb24_16_24_WithKey *pa,int numA,hkAabb24_16_24_WithKey *pb,int numB,KeyPair *pairsOut
+          ,int maxNumPairs,int *numPairsSkipped)
 
 {
   uint *puVar1;
@@ -1271,15 +1273,15 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
   int local_res10;
   int local_res20;
   
-  piVar8 = param_7;
-  puVar13 = &param_3->m_key;
-  puVar15 = &param_1->m_key;
-  *param_7 = 0;
-  pKVar2 = param_5 + param_6;
-  pKVar9 = param_5;
-  local_res10 = param_2;
-  local_res20 = param_4;
-  param_7 = (int *)puVar13;
+  piVar8 = numPairsSkipped;
+  puVar13 = &pb->m_key;
+  puVar15 = &pa->m_key;
+  *numPairsSkipped = 0;
+  pKVar2 = pairsOut + maxNumPairs;
+  pKVar9 = pairsOut;
+  local_res10 = numA;
+  local_res20 = numB;
+  numPairsSkipped = (int *)puVar13;
   do {
     if ((hkAabb24_16_24_WithKey *)(puVar13 + -4) < (hkAabb24_16_24_WithKey *)(puVar15 + -4)) {
       uVar3 = puVar13[-1];
@@ -1336,12 +1338,12 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
         }
         uVar4 = *(uint *)((longlong)plVar14 + 0x3c);
         plVar14 = plVar14 + 0x10;
-        param_2 = local_res10;
+        numA = local_res10;
       }
       puVar13 = puVar13 + 8;
       local_res20 = local_res20 + -1;
       iVar7 = local_res20;
-      param_7 = (int *)puVar13;
+      numPairsSkipped = (int *)puVar13;
     }
     else {
       uVar3 = puVar15[-1];
@@ -1397,18 +1399,18 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
             }
           }
           puVar1 = (uint *)((longlong)plVar14 + 0x3c);
-          puVar13 = (uint *)param_7;
+          puVar13 = (uint *)numPairsSkipped;
           plVar14 = plVar14 + 0x10;
-          param_2 = local_res10;
+          numA = local_res10;
         } while (*puVar1 <= uVar3);
       }
-      param_2 = param_2 + -1;
+      numA = numA + -1;
       puVar15 = puVar15 + 8;
-      iVar7 = param_2;
-      local_res10 = param_2;
+      iVar7 = numA;
+      local_res10 = numA;
     }
   } while (0 < iVar7);
-  return (int)((longlong)pKVar9 - (longlong)param_5 >> 3);
+  return (int)((longlong)pKVar9 - (longlong)pairsOut >> 3);
 }
 
 
@@ -1416,8 +1418,8 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collide
 
 int __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
-          (hkAabb16 *param_1,int param_2,hkAabb16 *param_3,int param_4,KeyPair *param_5,int param_6,
-          int *param_7)
+          (hkAabb16 *pa,int numA,hkAabb16 *pb,int numB,KeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkipped)
 
 {
   ushort *puVar1;
@@ -1432,11 +1434,11 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
   ushort *puVar10;
   ushort *puVar11;
   
-  puVar9 = param_1->m_max + 1;
-  puVar11 = &param_3->m_key;
-  pKVar2 = param_5 + param_6;
-  *param_7 = 0;
-  pKVar8 = param_5;
+  puVar9 = pa->m_max + 1;
+  puVar11 = &pb->m_key;
+  pKVar2 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  pKVar8 = pairsOut;
   do {
     uVar3 = ((hkAabb16 *)(puVar9 + -5))->m_min[0];
     if (((hkAabb16 *)(puVar11 + -3))->m_min[0] < uVar3) {
@@ -1455,7 +1457,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
               pKVar8 = pKVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
           if (((uVar7 & 0x80008000) == 0) && (puVar10[3] <= uVar4)) {
@@ -1465,7 +1467,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
               pKVar8 = pKVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
         }
@@ -1473,8 +1475,8 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
         puVar10 = puVar10 + 0x10;
       }
       puVar11 = puVar11 + 8;
-      param_4 = param_4 + -1;
-      iVar5 = param_4;
+      numB = numB + -1;
+      iVar5 = numB;
     }
     else {
       uVar3 = puVar9[-1];
@@ -1492,7 +1494,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
                 pKVar8 = pKVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar7 & 0x80008000) == 0) && (puVar10[3] <= uVar3)) {
@@ -1502,7 +1504,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
                 pKVar8 = pKVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
@@ -1511,11 +1513,11 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
         } while (*puVar1 <= uVar3);
       }
       puVar9 = puVar9 + 8;
-      param_2 = param_2 + -1;
-      iVar5 = param_2;
+      numA = numA + -1;
+      iVar5 = numA;
     }
   } while (0 < iVar5);
-  return (int)((longlong)pKVar8 - (longlong)param_5 >> 2);
+  return (int)((longlong)pKVar8 - (longlong)pairsOut >> 2);
 }
 
 
@@ -1523,8 +1525,8 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collidePadding2
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
-          (hkAabb16 *param_1,int param_2,hkAabb16 *param_3,int param_4,KeyPair *param_5,int param_6,
-          int *param_7)
+          (hkAabb16 *pa,int numA,hkAabb16 *pb,int numB,KeyPair *pairsOut,int maxNumPairs,
+          int *numPairsSkipped)
 
 {
   ushort *puVar1;
@@ -1539,11 +1541,11 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
   ushort *puVar10;
   ushort *puVar11;
   
-  puVar10 = param_1->m_max + 1;
-  puVar9 = &param_3->m_key1;
-  pKVar2 = param_5 + param_6;
-  *param_7 = 0;
-  pKVar8 = param_5;
+  puVar10 = pa->m_max + 1;
+  puVar9 = &pb->m_key1;
+  pKVar2 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  pKVar8 = pairsOut;
   do {
     uVar3 = ((hkAabb16 *)(puVar10 + -5))->m_min[0];
     if (((hkAabb16 *)(puVar9 + -7))->m_min[0] < uVar3) {
@@ -1563,7 +1565,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
               pKVar8 = pKVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
           if (((uVar6 & 0x80008000) == 0) && (puVar11[3] <= uVar4)) {
@@ -1574,7 +1576,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
               pKVar8 = pKVar8 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
         }
@@ -1582,8 +1584,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
         puVar11 = puVar11 + 0x10;
       }
       puVar9 = puVar9 + 8;
-      param_4 = param_4 + -1;
-      iVar7 = param_4;
+      numB = numB + -1;
+      iVar7 = numB;
     }
     else {
       uVar3 = puVar10[-1];
@@ -1603,7 +1605,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
                 pKVar8 = pKVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if (((uVar6 & 0x80008000) == 0) && (puVar11[3] <= uVar3)) {
@@ -1614,7 +1616,7 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
                 pKVar8 = pKVar8 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
@@ -1623,11 +1625,11 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
         } while (*puVar1 <= uVar3);
       }
       puVar10 = puVar10 + 8;
-      param_2 = param_2 + -1;
-      iVar7 = param_2;
+      numA = numA + -1;
+      iVar7 = numA;
     }
   } while (0 < iVar7);
-  return (int)((longlong)pKVar8 - (longlong)param_5 >> 3);
+  return (int)((longlong)pKVar8 - (longlong)pairsOut >> 3);
 }
 
 
@@ -1635,8 +1637,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collidePadding2
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
-          (hkAabb24_16_24_WithKey *param_1,int param_2,hkAabb24_16_24_WithKey *param_3,int param_4,
-          KeyPair *param_5,int param_6,int *param_7)
+          (hkAabb24_16_24_WithKey *pa,int numA,hkAabb24_16_24_WithKey *pb,int numB,KeyPair *pairsOut
+          ,int maxNumPairs,int *numPairsSkipped)
 
 {
   uint *puVar1;
@@ -1651,11 +1653,11 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
   ulonglong uVar10;
   uint *puVar11;
   
-  plVar7 = (longlong *)&param_1->field_0x8;
-  puVar11 = &param_3->m_key;
-  pKVar2 = param_5 + param_6;
-  *param_7 = 0;
-  pKVar6 = param_5;
+  plVar7 = (longlong *)&pa->field_0x8;
+  puVar11 = &pb->m_key;
+  pKVar2 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  pKVar6 = pairsOut;
   do {
     uVar3 = *(uint *)((longlong)plVar7 + -4);
     if (puVar11[-3] < uVar3) {
@@ -1674,7 +1676,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
               pKVar6 = pKVar6 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
           if ((uVar10 == 0) && (*(uint *)((longlong)plVar8 + 0x1c) <= uVar4)) {
@@ -1684,7 +1686,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
               pKVar6 = pKVar6 + 1;
             }
             else {
-              *param_7 = *param_7 + 1;
+              *numPairsSkipped = *numPairsSkipped + 1;
             }
           }
         }
@@ -1692,8 +1694,8 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
         plVar8 = plVar8 + 8;
       }
       puVar11 = puVar11 + 8;
-      param_4 = param_4 + -1;
-      iVar5 = param_4;
+      numB = numB + -1;
+      iVar5 = numB;
     }
     else {
       uVar3 = *(uint *)((longlong)plVar7 + 4);
@@ -1710,7 +1712,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
                 pKVar6 = pKVar6 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
             if ((uVar10 == 0) && (*(uint *)((longlong)plVar8 + 0x1c) <= uVar3)) {
@@ -1720,7 +1722,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
                 pKVar6 = pKVar6 + 1;
               }
               else {
-                *param_7 = *param_7 + 1;
+                *numPairsSkipped = *numPairsSkipped + 1;
               }
             }
           }
@@ -1729,11 +1731,11 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
         } while (*puVar1 <= uVar3);
       }
       plVar7 = plVar7 + 4;
-      param_2 = param_2 + -1;
-      iVar5 = param_2;
+      numA = numA + -1;
+      iVar5 = numA;
     }
   } while (0 < iVar5);
-  return (int)((longlong)pKVar6 - (longlong)param_5 >> 3);
+  return (int)((longlong)pKVar6 - (longlong)pairsOut >> 3);
 }
 
 
@@ -1742,8 +1744,8 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collidePadding2
 
 int __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
-          (hkAabb16 *param_1,int param_2,hkAabb16 *param_3,int param_4,void *param_5,int param_6,
-          KeyPair *param_7,int param_8,int *param_9)
+          (hkAabb16 *pa,int numA,hkAabb16 *pb,int numB,void *buffer,int bufferSizeInBytes,
+          KeyPair *pairsOut,int maxNumPairs,int *numPairsSkipped)
 
 {
   ushort *puVar1;
@@ -1767,14 +1769,14 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
   undefined1 auVar19 [16];
   int local_res20;
   
-  piVar5 = param_9;
-  pKVar2 = param_7 + param_8;
-  *param_9 = 0;
-  param_9 = param_5;
-  pauVar15 = (undefined1 (*) [16])((longlong)param_5 + (longlong)param_4 * 2 + 0x10);
-  if (0 < param_2) {
-    phVar7 = param_1 + 2;
-    uVar13 = (ulonglong)((param_2 - 1U >> 2) + 1);
+  piVar5 = numPairsSkipped;
+  pKVar2 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  numPairsSkipped = buffer;
+  pauVar15 = (undefined1 (*) [16])((longlong)buffer + (longlong)numB * 2 + 0x10);
+  if (0 < numA) {
+    phVar7 = pa + 2;
+    uVar13 = (ulonglong)((numA - 1U >> 2) + 1);
     pauVar12 = pauVar15;
     do {
       auVar16 = vpsrldq_avx((undefined1  [16])phVar7[-2],2);
@@ -1788,8 +1790,8 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
       auVar18 = vpunpckldq_avx(auVar18,auVar19);
       auVar16 = vpunpckldq_avx(auVar16,auVar17);
       auVar17 = vpunpckldq_avx(auVar16,auVar18);
-      *(undefined1 (*) [16])(((longlong)param_5 - (longlong)pauVar15) + (longlong)pauVar12) =
-           auVar17;
+      *(undefined1 (*) [16])(((longlong)buffer - (longlong)pauVar15) + (longlong)pauVar12) = auVar17
+      ;
       auVar16 = vpunpckhdq_avx(auVar16,auVar18);
       *pauVar12 = auVar16;
       pauVar12 = pauVar12 + 1;
@@ -1797,11 +1799,11 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
       uVar13 = uVar13 - 1;
     } while (uVar13 != 0);
   }
-  puVar10 = &param_1->m_key;
-  puVar9 = &param_3->m_key;
-  pKVar6 = param_7;
+  puVar10 = &pa->m_key;
+  puVar9 = &pb->m_key;
+  pKVar6 = pairsOut;
   pauVar12 = pauVar15;
-  local_res20 = param_4;
+  local_res20 = numB;
   do {
     while( true ) {
       auVar4 = hk1AxisSweepT_andBitsCst;
@@ -1816,7 +1818,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
         do {
           auVar17 = vpsubd_avx(auVar16,*(undefined1 (*) [16])
                                         ((longlong)pauVar14 +
-                                        ((longlong)param_5 - (longlong)pauVar15)));
+                                        ((longlong)buffer - (longlong)pauVar15)));
           auVar19 = vpsubd_avx(*pauVar14,auVar18);
           auVar17 = vpor_avx(auVar19,auVar17);
           auVar17 = vpand_avx(auVar17,(undefined1  [16])auVar4);
@@ -1871,7 +1873,7 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
       }
       puVar9 = puVar9 + 8;
       local_res20 = local_res20 + -1;
-      param_5 = (void *)((longlong)param_5 + 4);
+      buffer = (void *)((longlong)buffer + 4);
       pauVar15 = (undefined1 (*) [16])(*pauVar15 + 4);
       if (local_res20 < 1) goto LAB_1438df885;
     }
@@ -1884,8 +1886,8 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
       pauVar14 = pauVar12;
       do {
         auVar17 = vpsubd_avx(auVar16,*(undefined1 (*) [16])
-                                      ((longlong)pauVar14 + ((longlong)param_9 - (longlong)pauVar12)
-                                      ));
+                                      ((longlong)pauVar14 +
+                                      ((longlong)numPairsSkipped - (longlong)pauVar12)));
         auVar19 = vpsubd_avx(*pauVar14,auVar18);
         auVar17 = vpor_avx(auVar19,auVar17);
         auVar17 = vpand_avx(auVar17,(undefined1  [16])auVar4);
@@ -1938,13 +1940,13 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::collideSIMD
         puVar8 = puVar8 + 0x20;
       } while (*puVar1 <= uVar3);
     }
-    param_9 = param_9 + 1;
+    numPairsSkipped = numPairsSkipped + 1;
     puVar10 = puVar10 + 8;
     pauVar12 = (undefined1 (*) [16])(*pauVar12 + 4);
-    param_2 = param_2 + -1;
-  } while (0 < param_2);
+    numA = numA + -1;
+  } while (0 < numA);
 LAB_1438df885:
-  return (int)((longlong)pKVar6 - (longlong)param_7 >> 2);
+  return (int)((longlong)pKVar6 - (longlong)pairsOut >> 2);
 }
 
 
@@ -1953,8 +1955,8 @@ LAB_1438df885:
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
-          (hkAabb16 *param_1,int param_2,hkAabb16 *param_3,int param_4,void *param_5,int param_6,
-          KeyPair *param_7,int param_8,int *param_9)
+          (hkAabb16 *pa,int numA,hkAabb16 *pb,int numB,void *buffer,int bufferSizeInBytes,
+          KeyPair *pairsOut,int maxNumPairs,int *numPairsSkipped)
 
 {
   ushort *puVar1;
@@ -1982,14 +1984,14 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
   int local_res20;
   void *pvVar19;
   
-  piVar7 = param_9;
-  pKVar2 = param_7 + param_8;
-  *param_9 = 0;
-  param_9 = param_5;
-  pauVar17 = (undefined1 (*) [16])((longlong)param_5 + (longlong)param_4 * 2 + 0x10);
-  if (0 < param_2) {
-    phVar9 = param_1 + 2;
-    uVar15 = (ulonglong)((param_2 - 1U >> 2) + 1);
+  piVar7 = numPairsSkipped;
+  pKVar2 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  numPairsSkipped = buffer;
+  pauVar17 = (undefined1 (*) [16])((longlong)buffer + (longlong)numB * 2 + 0x10);
+  if (0 < numA) {
+    phVar9 = pa + 2;
+    uVar15 = (ulonglong)((numA - 1U >> 2) + 1);
     pauVar14 = pauVar17;
     do {
       auVar20 = vpsrldq_avx((undefined1  [16])phVar9[-2],2);
@@ -2003,8 +2005,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
       auVar22 = vpunpckldq_avx(auVar22,auVar23);
       auVar20 = vpunpckldq_avx(auVar20,auVar21);
       auVar21 = vpunpckldq_avx(auVar20,auVar22);
-      *(undefined1 (*) [16])(((longlong)param_5 - (longlong)pauVar17) + (longlong)pauVar14) =
-           auVar21;
+      *(undefined1 (*) [16])(((longlong)buffer - (longlong)pauVar17) + (longlong)pauVar14) = auVar21
+      ;
       auVar20 = vpunpckhdq_avx(auVar20,auVar22);
       phVar9 = phVar9 + 4;
       *pauVar14 = auVar20;
@@ -2012,12 +2014,12 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
       uVar15 = uVar15 - 1;
     } while (uVar15 != 0);
   }
-  puVar16 = &param_1->m_key;
-  puVar11 = &param_3->m_key;
-  pKVar8 = param_7;
-  pvVar18 = param_5;
+  puVar16 = &pa->m_key;
+  puVar11 = &pb->m_key;
+  pKVar8 = pairsOut;
+  pvVar18 = buffer;
   pauVar14 = pauVar17;
-  local_res20 = param_4;
+  local_res20 = numB;
   do {
     while( true ) {
       auVar6 = hk1AxisSweepT_andBitsCst;
@@ -2088,14 +2090,14 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
           pauVar10 = pauVar10 + 1;
           puVar1 = puVar12 + 0x1d;
           puVar12 = puVar12 + 0x20;
-          pvVar19 = param_5;
+          pvVar19 = buffer;
         } while (*puVar1 <= uVar3);
       }
       pvVar18 = (void *)((longlong)pvVar19 + 4);
       local_res20 = local_res20 + -1;
       puVar11 = puVar11 + 8;
       pauVar14 = (undefined1 (*) [16])(*pauVar14 + 4);
-      param_5 = pvVar18;
+      buffer = pvVar18;
       if (local_res20 < 1) goto LAB_1438e00f9;
     }
     uVar3 = puVar16[1];
@@ -2107,8 +2109,8 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
       puVar12 = puVar11;
       do {
         auVar21 = vpsubd_avx(auVar20,*(undefined1 (*) [16])
-                                      (((longlong)param_9 - (longlong)pauVar17) + (longlong)pauVar10
-                                      ));
+                                      (((longlong)numPairsSkipped - (longlong)pauVar17) +
+                                      (longlong)pauVar10));
         auVar23 = vpsubd_avx(*pauVar10,auVar22);
         auVar21 = vpor_avx(auVar23,auVar21);
         auVar21 = vpand_avx(auVar21,(undefined1  [16])auVar6);
@@ -2163,16 +2165,16 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::collideSIMD
         pauVar10 = pauVar10 + 1;
         puVar1 = puVar12 + 0x1d;
         puVar12 = puVar12 + 0x20;
-        pvVar18 = param_5;
+        pvVar18 = buffer;
       } while (*puVar1 <= uVar3);
     }
-    param_9 = param_9 + 1;
+    numPairsSkipped = numPairsSkipped + 1;
     puVar16 = puVar16 + 8;
     pauVar17 = (undefined1 (*) [16])(*pauVar17 + 4);
-    param_2 = param_2 + -1;
-  } while (0 < param_2);
+    numA = numA + -1;
+  } while (0 < numA);
 LAB_1438e00f9:
-  return (int)((longlong)pKVar8 - (longlong)param_7 >> 3);
+  return (int)((longlong)pKVar8 - (longlong)pairsOut >> 3);
 }
 
 
@@ -2181,8 +2183,8 @@ LAB_1438e00f9:
 
 int __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
-          (hkAabb24_16_24_WithKey *param_1,int param_2,hkAabb24_16_24_WithKey *param_3,int param_4,
-          void *param_5,int param_6,KeyPair *param_7,int param_8,int *param_9)
+          (hkAabb24_16_24_WithKey *pa,int numA,hkAabb24_16_24_WithKey *pb,int numB,void *buffer,
+          int bufferSizeInBytes,KeyPair *pairsOut,int maxNumPairs,int *numPairsSkipped)
 
 {
   hkAabb24_16_24_WithKey *phVar1;
@@ -2212,14 +2214,14 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
   undefined1 auVar25 [16];
   int local_res20;
   
-  piVar9 = param_9;
-  pKVar5 = param_7 + param_8;
-  *param_9 = 0;
-  param_9 = param_5;
-  pauVar21 = (undefined1 (*) [16])((longlong)param_5 + (longlong)param_4 * 2 + 0x10);
-  if (0 < param_2) {
-    uVar18 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    phVar11 = param_1 + 2;
+  piVar9 = numPairsSkipped;
+  pKVar5 = pairsOut + maxNumPairs;
+  *numPairsSkipped = 0;
+  numPairsSkipped = buffer;
+  pauVar21 = (undefined1 (*) [16])((longlong)buffer + (longlong)numB * 2 + 0x10);
+  if (0 < numA) {
+    uVar18 = (ulonglong)((numA - 1U >> 2) + 1);
+    phVar11 = pa + 2;
     pauVar17 = pauVar21;
     do {
       auVar23 = *(undefined1 (*) [16])phVar11;
@@ -2239,19 +2241,19 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
       auVar23 = vpunpckldq_avx(auVar22,auVar23);
       auVar22 = vpunpckldq_avx(auVar23,auVar24);
       *(undefined1 (*) [16])
-       ((longlong)param_5 + (-0x10 - (longlong)pauVar21) + (longlong)(pauVar17 + 1)) = auVar22;
+       ((longlong)buffer + (-0x10 - (longlong)pauVar21) + (longlong)(pauVar17 + 1)) = auVar22;
       auVar23 = vpunpckhdq_avx(auVar23,auVar24);
       *pauVar17 = auVar23;
       uVar18 = uVar18 - 1;
       pauVar17 = pauVar17 + 1;
     } while (uVar18 != 0);
   }
-  puVar14 = &param_1->m_key;
-  puVar15 = &param_3->m_key;
-  pKVar10 = param_7;
-  pvVar20 = param_5;
+  puVar14 = &pa->m_key;
+  puVar15 = &pb->m_key;
+  pKVar10 = pairsOut;
+  pvVar20 = buffer;
   pauVar17 = pauVar21;
-  local_res20 = param_4;
+  local_res20 = numB;
   do {
     auVar8 = hk1AxisSweepT_andBitsCst;
     if (puVar15[-3] < puVar14[-3]) {
@@ -2316,7 +2318,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
           pauVar19 = pauVar19 + 1;
           puVar4 = puVar12 + 0x18;
           puVar12 = puVar12 + 0x20;
-          param_5 = param_9;
+          buffer = numPairsSkipped;
         } while (*puVar4 <= uVar6);
       }
       puVar15 = puVar15 + 8;
@@ -2330,14 +2332,14 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
       auVar22 = vpsrldq_avx(*(undefined1 (*) [16])(puVar14 + -4),2);
       auVar23 = vpshufd_avx(auVar22,0xaa);
       auVar22 = vpshufd_avx(auVar22,0);
-      piVar13 = param_5;
+      piVar13 = buffer;
       if (puVar15[-3] <= uVar6) {
         puVar12 = puVar15 + 5;
         pauVar19 = pauVar17;
         do {
           auVar24 = vpsubd_avx(auVar23,*(undefined1 (*) [16])
                                         ((longlong)pauVar19 +
-                                        ((longlong)param_5 - (longlong)pauVar17)));
+                                        ((longlong)buffer - (longlong)pauVar17)));
           auVar25 = vpsubd_avx(*pauVar19,auVar22);
           auVar24 = vpor_avx(auVar25,auVar24);
           auVar24 = vpand_avx(auVar24,(undefined1  [16])auVar8);
@@ -2388,18 +2390,18 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
           pauVar19 = pauVar19 + 1;
           puVar4 = puVar12 + 0x18;
           puVar12 = puVar12 + 0x20;
-          piVar13 = param_9;
+          piVar13 = numPairsSkipped;
         } while (*puVar4 <= uVar6);
       }
-      param_5 = piVar13 + 1;
+      buffer = piVar13 + 1;
       puVar14 = puVar14 + 8;
       pauVar17 = (undefined1 (*) [16])(*pauVar17 + 4);
-      param_2 = param_2 + -1;
-      iVar7 = param_2;
-      param_9 = param_5;
+      numA = numA + -1;
+      iVar7 = numA;
+      numPairsSkipped = buffer;
     }
   } while (0 < iVar7);
-  return (int)((longlong)pKVar10 - (longlong)param_7 >> 3);
+  return (int)((longlong)pKVar10 - (longlong)pairsOut >> 3);
 }
 
 
@@ -2407,7 +2409,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::collideSIMD
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1,int param_2)
+void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *aabbs,int size)
 
 {
   void *pvVar1;
@@ -2424,7 +2426,7 @@ void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1
   void *local_28;
   uint local_20;
   
-  uVar6 = param_2 * 2 + 6;
+  uVar6 = size * 2 + 6;
   uVar7 = uVar6 & 0xfffffff8;
   local_38._0_8_ = 0;
   local_38._8_4_ = 0;
@@ -2464,9 +2466,9 @@ void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1
   }
   local_58._0_8_ = 0;
   local_58._8_4_ = 0;
-  local_40 = param_2;
+  local_40 = size;
   local_38._8_4_ = uVar6;
-  if (param_2 == 0) {
+  if (size == 0) {
     local_48 = (void *)0x0;
   }
   else {
@@ -2474,7 +2476,7 @@ void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar6 = param_2 * 0x10 + 0x7fU & 0xffffff80;
+    uVar6 = size * 0x10 + 0x7fU & 0xffffff80;
     local_48 = (phVar3->m_stack).m_cur;
     if (((phVar3->m_stack).m_slabSize < (int)uVar6) ||
        ((phVar3->m_stack).m_end < (void *)((longlong)(int)uVar6 + (longlong)local_48))) {
@@ -2484,8 +2486,8 @@ void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1
       (phVar3->m_stack).m_cur = (void *)((longlong)(int)uVar6 + (longlong)local_48);
     }
   }
-  local_58._12_4_ = param_2 | 0x80000000;
-  uVar6 = param_2 & 0x3fffffff;
+  local_58._12_4_ = size | 0x80000000;
+  uVar6 = size & 0x3fffffff;
   local_58._0_8_ = local_48;
   phVar4 = hkMemHeapAllocator();
   if ((local_58._12_4_ & 0x3fffffff) < uVar6) {
@@ -2500,7 +2502,7 @@ void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1
     hkArrayUtil::_reserve(phVar4,&local_58,uVar5,0x10);
   }
   local_58._8_4_ = uVar6;
-  sortAabbs(param_1,param_2,&local_38,&local_58);
+  sortAabbs(aabbs,size,&local_38,&local_58);
   iVar2 = local_40;
   pvVar1 = local_48;
   if (local_48 == (void *)local_58._0_8_) {
@@ -2557,7 +2559,7 @@ void __cdecl hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs(hkAabb16 *param_1
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,int param_2)
+void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *aabbs,int size)
 
 {
   void *pvVar1;
@@ -2574,7 +2576,7 @@ void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,i
   void *local_28;
   uint local_20;
   
-  uVar6 = param_2 * 2 + 6;
+  uVar6 = size * 2 + 6;
   uVar7 = uVar6 & 0xfffffff8;
   local_38._0_8_ = 0;
   local_38._8_4_ = 0;
@@ -2614,9 +2616,9 @@ void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,i
   }
   local_58._0_8_ = 0;
   local_58._8_4_ = 0;
-  local_40 = param_2;
+  local_40 = size;
   local_38._8_4_ = uVar6;
-  if (param_2 == 0) {
+  if (size == 0) {
     local_48 = (void *)0x0;
   }
   else {
@@ -2624,7 +2626,7 @@ void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,i
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar6 = param_2 * 0x10 + 0x7fU & 0xffffff80;
+    uVar6 = size * 0x10 + 0x7fU & 0xffffff80;
     local_48 = (phVar3->m_stack).m_cur;
     if (((phVar3->m_stack).m_slabSize < (int)uVar6) ||
        ((phVar3->m_stack).m_end < (void *)((longlong)(int)uVar6 + (longlong)local_48))) {
@@ -2634,8 +2636,8 @@ void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,i
       (phVar3->m_stack).m_cur = (void *)((longlong)(int)uVar6 + (longlong)local_48);
     }
   }
-  local_58._12_4_ = param_2 | 0x80000000;
-  uVar6 = param_2 & 0x3fffffff;
+  local_58._12_4_ = size | 0x80000000;
+  uVar6 = size & 0x3fffffff;
   local_58._0_8_ = local_48;
   phVar4 = hkMemHeapAllocator();
   if ((local_58._12_4_ & 0x3fffffff) < uVar6) {
@@ -2650,7 +2652,7 @@ void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,i
     hkArrayUtil::_reserve(phVar4,&local_58,uVar5,0x10);
   }
   local_58._8_4_ = uVar6;
-  sortAabbs(param_1,param_2,&local_38,&local_58);
+  sortAabbs(aabbs,size,&local_38,&local_58);
   iVar2 = local_40;
   pvVar1 = local_48;
   if (local_48 == (void *)local_58._0_8_) {
@@ -2709,7 +2711,7 @@ void __cdecl hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs(hkAabb16 *param_1,i
 
 void __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
-          (hkAabb24_16_24_WithKey *param_1,int param_2)
+          (hkAabb24_16_24_WithKey *aabbs,int size)
 
 {
   void *pvVar1;
@@ -2726,7 +2728,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
   void *local_28;
   uint local_20;
   
-  uVar6 = param_2 * 2 + 6;
+  uVar6 = size * 2 + 6;
   uVar7 = uVar6 & 0xfffffff8;
   local_38._0_8_ = 0;
   local_38._8_4_ = 0;
@@ -2766,9 +2768,9 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
   }
   local_58._0_8_ = 0;
   local_58._8_4_ = 0;
-  local_40 = param_2;
+  local_40 = size;
   local_38._8_4_ = uVar6;
-  if (param_2 == 0) {
+  if (size == 0) {
     local_48 = (void *)0x0;
   }
   else {
@@ -2776,7 +2778,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
     if (phVar3 == (hkMemoryRouter *)0x0) {
       phVar3 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar6 = param_2 * 0x20 + 0x7fU & 0xffffff80;
+    uVar6 = size * 0x20 + 0x7fU & 0xffffff80;
     local_48 = (phVar3->m_stack).m_cur;
     if (((phVar3->m_stack).m_slabSize < (int)uVar6) ||
        ((phVar3->m_stack).m_end < (void *)((longlong)(int)uVar6 + (longlong)local_48))) {
@@ -2786,8 +2788,8 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
       (phVar3->m_stack).m_cur = (void *)((longlong)(int)uVar6 + (longlong)local_48);
     }
   }
-  local_58._12_4_ = param_2 | 0x80000000;
-  uVar6 = param_2 & 0x3fffffff;
+  local_58._12_4_ = size | 0x80000000;
+  uVar6 = size & 0x3fffffff;
   local_58._0_8_ = local_48;
   phVar4 = hkMemHeapAllocator();
   if ((local_58._12_4_ & 0x3fffffff) < uVar6) {
@@ -2802,7 +2804,7 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
     hkArrayUtil::_reserve(phVar4,&local_58,uVar5,0x20);
   }
   local_58._8_4_ = uVar6;
-  sortAabbs(param_1,param_2,&local_38,&local_58);
+  sortAabbs(aabbs,size,&local_38,&local_58);
   iVar2 = local_40;
   pvVar1 = local_48;
   if (local_48 == (void *)local_58._0_8_) {
@@ -2859,80 +2861,81 @@ hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
 
 void __cdecl
 hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs
-          (hkAabb16 *param_1,int param_2,
-          hkArray<hkRadixSort::SortData16,hkContainerHeapAllocator> *param_3,
-          hkArray<hkAabb16,hkContainerHeapAllocator> *param_4)
+          (hkAabb16 *aabbs,int size,
+          hkArray<hkRadixSort::SortData16,hkContainerHeapAllocator> *sortBuffer,
+          hkArray<hkAabb16,hkContainerHeapAllocator> *tempAabbs)
 
 {
   SortData16_u_0 SVar1;
   ushort uVar2;
-  SortData16 *pSVar3;
-  longlong lVar4;
-  undefined8 *puVar5;
+  SortData16 *data;
+  longlong lVar3;
+  undefined8 *puVar4;
+  undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  ulonglong uVar8;
-  SortData16 *pSVar9;
-  int iVar10;
+  ulonglong uVar7;
+  SortData16 *pSVar8;
+  int iVar9;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  ushort *puVar14;
-  hkAabb16 *phVar15;
-  uint uVar16;
+  ulonglong uVar12;
+  ushort *puVar13;
+  hkAabb16 *phVar14;
+  uint numObjects;
   
-  pSVar3 = *(SortData16 **)param_3;
-  lVar12 = 0;
-  uVar13 = (ulonglong)param_2;
-  iVar10 = 0;
-  uVar16 = param_2 + 3U & 0xfffffffc;
-  pSVar9 = pSVar3;
-  phVar15 = param_1;
-  if (0 < (int)uVar16) {
+  data = *(SortData16 **)sortBuffer;
+  lVar11 = 0;
+  uVar12 = (ulonglong)size;
+  iVar9 = 0;
+  numObjects = size + 3U & 0xfffffffc;
+  pSVar8 = data;
+  phVar14 = aabbs;
+  if (0 < (int)numObjects) {
     do {
-      SVar1 = (SortData16_u_0)phVar15->m_min[0];
-      pSVar9->m_userData = (ushort)iVar10;
-      iVar10 = iVar10 + 1;
-      pSVar9->field0_0x0 = SVar1;
-      pSVar9 = pSVar9 + 1;
-      phVar15 = phVar15 + 1;
-    } while (iVar10 < (int)uVar16);
+      SVar1 = (SortData16_u_0)phVar14->m_min[0];
+      pSVar8->m_userData = (ushort)iVar9;
+      iVar9 = iVar9 + 1;
+      pSVar8->field0_0x0 = SVar1;
+      pSVar8 = pSVar8 + 1;
+      phVar14 = phVar14 + 1;
+    } while (iVar9 < (int)numObjects);
   }
-  for (uVar8 = uVar13; (longlong)uVar8 < (longlong)(int)uVar16; uVar8 = uVar8 + 1) {
-    pSVar3[uVar8].field0_0x0.m_key = 0xffff;
+  for (uVar7 = uVar12; (longlong)uVar7 < (longlong)(int)numObjects; uVar7 = uVar7 + 1) {
+    data[uVar7].field0_0x0.m_key = 0xffff;
   }
   hkRadixSort::sort<hkRadixSort::SortData16>
-            (pSVar3,uVar16,(SortData16 *)(*(longlong *)param_3 + (longlong)(int)uVar16 * 4));
-  if (0 < (longlong)uVar13) {
-    puVar14 = &pSVar3->m_userData;
-    lVar11 = 0;
+            (data,numObjects,(SortData16 *)(*(longlong *)sortBuffer + (longlong)(int)numObjects * 4)
+            );
+  if (0 < (longlong)uVar12) {
+    puVar13 = &data->m_userData;
+    lVar10 = 0;
     do {
-      uVar2 = *puVar14;
-      lVar4 = *(longlong *)param_4;
-      puVar14 = puVar14 + 2;
-      lVar12 = lVar12 + 1;
-      uVar6 = *(undefined8 *)param_1[uVar2].m_max;
-      *(undefined8 *)(lVar11 + lVar4) = *(undefined8 *)(param_1 + uVar2);
-      ((undefined8 *)(lVar11 + lVar4))[1] = uVar6;
-      lVar11 = lVar11 + 0x10;
-    } while (lVar12 < (longlong)uVar13);
+      uVar2 = *puVar13;
+      lVar3 = *(longlong *)tempAabbs;
+      puVar13 = puVar13 + 2;
+      lVar11 = lVar11 + 1;
+      uVar5 = *(undefined8 *)aabbs[uVar2].m_max;
+      *(undefined8 *)(lVar10 + lVar3) = *(undefined8 *)(aabbs + uVar2);
+      ((undefined8 *)(lVar10 + lVar3))[1] = uVar5;
+      lVar10 = lVar10 + 0x10;
+    } while (lVar11 < (longlong)uVar12);
   }
-  puVar5 = *(undefined8 **)param_4;
-  while (param_2 != 0) {
-    uVar6 = *puVar5;
-    uVar7 = puVar5[1];
-    puVar5 = puVar5 + 2;
-    param_1->m_min[0] = (short)uVar6;
-    param_1->m_min[1] = (short)((ulonglong)uVar6 >> 0x10);
-    param_1->m_min[2] = (short)((ulonglong)uVar6 >> 0x20);
-    param_1->m_key = (short)((ulonglong)uVar6 >> 0x30);
-    param_1->m_max[0] = (short)uVar7;
-    param_1->m_max[1] = (short)((ulonglong)uVar7 >> 0x10);
-    param_1->m_max[2] = (short)((ulonglong)uVar7 >> 0x20);
-    param_1->m_key1 = (short)((ulonglong)uVar7 >> 0x30);
-    param_2 = (int)uVar13 - 1;
-    uVar13 = (ulonglong)(uint)param_2;
-    param_1 = param_1 + 1;
+  puVar4 = *(undefined8 **)tempAabbs;
+  while (size != 0) {
+    uVar5 = *puVar4;
+    uVar6 = puVar4[1];
+    puVar4 = puVar4 + 2;
+    aabbs->m_min[0] = (short)uVar5;
+    aabbs->m_min[1] = (short)((ulonglong)uVar5 >> 0x10);
+    aabbs->m_min[2] = (short)((ulonglong)uVar5 >> 0x20);
+    aabbs->m_key = (short)((ulonglong)uVar5 >> 0x30);
+    aabbs->m_max[0] = (short)uVar6;
+    aabbs->m_max[1] = (short)((ulonglong)uVar6 >> 0x10);
+    aabbs->m_max[2] = (short)((ulonglong)uVar6 >> 0x20);
+    aabbs->m_key1 = (short)((ulonglong)uVar6 >> 0x30);
+    size = (int)uVar12 - 1;
+    uVar12 = (ulonglong)(uint)size;
+    aabbs = aabbs + 1;
   }
   return;
 }
@@ -2942,83 +2945,83 @@ hk1AxisSweepT<unsigned_short,hkAabb16>::sortAabbs
 
 void __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs
-          (hkAabb16 *param_1,int param_2,
-          hkArray<hkRadixSort::SortData32T<unsigned_int>,hkContainerHeapAllocator> *param_3,
-          hkArray<hkAabb16,hkContainerHeapAllocator> *param_4)
+          (hkAabb16 *aabbs,int size,
+          hkArray<hkRadixSort::SortData32T<unsigned_int>,hkContainerHeapAllocator> *sortBuffer,
+          hkArray<hkAabb16,hkContainerHeapAllocator> *tempAabbs)
 
 {
   ushort uVar1;
-  SortData32T<unsigned_int> *pSVar2;
-  undefined8 *puVar3;
+  SortData32T<unsigned_int> *data;
+  undefined8 *puVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  SortData32T<unsigned_int>_u_0 SVar6;
-  ulonglong uVar7;
-  hkAabb16 *phVar8;
+  SortData32T<unsigned_int>_u_0 SVar5;
+  ulonglong uVar6;
+  hkAabb16 *phVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  uint *puVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  longlong lVar15;
+  uint *puVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  longlong lVar14;
   
-  pSVar2 = *(SortData32T<unsigned_int> **)param_3;
-  uVar10 = 0;
-  uVar11 = (ulonglong)param_2;
-  uVar13 = param_2 + 3U & 0xfffffffc;
-  lVar15 = (longlong)(int)uVar13;
-  uVar7 = uVar10;
-  phVar8 = param_1;
-  uVar14 = uVar10;
-  uVar9 = uVar11;
-  if (0 < (int)uVar13) {
+  data = *(SortData32T<unsigned_int> **)sortBuffer;
+  uVar9 = 0;
+  uVar10 = (ulonglong)size;
+  uVar12 = size + 3U & 0xfffffffc;
+  lVar14 = (longlong)(int)uVar12;
+  uVar6 = uVar9;
+  phVar7 = aabbs;
+  uVar13 = uVar9;
+  uVar8 = uVar10;
+  if (0 < (int)uVar12) {
     do {
-      uVar1 = phVar8->m_min[0];
-      pSVar2[uVar7].m_userData = (uint)uVar14;
-      SVar6.m_key._2_2_ = 0;
-      SVar6.m_key._0_2_ = uVar1;
-      pSVar2[uVar7].field0_0x0 = SVar6;
-      uVar7 = uVar7 + 1;
-      phVar8 = phVar8 + 1;
-      uVar14 = (ulonglong)((uint)uVar14 + 1);
-    } while ((longlong)uVar7 < lVar15);
+      uVar1 = phVar7->m_min[0];
+      data[uVar6].m_userData = (uint)uVar13;
+      SVar5.m_key._2_2_ = 0;
+      SVar5.m_key._0_2_ = uVar1;
+      data[uVar6].field0_0x0 = SVar5;
+      uVar6 = uVar6 + 1;
+      phVar7 = phVar7 + 1;
+      uVar13 = (ulonglong)((uint)uVar13 + 1);
+    } while ((longlong)uVar6 < lVar14);
   }
-  for (; (longlong)uVar9 < lVar15; uVar9 = uVar9 + 1) {
-    pSVar2[uVar9].field0_0x0.m_key = 0xffffffff;
+  for (; (longlong)uVar8 < lVar14; uVar8 = uVar8 + 1) {
+    data[uVar8].field0_0x0.m_key = 0xffffffff;
   }
   hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
-            (pSVar2,uVar13,(SortData32T<unsigned_int> *)(*(longlong *)param_3 + lVar15 * 8));
-  if (0 < (longlong)uVar11) {
-    puVar12 = &pSVar2->m_userData;
-    uVar9 = uVar10;
+            (data,uVar12,(SortData32T<unsigned_int> *)(*(longlong *)sortBuffer + lVar14 * 8));
+  if (0 < (longlong)uVar10) {
+    puVar11 = &data->m_userData;
+    uVar8 = uVar9;
     do {
-      uVar13 = *puVar12;
-      lVar15 = *(longlong *)param_4;
-      puVar12 = puVar12 + 2;
-      uVar10 = uVar10 + 1;
-      uVar4 = *(undefined8 *)param_1[uVar13].m_max;
-      *(undefined8 *)(uVar9 + lVar15) = *(undefined8 *)(param_1 + uVar13);
-      ((undefined8 *)(uVar9 + lVar15))[1] = uVar4;
-      uVar9 = uVar9 + 0x10;
-    } while ((longlong)uVar10 < (longlong)uVar11);
+      uVar12 = *puVar11;
+      lVar14 = *(longlong *)tempAabbs;
+      puVar11 = puVar11 + 2;
+      uVar9 = uVar9 + 1;
+      uVar3 = *(undefined8 *)aabbs[uVar12].m_max;
+      *(undefined8 *)(uVar8 + lVar14) = *(undefined8 *)(aabbs + uVar12);
+      ((undefined8 *)(uVar8 + lVar14))[1] = uVar3;
+      uVar8 = uVar8 + 0x10;
+    } while ((longlong)uVar9 < (longlong)uVar10);
   }
-  puVar3 = *(undefined8 **)param_4;
-  while (param_2 != 0) {
-    uVar4 = *puVar3;
-    uVar5 = puVar3[1];
-    puVar3 = puVar3 + 2;
-    param_1->m_min[0] = (short)uVar4;
-    param_1->m_min[1] = (short)((ulonglong)uVar4 >> 0x10);
-    param_1->m_min[2] = (short)((ulonglong)uVar4 >> 0x20);
-    param_1->m_key = (short)((ulonglong)uVar4 >> 0x30);
-    param_1->m_max[0] = (short)uVar5;
-    param_1->m_max[1] = (short)((ulonglong)uVar5 >> 0x10);
-    param_1->m_max[2] = (short)((ulonglong)uVar5 >> 0x20);
-    param_1->m_key1 = (short)((ulonglong)uVar5 >> 0x30);
-    param_2 = (int)uVar11 - 1;
-    uVar11 = (ulonglong)(uint)param_2;
-    param_1 = param_1 + 1;
+  puVar2 = *(undefined8 **)tempAabbs;
+  while (size != 0) {
+    uVar3 = *puVar2;
+    uVar4 = puVar2[1];
+    puVar2 = puVar2 + 2;
+    aabbs->m_min[0] = (short)uVar3;
+    aabbs->m_min[1] = (short)((ulonglong)uVar3 >> 0x10);
+    aabbs->m_min[2] = (short)((ulonglong)uVar3 >> 0x20);
+    aabbs->m_key = (short)((ulonglong)uVar3 >> 0x30);
+    aabbs->m_max[0] = (short)uVar4;
+    aabbs->m_max[1] = (short)((ulonglong)uVar4 >> 0x10);
+    aabbs->m_max[2] = (short)((ulonglong)uVar4 >> 0x20);
+    aabbs->m_key1 = (short)((ulonglong)uVar4 >> 0x30);
+    size = (int)uVar10 - 1;
+    uVar10 = (ulonglong)(uint)size;
+    aabbs = aabbs + 1;
   }
   return;
 }
@@ -3028,80 +3031,80 @@ hk1AxisSweepT<unsigned_int,hkAabb16>::sortAabbs
 
 void __cdecl
 hk1AxisSweepT<unsigned_int,hkAabb24_16_24_WithKey>::sortAabbs
-          (hkAabb24_16_24_WithKey *param_1,int param_2,
-          hkArray<hkRadixSort::SortData32T<unsigned_int>,hkContainerHeapAllocator> *param_3,
-          hkArray<hkAabb24_16_24_WithKey,hkContainerHeapAllocator> *param_4)
+          (hkAabb24_16_24_WithKey *aabbs,int size,
+          hkArray<hkRadixSort::SortData32T<unsigned_int>,hkContainerHeapAllocator> *sortBuffer,
+          hkArray<hkAabb24_16_24_WithKey,hkContainerHeapAllocator> *tempAabbs)
 
 {
   hkAabb24_16_24_WithKey *phVar1;
   undefined8 *puVar2;
   SortData32T<unsigned_int>_u_0 SVar3;
-  SortData32T<unsigned_int> *pSVar4;
+  SortData32T<unsigned_int> *data;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  longlong lVar8;
-  int iVar9;
-  ulonglong uVar10;
-  SortData32T<unsigned_int>_u_0 *pSVar11;
-  ulonglong uVar12;
-  uint *puVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  longlong lVar7;
+  int iVar8;
+  ulonglong uVar9;
+  SortData32T<unsigned_int>_u_0 *pSVar10;
+  ulonglong uVar11;
+  uint *puVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  longlong lVar15;
   longlong lVar16;
-  longlong lVar17;
   
-  pSVar4 = *(SortData32T<unsigned_int> **)param_3;
-  uVar12 = 0;
-  lVar17 = (longlong)param_2;
-  uVar14 = param_2 + 3U & 0xfffffffc;
-  lVar16 = (longlong)(int)uVar14;
-  lVar8 = lVar17;
-  if (0 < (int)uVar14) {
-    pSVar11 = (SortData32T<unsigned_int>_u_0 *)&param_1->field_0x4;
-    uVar10 = uVar12;
-    uVar15 = uVar12;
+  data = *(SortData32T<unsigned_int> **)sortBuffer;
+  uVar11 = 0;
+  lVar16 = (longlong)size;
+  uVar13 = size + 3U & 0xfffffffc;
+  lVar15 = (longlong)(int)uVar13;
+  lVar7 = lVar16;
+  if (0 < (int)uVar13) {
+    pSVar10 = (SortData32T<unsigned_int>_u_0 *)&aabbs->field_0x4;
+    uVar9 = uVar11;
+    uVar14 = uVar11;
     do {
-      SVar3 = *pSVar11;
-      pSVar11 = pSVar11 + 8;
-      pSVar4[uVar10].m_userData = (uint)uVar15;
-      uVar15 = (ulonglong)((uint)uVar15 + 1);
-      pSVar4[uVar10].field0_0x0 = SVar3;
-      uVar10 = uVar10 + 1;
-    } while ((longlong)uVar10 < lVar16);
+      SVar3 = *pSVar10;
+      pSVar10 = pSVar10 + 8;
+      data[uVar9].m_userData = (uint)uVar14;
+      uVar14 = (ulonglong)((uint)uVar14 + 1);
+      data[uVar9].field0_0x0 = SVar3;
+      uVar9 = uVar9 + 1;
+    } while ((longlong)uVar9 < lVar15);
   }
-  for (; lVar8 < lVar16; lVar8 = lVar8 + 1) {
-    pSVar4[lVar8].field0_0x0.m_key = 0xffffffff;
+  for (; lVar7 < lVar15; lVar7 = lVar7 + 1) {
+    data[lVar7].field0_0x0.m_key = 0xffffffff;
   }
   hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
-            (pSVar4,uVar14,(SortData32T<unsigned_int> *)(*(longlong *)param_3 + lVar16 * 8));
-  if (0 < lVar17) {
-    puVar13 = &pSVar4->m_userData;
-    uVar10 = uVar12;
+            (data,uVar13,(SortData32T<unsigned_int> *)(*(longlong *)sortBuffer + lVar15 * 8));
+  if (0 < lVar16) {
+    puVar12 = &data->m_userData;
+    uVar9 = uVar11;
     do {
-      uVar14 = *puVar13;
-      puVar13 = puVar13 + 2;
-      uVar12 = uVar12 + 1;
-      phVar1 = param_1 + uVar14;
-      uVar5 = *(undefined8 *)&phVar1->field_0x8;
-      uVar6 = *(undefined8 *)&phVar1->m_key;
-      uVar7 = *(undefined8 *)&phVar1->field_0x18;
-      puVar2 = (undefined8 *)(uVar10 + *(longlong *)param_4);
+      uVar13 = *puVar12;
+      puVar12 = puVar12 + 2;
+      uVar11 = uVar11 + 1;
+      phVar1 = aabbs + uVar13;
+      uVar4 = *(undefined8 *)&phVar1->field_0x8;
+      uVar5 = *(undefined8 *)&phVar1->m_key;
+      uVar6 = *(undefined8 *)&phVar1->field_0x18;
+      puVar2 = (undefined8 *)(uVar9 + *(longlong *)tempAabbs);
       *puVar2 = *(undefined8 *)phVar1;
-      puVar2[1] = uVar5;
-      puVar2[2] = uVar6;
-      puVar2[3] = uVar7;
-      uVar10 = uVar10 + 0x20;
-    } while ((longlong)uVar12 < lVar17);
+      puVar2[1] = uVar4;
+      puVar2[2] = uVar5;
+      puVar2[3] = uVar6;
+      uVar9 = uVar9 + 0x20;
+    } while ((longlong)uVar11 < lVar16);
   }
-  puVar2 = *(undefined8 **)param_4;
-  for (iVar9 = param_2 * 2; iVar9 != 0; iVar9 = iVar9 + -1) {
-    uVar5 = *puVar2;
-    uVar6 = puVar2[1];
+  puVar2 = *(undefined8 **)tempAabbs;
+  for (iVar8 = size * 2; iVar8 != 0; iVar8 = iVar8 + -1) {
+    uVar4 = *puVar2;
+    uVar5 = puVar2[1];
     puVar2 = puVar2 + 2;
-    *(undefined8 *)param_1 = uVar5;
-    *(undefined8 *)&param_1->field_0x8 = uVar6;
-    param_1 = (hkAabb24_16_24_WithKey *)&param_1->m_key;
+    *(undefined8 *)aabbs = uVar4;
+    *(undefined8 *)&aabbs->field_0x8 = uVar5;
+    aabbs = (hkAabb24_16_24_WithKey *)&aabbs->m_key;
   }
   return;
 }

@@ -21,15 +21,16 @@ hkpSpringDamperConstraintMotor::hkpSpringDamperConstraintMotor(hkpSpringDamperCo
 
 hkpSpringDamperConstraintMotor * __thiscall
 hkpSpringDamperConstraintMotor::hkpSpringDamperConstraintMotor
-          (hkpSpringDamperConstraintMotor *this,float param_1,float param_2,float param_3)
+          (hkpSpringDamperConstraintMotor *this,float springConstant,float springDamping,
+          float maxForce)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  *(float *)&this->_padding_ = -param_3;
-  *(float *)((longlong)&this->_padding_ + 4) = param_3;
-  this->m_springConstant = param_1;
-  this->m_springDamping = param_2;
+  *(float *)&this->_padding_ = -maxForce;
+  *(float *)((longlong)&this->_padding_ + 4) = maxForce;
+  this->m_springConstant = springConstant;
+  this->m_springDamping = springDamping;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   *(undefined1 *)&this->_padding_ = 3;
   return this;

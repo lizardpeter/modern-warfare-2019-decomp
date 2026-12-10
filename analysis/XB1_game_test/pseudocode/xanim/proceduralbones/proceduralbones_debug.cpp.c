@@ -17,11 +17,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 141918DB0  PB_DebugCylinder  (xanim/proceduralbones/proceduralbones_debug.cpp:60)
 
 void __cdecl
-PB_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,bool param_5,
-                int param_6)
+PB_DebugCylinder(vec3_t *start,vec3_t *end,float radius,vec4_t *color,bool depthTest,int duration)
 
 {
-  CG_DebugCylinder(param_1,param_2,param_3,param_4,(uint)param_5,param_6);
+  CG_DebugCylinder(start,end,radius,color,(uint)depthTest,duration);
   return;
 }
 
@@ -29,11 +28,10 @@ PB_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,b
 // 141918D90  PB_DebugCapsule  (xanim/proceduralbones/proceduralbones_debug.cpp:69)
 
 void __cdecl
-PB_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,bool param_5,
-               int param_6)
+PB_DebugCapsule(vec3_t *start,vec3_t *end,float radius,vec4_t *color,bool depthTest,int duration)
 
 {
-  CG_DebugCapsule(param_1,param_2,param_3,param_4,(uint)param_5,param_6);
+  CG_DebugCapsule(start,end,radius,color,(uint)depthTest,duration);
   return;
 }
 
@@ -41,32 +39,32 @@ PB_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,bo
 // 141918DD0  PB_DebugEllipsoid  (xanim/proceduralbones/proceduralbones_debug.cpp:78)
 
 void __cdecl
-PB_DebugEllipsoid(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3,vec4_t *param_4,
-                 bool param_5,int param_6)
+PB_DebugEllipsoid(vec3_t *center,tmat33_t<vec3_t> *rotation,vec3_t *size,vec4_t *color,
+                 bool depthTest,int duration)
 
 {
-  CG_DebugEllipsoid(param_1,param_2->m,param_2->m + 1,param_3->v[0],param_3->v[1],param_3->v[2],
-                    param_4,(uint)param_5,param_6);
+  CG_DebugEllipsoid(center,rotation->m,rotation->m + 1,size->v[0],size->v[1],size->v[2],color,
+                    (uint)depthTest,duration);
   return;
 }
 
 
 // 141918E40  PB_DebugLine  (xanim/proceduralbones/proceduralbones_debug.cpp:91)
 
-void __cdecl PB_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,int param_5)
+void __cdecl PB_DebugLine(vec3_t *start,vec3_t *end,vec4_t *color,bool depthTest,int duration)
 
 {
-  CG_DebugLine(param_1,param_2,param_3,(uint)param_4,param_5);
+  CG_DebugLine(start,end,color,(uint)depthTest,duration);
   return;
 }
 
 
 // 141918E50  PB_DebugSphere  (xanim/proceduralbones/proceduralbones_debug.cpp:103)
 
-void __cdecl PB_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,bool param_4,int param_5)
+void __cdecl PB_DebugSphere(vec3_t *center,float radius,vec4_t *color,bool depthTest,int duration)
 
 {
-  CG_DebugSphere(param_1,param_2,param_3,(uint)param_4,param_5);
+  CG_DebugSphere(center,radius,color,(uint)depthTest,duration);
   return;
 }
 
@@ -77,8 +75,8 @@ void __cdecl PB_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,bool p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-PB_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec4_t *param_4,
-                   int param_5,int param_6)
+PB_DebugBoxOriented(vec3_t *origin,Bounds *bounds,tmat33_t<vec3_t> *rotation,vec4_t *color,
+                   int depthTest,int duration)
 
 {
   float *pfVar1;
@@ -109,17 +107,17 @@ PB_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
   do {
     pfVar1 = pfVar14 + -2;
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 1),SUB6416(ZEXT464(0),0));
-    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&param_2->halfSize),
-                            ZEXT416(*(uint *)&param_2->halfSize ^ 0x80000000),auVar13);
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 4);
-    *pfVar1 = auVar13._0_4_ + (param_2->midPoint).v[0];
+    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&bounds->halfSize),
+                            ZEXT416(*(uint *)&bounds->halfSize ^ 0x80000000),auVar13);
+    uVar2 = *(uint *)((longlong)&bounds->halfSize + 4);
+    *pfVar1 = auVar13._0_4_ + (bounds->midPoint).v[0];
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 2),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 8);
-    pfVar14[-1] = auVar13._0_4_ + (param_2->midPoint).v[1];
+    uVar2 = *(uint *)((longlong)&bounds->halfSize + 8);
+    pfVar14[-1] = auVar13._0_4_ + (bounds->midPoint).v[1];
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 4),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    *pfVar14 = auVar13._0_4_ + (param_2->midPoint).v[2];
+    *pfVar14 = auVar13._0_4_ + (bounds->midPoint).v[2];
     if (pfVar1 == afStack_f0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
@@ -128,19 +126,19 @@ PB_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
     fVar3 = pfVar14[-1];
     fVar4 = *pfVar1;
     fVar5 = *pfVar14;
-    fVar6 = *(float *)param_3;
-    fVar7 = param_3->m[1].v[0];
-    fVar8 = param_3->m[2].v[0];
-    fVar9 = (param_3->_s_1).row0.v[2];
-    fVar10 = (param_3->_s_1).row1.v[2];
-    fVar11 = (param_3->_s_1).row2.v[2];
-    pfVar14[-1] = fVar3 * (param_3->_s_1).row1.v[1] + fVar4 * (param_3->_s_1).row0.v[1] +
-                  fVar5 * (param_3->_s_1).row2.v[1];
-    fVar12 = param_1->v[0];
+    fVar6 = *(float *)rotation;
+    fVar7 = rotation->m[1].v[0];
+    fVar8 = rotation->m[2].v[0];
+    fVar9 = (rotation->_s_1).row0.v[2];
+    fVar10 = (rotation->_s_1).row1.v[2];
+    fVar11 = (rotation->_s_1).row2.v[2];
+    pfVar14[-1] = fVar3 * (rotation->_s_1).row1.v[1] + fVar4 * (rotation->_s_1).row0.v[1] +
+                  fVar5 * (rotation->_s_1).row2.v[1];
+    fVar12 = origin->v[0];
     *pfVar14 = fVar4 * fVar9 + fVar3 * fVar10 + fVar5 * fVar11;
     *pfVar1 = fVar4 * fVar6 + fVar3 * fVar7 + fVar5 * fVar8 + fVar12;
-    fVar3 = param_1->v[2];
-    pfVar14[-1] = pfVar14[-1] + param_1->v[1];
+    fVar3 = origin->v[2];
+    pfVar14[-1] = pfVar14[-1] + origin->v[1];
     *pfVar14 = fVar3 + *pfVar14;
     pfVar14 = pfVar14 + 3;
     uVar16 = uVar16 + 1;
@@ -149,8 +147,8 @@ PB_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
   lVar17 = 0xc;
   do {
     CL_AddDebugLine((vec3_t *)(auStack_d8 + (longlong)(*paiVar15)[0] * 0xc),
-                    (vec3_t *)(auStack_d8 + (longlong)(*paiVar15)[1] * 0xc),param_4,param_5,param_6,
-                    0);
+                    (vec3_t *)(auStack_d8 + (longlong)(*paiVar15)[1] * 0xc),color,depthTest,duration
+                    ,0);
     paiVar15 = paiVar15 + 1;
     lVar17 = lVar17 + -1;
   } while (lVar17 != 0);
@@ -164,7 +162,7 @@ PB_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-DrawBoneAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4,int param_5)
+DrawBoneAxis(tmat33_t<vec3_t> *axes,vec3_t *pos,float length,int depthTest,int duration)
 
 {
   undefined1 auStackY_78 [32];
@@ -172,18 +170,18 @@ DrawBoneAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_48.v[0] = param_3 * *(float *)param_1 + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row0.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row0.v[2] + param_2->v[2];
-  CG_DebugLine(param_2,&local_48,&colorRed,param_4,param_5);
-  local_48.v[0] = param_3 * param_1->m[1].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row1.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row1.v[2] + param_2->v[2];
-  CG_DebugLine(param_2,&local_48,&colorGreen,param_4,param_5);
-  local_48.v[0] = param_3 * param_1->m[2].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row2.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row2.v[2] + param_2->v[2];
-  CG_DebugLine(param_2,&local_48,&colorBlue,param_4,param_5);
+  local_48.v[0] = length * *(float *)axes + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row0.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row0.v[2] + pos->v[2];
+  CG_DebugLine(pos,&local_48,&colorRed,depthTest,duration);
+  local_48.v[0] = length * axes->m[1].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row1.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row1.v[2] + pos->v[2];
+  CG_DebugLine(pos,&local_48,&colorGreen,depthTest,duration);
+  local_48.v[0] = length * axes->m[2].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row2.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row2.v[2] + pos->v[2];
+  CG_DebugLine(pos,&local_48,&colorBlue,depthTest,duration);
   return;
 }
 
@@ -193,7 +191,7 @@ DrawBoneAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DrawContactPointMarker(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4)
+void __cdecl DrawContactPointMarker(vec3_t *origin,float size,vec4_t *colour,int duration)
 
 {
   float fVar1;
@@ -203,28 +201,28 @@ void __cdecl DrawContactPointMarker(vec3_t *param_1,float param_2,vec4_t *param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_68.v[1] = param_1->v[1];
-  fVar1 = -param_2;
-  local_58.v[0] = fVar1 + param_1->v[0];
-  local_68.v[2] = param_1->v[2];
-  local_68.v[0] = param_2 + param_1->v[0];
+  local_68.v[1] = origin->v[1];
+  fVar1 = -size;
+  local_58.v[0] = fVar1 + origin->v[0];
+  local_68.v[2] = origin->v[2];
+  local_68.v[0] = size + origin->v[0];
   local_58.v[1] = local_68.v[1];
   local_58.v[2] = local_68.v[2];
-  CG_DebugLine(&local_58,&local_68,param_3,0,param_4);
-  local_58.v[1] = fVar1 + param_1->v[1];
-  local_68.v[0] = param_1->v[0];
-  local_68.v[2] = param_1->v[2];
-  local_68.v[1] = param_2 + param_1->v[1];
+  CG_DebugLine(&local_58,&local_68,colour,0,duration);
+  local_58.v[1] = fVar1 + origin->v[1];
+  local_68.v[0] = origin->v[0];
+  local_68.v[2] = origin->v[2];
+  local_68.v[1] = size + origin->v[1];
   local_58.v[0] = local_68.v[0];
   local_58.v[2] = local_68.v[2];
-  CG_DebugLine(&local_58,&local_68,param_3,0,param_4);
-  local_58.v[2] = fVar1 + param_1->v[2];
-  local_68.v[0] = param_1->v[0];
-  local_68.v[1] = param_1->v[1];
-  local_68.v[2] = param_2 + param_1->v[2];
+  CG_DebugLine(&local_58,&local_68,colour,0,duration);
+  local_58.v[2] = fVar1 + origin->v[2];
+  local_68.v[0] = origin->v[0];
+  local_68.v[1] = origin->v[1];
+  local_68.v[2] = size + origin->v[2];
   local_58.v[0] = local_68.v[0];
   local_58.v[1] = local_68.v[1];
-  CG_DebugLine(&local_58,&local_68,param_3,0,param_4);
+  CG_DebugLine(&local_58,&local_68,colour,0,duration);
   return;
 }
 
@@ -250,15 +248,15 @@ void __cdecl DrawContactPointMarker(vec3_t *param_1,float param_2,vec4_t *param_
 
 int __cdecl
 XAnimPhysicsDebugFindCollisions
-          (DObj *param_1,cpose_t *param_2,DObjProceduralBones *param_3,
-          XAnimCollisionContact *param_4,int param_5)
+          (DObj *dobj,cpose_t *pose,DObjProceduralBones *procBones,
+          XAnimCollisionContact *outContacts,int maxContacts)
 
 {
   XAnimCollidableBoneInfo *pXVar1;
   int iVar2;
   uint *puVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  uint boneCount;
+  ulonglong uVar4;
   undefined1 auStackY_8f8 [32];
   uint local_8b8 [32];
   DObjAnimMat local_838 [32];
@@ -266,27 +264,27 @@ XAnimPhysicsDebugFindCollisions
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_8f8;
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xb2,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
   }
-  if (param_2 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xb3,ASSERT_TYPE_ASSERT,"(pose != 0)","%s");
   }
-  if (param_3 == (DObjProceduralBones *)0x0) {
+  if (procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xb4,ASSERT_TYPE_ASSERT,"(procBones != 0)","%s");
   }
-  if (param_4 == (XAnimCollisionContact *)0x0) {
+  if (outContacts == (XAnimCollisionContact *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xb5,ASSERT_TYPE_ASSERT,"(outContacts != 0)","%s");
   }
-  if (0x20 < param_3->numCollidableBones) {
+  if (0x20 < procBones->numCollidableBones) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,
@@ -294,23 +292,24 @@ XAnimPhysicsDebugFindCollisions
                        "procBones->numCollidableBones not in [0, XANIM_MAX_DOBJ_COLLIDABLE_BONES]\n\t%u not in [0, %u]"
                       );
   }
-  uVar5 = (ulonglong)param_3->numCollidableBones;
-  uVar4 = 0;
-  if (param_3->numCollidableBones != 0) {
-    pXVar1 = param_3->collidableBoneInfo;
+  uVar4 = (ulonglong)procBones->numCollidableBones;
+  boneCount = 0;
+  if (procBones->numCollidableBones != 0) {
+    pXVar1 = procBones->collidableBoneInfo;
     puVar3 = local_8b8;
     do {
       *puVar3 = (uint)*(ushort *)(((longlong)pXVar1 - (longlong)local_8b8) + (longlong)puVar3);
       puVar3 = puVar3 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    uVar4 = param_3->numCollidableBones;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    boneCount = procBones->numCollidableBones;
   }
-  CG_DObjCalcBones(param_2,param_1,uVar4,(int *)local_8b8);
-  XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj(param_1,param_3,local_838,0x20);
-  XAnimBonePhysics_PreTransformCollidableBoneShapes(param_3,local_838,local_438,0x20);
+  CG_DObjCalcBones(pose,dobj,boneCount,(int *)local_8b8);
+  XAnimBonePhysics_SnapshotCollidableBoneTransforms_UseDobj(dobj,procBones,local_838,0x20);
+  XAnimBonePhysics_PreTransformCollidableBoneShapes(procBones,local_838,local_438,0x20);
   iVar2 = XAnimBonePhysics_FindCollisions
-                    (param_3,1,param_3->numPhysicsBones,local_438,local_838,param_4,param_5);
+                    (procBones,1,procBones->numPhysicsBones,local_438,local_838,outContacts,
+                     maxContacts);
   return iVar2;
 }
 
@@ -336,18 +335,18 @@ XAnimPhysicsDebugFindCollisions
 
 void __cdecl
 XAnimDrawBoneCollisionShapes
-          (DObj *param_1,cpose_t *param_2,XAnimCollisionShape *param_3,int param_4,int param_5,
-          bool param_6)
+          (DObj *dobj,cpose_t *pose,XAnimCollisionShape *shapes,int numShapes,int boneIndex,
+          bool isDynamicBone)
 
 {
   char cVar1;
   int iVar2;
-  vec3_t *pvVar3;
-  undefined8 *puVar4;
-  longlong lVar5;
-  vec4_t *pvVar6;
-  float fVar7;
-  float fVar8;
+  vec3_t *center;
+  undefined8 *puVar3;
+  longlong lVar4;
+  vec4_t *pvVar5;
+  float radius;
+  float fVar6;
   undefined1 auStackY_f8 [32];
   vec3_t local_c8;
   vec3_t local_b8;
@@ -359,66 +358,66 @@ XAnimDrawBoneCollisionShapes
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  lVar5 = (longlong)param_4;
-  if (param_3 == (XAnimCollisionShape *)0x0) {
+  lVar4 = (longlong)numShapes;
+  if (shapes == (XAnimCollisionShape *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xeb,ASSERT_TYPE_ASSERT,"(shapes != 0)","%s");
   }
-  if (param_2 == (cpose_t *)0x0) {
+  if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xec,ASSERT_TYPE_ASSERT,"(pose != 0)","%s");
   }
-  if (param_1 == (DObj *)0x0) {
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0xed,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
   }
-  if (param_4 != 0) {
-    if (param_3 == (XAnimCollisionShape *)0x0) {
+  if (numShapes != 0) {
+    if (shapes == (XAnimCollisionShape *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                          ,0xf2,ASSERT_TYPE_ASSERT,"(shapes != 0)","%s");
     }
-    if (((1 < param_5 - 0xfeU) &&
+    if (((1 < boneIndex - 0xfeU) &&
         (iVar2 = CG_DObjGetWorldBoneMatrix
-                           (param_2,param_1,param_5,(tmat33_t<vec3_t> *)local_90,
+                           (pose,dobj,boneIndex,(tmat33_t<vec3_t> *)local_90,
                             (vec3_t *)(local_90 + 0x24)), iVar2 != 0)) &&
-       (DrawBoneAxis((tmat33_t<vec3_t> *)local_90,(vec3_t *)(local_90 + 0x24),0.25,0,0), 0 < lVar5))
+       (DrawBoneAxis((tmat33_t<vec3_t> *)local_90,(vec3_t *)(local_90 + 0x24),0.25,0,0), 0 < lVar4))
     {
-      fVar8 = 0.001;
-      puVar4 = (undefined8 *)((longlong)&param_3->u + 8);
+      fVar6 = 0.001;
+      puVar3 = (undefined8 *)((longlong)&shapes->u + 8);
       do {
-        cVar1 = *(char *)((longlong)puVar4 + -0xc);
+        cVar1 = *(char *)((longlong)puVar3 + -0xc);
         if (cVar1 == '\0') {
-          MatrixTransformVector43((vec3_t *)(puVar4 + -1),(tmat43_t<vec3_t> *)local_90,&local_60);
-          fVar7 = *(float *)((longlong)puVar4 + 4);
-          pvVar6 = &colorLtBlue;
-          pvVar3 = &local_60;
+          MatrixTransformVector43((vec3_t *)(puVar3 + -1),(tmat43_t<vec3_t> *)local_90,&local_60);
+          radius = *(float *)((longlong)puVar3 + 4);
+          pvVar5 = &colorLtBlue;
+          center = &local_60;
 LAB_14191b18f:
-          CG_DebugSphere(pvVar3,fVar7,pvVar6,0,0);
+          CG_DebugSphere(center,radius,pvVar5,0,0);
         }
         else if (cVar1 == '\x01') {
-          MatrixTransformVector43((vec3_t *)(puVar4 + -1),(tmat43_t<vec3_t> *)local_90,&local_c8);
+          MatrixTransformVector43((vec3_t *)(puVar3 + -1),(tmat43_t<vec3_t> *)local_90,&local_c8);
           MatrixTransformVector43
-                    ((vec3_t *)((longlong)puVar4 + 4),(tmat43_t<vec3_t> *)local_90,&local_b8);
-          pvVar3 = &local_c8;
+                    ((vec3_t *)((longlong)puVar3 + 4),(tmat43_t<vec3_t> *)local_90,&local_b8);
+          center = &local_c8;
           if ((local_b8.v[1] - local_c8.v[1]) * (local_b8.v[1] - local_c8.v[1]) +
               (local_b8.v[0] - local_c8.v[0]) * (local_b8.v[0] - local_c8.v[0]) +
-              (local_b8.v[2] - local_c8.v[2]) * (local_b8.v[2] - local_c8.v[2]) <= fVar8) {
-            fVar7 = *(float *)(puVar4 + 2);
-            pvVar6 = &colorOrange;
-            if (param_6) {
-              pvVar6 = &colorMagenta;
+              (local_b8.v[2] - local_c8.v[2]) * (local_b8.v[2] - local_c8.v[2]) <= fVar6) {
+            radius = *(float *)(puVar3 + 2);
+            pvVar5 = &colorOrange;
+            if (isDynamicBone) {
+              pvVar5 = &colorMagenta;
             }
             goto LAB_14191b18f;
           }
-          pvVar6 = &colorOrange;
-          if (param_6) {
-            pvVar6 = &colorMagenta;
+          pvVar5 = &colorOrange;
+          if (isDynamicBone) {
+            pvVar5 = &colorMagenta;
           }
-          CG_DebugCapsule(pvVar3,&local_b8,*(float *)(puVar4 + 2),pvVar6,0,0);
+          CG_DebugCapsule(center,&local_b8,*(float *)(puVar3 + 2),pvVar5,0,0);
         }
         else {
           if (cVar1 != '\x02') {
@@ -426,16 +425,16 @@ LAB_14191b18f:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                ,0x129,ASSERT_TYPE_SANITY,"","bad collision shape type %d");
           }
-          local_a8._0_8_ = puVar4[-1];
-          local_a8._8_8_ = *puVar4;
-          local_94 = *(float *)((longlong)puVar4 + 0xc);
-          local_98 = *(undefined4 *)(puVar4 + 1);
+          local_a8._0_8_ = puVar3[-1];
+          local_a8._8_8_ = *puVar3;
+          local_94 = *(float *)((longlong)puVar3 + 0xc);
+          local_98 = *(undefined4 *)(puVar3 + 1);
           CG_DebugBoxOriented((vec3_t *)(local_90 + 0x24),(Bounds *)local_a8,
                               (tmat33_t<vec3_t> *)local_90,&colorYellow,0,0);
         }
-        puVar4 = puVar4 + 4;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        puVar3 = puVar3 + 4;
+        lVar4 = lVar4 + -1;
+      } while (lVar4 != 0);
     }
   }
   return;
@@ -461,7 +460,7 @@ LAB_14191b18f:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimDebugDrawCollidableBoneCollisionShapes(DObj *param_1,cpose_t *param_2)
+void __cdecl XAnimDebugDrawCollidableBoneCollisionShapes(DObj *dobj,cpose_t *pose)
 
 {
   char cVar1;
@@ -469,16 +468,16 @@ void __cdecl XAnimDebugDrawCollidableBoneCollisionShapes(DObj *param_1,cpose_t *
   XAnimCollidableBone *pXVar3;
   int iVar4;
   XModel *pXVar5;
-  vec3_t *pvVar6;
-  XAnimCollisionShape *pXVar7;
-  undefined8 *puVar8;
-  vec4_t *pvVar9;
-  longlong lVar10;
-  uint uVar11;
-  ulonglong uVar12;
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
+  vec3_t *center;
+  XAnimCollisionShape *pXVar6;
+  undefined8 *puVar7;
+  vec4_t *color;
+  longlong lVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  float radius;
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auStackY_128 [32];
   int local_f8;
   ushort local_f4 [2];
@@ -495,27 +494,27 @@ void __cdecl XAnimDebugDrawCollidableBoneCollisionShapes(DObj *param_1,cpose_t *
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_e8 = param_2;
-  local_e0 = param_1;
-  local_f0 = DObjGetNumModels(param_1);
+  local_e8 = pose;
+  local_e0 = dobj;
+  local_f0 = DObjGetNumModels(dobj);
   local_f8 = 0;
   if (0 < local_f0) {
-    fVar14 = 0.001;
-    auVar15 = ZEXT464(0x3e800000);
+    fVar11 = 0.001;
+    auVar12 = ZEXT464(0x3e800000);
     do {
-      pXVar5 = DObjGetModel(param_1,local_f8);
+      pXVar5 = DObjGetModel(dobj,local_f8);
       pXVar2 = pXVar5->dynamicBones;
-      if ((pXVar2 != (XAnimDynamicBones *)0x0) && (uVar12 = 0, pXVar2->numCollidableBones != 0)) {
+      if ((pXVar2 != (XAnimDynamicBones *)0x0) && (uVar10 = 0, pXVar2->numCollidableBones != 0)) {
         do {
           pXVar3 = pXVar2->collidableBones;
           local_f4[0] = 0xfe;
           iVar4 = DObjGetBoneIndexFromStartModelClient
-                            (param_1,pXVar3[uVar12].boneName,local_f8,local_f4);
+                            (dobj,pXVar3[uVar10].boneName,local_f8,local_f4);
           if (iVar4 != 0) {
-            uVar11 = pXVar3[uVar12].numCollisionShapes;
-            lVar10 = (longlong)(int)uVar11;
-            pXVar7 = pXVar2->collisionShapes + pXVar3[uVar12].firstCollisionShapeIndex;
-            if (pXVar7 == (XAnimCollisionShape *)0x0) {
+            uVar9 = pXVar3[uVar10].numCollisionShapes;
+            lVar8 = (longlong)(int)uVar9;
+            pXVar6 = pXVar2->collisionShapes + pXVar3[uVar10].firstCollisionShapeIndex;
+            if (pXVar6 == (XAnimCollisionShape *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                  ,0xeb,ASSERT_TYPE_ASSERT,"(shapes != 0)","%s");
@@ -525,52 +524,51 @@ void __cdecl XAnimDebugDrawCollidableBoneCollisionShapes(DObj *param_1,cpose_t *
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                  ,0xec,ASSERT_TYPE_ASSERT,"(pose != 0)","%s");
             }
-            if (param_1 == (DObj *)0x0) {
+            if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                  ,0xed,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
             }
-            if (uVar11 != 0) {
-              if (pXVar7 == (XAnimCollisionShape *)0x0) {
+            if (uVar9 != 0) {
+              if (pXVar6 == (XAnimCollisionShape *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                    ,0xf2,ASSERT_TYPE_ASSERT,"(shapes != 0)","%s");
               }
               if ((((local_f4[0] != 0xfe) && (local_f4[0] != 0xff)) &&
                   (iVar4 = CG_DObjGetWorldBoneMatrix
-                                     (local_e8,param_1,(uint)local_f4[0],
-                                      (tmat33_t<vec3_t> *)local_a0,(vec3_t *)(local_a0 + 0x24)),
-                  iVar4 != 0)) &&
+                                     (local_e8,dobj,(uint)local_f4[0],(tmat33_t<vec3_t> *)local_a0,
+                                      (vec3_t *)(local_a0 + 0x24)), iVar4 != 0)) &&
                  (DrawBoneAxis((tmat33_t<vec3_t> *)local_a0,(vec3_t *)(local_a0 + 0x24),
-                               auVar15._0_4_,0,0), 0 < (int)uVar11)) {
-                puVar8 = (undefined8 *)((longlong)&pXVar7->u + 8);
+                               auVar12._0_4_,0,0), 0 < (int)uVar9)) {
+                puVar7 = (undefined8 *)((longlong)&pXVar6->u + 8);
                 do {
-                  cVar1 = *(char *)((longlong)puVar8 + -0xc);
+                  cVar1 = *(char *)((longlong)puVar7 + -0xc);
                   if (cVar1 == '\0') {
                     MatrixTransformVector43
-                              ((vec3_t *)(puVar8 + -1),(tmat43_t<vec3_t> *)local_a0,&local_70);
-                    fVar13 = *(float *)((longlong)puVar8 + 4);
-                    pvVar9 = &colorLtBlue;
-                    pvVar6 = &local_70;
+                              ((vec3_t *)(puVar7 + -1),(tmat43_t<vec3_t> *)local_a0,&local_70);
+                    radius = *(float *)((longlong)puVar7 + 4);
+                    color = &colorLtBlue;
+                    center = &local_70;
 LAB_14191998c:
-                    CG_DebugSphere(pvVar6,fVar13,pvVar9,0,0);
+                    CG_DebugSphere(center,radius,color,0,0);
                   }
                   else if (cVar1 == '\x01') {
                     MatrixTransformVector43
-                              ((vec3_t *)(puVar8 + -1),(tmat43_t<vec3_t> *)local_a0,&local_d8);
+                              ((vec3_t *)(puVar7 + -1),(tmat43_t<vec3_t> *)local_a0,&local_d8);
                     MatrixTransformVector43
-                              ((vec3_t *)((longlong)puVar8 + 4),(tmat43_t<vec3_t> *)local_a0,
+                              ((vec3_t *)((longlong)puVar7 + 4),(tmat43_t<vec3_t> *)local_a0,
                                &local_c8);
-                    pvVar6 = &local_d8;
+                    center = &local_d8;
                     if ((local_c8.v[1] - local_d8.v[1]) * (local_c8.v[1] - local_d8.v[1]) +
                         (local_c8.v[0] - local_d8.v[0]) * (local_c8.v[0] - local_d8.v[0]) +
-                        (local_c8.v[2] - local_d8.v[2]) * (local_c8.v[2] - local_d8.v[2]) <= fVar14)
+                        (local_c8.v[2] - local_d8.v[2]) * (local_c8.v[2] - local_d8.v[2]) <= fVar11)
                     {
-                      fVar13 = *(float *)(puVar8 + 2);
-                      pvVar9 = &colorOrange;
+                      radius = *(float *)(puVar7 + 2);
+                      color = &colorOrange;
                       goto LAB_14191998c;
                     }
-                    CG_DebugCapsule(pvVar6,&local_c8,*(float *)(puVar8 + 2),&colorOrange,0,0);
+                    CG_DebugCapsule(center,&local_c8,*(float *)(puVar7 + 2),&colorOrange,0,0);
                   }
                   else {
                     if (cVar1 != '\x02') {
@@ -579,23 +577,23 @@ LAB_14191998c:
                                          ,0x129,ASSERT_TYPE_SANITY,"","bad collision shape type %d")
                       ;
                     }
-                    local_b8._0_8_ = puVar8[-1];
-                    local_b8._8_8_ = *puVar8;
-                    local_a4 = *(float *)((longlong)puVar8 + 0xc);
-                    local_a8 = *(undefined4 *)(puVar8 + 1);
+                    local_b8._0_8_ = puVar7[-1];
+                    local_b8._8_8_ = *puVar7;
+                    local_a4 = *(float *)((longlong)puVar7 + 0xc);
+                    local_a8 = *(undefined4 *)(puVar7 + 1);
                     CG_DebugBoxOriented((vec3_t *)(local_a0 + 0x24),(Bounds *)local_b8,
                                         (tmat33_t<vec3_t> *)local_a0,&colorYellow,0,0);
                   }
-                  puVar8 = puVar8 + 4;
-                  lVar10 = lVar10 + -1;
-                  param_1 = local_e0;
-                } while (lVar10 != 0);
+                  puVar7 = puVar7 + 4;
+                  lVar8 = lVar8 + -1;
+                  dobj = local_e0;
+                } while (lVar8 != 0);
               }
             }
           }
-          uVar11 = (int)uVar12 + 1;
-          uVar12 = (ulonglong)uVar11;
-        } while (uVar11 < pXVar2->numCollidableBones);
+          uVar9 = (int)uVar10 + 1;
+          uVar10 = (ulonglong)uVar9;
+        } while (uVar9 < pXVar2->numCollidableBones);
       }
       local_f8 = local_f8 + 1;
     } while (local_f8 < local_f0);
@@ -623,13 +621,13 @@ LAB_14191998c:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimDebugDrawDynamicBoneAudioEvents(DObj *param_1,cpose_t *param_2)
+void __cdecl XAnimDebugDrawDynamicBoneAudioEvents(DObj *dobj,cpose_t *pose)
 
 {
   uint uVar1;
-  vec3_t *pvVar2;
-  ulonglong uVar3;
-  float fVar4;
+  vec3_t *in1;
+  ulonglong uVar2;
+  float size;
   undefined1 auStackY_f8 [32];
   vec3_t local_c8;
   undefined1 local_b8 [48];
@@ -637,25 +635,24 @@ void __cdecl XAnimDebugDrawDynamicBoneAudioEvents(DObj *param_1,cpose_t *param_2
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar1 = XAnimBonePhysicsGetAudioEventList(param_1,local_88,3);
-  uVar3 = (ulonglong)uVar1;
-  if (param_1 == (DObj *)0x0) {
+  uVar1 = XAnimBonePhysicsGetAudioEventList(dobj,local_88,3);
+  uVar2 = (ulonglong)uVar1;
+  if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                        ,0x152,ASSERT_TYPE_ASSERT,"(dobj != 0)","%s");
   }
-  if (param_2 != (cpose_t *)0x0) {
-    CG_DObjGetWorldBoneMatrix
-              (param_2,param_1,0,(tmat33_t<vec3_t> *)local_b8,(vec3_t *)(local_b8 + 0x24));
+  if (pose != (cpose_t *)0x0) {
+    CG_DObjGetWorldBoneMatrix(pose,dobj,0,(tmat33_t<vec3_t> *)local_b8,(vec3_t *)(local_b8 + 0x24));
     if (uVar1 != 0) {
-      pvVar2 = &local_88[0].localPosition;
-      fVar4 = 0.1;
+      in1 = &local_88[0].localPosition;
+      size = 0.1;
       do {
-        MatrixTransformVector43(pvVar2,(tmat43_t<vec3_t> *)local_b8,&local_c8);
-        DrawContactPointMarker(&local_c8,fVar4,&colorBlueHeat,0x1e);
-        pvVar2 = pvVar2 + 2;
-        uVar3 = uVar3 - 1;
-      } while (uVar3 != 0);
+        MatrixTransformVector43(in1,(tmat43_t<vec3_t> *)local_b8,&local_c8);
+        DrawContactPointMarker(&local_c8,size,&colorBlueHeat,0x1e);
+        in1 = in1 + 2;
+        uVar2 = uVar2 - 1;
+      } while (uVar2 != 0);
     }
     return;
   }
@@ -687,7 +684,7 @@ void __cdecl XAnimDebugDrawDynamicBoneAudioEvents(DObj *param_1,cpose_t *param_2
 
 void __cdecl
 XAnimDebugCalculateCustomPinConstraintPoints
-          (DObj *param_1,cpose_t *param_2,DObjProceduralBones *param_3,vec3_t *param_4)
+          (DObj *dobj,cpose_t *pose,DObjProceduralBones *procBones,vec3_t *outPinConstraintPoints)
 
 {
   uint *puVar1;
@@ -696,18 +693,18 @@ XAnimDebugCalculateCustomPinConstraintPoints
   ushort uVar4;
   undefined8 uVar5;
   bool bVar6;
-  ThreadContext TVar7;
-  vec4_t *pvVar8;
-  void *pvVar9;
-  DObjAnimMat *pDVar10;
-  DObjAnimMat *pDVar11;
-  ulonglong uVar12;
-  longlong lVar13;
+  ThreadContext threadContext;
+  vec4_t *quat;
+  void *pvVar7;
+  DObjAnimMat *pDVar8;
+  DObjAnimMat *pDVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  uint uVar12;
+  DObjProceduralBonesModelInfo *pDVar13;
   uint uVar14;
-  DObjProceduralBonesModelInfo *pDVar15;
-  uint uVar16;
-  int *piVar17;
-  ulonglong uVar18;
+  int *piVar15;
+  ulonglong uVar16;
   undefined1 auStackY_138 [32];
   uint local_e0 [2];
   uint local_d8;
@@ -724,49 +721,49 @@ XAnimDebugCalculateCustomPinConstraintPoints
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_138;
-  local_c8 = param_3;
-  local_c0 = param_2;
-  local_b8 = param_4;
-  pvVar8 = &CG_DObjGetLocalBoneMatrix(param_2,param_1,0)->quat;
-  QuatTrans_Inverse(pvVar8,&pvVar8[1].xyz,&local_68,&local_78);
-  if (param_3->numModels != 0) {
-    uVar12 = (ulonglong)param_3->numModels;
+  local_c8 = procBones;
+  local_c0 = pose;
+  local_b8 = outPinConstraintPoints;
+  quat = &CG_DObjGetLocalBoneMatrix(pose,dobj,0)->quat;
+  QuatTrans_Inverse(quat,&quat[1].xyz,&local_68,&local_78);
+  if (procBones->numModels != 0) {
+    uVar10 = (ulonglong)procBones->numModels;
     local_d0 = 0;
     do {
-      uVar16 = 0;
-      pDVar15 = param_3->modelInfo;
-      bVar3 = (&pDVar15->numPinConstraints)[local_d0];
-      uVar14 = (uint)bVar3;
+      uVar14 = 0;
+      pDVar13 = procBones->modelInfo;
+      bVar3 = (&pDVar13->numPinConstraints)[local_d0];
+      uVar12 = (uint)bVar3;
       local_d8 = (uint)bVar3;
-      lVar13 = local_d0;
+      lVar11 = local_d0;
       if (local_d8 != 0) {
-        local_b0 = pDVar15;
-        if (*(longlong *)((longlong)&pDVar15->dynamicBonesAsset + local_d0) == 0) {
+        local_b0 = pDVar13;
+        if (*(longlong *)((longlong)&pDVar13->dynamicBonesAsset + local_d0) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                              ,0x181,ASSERT_TYPE_ASSERT,"(modelInfo->dynamicBonesAsset)","%s");
         }
         if (bVar3 != 0) {
-          piVar17 = (int *)(*(longlong *)
-                             (*(longlong *)((longlong)&pDVar15->dynamicBonesAsset + local_d0) + 0x40
+          piVar15 = (int *)(*(longlong *)
+                             (*(longlong *)((longlong)&pDVar13->dynamicBonesAsset + local_d0) + 0x40
                              ) + 8);
           do {
-            uVar18 = (ulonglong)((&pDVar15->firstPinConstraintIndex)[lVar13] + uVar16);
-            if (piVar17[-1] < 0) {
+            uVar16 = (ulonglong)((&pDVar13->firstPinConstraintIndex)[lVar11] + uVar14);
+            if (piVar15[-1] < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                  ,0x18a,ASSERT_TYPE_ASSERT,"( pin->dynamicBoneIndexB ) >= ( 0 )",
                                  "%s >= %s\n\t%i, %i");
             }
-            if (piVar17[-2] < 0) {
+            if (piVar15[-2] < 0) {
               uVar4 = local_c8->pinConstraintBoneIndices
-                      [(int)((uint)(&pDVar15->firstBoneIndex)[lVar13] + *piVar17)];
+                      [(int)((uint)(&pDVar13->firstBoneIndex)[lVar11] + *piVar15)];
               if ((ushort)(uVar4 - 0xfe) < 2) {
-                *(undefined8 *)(param_4 + uVar18) = 0;
-                *(undefined4 *)((longlong)param_4 + uVar18 * 0xc + 8) = 0;
+                *(undefined8 *)(outPinConstraintPoints + uVar16) = 0;
+                *(undefined4 *)((longlong)outPinConstraintPoints + uVar16 * 0xc + 8) = 0;
               }
               else {
-                bVar6 = DObjIsValidBoneIndex(param_1,(uint)uVar4);
+                bVar6 = DObjIsValidBoneIndex(dobj,(uint)uVar4);
                 if (!bVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
@@ -774,13 +771,13 @@ XAnimDebugCalculateCustomPinConstraintPoints
                                      "( ( DObjIsValidBoneIndex( dobj, boneIndex ) ) )",
                                      "( boneIndex ) = %i");
                 }
-                if (param_1 == (DObj *)0x0) {
+                if (dobj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ents_inline.h"
                                      ,0x56,ASSERT_TYPE_ASSERT,"(obj)","%s");
                 }
-                pvVar9 = Sys_GetValue(0);
-                puVar1 = (uint *)((longlong)pvVar9 + 0x49f8);
+                pvVar7 = Sys_GetValue(0);
+                puVar1 = (uint *)((longlong)pvVar7 + 0x49f8);
                 if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",
@@ -800,8 +797,8 @@ XAnimDebugCalculateCustomPinConstraintPoints
                                      "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                                     );
                 }
-                puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-                if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+                puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+                if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99
                                      ,ASSERT_TYPE_ASSERT,
@@ -817,57 +814,57 @@ XAnimDebugCalculateCustomPinConstraintPoints
                                      "%s");
                 }
                 *(uint **)*puVar2 = puVar1;
-                if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+                if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",
                                      0x67,ASSERT_TYPE_ASSERT,
                                      "( prof_stack->prof_ppStack > prof_stack->prof_pStack )","%s");
                 }
                 uVar5 = rdtsc();
-                *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x4a00) = (int)uVar5;
+                *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x4a00) = (int)uVar5;
                 bVar6 = Sys_HasValidCurrentThreadContext();
                 if (bVar6) {
-                  TVar7 = Sys_GetCurrentThreadContext();
+                  threadContext = Sys_GetCurrentThreadContext();
                 }
                 else {
-                  TVar7 = THREAD_CONTEXT_COUNT;
+                  threadContext = THREAD_CONTEXT_COUNT;
                 }
-                CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x1a5,(char *)0x0,0);
+                CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x1a5,(char *)0x0,0);
                 local_e0[0] = (uint)uVar4;
-                CG_DObjCalcBones(local_c0,param_1,1,(int *)local_e0);
+                CG_DObjCalcBones(local_c0,dobj,1,(int *)local_e0);
                 Profile_EndInternal((double *)0x0);
-                pDVar10 = DObjGetRotTransArray(param_1);
-                pDVar11 = (DObjAnimMat *)0x0;
-                if (pDVar10 != (DObjAnimMat *)0x0) {
-                  pDVar11 = DObjGetSkelBoneMatrix(param_1,(uint)uVar4);
+                pDVar8 = DObjGetRotTransArray(dobj);
+                pDVar9 = (DObjAnimMat *)0x0;
+                if (pDVar8 != (DObjAnimMat *)0x0) {
+                  pDVar9 = DObjGetSkelBoneMatrix(dobj,(uint)uVar4);
                 }
-                local_98.v[0] = (pDVar11->quat).v[0];
-                local_98.v[1] = (pDVar11->quat).v[1];
-                local_98.v[2] = (pDVar11->quat).v[2];
-                local_98.v[3] = (pDVar11->quat).v[3];
-                local_a8.v[0] = (pDVar11->trans).v[0];
-                local_a8.v[1] = (pDVar11->trans).v[1];
-                local_a8.v[2] = (pDVar11->trans).v[2];
+                local_98.v[0] = (pDVar9->quat).v[0];
+                local_98.v[1] = (pDVar9->quat).v[1];
+                local_98.v[2] = (pDVar9->quat).v[2];
+                local_98.v[3] = (pDVar9->quat).v[3];
+                local_a8.v[0] = (pDVar9->trans).v[0];
+                local_a8.v[1] = (pDVar9->trans).v[1];
+                local_a8.v[2] = (pDVar9->trans).v[2];
                 QuatTrans_MultiplyEquals(&local_98,&local_a8,&local_68,&local_78);
-                QuatTransform(&local_98,(vec3_t *)(piVar17 + 1),&local_88);
-                local_b8[uVar18].v[0] = local_88.v[0] + local_a8.v[0];
-                *(float *)((longlong)local_b8 + uVar18 * 0xc + 4) = local_88.v[1] + local_a8.v[1];
-                *(float *)((longlong)local_b8 + uVar18 * 0xc + 8) = local_88.v[2] + local_a8.v[2];
-                lVar13 = local_d0;
-                pDVar15 = local_b0;
-                param_4 = local_b8;
-                uVar14 = local_d8;
+                QuatTransform(&local_98,(vec3_t *)(piVar15 + 1),&local_88);
+                local_b8[uVar16].v[0] = local_88.v[0] + local_a8.v[0];
+                *(float *)((longlong)local_b8 + uVar16 * 0xc + 4) = local_88.v[1] + local_a8.v[1];
+                *(float *)((longlong)local_b8 + uVar16 * 0xc + 8) = local_88.v[2] + local_a8.v[2];
+                lVar11 = local_d0;
+                pDVar13 = local_b0;
+                outPinConstraintPoints = local_b8;
+                uVar12 = local_d8;
               }
             }
-            uVar16 = uVar16 + 1;
-            piVar17 = piVar17 + 0xb;
-          } while (uVar16 < uVar14);
+            uVar14 = uVar14 + 1;
+            piVar15 = piVar15 + 0xb;
+          } while (uVar14 < uVar12);
         }
       }
-      local_d0 = lVar13 + 0x20;
-      uVar12 = uVar12 - 1;
-      param_3 = local_c8;
-    } while (uVar12 != 0);
+      local_d0 = lVar11 + 0x20;
+      uVar10 = uVar10 - 1;
+      procBones = local_c8;
+    } while (uVar10 != 0);
   }
   return;
 }
@@ -893,7 +890,7 @@ XAnimDebugCalculateCustomPinConstraintPoints
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimDebugDrawCustomPinConstraints(DObj *param_1,cpose_t *param_2,DObjProceduralBones *param_3)
+XAnimDebugDrawCustomPinConstraints(DObj *dobj,cpose_t *pose,DObjProceduralBones *procBones)
 
 {
   byte bVar1;
@@ -903,19 +900,19 @@ XAnimDebugDrawCustomPinConstraints(DObj *param_1,cpose_t *param_2,DObjProcedural
   float fVar5;
   int iVar6;
   int iVar7;
-  vec4_t *pvVar8;
-  ulonglong uVar9;
-  vec4_t *pvVar10;
-  int *piVar11;
-  longlong lVar12;
-  uint uVar13;
+  vec4_t *quat;
+  ulonglong uVar8;
+  vec4_t *pvVar9;
+  int *piVar10;
+  longlong lVar11;
+  uint uVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [64];
+  undefined1 auVar17 [64];
+  float fVar18;
+  undefined1 auVar19 [64];
   undefined1 auStackY_428 [32];
   vec3_t local_3b8;
   vec3_t local_3a8;
@@ -930,111 +927,111 @@ XAnimDebugDrawCustomPinConstraints(DObj *param_1,cpose_t *param_2,DObjProcedural
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_428;
-  if (param_3->numCustomPinConstraints != 0) {
-    pvVar8 = &CG_DObjGetLocalBoneMatrix(param_2,param_1,0)->quat;
-    XAnimDebugCalculateCustomPinConstraintPoints(param_1,param_2,param_3,local_328);
-    if (param_3->numModels != 0) {
-      lVar12 = 0;
-      auVar18 = ZEXT464(0x3f800000);
-      fVar19 = 0.001;
-      uVar9 = (ulonglong)param_3->numModels;
-      auVar20 = ZEXT464(0x80000000);
+  if (procBones->numCustomPinConstraints != 0) {
+    quat = &CG_DObjGetLocalBoneMatrix(pose,dobj,0)->quat;
+    XAnimDebugCalculateCustomPinConstraintPoints(dobj,pose,procBones,local_328);
+    if (procBones->numModels != 0) {
+      lVar11 = 0;
+      auVar17 = ZEXT464(0x3f800000);
+      fVar18 = 0.001;
+      uVar8 = (ulonglong)procBones->numModels;
+      auVar19 = ZEXT464(0x80000000);
       do {
-        pDVar2 = param_3->modelInfo;
-        bVar1 = (&pDVar2->numPinConstraints)[lVar12];
+        pDVar2 = procBones->modelInfo;
+        bVar1 = (&pDVar2->numPinConstraints)[lVar11];
         if (bVar1 != 0) {
-          if (*(longlong *)((longlong)&pDVar2->dynamicBonesAsset + lVar12) == 0) {
+          if (*(longlong *)((longlong)&pDVar2->dynamicBonesAsset + lVar11) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                ,0x1d0,ASSERT_TYPE_ASSERT,"(modelInfo->dynamicBonesAsset)","%s");
           }
-          uVar13 = 0;
+          uVar12 = 0;
           if (bVar1 != 0) {
-            piVar11 = (int *)(*(longlong *)
-                               (*(longlong *)((longlong)&pDVar2->dynamicBonesAsset + lVar12) + 0x40)
+            piVar10 = (int *)(*(longlong *)
+                               (*(longlong *)((longlong)&pDVar2->dynamicBonesAsset + lVar11) + 0x40)
                              + 4);
             do {
-              if (*piVar11 < 0) {
+              if (*piVar10 < 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                    ,0x1da,ASSERT_TYPE_ASSERT,"( pin->dynamicBoneIndexB ) >= ( 0 )",
                                    "%s >= %s\n\t%i, %i");
               }
-              pXVar3 = param_3->physicsBones;
-              iVar6 = *piVar11 + (uint)(&pDVar2->firstPhysicsBoneIndex)[lVar12];
+              pXVar3 = procBones->physicsBones;
+              iVar6 = *piVar10 + (uint)(&pDVar2->firstPhysicsBoneIndex)[lVar11];
               if ((short)pXVar3[iVar6]._padding_ != 0xff) {
-                if (piVar11[-1] < 0) {
-                  pvVar10 = pvVar8 + 1;
+                if (piVar10[-1] < 0) {
+                  pvVar9 = quat + 1;
                   QuatTrans_TransformPoint
-                            (pvVar8,&pvVar10->xyz,
-                             local_328 + ((&pDVar2->firstPinConstraintIndex)[lVar12] + uVar13),
+                            (quat,&pvVar9->xyz,
+                             local_328 + ((&pDVar2->firstPinConstraintIndex)[lVar11] + uVar12),
                              &local_3a8);
                   QuatTrans_TransformPoint
-                            (&param_3->physicsBones[iVar6].state.rotationQuat,
-                             &param_3->physicsBones[iVar6].state.position,(vec3_t *)(piVar11 + 5),
+                            (&procBones->physicsBones[iVar6].state.rotationQuat,
+                             &procBones->physicsBones[iVar6].state.position,(vec3_t *)(piVar10 + 5),
                              &local_348);
-                  QuatTrans_TransformPoint(pvVar8,&pvVar10->xyz,&local_348,&local_3b8);
+                  QuatTrans_TransformPoint(quat,&pvVar9->xyz,&local_348,&local_3b8);
                   QuatTrans_TransformPoint
-                            (pvVar8,&pvVar10->xyz,&param_3->physicsBones[iVar6].state.position,
+                            (quat,&pvVar9->xyz,&procBones->physicsBones[iVar6].state.position,
                              &local_338);
                   CG_DebugLine(&local_338,&local_3b8,&colorLtBlue,0,0);
                 }
                 else {
-                  iVar7 = piVar11[-1] + (uint)(&pDVar2->firstPhysicsBoneIndex)[lVar12];
+                  iVar7 = piVar10[-1] + (uint)(&pDVar2->firstPhysicsBoneIndex)[lVar11];
                   if ((short)pXVar3[iVar7]._padding_ != 0xff) {
                     QuatTrans_TransformPoint
                               (&pXVar3[iVar7].state.rotationQuat,&pXVar3[iVar7].state.position,
-                               (vec3_t *)(piVar11 + 2),&local_388);
-                    pvVar10 = pvVar8 + 1;
-                    QuatTrans_TransformPoint(pvVar8,&pvVar10->xyz,&local_388,&local_3a8);
+                               (vec3_t *)(piVar10 + 2),&local_388);
+                    pvVar9 = quat + 1;
+                    QuatTrans_TransformPoint(quat,&pvVar9->xyz,&local_388,&local_3a8);
                     QuatTrans_TransformPoint
-                              (&param_3->physicsBones[iVar6].state.rotationQuat,
-                               &param_3->physicsBones[iVar6].state.position,(vec3_t *)(piVar11 + 5),
-                               &local_378);
-                    QuatTrans_TransformPoint(pvVar8,&pvVar10->xyz,&local_378,&local_3b8);
+                              (&procBones->physicsBones[iVar6].state.rotationQuat,
+                               &procBones->physicsBones[iVar6].state.position,
+                               (vec3_t *)(piVar10 + 5),&local_378);
+                    QuatTrans_TransformPoint(quat,&pvVar9->xyz,&local_378,&local_3b8);
                     QuatTrans_TransformPoint
-                              (pvVar8,&pvVar10->xyz,&param_3->physicsBones[iVar7].state.position,
+                              (quat,&pvVar9->xyz,&procBones->physicsBones[iVar7].state.position,
                                &local_368);
                     QuatTrans_TransformPoint
-                              (pvVar8,&pvVar10->xyz,&param_3->physicsBones[iVar6].state.position,
+                              (quat,&pvVar9->xyz,&procBones->physicsBones[iVar6].state.position,
                                &local_358);
                     CG_DebugLine(&local_368,&local_3a8,&colorLtBlue,0,0);
                     CG_DebugLine(&local_358,&local_3b8,&colorLtBlue,0,0);
                   }
                 }
-                fVar14 = local_3b8.v[0] - local_3a8.v[0];
+                fVar13 = local_3b8.v[0] - local_3a8.v[0];
                 fVar5 = local_3b8.v[1] - local_3a8.v[1];
-                fVar17 = local_3b8.v[2] - local_3a8.v[2];
-                fVar15 = fVar5 * fVar5 + fVar14 * fVar14 + fVar17 * fVar17;
-                fVar16 = SQRT(fVar15);
-                if (fVar19 <= fVar15) {
-                  auVar4 = vcmpss_avx(ZEXT416((uint)fVar16),auVar20._0_16_,2);
-                  auVar4 = vblendvps_avx(ZEXT416((uint)fVar16),auVar18._0_16_,auVar4);
-                  fVar15 = auVar18._0_4_ / auVar4._0_4_;
-                  fVar14 = fVar15 * fVar14;
-                  fVar17 = fVar15 * fVar17;
-                  fVar15 = fVar15 * fVar5;
+                fVar16 = local_3b8.v[2] - local_3a8.v[2];
+                fVar14 = fVar5 * fVar5 + fVar13 * fVar13 + fVar16 * fVar16;
+                fVar15 = SQRT(fVar14);
+                if (fVar18 <= fVar14) {
+                  auVar4 = vcmpss_avx(ZEXT416((uint)fVar15),auVar19._0_16_,2);
+                  auVar4 = vblendvps_avx(ZEXT416((uint)fVar15),auVar17._0_16_,auVar4);
+                  fVar14 = auVar17._0_4_ / auVar4._0_4_;
+                  fVar13 = fVar14 * fVar13;
+                  fVar16 = fVar14 * fVar16;
+                  fVar14 = fVar14 * fVar5;
                 }
                 else {
+                  fVar13 = 0.0;
                   fVar14 = 0.0;
-                  fVar15 = 0.0;
-                  fVar17 = 0.0;
+                  fVar16 = 0.0;
                 }
-                fVar16 = fVar16 - (float)piVar11[8];
-                local_398.v[0] = fVar14 * fVar16 + local_3a8.v[0];
-                local_398.v[1] = fVar15 * fVar16 + local_3a8.v[1];
-                local_398.v[2] = fVar17 * fVar16 + local_3a8.v[2];
+                fVar15 = fVar15 - (float)piVar10[8];
+                local_398.v[0] = fVar13 * fVar15 + local_3a8.v[0];
+                local_398.v[1] = fVar14 * fVar15 + local_3a8.v[1];
+                local_398.v[2] = fVar16 * fVar15 + local_3a8.v[2];
                 CG_DebugLine(&local_3a8,&local_3b8,&colorLtBlue,0,0);
                 CG_DebugLine(&local_3a8,&local_398,&colorRed,0,0);
               }
-              uVar13 = uVar13 + 1;
-              piVar11 = piVar11 + 0xb;
-            } while (uVar13 < bVar1);
+              uVar12 = uVar12 + 1;
+              piVar10 = piVar10 + 0xb;
+            } while (uVar12 < bVar1);
           }
         }
-        lVar12 = lVar12 + 0x20;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        lVar11 = lVar11 + 0x20;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
   }
   return;
@@ -1066,7 +1063,7 @@ XAnimDebugDrawCustomPinConstraints(DObj *param_1,cpose_t *param_2,DObjProcedural
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
+void __cdecl XAnimDebugDrawDynamicBones(DObj *dobj,cpose_t *pose)
 
 {
   ushort uVar1;
@@ -1076,24 +1073,24 @@ void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
   undefined4 uVar5;
   undefined4 uVar6;
   int iVar7;
-  DObjProceduralBones *pDVar8;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
-  longlong lVar10;
-  uint uVar11;
-  XAnimCollisionContact *pXVar12;
-  uint uVar13;
-  XAnimPhysicsBone *pXVar14;
-  vec3_t *pvVar15;
-  uint uVar16;
-  int iVar17;
-  undefined1 auVar18 [16];
+  DObjProceduralBones *procBones;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var8;
+  longlong lVar9;
+  uint uVar10;
+  XAnimCollisionContact *pXVar11;
+  uint uVar12;
+  XAnimPhysicsBone *pXVar13;
+  vec3_t *pvVar14;
+  uint uVar15;
+  int iVar16;
+  undefined1 auVar17 [16];
+  float fVar18;
   float fVar19;
-  float fVar20;
-  uint uVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
+  uint uVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
+  float fVar23;
   float fVar24;
-  float fVar25;
   undefined1 auStackY_a68 [32];
   uint local_a18;
   vec3_t local_a10;
@@ -1114,29 +1111,29 @@ void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
   
   local_9f8 = 0xfffffffffffffffe;
   local_88 = __security_cookie ^ (ulonglong)auStackY_a68;
-  XAnimDebugDrawCollidableBoneCollisionShapes(param_1,param_2);
-  if ((param_1->proceduralBonesHandle).m_value != 0) {
-    pDVar8 = DObjLockProceduralBones(param_1);
-    local_a00 = pDVar8;
-    DObjUnlockProceduralBones(param_1);
-    if (pDVar8 != (DObjProceduralBones *)0x0) {
+  XAnimDebugDrawCollidableBoneCollisionShapes(dobj,pose);
+  if ((dobj->proceduralBonesHandle).m_value != 0) {
+    procBones = DObjLockProceduralBones(dobj);
+    local_a00 = procBones;
+    DObjUnlockProceduralBones(dobj);
+    if (procBones != (DObjProceduralBones *)0x0) {
       CG_DObjGetWorldBoneMatrix
-                (param_2,param_1,0,(tmat33_t<vec3_t> *)local_960,(vec3_t *)(local_960 + 0x24));
+                (pose,dobj,0,(tmat33_t<vec3_t> *)local_960,(vec3_t *)(local_960 + 0x24));
       Axis43ToQuat((tmat43_t<vec3_t> *)local_960,&local_9a0);
-      if (param_2 == (cpose_t *)0x0) {
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      if ((param_2->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+      if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var9 = ObfuscateGetFunctionPointer_origin((param_2->origin).Get_origin,param_2);
-      (*p_Var9)((vec4_t *)&(param_2->origin).origin,&local_a10);
+      p_Var8 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+      (*p_Var8)((vec4_t *)&(pose->origin).origin,&local_a10);
       pdVar4 = DCONST_DVARBOOL_xanim_physicsDebugCollisions;
-      if (param_2->isPosePrecise != '\0') {
+      if (pose->isPosePrecise != '\0') {
         auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_a10.v[0]));
         local_a10.v[0] = (float)(auVar3._0_8_ * 0.000244140625);
         auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_a10.v[1]));
@@ -1151,43 +1148,43 @@ void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsDebugCollisions);
-      iVar17 = 0;
+      iVar16 = 0;
       if ((pdVar4->current).enabled != false) {
-        iVar7 = XAnimPhysicsDebugFindCollisions(param_1,param_2,pDVar8,local_928,0x37);
-        pXVar14 = pDVar8->physicsBones;
-        lVar10 = (longlong)iVar7;
-        pDVar8 = local_a00;
+        iVar7 = XAnimPhysicsDebugFindCollisions(dobj,pose,procBones,local_928,0x37);
+        pXVar13 = procBones->physicsBones;
+        lVar9 = (longlong)iVar7;
+        procBones = local_a00;
         if (0 < iVar7) {
-          pXVar12 = local_928;
-          fVar19 = 2.0;
+          pXVar11 = local_928;
+          fVar18 = 2.0;
           do {
             QuatTrans_TransformPoint
-                      (&pXVar14[pXVar12->bodyIndex].state.rotationQuat,
-                       &pXVar14[pXVar12->bodyIndex].state.position,&local_928[iVar17].pointA,
+                      (&pXVar13[pXVar11->bodyIndex].state.rotationQuat,
+                       &pXVar13[pXVar11->bodyIndex].state.position,&local_928[iVar16].pointA,
                        &local_9d0);
             QuatTrans_TransformPoint
                       (&local_9a0,(vec3_t *)(local_960 + 0x24),&local_9d0,&local_9b0.xyz);
             QuatTrans_TransformPoint
-                      (&local_9a0,(vec3_t *)(local_960 + 0x24),&local_928[iVar17].pointB,&local_9c0)
+                      (&local_9a0,(vec3_t *)(local_960 + 0x24),&local_928[iVar16].pointB,&local_9c0)
             ;
-            QuatTransform(&local_9a0,&local_928[iVar17].normal,&local_9e0);
+            QuatTransform(&local_9a0,&local_928[iVar16].normal,&local_9e0);
             DrawContactPointMarker(&local_9b0.xyz,DAT_147f8f090,&colorOrange,DAT_147f8f08c);
             DrawContactPointMarker(&local_9c0,DAT_147f8f090,&colorCyan,DAT_147f8f08c);
-            fVar25 = fVar19 * DAT_147f8f090;
-            fStack_9ec = fVar25 * local_9e0.v[1] + local_9b0.v[1];
-            local_9f0 = fVar25 * local_9e0.v[0] + local_9b0.v[0];
-            local_9e8 = fVar25 * local_9e0.v[2] + local_9b0.v[2];
+            fVar24 = fVar18 * DAT_147f8f090;
+            fStack_9ec = fVar24 * local_9e0.v[1] + local_9b0.v[1];
+            local_9f0 = fVar24 * local_9e0.v[0] + local_9b0.v[0];
+            local_9e8 = fVar24 * local_9e0.v[2] + local_9b0.v[2];
             CG_DebugLine(&local_9b0.xyz,(vec3_t *)&local_9f0,&colorLtBlue,0,DAT_147f8f08c);
-            iVar17 = iVar17 + 1;
-            pXVar12 = pXVar12 + 1;
-            lVar10 = lVar10 + -1;
-            pDVar8 = local_a00;
-          } while (lVar10 != 0);
+            iVar16 = iVar16 + 1;
+            pXVar11 = pXVar11 + 1;
+            lVar9 = lVar9 + -1;
+            procBones = local_a00;
+          } while (lVar9 != 0);
         }
       }
       pdVar4 = DCONST_DVARBOOL_xanim_physicsDebugDrawGroundPlane;
-      iVar17 = 0;
-      if ((pDVar8->physicsState).groundPlaneEnabled != false) {
+      iVar16 = 0;
+      if ((procBones->physicsState).groundPlaneEnabled != false) {
         if (DCONST_DVARBOOL_xanim_physicsDebugDrawGroundPlane == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1196,104 +1193,104 @@ void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsDebugDrawGroundPlane);
         if ((pdVar4->current).enabled != false) {
-          fVar19 = (pDVar8->physicsState).groundPlaneHeight;
+          fVar18 = (procBones->physicsState).groundPlaneHeight;
           local_9b0 = colorGreenFaded;
-          fVar22 = 12.5;
-          fVar24 = 0.75;
-          fVar20 = 9.375;
-          iVar7 = iVar17;
-          fVar25 = fVar19;
-          local_9d0.v[2] = fVar19;
-          local_9c0.v[2] = fVar19;
+          fVar21 = 12.5;
+          fVar23 = 0.75;
+          fVar19 = 9.375;
+          iVar7 = iVar16;
+          fVar24 = fVar18;
+          local_9d0.v[2] = fVar18;
+          local_9c0.v[2] = fVar18;
           do {
-            auVar18 = ZEXT416((uint)(((float)iVar7 - fVar22) * fVar24 + local_a10.v[1]));
-            auVar3 = vunpcklps_avx(ZEXT416((uint)(local_a10.v[0] - fVar20)),auVar18);
+            auVar17 = ZEXT416((uint)(((float)iVar7 - fVar21) * fVar23 + local_a10.v[1]));
+            auVar3 = vunpcklps_avx(ZEXT416((uint)(local_a10.v[0] - fVar19)),auVar17);
             local_9e0._0_8_ = auVar3._0_8_;
-            auVar3 = vunpcklps_avx(ZEXT416((uint)(local_a10.v[0] + fVar20)),auVar18);
+            auVar3 = vunpcklps_avx(ZEXT416((uint)(local_a10.v[0] + fVar19)),auVar17);
             _local_9f0 = auVar3._0_8_;
-            local_9e8 = fVar19;
-            local_9e0.v[2] = fVar19;
+            local_9e8 = fVar18;
+            local_9e0.v[2] = fVar18;
             CG_DebugLine(&local_9e0,(vec3_t *)&local_9f0,&local_9b0,1,0);
             iVar7 = iVar7 + 1;
-            uVar5 = fVar25;
-            uVar6 = fVar25;
+            uVar5 = fVar24;
+            uVar6 = fVar24;
           } while (iVar7 < 0x1a);
           do {
             local_9c0.v[2] = (float)uVar6;
             local_9d0.v[2] = (float)uVar5;
-            auVar18 = ZEXT416((uint)(((float)iVar17 - fVar22) * fVar24 + local_a10.v[0]));
-            auVar3 = vunpcklps_avx(auVar18,ZEXT416((uint)(local_a10.v[1] - fVar20)));
+            auVar17 = ZEXT416((uint)(((float)iVar16 - fVar21) * fVar23 + local_a10.v[0]));
+            auVar3 = vunpcklps_avx(auVar17,ZEXT416((uint)(local_a10.v[1] - fVar19)));
             local_9e0._0_8_ = auVar3._0_8_;
-            auVar3 = vunpcklps_avx(auVar18,ZEXT416((uint)(local_a10.v[1] + fVar20)));
+            auVar3 = vunpcklps_avx(auVar17,ZEXT416((uint)(local_a10.v[1] + fVar19)));
             _local_9f0 = auVar3._0_8_;
-            local_9e8 = fVar25;
-            local_9e0.v[2] = fVar25;
+            local_9e8 = fVar24;
+            local_9e0.v[2] = fVar24;
             CG_DebugLine(&local_9e0,(vec3_t *)&local_9f0,&local_9b0,1,0);
-            iVar17 = iVar17 + 1;
-            pDVar8 = local_a00;
+            iVar16 = iVar16 + 1;
+            procBones = local_a00;
             uVar5 = local_9d0.v[2];
             uVar6 = local_9c0.v[2];
-          } while (iVar17 < 0x1a);
+          } while (iVar16 < 0x1a);
         }
       }
       local_a18 = 0;
-      if (pDVar8->numModels != '\0') {
-        uVar21 = 0x80000000;
-        auVar23 = ZEXT464(0x3dcccccd);
-        fVar19 = 1.0;
+      if (procBones->numModels != '\0') {
+        uVar20 = 0x80000000;
+        auVar22 = ZEXT464(0x3dcccccd);
+        fVar18 = 1.0;
         do {
-          pDVar2 = pDVar8->modelInfo;
-          uVar16 = (uint)pDVar2[local_a18].numPhysicsBones;
+          pDVar2 = procBones->modelInfo;
+          uVar15 = (uint)pDVar2[local_a18].numPhysicsBones;
           if ((pDVar2[local_a18].numPhysicsBones != 0) &&
-             (uVar16 != (pDVar2[local_a18].dynamicBonesAsset)->numDynamicBones)) {
+             (uVar15 != (pDVar2[local_a18].dynamicBonesAsset)->numDynamicBones)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                ,0x25d,ASSERT_TYPE_ASSERT,
                                "(numModelPhysicsBones == 0 || numModelPhysicsBones == modelInfo->dynamicBonesAsset->numDynamicBones)"
                                ,"%s");
           }
-          uVar11 = 0;
-          if (uVar16 != 0) {
+          uVar10 = 0;
+          if (uVar15 != 0) {
             do {
-              uVar13 = pDVar2[local_a18].firstPhysicsBoneIndex + uVar11;
-              if (uVar13 == 0) {
+              uVar12 = pDVar2[local_a18].firstPhysicsBoneIndex + uVar10;
+              if (uVar12 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_debug.cpp"
                                    ,0x266,ASSERT_TYPE_ASSERT,
                                    "( physicsBoneIndex ) >= ( XANIM_NUM_RESERVED_PHYSICS_BONES )",
                                    "%s >= %s\n\t%i, %i");
               }
-              pXVar14 = pDVar8->physicsBones + uVar13;
-              uVar1 = (ushort)pXVar14->_padding_;
+              pXVar13 = procBones->physicsBones + uVar12;
+              uVar1 = (ushort)pXVar13->_padding_;
               if (1 < (ushort)(uVar1 - 0xfe)) {
-                if ((pXVar14->flags & 4) == 0) {
+                if ((pXVar13->flags & 4) == 0) {
                   XAnimDrawBoneCollisionShapes
-                            (param_1,param_2,
+                            (dobj,pose,
                              (pDVar2[local_a18].dynamicBonesAsset)->collisionShapes +
-                             pXVar14->properties->firstCollisionShapeIndex,
-                             pXVar14->properties->numCollisionShapes,(uint)uVar1,true);
+                             pXVar13->properties->firstCollisionShapeIndex,
+                             pXVar13->properties->numCollisionShapes,(uint)uVar1,true);
                 }
-                if ((pXVar14->parentPhysicsBoneIndex == 0xff) &&
-                   (iVar17 = CG_DObjGetWorldBoneMatrix
-                                       (param_2,param_1,
-                                        (uint)*(ushort *)((longlong)&pXVar14->_padding_ + 2),
+                if ((pXVar13->parentPhysicsBoneIndex == 0xff) &&
+                   (iVar16 = CG_DObjGetWorldBoneMatrix
+                                       (pose,dobj,
+                                        (uint)*(ushort *)((longlong)&pXVar13->_padding_ + 2),
                                         (tmat33_t<vec3_t> *)local_990,(vec3_t *)(local_990 + 0x24)),
-                   iVar17 != 0)) {
+                   iVar16 != 0)) {
                   MatrixTransformVector43
-                            (&pXVar14->localBasePoseTrans,(tmat43_t<vec3_t> *)local_990,&local_9c0);
-                  CG_DebugSphere(&local_9c0,auVar23._0_4_,&colorGreen,0,0);
+                            (&pXVar13->localBasePoseTrans,(tmat43_t<vec3_t> *)local_990,&local_9c0);
+                  CG_DebugSphere(&local_9c0,auVar22._0_4_,&colorGreen,0,0);
                 }
-                uVar1 = (ushort)pXVar14->_padding_;
+                uVar1 = (ushort)pXVar13->_padding_;
                 if ((uVar1 != 0xff) &&
-                   (iVar17 = CG_DObjGetWorldBoneMatrix
-                                       (param_2,param_1,(uint)uVar1,(tmat33_t<vec3_t> *)local_990,
-                                        (vec3_t *)(local_990 + 0x24)), iVar17 != 0)) {
-                  fStack_9ec = (float)((uint)(pXVar14->jointOffset).v[1] ^ uVar21);
-                  local_9f0 = (float)((uint)(pXVar14->jointOffset).v[0] ^ uVar21);
-                  local_9e8 = (uint)(pXVar14->jointOffset).v[2] ^ uVar21;
+                   (iVar16 = CG_DObjGetWorldBoneMatrix
+                                       (pose,dobj,(uint)uVar1,(tmat33_t<vec3_t> *)local_990,
+                                        (vec3_t *)(local_990 + 0x24)), iVar16 != 0)) {
+                  fStack_9ec = (float)((uint)(pXVar13->jointOffset).v[1] ^ uVar20);
+                  local_9f0 = (float)((uint)(pXVar13->jointOffset).v[0] ^ uVar20);
+                  local_9e8 = (uint)(pXVar13->jointOffset).v[2] ^ uVar20;
                   MatrixTransformVector43
                             ((vec3_t *)&local_9f0,(tmat43_t<vec3_t> *)local_990,&local_9d0);
-                  CG_DebugSphere(&local_9d0,auVar23._0_4_,&colorLtBlue,0,0);
+                  CG_DebugSphere(&local_9d0,auVar22._0_4_,&colorLtBlue,0,0);
                   pdVar4 = DCONST_DVARBOOL_xanim_physicsDebugCollisions;
                   if (DCONST_DVARBOOL_xanim_physicsDebugCollisions == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1302,19 +1299,19 @@ void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsDebugCollisions);
-                  pDVar8 = local_a00;
-                  if (((pdVar4->current).enabled == false) && ((pXVar14->flags & 4) != 0)) {
-                    DrawBoneAxis((tmat33_t<vec3_t> *)local_990,(vec3_t *)(local_990 + 0x24),fVar19,0
+                  procBones = local_a00;
+                  if (((pdVar4->current).enabled == false) && ((pXVar13->flags & 4) != 0)) {
+                    DrawBoneAxis((tmat33_t<vec3_t> *)local_990,(vec3_t *)(local_990 + 0x24),fVar18,0
                                  ,0);
-                    pDVar8 = local_a00;
+                    procBones = local_a00;
                   }
                 }
               }
-              uVar11 = uVar11 + 1;
-            } while (uVar11 < uVar16);
+              uVar10 = uVar10 + 1;
+            } while (uVar10 < uVar15);
           }
           local_a18 = local_a18 + 1;
-        } while (local_a18 < pDVar8->numModels);
+        } while (local_a18 < procBones->numModels);
       }
       pdVar4 = DCONST_DVARBOOL_xanim_physicsDebugCustomPinConstraints;
       if (DCONST_DVARBOOL_xanim_physicsDebugCustomPinConstraints == (dvar_t *)0x0) {
@@ -1325,12 +1322,12 @@ void __cdecl XAnimDebugDrawDynamicBones(DObj *param_1,cpose_t *param_2)
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_physicsDebugCustomPinConstraints);
       if ((pdVar4->current).enabled != false) {
-        XAnimDebugDrawCustomPinConstraints(param_1,param_2,pDVar8);
+        XAnimDebugDrawCustomPinConstraints(dobj,pose,procBones);
       }
-      pvVar15 = &local_a10;
-      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-        *(undefined1 *)pvVar15 = 0;
-        pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+      pvVar14 = &local_a10;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pvVar14 = 0;
+        pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
       }
     }
   }

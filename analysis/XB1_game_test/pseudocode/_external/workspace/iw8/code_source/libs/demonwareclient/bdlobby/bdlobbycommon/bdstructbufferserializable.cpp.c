@@ -37,7 +37,7 @@ bdStructBufferSerializable::~bdStructBufferSerializable(bdStructBufferSerializab
 
 bdStructBufferSerializable * __thiscall
 bdStructBufferSerializable::bdStructBufferSerializable
-          (bdStructBufferSerializable *this,bdStructBufferSerializable *param_1)
+          (bdStructBufferSerializable *this,bdStructBufferSerializable *__formal)
 
 {
   int in_R8D;
@@ -58,7 +58,7 @@ bdStructBufferSerializable::bdStructBufferSerializable
 
 bool __thiscall
 bdStructBufferSerializable::serialize
-          (bdStructBufferSerializable *this,bdStructBufferSerializer *param_1)
+          (bdStructBufferSerializable *this,bdStructBufferSerializer *serializer)
 
 {
   return false;
@@ -69,7 +69,7 @@ bdStructBufferSerializable::serialize
 
 bool __thiscall
 bdStructBufferSerializable::deserialize
-          (bdStructBufferSerializable *this,bdStructBufferDeserializer *param_1)
+          (bdStructBufferSerializable *this,bdStructBufferDeserializer *deserializer)
 
 {
   return false;
@@ -82,8 +82,8 @@ bdStructBufferSerializable::deserialize
 
 bool __thiscall
 bdStructBufferSerializable::serializeWithLobbyService
-          (bdStructBufferSerializable *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdStructBufferSerializable *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
   undefined1 uVar1;
@@ -101,8 +101,8 @@ bdStructBufferSerializable::serializeWithLobbyService
 
 bool __thiscall
 bdStructBufferSerializable::deserializeWithLobbyService
-          (bdStructBufferSerializable *this,bdStructBufferDeserializer *param_1,
-          bdLobbyService *param_2)
+          (bdStructBufferSerializable *this,bdStructBufferDeserializer *deserializer,
+          bdLobbyService *lobbyService)
 
 {
   undefined1 uVar1;
@@ -121,20 +121,20 @@ bdStructBufferSerializable::_scalar_deleting_destructor_
           (bdStructBufferSerializable *this,uint param_1)
 
 {
-  undefined1 *puVar1;
+  undefined1 *__formal;
   
-  puVar1 = &this[-1].field_0x10;
-  *(undefined ***)puVar1 = &_vftable__for__bdStructBufferSerializable__;
+  __formal = &this[-1].field_0x10;
+  *(undefined ***)__formal = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)((longlong)*(int *)(*(longlong *)&this[-1].field_0x18 + 4) + -8 + (longlong)this)
        = &_vftable__for__bdReferencable__;
   bdReferencable::~bdReferencable((bdReferencable *)this);
   if ((param_1 & 1) != 0) {
     if ((param_1 & 4) == 0) {
-      bdMemory::deallocate(puVar1);
-      return puVar1;
+      bdMemory::deallocate(__formal);
+      return __formal;
     }
-    __empty_global_delete(puVar1,0x20);
+    __empty_global_delete(__formal,0x20);
   }
-  return puVar1;
+  return __formal;
 }
 

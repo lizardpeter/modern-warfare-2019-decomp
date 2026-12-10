@@ -2,75 +2,75 @@
 
 // 1437BAFB0  s_mp_sqr  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_s_mp_sqr.c:20)
 
-int __cdecl s_mp_sqr(mp_int *param_1,mp_int *param_2)
+int __cdecl s_mp_sqr(mp_int *a,mp_int *b)
 
 {
   uint *puVar1;
   uint uVar2;
+  int size;
   int iVar3;
-  int iVar4;
-  uint *puVar5;
-  int iVar6;
+  uint *puVar4;
+  int iVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
+  longlong lVar10;
   longlong lVar11;
   longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
   mp_int local_48;
   
-  lVar7 = (longlong)param_1->used;
-  iVar3 = param_1->used * 2 + 1;
-  iVar4 = mp_init_size(&local_48,iVar3);
-  if (iVar4 == 0) {
-    if (0 < lVar7) {
-      iVar4 = 0;
-      lVar8 = 1;
+  lVar6 = (longlong)a->used;
+  size = a->used * 2 + 1;
+  iVar3 = mp_init_size(&local_48,size);
+  if (iVar3 == 0) {
+    if (0 < lVar6) {
+      iVar3 = 0;
+      lVar7 = 1;
+      lVar12 = 0;
       lVar13 = 0;
-      lVar14 = 0;
-      lVar12 = lVar7;
+      lVar11 = lVar6;
       do {
-        uVar10 = (ulonglong)*(uint *)((longlong)param_1->dp + lVar13);
-        uVar9 = uVar10 * uVar10 + (ulonglong)*(uint *)((longlong)local_48.dp + lVar14);
-        uVar10 = uVar9 >> 0x1c;
-        *(uint *)((longlong)local_48.dp + lVar14) = (uint)uVar9 & 0xfffffff;
-        uVar2 = *(uint *)(lVar13 + (longlong)param_1->dp);
-        puVar5 = local_48.dp + (longlong)iVar4 + 1;
-        if (lVar8 < lVar7) {
-          lVar11 = lVar8;
+        uVar9 = (ulonglong)*(uint *)((longlong)a->dp + lVar12);
+        uVar8 = uVar9 * uVar9 + (ulonglong)*(uint *)((longlong)local_48.dp + lVar13);
+        uVar9 = uVar8 >> 0x1c;
+        *(uint *)((longlong)local_48.dp + lVar13) = (uint)uVar8 & 0xfffffff;
+        uVar2 = *(uint *)(lVar12 + (longlong)a->dp);
+        puVar4 = local_48.dp + (longlong)iVar3 + 1;
+        if (lVar7 < lVar6) {
+          lVar10 = lVar7;
           do {
-            puVar1 = param_1->dp + lVar11;
-            lVar11 = lVar11 + 1;
-            uVar9 = (ulonglong)*puVar5 + (ulonglong)*puVar1 * (ulonglong)uVar2 * 2 +
-                    (uVar10 & 0xffffffff);
-            uVar10 = uVar9 >> 0x1c & 0xffffffff;
-            *puVar5 = (uint)uVar9 & 0xfffffff;
-            puVar5 = puVar5 + 1;
-          } while (lVar11 < lVar7);
+            puVar1 = a->dp + lVar10;
+            lVar10 = lVar10 + 1;
+            uVar8 = (ulonglong)*puVar4 + (ulonglong)*puVar1 * (ulonglong)uVar2 * 2 +
+                    (uVar9 & 0xffffffff);
+            uVar9 = uVar8 >> 0x1c & 0xffffffff;
+            *puVar4 = (uint)uVar8 & 0xfffffff;
+            puVar4 = puVar4 + 1;
+          } while (lVar10 < lVar6);
         }
-        iVar6 = (int)uVar10;
-        while (iVar6 != 0) {
-          uVar9 = (ulonglong)*puVar5 + (uVar10 & 0xffffffff);
-          uVar10 = uVar9 >> 0x1c;
-          *puVar5 = (uint)uVar9 & 0xfffffff;
-          puVar5 = puVar5 + 1;
-          iVar6 = (int)uVar10;
+        iVar5 = (int)uVar9;
+        while (iVar5 != 0) {
+          uVar8 = (ulonglong)*puVar4 + (uVar9 & 0xffffffff);
+          uVar9 = uVar8 >> 0x1c;
+          *puVar4 = (uint)uVar8 & 0xfffffff;
+          puVar4 = puVar4 + 1;
+          iVar5 = (int)uVar9;
         }
-        iVar4 = iVar4 + 2;
-        lVar14 = lVar14 + 8;
-        lVar13 = lVar13 + 4;
-        lVar8 = lVar8 + 1;
-        lVar12 = lVar12 + -1;
-      } while (lVar12 != 0);
+        iVar3 = iVar3 + 2;
+        lVar13 = lVar13 + 8;
+        lVar12 = lVar12 + 4;
+        lVar7 = lVar7 + 1;
+        lVar11 = lVar11 + -1;
+      } while (lVar11 != 0);
     }
-    local_48.used = iVar3;
+    local_48.used = size;
     mp_clamp(&local_48);
-    mp_exch(&local_48,param_2);
+    mp_exch(&local_48,b);
     mp_clear(&local_48);
-    iVar4 = 0;
+    iVar3 = 0;
   }
-  return iVar4;
+  return iVar3;
 }
 

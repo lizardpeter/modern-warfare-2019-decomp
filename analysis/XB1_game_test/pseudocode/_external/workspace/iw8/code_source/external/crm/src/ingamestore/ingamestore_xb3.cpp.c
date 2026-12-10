@@ -43,7 +43,7 @@ void __cdecl InGameStore_PlatformShutdown(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_UserOwnsInventoryItem(User param_1,InventoryItem param_2)
+bool __cdecl InGameStore_UserOwnsInventoryItem(User user,InventoryItem item)
 
 {
   longlong *plVar1;
@@ -67,12 +67,12 @@ bool __cdecl InGameStore_UserOwnsInventoryItem(User param_1,InventoryItem param_
   local_28 = __security_cookie ^ (ulonglong)auStackY_1d8;
   local_198 = (longlong *)0x0;
   local_190 = 1;
-  UVar4 = param_1;
-  if (param_1 == (User)0xfffffffffffffff8) {
+  UVar4 = user;
+  if (user == (User)0xfffffffffffffff8) {
     UVar4 = (User)0x0;
   }
-  local_178 = param_1;
-  local_170 = param_2;
+  local_178 = user;
+  local_170 = item;
   iVar3 = (**(code **)(**(longlong **)UVar4 + 0x78))(*(longlong **)UVar4,&local_198);
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -85,8 +85,8 @@ bool __cdecl InGameStore_UserOwnsInventoryItem(User param_1,InventoryItem param_
   }
   local_198 = (longlong *)0x0;
   local_190 = 2;
-  IVar7 = param_2;
-  if (param_2 == (InventoryItem)0xfffffffffffffff8) {
+  IVar7 = item;
+  if (item == (InventoryItem)0xfffffffffffffff8) {
     IVar7 = (InventoryItem)0x0;
   }
   iVar3 = (**(code **)(**(longlong **)IVar7 + 0x30))(*(longlong **)IVar7,&local_198);
@@ -126,27 +126,27 @@ bool __cdecl InGameStore_UserOwnsInventoryItem(User param_1,InventoryItem param_
       if (local_198 != (longlong *)0x0) {
         __Platform_WindowsDeleteString();
       }
-      plVar1 = *(longlong **)param_1;
+      plVar1 = *(longlong **)user;
       if (plVar1 != (longlong *)0x0) {
-        *(undefined8 *)param_1 = 0;
+        *(undefined8 *)user = 0;
         (**(code **)(*plVar1 + 0x10))();
       }
-      plVar1 = *(longlong **)param_2;
+      plVar1 = *(longlong **)item;
       if (plVar1 != (longlong *)0x0) {
-        *(undefined8 *)param_2 = 0;
+        *(undefined8 *)item = 0;
         (**(code **)(*plVar1 + 0x10))();
       }
       bVar2 = false;
     }
     else {
-      plVar1 = *(longlong **)param_1;
+      plVar1 = *(longlong **)user;
       if (plVar1 != (longlong *)0x0) {
-        *(undefined8 *)param_1 = 0;
+        *(undefined8 *)user = 0;
         (**(code **)(*plVar1 + 0x10))();
       }
-      plVar1 = *(longlong **)param_2;
+      plVar1 = *(longlong **)item;
       if (plVar1 != (longlong *)0x0) {
-        *(undefined8 *)param_2 = 0;
+        *(undefined8 *)item = 0;
         (**(code **)(*plVar1 + 0x10))();
       }
       bVar2 = true;
@@ -162,7 +162,8 @@ bool __cdecl InGameStore_UserOwnsInventoryItem(User param_1,InventoryItem param_
 
 bool __cdecl
 InGameStore_CoGetInventoryItems
-          (int param_1,XboxLiveContext param_2,MediaItemType param_3,InventoryItemsResult *param_4)
+          (int controllerIndex,XboxLiveContext xb3Context,MediaItemType type,
+          InventoryItemsResult *inventoryItemsResult)
 
 {
   longlong *plVar1;
@@ -171,7 +172,7 @@ InGameStore_CoGetInventoryItems
   int iVar4;
   XboxLiveContext XVar5;
   ulong64 uVar6;
-  InGameStoreTaskID IVar7;
+  InGameStoreTaskID id;
   longlong *local_68;
   InventoryItemsResult local_60;
   undefined8 local_58;
@@ -179,25 +180,25 @@ InGameStore_CoGetInventoryItems
   undefined8 *local_48;
   
   local_50 = 0xfffffffffffffffe;
-  if (param_3 == GameV2) {
-    IVar7 = INGAMESTORE_TASK_GET_INVENTORY_ITEMS_GAME_V2;
+  if (type == GameV2) {
+    id = INGAMESTORE_TASK_GET_INVENTORY_ITEMS_GAME_V2;
   }
-  else if (param_3 == GameContent) {
-    IVar7 = INGAMESTORE_TASK_GET_INVENTORY_ITEMS_GAME_CONTENT;
+  else if (type == GameContent) {
+    id = INGAMESTORE_TASK_GET_INVENTORY_ITEMS_GAME_CONTENT;
   }
   else {
-    if (param_3 != GameConsumable) {
+    if (type != GameConsumable) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_xb3.cpp"
                          ,0x43,ASSERT_TYPE_ASSERT,"",
                          "Unhandled winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType %d"
                         );
     }
-    IVar7 = INGAMESTORE_TASK_GET_INVENTORY_ITEMS_GAME_CONSUMABLE;
+    id = INGAMESTORE_TASK_GET_INVENTORY_ITEMS_GAME_CONSUMABLE;
   }
   local_60 = (InventoryItemsResult)0x0;
-  XVar5 = param_2;
-  if (param_2 == (XboxLiveContext)0xfffffffffffffff8) {
+  XVar5 = xb3Context;
+  if (xb3Context == (XboxLiveContext)0xfffffffffffffff8) {
     XVar5 = (XboxLiveContext)0x0;
   }
   iVar4 = (**(code **)(**(longlong **)XVar5 + 200))(*(longlong **)XVar5,&local_60);
@@ -209,7 +210,7 @@ InGameStore_CoGetInventoryItems
   impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
   ::GetInventoryItemsAsync
             ((impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
-              *)&local_58,(MediaItemType)&local_68,SUB41(param_3,0),true);
+              *)&local_58,(MediaItemType)&local_68,SUB41(type,0),true);
   IVar2 = local_60;
   if (local_60 != (InventoryItemsResult)0x0) {
     local_60 = (InventoryItemsResult)0x0;
@@ -228,19 +229,20 @@ InGameStore_CoGetInventoryItems
     }
   }
   uVar6 = Co_Self();
-  bVar3 = InGameStore_StartAsyncTask(param_1,uVar6,IVar7,(IAsyncInfo)&local_58);
+  bVar3 = InGameStore_StartAsyncTask(controllerIndex,uVar6,id,(IAsyncInfo)&local_58);
   if (bVar3) {
     uVar6 = Co_Yield(1);
     if (uVar6 == 0) {
-      bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_GET_INVENTORY_ITEMS,"task_failed");
+      bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_GET_INVENTORY_ITEMS,
+                                "task_failed");
       plVar1 = local_68;
       if (local_68 != (longlong *)0x0) {
         local_68 = (longlong *)0x0;
         (**(code **)(*plVar1 + 0x10))();
       }
-      plVar1 = *(longlong **)param_2;
+      plVar1 = *(longlong **)xb3Context;
       if (plVar1 != (longlong *)0x0) {
-        *(undefined8 *)param_2 = 0;
+        *(undefined8 *)xb3Context = 0;
         (**(code **)(*plVar1 + 0x10))();
       }
       return bVar3;
@@ -252,13 +254,13 @@ InGameStore_CoGetInventoryItems
       winrt::impl::throw_hresult(iVar4);
     }
     XVar5 = (XboxLiveContext)local_60;
-    if (param_4 != &local_60) {
-      IVar2 = *param_4;
+    if (inventoryItemsResult != &local_60) {
+      IVar2 = *inventoryItemsResult;
       if (IVar2 != (InventoryItemsResult)0x0) {
-        *param_4 = (InventoryItemsResult)0x0;
+        *inventoryItemsResult = (InventoryItemsResult)0x0;
         (**(code **)(*(longlong *)IVar2 + 0x10))();
       }
-      *param_4 = local_60;
+      *inventoryItemsResult = local_60;
       XVar5 = (XboxLiveContext)0x0;
     }
     if (XVar5 != (XboxLiveContext)0x0) {
@@ -270,22 +272,23 @@ InGameStore_CoGetInventoryItems
       local_68 = (longlong *)0x0;
       (**(code **)(*plVar1 + 0x10))();
     }
-    plVar1 = *(longlong **)param_2;
+    plVar1 = *(longlong **)xb3Context;
     if (plVar1 != (longlong *)0x0) {
-      *(undefined8 *)param_2 = 0;
+      *(undefined8 *)xb3Context = 0;
       (**(code **)(*plVar1 + 0x10))();
     }
     return true;
   }
-  bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_GET_INVENTORY_ITEMS,"task_failed");
+  bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_GET_INVENTORY_ITEMS,"task_failed")
+  ;
   plVar1 = local_68;
   if (local_68 != (longlong *)0x0) {
     local_68 = (longlong *)0x0;
     (**(code **)(*plVar1 + 0x10))();
   }
-  plVar1 = *(longlong **)param_2;
+  plVar1 = *(longlong **)xb3Context;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_2 = 0;
+    *(undefined8 *)xb3Context = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
   return bVar3;
@@ -300,11 +303,11 @@ InGameStore_CoGetInventoryItems
 
 ulong64 __cdecl
 Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,std::vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,std::vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_*>
-          (ulong64 *param_1,
+          (ulong64 *handle,
           _func___cdecl_bool_int_XboxLiveContext_vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_ptr
-          *param_2,int param_3,XboxLiveContext param_4,
+          *function,int <args_0>,XboxLiveContext <args_1>,
           vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
-          *param_5)
+          *<args_2>)
 
 {
   longlong *plVar1;
@@ -330,9 +333,9 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
   
   local_c0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_108;
-  local_d8 = param_5;
-  local_d0 = *(longlong **)param_4;
-  local_b8 = param_4;
+  local_d8 = <args_2>;
+  local_d0 = *(longlong **)<args_1>;
+  local_b8 = <args_1>;
   if (local_d0 != (longlong *)0x0) {
     (**(code **)(*local_d0 + 8))();
   }
@@ -342,14 +345,14 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
   local_30 = &local_68;
   local_e8 = &local_b0;
   local_b0._56_8_ = 0;
-  local_c8 = param_3;
-  local_60 = param_2;
+  local_c8 = <args_0>;
+  local_60 = function;
   ppvStack_58 = ppvStack_e0;
   local_b0._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64>::
                  vftable[0])(&local_68,&local_b0);
-  uVar2 = Co_RunInternal(param_1,0x8000,&local_b0);
+  uVar2 = Co_RunInternal(handle,0x8000,&local_b0);
   if (local_30 != (undefined ***)0x0) {
     (*(code *)(*local_30)[4])
               (local_30,CONCAT71((int7)((ulonglong)*local_30 >> 8),local_30 != &local_68));
@@ -360,9 +363,9 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
     local_d0 = (longlong *)0x0;
     (**(code **)(*plVar1 + 0x10))();
   }
-  plVar1 = *(longlong **)param_4;
+  plVar1 = *(longlong **)<args_1>;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_4 = 0;
+    *(undefined8 *)<args_1> = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
   return uVar2;
@@ -377,9 +380,10 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
 
 ulong64 __cdecl
 Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-          (ulong64 *param_1,
-          _func___cdecl_bool_int_XboxLiveContext_MediaItemType_InventoryItemsResult_ptr *param_2,
-          int param_3,XboxLiveContext param_4,MediaItemType param_5,InventoryItemsResult *param_6)
+          (ulong64 *handle,
+          _func___cdecl_bool_int_XboxLiveContext_MediaItemType_InventoryItemsResult_ptr *function,
+          int <args_0>,XboxLiveContext <args_1>,MediaItemType <args_2>,
+          InventoryItemsResult *<args_3>)
 
 {
   longlong *plVar1;
@@ -402,10 +406,10 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
   
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_108;
-  local_d8 = param_6;
-  local_d0 = param_5;
-  local_c8 = *(longlong **)param_4;
-  local_b0 = param_4;
+  local_d8 = <args_3>;
+  local_d0 = <args_2>;
+  local_c8 = *(longlong **)<args_1>;
+  local_b0 = <args_1>;
   if (local_c8 != (longlong *)0x0) {
     (**(code **)(*local_c8 + 8))();
   }
@@ -415,14 +419,14 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
   local_30 = &local_68;
   local_e8 = &local_a8;
   local_a8._56_8_ = 0;
-  local_c0 = param_3;
-  local_60 = param_2;
+  local_c0 = <args_0>;
+  local_60 = function;
   ppIStack_58 = ppIStack_e0;
   local_a8._56_8_ =
        (*(code *)std::
                  _Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64>::
                  vftable[0])(&local_68,&local_a8);
-  uVar2 = Co_RunInternal(param_1,0x8000,&local_a8);
+  uVar2 = Co_RunInternal(handle,0x8000,&local_a8);
   if (local_30 != (undefined ***)0x0) {
     (*(code *)(*local_30)[4])
               (local_30,CONCAT71((int7)((ulonglong)*local_30 >> 8),local_30 != &local_68));
@@ -433,9 +437,9 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
     local_c8 = (longlong *)0x0;
     (**(code **)(*plVar1 + 0x10))();
   }
-  plVar1 = *(longlong **)param_4;
+  plVar1 = *(longlong **)<args_1>;
   if (plVar1 != (longlong *)0x0) {
-    *(undefined8 *)param_4 = 0;
+    *(undefined8 *)<args_1> = 0;
     (**(code **)(*plVar1 + 0x10))();
   }
   return uVar2;
@@ -444,7 +448,7 @@ Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveConte
 
 // 143842FB0  UNUSED_VAR<InGameStoreProduct_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<InGameStoreProduct_const_*>(InGameStoreProduct **param_1)
+void __cdecl UNUSED_VAR<InGameStoreProduct_const_*>(InGameStoreProduct **__formal)
 
 {
   return;
@@ -453,7 +457,7 @@ void __cdecl UNUSED_VAR<InGameStoreProduct_const_*>(InGameStoreProduct **param_1
 
 // 143842FC0  UNUSED_VAR<enum_InGameStorePurchaseType>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_InGameStorePurchaseType>(InGameStorePurchaseType *param_1)
+void __cdecl UNUSED_VAR<enum_InGameStorePurchaseType>(InGameStorePurchaseType *__formal)
 
 {
   return;
@@ -462,7 +466,7 @@ void __cdecl UNUSED_VAR<enum_InGameStorePurchaseType>(InGameStorePurchaseType *p
 
 // 143842FD0  UNUSED_VAR<enum_InGameStoreStoreIconPosition>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_InGameStoreStoreIconPosition>(InGameStoreStoreIconPosition *param_1)
+void __cdecl UNUSED_VAR<enum_InGameStoreStoreIconPosition>(InGameStoreStoreIconPosition *__formal)
 
 {
   return;
@@ -471,7 +475,7 @@ void __cdecl UNUSED_VAR<enum_InGameStoreStoreIconPosition>(InGameStoreStoreIconP
 
 // 143842B60  Co_AwaitAll<unsigned___int64,unsigned___int64>  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/coroutine.h:84)
 
-bool __cdecl Co_AwaitAll<unsigned___int64,unsigned___int64>(ulong64 param_1,ulong64 param_2)
+bool __cdecl Co_AwaitAll<unsigned___int64,unsigned___int64>(ulong64 <args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
@@ -479,8 +483,8 @@ bool __cdecl Co_AwaitAll<unsigned___int64,unsigned___int64>(ulong64 param_1,ulon
   longlong lVar3;
   ulong64 local_18 [2];
   
-  local_18[0] = Co_Await(param_1);
-  local_18[1] = Co_Await(param_2);
+  local_18[0] = Co_Await(<args_0>);
+  local_18[1] = Co_Await(<args_1>);
   puVar2 = local_18;
   bVar1 = true;
   lVar3 = 2;
@@ -505,7 +509,7 @@ bool __cdecl Co_AwaitAll<unsigned___int64,unsigned___int64>(ulong64 param_1,ulon
 
 bool __cdecl
 Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64,unsigned___int64>
-          (ulong64 param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4)
+          (ulong64 <args_0>,ulong64 <args_1>,ulong64 <args_2>,ulong64 <args_3>)
 
 {
   bool bVar1;
@@ -516,10 +520,10 @@ Co_AwaitAll<unsigned___int64,unsigned___int64,unsigned___int64,unsigned___int64>
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  local_48[0] = Co_Await(param_1);
-  local_48[1] = Co_Await(param_2);
-  local_48[2] = Co_Await(param_3);
-  local_48[3] = Co_Await(param_4);
+  local_48[0] = Co_Await(<args_0>);
+  local_48[1] = Co_Await(<args_1>);
+  local_48[2] = Co_Await(<args_2>);
+  local_48[3] = Co_Await(<args_3>);
   puVar2 = local_48;
   bVar1 = true;
   lVar3 = 4;
@@ -564,28 +568,28 @@ undefined * `InGameStore_CoGetInventoryItems'::__l1::catch_59(undefined8 param_1
 
 bool __cdecl
 InGameStore_CoGetCatalogItemDetails
-          (int param_1,XboxLiveContext param_2,
+          (int controllerIndex,XboxLiveContext xb3Context,
           vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
-          *param_3)
+          *catalogItemDetailsList)
 
 {
   longlong *plVar1;
-  IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *pIVar2;
-  IVectorView<winrt::hstring> IVar3;
-  input_scope *piVar4;
+  IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *_Whereptr;
+  IVectorView<winrt::hstring> IVar2;
+  input_scope *piVar3;
   vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
-  *pvVar5;
-  bool bVar6;
-  int iVar7;
-  int iVar8;
-  ulonglong uVar9;
+  *pvVar4;
+  bool bVar5;
+  int result;
+  int iVar6;
+  ulonglong uVar7;
+  XboxLiveContext XVar8;
+  ulong64 uVar9;
   XboxLiveContext XVar10;
-  ulong64 uVar11;
+  XboxLiveContext XVar11;
   XboxLiveContext XVar12;
+  XboxLiveContext _Whereptr_00;
   XboxLiveContext XVar13;
-  XboxLiveContext XVar14;
-  XboxLiveContext XVar15;
-  XboxLiveContext XVar16;
   undefined1 auStackY_168 [32];
   XboxLiveContext local_130;
   vector_view<winrt::hstring> local_128;
@@ -608,18 +612,19 @@ InGameStore_CoGetCatalogItemDetails
   
   local_b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  XVar13 = (XboxLiveContext)0x0;
-  local_128._16_4_ = param_1;
-  local_108 = param_2;
-  local_100 = param_1;
-  local_f8 = param_3;
-  local_c0 = param_2;
-  local_b8 = InGameStore_GetCatalog(param_1);
+  XVar11 = (XboxLiveContext)0x0;
+  local_128._16_4_ = controllerIndex;
+  local_108 = xb3Context;
+  local_100 = controllerIndex;
+  local_f8 = catalogItemDetailsList;
+  local_c0 = xb3Context;
+  local_b8 = InGameStore_GetCatalog(controllerIndex);
   if (local_b8 == (InGameStoreCatalog *)0x0) {
-    bVar6 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,"no_catalog");
-    plVar1 = *(longlong **)param_2;
+    bVar5 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,
+                              "no_catalog");
+    plVar1 = *(longlong **)xb3Context;
     if (plVar1 != (longlong *)0x0) {
-      *(undefined8 *)param_2 = 0;
+      *(undefined8 *)xb3Context = 0;
       (**(code **)(*plVar1 + 0x10))();
     }
   }
@@ -628,14 +633,14 @@ InGameStore_CoGetCatalogItemDetails
     local_e0 = (XboxLiveContext)0x0;
     XStack_e8 = (XboxLiveContext)0x0;
     local_f0 = (undefined1  [8])0x0;
-    XVar14 = XVar13;
-    XVar12 = (XboxLiveContext)local_f0;
-    XVar15 = XStack_e8;
-    XVar16 = XVar13;
+    XVar12 = XVar11;
+    XVar10 = (XboxLiveContext)local_f0;
+    _Whereptr_00 = XStack_e8;
+    XVar13 = XVar11;
     while( true ) {
-      local_128._20_4_ = XVar14._0_4_;
-      iVar8 = local_b8->productCount;
-      if (iVar8 <= (int)local_128._20_4_) break;
+      local_128._20_4_ = XVar12._0_4_;
+      iVar6 = local_b8->productCount;
+      if (iVar6 <= (int)local_128._20_4_) break;
       if (local_b8->products[(int)local_128._20_4_].skuType ==
           INGAMESTORE_PRODUCT_SKU_TYPE_FIRST_PARTY) {
         local_98[0] = L'\0';
@@ -678,79 +683,80 @@ InGameStore_CoGetCatalogItemDetails
         MultiByteToWideChar(0xfde9,0,local_b8->products[(int)local_128._20_4_].skuId,-1,local_98,
                             0x25);
         if (local_98[0] != L'\0') {
-          if (XVar16 == XVar15) {
+          if (XVar13 == _Whereptr_00) {
             std::vector<winrt::hstring,std::allocator<winrt::hstring>_>::
             _Emplace_reallocate<wchar_t_(&)[37]>
                       ((vector<winrt::hstring,std::allocator<winrt::hstring>_> *)local_f0,
-                       (hstring *)XVar15,(wchar_t (*) [37])local_98);
-            XVar12 = (XboxLiveContext)local_f0;
-            XVar15 = XStack_e8;
-            XVar16 = local_e0;
+                       (hstring *)_Whereptr_00,(wchar_t (*) [37])local_98);
+            XVar10 = (XboxLiveContext)local_f0;
+            _Whereptr_00 = XStack_e8;
+            XVar13 = local_e0;
           }
           else {
-            uVar9 = 0xffffffffffffffff;
+            uVar7 = 0xffffffffffffffff;
             do {
-              uVar9 = uVar9 + 1;
-            } while (local_98[uVar9] != L'\0');
+              uVar7 = uVar7 + 1;
+            } while (local_98[uVar7] != L'\0');
             local_110 = (longlong *)0x0;
-            iVar7 = __Platform_WindowsCreateString(local_98,uVar9 & 0xffffffff,&local_110);
-            if (iVar7 != 0) {
+            result = __Platform_WindowsCreateString(local_98,uVar7 & 0xffffffff,&local_110);
+            if (result != 0) {
                     /* WARNING: Subroutine does not return */
-              winrt::impl::throw_hresult(iVar7);
+              winrt::impl::throw_hresult(result);
             }
-            *(longlong **)XVar15 = local_110;
-            XStack_e8 = (XboxLiveContext)((longlong)XVar15 + 8);
-            XVar15 = (XboxLiveContext)((longlong)XVar15 + 8);
+            *(longlong **)_Whereptr_00 = local_110;
+            XStack_e8 = (XboxLiveContext)((longlong)_Whereptr_00 + 8);
+            _Whereptr_00 = (XboxLiveContext)((longlong)_Whereptr_00 + 8);
           }
         }
       }
-      XVar14 = local_108;
-      if ((local_128._20_4_ == iVar8 + -1) || ((longlong)XVar15 - (longlong)XVar12 >> 3 == 10)) {
-        if ((ulonglong)((longlong)XVar15 - (longlong)XVar12) < 8) {
-          bVar6 = InGameStore_Error(local_128._16_4_,INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,
+      XVar12 = local_108;
+      if ((local_128._20_4_ == iVar6 + -1) || ((longlong)_Whereptr_00 - (longlong)XVar10 >> 3 == 10)
+         ) {
+        if ((ulonglong)((longlong)_Whereptr_00 - (longlong)XVar10) < 8) {
+          bVar5 = InGameStore_Error(local_128._16_4_,INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,
                                     "no_products");
-          XVar13 = XVar12;
-          if (XVar12 != (XboxLiveContext)0x0) {
-            for (; XVar13 != XVar15; XVar13 = (XboxLiveContext)((longlong)XVar13 + 8)) {
-              if (*(longlong *)XVar13 != 0) {
+          XVar11 = XVar10;
+          if (XVar10 != (XboxLiveContext)0x0) {
+            for (; XVar11 != _Whereptr_00; XVar11 = (XboxLiveContext)((longlong)XVar11 + 8)) {
+              if (*(longlong *)XVar11 != 0) {
                 __Platform_WindowsDeleteString();
-                *(longlong *)XVar13 = 0;
+                *(longlong *)XVar11 = 0;
               }
             }
-            uVar9 = ((longlong)XVar16 - (longlong)XVar12 >> 3) * 8;
-            XVar13 = XVar12;
-            if (0xfff < uVar9) {
-              uVar9 = uVar9 + 0x27;
-              XVar13 = *(XboxLiveContext *)((longlong)XVar12 + -8);
-              if (0x1f < ((longlong)XVar12 - (longlong)XVar13) - 8U) {
+            uVar7 = ((longlong)XVar13 - (longlong)XVar10 >> 3) * 8;
+            XVar11 = XVar10;
+            if (0xfff < uVar7) {
+              uVar7 = uVar7 + 0x27;
+              XVar11 = *(XboxLiveContext *)((longlong)XVar10 + -8);
+              if (0x1f < ((longlong)XVar10 - (longlong)XVar11) - 8U) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            operator_delete((void *)XVar13,uVar9);
+            operator_delete((void *)XVar11,uVar7);
           }
           plVar1 = *(longlong **)local_108;
           if (plVar1 == (longlong *)0x0) {
-            return bVar6;
+            return bVar5;
           }
           *(longlong *)local_108 = 0;
           (**(code **)(*plVar1 + 0x10))();
-          return bVar6;
+          return bVar5;
         }
         local_110 = (longlong *)0x0;
-        XVar10 = local_108;
+        XVar8 = local_108;
         if (local_108 == (XboxLiveContext)0xfffffffffffffff8) {
-          XVar10 = XVar13;
+          XVar8 = XVar11;
         }
-        iVar8 = (**(code **)(**(longlong **)XVar10 + 0xc0))(*(longlong **)XVar10,&local_110);
-        if (iVar8 != 0) {
+        iVar6 = (**(code **)(**(longlong **)XVar8 + 0xc0))(*(longlong **)XVar8,&local_110);
+        if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
-          winrt::impl::throw_hresult(iVar8);
+          winrt::impl::throw_hresult(iVar6);
         }
         local_130 = (XboxLiveContext)local_d8;
         local_d8 = (undefined1  [16])0x0;
         local_130 = (XboxLiveContext)operator_new(0x38);
-        local_d8._8_8_ = XVar13;
+        local_d8._8_8_ = XVar11;
         if (local_130 != (XboxLiveContext)0x0) {
           *(undefined1 *)local_130 = 0;
           *(undefined ***)((longlong)local_130 + 0x10) =
@@ -762,13 +768,13 @@ InGameStore_CoGetCatalogItemDetails
                produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
                ::vftable;
           *(undefined4 *)((longlong)local_130 + 0x20) = 1;
-          *(XboxLiveContext *)((longlong)local_130 + 0x28) = XVar12;
-          *(XboxLiveContext *)((longlong)local_130 + 0x30) = XVar15;
+          *(XboxLiveContext *)((longlong)local_130 + 0x28) = XVar10;
+          *(XboxLiveContext *)((longlong)local_130 + 0x30) = _Whereptr_00;
           local_d8._8_8_ = local_130;
         }
         local_d8._0_8_ = local_d8._8_8_ + 0x10;
         if ((XboxLiveContext)local_d8._8_8_ == (XboxLiveContext)0x0) {
-          local_d8._0_8_ = XVar13;
+          local_d8._0_8_ = XVar11;
         }
         local_c8 = 1;
         winrt::Microsoft::Xbox::Services::Marketplace::
@@ -787,55 +793,55 @@ InGameStore_CoGetCatalogItemDetails
         }
         else {
           local_130 = (XboxLiveContext)0x0;
-          iVar8 = (*(code *)**(undefined8 **)local_128.m_pair.first)
+          iVar6 = (*(code *)**(undefined8 **)local_128.m_pair.first)
                             (local_128.m_pair.first,&_GUID_00000036_0000_0000_c000_000000000046,
                              &local_130);
-          if (iVar8 != 0) {
+          if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
-            winrt::impl::throw_hresult(iVar8);
+            winrt::impl::throw_hresult(iVar6);
           }
         }
-        uVar11 = Co_Self();
-        bVar6 = InGameStore_StartAsyncTask
-                          (local_128._16_4_,uVar11,INGAMESTORE_TASK_GET_CATALOG_ITEM_DETAILS,
+        uVar9 = Co_Self();
+        bVar5 = InGameStore_StartAsyncTask
+                          (local_128._16_4_,uVar9,INGAMESTORE_TASK_GET_CATALOG_ITEM_DETAILS,
                            (IAsyncInfo)&local_130);
-        if (!bVar6) {
-          bVar6 = InGameStore_Error(local_128._16_4_,INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,
+        if (!bVar5) {
+          bVar5 = InGameStore_Error(local_128._16_4_,INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,
                                     "task_failed");
-          IVar3 = local_128.m_pair.first;
+          IVar2 = local_128.m_pair.first;
           if (local_128.m_pair.first != (IVectorView<winrt::hstring>)0x0) {
             local_128.m_pair.first = (IVectorView<winrt::hstring>)0x0;
-            (**(code **)(*(longlong *)IVar3 + 0x10))();
+            (**(code **)(*(longlong *)IVar2 + 0x10))();
           }
-          XVar13 = XVar12;
-          if (XVar12 != (XboxLiveContext)0x0) {
-            for (; XVar13 != XVar15; XVar13 = (XboxLiveContext)((longlong)XVar13 + 8)) {
-              if (*(longlong *)XVar13 != 0) {
+          XVar11 = XVar10;
+          if (XVar10 != (XboxLiveContext)0x0) {
+            for (; XVar11 != _Whereptr_00; XVar11 = (XboxLiveContext)((longlong)XVar11 + 8)) {
+              if (*(longlong *)XVar11 != 0) {
                 __Platform_WindowsDeleteString();
-                *(longlong *)XVar13 = 0;
+                *(longlong *)XVar11 = 0;
               }
             }
-            uVar9 = ((longlong)XVar16 - (longlong)XVar12 >> 3) * 8;
-            XVar13 = XVar12;
-            if (0xfff < uVar9) {
-              uVar9 = uVar9 + 0x27;
-              XVar13 = *(XboxLiveContext *)((longlong)XVar12 + -8);
-              if (0x1f < ((longlong)XVar12 - (longlong)XVar13) - 8U) {
+            uVar7 = ((longlong)XVar13 - (longlong)XVar10 >> 3) * 8;
+            XVar11 = XVar10;
+            if (0xfff < uVar7) {
+              uVar7 = uVar7 + 0x27;
+              XVar11 = *(XboxLiveContext *)((longlong)XVar10 + -8);
+              if (0x1f < ((longlong)XVar10 - (longlong)XVar11) - 8U) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            operator_delete((void *)XVar13,uVar9);
+            operator_delete((void *)XVar11,uVar7);
           }
-          plVar1 = *(longlong **)XVar14;
+          plVar1 = *(longlong **)XVar12;
           if (plVar1 == (longlong *)0x0) {
-            return bVar6;
+            return bVar5;
           }
-          *(longlong *)XVar14 = 0;
+          *(longlong *)XVar12 = 0;
           (**(code **)(*plVar1 + 0x10))();
-          return bVar6;
+          return bVar5;
         }
-        uVar11 = Co_Yield(1);
+        uVar9 = Co_Yield(1);
         local_128.m_pair.second =
              (input_scope *)((ulonglong)local_128.m_pair.second & 0xffffffff00000000);
         if (local_128.m_pair.first == (IVectorView<winrt::hstring>)0x0) {
@@ -843,152 +849,152 @@ InGameStore_CoGetCatalogItemDetails
         }
         else {
           local_130 = (XboxLiveContext)0x0;
-          iVar8 = (*(code *)**(undefined8 **)local_128.m_pair.first)
+          iVar6 = (*(code *)**(undefined8 **)local_128.m_pair.first)
                             (local_128.m_pair.first,&_GUID_00000036_0000_0000_c000_000000000046,
                              &local_130);
-          if (iVar8 != 0) {
+          if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
-            winrt::impl::throw_hresult(iVar8);
+            winrt::impl::throw_hresult(iVar6);
           }
         }
-        iVar8 = (**(code **)(*(longlong *)local_130 + 0x40))(local_130,&local_128.m_pair.second);
-        XVar14 = local_130;
-        if (iVar8 != 0) {
+        iVar6 = (**(code **)(*(longlong *)local_130 + 0x40))(local_130,&local_128.m_pair.second);
+        XVar12 = local_130;
+        if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
-          winrt::impl::throw_hresult(iVar8);
+          winrt::impl::throw_hresult(iVar6);
         }
         if (local_130 != (XboxLiveContext)0x0) {
           local_130 = (XboxLiveContext)0x0;
-          (**(code **)(*(longlong *)XVar14 + 0x10))();
+          (**(code **)(*(longlong *)XVar12 + 0x10))();
         }
         if ((int)local_128.m_pair.second != -0x7c8afff9) {
-          if (uVar11 == 0) {
+          if (uVar9 == 0) {
             winrt::Windows::Foundation::
             impl_IAsyncInfo<winrt::Windows::Foundation::IAsyncOperation<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
             ::ErrorCode((impl_IAsyncInfo<winrt::Windows::Foundation::IAsyncOperation<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
                          *)&local_128);
-            bVar6 = InGameStore_Error(local_128._16_4_,
+            bVar5 = InGameStore_Error(local_128._16_4_,
                                       INGAMESTORE_ERROR_XB3_GET_CATALOG_ITEM_DETAILS,
                                       "task_failed 0x%08x");
-            IVar3 = local_128.m_pair.first;
+            IVar2 = local_128.m_pair.first;
             if (local_128.m_pair.first != (IVectorView<winrt::hstring>)0x0) {
               local_128.m_pair.first = (IVectorView<winrt::hstring>)0x0;
-              (**(code **)(*(longlong *)IVar3 + 0x10))();
+              (**(code **)(*(longlong *)IVar2 + 0x10))();
             }
-            XVar13 = XVar12;
-            if (XVar12 != (XboxLiveContext)0x0) {
-              for (; XVar13 != XVar15; XVar13 = (XboxLiveContext)((longlong)XVar13 + 8)) {
-                if (*(longlong *)XVar13 != 0) {
+            XVar11 = XVar10;
+            if (XVar10 != (XboxLiveContext)0x0) {
+              for (; XVar11 != _Whereptr_00; XVar11 = (XboxLiveContext)((longlong)XVar11 + 8)) {
+                if (*(longlong *)XVar11 != 0) {
                   __Platform_WindowsDeleteString();
-                  *(longlong *)XVar13 = 0;
+                  *(longlong *)XVar11 = 0;
                 }
               }
-              uVar9 = ((longlong)XVar16 - (longlong)XVar12 >> 3) * 8;
-              XVar13 = XVar12;
-              if (0xfff < uVar9) {
-                uVar9 = uVar9 + 0x27;
-                XVar13 = *(XboxLiveContext *)((longlong)XVar12 + -8);
-                if (0x1f < ((longlong)XVar12 - (longlong)XVar13) - 8U) {
+              uVar7 = ((longlong)XVar13 - (longlong)XVar10 >> 3) * 8;
+              XVar11 = XVar10;
+              if (0xfff < uVar7) {
+                uVar7 = uVar7 + 0x27;
+                XVar11 = *(XboxLiveContext *)((longlong)XVar10 + -8);
+                if (0x1f < ((longlong)XVar10 - (longlong)XVar11) - 8U) {
                     /* WARNING: Subroutine does not return */
                   _invalid_parameter_noinfo_noreturn();
                 }
               }
-              operator_delete((void *)XVar13,uVar9);
+              operator_delete((void *)XVar11,uVar7);
             }
             plVar1 = *(longlong **)local_108;
             if (plVar1 == (longlong *)0x0) {
-              return bVar6;
+              return bVar5;
             }
             *(longlong *)local_108 = 0;
             (**(code **)(*plVar1 + 0x10))();
-            return bVar6;
+            return bVar5;
           }
           local_128.m_pair.second = (input_scope *)0x0;
-          iVar8 = (**(code **)(*(longlong *)local_128.m_pair.first + 0x40))
+          iVar6 = (**(code **)(*(longlong *)local_128.m_pair.first + 0x40))
                             (local_128.m_pair.first,&local_128.m_pair.second);
-          pvVar5 = local_f8;
-          if (iVar8 != 0) {
+          pvVar4 = local_f8;
+          if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
-            winrt::impl::throw_hresult(iVar8);
+            winrt::impl::throw_hresult(iVar6);
           }
-          pIVar2 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
-                     **)&local_f8->field_0x8;
+          _Whereptr = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
+                        **)&local_f8->field_0x8;
           if (*(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)
-               &local_f8->field_0x10 == pIVar2) {
+               &local_f8->field_0x10 == _Whereptr) {
             std::
             vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
             ::
             _Emplace_reallocate<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_const_&>
-                      (local_f8,pIVar2,
+                      (local_f8,_Whereptr,
                        (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
                         *)&local_128.m_pair.second);
           }
           else {
-            *pIVar2 = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
-                       )local_128.m_pair.second;
+            *_Whereptr = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
+                          )local_128.m_pair.second;
             if ((IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
                 local_128.m_pair.second !=
                 (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)0x0)
             {
               (**(code **)(*(longlong *)local_128.m_pair.second + 8))();
             }
-            *(longlong *)&pvVar5->field_0x8 = *(longlong *)&pvVar5->field_0x8 + 8;
+            *(longlong *)&pvVar4->field_0x8 = *(longlong *)&pvVar4->field_0x8 + 8;
           }
-          piVar4 = local_128.m_pair.second;
+          piVar3 = local_128.m_pair.second;
           if ((IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
               local_128.m_pair.second !=
               (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)0x0) {
             local_128.m_pair.second = (input_scope *)0x0;
-            (**(code **)(*(longlong *)piVar4 + 0x10))();
+            (**(code **)(*(longlong *)piVar3 + 0x10))();
           }
         }
-        IVar3 = local_128.m_pair.first;
-        for (XVar14 = XVar12; local_128.m_pair.first = IVar3, XVar14 != XVar15;
-            XVar14 = (XboxLiveContext)((longlong)XVar14 + 8)) {
-          if (*(longlong *)XVar14 != 0) {
+        IVar2 = local_128.m_pair.first;
+        for (XVar12 = XVar10; local_128.m_pair.first = IVar2, XVar12 != _Whereptr_00;
+            XVar12 = (XboxLiveContext)((longlong)XVar12 + 8)) {
+          if (*(longlong *)XVar12 != 0) {
             __Platform_WindowsDeleteString();
-            *(longlong *)XVar14 = 0;
+            *(longlong *)XVar12 = 0;
           }
-          IVar3 = local_128.m_pair.first;
+          IVar2 = local_128.m_pair.first;
         }
-        XStack_e8 = XVar12;
-        XVar15 = XVar12;
-        if (IVar3 != (IVectorView<winrt::hstring>)0x0) {
+        XStack_e8 = XVar10;
+        _Whereptr_00 = XVar10;
+        if (IVar2 != (IVectorView<winrt::hstring>)0x0) {
           local_128.m_pair.first = (IVectorView<winrt::hstring>)0x0;
-          (**(code **)(*(longlong *)IVar3 + 0x10))();
+          (**(code **)(*(longlong *)IVar2 + 0x10))();
         }
       }
-      XVar14._0_4_ = local_128._20_4_ + 1;
-      XVar14._4_4_ = 0;
+      XVar12._0_4_ = local_128._20_4_ + 1;
+      XVar12._4_4_ = 0;
     }
-    XVar13 = XVar12;
-    if (XVar12 != (XboxLiveContext)0x0) {
-      for (; XVar13 != XVar15; XVar13 = (XboxLiveContext)((longlong)XVar13 + 8)) {
-        if (*(longlong *)XVar13 != 0) {
+    XVar11 = XVar10;
+    if (XVar10 != (XboxLiveContext)0x0) {
+      for (; XVar11 != _Whereptr_00; XVar11 = (XboxLiveContext)((longlong)XVar11 + 8)) {
+        if (*(longlong *)XVar11 != 0) {
           __Platform_WindowsDeleteString();
-          *(longlong *)XVar13 = 0;
+          *(longlong *)XVar11 = 0;
         }
       }
-      uVar9 = ((longlong)XVar16 - (longlong)XVar12 >> 3) * 8;
-      XVar13 = XVar12;
-      if (0xfff < uVar9) {
-        uVar9 = uVar9 + 0x27;
-        XVar13 = *(XboxLiveContext *)((longlong)XVar12 + -8);
-        if (0x1f < ((longlong)XVar12 - (longlong)XVar13) - 8U) {
+      uVar7 = ((longlong)XVar13 - (longlong)XVar10 >> 3) * 8;
+      XVar11 = XVar10;
+      if (0xfff < uVar7) {
+        uVar7 = uVar7 + 0x27;
+        XVar11 = *(XboxLiveContext *)((longlong)XVar10 + -8);
+        if (0x1f < ((longlong)XVar10 - (longlong)XVar11) - 8U) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      operator_delete((void *)XVar13,uVar9);
+      operator_delete((void *)XVar11,uVar7);
     }
     plVar1 = *(longlong **)local_108;
     if (plVar1 != (longlong *)0x0) {
       *(longlong *)local_108 = 0;
       (**(code **)(*plVar1 + 0x10))();
     }
-    bVar6 = true;
+    bVar5 = true;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -1020,8 +1026,9 @@ undefined *
 
 void __cdecl
 InGameStore_ProcessCatalogItemDetails
-          (int param_1,
-          IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> param_2)
+          (int controllerIndex,
+          IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
+          catalogItemDetails)
 
 {
   char *pcVar1;
@@ -1030,16 +1037,16 @@ InGameStore_ProcessCatalogItemDetails
   uint uVar4;
   IUnknown IVar5;
   bool bVar6;
+  int result;
   int iVar7;
-  int iVar8;
-  InGameStoreCatalog *pIVar9;
-  LPCWSTR pWVar10;
-  IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability> IVar11;
-  char *pcVar12;
-  uint uVar13;
-  longlong lVar14;
+  InGameStoreCatalog *pIVar8;
+  LPCWSTR pWVar9;
+  IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability> IVar10;
+  char *pcVar11;
+  uint uVar12;
+  longlong lVar13;
   char *lpMultiByteStr;
-  uint uVar15;
+  uint uVar14;
   undefined1 auStackY_118 [32];
   uint local_d8 [2];
   longlong *local_d0;
@@ -1060,16 +1067,16 @@ InGameStore_ProcessCatalogItemDetails
   
   local_78 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar13 = 0;
+  uVar12 = 0;
   local_d8[0] = 0;
-  local_80 = param_2;
-  local_70 = param_2;
-  pIVar9 = InGameStore_GetCatalog(param_1);
-  local_90 = pIVar9;
-  if (pIVar9 == (InGameStoreCatalog *)0x0) {
-    plVar3 = *(longlong **)param_2;
+  local_80 = catalogItemDetails;
+  local_70 = catalogItemDetails;
+  pIVar8 = InGameStore_GetCatalog(controllerIndex);
+  local_90 = pIVar8;
+  if (pIVar8 == (InGameStoreCatalog *)0x0) {
+    plVar3 = *(longlong **)catalogItemDetails;
     if (plVar3 != (longlong *)0x0) {
-      *(undefined8 *)param_2 = 0;
+      *(undefined8 *)catalogItemDetails = 0;
       (**(code **)(*plVar3 + 0x10))();
     }
   }
@@ -1083,39 +1090,40 @@ InGameStore_ProcessCatalogItemDetails
         local_b8.m_ptr = (IUnknown *)0x0;
         (**(code **)((longlong)*IVar5.m_ptr + 0x10))();
       }
-      plVar3 = *(longlong **)param_2;
+      plVar3 = *(longlong **)catalogItemDetails;
       if (plVar3 != (longlong *)0x0) {
-        *(undefined8 *)param_2 = 0;
+        *(undefined8 *)catalogItemDetails = 0;
         (**(code **)(*plVar3 + 0x10))();
       }
     }
     else {
       local_c0[0] = 0;
-      if (0 < pIVar9->productCount) {
-        lpMultiByteStr = pIVar9->products[0].signedOffer;
-        pIVar9 = local_90;
+      if (0 < pIVar8->productCount) {
+        lpMultiByteStr = pIVar8->products[0].signedOffer;
+        pIVar8 = local_90;
         do {
-          iVar8 = local_c0[0];
-          uVar15 = 0;
+          iVar7 = local_c0[0];
+          uVar14 = 0;
           if (*(InGameStoreProductSkuType *)(lpMultiByteStr + -0x10) ==
               INGAMESTORE_PRODUCT_SKU_TYPE_FIRST_PARTY) {
             local_d8[0] = 0;
-            iVar7 = (**(code **)(**(longlong **)param_2 + 0x38))(*(longlong **)param_2,local_d8);
+            result = (**(code **)(**(longlong **)catalogItemDetails + 0x38))
+                               (*(longlong **)catalogItemDetails,local_d8);
             uVar4 = local_d8[0];
-            if (iVar7 != 0) {
+            if (result != 0) {
                     /* WARNING: Subroutine does not return */
-              winrt::impl::throw_hresult(iVar7);
+              winrt::impl::throw_hresult(result);
             }
-            pIVar9 = local_90;
+            pIVar8 = local_90;
             if (local_d8[0] != 0) {
               do {
                 local_c8 = (longlong *)0x0;
-                local_d8[0] = uVar13 | 4;
-                iVar8 = (**(code **)(**(longlong **)param_2 + 0x30))
-                                  (*(longlong **)param_2,uVar15,&local_c8);
-                if (iVar8 != 0) {
+                local_d8[0] = uVar12 | 4;
+                iVar7 = (**(code **)(**(longlong **)catalogItemDetails + 0x30))
+                                  (*(longlong **)catalogItemDetails,uVar14,&local_c8);
+                if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                  winrt::impl::throw_hresult(iVar8);
+                  winrt::impl::throw_hresult(iVar7);
                 }
                 local_68[0] = '\0';
                 local_68[1] = '\0';
@@ -1155,46 +1163,46 @@ InGameStore_ProcessCatalogItemDetails
                 local_68[0x23] = '\0';
                 local_68[0x24] = 0;
                 local_d0 = (longlong *)0x0;
-                local_d8[0] = uVar13 | 10;
-                iVar8 = (**(code **)(*local_c8 + 0x68))(local_c8,&local_d0);
-                if (iVar8 != 0) {
+                local_d8[0] = uVar12 | 10;
+                iVar7 = (**(code **)(*local_c8 + 0x68))(local_c8,&local_d0);
+                if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                  winrt::impl::throw_hresult(iVar8);
+                  winrt::impl::throw_hresult(iVar7);
                 }
-                pWVar10 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(local_d0,0);
-                WideCharToMultiByte(0xfde9,0,pWVar10,-1,local_68,0x25,(LPCSTR)0x0,(LPBOOL)0x0);
-                uVar13 = uVar13 | 2;
+                pWVar9 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(local_d0,0);
+                WideCharToMultiByte(0xfde9,0,pWVar9,-1,local_68,0x25,(LPCSTR)0x0,(LPBOOL)0x0);
+                uVar12 = uVar12 | 2;
                 if (local_d0 != (longlong *)0x0) {
                   __Platform_WindowsDeleteString();
                   local_d0 = (longlong *)0x0;
                 }
-                pcVar12 = local_68;
+                pcVar11 = local_68;
                 if (*(char **)(lpMultiByteStr + -8) == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5
                                      ,ASSERT_TYPE_SANITY,"( s0 )","%s");
                 }
-                lVar14 = 0x7fffffff;
+                lVar13 = 0x7fffffff;
                 do {
-                  pcVar1 = pcVar12 + ((longlong)*(char **)(lpMultiByteStr + -8) - (longlong)local_68
+                  pcVar1 = pcVar11 + ((longlong)*(char **)(lpMultiByteStr + -8) - (longlong)local_68
                                      );
-                  cVar2 = *pcVar12;
-                  pcVar12 = pcVar12 + 1;
-                  if (lVar14 == 0) break;
+                  cVar2 = *pcVar11;
+                  pcVar11 = pcVar11 + 1;
+                  if (lVar13 == 0) break;
                   if (*pcVar1 != cVar2) goto LAB_143848c9b;
-                  lVar14 = lVar14 + -1;
+                  lVar13 = lVar13 + -1;
                 } while (*pcVar1 != '\0');
-                IVar11 = winrt::Microsoft::Xbox::Services::Marketplace::
+                IVar10 = winrt::Microsoft::Xbox::Services::Marketplace::
                          impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
                          ::Availabilities((impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
                                            *)local_c0);
                 local_d8[0] = 3;
-                uVar13 = 3;
+                uVar12 = 3;
                 local_d0 = (longlong *)((ulonglong)local_d0 & 0xffffffff00000000);
-                iVar8 = (**(code **)(**(longlong **)IVar11 + 0x38))(*(longlong **)IVar11,&local_d0);
-                if (iVar8 != 0) {
+                iVar7 = (**(code **)(**(longlong **)IVar10 + 0x38))(*(longlong **)IVar10,&local_d0);
+                if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                  winrt::impl::throw_hresult(iVar8);
+                  winrt::impl::throw_hresult(iVar7);
                 }
                 if ((int)local_d0 == 0) {
 LAB_143848c9b:
@@ -1204,43 +1212,43 @@ LAB_143848c9b:
                   bVar6 = true;
                 }
                 IVar5.m_ptr = local_88.m_ptr;
-                if (((uVar13 & 1) != 0) &&
-                   (uVar13 = uVar13 & 0xfffffffe, local_88.m_ptr != (IUnknown *)0x0)) {
+                if (((uVar12 & 1) != 0) &&
+                   (uVar12 = uVar12 & 0xfffffffe, local_88.m_ptr != (IUnknown *)0x0)) {
                   local_88.m_ptr = (IUnknown *)0x0;
                   (**(code **)((longlong)*IVar5.m_ptr + 0x10))();
                 }
                 plVar3 = local_c8;
                 if (bVar6) {
                   local_d0 = (longlong *)0x0;
-                  local_d8[0] = uVar13 | 0x20;
-                  iVar8 = (**(code **)(*local_c8 + 0x90))(local_c8,&local_d0);
-                  if (iVar8 != 0) {
+                  local_d8[0] = uVar12 | 0x20;
+                  iVar7 = (**(code **)(*local_c8 + 0x90))(local_c8,&local_d0);
+                  if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                    winrt::impl::throw_hresult(iVar8);
+                    winrt::impl::throw_hresult(iVar7);
                   }
                   local_a8 = (longlong *)0x0;
-                  local_d8[0] = uVar13 | 0x60;
-                  iVar8 = (**(code **)(*local_d0 + 0x30))(local_d0,0,&local_a8);
-                  if (iVar8 != 0) {
+                  local_d8[0] = uVar12 | 0x60;
+                  iVar7 = (**(code **)(*local_d0 + 0x30))(local_d0,0,&local_a8);
+                  if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                    winrt::impl::throw_hresult(iVar8);
+                    winrt::impl::throw_hresult(iVar7);
                   }
                   local_b0 = 0;
-                  local_d8[0] = uVar13 | 0xe0;
-                  iVar8 = (**(code **)(*local_a8 + 0x98))(local_a8,&local_b0);
-                  if (iVar8 != 0) {
+                  local_d8[0] = uVar12 | 0xe0;
+                  iVar7 = (**(code **)(*local_a8 + 0x98))(local_a8,&local_b0);
+                  if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                    winrt::impl::throw_hresult(iVar8);
+                    winrt::impl::throw_hresult(iVar7);
                   }
-                  pWVar10 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(local_b0,0);
-                  WideCharToMultiByte(0xfde9,0,pWVar10,-1,lpMultiByteStr,0x1000,(LPCSTR)0x0,
+                  pWVar9 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(local_b0,0);
+                  WideCharToMultiByte(0xfde9,0,pWVar9,-1,lpMultiByteStr,0x1000,(LPCSTR)0x0,
                                       (LPBOOL)0x0);
                   if (local_b0 != 0) {
                     __Platform_WindowsDeleteString();
                     local_b0 = 0;
                   }
                   plVar3 = local_a8;
-                  local_d8[0] = uVar13 | 0x20;
+                  local_d8[0] = uVar12 | 0x20;
                   if (local_a8 != (longlong *)0x0) {
                     local_a8 = (longlong *)0x0;
                     (**(code **)(*plVar3 + 0x10))();
@@ -1251,35 +1259,35 @@ LAB_143848c9b:
                     (**(code **)(*plVar3 + 0x10))();
                   }
                   local_d0 = (longlong *)0x0;
-                  local_d8[0] = uVar13 | 0x100;
-                  iVar8 = (**(code **)(*local_c8 + 0x90))(local_c8,&local_d0);
-                  if (iVar8 != 0) {
+                  local_d8[0] = uVar12 | 0x100;
+                  iVar7 = (**(code **)(*local_c8 + 0x90))(local_c8,&local_d0);
+                  if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                    winrt::impl::throw_hresult(iVar8);
+                    winrt::impl::throw_hresult(iVar7);
                   }
                   local_98 = (longlong *)0x0;
-                  local_d8[0] = uVar13 | 0x300;
-                  iVar8 = (**(code **)(*local_d0 + 0x30))(local_d0,0,&local_98);
-                  if (iVar8 != 0) {
+                  local_d8[0] = uVar12 | 0x300;
+                  iVar7 = (**(code **)(*local_d0 + 0x30))(local_d0,0,&local_98);
+                  if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                    winrt::impl::throw_hresult(iVar8);
+                    winrt::impl::throw_hresult(iVar7);
                   }
                   local_a0 = 0;
-                  local_d8[0] = uVar13 | 0x700;
-                  iVar8 = (**(code **)(*local_98 + 0x58))(local_98,&local_a0);
-                  if (iVar8 != 0) {
+                  local_d8[0] = uVar12 | 0x700;
+                  iVar7 = (**(code **)(*local_98 + 0x58))(local_98,&local_a0);
+                  if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
-                    winrt::impl::throw_hresult(iVar8);
+                    winrt::impl::throw_hresult(iVar7);
                   }
-                  pWVar10 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(local_a0,0);
-                  WideCharToMultiByte(0xfde9,0,pWVar10,-1,lpMultiByteStr + -0x46,0x20,(LPCSTR)0x0,
+                  pWVar9 = (LPCWSTR)__Platform_WindowsGetStringRawBuffer(local_a0,0);
+                  WideCharToMultiByte(0xfde9,0,pWVar9,-1,lpMultiByteStr + -0x46,0x20,(LPCSTR)0x0,
                                       (LPBOOL)0x0);
                   if (local_a0 != 0) {
                     __Platform_WindowsDeleteString();
                     local_a0 = 0;
                   }
                   plVar3 = local_98;
-                  local_d8[0] = uVar13 | 0x100;
+                  local_d8[0] = uVar12 | 0x100;
                   if (local_98 != (longlong *)0x0) {
                     local_98 = (longlong *)0x0;
                     (**(code **)(*plVar3 + 0x10))();
@@ -1291,15 +1299,15 @@ LAB_143848c9b:
                   }
                   plVar3 = local_c8;
                   lpMultiByteStr[-0x4f] = false;
-                  pIVar9 = local_90;
-                  param_2 = local_80;
-                  iVar8 = local_c0[0];
+                  pIVar8 = local_90;
+                  catalogItemDetails = local_80;
+                  iVar7 = local_c0[0];
                   if (local_c8 != (longlong *)0x0) {
                     local_c8 = (longlong *)0x0;
                     (**(code **)(*plVar3 + 0x10))();
-                    pIVar9 = local_90;
-                    param_2 = local_80;
-                    iVar8 = local_c0[0];
+                    pIVar8 = local_90;
+                    catalogItemDetails = local_80;
+                    iVar7 = local_c0[0];
                   }
                   break;
                 }
@@ -1307,27 +1315,27 @@ LAB_143848c9b:
                   local_c8 = (longlong *)0x0;
                   (**(code **)(*plVar3 + 0x10))();
                 }
-                uVar15 = uVar15 + 1;
-                pIVar9 = local_90;
-                param_2 = local_80;
-                iVar8 = local_c0[0];
-              } while (uVar15 != uVar4);
+                uVar14 = uVar14 + 1;
+                pIVar8 = local_90;
+                catalogItemDetails = local_80;
+                iVar7 = local_c0[0];
+              } while (uVar14 != uVar4);
             }
           }
           *(InGameStoreProductStatus *)(lpMultiByteStr + -0x4c) =
                INGAMESTORE_PRODUCT_STATUS_NOT_OWNED;
-          local_c0[0] = iVar8 + 1;
+          local_c0[0] = iVar7 + 1;
           lpMultiByteStr = lpMultiByteStr + 0x1078;
-        } while (local_c0[0] < pIVar9->productCount);
+        } while (local_c0[0] < pIVar8->productCount);
       }
       IVar5.m_ptr = local_b8.m_ptr;
       if (local_b8.m_ptr != (IUnknown *)0x0) {
         local_b8.m_ptr = (IUnknown *)0x0;
         (**(code **)((longlong)*IVar5.m_ptr + 0x10))();
       }
-      plVar3 = *(longlong **)param_2;
+      plVar3 = *(longlong **)catalogItemDetails;
       if (plVar3 != (longlong *)0x0) {
-        *(longlong *)param_2 = 0;
+        *(longlong *)catalogItemDetails = 0;
         (**(code **)(*plVar3 + 0x10))();
       }
     }
@@ -1341,7 +1349,8 @@ LAB_143848c9b:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InGameStore_ProcessInventoryItems(int param_1,InventoryItemsResult *param_2)
+void __cdecl
+InGameStore_ProcessInventoryItems(int controllerIndex,InventoryItemsResult *inventoryItems)
 
 {
   char *pcVar1;
@@ -1380,7 +1389,7 @@ void __cdecl InGameStore_ProcessInventoryItems(int param_1,InventoryItemsResult 
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
   pIVar12 = (InventoryItemsResult *)0x0;
   local_b0 = 0;
-  pIVar9 = InGameStore_GetCatalog(param_1);
+  pIVar9 = InGameStore_GetCatalog(controllerIndex);
   if (pIVar9 != (InGameStoreCatalog *)0x0) {
     InGameStore_GetUser((int)&local_90);
     local_88.m_ptr = (IUnknown *)0x0;
@@ -1391,9 +1400,9 @@ void __cdecl InGameStore_ProcessInventoryItems(int param_1,InventoryItemsResult 
       local_78 = piVar14;
       if (0 < *piVar14) {
         pIVar16 = pIVar12;
-        local_88.m_ptr = (IUnknown *)param_2;
-        if (param_2 == (InventoryItemsResult *)0xfffffffffffffff8) {
-          param_2 = pIVar12;
+        local_88.m_ptr = (IUnknown *)inventoryItems;
+        if (inventoryItems == (InventoryItemsResult *)0xfffffffffffffff8) {
+          inventoryItems = pIVar12;
           local_88.m_ptr = (IUnknown *)pIVar12;
         }
         do {
@@ -1401,7 +1410,7 @@ void __cdecl InGameStore_ProcessInventoryItems(int param_1,InventoryItemsResult 
           local_98 = (longlong *)0x0;
           uVar15 = (uint)pIVar16 | 1;
           local_b0 = uVar15;
-          iVar7 = (**(code **)(*(longlong *)*param_2 + 0x30))(*param_2,&local_98);
+          iVar7 = (**(code **)(*(longlong *)*inventoryItems + 0x30))(*inventoryItems,&local_98);
           if (iVar7 != 0) {
                     /* WARNING: Subroutine does not return */
             winrt::impl::throw_hresult(iVar7);
@@ -1495,7 +1504,7 @@ LAB_1438492fe:
                 (**(code **)(*plVar4 + 0x10))();
               }
               iVar17 = iVar17 + 1;
-              param_2 = (InventoryItemsResult *)local_88.m_ptr;
+              inventoryItems = (InventoryItemsResult *)local_88.m_ptr;
               piVar14 = local_78;
               uVar10 = local_a0;
             } while (iVar17 != iVar7);
@@ -1546,13 +1555,13 @@ LAB_143849320:
       }
     }
     plVar4 = local_a8;
-    param_2 = (InventoryItemsResult *)local_88.m_ptr;
+    inventoryItems = (InventoryItemsResult *)local_88.m_ptr;
     piVar14 = local_78;
     uVar10 = local_a0;
     if (local_a8 != (longlong *)0x0) {
       local_a8 = (longlong *)0x0;
       (**(code **)(*plVar4 + 0x10))();
-      param_2 = (InventoryItemsResult *)local_88.m_ptr;
+      inventoryItems = (InventoryItemsResult *)local_88.m_ptr;
       piVar14 = local_78;
       uVar10 = local_a0;
     }
@@ -1565,10 +1574,10 @@ LAB_143849320:
 // 143843DA0  get_abi<winrt::com_ptr<IRestrictedErrorInfo>_>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:216)
 
 IRestrictedErrorInfo * __cdecl
-winrt::get_abi<winrt::com_ptr<IRestrictedErrorInfo>_>(com_ptr<IRestrictedErrorInfo> *param_1)
+winrt::get_abi<winrt::com_ptr<IRestrictedErrorInfo>_>(com_ptr<IRestrictedErrorInfo> *object)
 
 {
-  return param_1->m_ptr;
+  return object->m_ptr;
 }
 
 
@@ -1576,10 +1585,10 @@ winrt::get_abi<winrt::com_ptr<IRestrictedErrorInfo>_>(com_ptr<IRestrictedErrorIn
 
 wchar_t * __cdecl
 winrt::get_abi<winrt::impl::handle<winrt::impl::bstr_traits>_>
-          (handle<winrt::impl::bstr_traits> *param_1)
+          (handle<winrt::impl::bstr_traits> *object)
 
 {
-  return param_1->m_value;
+  return object->m_value;
 }
 
 
@@ -1587,10 +1596,10 @@ winrt::get_abi<winrt::impl::handle<winrt::impl::bstr_traits>_>
 
 wchar_t * __cdecl
 winrt::get_abi<winrt::impl::handle<winrt::impl::heap_traits>_>
-          (handle<winrt::impl::heap_traits> *param_1)
+          (handle<winrt::impl::heap_traits> *object)
 
 {
-  return param_1->m_value;
+  return object->m_value;
 }
 
 
@@ -1598,37 +1607,37 @@ winrt::get_abi<winrt::impl::handle<winrt::impl::heap_traits>_>
 
 HSTRING__ * __cdecl
 winrt::get_abi<winrt::impl::handle<winrt::impl::hstring_traits>_>
-          (handle<winrt::impl::hstring_traits> *param_1)
+          (handle<winrt::impl::hstring_traits> *object)
 
 {
-  return param_1->m_value;
+  return object->m_value;
 }
 
 
 // 143843DE0  get_abi<winrt::Windows::Xbox::System::IUser>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:216)
 
-IUser * __cdecl winrt::get_abi<winrt::Windows::Xbox::System::IUser>(IUser *param_1)
+IUser * __cdecl winrt::get_abi<winrt::Windows::Xbox::System::IUser>(IUser *object)
 
 {
-  return (IUser *)*param_1;
+  return (IUser *)*object;
 }
 
 
 // 143843DF0  get_abi<winrt::Windows::Xbox::System::User>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:216)
 
-IUser * __cdecl winrt::get_abi<winrt::Windows::Xbox::System::User>(User *param_1)
+IUser * __cdecl winrt::get_abi<winrt::Windows::Xbox::System::User>(User *object)
 
 {
-  return (IUser *)*param_1;
+  return (IUser *)*object;
 }
 
 
 // 143843E10  get_abi<winrt::hstring>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:216)
 
-HSTRING__ * __cdecl winrt::get_abi<winrt::hstring>(hstring *param_1)
+HSTRING__ * __cdecl winrt::get_abi<winrt::hstring>(hstring *object)
 
 {
-  return (param_1->m_handle).m_value;
+  return (object->m_handle).m_value;
 }
 
 
@@ -1639,11 +1648,11 @@ IAsyncOperation<winrt::ABI::Windows::Foundation::Collections::IVectorView<winrt:
 winrt::
 put_abi<winrt::Windows::Foundation::IAsyncOperation<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
           (IAsyncOperation<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>
-           *param_1)
+           *object)
 
 {
   return (IAsyncOperation<winrt::ABI::Windows::Foundation::Collections::IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>
-          **)param_1;
+          **)object;
 }
 
 
@@ -1653,11 +1662,11 @@ IAsyncOperation<winrt::ABI::Microsoft::Xbox::Services::Marketplace::InventoryIte
 winrt::
 put_abi<winrt::Windows::Foundation::IAsyncOperation<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult>_>
           (IAsyncOperation<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult>
-           *param_1)
+           *object)
 
 {
   return (IAsyncOperation<winrt::ABI::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult>
-          **)param_1;
+          **)object;
 }
 
 
@@ -1665,10 +1674,10 @@ put_abi<winrt::Windows::Foundation::IAsyncOperation<winrt::Microsoft::Xbox::Serv
 
 IIterator<HSTRING___*> ** __cdecl
 winrt::put_abi<winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-          (IIterator<winrt::hstring> *param_1)
+          (IIterator<winrt::hstring> *object)
 
 {
-  return (IIterator<HSTRING___*> **)param_1;
+  return (IIterator<HSTRING___*> **)object;
 }
 
 
@@ -1678,11 +1687,11 @@ IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::CatalogItemAvail
 winrt::
 put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>_>
           (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>
-           *param_1)
+           *object)
 
 {
   return (IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>
-          **)param_1;
+          **)object;
 }
 
 
@@ -1691,11 +1700,11 @@ put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::X
 IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> ** __cdecl
 winrt::
 put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>
-          (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *param_1)
+          (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *object)
 
 {
   return (IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)
-         param_1;
+         object;
 }
 
 
@@ -1705,11 +1714,11 @@ IVectorView<winrt::ABI::Windows::Xbox::Management::Deployment::IDownloadableCont
 __cdecl winrt::
         put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>_>
                   (IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-                   *param_1)
+                   *object)
 
 {
   return (IVectorView<winrt::ABI::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-          **)param_1;
+          **)object;
 }
 
 
@@ -1718,10 +1727,10 @@ __cdecl winrt::
 IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::InventoryItem> ** __cdecl
 winrt::
 put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>_>
-          (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem> *param_1)
+          (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem> *object)
 
 {
-  return (IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::InventoryItem> **)param_1;
+  return (IVectorView<winrt::ABI::Microsoft::Xbox::Services::Marketplace::InventoryItem> **)object;
 }
 
 
@@ -1729,10 +1738,10 @@ put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::X
 
 IVectorView<HSTRING___*> ** __cdecl
 winrt::put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-          (IVectorView<winrt::hstring> *param_1)
+          (IVectorView<winrt::hstring> *object)
 
 {
-  return (IVectorView<HSTRING___*> **)param_1;
+  return (IVectorView<HSTRING___*> **)object;
 }
 
 
@@ -1740,10 +1749,10 @@ winrt::put_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::hstri
 
 wchar_t ** __cdecl
 winrt::put_abi<winrt::impl::handle<winrt::impl::bstr_traits>_>
-          (handle<winrt::impl::bstr_traits> *param_1)
+          (handle<winrt::impl::bstr_traits> *object)
 
 {
-  return &param_1->m_value;
+  return &object->m_value;
 }
 
 
@@ -1751,10 +1760,10 @@ winrt::put_abi<winrt::impl::handle<winrt::impl::bstr_traits>_>
 
 wchar_t ** __cdecl
 winrt::put_abi<winrt::impl::handle<winrt::impl::heap_traits>_>
-          (handle<winrt::impl::heap_traits> *param_1)
+          (handle<winrt::impl::heap_traits> *object)
 
 {
-  return &param_1->m_value;
+  return &object->m_value;
 }
 
 
@@ -1762,10 +1771,10 @@ winrt::put_abi<winrt::impl::handle<winrt::impl::heap_traits>_>
 
 HSTRING__ ** __cdecl
 winrt::put_abi<winrt::impl::handle<winrt::impl::hstring_traits>_>
-          (handle<winrt::impl::hstring_traits> *param_1)
+          (handle<winrt::impl::hstring_traits> *object)
 
 {
-  return &param_1->m_value;
+  return &object->m_value;
 }
 
 
@@ -1773,10 +1782,10 @@ winrt::put_abi<winrt::impl::handle<winrt::impl::hstring_traits>_>
 
 __ICatalogItemAvailabilityPublicNonVirtuals ** __cdecl
 winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>
-          (CatalogItemAvailability *param_1)
+          (CatalogItemAvailability *object)
 
 {
-  return (__ICatalogItemAvailabilityPublicNonVirtuals **)param_1;
+  return (__ICatalogItemAvailabilityPublicNonVirtuals **)object;
 }
 
 
@@ -1784,10 +1793,10 @@ winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailab
 
 __ICatalogItemDetailsPublicNonVirtuals ** __cdecl
 winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
-          (CatalogItemDetails *param_1)
+          (CatalogItemDetails *object)
 
 {
-  return (__ICatalogItemDetailsPublicNonVirtuals **)param_1;
+  return (__ICatalogItemDetailsPublicNonVirtuals **)object;
 }
 
 
@@ -1795,10 +1804,10 @@ winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails
 
 __ICatalogServicePublicNonVirtuals ** __cdecl
 winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::CatalogService>
-          (CatalogService *param_1)
+          (CatalogService *object)
 
 {
-  return (__ICatalogServicePublicNonVirtuals **)param_1;
+  return (__ICatalogServicePublicNonVirtuals **)object;
 }
 
 
@@ -1806,39 +1815,39 @@ winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::CatalogService>
 
 IDownloadableContentPackageManager ** __cdecl
 winrt::put_abi<winrt::Windows::Xbox::Management::Deployment::DownloadableContentPackageManager>
-          (DownloadableContentPackageManager *param_1)
+          (DownloadableContentPackageManager *object)
 
 {
-  return (IDownloadableContentPackageManager **)param_1;
+  return (IDownloadableContentPackageManager **)object;
 }
 
 
 // 143844B60  put_abi<winrt::Windows::Foundation::IActivationFactory>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 IActivationFactory ** __cdecl
-winrt::put_abi<winrt::Windows::Foundation::IActivationFactory>(IActivationFactory *param_1)
+winrt::put_abi<winrt::Windows::Foundation::IActivationFactory>(IActivationFactory *object)
 
 {
-  return (IActivationFactory **)param_1;
+  return (IActivationFactory **)object;
 }
 
 
 // 143844B70  put_abi<winrt::Windows::Foundation::IAsyncAction>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 IAsyncAction ** __cdecl
-winrt::put_abi<winrt::Windows::Foundation::IAsyncAction>(IAsyncAction *param_1)
+winrt::put_abi<winrt::Windows::Foundation::IAsyncAction>(IAsyncAction *object)
 
 {
-  return (IAsyncAction **)param_1;
+  return (IAsyncAction **)object;
 }
 
 
 // 143844B80  put_abi<winrt::Windows::Foundation::IAsyncInfo>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
-IAsyncInfo ** __cdecl winrt::put_abi<winrt::Windows::Foundation::IAsyncInfo>(IAsyncInfo *param_1)
+IAsyncInfo ** __cdecl winrt::put_abi<winrt::Windows::Foundation::IAsyncInfo>(IAsyncInfo *object)
 
 {
-  return (IAsyncInfo **)param_1;
+  return (IAsyncInfo **)object;
 }
 
 
@@ -1846,20 +1855,20 @@ IAsyncInfo ** __cdecl winrt::put_abi<winrt::Windows::Foundation::IAsyncInfo>(IAs
 
 IDownloadableContentPackage ** __cdecl
 winrt::put_abi<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-          (IDownloadableContentPackage *param_1)
+          (IDownloadableContentPackage *object)
 
 {
-  return (IDownloadableContentPackage **)param_1;
+  return (IDownloadableContentPackage **)object;
 }
 
 
 // 143844BA0  put_abi<winrt::Windows::Foundation::IInspectable>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 IInspectable ** __cdecl
-winrt::put_abi<winrt::Windows::Foundation::IInspectable>(IInspectable *param_1)
+winrt::put_abi<winrt::Windows::Foundation::IInspectable>(IInspectable *object)
 
 {
-  return (IInspectable **)param_1;
+  return (IInspectable **)object;
 }
 
 
@@ -1867,29 +1876,29 @@ winrt::put_abi<winrt::Windows::Foundation::IInspectable>(IInspectable *param_1)
 
 IProductStatics ** __cdecl
 winrt::put_abi<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
-          (IProductStatics *param_1)
+          (IProductStatics *object)
 
 {
-  return (IProductStatics **)param_1;
+  return (IProductStatics **)object;
 }
 
 
 // 143844BC0  put_abi<winrt::Windows::Foundation::IUnknown>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
-IUnknown ** __cdecl winrt::put_abi<winrt::Windows::Foundation::IUnknown>(IUnknown *param_1)
+IUnknown ** __cdecl winrt::put_abi<winrt::Windows::Foundation::IUnknown>(IUnknown *object)
 
 {
-  return &param_1->m_ptr;
+  return &object->m_ptr;
 }
 
 
 // 143844BD0  put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 __IInventoryItemPublicNonVirtuals ** __cdecl
-winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>(InventoryItem *param_1)
+winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>(InventoryItem *object)
 
 {
-  return (__IInventoryItemPublicNonVirtuals **)param_1;
+  return (__IInventoryItemPublicNonVirtuals **)object;
 }
 
 
@@ -1897,10 +1906,10 @@ winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>(Inv
 
 __IInventoryItemsResultPublicNonVirtuals ** __cdecl
 winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult>
-          (InventoryItemsResult *param_1)
+          (InventoryItemsResult *object)
 
 {
-  return (__IInventoryItemsResultPublicNonVirtuals **)param_1;
+  return (__IInventoryItemsResultPublicNonVirtuals **)object;
 }
 
 
@@ -1908,29 +1917,29 @@ winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResu
 
 __IInventoryServicePublicNonVirtuals ** __cdecl
 winrt::put_abi<winrt::Microsoft::Xbox::Services::Marketplace::InventoryService>
-          (InventoryService *param_1)
+          (InventoryService *object)
 
 {
-  return (__IInventoryServicePublicNonVirtuals **)param_1;
+  return (__IInventoryServicePublicNonVirtuals **)object;
 }
 
 
 // 143844C00  put_abi<winrt::Windows::Foundation::Uri>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
-IUriRuntimeClass ** __cdecl winrt::put_abi<winrt::Windows::Foundation::Uri>(Uri *param_1)
+IUriRuntimeClass ** __cdecl winrt::put_abi<winrt::Windows::Foundation::Uri>(Uri *object)
 
 {
-  return (IUriRuntimeClass **)param_1;
+  return (IUriRuntimeClass **)object;
 }
 
 
 // 143844C10  put_abi<winrt::Microsoft::Xbox::Services::XboxLiveContext>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
 __IXboxLiveContextPublicNonVirtuals ** __cdecl
-winrt::put_abi<winrt::Microsoft::Xbox::Services::XboxLiveContext>(XboxLiveContext *param_1)
+winrt::put_abi<winrt::Microsoft::Xbox::Services::XboxLiveContext>(XboxLiveContext *object)
 
 {
-  return (__IXboxLiveContextPublicNonVirtuals **)param_1;
+  return (__IXboxLiveContextPublicNonVirtuals **)object;
 }
 
 
@@ -1938,19 +1947,19 @@ winrt::put_abi<winrt::Microsoft::Xbox::Services::XboxLiveContext>(XboxLiveContex
 
 __IXboxLiveContextFactory ** __cdecl
 winrt::put_abi<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
-          (__IXboxLiveContextFactory *param_1)
+          (__IXboxLiveContextFactory *object)
 
 {
-  return (__IXboxLiveContextFactory **)param_1;
+  return (__IXboxLiveContextFactory **)object;
 }
 
 
 // 143844C30  put_abi<winrt::hstring>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:222)
 
-HSTRING__ ** __cdecl winrt::put_abi<winrt::hstring>(hstring *param_1)
+HSTRING__ ** __cdecl winrt::put_abi<winrt::hstring>(hstring *object)
 
 {
-  return (HSTRING__ **)param_1;
+  return (HSTRING__ **)object;
 }
 
 
@@ -1958,16 +1967,16 @@ HSTRING__ ** __cdecl winrt::put_abi<winrt::hstring>(hstring *param_1)
 
 void __cdecl
 winrt::attach_abi<winrt::impl::handle<winrt::impl::hstring_traits>,HSTRING___*>
-          (handle<winrt::impl::hstring_traits> *param_1,HSTRING__ **param_2)
+          (handle<winrt::impl::hstring_traits> *object,HSTRING__ **value)
 
 {
   HSTRING__ *pHVar1;
   
-  pHVar1 = *param_2;
-  if (param_1->m_value != (HSTRING__ *)0x0) {
+  pHVar1 = *value;
+  if (object->m_value != (HSTRING__ *)0x0) {
     __Platform_WindowsDeleteString();
   }
-  param_1->m_value = pHVar1;
+  object->m_value = pHVar1;
   return;
 }
 
@@ -1978,7 +1987,7 @@ winrt::attach_abi<winrt::impl::handle<winrt::impl::hstring_traits>,HSTRING___*>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
+bool __cdecl InGameStore_CoPlatformFetchProducts(int controllerIndex)
 
 {
   function<unsigned___int64___cdecl(void)> *pfVar1;
@@ -1992,9 +2001,9 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
   bool *pbVar9;
   int iVar10;
   IUnknown **ppIVar11;
-  ulonglong uVar12;
-  IUnknown IVar13;
-  longlong lVar14;
+  ulonglong size;
+  IUnknown IVar12;
+  longlong lVar13;
   undefined1 auStackY_198 [32];
   IUnknown local_168;
   XboxLiveContext local_160;
@@ -2026,9 +2035,9 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
   
   local_e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  pIVar8 = InGameStore_GetCatalog(param_1);
+  pIVar8 = InGameStore_GetCatalog(controllerIndex);
   if (pIVar8 == (InGameStoreCatalog *)0x0) {
-    bVar7 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_PRODUCTS,"no_catalog");
+    bVar7 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_PRODUCTS,"no_catalog");
   }
   else {
     iVar10 = 0;
@@ -2047,7 +2056,7 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
     local_168.m_ptr = (IUnknown *)0x0;
     bVar7 = winrt::Windows::Foundation::operator==(&local_140,&local_168);
     if (bVar7) {
-      bVar7 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_PRODUCTS,"no_user");
+      bVar7 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_PRODUCTS,"no_user");
     }
     else {
       winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
@@ -2069,7 +2078,7 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
           (function<unsigned___int64___cdecl(void)> *)0x0) {
         (**(code **)((longlong)*local_168.m_ptr + 8))();
       }
-      local_48 = CONCAT44(local_48._4_4_,param_1);
+      local_48 = CONCAT44(local_48._4_4_,controllerIndex);
       ppIStack_130 = &local_58;
       local_98 = std::
                  _Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64>::
@@ -2104,29 +2113,29 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
       if (local_160 != (XboxLiveContext)0x0) {
         (**(code **)(*(longlong *)local_160 + 8))();
       }
-      lVar14 = 4;
+      lVar13 = 4;
       Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-                (&local_100,InGameStore_CoGetInventoryItems,param_1,(XboxLiveContext)&local_168,
-                 GameContent,&local_148);
+                (&local_100,InGameStore_CoGetInventoryItems,controllerIndex,
+                 (XboxLiveContext)&local_168,GameContent,&local_148);
       local_168.m_ptr = (IUnknown *)local_160;
       if (local_160 != (XboxLiveContext)0x0) {
         (**(code **)(*(longlong *)local_160 + 8))();
       }
       Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-                (&local_108,InGameStore_CoGetInventoryItems,param_1,(XboxLiveContext)&local_168,
-                 GameV2,&local_150);
+                (&local_108,InGameStore_CoGetInventoryItems,controllerIndex,
+                 (XboxLiveContext)&local_168,GameV2,&local_150);
       local_168.m_ptr = (IUnknown *)local_160;
       if (local_160 != (XboxLiveContext)0x0) {
         (**(code **)(*(longlong *)local_160 + 8))();
       }
       Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-                (&local_110,InGameStore_CoGetInventoryItems,param_1,(XboxLiveContext)&local_168,
-                 GameConsumable,&local_158);
+                (&local_110,InGameStore_CoGetInventoryItems,controllerIndex,
+                 (XboxLiveContext)&local_168,GameConsumable,&local_158);
       local_58 = (IUnknown *)Co_Await(local_f8);
       local_50 = (function<unsigned___int64___cdecl(void)> *)Co_Await(local_100);
       local_48 = Co_Await(local_108);
       local_40 = Co_Await(local_110);
-      IVar13 = IStack_120;
+      IVar12 = IStack_120;
       bVar7 = true;
       ppIVar11 = &local_58;
       do {
@@ -2137,11 +2146,11 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
           bVar7 = false;
         }
         ppIVar11 = ppIVar11 + 1;
-        lVar14 = lVar14 + -1;
-      } while (lVar14 != 0);
+        lVar13 = lVar13 + -1;
+      } while (lVar13 != 0);
       IVar3 = local_128;
       if (bVar7) {
-        for (; IVar3 != IVar13; IVar3 = (IUnknown)((longlong)IVar3 + 8)) {
+        for (; IVar3 != IVar12; IVar3 = (IUnknown)((longlong)IVar3 + 8)) {
           pfVar1 = *(function<unsigned___int64___cdecl(void)> **)IVar3;
           IVar6.m_ptr = (IUnknown *)pfVar1;
           local_138 = pfVar1;
@@ -2153,19 +2162,20 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
           }
           local_168.m_ptr = IVar6.m_ptr;
           InGameStore_ProcessCatalogItemDetails
-                    (param_1,(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
-                              )&local_168);
+                    (controllerIndex,
+                     (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
+                     )&local_168);
           if (pfVar1 != (function<unsigned___int64___cdecl(void)> *)0x0) {
             (**(code **)(*(longlong *)pfVar1 + 0x10))(pfVar1);
           }
         }
-        InGameStore_ProcessInventoryItems(param_1,&local_148);
-        InGameStore_ProcessInventoryItems(param_1,&local_150);
-        InGameStore_ProcessInventoryItems(param_1,&local_158);
+        InGameStore_ProcessInventoryItems(controllerIndex,&local_148);
+        InGameStore_ProcessInventoryItems(controllerIndex,&local_150);
+        InGameStore_ProcessInventoryItems(controllerIndex,&local_158);
         bVar7 = true;
       }
       else {
-        bVar7 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_PRODUCTS,"tasks_failed");
+        bVar7 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_PRODUCTS,"tasks_failed");
       }
       IVar5 = local_158;
       if (local_158 != (InventoryItemsResult)0x0) {
@@ -2183,26 +2193,26 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
         (**(code **)(*(longlong *)IVar5 + 0x10))();
       }
       IVar3 = IStack_120;
-      IVar13 = local_128;
+      IVar12 = local_128;
       if (local_128 != (IUnknown)0x0) {
-        for (; IVar13 != IVar3; IVar13 = (IUnknown)((longlong)IVar13 + 8)) {
-          plVar2 = *(longlong **)IVar13;
+        for (; IVar12 != IVar3; IVar12 = (IUnknown)((longlong)IVar12 + 8)) {
+          plVar2 = *(longlong **)IVar12;
           if (plVar2 != (longlong *)0x0) {
-            *(longlong *)IVar13 = 0;
+            *(longlong *)IVar12 = 0;
             (**(code **)(*plVar2 + 0x10))();
           }
         }
-        uVar12 = (lStack_118 - (longlong)local_128 >> 3) * 8;
-        IVar13 = local_128;
-        if (0xfff < uVar12) {
-          uVar12 = uVar12 + 0x27;
-          IVar13 = *(IUnknown *)((longlong)local_128 + -8);
-          if (0x1f < (ulonglong)((longlong)local_128 + (-8 - (longlong)IVar13))) {
+        size = (lStack_118 - (longlong)local_128 >> 3) * 8;
+        IVar12 = local_128;
+        if (0xfff < size) {
+          size = size + 0x27;
+          IVar12 = *(IUnknown *)((longlong)local_128 + -8);
+          if (0x1f < (ulonglong)((longlong)local_128 + (-8 - (longlong)IVar12))) {
                     /* WARNING: Subroutine does not return */
             _invalid_parameter_noinfo_noreturn();
           }
         }
-        operator_delete((void *)IVar13,uVar12);
+        operator_delete((void *)IVar12,size);
         local_128 = (IUnknown)0x0;
         IStack_120 = (IUnknown)0x0;
         lStack_118 = 0;
@@ -2227,13 +2237,13 @@ bool __cdecl InGameStore_CoPlatformFetchProducts(int param_1)
 
 IVectorView<HSTRING___*> * __cdecl
 winrt::detach_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-          (IVectorView<winrt::hstring> *param_1)
+          (IVectorView<winrt::hstring> *object)
 
 {
   IVectorView<winrt::hstring> IVar1;
   
-  IVar1 = *param_1;
-  *param_1 = (IVectorView<winrt::hstring>)0x0;
+  IVar1 = *object;
+  *object = (IVectorView<winrt::hstring>)0x0;
   return (IVectorView<HSTRING___*> *)IVar1;
 }
 
@@ -2242,13 +2252,13 @@ winrt::detach_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::hs
 
 HSTRING__ * __cdecl
 winrt::detach_abi<winrt::impl::handle<winrt::impl::hstring_traits>_>
-          (handle<winrt::impl::hstring_traits> *param_1)
+          (handle<winrt::impl::hstring_traits> *object)
 
 {
   HSTRING__ *pHVar1;
   
-  pHVar1 = param_1->m_value;
-  param_1->m_value = (HSTRING__ *)0x0;
+  pHVar1 = object->m_value;
+  object->m_value = (HSTRING__ *)0x0;
   return pHVar1;
 }
 
@@ -2257,26 +2267,26 @@ winrt::detach_abi<winrt::impl::handle<winrt::impl::hstring_traits>_>
 
 IIterator<HSTRING___*> * __cdecl
 winrt::detach_abi<winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-          (IIterator<winrt::hstring> *param_1)
+          (IIterator<winrt::hstring> *object)
 
 {
   IIterator<winrt::hstring> IVar1;
   
-  IVar1 = *param_1;
-  *param_1 = (IIterator<winrt::hstring>)0x0;
+  IVar1 = *object;
+  *object = (IIterator<winrt::hstring>)0x0;
   return (IIterator<HSTRING___*> *)IVar1;
 }
 
 
 // 143843C10  detach_abi<winrt::hstring>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:252)
 
-HSTRING__ * __cdecl winrt::detach_abi<winrt::hstring>(hstring *param_1)
+HSTRING__ * __cdecl winrt::detach_abi<winrt::hstring>(hstring *object)
 
 {
   HSTRING__ *pHVar1;
   
-  pHVar1 = (param_1->m_handle).m_value;
-  (param_1->m_handle).m_value = (HSTRING__ *)0x0;
+  pHVar1 = (object->m_handle).m_value;
+  (object->m_handle).m_value = (HSTRING__ *)0x0;
   return pHVar1;
 }
 
@@ -2287,27 +2297,28 @@ IAsyncAction __thiscall
 winrt::Windows::Xbox::ApplicationModel::Store::
 impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>::
 ShowPurchaseAsync(impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
-                  *this,IUser *param_1,hstring_view *param_2)
+                  *this,IUser *requestingUser,hstring_view *offer)
 
 {
-  int iVar1;
-  impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *piVar2;
+  int result;
+  impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *piVar1;
   undefined8 *in_R9;
   
-  *param_1 = (IUser)0x0;
-  piVar2 = this + -8;
+  *requestingUser = (IUser)0x0;
+  piVar1 = this + -8;
   if (this == (impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
                *)0x0) {
-    piVar2 = (impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *
+    piVar1 = (impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *
              )0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))
-                    (*(longlong **)piVar2,param_2->m_handle,*in_R9,param_1,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return (IAsyncAction)param_1;
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))
+                     (*(longlong **)piVar1,offer->m_handle,*in_R9,requestingUser,1,
+                      0xfffffffffffffffe);
+  if (result == 0) {
+    return (IAsyncAction)requestingUser;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -2317,33 +2328,34 @@ IAsyncAction __thiscall
 winrt::Windows::Xbox::ApplicationModel::Store::
 impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>::
 ShowDetailsAsync(impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
-                 *this,IUser *param_1,hstring_view *param_2)
+                 *this,IUser *requestingUser,hstring_view *productId)
 
 {
-  int iVar1;
-  impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *piVar2;
+  int result;
+  impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *piVar1;
   undefined8 *in_R9;
   
-  *param_1 = (IUser)0x0;
-  piVar2 = this + -8;
+  *requestingUser = (IUser)0x0;
+  piVar1 = this + -8;
   if (this == (impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
                *)0x0) {
-    piVar2 = (impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *
+    piVar1 = (impl_IProductStatics<winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics> *
              )0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x38))
-                    (*(longlong **)piVar2,param_2->m_handle,*in_R9,param_1,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return (IAsyncAction)param_1;
+  result = (**(code **)(**(longlong **)piVar1 + 0x38))
+                     (*(longlong **)piVar1,productId->m_handle,*in_R9,requestingUser,1,
+                      0xfffffffffffffffe);
+  if (result == 0) {
+    return (IAsyncAction)requestingUser;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
 // 1438480C0  InGameStore_CoPlatformFetchProductsOwnership  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_xb3.cpp:295)
 
-bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int param_1)
+bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int controllerIndex)
 
 {
   InventoryItemsResult IVar1;
@@ -2366,7 +2378,7 @@ bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int param_1)
   local_50.m_ptr = (IUnknown *)0x0;
   bVar4 = winrt::Windows::Foundation::operator==(&local_58,&local_50);
   if (bVar4) {
-    bVar4 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_PRODUCTS_OWNERSHIP,"no_user");
+    bVar4 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_PRODUCTS_OWNERSHIP,"no_user");
   }
   else {
     winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
@@ -2378,7 +2390,7 @@ bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int param_1)
       (**(code **)((longlong)*(IUnknown *)local_res20 + 8))();
     }
     Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-              (local_38,InGameStore_CoGetInventoryItems,param_1,(XboxLiveContext)&local_50,
+              (local_38,InGameStore_CoGetInventoryItems,controllerIndex,(XboxLiveContext)&local_50,
                GameContent,&local_res18);
     local_50.m_ptr = (IUnknown *)local_res20;
     if (local_res20 != (XboxLiveContext)0x0) {
@@ -2386,8 +2398,8 @@ bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int param_1)
     }
     lVar6 = 2;
     Co_Run<32768,bool_(__cdecl*)(int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*),int,winrt::Microsoft::Xbox::Services::XboxLiveContext,enum_winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-              (&local_40,InGameStore_CoGetInventoryItems,param_1,(XboxLiveContext)&local_50,GameV2,
-               &local_res10);
+              (&local_40,InGameStore_CoGetInventoryItems,controllerIndex,(XboxLiveContext)&local_50,
+               GameV2,&local_res10);
     local_50.m_ptr = (IUnknown *)Co_Await(local_38[0]);
     local_48 = Co_Await(local_40);
     bVar4 = true;
@@ -2403,13 +2415,14 @@ bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int param_1)
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
     if (bVar4) {
-      InGameStore_ProcessInventoryItems(param_1,&local_res18);
-      InGameStore_ProcessInventoryItems(param_1,&local_res10);
-      InGameStore_PrintProducts(param_1);
+      InGameStore_ProcessInventoryItems(controllerIndex,&local_res18);
+      InGameStore_ProcessInventoryItems(controllerIndex,&local_res10);
+      InGameStore_PrintProducts(controllerIndex);
       bVar4 = true;
     }
     else {
-      bVar4 = InGameStore_Error(param_1,INGAMESTORE_ERROR_FETCH_PRODUCTS_OWNERSHIP,"tasks_failed");
+      bVar4 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_FETCH_PRODUCTS_OWNERSHIP,
+                                "tasks_failed");
     }
     IVar1 = local_res10;
     if (local_res10 != (InventoryItemsResult)0x0) {
@@ -2444,18 +2457,18 @@ bool __cdecl InGameStore_CoPlatformFetchProductsOwnership(int param_1)
 
 bool __cdecl
 InGameStore_CoPlatformPurchaseProduct
-          (int param_1,InGameStoreProduct *param_2,InGameStorePurchaseType param_3,bool *param_4,
-          bool *param_5)
+          (int controllerIndex,InGameStoreProduct *product,InGameStorePurchaseType purchaseType,
+          bool *purchased,bool *refresh)
 
 {
   undefined1 auVar1 [8];
   undefined8 uVar2;
   bool bVar3;
-  int iVar4;
-  AsyncStatus AVar5;
-  ulonglong uVar6;
-  IAsyncInfo IVar7;
-  ulong64 uVar8;
+  int result;
+  AsyncStatus AVar4;
+  ulonglong uVar5;
+  IAsyncInfo asyncInfo;
+  ulong64 uVar6;
   undefined1 auStackX_10 [24];
   undefined1 auStackY_20c8 [32];
   undefined1 local_2090 [8];
@@ -2471,14 +2484,14 @@ InGameStore_CoPlatformPurchaseProduct
   uStack_30 = 0x143848322;
   local_2068 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_20c8;
-  *param_4 = false;
-  *param_5 = false;
-  local_2078._0_4_ = param_1;
+  *purchased = false;
+  *refresh = false;
+  local_2078._0_4_ = controllerIndex;
   InGameStore_GetUser((int)auStackX_10 + -0x20a0);
   local_2088._0_8_ = (IUnknown *)0x0;
   bVar3 = winrt::Windows::Foundation::operator==((IUnknown *)local_2090,(IUnknown *)local_2088);
   if (bVar3) {
-    bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_SHOW_PURCHASE,"no_user");
+    bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_SHOW_PURCHASE,"no_user");
     auVar1 = local_2090;
     if (local_2090 != (undefined1  [8])0x0) {
       local_2090 = (undefined1  [8])0x0;
@@ -2487,17 +2500,17 @@ InGameStore_CoPlatformPurchaseProduct
   }
   else {
     memset(local_2038,0,0x2000);
-    MultiByteToWideChar(0xfde9,0,param_2->signedOffer,0x1000,local_2038,0x1000);
-    uVar6 = 0xffffffffffffffff;
+    MultiByteToWideChar(0xfde9,0,product->signedOffer,0x1000,local_2038,0x1000);
+    uVar5 = 0xffffffffffffffff;
     do {
-      uVar6 = uVar6 + 1;
-    } while (local_2038[uVar6] != L'\0');
+      uVar5 = uVar5 + 1;
+    } while (local_2038[uVar5] != L'\0');
     local_2088._0_8_ = (IUnknown *)0x0;
-    iVar4 = __Platform_WindowsCreateString(local_2038,uVar6 & 0xffffffff,local_2088);
+    result = __Platform_WindowsCreateString(local_2038,uVar5 & 0xffffffff,local_2088);
     uVar2 = local_2088._0_8_;
-    if (iVar4 != 0) {
+    if (result != 0) {
                     /* WARNING: Subroutine does not return */
-      winrt::impl::throw_hresult(iVar4);
+      winrt::impl::throw_hresult(result);
     }
     local_2070 = (IUnknown *)local_2088._0_8_;
     local_2058 = (IUnknown *)local_2088._0_8_;
@@ -2507,27 +2520,28 @@ InGameStore_CoPlatformPurchaseProduct
       __Platform_WindowsDeleteString(uVar2);
     }
     local_2070 = (IUnknown *)local_2088;
-    IVar7 = winrt::impl::
-            require_one<winrt::Windows::Foundation::IAsyncAction,winrt::Windows::Foundation::IAsyncInfo>
-            ::operator_winrt::Windows::Foundation::IAsyncInfo(local_2078);
-    uVar8 = Co_Self();
-    bVar3 = InGameStore_StartAsyncTask(param_1,uVar8,INGAMESTORE_TASK_SHOW_PURCHASE,IVar7);
+    asyncInfo = winrt::impl::
+                require_one<winrt::Windows::Foundation::IAsyncAction,winrt::Windows::Foundation::IAsyncInfo>
+                ::operator_winrt::Windows::Foundation::IAsyncInfo(local_2078);
+    uVar6 = Co_Self();
+    bVar3 = InGameStore_StartAsyncTask
+                      (controllerIndex,uVar6,INGAMESTORE_TASK_SHOW_PURCHASE,asyncInfo);
     if (bVar3) {
-      uVar8 = Co_Yield(1);
-      bVar3 = uVar8 != 0;
-      if ((uVar8 == 0) ||
-         (AVar5 = winrt::Windows::Foundation::
+      uVar6 = Co_Yield(1);
+      bVar3 = uVar6 != 0;
+      if ((uVar6 == 0) ||
+         (AVar4 = winrt::Windows::Foundation::
                   impl_IAsyncInfo<winrt::Windows::Foundation::IAsyncAction>::Status(local_2078),
-         AVar5 != Completed)) {
-        AVar5 = winrt::Windows::Foundation::
+         AVar4 != Completed)) {
+        AVar4 = winrt::Windows::Foundation::
                 impl_IAsyncInfo<winrt::Windows::Foundation::IAsyncAction>::Status(local_2078);
-        if (AVar5 == Canceled) {
-          *param_4 = false;
+        if (AVar4 == Canceled) {
+          *purchased = false;
           bVar3 = true;
         }
       }
       else {
-        *param_4 = true;
+        *purchased = true;
       }
       uVar2 = local_2088._8_8_;
       if ((longlong *)local_2088._8_8_ != (longlong *)0x0) {
@@ -2536,7 +2550,7 @@ InGameStore_CoPlatformPurchaseProduct
       }
       auVar1 = local_2090;
       if (bVar3) {
-        *param_5 = *param_4;
+        *refresh = *purchased;
         if (local_2090 != (undefined1  [8])0x0) {
           local_2090 = (undefined1  [8])0x0;
           (**(code **)((longlong)*(IUnknown *)auVar1 + 0x10))();
@@ -2544,7 +2558,8 @@ InGameStore_CoPlatformPurchaseProduct
         bVar3 = true;
       }
       else {
-        bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_SHOW_PURCHASE,"task_failed");
+        bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_SHOW_PURCHASE,"task_failed")
+        ;
         auVar1 = local_2090;
         if (local_2090 != (undefined1  [8])0x0) {
           local_2090 = (undefined1  [8])0x0;
@@ -2553,7 +2568,7 @@ InGameStore_CoPlatformPurchaseProduct
       }
     }
     else {
-      bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_SHOW_PURCHASE,"task_failed");
+      bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_SHOW_PURCHASE,"task_failed");
       uVar2 = local_2088._8_8_;
       if ((longlong *)local_2088._8_8_ != (longlong *)0x0) {
         local_2088._8_8_ = (longlong *)0x0;
@@ -2574,34 +2589,34 @@ InGameStore_CoPlatformPurchaseProduct
 
 IAsyncAction __cdecl
 winrt::Windows::Xbox::ApplicationModel::Store::Product::ShowPurchaseAsync
-          (IUser *param_1,hstring_view *param_2)
+          (IUser *requestingUser,hstring_view *offer)
 
 {
-  int iVar1;
+  int result;
+  IProductStatics IVar1;
   IProductStatics IVar2;
-  IProductStatics IVar3;
   undefined8 *in_R8;
   longlong *local_res10;
-  undefined8 uVar4;
+  undefined8 uVar3;
   
-  uVar4 = 0xfffffffffffffffe;
-  IVar2 = get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
+  uVar3 = 0xfffffffffffffffe;
+  IVar1 = get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
                     ();
-  *param_1 = (IUser)0x0;
-  IVar3 = (IProductStatics)0x0;
-  if (IVar2 != (IProductStatics)0xfffffffffffffff8) {
-    IVar3 = IVar2;
+  *requestingUser = (IUser)0x0;
+  IVar2 = (IProductStatics)0x0;
+  if (IVar1 != (IProductStatics)0xfffffffffffffff8) {
+    IVar2 = IVar1;
   }
-  iVar1 = (**(code **)(**(longlong **)IVar3 + 0x30))
-                    (*(longlong **)IVar3,param_2->m_handle,*in_R8,param_1,2,uVar4);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)IVar2 + 0x30))
+                     (*(longlong **)IVar2,offer->m_handle,*in_R8,requestingUser,2,uVar3);
+  if (result == 0) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 0x10))();
     }
-    return (IAsyncAction)param_1;
+    return (IAsyncAction)requestingUser;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -2609,34 +2624,34 @@ winrt::Windows::Xbox::ApplicationModel::Store::Product::ShowPurchaseAsync
 
 IAsyncAction __cdecl
 winrt::Windows::Xbox::ApplicationModel::Store::Product::ShowDetailsAsync
-          (IUser *param_1,hstring_view *param_2)
+          (IUser *requestingUser,hstring_view *productId)
 
 {
-  int iVar1;
+  int result;
+  IProductStatics IVar1;
   IProductStatics IVar2;
-  IProductStatics IVar3;
   undefined8 *in_R8;
   longlong *local_res10;
-  undefined8 uVar4;
+  undefined8 uVar3;
   
-  uVar4 = 0xfffffffffffffffe;
-  IVar2 = get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
+  uVar3 = 0xfffffffffffffffe;
+  IVar1 = get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,winrt::Windows::Xbox::ApplicationModel::Store::IProductStatics>
                     ();
-  *param_1 = (IUser)0x0;
-  IVar3 = (IProductStatics)0x0;
-  if (IVar2 != (IProductStatics)0xfffffffffffffff8) {
-    IVar3 = IVar2;
+  *requestingUser = (IUser)0x0;
+  IVar2 = (IProductStatics)0x0;
+  if (IVar1 != (IProductStatics)0xfffffffffffffff8) {
+    IVar2 = IVar1;
   }
-  iVar1 = (**(code **)(**(longlong **)IVar3 + 0x38))
-                    (*(longlong **)IVar3,param_2->m_handle,*in_R8,param_1,2,uVar4);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)IVar2 + 0x38))
+                     (*(longlong **)IVar2,productId->m_handle,*in_R8,requestingUser,2,uVar3);
+  if (result == 0) {
     if (local_res10 != (longlong *)0x0) {
       (**(code **)(*local_res10 + 0x10))();
     }
-    return (IAsyncAction)param_1;
+    return (IAsyncAction)requestingUser;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -2666,16 +2681,16 @@ undefined *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl InGameStore_CoPlatformDownloadProduct(int param_1,InGameStoreProduct *param_2)
+bool __cdecl InGameStore_CoPlatformDownloadProduct(int controllerIndex,InGameStoreProduct *product)
 
 {
   undefined1 auVar1 [8];
   undefined8 uVar2;
   bool bVar3;
-  int iVar4;
-  IAsyncInfo IVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
+  int result;
+  IAsyncInfo asyncInfo;
+  ulong64 uVar4;
+  ulonglong uVar5;
   undefined1 auStackY_108 [32];
   undefined1 local_d0 [8];
   undefined1 local_c8 [16];
@@ -2688,12 +2703,12 @@ bool __cdecl InGameStore_CoPlatformDownloadProduct(int param_1,InGameStoreProduc
   
   local_a8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  local_b8[0] = param_1;
+  local_b8[0] = controllerIndex;
   InGameStore_GetUser((int)local_d0);
   local_c8._0_8_ = (IUnknown *)0x0;
   bVar3 = winrt::Windows::Foundation::operator==((IUnknown *)local_d0,(IUnknown *)local_c8);
   if (bVar3) {
-    bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_SHOW_DETAILS,"no_user");
+    bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_SHOW_DETAILS,"no_user");
     auVar1 = local_d0;
     if (local_d0 != (undefined1  [8])0x0) {
       local_d0 = (undefined1  [8])0x0;
@@ -2738,17 +2753,17 @@ bool __cdecl InGameStore_CoPlatformDownloadProduct(int param_1,InGameStoreProduc
     local_78[0x22] = L'\0';
     local_78[0x23] = L'\0';
     local_78[0x24] = 0;
-    uVar7 = 0xffffffffffffffff;
-    MultiByteToWideChar(0xfde9,0,param_2->skuId,-1,local_78,0x25);
+    uVar5 = 0xffffffffffffffff;
+    MultiByteToWideChar(0xfde9,0,product->skuId,-1,local_78,0x25);
     do {
-      uVar7 = uVar7 + 1;
-    } while (local_78[uVar7] != L'\0');
+      uVar5 = uVar5 + 1;
+    } while (local_78[uVar5] != L'\0');
     local_c8._0_8_ = (IUnknown *)0x0;
-    iVar4 = __Platform_WindowsCreateString(local_78,uVar7 & 0xffffffff,local_c8);
+    result = __Platform_WindowsCreateString(local_78,uVar5 & 0xffffffff,local_c8);
     uVar2 = local_c8._0_8_;
-    if (iVar4 != 0) {
+    if (result != 0) {
                     /* WARNING: Subroutine does not return */
-      winrt::impl::throw_hresult(iVar4);
+      winrt::impl::throw_hresult(result);
     }
     local_b0 = (IUnknown *)local_c8._0_8_;
     local_98 = (IUnknown *)local_c8._0_8_;
@@ -2758,21 +2773,22 @@ bool __cdecl InGameStore_CoPlatformDownloadProduct(int param_1,InGameStoreProduc
       __Platform_WindowsDeleteString(uVar2);
     }
     local_b0 = (IUnknown *)local_c8;
-    IVar5 = winrt::impl::
-            require_one<winrt::Windows::Foundation::IAsyncAction,winrt::Windows::Foundation::IAsyncInfo>
-            ::operator_winrt::Windows::Foundation::IAsyncInfo(local_b8);
-    uVar6 = Co_Self();
-    bVar3 = InGameStore_StartAsyncTask(param_1,uVar6,INGAMESTORE_TASK_SHOW_DETAILS,IVar5);
+    asyncInfo = winrt::impl::
+                require_one<winrt::Windows::Foundation::IAsyncAction,winrt::Windows::Foundation::IAsyncInfo>
+                ::operator_winrt::Windows::Foundation::IAsyncInfo(local_b8);
+    uVar4 = Co_Self();
+    bVar3 = InGameStore_StartAsyncTask
+                      (controllerIndex,uVar4,INGAMESTORE_TASK_SHOW_DETAILS,asyncInfo);
     uVar2 = local_c8._8_8_;
     if (bVar3) {
       if ((longlong *)local_c8._8_8_ != (longlong *)0x0) {
         local_c8._8_8_ = (longlong *)0x0;
         (**(code **)(*(longlong *)uVar2 + 0x10))();
       }
-      uVar6 = Co_Yield(1);
+      uVar4 = Co_Yield(1);
       auVar1 = local_d0;
-      if (uVar6 == 0) {
-        bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_SHOW_DETAILS,"task_failed");
+      if (uVar4 == 0) {
+        bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_SHOW_DETAILS,"task_failed");
         auVar1 = local_d0;
         if (local_d0 != (undefined1  [8])0x0) {
           local_d0 = (undefined1  [8])0x0;
@@ -2788,7 +2804,7 @@ bool __cdecl InGameStore_CoPlatformDownloadProduct(int param_1,InGameStoreProduc
       }
     }
     else {
-      bVar3 = InGameStore_Error(param_1,INGAMESTORE_ERROR_XB3_SHOW_DETAILS,"task_failed");
+      bVar3 = InGameStore_Error(controllerIndex,INGAMESTORE_ERROR_XB3_SHOW_DETAILS,"task_failed");
       uVar2 = local_c8._8_8_;
       if ((longlong *)local_c8._8_8_ != (longlong *)0x0) {
         local_c8._8_8_ = (longlong *)0x0;
@@ -2832,7 +2848,7 @@ undefined *
 // global s_enumeratedPackages 1567825f8 HighGlobal undefined8 (8)
 // global s_enumeratePending 156782628 HighGlobal uint (4)
 
-ulong __cdecl InGameStore_EnumerateContentThread(void *param_1)
+ulong __cdecl InGameStore_EnumerateContentThread(void *__formal)
 
 {
   undefined8 *puVar1;
@@ -3224,23 +3240,23 @@ require_one<winrt::Windows::Foundation::IAsyncAction,winrt::Windows::Foundation:
 operator_winrt::Windows::Foundation::IAsyncInfo(void *this)
 
 {
-  int iVar1;
-  longlong *plVar2;
+  int result;
+  longlong *plVar1;
   IAsyncInfo in_RDX;
   
-  plVar2 = (longlong *)((longlong)this + -8);
+  plVar1 = (longlong *)((longlong)this + -8);
   if (this == (void *)0x0) {
-    plVar2 = (longlong *)0x0;
+    plVar1 = (longlong *)0x0;
   }
-  if (*plVar2 != 0) {
+  if (*plVar1 != 0) {
     *(undefined8 *)in_RDX = 0;
-    iVar1 = (*(code *)**(undefined8 **)*plVar2)
-                      ((undefined8 *)*plVar2,&_GUID_00000036_0000_0000_c000_000000000046);
-    if (iVar1 == 0) {
+    result = (*(code *)**(undefined8 **)*plVar1)
+                       ((undefined8 *)*plVar1,&_GUID_00000036_0000_0000_c000_000000000046);
+    if (result == 0) {
       return in_RDX;
     }
                     /* WARNING: Subroutine does not return */
-    throw_hresult(iVar1);
+    throw_hresult(result);
   }
   *(undefined8 *)in_RDX = 0;
   return in_RDX;
@@ -3254,21 +3270,21 @@ winrt::Windows::Foundation::impl_IUriRuntimeClass<winrt::Windows::Foundation::IU
 AbsoluteUri(impl_IUriRuntimeClass<winrt::Windows::Foundation::IUriRuntimeClass> *this)
 
 {
-  int iVar1;
-  impl_IUriRuntimeClass<winrt::Windows::Foundation::IUriRuntimeClass> *piVar2;
+  int result;
+  impl_IUriRuntimeClass<winrt::Windows::Foundation::IUriRuntimeClass> *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl_IUriRuntimeClass<winrt::Windows::Foundation::IUriRuntimeClass> *)0x0) {
-    piVar2 = (impl_IUriRuntimeClass<winrt::Windows::Foundation::IUriRuntimeClass> *)0x0;
+    piVar1 = (impl_IUriRuntimeClass<winrt::Windows::Foundation::IUriRuntimeClass> *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -3283,7 +3299,7 @@ undefined * `InGameStore_CoPlatformEnumerateContent'::__l1::catch_17(void)
 
 // 143847150  InGameStore_CoPlatformDeleteContent  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_xb3.cpp:532)
 
-bool __cdecl InGameStore_CoPlatformDeleteContent(InGameStoreProduct *param_1)
+bool __cdecl InGameStore_CoPlatformDeleteContent(InGameStoreProduct *product)
 
 {
   return true;
@@ -3292,7 +3308,7 @@ bool __cdecl InGameStore_CoPlatformDeleteContent(InGameStoreProduct *param_1)
 
 // 1438486B0  InGameStore_CoPlatformShowEmptyStoreDialog  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_xb3.cpp:539)
 
-bool __cdecl InGameStore_CoPlatformShowEmptyStoreDialog(int param_1)
+bool __cdecl InGameStore_CoPlatformShowEmptyStoreDialog(int controllerIndex)
 
 {
   return true;
@@ -3301,7 +3317,7 @@ bool __cdecl InGameStore_CoPlatformShowEmptyStoreDialog(int param_1)
 
 // 143849560  InGameStore_ShowStoreIcon  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_xb3.cpp:546)
 
-bool __cdecl InGameStore_ShowStoreIcon(bool param_1,InGameStoreStoreIconPosition param_2)
+bool __cdecl InGameStore_ShowStoreIcon(bool show,InGameStoreStoreIconPosition position)
 
 {
   return true;
@@ -3320,35 +3336,35 @@ vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xb
 
 {
   longlong *plVar1;
-  ulong64 uVar2;
+  ulong64 size;
+  longlong *plVar2;
   longlong *plVar3;
-  longlong *plVar4;
   
-  plVar3 = *(longlong **)this;
-  if (plVar3 != (longlong *)0x0) {
-    plVar4 = *(longlong **)&this->field_0x8;
-    if (plVar3 != plVar4) {
+  plVar2 = *(longlong **)this;
+  if (plVar2 != (longlong *)0x0) {
+    plVar3 = *(longlong **)&this->field_0x8;
+    if (plVar2 != plVar3) {
       do {
-        plVar1 = (longlong *)*plVar3;
+        plVar1 = (longlong *)*plVar2;
         if (plVar1 != (longlong *)0x0) {
-          *plVar3 = 0;
+          *plVar2 = 0;
           (**(code **)(*plVar1 + 0x10))();
         }
-        plVar3 = plVar3 + 1;
-      } while (plVar3 != plVar4);
-      plVar3 = *(longlong **)this;
+        plVar2 = plVar2 + 1;
+      } while (plVar2 != plVar3);
+      plVar2 = *(longlong **)this;
     }
-    uVar2 = *(longlong *)&this->field_0x10 - (longlong)plVar3 & 0xfffffffffffffff8;
-    plVar4 = plVar3;
-    if (0xfff < uVar2) {
-      uVar2 = uVar2 + 0x27;
-      plVar4 = (longlong *)plVar3[-1];
-      if (0x1f < (ulonglong)((longlong)plVar3 + (-8 - (longlong)plVar4))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar2 & 0xfffffffffffffff8;
+    plVar3 = plVar2;
+    if (0xfff < size) {
+      size = size + 0x27;
+      plVar3 = (longlong *)plVar2[-1];
+      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)plVar3))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar4,uVar2);
+    ::operator_delete(plVar3,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -3365,34 +3381,34 @@ std::vector<winrt::hstring,std::allocator<winrt::hstring>_>::
           (vector<winrt::hstring,std::allocator<winrt::hstring>_> *this)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
+  longlong *plVar1;
   longlong *plVar2;
-  longlong *plVar3;
   
-  plVar2 = *(longlong **)this;
-  if (plVar2 != (longlong *)0x0) {
-    plVar3 = *(longlong **)&this->field_0x8;
-    if (plVar2 != plVar3) {
+  plVar1 = *(longlong **)this;
+  if (plVar1 != (longlong *)0x0) {
+    plVar2 = *(longlong **)&this->field_0x8;
+    if (plVar1 != plVar2) {
       do {
-        if (*plVar2 != 0) {
+        if (*plVar1 != 0) {
           __Platform_WindowsDeleteString();
-          *plVar2 = 0;
+          *plVar1 = 0;
         }
-        plVar2 = plVar2 + 1;
-      } while (plVar2 != plVar3);
-      plVar2 = *(longlong **)this;
+        plVar1 = plVar1 + 1;
+      } while (plVar1 != plVar2);
+      plVar1 = *(longlong **)this;
     }
-    uVar1 = *(longlong *)&this->field_0x10 - (longlong)plVar2 & 0xfffffffffffffff8;
-    plVar3 = plVar2;
-    if (0xfff < uVar1) {
-      plVar3 = (longlong *)plVar2[-1];
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)plVar2 + (-8 - (longlong)plVar3))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)plVar1 & 0xfffffffffffffff8;
+    plVar2 = plVar1;
+    if (0xfff < size) {
+      plVar2 = (longlong *)plVar1[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)plVar1 + (-8 - (longlong)plVar2))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar3,uVar1);
+    ::operator_delete(plVar2,size);
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
     *(undefined8 *)&this->field_0x10 = 0;
@@ -3405,143 +3421,143 @@ std::vector<winrt::hstring,std::allocator<winrt::hstring>_>::
 
 hstring * __thiscall
 std::vector<winrt::hstring,std::allocator<winrt::hstring>_>::_Emplace_reallocate<wchar_t_(&)[37]>
-          (vector<winrt::hstring,std::allocator<winrt::hstring>_> *this,hstring *param_1,
-          wchar_t (*param_2) [37])
+          (vector<winrt::hstring,std::allocator<winrt::hstring>_> *this,hstring *_Whereptr,
+          wchar_t (*<_Val_0>) [37])
 
 {
   ulonglong uVar1;
   longlong lVar2;
   HSTRING__ *pHVar3;
-  int iVar4;
-  longlong lVar5;
-  void *pvVar6;
-  hstring *phVar7;
-  ulonglong uVar8;
-  ulonglong uVar9;
-  undefined8 *puVar10;
-  ulong64 uVar11;
-  longlong *plVar12;
-  longlong *plVar13;
-  ulonglong uVar14;
-  hstring *phVar15;
-  undefined8 *puVar16;
-  longlong lVar17;
+  int result;
+  longlong lVar4;
+  void *pvVar5;
+  hstring *phVar6;
+  ulonglong uVar7;
+  ulonglong size;
+  undefined8 *puVar8;
+  ulong64 size_00;
+  longlong *plVar9;
+  longlong *plVar10;
+  ulonglong uVar11;
+  hstring *phVar12;
+  undefined8 *puVar13;
+  longlong lVar14;
   handle<winrt::impl::hstring_traits> local_res8;
   ulonglong local_res10;
   
   lVar2 = *(longlong *)this;
-  lVar17 = (longlong)param_1 - lVar2 >> 3;
-  lVar5 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
-  if (lVar5 == 0x1fffffffffffffff) {
+  lVar14 = (longlong)_Whereptr - lVar2 >> 3;
+  lVar4 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
+  if (lVar4 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar8 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
-  uVar1 = lVar5 + 1;
-  uVar14 = uVar1;
-  if ((uVar8 <= 0x1fffffffffffffff - (uVar8 >> 1)) &&
-     (uVar14 = (uVar8 >> 1) + uVar8, uVar14 < uVar1)) {
-    uVar14 = uVar1;
+  uVar7 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
+  uVar1 = lVar4 + 1;
+  uVar11 = uVar1;
+  if ((uVar7 <= 0x1fffffffffffffff - (uVar7 >> 1)) &&
+     (uVar11 = (uVar7 >> 1) + uVar7, uVar11 < uVar1)) {
+    uVar11 = uVar1;
   }
-  local_res10 = uVar14 * 8;
-  uVar8 = 0xffffffffffffffff;
-  if (uVar14 < 0x2000000000000000) {
-    uVar14 = local_res10;
+  local_res10 = uVar11 * 8;
+  uVar7 = 0xffffffffffffffff;
+  if (uVar11 < 0x2000000000000000) {
+    uVar11 = local_res10;
     if (0xfff < local_res10) goto LAB_14384308c;
     if (local_res10 == 0) {
-      puVar16 = (undefined8 *)0x0;
+      puVar13 = (undefined8 *)0x0;
     }
     else {
-      puVar16 = ::operator_new(local_res10);
+      puVar13 = ::operator_new(local_res10);
     }
   }
   else {
-    uVar14 = 0xffffffffffffffff;
+    uVar11 = 0xffffffffffffffff;
 LAB_14384308c:
-    uVar9 = uVar14 + 0x27;
-    if (uVar9 <= uVar14) {
-      uVar9 = 0xffffffffffffffff;
+    size = uVar11 + 0x27;
+    if (size <= uVar11) {
+      size = 0xffffffffffffffff;
     }
-    pvVar6 = ::operator_new(uVar9);
-    if (pvVar6 == (void *)0x0) goto LAB_143843213;
-    puVar16 = (undefined8 *)((longlong)pvVar6 + 0x27U & 0xffffffffffffffe0);
-    puVar16[-1] = pvVar6;
+    pvVar5 = ::operator_new(size);
+    if (pvVar5 == (void *)0x0) goto LAB_143843213;
+    puVar13 = (undefined8 *)((longlong)pvVar5 + 0x27U & 0xffffffffffffffe0);
+    puVar13[-1] = pvVar5;
   }
   do {
-    uVar14 = uVar8 + 1;
-    lVar2 = uVar8 + 1;
-    uVar8 = uVar14;
-  } while ((*param_2)[lVar2] != L'\0');
+    uVar11 = uVar7 + 1;
+    lVar2 = uVar7 + 1;
+    uVar7 = uVar11;
+  } while ((*<_Val_0>)[lVar2] != L'\0');
   local_res8.m_value = (HSTRING__ *)0x0;
-  iVar4 = __Platform_WindowsCreateString(param_2,uVar14 & 0xffffffff,&local_res8);
-  if (iVar4 != 0) {
+  result = __Platform_WindowsCreateString(<_Val_0>,uVar11 & 0xffffffff,&local_res8);
+  if (result != 0) {
                     /* WARNING: Subroutine does not return */
-    winrt::impl::throw_hresult(iVar4);
+    winrt::impl::throw_hresult(result);
   }
-  puVar16[lVar17] = local_res8.m_value;
-  phVar15 = *(hstring **)&this->field_0x8;
-  phVar7 = *(hstring **)this;
-  puVar10 = puVar16;
-  if (param_1 == phVar15) {
-    for (; phVar7 != phVar15; phVar7 = phVar7 + 1) {
-      pHVar3 = (phVar7->m_handle).m_value;
-      (phVar7->m_handle).m_value = (HSTRING__ *)0x0;
-      *puVar10 = pHVar3;
-      puVar10 = puVar10 + 1;
+  puVar13[lVar14] = local_res8.m_value;
+  phVar12 = *(hstring **)&this->field_0x8;
+  phVar6 = *(hstring **)this;
+  puVar8 = puVar13;
+  if (_Whereptr == phVar12) {
+    for (; phVar6 != phVar12; phVar6 = phVar6 + 1) {
+      pHVar3 = (phVar6->m_handle).m_value;
+      (phVar6->m_handle).m_value = (HSTRING__ *)0x0;
+      *puVar8 = pHVar3;
+      puVar8 = puVar8 + 1;
     }
   }
   else {
-    if (phVar7 != param_1) {
+    if (phVar6 != _Whereptr) {
       do {
-        pHVar3 = (phVar7->m_handle).m_value;
-        (phVar7->m_handle).m_value = (HSTRING__ *)0x0;
-        phVar7 = phVar7 + 1;
-        *puVar10 = pHVar3;
-        puVar10 = puVar10 + 1;
-      } while (phVar7 != param_1);
-      phVar15 = *(hstring **)&this->field_0x8;
+        pHVar3 = (phVar6->m_handle).m_value;
+        (phVar6->m_handle).m_value = (HSTRING__ *)0x0;
+        phVar6 = phVar6 + 1;
+        *puVar8 = pHVar3;
+        puVar8 = puVar8 + 1;
+      } while (phVar6 != _Whereptr);
+      phVar12 = *(hstring **)&this->field_0x8;
     }
-    if (param_1 != phVar15) {
-      phVar7 = param_1;
+    if (_Whereptr != phVar12) {
+      phVar6 = _Whereptr;
       do {
-        pHVar3 = (phVar7->m_handle).m_value;
-        (phVar7->m_handle).m_value = (HSTRING__ *)0x0;
-        *(HSTRING__ **)((longlong)(puVar16 + lVar17) + (8 - (longlong)param_1) + (longlong)phVar7) =
-             pHVar3;
-        phVar7 = phVar7 + 1;
-      } while (phVar7 != phVar15);
+        pHVar3 = (phVar6->m_handle).m_value;
+        (phVar6->m_handle).m_value = (HSTRING__ *)0x0;
+        *(HSTRING__ **)((longlong)(puVar13 + lVar14) + (8 - (longlong)_Whereptr) + (longlong)phVar6)
+             = pHVar3;
+        phVar6 = phVar6 + 1;
+      } while (phVar6 != phVar12);
     }
   }
-  plVar12 = *(longlong **)this;
-  if (plVar12 != (longlong *)0x0) {
-    plVar13 = *(longlong **)&this->field_0x8;
-    if (plVar12 != plVar13) {
+  plVar9 = *(longlong **)this;
+  if (plVar9 != (longlong *)0x0) {
+    plVar10 = *(longlong **)&this->field_0x8;
+    if (plVar9 != plVar10) {
       do {
-        if (*plVar12 != 0) {
+        if (*plVar9 != 0) {
           __Platform_WindowsDeleteString();
-          *plVar12 = 0;
+          *plVar9 = 0;
         }
-        plVar12 = plVar12 + 1;
-      } while (plVar12 != plVar13);
-      plVar12 = *(longlong **)this;
+        plVar9 = plVar9 + 1;
+      } while (plVar9 != plVar10);
+      plVar9 = *(longlong **)this;
     }
-    uVar11 = *(longlong *)&this->field_0x10 - (longlong)plVar12 & 0xfffffffffffffff8;
-    plVar13 = plVar12;
-    if (0xfff < uVar11) {
-      plVar13 = (longlong *)plVar12[-1];
-      uVar11 = uVar11 + 0x27;
-      if (0x1f < (ulonglong)((longlong)plVar12 + (-8 - (longlong)plVar13))) {
+    size_00 = *(longlong *)&this->field_0x10 - (longlong)plVar9 & 0xfffffffffffffff8;
+    plVar10 = plVar9;
+    if (0xfff < size_00) {
+      plVar10 = (longlong *)plVar9[-1];
+      size_00 = size_00 + 0x27;
+      if (0x1f < (ulonglong)((longlong)plVar9 + (-8 - (longlong)plVar10))) {
 LAB_143843213:
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar13,uVar11);
+    ::operator_delete(plVar10,size_00);
   }
-  *(undefined8 **)this = puVar16;
-  *(undefined8 **)&this->field_0x8 = puVar16 + uVar1;
-  *(ulonglong *)&this->field_0x10 = (longlong)puVar16 + local_res10;
-  return (hstring *)(*(longlong *)this + lVar17 * 8);
+  *(undefined8 **)this = puVar13;
+  *(undefined8 **)&this->field_0x8 = puVar13 + uVar1;
+  *(ulonglong *)&this->field_0x10 = (longlong)puVar13 + local_res10;
+  return (hstring *)(*(longlong *)this + lVar14 * 8);
 }
 
 
@@ -3554,8 +3570,8 @@ vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xb
 _Emplace_reallocate<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_const_&>
           (vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>
            *this,IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
-                 *param_1,
-          IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *param_2)
+                 *_Whereptr,
+          IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -3566,13 +3582,13 @@ _Emplace_reallocate<winrt::Windows::Foundation::Collections::IVectorView<winrt::
   ulonglong uVar6;
   void *pvVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
+  ulonglong size;
+  IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *pIVar9;
   IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *pIVar10;
-  IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *pIVar11;
-  ulong64 uVar12;
-  longlong *plVar13;
-  longlong *plVar14;
-  void *pvVar15;
+  ulong64 size_00;
+  longlong *plVar11;
+  longlong *plVar12;
+  void *pvVar13;
   
   lVar2 = *(longlong *)this;
   lVar5 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
@@ -3592,10 +3608,10 @@ _Emplace_reallocate<winrt::Windows::Foundation::Collections::IVectorView<winrt::
     uVar6 = uVar8;
     if (uVar8 < 0x1000) {
       if (uVar8 == 0) {
-        pvVar15 = (void *)0x0;
+        pvVar13 = (void *)0x0;
       }
       else {
-        pvVar15 = ::operator_new(uVar8);
+        pvVar13 = ::operator_new(uVar8);
       }
       goto LAB_1438433ae;
     }
@@ -3603,95 +3619,94 @@ _Emplace_reallocate<winrt::Windows::Foundation::Collections::IVectorView<winrt::
   else {
     uVar6 = 0xffffffffffffffff;
   }
-  uVar9 = uVar6 + 0x27;
-  if (uVar9 <= uVar6) {
-    uVar9 = 0xffffffffffffffff;
+  size = uVar6 + 0x27;
+  if (size <= uVar6) {
+    size = 0xffffffffffffffff;
   }
-  pvVar7 = ::operator_new(uVar9);
+  pvVar7 = ::operator_new(size);
   if (pvVar7 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  pvVar15 = (void *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)((longlong)pvVar15 + -8) = pvVar7;
+  pvVar13 = (void *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
+  *(void **)((longlong)pvVar13 + -8) = pvVar7;
 LAB_1438433ae:
-  lVar2 = ((longlong)param_1 - lVar2 >> 3) * 8;
-  IVar3 = *param_2;
+  lVar2 = ((longlong)_Whereptr - lVar2 >> 3) * 8;
+  IVar3 = *<_Val_0>;
   *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *)
-   (lVar2 + (longlong)pvVar15) = IVar3;
+   (lVar2 + (longlong)pvVar13) = IVar3;
   if (IVar3 != (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)0x0)
   {
     (**(code **)(*(longlong *)IVar3 + 8))();
   }
-  pIVar11 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)
+  pIVar10 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)
              &this->field_0x8;
-  pIVar10 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)this
-  ;
-  if (param_1 == pIVar11) {
-    if (pIVar10 != pIVar11) {
-      lVar5 = (longlong)pvVar15 - (longlong)pIVar10;
+  pIVar9 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)this;
+  if (_Whereptr == pIVar10) {
+    if (pIVar9 != pIVar10) {
+      lVar5 = (longlong)pvVar13 - (longlong)pIVar9;
       do {
         *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *)
-         (lVar5 + (longlong)pIVar10) = *pIVar10;
-        *pIVar10 = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
-                   0x0;
-        pIVar10 = pIVar10 + 1;
-      } while (pIVar10 != pIVar11);
+         (lVar5 + (longlong)pIVar9) = *pIVar9;
+        *pIVar9 = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
+                  0x0;
+        pIVar9 = pIVar9 + 1;
+      } while (pIVar9 != pIVar10);
     }
   }
   else {
-    if (pIVar10 != param_1) {
-      lVar5 = (longlong)pvVar15 - (longlong)pIVar10;
+    if (pIVar9 != _Whereptr) {
+      lVar5 = (longlong)pvVar13 - (longlong)pIVar9;
       do {
         *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *)
-         (lVar5 + (longlong)pIVar10) = *pIVar10;
-        *pIVar10 = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
-                   0x0;
-        pIVar10 = pIVar10 + 1;
-      } while (pIVar10 != param_1);
-      pIVar11 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)
+         (lVar5 + (longlong)pIVar9) = *pIVar9;
+        *pIVar9 = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
+                  0x0;
+        pIVar9 = pIVar9 + 1;
+      } while (pIVar9 != _Whereptr);
+      pIVar10 = *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> **)
                  &this->field_0x8;
     }
-    if (param_1 != pIVar11) {
-      lVar5 = (lVar2 + 8) - (longlong)param_1;
+    if (_Whereptr != pIVar10) {
+      lVar5 = (lVar2 + 8) - (longlong)_Whereptr;
       do {
         *(IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *)
-         ((longlong)pvVar15 + lVar5 + (longlong)param_1) = *param_1;
-        *param_1 = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>)
-                   0x0;
-        param_1 = param_1 + 1;
-      } while (param_1 != pIVar11);
+         ((longlong)pvVar13 + lVar5 + (longlong)_Whereptr) = *_Whereptr;
+        *_Whereptr = (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
+                     )0x0;
+        _Whereptr = _Whereptr + 1;
+      } while (_Whereptr != pIVar10);
     }
   }
-  plVar13 = *(longlong **)this;
-  if (plVar13 != (longlong *)0x0) {
-    plVar14 = *(longlong **)&this->field_0x8;
-    if (plVar13 != plVar14) {
+  plVar11 = *(longlong **)this;
+  if (plVar11 != (longlong *)0x0) {
+    plVar12 = *(longlong **)&this->field_0x8;
+    if (plVar11 != plVar12) {
       do {
-        plVar4 = (longlong *)*plVar13;
+        plVar4 = (longlong *)*plVar11;
         if (plVar4 != (longlong *)0x0) {
-          *plVar13 = 0;
+          *plVar11 = 0;
           (**(code **)(*plVar4 + 0x10))();
         }
-        plVar13 = plVar13 + 1;
-      } while (plVar13 != plVar14);
-      plVar13 = *(longlong **)this;
+        plVar11 = plVar11 + 1;
+      } while (plVar11 != plVar12);
+      plVar11 = *(longlong **)this;
     }
-    uVar12 = *(longlong *)&this->field_0x10 - (longlong)plVar13 & 0xfffffffffffffff8;
-    plVar14 = plVar13;
-    if (0xfff < uVar12) {
-      uVar12 = uVar12 + 0x27;
-      plVar14 = (longlong *)plVar13[-1];
-      if (0x1f < (ulonglong)((longlong)plVar13 + (-8 - (longlong)plVar14))) {
+    size_00 = *(longlong *)&this->field_0x10 - (longlong)plVar11 & 0xfffffffffffffff8;
+    plVar12 = plVar11;
+    if (0xfff < size_00) {
+      size_00 = size_00 + 0x27;
+      plVar12 = (longlong *)plVar11[-1];
+      if (0x1f < (ulonglong)((longlong)plVar11 + (-8 - (longlong)plVar12))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar14,uVar12);
+    ::operator_delete(plVar12,size_00);
   }
-  *(void **)this = pvVar15;
-  *(void **)&this->field_0x8 = (void *)((longlong)pvVar15 + uVar1 * 8);
-  *(void **)&this->field_0x10 = (void *)((longlong)pvVar15 + uVar8);
+  *(void **)this = pvVar13;
+  *(void **)&this->field_0x8 = (void *)((longlong)pvVar13 + uVar1 * 8);
+  *(void **)&this->field_0x10 = (void *)((longlong)pvVar13 + uVar8);
   return (IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> *)
          (*(longlong *)this + lVar2);
 }
@@ -3705,7 +3720,7 @@ vector<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage
 ::
 _Emplace_reallocate<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage_const_&>
           (vector<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage,std::allocator<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>_>
-           *this,IDownloadableContentPackage *param_1,IDownloadableContentPackage *param_2)
+           *this,IDownloadableContentPackage *_Whereptr,IDownloadableContentPackage *<_Val_0>)
 
 {
   ulonglong uVar1;
@@ -3716,13 +3731,13 @@ _Emplace_reallocate<winrt::Windows::Xbox::Management::Deployment::IDownloadableC
   ulonglong uVar6;
   void *pvVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
+  ulonglong size;
+  IDownloadableContentPackage *pIVar9;
   IDownloadableContentPackage *pIVar10;
-  IDownloadableContentPackage *pIVar11;
-  ulong64 uVar12;
-  longlong *plVar13;
-  longlong *plVar14;
-  void *pvVar15;
+  ulong64 size_00;
+  longlong *plVar11;
+  longlong *plVar12;
+  void *pvVar13;
   
   lVar2 = *(longlong *)this;
   lVar5 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
@@ -3742,10 +3757,10 @@ _Emplace_reallocate<winrt::Windows::Xbox::Management::Deployment::IDownloadableC
     uVar6 = uVar8;
     if (uVar8 < 0x1000) {
       if (uVar8 == 0) {
-        pvVar15 = (void *)0x0;
+        pvVar13 = (void *)0x0;
       }
       else {
-        pvVar15 = ::operator_new(uVar8);
+        pvVar13 = ::operator_new(uVar8);
       }
       goto LAB_14384368e;
     }
@@ -3753,84 +3768,85 @@ _Emplace_reallocate<winrt::Windows::Xbox::Management::Deployment::IDownloadableC
   else {
     uVar6 = 0xffffffffffffffff;
   }
-  uVar9 = uVar6 + 0x27;
-  if (uVar9 <= uVar6) {
-    uVar9 = 0xffffffffffffffff;
+  size = uVar6 + 0x27;
+  if (size <= uVar6) {
+    size = 0xffffffffffffffff;
   }
-  pvVar7 = ::operator_new(uVar9);
+  pvVar7 = ::operator_new(size);
   if (pvVar7 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     _invalid_parameter_noinfo_noreturn();
   }
-  pvVar15 = (void *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
-  *(void **)((longlong)pvVar15 + -8) = pvVar7;
+  pvVar13 = (void *)((longlong)pvVar7 + 0x27U & 0xffffffffffffffe0);
+  *(void **)((longlong)pvVar13 + -8) = pvVar7;
 LAB_14384368e:
-  lVar2 = ((longlong)param_1 - lVar2 >> 3) * 8;
-  IVar3 = *param_2;
-  *(IDownloadableContentPackage *)(lVar2 + (longlong)pvVar15) = IVar3;
+  lVar2 = ((longlong)_Whereptr - lVar2 >> 3) * 8;
+  IVar3 = *<_Val_0>;
+  *(IDownloadableContentPackage *)(lVar2 + (longlong)pvVar13) = IVar3;
   if (IVar3 != (IDownloadableContentPackage)0x0) {
     (**(code **)(*(longlong *)IVar3 + 8))();
   }
-  pIVar11 = *(IDownloadableContentPackage **)&this->field_0x8;
-  pIVar10 = *(IDownloadableContentPackage **)this;
-  if (param_1 == pIVar11) {
-    if (pIVar10 != pIVar11) {
-      lVar5 = (longlong)pvVar15 - (longlong)pIVar10;
+  pIVar10 = *(IDownloadableContentPackage **)&this->field_0x8;
+  pIVar9 = *(IDownloadableContentPackage **)this;
+  if (_Whereptr == pIVar10) {
+    if (pIVar9 != pIVar10) {
+      lVar5 = (longlong)pvVar13 - (longlong)pIVar9;
       do {
-        *(IDownloadableContentPackage *)(lVar5 + (longlong)pIVar10) = *pIVar10;
-        *pIVar10 = (IDownloadableContentPackage)0x0;
-        pIVar10 = pIVar10 + 1;
-      } while (pIVar10 != pIVar11);
+        *(IDownloadableContentPackage *)(lVar5 + (longlong)pIVar9) = *pIVar9;
+        *pIVar9 = (IDownloadableContentPackage)0x0;
+        pIVar9 = pIVar9 + 1;
+      } while (pIVar9 != pIVar10);
     }
   }
   else {
-    if (pIVar10 != param_1) {
-      lVar5 = (longlong)pvVar15 - (longlong)pIVar10;
+    if (pIVar9 != _Whereptr) {
+      lVar5 = (longlong)pvVar13 - (longlong)pIVar9;
       do {
-        *(IDownloadableContentPackage *)(lVar5 + (longlong)pIVar10) = *pIVar10;
-        *pIVar10 = (IDownloadableContentPackage)0x0;
-        pIVar10 = pIVar10 + 1;
-      } while (pIVar10 != param_1);
-      pIVar11 = *(IDownloadableContentPackage **)&this->field_0x8;
+        *(IDownloadableContentPackage *)(lVar5 + (longlong)pIVar9) = *pIVar9;
+        *pIVar9 = (IDownloadableContentPackage)0x0;
+        pIVar9 = pIVar9 + 1;
+      } while (pIVar9 != _Whereptr);
+      pIVar10 = *(IDownloadableContentPackage **)&this->field_0x8;
     }
-    if (param_1 != pIVar11) {
-      lVar5 = (lVar2 + 8) - (longlong)param_1;
+    if (_Whereptr != pIVar10) {
+      lVar5 = (lVar2 + 8) - (longlong)_Whereptr;
       do {
-        *(IDownloadableContentPackage *)((longlong)pvVar15 + lVar5 + (longlong)param_1) = *param_1;
-        *param_1 = (IDownloadableContentPackage)0x0;
-        param_1 = param_1 + 1;
-      } while (param_1 != pIVar11);
+        *(IDownloadableContentPackage *)((longlong)pvVar13 + lVar5 + (longlong)_Whereptr) =
+             *_Whereptr;
+        *_Whereptr = (IDownloadableContentPackage)0x0;
+        _Whereptr = _Whereptr + 1;
+      } while (_Whereptr != pIVar10);
     }
   }
-  plVar13 = *(longlong **)this;
-  if (plVar13 != (longlong *)0x0) {
-    plVar14 = *(longlong **)&this->field_0x8;
-    if (plVar13 != plVar14) {
+  plVar11 = *(longlong **)this;
+  if (plVar11 != (longlong *)0x0) {
+    plVar12 = *(longlong **)&this->field_0x8;
+    if (plVar11 != plVar12) {
       do {
-        plVar4 = (longlong *)*plVar13;
+        plVar4 = (longlong *)*plVar11;
         if (plVar4 != (longlong *)0x0) {
-          *plVar13 = 0;
+          *plVar11 = 0;
           (**(code **)(*plVar4 + 0x10))();
         }
-        plVar13 = plVar13 + 1;
-      } while (plVar13 != plVar14);
-      plVar13 = *(longlong **)this;
+        plVar11 = plVar11 + 1;
+      } while (plVar11 != plVar12);
+      plVar11 = *(longlong **)this;
     }
-    uVar12 = *(longlong *)&this->field_0x10 - (longlong)plVar13 & 0xfffffffffffffff8;
-    plVar14 = plVar13;
-    if (0xfff < uVar12) {
-      uVar12 = uVar12 + 0x27;
-      plVar14 = (longlong *)plVar13[-1];
-      if (0x1f < (ulonglong)((longlong)plVar13 + (-8 - (longlong)plVar14))) {
+    size_00 = *(longlong *)&this->field_0x10 - (longlong)plVar11 & 0xfffffffffffffff8;
+    plVar12 = plVar11;
+    if (0xfff < size_00) {
+      size_00 = size_00 + 0x27;
+      plVar12 = (longlong *)plVar11[-1];
+      if (0x1f < (ulonglong)((longlong)plVar11 + (-8 - (longlong)plVar12))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(plVar14,uVar12);
+    ::operator_delete(plVar12,size_00);
   }
-  *(void **)this = pvVar15;
-  *(void **)&this->field_0x8 = (void *)((longlong)pvVar15 + uVar1 * 8);
-  *(void **)&this->field_0x10 = (void *)((longlong)pvVar15 + uVar8);
+  *(void **)this = pvVar13;
+  *(void **)&this->field_0x8 = (void *)((longlong)pvVar13 + uVar1 * 8);
+  *(void **)&this->field_0x10 = (void *)((longlong)pvVar13 + uVar8);
   return (IDownloadableContentPackage *)(*(longlong *)this + lVar2);
 }
 
@@ -3840,19 +3856,19 @@ LAB_14384368e:
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,std::vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_*>
   *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
   *(_func___cdecl_bool_int_XboxLiveContext_vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_ptr
-    **)((longlong)param_1 + 8) = (this->_Callee).function;
+    **)((longlong)_Where + 8) = (this->_Callee).function;
   *(tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,std::vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_*>
-    **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+    **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -3861,19 +3877,19 @@ std::_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64>::_Copy
           (_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
   *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
   *(_func___cdecl_bool_int_XboxLiveContext_MediaItemType_InventoryItemsResult_ptr **)
-   ((longlong)param_1 + 8) = (this->_Callee).function;
+   ((longlong)_Where + 8) = (this->_Callee).function;
   *(tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-    **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+    **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -3882,19 +3898,19 @@ std::_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,std::vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_*>
   *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
   *(_func___cdecl_bool_int_XboxLiveContext_vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_ptr
-    **)((longlong)param_1 + 8) = (this->_Callee).function;
+    **)((longlong)_Where + 8) = (this->_Callee).function;
   *(tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,std::vector<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,std::allocator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>_>_*>
-    **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+    **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -3903,19 +3919,19 @@ std::_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___in
 _Func_base<unsigned___int64> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64>::_Move
           (_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64> *this,
-          void *param_1)
+          void *_Where)
 
 {
   tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
   *ptVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   ptVar1 = (this->_Callee).params;
   *(_func___cdecl_bool_int_XboxLiveContext_MediaItemType_InventoryItemsResult_ptr **)
-   ((longlong)param_1 + 8) = (this->_Callee).function;
+   ((longlong)_Where + 8) = (this->_Callee).function;
   *(tuple<int,winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::Microsoft::Xbox::Services::Marketplace::MediaItemType,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult_*>
-    **)((longlong)param_1 + 0x10) = ptVar1;
-  return param_1;
+    **)((longlong)_Where + 0x10) = ptVar1;
+  return _Where;
 }
 
 
@@ -3968,10 +3984,10 @@ std::_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -3984,10 +4000,10 @@ std::_Func_impl_no_alloc<<lambda_654db2aa44bd066b669c867d59e344be>,unsigned___in
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64>::_Delete_this
           (_Func_impl_no_alloc<<lambda_f28da5c016edec3789cd3a26990fe8da>,unsigned___int64> *this,
-          bool param_1)
+          bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -4004,24 +4020,24 @@ impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::I
             *this)
 
 {
-  int iVar1;
+  int result;
   impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-  *piVar2;
+  *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
                *)0x0) {
-    piVar2 = (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
+    piVar1 = (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x38))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x38))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4034,24 +4050,24 @@ impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Service
                *this)
 
 {
-  int iVar1;
+  int result;
   impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
+    piVar1 = (impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x58))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x58))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4064,24 +4080,24 @@ impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::I
             *this)
 
 {
-  int iVar1;
+  int result;
   impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-  *piVar2;
+  *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
                *)0x0) {
-    piVar2 = (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
+    piVar1 = (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x40))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x40))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4094,30 +4110,30 @@ impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Service
               *this)
 
 {
-  int iVar1;
+  int result;
   impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
+    piVar1 = (impl___ICatalogItemAvailabilityPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemAvailabilityPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x98))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x98))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
 // 14384B430  trim_hresult_message  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1469)
 
-hstring __cdecl winrt::impl::trim_hresult_message(wchar_t *param_1,uint param_2)
+hstring __cdecl winrt::impl::trim_hresult_message(wchar_t *message,uint size)
 
 {
   int iVar1;
@@ -4127,18 +4143,18 @@ hstring __cdecl winrt::impl::trim_hresult_message(wchar_t *param_1,uint param_2)
   uint in_R8D;
   
   uVar2 = (ulonglong)in_R8D;
-  puVar3 = (ushort *)(CONCAT44(in_register_00000014,param_2) + -2 + uVar2 * 2);
+  puVar3 = (ushort *)(CONCAT44(in_register_00000014,size) + -2 + uVar2 * 2);
   while ((in_R8D != 0 && (iVar1 = isspace((uint)*puVar3), iVar1 != 0))) {
     puVar3 = puVar3 + -1;
     in_R8D = (int)uVar2 - 1;
     uVar2 = (ulonglong)in_R8D;
   }
-  param_1[0] = L'\0';
-  param_1[1] = L'\0';
-  param_1[2] = L'\0';
-  param_1[3] = L'\0';
-  __Platform_WindowsCreateString(CONCAT44(in_register_00000014,param_2),uVar2,param_1);
-  return (hstring)(handle<winrt::impl::hstring_traits>)param_1;
+  message[0] = L'\0';
+  message[1] = L'\0';
+  message[2] = L'\0';
+  message[3] = L'\0';
+  __Platform_WindowsCreateString(CONCAT44(in_register_00000014,size),uVar2,message);
+  return (hstring)(handle<winrt::impl::hstring_traits>)message;
 }
 
 
@@ -4148,27 +4164,27 @@ bool __thiscall
 winrt::Windows::Xbox::Management::Deployment::
 impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
 ::CheckLicense(impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-               *this,bool *param_1)
+               *this,bool *isTrial)
 
 {
-  int iVar1;
+  int result;
   impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-  *piVar2;
+  *piVar1;
   undefined1 local_res8 [32];
   
   local_res8[0] = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
                *)0x0) {
-    piVar2 = (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
+    piVar1 = (impl_IDownloadableContentPackage<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x98))(*(longlong **)piVar2,param_1,local_res8);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x98))(*(longlong **)piVar1,isTrial,local_res8);
+  if (result == 0) {
     return (bool)local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4178,32 +4194,32 @@ IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPa
 winrt::Windows::Xbox::Management::Deployment::
 impl_IDownloadableContentPackageManager<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager>
 ::FindPackages(impl_IDownloadableContentPackageManager<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager>
-               *this,InstalledPackagesFilter param_1)
+               *this,InstalledPackagesFilter filter)
 
 {
-  int iVar1;
+  int result;
   impl_IDownloadableContentPackageManager<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager>
-  *piVar2;
+  *piVar1;
   undefined4 in_register_00000014;
-  IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage> IVar3;
+  IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage> IVar2;
   undefined4 in_R8D;
   
-  IVar3._4_4_ = in_register_00000014;
-  IVar3._0_4_ = param_1;
-  *(undefined8 *)IVar3 = 0;
-  piVar2 = this + -8;
+  IVar2._4_4_ = in_register_00000014;
+  IVar2._0_4_ = filter;
+  *(undefined8 *)IVar2 = 0;
+  piVar1 = this + -8;
   if (this == (impl_IDownloadableContentPackageManager<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager>
                *)0x0) {
-    piVar2 = (impl_IDownloadableContentPackageManager<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager>
+    piVar1 = (impl_IDownloadableContentPackageManager<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackageManager>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))
-                    (*(longlong **)piVar2,in_R8D,IVar3,in_R8D,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return IVar3;
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))
+                     (*(longlong **)piVar1,in_R8D,IVar2,in_R8D,1,0xfffffffffffffffe);
+  if (result == 0) {
+    return IVar2;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4216,7 +4232,7 @@ hstring __thiscall winrt::hresult_error::message(hresult_error *this)
   LPVOID lpMem;
   int iVar2;
   HANDLE hHeap;
-  uint uVar3;
+  uint size;
   handle<winrt::impl::hstring_traits> in_RDX;
   int local_res8 [2];
   BSTR local_res18;
@@ -4237,13 +4253,13 @@ hstring __thiscall winrt::hresult_error::message(hresult_error *this)
     if ((iVar2 == 0) && (local_res8[0] == this->m_code)) {
       if (local_res18 == (BSTR)0x0) {
         SysStringLen(local_38);
-        uVar3 = (uint)local_38;
+        size = (uint)local_38;
       }
       else {
         SysStringLen(local_res18);
-        uVar3 = (uint)local_res18;
+        size = (uint)local_res18;
       }
-      impl::trim_hresult_message((wchar_t *)in_RDX.m_value,uVar3);
+      winrt::impl::trim_hresult_message((wchar_t *)in_RDX.m_value,size);
       if (local_res20 != (BSTR)0x0) {
         SysFreeString(local_res20);
         local_res20 = (BSTR)0x0;
@@ -4272,7 +4288,7 @@ hstring __thiscall winrt::hresult_error::message(hresult_error *this)
   }
   local_30 = (LPVOID)0x0;
   FormatMessageW(0x1300,(LPCVOID)0x0,this->m_code,0x400,(LPWSTR)&local_30,0,(va_list *)0x0);
-  impl::trim_hresult_message((wchar_t *)in_RDX.m_value,(uint)local_30);
+  winrt::impl::trim_hresult_message((wchar_t *)in_RDX.m_value,(uint)local_30);
   lpMem = local_30;
   if (local_30 != (LPVOID)0x0) {
     hHeap = GetProcessHeap();
@@ -4291,24 +4307,24 @@ impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Ma
             *this)
 
 {
-  int iVar1;
+  int result;
   impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
+    piVar1 = (impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x68))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x68))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4321,24 +4337,24 @@ impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Ma
                  *this)
 
 {
-  int iVar1;
+  int result;
   impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability> in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
+    piVar1 = (impl___ICatalogItemDetailsPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogItemDetailsPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x90))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x90))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4392,26 +4408,26 @@ winrt::Microsoft::Xbox::Services::Marketplace::
 impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogServicePublicNonVirtuals>
 ::GetCatalogItemDetailsAsync
           (impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogServicePublicNonVirtuals>
-           *this,vector_view<winrt::hstring> *param_1)
+           *this,vector_view<winrt::hstring> *productIds)
 
 {
   longlong *plVar1;
-  int iVar2;
+  int result;
   impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogServicePublicNonVirtuals>
-  *piVar3;
+  *piVar2;
   longlong *in_R8;
   undefined8 in_R9;
   
-  (param_1->m_pair).first = (IVectorView<winrt::hstring>)0x0;
-  piVar3 = this + -8;
+  (productIds->m_pair).first = (IVectorView<winrt::hstring>)0x0;
+  piVar2 = this + -8;
   if (this == (impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogServicePublicNonVirtuals>
                *)0x0) {
-    piVar3 = (impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogServicePublicNonVirtuals>
+    piVar2 = (impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__ICatalogServicePublicNonVirtuals>
               *)0x0;
   }
-  iVar2 = (**(code **)(**(longlong **)piVar3 + 0x40))
-                    (*(longlong **)piVar3,*in_R8,param_1,in_R9,1,0xfffffffffffffffe);
-  if (iVar2 == 0) {
+  result = (**(code **)(**(longlong **)piVar2 + 0x40))
+                     (*(longlong **)piVar2,*in_R8,productIds,in_R9,1,0xfffffffffffffffe);
+  if (result == 0) {
     if ((undefined1 *)in_R8[1] != (undefined1 *)0x0) {
       *(undefined1 *)in_R8[1] = 1;
     }
@@ -4424,10 +4440,10 @@ impl___ICatalogServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Market
       (**(code **)(*plVar1 + 0x10))();
     }
     return (IAsyncOperation<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>_>
-            )param_1;
+            )productIds;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar2);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4440,24 +4456,24 @@ impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketp
       *this)
 
 {
-  int iVar1;
+  int result;
   impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   Uri in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
+    piVar1 = (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4470,24 +4486,24 @@ impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketp
                 *this)
 
 {
-  int iVar1;
+  int result;
   impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   MediaItemType local_res8 [8];
   
   local_res8[0] = Unknown;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
+    piVar1 = (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x40))(*(longlong **)piVar2,local_res8);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x40))(*(longlong **)piVar1,local_res8);
+  if (result == 0) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4510,24 +4526,24 @@ impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketp
             *this)
 
 {
-  int iVar1;
+  int result;
   impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
+    piVar1 = (impl___IInventoryItemPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x48))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x48))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4595,24 +4611,24 @@ impl___IInventoryItemsResultPublicNonVirtuals<winrt::Microsoft::Xbox::Services::
         *this)
 
 {
-  int iVar1;
+  int result;
   impl___IInventoryItemsResultPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem> in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___IInventoryItemsResultPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IInventoryItemsResultPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals>
+    piVar1 = (impl___IInventoryItemsResultPublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryItemsResultPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4623,34 +4639,36 @@ winrt::Microsoft::Xbox::Services::Marketplace::
 impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
 ::GetInventoryItemsAsync
           (impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
-           *this,MediaItemType param_1,bool param_2,bool param_3)
+           *this,MediaItemType mediaItemType,bool expandSatisfyingEntitlements,
+          bool includeAllItemStatesAndAvailabilities)
 
 {
-  int iVar1;
+  int result;
   impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   undefined4 in_register_00000014;
-  IAsyncOperation<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult> IVar3;
+  IAsyncOperation<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItemsResult> IVar2;
   undefined7 in_register_00000081;
   undefined1 in_stack_00000028;
   
-  IVar3._4_4_ = in_register_00000014;
-  IVar3._0_4_ = param_1;
-  *(undefined8 *)IVar3 = 0;
-  piVar2 = this + -8;
+  IVar2._4_4_ = in_register_00000014;
+  IVar2._0_4_ = mediaItemType;
+  *(undefined8 *)IVar2 = 0;
+  piVar1 = this + -8;
   if (this == (impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
+    piVar1 = (impl___IInventoryServicePublicNonVirtuals<winrt::Microsoft::Xbox::Services::Marketplace::__IInventoryServicePublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x40))
-                    (*(longlong **)piVar2,CONCAT71(in_register_00000081,param_2) & 0xffffffff,
-                     param_3,in_stack_00000028,IVar3);
-  if (iVar1 == 0) {
-    return IVar3;
+  result = (**(code **)(**(longlong **)piVar1 + 0x40))
+                     (*(longlong **)piVar1,
+                      CONCAT71(in_register_00000081,expandSatisfyingEntitlements) & 0xffffffff,
+                      includeAllItemStatesAndAvailabilities,in_stack_00000028,IVar2);
+  if (result == 0) {
+    return IVar2;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4661,31 +4679,31 @@ winrt::Windows::Xbox::System::impl_IUser<winrt::Windows::Xbox::System::IUser>::X
           (impl_IUser<winrt::Windows::Xbox::System::IUser> *this)
 
 {
-  int iVar1;
-  impl_IUser<winrt::Windows::Xbox::System::IUser> *piVar2;
+  int result;
+  impl_IUser<winrt::Windows::Xbox::System::IUser> *piVar1;
   handle<winrt::impl::hstring_traits> in_RDX;
   
   *(undefined8 *)in_RDX.m_value = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl_IUser<winrt::Windows::Xbox::System::IUser> *)0x0) {
-    piVar2 = (impl_IUser<winrt::Windows::Xbox::System::IUser> *)0x0;
+    piVar1 = (impl_IUser<winrt::Windows::Xbox::System::IUser> *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x78))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x78))();
+  if (result == 0) {
     return (hstring)(handle<winrt::impl::hstring_traits>)in_RDX.m_value;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
 // 143844980  make_array_iterator<winrt::hstring>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:1891)
 
 hstring * __cdecl
-winrt::impl::make_array_iterator<winrt::hstring>(hstring *param_1,uint param_2,uint param_3)
+winrt::impl::make_array_iterator<winrt::hstring>(hstring *data,uint __formal,uint index)
 
 {
-  return param_1 + param_3;
+  return data + index;
 }
 
 
@@ -4734,24 +4752,24 @@ impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXb
                  *this)
 
 {
-  int iVar1;
+  int result;
   impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   CatalogService in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
+    piVar1 = (impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0xc0))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0xc0))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4764,24 +4782,24 @@ impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXb
                    *this)
 
 {
-  int iVar1;
+  int result;
   impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
-  *piVar2;
+  *piVar1;
   InventoryService in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
                *)0x0) {
-    piVar2 = (impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
+    piVar1 = (impl___IXboxLiveContextPublicNonVirtuals<winrt::Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 200))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 200))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4791,27 +4809,27 @@ XboxLiveContext __thiscall
 winrt::Microsoft::Xbox::Services::
 impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>::
 CreateInstance(impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
-               *this,User *param_1)
+               *this,User *user)
 
 {
-  int iVar1;
+  int result;
   impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
-  *piVar2;
+  *piVar1;
   undefined8 *in_R8;
   
-  *param_1 = (User)0x0;
-  piVar2 = this + -8;
+  *user = (User)0x0;
+  piVar1 = this + -8;
   if (this == (impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
                *)0x0) {
-    piVar2 = (impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
+    piVar1 = (impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
               *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))(*(longlong **)piVar2,*in_R8,param_1);
-  if (iVar1 == 0) {
-    return (XboxLiveContext)param_1;
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))(*(longlong **)piVar1,*in_R8,user);
+  if (result == 0) {
+    return (XboxLiveContext)user;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -4825,8 +4843,7 @@ CreateInstance(impl___IXboxLiveContextFactory<winrt::Microsoft::Xbox::Services::
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 XboxLiveContext * __thiscall
-winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
-          (XboxLiveContext *this,User *param_1)
+winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext(XboxLiveContext *this,User *user)
 
 {
   __IXboxLiveContextFactory _Var1;
@@ -4852,7 +4869,7 @@ winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
                            ::__l2::_thread_safe_static_guard_0__),
      `struct_winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory___cdecl_winrt::get_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>(void)'
      ::__l2::_thread_safe_static_guard_0__ == -1)) {
-    impl::
+    winrt::impl::
     get_agile_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::Microsoft::Xbox::Services::__IXboxLiveContextFactory>
               ();
     atexit(`winrt::
@@ -4870,7 +4887,7 @@ winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
     iVar2 = RoGetActivationFactory(local_38,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d,&local_50);
     if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar2);
+      winrt::impl::throw_hresult(iVar2);
     }
   }
   else {
@@ -4882,11 +4899,11 @@ winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
   }
   *this = (XboxLiveContext)0x0;
   local_58 = 0x11;
-  iVar2 = (**(code **)(*(longlong *)local_50 + 0x30))(local_50,*param_1,this);
+  iVar2 = (**(code **)(*(longlong *)local_50 + 0x30))(local_50,*user,this);
   _Var1 = local_50;
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    impl::throw_hresult(iVar2);
+    winrt::impl::throw_hresult(iVar2);
   }
   if (local_50 != (__IXboxLiveContextFactory)0x0) {
     local_50 = (__IXboxLiveContextFactory)0x0;
@@ -4901,48 +4918,48 @@ winrt::Microsoft::Xbox::Services::XboxLiveContext::XboxLiveContext
 hstring * __cdecl
 std::
 copy_n<std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>,unsigned_int,winrt::hstring_*>
-          (_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_> param_1,
-          uint param_2,hstring *param_3)
+          (_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_> _First,
+          uint _Count_raw,hstring *_Dest)
 
 {
   hstring hVar1;
-  int iVar2;
+  int result;
   hstring local_res20;
   hstring local_28 [2];
   
-  if (param_2 != 0) {
+  if (_Count_raw != 0) {
     while( true ) {
       local_res20.m_handle.m_value = (handle<winrt::impl::hstring_traits>)(HSTRING__ *)0x0;
-      iVar2 = __Platform_WindowsDuplicateString(((param_1._Ptr)->m_handle).m_value,&local_res20);
+      result = __Platform_WindowsDuplicateString(((_First._Ptr)->m_handle).m_value,&local_res20);
       hVar1.m_handle.m_value = local_res20.m_handle.m_value;
-      if (iVar2 != 0) {
+      if (result != 0) {
                     /* WARNING: Subroutine does not return */
-        winrt::impl::throw_hresult(iVar2);
+        winrt::impl::throw_hresult(result);
       }
-      if (param_3 == local_28) {
+      if (_Dest == local_28) {
         if (local_res20.m_handle.m_value != (HSTRING__ *)0x0) {
           __Platform_WindowsDeleteString();
         }
       }
       else {
-        if ((param_3->m_handle).m_value != (HSTRING__ *)0x0) {
+        if ((_Dest->m_handle).m_value != (HSTRING__ *)0x0) {
           __Platform_WindowsDeleteString();
         }
-        (param_3->m_handle).m_value = (HSTRING__ *)hVar1.m_handle.m_value;
+        (_Dest->m_handle).m_value = (HSTRING__ *)hVar1.m_handle.m_value;
       }
-      param_3 = param_3 + 1;
-      param_2 = param_2 - 1;
-      if (param_2 == 0) break;
-      param_1._Ptr = param_1._Ptr + 1;
+      _Dest = _Dest + 1;
+      _Count_raw = _Count_raw - 1;
+      if (_Count_raw == 0) break;
+      _First._Ptr = _First._Ptr + 1;
     }
   }
-  return param_3;
+  return _Dest;
 }
 
 
 // 1438457A0  operator==  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:2597)
 
-bool __cdecl winrt::Windows::Foundation::operator==(IUnknown *param_1,IUnknown *param_2)
+bool __cdecl winrt::Windows::Foundation::operator==(IUnknown *left,IUnknown *right)
 
 {
   IUnknown *pIVar1;
@@ -4954,11 +4971,11 @@ bool __cdecl winrt::Windows::Foundation::operator==(IUnknown *param_1,IUnknown *
   longlong *local_res8;
   longlong *local_res10;
   
-  pIVar1 = param_1->m_ptr;
-  if (pIVar1 == param_2->m_ptr) {
+  pIVar1 = left->m_ptr;
+  if (pIVar1 == right->m_ptr) {
     return true;
   }
-  if ((pIVar1 == (IUnknown *)0x0) || (param_2->m_ptr == (IUnknown *)0x0)) {
+  if ((pIVar1 == (IUnknown *)0x0) || (right->m_ptr == (IUnknown *)0x0)) {
     return false;
   }
   local_res8 = (longlong *)0x0;
@@ -4968,11 +4985,11 @@ bool __cdecl winrt::Windows::Foundation::operator==(IUnknown *param_1,IUnknown *
   plVar2 = local_res8;
   if (iVar4 != 0) {
                     /* WARNING: Subroutine does not return */
-    impl::throw_hresult(iVar4);
+    winrt::impl::throw_hresult(iVar4);
   }
   local_res10 = (longlong *)0x0;
-  iVar4 = (**(code **)*param_2->m_ptr)
-                    (param_2->m_ptr,&_GUID_00000000_0000_0000_c000_000000000046,&local_res10);
+  iVar4 = (**(code **)*right->m_ptr)
+                    (right->m_ptr,&_GUID_00000000_0000_0000_c000_000000000046,&local_res10);
   plVar3 = local_res10;
   if (iVar4 == 0) {
     bVar5 = plVar2 == local_res10;
@@ -4988,7 +5005,7 @@ bool __cdecl winrt::Windows::Foundation::operator==(IUnknown *param_1,IUnknown *
     return bVar5;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar4);
+  winrt::impl::throw_hresult(iVar4);
 }
 
 
@@ -5077,10 +5094,10 @@ winrt::impl::empty_value<winrt::Microsoft::Xbox::Services::Marketplace::Inventor
 
 // 143843B10  clear_abi<HSTRING__>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:3305)
 
-void __cdecl winrt::impl::clear_abi<HSTRING__>(HSTRING__ **param_1)
+void __cdecl winrt::impl::clear_abi<HSTRING__>(HSTRING__ **value)
 
 {
-  *param_1 = (HSTRING__ *)0x0;
+  *value = (HSTRING__ *)0x0;
   return;
 }
 
@@ -5091,10 +5108,10 @@ IIterable<HSTRING___*> * __cdecl
 winrt::
 to_abi<winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>,winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,0>
           (producer<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>,void>
-           *param_1)
+           *from)
 
 {
-  return (IIterable<HSTRING___*> *)param_1;
+  return (IIterable<HSTRING___*> *)from;
 }
 
 
@@ -5104,10 +5121,10 @@ IIterator<HSTRING___*> * __cdecl
 winrt::
 to_abi<winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>,winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,0>
           (producer<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>,void>
-           *param_1)
+           *from)
 
 {
-  return (IIterator<HSTRING___*> *)param_1;
+  return (IIterator<HSTRING___*> *)from;
 }
 
 
@@ -5117,10 +5134,10 @@ IVectorView<HSTRING___*> * __cdecl
 winrt::
 to_abi<winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,0>
           (producer<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,void>
-           *param_1)
+           *from)
 
 {
-  return (IVectorView<HSTRING___*> *)param_1;
+  return (IVectorView<HSTRING___*> *)from;
 }
 
 
@@ -5130,7 +5147,7 @@ IIterator<winrt::hstring> __cdecl
 winrt::
 make<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>,winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>_*,0>
           (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
-           **param_1)
+           **<args_0>)
 
 {
   longlong *plVar1;
@@ -5141,11 +5158,11 @@ make<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_ite
   scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
   *psVar5;
   scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
-  *psVar6;
+  *ptr;
   longlong *in_RDX;
   
-  *param_1 = (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
-              *)0x0;
+  *<args_0> = (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
+               *)0x0;
   pvVar4 = ::operator_new(0x30);
   if (pvVar4 == (void *)0x0) {
     pvVar4 = (void *)0x0;
@@ -5173,13 +5190,13 @@ make<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_ite
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          psVar6 = (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
-                    *)0x0;
+          ptr = (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
+                 *)0x0;
           if (psVar2 != (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
                          *)0xfffffffffffffff8) {
-            psVar6 = psVar2;
+            ptr = psVar2;
           }
-          ::operator_delete(psVar6,0x38);
+          ::operator_delete(ptr,0x38);
         }
       }
       *(scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
@@ -5195,8 +5212,8 @@ make<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_ite
     psVar5 = (scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>
               *)0x0;
   }
-  *param_1 = psVar5;
-  return (IIterator<winrt::hstring>)param_1;
+  *<args_0> = psVar5;
+  return (IIterator<winrt::hstring>)<args_0>;
 }
 
 
@@ -5206,7 +5223,7 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::QueryInterface(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *id,void **object)
 
 {
   T_HRESULT TVar1;
@@ -5221,7 +5238,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)&DAT_00000008;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-          ::QueryInterface(this_00,param_1,param_2);
+          ::QueryInterface(this_00,id,object);
   return TVar1;
 }
 
@@ -5232,7 +5249,7 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::QueryInterface(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *id,void **object)
 
 {
   T_HRESULT TVar1;
@@ -5247,7 +5264,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)&DAT_00000008;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-          ::QueryInterface(this_00,param_1,param_2);
+          ::QueryInterface(this_00,id,object);
   return TVar1;
 }
 
@@ -5258,7 +5275,7 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::QueryInterface(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *id,void **object)
 
 {
   longlong lVar1;
@@ -5271,9 +5288,9 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
   produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
   *ppVar6;
   
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
+  lVar1._0_4_ = id->Data1;
+  lVar1._4_2_ = id->Data2;
+  lVar1._6_2_ = id->Data3;
   ppVar6 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
             *)0x0;
   ppVar5 = this + -1;
@@ -5282,21 +5299,21 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
     ppVar5 = ppVar6;
   }
   ppVar4 = ppVar6;
-  if (((lVar1 == 0x50a466158c304ebb) && (*(longlong *)param_1->Data4 == 0x363244cd9e872988)) &&
+  if (((lVar1 == 0x50a466158c304ebb) && (*(longlong *)id->Data4 == 0x363244cd9e872988)) &&
      (ppVar4 = ppVar5 + 1,
      ppVar5 == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
                 *)0x0)) {
     ppVar4 = ppVar6;
   }
-  *param_2 = ppVar4;
+  *object = ppVar4;
   if (ppVar4 == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
                  *)0x0) {
-    lVar2._0_4_ = param_1->Data1;
-    lVar2._4_2_ = param_1->Data2;
-    lVar2._6_2_ = param_1->Data3;
-    if (((lVar2 != 0x4c6ab12daf86e2e0) || (*(longlong *)param_1->Data4 != 0x901e1065aad75a9c)) &&
-       ((lVar3._0_4_ = param_1->Data1, lVar3._4_2_ = param_1->Data2, lVar3._6_2_ = param_1->Data3,
-        lVar3 != 0 || (*(longlong *)param_1->Data4 != 0x46000000000000c0)))) {
+    lVar2._0_4_ = id->Data1;
+    lVar2._4_2_ = id->Data2;
+    lVar2._6_2_ = id->Data3;
+    if (((lVar2 != 0x4c6ab12daf86e2e0) || (*(longlong *)id->Data4 != 0x901e1065aad75a9c)) &&
+       ((lVar3._0_4_ = id->Data1, lVar3._4_2_ = id->Data2, lVar3._6_2_ = id->Data3, lVar3 != 0 ||
+        (*(longlong *)id->Data4 != 0x46000000000000c0)))) {
       return 0x80004002;
     }
     ppVar4 = ppVar5 + 1;
@@ -5304,7 +5321,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                    *)0x0) {
       ppVar4 = ppVar6;
     }
-    *param_2 = ppVar4;
+    *object = ppVar4;
   }
   LOCK();
   *(int *)(ppVar5 + 2) = *(int *)(ppVar5 + 2) + 1;
@@ -5408,27 +5425,27 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
   int iVar2;
   ulong uVar3;
   produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-  *ppVar4;
+  *ptr;
   
-  ppVar4 = this + -3;
+  ptr = this + -3;
   if (this == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
                *)0x0) {
-    ppVar4 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-              *)0x0;
+    ptr = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
+           *)0x0;
   }
   LOCK();
-  ppVar1 = ppVar4 + 4;
+  ppVar1 = ptr + 4;
   iVar2 = *(int *)ppVar1;
   *(int *)ppVar1 = *(int *)ppVar1 + -1;
   UNLOCK();
   uVar3 = iVar2 - 1;
   if (uVar3 == 0) {
-    if (ppVar4 == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-                   *)0xfffffffffffffff8) {
-      ppVar4 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-                *)0x0;
+    if (ptr == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
+                *)0xfffffffffffffff8) {
+      ptr = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
+             *)0x0;
     }
-    ::operator_delete(ppVar4,(ulonglong)(iVar2 + 0x37));
+    ::operator_delete(ptr,(ulonglong)(iVar2 + 0x37));
   }
   return uVar3;
 }
@@ -5448,27 +5465,27 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
   int iVar2;
   ulong uVar3;
   produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-  *ppVar4;
+  *ptr;
   
-  ppVar4 = this + -2;
+  ptr = this + -2;
   if (this == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
-    ppVar4 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-              *)0x0;
+    ptr = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+           *)0x0;
   }
   LOCK();
-  ppVar1 = ppVar4 + 4;
+  ppVar1 = ptr + 4;
   iVar2 = *(int *)ppVar1;
   *(int *)ppVar1 = *(int *)ppVar1 + -1;
   UNLOCK();
   uVar3 = iVar2 - 1;
   if (uVar3 == 0) {
-    if (ppVar4 == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-                   *)0xfffffffffffffff8) {
-      ppVar4 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-                *)0x0;
+    if (ptr == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+                *)0xfffffffffffffff8) {
+      ptr = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+             *)0x0;
     }
-    ::operator_delete(ppVar4,(ulonglong)(iVar2 + 0x37));
+    ::operator_delete(ptr,(ulonglong)(iVar2 + 0x37));
   }
   return uVar3;
 }
@@ -5489,50 +5506,50 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
   int iVar3;
   int iVar4;
   produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-  pVar5;
+  ptr;
   produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-  pVar6;
-  ulong uVar7;
+  ptr_00;
+  ulong uVar5;
   
-  pVar6 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-           )(this + -1);
+  ptr_00 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+            )(this + -1);
   if (this == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
                *)0x0) {
-    pVar6 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-             )0x0;
+    ptr_00 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+              )0x0;
   }
   LOCK();
   ppVar1 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-            *)((longlong)pVar6 + 0x10);
+            *)((longlong)ptr_00 + 0x10);
   iVar3 = *(int *)ppVar1;
   *(int *)ppVar1 = *(int *)ppVar1 + -1;
   UNLOCK();
-  uVar7 = iVar3 - 1;
-  if ((uVar7 == 0) &&
-     (pVar6 != (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                )0x0)) {
-    pVar5 = *(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-              *)((longlong)pVar6 + 0x18);
-    if (pVar5 != (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                  )0x0) {
-      *(undefined8 *)((longlong)pVar6 + 0x18) = 0;
+  uVar5 = iVar3 - 1;
+  if ((uVar5 == 0) &&
+     (ptr_00 != (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+                 )0x0)) {
+    ptr = *(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+            *)((longlong)ptr_00 + 0x18);
+    if (ptr != (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+                )0x0) {
+      *(undefined8 *)((longlong)ptr_00 + 0x18) = 0;
       LOCK();
-      piVar2 = (int *)((longlong)pVar5 + 0x20);
+      piVar2 = (int *)((longlong)ptr + 0x20);
       iVar4 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
       if (iVar4 == 1) {
-        if (pVar5 == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                      )0xfffffffffffffff8) {
-          pVar5 = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                   )0x0;
+        if (ptr == (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+                    )0xfffffffffffffff8) {
+          ptr = (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+                 )0x0;
         }
-        ::operator_delete((void *)pVar5,(ulonglong)(iVar3 + 0x37));
+        ::operator_delete((void *)ptr,(ulonglong)(iVar3 + 0x37));
       }
     }
-    ::operator_delete((void *)pVar6,0x30);
+    ::operator_delete((void *)ptr_00,0x30);
   }
-  return uVar7;
+  return uVar5;
 }
 
 
@@ -5544,14 +5561,14 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::abi_GetIids(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-              *this,uint *param_1,_GUID **param_2)
+              *this,uint *count,_GUID **array)
 
 {
   _GUID *p_Var1;
   
-  *param_1 = 2;
+  *count = 2;
   p_Var1 = CoTaskMemAlloc(0x20);
-  *param_2 = p_Var1;
+  *array = p_Var1;
   if (p_Var1 == (_GUID *)0x0) {
     return 0x8007000e;
   }
@@ -5569,14 +5586,14 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::abi_GetIids(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-              *this,uint *param_1,_GUID **param_2)
+              *this,uint *count,_GUID **array)
 
 {
   _GUID *p_Var1;
   
-  *param_1 = 2;
+  *count = 2;
   p_Var1 = CoTaskMemAlloc(0x20);
-  *param_2 = p_Var1;
+  *array = p_Var1;
   if (p_Var1 == (_GUID *)0x0) {
     return 0x8007000e;
   }
@@ -5593,14 +5610,14 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_GetIids(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-              *this,uint *param_1,_GUID **param_2)
+              *this,uint *count,_GUID **array)
 
 {
   _GUID *p_Var1;
   
-  *param_1 = 1;
+  *count = 1;
   p_Var1 = CoTaskMemAlloc(0x10);
-  *param_2 = p_Var1;
+  *array = p_Var1;
   if (p_Var1 == (_GUID *)0x0) {
     return 0x8007000e;
   }
@@ -5616,7 +5633,7 @@ winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::abi_GetRuntimeClassName
           (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **name)
 
 {
   T_HRESULT TVar1;
@@ -5631,7 +5648,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)&DAT_00000008;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-          ::abi_GetRuntimeClassName(this_00,param_1);
+          ::abi_GetRuntimeClassName(this_00,name);
   return TVar1;
 }
 
@@ -5643,7 +5660,7 @@ winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::abi_GetRuntimeClassName
           (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **name)
 
 {
   T_HRESULT TVar1;
@@ -5658,7 +5675,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)&DAT_00000008;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-          ::abi_GetRuntimeClassName(this_00,param_1);
+          ::abi_GetRuntimeClassName(this_00,name);
   return TVar1;
 }
 
@@ -5670,7 +5687,7 @@ winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_GetRuntimeClassName
           (produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **name)
 
 {
   T_HRESULT TVar1;
@@ -5685,7 +5702,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)0x0;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-          ::abi_GetRuntimeClassName(this_00,param_1);
+          ::abi_GetRuntimeClassName(this_00,name);
   return TVar1;
 }
 
@@ -5696,7 +5713,7 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::abi_GetTrustLevel(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-                    *this,TrustLevel *param_1)
+                    *this,TrustLevel *trustLevel)
 
 {
   T_HRESULT TVar1;
@@ -5711,7 +5728,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)&DAT_00000008;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-          ::abi_GetTrustLevel(this_00,param_1);
+          ::abi_GetTrustLevel(this_00,trustLevel);
   return TVar1;
 }
 
@@ -5722,7 +5739,7 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::abi_GetTrustLevel(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-                    *this,TrustLevel *param_1)
+                    *this,TrustLevel *trustLevel)
 
 {
   T_HRESULT TVar1;
@@ -5737,7 +5754,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)&DAT_00000008;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-          ::abi_GetTrustLevel(this_00,param_1);
+          ::abi_GetTrustLevel(this_00,trustLevel);
   return TVar1;
 }
 
@@ -5748,7 +5765,7 @@ undefined4 __thiscall
 winrt::impl::
 produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_GetTrustLevel(produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                    *this,TrustLevel *param_1)
+                    *this,TrustLevel *trustLevel)
 
 {
   T_HRESULT TVar1;
@@ -5763,7 +5780,7 @@ produce_base<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_c
                *)0x0;
   }
   TVar1 = implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-          ::abi_GetTrustLevel(this_00,param_1);
+          ::abi_GetTrustLevel(this_00,trustLevel);
   return TVar1;
 }
 
@@ -5774,7 +5791,7 @@ undefined4 __thiscall
 winrt::
 implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::QueryInterface(implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-                 *this,_GUID *param_1,void **param_2)
+                 *this,_GUID *id,void **object)
 
 {
   longlong lVar1;
@@ -5783,10 +5800,10 @@ implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_con
   longlong lVar4;
   longlong *plVar5;
   
-  lVar1._0_4_ = param_1->Data1;
-  lVar1._4_2_ = param_1->Data2;
-  lVar1._6_2_ = param_1->Data3;
-  if ((lVar1 == 0x5f69a03a2f13c006) && (*(longlong *)param_1->Data4 == 0x3e42333ea47590b0)) {
+  lVar1._0_4_ = id->Data1;
+  lVar1._4_2_ = id->Data2;
+  lVar1._6_2_ = id->Data3;
+  if ((lVar1 == 0x5f69a03a2f13c006) && (*(longlong *)id->Data4 == 0x3e42333ea47590b0)) {
     plVar5 = &this->_padding_;
     if (this == (implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
                  *)0x0) {
@@ -5794,10 +5811,10 @@ implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_con
     }
   }
   else {
-    lVar2._0_4_ = param_1->Data1;
-    lVar2._4_2_ = param_1->Data2;
-    lVar2._6_2_ = param_1->Data3;
-    if ((lVar2 == 0x5a0b3bfce2fcc7c1) && (*(longlong *)param_1->Data4 == 0x7ecbd169e772b0b2)) {
+    lVar2._0_4_ = id->Data1;
+    lVar2._4_2_ = id->Data2;
+    lVar2._6_2_ = id->Data3;
+    if ((lVar2 == 0x5a0b3bfce2fcc7c1) && (*(longlong *)id->Data4 == 0x7ecbd169e772b0b2)) {
       plVar5 = &this->_padding_;
       if (this == (implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
                    *)0x0) {
@@ -5808,14 +5825,14 @@ implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_con
       plVar5 = (longlong *)0x0;
     }
   }
-  *param_2 = plVar5;
+  *object = plVar5;
   if (plVar5 == (longlong *)0x0) {
-    lVar3._0_4_ = param_1->Data1;
-    lVar3._4_2_ = param_1->Data2;
-    lVar3._6_2_ = param_1->Data3;
-    if (((lVar3 != 0x4c6ab12daf86e2e0) || (*(longlong *)param_1->Data4 != 0x901e1065aad75a9c)) &&
-       ((lVar4._0_4_ = param_1->Data1, lVar4._4_2_ = param_1->Data2, lVar4._6_2_ = param_1->Data3,
-        lVar4 != 0 || (*(longlong *)param_1->Data4 != 0x46000000000000c0)))) {
+    lVar3._0_4_ = id->Data1;
+    lVar3._4_2_ = id->Data2;
+    lVar3._6_2_ = id->Data3;
+    if (((lVar3 != 0x4c6ab12daf86e2e0) || (*(longlong *)id->Data4 != 0x901e1065aad75a9c)) &&
+       ((lVar4._0_4_ = id->Data1, lVar4._4_2_ = id->Data2, lVar4._6_2_ = id->Data3, lVar4 != 0 ||
+        (*(longlong *)id->Data4 != 0x46000000000000c0)))) {
       return 0x80004002;
     }
     plVar5 = &this->_padding_;
@@ -5823,7 +5840,7 @@ implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_con
                  *)0x0) {
       plVar5 = (longlong *)0x0;
     }
-    *param_2 = plVar5;
+    *object = plVar5;
   }
   LOCK();
   this->m_references = (atomic<unsigned_int>)((int)this->m_references + 1);
@@ -5839,7 +5856,7 @@ winrt::
 implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::abi_GetRuntimeClassName
           (implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **name)
 
 {
   if (this == (implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
@@ -5859,7 +5876,7 @@ winrt::
 implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_GetRuntimeClassName
           (implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **name)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -5905,10 +5922,10 @@ undefined4 __thiscall
 winrt::
 implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::abi_GetTrustLevel(implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-                    *this,TrustLevel *param_1)
+                    *this,TrustLevel *trustLevel)
 
 {
-  *param_1 = BaseTrust;
+  *trustLevel = BaseTrust;
   return 0;
 }
 
@@ -5919,10 +5936,10 @@ undefined4 __thiscall
 winrt::
 implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_GetTrustLevel(implements<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::non_agile,winrt::no_weak_ref,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                    *this,TrustLevel *param_1)
+                    *this,TrustLevel *trustLevel)
 
 {
-  *param_1 = BaseTrust;
+  *trustLevel = BaseTrust;
   return 0;
 }
 
@@ -6008,7 +6025,7 @@ get_agile_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downl
 {
   longlong *plVar1;
   longlong *plVar2;
-  int iVar3;
+  int result;
   IActivationFactory in_RCX;
   undefined1 auStack_78 [32];
   longlong *local_58;
@@ -6026,8 +6043,8 @@ get_agile_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downl
             (L"Windows.Xbox.Management.Deployment.DownloadableContentPackageManager",0x44,local_30,
              &local_38);
   local_58 = (longlong *)0x0;
-  iVar3 = RoGetActivationFactory(local_38,&_GUID_00000035_0000_0000_c000_000000000046,&local_58);
-  if (iVar3 == 0) {
+  result = RoGetActivationFactory(local_38,&_GUID_00000035_0000_0000_c000_000000000046,&local_58);
+  if (result == 0) {
     local_50 = (longlong *)0x0;
     local_48 = 2;
     (**(code **)*local_58)(local_58,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_50);
@@ -6048,7 +6065,7 @@ get_agile_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downl
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar3);
+  throw_hresult(result);
 }
 
 
@@ -6065,7 +6082,7 @@ get_agile_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Prod
 {
   longlong *plVar1;
   longlong *plVar2;
-  int iVar3;
+  int result;
   IProductStatics in_RCX;
   undefined1 auStack_78 [32];
   longlong *local_58;
@@ -6082,8 +6099,8 @@ get_agile_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Prod
   __Platform_WindowsCreateStringReference
             (L"Windows.Xbox.ApplicationModel.Store.Product",0x2b,local_30,&local_38);
   local_58 = (longlong *)0x0;
-  iVar3 = RoGetActivationFactory(local_38,&_GUID_76efb705_bdd4_4f6a_8d89_a9511d40afe7,&local_58);
-  if (iVar3 == 0) {
+  result = RoGetActivationFactory(local_38,&_GUID_76efb705_bdd4_4f6a_8d89_a9511d40afe7,&local_58);
+  if (result == 0) {
     local_50 = (longlong *)0x0;
     local_48 = 2;
     (**(code **)*local_58)(local_58,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_50);
@@ -6104,7 +6121,7 @@ get_agile_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Prod
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar3);
+  throw_hresult(result);
 }
 
 
@@ -6121,7 +6138,7 @@ get_agile_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,w
 {
   longlong *plVar1;
   longlong *plVar2;
-  int iVar3;
+  int result;
   __IXboxLiveContextFactory in_RCX;
   undefined1 auStack_78 [32];
   longlong *local_58;
@@ -6138,8 +6155,8 @@ get_agile_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,w
   __Platform_WindowsCreateStringReference
             (L"Microsoft.Xbox.Services.XboxLiveContext",0x27,local_30,&local_38);
   local_58 = (longlong *)0x0;
-  iVar3 = RoGetActivationFactory(local_38,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d,&local_58);
-  if (iVar3 == 0) {
+  result = RoGetActivationFactory(local_38,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d,&local_58);
+  if (result == 0) {
     local_50 = (longlong *)0x0;
     local_48 = 2;
     (**(code **)*local_58)(local_58,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_50);
@@ -6160,7 +6177,7 @@ get_agile_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,w
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar3);
+  throw_hresult(result);
 }
 
 
@@ -6175,7 +6192,7 @@ get_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downloadabl
           (void)
 
 {
-  int iVar1;
+  int result;
   IActivationFactory in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -6192,12 +6209,12 @@ get_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downloadabl
              &local_30);
   *(undefined8 *)in_RCX = 0;
   local_48 = 1;
-  iVar1 = RoGetActivationFactory(local_30,&_GUID_00000035_0000_0000_c000_000000000046);
-  if (iVar1 == 0) {
+  result = RoGetActivationFactory(local_30,&_GUID_00000035_0000_0000_c000_000000000046);
+  if (result == 0) {
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar1);
+  throw_hresult(result);
 }
 
 
@@ -6212,7 +6229,7 @@ get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,wi
           (void)
 
 {
-  int iVar1;
+  int result;
   IProductStatics in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -6228,12 +6245,12 @@ get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,wi
             (L"Windows.Xbox.ApplicationModel.Store.Product",0x2b,local_28,&local_30);
   *(undefined8 *)in_RCX = 0;
   local_48 = 1;
-  iVar1 = RoGetActivationFactory(local_30,&_GUID_76efb705_bdd4_4f6a_8d89_a9511d40afe7);
-  if (iVar1 == 0) {
+  result = RoGetActivationFactory(local_30,&_GUID_76efb705_bdd4_4f6a_8d89_a9511d40afe7);
+  if (result == 0) {
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar1);
+  throw_hresult(result);
 }
 
 
@@ -6248,7 +6265,7 @@ get_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::
           (void)
 
 {
-  int iVar1;
+  int result;
   __IXboxLiveContextFactory in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -6264,12 +6281,12 @@ get_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::
             (L"Microsoft.Xbox.Services.XboxLiveContext",0x27,local_28,&local_30);
   *(undefined8 *)in_RCX = 0;
   local_48 = 1;
-  iVar1 = RoGetActivationFactory(local_30,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d);
-  if (iVar1 == 0) {
+  result = RoGetActivationFactory(local_30,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d);
+  if (result == 0) {
     return in_RCX;
   }
                     /* WARNING: Subroutine does not return */
-  throw_hresult(iVar1);
+  throw_hresult(result);
 }
 
 
@@ -6280,21 +6297,21 @@ winrt::Windows::Foundation::impl_IActivationFactory<winrt::Windows::Foundation::
 ::ActivateInstance(impl_IActivationFactory<winrt::Windows::Foundation::IActivationFactory> *this)
 
 {
-  int iVar1;
-  impl_IActivationFactory<winrt::Windows::Foundation::IActivationFactory> *piVar2;
+  int result;
+  impl_IActivationFactory<winrt::Windows::Foundation::IActivationFactory> *piVar1;
   IInspectable in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  piVar2 = this + -8;
+  piVar1 = this + -8;
   if (this == (impl_IActivationFactory<winrt::Windows::Foundation::IActivationFactory> *)0x0) {
-    piVar2 = (impl_IActivationFactory<winrt::Windows::Foundation::IActivationFactory> *)0x0;
+    piVar1 = (impl_IActivationFactory<winrt::Windows::Foundation::IActivationFactory> *)0x0;
   }
-  iVar1 = (**(code **)(**(longlong **)piVar2 + 0x30))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)piVar1 + 0x30))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6314,7 +6331,7 @@ get_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downloadabl
 
 {
   IActivationFactory IVar1;
-  int iVar2;
+  int result;
   IActivationFactory in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -6352,10 +6369,10 @@ get_activation_factory<winrt::Windows::Xbox::Management::Deployment::Downloadabl
                ,&local_30);
     *(IActivationFactory *)in_RCX = (IActivationFactory)0x0;
     local_48 = 8;
-    iVar2 = RoGetActivationFactory(local_30,&_GUID_00000035_0000_0000_c000_000000000046);
-    if (iVar2 != 0) {
+    result = RoGetActivationFactory(local_30,&_GUID_00000035_0000_0000_c000_000000000046);
+    if (result != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar2);
+      impl::throw_hresult(result);
     }
   }
   else {
@@ -6386,7 +6403,7 @@ get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,wi
 
 {
   IProductStatics IVar1;
-  int iVar2;
+  int result;
   IProductStatics in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -6423,10 +6440,10 @@ get_activation_factory<winrt::Windows::Xbox::ApplicationModel::Store::Product,wi
               (L"Windows.Xbox.ApplicationModel.Store.Product",0x2b,local_28,&local_30);
     *(IProductStatics *)in_RCX = (IProductStatics)0x0;
     local_48 = 8;
-    iVar2 = RoGetActivationFactory(local_30,&_GUID_76efb705_bdd4_4f6a_8d89_a9511d40afe7);
-    if (iVar2 != 0) {
+    result = RoGetActivationFactory(local_30,&_GUID_76efb705_bdd4_4f6a_8d89_a9511d40afe7);
+    if (result != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar2);
+      impl::throw_hresult(result);
     }
   }
   else {
@@ -6457,7 +6474,7 @@ get_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::
 
 {
   __IXboxLiveContextFactory _Var1;
-  int iVar2;
+  int result;
   __IXboxLiveContextFactory in_RCX;
   undefined1 auStack_68 [32];
   undefined4 local_48;
@@ -6494,10 +6511,10 @@ get_activation_factory<winrt::Microsoft::Xbox::Services::XboxLiveContext,winrt::
               (L"Microsoft.Xbox.Services.XboxLiveContext",0x27,local_28,&local_30);
     *(__IXboxLiveContextFactory *)in_RCX = (__IXboxLiveContextFactory)0x0;
     local_48 = 8;
-    iVar2 = RoGetActivationFactory(local_30,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d);
-    if (iVar2 != 0) {
+    result = RoGetActivationFactory(local_30,&_GUID_bedc781e_a29e_3333_9d97_7af19812192d);
+    if (result != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar2);
+      impl::throw_hresult(result);
     }
   }
   else {
@@ -6613,24 +6630,24 @@ CatalogItemAvailability __thiscall
 winrt::Windows::Foundation::Collections::
 impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>,winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>
 ::GetAt(impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>,winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemAvailability>
-        *this,uint param_1)
+        *this,uint index)
 
 {
-  int iVar1;
+  int result;
   undefined4 in_register_00000014;
-  CatalogItemAvailability CVar2;
+  CatalogItemAvailability CVar1;
   undefined4 in_R8D;
   
-  CVar2._4_4_ = in_register_00000014;
-  CVar2._0_4_ = param_1;
-  *(undefined8 *)CVar2 = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x30))
-                    (*(longlong **)this,in_R8D,CVar2,in_R8D,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return CVar2;
+  CVar1._4_4_ = in_register_00000014;
+  CVar1._0_4_ = index;
+  *(undefined8 *)CVar1 = 0;
+  result = (**(code **)(**(longlong **)this + 0x30))
+                     (*(longlong **)this,in_R8D,CVar1,in_R8D,1,0xfffffffffffffffe);
+  if (result == 0) {
+    return CVar1;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6640,24 +6657,24 @@ CatalogItemDetails __thiscall
 winrt::Windows::Foundation::Collections::
 impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
 ::GetAt(impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>,winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails>
-        *this,uint param_1)
+        *this,uint index)
 
 {
-  int iVar1;
+  int result;
   undefined4 in_register_00000014;
-  CatalogItemDetails CVar2;
+  CatalogItemDetails CVar1;
   undefined4 in_R8D;
   
-  CVar2._4_4_ = in_register_00000014;
-  CVar2._0_4_ = param_1;
-  *(undefined8 *)CVar2 = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x30))
-                    (*(longlong **)this,in_R8D,CVar2,in_R8D,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return CVar2;
+  CVar1._4_4_ = in_register_00000014;
+  CVar1._0_4_ = index;
+  *(undefined8 *)CVar1 = 0;
+  result = (**(code **)(**(longlong **)this + 0x30))
+                     (*(longlong **)this,in_R8D,CVar1,in_R8D,1,0xfffffffffffffffe);
+  if (result == 0) {
+    return CVar1;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6667,24 +6684,24 @@ IDownloadableContentPackage __thiscall
 winrt::Windows::Foundation::Collections::
 impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>,winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
 ::GetAt(impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>,winrt::Windows::Xbox::Management::Deployment::IDownloadableContentPackage>
-        *this,uint param_1)
+        *this,uint index)
 
 {
-  int iVar1;
+  int result;
   undefined4 in_register_00000014;
-  IDownloadableContentPackage IVar2;
+  IDownloadableContentPackage IVar1;
   undefined4 in_R8D;
   
-  IVar2._4_4_ = in_register_00000014;
-  IVar2._0_4_ = param_1;
-  *(undefined8 *)IVar2 = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x30))
-                    (*(longlong **)this,in_R8D,IVar2,in_R8D,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return IVar2;
+  IVar1._4_4_ = in_register_00000014;
+  IVar1._0_4_ = index;
+  *(undefined8 *)IVar1 = 0;
+  result = (**(code **)(**(longlong **)this + 0x30))
+                     (*(longlong **)this,in_R8D,IVar1,in_R8D,1,0xfffffffffffffffe);
+  if (result == 0) {
+    return IVar1;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6694,24 +6711,24 @@ InventoryItem __thiscall
 winrt::Windows::Foundation::Collections::
 impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>
 ::GetAt(impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>,winrt::Microsoft::Xbox::Services::Marketplace::InventoryItem>
-        *this,uint param_1)
+        *this,uint index)
 
 {
-  int iVar1;
+  int result;
   undefined4 in_register_00000014;
-  InventoryItem IVar2;
+  InventoryItem IVar1;
   undefined4 in_R8D;
   
-  IVar2._4_4_ = in_register_00000014;
-  IVar2._0_4_ = param_1;
-  *(undefined8 *)IVar2 = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x30))
-                    (*(longlong **)this,in_R8D,IVar2,in_R8D,1,0xfffffffffffffffe);
-  if (iVar1 == 0) {
-    return IVar2;
+  IVar1._4_4_ = in_register_00000014;
+  IVar1._0_4_ = index;
+  *(undefined8 *)IVar1 = 0;
+  result = (**(code **)(**(longlong **)this + 0x30))
+                     (*(longlong **)this,in_R8D,IVar1,in_R8D,1,0xfffffffffffffffe);
+  if (result == 0) {
+    return IVar1;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6724,16 +6741,16 @@ impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Mic
        *this)
 
 {
-  int iVar1;
+  int result;
   uint local_res8 [8];
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
+  if (result == 0) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6746,16 +6763,16 @@ impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Mic
        *this)
 
 {
-  int iVar1;
+  int result;
   uint local_res8 [8];
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
+  if (result == 0) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6768,16 +6785,16 @@ impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Win
        *this)
 
 {
-  int iVar1;
+  int result;
   uint local_res8 [8];
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
+  if (result == 0) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6790,16 +6807,16 @@ impl_IVectorView<winrt::Windows::Foundation::Collections::IVectorView<winrt::Mic
        *this)
 
 {
-  int iVar1;
+  int result;
   uint local_res8 [8];
   
   local_res8[0] = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)this + 0x38))(*(longlong **)this,local_res8);
+  if (result == 0) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6865,18 +6882,18 @@ fast_iterator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Micros
                     *param_1)
 
 {
-  int iVar1;
+  int result;
   uint local_res10 [6];
   
   local_res10[0] = 0;
-  iVar1 = (**(code **)(*(longlong *)*param_1 + 0x38))(*param_1,local_res10);
-  if (iVar1 == 0) {
+  result = (**(code **)(*(longlong *)*param_1 + 0x38))(*param_1,local_res10);
+  if (result == 0) {
     __return_storage_ptr__->m_index = local_res10[0];
     __return_storage_ptr__->m_collection = param_1;
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6891,18 +6908,18 @@ fast_iterator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Window
                     *param_1)
 
 {
-  int iVar1;
+  int result;
   uint local_res10 [6];
   
   local_res10[0] = 0;
-  iVar1 = (**(code **)(*(longlong *)*param_1 + 0x38))(*param_1,local_res10);
-  if (iVar1 == 0) {
+  result = (**(code **)(*(longlong *)*param_1 + 0x38))(*param_1,local_res10);
+  if (result == 0) {
     __return_storage_ptr__->m_index = local_res10[0];
     __return_storage_ptr__->m_collection = param_1;
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6917,18 +6934,18 @@ fast_iterator<winrt::Windows::Foundation::Collections::IVectorView<winrt::Micros
                     *param_1)
 
 {
-  int iVar1;
+  int result;
   uint local_res10 [6];
   
   local_res10[0] = 0;
-  iVar1 = (**(code **)(*(longlong *)*param_1 + 0x38))(*param_1,local_res10);
-  if (iVar1 == 0) {
+  result = (**(code **)(*(longlong *)*param_1 + 0x38))(*param_1,local_res10);
+  if (result == 0) {
     __return_storage_ptr__->m_index = local_res10[0];
     __return_storage_ptr__->m_collection = param_1;
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -6938,53 +6955,53 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::get_Current(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-              *this,HSTRING__ **param_1)
+              *this,HSTRING__ **current)
 
 {
-  int iVar1;
+  int result;
+  produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+  *ppVar1;
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
   *ppVar2;
-  produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-  *ppVar3;
   undefined8 in_R9;
   HSTRING__ *local_res8;
   HSTRING__ **local_res10;
   hresult_illegal_method_call local_30;
   hresult_out_of_bounds local_20;
   
-  ppVar3 = this + -1;
-  ppVar2 = this + 2;
+  ppVar2 = this + -1;
+  ppVar1 = this + 2;
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
                *)0x0) {
-    ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-              *)0xfffffffffffffff8;
     ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+              *)0xfffffffffffffff8;
+    ppVar1 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
               *)&DAT_00000018;
   }
-  local_res10 = param_1;
-  if (*(char *)*ppVar2 != '\0') {
+  local_res10 = current;
+  if (*(char *)*ppVar1 != '\0') {
     hresult_illegal_method_call::hresult_illegal_method_call(&local_30);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_30,(ThrowInfo *)&_TI2_AUhresult_illegal_method_call_winrt__);
   }
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
                *)0x0) {
-    ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
+    ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
               *)0x0;
   }
-  if (ppVar3[4] == ppVar3[5]) {
+  if (ppVar2[4] == ppVar2[5]) {
     hresult_out_of_bounds::hresult_out_of_bounds(&local_20);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_20,(ThrowInfo *)&_TI2_AUhresult_out_of_bounds_winrt__);
   }
   local_res8 = (HSTRING__ *)0x0;
-  iVar1 = __Platform_WindowsDuplicateString
-                    (*(undefined8 *)ppVar3[4],&local_res8,ppVar3,in_R9,0xfffffffffffffffe);
-  if (iVar1 != 0) {
+  result = __Platform_WindowsDuplicateString
+                     (*(undefined8 *)ppVar2[4],&local_res8,ppVar2,in_R9,0xfffffffffffffffe);
+  if (result != 0) {
                     /* WARNING: Subroutine does not return */
-    throw_hresult(iVar1);
+    throw_hresult(result);
   }
-  *param_1 = local_res8;
+  *current = local_res8;
   return 0;
 }
 
@@ -7012,7 +7029,7 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::get_HasCurrent(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-                 *this,bool *param_1)
+                 *this,bool *hasCurrent)
 
 {
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
@@ -7040,7 +7057,7 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
     ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
               *)0x0;
   }
-  *param_1 = ppVar2[4] != ppVar2[5];
+  *hasCurrent = ppVar2[4] != ppVar2[5];
   return 0;
 }
 
@@ -7067,7 +7084,7 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_MoveNext(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-               *this,bool *param_1)
+               *this,bool *hasCurrent)
 
 {
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
@@ -7105,7 +7122,7 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
     ppVar3[4] = pVar2;
     bVar4 = pVar2 == ppVar3[5];
   }
-  *param_1 = !bVar4;
+  *hasCurrent = !bVar4;
   return 0;
 }
 
@@ -7132,7 +7149,7 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
 ::abi_GetMany(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
-              *this,uint param_1,HSTRING__ **param_2,uint *param_3)
+              *this,uint capacity,HSTRING__ **value,uint *actual)
 
 {
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
@@ -7164,15 +7181,15 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
   }
   uVar2 = (longlong)ppVar4[5] - (longlong)*(hstring **)(ppVar4 + 4) >> 3;
   uVar3 = uVar2 & 0xffffffff;
-  if (param_1 < (uint)uVar2) {
-    uVar3 = (ulonglong)param_1;
+  if (capacity < (uint)uVar2) {
+    uVar3 = (ulonglong)capacity;
   }
   std::
   copy_n<std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>,unsigned_int,winrt::hstring_*>
-            (*(hstring **)(ppVar4 + 4),(uint)uVar3,(hstring *)param_2);
+            (*(hstring **)(ppVar4 + 4),(uint)uVar3,(hstring *)value);
   ppVar4[4] = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>::iterator,winrt::Windows::Foundation::Collections::IIterator<winrt::hstring>_>
                )((longlong)ppVar4[4] + uVar3 * 8);
-  *param_3 = (uint)uVar3;
+  *actual = (uint)uVar3;
   return 0;
 }
 
@@ -7201,7 +7218,7 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
 ::abi_First(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IIterable<winrt::hstring>_>
-            *this,IIterator<HSTRING___*> **param_1)
+            *this,IIterator<HSTRING___*> **first)
 
 {
   int iVar1;
@@ -7284,7 +7301,7 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
   if (pvVar3 == (void *)0x0) {
     ppVar5 = ppVar6;
   }
-  *param_1 = (IIterator<HSTRING___*> *)ppVar5;
+  *first = (IIterator<HSTRING___*> *)ppVar5;
   return 0;
 }
 
@@ -7312,58 +7329,58 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::abi_GetAt(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-            *this,uint param_1,HSTRING__ **param_2)
+            *this,uint index,HSTRING__ **item)
 
 {
-  int iVar1;
+  int result;
+  produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+  *ppVar1;
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
   *ppVar2;
-  produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-  *ppVar3;
   HSTRING__ *local_res8 [2];
   HSTRING__ **local_res18;
   hresult_illegal_method_call local_30;
   hresult_out_of_bounds local_20;
   
-  ppVar3 = this + -2;
   ppVar2 = this + -2;
+  ppVar1 = this + -2;
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
-    ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-              *)&DAT_fffffffffffffff0;
     ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+              *)&DAT_fffffffffffffff0;
+    ppVar1 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)&DAT_fffffffffffffff0;
   }
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
-    ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+    ppVar1 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)0x0;
   }
-  local_res18 = param_2;
-  if (*(char *)ppVar2 != '\0') {
+  local_res18 = item;
+  if (*(char *)ppVar1 != '\0') {
     hresult_illegal_method_call::hresult_illegal_method_call(&local_30);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_30,(ThrowInfo *)&_TI2_AUhresult_illegal_method_call_winrt__);
   }
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
-    ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+    ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)0x0;
   }
-  if ((uint)((longlong)ppVar3[6] - (longlong)ppVar3[5] >> 3) <= param_1) {
+  if ((uint)((longlong)ppVar2[6] - (longlong)ppVar2[5] >> 3) <= index) {
     hresult_out_of_bounds::hresult_out_of_bounds(&local_20);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_20,(ThrowInfo *)&_TI2_AUhresult_out_of_bounds_winrt__);
   }
   local_res8[0] = (HSTRING__ *)0x0;
-  iVar1 = __Platform_WindowsDuplicateString
-                    (*(undefined8 *)((longlong)ppVar3[5] + (ulonglong)param_1 * 8),local_res8,0,
-                     ppVar3,0xfffffffffffffffe);
-  if (iVar1 != 0) {
+  result = __Platform_WindowsDuplicateString
+                     (*(undefined8 *)((longlong)ppVar2[5] + (ulonglong)index * 8),local_res8,0,
+                      ppVar2,0xfffffffffffffffe);
+  if (result != 0) {
                     /* WARNING: Subroutine does not return */
-    throw_hresult(iVar1);
+    throw_hresult(result);
   }
-  *param_2 = local_res8[0];
+  *item = local_res8[0];
   return 0;
 }
 
@@ -7391,7 +7408,7 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::get_Size(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-           *this,uint *param_1)
+           *this,uint *size)
 
 {
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
@@ -7424,7 +7441,7 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
     ppVar2 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)0x0;
   }
-  *param_1 = (uint)((longlong)ppVar2[6] - (longlong)ppVar2[5] >> 3);
+  *size = (uint)((longlong)ppVar2[6] - (longlong)ppVar2[5] >> 3);
   return 0;
 }
 
@@ -7451,7 +7468,7 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::abi_IndexOf(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-              *this,HSTRING__ *param_1,uint *param_2,bool *param_3)
+              *this,HSTRING__ *value,uint *index,bool *found)
 
 {
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
@@ -7492,8 +7509,8 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
     ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)0x0;
   }
-  local_res18 = param_2;
-  local_res20 = param_3;
+  local_res18 = index;
+  local_res20 = found;
   if (*(char *)ppVar3 != '\0') {
     hresult_illegal_method_call::hresult_illegal_method_call(&local_48);
                     /* WARNING: Subroutine does not return */
@@ -7509,9 +7526,9 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
       pVar8 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                )((longlong)pVar8 + 8)) {
     local_res8[0] = 0;
-    lVar4 = __Platform_WindowsGetStringRawBuffer(param_1,local_res8);
+    lVar4 = __Platform_WindowsGetStringRawBuffer(value,local_res8);
     uVar6 = (ulonglong)local_res8[0];
-    _Buf2 = (void *)__Platform_WindowsGetStringRawBuffer(param_1,0);
+    _Buf2 = (void *)__Platform_WindowsGetStringRawBuffer(value,0);
     local_58[0] = 0;
     lVar5 = __Platform_WindowsGetStringRawBuffer(*(undefined8 *)pVar8,local_58);
     uVar10 = (ulonglong)local_58[0];
@@ -7549,27 +7566,27 @@ undefined4 __thiscall
 winrt::impl::
 produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
 ::abi_GetMany(produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-              *this,uint param_1,uint param_2,HSTRING__ **param_3,uint *param_4)
+              *this,uint startIndex,uint capacity,HSTRING__ **value,uint *actual)
 
 {
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
   *ppVar1;
   uint uVar2;
-  uint uVar3;
+  uint _Count_raw;
   produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
-  *ppVar4;
+  *ppVar3;
   hresult_illegal_method_call local_20;
   
-  ppVar4 = this + -2;
+  ppVar3 = this + -2;
   ppVar1 = this + -2;
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
-    ppVar4 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+    ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)&DAT_fffffffffffffff0;
     ppVar1 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)&DAT_fffffffffffffff0;
   }
-  uVar3 = 0;
+  _Count_raw = 0;
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
     ppVar1 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
@@ -7582,20 +7599,21 @@ produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_
   }
   if (this == (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
                *)0x0) {
-    ppVar4 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
+    ppVar3 = (produce<winrt::impl::scoped_input_vector_view<winrt::hstring,std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>_>,winrt::Windows::Foundation::Collections::IVectorView<winrt::hstring>_>
               *)0x0;
   }
-  uVar2 = (uint)((longlong)ppVar4[6] - (longlong)ppVar4[5] >> 3);
-  if (param_1 < uVar2) {
-    uVar3 = uVar2 - param_1;
-    if (param_2 < uVar3) {
-      uVar3 = param_2;
+  uVar2 = (uint)((longlong)ppVar3[6] - (longlong)ppVar3[5] >> 3);
+  if (startIndex < uVar2) {
+    _Count_raw = uVar2 - startIndex;
+    if (capacity < _Count_raw) {
+      _Count_raw = capacity;
     }
     std::
     copy_n<std::_Vector_const_iterator<std::_Vector_val<std::_Simple_types<winrt::hstring>_>_>,unsigned_int,winrt::hstring_*>
-              ((hstring *)((longlong)ppVar4[5] + (ulonglong)param_1 * 8),uVar3,(hstring *)param_3);
+              ((hstring *)((longlong)ppVar3[5] + (ulonglong)startIndex * 8),_Count_raw,
+               (hstring *)value);
   }
-  *param_4 = uVar3;
+  *actual = _Count_raw;
   return 0;
 }
 
@@ -7691,10 +7709,10 @@ winrt::vector_view<winrt::hstring>::~vector_view<winrt::hstring>(vector_view<win
 // 143843E00  get_abi<winrt::hstring>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/cppwinrt/winrt/base.h:6675)
 
 IVectorView<HSTRING___*> * __cdecl
-winrt::get_abi<winrt::hstring>(vector_view<winrt::hstring> *param_1)
+winrt::get_abi<winrt::hstring>(vector_view<winrt::hstring> *object)
 
 {
-  return (IVectorView<HSTRING___*> *)(param_1->m_pair).first;
+  return (IVectorView<HSTRING___*> *)(object->m_pair).first;
 }
 
 
@@ -7735,14 +7753,14 @@ winrt::Windows::Foundation::impl_IAsyncInfo<winrt::Windows::Foundation::IAsyncAc
                        0xfffffffffffffffe);
     if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar3);
+      winrt::impl::throw_hresult(iVar3);
     }
   }
   iVar3 = (**(code **)(*local_res18[0] + 0x38))(local_res18[0],local_res8);
   plVar2 = local_res18[0];
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
-    impl::throw_hresult(iVar3);
+    winrt::impl::throw_hresult(iVar3);
   }
   if (local_res18[0] != (longlong *)0x0) {
     local_res18[0] = (longlong *)0x0;
@@ -7783,14 +7801,14 @@ impl_IAsyncInfo<winrt::Windows::Foundation::IAsyncOperation<winrt::Windows::Foun
                        0xfffffffffffffffe);
     if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
-      impl::throw_hresult(iVar3);
+      winrt::impl::throw_hresult(iVar3);
     }
   }
   iVar3 = (**(code **)(*local_res18[0] + 0x40))(local_res18[0],local_res8);
   plVar2 = local_res18[0];
   if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
-    impl::throw_hresult(iVar3);
+    winrt::impl::throw_hresult(iVar3);
   }
   if (local_res18[0] != (longlong *)0x0) {
     local_res18[0] = (longlong *)0x0;
@@ -7809,16 +7827,16 @@ impl_IAsyncOperation<winrt::Windows::Foundation::IAsyncOperation<winrt::Windows:
              *this)
 
 {
-  int iVar1;
+  int result;
   IVectorView<winrt::Microsoft::Xbox::Services::Marketplace::CatalogItemDetails> in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x40))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)this + 0x40))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -7831,16 +7849,16 @@ impl_IAsyncOperation<winrt::Windows::Foundation::IAsyncOperation<winrt::Microsof
              *this)
 
 {
-  int iVar1;
+  int result;
   InventoryItemsResult in_RDX;
   
   *(undefined8 *)in_RDX = 0;
-  iVar1 = (**(code **)(**(longlong **)this + 0x40))();
-  if (iVar1 == 0) {
+  result = (**(code **)(**(longlong **)this + 0x40))();
+  if (result == 0) {
     return in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  impl::throw_hresult(iVar1);
+  winrt::impl::throw_hresult(result);
 }
 
 
@@ -10433,34 +10451,34 @@ void __cdecl _dynamic_atexit_destructor_for__s_enumeratedPackages__(void)
 {
   longlong *plVar1;
   undefined8 uVar2;
-  ulong64 uVar3;
-  longlong *plVar4;
-  void *pvVar5;
+  ulong64 size;
+  longlong *plVar3;
+  void *ptr;
   
   if (s_enumeratedPackages._0_8_ != 0) {
     uVar2 = s_enumeratedPackages._8_8_;
-    plVar4 = (longlong *)s_enumeratedPackages._0_8_;
+    plVar3 = (longlong *)s_enumeratedPackages._0_8_;
     if (s_enumeratedPackages._0_8_ != s_enumeratedPackages._8_8_) {
       do {
-        plVar1 = (longlong *)*plVar4;
+        plVar1 = (longlong *)*plVar3;
         if (plVar1 != (longlong *)0x0) {
-          *plVar4 = 0;
+          *plVar3 = 0;
           (**(code **)(*plVar1 + 0x10))();
         }
-        plVar4 = plVar4 + 1;
-      } while (plVar4 != (longlong *)uVar2);
+        plVar3 = plVar3 + 1;
+      } while (plVar3 != (longlong *)uVar2);
     }
-    uVar3 = s_enumeratedPackages._16_8_ - s_enumeratedPackages._0_8_ & 0xfffffffffffffff8;
-    pvVar5 = (void *)s_enumeratedPackages._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar5 = *(void **)(s_enumeratedPackages._0_8_ + -8);
-      if (0x1f < (ulonglong)(s_enumeratedPackages._0_8_ + (-8 - (longlong)pvVar5))) {
+    size = s_enumeratedPackages._16_8_ - s_enumeratedPackages._0_8_ & 0xfffffffffffffff8;
+    ptr = (void *)s_enumeratedPackages._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(s_enumeratedPackages._0_8_ + -8);
+      if (0x1f < (ulonglong)(s_enumeratedPackages._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    operator_delete(pvVar5,uVar3);
+    operator_delete(ptr,size);
     s_enumeratedPackages._0_16_ = (undefined1  [16])0x0;
     s_enumeratedPackages._16_8_ = 0;
   }

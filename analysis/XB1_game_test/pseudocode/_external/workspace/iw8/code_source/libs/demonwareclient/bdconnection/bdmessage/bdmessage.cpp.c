@@ -2,14 +2,14 @@
 
 // 143A84E00  bdMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdmessage/bdmessage.cpp:15)
 
-bdMessage * __thiscall bdMessage::bdMessage(bdMessage *this,uchar param_1,bool param_2)
+bdMessage * __thiscall bdMessage::bdMessage(bdMessage *this,uchar type,bool typeChecked)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_type = param_1;
+  this->m_type = type;
   (this->m_payload).m_ptr = (bdBitBuffer *)0x0;
-  this->m_payloadTypeChecked = param_2;
+  this->m_payloadTypeChecked = typeChecked;
   (this->m_unencPayload).m_ptr = (bdByteBuffer *)0x0;
   return this;
 }
@@ -19,39 +19,39 @@ bdMessage * __thiscall bdMessage::bdMessage(bdMessage *this,uchar param_1,bool p
 
 bdMessage * __thiscall
 bdMessage::bdMessage
-          (bdMessage *this,uchar param_1,uchar *param_2,uint param_3,bool param_4,uchar *param_5,
-          uint param_6)
+          (bdMessage *this,uchar type,uchar *payload,uint size,bool hasTypeCheckedBit,
+          uchar *unencPayload,uint unencSize)
 
 {
   bool bVar1;
   bdBitBuffer *this_00;
   bdByteBuffer *pbVar2;
-  bdByteBuffer *pbVar3;
+  bdByteBuffer *p;
   
-  pbVar3 = (bdByteBuffer *)0x0;
+  p = (bdByteBuffer *)0x0;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_type = param_1;
+  this->m_type = type;
   (this->m_payload).m_ptr = (bdBitBuffer *)0x0;
   this->m_payloadTypeChecked = false;
   (this->m_unencPayload).m_ptr = (bdByteBuffer *)0x0;
-  if ((param_2 != (uchar *)0x0) && (param_3 != 0)) {
+  if ((payload != (uchar *)0x0) && (size != 0)) {
     this_00 = bdMemory::allocate(0x30);
-    pbVar2 = pbVar3;
+    pbVar2 = p;
     if (this_00 != (bdBitBuffer *)0x0) {
-      pbVar2 = (bdByteBuffer *)bdBitBuffer::bdBitBuffer(this_00,param_2,param_3 * 8,param_4);
+      pbVar2 = (bdByteBuffer *)bdBitBuffer::bdBitBuffer(this_00,payload,size * 8,hasTypeCheckedBit);
     }
     bdReference<bdBitBuffer>::operator=(&this->m_payload,(bdBitBuffer *)pbVar2);
     bVar1 = bdBitBuffer::getTypeCheck((this->m_payload).m_ptr);
     this->m_payloadTypeChecked = bVar1;
   }
-  if ((param_5 != (uchar *)0x0) && (param_6 != 0)) {
+  if ((unencPayload != (uchar *)0x0) && (unencSize != 0)) {
     pbVar2 = bdMemory::allocate(0x38);
     if (pbVar2 != (bdByteBuffer *)0x0) {
-      pbVar3 = bdByteBuffer::bdByteBuffer(pbVar2,param_6,false);
+      p = bdByteBuffer::bdByteBuffer(pbVar2,unencSize,false);
     }
-    bdReference<bdByteBuffer>::operator=(&this->m_unencPayload,pbVar3);
-    bdByteBuffer::write((this->m_unencPayload).m_ptr,param_5,param_6);
+    bdReference<bdByteBuffer>::operator=(&this->m_unencPayload,p);
+    bdByteBuffer::write((this->m_unencPayload).m_ptr,unencPayload,unencSize);
   }
   return this;
 }
@@ -173,7 +173,7 @@ bool __thiscall bdMessage::hasPayload(bdMessage *this)
 
 // 143A85000  createUnencryptedPayload  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdmessage/bdmessage.cpp:67)
 
-void __thiscall bdMessage::createUnencryptedPayload(bdMessage *this,uint param_1)
+void __thiscall bdMessage::createUnencryptedPayload(bdMessage *this,uint size)
 
 {
   longlong *plVar1;
@@ -192,12 +192,12 @@ void __thiscall bdMessage::createUnencryptedPayload(bdMessage *this,uint param_1
   else {
     *(undefined4 *)&this_00->_padding_ = 0;
     this_00->_padding_ = (longlong)&bdByteBuffer::_vftable_;
-    this_00->m_size = param_1;
+    this_00->m_size = size;
     this_00->m_data = (uchar *)0x0;
     this_00->m_typeChecked = false;
     this_00->m_typeCheckedCopy = false;
     this_00->m_allocatedData = false;
-    bdByteBuffer::init(this_00,param_1);
+    bdByteBuffer::init(this_00,size);
   }
   pbVar2 = (this->m_unencPayload).m_ptr;
   if (pbVar2 != (bdByteBuffer *)0x0) {

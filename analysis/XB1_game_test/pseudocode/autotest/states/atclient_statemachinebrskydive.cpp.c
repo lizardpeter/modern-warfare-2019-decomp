@@ -4,7 +4,8 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRSkydiveReset(LocalClientNum_t param_1,errorParm_t param_2)
+void __cdecl
+ATClient_StateMachineBRSkydiveReset(LocalClientNum_t localClientNum,errorParm_t errorcode)
 
 {
   return;
@@ -32,7 +33,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRSkydiveEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineBRSkydiveEnter(LocalClientNum_t localClientNum)
 
 {
   char *pcVar1;
@@ -73,8 +74,8 @@ void __cdecl ATClient_StateMachineBRSkydiveEnter(LocalClientNum_t param_1)
     }
     lVar7 = lVar7 + -1;
   } while (*pcVar1 != '\0');
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    pcVar4 = ATClient_GetLocalClientState(param_1);
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    pcVar4 = ATClient_GetLocalClientState(localClientNum);
     local_res8[0] = Sys_GetTimeAsSeconds();
     if (pcVar4 == (clientState_t *)0x0) {
       iVar5 = 0;
@@ -85,8 +86,8 @@ void __cdecl ATClient_StateMachineBRSkydiveEnter(LocalClientNum_t param_1)
     local_res8[0] = local_res8[0] + iVar5;
     BG_srand(local_res8);
     fVar8 = BG_flrand(-180.0,180.0,local_res8);
-    s_brSkydiveClientData[(int)param_1].m_yaw = fVar8;
-    s_brSkydiveClientData[(int)param_1].m_fwd = 0.0;
+    s_brSkydiveClientData[(int)localClientNum].m_yaw = fVar8;
+    s_brSkydiveClientData[(int)localClientNum].m_fwd = 0.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -100,7 +101,7 @@ void __cdecl ATClient_StateMachineBRSkydiveEnter(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRSkydiveExit(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineBRSkydiveExit(LocalClientNum_t localClientNum)
 
 {
   return;
@@ -113,7 +114,7 @@ void __cdecl ATClient_StateMachineBRSkydiveExit(LocalClientNum_t param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineBRSkydiveUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineBRSkydiveUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
   undefined1 auVar1 [16];
@@ -126,17 +127,17 @@ void __cdecl ATClient_StateMachineBRSkydiveUpdate(LocalClientNum_t param_1,int p
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachinebrskydive.cpp"
                        ,0x42,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pvVar2 = ATClient_GetPlayerAngles(&local_30,param_1);
+  pvVar2 = ATClient_GetPlayerAngles(&local_30,localClientNum);
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
-  fVar3 = (s_brSkydiveClientData[(int)param_1].m_yaw - pvVar2->v[1]) * 0.0027777778;
+  fVar3 = (s_brSkydiveClientData[(int)localClientNum].m_yaw - pvVar2->v[1]) * 0.0027777778;
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(fVar3 + 0.5)),1);
   fVar3 = (fVar3 - auVar1._0_4_) * 1.0 - 0.25;
   auVar1 = vroundss_avx(auVar4,ZEXT416((uint)(fVar3 + 0.5)),1);
@@ -154,7 +155,7 @@ void __cdecl ATClient_StateMachineBRSkydiveUpdate(LocalClientNum_t param_1,int p
   local_68.keys.keyBits.array[4] = 0;
   local_68.keys.keyBits.array[5] = 0;
   local_68.keys.keyBits.array[6] = 0;
-  CL_Input_AddAutomatedSequence(param_1,&local_68,1);
+  CL_Input_AddAutomatedSequence(localClientNum,&local_68,1);
   return;
 }
 
@@ -169,13 +170,14 @@ void __cdecl ATClient_StateMachineBRSkydiveUpdate(LocalClientNum_t param_1,int p
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl ATClient_StateMachineBRSkydiveTransition(LocalClientNum_t param_1,uint *param_2)
+bool __cdecl
+ATClient_StateMachineBRSkydiveTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
-  playerState_s *ppVar2;
+  playerState_s *ps;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa6
                        ,ASSERT_TYPE_ASSERT,
@@ -189,26 +191,26 @@ bool __cdecl ATClient_StateMachineBRSkydiveTransition(LocalClientNum_t param_1,u
                        ,ASSERT_TYPE_ASSERT,"(BG_GameInterface_GameModeIsMP( ms_activeClientType ))",
                        "%s");
   }
-  if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+  if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa8
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
   }
-  ppVar2 = (playerState_s *)
-           (**(code **)(ClActiveClient::ms_activeClients[(int)param_1]->_padding_ + 8))();
-  bVar1 = BG_Skydive_IsSkydiving(ppVar2);
+  ps = (playerState_s *)
+       (**(code **)(ClActiveClient::ms_activeClients[(int)localClientNum]->_padding_ + 8))();
+  bVar1 = BG_Skydive_IsSkydiving(ps);
   if (!bVar1) {
-    *param_2 = 0;
+    *outNewState = 0;
     return true;
   }
-  *param_2 = 0xfffffffe;
+  *outNewState = 0xfffffffe;
   return false;
 }
 
 
 // 14022E7E0  NOWARN_UNUSED_VARIABLE<enum_errorParm_t>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_errorParm_t>(errorParm_t *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_errorParm_t>(errorParm_t *__formal)
 
 {
   return;

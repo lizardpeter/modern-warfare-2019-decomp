@@ -35,10 +35,10 @@ char * __thiscall DebugLogQueueEntry::GetLogBuffer(DebugLogQueueEntry *this)
 
 // 141C3C0C0  SetLogBuffer  (cgame/cg_debug_log_queue.cpp:27)
 
-void __thiscall DebugLogQueueEntry::SetLogBuffer(DebugLogQueueEntry *this,char *param_1)
+void __thiscall DebugLogQueueEntry::SetLogBuffer(DebugLogQueueEntry *this,char *buffer)
 
 {
-  Core_strcpy(this->m_logBuffer,0x200,param_1);
+  Core_strcpy(this->m_logBuffer,0x200,buffer);
   return;
 }
 
@@ -68,45 +68,45 @@ int __thiscall DebugLogQueueEntry::GetTimeAdded(DebugLogQueueEntry *this)
 
 // 141C3C0E0  SetTimeAdded  (cgame/cg_debug_log_queue.cpp:39)
 
-void __thiscall DebugLogQueueEntry::SetTimeAdded(DebugLogQueueEntry *this,int param_1)
+void __thiscall DebugLogQueueEntry::SetTimeAdded(DebugLogQueueEntry *this,int timeAdded)
 
 {
-  this->m_timeAdded = param_1;
+  this->m_timeAdded = timeAdded;
   return;
 }
 
 
 // 141C3BF70  SetDefinition  (cgame/cg_debug_log_queue.cpp:45)
 
-void __thiscall DebugLogQueue::SetDefinition(DebugLogQueue *this,DebugLogQueueCategoryDef *param_1)
+void __thiscall DebugLogQueue::SetDefinition(DebugLogQueue *this,DebugLogQueueCategoryDef *def)
 
 {
-  if (param_1 == (DebugLogQueueCategoryDef *)0x0) {
+  if (def == (DebugLogQueueCategoryDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_debug_log_queue.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  this->m_def = param_1;
+  this->m_def = def;
   return;
 }
 
 
 // 141C3C190  SetVisible  (cgame/cg_debug_log_queue.cpp:52)
 
-void __thiscall DebugLogQueue::SetVisible(DebugLogQueue *this,bool param_1)
+void __thiscall DebugLogQueue::SetVisible(DebugLogQueue *this,bool isVisible)
 
 {
-  this->m_isVisible = param_1;
+  this->m_isVisible = isVisible;
   return;
 }
 
 
 // 141C3C000  SetInfoLineText  (cgame/cg_debug_log_queue.cpp:58)
 
-void __thiscall DebugLogQueue::SetInfoLineText(DebugLogQueue *this,char *param_1)
+void __thiscall DebugLogQueue::SetInfoLineText(DebugLogQueue *this,char *infoLineText)
 
 {
-  Core_strcpy(this->m_infoLineText,0x200,param_1);
+  Core_strcpy(this->m_infoLineText,0x200,infoLineText);
   return;
 }
 
@@ -115,27 +115,27 @@ void __thiscall DebugLogQueue::SetInfoLineText(DebugLogQueue *this,char *param_1
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall DebugLogQueue::PushLog(DebugLogQueue *this,char *param_1)
+void __thiscall DebugLogQueue::PushLog(DebugLogQueue *this,char *log)
 
 {
-  undefined1 *this_00;
+  undefined1 *p_posNode;
   int iVar1;
   undefined1 *puVar2;
   list_node<DebugLogQueueEntry> *plVar3;
   longlong lVar4;
   
-  this_00 = &(this->m_entries).field_0x3460;
+  p_posNode = &(this->m_entries).field_0x3460;
   lVar4 = 0;
   puVar2 = *(undefined1 **)&(this->m_entries).field_0x3468;
-  if (puVar2 != this_00) {
+  if (puVar2 != p_posNode) {
     do {
       puVar2 = *(undefined1 **)(puVar2 + 8);
       lVar4 = lVar4 + 1;
-    } while (puVar2 != this_00);
+    } while (puVar2 != p_posNode);
     if (lVar4 == 0x19) {
       puVar2 = *(undefined1 **)&(this->m_entries).field_0x3468;
-      if (puVar2 == this_00) {
-        if (puVar2 == *(undefined1 **)this_00) {
+      if (puVar2 == p_posNode) {
+        if (puVar2 == *(undefined1 **)p_posNode) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",
                              0x89,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
@@ -151,7 +151,7 @@ void __thiscall DebugLogQueue::PushLog(DebugLogQueue *this,char *param_1)
                            ASSERT_TYPE_ASSERT,"( p_node )","%s");
       }
       ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::remove
-                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)this_00,plVar3);
+                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)p_posNode,plVar3);
       if (plVar3 == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -181,9 +181,9 @@ LAB_141c3b643:
       (plVar3->m_data).m_timeAdded = 0;
       (plVar3->m_data).m_logBuffer[0] = '\0';
       ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::insert_before
-                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)this_00,
-                 (list_node<DebugLogQueueEntry> *)this_00,plVar3);
-      Core_strcpy((plVar3->m_data).m_logBuffer,0x200,param_1);
+                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)p_posNode,
+                 (list_node<DebugLogQueueEntry> *)p_posNode,plVar3);
+      Core_strcpy((plVar3->m_data).m_logBuffer,0x200,log);
       iVar1 = CG_GetLocalClientTime(LOCAL_CLIENT_0);
       (plVar3->m_data).m_timeAdded = iVar1;
       return;
@@ -210,8 +210,8 @@ void __thiscall DebugLogQueue::RemoveExpired(DebugLogQueue *this)
   undefined1 *this_00;
   undefined1 *puVar1;
   list_node<DebugLogQueueEntry> *plVar2;
-  list_node<DebugLogQueueEntry> *plVar3;
-  int iVar4;
+  list_node<DebugLogQueueEntry> *p_node;
+  int iVar3;
   
   this_00 = &(this->m_entries).field_0x3460;
   puVar1 = *(undefined1 **)&(this->m_entries).field_0x3468;
@@ -228,28 +228,28 @@ void __thiscall DebugLogQueue::RemoveExpired(DebugLogQueue *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_debug_log_queue.cpp",0x54,
                          ASSERT_TYPE_ASSERT,"(m_def)","%s");
     }
-    iVar4 = CG_GetLocalClientTime(LOCAL_CLIENT_0);
-    plVar3 = *(list_node<DebugLogQueueEntry> **)&(this->m_entries).field_0x3468;
-    while (plVar3 != (list_node<DebugLogQueueEntry> *)this_00) {
-      if (plVar3 == (list_node<DebugLogQueueEntry> *)0x0) {
+    iVar3 = CG_GetLocalClientTime(LOCAL_CLIENT_0);
+    p_node = *(list_node<DebugLogQueueEntry> **)&(this->m_entries).field_0x3468;
+    while (p_node != (list_node<DebugLogQueueEntry> *)this_00) {
+      if (p_node == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (iVar4 - (plVar3->m_data).m_timeAdded < this->m_def->m_logLife) {
+      if (iVar3 - (p_node->m_data).m_timeAdded < this->m_def->m_logLife) {
         return;
       }
-      if (plVar3 == (list_node<DebugLogQueueEntry> *)0x0) {
+      if (p_node == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                            ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
       }
-      plVar2 = (list_node<DebugLogQueueEntry> *)plVar3->_padding_;
+      plVar2 = (list_node<DebugLogQueueEntry> *)p_node->_padding_;
       ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::remove
-                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)this_00,plVar3);
-      plVar3->_padding_ = *(longlong *)&(this->m_entries).field_0x3458;
-      *(list_node<DebugLogQueueEntry> **)&(this->m_entries).field_0x3458 = plVar3;
-      plVar3 = plVar2;
+                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)this_00,p_node);
+      p_node->_padding_ = *(longlong *)&(this->m_entries).field_0x3458;
+      *(list_node<DebugLogQueueEntry> **)&(this->m_entries).field_0x3458 = p_node;
+      p_node = plVar2;
     }
   }
   return;
@@ -300,13 +300,13 @@ void __thiscall DebugLogQueue::RenderAll(DebugLogQueue *this)
   DebugLogQueueCategoryDef *pDVar2;
   undefined1 *puVar3;
   int iVar4;
-  GfxFont *pGVar5;
-  ScreenPlacement *pSVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  GfxFont *font;
+  ScreenPlacement *scrPlace;
+  float y;
+  float fVar5;
+  float x;
   undefined1 auStackY_4c8 [32];
-  char *pcVar10;
+  char *fmt;
   char local_468 [1024];
   ulonglong local_68;
   
@@ -318,42 +318,42 @@ void __thiscall DebugLogQueue::RenderAll(DebugLogQueue *this)
   }
   if (this->m_isVisible != false) {
     if (activeScreenPlacementMode == SCRMODE_FULL) {
-      pSVar6 = &scrPlaceFull;
+      scrPlace = &scrPlaceFull;
     }
     else {
       if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
         if (activeScreenPlacementMode == SCRMODE_INVALID) {
           iVar4 = 0x7f;
-          pcVar10 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+          fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
         }
         else {
           iVar4 = 0x82;
-          pcVar10 = "Unsupported activeScreenPlacementMode";
+          fmt = "Unsupported activeScreenPlacementMode";
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar4,
-                           ASSERT_TYPE_ASSERT,"",pcVar10);
+                           ASSERT_TYPE_ASSERT,"",fmt);
       }
-      pSVar6 = scrPlaceViewDisplay;
+      scrPlace = scrPlaceViewDisplay;
     }
-    pGVar5 = UI_GetFontHandle(pSVar6,this->m_def->m_fontEnum,this->m_def->m_fontScale);
-    iVar4 = R_TextHeight(pGVar5);
+    font = UI_GetFontHandle(scrPlace,this->m_def->m_fontEnum,this->m_def->m_fontScale);
+    iVar4 = R_TextHeight(font);
     pDVar2 = this->m_def;
-    fVar8 = (float)iVar4 * pDVar2->m_fontScale + pDVar2->m_rowSpacing;
-    fVar9 = pDVar2->m_renderPosX;
-    fVar7 = pDVar2->m_renderPosY;
+    fVar5 = (float)iVar4 * pDVar2->m_fontScale + pDVar2->m_rowSpacing;
+    x = pDVar2->m_renderPosX;
+    y = pDVar2->m_renderPosY;
     if (*pDVar2->m_headerText != '\0') {
       Com_sprintf(local_468,0x400,"^1%s");
       pDVar2 = this->m_def;
-      UI_DrawText(pSVar6,local_468,0x400,pGVar5,fVar9,fVar7,pDVar2->m_horizontalAligment,
+      UI_DrawText(scrPlace,local_468,0x400,font,x,y,pDVar2->m_horizontalAligment,
                   pDVar2->m_verticalAligment,pDVar2->m_fontScale,&pDVar2->m_color,pDVar2->m_style);
-      fVar7 = fVar7 + fVar8;
+      y = y + fVar5;
     }
     if (this->m_infoLineText[0] != '\0') {
       pDVar2 = this->m_def;
-      UI_DrawText(pSVar6,this->m_infoLineText,0x200,pGVar5,fVar9,fVar7,pDVar2->m_horizontalAligment,
+      UI_DrawText(scrPlace,this->m_infoLineText,0x200,font,x,y,pDVar2->m_horizontalAligment,
                   pDVar2->m_verticalAligment,pDVar2->m_fontScale,&pDVar2->m_color,pDVar2->m_style);
-      fVar7 = fVar7 + fVar8;
+      y = y + fVar5;
     }
     puVar1 = &(this->m_entries).field_0x3460;
     puVar3 = *(undefined1 **)&(this->m_entries).field_0x3468;
@@ -373,10 +373,10 @@ void __thiscall DebugLogQueue::RenderAll(DebugLogQueue *this)
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         pDVar2 = this->m_def;
-        UI_DrawText(pSVar6,puVar3 + 0x14,0x200,pGVar5,fVar9,fVar7,pDVar2->m_horizontalAligment,
+        UI_DrawText(scrPlace,puVar3 + 0x14,0x200,font,x,y,pDVar2->m_horizontalAligment,
                     pDVar2->m_verticalAligment,pDVar2->m_fontScale,&pDVar2->m_color,pDVar2->m_style)
         ;
-        fVar7 = fVar7 + fVar8;
+        y = y + fVar5;
         if (puVar3 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
@@ -394,7 +394,7 @@ void __thiscall DebugLogQueue::RenderAll(DebugLogQueue *this)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::remove
           (list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *this,
-          list_node<DebugLogQueueEntry> *param_1)
+          list_node<DebugLogQueueEntry> *p_node)
 
 {
   list_node_base *plVar1;
@@ -410,33 +410,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::re
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<DebugLogQueueEntry> *)this) {
+  if (p_node == (list_node<DebugLogQueueEntry> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -446,38 +446,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::re
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::insert_before
           (list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *this,
-          list_node<DebugLogQueueEntry> *param_1,list_node<DebugLogQueueEntry> *param_2)
+          list_node<DebugLogQueueEntry> *p_posNode,list_node<DebugLogQueueEntry> *p_newNode)
 
 {
-  if (param_2 == (list_node<DebugLogQueueEntry> *)0x0) {
+  if (p_newNode == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<DebugLogQueueEntry> *)0x0) {
+  if (p_posNode == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<DebugLogQueueEntry> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<DebugLogQueueEntry> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -510,16 +510,16 @@ DebugLogQueueManager * __cdecl DebugLogQueueManager::GetInstance(void)
 
 void __thiscall
 DebugLogQueueManager::SetVisibility
-          (DebugLogQueueManager *this,DebugLogQueueCategory param_1,bool param_2)
+          (DebugLogQueueManager *this,DebugLogQueueCategory category,bool isVisible)
 
 {
-  if (param_1 != DEBUG_LOG_CAT_BEGIN) {
+  if (category != DEBUG_LOG_CAT_BEGIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_debug_log_queue.cpp",0xd9,
                        ASSERT_TYPE_ASSERT,
                        "(category >= DEBUG_LOG_CAT_BEGIN && category < DEBUG_LOG_CAT_COUNT)","%s");
   }
-  this->m_queues[0].m_isVisible = param_2;
+  this->m_queues[0].m_isVisible = isVisible;
   return;
 }
 
@@ -530,16 +530,16 @@ DebugLogQueueManager::SetVisibility
 
 void __thiscall
 DebugLogQueueManager::SetInfoLineText
-          (DebugLogQueueManager *this,DebugLogQueueCategory param_1,char *param_2)
+          (DebugLogQueueManager *this,DebugLogQueueCategory category,char *infoLineText)
 
 {
-  if (param_1 != DEBUG_LOG_CAT_BEGIN) {
+  if (category != DEBUG_LOG_CAT_BEGIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_debug_log_queue.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,
                        "(category >= DEBUG_LOG_CAT_BEGIN && category < DEBUG_LOG_CAT_COUNT)","%s");
   }
-  Core_strcpy(this->m_queues[0].m_infoLineText,0x200,param_2);
+  Core_strcpy(this->m_queues[0].m_infoLineText,0x200,infoLineText);
   return;
 }
 
@@ -549,17 +549,16 @@ DebugLogQueueManager::SetInfoLineText
 /* WARNING: Enum "DebugLogQueueCategory": Some values do not have unique names */
 
 void __thiscall
-DebugLogQueueManager::PushLog
-          (DebugLogQueueManager *this,DebugLogQueueCategory param_1,char *param_2)
+DebugLogQueueManager::PushLog(DebugLogQueueManager *this,DebugLogQueueCategory category,char *log)
 
 {
-  if (param_1 != DEBUG_LOG_CAT_BEGIN) {
+  if (category != DEBUG_LOG_CAT_BEGIN) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_debug_log_queue.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,
                        "(category >= DEBUG_LOG_CAT_BEGIN && category < DEBUG_LOG_CAT_COUNT)","%s");
   }
-  DebugLogQueue::PushLog(this->m_queues,param_2);
+  DebugLogQueue::PushLog(this->m_queues,log);
   return;
 }
 
@@ -574,8 +573,8 @@ void __thiscall DebugLogQueueManager::Update(DebugLogQueueManager *this)
   undefined1 *this_00;
   undefined1 *puVar1;
   list_node<DebugLogQueueEntry> *plVar2;
-  list_node<DebugLogQueueEntry> *plVar3;
-  int iVar4;
+  list_node<DebugLogQueueEntry> *p_node;
+  int iVar3;
   
   this_00 = &this->m_queues[0].m_entries.field_0x3460;
   puVar1 = *(undefined1 **)&this->m_queues[0].m_entries.field_0x3468;
@@ -592,26 +591,26 @@ void __thiscall DebugLogQueueManager::Update(DebugLogQueueManager *this)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_debug_log_queue.cpp",0x54,
                          ASSERT_TYPE_ASSERT,"(m_def)","%s");
     }
-    iVar4 = CG_GetLocalClientTime(LOCAL_CLIENT_0);
-    plVar3 = *(list_node<DebugLogQueueEntry> **)&this->m_queues[0].m_entries.field_0x3468;
-    while (plVar3 != (list_node<DebugLogQueueEntry> *)this_00) {
-      if (plVar3 == (list_node<DebugLogQueueEntry> *)0x0) {
+    iVar3 = CG_GetLocalClientTime(LOCAL_CLIENT_0);
+    p_node = *(list_node<DebugLogQueueEntry> **)&this->m_queues[0].m_entries.field_0x3468;
+    while (p_node != (list_node<DebugLogQueueEntry> *)this_00) {
+      if (p_node == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (iVar4 - (plVar3->m_data).m_timeAdded < (this->m_queues[0].m_def)->m_logLife) break;
-      if (plVar3 == (list_node<DebugLogQueueEntry> *)0x0) {
+      if (iVar3 - (p_node->m_data).m_timeAdded < (this->m_queues[0].m_def)->m_logLife) break;
+      if (p_node == (list_node<DebugLogQueueEntry> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                            ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
       }
-      plVar2 = (list_node<DebugLogQueueEntry> *)plVar3->_padding_;
+      plVar2 = (list_node<DebugLogQueueEntry> *)p_node->_padding_;
       ntl::internal::list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_>::remove
-                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)this_00,plVar3);
-      plVar3->_padding_ = *(longlong *)&this->m_queues[0].m_entries.field_0x3458;
-      *(list_node<DebugLogQueueEntry> **)&this->m_queues[0].m_entries.field_0x3458 = plVar3;
-      plVar3 = plVar2;
+                ((list_head_base<ntl::internal::list_node<DebugLogQueueEntry>_> *)this_00,p_node);
+      p_node->_padding_ = *(longlong *)&this->m_queues[0].m_entries.field_0x3458;
+      *(list_node<DebugLogQueueEntry> **)&this->m_queues[0].m_entries.field_0x3458 = p_node;
+      p_node = plVar2;
     }
   }
   DebugLogQueue::RenderAll(this->m_queues);

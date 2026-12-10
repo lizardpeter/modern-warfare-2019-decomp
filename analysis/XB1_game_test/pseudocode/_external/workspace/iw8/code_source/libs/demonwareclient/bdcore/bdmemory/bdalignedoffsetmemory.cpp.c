@@ -2,7 +2,7 @@
 
 // 14359C180  bdAlignedOffsetMalloc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdalignedoffsetmemory.cpp:17)
 
-void * __cdecl bdAlignedOffsetMalloc(ulong64 param_1,ulong64 param_2,ulong64 param_3)
+void * __cdecl bdAlignedOffsetMalloc(ulong64 size,ulong64 align,ulong64 offset)
 
 {
   ulonglong uVar1;
@@ -11,21 +11,21 @@ void * __cdecl bdAlignedOffsetMalloc(ulong64 param_1,ulong64 param_2,ulong64 par
   ulonglong uVar4;
   void *pvVar5;
   
-  uVar1 = param_2 - 1;
-  if ((param_2 & uVar1) != 0) {
+  uVar1 = align - 1;
+  if ((align & uVar1) != 0) {
     bdHandleAssert(false,"BD_IS_POWER_OF_2(align)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdmemory\\bdalignedoffsetmemory.cpp"
                    ,"bdAlignedOffsetMalloc",0x15,
                    "bdAlignedOffsetMalloc, alignment must a power of 2.");
     return (void *)0x0;
   }
-  lVar2 = param_2 + 8 + param_3;
-  pvVar3 = malloc(param_1 + lVar2);
+  lVar2 = align + 8 + offset;
+  pvVar3 = malloc(size + lVar2);
   if (pvVar3 == (void *)0x0) {
     return (void *)0x0;
   }
   uVar4 = (longlong)pvVar3 + lVar2 & ~uVar1;
-  pvVar5 = (void *)(uVar4 - param_3);
+  pvVar5 = (void *)(uVar4 - offset);
   *(void **)((longlong)pvVar5 + -8) = pvVar3;
   if ((uVar4 & uVar1) != 0) {
     bdHandleAssert(((ulonglong)pvVar5 & uVar1) == 0,"BD_IS_MULTIPLE_OF_M(dataPtr, align)",
@@ -38,12 +38,12 @@ void * __cdecl bdAlignedOffsetMalloc(ulong64 param_1,ulong64 param_2,ulong64 par
 
 // 14359C170  bdAlignedOffsetFree  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdalignedoffsetmemory.cpp:50)
 
-void __cdecl bdAlignedOffsetFree(void *param_1)
+void __cdecl bdAlignedOffsetFree(void *p)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014359c174. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  free(*(void **)((longlong)param_1 + -8));
+  free(*(void **)((longlong)p + -8));
   return;
 }
 
@@ -51,8 +51,7 @@ void __cdecl bdAlignedOffsetFree(void *param_1)
 // 14359C2A0  bdAlignedOffsetRealloc  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdmemory/bdalignedoffsetmemory.cpp:64)
 
 void * __cdecl
-bdAlignedOffsetRealloc
-          (void *param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4,ulong64 param_5)
+bdAlignedOffsetRealloc(void *p,ulong64 origSize,ulong64 size,ulong64 align,ulong64 offset)
 
 {
   ulonglong uVar1;
@@ -61,16 +60,16 @@ bdAlignedOffsetRealloc
   ulonglong uVar4;
   void *_Dst;
   
-  uVar1 = param_4 - 1;
-  if ((param_4 & uVar1) == 0) {
-    lVar2 = param_4 + 8 + param_5;
-    pvVar3 = malloc(lVar2 + param_3);
+  uVar1 = align - 1;
+  if ((align & uVar1) == 0) {
+    lVar2 = align + 8 + offset;
+    pvVar3 = malloc(lVar2 + size);
     if (pvVar3 == (void *)0x0) {
       _Dst = (void *)0x0;
     }
     else {
       uVar4 = (longlong)pvVar3 + lVar2 & ~uVar1;
-      _Dst = (void *)(uVar4 - param_5);
+      _Dst = (void *)(uVar4 - offset);
       *(void **)((longlong)_Dst - 8) = pvVar3;
       if ((uVar4 & uVar1) != 0) {
         bdHandleAssert(((ulonglong)_Dst & uVar1) == 0,"BD_IS_MULTIPLE_OF_M(dataPtr, align)",
@@ -86,11 +85,11 @@ bdAlignedOffsetRealloc
                    "bdAlignedOffsetMalloc, alignment must a power of 2.");
     _Dst = (void *)0x0;
   }
-  if (param_3 < param_2) {
-    param_2 = param_3;
+  if (size < origSize) {
+    origSize = size;
   }
-  memcpy(_Dst,param_1,param_2);
-  free(*(void **)((longlong)param_1 + -8));
+  memcpy(_Dst,p,origSize);
+  free(*(void **)((longlong)p + -8));
   return _Dst;
 }
 

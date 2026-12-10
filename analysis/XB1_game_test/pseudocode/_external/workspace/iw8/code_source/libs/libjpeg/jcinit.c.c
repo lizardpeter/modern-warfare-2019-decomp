@@ -2,43 +2,43 @@
 
 // 143863F00  jinit_compress_master  (<external>/workspace/iw8/code_source/libs/libjpeg/jcinit.c:31)
 
-void __cdecl jinit_compress_master(jpeg_compress_struct *param_1)
+void __cdecl jinit_compress_master(jpeg_compress_struct *cinfo)
 
 {
-  uchar uVar1;
+  uchar need_full_buffer;
   
-  jinit_c_master_control(param_1,'\0');
-  if (param_1->raw_data_in == '\0') {
-    jinit_color_converter(param_1);
-    jinit_downsampler(param_1);
-    jinit_c_prep_controller(param_1,'\0');
+  jinit_c_master_control(cinfo,'\0');
+  if (cinfo->raw_data_in == '\0') {
+    jinit_color_converter(cinfo);
+    jinit_downsampler(cinfo);
+    jinit_c_prep_controller(cinfo,'\0');
   }
-  jinit_forward_dct(param_1);
-  if (param_1->arith_code == '\0') {
-    if (param_1->progressive_mode == '\0') {
-      jinit_huff_encoder(param_1);
+  jinit_forward_dct(cinfo);
+  if (cinfo->arith_code == '\0') {
+    if (cinfo->progressive_mode == '\0') {
+      jinit_huff_encoder(cinfo);
     }
     else {
-      jinit_phuff_encoder(param_1);
+      jinit_phuff_encoder(cinfo);
     }
   }
   else {
-    param_1->err->msg_code = 1;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 1;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if ((param_1->num_scans < 2) && (param_1->optimize_coding == '\0')) {
-    uVar1 = '\0';
+  if ((cinfo->num_scans < 2) && (cinfo->optimize_coding == '\0')) {
+    need_full_buffer = '\0';
   }
   else {
-    uVar1 = '\x01';
+    need_full_buffer = '\x01';
   }
-  jinit_c_coef_controller(param_1,uVar1);
-  jinit_c_main_controller(param_1,'\0');
-  jinit_marker_writer(param_1);
-  (*param_1->mem->realize_virt_arrays)((jpeg_common_struct *)param_1);
+  jinit_c_coef_controller(cinfo,need_full_buffer);
+  jinit_c_main_controller(cinfo,'\0');
+  jinit_marker_writer(cinfo);
+  (*cinfo->mem->realize_virt_arrays)((jpeg_common_struct *)cinfo);
                     /* WARNING: Could not recover jumptable at 0x000143863fb8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->marker->write_file_header)(param_1);
+  (*cinfo->marker->write_file_header)(cinfo);
   return;
 }
 

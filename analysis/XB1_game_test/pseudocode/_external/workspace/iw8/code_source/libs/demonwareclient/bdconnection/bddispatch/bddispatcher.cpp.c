@@ -14,7 +14,7 @@ bdDispatcher * __thiscall bdDispatcher::bdDispatcher(bdDispatcher *this)
 
 // 143A7D790  process  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bddispatch/bddispatcher.cpp:24)
 
-void __thiscall bdDispatcher::process(bdDispatcher *this,bdReference<bdConnection> param_1)
+void __thiscall bdDispatcher::process(bdDispatcher *this,bdReference<bdConnection> connection)
 
 {
   int *piVar1;
@@ -34,10 +34,10 @@ void __thiscall bdDispatcher::process(bdDispatcher *this,bdReference<bdConnectio
   
   local_50 = 0xfffffffffffffffe;
   local_res18 = (undefined8 *)0x0;
-  cVar5 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x18))
-                    ((longlong *)(param_1.m_ptr)->_padding_,&local_res18);
+  cVar5 = (**(code **)(*(longlong *)(connection.m_ptr)->_padding_ + 0x18))
+                    ((longlong *)(connection.m_ptr)->_padding_,&local_res18);
   while (cVar5 != '\0') {
-    local_res20 = (param_1.m_ptr)->_padding_;
+    local_res20 = (connection.m_ptr)->_padding_;
     if (local_res20 != 0) {
       LOCK();
       *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
@@ -63,11 +63,11 @@ void __thiscall bdDispatcher::process(bdDispatcher *this,bdReference<bdConnectio
       uVar6 = (ulonglong)((uint)uVar6 + 1);
     } while (cVar5 == '\0');
     bdReceivedMessage::~bdReceivedMessage(&local_48);
-    cVar5 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x18))
-                      ((longlong *)(param_1.m_ptr)->_padding_,&local_res18);
+    cVar5 = (**(code **)(*(longlong *)(connection.m_ptr)->_padding_ + 0x18))
+                      ((longlong *)(connection.m_ptr)->_padding_,&local_res18);
   }
-  cVar5 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x20))
-                    ((longlong *)(param_1.m_ptr)->_padding_,&local_res18);
+  cVar5 = (**(code **)(*(longlong *)(connection.m_ptr)->_padding_ + 0x20))
+                    ((longlong *)(connection.m_ptr)->_padding_,&local_res18);
   do {
     if (cVar5 == '\0') {
       if (local_res18 != (undefined8 *)0x0) {
@@ -83,23 +83,23 @@ void __thiscall bdDispatcher::process(bdDispatcher *this,bdReference<bdConnectio
           local_res18 = (undefined8 *)0x0;
         }
       }
-      if ((param_1.m_ptr)->_padding_ != 0) {
+      if ((connection.m_ptr)->_padding_ != 0) {
         LOCK();
-        piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+        piVar1 = (int *)((connection.m_ptr)->_padding_ + 8);
         iVar2 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar2 == 1) {
-          puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+          puVar4 = (undefined8 *)(connection.m_ptr)->_padding_;
           if (puVar4 != (undefined8 *)0x0) {
             (**(code **)*puVar4)(puVar4,1);
           }
-          (param_1.m_ptr)->_padding_ = 0;
+          (connection.m_ptr)->_padding_ = 0;
         }
       }
       return;
     }
-    local_60 = (param_1.m_ptr)->_padding_;
+    local_60 = (connection.m_ptr)->_padding_;
     if (local_60 != 0) {
       LOCK();
       *(int *)(local_60 + 8) = *(int *)(local_60 + 8) + 1;
@@ -125,8 +125,8 @@ void __thiscall bdDispatcher::process(bdDispatcher *this,bdReference<bdConnectio
       uVar6 = (ulonglong)((uint)uVar6 + 1);
     } while (cVar5 == '\0');
     bdReceivedMessage::~bdReceivedMessage(&local_38);
-    cVar5 = (**(code **)(*(longlong *)(param_1.m_ptr)->_padding_ + 0x20))
-                      ((longlong *)(param_1.m_ptr)->_padding_,&local_res18);
+    cVar5 = (**(code **)(*(longlong *)(connection.m_ptr)->_padding_ + 0x20))
+                      ((longlong *)(connection.m_ptr)->_padding_,&local_res18);
   } while( true );
 }
 
@@ -160,7 +160,8 @@ void __thiscall bdReference<bdMessage>::~bdReference<bdMessage>(bdReference<bdMe
 
 // 143A7DA40  registerInterceptor  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bddispatch/bddispatcher.cpp:54)
 
-void __thiscall bdDispatcher::registerInterceptor(bdDispatcher *this,bdDispatchInterceptor *param_1)
+void __thiscall
+bdDispatcher::registerInterceptor(bdDispatcher *this,bdDispatchInterceptor *interceptor)
 
 {
   uint *puVar1;
@@ -174,7 +175,7 @@ void __thiscall bdDispatcher::registerInterceptor(bdDispatcher *this,bdDispatchI
   if (uVar2 != 0) {
     ppbVar4 = _Dst;
     do {
-      if (param_1 == (this->m_interceptors).m_data[(longlong)ppbVar4]) {
+      if (interceptor == (this->m_interceptors).m_data[(longlong)ppbVar4]) {
         bdLogMessage(BD_LOG_WARNING,"warn/","dispatcher",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bddispatch\\bddispatcher.cpp"
                      ,"bdDispatcher::registerInterceptor",0x3b,
@@ -206,7 +207,7 @@ void __thiscall bdDispatcher::registerInterceptor(bdDispatcher *this,bdDispatchI
   else {
     _Dst = (this->m_interceptors).m_data;
   }
-  _Dst[(this->m_interceptors).m_size] = param_1;
+  _Dst[(this->m_interceptors).m_size] = interceptor;
   puVar1 = &(this->m_interceptors).m_size;
   *puVar1 = *puVar1 + 1;
   return;
@@ -216,7 +217,7 @@ void __thiscall bdDispatcher::registerInterceptor(bdDispatcher *this,bdDispatchI
 // 143A7DBA0  unregisterInterceptor  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bddispatch/bddispatcher.cpp:67)
 
 void __thiscall
-bdDispatcher::unregisterInterceptor(bdDispatcher *this,bdDispatchInterceptor *param_1)
+bdDispatcher::unregisterInterceptor(bdDispatcher *this,bdDispatchInterceptor *interceptor)
 
 {
   bdDispatchInterceptor **ppbVar1;
@@ -233,7 +234,7 @@ bdDispatcher::unregisterInterceptor(bdDispatcher *this,bdDispatchInterceptor *pa
   if (uVar4 != 0) {
     ppbVar2 = ppbVar7;
     do {
-      if (param_1 == (this->m_interceptors).m_data[(longlong)ppbVar2]) goto LAB_143a7dc2b;
+      if (interceptor == (this->m_interceptors).m_data[(longlong)ppbVar2]) goto LAB_143a7dc2b;
       uVar3 = (int)ppbVar2 + 1;
       ppbVar2 = (bdDispatchInterceptor **)(ulonglong)uVar3;
     } while (uVar3 < uVar4);
@@ -249,7 +250,7 @@ LAB_143a7dc2b:
     do {
       ppbVar1 = (this->m_interceptors).m_data;
       uVar3 = (uint)ppbVar2;
-      if (param_1 == ppbVar1[(longlong)ppbVar2]) {
+      if (interceptor == ppbVar1[(longlong)ppbVar2]) {
         if (((uVar3 < uVar4) && (uVar5 <= uVar4)) && (uVar3 < uVar5)) {
           memmove(ppbVar1 + (longlong)ppbVar2,ppbVar1 + uVar5,(ulonglong)(uVar4 - uVar5) << 3);
           uVar4 = (this->m_interceptors).m_capacity;

@@ -113,20 +113,20 @@ void __thiscall StreamAllocTracker::GiveBackendPages(StreamAllocTracker *this)
 
 void __thiscall
 StreamAllocTracker::TakeFreePages
-          (StreamAllocTracker *this,StreamMemPool param_1,uint param_2,
-          StreamerMemPageCounts *param_3)
+          (StreamAllocTracker *this,StreamMemPool poolPreference,uint pageCount,
+          StreamerMemPageCounts *outTakenPages)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  StreamMemPool SVar4;
-  ulonglong uVar5;
+  uint pageCount_00;
+  StreamMemPool pool;
+  ulonglong uVar3;
   FastCriticalSectionScopeWrite local_res8;
   uint local_res18 [4];
   
-  *(undefined8 *)param_3->pages = 0;
-  local_res18[0] = param_2;
+  *(undefined8 *)outTakenPages->pages = 0;
+  local_res18[0] = pageCount;
   bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -141,40 +141,41 @@ StreamAllocTracker::TakeFreePages
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
   Sys_LockWrite(&this->mCS);
-  bVar1 = TakeFreePagesFromPool(this,param_1,local_res18,param_3);
+  bVar1 = TakeFreePagesFromPool(this,poolPreference,local_res18,outTakenPages);
   if (!bVar1) {
-    uVar5 = 0;
+    uVar3 = 0;
     uVar2 = local_res18[0];
     do {
-      if (uVar5 != param_1) {
+      if (uVar3 != poolPreference) {
         AssertPageCountsCorrect(this);
-        SVar4 = (StreamMemPool)uVar5;
-        if (GPU < SVar4) {
+        pool = (StreamMemPool)uVar3;
+        if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                              0x20,ASSERT_TYPE_ASSERT,
                              "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
-        uVar3 = (this->mFreePages).pages[uVar5 & 0xffffffff];
-        if (uVar2 <= uVar3) {
-          uVar3 = uVar2;
+        pageCount_00 = (this->mFreePages).pages[uVar3 & 0xffffffff];
+        if (uVar2 <= pageCount_00) {
+          pageCount_00 = uVar2;
         }
-        uVar2 = uVar2 - uVar3;
-        StreamerMemPageCounts::RemovePages(&this->mFreePages,SVar4,uVar3);
-        if (GPU < SVar4) {
+        uVar2 = uVar2 - pageCount_00;
+        StreamerMemPageCounts::RemovePages(&this->mFreePages,pool,pageCount_00);
+        if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                              0x30,ASSERT_TYPE_ASSERT,
                              "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
-        param_3->pages[uVar5 & 0xffffffff] = param_3->pages[uVar5 & 0xffffffff] + uVar3;
+        outTakenPages->pages[uVar3 & 0xffffffff] =
+             outTakenPages->pages[uVar3 & 0xffffffff] + pageCount_00;
         AssertPageCountsCorrect(this);
         if (uVar2 == 0) goto LAB_1417360f6;
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < 2);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 2);
     if (uVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x8b,
@@ -191,7 +192,7 @@ LAB_1417360f6:
 
 void __thiscall
 StreamAllocTracker::AddPages
-          (StreamAllocTracker *this,StreamerMemPageCounts *param_1,StreamUpdateId param_2)
+          (StreamAllocTracker *this,StreamerMemPageCounts *pages,StreamUpdateId updateID)
 
 {
   ulonglong uVar1;
@@ -202,10 +203,10 @@ StreamAllocTracker::AddPages
   ulonglong uVar5;
   
   uVar1 = 0;
-  puVar2 = param_1->pages;
+  puVar2 = pages->pages;
   uVar3 = uVar1;
   uVar5 = uVar1;
-  if (param_1 <= param_1 + 1) {
+  if (pages <= pages + 1) {
     do {
       uVar4 = (int)uVar5 + *puVar2;
       uVar5 = (ulonglong)uVar4;
@@ -220,22 +221,22 @@ StreamAllocTracker::AddPages
                            ,ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
       Sys_LockWrite(&this->mCS);
-      (this->mFreePages).pages[0] = (this->mFreePages).pages[0] + param_1->pages[0];
+      (this->mFreePages).pages[0] = (this->mFreePages).pages[0] + pages->pages[0];
       puVar2 = (this->mFreePages).pages + 1;
-      *puVar2 = *puVar2 + param_1->pages[1];
+      *puVar2 = *puVar2 + pages->pages[1];
       uVar3 = uVar1;
       do {
-        uVar4 = (int)uVar3 + param_1->pages[0];
+        uVar4 = (int)uVar3 + pages->pages[0];
         uVar3 = (ulonglong)uVar4;
-        param_1 = (StreamerMemPageCounts *)((longlong)param_1 + 4);
+        pages = (StreamerMemPageCounts *)((longlong)pages + 4);
         uVar1 = uVar1 + 1;
       } while (uVar1 != 2);
       this->mTotalPages = this->mTotalPages + uVar4;
       AssertPageCountsCorrect(this);
-      if (param_2 < this->mFreePagesUpdateID) {
-        param_2 = this->mFreePagesUpdateID;
+      if (updateID < this->mFreePagesUpdateID) {
+        updateID = this->mFreePagesUpdateID;
       }
-      this->mFreePagesUpdateID = param_2;
+      this->mFreePagesUpdateID = updateID;
       FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res10);
     }
   }
@@ -249,20 +250,20 @@ StreamAllocTracker::AddPages
 
 void __thiscall
 StreamAllocTracker::RemovePages
-          (StreamAllocTracker *this,StreamMemPool param_1,uint param_2,
-          StreamerMemPageCounts *param_3)
+          (StreamAllocTracker *this,StreamMemPool poolPreference,uint pageCount,
+          StreamerMemPageCounts *outRemovedPages)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
-  StreamMemPool SVar4;
-  ulonglong uVar5;
+  uint pageCount_00;
+  StreamMemPool pool;
+  ulonglong uVar3;
   FastCriticalSectionScopeWrite local_res8;
   uint local_res18 [4];
   
-  *(undefined8 *)param_3->pages = 0;
-  local_res18[0] = param_2;
+  *(undefined8 *)outRemovedPages->pages = 0;
+  local_res18[0] = pageCount;
   bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -277,41 +278,42 @@ StreamAllocTracker::RemovePages
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
   Sys_LockWrite(&this->mCS);
-  bVar1 = RemovePagesFromPool(this,param_1,local_res18,param_3);
+  bVar1 = RemovePagesFromPool(this,poolPreference,local_res18,outRemovedPages);
   if (!bVar1) {
-    uVar5 = 0;
+    uVar3 = 0;
     uVar2 = local_res18[0];
     do {
-      if (uVar5 != param_1) {
+      if (uVar3 != poolPreference) {
         AssertPageCountsCorrect(this);
-        SVar4 = (StreamMemPool)uVar5;
-        if (GPU < SVar4) {
+        pool = (StreamMemPool)uVar3;
+        if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                              0x20,ASSERT_TYPE_ASSERT,
                              "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
-        uVar3 = (this->mFreePages).pages[uVar5 & 0xffffffff];
-        if (uVar2 <= uVar3) {
-          uVar3 = uVar2;
+        pageCount_00 = (this->mFreePages).pages[uVar3 & 0xffffffff];
+        if (uVar2 <= pageCount_00) {
+          pageCount_00 = uVar2;
         }
-        uVar2 = uVar2 - uVar3;
-        this->mTotalPages = this->mTotalPages - uVar3;
-        StreamerMemPageCounts::RemovePages(&this->mFreePages,SVar4,uVar3);
-        if (GPU < SVar4) {
+        uVar2 = uVar2 - pageCount_00;
+        this->mTotalPages = this->mTotalPages - pageCount_00;
+        StreamerMemPageCounts::RemovePages(&this->mFreePages,pool,pageCount_00);
+        if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                              0x30,ASSERT_TYPE_ASSERT,
                              "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
-        param_3->pages[uVar5 & 0xffffffff] = param_3->pages[uVar5 & 0xffffffff] + uVar3;
+        outRemovedPages->pages[uVar3 & 0xffffffff] =
+             outRemovedPages->pages[uVar3 & 0xffffffff] + pageCount_00;
         AssertPageCountsCorrect(this);
         if (uVar2 == 0) goto LAB_141730d0a;
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < 2);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 2);
     if (uVar2 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0xc0,
@@ -330,14 +332,14 @@ span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> * __thiscall
 gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
 span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
           (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *this,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1)
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *other)
 
 {
   longlong lVar1;
   span<StreamSortKeyPacked,_1> *psVar2;
   
-  lVar1 = param_1->index_;
-  psVar2 = param_1->span_;
+  lVar1 = other->index_;
+  psVar2 = other->span_;
   this->span_ = psVar2;
   this->index_ = lVar1;
   if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
@@ -380,25 +382,25 @@ gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl Image_ExclusivePartSize(GfxImage *param_1,uint param_2)
+uint __cdecl Image_ExclusivePartSize(GfxImage *image,uint part)
 
 {
   GfxImageStreamLevelCountAndSize *pGVar1;
   uint uVar2;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",200,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar2 = Image_GetStreamedPartCount(param_1);
-  if (uVar2 <= param_2) {
-    Image_GetStreamedPartCount(param_1);
+  uVar2 = Image_GetStreamedPartCount(image);
+  if (uVar2 <= part) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -406,11 +408,11 @@ uint __cdecl Image_ExclusivePartSize(GfxImage *param_1,uint param_2)
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar1 = &param_1->streams[param_2].levelCountAndSize;
-  if (param_2 == 0) {
+  pGVar1 = &image->streams[part].levelCountAndSize;
+  if (part == 0) {
     return *pGVar1 >> 4;
   }
-  return (*pGVar1 >> 4) - (param_1->streams[param_2 - 1].levelCountAndSize >> 4);
+  return (*pGVar1 >> 4) - (image->streams[part - 1].levelCountAndSize >> 4);
 }
 
 
@@ -446,8 +448,8 @@ uint __cdecl Image_ExclusivePartSize(GfxImage *param_1,uint param_2)
 
 bool __thiscall
 StreamSortList<327680>::IterateRange<<lambda_9eb1fbbfb74bb5511210e4dd8eced05b>_>
-          (StreamSortList<327680> *this,int param_1,int param_2,
-          <lambda_9eb1fbbfb74bb5511210e4dd8eced05b> *param_3)
+          (StreamSortList<327680> *this,int first,int last,
+          <lambda_9eb1fbbfb74bb5511210e4dd8eced05b> *iterator)
 
 {
   long *plVar1;
@@ -457,23 +459,23 @@ StreamSortList<327680>::IterateRange<<lambda_9eb1fbbfb74bb5511210e4dd8eced05b>_>
   int iVar5;
   GfxImage *pGVar6;
   longlong lVar7;
+  uint val;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  StreamSortKeyPacked_u_0 *pSVar11;
+  StreamSortKeyPacked_u_0 *pSVar10;
   
-  lVar7 = (longlong)param_1;
-  if (lVar7 <= param_2) {
-    pSVar11 = &this->mSorted[lVar7].field0_0x0;
+  lVar7 = (longlong)first;
+  if (lVar7 <= last) {
+    pSVar10 = &this->mSorted[lVar7].field0_0x0;
     do {
-      SVar2.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar11->bits;
+      SVar2.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar10->bits;
       uVar3 = SVar2.field0_0x0._4_4_;
-      uVar8 = uVar3 >> 0xd;
-      iVar5 = truncate_cast<int,unsigned_int>(uVar8);
-      *param_3->lastImagePartChecked = iVar5;
-      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar8);
+      val = uVar3 >> 0xd;
+      iVar5 = truncate_cast<int,unsigned_int>(val);
+      *iterator->lastImagePartChecked = iVar5;
+      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,val);
       if ((bVar4) &&
-         (bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,uVar8), !bVar4)) {
+         (bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->imageBits,val), !bVar4)) {
         if (0x27ff < uVar3 >> 0x12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x2e,
@@ -483,15 +485,15 @@ StreamSortList<327680>::IterateRange<<lambda_9eb1fbbfb74bb5511210e4dd8eced05b>_>
                              "( index >> 5 ) doesn\'t index ARRAY_COUNT( bitArray )\n\t%i not in [0, %i)"
                             );
         }
-        plVar1 = *param_3->imageTouchBits + ((ulonglong)SVar2.field0_0x0 >> 0x32);
+        plVar1 = *iterator->imageTouchBits + ((ulonglong)SVar2.field0_0x0 >> 0x32);
         if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                              ,0x8d,ASSERT_TYPE_ASSERT,
                              "( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )","( addr ) = %p");
         }
-        if (((uint)*plVar1 >> (uVar8 & 0x1f) & 1) == 0) {
-          if (0x4ffff < uVar8) {
+        if (((uint)*plVar1 >> (val & 0x1f) & 1) == 0) {
+          if (0x4ffff < val) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",
                                0x162,ASSERT_TYPE_ASSERT,
@@ -500,16 +502,16 @@ StreamSortList<327680>::IterateRange<<lambda_9eb1fbbfb74bb5511210e4dd8eced05b>_>
                                "assetIndex doesn\'t index ARRAY_COUNT( mDistances )\n\t%i not in [0, %i)"
                               );
           }
-          uVar9 = *(uint *)((longlong)&((*param_3->sortList)->imagePartDistance)._padding_ +
+          uVar8 = *(uint *)((longlong)&((*iterator->sortList)->imagePartDistance)._padding_ +
                            ((ulonglong)SVar2.field0_0x0 >> 0x2d) * 4);
-          if (param_3->distSkip->mValue != uVar9) {
-            if (uVar9 < param_3->distEarlyOut->mValue) {
-              *param_3->earlyOut = true;
+          if (iterator->distSkip->mValue != uVar8) {
+            if (uVar8 < iterator->distEarlyOut->mValue) {
+              *iterator->earlyOut = true;
               return false;
             }
-            bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->imageBits,uVar8);
+            bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->imageBits,val);
             if ((!bVar4) && (bVar4 = Stream_Primer_IsPrimingImageIndex(uVar3 >> 0xf), !bVar4)) {
-              bVar4 = StreamableBits::CheckPriming(&streamFrontendGlob->imageBits,uVar8);
+              bVar4 = StreamableBits::CheckPriming(&streamFrontendGlob->imageBits,val);
               if (bVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",
@@ -517,12 +519,12 @@ StreamSortList<327680>::IterateRange<<lambda_9eb1fbbfb74bb5511210e4dd8eced05b>_>
                                    "(!streamFrontendGlob->imageBits.CheckPriming( imagePartIndex ))"
                                    ,"%s");
               }
-              uVar9 = uVar8 & 3;
-              if (2 < uVar9) {
+              uVar8 = val & 3;
+              if (2 < uVar8) {
 LAB_14172597e:
                 pGVar6 = DB_GetGfxImageAtIndex(uVar3 >> 0xf);
                 if ((pGVar6->flags >> 6 & 1) != 0) {
-                  *param_3->imagePartToFree = uVar8;
+                  *iterator->imagePartToFree = val;
                   return false;
                 }
                     /* WARNING: Subroutine does not return */
@@ -534,16 +536,16 @@ LAB_14172597e:
                                 (DCONST_DVARBOOL_stream_concurrentImagePartLoading,
                                  "stream_concurrentImagePartLoading");
               if (bVar4) {
-                uVar10 = uVar9 + 1;
-                if (3 < uVar10) goto LAB_14172597e;
-                iVar5 = uVar10 + ((uVar3 >> 0xd) - uVar9);
+                uVar9 = uVar8 + 1;
+                if (3 < uVar9) goto LAB_14172597e;
+                iVar5 = uVar9 + ((uVar3 >> 0xd) - uVar8);
                 while ((bVar4 = StreamableBits::CheckAlloc(&streamFrontendGlob->imageBits,iVar5),
                        !bVar4 && (bVar4 = StreamableBits::CheckLoading
                                                     (&streamFrontendGlob->imageBits,iVar5), !bVar4))
                       ) {
-                  uVar10 = uVar10 + 1;
+                  uVar9 = uVar9 + 1;
                   iVar5 = iVar5 + 1;
-                  if (3 < uVar10) goto LAB_14172597e;
+                  if (3 < uVar9) goto LAB_14172597e;
                 }
               }
               else {
@@ -558,8 +560,8 @@ LAB_14172597e:
           }
         }
       }
-      pSVar11 = pSVar11 + 1;
-      bVar4 = lVar7 < param_2;
+      pSVar10 = pSVar10 + 1;
+      bVar4 = lVar7 < last;
       lVar7 = lVar7 + 1;
     } while (bVar4);
   }
@@ -599,8 +601,8 @@ LAB_14172597e:
 
 bool __thiscall
 StreamSortList<37888>::IterateRange<<lambda_c5d929f1b80e7d92767221fd115eb702>_>
-          (StreamSortList<37888> *this,int param_1,int param_2,
-          <lambda_c5d929f1b80e7d92767221fd115eb702> *param_3)
+          (StreamSortList<37888> *this,int first,int last,
+          <lambda_c5d929f1b80e7d92767221fd115eb702> *iterator)
 
 {
   StreamSortKeyPacked SVar1;
@@ -609,22 +611,22 @@ StreamSortList<37888>::IterateRange<<lambda_c5d929f1b80e7d92767221fd115eb702>_>
   bool bVar4;
   StreamMemPool SVar5;
   ulonglong uVar6;
+  uint assetIndex;
+  uint index;
   uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  longlong lVar10;
-  StreamSortKeyPacked_u_0 *pSVar11;
+  longlong lVar8;
+  StreamSortKeyPacked_u_0 *pSVar9;
   
-  lVar10 = (longlong)param_1;
-  if (lVar10 <= param_2) {
-    pSVar11 = &this->mSorted[lVar10].field0_0x0;
+  lVar8 = (longlong)first;
+  if (lVar8 <= last) {
+    pSVar9 = &this->mSorted[lVar8].field0_0x0;
     do {
-      SVar1.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar11->bits;
+      SVar1.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar9->bits;
       uVar3 = SVar1.field0_0x0._4_4_;
-      uVar8 = uVar3 >> 0xd;
-      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,uVar8);
+      index = uVar3 >> 0xd;
+      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,index);
       if (bVar4) {
-        if ((streamFrontendGlob->genericBits).mBitCount <= uVar8) {
+        if ((streamFrontendGlob->genericBits).mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -637,18 +639,19 @@ StreamSortList<37888>::IterateRange<<lambda_c5d929f1b80e7d92767221fd115eb702>_>
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
         uVar6 = (ulonglong)SVar1.field0_0x0 >> 0x32;
-        uVar9 = 1 << ((byte)uVar8 & 0x1f);
-        if ((puVar2[uVar6] & uVar9) == 0) {
+        uVar7 = 1 << ((byte)index & 0x1f);
+        if ((puVar2[uVar6] & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x366,
                              ASSERT_TYPE_ASSERT,
                              "(streamFrontendGlob->genericBits.CheckAlloc( genericIndex ))","%s");
         }
-        uVar7 = uVar3 >> 0xd;
-        bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->genericBits,uVar7);
+        assetIndex = uVar3 >> 0xd;
+        bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->genericBits,assetIndex);
         if ((!bVar4) &&
-           (bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->genericBits,uVar7), !bVar4)) {
-          bVar4 = Stream_Primer_IsPrimingGeneric(uVar7);
+           (bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->genericBits,assetIndex),
+           !bVar4)) {
+          bVar4 = Stream_Primer_IsPrimingGeneric(assetIndex);
           if (bVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",
@@ -661,22 +664,22 @@ StreamSortList<37888>::IterateRange<<lambda_c5d929f1b80e7d92767221fd115eb702>_>
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          if (((puVar2[uVar6] & uVar9) == 0) &&
-             (bVar4 = RequestBits::CheckFreeable(&streamFrontendGlob->genericRequest,uVar7), bVar4))
-          {
+          if (((puVar2[uVar6] & uVar7) == 0) &&
+             (bVar4 = RequestBits::CheckFreeable(&streamFrontendGlob->genericRequest,assetIndex),
+             bVar4)) {
             bVar4 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,uVar3 >> 0xd);
             if ((!bVar4) &&
                (SVar5 = Stream_Alloc_GetItemPartMemPool(STREAM_ITEM_GENERIC,uVar3 >> 0xd),
-               SVar5 == **(StreamMemPool **)param_3)) {
-              **(uint **)(param_3 + 8) = uVar8;
+               SVar5 == **(StreamMemPool **)iterator)) {
+              **(uint **)(iterator + 8) = index;
               return false;
             }
           }
         }
       }
-      pSVar11 = pSVar11 + 1;
-      bVar4 = lVar10 < param_2;
-      lVar10 = lVar10 + 1;
+      pSVar9 = pSVar9 + 1;
+      bVar4 = lVar8 < last;
+      lVar8 = lVar8 + 1;
     } while (bVar4);
   }
   return true;
@@ -714,8 +717,8 @@ StreamSortList<37888>::IterateRange<<lambda_c5d929f1b80e7d92767221fd115eb702>_>
 
 bool __thiscall
 StreamSortList<45056>::IterateRange<<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5>_>
-          (StreamSortList<45056> *this,int param_1,int param_2,
-          <lambda_f5e9dd81017b4f7a0f229b14c93ff5c5> *param_3)
+          (StreamSortList<45056> *this,int first,int last,
+          <lambda_f5e9dd81017b4f7a0f229b14c93ff5c5> *iterator)
 
 {
   StreamSortKeyPacked SVar1;
@@ -723,23 +726,23 @@ StreamSortList<45056>::IterateRange<<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5>_>
   uint uVar3;
   bool bVar4;
   ulonglong uVar5;
-  XModelSurfs *pXVar6;
-  uint uVar7;
-  uint uVar8;
-  uint uVar9;
-  longlong lVar10;
-  StreamSortKeyPacked_u_0 *pSVar11;
+  XModelSurfs *modelSurfs;
+  uint meshIndex;
+  uint index;
+  uint uVar6;
+  longlong lVar7;
+  StreamSortKeyPacked_u_0 *pSVar8;
   
-  lVar10 = (longlong)param_1;
-  if (lVar10 <= param_2) {
-    pSVar11 = &this->mSorted[lVar10].field0_0x0;
+  lVar7 = (longlong)first;
+  if (lVar7 <= last) {
+    pSVar8 = &this->mSorted[lVar7].field0_0x0;
     do {
-      SVar1.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar11->bits;
+      SVar1.field0_0x0 = (StreamSortKeyPacked_u_0)pSVar8->bits;
       uVar3 = SVar1.field0_0x0._4_4_;
-      uVar8 = uVar3 >> 0xd;
-      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar8);
+      index = uVar3 >> 0xd;
+      bVar4 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,index);
       if (bVar4) {
-        if ((streamFrontendGlob->meshBits).mBitCount <= uVar8) {
+        if ((streamFrontendGlob->meshBits).mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -752,18 +755,19 @@ StreamSortList<45056>::IterateRange<<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5>_>
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
         uVar5 = (ulonglong)SVar1.field0_0x0 >> 0x32;
-        uVar9 = 1 << ((byte)uVar8 & 0x1f);
-        if ((puVar2[uVar5] & uVar9) == 0) {
+        uVar6 = 1 << ((byte)index & 0x1f);
+        if ((puVar2[uVar5] & uVar6) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x339,
                              ASSERT_TYPE_ASSERT,
                              "(streamFrontendGlob->meshBits.CheckAlloc( meshIndex ))","%s");
         }
-        uVar7 = uVar3 >> 0xd;
-        bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->meshBits,uVar7);
+        meshIndex = uVar3 >> 0xd;
+        bVar4 = StreamableBits::CheckForced(&streamFrontendGlob->meshBits,meshIndex);
         if ((!bVar4) &&
-           (bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->meshBits,uVar7), !bVar4)) {
-          bVar4 = Stream_Primer_IsPrimingMesh(uVar7);
+           (bVar4 = StreamableBits::CheckLoading(&streamFrontendGlob->meshBits,meshIndex), !bVar4))
+        {
+          bVar4 = Stream_Primer_IsPrimingMesh(meshIndex);
           if (bVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",
@@ -776,14 +780,15 @@ StreamSortList<45056>::IterateRange<<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5>_>
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          if (((puVar2[uVar5] & uVar9) == 0) &&
-             (bVar4 = RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,uVar7), bVar4)) {
+          if (((puVar2[uVar5] & uVar6) == 0) &&
+             (bVar4 = RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,meshIndex), bVar4)
+             ) {
             bVar4 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar3 >> 0xd);
             if (!bVar4) {
-              pXVar6 = DB_GetXModelSurfsAtIndex(uVar3 >> 0xd);
-              bVar4 = XModelSurfs_IsStreamed(pXVar6);
+              modelSurfs = DB_GetXModelSurfsAtIndex(uVar3 >> 0xd);
+              bVar4 = XModelSurfs_IsStreamed(modelSurfs);
               if (bVar4) {
-                **(uint **)param_3 = uVar8;
+                **(uint **)iterator = index;
                 return false;
               }
                     /* WARNING: Subroutine does not return */
@@ -794,9 +799,9 @@ StreamSortList<45056>::IterateRange<<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5>_>
           }
         }
       }
-      pSVar11 = pSVar11 + 1;
-      bVar4 = lVar10 < param_2;
-      lVar10 = lVar10 + 1;
+      pSVar8 = pSVar8 + 1;
+      bVar4 = lVar7 < last;
+      lVar7 = lVar7 + 1;
     } while (bVar4);
   }
   return true;
@@ -826,29 +831,29 @@ gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator--
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl Image_PartOffset(GfxImage *param_1,uint param_2)
+uint __cdecl Image_PartOffset(GfxImage *image,uint part)
 
 {
   uint uVar1;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xd3,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xd4,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc0,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar1 = Image_GetStreamedPartCount(param_1);
-  if (uVar1 <= param_2) {
-    Image_GetStreamedPartCount(param_1);
+  uVar1 = Image_GetStreamedPartCount(image);
+  if (uVar1 <= part) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc1,
                        ASSERT_TYPE_ASSERT,
@@ -856,13 +861,13 @@ uint __cdecl Image_PartOffset(GfxImage *param_1,uint param_2)
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = param_1->streams[param_2].levelCountAndSize >> 4;
-  if (param_1->totalSize < uVar1) {
+  uVar1 = image->streams[part].levelCountAndSize >> 4;
+  if (image->totalSize < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xd7,
                        ASSERT_TYPE_ASSERT,"( image->totalSize ) >= ( size )","%s >= %s\n\t%u, %u");
   }
-  return param_1->totalSize - uVar1;
+  return image->totalSize - uVar1;
 }
 
 
@@ -908,18 +913,19 @@ gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
 
 // 14172E280  PartialSort  (stream/stream_sortlist.h:223)
 
-bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this,int param_1)
+bool __thiscall
+StreamSortList<327680>::PartialSort(StreamSortList<327680> *this,int amountAndDirection)
 
 {
-  FastCriticalSection *pFVar1;
-  bool bVar2;
+  FastCriticalSection *critSect;
+  bool bVar1;
+  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar2;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar3;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar4;
-  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar5;
+  int iVar5;
   int iVar6;
-  int iVar7;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   SortKeyPartialPredicate local_res8;
   FastCriticalSectionScopeWrite local_res20;
   span<StreamSortKeyPacked,_1> local_90;
@@ -929,26 +935,26 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_50;
   
   if (this->mCount == this->mSortedLeft) {
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"StreamSortList<327680>::PartialSort");
-    pFVar1 = &this->mCS;
-    Sys_UnlockRead(pFVar1);
-    local_res20.cs = pFVar1;
-    if (pFVar1 == (FastCriticalSection *)0x0) {
+    critSect = &this->mCS;
+    Sys_UnlockRead(critSect);
+    local_res20.cs = critSect;
+    if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    Sys_LockWrite(pFVar1);
+    Sys_LockWrite(critSect);
     if (this->mCount != this->mSortedLeft) {
       gsl::make_span<StreamSortKeyPacked>(&local_90,this->mSorted,(longlong)this->mCount);
-      if (param_1 < 1) {
-        iVar7 = this->mSortedRight + param_1;
-        iVar6 = this->mSortedLeft;
-        if (this->mSortedLeft < iVar7) {
-          iVar6 = iVar7;
+      if (amountAndDirection < 1) {
+        iVar6 = this->mSortedRight + amountAndDirection;
+        iVar5 = this->mSortedLeft;
+        if (this->mSortedLeft < iVar6) {
+          iVar5 = iVar6;
         }
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -959,7 +965,7 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -970,8 +976,8 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar6);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar5);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -981,12 +987,12 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_70,(longlong)this->mSortedLeft);
-        local_res8 = SUB81(psVar3,0);
+        local_res8 = SUB81(psVar2,0);
         std::
         nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar5,psVar4,psVar3,local_res8);
+                  (psVar4,psVar3,psVar2,local_res8);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -996,7 +1002,7 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1007,19 +1013,19 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar6);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar5);
         std::
         sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar4,psVar3,local_res8);
-        this->mSortedRight = iVar6;
-        iVar7 = this->mSortedLeft;
+                  (psVar3,psVar2,local_res8);
+        this->mSortedRight = iVar5;
+        iVar6 = this->mSortedLeft;
       }
       else {
-        iVar6 = this->mSortedLeft + param_1;
-        iVar7 = this->mSortedRight;
-        if (iVar6 < this->mSortedRight) {
-          iVar7 = iVar6;
+        iVar5 = this->mSortedLeft + amountAndDirection;
+        iVar6 = this->mSortedRight;
+        if (iVar5 < this->mSortedRight) {
+          iVar6 = iVar5;
         }
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1030,7 +1036,7 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_70,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1041,8 +1047,8 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar7);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar6);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1052,12 +1058,23 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedLeft);
-        local_res8 = SUB81(psVar3,0);
+        local_res8 = SUB81(psVar2,0);
         std::
         nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar5,psVar4,psVar3,local_res8);
+                  (psVar4,psVar3,psVar2,local_res8);
+        local_80.span_ = &local_90;
+        local_80.index_ = 0;
+        if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                             ASSERT_TYPE_SANITY,
+                             "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
+                            );
+        }
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_50,(longlong)iVar6);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1068,25 +1085,14 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                             );
         }
         psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_50,(longlong)iVar7);
-        local_80.span_ = &local_90;
-        local_80.index_ = 0;
-        if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                             ASSERT_TYPE_SANITY,
-                             "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
-                            );
-        }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_60,(longlong)this->mSortedLeft);
         std::
         sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar4,psVar3,local_res8);
-        this->mSortedLeft = iVar7;
-        iVar6 = this->mSortedRight;
+                  (psVar3,psVar2,local_res8);
+        this->mSortedLeft = iVar6;
+        iVar5 = this->mSortedRight;
       }
-      if (iVar7 == iVar6) {
+      if (iVar6 == iVar5) {
         this->mSortedLeft = this->mCount;
         this->mSortedRight = 0;
       }
@@ -1096,103 +1102,7 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      lVar9 = (longlong)this->mSortedLeft;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
-                           ASSERT_TYPE_SANITY,
-                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
-        ;
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_80.span_ = &local_90;
-      local_80.index_ = lVar9;
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_70.span_ = &local_90;
-      local_70.index_ = 0;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      psVar3 = std::
-               is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                         (&local_50,&local_70,&local_80,local_res8);
-      if ((psVar3->span_ != &local_90) || (psVar3->index_ != lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x109,
-                           ASSERT_TYPE_ASSERT,
-                           "(std::is_sorted( sp.begin(), sp.begin() + mSortedLeft, predicate ))",
-                           "%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      lVar9 = (longlong)this->mCount;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
-                           ASSERT_TYPE_SANITY,
-                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
-        ;
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      lVar8 = (longlong)this->mSortedRight;
+      lVar8 = (longlong)this->mSortedLeft;
       if (local_90.storage_._padding_ < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -1212,21 +1122,19 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
       if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_70.span_ = &local_90;
-      local_70.index_ = lVar9;
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
@@ -1240,10 +1148,108 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      psVar3 = std::
+      local_70.span_ = &local_90;
+      local_70.index_ = 0;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      psVar2 = std::
+               is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
+                         (&local_50,&local_70,&local_80,local_res8);
+      if ((psVar2->span_ != &local_90) || (psVar2->index_ != lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x109,
+                           ASSERT_TYPE_ASSERT,
+                           "(std::is_sorted( sp.begin(), sp.begin() + mSortedLeft, predicate ))",
+                           "%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      lVar8 = (longlong)this->mCount;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
+                           ASSERT_TYPE_SANITY,
+                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
+        ;
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      lVar7 = (longlong)this->mSortedRight;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
+                           ASSERT_TYPE_SANITY,
+                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
+        ;
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      local_70.span_ = &local_90;
+      local_70.index_ = lVar8;
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      local_80.span_ = &local_90;
+      local_80.index_ = lVar7;
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      psVar2 = std::
                is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
                          (&local_50,&local_80,&local_70,local_res8);
-      if ((psVar3->span_ != &local_90) || (psVar3->index_ != lVar9)) {
+      if ((psVar2->span_ != &local_90) || (psVar2->index_ != lVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x10a,
                            ASSERT_TYPE_ASSERT,
@@ -1252,28 +1258,29 @@ bool __thiscall StreamSortList<327680>::PartialSort(StreamSortList<327680> *this
       }
     }
     FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res20);
-    Sys_LockRead(pFVar1);
+    Sys_LockRead(critSect);
     Sys_ProfEndNamedEvent();
-    bVar2 = true;
+    bVar1 = true;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
 // 14172F000  PartialSort  (stream/stream_sortlist.h:223)
 
-bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,int param_1)
+bool __thiscall
+StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,int amountAndDirection)
 
 {
-  FastCriticalSection *pFVar1;
-  bool bVar2;
+  FastCriticalSection *critSect;
+  bool bVar1;
+  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar2;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar3;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar4;
-  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar5;
+  int iVar5;
   int iVar6;
-  int iVar7;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   SortKeyPartialPredicate local_res8;
   FastCriticalSectionScopeWrite local_res20;
   span<StreamSortKeyPacked,_1> local_90;
@@ -1283,26 +1290,26 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_50;
   
   if (this->mCount == this->mSortedLeft) {
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"StreamSortList<37888>::PartialSort");
-    pFVar1 = &this->mCS;
-    Sys_UnlockRead(pFVar1);
-    local_res20.cs = pFVar1;
-    if (pFVar1 == (FastCriticalSection *)0x0) {
+    critSect = &this->mCS;
+    Sys_UnlockRead(critSect);
+    local_res20.cs = critSect;
+    if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    Sys_LockWrite(pFVar1);
+    Sys_LockWrite(critSect);
     if (this->mCount != this->mSortedLeft) {
       gsl::make_span<StreamSortKeyPacked>(&local_90,this->mSorted,(longlong)this->mCount);
-      if (param_1 < 1) {
-        iVar7 = this->mSortedRight + param_1;
-        iVar6 = this->mSortedLeft;
-        if (this->mSortedLeft < iVar7) {
-          iVar6 = iVar7;
+      if (amountAndDirection < 1) {
+        iVar6 = this->mSortedRight + amountAndDirection;
+        iVar5 = this->mSortedLeft;
+        if (this->mSortedLeft < iVar6) {
+          iVar5 = iVar6;
         }
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1313,7 +1320,7 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1324,8 +1331,8 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar6);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar5);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1335,12 +1342,12 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_70,(longlong)this->mSortedLeft);
-        local_res8 = SUB81(psVar3,0);
+        local_res8 = SUB81(psVar2,0);
         std::
         nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar5,psVar4,psVar3,local_res8);
+                  (psVar4,psVar3,psVar2,local_res8);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1350,7 +1357,7 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1361,19 +1368,19 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar6);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar5);
         std::
         sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar4,psVar3,local_res8);
-        this->mSortedRight = iVar6;
-        iVar7 = this->mSortedLeft;
+                  (psVar3,psVar2,local_res8);
+        this->mSortedRight = iVar5;
+        iVar6 = this->mSortedLeft;
       }
       else {
-        iVar6 = this->mSortedLeft + param_1;
-        iVar7 = this->mSortedRight;
-        if (iVar6 < this->mSortedRight) {
-          iVar7 = iVar6;
+        iVar5 = this->mSortedLeft + amountAndDirection;
+        iVar6 = this->mSortedRight;
+        if (iVar5 < this->mSortedRight) {
+          iVar6 = iVar5;
         }
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1384,7 +1391,7 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_70,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1395,8 +1402,8 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar7);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar6);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1406,12 +1413,23 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedLeft);
-        local_res8 = SUB81(psVar3,0);
+        local_res8 = SUB81(psVar2,0);
         std::
         nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar5,psVar4,psVar3,local_res8);
+                  (psVar4,psVar3,psVar2,local_res8);
+        local_80.span_ = &local_90;
+        local_80.index_ = 0;
+        if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                             ASSERT_TYPE_SANITY,
+                             "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
+                            );
+        }
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_50,(longlong)iVar6);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1422,25 +1440,14 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                             );
         }
         psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_50,(longlong)iVar7);
-        local_80.span_ = &local_90;
-        local_80.index_ = 0;
-        if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                             ASSERT_TYPE_SANITY,
-                             "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
-                            );
-        }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_60,(longlong)this->mSortedLeft);
         std::
         sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar4,psVar3,local_res8);
-        this->mSortedLeft = iVar7;
-        iVar6 = this->mSortedRight;
+                  (psVar3,psVar2,local_res8);
+        this->mSortedLeft = iVar6;
+        iVar5 = this->mSortedRight;
       }
-      if (iVar7 == iVar6) {
+      if (iVar6 == iVar5) {
         this->mSortedLeft = this->mCount;
         this->mSortedRight = 0;
       }
@@ -1450,103 +1457,7 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      lVar9 = (longlong)this->mSortedLeft;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
-                           ASSERT_TYPE_SANITY,
-                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
-        ;
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_80.span_ = &local_90;
-      local_80.index_ = lVar9;
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_70.span_ = &local_90;
-      local_70.index_ = 0;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      psVar3 = std::
-               is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                         (&local_50,&local_70,&local_80,local_res8);
-      if ((psVar3->span_ != &local_90) || (psVar3->index_ != lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x109,
-                           ASSERT_TYPE_ASSERT,
-                           "(std::is_sorted( sp.begin(), sp.begin() + mSortedLeft, predicate ))",
-                           "%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      lVar9 = (longlong)this->mCount;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
-                           ASSERT_TYPE_SANITY,
-                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
-        ;
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      lVar8 = (longlong)this->mSortedRight;
+      lVar8 = (longlong)this->mSortedLeft;
       if (local_90.storage_._padding_ < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -1566,21 +1477,19 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
       if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_70.span_ = &local_90;
-      local_70.index_ = lVar9;
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
@@ -1594,10 +1503,108 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      psVar3 = std::
+      local_70.span_ = &local_90;
+      local_70.index_ = 0;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      psVar2 = std::
+               is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
+                         (&local_50,&local_70,&local_80,local_res8);
+      if ((psVar2->span_ != &local_90) || (psVar2->index_ != lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x109,
+                           ASSERT_TYPE_ASSERT,
+                           "(std::is_sorted( sp.begin(), sp.begin() + mSortedLeft, predicate ))",
+                           "%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      lVar8 = (longlong)this->mCount;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
+                           ASSERT_TYPE_SANITY,
+                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
+        ;
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      lVar7 = (longlong)this->mSortedRight;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
+                           ASSERT_TYPE_SANITY,
+                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
+        ;
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      local_70.span_ = &local_90;
+      local_70.index_ = lVar8;
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      local_80.span_ = &local_90;
+      local_80.index_ = lVar7;
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      psVar2 = std::
                is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
                          (&local_50,&local_80,&local_70,local_res8);
-      if ((psVar3->span_ != &local_90) || (psVar3->index_ != lVar9)) {
+      if ((psVar2->span_ != &local_90) || (psVar2->index_ != lVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x10a,
                            ASSERT_TYPE_ASSERT,
@@ -1606,28 +1613,29 @@ bool __thiscall StreamSortList<37888>::PartialSort(StreamSortList<37888> *this,i
       }
     }
     FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res20);
-    Sys_LockRead(pFVar1);
+    Sys_LockRead(critSect);
     Sys_ProfEndNamedEvent();
-    bVar2 = true;
+    bVar1 = true;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
 // 14172FD80  PartialSort  (stream/stream_sortlist.h:223)
 
-bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,int param_1)
+bool __thiscall
+StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,int amountAndDirection)
 
 {
-  FastCriticalSection *pFVar1;
-  bool bVar2;
+  FastCriticalSection *critSect;
+  bool bVar1;
+  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar2;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar3;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar4;
-  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar5;
+  int iVar5;
   int iVar6;
-  int iVar7;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
   SortKeyPartialPredicate local_res8;
   FastCriticalSectionScopeWrite local_res20;
   span<StreamSortKeyPacked,_1> local_90;
@@ -1637,26 +1645,26 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_50;
   
   if (this->mCount == this->mSortedLeft) {
-    bVar2 = false;
+    bVar1 = false;
   }
   else {
     Sys_ProfBeginNamedEvent(0xff808080,"StreamSortList<45056>::PartialSort");
-    pFVar1 = &this->mCS;
-    Sys_UnlockRead(pFVar1);
-    local_res20.cs = pFVar1;
-    if (pFVar1 == (FastCriticalSection *)0x0) {
+    critSect = &this->mCS;
+    Sys_UnlockRead(critSect);
+    local_res20.cs = critSect;
+    if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    Sys_LockWrite(pFVar1);
+    Sys_LockWrite(critSect);
     if (this->mCount != this->mSortedLeft) {
       gsl::make_span<StreamSortKeyPacked>(&local_90,this->mSorted,(longlong)this->mCount);
-      if (param_1 < 1) {
-        iVar7 = this->mSortedRight + param_1;
-        iVar6 = this->mSortedLeft;
-        if (this->mSortedLeft < iVar7) {
-          iVar6 = iVar7;
+      if (amountAndDirection < 1) {
+        iVar6 = this->mSortedRight + amountAndDirection;
+        iVar5 = this->mSortedLeft;
+        if (this->mSortedLeft < iVar6) {
+          iVar5 = iVar6;
         }
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1667,7 +1675,7 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1678,8 +1686,8 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar6);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar5);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1689,12 +1697,12 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_70,(longlong)this->mSortedLeft);
-        local_res8 = SUB81(psVar3,0);
+        local_res8 = SUB81(psVar2,0);
         std::
         nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar5,psVar4,psVar3,local_res8);
+                  (psVar4,psVar3,psVar2,local_res8);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1704,7 +1712,7 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1715,19 +1723,19 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar6);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar5);
         std::
         sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar4,psVar3,local_res8);
-        this->mSortedRight = iVar6;
-        iVar7 = this->mSortedLeft;
+                  (psVar3,psVar2,local_res8);
+        this->mSortedRight = iVar5;
+        iVar6 = this->mSortedLeft;
       }
       else {
-        iVar6 = this->mSortedLeft + param_1;
-        iVar7 = this->mSortedRight;
-        if (iVar6 < this->mSortedRight) {
-          iVar7 = iVar6;
+        iVar5 = this->mSortedLeft + amountAndDirection;
+        iVar6 = this->mSortedRight;
+        if (iVar5 < this->mSortedRight) {
+          iVar6 = iVar5;
         }
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1738,7 +1746,7 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_70,(longlong)this->mSortedRight);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
@@ -1749,8 +1757,8 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_60,(longlong)iVar7);
+        psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_60,(longlong)iVar6);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1760,12 +1768,23 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_50,(longlong)this->mSortedLeft);
-        local_res8 = SUB81(psVar3,0);
+        local_res8 = SUB81(psVar2,0);
         std::
         nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar5,psVar4,psVar3,local_res8);
+                  (psVar4,psVar3,psVar2,local_res8);
+        local_80.span_ = &local_90;
+        local_80.index_ = 0;
+        if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                             ASSERT_TYPE_SANITY,
+                             "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
+                            );
+        }
+        psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
+                           (&local_80,&local_50,(longlong)iVar6);
         local_80.span_ = &local_90;
         local_80.index_ = 0;
         if (local_90.storage_._padding_ < 0) {
@@ -1776,25 +1795,14 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                             );
         }
         psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (&local_80,&local_50,(longlong)iVar7);
-        local_80.span_ = &local_90;
-        local_80.index_ = 0;
-        if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                             ASSERT_TYPE_SANITY,
-                             "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
-                            );
-        }
-        psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
                            (&local_80,&local_60,(longlong)this->mSortedLeft);
         std::
         sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (psVar4,psVar3,local_res8);
-        this->mSortedLeft = iVar7;
-        iVar6 = this->mSortedRight;
+                  (psVar3,psVar2,local_res8);
+        this->mSortedLeft = iVar6;
+        iVar5 = this->mSortedRight;
       }
-      if (iVar7 == iVar6) {
+      if (iVar6 == iVar5) {
         this->mSortedLeft = this->mCount;
         this->mSortedRight = 0;
       }
@@ -1804,103 +1812,7 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      lVar9 = (longlong)this->mSortedLeft;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
-                           ASSERT_TYPE_SANITY,
-                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
-        ;
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_80.span_ = &local_90;
-      local_80.index_ = lVar9;
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_70.span_ = &local_90;
-      local_70.index_ = 0;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      psVar3 = std::
-               is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                         (&local_50,&local_70,&local_80,local_res8);
-      if ((psVar3->span_ != &local_90) || (psVar3->index_ != lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x109,
-                           ASSERT_TYPE_ASSERT,
-                           "(std::is_sorted( sp.begin(), sp.begin() + mSortedLeft, predicate ))",
-                           "%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      lVar9 = (longlong)this->mCount;
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
-                           ASSERT_TYPE_SANITY,
-                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
-        ;
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if (local_90.storage_._padding_ < 0) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      lVar8 = (longlong)this->mSortedRight;
+      lVar8 = (longlong)this->mSortedLeft;
       if (local_90.storage_._padding_ < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -1920,21 +1832,19 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
       if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
-                    /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
-                           ASSERT_TYPE_SANITY,
-                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
-      }
-      local_70.span_ = &local_90;
-      local_70.index_ = lVar9;
-      if ((lVar9 < 0) || (local_90.storage_._padding_ < lVar9)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
@@ -1948,10 +1858,108 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      psVar3 = std::
+      local_70.span_ = &local_90;
+      local_70.index_ = 0;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      psVar2 = std::
+               is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
+                         (&local_50,&local_70,&local_80,local_res8);
+      if ((psVar2->span_ != &local_90) || (psVar2->index_ != lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x109,
+                           ASSERT_TYPE_ASSERT,
+                           "(std::is_sorted( sp.begin(), sp.begin() + mSortedLeft, predicate ))",
+                           "%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      lVar8 = (longlong)this->mCount;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
+                           ASSERT_TYPE_SANITY,
+                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
+        ;
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      lVar7 = (longlong)this->mSortedRight;
+      if (local_90.storage_._padding_ < 0) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
+                           ASSERT_TYPE_SANITY,
+                           "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s")
+        ;
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      local_70.span_ = &local_90;
+      local_70.index_ = lVar8;
+      if ((lVar8 < 0) || (local_90.storage_._padding_ < lVar8)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      local_80.span_ = &local_90;
+      local_80.index_ = lVar7;
+      if ((lVar7 < 0) || (local_90.storage_._padding_ < lVar7)) {
+                    /* WARNING: Subroutine does not return */
+        CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
+                           ASSERT_TYPE_SANITY,
+                           "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
+      }
+      psVar2 = std::
                is_sorted_until<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
                          (&local_50,&local_80,&local_70,local_res8);
-      if ((psVar3->span_ != &local_90) || (psVar3->index_ != lVar9)) {
+      if ((psVar2->span_ != &local_90) || (psVar2->index_ != lVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_sortlist.h",0x10a,
                            ASSERT_TYPE_ASSERT,
@@ -1960,11 +1968,11 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
       }
     }
     FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_res20);
-    Sys_LockRead(pFVar1);
+    Sys_LockRead(critSect);
     Sys_ProfEndNamedEvent();
-    bVar2 = true;
+    bVar1 = true;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -1972,38 +1980,38 @@ bool __thiscall StreamSortList<45056>::PartialSort(StreamSortList<45056> *this,i
 
 bool __thiscall
 StreamAllocTracker::TakeFreePagesFromPool
-          (StreamAllocTracker *this,StreamMemPool param_1,uint *param_2,
-          StreamerMemPageCounts *param_3)
+          (StreamAllocTracker *this,StreamMemPool pool,uint *pageCount,
+          StreamerMemPageCounts *outTakenPages)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint pageCount_00;
   
   AssertPageCountsCorrect(this);
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  uVar1 = *param_2;
-  uVar2 = uVar1;
-  if ((this->mFreePages).pages[param_1] < uVar1) {
-    uVar2 = (this->mFreePages).pages[param_1];
+  uVar1 = *pageCount;
+  pageCount_00 = uVar1;
+  if ((this->mFreePages).pages[pool] < uVar1) {
+    pageCount_00 = (this->mFreePages).pages[pool];
   }
-  *param_2 = uVar1 - uVar2;
-  StreamerMemPageCounts::RemovePages(&this->mFreePages,param_1,uVar2);
-  if (GPU < param_1) {
+  *pageCount = uVar1 - pageCount_00;
+  StreamerMemPageCounts::RemovePages(&this->mFreePages,pool,pageCount_00);
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  param_3->pages[param_1] = param_3->pages[param_1] + uVar2;
+  outTakenPages->pages[pool] = outTakenPages->pages[pool] + pageCount_00;
   AssertPageCountsCorrect(this);
-  return *param_2 == 0;
+  return *pageCount == 0;
 }
 
 
@@ -2044,39 +2052,39 @@ gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
 
 bool __thiscall
 StreamAllocTracker::RemovePagesFromPool
-          (StreamAllocTracker *this,StreamMemPool param_1,uint *param_2,
-          StreamerMemPageCounts *param_3)
+          (StreamAllocTracker *this,StreamMemPool pool,uint *pageCount,
+          StreamerMemPageCounts *outRemovedPages)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint pageCount_00;
   
   AssertPageCountsCorrect(this);
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  uVar1 = *param_2;
-  uVar2 = uVar1;
-  if ((this->mFreePages).pages[param_1] < uVar1) {
-    uVar2 = (this->mFreePages).pages[param_1];
+  uVar1 = *pageCount;
+  pageCount_00 = uVar1;
+  if ((this->mFreePages).pages[pool] < uVar1) {
+    pageCount_00 = (this->mFreePages).pages[pool];
   }
-  *param_2 = uVar1 - uVar2;
-  this->mTotalPages = this->mTotalPages - uVar2;
-  StreamerMemPageCounts::RemovePages(&this->mFreePages,param_1,uVar2);
-  if (GPU < param_1) {
+  *pageCount = uVar1 - pageCount_00;
+  this->mTotalPages = this->mTotalPages - pageCount_00;
+  StreamerMemPageCounts::RemovePages(&this->mFreePages,pool,pageCount_00);
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  param_3->pages[param_1] = param_3->pages[param_1] + uVar2;
+  outRemovedPages->pages[pool] = outRemovedPages->pages[pool] + pageCount_00;
   AssertPageCountsCorrect(this);
-  return *param_2 == 0;
+  return *pageCount == 0;
 }
 
 
@@ -2084,11 +2092,11 @@ StreamAllocTracker::RemovePagesFromPool
 
 bool __cdecl
 gsl::details::operator!=
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *lhs,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *rhs)
 
 {
-  if ((param_1->span_ == param_2->span_) && (param_1->index_ == param_2->index_)) {
+  if ((lhs->span_ == rhs->span_) && (lhs->index_ == rhs->index_)) {
     return false;
   }
   return true;
@@ -2134,22 +2142,22 @@ void __cdecl _dynamic_initializer_for__s_allocTracker__(void)
 
 // 141731FF0  Stream_Alloc_DetermineMaxPages  (stream/stream_alloc.cpp:281)
 
-uint __cdecl Stream_Alloc_DetermineMaxPages(uint param_1)
+uint __cdecl Stream_Alloc_DetermineMaxPages(uint assetSize)
 
 {
   uint uVar1;
   
-  uVar1 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(param_1 + 0xffff >> 0x10));
+  uVar1 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(assetSize + 0xffff >> 0x10));
   return uVar1 + 1;
 }
 
 
 // 14172CED0  CheckLoading  (stream/stream_bits.h:287)
 
-bool __thiscall StreamableBits::CheckLoading(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckLoading(StreamableBits *this,int index)
 
 {
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2160,19 +2168,19 @@ bool __thiscall StreamableBits::CheckLoading(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mLoading[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mLoading[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
 // 141732A30  Stream_Alloc_DetermineMinPages  (stream/stream_alloc.cpp:287)
 
-uint __cdecl Stream_Alloc_DetermineMinPages(uint param_1)
+uint __cdecl Stream_Alloc_DetermineMinPages(uint assetSize)
 
 {
   uint uVar1;
   
-  if (0xffff < param_1) {
-    uVar1 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(param_1 + 0xffff >> 0x10));
+  if (0xffff < assetSize) {
+    uVar1 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(assetSize + 0xffff >> 0x10));
     if (2 < uVar1) {
       return uVar1 - 2;
     }
@@ -2183,10 +2191,10 @@ uint __cdecl Stream_Alloc_DetermineMinPages(uint param_1)
 
 // 14172CA80  CheckAlloc  (stream/stream_bits.h:322)
 
-bool __thiscall StreamableBits::CheckAlloc(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckAlloc(StreamableBits *this,int index)
 
 {
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2197,41 +2205,42 @@ bool __thiscall StreamableBits::CheckAlloc(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mAlloc[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mAlloc[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
 // 141732A70  Stream_Alloc_DetermineOptimalMaxPages  (stream/stream_alloc.cpp:331)
 
-uint __cdecl Stream_Alloc_DetermineOptimalMaxPages(void *param_1,uint param_2)
+uint __cdecl Stream_Alloc_DetermineOptimalMaxPages(void *assetAddress,uint assetSize)
 
 {
   uint uVar1;
   
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                    (((longlong)param_1 + (longlong)(int)param_2 + 0xffff & 0xffffffffffff0000U) -
-                     ((ulonglong)param_1 & 0xffffffffffff0000));
+                    (((longlong)assetAddress + (longlong)(int)assetSize + 0xffff &
+                     0xffffffffffff0000U) - ((ulonglong)assetAddress & 0xffffffffffff0000));
   return uVar1 >> 0x10;
 }
 
 
 // 141732AB0  Stream_Alloc_DetermineOptimalMinPages  (stream/stream_alloc.cpp:337)
 
-uint __cdecl Stream_Alloc_DetermineOptimalMinPages(void *param_1,uint param_2)
+uint __cdecl Stream_Alloc_DetermineOptimalMinPages(void *assetAddress,uint assetSize)
 
 {
   uint uVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  uVar3 = (longlong)(int)param_2 + (longlong)param_1 + 0xffffU & 0xffffffffffff0000;
+  uVar3 = (longlong)(int)assetSize + (longlong)assetAddress + 0xffffU & 0xffffffffffff0000;
   uVar1 = truncate_cast<unsigned_int,unsigned___int64>
-                    (uVar3 - (longlong)((ulonglong)param_1 & 0xffffffffffff0000));
+                    (uVar3 - (longlong)((ulonglong)assetAddress & 0xffffffffffff0000));
   uVar2 = uVar1 >> 0x10;
-  if (((void *)((ulonglong)param_1 & 0xffffffffffff0000) < param_1) && (uVar1 >> 0x10 != 0)) {
+  if (((void *)((ulonglong)assetAddress & 0xffffffffffff0000) < assetAddress) &&
+     (uVar1 >> 0x10 != 0)) {
     uVar2 = uVar2 - 1;
   }
-  if (((ulonglong)((longlong)(int)param_2 + (longlong)param_1) < uVar3) && (uVar2 != 0)) {
+  if (((ulonglong)((longlong)(int)assetSize + (longlong)assetAddress) < uVar3) && (uVar2 != 0)) {
     uVar2 = uVar2 - 1;
   }
   return uVar2;
@@ -2268,7 +2277,7 @@ uint __cdecl Stream_Alloc_DetermineOptimalMinPages(void *param_1,uint param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Alloc_LoadedImage(GfxImage *param_1,uint param_2)
+void __cdecl Stream_Alloc_LoadedImage(GfxImage *image,uint imagePart)
 
 {
   uint *puVar1;
@@ -2278,13 +2287,13 @@ void __cdecl Stream_Alloc_LoadedImage(GfxImage *param_1,uint param_2)
   uint uVar5;
   ulonglong uVar6;
   
-  uVar6 = (ulonglong)param_2;
-  if (param_1 == (GfxImage *)0x0) {
+  uVar6 = (ulonglong)imagePart;
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (3 < param_2) {
+  if (3 < imagePart) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x159,
                        ASSERT_TYPE_ASSERT,
@@ -2298,12 +2307,12 @@ void __cdecl Stream_Alloc_LoadedImage(GfxImage *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  Stream_BackendQueue_QueueLoadImageCmd(param_1,param_2);
-  uVar3 = DB_GetGfxImageIndex(param_1);
+  Stream_BackendQueue_QueueLoadImageCmd(image,imagePart);
+  uVar3 = DB_GetGfxImageIndex(image);
   bVar2 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_stream_concurrentImagePartLoading,
                      "stream_concurrentImagePartLoading");
-  if ((!bVar2) && (uVar4 = uVar3 * 4, param_2 != 0)) {
+  if ((!bVar2) && (uVar4 = uVar3 * 4, imagePart != 0)) {
     do {
       if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2346,7 +2355,7 @@ void __cdecl Stream_Alloc_LoadedImage(GfxImage *param_1,uint param_2)
       uVar4 = uVar4 + 1;
     } while (uVar6 != 0);
   }
-  uVar3 = uVar3 * 4 + param_2;
+  uVar3 = uVar3 * 4 + imagePart;
   if ((streamFrontendGlob->imageBits).mBitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
@@ -2374,7 +2383,7 @@ void __cdecl Stream_Alloc_LoadedImage(GfxImage *param_1,uint param_2)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall StreamableBits::SetInUse(StreamableBits *this,int param_1)
+void __thiscall StreamableBits::SetInUse(StreamableBits *this,int index)
 
 {
   uint *puVar1;
@@ -2386,7 +2395,7 @@ void __thiscall StreamableBits::SetInUse(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x16b,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s");
   }
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x16c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2397,18 +2406,18 @@ void __thiscall StreamableBits::SetInUse(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  puVar1 = this->mUse + ((longlong)param_1 >> 5);
-  *puVar1 = *puVar1 | 1 << ((byte)param_1 & 0x1f);
+  puVar1 = this->mUse + ((longlong)index >> 5);
+  *puVar1 = *puVar1 | 1 << ((byte)index & 0x1f);
   return;
 }
 
 
 // 14172CD60  CheckInUse  (stream/stream_bits.h:370)
 
-bool __thiscall StreamableBits::CheckInUse(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckInUse(StreamableBits *this,int index)
 
 {
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2419,7 +2428,7 @@ bool __thiscall StreamableBits::CheckInUse(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mUse[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mUse[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
@@ -2448,12 +2457,12 @@ bool __thiscall StreamableBits::CheckInUse(StreamableBits *this,int param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Alloc_LoadedMesh(XModelSurfs *param_1)
+void __cdecl Stream_Alloc_LoadedMesh(XModelSurfs *mesh)
 
 {
   uint *puVar1;
   bool bVar2;
-  uint uVar3;
+  uint index;
   
   bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar2) {
@@ -2462,8 +2471,8 @@ void __cdecl Stream_Alloc_LoadedMesh(XModelSurfs *param_1)
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  uVar3 = DB_GetXModelSurfsIndex(param_1);
-  if ((streamFrontendGlob->meshBits).mBitCount <= uVar3) {
+  index = DB_GetXModelSurfsIndex(mesh);
+  if ((streamFrontendGlob->meshBits).mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2475,14 +2484,14 @@ void __cdecl Stream_Alloc_LoadedMesh(XModelSurfs *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((puVar1[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) == 0) {
+  if ((puVar1[(longlong)(int)index >> 5] >> (index & 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"(streamFrontendGlob->meshBits.CheckAlloc( meshIndex ))",
                        "%s");
   }
-  StreamableBits::SetInUse(&streamFrontendGlob->meshBits,uVar3);
-  Stream_BackendQueue_QueueLoadMeshCmd(param_1);
+  StreamableBits::SetInUse(&streamFrontendGlob->meshBits,index);
+  Stream_BackendQueue_QueueLoadMeshCmd(mesh);
   return;
 }
 
@@ -2512,12 +2521,12 @@ void __cdecl Stream_Alloc_LoadedMesh(XModelSurfs *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Stream_Alloc_LoadedGeneric(StreamKey *param_1)
+void __cdecl Stream_Alloc_LoadedGeneric(StreamKey *streamKey)
 
 {
   uint *puVar1;
   bool bVar2;
-  uint uVar3;
+  uint index;
   
   bVar2 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar2) {
@@ -2526,8 +2535,8 @@ void __cdecl Stream_Alloc_LoadedGeneric(StreamKey *param_1)
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  uVar3 = DB_GetStreamKeyIndex(param_1);
-  if ((streamFrontendGlob->genericBits).mBitCount <= uVar3) {
+  index = DB_GetStreamKeyIndex(streamKey);
+  if ((streamFrontendGlob->genericBits).mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2539,36 +2548,36 @@ void __cdecl Stream_Alloc_LoadedGeneric(StreamKey *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((puVar1[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) == 0) {
+  if ((puVar1[(longlong)(int)index >> 5] >> (index & 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(streamFrontendGlob->genericBits.CheckAlloc( keyIndex ))"
                        ,"%s");
   }
-  StreamableBits::SetInUse(&streamFrontendGlob->genericBits,uVar3);
-  StreamKey_UserLoadedFrontend(param_1);
-  Stream_BackendQueue_QueueLoadGenericCmd(param_1);
+  StreamableBits::SetInUse(&streamFrontendGlob->genericBits,index);
+  StreamKey_UserLoadedFrontend(streamKey);
+  Stream_BackendQueue_QueueLoadGenericCmd(streamKey);
   return;
 }
 
 
 // 14172C2A0  truncate_cast<unsigned_int,int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uint __cdecl truncate_cast<unsigned_int,int>(int param_1)
+uint __cdecl truncate_cast<unsigned_int,int>(int val)
 
 {
-  if (param_1 < 0) {
+  if (val < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return param_1;
+  return val;
 }
 
 
 // 14172CE40  CheckLoaded  (stream/stream_bits.h:396)
 
-bool __thiscall StreamableBits::CheckLoaded(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckLoaded(StreamableBits *this,int index)
 
 {
   if (this->mLoaded == (uint *)0x0) {
@@ -2576,7 +2585,7 @@ bool __thiscall StreamableBits::CheckLoaded(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mLoaded[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mLoaded[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
@@ -2604,43 +2613,43 @@ bool __thiscall StreamableBits::CheckLoaded(StreamableBits *this,int param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Stream_Alloc_FreeImage(GfxImage *param_1,uint param_2)
+uint __cdecl Stream_Alloc_FreeImage(GfxImage *image,uint imagePart)
 
 {
   bool bVar1;
   uint uVar2;
+  StreamUpdateId updateId;
   StreamUpdateId SVar3;
-  StreamUpdateId SVar4;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if (param_2 < 4) {
+  if (imagePart < 4) {
     bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
     if (bVar1) {
-      uVar2 = DB_GetGfxImageIndex(param_1);
-      bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,param_2 + uVar2 * 4);
-      SVar4 = 0;
+      uVar2 = DB_GetGfxImageIndex(image);
+      bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,imagePart + uVar2 * 4);
+      SVar3 = 0;
       uVar2 = 0;
-      SVar3 = SVar4;
+      updateId = SVar3;
       if (bVar1) {
-        SVar3 = Stream_BackendQueue_QueueUnloadImageCmd(param_1,param_2);
+        updateId = Stream_BackendQueue_QueueUnloadImageCmd(image,imagePart);
       }
       bVar1 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_stream_concurrentImagePartLoading,
                          "stream_concurrentImagePartLoading");
       if (bVar1) {
-        uVar2 = Stream_Alloc_FreeImagePart(param_1,param_2,SVar3);
+        uVar2 = Stream_Alloc_FreeImagePart(image,imagePart,updateId);
       }
-      else if (param_2 < param_1->streamedPartCount) {
+      else if (imagePart < image->streamedPartCount) {
         do {
-          uVar2 = Stream_Alloc_FreeImagePart(param_1,param_2,SVar3);
-          uVar2 = (int)SVar4 + uVar2;
-          SVar4 = (StreamUpdateId)uVar2;
-          param_2 = param_2 + 1;
-        } while (param_2 < param_1->streamedPartCount);
+          uVar2 = Stream_Alloc_FreeImagePart(image,imagePart,updateId);
+          uVar2 = (int)SVar3 + uVar2;
+          SVar3 = (StreamUpdateId)uVar2;
+          imagePart = imagePart + 1;
+        } while (imagePart < image->streamedPartCount);
       }
       return uVar2;
     }
@@ -2666,21 +2675,21 @@ uint __cdecl Stream_Alloc_FreeImage(GfxImage *param_1,uint param_2)
 
 uint __cdecl
 Stream_Alloc_FreeInternal
-          (StreamItemType param_1,uint param_2,streamer_handle_t param_3,uint param_4,uint param_5,
-          StreamableBits *param_6,StreamUpdateId param_7)
+          (StreamItemType itemType,uint itemPartIndex,streamer_handle_t assetHandle,uint dataSize,
+          uint dataOffset,StreamableBits *bits,StreamUpdateId updateId)
 
 {
   uint *puVar1;
   ulong64 *puVar2;
   bool bVar3;
   StreamMemPool SVar4;
+  uint pageCount;
   uint uVar5;
-  uint uVar6;
-  longlong lVar7;
-  uchar *puVar8;
-  StreamUpdateId SVar9;
-  longlong lVar10;
-  uint uVar11;
+  longlong lVar6;
+  uchar *puVar7;
+  StreamUpdateId SVar8;
+  longlong lVar9;
+  uint uVar10;
   undefined1 auStackY_d8 [32];
   FastCriticalSectionScopeWrite local_98;
   streamer_handle_t local_90;
@@ -2691,8 +2700,8 @@ Stream_Alloc_FreeInternal
   
   local_80 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-  local_98.cs._0_4_ = param_5;
-  local_90.data = param_3.data;
+  local_98.cs._0_4_ = dataOffset;
+  local_90.data = assetHandle.data;
   bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -2700,37 +2709,37 @@ Stream_Alloc_FreeInternal
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  if (param_6->mBitCount <= param_2) {
+  if (bits->mBitCount <= itemPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                        "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
   }
-  if (param_6->mLoading == (uint *)0x0) {
+  if (bits->mLoading == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  uVar11 = 1 << ((byte)param_2 & 0x1f);
-  lVar7 = (longlong)(int)param_2 >> 5;
-  lVar10 = lVar7 * 4;
-  local_88 = lVar10;
-  if ((param_6->mLoading[lVar7] & uVar11) != 0) {
+  uVar10 = 1 << ((byte)itemPartIndex & 0x1f);
+  lVar6 = (longlong)(int)itemPartIndex >> 5;
+  lVar9 = lVar6 * 4;
+  local_88 = lVar9;
+  if ((bits->mLoading[lVar6] & uVar10) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x1c6,
                        ASSERT_TYPE_ASSERT,"( !bits.CheckLoading( itemPartIndex ) )",
                        "Attempting to deallocate item type %u index %u that\'s marked as still loading"
                       );
   }
-  uVar5 = 0;
-  bVar3 = StreamableBits::CheckAlloc(param_6,param_2);
+  pageCount = 0;
+  bVar3 = StreamableBits::CheckAlloc(bits,itemPartIndex);
   if (bVar3) {
     if (local_90.data == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x1cb,
                          ASSERT_TYPE_ASSERT,"(assetHandle.data != 0)","%s");
     }
-    if (STREAM_ITEM_GENERIC < param_1) {
+    if (STREAM_ITEM_GENERIC < itemType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0xcb,
                          ASSERT_TYPE_ASSERT,
@@ -2739,26 +2748,26 @@ Stream_Alloc_FreeInternal
                          "itemType doesn\'t index ARRAY_COUNT( allocatedBytes )\n\t%i not in [0, %i)"
                         );
     }
-    puVar2 = s_allocTracker.allocatedBytes + param_1;
-    if (*puVar2 < (ulonglong)param_4) {
+    puVar2 = s_allocTracker.allocatedBytes + itemType;
+    if (*puVar2 < (ulonglong)dataSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0xcc,
                          ASSERT_TYPE_ASSERT,"(allocatedBytes[itemType] >= sizeInBytes)","%s");
     }
-    *puVar2 = *puVar2 - (ulonglong)param_4;
-    SVar4 = Stream_Alloc_GetItemPartMemPool(param_1,param_2);
+    *puVar2 = *puVar2 - (ulonglong)dataSize;
+    SVar4 = Stream_Alloc_GetItemPartMemPool(itemType,itemPartIndex);
     bVar3 = Stream_Defrag_LockHandle(local_90);
     if (bVar3) {
-      puVar8 = Stream_AddressSpace_ResolveHandle(&local_90);
-      uVar5 = Stream_Alloc_DetermineOptimalMinPages
-                        (puVar8 + ((ulonglong)local_98.cs & 0xffffffff),param_4);
+      puVar7 = Stream_AddressSpace_ResolveHandle(&local_90);
+      pageCount = Stream_Alloc_DetermineOptimalMinPages
+                            (puVar7 + ((ulonglong)local_98.cs & 0xffffffff),dataSize);
     }
     else {
-      uVar5 = 0;
-      if ((0xffff < param_4) &&
-         (uVar6 = truncate_cast<unsigned_int,unsigned___int64>
-                            ((ulonglong)(param_4 + 0xffff >> 0x10)), 2 < uVar6)) {
-        uVar5 = uVar6 - 2;
+      pageCount = 0;
+      if ((0xffff < dataSize) &&
+         (uVar5 = truncate_cast<unsigned_int,unsigned___int64>
+                            ((ulonglong)(dataSize + 0xffff >> 0x10)), 2 < uVar5)) {
+        pageCount = uVar5 - 2;
       }
     }
     local_78.baseAddrHandle.data = local_90.data;
@@ -2767,32 +2776,32 @@ Stream_Alloc_FreeInternal
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x1ea,
                          ASSERT_TYPE_ASSERT,"(dataOffset % MEM_SUB_PAGE_SIZE == 0)","%s");
     }
-    if ((param_4 & 0xf) != 0) {
+    if ((dataSize & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x1eb,
                          ASSERT_TYPE_ASSERT,"(dataSize % MEM_SUB_PAGE_SIZE == 0)","%s");
     }
     local_78.mapOffset = (uint)local_98.cs;
-    if (param_1 == STREAM_ITEM_IMAGE) {
-      local_78.partIndex = param_2 & 3;
+    if (itemType == STREAM_ITEM_IMAGE) {
+      local_78.partIndex = itemPartIndex & 3;
     }
     else {
       local_78.partIndex = 0;
     }
-    local_78.mapSize = param_4;
-    local_78.minPageCount = uVar5;
+    local_78.mapSize = dataSize;
+    local_78.minPageCount = pageCount;
     local_78.pool = SVar4;
     local_78.defragLocked = bVar3;
-    SVar9 = Stream_BackendQueue_QueueUnmapCmdNextFrame(param_7,&local_78);
+    SVar8 = Stream_BackendQueue_QueueUnmapCmdNextFrame(updateId,&local_78);
     SVar4 = local_78.pool;
-    if (uVar5 != 0) {
+    if (pageCount != 0) {
       local_98.cs = &s_allocTracker.mCS;
       Sys_LockWrite(&s_allocTracker.mCS);
-      StreamerMemPageCounts::AddPages(&s_allocTracker.mFreePages,SVar4,uVar5);
-      if (SVar9 < s_allocTracker.mFreePagesUpdateID) {
-        SVar9 = s_allocTracker.mFreePagesUpdateID;
+      StreamerMemPageCounts::AddPages(&s_allocTracker.mFreePages,SVar4,pageCount);
+      if (SVar8 < s_allocTracker.mFreePagesUpdateID) {
+        SVar8 = s_allocTracker.mFreePagesUpdateID;
       }
-      s_allocTracker.mFreePagesUpdateID = SVar9;
+      s_allocTracker.mFreePagesUpdateID = SVar8;
       StreamAllocTracker::AssertPageCountsCorrect(&s_allocTracker);
       FastCriticalSectionScopeWrite::~FastCriticalSectionScopeWrite(&local_98);
     }
@@ -2803,20 +2812,20 @@ Stream_Alloc_FreeInternal
                          ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s")
       ;
     }
-    if (param_6->mBitCount <= param_2) {
+    if (bits->mBitCount <= itemPartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x134,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                          "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
     }
-    if (param_6->mAlloc == (uint *)0x0) {
+    if (bits->mAlloc == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    puVar1 = param_6->mAlloc + lVar7;
-    *puVar1 = *puVar1 & ~uVar11;
-    lVar10 = local_88;
+    puVar1 = bits->mAlloc + lVar6;
+    *puVar1 = *puVar1 & ~uVar10;
+    lVar9 = local_88;
   }
   bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar3) {
@@ -2824,11 +2833,11 @@ Stream_Alloc_FreeInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x163,
                        ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s");
   }
-  if (param_2 < param_6->mBitCount) {
-    if (param_6->mUse != (uint *)0x0) {
-      puVar1 = (uint *)((longlong)param_6->mUse + lVar10);
-      *puVar1 = *puVar1 & ~uVar11;
-      return uVar5;
+  if (itemPartIndex < bits->mBitCount) {
+    if (bits->mUse != (uint *)0x0) {
+      puVar1 = (uint *)((longlong)bits->mUse + lVar9);
+      *puVar1 = *puVar1 & ~uVar10;
+      return pageCount;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
@@ -2864,41 +2873,41 @@ Stream_Alloc_FreeInternal
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-uint __cdecl Stream_Alloc_FreeImagePart(GfxImage *param_1,uint param_2,StreamUpdateId param_3)
+uint __cdecl Stream_Alloc_FreeImagePart(GfxImage *image,uint imagePart,StreamUpdateId updateId)
 
 {
-  streamer_handle_t sVar1;
-  uint uVar2;
-  uint uVar3;
-  uint uVar4;
+  streamer_handle_t assetHandle;
+  uint uVar1;
+  uint dataSize;
+  uint dataOffset;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x21d,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x21e,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar2 = DB_GetGfxImageIndex(param_1);
-  sVar1.data = (param_1->pixels).streamedDataHandle.data;
-  uVar3 = Image_ExclusivePartSize(param_1,param_2);
-  uVar4 = Image_PartOffset(param_1,param_2);
-  uVar2 = Stream_Alloc_FreeInternal
-                    (STREAM_ITEM_IMAGE,param_2 + uVar2 * 4,sVar1,uVar3,uVar4,
-                     &streamFrontendGlob->imageBits,param_3);
-  return uVar2;
+  uVar1 = DB_GetGfxImageIndex(image);
+  assetHandle.data = (image->pixels).streamedDataHandle.data;
+  dataSize = Image_ExclusivePartSize(image,imagePart);
+  dataOffset = Image_PartOffset(image,imagePart);
+  uVar1 = Stream_Alloc_FreeInternal
+                    (STREAM_ITEM_IMAGE,imagePart + uVar1 * 4,assetHandle,dataSize,dataOffset,
+                     &streamFrontendGlob->imageBits,updateId);
+  return uVar1;
 }
 
 
 // 14172CFB0  CheckPriming  (stream/stream_bits.h:553)
 
-bool __thiscall StreamableBits::CheckPriming(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckPriming(StreamableBits *this,int index)
 
 {
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x22a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -2909,7 +2918,7 @@ bool __thiscall StreamableBits::CheckPriming(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mPriming[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mPriming[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
@@ -2937,40 +2946,40 @@ bool __thiscall StreamableBits::CheckPriming(StreamableBits *this,int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-uint __cdecl Stream_Alloc_FreeMesh(XModelSurfs *param_1)
+uint __cdecl Stream_Alloc_FreeMesh(XModelSurfs *mesh)
 
 {
   bool bVar1;
   uint uVar2;
-  StreamUpdateId SVar3;
+  StreamUpdateId updateId;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (mesh == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x22d,
                        ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if (param_1->shared == (XSurfaceShared *)0x0) {
+  if (mesh->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2eb,
                        ASSERT_TYPE_ASSERT,"(modelSurfs->shared)","%s");
   }
-  if ((param_1->shared->flags & STREAMED) == NONE) {
+  if ((mesh->shared->flags & STREAMED) == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x22e,
                        ASSERT_TYPE_ASSERT,"(XModelSurfs_IsStreamed( mesh ))","%s");
   }
-  uVar2 = DB_GetXModelSurfsIndex(param_1);
+  uVar2 = DB_GetXModelSurfsIndex(mesh);
   bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar2);
   if (bVar1) {
-    SVar3 = Stream_BackendQueue_QueueUnloadMeshCmd(param_1);
+    updateId = Stream_BackendQueue_QueueUnloadMeshCmd(mesh);
   }
   else {
-    SVar3 = 0;
+    updateId = 0;
   }
   uVar2 = Stream_Alloc_FreeInternal
                     (STREAM_ITEM_MESH,uVar2,
-                     (streamer_handle_t)(param_1->shared->data).streamedDataHandle.data,
-                     param_1->shared->dataSize,0,&streamFrontendGlob->meshBits,SVar3);
+                     (streamer_handle_t)(mesh->shared->data).streamedDataHandle.data,
+                     mesh->shared->dataSize,0,&streamFrontendGlob->meshBits,updateId);
   return uVar2;
 }
 
@@ -2999,50 +3008,50 @@ uint __cdecl Stream_Alloc_FreeMesh(XModelSurfs *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-uint __cdecl Stream_Alloc_FreeGeneric(StreamKey *param_1)
+uint __cdecl Stream_Alloc_FreeGeneric(StreamKey *streamKey)
 
 {
   bool bVar1;
   uint uVar2;
-  StreamUpdateId SVar3;
+  StreamUpdateId updateId;
   
-  if (param_1 == (StreamKey *)0x0) {
+  if (streamKey == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x245,
                        ASSERT_TYPE_ASSERT,"(streamKey)","%s");
   }
-  if ((param_1->flags & 2) != 0) {
+  if ((streamKey->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x246,
                        ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
   }
-  if (param_1->dataSize == 0) {
+  if (streamKey->dataSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x247,
                        ASSERT_TYPE_ASSERT,"(streamKey->dataSize > 0)","%s");
   }
-  uVar2 = DB_GetStreamKeyIndex(param_1);
+  uVar2 = DB_GetStreamKeyIndex(streamKey);
   bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,uVar2);
   if (bVar1) {
-    StreamKey_UserUnloadedFrontend(param_1);
-    SVar3 = Stream_BackendQueue_QueueUnloadGenericCmd(param_1);
+    StreamKey_UserUnloadedFrontend(streamKey);
+    updateId = Stream_BackendQueue_QueueUnloadGenericCmd(streamKey);
   }
   else {
-    SVar3 = 0;
+    updateId = 0;
   }
   uVar2 = Stream_Alloc_FreeInternal
-                    (STREAM_ITEM_GENERIC,uVar2,(streamer_handle_t)(param_1->data).dataHandle.data,
-                     param_1->dataSize,0,&streamFrontendGlob->genericBits,SVar3);
+                    (STREAM_ITEM_GENERIC,uVar2,(streamer_handle_t)(streamKey->data).dataHandle.data,
+                     streamKey->dataSize,0,&streamFrontendGlob->genericBits,updateId);
   return uVar2;
 }
 
 
 // 14172CBF0  CheckForced  (stream/stream_bits.h:588)
 
-bool __thiscall StreamableBits::CheckForced(StreamableBits *this,int param_1)
+bool __thiscall StreamableBits::CheckForced(StreamableBits *this,int index)
 
 {
-  if (this->mBitCount <= (uint)param_1) {
+  if (this->mBitCount <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3053,18 +3062,18 @@ bool __thiscall StreamableBits::CheckForced(StreamableBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mStaticForced[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mStaticForced[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
 // 1417343B0  Stream_Alloc_GetImagePartToFree  (stream/stream_alloc.cpp:605)
 
-int __cdecl Stream_Alloc_GetImagePartToFree(StreamSortListFrame *param_1,StreamDistance param_2)
+int __cdecl Stream_Alloc_GetImagePartToFree(StreamSortListFrame *sortList,StreamDistance distSkip)
 
 {
   int iVar1;
   
-  iVar1 = Stream_Alloc_GetImagePartToFree(param_1,param_2,0);
+  iVar1 = Stream_Alloc_GetImagePartToFree(sortList,distSkip,0);
   return iVar1;
 }
 
@@ -3093,10 +3102,11 @@ int __cdecl Stream_Alloc_GetImagePartToFree(StreamSortListFrame *param_1,StreamD
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 int __cdecl
-Stream_Alloc_GetImagePartToFree(StreamSortListFrame *param_1,StreamDistance param_2,ulong64 param_3)
+Stream_Alloc_GetImagePartToFree
+          (StreamSortListFrame *sortList,StreamDistance distSkip,ulong64 wantedInclusiveSize)
 
 {
-  FastCriticalSection *pFVar1;
+  FastCriticalSection *critSect;
   StreamSortListFrame *local_res8;
   StreamDistance local_res10 [4];
   bool local_res20 [8];
@@ -3110,9 +3120,9 @@ Stream_Alloc_GetImagePartToFree(StreamSortListFrame *param_1,StreamDistance para
   local_30 = 0xfffffffffffffffe;
   local_68.imageTouchBits =
        streamFrontendGlob->imageTouchBits + streamFrontendGlob->touchBufferIndex;
-  local_78.mValue = param_2.mValue;
-  if (0x10000 < param_2.mValue) {
-    local_78.mValue = param_2.mValue - 1;
+  local_78.mValue = distSkip.mValue;
+  if (0x10000 < distSkip.mValue) {
+    local_78.mValue = distSkip.mValue - 1;
   }
   local_70[0] = 0xffffffff;
   local_res20[0] = false;
@@ -3123,19 +3133,19 @@ Stream_Alloc_GetImagePartToFree(StreamSortListFrame *param_1,StreamDistance para
   local_68.distEarlyOut = &local_78;
   local_68.earlyOut = local_res20;
   local_68.imagePartToFree = &local_74;
-  pFVar1 = &(param_1->imageSortList).mCS;
-  local_res8 = param_1;
-  local_res10[0].mValue = param_2.mValue;
-  local_28 = pFVar1;
-  if (pFVar1 == (FastCriticalSection *)0x0) {
+  critSect = &(sortList->imageSortList).mCS;
+  local_res8 = sortList;
+  local_res10[0].mValue = distSkip.mValue;
+  local_28 = critSect;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockRead(pFVar1);
+  Sys_LockRead(critSect);
   StreamSortList<327680>::IterateRange<<lambda_9eb1fbbfb74bb5511210e4dd8eced05b>_>
-            (&param_1->imageSortList,0,(param_1->imageSortList).mSortedLeft + -1,&local_68);
-  Sys_UnlockRead(pFVar1);
+            (&sortList->imageSortList,0,(sortList->imageSortList).mSortedLeft + -1,&local_68);
+  Sys_UnlockRead(critSect);
   if (local_74 == -1) {
     if (local_res20[0] != false) {
       return -2;
@@ -3195,7 +3205,7 @@ gsl::make_span<StreamSortKeyPacked>
 
 // 14172CB60  CheckDanger  (stream/stream_bits.h:693)
 
-bool __thiscall RequestBits::CheckDanger(RequestBits *this,int param_1)
+bool __thiscall RequestBits::CheckDanger(RequestBits *this,int index)
 
 {
   if (this->mDanger == (uint *)0x0) {
@@ -3203,13 +3213,13 @@ bool __thiscall RequestBits::CheckDanger(RequestBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mDanger[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mDanger[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
 // 14172CCD0  CheckFreeable  (stream/stream_bits.h:711)
 
-bool __thiscall RequestBits::CheckFreeable(RequestBits *this,int param_1)
+bool __thiscall RequestBits::CheckFreeable(RequestBits *this,int index)
 
 {
   if (this->mFreeable == (uint *)0x0) {
@@ -3217,7 +3227,7 @@ bool __thiscall RequestBits::CheckFreeable(RequestBits *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  return (this->mFreeable[(longlong)param_1 >> 5] >> (param_1 & 0x1fU) & 1) != 0;
+  return (this->mFreeable[(longlong)index >> 5] >> (index & 0x1fU) & 1) != 0;
 }
 
 
@@ -3243,18 +3253,18 @@ bool __thiscall RequestBits::CheckFreeable(RequestBits *this,int param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_MeshIsLoaded(XModelSurfs *param_1)
+bool __cdecl Stream_MeshIsLoaded(XModelSurfs *mesh)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   
-  bVar1 = XModelSurfs_IsStreamed(param_1);
+  bVar1 = XModelSurfs_IsStreamed(mesh);
   if (!bVar1) {
     return true;
   }
-  uVar2 = DB_GetXModelSurfsIndex(param_1);
-  bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->meshBits,uVar2);
+  index = DB_GetXModelSurfsIndex(mesh);
+  bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->meshBits,index);
   return bVar1;
 }
 
@@ -3283,30 +3293,30 @@ bool __cdecl Stream_MeshIsLoaded(XModelSurfs *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_MeshIsSafeToUse(XModelSurfs *param_1)
+bool __cdecl Stream_MeshIsSafeToUse(XModelSurfs *mesh)
 
 {
-  XSurfaceShared *pXVar1;
-  bool bVar2;
-  uint uVar3;
-  uchar *puVar4;
+  XSurfaceShared *handle;
+  bool bVar1;
+  uint index;
+  uchar *puVar2;
   
-  bVar2 = XModelSurfs_IsStreamed(param_1);
-  if (!bVar2) {
+  bVar1 = XModelSurfs_IsStreamed(mesh);
+  if (!bVar1) {
     return true;
   }
-  uVar3 = DB_GetXModelSurfsIndex(param_1);
-  bVar2 = StreamableBits::CheckLoaded(&streamFrontendGlob->meshBits,uVar3);
-  if (((bVar2) && (bVar2 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,uVar3), !bVar2)
-      ) && (bVar2 = RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,uVar3), !bVar2)) {
-    pXVar1 = param_1->shared;
-    if ((pXVar1->flags & STREAMED) == NONE) {
-      puVar4 = (pXVar1->data).residentData;
+  index = DB_GetXModelSurfsIndex(mesh);
+  bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->meshBits,index);
+  if (((bVar1) && (bVar1 = RequestBits::CheckDanger(&streamFrontendGlob->meshRequest,index), !bVar1)
+      ) && (bVar1 = RequestBits::CheckFreeable(&streamFrontendGlob->meshRequest,index), !bVar1)) {
+    handle = mesh->shared;
+    if ((handle->flags & STREAMED) == NONE) {
+      puVar2 = (handle->data).residentData;
     }
     else {
-      puVar4 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)pXVar1);
+      puVar2 = Stream_AddressSpace_ResolveHandle((streamer_handle_t *)handle);
     }
-    if (puVar4 != (uchar *)0x0) {
+    if (puVar2 != (uchar *)0x0) {
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -3339,15 +3349,15 @@ bool __cdecl Stream_MeshIsSafeToUse(XModelSurfs *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_GenericIsLoaded(StreamKey *param_1)
+bool __cdecl Stream_GenericIsLoaded(StreamKey *streamKey)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   
-  if ((param_1->dataSize != 0) && ((param_1->flags & 2) == 0)) {
-    uVar2 = DB_GetStreamKeyIndex(param_1);
-    bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->genericBits,uVar2);
+  if ((streamKey->dataSize != 0) && ((streamKey->flags & 2) == 0)) {
+    index = DB_GetStreamKeyIndex(streamKey);
+    bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->genericBits,index);
     return bVar1;
   }
   return true;
@@ -3378,28 +3388,28 @@ bool __cdecl Stream_GenericIsLoaded(StreamKey *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl Stream_GenericIsSafeToUse(StreamKey *param_1)
+bool __cdecl Stream_GenericIsSafeToUse(StreamKey *streamKey)
 
 {
   bool bVar1;
-  uint uVar2;
-  uchar *puVar3;
+  uint index;
+  uchar *puVar2;
   
-  if ((param_1->dataSize == 0) || ((param_1->flags & 2) != 0)) {
+  if ((streamKey->dataSize == 0) || ((streamKey->flags & 2) != 0)) {
     return true;
   }
-  uVar2 = DB_GetStreamKeyIndex(param_1);
-  bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->genericBits,uVar2);
+  index = DB_GetStreamKeyIndex(streamKey);
+  bVar1 = StreamableBits::CheckLoaded(&streamFrontendGlob->genericBits,index);
   if (((bVar1) &&
-      (bVar1 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,uVar2), !bVar1)) &&
-     (bVar1 = RequestBits::CheckFreeable(&streamFrontendGlob->genericRequest,uVar2), !bVar1)) {
-    if ((param_1->flags & 2) == 0) {
-      puVar3 = Stream_AddressSpace_ResolveHandle(&(param_1->data).dataHandle);
+      (bVar1 = RequestBits::CheckDanger(&streamFrontendGlob->genericRequest,index), !bVar1)) &&
+     (bVar1 = RequestBits::CheckFreeable(&streamFrontendGlob->genericRequest,index), !bVar1)) {
+    if ((streamKey->flags & 2) == 0) {
+      puVar2 = Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
     }
     else {
-      puVar3 = (param_1->data).residentData;
+      puVar2 = (streamKey->data).residentData;
     }
-    if (puVar3 != (uchar *)0x0) {
+    if (puVar2 != (uchar *)0x0) {
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -3439,18 +3449,18 @@ bool __cdecl Stream_GenericIsSafeToUse(StreamKey *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Stream_Alloc_Deallocate(StreamItemType param_1,int param_2)
+uint __cdecl Stream_Alloc_Deallocate(StreamItemType itemType,int itemPartIndex)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
-  StreamKey *pSVar4;
-  StreamUpdateId SVar5;
-  XModelSurfs *pXVar6;
-  GfxImage *pGVar7;
-  StreamUpdateId SVar8;
-  uint uVar9;
+  StreamKey *key;
+  StreamUpdateId updateId;
+  XModelSurfs *modelSurfs;
+  GfxImage *image;
+  StreamUpdateId updateId_00;
+  uint uVar4;
   
   bVar1 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar1) {
@@ -3459,19 +3469,19 @@ uint __cdecl Stream_Alloc_Deallocate(StreamItemType param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  SVar5 = 0;
+  updateId = 0;
   uVar2 = 0;
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    uVar9 = param_2 >> 0x1f & 3;
-    uVar3 = param_2 + uVar9;
-    uVar9 = (uVar3 & 3) - uVar9;
-    pGVar7 = DB_GetGfxImageAtIndex((int)uVar3 >> 2);
-    if (pGVar7 == (GfxImage *)0x0) {
+  if (itemType == STREAM_ITEM_IMAGE) {
+    uVar4 = itemPartIndex >> 0x1f & 3;
+    uVar3 = itemPartIndex + uVar4;
+    uVar4 = (uVar3 & 3) - uVar4;
+    image = DB_GetGfxImageAtIndex((int)uVar3 >> 2);
+    if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x19f,
                          ASSERT_TYPE_ASSERT,"(image)","%s");
     }
-    if (3 < uVar9) {
+    if (3 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x1a0,
                          ASSERT_TYPE_ASSERT,
@@ -3485,85 +3495,85 @@ uint __cdecl Stream_Alloc_Deallocate(StreamItemType param_1,int param_2)
                          ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                          "CRITSECT_STREAM_ALLOC not locked");
     }
-    uVar3 = DB_GetGfxImageIndex(pGVar7);
-    bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar9 + uVar3 * 4);
-    SVar8 = SVar5;
+    uVar3 = DB_GetGfxImageIndex(image);
+    bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->imageBits,uVar4 + uVar3 * 4);
+    updateId_00 = updateId;
     if (bVar1) {
-      SVar8 = Stream_BackendQueue_QueueUnloadImageCmd(pGVar7,uVar9);
+      updateId_00 = Stream_BackendQueue_QueueUnloadImageCmd(image,uVar4);
     }
     bVar1 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_stream_concurrentImagePartLoading,
                        "stream_concurrentImagePartLoading");
     if (bVar1) {
-      uVar2 = Stream_Alloc_FreeImagePart(pGVar7,uVar9,SVar8);
+      uVar2 = Stream_Alloc_FreeImagePart(image,uVar4,updateId_00);
     }
-    else if (uVar9 < pGVar7->streamedPartCount) {
+    else if (uVar4 < image->streamedPartCount) {
       do {
-        uVar2 = Stream_Alloc_FreeImagePart(pGVar7,uVar9,SVar8);
-        uVar2 = (int)SVar5 + uVar2;
-        SVar5 = (StreamUpdateId)uVar2;
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < pGVar7->streamedPartCount);
+        uVar2 = Stream_Alloc_FreeImagePart(image,uVar4,updateId_00);
+        uVar2 = (int)updateId + uVar2;
+        updateId = (StreamUpdateId)uVar2;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < image->streamedPartCount);
     }
   }
-  else if (param_1 == STREAM_ITEM_MESH) {
-    pXVar6 = DB_GetXModelSurfsAtIndex(param_2);
-    if (pXVar6 == (XModelSurfs *)0x0) {
+  else if (itemType == STREAM_ITEM_MESH) {
+    modelSurfs = DB_GetXModelSurfsAtIndex(itemPartIndex);
+    if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x22d,
                          ASSERT_TYPE_ASSERT,"(mesh)","%s");
     }
-    if (pXVar6->shared == (XSurfaceShared *)0x0) {
+    if (modelSurfs->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2eb,
                          ASSERT_TYPE_ASSERT,"(modelSurfs->shared)","%s");
     }
-    if ((pXVar6->shared->flags & STREAMED) == NONE) {
+    if ((modelSurfs->shared->flags & STREAMED) == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x22e,
                          ASSERT_TYPE_ASSERT,"(XModelSurfs_IsStreamed( mesh ))","%s");
     }
-    uVar2 = DB_GetXModelSurfsIndex(pXVar6);
+    uVar2 = DB_GetXModelSurfsIndex(modelSurfs);
     bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->meshBits,uVar2);
     if (bVar1) {
-      SVar5 = Stream_BackendQueue_QueueUnloadMeshCmd(pXVar6);
+      updateId = Stream_BackendQueue_QueueUnloadMeshCmd(modelSurfs);
     }
     uVar2 = Stream_Alloc_FreeInternal
                       (STREAM_ITEM_MESH,uVar2,
-                       (streamer_handle_t)(pXVar6->shared->data).streamedDataHandle.data,
-                       pXVar6->shared->dataSize,0,&streamFrontendGlob->meshBits,SVar5);
+                       (streamer_handle_t)(modelSurfs->shared->data).streamedDataHandle.data,
+                       modelSurfs->shared->dataSize,0,&streamFrontendGlob->meshBits,updateId);
   }
   else {
-    if (param_1 != STREAM_ITEM_GENERIC) {
+    if (itemType != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x3a6,
                          ASSERT_TYPE_ASSERT,"(0)","%s");
     }
-    pSVar4 = DB_GetStreamKeyAtIndex(param_2);
-    if (pSVar4 == (StreamKey *)0x0) {
+    key = DB_GetStreamKeyAtIndex(itemPartIndex);
+    if (key == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x245,
                          ASSERT_TYPE_ASSERT,"(streamKey)","%s");
     }
-    if ((pSVar4->flags & 2) != 0) {
+    if ((key->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x246,
                          ASSERT_TYPE_ASSERT,"(!streamKey->Resident())","%s");
     }
-    if (pSVar4->dataSize == 0) {
+    if (key->dataSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x247,
                          ASSERT_TYPE_ASSERT,"(streamKey->dataSize > 0)","%s");
     }
-    uVar2 = DB_GetStreamKeyIndex(pSVar4);
+    uVar2 = DB_GetStreamKeyIndex(key);
     bVar1 = StreamableBits::CheckInUse(&streamFrontendGlob->genericBits,uVar2);
     if (bVar1) {
-      StreamKey_UserUnloadedFrontend(pSVar4);
-      SVar5 = Stream_BackendQueue_QueueUnloadGenericCmd(pSVar4);
+      StreamKey_UserUnloadedFrontend(key);
+      updateId = Stream_BackendQueue_QueueUnloadGenericCmd(key);
     }
     uVar2 = Stream_Alloc_FreeInternal
-                      (STREAM_ITEM_GENERIC,uVar2,(streamer_handle_t)(pSVar4->data).dataHandle.data,
-                       pSVar4->dataSize,0,&streamFrontendGlob->genericBits,SVar5);
+                      (STREAM_ITEM_GENERIC,uVar2,(streamer_handle_t)(key->data).dataHandle.data,
+                       key->dataSize,0,&streamFrontendGlob->genericBits,updateId);
   }
   return uVar2;
 }
@@ -3571,13 +3581,13 @@ uint __cdecl Stream_Alloc_Deallocate(StreamItemType param_1,int param_2)
 
 // 141734810  Stream_Alloc_GetMemPoolFromStreamMemPool  (stream/stream_alloc.cpp:943)
 
-Mem_Pool __cdecl Stream_Alloc_GetMemPoolFromStreamMemPool(StreamMemPool param_1)
+Mem_Pool __cdecl Stream_Alloc_GetMemPoolFromStreamMemPool(StreamMemPool pool)
 
 {
-  if (param_1 == CPU) {
+  if (pool == CPU) {
     return MEM_POOL_MAIN;
   }
-  if (param_1 != GPU) {
+  if (pool != GPU) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x3b7,
                        ASSERT_TYPE_ASSERT,"","unreachable code");
@@ -3588,13 +3598,13 @@ Mem_Pool __cdecl Stream_Alloc_GetMemPoolFromStreamMemPool(StreamMemPool param_1)
 
 // 141734870  Stream_Alloc_GetStreamMemPoolFromMemPool  (stream/stream_alloc.cpp:962)
 
-StreamMemPool __cdecl Stream_Alloc_GetStreamMemPoolFromMemPool(Mem_Pool param_1)
+StreamMemPool __cdecl Stream_Alloc_GetStreamMemPoolFromMemPool(Mem_Pool pool)
 
 {
-  if (param_1 == MEM_POOL_MAIN) {
+  if (pool == MEM_POOL_MAIN) {
     return CPU;
   }
-  if ((param_1 != MEM_POOL_GPU_PRIVATE) && (param_1 != MEM_POOL_GPU_CPU_READ_ONLY)) {
+  if ((pool != MEM_POOL_GPU_PRIVATE) && (pool != MEM_POOL_GPU_CPU_READ_ONLY)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x3cc,
                        ASSERT_TYPE_ASSERT,"","unreachable code");
@@ -3607,12 +3617,12 @@ StreamMemPool __cdecl Stream_Alloc_GetStreamMemPoolFromMemPool(Mem_Pool param_1)
 
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-StreamMemPool __cdecl Stream_Alloc_GetItemPartMemPool(StreamItemType param_1,int param_2)
+StreamMemPool __cdecl Stream_Alloc_GetItemPartMemPool(StreamItemType itemType,int itemPartIndex)
 
 {
   StreamKey *pSVar1;
   
-  if (MAX_STREAM_ITEM_PART_COUNTS[param_1] <= (uint)param_2) {
+  if (MAX_STREAM_ITEM_PART_COUNTS[itemType] <= (uint)itemPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,
@@ -3621,18 +3631,18 @@ StreamMemPool __cdecl Stream_Alloc_GetItemPartMemPool(StreamItemType param_1,int
                        "itemPartIndex doesn\'t index MAX_STREAM_ITEM_PART_COUNTS[itemType]\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1 == STREAM_ITEM_IMAGE) {
+  if (itemType == STREAM_ITEM_IMAGE) {
     return GPU;
   }
-  if (param_1 == STREAM_ITEM_MESH) {
+  if (itemType == STREAM_ITEM_MESH) {
     return CPU;
   }
-  if (param_1 != STREAM_ITEM_GENERIC) {
+  if (itemType != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x3e1,
                        ASSERT_TYPE_ASSERT,"(0)","%s");
   }
-  pSVar1 = DB_GetStreamKeyAtIndex(param_2);
+  pSVar1 = DB_GetStreamKeyAtIndex(itemPartIndex);
   return ~(uint)pSVar1->flags & GPU;
 }
 
@@ -3641,17 +3651,17 @@ StreamMemPool __cdecl Stream_Alloc_GetItemPartMemPool(StreamItemType param_1,int
 
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-StreamMemPool __cdecl Stream_Alloc_GetItemMemPool(StreamItemType param_1,int param_2)
+StreamMemPool __cdecl Stream_Alloc_GetItemMemPool(StreamItemType itemType,int assetIndex)
 
 {
   StreamMemPool SVar1;
-  int iVar2;
+  int itemPartIndex;
   
-  iVar2 = param_2 * 4;
-  if (param_1 != STREAM_ITEM_IMAGE) {
-    iVar2 = param_2;
+  itemPartIndex = assetIndex * 4;
+  if (itemType != STREAM_ITEM_IMAGE) {
+    itemPartIndex = assetIndex;
   }
-  SVar1 = Stream_Alloc_GetItemPartMemPool(param_1,iVar2);
+  SVar1 = Stream_Alloc_GetItemPartMemPool(itemType,itemPartIndex);
   return SVar1;
 }
 
@@ -3663,8 +3673,8 @@ StreamMemPool __cdecl Stream_Alloc_GetItemMemPool(StreamItemType param_1,int par
 
 bool __thiscall
 RuntimeEvictor::GetItemOfType
-          (RuntimeEvictor *this,StreamMemPool param_1,ulong64 param_2,StreamItemType param_3,
-          int *param_4)
+          (RuntimeEvictor *this,StreamMemPool poolPreference,ulong64 sizeToFree,
+          StreamItemType typeToFree,int *itemIndex)
 
 {
   FastCriticalSection *pFVar1;
@@ -3677,24 +3687,24 @@ RuntimeEvictor::GetItemOfType
   int *local_50;
   ScopedCriticalSection local_48 [2];
   
-  piVar3 = param_4;
-  if (param_3 == STREAM_ITEM_COUNT) {
+  piVar3 = itemIndex;
+  if (typeToFree == STREAM_ITEM_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x3fc,
                        ASSERT_TYPE_ASSERT,"(typeToFree != STREAM_ITEM_INVALID)","%s");
   }
-  *param_4 = -1;
-  if (param_3 == STREAM_ITEM_IMAGE) {
+  *itemIndex = -1;
+  if (typeToFree == STREAM_ITEM_IMAGE) {
     iVar5 = Stream_Alloc_GetImagePartToFree
-                      (this->mSortList,(StreamDistance)(this->mDistance).mValue,param_2);
+                      (this->mSortList,(StreamDistance)(this->mDistance).mValue,sizeToFree);
     *piVar3 = iVar5;
   }
-  else if (param_3 == STREAM_ITEM_MESH) {
+  else if (typeToFree == STREAM_ITEM_MESH) {
     pSVar2 = this->mSortList;
     local_res20[0] = -1;
     ScopedCriticalSection::ScopedCriticalSection
               (local_48,CRITSECT_STREAM_MESH_FREEABLE,SCOPED_CRITSECT_NORMAL);
-    param_4 = local_res20;
+    itemIndex = local_res20;
     pFVar1 = &(pSVar2->meshSortList).mCS;
     if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3704,24 +3714,24 @@ RuntimeEvictor::GetItemOfType
     Sys_LockRead(pFVar1);
     StreamSortList<45056>::IterateRange<<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5>_>
               (&pSVar2->meshSortList,0,(pSVar2->meshSortList).mSortedLeft + -1,
-               (<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5> *)&param_4);
+               (<lambda_f5e9dd81017b4f7a0f229b14c93ff5c5> *)&itemIndex);
     Sys_UnlockRead(pFVar1);
     iVar5 = local_res20[0];
     ScopedCriticalSection::~ScopedCriticalSection(local_48);
     *piVar3 = iVar5;
   }
   else {
-    if (param_3 != STREAM_ITEM_GENERIC) {
+    if (typeToFree != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x40c,
                          ASSERT_TYPE_ASSERT,"","unreachable");
     }
-    param_4 = (int *)CONCAT44(param_4._4_4_,param_1);
+    itemIndex = (int *)CONCAT44(itemIndex._4_4_,poolPreference);
     pSVar2 = this->mSortList;
     local_res20[0] = -1;
     ScopedCriticalSection::ScopedCriticalSection
               (local_48,CRITSECT_STREAM_GENERIC_FREEABLE,SCOPED_CRITSECT_NORMAL);
-    local_58 = &param_4;
+    local_58 = &itemIndex;
     local_50 = local_res20;
     pFVar1 = &(pSVar2->genericSortList).mCS;
     if (pFVar1 == (FastCriticalSection *)0x0) {
@@ -3740,11 +3750,11 @@ RuntimeEvictor::GetItemOfType
   }
   bVar4 = false;
   if (*piVar3 == -1) {
-    if (param_3 == STREAM_ITEM_IMAGE) {
+    if (typeToFree == STREAM_ITEM_IMAGE) {
       pSVar2 = this->mSortList;
       Sys_ProfBeginNamedEvent(0xff808080,"StreamSortList<327680>::PartialSortLeft");
       pFVar1 = &(pSVar2->imageSortList).mCS;
-      param_4 = &pFVar1->readCount;
+      itemIndex = &pFVar1->readCount;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc
@@ -3756,11 +3766,11 @@ RuntimeEvictor::GetItemOfType
       Sys_UnlockRead(pFVar1);
       Sys_ProfEndNamedEvent();
     }
-    else if (param_3 == STREAM_ITEM_MESH) {
+    else if (typeToFree == STREAM_ITEM_MESH) {
       pSVar2 = this->mSortList;
       Sys_ProfBeginNamedEvent(0xff808080,"StreamSortList<45056>::PartialSortLeft");
       pFVar1 = &(pSVar2->meshSortList).mCS;
-      param_4 = &pFVar1->readCount;
+      itemIndex = &pFVar1->readCount;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc
@@ -3772,11 +3782,11 @@ RuntimeEvictor::GetItemOfType
       Sys_UnlockRead(pFVar1);
       Sys_ProfEndNamedEvent();
     }
-    else if (param_3 == STREAM_ITEM_GENERIC) {
+    else if (typeToFree == STREAM_ITEM_GENERIC) {
       pSVar2 = this->mSortList;
       Sys_ProfBeginNamedEvent(0xff808080,"StreamSortList<37888>::PartialSortLeft");
       pFVar1 = &(pSVar2->genericSortList).mCS;
-      param_4 = &pFVar1->readCount;
+      itemIndex = &pFVar1->readCount;
       if (pFVar1 == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xfc
@@ -3799,14 +3809,14 @@ RuntimeEvictor::GetItemOfType
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 StreamItemType __thiscall
-RuntimeEvictor::GetLowestPriorityGPUType(RuntimeEvictor *this,bool param_1)
+RuntimeEvictor::GetLowestPriorityGPUType(RuntimeEvictor *this,bool backendFlushPossible)
 
 {
   uint uVar1;
   ulonglong uVar2;
   StreamItemType local_res10 [24];
   
-  if (param_1) {
+  if (backendFlushPossible) {
     if ((this->mFailedToFree & 1) == 0) {
       return STREAM_ITEM_IMAGE;
     }
@@ -3875,19 +3885,19 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
   uint uVar6;
   int iVar7;
   longlong lVar8;
-  GfxImage *pGVar9;
+  GfxImage *image;
+  uint uVar9;
+  ulonglong val;
   uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  uint uVar13;
+  uint uVar11;
   
   if (-1 < this->mImagePart) {
-    uVar10 = this->mImageIndex;
+    uVar9 = this->mImageIndex;
     pdVar3 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
     do {
-      while (DCONST_DVARBOOL_stream_concurrentImagePartLoading = pdVar3, uVar10 < 0x14000) {
-        uVar10 = this->mImagePart + uVar10 * 4;
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
+      while (DCONST_DVARBOOL_stream_concurrentImagePartLoading = pdVar3, uVar9 < 0x14000) {
+        uVar9 = this->mImagePart + uVar9 * 4;
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x24d,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3899,11 +3909,11 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        lVar8 = (longlong)(int)uVar10 >> 5;
-        uVar12 = 1 << ((byte)uVar10 & 0x1f);
-        uVar13 = puVar2[lVar8] & uVar12;
-        if ((this->mAllowForced != false) || (uVar13 == 0)) {
-          if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
+        lVar8 = (longlong)(int)uVar9 >> 5;
+        uVar10 = 1 << ((byte)uVar9 & 0x1f);
+        uVar11 = puVar2[lVar8] & uVar10;
+        if ((this->mAllowForced != false) || (uVar11 == 0)) {
+          if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                                ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -3915,8 +3925,8 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          if ((puVar2[lVar8] & uVar12) != 0) {
-            if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
+          if ((puVar2[lVar8] & uVar10) != 0) {
+            if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143
                                  ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )"
@@ -3928,14 +3938,14 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            if ((puVar2[lVar8] & uVar12) == 0) {
+            if ((puVar2[lVar8] & uVar10) == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",
                                  0x4db,ASSERT_TYPE_ASSERT,
                                  "(streamFrontendGlob->imageBits.CheckAlloc( imagePartIndex ))","%s"
                                 );
             }
-            if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
+            if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x120
                                  ,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )"
@@ -3947,8 +3957,8 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                  ASSERT_TYPE_SANITY,"( array )","%s");
             }
-            if ((puVar2[lVar8] & uVar12) == 0) {
-              if ((streamFrontendGlob->imageBits).mBitCount <= uVar10) {
+            if ((puVar2[lVar8] & uVar10) == 0) {
+              if ((streamFrontendGlob->imageBits).mBitCount <= uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",
                                    0x22a,ASSERT_TYPE_ASSERT,
@@ -3961,7 +3971,7 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                                    ASSERT_TYPE_SANITY,"( array )","%s");
               }
-              if ((puVar2[lVar8] & uVar12) != 0) {
+              if ((puVar2[lVar8] & uVar10) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",
                                    0x4e1,ASSERT_TYPE_ASSERT,
@@ -3970,26 +3980,26 @@ int __thiscall AggressiveLevelInitEvictor::GetNextImageToFree(AggressiveLevelIni
               }
               if (2 < this->mImagePart) {
 LAB_14172db57:
-                pGVar9 = DB_GetGfxImageAtIndex(this->mImageIndex);
-                uVar5 = Image_ExclusivePartSize(pGVar9,this->mImagePart);
-                uVar11 = (ulonglong)(uVar5 + 0xffff >> 0x10);
-                uVar6 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
-                uVar12 = 0;
+                image = DB_GetGfxImageAtIndex(this->mImageIndex);
+                uVar5 = Image_ExclusivePartSize(image,this->mImagePart);
+                val = (ulonglong)(uVar5 + 0xffff >> 0x10);
+                uVar6 = truncate_cast<unsigned_int,unsigned___int64>(val);
+                uVar10 = 0;
                 if ((0xffff < uVar5) &&
-                   ((uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar11), uVar12 = 0,
-                    2 < uVar5 && (uVar12 = uVar5 - 2, uVar6 + 1 < uVar12)))) {
+                   ((uVar5 = truncate_cast<unsigned_int,unsigned___int64>(val), uVar10 = 0,
+                    2 < uVar5 && (uVar10 = uVar5 - 2, uVar6 + 1 < uVar10)))) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp"
                                      ,0x4f5,ASSERT_TYPE_ASSERT,"( maxPages ) >= ( minPages )",
                                      "%s >= %s\n\t%u, %u");
                 }
                 this->mMaxPotentialBackendPages =
-                     this->mMaxPotentialBackendPages + ((uVar6 + 1) - uVar12);
-                if (uVar13 != 0) {
+                     this->mMaxPotentialBackendPages + ((uVar6 + 1) - uVar10);
+                if (uVar11 != 0) {
                   streamFrontendGlob->forcedState = EvictedForMemPaged;
                 }
                 this->mImageIndex = this->mImageIndex + 1;
-                iVar7 = truncate_cast<int,unsigned_int>(uVar10);
+                iVar7 = truncate_cast<int,unsigned_int>(uVar9);
                 return iVar7;
               }
               if (pdVar3 == (dvar_t *)0x0) {
@@ -4009,20 +4019,20 @@ LAB_14172db57:
                                   );
               }
               if (((pdVar3->current).enabled != false) ||
-                 ((bVar4 = StreamableBits::CheckAlloc(&streamFrontendGlob->imageBits,uVar10 + 1),
+                 ((bVar4 = StreamableBits::CheckAlloc(&streamFrontendGlob->imageBits,uVar9 + 1),
                   !bVar4 && (bVar4 = StreamableBits::CheckLoading
-                                               (&streamFrontendGlob->imageBits,uVar10 + 1), !bVar4))
-                 )) goto LAB_14172db57;
+                                               (&streamFrontendGlob->imageBits,uVar9 + 1), !bVar4)))
+                 ) goto LAB_14172db57;
             }
           }
         }
-        uVar10 = this->mImageIndex + 1;
-        this->mImageIndex = uVar10;
+        uVar9 = this->mImageIndex + 1;
+        this->mImageIndex = uVar9;
         pdVar3 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
       }
       piVar1 = &this->mImagePart;
       *piVar1 = *piVar1 + -1;
-      uVar10 = 0;
+      uVar9 = 0;
       this->mImageIndex = 0;
       pdVar3 = DCONST_DVARBOOL_stream_concurrentImagePartLoading;
     } while (-1 < *piVar1);
@@ -4042,8 +4052,8 @@ LAB_14172db57:
 
 StreamAllocResult __cdecl
 Stream_Alloc_FreePages<AggressiveLevelInitEvictor>
-          (AggressiveLevelInitEvictor *param_1,bool param_2,StreamMemPool param_3,uint param_4,
-          StreamUpdateId *param_5,bool *param_6)
+          (AggressiveLevelInitEvictor *evictor,bool backendFlushPossible,StreamMemPool pool,
+          uint pageCount,StreamUpdateId *outUpdateId,bool *outFlushedBackend)
 
 {
   StreamUpdateId SVar1;
@@ -4074,7 +4084,7 @@ Stream_Alloc_FreePages<AggressiveLevelInitEvictor>
   Sys_LockRead(&s_allocTracker.mCS);
   uVar9 = s_allocTracker.mTotalPages;
   Sys_UnlockRead(&s_allocTracker.mCS);
-  if (param_4 <= uVar9) {
+  if (pageCount <= uVar9) {
     StreamAllocTracker::GiveBackendPages(&s_allocTracker);
     do {
       Sys_LockRead(&s_allocTracker.mCS);
@@ -4087,25 +4097,25 @@ Stream_Alloc_FreePages<AggressiveLevelInitEvictor>
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
       Sys_UnlockRead(&s_allocTracker.mCS);
-      uVar9 = param_4 - iVar7;
+      uVar9 = pageCount - iVar7;
       if ((int)uVar9 < 1) {
         Sys_LockRead(&s_allocTracker.mCS);
         SVar1 = s_allocTracker.mFreePagesUpdateID;
         Sys_UnlockRead(&s_allocTracker.mCS);
-        *param_5 = SVar1;
+        *outUpdateId = SVar1;
         SVar6 = SUCCESS;
         goto LAB_141726502;
       }
-      if (param_2) {
+      if (backendFlushPossible) {
         if ((int)uVar9 < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (uVar9 <= param_1->mMaxPotentialBackendPages) {
+        if (uVar9 <= evictor->mMaxPotentialBackendPages) {
           Stream_BackendQueue_ForcedFlush();
-          param_1->mMaxPotentialBackendPages = 0;
-          *param_6 = true;
+          evictor->mMaxPotentialBackendPages = 0;
+          *outFlushedBackend = true;
           local_58[0] = 0;
           local_58[1] = 0;
           uVar8 = 0;
@@ -4139,13 +4149,13 @@ Stream_Alloc_FreePages<AggressiveLevelInitEvictor>
           }
         }
       }
-      iVar7 = AggressiveLevelInitEvictor::GetNextImageToFree(param_1);
+      iVar7 = AggressiveLevelInitEvictor::GetNextImageToFree(evictor);
       if (iVar7 == -1) {
-        if ((!param_2) || (param_1->mAllowForced != false)) break;
-        param_1->mAllowForced = true;
-        param_1->mImagePart = 3;
-        param_1->mImageIndex = 0;
-        iVar7 = AggressiveLevelInitEvictor::GetNextImageToFree(param_1);
+        if ((!backendFlushPossible) || (evictor->mAllowForced != false)) break;
+        evictor->mAllowForced = true;
+        evictor->mImagePart = 3;
+        evictor->mImageIndex = 0;
+        iVar7 = AggressiveLevelInitEvictor::GetNextImageToFree(evictor);
         if (iVar7 == -1) break;
       }
       if (iVar7 != -2) {
@@ -4175,20 +4185,20 @@ LAB_141726502:
 
 StreamAllocResult __cdecl
 Stream_Alloc_FreePages<RuntimeEvictor>
-          (RuntimeEvictor *param_1,bool param_2,StreamMemPool param_3,uint param_4,
-          StreamUpdateId *param_5,bool *param_6)
+          (RuntimeEvictor *evictor,bool backendFlushPossible,StreamMemPool pool,uint pageCount,
+          StreamUpdateId *outUpdateId,bool *outFlushedBackend)
 
 {
   uint uVar1;
   StreamUpdateId SVar2;
   bool bVar3;
-  StreamItemType SVar4;
-  StreamerMemPageCounts *pSVar5;
-  StreamMemPool SVar6;
-  longlong lVar7;
-  StreamAllocResult SVar8;
+  StreamItemType typeToFree;
+  StreamerMemPageCounts *pSVar4;
+  StreamMemPool SVar5;
+  longlong lVar6;
+  StreamAllocResult SVar7;
+  StreamMemPool SVar8;
   StreamMemPool SVar9;
-  StreamMemPool SVar10;
   StreamItemType local_58 [4];
   StreamItemType local_54 [4];
   int local_50 [2];
@@ -4206,83 +4216,83 @@ Stream_Alloc_FreePages<RuntimeEvictor>
   Sys_LockRead(&s_allocTracker.mCS);
   uVar1 = s_allocTracker.mTotalPages;
   Sys_UnlockRead(&s_allocTracker.mCS);
-  if (uVar1 < param_4) {
+  if (uVar1 < pageCount) {
 LAB_141726941:
-    SVar8 = OUTOFMEMORY;
+    SVar7 = OUTOFMEMORY;
 LAB_141726943:
     Sys_ProfEndNamedEvent();
-    return SVar8;
+    return SVar7;
   }
   StreamAllocTracker::GiveBackendPages(&s_allocTracker);
-  SVar10 = CPU;
+  SVar9 = CPU;
 LAB_1417266c9:
   Sys_LockRead(&s_allocTracker.mCS);
-  pSVar5 = &s_allocTracker.mFreePages;
-  lVar7 = 2;
-  SVar9 = SVar10;
+  pSVar4 = &s_allocTracker.mFreePages;
+  lVar6 = 2;
+  SVar8 = SVar9;
   do {
-    SVar9 = SVar9 + pSVar5->pages[0];
-    pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    SVar8 = SVar8 + pSVar4->pages[0];
+    pSVar4 = (StreamerMemPageCounts *)(pSVar4->pages + 1);
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   Sys_UnlockRead(&s_allocTracker.mCS);
-  if (0 < (int)(param_4 - SVar9)) {
-    if ((param_2) && ((int)(param_4 - SVar9) < 0)) {
+  if (0 < (int)(pageCount - SVar8)) {
+    if ((backendFlushPossible) && ((int)(pageCount - SVar8) < 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    SVar9 = param_3;
-    if (param_3 == CPU) {
+    SVar8 = pool;
+    if (pool == CPU) {
       local_58[0] = STREAM_ITEM_MESH;
       local_58[1] = STREAM_ITEM_GENERIC;
-      SVar6 = SVar10;
+      SVar5 = SVar9;
       do {
         `private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
         ::__l2::lastType =
              `private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
              ::__l2::lastType - 1U & 1;
-        SVar4 = local_58[(uint)`private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
-                               ::__l2::lastType];
-        if ((param_1->mFailedToFree >> (SVar4 & 0x1f) & 1) == 0) goto LAB_1417267b3;
-        SVar6 = SVar6 + GPU;
-      } while (SVar6 < COUNT);
-      SVar4 = STREAM_ITEM_COUNT;
+        typeToFree = local_58[(uint)`private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
+                                    ::__l2::lastType];
+        if ((evictor->mFailedToFree >> (typeToFree & 0x1f) & 1) == 0) goto LAB_1417267b3;
+        SVar5 = SVar5 + GPU;
+      } while (SVar5 < COUNT);
+      typeToFree = STREAM_ITEM_COUNT;
 LAB_1417267b3:
-      if (SVar4 == STREAM_ITEM_COUNT) {
-        SVar4 = RuntimeEvictor::GetLowestPriorityGPUType(param_1,param_2);
-        SVar9 = GPU;
+      if (typeToFree == STREAM_ITEM_COUNT) {
+        typeToFree = RuntimeEvictor::GetLowestPriorityGPUType(evictor,backendFlushPossible);
+        SVar8 = GPU;
 LAB_141726860:
-        if (SVar4 == STREAM_ITEM_COUNT) goto LAB_141726941;
+        if (typeToFree == STREAM_ITEM_COUNT) goto LAB_141726941;
       }
     }
     else {
-      if (param_3 != GPU) {
+      if (pool != GPU) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x437,
                            ASSERT_TYPE_ASSERT,"(poolPreference == StreamMemPool::GPU)","%s");
       }
-      SVar4 = RuntimeEvictor::GetLowestPriorityGPUType(param_1,param_2);
-      if (SVar4 == STREAM_ITEM_COUNT) {
+      typeToFree = RuntimeEvictor::GetLowestPriorityGPUType(evictor,backendFlushPossible);
+      if (typeToFree == STREAM_ITEM_COUNT) {
         local_54[0] = STREAM_ITEM_MESH;
         local_54[1] = STREAM_ITEM_GENERIC;
-        SVar6 = SVar10;
+        SVar5 = SVar9;
         do {
           `private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
           ::__l2::lastType =
                `private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
                ::__l2::lastType - 1U & 1;
-          SVar4 = local_54[(uint)`private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
-                                 ::__l2::lastType];
-          SVar9 = SVar10;
-          if ((param_1->mFailedToFree >> (SVar4 & 0x1f) & 1) == 0) goto LAB_141726860;
-          SVar6 = SVar6 + GPU;
-        } while (SVar6 < COUNT);
-        SVar4 = STREAM_ITEM_COUNT;
+          typeToFree = local_54[(uint)`private:_enum_StreamItemType___cdecl_RuntimeEvictor::GetLowestPriorityCPUType(bool)___ptr64'
+                                      ::__l2::lastType];
+          SVar8 = SVar9;
+          if ((evictor->mFailedToFree >> (typeToFree & 0x1f) & 1) == 0) goto LAB_141726860;
+          SVar5 = SVar5 + GPU;
+        } while (SVar5 < COUNT);
+        typeToFree = STREAM_ITEM_COUNT;
         goto LAB_141726860;
       }
     }
-    bVar3 = RuntimeEvictor::GetItemOfType(param_1,SVar9,0,SVar4,local_50);
+    bVar3 = RuntimeEvictor::GetItemOfType(evictor,SVar8,0,typeToFree,local_50);
     if (local_50[0] == -2) goto LAB_14172689a;
     if (local_50[0] == -1) goto code_r0x000141726892;
     goto LAB_1417268b0;
@@ -4290,13 +4300,13 @@ LAB_141726860:
   Sys_LockRead(&s_allocTracker.mCS);
   SVar2 = s_allocTracker.mFreePagesUpdateID;
   Sys_UnlockRead(&s_allocTracker.mCS);
-  *param_5 = SVar2;
-  SVar8 = SUCCESS;
+  *outUpdateId = SVar2;
+  SVar7 = SUCCESS;
   goto LAB_141726943;
 code_r0x000141726892:
   if (bVar3) {
 LAB_14172689a:
-    param_1->mFailedToFree = param_1->mFailedToFree | 1 << (SVar4 & 0x1f);
+    evictor->mFailedToFree = evictor->mFailedToFree | 1 << (typeToFree & 0x1f);
     if (local_50[0] != -1) {
 LAB_1417268b0:
       if (local_50[0] != -2) {
@@ -4305,7 +4315,7 @@ LAB_1417268b0:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x545,
                              ASSERT_TYPE_ASSERT,"( itemIndex ) >= ( 0 )","%s >= %s\n\t%i, %i");
         }
-        Stream_Alloc_Deallocate(SVar4,local_50[0]);
+        Stream_Alloc_Deallocate(typeToFree,local_50[0]);
       }
     }
   }
@@ -4339,7 +4349,8 @@ LAB_1417268b0:
 
 StreamAllocResult __cdecl
 Stream_Alloc_FreePagesForMemPaged
-          (StreamMemPool param_1,uint param_2,bool param_3,StreamUpdateId *param_4,bool *param_5)
+          (StreamMemPool pool,uint pageCount,bool backendFlushPossible,StreamUpdateId *outUpdateId,
+          bool *outFlushedBackend)
 
 {
   StreamAllocResult SVar1;
@@ -4352,7 +4363,7 @@ Stream_Alloc_FreePagesForMemPaged
     local_28.mFailedToFree = 0;
     local_28.mSortList = streamFrontendGlob->sortLists + streamFrontendGlob->sortListRead;
     SVar1 = Stream_Alloc_FreePages<RuntimeEvictor>
-                      (&local_28,param_3,param_1,param_2,param_4,param_5);
+                      (&local_28,backendFlushPossible,pool,pageCount,outUpdateId,outFlushedBackend);
     if (SVar1 == SUCCESS) {
       SVar1 = SUCCESS;
     }
@@ -4362,7 +4373,8 @@ Stream_Alloc_FreePagesForMemPaged
       local_38.mImageIndex = 0;
       local_38.mMaxPotentialBackendPages = 0;
       SVar1 = Stream_Alloc_FreePages<AggressiveLevelInitEvictor>
-                        (&local_38,param_3,param_1,param_2,param_4,param_5);
+                        (&local_38,backendFlushPossible,pool,pageCount,outUpdateId,outFlushedBackend
+                        );
     }
   }
   else {
@@ -4371,7 +4383,7 @@ Stream_Alloc_FreePagesForMemPaged
     local_48.mImageIndex = 0;
     local_48.mMaxPotentialBackendPages = 0;
     SVar1 = Stream_Alloc_FreePages<AggressiveLevelInitEvictor>
-                      (&local_48,true,param_1,param_2,param_4,param_5);
+                      (&local_48,true,pool,pageCount,outUpdateId,outFlushedBackend);
   }
   return SVar1;
 }
@@ -4386,40 +4398,40 @@ Stream_Alloc_FreePagesForMemPaged
 
 uint __cdecl
 Stream_Alloc_DetermineMaxPagesForAllocate
-          (StreamItemType param_1,uint param_2,uint param_3,StreamableBits *param_4)
+          (StreamItemType itemType,uint itemPartIndex,uint dataSize,StreamableBits *bits)
 
 {
   GfxImageStreamLevelCountAndSize *pGVar1;
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  GfxImage *pGVar5;
+  GfxImage *image;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
   uint local_res8;
   GfxImageStreamLevelCountAndSize *local_30;
   
-  if (param_1 != STREAM_ITEM_IMAGE) {
-    uVar7 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(param_3 + 0xffff >> 0x10));
-    return uVar7 + 1;
+  if (itemType != STREAM_ITEM_IMAGE) {
+    uVar6 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(dataSize + 0xffff >> 0x10));
+    return uVar6 + 1;
   }
-  uVar7 = param_2 & 3;
-  uVar6 = param_2 >> 2;
-  pGVar5 = DB_GetGfxImageAtIndex(uVar6);
-  if (pGVar5 == (GfxImage *)0x0) {
+  uVar6 = itemPartIndex & 3;
+  uVar5 = itemPartIndex >> 2;
+  image = DB_GetGfxImageAtIndex(uVar5);
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",200,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((pGVar5->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar3 = Image_GetStreamedPartCount(pGVar5);
-  if (uVar3 <= uVar7) {
-    Image_GetStreamedPartCount(pGVar5);
+  uVar3 = Image_GetStreamedPartCount(image);
+  if (uVar3 <= uVar6) {
+    Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca,
                        ASSERT_TYPE_ASSERT,
@@ -4427,22 +4439,22 @@ Stream_Alloc_DetermineMaxPagesForAllocate
                        "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                       );
   }
-  pGVar1 = &pGVar5->streams[uVar7].levelCountAndSize;
-  if (uVar7 == 0) {
+  pGVar1 = &image->streams[uVar6].levelCountAndSize;
+  if (uVar6 == 0) {
     uVar3 = *pGVar1 >> 4;
   }
   else {
-    uVar3 = (*pGVar1 >> 4) - (pGVar5->streams[uVar7 - 1].levelCountAndSize >> 4);
+    uVar3 = (*pGVar1 >> 4) - (image->streams[uVar6 - 1].levelCountAndSize >> 4);
   }
-  if (param_3 != uVar3) {
-    if ((pGVar5->flags >> 6 & 1) == 0) {
+  if (dataSize != uVar3) {
+    if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xc9
                          ,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
     }
-    uVar6 = Image_GetStreamedPartCount(pGVar5);
-    if (uVar6 <= uVar7) {
-      Image_GetStreamedPartCount(pGVar5);
+    uVar5 = Image_GetStreamedPartCount(image);
+    if (uVar5 <= uVar6) {
+      Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",0xca
                          ,ASSERT_TYPE_ASSERT,
@@ -4461,17 +4473,17 @@ Stream_Alloc_DetermineMaxPagesForAllocate
                      "stream_concurrentImagePartLoading");
   if (bVar2) {
     local_res8 = 0;
-    uVar7 = 0;
-    if (pGVar5->streamedPartCount != '\0') {
+    uVar6 = 0;
+    if (image->streamedPartCount != '\0') {
       do {
-        if ((pGVar5->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar6 = Image_GetStreamedPartCount(pGVar5);
-        if (uVar6 <= uVar7) {
-          Image_GetStreamedPartCount(pGVar5);
+        uVar5 = Image_GetStreamedPartCount(image);
+        if (uVar5 <= uVar6) {
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -4480,69 +4492,69 @@ Stream_Alloc_DetermineMaxPagesForAllocate
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        pGVar1 = &pGVar5->streams[uVar7].levelCountAndSize;
-        if (uVar7 == 0) {
-          uVar6 = *pGVar1 >> 4;
+        pGVar1 = &image->streams[uVar6].levelCountAndSize;
+        if (uVar6 == 0) {
+          uVar5 = *pGVar1 >> 4;
         }
         else {
-          uVar6 = (*pGVar1 >> 4) - (pGVar5->streams[uVar7 - 1].levelCountAndSize >> 4);
+          uVar5 = (*pGVar1 >> 4) - (image->streams[uVar6 - 1].levelCountAndSize >> 4);
         }
-        uVar6 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(uVar6 + 0xffff >> 0x10));
-        uVar7 = uVar7 + 1;
-        local_res8 = local_res8 + 1 + uVar6;
-      } while (uVar7 < pGVar5->streamedPartCount);
+        uVar5 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(uVar5 + 0xffff >> 0x10));
+        uVar6 = uVar6 + 1;
+        local_res8 = local_res8 + 1 + uVar5;
+      } while (uVar6 < image->streamedPartCount);
     }
   }
   else {
-    uVar3 = Image_ExclusivePartSize(pGVar5,uVar7);
+    uVar3 = Image_ExclusivePartSize(image,uVar6);
     local_res8 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(uVar3 + 0xffff >> 0x10));
     uVar3 = 0;
     local_res8 = local_res8 + 1;
-    if (uVar7 != 0) {
-      local_30 = &pGVar5->streams[0].levelCountAndSize;
+    if (uVar6 != 0) {
+      local_30 = &image->streams[0].levelCountAndSize;
       do {
-        uVar4 = uVar6 * 4 + uVar3;
-        if (param_4->mBitCount <= uVar4) {
+        uVar4 = uVar5 * 4 + uVar3;
+        if (bits->mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_4->mAlloc == (uint *)0x0) {
+        if (bits->mAlloc == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar8 = 1 << ((byte)uVar4 & 0x1f);
-        if ((param_4->mAlloc[(longlong)(int)uVar4 >> 5] & uVar8) == 0) {
+        uVar7 = 1 << ((byte)uVar4 & 0x1f);
+        if ((bits->mAlloc[(longlong)(int)uVar4 >> 5] & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x5ad,
                              ASSERT_TYPE_ASSERT,"(bits.CheckAlloc( imagePartIndex ))","%s");
         }
-        if (param_4->mBitCount <= uVar4) {
+        if (bits->mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_4->mUse == (uint *)0x0) {
+        if (bits->mUse == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((param_4->mUse[(longlong)(int)uVar4 >> 5] & uVar8) == 0) {
+        if ((bits->mUse[(longlong)(int)uVar4 >> 5] & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x5ae,
                              ASSERT_TYPE_ASSERT,"(bits.CheckInUse( imagePartIndex ))","%s");
         }
-        if ((pGVar5->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar4 = Image_GetStreamedPartCount(pGVar5);
+        uVar4 = Image_GetStreamedPartCount(image);
         if (uVar4 <= uVar3) {
-          Image_GetStreamedPartCount(pGVar5);
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -4555,54 +4567,54 @@ Stream_Alloc_DetermineMaxPagesForAllocate
           uVar4 = *local_30 >> 4;
         }
         else {
-          uVar4 = (*local_30 >> 4) - (pGVar5->streams[uVar3 - 1].levelCountAndSize >> 4);
+          uVar4 = (*local_30 >> 4) - (image->streams[uVar3 - 1].levelCountAndSize >> 4);
         }
         uVar4 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(uVar4 + 0xffff >> 0x10));
         local_30 = local_30 + 10;
         uVar3 = uVar3 + 1;
         local_res8 = local_res8 + 1 + uVar4;
-      } while (uVar3 < uVar7);
+      } while (uVar3 < uVar6);
     }
-    if (uVar7 < pGVar5->streamedPartCount) {
-      uVar7 = uVar7 + uVar6 * 4;
+    if (uVar6 < image->streamedPartCount) {
+      uVar6 = uVar6 + uVar5 * 4;
       do {
-        if (param_4->mBitCount <= uVar7) {
+        if (bits->mBitCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_4->mAlloc == (uint *)0x0) {
+        if (bits->mAlloc == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        uVar3 = 1 << ((byte)uVar7 & 0x1f);
-        if ((param_4->mAlloc[(longlong)(int)uVar7 >> 5] & uVar3) != 0) {
+        uVar3 = 1 << ((byte)uVar6 & 0x1f);
+        if ((bits->mAlloc[(longlong)(int)uVar6 >> 5] & uVar3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x5b6,
                              ASSERT_TYPE_ASSERT,"( !bits.CheckAlloc( imagePartIndex ) )",
                              "%s part %u already allocated while trying to allocate part %u");
         }
-        if (param_4->mBitCount <= uVar7) {
+        if (bits->mBitCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                              "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
         }
-        if (param_4->mUse == (uint *)0x0) {
+        if (bits->mUse == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((param_4->mUse[(longlong)(int)uVar7 >> 5] & uVar3) != 0) {
+        if ((bits->mUse[(longlong)(int)uVar6 >> 5] & uVar3) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x5b7,
                              ASSERT_TYPE_ASSERT,"( !bits.CheckInUse( imagePartIndex ) )",
                              "%s part %u already in use while trying to allocate part %u");
         }
-        uVar7 = uVar7 + 1;
-      } while (uVar6 * -4 + uVar7 < (uint)pGVar5->streamedPartCount);
+        uVar6 = uVar6 + 1;
+      } while (uVar5 * -4 + uVar6 < (uint)image->streamedPartCount);
     }
   }
   return local_res8;
@@ -4638,8 +4650,8 @@ Stream_Alloc_DetermineMaxPagesForAllocate
 
 bool __cdecl
 Stream_Alloc_TakePagesForAllocate
-          (StreamMemPool param_1,uint param_2,StreamDistance param_3,StreamerMemLoan *param_4,
-          StreamerMemPageCounts *param_5,StreamUpdateId *param_6)
+          (StreamMemPool pool,uint pageCount,StreamDistance distance,StreamerMemLoan *optionalLoan,
+          StreamerMemPageCounts *pagesReserved,StreamUpdateId *outUpdateId)
 
 {
   bool bVar1;
@@ -4660,20 +4672,20 @@ Stream_Alloc_TakePagesForAllocate
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_4 != (StreamerMemLoan *)0x0) {
-    bVar1 = StreamerMemLoan::Ready(param_4);
+  if (optionalLoan != (StreamerMemLoan *)0x0) {
+    bVar1 = StreamerMemLoan::Ready(optionalLoan);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x5cd,
                          ASSERT_TYPE_ASSERT,"(loan->Ready())","%s");
     }
     local_50.mSortList = (StreamSortListFrame *)0x0;
-    uVar3 = StreamerMemLoan::TotalPages(param_4);
-    if (uVar3 < param_2) {
-      StreamerMemLoan::TakeAllPages(param_4,(StreamerMemPageCounts *)&local_50);
+    uVar3 = StreamerMemLoan::TotalPages(optionalLoan);
+    if (uVar3 < pageCount) {
+      StreamerMemLoan::TakeAllPages(optionalLoan,(StreamerMemPageCounts *)&local_50);
     }
     else {
-      StreamerMemLoan::TakePages(param_4,param_1,param_2,(StreamerMemPageCounts *)&local_50);
+      StreamerMemLoan::TakePages(optionalLoan,pool,pageCount,(StreamerMemPageCounts *)&local_50);
     }
     iVar5 = 0;
     pRVar4 = &local_50;
@@ -4728,10 +4740,11 @@ Stream_Alloc_TakePagesForAllocate
   local_50.mFailedToFree = 0;
   local_50.mSortList = streamFrontendGlob->sortLists + streamFrontendGlob->sortListRead;
   local_68[0] = false;
-  local_50.mDistance.mValue = param_3.mValue;
-  SVar2 = Stream_Alloc_FreePages<RuntimeEvictor>(&local_50,false,param_1,param_2,param_6,local_68);
+  local_50.mDistance.mValue = distance.mValue;
+  SVar2 = Stream_Alloc_FreePages<RuntimeEvictor>
+                    (&local_50,false,pool,pageCount,outUpdateId,local_68);
   if (SVar2 == SUCCESS) {
-    StreamAllocTracker::TakeFreePages(&s_allocTracker,param_1,param_2,param_5);
+    StreamAllocTracker::TakeFreePages(&s_allocTracker,pool,pageCount,pagesReserved);
   }
   return SVar2 == SUCCESS;
 }
@@ -4746,9 +4759,9 @@ Stream_Alloc_TakePagesForAllocate
 
 StreamAllocResult __cdecl
 Stream_Alloc_AllocateInternal
-          (StreamItemType param_1,uint param_2,streamer_handle_t param_3,uint param_4,uint param_5,
-          StreamDistance param_6,StreamerMemLoan *param_7,StreamableBits *param_8,
-          StreamUpdateId *param_9)
+          (StreamItemType itemType,uint itemPartIndex,streamer_handle_t assetHandle,uint dataSize,
+          uint dataOffset,StreamDistance distance,StreamerMemLoan *optionalLoan,StreamableBits *bits
+          ,StreamUpdateId *updateId)
 
 {
   uint *puVar1;
@@ -4756,12 +4769,12 @@ Stream_Alloc_AllocateInternal
   bool bVar3;
   bool bVar4;
   StreamAllocResult SVar5;
-  StreamMemPool SVar6;
+  StreamMemPool pool;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
-  uchar *puVar9;
-  StreamUpdateId SVar10;
-  uint uVar11;
+  uchar *puVar8;
+  StreamUpdateId SVar9;
+  uint uVar10;
   undefined1 auStackY_f8 [32];
   streamer_handle_t local_a0;
   uint local_98;
@@ -4772,10 +4785,10 @@ Stream_Alloc_AllocateInternal
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_88 = param_7;
-  local_90 = param_9;
-  local_98 = param_5;
-  local_a0.data = param_3.data;
+  local_88 = optionalLoan;
+  local_90 = updateId;
+  local_98 = dataOffset;
+  local_a0.data = assetHandle.data;
   bVar3 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -4783,61 +4796,61 @@ Stream_Alloc_AllocateInternal
                        ASSERT_TYPE_ASSERT,"( Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ) )",
                        "CRITSECT_STREAM_ALLOC not locked");
   }
-  SVar6 = Stream_Alloc_GetItemPartMemPool(param_1,param_2);
-  if (param_8->mBitCount <= param_2) {
+  pool = Stream_Alloc_GetItemPartMemPool(itemType,itemPartIndex);
+  if (bits->mBitCount <= itemPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                        "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
   }
-  if (param_8->mAlloc == (uint *)0x0) {
+  if (bits->mAlloc == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  uVar11 = 1 << ((byte)param_2 & 0x1f);
-  local_80 = ((longlong)(int)param_2 >> 5) * 4;
-  if ((param_8->mAlloc[(longlong)(int)param_2 >> 5] & uVar11) != 0) {
+  uVar10 = 1 << ((byte)itemPartIndex & 0x1f);
+  local_80 = ((longlong)(int)itemPartIndex >> 5) * 4;
+  if ((bits->mAlloc[(longlong)(int)itemPartIndex >> 5] & uVar10) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x62c,
                        ASSERT_TYPE_ASSERT,"(!bits.CheckAlloc( itemPartIndex ))","%s");
   }
   bVar3 = Stream_Defrag_LockHandle(local_a0);
   if (bVar3) {
-    puVar9 = Stream_AddressSpace_ResolveHandle(&local_a0);
-    puVar9 = puVar9 + param_5;
-    uVar7 = truncate_cast<unsigned_int,unsigned___int64>
-                      (((ulonglong)(puVar9 + (longlong)(int)param_4 + 0xffff) & 0xffffffffffff0000)
-                       - ((ulonglong)puVar9 & 0xffffffffffff0000));
-    uVar7 = uVar7 >> 0x10;
-    if (uVar7 == 0) {
+    puVar8 = Stream_AddressSpace_ResolveHandle(&local_a0);
+    puVar8 = puVar8 + dataOffset;
+    uVar6 = truncate_cast<unsigned_int,unsigned___int64>
+                      (((ulonglong)(puVar8 + (longlong)(int)dataSize + 0xffff) & 0xffffffffffff0000)
+                       - ((ulonglong)puVar8 & 0xffffffffffff0000));
+    uVar6 = uVar6 >> 0x10;
+    if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x636,
                          ASSERT_TYPE_ASSERT,"( maxPageCount ) >= ( 1 )","%s >= %s\n\t%u, %u");
     }
-    uVar8 = Stream_Alloc_DetermineOptimalMinPages(puVar9,param_4);
+    uVar7 = Stream_Alloc_DetermineOptimalMinPages(puVar8,dataSize);
   }
   else {
-    uVar7 = Stream_Alloc_DetermineMaxPagesForAllocate(param_1,param_2,param_4,param_8);
-    if (uVar7 < 2) {
+    uVar6 = Stream_Alloc_DetermineMaxPagesForAllocate(itemType,itemPartIndex,dataSize,bits);
+    if (uVar6 < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x63d,
                          ASSERT_TYPE_ASSERT,"( maxPageCount ) >= ( 2 )","%s >= %s\n\t%u, %u");
     }
-    if (0xffff < param_4) {
-      uVar8 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(param_4 + 0xffff >> 0x10));
-      if (2 < uVar8) {
-        uVar8 = uVar8 - 2;
+    if (0xffff < dataSize) {
+      uVar7 = truncate_cast<unsigned_int,unsigned___int64>((ulonglong)(dataSize + 0xffff >> 0x10));
+      if (2 < uVar7) {
+        uVar7 = uVar7 - 2;
         goto LAB_141731679;
       }
     }
-    uVar8 = 0;
+    uVar7 = 0;
   }
 LAB_141731679:
   local_78.pagesReserved.pages[0] = 0;
   local_78.pagesReserved.pages[1] = 0;
   bVar4 = Stream_Alloc_TakePagesForAllocate
-                    (SVar6,uVar7,param_6,local_88,&local_78.pagesReserved,local_90);
+                    (pool,uVar6,distance,local_88,&local_78.pagesReserved,local_90);
   if (bVar4) {
     bVar4 = Sys_InCriticalSection(CRITSECT_STREAM_ALLOC);
     pSVar2 = local_90;
@@ -4847,44 +4860,44 @@ LAB_141731679:
                          ASSERT_TYPE_ASSERT,"(Sys_InCriticalSection( CRITSECT_STREAM_ALLOC ))","%s")
       ;
     }
-    if (param_8->mBitCount <= param_2) {
+    if (bits->mBitCount <= itemPartIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x13c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
                          "index doesn\'t index mBitCount\n\t%i not in [0, %i)");
     }
-    if (param_8->mAlloc == (uint *)0x0) {
+    if (bits->mAlloc == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                          ASSERT_TYPE_SANITY,"( array )","%s");
     }
-    puVar1 = (uint *)(local_80 + (longlong)param_8->mAlloc);
-    *puVar1 = *puVar1 | uVar11;
+    puVar1 = (uint *)(local_80 + (longlong)bits->mAlloc);
+    *puVar1 = *puVar1 | uVar10;
     local_78.baseAddrHandle.data = local_a0.data;
     if ((local_98 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x65a,
                          ASSERT_TYPE_ASSERT,"(dataOffset % MEM_SUB_PAGE_SIZE == 0)","%s");
     }
-    if ((param_4 & 0xf) != 0) {
+    if ((dataSize & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x65b,
                          ASSERT_TYPE_ASSERT,"(dataSize % MEM_SUB_PAGE_SIZE == 0)","%s");
     }
     local_78.mapOffset = local_98;
-    if (param_1 == STREAM_ITEM_IMAGE) {
-      local_78.partIndex = param_2 & 3;
+    if (itemType == STREAM_ITEM_IMAGE) {
+      local_78.partIndex = itemPartIndex & 3;
     }
     else {
       local_78.partIndex = 0;
     }
-    local_78.mapSize = param_4;
-    local_78.minPageCount = uVar8;
-    local_78.pool = SVar6;
+    local_78.mapSize = dataSize;
+    local_78.minPageCount = uVar7;
+    local_78.pool = pool;
     local_78.defragLocked = bVar3;
-    SVar10 = Stream_BackendQueue_QueueMapCmdAfter(*local_90,&local_78);
-    *pSVar2 = SVar10;
-    if (STREAM_ITEM_GENERIC < param_1) {
+    SVar9 = Stream_BackendQueue_QueueMapCmdAfter(*local_90,&local_78);
+    *pSVar2 = SVar9;
+    if (STREAM_ITEM_GENERIC < itemType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0xc5,
                          ASSERT_TYPE_ASSERT,
@@ -4893,8 +4906,8 @@ LAB_141731679:
                          "itemType doesn\'t index ARRAY_COUNT( allocatedBytes )\n\t%i not in [0, %i)"
                         );
     }
-    s_allocTracker.allocatedBytes[param_1] =
-         s_allocTracker.allocatedBytes[param_1] + (ulonglong)param_4;
+    s_allocTracker.allocatedBytes[itemType] =
+         s_allocTracker.allocatedBytes[itemType] + (ulonglong)dataSize;
     SVar5 = SUCCESS;
   }
   else {
@@ -4937,33 +4950,33 @@ LAB_141731679:
 
 StreamAllocResult __cdecl
 Stream_Alloc_Allocate
-          (StreamItemType param_1,int param_2,StreamDistance param_3,StreamerMemLoan *param_4,
-          StreamUpdateId *param_5)
+          (StreamItemType itemType,int itemPartIndex,StreamDistance distance,
+          StreamerMemLoan *optionalLoan,StreamUpdateId *updateId)
 
 {
   uint *puVar1;
   StreamAllocResult SVar2;
   bool bVar3;
+  uint itemPartIndex_00;
   uint uVar4;
-  uint uVar5;
-  StreamKey *pSVar6;
-  streamer_handle_t sVar7;
-  XModelSurfs *pXVar8;
-  GfxImage *pGVar9;
-  uint uVar10;
+  StreamKey *streamKey;
+  streamer_handle_t sVar5;
+  XModelSurfs *mesh;
+  GfxImage *image;
+  uint uVar6;
   
-  *param_5 = 0;
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    uVar4 = truncate_cast<unsigned_int,int>(param_2);
-    pGVar9 = DB_GetGfxImageAtIndex(uVar4 >> 2);
-    uVar10 = uVar4 & 3;
-    if (uVar10 != 0) {
+  *updateId = 0;
+  if (itemType == STREAM_ITEM_IMAGE) {
+    itemPartIndex_00 = truncate_cast<unsigned_int,int>(itemPartIndex);
+    image = DB_GetGfxImageAtIndex(itemPartIndex_00 >> 2);
+    uVar6 = itemPartIndex_00 & 3;
+    if (uVar6 != 0) {
       bVar3 = Dvar_GetBool_Internal_DebugName
                         (DCONST_DVARBOOL_stream_concurrentImagePartLoading,
                          "stream_concurrentImagePartLoading");
       if (!bVar3) {
-        uVar5 = uVar4 - 1;
-        if ((streamFrontendGlob->imageBits).mBitCount <= uVar5) {
+        uVar4 = itemPartIndex_00 - 1;
+        if ((streamFrontendGlob->imageBits).mBitCount <= uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x143,
                              ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -4975,7 +4988,7 @@ Stream_Alloc_Allocate
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((puVar1[(longlong)(int)uVar5 >> 5] >> (uVar5 & 0x1f) & 1) == 0) {
+        if ((puVar1[(longlong)(int)uVar4 >> 5] >> (uVar4 & 0x1f) & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x68a,
                              ASSERT_TYPE_ASSERT,
@@ -4984,31 +4997,31 @@ Stream_Alloc_Allocate
         }
       }
     }
-    sVar7 = Stream_AddressSpace_ImageHandle(pGVar9);
-    uVar5 = Image_ExclusivePartSize(pGVar9,uVar10);
-    uVar10 = Image_PartOffset(pGVar9,uVar10);
+    sVar5 = Stream_AddressSpace_ImageHandle(image);
+    uVar4 = Image_ExclusivePartSize(image,uVar6);
+    uVar6 = Image_PartOffset(image,uVar6);
     SVar2 = Stream_Alloc_AllocateInternal
-                      (STREAM_ITEM_IMAGE,uVar4,sVar7,uVar5,uVar10,param_3,param_4,
-                       &streamFrontendGlob->imageBits,param_5);
+                      (STREAM_ITEM_IMAGE,itemPartIndex_00,sVar5,uVar4,uVar6,distance,optionalLoan,
+                       &streamFrontendGlob->imageBits,updateId);
   }
-  else if (param_1 == STREAM_ITEM_MESH) {
-    pXVar8 = DB_GetXModelSurfsAtIndex(param_2);
-    sVar7 = Stream_AddressSpace_MeshHandle(pXVar8);
+  else if (itemType == STREAM_ITEM_MESH) {
+    mesh = DB_GetXModelSurfsAtIndex(itemPartIndex);
+    sVar5 = Stream_AddressSpace_MeshHandle(mesh);
     SVar2 = Stream_Alloc_AllocateInternal
-                      (STREAM_ITEM_MESH,param_2,sVar7,pXVar8->shared->dataSize,0,param_3,param_4,
-                       &streamFrontendGlob->meshBits,param_5);
+                      (STREAM_ITEM_MESH,itemPartIndex,sVar5,mesh->shared->dataSize,0,distance,
+                       optionalLoan,&streamFrontendGlob->meshBits,updateId);
   }
   else {
-    if (param_1 != STREAM_ITEM_GENERIC) {
+    if (itemType != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x6b9,
                          ASSERT_TYPE_ASSERT,"(0)","%s");
     }
-    pSVar6 = DB_GetStreamKeyAtIndex(param_2);
-    sVar7 = Stream_AddressSpace_GenericHandle(pSVar6);
+    streamKey = DB_GetStreamKeyAtIndex(itemPartIndex);
+    sVar5 = Stream_AddressSpace_GenericHandle(streamKey);
     SVar2 = Stream_Alloc_AllocateInternal
-                      (STREAM_ITEM_GENERIC,param_2,sVar7,pSVar6->dataSize,0,param_3,param_4,
-                       &streamFrontendGlob->genericBits,param_5);
+                      (STREAM_ITEM_GENERIC,itemPartIndex,sVar5,streamKey->dataSize,0,distance,
+                       optionalLoan,&streamFrontendGlob->genericBits,updateId);
   }
   return SVar2;
 }
@@ -5017,7 +5030,7 @@ Stream_Alloc_Allocate
 // 141734700  Stream_Alloc_GetMemInfo  (stream/stream_alloc.cpp:1730)
 // global s_allocTracker 14eb29f78 HighGlobal ulong64 (8)
 
-void __cdecl Stream_Alloc_GetMemInfo(StreamMemInfo *param_1)
+void __cdecl Stream_Alloc_GetMemInfo(StreamMemInfo *memInfo)
 
 {
   uint uVar1;
@@ -5035,12 +5048,12 @@ void __cdecl Stream_Alloc_GetMemInfo(StreamMemInfo *param_1)
     }
     uVar1 = s_allocTracker.mFreePages.pages[uVar2 & 0xffffffff];
     Sys_UnlockRead(&s_allocTracker.mCS);
-    param_1->unused[uVar2] = (ulonglong)uVar1 << 0x10;
+    memInfo->unused[uVar2] = (ulonglong)uVar1 << 0x10;
     uVar2 = uVar2 + 1;
   } while (uVar2 < 2);
-  param_1->images = s_allocTracker.allocatedBytes[0];
-  param_1->meshes = s_allocTracker.allocatedBytes[1];
-  param_1->generics = s_allocTracker.allocatedBytes[2];
+  memInfo->images = s_allocTracker.allocatedBytes[0];
+  memInfo->meshes = s_allocTracker.allocatedBytes[1];
+  memInfo->generics = s_allocTracker.allocatedBytes[2];
   return;
 }
 
@@ -5086,7 +5099,7 @@ ulong64 __cdecl Stream_Alloc_GetFreeBytes(void)
 // 1417349E0  Stream_Alloc_GetTotalBytesForPool  (stream/stream_alloc.cpp:1755)
 // global s_allocTracker 14eb29f68 HighGlobal uint (4)
 
-ulong64 __cdecl Stream_Alloc_GetTotalBytesForPool(StreamMemPool param_1)
+ulong64 __cdecl Stream_Alloc_GetTotalBytesForPool(StreamMemPool pool)
 
 {
   uint uVar1;
@@ -5100,20 +5113,20 @@ ulong64 __cdecl Stream_Alloc_GetTotalBytesForPool(StreamMemPool param_1)
 
 // 141733E90  Stream_Alloc_GetFreeBytesForPool  (stream/stream_alloc.cpp:1761)
 
-ulong64 __cdecl Stream_Alloc_GetFreeBytesForPool(StreamMemPool param_1)
+ulong64 __cdecl Stream_Alloc_GetFreeBytesForPool(StreamMemPool pool)
 
 {
   uint uVar1;
   
   Sys_LockRead(&s_allocTracker.mCS);
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  uVar1 = s_allocTracker.mFreePages.pages[param_1];
+  uVar1 = s_allocTracker.mFreePages.pages[pool];
   Sys_UnlockRead(&s_allocTracker.mCS);
   return (ulonglong)uVar1 << 0x10;
 }
@@ -5122,10 +5135,10 @@ ulong64 __cdecl Stream_Alloc_GetFreeBytesForPool(StreamMemPool param_1)
 // 1417358C0  Stream_Alloc_ReturnPagesFromMemPaged  (stream/stream_alloc.cpp:1768)
 
 void __cdecl
-Stream_Alloc_ReturnPagesFromMemPaged(StreamerMemPageCounts *param_1,StreamUpdateId param_2)
+Stream_Alloc_ReturnPagesFromMemPaged(StreamerMemPageCounts *pages,StreamUpdateId updateID)
 
 {
-  StreamAllocTracker::AddPages(&s_allocTracker,param_1,param_2);
+  StreamAllocTracker::AddPages(&s_allocTracker,pages,updateID);
   return;
 }
 
@@ -5155,86 +5168,88 @@ Stream_Alloc_ReturnPagesFromMemPaged(StreamerMemPageCounts *param_1,StreamUpdate
 
 void __cdecl
 Stream_Alloc_RequestPagesForMemPaged
-          (StreamMemPool param_1,uint param_2,bool param_3,StreamUpdateId *param_4,
-          StreamerMemPageCounts *param_5)
+          (StreamMemPool pool,uint pageCount,bool backendFlushPossible,StreamUpdateId *updateId,
+          StreamerMemPageCounts *pagesFreed)
 
 {
   uint uVar1;
-  StreamerMemPageCounts *pSVar2;
-  StreamAllocResult SVar3;
-  longlong lVar4;
-  ulonglong uVar5;
+  StreamerMemPageCounts *outRemovedPages;
+  StreamAllocResult SVar2;
+  longlong lVar3;
+  ulonglong uVar4;
+  StreamerMemPageCounts *pSVar5;
   StreamerMemPageCounts *pSVar6;
-  StreamerMemPageCounts *pSVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  ulonglong uVar7;
+  uint uVar8;
   ScopedCriticalSection local_40;
   
-  pSVar2 = param_5;
-  *(undefined8 *)param_5->pages = 0;
+  outRemovedPages = pagesFreed;
+  *(undefined8 *)pagesFreed->pages = 0;
   Sys_ProfBeginNamedEvent(0xff00ffff,"StreamAlloc_Lock");
   ScopedCriticalSection::ScopedCriticalSection
             (&local_40,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
   Sys_ProfEndNamedEvent();
   if (streamFrontendGlob == (StreamFrontendGlob *)0x0) {
     Sys_LockRead(&s_allocTracker.mCS);
-    uVar5 = 0;
-    pSVar7 = &s_allocTracker.mFreePages;
+    uVar4 = 0;
     pSVar6 = &s_allocTracker.mFreePages;
-    lVar4 = 2;
-    uVar8 = uVar5;
+    pSVar5 = &s_allocTracker.mFreePages;
+    lVar3 = 2;
+    uVar7 = uVar4;
     do {
-      uVar9 = (int)uVar8 + pSVar6->pages[0];
-      uVar8 = (ulonglong)uVar9;
-      pSVar6 = (StreamerMemPageCounts *)(pSVar6->pages + 1);
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      uVar8 = (int)uVar7 + pSVar5->pages[0];
+      uVar7 = (ulonglong)uVar8;
+      pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     Sys_UnlockRead(&s_allocTracker.mCS);
-    if (param_2 <= uVar9) {
+    if (pageCount <= uVar8) {
       Sys_LockRead(&s_allocTracker.mCS);
-      uVar8 = uVar5;
+      uVar7 = uVar4;
       do {
-        uVar9 = (int)uVar8 + pSVar7->pages[0];
-        uVar8 = (ulonglong)uVar9;
-        pSVar7 = (StreamerMemPageCounts *)(pSVar7->pages + 1);
-        uVar5 = uVar5 + 1;
-      } while (uVar5 != 2);
+        uVar8 = (int)uVar7 + pSVar6->pages[0];
+        uVar7 = (ulonglong)uVar8;
+        pSVar6 = (StreamerMemPageCounts *)(pSVar6->pages + 1);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 != 2);
       Sys_UnlockRead(&s_allocTracker.mCS);
       Sys_LockRead(&s_allocTracker.mCS);
       uVar1 = s_allocTracker.mTotalPages;
       Sys_UnlockRead(&s_allocTracker.mCS);
-      if (uVar9 != uVar1) {
+      if (uVar8 != uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x6ff,
                            ASSERT_TYPE_ASSERT,
                            "(s_allocTracker.FreePageCount() == s_allocTracker.TotalPageCount())",
                            "%s");
       }
-      StreamAllocTracker::RemovePages(&s_allocTracker,param_1,param_2,pSVar2);
+      StreamAllocTracker::RemovePages(&s_allocTracker,pool,pageCount,outRemovedPages);
     }
   }
   else {
-    param_5._0_1_ = '\0';
-    SVar3 = Stream_Alloc_FreePagesForMemPaged(param_1,param_2,param_3,param_4,(bool *)&param_5);
-    if (((char)param_5 == '\0') && (SVar3 != SUCCESS)) {
+    pagesFreed._0_1_ = '\0';
+    SVar2 = Stream_Alloc_FreePagesForMemPaged
+                      (pool,pageCount,backendFlushPossible,updateId,(bool *)&pagesFreed);
+    if (((char)pagesFreed == '\0') && (SVar2 != SUCCESS)) {
       Stream_BackendQueue_ForcedFlush();
-      SVar3 = Stream_Alloc_FreePagesForMemPaged(param_1,param_2,param_3,param_4,(bool *)&param_5);
+      SVar2 = Stream_Alloc_FreePagesForMemPaged
+                        (pool,pageCount,backendFlushPossible,updateId,(bool *)&pagesFreed);
     }
     Sys_LockRead(&s_allocTracker.mCS);
-    uVar9 = 0;
-    pSVar6 = &s_allocTracker.mFreePages;
-    lVar4 = 2;
+    uVar8 = 0;
+    pSVar5 = &s_allocTracker.mFreePages;
+    lVar3 = 2;
     do {
-      uVar9 = uVar9 + pSVar6->pages[0];
-      pSVar6 = (StreamerMemPageCounts *)(pSVar6->pages + 1);
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      uVar8 = uVar8 + pSVar5->pages[0];
+      pSVar5 = (StreamerMemPageCounts *)(pSVar5->pages + 1);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     Sys_UnlockRead(&s_allocTracker.mCS);
-    if (uVar9 < param_2) {
-      param_2 = uVar9;
+    if (uVar8 < pageCount) {
+      pageCount = uVar8;
     }
-    StreamAllocTracker::RemovePages(&s_allocTracker,param_1,param_2,pSVar2);
-    if ((SVar3 != SUCCESS) && (param_3)) {
+    StreamAllocTracker::RemovePages(&s_allocTracker,pool,pageCount,outRemovedPages);
+    if ((SVar2 != SUCCESS) && (backendFlushPossible)) {
       Sys_GetCurrentThreadContextName();
       Com_PrintWarning(0x23,
                        "Stream_Alloc_RequestPagesForMemPaged: %s thread failed to take %u pages (%zu kb) from the streamer with error result %d. Was able to still take %u pages. Streamer has %u pages free.\n"
@@ -5253,7 +5268,7 @@ Stream_Alloc_RequestPagesForMemPaged
 /* WARNING: Removing unreachable block (ram,0x000141734ab9) */
 /* WARNING: Removing unreachable block (ram,0x000141734b57) */
 
-void __cdecl Stream_Alloc_InitialHandoffFromMemPaged(StreamerMemPageCounts *param_1)
+void __cdecl Stream_Alloc_InitialHandoffFromMemPaged(StreamerMemPageCounts *pageCounts)
 
 {
   uint uVar1;
@@ -5268,9 +5283,9 @@ void __cdecl Stream_Alloc_InitialHandoffFromMemPaged(StreamerMemPageCounts *para
   lVar7 = 2;
   uVar6 = 2;
   uVar1 = 0;
-  pSVar4 = param_1 + 1;
+  pSVar4 = pageCounts + 1;
   uVar2 = uVar5;
-  if (pSVar4 < param_1) {
+  if (pSVar4 < pageCounts) {
     uVar6 = 0;
   }
   else {
@@ -5279,7 +5294,7 @@ void __cdecl Stream_Alloc_InitialHandoffFromMemPaged(StreamerMemPageCounts *para
     } while (uVar2 != 2);
   }
   uVar2 = uVar5;
-  if (param_1 <= pSVar4) {
+  if (pageCounts <= pSVar4) {
     do {
       uVar2 = uVar2 + 1;
     } while (uVar2 != uVar6);
@@ -5300,14 +5315,16 @@ void __cdecl Stream_Alloc_InitialHandoffFromMemPaged(StreamerMemPageCounts *para
     Com_Printf(0x23,"Stream_Alloc_InitialHandoffFromMemPaged:    Pool %zu: %u pages (%.2f MB)\n");
     uVar2 = uVar2 + 1;
     if (1 < uVar2) {
-      s_allocTracker.mFreePages.pages[0] = s_allocTracker.mFreePages.pages[0] + param_1->pages[0];
-      s_allocTracker.mFreePages.pages[1] = s_allocTracker.mFreePages.pages[1] + param_1->pages[1];
+      s_allocTracker.mFreePages.pages[0] = s_allocTracker.mFreePages.pages[0] + pageCounts->pages[0]
+      ;
+      s_allocTracker.mFreePages.pages[1] = s_allocTracker.mFreePages.pages[1] + pageCounts->pages[1]
+      ;
       uVar2 = uVar5;
       uVar3 = uVar5;
-      if (param_1 <= pSVar4) {
+      if (pageCounts <= pSVar4) {
         do {
-          uVar1 = (int)uVar3 + param_1->pages[0];
-          param_1 = (StreamerMemPageCounts *)((longlong)param_1 + 4);
+          uVar1 = (int)uVar3 + pageCounts->pages[0];
+          pageCounts = (StreamerMemPageCounts *)((longlong)pageCounts + 4);
           uVar2 = uVar2 + 1;
           uVar3 = (ulonglong)uVar1;
         } while (uVar2 != uVar6);
@@ -5365,7 +5382,7 @@ void __cdecl Stream_Alloc_InitialHandoffFromMemPaged(StreamerMemPageCounts *para
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl Stream_Alloc_GetImageLoadedPartCount(GfxImage *param_1)
+uint __cdecl Stream_Alloc_GetImageLoadedPartCount(GfxImage *image)
 
 {
   byte bVar1;
@@ -5373,21 +5390,21 @@ uint __cdecl Stream_Alloc_GetImageLoadedPartCount(GfxImage *param_1)
   uint uVar3;
   uint uVar4;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x74c,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0x74d,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  uVar3 = DB_GetGfxImageIndex(param_1);
+  uVar3 = DB_GetGfxImageIndex(image);
   uVar4 = 0;
   uVar3 = uVar3 << 2;
   bVar1 = 0;
-  if (param_1->streamedPartCount != '\0') {
+  if (image->streamedPartCount != '\0') {
     do {
       if ((streamFrontendGlob->imageBits).mBitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -5404,7 +5421,7 @@ uint __cdecl Stream_Alloc_GetImageLoadedPartCount(GfxImage *param_1)
       if ((puVar2[(longlong)(int)uVar3 >> 5] >> (uVar3 & 0x1f) & 1) == 0) {
         return uVar4;
       }
-      bVar1 = param_1->streamedPartCount;
+      bVar1 = image->streamedPartCount;
       uVar4 = uVar4 + 1;
       uVar3 = uVar3 + 1;
     } while (uVar4 < bVar1);
@@ -5436,7 +5453,7 @@ uint __cdecl Stream_Alloc_GetImageLoadedPartCount(GfxImage *param_1)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ulong64 __cdecl Stream_Alloc_GetImageLoadedBytes(GfxImage *param_1)
+ulong64 __cdecl Stream_Alloc_GetImageLoadedBytes(GfxImage *image)
 
 {
   GfxImageStreamLevelCountAndSize *pGVar1;
@@ -5447,13 +5464,13 @@ ulong64 __cdecl Stream_Alloc_GetImageLoadedBytes(GfxImage *param_1)
   uint uVar6;
   ulong64 uVar7;
   
-  if ((param_1->flags >> 6 & 1) == 0) {
-    return (ulonglong)param_1->totalSize;
+  if ((image->flags >> 6 & 1) == 0) {
+    return (ulonglong)image->totalSize;
   }
   uVar5 = 0;
-  uVar4 = DB_GetGfxImageIndex(param_1);
+  uVar4 = DB_GetGfxImageIndex(image);
   uVar7 = uVar5;
-  if (param_1->streamedPartCount != '\0') {
+  if (image->streamedPartCount != '\0') {
     do {
       uVar3 = (uint)uVar5;
       uVar6 = uVar3 + uVar4 * 4;
@@ -5470,14 +5487,14 @@ ulong64 __cdecl Stream_Alloc_GetImageLoadedBytes(GfxImage *param_1)
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
       if ((puVar2[(longlong)(int)uVar6 >> 5] >> (uVar6 & 0x1f) & 1) != 0) {
-        if ((param_1->flags >> 6 & 1) == 0) {
+        if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xc9,ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
         }
-        uVar6 = Image_GetStreamedPartCount(param_1);
+        uVar6 = Image_GetStreamedPartCount(image);
         if (uVar6 <= uVar3) {
-          Image_GetStreamedPartCount(param_1);
+          Image_GetStreamedPartCount(image);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_load_common.h",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -5486,17 +5503,17 @@ ulong64 __cdecl Stream_Alloc_GetImageLoadedBytes(GfxImage *param_1)
                              "part doesn\'t index Image_GetStreamedPartCount( image )\n\t%i not in [0, %i)"
                             );
         }
-        pGVar1 = &param_1->streams[uVar5].levelCountAndSize;
+        pGVar1 = &image->streams[uVar5].levelCountAndSize;
         if (uVar3 == 0) {
           uVar6 = *pGVar1 >> 4;
         }
         else {
-          uVar6 = (*pGVar1 >> 4) - (param_1->streams[uVar3 - 1].levelCountAndSize >> 4);
+          uVar6 = (*pGVar1 >> 4) - (image->streams[uVar3 - 1].levelCountAndSize >> 4);
         }
         uVar7 = uVar7 + uVar6;
       }
       uVar5 = (ulong64)(uVar3 + 1);
-    } while (uVar3 + 1 < (uint)param_1->streamedPartCount);
+    } while (uVar3 + 1 < (uint)image->streamedPartCount);
   }
   return uVar7;
 }
@@ -5506,10 +5523,10 @@ ulong64 __cdecl Stream_Alloc_GetImageLoadedBytes(GfxImage *param_1)
 
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-ulong64 __cdecl Stream_Alloc_GetBytesAllocated(StreamItemType param_1)
+ulong64 __cdecl Stream_Alloc_GetBytesAllocated(StreamItemType type)
 
 {
-  if (STREAM_ITEM_GENERIC < param_1) {
+  if (STREAM_ITEM_GENERIC < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_alloc.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,
@@ -5517,7 +5534,7 @@ ulong64 __cdecl Stream_Alloc_GetBytesAllocated(StreamItemType param_1)
                        ,"itemType doesn\'t index ARRAY_COUNT( allocatedBytes )\n\t%i not in [0, %i)"
                       );
   }
-  return s_allocTracker.allocatedBytes[param_1];
+  return s_allocTracker.allocatedBytes[type];
 }
 
 
@@ -5699,8 +5716,8 @@ _Move_backward_unchecked1<gsl::details::span_iterator<gsl::span<StreamSortKeyPac
 void __cdecl
 std::
 _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,StreamSortKeyPacked,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,long64 param_2,long64 param_3
-          ,StreamSortKeyPacked *param_4,SortKeyPartialPredicate param_5)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,long64 _Hole,long64 _Top,
+          StreamSortKeyPacked *_Val,SortKeyPartialPredicate _Pred)
 
 {
   span<StreamSortKeyPacked,_1> *psVar1;
@@ -5713,10 +5730,10 @@ _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1
   longlong lVar7;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_40;
   
-  while (param_3 < param_2) {
-    lVar5 = param_2 + -1 >> 1;
-    lVar7 = param_1->index_;
-    psVar1 = param_1->span_;
+  while (_Top < _Hole) {
+    lVar5 = _Hole + -1 >> 1;
+    lVar7 = _First->index_;
+    psVar1 = _First->span_;
     if ((psVar1 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar7 < 0 || ((psVar1->storage_)._padding_ < lVar7)))) {
                     /* WARNING: Subroutine does not return */
@@ -5750,9 +5767,9 @@ _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
     if (((psVar1->storage_).data_[lVar7].field0_0x0.bits & 0xfffffffffff) <=
-        ((param_4->field0_0x0).bits & 0xfffffffffff)) break;
-    lVar7 = param_1->index_;
-    psVar1 = param_1->span_;
+        ((_Val->field0_0x0).bits & 0xfffffffffff)) break;
+    lVar7 = _First->index_;
+    psVar1 = _First->span_;
     if ((psVar1 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar7 < 0 || ((psVar1->storage_)._padding_ < lVar7)))) {
                     /* WARNING: Subroutine does not return */
@@ -5785,8 +5802,8 @@ _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    lVar6 = param_1->index_;
-    psVar2 = param_1->span_;
+    lVar6 = _First->index_;
+    psVar2 = _First->span_;
     if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar6 < 0 || ((psVar2->storage_)._padding_ < lVar6)))) {
                     /* WARNING: Subroutine does not return */
@@ -5794,14 +5811,14 @@ _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar6 + param_2 < 0)) ||
-       ((psVar2->storage_)._padding_ < lVar6 + param_2)) {
+    if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar6 + _Hole < 0)) ||
+       ((psVar2->storage_)._padding_ < lVar6 + _Hole)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
                          ASSERT_TYPE_SANITY,
                          "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s");
     }
-    lVar6 = lVar6 + param_2;
+    lVar6 = lVar6 + _Hole;
     if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar6 < 0 || ((psVar2->storage_)._padding_ < lVar6)))) {
                     /* WARNING: Subroutine does not return */
@@ -5820,11 +5837,11 @@ _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
     (psVar2->storage_).data_[lVar6].field0_0x0 = (psVar1->storage_).data_[lVar7].field0_0x0;
-    param_2 = lVar5;
+    _Hole = lVar5;
   }
-  SVar3 = param_4->field0_0x0;
+  SVar3 = _Val->field0_0x0;
   this = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                   (param_1,&local_40,param_2);
+                   (_First,&local_40,_Hole);
   pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(this)->
             field0_0x0;
   *pSVar4 = SVar3;
@@ -5837,8 +5854,8 @@ _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1
 void __cdecl
 std::
 _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,StreamSortKeyPacked,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,long64 param_2,long64 param_3
-          ,StreamSortKeyPacked *param_4,SortKeyPartialPredicate param_5)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,long64 _Hole,long64 _Bottom,
+          StreamSortKeyPacked *_Val,SortKeyPartialPredicate _Pred)
 
 {
   longlong lVar1;
@@ -5851,39 +5868,39 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
   longlong lVar8;
   longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
+  longlong _Hole_00;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_68;
   undefined8 local_58;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_50;
   
   local_58 = 0xfffffffffffffffe;
-  lVar1 = param_3 + -1;
-  lVar11 = param_2;
+  lVar1 = _Bottom + -1;
+  _Hole_00 = _Hole;
   while( true ) {
-    local_68.span_ = (span<StreamSortKeyPacked,_1> *)param_2;
-    if (lVar1 >> 1 <= lVar11) {
-      if ((lVar11 == lVar1 >> 1) && ((param_3 & 1U) == 0)) {
+    local_68.span_ = (span<StreamSortKeyPacked,_1> *)_Hole;
+    if (lVar1 >> 1 <= _Hole_00) {
+      if ((_Hole_00 == lVar1 >> 1) && ((_Bottom & 1U) == 0)) {
         psVar6 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (param_1,&local_68,lVar1);
+                           (_First,&local_68,lVar1);
         pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                             (psVar6)->field0_0x0;
         SVar5.field0_0x0 = *pSVar7;
         psVar6 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                           (param_1,&local_50,lVar11);
+                           (_First,&local_50,_Hole_00);
         pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                             (psVar6)->field0_0x0;
         pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar5.field0_0x0;
-        lVar11 = lVar1;
+        _Hole_00 = lVar1;
       }
       psVar6 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_50,param_1);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_50,_First);
       _Push_heap_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,StreamSortKeyPacked,SortKeyPartialPredicate>
-                (psVar6,lVar11,param_2,param_4,param_5);
+                (psVar6,_Hole_00,_Hole,_Val,_Pred);
       return;
     }
-    lVar10 = lVar11 * 2;
-    lVar9 = param_1->index_;
-    psVar3 = param_1->span_;
+    lVar10 = _Hole_00 * 2;
+    lVar9 = _First->index_;
+    psVar3 = _First->span_;
     if ((psVar3 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar9 < 0 || ((psVar3->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
@@ -5916,8 +5933,8 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    lVar8 = param_1->index_;
-    psVar4 = param_1->span_;
+    lVar8 = _First->index_;
+    psVar4 = _First->span_;
     if ((psVar4 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar8 < 0 || ((psVar4->storage_)._padding_ < lVar8)))) {
                     /* WARNING: Subroutine does not return */
@@ -5953,8 +5970,8 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
     lVar10 = (2 - (ulonglong)
                   (((psVar3->storage_).data_[lVar9].field0_0x0.bits & 0xfffffffffff) <
                   ((psVar4->storage_).data_[lVar8].field0_0x0.bits & 0xfffffffffff))) + lVar10;
-    lVar9 = param_1->index_;
-    psVar3 = param_1->span_;
+    lVar9 = _First->index_;
+    psVar3 = _First->span_;
     if ((psVar3 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar9 < 0 || ((psVar3->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
@@ -5987,8 +6004,8 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    lVar8 = param_1->index_;
-    psVar4 = param_1->span_;
+    lVar8 = _First->index_;
+    psVar4 = _First->span_;
     if ((psVar4 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar8 < 0 || ((psVar4->storage_)._padding_ < lVar8)))) {
                     /* WARNING: Subroutine does not return */
@@ -5996,14 +6013,14 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    if (((psVar4 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar8 + lVar11 < 0)) ||
-       ((psVar4->storage_)._padding_ < lVar8 + lVar11)) {
+    if (((psVar4 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar8 + _Hole_00 < 0)) ||
+       ((psVar4->storage_)._padding_ < lVar8 + _Hole_00)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
                          ASSERT_TYPE_SANITY,
                          "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s");
     }
-    lVar8 = lVar8 + lVar11;
+    lVar8 = lVar8 + _Hole_00;
     if ((psVar4 != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar8 < 0 || ((psVar4->storage_)._padding_ < lVar8)))) break;
     if (psVar4 == (span<StreamSortKeyPacked,_1> *)0x0) {
@@ -6017,7 +6034,7 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
     (psVar4->storage_).data_[lVar8].field0_0x0 = (psVar3->storage_).data_[lVar9].field0_0x0;
-    lVar11 = lVar10;
+    _Hole_00 = lVar10;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,ASSERT_TYPE_SANITY,
@@ -6030,62 +6047,61 @@ _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
 void __cdecl
 std::
 _Make_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,
-          SortKeyPartialPredicate param_3)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,SortKeyPartialPredicate _Pred)
 
 {
   span<StreamSortKeyPacked,_1> *psVar1;
+  longlong _Hole;
   longlong lVar2;
-  longlong lVar3;
-  longlong lVar4;
+  longlong _Bottom;
   StreamSortKeyPacked_u_0 local_res8;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_40;
   
-  if (param_2->span_ != param_1->span_) {
+  if (_Last->span_ != _First->span_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xec,
                        ASSERT_TYPE_SANITY,"( span_ == rhs.span_ )","%s");
   }
-  lVar4 = param_2->index_ - param_1->index_;
-  lVar2 = lVar4 >> 1;
+  _Bottom = _Last->index_ - _First->index_;
+  _Hole = _Bottom >> 1;
   while( true ) {
-    if (lVar2 < 1) {
+    if (_Hole < 1) {
       return;
     }
-    lVar2 = lVar2 + -1;
-    lVar3 = param_1->index_;
-    psVar1 = param_1->span_;
+    _Hole = _Hole + -1;
+    lVar2 = _First->index_;
+    psVar1 = _First->span_;
     if ((psVar1 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-       ((lVar3 < 0 || ((psVar1->storage_)._padding_ < lVar3)))) {
+       ((lVar2 < 0 || ((psVar1->storage_)._padding_ < lVar2)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    if (((psVar1 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar3 + lVar2 < 0)) ||
-       ((psVar1->storage_)._padding_ < lVar3 + lVar2)) {
+    if (((psVar1 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar2 + _Hole < 0)) ||
+       ((psVar1->storage_)._padding_ < lVar2 + _Hole)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
                          ASSERT_TYPE_SANITY,
                          "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s");
     }
-    lVar3 = lVar3 + lVar2;
+    lVar2 = lVar2 + _Hole;
     if ((psVar1 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-       ((lVar3 < 0 || ((psVar1->storage_)._padding_ < lVar3)))) break;
+       ((lVar2 < 0 || ((psVar1->storage_)._padding_ < lVar2)))) break;
     if (psVar1 == (span<StreamSortKeyPacked,_1> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                          ASSERT_TYPE_SANITY,"( span_ )","%s");
     }
-    if ((lVar3 < 0) || ((psVar1->storage_)._padding_ <= lVar3)) {
+    if ((lVar2 < 0) || ((psVar1->storage_)._padding_ <= lVar2)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    local_res8 = (psVar1->storage_).data_[lVar3].field0_0x0;
-    local_40.index_ = param_1->index_;
-    local_40.span_ = param_1->span_;
+    local_res8 = (psVar1->storage_).data_[lVar2].field0_0x0;
+    local_40.index_ = _First->index_;
+    local_40.span_ = _First->span_;
     if ((local_40.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((local_40.index_ < 0 || (((local_40.span_)->storage_)._padding_ < local_40.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -6094,7 +6110,7 @@ _Make_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
     _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,StreamSortKeyPacked,SortKeyPartialPredicate>
-              (&local_40,lVar2,lVar4,(StreamSortKeyPacked *)&local_res8._s_0,param_3);
+              (&local_40,_Hole,_Bottom,(StreamSortKeyPacked *)&local_res8._s_0,_Pred);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,ASSERT_TYPE_SANITY,
@@ -6107,9 +6123,8 @@ _Make_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_
 void __cdecl
 std::
 _Sort_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,
-          SortKeyPartialPredicate param_3)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,SortKeyPartialPredicate _Pred)
 
 {
   StreamSortKeyPacked SVar1;
@@ -6129,16 +6144,16 @@ _Sort_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_40;
   
   while( true ) {
-    if (param_2->span_ != param_1->span_) {
+    if (_Last->span_ != _First->span_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xec,
                          ASSERT_TYPE_SANITY,"( span_ == rhs.span_ )","%s");
     }
-    local_90.index_ = param_2->index_;
-    if (local_90.index_ - param_1->index_ < 2) {
+    local_90.index_ = _Last->index_;
+    if (local_90.index_ - _First->index_ < 2) {
       return;
     }
-    local_90.span_ = param_2->span_;
+    local_90.span_ = _Last->span_;
     if ((local_90.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((local_90.index_ < 0 || (((local_90.span_)->storage_)._padding_ < local_90.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -6146,8 +6161,8 @@ _Sort_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    local_80.index_ = param_1->index_;
-    local_80.span_ = param_1->span_;
+    local_80.index_ = _First->index_;
+    local_80.span_ = _First->span_;
     if ((local_80.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((local_80.index_ < 0 || (((local_80.span_)->storage_)._padding_ < local_80.index_)))) break;
     if (local_90.span_ != local_80.span_) {
@@ -6183,16 +6198,16 @@ _Sort_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_
       psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
                span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_40,this);
       _Pop_heap_hole_by_index<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,StreamSortKeyPacked,SortKeyPartialPredicate>
-                (psVar5,0,lVar2 - lVar3,(StreamSortKeyPacked *)&local_res8._s_0,param_3);
+                (psVar5,0,lVar2 - lVar3,(StreamSortKeyPacked *)&local_res8._s_0,_Pred);
     }
-    if (((param_2->span_ == (span<StreamSortKeyPacked,_1> *)0x0) || (param_2->index_ < 1)) ||
-       ((param_2->span_->storage_)._padding_ < param_2->index_)) {
+    if (((_Last->span_ == (span<StreamSortKeyPacked,_1> *)0x0) || (_Last->index_ < 1)) ||
+       ((_Last->span_->storage_)._padding_ < _Last->index_)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xc9,
                          ASSERT_TYPE_SANITY,"( span_ && index_ > 0 && index_ <= span_->length() )",
                          "%s");
     }
-    param_2->index_ = param_2->index_ + -1;
+    _Last->index_ = _Last->index_ + -1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,ASSERT_TYPE_SANITY,
@@ -6393,10 +6408,9 @@ _Insertion_sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPac
 void __cdecl
 std::
 _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_3,
-          SortKeyPartialPredicate param_4)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Mid,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,SortKeyPartialPredicate _Pred)
 
 {
   StreamSortKeyPacked_u_0 SVar1;
@@ -6407,15 +6421,15 @@ _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_38;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_28;
   
-  pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(param_1)->
+  pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(_First)->
             field0_0x0;
-  pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(param_2)->
+  pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(_Mid)->
             field0_0x0;
   if ((pSVar2->bits & 0xfffffffffff) < (pSVar3->bits & 0xfffffffffff)) {
     psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,param_1);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,_First);
     psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_28,param_2);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_28,_Mid);
     pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(psVar4)->
               field0_0x0;
     pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(psVar5)->
@@ -6424,15 +6438,15 @@ _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
     pSVar3->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar2;
     pSVar2->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
   }
-  pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(param_2)->
+  pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(_Mid)->
             field0_0x0;
-  pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(param_3)->
+  pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(_Last)->
             field0_0x0;
   if ((pSVar2->bits & 0xfffffffffff) < (pSVar3->bits & 0xfffffffffff)) {
     psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_28,param_2);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_28,_Mid);
     psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,param_3);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,_Last);
     pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(psVar4)->
               field0_0x0;
     pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(psVar5)->
@@ -6440,15 +6454,15 @@ _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
     SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar3;
     pSVar3->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar2;
     pSVar2->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
-    pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(param_1)->
+    pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(_First)->
               field0_0x0;
-    pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(param_2)->
+    pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(_Mid)->
               field0_0x0;
     if ((pSVar2->bits & 0xfffffffffff) < (pSVar3->bits & 0xfffffffffff)) {
       psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_28,param_1);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_28,_First);
       psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,param_2);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,_Mid);
       pSVar2 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(psVar4)
                 ->field0_0x0;
       pSVar3 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(psVar5)
@@ -6467,10 +6481,9 @@ _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
 void __cdecl
 std::
 _Guess_median_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_3,
-          SortKeyPartialPredicate param_4)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Mid,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,SortKeyPartialPredicate _Pred)
 
 {
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar1;
@@ -6481,56 +6494,56 @@ _Guess_median_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacke
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_48;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_38;
   
-  if (param_3->span_ != param_1->span_) {
+  if (_Last->span_ != _First->span_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xec,
                        ASSERT_TYPE_SANITY,"( span_ == rhs.span_ )","%s");
   }
-  lVar4 = param_3->index_ - param_1->index_;
+  lVar4 = _Last->index_ - _First->index_;
   if (lVar4 < 0x29) {
     psVar1 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,param_3);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,_Last);
     psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_48,param_2);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_48,_Mid);
     psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_58,param_1);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_58,_First);
     _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (psVar3,psVar2,psVar1,param_4);
+              (psVar3,psVar2,psVar1,_Pred);
   }
   else {
     lVar4 = lVar4 + 1 >> 3;
     psVar1 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                       (param_1,&local_58,lVar4 * 2);
+                       (_First,&local_58,lVar4 * 2);
     psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                       (param_1,&local_48,lVar4);
+                       (_First,&local_48,lVar4);
     psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,param_1);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,_First);
     _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (psVar3,psVar2,psVar1,param_4);
+              (psVar3,psVar2,psVar1,_Pred);
     psVar1 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                       (param_2,&local_38,lVar4);
+                       (_Mid,&local_38,lVar4);
     psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_48,param_2);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_48,_Mid);
     psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
-                       (param_2,&local_58,lVar4);
+                       (_Mid,&local_58,lVar4);
     _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (psVar3,psVar2,psVar1,param_4);
+              (psVar3,psVar2,psVar1,_Pred);
     psVar1 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,param_3);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_38,_Last);
     psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
-                       (param_3,&local_48,lVar4);
+                       (_Last,&local_48,lVar4);
     psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
-                       (param_3,&local_58,lVar4 * 2);
+                       (_Last,&local_58,lVar4 * 2);
     _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (psVar3,psVar2,psVar1,param_4);
+              (psVar3,psVar2,psVar1,_Pred);
     psVar1 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
-                       (param_3,&local_38,lVar4);
+                       (_Last,&local_38,lVar4);
     psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_48,param_2);
+             span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_48,_Mid);
     psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
-                       (param_1,&local_58,lVar4);
+                       (_First,&local_58,lVar4);
     _Med3_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (psVar3,psVar2,psVar1,param_4);
+              (psVar3,psVar2,psVar1,_Pred);
   }
   return;
 }
@@ -6551,17 +6564,17 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
   StreamSortKeyPacked_u_0 SVar1;
   span<StreamSortKeyPacked,_1> *psVar2;
   long64 lVar3;
-  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar4;
-  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *psVar5;
-  StreamSortKeyPacked_u_0 *pSVar6;
-  StreamSortKeyPacked_u_0 *pSVar7;
+  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last;
+  span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First;
+  StreamSortKeyPacked_u_0 *pSVar4;
+  StreamSortKeyPacked_u_0 *pSVar5;
+  longlong lVar6;
+  longlong lVar7;
   longlong lVar8;
   longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  longlong lVar12;
-  span<StreamSortKeyPacked,_1> *psVar13;
-  long64 lVar14;
+  span<StreamSortKeyPacked,_1> *psVar11;
+  long64 lVar12;
   longlong local_128;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_118;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_108;
@@ -6585,8 +6598,8 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
   }
   gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
             (param_1,&local_108,param_2->index_ - param_1->index_ >> 1);
-  psVar4 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
-                     (param_2,&local_f8,1);
+  _Last = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator-
+                    (param_2,&local_f8,1);
   lVar3 = local_108.index_;
   psVar2 = local_108.span_;
   local_d8.span_ = local_108.span_;
@@ -6598,12 +6611,12 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
                        ASSERT_TYPE_SANITY,
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
-  psVar13 = local_108.span_;
-  lVar14 = local_108.index_;
-  psVar5 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
+  psVar11 = local_108.span_;
+  lVar12 = local_108.index_;
+  _First = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
            span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_68,param_1);
   _Guess_median_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-            (psVar5,&local_d8,psVar4,param_3);
+            (_First,&local_d8,_Last,param_3);
   if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
      ((lVar3 < 0 || ((psVar2->storage_)._padding_ < lVar3)))) {
                     /* WARNING: Subroutine does not return */
@@ -6611,11 +6624,11 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
                        ASSERT_TYPE_SANITY,
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
-  local_118.span_ = psVar13;
-  local_118.index_ = lVar14;
+  local_118.span_ = psVar11;
+  local_118.index_ = lVar12;
   gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator+
             (&local_118,&local_108,1);
-  psVar13 = local_108.span_;
+  psVar11 = local_108.span_;
   psVar2 = local_118.span_;
   while( true ) {
     if (param_1->span_ != local_118.span_) {
@@ -6623,7 +6636,7 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x100,
                          ASSERT_TYPE_SANITY,"( lhs.span_ == rhs.span_ )","%s");
     }
-    lVar10 = local_108.index_;
+    lVar8 = local_108.index_;
     if (local_118.index_ <= param_1->index_) break;
     if (local_118.span_ == (span<StreamSortKeyPacked,_1> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -6649,9 +6662,9 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
                          ASSERT_TYPE_SANITY,
                          "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s");
     }
-    lVar11 = local_118.index_ + -1;
+    lVar9 = local_118.index_ + -1;
     if ((local_118.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
-       ((lVar11 < 0 || (((local_118.span_)->storage_)._padding_ < lVar11)))) {
+       ((lVar9 < 0 || (((local_118.span_)->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                          ASSERT_TYPE_SANITY,
@@ -6662,13 +6675,13 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                          ASSERT_TYPE_SANITY,"( span_ )","%s");
     }
-    if ((lVar11 < 0) || (((local_118.span_)->storage_)._padding_ <= lVar11)) {
+    if ((lVar9 < 0) || (((local_118.span_)->storage_)._padding_ <= lVar9)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
     if ((((local_118.span_)->storage_).data_[local_118.index_].field0_0x0.bits & 0xfffffffffff) <
-        (((local_118.span_)->storage_).data_[lVar11].field0_0x0.bits & 0xfffffffffff)) break;
+        (((local_118.span_)->storage_).data_[lVar9].field0_0x0.bits & 0xfffffffffff)) break;
     if ((local_118.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((local_118.index_ < 0 || (((local_118.span_)->storage_)._padding_ < local_118.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -6683,9 +6696,9 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
                          ASSERT_TYPE_SANITY,
                          "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )","%s");
     }
-    lVar11 = local_118.index_ + -1;
+    lVar9 = local_118.index_ + -1;
     if ((local_118.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
-       ((lVar11 < 0 || (((local_118.span_)->storage_)._padding_ < lVar11)))) {
+       ((lVar9 < 0 || (((local_118.span_)->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                          ASSERT_TYPE_SANITY,
@@ -6696,7 +6709,7 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                          ASSERT_TYPE_SANITY,"( span_ )","%s");
     }
-    if ((lVar11 < 0) || (((local_118.span_)->storage_)._padding_ <= lVar11)) {
+    if ((lVar9 < 0) || (((local_118.span_)->storage_)._padding_ <= lVar9)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
@@ -6711,7 +6724,7 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    if ((((local_118.span_)->storage_).data_[lVar11].field0_0x0.bits & 0xfffffffffff) <
+    if ((((local_118.span_)->storage_).data_[lVar9].field0_0x0.bits & 0xfffffffffff) <
         (((local_118.span_)->storage_).data_[local_118.index_].field0_0x0.bits & 0xfffffffffff))
     break;
     if (((local_118.span_ == (span<StreamSortKeyPacked,_1> *)0x0) || (local_118.index_ < 1)) ||
@@ -6729,18 +6742,18 @@ pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::detai
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x100,
                          ASSERT_TYPE_SANITY,"( lhs.span_ == rhs.span_ )","%s");
     }
-    if (param_2->index_ <= lVar10) {
+    if (param_2->index_ <= lVar8) {
 LAB_14172859f:
-      local_108.index_ = lVar10;
+      local_108.index_ = lVar8;
       if ((local_108.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
-         ((lVar10 < 0 || (((local_108.span_)->storage_)._padding_ < lVar10)))) {
+         ((lVar8 < 0 || (((local_108.span_)->storage_)._padding_ < lVar8)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      lVar11 = lVar10;
-      lVar12 = local_118.index_;
+      lVar9 = lVar8;
+      lVar10 = local_118.index_;
       local_128 = local_118.index_;
       if ((local_118.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
          ((local_118.index_ < 0 || (((local_118.span_)->storage_)._padding_ < local_118.index_)))) {
@@ -6766,20 +6779,20 @@ LAB_14172859f:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                          ASSERT_TYPE_SANITY,"( span_ )","%s");
     }
-    if ((lVar10 < 0) || (((local_108.span_)->storage_)._padding_ <= lVar10)) {
+    if ((lVar8 < 0) || (((local_108.span_)->storage_)._padding_ <= lVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
     if ((((local_118.span_)->storage_).data_[local_118.index_].field0_0x0.bits & 0xfffffffffff) <
-        (((local_108.span_)->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff))
+        (((local_108.span_)->storage_).data_[lVar8].field0_0x0.bits & 0xfffffffffff))
     goto LAB_14172859f;
     if (local_108.span_ == (span<StreamSortKeyPacked,_1> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                          ASSERT_TYPE_SANITY,"( span_ )","%s");
     }
-    if ((lVar10 < 0) || (((local_108.span_)->storage_)._padding_ <= lVar10)) {
+    if ((lVar8 < 0) || (((local_108.span_)->storage_)._padding_ <= lVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
@@ -6794,42 +6807,42 @@ LAB_14172859f:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    if ((((local_108.span_)->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff) <
+    if ((((local_108.span_)->storage_).data_[lVar8].field0_0x0.bits & 0xfffffffffff) <
         (((local_118.span_)->storage_).data_[local_118.index_].field0_0x0.bits & 0xfffffffffff))
     goto LAB_14172859f;
-    if (((local_108.span_ == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar10 < 0)) ||
-       (((local_108.span_)->storage_)._padding_ <= lVar10)) {
+    if (((local_108.span_ == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar8 < 0)) ||
+       (((local_108.span_)->storage_)._padding_ <= lVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xbb,
                          ASSERT_TYPE_SANITY,"( span_ && index_ >= 0 && index_ < span_->length() )",
                          "%s");
     }
-    lVar10 = lVar10 + 1;
+    lVar8 = lVar8 + 1;
   } while( true );
 LAB_14172864c:
-  if (psVar13 != param_2->span_) {
+  if (psVar11 != param_2->span_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x100,
                        ASSERT_TYPE_SANITY,"( lhs.span_ == rhs.span_ )","%s");
   }
-  lVar9 = local_128;
-  if (param_2->index_ <= lVar10) {
+  lVar7 = local_128;
+  if (param_2->index_ <= lVar8) {
 LAB_141728a27:
     do {
-      lVar9 = lVar9 + -1;
+      lVar7 = lVar7 + -1;
       if (param_1->span_ != psVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x100,
                            ASSERT_TYPE_SANITY,"( lhs.span_ == rhs.span_ )","%s");
       }
-      lVar8 = param_1->index_;
-      if (local_128 <= lVar8) goto LAB_141729105;
+      lVar6 = param_1->index_;
+      if (local_128 <= lVar6) goto LAB_141729105;
       if (psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                            ASSERT_TYPE_SANITY,"( span_ )","%s");
       }
-      if ((lVar12 < 0) || ((psVar2->storage_)._padding_ <= lVar12)) {
+      if ((lVar10 < 0) || ((psVar2->storage_)._padding_ <= lVar10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                            ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
@@ -6841,8 +6854,8 @@ LAB_141728a27:
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar9 < 0)) ||
-         ((psVar2->storage_)._padding_ < lVar9)) {
+      if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar7 < 0)) ||
+         ((psVar2->storage_)._padding_ < lVar7)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
                            ASSERT_TYPE_SANITY,
@@ -6850,7 +6863,7 @@ LAB_141728a27:
         ;
       }
       if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-         ((lVar9 < 0 || ((psVar2->storage_)._padding_ < lVar9)))) {
+         ((lVar7 < 0 || ((psVar2->storage_)._padding_ < lVar7)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
@@ -6861,13 +6874,13 @@ LAB_141728a27:
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                            ASSERT_TYPE_SANITY,"( span_ )","%s");
       }
-      if ((lVar9 < 0) || ((psVar2->storage_)._padding_ <= lVar9)) {
+      if ((lVar7 < 0) || ((psVar2->storage_)._padding_ <= lVar7)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                            ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
       }
-      if (((psVar2->storage_).data_[lVar9].field0_0x0.bits & 0xfffffffffff) <=
-          ((psVar2->storage_).data_[lVar12].field0_0x0.bits & 0xfffffffffff)) {
+      if (((psVar2->storage_).data_[lVar7].field0_0x0.bits & 0xfffffffffff) <=
+          ((psVar2->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff)) {
         if ((local_128 < 0) || ((psVar2->storage_)._padding_ < local_128)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -6875,21 +6888,21 @@ LAB_141728a27:
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        if ((lVar9 < 0) || ((psVar2->storage_)._padding_ < lVar9)) {
+        if ((lVar7 < 0) || ((psVar2->storage_)._padding_ < lVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
                              ASSERT_TYPE_SANITY,
                              "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )",
                              "%s");
         }
-        if ((lVar9 < 0) || ((psVar2->storage_)._padding_ < lVar9)) {
+        if ((lVar7 < 0) || ((psVar2->storage_)._padding_ < lVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                              ASSERT_TYPE_SANITY,
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        if ((lVar9 < 0) || ((psVar2->storage_)._padding_ <= lVar9)) {
+        if ((lVar7 < 0) || ((psVar2->storage_)._padding_ <= lVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                              ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
@@ -6899,13 +6912,13 @@ LAB_141728a27:
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                              ASSERT_TYPE_SANITY,"( span_ )","%s");
         }
-        if ((lVar12 < 0) || ((psVar2->storage_)._padding_ <= lVar12)) {
+        if ((lVar10 < 0) || ((psVar2->storage_)._padding_ <= lVar10)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                              ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
         }
-        if (((psVar2->storage_).data_[lVar9].field0_0x0.bits & 0xfffffffffff) <
-            ((psVar2->storage_).data_[lVar12].field0_0x0.bits & 0xfffffffffff)) goto LAB_1417290f8;
+        if (((psVar2->storage_).data_[lVar7].field0_0x0.bits & 0xfffffffffff) <
+            ((psVar2->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff)) goto LAB_1417290f8;
         if ((local_128 < 0) || ((psVar2->storage_)._padding_ < local_128)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
@@ -6913,30 +6926,30 @@ LAB_141728a27:
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        if ((lVar9 < 0) || ((psVar2->storage_)._padding_ < lVar9)) {
+        if ((lVar7 < 0) || ((psVar2->storage_)._padding_ < lVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xdd,
                              ASSERT_TYPE_SANITY,
                              "( span_ && (index_ + n) >= 0 && (index_ + n) <= span_->length() )",
                              "%s");
         }
-        if ((lVar9 < 0) || ((psVar2->storage_)._padding_ < lVar9)) {
+        if ((lVar7 < 0) || ((psVar2->storage_)._padding_ < lVar7)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                              ASSERT_TYPE_SANITY,
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar12 < 1)) ||
-           ((psVar2->storage_)._padding_ < lVar12)) {
+        if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar10 < 1)) ||
+           ((psVar2->storage_)._padding_ < lVar10)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xc9,
                              ASSERT_TYPE_SANITY,
                              "( span_ && index_ > 0 && index_ <= span_->length() )","%s");
         }
-        lVar12 = lVar12 + -1;
-        local_118.index_ = lVar12;
-        if (lVar12 != lVar9) {
+        lVar10 = lVar10 + -1;
+        local_118.index_ = lVar10;
+        if (lVar10 != lVar7) {
           local_b8.span_ = psVar2;
           if ((local_128 < 0) || ((psVar2->storage_)._padding_ < local_128)) {
                     /* WARNING: Subroutine does not return */
@@ -6959,20 +6972,20 @@ LAB_141728a27:
           local_e8.span_ = local_118.span_;
           local_e8.index_ = local_118.index_;
           if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-             ((lVar12 < 0 || ((psVar2->storage_)._padding_ < lVar12)))) {
+             ((lVar10 < 0 || ((psVar2->storage_)._padding_ < lVar10)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                                ASSERT_TYPE_SANITY,
                                "( span == nullptr || (index_ >= 0 && index <= span_->length()) )",
                                "%s");
           }
-          pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+          pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                               (&local_68)->field0_0x0;
-          pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+          pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                               (&local_e8)->field0_0x0;
-          SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-          pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-          pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+          SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+          pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+          pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
         }
       }
       if ((local_128 < 1) || ((psVar2->storage_)._padding_ < local_128)) {
@@ -6984,12 +6997,12 @@ LAB_141728a27:
       local_128 = local_128 + -1;
     } while( true );
   }
-  if (psVar13 == (span<StreamSortKeyPacked,_1> *)0x0) {
+  if (psVar11 == (span<StreamSortKeyPacked,_1> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                        ASSERT_TYPE_SANITY,"( span_ )","%s");
   }
-  if ((lVar10 < 0) || ((psVar13->storage_)._padding_ <= lVar10)) {
+  if ((lVar8 < 0) || ((psVar11->storage_)._padding_ <= lVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                        ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
@@ -6999,34 +7012,34 @@ LAB_141728a27:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                        ASSERT_TYPE_SANITY,"( span_ )","%s");
   }
-  if ((lVar12 < 0) || ((psVar2->storage_)._padding_ <= lVar12)) {
+  if ((lVar10 < 0) || ((psVar2->storage_)._padding_ <= lVar10)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                        ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
   }
-  if (((psVar2->storage_).data_[lVar12].field0_0x0.bits & 0xfffffffffff) <=
-      ((psVar13->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff)) {
+  if (((psVar2->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff) <=
+      ((psVar11->storage_).data_[lVar8].field0_0x0.bits & 0xfffffffffff)) {
     if (psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xaf,
                          ASSERT_TYPE_SANITY,"( span_ )","%s");
     }
-    if ((lVar12 < 0) || ((psVar2->storage_)._padding_ <= lVar12)) {
+    if ((lVar10 < 0) || ((psVar2->storage_)._padding_ <= lVar10)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    if ((lVar10 < 0) || ((psVar13->storage_)._padding_ <= lVar10)) {
+    if ((lVar8 < 0) || ((psVar11->storage_)._padding_ <= lVar8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x202,
                          ASSERT_TYPE_SANITY,"( idx >= 0 && idx < storage_.size() )","%s");
     }
-    if (((psVar2->storage_).data_[lVar12].field0_0x0.bits & 0xfffffffffff) <
-        ((psVar13->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff)) goto LAB_141728a27;
-    if (lVar11 != lVar10) {
-      local_c8.span_ = psVar13;
-      local_c8.index_ = lVar10;
-      if ((lVar10 < 0) || ((psVar13->storage_)._padding_ < lVar10)) {
+    if (((psVar2->storage_).data_[lVar10].field0_0x0.bits & 0xfffffffffff) <
+        ((psVar11->storage_).data_[lVar8].field0_0x0.bits & 0xfffffffffff)) goto LAB_141728a27;
+    if (lVar9 != lVar8) {
+      local_c8.span_ = psVar11;
+      local_c8.index_ = lVar8;
+      if ((lVar8 < 0) || ((psVar11->storage_)._padding_ < lVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
@@ -7034,37 +7047,37 @@ LAB_141728a27:
       }
       local_e8.span_ = local_108.span_;
       local_e8.index_ = local_108.index_;
-      if ((psVar13 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-         ((lVar11 < 0 || ((psVar13->storage_)._padding_ < lVar11)))) {
+      if ((psVar11 != (span<StreamSortKeyPacked,_1> *)0x0) &&
+         ((lVar9 < 0 || ((psVar11->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+      pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                           (&local_c8)->field0_0x0;
-      pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+      pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                           (&local_e8)->field0_0x0;
-      SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-      pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-      pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+      SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+      pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+      pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
     }
-    if (((psVar13 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar11 < 0)) ||
-       ((psVar13->storage_)._padding_ <= lVar11)) {
+    if (((psVar11 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar9 < 0)) ||
+       ((psVar11->storage_)._padding_ <= lVar9)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xbb,
                          ASSERT_TYPE_SANITY,"( span_ && index_ >= 0 && index_ < span_->length() )",
                          "%s");
     }
-    lVar11 = lVar11 + 1;
-    local_108.index_ = lVar11;
+    lVar9 = lVar9 + 1;
+    local_108.index_ = lVar9;
   }
   goto LAB_1417289c2;
 LAB_1417290f8:
-  lVar8 = param_1->index_;
+  lVar6 = param_1->index_;
 LAB_141729105:
-  if ((psVar2 == param_1->span_) && (local_128 == lVar8)) {
-    if ((psVar13 == param_2->span_) && (lVar10 == param_2->index_)) {
+  if ((psVar2 == param_1->span_) && (local_128 == lVar6)) {
+    if ((psVar11 == param_2->span_) && (lVar8 == param_2->index_)) {
       gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
       span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&__return_storage_ptr__->first,&local_118);
       gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
@@ -7072,12 +7085,12 @@ LAB_141729105:
       ;
       return __return_storage_ptr__;
     }
-    if (local_128 == lVar8) {
-      if (lVar11 != lVar10) {
+    if (local_128 == lVar6) {
+      if (lVar9 != lVar8) {
         local_e8.span_ = local_108.span_;
         local_e8.index_ = local_108.index_;
-        if ((psVar13 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-           ((lVar11 < 0 || ((psVar13->storage_)._padding_ < lVar11)))) {
+        if ((psVar11 != (span<StreamSortKeyPacked,_1> *)0x0) &&
+           ((lVar9 < 0 || ((psVar11->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                              ASSERT_TYPE_SANITY,
@@ -7087,34 +7100,34 @@ LAB_141729105:
         local_f8.span_ = local_118.span_;
         local_f8.index_ = local_118.index_;
         if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-           ((lVar12 < 0 || ((psVar2->storage_)._padding_ < lVar12)))) {
+           ((lVar10 < 0 || ((psVar2->storage_)._padding_ < lVar10)))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                              ASSERT_TYPE_SANITY,
                              "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s"
                             );
         }
-        pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+        pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                             (&local_e8)->field0_0x0;
-        pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+        pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                             (&local_f8)->field0_0x0;
-        SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-        pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-        pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+        SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+        pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+        pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
       }
-      if (((psVar13 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar11 < 0)) ||
-         ((psVar13->storage_)._padding_ <= lVar11)) {
+      if (((psVar11 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar9 < 0)) ||
+         ((psVar11->storage_)._padding_ <= lVar9)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xbb,
                            ASSERT_TYPE_SANITY,"( span_ && index_ >= 0 && index_ < span_->length() )"
                            ,"%s");
       }
-      lVar11 = lVar11 + 1;
-      local_a8.span_ = psVar13;
-      local_108.index_ = lVar11;
-      local_a8.index_ = lVar10;
-      if ((psVar13 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-         ((lVar10 < 0 || ((psVar13->storage_)._padding_ < lVar10)))) {
+      lVar9 = lVar9 + 1;
+      local_a8.span_ = psVar11;
+      local_108.index_ = lVar9;
+      local_a8.index_ = lVar8;
+      if ((psVar11 != (span<StreamSortKeyPacked,_1> *)0x0) &&
+         ((lVar8 < 0 || ((psVar11->storage_)._padding_ < lVar8)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
@@ -7123,40 +7136,40 @@ LAB_141729105:
       local_f8.span_ = local_118.span_;
       local_f8.index_ = local_118.index_;
       if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-         ((lVar12 < 0 || ((psVar2->storage_)._padding_ < lVar12)))) {
+         ((lVar10 < 0 || ((psVar2->storage_)._padding_ < lVar10)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+      pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                           (&local_a8)->field0_0x0;
-      pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
+      pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*
                           (&local_f8)->field0_0x0;
-      SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-      pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-      pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
-      if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar12 < 0)) ||
-         ((psVar2->storage_)._padding_ <= lVar12)) {
+      SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+      pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+      pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+      if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar10 < 0)) ||
+         ((psVar2->storage_)._padding_ <= lVar10)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xbb,
                            ASSERT_TYPE_SANITY,"( span_ && index_ >= 0 && index_ < span_->length() )"
                            ,"%s");
       }
-      local_118.index_ = lVar12 + 1;
-      if (((psVar13 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar10 < 0)) ||
-         ((psVar13->storage_)._padding_ <= lVar10)) {
+      local_118.index_ = lVar10 + 1;
+      if (((psVar11 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar8 < 0)) ||
+         ((psVar11->storage_)._padding_ <= lVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xbb,
                            ASSERT_TYPE_SANITY,"( span_ && index_ >= 0 && index_ < span_->length() )"
                            ,"%s");
       }
-      lVar10 = lVar10 + 1;
-      lVar12 = local_118.index_;
+      lVar8 = lVar8 + 1;
+      lVar10 = local_118.index_;
       goto LAB_14172864c;
     }
   }
-  if ((psVar13 != param_2->span_) || (lVar10 != param_2->index_)) {
+  if ((psVar11 != param_2->span_) || (lVar8 != param_2->index_)) {
     if ((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) ||
        ((local_128 < 1 || ((psVar2->storage_)._padding_ < local_128)))) {
                     /* WARNING: Subroutine does not return */
@@ -7174,26 +7187,26 @@ LAB_141729105:
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    local_d8.span_ = psVar13;
-    local_d8.index_ = lVar10;
-    if ((psVar13 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-       ((lVar10 < 0 || ((psVar13->storage_)._padding_ < lVar10)))) {
+    local_d8.span_ = psVar11;
+    local_d8.index_ = lVar8;
+    if ((psVar11 != (span<StreamSortKeyPacked,_1> *)0x0) &&
+       ((lVar8 < 0 || ((psVar11->storage_)._padding_ < lVar8)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_78)
+    pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_78)
               ->field0_0x0;
-    pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_d8)
+    pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_d8)
               ->field0_0x0;
-    SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-    pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-    pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
-    if (psVar13 != (span<StreamSortKeyPacked,_1> *)0x0) {
+    SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+    pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+    pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+    if (psVar11 != (span<StreamSortKeyPacked,_1> *)0x0) {
 LAB_1417289c2:
-      if ((-1 < lVar10) && (lVar10 < (psVar13->storage_)._padding_)) {
-        lVar10 = lVar10 + 1;
+      if ((-1 < lVar8) && (lVar8 < (psVar11->storage_)._padding_)) {
+        lVar8 = lVar8 + 1;
         goto LAB_14172864c;
       }
     }
@@ -7202,15 +7215,15 @@ LAB_1417289c2:
                        ASSERT_TYPE_SANITY,"( span_ && index_ >= 0 && index_ < span_->length() )",
                        "%s");
   }
-  if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar12 < 1)) ||
-     ((psVar2->storage_)._padding_ < lVar12)) {
+  if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar10 < 1)) ||
+     ((psVar2->storage_)._padding_ < lVar10)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xc9,
                        ASSERT_TYPE_SANITY,"( span_ && index_ > 0 && index_ <= span_->length() )",
                        "%s");
   }
-  lVar12 = lVar12 + -1;
-  local_118.index_ = lVar12;
+  lVar10 = lVar10 + -1;
+  local_118.index_ = lVar10;
   if (((psVar2 == (span<StreamSortKeyPacked,_1> *)0x0) || (local_128 < 1)) ||
      ((psVar2->storage_)._padding_ < local_128)) {
                     /* WARNING: Subroutine does not return */
@@ -7219,11 +7232,11 @@ LAB_1417289c2:
                        "%s");
   }
   local_128 = local_128 + -1;
-  if (local_128 != lVar12) {
+  if (local_128 != lVar10) {
     local_f8.span_ = local_118.span_;
-    local_f8.index_ = lVar12;
+    local_f8.index_ = lVar10;
     if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-       ((lVar12 < 0 || ((psVar2->storage_)._padding_ < lVar12)))) {
+       ((lVar10 < 0 || ((psVar2->storage_)._padding_ < lVar10)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                          ASSERT_TYPE_SANITY,
@@ -7238,27 +7251,27 @@ LAB_1417289c2:
                          ASSERT_TYPE_SANITY,
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
-    pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_f8)
+    pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_f8)
               ->field0_0x0;
-    pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_98)
+    pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_98)
               ->field0_0x0;
-    SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-    pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-    pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+    SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+    pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+    pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
   }
-  if (((psVar13 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar11 < 1)) ||
-     ((psVar13->storage_)._padding_ < lVar11)) {
+  if (((psVar11 == (span<StreamSortKeyPacked,_1> *)0x0) || (lVar9 < 1)) ||
+     ((psVar11->storage_)._padding_ < lVar9)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xc9,
                        ASSERT_TYPE_SANITY,"( span_ && index_ > 0 && index_ <= span_->length() )",
                        "%s");
   }
-  lVar11 = lVar11 + -1;
-  local_88.span_ = psVar13;
-  local_108.index_ = lVar11;
-  local_88.index_ = lVar11;
-  if ((psVar13 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-     ((lVar11 < 0 || ((psVar13->storage_)._padding_ < lVar11)))) {
+  lVar9 = lVar9 + -1;
+  local_88.span_ = psVar11;
+  local_108.index_ = lVar9;
+  local_88.index_ = lVar9;
+  if ((psVar11 != (span<StreamSortKeyPacked,_1> *)0x0) &&
+     ((lVar9 < 0 || ((psVar11->storage_)._padding_ < lVar9)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                        ASSERT_TYPE_SANITY,
@@ -7267,19 +7280,19 @@ LAB_1417289c2:
   local_f8.span_ = local_118.span_;
   local_f8.index_ = local_118.index_;
   if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
-     ((lVar12 < 0 || ((psVar2->storage_)._padding_ < lVar12)))) {
+     ((lVar10 < 0 || ((psVar2->storage_)._padding_ < lVar10)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xa2,
                        ASSERT_TYPE_SANITY,
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
-  pSVar6 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_88)->
+  pSVar4 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_88)->
             field0_0x0;
-  pSVar7 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_f8)->
+  pSVar5 = &gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::operator*(&local_f8)->
             field0_0x0;
-  SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar7;
-  pSVar7->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar6;
-  pSVar6->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
+  SVar1._s_0 = *(StreamSortKeyPacked_u_0_s_0 *)pSVar5;
+  pSVar5->_s_0 = (StreamSortKeyPacked_u_0_s_0)*pSVar4;
+  pSVar4->_s_0 = (StreamSortKeyPacked_u_0_s_0)SVar1;
   goto LAB_14172864c;
 }
 
@@ -7289,9 +7302,9 @@ LAB_1417289c2:
 void __cdecl
 std::
 _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,long64 param_3,
-          SortKeyPartialPredicate param_4)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,long64 _Ideal,
+          SortKeyPartialPredicate _Pred)
 
 {
   longlong lVar1;
@@ -7310,45 +7323,45 @@ _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
   
   local_48 = 0xfffffffffffffffe;
   while( true ) {
-    if (param_2->span_ != param_1->span_) {
+    if (_Last->span_ != _First->span_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xec,
                          ASSERT_TYPE_SANITY,"( span_ == rhs.span_ )","%s");
     }
-    lVar1 = param_2->index_;
-    lVar4 = lVar1 - param_1->index_;
+    lVar1 = _Last->index_;
+    lVar4 = lVar1 - _First->index_;
     if (lVar4 < 0x21) {
       if (1 < lVar4) {
         psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-                 span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_b8,param_2);
+                 span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_b8,_Last);
         psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-                 span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_c8,param_1);
+                 span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_c8,_First);
         _Insertion_sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                  (&local_a8,psVar3,psVar2,param_4);
+                  (&local_a8,psVar3,psVar2,_Pred);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_b8,param_2);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_b8,_Last);
       psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_c8,param_1);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_c8,_First);
       _Make_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                (psVar3,psVar2,param_4);
+                (psVar3,psVar2,_Pred);
       psVar2 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_b8,param_2);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_b8,_Last);
       psVar3 = gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,-1>,0>::
-               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_c8,param_1);
+               span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>(&local_c8,_First);
       _Sort_heap_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                (psVar3,psVar2,param_4);
+                (psVar3,psVar2,_Pred);
       return;
     }
-    local_78.span_ = param_2->span_;
+    local_78.span_ = _Last->span_;
     local_78.index_ = lVar1;
     if ((local_78.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((lVar1 < 0 || (((local_78.span_)->storage_)._padding_ < lVar1)))) break;
-    local_68.index_ = param_1->index_;
-    local_68.span_ = param_1->span_;
+    local_68.index_ = _First->index_;
+    local_68.span_ = _First->span_;
     if ((local_68.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
        ((local_68.index_ < 0 || (((local_68.span_)->storage_)._padding_ < local_68.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -7357,20 +7370,20 @@ _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
                          "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
     }
     _Partition_by_median_guess_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (&local_98,&local_68,&local_78,param_4);
-    param_3 = (param_3 >> 2) + (param_3 >> 1);
-    if (local_98.first.span_ != param_1->span_) {
+              (&local_98,&local_68,&local_78,_Pred);
+    _Ideal = (_Ideal >> 2) + (_Ideal >> 1);
+    if (local_98.first.span_ != _First->span_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xec,
                          ASSERT_TYPE_SANITY,"( span_ == rhs.span_ )","%s");
     }
-    if (param_2->span_ != local_98.second.span_) {
+    if (_Last->span_ != local_98.second.span_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0xec,
                          ASSERT_TYPE_SANITY,"( span_ == rhs.span_ )","%s");
     }
-    lVar1 = param_2->index_;
-    if (local_98.first.index_ - param_1->index_ < lVar1 - local_98.second.index_) {
+    lVar1 = _Last->index_;
+    if (local_98.first.index_ - _First->index_ < lVar1 - local_98.second.index_) {
       local_58.span_ = local_98.first.span_;
       local_58.index_ = local_98.first.index_;
       if ((local_98.first.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
@@ -7381,8 +7394,8 @@ _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
                            ASSERT_TYPE_SANITY,
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
-      local_a8.index_ = param_1->index_;
-      local_a8.span_ = param_1->span_;
+      local_a8.index_ = _First->index_;
+      local_a8.span_ = _First->span_;
       if ((local_a8.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
          ((local_a8.index_ < 0 || (((local_a8.span_)->storage_)._padding_ < local_a8.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -7391,12 +7404,12 @@ _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
       _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                (&local_a8,&local_58,param_3,param_4);
-      param_1->span_ = local_98.second.span_;
-      param_1->index_ = local_98.second.index_;
+                (&local_a8,&local_58,_Ideal,_Pred);
+      _First->span_ = local_98.second.span_;
+      _First->index_ = local_98.second.index_;
     }
     else {
-      local_c8.span_ = param_2->span_;
+      local_c8.span_ = _Last->span_;
       local_c8.index_ = lVar1;
       if ((local_c8.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
          ((lVar1 < 0 || (((local_c8.span_)->storage_)._padding_ < lVar1)))) {
@@ -7416,9 +7429,9 @@ _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
                            "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
       }
       _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                (&local_b8,&local_c8,param_3,param_4);
-      param_2->span_ = local_98.first.span_;
-      param_2->index_ = local_98.first.index_;
+                (&local_b8,&local_c8,_Ideal,_Pred);
+      _Last->span_ = local_98.first.span_;
+      _Last->index_ = local_98.first.index_;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -7431,16 +7444,15 @@ _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>
 
 void __cdecl
 std::sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,
-          SortKeyPartialPredicate param_3)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,SortKeyPartialPredicate _Pred)
 
 {
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_50;
   span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> local_40;
   
-  local_40.index_ = param_1->index_;
-  local_40.span_ = param_1->span_;
+  local_40.index_ = _First->index_;
+  local_40.span_ = _First->span_;
   if ((local_40.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
      ((local_40.index_ < 0 || (((local_40.span_)->storage_)._padding_ < local_40.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -7448,8 +7460,8 @@ std::sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortK
                        ASSERT_TYPE_SANITY,
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
-  local_50.index_ = param_2->index_;
-  local_50.span_ = param_2->span_;
+  local_50.index_ = _Last->index_;
+  local_50.span_ = _Last->span_;
   if ((local_50.span_ != (span<StreamSortKeyPacked,_1> *)0x0) &&
      ((local_50.index_ < 0 || (((local_50.span_)->storage_)._padding_ < local_50.index_)))) {
                     /* WARNING: Subroutine does not return */
@@ -7477,7 +7489,7 @@ std::sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortK
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
   _Sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-            (&local_40,&local_50,local_50.index_ - local_40.index_,param_3);
+            (&local_40,&local_50,local_50.index_ - local_40.index_,_Pred);
   return;
 }
 
@@ -7487,10 +7499,9 @@ std::sort<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortK
 void __cdecl
 std::
 nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_1,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_2,
-          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *param_3,
-          SortKeyPartialPredicate param_4)
+          (span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_First,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Nth,
+          span_iterator<gsl::span<StreamSortKeyPacked,_1>,0> *_Last,SortKeyPartialPredicate _Pred)
 
 {
   longlong lVar1;
@@ -7508,8 +7519,8 @@ nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,Sor
   pair<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>_>
   local_68 [2];
   
-  lVar5 = param_1->index_;
-  psVar6 = param_1->span_;
+  lVar5 = _First->index_;
+  psVar6 = _First->span_;
   local_88.span_ = psVar6;
   local_88.index_ = lVar5;
   if ((psVar6 != (span<StreamSortKeyPacked,_1> *)0x0) &&
@@ -7519,8 +7530,8 @@ nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,Sor
                        ASSERT_TYPE_SANITY,
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
-  lVar1 = param_2->index_;
-  psVar2 = param_2->span_;
+  lVar1 = _Nth->index_;
+  psVar2 = _Nth->span_;
   if ((psVar2 != (span<StreamSortKeyPacked,_1> *)0x0) &&
      ((lVar1 < 0 || ((psVar2->storage_)._padding_ < lVar1)))) {
                     /* WARNING: Subroutine does not return */
@@ -7528,8 +7539,8 @@ nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,Sor
                        ASSERT_TYPE_SANITY,
                        "( span == nullptr || (index_ >= 0 && index <= span_->length()) )","%s");
   }
-  lVar4 = param_3->index_;
-  psVar3 = param_3->span_;
+  lVar4 = _Last->index_;
+  psVar3 = _Last->span_;
   local_78.span_ = psVar3;
   local_78.index_ = lVar4;
   if ((psVar3 != (span<StreamSortKeyPacked,_1> *)0x0) &&
@@ -7572,7 +7583,7 @@ nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,Sor
       local_88.span_ = psVar9;
       local_88.index_ = lVar10;
       _Partition_by_median_guess_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-                (local_68,&local_88,&local_78,param_4);
+                (local_68,&local_88,&local_78,_Pred);
       if (psVar2 != local_68[0].second.span_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\gsl\\span",0x100,
@@ -7622,7 +7633,7 @@ nth_element<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,Sor
     local_88.span_ = psVar9;
     local_88.index_ = lVar10;
     _Insertion_sort_unchecked<gsl::details::span_iterator<gsl::span<StreamSortKeyPacked,_1>,0>,SortKeyPartialPredicate>
-              (&local_68[0].first,&local_88,&local_78,param_4);
+              (&local_68[0].first,&local_88,&local_78,_Pred);
   }
   return;
 }

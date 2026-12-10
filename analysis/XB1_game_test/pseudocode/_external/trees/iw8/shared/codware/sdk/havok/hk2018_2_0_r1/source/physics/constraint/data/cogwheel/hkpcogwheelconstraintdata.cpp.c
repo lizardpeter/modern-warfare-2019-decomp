@@ -40,9 +40,9 @@ hkpCogWheelConstraintData::hkpCogWheelConstraintData(hkpCogWheelConstraintData *
 
 void __thiscall
 hkpCogWheelConstraintData::setInWorldSpace
-          (hkpCogWheelConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkVector4f *param_3,hkVector4f *param_4,float param_5,hkVector4f *param_6,
-          hkVector4f *param_7,float param_8)
+          (hkpCogWheelConstraintData *this,hkTransformf *bodyATransform,hkTransformf *bodyBTransform
+          ,hkVector4f *rotationPivotA,hkVector4f *rotationAxisA,float radiusA,
+          hkVector4f *rotationPivotB,hkVector4f *rotationAxisB,float radiusB)
 
 {
   undefined1 auVar1 [16];
@@ -71,14 +71,14 @@ hkpCogWheelConstraintData::setInWorldSpace
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(rotationAxisA->m_quad).m128_f32;
   auVar23._0_12_ = ZEXT812(0);
   auVar23._12_4_ = 0;
   auVar7 = vpslldq_avx(auVar1,4);
   auVar22 = vpsrldq_avx(auVar7,4);
   auVar10 = vshufps_avx(auVar22,auVar22,0xce);
   auVar8 = vdpps_avx(auVar10,auVar10,0xff);
-  auVar7 = *(undefined1 (*) [16])(param_7->m_quad).m128_f32;
+  auVar7 = *(undefined1 (*) [16])(rotationAxisB->m_quad).m128_f32;
   auVar2 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   uVar3 = auVar2._0_4_;
   auVar18._0_4_ = auVar10._0_4_ ^ uVar3;
@@ -111,7 +111,7 @@ hkpCogWheelConstraintData::setInWorldSpace
   auVar12._4_4_ = auVar8._4_4_ ^ uVar4;
   auVar12._8_4_ = auVar8._8_4_ ^ uVar5;
   auVar12._12_4_ = auVar8._12_4_ ^ uVar6;
-  auVar8 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x20;
+  auVar8 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20;
   auVar22 = vblendvps_avx(auVar12,auVar19,auVar10);
   auVar12 = vdpps_avx(auVar2,auVar2,0x7f);
   auVar10 = vrsqrtps_avx(auVar12);
@@ -146,8 +146,8 @@ hkpCogWheelConstraintData::setInWorldSpace
   auVar10._8_4_ = fVar16 * auVar2._8_4_ * fVar16;
   auVar10._12_4_ = fVar17 * auVar2._12_4_ * fVar17;
   auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar10);
-  auVar2 = *(undefined1 (*) [16])&param_1->m_rotation;
-  auVar10 = *(undefined1 (*) [16])&(param_1->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&bodyATransform->m_rotation;
+  auVar10 = *(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10;
   auVar25._0_4_ =
        (float)(~auVar12._0_4_ & (uint)(auVar9._0_4_ * fVar11 * (float)0x3f000000)) * auVar22._0_4_;
   auVar25._4_4_ =
@@ -196,9 +196,9 @@ hkpCogWheelConstraintData::setInWorldSpace
   auVar2 = vdpps_avx(auVar2,auVar18,0x71);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
        auVar1 | auVar2 | auVar8;
-  auVar1 = *(undefined1 (*) [16])&param_2->m_rotation;
-  auVar8 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x10;
-  auVar2 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x20;
+  auVar1 = *(undefined1 (*) [16])&bodyBTransform->m_rotation;
+  auVar8 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10;
+  auVar2 = *(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20;
   auVar10 = vdpps_avx(auVar8,auVar7,0x72);
   auVar22 = vdpps_avx(auVar8,auVar25,0x72);
   auVar12 = vdpps_avx(auVar1,auVar7,0x71);
@@ -214,20 +214,20 @@ hkpCogWheelConstraintData::setInWorldSpace
   auVar1 = vdpps_avx(auVar1,auVar14,0x71);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
        auVar7 | auVar1 | auVar8;
-  auVar8 = vsubps_avx((undefined1  [16])param_3->m_quad,
-                      (undefined1  [16])(param_1->m_translation).m_quad);
-  auVar1 = vdpps_avx(*(undefined1 (*) [16])&param_1->m_rotation,auVar8,0x71);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,auVar8,0x72);
-  auVar8 = vdpps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,auVar8,0x74);
+  auVar8 = vsubps_avx((undefined1  [16])rotationPivotA->m_quad,
+                      (undefined1  [16])(bodyATransform->m_translation).m_quad);
+  auVar1 = vdpps_avx(*(undefined1 (*) [16])&bodyATransform->m_rotation,auVar8,0x71);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x10,auVar8,0x72);
+  auVar8 = vdpps_avx(*(undefined1 (*) [16])&(bodyATransform->m_rotation).field_0x20,auVar8,0x74);
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad =
        (__m128)(auVar7 | auVar1 | auVar8);
-  auVar8 = vsubps_avx((undefined1  [16])param_6->m_quad,
-                      (undefined1  [16])(param_2->m_translation).m_quad);
-  auVar1 = vdpps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar8,0x71);
-  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x10,auVar8,0x72);
-  auVar8 = vdpps_avx(*(undefined1 (*) [16])&(param_2->m_rotation).field_0x20,auVar8,0x74);
-  (this->m_atoms).m_cogWheels.m_cogWheelRadiusB = param_8;
-  (this->m_atoms).m_cogWheels.m_cogWheelRadiusA = param_5;
+  auVar8 = vsubps_avx((undefined1  [16])rotationPivotB->m_quad,
+                      (undefined1  [16])(bodyBTransform->m_translation).m_quad);
+  auVar1 = vdpps_avx(*(undefined1 (*) [16])&bodyBTransform->m_rotation,auVar8,0x71);
+  auVar7 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x10,auVar8,0x72);
+  auVar8 = vdpps_avx(*(undefined1 (*) [16])&(bodyBTransform->m_rotation).field_0x20,auVar8,0x74);
+  (this->m_atoms).m_cogWheels.m_cogWheelRadiusB = radiusB;
+  (this->m_atoms).m_cogWheels.m_cogWheelRadiusA = radiusA;
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad =
        (__m128)(auVar7 | auVar1 | auVar8);
   return;
@@ -241,8 +241,9 @@ hkpCogWheelConstraintData::setInWorldSpace
 
 void __thiscall
 hkpCogWheelConstraintData::setInBodySpace
-          (hkpCogWheelConstraintData *this,hkVector4f *param_1,hkVector4f *param_2,float param_3,
-          hkVector4f *param_4,hkVector4f *param_5,float param_6)
+          (hkpCogWheelConstraintData *this,hkVector4f *rotationPivotAInA,
+          hkVector4f *rotationAxisAInA,float radiusA,hkVector4f *rotationPivotBInB,
+          hkVector4f *rotationAxisBInB,float radiusB)
 
 {
   uint uVar1;
@@ -268,13 +269,15 @@ hkpCogWheelConstraintData::setInBodySpace
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   
-  uVar5 = (param_2->m_quad).m128_u64[1];
-  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation = (param_2->m_quad).m128_u64[0];
+  uVar5 = (rotationAxisAInA->m_quad).m128_u64[1];
+  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation =
+       (rotationAxisAInA->m_quad).m128_u64[0];
   *(ulong64 *)&(this->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar5;
   auVar22._0_12_ = ZEXT812(0);
   auVar22._12_4_ = 0;
-  uVar5 = (param_5->m_quad).m128_u64[1];
-  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation = (param_5->m_quad).m128_u64[0];
+  uVar5 = (rotationAxisBInB->m_quad).m128_u64[1];
+  *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation =
+       (rotationAxisBInB->m_quad).m128_u64[0];
   *(ulong64 *)&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar5;
   auVar10 = *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformA.m_rotation;
   auVar7 = vpslldq_avx(auVar10,4);
@@ -391,16 +394,16 @@ hkpCogWheelConstraintData::setInBodySpace
   auVar10 = vsubps_avx(auVar11,auVar15);
   auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
   *(undefined1 (*) [16])&(this->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 = auVar10;
-  uVar5 = (param_1->m_quad).m128_u64[1];
+  uVar5 = (rotationPivotAInA->m_quad).m128_u64[1];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-       (param_1->m_quad).m128_u64[0];
+       (rotationPivotAInA->m_quad).m128_u64[0];
   (this->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar5;
-  uVar5 = (param_4->m_quad).m128_u64[0];
-  uVar6 = (param_4->m_quad).m128_u64[1];
-  (this->m_atoms).m_cogWheels.m_cogWheelRadiusA = param_3;
+  uVar5 = (rotationPivotBInB->m_quad).m128_u64[0];
+  uVar6 = (rotationPivotBInB->m_quad).m128_u64[1];
+  (this->m_atoms).m_cogWheels.m_cogWheelRadiusA = radiusA;
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] = uVar5;
   (this->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar6;
-  (this->m_atoms).m_cogWheels.m_cogWheelRadiusB = param_6;
+  (this->m_atoms).m_cogWheels.m_cogWheelRadiusB = radiusB;
   return;
 }
 
@@ -442,10 +445,10 @@ int __thiscall hkpCogWheelConstraintData::getType(hkpCogWheelConstraintData *thi
 
 void __thiscall
 hkpCogWheelConstraintData::getConstraintInfo
-          (hkpCogWheelConstraintData *this,ConstraintInfo *param_1)
+          (hkpCogWheelConstraintData *this,ConstraintInfo *infoOut)
 
 {
-  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,param_1);
+  hkpConstraintData::getConstraintInfoUtil((hkpConstraintAtom *)&this->m_atoms,0xa0,infoOut);
   return;
 }
 
@@ -454,11 +457,11 @@ hkpCogWheelConstraintData::getConstraintInfo
 
 void __thiscall
 hkpCogWheelConstraintData::getRuntimeInfo
-          (hkpCogWheelConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpCogWheelConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
-  param_2->m_numSolverResults = 1;
-  param_2->m_sizeOfExternalRuntime = 0x20;
+  infoOut->m_numSolverResults = 1;
+  infoOut->m_sizeOfExternalRuntime = 0x20;
   return;
 }
 
@@ -467,15 +470,15 @@ hkpCogWheelConstraintData::getRuntimeInfo
 
 void __thiscall
 hkpCogWheelConstraintData::getAppliedLinearImpulse
-          (hkpCogWheelConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpCogWheelConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB
+          ,hkpConstraintRuntime *runtime,hkVector4f *impulseOut)
 
 {
   __m128 _Var1;
   
   _Var1._0_12_ = ZEXT812(0);
   _Var1.m128_f32[3] = 0.0;
-  param_4->m_quad = _Var1;
+  impulseOut->m_quad = _Var1;
   return;
 }
 
@@ -484,7 +487,8 @@ hkpCogWheelConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpCogWheelConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpCogWheelConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpCogWheelConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut
+          )
 
 {
   undefined1 auVar1 [16];
@@ -493,13 +497,13 @@ hkpCogWheelConstraintData::getAppliedImpulsesInSolverSpace
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  param_2->m_homolitic = (Impulse)ZEXT1632(auVar1);
-  param_2->m_friction = (Impulse)ZEXT1632(auVar1);
-  param_2->m_motor = (Impulse)ZEXT1632(auVar1);
-  param_2->m_limit = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_homolitic = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_friction = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_motor = (Impulse)ZEXT1632(auVar1);
+  impulseOut->m_limit = (Impulse)ZEXT1632(auVar1);
   hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-            ((hkpConstraintAtom *)&(this->m_atoms).m_cogWheels,(hkpSolverResults *)param_1,param_2,
-             local_res10,local_res8);
+            ((hkpConstraintAtom *)&(this->m_atoms).m_cogWheels,(hkpSolverResults *)runtime,
+             impulseOut,local_res10,local_res8);
   return;
 }
 

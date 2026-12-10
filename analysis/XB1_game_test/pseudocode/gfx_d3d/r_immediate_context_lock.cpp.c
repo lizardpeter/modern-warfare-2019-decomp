@@ -83,12 +83,12 @@ void __cdecl R_UnlockGfxImmediateContext(void)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_LockIfGfxImmediateContext(GfxDevice *param_1)
+void __cdecl R_LockIfGfxImmediateContext(GfxDevice *device)
 
 {
   threadId_t tVar1;
   
-  if (param_1 == g_dx.immediateContext) {
+  if (device == g_dx.immediateContext) {
     Sys_EnterCriticalSection(CRITSECT_GFX_IMMEDIATE_CONTEXT);
     if (s_gfxImmediateContextLockCount < 0) {
                     /* WARNING: Subroutine does not return */
@@ -129,12 +129,12 @@ void __cdecl R_LockIfGfxImmediateContext(GfxDevice *param_1)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_UnlockIfGfxImmediateContext(GfxDevice *param_1)
+void __cdecl R_UnlockIfGfxImmediateContext(GfxDevice *device)
 
 {
   threadId_t tVar1;
   
-  if (param_1 != g_dx.immediateContext) {
+  if (device != g_dx.immediateContext) {
     return;
   }
   if (s_gfxImmediateContextLockCount < 1) {
@@ -181,12 +181,12 @@ bool __cdecl R_IsLockedGfxImmediateContext(void)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl R_IsLockedIfGfxImmediateContext(GfxDevice *param_1)
+bool __cdecl R_IsLockedIfGfxImmediateContext(GfxDevice *device)
 
 {
   bool bVar1;
   
-  if (param_1 == g_dx.immediateContext) {
+  if (device == g_dx.immediateContext) {
     bVar1 = Sys_InCriticalSection(CRITSECT_GFX_IMMEDIATE_CONTEXT);
     return bVar1;
   }

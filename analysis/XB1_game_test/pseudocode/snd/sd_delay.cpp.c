@@ -2,24 +2,24 @@
 
 // 1426F3790  SND_FiveTapDelayInit  (snd/sd_delay.cpp:17)
 
-void __cdecl SND_FiveTapDelayInit(snd_quad_five_tap_delay_state *param_1)
+void __cdecl SND_FiveTapDelayInit(snd_quad_five_tap_delay_state *state)
 
 {
-  memset(param_1,0,0x100130);
+  memset(state,0,0x100130);
   return;
 }
 
 
 // 1426F2FF0  SND_DelayParamsDefault  (snd/sd_delay.cpp:23)
 
-void __cdecl SND_DelayParamsDefault(snd_quad_five_tap_delay_params *param_1)
+void __cdecl SND_DelayParamsDefault(snd_quad_five_tap_delay_params *params)
 
 {
   uint uVar1;
   float *pfVar2;
   
   uVar1 = 0;
-  pfVar2 = &param_1->params[1].level;
+  pfVar2 = &params->params[1].level;
   do {
     uVar1 = uVar1 + 5;
     *(undefined1 *)(pfVar2 + -7) = 0;
@@ -47,7 +47,7 @@ void __cdecl SND_DelayParamsDefault(snd_quad_five_tap_delay_params *param_1)
 
 void __cdecl
 SND_FiveTapDelaySetParams
-          (snd_quad_five_tap_delay_state *param_1,snd_quad_five_tap_delay_params *param_2)
+          (snd_quad_five_tap_delay_state *state,snd_quad_five_tap_delay_params *params)
 
 {
   bool bVar1;
@@ -63,8 +63,8 @@ SND_FiveTapDelaySetParams
   float fVar11;
   float fVar12;
   
-  pfVar5 = &param_2->params[0].lpfCutoff;
-  piVar6 = &param_1->state[0].tapPos;
+  pfVar5 = &params->params[0].lpfCutoff;
+  piVar6 = &state->state[0].tapPos;
   auVar9 = ZEXT464(0x3f800000);
   auVar10 = ZEXT464(0x46bb8000);
   fVar11 = -0.0001308997;
@@ -89,19 +89,19 @@ SND_FiveTapDelaySetParams
       fVar7 = expf(auVar2._0_4_ * fVar11);
       piVar6[3] = (int)fVar7;
       piVar6[2] = (int)(auVar9._0_4_ - fVar7);
-      param_1->state[(int)uVar4].lpfD[0] = 0.0;
-      param_1->state[(int)uVar4].lpfD[1] = 0.0;
-      param_1->state[(int)uVar4].lpfD[2] = 0.0;
-      param_1->state[(int)uVar4].lpfD[3] = 0.0;
+      state->state[(int)uVar4].lpfD[0] = 0.0;
+      state->state[(int)uVar4].lpfD[1] = 0.0;
+      state->state[(int)uVar4].lpfD[2] = 0.0;
+      state->state[(int)uVar4].lpfD[3] = 0.0;
       auVar2 = vmaxss_avx(ZEXT416((uint)pfVar5[1]),auVar8._0_16_);
       auVar2 = vminss_avx(auVar2,auVar10._0_16_);
       fVar7 = expf(auVar2._0_4_ * fVar11);
       piVar6[9] = (int)fVar7;
       piVar6[8] = (int)(auVar9._0_4_ - fVar7);
-      param_1->state[(int)uVar4].hpfD[0] = 0.0;
-      param_1->state[(int)uVar4].hpfD[1] = 0.0;
-      param_1->state[(int)uVar4].hpfD[2] = 0.0;
-      param_1->state[(int)uVar4].hpfD[3] = 0.0;
+      state->state[(int)uVar4].hpfD[0] = 0.0;
+      state->state[(int)uVar4].hpfD[1] = 0.0;
+      state->state[(int)uVar4].hpfD[2] = 0.0;
+      state->state[(int)uVar4].hpfD[3] = 0.0;
       auVar2 = vmaxss_avx(ZEXT416((uint)pfVar5[-1]),auVar8._0_16_);
       auVar2 = vminss_avx(auVar2,auVar9._0_16_);
       piVar6[1] = (int)auVar2._0_4_;
@@ -110,8 +110,8 @@ SND_FiveTapDelaySetParams
     pfVar5 = pfVar5 + 5;
     piVar6 = piVar6 + 0xf;
   } while (uVar4 < 5);
-  param_1->readPos = 0;
-  memset(param_1->delayLine,0,0x100000);
+  state->readPos = 0;
+  memset(state->delayLine,0,0x100000);
   return;
 }
 
@@ -124,8 +124,8 @@ SND_FiveTapDelaySetParams
 
 void __cdecl
 SND_FiveTapDelayFrame
-          (snd_quad_five_tap_delay_state *param_1,float *param_2,float *param_3,float *param_4,
-          float *param_5,int param_6)
+          (snd_quad_five_tap_delay_state *state,float *input0,float *input1,float *input2,
+          float *input3,int count)
 
 {
   undefined1 (*pauVar1) [16];
@@ -172,20 +172,20 @@ SND_FiveTapDelayFrame
   uStack_30 = 0x1426f3081;
   local_68 = __security_cookie ^ (ulonglong)auStackY_1098;
   Sys_ProfBeginNamedEvent(0xff00ff,"SND_FiveTapDelayFrame");
-  if (param_6 == 0x100) {
-    if ((((param_1->state[0].enabled != false) || (param_1->state[1].enabled != false)) ||
-        (param_1->state[2].enabled != false)) ||
-       ((param_1->state[3].enabled != false || (param_1->state[4].enabled != false)))) {
-      lVar20 = (longlong)param_2 - (longlong)param_3;
+  if (count == 0x100) {
+    if ((((state->state[0].enabled != false) || (state->state[1].enabled != false)) ||
+        (state->state[2].enabled != false)) ||
+       ((state->state[3].enabled != false || (state->state[4].enabled != false)))) {
+      lVar20 = (longlong)input0 - (longlong)input1;
       local_38 = unaff_XMM6_Qa;
       uStack_30 = unaff_XMM6_Qb;
-      lVar19 = (longlong)param_4 - (longlong)param_3;
+      lVar19 = (longlong)input2 - (longlong)input1;
       local_48 = in_ZMM7._0_16_;
       local_58 = in_ZMM8._0_16_;
-      lVar24 = (longlong)param_5 - (longlong)param_3;
+      lVar24 = (longlong)input3 - (longlong)input1;
       lVar21 = 0x10;
       lVar17 = 0x10;
-      pauVar14 = (undefined1 (*) [16])(param_3 + 4);
+      pauVar14 = (undefined1 (*) [16])(input1 + 4);
       pauVar16 = (undefined1 (*) [16])local_fc8;
       do {
         auVar26 = *(undefined1 (*) [16])(lVar20 + -0x10 + (longlong)pauVar14);
@@ -258,7 +258,7 @@ SND_FiveTapDelayFrame
         pauVar16 = pauVar16 + 0x10;
       } while (lVar17 != 0);
       uVar23 = 0;
-      pfVar18 = &param_1->state[0].level;
+      pfVar18 = &state->state[0].level;
       do {
         if (((snd_delay_tap_state *)(pfVar18 + -2))->enabled != false) {
           auVar26 = vinsertps_avx(ZEXT416((uint)pfVar18[3]),ZEXT416((uint)pfVar18[4]),0x10);
@@ -291,12 +291,12 @@ SND_FiveTapDelayFrame
             auVar28._8_4_ = fVar7 * fVar9 + fVar6 * auVar26._8_4_;
             auVar28._12_4_ = fVar7 * fVar10 + fVar6 * auVar26._12_4_;
             auVar27 = vsubps_avx(auVar26,auVar28);
-            pfVar2 = param_1->delayLine + (longlong)(int)fVar15 * 4;
+            pfVar2 = state->delayLine + (longlong)(int)fVar15 * 4;
             auVar25._0_4_ = auVar27._0_4_ * fVar3 + *pfVar2;
             auVar25._4_4_ = auVar27._4_4_ * fVar3 + pfVar2[1];
             auVar25._8_4_ = auVar27._8_4_ * fVar3 + pfVar2[2];
             auVar25._12_4_ = auVar27._12_4_ * fVar3 + pfVar2[3];
-            *(undefined1 (*) [16])(param_1->delayLine + (longlong)(int)fVar15 * 4) = auVar25;
+            *(undefined1 (*) [16])(state->delayLine + (longlong)(int)fVar15 * 4) = auVar25;
             fVar15 = (float)((int)fVar15 + 1U & 0x8000ffff);
             if ((int)fVar15 < 0) {
               fVar15 = (float)(((int)fVar15 - 1U | 0xffff0000) + 1);
@@ -323,13 +323,13 @@ SND_FiveTapDelayFrame
         uVar23 = uVar23 + 1;
         pfVar18 = pfVar18 + 0xf;
       } while (uVar23 < 5);
-      uVar23 = param_1->readPos;
+      uVar23 = state->readPos;
       pfVar18 = local_1068;
       lVar17 = 0x100;
       auVar27._0_12_ = ZEXT812(0);
       auVar27._12_4_ = 0;
       do {
-        pfVar22 = param_1->delayLine + (longlong)(int)uVar23 * 4;
+        pfVar22 = state->delayLine + (longlong)(int)uVar23 * 4;
         fVar3 = pfVar22[1];
         fVar4 = pfVar22[2];
         fVar5 = pfVar22[3];
@@ -337,7 +337,7 @@ SND_FiveTapDelayFrame
         pfVar18[1] = fVar3 + pfVar18[1];
         pfVar18[2] = fVar4 + pfVar18[2];
         pfVar18[3] = fVar5 + pfVar18[3];
-        *(undefined1 (*) [16])(param_1->delayLine + (longlong)(int)uVar23 * 4) = auVar27;
+        *(undefined1 (*) [16])(state->delayLine + (longlong)(int)uVar23 * 4) = auVar27;
         uVar23 = uVar23 + 1 & 0x8000ffff;
         if ((int)uVar23 < 0) {
           uVar23 = (uVar23 - 1 | 0xffff0000) + 1;
@@ -345,9 +345,9 @@ SND_FiveTapDelayFrame
         pfVar18 = pfVar18 + 4;
         lVar17 = lVar17 + -1;
       } while (lVar17 != 0);
-      param_1->readPos = uVar23;
+      state->readPos = uVar23;
       pauVar14 = (undefined1 (*) [16])local_fc8;
-      pauVar16 = (undefined1 (*) [16])(param_3 + 4);
+      pauVar16 = (undefined1 (*) [16])(input1 + 4);
       do {
         auVar26 = pauVar14[-10];
         auVar27 = vshufps_avx(pauVar14[-8],pauVar14[-7],0x44);

@@ -2,20 +2,20 @@
 
 // 140A73FC0  G_XCompositeModel_InitNetConstCompositeModels_Callback  (game/g_xcompositemodel.cpp:13)
 
-void __cdecl G_XCompositeModel_InitNetConstCompositeModels_Callback(uint param_1,char *param_2)
+void __cdecl G_XCompositeModel_InitNetConstCompositeModels_Callback(uint modelIndex,char *name)
 
 {
-  G_Utils_SetCachedCompositeModel(param_2,param_1);
+  G_Utils_SetCachedCompositeModel(name,modelIndex);
   return;
 }
 
 
 // 140A735D0  G_XCompositeModel_InitDefs  (game/g_xcompositemodel.cpp:19)
 
-void __cdecl G_XCompositeModel_InitDefs(bool param_1)
+void __cdecl G_XCompositeModel_InitDefs(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     NetConstStrings_CallForCommonCompositeModels
               (G_XCompositeModel_InitNetConstCompositeModels_Callback);
     NetConstStrings_CallForLevelCompositeModels
@@ -56,53 +56,55 @@ void __cdecl G_XCompositeModel_InitDefs(bool param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl G_XCompositeModel_SetModelRecursive(XCompositeModelDef *param_1,gentity_s *param_2)
+bool __cdecl
+G_XCompositeModel_SetModelRecursive(XCompositeModelDef *compositeModel,gentity_s *outEnt)
 
 {
-  XCompositeModelDef *pXVar1;
-  bool bVar2;
-  uint uVar3;
-  XCompositeSubmodel *pXVar4;
-  longlong lVar5;
+  XCompositeModelDef *compositeModel_00;
+  bool bVar1;
+  uint uVar2;
+  XCompositeSubmodel *pXVar3;
+  longlong lVar4;
   undefined1 auStackY_108 [32];
   int local_d8 [12];
   BgXCompositeModelSortInfo local_a8 [10];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  BG_XCompositeModel_SortSubmodels(param_1,10,10,local_a8,local_d8);
+  BG_XCompositeModel_SortSubmodels(compositeModel,10,10,local_a8,local_d8);
   if (local_a8[0].index == -1) {
-    uVar3 = 0;
-    lVar5 = 0;
+    uVar2 = 0;
+    lVar4 = 0;
     do {
-      pXVar1 = *(XCompositeModelDef **)
-                ((longlong)&param_1->subCompositeModels->compositeModel + lVar5);
-      if (pXVar1 != (XCompositeModelDef *)0x0) {
-        bVar2 = G_XCompositeModel_SetModelRecursive(pXVar1,param_2);
-        if (!bVar2) goto LAB_140a744db;
+      compositeModel_00 =
+           *(XCompositeModelDef **)
+            ((longlong)&compositeModel->subCompositeModels->compositeModel + lVar4);
+      if (compositeModel_00 != (XCompositeModelDef *)0x0) {
+        bVar1 = G_XCompositeModel_SetModelRecursive(compositeModel_00,outEnt);
+        if (!bVar1) goto LAB_140a744db;
       }
-      uVar3 = uVar3 + 1;
-      lVar5 = lVar5 + 0x30;
-    } while (uVar3 < 10);
-    bVar2 = true;
+      uVar2 = uVar2 + 1;
+      lVar4 = lVar4 + 0x30;
+    } while (uVar2 < 10);
+    bVar1 = true;
   }
   else {
-    pXVar4 = param_1->submodels + local_a8[0].index;
-    if (pXVar4 == (XCompositeSubmodel *)0x0) {
+    pXVar3 = compositeModel->submodels + local_a8[0].index;
+    if (pXVar3 == (XCompositeSubmodel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x2b,
                          ASSERT_TYPE_ASSERT,"( submodel )","%s");
     }
-    if (pXVar4->model == (XModel *)0x0) {
+    if (pXVar3->model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x2c,
                          ASSERT_TYPE_ASSERT,"( submodel->model )","%s");
     }
-    G_Utils_SetModel(param_2,pXVar4->model->name);
+    G_Utils_SetModel(outEnt,pXVar3->model->name);
 LAB_140a744db:
-    bVar2 = false;
+    bVar1 = false;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -153,16 +155,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 G_XCompositeModel_InitModelsRecursive
-          (XCompositeModelDef *param_1,int param_2,scr_string_t param_3,vec3_t *param_4,
-          vec4_t *param_5,uint param_6,gentity_s *param_7,ushort *param_8,DObjModel *param_9,
-          bool param_10,bool param_11)
+          (XCompositeModelDef *compositeModel,int recursiveParentSlot,
+          scr_string_t recursiveParentBoneName,vec3_t *recursiveOffsets,vec4_t *recursiveQuat,
+          uint maxNumModels,gentity_s *outEnt,ushort *outNumModels,DObjModel *outDobjModels,
+          bool setEntityPosition,bool isScriptable)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
-  ushort uVar5;
+  scr_string_t modelStartIndex;
+  bool bVar1;
+  uint uVar2;
+  int iVar3;
+  ushort uVar4;
   undefined1 auStackY_288 [32];
   scr_string_t local_218;
   int local_214;
@@ -185,24 +188,24 @@ G_XCompositeModel_InitModelsRecursive
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_1c8._0_8_ = param_5;
-  local_1b8._0_8_ = param_8;
-  local_208 = param_4;
-  local_200 = param_3;
-  local_1fc = param_2;
-  BG_XCompositeModel_SortSubmodels(param_1,10,10,local_d8,local_108);
-  uVar5 = *param_8;
-  local_20c = (scr_string_t)uVar5;
+  local_1c8._0_8_ = recursiveQuat;
+  local_1b8._0_8_ = outNumModels;
+  local_208 = recursiveOffsets;
+  local_200 = recursiveParentBoneName;
+  local_1fc = recursiveParentSlot;
+  BG_XCompositeModel_SortSubmodels(compositeModel,10,10,local_d8,local_108);
+  uVar4 = *outNumModels;
+  local_20c = (scr_string_t)uVar4;
   local_210 = 0;
   do {
-    uVar3 = local_210;
+    uVar2 = local_210;
     local_1e8._0_8_ = (XCompositeSubmodel *)0x0;
     local_1f8._0_8_ = (XModel *)0x0;
-    bVar2 = BG_XCompositeModel_GetSubmodelInfo
-                      (param_1,local_d8,local_108,local_210,local_20c,
+    bVar1 = BG_XCompositeModel_GetSubmodelInfo
+                      (compositeModel,local_d8,local_108,local_210,local_20c,
                        (XCompositeSubmodel **)&local_1e8,(XModel **)&local_1f8,&local_1d8,&local_1a8
                        ,&local_214);
-    if (!bVar2) break;
+    if (!bVar1) break;
     if ((XCompositeSubmodel *)local_1e8._0_8_ == (XCompositeSubmodel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x62,
@@ -213,42 +216,44 @@ G_XCompositeModel_InitModelsRecursive
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",99,
                          ASSERT_TYPE_ASSERT,"( model )","%s");
     }
-    if (uVar5 == 0) {
+    if (uVar4 == 0) {
       BG_XCompositeModel_SetupRootModel
-                (param_4,(vec4_t *)local_1c8._0_8_,&local_1d8,&local_1a8,&local_218,&local_138);
-      if (param_7 == (gentity_s *)0x0) {
+                (recursiveOffsets,(vec4_t *)local_1c8._0_8_,&local_1d8,&local_1a8,&local_218,
+                 &local_138);
+      if (outEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x8a,
                            ASSERT_TYPE_ASSERT,"(outEnt)","%s");
       }
-      if ((!param_11) && (param_7->model == 0)) {
+      if ((!isScriptable) && (outEnt->model == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x8b,
                            ASSERT_TYPE_ASSERT,"( isScriptable || outEnt->model != 0 )",
                            "Composite model %s has no model field.");
       }
-      if (param_10) {
-        AnglesAndOriginToMatrix43
-                  (&(param_7->r).currentAngles,&(param_7->r).currentOrigin,&local_168);
+      if (setEntityPosition) {
+        AnglesAndOriginToMatrix43(&(outEnt->r).currentAngles,&(outEnt->r).currentOrigin,&local_168);
         MatrixMultiply43(&local_138,&local_168,&local_198);
         local_1b8.v[2] = (float)local_198._44_4_;
         local_1b8._0_8_ = local_198._36_8_;
         AxisToAngles((tmat33_t<vec3_t> *)&local_198,&local_1c8);
-        G_SetOriginAndAngle(param_7,&local_1b8,&local_1c8,true,true);
+        G_SetOriginAndAngle(outEnt,&local_1b8,&local_1c8,true,true);
         return false;
       }
     }
     else {
       if ((local_214 < 0) && (*(scr_string_t *)(local_1e8._0_8_ + 0x20) != scr_const._)) {
         BG_XCompositeModel_CalculateSubmodelOffsets
-                  (param_1,(XCompositeSubmodel *)local_1e8._0_8_,param_9,local_1fc,local_200,param_4
-                   ,(vec4_t *)local_1c8._0_8_,&local_1d8,&local_1a8,&local_214,&local_218);
+                  (compositeModel,(XCompositeSubmodel *)local_1e8._0_8_,outDobjModels,local_1fc,
+                   local_200,recursiveOffsets,(vec4_t *)local_1c8._0_8_,&local_1d8,&local_1a8,
+                   &local_214,&local_218);
       }
       else {
         BG_XCompositeModel_GetParentBone
-                  (param_1,(XCompositeSubmodel *)local_1e8._0_8_,param_9,local_214,&local_218);
+                  (compositeModel,(XCompositeSubmodel *)local_1e8._0_8_,outDobjModels,local_214,
+                   &local_218);
       }
-      if (param_7 == (gentity_s *)0x0) {
+      if (outEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x73,
                            ASSERT_TYPE_ASSERT,"(outEnt)","%s");
@@ -261,20 +266,20 @@ G_XCompositeModel_InitModelsRecursive
                            "Error: CompositeModel: %s, submodel: %s couldn\'t find a parentBoneName."
                           );
       }
-      if (!param_11) {
-        if (param_10) {
+      if (!isScriptable) {
+        if (setEntityPosition) {
           SL_AddRefToString(local_218);
-          param_7->attachTagNames[(ulonglong)uVar5 - 1] = local_218;
+          outEnt->attachTagNames[(ulonglong)uVar4 - 1] = local_218;
         }
         else {
-          Scr_SetString(param_7->attachTagNames + ((ulonglong)uVar5 - 1),local_218);
+          Scr_SetString(outEnt->attachTagNames + ((ulonglong)uVar4 - 1),local_218);
         }
-        uVar3 = G_CString_GetModelIndex(*(char **)local_1f8._0_8_);
-        param_7->attachModelNames[(ulonglong)uVar5 - 1] = (ushort)uVar3;
-        iVar4 = G_Utils_IsIndexCompositeModel(uVar3 & 0xffff);
-        param_4 = local_208;
-        uVar3 = local_210;
-        if (iVar4 != 0) {
+        uVar2 = G_CString_GetModelIndex(*(char **)local_1f8._0_8_);
+        outEnt->attachModelNames[(ulonglong)uVar4 - 1] = (ushort)uVar2;
+        iVar3 = G_Utils_IsIndexCompositeModel(uVar2 & 0xffff);
+        recursiveOffsets = local_208;
+        uVar2 = local_210;
+        if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",
                              0x82,ASSERT_TYPE_ASSERT,
@@ -283,7 +288,7 @@ G_XCompositeModel_InitModelsRecursive
         }
       }
     }
-    if (param_6 < uVar5 + 1) {
+    if (maxNumModels < uVar4 + 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0xa0,
                          ASSERT_TYPE_ASSERT,"( static_cast<uint>( numModels ) + 1 <= maxNumModels )"
@@ -291,20 +296,20 @@ G_XCompositeModel_InitModelsRecursive
                         );
     }
     DObjInitSubmodel((XModel *)local_1f8._0_8_,local_218,local_214,&local_1d8,&local_1a8,false,false
-                     ,(DObjCamoParams *)0x0,param_9 + uVar5);
-    local_210 = uVar3 + 1;
-    uVar5 = uVar5 + 1;
+                     ,(DObjCamoParams *)0x0,outDobjModels + uVar4);
+    local_210 = uVar2 + 1;
+    uVar4 = uVar4 + 1;
   } while (local_210 < 10);
-  sVar1 = local_20c;
-  uVar3 = 0;
-  *(ushort *)local_1b8._0_8_ = uVar5;
+  modelStartIndex = local_20c;
+  uVar2 = 0;
+  *(ushort *)local_1b8._0_8_ = uVar4;
   do {
     local_208 = (vec3_t *)0x0;
-    bVar2 = BG_XCompositeModel_CalculateSubCompositeModelInfo
-                      (param_1,local_108,uVar3,sVar1,local_1fc,local_200,param_4,
-                       (vec4_t *)local_1c8._0_8_,(XCompositeModelDef **)&local_208,&local_1d8,
-                       &local_1a8,&local_214,&local_20c);
-    if (bVar2) {
+    bVar1 = BG_XCompositeModel_CalculateSubCompositeModelInfo
+                      (compositeModel,local_108,uVar2,modelStartIndex,local_1fc,local_200,
+                       recursiveOffsets,(vec4_t *)local_1c8._0_8_,(XCompositeModelDef **)&local_208,
+                       &local_1d8,&local_1a8,&local_214,&local_20c);
+    if (bVar1) {
       if (local_208 == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0xb7,
@@ -314,16 +319,16 @@ G_XCompositeModel_InitModelsRecursive
       local_1e8._0_8_ = local_1a8._0_8_;
       local_1e8._8_8_ = local_1a8._8_8_;
       local_1f8._0_8_ = local_1d8._0_8_;
-      bVar2 = G_XCompositeModel_InitModelsRecursive
+      bVar1 = G_XCompositeModel_InitModelsRecursive
                         ((XCompositeModelDef *)&local_208->_s_1,local_214,local_20c,&local_1f8,
-                         &local_1e8,param_6,param_7,(ushort *)local_1b8._0_8_,param_9,param_10,
-                         param_11);
-      if (!bVar2) {
+                         &local_1e8,maxNumModels,outEnt,(ushort *)local_1b8._0_8_,outDobjModels,
+                         setEntityPosition,isScriptable);
+      if (!bVar1) {
         return false;
       }
     }
-    uVar3 = uVar3 + 1;
-    if (9 < uVar3) {
+    uVar2 = uVar2 + 1;
+    if (9 < uVar2) {
       return true;
     }
   } while( true );
@@ -333,7 +338,7 @@ G_XCompositeModel_InitModelsRecursive
 // 140A73170  G_CString_GetModelIndex  (game/g_configstrings.h:128)
 // global ms_gConfigStrings 14ba63850 HighGlobal GConfigStrings * (8)
 
-uint __cdecl G_CString_GetModelIndex(char *param_1)
+uint __cdecl G_CString_GetModelIndex(char *name)
 
 {
   uint uVar1;
@@ -343,7 +348,7 @@ uint __cdecl G_CString_GetModelIndex(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  uVar1 = GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,param_1);
+  uVar1 = GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,name);
   return uVar1;
 }
 
@@ -379,8 +384,8 @@ uint __cdecl G_CString_GetModelIndex(char *param_1)
 
 void __cdecl
 G_XCompositeModel_DObjInitScriptable
-          (XCompositeModelDef *param_1,uint param_2,gentity_s *param_3,ushort *param_4,
-          DObjModel *param_5)
+          (XCompositeModelDef *compositeModel,uint maxNumModels,gentity_s *outEnt,
+          ushort *outNumModels,DObjModel *outDObjModels)
 
 {
   vec3_t local_28;
@@ -390,8 +395,9 @@ G_XCompositeModel_DObjInitScriptable
   local_18 = quat_identity;
   local_28._0_8_ = 0;
   G_XCompositeModel_InitModelsRecursive
-            (param_1,-1,0,&local_28,&local_18,param_2,param_3,param_4,param_5,false,true);
-  if (0x1c < *param_4) {
+            (compositeModel,-1,0,&local_28,&local_18,maxNumModels,outEnt,outNumModels,outDObjModels,
+             false,true);
+  if (0x1c < *outNumModels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"( outNumModels <= (32 - 4) )",
@@ -432,28 +438,29 @@ G_XCompositeModel_DObjInitScriptable
 
 void __cdecl
 G_XCompositeModel_InitForType
-          (gentity_s *param_1,entityType_s param_2,bool param_3,int param_4,ushort *param_5,
-          DObjModel *param_6)
+          (gentity_s *ent,entityType_s entityType,bool setEntityPosition,int maxNumModels,
+          ushort *outNumModels,DObjModel *outDObjModels)
 
 {
   int iVar1;
-  XCompositeModelDef *pXVar2;
-  int iVar3;
+  XCompositeModelDef *compositeModel;
+  int index;
   vec3_t local_28;
   vec4_t local_18;
   
-  if (param_2 == ET_SCRIPTMOVER) {
-    iVar3 = (param_1->s).lerp.u.anonymous.data[1];
+  if (entityType == ET_SCRIPTMOVER) {
+    index = (ent->s).lerp.u.anonymous.data[1];
   }
   else {
-    if ((param_2 != ET_HELICOPTER) && (2 < (ushort)(param_2 - ET_VEHICLE))) goto LAB_140a73667;
-    iVar3 = (param_1->s).un.vehicleXModel;
+    if ((entityType != ET_HELICOPTER) && (2 < (ushort)(entityType - ET_VEHICLE)))
+    goto LAB_140a73667;
+    index = (ent->s).un.vehicleXModel;
   }
-  if (iVar3 != 0) {
-    iVar1 = G_Utils_IsIndexCompositeModel(iVar3);
+  if (index != 0) {
+    iVar1 = G_Utils_IsIndexCompositeModel(index);
     if (iVar1 != 0) {
-      pXVar2 = G_Utils_GetCompositeModel(iVar3);
-      if (pXVar2 == (XCompositeModelDef *)0x0) {
+      compositeModel = G_Utils_GetCompositeModel(index);
+      if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0xf0,
                            ASSERT_TYPE_ASSERT,"( compositeModel != nullptr )",
@@ -463,8 +470,9 @@ G_XCompositeModel_InitForType
       local_18 = quat_identity;
       local_28._0_8_ = 0;
       G_XCompositeModel_InitModelsRecursive
-                (pXVar2,-1,0,&local_28,&local_18,param_4,param_1,param_5,param_6,param_3,false);
-      if (0x1c < *param_5) {
+                (compositeModel,-1,0,&local_28,&local_18,maxNumModels,ent,outNumModels,outDObjModels
+                 ,setEntityPosition,false);
+      if (0x1c < *outNumModels) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0xf3,
                            ASSERT_TYPE_ASSERT,"( outNumModels <= (32 - 4) )",
@@ -498,31 +506,31 @@ LAB_140a73667:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-entityType_s __cdecl G_XCompositeModel_GetEntityTypeFromClassname(gentity_s *param_1)
+entityType_s __cdecl G_XCompositeModel_GetEntityTypeFromClassname(gentity_s *ent)
 
 {
   int iVar1;
-  char *pcVar2;
-  entityType_s eVar3;
+  char *classname;
+  entityType_s eVar2;
   
-  eVar3 = (param_1->s).eType;
-  if (eVar3 != ET_FIRST) {
-    return eVar3;
+  eVar2 = (ent->s).eType;
+  if (eVar2 != ET_FIRST) {
+    return eVar2;
   }
-  pcVar2 = SL_ConvertToString(param_1->classname);
-  if (pcVar2 == (char *)0x0) {
+  classname = SL_ConvertToString(ent->classname);
+  if (classname == (char *)0x0) {
     return ET_FIRST;
   }
-  iVar1 = IsParentClassname(pcVar2,"script_model");
+  iVar1 = IsParentClassname(classname,"script_model");
   if (iVar1 != 0) {
     return ET_SCRIPTMOVER;
   }
-  iVar1 = IsParentClassname(pcVar2,"script_vehicle");
-  eVar3 = ET_FIRST;
+  iVar1 = IsParentClassname(classname,"script_vehicle");
+  eVar2 = ET_FIRST;
   if (iVar1 != 0) {
-    eVar3 = ET_VEHICLE;
+    eVar2 = ET_VEHICLE;
   }
-  return eVar3;
+  return eVar2;
 }
 
 
@@ -555,13 +563,14 @@ entityType_s __cdecl G_XCompositeModel_GetEntityTypeFromClassname(gentity_s *par
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_XCompositeModel_DObjInit(gentity_s *param_1,int param_2,ushort *param_3,DObjModel *param_4)
+G_XCompositeModel_DObjInit
+          (gentity_s *ent,int maxNumModels,ushort *outNumModels,DObjModel *outDObjModels)
 
 {
-  entityType_s eVar1;
+  entityType_s entityType;
   
-  eVar1 = G_XCompositeModel_GetEntityTypeFromClassname(param_1);
-  G_XCompositeModel_InitForType(param_1,eVar1,false,param_2,param_3,param_4);
+  entityType = G_XCompositeModel_GetEntityTypeFromClassname(ent);
+  G_XCompositeModel_InitForType(ent,entityType,false,maxNumModels,outNumModels,outDObjModels);
   return;
 }
 
@@ -597,7 +606,7 @@ G_XCompositeModel_DObjInit(gentity_s *param_1,int param_2,ushort *param_3,DObjMo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_XCompositeModel_SetPosition(gentity_s *param_1,entityType_s param_2)
+void __cdecl G_XCompositeModel_SetPosition(gentity_s *ent,entityType_s entityType)
 
 {
   undefined1 auStackY_4fb8 [32];
@@ -609,7 +618,7 @@ void __cdecl G_XCompositeModel_SetPosition(gentity_s *param_1,entityType_s param
   uStack_8 = 0x140a7458a;
   local_18 = __security_cookie ^ (ulonglong)auStackY_4fb8;
   local_4f88[0] = 0;
-  G_XCompositeModel_InitForType(param_1,param_2,true,0xfe,local_4f88,local_4f78);
+  G_XCompositeModel_InitForType(ent,entityType,true,0xfe,local_4f88,local_4f78);
   return;
 }
 
@@ -642,32 +651,33 @@ void __cdecl G_XCompositeModel_SetPosition(gentity_s *param_1,entityType_s param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_XCompositeModel_SetModel(gentity_s *param_1,entityType_s param_2)
+void __cdecl G_XCompositeModel_SetModel(gentity_s *ent,entityType_s entityType)
 
 {
   int iVar1;
-  XCompositeModelDef *pXVar2;
-  int iVar3;
+  XCompositeModelDef *compositeModel;
+  int index;
   
-  if (param_2 == ET_SCRIPTMOVER) {
-    iVar3 = (param_1->s).lerp.u.anonymous.data[1];
+  if (entityType == ET_SCRIPTMOVER) {
+    index = (ent->s).lerp.u.anonymous.data[1];
   }
   else {
-    if ((param_2 != ET_HELICOPTER) && (2 < (ushort)(param_2 - ET_VEHICLE))) goto LAB_140a742f2;
-    iVar3 = (param_1->s).un.vehicleXModel;
+    if ((entityType != ET_HELICOPTER) && (2 < (ushort)(entityType - ET_VEHICLE)))
+    goto LAB_140a742f2;
+    index = (ent->s).un.vehicleXModel;
   }
-  if (iVar3 != 0) {
-    iVar1 = G_Utils_IsIndexCompositeModel(iVar3);
+  if (index != 0) {
+    iVar1 = G_Utils_IsIndexCompositeModel(index);
     if (iVar1 != 0) {
-      pXVar2 = G_Utils_GetCompositeModel(iVar3);
-      if (pXVar2 == (XCompositeModelDef *)0x0) {
+      compositeModel = G_Utils_GetCompositeModel(index);
+      if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x12e
                            ,ASSERT_TYPE_ASSERT,"( compositeModel != nullptr )",
                            "Error: CompositeModel with index: %d could not be found.");
       }
-      G_XCompositeModel_SetModelRecursive(pXVar2,param_1);
-      if (param_1->model == 0) {
+      G_XCompositeModel_SetModelRecursive(compositeModel,ent);
+      if (ent->model == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x131
                            ,ASSERT_TYPE_ASSERT,"( ent->model != 0 )",
@@ -704,47 +714,48 @@ LAB_140a742f2:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_XCompositeModel_PrecacheModelsRecursive(XCompositeModelDef *param_1)
+void __cdecl G_XCompositeModel_PrecacheModelsRecursive(XCompositeModelDef *compositeModel)
 
 {
   XCompositeSubmodel *pXVar1;
-  XCompositeModelDef *pXVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  int *piVar6;
+  XCompositeModelDef *compositeModel_00;
+  ulonglong uVar2;
+  uint uVar3;
+  int *piVar5;
   undefined1 auStackY_118 [32];
   longlong local_e8;
   int local_e0 [10];
   BgXCompositeModelSortInfo local_b8 [10];
   ulonglong local_38;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
   local_e8 = 10;
-  BG_XCompositeModel_SortSubmodels(param_1,10,10,local_b8,local_e0);
-  pXVar1 = param_1->submodels;
-  piVar6 = &local_b8[0].index;
-  uVar3 = 0;
-  uVar5 = uVar3;
+  BG_XCompositeModel_SortSubmodels(compositeModel,10,10,local_b8,local_e0);
+  pXVar1 = compositeModel->submodels;
+  piVar5 = &local_b8[0].index;
+  uVar2 = 0;
+  uVar4 = uVar2;
   do {
-    if ((*piVar6 < 0) || (pXVar1 + *piVar6 == (XCompositeSubmodel *)0x0)) break;
+    if ((*piVar5 < 0) || (pXVar1 + *piVar5 == (XCompositeSubmodel *)0x0)) break;
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
-    GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,(pXVar1[*piVar6].model)->name);
-    uVar4 = (int)uVar5 + 1;
-    uVar5 = (ulonglong)uVar4;
-    piVar6 = piVar6 + 3;
-  } while (uVar4 < 10);
+    GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,(pXVar1[*piVar5].model)->name);
+    uVar3 = (int)uVar4 + 1;
+    uVar4 = (ulonglong)uVar3;
+    piVar5 = piVar5 + 3;
+  } while (uVar3 < 10);
   do {
-    pXVar2 = *(XCompositeModelDef **)
-              ((longlong)&param_1->subCompositeModels->compositeModel + uVar3);
-    if (pXVar2 != (XCompositeModelDef *)0x0) {
-      G_XCompositeModel_PrecacheModelsRecursive(pXVar2);
+    compositeModel_00 =
+         *(XCompositeModelDef **)
+          ((longlong)&compositeModel->subCompositeModels->compositeModel + uVar2);
+    if (compositeModel_00 != (XCompositeModelDef *)0x0) {
+      G_XCompositeModel_PrecacheModelsRecursive(compositeModel_00);
     }
-    uVar3 = uVar3 + 0x30;
+    uVar2 = uVar2 + 0x30;
     local_e8 = local_e8 + -1;
   } while (local_e8 != 0);
   return;
@@ -771,47 +782,48 @@ void __cdecl G_XCompositeModel_PrecacheModelsRecursive(XCompositeModelDef *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_XCompositeModel_PrecacheModels(XCompositeModelDef *param_1)
+void __cdecl G_XCompositeModel_PrecacheModels(XCompositeModelDef *compositeModel)
 
 {
   XCompositeSubmodel *pXVar1;
-  XCompositeModelDef *pXVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  int *piVar6;
+  XCompositeModelDef *compositeModel_00;
+  ulonglong uVar2;
+  uint uVar3;
+  int *piVar5;
   undefined1 auStackY_118 [32];
   longlong lStack_e8;
   int aiStack_e0 [10];
   BgXCompositeModelSortInfo aBStack_b8 [10];
   ulonglong uStack_38;
-  ulonglong uVar5;
+  ulonglong uVar4;
   
   uStack_38 = __security_cookie ^ (ulonglong)auStackY_118;
   lStack_e8 = 10;
-  BG_XCompositeModel_SortSubmodels(param_1,10,10,aBStack_b8,aiStack_e0);
-  pXVar1 = param_1->submodels;
-  piVar6 = &aBStack_b8[0].index;
-  uVar3 = 0;
-  uVar5 = uVar3;
+  BG_XCompositeModel_SortSubmodels(compositeModel,10,10,aBStack_b8,aiStack_e0);
+  pXVar1 = compositeModel->submodels;
+  piVar5 = &aBStack_b8[0].index;
+  uVar2 = 0;
+  uVar4 = uVar2;
   do {
-    if ((*piVar6 < 0) || (pXVar1 + *piVar6 == (XCompositeSubmodel *)0x0)) break;
+    if ((*piVar5 < 0) || (pXVar1 + *piVar5 == (XCompositeSubmodel *)0x0)) break;
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
-    GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,(pXVar1[*piVar6].model)->name);
-    uVar4 = (int)uVar5 + 1;
-    uVar5 = (ulonglong)uVar4;
-    piVar6 = piVar6 + 3;
-  } while (uVar4 < 10);
+    GConfigStrings::GetModelIndex(GConfigStrings::ms_gConfigStrings,(pXVar1[*piVar5].model)->name);
+    uVar3 = (int)uVar4 + 1;
+    uVar4 = (ulonglong)uVar3;
+    piVar5 = piVar5 + 3;
+  } while (uVar3 < 10);
   do {
-    pXVar2 = *(XCompositeModelDef **)
-              ((longlong)&param_1->subCompositeModels->compositeModel + uVar3);
-    if (pXVar2 != (XCompositeModelDef *)0x0) {
-      G_XCompositeModel_PrecacheModelsRecursive(pXVar2);
+    compositeModel_00 =
+         *(XCompositeModelDef **)
+          ((longlong)&compositeModel->subCompositeModels->compositeModel + uVar2);
+    if (compositeModel_00 != (XCompositeModelDef *)0x0) {
+      G_XCompositeModel_PrecacheModelsRecursive(compositeModel_00);
     }
-    uVar3 = uVar3 + 0x30;
+    uVar2 = uVar2 + 0x30;
     lStack_e8 = lStack_e8 + -1;
   } while (lStack_e8 != 0);
   return;
@@ -835,59 +847,59 @@ void __cdecl G_XCompositeModel_PrecacheModels(XCompositeModelDef *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_XCompositeModel_Clear(entityType_s param_1,gentity_s *param_2)
+void __cdecl G_XCompositeModel_Clear(entityType_s entityType,gentity_s *outEnt)
 
 {
   entityType_s eVar1;
   int iVar2;
   int iVar3;
   
-  eVar1 = G_XCompositeModel_GetEntityTypeFromClassname(param_2);
+  eVar1 = G_XCompositeModel_GetEntityTypeFromClassname(outEnt);
   iVar2 = (int)(short)eVar1;
   if (iVar2 == 6) {
-    iVar2 = (param_2->s).lerp.u.anonymous.data[1];
+    iVar2 = (outEnt->s).lerp.u.anonymous.data[1];
   }
   else {
     if ((iVar2 != 0xc) && (2 < iVar2 - 0xeU)) {
       return;
     }
-    iVar2 = (param_2->s).un.vehicleXModel;
+    iVar2 = (outEnt->s).un.vehicleXModel;
   }
   if (((iVar2 != 0) && (iVar3 = G_Utils_IsIndexCompositeModel(iVar2), iVar3 != 0)) && (0 < iVar2)) {
-    param_2->attachModelNames[0] = 0;
-    param_2->attachModelNames[1] = 0;
-    param_2->attachModelNames[2] = 0;
-    param_2->attachModelNames[3] = 0;
-    param_2->attachModelNames[4] = 0;
-    param_2->attachModelNames[5] = 0;
-    param_2->attachModelNames[6] = 0;
-    param_2->attachModelNames[7] = 0;
-    param_2->attachModelNames[8] = 0;
-    param_2->attachModelNames[9] = 0;
-    param_2->attachModelNames[10] = 0;
-    param_2->attachModelNames[0xb] = 0;
-    param_2->attachModelNames[0xc] = 0;
-    param_2->attachModelNames[0xd] = 0;
-    param_2->attachModelNames[0xe] = 0;
-    param_2->attachModelNames[0xf] = 0;
-    param_2->attachModelNames[0x10] = 0;
-    param_2->attachModelNames[0x11] = 0;
-    param_2->attachModelNames[0x12] = 0;
-    param_2->attachModelNames[0x13] = 0;
-    param_2->attachModelNames[0x14] = 0;
-    param_2->attachModelNames[0x15] = 0;
-    param_2->attachModelNames[0x16] = 0;
-    param_2->attachModelNames[0x17] = 0;
-    param_2->attachModelNames[0x18] = 0;
-    param_2->attachModelNames[0x19] = 0;
-    param_2->attachModelNames[0x1a] = 0;
-    param_2->attachModelNames[0x1b] = 0;
-    eVar1 = (param_2->s).eType;
+    outEnt->attachModelNames[0] = 0;
+    outEnt->attachModelNames[1] = 0;
+    outEnt->attachModelNames[2] = 0;
+    outEnt->attachModelNames[3] = 0;
+    outEnt->attachModelNames[4] = 0;
+    outEnt->attachModelNames[5] = 0;
+    outEnt->attachModelNames[6] = 0;
+    outEnt->attachModelNames[7] = 0;
+    outEnt->attachModelNames[8] = 0;
+    outEnt->attachModelNames[9] = 0;
+    outEnt->attachModelNames[10] = 0;
+    outEnt->attachModelNames[0xb] = 0;
+    outEnt->attachModelNames[0xc] = 0;
+    outEnt->attachModelNames[0xd] = 0;
+    outEnt->attachModelNames[0xe] = 0;
+    outEnt->attachModelNames[0xf] = 0;
+    outEnt->attachModelNames[0x10] = 0;
+    outEnt->attachModelNames[0x11] = 0;
+    outEnt->attachModelNames[0x12] = 0;
+    outEnt->attachModelNames[0x13] = 0;
+    outEnt->attachModelNames[0x14] = 0;
+    outEnt->attachModelNames[0x15] = 0;
+    outEnt->attachModelNames[0x16] = 0;
+    outEnt->attachModelNames[0x17] = 0;
+    outEnt->attachModelNames[0x18] = 0;
+    outEnt->attachModelNames[0x19] = 0;
+    outEnt->attachModelNames[0x1a] = 0;
+    outEnt->attachModelNames[0x1b] = 0;
+    eVar1 = (outEnt->s).eType;
     if (eVar1 == ET_SCRIPTMOVER) {
-      (param_2->s).lerp.u.anonymous.data[1] = 0;
+      (outEnt->s).lerp.u.anonymous.data[1] = 0;
     }
     else if ((eVar1 - ET_HELICOPTER & 0xfffd) == 0) {
-      (param_2->s).un.vehicleXModel = 0;
+      (outEnt->s).un.vehicleXModel = 0;
       return;
     }
   }
@@ -912,7 +924,7 @@ void __cdecl G_XCompositeModel_Clear(entityType_s param_1,gentity_s *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_XCompositeModel_GetIndex(gentity_s *param_1)
+int __cdecl G_XCompositeModel_GetIndex(gentity_s *ent)
 
 {
   entityType_s eVar1;
@@ -920,16 +932,16 @@ int __cdecl G_XCompositeModel_GetIndex(gentity_s *param_1)
   int iVar3;
   int iVar4;
   
-  eVar1 = G_XCompositeModel_GetEntityTypeFromClassname(param_1);
+  eVar1 = G_XCompositeModel_GetEntityTypeFromClassname(ent);
   iVar2 = (int)(short)eVar1;
   if (iVar2 == 6) {
-    iVar2 = (param_1->s).lerp.u.anonymous.data[1];
+    iVar2 = (ent->s).lerp.u.anonymous.data[1];
   }
   else {
     if ((iVar2 != 0xc) && (2 < iVar2 - 0xeU)) {
       return 0;
     }
-    iVar2 = (param_1->s).un.vehicleXModel;
+    iVar2 = (ent->s).un.vehicleXModel;
   }
   if (iVar2 == 0) {
     return 0;
@@ -960,13 +972,13 @@ int __cdecl G_XCompositeModel_GetIndex(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_XCompositeModel_SetIndex(int param_1,entityType_s param_2,gentity_s *param_3)
+void __cdecl G_XCompositeModel_SetIndex(int index,entityType_s entityType,gentity_s *outEnt)
 
 {
   int iVar1;
   
-  if (param_1 != 0) {
-    iVar1 = G_Utils_IsIndexCompositeModel(param_1);
+  if (index != 0) {
+    iVar1 = G_Utils_IsIndexCompositeModel(index);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x178,
@@ -974,15 +986,15 @@ void __cdecl G_XCompositeModel_SetIndex(int param_1,entityType_s param_2,gentity
                          "( index == 0 || G_Utils_IsIndexCompositeModel( index ) )","%s");
     }
   }
-  if (param_2 == ET_SCRIPTMOVER) {
-    (param_3->s).lerp.u.anonymous.data[1] = param_1;
+  if (entityType == ET_SCRIPTMOVER) {
+    (outEnt->s).lerp.u.anonymous.data[1] = index;
   }
   else {
-    if ((param_2 - ET_HELICOPTER & 0xfffd) == 0) {
-      (param_3->s).un.vehicleXModel = param_1;
+    if ((entityType - ET_HELICOPTER & 0xfffd) == 0) {
+      (outEnt->s).un.vehicleXModel = index;
       return;
     }
-    if (param_1 != 0) {
+    if (index != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x184,
                          ASSERT_TYPE_ASSERT,"(index == 0)",
@@ -1010,14 +1022,14 @@ void __cdecl G_XCompositeModel_SetIndex(int param_1,entityType_s param_2,gentity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl G_XCompositeModel_GetName(XCompositeModelDef *param_1)
+char * __cdecl G_XCompositeModel_GetName(XCompositeModelDef *compositeModel)
 
 {
-  if (param_1 == (XCompositeModelDef *)0x0) {
+  if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_xcompositemodel.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"( compositeModel )","%s");
   }
-  return param_1->name;
+  return compositeModel->name;
 }
 

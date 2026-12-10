@@ -4,7 +4,7 @@
 
 hkResult __thiscall
 hkRelArray_ArrayImpl::getValue
-          (hkRelArray_ArrayImpl *this,void *param_1,ArrayType *param_2,ArrayValue *param_3)
+          (hkRelArray_ArrayImpl *this,void *arrAddr,ArrayType *arrType,ArrayValue *val)
 
 {
   ushort uVar1;
@@ -15,16 +15,16 @@ hkRelArray_ArrayImpl::getValue
   Type *this_00;
   longlong *in_stack_00000028;
   
-  puVar4 = hkReflect::Type::addressDecorator((Type *)param_3,SUBTYPE);
+  puVar4 = hkReflect::Type::addressDecorator((Type *)val,SUBTYPE);
   if (puVar4 == (ulong64 *)0x0) {
     this_00 = (Type *)0x0;
   }
   else {
     this_00 = (Type *)*puVar4;
   }
-  uVar1 = *(ushort *)&param_2->field_0x2;
+  uVar1 = *(ushort *)&arrType->field_0x2;
   iVar3 = 0;
-  uVar2 = *(ushort *)param_2;
+  uVar2 = *(ushort *)arrType;
   pIVar5 = (Impl *)0x0;
   if (this_00 != (Type *)0x0) {
     iVar3 = hkReflect::Type::getSizeOf(this_00);
@@ -33,7 +33,7 @@ hkRelArray_ArrayImpl::getValue
       hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)pIVar5 & 0xfffffffffffffffe));
     }
   }
-  *in_stack_00000028 = (longlong)(&param_2->field_0x0 + uVar1);
+  *in_stack_00000028 = (longlong)(&arrType->field_0x0 + uVar1);
   in_stack_00000028[1] = (longlong)this_00;
   *(uint *)(in_stack_00000028 + 2) = (uint)uVar2;
   *(int *)((longlong)in_stack_00000028 + 0x14) = iVar3;
@@ -41,8 +41,8 @@ hkRelArray_ArrayImpl::getValue
     hkReflect::Detail::Impl::removeReference((Impl *)(in_stack_00000028[3] & 0xfffffffffffffffe));
   }
   in_stack_00000028[3] = (longlong)pIVar5;
-  *(undefined4 *)param_1 = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = 0;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -50,18 +50,18 @@ hkRelArray_ArrayImpl::getValue
 
 hkResult __thiscall
 hkRelArray_ArrayImpl::setNumElements
-          (hkRelArray_ArrayImpl *this,void *param_1,ArrayType *param_2,int param_3)
+          (hkRelArray_ArrayImpl *this,void *arrAddr,ArrayType *arrType,int len)
 
 {
   undefined4 uVar1;
   uint in_stack_00000028;
   
   uVar1 = 0;
-  if (in_stack_00000028 != *(ushort *)param_2) {
+  if (in_stack_00000028 != *(ushort *)arrType) {
     uVar1 = 0x80040200;
   }
-  *(undefined4 *)param_1 = uVar1;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)arrAddr = uVar1;
+  return (hkResult)(int)arrAddr;
 }
 
 
@@ -69,24 +69,24 @@ hkRelArray_ArrayImpl::setNumElements
 
 AllocResult __thiscall
 hkRelArray_ArrayImpl::allocateElements
-          (hkRelArray_ArrayImpl *this,void *param_1,ArrayType *param_2,
-          QualifiedType<hkReflect::Type> param_3,int param_4)
+          (hkRelArray_ArrayImpl *this,void *arrAddr,ArrayType *arrType,
+          QualifiedType<hkReflect::Type> elemType,int len)
 
 {
   bool bVar1;
   ulong64 *puVar2;
-  Type *pTVar3;
+  Type *t;
   
-  if (param_3.m_type != (Type *)0x0) {
-    puVar2 = hkReflect::Type::addressDecorator((Type *)param_2,SUBTYPE);
+  if (elemType.m_type != (Type *)0x0) {
+    puVar2 = hkReflect::Type::addressDecorator((Type *)arrType,SUBTYPE);
     if (puVar2 == (ulong64 *)0x0) {
-      pTVar3 = (Type *)0x0;
+      t = (Type *)0x0;
     }
     else {
-      pTVar3 = (Type *)*puVar2;
+      t = (Type *)*puVar2;
     }
-    bVar1 = hkReflect::Type::equals(param_3.m_type,pTVar3);
-    if ((bVar1) && (param_4 == (uint)*(ushort *)param_1)) {
+    bVar1 = hkReflect::Type::equals(elemType.m_type,t);
+    if ((bVar1) && (len == (uint)*(ushort *)arrAddr)) {
       return ALLOC_SUCCESS;
     }
   }
@@ -98,16 +98,16 @@ hkRelArray_ArrayImpl::allocateElements
 
 hkResult __thiscall
 hkRelArray_ArrayImpl::inplaceFixup
-          (hkRelArray_ArrayImpl *this,void *param_1,Type *param_2,void *param_3,Type *param_4,
-          int param_5)
+          (hkRelArray_ArrayImpl *this,void *self,Type *selfType,void *target,Type *targetType,
+          int count)
 
 {
   undefined2 in_stack_00000038;
   
-  *(undefined4 *)param_1 = 0;
-  *(short *)((longlong)&param_2->m_optional + 2) = (short)param_4 - (short)param_2;
-  *(undefined2 *)&param_2->m_optional = in_stack_00000038;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)self = 0;
+  *(short *)((longlong)&selfType->m_optional + 2) = (short)targetType - (short)selfType;
+  *(undefined2 *)&selfType->m_optional = in_stack_00000038;
+  return (hkResult)(int)self;
 }
 
 

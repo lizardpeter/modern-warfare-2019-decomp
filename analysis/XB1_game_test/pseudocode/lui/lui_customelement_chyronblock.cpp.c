@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1425CB9E0  AddIndexToLinesArray  (lui/lui_customelement_chyronblock.cpp:42)
 
-void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *param_1,int param_2)
+void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *options,int newCSVIndex)
 
 {
   char cVar1;
@@ -26,17 +26,17 @@ void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *param_1,int param_2)
   uint uVar5;
   int iVar6;
   
-  cVar1 = param_1->isFull;
+  cVar1 = options->isFull;
   iVar6 = 0;
-  while ((cVar1 == '\0' || (param_1->toggleFeed != false))) {
+  while ((cVar1 == '\0' || (options->toggleFeed != false))) {
     uVar5 = 1;
-    if ((param_1->toggleFeed != false) && (uVar5 = 0, param_1->useBlock1 == false)) {
-      uVar5 = param_1->linesPerBlock;
+    if ((options->toggleFeed != false) && (uVar5 = 0, options->useBlock1 == false)) {
+      uVar5 = options->linesPerBlock;
     }
     lVar2 = (longlong)(int)uVar5;
-    lVar4 = (longlong)(int)(uVar5 + param_1->linesPerBlock);
+    lVar4 = (longlong)(int)(uVar5 + options->linesPerBlock);
     if (lVar2 < lVar4) {
-      piVar3 = param_1->curLinesIndices + lVar2;
+      piVar3 = options->curLinesIndices + lVar2;
       do {
         if (*piVar3 < 0) {
           if (0x15 < uVar5) {
@@ -45,8 +45,8 @@ void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *param_1,int param_2)
                                ,0x3a,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 22 )",
                                "index doesn\'t index MAX_NUM_LINES_PER_BLOCK\n\t%i not in [0, %i)");
           }
-          param_1->curLinesIndices[(int)uVar5] = param_2;
-          param_1->curMaxLineIndex = uVar5;
+          options->curLinesIndices[(int)uVar5] = newCSVIndex;
+          options->curMaxLineIndex = uVar5;
           return;
         }
         uVar5 = uVar5 + 1;
@@ -54,19 +54,19 @@ void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *param_1,int param_2)
         piVar3 = piVar3 + 1;
       } while (lVar2 < lVar4);
     }
-    param_1->isFull = true;
-    if (param_1->toggleFeed == false) break;
-    param_1->useBlock1 = param_1->useBlock1 == false;
+    options->isFull = true;
+    if (options->toggleFeed == false) break;
+    options->useBlock1 = options->useBlock1 == false;
     cVar1 = '\x01';
   }
-  uVar5 = param_1->linesPerBlock;
+  uVar5 = options->linesPerBlock;
   if (0 < (int)uVar5) {
-    piVar3 = param_1->curLinesIndices;
+    piVar3 = options->curLinesIndices;
     do {
       iVar6 = iVar6 + 1;
       *piVar3 = piVar3[1];
       piVar3 = piVar3 + 1;
-      uVar5 = param_1->linesPerBlock;
+      uVar5 = options->linesPerBlock;
     } while (iVar6 < (int)uVar5);
   }
   if (0x15 < uVar5) {
@@ -77,7 +77,7 @@ void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *param_1,int param_2)
                        "options->linesPerBlock doesn\'t index MAX_NUM_LINES_PER_BLOCK\n\t%i not in [0, %i)"
                       );
   }
-  param_1->curLinesIndices[param_1->linesPerBlock] = param_2;
+  options->curLinesIndices[options->linesPerBlock] = newCSVIndex;
   return;
 }
 
@@ -93,28 +93,28 @@ void __cdecl AddIndexToLinesArray(LUIChyronBlockOptions *param_1,int param_2)
 
 LUIChyronBlockOptions * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUIChyronBlockOptions>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIChyronBlockOptions *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0xb8);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0xb8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0xb8);
   return _Dst;
 }
@@ -131,15 +131,15 @@ LUI_LUIElement_AllocateCustomElementData<LUIChyronBlockOptions>
 
 LUIChyronBlockOptions * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUIChyronBlockOptions>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -156,175 +156,175 @@ LUI_LUIElement_RetrieveCustomElementData<LUIChyronBlockOptions>
 
 void __cdecl
 LUIElement_ChyronBlock_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   bool bVar1;
-  LUIChyronBlockOptions *pLVar2;
-  StringTable *pSVar3;
-  undefined4 uVar4;
-  int iVar5;
-  char *pcVar6;
-  ulonglong uVar7;
+  LUIChyronBlockOptions *options;
+  StringTable *table;
+  undefined4 uVar2;
+  int iVar3;
+  char *pcVar4;
+  ulonglong uVar5;
+  int iVar6;
+  longlong lVar7;
   int iVar8;
-  longlong lVar9;
+  int *piVar9;
   int iVar10;
-  int *piVar11;
-  int iVar12;
-  int iVar13;
-  longlong lVar14;
+  int iVar11;
+  longlong lVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
   float fVar15;
-  undefined1 auVar16 [16];
-  float fVar17;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
+  undefined1 auVar16 [64];
+  float fVar17;
+  float fVar18;
+  undefined1 auVar19 [64];
   undefined1 auStackY_1a8 [32];
   FontDecodeStyle local_e8;
   ulonglong local_d0;
   undefined1 local_48 [16];
   
   local_d0 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar2 = param_2->customElementData;
-  iVar5 = Sys_Milliseconds();
-  iVar10 = pLVar2->textLineDelay;
-  iVar13 = pLVar2->curLineTime;
-  fVar15 = LUI_Render_GetCurrentUnitScale();
+  options = element->customElementData;
+  iVar3 = Sys_Milliseconds();
+  iVar8 = options->textLineDelay;
+  iVar11 = options->curLineTime;
+  fVar13 = LUI_Render_GetCurrentUnitScale();
   local_48 = in_ZMM6._0_16_;
-  bVar1 = pLVar2->toggleFeed;
-  iVar12 = 0;
-  fVar15 = (float)pLVar2->textHeight * fVar15;
-  if ((iVar10 < iVar5 - iVar13) || (iVar13 == 0)) {
-    iVar13 = pLVar2->curCSVLineIndex;
+  bVar1 = options->toggleFeed;
+  iVar10 = 0;
+  fVar13 = (float)options->textHeight * fVar13;
+  if ((iVar8 < iVar3 - iVar11) || (iVar11 == 0)) {
+    iVar11 = options->curCSVLineIndex;
     do {
-      iVar8 = iVar13;
-      pcVar6 = StringTable_GetColumnValueForRow(pLVar2->table,iVar8,1);
-      pLVar2->curCSVLineIndex = pLVar2->curCSVLineIndex + 1;
-      iVar13 = pLVar2->curCSVLineIndex;
-      if (pLVar2->numCSVRows < pLVar2->curCSVLineIndex) {
-        pLVar2->curCSVLineIndex = 0;
-        iVar13 = 0;
+      iVar6 = iVar11;
+      pcVar4 = StringTable_GetColumnValueForRow(options->table,iVar6,1);
+      options->curCSVLineIndex = options->curCSVLineIndex + 1;
+      iVar11 = options->curCSVLineIndex;
+      if (options->numCSVRows < options->curCSVLineIndex) {
+        options->curCSVLineIndex = 0;
+        iVar11 = 0;
       }
-      uVar7 = 0xffffffffffffffff;
+      uVar5 = 0xffffffffffffffff;
       do {
-        uVar7 = uVar7 + 1;
-      } while (pcVar6[uVar7] != '\0');
-    } while (((ulonglong)(longlong)pLVar2->maxCharsPerLine < uVar7) && (iVar13 < pLVar2->numCSVRows)
-            );
-    AddIndexToLinesArray(pLVar2,iVar8);
+        uVar5 = uVar5 + 1;
+      } while (pcVar4[uVar5] != '\0');
+    } while (((ulonglong)(longlong)options->maxCharsPerLine < uVar5) &&
+            (iVar11 < options->numCSVRows));
+    AddIndexToLinesArray(options,iVar6);
     local_48 = in_ZMM6._0_16_;
-    pLVar2->animMoveTime = iVar5;
-    pLVar2->curLineTime = iVar5;
-    iVar13 = iVar5;
+    options->animMoveTime = iVar3;
+    options->curLineTime = iVar3;
+    iVar11 = iVar3;
     if (bVar1 != false) {
-      if (pLVar2->isFull == false) goto LAB_1425cbd54;
-      pLVar2->blockFadeoutAnimTime = iVar5;
+      if (options->isFull == false) goto LAB_1425cbd54;
+      options->blockFadeoutAnimTime = iVar3;
     }
-    pLVar2->animate = true;
+    options->animate = true;
   }
 LAB_1425cbd54:
-  auVar18 = ZEXT464(0x3f800000);
-  pSVar3 = pLVar2->table;
-  iVar8 = pLVar2->linesPerBlock * 2;
+  auVar16 = ZEXT464(0x3f800000);
+  table = options->table;
+  iVar6 = options->linesPerBlock * 2;
   if (bVar1 == false) {
-    iVar8 = pLVar2->linesPerBlock + 2;
+    iVar6 = options->linesPerBlock + 2;
   }
-  auVar16._0_4_ = (float)(iVar5 - pLVar2->animMoveTime);
-  auVar16._4_8_ = SUB128(ZEXT812(0),4);
-  auVar16._12_4_ = 0;
-  auVar16 = vminss_avx(auVar16,ZEXT416(0x437a0000));
-  fVar17 = 1.0 - auVar16._0_4_ * 0.004;
-  fVar20 = 0.0;
-  fVar19 = fVar17;
+  auVar14._0_4_ = (float)(iVar3 - options->animMoveTime);
+  auVar14._4_8_ = SUB128(ZEXT812(0),4);
+  auVar14._12_4_ = 0;
+  auVar14 = vminss_avx(auVar14,ZEXT416(0x437a0000));
+  fVar15 = 1.0 - auVar14._0_4_ * 0.004;
+  fVar18 = 0.0;
+  fVar17 = fVar15;
   if (bVar1 != false) {
-    fVar17 = 1.0 - (float)(iVar5 - pLVar2->blockFadeoutAnimTime) / (float)pLVar2->blockFadeTime;
-    fVar19 = 0.0;
+    fVar15 = 1.0 - (float)(iVar3 - options->blockFadeoutAnimTime) / (float)options->blockFadeTime;
+    fVar17 = 0.0;
   }
-  auVar21 = ZEXT464((uint)fVar17);
-  lVar14 = (longlong)iVar8;
-  if (0 < iVar8) {
-    piVar11 = pLVar2->curLinesIndices;
+  auVar19 = ZEXT464((uint)fVar15);
+  lVar12 = (longlong)iVar6;
+  if (0 < iVar6) {
+    piVar9 = options->curLinesIndices;
     do {
-      if (-1 < *piVar11) {
-        pcVar6 = StringTable_GetColumnValueForRow(pSVar3,*piVar11,1);
-        local_e8.useGameTime = (pLVar2->fontDecodeStyle).useGameTime;
-        local_e8._17_3_ = *(undefined3 *)&(pLVar2->fontDecodeStyle).field_0x11;
-        uVar4 = (pLVar2->fontDecodeStyle).millisecondsPerLetter;
-        local_e8.maxRandomCharsToDisplay = (pLVar2->fontDecodeStyle).maxRandomCharsToDisplay;
-        local_e8.updatesPerLetter = (pLVar2->fontDecodeStyle).updatesPerLetter;
-        if (pLVar2->isFull == false) {
-          iVar5 = pLVar2->curMaxLineIndex;
-          fVar19 = fVar20;
+      if (-1 < *piVar9) {
+        pcVar4 = StringTable_GetColumnValueForRow(table,*piVar9,1);
+        local_e8.useGameTime = (options->fontDecodeStyle).useGameTime;
+        local_e8._17_3_ = *(undefined3 *)&(options->fontDecodeStyle).field_0x11;
+        uVar2 = (options->fontDecodeStyle).millisecondsPerLetter;
+        local_e8.maxRandomCharsToDisplay = (options->fontDecodeStyle).maxRandomCharsToDisplay;
+        local_e8.updatesPerLetter = (options->fontDecodeStyle).updatesPerLetter;
+        if (options->isFull == false) {
+          iVar3 = options->curMaxLineIndex;
+          fVar17 = fVar18;
         }
         else {
-          iVar5 = pLVar2->linesPerBlock;
+          iVar3 = options->linesPerBlock;
         }
-        local_e8.millisecondsPerLetter = uVar4;
-        local_e8.lastTextSet = (iVar12 - iVar5) * iVar10 + iVar13;
+        local_e8.millisecondsPerLetter = uVar2;
+        local_e8.lastTextSet = (iVar10 - iVar3) * iVar8 + iVar11;
         if (bVar1 == false) {
-          if (iVar12 != 0) goto LAB_1425cbec7;
-          auVar16 = vminss_avx(auVar21._0_16_,auVar18._0_16_);
-          fVar17 = auVar16._0_4_;
+          if (iVar10 != 0) goto LAB_1425cbec7;
+          auVar14 = vminss_avx(auVar19._0_16_,auVar16._0_16_);
+          fVar15 = auVar14._0_4_;
         }
-        else if (pLVar2->animate == false) {
+        else if (options->animate == false) {
 LAB_1425cbec7:
-          fVar17 = auVar18._0_4_;
+          fVar15 = auVar16._0_4_;
         }
         else {
-          if (pLVar2->useBlock1 == false) {
-            if (pLVar2->linesPerBlock <= iVar12) goto LAB_1425cbec7;
+          if (options->useBlock1 == false) {
+            if (options->linesPerBlock <= iVar10) goto LAB_1425cbec7;
           }
-          else if (iVar12 < pLVar2->linesPerBlock) goto LAB_1425cbec7;
-          local_e8._0_8_ = (ulonglong)(uint)uVar4 << 0x20;
-          auVar16 = vminss_avx(auVar21._0_16_,auVar18._0_16_);
-          fVar17 = auVar16._0_4_;
+          else if (iVar10 < options->linesPerBlock) goto LAB_1425cbec7;
+          local_e8._0_8_ = (ulonglong)(uint)uVar2 << 0x20;
+          auVar14 = vminss_avx(auVar19._0_16_,auVar16._0_16_);
+          fVar15 = auVar14._0_4_;
         }
-        iVar5 = iVar12;
+        iVar3 = iVar10;
         if (bVar1 != false) {
-          iVar5 = iVar12 % pLVar2->linesPerBlock;
+          iVar3 = iVar10 % options->linesPerBlock;
         }
         LUI_Interface_DrawText
-                  (param_1,param_3,param_2,param_2->left,
-                   ((float)iVar5 + fVar19) * fVar15 + param_2->top,param_5,param_6,param_7,fVar17,
-                   pcVar6,pLVar2->font,fVar15,param_2->right - param_2->left,'\0','\0',
-                   (char)pLVar2->textAlign,&local_e8,(FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,
-                   param_8);
+                  (localClientNum,root,element,element->left,
+                   ((float)iVar3 + fVar17) * fVar13 + element->top,red,green,blue,fVar15,pcVar4,
+                   options->font,fVar13,element->right - element->left,'\0','\0',
+                   (char)options->textAlign,&local_e8,(FontGlowStyle *)0x0,(AutoScrollStyle *)0x0,
+                   luaVM);
       }
-      iVar12 = iVar12 + 1;
-      piVar11 = piVar11 + 1;
-      lVar14 = lVar14 + -1;
-    } while (lVar14 != 0);
+      iVar10 = iVar10 + 1;
+      piVar9 = piVar9 + 1;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
   }
-  if (((fVar19 <= fVar20) && (pLVar2->animate != false)) && (auVar21._0_4_ <= fVar20)) {
-    pLVar2->animate = false;
+  if (((fVar17 <= fVar18) && (options->animate != false)) && (auVar19._0_4_ <= fVar18)) {
+    options->animate = false;
     if (bVar1 == false) {
-      pLVar2->curLinesIndices[0] = -1;
+      options->curLinesIndices[0] = -1;
       return;
     }
-    iVar10 = 0;
-    if (pLVar2->useBlock1 != false) {
-      iVar10 = pLVar2->linesPerBlock;
+    iVar8 = 0;
+    if (options->useBlock1 != false) {
+      iVar8 = options->linesPerBlock;
     }
-    lVar9 = (longlong)iVar10;
-    lVar14 = (longlong)(pLVar2->linesPerBlock + iVar10);
-    if (lVar9 < lVar14) {
-      piVar11 = pLVar2->curLinesIndices + lVar9;
-      for (lVar14 = lVar14 - lVar9; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *piVar11 = -1;
-        piVar11 = piVar11 + 1;
+    lVar7 = (longlong)iVar8;
+    lVar12 = (longlong)(options->linesPerBlock + iVar8);
+    if (lVar7 < lVar12) {
+      piVar9 = options->curLinesIndices + lVar7;
+      for (lVar12 = lVar12 - lVar7; lVar12 != 0; lVar12 = lVar12 + -1) {
+        *piVar9 = -1;
+        piVar9 = piVar9 + 1;
       }
     }
   }
-  if ((bVar1 != false) && (pLVar2->isFull != false)) {
-    pLVar2->isFull = false;
+  if ((bVar1 != false) && (options->isFull != false)) {
+    options->isFull = false;
   }
   return;
 }
@@ -345,18 +345,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupChyronBlock__(voi
 
 // 1425CC1F0  LUI_LuaCall_LUIElement_SetupChyronBlock  (lui/lui_customelement_chyronblock.cpp:264)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupChyronBlock(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupChyronBlock(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupChyronBlock_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupChyronBlock_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -373,83 +373,83 @@ int __cdecl LUI_LuaCall_LUIElement_SetupChyronBlock(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupChyronBlock_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupChyronBlock_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  StringTable **_Dst;
-  char *pcVar5;
-  StringTable *pSVar6;
+  LUIElement *element;
+  StringTable **tablePtr;
+  char *filename;
+  StringTable *pSVar4;
   
   iVar3 = 1;
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_type(param_1,2);
+  iVar2 = lua_type(luaVM,2);
   if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar4->usageFlags = pLVar4->usageFlags | DISABLE_QUADCACHE;
-  pLVar4->renderFunction = LUIElement_ChyronBlock_Render;
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
+  element->renderFunction = LUIElement_ChyronBlock_Render;
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  _Dst = lua_newuserdata(param_1,0xb8);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar4->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  tablePtr = lua_newuserdata(luaVM,0xb8);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar4->customElementData = _Dst;
-  memset(_Dst,0,0xb8);
-  lua_getfield(param_1,2,"sourceFile");
-  iVar2 = lua_isstring(param_1,-1);
+  element->customElementData = tablePtr;
+  memset(tablePtr,0,0xb8);
+  lua_getfield(luaVM,2,"sourceFile");
+  iVar2 = lua_isstring(luaVM,-1);
   if (iVar2 == 0) {
-    pcVar5 = "";
+    filename = "";
   }
   else {
-    pcVar5 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-    if (pcVar5 == (char *)0x0) {
+    filename = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_chyronblock.cpp"
                          ,0x115,ASSERT_TYPE_ASSERT,"(sourceFile)","%s");
     }
   }
-  StringTable_GetAsset(pcVar5,_Dst);
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"toggleFeeds");
-  iVar2 = lua_type(param_1,-1);
+  StringTable_GetAsset(filename,tablePtr);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"toggleFeeds");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 1) {
-    iVar2 = lua_toboolean(param_1,-1);
+    iVar2 = lua_toboolean(luaVM,-1);
     bVar1 = 0 < iVar2;
   }
   else {
     bVar1 = false;
   }
-  *(bool *)(_Dst + 0x16) = bVar1;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"linesPerBlock");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(bool *)(tablePtr + 0x16) = bVar1;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"linesPerBlock");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 8;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)(_Dst + 1) = iVar2;
+  *(int *)(tablePtr + 1) = iVar2;
   if (0x13 < iVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_chyronblock.cpp"
@@ -457,105 +457,105 @@ int __cdecl LUI_LuaCall_LUIElement_SetupChyronBlock_impl(lua_State *param_1)
                        "%s\n\tNeed to increase the MAX_NUM_LINES_PER_BLOCK for LUI_CustomElement_ChyronBlock\n"
                       );
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxCharsPerLine");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxCharsPerLine");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 0x19;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)((longlong)_Dst + 0xc) = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"textLineDelay");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(int *)((longlong)tablePtr + 0xc) = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"textLineDelay");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 300;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)((longlong)_Dst + 0x24) = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"blockFadeTime");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(int *)((longlong)tablePtr + 0x24) = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"blockFadeTime");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 400;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)(_Dst + 5) = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"textFont");
-  iVar2 = lua_isuserdata(param_1,-1);
+  *(int *)(tablePtr + 5) = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"textFont");
+  iVar2 = lua_isuserdata(luaVM,-1);
   if (iVar2 == 0) {
-    pSVar6 = (StringTable *)0x0;
+    pSVar4 = (StringTable *)0x0;
   }
   else {
-    pSVar6 = lua_touserdata(param_1,-1);
+    pSVar4 = lua_touserdata(luaVM,-1);
   }
-  _Dst[6] = pSVar6;
-  if (pSVar6 == (StringTable *)0x0) {
+  tablePtr[6] = pSVar4;
+  if (pSVar4 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_chyronblock.cpp"
                        ,0x130,ASSERT_TYPE_ASSERT,"(options->font)","%s");
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"textHeight");
-  iVar2 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"textHeight");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 0x1c;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)(_Dst + 7) = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"textAlign");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(int *)(tablePtr + 7) = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"textAlign");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 0;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)((longlong)_Dst + 0x3c) = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"decodeLetterSpeed");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(int *)((longlong)tablePtr + 0x3c) = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"decodeLetterSpeed");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 10;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)((longlong)_Dst + 0x14) = iVar2;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"decodeRandChars");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(int *)((longlong)tablePtr + 0x14) = iVar2;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"decodeRandChars");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 != 0) {
-    iVar3 = lui_tointeger32(param_1,-1);
+    iVar3 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)(_Dst + 3) = iVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"decodeUpdatesPerLetter");
-  iVar2 = lua_isnumber(param_1,-1);
+  *(int *)(tablePtr + 3) = iVar3;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"decodeUpdatesPerLetter");
+  iVar2 = lua_isnumber(luaVM,-1);
   if (iVar2 == 0) {
     iVar2 = 4;
   }
   else {
-    iVar2 = lui_tointeger32(param_1,-1);
+    iVar2 = lui_tointeger32(luaVM,-1);
   }
-  *(int *)((longlong)_Dst + 0x1c) = iVar2;
-  lua_settop(param_1,-2);
-  iVar2 = StringTable_GetRowCount(*_Dst);
-  *(int *)(_Dst + 0x15) = iVar2;
-  memset(_Dst + 8,-1,0x58);
-  *(undefined4 *)((longlong)_Dst + 0xac) = 0;
-  *(undefined2 *)((longlong)_Dst + 0xb1) = 0x100;
-  *(undefined1 *)((longlong)_Dst + 0xb3) = 1;
+  *(int *)((longlong)tablePtr + 0x1c) = iVar2;
+  lua_settop(luaVM,-2);
+  iVar2 = StringTable_GetRowCount(*tablePtr);
+  *(int *)(tablePtr + 0x15) = iVar2;
+  memset(tablePtr + 8,-1,0x58);
+  *(undefined4 *)((longlong)tablePtr + 0xac) = 0;
+  *(undefined2 *)((longlong)tablePtr + 0xb1) = 0x100;
+  *(undefined1 *)((longlong)tablePtr + 0xb3) = 1;
   return 0;
 }
 

@@ -6,7 +6,7 @@
 
 hknpVehicleInstance * __thiscall
 hknpVehicleInstance::hknpVehicleInstance
-          (hknpVehicleInstance *this,hknpBodyId param_1,hknpWorld *param_2)
+          (hknpVehicleInstance *this,hknpBodyId chassis,hknpWorld *world)
 
 {
   hknpWorldReader *phVar1;
@@ -14,18 +14,18 @@ hknpVehicleInstance::hknpVehicleInstance
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  phVar1 = (hknpWorldReader *)&param_2->field_0x20;
-  if (param_2 == (hknpWorld *)0x0) {
+  phVar1 = (hknpWorldReader *)&world->field_0x20;
+  if (world == (hknpWorld *)0x0) {
     phVar1 = (hknpWorldReader *)0x0;
   }
   this->m_world = phVar1;
   this->_padding_ = 0;
-  phVar1 = (hknpWorldReader *)&param_2->field_0x18;
-  if (param_2 == (hknpWorld *)0x0) {
+  phVar1 = (hknpWorldReader *)&world->field_0x18;
+  if (world == (hknpWorld *)0x0) {
     phVar1 = (hknpWorldReader *)0x0;
   }
   this->m_worldWriter = (hknpWorldWriter *)phVar1;
-  *(uint *)&this->_padding_ = param_1.m_serialAndIndex;
+  *(uint *)&this->_padding_ = chassis.m_serialAndIndex;
   *(undefined8 *)&this->m_wheelsInfo = 0;
   *(undefined4 *)&(this->m_wheelsInfo).field_0x8 = 0;
   *(undefined4 *)&(this->m_wheelsInfo).field_0xc = 0x80000000;
@@ -72,17 +72,17 @@ hknpVehicleInstance::hknpVehicleInstance
 
 hknpVehicleInstance * __thiscall
 hknpVehicleInstance::hknpVehicleInstance
-          (hknpVehicleInstance *this,hknpBodyId param_1,hknpWorldReader *param_2,
-          hknpWorldWriter *param_3)
+          (hknpVehicleInstance *this,hknpBodyId chassis,hknpWorldReader *worldReader,
+          hknpWorldWriter *worldWriter)
 
 {
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
-  *(uint *)&this->_padding_ = param_1.m_serialAndIndex;
-  this->m_world = param_2;
-  this->m_worldWriter = param_3;
+  *(uint *)&this->_padding_ = chassis.m_serialAndIndex;
+  this->m_world = worldReader;
+  this->m_worldWriter = worldWriter;
   *(undefined8 *)&this->m_wheelsInfo = 0;
   *(undefined4 *)&(this->m_wheelsInfo).field_0x8 = 0;
   *(undefined4 *)&(this->m_wheelsInfo).field_0xc = 0x80000000;
@@ -445,23 +445,23 @@ void __thiscall hknpVehicleInstance::init(hknpVehicleInstance *this)
 
 void __thiscall
 hknpVehicleInstance::handleFixedGroundAccum
-          (hknpVehicleInstance *this,hknpBodyId param_1,hkpVelocityAccumulator *param_2)
+          (hknpVehicleInstance *this,hknpBodyId ground,hkpVelocityAccumulator *accum)
 
 {
   undefined1 auVar1 [16];
   
-  param_2->m_type = '\x01';
-  param_2->m_context = '\0';
-  param_2->m_gravityFactor = 0.0;
+  accum->m_type = '\x01';
+  accum->m_context = '\0';
+  accum->m_gravityFactor = 0.0;
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  *(undefined1 (*) [16])(param_2->m_invMasses).m_quad.m128_f32 = auVar1;
-  param_2->m_linearVel = (hkVector4f)SUB3216(ZEXT1632(auVar1),0);
-  param_2->m_angularVel = (hkVector4f)SUB3216(ZEXT1632(auVar1),0x10);
-  *(undefined1 (*) [16])(param_2->m_scratch3).m_quad.m128_f32 = auVar1;
-  (param_2->m_scratch0).m_quad = g_vectorfConstants[0x20];
-  (param_2->m_scratch1).m_quad = g_vectorfConstants[0x21];
-  (param_2->m_scratch2).m_quad = g_vectorfConstants[0x22];
+  *(undefined1 (*) [16])(accum->m_invMasses).m_quad.m128_f32 = auVar1;
+  accum->m_linearVel = (hkVector4f)SUB3216(ZEXT1632(auVar1),0);
+  accum->m_angularVel = (hkVector4f)SUB3216(ZEXT1632(auVar1),0x10);
+  *(undefined1 (*) [16])(accum->m_scratch3).m_quad.m128_f32 = auVar1;
+  (accum->m_scratch0).m_quad = g_vectorfConstants[0x20];
+  (accum->m_scratch1).m_quad = g_vectorfConstants[0x21];
+  (accum->m_scratch2).m_quad = g_vectorfConstants[0x22];
   return;
 }
 
@@ -483,59 +483,59 @@ void __thiscall hknpVehicleInstance::updateBeforeCollisionDetection(hknpVehicleI
   float fVar7;
   float fVar8;
   hkMonitorStream *phVar9;
-  hkTransformf *phVar10;
-  longlong lVar11;
+  hkTransformf *a;
+  longlong lVar10;
+  ulonglong uVar11;
   ulonglong uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  undefined1 auVar16 [16];
+  uint uVar13;
+  undefined1 auVar15 [16];
   longlong local_res8;
-  ulonglong uVar15;
+  ulonglong uVar14;
   
   phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar9 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar9,"TtUpdateBeforeCD");
   }
-  phVar10 = (hkTransformf *)
-            (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
-  uVar13 = 0;
+  a = (hkTransformf *)
+      (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
+  uVar12 = 0;
   if ('\0' < this->m_data->m_numWheels) {
     local_res8 = 0;
-    uVar12 = uVar13;
-    uVar15 = uVar13;
+    uVar11 = uVar12;
+    uVar14 = uVar12;
     do {
       lVar2 = *(longlong *)&this->m_wheelsInfo;
-      this_00 = (hkVector4f *)(uVar12 + 0x60 + lVar2);
-      lVar11 = (longlong)(int)uVar15 * 0x30;
+      this_00 = (hkVector4f *)(uVar11 + 0x60 + lVar2);
+      lVar10 = (longlong)(int)uVar14 * 0x30;
       hkVector4f::setRotatedDir
-                (this_00,(hkMatrix3Impl<float> *)phVar10,
-                 (hkVector4f *)(*(longlong *)&this->m_suspension->m_wheelParams + 0x10 + lVar11));
-      this_01 = (hkVector4f *)(uVar12 + 0x30 + lVar2);
+                (this_00,(hkMatrix3Impl<float> *)a,
+                 (hkVector4f *)(*(longlong *)&this->m_suspension->m_wheelParams + 0x10 + lVar10));
+      this_01 = (hkVector4f *)(uVar11 + 0x30 + lVar2);
       hkVector4f::setTransformedPos
-                (this_01,phVar10,
-                 (hkVector4f *)(*(longlong *)&this->m_suspension->m_wheelParams + lVar11));
-      uVar14 = (int)uVar15 + 1;
-      uVar15 = (ulonglong)uVar14;
-      uVar13 = uVar13 + 0x30;
+                (this_01,a,(hkVector4f *)(*(longlong *)&this->m_suspension->m_wheelParams + lVar10))
+      ;
+      uVar13 = (int)uVar14 + 1;
+      uVar14 = (ulonglong)uVar13;
+      uVar12 = uVar12 + 0x30;
       pfVar1 = (float *)(*(longlong *)&this->m_data->m_wheelParams + local_res8);
       local_res8 = local_res8 + 0x28;
-      auVar16 = ZEXT416((uint)(*pfVar1 +
+      auVar15 = ZEXT416((uint)(*pfVar1 +
                               *(float *)(*(longlong *)&this->m_suspension->m_wheelParams + -0x10 +
-                                        uVar13)));
-      auVar16 = vshufps_avx(auVar16,auVar16,0);
+                                        uVar12)));
+      auVar15 = vshufps_avx(auVar15,auVar15,0);
       fVar3 = (this_00->m_quad).m128_f32[1];
       fVar4 = (this_00->m_quad).m128_f32[2];
       fVar5 = (this_00->m_quad).m128_f32[3];
       fVar6 = (this_01->m_quad).m128_f32[1];
       fVar7 = (this_01->m_quad).m128_f32[2];
       fVar8 = (this_01->m_quad).m128_f32[3];
-      pfVar1 = (float *)(uVar12 + 0x40 + lVar2);
-      *pfVar1 = auVar16._0_4_ * (this_00->m_quad).m128_f32[0] + (this_01->m_quad).m128_f32[0];
-      pfVar1[1] = auVar16._4_4_ * fVar3 + fVar6;
-      pfVar1[2] = auVar16._8_4_ * fVar4 + fVar7;
-      pfVar1[3] = auVar16._12_4_ * fVar5 + fVar8;
-      uVar12 = uVar12 + 0xc0;
-    } while ((int)uVar14 < (int)this->m_data->m_numWheels);
+      pfVar1 = (float *)(uVar11 + 0x40 + lVar2);
+      *pfVar1 = auVar15._0_4_ * (this_00->m_quad).m128_f32[0] + (this_01->m_quad).m128_f32[0];
+      pfVar1[1] = auVar15._4_4_ * fVar3 + fVar6;
+      pfVar1[2] = auVar15._8_4_ * fVar4 + fVar7;
+      pfVar1[3] = auVar15._12_4_ * fVar5 + fVar8;
+      uVar11 = uVar11 + 0xc0;
+    } while ((int)uVar13 < (int)this->m_data->m_numWheels);
   }
   (**(code **)(this->m_wheelCollide->_padding_ + 0x28))(this->m_wheelCollide,this);
   phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -555,118 +555,119 @@ void __thiscall hknpVehicleInstance::updateBeforeCollisionDetection(hknpVehicleI
 
 void __thiscall
 hknpVehicleInstance::updateWheels
-          (hknpVehicleInstance *this,float param_1,CollisionDetectionWheelOutput *param_2)
+          (hknpVehicleInstance *this,float deltaTime,CollisionDetectionWheelOutput *cdInfo)
 
 {
   ulong64 *puVar1;
-  hkVector4f *phVar2;
-  float *pfVar3;
-  hkQuaternionf *phVar4;
-  longlong lVar5;
-  longlong lVar6;
-  undefined1 auVar7 [16];
-  ulong64 uVar8;
-  hkMatrix3Impl<float> *phVar9;
+  hkVector4f *direction;
+  float *pfVar2;
+  hkQuaternionf *quat;
+  longlong lVar3;
+  longlong lVar4;
+  undefined1 auVar5 [16];
+  ulong64 uVar6;
+  hkMatrix3Impl<float> *a;
+  ulonglong uVar7;
+  uint uVar8;
   ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar13;
-  hkVector4f *phVar14;
-  ulonglong uVar15;
-  undefined1 auVar16 [16];
+  hkVector4f *phVar11;
+  ulonglong uVar12;
+  undefined1 auVar13 [16];
   undefined1 in_register_00001244 [60];
-  undefined1 auVar17 [16];
+  undefined1 auVar14 [16];
+  float fVar15;
+  float fVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
   float fVar21;
-  undefined1 auVar22 [16];
-  undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [64];
+  undefined1 auVar22 [64];
   undefined1 auStack_c8 [64];
   hkVector4f local_88;
   ulonglong local_78;
-  ulonglong uVar12;
+  ulonglong uVar9;
   
-  auVar23._4_60_ = in_register_00001244;
-  auVar23._0_4_ = param_1;
+  auVar20._4_60_ = in_register_00001244;
+  auVar20._0_4_ = deltaTime;
   local_78 = __security_cookie ^ (ulonglong)auStack_c8;
-  phVar9 = (hkMatrix3Impl<float> *)
-           (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,auVar23._0_8_);
-  uVar10 = 0;
+  a = (hkMatrix3Impl<float> *)
+      (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,auVar20._0_8_);
+  uVar7 = 0;
   if ('\0' < this->m_data->m_numWheels) {
-    phVar14 = &(param_2->m_contactPoint).m_separatingNormal;
-    fVar24 = 0.5;
-    auVar25 = ZEXT464(0x3f800000);
-    auVar23 = ZEXT1264(ZEXT812(0));
-    uVar12 = uVar10;
-    uVar13 = uVar10;
-    uVar15 = uVar10;
+    phVar11 = &(cdInfo->m_contactPoint).m_separatingNormal;
+    fVar21 = 0.5;
+    auVar22 = ZEXT464(0x3f800000);
+    auVar20 = ZEXT1264(ZEXT812(0));
+    uVar9 = uVar7;
+    uVar10 = uVar7;
+    uVar12 = uVar7;
     do {
-      lVar5 = *(longlong *)&this->m_wheelsInfo;
-      *(undefined4 *)(lVar5 + 0x50 + uVar10) = *(undefined4 *)((longlong)(phVar14 + 1) + 0xc);
-      phVar4 = (hkQuaternionf *)(lVar5 + 0x90 + uVar10);
-      lVar6 = *(longlong *)&this->m_wheelsInfo;
-      phVar2 = (hkVector4f *)(lVar5 + 0x70 + uVar10);
-      uVar8 = (((hkContactPoint *)(phVar14 + -1))->m_position).m_quad.m128_u64[1];
-      puVar1 = (ulong64 *)(lVar6 + uVar10);
-      *puVar1 = (((hkContactPoint *)(phVar14 + -1))->m_position).m_quad.m128_u64[0];
-      puVar1[1] = uVar8;
-      uVar8 = (phVar14->m_quad).m128_u64[1];
-      puVar1 = (ulong64 *)(lVar6 + 0x10 + uVar10);
-      *puVar1 = (phVar14->m_quad).m128_u64[0];
-      puVar1[1] = uVar8;
-      *(undefined4 *)(*(longlong *)&this->m_wheelsInfo + 0x20 + uVar10) =
-           *(undefined4 *)(phVar14 + 1);
-      *(undefined4 *)(*(longlong *)&this->m_wheelsInfo + 0x24 + uVar10) =
-           *(undefined4 *)((longlong)(phVar14 + 1) + 4);
-      *(undefined4 *)(*(longlong *)&this->m_wheelsInfo + 0x28 + uVar10) =
-           *(undefined4 *)((longlong)(phVar14 + 1) + 8);
-      auVar16 = ZEXT416((uint)(fVar24 * *(float *)(uVar13 + *(longlong *)
+      lVar3 = *(longlong *)&this->m_wheelsInfo;
+      *(undefined4 *)(lVar3 + 0x50 + uVar7) = *(undefined4 *)((longlong)(phVar11 + 1) + 0xc);
+      quat = (hkQuaternionf *)(lVar3 + 0x90 + uVar7);
+      lVar4 = *(longlong *)&this->m_wheelsInfo;
+      direction = (hkVector4f *)(lVar3 + 0x70 + uVar7);
+      uVar6 = (((hkContactPoint *)(phVar11 + -1))->m_position).m_quad.m128_u64[1];
+      puVar1 = (ulong64 *)(lVar4 + uVar7);
+      *puVar1 = (((hkContactPoint *)(phVar11 + -1))->m_position).m_quad.m128_u64[0];
+      puVar1[1] = uVar6;
+      uVar6 = (phVar11->m_quad).m128_u64[1];
+      puVar1 = (ulong64 *)(lVar4 + 0x10 + uVar7);
+      *puVar1 = (phVar11->m_quad).m128_u64[0];
+      puVar1[1] = uVar6;
+      *(undefined4 *)(*(longlong *)&this->m_wheelsInfo + 0x20 + uVar7) =
+           *(undefined4 *)(phVar11 + 1);
+      *(undefined4 *)(*(longlong *)&this->m_wheelsInfo + 0x24 + uVar7) =
+           *(undefined4 *)((longlong)(phVar11 + 1) + 4);
+      *(undefined4 *)(*(longlong *)&this->m_wheelsInfo + 0x28 + uVar7) =
+           *(undefined4 *)((longlong)(phVar11 + 1) + 8);
+      auVar13 = ZEXT416((uint)(fVar21 * *(float *)(uVar10 + *(longlong *)
                                                              &this->m_wheelsSteeringAngle)));
-      auVar16 = vshufps_avx(auVar16,auVar16,0);
-      pfVar3 = (float *)(*(longlong *)&this->m_suspension->m_wheelParams + 0x10 + uVar15);
-      auVar22._0_4_ = auVar16._0_4_ * *pfVar3;
-      auVar22._4_4_ = auVar16._4_4_ * pfVar3[1];
-      auVar22._8_4_ = auVar16._8_4_ * pfVar3[2];
-      auVar22._12_4_ = auVar16._12_4_ * pfVar3[3];
-      auVar7 = vinsertps_avx(auVar22,auVar25._0_16_,0x30);
-      auVar22 = vdpps_avx(auVar7,auVar7,0xff);
-      auVar17 = vrsqrtps_avx(auVar22);
-      auVar16 = vcmpps_avx(auVar22,auVar23._0_16_,2);
-      fVar18 = auVar17._0_4_;
-      fVar19 = auVar17._4_4_;
-      fVar20 = auVar17._8_4_;
-      fVar21 = auVar17._12_4_;
-      auVar17._0_4_ = fVar18 * auVar22._0_4_ * fVar18;
-      auVar17._4_4_ = fVar19 * auVar22._4_4_ * fVar19;
-      auVar17._8_4_ = fVar20 * auVar22._8_4_ * fVar20;
-      auVar17._12_4_ = fVar21 * auVar22._12_4_ * fVar21;
-      auVar22 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar17);
-      (phVar4->m_vec).m_quad.m128_f32[0] =
-           (float)(~auVar16._0_4_ & (uint)(auVar22._0_4_ * fVar18 * (float)0x3f000000)) *
-           auVar7._0_4_;
-      (phVar4->m_vec).m_quad.m128_f32[1] =
-           (float)(~auVar16._4_4_ & (uint)(auVar22._4_4_ * fVar19 * (float)0x3f000000)) *
-           auVar7._4_4_;
-      (phVar4->m_vec).m_quad.m128_f32[2] =
-           (float)(~auVar16._8_4_ & (uint)(auVar22._8_4_ * fVar20 * (float)0x3f000000)) *
-           auVar7._8_4_;
-      (phVar4->m_vec).m_quad.m128_f32[3] =
-           (float)(~auVar16._12_4_ & (uint)(auVar22._12_4_ * fVar21 * (float)0x3f000000)) *
-           auVar7._12_4_;
-      uVar8 = *(ulong64 *)&(this->m_data->m_chassisOrientation).field_0x28;
-      (phVar2->m_quad).m128_u64[0] = *(ulong64 *)&(this->m_data->m_chassisOrientation).field_0x20;
-      (phVar2->m_quad).m128_u64[1] = uVar8;
-      hkVector4f::setRotatedDir(&local_88,phVar4,phVar2);
-      hkVector4f::setRotatedDir((hkVector4f *)(lVar5 + 0x80 + uVar10),phVar9,&local_88);
-      phVar14 = phVar14 + 4;
-      uVar11 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar11;
-      uVar10 = uVar10 + 0xc0;
-      uVar13 = uVar13 + 4;
-      uVar15 = uVar15 + 0x30;
-    } while ((int)uVar11 < (int)this->m_data->m_numWheels);
+      auVar13 = vshufps_avx(auVar13,auVar13,0);
+      pfVar2 = (float *)(*(longlong *)&this->m_suspension->m_wheelParams + 0x10 + uVar12);
+      auVar19._0_4_ = auVar13._0_4_ * *pfVar2;
+      auVar19._4_4_ = auVar13._4_4_ * pfVar2[1];
+      auVar19._8_4_ = auVar13._8_4_ * pfVar2[2];
+      auVar19._12_4_ = auVar13._12_4_ * pfVar2[3];
+      auVar5 = vinsertps_avx(auVar19,auVar22._0_16_,0x30);
+      auVar19 = vdpps_avx(auVar5,auVar5,0xff);
+      auVar14 = vrsqrtps_avx(auVar19);
+      auVar13 = vcmpps_avx(auVar19,auVar20._0_16_,2);
+      fVar15 = auVar14._0_4_;
+      fVar16 = auVar14._4_4_;
+      fVar17 = auVar14._8_4_;
+      fVar18 = auVar14._12_4_;
+      auVar14._0_4_ = fVar15 * auVar19._0_4_ * fVar15;
+      auVar14._4_4_ = fVar16 * auVar19._4_4_ * fVar16;
+      auVar14._8_4_ = fVar17 * auVar19._8_4_ * fVar17;
+      auVar14._12_4_ = fVar18 * auVar19._12_4_ * fVar18;
+      auVar19 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar14);
+      (quat->m_vec).m_quad.m128_f32[0] =
+           (float)(~auVar13._0_4_ & (uint)(auVar19._0_4_ * fVar15 * (float)0x3f000000)) *
+           auVar5._0_4_;
+      (quat->m_vec).m_quad.m128_f32[1] =
+           (float)(~auVar13._4_4_ & (uint)(auVar19._4_4_ * fVar16 * (float)0x3f000000)) *
+           auVar5._4_4_;
+      (quat->m_vec).m_quad.m128_f32[2] =
+           (float)(~auVar13._8_4_ & (uint)(auVar19._8_4_ * fVar17 * (float)0x3f000000)) *
+           auVar5._8_4_;
+      (quat->m_vec).m_quad.m128_f32[3] =
+           (float)(~auVar13._12_4_ & (uint)(auVar19._12_4_ * fVar18 * (float)0x3f000000)) *
+           auVar5._12_4_;
+      uVar6 = *(ulong64 *)&(this->m_data->m_chassisOrientation).field_0x28;
+      (direction->m_quad).m128_u64[0] = *(ulong64 *)&(this->m_data->m_chassisOrientation).field_0x20
+      ;
+      (direction->m_quad).m128_u64[1] = uVar6;
+      hkVector4f::setRotatedDir(&local_88,quat,direction);
+      hkVector4f::setRotatedDir((hkVector4f *)(lVar3 + 0x80 + uVar7),a,&local_88);
+      phVar11 = phVar11 + 4;
+      uVar8 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
+      uVar7 = uVar7 + 0xc0;
+      uVar10 = uVar10 + 4;
+      uVar12 = uVar12 + 0x30;
+    } while ((int)uVar8 < (int)this->m_data->m_numWheels);
   }
   return;
 }
@@ -676,13 +677,14 @@ hknpVehicleInstance::updateWheels
 
 void __thiscall
 hknpVehicleInstance::updateDriverInput
-          (hknpVehicleInstance *this,float param_1,FilteredDriverInputOutput *param_2)
+          (hknpVehicleInstance *this,float deltaTime,
+          FilteredDriverInputOutput *filteredDriverInputInfo)
 
 {
-  (param_2->m_tryingToReverse).m_bool = (this->m_tryingToReverse).m_bool;
+  (filteredDriverInputInfo->m_tryingToReverse).m_bool = (this->m_tryingToReverse).m_bool;
   (**(code **)(*(longlong *)this->m_driverInput + 0x18))
-            (this->m_driverInput,param_1,this,this->m_deviceStatus,param_2);
-  (this->m_tryingToReverse).m_bool = (param_2->m_tryingToReverse).m_bool;
+            (this->m_driverInput,deltaTime,this,this->m_deviceStatus,filteredDriverInputInfo);
+  (this->m_tryingToReverse).m_bool = (filteredDriverInputInfo->m_tryingToReverse).m_bool;
   return;
 }
 
@@ -694,18 +696,19 @@ hknpVehicleInstance::updateDriverInput
 
 void __thiscall
 hknpVehicleInstance::updateSteering
-          (hknpVehicleInstance *this,float param_1,FilteredDriverInputOutput *param_2)
+          (hknpVehicleInstance *this,float deltaTime,
+          FilteredDriverInputOutput *filteredDriverInputInfo)
 
 {
   uint uVar1;
-  uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  longlong lVar5;
-  int iVar6;
+  uint numElem;
+  hkMemoryAllocator *phVar2;
+  uint uVar3;
+  longlong lVar4;
+  int iVar5;
   undefined1 in_register_00001244 [60];
-  undefined8 uVar7;
-  undefined1 auVar8 [64];
+  undefined8 uVar6;
+  undefined1 auVar7 [64];
   undefined1 auStack_108 [32];
   float *local_e8;
   float local_d8;
@@ -716,59 +719,59 @@ hknpVehicleInstance::updateSteering
   undefined1 local_c0 [136];
   ulonglong local_38;
   
-  auVar8._4_60_ = in_register_00001244;
-  auVar8._0_4_ = param_1;
+  auVar7._4_60_ = in_register_00001244;
+  auVar7._0_4_ = deltaTime;
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
   local_d8 = this->m_mainSteeringAngle;
   uVar1 = *(uint *)&(this->m_wheelsSteeringAngle).field_0x8;
   local_d0 = local_c0;
-  auVar8 = ZEXT1664(auVar8._0_16_);
+  auVar7 = ZEXT1664(auVar7._0_16_);
   local_d4 = this->m_mainSteeringAngleAssumingNoReduction;
   local_c8 = 0;
   local_c4 = 0x80000020;
-  phVar3 = hkMemHeapAllocator();
-  uVar7 = auVar8._0_8_;
+  phVar2 = hkMemHeapAllocator();
+  uVar6 = auVar7._0_8_;
   if ((int)(local_c4 & 0x3fffffff) < (int)uVar1) {
-    uVar4 = (local_c4 & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+    uVar3 = (local_c4 & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar2 = uVar1;
-    if ((int)uVar1 < (int)uVar4) {
-      uVar2 = uVar4;
+    numElem = uVar1;
+    if ((int)uVar1 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar3,&local_d0,uVar2,4);
-    uVar7 = auVar8._0_8_;
+    hkArrayUtil::_reserve(phVar2,&local_d0,numElem,4);
+    uVar6 = auVar7._0_8_;
   }
-  iVar6 = 0;
+  iVar5 = 0;
   if (0 < *(int *)&(this->m_wheelsSteeringAngle).field_0x8) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      iVar6 = iVar6 + 1;
-      *(undefined4 *)(local_d0 + lVar5) =
-           *(undefined4 *)(lVar5 + *(longlong *)&this->m_wheelsSteeringAngle);
-      lVar5 = lVar5 + 4;
-    } while (iVar6 < *(int *)&(this->m_wheelsSteeringAngle).field_0x8);
+      iVar5 = iVar5 + 1;
+      *(undefined4 *)(local_d0 + lVar4) =
+           *(undefined4 *)(lVar4 + *(longlong *)&this->m_wheelsSteeringAngle);
+      lVar4 = lVar4 + 4;
+    } while (iVar5 < *(int *)&(this->m_wheelsSteeringAngle).field_0x8);
   }
   local_e8 = &local_d8;
   local_c8 = uVar1;
-  (**(code **)(*(longlong *)this->m_steering + 0x18))(this->m_steering,uVar7,this);
-  iVar6 = 0;
+  (**(code **)(*(longlong *)this->m_steering + 0x18))(this->m_steering,uVar6,this);
+  iVar5 = 0;
   this->m_mainSteeringAngle = local_d8;
   this->m_mainSteeringAngleAssumingNoReduction = local_d4;
   if (0 < *(int *)&(this->m_wheelsSteeringAngle).field_0x8) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      iVar6 = iVar6 + 1;
-      *(undefined4 *)(lVar5 + *(longlong *)&this->m_wheelsSteeringAngle) =
-           *(undefined4 *)(local_d0 + lVar5);
-      lVar5 = lVar5 + 4;
-    } while (iVar6 < *(int *)&(this->m_wheelsSteeringAngle).field_0x8);
+      iVar5 = iVar5 + 1;
+      *(undefined4 *)(lVar4 + *(longlong *)&this->m_wheelsSteeringAngle) =
+           *(undefined4 *)(local_d0 + lVar4);
+      lVar4 = lVar4 + 4;
+    } while (iVar5 < *(int *)&(this->m_wheelsSteeringAngle).field_0x8);
   }
-  phVar3 = hkMemHeapAllocator();
+  phVar2 = hkMemHeapAllocator();
   local_c8 = 0;
   if (-1 < (int)local_c4) {
-    hkMemoryAllocator::bufFree2(phVar3,local_d0,4,local_c4 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,local_d0,4,local_c4 & 0x3fffffff);
   }
   return;
 }
@@ -778,23 +781,24 @@ hknpVehicleInstance::updateSteering
 
 void __thiscall
 hknpVehicleInstance::updateTransmission
-          (hknpVehicleInstance *this,float param_1,TransmissionOutput *param_2)
+          (hknpVehicleInstance *this,float deltaTime,TransmissionOutput *transmissionInfo)
 
 {
   schar sVar1;
   
   sVar1 = this->m_data->m_numWheels;
-  param_2->m_numWheelsTramsmittedTorque = sVar1;
-  (param_2->m_isReversing).m_bool = (this->m_isReversing).m_bool;
-  param_2->m_currentGear = this->m_currentGear;
-  (param_2->m_delayed).m_bool = (this->m_delayed).m_bool;
-  param_2->m_clutchDelayCountdown = this->m_clutchDelayCountdown;
-  (**(code **)(*(longlong *)this->m_transmission + 0x18))(this->m_transmission,sVar1,this,param_2);
-  this->m_transmissionRPM = param_2->m_transmissionRPM;
-  (this->m_isReversing).m_bool = (param_2->m_isReversing).m_bool;
-  this->m_currentGear = param_2->m_currentGear;
-  (this->m_delayed).m_bool = (param_2->m_delayed).m_bool;
-  this->m_clutchDelayCountdown = param_2->m_clutchDelayCountdown;
+  transmissionInfo->m_numWheelsTramsmittedTorque = sVar1;
+  (transmissionInfo->m_isReversing).m_bool = (this->m_isReversing).m_bool;
+  transmissionInfo->m_currentGear = this->m_currentGear;
+  (transmissionInfo->m_delayed).m_bool = (this->m_delayed).m_bool;
+  transmissionInfo->m_clutchDelayCountdown = this->m_clutchDelayCountdown;
+  (**(code **)(*(longlong *)this->m_transmission + 0x18))
+            (this->m_transmission,sVar1,this,transmissionInfo);
+  this->m_transmissionRPM = transmissionInfo->m_transmissionRPM;
+  (this->m_isReversing).m_bool = (transmissionInfo->m_isReversing).m_bool;
+  this->m_currentGear = transmissionInfo->m_currentGear;
+  (this->m_delayed).m_bool = (transmissionInfo->m_delayed).m_bool;
+  this->m_clutchDelayCountdown = transmissionInfo->m_clutchDelayCountdown;
   return;
 }
 
@@ -803,8 +807,8 @@ hknpVehicleInstance::updateTransmission
 
 void __thiscall
 hknpVehicleInstance::updateEngine
-          (hknpVehicleInstance *this,float param_1,FilteredDriverInputOutput *param_2,
-          TransmissionOutput *param_3)
+          (hknpVehicleInstance *this,float deltaTime,
+          FilteredDriverInputOutput *filteredDriverInputInfo,TransmissionOutput *transmissionInfo)
 
 {
   undefined1 in_register_00001244 [60];
@@ -813,11 +817,11 @@ hknpVehicleInstance::updateEngine
   float local_resc;
   
   auVar1._4_60_ = in_register_00001244;
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = deltaTime;
   local_resc = this->m_rpm;
   local_res8 = this->m_torque;
   (**(code **)(*(longlong *)this->m_engine + 0x18))
-            (this->m_engine,auVar1._0_8_,this,param_2,param_3,&local_res8);
+            (this->m_engine,auVar1._0_8_,this,filteredDriverInputInfo,transmissionInfo,&local_res8);
   this->m_rpm = local_resc;
   this->m_torque = local_res8;
   return;
@@ -828,8 +832,8 @@ hknpVehicleInstance::updateEngine
 
 void __thiscall
 hknpVehicleInstance::updateBrake
-          (hknpVehicleInstance *this,float param_1,FilteredDriverInputOutput *param_2,
-          WheelBreakingOutput *param_3)
+          (hknpVehicleInstance *this,float deltaTime,
+          FilteredDriverInputOutput *filteredDriverInputInfo,WheelBreakingOutput *wheelBreakingInfo)
 
 {
   uint uVar1;
@@ -844,12 +848,12 @@ hknpVehicleInstance::updateBrake
   undefined1 auVar9 [64];
   
   auVar9._4_60_ = in_register_00001244;
-  auVar9._0_4_ = param_1;
+  auVar9._0_4_ = deltaTime;
   uVar1 = *(uint *)&(this->m_isFixed).field_0x8;
   lVar6 = (longlong)(int)uVar1;
   auVar9 = ZEXT1664(auVar9._0_16_);
   phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)((longlong)&(param_3->m_isFixed)._padding_ + 4) & 0x3fffffff;
+  uVar4 = *(uint *)((longlong)&(wheelBreakingInfo->m_isFixed)._padding_ + 4) & 0x3fffffff;
   if ((int)uVar4 < (int)uVar1) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
@@ -859,12 +863,12 @@ hknpVehicleInstance::updateBrake
     if ((int)uVar1 < (int)uVar4) {
       uVar2 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,&param_3->m_isFixed,uVar2,1);
+    hkArrayUtil::_reserve(phVar3,&wheelBreakingInfo->m_isFixed,uVar2,1);
   }
-  *(uint *)&(param_3->m_isFixed)._padding_ = uVar1;
+  *(uint *)&(wheelBreakingInfo->m_isFixed)._padding_ = uVar1;
   phVar3 = hkMemHeapAllocator();
   uVar8 = auVar9._0_8_;
-  uVar4 = *(uint *)((longlong)&(param_3->m_brakingTorque)._padding_ + 4) & 0x3fffffff;
+  uVar4 = *(uint *)((longlong)&(wheelBreakingInfo->m_brakingTorque)._padding_ + 4) & 0x3fffffff;
   if ((int)uVar4 < (int)uVar1) {
     uVar4 = uVar4 * 2;
     if (0x3ffffffe < uVar4) {
@@ -874,29 +878,30 @@ hknpVehicleInstance::updateBrake
     if ((int)uVar1 < (int)uVar4) {
       uVar2 = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,param_3,uVar2,4);
+    hkArrayUtil::_reserve(phVar3,wheelBreakingInfo,uVar2,4);
     uVar8 = auVar9._0_8_;
   }
-  *(uint *)&(param_3->m_brakingTorque)._padding_ = uVar1;
+  *(uint *)&(wheelBreakingInfo->m_brakingTorque)._padding_ = uVar1;
   lVar7 = 0;
   lVar5 = lVar7;
   if (0 < lVar6) {
     do {
-      *(undefined1 *)(lVar5 + (param_3->m_isFixed)._padding_) =
+      *(undefined1 *)(lVar5 + (wheelBreakingInfo->m_isFixed)._padding_) =
            *(undefined1 *)(lVar5 + *(longlong *)&this->m_isFixed);
       lVar5 = lVar5 + 1;
     } while (lVar5 < lVar6);
   }
-  param_3->m_wheelsTimeSinceMaxPedalInput = this->m_wheelsTimeSinceMaxPedalInput;
-  (**(code **)(*(longlong *)this->m_brake + 0x18))(this->m_brake,uVar8,this,param_2,param_3);
+  wheelBreakingInfo->m_wheelsTimeSinceMaxPedalInput = this->m_wheelsTimeSinceMaxPedalInput;
+  (**(code **)(*(longlong *)this->m_brake + 0x18))
+            (this->m_brake,uVar8,this,filteredDriverInputInfo,wheelBreakingInfo);
   if (0 < lVar6) {
     do {
       *(undefined1 *)(lVar7 + *(longlong *)&this->m_isFixed) =
-           *(undefined1 *)(lVar7 + (param_3->m_isFixed)._padding_);
+           *(undefined1 *)(lVar7 + (wheelBreakingInfo->m_isFixed)._padding_);
       lVar7 = lVar7 + 1;
     } while (lVar7 < lVar6);
   }
-  this->m_wheelsTimeSinceMaxPedalInput = param_3->m_wheelsTimeSinceMaxPedalInput;
+  this->m_wheelsTimeSinceMaxPedalInput = wheelBreakingInfo->m_wheelsTimeSinceMaxPedalInput;
   return;
 }
 
@@ -905,14 +910,15 @@ hknpVehicleInstance::updateBrake
 
 void __thiscall
 hknpVehicleInstance::updateSuspension
-          (hknpVehicleInstance *this,float param_1,CollisionDetectionWheelOutput *param_2,
-          hkArray<float,hkContainerHeapAllocator> *param_3)
+          (hknpVehicleInstance *this,float deltaTime,CollisionDetectionWheelOutput *cdInfo,
+          hkArray<float,hkContainerHeapAllocator> *suspensionForces)
 
 {
   hknpVehicleSuspension *phVar1;
   
   phVar1 = this->m_suspension;
-  (**(code **)(phVar1->_padding_ + 0x18))(phVar1,phVar1,this,param_2,*(undefined8 *)param_3);
+  (**(code **)(phVar1->_padding_ + 0x18))(phVar1,phVar1,this,cdInfo,*(undefined8 *)suspensionForces)
+  ;
   return;
 }
 
@@ -921,7 +927,7 @@ hknpVehicleInstance::updateSuspension
 
 void __thiscall
 hknpVehicleInstance::updateAerodynamics
-          (hknpVehicleInstance *this,float param_1,AerodynamicsDragOutput *param_2)
+          (hknpVehicleInstance *this,float deltaTime,AerodynamicsDragOutput *aerodynamicsDragInfo)
 
 {
   longlong lVar1;
@@ -929,7 +935,7 @@ hknpVehicleInstance::updateAerodynamics
   lVar1 = *(longlong *)this->m_aerodynamics;
                     /* WARNING: Could not recover jumptable at 0x000142fb6350. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(lVar1 + 0x18))(this->m_aerodynamics,lVar1,this,param_2);
+  (**(code **)(lVar1 + 0x18))(this->m_aerodynamics,lVar1,this,aerodynamicsDragInfo);
   return;
 }
 
@@ -940,8 +946,9 @@ hknpVehicleInstance::updateAerodynamics
 
 void __thiscall
 hknpVehicleInstance::applySuspensionForces
-          (hknpVehicleInstance *this,float param_1,hkArray<float,hkContainerHeapAllocator> *param_2,
-          hknpBodyId *param_3,hkpVehicleFrictionSolverParams *param_4,hkVector4f *param_5)
+          (hknpVehicleInstance *this,float deltaTime,
+          hkArray<float,hkContainerHeapAllocator> *suspensionForceAtWheel,hknpBodyId *groundBody,
+          hkpVehicleFrictionSolverParams *frictionParams,hkVector4f *suspensionForcesOnGround)
 
 {
   undefined4 uVar1;
@@ -994,7 +1001,7 @@ hknpVehicleInstance::applySuspensionForces
   undefined1 auVar42 [64];
   
   auVar43._4_60_ = in_register_00001244;
-  auVar43._0_4_ = param_1;
+  auVar43._0_4_ = deltaTime;
   auVar43 = ZEXT1664(auVar43._0_16_);
   pauVar7 = (undefined1 (*) [16])
             (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
@@ -1011,7 +1018,8 @@ hknpVehicleInstance::applySuspensionForces
     do {
       lVar8 = *(longlong *)&this->m_wheelsInfo;
       uVar14 = *(uint *)(uVar16 + 0x24 + lVar8);
-      auVar18 = ZEXT416((uint)(auVar43._0_4_ * *(float *)(local_b0 + *(longlong *)param_2)));
+      auVar18 = ZEXT416((uint)(auVar43._0_4_ *
+                              *(float *)(local_b0 + *(longlong *)suspensionForceAtWheel)));
       auVar18 = vshufps_avx(auVar18,auVar18,0);
       pfVar13 = (float *)(uVar16 + 0x10 + lVar8);
       auVar41._0_4_ = auVar18._0_4_ * *pfVar13;
@@ -1019,20 +1027,22 @@ hknpVehicleInstance::applySuspensionForces
       auVar41._8_4_ = auVar18._8_4_ * pfVar13[2];
       auVar41._12_4_ = auVar18._12_4_ * pfVar13[3];
       auVar42 = ZEXT1664(auVar41);
-      if (fVar44 < *(float *)(local_b0 + *(longlong *)param_2)) {
+      if (fVar44 < *(float *)(local_b0 + *(longlong *)suspensionForceAtWheel)) {
         auVar18._8_8_ = 0;
         auVar18._0_8_ = *(ulonglong *)pauVar9[2];
         auVar18 = vpunpcklwd_avx((undefined1  [16])0x0,auVar18);
         auVar18 = vshufps_avx(auVar18,auVar18,0xff);
-        fVar6 = (param_4->m_chassis).m_linearVel.m_quad.m128_f32[1];
-        fVar33 = (param_4->m_chassis).m_linearVel.m_quad.m128_f32[2];
-        fVar34 = (param_4->m_chassis).m_linearVel.m_quad.m128_f32[3];
-        (param_4->m_chassis).m_linearVel.m_quad.m128_f32[0] =
-             auVar18._0_4_ * auVar41._0_4_ + (param_4->m_chassis).m_linearVel.m_quad.m128_f32[0];
-        (param_4->m_chassis).m_linearVel.m_quad.m128_f32[1] = auVar18._4_4_ * auVar41._4_4_ + fVar6;
-        (param_4->m_chassis).m_linearVel.m_quad.m128_f32[2] = auVar18._8_4_ * auVar41._8_4_ + fVar33
-        ;
-        (param_4->m_chassis).m_linearVel.m_quad.m128_f32[3] =
+        fVar6 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[1];
+        fVar33 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[2];
+        fVar34 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[3];
+        (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[0] =
+             auVar18._0_4_ * auVar41._0_4_ +
+             (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[0];
+        (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[1] =
+             auVar18._4_4_ * auVar41._4_4_ + fVar6;
+        (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[2] =
+             auVar18._8_4_ * auVar41._8_4_ + fVar33;
+        (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[3] =
              auVar18._12_4_ * auVar41._12_4_ + fVar34;
         auVar25 = vsubps_avx(*(undefined1 (*) [16])(uVar16 + 0x30 + lVar8),*pauVar9);
         auVar18 = pauVar7[1];
@@ -1066,22 +1076,23 @@ hknpVehicleInstance::applySuspensionForces
         auVar25 = vshufps_avx(auVar37,auVar37,0xaa);
         _Var30._0_4_ = auVar41._0_4_ * auVar18._0_4_ + auVar19._0_4_ * auVar28._0_4_ +
                        auVar25._0_4_ * auVar20._0_4_ +
-                       (param_4->m_chassis).m_angularVel.m_quad.m128_f32[0];
+                       (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[0];
         _Var30._4_4_ = auVar41._4_4_ * auVar18._4_4_ + auVar19._4_4_ * auVar28._4_4_ +
                        auVar25._4_4_ * auVar20._4_4_ +
-                       (param_4->m_chassis).m_angularVel.m_quad.m128_f32[1];
+                       (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[1];
         _Var30._8_4_ = auVar41._8_4_ * auVar18._8_4_ + auVar19._8_4_ * auVar28._8_4_ +
                        auVar25._8_4_ * auVar20._8_4_ +
-                       (param_4->m_chassis).m_angularVel.m_quad.m128_f32[2];
+                       (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[2];
         _Var30._12_4_ =
              auVar41._12_4_ * auVar18._12_4_ + auVar19._12_4_ * auVar28._12_4_ +
-             auVar25._12_4_ * auVar20._12_4_ + (param_4->m_chassis).m_angularVel.m_quad.m128_f32[3];
-        (param_4->m_chassis).m_angularVel.m_quad = _Var30;
+             auVar25._12_4_ * auVar20._12_4_ +
+             (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[3];
+        (frictionParams->m_chassis).m_angularVel.m_quad = _Var30;
       }
       if ((uVar14 & 0xffffff) == 0xffffff) {
         hVar17.m_quad._0_12_ = ZEXT812(0);
         hVar17.m_quad.m128_f32[3] = 0.0;
-        *param_5 = (hkVector4f)hVar17.m_quad;
+        *suspensionForcesOnGround = (hkVector4f)hVar17.m_quad;
       }
       else {
         phVar3 = this->m_world;
@@ -1151,9 +1162,9 @@ hknpVehicleInstance::applySuspensionForces
                  (float)(~auVar20._12_4_ & (uint)(auVar18._12_4_ * fVar36 * (float)0x3f000000)) *
                  auVar28._12_4_ * auVar38._12_4_;
           }
-          if (uVar14 == param_3[cVar2].m_serialAndIndex) {
+          if (uVar14 == groundBody[cVar2].m_serialAndIndex) {
             auVar18 = vshufps_avx(auVar41,auVar41,0xff);
-            phVar5 = param_4->m_axleParams[cVar2].m_groundObject;
+            phVar5 = frictionParams->m_axleParams[cVar2].m_groundObject;
             fVar6 = (phVar5->m_linearVel).m_quad.m128_f32[1];
             fVar33 = (phVar5->m_linearVel).m_quad.m128_f32[2];
             fVar34 = (phVar5->m_linearVel).m_quad.m128_f32[3];
@@ -1194,7 +1205,7 @@ hknpVehicleInstance::applySuspensionForces
             auVar28 = auVar42._0_16_;
             auVar18 = vshufps_avx(auVar28,auVar28,0x55);
             auVar41 = vshufps_avx(auVar28,auVar28,0);
-            phVar5 = param_4->m_axleParams[cVar2].m_groundObject;
+            phVar5 = frictionParams->m_axleParams[cVar2].m_groundObject;
             auVar28 = vshufps_avx(auVar28,auVar28,0xaa);
             _Var32._0_4_ = auVar18._0_4_ * pfVar13[4] + auVar41._0_4_ * *pfVar13 +
                            auVar28._0_4_ * pfVar13[8] + (phVar5->m_angularVel).m_quad.m128_f32[0];
@@ -1206,10 +1217,10 @@ hknpVehicleInstance::applySuspensionForces
                  auVar18._12_4_ * pfVar13[7] + auVar41._12_4_ * pfVar13[3] +
                  auVar28._12_4_ * pfVar13[0xb] + (phVar5->m_angularVel).m_quad.m128_f32[3];
             (phVar5->m_angularVel).m_quad = _Var32;
-            *param_5 = (hkVector4f)auVar40._0_16_;
+            *suspensionForcesOnGround = (hkVector4f)auVar40._0_16_;
           }
           else {
-            *param_5 = (hkVector4f)auVar38;
+            *suspensionForcesOnGround = (hkVector4f)auVar38;
           }
         }
       }
@@ -1218,7 +1229,7 @@ hknpVehicleInstance::applySuspensionForces
       uVar15 = (ulonglong)uVar14;
       uVar16 = uVar16 + 0xc0;
       local_b8 = local_b8 + 0x28;
-      param_5 = param_5 + 1;
+      suspensionForcesOnGround = suspensionForcesOnGround + 1;
     } while ((int)uVar14 < (int)(uint)(byte)this->m_data->m_numWheels);
   }
   return;
@@ -1230,8 +1241,8 @@ hknpVehicleInstance::applySuspensionForces
 
 void __thiscall
 hknpVehicleInstance::getAxleParamsFromWheel
-          (hknpVehicleInstance *this,int param_1,float param_2,float param_3,float param_4,
-          hkpVehicleFrictionSolverAxleParams *param_5)
+          (hknpVehicleInstance *this,int w_it,float linearForceAtWheel,float suspensionForceAtWheel,
+          float estimatedCarSpeed,hkpVehicleFrictionSolverAxleParams *axleParamsOut)
 
 {
   float *pfVar1;
@@ -1258,7 +1269,7 @@ hknpVehicleInstance::getAxleParamsFromWheel
   undefined1 auVar19 [16];
   
   lVar2 = *(longlong *)&this->m_wheelsInfo;
-  lVar9 = (longlong)param_1;
+  lVar9 = (longlong)w_it;
   lVar8 = lVar9 * 0xc0;
   auVar13 = *(undefined1 (*) [16])(lVar8 + 0x80 + lVar2);
   auVar11 = *(undefined1 (*) [16])(lVar8 + 0x10 + lVar2);
@@ -1334,51 +1345,52 @@ hknpVehicleInstance::getAxleParamsFromWheel
   fVar21 = pfVar1[2];
   fVar22 = pfVar1[3];
   auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-  fVar4 = (param_5->m_contactPointWs).m_quad.m128_f32[1];
-  fVar5 = (param_5->m_contactPointWs).m_quad.m128_f32[2];
-  fVar6 = (param_5->m_contactPointWs).m_quad.m128_f32[3];
-  (param_5->m_contactPointWs).m_quad.m128_f32[0] =
-       auVar13._0_4_ * *pfVar1 + (param_5->m_contactPointWs).m_quad.m128_f32[0];
-  (param_5->m_contactPointWs).m_quad.m128_f32[1] = auVar13._4_4_ * fVar18 + fVar4;
-  (param_5->m_contactPointWs).m_quad.m128_f32[2] = auVar13._8_4_ * fVar21 + fVar5;
-  (param_5->m_contactPointWs).m_quad.m128_f32[3] = auVar13._12_4_ * fVar22 + fVar6;
-  fVar18 = (param_5->m_constraintNormalWs).m_quad.m128_f32[1];
-  fVar21 = (param_5->m_constraintNormalWs).m_quad.m128_f32[2];
-  fVar22 = (param_5->m_constraintNormalWs).m_quad.m128_f32[3];
-  (param_5->m_constraintNormalWs).m_quad.m128_f32[0] =
-       auVar11._0_4_ + (param_5->m_constraintNormalWs).m_quad.m128_f32[0];
-  (param_5->m_constraintNormalWs).m_quad.m128_f32[1] = auVar11._4_4_ + fVar18;
-  (param_5->m_constraintNormalWs).m_quad.m128_f32[2] = auVar11._8_4_ + fVar21;
-  (param_5->m_constraintNormalWs).m_quad.m128_f32[3] = auVar11._12_4_ + fVar22;
-  fVar18 = (param_5->m_forwardDirWs).m_quad.m128_f32[1];
-  fVar21 = (param_5->m_forwardDirWs).m_quad.m128_f32[2];
-  fVar22 = (param_5->m_forwardDirWs).m_quad.m128_f32[3];
-  (param_5->m_forwardDirWs).m_quad.m128_f32[0] =
-       auVar19._0_4_ + (param_5->m_forwardDirWs).m_quad.m128_f32[0];
-  (param_5->m_forwardDirWs).m_quad.m128_f32[1] = auVar19._4_4_ + fVar18;
-  (param_5->m_forwardDirWs).m_quad.m128_f32[2] = auVar19._8_4_ + fVar21;
-  (param_5->m_forwardDirWs).m_quad.m128_f32[3] = auVar19._12_4_ + fVar22;
-  param_5->m_frictionCoefficient =
+  fVar4 = (axleParamsOut->m_contactPointWs).m_quad.m128_f32[1];
+  fVar5 = (axleParamsOut->m_contactPointWs).m_quad.m128_f32[2];
+  fVar6 = (axleParamsOut->m_contactPointWs).m_quad.m128_f32[3];
+  (axleParamsOut->m_contactPointWs).m_quad.m128_f32[0] =
+       auVar13._0_4_ * *pfVar1 + (axleParamsOut->m_contactPointWs).m_quad.m128_f32[0];
+  (axleParamsOut->m_contactPointWs).m_quad.m128_f32[1] = auVar13._4_4_ * fVar18 + fVar4;
+  (axleParamsOut->m_contactPointWs).m_quad.m128_f32[2] = auVar13._8_4_ * fVar21 + fVar5;
+  (axleParamsOut->m_contactPointWs).m_quad.m128_f32[3] = auVar13._12_4_ * fVar22 + fVar6;
+  fVar18 = (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[1];
+  fVar21 = (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[2];
+  fVar22 = (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[3];
+  (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[0] =
+       auVar11._0_4_ + (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[0];
+  (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[1] = auVar11._4_4_ + fVar18;
+  (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[2] = auVar11._8_4_ + fVar21;
+  (axleParamsOut->m_constraintNormalWs).m_quad.m128_f32[3] = auVar11._12_4_ + fVar22;
+  fVar18 = (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[1];
+  fVar21 = (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[2];
+  fVar22 = (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[3];
+  (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[0] =
+       auVar19._0_4_ + (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[0];
+  (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[1] = auVar19._4_4_ + fVar18;
+  (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[2] = auVar19._8_4_ + fVar21;
+  (axleParamsOut->m_forwardDirWs).m_quad.m128_f32[3] = auVar19._12_4_ + fVar22;
+  axleParamsOut->m_frictionCoefficient =
        fVar20 * *(float *)(*(longlong *)&this->m_data->m_wheelParams + 0xc + lVar9 * 0x28) +
-       param_5->m_frictionCoefficient;
-  param_5->m_viscosityFrictionCoefficient =
+       axleParamsOut->m_frictionCoefficient;
+  axleParamsOut->m_viscosityFrictionCoefficient =
        fVar20 * *(float *)(*(longlong *)&this->m_data->m_wheelParams + 0x10 + lVar9 * 0x28) +
-       param_5->m_viscosityFrictionCoefficient;
+       axleParamsOut->m_viscosityFrictionCoefficient;
   fVar18 = *(float *)(*(longlong *)&this->m_data->m_wheelParams + 0x14 + lVar9 * 0x28);
-  param_5->m_wheelDownForce = param_3 + param_5->m_wheelDownForce;
-  param_5->m_forwardForce = param_2 + param_5->m_forwardForce;
-  param_5->m_maxFrictionCoefficient = fVar20 * fVar18 + param_5->m_maxFrictionCoefficient;
-  if ((param_5->m_wheelFixed == '\0') && (*(char *)(lVar9 + *(longlong *)&this->m_isFixed) == '\0'))
-  {
+  axleParamsOut->m_wheelDownForce = suspensionForceAtWheel + axleParamsOut->m_wheelDownForce;
+  axleParamsOut->m_forwardForce = linearForceAtWheel + axleParamsOut->m_forwardForce;
+  axleParamsOut->m_maxFrictionCoefficient =
+       fVar20 * fVar18 + axleParamsOut->m_maxFrictionCoefficient;
+  if ((axleParamsOut->m_wheelFixed == '\0') &&
+     (*(char *)(lVar9 + *(longlong *)&this->m_isFixed) == '\0')) {
     uVar7 = '\0';
   }
   else {
     uVar7 = '\x01';
   }
-  param_5->m_wheelFixed = uVar7;
-  param_5->m_slipVelocityFactor =
+  axleParamsOut->m_wheelFixed = uVar7;
+  axleParamsOut->m_slipVelocityFactor =
        fVar17 * *(float *)(*(longlong *)&this->m_data->m_wheelParams + 0x18 + lVar9 * 0x28) *
-       param_4 + param_5->m_slipVelocityFactor;
+       estimatedCarSpeed + axleParamsOut->m_slipVelocityFactor;
   return;
 }
 
@@ -1393,10 +1405,11 @@ hknpVehicleInstance::getAxleParamsFromWheel
 
 void __thiscall
 hknpVehicleInstance::prepareAxleParams
-          (hknpVehicleInstance *this,float param_1,hkArray<float,hkContainerHeapAllocator> *param_2,
-          hkArray<float,hkContainerHeapAllocator> *param_3,hknpBodyId *param_4,
-          hkpVehicleFrictionSolverParams *param_5,hkpVelocityAccumulator *param_6,
-          hkpVelocityAccumulator *param_7)
+          (hknpVehicleInstance *this,float deltaTime,
+          hkArray<float,hkContainerHeapAllocator> *suspensionForceAtWheel,
+          hkArray<float,hkContainerHeapAllocator> *totalLinearForceAtWheel,hknpBodyId *groundBody,
+          hkpVehicleFrictionSolverParams *frictionParams,hkpVelocityAccumulator *groundAccum,
+          hkpVelocityAccumulator *groundAccumAtIntegration)
 
 {
   hkEnum<hkpVelocityAccumulator::hkpAccumulatorContext,unsigned_char> *phVar1;
@@ -1414,7 +1427,7 @@ hknpVehicleInstance::prepareAxleParams
   undefined1 auVar13 [16];
   longlong lVar14;
   longlong lVar15;
-  hknpMotion *this_00;
+  hknpMotion *motion;
   hknpVehicleData *phVar16;
   hknpBodyId *phVar17;
   __m128 *p_Var18;
@@ -1448,9 +1461,9 @@ hknpVehicleInstance::prepareAxleParams
   undefined1 auVar38 [16];
   
   auVar40._4_60_ = in_register_00001244;
-  auVar40._0_4_ = param_1;
+  auVar40._0_4_ = deltaTime;
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_88.m128_u64[0] = (ulong64)param_3;
+  local_88.m128_u64[0] = (ulong64)totalLinearForceAtWheel;
   (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,auVar40._0_8_);
   lVar14 = (**(code **)((longlong)*this->m_world + 200))();
   phVar16 = this->m_data;
@@ -1478,7 +1491,7 @@ hknpVehicleInstance::prepareAxleParams
       cVar3 = *(char *)(*(longlong *)&phVar16->m_wheelParams + 0x24 + local_b8);
       uVar4 = *(uint *)(*(longlong *)&this->m_wheelsInfo + 0x24 + lVar19);
       if ((uVar4 & 0xffffff) != 0xffffff) {
-        if ((param_4[cVar3].m_serialAndIndex & 0xffffff) != 0xffffff) {
+        if ((groundBody[cVar3].m_serialAndIndex & 0xffffff) != 0xffffff) {
           phVar5 = this->m_world;
           hVar6 = *phVar5;
           lVar15 = (**(code **)((longlong)hVar6 + 0x68))(phVar5);
@@ -1499,12 +1512,13 @@ hknpVehicleInstance::prepareAxleParams
           auVar22 = vshufps_avx(auVar22,auVar22,0xff);
           if (auVar24._0_4_ <= auVar22._0_4_) goto LAB_142fb5643;
         }
-        param_4[cVar3].m_serialAndIndex = uVar4;
+        groundBody[cVar3].m_serialAndIndex = uVar4;
       }
 LAB_142fb5643:
       getAxleParamsFromWheel
                 (this,iVar20,*(float *)(*(longlong *)local_88.m128_u64[0] + lVar14),
-                 *(float *)(*(longlong *)param_2 + lVar14),fVar41,param_5->m_axleParams + cVar3);
+                 *(float *)(*(longlong *)suspensionForceAtWheel + lVar14),fVar41,
+                 frictionParams->m_axleParams + cVar3);
       iVar20 = iVar20 + 1;
       phVar16 = this->m_data;
       local_b8 = local_b8 + 0x28;
@@ -1513,12 +1527,12 @@ LAB_142fb5643:
     } while (iVar20 < phVar16->m_numWheels);
   }
   iVar20 = 0;
-  param_5->m_maxVelocityForPositionalFriction = phVar16->m_maxVelocityForPositionalFriction;
+  frictionParams->m_maxVelocityForPositionalFriction = phVar16->m_maxVelocityForPositionalFriction;
   if (0 < *(int *)&(this->m_data->m_numWheelsPerAxle).field_0x8) {
-    p_Var18 = &param_5->m_axleParams[0].m_forwardDirWs.m_quad;
-    lVar14 = (longlong)param_7 - (longlong)param_6;
-    phVar21 = &param_6->m_context;
-    phVar17 = param_4;
+    p_Var18 = &frictionParams->m_axleParams[0].m_forwardDirWs.m_quad;
+    lVar14 = (longlong)groundAccumAtIntegration - (longlong)groundAccum;
+    phVar21 = &groundAccum->m_context;
+    phVar17 = groundBody;
     do {
       auVar22 = *(undefined1 (*) [16])p_Var18[-1].m128_f32;
       auVar27 = vdpps_avx(auVar22,auVar22,0x7f);
@@ -1571,8 +1585,8 @@ LAB_142fb5643:
            hVar2.m_quad._12_4_;
       *p_Var18 = _Var30;
       uVar4 = phVar17->m_serialAndIndex;
-      p_Var18[1].m128_u64[0] = (ulong64)(param_6 + iVar20);
-      *(hkpVelocityAccumulator **)((longlong)p_Var18 + 0x18) = param_6 + iVar20;
+      p_Var18[1].m128_u64[0] = (ulong64)(groundAccum + iVar20);
+      *(hkpVelocityAccumulator **)((longlong)p_Var18 + 0x18) = groundAccum + iVar20;
       if ((uVar4 & 0xffffff) == 0xffffff) {
         phVar21[-1] = '\x01';
         phVar21->m_storage = '\0';
@@ -1591,16 +1605,16 @@ LAB_142fb5643:
         lVar19 = (**(code **)((longlong)hVar6 + 0x68))(phVar5,uVar4);
         lVar19 = (**(code **)((longlong)hVar6 + 200))(phVar5,*(undefined4 *)(lVar19 + 0x40));
         if (*(int *)(lVar19 + 0x2c) == 0) {
-          (**(code **)(this->_padding_ + 0x70))(this,uVar4,param_6 + iVar20);
+          (**(code **)(this->_padding_ + 0x70))(this,uVar4,groundAccum + iVar20);
         }
-        else if ((iVar20 < 1) || (uVar4 != param_4->m_serialAndIndex)) {
+        else if ((iVar20 < 1) || (uVar4 != groundBody->m_serialAndIndex)) {
           phVar5 = this->m_world;
           hVar6 = *phVar5;
           lVar19 = (**(code **)((longlong)hVar6 + 0x68))(phVar5,uVar4);
-          this_00 = (hknpMotion *)
-                    (**(code **)((longlong)hVar6 + 200))(phVar5,*(undefined4 *)(lVar19 + 0x40));
-          buildAccumulator(this,this_00,(hkTransformf *)(g_vectorfConstants + 0x20),param_6 + iVar20
-                          );
+          motion = (hknpMotion *)
+                   (**(code **)((longlong)hVar6 + 200))(phVar5,*(undefined4 *)(lVar19 + 0x40));
+          buildAccumulator(this,motion,(hkTransformf *)(g_vectorfConstants + 0x20),
+                           groundAccum + iVar20);
           lVar19 = (**(code **)((longlong)*this->m_world + 0x68))
                              (this->m_world,(int)this->_padding_);
           lVar19 = (**(code **)((longlong)*this->m_world + 200))
@@ -1609,7 +1623,7 @@ LAB_142fb5643:
           auVar24._0_8_ = *(ulonglong *)(lVar19 + 0x20);
           auVar22 = vpunpcklwd_avx((undefined1  [16])0x0,auVar24);
           auVar25._8_8_ = 0;
-          auVar25._0_8_ = *(ulonglong *)this_00->m_inverseInertia;
+          auVar25._0_8_ = *(ulonglong *)motion->m_inverseInertia;
           auVar24 = vshufps_avx(auVar22,auVar22,0xff);
           fVar41 = this->m_data->m_maxFrictionSolverMassRatio;
           auVar22 = vpunpcklwd_avx((undefined1  [16])0x0,auVar25);
@@ -1634,9 +1648,9 @@ LAB_142fb5643:
             *(float *)(phVar21 + 0x3b) =
                  auVar22._12_4_ * auVar27._12_4_ * auVar24._12_4_ * fVar41 * fVar33;
           }
-          uVar34 = (this_00->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[0];
-          uVar36 = (this_00->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[1];
-          hknpMotion::getAngularVelocity(this_00,(hkVector4f *)&local_88);
+          uVar34 = (motion->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[0];
+          uVar36 = (motion->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[1];
+          hknpMotion::getAngularVelocity(motion,(hkVector4f *)&local_88);
           auVar13._8_8_ = local_88.m128_u64[1];
           auVar13._0_8_ = local_88.m128_u64[0];
           phVar21[lVar14 + -1].m_storage =
@@ -1674,7 +1688,8 @@ LAB_142fb5643:
           *(ulong64 *)(phVar21 + lVar14 + 0x6f + 8) = uVar12;
           auVar22 = vshufps_avx(auVar13,auVar13,0x55);
           auVar24 = vshufps_avx(auVar13,auVar13,0);
-          *(hkpVelocityAccumulator **)((longlong)p_Var18 + 0x18) = param_7 + iVar20;
+          *(hkpVelocityAccumulator **)((longlong)p_Var18 + 0x18) = groundAccumAtIntegration + iVar20
+          ;
           fVar41 = *(float *)(phVar21 + 0x43);
           fVar31 = *(float *)(phVar21 + 0x47);
           fVar32 = *(float *)(phVar21 + 0x4b);
@@ -1700,9 +1715,9 @@ LAB_142fb5643:
           *(ulong64 *)(phVar21 + lVar14 + 0xf + 8) = uVar36;
         }
         else {
-          p_Var18[1].m128_u64[0] = (ulong64)param_5->m_axleParams[0].m_groundObject;
+          p_Var18[1].m128_u64[0] = (ulong64)frictionParams->m_axleParams[0].m_groundObject;
           *(hkpVelocityAccumulator **)((longlong)p_Var18 + 0x18) =
-               param_5->m_axleParams[0].m_groundObjectAtLastIntegration;
+               frictionParams->m_axleParams[0].m_groundObjectAtLastIntegration;
         }
       }
       iVar20 = iVar20 + 1;
@@ -1719,7 +1734,7 @@ LAB_142fb5643:
 
 void __thiscall
 hknpVehicleInstance::getExtraTorqueFactor
-          (hknpVehicleInstance *this,float param_1,hkpVelocityAccumulator *param_2)
+          (hknpVehicleInstance *this,float deltaTime,hkpVelocityAccumulator *accumulatorForChassis)
 
 {
   hknpVehicleData *phVar1;
@@ -1737,7 +1752,7 @@ hknpVehicleInstance::getExtraTorqueFactor
   phVar1 = this->m_data;
   if (phVar1->m_extraTorqueFactor != 0.0) {
     auVar11 = ZEXT416((uint)(phVar1->m_extraTorqueFactor *
-                             this->m_mainSteeringAngleAssumingNoReduction * param_1));
+                             this->m_mainSteeringAngleAssumingNoReduction * deltaTime));
     auVar11 = vshufps_avx(auVar11,auVar11,0);
     fVar2 = *(float *)&(phVar1->m_chassisOrientation).field_0x4;
     fVar3 = *(float *)&(phVar1->m_chassisOrientation).field_0x8;
@@ -1745,16 +1760,19 @@ hknpVehicleInstance::getExtraTorqueFactor
     fVar5 = (phVar1->m_chassisFrictionInertiaInvDiag).m_quad.m128_f32[1];
     fVar6 = (phVar1->m_chassisFrictionInertiaInvDiag).m_quad.m128_f32[2];
     fVar7 = (phVar1->m_chassisFrictionInertiaInvDiag).m_quad.m128_f32[3];
-    fVar8 = (param_2->m_angularVel).m_quad.m128_f32[1];
-    fVar9 = (param_2->m_angularVel).m_quad.m128_f32[2];
-    fVar10 = (param_2->m_angularVel).m_quad.m128_f32[3];
-    (param_2->m_angularVel).m_quad.m128_f32[0] =
+    fVar8 = (accumulatorForChassis->m_angularVel).m_quad.m128_f32[1];
+    fVar9 = (accumulatorForChassis->m_angularVel).m_quad.m128_f32[2];
+    fVar10 = (accumulatorForChassis->m_angularVel).m_quad.m128_f32[3];
+    (accumulatorForChassis->m_angularVel).m_quad.m128_f32[0] =
          auVar11._0_4_ * *(float *)&phVar1->m_chassisOrientation *
          (phVar1->m_chassisFrictionInertiaInvDiag).m_quad.m128_f32[0] +
-         (param_2->m_angularVel).m_quad.m128_f32[0];
-    (param_2->m_angularVel).m_quad.m128_f32[1] = auVar11._4_4_ * fVar2 * fVar5 + fVar8;
-    (param_2->m_angularVel).m_quad.m128_f32[2] = auVar11._8_4_ * fVar3 * fVar6 + fVar9;
-    (param_2->m_angularVel).m_quad.m128_f32[3] = auVar11._12_4_ * fVar4 * fVar7 + fVar10;
+         (accumulatorForChassis->m_angularVel).m_quad.m128_f32[0];
+    (accumulatorForChassis->m_angularVel).m_quad.m128_f32[1] = auVar11._4_4_ * fVar2 * fVar5 + fVar8
+    ;
+    (accumulatorForChassis->m_angularVel).m_quad.m128_f32[2] = auVar11._8_4_ * fVar3 * fVar6 + fVar9
+    ;
+    (accumulatorForChassis->m_angularVel).m_quad.m128_f32[3] =
+         auVar11._12_4_ * fVar4 * fVar7 + fVar10;
   }
   return;
 }
@@ -1764,15 +1782,16 @@ hknpVehicleInstance::getExtraTorqueFactor
 
 void __thiscall
 hknpVehicleInstance::applyFrictionSolver
-          (hknpVehicleInstance *this,float param_1,hkpVehicleFrictionSolverParams *param_2)
+          (hknpVehicleInstance *this,float deltaTime,hkpVehicleFrictionSolverParams *frictionParams)
 
 {
   hkpVehicleStepInfo local_res8 [4];
   
-  local_res8[0].m_invDeltaTime = 1.0 / param_1;
-  local_res8[0].m_deltaTime = param_1;
+  local_res8[0].m_invDeltaTime = 1.0 / deltaTime;
+  local_res8[0].m_deltaTime = deltaTime;
   hkVehicleFrictionApplyVehicleFriction
-            (local_res8,&this->m_data->m_frictionDescription,param_2,&this->m_frictionStatus);
+            (local_res8,&this->m_data->m_frictionDescription,frictionParams,&this->m_frictionStatus)
+  ;
   return;
 }
 
@@ -1781,69 +1800,71 @@ hknpVehicleInstance::applyFrictionSolver
 
 void __thiscall
 hknpVehicleInstance::prepareChassisParams
-          (hknpVehicleInstance *this,hkpVehicleFrictionSolverParams *param_1)
+          (hknpVehicleInstance *this,hkpVehicleFrictionSolverParams *frictionParams)
 
 {
   ulong64 uVar1;
   ulong64 uVar2;
   ulong64 uVar3;
-  hkTransformf *phVar4;
-  longlong lVar5;
-  hknpMotion *phVar6;
+  hkTransformf *transform;
+  longlong lVar4;
+  hknpMotion *motion;
   
-  phVar4 = (hkTransformf *)
-           (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
-  lVar5 = (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
-  phVar6 = (hknpMotion *)
+  transform = (hkTransformf *)
+              (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
+  lVar4 = (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
+  motion = (hknpMotion *)
            (**(code **)((longlong)*this->m_world + 200))
-                     (this->m_world,*(undefined4 *)(lVar5 + 0x40));
-  buildAccumulator(this,phVar6,phVar4,&param_1->m_chassis);
+                     (this->m_world,*(undefined4 *)(lVar4 + 0x40));
+  buildAccumulator(this,motion,transform,&frictionParams->m_chassis);
   uVar1 = (this->m_data->m_chassisFrictionInertiaInvDiag).m_quad.m128_u64[1];
-  (param_1->m_chassis).m_invMasses.m_quad.m128_u64[0] =
+  (frictionParams->m_chassis).m_invMasses.m_quad.m128_u64[0] =
        (this->m_data->m_chassisFrictionInertiaInvDiag).m_quad.m128_u64[0];
-  (param_1->m_chassis).m_invMasses.m_quad.m128_u64[1] = uVar1;
-  (param_1->m_chassisAtLastIntegration).m_type.m_storage = (param_1->m_chassis).m_type.m_storage;
-  (param_1->m_chassisAtLastIntegration).m_context.m_storage =
-       (param_1->m_chassis).m_context.m_storage;
-  (param_1->m_chassisAtLastIntegration).m_deactivationClass =
-       (param_1->m_chassis).m_deactivationClass;
-  (param_1->m_chassisAtLastIntegration).m_gravityFactor = (param_1->m_chassis).m_gravityFactor;
-  uVar1 = (param_1->m_chassis).m_linearVel.m_quad.m128_u64[1];
-  uVar2 = (param_1->m_chassis).m_angularVel.m_quad.m128_u64[0];
-  uVar3 = (param_1->m_chassis).m_angularVel.m_quad.m128_u64[1];
-  (param_1->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[0] =
-       (param_1->m_chassis).m_linearVel.m_quad.m128_u64[0];
-  (param_1->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[1] = uVar1;
-  (param_1->m_chassisAtLastIntegration).m_angularVel.m_quad.m128_u64[0] = uVar2;
-  (param_1->m_chassisAtLastIntegration).m_angularVel.m_quad.m128_u64[1] = uVar3;
-  uVar1 = (param_1->m_chassis).m_invMasses.m_quad.m128_u64[1];
-  (param_1->m_chassisAtLastIntegration).m_invMasses.m_quad.m128_u64[0] =
-       (param_1->m_chassis).m_invMasses.m_quad.m128_u64[0];
-  (param_1->m_chassisAtLastIntegration).m_invMasses.m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_chassis).m_scratch0.m_quad.m128_u64[1];
-  uVar2 = (param_1->m_chassis).m_scratch1.m_quad.m128_u64[0];
-  uVar3 = (param_1->m_chassis).m_scratch1.m_quad.m128_u64[1];
-  (param_1->m_chassisAtLastIntegration).m_scratch0.m_quad.m128_u64[0] =
-       (param_1->m_chassis).m_scratch0.m_quad.m128_u64[0];
-  (param_1->m_chassisAtLastIntegration).m_scratch0.m_quad.m128_u64[1] = uVar1;
-  (param_1->m_chassisAtLastIntegration).m_scratch1.m_quad.m128_u64[0] = uVar2;
-  (param_1->m_chassisAtLastIntegration).m_scratch1.m_quad.m128_u64[1] = uVar3;
-  uVar1 = (param_1->m_chassis).m_scratch2.m_quad.m128_u64[1];
-  uVar2 = (param_1->m_chassis).m_scratch3.m_quad.m128_u64[0];
-  uVar3 = (param_1->m_chassis).m_scratch3.m_quad.m128_u64[1];
-  (param_1->m_chassisAtLastIntegration).m_scratch2.m_quad.m128_u64[0] =
-       (param_1->m_chassis).m_scratch2.m_quad.m128_u64[0];
-  (param_1->m_chassisAtLastIntegration).m_scratch2.m_quad.m128_u64[1] = uVar1;
-  (param_1->m_chassisAtLastIntegration).m_scratch3.m_quad.m128_u64[0] = uVar2;
-  (param_1->m_chassisAtLastIntegration).m_scratch3.m_quad.m128_u64[1] = uVar3;
+  (frictionParams->m_chassis).m_invMasses.m_quad.m128_u64[1] = uVar1;
+  (frictionParams->m_chassisAtLastIntegration).m_type.m_storage =
+       (frictionParams->m_chassis).m_type.m_storage;
+  (frictionParams->m_chassisAtLastIntegration).m_context.m_storage =
+       (frictionParams->m_chassis).m_context.m_storage;
+  (frictionParams->m_chassisAtLastIntegration).m_deactivationClass =
+       (frictionParams->m_chassis).m_deactivationClass;
+  (frictionParams->m_chassisAtLastIntegration).m_gravityFactor =
+       (frictionParams->m_chassis).m_gravityFactor;
+  uVar1 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_u64[1];
+  uVar2 = (frictionParams->m_chassis).m_angularVel.m_quad.m128_u64[0];
+  uVar3 = (frictionParams->m_chassis).m_angularVel.m_quad.m128_u64[1];
+  (frictionParams->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[0] =
+       (frictionParams->m_chassis).m_linearVel.m_quad.m128_u64[0];
+  (frictionParams->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[1] = uVar1;
+  (frictionParams->m_chassisAtLastIntegration).m_angularVel.m_quad.m128_u64[0] = uVar2;
+  (frictionParams->m_chassisAtLastIntegration).m_angularVel.m_quad.m128_u64[1] = uVar3;
+  uVar1 = (frictionParams->m_chassis).m_invMasses.m_quad.m128_u64[1];
+  (frictionParams->m_chassisAtLastIntegration).m_invMasses.m_quad.m128_u64[0] =
+       (frictionParams->m_chassis).m_invMasses.m_quad.m128_u64[0];
+  (frictionParams->m_chassisAtLastIntegration).m_invMasses.m_quad.m128_u64[1] = uVar1;
+  uVar1 = (frictionParams->m_chassis).m_scratch0.m_quad.m128_u64[1];
+  uVar2 = (frictionParams->m_chassis).m_scratch1.m_quad.m128_u64[0];
+  uVar3 = (frictionParams->m_chassis).m_scratch1.m_quad.m128_u64[1];
+  (frictionParams->m_chassisAtLastIntegration).m_scratch0.m_quad.m128_u64[0] =
+       (frictionParams->m_chassis).m_scratch0.m_quad.m128_u64[0];
+  (frictionParams->m_chassisAtLastIntegration).m_scratch0.m_quad.m128_u64[1] = uVar1;
+  (frictionParams->m_chassisAtLastIntegration).m_scratch1.m_quad.m128_u64[0] = uVar2;
+  (frictionParams->m_chassisAtLastIntegration).m_scratch1.m_quad.m128_u64[1] = uVar3;
+  uVar1 = (frictionParams->m_chassis).m_scratch2.m_quad.m128_u64[1];
+  uVar2 = (frictionParams->m_chassis).m_scratch3.m_quad.m128_u64[0];
+  uVar3 = (frictionParams->m_chassis).m_scratch3.m_quad.m128_u64[1];
+  (frictionParams->m_chassisAtLastIntegration).m_scratch2.m_quad.m128_u64[0] =
+       (frictionParams->m_chassis).m_scratch2.m_quad.m128_u64[0];
+  (frictionParams->m_chassisAtLastIntegration).m_scratch2.m_quad.m128_u64[1] = uVar1;
+  (frictionParams->m_chassisAtLastIntegration).m_scratch3.m_quad.m128_u64[0] = uVar2;
+  (frictionParams->m_chassisAtLastIntegration).m_scratch3.m_quad.m128_u64[1] = uVar3;
   hkVector4f::setRotatedDir
-            (&(param_1->m_chassisAtLastIntegration).m_angularVel,
-             (hkMatrix3Impl<float> *)&(param_1->m_chassis).m_scratch0,
-             &phVar6->m_previousStepAngularVelocityLocal);
-  uVar1 = (phVar6->m_previousStepLinearVelocity).m_quad.m128_u64[1];
-  (param_1->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[0] =
-       (phVar6->m_previousStepLinearVelocity).m_quad.m128_u64[0];
-  (param_1->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[1] = uVar1;
+            (&(frictionParams->m_chassisAtLastIntegration).m_angularVel,
+             (hkMatrix3Impl<float> *)&(frictionParams->m_chassis).m_scratch0,
+             &motion->m_previousStepAngularVelocityLocal);
+  uVar1 = (motion->m_previousStepLinearVelocity).m_quad.m128_u64[1];
+  (frictionParams->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[0] =
+       (motion->m_previousStepLinearVelocity).m_quad.m128_u64[0];
+  (frictionParams->m_chassisAtLastIntegration).m_linearVel.m_quad.m128_u64[1] = uVar1;
   return;
 }
 
@@ -1853,7 +1874,8 @@ hknpVehicleInstance::prepareChassisParams
 
 void __thiscall
 hknpVehicleInstance::calcChassisVelocities
-          (hknpVehicleInstance *this,hkpVelocityAccumulator *param_1,StepResults *param_2)
+          (hknpVehicleInstance *this,hkpVelocityAccumulator *accumulatorForChassis,
+          StepResults *vehicleResults)
 
 {
   undefined1 auVar1 [16];
@@ -1873,11 +1895,12 @@ hknpVehicleInstance::calcChassisVelocities
   lVar6 = (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
   lVar6 = (**(code **)((longlong)*this->m_world + 200))(this->m_world,*(undefined4 *)(lVar6 + 0x40))
   ;
-  uVar5 = (param_1->m_linearVel).m_quad.m128_u64[1];
+  uVar5 = (accumulatorForChassis->m_linearVel).m_quad.m128_u64[1];
   auVar1 = *(undefined1 (*) [16])(lVar6 + 0x10);
-  (param_2->m_chassisLinearVel).m_quad.m128_u64[0] = (param_1->m_linearVel).m_quad.m128_u64[0];
-  (param_2->m_chassisLinearVel).m_quad.m128_u64[1] = uVar5;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_angularVel).m_quad.m128_f32;
+  (vehicleResults->m_chassisLinearVel).m_quad.m128_u64[0] =
+       (accumulatorForChassis->m_linearVel).m_quad.m128_u64[0];
+  (vehicleResults->m_chassisLinearVel).m_quad.m128_u64[1] = uVar5;
+  auVar2 = *(undefined1 (*) [16])(accumulatorForChassis->m_angularVel).m_quad.m128_f32;
   auVar3 = vshufps_avx(auVar1,auVar1,0xff);
   auVar4 = vshufps_avx(auVar2,auVar2,0xc9);
   auVar13._0_4_ = auVar4._0_4_ * auVar1._0_4_;
@@ -1905,10 +1928,10 @@ hknpVehicleInstance::calcChassisVelocities
   fVar9 = auVar8._4_4_ * auVar2._4_4_ + auVar4._4_4_ * auVar1._4_4_ + auVar3._4_4_ * fVar9;
   fVar10 = auVar8._8_4_ * auVar2._8_4_ + auVar4._8_4_ * auVar1._8_4_ + auVar3._8_4_ * fVar10;
   fVar11 = auVar8._12_4_ * auVar2._12_4_ + auVar4._12_4_ * auVar1._12_4_ + auVar3._12_4_ * fVar11;
-  (param_2->m_chassisAngularVel).m_quad.m128_f32[0] = fVar7 + fVar7;
-  (param_2->m_chassisAngularVel).m_quad.m128_f32[1] = fVar9 + fVar9;
-  (param_2->m_chassisAngularVel).m_quad.m128_f32[2] = fVar10 + fVar10;
-  (param_2->m_chassisAngularVel).m_quad.m128_f32[3] = fVar11 + fVar11;
+  (vehicleResults->m_chassisAngularVel).m_quad.m128_f32[0] = fVar7 + fVar7;
+  (vehicleResults->m_chassisAngularVel).m_quad.m128_f32[1] = fVar9 + fVar9;
+  (vehicleResults->m_chassisAngularVel).m_quad.m128_f32[2] = fVar10 + fVar10;
+  (vehicleResults->m_chassisAngularVel).m_quad.m128_f32[3] = fVar11 + fVar11;
   return;
 }
 
@@ -1917,8 +1940,9 @@ hknpVehicleInstance::calcChassisVelocities
 
 void __thiscall
 hknpVehicleInstance::calcGroundBodyVelocities
-          (hknpVehicleInstance *this,float param_1,hkpVehicleFrictionSolverAxleParams *param_2,
-          hknpBodyId *param_3,StepResults *param_4,hkVector4f *param_5,hkVector4f *param_6)
+          (hknpVehicleInstance *this,float deltaTime,hkpVehicleFrictionSolverAxleParams *axleParams,
+          hknpBodyId *groundBody,StepResults *vehicleResults,hkVector4f *originalLinearVels,
+          hkVector4f *originalAngularVels)
 
 {
   float *pfVar1;
@@ -1945,24 +1969,24 @@ hknpVehicleInstance::calcGroundBodyVelocities
   float fVar21;
   
   auVar20._4_60_ = in_register_00001244;
-  auVar20._0_4_ = param_1;
+  auVar20._0_4_ = deltaTime;
   iVar12 = 0;
   auVar20 = ZEXT1664(auVar20._0_16_);
   if (0 < *(int *)&(this->m_data->m_numWheelsPerAxle).field_0x8) {
-    pphVar14 = &param_2->m_groundObject;
-    p_Var15 = &param_4->m_groundBodyAngularVel[0].m_quad;
+    pphVar14 = &axleParams->m_groundObject;
+    p_Var15 = &vehicleResults->m_groundBodyAngularVel[0].m_quad;
     fVar21 = 10.0;
-    phVar13 = param_3;
+    phVar13 = groundBody;
     do {
-      *(undefined4 *)((longlong)phVar13 + (longlong)param_4 + (0x60 - (longlong)param_3)) = 0xffffff
-      ;
+      *(undefined4 *)((longlong)phVar13 + (longlong)vehicleResults + (0x60 - (longlong)groundBody))
+           = 0xffffff;
       if ((phVar13->m_serialAndIndex & 0xffffff) != 0xffffff) {
         phVar3 = this->m_world;
         hVar4 = *phVar3;
         lVar11 = (**(code **)((longlong)hVar4 + 0x68))(phVar3);
         lVar11 = (**(code **)((longlong)hVar4 + 200))(phVar3,*(undefined4 *)(lVar11 + 0x40));
         if ((*(int *)(lVar11 + 0x2c) != 0) &&
-           ((iVar12 == 0 || (param_3->m_serialAndIndex != param_3[1].m_serialAndIndex)))) {
+           ((iVar12 == 0 || (groundBody->m_serialAndIndex != groundBody[1].m_serialAndIndex)))) {
           phVar5 = *pphVar14;
           auVar17._0_12_ = ZEXT812(0);
           auVar17._12_4_ = 0;
@@ -1984,22 +2008,24 @@ hknpVehicleInstance::calcGroundBodyVelocities
                              0x74);
           auVar17 = vsubps_avx(auVar17 | auVar6 | auVar7,
                                *(undefined1 (*) [16])
-                                ((longlong)param_6 + (-0x40 - (longlong)param_4) + (longlong)p_Var15
-                                ));
+                                ((longlong)originalAngularVels + (-0x40 - (longlong)vehicleResults)
+                                + (longlong)p_Var15));
           auVar17 = vminps_avx(auVar17,auVar16);
           auVar17 = vmaxps_avx(auVar17,auVar19);
           auVar6 = vsubps_avx((undefined1  [16])(phVar5->m_linearVel).m_quad,
                               *(undefined1 (*) [16])
-                               ((longlong)param_5 + (-0x40 - (longlong)param_4) + (longlong)p_Var15)
-                             );
-          pfVar1 = (float *)(p_Var15->m128_i8 + (longlong)param_6 + (-0x40 - (longlong)param_4));
+                               ((longlong)originalLinearVels + (-0x40 - (longlong)vehicleResults) +
+                               (longlong)p_Var15));
+          pfVar1 = (float *)(p_Var15->m128_i8 +
+                            (longlong)originalAngularVels + (-0x40 - (longlong)vehicleResults));
           hVar18.m_quad._0_4_ = auVar17._0_4_ + *pfVar1;
           hVar18.m_quad._4_4_ = auVar17._4_4_ + pfVar1[1];
           hVar18.m_quad._8_4_ = auVar17._8_4_ + pfVar1[2];
           hVar18.m_quad._12_4_ = auVar17._12_4_ + pfVar1[3];
           auVar16 = vminps_avx(auVar6,auVar16);
           auVar16 = vmaxps_avx(auVar16,auVar19);
-          pfVar1 = (float *)(p_Var15->m128_i8 + (longlong)param_5 + (-0x40 - (longlong)param_4));
+          pfVar1 = (float *)(p_Var15->m128_i8 +
+                            (longlong)originalLinearVels + (-0x40 - (longlong)vehicleResults));
           fVar8 = pfVar1[1];
           fVar9 = pfVar1[2];
           fVar10 = pfVar1[3];
@@ -2008,7 +2034,7 @@ hknpVehicleInstance::calcGroundBodyVelocities
           *(float *)((longlong)p_Var15 + -0x18) = auVar16._8_4_ + fVar9;
           *(float *)((longlong)p_Var15 + -0x14) = auVar16._12_4_ + fVar10;
           *p_Var15 = hVar18.m_quad;
-          *(uint *)((longlong)phVar13 + (longlong)param_4 + (0x60 - (longlong)param_3)) =
+          *(uint *)((longlong)phVar13 + (longlong)vehicleResults + (0x60 - (longlong)groundBody)) =
                phVar13->m_serialAndIndex;
         }
       }
@@ -2029,8 +2055,8 @@ hknpVehicleInstance::calcGroundBodyVelocities
 
 void __thiscall
 hknpVehicleInstance::applyResultsToWheelInfo
-          (hknpVehicleInstance *this,float param_1,hknpBodyId *param_2,
-          hkpVehicleFrictionSolverParams *param_3)
+          (hknpVehicleInstance *this,float deltaTime,hknpBodyId *groundBodyIds,
+          hkpVehicleFrictionSolverParams *frictionParams)
 
 {
   char cVar1;
@@ -2039,15 +2065,15 @@ hknpVehicleInstance::applyResultsToWheelInfo
   hknpWorldReader hVar4;
   undefined1 auVar5 [16];
   longlong lVar6;
-  hkMatrix3Impl<float> *phVar7;
-  hknpVehicleData *phVar8;
+  hkMatrix3Impl<float> *a;
+  hknpVehicleData *phVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  int iVar11;
+  int iVar10;
   undefined1 in_register_00001244 [60];
-  float fVar12;
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auVar13 [64];
-  undefined1 auVar14 [64];
   undefined1 auStack_a8 [32];
   longlong local_88;
   hkpVehicleFrictionSolverParams *local_80;
@@ -2055,25 +2081,25 @@ hknpVehicleInstance::applyResultsToWheelInfo
   __m128 local_68;
   ulonglong local_58;
   
-  auVar14._4_60_ = in_register_00001244;
-  auVar14._0_4_ = param_1;
+  auVar13._4_60_ = in_register_00001244;
+  auVar13._0_4_ = deltaTime;
   local_58 = __security_cookie ^ (ulonglong)auStack_a8;
-  phVar8 = this->m_data;
-  iVar11 = 0;
-  auVar14 = ZEXT1664(auVar14._0_16_);
-  if ('\0' < phVar8->m_numWheels) {
-    lVar10 = 0;
+  phVar7 = this->m_data;
+  iVar10 = 0;
+  auVar13 = ZEXT1664(auVar13._0_16_);
+  if ('\0' < phVar7->m_numWheels) {
     lVar9 = 0;
-    auVar13 = ZEXT1264(ZEXT812(0));
+    lVar8 = 0;
+    auVar12 = ZEXT1264(ZEXT812(0));
     local_88 = 0;
-    local_80 = param_3;
-    local_78 = param_2;
+    local_80 = frictionParams;
+    local_78 = groundBodyIds;
     do {
       lVar2 = *(longlong *)&this->m_wheelsInfo;
-      cVar1 = *(char *)(*(longlong *)&phVar8->m_wheelParams + 0x24 + lVar10);
-      if ((*(uint *)(lVar9 + 0x24 + lVar2) & 0xffffff) == 0xffffff) {
+      cVar1 = *(char *)(*(longlong *)&phVar7->m_wheelParams + 0x24 + lVar9);
+      if ((*(uint *)(lVar8 + 0x24 + lVar2) & 0xffffff) == 0xffffff) {
 LAB_142fb3ad9:
-        fVar12 = auVar13._0_4_;
+        fVar11 = auVar12._0_4_;
       }
       else {
         phVar3 = this->m_world;
@@ -2081,48 +2107,48 @@ LAB_142fb3ad9:
         lVar6 = (**(code **)((longlong)hVar4 + 0x68))(phVar3);
         lVar6 = (**(code **)((longlong)hVar4 + 200))(phVar3,*(undefined4 *)(lVar6 + 0x40));
         if (*(int *)(lVar6 + 0x2c) != 0) goto LAB_142fb3ad9;
-        fVar12 = (this->m_frictionStatus).m_axis[cVar1].m_skid_energy_density;
+        fVar11 = (this->m_frictionStatus).m_axis[cVar1].m_skid_energy_density;
       }
-      *(float *)(lVar9 + 0xac + lVar2) = fVar12;
-      *(float *)(lVar9 + 0xb0 + lVar2) = (this->m_frictionStatus).m_axis[cVar1].m_side_force;
-      *(float *)(lVar9 + 0xb8 + lVar2) = (this->m_frictionStatus).m_axis[cVar1].m_side_slip_velocity
+      *(float *)(lVar8 + 0xac + lVar2) = fVar11;
+      *(float *)(lVar8 + 0xb0 + lVar2) = (this->m_frictionStatus).m_axis[cVar1].m_side_force;
+      *(float *)(lVar8 + 0xb8 + lVar2) = (this->m_frictionStatus).m_axis[cVar1].m_side_slip_velocity
       ;
-      *(float *)(lVar9 + 0xb4 + lVar2) =
+      *(float *)(lVar8 + 0xb4 + lVar2) =
            (this->m_frictionStatus).m_axis[cVar1].m_forward_slip_velocity;
-      phVar8 = this->m_data;
-      phVar7 = (hkMatrix3Impl<float> *)
-               (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
+      phVar7 = this->m_data;
+      a = (hkMatrix3Impl<float> *)
+          (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
       hkVector4f::setRotatedDir
-                ((hkVector4f *)&local_68,phVar7,
-                 (hkVector4f *)&(phVar8->m_chassisOrientation).field_0x10);
+                ((hkVector4f *)&local_68,a,(hkVector4f *)&(phVar7->m_chassisOrientation).field_0x10)
+      ;
       auVar5 = vdpps_avx((undefined1  [16])(local_80->m_chassis).m_linearVel.m_quad,
                          (undefined1  [16])local_68,0x7f);
-      fVar12 = auVar5._0_4_;
+      fVar11 = auVar5._0_4_;
       if (*(char *)(local_88 + *(longlong *)&this->m_isFixed) == '\0') {
         if ((local_78[cVar1].m_serialAndIndex & 0xffffff) != 0xffffff) {
           auVar5 = vdpps_avx((undefined1  [16])
                              ((local_80->m_axleParams[cVar1].m_groundObject)->m_linearVel).m_quad,
                              (undefined1  [16])local_68,0x7f);
-          fVar12 = fVar12 - auVar5._0_4_;
+          fVar11 = fVar11 - auVar5._0_4_;
         }
-        *(float *)(lVar9 + 0xa4 + lVar2) =
-             fVar12 / *(float *)(*(longlong *)&this->m_data->m_wheelParams + lVar10);
-        fVar12 = (fVar12 + *(float *)(lVar9 + 0xb4 + lVar2)) /
-                 *(float *)(*(longlong *)&this->m_data->m_wheelParams + lVar10);
-        *(float *)(lVar9 + 0xa8 + lVar2) = fVar12 * auVar14._0_4_ + *(float *)(lVar9 + 0xa8 + lVar2)
+        *(float *)(lVar8 + 0xa4 + lVar2) =
+             fVar11 / *(float *)(*(longlong *)&this->m_data->m_wheelParams + lVar9);
+        fVar11 = (fVar11 + *(float *)(lVar8 + 0xb4 + lVar2)) /
+                 *(float *)(*(longlong *)&this->m_data->m_wheelParams + lVar9);
+        *(float *)(lVar8 + 0xa8 + lVar2) = fVar11 * auVar13._0_4_ + *(float *)(lVar8 + 0xa8 + lVar2)
         ;
       }
       else {
-        *(undefined4 *)(lVar9 + 0xa4 + lVar2) = 0;
-        fVar12 = auVar13._0_4_;
+        *(undefined4 *)(lVar8 + 0xa4 + lVar2) = 0;
+        fVar11 = auVar12._0_4_;
       }
-      *(float *)(lVar9 + 0xa0 + lVar2) = fVar12;
-      phVar8 = this->m_data;
+      *(float *)(lVar8 + 0xa0 + lVar2) = fVar11;
+      phVar7 = this->m_data;
       local_88 = local_88 + 1;
-      iVar11 = iVar11 + 1;
-      lVar9 = lVar9 + 0xc0;
-      lVar10 = lVar10 + 0x28;
-    } while (iVar11 < phVar8->m_numWheels);
+      iVar10 = iVar10 + 1;
+      lVar8 = lVar8 + 0xc0;
+      lVar9 = lVar9 + 0x28;
+    } while (iVar10 < phVar7->m_numWheels);
   }
   return;
 }
@@ -2138,121 +2164,122 @@ LAB_142fb3ad9:
 
 void __thiscall
 hknpVehicleInstance::updateComponents
-          (hknpVehicleInstance *this,float param_1,CollisionDetectionWheelOutput *param_2,
-          AerodynamicsDragOutput *param_3,hkArray<float,hkContainerHeapAllocator> *param_4,
-          hkArray<float,hkContainerHeapAllocator> *param_5)
+          (hknpVehicleInstance *this,float deltaTime,CollisionDetectionWheelOutput *cdInfo,
+          AerodynamicsDragOutput *aerodynamicsDragInfo,
+          hkArray<float,hkContainerHeapAllocator> *suspensionForceAtWheel,
+          hkArray<float,hkContainerHeapAllocator> *totalLinearForceAtWheel)
 
 {
   hknpVehicleData *phVar1;
   longlong lVar2;
-  float *pfVar3;
-  hkMonitorStream *phVar4;
-  hkMemoryRouter *phVar5;
-  hkMemoryAllocator *phVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  float *pfVar9;
-  ulonglong uVar10;
-  char cVar11;
+  float *p;
+  hkMonitorStream *phVar3;
+  hkMemoryRouter *phVar4;
+  hkMemoryAllocator *phVar5;
+  ulonglong uVar6;
+  uint uVar7;
+  float *pfVar8;
+  ulonglong uVar9;
+  char cVar10;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar12 [64];
+  undefined1 auVar11 [64];
   undefined1 auStack_188 [32];
   FilteredDriverInputOutput local_168;
   TransmissionOutput local_158;
   WheelBreakingOutput local_138;
   ulonglong local_68;
   
-  auVar12._4_60_ = in_register_00001244;
-  auVar12._0_4_ = param_1;
+  auVar11._4_60_ = in_register_00001244;
+  auVar11._0_4_ = deltaTime;
   local_68 = __security_cookie ^ (ulonglong)auStack_188;
-  auVar12 = ZEXT1664(auVar12._0_16_);
-  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar4 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerBegin(phVar4,"TtUpdateComponents");
+  auVar11 = ZEXT1664(auVar11._0_16_);
+  phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar3 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerBegin(phVar3,"TtUpdateComponents");
   }
   local_138.m_brakingTorque._padding_ = (longlong)&local_138.m_brakingTorque.m_storage;
-  uVar10 = 0;
+  uVar9 = 0;
   local_138.m_isFixed._padding_ = (longlong)&local_138.m_isFixed.m_storage;
   local_138.m_brakingTorque._padding_._0_4_ = 0;
   local_138.m_brakingTorque._padding_._4_4_ = 0x80000020;
   local_138.m_isFixed._padding_._0_4_ = 0;
   local_138.m_isFixed._padding_._4_4_ = 0x80000020;
-  cVar11 = this->m_data->m_numWheels;
-  phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar5 == (hkMemoryRouter *)0x0) {
-    phVar5 = hkMemoryRouter::s_fallbackRouter;
+  cVar10 = this->m_data->m_numWheels;
+  phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar4 == (hkMemoryRouter *)0x0) {
+    phVar4 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar8 = cVar11 * 4 + 0x7fU & 0xffffff80;
-  local_158.m_wheelsTransmittedTorque = (phVar5->m_stack).m_cur;
-  if (((phVar5->m_stack).m_slabSize < (int)uVar8) ||
-     ((phVar5->m_stack).m_end <
-      (void *)((longlong)(int)uVar8 + (longlong)local_158.m_wheelsTransmittedTorque))) {
+  uVar7 = cVar10 * 4 + 0x7fU & 0xffffff80;
+  local_158.m_wheelsTransmittedTorque = (phVar4->m_stack).m_cur;
+  if (((phVar4->m_stack).m_slabSize < (int)uVar7) ||
+     ((phVar4->m_stack).m_end <
+      (void *)((longlong)(int)uVar7 + (longlong)local_158.m_wheelsTransmittedTorque))) {
     local_158.m_wheelsTransmittedTorque =
-         hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar8);
+         hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar7);
   }
   else {
-    (phVar5->m_stack).m_cur =
-         (void *)((longlong)(int)uVar8 + (longlong)local_158.m_wheelsTransmittedTorque);
+    (phVar4->m_stack).m_cur =
+         (void *)((longlong)(int)uVar7 + (longlong)local_158.m_wheelsTransmittedTorque);
   }
-  updateWheels(this,auVar12._0_4_,param_2);
-  updateDriverInput(this,auVar12._0_4_,&local_168);
-  updateSteering(this,auVar12._0_4_,&local_168);
-  updateTransmission(this,auVar12._0_4_,&local_158);
-  updateEngine(this,auVar12._0_4_,&local_168,&local_158);
-  updateBrake(this,auVar12._0_4_,&local_168,&local_138);
-  updateSuspension(this,auVar12._0_4_,param_2,param_4);
-  updateAerodynamics(this,auVar12._0_4_,param_3);
-  pfVar3 = local_158.m_wheelsTransmittedTorque;
+  updateWheels(this,auVar11._0_4_,cdInfo);
+  updateDriverInput(this,auVar11._0_4_,&local_168);
+  updateSteering(this,auVar11._0_4_,&local_168);
+  updateTransmission(this,auVar11._0_4_,&local_158);
+  updateEngine(this,auVar11._0_4_,&local_168,&local_158);
+  updateBrake(this,auVar11._0_4_,&local_168,&local_138);
+  updateSuspension(this,auVar11._0_4_,cdInfo,suspensionForceAtWheel);
+  updateAerodynamics(this,auVar11._0_4_,aerodynamicsDragInfo);
+  p = local_158.m_wheelsTransmittedTorque;
   phVar1 = this->m_data;
-  cVar11 = phVar1->m_numWheels;
-  if ('\0' < cVar11) {
-    lVar2 = *(longlong *)param_5;
-    uVar7 = uVar10;
-    pfVar9 = *(float **)&phVar1->m_wheelParams;
+  cVar10 = phVar1->m_numWheels;
+  if ('\0' < cVar10) {
+    lVar2 = *(longlong *)totalLinearForceAtWheel;
+    uVar6 = uVar9;
+    pfVar8 = *(float **)&phVar1->m_wheelParams;
     do {
-      uVar8 = (int)uVar10 + 1;
-      uVar10 = (ulonglong)uVar8;
-      *(float *)(uVar7 + lVar2) =
+      uVar7 = (int)uVar9 + 1;
+      uVar9 = (ulonglong)uVar7;
+      *(float *)(uVar6 + lVar2) =
            (*(float *)((longlong)
                        ((AlignedStorage<128,4> *)local_138.m_brakingTorque._padding_)->m_storage +
-                      uVar7) + *(float *)(uVar7 + (longlong)local_158.m_wheelsTransmittedTorque)) /
-           *pfVar9;
-      cVar11 = phVar1->m_numWheels;
-      uVar7 = uVar7 + 4;
-      pfVar9 = pfVar9 + 10;
-    } while ((int)uVar8 < (int)cVar11);
+                      uVar6) + *(float *)(uVar6 + (longlong)local_158.m_wheelsTransmittedTorque)) /
+           *pfVar8;
+      cVar10 = phVar1->m_numWheels;
+      uVar6 = uVar6 + 4;
+      pfVar8 = pfVar8 + 10;
+    } while ((int)uVar7 < (int)cVar10);
   }
-  phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar5 == (hkMemoryRouter *)0x0) {
-    phVar5 = hkMemoryRouter::s_fallbackRouter;
+  phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar4 == (hkMemoryRouter *)0x0) {
+    phVar4 = hkMemoryRouter::s_fallbackRouter;
   }
-  uVar8 = cVar11 * 4 + 0x7fU & 0xffffff80;
-  if ((((phVar5->m_stack).m_slabSize < (int)uVar8) ||
-      ((void *)((longlong)(int)uVar8 + (longlong)pfVar3) != (phVar5->m_stack).m_cur)) ||
-     ((phVar5->m_stack).m_firstNonLifoEnd == pfVar3)) {
-    hkLifoAllocator::slowBlockFree(&phVar5->m_stack,pfVar3,uVar8);
+  uVar7 = cVar10 * 4 + 0x7fU & 0xffffff80;
+  if ((((phVar4->m_stack).m_slabSize < (int)uVar7) ||
+      ((void *)((longlong)(int)uVar7 + (longlong)p) != (phVar4->m_stack).m_cur)) ||
+     ((phVar4->m_stack).m_firstNonLifoEnd == p)) {
+    hkLifoAllocator::slowBlockFree(&phVar4->m_stack,p,uVar7);
   }
   else {
-    (phVar5->m_stack).m_cur = pfVar3;
+    (phVar4->m_stack).m_cur = p;
   }
-  phVar4 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  if (phVar4 != (hkMonitorStream *)0x0) {
-    hkMonitorStream::timerEnd(phVar4,"Et");
+  phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+  if (phVar3 != (hkMonitorStream *)0x0) {
+    hkMonitorStream::timerEnd(phVar3,"Et");
   }
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_138.m_isFixed._padding_._0_4_ = 0;
   if (-1 < (int)local_138.m_isFixed._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
-              (phVar6,(void *)local_138.m_isFixed._padding_,1,
+              (phVar5,(void *)local_138.m_isFixed._padding_,1,
                local_138.m_isFixed._padding_._4_4_ & 0x3fffffff);
   }
   local_138.m_isFixed._padding_ = 0;
   local_138.m_isFixed._padding_._4_4_ = 0x80000000;
-  phVar6 = hkMemHeapAllocator();
+  phVar5 = hkMemHeapAllocator();
   local_138.m_brakingTorque._padding_._0_4_ = 0;
   if (-1 < (int)local_138.m_brakingTorque._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
-              (phVar6,(void *)local_138.m_brakingTorque._padding_,4,
+              (phVar5,(void *)local_138.m_brakingTorque._padding_,4,
                local_138.m_brakingTorque._padding_._4_4_ & 0x3fffffff);
   }
   return;
@@ -2264,8 +2291,8 @@ hknpVehicleInstance::updateComponents
 
 void __thiscall
 hknpVehicleInstance::applyAerodynamicDrag
-          (hknpVehicleInstance *this,float param_1,AerodynamicsDragOutput *param_2,
-          hkpVehicleFrictionSolverParams *param_3)
+          (hknpVehicleInstance *this,float deltaTime,AerodynamicsDragOutput *aerodynamicsDragInfo,
+          hkpVehicleFrictionSolverParams *frictionParams)
 
 {
   float fVar1;
@@ -2294,14 +2321,14 @@ hknpVehicleInstance::applyAerodynamicDrag
   undefined1 auVar24 [64];
   
   auVar10._4_8_ = SUB128(ZEXT812(0),4);
-  auVar10._0_4_ = param_1;
+  auVar10._0_4_ = deltaTime;
   auVar10._12_4_ = 0;
   auVar6 = vshufps_avx(auVar10,auVar10,0);
   auVar24 = ZEXT1664(auVar6);
-  fVar19 = auVar6._0_4_ * (param_2->m_aerodynamicsForce).m_quad.m128_f32[0];
-  fVar20 = auVar6._4_4_ * (param_2->m_aerodynamicsForce).m_quad.m128_f32[1];
-  fVar21 = auVar6._8_4_ * (param_2->m_aerodynamicsForce).m_quad.m128_f32[2];
-  fVar22 = auVar6._12_4_ * (param_2->m_aerodynamicsForce).m_quad.m128_f32[3];
+  fVar19 = auVar6._0_4_ * (aerodynamicsDragInfo->m_aerodynamicsForce).m_quad.m128_f32[0];
+  fVar20 = auVar6._4_4_ * (aerodynamicsDragInfo->m_aerodynamicsForce).m_quad.m128_f32[1];
+  fVar21 = auVar6._8_4_ * (aerodynamicsDragInfo->m_aerodynamicsForce).m_quad.m128_f32[2];
+  fVar22 = auVar6._12_4_ * (aerodynamicsDragInfo->m_aerodynamicsForce).m_quad.m128_f32[3];
   lVar5 = (**(code **)((longlong)*this->m_world + 0x68))(0,(int)this->_padding_);
   lVar5 = (**(code **)((longlong)*this->m_world + 200))(this->m_world,*(undefined4 *)(lVar5 + 0x40))
   ;
@@ -2309,19 +2336,19 @@ hknpVehicleInstance::applyAerodynamicDrag
   auVar6._0_8_ = *(ulonglong *)(lVar5 + 0x20);
   auVar6 = vpunpcklwd_avx((undefined1  [16])0x0,auVar6);
   auVar6 = vshufps_avx(auVar6,auVar6,0xff);
-  fVar1 = (param_3->m_chassis).m_linearVel.m_quad.m128_f32[1];
-  fVar2 = (param_3->m_chassis).m_linearVel.m_quad.m128_f32[2];
-  fVar3 = (param_3->m_chassis).m_linearVel.m_quad.m128_f32[3];
-  (param_3->m_chassis).m_linearVel.m_quad.m128_f32[0] =
-       auVar6._0_4_ * fVar19 + (param_3->m_chassis).m_linearVel.m_quad.m128_f32[0];
-  (param_3->m_chassis).m_linearVel.m_quad.m128_f32[1] = auVar6._4_4_ * fVar20 + fVar1;
-  (param_3->m_chassis).m_linearVel.m_quad.m128_f32[2] = auVar6._8_4_ * fVar21 + fVar2;
-  (param_3->m_chassis).m_linearVel.m_quad.m128_f32[3] = auVar6._12_4_ * fVar22 + fVar3;
+  fVar1 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[1];
+  fVar2 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[2];
+  fVar3 = (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[3];
+  (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[0] =
+       auVar6._0_4_ * fVar19 + (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[0];
+  (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[1] = auVar6._4_4_ * fVar20 + fVar1;
+  (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[2] = auVar6._8_4_ * fVar21 + fVar2;
+  (frictionParams->m_chassis).m_linearVel.m_quad.m128_f32[3] = auVar6._12_4_ * fVar22 + fVar3;
   auVar6 = *(undefined1 (*) [16])(lVar5 + 0x10);
-  auVar13._0_4_ = auVar24._0_4_ * (param_2->m_aerodynamicsTorque).m_quad.m128_f32[0];
-  auVar13._4_4_ = auVar24._4_4_ * (param_2->m_aerodynamicsTorque).m_quad.m128_f32[1];
-  auVar13._8_4_ = auVar24._8_4_ * (param_2->m_aerodynamicsTorque).m_quad.m128_f32[2];
-  auVar13._12_4_ = auVar24._12_4_ * (param_2->m_aerodynamicsTorque).m_quad.m128_f32[3];
+  auVar13._0_4_ = auVar24._0_4_ * (aerodynamicsDragInfo->m_aerodynamicsTorque).m_quad.m128_f32[0];
+  auVar13._4_4_ = auVar24._4_4_ * (aerodynamicsDragInfo->m_aerodynamicsTorque).m_quad.m128_f32[1];
+  auVar13._8_4_ = auVar24._8_4_ * (aerodynamicsDragInfo->m_aerodynamicsTorque).m_quad.m128_f32[2];
+  auVar13._12_4_ = auVar24._12_4_ * (aerodynamicsDragInfo->m_aerodynamicsTorque).m_quad.m128_f32[3];
   auVar8 = vshufps_avx(auVar13,auVar13,0xc9);
   fVar1 = auVar6._0_4_;
   auVar11._0_4_ = auVar8._0_4_ * fVar1;
@@ -2377,14 +2404,14 @@ hknpVehicleInstance::applyAerodynamicDrag
   fVar19 = auVar6._4_4_ * fVar3 + auVar9._4_4_ * auVar15._4_4_ + auVar8._4_4_ * fVar19;
   fVar20 = auVar6._8_4_ * fVar20 + auVar9._8_4_ * auVar15._8_4_ + auVar8._8_4_ * fVar21;
   fVar21 = auVar6._12_4_ * fVar22 + auVar9._12_4_ * auVar15._12_4_ + auVar8._12_4_ * fVar4;
-  fVar1 = (param_3->m_chassis).m_angularVel.m_quad.m128_f32[1];
-  fVar2 = (param_3->m_chassis).m_angularVel.m_quad.m128_f32[2];
-  fVar3 = (param_3->m_chassis).m_angularVel.m_quad.m128_f32[3];
-  (param_3->m_chassis).m_angularVel.m_quad.m128_f32[0] =
-       fVar14 + fVar14 + (param_3->m_chassis).m_angularVel.m_quad.m128_f32[0];
-  (param_3->m_chassis).m_angularVel.m_quad.m128_f32[1] = fVar19 + fVar19 + fVar1;
-  (param_3->m_chassis).m_angularVel.m_quad.m128_f32[2] = fVar20 + fVar20 + fVar2;
-  (param_3->m_chassis).m_angularVel.m_quad.m128_f32[3] = fVar21 + fVar21 + fVar3;
+  fVar1 = (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[1];
+  fVar2 = (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[2];
+  fVar3 = (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[3];
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[0] =
+       fVar14 + fVar14 + (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[0];
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[1] = fVar19 + fVar19 + fVar1;
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[2] = fVar20 + fVar20 + fVar2;
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[3] = fVar21 + fVar21 + fVar3;
   return;
 }
 
@@ -2393,8 +2420,8 @@ hknpVehicleInstance::applyAerodynamicDrag
 
 void __thiscall
 hknpVehicleInstance::applyVelocityDamping
-          (hknpVehicleInstance *this,float param_1,hkpVehicleFrictionSolverParams *param_2,
-          hknpVehicleVelocityDamper *param_3)
+          (hknpVehicleInstance *this,float deltaTime,hkpVehicleFrictionSolverParams *frictionParams,
+          hknpVehicleVelocityDamper *damper)
 
 {
   undefined1 auVar1 [16];
@@ -2402,22 +2429,22 @@ hknpVehicleInstance::applyVelocityDamping
   float fVar3;
   undefined1 auVar4 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_2->m_chassis).m_angularVel.m_quad.m128_f32;
+  auVar1 = *(undefined1 (*) [16])(frictionParams->m_chassis).m_angularVel.m_quad.m128_f32;
   auVar2 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
-  if (auVar2._0_4_ <= *(float *)&param_3[1].field_0x8 * *(float *)&param_3[1].field_0x8) {
-    fVar3 = *(float *)(param_3 + 1);
+  if (auVar2._0_4_ <= *(float *)&damper[1].field_0x8 * *(float *)&damper[1].field_0x8) {
+    fVar3 = *(float *)(damper + 1);
   }
   else {
-    fVar3 = *(float *)&param_3[1].field_0x4;
+    fVar3 = *(float *)&damper[1].field_0x4;
   }
-  auVar2 = vmaxss_avx(auVar4,ZEXT416((uint)(1.0 - param_1 * fVar3)));
+  auVar2 = vmaxss_avx(auVar4,ZEXT416((uint)(1.0 - deltaTime * fVar3)));
   fVar3 = auVar2._0_4_;
-  (param_2->m_chassis).m_angularVel.m_quad.m128_f32[0] = fVar3 * auVar1._0_4_;
-  (param_2->m_chassis).m_angularVel.m_quad.m128_f32[1] = fVar3 * auVar1._4_4_;
-  (param_2->m_chassis).m_angularVel.m_quad.m128_f32[2] = fVar3 * auVar1._8_4_;
-  (param_2->m_chassis).m_angularVel.m_quad.m128_f32[3] = fVar3 * auVar1._12_4_;
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[0] = fVar3 * auVar1._0_4_;
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[1] = fVar3 * auVar1._4_4_;
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[2] = fVar3 * auVar1._8_4_;
+  (frictionParams->m_chassis).m_angularVel.m_quad.m128_f32[3] = fVar3 * auVar1._12_4_;
   return;
 }
 
@@ -2427,8 +2454,9 @@ hknpVehicleInstance::applyVelocityDamping
 
 void __thiscall
 hknpVehicleInstance::applyDampingToAxleAccumulators
-          (hknpVehicleInstance *this,float param_1,hknpBodyId *param_2,
-          hkpVehicleFrictionSolverParams *param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (hknpVehicleInstance *this,float dt,hknpBodyId *groundBodyIds,
+          hkpVehicleFrictionSolverParams *frictionParams,hkVector4f *originalLinearVels,
+          hkVector4f *originalAngularVels)
 
 {
   float fVar1;
@@ -2462,12 +2490,12 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
   auVar25 = ZEXT1664((undefined1  [16])g_vectorfConstants[6]);
   uVar18 = 0;
   auVar23._4_8_ = SUB128(ZEXT812(0),4);
-  auVar23._0_4_ = param_1;
+  auVar23._0_4_ = dt;
   auVar23._12_4_ = 0;
   auVar24 = ZEXT1264(ZEXT812(0));
   auVar23 = vshufps_avx(auVar23,auVar23,0);
   auVar26 = ZEXT1664(auVar23);
-  if ((param_2->m_serialAndIndex & 0xffffff) != 0xffffff) {
+  if ((groundBodyIds->m_serialAndIndex & 0xffffff) != 0xffffff) {
     phVar5 = this->m_world;
     hVar6 = *phVar5;
     lVar17 = (**(code **)((longlong)hVar6 + 0x68))(phVar5);
@@ -2476,12 +2504,12 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
     if (*(int *)(lVar17 + 0x2c) != 0) {
       phVar5 = this->m_world;
       hVar6 = *phVar5;
-      lVar17 = (**(code **)((longlong)hVar6 + 0x68))(phVar5,param_2->m_serialAndIndex);
+      lVar17 = (**(code **)((longlong)hVar6 + 0x68))(phVar5,groundBodyIds->m_serialAndIndex);
       lVar17 = (**(code **)((longlong)hVar6 + 200))(phVar5,*(undefined4 *)(lVar17 + 0x40));
       uVar4 = *(ushort *)(lVar17 + 0x38);
       lVar17 = (**(code **)((longlong)*this->m_world + 0x30))();
       lVar17 = (ulonglong)uVar4 * 0x70 + *(longlong *)(lVar17 + 0x40);
-      phVar7 = param_3->m_axleParams[0].m_groundObject;
+      phVar7 = frictionParams->m_axleParams[0].m_groundObject;
       fVar1 = *(float *)(lVar17 + 0x18);
       uVar2 = *(uint *)(lVar17 + 0x1c);
       auVar19._0_4_ = fVar1 * auVar26._0_4_;
@@ -2515,11 +2543,11 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
       (phVar7->m_angularVel).m_quad.m128_f32[2] = auVar23._8_4_ * fVar8;
       (phVar7->m_angularVel).m_quad.m128_f32[3] = auVar23._12_4_ * fVar9;
       uVar16 = (phVar7->m_linearVel).m_quad.m128_u64[1];
-      (param_4->m_quad).m128_u64[0] = (phVar7->m_linearVel).m_quad.m128_u64[0];
-      (param_4->m_quad).m128_u64[1] = uVar16;
+      (originalLinearVels->m_quad).m128_u64[0] = (phVar7->m_linearVel).m_quad.m128_u64[0];
+      (originalLinearVels->m_quad).m128_u64[1] = uVar16;
       uVar16 = (phVar7->m_angularVel).m_quad.m128_u64[1];
-      (param_5->m_quad).m128_u64[0] = (phVar7->m_angularVel).m_quad.m128_u64[0];
-      (param_5->m_quad).m128_u64[1] = uVar16;
+      (originalAngularVels->m_quad).m128_u64[0] = (phVar7->m_angularVel).m_quad.m128_u64[0];
+      (originalAngularVels->m_quad).m128_u64[1] = uVar16;
       _Var3 = (phVar7->m_angularVel).m_quad;
       auVar23 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
       fVar1 = (phVar7->m_scratch1).m_quad.m128_f32[1];
@@ -2546,10 +2574,11 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
            auVar23._12_4_ * fVar9 + auVar19._12_4_ * fVar12 + auVar20._12_4_ * fVar15;
     }
   }
-  if ((param_2[1].m_serialAndIndex & 0xffffff) != 0xffffff) {
-    lVar17 = (**(code **)((longlong)*this->m_world + 0x68))(uVar18,param_2[1].m_serialAndIndex);
+  if ((groundBodyIds[1].m_serialAndIndex & 0xffffff) != 0xffffff) {
+    lVar17 = (**(code **)((longlong)*this->m_world + 0x68))
+                       (uVar18,groundBodyIds[1].m_serialAndIndex);
     if (((*(byte *)(lVar17 + 0x44) & 1) == 0) &&
-       (param_2[1].m_serialAndIndex != param_2->m_serialAndIndex)) {
+       (groundBodyIds[1].m_serialAndIndex != groundBodyIds->m_serialAndIndex)) {
       phVar5 = this->m_world;
       hVar6 = *phVar5;
       lVar17 = (**(code **)((longlong)hVar6 + 0x68))(phVar5);
@@ -2557,7 +2586,7 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
       uVar4 = *(ushort *)(lVar17 + 0x38);
       lVar17 = (**(code **)((longlong)*this->m_world + 0x30))();
       lVar17 = (ulonglong)uVar4 * 0x70 + *(longlong *)(lVar17 + 0x40);
-      phVar7 = param_3->m_axleParams[1].m_groundObject;
+      phVar7 = frictionParams->m_axleParams[1].m_groundObject;
       fVar1 = *(float *)(lVar17 + 0x18);
       uVar2 = *(uint *)(lVar17 + 0x1c);
       auVar21._0_4_ = fVar1 * auVar26._0_4_;
@@ -2591,11 +2620,11 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
       (phVar7->m_angularVel).m_quad.m128_f32[2] = auVar23._8_4_ * fVar8;
       (phVar7->m_angularVel).m_quad.m128_f32[3] = auVar23._12_4_ * fVar9;
       uVar16 = (phVar7->m_linearVel).m_quad.m128_u64[1];
-      param_4[1].m_quad.m128_u64[0] = (phVar7->m_linearVel).m_quad.m128_u64[0];
-      param_4[1].m_quad.m128_u64[1] = uVar16;
+      originalLinearVels[1].m_quad.m128_u64[0] = (phVar7->m_linearVel).m_quad.m128_u64[0];
+      originalLinearVels[1].m_quad.m128_u64[1] = uVar16;
       uVar16 = (phVar7->m_angularVel).m_quad.m128_u64[1];
-      param_5[1].m_quad.m128_u64[0] = (phVar7->m_angularVel).m_quad.m128_u64[0];
-      param_5[1].m_quad.m128_u64[1] = uVar16;
+      originalAngularVels[1].m_quad.m128_u64[0] = (phVar7->m_angularVel).m_quad.m128_u64[0];
+      originalAngularVels[1].m_quad.m128_u64[1] = uVar16;
       _Var3 = (phVar7->m_angularVel).m_quad;
       auVar23 = vshufps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3,0x55);
       fVar1 = (phVar7->m_scratch1).m_quad.m128_f32[1];
@@ -2630,8 +2659,8 @@ hknpVehicleInstance::applyDampingToAxleAccumulators
 
 void __thiscall
 hknpVehicleInstance::applyDampingToChassisAccumulator
-          (hknpVehicleInstance *this,float param_1,hkpVelocityAccumulator *param_2,
-          hknpMotion *param_3)
+          (hknpVehicleInstance *this,float dt,hkpVelocityAccumulator *accumulator,hknpMotion *motion
+          )
 
 {
   float fVar1;
@@ -2654,10 +2683,10 @@ hknpVehicleInstance::applyDampingToChassisAccumulator
   undefined1 auVar18 [64];
   undefined1 auVar19 [64];
   
-  hVar3 = param_3->m_motionPropertiesId;
+  hVar3 = motion->m_motionPropertiesId;
   auVar18 = ZEXT1664((undefined1  [16])g_vectorfConstants[6]);
   auVar15._4_8_ = SUB128(ZEXT812(0),4);
-  auVar15._0_4_ = param_1;
+  auVar15._0_4_ = dt;
   auVar15._12_4_ = 0;
   auVar19 = ZEXT1264(ZEXT812(0));
   auVar13 = vshufps_avx(auVar15,auVar15,0);
@@ -2672,14 +2701,14 @@ hknpVehicleInstance::applyDampingToChassisAccumulator
   auVar13._12_4_ = fVar1 * auVar17._12_4_;
   auVar13 = vsubps_avx(auVar18._0_16_,auVar13);
   auVar13 = vmaxps_avx(auVar19._0_16_,auVar13);
-  fVar1 = (param_2->m_linearVel).m_quad.m128_f32[1];
-  fVar4 = (param_2->m_linearVel).m_quad.m128_f32[2];
-  fVar5 = (param_2->m_linearVel).m_quad.m128_f32[3];
-  (param_2->m_linearVel).m_quad.m128_f32[0] =
-       auVar13._0_4_ * (param_2->m_linearVel).m_quad.m128_f32[0];
-  (param_2->m_linearVel).m_quad.m128_f32[1] = auVar13._4_4_ * fVar1;
-  (param_2->m_linearVel).m_quad.m128_f32[2] = auVar13._8_4_ * fVar4;
-  (param_2->m_linearVel).m_quad.m128_f32[3] = auVar13._12_4_ * fVar5;
+  fVar1 = (accumulator->m_linearVel).m_quad.m128_f32[1];
+  fVar4 = (accumulator->m_linearVel).m_quad.m128_f32[2];
+  fVar5 = (accumulator->m_linearVel).m_quad.m128_f32[3];
+  (accumulator->m_linearVel).m_quad.m128_f32[0] =
+       auVar13._0_4_ * (accumulator->m_linearVel).m_quad.m128_f32[0];
+  (accumulator->m_linearVel).m_quad.m128_f32[1] = auVar13._4_4_ * fVar1;
+  (accumulator->m_linearVel).m_quad.m128_f32[2] = auVar13._8_4_ * fVar4;
+  (accumulator->m_linearVel).m_quad.m128_f32[3] = auVar13._12_4_ * fVar5;
   auVar13 = ZEXT416(uVar2);
   auVar13 = vshufps_avx(auVar13,auVar13,0);
   auVar14._0_4_ = auVar13._0_4_ * auVar17._0_4_;
@@ -2688,32 +2717,32 @@ hknpVehicleInstance::applyDampingToChassisAccumulator
   auVar14._12_4_ = auVar13._12_4_ * auVar17._12_4_;
   auVar13 = vsubps_avx(auVar18._0_16_,auVar14);
   auVar13 = vmaxps_avx(auVar19._0_16_,auVar13);
-  _Var16._0_4_ = auVar13._0_4_ * (param_2->m_angularVel).m_quad.m128_f32[0];
-  _Var16._4_4_ = auVar13._4_4_ * (param_2->m_angularVel).m_quad.m128_f32[1];
-  _Var16._8_4_ = auVar13._8_4_ * (param_2->m_angularVel).m_quad.m128_f32[2];
-  _Var16._12_4_ = auVar13._12_4_ * (param_2->m_angularVel).m_quad.m128_f32[3];
-  (param_2->m_angularVel).m_quad = _Var16;
+  _Var16._0_4_ = auVar13._0_4_ * (accumulator->m_angularVel).m_quad.m128_f32[0];
+  _Var16._4_4_ = auVar13._4_4_ * (accumulator->m_angularVel).m_quad.m128_f32[1];
+  _Var16._8_4_ = auVar13._8_4_ * (accumulator->m_angularVel).m_quad.m128_f32[2];
+  _Var16._12_4_ = auVar13._12_4_ * (accumulator->m_angularVel).m_quad.m128_f32[3];
+  (accumulator->m_angularVel).m_quad = _Var16;
   auVar13 = vshufps_avx((undefined1  [16])_Var16,(undefined1  [16])_Var16,0x55);
-  fVar1 = (param_2->m_scratch1).m_quad.m128_f32[1];
-  fVar4 = (param_2->m_scratch1).m_quad.m128_f32[2];
-  fVar5 = (param_2->m_scratch1).m_quad.m128_f32[3];
+  fVar1 = (accumulator->m_scratch1).m_quad.m128_f32[1];
+  fVar4 = (accumulator->m_scratch1).m_quad.m128_f32[2];
+  fVar5 = (accumulator->m_scratch1).m_quad.m128_f32[3];
   auVar14 = vshufps_avx((undefined1  [16])_Var16,(undefined1  [16])_Var16,0);
-  fVar6 = (param_2->m_scratch0).m_quad.m128_f32[1];
-  fVar7 = (param_2->m_scratch0).m_quad.m128_f32[2];
-  fVar8 = (param_2->m_scratch0).m_quad.m128_f32[3];
+  fVar6 = (accumulator->m_scratch0).m_quad.m128_f32[1];
+  fVar7 = (accumulator->m_scratch0).m_quad.m128_f32[2];
+  fVar8 = (accumulator->m_scratch0).m_quad.m128_f32[3];
   auVar15 = vshufps_avx((undefined1  [16])_Var16,(undefined1  [16])_Var16,0xaa);
-  fVar9 = (param_2->m_scratch2).m_quad.m128_f32[1];
-  fVar10 = (param_2->m_scratch2).m_quad.m128_f32[2];
-  fVar11 = (param_2->m_scratch2).m_quad.m128_f32[3];
-  (param_2->m_angularVel).m_quad.m128_f32[0] =
-       auVar13._0_4_ * (param_2->m_scratch1).m_quad.m128_f32[0] +
-       auVar14._0_4_ * (param_2->m_scratch0).m_quad.m128_f32[0] +
-       auVar15._0_4_ * (param_2->m_scratch2).m_quad.m128_f32[0];
-  (param_2->m_angularVel).m_quad.m128_f32[1] =
+  fVar9 = (accumulator->m_scratch2).m_quad.m128_f32[1];
+  fVar10 = (accumulator->m_scratch2).m_quad.m128_f32[2];
+  fVar11 = (accumulator->m_scratch2).m_quad.m128_f32[3];
+  (accumulator->m_angularVel).m_quad.m128_f32[0] =
+       auVar13._0_4_ * (accumulator->m_scratch1).m_quad.m128_f32[0] +
+       auVar14._0_4_ * (accumulator->m_scratch0).m_quad.m128_f32[0] +
+       auVar15._0_4_ * (accumulator->m_scratch2).m_quad.m128_f32[0];
+  (accumulator->m_angularVel).m_quad.m128_f32[1] =
        auVar13._4_4_ * fVar1 + auVar14._4_4_ * fVar6 + auVar15._4_4_ * fVar9;
-  (param_2->m_angularVel).m_quad.m128_f32[2] =
+  (accumulator->m_angularVel).m_quad.m128_f32[2] =
        auVar13._8_4_ * fVar4 + auVar14._8_4_ * fVar7 + auVar15._8_4_ * fVar10;
-  (param_2->m_angularVel).m_quad.m128_f32[3] =
+  (accumulator->m_angularVel).m_quad.m128_f32[3] =
        auVar13._12_4_ * fVar5 + auVar14._12_4_ * fVar8 + auVar15._12_4_ * fVar11;
   return;
 }
@@ -2727,16 +2756,17 @@ hknpVehicleInstance::applyDampingToChassisAccumulator
 
 void __thiscall
 hknpVehicleInstance::simulateVehicle
-          (hknpVehicleInstance *this,float param_1,AerodynamicsDragOutput *param_2,
-          hkArray<float,hkContainerHeapAllocator> *param_3,
-          hkArray<float,hkContainerHeapAllocator> *param_4,StepResults *param_5)
+          (hknpVehicleInstance *this,float deltaTime,AerodynamicsDragOutput *aerodynamicsDragInfo,
+          hkArray<float,hkContainerHeapAllocator> *suspensionForceAtWheel,
+          hkArray<float,hkContainerHeapAllocator> *totalLinearForceAtWheel,
+          StepResults *vehicleResults)
 
 {
   hkMonitorStream *phVar1;
   longlong lVar2;
-  hknpMotion *phVar3;
+  hknpMotion *motion;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar4 [64];
+  undefined1 auVar3 [64];
   undefined1 auStackY_4a8 [32];
   hknpBodyId local_468;
   undefined4 local_464;
@@ -2759,10 +2789,10 @@ hknpVehicleInstance::simulateVehicle
   hkpVelocityAccumulator local_148 [2];
   ulonglong local_48;
   
-  auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_1;
+  auVar3._4_60_ = in_register_00001244;
+  auVar3._0_4_ = deltaTime;
   local_48 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  auVar4 = ZEXT1664(auVar4._0_16_);
+  auVar3 = ZEXT1664(auVar3._0_16_);
   phVar1 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar1 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar1,"TtSimulateVehicle");
@@ -2785,30 +2815,31 @@ hknpVehicleInstance::simulateVehicle
   local_3d8 = (__m128)local_458._32_16_;
   local_3c8 = local_458._48_16_;
   local_3b8 = local_458._48_16_;
-  prepareAxleParams(this,auVar4._0_4_,param_3,param_4,&local_468,
+  prepareAxleParams(this,auVar3._0_4_,suspensionForceAtWheel,totalLinearForceAtWheel,&local_468,
                     (hkpVehicleFrictionSolverParams *)local_458,local_148,local_248);
   prepareChassisParams(this,(hkpVehicleFrictionSolverParams *)local_458);
-  applyAerodynamicDrag(this,auVar4._0_4_,param_2,(hkpVehicleFrictionSolverParams *)local_458);
+  applyAerodynamicDrag
+            (this,auVar3._0_4_,aerodynamicsDragInfo,(hkpVehicleFrictionSolverParams *)local_458);
   applyVelocityDamping
-            (this,auVar4._0_4_,(hkpVehicleFrictionSolverParams *)local_458,this->m_velocityDamper);
+            (this,auVar3._0_4_,(hkpVehicleFrictionSolverParams *)local_458,this->m_velocityDamper);
   applySuspensionForces
-            (this,auVar4._0_4_,param_3,&local_468,(hkpVehicleFrictionSolverParams *)local_458,
-             param_5->m_groundBodyImpulses);
+            (this,auVar3._0_4_,suspensionForceAtWheel,&local_468,
+             (hkpVehicleFrictionSolverParams *)local_458,vehicleResults->m_groundBodyImpulses);
   applyDampingToAxleAccumulators
-            (this,auVar4._0_4_,&local_468,(hkpVehicleFrictionSolverParams *)local_458,local_268,
+            (this,auVar3._0_4_,&local_468,(hkpVehicleFrictionSolverParams *)local_458,local_268,
              local_288);
   lVar2 = (**(code **)((longlong)*this->m_world + 0x68))(this->m_world,(int)this->_padding_);
-  phVar3 = (hknpMotion *)
+  motion = (hknpMotion *)
            (**(code **)((longlong)*this->m_world + 200))
                      (this->m_world,*(undefined4 *)(lVar2 + 0x40));
-  applyDampingToChassisAccumulator(this,auVar4._0_4_,local_388,phVar3);
-  getExtraTorqueFactor(this,auVar4._0_4_,local_388);
-  applyFrictionSolver(this,auVar4._0_4_,(hkpVehicleFrictionSolverParams *)local_458);
-  calcChassisVelocities(this,local_388,param_5);
+  applyDampingToChassisAccumulator(this,auVar3._0_4_,local_388,motion);
+  getExtraTorqueFactor(this,auVar3._0_4_,local_388);
+  applyFrictionSolver(this,auVar3._0_4_,(hkpVehicleFrictionSolverParams *)local_458);
+  calcChassisVelocities(this,local_388,vehicleResults);
   calcGroundBodyVelocities
-            (this,auVar4._0_4_,(hkpVehicleFrictionSolverAxleParams *)local_458,&local_468,param_5,
-             local_268,local_288);
-  applyResultsToWheelInfo(this,auVar4._0_4_,&local_468,(hkpVehicleFrictionSolverParams *)local_458);
+            (this,auVar3._0_4_,(hkpVehicleFrictionSolverAxleParams *)local_458,&local_468,
+             vehicleResults,local_268,local_288);
+  applyResultsToWheelInfo(this,auVar3._0_4_,&local_468,(hkpVehicleFrictionSolverParams *)local_458);
   phVar1 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar1 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(phVar1,"Et");
@@ -2821,7 +2852,7 @@ hknpVehicleInstance::simulateVehicle
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-hknpVehicleInstance::applyForcesFromStep(hknpVehicleInstance *this,StepResults *param_1)
+hknpVehicleInstance::applyForcesFromStep(hknpVehicleInstance *this,StepResults *vehicleResults)
 
 {
   hkMonitorStream *phVar1;
@@ -2831,7 +2862,8 @@ hknpVehicleInstance::applyForcesFromStep(hknpVehicleInstance *this,StepResults *
     hkMonitorStream::timerBegin(phVar1,"TtApplyVehicleForces");
   }
   (**(code **)((longlong)*this->m_worldWriter + 0x98))
-            (this->m_worldWriter,(int)this->_padding_,param_1,&param_1->m_chassisAngularVel,0);
+            (this->m_worldWriter,(int)this->_padding_,vehicleResults,
+             &vehicleResults->m_chassisAngularVel,0);
   phVar1 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar1 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(phVar1,"Et");
@@ -2848,8 +2880,8 @@ hknpVehicleInstance::applyForcesFromStep(hknpVehicleInstance *this,StepResults *
 
 void __thiscall
 hknpVehicleInstance::stepVehicleUsingWheelCollideOutput
-          (hknpVehicleInstance *this,float param_1,CollisionDetectionWheelOutput *param_2,
-          StepResults *param_3)
+          (hknpVehicleInstance *this,float deltaTime,CollisionDetectionWheelOutput *cdInfo,
+          StepResults *vehicleResults)
 
 {
   uint uVar1;
@@ -2872,7 +2904,7 @@ hknpVehicleInstance::stepVehicleUsingWheelCollideOutput
   ulonglong local_58;
   
   auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_1;
+  auVar6._0_4_ = deltaTime;
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
   auVar6 = ZEXT1664(auVar6._0_16_);
   phVar2 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -2913,11 +2945,11 @@ hknpVehicleInstance::stepVehicleUsingWheelCollideOutput
     hkArrayUtil::_reserve(phVar3,&local_118,uVar1,4);
   }
   local_110 = uVar5;
-  updateComponents(this,auVar6._0_4_,param_2,&local_78,
+  updateComponents(this,auVar6._0_4_,cdInfo,&local_78,
                    (hkArray<float,hkContainerHeapAllocator> *)&local_c8,
                    (hkArray<float,hkContainerHeapAllocator> *)&local_118);
   simulateVehicle(this,auVar6._0_4_,&local_78,(hkArray<float,hkContainerHeapAllocator> *)&local_c8,
-                  (hkArray<float,hkContainerHeapAllocator> *)&local_118,param_3);
+                  (hkArray<float,hkContainerHeapAllocator> *)&local_118,vehicleResults);
   phVar2 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar2 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(phVar2,"Et");
@@ -2947,39 +2979,39 @@ hknpVehicleInstance::stepVehicleUsingWheelCollideOutput
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 Result __thiscall
-hknpVehicleInstance::applyAction(hknpVehicleInstance *this,hknpWorld *param_1,float param_2)
+hknpVehicleInstance::applyAction(hknpVehicleInstance *this,hknpWorld *world,float deltaTime)
 
 {
   char cVar1;
   int iVar2;
   Result RVar3;
   hkMemoryRouter *phVar4;
-  CollisionDetectionWheelOutput *pCVar5;
-  longlong lVar6;
-  char *pcVar7;
-  uint uVar8;
+  CollisionDetectionWheelOutput *cdInfo;
+  longlong lVar5;
+  char *pcVar6;
+  uint uVar7;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar9 [64];
+  undefined1 auVar8 [64];
   undefined1 auStack_2d8 [32];
   hknpWorldReader *local_2b8;
   StepResults local_2a8;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_2d8;
-  auVar9 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  iVar2 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x50))
-                    (&param_1->field_0x20,(int)this->_padding_);
+  auVar8 = ZEXT1664(CONCAT124(in_register_00001284,deltaTime));
+  iVar2 = (**(code **)(*(longlong *)&world->field_0x20 + 0x50))
+                    (&world->field_0x20,(int)this->_padding_);
   if (iVar2 == 0) {
     RVar3 = RESULT_REMOVE;
   }
   else {
-    lVar6 = (ulonglong)((uint)this->_padding_ & 0xffffff) * 0xb0 +
-            *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-    if ((*(int *)(lVar6 + 0x74) != -1) && (((byte)*(undefined4 *)(lVar6 + 0x44) & 0xd) == 8)) {
+    lVar5 = (ulonglong)((uint)this->_padding_ & 0xffffff) * 0xb0 +
+            *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
+    if ((*(int *)(lVar5 + 0x74) != -1) && (((byte)*(undefined4 *)(lVar5 + 0x44) & 0xd) == 8)) {
       updateBeforeCollisionDetection(this);
       cVar1 = this->m_data->m_numWheels;
       if (cVar1 == '\0') {
-        pCVar5 = (CollisionDetectionWheelOutput *)0x0;
+        cdInfo = (CollisionDetectionWheelOutput *)0x0;
         iVar2 = 0;
       }
       else {
@@ -2988,34 +3020,34 @@ hknpVehicleInstance::applyAction(hknpVehicleInstance *this,hknpWorld *param_1,fl
           phVar4 = hkMemoryRouter::s_fallbackRouter;
         }
         iVar2 = cVar1 * 0x40;
-        pCVar5 = (phVar4->m_stack).m_cur;
-        uVar8 = iVar2 + 0x7fU & 0xffffff80;
-        pcVar7 = (pCVar5->m_contactPoint).m_position.m_quad.m128_i8 + (int)uVar8;
-        if (((phVar4->m_stack).m_slabSize < (int)uVar8) || ((phVar4->m_stack).m_end < pcVar7)) {
-          pCVar5 = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar8);
+        cdInfo = (phVar4->m_stack).m_cur;
+        uVar7 = iVar2 + 0x7fU & 0xffffff80;
+        pcVar6 = (cdInfo->m_contactPoint).m_position.m_quad.m128_i8 + (int)uVar7;
+        if (((phVar4->m_stack).m_slabSize < (int)uVar7) || ((phVar4->m_stack).m_end < pcVar6)) {
+          cdInfo = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar7);
         }
         else {
-          (phVar4->m_stack).m_cur = pcVar7;
+          (phVar4->m_stack).m_cur = pcVar6;
         }
       }
       local_2b8 = this->m_world;
       (**(code **)(this->m_wheelCollide->_padding_ + 0x20))
-                (this->m_wheelCollide,auVar9._0_8_,this,pCVar5);
-      stepVehicleUsingWheelCollideOutput(this,auVar9._0_4_,pCVar5,&local_2a8);
+                (this->m_wheelCollide,auVar8._0_8_,this,cdInfo);
+      stepVehicleUsingWheelCollideOutput(this,auVar8._0_4_,cdInfo,&local_2a8);
       applyForcesFromStep(this,&local_2a8);
       phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
       if (phVar4 == (hkMemoryRouter *)0x0) {
         phVar4 = hkMemoryRouter::s_fallbackRouter;
       }
-      uVar8 = iVar2 + 0x7fU & 0xffffff80;
-      if ((((int)uVar8 <= (phVar4->m_stack).m_slabSize) &&
-          ((pCVar5->m_contactPoint).m_position.m_quad.m128_i8 + (int)uVar8 ==
-           (phVar4->m_stack).m_cur)) && ((phVar4->m_stack).m_firstNonLifoEnd != pCVar5)) {
-        (phVar4->m_stack).m_cur = pCVar5;
+      uVar7 = iVar2 + 0x7fU & 0xffffff80;
+      if ((((int)uVar7 <= (phVar4->m_stack).m_slabSize) &&
+          ((cdInfo->m_contactPoint).m_position.m_quad.m128_i8 + (int)uVar7 ==
+           (phVar4->m_stack).m_cur)) && ((phVar4->m_stack).m_firstNonLifoEnd != cdInfo)) {
+        (phVar4->m_stack).m_cur = cdInfo;
         hkMemHeapAllocator();
         return RESULT_OK;
       }
-      hkLifoAllocator::slowBlockFree(&phVar4->m_stack,pCVar5,uVar8);
+      hkLifoAllocator::slowBlockFree(&phVar4->m_stack,cdInfo,uVar7);
       hkMemHeapAllocator();
     }
     RVar3 = RESULT_OK;
@@ -3031,8 +3063,8 @@ hknpVehicleInstance::applyAction(hknpVehicleInstance *this,hknpWorld *param_1,fl
 
 void __thiscall
 hknpVehicleInstance::calcCurrentPositionAndRotation
-          (hknpVehicleInstance *this,hkTransformf *param_1,hknpVehicleSuspension *param_2,
-          int param_3,hkVector4f *param_4,hkQuaternionf *param_5)
+          (hknpVehicleInstance *this,hkTransformf *chassisTransform,
+          hknpVehicleSuspension *suspension,int wheelNo,hkVector4f *posOut,hkQuaternionf *rotOut)
 
 {
   float fVar1;
@@ -3060,8 +3092,8 @@ hknpVehicleInstance::calcCurrentPositionAndRotation
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_c8;
-  lVar10 = (longlong)param_3 * 0xc0 + *(longlong *)&this->m_wheelsInfo;
-  pfVar11 = (float *)((longlong)param_3 * 0x30 + *(longlong *)&param_2->m_wheelParams);
+  lVar10 = (longlong)wheelNo * 0xc0 + *(longlong *)&this->m_wheelsInfo;
+  pfVar11 = (float *)((longlong)wheelNo * 0x30 + *(longlong *)&suspension->m_wheelParams);
   hkQuaternionf::setAxisAngle
             ((hkQuaternionf *)&local_98,(hkVector4f *)(lVar10 + 0x70),-*(float *)(lVar10 + 0xa8));
   auVar2 = *(undefined1 (*) [16])(lVar10 + 0x90);
@@ -3090,7 +3122,7 @@ hknpVehicleInstance::calcCurrentPositionAndRotation
   auVar15._8_4_ = auVar14._8_4_ + local_98.m128_f32[2] * fVar1 + auVar2._8_4_ * auVar16._8_4_;
   auVar15._12_4_ = auVar14._12_4_ + local_98.m128_f32[3] * fVar1 + auVar2._12_4_ * auVar16._12_4_;
   _Var3 = (__m128)vblendps_avx(auVar15,auVar4,8);
-  (param_5->m_vec).m_quad = _Var3;
+  (rotOut->m_vec).m_quad = _Var3;
   auVar2 = vmaxss_avx(ZEXT416(0) << 0x20,ZEXT416(*(uint *)(lVar10 + 0x50)));
   auVar2 = vshufps_avx(auVar2,auVar2,0);
   fVar1 = pfVar11[5];
@@ -3099,13 +3131,13 @@ hknpVehicleInstance::calcCurrentPositionAndRotation
   fVar7 = pfVar11[1];
   fVar8 = pfVar11[2];
   fVar9 = pfVar11[3];
-  (param_4->m_quad).m128_f32[0] = auVar2._0_4_ * pfVar11[4] + *pfVar11;
-  (param_4->m_quad).m128_f32[1] = auVar2._4_4_ * fVar1 + fVar7;
-  (param_4->m_quad).m128_f32[2] = auVar2._8_4_ * fVar5 + fVar8;
-  (param_4->m_quad).m128_f32[3] = auVar2._12_4_ * fVar6 + fVar9;
-  hkQuaternionf::set((hkQuaternionf *)&local_88,&param_1->m_rotation);
-  auVar2 = *(undefined1 (*) [16])(param_5->m_vec).m_quad.m128_f32;
-  fVar1 = (param_5->m_vec).m_quad.m128_f32[3];
+  (posOut->m_quad).m128_f32[0] = auVar2._0_4_ * pfVar11[4] + *pfVar11;
+  (posOut->m_quad).m128_f32[1] = auVar2._4_4_ * fVar1 + fVar7;
+  (posOut->m_quad).m128_f32[2] = auVar2._8_4_ * fVar5 + fVar8;
+  (posOut->m_quad).m128_f32[3] = auVar2._12_4_ * fVar6 + fVar9;
+  hkQuaternionf::set((hkQuaternionf *)&local_88,&chassisTransform->m_rotation);
+  auVar2 = *(undefined1 (*) [16])(rotOut->m_vec).m_quad.m128_f32;
+  fVar1 = (rotOut->m_vec).m_quad.m128_f32[3];
   auVar4 = vshufps_avx((undefined1  [16])local_88,(undefined1  [16])local_88,0xc9);
   auVar19._0_4_ = auVar4._0_4_ * auVar2._0_4_;
   auVar19._4_4_ = auVar4._4_4_ * auVar2._4_4_;
@@ -3130,8 +3162,8 @@ hknpVehicleInstance::calcCurrentPositionAndRotation
   auVar17._8_4_ = auVar14._8_4_ + auVar2._8_4_ * auVar16._8_4_ + local_88.m128_f32[2] * fVar1;
   auVar17._12_4_ = auVar14._12_4_ + auVar2._12_4_ * auVar16._12_4_ + local_88.m128_f32[3] * fVar1;
   _Var3 = (__m128)vblendps_avx(auVar17,auVar4,8);
-  (param_5->m_vec).m_quad = _Var3;
-  hkVector4f::setTransformedPos(param_4,param_1,param_4);
+  (rotOut->m_vec).m_quad = _Var3;
+  hkVector4f::setTransformedPos(posOut,chassisTransform,posOut);
   return;
 }
 
@@ -3212,12 +3244,12 @@ float __thiscall hknpVehicleInstance::calcMPH(hknpVehicleInstance *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpVehicleInstance::onActionAdded(hknpVehicleInstance *this,hknpActionManager *param_1)
+hknpVehicleInstance::onActionAdded(hknpVehicleInstance *this,hknpActionManager *manager)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb546b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(this->m_wheelCollide->_padding_ + 0x30))(this->m_wheelCollide,param_1->m_world);
+  (**(code **)(this->m_wheelCollide->_padding_ + 0x30))(this->m_wheelCollide,manager->m_world);
   return;
 }
 
@@ -3227,7 +3259,7 @@ hknpVehicleInstance::onActionAdded(hknpVehicleInstance *this,hknpActionManager *
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpVehicleInstance::onActionRemoved(hknpVehicleInstance *this,hknpActionManager *param_1)
+hknpVehicleInstance::onActionRemoved(hknpVehicleInstance *this,hknpActionManager *manager)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb5487. Too many branches */
@@ -3241,8 +3273,8 @@ hknpVehicleInstance::onActionRemoved(hknpVehicleInstance *this,hknpActionManager
 
 void __thiscall
 hknpVehicleInstance::buildAccumulator
-          (hknpVehicleInstance *this,hknpMotion *param_1,hkTransformf *param_2,
-          hkpVelocityAccumulator *param_3)
+          (hknpVehicleInstance *this,hknpMotion *motion,hkTransformf *transform,
+          hkpVelocityAccumulator *accumulatorOut)
 
 {
   undefined1 auVar1 [16];
@@ -3251,33 +3283,33 @@ hknpVehicleInstance::buildAccumulator
   ulong64 uVar4;
   undefined1 auVar5 [16];
   
-  param_3->m_type = '\0';
-  param_3->m_context = '\0';
-  auVar5 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x20;
-  auVar1 = *(undefined1 (*) [16])&(param_2->m_rotation).field_0x10;
-  auVar3 = vunpcklps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar1);
-  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&param_2->m_rotation,auVar1);
+  accumulatorOut->m_type = '\0';
+  accumulatorOut->m_context = '\0';
+  auVar5 = *(undefined1 (*) [16])&(transform->m_rotation).field_0x20;
+  auVar1 = *(undefined1 (*) [16])&(transform->m_rotation).field_0x10;
+  auVar3 = vunpcklps_avx(*(undefined1 (*) [16])&transform->m_rotation,auVar1);
+  auVar1 = vunpckhps_avx(*(undefined1 (*) [16])&transform->m_rotation,auVar1);
   _Var2 = (__m128)vblendps_avx(auVar1,auVar5,0xc);
-  (param_3->m_scratch2).m_quad = _Var2;
+  (accumulatorOut->m_scratch2).m_quad = _Var2;
   _Var2 = (__m128)vmovlhps_avx(auVar3,auVar5);
-  (param_3->m_scratch0).m_quad = _Var2;
+  (accumulatorOut->m_scratch0).m_quad = _Var2;
   auVar1 = vmovhlps_avx((undefined1  [16])_Var2,auVar3);
   _Var2 = (__m128)vshufps_avx(auVar1,auVar5,0xd4);
-  (param_3->m_scratch1).m_quad = _Var2;
+  (accumulatorOut->m_scratch1).m_quad = _Var2;
   auVar5._8_8_ = 0;
-  auVar5._0_8_ = *(ulonglong *)param_1->m_inverseInertia;
+  auVar5._0_8_ = *(ulonglong *)motion->m_inverseInertia;
   _Var2 = (__m128)vpunpcklwd_avx((undefined1  [16])0x0,auVar5);
-  (param_3->m_invMasses).m_quad = _Var2;
-  uVar4 = (param_1->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[1];
-  (param_3->m_linearVel).m_quad.m128_u64[0] =
-       (param_1->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[0];
-  (param_3->m_linearVel).m_quad.m128_u64[1] = uVar4;
-  uVar4 = (param_1->m_centerOfMass).m_quad.m128_u64[1];
-  (param_3->m_scratch3).m_quad.m128_u64[0] = (param_1->m_centerOfMass).m_quad.m128_u64[0];
-  (param_3->m_scratch3).m_quad.m128_u64[1] = uVar4;
-  hknpMotion::getAngularVelocity(param_1,&param_3->m_angularVel);
-  param_3->m_gravityFactor = 1.0;
-  param_3->m_deactivationClass = 0;
+  (accumulatorOut->m_invMasses).m_quad = _Var2;
+  uVar4 = (motion->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[1];
+  (accumulatorOut->m_linearVel).m_quad.m128_u64[0] =
+       (motion->m_linearVelocityAndSpeedLimit).m_quad.m128_u64[0];
+  (accumulatorOut->m_linearVel).m_quad.m128_u64[1] = uVar4;
+  uVar4 = (motion->m_centerOfMass).m_quad.m128_u64[1];
+  (accumulatorOut->m_scratch3).m_quad.m128_u64[0] = (motion->m_centerOfMass).m_quad.m128_u64[0];
+  (accumulatorOut->m_scratch3).m_quad.m128_u64[1] = uVar4;
+  hknpMotion::getAngularVelocity(motion,&accumulatorOut->m_angularVel);
+  accumulatorOut->m_gravityFactor = 1.0;
+  accumulatorOut->m_deactivationClass = 0;
   return;
 }
 

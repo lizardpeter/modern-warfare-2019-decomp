@@ -2,25 +2,25 @@
 
 // 140F15440  Physics_DebugIntToString  (physics/private/core/physicsutilities.cpp:24)
 
-void __cdecl Physics_DebugIntToString(char *param_1,int param_2,uint param_3)
+void __cdecl Physics_DebugIntToString(char *buffer,int bufferSize,uint amount)
 
 {
-  ulong64 uVar1;
+  ulong64 size;
   
-  uVar1 = (ulong64)param_2;
-  if (param_3 < 1000) {
-    Com_sprintf(param_1,uVar1,"%i");
+  size = (ulong64)bufferSize;
+  if (amount < 1000) {
+    Com_sprintf(buffer,size,"%i");
     return;
   }
-  if (param_3 < 1000000) {
-    Com_sprintf(param_1,uVar1,"%i,%.3i");
+  if (amount < 1000000) {
+    Com_sprintf(buffer,size,"%i,%.3i");
     return;
   }
-  if (param_3 < 1000000000) {
-    Com_sprintf(param_1,uVar1,"%i,%.3i,%.3i");
+  if (amount < 1000000000) {
+    Com_sprintf(buffer,size,"%i,%.3i,%.3i");
     return;
   }
-  Com_sprintf(param_1,uVar1,"%i,%.3i,%.3i,%.3i");
+  Com_sprintf(buffer,size,"%i,%.3i,%.3i,%.3i");
   return;
 }
 
@@ -59,19 +59,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 Physics_DebugDrawGraphAxes
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float yMin,float yMax)
 
 {
-  float fVar1;
-  float fVar2;
+  float p1y;
+  float lineWidth;
   
-  fVar2 = 1.0;
-  fVar1 = param_3 - (-1.0 / (param_7 - param_6)) * param_6 * param_5;
-  CG_Draw2DLine(param_1,param_2,fVar1,param_2 + param_4,fVar1,1.0,1,1,&colorWhite,
-                cgMedia.whiteMaterial);
-  CG_Draw2DLine(param_1,param_2,param_3,param_2,param_3 - param_5,fVar2,1,1,&colorWhite,
-                cgMedia.whiteMaterial);
+  lineWidth = 1.0;
+  p1y = y - (-1.0 / (yMax - yMin)) * yMin * height;
+  CG_Draw2DLine(scrPlace,x,p1y,x + width,p1y,1.0,1,1,&colorWhite,cgMedia.whiteMaterial);
+  CG_Draw2DLine(scrPlace,x,y,x,y - height,lineWidth,1,1,&colorWhite,cgMedia.whiteMaterial);
   return;
 }
 
@@ -84,8 +81,8 @@ Physics_DebugDrawGraphAxes
 
 void __cdecl
 Physics_DebugDrawGraphLine
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float *param_8,int param_9,int param_10,vec4_t *param_11)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float yMin,float yMax,
+          float *data,int dataSize,int dataBufferStart,vec4_t *color)
 
 {
   float fVar1;
@@ -114,46 +111,45 @@ Physics_DebugDrawGraphLine
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_4138;
-  if (0x400 < param_9 * 2 + -2) {
+  if (0x400 < dataSize * 2 + -2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\core\\physicsutilities.cpp"
                        ,0x46,ASSERT_TYPE_ASSERT,"(maxLineVerts >= ( ( dataSize - 1 ) * 2 ))","%s");
   }
   uVar6 = 0;
   sVar7 = 0;
-  if (0 < param_9) {
+  if (0 < dataSize) {
     auVar15 = ZEXT464(0x3f800000);
     fVar16 = 255.0;
     fVar17 = 0.5;
-    auVar11 = vcvtdq2ps_avx(ZEXT416(param_9 - 1U));
+    auVar11 = vcvtdq2ps_avx(ZEXT416(dataSize - 1U));
     fVar18 = 1.0 / auVar11._0_4_;
-    local_4108[0] = 1.0 / (param_7 - param_6);
+    local_4108[0] = 1.0 / (yMax - yMin);
     do {
-      auVar14 = ZEXT464((uint)((param_8[(int)(param_10 + uVar6) % param_9] - param_6) *
+      auVar14 = ZEXT464((uint)((data[(int)(dataBufferStart + uVar6) % dataSize] - yMin) *
                               local_4108[0]));
       fVar9 = ScrPlace_ApplyXWithoutSplitScreenScaling
-                        (param_1,(float)(int)uVar6 * param_4 * fVar18 + param_2,1);
+                        (scrPlace,(float)(int)uVar6 * width * fVar18 + x,1);
       auVar11._0_12_ = ZEXT412(0);
       auVar11._12_4_ = 0;
       auVar11 = vmaxss_avx(auVar14._0_16_,auVar11);
       auVar11 = vminss_avx(auVar11,auVar15._0_16_);
-      fVar10 = ScrPlace_ApplyYWithoutSplitScreenScaling(param_1,param_3 - auVar11._0_4_ * param_5,1)
-      ;
+      fVar10 = ScrPlace_ApplyYWithoutSplitScreenScaling(scrPlace,y - auVar11._0_4_ * height,1);
       if (((sVar7 < 1) || ((int)fVar9 != (int)local_4108[(longlong)sVar7 * 4])) ||
          ((int)fVar10 != (int)local_4108[(longlong)sVar7 * 4 + 1])) {
         uVar8 = 0;
         if (uVar6 != 0) {
           auVar12._0_12_ = ZEXT812(0);
           auVar12._12_4_ = 0;
-          auVar11 = vroundss_avx(auVar12,ZEXT416((uint)(fVar16 * param_11->v[0] + fVar17)),1);
+          auVar11 = vroundss_avx(auVar12,ZEXT416((uint)(fVar16 * color->v[0] + fVar17)),1);
           iVar3 = (int)auVar11._0_4_;
-          auVar11 = vroundss_avx(auVar12,ZEXT416((uint)(fVar16 * param_11->v[1] + fVar17)),1);
+          auVar11 = vroundss_avx(auVar12,ZEXT416((uint)(fVar16 * color->v[1] + fVar17)),1);
           lVar5 = (longlong)sVar7;
           if (0xff < iVar3) {
             iVar3 = 0xff;
           }
           iVar4 = (int)auVar11._0_4_;
-          fVar1 = param_11->v[2];
+          fVar1 = color->v[2];
           uVar2 = (char)iVar3;
           if (iVar3 < 0) {
             uVar2 = uVar8;
@@ -175,7 +171,7 @@ Physics_DebugDrawGraphLine
           if (0xff < iVar3) {
             iVar3 = 0xff;
           }
-          auVar11 = vroundss_avx(auVar12,ZEXT416((uint)(fVar16 * param_11->v[3] + fVar17)),1);
+          auVar11 = vroundss_avx(auVar12,ZEXT416((uint)(fVar16 * color->v[3] + fVar17)),1);
           uVar2 = (char)iVar3;
           if (iVar3 < 0) {
             uVar2 = uVar8;
@@ -192,18 +188,18 @@ Physics_DebugDrawGraphLine
           sVar7 = sVar7 + 1;
           auStack_40ec[lVar5 * 0x10 + 3] = uVar2;
         }
-        if (uVar6 != param_9 - 1U) {
+        if (uVar6 != dataSize - 1U) {
           auVar13._0_12_ = ZEXT812(0);
           auVar13._12_4_ = 0;
-          auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 * param_11->v[0] + fVar17)),1);
+          auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 * color->v[0] + fVar17)),1);
           iVar3 = (int)auVar11._0_4_;
-          auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 * param_11->v[1] + fVar17)),1);
+          auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 * color->v[1] + fVar17)),1);
           lVar5 = (longlong)sVar7;
           if (0xff < iVar3) {
             iVar3 = 0xff;
           }
           iVar4 = (int)auVar11._0_4_;
-          fVar1 = param_11->v[2];
+          fVar1 = color->v[2];
           uVar2 = (char)iVar3;
           if (iVar3 < 0) {
             uVar2 = uVar8;
@@ -225,7 +221,7 @@ Physics_DebugDrawGraphLine
           if (0xff < iVar3) {
             iVar3 = 0xff;
           }
-          auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 * param_11->v[3] + fVar17)),1);
+          auVar11 = vroundss_avx(auVar13,ZEXT416((uint)(fVar16 * color->v[3] + fVar17)),1);
           uVar2 = (char)iVar3;
           if (iVar3 < 0) {
             uVar2 = uVar8;
@@ -244,7 +240,7 @@ Physics_DebugDrawGraphLine
         }
       }
       uVar6 = uVar6 + 1;
-    } while ((int)uVar6 < param_9);
+    } while ((int)uVar6 < dataSize);
     if (1 < sVar7) {
       R_AddCmdDrawLines2D(sVar7 / 2,'\x01',(GfxPointVertex *)local_40f8);
     }
@@ -273,15 +269,14 @@ Physics_DebugDrawGraphLine
 
 void __cdecl
 Physics_DebugDrawGraphXLine
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float yMin,float yMax,
+          float xValue,vec4_t *color)
 
 {
-  float fVar1;
+  float p1x;
   
-  fVar1 = param_4 * param_8 + param_2;
-  CG_Draw2DLine(param_1,fVar1,param_3,fVar1,param_3 - param_5,1.0,1,1,param_9,cgMedia.whiteMaterial)
-  ;
+  p1x = width * xValue + x;
+  CG_Draw2DLine(scrPlace,p1x,y,p1x,y - height,1.0,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 
@@ -306,15 +301,14 @@ Physics_DebugDrawGraphXLine
 
 void __cdecl
 Physics_DebugDrawGraphYLine
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,float param_7,float param_8,vec4_t *param_9)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float yMin,float yMax,
+          float yValue,vec4_t *color)
 
 {
-  float fVar1;
+  float p1y;
   
-  fVar1 = param_3 - ((param_8 - param_6) / (param_7 - param_6)) * param_5;
-  CG_Draw2DLine(param_1,param_2,fVar1,param_2 + param_4,fVar1,1.0,1,1,param_9,cgMedia.whiteMaterial)
-  ;
+  p1y = y - ((yValue - yMin) / (yMax - yMin)) * height;
+  CG_Draw2DLine(scrPlace,x,p1y,x + width,p1y,1.0,1,1,color,cgMedia.whiteMaterial);
   return;
 }
 

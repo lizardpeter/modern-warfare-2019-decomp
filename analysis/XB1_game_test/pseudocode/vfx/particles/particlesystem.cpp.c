@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 142811B50  Particle_CullCone  (vfx/particles/particlesystem.cpp:72)
 
-bool __cdecl Particle_CullCone(FxCamera *param_1,vec3_t *param_2,float *param_3)
+bool __cdecl Particle_CullCone(FxCamera *pCamera,vec3_t *pos,float *outConeCullBlendFactor)
 
 {
   undefined1 auVar1 [16];
@@ -27,19 +27,19 @@ bool __cdecl Particle_CullCone(FxCamera *param_1,vec3_t *param_2,float *param_3)
   float fVar6;
   float fVar7;
   
-  fVar4 = param_2->v[0] - (param_1->origin).v[0];
-  fVar2 = param_2->v[1] - (param_1->origin).v[1];
-  fVar3 = param_2->v[2] - (param_1->origin).v[2];
+  fVar4 = pos->v[0] - (pCamera->origin).v[0];
+  fVar2 = pos->v[1] - (pCamera->origin).v[1];
+  fVar3 = pos->v[2] - (pCamera->origin).v[2];
   auVar5 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar4 * fVar4 + fVar3 * fVar3));
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
   fVar6 = 1.0 / auVar1._0_4_;
   fVar7 = 0.0;
-  fVar4 = I_fclamp((fVar2 * fVar6 * *(float *)((longlong)&param_1->axis + 4) +
-                    fVar4 * fVar6 * *(float *)&param_1->axis +
-                   fVar3 * fVar6 * *(float *)((longlong)&param_1->axis + 8)) *
-                   param_1->coneCullFovScale + param_1->coneCullFovBias,0.0,1.0);
-  *param_3 = fVar4;
+  fVar4 = I_fclamp((fVar2 * fVar6 * *(float *)((longlong)&pCamera->axis + 4) +
+                    fVar4 * fVar6 * *(float *)&pCamera->axis +
+                   fVar3 * fVar6 * *(float *)((longlong)&pCamera->axis + 8)) *
+                   pCamera->coneCullFovScale + pCamera->coneCullFovBias,0.0,1.0);
+  *outConeCullBlendFactor = fVar4;
   return fVar4 <= fVar7;
 }
 
@@ -68,20 +68,20 @@ bool __cdecl Particle_CullCone(FxCamera *param_1,vec3_t *param_2,float *param_3)
 void __thiscall ParticleSystem::~ParticleSystem(ParticleSystem *this)
 
 {
-  ParticleEmitter *pPVar1;
-  int iVar2;
+  ParticleEmitter *memptr;
+  int iVar1;
   
-  pPVar1 = this->m_pEmitters;
-  iVar2 = 0;
-  if (pPVar1 != (ParticleEmitter *)0x0) {
+  memptr = this->m_pEmitters;
+  iVar1 = 0;
+  if (memptr != (ParticleEmitter *)0x0) {
     if (0 < this->m_pSystemDef->numEmitters) {
       do {
-        ParticleEmitter::~ParticleEmitter(this->m_pEmitters + iVar2);
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < this->m_pSystemDef->numEmitters);
-      pPVar1 = this->m_pEmitters;
+        ParticleEmitter::~ParticleEmitter(this->m_pEmitters + iVar1);
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < this->m_pSystemDef->numEmitters);
+      memptr = this->m_pEmitters;
     }
-    ParticleManager::ParticleSystemFree(this->m_localClientNum,pPVar1);
+    ParticleManager::ParticleSystemFree(this->m_localClientNum,memptr);
     this->m_pEmitters = (ParticleEmitter *)0x0;
   }
   this->m_isRunning = false;
@@ -165,32 +165,32 @@ FxMarkSpawnData * __thiscall ParticleSystem::GetMarkSpawnData(ParticleSystem *th
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetFirstUpdateOrPreRoll(ParticleSystem *this,FxCamera *param_1)
+void __thiscall ParticleSystem::SetFirstUpdateOrPreRoll(ParticleSystem *this,FxCamera *pCamera)
 
 {
-  int iVar1;
-  bool bVar2;
-  GameModeType GVar3;
+  int simulationTimeMsec;
+  bool bVar1;
+  GameModeType gameMode;
   
-  iVar1 = this->m_spawnTime;
-  if (iVar1 < 0) {
-    bVar2 = PreRoll(this,iVar1,param_1);
-    if (!bVar2) {
+  simulationTimeMsec = this->m_spawnTime;
+  if (simulationTimeMsec < 0) {
+    bVar1 = PreRoll(this,simulationTimeMsec,pCamera);
+    if (!bVar1) {
       this->m_spawnTime = 0;
       this->m_lastUpdateTime = 0;
       this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_PENDING_FIRST_UPDATE;
       GetDef(this);
       Com_PrintWarning(0x15,"Pre-roll on effect %s has failed.\n");
     }
-    GVar3 = Com_GameMode_GetActiveGameMode();
-    bVar2 = BG_GameInterface_GameModeIsOnline(GVar3);
-    if (bVar2) {
+    gameMode = Com_GameMode_GetActiveGameMode();
+    bVar1 = BG_GameInterface_GameModeIsOnline(gameMode);
+    if (bVar1) {
       this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_MP_UPDATE_WAIT_FRAME;
       return;
     }
   }
   else {
-    this->m_lastUpdateTime = iVar1;
+    this->m_lastUpdateTime = simulationTimeMsec;
     this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_PENDING_FIRST_UPDATE;
   }
   return;
@@ -221,11 +221,12 @@ void __thiscall ParticleSystem::SetFirstUpdateOrPreRoll(ParticleSystem *this,FxC
 
 bool __thiscall
 ParticleSystem::Init
-          (ParticleSystem *this,LocalClientNum_t param_1,ParticleSystemDef *param_2,
-          ParticleSystemHandle param_3,ParticleSystemHandle param_4,float4 *param_5,vector3 *param_6
-          ,int param_7,ParticleSystemFlags param_8,uint param_9,uint param_10,
-          orientation_t *param_11,FxCamera *param_12,FxMarkSpawnData *param_13,scr_string_t param_14
-          ,uint param_15)
+          (ParticleSystem *this,LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,
+          ParticleSystemHandle particleSystemHandle,ParticleSystemHandle parentSystemHandle,
+          float4 *systemPos,vector3 *systemOrientationMat,int spawnTime,
+          ParticleSystemFlags particleSystemFlags,uint dobjHandle,uint boneIndex,
+          orientation_t *boltOffset,FxCamera *pCamera,FxMarkSpawnData *pMarkSpawnData,
+          scr_string_t boneName,uint archiveState)
 
 {
   ParticleScriptedInputNodeDef *pPVar1;
@@ -243,7 +244,7 @@ ParticleSystem::Init
   uint uVar12;
   uint uVar13;
   
-  if (param_2 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x87,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
@@ -254,47 +255,48 @@ ParticleSystem::Init
                        0x88,ASSERT_TYPE_ASSERT,"(m_pEmitters == 0)","%s");
   }
   uVar12 = 0;
-  this->m_pSystemDef = param_2;
+  this->m_pSystemDef = pSystemDef;
   this->m_flags = PARTICLE_SYSTEM_FLAG_NONE;
-  this->m_localClientNum = param_1;
-  uVar13 = param_7;
-  if (param_2->preRollMSec != 0) {
-    uVar13 = -param_2->preRollMSec;
+  this->m_localClientNum = localClientNum;
+  uVar13 = spawnTime;
+  if (pSystemDef->preRollMSec != 0) {
+    uVar13 = -pSystemDef->preRollMSec;
   }
   this->m_spawnTime = uVar13;
   this->m_loopTime = uVar13;
-  if (param_3 == PARTICLE_SYSTEM_INVALID_HANDLE) {
+  if (particleSystemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x98,ASSERT_TYPE_ASSERT,
                        "(particleSystemHandle != PARTICLE_SYSTEM_INVALID_HANDLE)","%s");
   }
   this->m_occlusionQueryHandle = 0xffff;
-  this->m_systemHandle = param_3;
-  this->m_parentSystemHandle = param_4;
+  this->m_systemHandle = particleSystemHandle;
+  this->m_parentSystemHandle = parentSystemHandle;
   this->m_loopedFxEnt = 0xffffffff;
   this->m_fxEnt = 0x7ff;
   this->m_pModuleInitOcclusionQuery = (ParticleModuleInitOcclusionQuery *)0x0;
   this->m_weaponHeat = 0xff;
-  if (param_2->numEmitters != 0) {
+  if (pSystemDef->numEmitters != 0) {
     pPVar10 = ParticleManager::ParticleSystemAllocAndClear
-                        (param_1,(longlong)this->m_pSystemDef->numEmitters * 0x230);
+                        (localClientNum,(longlong)this->m_pSystemDef->numEmitters * 0x230);
     this->m_pEmitters = pPVar10;
     if (pPVar10 != (ParticleEmitter *)0x0) {
       this->m_isRunning = true;
       this->m_flags =
-           param_8 & ~(PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED|PARTICLE_SYSTEM_FLAG_HAS_FX_ENT);
+           particleSystemFlags &
+           ~(PARTICLE_SYSTEM_FLAG_HAS_FX_ENT_LOOPED|PARTICLE_SYSTEM_FLAG_HAS_FX_ENT);
       pPVar11 = GetDef(this);
       if ((pPVar11->flags >> 0xe & 1) == 0) {
         iVar9 = ::rand();
         uVar8 = (ushort)((int)(iVar9 * 0x3fe9 + (iVar9 * 0x3fe9 >> 0x1f & 0x7fffU)) >> 0xf);
       }
       else {
-        uVar8 = (ushort)((param_7 * 0x343fd + 0x269ec3U >> 0x11) * 0x3fe9 >> 0xf);
+        uVar8 = (ushort)((spawnTime * 0x343fd + 0x269ec3U >> 0x11) * 0x3fe9 >> 0xf);
       }
       this->m_randomSeed = uVar8;
-      SetSystemTransform(this,param_5,param_6);
-      InitBolting(this,param_9,param_10,param_11,param_14,param_15);
+      SetSystemTransform(this,systemPos,systemOrientationMat);
+      InitBolting(this,dobjHandle,boneIndex,boltOffset,boneName,archiveState);
       pPVar11 = this->m_pSystemDef;
       this->m_boltedSpawnPosSet = false;
       uVar13 = uVar12;
@@ -304,7 +306,7 @@ ParticleSystem::Init
                             (this->m_pEmitters + (int)uVar13,this,pPVar11->emitterDefs + (int)uVar13
                              ,uVar13);
           if (!bVar7) {
-            ParticleManager::ParticleSystemFree(param_1,this->m_pEmitters);
+            ParticleManager::ParticleSystemFree(localClientNum,this->m_pEmitters);
             return false;
           }
           pPVar11 = this->m_pSystemDef;
@@ -321,7 +323,7 @@ ParticleSystem::Init
         this->m_occlusionFade = 1.0;
       }
       else {
-        AllocOcclusionQuery(this,param_1);
+        AllocOcclusionQuery(this,localClientNum);
       }
       *(undefined8 *)&(this->m_lightingBounds).midPoint = 0;
       (this->m_lightingBounds).midPoint.v[2] = 0.0;
@@ -363,8 +365,8 @@ ParticleSystem::Init
         *(undefined8 *)this->m_scriptedInputRecords[0].pad = uVar2;
         this->m_scriptedInputRecords[0].dirty = true;
       }
-      uVar3 = (param_5->v).m128_u64[1];
-      (this->m_lastPos).v.m128_u64[0] = (param_5->v).m128_u64[0];
+      uVar3 = (systemPos->v).m128_u64[1];
+      (this->m_lastPos).v.m128_u64[0] = (systemPos->v).m128_u64[0];
       (this->m_lastPos).v.m128_u64[1] = uVar3;
       this->m_flags = this->m_flags & ~PARTICLE_SYSTEM_FLAG_IN_THREAD;
       pdVar6 = DVARBOOL_splitscreen;
@@ -379,9 +381,9 @@ ParticleSystem::Init
          (pPVar11 = GetDef(this), (pPVar11->flags >> 0x15 & 1) != 0)) {
         this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_DISABLE;
       }
-      if (param_13 != (FxMarkSpawnData *)0x0) {
-        if ((param_13->markMaterialIsOverridden != '\0') &&
-           (0xaffe < param_13->materialOverrideIndex)) {
+      if (pMarkSpawnData != (FxMarkSpawnData *)0x0) {
+        if ((pMarkSpawnData->markMaterialIsOverridden != '\0') &&
+           (0xaffe < pMarkSpawnData->materialOverrideIndex)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
                              ,0xf3,ASSERT_TYPE_ASSERT,
@@ -389,7 +391,7 @@ ParticleSystem::Init
                              ,"( pMarkSpawnData->materialOverrideIndex ) = %u");
         }
         this_00 = ParticleManager::GetParticleManager(this->m_localClientNum);
-        uVar8 = ParticleManager::AllocateMarkSpawnData(this_00,param_13);
+        uVar8 = ParticleManager::AllocateMarkSpawnData(this_00,pMarkSpawnData);
         uVar12 = (uint)uVar8;
       }
       this->m_markSpawnDataIndex = (ushort)uVar12;
@@ -410,8 +412,8 @@ ParticleSystem::Init
 void __thiscall
 ntl::internal::slist_head_base<ntl::internal::hash_table_node<unsigned_int,orientation_t>_>::
 remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,orientation_t>_> *this,
-            hash_table_node<unsigned_int,orientation_t> *param_1,
-            hash_table_node<unsigned_int,orientation_t> *param_2)
+            hash_table_node<unsigned_int,orientation_t> *p_nodePrev,
+            hash_table_node<unsigned_int,orientation_t> *p_deleteNode)
 
 {
   if ((slist_head_base<ntl::internal::hash_table_node<unsigned_int,orientation_t>_> *)
@@ -420,29 +422,29 @@ remove_after(slist_head_base<ntl::internal::hash_table_node<unsigned_int,orienta
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0x9f,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa0,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev )","%s");
   }
-  if (param_2 == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
+  if (p_deleteNode == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_deleteNode )","%s");
   }
-  if (*(hash_table_node<unsigned_int,orientation_t> **)param_1 != param_2) {
+  if (*(hash_table_node<unsigned_int,orientation_t> **)p_nodePrev != p_deleteNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\slist_base.h",0xa4,
                        ASSERT_TYPE_ASSERT,"( p_nodePrev->mp_next == p_deleteNode )","%s");
   }
-  *(undefined8 *)param_1 = *(undefined8 *)param_2;
+  *(undefined8 *)p_nodePrev = *(undefined8 *)p_deleteNode;
   return;
 }
 
 
 // 142811D20  Particle_RotMatrixAutoRenormalize  (vfx/particles/particleutil.h:199)
 
-void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *param_1)
+void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *rotMatrix)
 
 {
   float4 *pfVar1;
@@ -454,10 +456,10 @@ void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *param_1)
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  fVar2 = (param_1->x).v.m128_f32[0];
-  fVar3 = (param_1->x).v.m128_f32[1];
-  fVar4 = (param_1->x).v.m128_f32[2];
-  fVar5 = (param_1->x).v.m128_f32[3];
+  fVar2 = (rotMatrix->x).v.m128_f32[0];
+  fVar3 = (rotMatrix->x).v.m128_f32[1];
+  fVar4 = (rotMatrix->x).v.m128_f32[2];
+  fVar5 = (rotMatrix->x).v.m128_f32[3];
   auVar6._0_4_ = fVar2 * fVar2;
   auVar6._4_4_ = fVar3 * fVar3;
   auVar6._8_4_ = fVar4 * fVar4;
@@ -465,16 +467,16 @@ void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *param_1)
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vrsqrtps_avx(auVar6);
-  (param_1->x).v.m128_f32[0] = auVar6._0_4_ * fVar2;
-  (param_1->x).v.m128_f32[1] = auVar6._4_4_ * fVar3;
-  (param_1->x).v.m128_f32[2] = auVar6._8_4_ * fVar4;
-  (param_1->x).v.m128_f32[3] = auVar6._12_4_ * fVar5;
-  Particle_AssertFloat4IsNormalized(&param_1->x);
-  pfVar1 = &param_1->y;
+  (rotMatrix->x).v.m128_f32[0] = auVar6._0_4_ * fVar2;
+  (rotMatrix->x).v.m128_f32[1] = auVar6._4_4_ * fVar3;
+  (rotMatrix->x).v.m128_f32[2] = auVar6._8_4_ * fVar4;
+  (rotMatrix->x).v.m128_f32[3] = auVar6._12_4_ * fVar5;
+  Particle_AssertFloat4IsNormalized(&rotMatrix->x);
+  pfVar1 = &rotMatrix->y;
   fVar2 = (pfVar1->v).m128_f32[0];
-  fVar3 = (param_1->y).v.m128_f32[1];
-  fVar4 = (param_1->y).v.m128_f32[2];
-  fVar5 = (param_1->y).v.m128_f32[3];
+  fVar3 = (rotMatrix->y).v.m128_f32[1];
+  fVar4 = (rotMatrix->y).v.m128_f32[2];
+  fVar5 = (rotMatrix->y).v.m128_f32[3];
   auVar7._0_4_ = fVar2 * fVar2;
   auVar7._4_4_ = fVar3 * fVar3;
   auVar7._8_4_ = fVar4 * fVar4;
@@ -483,15 +485,15 @@ void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *param_1)
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vrsqrtps_avx(auVar6);
   (pfVar1->v).m128_f32[0] = auVar6._0_4_ * fVar2;
-  (param_1->y).v.m128_f32[1] = auVar6._4_4_ * fVar3;
-  (param_1->y).v.m128_f32[2] = auVar6._8_4_ * fVar4;
-  (param_1->y).v.m128_f32[3] = auVar6._12_4_ * fVar5;
+  (rotMatrix->y).v.m128_f32[1] = auVar6._4_4_ * fVar3;
+  (rotMatrix->y).v.m128_f32[2] = auVar6._8_4_ * fVar4;
+  (rotMatrix->y).v.m128_f32[3] = auVar6._12_4_ * fVar5;
   Particle_AssertFloat4IsNormalized(pfVar1);
-  pfVar1 = &param_1->z;
+  pfVar1 = &rotMatrix->z;
   fVar2 = (pfVar1->v).m128_f32[0];
-  fVar3 = (param_1->z).v.m128_f32[1];
-  fVar4 = (param_1->z).v.m128_f32[2];
-  fVar5 = (param_1->z).v.m128_f32[3];
+  fVar3 = (rotMatrix->z).v.m128_f32[1];
+  fVar4 = (rotMatrix->z).v.m128_f32[2];
+  fVar5 = (rotMatrix->z).v.m128_f32[3];
   auVar8._0_4_ = fVar2 * fVar2;
   auVar8._4_4_ = fVar3 * fVar3;
   auVar8._8_4_ = fVar4 * fVar4;
@@ -500,9 +502,9 @@ void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *param_1)
   auVar6 = vhaddps_avx(auVar6,auVar6);
   auVar6 = vrsqrtps_avx(auVar6);
   (pfVar1->v).m128_f32[0] = auVar6._0_4_ * fVar2;
-  (param_1->z).v.m128_f32[1] = auVar6._4_4_ * fVar3;
-  (param_1->z).v.m128_f32[2] = auVar6._8_4_ * fVar4;
-  (param_1->z).v.m128_f32[3] = auVar6._12_4_ * fVar5;
+  (rotMatrix->z).v.m128_f32[1] = auVar6._4_4_ * fVar3;
+  (rotMatrix->z).v.m128_f32[2] = auVar6._8_4_ * fVar4;
+  (rotMatrix->z).v.m128_f32[3] = auVar6._12_4_ * fVar5;
   Particle_AssertFloat4IsNormalized(pfVar1);
   return;
 }
@@ -512,7 +514,7 @@ void __cdecl Particle_RotMatrixAutoRenormalize(vector3 *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void Float4x4LoadMat33Unaligned(tmat33_t<vec3_t> *param_1,vector4 *param_2)
+void Float4x4LoadMat33Unaligned(tmat33_t<vec3_t> *base,vector4 *result)
 
 {
   uint uVar1;
@@ -527,36 +529,36 @@ void Float4x4LoadMat33Unaligned(tmat33_t<vec3_t> *param_1,vector4 *param_2)
   undefined1 local_28 [16];
   
   auVar7._4_8_ = local_28._4_8_;
-  auVar7._0_4_ = *(undefined4 *)param_1;
+  auVar7._0_4_ = *(undefined4 *)base;
   auVar7._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row0.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row0.v[2]),0x20);
-  param_2->_padding_ = auVar7._0_8_;
-  param_2->_padding_ = auVar7._8_8_;
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row0.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row0.v[2]),0x20);
+  result->_padding_ = auVar7._0_8_;
+  result->_padding_ = auVar7._8_8_;
   auVar8._4_8_ = auVar7._4_8_;
-  auVar8._0_4_ = param_1->m[1].v[0];
+  auVar8._0_4_ = base->m[1].v[0];
   auVar8._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar8,ZEXT416((uint)(param_1->_s_1).row1.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row1.v[2]),0x20);
-  param_2->_padding_ = auVar7._0_8_;
-  param_2->_padding_ = auVar7._8_8_;
+  auVar7 = vinsertps_avx(auVar8,ZEXT416((uint)(base->_s_1).row1.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row1.v[2]),0x20);
+  result->_padding_ = auVar7._0_8_;
+  result->_padding_ = auVar7._8_8_;
   auVar9._4_8_ = auVar7._4_8_;
-  auVar9._0_4_ = param_1->m[2].v[0];
+  auVar9._0_4_ = base->m[2].v[0];
   auVar9._12_4_ = 0;
-  auVar7 = vinsertps_avx(auVar9,ZEXT416((uint)(param_1->_s_1).row2.v[1]),0x10);
-  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(param_1->_s_1).row2.v[2]),0x20);
-  param_2->_padding_ = auVar7._0_8_;
-  param_2->_padding_ = auVar7._8_8_;
+  auVar7 = vinsertps_avx(auVar9,ZEXT416((uint)(base->_s_1).row2.v[1]),0x10);
+  auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)(base->_s_1).row2.v[2]),0x20);
+  result->_padding_ = auVar7._0_8_;
+  result->_padding_ = auVar7._8_8_;
   uVar4 = g_one.v._4_4_;
   uVar5 = g_one.v._8_4_;
   uVar6 = g_one.v._12_4_;
   uVar1 = g_keepW.v._4_4_;
   uVar2 = g_keepW.v._8_4_;
   uVar3 = g_keepW.v._12_4_;
-  (param_2->w).v.m128_u32[0] = g_one.v._0_4_ & g_keepW.v._0_4_;
-  (param_2->w).v.m128_u32[1] = uVar4 & uVar1;
-  (param_2->w).v.m128_u32[2] = uVar5 & uVar2;
-  (param_2->w).v.m128_u32[3] = uVar6 & uVar3;
+  (result->w).v.m128_u32[0] = g_one.v._0_4_ & g_keepW.v._0_4_;
+  (result->w).v.m128_u32[1] = uVar4 & uVar1;
+  (result->w).v.m128_u32[2] = uVar5 & uVar2;
+  (result->w).v.m128_u32[3] = uVar6 & uVar3;
   return;
 }
 
@@ -618,20 +620,20 @@ bool __thiscall ParticleSystem::CanUpdate(ParticleSystem *this)
 void __thiscall ParticleSystem::Release(ParticleSystem *this)
 
 {
-  ParticleEmitter *pPVar1;
-  int iVar2;
+  ParticleEmitter *memptr;
+  int iVar1;
   
-  pPVar1 = this->m_pEmitters;
-  iVar2 = 0;
-  if (pPVar1 != (ParticleEmitter *)0x0) {
+  memptr = this->m_pEmitters;
+  iVar1 = 0;
+  if (memptr != (ParticleEmitter *)0x0) {
     if (0 < this->m_pSystemDef->numEmitters) {
       do {
-        ParticleEmitter::~ParticleEmitter(this->m_pEmitters + iVar2);
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < this->m_pSystemDef->numEmitters);
-      pPVar1 = this->m_pEmitters;
+        ParticleEmitter::~ParticleEmitter(this->m_pEmitters + iVar1);
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < this->m_pSystemDef->numEmitters);
+      memptr = this->m_pEmitters;
     }
-    ParticleManager::ParticleSystemFree(this->m_localClientNum,pPVar1);
+    ParticleManager::ParticleSystemFree(this->m_localClientNum,memptr);
     this->m_pEmitters = (ParticleEmitter *)0x0;
   }
   this->m_isRunning = false;
@@ -676,16 +678,16 @@ void __thiscall ParticleSystem::Release(ParticleSystem *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::Restart(ParticleSystem *this,int param_1)
+void __thiscall ParticleSystem::Restart(ParticleSystem *this,int currentTime)
 
 {
   int iVar1;
   longlong lVar2;
   
   if (this->m_isRunning != false) {
-    this->m_spawnTime = param_1;
-    this->m_lastUpdateTime = param_1;
-    this->m_loopTime = param_1;
+    this->m_spawnTime = currentTime;
+    this->m_lastUpdateTime = currentTime;
+    this->m_loopTime = currentTime;
     iVar1 = 0;
     if (0 < this->m_pSystemDef->numEmitters) {
       lVar2 = 0;
@@ -729,9 +731,9 @@ void __thiscall ParticleSystem::Restart(ParticleSystem *this,int param_1)
 
 void __thiscall
 ParticleSystem::ProcessInstancePools
-          (ParticleSystem *this,FxCamera *param_1,InstancePoolData *param_2,
+          (ParticleSystem *this,FxCamera *pCamera,InstancePoolData *instancePoolTable,
           fixed_map<ParticleEmitterDef_const_*,InstancePoolData,128,ntl::less<ParticleEmitterDef_const_*,ParticleEmitterDef_const_*>_>
-          *param_3,uint *param_4)
+          *soloInstancePoolMap,uint *instancePoolLimits)
 
 {
   ParticleEmitterDef *pPVar1;
@@ -750,16 +752,17 @@ ParticleSystem::ProcessInstancePools
           (pPVar1 = ParticleEmitter::GetEmitterDef(this_01), (pPVar1->flags & 1) == 0)) &&
          ((this_01->m_flags & 1) == 0)) {
         ParticleEmitter::ProcessInstancePool
-                  (this->m_pEmitters + iVar2,param_1,param_2,param_3,param_4);
+                  (this->m_pEmitters + iVar2,pCamera,instancePoolTable,soloInstancePoolMap,
+                   instancePoolLimits);
       }
       iVar2 = iVar2 + 1;
       lVar4 = lVar4 + 0x230;
     } while (iVar2 < this->m_pSystemDef->numEmitters);
   }
-  this_00 = *(red_black_tree_node_base **)&param_3->field_0x1c18;
+  this_00 = *(red_black_tree_node_base **)&soloInstancePoolMap->field_0x1c18;
   while( true ) {
-    if (this_00 == (red_black_tree_node_base *)&param_3->field_0x1c08) {
-      pbVar3 = &param_2->killOldest;
+    if (this_00 == (red_black_tree_node_base *)&soloInstancePoolMap->field_0x1c08) {
+      pbVar3 = &instancePoolTable->killOldest;
       lVar4 = 7;
       do {
         if (*pbVar3 != false) {
@@ -815,7 +818,7 @@ ParticleSystem::ProcessInstancePools
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystem::Update(ParticleSystem *this,int param_1,FxCamera *param_2,int param_3)
+ParticleSystem::Update(ParticleSystem *this,int currentTime,FxCamera *pCamera,int preRollDeltaTime)
 
 {
   ParticleSystemFlags *pPVar1;
@@ -823,35 +826,35 @@ ParticleSystem::Update(ParticleSystem *this,int param_1,FxCamera *param_2,int pa
   ParticleSystemHandle PVar3;
   undefined1 auVar4 [16];
   dvar_t *pdVar5;
-  GameModeType GVar6;
-  bool bVar7;
-  ParticleSystemDef *pPVar8;
-  ParticleSystem *pPVar9;
-  uint *puVar10;
-  ParticleEmitterDef *pPVar11;
-  uint uVar12;
-  vec3_t *pvVar13;
-  ulonglong uVar14;
+  GameModeType gameMode;
+  bool bVar6;
+  ParticleSystemDef *pPVar7;
+  ParticleSystem *pPVar8;
+  uint *puVar9;
+  ParticleEmitterDef *pPVar10;
+  uint uVar11;
+  vec3_t *pvVar12;
+  ulonglong uVar13;
   vector3 *__return_storage_ptr__;
-  vec3_t *pvVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  ParticleSystemFlags *pPVar19;
-  ParticleEmitter *pPVar20;
+  vec3_t *pvVar14;
+  ulonglong uVar15;
+  uint uVar16;
+  ulonglong uVar17;
+  ParticleSystemFlags *pPVar18;
+  ParticleEmitter *pPVar19;
+  float fVar20;
   float fVar21;
   float fVar22;
-  float fVar23;
-  ulong64 uVar24;
-  undefined1 auVar25 [16];
-  ulong64 uVar26;
+  ulong64 uVar23;
+  undefined1 auVar24 [16];
+  ulong64 uVar25;
   undefined1 in_ZMM1 [64];
-  undefined1 auVar27 [16];
+  undefined1 auVar26 [16];
   undefined1 in_ZMM2 [64];
-  float fVar28;
-  undefined1 auVar29 [16];
+  float fVar27;
+  undefined1 auVar28 [16];
+  undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
   undefined1 auStackY_138 [32];
   bool local_f8;
   float local_e8;
@@ -866,8 +869,8 @@ ParticleSystem::Update(ParticleSystem *this,int param_1,FxCamera *param_2,int pa
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_138;
-  _local_e8 = param_2;
-  if (param_2 == (FxCamera *)0x0) {
+  _local_e8 = pCamera;
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x14f,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
@@ -886,46 +889,46 @@ ParticleSystem::Update(ParticleSystem *this,int param_1,FxCamera *param_2,int pa
     }
   }
   pPVar1 = &this->m_flags;
-  if ((((*pPVar1 >> 0x12 & 1) == 0) && (param_1 <= this->m_lastUpdateTime)) &&
+  if ((((*pPVar1 >> 0x12 & 1) == 0) && (currentTime <= this->m_lastUpdateTime)) &&
      ((*pPVar1 >> 0x18 & 1) == 0)) {
     return;
   }
-  pPVar8 = GetDef(this);
-  if ((pPVar8->flags >> 10 & 1) != 0) {
-    AlignToSun(this,param_2);
+  pPVar7 = GetDef(this);
+  if ((pPVar7->flags >> 10 & 1) != 0) {
+    AlignToSun(this,pCamera);
   }
-  pvVar13 = (vec3_t *)*pPVar1;
-  fVar23 = 0.0;
-  pvVar15 = pvVar13;
-  if (((ulonglong)pvVar13 >> 0x12 & 1) == 0) {
-    if (((ulonglong)pvVar13 >> 0x17 & 1) == 0) {
-      fVar28 = (float)(param_1 - this->m_lastUpdateTime) * 0.001;
-      auVar31 = ZEXT464((uint)fVar28);
-      if ((((ulonglong)pvVar13 >> 0x18 & 1) != 0) && (fVar28 <= 0.0)) {
-        auVar31 = ZEXT464(0x3c888889);
+  pvVar12 = (vec3_t *)*pPVar1;
+  fVar22 = 0.0;
+  pvVar14 = pvVar12;
+  if (((ulonglong)pvVar12 >> 0x12 & 1) == 0) {
+    if (((ulonglong)pvVar12 >> 0x17 & 1) == 0) {
+      fVar27 = (float)(currentTime - this->m_lastUpdateTime) * 0.001;
+      auVar30 = ZEXT464((uint)fVar27);
+      if ((((ulonglong)pvVar12 >> 0x18 & 1) != 0) && (fVar27 <= 0.0)) {
+        auVar30 = ZEXT464(0x3c888889);
       }
     }
     else {
-      GVar6 = Com_GameMode_GetActiveGameMode();
-      pvVar15 = pvVar13;
-      bVar7 = BG_GameInterface_GameModeIsOnline(GVar6);
-      if (!bVar7) {
+      gameMode = Com_GameMode_GetActiveGameMode();
+      pvVar14 = pvVar12;
+      bVar6 = BG_GameInterface_GameModeIsOnline(gameMode);
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
                            ,0x174,ASSERT_TYPE_ASSERT,
                            "(BG_GameInterface_GameModeIsOnline( Com_GameMode_GetActiveGameMode() ))"
                            ,"%s");
       }
-      auVar31 = ZEXT464(0x3d4ccccd);
-      pvVar13 = (vec3_t *)(*pPVar1 & ~PARTICLE_SYSTEM_FLAG_MP_UPDATE_WAIT_FRAME);
+      auVar30 = ZEXT464(0x3d4ccccd);
+      pvVar12 = (vec3_t *)(*pPVar1 & ~PARTICLE_SYSTEM_FLAG_MP_UPDATE_WAIT_FRAME);
     }
   }
   else {
-    auVar31 = ZEXT464((uint)((float)param_3 * 0.001));
+    auVar30 = ZEXT464((uint)((float)preRollDeltaTime * 0.001));
   }
-  *pPVar1 = (ulonglong)pvVar13 & ~PARTICLE_SYSTEM_FLAG_PENDING_FIRST_UPDATE;
+  *pPVar1 = (ulonglong)pvVar12 & ~PARTICLE_SYSTEM_FLAG_PENDING_FIRST_UPDATE;
   pdVar5 = particle_system_culling_update;
-  if (param_2 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x849,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
@@ -936,7 +939,7 @@ ParticleSystem::Update(ParticleSystem *this,int param_1,FxCamera *param_2,int pa
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(particle_system_culling_update);
-  uVar16 = 0;
+  uVar15 = 0;
   if ((pdVar5->current).enabled == false) {
 LAB_1428139ff:
     local_f8 = false;
@@ -944,32 +947,32 @@ LAB_142813a02:
     this->m_flags = this->m_flags & ~PARTICLE_SYSTEM_FLAG_UPDATE_CULLED;
   }
   else {
-    pPVar8 = GetDef(this);
-    if (pPVar8->updateFrustumCullRadius <= fVar23) goto LAB_1428139ff;
-    auVar29 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
-    pvVar15 = (vec3_t *)(ulonglong)param_2->frustumPlaneCount;
-    auVar4 = vshufps_avx(auVar29,auVar29,0x55);
+    pPVar7 = GetDef(this);
+    if (pPVar7->updateFrustumCullRadius <= fVar22) goto LAB_1428139ff;
+    auVar28 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
+    pvVar14 = (vec3_t *)(ulonglong)pCamera->frustumPlaneCount;
+    auVar4 = vshufps_avx(auVar28,auVar28,0x55);
     in_ZMM1 = ZEXT1664(auVar4);
-    auVar27 = vshufps_avx(auVar29,auVar29,0xaa);
-    in_ZMM2 = ZEXT1664(auVar27);
-    auVar25._4_8_ = local_a8._4_8_;
-    auVar25._0_4_ = auVar29._0_4_;
-    auVar25._12_4_ = 0;
-    auVar25 = vinsertps_avx(auVar25,auVar4,0x10);
-    local_a8 = (__m128)vinsertps_avx(auVar25,auVar27,0x20);
+    auVar26 = vshufps_avx(auVar28,auVar28,0xaa);
+    in_ZMM2 = ZEXT1664(auVar26);
+    auVar24._4_8_ = local_a8._4_8_;
+    auVar24._0_4_ = auVar28._0_4_;
+    auVar24._12_4_ = 0;
+    auVar24 = vinsertps_avx(auVar24,auVar4,0x10);
+    local_a8 = (__m128)vinsertps_avx(auVar24,auVar26,0x20);
     local_98.v[1] = (float)auVar4._0_4_;
-    local_98.v[0] = (float)auVar29._0_4_;
-    local_98.v[2] = (float)auVar27._0_4_;
-    bVar7 = FX_CullSphere(param_2,(uint)param_2->frustumPlaneCount,(float4 *)&local_a8,
-                          pPVar8->updateFrustumCullRadius,true);
-    if (!bVar7) {
-      pPVar8 = GetDef(this);
-      if ((pPVar8->flags >> 0x1a & 1) == 0) {
+    local_98.v[0] = (float)auVar28._0_4_;
+    local_98.v[2] = (float)auVar26._0_4_;
+    bVar6 = FX_CullSphere(pCamera,(uint)pCamera->frustumPlaneCount,(float4 *)&local_a8,
+                          pPVar7->updateFrustumCullRadius,true);
+    if (!bVar6) {
+      pPVar7 = GetDef(this);
+      if ((pPVar7->flags >> 0x1a & 1) == 0) {
         local_f8 = false;
       }
       else {
-        pvVar15 = &local_98;
-        local_f8 = Particle_CullCone(param_2,pvVar15,local_a8.m128_f32);
+        pvVar14 = &local_98;
+        local_f8 = Particle_CullCone(pCamera,pvVar14,local_a8.m128_f32);
       }
       if (local_f8 != false) goto LAB_142813ca7;
       goto LAB_142813a02;
@@ -977,178 +980,179 @@ LAB_142813a02:
     local_f8 = true;
 LAB_142813ca7:
     this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_UPDATE_CULLED;
-    uVar14 = uVar16;
-    uVar18 = uVar16;
+    uVar13 = uVar15;
+    uVar17 = uVar15;
     if (0 < this->m_pSystemDef->numEmitters) {
       do {
-        pPVar20 = (ParticleEmitter *)
-                  (this->m_pEmitters->m_particleDrawData[0].pad + (uVar18 - 0x15));
-        if ((((pPVar20->m_flags & 0x220) == 0) &&
-            (pPVar11 = ParticleEmitter::GetEmitterDef(pPVar20), (pPVar11->flags & 1) == 0)) &&
-           ((pPVar20->m_flags & 1) == 0)) {
-          in_ZMM1 = ZEXT1664(auVar31._0_16_);
-          ParticleEmitter::CheckPulse(this->m_pEmitters + (int)uVar14,auVar31._0_4_,param_1);
+        pPVar19 = (ParticleEmitter *)
+                  (this->m_pEmitters->m_particleDrawData[0].pad + (uVar17 - 0x15));
+        if ((((pPVar19->m_flags & 0x220) == 0) &&
+            (pPVar10 = ParticleEmitter::GetEmitterDef(pPVar19), (pPVar10->flags & 1) == 0)) &&
+           ((pPVar19->m_flags & 1) == 0)) {
+          in_ZMM1 = ZEXT1664(auVar30._0_16_);
+          ParticleEmitter::CheckPulse(this->m_pEmitters + (int)uVar13,auVar30._0_4_,currentTime);
         }
-        uVar17 = (int)uVar14 + 1;
-        uVar14 = (ulonglong)uVar17;
-        uVar18 = uVar18 + 0x230;
-      } while ((int)uVar17 < this->m_pSystemDef->numEmitters);
+        uVar16 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar16;
+        uVar17 = uVar17 + 0x230;
+      } while ((int)uVar16 < this->m_pSystemDef->numEmitters);
     }
   }
-  pPVar19 = &this->m_flags;
-  auVar30 = ZEXT1264(ZEXT812(0));
-  pPVar9 = Particle_ToolGetCurrentSystem(this->m_localClientNum);
-  if (pPVar9 == this) {
-    fVar28 = 1000.0;
-    if ((fVar23 < (particle_edit_mode_loop_time->current).value) &&
-       (pvVar15 = (vec3_t *)(longlong)((particle_edit_mode_loop_time->current).value * 1000.0),
-       (uint)pvVar15 <= param_1 - this->m_loopTime)) {
+  pPVar18 = &this->m_flags;
+  auVar29 = ZEXT1264(ZEXT812(0));
+  pPVar8 = Particle_ToolGetCurrentSystem(this->m_localClientNum);
+  if (pPVar8 == this) {
+    fVar27 = 1000.0;
+    if ((fVar22 < (particle_edit_mode_loop_time->current).value) &&
+       (pvVar14 = (vec3_t *)(longlong)((particle_edit_mode_loop_time->current).value * 1000.0),
+       (uint)pvVar14 <= currentTime - this->m_loopTime)) {
       if (this->m_isRunning == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
                            ,0x11d,ASSERT_TYPE_ASSERT,"(IsRunning())","%s");
       }
-      this->m_spawnTime = param_1;
-      this->m_lastUpdateTime = param_1;
-      this->m_loopTime = param_1;
-      uVar14 = uVar16;
+      this->m_spawnTime = currentTime;
+      this->m_lastUpdateTime = currentTime;
+      this->m_loopTime = currentTime;
+      uVar13 = uVar15;
       if (0 < this->m_pSystemDef->numEmitters) {
         do {
           if (*(char *)((longlong)(this->m_pEmitters->m_scriptedInputChannelData).pad +
-                       (uVar16 - 0x3c)) != '\0') {
-            ParticleEmitter::Restart(this->m_pEmitters + (int)uVar14);
+                       (uVar15 - 0x3c)) != '\0') {
+            ParticleEmitter::Restart(this->m_pEmitters + (int)uVar13);
           }
-          uVar17 = (int)uVar14 + 1;
-          uVar16 = uVar16 + 0x230;
-          uVar14 = (ulonglong)uVar17;
-        } while ((int)uVar17 < this->m_pSystemDef->numEmitters);
+          uVar16 = (int)uVar13 + 1;
+          uVar15 = uVar15 + 0x230;
+          uVar13 = (ulonglong)uVar16;
+        } while ((int)uVar16 < this->m_pSystemDef->numEmitters);
         return;
       }
       return;
     }
     if ((particle_figure8_playback->current).enabled != false) {
-      fVar21 = Dvar_GetFloat_Internal(particle_figure8_radius);
-      fVar22 = Dvar_GetFloat_Internal(particle_figure8_time);
-      fVar22 = fVar22 * fVar28;
-      in_ZMM2 = ZEXT464((uint)fVar22);
-      uVar14 = (longlong)(param_1 - this->m_spawnTime) % (longlong)(int)fVar22;
-      pvVar15 = (vec3_t *)(uVar14 & 0xffffffff);
-      fVar22 = (float)(int)uVar14 / fVar22;
-      if ((fVar22 < fVar23) || (1.0 < fVar22)) {
+      fVar20 = Dvar_GetFloat_Internal(particle_figure8_radius);
+      fVar21 = Dvar_GetFloat_Internal(particle_figure8_time);
+      fVar21 = fVar21 * fVar27;
+      in_ZMM2 = ZEXT464((uint)fVar21);
+      uVar13 = (longlong)(currentTime - this->m_spawnTime) % (longlong)(int)fVar21;
+      pvVar14 = (vec3_t *)(uVar13 & 0xffffffff);
+      fVar21 = (float)(int)uVar13 / fVar21;
+      if ((fVar21 < fVar22) || (1.0 < fVar21)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
                            ,0x1b1,ASSERT_TYPE_ASSERT,"(a >= 0 && a <= 1.0f)","%s");
       }
-      fVar22 = fVar22 * 6.29;
-      fVar23 = sinf(fVar22);
-      auVar30 = ZEXT464((uint)(fVar23 * fVar21 * 2.5));
-      fVar23 = sinf(fVar22 * 2.0);
-      in_ZMM1 = ZEXT464((uint)(fVar23 * fVar21));
-      auVar29._0_12_ = ZEXT812(0);
-      auVar29._12_4_ = 0;
-      auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)(fVar23 * fVar21)),0);
-      auVar29 = vinsertps_avx(auVar29,auVar30._0_16_,0x10);
-      auVar30 = ZEXT1664(auVar29);
+      fVar21 = fVar21 * 6.29;
+      fVar22 = sinf(fVar21);
+      auVar29 = ZEXT464((uint)(fVar22 * fVar20 * 2.5));
+      fVar22 = sinf(fVar21 * 2.0);
+      in_ZMM1 = ZEXT464((uint)(fVar22 * fVar20));
+      auVar28._0_12_ = ZEXT812(0);
+      auVar28._12_4_ = 0;
+      auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)(fVar22 * fVar20)),0);
+      auVar28 = vinsertps_avx(auVar28,auVar29._0_16_,0x10);
+      auVar29 = ZEXT1664(auVar28);
     }
   }
-  if (((byte)*pPVar19 >> 4 & 1) != 0) {
+  if (((byte)*pPVar18 >> 4 & 1) != 0) {
     return;
   }
-  if (((byte)*pPVar19 >> 3 & 1) == 0) {
+  if (((byte)*pPVar18 >> 3 & 1) == 0) {
 LAB_142814083:
     if (local_f8 == false) {
       __return_storage_ptr__ = (vector3 *)(ulonglong)this->m_localClientNum;
-      pPVar9 = Particle_ToolGetCurrentSystem(this->m_localClientNum);
-      if (pPVar9 == this) {
-        pPVar8 = this->m_pSystemDef;
-        uStack_e0 = auVar30._8_4_ + (pPVar8->gameTweakPosition).v.m128_f32[2];
-        uStack_dc = auVar30._12_4_ + (pPVar8->gameTweakPosition).v.m128_f32[3];
-        fStack_e4 = auVar30._4_4_ + (pPVar8->gameTweakPosition).v.m128_f32[1];
-        local_e8 = auVar30._0_4_ + (pPVar8->gameTweakPosition).v.m128_f32[0];
-        uVar24 = (pPVar8->gameTweakRotation).v.m128_u64[0];
-        uVar26 = (pPVar8->gameTweakRotation).v.m128_u64[1];
-        Float4UnitQuatToAxis(__return_storage_ptr__,(float4 *)&pvVar15->_s_1);
+      pPVar8 = Particle_ToolGetCurrentSystem(this->m_localClientNum);
+      if (pPVar8 == this) {
+        pPVar7 = this->m_pSystemDef;
+        uStack_e0 = auVar29._8_4_ + (pPVar7->gameTweakPosition).v.m128_f32[2];
+        uStack_dc = auVar29._12_4_ + (pPVar7->gameTweakPosition).v.m128_f32[3];
+        fStack_e4 = auVar29._4_4_ + (pPVar7->gameTweakPosition).v.m128_f32[1];
+        local_e8 = auVar29._0_4_ + (pPVar7->gameTweakPosition).v.m128_f32[0];
+        uVar23 = (pPVar7->gameTweakRotation).v.m128_u64[0];
+        uVar25 = (pPVar7->gameTweakRotation).v.m128_u64[1];
+        Float4UnitQuatToAxis(__return_storage_ptr__,(float4 *)&pvVar14->_s_1);
         auStack_c8 = in_ZMM1._0_16_;
         local_b8 = in_ZMM2._0_16_;
-        local_d8.m128_u64[0] = uVar24;
-        local_d8.m128_u64[1] = uVar26;
+        local_d8.m128_u64[0] = uVar23;
+        local_d8.m128_u64[1] = uVar25;
         SetSystemTransform(this,(float4 *)&local_e8,(vector3 *)&local_d8);
       }
       GetDef(this);
-      auVar29 = vsubps_avx((undefined1  [16])(this->m_systemTransform).w.v,
+      auVar28 = vsubps_avx((undefined1  [16])(this->m_systemTransform).w.v,
                            (undefined1  [16])(this->m_lastPos).v);
-      auVar27._0_4_ = auVar29._0_4_ * auVar29._0_4_;
-      auVar27._4_4_ = auVar29._4_4_ * auVar29._4_4_;
-      auVar27._8_4_ = auVar29._8_4_ * auVar29._8_4_;
-      auVar27._12_4_ = auVar29._12_4_ * auVar29._12_4_;
-      auVar29 = vhaddps_avx(auVar27,auVar27);
-      auVar29 = vhaddps_avx(auVar29,auVar29);
-      auVar29 = vsqrtps_avx(auVar29);
-      this->m_distanceTraveled = auVar29._0_4_;
-      uVar14 = uVar16;
+      auVar26._0_4_ = auVar28._0_4_ * auVar28._0_4_;
+      auVar26._4_4_ = auVar28._4_4_ * auVar28._4_4_;
+      auVar26._8_4_ = auVar28._8_4_ * auVar28._8_4_;
+      auVar26._12_4_ = auVar28._12_4_ * auVar28._12_4_;
+      auVar28 = vhaddps_avx(auVar26,auVar26);
+      auVar28 = vhaddps_avx(auVar28,auVar28);
+      auVar28 = vsqrtps_avx(auVar28);
+      this->m_distanceTraveled = auVar28._0_4_;
+      uVar13 = uVar15;
       if (0 < this->m_pSystemDef->numEmitters) {
         do {
-          pPVar20 = (ParticleEmitter *)
-                    (this->m_pEmitters->m_particleDrawData[0].pad + (uVar14 - 0x15));
-          if ((((pPVar20->m_flags & 0x220) == 0) &&
-              (pPVar11 = ParticleEmitter::GetEmitterDef(pPVar20), (pPVar11->flags & 1) == 0)) &&
-             ((pPVar20->m_flags & 1) == 0)) {
-            ParticleEmitter::Update(this->m_pEmitters + (int)uVar16,auVar31._0_4_,param_1,param_2);
+          pPVar19 = (ParticleEmitter *)
+                    (this->m_pEmitters->m_particleDrawData[0].pad + (uVar13 - 0x15));
+          if ((((pPVar19->m_flags & 0x220) == 0) &&
+              (pPVar10 = ParticleEmitter::GetEmitterDef(pPVar19), (pPVar10->flags & 1) == 0)) &&
+             ((pPVar19->m_flags & 1) == 0)) {
+            ParticleEmitter::Update
+                      (this->m_pEmitters + (int)uVar15,auVar30._0_4_,currentTime,pCamera);
           }
-          uVar17 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar17;
-          uVar14 = uVar14 + 0x230;
-        } while ((int)uVar17 < this->m_pSystemDef->numEmitters);
+          uVar16 = (int)uVar15 + 1;
+          uVar15 = (ulonglong)uVar16;
+          uVar13 = uVar13 + 0x230;
+        } while ((int)uVar16 < this->m_pSystemDef->numEmitters);
       }
       CalculateDistanceToCameraSquared(this);
-      uVar24 = (this->m_systemTransform).w.v.m128_u64[1];
+      uVar23 = (this->m_systemTransform).w.v.m128_u64[1];
       (this->m_lastPos).v.m128_u64[0] = (this->m_systemTransform).w.v.m128_u64[0];
-      (this->m_lastPos).v.m128_u64[1] = uVar24;
+      (this->m_lastPos).v.m128_u64[1] = uVar23;
     }
-    this->m_lastUpdateTime = param_1;
+    this->m_lastUpdateTime = currentTime;
   }
   else {
-    pvVar15 = (vec3_t *)this->m_pSystemDef;
-    if (((uint)pvVar15[3].v[0] >> 0x17 & 1) == 0) {
-      uVar17 = *(uint *)((longlong)pvVar15 + 0x1c);
-      pvVar15 = (vec3_t *)(ulonglong)uVar17;
-      if (0 < (int)uVar17) {
-        puVar10 = &this->m_pEmitters->m_flags;
-        uVar14 = uVar16;
+    pvVar14 = (vec3_t *)this->m_pSystemDef;
+    if (((uint)pvVar14[3].v[0] >> 0x17 & 1) == 0) {
+      uVar16 = *(uint *)((longlong)pvVar14 + 0x1c);
+      pvVar14 = (vec3_t *)(ulonglong)uVar16;
+      if (0 < (int)uVar16) {
+        puVar9 = &this->m_pEmitters->m_flags;
+        uVar13 = uVar15;
         do {
-          if ((*puVar10 & 1) == 0) goto LAB_142814083;
-          uVar12 = (int)uVar14 + 1;
-          uVar14 = (ulonglong)uVar12;
-          puVar10 = puVar10 + 0x8c;
-        } while ((int)uVar12 < (int)uVar17);
+          if ((*puVar9 & 1) == 0) goto LAB_142814083;
+          uVar11 = (int)uVar13 + 1;
+          uVar13 = (ulonglong)uVar11;
+          puVar9 = puVar9 + 0x8c;
+        } while ((int)uVar11 < (int)uVar16);
       }
     }
     else {
       local_98._0_8_ = ParticleManager::GetParticleManager(this->m_localClientNum);
-      bVar7 = ((ParticleManager *)local_98._0_8_)->m_localPlayerNVGState;
+      bVar6 = ((ParticleManager *)local_98._0_8_)->m_localPlayerNVGState;
       bVar2 = ((ParticleManager *)local_98._0_8_)->m_localPlayerThermalState;
       if (0 < this->m_pSystemDef->numEmitters) {
         auVar4._8_8_ = 0;
         auVar4._0_8_ = local_a8.m128_u64[1];
         local_a8 = (__m128)(auVar4 << 0x40);
-        uVar14 = uVar16;
-        uVar18 = uVar16;
+        uVar13 = uVar15;
+        uVar17 = uVar15;
         while( true ) {
-          pPVar20 = (ParticleEmitter *)
-                    (this->m_pEmitters->m_particleDrawData[0].pad + (uVar14 - 0x15));
-          pPVar9 = ParticleEmitter::GetSystemOwner(pPVar20);
-          pPVar8 = GetDef(pPVar9);
-          if (pPVar8 == (ParticleSystemDef *)0x0) {
+          pPVar19 = (ParticleEmitter *)
+                    (this->m_pEmitters->m_particleDrawData[0].pad + (uVar13 - 0x15));
+          pPVar8 = ParticleEmitter::GetSystemOwner(pPVar19);
+          pPVar7 = GetDef(pPVar8);
+          if (pPVar7 == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleemitter.h"
                                ,0xab,ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
           }
-          if (pPVar8->emitterDefs == (ParticleEmitterDef *)0x0) {
+          if (pPVar7->emitterDefs == (ParticleEmitterDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleemitter.h"
                                ,0xac,ASSERT_TYPE_ASSERT,"(pSystemDef->emitterDefs)","%s");
           }
-          if ((uint)pPVar8->numEmitters <= (uint)pPVar20->m_emitterIndex) {
+          if ((uint)pPVar7->numEmitters <= (uint)pPVar19->m_emitterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleemitter.h"
                                ,0xae,ASSERT_TYPE_ASSERT,
@@ -1157,23 +1161,23 @@ LAB_142814083:
                                "m_emitterIndex doesn\'t index pSystemDef->numEmitters\n\t%i not in [0, %i)"
                               );
           }
-          if (pPVar8->emitterDefs + pPVar20->m_emitterIndex == (ParticleEmitterDef *)0x0) {
+          if (pPVar7->emitterDefs + pPVar19->m_emitterIndex == (ParticleEmitterDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleemitter.h"
                                ,0xb0,ASSERT_TYPE_ASSERT,"(pEmitterDef)","%s");
           }
           if (((*(int *)local_98._0_8_ == 2) ||
-              (((((uVar17 = pPVar8->emitterDefs[pPVar20->m_emitterIndex].flags,
-                  (uVar17 >> 0xc & 1) == 0 || (bVar7 != false)) &&
-                 (((uVar17 >> 0xd & 1) == 0 || (bVar7 == false)))) &&
-                (((uVar17 >> 0xe & 1) == 0 || (bVar2 != false)))) &&
-               (((uVar17 >> 0xf & 1) == 0 || (bVar2 == false)))))) &&
-             (param_2 = (FxCamera *)_local_e8, (pPVar20->m_flags & 1) == 0)) break;
-          uVar14 = local_a8.m128_u64[0] + 0x230;
-          uVar17 = (int)uVar18 + 1;
-          uVar18 = (ulonglong)uVar17;
-          local_a8.m128_u64[0] = uVar14;
-          if (this->m_pSystemDef->numEmitters <= (int)uVar17) {
+              (((((uVar16 = pPVar7->emitterDefs[pPVar19->m_emitterIndex].flags,
+                  (uVar16 >> 0xc & 1) == 0 || (bVar6 != false)) &&
+                 (((uVar16 >> 0xd & 1) == 0 || (bVar6 == false)))) &&
+                (((uVar16 >> 0xe & 1) == 0 || (bVar2 != false)))) &&
+               (((uVar16 >> 0xf & 1) == 0 || (bVar2 == false)))))) &&
+             (pCamera = (FxCamera *)_local_e8, (pPVar19->m_flags & 1) == 0)) break;
+          uVar13 = local_a8.m128_u64[0] + 0x230;
+          uVar16 = (int)uVar17 + 1;
+          uVar17 = (ulonglong)uVar16;
+          local_a8.m128_u64[0] = uVar13;
+          if (this->m_pSystemDef->numEmitters <= (int)uVar16) {
             *pPVar1 = *pPVar1 | PARTICLE_SYSTEM_FLAG_DEAD;
             return;
           }
@@ -1181,7 +1185,7 @@ LAB_142814083:
         goto LAB_142814083;
       }
     }
-    *pPVar19 = *pPVar19 | PARTICLE_SYSTEM_FLAG_DEAD;
+    *pPVar18 = *pPVar18 | PARTICLE_SYSTEM_FLAG_DEAD;
   }
   return;
 }
@@ -1195,18 +1199,18 @@ hash_table<unsigned_int,orientation_t,ntl::fixed_pool_allocator<ntl::internal::h
 ::find_and_remove_nodes
           (hash_table<unsigned_int,orientation_t,ntl::fixed_pool_allocator<ntl::internal::hash_table_node<unsigned_int,orientation_t>,4096,8>,ntl::fixed_array<ntl::intrusive_slist<ntl::internal::hash_table_node<unsigned_int,orientation_t>_>,4099>,ntl::hash<unsigned_int>,ntl::equal_to<unsigned_int>,ntl::integral_constant<bool,1>_>
            *this,intrusive_slist<ntl::internal::hash_table_node<unsigned_int,orientation_t>_>
-                 *param_1,uint *param_2,integral_constant<bool,1> param_3)
+                 *r_bucket,uint *r_keyVal,integral_constant<bool,1> __formal)
 
 {
   hash_table_node<unsigned_int,orientation_t> *phVar1;
   hash_table_node<unsigned_int,orientation_t> *phVar2;
-  hash_table_node<unsigned_int,orientation_t> *phVar3;
+  hash_table_node<unsigned_int,orientation_t> *p_nodePrev;
   
-  phVar1 = (hash_table_node<unsigned_int,orientation_t> *)(param_1->m_listHead).m_sentinel.mp_next;
-  phVar3 = (hash_table_node<unsigned_int,orientation_t> *)param_1;
+  phVar1 = (hash_table_node<unsigned_int,orientation_t> *)(r_bucket->m_listHead).m_sentinel.mp_next;
+  p_nodePrev = (hash_table_node<unsigned_int,orientation_t> *)r_bucket;
   while( true ) {
     phVar2 = phVar1;
-    if (phVar2 == (hash_table_node<unsigned_int,orientation_t> *)param_1) {
+    if (phVar2 == (hash_table_node<unsigned_int,orientation_t> *)r_bucket) {
       return 0;
     }
     if (phVar2 == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
@@ -1214,16 +1218,16 @@ hash_table<unsigned_int,orientation_t,ntl::fixed_pool_allocator<ntl::internal::h
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                          ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(uint *)&phVar2->field_0x8 == *param_2) break;
+    if (*(uint *)&phVar2->field_0x8 == *r_keyVal) break;
     phVar1 = *(hash_table_node<unsigned_int,orientation_t> **)phVar2;
-    phVar3 = phVar2;
+    p_nodePrev = phVar2;
   }
-  if (phVar3 == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
+  if (p_nodePrev == (hash_table_node<unsigned_int,orientation_t> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h",
                        0x16a,ASSERT_TYPE_ASSERT,"( p_thisNode )","%s");
   }
-  phVar1 = *(hash_table_node<unsigned_int,orientation_t> **)&phVar3->field_0x0;
+  phVar1 = *(hash_table_node<unsigned_int,orientation_t> **)&p_nodePrev->field_0x0;
   if (phVar1 != (hash_table_node<unsigned_int,orientation_t> *)0x0) {
     if (*(longlong *)&phVar1->field_0x0 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1231,7 +1235,7 @@ hash_table<unsigned_int,orientation_t,ntl::fixed_pool_allocator<ntl::internal::h
                          ,0x16e,ASSERT_TYPE_ASSERT,"( p_afterDeleted )","%s");
     }
     slist_head_base<ntl::internal::hash_table_node<unsigned_int,orientation_t>_>::remove_after
-              (&param_1->m_listHead,phVar3,phVar1);
+              (&r_bucket->m_listHead,p_nodePrev,phVar1);
     *(undefined8 *)&phVar1->field_0x0 = 0;
     if (phVar2 != (hash_table_node<unsigned_int,orientation_t> *)0x0) {
       *(longlong *)phVar2 = this->_padding_;
@@ -1347,7 +1351,8 @@ ParticleEmitter::GetEmitterTransformWithCameraOffsetPosOnly(ParticleEmitter *thi
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystem::SetSystemTransform(ParticleSystem *this,float4 *param_1,vector3 *param_2)
+ParticleSystem::SetSystemTransform
+          (ParticleSystem *this,float4 *systemPos,vector3 *systemOrientationMat)
 
 {
   __m128 _Var1;
@@ -1367,21 +1372,21 @@ ParticleSystem::SetSystemTransform(ParticleSystem *this,float4 *param_1,vector3 
   ulong64 uStack_28;
   ulong64 uStack_20;
   
-  Particle_AssertFloat4IsNormalized(&param_2->x);
-  Particle_AssertFloat4IsNormalized(&param_2->y);
-  Particle_AssertFloat4IsNormalized(&param_2->z);
-  uVar8 = (param_2->x).v.m128_u64[1];
-  (this->m_systemTransform)._padding_ = (param_2->x).v.m128_u64[0];
+  Particle_AssertFloat4IsNormalized(&systemOrientationMat->x);
+  Particle_AssertFloat4IsNormalized(&systemOrientationMat->y);
+  Particle_AssertFloat4IsNormalized(&systemOrientationMat->z);
+  uVar8 = (systemOrientationMat->x).v.m128_u64[1];
+  (this->m_systemTransform)._padding_ = (systemOrientationMat->x).v.m128_u64[0];
   (this->m_systemTransform)._padding_ = uVar8;
-  _Var1 = (param_2->y).v;
+  _Var1 = (systemOrientationMat->y).v;
   auVar4._0_8_ = (this->m_systemTransform)._padding_;
   auVar4._8_8_ = (this->m_systemTransform)._padding_;
   auVar3 = vshufps_avx(auVar4,(undefined1  [16])_Var1,0x44);
   *(__m128 *)&(this->m_systemTransform)._padding_ = _Var1;
-  _Var2 = (param_2->z).v;
+  _Var2 = (systemOrientationMat->z).v;
   auVar4 = vshufps_avx(auVar4,(undefined1  [16])_Var1,0xee);
   *(__m128 *)&(this->m_systemTransform)._padding_ = _Var2;
-  _Var1 = param_1->v;
+  _Var1 = systemPos->v;
   auVar5 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var1,0x44);
   auVar6 = vshufps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var1,0xee);
   auVar7 = vshufps_avx(auVar3,auVar5,0x88);
@@ -1451,7 +1456,8 @@ ParticleSystem::SetSystemTransform(ParticleSystem *this,float4 *param_1,vector3 
 
 void __thiscall
 ParticleSystem::DrawSpriteParticles
-          (ParticleSystem *this,FxDrawState *param_1,GfxBackEndData *param_2,bool param_3)
+          (ParticleSystem *this,FxDrawState *pDrawState,GfxBackEndData *backEndData,
+          bool transShadowPass)
 
 {
   float fVar1;
@@ -1464,11 +1470,11 @@ ParticleSystem::DrawSpriteParticles
   ulonglong uVar7;
   uint uVar8;
   ulonglong uVar9;
-  uint uVar10;
-  ulonglong uVar11;
+  uint activeLightGridsBitmask;
+  ulonglong uVar10;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
   undefined1 auStackY_118 [32];
   vec3_t local_c8;
   undefined1 local_b8 [2] [16];
@@ -1479,7 +1485,7 @@ ParticleSystem::DrawSpriteParticles
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (FxDrawState *)0x0) {
+  if (pDrawState == (FxDrawState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x23c,ASSERT_TYPE_ASSERT,"(pDrawState)","%s");
@@ -1487,59 +1493,59 @@ ParticleSystem::DrawSpriteParticles
   if (this->m_isRunning != false) {
     if ((fx_umbra_culling->current).enabled == false) {
       pPVar4 = GetDef(this);
-      if (((pPVar4->flags >> 6 & 1) != 0) && (!param_3)) {
-        UpdateOcclusionQuery(this,param_1->system->msecDelta,param_1->camera);
+      if (((pPVar4->flags >> 6 & 1) != 0) && (!transShadowPass)) {
+        UpdateOcclusionQuery(this,pDrawState->system->msecDelta,pDrawState->camera);
       }
-      bVar2 = CullSystemDraw(this,param_1->camera);
+      bVar2 = CullSystemDraw(this,pDrawState->camera);
       if (bVar2) {
         return;
       }
     }
-    auVar12 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
-    param_1->fovCullBlendFactor = 1.0;
-    local_c8.v[0] = (float)auVar12._0_4_;
-    local_c8.v[1] = (float)vextractps_avx(auVar12,1);
-    local_c8.v[2] = (float)vextractps_avx(auVar12,2);
+    auVar11 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
+    pDrawState->fovCullBlendFactor = 1.0;
+    local_c8.v[0] = (float)auVar11._0_4_;
+    local_c8.v[1] = (float)vextractps_avx(auVar11,1);
+    local_c8.v[2] = (float)vextractps_avx(auVar11,2);
     pPVar4 = GetDef(this);
     if (((pPVar4->flags >> 0x1a & 1) == 0) ||
-       (bVar2 = Particle_CullCone(param_1->camera,&local_c8,&param_1->fovCullBlendFactor), !bVar2))
-    {
+       (bVar2 = Particle_CullCone(pDrawState->camera,&local_c8,&pDrawState->fovCullBlendFactor),
+       !bVar2)) {
       uVar9 = 0;
-      uVar10 = 0;
-      iVar3 = R_GetNumActiveLightGrids(param_2);
-      ppGVar5 = R_GetActiveLightGridsList(param_2);
+      activeLightGridsBitmask = 0;
+      iVar3 = R_GetNumActiveLightGrids(backEndData);
+      ppGVar5 = R_GetActiveLightGridsList(backEndData);
       local_b8[0] = *(undefined1 (*) [16])&this->m_lightingBounds;
       local_b8[1]._0_8_ = *(undefined8 *)((longlong)&(this->m_lightingBounds).halfSize + 4);
-      auVar12 = vshufps_avx(local_b8[0],local_b8[0],0xff);
-      if ((auVar12._0_4_ <= 0.0) &&
+      auVar11 = vshufps_avx(local_b8[0],local_b8[0],0xff);
+      if ((auVar11._0_4_ <= 0.0) &&
          ((bVar2 = (float)local_b8[1]._0_4_ <= 0.0, bVar2 &&
           (local_b8[1]._4_4_ = (undefined4)((ulonglong)local_b8[1]._0_8_ >> 0x20),
           bVar2 = (float)local_b8[1]._4_4_ <= 0.0, bVar2)))) {
-        auVar12 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
-        local_b8[0]._4_4_ = vextractps_avx(auVar12,1);
-        local_b8[0]._0_4_ = auVar12._0_4_;
-        local_b8[0]._8_4_ = vextractps_avx(auVar12,2);
+        auVar11 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
+        local_b8[0]._4_4_ = vextractps_avx(auVar11,1);
+        local_b8[0]._0_4_ = auVar11._0_4_;
+        local_b8[0]._8_4_ = vextractps_avx(auVar11,2);
         local_b8[0]._12_4_ = 0x42c80000;
         local_b8[1]._0_8_ = 0x42c8000042c80000;
       }
       if (0 < iVar3) {
         uVar8 = 1;
         uVar7 = uVar9;
-        uVar11 = uVar9;
+        uVar10 = uVar9;
         do {
           bVar2 = Bounds_IntersectGpuLightGrid((Bounds *)local_b8,ppGVar5[uVar7]);
           if (bVar2) {
-            uVar11 = (ulonglong)((uint)uVar11 | uVar8);
+            uVar10 = (ulonglong)((uint)uVar10 | uVar8);
           }
-          uVar10 = (uint)uVar11;
+          activeLightGridsBitmask = (uint)uVar10;
           uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
           uVar7 = uVar7 + 1;
         } while ((longlong)uVar7 < (longlong)iVar3);
       }
-      auVar12._0_12_ = ZEXT812(0);
-      auVar12._12_4_ = 0;
-      local_88 = vsubps_avx(auVar12,(undefined1  [16])___xmm_7f7fffff7f7fffff7f7fffff7f7fffff);
-      local_68 = vsubps_avx(auVar12,(undefined1  [16])___xmm_7f7fffff7f7fffff7f7fffff7f7fffff);
+      auVar11._0_12_ = ZEXT812(0);
+      auVar11._12_4_ = 0;
+      local_88 = vsubps_avx(auVar11,(undefined1  [16])___xmm_7f7fffff7f7fffff7f7fffff7f7fffff);
+      local_68 = vsubps_avx(auVar11,(undefined1  [16])___xmm_7f7fffff7f7fffff7f7fffff7f7fffff);
       local_98.m128_i32[0] = (int)___xmm_7f7fffff7f7fffff7f7fffff7f7fffff;
       local_98.m128_i32[1] = (int)_UNK_14429eb94;
       local_98.m128_i32[2] = (int)_UNK_14429eb98;
@@ -1557,65 +1563,66 @@ ParticleSystem::DrawSpriteParticles
           iVar3 = (int)uVar7;
           if (((((~(byte)(uVar8 >> 6) & 1) != 0) && ((uVar8 & 1) == 0)) && ((uVar8 & 0x220) == 0))
              && ((pPVar6 = ParticleEmitter::GetEmitterDef(this_00), (pPVar6->flags & 1) == 0 &&
-                 ((!param_3 ||
+                 ((!transShadowPass ||
                   (pPVar6 = ParticleEmitter::GetEmitterDef(this->m_pEmitters + iVar3),
                   (pPVar6->flags >> 0xb & 1) != 0)))))) {
             ParticleEmitter::DrawSpriteParticles
-                      (this->m_pEmitters + iVar3,param_1,uVar10,param_3,(BuildBounds *)&local_98,
-                       (BuildBounds *)&local_78);
+                      (this->m_pEmitters + iVar3,pDrawState,activeLightGridsBitmask,transShadowPass,
+                       (BuildBounds *)&local_98,(BuildBounds *)&local_78);
           }
           uVar9 = uVar9 + 0x230;
           uVar7 = (ulonglong)(iVar3 + 1U);
         } while ((int)(iVar3 + 1U) < this->m_pSystemDef->numEmitters);
       }
-      auVar13._0_4_ = (local_78.m128_f32[0] + local_68._0_4_) * g_oneHalf.v._0_4_;
-      auVar13._4_4_ = (local_78.m128_f32[1] + local_68._4_4_) * g_oneHalf.v._4_4_;
-      auVar13._8_4_ = (local_78.m128_f32[2] + local_68._8_4_) * g_oneHalf.v._8_4_;
-      auVar13._12_4_ = (local_78.m128_f32[3] + local_68._12_4_) * g_oneHalf.v._12_4_;
-      (this->m_lightingBounds).midPoint.v[0] = auVar13._0_4_;
-      fVar1 = (float)vextractps_avx(auVar13,1);
-      (this->m_lightingBounds).midPoint.v[1] = fVar1;
-      fVar1 = (float)vextractps_avx(auVar13,2);
-      (this->m_lightingBounds).midPoint.v[2] = fVar1;
-      auVar12 = vsubps_avx(auVar13,(undefined1  [16])local_78);
-      auVar13 = vsubps_avx(local_68,auVar13);
-      auVar12 = vmaxps_avx(auVar12,auVar13);
-      (this->m_lightingBounds).halfSize.v[0] = auVar12._0_4_;
+      auVar12._0_4_ = (local_78.m128_f32[0] + local_68._0_4_) * g_oneHalf.v._0_4_;
+      auVar12._4_4_ = (local_78.m128_f32[1] + local_68._4_4_) * g_oneHalf.v._4_4_;
+      auVar12._8_4_ = (local_78.m128_f32[2] + local_68._8_4_) * g_oneHalf.v._8_4_;
+      auVar12._12_4_ = (local_78.m128_f32[3] + local_68._12_4_) * g_oneHalf.v._12_4_;
+      (this->m_lightingBounds).midPoint.v[0] = auVar12._0_4_;
       fVar1 = (float)vextractps_avx(auVar12,1);
-      (this->m_lightingBounds).halfSize.v[1] = fVar1;
+      (this->m_lightingBounds).midPoint.v[1] = fVar1;
       fVar1 = (float)vextractps_avx(auVar12,2);
+      (this->m_lightingBounds).midPoint.v[2] = fVar1;
+      auVar11 = vsubps_avx(auVar12,(undefined1  [16])local_78);
+      auVar12 = vsubps_avx(local_68,auVar12);
+      auVar11 = vmaxps_avx(auVar11,auVar12);
+      (this->m_lightingBounds).halfSize.v[0] = auVar11._0_4_;
+      fVar1 = (float)vextractps_avx(auVar11,1);
+      (this->m_lightingBounds).halfSize.v[1] = fVar1;
+      fVar1 = (float)vextractps_avx(auVar11,2);
       (this->m_lightingBounds).halfSize.v[2] = fVar1;
       if ((fx_umbra_culling->current).enabled != false) {
-        auVar14._0_4_ = (local_98.m128_f32[0] + local_88._0_4_) * g_oneHalf.v._0_4_;
-        auVar14._4_4_ = (local_98.m128_f32[1] + local_88._4_4_) * g_oneHalf.v._4_4_;
-        auVar14._8_4_ = (local_98.m128_f32[2] + local_88._8_4_) * g_oneHalf.v._8_4_;
-        auVar14._12_4_ = (local_98.m128_f32[3] + local_88._12_4_) * g_oneHalf.v._12_4_;
-        auVar12 = vsubps_avx(auVar14,(undefined1  [16])local_98);
-        auVar13 = vsubps_avx(local_88,auVar14);
-        auVar12 = vmaxps_avx(auVar12,auVar13);
-        if (param_3) {
-          (this->m_umbraBoundsTransShadow).midPoint.v[0] = auVar14._0_4_;
-          fVar1 = (float)vextractps_avx(auVar14,1);
+        auVar13._0_4_ = (local_98.m128_f32[0] + local_88._0_4_) * g_oneHalf.v._0_4_;
+        auVar13._4_4_ = (local_98.m128_f32[1] + local_88._4_4_) * g_oneHalf.v._4_4_;
+        auVar13._8_4_ = (local_98.m128_f32[2] + local_88._8_4_) * g_oneHalf.v._8_4_;
+        auVar13._12_4_ = (local_98.m128_f32[3] + local_88._12_4_) * g_oneHalf.v._12_4_;
+        auVar11 = vsubps_avx(auVar13,(undefined1  [16])local_98);
+        auVar12 = vsubps_avx(local_88,auVar13);
+        auVar11 = vmaxps_avx(auVar11,auVar12);
+        if (transShadowPass) {
+          (this->m_umbraBoundsTransShadow).midPoint.v[0] = auVar13._0_4_;
+          fVar1 = (float)vextractps_avx(auVar13,1);
           (this->m_umbraBoundsTransShadow).midPoint.v[1] = fVar1;
-          fVar1 = (float)vextractps_avx(auVar14,2);
+          fVar1 = (float)vextractps_avx(auVar13,2);
           (this->m_umbraBoundsTransShadow).midPoint.v[2] = fVar1;
-          (this->m_umbraBoundsTransShadow).halfSize.v[0] = auVar12._0_4_;
-          fVar1 = (float)vextractps_avx(auVar12,1);
+          (this->m_umbraBoundsTransShadow).halfSize.v[0] = auVar11._0_4_;
+          fVar1 = (float)vextractps_avx(auVar11,1);
           (this->m_umbraBoundsTransShadow).halfSize.v[1] = fVar1;
-          fVar1 = (float)vextractps_avx(auVar12,2);
+          fVar1 = (float)vextractps_avx(auVar11,2);
           (this->m_umbraBoundsTransShadow).halfSize.v[2] = fVar1;
-          R_AddBoundsToCodeSurfGlob(param_1->codeSurfGlob,param_2,&this->m_umbraBoundsTransShadow);
+          R_AddBoundsToCodeSurfGlob
+                    (pDrawState->codeSurfGlob,backEndData,&this->m_umbraBoundsTransShadow);
         }
         else {
-          (this->m_umbraBounds).midPoint.v[0] = auVar14._0_4_;
-          fVar1 = (float)vextractps_avx(auVar14,1);
+          (this->m_umbraBounds).midPoint.v[0] = auVar13._0_4_;
+          fVar1 = (float)vextractps_avx(auVar13,1);
           (this->m_umbraBounds).midPoint.v[1] = fVar1;
-          fVar1 = (float)vextractps_avx(auVar14,2);
+          fVar1 = (float)vextractps_avx(auVar13,2);
           (this->m_umbraBounds).midPoint.v[2] = fVar1;
-          (this->m_umbraBounds).halfSize.v[0] = auVar12._0_4_;
-          fVar1 = (float)vextractps_avx(auVar12,1);
+          (this->m_umbraBounds).halfSize.v[0] = auVar11._0_4_;
+          fVar1 = (float)vextractps_avx(auVar11,1);
           (this->m_umbraBounds).halfSize.v[1] = fVar1;
-          fVar1 = (float)vextractps_avx(auVar12,2);
+          fVar1 = (float)vextractps_avx(auVar11,2);
           (this->m_umbraBounds).halfSize.v[2] = fVar1;
         }
       }
@@ -1631,14 +1638,14 @@ ParticleSystem::DrawSpriteParticles
 
 // 142811C50  Particle_GetGameModeDisableFlag  (vfx/particles/particlesystem.h:602)
 
-uint __cdecl Particle_GetGameModeDisableFlag(GameModeType param_1,bool param_2)
+uint __cdecl Particle_GetGameModeDisableFlag(GameModeType gameMode,bool isHighPlayerCount)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 != SP) {
-    bVar1 = BG_GameInterface_GameModeIsOnline(param_1);
+  if (gameMode != SP) {
+    bVar1 = BG_GameInterface_GameModeIsOnline(gameMode);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
@@ -1647,14 +1654,14 @@ uint __cdecl Particle_GetGameModeDisableFlag(GameModeType param_1,bool param_2)
                          ,"%s");
     }
   }
-  if (param_1 != MP) {
-    if (param_1 != CP) {
+  if (gameMode != MP) {
+    if (gameMode != CP) {
       return 0x10000;
     }
     return 0x80000;
   }
   uVar2 = 0x20000;
-  if (param_2) {
+  if (isHighPlayerCount) {
     uVar2 = 0x40000;
   }
   return uVar2;
@@ -1682,7 +1689,7 @@ uint __cdecl Particle_GetGameModeDisableFlag(GameModeType param_1,bool param_2)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::DrawNonSpriteParticles(ParticleSystem *this,FxCamera *param_1)
+void __thiscall ParticleSystem::DrawNonSpriteParticles(ParticleSystem *this,FxCamera *pCamera)
 
 {
   uint uVar1;
@@ -1692,13 +1699,13 @@ void __thiscall ParticleSystem::DrawNonSpriteParticles(ParticleSystem *this,FxCa
   int iVar4;
   longlong lVar5;
   
-  if (param_1 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x299,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
   }
   if (this->m_isRunning != false) {
-    bVar2 = CullSystemDraw(this,param_1);
+    bVar2 = CullSystemDraw(this,pCamera);
     if ((!bVar2) && (iVar4 = 0, 0 < this->m_pSystemDef->numEmitters)) {
       lVar5 = 0;
       do {
@@ -1706,7 +1713,7 @@ void __thiscall ParticleSystem::DrawNonSpriteParticles(ParticleSystem *this,FxCa
         uVar1 = this_00->m_flags;
         if (((((~(byte)(uVar1 >> 6) & 1) != 0) && ((uVar1 & 1) == 0)) && ((uVar1 & 0x220) == 0)) &&
            (pPVar3 = ParticleEmitter::GetEmitterDef(this_00), (pPVar3->flags & 1) == 0)) {
-          ParticleEmitter::DrawNonSpriteParticles(this->m_pEmitters + iVar4,param_1);
+          ParticleEmitter::DrawNonSpriteParticles(this->m_pEmitters + iVar4,pCamera);
         }
         iVar4 = iVar4 + 1;
         lVar5 = lVar5 + 0x230;
@@ -1741,7 +1748,7 @@ void __thiscall ParticleSystem::DrawNonSpriteParticles(ParticleSystem *this,FxCa
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::DrawLights(ParticleSystem *this,FxCamera *param_1)
+void __thiscall ParticleSystem::DrawLights(ParticleSystem *this,FxCamera *pCamera)
 
 {
   uint uVar1;
@@ -1750,7 +1757,7 @@ void __thiscall ParticleSystem::DrawLights(ParticleSystem *this,FxCamera *param_
   int iVar3;
   longlong lVar4;
   
-  if (param_1 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x2b7,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
@@ -1767,7 +1774,7 @@ void __thiscall ParticleSystem::DrawLights(ParticleSystem *this,FxCamera *param_
           uVar1 = this_00->m_flags;
           if (((((~(byte)(uVar1 >> 6) & 1) != 0) && ((uVar1 & 1) == 0)) && ((uVar1 & 0x220) == 0))
              && (pPVar2 = ParticleEmitter::GetEmitterDef(this_00), (pPVar2->flags & 1) == 0)) {
-            ParticleEmitter::DrawLights(this->m_pEmitters + iVar3,param_1);
+            ParticleEmitter::DrawLights(this->m_pEmitters + iVar3,pCamera);
           }
         }
         iVar3 = iVar3 + 1;
@@ -1805,7 +1812,7 @@ void __thiscall ParticleSystem::DrawLights(ParticleSystem *this,FxCamera *param_
 
 void __thiscall
 ParticleSystem::TransferBoltFromPredictedEntToCEnt
-          (ParticleSystem *this,int param_1,int param_2,int param_3)
+          (ParticleSystem *this,int predictedEntIdx,int boneIndex,int centNum)
 
 {
   LocalClientNum_t LVar1;
@@ -1831,13 +1838,13 @@ ParticleSystem::TransferBoltFromPredictedEntToCEnt
                        0x2c7,ASSERT_TYPE_ASSERT,
                        "(HasFlag( PARTICLE_SYSTEM_FLAG_BOLTED_TO_PREDICTED_ENT ))","%s");
   }
-  if (((this->m_bolt)._padding_ & 0xfffU) != param_1) {
+  if (((this->m_bolt)._padding_ & 0xfffU) != predictedEntIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x2c8,ASSERT_TYPE_ASSERT,
                        "(m_bolt.dobjHandle == static_cast<uint>( predictedEntIdx ))","%s");
   }
-  if (((uint)(this->m_bolt)._padding_ >> 0xe & 0xffff) != param_2) {
+  if (((uint)(this->m_bolt)._padding_ >> 0xe & 0xffff) != boneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x2c9,ASSERT_TYPE_ASSERT,
@@ -1872,7 +1879,7 @@ ParticleSystem::TransferBoltFromPredictedEntToCEnt
   (this->m_bolt).prevPos.v.m128_u64[1] = uStack_20;
   (this->m_bolt).velocity.v.m128_u64[0] = local_18;
   (this->m_bolt).velocity.v.m128_u64[1] = uStack_10;
-  InitBolting(this,param_3,param_2,&orIdentity,0,g_particleManager[(int)LVar1].m_archiveState);
+  InitBolting(this,centNum,boneIndex,&orIdentity,0,g_particleManager[(int)LVar1].m_archiveState);
   return;
 }
 
@@ -1903,7 +1910,7 @@ ParticleSystem::TransferBoltFromPredictedEntToCEnt
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::DebugDraw(ParticleSystem *this,int param_1,FxCamera *param_2)
+void __thiscall ParticleSystem::DebugDraw(ParticleSystem *this,int currentTime,FxCamera *pCamera)
 
 {
   undefined1 auVar1 [16];
@@ -1951,16 +1958,16 @@ void __thiscall ParticleSystem::DebugDraw(ParticleSystem *this,int param_1,FxCam
   if (particle_debug_draw_systems != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(particle_debug_draw_systems);
     pdVar7 = particle_debug_draw_systems_distance;
-    if (((pdVar6->current).enabled != false) && (param_2 != (FxCamera *)0x0)) {
+    if (((pdVar6->current).enabled != false) && (pCamera != (FxCamera *)0x0)) {
       auVar1 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
       auVar2 = vshufps_avx(auVar1,auVar1,0x55);
       auVar3 = vshufps_avx(auVar1,auVar1,0xaa);
       local_478.v[2] = (float)auVar3._0_4_;
-      fVar10 = local_478.v[2] - (param_2->origin).v[2];
+      fVar10 = local_478.v[2] - (pCamera->origin).v[2];
       local_478.v[1] = (float)auVar2._0_4_;
-      fVar4 = local_478.v[1] - (param_2->origin).v[1];
+      fVar4 = local_478.v[1] - (pCamera->origin).v[1];
       local_478.v[0] = (float)auVar1._0_4_;
-      fVar5 = local_478.v[0] - (param_2->origin).v[0];
+      fVar5 = local_478.v[0] - (pCamera->origin).v[0];
       if (particle_debug_draw_systems_distance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x288,
@@ -2027,7 +2034,7 @@ void __thiscall ParticleSystem::DebugDraw(ParticleSystem *this,int param_1,FxCam
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *param_1)
+ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *outProfileData)
 
 {
   uint uVar1;
@@ -2038,7 +2045,7 @@ ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *p
   longlong lVar6;
   
   if (this->m_isRunning != false) {
-    param_1->numSystems = param_1->numSystems + 1;
+    outProfileData->numSystems = outProfileData->numSystems + 1;
     iVar4 = 0;
     if (0 < this->m_pSystemDef->numEmitters) {
       lVar5 = 0;
@@ -2047,41 +2054,41 @@ ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *p
         pPVar3 = this->m_pEmitters;
         if ((~(byte)(*(uint *)((longlong)(pPVar3->m_scriptedInputChannelData).pad + lVar5 + -0x68)
                     >> 6) & 1) != 0) {
-          param_1->numParticlesAllocated =
-               param_1->numParticlesAllocated +
+          outProfileData->numParticlesAllocated =
+               outProfileData->numParticlesAllocated +
                *(int *)((longlong)pPVar3->m_padProfilingMode + lVar5 + -0x30);
           uVar1 = ParticleEmitter::GetParticleCountRunningForAllStates(this->m_pEmitters + iVar4);
-          param_1->numParticlesRunning = param_1->numParticlesRunning + uVar1;
+          outProfileData->numParticlesRunning = outProfileData->numParticlesRunning + uVar1;
           uVar1 = ParticleEmitter::GetParticleCountDelayed(this->m_pEmitters + iVar4);
-          param_1->numParticlesDelayed = param_1->numParticlesDelayed + uVar1;
-          param_1->numParticlesSpawned = param_1->numParticlesDelayed + param_1->numParticlesRunning
-          ;
-          param_1->numParticlesRendered =
-               param_1->numParticlesRendered +
+          outProfileData->numParticlesDelayed = outProfileData->numParticlesDelayed + uVar1;
+          outProfileData->numParticlesSpawned =
+               outProfileData->numParticlesDelayed + outProfileData->numParticlesRunning;
+          outProfileData->numParticlesRendered =
+               outProfileData->numParticlesRendered +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -0x2c);
-          param_1->numLights =
-               param_1->numLights +
+          outProfileData->numLights =
+               outProfileData->numLights +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -0x20);
-          param_1->numTrails =
-               param_1->numTrails +
+          outProfileData->numTrails =
+               outProfileData->numTrails +
                *(int *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar6 + -0x19);
-          param_1->numTrailSegments =
-               param_1->numTrailSegments +
+          outProfileData->numTrailSegments =
+               outProfileData->numTrailSegments +
                *(int *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar6 + -0x15);
-          param_1->numBeams =
-               param_1->numBeams +
+          outProfileData->numBeams =
+               outProfileData->numBeams +
                *(int *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar6 + -0x11);
-          param_1->numBeamSegments =
-               param_1->numBeamSegments +
+          outProfileData->numBeamSegments =
+               outProfileData->numBeamSegments +
                *(int *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar6 + -0xd);
-          param_1->numRayCasts =
-               param_1->numRayCasts +
+          outProfileData->numRayCasts =
+               outProfileData->numRayCasts +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -0xc);
-          param_1->numPhysicsFX =
-               param_1->numPhysicsFX +
+          outProfileData->numPhysicsFX =
+               outProfileData->numPhysicsFX +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -8);
-          param_1->numPhysicsObjects =
-               param_1->numPhysicsObjects +
+          outProfileData->numPhysicsObjects =
+               outProfileData->numPhysicsObjects +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -4);
           pPVar3 = this->m_pEmitters;
         }
@@ -2089,8 +2096,8 @@ ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *p
         if ((((pPVar3->m_flags & 0x220) == 0) &&
             (pPVar2 = ParticleEmitter::GetEmitterDef(pPVar3), (pPVar2->flags & 1) == 0)) &&
            ((pPVar3->m_flags & 1) == 0)) {
-          param_1->updateTimeMicroSecs =
-               param_1->updateTimeMicroSecs +
+          outProfileData->updateTimeMicroSecs =
+               outProfileData->updateTimeMicroSecs +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -0x28);
         }
         pPVar3 = (ParticleEmitter *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar5 + -0x15);
@@ -2098,8 +2105,8 @@ ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *p
         if ((((~(byte)(uVar1 >> 6) & 1) != 0) && ((uVar1 & 1) == 0)) &&
            (((uVar1 & 0x220) == 0 &&
             (pPVar2 = ParticleEmitter::GetEmitterDef(pPVar3), (pPVar2->flags & 1) == 0)))) {
-          param_1->renderTimeMicroSecs =
-               param_1->renderTimeMicroSecs +
+          outProfileData->renderTimeMicroSecs =
+               outProfileData->renderTimeMicroSecs +
                *(int *)((longlong)this->m_pEmitters->m_padProfilingMode + lVar5 + -0x24);
         }
         iVar4 = iVar4 + 1;
@@ -2109,10 +2116,10 @@ ParticleSystem::GetProfileData(ParticleSystem *this,ParticleProfileGlobalData *p
     }
     if (((this->m_isRunning != false) && (((byte)this->m_flags & 0x31) == 1)) &&
        ((~(byte)(this->m_flags >> 0x10) & 1) != 0)) {
-      param_1->numBolts = param_1->numBolts + 1;
+      outProfileData->numBolts = outProfileData->numBolts + 1;
     }
     if (this->m_occlusionQueryHandle != 0xffff) {
-      param_1->numOcclusionQueries = param_1->numOcclusionQueries + 1;
+      outProfileData->numOcclusionQueries = outProfileData->numOcclusionQueries + 1;
     }
     return;
   }
@@ -2180,7 +2187,7 @@ void __thiscall ParticleSystem::ResetProfilerData(ParticleSystem *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ParticleEmitter * __thiscall ParticleSystem::GetEmitterByIndex(ParticleSystem *this,uint param_1)
+ParticleEmitter * __thiscall ParticleSystem::GetEmitterByIndex(ParticleSystem *this,uint index)
 
 {
   if (this->m_pSystemDef == (ParticleSystemDef *)0x0) {
@@ -2188,7 +2195,7 @@ ParticleEmitter * __thiscall ParticleSystem::GetEmitterByIndex(ParticleSystem *t
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",0xc1
                        ,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
   }
-  if ((uint)this->m_pSystemDef->numEmitters <= param_1) {
+  if ((uint)this->m_pSystemDef->numEmitters <= index) {
     if (this->m_pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
@@ -2205,7 +2212,7 @@ ParticleEmitter * __thiscall ParticleSystem::GetEmitterByIndex(ParticleSystem *t
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x33b,ASSERT_TYPE_ASSERT,"(m_pEmitters)","%s");
   }
-  return this->m_pEmitters + param_1;
+  return this->m_pEmitters + index;
 }
 
 
@@ -2275,7 +2282,7 @@ bool __thiscall ParticleSystem::CanDraw(ParticleSystem *this)
 
 void __thiscall
 ParticleSystem::UpdateOcclusionFade
-          (ParticleSystem *this,float4 *param_1,int param_2,FxCamera *param_3)
+          (ParticleSystem *this,float4 *pos,int msecDelta,FxCamera *pCamera)
 
 {
   float fVar1;
@@ -2291,18 +2298,18 @@ ParticleSystem::UpdateOcclusionFade
   uint uVar11;
   ParticleSystemDef *pPVar12;
   ParticleEmitterDef *pPVar13;
-  ParticleState *pPVar14;
+  ParticleState *pParticleState;
   ParticleModuleInitSpawnShape *this_00;
-  ulonglong uVar15;
-  ParticleSystem *pPVar16;
-  ParticleEmitter *pPVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  ulonglong uVar14;
+  ParticleSystem *pPVar15;
+  ParticleEmitter *pPVar16;
+  float fVar17;
+  undefined1 auVar18 [64];
+  undefined1 auVar19 [16];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
   undefined1 auStackY_138 [32];
   int local_f0;
   vec3_t local_e8;
@@ -2323,15 +2330,15 @@ ParticleSystem::UpdateOcclusionFade
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x351,ASSERT_TYPE_ASSERT,"(m_pModuleInitOcclusionQuery)","%s");
   }
-  auVar23 = ZEXT464(0x3f800000);
-  auVar19._0_4_ = 1.0;
-  fVar18 = this->m_pModuleInitOcclusionQuery->m_fadeInTime;
+  auVar22 = ZEXT464(0x3f800000);
+  auVar18._0_4_ = 1.0;
+  fVar17 = this->m_pModuleInitOcclusionQuery->m_fadeInTime;
   fVar1 = this->m_pModuleInitOcclusionQuery->m_fadeOutTime;
   if (this->m_occlusionQueryHandle == 0xffff) goto LAB_1428160a1;
-  auVar21 = *(undefined1 (*) [16])(param_1->v).m128_f32;
-  local_e8.v[0] = (float)auVar21._0_4_;
-  local_e8.v[1] = (float)vextractps_avx(auVar21,1);
-  local_e8.v[2] = (float)vextractps_avx(auVar21,2);
+  auVar20 = *(undefined1 (*) [16])(pos->v).m128_f32;
+  local_e8.v[0] = (float)auVar20._0_4_;
+  local_e8.v[1] = (float)vextractps_avx(auVar20,1);
+  local_e8.v[2] = (float)vextractps_avx(auVar20,2);
   pPVar12 = GetDef(this);
   if ((pPVar12->flags >> 7 & 1) == 0) {
     pPVar12 = GetDef(this);
@@ -2358,20 +2365,20 @@ ParticleSystem::UpdateOcclusionFade
                            "GetDef()->occlusionOverrideEmitterIndex doesn\'t index GetDef()->numEmitters\n\t%i not in [0, %i)"
                           );
       }
-      pPVar17 = this->m_pEmitters;
+      pPVar16 = this->m_pEmitters;
       pPVar12 = GetDef(this);
-      pPVar17 = pPVar17 + pPVar12->occlusionOverrideEmitterIndex;
-      this_00 = ParticleEmitter::GetSpawnShapeModuleExt(pPVar17,0);
+      pPVar16 = pPVar16 + pPVar12->occlusionOverrideEmitterIndex;
+      this_00 = ParticleEmitter::GetSpawnShapeModuleExt(pPVar16,0);
       if (this_00 == (ParticleModuleInitSpawnShape *)0x0) {
-        ParticleEmitter::GetEmitterDef(pPVar17);
+        ParticleEmitter::GetEmitterDef(pPVar16);
         GetDef(this);
         Com_PrintWarning(0x15,
                          "WARNING: \'Override System Location\' requires valid spawn shape: %s, %s\n"
                         );
       }
       else {
-        ParticleModuleInitSpawnShape::GetOffsetForShape(this_00,pPVar17,(float4 *)local_d8);
-        pPVar13 = ParticleEmitter::GetEmitterDef(pPVar17);
+        ParticleModuleInitSpawnShape::GetOffsetForShape(this_00,pPVar16,(float4 *)local_d8);
+        pPVar13 = ParticleEmitter::GetEmitterDef(pPVar16);
         if (pPVar13->numStates < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
@@ -2379,51 +2386,51 @@ ParticleSystem::UpdateOcclusionFade
                              "( emitterDef->GetName() ) = %s");
         }
         uVar3 = pPVar13->stateDefs->flags;
-        uVar15 = uVar3 >> 0x1c;
+        uVar14 = uVar3 >> 0x1c;
         if ((uVar3 >> 1 & 1) == 0) {
-          if ((uVar15 & 1) == 0) {
-            pPVar16 = ParticleEmitter::GetSystemOwner(pPVar17);
+          if ((uVar14 & 1) == 0) {
+            pPVar15 = ParticleEmitter::GetSystemOwner(pPVar16);
           }
           else {
 LAB_142815c10:
-            pPVar16 = (ParticleSystem *)
-                      ParticleEmitter::GetEmitterTransformWithCameraOffsetPosOnly(pPVar17);
+            pPVar15 = (ParticleSystem *)
+                      ParticleEmitter::GetEmitterTransformWithCameraOffsetPosOnly(pPVar16);
           }
         }
         else {
-          if ((uVar15 & 1) != 0) goto LAB_142815c10;
-          pPVar16 = (ParticleSystem *)ParticleEmitter::GetEmitterTransformWithCameraOffset(pPVar17);
+          if ((uVar14 & 1) != 0) goto LAB_142815c10;
+          pPVar15 = (ParticleSystem *)ParticleEmitter::GetEmitterTransformWithCameraOffset(pPVar16);
         }
         auVar6._4_4_ = local_d8._4_4_;
         auVar6._0_4_ = local_d8._0_4_;
         auVar6._8_4_ = local_d8._8_4_;
         auVar6._12_4_ = local_d8._12_4_;
-        auVar21 = vshufps_avx(auVar6,auVar6,0xaa);
+        auVar20 = vshufps_avx(auVar6,auVar6,0xaa);
         auVar5 = vshufps_avx(auVar6,auVar6,0x55);
         auVar6 = vshufps_avx(auVar6,auVar6,0);
-        auVar20._0_4_ =
-             auVar6._0_4_ * *(float *)&(pPVar16->m_systemTransform)._padding_ +
-             auVar5._0_4_ * *(float *)&(pPVar16->m_systemTransform)._padding_ +
-             auVar21._0_4_ * *(float *)&(pPVar16->m_systemTransform)._padding_ +
-             (pPVar16->m_systemTransform).w.v.m128_f32[0];
-        auVar20._4_4_ =
-             auVar6._4_4_ * *(float *)((longlong)&(pPVar16->m_systemTransform)._padding_ + 4) +
-             auVar5._4_4_ * *(float *)((longlong)&(pPVar16->m_systemTransform)._padding_ + 4) +
-             auVar21._4_4_ * *(float *)((longlong)&(pPVar16->m_systemTransform)._padding_ + 4) +
-             (pPVar16->m_systemTransform).w.v.m128_f32[1];
-        auVar20._8_4_ =
-             auVar6._8_4_ * *(float *)&(pPVar16->m_systemTransform)._padding_ +
-             auVar5._8_4_ * *(float *)&(pPVar16->m_systemTransform)._padding_ +
-             auVar21._8_4_ * *(float *)&(pPVar16->m_systemTransform)._padding_ +
-             (pPVar16->m_systemTransform).w.v.m128_f32[2];
-        auVar20._12_4_ =
-             auVar6._12_4_ * *(float *)((longlong)&(pPVar16->m_systemTransform)._padding_ + 4) +
-             auVar5._12_4_ * *(float *)((longlong)&(pPVar16->m_systemTransform)._padding_ + 4) +
-             auVar21._12_4_ * *(float *)((longlong)&(pPVar16->m_systemTransform)._padding_ + 4) +
-             (pPVar16->m_systemTransform).w.v.m128_f32[3];
-        local_e8.v[1] = (float)vextractps_avx(auVar20,1);
-        local_e8.v[2] = (float)vextractps_avx(auVar20,2);
-        local_e8.v[0] = auVar20._0_4_;
+        auVar19._0_4_ =
+             auVar6._0_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+             auVar5._0_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+             auVar20._0_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+             (pPVar15->m_systemTransform).w.v.m128_f32[0];
+        auVar19._4_4_ =
+             auVar6._4_4_ * *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+             auVar5._4_4_ * *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+             auVar20._4_4_ * *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+             (pPVar15->m_systemTransform).w.v.m128_f32[1];
+        auVar19._8_4_ =
+             auVar6._8_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+             auVar5._8_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+             auVar20._8_4_ * *(float *)&(pPVar15->m_systemTransform)._padding_ +
+             (pPVar15->m_systemTransform).w.v.m128_f32[2];
+        auVar19._12_4_ =
+             auVar6._12_4_ * *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+             auVar5._12_4_ * *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+             auVar20._12_4_ * *(float *)((longlong)&(pPVar15->m_systemTransform)._padding_ + 4) +
+             (pPVar15->m_systemTransform).w.v.m128_f32[3];
+        local_e8.v[1] = (float)vextractps_avx(auVar19,1);
+        local_e8.v[2] = (float)vextractps_avx(auVar19,2);
+        local_e8.v[0] = auVar19._0_4_;
       }
     }
   }
@@ -2458,31 +2465,32 @@ LAB_142815c10:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",
                          0xc1,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
     }
-    pPVar17 = this->m_pEmitters;
+    pPVar16 = this->m_pEmitters;
     pPVar12 = GetDef(this);
-    pPVar17 = pPVar17 + pPVar12->occlusionOverrideEmitterIndex;
-    pPVar13 = ParticleEmitter::GetEmitterDef(pPVar17);
+    pPVar16 = pPVar16 + pPVar12->occlusionOverrideEmitterIndex;
+    pPVar13 = ParticleEmitter::GetEmitterDef(pPVar16);
     if (pPVar13->numStates == 0) {
-      ParticleEmitter::GetEmitterDef(pPVar17);
+      ParticleEmitter::GetEmitterDef(pPVar16);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                          0x364,ASSERT_TYPE_ASSERT,
                          "(unsigned)( 0 ) < (unsigned)( emitter.GetNumStates() )",
                          "0 doesn\'t index emitter.GetNumStates()\n\t%i not in [0, %i)");
     }
-    if ((~(byte)(pPVar17->m_flags >> 6) & 1) != 0) {
-      pPVar14 = ParticleEmitter::GetParticleState(pPVar17,0);
-      if ((pPVar14->m_spawnShapeTypeModule).pModuleSpawnShape != (ParticleModuleInitSpawnShape *)0x0
-         ) {
+    if ((~(byte)(pPVar16->m_flags >> 6) & 1) != 0) {
+      pParticleState = ParticleEmitter::GetParticleState(pPVar16,0);
+      if ((pParticleState->m_spawnShapeTypeModule).pModuleSpawnShape !=
+          (ParticleModuleInitSpawnShape *)0x0) {
         ParticleModuleInitSpawnShape::GetOffsetForShape
-                  ((pPVar14->m_spawnShapeTypeModule).pModuleSpawnShape,pPVar14,(float4 *)local_d8);
-        auVar21._0_4_ = (param_1->v).m128_f32[0] + (float)local_d8._0_4_;
-        auVar21._4_4_ = (param_1->v).m128_f32[1] + (float)local_d8._4_4_;
-        auVar21._8_4_ = (param_1->v).m128_f32[2] + (float)local_d8._8_4_;
-        auVar21._12_4_ = (param_1->v).m128_f32[3] + (float)local_d8._12_4_;
-        local_e8.v[1] = (float)vextractps_avx(auVar21,1);
-        local_e8.v[2] = (float)vextractps_avx(auVar21,2);
-        local_e8.v[0] = auVar21._0_4_;
+                  ((pParticleState->m_spawnShapeTypeModule).pModuleSpawnShape,pParticleState,
+                   (float4 *)local_d8);
+        auVar20._0_4_ = (pos->v).m128_f32[0] + (float)local_d8._0_4_;
+        auVar20._4_4_ = (pos->v).m128_f32[1] + (float)local_d8._4_4_;
+        auVar20._8_4_ = (pos->v).m128_f32[2] + (float)local_d8._8_4_;
+        auVar20._12_4_ = (pos->v).m128_f32[3] + (float)local_d8._12_4_;
+        local_e8.v[1] = (float)vextractps_avx(auVar20,1);
+        local_e8.v[2] = (float)vextractps_avx(auVar20,2);
+        local_e8.v[0] = auVar20._0_4_;
       }
     }
   }
@@ -2491,16 +2499,16 @@ LAB_142815c10:
     RB_SetOcclusionQueryDepthHack(this->m_occlusionQueryHandle,true);
   }
   pPVar4 = this->m_pModuleInitOcclusionQuery;
-  auVar22 = ZEXT1264(ZEXT812(0));
-  auVar19._0_4_ = (particle_occlusion_query_override_world_size->current).value;
-  if (((*(uint *)((longlong)&pPVar4->_padding_ + 4) >> 0xe & 1) != 0) || (0.0 <= auVar19._0_4_)) {
+  auVar21 = ZEXT1264(ZEXT812(0));
+  auVar18._0_4_ = (particle_occlusion_query_override_world_size->current).value;
+  if (((*(uint *)((longlong)&pPVar4->_padding_ + 4) >> 0xe & 1) != 0) || (0.0 <= auVar18._0_4_)) {
     if ((particle_occlusion_query_disable_world_size->current).enabled == false) {
-      fVar7 = auVar19._0_4_;
-      if (auVar19._0_4_ < 0.0) {
-        auVar19._0_4_ = (pPVar4->m_worldSize).v[1];
+      fVar7 = auVar18._0_4_;
+      if (auVar18._0_4_ < 0.0) {
+        auVar18._0_4_ = (pPVar4->m_worldSize).v[1];
         fVar7 = (pPVar4->m_worldSize).v[0];
       }
-      RB_SetOcclusionQuerySize(this->m_occlusionQueryHandle,fVar7,auVar19._0_4_);
+      RB_SetOcclusionQuerySize(this->m_occlusionQueryHandle,fVar7,auVar18._0_4_);
     }
     else {
       RB_InvalidateOcclusionQuerySize(this->m_occlusionQueryHandle);
@@ -2509,9 +2517,9 @@ LAB_142815c10:
   else {
     RB_InvalidateOcclusionQuerySize(this->m_occlusionQueryHandle);
   }
-  auVar19._0_4_ = RB_GetOcclusionQueryVisibility(this->m_occlusionQueryHandle);
-  auVar19._4_60_ = extraout_var;
-  auVar24 = ZEXT1664(auVar19._0_16_);
+  auVar18._0_4_ = RB_GetOcclusionQueryVisibility(this->m_occlusionQueryHandle);
+  auVar18._4_60_ = extraout_var;
+  auVar23 = ZEXT1664(auVar18._0_16_);
   if (this->m_pModuleInitOcclusionQuery->m_offscreenRaycast != false) {
     bVar10 = RB_GetOcclusionQueryOffscreenRaycastSent(this->m_occlusionQueryHandle);
     if ((bVar10) &&
@@ -2552,14 +2560,14 @@ LAB_142815c10:
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        auVar21 = vcmpss_avx(ZEXT416((uint)g_particleDeferredPhysicsRayCastCreateList[(int)LVar2]
+        auVar20 = vcmpss_avx(ZEXT416((uint)g_particleDeferredPhysicsRayCastCreateList[(int)LVar2]
                                            [g_particleDeferredPhysicsRayCastIndex[(int)LVar2] - 1 &
-                                            1][uVar11].results.fraction),auVar23._0_16_,0);
-        auVar21 = vblendvps_avx(auVar22._0_16_,auVar23._0_16_,auVar21);
-        auVar24 = ZEXT1664(auVar21);
+                                            1][uVar11].results.fraction),auVar22._0_16_,0);
+        auVar20 = vblendvps_avx(auVar21._0_16_,auVar22._0_16_,auVar20);
+        auVar23 = ZEXT1664(auVar20);
       }
     }
-    local_d8._0_4_ = auVar22._0_4_;
+    local_d8._0_4_ = auVar21._0_4_;
     local_d8._4_4_ = local_d8._0_4_;
     local_d8._8_4_ = local_d8._0_4_;
     local_d8._12_4_ = local_d8._0_4_;
@@ -2568,35 +2576,35 @@ LAB_142815c10:
     pPVar12 = GetDef(this);
     if (((pPVar12->flags >> 10 & 1) != 0) && (pPVar12 = GetDef(this), 1e+06 < pPVar12->sunDistance))
     {
-      fVar7 = local_e8.v[0] - (param_3->origin).v[0];
-      fVar8 = local_e8.v[1] - (param_3->origin).v[1];
-      fVar9 = local_e8.v[2] - (param_3->origin).v[2];
-      auVar19._0_4_ = fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9;
-      if (auVar19._0_4_ <= auVar22._0_4_) {
+      fVar7 = local_e8.v[0] - (pCamera->origin).v[0];
+      fVar8 = local_e8.v[1] - (pCamera->origin).v[1];
+      fVar9 = local_e8.v[2] - (pCamera->origin).v[2];
+      auVar18._0_4_ = fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9;
+      if (auVar18._0_4_ <= auVar21._0_4_) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                            ASSERT_TYPE_SANITY,"( val > 0 )","%s");
       }
-      auVar21 = vrsqrtss_avx(ZEXT416((uint)auVar19._0_4_),ZEXT416((uint)auVar19._0_4_));
-      auVar19._0_4_ = auVar21._0_4_;
-      local_e8.v[0] = auVar19._0_4_ * fVar7 * 1e+06 + (param_3->origin).v[0];
-      local_e8.v[1] = auVar19._0_4_ * fVar8 * 1e+06 + (param_3->origin).v[1];
-      local_e8.v[2] = auVar19._0_4_ * fVar9 * 1e+06 + (param_3->origin).v[2];
+      auVar20 = vrsqrtss_avx(ZEXT416((uint)auVar18._0_4_),ZEXT416((uint)auVar18._0_4_));
+      auVar18._0_4_ = auVar20._0_4_;
+      local_e8.v[0] = auVar18._0_4_ * fVar7 * 1e+06 + (pCamera->origin).v[0];
+      local_e8.v[1] = auVar18._0_4_ * fVar8 * 1e+06 + (pCamera->origin).v[1];
+      local_e8.v[2] = auVar18._0_4_ * fVar9 * 1e+06 + (pCamera->origin).v[2];
     }
     uVar11 = Particle_AddDeferredPhysicsRayCastCreate
-                       (this->m_localClientNum,&param_3->origin,&local_e8,(Bounds *)local_d8,
+                       (this->m_localClientNum,&pCamera->origin,&local_e8,(Bounds *)local_d8,
                         0x800501);
     RB_OcclusionQueryOffscreenRaycastSent(this->m_occlusionQueryHandle,uVar11);
-    auVar19._0_4_ = auVar24._0_4_;
+    auVar18._0_4_ = auVar23._0_4_;
   }
 LAB_1428160a1:
   local_f0 = (int)(longlong)(fVar1 * 1000.0);
-  if (param_2 < 0) {
-    param_2 = 0;
+  if (msecDelta < 0) {
+    msecDelta = 0;
   }
-  fVar18 = R_UpdateOverTime(this->m_occlusionFade,auVar19._0_4_,(int)(longlong)(fVar18 * 1000.0),
-                            local_f0,param_2);
-  this->m_occlusionFade = fVar18;
+  fVar17 = R_UpdateOverTime(this->m_occlusionFade,auVar18._0_4_,(int)(longlong)(fVar17 * 1000.0),
+                            local_f0,msecDelta);
+  this->m_occlusionFade = fVar17;
   return;
 }
 
@@ -2622,28 +2630,29 @@ LAB_1428160a1:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetDataFromArchive(ParticleSystem *this,ParticleSystemSave *param_1)
+void __thiscall
+ParticleSystem::SetDataFromArchive(ParticleSystem *this,ParticleSystemSave *particleSystemSave)
 
 {
-  if (param_1->systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
+  if (particleSystemSave->systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x3de,ASSERT_TYPE_ASSERT,
                        "(particleSystemSave.systemHandle != PARTICLE_SYSTEM_INVALID_HANDLE)","%s");
   }
-  if (param_1->systemHandle != this->m_systemHandle) {
+  if (particleSystemSave->systemHandle != this->m_systemHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x3df,ASSERT_TYPE_ASSERT,
                        "(particleSystemSave.systemHandle == m_systemHandle)","%s");
   }
-  this->m_occlusionQueryHandle = param_1->occlusionQueryHandle;
+  this->m_occlusionQueryHandle = particleSystemSave->occlusionQueryHandle;
   (this->m_bolt)._padding_ =
-       (this->m_bolt)._padding_ ^ (param_1->temporalBits << 0xc ^ (this->m_bolt)._padding_) & 0x3000
-  ;
-  this->m_lastUpdateTime = param_1->lastUpdateTime;
-  this->m_spawnTime = param_1->spawnTimeMsec;
-  this->m_loopedFxEnt = param_1->loopedFxEnt;
+       (this->m_bolt)._padding_ ^
+       (particleSystemSave->temporalBits << 0xc ^ (this->m_bolt)._padding_) & 0x3000;
+  this->m_lastUpdateTime = particleSystemSave->lastUpdateTime;
+  this->m_spawnTime = particleSystemSave->spawnTimeMsec;
+  this->m_loopedFxEnt = particleSystemSave->loopedFxEnt;
   return;
 }
 
@@ -2732,25 +2741,25 @@ void __thiscall ParticleSystem::GarbageCollect(ParticleSystem *this)
 void __thiscall ParticleSystem::StopImpactMarks(ParticleSystem *this)
 
 {
-  uint uVar1;
-  ParticleEmitter *pPVar2;
-  longlong lVar3;
-  int iVar4;
+  uint handle;
+  ParticleEmitter *pPVar1;
+  longlong lVar2;
+  int iVar3;
   
   if ((this->m_pEmitters != (ParticleEmitter *)0x0) &&
-     (iVar4 = 0, 0 < this->m_pSystemDef->numEmitters)) {
-    lVar3 = 0;
+     (iVar3 = 0, 0 < this->m_pSystemDef->numEmitters)) {
+    lVar2 = 0;
     do {
-      pPVar2 = this->m_pEmitters;
-      uVar1 = *(uint *)((longlong)(pPVar2->m_scriptedInputChannelData).pad + lVar3 + -0x2c);
-      if (uVar1 != 0xffffffff) {
-        FX_StopImpactMark(this->m_localClientNum,uVar1);
-        *(undefined4 *)((longlong)(pPVar2->m_scriptedInputChannelData).pad + lVar3 + -0x2c) =
+      pPVar1 = this->m_pEmitters;
+      handle = *(uint *)((longlong)(pPVar1->m_scriptedInputChannelData).pad + lVar2 + -0x2c);
+      if (handle != 0xffffffff) {
+        FX_StopImpactMark(this->m_localClientNum,handle);
+        *(undefined4 *)((longlong)(pPVar1->m_scriptedInputChannelData).pad + lVar2 + -0x2c) =
              0xffffffff;
       }
-      iVar4 = iVar4 + 1;
-      lVar3 = lVar3 + 0x230;
-    } while (iVar4 < this->m_pSystemDef->numEmitters);
+      iVar3 = iVar3 + 1;
+      lVar2 = lVar2 + 0x230;
+    } while (iVar3 < this->m_pSystemDef->numEmitters);
   }
   return;
 }
@@ -2891,48 +2900,48 @@ void __thiscall ParticleSystem::UpdateChildTransforms(ParticleSystem *this)
 
 void __thiscall
 ParticleSystem::EnableEmitterGroup
-          (ParticleSystem *this,ParticleGroupID param_1,bool param_2,bool param_3)
+          (ParticleSystem *this,ParticleGroupID emitterGroupID,bool enable,bool isHighPlayerCount)
 
 {
-  GameModeType GVar1;
-  uint uVar2;
-  ParticleEmitterDef *pPVar3;
-  ParticleGroupID *pPVar4;
-  uint uVar5;
+  GameModeType gameMode;
+  uint uVar1;
+  ParticleEmitterDef *pPVar2;
+  ParticleGroupID *pPVar3;
+  uint uVar4;
   ParticleEmitter *this_00;
-  int iVar6;
-  longlong lVar7;
+  int iVar5;
+  longlong lVar6;
   
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar2 = Particle_GetGameModeDisableFlag(GVar1,param_3);
-  iVar6 = 0;
+  gameMode = Com_GameMode_GetActiveGameMode();
+  uVar1 = Particle_GetGameModeDisableFlag(gameMode,isHighPlayerCount);
+  iVar5 = 0;
   if (0 < this->m_pSystemDef->numEmitters) {
-    lVar7 = 0;
+    lVar6 = 0;
     do {
-      this_00 = (ParticleEmitter *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar7 + -0x15);
-      pPVar3 = ParticleEmitter::GetEmitterDef(this_00);
-      if ((pPVar3->flags & uVar2) == 0) {
-        pPVar3 = ParticleEmitter::GetEmitterDef(this_00);
-        uVar5 = 0;
-        pPVar4 = pPVar3->groupIDs;
+      this_00 = (ParticleEmitter *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar6 + -0x15);
+      pPVar2 = ParticleEmitter::GetEmitterDef(this_00);
+      if ((pPVar2->flags & uVar1) == 0) {
+        pPVar2 = ParticleEmitter::GetEmitterDef(this_00);
+        uVar4 = 0;
+        pPVar3 = pPVar2->groupIDs;
         do {
-          if (param_1 == *pPVar4) {
-            if (param_2) {
-              uVar5 = this_00->m_flags & 0xffffffdf;
+          if (emitterGroupID == *pPVar3) {
+            if (enable) {
+              uVar4 = this_00->m_flags & 0xffffffdf;
             }
             else {
-              uVar5 = this_00->m_flags | 0x20;
+              uVar4 = this_00->m_flags | 0x20;
             }
-            this_00->m_flags = uVar5;
+            this_00->m_flags = uVar4;
             break;
           }
-          uVar5 = uVar5 + 1;
-          pPVar4 = pPVar4 + 1;
-        } while (uVar5 < 4);
+          uVar4 = uVar4 + 1;
+          pPVar3 = pPVar3 + 1;
+        } while (uVar4 < 4);
       }
-      iVar6 = iVar6 + 1;
-      lVar7 = lVar7 + 0x230;
-    } while (iVar6 < this->m_pSystemDef->numEmitters);
+      iVar5 = iVar5 + 1;
+      lVar6 = lVar6 + 0x230;
+    } while (iVar5 < this->m_pSystemDef->numEmitters);
   }
   return;
 }
@@ -2960,7 +2969,8 @@ ParticleSystem::EnableEmitterGroup
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystem::DisableEmittersForGameMode(ParticleSystem *this,GameModeType param_1,bool param_2)
+ParticleSystem::DisableEmittersForGameMode
+          (ParticleSystem *this,GameModeType gameMode,bool isHighPlayerCount)
 
 {
   ParticleEmitter *pPVar1;
@@ -2968,7 +2978,7 @@ ParticleSystem::DisableEmittersForGameMode(ParticleSystem *this,GameModeType par
   ParticleEmitterDef *pPVar3;
   int iVar4;
   
-  uVar2 = Particle_GetGameModeDisableFlag(param_1,param_2);
+  uVar2 = Particle_GetGameModeDisableFlag(gameMode,isHighPlayerCount);
   if ((uVar2 & 0xf0000) != 0) {
     iVar4 = 0;
     if (0 < this->m_pSystemDef->numEmitters) {
@@ -3014,7 +3024,8 @@ ParticleSystem::DisableEmittersForGameMode(ParticleSystem *this,GameModeType par
 
 void __thiscall
 ParticleSystem::ThermalOrNVGStateChanged
-          (ParticleSystem *this,bool param_1,bool param_2,GameModeType param_3,bool param_4)
+          (ParticleSystem *this,bool thermalEnabled,bool nvgEnabled,GameModeType gameMode,
+          bool isHighPlayerCount)
 
 {
   uint uVar1;
@@ -3027,7 +3038,7 @@ ParticleSystem::ThermalOrNVGStateChanged
   bool bVar6;
   longlong lVar7;
   
-  uVar1 = Particle_GetGameModeDisableFlag(param_3,param_4);
+  uVar1 = Particle_GetGameModeDisableFlag(gameMode,isHighPlayerCount);
   iVar5 = 0;
   if (0 < this->m_pSystemDef->numEmitters) {
     lVar7 = 0;
@@ -3060,13 +3071,13 @@ ParticleSystem::ThermalOrNVGStateChanged
       }
       uVar4 = pPVar2->emitterDefs[this_01->m_emitterIndex].flags;
       if ((uVar1 & uVar4) == 0) {
-        bVar6 = param_2;
+        bVar6 = nvgEnabled;
         if (((uVar4 >> 0xc & 1) == 0) && (bVar6 = true, (uVar4 >> 0xd & 1) != 0)) {
-          bVar6 = !param_2;
+          bVar6 = !nvgEnabled;
         }
-        bVar3 = param_1;
+        bVar3 = thermalEnabled;
         if (((uVar4 >> 0xe & 1) == 0) && (bVar3 = true, (uVar4 >> 0xf & 1) != 0)) {
-          bVar3 = !param_1;
+          bVar3 = !thermalEnabled;
         }
         if ((bVar6 == false) || (bVar3 == false)) {
           uVar4 = 0xffffffff;
@@ -3107,8 +3118,8 @@ ParticleSystem::ThermalOrNVGStateChanged
 
 void __thiscall
 ParticleSystem::EnableAltModeParticles
-          (ParticleSystem *this,bool param_1,ParticleGroupID param_2,ParticleGroupID param_3,
-          GameModeType param_4,bool param_5)
+          (ParticleSystem *this,bool isAltModeEnabled,ParticleGroupID standardModeGroupId,
+          ParticleGroupID altModeGroupId,GameModeType gameMode,bool isHighPlayerCount)
 
 {
   uint uVar1;
@@ -3127,7 +3138,7 @@ ParticleSystem::EnableAltModeParticles
                        0x482,ASSERT_TYPE_ASSERT,
                        "(HasDefFlag( PARTICLE_SYSTEM_DEF_FLAG_HAS_EMITTER_GROUP_IDS ))","%s");
   }
-  uVar1 = Particle_GetGameModeDisableFlag(param_4,param_5);
+  uVar1 = Particle_GetGameModeDisableFlag(gameMode,isHighPlayerCount);
   iVar6 = 0;
   if (0 < this->m_pSystemDef->numEmitters) {
     lVar7 = 0;
@@ -3139,9 +3150,9 @@ ParticleSystem::EnableAltModeParticles
         uVar5 = 0;
         pPVar4 = pPVar3->groupIDs;
         do {
-          if (param_2 == *pPVar4) {
+          if (standardModeGroupId == *pPVar4) {
             uVar5 = this_00->m_flags & 0xffffffdf;
-            if (param_1) {
+            if (isAltModeEnabled) {
               uVar5 = this_00->m_flags | 0x20;
             }
             this_00->m_flags = uVar5;
@@ -3154,8 +3165,8 @@ ParticleSystem::EnableAltModeParticles
         uVar5 = 0;
         pPVar4 = pPVar3->groupIDs;
         do {
-          if (param_3 == *pPVar4) {
-            if (param_1) {
+          if (altModeGroupId == *pPVar4) {
+            if (isAltModeEnabled) {
               this_00->m_flags = this_00->m_flags & 0xffffffdf;
             }
             else {
@@ -3197,7 +3208,7 @@ LAB_14280f60f:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetBeamPos(ParticleSystem *this,float4 *param_1,float4 *param_2)
+void __thiscall ParticleSystem::SetBeamPos(ParticleSystem *this,float4 *startPos,float4 *endPos)
 
 {
   ulong64 uVar1;
@@ -3208,11 +3219,11 @@ void __thiscall ParticleSystem::SetBeamPos(ParticleSystem *this,float4 *param_1,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x49d,ASSERT_TYPE_ASSERT,"(m_pEmitters)","%s");
   }
-  uVar1 = (param_1->v).m128_u64[1];
-  (this->m_beamData).m_beamStartPos.v.m128_u64[0] = (param_1->v).m128_u64[0];
+  uVar1 = (startPos->v).m128_u64[1];
+  (this->m_beamData).m_beamStartPos.v.m128_u64[0] = (startPos->v).m128_u64[0];
   (this->m_beamData).m_beamStartPos.v.m128_u64[1] = uVar1;
-  uVar1 = (param_2->v).m128_u64[1];
-  (this->m_beamData).m_beamEndPos.v.m128_u64[0] = (param_2->v).m128_u64[0];
+  uVar1 = (endPos->v).m128_u64[1];
+  (this->m_beamData).m_beamEndPos.v.m128_u64[0] = (endPos->v).m128_u64[0];
   (this->m_beamData).m_beamEndPos.v.m128_u64[1] = uVar1;
   this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_BEAM_SET;
   iVar2 = 0;
@@ -3247,7 +3258,7 @@ void __thiscall ParticleSystem::SetBeamPos(ParticleSystem *this,float4 *param_1,
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::GetBeamPos(ParticleSystem *this,float4 *param_1,float4 *param_2)
+void __thiscall ParticleSystem::GetBeamPos(ParticleSystem *this,float4 *startPos,float4 *endPos)
 
 {
   ulong64 uVar1;
@@ -3258,11 +3269,11 @@ void __thiscall ParticleSystem::GetBeamPos(ParticleSystem *this,float4 *param_1,
                        0x4ac,ASSERT_TYPE_ASSERT,"(m_pEmitters)","%s");
   }
   uVar1 = (this->m_beamData).m_beamStartPos.v.m128_u64[1];
-  (param_1->v).m128_u64[0] = (this->m_beamData).m_beamStartPos.v.m128_u64[0];
-  (param_1->v).m128_u64[1] = uVar1;
+  (startPos->v).m128_u64[0] = (this->m_beamData).m_beamStartPos.v.m128_u64[0];
+  (startPos->v).m128_u64[1] = uVar1;
   uVar1 = (this->m_beamData).m_beamEndPos.v.m128_u64[1];
-  (param_2->v).m128_u64[0] = (this->m_beamData).m_beamEndPos.v.m128_u64[0];
-  (param_2->v).m128_u64[1] = uVar1;
+  (endPos->v).m128_u64[0] = (this->m_beamData).m_beamEndPos.v.m128_u64[0];
+  (endPos->v).m128_u64[1] = uVar1;
   return;
 }
 
@@ -3290,7 +3301,8 @@ void __thiscall ParticleSystem::GetBeamPos(ParticleSystem *this,float4 *param_1,
 
 void __thiscall
 ParticleSystem::SetBeamCurvePoints
-          (ParticleSystem *this,float4 *param_1,float4 *param_2,float4 *param_3,float4 *param_4)
+          (ParticleSystem *this,float4 *startPos,float4 *endPos,float4 *curvePoint1,
+          float4 *curvePoint2)
 
 {
   ulong64 uVar1;
@@ -3306,11 +3318,11 @@ ParticleSystem::SetBeamCurvePoints
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x49d,ASSERT_TYPE_ASSERT,"(m_pEmitters)","%s");
   }
-  uVar1 = (param_1->v).m128_u64[1];
-  (this->m_beamData).m_beamStartPos.v.m128_u64[0] = (param_1->v).m128_u64[0];
+  uVar1 = (startPos->v).m128_u64[1];
+  (this->m_beamData).m_beamStartPos.v.m128_u64[0] = (startPos->v).m128_u64[0];
   (this->m_beamData).m_beamStartPos.v.m128_u64[1] = uVar1;
-  uVar1 = (param_2->v).m128_u64[1];
-  (this->m_beamData).m_beamEndPos.v.m128_u64[0] = (param_2->v).m128_u64[0];
+  uVar1 = (endPos->v).m128_u64[1];
+  (this->m_beamData).m_beamEndPos.v.m128_u64[0] = (endPos->v).m128_u64[0];
   (this->m_beamData).m_beamEndPos.v.m128_u64[1] = uVar1;
   this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_BEAM_SET;
   iVar2 = 0;
@@ -3320,11 +3332,11 @@ ParticleSystem::SetBeamCurvePoints
       iVar2 = iVar2 + 1;
     } while (iVar2 < this->m_pSystemDef->numEmitters);
   }
-  uVar1 = (param_3->v).m128_u64[1];
-  (this->m_beamData).m_beamCurvePoint1.v.m128_u64[0] = (param_3->v).m128_u64[0];
+  uVar1 = (curvePoint1->v).m128_u64[1];
+  (this->m_beamData).m_beamCurvePoint1.v.m128_u64[0] = (curvePoint1->v).m128_u64[0];
   (this->m_beamData).m_beamCurvePoint1.v.m128_u64[1] = uVar1;
-  uVar1 = (param_4->v).m128_u64[1];
-  (this->m_beamData).m_beamCurvePoint2.v.m128_u64[0] = (param_4->v).m128_u64[0];
+  uVar1 = (curvePoint2->v).m128_u64[1];
+  (this->m_beamData).m_beamCurvePoint2.v.m128_u64[0] = (curvePoint2->v).m128_u64[0];
   (this->m_beamData).m_beamCurvePoint2.v.m128_u64[1] = uVar1;
   (this->m_beamData).m_useCurvePoints = true;
   return;
@@ -3352,7 +3364,7 @@ ParticleSystem::SetBeamCurvePoints
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetDrawWithViewModel(ParticleSystem *this,bool param_1)
+void __thiscall ParticleSystem::SetDrawWithViewModel(ParticleSystem *this,bool enabled)
 
 {
   uint uVar1;
@@ -3367,7 +3379,7 @@ void __thiscall ParticleSystem::SetDrawWithViewModel(ParticleSystem *this,bool p
       uVar1 = *(uint *)((longlong)(this->m_pEmitters->m_scriptedInputChannelData).pad +
                        lVar3 + -0x68);
       *(uint *)((longlong)(this->m_pEmitters->m_scriptedInputChannelData).pad + lVar3 + -0x68) =
-           (-(uint)param_1 ^ uVar1) & 0x100 ^ uVar1;
+           (-(uint)enabled ^ uVar1) & 0x100 ^ uVar1;
       lVar3 = lVar3 + 0x230;
     } while (iVar2 < this->m_pSystemDef->numEmitters);
   }
@@ -3402,37 +3414,37 @@ void __thiscall ParticleSystem::PropagateToDetailWorld(ParticleSystem *this)
   ParticleEmitter *pPVar1;
   ParticleEmitterDef *pPVar2;
   ParticleSystemDef *pPVar3;
-  LocalClientNum_t LVar4;
-  longlong lVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
+  LocalClientNum_t localClientNum;
+  longlong lVar4;
+  int iVar5;
+  int numPhysicsEmitters;
+  int numEmitters;
   
-  iVar8 = 0;
-  LVar4 = this->m_localClientNum;
-  iVar7 = 0;
-  iVar6 = 0;
+  numEmitters = 0;
+  localClientNum = this->m_localClientNum;
+  numPhysicsEmitters = 0;
+  iVar5 = 0;
   if (0 < this->m_pSystemDef->numEmitters) {
-    lVar5 = 0;
+    lVar4 = 0;
     do {
-      iVar8 = iVar8 + 1;
-      pPVar2 = ParticleEmitter::GetEmitterDef(this->m_pEmitters + iVar6);
+      numEmitters = numEmitters + 1;
+      pPVar2 = ParticleEmitter::GetEmitterDef(this->m_pEmitters + iVar5);
       if (((pPVar2->flags >> 5 & 1) != 0) &&
          (pPVar1 = this->m_pEmitters,
-         (~(byte)(*(uint *)((longlong)(pPVar1->m_scriptedInputChannelData).pad + lVar5 + -0x68) >> 6
+         (~(byte)(*(uint *)((longlong)(pPVar1->m_scriptedInputChannelData).pad + lVar4 + -0x68) >> 6
                  ) & 1) != 0)) {
-        iVar7 = iVar7 + 1;
+        numPhysicsEmitters = numPhysicsEmitters + 1;
         pPVar3 = GetDef(this);
         ParticleEmitter::PropagateToDetailWorld
-                  (pPVar1 + iVar6,LVar4 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
-                   LVar4 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,pPVar3->name);
+                  (pPVar1 + iVar5,localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,
+                   localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,pPVar3->name);
       }
-      iVar6 = iVar6 + 1;
-      lVar5 = lVar5 + 0x230;
-    } while (iVar6 < this->m_pSystemDef->numEmitters);
-    LVar4 = this->m_localClientNum;
+      iVar5 = iVar5 + 1;
+      lVar4 = lVar4 + 0x230;
+    } while (iVar5 < this->m_pSystemDef->numEmitters);
+    localClientNum = this->m_localClientNum;
   }
-  Physics_SetCGFXEmittersDetailPropagationDebugData(LVar4,iVar8,iVar7);
+  Physics_SetCGFXEmittersDetailPropagationDebugData(localClientNum,numEmitters,numPhysicsEmitters);
   return;
 }
 
@@ -3507,18 +3519,18 @@ void __thiscall ParticleSystem::HandleMyChanges(ParticleSystem *this)
 {
   undefined1 auVar1 [16];
   LocalClientNum_t LVar2;
-  ArchiveState AVar3;
-  ParticleSystemFlags PVar4;
-  uint uVar5;
-  undefined1 uVar6;
-  bool bVar7;
-  GameModeType GVar8;
-  int iVar9;
-  XAssetHeader XVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  FxCamera *pFVar13;
-  uint uVar14;
+  ArchiveState archiveState;
+  ParticleSystemFlags particleSystemFlags;
+  uint uVar3;
+  undefined1 uVar4;
+  bool bVar5;
+  GameModeType gameMode;
+  int iVar6;
+  XAssetHeader XVar7;
+  uint dobjHandle;
+  vec3_t *boltOffset;
+  FxCamera *pCamera;
+  uint uVar8;
   undefined1 auStackY_f8 [32];
   vec4_t local_70;
   vec3_t local_60;
@@ -3539,22 +3551,22 @@ void __thiscall ParticleSystem::HandleMyChanges(ParticleSystem *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x226,ASSERT_TYPE_ASSERT,"(GetFxSystem())","%s");
   }
-  pFVar13 = &(g_particleManager[(int)LVar2].m_pFxSystem)->camera;
-  XVar10 = DB_FindXAssetHeader(ASSET_TYPE_VFX,this->m_pSystemDef->name,1);
-  this->m_pSystemDef = (ParticleSystemDef *)XVar10;
-  if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
+  pCamera = &(g_particleManager[(int)LVar2].m_pFxSystem)->camera;
+  XVar7 = DB_FindXAssetHeader(ASSET_TYPE_VFX,this->m_pSystemDef->name,1);
+  this->m_pSystemDef = (ParticleSystemDef *)XVar7;
+  if (XVar7.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x509,ASSERT_TYPE_ASSERT,"(m_pSystemDef)","%s");
   }
-  uVar6 = (char)this->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED;
-  uVar5 = (uint)(int)this->m_flags >> 0x15;
-  if ((uVar5 & 1) == 0) {
-    if (uVar6 != PARTICLE_SYSTEM_FLAG_NONE) goto LAB_142810784;
-    uVar11 = 0xfff;
+  uVar4 = (char)this->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED;
+  uVar3 = (uint)(int)this->m_flags >> 0x15;
+  if ((uVar3 & 1) == 0) {
+    if (uVar4 != PARTICLE_SYSTEM_FLAG_NONE) goto LAB_142810784;
+    dobjHandle = 0xfff;
   }
   else {
-    if (uVar6 == PARTICLE_SYSTEM_FLAG_NONE) {
+    if (uVar4 == PARTICLE_SYSTEM_FLAG_NONE) {
       GetDef(this);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
@@ -3562,17 +3574,17 @@ void __thiscall ParticleSystem::HandleMyChanges(ParticleSystem *this)
                          "%s\n\tVFX ASSERT for effect: %s\n");
     }
 LAB_142810784:
-    uVar14 = (this->m_bolt)._padding_;
-    uVar11 = uVar14 & 0xfff;
-    if (uVar6 != PARTICLE_SYSTEM_FLAG_NONE) {
-      uVar14 = uVar14 >> 0xe & 0xffff;
+    uVar8 = (this->m_bolt)._padding_;
+    dobjHandle = uVar8 & 0xfff;
+    if (uVar4 != PARTICLE_SYSTEM_FLAG_NONE) {
+      uVar8 = uVar8 >> 0xe & 0xffff;
       goto LAB_142810724;
     }
   }
-  uVar14 = 0xffff;
+  uVar8 = 0xffff;
 LAB_142810724:
-  if ((uVar5 & 1) == 0) {
-    pvVar12 = (vec3_t *)0x0;
+  if ((uVar3 & 1) == 0) {
+    boltOffset = (vec3_t *)0x0;
   }
   else {
     auVar1 = *(undefined1 (*) [16])(this->m_bolt).offsetPos.v.m128_f32;
@@ -3582,11 +3594,11 @@ LAB_142810724:
     local_60.v[1] = (float)vextractps_avx(auVar1,1);
     local_60.v[2] = (float)vextractps_avx(auVar1,2);
     QuatToAxis(&local_70,&local_54);
-    pvVar12 = &local_60;
+    boltOffset = &local_60;
   }
-  AVar3 = g_particleManager[(int)LVar2].m_archiveState;
-  PVar4 = this->m_flags;
-  iVar9 = CG_GetLocalClientTime(this->m_localClientNum);
+  archiveState = g_particleManager[(int)LVar2].m_archiveState;
+  particleSystemFlags = this->m_flags;
+  iVar6 = CG_GetLocalClientTime(this->m_localClientNum);
   if (this->m_systemHandle == PARTICLE_SYSTEM_INVALID_HANDLE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.h",0xc4
@@ -3594,26 +3606,27 @@ LAB_142810724:
                       );
   }
   Init(this,this->m_localClientNum,this->m_pSystemDef,this->m_systemHandle,
-       this->m_parentSystemHandle,&(this->m_systemTransform).w,(vector3 *)this,iVar9,PVar4,uVar11,
-       uVar14,(orientation_t *)&pvVar12->_s_1,pFVar13,(FxMarkSpawnData *)0x0,0,AVar3);
-  iVar9 = this->m_spawnTime;
-  if (iVar9 < 0) {
-    bVar7 = PreRoll(this,iVar9,pFVar13);
-    if (!bVar7) {
+       this->m_parentSystemHandle,&(this->m_systemTransform).w,(vector3 *)this,iVar6,
+       particleSystemFlags,dobjHandle,uVar8,(orientation_t *)&boltOffset->_s_1,pCamera,
+       (FxMarkSpawnData *)0x0,0,archiveState);
+  iVar6 = this->m_spawnTime;
+  if (iVar6 < 0) {
+    bVar5 = PreRoll(this,iVar6,pCamera);
+    if (!bVar5) {
       this->m_spawnTime = 0;
       this->m_lastUpdateTime = 0;
       this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_PENDING_FIRST_UPDATE;
       GetDef(this);
       Com_PrintWarning(0x15,"Pre-roll on effect %s has failed.\n");
     }
-    GVar8 = Com_GameMode_GetActiveGameMode();
-    bVar7 = BG_GameInterface_GameModeIsOnline(GVar8);
-    if (bVar7) {
+    gameMode = Com_GameMode_GetActiveGameMode();
+    bVar5 = BG_GameInterface_GameModeIsOnline(gameMode);
+    if (bVar5) {
       this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_MP_UPDATE_WAIT_FRAME;
     }
   }
   else {
-    this->m_lastUpdateTime = iVar9;
+    this->m_lastUpdateTime = iVar6;
     this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_PENDING_FIRST_UPDATE;
   }
   return;
@@ -3641,29 +3654,29 @@ LAB_142810724:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::FreeEmitters(ParticleSystem *this,bool param_1)
+void __thiscall ParticleSystem::FreeEmitters(ParticleSystem *this,bool myChanges)
 
 {
   ParticleManager *this_00;
-  ParticleEmitter *pPVar1;
-  int iVar2;
+  ParticleEmitter *memptr;
+  int iVar1;
   
-  if ((param_1) && (((uint)(int)this->m_flags >> 0xb & 1) != 0)) {
+  if ((myChanges) && (((uint)(int)this->m_flags >> 0xb & 1) != 0)) {
     this_00 = ParticleManager::GetParticleManager(this->m_localClientNum);
     ParticleManager::KillSystem(this_00,this);
     return;
   }
-  pPVar1 = this->m_pEmitters;
-  if (pPVar1 != (ParticleEmitter *)0x0) {
-    iVar2 = 0;
+  memptr = this->m_pEmitters;
+  if (memptr != (ParticleEmitter *)0x0) {
+    iVar1 = 0;
     if (0 < this->m_pSystemDef->numEmitters) {
       do {
-        ParticleEmitter::~ParticleEmitter(this->m_pEmitters + iVar2);
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < this->m_pSystemDef->numEmitters);
-      pPVar1 = this->m_pEmitters;
+        ParticleEmitter::~ParticleEmitter(this->m_pEmitters + iVar1);
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < this->m_pSystemDef->numEmitters);
+      memptr = this->m_pEmitters;
     }
-    ParticleManager::ParticleSystemFree(this->m_localClientNum,pPVar1);
+    ParticleManager::ParticleSystemFree(this->m_localClientNum,memptr);
     this->m_pEmitters = (ParticleEmitter *)0x0;
   }
   return;
@@ -3699,8 +3712,8 @@ void __thiscall ParticleSystem::FreeEmitters(ParticleSystem *this,bool param_1)
 
 void __thiscall
 ParticleSystem::InitBolting
-          (ParticleSystem *this,uint param_1,uint param_2,orientation_t *param_3,
-          scr_string_t param_4,uint param_5)
+          (ParticleSystem *this,uint dobjHandle,uint boneIndex,orientation_t *boltOffset,
+          scr_string_t boneName,uint archiveState)
 
 {
   short sVar1;
@@ -3715,28 +3728,28 @@ ParticleSystem::InitBolting
   float fVar10;
   uint uVar11;
   scr_string_t sVar12;
-  cpose_t *pcVar13;
-  ParticleSystemDef *pPVar14;
-  char *pcVar15;
+  cpose_t *pose;
+  ParticleSystemDef *pPVar13;
+  char *str;
   float4 *__return_storage_ptr__;
-  longlong lVar16;
-  float4 *pfVar17;
-  vec3_t *pvVar18;
+  longlong lVar14;
+  float4 *pfVar15;
+  vec3_t *pvVar16;
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
-  undefined1 auVar23 [16];
+  undefined1 auVar23 [64];
   undefined1 auVar24 [16];
-  undefined1 auVar25 [64];
+  undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
+  __m128 _Var28;
   undefined1 auVar29 [16];
-  __m128 _Var30;
+  undefined1 auVar30 [16];
   undefined1 auVar31 [16];
-  undefined1 auVar32 [16];
-  undefined1 auVar33 [16];
   undefined1 auStackY_118 [32];
   vec3_t local_c8;
   undefined8 local_b8;
@@ -3749,51 +3762,52 @@ ParticleSystem::InitBolting
   PVar2 = this->m_flags;
   (this->m_bolt).boneVisible = true;
   (this->m_bolt)._padding_ = (this->m_bolt)._padding_ & 0xc0003000;
-  (this->m_bolt)._padding_ = (this->m_bolt)._padding_ | (param_2 & 0xffff) << 0xe | param_1 & 0xfff;
+  (this->m_bolt)._padding_ =
+       (this->m_bolt)._padding_ | (boneIndex & 0xffff) << 0xe | dobjHandle & 0xfff;
   (this->m_bolt).boneName = 0;
-  if ((((PVar2 >> 0xd & 1) == 0) && ((PVar2 >> 0x1d & 1) == 0)) && (param_1 == 0xfff)) {
+  if ((((PVar2 >> 0xd & 1) == 0) && ((PVar2 >> 0x1d & 1) == 0)) && (dobjHandle == 0xfff)) {
     return;
   }
   this->m_flags = PVar2 | PARTICLE_SYSTEM_FLAG_BOLTED;
   if (((PVar2 >> 0xd & 1) != 0) || ((PVar2 >> 0x1d & 1) != 0)) {
-    if (param_2 == 0xffff) {
+    if (boneIndex == 0xffff) {
       (this->m_bolt).offsetPos.v = g_unit.v;
       (this->m_bolt).offsetQuat.v = g_unit.v;
       return;
     }
-    SetBoltOffset(this,param_3);
+    SetBoltOffset(this,boltOffset);
     return;
   }
-  uVar11 = GetBoltTemporalBits(this,this->m_localClientNum,param_1);
+  uVar11 = GetBoltTemporalBits(this,this->m_localClientNum,dobjHandle);
   (this->m_bolt)._padding_ = (this->m_bolt)._padding_ & 0xffffcfff;
   (this->m_bolt)._padding_ = (this->m_bolt)._padding_ | (uVar11 & 3) << 0xc;
-  if (param_2 == 0xffff) {
-    if (0x7ff < param_1) {
+  if (boneIndex == 0xffff) {
+    if (0x7ff < dobjHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                          0x56c,ASSERT_TYPE_ASSERT,"(dobjHandle < ( 2048 ))","%s");
     }
     this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_DYNAMIC_BOLT;
-    pfVar17 = (float4 *)(ulonglong)param_1;
+    pfVar15 = (float4 *)(ulonglong)dobjHandle;
     __return_storage_ptr__ = (float4 *)(ulonglong)this->m_localClientNum;
-    pcVar13 = CG_GetPose(this->m_localClientNum,param_1);
-    auVar32._4_8_ = local_a8._4_8_;
-    auVar32._0_4_ = (pcVar13->angles).v[0];
-    auVar32._12_4_ = 0;
-    auVar4 = vinsertps_avx(auVar32,ZEXT416((uint)(pcVar13->angles).v[1]),0x10);
-    local_a8 = (vec4_t)vinsertps_avx(auVar4,ZEXT416((uint)(pcVar13->angles).v[2]),0x20);
-    auVar25 = ZEXT1664(CONCAT412(local_a8.v[3] * g_degreeToRadian.v._12_4_,
+    pose = CG_GetPose(this->m_localClientNum,dobjHandle);
+    auVar30._4_8_ = local_a8._4_8_;
+    auVar30._0_4_ = (pose->angles).v[0];
+    auVar30._12_4_ = 0;
+    auVar4 = vinsertps_avx(auVar30,ZEXT416((uint)(pose->angles).v[1]),0x10);
+    local_a8 = (vec4_t)vinsertps_avx(auVar4,ZEXT416((uint)(pose->angles).v[2]),0x20);
+    auVar23 = ZEXT1664(CONCAT412(local_a8.v[3] * g_degreeToRadian.v._12_4_,
                                  CONCAT48(local_a8.v[2] * g_degreeToRadian.v._8_4_,
                                           CONCAT44(local_a8.v[1] * g_degreeToRadian.v._4_4_,
                                                    local_a8.v[0] * g_degreeToRadian.v._0_4_))));
-    Float4RadianToQuat(__return_storage_ptr__,pfVar17);
-    (this->m_bolt).offsetQuat.v = auVar25._0_16_;
-    pvVar18 = &local_c8;
-    CG_GetPoseOrigin(pcVar13,pvVar18);
-    auVar33._4_8_ = local_a8._4_8_;
-    auVar33._0_4_ = local_c8.v[0];
-    auVar33._12_4_ = 0;
-    auVar4 = vinsertps_avx(auVar33,ZEXT416((uint)local_c8.v[1]),0x10);
+    Float4RadianToQuat(__return_storage_ptr__,pfVar15);
+    (this->m_bolt).offsetQuat.v = auVar23._0_16_;
+    pvVar16 = &local_c8;
+    CG_GetPoseOrigin(pose,pvVar16);
+    auVar31._4_8_ = local_a8._4_8_;
+    auVar31._0_4_ = local_c8.v[0];
+    auVar31._12_4_ = 0;
+    auVar4 = vinsertps_avx(auVar31,ZEXT416((uint)local_c8.v[1]),0x10);
     local_a8 = (vec4_t)vinsertps_avx(auVar4,ZEXT416((uint)local_c8.v[2]),0x20);
     fVar7 = (this->m_bolt).offsetQuat.v.m128_f32[1];
     fVar8 = (this->m_bolt).offsetQuat.v.m128_f32[2];
@@ -3802,9 +3816,9 @@ ParticleSystem::InitBolting
     (this->m_bolt).offsetQuat.v.m128_f32[1] = fVar7 * -1.0;
     (this->m_bolt).offsetQuat.v.m128_f32[2] = fVar8 * -1.0;
     (this->m_bolt).offsetQuat.v.m128_f32[3] = fVar9 * 1.0;
-    _Var30 = (__m128)vsubps_avx(ZEXT816(0) << 0x20,(undefined1  [16])local_a8);
-    (this->m_bolt).offsetPos.v = _Var30;
-    Float4QuatTransform((float4 *)pcVar13,(float4 *)&pvVar18->_s_1,&(this->m_bolt).offsetPos);
+    _Var28 = (__m128)vsubps_avx(ZEXT816(0) << 0x20,(undefined1  [16])local_a8);
+    (this->m_bolt).offsetPos.v = _Var28;
+    Float4QuatTransform((float4 *)pose,(float4 *)&pvVar16->_s_1,&(this->m_bolt).offsetPos);
     auVar4._0_8_ = (this->m_systemTransform)._padding_;
     auVar4._8_8_ = (this->m_systemTransform)._padding_;
     local_98._0_4_ = (undefined4)auVar4._0_8_;
@@ -3830,92 +3844,92 @@ ParticleSystem::InitBolting
     }
     auVar4 = *(undefined1 (*) [16])(this->m_bolt).offsetQuat.v.m128_f32;
     auVar5 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xff);
-    auVar32 = vshufps_avx(auVar4,auVar4,0xff);
+    auVar30 = vshufps_avx(auVar4,auVar4,0xff);
     auVar6 = vshufps_avx(auVar4,auVar4,0xc9);
-    auVar33 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xd2);
-    auVar20 = vshufps_avx(auVar4,auVar4,0xd2);
-    auVar21 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xc9);
-    auVar26._0_4_ = auVar6._0_4_ * auVar33._0_4_;
-    auVar26._4_4_ = auVar6._4_4_ * auVar33._4_4_;
-    auVar26._8_4_ = auVar6._8_4_ * auVar33._8_4_;
-    auVar26._12_4_ = auVar6._12_4_ * auVar33._12_4_;
-    auVar19._0_4_ = auVar20._0_4_ * auVar21._0_4_;
-    auVar19._4_4_ = auVar20._4_4_ * auVar21._4_4_;
-    auVar19._8_4_ = auVar20._8_4_ * auVar21._8_4_;
-    auVar19._12_4_ = auVar20._12_4_ * auVar21._12_4_;
-    auVar33 = vsubps_avx(auVar26,auVar19);
-    auVar27._0_4_ = local_a8.v[0] * auVar4._0_4_;
-    auVar27._4_4_ = local_a8.v[1] * auVar4._4_4_;
-    auVar27._8_4_ = local_a8.v[2] * auVar4._8_4_;
-    auVar27._12_4_ = local_a8.v[3] * auVar4._12_4_;
-    auVar6 = vinsertps_avx(auVar27,auVar27,8);
+    auVar31 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xd2);
+    auVar18 = vshufps_avx(auVar4,auVar4,0xd2);
+    auVar19 = vshufps_avx((undefined1  [16])local_a8,(undefined1  [16])local_a8,0xc9);
+    auVar24._0_4_ = auVar6._0_4_ * auVar31._0_4_;
+    auVar24._4_4_ = auVar6._4_4_ * auVar31._4_4_;
+    auVar24._8_4_ = auVar6._8_4_ * auVar31._8_4_;
+    auVar24._12_4_ = auVar6._12_4_ * auVar31._12_4_;
+    auVar17._0_4_ = auVar18._0_4_ * auVar19._0_4_;
+    auVar17._4_4_ = auVar18._4_4_ * auVar19._4_4_;
+    auVar17._8_4_ = auVar18._8_4_ * auVar19._8_4_;
+    auVar17._12_4_ = auVar18._12_4_ * auVar19._12_4_;
+    auVar31 = vsubps_avx(auVar24,auVar17);
+    auVar25._0_4_ = local_a8.v[0] * auVar4._0_4_;
+    auVar25._4_4_ = local_a8.v[1] * auVar4._4_4_;
+    auVar25._8_4_ = local_a8.v[2] * auVar4._8_4_;
+    auVar25._12_4_ = local_a8.v[3] * auVar4._12_4_;
+    auVar6 = vinsertps_avx(auVar25,auVar25,8);
     auVar6 = vhaddps_avx(auVar6,auVar6);
     auVar6 = vhaddps_avx(auVar6,auVar6);
-    auVar20._0_4_ = auVar5._0_4_ * auVar32._0_4_;
-    auVar20._4_4_ = auVar5._4_4_ * auVar32._4_4_;
-    auVar20._8_4_ = auVar5._8_4_ * auVar32._8_4_;
-    auVar20._12_4_ = auVar5._12_4_ * auVar32._12_4_;
-    auVar6 = vsubps_avx(auVar20,auVar6);
-    auVar21._0_4_ = auVar33._0_4_ + auVar5._0_4_ * auVar4._0_4_ + local_a8.v[0] * auVar32._0_4_;
-    auVar21._4_4_ = auVar33._4_4_ + auVar5._4_4_ * auVar4._4_4_ + local_a8.v[1] * auVar32._4_4_;
-    auVar21._8_4_ = auVar33._8_4_ + auVar5._8_4_ * auVar4._8_4_ + local_a8.v[2] * auVar32._8_4_;
-    auVar21._12_4_ = auVar33._12_4_ + auVar5._12_4_ * auVar4._12_4_ + local_a8.v[3] * auVar32._12_4_
+    auVar18._0_4_ = auVar5._0_4_ * auVar30._0_4_;
+    auVar18._4_4_ = auVar5._4_4_ * auVar30._4_4_;
+    auVar18._8_4_ = auVar5._8_4_ * auVar30._8_4_;
+    auVar18._12_4_ = auVar5._12_4_ * auVar30._12_4_;
+    auVar6 = vsubps_avx(auVar18,auVar6);
+    auVar19._0_4_ = auVar31._0_4_ + auVar5._0_4_ * auVar4._0_4_ + local_a8.v[0] * auVar30._0_4_;
+    auVar19._4_4_ = auVar31._4_4_ + auVar5._4_4_ * auVar4._4_4_ + local_a8.v[1] * auVar30._4_4_;
+    auVar19._8_4_ = auVar31._8_4_ + auVar5._8_4_ * auVar4._8_4_ + local_a8.v[2] * auVar30._8_4_;
+    auVar19._12_4_ = auVar31._12_4_ + auVar5._12_4_ * auVar4._12_4_ + local_a8.v[3] * auVar30._12_4_
     ;
-    _Var3 = (__m128)vblendps_avx(auVar6,auVar21,7);
+    _Var3 = (__m128)vblendps_avx(auVar6,auVar19,7);
     auVar4 = *(undefined1 (*) [16])(this->m_systemTransform).w.v.m128_f32;
-    _Var30 = (this->m_bolt).offsetQuat.v;
-    auVar6 = vshufps_avx((undefined1  [16])_Var30,(undefined1  [16])_Var30,0xff);
-    auVar5 = vshufps_avx((undefined1  [16])_Var30,(undefined1  [16])_Var30,0xc9);
-    auVar32 = vshufps_avx(auVar4,auVar4,0xd2);
-    auVar33 = vshufps_avx((undefined1  [16])_Var30,(undefined1  [16])_Var30,0xd2);
-    auVar20 = vshufps_avx(auVar4,auVar4,0xc9);
-    auVar28._0_4_ = auVar5._0_4_ * auVar32._0_4_;
-    auVar28._4_4_ = auVar5._4_4_ * auVar32._4_4_;
-    auVar28._8_4_ = auVar5._8_4_ * auVar32._8_4_;
-    auVar28._12_4_ = auVar5._12_4_ * auVar32._12_4_;
-    auVar22._0_4_ = auVar33._0_4_ * auVar20._0_4_;
-    auVar22._4_4_ = auVar33._4_4_ * auVar20._4_4_;
-    auVar22._8_4_ = auVar33._8_4_ * auVar20._8_4_;
-    auVar22._12_4_ = auVar33._12_4_ * auVar20._12_4_;
-    auVar32 = vsubps_avx(auVar28,auVar22);
-    auVar31._0_4_ = auVar32._0_4_ + auVar32._0_4_;
-    auVar31._4_4_ = auVar32._4_4_ + auVar32._4_4_;
-    auVar31._8_4_ = auVar32._8_4_ + auVar32._8_4_;
-    auVar31._12_4_ = auVar32._12_4_ + auVar32._12_4_;
-    auVar32 = vshufps_avx(auVar31,auVar31,0xd2);
-    auVar20 = vshufps_avx(auVar31,auVar31,0xc9);
-    auVar29._0_4_ = auVar5._0_4_ * auVar32._0_4_;
-    auVar29._4_4_ = auVar5._4_4_ * auVar32._4_4_;
-    auVar29._8_4_ = auVar5._8_4_ * auVar32._8_4_;
-    auVar29._12_4_ = auVar5._12_4_ * auVar32._12_4_;
-    auVar23._0_4_ = auVar33._0_4_ * auVar20._0_4_;
-    auVar23._4_4_ = auVar33._4_4_ * auVar20._4_4_;
-    auVar23._8_4_ = auVar33._8_4_ * auVar20._8_4_;
-    auVar23._12_4_ = auVar33._12_4_ * auVar20._12_4_;
-    auVar5 = vsubps_avx(auVar29,auVar23);
-    _Var30._0_4_ = auVar6._0_4_ * auVar31._0_4_ + auVar4._0_4_ + auVar5._0_4_ +
+    _Var28 = (this->m_bolt).offsetQuat.v;
+    auVar6 = vshufps_avx((undefined1  [16])_Var28,(undefined1  [16])_Var28,0xff);
+    auVar5 = vshufps_avx((undefined1  [16])_Var28,(undefined1  [16])_Var28,0xc9);
+    auVar30 = vshufps_avx(auVar4,auVar4,0xd2);
+    auVar31 = vshufps_avx((undefined1  [16])_Var28,(undefined1  [16])_Var28,0xd2);
+    auVar18 = vshufps_avx(auVar4,auVar4,0xc9);
+    auVar26._0_4_ = auVar5._0_4_ * auVar30._0_4_;
+    auVar26._4_4_ = auVar5._4_4_ * auVar30._4_4_;
+    auVar26._8_4_ = auVar5._8_4_ * auVar30._8_4_;
+    auVar26._12_4_ = auVar5._12_4_ * auVar30._12_4_;
+    auVar20._0_4_ = auVar31._0_4_ * auVar18._0_4_;
+    auVar20._4_4_ = auVar31._4_4_ * auVar18._4_4_;
+    auVar20._8_4_ = auVar31._8_4_ * auVar18._8_4_;
+    auVar20._12_4_ = auVar31._12_4_ * auVar18._12_4_;
+    auVar30 = vsubps_avx(auVar26,auVar20);
+    auVar29._0_4_ = auVar30._0_4_ + auVar30._0_4_;
+    auVar29._4_4_ = auVar30._4_4_ + auVar30._4_4_;
+    auVar29._8_4_ = auVar30._8_4_ + auVar30._8_4_;
+    auVar29._12_4_ = auVar30._12_4_ + auVar30._12_4_;
+    auVar30 = vshufps_avx(auVar29,auVar29,0xd2);
+    auVar18 = vshufps_avx(auVar29,auVar29,0xc9);
+    auVar27._0_4_ = auVar5._0_4_ * auVar30._0_4_;
+    auVar27._4_4_ = auVar5._4_4_ * auVar30._4_4_;
+    auVar27._8_4_ = auVar5._8_4_ * auVar30._8_4_;
+    auVar27._12_4_ = auVar5._12_4_ * auVar30._12_4_;
+    auVar21._0_4_ = auVar31._0_4_ * auVar18._0_4_;
+    auVar21._4_4_ = auVar31._4_4_ * auVar18._4_4_;
+    auVar21._8_4_ = auVar31._8_4_ * auVar18._8_4_;
+    auVar21._12_4_ = auVar31._12_4_ * auVar18._12_4_;
+    auVar5 = vsubps_avx(auVar27,auVar21);
+    _Var28._0_4_ = auVar6._0_4_ * auVar29._0_4_ + auVar4._0_4_ + auVar5._0_4_ +
                    (this->m_bolt).offsetPos.v.m128_f32[0];
-    _Var30._4_4_ = auVar6._4_4_ * auVar31._4_4_ + auVar4._4_4_ + auVar5._4_4_ +
+    _Var28._4_4_ = auVar6._4_4_ * auVar29._4_4_ + auVar4._4_4_ + auVar5._4_4_ +
                    (this->m_bolt).offsetPos.v.m128_f32[1];
-    _Var30._8_4_ = auVar6._8_4_ * auVar31._8_4_ + auVar4._8_4_ + auVar5._8_4_ +
+    _Var28._8_4_ = auVar6._8_4_ * auVar29._8_4_ + auVar4._8_4_ + auVar5._8_4_ +
                    (this->m_bolt).offsetPos.v.m128_f32[2];
-    _Var30._12_4_ =
-         auVar6._12_4_ * auVar31._12_4_ + auVar4._12_4_ + auVar5._12_4_ +
+    _Var28._12_4_ =
+         auVar6._12_4_ * auVar29._12_4_ + auVar4._12_4_ + auVar5._12_4_ +
          (this->m_bolt).offsetPos.v.m128_f32[3];
     (this->m_bolt).offsetQuat.v = _Var3;
-    (this->m_bolt).offsetPos.v = _Var30;
-    auVar4 = vshufps_avx((undefined1  [16])_Var30,(undefined1  [16])g_unit.v,0xfa);
-    _Var30.m128_f32 = (float  [4])vshufps_avx(_Var30.m128_f32,auVar4,0x84);
-    (this->m_bolt).offsetPos.v = _Var30;
+    (this->m_bolt).offsetPos.v = _Var28;
+    auVar4 = vshufps_avx((undefined1  [16])_Var28,(undefined1  [16])g_unit.v,0xfa);
+    _Var28.m128_f32 = (float  [4])vshufps_avx(_Var28.m128_f32,auVar4,0x84);
+    (this->m_bolt).offsetPos.v = _Var28;
     fVar7 = (this->m_bolt).offsetQuat.v.m128_f32[0];
     fVar8 = (this->m_bolt).offsetQuat.v.m128_f32[1];
     fVar9 = (this->m_bolt).offsetQuat.v.m128_f32[2];
     fVar10 = (this->m_bolt).offsetQuat.v.m128_f32[3];
-    auVar24._0_4_ = fVar7 * fVar7;
-    auVar24._4_4_ = fVar8 * fVar8;
-    auVar24._8_4_ = fVar9 * fVar9;
-    auVar24._12_4_ = fVar10 * fVar10;
-    auVar4 = vhaddps_avx(auVar24,auVar24);
+    auVar22._0_4_ = fVar7 * fVar7;
+    auVar22._4_4_ = fVar8 * fVar8;
+    auVar22._8_4_ = fVar9 * fVar9;
+    auVar22._12_4_ = fVar10 * fVar10;
+    auVar4 = vhaddps_avx(auVar22,auVar22);
     auVar4 = vhaddps_avx(auVar4,auVar4);
     auVar4 = vrsqrtps_avx(auVar4);
     (this->m_bolt).offsetQuat.v.m128_f32[0] = auVar4._0_4_ * fVar7;
@@ -3924,17 +3938,17 @@ ParticleSystem::InitBolting
     (this->m_bolt).offsetQuat.v.m128_f32[3] = auVar4._12_4_ * fVar10;
     Particle_AssertFloat4IsNormalized(&(this->m_bolt).offsetQuat);
     this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_HAS_BOLT_OFFSET;
-    pvVar18 = &local_c8;
-    for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-      *(undefined1 *)pvVar18 = 0;
-      pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+    pvVar16 = &local_c8;
+    for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+      *(undefined1 *)pvVar16 = 0;
+      pvVar16 = (vec3_t *)((longlong)&(pvVar16->_s_1).x + 1);
     }
   }
   else {
-    SetBoltOffset(this,param_3);
-    pPVar14 = GetDef(this);
-    if ((pPVar14->flags >> 0xd & 1) != 0) {
-      if (param_5 != 2) {
+    SetBoltOffset(this,boltOffset);
+    pPVar13 = GetDef(this);
+    if ((pPVar13->flags >> 0xd & 1) != 0) {
+      if (archiveState != 2) {
         uVar11 = (this->m_bolt)._padding_ & 0xfff;
         if (0x9e4 < uVar11) {
                     /* WARNING: Subroutine does not return */
@@ -3969,15 +3983,15 @@ ParticleSystem::InitBolting
                                "%s\n\t( objIndex ) = %i");
           }
           if ((DObj *)(s_objBuf + (uint)(int)sVar1) != (DObj *)0x0) {
-            pcVar15 = DObjGetBoneName((DObj *)(s_objBuf + (uint)(int)sVar1),param_2);
-            if (pcVar15 == (char *)0x0) {
+            str = DObjGetBoneName((DObj *)(s_objBuf + (uint)(int)sVar1),boneIndex);
+            if (str == (char *)0x0) {
               GetDef(this);
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
                                  ,0x5a1,ASSERT_TYPE_ASSERT,"(pBoneName)",
                                  "%s\n\tVFX ASSERT for effect: %s\n");
             }
-            sVar12 = SL_ConvertFromString(pcVar15);
+            sVar12 = SL_ConvertFromString(str);
             (this->m_bolt).boneName = sVar12;
             if (sVar12 == 0) {
               GetDef(this);
@@ -3997,8 +4011,8 @@ ParticleSystem::InitBolting
         this->m_flags = this->m_flags & ~PARTICLE_SYSTEM_FLAG_BOLTED;
         return;
       }
-      (this->m_bolt).boneName = param_4;
-      if (param_4 == 0) {
+      (this->m_bolt).boneName = boneName;
+      if (boneName == 0) {
         GetDef(this);
         Com_PrintWarning(0x15,
                          "WARNING: Restoring a null bone name. Always Update Bone Index will not function correctly for: %s\n"
@@ -4037,37 +4051,37 @@ LAB_1428117de:
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetBoltOffset(ParticleSystem *this,orientation_t *param_1)
+void __thiscall ParticleSystem::SetBoltOffset(ParticleSystem *this,orientation_t *boltOffset)
 
 {
-  float4 *pfVar1;
-  __m128 _Var2;
-  int iVar3;
-  undefined1 auVar4 [16];
+  float4 *normal;
+  __m128 _Var1;
+  int iVar2;
+  undefined1 auVar3 [16];
   undefined1 auStack_48 [32];
   vec4_t local_28;
   ulonglong local_18;
   
-  if (param_1 != (orientation_t *)0x0) {
+  if (boltOffset != (orientation_t *)0x0) {
     local_18 = __security_cookie ^ (ulonglong)auStack_48;
-    iVar3 = memcmp(param_1,&orIdentity,0x30);
-    if (iVar3 != 0) {
-      AxisToQuat(&param_1->axis,&local_28);
-      auVar4._0_4_ = local_28.v[0] * local_28.v[0];
-      auVar4._4_4_ = local_28.v[1] * local_28.v[1];
-      auVar4._8_4_ = local_28.v[2] * local_28.v[2];
-      auVar4._12_4_ = local_28.v[3] * local_28.v[3];
-      auVar4 = vhaddps_avx(auVar4,auVar4);
-      auVar4 = vhaddps_avx(auVar4,auVar4);
-      auVar4 = vrsqrtps_avx(auVar4);
-      pfVar1 = &(this->m_bolt).offsetQuat;
-      (pfVar1->v).m128_f32[0] = auVar4._0_4_ * local_28.v[0];
-      (this->m_bolt).offsetQuat.v.m128_f32[1] = auVar4._4_4_ * local_28.v[1];
-      (this->m_bolt).offsetQuat.v.m128_f32[2] = auVar4._8_4_ * local_28.v[2];
-      (this->m_bolt).offsetQuat.v.m128_f32[3] = auVar4._12_4_ * local_28.v[3];
-      Particle_AssertFloat4IsNormalized(pfVar1);
-      _Var2 = (__m128)vinsertps_avx(*(undefined1 (*) [16])param_1,ZEXT416(0x3f800000),0x30);
-      (this->m_bolt).offsetPos.v = _Var2;
+    iVar2 = memcmp(boltOffset,&orIdentity,0x30);
+    if (iVar2 != 0) {
+      AxisToQuat(&boltOffset->axis,&local_28);
+      auVar3._0_4_ = local_28.v[0] * local_28.v[0];
+      auVar3._4_4_ = local_28.v[1] * local_28.v[1];
+      auVar3._8_4_ = local_28.v[2] * local_28.v[2];
+      auVar3._12_4_ = local_28.v[3] * local_28.v[3];
+      auVar3 = vhaddps_avx(auVar3,auVar3);
+      auVar3 = vhaddps_avx(auVar3,auVar3);
+      auVar3 = vrsqrtps_avx(auVar3);
+      normal = &(this->m_bolt).offsetQuat;
+      (normal->v).m128_f32[0] = auVar3._0_4_ * local_28.v[0];
+      (this->m_bolt).offsetQuat.v.m128_f32[1] = auVar3._4_4_ * local_28.v[1];
+      (this->m_bolt).offsetQuat.v.m128_f32[2] = auVar3._8_4_ * local_28.v[2];
+      (this->m_bolt).offsetQuat.v.m128_f32[3] = auVar3._12_4_ * local_28.v[3];
+      Particle_AssertFloat4IsNormalized(normal);
+      _Var1 = (__m128)vinsertps_avx(*(undefined1 (*) [16])boltOffset,ZEXT416(0x3f800000),0x30);
+      (this->m_bolt).offsetPos.v = _Var1;
       this->m_flags = this->m_flags | PARTICLE_SYSTEM_FLAG_HAS_BOLT_OFFSET;
     }
   }
@@ -4101,7 +4115,8 @@ void __thiscall ParticleSystem::SetBoltOffset(ParticleSystem *this,orientation_t
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 uint __thiscall
-ParticleSystem::GetBoltTemporalBits(ParticleSystem *this,LocalClientNum_t param_1,int param_2)
+ParticleSystem::GetBoltTemporalBits
+          (ParticleSystem *this,LocalClientNum_t localClientNum,int dobjHandle)
 
 {
   CgEntitySystem *pCVar1;
@@ -4109,7 +4124,7 @@ ParticleSystem::GetBoltTemporalBits(ParticleSystem *this,LocalClientNum_t param_
   bool bVar3;
   uint uVar4;
   
-  if (0x7fd < (uint)param_2) {
+  if (0x7fd < (uint)dobjHandle) {
     return 0;
   }
   if (CgEntitySystem::ms_allocatedType == NONE) {
@@ -4119,21 +4134,21 @@ ParticleSystem::GetBoltTemporalBits(ParticleSystem *this,LocalClientNum_t param_
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated entity system for localClientNum %d\n");
   }
-  pCVar1 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-  if (0x7ff < (uint)param_2) {
+  pCVar1 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+  if (0x7ff < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
@@ -4142,17 +4157,17 @@ ParticleSystem::GetBoltTemporalBits(ParticleSystem *this,LocalClientNum_t param_
   bVar2 = Com_GameMode_SupportsFeature(FX_MULTIPLAYER);
   if (bVar2) {
     bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&pCVar1->m_entities[param_2].nextState.lerp,ACTIVE,2);
-    if (0xffff < param_2 + 0x8000U) {
+            ::TestFlagInternal(&pCVar1->m_entities[dobjHandle].nextState.lerp,ACTIVE,2);
+    if (0xffff < dobjHandle + 0x8000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    bVar3 = CG_IsEntityHighLoD(param_1,(short)param_2);
+    bVar3 = CG_IsEntityHighLoD(localClientNum,(short)dobjHandle);
     uVar4 = (uint)bVar3 | -(uint)bVar2 & 2;
   }
   else {
-    uVar4 = pCVar1->m_entities[param_2].nextUseCount & 3;
+    uVar4 = pCVar1->m_entities[dobjHandle].nextUseCount & 3;
   }
   return uVar4;
 }
@@ -4179,7 +4194,7 @@ ParticleSystem::GetBoltTemporalBits(ParticleSystem *this,LocalClientNum_t param_
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetBoltBoneVisible(ParticleSystem *this,bool param_1)
+void __thiscall ParticleSystem::SetBoltBoneVisible(ParticleSystem *this,bool boneVisible)
 
 {
   if ((this->m_flags & PARTICLE_SYSTEM_FLAG_BOLTED) == PARTICLE_SYSTEM_FLAG_NONE) {
@@ -4189,7 +4204,7 @@ void __thiscall ParticleSystem::SetBoltBoneVisible(ParticleSystem *this,bool par
                        0x613,ASSERT_TYPE_ASSERT,"( ( HasFlag( PARTICLE_SYSTEM_FLAG_BOLTED ) ) )",
                        "( GetVFXName() ) = %s");
   }
-  (this->m_bolt).boneVisible = param_1;
+  (this->m_bolt).boneVisible = boneVisible;
   return;
 }
 
@@ -4299,61 +4314,61 @@ uint __thiscall ParticleSystem::CalcBoltKey(ParticleSystem *this)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::UpdateBolting(ParticleSystem *this,float param_1)
+void __thiscall ParticleSystem::UpdateBolting(ParticleSystem *this,float dt)
 
 {
   undefined8 *puVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  ParticleSystemDef *pPVar5;
-  ParticleManager *pPVar6;
+  ParticleSystemDef *pPVar4;
+  ParticleManager *pPVar5;
   CgPredictedEntitySystem *this_00;
-  cpose_t *pcVar7;
-  __m128 *p_Var8;
-  vector3 *pvVar9;
-  longlong lVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  uint uVar13;
-  undefined8 *puVar15;
-  uint uVar16;
-  uint uVar17;
-  vector4 *pvVar18;
-  byte bVar19;
-  undefined8 uVar20;
-  ulong64 uVar21;
-  ulong64 uVar22;
-  undefined1 auVar23 [16];
-  undefined8 uVar26;
-  undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
-  ulong64 uVar27;
-  ulong64 uVar28;
-  undefined4 uVar29;
-  float fVar30;
+  cpose_t *pose;
+  __m128 *p_Var6;
+  vector3 *pvVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  uint uVar11;
+  undefined8 *puVar13;
+  uint uVar14;
+  uint boneIndex;
+  vector4 *pvVar15;
+  byte bVar16;
+  undefined8 uVar17;
+  ulong64 uVar18;
+  ulong64 uVar19;
+  undefined1 auVar20 [16];
+  undefined8 uVar23;
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
+  ulong64 uVar24;
+  ulong64 uVar25;
+  undefined4 uVar26;
+  float fVar27;
   undefined4 in_XMM1_Db;
-  float fVar32;
+  float fVar29;
   undefined4 in_XMM1_Dc;
-  float fVar33;
+  float fVar30;
   undefined4 in_XMM1_Dd;
-  float fVar34;
-  undefined1 auVar31 [16];
+  float fVar31;
+  undefined1 auVar28 [16];
   ulong64 in_XMM2_Qa;
-  __m128 _Var35;
+  __m128 _Var32;
   ulong64 in_XMM2_Qb;
-  undefined1 auVar36 [64];
+  undefined1 auVar33 [64];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [16];
+  undefined1 auVar36 [16];
   undefined1 auVar37 [16];
   undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
+  undefined1 auVar39 [64];
   undefined1 auVar40 [16];
   undefined1 auVar41 [16];
   undefined1 auVar42 [64];
-  undefined1 auVar43 [16];
-  undefined1 auVar44 [16];
-  undefined1 auVar45 [64];
-  undefined1 auVar46 [64];
-  undefined1 auVar47 [64];
+  undefined1 auVar43 [64];
+  undefined1 auVar44 [64];
   undefined1 auStackY_218 [32];
   bool local_1c8 [16];
   __m128 local_1b8;
@@ -4375,7 +4390,7 @@ void __thiscall ParticleSystem::UpdateBolting(ParticleSystem *this,float param_1
   __m128 _Stack_f8;
   __m128 local_e8;
   ulonglong local_d8;
-  __m128 *p_Var14;
+  __m128 *p_Var12;
   
   local_168 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_218;
@@ -4384,51 +4399,51 @@ void __thiscall ParticleSystem::UpdateBolting(ParticleSystem *this,float param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x631,ASSERT_TYPE_ASSERT,"(HasFlag( PARTICLE_SYSTEM_FLAG_BOLTED ))","%s");
   }
-  uVar29 = param_1;
+  uVar26 = dt;
   SetBoltBoneVisible(this,true);
   if ((this->m_flags >> 0xd & 1) == 0) {
     if ((this->m_flags >> 0x1d & 1) == 0) {
-      uVar16 = (this->m_bolt)._padding_ & 0xfff;
-      pvVar18 = (vector4 *)(ulonglong)uVar16;
-      if (uVar16 == 0xfff) {
+      uVar14 = (this->m_bolt)._padding_ & 0xfff;
+      pvVar15 = (vector4 *)(ulonglong)uVar14;
+      if (uVar14 == 0xfff) {
         return;
       }
-      uVar12 = GetBoltTemporalBits(this,this->m_localClientNum,uVar16);
-      uVar16 = (this->m_bolt)._padding_;
-      bVar19 = 0;
-      LVar2 = this->m_localClientNum;
-      pvVar9 = (vector3 *)(ulonglong)LVar2;
+      uVar10 = GetBoltTemporalBits(this,this->m_localClientNum,uVar14);
+      uVar14 = (this->m_bolt)._padding_;
+      bVar16 = 0;
+      localClientNum = this->m_localClientNum;
+      pvVar7 = (vector3 *)(ulonglong)localClientNum;
       if (((byte)(char)this->m_flags >> 1 & 1) == 0) {
-        pPVar6 = ParticleManager::GetParticleManager(LVar2);
-        uVar13 = CalcBoltKey(this);
-        uVar11 = (ulonglong)uVar13 + ((ulonglong)uVar13 / 0x1003) * -0x1003;
-        if (0x1002 < uVar11) {
+        pPVar5 = ParticleManager::GetParticleManager(localClientNum);
+        uVar11 = CalcBoltKey(this);
+        uVar9 = (ulonglong)uVar11 + ((ulonglong)uVar11 / 0x1003) * -0x1003;
+        if (0x1002 < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                              ,0x50,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        puVar1 = (undefined8 *)((longlong)pPVar6 + uVar11 * 8 + 0x40010);
-        for (puVar15 = (undefined8 *)*puVar1; puVar15 != puVar1; puVar15 = (undefined8 *)*puVar15) {
-          if (puVar15 == (undefined8 *)0x0) {
+        puVar1 = (undefined8 *)((longlong)pPVar5 + uVar9 * 8 + 0x40010);
+        for (puVar13 = (undefined8 *)*puVar1; puVar13 != puVar1; puVar13 = (undefined8 *)*puVar13) {
+          if (puVar13 == (undefined8 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\slist\\intrusive_slist.h"
                                ,0x4e,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*(uint *)(puVar15 + 1) == uVar13) goto LAB_142814df7;
+          if (*(uint *)(puVar13 + 1) == uVar11) goto LAB_142814df7;
         }
-        puVar15 = (undefined8 *)0x0;
+        puVar13 = (undefined8 *)0x0;
 LAB_142814df7:
-        if ((puVar15 == (undefined8 *)0x0) ||
-           ((undefined4 *)((longlong)puVar15 + 0xc) == (undefined4 *)0x0)) {
-          uVar13 = (this->m_bolt)._padding_;
-          uVar17 = uVar13 >> 0xe & 0xffff;
-          pvVar18 = (vector4 *)(ulonglong)uVar17;
-          uVar13 = uVar13 & 0xfff;
-          p_Var14 = (__m128 *)(ulonglong)uVar13;
-          bVar4 = FX_GetBoneOrientation
-                            (this->m_localClientNum,uVar13,uVar17,(orientation_t *)local_128);
-          bVar3 = false;
-          if (bVar4) {
+        if ((puVar13 == (undefined8 *)0x0) ||
+           ((undefined4 *)((longlong)puVar13 + 0xc) == (undefined4 *)0x0)) {
+          uVar11 = (this->m_bolt)._padding_;
+          boneIndex = uVar11 >> 0xe & 0xffff;
+          pvVar15 = (vector4 *)(ulonglong)boneIndex;
+          uVar11 = uVar11 & 0xfff;
+          p_Var12 = (__m128 *)(ulonglong)uVar11;
+          bVar3 = FX_GetBoneOrientation
+                            (this->m_localClientNum,uVar11,boneIndex,(orientation_t *)local_128);
+          bVar2 = false;
+          if (bVar3) {
             GetDef(this);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp"
@@ -4437,288 +4452,288 @@ LAB_142814df7:
           }
         }
         else {
-          p_Var14 = &local_1a8;
-          Float4x4LoadMat33Unaligned((tmat33_t<vec3_t> *)(puVar15 + 3),(vector4 *)p_Var14);
-          _Var35 = local_158;
-          uVar29 = *(undefined4 *)(puVar15 + 2);
+          p_Var12 = &local_1a8;
+          Float4x4LoadMat33Unaligned((tmat33_t<vec3_t> *)(puVar13 + 3),(vector4 *)p_Var12);
+          _Var32 = local_158;
+          uVar26 = *(undefined4 *)(puVar13 + 2);
           in_XMM1_Db = 0;
           in_XMM1_Dc = 0;
           in_XMM1_Dd = 0;
           local_158.m128_f32[3] = 0.0;
-          auVar39._4_8_ = _Var35._4_8_;
-          auVar39._0_4_ = *(undefined4 *)((longlong)puVar15 + 0xc);
-          auVar39._12_4_ = 0;
-          auVar24 = vinsertps_avx(auVar39,ZEXT416((uint)uVar29),0x10);
-          _auStack_178 = (__m128)vinsertps_avx(auVar24,ZEXT416(*(uint *)((longlong)puVar15 + 0x14)),
+          auVar36._4_8_ = _Var32._4_8_;
+          auVar36._0_4_ = *(undefined4 *)((longlong)puVar13 + 0xc);
+          auVar36._12_4_ = 0;
+          auVar21 = vinsertps_avx(auVar36,ZEXT416((uint)uVar26),0x10);
+          _auStack_178 = (__m128)vinsertps_avx(auVar21,ZEXT416(*(uint *)((longlong)puVar13 + 0x14)),
                                                0x20);
-          bVar3 = true;
+          bVar2 = true;
         }
       }
       else {
-        uVar13 = uVar16 & 0xfff;
-        p_Var14 = (__m128 *)(ulonglong)uVar13;
-        pvVar18 = (vector4 *)0x1;
-        pcVar7 = CG_GetPoseExtended(LVar2,uVar13,1);
-        if (pcVar7 == (cpose_t *)0x0) {
-          bVar3 = false;
-          pPVar5 = GetDef(this);
-          bVar19 = ~(byte)(pPVar5->flags >> 0x14) & 1;
+        uVar11 = uVar14 & 0xfff;
+        p_Var12 = (__m128 *)(ulonglong)uVar11;
+        pvVar15 = (vector4 *)0x1;
+        pose = CG_GetPoseExtended(localClientNum,uVar11,1);
+        if (pose == (cpose_t *)0x0) {
+          bVar2 = false;
+          pPVar4 = GetDef(this);
+          bVar16 = ~(byte)(pPVar4->flags >> 0x14) & 1;
         }
         else {
-          auVar37._4_8_ = local_158._4_8_;
-          auVar37._0_4_ = (pcVar7->angles).v[0];
-          auVar37._12_4_ = 0;
-          auVar24 = vinsertps_avx(auVar37,ZEXT416((uint)(pcVar7->angles).v[1]),0x10);
-          local_158 = (__m128)vinsertps_avx(auVar24,ZEXT416((uint)(pcVar7->angles).v[2]),0x20);
-          auVar47 = ZEXT1664(CONCAT412(local_158.m128_f32[3] * g_degreeToRadian.v._12_4_,
+          auVar34._4_8_ = local_158._4_8_;
+          auVar34._0_4_ = (pose->angles).v[0];
+          auVar34._12_4_ = 0;
+          auVar21 = vinsertps_avx(auVar34,ZEXT416((uint)(pose->angles).v[1]),0x10);
+          local_158 = (__m128)vinsertps_avx(auVar21,ZEXT416((uint)(pose->angles).v[2]),0x20);
+          auVar44 = ZEXT1664(CONCAT412(local_158.m128_f32[3] * g_degreeToRadian.v._12_4_,
                                        CONCAT48(local_158.m128_f32[2] * g_degreeToRadian.v._8_4_,
                                                 CONCAT44(local_158.m128_f32[1] *
                                                          g_degreeToRadian.v._4_4_,
                                                          local_158.m128_f32[0] *
                                                          g_degreeToRadian.v._0_4_))));
-          Float4RadianToQuat(&pvVar9->x,(float4 *)p_Var14);
-          Float4UnitQuatToAxis(pvVar9,(float4 *)p_Var14);
+          Float4RadianToQuat(&pvVar7->x,(float4 *)p_Var12);
+          Float4UnitQuatToAxis(pvVar7,(float4 *)p_Var12);
           _Stack_118.m128_f32[1] = (float)in_XMM1_Db;
-          _Stack_118.m128_f32[0] = (float)uVar29;
+          _Stack_118.m128_f32[0] = (float)uVar26;
           _Stack_118.m128_f32[2] = (float)in_XMM1_Dc;
           _Stack_118.m128_f32[3] = (float)in_XMM1_Dd;
-          local_128._0_8_ = auVar47._0_8_;
-          local_128._8_8_ = auVar47._8_8_;
+          local_128._0_8_ = auVar44._0_8_;
+          local_128._8_8_ = auVar44._8_8_;
           local_1a8.m128_u64[0] = local_128._0_8_;
           local_1a8.m128_u64[1] = local_128._8_8_;
           _fStack_198 = _Stack_118.m128_u64[0];
           _uStack_190 = _Stack_118.m128_u64[1];
-          p_Var14 = &local_148;
+          p_Var12 = &local_148;
           local_188.m128_u64[0] = in_XMM2_Qa;
           local_188.m128_u64[1] = in_XMM2_Qb;
-          local_128 = (undefined1  [16])auVar47._0_16_;
-          CG_GetPoseOrigin(pcVar7,(vec3_t *)p_Var14);
-          uVar29 = local_148.m128_f32[1];
-          _Var35 = local_158;
+          local_128 = (undefined1  [16])auVar44._0_16_;
+          CG_GetPoseOrigin(pose,(vec3_t *)p_Var12);
+          uVar26 = local_148.m128_f32[1];
+          _Var32 = local_158;
           in_XMM1_Db = 0;
           in_XMM1_Dc = 0;
           in_XMM1_Dd = 0;
           local_158.m128_f32[3] = 0.0;
-          auVar38._4_8_ = _Var35._4_8_;
-          auVar38._0_4_ = local_148.m128_i32[0];
-          auVar38._12_4_ = 0;
-          auVar24 = vinsertps_avx(auVar38,ZEXT416(local_148.m128_u32[1]),0x10);
-          _auStack_178 = (__m128)vinsertps_avx(auVar24,ZEXT416(local_148.m128_u32[2]),0x20);
-          bVar3 = true;
-          p_Var8 = &local_148;
-          for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-            p_Var8->m128_i8[0] = '\0';
-            p_Var8 = (__m128 *)(p_Var8->m128_i8 + 1);
+          auVar35._4_8_ = _Var32._4_8_;
+          auVar35._0_4_ = local_148.m128_i32[0];
+          auVar35._12_4_ = 0;
+          auVar21 = vinsertps_avx(auVar35,ZEXT416(local_148.m128_u32[1]),0x10);
+          _auStack_178 = (__m128)vinsertps_avx(auVar21,ZEXT416(local_148.m128_u32[2]),0x20);
+          bVar2 = true;
+          p_Var6 = &local_148;
+          for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+            p_Var6->m128_i8[0] = '\0';
+            p_Var6 = (__m128 *)(p_Var6->m128_i8 + 1);
           }
         }
       }
-      if ((uVar12 == (uVar16 >> 0xc & 3)) && (bVar3)) {
+      if ((uVar10 == (uVar14 >> 0xc & 3)) && (bVar2)) {
         Particle_AssertFloat4IsNormalized((float4 *)&local_1a8);
         Particle_AssertFloat4IsNormalized((float4 *)&fStack_198);
         Particle_AssertFloat4IsNormalized((float4 *)&local_188);
-        uVar11 = this->m_flags >> 0x15;
+        uVar9 = this->m_flags >> 0x15;
         if (((byte)this->m_flags & 6) == 2) {
-          auVar47 = ZEXT464(0x3f800000);
-          local_128 = auVar47._0_16_;
+          auVar44 = ZEXT464(0x3f800000);
+          local_128 = auVar44._0_16_;
           _Stack_118 = (__m128)vshufps_avx(local_128,local_128,0x51);
           local_108.v = (__m128)vshufps_avx(local_128,local_128,0x45);
-          if ((uVar11 & 1) == 0) {
+          if ((uVar9 & 1) == 0) {
             SetSystemTransform(this,&g_unit,(vector3 *)local_128);
             goto LAB_14281515d;
           }
-          _Var35 = (this->m_bolt).offsetPos.v;
-          auVar24 = vshufps_avx((undefined1  [16])_Var35,(undefined1  [16])_Var35,0xaa);
-          auVar41 = vshufps_avx((undefined1  [16])_Var35,(undefined1  [16])_Var35,0x55);
-          auVar44 = vshufps_avx((undefined1  [16])_Var35,(undefined1  [16])_Var35,0);
+          _Var32 = (this->m_bolt).offsetPos.v;
+          auVar21 = vshufps_avx((undefined1  [16])_Var32,(undefined1  [16])_Var32,0xaa);
+          auVar38 = vshufps_avx((undefined1  [16])_Var32,(undefined1  [16])_Var32,0x55);
+          auVar41 = vshufps_avx((undefined1  [16])_Var32,(undefined1  [16])_Var32,0);
           local_1b8._0_4_ =
-               auVar44._0_4_ * local_1a8.m128_f32[0] +
-               auVar41._0_4_ * fStack_198 +
-               auVar24._0_4_ * local_188.m128_f32[0] + (float)auStack_178._0_4_;
+               auVar41._0_4_ * local_1a8.m128_f32[0] +
+               auVar38._0_4_ * fStack_198 +
+               auVar21._0_4_ * local_188.m128_f32[0] + (float)auStack_178._0_4_;
           local_1b8._4_4_ =
-               auVar44._4_4_ * local_1a8.m128_f32[1] +
-               auVar41._4_4_ * (float)uStack_194 +
-               auVar24._4_4_ * local_188.m128_f32[1] + (float)auStack_178._4_4_;
+               auVar41._4_4_ * local_1a8.m128_f32[1] +
+               auVar38._4_4_ * (float)uStack_194 +
+               auVar21._4_4_ * local_188.m128_f32[1] + (float)auStack_178._4_4_;
           local_1b8._8_4_ =
-               auVar44._8_4_ * local_1a8.m128_f32[2] +
-               auVar41._8_4_ * (float)uStack_190 +
-               auVar24._8_4_ * local_188.m128_f32[2] + (float)uStack_170;
+               auVar41._8_4_ * local_1a8.m128_f32[2] +
+               auVar38._8_4_ * (float)uStack_190 +
+               auVar21._8_4_ * local_188.m128_f32[2] + (float)uStack_170;
           local_1b8._12_4_ =
-               auVar44._12_4_ * local_1a8.m128_f32[3] +
-               auVar41._12_4_ * (float)uStack_18c +
-               auVar24._12_4_ * local_188.m128_f32[3] + uStack_170._4_4_;
-          auVar36 = ZEXT1664((undefined1  [16])local_1b8);
+               auVar41._12_4_ * local_1a8.m128_f32[3] +
+               auVar38._12_4_ * (float)uStack_18c +
+               auVar21._12_4_ * local_188.m128_f32[3] + uStack_170._4_4_;
+          auVar33 = ZEXT1664((undefined1  [16])local_1b8);
           SetSystemTransform(this,(float4 *)&local_1b8,(vector3 *)local_128);
-          auVar24 = vsubps_avx((undefined1  [16])auVar36._0_16_,
+          auVar21 = vsubps_avx((undefined1  [16])auVar33._0_16_,
                                (undefined1  [16])(this->m_bolt).prevPos.v);
-          if (param_1 <= 1.1920929e-07) {
-            auVar25._0_12_ = ZEXT812(0);
-            auVar25._12_4_ = 0;
+          if (dt <= 1.1920929e-07) {
+            auVar22._0_12_ = ZEXT812(0);
+            auVar22._12_4_ = 0;
           }
           else {
-            auVar25._0_4_ = auVar47._0_4_ / param_1;
-            auVar25._4_12_ = auVar47._4_12_;
+            auVar22._0_4_ = auVar44._0_4_ / dt;
+            auVar22._4_12_ = auVar44._4_12_;
           }
-          auVar41 = vshufps_avx(auVar25,auVar25,0);
-          fVar30 = auVar41._0_4_ * auVar24._0_4_;
-          fVar32 = auVar41._4_4_ * auVar24._4_4_;
-          fVar33 = auVar41._8_4_ * auVar24._8_4_;
-          fVar34 = auVar41._12_4_ * auVar24._12_4_;
-          (this->m_bolt).prevPos.v = auVar36._0_16_;
+          auVar38 = vshufps_avx(auVar22,auVar22,0);
+          fVar27 = auVar38._0_4_ * auVar21._0_4_;
+          fVar29 = auVar38._4_4_ * auVar21._4_4_;
+          fVar30 = auVar38._8_4_ * auVar21._8_4_;
+          fVar31 = auVar38._12_4_ * auVar21._12_4_;
+          (this->m_bolt).prevPos.v = auVar33._0_16_;
         }
         else {
-          if ((uVar11 & 1) == 0) {
+          if ((uVar9 & 1) == 0) {
             Particle_RotMatrixAutoRenormalize((vector3 *)&local_1a8);
             SetSystemTransform(this,(vector4 *)&local_1a8);
-            _Var35 = _auStack_178;
+            _Var32 = _auStack_178;
           }
           else {
-            pvVar9 = (vector3 *)&(this->m_bolt).offsetQuat;
-            Particle_AssertFloat4IsNormalized((float4 *)pvVar9);
-            uVar21 = (this->m_bolt).offsetQuat.v.m128_u64[0];
-            uVar27 = (this->m_bolt).offsetQuat.v.m128_u64[1];
-            Float4UnitQuatToAxis(pvVar9,(float4 *)p_Var14);
+            pvVar7 = (vector3 *)&(this->m_bolt).offsetQuat;
+            Particle_AssertFloat4IsNormalized((float4 *)pvVar7);
+            uVar18 = (this->m_bolt).offsetQuat.v.m128_u64[0];
+            uVar24 = (this->m_bolt).offsetQuat.v.m128_u64[1];
+            Float4UnitQuatToAxis(pvVar7,(float4 *)p_Var12);
             _Stack_118.m128_f32[1] = (float)in_XMM1_Db;
-            _Stack_118.m128_f32[0] = (float)uVar29;
+            _Stack_118.m128_f32[0] = (float)uVar26;
             _Stack_118.m128_i32[2] = in_XMM1_Dc;
             _Stack_118.m128_i32[3] = in_XMM1_Dd;
-            uVar22 = (this->m_bolt).offsetPos.v.m128_u64[0];
-            uVar28 = (this->m_bolt).offsetPos.v.m128_u64[1];
-            _Stack_f8.m128_u64[0] = uVar22;
-            _Stack_f8.m128_u64[1] = uVar28;
-            local_128._0_8_ = uVar21;
-            local_128._8_8_ = uVar27;
+            uVar19 = (this->m_bolt).offsetPos.v.m128_u64[0];
+            uVar25 = (this->m_bolt).offsetPos.v.m128_u64[1];
+            _Stack_f8.m128_u64[0] = uVar19;
+            _Stack_f8.m128_u64[1] = uVar25;
+            local_128._0_8_ = uVar18;
+            local_128._8_8_ = uVar24;
             Particle_AssertFloat4IsNormalized((float4 *)local_128);
             Particle_AssertFloat4IsNormalized((float4 *)&_Stack_118);
             Particle_AssertFloat4IsNormalized(&local_108);
-            Float4x4Mul((vector4 *)local_128,(vector4 *)&local_1a8,pvVar18);
-            uStack_170 = uVar27;
-            auStack_178 = (undefined1  [8])uVar21;
+            Float4x4Mul((vector4 *)local_128,(vector4 *)&local_1a8,pvVar15);
+            uStack_170 = uVar24;
+            auStack_178 = (undefined1  [8])uVar18;
             uStack_194 = in_XMM1_Db;
-            fStack_198 = (float)uVar29;
+            fStack_198 = (float)uVar26;
             uStack_18c = in_XMM1_Dd;
             uStack_190 = in_XMM1_Dc;
-            local_128._8_8_ = uVar28;
-            local_128._0_8_ = uVar22;
+            local_128._8_8_ = uVar25;
+            local_128._0_8_ = uVar19;
             _Stack_118.m128_u64[1] = _uStack_190;
             _Stack_118.m128_u64[0] = _fStack_198;
             local_108.v.m128_u64[1] = in_XMM2_Qb;
             local_108.v.m128_u64[0] = in_XMM2_Qa;
-            local_1a8.m128_u64[0] = uVar22;
-            local_1a8.m128_u64[1] = uVar28;
-            _Stack_f8.m128_u64[0] = uVar21;
-            _Stack_f8.m128_u64[1] = uVar27;
+            local_1a8.m128_u64[0] = uVar19;
+            local_1a8.m128_u64[1] = uVar25;
+            _Stack_f8.m128_u64[0] = uVar18;
+            _Stack_f8.m128_u64[1] = uVar24;
             Particle_RotMatrixAutoRenormalize((vector3 *)local_128);
             SetSystemTransform(this,(vector4 *)local_128);
-            _Var35.m128_u64[1] = _Stack_f8.m128_u64[1];
-            _Var35.m128_u64[0] = _Stack_f8.m128_u64[0];
+            _Var32.m128_u64[1] = _Stack_f8.m128_u64[1];
+            _Var32.m128_u64[0] = _Stack_f8.m128_u64[0];
           }
-          auVar24 = vsubps_avx((undefined1  [16])_Var35,(undefined1  [16])(this->m_bolt).prevPos.v);
-          if (param_1 <= 1.1920929e-07) {
-            auVar31._0_12_ = ZEXT812(0);
-            auVar31._12_4_ = 0;
+          auVar21 = vsubps_avx((undefined1  [16])_Var32,(undefined1  [16])(this->m_bolt).prevPos.v);
+          if (dt <= 1.1920929e-07) {
+            auVar28._0_12_ = ZEXT812(0);
+            auVar28._12_4_ = 0;
           }
           else {
-            auVar31 = ZEXT416((uint)(1.0 / param_1));
+            auVar28 = ZEXT416((uint)(1.0 / dt));
           }
-          auVar41 = vshufps_avx(auVar31,auVar31,0);
-          (this->m_bolt).prevPos.v = _Var35;
-          fVar30 = auVar41._0_4_ * auVar24._0_4_;
-          fVar32 = auVar41._4_4_ * auVar24._4_4_;
-          fVar33 = auVar41._8_4_ * auVar24._8_4_;
-          fVar34 = auVar41._12_4_ * auVar24._12_4_;
+          auVar38 = vshufps_avx(auVar28,auVar28,0);
+          (this->m_bolt).prevPos.v = _Var32;
+          fVar27 = auVar38._0_4_ * auVar21._0_4_;
+          fVar29 = auVar38._4_4_ * auVar21._4_4_;
+          fVar30 = auVar38._8_4_ * auVar21._8_4_;
+          fVar31 = auVar38._12_4_ * auVar21._12_4_;
         }
-        (this->m_bolt).velocity.v.m128_f32[0] = fVar30;
-        (this->m_bolt).velocity.v.m128_f32[1] = fVar32;
-        (this->m_bolt).velocity.v.m128_f32[2] = fVar33;
-        (this->m_bolt).velocity.v.m128_f32[3] = fVar34;
+        (this->m_bolt).velocity.v.m128_f32[0] = fVar27;
+        (this->m_bolt).velocity.v.m128_f32[1] = fVar29;
+        (this->m_bolt).velocity.v.m128_f32[2] = fVar30;
+        (this->m_bolt).velocity.v.m128_f32[3] = fVar31;
 LAB_14281515d:
-        uVar16 = (this->m_bolt)._padding_;
-        bVar3 = FX_IsBoneVisible(this->m_localClientNum,uVar16 & 0xfff,uVar16 >> 0xe & 0xffff);
-        SetBoltBoneVisible(this,bVar3);
+        uVar14 = (this->m_bolt)._padding_;
+        bVar2 = FX_IsBoneVisible(this->m_localClientNum,uVar14 & 0xfff,uVar14 >> 0xe & 0xffff);
+        SetBoltBoneVisible(this,bVar2);
         UpdateChildTransforms(this);
         InitBoltedSpawnPos(this);
         return;
       }
-      pPVar6 = ParticleManager::GetParticleManager(this->m_localClientNum);
-      if ((bVar19 == 0) && (pPVar5 = GetDef(this), (pPVar5->flags >> 8 & 1) == 0)) {
-        ParticleManager::StopSystem(pPVar6,this);
+      pPVar5 = ParticleManager::GetParticleManager(this->m_localClientNum);
+      if ((bVar16 == 0) && (pPVar4 = GetDef(this), (pPVar4->flags >> 8 & 1) == 0)) {
+        ParticleManager::StopSystem(pPVar5,this);
         return;
       }
       goto LAB_1428151d0;
     }
     local_1c8[0] = true;
     GetDef(this);
-    uVar16 = (this->m_bolt)._padding_;
-    uVar12 = uVar16 & 0xfff;
+    uVar14 = (this->m_bolt)._padding_;
+    uVar10 = uVar14 & 0xfff;
     this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
     if (this_00 == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",
                          0x1ee,ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
     }
-    auVar47 = ZEXT1264(ZEXT812(0));
+    auVar44 = ZEXT1264(ZEXT812(0));
     local_148.m128_f32[0] = 0.0;
     local_148.m128_f32[1] = 0.0;
     local_148.m128_f32[2] = 0.0;
     local_138.m128_f32 = quat_identity.v;
-    bVar3 = CgPredictedEntitySystem::IsPredictedEntityInUse(this_00,uVar12 - 0x9c5);
-    if ((bVar3) &&
-       (bVar3 = CgPredictedEntitySystem::GetBoneTransform
-                          (this_00,uVar12 - 0x9c5,(uchar)(uVar16 >> 0xe),(vec3_t *)&local_148,
-                           (tmat33_t<vec3_t> *)local_128,local_1c8), bVar3)) {
-      p_Var14 = &local_138;
-      AxisToQuat((tmat33_t<vec3_t> *)local_128,(vec4_t *)p_Var14);
-      _Var35 = local_158;
-      auVar36 = ZEXT464(0x3f800000);
+    bVar2 = CgPredictedEntitySystem::IsPredictedEntityInUse(this_00,uVar10 - 0x9c5);
+    if ((bVar2) &&
+       (bVar2 = CgPredictedEntitySystem::GetBoneTransform
+                          (this_00,uVar10 - 0x9c5,(uchar)(uVar14 >> 0xe),(vec3_t *)&local_148,
+                           (tmat33_t<vec3_t> *)local_128,local_1c8), bVar2)) {
+      p_Var12 = &local_138;
+      AxisToQuat((tmat33_t<vec3_t> *)local_128,(vec4_t *)p_Var12);
+      _Var32 = local_158;
+      auVar33 = ZEXT464(0x3f800000);
       if (ABS((local_138.m128_f32[0] * local_138.m128_f32[0] +
                local_138.m128_f32[1] * local_138.m128_f32[1] +
                local_138.m128_f32[2] * local_138.m128_f32[2] +
               local_138.m128_f32[3] * local_138.m128_f32[3]) - 1.0) < 0.004) {
         local_158.m128_f32[3] = 0.0;
-        auVar41._4_8_ = _Var35._4_8_;
-        auVar41._0_4_ = local_148.m128_i32[0];
-        auVar41._12_4_ = 0;
-        auVar24 = vinsertps_avx(auVar41,ZEXT416(local_148.m128_u32[1]),0x10);
-        local_1b8 = (__m128)vinsertps_avx(auVar24,ZEXT416(local_148.m128_u32[2]),0x20);
-        auVar46 = ZEXT1664((undefined1  [16])local_1b8);
-        auVar24._0_4_ = local_138.m128_f32[0] * local_138.m128_f32[0];
-        auVar24._4_4_ = local_138.m128_f32[1] * local_138.m128_f32[1];
-        auVar24._8_4_ = local_138.m128_f32[2] * local_138.m128_f32[2];
-        auVar24._12_4_ = local_138.m128_f32[3] * local_138.m128_f32[3];
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vrsqrtps_avx(auVar24);
-        auVar42 = ZEXT1664(auVar24);
-        local_e8._0_4_ = auVar24._0_4_ * local_138.m128_f32[0];
-        local_e8._4_4_ = auVar24._4_4_ * local_138.m128_f32[1];
-        local_e8._8_4_ = auVar24._8_4_ * local_138.m128_f32[2];
-        local_e8._12_4_ = auVar24._12_4_ * local_138.m128_f32[3];
-        auVar45 = ZEXT1664((undefined1  [16])local_e8);
-        p_Var8 = &local_e8;
-        Particle_AssertFloat4IsNormalized((float4 *)p_Var8);
-        uVar20 = local_e8.m128_u64[0];
-        uVar26 = local_e8.m128_u64[1];
-        Float4UnitQuatToAxis((vector3 *)p_Var8,(float4 *)p_Var14);
-        _Stack_118 = auVar42._0_16_;
-        local_128._8_8_ = uVar26;
-        local_128._0_8_ = uVar20;
-        local_108.v = auVar45._0_16_;
+        auVar38._4_8_ = _Var32._4_8_;
+        auVar38._0_4_ = local_148.m128_i32[0];
+        auVar38._12_4_ = 0;
+        auVar21 = vinsertps_avx(auVar38,ZEXT416(local_148.m128_u32[1]),0x10);
+        local_1b8 = (__m128)vinsertps_avx(auVar21,ZEXT416(local_148.m128_u32[2]),0x20);
+        auVar43 = ZEXT1664((undefined1  [16])local_1b8);
+        auVar21._0_4_ = local_138.m128_f32[0] * local_138.m128_f32[0];
+        auVar21._4_4_ = local_138.m128_f32[1] * local_138.m128_f32[1];
+        auVar21._8_4_ = local_138.m128_f32[2] * local_138.m128_f32[2];
+        auVar21._12_4_ = local_138.m128_f32[3] * local_138.m128_f32[3];
+        auVar21 = vhaddps_avx(auVar21,auVar21);
+        auVar21 = vhaddps_avx(auVar21,auVar21);
+        auVar21 = vrsqrtps_avx(auVar21);
+        auVar39 = ZEXT1664(auVar21);
+        local_e8._0_4_ = auVar21._0_4_ * local_138.m128_f32[0];
+        local_e8._4_4_ = auVar21._4_4_ * local_138.m128_f32[1];
+        local_e8._8_4_ = auVar21._8_4_ * local_138.m128_f32[2];
+        local_e8._12_4_ = auVar21._12_4_ * local_138.m128_f32[3];
+        auVar42 = ZEXT1664((undefined1  [16])local_e8);
+        p_Var6 = &local_e8;
+        Particle_AssertFloat4IsNormalized((float4 *)p_Var6);
+        uVar17 = local_e8.m128_u64[0];
+        uVar23 = local_e8.m128_u64[1];
+        Float4UnitQuatToAxis((vector3 *)p_Var6,(float4 *)p_Var12);
+        _Stack_118 = auVar39._0_16_;
+        local_128._8_8_ = uVar23;
+        local_128._0_8_ = uVar17;
+        local_108.v = auVar42._0_16_;
         SetSystemTransform(this,(float4 *)&local_1b8,(vector3 *)local_128);
         UpdateChildTransforms(this);
         InitBoltedSpawnPos(this);
-        auVar44 = auVar47._0_16_;
-        auVar24 = vsubps_avx((undefined1  [16])auVar46._0_16_,
+        auVar41 = auVar44._0_16_;
+        auVar21 = vsubps_avx((undefined1  [16])auVar43._0_16_,
                              (undefined1  [16])(this->m_bolt).prevPos.v);
-        if (1.1920929e-07 < param_1) {
-          auVar44._0_4_ = auVar36._0_4_ / param_1;
-          auVar44._4_12_ = auVar36._4_12_;
+        if (1.1920929e-07 < dt) {
+          auVar41._0_4_ = auVar33._0_4_ / dt;
+          auVar41._4_12_ = auVar33._4_12_;
         }
-        auVar41 = vshufps_avx(auVar44,auVar44,0);
-        (this->m_bolt).velocity.v.m128_f32[0] = auVar41._0_4_ * auVar24._0_4_;
-        (this->m_bolt).velocity.v.m128_f32[1] = auVar41._4_4_ * auVar24._4_4_;
-        (this->m_bolt).velocity.v.m128_f32[2] = auVar41._8_4_ * auVar24._8_4_;
-        (this->m_bolt).velocity.v.m128_f32[3] = auVar41._12_4_ * auVar24._12_4_;
-        (this->m_bolt).prevPos.v = auVar46._0_16_;
+        auVar38 = vshufps_avx(auVar41,auVar41,0);
+        (this->m_bolt).velocity.v.m128_f32[0] = auVar38._0_4_ * auVar21._0_4_;
+        (this->m_bolt).velocity.v.m128_f32[1] = auVar38._4_4_ * auVar21._4_4_;
+        (this->m_bolt).velocity.v.m128_f32[2] = auVar38._8_4_ * auVar21._8_4_;
+        (this->m_bolt).velocity.v.m128_f32[3] = auVar38._12_4_ * auVar21._12_4_;
+        (this->m_bolt).prevPos.v = auVar43._0_16_;
         SetBoltBoneVisible(this,local_1c8[0]);
         return;
       }
@@ -4729,108 +4744,108 @@ LAB_14281515d:
     }
   }
   else {
-    pPVar5 = GetDef(this);
-    uVar16 = (this->m_bolt)._padding_;
-    uVar12 = uVar16 & 0xfff;
-    p_Var14 = (__m128 *)(ulonglong)uVar12;
-    bVar3 = Particle_GetDynEntTransform
-                      (this->m_localClientNum,uVar12,uVar16 >> 0xe & 0xffff,(vec3_t *)&local_148,
-                       (vec4_t *)&local_138,pPVar5->name);
-    if (bVar3) {
+    pPVar4 = GetDef(this);
+    uVar14 = (this->m_bolt)._padding_;
+    uVar10 = uVar14 & 0xfff;
+    p_Var12 = (__m128 *)(ulonglong)uVar10;
+    bVar2 = Particle_GetDynEntTransform
+                      (this->m_localClientNum,uVar10,uVar14 >> 0xe & 0xffff,(vec3_t *)&local_148,
+                       (vec4_t *)&local_138,pPVar4->name);
+    if (bVar2) {
       if (ABS((local_138.m128_f32[0] * local_138.m128_f32[0] +
                local_138.m128_f32[1] * local_138.m128_f32[1] +
                local_138.m128_f32[2] * local_138.m128_f32[2] +
               local_138.m128_f32[3] * local_138.m128_f32[3]) - 1.0) < 0.004) {
-        auVar24 = ZEXT816(0);
+        auVar21 = ZEXT816(0);
         if (((uint)(int)this->m_flags >> 0x15 & 1) == 0) {
-          auVar40._4_8_ = local_158._4_8_;
-          auVar40._0_4_ = local_148.m128_i32[0];
-          auVar40._12_4_ = 0;
-          auVar41 = vinsertps_avx(auVar40,ZEXT416(local_148.m128_u32[1]),0x10);
-          local_e8 = (__m128)vinsertps_avx(auVar41,ZEXT416(local_148.m128_u32[2]),0x20);
+          auVar37._4_8_ = local_158._4_8_;
+          auVar37._0_4_ = local_148.m128_i32[0];
+          auVar37._12_4_ = 0;
+          auVar38 = vinsertps_avx(auVar37,ZEXT416(local_148.m128_u32[1]),0x10);
+          local_e8 = (__m128)vinsertps_avx(auVar38,ZEXT416(local_148.m128_u32[2]),0x20);
         }
         else {
           local_e8 = (this->m_bolt).offsetPos.v;
-          auVar47 = ZEXT1664((undefined1  [16])(this->m_bolt).offsetQuat.v);
-          p_Var14 = &local_148;
+          auVar44 = ZEXT1664((undefined1  [16])(this->m_bolt).offsetQuat.v);
+          p_Var12 = &local_148;
           QuatTrans_TransformPoint
-                    ((vec4_t *)&local_138,(vec3_t *)p_Var14,(vec3_t *)&local_e8,(vec3_t *)&local_158
+                    ((vec4_t *)&local_138,(vec3_t *)p_Var12,(vec3_t *)&local_e8,(vec3_t *)&local_158
                     );
-          auVar41 = auVar47._0_16_;
-          auVar24 = vshufps_avx(auVar41,auVar41,0xff);
-          fVar33 = auVar24._0_4_;
-          fVar34 = auVar47._0_4_;
-          auVar24 = vshufps_avx(auVar41,auVar41,0xaa);
-          fVar32 = auVar24._0_4_;
-          auVar24 = vshufps_avx(auVar41,auVar41,0x55);
-          fVar30 = auVar24._0_4_;
-          local_1b8 = (__m128)ZEXT416((uint)((fVar33 * local_138.m128_f32[0] +
-                                              fVar34 * local_138.m128_f32[3] +
-                                             fVar32 * local_138.m128_f32[1]) -
-                                            fVar30 * local_138.m128_f32[2]));
-          auVar24 = ZEXT816(0) << 0x20;
-          local_e8.m128_f32 = (float  [4])vinsertps_avx(local_158.m128_f32,auVar24,0x30);
-          auVar41 = vinsertps_avx((undefined1  [16])local_1b8,
-                                  ZEXT416((uint)((fVar30 * local_138.m128_f32[3] -
-                                                 fVar32 * local_138.m128_f32[0]) +
-                                                 fVar33 * local_138.m128_f32[1] +
-                                                fVar34 * local_138.m128_f32[2])),0x10);
-          auVar41 = vinsertps_avx(auVar41,ZEXT416((uint)(((fVar30 * local_138.m128_f32[0] +
-                                                          fVar32 * local_138.m128_f32[3]) -
-                                                         fVar34 * local_138.m128_f32[1]) +
-                                                        fVar33 * local_138.m128_f32[2])),0x20);
-          local_138 = (__m128)vinsertps_avx(auVar41,ZEXT416((uint)(((fVar33 * local_138.m128_f32[3]
-                                                                    - fVar34 * local_138.m128_f32[0]
-                                                                    ) - fVar30 * local_138.m128_f32
+          auVar38 = auVar44._0_16_;
+          auVar21 = vshufps_avx(auVar38,auVar38,0xff);
+          fVar30 = auVar21._0_4_;
+          fVar31 = auVar44._0_4_;
+          auVar21 = vshufps_avx(auVar38,auVar38,0xaa);
+          fVar29 = auVar21._0_4_;
+          auVar21 = vshufps_avx(auVar38,auVar38,0x55);
+          fVar27 = auVar21._0_4_;
+          local_1b8 = (__m128)ZEXT416((uint)((fVar30 * local_138.m128_f32[0] +
+                                              fVar31 * local_138.m128_f32[3] +
+                                             fVar29 * local_138.m128_f32[1]) -
+                                            fVar27 * local_138.m128_f32[2]));
+          auVar21 = ZEXT816(0) << 0x20;
+          local_e8.m128_f32 = (float  [4])vinsertps_avx(local_158.m128_f32,auVar21,0x30);
+          auVar38 = vinsertps_avx((undefined1  [16])local_1b8,
+                                  ZEXT416((uint)((fVar27 * local_138.m128_f32[3] -
+                                                 fVar29 * local_138.m128_f32[0]) +
+                                                 fVar30 * local_138.m128_f32[1] +
+                                                fVar31 * local_138.m128_f32[2])),0x10);
+          auVar38 = vinsertps_avx(auVar38,ZEXT416((uint)(((fVar27 * local_138.m128_f32[0] +
+                                                          fVar29 * local_138.m128_f32[3]) -
+                                                         fVar31 * local_138.m128_f32[1]) +
+                                                        fVar30 * local_138.m128_f32[2])),0x20);
+          local_138 = (__m128)vinsertps_avx(auVar38,ZEXT416((uint)(((fVar30 * local_138.m128_f32[3]
+                                                                    - fVar31 * local_138.m128_f32[0]
+                                                                    ) - fVar27 * local_138.m128_f32
                                                                                  [1]) -
-                                                                  fVar32 * local_138.m128_f32[2])),
+                                                                  fVar29 * local_138.m128_f32[2])),
                                             0x30);
         }
-        auVar46 = ZEXT464(0x3f800000);
-        auVar45 = ZEXT1664(auVar24);
-        auVar42 = ZEXT1664((undefined1  [16])local_e8);
-        fVar30 = local_138.m128_f32[0];
-        auVar23._0_4_ = fVar30 * fVar30;
-        fVar32 = local_138.m128_f32[1];
-        auVar23._4_4_ = fVar32 * fVar32;
-        fVar33 = local_138.m128_f32[2];
-        auVar23._8_4_ = fVar33 * fVar33;
-        fVar34 = local_138.m128_f32[3];
-        auVar23._12_4_ = fVar34 * fVar34;
-        auVar24 = vhaddps_avx(auVar23,auVar23);
-        auVar24 = vhaddps_avx(auVar24,auVar24);
-        auVar24 = vrsqrtps_avx(auVar24);
-        auVar47 = ZEXT1664(auVar24);
-        local_158._0_4_ = auVar24._0_4_ * fVar30;
-        local_158._4_4_ = auVar24._4_4_ * fVar32;
-        local_158._8_4_ = auVar24._8_4_ * fVar33;
-        local_158.m128_f32[3] = auVar24._12_4_ * fVar34;
-        auVar36 = ZEXT1664((undefined1  [16])local_158);
-        p_Var8 = &local_158;
-        Particle_AssertFloat4IsNormalized((float4 *)p_Var8);
-        uVar20 = local_158.m128_u64[0];
-        uVar26 = local_158.m128_u64[1];
-        Float4UnitQuatToAxis((vector3 *)p_Var8,(float4 *)p_Var14);
-        _Stack_118 = auVar47._0_16_;
-        local_128._8_8_ = uVar26;
-        local_128._0_8_ = uVar20;
-        local_108.v = auVar36._0_16_;
+        auVar43 = ZEXT464(0x3f800000);
+        auVar42 = ZEXT1664(auVar21);
+        auVar39 = ZEXT1664((undefined1  [16])local_e8);
+        fVar27 = local_138.m128_f32[0];
+        auVar20._0_4_ = fVar27 * fVar27;
+        fVar29 = local_138.m128_f32[1];
+        auVar20._4_4_ = fVar29 * fVar29;
+        fVar30 = local_138.m128_f32[2];
+        auVar20._8_4_ = fVar30 * fVar30;
+        fVar31 = local_138.m128_f32[3];
+        auVar20._12_4_ = fVar31 * fVar31;
+        auVar21 = vhaddps_avx(auVar20,auVar20);
+        auVar21 = vhaddps_avx(auVar21,auVar21);
+        auVar21 = vrsqrtps_avx(auVar21);
+        auVar44 = ZEXT1664(auVar21);
+        local_158._0_4_ = auVar21._0_4_ * fVar27;
+        local_158._4_4_ = auVar21._4_4_ * fVar29;
+        local_158._8_4_ = auVar21._8_4_ * fVar30;
+        local_158.m128_f32[3] = auVar21._12_4_ * fVar31;
+        auVar33 = ZEXT1664((undefined1  [16])local_158);
+        p_Var6 = &local_158;
+        Particle_AssertFloat4IsNormalized((float4 *)p_Var6);
+        uVar17 = local_158.m128_u64[0];
+        uVar23 = local_158.m128_u64[1];
+        Float4UnitQuatToAxis((vector3 *)p_Var6,(float4 *)p_Var12);
+        _Stack_118 = auVar44._0_16_;
+        local_128._8_8_ = uVar23;
+        local_128._0_8_ = uVar17;
+        local_108.v = auVar33._0_16_;
         SetSystemTransform(this,(float4 *)&local_e8,(vector3 *)local_128);
         UpdateChildTransforms(this);
         InitBoltedSpawnPos(this);
-        auVar43 = auVar45._0_16_;
-        auVar24 = vsubps_avx((undefined1  [16])auVar42._0_16_,
+        auVar40 = auVar42._0_16_;
+        auVar21 = vsubps_avx((undefined1  [16])auVar39._0_16_,
                              (undefined1  [16])(this->m_bolt).prevPos.v);
-        if (1.1920929e-07 < param_1) {
-          auVar43._0_4_ = auVar46._0_4_ / param_1;
-          auVar43._4_12_ = auVar46._4_12_;
+        if (1.1920929e-07 < dt) {
+          auVar40._0_4_ = auVar43._0_4_ / dt;
+          auVar40._4_12_ = auVar43._4_12_;
         }
-        auVar41 = vshufps_avx(auVar43,auVar43,0);
-        (this->m_bolt).velocity.v.m128_f32[0] = auVar41._0_4_ * auVar24._0_4_;
-        (this->m_bolt).velocity.v.m128_f32[1] = auVar41._4_4_ * auVar24._4_4_;
-        (this->m_bolt).velocity.v.m128_f32[2] = auVar41._8_4_ * auVar24._8_4_;
-        (this->m_bolt).velocity.v.m128_f32[3] = auVar41._12_4_ * auVar24._12_4_;
-        (this->m_bolt).prevPos.v = auVar42._0_16_;
+        auVar38 = vshufps_avx(auVar40,auVar40,0);
+        (this->m_bolt).velocity.v.m128_f32[0] = auVar38._0_4_ * auVar21._0_4_;
+        (this->m_bolt).velocity.v.m128_f32[1] = auVar38._4_4_ * auVar21._4_4_;
+        (this->m_bolt).velocity.v.m128_f32[2] = auVar38._8_4_ * auVar21._8_4_;
+        (this->m_bolt).velocity.v.m128_f32[3] = auVar38._12_4_ * auVar21._12_4_;
+        (this->m_bolt).prevPos.v = auVar39._0_16_;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -4839,9 +4854,9 @@ LAB_14281515d:
                          "%s\n\t%g %g %g %g");
     }
   }
-  pPVar6 = ParticleManager::GetParticleManager(this->m_localClientNum);
+  pPVar5 = ParticleManager::GetParticleManager(this->m_localClientNum);
 LAB_1428151d0:
-  ParticleManager::KillSystem(pPVar6,this);
+  ParticleManager::KillSystem(pPVar5,this);
                     /* WARNING: Read-only address (ram,0x00014416abf0) is written */
   return;
 }
@@ -4931,7 +4946,8 @@ void __thiscall ParticleSystem::ClearBolting(ParticleSystem *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall ParticleSystem::PreRoll(ParticleSystem *this,int param_1,FxCamera *param_2)
+bool __thiscall
+ParticleSystem::PreRoll(ParticleSystem *this,int simulationTimeMsec,FxCamera *pCamera)
 
 {
   ParticleSystemHandle PVar1;
@@ -4944,12 +4960,12 @@ bool __thiscall ParticleSystem::PreRoll(ParticleSystem *this,int param_1,FxCamer
   ParticleSystem *this_00;
   int iVar8;
   
-  if (param_2 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x76f,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
   }
-  if (-1 < param_1) {
+  if (-1 < simulationTimeMsec) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x770,ASSERT_TYPE_ASSERT,"(simulationTimeMsec < 0)","%s");
@@ -4959,17 +4975,17 @@ bool __thiscall ParticleSystem::PreRoll(ParticleSystem *this,int param_1,FxCamer
     PVar2 = this->m_flags;
     this->m_flags = PVar2 | PARTICLE_SYSTEM_FLAG_IN_PRE_ROLL;
     pdVar3 = particle_parent_updates_child;
-    iVar8 = param_1;
+    iVar8 = simulationTimeMsec;
     if ((PVar2 & PARTICLE_SYSTEM_FLAG_UPDATED_BY_PARENT) == PARTICLE_SYSTEM_FLAG_NONE) {
       do {
         if (-1 < iVar8) break;
-        Update(this,iVar8,param_2,100);
+        Update(this,iVar8,pCamera,100);
         iVar8 = iVar8 + 100;
         bVar4 = CanUpdate(this);
       } while (bVar4);
       iVar5 = CG_GetLocalClientTime(this->m_localClientNum);
       this->m_lastUpdateTime = iVar5;
-      iVar8 = (iVar5 - iVar8) + param_1;
+      iVar8 = (iVar5 - iVar8) + simulationTimeMsec;
       if (iVar8 < 0) {
         iVar8 = 0;
       }
@@ -5056,7 +5072,7 @@ bool __thiscall ParticleSystem::PreRoll(ParticleSystem *this,int param_1,FxCamer
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetEmissionCurveValue(ParticleSystem *this,float param_1)
+void __thiscall ParticleSystem::SetEmissionCurveValue(ParticleSystem *this,float value)
 
 {
   ParticleEmitter *this_00;
@@ -5069,7 +5085,7 @@ void __thiscall ParticleSystem::SetEmissionCurveValue(ParticleSystem *this,float
     do {
       this_00 = (ParticleEmitter *)(this->m_pEmitters->m_particleDrawData[0].pad + lVar2 + -0x15);
       if ((~(byte)(this_00->m_flags >> 6) & 1) != 0) {
-        ParticleEmitter::SetEmissionCurveValue(this_00,param_1);
+        ParticleEmitter::SetEmissionCurveValue(this_00,value);
       }
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x230;
@@ -5216,13 +5232,13 @@ void __thiscall ParticleSystem::InitScriptedInputs(ParticleSystem *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystem::SetScriptedInput(ParticleSystem *this,ParticleScriptedInputKey param_1,bool param_2)
+ParticleSystem::SetScriptedInput(ParticleSystem *this,ParticleScriptedInputKey key,bool value)
 
 {
-  if (this->m_scriptedInputRecords[0].key != param_1) {
+  if (this->m_scriptedInputRecords[0].key != key) {
     return;
   }
-  this->m_scriptedInputRecords[0].value = param_2;
+  this->m_scriptedInputRecords[0].value = value;
   this->m_scriptedInputRecords[0].dirty = true;
   return;
 }
@@ -5280,7 +5296,7 @@ void __thiscall ParticleSystem::UpdateScriptedInputs(ParticleSystem *this)
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall ParticleSystem::CullSystemDraw(ParticleSystem *this,FxCamera *param_1)
+bool __thiscall ParticleSystem::CullSystemDraw(ParticleSystem *this,FxCamera *pCamera)
 
 {
   undefined1 auVar1 [16];
@@ -5295,7 +5311,7 @@ bool __thiscall ParticleSystem::CullSystemDraw(ParticleSystem *this,FxCamera *pa
   
   pdVar3 = particle_system_culling_draw;
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x831,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
@@ -5313,7 +5329,7 @@ bool __thiscall ParticleSystem::CullSystemDraw(ParticleSystem *this,FxCamera *pa
         auVar2 = vinsertps_avx(auVar6,auVar2,0x10);
         auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
         local_28 = (__m128)vinsertps_avx(auVar2,auVar1,0x20);
-        bVar4 = FX_CullSphere(param_1,(uint)param_1->frustumPlaneCount,(float4 *)&local_28,
+        bVar4 = FX_CullSphere(pCamera,(uint)pCamera->frustumPlaneCount,(float4 *)&local_28,
                               pPVar5->drawFrustumCullRadius,true);
         if (bVar4) {
           return true;
@@ -5350,13 +5366,13 @@ bool __thiscall ParticleSystem::CullSystemDraw(ParticleSystem *this,FxCamera *pa
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::GetTravelVector(ParticleSystem *this,float4 *param_1)
+void __thiscall ParticleSystem::GetTravelVector(ParticleSystem *this,float4 *outTravelVector)
 
 {
   __m128 _Var1;
   
   _Var1.m128_f32 = (float  [4])vsubps_avx((this->m_systemTransform).w.v,(this->m_lastPos).v);
-  param_1->v = _Var1;
+  outTravelVector->v = _Var1;
   return;
 }
 
@@ -5382,15 +5398,16 @@ void __thiscall ParticleSystem::GetTravelVector(ParticleSystem *this,float4 *par
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::AllocOcclusionQuery(ParticleSystem *this,LocalClientNum_t param_1)
+void __thiscall
+ParticleSystem::AllocOcclusionQuery(ParticleSystem *this,LocalClientNum_t localClientNum)
 
 {
   ParticleModuleInitOcclusionQuery *pPVar1;
-  ushort uVar2;
-  ParticleSystemDef *pPVar3;
+  ushort handle;
+  ParticleSystemDef *pPVar2;
   
-  pPVar3 = GetDef(this);
-  if ((pPVar3->flags >> 6 & 1) == 0) {
+  pPVar2 = GetDef(this);
+  if ((pPVar2->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x879,ASSERT_TYPE_ASSERT,
@@ -5406,17 +5423,18 @@ void __thiscall ParticleSystem::AllocOcclusionQuery(ParticleSystem *this,LocalCl
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x87b,ASSERT_TYPE_ASSERT,"(GetOcclusionQueryHandle() == 0xffff)","%s");
   }
-  uVar2 = RB_AllocOcclusionQuery
-                    (param_1,(vec3_t *)0x0,true,this->m_pModuleInitOcclusionQuery->m_depthBias);
-  this->m_occlusionQueryHandle = uVar2;
-  if (uVar2 == 0xffff) {
+  handle = RB_AllocOcclusionQuery
+                     (localClientNum,(vec3_t *)0x0,true,
+                      this->m_pModuleInitOcclusionQuery->m_depthBias);
+  this->m_occlusionQueryHandle = handle;
+  if (handle == 0xffff) {
     this->m_occlusionFade = 1.0;
   }
   else {
     pPVar1 = this->m_pModuleInitOcclusionQuery;
     this->m_occlusionFade = 0.0;
     if ((*(uint *)((longlong)&pPVar1->_padding_ + 4) >> 0xe & 1) != 0) {
-      RB_SetOcclusionQuerySize(uVar2,(pPVar1->m_worldSize).v[0],(pPVar1->m_worldSize).v[1]);
+      RB_SetOcclusionQuerySize(handle,(pPVar1->m_worldSize).v[0],(pPVar1->m_worldSize).v[1]);
     }
   }
   return;
@@ -5486,7 +5504,7 @@ void __thiscall ParticleSystem::FreeOcclusionQuery(ParticleSystem *this)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ParticleSystem::UpdateOcclusionQuery(ParticleSystem *this,int param_1,FxCamera *param_2)
+ParticleSystem::UpdateOcclusionQuery(ParticleSystem *this,int msecDelta,FxCamera *pCamera)
 
 {
   ParticleSystemDef *pPVar1;
@@ -5510,7 +5528,7 @@ ParticleSystem::UpdateOcclusionQuery(ParticleSystem *this,int param_1,FxCamera *
          (pPVar2 = ParticleEmitter::GetEmitterDef(this->m_pEmitters + iVar4),
          (pPVar2->flags >> 10 & 1) != 0)) {
         if (this->m_occlusionQueryHandle != 0xffff) {
-          UpdateOcclusionFade(this,&(this->m_systemTransform).w,param_1,param_2);
+          UpdateOcclusionFade(this,&(this->m_systemTransform).w,msecDelta,pCamera);
           return;
         }
         AllocOcclusionQuery(this,this->m_localClientNum);
@@ -5554,17 +5572,17 @@ ParticleSystem::UpdateOcclusionQuery(ParticleSystem *this,int param_1,FxCamera *
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::AlignToSun(ParticleSystem *this,FxCamera *param_1)
+void __thiscall ParticleSystem::AlignToSun(ParticleSystem *this,FxCamera *pCamera)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
-  ParticleSystemDef *pPVar3;
-  Stage *pSVar4;
-  ComPrimaryLight *pCVar5;
+  uint stageIndex;
+  ParticleSystemDef *pPVar2;
+  Stage *pSVar3;
+  ComPrimaryLight *pCVar4;
+  undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  undefined1 auVar7 [64];
   undefined1 auStackY_b8 [32];
   __m128 local_78;
   float local_68;
@@ -5583,25 +5601,25 @@ void __thiscall ParticleSystem::AlignToSun(ParticleSystem *this,FxCamera *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pPVar3 = GetDef(this);
-  if ((pPVar3->flags >> 10 & 1) == 0) {
+  pPVar2 = GetDef(this);
+  if ((pPVar2->flags >> 10 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x8bc,ASSERT_TYPE_ASSERT,
                        "(HasDefFlag( PARTICLE_SYSTEM_DEF_FLAG_ALIGN_TO_SUN ))","%s");
   }
-  if (param_1 == (FxCamera *)0x0) {
+  if (pCamera == (FxCamera *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x8bd,ASSERT_TYPE_ASSERT,"(pCamera)","%s");
   }
-  pPVar3 = GetDef(this);
-  auVar6 = vinsertps_avx(___xmm_3f800000000000000000000000000000,ZEXT416((uint)pPVar3->sunDistance),
+  pPVar2 = GetDef(this);
+  auVar5 = vinsertps_avx(___xmm_3f800000000000000000000000000000,ZEXT416((uint)pPVar2->sunDistance),
                          0x10);
-  auVar8 = ZEXT1664(auVar6);
-  uVar2 = R_GetActiveStageIndex(&param_1->origin);
-  pSVar4 = R_GetStageByIndex(uVar2);
-  if (pSVar4 == (Stage *)0x0) {
+  auVar7 = ZEXT1664(auVar5);
+  stageIndex = R_GetActiveStageIndex(&pCamera->origin);
+  pSVar3 = R_GetStageByIndex(stageIndex);
+  if (pSVar3 == (Stage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x8c8,ASSERT_TYPE_ASSERT,"(stage)","%s");
@@ -5611,7 +5629,7 @@ void __thiscall ParticleSystem::AlignToSun(ParticleSystem *this,FxCamera *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x31,
                        ASSERT_TYPE_ASSERT,"(comWorld.isInUse)","%s");
   }
-  if (comWorld.primaryLightCount <= pSVar4->sunPrimaryLightIndex) {
+  if (comWorld.primaryLightCount <= pSVar3->sunPrimaryLightIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x32,
                        ASSERT_TYPE_ASSERT,
@@ -5619,30 +5637,30 @@ void __thiscall ParticleSystem::AlignToSun(ParticleSystem *this,FxCamera *param_
                        "primaryLightIndex doesn\'t index comWorld.primaryLightCount\n\t%i not in [0, %i)"
                       );
   }
-  pCVar5 = comWorld.primaryLights + pSVar4->sunPrimaryLightIndex;
-  if (pCVar5 == (ComPrimaryLight *)0x0) {
+  pCVar4 = comWorld.primaryLights + pSVar3->sunPrimaryLightIndex;
+  if (pCVar4 == (ComPrimaryLight *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x8ca,ASSERT_TYPE_ASSERT,"(light)","%s");
   }
-  auVar6._4_8_ = local_38._4_8_;
-  auVar6._0_4_ = (pCVar5->dir).v[0];
-  auVar6._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(pCVar5->dir).v[1]),0x10);
-  local_38 = (__m128)vinsertps_avx(auVar6,ZEXT416((uint)(pCVar5->dir).v[2]),0x20);
+  auVar5._4_8_ = local_38._4_8_;
+  auVar5._0_4_ = (pCVar4->dir).v[0];
+  auVar5._12_4_ = 0;
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(pCVar4->dir).v[1]),0x10);
+  local_38 = (__m128)vinsertps_avx(auVar5,ZEXT416((uint)(pCVar4->dir).v[2]),0x20);
   Particle_GenerateMatrixFromLookAt((float4 *)&local_38,(vector3 *)&local_78);
-  auVar7 = auVar8._0_16_;
-  auVar6 = vshufps_avx(auVar7,auVar7,0x55);
-  auVar1 = vshufps_avx(auVar7,auVar7,0xaa);
-  auVar7 = vshufps_avx(auVar7,auVar7,0);
-  local_48 = auVar7._0_4_ * local_78.m128_f32[0] +
-             auVar6._0_4_ * local_68 + auVar1._0_4_ * local_58 + g_unit.v._0_4_;
-  fStack_44 = auVar7._4_4_ * local_78.m128_f32[1] +
-              auVar6._4_4_ * fStack_64 + auVar1._4_4_ * fStack_54 + g_unit.v._4_4_;
-  fStack_40 = auVar7._8_4_ * local_78.m128_f32[2] +
-              auVar6._8_4_ * fStack_60 + auVar1._8_4_ * fStack_50 + g_unit.v._8_4_;
-  fStack_3c = auVar7._12_4_ * local_78.m128_f32[3] +
-              auVar6._12_4_ * fStack_5c + auVar1._12_4_ * fStack_4c + g_unit.v._12_4_;
+  auVar6 = auVar7._0_16_;
+  auVar5 = vshufps_avx(auVar6,auVar6,0x55);
+  auVar1 = vshufps_avx(auVar6,auVar6,0xaa);
+  auVar6 = vshufps_avx(auVar6,auVar6,0);
+  local_48 = auVar6._0_4_ * local_78.m128_f32[0] +
+             auVar5._0_4_ * local_68 + auVar1._0_4_ * local_58 + g_unit.v._0_4_;
+  fStack_44 = auVar6._4_4_ * local_78.m128_f32[1] +
+              auVar5._4_4_ * fStack_64 + auVar1._4_4_ * fStack_54 + g_unit.v._4_4_;
+  fStack_40 = auVar6._8_4_ * local_78.m128_f32[2] +
+              auVar5._8_4_ * fStack_60 + auVar1._8_4_ * fStack_50 + g_unit.v._8_4_;
+  fStack_3c = auVar6._12_4_ * local_78.m128_f32[3] +
+              auVar5._12_4_ * fStack_5c + auVar1._12_4_ * fStack_4c + g_unit.v._12_4_;
   SetSystemTransform(this,(vector4 *)&local_78);
   return;
 }
@@ -6073,7 +6091,8 @@ ParticleSystem::ApplyVelocityModifiers
 
 void __thiscall
 ParticleSystem::AccumulateBounds
-          (ParticleSystem *this,BuildBounds *param_1,float4 *param_2,float param_3,float param_4)
+          (ParticleSystem *this,BuildBounds *boundsAccumulator,float4 *posWorld,float width,
+          float height)
 
 {
   undefined1 auVar1 [16];
@@ -6087,9 +6106,9 @@ ParticleSystem::AccumulateBounds
   undefined1 local_28 [16];
   
   auVar7._4_60_ = in_register_000012c4;
-  auVar7._0_4_ = param_3;
-  auVar2 = vmaxss_avx(auVar7._0_16_,ZEXT416((uint)param_4));
-  auVar1 = *(undefined1 (*) [16])(param_2->v).m128_f32;
+  auVar7._0_4_ = width;
+  auVar2 = vmaxss_avx(auVar7._0_16_,ZEXT416((uint)height));
+  auVar1 = *(undefined1 (*) [16])(posWorld->v).m128_f32;
   auVar4 = vshufps_avx(auVar1,auVar1,0x55);
   auVar5 = vshufps_avx(auVar1,auVar1,0xaa);
   auVar6._4_8_ = local_28._4_8_;
@@ -6107,10 +6126,10 @@ ParticleSystem::AccumulateBounds
   auVar5._4_4_ = auVar1._4_4_ + auVar4._4_4_;
   auVar5._8_4_ = auVar1._8_4_ + auVar4._8_4_;
   auVar5._12_4_ = auVar1._12_4_ + auVar4._12_4_;
-  _Var3.m128_f32 = (float  [4])vminps_avx(auVar2,(param_1->mins).v);
-  (param_1->mins).v = _Var3;
-  _Var3.m128_f32 = (float  [4])vmaxps_avx(auVar5,(param_1->maxs).v);
-  (param_1->maxs).v = _Var3;
+  _Var3.m128_f32 = (float  [4])vminps_avx(auVar2,(boundsAccumulator->mins).v);
+  (boundsAccumulator->mins).v = _Var3;
+  _Var3.m128_f32 = (float  [4])vmaxps_avx(auVar5,(boundsAccumulator->maxs).v);
+  (boundsAccumulator->maxs).v = _Var3;
   return;
 }
 
@@ -6136,7 +6155,7 @@ ParticleSystem::AccumulateBounds
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall ParticleSystem::UpdateCullingAndOcclusion(ParticleSystem *this,FxSystem *param_1)
+bool __thiscall ParticleSystem::UpdateCullingAndOcclusion(ParticleSystem *this,FxSystem *fxSystem)
 
 {
   bool bVar1;
@@ -6144,9 +6163,9 @@ bool __thiscall ParticleSystem::UpdateCullingAndOcclusion(ParticleSystem *this,F
   
   pPVar2 = GetDef(this);
   if ((pPVar2->flags >> 6 & 1) != 0) {
-    UpdateOcclusionQuery(this,param_1->msecDelta,&param_1->camera);
+    UpdateOcclusionQuery(this,fxSystem->msecDelta,&fxSystem->camera);
   }
-  bVar1 = CullSystemDraw(this,&param_1->camera);
+  bVar1 = CullSystemDraw(this,&fxSystem->camera);
   return bVar1;
 }
 
@@ -6172,17 +6191,17 @@ bool __thiscall ParticleSystem::UpdateCullingAndOcclusion(ParticleSystem *this,F
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ParticleSystem::SetGlobalTintIndex(ParticleSystem *this,uchar param_1)
+void __thiscall ParticleSystem::SetGlobalTintIndex(ParticleSystem *this,uchar globalTintIndex)
 
 {
-  if (2 < param_1) {
+  if (2 < globalTintIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlesystem.cpp",
                        0x9c6,ASSERT_TYPE_ASSERT,
                        "(unsigned)( globalTintIndex ) < (unsigned)( NUM_GLOBAL_TINTS )",
                        "globalTintIndex doesn\'t index NUM_GLOBAL_TINTS\n\t%i not in [0, %i)");
   }
-  this->m_globalTintIndex = param_1;
+  this->m_globalTintIndex = globalTintIndex;
   return;
 }
 

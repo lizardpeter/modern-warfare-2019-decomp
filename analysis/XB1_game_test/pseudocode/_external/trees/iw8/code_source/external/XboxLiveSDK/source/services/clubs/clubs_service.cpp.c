@@ -4,9 +4,9 @@
 
 clubs_service * __thiscall
 xbox::services::clubs::clubs_service::clubs_service
-          (clubs_service *this,shared_ptr<xbox::services::user_context> *param_1,
-          shared_ptr<xbox::services::xbox_live_context_settings> *param_2,
-          shared_ptr<xbox::services::xbox_live_app_config> *param_3)
+          (clubs_service *this,shared_ptr<xbox::services::user_context> *userContext,
+          shared_ptr<xbox::services::xbox_live_context_settings> *xboxLiveContextSettings,
+          shared_ptr<xbox::services::xbox_live_app_config> *appConfig)
 
 {
   longlong *plVar1;
@@ -17,8 +17,8 @@ xbox::services::clubs::clubs_service::clubs_service
   
   std::
   make_shared<xbox::services::clubs::clubs_service_impl,std::shared_ptr<xbox::services::user_context>_&,std::shared_ptr<xbox::services::xbox_live_context_settings>_&,std::shared_ptr<xbox::services::xbox_live_app_config>_&>
-            (&this->m_clubsServiceImpl,param_1,param_2,param_3);
-  plVar4 = *(longlong **)&param_1->field_0x8;
+            (&this->m_clubsServiceImpl,userContext,xboxLiveContextSettings,appConfig);
+  plVar4 = *(longlong **)&userContext->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -37,7 +37,7 @@ xbox::services::clubs::clubs_service::clubs_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_2->field_0x8;
+  plVar4 = *(longlong **)&xboxLiveContextSettings->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -56,7 +56,7 @@ xbox::services::clubs::clubs_service::clubs_service
       }
     }
   }
-  plVar4 = *(longlong **)&param_3->field_0x8;
+  plVar4 = *(longlong **)&appConfig->field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -317,8 +317,7 @@ xbox::services::clubs::clubs_service::suggest_clubs
 void __cdecl
 std::
 _Enable_shared_from_this<xbox::services::clubs::clubs_service_impl,xbox::services::clubs::clubs_service_impl>
-          (shared_ptr<xbox::services::clubs::clubs_service_impl> *param_1,
-          clubs_service_impl *param_2)
+          (shared_ptr<xbox::services::clubs::clubs_service_impl> *_This,clubs_service_impl *_Ptr)
 
 {
   int *piVar1;
@@ -327,24 +326,24 @@ _Enable_shared_from_this<xbox::services::clubs::clubs_service_impl,xbox::service
   longlong lVar4;
   longlong *plVar5;
   
-  if ((param_2 != (clubs_service_impl *)0x0) &&
-     ((param_2->_padding_ == 0 || (*(int *)(param_2->_padding_ + 8) == 0)))) {
+  if ((_Ptr != (clubs_service_impl *)0x0) &&
+     ((_Ptr->_padding_ == 0 || (*(int *)(_Ptr->_padding_ + 8) == 0)))) {
     plVar5 = (longlong *)0x0;
-    if (*(longlong *)&param_1->field_0x8 != 0) {
+    if (*(longlong *)&_This->field_0x8 != 0) {
       LOCK();
-      piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+      piVar1 = (int *)(*(longlong *)&_This->field_0x8 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar5 = *(longlong **)&param_1->field_0x8;
+      plVar5 = *(longlong **)&_This->field_0x8;
       if (plVar5 != (longlong *)0x0) {
         LOCK();
         *(int *)((longlong)plVar5 + 0xc) = *(int *)((longlong)plVar5 + 0xc) + 1;
         UNLOCK();
       }
     }
-    param_2->_padding_ = (longlong)param_2;
-    plVar3 = (longlong *)param_2->_padding_;
-    param_2->_padding_ = (longlong)plVar5;
+    _Ptr->_padding_ = (longlong)_Ptr;
+    plVar3 = (longlong *)_Ptr->_padding_;
+    _Ptr->_padding_ = (longlong)plVar5;
     if (plVar3 != (longlong *)0x0) {
       LOCK();
       piVar1 = (int *)((longlong)plVar3 + 0xc);

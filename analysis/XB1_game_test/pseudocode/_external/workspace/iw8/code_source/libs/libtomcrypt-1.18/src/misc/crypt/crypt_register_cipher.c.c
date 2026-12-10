@@ -2,7 +2,7 @@
 
 // 14379EEE0  register_cipher  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_register_cipher.c:22)
 
-int __cdecl register_cipher(ltc_cipher_descriptor *param_1)
+int __cdecl register_cipher(ltc_cipher_descriptor *cipher)
 
 {
   _func___cdecl_int_uchar_ptr_uchar_ptr_Symmetric_key_ptr *p_Var1;
@@ -27,58 +27,58 @@ int __cdecl register_cipher(ltc_cipher_descriptor *param_1)
   iVar16 = 0;
   puVar14 = &cipher_descriptor[0].ID;
   iVar17 = iVar16;
-  while ((((ltc_cipher_descriptor *)(puVar14 + -8))->name == (char *)0x0 ||
-         (*puVar14 != param_1->ID))) {
+  while ((((ltc_cipher_descriptor *)(puVar14 + -8))->name == (char *)0x0 || (*puVar14 != cipher->ID)
+         )) {
     iVar17 = iVar17 + 1;
     puVar14 = puVar14 + 0xc0;
     if (0x156677367 < (longlong)puVar14) {
       plVar15 = cipher_descriptor;
       do {
         if (plVar15->name == (char *)0x0) {
-          uVar10 = param_1->ID;
-          uVar11 = *(undefined3 *)&param_1->field_0x9;
-          iVar17 = param_1->min_key_length;
-          cipher_descriptor[iVar16].name = param_1->name;
+          uVar10 = cipher->ID;
+          uVar11 = *(undefined3 *)&cipher->field_0x9;
+          iVar17 = cipher->min_key_length;
+          cipher_descriptor[iVar16].name = cipher->name;
           plVar15 = cipher_descriptor + iVar16;
           plVar15->ID = uVar10;
           *(undefined3 *)&plVar15->field_0x9 = uVar11;
           plVar15->min_key_length = iVar17;
-          iVar17 = param_1->block_length;
-          iVar12 = param_1->default_rounds;
-          uVar13 = *(undefined4 *)&param_1->field_0x1c;
-          cipher_descriptor[iVar16].max_key_length = param_1->max_key_length;
+          iVar17 = cipher->block_length;
+          iVar12 = cipher->default_rounds;
+          uVar13 = *(undefined4 *)&cipher->field_0x1c;
+          cipher_descriptor[iVar16].max_key_length = cipher->max_key_length;
           cipher_descriptor[iVar16].block_length = iVar17;
           cipher_descriptor[iVar16].default_rounds = iVar12;
           *(undefined4 *)&cipher_descriptor[iVar16].field_0x1c = uVar13;
-          p_Var1 = param_1->ecb_encrypt;
-          cipher_descriptor[iVar16].setup = param_1->setup;
+          p_Var1 = cipher->ecb_encrypt;
+          cipher_descriptor[iVar16].setup = cipher->setup;
           cipher_descriptor[iVar16].ecb_encrypt = p_Var1;
-          p_Var2 = param_1->test;
-          cipher_descriptor[iVar16].ecb_decrypt = param_1->ecb_decrypt;
+          p_Var2 = cipher->test;
+          cipher_descriptor[iVar16].ecb_decrypt = cipher->ecb_decrypt;
           cipher_descriptor[iVar16].test = p_Var2;
-          p_Var3 = param_1->keysize;
-          cipher_descriptor[iVar16].done = param_1->done;
+          p_Var3 = cipher->keysize;
+          cipher_descriptor[iVar16].done = cipher->done;
           cipher_descriptor[iVar16].keysize = p_Var3;
-          p_Var4 = param_1->accel_ecb_decrypt;
-          cipher_descriptor[iVar16].accel_ecb_encrypt = param_1->accel_ecb_encrypt;
+          p_Var4 = cipher->accel_ecb_decrypt;
+          cipher_descriptor[iVar16].accel_ecb_encrypt = cipher->accel_ecb_encrypt;
           cipher_descriptor[iVar16].accel_ecb_decrypt = p_Var4;
-          p_Var5 = param_1->accel_cbc_decrypt;
-          cipher_descriptor[iVar16].accel_cbc_encrypt = param_1->accel_cbc_encrypt;
+          p_Var5 = cipher->accel_cbc_decrypt;
+          cipher_descriptor[iVar16].accel_cbc_encrypt = cipher->accel_cbc_encrypt;
           cipher_descriptor[iVar16].accel_cbc_decrypt = p_Var5;
-          p_Var6 = param_1->accel_lrw_encrypt;
-          cipher_descriptor[iVar16].accel_ctr_encrypt = param_1->accel_ctr_encrypt;
+          p_Var6 = cipher->accel_lrw_encrypt;
+          cipher_descriptor[iVar16].accel_ctr_encrypt = cipher->accel_ctr_encrypt;
           cipher_descriptor[iVar16].accel_lrw_encrypt = p_Var6;
-          p_Var7 = param_1->accel_ccm_memory;
-          cipher_descriptor[iVar16].accel_lrw_decrypt = param_1->accel_lrw_decrypt;
+          p_Var7 = cipher->accel_ccm_memory;
+          cipher_descriptor[iVar16].accel_lrw_decrypt = cipher->accel_lrw_decrypt;
           cipher_descriptor[iVar16].accel_ccm_memory = p_Var7;
-          p_Var8 = param_1->omac_memory;
-          cipher_descriptor[iVar16].accel_gcm_memory = param_1->accel_gcm_memory;
+          p_Var8 = cipher->omac_memory;
+          cipher_descriptor[iVar16].accel_gcm_memory = cipher->accel_gcm_memory;
           cipher_descriptor[iVar16].omac_memory = p_Var8;
-          p_Var8 = param_1->f9_memory;
-          cipher_descriptor[iVar16].xcbc_memory = param_1->xcbc_memory;
+          p_Var8 = cipher->f9_memory;
+          cipher_descriptor[iVar16].xcbc_memory = cipher->xcbc_memory;
           cipher_descriptor[iVar16].f9_memory = p_Var8;
-          p_Var9 = param_1->accel_xts_decrypt;
-          cipher_descriptor[iVar16].accel_xts_encrypt = param_1->accel_xts_encrypt;
+          p_Var9 = cipher->accel_xts_decrypt;
+          cipher_descriptor[iVar16].accel_xts_encrypt = cipher->accel_xts_encrypt;
           cipher_descriptor[iVar16].accel_xts_decrypt = p_Var9;
           return iVar16;
         }

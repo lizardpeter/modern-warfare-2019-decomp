@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMLG * __thiscall bdMLG::bdMLG(bdMLG *this,bdRemoteTaskManager *param_1)
+bdMLG * __thiscall bdMLG::bdMLG(bdMLG *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -27,7 +27,7 @@ void __thiscall bdMLG::~bdMLG(bdMLG *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdMLG::isUserRegistered(bdMLG *this,bdBoolResult *param_1)
+bdReference<bdRemoteTask> __thiscall bdMLG::isUserRegistered(bdMLG *this,bdBoolResult *isRegistered)
 
 {
   longlong *plVar1;
@@ -37,7 +37,7 @@ bdReference<bdRemoteTask> __thiscall bdMLG::isUserRegistered(bdMLG *this,bdBoolR
   bdReference<bdTaskByteBuffer> local_res20;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)isRegistered = 0;
   bdTaskParams::bdTaskParams(&local_58,0x97,'\x01',0x400,0xffff);
   if (((char)local_58._padding_ == '\0') && (local_58._padding_._4_4_ == 0)) {
 LAB_1436724ce:
@@ -51,10 +51,10 @@ LAB_1436724ce:
         UNLOCK();
       }
       bVar3 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20
-                        );
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)isRegistered,
+                         &local_res20);
       if (bVar3 == BD_NO_ERROR) {
-        bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,in_R8,1);
+        bdRemoteTask::setTaskResult(*(bdRemoteTask **)isRegistered,in_R8,1);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdESportsProvider/bdMLG",
@@ -86,7 +86,7 @@ LAB_1436724ce:
                ,"bdMLG::isUserRegistered",0x36,"Failed to serialize the task buffer.");
 LAB_1436725fe:
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)isRegistered;
 }
 
 

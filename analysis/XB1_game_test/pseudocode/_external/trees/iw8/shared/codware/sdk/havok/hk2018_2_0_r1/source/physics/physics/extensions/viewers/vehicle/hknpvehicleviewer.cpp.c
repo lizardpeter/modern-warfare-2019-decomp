@@ -13,11 +13,11 @@ void __thiscall hkSignal1<hknpAction_*>::Slot::~Slot(Slot *this)
 // 142FFC140  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/vehicle/hknpvehicleviewer.cpp:27)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpVehicleViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpVehicleViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Vehicles",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"Physics/Vehicles",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -27,7 +27,7 @@ void __cdecl hknpVehicleViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpVehicleViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpVehicleViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -41,7 +41,7 @@ hknpVehicleViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *
   phVar2 = (hknpVehicleViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
   phVar3 = (hknpVehicleViewer *)0x0;
   if (phVar2 != (hknpVehicleViewer *)0x0) {
-    phVar3 = hknpVehicleViewer(phVar2,param_1);
+    phVar3 = hknpVehicleViewer(phVar2,contexts);
   }
   phVar2 = (hknpVehicleViewer *)&phVar3->_padding_;
   if (phVar3 == (hknpVehicleViewer *)0x0) {
@@ -65,13 +65,13 @@ int __thiscall hknpVehicleViewer::getProcessTag(hknpVehicleViewer *this)
 
 hknpVehicleViewer * __thiscall
 hknpVehicleViewer::hknpVehicleViewer
-          (hknpVehicleViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hknpVehicleViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -140,7 +140,7 @@ LAB_142ffbc7d:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpVehicleViewer::worldAddedCallback(hknpVehicleViewer *this,hknpWorld *param_1)
+void __thiscall hknpVehicleViewer::worldAddedCallback(hknpVehicleViewer *this,hknpWorld *world)
 
 {
   hknpActionManager *phVar1;
@@ -149,7 +149,7 @@ void __thiscall hknpVehicleViewer::worldAddedCallback(hknpVehicleViewer *this,hk
   code *local_18;
   undefined8 uStack_10;
   
-  phVar1 = hknpWorld::getActionManager(param_1);
+  phVar1 = hknpWorld::getActionManager(world);
   iVar3 = 0;
   if (0 < *(int *)&(phVar1->m_actions).field_0x8) {
     lVar2 = 0;
@@ -181,7 +181,7 @@ void __thiscall
 hkSignal1<hknpAction_*>::
 MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>::call
           (MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)> *this,
-          hknpAction *param_1)
+          hknpAction *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142ffbf1b. Too many branches */
@@ -195,12 +195,12 @@ MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpVehicleViewer::worldRemovedCallback(hknpVehicleViewer *this,hknpWorld *param_1)
+void __thiscall hknpVehicleViewer::worldRemovedCallback(hknpVehicleViewer *this,hknpWorld *world)
 
 {
   hknpActionManager *phVar1;
   
-  phVar1 = hknpWorld::getActionManager(param_1);
+  phVar1 = hknpWorld::getActionManager(world);
   hkSignal::unsubscribeAll((hkSignal *)&(phVar1->m_signals).m_actionRemoved,this);
   hkSignal::unsubscribeAll((hkSignal *)&phVar1->m_signals,this);
   hkReferencedObject::removeReferences
@@ -216,20 +216,20 @@ uint __thiscall
 hkSignal1<hknpAction_*>::
 MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>::matchMethod
           (MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)> *this,
-          void *param_1,int param_2)
+          void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -242,7 +242,7 @@ void __thiscall
 hkSignal1<hknpAction_*>::
 MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>::subscribe
           (MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)> *this,
-          hkSignal1<hknpAction_*> *param_1)
+          hkSignal1<hknpAction_*> *signal)
 
 {
   pmf_c099957b local_18;
@@ -250,7 +250,7 @@ MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>:
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>
-            (param_1,(hknpVehicleViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hknpVehicleViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -261,35 +261,35 @@ void __thiscall
 hkSignal1<hknpAction_*>::
 MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>::getMethod
           (MemberSlot<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)> *this,
-          void **param_1,int *param_2)
+          void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
 
 // 142FFC020  onActionAddedEvent  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/vehicle/hknpvehicleviewer.cpp:83)
 
-void __thiscall hknpVehicleViewer::onActionAddedEvent(hknpVehicleViewer *this,hknpAction *param_1)
+void __thiscall hknpVehicleViewer::onActionAddedEvent(hknpVehicleViewer *this,hknpAction *action)
 
 {
   undefined1 *puVar1;
   hknpVehicleInstance *this_00;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  this_00 = hkDynCast<hknpVehicleInstance,hknpAction>(param_1);
+  this_00 = hkDynCast<hknpVehicleInstance,hknpAction>(action);
   if (this_00 != (hknpVehicleInstance *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
-    phVar2 = hkMemHeapAllocator();
-    uVar3 = *(uint *)&(this->m_vehicles).field_0x8;
-    if (uVar3 == (*(uint *)&(this->m_vehicles).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar2,&this->m_vehicles,8);
-      uVar3 = *(uint *)&(this->m_vehicles).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar2 = *(uint *)&(this->m_vehicles).field_0x8;
+    if (uVar2 == (*(uint *)&(this->m_vehicles).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_vehicles,8);
+      uVar2 = *(uint *)&(this->m_vehicles).field_0x8;
     }
-    *(hknpVehicleInstance **)(*(longlong *)&this->m_vehicles + (longlong)(int)uVar3 * 8) = this_00;
+    *(hknpVehicleInstance **)(*(longlong *)&this->m_vehicles + (longlong)(int)uVar2 * 8) = this_00;
     puVar1 = &(this->m_vehicles).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
@@ -299,7 +299,7 @@ void __thiscall hknpVehicleViewer::onActionAddedEvent(hknpVehicleViewer *this,hk
 
 // 142FFC0C0  onActionRemovedEvent  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/vehicle/hknpvehicleviewer.cpp:93)
 
-void __thiscall hknpVehicleViewer::onActionRemovedEvent(hknpVehicleViewer *this,hknpAction *param_1)
+void __thiscall hknpVehicleViewer::onActionRemovedEvent(hknpVehicleViewer *this,hknpAction *action)
 
 {
   int iVar1;
@@ -313,7 +313,7 @@ void __thiscall hknpVehicleViewer::onActionRemovedEvent(hknpVehicleViewer *this,
   if (0 < iVar1) {
     plVar2 = *(longlong **)&this->m_vehicles;
     uVar5 = uVar3;
-    while (iVar4 = (int)uVar5, (hknpAction *)*plVar2 != param_1) {
+    while (iVar4 = (int)uVar5, (hknpAction *)*plVar2 != action) {
       uVar5 = (ulonglong)(iVar4 + 1);
       uVar3 = uVar3 + 1;
       plVar2 = plVar2 + 1;
@@ -327,7 +327,7 @@ void __thiscall hknpVehicleViewer::onActionRemovedEvent(hknpVehicleViewer *this,
         *(undefined8 *)(*(longlong *)&this->m_vehicles + (longlong)iVar4 * 8) =
              *(undefined8 *)(*(longlong *)&this->m_vehicles + -8 + (longlong)iVar1 * 8);
       }
-      hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+      hkReferencedObject::removeReference((hkReferencedObject *)action);
       return;
     }
   }
@@ -345,7 +345,7 @@ void __thiscall hknpVehicleViewer::onActionRemovedEvent(hknpVehicleViewer *this,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpVehicleViewer::step(hknpVehicleViewer *this,float param_1)
+void __thiscall hknpVehicleViewer::step(hknpVehicleViewer *this,float deltaTime)
 
 {
   float fVar1;
@@ -689,30 +689,30 @@ void __thiscall hknpVehicleViewer::step(hknpVehicleViewer *this,float param_1)
 
 // 142FFBAC0  hkDynCast<hknpVehicleInstance,hknpAction>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:117)
 
-hknpVehicleInstance * __cdecl hkDynCast<hknpVehicleInstance,hknpAction>(hknpAction *param_1)
+hknpVehicleInstance * __cdecl hkDynCast<hknpVehicleInstance,hknpAction>(hknpAction *from)
 
 {
   hknpVehicleInstance *phVar1;
   
-  phVar1 = hkDynCast<hknpAction>(param_1,(Type *)&hknpVehicleInstance::typeData);
+  phVar1 = hkDynCast<hknpAction>(from,(Type *)&hknpVehicleInstance::typeData);
   return phVar1;
 }
 
 
 // 142FFBA70  hkDynCast<hknpAction>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:127)
 
-void * __cdecl hkDynCast<hknpAction>(hknpAction *param_1,Type *param_2)
+void * __cdecl hkDynCast<hknpAction>(hknpAction *from,Type *toType)
 
 {
   undefined8 *puVar1;
   void *pvVar2;
   undefined1 local_18 [16];
   
-  if (param_1 == (hknpAction *)0x0) {
+  if (from == (hknpAction *)0x0) {
     return (void *)0x0;
   }
-  puVar1 = (undefined8 *)(**(code **)param_1->_padding_)(param_1,local_18);
-  pvVar2 = hkReflect::upCast<void>((void *)*puVar1,(Type *)puVar1[1],param_2);
+  puVar1 = (undefined8 *)(**(code **)from->_padding_)(from,local_18);
+  pvVar2 = hkReflect::upCast<void>((void *)*puVar1,(Type *)puVar1[1],toType);
   return pvVar2;
 }
 
@@ -724,8 +724,7 @@ void * __cdecl hkDynCast<hknpAction>(hknpAction *param_1,Type *param_2)
 Slot * __thiscall
 hkSignal1<hknpAction_*>::
 subscribe<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>
-          (hkSignal1<hknpAction_*> *this,hknpVehicleViewer *param_1,pmf_c099957b *param_2,
-          char *param_3)
+          (hkSignal1<hknpAction_*> *this,hknpVehicleViewer *object,pmf_c099957b *method,char *name)
 
 {
   undefined8 uVar1;
@@ -739,11 +738,11 @@ subscribe<hknpVehicleViewer,void_(__cdecl_hknpVehicleViewer::*)(hknpAction_*)>
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpVehicleViewer **)&pSVar4->field_0x10 = param_1;
+    *(hknpVehicleViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal1<hknpAction_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpAction_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =

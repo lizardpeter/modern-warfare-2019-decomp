@@ -3,18 +3,18 @@
 // 1438CD7A0  addToBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkpatchesregnode.cpp:20)
 // global singleton 1564aeef8 HighGlobal RefPtrNoDtor<hkReflect::Version::PatchRegistry> (8)
 
-void __cdecl hkReflect::Detail::PatchesRegNode::addToBuiltinRegistry(PatchesRegNode *param_1)
+void __cdecl hkReflect::Detail::PatchesRegNode::addToBuiltinRegistry(PatchesRegNode *originalHead)
 
 {
   PatchHandler local_28;
   
-  if (param_1 != (PatchesRegNode *)0x0) {
+  if (originalHead != (PatchesRegNode *)0x0) {
     Version::PatchAdder::PatchAdder
               ((PatchAdder *)&local_28,(PatchRegistry *)Version::PatchRegistry::singleton);
     do {
-      (*param_1->m_function)(&local_28);
-      param_1 = (PatchesRegNode *)((ulonglong)param_1->m_next & 0xfffffffffffffffc);
-    } while (param_1 != (PatchesRegNode *)0x0);
+      (*originalHead->m_function)(&local_28);
+      originalHead = (PatchesRegNode *)((ulonglong)originalHead->m_next & 0xfffffffffffffffc);
+    } while (originalHead != (PatchesRegNode *)0x0);
     local_28._padding_ = (longlong)Version::PatchAdder::vftable;
     Version::PatchHandler::~PatchHandler(&local_28);
   }
@@ -25,18 +25,19 @@ void __cdecl hkReflect::Detail::PatchesRegNode::addToBuiltinRegistry(PatchesRegN
 // 1438CD800  removeFromBuiltinRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/version/hkpatchesregnode.cpp:32)
 // global singleton 1564aeef8 HighGlobal RefPtrNoDtor<hkReflect::Version::PatchRegistry> (8)
 
-void __cdecl hkReflect::Detail::PatchesRegNode::removeFromBuiltinRegistry(PatchesRegNode *param_1)
+void __cdecl
+hkReflect::Detail::PatchesRegNode::removeFromBuiltinRegistry(PatchesRegNode *originalHead)
 
 {
   PatchHandler local_28;
   
-  if (param_1 != (PatchesRegNode *)0x0) {
+  if (originalHead != (PatchesRegNode *)0x0) {
     Version::PatchRemover::PatchRemover
               ((PatchRemover *)&local_28,(PatchRegistry *)Version::PatchRegistry::singleton);
     do {
-      (*param_1->m_function)(&local_28);
-      param_1 = (PatchesRegNode *)((ulonglong)param_1->m_next & 0xfffffffffffffffc);
-    } while (param_1 != (PatchesRegNode *)0x0);
+      (*originalHead->m_function)(&local_28);
+      originalHead = (PatchesRegNode *)((ulonglong)originalHead->m_next & 0xfffffffffffffffc);
+    } while (originalHead != (PatchesRegNode *)0x0);
     local_28._padding_ = (longlong)Version::PatchRemover::vftable;
     Version::PatchHandler::~PatchHandler(&local_28);
   }

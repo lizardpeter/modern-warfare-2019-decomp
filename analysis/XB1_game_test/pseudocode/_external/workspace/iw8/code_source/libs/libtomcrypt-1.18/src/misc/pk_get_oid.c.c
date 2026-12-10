@@ -2,49 +2,49 @@
 
 // 1437B4FA0  pk_get_oid  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/pk_get_oid.c:27)
 
-int __cdecl pk_get_oid(int param_1,Oid *param_2)
+int __cdecl pk_get_oid(int pk,Oid *st)
 
 {
-  if (param_1 == 0) {
-    param_2->OID[0] = 1;
-    param_2->OID[1] = 2;
-    param_2->OID[2] = 0x348;
-    param_2->OID[3] = 0x1bb8d;
-    param_2->OID[4] = 1;
-    param_2->OID[5] = 1;
-    param_2->OID[6] = 1;
-    param_2->OID[7] = 0;
-    param_2->OID[8] = 0;
-    param_2->OID[9] = 0;
-    param_2->OID[10] = 0;
-    param_2->OID[0xb] = 0;
-    param_2->OID[0xc] = 0;
-    param_2->OID[0xd] = 0;
-    param_2->OID[0xe] = 0;
-    param_2->OID[0xf] = 0;
-    param_2->OIDlen = 7;
+  if (pk == 0) {
+    st->OID[0] = 1;
+    st->OID[1] = 2;
+    st->OID[2] = 0x348;
+    st->OID[3] = 0x1bb8d;
+    st->OID[4] = 1;
+    st->OID[5] = 1;
+    st->OID[6] = 1;
+    st->OID[7] = 0;
+    st->OID[8] = 0;
+    st->OID[9] = 0;
+    st->OID[10] = 0;
+    st->OID[0xb] = 0;
+    st->OID[0xc] = 0;
+    st->OID[0xd] = 0;
+    st->OID[0xe] = 0;
+    st->OID[0xf] = 0;
+    st->OIDlen = 7;
     return 0;
   }
-  if (param_1 != 1) {
+  if (pk != 1) {
     return 0x10;
   }
-  param_2->OID[0] = 1;
-  param_2->OID[1] = 2;
-  param_2->OID[2] = 0x348;
-  param_2->OID[3] = 0x2738;
-  param_2->OID[4] = 4;
-  param_2->OID[5] = 1;
-  param_2->OID[6] = 0;
-  param_2->OID[7] = 0;
-  param_2->OID[8] = 0;
-  param_2->OID[9] = 0;
-  param_2->OID[10] = 0;
-  param_2->OID[0xb] = 0;
-  param_2->OID[0xc] = 0;
-  param_2->OID[0xd] = 0;
-  param_2->OID[0xe] = 0;
-  param_2->OID[0xf] = 0;
-  param_2->OIDlen = 6;
+  st->OID[0] = 1;
+  st->OID[1] = 2;
+  st->OID[2] = 0x348;
+  st->OID[3] = 0x2738;
+  st->OID[4] = 4;
+  st->OID[5] = 1;
+  st->OID[6] = 0;
+  st->OID[7] = 0;
+  st->OID[8] = 0;
+  st->OID[9] = 0;
+  st->OID[10] = 0;
+  st->OID[0xb] = 0;
+  st->OID[0xc] = 0;
+  st->OID[0xd] = 0;
+  st->OID[0xe] = 0;
+  st->OID[0xf] = 0;
+  st->OIDlen = 6;
   return 0;
 }
 

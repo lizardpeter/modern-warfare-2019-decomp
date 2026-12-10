@@ -57,7 +57,7 @@ Online_BandwidthTest * __cdecl Online_BandwidthTest::GetInstancePtr(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_BandwidthTest::ControllerFrame(Online_BandwidthTest *this,int param_1)
+void __thiscall Online_BandwidthTest::ControllerFrame(Online_BandwidthTest *this,int __formal)
 
 {
   return;
@@ -69,7 +69,8 @@ void __thiscall Online_BandwidthTest::ControllerFrame(Online_BandwidthTest *this
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_BandwidthTest::OnSignedIn(Online_BandwidthTest *this,int param_1,GenericSignInState param_2)
+Online_BandwidthTest::OnSignedIn
+          (Online_BandwidthTest *this,int __formal,GenericSignInState __formal_2)
 
 {
   return;
@@ -92,7 +93,7 @@ Online_BandwidthTest * __cdecl Online_BandwidthTest::GetInstance(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_BandwidthTest::RegisterLuaFunctions(Online_BandwidthTest *this,lua_State *param_1)
+Online_BandwidthTest::RegisterLuaFunctions(Online_BandwidthTest *this,lua_State *__formal)
 
 {
   return;
@@ -117,7 +118,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_BandwidthTest::OutputCurrentState(Online_BandwidthTest *this,int param_1)
+void __thiscall Online_BandwidthTest::OutputCurrentState(Online_BandwidthTest *this,int __formal)
 
 {
   return;
@@ -239,10 +240,10 @@ void __thiscall Online_BandwidthTest::Frame(Online_BandwidthTest *this)
 
 void __thiscall
 Online_BandwidthTest::OnSignedOut
-          (Online_BandwidthTest *this,int param_1,GenericSignOutState param_2)
+          (Online_BandwidthTest *this,int controllerIndex,GenericSignOutState __formal)
 
 {
-  if (this->m_controllerIndex == param_1) {
+  if (this->m_controllerIndex == controllerIndex) {
     bdBandwidthTestClient::stop(&this->m_bandwidthTestClient);
     bdBandwidthTestClient::quit(&this->m_bandwidthTestClient);
     this->m_complete = false;
@@ -257,7 +258,7 @@ Online_BandwidthTest::OnSignedOut
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_BandwidthTest::OnDisconnect(Online_BandwidthTest *this,ONLINE_DISCONNECT param_1)
+Online_BandwidthTest::OnDisconnect(Online_BandwidthTest *this,ONLINE_DISCONNECT reason)
 
 {
   bdBandwidthTestClient::stop(&this->m_bandwidthTestClient);
@@ -293,16 +294,16 @@ void __thiscall Online_BandwidthTest::ComErrorCleanup(Online_BandwidthTest *this
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_BandwidthTest::FenceDependeciesUpdated(int param_1,bool param_2)
+void __cdecl Online_BandwidthTest::FenceDependeciesUpdated(int controllerIndex,bool value)
 
 {
   bdBandwidthTestStatus bVar1;
   
-  if ((param_2) &&
+  if ((value) &&
      (((bVar1 = bdBandwidthTestClient::getStatus(&s_instance.m_bandwidthTestClient),
        bVar1 == BD_BANDWIDTH_TEST_IDLE || (bVar1 == BD_BANDWIDTH_TEST_DONE)) &&
       (s_instance.m_complete == false)))) {
-    TryStartBandwidthTest(&s_instance,param_1);
+    TryStartBandwidthTest(&s_instance,controllerIndex);
   }
   return;
 }
@@ -358,7 +359,8 @@ void __thiscall Online_BandwidthTest::Reset(Online_BandwidthTest *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_BandwidthTest::TryStartBandwidthTest(Online_BandwidthTest *this,int param_1)
+void __thiscall
+Online_BandwidthTest::TryStartBandwidthTest(Online_BandwidthTest *this,int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -398,20 +400,20 @@ void __thiscall Online_BandwidthTest::TryStartBandwidthTest(Online_BandwidthTest
        ((bVar3 = Content_IsEnumerationDone(), !bVar3 ||
         (bVar3 = Content_DoWeHavePaidContentPackEntitlement(), !bVar3)))) {
       pOVar10 = Online_Commerce::GetInstance();
-      EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar10,param_1);
+      EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar10,controllerIndex);
       if (EVar7 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_142656b41:
         bVar3 = true;
       }
       else {
         pOVar10 = Online_Commerce::GetInstance();
-        EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar10,param_1);
+        EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar10,controllerIndex);
         if (EVar7 == ENTITLEMENT_STATE_ERROR) goto LAB_142656b41;
         bVar3 = false;
       }
       pOVar10 = Online_Commerce::GetInstance();
-      bVar4 = Online_Commerce::HavePaidEntitlement(pOVar10,param_1);
-      bVar5 = Live_IsUserSignedInToLive(param_1);
+      bVar4 = Online_Commerce::HavePaidEntitlement(pOVar10,controllerIndex);
+      bVar5 = Live_IsUserSignedInToLive(controllerIndex);
       if (((!bVar5) || (!bVar3)) || (!bVar4)) goto LAB_142656b70;
     }
   }
@@ -434,12 +436,12 @@ LAB_142656b70:
   }
   this->m_complete = false;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetDWLobbyService(this_00,param_1);
+  this_01 = DWServicesAccess::GetDWLobbyService(this_00,controllerIndex);
   bVar3 = DWLobbyService::initBandwidthTestClient(this_01,&this->m_bandwidthTestClient);
   if (!bVar3) {
     return;
   }
-  this->m_controllerIndex = param_1;
+  this->m_controllerIndex = controllerIndex;
   bdBandwidthTestClient::start(&this->m_bandwidthTestClient,this->m_bandwidthTestType);
   bVar9 = bdBandwidthTestClient::getErrorCode(&this->m_bandwidthTestClient);
   if (bVar9 != BD_START_TASK_FAILED) {

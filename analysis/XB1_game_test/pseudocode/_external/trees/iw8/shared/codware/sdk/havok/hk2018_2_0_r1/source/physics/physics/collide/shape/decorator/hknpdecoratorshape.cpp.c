@@ -3,24 +3,24 @@
 // 142FB27B0  hknpDecoratorShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/decorator/hknpdecoratorshape.cpp:16)
 
 hknpDecoratorShape * __thiscall
-hknpDecoratorShape::hknpDecoratorShape(hknpDecoratorShape *this,Enum param_1,hknpShape *param_2)
+hknpDecoratorShape::hknpDecoratorShape(hknpDecoratorShape *this,Enum shapeType,hknpShape *shape)
 
 {
   uchar uVar1;
   
-  uVar1 = (param_2->m_dispatchType).m_storage;
+  uVar1 = (shape->m_dispatchType).m_storage;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   *(undefined2 *)&this->_padding_ = 0;
-  *(char *)((longlong)&this->_padding_ + 2) = (char)param_1;
+  *(char *)((longlong)&this->_padding_ + 2) = (char)shapeType;
   *(undefined1 *)((longlong)&this->_padding_ + 3) = 0;
   *(uchar *)((longlong)&this->_padding_ + 4) = uVar1;
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  this->m_coreShape = param_2;
-  *(ushort *)&this->_padding_ = (ushort)this->_padding_ | (param_2->m_flags).m_storage & 0x8080;
+  this->m_coreShape = shape;
+  *(ushort *)&this->_padding_ = (ushort)this->_padding_ | (shape->m_flags).m_storage & 0x8080;
   return this;
 }
 
@@ -65,7 +65,7 @@ void __thiscall hknpDecoratorShape::unsubscribeFromChildMutation(hknpDecoratorSh
 // 142FB2910  calcAabb  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/decorator/hknpdecoratorshape.cpp:42)
 
 void __thiscall
-hknpDecoratorShape::calcAabb(hknpDecoratorShape *this,hkTransformf *param_1,hkAabb *param_2)
+hknpDecoratorShape::calcAabb(hknpDecoratorShape *this,hkTransformf *transform,hkAabb *aabbOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2917. Too many branches */
@@ -93,7 +93,7 @@ int __thiscall hknpDecoratorShape::getNumberOfSupportSpheres(hknpDecoratorShape 
 
 hkcdVertex * __thiscall
 hknpDecoratorShape::getSupportSpheres
-          (hknpDecoratorShape *this,hkcdVertex *param_1,int param_2,float *param_3)
+          (hknpDecoratorShape *this,hkcdVertex *vertexBuffer,int bufferSize,float *radiusOut)
 
 {
   hkcdVertex *phVar1;
@@ -109,7 +109,7 @@ hknpDecoratorShape::getSupportSpheres
 
 void __thiscall
 hknpDecoratorShape::getSupportingVertex
-          (hknpDecoratorShape *this,hkVector4f *param_1,hkcdVertex *param_2)
+          (hknpDecoratorShape *this,hkVector4f *direction,hkcdVertex *vertexOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2b27. Too many branches */
@@ -123,7 +123,7 @@ hknpDecoratorShape::getSupportingVertex
 
 void __thiscall
 hknpDecoratorShape::convertVertexIdsToVertices
-          (hknpDecoratorShape *this,uchar *param_1,int param_2,hkcdVertex *param_3)
+          (hknpDecoratorShape *this,uchar *ids,int numIds,hkcdVertex *verticesOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb29a7. Too many branches */
@@ -139,7 +139,7 @@ void __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
 ::call(MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-       *this,hknpShape *param_1,uchar param_2)
+       *this,hknpShape *p0,uchar p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2977. Too many branches */
@@ -169,10 +169,10 @@ uint __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
 ::matchMethod(MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_6f7ab127 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_6f7ab127 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -183,7 +183,7 @@ MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_con
 
 void __thiscall
 hknpDecoratorShape::getFaceInfo
-          (hknpDecoratorShape *this,int param_1,hkVector4f *param_2,hknpAngularTimType *param_3)
+          (hknpDecoratorShape *this,int faceId,hkVector4f *planeOut,hknpAngularTimType *minAngleOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb29f7. Too many branches */
@@ -199,11 +199,11 @@ void __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
 ::subscribe(MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-            *this,hkSignal2<hknpShape_const_*,unsigned_char> *param_1)
+            *this,hkSignal2<hknpShape_const_*,unsigned_char> *signal)
 
 {
   subscribe<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-            (param_1,(hknpDecoratorShape *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpDecoratorShape *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -212,7 +212,7 @@ MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_con
 
 int __thiscall
 hknpDecoratorShape::getFaceVertices
-          (hknpDecoratorShape *this,int param_1,hkVector4f *param_2,hkcdVertex *param_3)
+          (hknpDecoratorShape *this,int faceId,hkVector4f *planeOut,hkcdVertex *vertexBufferOut)
 
 {
   int iVar1;
@@ -230,11 +230,11 @@ void __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
 ::getMethod(MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -243,8 +243,8 @@ MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_con
 
 int __thiscall
 hknpDecoratorShape::getSupportingFace
-          (hknpDecoratorShape *this,hkVector4f *param_1,hkVector4f *param_2,Cache *param_3,
-          bool param_4,uint param_5,hkVector4f *param_6,hknpAngularTimType *param_7)
+          (hknpDecoratorShape *this,hkVector4f *direction,hkVector4f *surfacePoint,Cache *gskCache,
+          bool useB,uint prevFaceId,hkVector4f *planeOut,hknpAngularTimType *minAngleOut)
 
 {
   int iVar1;
@@ -259,11 +259,11 @@ hknpDecoratorShape::getSupportingFace
 // 142FB2920  calcMinAngleBetweenFaces  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/decorator/hknpdecoratorshape.cpp:89)
 
 hkResult __thiscall
-hknpDecoratorShape::calcMinAngleBetweenFaces(hknpDecoratorShape *this,float *param_1)
+hknpDecoratorShape::calcMinAngleBetweenFaces(hknpDecoratorShape *this,float *minAngleOut)
 
 {
   (**(code **)(this->m_coreShape->_padding_ + 0x80))();
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)minAngleOut;
 }
 
 
@@ -273,7 +273,7 @@ hknpDecoratorShape::calcMinAngleBetweenFaces(hknpDecoratorShape *this,float *par
 
 void __thiscall
 hknpDecoratorShape::getSignedDistances
-          (hknpDecoratorShape *this,SdfQuery *param_1,SdfContactPoint *param_2)
+          (hknpDecoratorShape *this,SdfQuery *input,SdfContactPoint *contactsOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2ad7. Too many branches */
@@ -287,7 +287,8 @@ hknpDecoratorShape::getSignedDistances
 
 void __thiscall
 hknpDecoratorShape::getSignedDistanceContacts
-          (hknpDecoratorShape *this,GetSignedDistanceInput *param_1,SdfContactPointOutput *param_2)
+          (hknpDecoratorShape *this,GetSignedDistanceInput *sdfInput,
+          SdfContactPointOutput *contactPointsOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2ab7. Too many branches */
@@ -332,9 +333,9 @@ int __thiscall hknpDecoratorShape::estimateNumShapeKeys(hknpDecoratorShape *this
 int __thiscall
 hknpDecoratorShape::getShapeKeys
           (hknpDecoratorShape *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_1,int param_2,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_3,
-          GetShapeKeysConfig *param_4)
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeysOut,int capacity,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> previousKey,
+          GetShapeKeysConfig *config)
 
 {
   int iVar1;
@@ -350,9 +351,8 @@ hknpDecoratorShape::getShapeKeys
 
 void __thiscall
 hknpDecoratorShape::getLeafShapes
-          (hknpDecoratorShape *this,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_1,int param_2,
-          hknpShapeCollector *param_3)
+          (hknpDecoratorShape *this,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *keys
+          ,int numKeys,hknpShapeCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2a17. Too many branches */
@@ -369,8 +369,8 @@ hknpDecoratorShape::getLeafShapes
 Slot * __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 subscribe<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-          (hkSignal2<hknpShape_const_*,unsigned_char> *this,hknpDecoratorShape *param_1,
-          pmf_6f7ab127 param_2,char *param_3)
+          (hkSignal2<hknpShape_const_*,unsigned_char> *this,hknpDecoratorShape *object,
+          pmf_6f7ab127 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -384,14 +384,14 @@ subscribe<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_cons
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpDecoratorShape **)&pSVar2->field_0x10 = param_1;
+    *(hknpDecoratorShape **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpShape_const_*,unsigned_char>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpShape_const_*,unsigned_char>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal2<hknpShape_const*___ptr64,unsigned_char>::
          MemberSlot<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const*___ptr64,unsigned_char)___ptr64>
          ::vftable;
-    *(pmf_6f7ab127 *)(pSVar2 + 1) = param_2;
+    *(pmf_6f7ab127 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -404,9 +404,9 @@ subscribe<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_cons
 
 void __thiscall
 hknpDecoratorShape::castRayImpl
-          (hknpDecoratorShape *this,hknpCollisionQueryContext *param_1,hknpRayCastQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpDecoratorShape *this,hknpCollisionQueryContext *queryContext,hknpRayCastQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2987. Too many branches */
@@ -422,9 +422,9 @@ hknpDecoratorShape::castRayImpl
 
 void __thiscall
 hknpDecoratorShape::queryPointImpl
-          (hknpDecoratorShape *this,hknpCollisionQueryContext *param_1,hknpPointQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpDecoratorShape *this,hknpCollisionQueryContext *queryContext,hknpPointQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2b97. Too many branches */
@@ -439,14 +439,14 @@ hknpDecoratorShape::queryPointImpl
 hkBool __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 unsubscribe<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_const_*,unsigned_char)>
-          (hkSignal2<hknpShape_const_*,unsigned_char> *this,hknpDecoratorShape *param_1,
-          pmf_6f7ab127 param_2)
+          (hkSignal2<hknpShape_const_*,unsigned_char> *this,hknpDecoratorShape *object,
+          pmf_6f7ab127 method)
 
 {
   undefined1 local_res20 [8];
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,(void *)param_2,(int)local_res20);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,(void *)method,(int)local_res20);
+  return (hkBool)(char)object;
 }
 
 
@@ -456,10 +456,11 @@ unsubscribe<hknpDecoratorShape,void_(__cdecl_hknpDecoratorShape::*)(hknpShape_co
 
 void __thiscall
 hknpDecoratorShape::queryAabbImpl
-          (hknpDecoratorShape *this,hknpCollisionQueryContext *param_1,hknpAabbQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,
+          (hknpDecoratorShape *this,hknpCollisionQueryContext *queryContext,hknpAabbQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpQueryFilterData *targetShapeFilterData,
+          hknpShapeQueryInfo *targetShapeInfo,
           hkArray<hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>,hkContainerHeapAllocator>
-          *param_6,hkAabb *param_7)
+          *hits,hkAabb *nmpInOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2b57. Too many branches */
@@ -475,9 +476,10 @@ hknpDecoratorShape::queryAabbImpl
 
 void __thiscall
 hknpDecoratorShape::queryAabbImpl
-          (hknpDecoratorShape *this,hknpCollisionQueryContext *param_1,hknpAabbQuery *param_2,
-          hknpShapeQueryInfo *param_3,hknpQueryFilterData *param_4,hknpShapeQueryInfo *param_5,
-          hknpCollisionQueryCollector *param_6,hkAabb *param_7)
+          (hknpDecoratorShape *this,hknpCollisionQueryContext *queryContext,hknpAabbQuery *query,
+          hknpShapeQueryInfo *queryShapeInfo,hknpQueryFilterData *targetShapeFilterData,
+          hknpShapeQueryInfo *targetShapeInfo,hknpCollisionQueryCollector *collector,
+          hkAabb *nmpInOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2b77. Too many branches */
@@ -491,7 +493,8 @@ hknpDecoratorShape::queryAabbImpl
 
 void __thiscall
 hknpDecoratorShape::buildMassProperties
-          (hknpDecoratorShape *this,MassConfig *param_1,hkDiagonalizedMassProperties *param_2)
+          (hknpDecoratorShape *this,MassConfig *massConfig,
+          hkDiagonalizedMassProperties *massPropertiesOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb28b7. Too many branches */
@@ -507,12 +510,12 @@ hknpDecoratorShape::buildMassProperties
 
 hkResult __thiscall
 hknpDecoratorShape::buildSurfaceGeometry
-          (hknpDecoratorShape *this,BuildSurfaceGeometryConfig *param_1,hkGeometry *param_2,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_3)
+          (hknpDecoratorShape *this,BuildSurfaceGeometryConfig *config,hkGeometry *geometryOut,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *edgesOut)
 
 {
   (**(code **)(this->m_coreShape->_padding_ + 0xe8))();
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)config;
 }
 
 
@@ -537,7 +540,7 @@ hknpShapeSignals * __thiscall hknpDecoratorShape::getMutationSignals(hknpDecorat
 
 void __thiscall
 hknpDecoratorShape::calcSurfaceVelocity
-          (hknpDecoratorShape *this,SurfaceVelocityInput *param_1,SurfaceVelocityOutput *param_2)
+          (hknpDecoratorShape *this,SurfaceVelocityInput *input,SurfaceVelocityOutput *output)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fb2957. Too many branches */

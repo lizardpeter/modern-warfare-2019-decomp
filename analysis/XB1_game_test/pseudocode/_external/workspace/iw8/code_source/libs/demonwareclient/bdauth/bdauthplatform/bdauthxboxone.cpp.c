@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdAuthXboxOne * __thiscall
-bdAuthXboxOne::bdAuthXboxOne(bdAuthXboxOne *this,uint param_1,char *param_2,ushort param_3)
+bdAuthXboxOne::bdAuthXboxOne(bdAuthXboxOne *this,uint titleID,char *authAddress,ushort authPort)
 
 {
-  bdAuth::bdAuth((bdAuth *)this,param_1,param_2,param_3);
+  bdAuth::bdAuth((bdAuth *)this,titleID,authAddress,authPort);
   this->_padding_ = (longlong)&_vftable_;
   bdString::bdString(&this->m_claimSandboxId);
   bdString::bdString(&this->m_claimMachineId);
@@ -23,10 +23,10 @@ bdAuthXboxOne::bdAuthXboxOne(bdAuthXboxOne *this,uint param_1,char *param_2,usho
 
 bdAuthXboxOne * __thiscall
 bdAuthXboxOne::bdAuthXboxOne
-          (bdAuthXboxOne *this,uint *param_1,bdEnvironmentString *param_2,ushort param_3)
+          (bdAuthXboxOne *this,uint *titleID,bdEnvironmentString *authAddresses,ushort authPort)
 
 {
-  bdAuth::bdAuth((bdAuth *)this,param_1,param_2,param_3);
+  bdAuth::bdAuth((bdAuth *)this,titleID,authAddresses,authPort);
   this->_padding_ = (longlong)&_vftable_;
   bdString::bdString(&this->m_claimSandboxId);
   bdString::bdString(&this->m_claimMachineId);
@@ -54,19 +54,19 @@ void __thiscall bdAuthXboxOne::~bdAuthXboxOne(bdAuthXboxOne *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuthXboxOne::authorize(bdAuthXboxOne *this,bdAuthUserInfo *param_1)
+bool __thiscall bdAuthXboxOne::authorize(bdAuthXboxOne *this,bdAuthUserInfo *userInfo)
 
 {
   bdHTTPXboxOne *pbVar1;
   bool bVar2;
   uint uVar3;
-  uint uVar4;
-  ulong64 uVar5;
+  uint userIndex;
+  ulong64 userID;
   
-  uVar5 = bdAuthUserInfo::getXboxOneUserId(param_1);
-  uVar3 = bdAuthUserInfo::getXboxOneVersion(param_1);
-  if (uVar5 == 0) {
-    uVar4 = bdAuthUserInfo::getXboxOneUserIndex(param_1);
+  userID = bdAuthUserInfo::getXboxOneUserId(userInfo);
+  uVar3 = bdAuthUserInfo::getXboxOneVersion(userInfo);
+  if (userID == 0) {
+    userIndex = bdAuthUserInfo::getXboxOneUserIndex(userInfo);
     if ((int)this->_padding_ != 0) {
       return false;
     }
@@ -77,7 +77,7 @@ bool __thiscall bdAuthXboxOne::authorize(bdAuthXboxOne *this,bdAuthUserInfo *par
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
     *(uint *)((longlong)&this->_padding_ + 4) = uVar3;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x2c;
-    bdHTTPXboxOne::setUser(pbVar1,uVar4);
+    bdHTTPXboxOne::setUser(pbVar1,userIndex);
   }
   else {
     if ((int)this->_padding_ != 0) {
@@ -91,7 +91,7 @@ bool __thiscall bdAuthXboxOne::authorize(bdAuthXboxOne *this,bdAuthUserInfo *par
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
     *(uint *)((longlong)&this->_padding_ + 4) = uVar3;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x2c;
-    bVar2 = bdHTTPXboxOne::setUserByID(pbVar1,uVar5);
+    bVar2 = bdHTTPXboxOne::setUserByID(pbVar1,userID);
     if (!bVar2) {
       *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x2c0;
       return bVar2;
@@ -106,7 +106,7 @@ bool __thiscall bdAuthXboxOne::authorize(bdAuthXboxOne *this,bdAuthUserInfo *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuthXboxOne::authorizeXBoxOne(bdAuthXboxOne *this,uint param_1,uint param_2)
+bool __thiscall bdAuthXboxOne::authorizeXBoxOne(bdAuthXboxOne *this,uint userIndex,uint version)
 
 {
   bdHTTPXboxOne *this_00;
@@ -118,9 +118,9 @@ bool __thiscall bdAuthXboxOne::authorizeXBoxOne(bdAuthXboxOne *this,uint param_1
                  ,"bdAuthXboxOne::authorizeXBoxOne",0x47,"Making Auth request for User index [%u]");
     this_00 = (bdHTTPXboxOne *)this->_padding_;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
-    *(uint *)((longlong)&this->_padding_ + 4) = param_2;
+    *(uint *)((longlong)&this->_padding_ + 4) = version;
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x2c;
-    bdHTTPXboxOne::setUser(this_00,param_1);
+    bdHTTPXboxOne::setUser(this_00,userIndex);
     bVar1 = bdAuth::makeAuth((bdAuth *)this);
     return bVar1;
   }
@@ -133,7 +133,7 @@ bool __thiscall bdAuthXboxOne::authorizeXBoxOne(bdAuthXboxOne *this,uint param_1
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-bdAuthXboxOne::authorizeXBoxOneForUserID(bdAuthXboxOne *this,ulong64 param_1,uint param_2)
+bdAuthXboxOne::authorizeXBoxOneForUserID(bdAuthXboxOne *this,ulong64 userID,uint version)
 
 {
   bdHTTPXboxOne *this_00;
@@ -148,9 +148,9 @@ bdAuthXboxOne::authorizeXBoxOneForUserID(bdAuthXboxOne *this,ulong64 param_1,uin
                "Making Auth request for User ID [%llu]");
   this_00 = (bdHTTPXboxOne *)this->_padding_;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0;
-  *(uint *)((longlong)&this->_padding_ + 4) = param_2;
+  *(uint *)((longlong)&this->_padding_ + 4) = version;
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x2c;
-  bVar1 = bdHTTPXboxOne::setUserByID(this_00,param_1);
+  bVar1 = bdHTTPXboxOne::setUserByID(this_00,userID);
   if (bVar1) {
     bVar1 = bdAuth::makeAuth((bdAuth *)this);
     return bVar1;
@@ -162,14 +162,14 @@ bdAuthXboxOne::authorizeXBoxOneForUserID(bdAuthXboxOne *this,ulong64 param_1,uin
 
 // 143585780  findCertSubstring  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthplatform/bdauthxboxone.cpp:108)
 
-bool __thiscall bdAuthXboxOne::findCertSubstring(bdAuthXboxOne *this,wchar_t *param_1)
+bool __thiscall bdAuthXboxOne::findCertSubstring(bdAuthXboxOne *this,wchar_t *sandbox)
 
 {
   wchar_t *pwVar1;
   
-  pwVar1 = wcsstr(param_1,L"CERT");
+  pwVar1 = wcsstr(sandbox,L"CERT");
   if (pwVar1 == (wchar_t *)0x0) {
-    pwVar1 = wcsstr(param_1,L".99");
+    pwVar1 = wcsstr(sandbox,L".99");
     if (pwVar1 == (wchar_t *)0x0) {
       return false;
     }
@@ -180,14 +180,14 @@ bool __thiscall bdAuthXboxOne::findCertSubstring(bdAuthXboxOne *this,wchar_t *pa
 
 // 143585890  getEnvironment  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthplatform/bdauthxboxone.cpp:114)
 
-bool __thiscall bdAuthXboxOne::getEnvironment(bdAuthXboxOne *this,bdEnvironment *param_1)
+bool __thiscall bdAuthXboxOne::getEnvironment(bdAuthXboxOne *this,bdEnvironment *environment)
 
 {
-  long lVar1;
-  int iVar2;
+  long __hrArg;
+  int iVar1;
+  wchar_t *pwVar2;
   wchar_t *pwVar3;
-  wchar_t *pwVar4;
-  undefined8 uVar5;
+  undefined8 uVar4;
   ulonglong local_res18;
   longlong *local_res20;
   undefined8 local_48;
@@ -208,24 +208,24 @@ bool __thiscall bdAuthXboxOne::getEnvironment(bdAuthXboxOne *this,bdEnvironment 
   local_30.__j = 0xa7;
   local_30.__k = '\x12';
   local_res20 = (longlong *)0x0;
-  lVar1 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.Services.XboxLiveConfiguration",&local_30,&local_res20);
-  if (lVar1 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.Services.XboxLiveConfiguration",&local_30,&local_res20);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res18 = 0;
-  iVar2 = (**(code **)(*local_res20 + 0x40))(local_res20,&local_res18);
-  if (iVar2 < 0) {
+  iVar1 = (**(code **)(*local_res20 + 0x40))(local_res20,&local_res18);
+  if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(iVar1);
   }
-  uVar5 = 0;
+  uVar4 = 0;
   if ((local_res18 != 0) &&
-     (iVar2 = __Platform_WindowsDuplicateString(local_res18,&local_48), uVar5 = local_48, iVar2 < 0)
+     (iVar1 = __Platform_WindowsDuplicateString(local_res18,&local_48), uVar4 = local_48, iVar1 < 0)
      ) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar2);
+    __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_res18);
   local_40 = 0;
@@ -236,49 +236,49 @@ bool __thiscall bdAuthXboxOne::getEnvironment(bdAuthXboxOne *this,bdEnvironment 
     (**(code **)(*local_res20 + 0x10))();
   }
   local_res18 = 0;
-  local_40 = uVar5;
+  local_40 = uVar4;
   __Platform_WindowsDeleteString(0);
-  iVar2 = __Platform_WindowsCreateStringReference(L"RETAIL",6,&local_30,&local_res20);
-  if (-1 < iVar2) {
+  iVar1 = __Platform_WindowsCreateStringReference(L"RETAIL",6,&local_30,&local_res20);
+  if (-1 < iVar1) {
     local_res18 = local_res18 & 0xffffffff00000000;
-    __Platform_WindowsCompareStringOrdinal(uVar5,local_res20,&local_res18);
+    __Platform_WindowsCompareStringOrdinal(uVar4,local_res20,&local_res18);
     if ((int)local_res18 == 0) {
       bdLogMessage(BD_LOG_INFO,"info/","bdAuth",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthplatform\\bdauthxboxone.cpp"
                    ,"bdAuthXboxOne::getEnvironment",0x77,"Setting environment to Production");
-      param_1[0] = BD_ENVIRONMENT_PROD;
-      param_1[1] = BD_ENVIRONMENT_DEV;
-      param_1[2] = BD_ENVIRONMENT_DEV;
-      param_1[3] = BD_ENVIRONMENT_DEV;
+      environment[0] = BD_ENVIRONMENT_PROD;
+      environment[1] = BD_ENVIRONMENT_DEV;
+      environment[2] = BD_ENVIRONMENT_DEV;
+      environment[3] = BD_ENVIRONMENT_DEV;
     }
     else {
-      pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar5,0);
-      pwVar4 = wcsstr(pwVar3,L"CERT");
-      if ((pwVar4 == (wchar_t *)0x0) && (pwVar3 = wcsstr(pwVar3,L".99"), pwVar3 == (wchar_t *)0x0))
+      pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar4,0);
+      pwVar3 = wcsstr(pwVar2,L"CERT");
+      if ((pwVar3 == (wchar_t *)0x0) && (pwVar2 = wcsstr(pwVar2,L".99"), pwVar2 == (wchar_t *)0x0))
       {
         bdLogMessage(BD_LOG_INFO,"info/","bdAuth",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthplatform\\bdauthxboxone.cpp"
                      ,"bdAuthXboxOne::getEnvironment",0x83,"Setting environment to Development");
-        param_1[0] = BD_ENVIRONMENT_DEV;
-        param_1[1] = BD_ENVIRONMENT_DEV;
-        param_1[2] = BD_ENVIRONMENT_DEV;
-        param_1[3] = BD_ENVIRONMENT_DEV;
+        environment[0] = BD_ENVIRONMENT_DEV;
+        environment[1] = BD_ENVIRONMENT_DEV;
+        environment[2] = BD_ENVIRONMENT_DEV;
+        environment[3] = BD_ENVIRONMENT_DEV;
       }
       else {
         bdLogMessage(BD_LOG_INFO,"info/","bdAuth",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthplatform\\bdauthxboxone.cpp"
                      ,"bdAuthXboxOne::getEnvironment",0x7d,"Setting environment to Certification");
-        param_1[0] = BD_ENVIRONMENT_CERT;
-        param_1[1] = BD_ENVIRONMENT_DEV;
-        param_1[2] = BD_ENVIRONMENT_DEV;
-        param_1[3] = BD_ENVIRONMENT_DEV;
+        environment[0] = BD_ENVIRONMENT_CERT;
+        environment[1] = BD_ENVIRONMENT_DEV;
+        environment[2] = BD_ENVIRONMENT_DEV;
+        environment[3] = BD_ENVIRONMENT_DEV;
       }
     }
-    __Platform_WindowsDeleteString(uVar5);
+    __Platform_WindowsDeleteString(uVar4);
     return true;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(iVar1);
 }
 
 
@@ -324,10 +324,12 @@ bool __thiscall bdAuthXboxOne::isLoginQueueResponse(bdAuthXboxOne *this)
 
 // 143585C90  isValidResponse  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdauth/bdauthplatform/bdauthxboxone.cpp:168)
 
-bool __thiscall bdAuthXboxOne::isValidResponse(bdAuthXboxOne *this,ulong64 param_1,ulong64 param_2)
+bool __thiscall
+bdAuthXboxOne::isValidResponse(bdAuthXboxOne *this,ulong64 expectedTaskID,ulong64 responseTaskID)
 
 {
-  if (((param_1 == 0x2d) || (param_1 == 0x41)) && ((param_2 == 0x2d || (param_2 == 0x41)))) {
+  if (((expectedTaskID == 0x2d) || (expectedTaskID == 0x41)) &&
+     ((responseTaskID == 0x2d || (responseTaskID == 0x41)))) {
     return true;
   }
   return false;
@@ -358,13 +360,13 @@ bdLobbyErrorCode __thiscall bdAuthXboxOne::handleReply(bdAuthXboxOne *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuthXboxOne::makeAuthForXBoxOne(bdAuthXboxOne *this,uint param_1)
+bool __thiscall bdAuthXboxOne::makeAuthForXBoxOne(bdAuthXboxOne *this,uint userIndex)
 
 {
   bool bVar1;
   
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x2c;
-  bdHTTPXboxOne::setUser((bdHTTPXboxOne *)this->_padding_,param_1);
+  bdHTTPXboxOne::setUser((bdHTTPXboxOne *)this->_padding_,userIndex);
   bVar1 = bdAuth::makeAuth((bdAuth *)this);
   return bVar1;
 }
@@ -374,14 +376,15 @@ bool __thiscall bdAuthXboxOne::makeAuthForXBoxOne(bdAuthXboxOne *this,uint param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall bdAuthXboxOne::createPlatformDataJson(bdAuthXboxOne *this,bdJSONSerializer *param_1)
+bool __thiscall
+bdAuthXboxOne::createPlatformDataJson(bdAuthXboxOne *this,bdJSONSerializer *platformDataJson)
 
 {
   bool bVar1;
   
-  bVar1 = bdAuth::createPlatformDataJson((bdAuth *)this,param_1);
+  bVar1 = bdAuth::createPlatformDataJson((bdAuth *)this,platformDataJson);
   if (bVar1) {
-    bVar1 = bdJSONSerializer::writeBoolean(param_1,"extended_data",true);
+    bVar1 = bdJSONSerializer::writeBoolean(platformDataJson,"extended_data",true);
     if (bVar1) {
       return true;
     }
@@ -397,7 +400,8 @@ bool __thiscall bdAuthXboxOne::createPlatformDataJson(bdAuthXboxOne *this,bdJSON
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdAuthXboxOne::processPlatformData(bdAuthXboxOne *this,bdJSONDeserializer *param_1)
+bool __thiscall
+bdAuthXboxOne::processPlatformData(bdAuthXboxOne *this,bdJSONDeserializer *responseJSON)
 
 {
   longlong lVar1;
@@ -405,10 +409,10 @@ bool __thiscall bdAuthXboxOne::processPlatformData(bdAuthXboxOne *this,bdJSONDes
   bool bVar3;
   uint uVar4;
   longlong lVar5;
-  bdLogMessageType bVar6;
-  char *pcVar7;
+  bdLogMessageType type;
+  char *baseChannel;
   undefined1 auStackY_2508 [32];
-  char *pcVar8;
+  char *format;
   bdJSONDeserializer local_24c8;
   undefined8 local_24a8;
   char local_24a0 [40];
@@ -519,9 +523,9 @@ bool __thiscall bdAuthXboxOne::processPlatformData(bdAuthXboxOne *this,bdJSONDes
   local_24a0[0x1e] = '\0';
   local_24a0[0x1f] = '\0';
   memset(local_2478 + 0x40,0,0x1001);
-  bVar2 = bdJSONDeserializer::hasKey(param_1,"extra_data");
+  bVar2 = bdJSONDeserializer::hasKey(responseJSON,"extra_data");
   if (bVar2) {
-    bVar2 = bdJSONDeserializer::getString(param_1,"extra_data",local_1428,0x1400);
+    bVar2 = bdJSONDeserializer::getString(responseJSON,"extra_data",local_1428,0x1400);
     if (!bVar2) goto LAB_143585e05;
     bVar2 = bdJSONDeserializer::parse(&local_24c8,local_1428);
     if (!bVar2) goto LAB_143585e05;
@@ -565,10 +569,10 @@ bool __thiscall bdAuthXboxOne::processPlatformData(bdAuthXboxOne *this,bdJSONDes
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthplatform\\bdauthxboxone.cpp"
                    ,"bdAuthXboxOne::processPlatformData",0x113,
                    "Fatal: Failed to decode XboxOne ConsoleID from Auth server");
-    pcVar8 = "Fatal: Failed to decode XboxOne ConsoleID from Auth server";
+    format = "Fatal: Failed to decode XboxOne ConsoleID from Auth server";
     uVar4 = 0x114;
-    pcVar7 = "err/";
-    bVar6 = BD_LOG_ERROR;
+    baseChannel = "err/";
+    type = BD_LOG_ERROR;
     bVar2 = true;
   }
   else {
@@ -581,15 +585,15 @@ LAB_143585e05:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthplatform\\bdauthxboxone.cpp"
                  ,"bdAuthXboxOne::processPlatformData",0xe7,"Failed to read Auth Extra Data");
 LAB_143585e3d:
-    pcVar8 = "Expected Extended Auth Information but got nothing";
+    format = "Expected Extended Auth Information but got nothing";
     uVar4 = 0x102;
-    pcVar7 = "warn/";
-    bVar6 = BD_LOG_WARNING;
+    baseChannel = "warn/";
+    type = BD_LOG_WARNING;
     bVar2 = false;
   }
-  bdLogMessage(bVar6,pcVar7,"bdAuth",
+  bdLogMessage(type,baseChannel,"bdAuth",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdauth\\bdauthplatform\\bdauthxboxone.cpp"
-               ,"bdAuthXboxOne::processPlatformData",uVar4,pcVar8);
+               ,"bdAuthXboxOne::processPlatformData",uVar4,format);
 LAB_143585e72:
   bdJSONDeserializer::~bdJSONDeserializer(&local_24c8);
   return bVar2;

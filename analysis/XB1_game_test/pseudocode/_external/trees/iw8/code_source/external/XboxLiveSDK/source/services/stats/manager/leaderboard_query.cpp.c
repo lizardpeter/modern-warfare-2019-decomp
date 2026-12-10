@@ -28,10 +28,10 @@ xbox::services::leaderboard::leaderboard_query::leaderboard_query(leaderboard_qu
 
 void __thiscall
 xbox::services::leaderboard::leaderboard_query::set_skip_result_to_me
-          (leaderboard_query *this,bool param_1)
+          (leaderboard_query *this,bool skipResultToMe)
 
 {
-  this->m_skipResultToMe = param_1;
+  this->m_skipResultToMe = skipResultToMe;
   return;
 }
 
@@ -40,10 +40,10 @@ xbox::services::leaderboard::leaderboard_query::set_skip_result_to_me
 
 void __thiscall
 xbox::services::leaderboard::leaderboard_query::set_skip_result_to_rank
-          (leaderboard_query *this,uint param_1)
+          (leaderboard_query *this,uint skipResultToRank)
 
 {
-  this->m_skipResultToRank = param_1;
+  this->m_skipResultToRank = skipResultToRank;
   return;
 }
 
@@ -51,10 +51,10 @@ xbox::services::leaderboard::leaderboard_query::set_skip_result_to_rank
 // 1433CBF20  set_max_items  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/services/stats/manager/leaderboard_query.cpp:35)
 
 void __thiscall
-xbox::services::leaderboard::leaderboard_query::set_max_items(leaderboard_query *this,uint param_1)
+xbox::services::leaderboard::leaderboard_query::set_max_items(leaderboard_query *this,uint maxItems)
 
 {
-  this->m_maxItems = param_1;
+  this->m_maxItems = maxItems;
   return;
 }
 
@@ -62,11 +62,10 @@ xbox::services::leaderboard::leaderboard_query::set_max_items(leaderboard_query 
 // 1433CBF30  set_order  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/services/stats/manager/leaderboard_query.cpp:40)
 
 void __thiscall
-xbox::services::leaderboard::leaderboard_query::set_order
-          (leaderboard_query *this,sort_order param_1)
+xbox::services::leaderboard::leaderboard_query::set_order(leaderboard_query *this,sort_order order)
 
 {
-  this->m_order = param_1;
+  this->m_order = order;
   return;
 }
 
@@ -75,10 +74,10 @@ xbox::services::leaderboard::leaderboard_query::set_order
 
 void __thiscall
 xbox::services::leaderboard::leaderboard_query::set_callback_id
-          (leaderboard_query *this,ulong64 param_1)
+          (leaderboard_query *this,ulong64 callbackId)
 
 {
-  this->m_callbackId = param_1;
+  this->m_callbackId = callbackId;
   return;
 }
 
@@ -146,19 +145,21 @@ xbox::services::leaderboard::leaderboard_query::_Continuation_token(leaderboard_
 void __thiscall
 xbox::services::leaderboard::leaderboard_query::_Set_continuation_token
           (leaderboard_query *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
+          *continuationToken)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_continuationToken != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_continuationToken != continuationToken) {
+    _Ptr = continuationToken;
+    if (7 < *(ulonglong *)&continuationToken->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+              continuationToken;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_continuationToken,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_continuationToken,(wchar_t *)_Ptr,*(ulong64 *)&continuationToken->field_0x10
+              );
     return;
   }
   return;
@@ -170,19 +171,18 @@ xbox::services::leaderboard::leaderboard_query::_Set_continuation_token
 void __thiscall
 xbox::services::leaderboard::leaderboard_query::_Set_stat_name
           (leaderboard_query *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *statName)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_statName != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_statName != statName) {
+    _Ptr = statName;
+    if (7 < *(ulonglong *)&statName->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)statName;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_statName,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_statName,(wchar_t *)_Ptr,*(ulong64 *)&statName->field_0x10);
     return;
   }
   return;
@@ -194,19 +194,19 @@ xbox::services::leaderboard::leaderboard_query::_Set_stat_name
 void __thiscall
 xbox::services::leaderboard::leaderboard_query::_Set_social_group
           (leaderboard_query *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *socialGroup)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
   
-  if (&this->m_socialGroup != param_1) {
-    pbVar1 = param_1;
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1
-      ;
+  if (&this->m_socialGroup != socialGroup) {
+    _Ptr = socialGroup;
+    if (7 < *(ulonglong *)&socialGroup->field_0x18) {
+      _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+              socialGroup;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (&this->m_socialGroup,(wchar_t *)pbVar1,*(ulong64 *)&param_1->field_0x10);
+              (&this->m_socialGroup,(wchar_t *)_Ptr,*(ulong64 *)&socialGroup->field_0x10);
     return;
   }
   return;

@@ -7,7 +7,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkRadixSort::sort16(SortData16 *param_1,int param_2,SortData16 *param_3)
+void __cdecl hkRadixSort::sort16(SortData16 *data,int numObjects,SortData16 *buffer)
 
 {
   int *piVar1;
@@ -158,9 +158,9 @@ void __cdecl hkRadixSort::sort16(SortData16 *param_1,int param_2,SortData16 *par
   local_1078 = local_1818;
   local_1058 = local_1818;
   local_1038 = local_1818;
-  if (0 < param_2) {
-    uVar7 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    pbVar6 = (param_1->field0_0x0).m_keys + 1;
+  if (0 < numObjects) {
+    uVar7 = (ulonglong)((numObjects - 1U >> 2) + 1);
+    pbVar6 = (data->field0_0x0).m_keys + 1;
     do {
       *(int *)(local_1818 + (ulonglong)pbVar6[-1] * 4) =
            *(int *)(local_1818 + (ulonglong)pbVar6[-1] * 4) + 1;
@@ -183,8 +183,8 @@ void __cdecl hkRadixSort::sort16(SortData16 *param_1,int param_2,SortData16 *par
     } while (uVar7 != 0);
   }
   lVar8 = 0;
-  local_1018 = param_3;
-  local_818 = param_1;
+  local_1018 = buffer;
+  local_818 = data;
   lVar10 = lVar8;
   do {
     lVar3 = *(longlong *)((longlong)alStack_810 + lVar10 + -8);
@@ -196,9 +196,9 @@ void __cdecl hkRadixSort::sort16(SortData16 *param_1,int param_2,SortData16 *par
     *(longlong *)((longlong)alStack_810 + lVar10) = lVar3 + (longlong)*piVar1 * 4;
     lVar10 = lVar10 + 8;
   } while (lVar8 < 0x3fc);
-  if (0 < param_2) {
-    lVar8 = ((longlong)param_2 - 1U >> 2) + 1;
-    pSVar9 = param_1 + 2;
+  if (0 < numObjects) {
+    lVar8 = ((longlong)numObjects - 1U >> 2) + 1;
+    pSVar9 = data + 2;
     lVar10 = lVar8;
     do {
       bVar2 = pSVar9[-2].field0_0x0.m_keys[0];
@@ -220,7 +220,7 @@ void __cdecl hkRadixSort::sort16(SortData16 *param_1,int param_2,SortData16 *par
       lVar10 = lVar10 + -1;
       pSVar9 = pSVar9 + 4;
     } while (lVar10 != 0);
-    pbVar6 = param_3[2].field0_0x0.m_keys + 1;
+    pbVar6 = buffer[2].field0_0x0.m_keys + 1;
     do {
       bVar2 = pbVar6[-8];
       puVar5 = (undefined4 *)alStack_810[(ulonglong)bVar2 - 1];
@@ -253,7 +253,7 @@ void __cdecl hkRadixSort::sort16(SortData16 *param_1,int param_2,SortData16 *par
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *param_3)
+void __cdecl hkRadixSort::sort64(SortData64 *data,int numObjects,SortData64 *buffer)
 
 {
   int *piVar1;
@@ -803,9 +803,9 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
   local_4078 = local_6018;
   local_4058 = local_6018;
   local_4038 = local_6018;
-  if (0 < param_2) {
-    uVar10 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    pbVar9 = (param_1->field0_0x0).m_keys + 1;
+  if (0 < numObjects) {
+    uVar10 = (ulonglong)((numObjects - 1U >> 2) + 1);
+    pbVar9 = (data->field0_0x0).m_keys + 1;
     do {
       *(int *)(local_6018 + (ulonglong)pbVar9[-1] * 4) =
            *(int *)(local_6018 + (ulonglong)pbVar9[-1] * 4) + 1;
@@ -876,14 +876,14 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
     } while (uVar10 != 0);
   }
   lVar11 = 0;
-  local_4018 = param_3;
-  local_3818 = param_1;
-  local_3018 = param_3;
-  local_2818 = param_1;
-  local_2018 = param_3;
-  local_1818 = param_1;
-  local_1018 = param_3;
-  local_818 = param_1;
+  local_4018 = buffer;
+  local_3818 = data;
+  local_3018 = buffer;
+  local_2818 = data;
+  local_2018 = buffer;
+  local_1818 = data;
+  local_1018 = buffer;
+  local_818 = data;
   lVar13 = lVar11;
   do {
     *(longlong *)((longlong)alStack_4010 + lVar13) =
@@ -913,9 +913,9 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
          (longlong)*piVar1 * 0x10 + *(longlong *)((longlong)alStack_810 + lVar13 + -8);
     lVar13 = lVar13 + 8;
   } while (lVar11 < 0x3fc);
-  if (0 < param_2) {
-    lVar11 = ((longlong)param_2 - 1U >> 2) + 1;
-    pSVar12 = param_1 + 2;
+  if (0 < numObjects) {
+    lVar11 = ((longlong)numObjects - 1U >> 2) + 1;
+    pSVar12 = data + 2;
     lVar13 = lVar11;
     do {
       bVar2 = pSVar12[-2].field0_0x0.m_keys[0];
@@ -948,7 +948,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pSVar12 = pSVar12 + 4;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 1;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 1;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -981,7 +981,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_1[2].field0_0x0.m_keys + 2;
+    pbVar9 = data[2].field0_0x0.m_keys + 2;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -1014,7 +1014,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 3;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 3;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -1047,7 +1047,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_1[2].field0_0x0.m_keys + 4;
+    pbVar9 = data[2].field0_0x0.m_keys + 4;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -1080,7 +1080,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 5;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 5;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -1113,7 +1113,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_1[2].field0_0x0.m_keys + 6;
+    pbVar9 = data[2].field0_0x0.m_keys + 6;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -1146,7 +1146,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 7;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 7;
     do {
       bVar2 = pbVar9[-0x20];
       uVar7 = *(undefined8 *)(pbVar9 + -0x1f);
@@ -1191,7 +1191,7 @@ void __cdecl hkRadixSort::sort64(SortData64 *param_1,int param_2,SortData64 *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *param_1,int param_2,SortData16 *param_3)
+hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *data,int numObjects,SortData16 *buffer)
 
 {
   int *piVar1;
@@ -1342,9 +1342,9 @@ hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *param_1,int param_2,SortD
   auStack_1078 = auStack_1818;
   auStack_1058 = auStack_1818;
   auStack_1038 = auStack_1818;
-  if (0 < param_2) {
-    uVar7 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    pbVar6 = (param_1->field0_0x0).m_keys + 1;
+  if (0 < numObjects) {
+    uVar7 = (ulonglong)((numObjects - 1U >> 2) + 1);
+    pbVar6 = (data->field0_0x0).m_keys + 1;
     do {
       *(int *)(auStack_1818 + (ulonglong)pbVar6[-1] * 4) =
            *(int *)(auStack_1818 + (ulonglong)pbVar6[-1] * 4) + 1;
@@ -1367,8 +1367,8 @@ hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *param_1,int param_2,SortD
     } while (uVar7 != 0);
   }
   lVar8 = 0;
-  pSStack_1018 = param_3;
-  pSStack_818 = param_1;
+  pSStack_1018 = buffer;
+  pSStack_818 = data;
   lVar10 = lVar8;
   do {
     lVar3 = *(longlong *)((longlong)alStack_810 + lVar10 + -8);
@@ -1380,9 +1380,9 @@ hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *param_1,int param_2,SortD
     *(longlong *)((longlong)alStack_810 + lVar10) = lVar3 + (longlong)*piVar1 * 4;
     lVar10 = lVar10 + 8;
   } while (lVar8 < 0x3fc);
-  if (0 < param_2) {
-    lVar8 = ((longlong)param_2 - 1U >> 2) + 1;
-    pSVar9 = param_1 + 2;
+  if (0 < numObjects) {
+    lVar8 = ((longlong)numObjects - 1U >> 2) + 1;
+    pSVar9 = data + 2;
     lVar10 = lVar8;
     do {
       bVar2 = pSVar9[-2].field0_0x0.m_keys[0];
@@ -1404,7 +1404,7 @@ hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *param_1,int param_2,SortD
       lVar10 = lVar10 + -1;
       pSVar9 = pSVar9 + 4;
     } while (lVar10 != 0);
-    pbVar6 = param_3[2].field0_0x0.m_keys + 1;
+    pbVar6 = buffer[2].field0_0x0.m_keys + 1;
     do {
       bVar2 = pbVar6[-8];
       puVar5 = (undefined4 *)alStack_810[(ulonglong)bVar2 - 1];
@@ -1439,7 +1439,7 @@ hkRadixSort::sort<hkRadixSort::SortData16>(SortData16 *param_1,int param_2,SortD
 
 void __cdecl
 hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
-          (SortData32T<unsigned_int> *param_1,int param_2,SortData32T<unsigned_int> *param_3)
+          (SortData32T<unsigned_int> *data,int numObjects,SortData32T<unsigned_int> *buffer)
 
 {
   int *piVar1;
@@ -1723,9 +1723,9 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
   auStack_2078 = auStack_3018;
   auStack_2058 = auStack_3018;
   auStack_2038 = auStack_3018;
-  if (0 < param_2) {
-    uVar8 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    pbVar7 = (param_1->field0_0x0).m_keys + 1;
+  if (0 < numObjects) {
+    uVar8 = (ulonglong)((numObjects - 1U >> 2) + 1);
+    pbVar7 = (data->field0_0x0).m_keys + 1;
     do {
       *(int *)(auStack_3018 + (ulonglong)pbVar7[-1] * 4) =
            *(int *)(auStack_3018 + (ulonglong)pbVar7[-1] * 4) + 1;
@@ -1764,10 +1764,10 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
     } while (uVar8 != 0);
   }
   lVar9 = 0;
-  pSStack_2018 = param_3;
-  pSStack_1818 = param_1;
-  pSStack_1018 = param_3;
-  pSStack_818 = param_1;
+  pSStack_2018 = buffer;
+  pSStack_1818 = data;
+  pSStack_1018 = buffer;
+  pSStack_818 = data;
   lVar11 = lVar9;
   do {
     lVar3 = *(longlong *)((longlong)alStack_1810 + lVar11 + -8);
@@ -1785,9 +1785,9 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
     *(longlong *)((longlong)alStack_810 + lVar11) = lVar3 + (longlong)*piVar1 * 8;
     lVar11 = lVar11 + 8;
   } while (lVar9 < 0x3fc);
-  if (0 < param_2) {
-    lVar9 = ((longlong)param_2 - 1U >> 2) + 1;
-    pSVar10 = param_1 + 2;
+  if (0 < numObjects) {
+    lVar9 = ((longlong)numObjects - 1U >> 2) + 1;
+    pSVar10 = data + 2;
     lVar11 = lVar9;
     do {
       bVar2 = pSVar10[-2].field0_0x0.m_keys[0];
@@ -1809,7 +1809,7 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
       lVar11 = lVar11 + -1;
       pSVar10 = pSVar10 + 4;
     } while (lVar11 != 0);
-    pbVar7 = param_3[2].field0_0x0.m_keys + 1;
+    pbVar7 = buffer[2].field0_0x0.m_keys + 1;
     lVar11 = lVar9;
     do {
       bVar2 = pbVar7[-0x10];
@@ -1831,7 +1831,7 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
       lVar11 = lVar11 + -1;
       pbVar7 = pbVar7 + 0x20;
     } while (lVar11 != 0);
-    pbVar7 = param_1[2].field0_0x0.m_keys + 2;
+    pbVar7 = data[2].field0_0x0.m_keys + 2;
     lVar11 = lVar9;
     do {
       bVar2 = pbVar7[-0x10];
@@ -1853,7 +1853,7 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
       lVar11 = lVar11 + -1;
       pbVar7 = pbVar7 + 0x20;
     } while (lVar11 != 0);
-    pbVar7 = param_3[2].field0_0x0.m_keys + 3;
+    pbVar7 = buffer[2].field0_0x0.m_keys + 3;
     do {
       bVar2 = pbVar7[-0x10];
       puVar6 = (undefined8 *)alStack_810[(ulonglong)bVar2 - 1];
@@ -1887,7 +1887,7 @@ hkRadixSort::sort<hkRadixSort::SortData32T<unsigned_int>_>
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortData64 *param_3)
+hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *data,int numObjects,SortData64 *buffer)
 
 {
   int *piVar1;
@@ -2437,9 +2437,9 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
   auStack_4078 = auStack_6018;
   auStack_4058 = auStack_6018;
   auStack_4038 = auStack_6018;
-  if (0 < param_2) {
-    uVar10 = (ulonglong)((param_2 - 1U >> 2) + 1);
-    pbVar9 = (param_1->field0_0x0).m_keys + 1;
+  if (0 < numObjects) {
+    uVar10 = (ulonglong)((numObjects - 1U >> 2) + 1);
+    pbVar9 = (data->field0_0x0).m_keys + 1;
     do {
       *(int *)(auStack_6018 + (ulonglong)pbVar9[-1] * 4) =
            *(int *)(auStack_6018 + (ulonglong)pbVar9[-1] * 4) + 1;
@@ -2510,14 +2510,14 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
     } while (uVar10 != 0);
   }
   lVar11 = 0;
-  pSStack_4018 = param_3;
-  pSStack_3818 = param_1;
-  pSStack_3018 = param_3;
-  pSStack_2818 = param_1;
-  pSStack_2018 = param_3;
-  pSStack_1818 = param_1;
-  pSStack_1018 = param_3;
-  pSStack_818 = param_1;
+  pSStack_4018 = buffer;
+  pSStack_3818 = data;
+  pSStack_3018 = buffer;
+  pSStack_2818 = data;
+  pSStack_2018 = buffer;
+  pSStack_1818 = data;
+  pSStack_1018 = buffer;
+  pSStack_818 = data;
   lVar13 = lVar11;
   do {
     *(longlong *)((longlong)alStack_4010 + lVar13) =
@@ -2547,9 +2547,9 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
          (longlong)*piVar1 * 0x10 + *(longlong *)((longlong)alStack_810 + lVar13 + -8);
     lVar13 = lVar13 + 8;
   } while (lVar11 < 0x3fc);
-  if (0 < param_2) {
-    lVar11 = ((longlong)param_2 - 1U >> 2) + 1;
-    pSVar12 = param_1 + 2;
+  if (0 < numObjects) {
+    lVar11 = ((longlong)numObjects - 1U >> 2) + 1;
+    pSVar12 = data + 2;
     lVar13 = lVar11;
     do {
       bVar2 = pSVar12[-2].field0_0x0.m_keys[0];
@@ -2582,7 +2582,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pSVar12 = pSVar12 + 4;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 1;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 1;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -2615,7 +2615,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_1[2].field0_0x0.m_keys + 2;
+    pbVar9 = data[2].field0_0x0.m_keys + 2;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -2648,7 +2648,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 3;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 3;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -2681,7 +2681,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_1[2].field0_0x0.m_keys + 4;
+    pbVar9 = data[2].field0_0x0.m_keys + 4;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -2714,7 +2714,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 5;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 5;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -2747,7 +2747,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_1[2].field0_0x0.m_keys + 6;
+    pbVar9 = data[2].field0_0x0.m_keys + 6;
     lVar13 = lVar11;
     do {
       bVar2 = pbVar9[-0x20];
@@ -2780,7 +2780,7 @@ hkRadixSort::sort<hkRadixSort::SortData64>(SortData64 *param_1,int param_2,SortD
       lVar13 = lVar13 + -1;
       pbVar9 = pbVar9 + 0x40;
     } while (lVar13 != 0);
-    pbVar9 = param_3[2].field0_0x0.m_keys + 7;
+    pbVar9 = buffer[2].field0_0x0.m_keys + 7;
     do {
       bVar2 = pbVar9[-0x20];
       uVar7 = *(undefined8 *)(pbVar9 + -0x1f);

@@ -7,9 +7,9 @@
 
 void __thiscall
 hknpManifoldEventCreator::manifoldProcessCallback
-          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifold *param_5)
+          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,
+          hknpManifold *manifold)
 
 {
   undefined1 auStack_e8 [32];
@@ -41,37 +41,37 @@ hknpManifoldEventCreator::manifoldProcessCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  if ((param_5->m_isNewManifold != '\0') ||
-     (((param_5->m_collisionCache->m_manifoldSolverInfo).m_flags.m_storage & 0x20) != 0)) {
-    local_88 = param_5->_padding_;
-    lStack_80 = param_5->_padding_;
-    lStack_78 = param_5->_padding_;
-    lStack_70 = param_5->_padding_;
-    local_b4 = (param_3->m_shapeKey).m_value;
-    local_94 = *(undefined4 *)((longlong)&param_5->_padding_ + 4);
-    local_b7 = (param_5->m_dataFields).m_storage & 8;
-    local_b0 = (param_4->m_shapeKey).m_value;
-    local_bc = (param_4->m_body->m_id).m_serialAndIndex;
-    local_c0 = (param_3->m_body->m_id).m_serialAndIndex;
-    local_b8 = (param_5->m_isNewManifold == '\0') + '\x01';
-    local_68 = param_5->_padding_;
-    lStack_60 = param_5->_padding_;
-    local_58 = param_5->_padding_;
-    lStack_50 = param_5->_padding_;
-    lStack_48 = param_5->_padding_;
-    lStack_40 = param_5->_padding_;
-    local_38 = param_5->_padding_;
-    lStack_30 = param_5->_padding_;
-    lStack_28 = param_5->_padding_;
-    lStack_20 = param_5->_padding_;
+  if ((manifold->m_isNewManifold != '\0') ||
+     (((manifold->m_collisionCache->m_manifoldSolverInfo).m_flags.m_storage & 0x20) != 0)) {
+    local_88 = manifold->_padding_;
+    lStack_80 = manifold->_padding_;
+    lStack_78 = manifold->_padding_;
+    lStack_70 = manifold->_padding_;
+    local_b4 = (cdBodyA->m_shapeKey).m_value;
+    local_94 = *(undefined4 *)((longlong)&manifold->_padding_ + 4);
+    local_b7 = (manifold->m_dataFields).m_storage & 8;
+    local_b0 = (cdBodyB->m_shapeKey).m_value;
+    local_bc = (cdBodyB->m_body->m_id).m_serialAndIndex;
+    local_c0 = (cdBodyA->m_body->m_id).m_serialAndIndex;
+    local_b8 = (manifold->m_isNewManifold == '\0') + '\x01';
+    local_68 = manifold->_padding_;
+    lStack_60 = manifold->_padding_;
+    local_58 = manifold->_padding_;
+    lStack_50 = manifold->_padding_;
+    lStack_48 = manifold->_padding_;
+    lStack_40 = manifold->_padding_;
+    local_38 = manifold->_padding_;
+    lStack_30 = manifold->_padding_;
+    lStack_28 = manifold->_padding_;
+    lStack_20 = manifold->_padding_;
     local_a8 = (hknpManifoldCollisionCache *)0x0;
     if (local_b7 == 0) {
-      local_a8 = param_5->m_collisionCache;
+      local_a8 = manifold->m_collisionCache;
     }
     local_c8 = 0xb0;
-    local_98 = (undefined4)param_5->_padding_;
+    local_98 = (undefined4)manifold->_padding_;
     local_c6 = 0x10401;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_c8);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_c8);
   }
   return;
 }
@@ -84,9 +84,9 @@ hknpManifoldEventCreator::manifoldProcessCallback
 
 void __thiscall
 hknpManifoldEventCreator::postContactJacobianReused
-          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *param_1,
-          hknpSolverInfo *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifoldCollisionCache *param_5,hknpStreamContactJacobian *param_6)
+          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo
+          ,hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,hknpManifoldCollisionCache *cache,
+          hknpStreamContactJacobian *__formal)
 
 {
   undefined1 auStack_e8 [32];
@@ -102,17 +102,17 @@ hknpManifoldEventCreator::postContactJacobianReused
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  if (((param_5->m_manifoldSolverInfo).m_flags.m_storage & 0x40) != 0) {
-    local_b4 = (param_3->m_shapeKey).m_value;
-    local_b0 = (param_4->m_shapeKey).m_value;
-    local_bc = (param_4->m_body->m_id).m_serialAndIndex;
-    local_c0 = (param_3->m_body->m_id).m_serialAndIndex;
+  if (((cache->m_manifoldSolverInfo).m_flags.m_storage & 0x40) != 0) {
+    local_b4 = (cdBodyA->m_shapeKey).m_value;
+    local_b0 = (cdBodyB->m_shapeKey).m_value;
+    local_bc = (cdBodyB->m_body->m_id).m_serialAndIndex;
+    local_c0 = (cdBodyA->m_body->m_id).m_serialAndIndex;
     local_c8 = 0xb0;
     local_c6 = 0x10401;
     local_b8 = 4;
-    local_a8 = param_5;
+    local_a8 = cache;
     local_98 = 0xffffffff;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_c8);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_c8);
   }
   return;
 }
@@ -125,11 +125,11 @@ hknpManifoldEventCreator::postContactJacobianReused
 
 void __thiscall
 hknpManifoldEventCreator::manifoldDestroyedCallback
-          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpBodyId *param_3,hknpBodyId *param_4,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6,
-          hknpManifoldCollisionCache *param_7)
+          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpBodyId *bodyIdA,hknpBodyId *bodyIdB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyB,
+          hknpManifoldCollisionCache *cache)
 
 {
   undefined1 auStack_e8 [32];
@@ -145,17 +145,17 @@ hknpManifoldEventCreator::manifoldDestroyedCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  if (((param_7->m_manifoldSolverInfo).m_flags.m_storage & 0x80) != 0) {
+  if (((cache->m_manifoldSolverInfo).m_flags.m_storage & 0x80) != 0) {
     local_c6 = 0x10401;
     local_b8 = 8;
     local_a8 = 0;
-    local_b0 = param_6->m_value;
+    local_b0 = shapeKeyB->m_value;
     local_98 = 0xffffffff;
-    local_bc = param_4->m_serialAndIndex;
-    local_b4 = param_5->m_value;
-    local_c0 = param_3->m_serialAndIndex;
+    local_bc = bodyIdB->m_serialAndIndex;
+    local_b4 = shapeKeyA->m_value;
+    local_c0 = bodyIdA->m_serialAndIndex;
     local_c8 = 0xb0;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_c8);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_c8);
   }
   return;
 }
@@ -168,9 +168,9 @@ hknpManifoldEventCreator::manifoldDestroyedCallback
 
 void __thiscall
 hknpManifoldEventCreator::manifoldFullCastCallback
-          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldFullCastCallbackInput *param_5)
+          (hknpManifoldEventCreator *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,
+          ManifoldFullCastCallbackInput *input)
 
 {
   hkFlags<hknpManifoldSolverInfo::FlagsEnum,unsigned_short> *phVar1;
@@ -207,14 +207,14 @@ hknpManifoldEventCreator::manifoldFullCastCallback
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  phVar2 = param_5->m_manifold;
+  phVar2 = input->m_manifold;
   if (phVar2->m_isNewManifold != '\0') {
-    phVar1 = &(param_5->m_collisionCache->m_manifoldSolverInfo).m_flags;
+    phVar1 = &(input->m_collisionCache->m_manifoldSolverInfo).m_flags;
     phVar1->m_storage = phVar1->m_storage | 0xa0;
-    local_b4 = (undefined4)param_3->_padding_;
-    local_b0 = (undefined4)param_4->_padding_;
-    local_bc = *(undefined4 *)(param_4->_padding_ + 0x70);
-    local_c0 = *(undefined4 *)(param_3->_padding_ + 0x70);
+    local_b4 = (undefined4)cdBodyA->_padding_;
+    local_b0 = (undefined4)cdBodyB->_padding_;
+    local_bc = *(undefined4 *)(cdBodyB->_padding_ + 0x70);
+    local_c0 = *(undefined4 *)(cdBodyA->_padding_ + 0x70);
     local_c8 = 0xb0;
     local_c4 = 1;
     local_c5 = 4;
@@ -244,7 +244,7 @@ hknpManifoldEventCreator::manifoldFullCastCallback
       lStack_20 = phVar2->_padding_;
     }
     local_c6 = 1;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_c8);
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_c8);
   }
   return;
 }

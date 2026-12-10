@@ -4,7 +4,7 @@
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 hclSimpleWindAction * __thiscall
-hclSimpleWindAction::hclSimpleWindAction(hclSimpleWindAction *this,hkVector4f *param_1)
+hclSimpleWindAction::hclSimpleWindAction(hclSimpleWindAction *this,hkVector4f *windDirection)
 
 {
   undefined1 auVar1 [16];
@@ -24,7 +24,7 @@ hclSimpleWindAction::hclSimpleWindAction(hclSimpleWindAction *this,hkVector4f *p
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   *(undefined ***)this = vftable;
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(windDirection->m_quad).m128_f32;
   auVar4 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar5 = vsubps_avx(auVar6,auVar4);
   auVar3 = vcmpps_avx(auVar4,auVar6,2);
@@ -62,10 +62,10 @@ hclSimpleWindAction::hclSimpleWindAction(hclSimpleWindAction *this,hkVector4f *p
 
 // 142D188A0  step  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/action/simplewind/hclsimplewindaction.cpp:31)
 
-void __thiscall hclSimpleWindAction::step(hclSimpleWindAction *this,float param_1)
+void __thiscall hclSimpleWindAction::step(hclSimpleWindAction *this,float deltaTime)
 
 {
-  this->m_currentTime = param_1 + this->m_currentTime;
+  this->m_currentTime = deltaTime + this->m_currentTime;
   _updateAirVelocity(this);
   return;
 }
@@ -114,7 +114,8 @@ hkVector4f * __thiscall hclSimpleWindAction::getCurrentAirVelocity(hclSimpleWind
 
 void __thiscall
 hclSimpleWindAction::apply
-          (hclSimpleWindAction *this,hclSimClothInstance *param_1,float param_2,hkVector4f *param_3)
+          (hclSimpleWindAction *this,hclSimClothInstance *simClothInstance,float timeStep,
+          hkVector4f *forceAccumulatorInOut)
 
 {
   float fVar1;
@@ -134,18 +135,18 @@ hclSimpleWindAction::apply
   undefined1 auVar15 [16];
   float fVar16;
   
-  uVar2 = *(uint *)&(param_1->m_particlePositions).field_0x8;
+  uVar2 = *(uint *)&(simClothInstance->m_particlePositions).field_0x8;
   uVar14 = (ulonglong)uVar2;
-  fVar16 = param_1->m_simClothData->m_totalMass;
+  fVar16 = simClothInstance->m_simClothData->m_totalMass;
   if (fVar16 != 0.0) {
-    pfVar10 = *(float **)&param_1->m_simClothData->m_particleDatas;
-    pauVar12 = *(undefined1 (**) [16])&param_1->m_particlePositions;
-    pauVar13 = *(undefined1 (**) [16])&param_1->m_particlePositionsPrevious;
+    pfVar10 = *(float **)&simClothInstance->m_simClothData->m_particleDatas;
+    pauVar12 = *(undefined1 (**) [16])&simClothInstance->m_particlePositions;
+    pauVar13 = *(undefined1 (**) [16])&simClothInstance->m_particlePositionsPrevious;
     fVar16 = 1.0 / fVar16;
-    if (*(uint *)&(param_1->m_particleNormals).field_0x8 == uVar2) {
-      pauVar11 = *(undefined1 (**) [16])&param_1->m_particleNormals;
+    if (*(uint *)&(simClothInstance->m_particleNormals).field_0x8 == uVar2) {
+      pauVar11 = *(undefined1 (**) [16])&simClothInstance->m_particleNormals;
       if (0 < (int)uVar2) {
-        auVar3 = vshufps_avx(ZEXT416((uint)(-1.0 / param_2)),ZEXT416((uint)(-1.0 / param_2)),0);
+        auVar3 = vshufps_avx(ZEXT416((uint)(-1.0 / timeStep)),ZEXT416((uint)(-1.0 / timeStep)),0);
         do {
           auVar15 = *pauVar11;
           pauVar11 = pauVar11 + 1;
@@ -156,30 +157,30 @@ hclSimpleWindAction::apply
           fVar6 = (this->m_airVelocity).m_quad.m128_f32[3];
           auVar15 = ZEXT416((uint)(ABS(auVar15._0_4_) * this->m_maximumDrag * fVar16 * *pfVar10));
           auVar15 = vshufps_avx(auVar15,auVar15,0);
-          fVar7 = (param_3->m_quad).m128_f32[1];
-          fVar8 = (param_3->m_quad).m128_f32[2];
-          fVar9 = (param_3->m_quad).m128_f32[3];
-          (param_3->m_quad).m128_f32[0] =
+          fVar7 = (forceAccumulatorInOut->m_quad).m128_f32[1];
+          fVar8 = (forceAccumulatorInOut->m_quad).m128_f32[2];
+          fVar9 = (forceAccumulatorInOut->m_quad).m128_f32[3];
+          (forceAccumulatorInOut->m_quad).m128_f32[0] =
                auVar15._0_4_ *
                (auVar4._0_4_ * auVar3._0_4_ + (this->m_airVelocity).m_quad.m128_f32[0]) +
-               (param_3->m_quad).m128_f32[0];
-          (param_3->m_quad).m128_f32[1] =
+               (forceAccumulatorInOut->m_quad).m128_f32[0];
+          (forceAccumulatorInOut->m_quad).m128_f32[1] =
                auVar15._4_4_ * (auVar4._4_4_ * auVar3._4_4_ + fVar1) + fVar7;
-          (param_3->m_quad).m128_f32[2] =
+          (forceAccumulatorInOut->m_quad).m128_f32[2] =
                auVar15._8_4_ * (auVar4._8_4_ * auVar3._8_4_ + fVar5) + fVar8;
-          (param_3->m_quad).m128_f32[3] =
+          (forceAccumulatorInOut->m_quad).m128_f32[3] =
                auVar15._12_4_ * (auVar4._12_4_ * auVar3._12_4_ + fVar6) + fVar9;
           uVar14 = uVar14 - 1;
           pfVar10 = pfVar10 + 4;
           pauVar12 = pauVar12 + 1;
-          param_3 = param_3 + 1;
+          forceAccumulatorInOut = forceAccumulatorInOut + 1;
           pauVar13 = pauVar13 + 1;
         } while (uVar14 != 0);
         return;
       }
     }
     else if (0 < (int)uVar2) {
-      auVar3 = vshufps_avx(ZEXT416((uint)(-1.0 / param_2)),ZEXT416((uint)(-1.0 / param_2)),0);
+      auVar3 = vshufps_avx(ZEXT416((uint)(-1.0 / timeStep)),ZEXT416((uint)(-1.0 / timeStep)),0);
       do {
         auVar4 = vsubps_avx(*pauVar12,*pauVar13);
         fVar1 = *pfVar10;
@@ -191,20 +192,20 @@ hclSimpleWindAction::apply
         fVar7 = (this->m_airVelocity).m_quad.m128_f32[3];
         auVar15 = ZEXT416((uint)(fVar16 * fVar1 * this->m_maximumDrag * 0.7));
         auVar15 = vshufps_avx(auVar15,auVar15,0);
-        fVar1 = (param_3->m_quad).m128_f32[1];
-        fVar8 = (param_3->m_quad).m128_f32[2];
-        fVar9 = (param_3->m_quad).m128_f32[3];
-        (param_3->m_quad).m128_f32[0] =
+        fVar1 = (forceAccumulatorInOut->m_quad).m128_f32[1];
+        fVar8 = (forceAccumulatorInOut->m_quad).m128_f32[2];
+        fVar9 = (forceAccumulatorInOut->m_quad).m128_f32[3];
+        (forceAccumulatorInOut->m_quad).m128_f32[0] =
              (auVar4._0_4_ * auVar3._0_4_ + (this->m_airVelocity).m_quad.m128_f32[0]) *
-             auVar15._0_4_ + (param_3->m_quad).m128_f32[0];
-        (param_3->m_quad).m128_f32[1] =
+             auVar15._0_4_ + (forceAccumulatorInOut->m_quad).m128_f32[0];
+        (forceAccumulatorInOut->m_quad).m128_f32[1] =
              (auVar4._4_4_ * auVar3._4_4_ + fVar5) * auVar15._4_4_ + fVar1;
-        (param_3->m_quad).m128_f32[2] =
+        (forceAccumulatorInOut->m_quad).m128_f32[2] =
              (auVar4._8_4_ * auVar3._8_4_ + fVar6) * auVar15._8_4_ + fVar8;
-        (param_3->m_quad).m128_f32[3] =
+        (forceAccumulatorInOut->m_quad).m128_f32[3] =
              (auVar4._12_4_ * auVar3._12_4_ + fVar7) * auVar15._12_4_ + fVar9;
         uVar14 = uVar14 - 1;
-        param_3 = param_3 + 1;
+        forceAccumulatorInOut = forceAccumulatorInOut + 1;
       } while (uVar14 != 0);
     }
   }

@@ -17,7 +17,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140E6F1F0  RegisterLuaFunctions  (online/publisher_variables.h:42)
 
 void __thiscall
-PublisherVariableManager::RegisterLuaFunctions(PublisherVariableManager *this,lua_State *param_1)
+PublisherVariableManager::RegisterLuaFunctions(PublisherVariableManager *this,lua_State *__formal)
 
 {
   return;
@@ -26,14 +26,14 @@ PublisherVariableManager::RegisterLuaFunctions(PublisherVariableManager *this,lu
 
 // 140E717E0  PublisherVariables_GetNameSpaceForData  (online/publisher_variables.cpp:110)
 
-char * __cdecl PublisherVariables_GetNameSpaceForData(PublisherVariableData *param_1)
+char * __cdecl PublisherVariables_GetNameSpaceForData(PublisherVariableData *pubVarData)
 
 {
   int iVar1;
   
   iVar1 = 0;
   do {
-    if (s_pubVarData + iVar1 == param_1) {
+    if (s_pubVarData + iVar1 == pubVarData) {
       return s_pubVarNamespaces[iVar1];
     }
     iVar1 = iVar1 + 1;
@@ -45,7 +45,7 @@ char * __cdecl PublisherVariables_GetNameSpaceForData(PublisherVariableData *par
 
 // 140E71730  PublisherVariables_GetDataForNameSpace  (online/publisher_variables.cpp:124)
 
-PublisherVariableData * __cdecl PublisherVariables_GetDataForNameSpace(char *param_1)
+PublisherVariableData * __cdecl PublisherVariables_GetDataForNameSpace(char *nameSpace)
 
 {
   int iVar1;
@@ -55,7 +55,7 @@ PublisherVariableData * __cdecl PublisherVariables_GetDataForNameSpace(char *par
   ppcVar2 = s_pubVarNamespaces;
   iVar3 = 0;
   do {
-    iVar1 = I_strncmp(param_1,*ppcVar2,0x7fffffff);
+    iVar1 = I_strncmp(nameSpace,*ppcVar2,0x7fffffff);
     if (iVar1 == 0) {
       return s_pubVarData + iVar3;
     }
@@ -170,7 +170,7 @@ PublisherVariableManager * __cdecl PublisherVariableManager::GetInstance(void)
 void __thiscall PublisherVariableManager::OnRegistered(PublisherVariableManager *this)
 
 {
-  float fVar1;
+  float max;
   
   Dvar_BeginPermanentRegistration();
   netinfo_logging = Dvar_RegisterInt("MPQLLMPSOK",0,0,1,0,"netinfo_logging enabler (default = off)")
@@ -314,18 +314,17 @@ void __thiscall PublisherVariableManager::OnRegistered(PublisherVariableManager 
   lsp_enumertion_retry_step =
        Dvar_RegisterInt("PNQROTTTL",1000,0,3600000,0,"Step in m/s for the LSP enumeration retry");
   reset_mm_data = Dvar_RegisterInt("QLKRSPMQS",1,0,1,0,"reset data with dlc popup");
-  fVar1 = 1.0;
+  max = 1.0;
   match_making_telemetry_chance =
        Dvar_RegisterFloat("OSOLPOMLL",0.05,0.0,1.0,0,
                           "The % chance of sending match making telemetry");
   log_mapvote_chance =
-       Dvar_RegisterFloat("MKRRPQOOKN",0.01,0.0,fVar1,0,"The % chance of sending map vote telemetry"
-                         );
+       Dvar_RegisterFloat("MKRRPQOOKN",0.01,0.0,max,0,"The % chance of sending map vote telemetry");
   log_teambalance_chance =
-       Dvar_RegisterFloat("NTLRQSRMSS",0.01,0.0,fVar1,0,
+       Dvar_RegisterFloat("NTLRQSRMSS",0.01,0.0,max,0,
                           "The % chance of team balance results telemetry");
   log_host_migration_chance =
-       Dvar_RegisterFloat("NOTMKQPPOS",0.1,0.0,fVar1,0,
+       Dvar_RegisterFloat("NOTMKQPPOS",0.1,0.0,max,0,
                           "The % chance of host migration results telemetry");
   anti_cheat_infraction = Dvar_RegisterInt("TNLNQMRPK",0x3f,0,0xffff,0,"");
   speech_active = Dvar_RegisterInt("LRMLMOSKM",1,0,1,0,"Are we allowed to enable Speech or not");
@@ -394,10 +393,10 @@ void __thiscall PublisherVariableManager::OnUnregistered(PublisherVariableManage
 // 140E6FBC0  Fence_PublisherVarsDependenciesUpdated  (online/publisher_variables.cpp:192)
 // global s_pubVarData 14b6bb450 HighGlobal PublisherVariableRequestState (4)
 
-void __cdecl Fence_PublisherVarsDependenciesUpdated(int param_1,bool param_2)
+void __cdecl Fence_PublisherVarsDependenciesUpdated(int controllerIndex,bool value)
 
 {
-  if (param_2) {
+  if (value) {
     if (s_pubVarData[0].state == AVAILABLE) {
       s_pubVarData[0].state = PENDING;
     }
@@ -504,25 +503,25 @@ void __thiscall PublisherVariableManager::Frame(PublisherVariableManager *this)
   bool bVar3;
   int iVar4;
   ushort *puVar5;
-  PublisherVariableNamespaces PVar6;
-  PublisherVariableRequestState PVar7;
+  PublisherVariableNamespaces nameSpace;
+  PublisherVariableRequestState PVar6;
   TaskCreateRequest local_48;
   
   if ((s_controllerIndex != -1) && (bVar3 = Com_FrontEnd_IsInFrontEnd(), bVar3)) {
-    PVar6 = DEFAULT;
+    nameSpace = DEFAULT;
     puVar5 = &s_pubVarData[0].majorVersionRequested;
     do {
       if (((PublisherVariableData *)(puVar5 + -4))->state == PENDING) {
         if ((*puVar5 == 0) || (puVar5[-2] == *puVar5)) {
-          PublisherVariables_AddToRetrieveList(PVar6);
+          PublisherVariables_AddToRetrieveList(nameSpace);
         }
         else {
           Sys_Restart("LUA_MENU/PATCH_UPDATE_SUCCESS");
         }
       }
-      PVar6 = PVar6 + PLATFORM;
+      nameSpace = nameSpace + PLATFORM;
       puVar5 = puVar5 + 8;
-    } while ((int)PVar6 < 7);
+    } while ((int)nameSpace < 7);
     if (s_numNamespacesToRetrieve != 0) {
       local_48.m_asyncInfo = (IAsyncInfo *)0x0;
       local_48.m_remoteDemonwareTask.m_ptr = (bdRemoteTask *)0x0;
@@ -538,28 +537,28 @@ void __thiscall PublisherVariableManager::Frame(PublisherVariableManager *this)
       Com_Printf(0x19,"[PubVar] Retrieving %i namespaces\n");
       iVar4 = dwRetrievePublisherVariables
                         (&local_48,s_pubVarNamespacesToRetrieve,s_numNamespacesToRetrieve);
-      PVar7 = PENDING;
+      PVar6 = PENDING;
       if (iVar4 == 0) {
         if (s_pubVarData[0].state == RETRIEVING) {
-          s_pubVarData[0].state = PVar7;
+          s_pubVarData[0].state = PVar6;
         }
         if (s_pubVarData[1].state == RETRIEVING) {
-          s_pubVarData[1].state = PVar7;
+          s_pubVarData[1].state = PVar6;
         }
         if (s_pubVarData[2].state == RETRIEVING) {
-          s_pubVarData[2].state = PVar7;
+          s_pubVarData[2].state = PVar6;
         }
         if (s_pubVarData[3].state == RETRIEVING) {
-          s_pubVarData[3].state = PVar7;
+          s_pubVarData[3].state = PVar6;
         }
         if (s_pubVarData[4].state == RETRIEVING) {
-          s_pubVarData[4].state = PVar7;
+          s_pubVarData[4].state = PVar6;
         }
         if (s_pubVarData[5].state == RETRIEVING) {
-          s_pubVarData[5].state = PVar7;
+          s_pubVarData[5].state = PVar6;
         }
         if (s_pubVarData[6].state == RETRIEVING) {
-          s_pubVarData[6].state = PVar7;
+          s_pubVarData[6].state = PVar6;
         }
       }
       s_numNamespacesToRetrieve = 0;
@@ -599,7 +598,7 @@ void __thiscall PublisherVariableManager::Frame(PublisherVariableManager *this)
 // 140E6EF90  ControllerFrame  (online/publisher_variables.cpp:288)
 
 void __thiscall
-PublisherVariableManager::ControllerFrame(PublisherVariableManager *this,int param_1)
+PublisherVariableManager::ControllerFrame(PublisherVariableManager *this,int controllerIndex)
 
 {
   return;
@@ -612,27 +611,28 @@ PublisherVariableManager::ControllerFrame(PublisherVariableManager *this,int par
 
 void __thiscall
 PublisherVariableManager::OnSignedIn
-          (PublisherVariableManager *this,int param_1,GenericSignInState param_2)
+          (PublisherVariableManager *this,int controllerIndex,GenericSignInState signinState)
 
 {
   bool bVar1;
   
-  if ((s_controllerIndex == param_1) && ((int)param_2 < 3)) {
+  if ((s_controllerIndex == controllerIndex) && ((int)signinState < 3)) {
     s_controllerIndex = -1;
     memset(s_pubVarData,0,0x70);
     s_pubVarData[0].required = true;
     return;
   }
-  if (param_2 == SignedInToDemonWare) {
+  if (signinState == SignedInToDemonWare) {
     if (s_controllerIndex == -1) {
-      s_controllerIndex = param_1;
+      s_controllerIndex = controllerIndex;
       return;
     }
   }
-  else if ((((param_2 == SignedInToLocalClient) &&
-            (bVar1 = Live_IsUserSignedInToDemonware(param_1), bVar1)) && (s_controllerIndex == -1))
-          && (s_controllerIndex = param_1,
-             bVar1 = FenceManager_AreDependenciesMet(param_1,FENCE_PUBLISHER_VARS), bVar1)) {
+  else if ((((signinState == SignedInToLocalClient) &&
+            (bVar1 = Live_IsUserSignedInToDemonware(controllerIndex), bVar1)) &&
+           (s_controllerIndex == -1)) &&
+          (s_controllerIndex = controllerIndex,
+          bVar1 = FenceManager_AreDependenciesMet(controllerIndex,FENCE_PUBLISHER_VARS), bVar1)) {
     Fence_PublisherVarsDependenciesUpdated(s_controllerIndex,true);
     return;
   }
@@ -647,25 +647,26 @@ PublisherVariableManager::OnSignedIn
 
 void __thiscall
 PublisherVariableManager::OnSignedOut
-          (PublisherVariableManager *this,int param_1,GenericSignOutState param_2)
+          (PublisherVariableManager *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex_00;
   
-  if (s_controllerIndex == param_1) {
+  if (s_controllerIndex == controllerIndex) {
     s_controllerIndex = -1;
     memset(s_pubVarData,0,0x70);
-    iVar2 = 0;
+    controllerIndex_00 = 0;
     s_pubVarData[0].required = true;
-    while ((param_1 == iVar2 || (bVar1 = Live_IsConnectedToDemonware(iVar2), !bVar1))) {
-      iVar2 = iVar2 + 1;
-      if (7 < iVar2) {
+    while ((controllerIndex == controllerIndex_00 ||
+           (bVar1 = Live_IsConnectedToDemonware(controllerIndex_00), !bVar1))) {
+      controllerIndex_00 = controllerIndex_00 + 1;
+      if (7 < controllerIndex_00) {
         return;
       }
     }
-    s_controllerIndex = iVar2;
-    bVar1 = FenceManager_AreDependenciesMet(iVar2,FENCE_PUBLISHER_VARS);
+    s_controllerIndex = controllerIndex_00;
+    bVar1 = FenceManager_AreDependenciesMet(controllerIndex_00,FENCE_PUBLISHER_VARS);
     if (bVar1) {
       if (s_pubVarData[0].state == AVAILABLE) {
         s_pubVarData[0].state = PENDING;
@@ -699,7 +700,7 @@ PublisherVariableManager::OnSignedOut
 // global s_pubVarData 14b6bb45c HighGlobal bool (1)
 
 void __thiscall
-PublisherVariableManager::OnDisconnect(PublisherVariableManager *this,ONLINE_DISCONNECT param_1)
+PublisherVariableManager::OnDisconnect(PublisherVariableManager *this,ONLINE_DISCONNECT reason)
 
 {
   s_controllerIndex = -1;
@@ -806,7 +807,7 @@ void __thiscall PublisherVariableManager::OnSuspendResume(PublisherVariableManag
 void __cdecl OnlineConfig_CreateAllDVars(void)
 
 {
-  float fVar1;
+  float max;
   
   Dvar_BeginPermanentRegistration();
   netinfo_logging = Dvar_RegisterInt("MPQLLMPSOK",0,0,1,0,"netinfo_logging enabler (default = off)")
@@ -950,18 +951,17 @@ void __cdecl OnlineConfig_CreateAllDVars(void)
   lsp_enumertion_retry_step =
        Dvar_RegisterInt("PNQROTTTL",1000,0,3600000,0,"Step in m/s for the LSP enumeration retry");
   reset_mm_data = Dvar_RegisterInt("QLKRSPMQS",1,0,1,0,"reset data with dlc popup");
-  fVar1 = 1.0;
+  max = 1.0;
   match_making_telemetry_chance =
        Dvar_RegisterFloat("OSOLPOMLL",0.05,0.0,1.0,0,
                           "The % chance of sending match making telemetry");
   log_mapvote_chance =
-       Dvar_RegisterFloat("MKRRPQOOKN",0.01,0.0,fVar1,0,"The % chance of sending map vote telemetry"
-                         );
+       Dvar_RegisterFloat("MKRRPQOOKN",0.01,0.0,max,0,"The % chance of sending map vote telemetry");
   log_teambalance_chance =
-       Dvar_RegisterFloat("NTLRQSRMSS",0.01,0.0,fVar1,0,
+       Dvar_RegisterFloat("NTLRQSRMSS",0.01,0.0,max,0,
                           "The % chance of team balance results telemetry");
   log_host_migration_chance =
-       Dvar_RegisterFloat("NOTMKQPPOS",0.1,0.0,fVar1,0,
+       Dvar_RegisterFloat("NOTMKQPPOS",0.1,0.0,max,0,
                           "The % chance of host migration results telemetry");
   anti_cheat_infraction = Dvar_RegisterInt("TNLNQMRPK",0x3f,0,0xffff,0,"");
   speech_active = Dvar_RegisterInt("LRMLMOSKM",1,0,1,0,"Are we allowed to enable Speech or not");
@@ -1021,7 +1021,7 @@ void __cdecl OnlineConfig_CreateAllDVars(void)
 // 140E6F200  OutputCurrentState  (online/publisher_variables.cpp:370)
 
 void __thiscall
-PublisherVariableManager::OutputCurrentState(PublisherVariableManager *this,int param_1)
+PublisherVariableManager::OutputCurrentState(PublisherVariableManager *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"[PubVar] %s is %.2fkb in size.\n");
@@ -1031,50 +1031,50 @@ PublisherVariableManager::OutputCurrentState(PublisherVariableManager *this,int 
 
 // 140E719C0  RegisterDvarByString  (online/publisher_variables.cpp:377)
 
-dvar_t * __cdecl PublisherVariableManager::RegisterDvarByString(char *param_1,char *param_2)
+dvar_t * __cdecl PublisherVariableManager::RegisterDvarByString(char *name,char *value)
 
 {
   uchar uVar1;
   int iVar2;
   dvar_t *pdVar3;
-  ulong64 uVar4;
-  long64 lVar5;
-  double dVar6;
+  ulong64 value_00;
+  long64 value_01;
+  double dVar4;
   
-  pdVar3 = Dvar_FindVarByName(param_1);
+  pdVar3 = Dvar_FindVarByName(name);
   if (pdVar3 == (dvar_t *)0x0) {
     Dvar_BeginPermanentRegistration();
-    pdVar3 = Dvar_RegisterString(param_1,param_2,0x100,"Publisher variable created dvar");
+    pdVar3 = Dvar_RegisterString(name,value,0x100,"Publisher variable created dvar");
     Dvar_EndPermanentRegistration();
     Com_Printf(0x19,"[PubVar] Created dvar \'%s\'.\n");
     return pdVar3;
   }
   uVar1 = pdVar3->type;
   if (uVar1 == '\t') {
-    Dvar_SetString_Internal(pdVar3,param_2);
+    Dvar_SetString_Internal(pdVar3,value);
     return pdVar3;
   }
   if (uVar1 == '\0') {
-    iVar2 = atoi(param_2);
+    iVar2 = atoi(value);
     Dvar_SetBool_Internal(pdVar3,iVar2 != 0);
     return pdVar3;
   }
   if (uVar1 == '\x01') {
-    dVar6 = atof(param_2);
-    Dvar_SetFloat_Internal(pdVar3,(float)dVar6);
+    dVar4 = atof(value);
+    Dvar_SetFloat_Internal(pdVar3,(float)dVar4);
     return pdVar3;
   }
   if (uVar1 == '\a') {
-    uVar4 = I_atoui64(param_2);
-    Dvar_SetUInt64_Internal(pdVar3,uVar4);
+    value_00 = I_atoui64(value);
+    Dvar_SetUInt64_Internal(pdVar3,value_00);
     return pdVar3;
   }
   if (uVar1 == '\x06') {
-    lVar5 = I_atoi64(param_2);
-    Dvar_SetInt64_Internal(pdVar3,lVar5);
+    value_01 = I_atoi64(value);
+    Dvar_SetInt64_Internal(pdVar3,value_01);
     return pdVar3;
   }
-  iVar2 = atoi(param_2);
+  iVar2 = atoi(value);
   Dvar_SetInt_Internal(pdVar3,iVar2);
   return pdVar3;
 }
@@ -1082,42 +1082,42 @@ dvar_t * __cdecl PublisherVariableManager::RegisterDvarByString(char *param_1,ch
 
 // 140E71B80  SetDvarByString  (online/publisher_variables.cpp:400)
 
-void __cdecl PublisherVariableManager::SetDvarByString(dvar_t *param_1,char *param_2)
+void __cdecl PublisherVariableManager::SetDvarByString(dvar_t *dvar,char *value)
 
 {
   uchar uVar1;
   int iVar2;
-  ulong64 uVar3;
-  long64 lVar4;
-  double dVar5;
+  ulong64 value_00;
+  long64 value_01;
+  double dVar3;
   
-  uVar1 = param_1->type;
+  uVar1 = dvar->type;
   if (uVar1 == '\t') {
-    Dvar_SetString_Internal(param_1,param_2);
+    Dvar_SetString_Internal(dvar,value);
     return;
   }
   if (uVar1 == '\0') {
-    iVar2 = atoi(param_2);
-    Dvar_SetBool_Internal(param_1,iVar2 != 0);
+    iVar2 = atoi(value);
+    Dvar_SetBool_Internal(dvar,iVar2 != 0);
     return;
   }
   if (uVar1 == '\x01') {
-    dVar5 = atof(param_2);
-    Dvar_SetFloat_Internal(param_1,(float)dVar5);
+    dVar3 = atof(value);
+    Dvar_SetFloat_Internal(dvar,(float)dVar3);
     return;
   }
   if (uVar1 == '\a') {
-    uVar3 = I_atoui64(param_2);
-    Dvar_SetUInt64_Internal(param_1,uVar3);
+    value_00 = I_atoui64(value);
+    Dvar_SetUInt64_Internal(dvar,value_00);
     return;
   }
   if (uVar1 == '\x06') {
-    lVar4 = I_atoi64(param_2);
-    Dvar_SetInt64_Internal(param_1,lVar4);
+    value_01 = I_atoi64(value);
+    Dvar_SetInt64_Internal(dvar,value_01);
     return;
   }
-  iVar2 = atoi(param_2);
-  Dvar_SetInt_Internal(param_1,iVar2);
+  iVar2 = atoi(value);
+  Dvar_SetInt_Internal(dvar,iVar2);
   return;
 }
 
@@ -1165,7 +1165,7 @@ bool __thiscall PublisherVariableManager::HasPendingRetrieve(PublisherVariableMa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl ApplyPublisherVariables(PublisherVariableData *param_1)
+bool __cdecl ApplyPublisherVariables(PublisherVariableData *pubVarData)
 
 {
   char *pcVar1;
@@ -1175,12 +1175,12 @@ bool __cdecl ApplyPublisherVariables(PublisherVariableData *param_1)
   int iVar5;
   char *pcVar6;
   dvar_t *pdVar7;
-  ulong64 uVar8;
-  long64 lVar9;
-  longlong lVar10;
-  longlong lVar11;
-  bool bVar12;
-  double dVar13;
+  ulong64 value;
+  long64 value_00;
+  longlong lVar8;
+  longlong lVar9;
+  bool bVar10;
+  double dVar11;
   undefined1 auStackY_4d8 [32];
   bdPublisherVariablesIterator local_488;
   char local_478 [64];
@@ -1189,16 +1189,16 @@ bool __cdecl ApplyPublisherVariables(PublisherVariableData *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4d8;
   bdPublisherVariablesIterator::bdPublisherVariablesIterator(&local_488);
-  bVar12 = false;
-  pcVar6 = PublisherVariables_GetNameSpaceForData(param_1);
+  bVar10 = false;
+  pcVar6 = PublisherVariables_GetNameSpaceForData(pubVarData);
   dwGetPublisherVariablesIterator(s_controllerIndex,pcVar6,&local_488);
   bVar3 = bdPublisherVariablesIterator::valid(&local_488);
   pdVar7 = DVARBOOL_online_pub_var_refetch_on_mismatch;
 joined_r0x000140e6f381:
   DVARBOOL_online_pub_var_refetch_on_mismatch = pdVar7;
   if (!bVar3) {
-    if ((param_1->majorVersion < param_1->majorVersionRequested) ||
-       (param_1->minorVersion < param_1->minorVersionRequested)) {
+    if ((pubVarData->majorVersion < pubVarData->majorVersionRequested) ||
+       (pubVarData->minorVersion < pubVarData->minorVersionRequested)) {
       if (pdVar7 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1215,26 +1215,26 @@ joined_r0x000140e6f381:
         Com_Printf(0x19,
                    "[PubVar] Versions retrieved (%i,%i) area less than requested (%i,%i) for namespace \"%s\", will re-fetch\n"
                   );
-        param_1->state = PENDING;
+        pubVarData->state = PENDING;
       }
     }
-    return bVar12;
+    return bVar10;
   }
   dwGetPublisherVariableKeyValueByIterator
             (s_controllerIndex,&local_488,local_478,0x40,local_438,0x400);
-  lVar10 = 0;
-  lVar11 = 0x10;
+  lVar8 = 0;
+  lVar9 = 0x10;
   do {
-    pcVar6 = local_478 + lVar10;
-    pcVar1 = "MajorVersion" + lVar10;
-    lVar10 = lVar10 + 1;
-    if (lVar11 == 0) break;
+    pcVar6 = local_478 + lVar8;
+    pcVar1 = "MajorVersion" + lVar8;
+    lVar8 = lVar8 + 1;
+    if (lVar9 == 0) break;
     if (*pcVar6 != *pcVar1) {
-      lVar10 = 0;
-      lVar11 = 0x10;
+      lVar8 = 0;
+      lVar9 = 0x10;
       goto LAB_140e6f594;
     }
-    lVar11 = lVar11 + -1;
+    lVar9 = lVar9 + -1;
   } while (*pcVar6 != '\0');
   uVar4 = atoi(local_438);
   if (((int)uVar4 < 0) || (0xffff < uVar4)) {
@@ -1242,15 +1242,15 @@ joined_r0x000140e6f381:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->majorVersion = (ushort)uVar4;
-  if (param_1->majorVersionRequested == 0) {
-    param_1->majorVersionRequested = (ushort)uVar4;
+  pubVarData->majorVersion = (ushort)uVar4;
+  if (pubVarData->majorVersionRequested == 0) {
+    pubVarData->majorVersionRequested = (ushort)uVar4;
   }
   pcVar6 = "[PubVar] Retrieved major version %i for namespace \"%s\"\n";
   goto LAB_140e6f492;
   while( true ) {
     if (*pcVar6 != *pcVar1) {
-      bVar12 = true;
+      bVar10 = true;
       Com_Printf(0x19,"[PubVar] %s = %s\n");
       pdVar7 = Dvar_FindVarByName(local_478);
       if (pdVar7 == (dvar_t *)0x0) {
@@ -1272,18 +1272,18 @@ joined_r0x000140e6f381:
           Com_StartupVariable(local_478);
         }
         else if (uVar2 == '\x01') {
-          dVar13 = atof(local_438);
-          Dvar_SetFloat_Internal(pdVar7,(float)dVar13);
+          dVar11 = atof(local_438);
+          Dvar_SetFloat_Internal(pdVar7,(float)dVar11);
           Com_StartupVariable(local_478);
         }
         else if (uVar2 == '\a') {
-          uVar8 = I_atoui64(local_438);
-          Dvar_SetUInt64_Internal(pdVar7,uVar8);
+          value = I_atoui64(local_438);
+          Dvar_SetUInt64_Internal(pdVar7,value);
           Com_StartupVariable(local_478);
         }
         else if (uVar2 == '\x06') {
-          lVar9 = I_atoi64(local_438);
-          Dvar_SetInt64_Internal(pdVar7,lVar9);
+          value_00 = I_atoi64(local_438);
+          Dvar_SetInt64_Internal(pdVar7,value_00);
           Com_StartupVariable(local_478);
         }
         else {
@@ -1294,13 +1294,13 @@ joined_r0x000140e6f381:
       }
       goto LAB_140e6f4a3;
     }
-    lVar11 = lVar11 + -1;
+    lVar9 = lVar9 + -1;
     if (*pcVar6 == '\0') break;
 LAB_140e6f594:
-    pcVar6 = local_478 + lVar10;
-    pcVar1 = "MinorVersion" + lVar10;
-    lVar10 = lVar10 + 1;
-    if (lVar11 == 0) break;
+    pcVar6 = local_478 + lVar8;
+    pcVar1 = "MinorVersion" + lVar8;
+    lVar8 = lVar8 + 1;
+    if (lVar9 == 0) break;
   }
   uVar4 = atoi(local_438);
   if (((int)uVar4 < 0) || (0xffff < uVar4)) {
@@ -1308,9 +1308,9 @@ LAB_140e6f594:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  param_1->minorVersion = (ushort)uVar4;
-  if (param_1->minorVersionRequested == 0) {
-    param_1->minorVersionRequested = (ushort)uVar4;
+  pubVarData->minorVersion = (ushort)uVar4;
+  if (pubVarData->minorVersionRequested == 0) {
+    pubVarData->minorVersionRequested = (ushort)uVar4;
   }
   pcVar6 = "[PubVar] Retrieved minor version %i for namespace \"%s\"\n";
 LAB_140e6f492:
@@ -1370,17 +1370,17 @@ PublisherVariableManager::ReapplyAllPublisherVariables(PublisherVariableManager 
   int iVar3;
   PublisherVariableData *pPVar4;
   longlong lVar5;
-  PublisherVariableData *pPVar6;
-  _func___cdecl_void **pp_Var7;
+  PublisherVariableData *pubVarData;
+  _func___cdecl_void **pp_Var6;
   
   pPVar4 = s_pubVarData;
   lVar5 = 7;
-  pPVar6 = s_pubVarData;
+  pubVarData = s_pubVarData;
   do {
     if (pPVar4->state == RETRIEVED) {
-      ApplyPublisherVariables(pPVar6);
+      ApplyPublisherVariables(pubVarData);
     }
-    pPVar6 = pPVar6 + 1;
+    pubVarData = pubVarData + 1;
     pPVar4 = pPVar4 + 1;
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
@@ -1390,15 +1390,15 @@ PublisherVariableManager::ReapplyAllPublisherVariables(PublisherVariableManager 
     if (0x14b6bb4cc < (longlong)pbVar1) {
       iVar3 = 0;
       if (0 < s_numRetrievedCallbacks) {
-        pp_Var7 = s_variablesRetrievedCallbacks;
+        pp_Var6 = s_variablesRetrievedCallbacks;
         iVar2 = s_numRetrievedCallbacks;
         do {
-          if (*pp_Var7 != (_func___cdecl_void *)0x0) {
-            (**pp_Var7)();
+          if (*pp_Var6 != (_func___cdecl_void *)0x0) {
+            (**pp_Var6)();
             iVar2 = s_numRetrievedCallbacks;
           }
           iVar3 = iVar3 + 1;
-          pp_Var7 = pp_Var7 + 1;
+          pp_Var6 = pp_Var6 + 1;
         } while (iVar3 < iVar2);
       }
       return;
@@ -1414,72 +1414,72 @@ PublisherVariableManager::ReapplyAllPublisherVariables(PublisherVariableManager 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnRetrieveVariablesComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnRetrieveVariablesComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   bool bVar1;
   bool *pbVar2;
   int iVar3;
   int iVar4;
-  PublisherVariableData *pPVar5;
-  longlong lVar6;
-  PublisherVariableData *pPVar7;
-  _func___cdecl_void **pp_Var8;
+  PublisherVariableData *pubVarData;
+  longlong lVar5;
+  PublisherVariableData *pubVarData_00;
+  _func___cdecl_void **pp_Var6;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\publisher_variables.cpp",0x230
                        ,ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pPVar5 = s_pubVarData;
-    lVar6 = 7;
-    pPVar7 = s_pubVarData;
+  if (taskState == TASKSTATE_SUCCESS) {
+    pubVarData = s_pubVarData;
+    lVar5 = 7;
+    pubVarData_00 = s_pubVarData;
     do {
-      if (pPVar5->state == RETRIEVING) {
-        PublisherVariables_GetNameSpaceForData(pPVar5);
+      if (pubVarData->state == RETRIEVING) {
+        PublisherVariables_GetNameSpaceForData(pubVarData);
         Com_Printf(0x19,
                    "[PubVar] Publisher variables fetched for namespace \"%s\".  Attempting to apply them (could be none)\n"
                   );
-        bVar1 = ApplyPublisherVariables(pPVar7);
+        bVar1 = ApplyPublisherVariables(pubVarData_00);
         if (!bVar1) {
-          bVar1 = pPVar5->required;
-          PublisherVariables_GetNameSpaceForData(pPVar5);
+          bVar1 = pubVarData->required;
+          PublisherVariables_GetNameSpaceForData(pubVarData);
           if (bVar1 != false) {
             Com_Printf(0x20019,
                        "[PubVar] Found no variables for critical publisher namespace \"%s\", this WILL prevent the fence from completing.\n"
                       );
-            pPVar5->state = FAILED;
+            pubVarData->state = FAILED;
             goto LAB_140e6ffe3;
           }
           Com_Printf(0x19,
                      "[PubVar] Found no variables for non-critical publisher namespace \"%s\", this will NOT prevent the fence from completing.\n"
                     );
         }
-        pPVar5->state = RETRIEVED;
-        pPVar5->retrievedOnce = true;
+        pubVarData->state = RETRIEVED;
+        pubVarData->retrievedOnce = true;
       }
 LAB_140e6ffe3:
-      pPVar7 = pPVar7 + 1;
-      pPVar5 = pPVar5 + 1;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      pubVarData_00 = pubVarData_00 + 1;
+      pubVarData = pubVarData + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   else {
-    if ((int)param_2 < 1) {
+    if ((int)taskState < 1) {
 LAB_140e6fe35:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\publisher_variables.cpp",
                          0x25d,ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    if ((int)param_2 < 3) {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    if ((int)taskState < 3) {
+      bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0x19,
                      "[PubVar] Error fetching publisher variables, error %i, transaction id %zu\n");
     }
     else {
-      if (4 < (int)param_2) goto LAB_140e6fe35;
+      if (4 < (int)taskState) goto LAB_140e6fe35;
       Com_PrintError(0x19,"[PubVar] Canceled fetching publisher variables\n");
     }
     if (s_pubVarData[0].state == RETRIEVING) {
@@ -1510,15 +1510,15 @@ LAB_140e6fe35:
     if (0x14b6bb4cc < (longlong)pbVar2) {
       iVar4 = 0;
       if (0 < s_numRetrievedCallbacks) {
-        pp_Var8 = s_variablesRetrievedCallbacks;
+        pp_Var6 = s_variablesRetrievedCallbacks;
         iVar3 = s_numRetrievedCallbacks;
         do {
-          if (*pp_Var8 != (_func___cdecl_void *)0x0) {
-            (**pp_Var8)();
+          if (*pp_Var6 != (_func___cdecl_void *)0x0) {
+            (**pp_Var6)();
             iVar3 = s_numRetrievedCallbacks;
           }
           iVar4 = iVar4 + 1;
-          pp_Var8 = pp_Var8 + 1;
+          pp_Var6 = pp_Var6 + 1;
         } while (iVar4 < iVar3);
       }
       return;
@@ -1536,7 +1536,8 @@ LAB_140e6fe35:
 
 void __thiscall
 PublisherVariableManager::EnqueueRetrieveVariables
-          (PublisherVariableManager *this,int param_1,char *param_2,ushort param_3,ushort param_4)
+          (PublisherVariableManager *this,int controllerIndex,char *nameSpace,ushort majorVersion,
+          ushort minorVersion)
 
 {
   ushort uVar1;
@@ -1544,15 +1545,15 @@ PublisherVariableManager::EnqueueRetrieveVariables
   dvar_t *pdVar3;
   PublisherVariableData *pPVar4;
   
-  pPVar4 = PublisherVariables_GetDataForNameSpace(param_2);
+  pPVar4 = PublisherVariables_GetDataForNameSpace(nameSpace);
   if (pPVar4 != (PublisherVariableData *)0x0) {
     uVar1 = pPVar4->majorVersionRequested;
-    if (uVar1 < param_3) {
-      pPVar4->majorVersionRequested = param_3;
+    if (uVar1 < majorVersion) {
+      pPVar4->majorVersionRequested = majorVersion;
     }
     uVar2 = pPVar4->minorVersionRequested;
-    if (uVar2 < param_4) {
-      pPVar4->minorVersionRequested = param_4;
+    if (uVar2 < minorVersion) {
+      pPVar4->minorVersionRequested = minorVersion;
     }
     pdVar3 = DVARBOOL_online_pub_var_fetch_always;
     if (DVARBOOL_online_pub_var_fetch_always == (dvar_t *)0x0) {
@@ -1561,7 +1562,7 @@ PublisherVariableManager::EnqueueRetrieveVariables
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_pub_var_fetch_always);
-    if (((pdVar3->current).enabled != false) || (uVar2 < param_4 || uVar1 < param_3)) {
+    if (((pdVar3->current).enabled != false) || (uVar2 < minorVersion || uVar1 < majorVersion)) {
       if (pPVar4->state - RETRIEVED < 2) {
         if (s_controllerIndex != -1) {
           Com_FrontEnd_IsInFrontEnd();
@@ -1617,69 +1618,69 @@ PublisherVariableManager::EnqueueRetrieveVariables
 // global DVARBOOL_com_force_premium 14cdca048 HighGlobal dvar_t * (8)
 // global s_numNamespacesToRetrieve 14b6bb530 HighGlobal ushort (2)
 
-void __cdecl PublisherVariables_AddToRetrieveList(PublisherVariableNamespaces param_1)
+void __cdecl PublisherVariables_AddToRetrieveList(PublisherVariableNamespaces nameSpace)
 
 {
-  int iVar1;
+  int controllerIndex;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
+  bool bVar3;
   bool bVar4;
   bool bVar5;
-  bool bVar6;
-  ENTITLEMENT_STATE EVar7;
-  Online_Commerce *pOVar8;
-  ulonglong uVar9;
+  ENTITLEMENT_STATE EVar6;
+  Online_Commerce *pOVar7;
+  ulonglong uVar8;
   
-  pdVar2 = DVARBOOL_com_force_free_to_play;
-  iVar1 = s_controllerIndex;
-  if ((param_1 != FREEMIUM) && (param_1 != FREEMIUM_TU)) goto LAB_140e715de;
+  pdVar1 = DVARBOOL_com_force_free_to_play;
+  controllerIndex = s_controllerIndex;
+  if ((nameSpace != FREEMIUM) && (nameSpace != FREEMIUM_TU)) goto LAB_140e715de;
   if (DVARBOOL_com_force_free_to_play == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_force_free_to_play);
-  pdVar3 = DVARBOOL_com_force_premium;
-  if ((pdVar2->current).enabled != false) goto LAB_140e715de;
+  pdVar2 = DVARBOOL_com_force_premium;
+  if ((pdVar1->current).enabled != false) goto LAB_140e715de;
   if (DVARBOOL_com_force_premium == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_com_force_premium);
-  if (((pdVar3->current).enabled != false) ||
-     ((bVar4 = Content_IsEnumerationDone(), bVar4 &&
-      (bVar4 = Content_DoWeHavePaidContentPackEntitlement(), bVar4)))) goto LAB_140e7158b;
-  pOVar8 = Online_Commerce::GetInstance();
-  EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar8,iVar1);
-  if (EVar7 == ENTITLEMENT_STATE_COMPLETE) {
+  if (((pdVar2->current).enabled != false) ||
+     ((bVar3 = Content_IsEnumerationDone(), bVar3 &&
+      (bVar3 = Content_DoWeHavePaidContentPackEntitlement(), bVar3)))) goto LAB_140e7158b;
+  pOVar7 = Online_Commerce::GetInstance();
+  EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
+  if (EVar6 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_140e71562:
-    bVar4 = true;
+    bVar3 = true;
   }
   else {
-    pOVar8 = Online_Commerce::GetInstance();
-    EVar7 = Online_Commerce::GetPaidEntitlementTaskState(pOVar8,iVar1);
-    if (EVar7 == ENTITLEMENT_STATE_ERROR) goto LAB_140e71562;
-    bVar4 = false;
+    pOVar7 = Online_Commerce::GetInstance();
+    EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
+    if (EVar6 == ENTITLEMENT_STATE_ERROR) goto LAB_140e71562;
+    bVar3 = false;
   }
-  pOVar8 = Online_Commerce::GetInstance();
-  bVar5 = Online_Commerce::HavePaidEntitlement(pOVar8,iVar1);
-  bVar6 = Live_IsUserSignedInToLive(iVar1);
-  if (((bVar6) && (bVar4)) && (bVar5)) {
+  pOVar7 = Online_Commerce::GetInstance();
+  bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,controllerIndex);
+  bVar5 = Live_IsUserSignedInToLive(controllerIndex);
+  if (((bVar5) && (bVar3)) && (bVar4)) {
 LAB_140e7158b:
     Com_Printf(0x19,"[PubVar] %s will NOT fetch nameSpace %s since we are a paid user\n");
     Com_Printf(0x19,"[PubVar] NOT Retrieving \"%s\", setting status to retrieved\n");
-    s_pubVarData[(int)param_1].retrievedOnce = true;
-    s_pubVarData[(int)param_1].state = RETRIEVED;
+    s_pubVarData[(int)nameSpace].retrievedOnce = true;
+    s_pubVarData[(int)nameSpace].state = RETRIEVED;
     return;
   }
 LAB_140e715de:
   Com_Printf(0x19,"[PubVar] Adding namespace \"%s\" to retrieve list\n");
   if (s_numNamespacesToRetrieve < 7) {
-    uVar9 = (ulonglong)s_numNamespacesToRetrieve;
+    uVar8 = (ulonglong)s_numNamespacesToRetrieve;
     s_numNamespacesToRetrieve = s_numNamespacesToRetrieve + 1;
-    s_pubVarNamespacesToRetrieve[uVar9] = s_pubVarNamespaces[(int)param_1];
-    s_pubVarData[(int)param_1].state = RETRIEVING;
+    s_pubVarNamespacesToRetrieve[uVar8] = s_pubVarNamespaces[(int)nameSpace];
+    s_pubVarData[(int)nameSpace].state = RETRIEVING;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1695,7 +1696,7 @@ LAB_140e715de:
 
 void __thiscall
 PublisherVariableManager::AddRetrievedCallback
-          (PublisherVariableManager *this,_func___cdecl_void *param_1)
+          (PublisherVariableManager *this,_func___cdecl_void *cb)
 
 {
   _func___cdecl_void **pp_Var1;
@@ -1712,7 +1713,7 @@ PublisherVariableManager::AddRetrievedCallback
   if (0 < s_numRetrievedCallbacks) {
     pp_Var1 = s_variablesRetrievedCallbacks;
     do {
-      if (*pp_Var1 == param_1) {
+      if (*pp_Var1 == cb) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\publisher_variables.cpp",
                            0x2e2,ASSERT_TYPE_ASSERT,"","[PubVar] callback already registered");
@@ -1721,7 +1722,7 @@ PublisherVariableManager::AddRetrievedCallback
       pp_Var1 = pp_Var1 + 1;
     } while (iVar2 < s_numRetrievedCallbacks);
   }
-  s_variablesRetrievedCallbacks[s_numRetrievedCallbacks] = param_1;
+  s_variablesRetrievedCallbacks[s_numRetrievedCallbacks] = cb;
   s_numRetrievedCallbacks = s_numRetrievedCallbacks + 1;
   return;
 }
@@ -1731,24 +1732,24 @@ PublisherVariableManager::AddRetrievedCallback
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnSubscribeToGroupComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnSubscribeToGroupComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\publisher_variables.cpp",0x2ee
                        ,ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"[PubVar] Subscribe to group successful.\n");
     return;
   }
-  if (0 < (int)param_2) {
-    if ((int)param_2 < 3) {
+  if (0 < (int)taskState) {
+    if ((int)taskState < 3) {
       Com_PrintError(0x19,"[PubVar] Error subscribing to group\n");
       return;
     }
-    if ((int)param_2 < 5) {
+    if ((int)taskState < 5) {
       Com_PrintError(0x19,"[PubVar] Canceled subscribing to group\n");
       return;
     }
@@ -1764,7 +1765,8 @@ void __cdecl OnSubscribeToGroupComplete(GenericTask *param_1,eTaskManagerTaskSta
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-PublisherVariableManager::SubscribeToGroup(PublisherVariableManager *this,int param_1,uint param_2)
+PublisherVariableManager::SubscribeToGroup
+          (PublisherVariableManager *this,int controllerIndex,uint group)
 
 {
   longlong *plVar1;
@@ -1780,8 +1782,8 @@ PublisherVariableManager::SubscribeToGroup(PublisherVariableManager *this,int pa
   local_48.m_timeoutInSeconds = 0;
   local_48.m_onCompletionCallback = OnSubscribeToGroupComplete;
   local_48.m_appData = (void *)0x0;
-  local_48.m_controllerIndex = param_1;
-  dwPublisherVariableSubscribeToGroup(&local_48,param_2);
+  local_48.m_controllerIndex = controllerIndex;
+  dwPublisherVariableSubscribeToGroup(&local_48,group);
   local_48.m_onCompletionCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_48.m_onUpdateCallback = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_48.m_appSecondaryCallback = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -1860,7 +1862,7 @@ void __thiscall PublisherVariableManager::RegisterCommands(PublisherVariableMana
 
 bool __thiscall
 PublisherVariableManager::GetVariablesVersion
-          (PublisherVariableManager *this,char *param_1,int *param_2,int *param_3)
+          (PublisherVariableManager *this,char *nameSpace,int *outMajor,int *outMinor)
 
 {
   bool *pbVar1;
@@ -1870,12 +1872,12 @@ PublisherVariableManager::GetVariablesVersion
   while ((((PublisherVariableData *)(pbVar1 + -0xd))->state == RETRIEVED || (*pbVar1 != false))) {
     pbVar1 = pbVar1 + 0x10;
     if (0x14b6bb4cc < (longlong)pbVar1) {
-      pPVar2 = PublisherVariables_GetDataForNameSpace(param_1);
+      pPVar2 = PublisherVariables_GetDataForNameSpace(nameSpace);
       if (pPVar2 == (PublisherVariableData *)0x0) {
         return false;
       }
-      *param_2 = (uint)pPVar2->majorVersion;
-      *param_3 = (uint)pPVar2->minorVersion;
+      *outMajor = (uint)pPVar2->majorVersion;
+      *outMinor = (uint)pPVar2->minorVersion;
       return true;
     }
   }

@@ -7,7 +7,7 @@
 
 xbox_http_client_impl * __thiscall
 xbox::services::xbox_http_client_impl::xbox_http_client_impl
-          (xbox_http_client_impl *this,uri *param_1,http_client_config *param_2)
+          (xbox_http_client_impl *this,uri *base_uri,http_client_config *client_config)
 
 {
   longlong *plVar1;
@@ -17,9 +17,9 @@ xbox::services::xbox_http_client_impl::xbox_http_client_impl
   void *pvVar5;
   longlong lVar6;
   undefined8 *puVar7;
-  void *pvVar8;
-  ulonglong uVar9;
-  undefined8 *puVar10;
+  void *ptr;
+  ulonglong uVar8;
+  undefined8 *puVar9;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   xbox_http_client_impl *local_50;
@@ -31,24 +31,24 @@ xbox::services::xbox_http_client_impl::xbox_http_client_impl
   local_58 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_78;
   this->_padding_ = (longlong)vftable;
-  puVar10 = (undefined8 *)0x0;
+  puVar9 = (undefined8 *)0x0;
   *(undefined8 *)&this->m_client = 0;
   *(undefined8 *)&(this->m_client).field_0x8 = 0;
   local_50 = this;
-  local_40 = param_1;
-  local_38 = param_2;
+  local_40 = base_uri;
+  local_38 = client_config;
   puVar7 = ::operator_new(0x20);
   local_48 = puVar7;
   if (puVar7 != (undefined8 *)0x0) {
     *(undefined4 *)(puVar7 + 1) = 1;
     *(undefined4 *)((longlong)puVar7 + 0xc) = 1;
     *puVar7 = std::_Ref_count_obj<web::http::client::http_client>::vftable;
-    web::http::client::http_client::http_client((http_client *)(puVar7 + 2),param_1,param_2);
-    puVar10 = puVar7;
+    web::http::client::http_client::http_client((http_client *)(puVar7 + 2),base_uri,client_config);
+    puVar9 = puVar7;
   }
-  *(undefined8 **)&this->m_client = puVar10 + 2;
+  *(undefined8 **)&this->m_client = puVar9 + 2;
   plVar4 = *(longlong **)&(this->m_client).field_0x8;
-  *(undefined8 **)&(this->m_client).field_0x8 = puVar10;
+  *(undefined8 **)&(this->m_client).field_0x8 = puVar9;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -67,15 +67,16 @@ xbox::services::xbox_http_client_impl::xbox_http_client_impl
       }
     }
   }
-  web::uri::~uri(param_1);
-  plVar4 = *(longlong **)&(param_2->m_set_user_nativehandle_options).field_0x38;
+  web::uri::~uri(base_uri);
+  plVar4 = *(longlong **)&(client_config->m_set_user_nativehandle_options).field_0x38;
   if (plVar4 != (longlong *)0x0) {
     (**(code **)(*plVar4 + 0x20))
               (plVar4,(function<void___cdecl(void_*)> *)plVar4 !=
-                      &param_2->m_set_user_nativehandle_options);
-    *(undefined8 *)&(param_2->m_set_user_nativehandle_options).field_0x38 = 0;
+                      &client_config->m_set_user_nativehandle_options);
+    *(undefined8 *)&(client_config->m_set_user_nativehandle_options).field_0x38 = 0;
   }
-  plVar4 = *(longlong **)&(param_2->m_proxy).m_credentials.m_password.m_buffer._M_Impl.field_0x8;
+  plVar4 = *(longlong **)
+            &(client_config->m_proxy).m_credentials.m_password.m_buffer._M_Impl.field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -94,27 +95,27 @@ xbox::services::xbox_http_client_impl::xbox_http_client_impl
       }
     }
   }
-  uVar9 = *(ulonglong *)&(param_2->m_proxy).m_credentials.m_username.field_0x18;
-  if (7 < uVar9) {
-    lVar6 = uVar9 * 2;
-    uVar9 = lVar6 + 2;
-    pvVar5 = *(void **)&(param_2->m_proxy).m_credentials.m_username;
-    pvVar8 = pvVar5;
-    if (0xfff < uVar9) {
-      uVar9 = lVar6 + 0x29;
-      pvVar8 = *(void **)((longlong)pvVar5 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar8))) {
+  uVar8 = *(ulonglong *)&(client_config->m_proxy).m_credentials.m_username.field_0x18;
+  if (7 < uVar8) {
+    lVar6 = uVar8 * 2;
+    uVar8 = lVar6 + 2;
+    pvVar5 = *(void **)&(client_config->m_proxy).m_credentials.m_username;
+    ptr = pvVar5;
+    if (0xfff < uVar8) {
+      uVar8 = lVar6 + 0x29;
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,uVar8);
   }
-  *(undefined8 *)&(param_2->m_proxy).m_credentials.m_username.field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_proxy).m_credentials.m_username.field_0x18 = 7;
-  *(undefined2 *)&(param_2->m_proxy).m_credentials.m_username = 0;
-  web::uri::~uri(&(param_2->m_proxy).m_address);
-  plVar4 = *(longlong **)&(param_2->m_oauth2).field_0x8;
+  *(undefined8 *)&(client_config->m_proxy).m_credentials.m_username.field_0x10 = 0;
+  *(undefined8 *)&(client_config->m_proxy).m_credentials.m_username.field_0x18 = 7;
+  *(undefined2 *)&(client_config->m_proxy).m_credentials.m_username = 0;
+  web::uri::~uri(&(client_config->m_proxy).m_address);
+  plVar4 = *(longlong **)&(client_config->m_oauth2).field_0x8;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -238,8 +239,8 @@ void __thiscall web::http::http_request::~http_request(http_request *this)
 
 void __cdecl
 std::_Enable_shared_from_this1<web::http::client::http_client,web::http::client::http_client>
-          (shared_ptr<web::http::client::http_client> *param_1,http_client *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<web::http::client::http_client> *__formal,http_client *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -250,7 +251,7 @@ std::_Enable_shared_from_this1<web::http::client::http_client,web::http::client:
 
 void __cdecl
 std::_Enable_shared_from_this<web::http::client::http_client,web::http::client::http_client>
-          (shared_ptr<web::http::client::http_client> *param_1,http_client *param_2)
+          (shared_ptr<web::http::client::http_client> *_This,http_client *_Ptr)
 
 {
   return;

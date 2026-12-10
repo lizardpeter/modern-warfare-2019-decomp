@@ -16,37 +16,37 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1425B25D0  LUI_CoD_GatherRequestNames  (lui/lui_cod_streaming.cpp:55)
 
-uint __cdecl LUI_CoD_GatherRequestNames(lua_State *param_1,char **param_2,uint param_3)
+uint __cdecl LUI_CoD_GatherRequestNames(lua_State *luaVM,char **requestNames,uint requestNamesCount)
 
 {
   int iVar1;
   char *pcVar2;
   uint uVar3;
   
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_streaming.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  if (param_2 != (char **)0x0) {
+  if (requestNames != (char **)0x0) {
     uVar3 = 0;
     while( true ) {
-      lua_pushinteger(param_1,(ulonglong)(uVar3 + 1));
-      lua_gettable(param_1,1);
-      iVar1 = lua_isstring(param_1,-1);
-      if ((iVar1 == 0) && (iVar1 = lua_type(param_1,-1), iVar1 != 0)) {
+      lua_pushinteger(luaVM,(ulonglong)(uVar3 + 1));
+      lua_gettable(luaVM,1);
+      iVar1 = lua_isstring(luaVM,-1);
+      if ((iVar1 == 0) && (iVar1 = lua_type(luaVM,-1), iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,"Expected a list of names as strings. List item %d is not a string.\n");
+        luaL_error(luaVM,"Expected a list of names as strings. List item %d is not a string.\n");
       }
-      iVar1 = lua_type(param_1,-1);
+      iVar1 = lua_type(luaVM,-1);
       if (iVar1 == 0) {
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
         return uVar3;
       }
-      pcVar2 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-      if (param_3 <= uVar3) break;
-      param_2[uVar3] = pcVar2;
-      lua_settop(param_1,-2);
+      pcVar2 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+      if (requestNamesCount <= uVar3) break;
+      requestNames[uVar3] = pcVar2;
+      lua_settop(luaVM,-2);
       uVar3 = uVar3 + 1;
     }
     Com_PrintError(0xd,"Too many requests specified for streaming. %s will not be loaded\n");
@@ -60,11 +60,11 @@ uint __cdecl LUI_CoD_GatherRequestNames(lua_State *param_1,char **param_2,uint p
 
 // 1425B2790  LUI_CoD_RegisterStreamingFunctions  (lui/lui_cod_streaming.cpp:95)
 
-void __cdecl LUI_CoD_RegisterStreamingFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterStreamingFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Streaming",Streaming_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Streaming",Streaming_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -73,34 +73,34 @@ void __cdecl LUI_CoD_RegisterStreamingFunctions(lua_State *param_1)
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetWeaponViewRequestLimit(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetWeaponViewRequestLimit(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"RequestWeaponWorldModels called with %d parameters, expects 0\n");
+    luaL_error(luaVM,"RequestWeaponWorldModels called with %d parameters, expects 0\n");
   }
   bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "RequestWeaponWorldModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
               );
   }
   uVar3 = CL_UIStreaming_GetActiveClients();
   uVar3 = CL_UIStreaming_GetMaxRequestCount(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,uVar3);
-  lua_pushinteger(param_1,(ulonglong)uVar3);
-  iVar2 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(ulonglong)uVar3);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -114,49 +114,49 @@ int __cdecl LUI_CoD_LuaCall_GetWeaponViewRequestLimit(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RequestWeaponViewModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RequestWeaponViewModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  uint weaponNameCount;
   undefined1 auStack_f8 [32];
   char *local_d8 [24];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_f8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_type(param_1,1);
+          iVar2 = lua_type(luaVM,1);
           if (iVar2 == 5) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              iVar2 = lui_tointeger32(param_1,2);
-              LVar3 = CL_Mgr_GetClientFromController(iVar2);
+              iVar2 = lui_tointeger32(luaVM,2);
+              localClientNum = CL_Mgr_GetClientFromController(iVar2);
               bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
               if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-                luaL_error(param_1,
+                luaL_error(luaVM,
                            "RequestWeaponViewModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                           );
               }
-              uVar4 = LUI_CoD_GatherRequestNames(param_1,local_d8,0x18);
-              CL_UIStreaming_RequestWeaponViewModels(LVar3,local_d8,uVar4);
+              weaponNameCount = LUI_CoD_GatherRequestNames(luaVM,local_d8,0x18);
+              CL_UIStreaming_RequestWeaponViewModels(localClientNum,local_d8,weaponNameCount);
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -165,7 +165,7 @@ int __cdecl LUI_CoD_LuaCall_RequestWeaponViewModels(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Streaming.RequestWeaponViewModels( { \"iw7_ar57_mp\", \"iw7_crb_mp\" }, controllerIndex );"
             );
 }
@@ -176,35 +176,35 @@ int __cdecl LUI_CoD_LuaCall_RequestWeaponViewModels(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_RequestWeaponWorldModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RequestWeaponWorldModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint weaponNameCount;
   undefined1 auStack_238 [32];
   char *local_218 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_238;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
       bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "RequestWeaponWorldModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                   );
       }
-      uVar3 = LUI_CoD_GatherRequestNames(param_1,local_218,0x40);
-      CL_UIStreaming_RequestWeaponWorldModels(local_218,uVar3);
-      iVar2 = lua_gettop(param_1);
+      weaponNameCount = LUI_CoD_GatherRequestNames(luaVM,local_218,0x40);
+      CL_UIStreaming_RequestWeaponWorldModels(local_218,weaponNameCount);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -212,7 +212,7 @@ int __cdecl LUI_CoD_LuaCall_RequestWeaponWorldModels(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"RequestWeaponWorldModels expects a list of weapons\n");
+  luaL_error(luaVM,"RequestWeaponWorldModels expects a list of weapons\n");
 }
 
 
@@ -221,35 +221,35 @@ int __cdecl LUI_CoD_LuaCall_RequestWeaponWorldModels(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_RequestBodyModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RequestBodyModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint bodyNameCount;
   undefined1 auStack_1b8 [32];
   char *local_198 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
       bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "RequestBodyModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                   );
       }
-      uVar3 = LUI_CoD_GatherRequestNames(param_1,local_198,0x30);
-      CL_UIStreaming_RequestBodyModels(local_198,uVar3);
-      iVar2 = lua_gettop(param_1);
+      bodyNameCount = LUI_CoD_GatherRequestNames(luaVM,local_198,0x30);
+      CL_UIStreaming_RequestBodyModels(local_198,bodyNameCount);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -257,7 +257,7 @@ int __cdecl LUI_CoD_LuaCall_RequestBodyModels(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"RequestBodyModels expects a list of bodies\n");
+  luaL_error(luaVM,"RequestBodyModels expects a list of bodies\n");
 }
 
 
@@ -266,35 +266,35 @@ int __cdecl LUI_CoD_LuaCall_RequestBodyModels(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_RequestHeadModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RequestHeadModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint headNameCount;
   undefined1 auStack_1b8 [32];
   char *local_198 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
       bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "RequestHeadModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                   );
       }
-      uVar3 = LUI_CoD_GatherRequestNames(param_1,local_198,0x30);
-      CL_UIStreaming_RequestHeadModels(local_198,uVar3);
-      iVar2 = lua_gettop(param_1);
+      headNameCount = LUI_CoD_GatherRequestNames(luaVM,local_198,0x30);
+      CL_UIStreaming_RequestHeadModels(local_198,headNameCount);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -302,7 +302,7 @@ int __cdecl LUI_CoD_LuaCall_RequestHeadModels(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"RequestHeadModels expects a list of heads\n");
+  luaL_error(luaVM,"RequestHeadModels expects a list of heads\n");
 }
 
 
@@ -312,49 +312,49 @@ int __cdecl LUI_CoD_LuaCall_RequestHeadModels(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RequestHandViewModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RequestHandViewModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
+  LocalClientNum_t localClientNum;
+  uint handModelNameCount;
   undefined1 auStack_1b8 [32];
   char *local_198 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_type(param_1,1);
+          iVar2 = lua_type(luaVM,1);
           if (iVar2 == 5) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              iVar2 = lui_tointeger32(param_1,2);
-              LVar3 = CL_Mgr_GetClientFromController(iVar2);
+              iVar2 = lui_tointeger32(luaVM,2);
+              localClientNum = CL_Mgr_GetClientFromController(iVar2);
               bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
               if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-                luaL_error(param_1,
+                luaL_error(luaVM,
                            "RequestHandViewModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                           );
               }
-              uVar4 = LUI_CoD_GatherRequestNames(param_1,local_198,0x30);
-              CL_UIStreaming_RequestHandViewModels(LVar3,local_198,uVar4);
+              handModelNameCount = LUI_CoD_GatherRequestNames(luaVM,local_198,0x30);
+              CL_UIStreaming_RequestHandViewModels(localClientNum,local_198,handModelNameCount);
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -363,7 +363,7 @@ int __cdecl LUI_CoD_LuaCall_RequestHandViewModels(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "USAGE: Streaming.RequestHandViewModels( { \"mp_eastern_vm_arms_bale_2_1\", \"mp_eastern_vm_arms_bale_2_2\" }, controllerIndex );"
             );
 }
@@ -375,72 +375,72 @@ int __cdecl LUI_CoD_LuaCall_RequestHandViewModels(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_HasWeaponViewModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasWeaponViewModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  int iVar5;
+  LocalClientNum_t localClientNum;
+  uint weaponNameCount;
+  int iVar3;
   undefined1 auStack_f8 [32];
   char *local_d8 [24];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_f8;
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 2) {
 LAB_1425b196f:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Streaming.HasWeaponViewModels( { \"iw7_ar57_mp\", \"iw7_crb_mp\" }, controllerIndex );"
               );
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 != 5) goto LAB_1425b196f;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425b196f;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lui_tointeger32(param_1,2);
-        LVar3 = CL_Mgr_GetClientFromController(iVar2);
+        iVar2 = lui_tointeger32(luaVM,2);
+        localClientNum = CL_Mgr_GetClientFromController(iVar2);
         bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "HasWeaponViewModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                     );
         }
-        iVar2 = lua_type(param_1,1);
+        iVar2 = lua_type(luaVM,1);
         if (iVar2 == 5) {
-          uVar4 = LUI_CoD_GatherRequestNames(param_1,local_d8,0x18);
+          weaponNameCount = LUI_CoD_GatherRequestNames(luaVM,local_d8,0x18);
         }
         else {
-          local_d8[0] = lua_tolstring(param_1,1,(ulong64 *)0x0);
-          uVar4 = 1;
+          local_d8[0] = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+          weaponNameCount = 1;
         }
-        bVar1 = CL_UIStreaming_AreWeaponViewModelsLoaded(LVar3,local_d8,uVar4);
-        lua_pushboolean(param_1,(uint)bVar1);
+        bVar1 = CL_UIStreaming_AreWeaponViewModelsLoaded(localClientNum,local_d8,weaponNameCount);
+        lua_pushboolean(luaVM,(uint)bVar1);
         goto LAB_1425b1a44;
       }
     }
   }
-  iVar5 = 0;
+  iVar3 = 0;
 LAB_1425b1a44:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar3;
 }
 
 
@@ -449,52 +449,52 @@ LAB_1425b1a44:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_HasWeaponWorldModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasWeaponWorldModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint weaponNameCount;
   undefined1 auStack_238 [32];
   char *local_218 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_238;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"HasWeaponWorldModels expects a weapon name or a list of weapons\n");
+    luaL_error(luaVM,"HasWeaponWorldModels expects a weapon name or a list of weapons\n");
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 != 5) {
-    iVar2 = lua_isstring(param_1,1);
+    iVar2 = lua_isstring(luaVM,1);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"HasWeaponWorldModels expects a weapon name or a list of weapons\n");
+      luaL_error(luaVM,"HasWeaponWorldModels expects a weapon name or a list of weapons\n");
     }
   }
   bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "HasWeaponWorldModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
               );
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 == 5) {
-    uVar3 = LUI_CoD_GatherRequestNames(param_1,local_218,0x40);
+    weaponNameCount = LUI_CoD_GatherRequestNames(luaVM,local_218,0x40);
   }
   else {
-    local_218[0] = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    uVar3 = 1;
+    local_218[0] = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    weaponNameCount = 1;
   }
-  bVar1 = CL_UIStreaming_AreWeaponWorldModelsLoaded(local_218,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  bVar1 = CL_UIStreaming_AreWeaponWorldModelsLoaded(local_218,weaponNameCount);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -507,52 +507,52 @@ int __cdecl LUI_CoD_LuaCall_HasWeaponWorldModels(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_HasBodyModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasBodyModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint bodyNameCount;
   undefined1 auStack_1b8 [32];
   char *local_198 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"HasBodyModels expects a body model name or a list of body models\n");
+    luaL_error(luaVM,"HasBodyModels expects a body model name or a list of body models\n");
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 != 5) {
-    iVar2 = lua_isstring(param_1,1);
+    iVar2 = lua_isstring(luaVM,1);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"HasBodyModels expects a body model name or a list of body models\n");
+      luaL_error(luaVM,"HasBodyModels expects a body model name or a list of body models\n");
     }
   }
   bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "HasBodyModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
               );
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 == 5) {
-    uVar3 = LUI_CoD_GatherRequestNames(param_1,local_198,0x30);
+    bodyNameCount = LUI_CoD_GatherRequestNames(luaVM,local_198,0x30);
   }
   else {
-    local_198[0] = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    uVar3 = 1;
+    local_198[0] = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    bodyNameCount = 1;
   }
-  bVar1 = CL_UIStreaming_AreBodyModelsLoaded(local_198,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  bVar1 = CL_UIStreaming_AreBodyModelsLoaded(local_198,bodyNameCount);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -565,52 +565,52 @@ int __cdecl LUI_CoD_LuaCall_HasBodyModels(lua_State *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LUI_CoD_LuaCall_HasHeadModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasHeadModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint headNameCount;
   undefined1 auStack_1b8 [32];
   char *local_198 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1b8;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"HasHeadModels expects a head model name or a list of head models\n");
+    luaL_error(luaVM,"HasHeadModels expects a head model name or a list of head models\n");
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 != 5) {
-    iVar2 = lua_isstring(param_1,1);
+    iVar2 = lua_isstring(luaVM,1);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"HasHeadModels expects a head model name or a list of head models\n");
+      luaL_error(luaVM,"HasHeadModels expects a head model name or a list of head models\n");
     }
   }
   bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "HasHeadModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
               );
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 == 5) {
-    uVar3 = LUI_CoD_GatherRequestNames(param_1,local_198,0x30);
+    headNameCount = LUI_CoD_GatherRequestNames(luaVM,local_198,0x30);
   }
   else {
-    local_198[0] = lua_tolstring(param_1,1,(ulong64 *)0x0);
-    uVar3 = 1;
+    local_198[0] = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+    headNameCount = 1;
   }
-  bVar1 = CL_UIStreaming_AreHeadModelsLoaded(local_198,uVar3);
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  bVar1 = CL_UIStreaming_AreHeadModelsLoaded(local_198,headNameCount);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -624,86 +624,86 @@ int __cdecl LUI_CoD_LuaCall_HasHeadModels(lua_State *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_HasHandViewModels(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasHandViewModels(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  int iVar5;
+  LocalClientNum_t localClientNum;
+  uint handModelNameCount;
+  int iVar3;
   undefined1 auStack_d8 [32];
   char *local_b8 [20];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 2) {
 LAB_1425b1f8f:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "USAGE: Streaming.HasHandViewModels( { \"mp_eastern_vm_arms_bale_2_1\", \"mp_eastern_vm_arms_bale_2_2\" }, controllerIndex );"
               );
   }
-  iVar2 = lua_type(param_1,1);
+  iVar2 = lua_type(luaVM,1);
   if (iVar2 != 5) goto LAB_1425b1f8f;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_1425b1f8f;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_type(param_1,1);
+    iVar2 = lua_type(luaVM,1);
     if (iVar2 == 5) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lui_tointeger32(param_1,2);
-        LVar3 = CL_Mgr_GetClientFromController(iVar2);
+        iVar2 = lui_tointeger32(luaVM,2);
+        localClientNum = CL_Mgr_GetClientFromController(iVar2);
         bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "HasHandViewModels expects script streaming to be enabled through Streaming.SetStreamingEnabled\n"
                     );
         }
-        uVar4 = LUI_CoD_GatherRequestNames(param_1,local_b8,0x14);
-        bVar1 = CL_UIStreaming_AreHandViewModelsLoaded(LVar3,local_b8,uVar4);
-        lua_pushboolean(param_1,(uint)bVar1);
+        handModelNameCount = LUI_CoD_GatherRequestNames(luaVM,local_b8,0x14);
+        bVar1 = CL_UIStreaming_AreHandViewModelsLoaded(localClientNum,local_b8,handModelNameCount);
+        lua_pushboolean(luaVM,(uint)bVar1);
         goto LAB_1425b203c;
       }
     }
   }
-  iVar5 = 0;
+  iVar3 = 0;
 LAB_1425b203c:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar3;
 }
 
 
 // 1425B20E0  LUI_CoD_LuaCall_SetStreamingEnabled  (lui/lui_cod_streaming.cpp:460)
 
-int __cdecl LUI_CoD_LuaCall_SetStreamingEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetStreamingEnabled(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_type(param_1,1);
+    iVar1 = lua_type(luaVM,1);
     if (iVar1 == 1) {
-      iVar1 = lua_toboolean(param_1,1);
+      iVar1 = lua_toboolean(luaVM,1);
       CL_UIStreaming_EnableScriptRequests(iVar1 != 0);
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -711,7 +711,7 @@ int __cdecl LUI_CoD_LuaCall_SetStreamingEnabled(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "SetStreamingEnabled expects a boolean to enable or disable the lua streaming requests\n"
             );
 }
@@ -719,19 +719,19 @@ int __cdecl LUI_CoD_LuaCall_SetStreamingEnabled(lua_State *param_1)
 
 // 1425B2240  LUI_CoD_LuaCall_GetStreamingEnabled  (lui/lui_cod_streaming.cpp:480)
 
-int __cdecl LUI_CoD_LuaCall_GetStreamingEnabled(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStreamingEnabled(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   
   bVar1 = CL_UIStreaming_ScriptRequestsEnabled();
-  lua_pushboolean(param_1,(uint)bVar1);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)bVar1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -770,27 +770,27 @@ int __cdecl LUI_CoD_LuaCall_GetStreamingEnabled(lua_State *param_1)
 /* WARNING: Enum "StreamModelLod": Some values do not have unique names */
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_TouchXModel(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_TouchXModel(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  XAssetHeader XVar3;
+  char *givenName;
+  XAssetHeader model;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isstring(param_1,1);
+    iVar1 = lua_isstring(luaVM,1);
     if (iVar1 != 0) {
-      pcVar2 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-      XVar3 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,pcVar2,0);
-      if (XVar3.physicsLibrary != (PhysicsLibrary *)0x0) {
-        Stream_TouchXModel(XVar3.model,HIGHEST,HIGHEST);
+      givenName = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+      model = DB_FindXAssetHeader(ASSET_TYPE_XMODEL,givenName,0);
+      if (model.physicsLibrary != (PhysicsLibrary *)0x0) {
+        Stream_TouchXModel(model.model,HIGHEST,HIGHEST);
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -798,7 +798,7 @@ int __cdecl LUI_CoD_LuaCall_TouchXModel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"TouchXModel expects a string xmodel name\n");
+  luaL_error(luaVM,"TouchXModel expects a string xmodel name\n");
 }
 
 
@@ -807,47 +807,47 @@ int __cdecl LUI_CoD_LuaCall_TouchXModel(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_AddStreamedImages(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_AddStreamedImages(lua_State *luaVM)
 
 {
   int iVar1;
-  GfxImage *pGVar2;
+  GfxImage *image;
   
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 1) && (iVar1 = lua_type(param_1,-1), iVar1 == 5)) {
-    lua_pushnil(param_1);
-    iVar1 = lua_next(param_1,-2);
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 1) && (iVar1 = lua_type(luaVM,-1), iVar1 == 5)) {
+    lua_pushnil(luaVM);
+    iVar1 = lua_next(luaVM,-2);
     while( true ) {
       if (iVar1 == 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
         return 0;
       }
-      iVar1 = lua_type(param_1,-1);
+      iVar1 = lua_type(luaVM,-1);
       if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "AddStreamedImages expects Material (lightuserdata) values in the given table\n")
         ;
       }
-      pGVar2 = lua_touserdata(param_1,-1);
-      if (pGVar2 == (GfxImage *)0x0) break;
-      CL_UIStreaming_AddImage(pGVar2);
-      lua_settop(param_1,-2);
-      iVar1 = lua_next(param_1,-2);
+      image = lua_touserdata(luaVM,-1);
+      if (image == (GfxImage *)0x0) break;
+      CL_UIStreaming_AddImage(image);
+      lua_settop(luaVM,-2);
+      iVar1 = lua_next(luaVM,-2);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_streaming.cpp",0x214,
                        ASSERT_TYPE_ASSERT,"(( material != 0 ))","%s");
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"AddStreamedImages expects a table\n");
+  luaL_error(luaVM,"AddStreamedImages expects a table\n");
 }
 
 
@@ -856,46 +856,46 @@ int __cdecl LUI_CoD_LuaCall_AddStreamedImages(lua_State *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RemoveStreamedImages(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RemoveStreamedImages(lua_State *luaVM)
 
 {
   int iVar1;
-  GfxImage *pGVar2;
+  GfxImage *image;
   
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 1) && (iVar1 = lua_type(param_1,-1), iVar1 == 5)) {
-    lua_pushnil(param_1);
-    iVar1 = lua_next(param_1,-2);
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 1) && (iVar1 = lua_type(luaVM,-1), iVar1 == 5)) {
+    lua_pushnil(luaVM);
+    iVar1 = lua_next(luaVM,-2);
     while( true ) {
       if (iVar1 == 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
         return 0;
       }
-      iVar1 = lua_type(param_1,-1);
+      iVar1 = lua_type(luaVM,-1);
       if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "RemoveStreamedImages expects Material (lightuserdata) values in the given table\n"
                   );
       }
-      pGVar2 = lua_touserdata(param_1,-1);
-      if (pGVar2 == (GfxImage *)0x0) break;
-      CL_UIStreaming_RemoveImage(pGVar2);
-      lua_settop(param_1,-2);
-      iVar1 = lua_next(param_1,-2);
+      image = lua_touserdata(luaVM,-1);
+      if (image == (GfxImage *)0x0) break;
+      CL_UIStreaming_RemoveImage(image);
+      lua_settop(luaVM,-2);
+      iVar1 = lua_next(luaVM,-2);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_cod_streaming.cpp",0x231,
                        ASSERT_TYPE_ASSERT,"(( material != 0 ))","%s");
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"RemoveStreamedImages expects a table\n");
+  luaL_error(luaVM,"RemoveStreamedImages expects a table\n");
 }
 

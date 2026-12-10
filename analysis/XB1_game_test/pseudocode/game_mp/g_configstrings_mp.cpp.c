@@ -4,13 +4,13 @@
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __cdecl G_ConfigStringsMP_GetIndexForNcsName(NetConstStringType param_1,char *param_2)
+uint __cdecl G_ConfigStringsMP_GetIndexForNcsName(NetConstStringType type,char *string)
 
 {
   bool bVar1;
   uint local_res10 [2];
   
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"( string )","%s");
@@ -22,8 +22,8 @@ uint __cdecl G_ConfigStringsMP_GetIndexForNcsName(NetConstStringType param_1,cha
                        ASSERT_TYPE_ASSERT,"(!NetConstStrings_IsPrecacheAllowed())",
                        "%s\n\tNetConstString type \'%i\' does not support non-precached access");
   }
-  if (*param_2 != '\0') {
-    bVar1 = NetConstStrings_GetIndexPlusOneFromName(param_1,param_2,local_res10);
+  if (*string != '\0') {
+    bVar1 = NetConstStrings_GetIndexPlusOneFromName(type,string,local_res10);
     if (bVar1) {
       if (local_res10[0] == 0) {
                     /* WARNING: Subroutine does not return */
@@ -32,7 +32,7 @@ uint __cdecl G_ConfigStringsMP_GetIndexForNcsName(NetConstStringType param_1,cha
       }
       return local_res10[0];
     }
-    NetConstStrings_ReportMissingString(param_1,param_2);
+    NetConstStrings_ReportMissingString(type,string);
   }
   return 0;
 }
@@ -56,7 +56,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __cdecl G_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType param_1,uint param_2)
+char * __cdecl G_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType type,uint index)
 
 {
   bool bVar1;
@@ -69,8 +69,8 @@ char * __cdecl G_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType param_1
                        ASSERT_TYPE_ASSERT,"(!NetConstStrings_IsPrecacheAllowed())",
                        "%s\n\tNetConstString type \'%i\' does not support non-precached access");
   }
-  if ((param_2 != 0) &&
-     (bVar1 = NetConstStrings_GetNameFromIndexPlusOne(param_1,param_2,local_res18), bVar1)) {
+  if ((index != 0) &&
+     (bVar1 = NetConstStrings_GetNameFromIndexPlusOne(type,index,local_res18), bVar1)) {
     return local_res18[0];
   }
   return "";
@@ -81,12 +81,12 @@ char * __cdecl G_ConfigStringsMP_GetStringForNcsIndex(NetConstStringType param_1
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetLocalizedStringIndex(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetLocalizedStringIndex(GConfigStringsMP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_LOCSTRING,param_1);
+  uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_LOCSTRING,string);
   return uVar1;
 }
 
@@ -97,23 +97,23 @@ uint __thiscall GConfigStringsMP::GetLocalizedStringIndex(GConfigStringsMP *this
 
 void __thiscall
 GConfigStringsMP::GetLocalizedStringName
-          (GConfigStringsMP *this,uint param_1,char *param_2,int param_3)
+          (GConfigStringsMP *this,uint index,char *buffer,int bufferSize)
 
 {
-  char *pcVar1;
+  char *src;
   
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(bufferSize)","%s");
   }
-  pcVar1 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_LOCSTRING,param_1);
-  Core_strcpy(param_2,(longlong)param_3,pcVar1);
+  src = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_LOCSTRING,index);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   return;
 }
 
@@ -123,14 +123,14 @@ GConfigStringsMP::GetLocalizedStringName
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 void __thiscall
-GConfigStringsMP::SetLocalizedString(GConfigStringsMP *this,char *param_1,uint *param_2)
+GConfigStringsMP::SetLocalizedString(GConfigStringsMP *this,char *string,uint *entry)
 
 {
   uint uVar1;
   
-  if (param_2 != (uint *)0x0) {
-    uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_LOCSTRING,param_1);
-    *param_2 = uVar1;
+  if (entry != (uint *)0x0) {
+    uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_LOCSTRING,string);
+    *entry = uVar1;
   }
   return;
 }
@@ -138,11 +138,11 @@ GConfigStringsMP::SetLocalizedString(GConfigStringsMP *this,char *param_1,uint *
 
 // 140FC32F0  ClearLocalizedString  (game_mp/g_configstrings_mp.cpp:143)
 
-void __thiscall GConfigStringsMP::ClearLocalizedString(GConfigStringsMP *this,uint *param_1)
+void __thiscall GConfigStringsMP::ClearLocalizedString(GConfigStringsMP *this,uint *entry)
 
 {
-  if (param_1 != (uint *)0x0) {
-    *param_1 = 0;
+  if (entry != (uint *)0x0) {
+    *entry = 0;
   }
   return;
 }
@@ -152,12 +152,12 @@ void __thiscall GConfigStringsMP::ClearLocalizedString(GConfigStringsMP *this,ui
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetHintStringIndex(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetHintStringIndex(GConfigStringsMP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_HINTSTRING,param_1);
+  uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_HINTSTRING,string);
   return uVar1;
 }
 
@@ -166,7 +166,7 @@ uint __thiscall GConfigStringsMP::GetHintStringIndex(GConfigStringsMP *this,char
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetModelIndexNoCache(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetModelIndexNoCache(GConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
@@ -174,10 +174,10 @@ uint __thiscall GConfigStringsMP::GetModelIndexNoCache(GConfigStringsMP *this,ch
   
   bVar1 = NetConstStrings_IsPrecacheAllowed();
   if (bVar1) {
-    uVar2 = G_CString_FindConfigstringIndex(param_1,0x10,0x100,1,"dev model");
+    uVar2 = G_CString_FindConfigstringIndex(string,0x10,0x100,1,"dev model");
     return uVar2;
   }
-  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_XMODEL,param_1);
+  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_XMODEL,string);
   return uVar2;
 }
 
@@ -187,20 +187,20 @@ uint __thiscall GConfigStringsMP::GetModelIndexNoCache(GConfigStringsMP *this,ch
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-char * __thiscall GConfigStringsMP::GetModelNameString(GConfigStringsMP *this,uint param_1)
+char * __thiscall GConfigStringsMP::GetModelNameString(GConfigStringsMP *this,uint index)
 
 {
   bool bVar1;
-  ConfigString CVar2;
-  scr_string_t sVar3;
-  char *pcVar4;
+  ConfigString index_00;
+  scr_string_t stringValue;
+  char *pcVar2;
   
   bVar1 = NetConstStrings_IsPrecacheAllowed();
   if (!bVar1) {
-    pcVar4 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_XMODEL,param_1);
-    return pcVar4;
+    pcVar2 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_XMODEL,index);
+    return pcVar2;
   }
-  if (0xff < param_1) {
+  if (0xff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,
@@ -208,10 +208,10 @@ char * __thiscall GConfigStringsMP::GetModelNameString(GConfigStringsMP *this,ui
                        "index doesn\'t index BgStaticLimitsMP::MAX_CS_DEV_MODELS\n\t%i not in [0, %i)"
                       );
   }
-  CVar2 = BG_ConfigStrings_ConfigStringOffset(0x10,param_1);
-  sVar3 = SV_GetConfigstringConst(CVar2);
-  pcVar4 = SL_ConvertToString(sVar3);
-  return pcVar4;
+  index_00 = BG_ConfigStrings_ConfigStringOffset(0x10,index);
+  stringValue = SV_GetConfigstringConst(index_00);
+  pcVar2 = SL_ConvertToString(stringValue);
+  return pcVar2;
 }
 
 
@@ -219,12 +219,12 @@ char * __thiscall GConfigStringsMP::GetModelNameString(GConfigStringsMP *this,ui
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetClientTagIndex(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetClientTagIndex(GConfigStringsMP *this,char *string)
 
 {
   uint uVar1;
   
-  uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_CLIENT_TAGS,param_1);
+  uVar1 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_CLIENT_TAGS,string);
   return uVar1;
 }
 
@@ -234,14 +234,14 @@ uint __thiscall GConfigStringsMP::GetClientTagIndex(GConfigStringsMP *this,char 
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-scr_string_t __thiscall GConfigStringsMP::GetClientTagName(GConfigStringsMP *this,uint param_1)
+scr_string_t __thiscall GConfigStringsMP::GetClientTagName(GConfigStringsMP *this,uint index)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
+  char *str;
   
-  pcVar2 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_CLIENT_TAGS,param_1);
-  sVar1 = SL_FindString(pcVar2);
+  str = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_CLIENT_TAGS,index);
+  sVar1 = SL_FindString(str);
   if (sVar1 == 0) {
     Com_PrintError(0xf,"GetClientAttachTagName: Could not find const string for \'%s\'\n");
     sVar1 = scr_const._;
@@ -254,7 +254,7 @@ scr_string_t __thiscall GConfigStringsMP::GetClientTagName(GConfigStringsMP *thi
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetMaterialIndex(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetMaterialIndex(GConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
@@ -264,7 +264,7 @@ uint __thiscall GConfigStringsMP::GetMaterialIndex(GConfigStringsMP *this,char *
   if (bVar1) {
     return 0;
   }
-  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_MATERIAL,param_1);
+  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_MATERIAL,string);
   return uVar2;
 }
 
@@ -274,23 +274,23 @@ uint __thiscall GConfigStringsMP::GetMaterialIndex(GConfigStringsMP *this,char *
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 void __thiscall
-GConfigStringsMP::GetMaterialName(GConfigStringsMP *this,uint param_1,char *param_2,int param_3)
+GConfigStringsMP::GetMaterialName(GConfigStringsMP *this,uint index,char *buffer,int bufferSize)
 
 {
-  char *pcVar1;
+  char *src;
   
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(bufferSize)","%s");
   }
-  pcVar1 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_MATERIAL,param_1);
-  Core_strcpy(param_2,(longlong)param_3,pcVar1);
+  src = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_MATERIAL,index);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   return;
 }
 
@@ -299,7 +299,7 @@ GConfigStringsMP::GetMaterialName(GConfigStringsMP *this,uint param_1,char *para
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetStickerMaterialIndex(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetStickerMaterialIndex(GConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
@@ -309,7 +309,7 @@ uint __thiscall GConfigStringsMP::GetStickerMaterialIndex(GConfigStringsMP *this
   if (bVar1) {
     return 0;
   }
-  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_STICKER,param_1);
+  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_STICKER,string);
   return uVar2;
 }
 
@@ -320,23 +320,23 @@ uint __thiscall GConfigStringsMP::GetStickerMaterialIndex(GConfigStringsMP *this
 
 void __thiscall
 GConfigStringsMP::GetStickerMaterialName
-          (GConfigStringsMP *this,uint param_1,char *param_2,int param_3)
+          (GConfigStringsMP *this,uint index,char *buffer,int bufferSize)
 
 {
-  char *pcVar1;
+  char *src;
   
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(bufferSize)","%s");
   }
-  pcVar1 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_STICKER,param_1);
-  Core_strcpy(param_2,(longlong)param_3,pcVar1);
+  src = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_STICKER,index);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   return;
 }
 
@@ -345,7 +345,7 @@ GConfigStringsMP::GetStickerMaterialName
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-uint __thiscall GConfigStringsMP::GetEffectIndex(GConfigStringsMP *this,char *param_1)
+uint __thiscall GConfigStringsMP::GetEffectIndex(GConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
@@ -355,7 +355,7 @@ uint __thiscall GConfigStringsMP::GetEffectIndex(GConfigStringsMP *this,char *pa
   if (bVar1) {
     return 0;
   }
-  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_VFX,param_1);
+  uVar2 = G_ConfigStringsMP_GetIndexForNcsName(NETCONSTSTRINGTYPE_VFX,string);
   return uVar2;
 }
 
@@ -365,37 +365,37 @@ uint __thiscall GConfigStringsMP::GetEffectIndex(GConfigStringsMP *this,char *pa
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 void __thiscall
-GConfigStringsMP::GetEffectName(GConfigStringsMP *this,uint param_1,char *param_2,int param_3)
+GConfigStringsMP::GetEffectName(GConfigStringsMP *this,uint index,char *buffer,int bufferSize)
 
 {
-  char *pcVar1;
+  char *src;
   
-  if (param_2 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x10b
                        ,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_3 == 0) {
+  if (bufferSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x10c
                        ,ASSERT_TYPE_ASSERT,"(bufferSize)","%s");
   }
-  pcVar1 = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_VFX,param_1);
-  Core_strcpy(param_2,(longlong)param_3,pcVar1);
+  src = G_ConfigStringsMP_GetStringForNcsIndex(NETCONSTSTRINGTYPE_VFX,index);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   return;
 }
 
 
 // 140FC4210  SetDevString  (game_mp/g_configstrings_mp.cpp:276)
 
-void __thiscall GConfigStringsMP::SetDevString(GConfigStringsMP *this,char *param_1,uint *param_2)
+void __thiscall GConfigStringsMP::SetDevString(GConfigStringsMP *this,char *string,uint *entry)
 
 {
   uint uVar1;
   
-  uVar1 = G_CString_FindConfigstringIndex(param_1,0x27d,0x80,1,"mp dev string");
-  if (param_2 != (uint *)0x0) {
-    *param_2 = uVar1;
+  uVar1 = G_CString_FindConfigstringIndex(string,0x27d,0x80,1,"mp dev string");
+  if (entry != (uint *)0x0) {
+    *entry = uVar1;
   }
   return;
 }
@@ -404,14 +404,14 @@ void __thiscall GConfigStringsMP::SetDevString(GConfigStringsMP *this,char *para
 // 140FC3110  ClearDevStringAfterIndex  (game_mp/g_configstrings_mp.cpp:287)
 // global ms_data 148a88700 HighGlobal uint (4)
 
-void __thiscall GConfigStringsMP::ClearDevStringAfterIndex(GConfigStringsMP *this,int param_1)
+void __thiscall GConfigStringsMP::ClearDevStringAfterIndex(GConfigStringsMP *this,int index)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index_00;
   
-  if (param_1 + 1U < 0x80) {
-    uVar2 = param_1 + 0x27e;
+  if (index + 1U < 0x80) {
+    index_00 = index + 0x27e;
     do {
       bVar1 = BgDynamicLimits::IsValidGameMode();
       if (!bVar1) {
@@ -434,16 +434,16 @@ void __thiscall GConfigStringsMP::ClearDevStringAfterIndex(GConfigStringsMP *thi
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar2) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index_00) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                            ASSERT_TYPE_ASSERT,
                            "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                            ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
       }
-      SV_SetConfigstring(uVar2,"");
-      uVar2 = uVar2 + 1;
-    } while (uVar2 < 0x2fd);
+      SV_SetConfigstring(index_00,"");
+      index_00 = index_00 + 1;
+    } while (index_00 < 0x2fd);
   }
   return;
 }
@@ -455,41 +455,41 @@ void __thiscall GConfigStringsMP::ClearDevStringAfterIndex(GConfigStringsMP *thi
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-ushort __cdecl G_CStringMP_SoundAliasIndex(char *param_1)
+ushort __cdecl G_CStringMP_SoundAliasIndex(char *name)
 
 {
   bool bVar1;
   bool bVar2;
-  ConfigString CVar3;
-  SndAliasList *pSVar4;
+  ConfigString index;
+  SndAliasList *aliasList;
   ushort local_res8 [4];
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x12d
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  bVar1 = SND_FindPrecachedAliasIndex(param_1,local_res8);
+  bVar1 = SND_FindPrecachedAliasIndex(name,local_res8);
   if (bVar1) {
     return local_res8[0];
   }
-  pSVar4 = SND_TryFindAlias(param_1);
-  if ((pSVar4 != (SndAliasList *)0x0) && (bVar1 = Com_IsSoundAliasLooping(pSVar4), !bVar1)) {
+  aliasList = SND_TryFindAlias(name);
+  if ((aliasList != (SndAliasList *)0x0) && (bVar1 = Com_IsSoundAliasLooping(aliasList), !bVar1)) {
     if (((createfx->current).string == (char *)0x0) || (*(createfx->current).string == '\0')) {
       bVar1 = false;
     }
     else {
       bVar1 = true;
-      bVar2 = SND_DevFindPrecachedAliasIndex(param_1,local_res8);
+      bVar2 = SND_DevFindPrecachedAliasIndex(name,local_res8);
       if (bVar2) {
         return local_res8[0];
       }
     }
     Com_PrintError(0xf,"\'%s\' (sound alias) needs to be precached\n");
-    if ((bVar1) && (bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res8,param_1,0x100), bVar1)) {
+    if ((bVar1) && (bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res8,name,0x100), bVar1)) {
       if (local_res8[0] < 0x100) {
-        CVar3 = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res8[0]);
-        SV_SetConfigstring(CVar3,param_1);
+        index = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res8[0]);
+        SV_SetConfigstring(index,name);
         return local_res8[0];
       }
                     /* WARNING: Subroutine does not return */
@@ -507,20 +507,20 @@ ushort __cdecl G_CStringMP_SoundAliasIndex(char *param_1)
 
 // 140FC3300  Com_IsSoundAliasLooping  (snd/snd_alias_db.h:338)
 
-bool __cdecl Com_IsSoundAliasLooping(SndAliasList *param_1)
+bool __cdecl Com_IsSoundAliasLooping(SndAliasList *aliasList)
 
 {
-  if (param_1 == (SndAliasList *)0x0) {
+  if (aliasList == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_alias_db.h",0x153,
                        ASSERT_TYPE_ASSERT,"(aliasList)","%s");
   }
-  if (param_1->head == (SndAlias *)0x0) {
+  if (aliasList->head == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_alias_db.h",0x154,
                        ASSERT_TYPE_ASSERT,"(aliasList->head)","%s");
   }
-  return (bool)((byte)param_1->head->flags & 1);
+  return (bool)((byte)aliasList->head->flags & 1);
 }
 
 
@@ -530,25 +530,25 @@ bool __cdecl Com_IsSoundAliasLooping(SndAliasList *param_1)
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-ushort __cdecl G_CStringMP_LoopedSoundAliasIndex(char *param_1)
+ushort __cdecl G_CStringMP_LoopedSoundAliasIndex(char *name)
 
 {
   bool bVar1;
-  ConfigString CVar2;
-  SndAliasList *pSVar3;
+  ConfigString index;
+  SndAliasList *aliasList;
   ushort local_res10 [12];
   
-  bVar1 = SND_FindPrecachedLoopedAliasIndex(param_1,local_res10);
+  bVar1 = SND_FindPrecachedLoopedAliasIndex(name,local_res10);
   if (bVar1) {
     return local_res10[0];
   }
-  pSVar3 = SND_TryFindAlias(param_1);
-  if (pSVar3 != (SndAliasList *)0x0) {
-    bVar1 = Com_IsSoundAliasLooping(pSVar3);
+  aliasList = SND_TryFindAlias(name);
+  if (aliasList != (SndAliasList *)0x0) {
+    bVar1 = Com_IsSoundAliasLooping(aliasList);
     if (bVar1) {
       Com_PrintError(0xf,"\'%s\' (looping sound alias) needs to be precached\n");
       if (((createfx->current).string != (char *)0x0) && (*(createfx->current).string != '\0')) {
-        bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res10,param_1,0x100);
+        bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res10,name,0x100);
         if (bVar1) {
           if (0xff < local_res10[0]) {
                     /* WARNING: Subroutine does not return */
@@ -559,8 +559,8 @@ ushort __cdecl G_CStringMP_LoopedSoundAliasIndex(char *param_1)
                                "aliasIndex doesn\'t index BgStaticLimitsMP::MAX_CS_DEV_SOUND_ALIASES\n\t%i not in [0, %i)"
                               );
           }
-          CVar2 = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res10[0]);
-          SV_SetConfigstring(CVar2,param_1);
+          index = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res10[0]);
+          SV_SetConfigstring(index,name);
           return local_res10[0];
         }
       }
@@ -576,41 +576,41 @@ ushort __cdecl G_CStringMP_LoopedSoundAliasIndex(char *param_1)
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-ushort __thiscall GConfigStringsMP::GetSoundAliasIndex(GConfigStringsMP *this,char *param_1)
+ushort __thiscall GConfigStringsMP::GetSoundAliasIndex(GConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
   bool bVar2;
-  ConfigString CVar3;
-  SndAliasList *pSVar4;
+  ConfigString index;
+  SndAliasList *aliasList;
   ushort local_res10 [12];
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_configstrings_mp.cpp",0x12d
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  bVar1 = SND_FindPrecachedAliasIndex(param_1,local_res10);
+  bVar1 = SND_FindPrecachedAliasIndex(string,local_res10);
   if (bVar1) {
     return local_res10[0];
   }
-  pSVar4 = SND_TryFindAlias(param_1);
-  if (pSVar4 != (SndAliasList *)0x0) {
-    bVar1 = Com_IsSoundAliasLooping(pSVar4);
+  aliasList = SND_TryFindAlias(string);
+  if (aliasList != (SndAliasList *)0x0) {
+    bVar1 = Com_IsSoundAliasLooping(aliasList);
     if (!bVar1) {
       if (((createfx->current).string == (char *)0x0) || (*(createfx->current).string == '\0')) {
         bVar1 = false;
       }
       else {
         bVar1 = true;
-        bVar2 = SND_DevFindPrecachedAliasIndex(param_1,local_res10);
+        bVar2 = SND_DevFindPrecachedAliasIndex(string,local_res10);
         if (bVar2) {
           return local_res10[0];
         }
       }
       Com_PrintError(0xf,"\'%s\' (sound alias) needs to be precached\n");
       if (bVar1) {
-        bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res10,param_1,0x100);
+        bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res10,string,0x100);
         if (bVar1) {
           if (0xff < local_res10[0]) {
                     /* WARNING: Subroutine does not return */
@@ -621,8 +621,8 @@ ushort __thiscall GConfigStringsMP::GetSoundAliasIndex(GConfigStringsMP *this,ch
                                "aliasIndex doesn\'t index BgStaticLimitsMP::MAX_CS_DEV_SOUND_ALIASES\n\t%i not in [0, %i)"
                               );
           }
-          CVar3 = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res10[0]);
-          SV_SetConfigstring(CVar3,param_1);
+          index = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res10[0]);
+          SV_SetConfigstring(index,string);
           return local_res10[0];
         }
       }
@@ -639,25 +639,25 @@ ushort __thiscall GConfigStringsMP::GetSoundAliasIndex(GConfigStringsMP *this,ch
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-ushort __thiscall GConfigStringsMP::GetLoopingSoundAliasIndex(GConfigStringsMP *this,char *param_1)
+ushort __thiscall GConfigStringsMP::GetLoopingSoundAliasIndex(GConfigStringsMP *this,char *string)
 
 {
   bool bVar1;
-  ConfigString CVar2;
-  SndAliasList *pSVar3;
+  ConfigString index;
+  SndAliasList *aliasList;
   ushort local_res18 [8];
   
-  bVar1 = SND_FindPrecachedLoopedAliasIndex(param_1,local_res18);
+  bVar1 = SND_FindPrecachedLoopedAliasIndex(string,local_res18);
   if (bVar1) {
     return local_res18[0];
   }
-  pSVar3 = SND_TryFindAlias(param_1);
-  if (pSVar3 != (SndAliasList *)0x0) {
-    bVar1 = Com_IsSoundAliasLooping(pSVar3);
+  aliasList = SND_TryFindAlias(string);
+  if (aliasList != (SndAliasList *)0x0) {
+    bVar1 = Com_IsSoundAliasLooping(aliasList);
     if (bVar1) {
       Com_PrintError(0xf,"\'%s\' (looping sound alias) needs to be precached\n");
       if (((createfx->current).string != (char *)0x0) && (*(createfx->current).string != '\0')) {
-        bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res18,param_1,0x100);
+        bVar1 = SND_DevAllocatePrecachedAliasIndex(local_res18,string,0x100);
         if (bVar1) {
           if (0xff < local_res18[0]) {
                     /* WARNING: Subroutine does not return */
@@ -668,8 +668,8 @@ ushort __thiscall GConfigStringsMP::GetLoopingSoundAliasIndex(GConfigStringsMP *
                                "aliasIndex doesn\'t index BgStaticLimitsMP::MAX_CS_DEV_SOUND_ALIASES\n\t%i not in [0, %i)"
                               );
           }
-          CVar2 = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res18[0]);
-          SV_SetConfigstring(CVar2,param_1);
+          index = BG_ConfigStrings_ConfigStringOffset(0x110,(uint)local_res18[0]);
+          SV_SetConfigstring(index,string);
           return local_res18[0];
         }
       }

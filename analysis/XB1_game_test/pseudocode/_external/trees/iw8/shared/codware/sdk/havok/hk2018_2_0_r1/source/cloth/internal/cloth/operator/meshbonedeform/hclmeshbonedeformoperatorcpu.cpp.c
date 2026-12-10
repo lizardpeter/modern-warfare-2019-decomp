@@ -34,8 +34,7 @@ hclMeshBoneDeformOperator::hclMeshBoneDeformOperator(hclMeshBoneDeformOperator *
 
 void __cdecl
 hclMeshBoneDeformOperator::_calculateTriangleTransform
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkMatrix4Impl<float> *param_4
-          )
+          (hkVector4f *a,hkVector4f *b,hkVector4f *c,hkMatrix4Impl<float> *matrixOut)
 
 {
   undefined1 auVar1 [16];
@@ -46,17 +45,17 @@ hclMeshBoneDeformOperator::_calculateTriangleTransform
   undefined1 auVar6 [16];
   __m128 _Var7;
   
-  auVar5 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  auVar1 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  _Var7._0_4_ = (auVar5._0_4_ + auVar1._0_4_ + (param_3->m_quad).m128_f32[0]) *
+  auVar5 = *(undefined1 (*) [16])(a->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(b->m_quad).m128_f32;
+  _Var7._0_4_ = (auVar5._0_4_ + auVar1._0_4_ + (c->m_quad).m128_f32[0]) *
                 g_vectorfConstants[0x16].m128_f32[0];
-  _Var7._4_4_ = (auVar5._4_4_ + auVar1._4_4_ + (param_3->m_quad).m128_f32[1]) *
+  _Var7._4_4_ = (auVar5._4_4_ + auVar1._4_4_ + (c->m_quad).m128_f32[1]) *
                 g_vectorfConstants[0x16].m128_f32[1];
-  _Var7._8_4_ = (auVar5._8_4_ + auVar1._8_4_ + (param_3->m_quad).m128_f32[2]) *
+  _Var7._8_4_ = (auVar5._8_4_ + auVar1._8_4_ + (c->m_quad).m128_f32[2]) *
                 g_vectorfConstants[0x16].m128_f32[2];
-  _Var7._12_4_ = (auVar5._12_4_ + auVar1._12_4_ + (param_3->m_quad).m128_f32[3]) *
+  _Var7._12_4_ = (auVar5._12_4_ + auVar1._12_4_ + (c->m_quad).m128_f32[3]) *
                  g_vectorfConstants[0x16].m128_f32[3];
-  (param_4->m_col3).m_quad = _Var7;
+  (matrixOut->m_col3).m_quad = _Var7;
   auVar3 = vsubps_avx(auVar5,(undefined1  [16])_Var7);
   auVar1 = vsubps_avx(auVar1,(undefined1  [16])_Var7);
   auVar5 = vshufps_avx(auVar1,auVar1,0xc9);
@@ -71,17 +70,17 @@ hclMeshBoneDeformOperator::_calculateTriangleTransform
   auVar4._12_4_ = auVar5._12_4_ * auVar1._12_4_;
   auVar5 = vsubps_avx(auVar6,auVar4);
   _Var7 = (__m128)vshufps_avx(auVar5,auVar5,0xc9);
-  (param_4->m_col2).m_quad = _Var7;
+  (matrixOut->m_col2).m_quad = _Var7;
   auVar5 = ZEXT416(0) << 0x20;
   _Var7 = (__m128)vblendps_avx(auVar1,auVar5,8);
   _Var2 = (__m128)vblendps_avx(auVar3,auVar5,8);
-  (param_4->m_col0).m_quad = _Var2;
-  (param_4->m_col1).m_quad = _Var7;
-  _Var7.m128_f32 = (float  [4])vblendps_avx((param_4->m_col2).m_quad,auVar5,8);
-  (param_4->m_col2).m_quad = _Var7;
+  (matrixOut->m_col0).m_quad = _Var2;
+  (matrixOut->m_col1).m_quad = _Var7;
+  _Var7.m128_f32 = (float  [4])vblendps_avx((matrixOut->m_col2).m_quad,auVar5,8);
+  (matrixOut->m_col2).m_quad = _Var7;
   _Var7.m128_f32 =
-       (float  [4])vblendps_avx((param_4->m_col3).m_quad,g_vectorfConstants[6].m128_f32,8);
-  (param_4->m_col3).m_quad = _Var7;
+       (float  [4])vblendps_avx((matrixOut->m_col3).m_quad,g_vectorfConstants[6].m128_f32,8);
+  (matrixOut->m_col3).m_quad = _Var7;
   return;
 }
 
@@ -92,8 +91,8 @@ hclMeshBoneDeformOperator::_calculateTriangleTransform
 
 void __thiscall
 hclMeshBoneDeformOperator::_buildTriangleTransforms
-          (hclMeshBoneDeformOperator *this,hclBuffer *param_1,
-          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *param_2)
+          (hclMeshBoneDeformOperator *this,hclBuffer *inputMesh,
+          hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *triangleTransforms)
 
 {
   ushort *puVar1;
@@ -118,10 +117,10 @@ hclMeshBoneDeformOperator::_buildTriangleTransforms
   if (phVar10 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar10,"TtBuild Triangle Transforms");
   }
-  uVar7 = (param_1->m_triangles).m_numElements;
+  uVar7 = (inputMesh->m_triangles).m_numElements;
   uVar13 = 0;
-  pvVar8 = (param_1->m_positions).m_bufferStart;
-  puVar12 = (param_1->m_triangles).m_bufferStart;
+  pvVar8 = (inputMesh->m_positions).m_bufferStart;
+  puVar12 = (inputMesh->m_triangles).m_bufferStart;
   if (uVar7 != 0) {
     auVar17._0_12_ = ZEXT812(0);
     auVar17._12_4_ = 0;
@@ -131,7 +130,8 @@ hclMeshBoneDeformOperator::_buildTriangleTransforms
       puVar2 = puVar12 + 2;
       puVar12 = puVar12 + 3;
       auVar4 = *(undefined1 (*) [16])((longlong)pvVar8 + (ulonglong)uVar6 * 0x10);
-      pauVar11 = (undefined1 (*) [16])((longlong)(int)uVar13 * 0x40 + *(longlong *)param_2);
+      pauVar11 = (undefined1 (*) [16])
+                 ((longlong)(int)uVar13 * 0x40 + *(longlong *)triangleTransforms);
       uVar13 = uVar13 + 1;
       auVar5 = *(undefined1 (*) [16])((longlong)pvVar8 + (ulonglong)*puVar1 * 0x10);
       pfVar3 = (float *)((longlong)pvVar8 + (ulonglong)*puVar2 * 0x10);
@@ -181,20 +181,19 @@ hclMeshBoneDeformOperator::_buildTriangleTransforms
 // 143956D30  execute  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/internal/cloth/operator/meshbonedeform/hclmeshbonedeformoperatorcpu.cpp:85)
 
 void __thiscall
-hclMeshBoneDeformOperator::execute
-          (hclMeshBoneDeformOperator *this,hclOperatorExecutionData *param_1)
+hclMeshBoneDeformOperator::execute(hclMeshBoneDeformOperator *this,hclOperatorExecutionData *data)
 
 {
   longlong lVar1;
   
-  lVar1 = *(longlong *)&param_1->m_clothInstance->m_buffers;
+  lVar1 = *(longlong *)&data->m_clothInstance->m_buffers;
   executeCpu(this,*(hclBuffer **)
                    (lVar1 + (longlong)
                             *(int *)(*(longlong *)
                                       (lVar1 + (longlong)(int)this->m_inputBufferIdx * 8) + 0x110) *
                             8),
              *(hclTransformSet **)
-              (*(longlong *)&param_1->m_clothInstance->m_transformSets +
+              (*(longlong *)&data->m_clothInstance->m_transformSets +
               (longlong)(int)this->m_outputTransformSetIdx * 8));
   return;
 }
@@ -211,7 +210,7 @@ hclMeshBoneDeformOperator::execute
 
 void __thiscall
 hclMeshBoneDeformOperator::executeCpu
-          (hclMeshBoneDeformOperator *this,hclBuffer *param_1,hclTransformSet *param_2)
+          (hclMeshBoneDeformOperator *this,hclBuffer *inputMesh,hclTransformSet *outputTransformSet)
 
 {
   ulong64 *puVar1;
@@ -240,20 +239,20 @@ hclMeshBoneDeformOperator::executeCpu
   hclTransformSet *phVar24;
   hkMonitorStream *phVar25;
   hkMemoryRouter *phVar26;
-  void *pvVar27;
-  float *pfVar28;
+  void *p;
+  float *pfVar27;
   hkMemoryAllocator *this_00;
-  undefined1 (*pauVar29) [16];
-  uint uVar30;
-  longlong lVar31;
-  uint uVar32;
-  ulonglong uVar33;
-  uint uVar34;
-  uint uVar35;
+  undefined1 (*pauVar28) [16];
+  uint uVar29;
+  longlong lVar30;
+  uint uVar31;
+  ulonglong uVar32;
+  uint uVar33;
+  uint numBytes;
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [16];
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
   undefined1 in_ZMM8 [64];
@@ -262,7 +261,7 @@ hclMeshBoneDeformOperator::executeCpu
   undefined1 in_ZMM12 [64];
   undefined1 in_ZMM13 [64];
   undefined1 in_ZMM14 [64];
-  undefined1 auVar40 [64];
+  undefined1 auVar38 [64];
   undefined1 auStack_188 [32];
   uint local_168;
   uint local_164;
@@ -295,40 +294,40 @@ hclMeshBoneDeformOperator::executeCpu
   undefined1 local_48 [16];
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_188;
-  local_160 = param_2;
+  local_160 = outputTransformSet;
   phVar25 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar25 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(phVar25,"TtMesh Bone Deform");
   }
-  uVar30 = (param_1->m_triangles).m_numElements;
-  uVar32 = *(uint *)&(param_2->m_transforms).field_0x8;
-  if (uVar30 != 0) {
-    local_148.m128_u32[2] = uVar30;
-    local_168 = uVar32;
+  uVar29 = (inputMesh->m_triangles).m_numElements;
+  uVar31 = *(uint *)&(outputTransformSet->m_transforms).field_0x8;
+  if (uVar29 != 0) {
+    local_148.m128_u32[2] = uVar29;
+    local_168 = uVar31;
     phVar26 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar26 == (hkMemoryRouter *)0x0) {
       phVar26 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar35 = uVar30 * 0x40 + 0x7f & 0xffffff80;
-    pvVar27 = (phVar26->m_stack).m_cur;
-    if (((phVar26->m_stack).m_slabSize < (int)uVar35) ||
-       ((phVar26->m_stack).m_end < (void *)((longlong)(int)uVar35 + (longlong)pvVar27))) {
-      pvVar27 = hkLifoAllocator::allocateFromNewSlab(&phVar26->m_stack,uVar35);
+    numBytes = uVar29 * 0x40 + 0x7f & 0xffffff80;
+    p = (phVar26->m_stack).m_cur;
+    if (((phVar26->m_stack).m_slabSize < (int)numBytes) ||
+       ((phVar26->m_stack).m_end < (void *)((longlong)(int)numBytes + (longlong)p))) {
+      p = hkLifoAllocator::allocateFromNewSlab(&phVar26->m_stack,numBytes);
     }
     else {
-      (phVar26->m_stack).m_cur = (void *)((longlong)(int)uVar35 + (longlong)pvVar27);
+      (phVar26->m_stack).m_cur = (void *)((longlong)(int)numBytes + (longlong)p);
     }
-    uVar34 = uVar30 | 0x80000000;
-    local_148.m128_u64[0] = (ulong64)pvVar27;
-    local_158.m128_u32[2] = uVar30;
-    local_158.m128_u64[0] = (ulong64)pvVar27;
-    local_158.m128_i32[3] = uVar34;
-    local_164 = uVar34;
+    uVar33 = uVar29 | 0x80000000;
+    local_148.m128_u64[0] = (ulong64)p;
+    local_158.m128_u32[2] = uVar29;
+    local_158.m128_u64[0] = (ulong64)p;
+    local_158.m128_i32[3] = uVar33;
+    local_164 = uVar33;
     _buildTriangleTransforms
-              (this,param_1,(hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_158);
+              (this,inputMesh,(hkArray<hkMatrix4Impl<float>,hkContainerHeapAllocator> *)&local_158);
     phVar24 = local_160;
-    uVar30 = 0;
-    if (uVar32 != 0) {
+    uVar29 = 0;
+    if (uVar31 != 0) {
       local_48 = in_ZMM6._0_16_;
       local_58 = in_ZMM7._0_16_;
       local_68 = in_ZMM8._0_16_;
@@ -338,167 +337,167 @@ hclMeshBoneDeformOperator::executeCpu
       local_b8 = in_ZMM13._0_16_;
       local_c8 = in_ZMM14._0_16_;
       do {
-        lVar31 = (longlong)(int)uVar30;
-        uVar4 = *(ushort *)(*(longlong *)&this->m_triangleBoneStartForBone + lVar31 * 2);
-        uVar34 = (uint)*(ushort *)(*(longlong *)&this->m_triangleBoneStartForBone + 2 + lVar31 * 2)
+        lVar30 = (longlong)(int)uVar29;
+        uVar4 = *(ushort *)(*(longlong *)&this->m_triangleBoneStartForBone + lVar30 * 2);
+        uVar33 = (uint)*(ushort *)(*(longlong *)&this->m_triangleBoneStartForBone + 2 + lVar30 * 2)
                  - (uint)uVar4;
-        if (0 < (int)uVar34) {
+        if (0 < (int)uVar33) {
           local_158._0_12_ = ZEXT812(0);
           local_158.m128_f32[3] = 0.0;
-          auVar40 = ZEXT1664((undefined1  [16])local_158);
-          uVar33 = (ulonglong)uVar34;
-          pauVar29 = (undefined1 (*) [16])
+          auVar38 = ZEXT1664((undefined1  [16])local_158);
+          uVar32 = (ulonglong)uVar33;
+          pauVar28 = (undefined1 (*) [16])
                      ((ulonglong)uVar4 * 0x50 + *(longlong *)&this->m_triangleBonePairs);
           local_148 = local_158;
           local_138 = local_158;
           local_128 = local_158;
           do {
-            auVar2 = *pauVar29;
-            auVar36 = pauVar29[1];
-            auVar38 = pauVar29[3];
-            auVar37 = pauVar29[2];
-            auVar14 = vshufps_avx(auVar38,auVar38,0);
-            auVar15 = vshufps_avx(auVar38,auVar38,0x55);
-            pfVar28 = (float *)((ulonglong)*(ushort *)(pauVar29[4] + 4) * 0x40 + (longlong)pvVar27);
-            fVar20 = *pfVar28;
-            fVar21 = pfVar28[1];
-            fVar22 = pfVar28[2];
-            fVar23 = pfVar28[3];
-            auVar39 = *(undefined1 (*) [16])(pfVar28 + 4);
-            auVar3 = *(undefined1 (*) [16])(pfVar28 + 8);
-            fVar6 = auVar39._0_4_;
-            fVar8 = auVar39._4_4_;
-            fVar10 = auVar39._8_4_;
-            fVar12 = auVar39._12_4_;
-            auVar39 = vshufps_avx(auVar2,auVar2,0x55);
+            auVar2 = *pauVar28;
+            auVar34 = pauVar28[1];
+            auVar36 = pauVar28[3];
+            auVar35 = pauVar28[2];
+            auVar14 = vshufps_avx(auVar36,auVar36,0);
+            auVar15 = vshufps_avx(auVar36,auVar36,0x55);
+            pfVar27 = (float *)((ulonglong)*(ushort *)(pauVar28[4] + 4) * 0x40 + (longlong)p);
+            fVar20 = *pfVar27;
+            fVar21 = pfVar27[1];
+            fVar22 = pfVar27[2];
+            fVar23 = pfVar27[3];
+            auVar37 = *(undefined1 (*) [16])(pfVar27 + 4);
+            auVar3 = *(undefined1 (*) [16])(pfVar27 + 8);
+            fVar6 = auVar37._0_4_;
+            fVar8 = auVar37._4_4_;
+            fVar10 = auVar37._8_4_;
+            fVar12 = auVar37._12_4_;
+            auVar37 = vshufps_avx(auVar2,auVar2,0x55);
             auVar16 = vshufps_avx(auVar2,auVar2,0);
             auVar2 = vshufps_avx(auVar2,auVar2,0xaa);
             fVar7 = auVar3._0_4_;
             fVar9 = auVar3._4_4_;
             fVar11 = auVar3._8_4_;
             fVar13 = auVar3._12_4_;
-            auVar3 = vshufps_avx(auVar36,auVar36,0);
-            auVar17 = vshufps_avx(auVar36,auVar36,0x55);
+            auVar3 = vshufps_avx(auVar34,auVar34,0);
+            auVar17 = vshufps_avx(auVar34,auVar34,0x55);
+            auVar34 = vshufps_avx(auVar34,auVar34,0xaa);
+            auVar18 = vshufps_avx(auVar35,auVar35,0);
+            auVar19 = vshufps_avx(auVar35,auVar35,0x55);
+            fStack_ec = *(float *)pauVar28[4];
+            auVar35 = vshufps_avx(auVar35,auVar35,0xaa);
             auVar36 = vshufps_avx(auVar36,auVar36,0xaa);
-            auVar18 = vshufps_avx(auVar37,auVar37,0);
-            auVar19 = vshufps_avx(auVar37,auVar37,0x55);
-            fStack_ec = *(float *)pauVar29[4];
-            auVar37 = vshufps_avx(auVar37,auVar37,0xaa);
-            auVar38 = vshufps_avx(auVar38,auVar38,0xaa);
-            local_108 = (auVar3._0_4_ * fVar20 + auVar17._0_4_ * fVar6 + auVar36._0_4_ * fVar7) *
+            local_108 = (auVar3._0_4_ * fVar20 + auVar17._0_4_ * fVar6 + auVar34._0_4_ * fVar7) *
                         fStack_ec;
-            fStack_104 = (auVar3._4_4_ * fVar21 + auVar17._4_4_ * fVar8 + auVar36._4_4_ * fVar9) *
+            fStack_104 = (auVar3._4_4_ * fVar21 + auVar17._4_4_ * fVar8 + auVar34._4_4_ * fVar9) *
                          fStack_ec;
-            fStack_100 = (auVar3._8_4_ * fVar22 + auVar17._8_4_ * fVar10 + auVar36._8_4_ * fVar11) *
+            fStack_100 = (auVar3._8_4_ * fVar22 + auVar17._8_4_ * fVar10 + auVar34._8_4_ * fVar11) *
                          fStack_ec;
-            fStack_fc = (auVar3._12_4_ * fVar23 + auVar17._12_4_ * fVar12 + auVar36._12_4_ * fVar13)
+            fStack_fc = (auVar3._12_4_ * fVar23 + auVar17._12_4_ * fVar12 + auVar34._12_4_ * fVar13)
                         * fStack_ec;
             local_118.m128_f32[0] =
-                 (auVar39._0_4_ * fVar6 + auVar16._0_4_ * fVar20 + auVar2._0_4_ * fVar7) * fStack_ec
+                 (auVar37._0_4_ * fVar6 + auVar16._0_4_ * fVar20 + auVar2._0_4_ * fVar7) * fStack_ec
             ;
             local_118.m128_f32[1] =
-                 (auVar39._4_4_ * fVar8 + auVar16._4_4_ * fVar21 + auVar2._4_4_ * fVar9) * fStack_ec
+                 (auVar37._4_4_ * fVar8 + auVar16._4_4_ * fVar21 + auVar2._4_4_ * fVar9) * fStack_ec
             ;
             local_118.m128_f32[2] =
-                 (auVar39._8_4_ * fVar10 + auVar16._8_4_ * fVar22 + auVar2._8_4_ * fVar11) *
+                 (auVar37._8_4_ * fVar10 + auVar16._8_4_ * fVar22 + auVar2._8_4_ * fVar11) *
                  fStack_ec;
             local_118.m128_f32[3] =
-                 (auVar39._12_4_ * fVar12 + auVar16._12_4_ * fVar23 + auVar2._12_4_ * fVar13) *
+                 (auVar37._12_4_ * fVar12 + auVar16._12_4_ * fVar23 + auVar2._12_4_ * fVar13) *
                  fStack_ec;
-            local_e8 = (auVar38._0_4_ * fVar7 +
-                       auVar14._0_4_ * fVar20 + pfVar28[0xc] + auVar15._0_4_ * fVar6) * fStack_ec;
-            fStack_e4 = (auVar38._4_4_ * fVar9 +
-                        auVar14._4_4_ * fVar21 + pfVar28[0xd] + auVar15._4_4_ * fVar8) * fStack_ec;
-            fStack_e0 = (auVar38._8_4_ * fVar11 +
-                        auVar14._8_4_ * fVar22 + pfVar28[0xe] + auVar15._8_4_ * fVar10) * fStack_ec;
-            fStack_dc = (auVar38._12_4_ * fVar13 +
-                        auVar14._12_4_ * fVar23 + pfVar28[0xf] + auVar15._12_4_ * fVar12) *
+            local_e8 = (auVar36._0_4_ * fVar7 +
+                       auVar14._0_4_ * fVar20 + pfVar27[0xc] + auVar15._0_4_ * fVar6) * fStack_ec;
+            fStack_e4 = (auVar36._4_4_ * fVar9 +
+                        auVar14._4_4_ * fVar21 + pfVar27[0xd] + auVar15._4_4_ * fVar8) * fStack_ec;
+            fStack_e0 = (auVar36._8_4_ * fVar11 +
+                        auVar14._8_4_ * fVar22 + pfVar27[0xe] + auVar15._8_4_ * fVar10) * fStack_ec;
+            fStack_dc = (auVar36._12_4_ * fVar13 +
+                        auVar14._12_4_ * fVar23 + pfVar27[0xf] + auVar15._12_4_ * fVar12) *
                         fStack_ec;
-            local_f8 = (auVar18._0_4_ * fVar20 + auVar19._0_4_ * fVar6 + auVar37._0_4_ * fVar7) *
+            local_f8 = (auVar18._0_4_ * fVar20 + auVar19._0_4_ * fVar6 + auVar35._0_4_ * fVar7) *
                        fStack_ec;
-            fStack_f4 = (auVar18._4_4_ * fVar21 + auVar19._4_4_ * fVar8 + auVar37._4_4_ * fVar9) *
+            fStack_f4 = (auVar18._4_4_ * fVar21 + auVar19._4_4_ * fVar8 + auVar35._4_4_ * fVar9) *
                         fStack_ec;
-            fStack_f0 = (auVar18._8_4_ * fVar22 + auVar19._8_4_ * fVar10 + auVar37._8_4_ * fVar11) *
+            fStack_f0 = (auVar18._8_4_ * fVar22 + auVar19._8_4_ * fVar10 + auVar35._8_4_ * fVar11) *
                         fStack_ec;
-            fStack_ec = (auVar18._12_4_ * fVar23 + auVar19._12_4_ * fVar12 + auVar37._12_4_ * fVar13
+            fStack_ec = (auVar18._12_4_ * fVar23 + auVar19._12_4_ * fVar12 + auVar35._12_4_ * fVar13
                         ) * fStack_ec;
             hkMatrix4Impl<float>::add
                       ((hkMatrix4Impl<float> *)&local_158,(hkMatrix4Impl<float> *)&local_118);
-            uVar33 = uVar33 - 1;
-            pauVar29 = pauVar29 + 5;
-          } while (uVar33 != 0);
+            uVar32 = uVar32 - 1;
+            pauVar28 = pauVar28 + 5;
+          } while (uVar32 != 0);
           lVar5 = *(longlong *)&phVar24->m_transforms;
           auVar2 = vshufps_avx((undefined1  [16])local_158,(undefined1  [16])local_158,0xc9);
-          lVar31 = lVar31 * 0x40;
+          lVar30 = lVar30 * 0x40;
           fVar6 = local_138.m128_f32[0];
-          auVar38._0_4_ = auVar2._0_4_ * fVar6;
+          auVar36._0_4_ = auVar2._0_4_ * fVar6;
           fVar7 = local_138.m128_f32[1];
-          auVar38._4_4_ = auVar2._4_4_ * fVar7;
+          auVar36._4_4_ = auVar2._4_4_ * fVar7;
           fVar8 = local_138.m128_f32[2];
-          auVar38._8_4_ = auVar2._8_4_ * fVar8;
+          auVar36._8_4_ = auVar2._8_4_ * fVar8;
           fVar9 = local_138.m128_f32[3];
-          auVar38._12_4_ = auVar2._12_4_ * fVar9;
+          auVar36._12_4_ = auVar2._12_4_ * fVar9;
           auVar2 = vshufps_avx((undefined1  [16])local_138,(undefined1  [16])local_138,0xc9);
-          auVar36._0_4_ = auVar2._0_4_ * local_158.m128_f32[0];
-          auVar36._4_4_ = auVar2._4_4_ * local_158.m128_f32[1];
-          auVar36._8_4_ = auVar2._8_4_ * local_158.m128_f32[2];
-          auVar36._12_4_ = auVar2._12_4_ * local_158.m128_f32[3];
-          auVar36 = vsubps_avx(auVar38,auVar36);
-          puVar1 = (ulong64 *)(lVar31 + 0x30 + lVar5);
+          auVar34._0_4_ = auVar2._0_4_ * local_158.m128_f32[0];
+          auVar34._4_4_ = auVar2._4_4_ * local_158.m128_f32[1];
+          auVar34._8_4_ = auVar2._8_4_ * local_158.m128_f32[2];
+          auVar34._12_4_ = auVar2._12_4_ * local_158.m128_f32[3];
+          auVar34 = vsubps_avx(auVar36,auVar34);
+          puVar1 = (ulong64 *)(lVar30 + 0x30 + lVar5);
           *puVar1 = local_128.m128_u64[0];
           puVar1[1] = local_128.m128_u64[1];
-          auVar38 = vshufps_avx(auVar36,auVar36,0xc9);
-          auVar36 = vshufps_avx(auVar36,auVar36,0xd2);
-          auVar39._0_4_ = auVar36._0_4_ * fVar6;
-          auVar39._4_4_ = auVar36._4_4_ * fVar7;
-          auVar39._8_4_ = auVar36._8_4_ * fVar8;
-          auVar39._12_4_ = auVar36._12_4_ * fVar9;
-          auVar37._0_4_ = auVar2._0_4_ * auVar38._0_4_;
-          auVar37._4_4_ = auVar2._4_4_ * auVar38._4_4_;
-          auVar37._8_4_ = auVar2._8_4_ * auVar38._8_4_;
-          auVar37._12_4_ = auVar2._12_4_ * auVar38._12_4_;
-          auVar2 = vsubps_avx(auVar37,auVar39);
-          auVar37 = vshufps_avx(auVar2,auVar2,0xc9);
-          auVar36 = vdpps_avx(auVar37,auVar37,0x7f);
-          auVar39 = auVar40._0_16_;
-          auVar2 = vcmpps_avx(auVar36,auVar39,2);
-          auVar36 = vrsqrtps_avx(auVar36);
-          pfVar28 = (float *)(lVar31 + lVar5);
-          *pfVar28 = (float)(~auVar2._0_4_ & auVar36._0_4_) * auVar37._0_4_;
-          pfVar28[1] = (float)(~auVar2._4_4_ & auVar36._4_4_) * auVar37._4_4_;
-          pfVar28[2] = (float)(~auVar2._8_4_ & auVar36._8_4_) * auVar37._8_4_;
-          pfVar28[3] = (float)(~auVar2._12_4_ & auVar36._12_4_) * auVar37._12_4_;
-          auVar2 = vdpps_avx(auVar38,auVar38,0x7f);
-          auVar36 = vrsqrtps_avx(auVar2);
-          auVar2 = vcmpps_avx(auVar2,auVar39,2);
-          pfVar28 = (float *)(lVar31 + 0x10 + lVar5);
-          *pfVar28 = (float)(~auVar2._0_4_ & auVar36._0_4_) * auVar38._0_4_;
-          pfVar28[1] = (float)(~auVar2._4_4_ & auVar36._4_4_) * auVar38._4_4_;
-          pfVar28[2] = (float)(~auVar2._8_4_ & auVar36._8_4_) * auVar38._8_4_;
-          pfVar28[3] = (float)(~auVar2._12_4_ & auVar36._12_4_) * auVar38._12_4_;
+          auVar36 = vshufps_avx(auVar34,auVar34,0xc9);
+          auVar34 = vshufps_avx(auVar34,auVar34,0xd2);
+          auVar37._0_4_ = auVar34._0_4_ * fVar6;
+          auVar37._4_4_ = auVar34._4_4_ * fVar7;
+          auVar37._8_4_ = auVar34._8_4_ * fVar8;
+          auVar37._12_4_ = auVar34._12_4_ * fVar9;
+          auVar35._0_4_ = auVar2._0_4_ * auVar36._0_4_;
+          auVar35._4_4_ = auVar2._4_4_ * auVar36._4_4_;
+          auVar35._8_4_ = auVar2._8_4_ * auVar36._8_4_;
+          auVar35._12_4_ = auVar2._12_4_ * auVar36._12_4_;
+          auVar2 = vsubps_avx(auVar35,auVar37);
+          auVar35 = vshufps_avx(auVar2,auVar2,0xc9);
+          auVar34 = vdpps_avx(auVar35,auVar35,0x7f);
+          auVar37 = auVar38._0_16_;
+          auVar2 = vcmpps_avx(auVar34,auVar37,2);
+          auVar34 = vrsqrtps_avx(auVar34);
+          pfVar27 = (float *)(lVar30 + lVar5);
+          *pfVar27 = (float)(~auVar2._0_4_ & auVar34._0_4_) * auVar35._0_4_;
+          pfVar27[1] = (float)(~auVar2._4_4_ & auVar34._4_4_) * auVar35._4_4_;
+          pfVar27[2] = (float)(~auVar2._8_4_ & auVar34._8_4_) * auVar35._8_4_;
+          pfVar27[3] = (float)(~auVar2._12_4_ & auVar34._12_4_) * auVar35._12_4_;
+          auVar2 = vdpps_avx(auVar36,auVar36,0x7f);
+          auVar34 = vrsqrtps_avx(auVar2);
+          auVar2 = vcmpps_avx(auVar2,auVar37,2);
+          pfVar27 = (float *)(lVar30 + 0x10 + lVar5);
+          *pfVar27 = (float)(~auVar2._0_4_ & auVar34._0_4_) * auVar36._0_4_;
+          pfVar27[1] = (float)(~auVar2._4_4_ & auVar34._4_4_) * auVar36._4_4_;
+          pfVar27[2] = (float)(~auVar2._8_4_ & auVar34._8_4_) * auVar36._8_4_;
+          pfVar27[3] = (float)(~auVar2._12_4_ & auVar34._12_4_) * auVar36._12_4_;
           auVar2 = vdpps_avx((undefined1  [16])local_138,(undefined1  [16])local_138,0x7f);
-          auVar36 = vrsqrtps_avx(auVar2);
-          auVar2 = vcmpps_avx(auVar2,auVar39,2);
-          pfVar28 = (float *)(lVar31 + 0x20 + lVar5);
-          *pfVar28 = (float)(~auVar2._0_4_ & auVar36._0_4_) * fVar6;
-          pfVar28[1] = (float)(~auVar2._4_4_ & auVar36._4_4_) * fVar7;
-          pfVar28[2] = (float)(~auVar2._8_4_ & auVar36._8_4_) * fVar8;
-          pfVar28[3] = (float)(~auVar2._12_4_ & auVar36._12_4_) * fVar9;
+          auVar34 = vrsqrtps_avx(auVar2);
+          auVar2 = vcmpps_avx(auVar2,auVar37,2);
+          pfVar27 = (float *)(lVar30 + 0x20 + lVar5);
+          *pfVar27 = (float)(~auVar2._0_4_ & auVar34._0_4_) * fVar6;
+          pfVar27[1] = (float)(~auVar2._4_4_ & auVar34._4_4_) * fVar7;
+          pfVar27[2] = (float)(~auVar2._8_4_ & auVar34._8_4_) * fVar8;
+          pfVar27[3] = (float)(~auVar2._12_4_ & auVar34._12_4_) * fVar9;
           lVar5 = *(longlong *)&phVar24->m_transforms;
-          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar31 + lVar5),auVar39,8);
-          *(undefined1 (*) [16])(lVar31 + lVar5) = auVar2;
-          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar31 + 0x10 + lVar5),auVar39,8);
-          *(undefined1 (*) [16])(lVar31 + 0x10 + lVar5) = auVar2;
-          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar31 + 0x20 + lVar5),auVar39,8);
-          *(undefined1 (*) [16])(lVar31 + 0x20 + lVar5) = auVar2;
-          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar31 + 0x30 + lVar5),
+          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar30 + lVar5),auVar37,8);
+          *(undefined1 (*) [16])(lVar30 + lVar5) = auVar2;
+          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar30 + 0x10 + lVar5),auVar37,8);
+          *(undefined1 (*) [16])(lVar30 + 0x10 + lVar5) = auVar2;
+          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar30 + 0x20 + lVar5),auVar37,8);
+          *(undefined1 (*) [16])(lVar30 + 0x20 + lVar5) = auVar2;
+          auVar2 = vblendps_avx(*(undefined1 (*) [16])(lVar30 + 0x30 + lVar5),
                                 (undefined1  [16])g_vectorfConstants[6],8);
-          *(undefined1 (*) [16])(lVar31 + 0x30 + lVar5) = auVar2;
-          uVar32 = local_168;
+          *(undefined1 (*) [16])(lVar30 + 0x30 + lVar5) = auVar2;
+          uVar31 = local_168;
         }
-        uVar30 = uVar30 + 1;
-        uVar34 = local_164;
-      } while (uVar30 < uVar32);
+        uVar29 = uVar29 + 1;
+        uVar33 = local_164;
+      } while (uVar29 < uVar31);
     }
     phVar25 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (phVar25 != (hkMonitorStream *)0x0) {
@@ -508,17 +507,17 @@ hclMeshBoneDeformOperator::executeCpu
     if (phVar26 == (hkMemoryRouter *)0x0) {
       phVar26 = hkMemoryRouter::s_fallbackRouter;
     }
-    if ((((phVar26->m_stack).m_slabSize < (int)uVar35) ||
-        ((void *)((longlong)(int)uVar35 + (longlong)pvVar27) != (phVar26->m_stack).m_cur)) ||
-       ((phVar26->m_stack).m_firstNonLifoEnd == pvVar27)) {
-      hkLifoAllocator::slowBlockFree(&phVar26->m_stack,pvVar27,uVar35);
+    if ((((phVar26->m_stack).m_slabSize < (int)numBytes) ||
+        ((void *)((longlong)(int)numBytes + (longlong)p) != (phVar26->m_stack).m_cur)) ||
+       ((phVar26->m_stack).m_firstNonLifoEnd == p)) {
+      hkLifoAllocator::slowBlockFree(&phVar26->m_stack,p,numBytes);
     }
     else {
-      (phVar26->m_stack).m_cur = pvVar27;
+      (phVar26->m_stack).m_cur = p;
     }
     this_00 = hkMemHeapAllocator();
-    if (-1 < (int)uVar34) {
-      hkMemoryAllocator::bufFree2(this_00,pvVar27,0x40,uVar34 & 0x3fffffff);
+    if (-1 < (int)uVar33) {
+      hkMemoryAllocator::bufFree2(this_00,p,0x40,uVar33 & 0x3fffffff);
     }
   }
   return;
@@ -529,11 +528,11 @@ hclMeshBoneDeformOperator::executeCpu
 
 void __thiscall
 hclMeshBoneDeformOperator::getBufferUsage
-          (hclMeshBoneDeformOperator *this,hclBufferUsageTracker *param_1)
+          (hclMeshBoneDeformOperator *this,hclBufferUsageTracker *tracker)
 
 {
-  hclBufferUsageTracker::flagTrianglesRead(param_1,this->m_inputBufferIdx);
-  hclBufferUsageTracker::flagAllVerticesRead(param_1,this->m_inputBufferIdx,COMPONENT_POSITION);
+  hclBufferUsageTracker::flagTrianglesRead(tracker,this->m_inputBufferIdx);
+  hclBufferUsageTracker::flagAllVerticesRead(tracker,this->m_inputBufferIdx,COMPONENT_POSITION);
   return;
 }
 
@@ -542,27 +541,27 @@ hclMeshBoneDeformOperator::getBufferUsage
 
 void __thiscall
 hclMeshBoneDeformOperator::getTransformSetUsage
-          (hclMeshBoneDeformOperator *this,hclTransformSetUsageTracker *param_1)
+          (hclMeshBoneDeformOperator *this,hclTransformSetUsageTracker *tracker)
 
 {
   int iVar1;
-  uint uVar2;
+  uint transformIndex;
   
   iVar1 = *(int *)&(this->m_triangleBoneStartForBone).field_0x8;
-  uVar2 = 0;
+  transformIndex = 0;
   if (iVar1 != 1) {
     do {
       if (0 < (int)((uint)*(ushort *)
                            (*(longlong *)&this->m_triangleBoneStartForBone + 2 +
-                           (longlong)(int)uVar2 * 2) -
+                           (longlong)(int)transformIndex * 2) -
                    (uint)*(ushort *)
-                          (*(longlong *)&this->m_triangleBoneStartForBone + (longlong)(int)uVar2 * 2
-                          ))) {
+                          (*(longlong *)&this->m_triangleBoneStartForBone +
+                          (longlong)(int)transformIndex * 2))) {
         hclTransformSetUsageTracker::flagTransformWritten
-                  (param_1,this->m_outputTransformSetIdx,uVar2,COMPONENT_TRANSFORM);
+                  (tracker,this->m_outputTransformSetIdx,transformIndex,COMPONENT_TRANSFORM);
       }
-      uVar2 = uVar2 + 1;
-    } while (uVar2 < iVar1 - 1U);
+      transformIndex = transformIndex + 1;
+    } while (transformIndex < iVar1 - 1U);
   }
   return;
 }

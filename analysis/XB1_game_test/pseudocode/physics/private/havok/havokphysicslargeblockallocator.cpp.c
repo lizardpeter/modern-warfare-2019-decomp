@@ -4,10 +4,10 @@
 
 HavokPhysicsLargeBlockAllocator * __thiscall
 HavokPhysicsLargeBlockAllocator::HavokPhysicsLargeBlockAllocator
-          (HavokPhysicsLargeBlockAllocator *this,void *param_1,int param_2)
+          (HavokPhysicsLargeBlockAllocator *this,void *block,int size)
 
 {
-  hkLargeBlockAllocator::hkLargeBlockAllocator((hkLargeBlockAllocator *)this,param_1,param_2);
+  hkLargeBlockAllocator::hkLargeBlockAllocator((hkLargeBlockAllocator *)this,block,size);
   this->_padding_ = (longlong)&_vftable__for__hkMemoryAllocator__;
   this->_padding_ = (longlong)&_vftable__for__hkMemoryAllocator__ExtendedInterface__;
   this->m_parentAllocator = (HavokPhysicsLargeBlockAllocator *)0x0;
@@ -23,7 +23,7 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsLargeBlockAllocator
 
 HavokPhysicsLargeBlockAllocator * __thiscall
 HavokPhysicsLargeBlockAllocator::HavokPhysicsLargeBlockAllocator
-          (HavokPhysicsLargeBlockAllocator *this,HavokPhysicsLargeBlockAllocator *param_1)
+          (HavokPhysicsLargeBlockAllocator *this,HavokPhysicsLargeBlockAllocator *parentAllocator)
 
 {
   HavokPhysicsFixedMemoryBlockServer *this_00;
@@ -32,7 +32,7 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsLargeBlockAllocator
             ((hkLargeBlockAllocator *)this,(hkMemoryAllocator *)0x0);
   this->_padding_ = (longlong)&_vftable__for__hkMemoryAllocator__;
   this->_padding_ = (longlong)&_vftable__for__hkMemoryAllocator__ExtendedInterface__;
-  this->m_parentAllocator = param_1;
+  this->m_parentAllocator = parentAllocator;
   this_00 = &this->m_iwFixedBlockServer;
   hkLargeBlockAllocator::FixedMemoryBlockServer::FixedMemoryBlockServer
             ((FixedMemoryBlockServer *)this_00,(void *)0x0,0);
@@ -46,16 +46,16 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsLargeBlockAllocator
 // 141B9BCA0  blockAlloc  (physics/private/havok/havokphysicslargeblockallocator.cpp:36)
 
 void * __thiscall
-HavokPhysicsLargeBlockAllocator::blockAlloc(HavokPhysicsLargeBlockAllocator *this,int param_1)
+HavokPhysicsLargeBlockAllocator::blockAlloc(HavokPhysicsLargeBlockAllocator *this,int bytes)
 
 {
   HavokPhysicsLargeBlockAllocator *pHVar1;
   void *pvVar2;
   
-  pvVar2 = blockAllocInternal(this,param_1);
+  pvVar2 = blockAllocInternal(this,bytes);
   if ((pvVar2 == (void *)0x0) &&
      (pHVar1 = this->m_parentAllocator, pHVar1 != (HavokPhysicsLargeBlockAllocator *)0x0)) {
-    pvVar2 = (void *)(**(code **)(pHVar1->_padding_ + 8))(pHVar1,param_1);
+    pvVar2 = (void *)(**(code **)(pHVar1->_padding_ + 8))(pHVar1,bytes);
   }
   return pvVar2;
 }
@@ -65,21 +65,21 @@ HavokPhysicsLargeBlockAllocator::blockAlloc(HavokPhysicsLargeBlockAllocator *thi
 
 void __thiscall
 HavokPhysicsLargeBlockAllocator::blockFree
-          (HavokPhysicsLargeBlockAllocator *this,void *param_1,int param_2)
+          (HavokPhysicsLargeBlockAllocator *this,void *mem,int numBytes)
 
 {
   HavokPhysicsLargeBlockAllocator *pHVar1;
   
   pHVar1 = this->m_parentAllocator;
-  if (((param_1 < (void *)(this->m_iwFixedBlockServer)._padding_) ||
-      ((void *)(this->m_iwFixedBlockServer)._padding_ <= param_1)) &&
+  if (((mem < (void *)(this->m_iwFixedBlockServer)._padding_) ||
+      ((void *)(this->m_iwFixedBlockServer)._padding_ <= mem)) &&
      (pHVar1 != (HavokPhysicsLargeBlockAllocator *)0x0)) {
                     /* WARNING: Could not recover jumptable at 0x000141b9c0b4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(pHVar1->_padding_ + 0x10))(pHVar1);
     return;
   }
-  hkLargeBlockAllocator::blockFree((hkLargeBlockAllocator *)this,param_1,param_2);
+  hkLargeBlockAllocator::blockFree((hkLargeBlockAllocator *)this,mem,numBytes);
   return;
 }
 
@@ -88,7 +88,7 @@ HavokPhysicsLargeBlockAllocator::blockFree
 
 void __thiscall
 HavokPhysicsLargeBlockAllocator::setBuffer
-          (HavokPhysicsLargeBlockAllocator *this,void *param_1,uint param_2)
+          (HavokPhysicsLargeBlockAllocator *this,void *buffer,uint size)
 
 {
   if (this->m_parentAllocator == (HavokPhysicsLargeBlockAllocator *)0x0) {
@@ -96,7 +96,7 @@ HavokPhysicsLargeBlockAllocator::setBuffer
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicslargeblockallocator.cpp"
                        ,0x48,ASSERT_TYPE_ASSERT,"(m_parentAllocator)","%s");
   }
-  HavokPhysicsFixedMemoryBlockServer::initBuffer(&this->m_iwFixedBlockServer,param_1,param_2);
+  HavokPhysicsFixedMemoryBlockServer::initBuffer(&this->m_iwFixedBlockServer,buffer,size);
   return;
 }
 
@@ -136,13 +136,13 @@ HavokPhysicsLargeBlockAllocator::releaseBuffer(HavokPhysicsLargeBlockAllocator *
 HavokPhysicsFixedMemoryBlockServer * __thiscall
 HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::
 HavokPhysicsFixedMemoryBlockServer
-          (HavokPhysicsFixedMemoryBlockServer *this,HavokPhysicsLargeBlockAllocator *param_1,
-          void *param_2,int param_3)
+          (HavokPhysicsFixedMemoryBlockServer *this,HavokPhysicsLargeBlockAllocator *parentAllocator
+          ,void *start,int size)
 
 {
   hkLargeBlockAllocator::FixedMemoryBlockServer::FixedMemoryBlockServer
-            ((FixedMemoryBlockServer *)this,param_2,param_3);
-  this->m_parentAllocator = param_1;
+            ((FixedMemoryBlockServer *)this,start,size);
+  this->m_parentAllocator = parentAllocator;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -152,7 +152,7 @@ HavokPhysicsFixedMemoryBlockServer
 
 void * __thiscall
 HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::bufAlloc
-          (HavokPhysicsFixedMemoryBlockServer *this,int *param_1)
+          (HavokPhysicsFixedMemoryBlockServer *this,int *size)
 
 {
   longlong lVar1;
@@ -161,10 +161,9 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::bufAlloc
   int iVar4;
   
   lVar1 = this->_padding_;
-  if ((this->_padding_ == lVar1) && (iVar4 = (int)this->_padding_ - (int)lVar1, *param_1 <= iVar4))
-  {
+  if ((this->_padding_ == lVar1) && (iVar4 = (int)this->_padding_ - (int)lVar1, *size <= iVar4)) {
     this->_padding_ = iVar4 + lVar1;
-    *param_1 = iVar4;
+    *size = iVar4;
     return (void *)this->_padding_;
   }
   pHVar2 = this->m_parentAllocator;
@@ -182,19 +181,19 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::bufAlloc
 
 void __thiscall
 HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::initBuffer
-          (HavokPhysicsFixedMemoryBlockServer *this,void *param_1,uint param_2)
+          (HavokPhysicsFixedMemoryBlockServer *this,void *buffer,uint size)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  if ((param_1 != (void *)0x0) && (this->_padding_ != 0)) {
+  if ((buffer != (void *)0x0) && (this->_padding_ != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicslargeblockallocator.cpp"
                        ,0x82,ASSERT_TYPE_ASSERT,"( m_start ) == ( nullptr )","%s == %s\n\t%p, %p");
   }
-  uVar2 = (longlong)param_1 + 0xfU & 0xfffffffffffffff0;
-  uVar1 = (longlong)param_1 + (ulonglong)param_2 & 0xfffffffffffffff0;
+  uVar2 = (longlong)buffer + 0xfU & 0xfffffffffffffff0;
+  uVar1 = (longlong)buffer + (ulonglong)size & 0xfffffffffffffff0;
   this->_padding_ = uVar2;
   this->_padding_ = uVar1;
   this->_padding_ = uVar1;
@@ -207,7 +206,7 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::initBuffer
 
 void * __thiscall
 HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::outOfMemory
-          (HavokPhysicsFixedMemoryBlockServer *this,char *param_1)
+          (HavokPhysicsFixedMemoryBlockServer *this,char *msg)
 
 {
   HavokPhysicsLargeBlockAllocator *pHVar1;
@@ -219,7 +218,7 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::outOfMemory
      pHVar1->m_parentAllocator != (HavokPhysicsLargeBlockAllocator *)0x0)) {
     return (void *)0x0;
   }
-  pvVar2 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,param_1);
+  pvVar2 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,msg);
   return pvVar2;
 }
 
@@ -227,8 +226,7 @@ HavokPhysicsLargeBlockAllocator::HavokPhysicsFixedMemoryBlockServer::outOfMemory
 // 141B9BD00  blockAllocInternal  (physics/private/havok/havokphysicslargeblockallocator.cpp:160)
 
 void * __thiscall
-HavokPhysicsLargeBlockAllocator::blockAllocInternal
-          (HavokPhysicsLargeBlockAllocator *this,int param_1)
+HavokPhysicsLargeBlockAllocator::blockAllocInternal(HavokPhysicsLargeBlockAllocator *this,int bytes)
 
 {
   longlong *plVar1;
@@ -241,15 +239,15 @@ HavokPhysicsLargeBlockAllocator::blockAllocInternal
   undefined7 extraout_var_00;
   longlong *plVar7;
   int iVar8;
-  ulong64 uVar9;
+  ulong64 nb;
   undefined1 local_res10 [8];
   int local_res18 [2];
   
-  uVar9 = (longlong)param_1 + 0x1fU & 0xfffffffffffffff0;
-  if (uVar9 < 0x100) {
-    uVar9 = 0x100;
+  nb = (longlong)bytes + 0x1fU & 0xfffffffffffffff0;
+  if (nb < 0x100) {
+    nb = 0x100;
   }
-  pvVar6 = hkLargeBlockAllocator::_alloc((hkLargeBlockAllocator *)this,uVar9);
+  pvVar6 = hkLargeBlockAllocator::_alloc((hkLargeBlockAllocator *)this,nb);
   if (pvVar6 != (void *)0x0) {
     return pvVar6;
   }
@@ -259,13 +257,13 @@ HavokPhysicsLargeBlockAllocator::blockAllocInternal
                       ((hkLargeBlockAllocator *)this,(ulong64)local_res10);
     if (*(char *)CONCAT71(extraout_var,hVar5.m_bool) != '\0') {
 LAB_141b9bd7c:
-      pvVar6 = hkLargeBlockAllocator::_allocFromTop((hkLargeBlockAllocator *)this,uVar9);
+      pvVar6 = hkLargeBlockAllocator::_allocFromTop((hkLargeBlockAllocator *)this,nb);
       return pvVar6;
     }
     plVar1 = (longlong *)this->_padding_;
     if (plVar1 != (longlong *)0x0) {
-      (**(code **)(*plVar1 + 8))(plVar1,uVar9);
-      pvVar6 = hkLargeBlockAllocator::_alloc((hkLargeBlockAllocator *)this,uVar9);
+      (**(code **)(*plVar1 + 8))(plVar1,nb);
+      pvVar6 = hkLargeBlockAllocator::_alloc((hkLargeBlockAllocator *)this,nb);
       if (pvVar6 != (void *)0x0) {
         return pvVar6;
       }
@@ -280,14 +278,14 @@ LAB_141b9bd7c:
     }
     return (void *)0x0;
   }
-  iVar8 = (int)uVar9 + 0x148;
+  iVar8 = (int)nb + 0x148;
   local_res18[0] = iVar8;
   plVar7 = (longlong *)(**(code **)(*(longlong *)this->_padding_ + 0x18))();
   if (plVar7 == (longlong *)0x0) {
     plVar7 = (longlong *)this->_padding_;
     if (plVar7 != (longlong *)0x0) {
-      (**(code **)(*plVar7 + 8))(plVar7,uVar9);
-      pvVar6 = hkLargeBlockAllocator::_alloc((hkLargeBlockAllocator *)this,uVar9);
+      (**(code **)(*plVar7 + 8))(plVar7,nb);
+      pvVar6 = hkLargeBlockAllocator::_alloc((hkLargeBlockAllocator *)this,nb);
       if (pvVar6 != (void *)0x0) {
         return pvVar6;
       }
@@ -340,7 +338,7 @@ LAB_141b9beb3:
       *(ulonglong *)(lVar4 + -8) =
            this->_padding_ - (lVar4 + -0x10) | (ulonglong)(*(uint *)(lVar4 + -8) & 3);
     }
-    pvVar6 = hkLargeBlockAllocator::_allocFromTop((hkLargeBlockAllocator *)this,uVar9);
+    pvVar6 = hkLargeBlockAllocator::_allocFromTop((hkLargeBlockAllocator *)this,nb);
   }
   return pvVar6;
 }
@@ -349,7 +347,7 @@ LAB_141b9beb3:
 // 141B9BC90  blockAlloc  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/memory/allocator/largeblock/hklargeblockallocator.h:234)
 
 void * __thiscall
-hkLargeBlockAllocator::FixedMemoryBlockServer::blockAlloc(FixedMemoryBlockServer *this,int param_1)
+hkLargeBlockAllocator::FixedMemoryBlockServer::blockAlloc(FixedMemoryBlockServer *this,int numBytes)
 
 {
   void *pvVar1;
@@ -363,7 +361,7 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::blockAlloc(FixedMemoryBlockServer
 
 void __thiscall
 hkLargeBlockAllocator::FixedMemoryBlockServer::blockFree
-          (FixedMemoryBlockServer *this,void *param_1,int param_2)
+          (FixedMemoryBlockServer *this,void *p,int numBytes)
 
 {
   return;
@@ -374,10 +372,10 @@ hkLargeBlockAllocator::FixedMemoryBlockServer::blockFree
 
 int __thiscall
 hkLargeBlockAllocator::FixedMemoryBlockServer::getAllocatedSize
-          (FixedMemoryBlockServer *this,void *param_1,int param_2)
+          (FixedMemoryBlockServer *this,void *obj,int numBytes)
 
 {
-  return param_2;
+  return numBytes;
 }
 
 
@@ -400,7 +398,7 @@ hkLargeBlockAllocator::getExtendedInterface(hkLargeBlockAllocator *this)
 // 141B9C260  outOfMemory  (physics/private/havok/havokphysicslargeblockallocator.cpp:314)
 
 void * __thiscall
-HavokPhysicsLargeBlockAllocator::outOfMemory(HavokPhysicsLargeBlockAllocator *this,char *param_1)
+HavokPhysicsLargeBlockAllocator::outOfMemory(HavokPhysicsLargeBlockAllocator *this,char *msg)
 
 {
   void *pvVar1;
@@ -408,7 +406,7 @@ HavokPhysicsLargeBlockAllocator::outOfMemory(HavokPhysicsLargeBlockAllocator *th
   if (this->m_parentAllocator != (HavokPhysicsLargeBlockAllocator *)0x0) {
     return (void *)0x0;
   }
-  pvVar1 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,param_1);
+  pvVar1 = hkMemoryAllocator::outOfMemory((hkMemoryAllocator *)this,msg);
   return pvVar1;
 }
 

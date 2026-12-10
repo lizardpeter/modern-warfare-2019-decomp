@@ -4,7 +4,7 @@
 
 hkPseudoRandomGenerator * __thiscall
 hkPseudoRandomGenerator::hkPseudoRandomGenerator
-          (hkPseudoRandomGenerator *this,BypassCtorFlag param_1)
+          (hkPseudoRandomGenerator *this,BypassCtorFlag __formal)
 
 {
   return this;
@@ -13,34 +13,34 @@ hkPseudoRandomGenerator::hkPseudoRandomGenerator
 
 // 142AFCD70  getRandChar  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkpseudorandomgenerator.cpp:21)
 
-uint __thiscall hkPseudoRandomGenerator::getRandChar(hkPseudoRandomGenerator *this,int param_1)
+uint __thiscall hkPseudoRandomGenerator::getRandChar(hkPseudoRandomGenerator *this,int x)
 
 {
   uint uVar1;
   
   uVar1 = this->m_current * 0x19660d + 0x3c6ef35f;
   this->m_current = uVar1;
-  return (uVar1 >> 0xd) % (uint)param_1;
+  return (uVar1 >> 0xd) % (uint)x;
 }
 
 
 // 142AFCDA0  getRandInt16  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkpseudorandomgenerator.cpp:33)
 
-uint __thiscall hkPseudoRandomGenerator::getRandInt16(hkPseudoRandomGenerator *this,int param_1)
+uint __thiscall hkPseudoRandomGenerator::getRandInt16(hkPseudoRandomGenerator *this,int x)
 
 {
   uint uVar1;
   
   uVar1 = this->m_current * 0x19660d + 0x3c6ef35f;
   this->m_current = uVar1;
-  return (uVar1 >> 0xb) % (uint)param_1;
+  return (uVar1 >> 0xb) % (uint)x;
 }
 
 
 // 142AFCDD0  getRandRangeInt  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkpseudorandomgenerator.cpp:45)
 
 int __thiscall
-hkPseudoRandomGenerator::getRandRangeInt(hkPseudoRandomGenerator *this,int param_1,int param_2)
+hkPseudoRandomGenerator::getRandRangeInt(hkPseudoRandomGenerator *this,int start,int end)
 
 {
   uint uVar1;
@@ -51,10 +51,10 @@ hkPseudoRandomGenerator::getRandRangeInt(hkPseudoRandomGenerator *this,int param
   do {
     uVar3 = uVar3 * 0x19660d + 0x3c6ef35f;
     uVar1 = uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar3 * 0x1000000;
-    uVar2 = uVar1 % (uint)(param_2 - param_1);
-  } while ((uint)-(param_2 - param_1) < uVar1 - uVar2);
+    uVar2 = uVar1 % (uint)(end - start);
+  } while ((uint)-(end - start) < uVar1 - uVar2);
   this->m_current = uVar3;
-  return uVar2 + param_1;
+  return uVar2 + start;
 }
 
 
@@ -79,7 +79,7 @@ float __thiscall hkPseudoRandomGenerator::getRandReal01(hkPseudoRandomGenerator 
 
 void __thiscall
 hkPseudoRandomGenerator::getRandomRotation
-          (hkPseudoRandomGenerator *this,hkRotationImpl<float> *param_1)
+          (hkPseudoRandomGenerator *this,hkRotationImpl<float> *rotOut)
 
 {
   undefined1 auVar1 [16];
@@ -136,7 +136,7 @@ hkPseudoRandomGenerator::getRandomRotation
               auVar3._8_4_;
   fStack_6c = (float)(~auVar2._12_4_ & (uint)(auVar1._12_4_ * fVar9 * (float)0x3f000000)) *
               auVar3._12_4_;
-  hkRotationImpl<float>::set(param_1,(hkQuaternionf *)&local_78);
+  hkRotationImpl<float>::set(rotOut,(hkQuaternionf *)&local_78);
   return;
 }
 
@@ -148,7 +148,7 @@ hkPseudoRandomGenerator::getRandomRotation
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hkPseudoRandomGenerator::getRandomRotation(hkPseudoRandomGenerator *this,hkQuaternionf *param_1)
+hkPseudoRandomGenerator::getRandomRotation(hkPseudoRandomGenerator *this,hkQuaternionf *rotOut)
 
 {
   undefined1 auVar1 [16];
@@ -193,13 +193,13 @@ hkPseudoRandomGenerator::getRandomRotation(hkPseudoRandomGenerator *this,hkQuate
   auVar6._8_4_ = fVar8 * auVar1._8_4_ * fVar8;
   auVar6._12_4_ = fVar9 * auVar1._12_4_ * fVar9;
   auVar1 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar6);
-  (param_1->m_vec).m_quad.m128_f32[0] =
+  (rotOut->m_vec).m_quad.m128_f32[0] =
        (float)(~auVar2._0_4_ & (uint)(auVar1._0_4_ * fVar4 * (float)0x3f000000)) * auVar3._0_4_;
-  (param_1->m_vec).m_quad.m128_f32[1] =
+  (rotOut->m_vec).m_quad.m128_f32[1] =
        (float)(~auVar2._4_4_ & (uint)(auVar1._4_4_ * fVar7 * (float)0x3f000000)) * auVar3._4_4_;
-  (param_1->m_vec).m_quad.m128_f32[2] =
+  (rotOut->m_vec).m_quad.m128_f32[2] =
        (float)(~auVar2._8_4_ & (uint)(auVar1._8_4_ * fVar8 * (float)0x3f000000)) * auVar3._8_4_;
-  (param_1->m_vec).m_quad.m128_f32[3] =
+  (rotOut->m_vec).m_quad.m128_f32[3] =
        (float)(~auVar2._12_4_ & (uint)(auVar1._12_4_ * fVar9 * (float)0x3f000000)) * auVar3._12_4_;
   return;
 }
@@ -208,7 +208,7 @@ hkPseudoRandomGenerator::getRandomRotation(hkPseudoRandomGenerator *this,hkQuate
 // 142AFD2B0  getRandomVector11  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkpseudorandomgenerator.cpp:101)
 
 void __thiscall
-hkPseudoRandomGenerator::getRandomVector11(hkPseudoRandomGenerator *this,hkVector4f *param_1)
+hkPseudoRandomGenerator::getRandomVector11(hkPseudoRandomGenerator *this,hkVector4f *vecOut)
 
 {
   float fVar1;
@@ -218,13 +218,13 @@ hkPseudoRandomGenerator::getRandomVector11(hkPseudoRandomGenerator *this,hkVecto
   fVar1 = getRandReal01(this);
   fVar3 = 2.0;
   fVar2 = 1.0;
-  (param_1->m_quad).m128_f32[0] = fVar1 * 2.0 - 1.0;
+  (vecOut->m_quad).m128_f32[0] = fVar1 * 2.0 - 1.0;
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[1] = fVar1 * fVar3 - fVar2;
+  (vecOut->m_quad).m128_f32[1] = fVar1 * fVar3 - fVar2;
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[2] = fVar1 * fVar3 - fVar2;
+  (vecOut->m_quad).m128_f32[2] = fVar1 * fVar3 - fVar2;
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[3] = fVar1 * fVar3 - fVar2;
+  (vecOut->m_quad).m128_f32[3] = fVar1 * fVar3 - fVar2;
   return;
 }
 
@@ -233,7 +233,7 @@ hkPseudoRandomGenerator::getRandomVector11(hkPseudoRandomGenerator *this,hkVecto
 
 void __thiscall
 hkPseudoRandomGenerator::getRandomVectorRange
-          (hkPseudoRandomGenerator *this,float param_1,hkVector4f *param_2)
+          (hkPseudoRandomGenerator *this,float maxValue,hkVector4f *vecOut)
 
 {
   float fVar1;
@@ -243,13 +243,13 @@ hkPseudoRandomGenerator::getRandomVectorRange
   fVar1 = getRandReal01(this);
   fVar3 = 2.0;
   fVar2 = 1.0;
-  (param_2->m_quad).m128_f32[0] = (fVar1 * 2.0 - 1.0) * param_1;
+  (vecOut->m_quad).m128_f32[0] = (fVar1 * 2.0 - 1.0) * maxValue;
   fVar1 = getRandReal01(this);
-  (param_2->m_quad).m128_f32[1] = (fVar1 * fVar3 - fVar2) * param_1;
+  (vecOut->m_quad).m128_f32[1] = (fVar1 * fVar3 - fVar2) * maxValue;
   fVar1 = getRandReal01(this);
-  (param_2->m_quad).m128_f32[2] = (fVar1 * fVar3 - fVar2) * param_1;
+  (vecOut->m_quad).m128_f32[2] = (fVar1 * fVar3 - fVar2) * maxValue;
   fVar1 = getRandReal01(this);
-  (param_2->m_quad).m128_f32[3] = (fVar1 * fVar3 - fVar2) * param_1;
+  (vecOut->m_quad).m128_f32[3] = (fVar1 * fVar3 - fVar2) * maxValue;
   return;
 }
 
@@ -257,19 +257,19 @@ hkPseudoRandomGenerator::getRandomVectorRange
 // 142AFD250  getRandomVector01  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkpseudorandomgenerator.cpp:120)
 
 void __thiscall
-hkPseudoRandomGenerator::getRandomVector01(hkPseudoRandomGenerator *this,hkVector4f *param_1)
+hkPseudoRandomGenerator::getRandomVector01(hkPseudoRandomGenerator *this,hkVector4f *vecOut)
 
 {
   float fVar1;
   
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[0] = fVar1;
+  (vecOut->m_quad).m128_f32[0] = fVar1;
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[1] = fVar1;
+  (vecOut->m_quad).m128_f32[1] = fVar1;
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[2] = fVar1;
+  (vecOut->m_quad).m128_f32[2] = fVar1;
   fVar1 = getRandReal01(this);
-  (param_1->m_quad).m128_f32[3] = fVar1;
+  (vecOut->m_quad).m128_f32[3] = fVar1;
   return;
 }
 
@@ -281,8 +281,7 @@ hkPseudoRandomGenerator::getRandomVector01(hkPseudoRandomGenerator *this,hkVecto
 
 void __thiscall
 hkPseudoRandomGenerator::getRandomVectorRange
-          (hkPseudoRandomGenerator *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3
-          )
+          (hkPseudoRandomGenerator *this,hkVector4f *min,hkVector4f *max,hkVector4f *vecOut)
 
 {
   undefined1 auVar1 [16];
@@ -295,15 +294,14 @@ hkPseudoRandomGenerator::getRandomVectorRange
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   getRandomVector01(this,(hkVector4f *)&local_28);
-  auVar1 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])param_1->m_quad);
-  fVar2 = (param_1->m_quad).m128_f32[1];
-  fVar3 = (param_1->m_quad).m128_f32[2];
-  fVar4 = (param_1->m_quad).m128_f32[3];
-  (param_3->m_quad).m128_f32[0] =
-       auVar1._0_4_ * local_28.m128_f32[0] + (param_1->m_quad).m128_f32[0];
-  (param_3->m_quad).m128_f32[1] = auVar1._4_4_ * local_28.m128_f32[1] + fVar2;
-  (param_3->m_quad).m128_f32[2] = auVar1._8_4_ * local_28.m128_f32[2] + fVar3;
-  (param_3->m_quad).m128_f32[3] = auVar1._12_4_ * local_28.m128_f32[3] + fVar4;
+  auVar1 = vsubps_avx((undefined1  [16])max->m_quad,(undefined1  [16])min->m_quad);
+  fVar2 = (min->m_quad).m128_f32[1];
+  fVar3 = (min->m_quad).m128_f32[2];
+  fVar4 = (min->m_quad).m128_f32[3];
+  (vecOut->m_quad).m128_f32[0] = auVar1._0_4_ * local_28.m128_f32[0] + (min->m_quad).m128_f32[0];
+  (vecOut->m_quad).m128_f32[1] = auVar1._4_4_ * local_28.m128_f32[1] + fVar2;
+  (vecOut->m_quad).m128_f32[2] = auVar1._8_4_ * local_28.m128_f32[2] + fVar3;
+  (vecOut->m_quad).m128_f32[3] = auVar1._12_4_ * local_28.m128_f32[3] + fVar4;
   return;
 }
 
@@ -313,8 +311,8 @@ hkPseudoRandomGenerator::getRandomVectorRange
 
 void __thiscall
 hkPseudoRandomGenerator::getRandomPointInTriangle
-          (hkPseudoRandomGenerator *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3
-          ,hkVector4f *param_4)
+          (hkPseudoRandomGenerator *this,hkVector4f *A,hkVector4f *B,hkVector4f *C,
+          hkVector4f *vecOut)
 
 {
   undefined1 auVar1 [16];
@@ -355,23 +353,23 @@ hkPseudoRandomGenerator::getRandomPointInTriangle
   auVar2 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],auVar14);
   auVar13 = vblendvps_avx(auVar14,auVar2,auVar13);
   auVar14 = vsubps_avx(auVar1,auVar13);
-  fVar11 = (param_2->m_quad).m128_f32[1];
-  fVar3 = (param_2->m_quad).m128_f32[2];
-  fVar4 = (param_2->m_quad).m128_f32[3];
-  fVar5 = (param_1->m_quad).m128_f32[1];
-  fVar6 = (param_1->m_quad).m128_f32[2];
-  fVar7 = (param_1->m_quad).m128_f32[3];
-  fVar8 = (param_3->m_quad).m128_f32[1];
-  fVar9 = (param_3->m_quad).m128_f32[2];
-  fVar10 = (param_3->m_quad).m128_f32[3];
-  (param_4->m_quad).m128_f32[0] =
-       auVar14._0_4_ * (param_1->m_quad).m128_f32[0] + auVar12._0_4_ * (param_2->m_quad).m128_f32[0]
-       + auVar13._0_4_ * (param_3->m_quad).m128_f32[0];
-  (param_4->m_quad).m128_f32[1] =
+  fVar11 = (B->m_quad).m128_f32[1];
+  fVar3 = (B->m_quad).m128_f32[2];
+  fVar4 = (B->m_quad).m128_f32[3];
+  fVar5 = (A->m_quad).m128_f32[1];
+  fVar6 = (A->m_quad).m128_f32[2];
+  fVar7 = (A->m_quad).m128_f32[3];
+  fVar8 = (C->m_quad).m128_f32[1];
+  fVar9 = (C->m_quad).m128_f32[2];
+  fVar10 = (C->m_quad).m128_f32[3];
+  (vecOut->m_quad).m128_f32[0] =
+       auVar14._0_4_ * (A->m_quad).m128_f32[0] + auVar12._0_4_ * (B->m_quad).m128_f32[0] +
+       auVar13._0_4_ * (C->m_quad).m128_f32[0];
+  (vecOut->m_quad).m128_f32[1] =
        auVar14._4_4_ * fVar5 + auVar12._4_4_ * fVar11 + auVar13._4_4_ * fVar8;
-  (param_4->m_quad).m128_f32[2] =
+  (vecOut->m_quad).m128_f32[2] =
        auVar14._8_4_ * fVar6 + auVar12._8_4_ * fVar3 + auVar13._8_4_ * fVar9;
-  (param_4->m_quad).m128_f32[3] =
+  (vecOut->m_quad).m128_f32[3] =
        auVar14._12_4_ * fVar7 + auVar12._12_4_ * fVar4 + auVar13._12_4_ * fVar10;
   return;
 }
@@ -380,19 +378,19 @@ hkPseudoRandomGenerator::getRandomPointInTriangle
 // 142AFD4E0  randomizeMemory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/algorithm/pseudorandom/hkpseudorandomgenerator.cpp:153)
 
 void __thiscall
-hkPseudoRandomGenerator::randomizeMemory(hkPseudoRandomGenerator *this,void *param_1,int param_2)
+hkPseudoRandomGenerator::randomizeMemory(hkPseudoRandomGenerator *this,void *data,int numBytes)
 
 {
   uint uVar1;
   longlong lVar2;
   
-  if (0 < param_2) {
+  if (0 < numBytes) {
     lVar2 = 0;
     do {
       uVar1 = getRandChar(this,0x100);
-      *(char *)(lVar2 + (longlong)param_1) = (char)uVar1;
+      *(char *)(lVar2 + (longlong)data) = (char)uVar1;
       lVar2 = lVar2 + 1;
-    } while (lVar2 < param_2);
+    } while (lVar2 < numBytes);
   }
   return;
 }

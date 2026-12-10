@@ -29,7 +29,7 @@ bdMarketplaceSku * __thiscall bdMarketplaceSku::bdMarketplaceSku(bdMarketplaceSk
 
 // 143A92C30  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:23)
 
-bool __thiscall bdMarketplaceSku::serialize(bdMarketplaceSku *this,bdByteBuffer *param_1)
+bool __thiscall bdMarketplaceSku::serialize(bdMarketplaceSku *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
@@ -38,11 +38,11 @@ bool __thiscall bdMarketplaceSku::serialize(bdMarketplaceSku *this,bdByteBuffer 
   byte bVar4;
   ulonglong uVar5;
   
-  bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x14);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x14);
     if (!bVar1) goto LAB_143a92c7c;
-    bVar1 = bdByteBuffer::writeUByte8(param_1,this->field_0x18);
+    bVar1 = bdByteBuffer::writeUByte8(buffer,this->field_0x18);
     if (!bVar1) goto LAB_143a92c7c;
     bVar1 = true;
   }
@@ -55,15 +55,15 @@ LAB_143a92c7c:
     uVar3 = 0x40;
   }
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeBlob(param_1,&this->field_0x19,uVar3);
+    bVar1 = bdByteBuffer::writeBlob(buffer,&this->field_0x19,uVar3);
     if (!bVar1) goto LAB_143a92ce6;
-    bVar1 = bdByteBuffer::writeUByte8(param_1,this->m_skuData[0x31]);
+    bVar1 = bdByteBuffer::writeUByte8(buffer,this->m_skuData[0x31]);
     if (!bVar1) goto LAB_143a92ce6;
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)(this->m_skuData + 0x33));
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)(this->m_skuData + 0x33));
     if (!bVar1) goto LAB_143a92ce6;
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)(this->m_skuData + 0x37));
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)(this->m_skuData + 0x37));
     if (!bVar1) goto LAB_143a92ce6;
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)(this->m_skuData + 0x3b));
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)(this->m_skuData + 0x3b));
     if (!bVar1) goto LAB_143a92ce6;
     bVar1 = true;
   }
@@ -76,15 +76,15 @@ LAB_143a92ce6:
     uVar3 = *(uint *)(this->m_promotionalText + 0x5f0);
   }
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeBlob(param_1,&this->m_saleEndDateTime,uVar3);
+    bVar1 = bdByteBuffer::writeBlob(buffer,&this->m_saleEndDateTime,uVar3);
     if (!bVar1) goto LAB_143a92d5a;
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)(this->m_promotionalText + 0x5f4));
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)(this->m_promotionalText + 0x5f4));
     if (!bVar1) goto LAB_143a92d5a;
-    bVar1 = bdByteBuffer::writeUInt16(param_1,*(ushort *)(this->m_promotionalText + 0x5f8));
+    bVar1 = bdByteBuffer::writeUInt16(buffer,*(ushort *)(this->m_promotionalText + 0x5f8));
     if (!bVar1) goto LAB_143a92d5a;
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)(this->m_promotionalText + 0x5fc));
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)(this->m_promotionalText + 0x5fc));
     if (!bVar1) goto LAB_143a92d5a;
-    bVar1 = bdByteBuffer::writeUByte8(param_1,this->m_skuData[0x32]);
+    bVar1 = bdByteBuffer::writeUByte8(buffer,this->m_skuData[0x32]);
     if (!bVar1) goto LAB_143a92d5a;
     bVar1 = true;
   }
@@ -98,7 +98,7 @@ LAB_143a92d5a:
     uVar3 = 10;
   }
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,uVar3);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,uVar3);
     if (bVar1) {
       bVar1 = true;
       goto LAB_143a92d88;
@@ -115,7 +115,7 @@ LAB_143a92db3:
       }
       else {
         cVar2 = (*(code *)**(undefined8 **)(this->m_skuPrices + uVar5))
-                          (this->m_skuPrices + uVar5,param_1);
+                          (this->m_skuPrices + uVar5,buffer);
         if (cVar2 == '\0') goto LAB_143a92db3;
         bVar1 = true;
       }
@@ -130,7 +130,7 @@ LAB_143a92db3:
 // 143A92520  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:65)
 
 bool __thiscall
-bdMarketplaceSku::deserialize(bdMarketplaceSku *this,bdReference<bdByteBuffer> param_1)
+bdMarketplaceSku::deserialize(bdMarketplaceSku *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -149,16 +149,16 @@ bdMarketplaceSku::deserialize(bdMarketplaceSku *this,bdReference<bdByteBuffer> p
   longlong local_38 [3];
   
   local_38[1] = 0xfffffffffffffffe;
-  local_res10 = param_1.m_ptr;
-  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_skuId);
+  local_res10 = buffer.m_ptr;
+  bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_skuId);
   if (bVar5) {
-    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_productId);
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_productId);
     if (!bVar5) goto LAB_143a9258e;
-    bVar5 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_isEnabled);
+    bVar5 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_isEnabled);
     if (!bVar5) goto LAB_143a9258e;
     local_res18[0] = 0x40;
     bVar5 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_skuData,local_res18);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_skuData,local_res18);
     if (!bVar5) goto LAB_143a92596;
     bVar5 = true;
   }
@@ -171,21 +171,21 @@ LAB_143a92596:
   this->m_skuDataSize = (uchar)local_res18[0];
   if (bVar5) {
     bVar5 = bdByteBuffer::readUByte8
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_ignoreEntitlements);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_ignoreEntitlements);
     if (!bVar5) goto LAB_143a92608;
     bVar5 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_saleStartDateTime);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_saleStartDateTime);
     if (!bVar5) goto LAB_143a92608;
     bVar5 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_saleEndDateTime);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_saleEndDateTime);
     if (!bVar5) goto LAB_143a92608;
     bVar5 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_rentalDuration);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_rentalDuration);
     if (!bVar5) goto LAB_143a92608;
     local_res20[0] = 0x600;
     bVar5 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_promotionalText,
-                       local_res20);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_promotionalText,local_res20
+                      );
     if (!bVar5) goto LAB_143a92610;
     bVar5 = true;
   }
@@ -197,19 +197,19 @@ LAB_143a92610:
   }
   this->m_promotionalTextSize = local_res20[0];
   if (bVar5) {
-    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_origSkuId);
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_origSkuId);
     if (!bVar5) goto LAB_143a9268b;
     bVar5 = bdByteBuffer::readUInt16
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_collisionField);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_collisionField);
     if (!bVar5) goto LAB_143a9268b;
-    bVar5 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_modDateTime);
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_modDateTime)
+    ;
     if (!bVar5) goto LAB_143a9268b;
     bVar5 = bdByteBuffer::readUByte8
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_couponEnabled);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_couponEnabled);
     if (!bVar5) goto LAB_143a9268b;
     local_res8[0] = 0;
-    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8);
+    bVar5 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8);
     uVar6 = (uchar)local_res8[0];
     if (bVar5) {
       bVar5 = true;
@@ -237,7 +237,7 @@ LAB_143a926ef:
           uVar8 = 9;
         }
         pcVar3 = (code *)**(undefined8 **)(this->m_skuPrices + uVar8);
-        local_38[0] = (param_1.m_ptr)->_padding_;
+        local_38[0] = (buffer.m_ptr)->_padding_;
         if (local_38[0] != 0) {
           LOCK();
           *(int *)(local_38[0] + 8) = *(int *)(local_38[0] + 8) + 1;
@@ -250,18 +250,18 @@ LAB_143a926ef:
       bVar9 = bVar9 + 1;
     } while (bVar9 < this->m_numPrices);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -412,14 +412,14 @@ bdMarketplaceSkuV2 * __thiscall bdMarketplaceSkuV2::bdMarketplaceSkuV2(bdMarketp
 
 // 143A92EA0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:151)
 
-bool __thiscall bdMarketplaceSkuV2::serialize(bdMarketplaceSkuV2 *this,bdByteBuffer *param_1)
+bool __thiscall bdMarketplaceSkuV2::serialize(bdMarketplaceSkuV2 *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdMarketplaceSku::serialize((bdMarketplaceSku *)this,param_1);
+  bVar1 = bdMarketplaceSku::serialize((bdMarketplaceSku *)this,buffer);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUByte8(param_1,this->field_0x8b8);
+    bVar1 = bdByteBuffer::writeUByte8(buffer,this->field_0x8b8);
     if (bVar1) {
       return true;
     }
@@ -431,7 +431,7 @@ bool __thiscall bdMarketplaceSkuV2::serialize(bdMarketplaceSkuV2 *this,bdByteBuf
 // 143A92880  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:159)
 
 bool __thiscall
-bdMarketplaceSkuV2::deserialize(bdMarketplaceSkuV2 *this,bdReference<bdByteBuffer> param_1)
+bdMarketplaceSkuV2::deserialize(bdMarketplaceSkuV2 *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -443,7 +443,7 @@ bdMarketplaceSkuV2::deserialize(bdMarketplaceSkuV2 *this,bdReference<bdByteBuffe
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  local_res18[0] = (param_1.m_ptr)->_padding_;
+  local_res18[0] = (buffer.m_ptr)->_padding_;
   if (local_res18[0] != 0) {
     LOCK();
     *(int *)(local_res18[0] + 8) = *(int *)(local_res18[0] + 8) + 1;
@@ -451,7 +451,7 @@ bdMarketplaceSkuV2::deserialize(bdMarketplaceSkuV2 *this,bdReference<bdByteBuffe
   }
   bVar4 = bdMarketplaceSku::deserialize((bdMarketplaceSku *)this,(bdByteBuffer *)local_res18);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_skuType);
+    bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_skuType);
     if (bVar4) {
       bVar4 = true;
       goto LAB_143a928dc;
@@ -459,18 +459,18 @@ bdMarketplaceSkuV2::deserialize(bdMarketplaceSkuV2 *this,bdReference<bdByteBuffe
   }
   bVar4 = false;
 LAB_143a928dc:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -540,18 +540,18 @@ bdMarketplaceSkuV3 * __thiscall bdMarketplaceSkuV3::bdMarketplaceSkuV3(bdMarketp
 
 // 143A92F00  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:186)
 
-bool __thiscall bdMarketplaceSkuV3::serialize(bdMarketplaceSkuV3 *this,bdByteBuffer *param_1)
+bool __thiscall bdMarketplaceSkuV3::serialize(bdMarketplaceSkuV3 *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdMarketplaceSku::serialize((bdMarketplaceSku *)this,param_1);
+  bVar1 = bdMarketplaceSku::serialize((bdMarketplaceSku *)this,buffer);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUByte8(param_1,this->field_0x8b8);
+    bVar1 = bdByteBuffer::writeUByte8(buffer,this->field_0x8b8);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x8c0);
+      bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x8c0);
       if (bVar1) {
-        bVar1 = bdByteBuffer::writeBool(param_1,(bool)this->field_0x8c4);
+        bVar1 = bdByteBuffer::writeBool(buffer,(bool)this->field_0x8c4);
         if (bVar1) {
           return true;
         }
@@ -565,7 +565,7 @@ bool __thiscall bdMarketplaceSkuV3::serialize(bdMarketplaceSkuV3 *this,bdByteBuf
 // 143A92950  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:195)
 
 bool __thiscall
-bdMarketplaceSkuV3::deserialize(bdMarketplaceSkuV3 *this,bdReference<bdByteBuffer> param_1)
+bdMarketplaceSkuV3::deserialize(bdMarketplaceSkuV3 *this,bdReference<bdByteBuffer> buffer)
 
 {
   longlong *plVar1;
@@ -577,7 +577,7 @@ bdMarketplaceSkuV3::deserialize(bdMarketplaceSkuV3 *this,bdReference<bdByteBuffe
   bool bVar6;
   bdByteBuffer *local_res20;
   
-  this_00 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+  this_00 = (bdByteBuffer *)(buffer.m_ptr)->_padding_;
   if (this_00 != (bdByteBuffer *)0x0) {
     LOCK();
     *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
@@ -606,26 +606,26 @@ bdMarketplaceSkuV3::deserialize(bdMarketplaceSkuV3 *this,bdReference<bdByteBuffe
   }
   if (((bVar6) &&
       (bVar6 = bdByteBuffer::readUInt32
-                         ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_maxQuantity), bVar6))
-     && (bVar6 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_soldOut)
-        , bVar6)) {
+                         ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_maxQuantity), bVar6))
+     && (bVar6 = bdByteBuffer::readBool((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_soldOut),
+        bVar6)) {
     bVar6 = true;
   }
   else {
     bVar6 = false;
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -700,14 +700,14 @@ uint __thiscall bdMarketplaceSkuTombstone::sizeOf(bdMarketplaceSkuTombstone *thi
 // 143A92E40  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacesku.cpp:235)
 
 bool __thiscall
-bdMarketplaceSkuTombstone::serialize(bdMarketplaceSkuTombstone *this,bdByteBuffer *param_1)
+bdMarketplaceSkuTombstone::serialize(bdMarketplaceSkuTombstone *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt32(param_1,this->m_skuId);
+  bVar1 = bdByteBuffer::writeUInt32(buffer,this->m_skuId);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,this->m_modDateTime);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,this->m_modDateTime);
     if (bVar1) {
       return true;
     }
@@ -720,7 +720,7 @@ bdMarketplaceSkuTombstone::serialize(bdMarketplaceSkuTombstone *this,bdByteBuffe
 
 bool __thiscall
 bdMarketplaceSkuTombstone::deserialize
-          (bdMarketplaceSkuTombstone *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplaceSkuTombstone *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -731,10 +731,10 @@ bdMarketplaceSkuTombstone::deserialize
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_skuId);
+  bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_skuId);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_modDateTime);
+    bVar4 = bdByteBuffer::readUInt32((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_modDateTime)
+    ;
     if (bVar4) {
       bVar4 = true;
       goto LAB_143a92814;
@@ -742,18 +742,18 @@ bdMarketplaceSkuTombstone::deserialize
   }
   bVar4 = false;
 LAB_143a92814:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

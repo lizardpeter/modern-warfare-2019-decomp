@@ -5,7 +5,7 @@
 void __thiscall
 hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::remove
           (hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_> *this,
-          Dummy *param_1)
+          Dummy *it)
 
 {
   longlong lVar1;
@@ -20,7 +20,7 @@ hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::rem
   
   uVar9 = *(int *)&(this->m_elem).field_0x8 - 1;
   this->m_numElems = this->m_numElems + -1;
-  iVar5 = (int)param_1;
+  iVar5 = (int)it;
   *(undefined4 *)(*(longlong *)&this->m_elem + (longlong)iVar5 * 4) = 0xffffffff;
   lVar7 = *(longlong *)&this->m_elem;
   uVar6 = iVar5 + uVar9 & uVar9;
@@ -38,11 +38,11 @@ hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::rem
     uVar3 = iVar2 * -0x61c8864f;
     uVar3 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | iVar2 * -0x4f000000)
             & uVar9;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar4 < uVar6) || (uVar3 <= uVar8)) &&
         ((uVar8 <= uVar4 || ((uVar3 <= uVar8 && (uVar4 < uVar3)))))) &&
        ((uVar3 <= uVar8 || (uVar6 <= uVar3)))) {
-      param_1 = (Dummy *)(ulonglong)uVar4;
+      it = (Dummy *)(ulonglong)uVar4;
       *(int *)(lVar7 + (longlong)(int)uVar8 * 4) = iVar2;
       *(undefined4 *)(lVar1 + *(longlong *)&this->m_elem) = 0xffffffff;
       lVar7 = *(longlong *)&this->m_elem;
@@ -61,7 +61,7 @@ void __thiscall
 hkSignal1<hknpShape_const_*>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
 ::call(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-       *this,hknpShape *param_1)
+       *this,hknpShape *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f4c127. Too many branches */
@@ -77,7 +77,7 @@ void __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
 ::call(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-       *this,hknpShape *param_1,uchar param_2)
+       *this,hknpShape *p0,uchar p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f4c137. Too many branches */
@@ -93,10 +93,10 @@ uint __thiscall
 hkSignal1<hknpShape_const_*>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
 ::matchMethod(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_f4b91542 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_f4b91542 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -109,10 +109,10 @@ uint __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
 ::matchMethod(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_ebe14bee *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_ebe14bee *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -123,26 +123,26 @@ MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::Mu
 
 void __thiscall
 hknpShapeManager::MutableShapeInfo::onShapeMutated
-          (MutableShapeInfo *this,hknpShape *param_1,uchar param_2)
+          (MutableShapeInfo *this,hknpShape *shape,uchar mutationFlags)
 
 {
   undefined1 *puVar1;
   LPCRITICAL_SECTION lpCriticalSection;
   hknpShapeManager *phVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  uint uVar3;
   
   lpCriticalSection = (LPCRITICAL_SECTION)(this->m_shapeManager->m_criticalSection).m_object;
   EnterCriticalSection(lpCriticalSection);
-  (this->m_mutations).m_storage = (this->m_mutations).m_storage | param_2;
+  (this->m_mutations).m_storage = (this->m_mutations).m_storage | mutationFlags;
   phVar2 = this->m_shapeManager;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(phVar2->m_mutatedShapeInfos).field_0x8;
-  if (uVar4 == (*(uint *)&(phVar2->m_mutatedShapeInfos).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&phVar2->m_mutatedShapeInfos,8);
-    uVar4 = *(uint *)&(phVar2->m_mutatedShapeInfos).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(phVar2->m_mutatedShapeInfos).field_0x8;
+  if (uVar3 == (*(uint *)&(phVar2->m_mutatedShapeInfos).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&phVar2->m_mutatedShapeInfos,8);
+    uVar3 = *(uint *)&(phVar2->m_mutatedShapeInfos).field_0x8;
   }
-  *(MutableShapeInfo **)(*(longlong *)&phVar2->m_mutatedShapeInfos + (longlong)(int)uVar4 * 8) =
+  *(MutableShapeInfo **)(*(longlong *)&phVar2->m_mutatedShapeInfos + (longlong)(int)uVar3 * 8) =
        this;
   puVar1 = &(phVar2->m_mutatedShapeInfos).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
@@ -156,15 +156,15 @@ hknpShapeManager::MutableShapeInfo::onShapeMutated
 // 142F4C420  onShapeDestroyed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/shapemanager/hknpshapemanager.cpp:78)
 
 void __thiscall
-hknpShapeManager::MutableShapeInfo::onShapeDestroyed(MutableShapeInfo *this,hknpShape *param_1)
+hknpShapeManager::MutableShapeInfo::onShapeDestroyed(MutableShapeInfo *this,hknpShape *shape)
 
 {
   undefined1 *puVar1;
   LPCRITICAL_SECTION lpCriticalSection;
   hknpShapeManager *phVar2;
-  hkMemoryAllocator *phVar3;
+  hkMemoryAllocator *mem;
   hkSignal2<hknpShape_const_*,unsigned_char> *this_00;
-  uint uVar4;
+  uint uVar3;
   ulong64 local_res8;
   
   lpCriticalSection = (LPCRITICAL_SECTION)(this->m_shapeManager->m_criticalSection).m_object;
@@ -173,13 +173,13 @@ hknpShapeManager::MutableShapeInfo::onShapeDestroyed(MutableShapeInfo *this,hknp
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->m_shapeManager->m_mutableShapeInfos,&local_res8);
   phVar2 = this->m_shapeManager;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = *(uint *)&(phVar2->m_freeMutableShapeInfos).field_0x8;
-  if (uVar4 == (*(uint *)&(phVar2->m_freeMutableShapeInfos).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&phVar2->m_freeMutableShapeInfos,8);
-    uVar4 = *(uint *)&(phVar2->m_freeMutableShapeInfos).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar3 = *(uint *)&(phVar2->m_freeMutableShapeInfos).field_0x8;
+  if (uVar3 == (*(uint *)&(phVar2->m_freeMutableShapeInfos).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&phVar2->m_freeMutableShapeInfos,8);
+    uVar3 = *(uint *)&(phVar2->m_freeMutableShapeInfos).field_0x8;
   }
-  *(MutableShapeInfo **)(*(longlong *)&phVar2->m_freeMutableShapeInfos + (longlong)(int)uVar4 * 8) =
+  *(MutableShapeInfo **)(*(longlong *)&phVar2->m_freeMutableShapeInfos + (longlong)(int)uVar3 * 8) =
        this;
   puVar1 = &(phVar2->m_freeMutableShapeInfos).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
@@ -205,11 +205,11 @@ void __thiscall
 hkSignal1<hknpShape_const_*>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
 ::subscribe(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-            *this,hkSignal1<hknpShape_const_*> *param_1)
+            *this,hkSignal1<hknpShape_const_*> *signal)
 
 {
   subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-            (param_1,(MutableShapeInfo *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(MutableShapeInfo *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -220,11 +220,11 @@ void __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
 ::subscribe(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-            *this,hkSignal2<hknpShape_const_*,unsigned_char> *param_1)
+            *this,hkSignal2<hknpShape_const_*,unsigned_char> *signal)
 
 {
   subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-            (param_1,(MutableShapeInfo *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(MutableShapeInfo *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -235,11 +235,11 @@ void __thiscall
 hkSignal1<hknpShape_const_*>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
 ::getMethod(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -250,11 +250,11 @@ void __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
 ::getMethod(MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -264,65 +264,65 @@ MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::Mu
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hknpShapeManager::MutableShapeInfo_*,hknpShapeManager::MutableShapeInfo::Comparator>
-          (MutableShapeInfo **param_1,int param_2,int param_3,Comparator param_4)
+          (MutableShapeInfo **pArr,int d,int h,Comparator cmpLess)
 
 {
   uint uVar1;
   MutableShapeInfo *pMVar2;
   MutableShapeInfo *pMVar3;
-  int iVar4;
-  longlong lVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  int d_00;
+  longlong lVar4;
+  ulonglong uVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  int h_00;
   ulonglong uVar8;
-  int iVar9;
-  ulonglong uVar10;
   
-  uVar10 = (ulonglong)param_2;
-  uVar8 = uVar10;
+  uVar8 = (ulonglong)d;
+  uVar7 = uVar8;
   do {
-    iVar4 = (int)uVar8;
-    uVar8 = uVar8 & 0xffffffff;
-    pMVar2 = param_1[(longlong)(iVar4 + param_3) >> 1];
-    uVar6 = (longlong)param_3;
-    iVar9 = param_3;
+    d_00 = (int)uVar7;
+    uVar7 = uVar7 & 0xffffffff;
+    pMVar2 = pArr[(longlong)(d_00 + h) >> 1];
+    uVar5 = (longlong)h;
+    h_00 = h;
     do {
-      uVar7 = (uint)uVar8;
-      uVar1 = param_1[uVar10]->m_sortKey;
+      uVar6 = (uint)uVar7;
+      uVar1 = pArr[uVar8]->m_sortKey;
       while (uVar1 < pMVar2->m_sortKey) {
-        lVar5 = uVar10 + 1;
-        uVar10 = uVar10 + 1;
-        uVar7 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar7;
-        uVar1 = param_1[lVar5]->m_sortKey;
+        lVar4 = uVar8 + 1;
+        uVar8 = uVar8 + 1;
+        uVar6 = (int)uVar7 + 1;
+        uVar7 = (ulonglong)uVar6;
+        uVar1 = pArr[lVar4]->m_sortKey;
       }
-      uVar1 = param_1[uVar6]->m_sortKey;
+      uVar1 = pArr[uVar5]->m_sortKey;
       while (pMVar2->m_sortKey < uVar1) {
-        lVar5 = uVar6 - 1;
-        uVar6 = uVar6 - 1;
-        iVar9 = iVar9 + -1;
-        uVar1 = param_1[lVar5]->m_sortKey;
+        lVar4 = uVar5 - 1;
+        uVar5 = uVar5 - 1;
+        h_00 = h_00 + -1;
+        uVar1 = pArr[lVar4]->m_sortKey;
       }
-      if ((longlong)uVar6 < (longlong)uVar10) break;
-      if (uVar6 != uVar10) {
-        pMVar3 = param_1[uVar6];
-        param_1[uVar6] = param_1[uVar10];
-        param_1[uVar10] = pMVar3;
+      if ((longlong)uVar5 < (longlong)uVar8) break;
+      if (uVar5 != uVar8) {
+        pMVar3 = pArr[uVar5];
+        pArr[uVar5] = pArr[uVar8];
+        pArr[uVar8] = pMVar3;
       }
-      iVar9 = iVar9 + -1;
-      uVar6 = uVar6 - 1;
-      uVar7 = uVar7 + 1;
-      uVar8 = (ulonglong)uVar7;
-      uVar10 = uVar10 + 1;
-    } while ((longlong)uVar10 <= (longlong)uVar6);
-    if (iVar4 < iVar9) {
+      h_00 = h_00 + -1;
+      uVar5 = uVar5 - 1;
+      uVar6 = uVar6 + 1;
+      uVar7 = (ulonglong)uVar6;
+      uVar8 = uVar8 + 1;
+    } while ((longlong)uVar8 <= (longlong)uVar5);
+    if (d_00 < h_00) {
       quickSortRecursive<hknpShapeManager::MutableShapeInfo_*,hknpShapeManager::MutableShapeInfo::Comparator>
-                (param_1,iVar4,iVar9,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar7) {
+    if (h <= (int)uVar6) {
       return;
     }
-    uVar8 = (ulonglong)uVar7;
+    uVar7 = (ulonglong)uVar6;
   } while( true );
 }
 
@@ -374,7 +374,7 @@ void __thiscall hknpShapeManager::~hknpShapeManager(hknpShapeManager *this)
 {
   int iVar1;
   pmf_ebe14bee pVar2;
-  LPCRITICAL_SECTION lpCriticalSection;
+  LPCRITICAL_SECTION this_00;
   hkSignal2<hknpShape_const_*,unsigned_char> *phVar3;
   hkMemoryAllocator *phVar4;
   hkMemoryRouter *phVar5;
@@ -483,14 +483,14 @@ void __thiscall hknpShapeManager::~hknpShapeManager(hknpShapeManager *this)
       uVar11 = uVar11 + 1;
     } while ((longlong)uVar11 < lVar7);
   }
-  lpCriticalSection = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
-  if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
-    hkCriticalSection::~hkCriticalSection(lpCriticalSection);
+  this_00 = (LPCRITICAL_SECTION)(this->m_criticalSection).m_object;
+  if (this_00 != (LPCRITICAL_SECTION)0x0) {
+    hkCriticalSection::~hkCriticalSection(this_00);
     phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar5 == (hkMemoryRouter *)0x0) {
       phVar5 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,lpCriticalSection,0x28);
+    (**(code **)((longlong)*phVar5->m_heap + 0x10))(phVar5->m_heap,this_00,0x28);
   }
   phVar4 = hkMemHeapAllocator();
   uVar9 = *(uint *)&(this->m_mutatedShapeInfos).field_0xc;
@@ -530,7 +530,7 @@ void __thiscall hknpShapeManager::~hknpShapeManager(hknpShapeManager *this)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-hknpShapeManager::registerBodyWithMutableShape(hknpShapeManager *this,hknpBody *param_1)
+hknpShapeManager::registerBodyWithMutableShape(hknpShapeManager *this,hknpBody *body)
 
 {
   int *piVar1;
@@ -544,22 +544,22 @@ hknpShapeManager::registerBodyWithMutableShape(hknpShapeManager *this,hknpBody *
   hkMemoryRouter *phVar8;
   MutableShapeInfo *pMVar9;
   hkSignal2<hknpShape_const_*,unsigned_char> *this_00;
-  hkMemoryAllocator *phVar10;
-  MutableShapeInfo *pMVar11;
-  int iVar12;
-  int iVar13;
+  hkMemoryAllocator *alloc;
+  MutableShapeInfo *object;
+  int iVar10;
+  int iVar11;
   ulong64 local_res8;
   MutableShapeInfo *local_res10;
   hknpShape *local_res18;
   MutableShapeInfo *local_res20;
   hknpShape *local_48 [3];
   
-  phVar3 = param_1->m_shape;
+  phVar3 = body->m_shape;
   local_res18 = phVar3;
   hVar5 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::get
                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                       *)&this->m_mutableShapeInfos,&local_res8,(ulong64 *)&local_res18);
-  pMVar11 = (MutableShapeInfo *)0x0;
+  object = (MutableShapeInfo *)0x0;
   if (*(int *)CONCAT44(extraout_var,hVar5.m_code) < 0) {
     if (*(int *)&(this->m_freeMutableShapeInfos).field_0x8 == 0) {
       phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -582,51 +582,51 @@ hknpShapeManager::registerBodyWithMutableShape(hknpShapeManager *this,hknpBody *
         (pMVar9->m_mutations).m_storage = '\0';
         pMVar9->m_sortKey = this->m_sortKey;
         this->m_sortKey = this->m_sortKey + 1;
-        pMVar11 = pMVar9;
+        object = pMVar9;
       }
     }
     else {
-      iVar12 = *(int *)&(this->m_freeMutableShapeInfos).field_0x8;
-      pMVar11 = *(MutableShapeInfo **)
-                 (*(longlong *)&this->m_freeMutableShapeInfos + -8 + (longlong)iVar12 * 8);
-      *(int *)&(this->m_freeMutableShapeInfos).field_0x8 = iVar12 + -1;
+      iVar10 = *(int *)&(this->m_freeMutableShapeInfos).field_0x8;
+      object = *(MutableShapeInfo **)
+                (*(longlong *)&this->m_freeMutableShapeInfos + -8 + (longlong)iVar10 * 8);
+      *(int *)&(this->m_freeMutableShapeInfos).field_0x8 = iVar10 + -1;
     }
-    pMVar11->m_shape = phVar3;
+    object->m_shape = phVar3;
     this_00 = (hkSignal2<hknpShape_const_*,unsigned_char> *)
               (**(code **)(phVar3->_padding_ + 0x18))(phVar3);
     hkSignal2<hknpShape_const_*,unsigned_char>::
     subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-              (this_00,pMVar11,(pmf_ebe14bee)0x14005a803,"hknpShapeManager");
+              (this_00,object,(pmf_ebe14bee)0x14005a803,"hknpShapeManager");
     hkSignal1<hknpShape_const_*>::
     subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-              ((hkSignal1<hknpShape_const_*> *)(this_00 + 1),pMVar11,(pmf_f4b91542)0x14007063a,
+              ((hkSignal1<hknpShape_const_*> *)(this_00 + 1),object,(pmf_f4b91542)0x14007063a,
                "hknpShapeManager");
-    local_res10 = pMVar11;
+    local_res10 = object;
     local_48[0] = phVar3;
-    phVar10 = hkMemHeapAllocator();
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->m_mutableShapeInfos,phVar10,(ulong64 *)local_48,(ulong64 *)&local_res10);
-    local_res20 = pMVar11;
+               &this->m_mutableShapeInfos,alloc,(ulong64 *)local_48,(ulong64 *)&local_res10);
+    local_res20 = object;
   }
-  iVar12 = *(int *)&(local_res20->m_bodyIds).m_elem.field_0x8;
-  uVar2 = (param_1->m_id).m_serialAndIndex;
-  if (iVar12 + -1 < (local_res20->m_bodyIds).m_numElems * 2) {
+  iVar10 = *(int *)&(local_res20->m_bodyIds).m_elem.field_0x8;
+  uVar2 = (body->m_id).m_serialAndIndex;
+  if (iVar10 + -1 < (local_res20->m_bodyIds).m_numElems * 2) {
     hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::resizeTable
               (&local_res20->m_bodyIds,(int)&local_res10);
-    iVar12 = *(int *)&(local_res20->m_bodyIds).m_elem.field_0x8;
+    iVar10 = *(int *)&(local_res20->m_bodyIds).m_elem.field_0x8;
   }
   lVar4 = *(longlong *)&(local_res20->m_bodyIds).m_elem;
   uVar6 = uVar2 * -0x61c8864f;
   uVar7 = (uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar2 * -0x4f000000) &
-          iVar12 - 1U;
+          iVar10 - 1U;
   uVar6 = *(uint *)(lVar4 + (longlong)(int)uVar7 * 4);
-  while ((iVar13 = 1, uVar6 != 0xffffffff && (iVar13 = 0, uVar6 != uVar2))) {
-    uVar7 = uVar7 + 1 & iVar12 - 1U;
+  while ((iVar11 = 1, uVar6 != 0xffffffff && (iVar11 = 0, uVar6 != uVar2))) {
+    uVar7 = uVar7 + 1 & iVar10 - 1U;
     uVar6 = *(uint *)(lVar4 + (longlong)(int)uVar7 * 4);
   }
   piVar1 = &(local_res20->m_bodyIds).m_numElems;
-  *piVar1 = *piVar1 + iVar13;
+  *piVar1 = *piVar1 + iVar11;
   *(uint *)(lVar4 + (longlong)(int)uVar7 * 4) = uVar2;
   return;
 }
@@ -639,8 +639,8 @@ hknpShapeManager::registerBodyWithMutableShape(hknpShapeManager *this,hknpBody *
 Slot * __thiscall
 hkSignal1<hknpShape_const_*>::
 subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-          (hkSignal1<hknpShape_const_*> *this,MutableShapeInfo *param_1,pmf_f4b91542 param_2,
-          char *param_3)
+          (hkSignal1<hknpShape_const_*> *this,MutableShapeInfo *object,pmf_f4b91542 method,
+          char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -654,14 +654,14 @@ subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::Mut
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(MutableShapeInfo **)&pSVar2->field_0x10 = param_1;
+    *(MutableShapeInfo **)&pSVar2->field_0x10 = object;
     *this = (hkSignal1<hknpShape_const_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpShape_const_*>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal1<hknpShape_const*___ptr64>::
          MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_f4b91542 *)(pSVar2 + 1) = param_2;
+    *(pmf_f4b91542 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -675,8 +675,8 @@ subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::Mut
 Slot * __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-          (hkSignal2<hknpShape_const_*,unsigned_char> *this,MutableShapeInfo *param_1,
-          pmf_ebe14bee param_2,char *param_3)
+          (hkSignal2<hknpShape_const_*,unsigned_char> *this,MutableShapeInfo *object,
+          pmf_ebe14bee method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -690,14 +690,14 @@ subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::Mut
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(MutableShapeInfo **)&pSVar2->field_0x10 = param_1;
+    *(MutableShapeInfo **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpShape_const_*,unsigned_char>)((ulonglong)*this & 3);
     *this = (hkSignal2<hknpShape_const_*,unsigned_char>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal2<hknpShape_const*___ptr64,unsigned_char>::
          MemberSlot<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const*___ptr64,unsigned_char)___ptr64>
          ::vftable;
-    *(pmf_ebe14bee *)(pSVar2 + 1) = param_2;
+    *(pmf_ebe14bee *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -709,90 +709,90 @@ subscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::Mut
 hkResult __thiscall
 hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::remove
           (hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_> *this,
-          uint param_1)
+          uint key)
 
 {
   int iVar1;
   undefined4 in_register_00000014;
-  Dummy *pDVar2;
+  Dummy *it;
   int in_R8D;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   
   iVar1 = *(int *)&(this->m_elem).field_0x8;
-  pDVar2 = (Dummy *)(longlong)iVar1;
-  uVar4 = iVar1 - 1;
-  if (0 < (int)uVar4) {
-    uVar3 = in_R8D * -0x61c8864f;
-    uVar3 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | in_R8D * -0x4f000000)
-            & uVar4;
-    iVar1 = *(int *)(*(longlong *)&this->m_elem + (longlong)(int)uVar3 * 4);
+  it = (Dummy *)(longlong)iVar1;
+  uVar3 = iVar1 - 1;
+  if (0 < (int)uVar3) {
+    uVar2 = in_R8D * -0x61c8864f;
+    uVar2 = (uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | in_R8D * -0x4f000000)
+            & uVar3;
+    iVar1 = *(int *)(*(longlong *)&this->m_elem + (longlong)(int)uVar2 * 4);
     while (iVar1 != -1) {
       if (iVar1 == in_R8D) {
-        pDVar2 = (Dummy *)(ulonglong)uVar3;
+        it = (Dummy *)(ulonglong)uVar2;
         break;
       }
-      uVar3 = uVar3 + 1 & uVar4;
-      iVar1 = *(int *)(*(longlong *)&this->m_elem + (longlong)(int)uVar3 * 4);
+      uVar2 = uVar2 + 1 & uVar3;
+      iVar1 = *(int *)(*(longlong *)&this->m_elem + (longlong)(int)uVar2 * 4);
     }
   }
-  if ((int)pDVar2 <= (int)uVar4) {
-    remove(this,pDVar2);
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    return (hkResult)param_1;
+  if ((int)it <= (int)uVar3) {
+    remove(this,it);
+    *(undefined4 *)CONCAT44(in_register_00000014,key) = 0;
+    return (hkResult)key;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,key) = 0x80040200;
+  return (hkResult)key;
 }
 
 
 // 142F4C140  deregisterBodyWithMutableShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/world/shapemanager/hknpshapemanager.cpp:143)
 
 void __thiscall
-hknpShapeManager::deregisterBodyWithMutableShape(hknpShapeManager *this,hknpBody *param_1)
+hknpShapeManager::deregisterBodyWithMutableShape(hknpShapeManager *this,hknpBody *body)
 
 {
   undefined1 *puVar1;
-  pmf_ebe14bee pVar2;
-  Dummy *pDVar3;
+  pmf_ebe14bee method;
+  Dummy *it;
   hkSignal2<hknpShape_const_*,unsigned_char> *this_00;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   undefined1 local_res8 [8];
   hknpShape *local_res10;
   
-  local_res10 = param_1->m_shape;
-  pDVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
-                     ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                       *)&this->m_mutableShapeInfos,(ulong64 *)&local_res10);
-  pVar2 = *(pmf_ebe14bee *)
-           (*(longlong *)&(this->m_mutableShapeInfos).m_map + 8 + (longlong)(int)pDVar3 * 0x10);
+  local_res10 = body->m_shape;
+  it = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
+                 ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *
+                  )&this->m_mutableShapeInfos,(ulong64 *)&local_res10);
+  method = *(pmf_ebe14bee *)
+            (*(longlong *)&(this->m_mutableShapeInfos).m_map + 8 + (longlong)(int)it * 0x10);
   hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::remove
             ((hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_> *)
-             ((longlong)pVar2 + 0x10),(uint)local_res8);
-  if ((*(uint *)((longlong)pVar2 + 0x20) & 0x7fffffff) == 0) {
+             ((longlong)method + 0x10),(uint)local_res8);
+  if ((*(uint *)((longlong)method + 0x20) & 0x7fffffff) == 0) {
     this_00 = (hkSignal2<hknpShape_const_*,unsigned_char> *)
-              (**(code **)(**(longlong **)((longlong)pVar2 + 8) + 0x18))();
+              (**(code **)(**(longlong **)((longlong)method + 8) + 0x18))();
     hkSignal2<hknpShape_const_*,unsigned_char>::
     unsubscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-              (this_00,(MutableShapeInfo *)local_res8,pVar2);
+              (this_00,(MutableShapeInfo *)local_res8,method);
     hkSignal1<hknpShape_const_*>::
     unsubscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
               ((hkSignal1<hknpShape_const_*> *)(this_00 + 1),(MutableShapeInfo *)local_res8,
-               (pmf_f4b91542)pVar2);
-    *(undefined8 *)((longlong)pVar2 + 8) = 0;
-    *(undefined1 *)((longlong)pVar2 + 0x28) = 0;
+               (pmf_f4b91542)method);
+    *(undefined8 *)((longlong)method + 8) = 0;
+    *(undefined1 *)((longlong)method + 0x28) = 0;
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->m_mutableShapeInfos,pDVar3);
-    phVar4 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&(this->m_freeMutableShapeInfos).field_0x8;
-    if (uVar5 == (*(uint *)&(this->m_freeMutableShapeInfos).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_freeMutableShapeInfos,8);
-      uVar5 = *(uint *)&(this->m_freeMutableShapeInfos).field_0x8;
+               &this->m_mutableShapeInfos,it);
+    mem = hkMemHeapAllocator();
+    uVar2 = *(uint *)&(this->m_freeMutableShapeInfos).field_0x8;
+    if (uVar2 == (*(uint *)&(this->m_freeMutableShapeInfos).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_freeMutableShapeInfos,8);
+      uVar2 = *(uint *)&(this->m_freeMutableShapeInfos).field_0x8;
     }
-    *(pmf_ebe14bee *)(*(longlong *)&this->m_freeMutableShapeInfos + (longlong)(int)uVar5 * 8) =
-         pVar2;
+    *(pmf_ebe14bee *)(*(longlong *)&this->m_freeMutableShapeInfos + (longlong)(int)uVar2 * 8) =
+         method;
     puVar1 = &(this->m_freeMutableShapeInfos).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
@@ -805,13 +805,13 @@ hknpShapeManager::deregisterBodyWithMutableShape(hknpShapeManager *this,hknpBody
 hkBool __thiscall
 hkSignal1<hknpShape_const_*>::
 unsubscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*)>
-          (hkSignal1<hknpShape_const_*> *this,MutableShapeInfo *param_1,pmf_f4b91542 param_2)
+          (hkSignal1<hknpShape_const_*> *this,MutableShapeInfo *object,pmf_f4b91542 method)
 
 {
   undefined1 local_res20 [8];
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,(void *)param_2,(int)local_res20);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,(void *)method,(int)local_res20);
+  return (hkBool)(char)object;
 }
 
 
@@ -820,14 +820,14 @@ unsubscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::M
 hkBool __thiscall
 hkSignal2<hknpShape_const_*,unsigned_char>::
 unsubscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::MutableShapeInfo::*)(hknpShape_const_*,unsigned_char)>
-          (hkSignal2<hknpShape_const_*,unsigned_char> *this,MutableShapeInfo *param_1,
-          pmf_ebe14bee param_2)
+          (hkSignal2<hknpShape_const_*,unsigned_char> *this,MutableShapeInfo *object,
+          pmf_ebe14bee method)
 
 {
   undefined1 local_res20 [8];
   
-  hkSignal::unsubscribeInternal((hkSignal *)this,param_1,(void *)param_2,(int)local_res20);
-  return (hkBool)(char)param_1;
+  hkSignal::unsubscribeInternal((hkSignal *)this,object,(void *)method,(int)local_res20);
+  return (hkBool)(char)object;
 }
 
 
@@ -838,8 +838,7 @@ unsubscribe<hknpShapeManager::MutableShapeInfo,void_(__cdecl_hknpShapeManager::M
 void __thiscall
 hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::fire
           (hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
-           *this,hknpWorld *param_1,hkRefPtr<hknpShape_const_> *param_2,uchar param_3,
-          hknpBodyId *param_4,int param_5)
+           *this,hknpWorld *p0,hkRefPtr<hknpShape_const_> *p1,uchar p2,hknpBodyId *p3,int p4)
 
 {
   hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int> hVar1;
@@ -861,7 +860,7 @@ hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_cons
                 *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2,param_3,param_4,param_5);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1,p2,p3,p4);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -888,27 +887,27 @@ hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_cons
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpShapeManager::processMutatedShapes(hknpShapeManager *this,hknpWorld *param_1)
+void __thiscall hknpShapeManager::processMutatedShapes(hknpShapeManager *this,hknpWorld *worldIn)
 
 {
-  hknpBody *this_00;
+  hknpBody *firstBody;
   Coords *pCVar1;
-  hknpBodyId hVar2;
-  longlong lVar3;
-  byte bVar4;
-  hkMemoryRouter *phVar5;
-  hknpBodyId *phVar6;
-  int *piVar7;
-  hknpCollisionFlags hVar8;
-  void *pvVar9;
-  longlong lVar10;
-  longlong lVar11;
-  uint uVar12;
-  hknpMotion *phVar13;
-  uint uVar14;
-  int iVar15;
-  int iVar16;
-  hknpBodyId *phVar17;
+  hknpBodyId firstBodyId;
+  longlong lVar2;
+  byte bVar3;
+  hkMemoryRouter *phVar4;
+  hknpBodyId *p3;
+  int *piVar5;
+  hknpCollisionFlags hVar6;
+  void *pvVar7;
+  longlong lVar8;
+  longlong lVar9;
+  uint uVar10;
+  hknpMotion *motion;
+  uint p4;
+  int iVar11;
+  int iVar12;
+  hknpBodyId *phVar13;
   undefined1 auStackY_c8 [32];
   Comparator local_98;
   int local_94;
@@ -920,150 +919,152 @@ void __thiscall hknpShapeManager::processMutatedShapes(hknpShapeManager *this,hk
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  iVar15 = *(int *)&(this->m_mutatedShapeInfos).field_0x8;
+  iVar11 = *(int *)&(this->m_mutatedShapeInfos).field_0x8;
   local_68 = this;
-  if (1 < iVar15) {
+  if (1 < iVar11) {
     hkAlgorithm::
     quickSortRecursive<hknpShapeManager::MutableShapeInfo_*,hknpShapeManager::MutableShapeInfo::Comparator>
-              (*(MutableShapeInfo ***)&this->m_mutatedShapeInfos,0,iVar15 + -1,local_98);
-    iVar15 = *(int *)&(this->m_mutatedShapeInfos).field_0x8;
+              (*(MutableShapeInfo ***)&this->m_mutatedShapeInfos,0,iVar11 + -1,local_98);
+    iVar11 = *(int *)&(this->m_mutatedShapeInfos).field_0x8;
   }
   local_94 = 0;
-  if (iVar15 < 1) {
+  if (iVar11 < 1) {
     *(undefined4 *)&(this->m_mutatedShapeInfos).field_0x8 = 0;
   }
   else {
     local_78 = 0;
     do {
-      lVar3 = *(longlong *)(local_78 + *(longlong *)&this->m_mutatedShapeInfos);
-      uVar12 = *(uint *)(lVar3 + 0x20);
-      uVar14 = uVar12 & 0x7fffffff;
-      if (uVar14 != 0) {
-        phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar5 == (hkMemoryRouter *)0x0) {
-          phVar5 = hkMemoryRouter::s_fallbackRouter;
+      lVar2 = *(longlong *)(local_78 + *(longlong *)&this->m_mutatedShapeInfos);
+      uVar10 = *(uint *)(lVar2 + 0x20);
+      p4 = uVar10 & 0x7fffffff;
+      if (p4 != 0) {
+        phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar4 == (hkMemoryRouter *)0x0) {
+          phVar4 = hkMemoryRouter::s_fallbackRouter;
         }
-        uVar12 = uVar12 * 4 + 0x7f & 0xffffff80;
-        phVar6 = (phVar5->m_stack).m_cur;
-        pvVar9 = (void *)((longlong)&phVar6->m_serialAndIndex + (longlong)(int)uVar12);
-        if (((phVar5->m_stack).m_slabSize < (int)uVar12) || ((phVar5->m_stack).m_end < pvVar9)) {
-          phVar6 = hkLifoAllocator::allocateFromNewSlab(&phVar5->m_stack,uVar12);
+        uVar10 = uVar10 * 4 + 0x7f & 0xffffff80;
+        p3 = (phVar4->m_stack).m_cur;
+        pvVar7 = (void *)((longlong)&p3->m_serialAndIndex + (longlong)(int)uVar10);
+        if (((phVar4->m_stack).m_slabSize < (int)uVar10) || ((phVar4->m_stack).m_end < pvVar7)) {
+          p3 = hkLifoAllocator::allocateFromNewSlab(&phVar4->m_stack,uVar10);
         }
         else {
-          (phVar5->m_stack).m_cur = pvVar9;
+          (phVar4->m_stack).m_cur = pvVar7;
         }
-        iVar15 = 0;
-        lVar11 = 0;
-        iVar16 = *(int *)(lVar3 + 0x18) + -1;
-        if (-1 < iVar16) {
-          piVar7 = *(int **)(lVar3 + 0x10);
+        iVar11 = 0;
+        lVar9 = 0;
+        iVar12 = *(int *)(lVar2 + 0x18) + -1;
+        if (-1 < iVar12) {
+          piVar5 = *(int **)(lVar2 + 0x10);
           do {
-            if (*piVar7 != -1) break;
-            iVar15 = iVar15 + 1;
-            lVar11 = lVar11 + 1;
-            piVar7 = piVar7 + 1;
-          } while (lVar11 <= iVar16);
+            if (*piVar5 != -1) break;
+            iVar11 = iVar11 + 1;
+            lVar9 = lVar9 + 1;
+            piVar5 = piVar5 + 1;
+          } while (lVar9 <= iVar12);
         }
-        phVar17 = phVar6;
-        if (iVar15 <= iVar16) {
+        phVar13 = p3;
+        if (iVar11 <= iVar12) {
           do {
-            hVar2.m_serialAndIndex = *(uint *)(*(longlong *)(lVar3 + 0x10) + (longlong)iVar15 * 4);
-            phVar17->m_serialAndIndex = hVar2.m_serialAndIndex;
-            lVar10 = (ulonglong)(hVar2.m_serialAndIndex & 0xffffff) * 0xb0;
-            lVar11 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
-            pCVar1 = (Coords *)(lVar10 + 0x50 + lVar11);
+            firstBodyId.m_serialAndIndex =
+                 *(uint *)(*(longlong *)(lVar2 + 0x10) + (longlong)iVar11 * 4);
+            phVar13->m_serialAndIndex = firstBodyId.m_serialAndIndex;
+            lVar8 = (ulonglong)(firstBodyId.m_serialAndIndex & 0xffffff) * 0xb0;
+            lVar9 = *(longlong *)&(worldIn->m_bodyManager).m_bodies.m_objects;
+            pCVar1 = (Coords *)(lVar8 + 0x50 + lVar9);
             local_58 = *pCVar1;
             CStack_50 = pCVar1[1];
-            this_00 = (hknpBody *)(lVar10 + lVar11);
-            bVar4 = *(byte *)(lVar3 + 0x28);
-            if ((bVar4 & 1) != 0) {
-              if ((*(byte *)&this_00->m_flags & 2) == 0) {
+            firstBody = (hknpBody *)(lVar8 + lVar9);
+            bVar3 = *(byte *)(lVar2 + 0x28);
+            if ((bVar3 & 1) != 0) {
+              if ((*(byte *)&firstBody->m_flags & 2) == 0) {
                 hknpWorldEx::updateMotionAndAttachedBodiesAfterModifyingTransform
-                          ((hknpWorldEx *)param_1,this_00,(hkQuaternionf *)0x0,PIVOT_CENTER_OF_MASS,
-                           ACTIVATE);
-                phVar13 = (hknpMotion *)0x0;
+                          ((hknpWorldEx *)worldIn,firstBody,(hkQuaternionf *)0x0,
+                           PIVOT_CENTER_OF_MASS,ACTIVATE);
+                motion = (hknpMotion *)0x0;
               }
               else {
-                phVar13 = (hknpMotion *)
-                          ((ulonglong)(uint)this_00->m_motionId * 0x80 +
-                          *(longlong *)&(param_1->m_motionManager).m_motions.m_objects);
-                hknpBody::updateComCenteredBoundingRadius(this_00,phVar13);
+                motion = (hknpMotion *)
+                         ((ulonglong)(uint)firstBody->m_motionId * 0x80 +
+                         *(longlong *)&(worldIn->m_motionManager).m_motions.m_objects);
+                hknpBody::updateComCenteredBoundingRadius(firstBody,motion);
                 hknpWorldEx::updateBodyAabbsAndTims
-                          ((hknpWorldEx *)param_1,hVar2,phVar13,CALC_NEW_AABB);
+                          ((hknpWorldEx *)worldIn,firstBodyId,motion,CALC_NEW_AABB);
               }
-              hknpLodManager::updateBodyFlags((param_1->m_lodManager).m_ptr,this_00,phVar13);
-              this_00->m_collisionControl =
-                   (hknpCollisionControl)((ushort)this_00->m_collisionControl | 0x100);
-              bVar4 = *(byte *)(lVar3 + 0x28);
+              hknpLodManager::updateBodyFlags((worldIn->m_lodManager).m_ptr,firstBody,motion);
+              firstBody->m_collisionControl =
+                   (hknpCollisionControl)((ushort)firstBody->m_collisionControl | 0x100);
+              bVar3 = *(byte *)(lVar2 + 0x28);
             }
-            if (((*(byte *)&this_00->m_flags & 2) != 0) && ((bVar4 & 8) != 0)) {
+            if (((*(byte *)&firstBody->m_flags & 2) != 0) && ((bVar3 & 8) != 0)) {
               hknpWorld::rebuildMotionMassProperties
-                        ((hknpWorld *)&param_1->field_0x18,this_00->m_motionId);
-              bVar4 = *(byte *)(lVar3 + 0x28);
+                        ((hknpWorld *)&worldIn->field_0x18,firstBody->m_motionId);
+              bVar3 = *(byte *)(lVar2 + 0x28);
             }
-            if (this_00->m_broadPhaseId != 0xffffffff) {
-              if ((bVar4 & 4) == 0) {
-                if ((bVar4 & 2) == 0) {
-                  hVar8 = this_00->m_flags;
-                  if (((uint)hVar8 & 9) == 0) {
+            if (firstBody->m_broadPhaseId != 0xffffffff) {
+              if ((bVar3 & 4) == 0) {
+                if ((bVar3 & 2) == 0) {
+                  hVar6 = firstBody->m_flags;
+                  if (((uint)hVar6 & 9) == 0) {
                     hknpWorld::setBodyActivationState
-                              ((hknpWorld *)&param_1->field_0x18,hVar2,ACTIVE);
-                    hVar8 = this_00->m_flags;
+                              ((hknpWorld *)&worldIn->field_0x18,firstBodyId,ACTIVE);
+                    hVar6 = firstBody->m_flags;
                   }
-                  if (((uint)hVar8 & 1) != 0) {
-                    hknpWorld::activateBodiesInAabb(param_1,&this_00->m_aabb,hVar2);
+                  if (((uint)hVar6 & 1) != 0) {
+                    hknpWorld::activateBodiesInAabb(worldIn,&firstBody->m_aabb,firstBodyId);
                   }
                 }
                 else {
-                  hknpWorld::updateBodyCollisionCaches((hknpWorld *)&param_1->field_0x18,hVar2);
+                  hknpWorld::updateBodyCollisionCaches
+                            ((hknpWorld *)&worldIn->field_0x18,firstBodyId);
                 }
               }
               else {
                 hknpWorld::rebuildBodyCollisionCaches
-                          ((hknpWorld *)&param_1->field_0x18,hVar2,ACTIVATE);
+                          ((hknpWorld *)&worldIn->field_0x18,firstBodyId,ACTIVATE);
                 hknpParticlesColliderManager::updateParticleCachesOnBodyChange
-                          ((param_1->m_particlesCollidersManager).m_object,this_00,
-                           (hkAabb24_16_24 *)&local_58.m_comp,&this_00->m_aabb);
+                          ((worldIn->m_particlesCollidersManager).m_object,firstBody,
+                           (hkAabb24_16_24 *)&local_58.m_comp,&firstBody->m_aabb);
               }
             }
-            iVar16 = *(int *)(lVar3 + 0x18) + -1;
-            iVar15 = iVar15 + 1;
+            iVar12 = *(int *)(lVar2 + 0x18) + -1;
+            iVar11 = iVar11 + 1;
             this = local_68;
-            if (iVar16 < iVar15) break;
-            lVar11 = (longlong)iVar15;
-            piVar7 = (int *)(*(longlong *)(lVar3 + 0x10) + lVar11 * 4);
+            if (iVar12 < iVar11) break;
+            lVar9 = (longlong)iVar11;
+            piVar5 = (int *)(*(longlong *)(lVar2 + 0x10) + lVar9 * 4);
             do {
-              if (*piVar7 != -1) break;
-              iVar15 = iVar15 + 1;
-              lVar11 = lVar11 + 1;
-              piVar7 = piVar7 + 1;
-            } while (lVar11 <= iVar16);
-            phVar17 = phVar17 + 1;
-          } while (iVar15 <= iVar16);
+              if (*piVar5 != -1) break;
+              iVar11 = iVar11 + 1;
+              lVar9 = lVar9 + 1;
+              piVar5 = piVar5 + 1;
+            } while (lVar9 <= iVar12);
+            phVar13 = phVar13 + 1;
+          } while (iVar11 <= iVar12);
         }
-        local_80.m_ptr = *(hknpShape **)(lVar3 + 8);
+        local_80.m_ptr = *(hknpShape **)(lVar2 + 8);
         if (local_80.m_ptr != (hknpShape *)0x0) {
           hkReferencedObject::addReference((hkReferencedObject *)local_80.m_ptr);
         }
         hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>::
         fire((hkSignal5<hknpWorld_*,hkRefPtr<hknpShape_const_>_&,unsigned_char,hknpBodyId_const_*,int>
-              *)&(param_1->m_signals).m_shapeMutated,param_1,&local_80,*(uchar *)(lVar3 + 0x28),
-             phVar6,uVar14);
-        *(undefined1 *)(lVar3 + 0x28) = 0;
+              *)&(worldIn->m_signals).m_shapeMutated,worldIn,&local_80,*(uchar *)(lVar2 + 0x28),p3,
+             p4);
+        *(undefined1 *)(lVar2 + 0x28) = 0;
         if (local_80.m_ptr != (hknpShape *)0x0) {
           hkReferencedObject::removeReference((hkReferencedObject *)local_80.m_ptr);
         }
-        phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar5 == (hkMemoryRouter *)0x0) {
-          phVar5 = hkMemoryRouter::s_fallbackRouter;
+        phVar4 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar4 == (hkMemoryRouter *)0x0) {
+          phVar4 = hkMemoryRouter::s_fallbackRouter;
         }
-        if ((((phVar5->m_stack).m_slabSize < (int)uVar12) ||
-            ((void *)((longlong)&phVar6->m_serialAndIndex + (longlong)(int)uVar12) !=
-             (phVar5->m_stack).m_cur)) || ((phVar5->m_stack).m_firstNonLifoEnd == phVar6)) {
-          hkLifoAllocator::slowBlockFree(&phVar5->m_stack,phVar6,uVar12);
+        if ((((phVar4->m_stack).m_slabSize < (int)uVar10) ||
+            ((void *)((longlong)&p3->m_serialAndIndex + (longlong)(int)uVar10) !=
+             (phVar4->m_stack).m_cur)) || ((phVar4->m_stack).m_firstNonLifoEnd == p3)) {
+          hkLifoAllocator::slowBlockFree(&phVar4->m_stack,p3,uVar10);
         }
         else {
-          (phVar5->m_stack).m_cur = phVar6;
+          (phVar4->m_stack).m_cur = p3;
         }
       }
       local_94 = local_94 + 1;
@@ -1080,82 +1081,82 @@ void __thiscall hknpShapeManager::processMutatedShapes(hknpShapeManager *this,hk
 hkResult __thiscall
 hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_>::resizeTable
           (hkSet<unsigned_int,hkContainerHeapAllocator,hkMapOperations<unsigned_int>_> *this,
-          int param_1)
+          int newcap)
 
 {
   int iVar1;
   uint uVar2;
   int iVar3;
-  void *pvVar4;
-  undefined1 auVar5 [16];
-  hkResult hVar6;
-  uint uVar7;
-  hkMemoryAllocator *phVar8;
-  longlong lVar9;
-  int iVar10;
+  void *p;
+  undefined1 auVar4 [16];
+  hkResult hVar5;
+  uint uVar6;
+  hkMemoryAllocator *phVar7;
+  longlong lVar8;
+  int iVar9;
   undefined4 in_register_00000014;
-  longlong lVar11;
+  longlong lVar10;
   uint in_R8D;
+  int iVar11;
   int iVar12;
-  int iVar13;
   undefined1 local_res18 [8];
   
   iVar1 = *(int *)&(this->m_elem).field_0x8;
-  pvVar4 = *(void **)&this->m_elem;
-  lVar11 = 0;
+  p = *(void **)&this->m_elem;
+  lVar10 = 0;
   uVar2 = *(uint *)&(this->m_elem).field_0xc;
-  auVar5 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
-  iVar13 = auVar5._0_4_;
+  auVar4 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
+  iVar12 = auVar4._0_4_;
   *(undefined8 *)&this->m_elem = 0;
   *(undefined4 *)&(this->m_elem).field_0x8 = 0;
   *(undefined4 *)&(this->m_elem).field_0xc = 0x80000000;
-  phVar8 = hkMemHeapAllocator();
-  if (((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar13) &&
-     (hVar6 = hkArrayUtil::_reserve(phVar8,this,iVar13,4), hVar6.m_code < 0)) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-    phVar8 = hkMemHeapAllocator();
+  phVar7 = hkMemHeapAllocator();
+  if (((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar12) &&
+     (hVar5 = hkArrayUtil::_reserve(phVar7,this,iVar12,4), hVar5.m_code < 0)) {
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
+    phVar7 = hkMemHeapAllocator();
   }
   else {
-    *(int *)&(this->m_elem).field_0x8 = iVar13;
-    lVar9 = lVar11;
-    if (0 < iVar13) {
+    *(int *)&(this->m_elem).field_0x8 = iVar12;
+    lVar8 = lVar10;
+    if (0 < iVar12) {
       do {
-        *(undefined4 *)(*(longlong *)&this->m_elem + lVar9 * 4) = 0xffffffff;
-        lVar9 = lVar9 + 1;
-      } while (lVar9 < iVar13);
+        *(undefined4 *)(*(longlong *)&this->m_elem + lVar8 * 4) = 0xffffffff;
+        lVar8 = lVar8 + 1;
+      } while (lVar8 < iVar12);
     }
     this->m_numElems = 0;
     if (0 < iVar1) {
       do {
-        iVar13 = *(int *)((longlong)pvVar4 + lVar11 * 4);
-        if (iVar13 != -1) {
-          iVar10 = *(int *)&(this->m_elem).field_0x8;
-          if (iVar10 + -1 < this->m_numElems * 2) {
+        iVar12 = *(int *)((longlong)p + lVar10 * 4);
+        if (iVar12 != -1) {
+          iVar9 = *(int *)&(this->m_elem).field_0x8;
+          if (iVar9 + -1 < this->m_numElems * 2) {
             resizeTable(this,(int)local_res18);
-            iVar10 = *(int *)&(this->m_elem).field_0x8;
+            iVar9 = *(int *)&(this->m_elem).field_0x8;
           }
-          lVar9 = *(longlong *)&this->m_elem;
-          uVar7 = iVar13 * -0x61c8864f;
-          uVar7 = (uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
-                  iVar13 * -0x4f000000) & iVar10 - 1U;
-          iVar3 = *(int *)(lVar9 + (longlong)(int)uVar7 * 4);
-          while ((iVar12 = 1, iVar3 != -1 && (iVar12 = 0, iVar3 != iVar13))) {
-            uVar7 = uVar7 + 1 & iVar10 - 1U;
-            iVar3 = *(int *)(lVar9 + (longlong)(int)uVar7 * 4);
+          lVar8 = *(longlong *)&this->m_elem;
+          uVar6 = iVar12 * -0x61c8864f;
+          uVar6 = (uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
+                  iVar12 * -0x4f000000) & iVar9 - 1U;
+          iVar3 = *(int *)(lVar8 + (longlong)(int)uVar6 * 4);
+          while ((iVar11 = 1, iVar3 != -1 && (iVar11 = 0, iVar3 != iVar12))) {
+            uVar6 = uVar6 + 1 & iVar9 - 1U;
+            iVar3 = *(int *)(lVar8 + (longlong)(int)uVar6 * 4);
           }
-          this->m_numElems = this->m_numElems + iVar12;
-          *(int *)(lVar9 + (longlong)(int)uVar7 * 4) = iVar13;
+          this->m_numElems = this->m_numElems + iVar11;
+          *(int *)(lVar8 + (longlong)(int)uVar6 * 4) = iVar12;
         }
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar1);
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar1);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    phVar8 = hkMemHeapAllocator();
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
+    phVar7 = hkMemHeapAllocator();
   }
   if (-1 < (int)uVar2) {
-    hkMemoryAllocator::bufFree2(phVar8,pvVar4,4,uVar2 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar7,p,4,uVar2 & 0x3fffffff);
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 

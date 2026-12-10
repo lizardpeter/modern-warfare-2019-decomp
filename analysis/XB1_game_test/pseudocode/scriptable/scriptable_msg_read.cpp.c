@@ -4,100 +4,101 @@
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-ScriptableMsg_ReadInstanceChecksum(msg_t *param_1,ScriptableReplicatedInstance *param_2)
+bool __cdecl ScriptableMsg_ReadInstanceChecksum(msg_t *msg,ScriptableReplicatedInstance *instance)
 
 {
   ushort uVar1;
   int iVar2;
   uint uVar3;
   
-  iVar2 = MSG_ReadShort(param_1);
+  iVar2 = MSG_ReadShort(msg);
   uVar3 = g_crc32Table
-          [(ulonglong)((g_crc32Table[(byte)~(byte)param_2->instanceIndex] ^ 0xffffff) & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&param_2->instanceIndex + 1)] ^
-          (g_crc32Table[(byte)~(byte)param_2->instanceIndex] ^ 0xffffff) >> 8;
+          [(ulonglong)((g_crc32Table[(byte)~(byte)instance->instanceIndex] ^ 0xffffff) & 0xff) ^
+           (ulonglong)*(byte *)((longlong)&instance->instanceIndex + 1)] ^
+          (g_crc32Table[(byte)~(byte)instance->instanceIndex] ^ 0xffffff) >> 8;
   uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->instanceIndex + 2)]
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->instanceIndex + 2)]
           ^ uVar3 >> 8;
   uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->instanceIndex + 3)]
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->instanceIndex + 3)]
           ^ uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)param_2->partIndex] ^ uVar3 >> 8
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)instance->partIndex] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->partIndex + 1)] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->partIndex + 2)] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->partIndex + 3)] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)instance->partCount] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)instance->replicatedType] ^ uVar3 >> 8
+  ;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)instance->defIndex] ^ uVar3 >> 8
   ;
   uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->partIndex + 1)] ^
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->defIndex + 1)] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)instance->extraPayload] ^
           uVar3 >> 8;
   uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->partIndex + 2)] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->partIndex + 3)] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)param_2->partCount] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)param_2->replicatedType] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)param_2->defIndex] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->defIndex + 1)] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)param_2->extraPayload] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->extraPayload + 1)] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)param_2->payload] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&param_2->payload + 1)] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(param_2->angles).m_pitch] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->angles).m_pitch + 1)] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(param_2->angles).m_yaw] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&(param_2->angles).m_yaw + 1)]
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->extraPayload + 1)]
           ^ uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(param_2->angles).m_roll] ^
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)instance->payload] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&instance->payload + 1)] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(instance->angles).m_pitch] ^
           uVar3 >> 8;
   uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&(param_2->angles).m_roll + 1)
+          [(ulonglong)(uVar3 & 0xff) ^
+           (ulonglong)*(byte *)((longlong)&(instance->angles).m_pitch + 1)] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(instance->angles).m_yaw] ^
+          uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&(instance->angles).m_yaw + 1)
           ] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(param_2->parent).m_data] ^
-          uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)((longlong)&(param_2->parent).m_data + 1)
-          ] ^ uVar3 >> 8;
-  uVar3 = g_crc32Table
-          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)&(param_2->origin).field0_0x0] ^
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(instance->angles).m_roll] ^
           uVar3 >> 8;
   uVar3 = g_crc32Table
           [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 1)] ^ uVar3 >> 8;
+           (ulonglong)*(byte *)((longlong)&(instance->angles).m_roll + 1)] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table[(ulonglong)(uVar3 & 0xff) ^ (ulonglong)(byte)(instance->parent).m_data] ^
+          uVar3 >> 8;
   uVar3 = g_crc32Table
           [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 2)] ^ uVar3 >> 8;
+           (ulonglong)*(byte *)((longlong)&(instance->parent).m_data + 1)] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^ (ulonglong)*(byte *)&(instance->origin).field0_0x0] ^
+          uVar3 >> 8;
   uVar3 = g_crc32Table
           [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 3)] ^ uVar3 >> 8;
+           (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 1)] ^ uVar3 >> 8;
   uVar3 = g_crc32Table
           [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 4)] ^ uVar3 >> 8;
+           (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 2)] ^ uVar3 >> 8;
   uVar3 = g_crc32Table
           [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 5)] ^ uVar3 >> 8;
+           (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 3)] ^ uVar3 >> 8;
   uVar3 = g_crc32Table
           [(ulonglong)(uVar3 & 0xff) ^
-           (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 6)] ^ uVar3 >> 8;
+           (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 4)] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^
+           (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 5)] ^ uVar3 >> 8;
+  uVar3 = g_crc32Table
+          [(ulonglong)(uVar3 & 0xff) ^
+           (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 6)] ^ uVar3 >> 8;
   uVar1 = truncate_cast<unsigned_short,unsigned_int>
                     (~(g_crc32Table
                        [(ulonglong)(uVar3 & 0xff) ^
-                        (ulonglong)*(byte *)((longlong)&(param_2->origin).field0_0x0 + 7)] ^
+                        (ulonglong)*(byte *)((longlong)&(instance->origin).field0_0x0 + 7)] ^
                       uVar3 >> 8) & 0xffff);
   if (uVar1 != (ushort)iVar2) {
     Com_PrintError(0x1d,"[ScriptableMsg_ReadInstanceChecksum FAILURE] %x != %x\n");
-    ScriptableCommon_PrintReplicatedInstance(param_2);
+    ScriptableCommon_PrintReplicatedInstance(instance);
     return false;
   }
   return true;
@@ -122,7 +123,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 uint __thiscall
 CircularEntryBuffer<500,131072,unsigned___int64,1>::GetIndexForSequence
-          (CircularEntryBuffer<500,131072,unsigned___int64,1> *this,ulong64 param_1)
+          (CircularEntryBuffer<500,131072,unsigned___int64,1> *this,ulong64 sequence)
 
 {
   undefined1 auVar1 [16];
@@ -130,10 +131,10 @@ CircularEntryBuffer<500,131072,unsigned___int64,1>::GetIndexForSequence
   longlong lVar3;
   
   auVar1._8_8_ = 0;
-  auVar1._0_8_ = param_1;
+  auVar1._0_8_ = sequence;
   lVar3 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar1,8);
   uVar2 = truncate_cast<unsigned_int,unsigned___int64>
-                    (param_1 + ((param_1 - lVar3 >> 1) + lVar3 >> 8) * -500);
+                    (sequence + ((sequence - lVar3 >> 1) + lVar3 >> 8) * -500);
   return uVar2;
 }
 
@@ -142,18 +143,18 @@ CircularEntryBuffer<500,131072,unsigned___int64,1>::GetIndexForSequence
 
 bool __thiscall
 CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable
-          (CircularEntryBuffer<500,131072,unsigned___int64,1> *this,uint param_1)
+          (CircularEntryBuffer<500,131072,unsigned___int64,1> *this,uint entryIndex)
 
 {
-  if (499 < param_1) {
+  if (499 < entryIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( entryIndex ) < (unsigned)( ( sizeof( *array_counter( m_entries ) ) + 0 ) )"
                        ,"entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)");
   }
-  if ((this->m_bufferNextIndex - this->m_entries[param_1].offset < 0x20001) &&
-     (this->m_entries[param_1].size != 0)) {
+  if ((this->m_bufferNextIndex - this->m_entries[entryIndex].offset < 0x20001) &&
+     (this->m_entries[entryIndex].size != 0)) {
     return true;
   }
   return false;
@@ -166,25 +167,24 @@ CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable
 
 void __cdecl
 ScriptableMsg_ReadDeltaOrigin
-          (msg_t *param_1,ScriptableReplicatedOrigin *param_2,ScriptableReplicatedOrigin *param_3)
+          (msg_t *msg,ScriptableReplicatedOrigin *from,ScriptableReplicatedOrigin *to)
 
 {
   int iVar1;
   
-  iVar1 = MSG_ReadSignedExpGolomb(param_1,4);
-  (param_3->field0_0x0).m_data =
-       (param_3->field0_0x0).m_data ^
-       (ulonglong)
-       ((iVar1 + *(int *)&param_2->field0_0x0 ^ *(uint *)&param_3->field0_0x0) & 0x3fffff);
-  iVar1 = MSG_ReadSignedExpGolomb(param_1,4);
-  (param_3->field0_0x0).m_data =
-       (param_3->field0_0x0).m_data ^
-       ((longlong)iVar1 * 0x400000 + (param_2->field0_0x0).m_data ^ (param_3->field0_0x0).m_data) &
+  iVar1 = MSG_ReadSignedExpGolomb(msg,4);
+  (to->field0_0x0).m_data =
+       (to->field0_0x0).m_data ^
+       (ulonglong)((iVar1 + *(int *)&from->field0_0x0 ^ *(uint *)&to->field0_0x0) & 0x3fffff);
+  iVar1 = MSG_ReadSignedExpGolomb(msg,4);
+  (to->field0_0x0).m_data =
+       (to->field0_0x0).m_data ^
+       ((longlong)iVar1 * 0x400000 + (from->field0_0x0).m_data ^ (to->field0_0x0).m_data) &
        0xfffffc00000;
-  iVar1 = MSG_ReadSignedExpGolomb(param_1,2);
-  (param_3->field0_0x0).m_data =
-       ((longlong)iVar1 << 0x2c) + (param_2->field0_0x0).m_data ^
-       ((param_2->field0_0x0).m_data ^ (param_3->field0_0x0).m_data) & 0xfffffffffff;
+  iVar1 = MSG_ReadSignedExpGolomb(msg,2);
+  (to->field0_0x0).m_data =
+       ((longlong)iVar1 << 0x2c) + (from->field0_0x0).m_data ^
+       ((from->field0_0x0).m_data ^ (to->field0_0x0).m_data) & 0xfffffffffff;
   return;
 }
 
@@ -194,18 +194,17 @@ ScriptableMsg_ReadDeltaOrigin
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableMsg_ReadAngles
-          (msg_t *param_1,ScriptableReplicatedAngles *param_2,ScriptableReplicatedAngles *param_3)
+ScriptableMsg_ReadAngles(msg_t *msg,ScriptableReplicatedAngles *from,ScriptableReplicatedAngles *to)
 
 {
   short sVar1;
   
-  sVar1 = MSG_ReadDeltaAngleShort(param_1,param_2->m_pitch);
-  param_3->m_pitch = sVar1;
-  sVar1 = MSG_ReadDeltaAngleShort(param_1,param_2->m_yaw);
-  param_3->m_yaw = sVar1;
-  sVar1 = MSG_ReadDeltaAngleShort(param_1,param_2->m_roll);
-  param_3->m_roll = sVar1;
+  sVar1 = MSG_ReadDeltaAngleShort(msg,from->m_pitch);
+  to->m_pitch = sVar1;
+  sVar1 = MSG_ReadDeltaAngleShort(msg,from->m_yaw);
+  to->m_yaw = sVar1;
+  sVar1 = MSG_ReadDeltaAngleShort(msg,from->m_roll);
+  to->m_roll = sVar1;
   return;
 }
 
@@ -215,7 +214,7 @@ ScriptableMsg_ReadAngles
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-ScriptableMsg_ReadNewInstanceFields(msg_t *param_1,ScriptableReplicatedInstance *param_2)
+ScriptableMsg_ReadNewInstanceFields(msg_t *msg,ScriptableReplicatedInstance *inOutInstance)
 
 {
   bool bVar1;
@@ -225,65 +224,65 @@ ScriptableMsg_ReadNewInstanceFields(msg_t *param_1,ScriptableReplicatedInstance 
   long64 lVar5;
   long64 lVar6;
   
-  lVar5 = MSG_ReadBits(param_1,1);
-  param_2->replicatedType = (ScriptableReplicatedType)lVar5;
-  iVar4 = MSG_ReadByte(param_1);
-  param_2->partCount = (uchar)iVar4;
-  lVar6 = MSG_ReadBits(param_1,0xe);
-  param_2->partIndex = (uint)lVar6 & 0xffff;
+  lVar5 = MSG_ReadBits(msg,1);
+  inOutInstance->replicatedType = (ScriptableReplicatedType)lVar5;
+  iVar4 = MSG_ReadByte(msg);
+  inOutInstance->partCount = (uchar)iVar4;
+  lVar6 = MSG_ReadBits(msg,0xe);
+  inOutInstance->partIndex = (uint)lVar6 & 0xffff;
   if ((ScriptableReplicatedType)lVar5 == ENTITY) {
-    lVar5 = MSG_ReadBits(param_1,0xb);
-    param_2->payload = (ushort)lVar5;
+    lVar5 = MSG_ReadBits(msg,0xb);
+    inOutInstance->payload = (ushort)lVar5;
     sVar3 = 0;
-    param_2->defIndex = 0;
-    param_2->extraPayload = 0;
-    (param_2->parent).m_data = 0;
-    (param_2->origin).field0_0x0.m_data = 0;
-    (param_2->angles).m_pitch = 0;
-    (param_2->angles).m_yaw = 0;
+    inOutInstance->defIndex = 0;
+    inOutInstance->extraPayload = 0;
+    (inOutInstance->parent).m_data = 0;
+    (inOutInstance->origin).field0_0x0.m_data = 0;
+    (inOutInstance->angles).m_pitch = 0;
+    (inOutInstance->angles).m_yaw = 0;
   }
   else {
-    lVar5 = MSG_ReadBits(param_1,9);
-    param_2->defIndex = (ushort)lVar5;
-    param_2->extraPayload = 0;
-    param_2->payload = 0;
-    iVar4 = MSG_ReadBit(param_1);
+    lVar5 = MSG_ReadBits(msg,9);
+    inOutInstance->defIndex = (ushort)lVar5;
+    inOutInstance->extraPayload = 0;
+    inOutInstance->payload = 0;
+    iVar4 = MSG_ReadBit(msg);
     if (iVar4 != 0) {
-      iVar4 = MSG_ReadUnsignedShort(param_1);
-      param_2->payload = (ushort)iVar4;
+      iVar4 = MSG_ReadUnsignedShort(msg);
+      inOutInstance->payload = (ushort)iVar4;
     }
-    iVar4 = MSG_ReadBit(param_1);
+    iVar4 = MSG_ReadBit(msg);
     if (iVar4 != 0) {
-      iVar4 = MSG_ReadUnsignedShort(param_1);
-      param_2->extraPayload = (ushort)iVar4;
+      iVar4 = MSG_ReadUnsignedShort(msg);
+      inOutInstance->extraPayload = (ushort)iVar4;
     }
-    iVar4 = MSG_ReadBit(param_1);
+    iVar4 = MSG_ReadBit(msg);
     if (iVar4 == 0) {
       uVar2 = 0;
     }
     else {
-      iVar4 = MSG_ReadUnsignedShort(param_1);
+      iVar4 = MSG_ReadUnsignedShort(msg);
       uVar2 = (ushort)iVar4;
     }
-    (param_2->parent).m_data = uVar2;
-    ScriptableMsg_ReadDeltaOrigin(param_1,&g_scriptableZeroOrigin,&param_2->origin);
-    sVar3 = MSG_ReadDeltaAngleShort(param_1,0);
-    (param_2->angles).m_pitch = sVar3;
-    sVar3 = MSG_ReadDeltaAngleShort(param_1,0);
-    (param_2->angles).m_yaw = sVar3;
-    sVar3 = MSG_ReadDeltaAngleShort(param_1,0);
+    (inOutInstance->parent).m_data = uVar2;
+    ScriptableMsg_ReadDeltaOrigin(msg,&g_scriptableZeroOrigin,&inOutInstance->origin);
+    sVar3 = MSG_ReadDeltaAngleShort(msg,0);
+    (inOutInstance->angles).m_pitch = sVar3;
+    sVar3 = MSG_ReadDeltaAngleShort(msg,0);
+    (inOutInstance->angles).m_yaw = sVar3;
+    sVar3 = MSG_ReadDeltaAngleShort(msg,0);
   }
-  (param_2->angles).m_roll = sVar3;
-  bVar1 = ScriptableMsg_ReadInstanceChecksum(param_1,param_2);
-  iVar4 = MSG_ReadByte(param_1);
-  if ((iVar4 != 0xde) && (param_1->overflowed == 0)) {
+  (inOutInstance->angles).m_roll = sVar3;
+  bVar1 = ScriptableMsg_ReadInstanceChecksum(msg,inOutInstance);
+  iVar4 = MSG_ReadByte(msg);
+  if ((iVar4 != 0xde) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x30,ASSERT_TYPE_ASSERT,
                        "( ( sentinel == sentinelValue || MSG_IsOverflowed( msg ) ) )",
                        "( sentinel ) = %i");
   }
-  if ((bVar1) && (param_1->overflowed == 0)) {
+  if ((bVar1) && (msg->overflowed == 0)) {
     return true;
   }
   return false;
@@ -296,8 +295,9 @@ ScriptableMsg_ReadNewInstanceFields(msg_t *param_1,ScriptableReplicatedInstance 
 
 void __cdecl
 ScriptableMsg_ParseInstanceChanges<ScriptableMsgInstanceFunctor,ScriptableMsgInstanceFunctor>
-          (msg_t *param_1,ScriptableReplicatedLimits *param_2,ScriptableCompleteState *param_3,
-          ScriptableMsgInstanceFunctor *param_4,ScriptableMsgInstanceFunctor *param_5)
+          (msg_t *msg,ScriptableReplicatedLimits *limits,ScriptableCompleteState *curWorld,
+          ScriptableMsgInstanceFunctor *fieldsChangedFunc,
+          ScriptableMsgInstanceFunctor *partsChangedFunc)
 
 {
   uint uVar1;
@@ -307,130 +307,130 @@ ScriptableMsg_ParseInstanceChanges<ScriptableMsgInstanceFunctor,ScriptableMsgIns
   uint uVar5;
   int iVar6;
   ScriptableReplicatedInstance *pSVar7;
-  ScriptableReplicatedInstance *pSVar8;
-  uint uVar9;
+  ScriptableReplicatedInstance *instance;
+  uint fullBits;
   uint local_res8 [2];
   ScriptableReplicatedLimits *local_res10;
   ScriptableReplicatedInstance *local_res18;
   
-  pSVar7 = param_3->replicatedInstances;
-  uVar1 = param_3->replicatedInstanceCount;
-  local_res10 = param_2;
+  pSVar7 = curWorld->replicatedInstances;
+  uVar1 = curWorld->replicatedInstanceCount;
+  local_res10 = limits;
   local_res18 = pSVar7;
-  uVar5 = GetMinBitCountForNum(param_2->instanceLimit - 1);
+  uVar5 = GetMinBitCountForNum(limits->instanceLimit - 1);
   local_res8[0] = 0xffffffff;
-  uVar9 = 1;
+  fullBits = 1;
   if (1 < (int)uVar5) {
-    uVar9 = uVar5;
+    fullBits = uVar5;
   }
-  iVar6 = param_1->overflowed;
+  iVar6 = msg->overflowed;
   uVar5 = local_res8[0];
   while( true ) {
     if (iVar6 != 0) {
       return;
     }
     local_res8[0] = uVar5;
-    iVar6 = MSG_ReadBit(param_1);
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 == 0) {
       return;
     }
-    iVar6 = MSG_ReadByte(param_1);
-    if ((iVar6 != 0xf) && (param_1->overflowed == 0)) {
+    iVar6 = MSG_ReadByte(msg);
+    if ((iVar6 != 0xf) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                          0xb4,ASSERT_TYPE_ASSERT,"(sentinel == 15 || MSG_IsOverflowed( msg ))","%s")
       ;
     }
-    if ((uVar5 != 0xffffffff) && ((uint)(1 << ((byte)uVar9 & 0x1f)) <= uVar5)) {
+    if ((uVar5 != 0xffffffff) && ((uint)(1 << ((byte)fullBits & 0x1f)) <= uVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                          0x56,ASSERT_TYPE_ASSERT,
                          "( ( ( inOutLastIndex == -1 ) || ( static_cast<uint>( inOutLastIndex ) < (1u<< instanceBitCount) ) ) )"
                          ,"( inOutLastIndex ) = %i");
     }
-    uVar5 = ScriptableMsg_ReadDeltaIndex(param_1,uVar9,uVar9 >> 1,(int *)local_res8);
-    if ((param_1->overflowed != 0) || (uVar1 <= uVar5)) {
+    uVar5 = ScriptableMsg_ReadDeltaIndex(msg,fullBits,fullBits >> 1,(int *)local_res8);
+    if ((msg->overflowed != 0) || (uVar1 <= uVar5)) {
       Com_PrintError(0x1d,
                      "ScriptableMsg_ParseInstanceChanges: Received a change for an invalid index %u > %u\n"
                     );
       goto LAB_1414eb6b7;
     }
-    pSVar8 = pSVar7 + uVar5;
-    if (pSVar8->instanceIndex == 0xffffffff) {
+    instance = pSVar7 + uVar5;
+    if (instance->instanceIndex == 0xffffffff) {
       Com_PrintError(0x1d,
                      "ScriptableMsg_ParseInstanceChanges: Received a change for a non-existing scriptable at index %u\n"
                     );
       goto LAB_1414eb6b7;
     }
-    if (pSVar8->instanceIndex != uVar5) {
+    if (instance->instanceIndex != uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                          199,ASSERT_TYPE_ASSERT,"( instance.instanceIndex ) == ( instanceIndex )",
                          "%s == %s\n\t%i, %i");
     }
-    iVar6 = MSG_ReadBit(param_1);
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 != 0) break;
 LAB_1414eb622:
-    bVar2 = ScriptableMsg_ReadDeltaInstancePartChanges(param_1,local_res10,pSVar8,param_3);
+    bVar2 = ScriptableMsg_ReadDeltaInstancePartChanges(msg,local_res10,instance,curWorld);
     if (!bVar2) {
       Com_PrintError(0x1d,
                      "ScriptableMsg_ParseInstanceChanges: Error reading delta-parts for instance %u\n"
                     );
       goto LAB_1414eb6b7;
     }
-    iVar6 = param_1->overflowed;
+    iVar6 = msg->overflowed;
     uVar5 = local_res8[0];
   }
-  if (pSVar8->replicatedType == ENTITY) {
+  if (instance->replicatedType == ENTITY) {
     Com_PrintError(0x1d,"ScriptableMsg_ReadDeltaInstanceFields: Not supported for ENTITY type.\n");
   }
   else {
-    iVar6 = MSG_ReadBit(param_1);
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 != 0) {
-      iVar6 = MSG_ReadUnsignedShort(param_1);
-      pSVar8->payload = (ushort)iVar6;
+      iVar6 = MSG_ReadUnsignedShort(msg);
+      instance->payload = (ushort)iVar6;
     }
-    iVar6 = MSG_ReadBit(param_1);
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 != 0) {
-      iVar6 = MSG_ReadUnsignedShort(param_1);
-      pSVar8->extraPayload = (ushort)iVar6;
+      iVar6 = MSG_ReadUnsignedShort(msg);
+      instance->extraPayload = (ushort)iVar6;
     }
-    uVar3 = (pSVar8->parent).m_data;
-    iVar6 = MSG_ReadBit(param_1);
+    uVar3 = (instance->parent).m_data;
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 != 0) {
-      iVar6 = MSG_ReadUnsignedShort(param_1);
+      iVar6 = MSG_ReadUnsignedShort(msg);
       uVar3 = (ushort)iVar6;
     }
-    (pSVar8->parent).m_data = uVar3;
-    iVar6 = MSG_ReadBit(param_1);
+    (instance->parent).m_data = uVar3;
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 != 0) {
-      ScriptableMsg_ReadDeltaOrigin(param_1,&pSVar8->origin,&pSVar8->origin);
+      ScriptableMsg_ReadDeltaOrigin(msg,&instance->origin,&instance->origin);
     }
-    iVar6 = MSG_ReadBit(param_1);
+    iVar6 = MSG_ReadBit(msg);
     if (iVar6 != 0) {
-      sVar4 = MSG_ReadDeltaAngleShort(param_1,(pSVar8->angles).m_pitch);
-      (pSVar8->angles).m_pitch = sVar4;
-      sVar4 = MSG_ReadDeltaAngleShort(param_1,(pSVar8->angles).m_yaw);
-      (pSVar8->angles).m_yaw = sVar4;
-      sVar4 = MSG_ReadDeltaAngleShort(param_1,(pSVar8->angles).m_roll);
-      (pSVar8->angles).m_roll = sVar4;
+      sVar4 = MSG_ReadDeltaAngleShort(msg,(instance->angles).m_pitch);
+      (instance->angles).m_pitch = sVar4;
+      sVar4 = MSG_ReadDeltaAngleShort(msg,(instance->angles).m_yaw);
+      (instance->angles).m_yaw = sVar4;
+      sVar4 = MSG_ReadDeltaAngleShort(msg,(instance->angles).m_roll);
+      (instance->angles).m_roll = sVar4;
     }
-    bVar2 = ScriptableMsg_ReadInstanceChecksum(param_1,pSVar8);
-    iVar6 = MSG_ReadByte(param_1);
-    if ((iVar6 != 0xdf) && (param_1->overflowed == 0)) {
+    bVar2 = ScriptableMsg_ReadInstanceChecksum(msg,instance);
+    iVar6 = MSG_ReadByte(msg);
+    if ((iVar6 != 0xdf) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0x30,ASSERT_TYPE_ASSERT,
                          "( ( sentinel == sentinelValue || MSG_IsOverflowed( msg ) ) )",
                          "( sentinel ) = %i");
     }
-    if ((bVar2) && (pSVar7 = local_res18, param_1->overflowed == 0)) goto LAB_1414eb622;
+    if ((bVar2) && (pSVar7 = local_res18, msg->overflowed == 0)) goto LAB_1414eb622;
   }
   Com_PrintError(0x1d,
                  "ScriptableMsg_ParseInstanceChanges: Error reading delta-instance fields for instance %u\n"
                 );
 LAB_1414eb6b7:
-  ScriptableMsg_ReadError(param_1);
+  ScriptableMsg_ReadError(msg);
   return;
 }
 
@@ -440,52 +440,52 @@ LAB_1414eb6b7:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-ScriptableMsg_ReadDeltaInstanceFields(msg_t *param_1,ScriptableReplicatedInstance *param_2)
+ScriptableMsg_ReadDeltaInstanceFields(msg_t *msg,ScriptableReplicatedInstance *inOutInstance)
 
 {
   bool bVar1;
   ushort uVar2;
   int iVar3;
   
-  if (param_2->replicatedType == ENTITY) {
+  if (inOutInstance->replicatedType == ENTITY) {
     Com_PrintError(0x1d,"ScriptableMsg_ReadDeltaInstanceFields: Not supported for ENTITY type.\n");
   }
   else {
-    iVar3 = MSG_ReadBit(param_1);
+    iVar3 = MSG_ReadBit(msg);
     if (iVar3 != 0) {
-      iVar3 = MSG_ReadUnsignedShort(param_1);
-      param_2->payload = (ushort)iVar3;
+      iVar3 = MSG_ReadUnsignedShort(msg);
+      inOutInstance->payload = (ushort)iVar3;
     }
-    iVar3 = MSG_ReadBit(param_1);
+    iVar3 = MSG_ReadBit(msg);
     if (iVar3 != 0) {
-      iVar3 = MSG_ReadUnsignedShort(param_1);
-      param_2->extraPayload = (ushort)iVar3;
+      iVar3 = MSG_ReadUnsignedShort(msg);
+      inOutInstance->extraPayload = (ushort)iVar3;
     }
-    uVar2 = (param_2->parent).m_data;
-    iVar3 = MSG_ReadBit(param_1);
+    uVar2 = (inOutInstance->parent).m_data;
+    iVar3 = MSG_ReadBit(msg);
     if (iVar3 != 0) {
-      iVar3 = MSG_ReadUnsignedShort(param_1);
+      iVar3 = MSG_ReadUnsignedShort(msg);
       uVar2 = (ushort)iVar3;
     }
-    (param_2->parent).m_data = uVar2;
-    iVar3 = MSG_ReadBit(param_1);
+    (inOutInstance->parent).m_data = uVar2;
+    iVar3 = MSG_ReadBit(msg);
     if (iVar3 != 0) {
-      ScriptableMsg_ReadDeltaOrigin(param_1,&param_2->origin,&param_2->origin);
+      ScriptableMsg_ReadDeltaOrigin(msg,&inOutInstance->origin,&inOutInstance->origin);
     }
-    iVar3 = MSG_ReadBit(param_1);
+    iVar3 = MSG_ReadBit(msg);
     if (iVar3 != 0) {
-      ScriptableMsg_ReadAngles(param_1,&param_2->angles,&param_2->angles);
+      ScriptableMsg_ReadAngles(msg,&inOutInstance->angles,&inOutInstance->angles);
     }
-    bVar1 = ScriptableMsg_ReadInstanceChecksum(param_1,param_2);
-    iVar3 = MSG_ReadByte(param_1);
-    if ((iVar3 != 0xdf) && (param_1->overflowed == 0)) {
+    bVar1 = ScriptableMsg_ReadInstanceChecksum(msg,inOutInstance);
+    iVar3 = MSG_ReadByte(msg);
+    if ((iVar3 != 0xdf) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0x30,ASSERT_TYPE_ASSERT,
                          "( ( sentinel == sentinelValue || MSG_IsOverflowed( msg ) ) )",
                          "( sentinel ) = %i");
     }
-    if ((bVar1) && (param_1->overflowed == 0)) {
+    if ((bVar1) && (msg->overflowed == 0)) {
       return true;
     }
   }
@@ -497,23 +497,23 @@ ScriptableMsg_ReadDeltaInstanceFields(msg_t *param_1,ScriptableReplicatedInstanc
 
 bool __cdecl
 ScriptableMsg_ClearInstancePartStates
-          (ScriptableReplicatedLimits *param_1,ScriptableReplicatedInstance *param_2,
-          ScriptableCompleteState *param_3)
+          (ScriptableReplicatedLimits *limits,ScriptableReplicatedInstance *instance,
+          ScriptableCompleteState *curWorld)
 
 {
-  if (param_1->partWorldLimits[1] < (uint)param_2->partCount + param_2->partIndex) {
+  if (limits->partWorldLimits[1] < (uint)instance->partCount + instance->partIndex) {
     Com_Printf(0x1d,
                "ScriptableMsg_ClearInstanceParts: Invalid clear beyond the part limit next index %u > %u\n"
               );
     return false;
   }
-  if ((param_3->partWorldState).groups[1].partData == (ScriptablePartData *)0x0) {
+  if ((curWorld->partWorldState).groups[1].partData == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0xef,ASSERT_TYPE_ASSERT,"(partReservedState.partData != nullptr)","%s");
   }
-  memset((param_3->partWorldState).groups[1].partData + param_2->partIndex,0,
-         (ulonglong)param_2->partCount);
+  memset((curWorld->partWorldState).groups[1].partData + instance->partIndex,0,
+         (ulonglong)instance->partCount);
   return true;
 }
 
@@ -522,15 +522,15 @@ ScriptableMsg_ClearInstancePartStates
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ReadAlign(msg_t *param_1)
+void __cdecl MSG_ReadAlign(msg_t *msg)
 
 {
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0xf5,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  param_1->bit = param_1->readcount << 3;
+  msg->bit = msg->readcount << 3;
   return;
 }
 
@@ -541,37 +541,37 @@ void __cdecl MSG_ReadAlign(msg_t *param_1)
 
 bool __cdecl
 ScriptableMsg_ReadDeltaInstancePartChanges
-          (msg_t *param_1,ScriptableReplicatedLimits *param_2,ScriptableReplicatedInstance *param_3,
-          ScriptableCompleteState *param_4)
+          (msg_t *msg,ScriptableReplicatedLimits *limits,ScriptableReplicatedInstance *instance,
+          ScriptableCompleteState *curWorld)
 
 {
   uint uVar1;
   int iVar2;
   ulonglong uVar3;
-  uint uVar4;
+  uint width;
   
-  uVar1 = GetMinBitCountForNum(param_3->partCount - 1);
+  uVar1 = GetMinBitCountForNum(instance->partCount - 1);
   uVar3 = 0xffffffff;
-  uVar4 = 1;
+  width = 1;
   if (1 < (int)uVar1) {
-    uVar4 = uVar1;
+    width = uVar1;
   }
-  iVar2 = MSG_ReadBit(param_1);
+  iVar2 = MSG_ReadBit(msg);
   while( true ) {
     if (iVar2 == 0) {
-      return param_1->overflowed == 0;
+      return msg->overflowed == 0;
     }
-    iVar2 = MSG_ReadBit(param_1);
+    iVar2 = MSG_ReadBit(msg);
     if (iVar2 == 0) {
-      uVar3 = MSG_ReadBits(param_1,uVar4);
+      uVar3 = MSG_ReadBits(msg,width);
     }
     else {
       uVar3 = (ulonglong)((int)uVar3 + 1);
     }
-    iVar2 = MSG_ReadByte(param_1);
-    if ((param_1->overflowed != 0) || ((uint)param_3->partCount <= (uint)uVar3)) break;
-    uVar1 = param_3->partIndex + (uint)uVar3;
-    if (param_2->partWorldLimits[1] <= uVar1) {
+    iVar2 = MSG_ReadByte(msg);
+    if ((msg->overflowed != 0) || ((uint)instance->partCount <= (uint)uVar3)) break;
+    uVar1 = instance->partIndex + (uint)uVar3;
+    if (limits->partWorldLimits[1] <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0x124,ASSERT_TYPE_ASSERT,
@@ -580,8 +580,8 @@ ScriptableMsg_ReadDeltaInstancePartChanges
                          "reservedPartIndex doesn\'t index limits.partWorldLimits[worldTypeIndex]\n\t%i not in [0, %i)"
                         );
     }
-    (param_4->partWorldState).groups[1].partData[uVar1].field0_0x0 = SUB41(iVar2,0);
-    iVar2 = MSG_ReadBit(param_1);
+    (curWorld->partWorldState).groups[1].partData[uVar1].field0_0x0 = SUB41(iVar2,0);
+    iVar2 = MSG_ReadBit(msg);
   }
   Com_Printf(0x1d,"ScriptableMsg_ReadDeltaInstancePartChanges: Invalid part index %u >= %u\n");
   return false;
@@ -594,8 +594,8 @@ ScriptableMsg_ReadDeltaInstancePartChanges
 
 void __cdecl
 ScriptableMsg_ParseInstanceAdded<ScriptableMsgInstanceFunctor>
-          (msg_t *param_1,ScriptableReplicatedLimits *param_2,ScriptableCompleteState *param_3,
-          ScriptableMsgInstanceFunctor *param_4)
+          (msg_t *msg,ScriptableReplicatedLimits *limits,ScriptableCompleteState *curWorld,
+          ScriptableMsgInstanceFunctor *addedInstanceFunc)
 
 {
   uint uVar1;
@@ -603,80 +603,80 @@ ScriptableMsg_ParseInstanceAdded<ScriptableMsgInstanceFunctor>
   bool bVar3;
   uint uVar4;
   int iVar5;
-  char *pcVar6;
-  ScriptableReplicatedInstance *pSVar7;
-  uint uVar8;
+  char *fmt;
+  ScriptableReplicatedInstance *inOutInstance;
+  uint fullBits;
   uint local_res8 [2];
   
-  pSVar2 = param_3->replicatedInstances;
-  uVar1 = param_3->replicatedInstanceCount;
-  uVar4 = GetMinBitCountForNum(param_2->instanceLimit - 1);
+  pSVar2 = curWorld->replicatedInstances;
+  uVar1 = curWorld->replicatedInstanceCount;
+  uVar4 = GetMinBitCountForNum(limits->instanceLimit - 1);
   local_res8[0] = 0xffffffff;
-  uVar8 = 1;
+  fullBits = 1;
   if (1 < (int)uVar4) {
-    uVar8 = uVar4;
+    fullBits = uVar4;
   }
-  iVar5 = param_1->overflowed;
+  iVar5 = msg->overflowed;
   uVar4 = local_res8[0];
   while( true ) {
     if (iVar5 != 0) {
       return;
     }
     local_res8[0] = uVar4;
-    iVar5 = MSG_ReadBit(param_1);
+    iVar5 = MSG_ReadBit(msg);
     if (iVar5 == 0) {
       return;
     }
-    iVar5 = MSG_ReadByte(param_1);
-    if ((iVar5 != 0x13) && (param_1->overflowed == 0)) {
+    iVar5 = MSG_ReadByte(msg);
+    if ((iVar5 != 0x13) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                          0x121,ASSERT_TYPE_ASSERT,"(sentinel == 19 || MSG_IsOverflowed( msg ))","%s"
                         );
     }
-    if ((uVar4 != 0xffffffff) && ((uint)(1 << ((byte)uVar8 & 0x1f)) <= uVar4)) {
+    if ((uVar4 != 0xffffffff) && ((uint)(1 << ((byte)fullBits & 0x1f)) <= uVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h",
                          0x56,ASSERT_TYPE_ASSERT,
                          "( ( ( inOutLastIndex == -1 ) || ( static_cast<uint>( inOutLastIndex ) < (1u<< instanceBitCount) ) ) )"
                          ,"( inOutLastIndex ) = %i");
     }
-    uVar4 = ScriptableMsg_ReadDeltaIndex(param_1,uVar8,uVar8 >> 1,(int *)local_res8);
-    if ((param_1->overflowed != 0) || (uVar1 <= uVar4)) break;
-    pSVar7 = pSVar2 + uVar4;
-    if (pSVar7->instanceIndex != 0xffffffff) {
-      pcVar6 = 
+    uVar4 = ScriptableMsg_ReadDeltaIndex(msg,fullBits,fullBits >> 1,(int *)local_res8);
+    if ((msg->overflowed != 0) || (uVar1 <= uVar4)) break;
+    inOutInstance = pSVar2 + uVar4;
+    if (inOutInstance->instanceIndex != 0xffffffff) {
+      fmt = 
       "ScriptableMsg_ParseInstanceAdded: Received Add for an already-existing scriptable at index %u\n"
       ;
       goto LAB_1414eb2b8;
     }
-    pSVar7->instanceIndex = uVar4;
-    bVar3 = ScriptableMsg_ReadNewInstanceFields(param_1,pSVar7);
+    inOutInstance->instanceIndex = uVar4;
+    bVar3 = ScriptableMsg_ReadNewInstanceFields(msg,inOutInstance);
     if (!bVar3) goto LAB_1414eb2c5;
-    if (param_2->partWorldLimits[1] < (uint)pSVar7->partCount + pSVar7->partIndex) {
+    if (limits->partWorldLimits[1] < (uint)inOutInstance->partCount + inOutInstance->partIndex) {
       Com_Printf(0x1d,
                  "ScriptableMsg_ClearInstanceParts: Invalid clear beyond the part limit next index %u > %u\n"
                 );
       goto LAB_1414eb2c5;
     }
-    if ((param_3->partWorldState).groups[1].partData == (ScriptablePartData *)0x0) {
+    if ((curWorld->partWorldState).groups[1].partData == (ScriptablePartData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0xef,ASSERT_TYPE_ASSERT,"(partReservedState.partData != nullptr)","%s");
     }
-    memset((param_3->partWorldState).groups[1].partData + pSVar7->partIndex,0,
-           (ulonglong)pSVar7->partCount);
-    bVar3 = ScriptableMsg_ReadDeltaInstancePartChanges(param_1,param_2,pSVar7,param_3);
+    memset((curWorld->partWorldState).groups[1].partData + inOutInstance->partIndex,0,
+           (ulonglong)inOutInstance->partCount);
+    bVar3 = ScriptableMsg_ReadDeltaInstancePartChanges(msg,limits,inOutInstance,curWorld);
     if (!bVar3) goto LAB_1414eb2c5;
-    iVar5 = param_1->overflowed;
+    iVar5 = msg->overflowed;
     uVar4 = local_res8[0];
   }
-  pcVar6 = 
+  fmt = 
   "ScriptableMsg_ParseInstanceAdded: Received Add for an out-of-range scriptable at index %u\n";
 LAB_1414eb2b8:
-  Com_PrintError(0x1d,pcVar6);
+  Com_PrintError(0x1d,fmt);
 LAB_1414eb2c5:
-  ScriptableMsg_ReadError(param_1);
+  ScriptableMsg_ReadError(msg);
   return;
 }
 
@@ -688,7 +688,8 @@ LAB_1414eb2c5:
 
 void __cdecl
 ScriptableMsgRead_CheckExistingBufferData
-          (ulong64 param_1,ScriptableReadChangeQueue *param_2,uchar *param_3,uint param_4)
+          (ulong64 changeSequenceIndex,ScriptableReadChangeQueue *changeQueue,uchar *receivedData,
+          uint receivedDataSizee)
 
 {
   ushort uVar1;
@@ -702,11 +703,12 @@ ScriptableMsgRead_CheckExistingBufferData
   undefined1 auStack_20048 [131088];
   
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = param_1;
+  auVar2._0_8_ = changeSequenceIndex;
   lVar6 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar2,8);
   uVar4 = truncate_cast<unsigned_int,unsigned___int64>
-                    (param_1 + ((param_1 - lVar6 >> 1) + lVar6 >> 8) * -500);
-  this = param_2->buffer;
+                    (changeSequenceIndex + ((changeSequenceIndex - lVar6 >> 1) + lVar6 >> 8) * -500)
+  ;
+  this = changeQueue->buffer;
   if (499 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0xf2,
@@ -726,13 +728,13 @@ ScriptableMsgRead_CheckExistingBufferData
     else {
       memcpy(auStack_20048,this->m_buffer + uVar4,(ulonglong)uVar1);
     }
-    if (param_4 != uVar1) {
+    if (receivedDataSizee != uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0x134,ASSERT_TYPE_ASSERT,"( receivedDataSizee ) == ( existingSize )",
                          "%s == %s\n\t%i, %i");
     }
-    iVar5 = memcmp(param_3,auStack_20048,(ulonglong)(uint)uVar1);
+    iVar5 = memcmp(receivedData,auStack_20048,(ulonglong)(uint)uVar1);
     if (iVar5 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
@@ -753,8 +755,8 @@ ScriptableMsgRead_CheckExistingBufferData
 
 bool __cdecl
 ScriptableMsgRead_CheckAvailableBufferSpace
-          (ulong64 param_1,ulong64 param_2,
-          CircularEntryBuffer<500,131072,unsigned___int64,1> *param_3,uint param_4)
+          (ulong64 readIndex,ulong64 writeIndex,
+          CircularEntryBuffer<500,131072,unsigned___int64,1> *buffer,uint changeByteCount)
 
 {
   undefined1 auVar1 [16];
@@ -762,17 +764,17 @@ ScriptableMsgRead_CheckAvailableBufferSpace
   uint uVar3;
   longlong lVar4;
   
-  if (param_3 == (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
+  if (buffer == (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x13c,ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
   }
-  if (param_1 != param_2) {
+  if (readIndex != writeIndex) {
     auVar1._8_8_ = 0;
-    auVar1._0_8_ = param_1;
+    auVar1._0_8_ = readIndex;
     lVar4 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar1,8);
     uVar3 = truncate_cast<unsigned_int,unsigned___int64>
-                      (param_1 + ((param_1 - lVar4 >> 1) + lVar4 >> 8) * -500);
+                      (readIndex + ((readIndex - lVar4 >> 1) + lVar4 >> 8) * -500);
     if (499 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x52
@@ -781,20 +783,20 @@ ScriptableMsgRead_CheckAvailableBufferSpace
                          ,"entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)")
       ;
     }
-    if (param_3->m_entries[uVar3].size == 0) {
+    if (buffer->m_entries[uVar3].size == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x53
                          ,ASSERT_TYPE_ASSERT,"(m_entries[entryIndex].size > 0)",
                          "%s\n\tRequesting buffer information about an invalid command");
     }
-    bVar2 = CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable(param_3,uVar3);
+    bVar2 = CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable(buffer,uVar3);
     if (!bVar2) {
       Com_Printf(0x1d,
                  "ScriptableMsgRead_CheckAvailableBufferSpace: Write buffer is at data capacity (failed available buffer fetch), aboring write at %zu\n"
                 );
       return false;
     }
-    uVar3 = param_3->m_bufferNextIndex - param_3->m_entries[uVar3].offset;
+    uVar3 = buffer->m_bufferNextIndex - buffer->m_entries[uVar3].offset;
     if (0x20000 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h",0x67
@@ -802,7 +804,7 @@ ScriptableMsgRead_CheckAvailableBufferSpace
                          "( usedBuffer ) <= ( static_cast<uint>( sizeof( m_buffer ) ) )",
                          "%s <= %s\n\t%i, %i");
     }
-    if (0x20000 - uVar3 < param_4) {
+    if (0x20000 - uVar3 < changeByteCount) {
       Com_Printf(0x1d,
                  "ScriptableMsgRead_CheckAvailableBufferSpace: Write buffer is at data capacity, aboring write at %zu. %u bytes available and %u needed.\n"
                 );
@@ -821,51 +823,51 @@ ScriptableMsgRead_CheckAvailableBufferSpace
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-ScriptableMsg_ReadChanges(msg_t *param_1,ulong64 param_2,ScriptableReadChangeQueue *param_3)
+ScriptableMsg_ReadChanges(msg_t *msg,ulong64 oldWriteIndex,ScriptableReadChangeQueue *changeQueue)
 
 {
   uchar uVar1;
   CircularEntryBuffer<500,131072,unsigned___int64,1> *pCVar2;
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  dvar_t *pdVar5;
-  bool bVar6;
-  ushort uVar7;
+  dvar_t *dvar;
+  bool bVar5;
+  ushort uVar6;
+  int iVar7;
   int iVar8;
-  int iVar9;
+  uint uVar9;
   uint uVar10;
   uint uVar11;
-  uint uVar12;
+  ulong64 uVar12;
   ulong64 uVar13;
-  ulong64 uVar14;
   uchar *_Dst;
-  longlong lVar15;
+  longlong lVar14;
   uchar *_Src;
-  ulonglong uVar16;
-  uint uVar17;
+  ulonglong uVar15;
+  uint uVar16;
+  ulonglong uVar17;
   ulonglong uVar18;
-  ulonglong uVar19;
-  ulong64 uVar20;
-  ulonglong uVar21;
+  ulong64 uVar19;
+  ulonglong uVar20;
   undefined1 auStackY_4d8 [32];
   ulonglong local_480;
   uchar local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  if (param_3->buffer == (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
+  if (changeQueue->buffer == (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x15d,ASSERT_TYPE_ASSERT,"(changeQueue.buffer != nullptr)","%s");
   }
-  uVar16 = param_3->writeIndex - param_3->readIndex;
-  if (0xffffffff < uVar16) {
+  uVar15 = changeQueue->writeIndex - changeQueue->readIndex;
+  if (0xffffffff < uVar15) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  if (param_3->capacity < (uint)uVar16) {
-    if (param_3->writeIndex - param_3->readIndex < 0x100000000) {
+  if (changeQueue->capacity < (uint)uVar15) {
+    if (changeQueue->writeIndex - changeQueue->readIndex < 0x100000000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0x15e,ASSERT_TYPE_ASSERT,
@@ -876,16 +878,16 @@ ScriptableMsg_ReadChanges(msg_t *param_1,ulong64 param_2,ScriptableReadChangeQue
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar16 = MSG_ReadBits(param_1,9);
-  if (param_1->overflowed == 0) {
-    if (500 < (uint)uVar16) {
+  uVar15 = MSG_ReadBits(msg,9);
+  if (msg->overflowed == 0) {
+    if (500 < (uint)uVar15) {
       Com_PrintError(0x1d,"ScriptableMsg_ReadChanges: Invalid change count received (%u)");
-      ScriptableMsg_ReadError(param_1);
+      ScriptableMsg_ReadError(msg);
       return false;
     }
-    iVar8 = MSG_ReadByte(param_1);
-    if ((uint)uVar16 == 0) {
-      if ((iVar8 != 199) && (param_1->overflowed == 0)) {
+    iVar7 = MSG_ReadByte(msg);
+    if ((uint)uVar15 == 0) {
+      if ((iVar7 != 199) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x30,ASSERT_TYPE_ASSERT,
@@ -894,34 +896,34 @@ ScriptableMsg_ReadChanges(msg_t *param_1,ulong64 param_2,ScriptableReadChangeQue
       }
     }
     else {
-      if ((iVar8 != 0xc6) && (param_1->overflowed == 0)) {
+      if ((iVar7 != 0xc6) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x30,ASSERT_TYPE_ASSERT,
                            "( ( sentinel == sentinelValue || MSG_IsOverflowed( msg ) ) )",
                            "( sentinel ) = %i");
       }
-      iVar8 = MSG_ReadBit(param_1);
-      if (iVar8 == 0) {
-        uVar13 = param_3->startIndex;
+      iVar7 = MSG_ReadBit(msg);
+      if (iVar7 == 0) {
+        uVar12 = changeQueue->startIndex;
       }
       else {
-        uVar13 = MSG_ReadInt64(param_1);
+        uVar12 = MSG_ReadInt64(msg);
       }
-      uVar14 = MSG_ReadInt64(param_1);
-      if ((uVar14 != param_2) && (param_1->overflowed == 0)) {
+      uVar13 = MSG_ReadInt64(msg);
+      if ((uVar13 != oldWriteIndex) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x3d,ASSERT_TYPE_ASSERT,
                            "( (debugChangeIndex == oldChangeIndex) || MSG_IsOverflowed( msg ) )",
                            "%zu == %zu");
       }
-      iVar9 = MSG_ReadBit(param_1);
-      if (iVar9 == 0) {
-        uVar10 = MSG_ReadByte(param_1);
-        uVar14 = (uVar10 & 0xff) + param_2;
-        uVar20 = MSG_ReadInt64(param_1);
-        if ((uVar20 != uVar14) && (param_1->overflowed == 0)) {
+      iVar8 = MSG_ReadBit(msg);
+      if (iVar8 == 0) {
+        uVar9 = MSG_ReadByte(msg);
+        uVar13 = (uVar9 & 0xff) + oldWriteIndex;
+        uVar19 = MSG_ReadInt64(msg);
+        if ((uVar19 != uVar13) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                              ,0x4c,ASSERT_TYPE_ASSERT,
@@ -930,84 +932,84 @@ ScriptableMsg_ReadChanges(msg_t *param_1,ulong64 param_2,ScriptableReadChangeQue
         }
       }
       else {
-        uVar14 = MSG_ReadInt64(param_1);
+        uVar13 = MSG_ReadInt64(msg);
       }
-      uVar21 = uVar14 - (uVar16 & 0xffffffff);
-      if (param_1->overflowed != 0) {
+      uVar20 = uVar13 - (uVar15 & 0xffffffff);
+      if (msg->overflowed != 0) {
         Com_PrintError(0x1d,"ScriptableMsg_ReadChanges: Message overflowed (sequence)\n");
-        ScriptableMsg_ReadError(param_1);
+        ScriptableMsg_ReadError(msg);
         return false;
       }
-      if (uVar14 < uVar13) {
+      if (uVar13 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x18b,ASSERT_TYPE_ASSERT,
                            "( changeWriteSequenceIndex ) >= ( startSequenceIndex )",
                            "%s >= %s\n\t%i, %i");
       }
-      if (uVar21 < uVar13) {
+      if (uVar20 < uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x18c,ASSERT_TYPE_ASSERT,
                            "( changeStartSequenceIndex ) >= ( startSequenceIndex )",
                            "%s >= %s\n\t%i, %i");
       }
-      uVar18 = uVar13;
-      if (uVar13 < param_3->writeIndex) {
-        uVar18 = param_3->writeIndex;
+      uVar17 = uVar12;
+      if (uVar12 < changeQueue->writeIndex) {
+        uVar17 = changeQueue->writeIndex;
       }
-      uVar19 = uVar13;
-      if (uVar13 < param_3->readIndex) {
-        uVar19 = param_3->readIndex;
+      uVar18 = uVar12;
+      if (uVar12 < changeQueue->readIndex) {
+        uVar18 = changeQueue->readIndex;
       }
-      if ((uVar16 & 0xffffffff) < uVar14 - uVar18) {
+      if ((uVar15 & 0xffffffff) < uVar13 - uVar17) {
         Com_PrintError(0x1d,
                        "ScriptableMsg_ReadChanges: Sequence outside of expected bounds. Maay have skipped a change. ( writeIndex %zu, Start %zu, Target %zu, Count %d )\n"
                       );
-        ScriptableMsg_ReadError(param_1);
+        ScriptableMsg_ReadError(msg);
         return false;
       }
-      if ((ulonglong)param_3->capacity < uVar14 - uVar19) {
+      if ((ulonglong)changeQueue->capacity < uVar13 - uVar18) {
         Com_PrintError(0x1d,
                        "ScriptableMsg_ReadChanges: Out of sequence space for changes ( readIndex %zu, Start %zu, Target %zu, Capacity %d )\n"
                       );
-        ScriptableMsg_ReadError(param_1);
+        ScriptableMsg_ReadError(msg);
         return false;
       }
-      MSG_ReadAlign(param_1);
-      local_480 = uVar18;
-      pdVar5 = DCONST_DVARINT_scriptable_debug_message_client;
-      for (uVar20 = uVar21; DCONST_DVARINT_scriptable_debug_message_client = pdVar5,
-          uVar20 != uVar14; uVar20 = uVar20 + 1) {
-        uVar10 = MSG_ReadShort(param_1);
-        if (0x400 < uVar10) {
+      MSG_ReadAlign(msg);
+      local_480 = uVar17;
+      dvar = DCONST_DVARINT_scriptable_debug_message_client;
+      for (uVar19 = uVar20; DCONST_DVARINT_scriptable_debug_message_client = dvar, uVar19 != uVar13;
+          uVar19 = uVar19 + 1) {
+        uVar9 = MSG_ReadShort(msg);
+        if (0x400 < uVar9) {
           Com_PrintError(0x19,
                          "ScriptableMsg_ReadChanges: Message Is Invalid, changeByteCount too large (%i)\n"
                         );
           return false;
         }
-        MSG_ReadData(param_1,uVar10,local_448,0x400);
-        if (param_1->overflowed != 0) {
+        MSG_ReadData(msg,uVar9,local_448,0x400);
+        if (msg->overflowed != 0) {
           Com_PrintError(0x1d,
                          "ScriptableMsg_ReadChanges: Overflowed reading parts (%u changes, start at %zu until %zu).\n"
                         );
-          ScriptableMsg_ReadError(param_1);
+          ScriptableMsg_ReadError(msg);
           return false;
         }
-        if (uVar18 == uVar20) {
-          pCVar2 = param_3->buffer;
+        if (uVar17 == uVar19) {
+          pCVar2 = changeQueue->buffer;
           if (pCVar2 == (CircularEntryBuffer<500,131072,unsigned___int64,1> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                                ,0x13c,ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
           }
-          if (uVar19 != uVar18) {
+          if (uVar18 != uVar17) {
             auVar3._8_8_ = 0;
-            auVar3._0_8_ = uVar19;
-            lVar15 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar3,8);
-            uVar11 = truncate_cast<unsigned_int,unsigned___int64>
-                               (uVar19 + ((uVar19 - lVar15 >> 1) + lVar15 >> 8) * -500);
-            if (499 < uVar11) {
+            auVar3._0_8_ = uVar18;
+            lVar14 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar3,8);
+            uVar10 = truncate_cast<unsigned_int,unsigned___int64>
+                               (uVar18 + ((uVar18 - lVar14 >> 1) + lVar14 >> 8) * -500);
+            if (499 < uVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                  ,0x52,ASSERT_TYPE_ASSERT,
@@ -1016,15 +1018,15 @@ ScriptableMsg_ReadChanges(msg_t *param_1,ulong64 param_2,ScriptableReadChangeQue
                                  "entryIndex doesn\'t index ARRAY_COUNT( m_entries )\n\t%i not in [0, %i)"
                                 );
             }
-            if (pCVar2->m_entries[uVar11].size == 0) {
+            if (pCVar2->m_entries[uVar10].size == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                  ,0x53,ASSERT_TYPE_ASSERT,"(m_entries[entryIndex].size > 0)",
                                  "%s\n\tRequesting buffer information about an invalid command");
             }
-            bVar6 = CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable
-                              (pCVar2,uVar11);
-            if (!bVar6) {
+            bVar5 = CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable
+                              (pCVar2,uVar10);
+            if (!bVar5) {
               Com_Printf(0x1d,
                          "ScriptableMsgRead_CheckAvailableBufferSpace: Write buffer is at data capacity (failed available buffer fetch), aboring write at %zu\n"
                         );
@@ -1032,39 +1034,39 @@ LAB_1414ed172:
               Com_PrintError(0x1d,
                              "ScriptableMsg_ReadChanges: Out of buffer space for changes ( Read %zu, Written %zu, Received %zu, Current %zu )"
                             );
-              ScriptableMsg_ReadError(param_1);
+              ScriptableMsg_ReadError(msg);
               return false;
             }
-            uVar11 = pCVar2->m_bufferNextIndex - pCVar2->m_entries[uVar11].offset;
-            if (0x20000 < uVar11) {
+            uVar10 = pCVar2->m_bufferNextIndex - pCVar2->m_entries[uVar10].offset;
+            if (0x20000 < uVar10) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                  ,0x67,ASSERT_TYPE_ASSERT,
                                  "( usedBuffer ) <= ( static_cast<uint>( sizeof( m_buffer ) ) )",
                                  "%s <= %s\n\t%i, %i");
             }
-            if (0x20000 - uVar11 < uVar10) {
+            if (0x20000 - uVar10 < uVar9) {
               Com_Printf(0x1d,
                          "ScriptableMsgRead_CheckAvailableBufferSpace: Write buffer is at data capacity, aboring write at %zu. %u bytes available and %u needed.\n"
                         );
               goto LAB_1414ed172;
             }
           }
-          uVar11 = CircularEntryBuffer<500,131072,unsigned___int64,1>::GetIndexForSequence
-                             (param_3->buffer,uVar20);
-          pCVar2 = param_3->buffer;
+          uVar10 = CircularEntryBuffer<500,131072,unsigned___int64,1>::GetIndexForSequence
+                             (changeQueue->buffer,uVar19);
+          pCVar2 = changeQueue->buffer;
           uVar1 = pCVar2->TYPE_NOT_SPECIFIED;
-          if (uVar10 == 0) {
+          if (uVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(dataSize > 0)","%s");
           }
-          if (0x20000 < uVar10) {
+          if (0x20000 < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                ,0x7c,ASSERT_TYPE_ASSERT,"(dataSize <= sizeof( m_buffer ))","%s");
           }
-          if (499 < uVar11) {
+          if (499 < uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_circular_buffer.h"
                                ,0x7d,ASSERT_TYPE_ASSERT,
@@ -1074,76 +1076,76 @@ LAB_1414ed172:
                               );
           }
           _Src = local_448;
-          uVar12 = pCVar2->m_bufferNextIndex & 0x1ffff;
-          uVar17 = 0x20000 - uVar12;
-          _Dst = pCVar2->m_buffer + uVar12;
-          uVar12 = uVar10;
-          if (uVar17 < uVar10) {
-            memcpy(_Dst,_Src,(ulonglong)uVar17);
-            _Src = local_448 + uVar17;
+          uVar11 = pCVar2->m_bufferNextIndex & 0x1ffff;
+          uVar16 = 0x20000 - uVar11;
+          _Dst = pCVar2->m_buffer + uVar11;
+          uVar11 = uVar9;
+          if (uVar16 < uVar9) {
+            memcpy(_Dst,_Src,(ulonglong)uVar16);
+            _Src = local_448 + uVar16;
             _Dst = pCVar2->m_buffer;
-            uVar12 = uVar10 - uVar17;
+            uVar11 = uVar9 - uVar16;
           }
-          memcpy(_Dst,_Src,(ulonglong)uVar12);
-          uVar7 = truncate_cast<unsigned_short,unsigned_int>(uVar10);
-          pCVar2->m_entries[uVar11].size = uVar7;
-          pCVar2->m_entries[uVar11].offset = pCVar2->m_bufferNextIndex;
-          pCVar2->m_entries[uVar11].type = uVar1;
-          pCVar2->m_bufferNextIndex = pCVar2->m_bufferNextIndex + uVar10;
-          uVar18 = local_480 + 1;
-          local_480 = uVar18;
+          memcpy(_Dst,_Src,(ulonglong)uVar11);
+          uVar6 = truncate_cast<unsigned_short,unsigned_int>(uVar9);
+          pCVar2->m_entries[uVar10].size = uVar6;
+          pCVar2->m_entries[uVar10].offset = pCVar2->m_bufferNextIndex;
+          pCVar2->m_entries[uVar10].type = uVar1;
+          pCVar2->m_bufferNextIndex = pCVar2->m_bufferNextIndex + uVar9;
+          uVar17 = local_480 + 1;
+          local_480 = uVar17;
         }
         else {
-          ScriptableMsgRead_CheckExistingBufferData(uVar20,param_3,local_448,uVar10);
+          ScriptableMsgRead_CheckExistingBufferData(uVar19,changeQueue,local_448,uVar9);
         }
-        uVar10 = truncate_cast<unsigned_int,unsigned___int64>(uVar20 - uVar21);
-        uVar11 = MSG_ReadUnsignedShort(param_1);
-        if ((uVar11 != uVar10) && (param_1->overflowed == 0)) {
+        uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar19 - uVar20);
+        uVar10 = MSG_ReadUnsignedShort(msg);
+        if ((uVar10 != uVar9) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                              ,0x1cb,ASSERT_TYPE_ASSERT,
                              "( readChangeNum == changeNum || MSG_IsOverflowed( msg ) )","%i == %i")
           ;
         }
-        pdVar5 = DCONST_DVARINT_scriptable_debug_message_client;
+        dvar = DCONST_DVARINT_scriptable_debug_message_client;
       }
-      if (param_1->overflowed != 0) goto LAB_1414eca71;
-      if (pdVar5 == (dvar_t *)0x0) {
+      if (msg->overflowed != 0) goto LAB_1414eca71;
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar5);
-      if (-1 < (pdVar5->current).integer) {
-        if (iVar8 != 0) {
+      Dvar_CheckFrontendServerThread(dvar);
+      if (-1 < (dvar->current).integer) {
+        if (iVar7 != 0) {
           Com_Printf(6,"[Scriptable CL] Receiving New Start Sequence %zu\n");
         }
-        if (param_3->readIndex != uVar19) {
+        if (changeQueue->readIndex != uVar18) {
           Com_Printf(6,"[Scriptable CL] Shifting ReadIndex from %zu to %zu\n");
         }
         Com_Printf(6,"[Scriptable CL] Received Sequence %zu -> %zu\n");
       }
-      param_3->writeIndex = uVar18;
-      param_3->readIndex = uVar19;
-      param_3->startIndex = uVar13;
-      if (uVar18 != uVar14) {
+      changeQueue->writeIndex = uVar17;
+      changeQueue->readIndex = uVar18;
+      changeQueue->startIndex = uVar12;
+      if (uVar17 != uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x1e9,ASSERT_TYPE_ASSERT,
                            "( changeQueue.writeIndex ) == ( changeWriteSequenceIndex )",
                            "%s == %s\n\t%i, %i");
       }
-      uVar16 = param_3->readIndex;
-      if (param_3->writeIndex != uVar16) {
-        pCVar2 = param_3->buffer;
+      uVar15 = changeQueue->readIndex;
+      if (changeQueue->writeIndex != uVar15) {
+        pCVar2 = changeQueue->buffer;
         auVar4._8_8_ = 0;
-        auVar4._0_8_ = uVar16;
-        lVar15 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar4,8);
-        uVar10 = truncate_cast<unsigned_int,unsigned___int64>
-                           (uVar16 + ((uVar16 - lVar15 >> 1) + lVar15 >> 8) * -500);
-        bVar6 = CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable(pCVar2,uVar10);
-        if (!bVar6) {
+        auVar4._0_8_ = uVar15;
+        lVar14 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar4,8);
+        uVar9 = truncate_cast<unsigned_int,unsigned___int64>
+                          (uVar15 + ((uVar15 - lVar14 >> 1) + lVar14 >> 8) * -500);
+        bVar5 = CircularEntryBuffer<500,131072,unsigned___int64,1>::IsDataAvailable(pCVar2,uVar9);
+        if (!bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                              ,0x1ec,ASSERT_TYPE_ASSERT,
@@ -1151,11 +1153,12 @@ LAB_1414ed172:
                              ,"Overwrote data at read index %zu while writing up to %zu");
         }
       }
-      uVar10 = param_3->capacity;
-      uVar11 = truncate_cast<unsigned_int,unsigned___int64>
-                         (param_3->writeIndex - param_3->readIndex);
-      if (uVar10 < uVar11) {
-        truncate_cast<unsigned_int,unsigned___int64>(param_3->writeIndex - param_3->readIndex);
+      uVar9 = changeQueue->capacity;
+      uVar10 = truncate_cast<unsigned_int,unsigned___int64>
+                         (changeQueue->writeIndex - changeQueue->readIndex);
+      if (uVar9 < uVar10) {
+        truncate_cast<unsigned_int,unsigned___int64>
+                  (changeQueue->writeIndex - changeQueue->readIndex);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                            ,0x1ed,ASSERT_TYPE_ASSERT,
@@ -1163,15 +1166,15 @@ LAB_1414ed172:
                            ,"%s <= %s\n\t%i, %i");
       }
     }
-    bVar6 = true;
+    bVar5 = true;
   }
   else {
     Com_PrintError(0x19,"ScriptableMsg_ReadChanges: Message overflowed (change count)\n");
 LAB_1414eca71:
-    ScriptableMsg_ReadError(param_1);
-    bVar6 = false;
+    ScriptableMsg_ReadError(msg);
+    bVar5 = false;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -1181,25 +1184,25 @@ LAB_1414eca71:
 
 bool __cdecl
 ScriptableMsg_ReadSnapshotChanges
-          (msg_t *param_1,ScriptableReplicatedLimits *param_2,ulong64 param_3,
-          ScriptableReadChangeQueue *param_4)
+          (msg_t *msg,ScriptableReplicatedLimits *limits,ulong64 oldWriteIndex,
+          ScriptableReadChangeQueue *changeQueue)
 
 {
   bool bVar1;
   int iVar2;
   
-  iVar2 = MSG_ReadByte(param_1);
-  if ((iVar2 != 0xe9) && (param_1->overflowed == 0)) {
+  iVar2 = MSG_ReadByte(msg);
+  if ((iVar2 != 0xe9) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x1f7,ASSERT_TYPE_ASSERT,
                        "( ( readFirstByte == 233 || MSG_IsOverflowed( msg ) ) )",
                        "( readFirstByte ) = %i");
   }
-  bVar1 = ScriptableMsg_ReadChanges(param_1,param_3,param_4);
+  bVar1 = ScriptableMsg_ReadChanges(msg,oldWriteIndex,changeQueue);
   if (bVar1) {
-    iVar2 = MSG_ReadByte(param_1);
-    if ((iVar2 != 0xea) && (param_1->overflowed == 0)) {
+    iVar2 = MSG_ReadByte(msg);
+    if ((iVar2 != 0xea) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp"
                          ,0x200,ASSERT_TYPE_ASSERT,
@@ -1215,26 +1218,27 @@ ScriptableMsg_ReadSnapshotChanges
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl ScriptableMsg_ReadBaselineChecksum(msg_t *param_1,uint *param_2,uint *param_3)
+void __cdecl
+ScriptableMsg_ReadBaselineChecksum(msg_t *msg,uint *outPartChecksum,uint *outInstanceChecksum)
 
 {
   int iVar1;
   uint uVar2;
   
-  iVar1 = MSG_ReadByte(param_1);
-  if ((iVar1 != 0xc9) && (param_1->overflowed == 0)) {
+  iVar1 = MSG_ReadByte(msg);
+  if ((iVar1 != 0xc9) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x30,ASSERT_TYPE_ASSERT,
                        "( ( sentinel == sentinelValue || MSG_IsOverflowed( msg ) ) )",
                        "( sentinel ) = %i");
   }
-  uVar2 = MSG_ReadLong(param_1);
-  *param_2 = uVar2;
-  uVar2 = MSG_ReadLong(param_1);
-  *param_3 = uVar2;
-  iVar1 = MSG_ReadByte(param_1);
-  if ((iVar1 != 0xca) && (param_1->overflowed == 0)) {
+  uVar2 = MSG_ReadLong(msg);
+  *outPartChecksum = uVar2;
+  uVar2 = MSG_ReadLong(msg);
+  *outInstanceChecksum = uVar2;
+  iVar1 = MSG_ReadByte(msg);
+  if ((iVar1 != 0xca) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x30,ASSERT_TYPE_ASSERT,
@@ -1253,9 +1257,10 @@ void __cdecl ScriptableMsg_ReadBaselineChecksum(msg_t *param_1,uint *param_2,uin
 
 void __cdecl
 ScriptableMsg_ReadArchivedState
-          (msg_t *param_1,ScriptableReplicatedLimits *param_2,ScriptableReplicatedInstance *param_3,
-          uint param_4,ScriptableReplicatedInstance *param_5,uint param_6,
-          ScriptablePartData *param_7,uint param_8,ScriptablePartData *param_9,uint param_10)
+          (msg_t *msg,ScriptableReplicatedLimits *limits,ScriptableReplicatedInstance *fromInstances
+          ,uint fromInstanceCount,ScriptableReplicatedInstance *toInstances,uint toInstanceCount,
+          ScriptablePartData *fromParts,uint fromPartCount,ScriptablePartData *toPartData,
+          uint toPartCount)
 
 {
   uint uVar1;
@@ -1264,8 +1269,8 @@ ScriptableMsg_ReadArchivedState
   uint uVar4;
   uint uVar5;
   long64 lVar6;
-  char *pcVar7;
-  uint uVar8;
+  char *fmt;
+  uint uVar7;
   undefined1 auStackY_c8 [32];
   ScriptableMsgInstanceFunctor local_88 [4];
   uint local_84;
@@ -1274,31 +1279,31 @@ ScriptableMsg_ReadArchivedState
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  local_80 = param_2;
-  if (param_6 != param_4) {
+  local_80 = limits;
+  if (toInstanceCount != fromInstanceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x227,ASSERT_TYPE_ASSERT,"( toInstanceCount ) == ( fromInstanceCount )",
                        "toInstanceCount == fromInstanceCount\n\t%i, %i");
   }
-  memcpy(param_5,param_3,(ulonglong)param_6 << 5);
-  if (param_10 != param_8) {
+  memcpy(toInstances,fromInstances,(ulonglong)toInstanceCount << 5);
+  if (toPartCount != fromPartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x22a,ASSERT_TYPE_ASSERT,"( toPartCount ) == ( fromPartCount )",
                        "toPartCount == fromPartCount\n\t%i, %i");
   }
-  memcpy(param_9,param_7,(ulonglong)param_10);
+  memcpy(toPartData,fromParts,(ulonglong)toPartCount);
   local_78.replicatedInstances = (ScriptableReplicatedInstance *)0x0;
   local_78.replicatedInstanceCount = 0;
   local_78._12_4_ = 0;
   local_78.partWorldState.groups[0].partData = (ScriptablePartData *)0x0;
   local_78.partWorldState.groups[1].partData = (ScriptablePartData *)0x0;
-  ScriptableCommon_SetupPartWorldState(param_2,param_9,param_10,&local_78.partWorldState);
-  local_78.replicatedInstances = param_5;
-  local_78.replicatedInstanceCount = param_6;
-  iVar3 = MSG_ReadByte(param_1);
-  if ((iVar3 != 0xe9) && (param_1->overflowed == 0)) {
+  ScriptableCommon_SetupPartWorldState(limits,toPartData,toPartCount,&local_78.partWorldState);
+  local_78.replicatedInstances = toInstances;
+  local_78.replicatedInstanceCount = toInstanceCount;
+  iVar3 = MSG_ReadByte(msg);
+  if ((iVar3 != 0xe9) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x234,ASSERT_TYPE_ASSERT,
@@ -1306,43 +1311,43 @@ ScriptableMsg_ReadArchivedState
                        "( readFirstByte ) = %i");
   }
   ScriptableMsg_ParseInstanceChanges<ScriptableMsgInstanceFunctor,ScriptableMsgInstanceFunctor>
-            (param_1,param_2,&local_78,local_88,local_88);
+            (msg,limits,&local_78,local_88,local_88);
   pSVar2 = local_78.replicatedInstances;
   uVar1 = local_78.replicatedInstanceCount;
-  uVar4 = GetMinBitCountForNum(param_2->instanceLimit - 1);
+  uVar4 = GetMinBitCountForNum(limits->instanceLimit - 1);
   local_84 = 0xffffffff;
-  uVar8 = 1;
+  uVar7 = 1;
   if (1 < (int)uVar4) {
-    uVar8 = uVar4;
+    uVar7 = uVar4;
   }
-  if (param_1->overflowed == 0) {
-    while (uVar4 = local_84, iVar3 = MSG_ReadBit(param_1), iVar3 != 0) {
-      iVar3 = MSG_ReadByte(param_1);
-      if ((iVar3 != 0x11) && (param_1->overflowed == 0)) {
+  if (msg->overflowed == 0) {
+    while (uVar4 = local_84, iVar3 = MSG_ReadBit(msg), iVar3 != 0) {
+      iVar3 = MSG_ReadByte(msg);
+      if ((iVar3 != 0x11) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                            ,0xf6,ASSERT_TYPE_ASSERT,"(sentinel == 17 || MSG_IsOverflowed( msg ))",
                            "%s");
       }
-      if ((uVar4 != 0xffffffff) && ((uint)(1 << ((byte)uVar8 & 0x1f)) <= uVar4)) {
+      if ((uVar4 != 0xffffffff) && ((uint)(1 << ((byte)uVar7 & 0x1f)) <= uVar4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                            ,0x56,ASSERT_TYPE_ASSERT,
                            "( ( ( inOutLastIndex == -1 ) || ( static_cast<uint>( inOutLastIndex ) < (1u<< instanceBitCount) ) ) )"
                            ,"( inOutLastIndex ) = %i");
       }
-      uVar4 = ScriptableMsg_ReadDeltaIndex(param_1,uVar8,uVar8 >> 1,(int *)&local_84);
-      if ((param_1->overflowed != 0) || (uVar1 <= uVar4)) {
-        pcVar7 = 
+      uVar4 = ScriptableMsg_ReadDeltaIndex(msg,uVar7,uVar7 >> 1,(int *)&local_84);
+      if ((msg->overflowed != 0) || (uVar1 <= uVar4)) {
+        fmt = 
         "ScriptableMsg_ParseInstanceRemoved: Received Remove for an out-of-range scriptable at index %u\n"
         ;
 LAB_1414ec240:
-        Com_PrintError(0x1d,pcVar7);
-        ScriptableMsg_ReadError(param_1);
+        Com_PrintError(0x1d,fmt);
+        ScriptableMsg_ReadError(msg);
         break;
       }
       if (pSVar2[uVar4].instanceIndex == 0xffffffff) {
-        pcVar7 = 
+        fmt = 
         "ScriptableMsg_ParseInstanceRemoved: Received Remove for an non-existant scriptable at index %u\n"
         ;
         goto LAB_1414ec240;
@@ -1350,32 +1355,31 @@ LAB_1414ec240:
       ScriptableCommon_ClearReplicatedInstance(pSVar2 + uVar4);
     }
   }
-  ScriptableMsg_ParseInstanceAdded<ScriptableMsgInstanceFunctor>(param_1,param_2,&local_78,local_88)
-  ;
-  lVar6 = MSG_ReadBits(param_1,0x13);
+  ScriptableMsg_ParseInstanceAdded<ScriptableMsgInstanceFunctor>(msg,limits,&local_78,local_88);
+  lVar6 = MSG_ReadBits(msg,0x13);
   if ((uint)lVar6 != 0) {
-    uVar1 = param_2->partWorldLimits[0];
+    uVar1 = limits->partWorldLimits[0];
     uVar4 = GetMinBitCountForNum(uVar1 - 1);
     local_84 = 0xffffffff;
-    uVar8 = 1;
+    uVar7 = 1;
     if (1 < (int)uVar4) {
-      uVar8 = uVar4;
+      uVar7 = uVar4;
     }
     uVar4 = 0;
     do {
-      if ((local_84 != 0xffffffff) && ((uint)(1 << ((byte)uVar8 & 0x1f)) <= local_84)) {
+      if ((local_84 != 0xffffffff) && ((uint)(1 << ((byte)uVar7 & 0x1f)) <= local_84)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.h"
                            ,0x68,ASSERT_TYPE_ASSERT,
                            "( ( ( inOutLastIndex == -1 ) || ( static_cast<uint>( inOutLastIndex ) < ( 1u << fullBits ) ) ) )"
                            ,"( inOutLastIndex ) = %i");
       }
-      uVar5 = ScriptableMsg_ReadDeltaIndex(param_1,uVar8,uVar8 >> 1,(int *)&local_84);
-      iVar3 = MSG_ReadByte(param_1);
-      if ((param_1->overflowed != 0) || (uVar1 <= uVar5)) {
+      uVar5 = ScriptableMsg_ReadDeltaIndex(msg,uVar7,uVar7 >> 1,(int *)&local_84);
+      iVar3 = MSG_ReadByte(msg);
+      if ((msg->overflowed != 0) || (uVar1 <= uVar5)) {
         Com_PrintError(0x1d,"ScriptableMsg_ParseFixedPartChanges: Invalid partFixedIndex %u >= %u\n"
                       );
-        ScriptableMsg_ReadError(param_1);
+        ScriptableMsg_ReadError(msg);
         break;
       }
       if (local_80->partWorldLimits[0] <= uVar5) {
@@ -1391,8 +1395,8 @@ LAB_1414ec240:
       local_78.partWorldState.groups[0].partData[uVar5].field0_0x0 = SUB41(iVar3,0);
     } while (uVar4 < (uint)lVar6);
   }
-  iVar3 = MSG_ReadByte(param_1);
-  if ((iVar3 != 0xea) && (param_1->overflowed == 0)) {
+  iVar3 = MSG_ReadByte(msg);
+  if ((iVar3 != 0xea) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x23e,ASSERT_TYPE_ASSERT,
@@ -1409,45 +1413,47 @@ LAB_1414ec240:
 
 void __cdecl
 ScriptableMsg_ReadArchivedStateNoDelta
-          (msg_t *param_1,ScriptableReplicatedInstance *param_2,uint param_3,
-          ScriptablePartData *param_4,uint param_5,char *param_6,uint param_7)
+          (msg_t *msg,ScriptableReplicatedInstance *toInstances,uint toInstanceCount,
+          ScriptablePartData *toPartData,uint toPartCount,char *scratchBuffer,uint scratchBufferSize
+          )
 
 {
   int iVar1;
   
   Sys_ProfBeginNamedEvent(0xff008008,"ScriptableMsg_ReadArchivedStateNoDelta");
-  iVar1 = MSG_ReadByte(param_1);
-  if ((iVar1 != 0xdf) && (param_1->overflowed == 0)) {
+  iVar1 = MSG_ReadByte(msg);
+  if ((iVar1 != 0xdf) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x249,ASSERT_TYPE_ASSERT,
                        "( ( readFirstByte == 223 || MSG_IsOverflowed( msg ) ) )",
                        "( readFirstByte ) = %i");
   }
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0xf5,
                        ASSERT_TYPE_ASSERT,"(msg != nullptr)","%s");
   }
-  param_1->bit = param_1->readcount << 3;
-  iVar1 = MSG_ReadData_Decompress(param_1,param_2,param_3 << 5,param_6,param_7);
-  if ((longlong)iVar1 != (ulonglong)param_3 << 5) {
+  msg->bit = msg->readcount << 3;
+  iVar1 = MSG_ReadData_Decompress
+                    (msg,toInstances,toInstanceCount << 5,scratchBuffer,scratchBufferSize);
+  if ((longlong)iVar1 != (ulonglong)toInstanceCount << 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x24e,ASSERT_TYPE_ASSERT,
                        "( instReadSize ) == ( toInstanceCount * sizeof( *toInstances ) )",
                        "%s == %s\n\t%i, %i");
   }
-  iVar1 = MSG_ReadData_Decompress(param_1,param_4,param_5,param_6,param_7);
-  if ((longlong)iVar1 != (ulonglong)param_5) {
+  iVar1 = MSG_ReadData_Decompress(msg,toPartData,toPartCount,scratchBuffer,scratchBufferSize);
+  if ((longlong)iVar1 != (ulonglong)toPartCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x251,ASSERT_TYPE_ASSERT,
                        "( partReadSize ) == ( toPartCount * sizeof( *toPartData ) )",
                        "%s == %s\n\t%i, %i");
   }
-  iVar1 = MSG_ReadByte(param_1);
-  if ((iVar1 != 0xe0) && (param_1->overflowed == 0)) {
+  iVar1 = MSG_ReadByte(msg);
+  if ((iVar1 != 0xe0) && (msg->overflowed == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_msg_read.cpp",
                        0x255,ASSERT_TYPE_ASSERT,

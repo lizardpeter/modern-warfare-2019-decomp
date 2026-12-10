@@ -2,7 +2,8 @@
 
 // 14352BA30  silk_autocorrelation_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/autocorrelation_flp.c:42)
 
-void __cdecl silk_autocorrelation_FLP(float *param_1,float *param_2,int param_3,int param_4)
+void __cdecl
+silk_autocorrelation_FLP(float *results,float *inputData,int inputDataSize,int correlationCount)
 
 {
   double dVar1;
@@ -11,17 +12,17 @@ void __cdecl silk_autocorrelation_FLP(float *param_1,float *param_2,int param_3,
   ulonglong uVar4;
   
   uVar3 = 0;
-  iVar2 = param_3;
-  if (param_4 <= param_3) {
-    iVar2 = param_4;
+  iVar2 = inputDataSize;
+  if (correlationCount <= inputDataSize) {
+    iVar2 = correlationCount;
   }
   uVar4 = uVar3;
   if (0 < iVar2) {
     do {
-      dVar1 = silk_inner_product_FLP(param_2,param_2 + (int)uVar4,param_3);
-      param_1[uVar3] = (float)dVar1;
+      dVar1 = silk_inner_product_FLP(inputData,inputData + (int)uVar4,inputDataSize);
+      results[uVar3] = (float)dVar1;
       uVar3 = uVar3 + 1;
-      param_3 = param_3 + -1;
+      inputDataSize = inputDataSize + -1;
       uVar4 = (ulonglong)((int)uVar4 + 1);
     } while ((longlong)uVar3 < (longlong)iVar2);
   }

@@ -63,10 +63,10 @@ xbox::services::multiplayer::multiplayer_role_info::target_count(multiplayer_rol
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_role_info::set_max_members_count
-          (multiplayer_role_info *this,uint param_1)
+          (multiplayer_role_info *this,uint maxCount)
 
 {
-  this->m_maxMembersCount = param_1;
+  this->m_maxMembersCount = maxCount;
   return;
 }
 
@@ -75,10 +75,10 @@ xbox::services::multiplayer::multiplayer_role_info::set_max_members_count
 
 void __thiscall
 xbox::services::multiplayer::multiplayer_role_info::set_target_count
-          (multiplayer_role_info *this,uint param_1)
+          (multiplayer_role_info *this,uint targetCount)
 
 {
-  this->m_targetCount = param_1;
+  this->m_targetCount = targetCount;
   return;
 }
 
@@ -400,8 +400,8 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_role_info> * __thiscal
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_role_info>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_role_info>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_role_info> *this,
-          multiplayer_role_info *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          multiplayer_role_info *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -412,62 +412,62 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_role_info>
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
   *(undefined8 *)&(this->m_payload).m_memberXuids = 0;
   *(undefined8 *)&(this->m_payload).m_memberXuids.field_0x8 = 0;
   *(undefined8 *)&(this->m_payload).m_memberXuids.field_0x10 = 0;
-  *(undefined8 *)&(this->m_payload).m_memberXuids = *(undefined8 *)&param_1->m_memberXuids;
+  *(undefined8 *)&(this->m_payload).m_memberXuids = *(undefined8 *)&payload->m_memberXuids;
   *(undefined8 *)&(this->m_payload).m_memberXuids.field_0x8 =
-       *(undefined8 *)&(param_1->m_memberXuids).field_0x8;
+       *(undefined8 *)&(payload->m_memberXuids).field_0x8;
   *(undefined8 *)&(this->m_payload).m_memberXuids.field_0x10 =
-       *(undefined8 *)&(param_1->m_memberXuids).field_0x10;
-  *(undefined8 *)&param_1->m_memberXuids = 0;
-  *(undefined8 *)&(param_1->m_memberXuids).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_memberXuids).field_0x10 = 0;
-  (this->m_payload).m_maxMembersCount = param_1->m_maxMembersCount;
-  (this->m_payload).m_membersCount = param_1->m_membersCount;
-  (this->m_payload).m_targetCount = param_1->m_targetCount;
+       *(undefined8 *)&(payload->m_memberXuids).field_0x10;
+  *(undefined8 *)&payload->m_memberXuids = 0;
+  *(undefined8 *)&(payload->m_memberXuids).field_0x8 = 0;
+  *(undefined8 *)&(payload->m_memberXuids).field_0x10 = 0;
+  (this->m_payload).m_maxMembersCount = payload->m_maxMembersCount;
+  (this->m_payload).m_membersCount = payload->m_membersCount;
+  (this->m_payload).m_targetCount = payload->m_targetCount;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   std::
   vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>
-  ::_Tidy(&param_1->m_memberXuids);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  ::_Tidy(&payload->m_memberXuids);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

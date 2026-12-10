@@ -14,7 +14,7 @@ bdHTTP * __thiscall bdHTTP::bdHTTP(bdHTTP *this)
 
 // 1435690B0  setUploadData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttp.cpp:20)
 
-bool __thiscall bdHTTP::setUploadData(bdHTTP *this,uchar *param_1,uint param_2)
+bool __thiscall bdHTTP::setUploadData(bdHTTP *this,uchar *buffer,uint size)
 
 {
   undefined1 uVar1;
@@ -28,7 +28,7 @@ bool __thiscall bdHTTP::setUploadData(bdHTTP *this,uchar *param_1,uint param_2)
 
 // 1435690A0  setUploadData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttp.cpp:26)
 
-bool __thiscall bdHTTP::setUploadData(bdHTTP *this,char *param_1,uint param_2)
+bool __thiscall bdHTTP::setUploadData(bdHTTP *this,char *buffer,uint size)
 
 {
   undefined1 uVar1;
@@ -42,7 +42,7 @@ bool __thiscall bdHTTP::setUploadData(bdHTTP *this,char *param_1,uint param_2)
 
 // 143569010  setDownloadBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttp.cpp:32)
 
-bool __thiscall bdHTTP::setDownloadBuffer(bdHTTP *this,uchar *param_1,uint param_2)
+bool __thiscall bdHTTP::setDownloadBuffer(bdHTTP *this,uchar *buffer,uint size)
 
 {
   undefined1 uVar1;
@@ -56,7 +56,7 @@ bool __thiscall bdHTTP::setDownloadBuffer(bdHTTP *this,uchar *param_1,uint param
 
 // 143569000  setDownloadBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttp.cpp:38)
 
-bool __thiscall bdHTTP::setDownloadBuffer(bdHTTP *this,char *param_1,uint param_2)
+bool __thiscall bdHTTP::setDownloadBuffer(bdHTTP *this,char *buffer,uint size)
 
 {
   undefined1 uVar1;
@@ -70,13 +70,13 @@ bool __thiscall bdHTTP::setDownloadBuffer(bdHTTP *this,char *param_1,uint param_
 
 // 143568F50  isState  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttp.cpp:43)
 
-bool __thiscall bdHTTP::isState(bdHTTP *this,bdRequestState param_1)
+bool __thiscall bdHTTP::isState(bdHTTP *this,bdRequestState state)
 
 {
   bool bVar1;
   
   bVar1 = false;
-  switch(param_1) {
+  switch(state) {
   case BD_IDLE:
     return this->m_status == BD_EMPTY;
   case BD_CREATING:
@@ -99,7 +99,7 @@ bool __thiscall bdHTTP::isState(bdHTTP *this,bdRequestState param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdHTTP::setHeader(bdHTTP *this,char *param_1,ulong64 param_2)
+bool __thiscall bdHTTP::setHeader(bdHTTP *this,char *key,ulong64 value)
 
 {
   undefined1 uVar1;
@@ -109,7 +109,7 @@ bool __thiscall bdHTTP::setHeader(bdHTTP *this,char *param_1,ulong64 param_2)
   
   local_10 = __security_cookie ^ (ulonglong)auStack_48;
   bdSnprintf(local_28,0x18,"%I64u");
-  uVar1 = (**(code **)(this->_padding_ + 0x18))(this,param_1,local_28);
+  uVar1 = (**(code **)(this->_padding_ + 0x18))(this,key,local_28);
   return (bool)uVar1;
 }
 

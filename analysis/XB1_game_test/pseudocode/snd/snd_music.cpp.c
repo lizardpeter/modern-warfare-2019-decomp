@@ -15,32 +15,32 @@
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 uint __cdecl
-SND_MusicAssetStart(SndMusicAsset *param_1,SndMusicAssetInstance *param_2,int param_3,float param_4,
-                   SndAliasGroupTracking *param_5)
+SND_MusicAssetStart(SndMusicAsset *asset,SndMusicAssetInstance *instance,int offset,
+                   float startOffsetFraction,SndAliasGroupTracking *tracking)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  SndAliasList *pSVar4;
-  SndVoice *pSVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
-  float fVar8;
+  uint id;
+  SndAliasList *aliasList;
+  SndVoice *voice;
+  int delayBeats;
+  LocalClientNum_t clientNum;
+  float syncPeriodFrames;
   undefined1 auStackY_138 [32];
   SndAlias *local_f0;
   SndPlayParams local_e8;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  pSVar4 = SND_FindAliasFromId(param_1->aliasId);
+  aliasList = SND_FindAliasFromId(asset->aliasId);
   pdVar1 = DCONST_DVARBOOL_snd_enable_capture_mode;
-  LVar7 = LOCAL_CLIENT_0;
-  uVar3 = 0;
+  clientNum = LOCAL_CLIENT_0;
+  id = 0;
   if (DCONST_DVARBOOL_snd_enable_capture_mode != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_enable_capture_mode);
     if ((pdVar1->current).enabled == false) {
-      if (pSVar4 == (SndAliasList *)0x0) {
+      if (aliasList == (SndAliasList *)0x0) {
         Com_PrintError(9,"MUSIC: missing alias %s %x\n");
       }
       else {
@@ -72,45 +72,46 @@ SND_MusicAssetStart(SndMusicAsset *param_1,SndMusicAssetInstance *param_2,int pa
         local_e8.reflectionClass = 0;
         local_e8.isADS = false;
         local_e8.preDelayed = false;
-        local_e8.aliasList = pSVar4;
+        local_e8.aliasList = aliasList;
         local_e8.sndEnt = CG_GenerateSndEntHandle(LOCAL_CLIENT_0,0x800);
-        local_e8.startOffsetFraction = param_4;
-        SND_PickSoundAliasFromList(pSVar4,&local_e8,&local_f0,(SndAlias **)0x0,(float *)0x0);
-        uVar3 = SND_PlaySoundAliasCore(local_f0,1.0,&local_e8,param_5);
-        pSVar5 = SND_GetPlaybackVoice(uVar3);
-        if ((uVar3 == 0) || (pSVar5 == (SndVoice *)0x0)) {
+        local_e8.startOffsetFraction = startOffsetFraction;
+        SND_PickSoundAliasFromList(aliasList,&local_e8,&local_f0,(SndAlias **)0x0,(float *)0x0);
+        id = SND_PlaySoundAliasCore(local_f0,1.0,&local_e8,tracking);
+        voice = SND_GetPlaybackVoice(id);
+        if ((id == 0) || (voice == (SndVoice *)0x0)) {
           Com_PrintError(9,"MUSIC: failed to play music: %s\n");
         }
         else {
-          iVar6 = param_1->startDelayBeats;
-          fVar8 = 2.88e+06 / (float)param_1->bpm;
-          if (-1 < param_3) {
-            iVar6 = iVar6 + (int)((float)param_3 / fVar8);
+          delayBeats = asset->startDelayBeats;
+          syncPeriodFrames = 2.88e+06 / (float)asset->bpm;
+          if (-1 < offset) {
+            delayBeats = delayBeats + (int)((float)offset / syncPeriodFrames);
           }
           SND_VoiceSetStartSync
-                    (pSVar5,true,fVar8,param_1->meter,param_1->startOffsetFrames,iVar6,
-                     param_1->startFadeBeats);
-          param_2->startFrame = g_snd.frame;
-          param_2->loopNumber = 0;
-          g_snd.musicCurrentPlaybackAsset = param_1;
+                    (voice,true,syncPeriodFrames,asset->meter,asset->startOffsetFrames,delayBeats,
+                     asset->startFadeBeats);
+          instance->startFrame = g_snd.frame;
+          instance->loopNumber = 0;
+          g_snd.musicCurrentPlaybackAsset = asset;
           if ((g_snd.musicRequestedState != (SndMusicState *)0x0) &&
              ((g_snd.musicRequestedState)->id == 0x55ae8998)) {
             do {
-              bVar2 = CL_Mgr_IsClientActive(LVar7);
-              if ((bVar2) && (bVar2 = LUI_BeginEvent(LVar7,"play_battle_track",LUI_luaVM), bVar2)) {
-                LUI_SetTableString("trackString",param_1->alias,LUI_luaVM);
+              bVar2 = CL_Mgr_IsClientActive(clientNum);
+              if ((bVar2) &&
+                 (bVar2 = LUI_BeginEvent(clientNum,"play_battle_track",LUI_luaVM), bVar2)) {
+                LUI_SetTableString("trackString",asset->alias,LUI_luaVM);
                 LUI_EndEvent(LUI_luaVM);
               }
-              LVar7 = LVar7 + LOCAL_CLIENT_1;
-            } while ((int)LVar7 < 2);
+              clientNum = clientNum + LOCAL_CLIENT_1;
+            } while ((int)clientNum < 2);
           }
         }
       }
     }
     else {
-      uVar3 = 0;
+      id = 0;
     }
-    return uVar3;
+    return id;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -134,27 +135,27 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14275F220  SND_MusicAssetStop  (snd/snd_music.cpp:106)
 
-void __cdecl SND_MusicAssetStop(SndMusicAssetInstance *param_1,bool param_2)
+void __cdecl SND_MusicAssetStop(SndMusicAssetInstance *instance,bool forceQuickFade)
 
 {
   int iVar1;
-  SndVoice *pSVar2;
-  int iVar3;
+  SndVoice *voice;
+  int fadeBeats;
   
-  if (param_1 != (SndMusicAssetInstance *)0x0) {
-    pSVar2 = SND_GetPlaybackVoice(param_1->id);
-    if (pSVar2 != (SndVoice *)0x0) {
-      iVar1 = param_1->asset->stopFadeBeats;
-      iVar3 = 1;
+  if (instance != (SndMusicAssetInstance *)0x0) {
+    voice = SND_GetPlaybackVoice(instance->id);
+    if (voice != (SndVoice *)0x0) {
+      iVar1 = instance->asset->stopFadeBeats;
+      fadeBeats = 1;
       if (0 < iVar1) {
-        iVar3 = iVar1;
+        fadeBeats = iVar1;
       }
-      if (param_2) {
-        iVar3 = 1;
+      if (forceQuickFade) {
+        fadeBeats = 1;
       }
-      SND_VoiceSetStopSync(pSVar2,true,param_1->asset->stopDelayBeats,iVar3);
+      SND_VoiceSetStopSync(voice,true,instance->asset->stopDelayBeats,fadeBeats);
     }
-    param_1->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
+    instance->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
   }
   return;
 }
@@ -167,24 +168,24 @@ void __cdecl SND_MusicAssetStop(SndMusicAssetInstance *param_1,bool param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_ReleaseMusicAssetInstance(SndMusicAssetInstance *param_1)
+void __cdecl SND_ReleaseMusicAssetInstance(SndMusicAssetInstance *instance)
 
 {
-  if (param_1 == (SndMusicAssetInstance *)0x0) {
+  if (instance == (SndMusicAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_music.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  if (param_1->asset == g_snd.musicCurrentPlaybackAsset) {
+  if (instance->asset == g_snd.musicCurrentPlaybackAsset) {
     g_snd.musicCurrentPlaybackAsset = (SndMusicAsset *)0x0;
   }
-  SndMusicAssetInstance::SetMusicState(param_1,(SndMusicState *)0x0);
-  param_1->asset = (SndMusicAsset *)0x0;
-  param_1->id = 0;
-  param_1->playbackState = SND_MUSIC_PLAYBACK_STOPPED;
-  param_1->startFrame = 0;
-  param_1->loopNumber = 0;
-  param_1->queuedNextLoop = 0;
+  SndMusicAssetInstance::SetMusicState(instance,(SndMusicState *)0x0);
+  instance->asset = (SndMusicAsset *)0x0;
+  instance->id = 0;
+  instance->playbackState = SND_MUSIC_PLAYBACK_STOPPED;
+  instance->startFrame = 0;
+  instance->loopNumber = 0;
+  instance->queuedNextLoop = 0;
   return;
 }
 
@@ -267,17 +268,17 @@ void __cdecl SND_MusicInit(void)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 SndMusicAssetInstance * __cdecl
-SND_GetNewMusicAssetInstance(SndMusicState *param_1,SndMusicAsset *param_2)
+SND_GetNewMusicAssetInstance(SndMusicState *state,SndMusicAsset *asset)
 
 {
   SndMusicAssetInstance *pSVar1;
   
-  if (param_2 == (SndMusicAsset *)0x0) {
+  if (asset == (SndMusicAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_music.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  if (param_1 == (SndMusicState *)0x0) {
+  if (state == (SndMusicState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_music.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
@@ -292,29 +293,29 @@ SND_GetNewMusicAssetInstance(SndMusicState *param_1,SndMusicAsset *param_2)
       return (SndMusicAssetInstance *)0x0;
     }
   }
-  pSVar1->asset = param_2;
-  if (param_1 == (SndMusicState *)0x0) {
+  pSVar1->asset = asset;
+  if (state == (SndMusicState *)0x0) {
     return pSVar1;
   }
-  param_1->refCount = param_1->refCount + 1;
-  pSVar1->state = param_1;
+  state->refCount = state->refCount + 1;
+  pSVar1->state = state;
   return pSVar1;
 }
 
 
 // 14275F2A0  SND_MusicGetPlaybackSamples  (snd/snd_music.cpp:223)
 
-uint __cdecl SND_MusicGetPlaybackSamples(SndMusicAssetInstance *param_1)
+uint __cdecl SND_MusicGetPlaybackSamples(SndMusicAssetInstance *instance)
 
 {
   SndVoice *pSVar1;
   
-  if (param_1 == (SndMusicAssetInstance *)0x0) {
+  if (instance == (SndMusicAssetInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_music.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(instance)","%s");
   }
-  pSVar1 = SND_GetPlaybackVoice(param_1->id);
+  pSVar1 = SND_GetPlaybackVoice(instance->id);
   if (pSVar1 != (SndVoice *)0x0) {
     if (0xffffffff < pSVar1->framesPlayed) {
                     /* WARNING: Subroutine does not return */
@@ -335,258 +336,258 @@ uint __cdecl SND_MusicGetPlaybackSamples(SndMusicAssetInstance *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_EndMusicState(SndMusicState *param_1,bool param_2)
+bool __cdecl SND_EndMusicState(SndMusicState *state,bool skipEndAsset)
 
 {
   SndMusicAsset *pSVar1;
   uint uVar2;
-  SndMusicAssetInstance *pSVar3;
-  SndVoice *pSVar4;
-  int iVar5;
-  longlong lVar6;
-  SndMusicAssetInstance *pSVar7;
-  SndMusicAssetInstance *pSVar8;
-  bool bVar9;
+  SndMusicAssetInstance *instance;
+  SndVoice *voice;
+  int iVar3;
+  longlong lVar4;
+  SndMusicAssetInstance *pSVar5;
+  SndMusicAssetInstance *instance_00;
+  bool bVar6;
   undefined1 auStackY_118 [32];
   SndAliasGroupTracking local_e8;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (SndMusicState *)0x0) {
+  if (state == (SndMusicState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_music.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  pSVar3 = (SndMusicAssetInstance *)0x0;
-  if (param_1 != (SndMusicState *)0x0) {
-    pSVar7 = g_snd.musicPlaybacks;
-    if (((param_1->intro).aliasId != 0) && (!param_2)) {
-      if (param_1 == (SndMusicState *)0xffffffffffffffbc) {
+  instance = (SndMusicAssetInstance *)0x0;
+  if (state != (SndMusicState *)0x0) {
+    pSVar5 = g_snd.musicPlaybacks;
+    if (((state->intro).aliasId != 0) && (!skipEndAsset)) {
+      if (state == (SndMusicState *)0xffffffffffffffbc) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_music.cpp",0xbd,
                            ASSERT_TYPE_ASSERT,"(asset)","%s");
       }
-      pSVar8 = g_snd.musicPlaybacks;
+      instance_00 = g_snd.musicPlaybacks;
       do {
-        pSVar1 = pSVar8->asset;
-        if ((((pSVar1 != (SndMusicAsset *)0x0) && (pSVar8->state != (SndMusicState *)0x0)) &&
-            (pSVar1 == &param_1->intro)) && (pSVar8->state == param_1)) {
+        pSVar1 = instance_00->asset;
+        if ((((pSVar1 != (SndMusicAsset *)0x0) && (instance_00->state != (SndMusicState *)0x0)) &&
+            (pSVar1 == &state->intro)) && (instance_00->state == state)) {
           if (((pSVar1 != (SndMusicAsset *)0x0) && (pSVar1->completeOnStop != false)) &&
-             (uVar2 = SND_MusicGetPlaybackSamples(pSVar8), uVar2 < pSVar8->asset->loopStartOffset))
-          {
+             (uVar2 = SND_MusicGetPlaybackSamples(instance_00),
+             uVar2 < instance_00->asset->loopStartOffset)) {
             return false;
           }
           break;
         }
-        pSVar8 = pSVar8 + 1;
-      } while ((longlong)pSVar8 < 0x155da9338);
+        instance_00 = instance_00 + 1;
+      } while ((longlong)instance_00 < 0x155da9338);
     }
     do {
-      pSVar1 = pSVar7->asset;
-      if ((pSVar1 != (SndMusicAsset *)0x0) && (pSVar7->id != 0)) {
+      pSVar1 = pSVar5->asset;
+      if ((pSVar1 != (SndMusicAsset *)0x0) && (pSVar5->id != 0)) {
         if (pSVar1->assetType == 0) {
           if (pSVar1->completeOnStop != false) {
-            bVar9 = !param_2;
+            bVar6 = !skipEndAsset;
             goto LAB_14275e748;
           }
         }
         else {
-          bVar9 = pSVar1->assetType == 2;
+          bVar6 = pSVar1->assetType == 2;
 LAB_14275e748:
-          if (bVar9) goto LAB_14275e756;
+          if (bVar6) goto LAB_14275e756;
         }
-        SND_MusicAssetStop(pSVar7,param_2);
+        SND_MusicAssetStop(pSVar5,skipEndAsset);
       }
 LAB_14275e756:
-      pSVar7 = pSVar7 + 1;
-    } while ((longlong)pSVar7 < 0x155da9338);
-    if ((((param_1->exit).aliasId != 0) && (!param_2)) &&
-       (pSVar3 = SND_GetNewMusicAssetInstance(param_1,&param_1->exit),
-       pSVar3 != (SndMusicAssetInstance *)0x0)) {
+      pSVar5 = pSVar5 + 1;
+    } while ((longlong)pSVar5 < 0x155da9338);
+    if ((((state->exit).aliasId != 0) && (!skipEndAsset)) &&
+       (instance = SND_GetNewMusicAssetInstance(state,&state->exit),
+       instance != (SndMusicAssetInstance *)0x0)) {
       SND_InitAliasGroupTracking(&local_e8);
-      uVar2 = SND_MusicAssetStart(&param_1->exit,pSVar3,-1,0.0,&local_e8);
-      pSVar3->id = uVar2;
+      uVar2 = SND_MusicAssetStart(&state->exit,instance,-1,0.0,&local_e8);
+      instance->id = uVar2;
       SND_FinalizeAliasGroupTracking(&local_e8);
-      if (pSVar3->id == 0) {
-        SND_ReleaseMusicAssetInstance(pSVar3);
+      if (instance->id == 0) {
+        SND_ReleaseMusicAssetInstance(instance);
       }
       else {
-        pSVar3->playbackState = SND_MUSIC_PLAYBACK_STARTED;
+        instance->playbackState = SND_MUSIC_PLAYBACK_STARTED;
       }
     }
-    pSVar7 = (SndMusicAssetInstance *)0x0;
-    param_1->status = SND_MUSIC_STATE_INACTIVE;
-    iVar5 = 0;
-    lVar6 = 0;
+    pSVar5 = (SndMusicAssetInstance *)0x0;
+    state->status = SND_MUSIC_STATE_INACTIVE;
+    iVar3 = 0;
+    lVar4 = 0;
     do {
-      pSVar1 = g_snd.musicPlaybacks[lVar6].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 1].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 1].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 1].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 1].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 1].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 1;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 1].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 1;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 2].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 2].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 2].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 2].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 2].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 2;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 2].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 2;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 3].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 3].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 3].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 3].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 3].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 3;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 3].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 3;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 4].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 4].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 4].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 4].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 4].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 4;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 4].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 4;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 5].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 5].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 5].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 5].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 5].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 5;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 5].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 5;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 6].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 6].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 6].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 6].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 6].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 6;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 6].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 6;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 7].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 7].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 7].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 7].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 7].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 7;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 7].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 7;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 8].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 8].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 8].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 8].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 8].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 8;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 8].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 8;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 9].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 9].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 9].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 9].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 9].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 9;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 9].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 9;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 10].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 10].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 10].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 10].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 10].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 10;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 10].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 10;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 0xb].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 0xb].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 0xb].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 0xb].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 0xb].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 0xb;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 0xb].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 0xb;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 0xc].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 0xc].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 0xc].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 0xc].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 0xc].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 0xc;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 0xc].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 0xc;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 0xd].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 0xd].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 0xd].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 0xd].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 0xd].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 0xd;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 0xd].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 0xd;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 0xe].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 0xe].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 0xe].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 0xe].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 0xe].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 0xe;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 0xe].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 0xe;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      pSVar1 = g_snd.musicPlaybacks[lVar6 + 0xf].asset;
+      pSVar1 = g_snd.musicPlaybacks[lVar4 + 0xf].asset;
       if (((pSVar1 != (SndMusicAsset *)0x0) &&
-          (g_snd.musicPlaybacks[lVar6 + 0xf].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
+          (g_snd.musicPlaybacks[lVar4 + 0xf].playbackState == SND_MUSIC_PLAYBACK_STARTED)) &&
          (pSVar1->assetType == 2)) {
-        if ((pSVar7 == (SndMusicAssetInstance *)0x0) ||
-           (g_snd.musicPlaybacks[lVar6 + 0xf].startFrame < pSVar7->startFrame)) {
-          pSVar7 = g_snd.musicPlaybacks + lVar6 + 0xf;
+        if ((pSVar5 == (SndMusicAssetInstance *)0x0) ||
+           (g_snd.musicPlaybacks[lVar4 + 0xf].startFrame < pSVar5->startFrame)) {
+          pSVar5 = g_snd.musicPlaybacks + lVar4 + 0xf;
         }
-        iVar5 = iVar5 + 1;
+        iVar3 = iVar3 + 1;
       }
-      lVar6 = lVar6 + 0x10;
-    } while (lVar6 < 0x10);
-    if (((pSVar7 != (SndMusicAssetInstance *)0x0) && (pSVar7 != pSVar3)) && (1 < iVar5)) {
-      pSVar4 = SND_GetPlaybackVoice(pSVar7->id);
-      if (pSVar4 != (SndVoice *)0x0) {
-        SND_VoiceSetStopSync(pSVar4,true,pSVar7->asset->stopDelayBeats,1);
+      lVar4 = lVar4 + 0x10;
+    } while (lVar4 < 0x10);
+    if (((pSVar5 != (SndMusicAssetInstance *)0x0) && (pSVar5 != instance)) && (1 < iVar3)) {
+      voice = SND_GetPlaybackVoice(pSVar5->id);
+      if (voice != (SndVoice *)0x0) {
+        SND_VoiceSetStopSync(voice,true,pSVar5->asset->stopDelayBeats,1);
       }
-      pSVar7->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
+      pSVar5->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
     }
   }
   return true;
@@ -626,40 +627,40 @@ LAB_14275e756:
 
 bool __cdecl
 SND_MusicStartNextLoop
-          (SndMusicState *param_1,int param_2,int param_3,SndAliasGroupTracking *param_4)
+          (SndMusicState *state,int currentLoopNum,int offset,SndAliasGroupTracking *tracking)
 
 {
   SndMusicAsset *pSVar1;
   double dVar2;
   uint uVar3;
   uint uVar4;
-  SndMusicAssetInstance *pSVar5;
+  SndMusicAssetInstance *instance;
+  uint *puVar5;
   uint *puVar6;
-  uint *puVar7;
+  ulonglong uVar7;
   ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
+  double dVar10;
   double dVar11;
   double dVar12;
-  double dVar13;
-  float fVar14;
+  float startOffsetFraction;
   
-  uVar4 = param_1->loopCount;
+  uVar4 = state->loopCount;
   if (uVar4 != 0) {
-    uVar9 = 0;
-    fVar14 = 0.0;
-    if ((param_1->isSequential == false) && (1 < uVar4)) {
+    uVar8 = 0;
+    startOffsetFraction = 0.0;
+    if ((state->isSequential == false) && (1 < uVar4)) {
       uVar3 = rand();
       uVar3 = uVar3 % uVar4;
-      if (param_2 != -1) {
-        uVar3 = (uVar3 + param_2) % uVar4;
+      if (currentLoopNum != -1) {
+        uVar3 = (uVar3 + currentLoopNum) % uVar4;
       }
     }
     else {
       uVar3 = 0;
-      uVar10 = uVar9;
-      if ((param_1->wallClockSync == false) || (param_2 != -1)) {
-        uVar10 = 0;
+      uVar9 = uVar8;
+      if ((state->wallClockSync == false) || (currentLoopNum != -1)) {
+        uVar9 = 0;
         if (uVar4 != 0) {
           do {
             if (0x7fffffff < uVar4) {
@@ -668,9 +669,9 @@ SND_MusicStartNextLoop
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            uVar10 = (ulonglong)(param_2 + 1 + uVar3) % (ulonglong)uVar4;
-          } while ((param_1->loops[(int)uVar10].inactive != false) &&
-                  (uVar3 = uVar3 + 1, uVar10 = uVar9, uVar3 < uVar4));
+            uVar9 = (ulonglong)(currentLoopNum + 1 + uVar3) % (ulonglong)uVar4;
+          } while ((state->loops[(int)uVar9].inactive != false) &&
+                  (uVar3 = uVar3 + 1, uVar9 = uVar8, uVar3 < uVar4));
         }
       }
       else {
@@ -697,75 +698,76 @@ SND_MusicStartNextLoop
                              "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                             );
         }
-        dVar12 = 0.0;
         dVar11 = 0.0;
+        dVar10 = 0.0;
         if (3 < uVar4) {
-          puVar6 = &param_1->loops->sampleRate;
-          puVar7 = &param_1->loops[2].sampleRate;
+          puVar5 = &state->loops->sampleRate;
+          puVar6 = &state->loops[2].sampleRate;
           uVar3 = (uVar4 - 4 >> 2) + 1;
-          uVar8 = (ulonglong)uVar3;
+          uVar7 = (ulonglong)uVar3;
           uVar3 = uVar3 * 4;
           do {
+            if (*(bool *)(puVar5 + -0xd) == false) {
+              dVar10 = dVar10 + (double)puVar5[-7] / (double)*puVar5;
+            }
+            if ((char)puVar5[0x12] == '\0') {
+              dVar10 = dVar10 + (double)puVar5[0x18] / (double)puVar5[0x1f];
+            }
             if (*(bool *)(puVar6 + -0xd) == false) {
-              dVar11 = dVar11 + (double)puVar6[-7] / (double)*puVar6;
+              dVar10 = dVar10 + (double)puVar6[-7] / (double)*puVar6;
             }
             if ((char)puVar6[0x12] == '\0') {
-              dVar11 = dVar11 + (double)puVar6[0x18] / (double)puVar6[0x1f];
+              dVar10 = dVar10 + (double)puVar6[0x18] / (double)puVar6[0x1f];
             }
-            if (*(bool *)(puVar7 + -0xd) == false) {
-              dVar11 = dVar11 + (double)puVar7[-7] / (double)*puVar7;
-            }
-            if ((char)puVar7[0x12] == '\0') {
-              dVar11 = dVar11 + (double)puVar7[0x18] / (double)puVar7[0x1f];
-            }
+            puVar5 = puVar5 + 0x7c;
             puVar6 = puVar6 + 0x7c;
-            puVar7 = puVar7 + 0x7c;
-            uVar8 = uVar8 - 1;
-          } while (uVar8 != 0);
+            uVar7 = uVar7 - 1;
+          } while (uVar7 != 0);
         }
         if (uVar3 < uVar4) {
-          puVar6 = &param_1->loops[uVar3].sampleRate;
-          uVar8 = (ulonglong)(uVar4 - uVar3);
+          puVar5 = &state->loops[uVar3].sampleRate;
+          uVar7 = (ulonglong)(uVar4 - uVar3);
           do {
-            if (*(bool *)(puVar6 + -0xd) == false) {
-              dVar11 = dVar11 + (double)puVar6[-7] / (double)*puVar6;
+            if (*(bool *)(puVar5 + -0xd) == false) {
+              dVar10 = dVar10 + (double)puVar5[-7] / (double)*puVar5;
             }
-            puVar6 = puVar6 + 0x1f;
-            uVar8 = uVar8 - 1;
-          } while (uVar8 != 0);
+            puVar5 = puVar5 + 0x1f;
+            uVar7 = uVar7 - 1;
+          } while (uVar7 != 0);
         }
         if (uVar4 != 0) {
-          pSVar1 = param_1->loops;
+          pSVar1 = state->loops;
           do {
-            if (pSVar1[uVar9].inactive == false) {
-              dVar2 = dVar12 * 1000.0;
-              dVar13 = (double)pSVar1[uVar9].sampleCount / (double)pSVar1[uVar9].sampleRate;
-              dVar12 = dVar12 + dVar13;
+            if (pSVar1[uVar8].inactive == false) {
+              dVar2 = dVar11 * 1000.0;
+              dVar12 = (double)pSVar1[uVar8].sampleCount / (double)pSVar1[uVar8].sampleRate;
+              dVar11 = dVar11 + dVar12;
               uVar3 = (uint)((ulonglong)(uint)cg_t::ms_cgArray[0]->time %
-                            ((longlong)(dVar11 * 1000.0) & 0xffffffffU));
-              if (uVar3 < (uint)(longlong)(dVar12 * 1000.0)) {
-                uVar4 = truncate_cast<int,unsigned_int>((uint)uVar9);
-                fVar14 = (float)((double)(uVar3 - (int)(longlong)dVar2) * (0.001 / dVar13));
-                uVar10 = (ulonglong)uVar4;
+                            ((longlong)(dVar10 * 1000.0) & 0xffffffffU));
+              if (uVar3 < (uint)(longlong)(dVar11 * 1000.0)) {
+                uVar4 = truncate_cast<int,unsigned_int>((uint)uVar8);
+                startOffsetFraction =
+                     (float)((double)(uVar3 - (int)(longlong)dVar2) * (0.001 / dVar12));
+                uVar9 = (ulonglong)uVar4;
                 break;
               }
             }
-            uVar3 = (uint)uVar9 + 1;
-            uVar9 = (ulonglong)uVar3;
+            uVar3 = (uint)uVar8 + 1;
+            uVar8 = (ulonglong)uVar3;
           } while (uVar3 < uVar4);
         }
       }
-      uVar3 = (uint)uVar10;
+      uVar3 = (uint)uVar9;
     }
-    pSVar5 = SND_GetNewMusicAssetInstance(param_1,param_1->loops + (int)uVar3);
-    if (pSVar5 != (SndMusicAssetInstance *)0x0) {
-      uVar4 = SND_MusicAssetStart(pSVar5->asset,pSVar5,param_3,fVar14,param_4);
-      pSVar5->id = uVar4;
+    instance = SND_GetNewMusicAssetInstance(state,state->loops + (int)uVar3);
+    if (instance != (SndMusicAssetInstance *)0x0) {
+      uVar4 = SND_MusicAssetStart(instance->asset,instance,offset,startOffsetFraction,tracking);
+      instance->id = uVar4;
       if (uVar4 != 0) {
-        pSVar5->playbackState = SND_MUSIC_PLAYBACK_STARTED;
+        instance->playbackState = SND_MUSIC_PLAYBACK_STARTED;
         return true;
       }
-      SND_ReleaseMusicAssetInstance(pSVar5);
+      SND_ReleaseMusicAssetInstance(instance);
     }
   }
   return false;
@@ -780,89 +782,89 @@ SND_MusicStartNextLoop
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-enStartMusicState __cdecl SND_StartMusicState(SndMusicState *param_1,SndMusicState *param_2)
+enStartMusicState __cdecl SND_StartMusicState(SndMusicState *newState,SndMusicState *oldState)
 
 {
   int iVar1;
   SndMusicAsset *pSVar2;
   bool bVar3;
   uint uVar4;
-  SndVoice *pSVar5;
-  SndMusicAssetInstance *pSVar6;
-  int *piVar7;
-  int iVar8;
-  int iVar9;
-  byte bVar10;
+  SndVoice *voice;
+  SndMusicAssetInstance *pSVar5;
+  int *piVar6;
+  int iVar7;
+  int fadeBeats;
+  byte bVar8;
   undefined1 auStackY_108 [32];
   SndAliasGroupTracking local_d8;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  if ((param_1 == (SndMusicState *)0x0) ||
-     (((param_1->intro).aliasId == 0 && (param_1->loopCount == 0)))) {
+  if ((newState == (SndMusicState *)0x0) ||
+     (((newState->intro).aliasId == 0 && (newState->loopCount == 0)))) {
     return FAILURE;
   }
-  pSVar6 = g_snd.musicPlaybacks;
+  pSVar5 = g_snd.musicPlaybacks;
   do {
-    pSVar2 = pSVar6->asset;
-    iVar8 = 0;
-    if ((((pSVar2 != (SndMusicAsset *)0x0) && (pSVar6->id != 0)) && (pSVar2->assetType == 2)) &&
-       (pSVar6->playbackState == SND_MUSIC_PLAYBACK_STARTED)) {
+    pSVar2 = pSVar5->asset;
+    iVar7 = 0;
+    if ((((pSVar2 != (SndMusicAsset *)0x0) && (pSVar5->id != 0)) && (pSVar2->assetType == 2)) &&
+       (pSVar5->playbackState == SND_MUSIC_PLAYBACK_STARTED)) {
       if (pSVar2 != (SndMusicAsset *)0x0) {
-        uVar4 = SND_MusicGetPlaybackSamples(pSVar6);
+        uVar4 = SND_MusicGetPlaybackSamples(pSVar5);
         if (uVar4 < pSVar2->loopStartOffset) {
           return TRYAGAIN;
         }
         if (0 < pSVar2->stopFadeBeats) {
-          pSVar5 = SND_GetPlaybackVoice(pSVar6->id);
-          if (pSVar5 != (SndVoice *)0x0) {
-            iVar1 = pSVar6->asset->stopFadeBeats;
-            iVar9 = 1;
+          voice = SND_GetPlaybackVoice(pSVar5->id);
+          if (voice != (SndVoice *)0x0) {
+            iVar1 = pSVar5->asset->stopFadeBeats;
+            fadeBeats = 1;
             if (0 < iVar1) {
-              iVar9 = iVar1;
+              fadeBeats = iVar1;
             }
-            SND_VoiceSetStopSync(pSVar5,true,pSVar6->asset->stopDelayBeats,iVar9);
+            SND_VoiceSetStopSync(voice,true,pSVar5->asset->stopDelayBeats,fadeBeats);
           }
-          pSVar6->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
+          pSVar5->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
         }
       }
       break;
     }
-    pSVar6 = pSVar6 + 1;
-  } while ((longlong)pSVar6 < 0x155da9338);
+    pSVar5 = pSVar5 + 1;
+  } while ((longlong)pSVar5 < 0x155da9338);
   SND_InitAliasGroupTracking(&local_d8);
-  bVar10 = 0;
-  if (((param_1->intro).aliasId != 0) &&
-     (pSVar6 = SND_GetNewMusicAssetInstance(param_1,&param_1->intro),
-     pSVar6 != (SndMusicAssetInstance *)0x0)) {
-    uVar4 = SND_MusicAssetStart(&param_1->intro,pSVar6,-1,0.0,&local_d8);
-    pSVar6->id = uVar4;
+  bVar8 = 0;
+  if (((newState->intro).aliasId != 0) &&
+     (pSVar5 = SND_GetNewMusicAssetInstance(newState,&newState->intro),
+     pSVar5 != (SndMusicAssetInstance *)0x0)) {
+    uVar4 = SND_MusicAssetStart(&newState->intro,pSVar5,-1,0.0,&local_d8);
+    pSVar5->id = uVar4;
     if (uVar4 != 0) {
-      pSVar6->playbackState = SND_MUSIC_PLAYBACK_STARTED;
-      bVar10 = 1;
-      uVar4 = pSVar6->asset->loopStartOffset;
+      pSVar5->playbackState = SND_MUSIC_PLAYBACK_STARTED;
+      bVar8 = 1;
+      uVar4 = pSVar5->asset->loopStartOffset;
       goto LAB_142760155;
     }
-    SND_ReleaseMusicAssetInstance(pSVar6);
+    SND_ReleaseMusicAssetInstance(pSVar5);
   }
   uVar4 = 0xffffffff;
 LAB_142760155:
-  bVar3 = SND_MusicStartNextLoop(param_1,-1,uVar4,&local_d8);
+  bVar3 = SND_MusicStartNextLoop(newState,-1,uVar4,&local_d8);
   if (0 < local_d8.numVoices) {
-    piVar7 = local_d8.voiceIndices;
+    piVar6 = local_d8.voiceIndices;
     uVar4 = g_sd.voices[local_d8.voiceIndices[0]]->secondaryGroupId;
     do {
-      iVar1 = *piVar7;
+      iVar1 = *piVar6;
       if (g_sd.voices[iVar1] != (sd_voice *)0x0) {
         g_sd.voices[iVar1]->secondaryGroupId = uVar4;
         g_sd.voices[iVar1]->secondaryGroupSize = local_d8.numVoices;
       }
-      iVar8 = iVar8 + 1;
-      piVar7 = piVar7 + 1;
-    } while (iVar8 < local_d8.numVoices);
+      iVar7 = iVar7 + 1;
+      piVar6 = piVar6 + 1;
+    } while (iVar7 < local_d8.numVoices);
   }
   SND_FinalizeAliasGroupTracking(&local_d8);
-  return (uint)(bVar3 | bVar10);
+  return (uint)(bVar3 | bVar8);
 }
 
 
@@ -891,27 +893,27 @@ void __cdecl SND_MusicUpdate(void)
   int iVar7;
   longlong lVar8;
   SndMusicState *pSVar9;
-  SndMusicAssetInstance *pSVar10;
+  SndMusicAssetInstance *instance;
+  SndMusicState *pSVar10;
   SndMusicState *pSVar11;
-  SndMusicState *pSVar12;
-  SndMusicAssetInstance *pSVar13;
-  int iVar14;
+  SndMusicAssetInstance *pSVar12;
+  int fadeBeats;
   undefined1 auStackY_118 [32];
   SndAliasGroupTracking local_c8;
   ulonglong local_18;
   
   pdVar2 = DCONST_DVARBOOL_snd_enable_capture_mode;
   local_18 = __security_cookie ^ (ulonglong)auStackY_118;
-  pSVar13 = (SndMusicAssetInstance *)0x0;
+  pSVar12 = (SndMusicAssetInstance *)0x0;
   if (DCONST_DVARBOOL_snd_enable_capture_mode == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_enable_capture_mode);
-  pSVar11 = g_snd.musicPreviousState;
+  pSVar10 = g_snd.musicPreviousState;
   pSVar9 = g_snd.musicCurrentState;
-  pSVar12 = g_snd.musicRequestedState;
+  pSVar11 = g_snd.musicRequestedState;
   if ((pdVar2->current).enabled != false) {
     if (g_snd.musicCurrentState == (SndMusicState *)0x0) {
       return;
@@ -931,67 +933,67 @@ void __cdecl SND_MusicUpdate(void)
       bVar3 = SND_EndMusicState(g_snd.musicCurrentState,bVar3);
       if (!bVar3) goto LAB_14275fc3b;
     }
-    pSVar11 = pSVar9;
-    pSVar9 = pSVar12;
-    if (pSVar12 == (SndMusicState *)0x0) {
+    pSVar10 = pSVar9;
+    pSVar9 = pSVar11;
+    if (pSVar11 == (SndMusicState *)0x0) {
       g_snd.musicCurrentStateId = 0;
     }
     else {
-      g_snd.musicCurrentStateId = pSVar12->id;
+      g_snd.musicCurrentStateId = pSVar11->id;
     }
   }
 LAB_14275fc3b:
   if ((pSVar9 != (SndMusicState *)0x0) && (pSVar9->status == SND_MUSIC_STATE_INACTIVE)) {
-    eVar4 = SND_StartMusicState(pSVar9,pSVar11);
+    eVar4 = SND_StartMusicState(pSVar9,pSVar10);
     if (eVar4 == FAILURE) {
       pSVar9->status = SND_MUSIC_STATE_INACTIVE;
       pSVar5 = (SndMusicState *)0x0;
-      if (pSVar12 != pSVar9) {
-        pSVar5 = pSVar12;
+      if (pSVar11 != pSVar9) {
+        pSVar5 = pSVar11;
       }
       pSVar9 = (SndMusicState *)0x0;
-      pSVar12 = pSVar5;
+      pSVar11 = pSVar5;
     }
     else {
       pSVar9->status = (uint)(eVar4 == SUCCESS);
     }
   }
-  pSVar10 = g_snd.musicPlaybacks;
-  g_snd.musicRequestedState = pSVar12;
+  instance = g_snd.musicPlaybacks;
+  g_snd.musicRequestedState = pSVar11;
   g_snd.musicCurrentState = pSVar9;
-  g_snd.musicPreviousState = pSVar11;
+  g_snd.musicPreviousState = pSVar10;
   do {
-    if (pSVar10->playbackState != SND_MUSIC_PLAYBACK_STOPPED) {
-      pSVar6 = SND_GetPlaybackVoice(pSVar10->id);
+    if (instance->playbackState != SND_MUSIC_PLAYBACK_STOPPED) {
+      pSVar6 = SND_GetPlaybackVoice(instance->id);
       if (pSVar6 == (SndVoice *)0x0) {
-        SND_ReleaseMusicAssetInstance(pSVar10);
+        SND_ReleaseMusicAssetInstance(instance);
       }
-      else if (((((pSVar10->asset != (SndMusicAsset *)0x0) &&
+      else if (((((instance->asset != (SndMusicAsset *)0x0) &&
                  (pSVar6->assetEntry != (SndAssetBankEntry *)0x0)) &&
-                (pSVar10->asset->assetType == 1)) &&
-               ((pSVar10->queuedNextLoop == 0 &&
+                (instance->asset->assetType == 1)) &&
+               ((instance->queuedNextLoop == 0 &&
                 (uVar1 = pSVar6->assetEntry->frameCount, uVar1 != 0)))) &&
               ((ulonglong)uVar1 - pSVar6->framesPlayed < 10000)) {
-        pSVar13 = pSVar10;
+        pSVar12 = instance;
       }
     }
-    pSVar10 = pSVar10 + 1;
-  } while ((longlong)pSVar10 < 0x155da9338);
-  if (pSVar13 != (SndMusicAssetInstance *)0x0) {
-    iVar7 = pSVar13->loopNumber + 1;
-    pSVar13->loopNumber = iVar7;
-    if ((1 < pSVar13->state->loopCount) && (iVar7 == pSVar13->asset->loopNumber)) {
-      pSVar6 = SND_GetPlaybackVoice(pSVar13->id);
+    instance = instance + 1;
+  } while ((longlong)instance < 0x155da9338);
+  if (pSVar12 != (SndMusicAssetInstance *)0x0) {
+    iVar7 = pSVar12->loopNumber + 1;
+    pSVar12->loopNumber = iVar7;
+    if ((1 < pSVar12->state->loopCount) && (iVar7 == pSVar12->asset->loopNumber)) {
+      pSVar6 = SND_GetPlaybackVoice(pSVar12->id);
       if (pSVar6 != (SndVoice *)0x0) {
-        iVar7 = pSVar13->asset->stopFadeBeats;
-        iVar14 = 1;
+        iVar7 = pSVar12->asset->stopFadeBeats;
+        fadeBeats = 1;
         if (0 < iVar7) {
-          iVar14 = iVar7;
+          fadeBeats = iVar7;
         }
-        SND_VoiceSetStopSync(pSVar6,true,pSVar13->asset->stopDelayBeats,iVar14);
+        SND_VoiceSetStopSync(pSVar6,true,pSVar12->asset->stopDelayBeats,fadeBeats);
       }
-      pSVar13->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
-      lVar8 = (longlong)pSVar13->asset - (longlong)pSVar13->state->loops;
+      pSVar12->playbackState = SND_MUSIC_PLAYBACK_STOPPING;
+      lVar8 = (longlong)pSVar12->asset - (longlong)pSVar12->state->loops;
       lVar8 = lVar8 + SUB168(SEXT816(-0x7bdef7bdef7bdef7) * SEXT816(lVar8),8);
       lVar8 = (lVar8 >> 6) - (lVar8 >> 0x3f);
       if (0xffffffff < lVar8 + 0x80000000U) {
@@ -1000,10 +1002,10 @@ LAB_14275fc3b:
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       SND_InitAliasGroupTracking(&local_c8);
-      SND_MusicStartNextLoop(pSVar13->state,(int)lVar8,-1,&local_c8);
+      SND_MusicStartNextLoop(pSVar12->state,(int)lVar8,-1,&local_c8);
       SND_FinalizeAliasGroupTracking(&local_c8);
     }
-    pSVar13->queuedNextLoop = 1;
+    pSVar12->queuedNextLoop = 1;
   }
   return;
 }
@@ -1024,7 +1026,7 @@ LAB_14275fc3b:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_SetMusicState(uint param_1)
+void __cdecl SNDL_SetMusicState(uint id)
 
 {
   dvar_t *pdVar1;
@@ -1039,7 +1041,7 @@ void __cdecl SNDL_SetMusicState(uint param_1)
   SndMusicState *pSVar10;
   SndMusicState *pSVar11;
   SndMusicState *pSVar12;
-  int iVar13;
+  int fadeBeats;
   undefined1 auStackY_148 [32];
   ScopedCriticalSection local_f0;
   SndAliasGroupTracking local_d8;
@@ -1048,7 +1050,7 @@ void __cdecl SNDL_SetMusicState(uint param_1)
   local_28 = __security_cookie ^ (ulonglong)auStackY_148;
   ScopedCriticalSection::ScopedCriticalSection
             (&local_f0,CRITSECT_SOUND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pSVar4 = SND_GetMusicState(param_1);
+  pSVar4 = SND_GetMusicState(id);
   if (pSVar4 == g_snd.musicRequestedState) goto LAB_14275de8d;
   pSVar12 = (SndMusicState *)0x0;
   if (pSVar4 != (SndMusicState *)0x0) {
@@ -1151,11 +1153,11 @@ LAB_14275dc98:
       pSVar6 = SND_GetPlaybackVoice(*(uint *)(pSVar12->name + 0x10));
       if (pSVar6 != (SndVoice *)0x0) {
         iVar7 = *(int *)(*(longlong *)pSVar12->name + 0x6c);
-        iVar13 = 1;
+        fadeBeats = 1;
         if (0 < iVar7) {
-          iVar13 = iVar7;
+          fadeBeats = iVar7;
         }
-        SND_VoiceSetStopSync(pSVar6,true,*(int *)(*(longlong *)pSVar12->name + 0x68),iVar13);
+        SND_VoiceSetStopSync(pSVar6,true,*(int *)(*(longlong *)pSVar12->name + 0x68),fadeBeats);
       }
       pSVar12->name[0x14] = '\0';
       pSVar12->name[0x15] = '\0';
@@ -1193,7 +1195,7 @@ LAB_14275de8d:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_SetMusicState(uint param_1,uint *param_2,uint param_3)
+void __cdecl SNDL_SetMusicState(uint stateId,uint *assetIdPlaylist,uint assetIdCount)
 
 {
   SndMusicAsset *pSVar1;
@@ -1204,7 +1206,7 @@ void __cdecl SNDL_SetMusicState(uint param_1,uint *param_2,uint param_3)
   
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_SOUND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pSVar3 = SND_GetMusicState(param_1);
+  pSVar3 = SND_GetMusicState(stateId);
   if (pSVar3 != g_snd.musicRequestedState) {
     if (pSVar3 != (SndMusicState *)0x0) {
       if ((g_snd.musicRequestedState != (SndMusicState *)0x0) &&
@@ -1212,7 +1214,7 @@ void __cdecl SNDL_SetMusicState(uint param_1,uint *param_2,uint param_3)
       goto LAB_14275e0c9;
       uVar2 = 0;
       pSVar3->status = SND_MUSIC_STATE_INACTIVE;
-      if ((param_2 == (uint *)0x0) || (param_3 == 0)) {
+      if ((assetIdPlaylist == (uint *)0x0) || (assetIdCount == 0)) {
         if (pSVar3->loopCount != 0) {
           do {
             pSVar3->loops[uVar2].inactive = false;
@@ -1227,14 +1229,14 @@ void __cdecl SNDL_SetMusicState(uint param_1,uint *param_2,uint param_3)
             pSVar1 = pSVar3->loops;
             pSVar1[uVar4].inactive = true;
             uVar2 = 0;
-            if (param_3 != 0) {
+            if (assetIdCount != 0) {
               do {
-                if (pSVar1[uVar4].aliasId == param_2[uVar2]) {
+                if (pSVar1[uVar4].aliasId == assetIdPlaylist[uVar2]) {
                   pSVar1[uVar4].inactive = false;
                   break;
                 }
                 uVar2 = uVar2 + 1;
-              } while (uVar2 < param_3);
+              } while (uVar2 < assetIdCount);
             }
             uVar2 = (int)uVar4 + 1;
             uVar4 = (ulonglong)uVar2;
@@ -1259,7 +1261,7 @@ LAB_14275e0c9:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_StopMusicState(uint param_1)
+void __cdecl SNDL_StopMusicState(uint id)
 
 {
   SndMusicState *pSVar1;
@@ -1267,7 +1269,7 @@ void __cdecl SNDL_StopMusicState(uint param_1)
   
   ScopedCriticalSection::ScopedCriticalSection
             (&local_20,CRITSECT_SOUND_UPDATE,SCOPED_CRITSECT_NORMAL);
-  pSVar1 = SND_GetMusicState(param_1);
+  pSVar1 = SND_GetMusicState(id);
   if ((pSVar1 != (SndMusicState *)0x0) && (pSVar1 == g_snd.musicRequestedState)) {
     g_snd.musicRequestedState = (SndMusicState *)0x0;
     SND_MusicUpdate();
@@ -1291,7 +1293,7 @@ void __cdecl SNDL_StopMusicState(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_StopMusicState(uint *param_1,uint param_2)
+void __cdecl SNDL_StopMusicState(uint *stateIdArray,uint arrayCount)
 
 {
   dvar_t *pdVar1;
@@ -1305,7 +1307,7 @@ void __cdecl SNDL_StopMusicState(uint *param_1,uint param_2)
   uint uVar9;
   SndMusicState *pSVar11;
   SndMusicState *pSVar12;
-  int iVar13;
+  int fadeBeats;
   undefined1 auStackY_148 [32];
   ScopedCriticalSection local_f0;
   SndAliasGroupTracking local_d8;
@@ -1317,9 +1319,9 @@ void __cdecl SNDL_StopMusicState(uint *param_1,uint param_2)
             (&local_f0,CRITSECT_SOUND_UPDATE,SCOPED_CRITSECT_NORMAL);
   pSVar12 = (SndMusicState *)0x0;
   pSVar10 = pSVar12;
-  if (param_2 != 0) {
+  if (arrayCount != 0) {
     do {
-      pSVar4 = SND_GetMusicState(*param_1);
+      pSVar4 = SND_GetMusicState(*stateIdArray);
       pdVar1 = DCONST_DVARBOOL_snd_enable_capture_mode;
       if ((pSVar4 != (SndMusicState *)0x0) && (pSVar4 == g_snd.musicRequestedState)) {
         g_snd.musicRequestedState = (SndMusicState *)0x0;
@@ -1404,12 +1406,12 @@ LAB_14275e2f7:
               pSVar6 = SND_GetPlaybackVoice(*(uint *)(pSVar12->name + 0x10));
               if (pSVar6 != (SndVoice *)0x0) {
                 iVar7 = *(int *)(*(longlong *)pSVar12->name + 0x6c);
-                iVar13 = 1;
+                fadeBeats = 1;
                 if (0 < iVar7) {
-                  iVar13 = iVar7;
+                  fadeBeats = iVar7;
                 }
-                SND_VoiceSetStopSync(pSVar6,true,*(int *)(*(longlong *)pSVar12->name + 0x68),iVar13)
-                ;
+                SND_VoiceSetStopSync
+                          (pSVar6,true,*(int *)(*(longlong *)pSVar12->name + 0x68),fadeBeats);
               }
               pSVar12->name[0x14] = '\0';
               pSVar12->name[0x15] = '\0';
@@ -1443,8 +1445,8 @@ LAB_14275e2f7:
       }
       uVar9 = (int)pSVar10 + 1;
       pSVar10 = (SndMusicState *)(ulonglong)uVar9;
-      param_1 = param_1 + 1;
-    } while (uVar9 < param_2);
+      stateIdArray = stateIdArray + 1;
+    } while (uVar9 < arrayCount);
   }
   ScopedCriticalSection::~ScopedCriticalSection(&local_f0);
   return;
@@ -1458,21 +1460,21 @@ LAB_14275e2f7:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SNDL_ResetMusicState(SndMusicState *param_1)
+void __cdecl SNDL_ResetMusicState(SndMusicState *state)
 
 {
-  SndMusicAssetInstance *pSVar1;
+  SndMusicAssetInstance *instance;
   
-  if (param_1 != (SndMusicState *)0x0) {
-    pSVar1 = g_snd.musicPlaybacks;
+  if (state != (SndMusicState *)0x0) {
+    instance = g_snd.musicPlaybacks;
     do {
-      if ((pSVar1->state != (SndMusicState *)0x0) && (pSVar1->state == param_1)) {
-        SND_ReleaseMusicAssetInstance(pSVar1);
+      if ((instance->state != (SndMusicState *)0x0) && (instance->state == state)) {
+        SND_ReleaseMusicAssetInstance(instance);
       }
-      pSVar1 = pSVar1 + 1;
-    } while ((longlong)pSVar1 < 0x155da9338);
-    param_1->status = SND_MUSIC_STATE_INACTIVE;
-    if (param_1 == g_snd.musicRequestedState) {
+      instance = instance + 1;
+    } while ((longlong)instance < 0x155da9338);
+    state->status = SND_MUSIC_STATE_INACTIVE;
+    if (state == g_snd.musicRequestedState) {
       g_snd.musicRequestedState = (SndMusicState *)0x0;
     }
   }
@@ -1502,14 +1504,14 @@ SndMusicState * __cdecl SND_GetCurrentMusicState(void)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 void __thiscall
-SndMusicAssetInstance::SetMusicState(SndMusicAssetInstance *this,SndMusicState *param_1)
+SndMusicAssetInstance::SetMusicState(SndMusicAssetInstance *this,SndMusicState *pState)
 
 {
   uint uVar1;
   SndMusicState *pSVar2;
   
   pSVar2 = this->state;
-  if (param_1 != pSVar2) {
+  if (pState != pSVar2) {
     if (pSVar2 != (SndMusicState *)0x0) {
       if (pSVar2->refCount == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1531,10 +1533,10 @@ SndMusicAssetInstance::SetMusicState(SndMusicAssetInstance *this,SndMusicState *
         pSVar2->status = SND_MUSIC_STATE_INACTIVE;
       }
     }
-    if (param_1 != (SndMusicState *)0x0) {
-      param_1->refCount = param_1->refCount + 1;
+    if (pState != (SndMusicState *)0x0) {
+      pState->refCount = pState->refCount + 1;
     }
-    this->state = param_1;
+    this->state = pState;
   }
   return;
 }

@@ -7,7 +7,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl hknpProcessFlyingColors(hkBool *param_1)
+int __cdecl hknpProcessFlyingColors(hkBool *flyingColors)
 
 {
   RefPtrNoDtor<hkKeycodeDataBase> RVar1;
@@ -17,18 +17,18 @@ int __cdecl hknpProcessFlyingColors(hkBool *param_1)
   ulong64 uVar5;
   uint uVar6;
   uint uVar7;
-  ErrorCodes EVar8;
-  char *pcVar9;
-  int iVar10;
+  ErrorCodes errorCode;
+  char *pcVar8;
+  int iVar9;
+  uint uVar10;
   uint uVar11;
-  uint uVar12;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  char *pcVar15;
-  int iVar16;
+  char *pcVar14;
+  int iVar15;
+  bool bVar16;
   bool bVar17;
   bool bVar18;
-  bool bVar19;
   longlong alStack_250 [38];
   undefined8 uStack_120;
   undefined1 auStack_118 [32];
@@ -40,20 +40,20 @@ int __cdecl hknpProcessFlyingColors(hkBool *param_1)
   
   RVar1 = hkKeycodeDataBase::singleton;
   local_38 = __security_cookie ^ (ulonglong)auStack_118;
-  pcVar9 = (char *)((longlong)hkKeycodeDataBase::singleton + 0x18);
-  local_d8 = param_1;
-  if (pcVar9 != (char *)0x0) {
+  pcVar8 = (char *)((longlong)hkKeycodeDataBase::singleton + 0x18);
+  local_d8 = flyingColors;
+  if (pcVar8 != (char *)0x0) {
     uStack_120 = 0x142e67c12;
-    iVar2 = hkString::strLen(pcVar9);
-    pcVar15 = pcVar9 + iVar2;
-    if (pcVar9 != pcVar15) {
-      if (((((int)pcVar15 - (int)pcVar9) - 0x24U < 0xdd) && (*pcVar9 == '0')) &&
+    iVar2 = hkString::strLen(pcVar8);
+    pcVar14 = pcVar8 + iVar2;
+    if (pcVar8 != pcVar14) {
+      if (((((int)pcVar14 - (int)pcVar8) - 0x24U < 0xdd) && (*pcVar8 == '0')) &&
          (*(char *)((longlong)RVar1 + 0x19) == 'x')) {
+        lVar12 = 2;
         lVar13 = 2;
-        lVar14 = 2;
-        uVar11 = 0;
+        uVar10 = 0;
         do {
-          iVar2 = (int)pcVar9[lVar14];
+          iVar2 = (int)pcVar8[lVar13];
           switch(iVar2) {
           case 0x30:
           case 0x31:
@@ -85,20 +85,20 @@ int __cdecl hknpProcessFlyingColors(hkBool *param_1)
           case 0x66:
             iVar2 = iVar2 + -0x57;
           }
-          lVar14 = lVar14 + 1;
-          uVar11 = uVar11 * 0x10 + iVar2;
-        } while (lVar14 < 10);
+          lVar13 = lVar13 + 1;
+          uVar10 = uVar10 * 0x10 + iVar2;
+        } while (lVar13 < 10);
         hStack_f8.m_begin = (char *)((longlong)RVar1 + 0x22);
         uVar7 = 0xffffffff;
         hStack_e8.m_begin = hStack_f8.m_begin;
-        hStack_f8.m_end = pcVar15;
-        hStack_e8.m_end = pcVar15;
-        if (-1 < (int)uVar11) {
+        hStack_f8.m_end = pcVar14;
+        hStack_e8.m_end = pcVar14;
+        if (-1 < (int)uVar10) {
           if (((*hStack_f8.m_begin != '-') || (*(char *)((longlong)RVar1 + 0x23) != '0')) ||
              (*(char *)((longlong)RVar1 + 0x24) != 'x')) goto switchD_142e67c80_caseD_3a;
           uVar7 = 0;
           do {
-            iVar2 = (int)hStack_f8.m_begin[lVar13 + 1];
+            iVar2 = (int)hStack_f8.m_begin[lVar12 + 1];
             switch(iVar2) {
             case 0x30:
             case 0x31:
@@ -130,9 +130,9 @@ int __cdecl hknpProcessFlyingColors(hkBool *param_1)
             case 0x66:
               iVar2 = iVar2 + -0x57;
             }
-            lVar13 = lVar13 + 1;
+            lVar12 = lVar12 + 1;
             uVar7 = uVar7 * 0x10 + iVar2;
-          } while (lVar13 < 10);
+          } while (lVar12 < 10);
           hStack_e8.m_begin = (char *)((longlong)RVar1 + 0x2d);
         }
         hStack_f8.m_begin = hStack_e8.m_begin;
@@ -145,14 +145,14 @@ int __cdecl hknpProcessFlyingColors(hkBool *param_1)
                            ((int)hStack_e8.m_begin[2] + hStack_e8.m_begin[1] * 10) * 10) * 10,
                   hStack_e8.m_begin[5] == '-')) && ((byte)(hStack_e8.m_begin[6] - 0x30U) < 10)) {
                 if ((((byte)(hStack_e8.m_begin[7] - 0x30U) < 10) &&
-                    (iVar16 = (int)hStack_e8.m_begin[7] + (hStack_e8.m_begin[6] * 5 + -0xf0) * 2,
+                    (iVar15 = (int)hStack_e8.m_begin[7] + (hStack_e8.m_begin[6] * 5 + -0xf0) * 2,
                     hStack_e8.m_begin[8] == '-')) && ((byte)(hStack_e8.m_begin[9] - 0x30U) < 10)) {
                   if ((((byte)(hStack_e8.m_begin[10] - 0x30U) < 10) &&
-                      (iVar10 = hStack_e8.m_begin[10] + -0x210 + hStack_e8.m_begin[9] * 10,
+                      (iVar9 = hStack_e8.m_begin[10] + -0x210 + hStack_e8.m_begin[9] * 10,
                       hStack_e8.m_begin[0xb] == '.')) &&
                      (hStack_f8.m_begin = hStack_e8.m_begin + 0xc,
                      hStack_e8.m_begin = hStack_f8.m_begin, 0x7cd < iVar2)) {
-                    switch(iVar16) {
+                    switch(iVar15) {
                     case 0x31:
                     case 0x33:
                     case 0x35:
@@ -160,54 +160,54 @@ int __cdecl hknpProcessFlyingColors(hkBool *param_1)
                     case 0x38:
                     case 0x3a:
                     case 0x3c:
-                      if (iVar10 != 0) {
-                        bVar19 = SBORROW4(iVar10,0x1f);
-                        bVar18 = iVar10 + -0x1f < 0;
-                        bVar17 = iVar10 == 0x1f;
+                      if (iVar9 != 0) {
+                        bVar18 = SBORROW4(iVar9,0x1f);
+                        bVar17 = iVar9 + -0x1f < 0;
+                        bVar16 = iVar9 == 0x1f;
 LAB_142e67eba:
-                        if (bVar17 || bVar19 != bVar18) {
+                        if (bVar16 || bVar18 != bVar17) {
                           uStack_120 = 0x142e67ec7;
-                          pcVar9 = hkKeycodeManager::getProductName(PHYSICS);
+                          pcVar8 = hkKeycodeManager::getProductName(PHYSICS);
                           hStack_f8.m_end = (char *)0x0;
-                          hStack_f8.m_begin = pcVar9;
-                          if (pcVar9 != (char *)0x0) {
+                          hStack_f8.m_begin = pcVar8;
+                          if (pcVar8 != (char *)0x0) {
                             uStack_120 = 0x142e67ee5;
-                            iVar3 = hkString::strLen(pcVar9);
-                            hStack_f8.m_end = pcVar9 + iVar3;
+                            iVar3 = hkString::strLen(pcVar8);
+                            hStack_f8.m_end = pcVar8 + iVar3;
                           }
                           uStack_120 = 0x142e67f0b;
-                          bVar17 = hkStringView::beginsWith(&hStack_e8,&hStack_f8);
-                          if (bVar17) {
+                          bVar16 = hkStringView::beginsWith(&hStack_e8,&hStack_f8);
+                          if (bVar16) {
                             if (hStack_e8.m_begin[(int)hStack_f8.m_end - (int)hStack_f8.m_begin] ==
                                 '.') {
                               hStack_e8.m_begin =
                                    hStack_e8.m_begin +
                                    (longlong)((int)hStack_f8.m_end - (int)hStack_f8.m_begin) + 1;
                               hStack_f8.m_end = hStack_e8.m_end;
-                              if ((int)uVar11 < 0) {
+                              if ((int)uVar10 < 0) {
                                 hStack_f8.m_begin = "Evaluation.";
                                 uStack_120 = 0x142e67f66;
                                 iVar3 = hkString::strLen("Evaluation.");
                                 hStack_f8.m_end = "Evaluation." + iVar3;
                                 uStack_120 = 0x142e67f8b;
-                                bVar17 = hkStringView::beginsWith(&hStack_e8,&hStack_f8);
-                                if (!bVar17) goto LAB_142e68147;
+                                bVar16 = hkStringView::beginsWith(&hStack_e8,&hStack_f8);
+                                if (!bVar16) goto LAB_142e68147;
                                 hStack_e8.m_begin =
                                      hStack_e8.m_begin +
                                      ((int)hStack_f8.m_end - (int)hStack_f8.m_begin);
                               }
-                              uVar12 = (uVar11 ^ 0x3e6d568f) & 0x7fffffff;
+                              uVar11 = (uVar10 ^ 0x3e6d568f) & 0x7fffffff;
                               hStack_f8.m_begin = hStack_e8.m_begin;
                               hStack_f8.m_end = hStack_e8.m_end;
-                              if ((int)uVar11 < 0) {
+                              if ((int)uVar10 < 0) {
                                 uStack_120 = 0x142e67fd2;
                                 uVar4 = hkVersionUtils::getSystemTime();
                                 uStack_120 = 0x142e67fda;
                                 uVar5 = hkVersionUtils::getHavokTime();
                                 if (uVar5 <= uVar4) {
-                                  if (uVar12 < (uint)(uVar4 >> 8)) {
-                                    EVar8 = EXPIRED_KEYCODE;
-                                    param_1 = local_d8;
+                                  if (uVar11 < (uint)(uVar4 >> 8)) {
+                                    errorCode = EXPIRED_KEYCODE;
+                                    flyingColors = local_d8;
                                     goto LAB_142e6816c;
                                   }
                                   goto LAB_142e68004;
@@ -216,7 +216,7 @@ LAB_142e67eba:
                               else {
 LAB_142e68004:
                                 if (iVar2 < 0x7b2) {
-                                  lVar13 = 0;
+                                  lVar12 = 0;
                                 }
                                 else {
                                   iVar2 = iVar2 + -0x7b2;
@@ -302,51 +302,51 @@ LAB_142e68004:
                                   local_c8.m_string.m_storage.m_storage.m_storage[0x4d] = '\0';
                                   local_c8.m_string.m_storage.m_storage.m_storage[0x4e] = '\0';
                                   local_c8.m_string.m_storage.m_storage.m_storage[0x4f] = '\0';
-                                  lVar13 = (longlong)
+                                  lVar12 = (longlong)
                                            (((iVar2 / 400 + iVar2 * 0x16d) - iVar2 / 100) +
                                            ((int)(iVar2 + (iVar2 >> 0x1f & 3U)) >> 2)) +
-                                           alStack_250[iVar16] + (longlong)(iVar10 + -1);
+                                           alStack_250[iVar15] + (longlong)(iVar9 + -1);
                                 }
-                                uVar6 = (uint)((ulonglong)(lVar13 * 0x15180) >> 8);
-                                if ((uVar6 <= uVar12 + 0x3f4) && (uVar12 <= uVar6 + 0x3f4)) {
-                                  if ((int)uVar11 < 0) {
+                                uVar6 = (uint)((ulonglong)(lVar12 * 0x15180) >> 8);
+                                if ((uVar6 <= uVar11 + 0x3f4) && (uVar11 <= uVar6 + 0x3f4)) {
+                                  if ((int)uVar10 < 0) {
 LAB_142e68152:
                                     local_d8->m_bool = '\x01';
                                     return 0;
                                   }
                                   iVar2 = 0;
-                                  lVar13 = (longlong)((int)hStack_e8.m_end - (int)hStack_e8.m_begin)
+                                  lVar12 = (longlong)((int)hStack_e8.m_end - (int)hStack_e8.m_begin)
                                   ;
-                                  if (1 < lVar13) {
-                                    lVar14 = 1;
+                                  if (1 < lVar12) {
+                                    lVar13 = 1;
                                     do {
-                                      pcVar9 = hStack_e8.m_begin + lVar14;
-                                      lVar14 = lVar14 + 1;
-                                      iVar2 = iVar2 * 0x17 + (int)*pcVar9;
-                                    } while (lVar14 < lVar13);
+                                      pcVar8 = hStack_e8.m_begin + lVar13;
+                                      lVar13 = lVar13 + 1;
+                                      iVar2 = iVar2 * 0x17 + (int)*pcVar8;
+                                    } while (lVar13 < lVar12);
                                   }
                                   if (uVar7 == ((iVar2 * 0x17 ^ 0x3e6d568fU) & 0x7fffffff))
                                   goto LAB_142e68152;
                                   goto LAB_142e68147;
                                 }
                               }
-                              EVar8 = EXPIRED_KEYCODE;
-                              param_1 = local_d8;
+                              errorCode = EXPIRED_KEYCODE;
+                              flyingColors = local_d8;
                               goto LAB_142e6816c;
                             }
                           }
 LAB_142e68147:
-                          EVar8 = INVALID_FORMAT;
-                          param_1 = local_d8;
+                          errorCode = INVALID_FORMAT;
+                          flyingColors = local_d8;
                           goto LAB_142e6816c;
                         }
                       }
                       break;
                     case 0x32:
-                      if (iVar10 != 0) {
-                        bVar19 = SBORROW4(iVar10,0x1d);
-                        bVar18 = iVar10 + -0x1d < 0;
-                        bVar17 = iVar10 == 0x1d;
+                      if (iVar9 != 0) {
+                        bVar18 = SBORROW4(iVar9,0x1d);
+                        bVar17 = iVar9 + -0x1d < 0;
+                        bVar16 = iVar9 == 0x1d;
                         goto LAB_142e67eba;
                       }
                       break;
@@ -354,10 +354,10 @@ LAB_142e68147:
                     case 0x36:
                     case 0x39:
                     case 0x3b:
-                      if (iVar10 != 0) {
-                        bVar19 = SBORROW4(iVar10,0x1e);
-                        bVar18 = iVar10 + -0x1e < 0;
-                        bVar17 = iVar10 == 0x1e;
+                      if (iVar9 != 0) {
+                        bVar18 = SBORROW4(iVar9,0x1e);
+                        bVar17 = iVar9 + -0x1e < 0;
+                        bVar16 = iVar9 == 0x1e;
                         goto LAB_142e67eba;
                       }
                     }
@@ -369,11 +369,11 @@ LAB_142e68147:
         }
       }
 switchD_142e67c80_caseD_3a:
-      EVar8 = INVALID_FORMAT;
+      errorCode = INVALID_FORMAT;
       goto LAB_142e6816c;
     }
   }
-  EVar8 = EMPTY_KEYCODE;
+  errorCode = EMPTY_KEYCODE;
 LAB_142e6816c:
   local_c8.m_string._padding_ = (longlong)&local_c8.m_string.m_storage;
   local_c8.m_string._padding_._4_4_ = 0x80000080;
@@ -383,23 +383,23 @@ LAB_142e6816c:
   uStack_120 = 0x142e6818d;
   hkKeycodeManager::getProductName(PHYSICS);
   uStack_120 = 0x142e68197;
-  hkKeycodeManager::getErrorMessage(EVar8);
+  hkKeycodeManager::getErrorMessage(errorCode);
   uStack_120 = 0x142e681ad;
   hkStringBuf::printf(&local_c8,
                       "Keycode Error: %s\n Product: %s Key Code is invalid or is for a different product version.\nPlease contact Havok.com\nNo simulation possible."
                      );
   uStack_120 = 0x142e681b6;
   hkErrorMessage((char *)local_c8.m_string._padding_);
-  uVar11 = local_c8.m_string._padding_._4_4_;
+  uVar10 = local_c8.m_string._padding_._4_4_;
   local_c8.m_string._padding_ = (ulonglong)local_c8.m_string._padding_._4_4_ << 0x20;
-  if (-1 < (int)uVar11) {
+  if (-1 < (int)uVar10) {
     uStack_120 = 0x142e681e3;
     hkMemoryAllocator::bufFree2
               ((hkMemoryAllocator *)&hkContainerTempAllocator::s_alloc,
-               (void *)local_c8.m_string._padding_,1,uVar11 & 0x3fffffff);
+               (void *)local_c8.m_string._padding_,1,uVar10 & 0x3fffffff);
   }
-  param_1->m_bool = '\0';
-  return EVar8;
+  flyingColors->m_bool = '\0';
+  return errorCode;
 }
 
 

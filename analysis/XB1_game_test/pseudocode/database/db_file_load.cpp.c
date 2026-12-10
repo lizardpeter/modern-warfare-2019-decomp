@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // ptradd PTRSUB 14c89a7b0 0 1
 // ptradd PTRSUB 14c89a7b0 1672 1
 
-void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
+void __cdecl DB_ReadXFile(uchar *pos,ulong64 size)
 
 {
   dvar_t *pdVar1;
@@ -33,7 +33,7 @@ void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0x78,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -50,7 +50,7 @@ void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
                        ASSERT_TYPE_ASSERT,"(!DB_IsInPostload())","%s");
   }
   ProfLoad_DB_Begin("DB_ReadXFile");
-  DB_LoadTimes_OnFileRead(param_2);
+  DB_LoadTimes_OnFileRead(size);
   bVar2 = DB_IsDoingSPHotLoad();
   if (bVar2) {
     Sys_ProfBeginNamedEvent(0xffffffff,"DB_ReadXFile: Preload warning");
@@ -69,7 +69,7 @@ void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(size)","%s");
@@ -85,10 +85,10 @@ void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0x6f,
                          ASSERT_TYPE_ASSERT,"(loader)","%s");
     }
-    DB_AsyncIWFileLoad::ReadDataAuthCmp((g_streamPosGlob.tempData)->residentLoader,param_1,param_2);
+    DB_AsyncIWFileLoad::ReadDataAuthCmp((g_streamPosGlob.tempData)->residentLoader,pos,size);
   }
   else {
-    DB_BinaryPatch_CopyData(g_streamPosGlob.tempData,param_1,param_2);
+    DB_BinaryPatch_CopyData(g_streamPosGlob.tempData,pos,size);
   }
   pdVar1 = DCONST_DVARBOOL_db_validateloadhash;
   if (DCONST_DVARBOOL_db_validateloadhash == (dvar_t *)0x0) {
@@ -98,9 +98,9 @@ void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_validateloadhash);
   if ((pdVar1->current).enabled != false) {
-    CoD_XXH64_update((XXH64_state_s *)&g_streamPosGlob.runningHash,param_1,param_2);
+    CoD_XXH64_update((XXH64_state_s *)&g_streamPosGlob.runningHash,pos,size);
   }
-  LoadBar_ReadResident(param_2);
+  LoadBar_ReadResident(size);
   ProfLoad_DB_End();
   return;
 }
@@ -108,7 +108,7 @@ void __cdecl DB_ReadXFile(uchar *param_1,ulong64 param_2)
 
 // 1411855C0  DB_CleanupPlaylistFile  (database/db_file_load.cpp:178)
 
-void __cdecl DB_CleanupPlaylistFile(DBFile *param_1)
+void __cdecl DB_CleanupPlaylistFile(DBFile *file)
 
 {
   char *pcVar1;
@@ -116,20 +116,20 @@ void __cdecl DB_CleanupPlaylistFile(DBFile *param_1)
   char *pcVar3;
   longlong lVar4;
   
-  if (param_1 == (DBFile *)0x0) {
+  if (file == (DBFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(file)","%s");
   }
   pcVar3 = "mp_playlists";
-  if (param_1 == (DBFile *)0x0) {
+  if (file == (DBFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar4 = 0x7fffffff;
   do {
-    pcVar1 = pcVar3 + (longlong)&param_1[-0x261d378].dbFileHandle.fileID;
+    pcVar1 = pcVar3 + (longlong)&file[-0x261d378].dbFileHandle.fileID;
     cVar2 = *pcVar3;
     pcVar3 = pcVar3 + 1;
     if (lVar4 == 0) break;
@@ -139,7 +139,7 @@ void __cdecl DB_CleanupPlaylistFile(DBFile *param_1)
     lVar4 = lVar4 + -1;
   } while (*pcVar1 != '\0');
   Com_PrintError(0x10,"Playlist fastfile read error\n");
-  DB_File_CloseDBFile(&param_1->dbFileHandle);
+  DB_File_CloseDBFile(&file->dbFileHandle);
   pcVar3 = LiveStorage_GetLocalPlaylistFilename();
   remove(pcVar3);
   return;
@@ -152,16 +152,16 @@ void __cdecl DB_CleanupPlaylistFile(DBFile *param_1)
 // global s_loadPauseState register:00000000 HighGlobal uint (4)
 // ptradd PTRSUB 14c89a7b8 144 1
 
-void __cdecl DB_PauseFastfileLoad(int param_1)
+void __cdecl DB_PauseFastfileLoad(int zoneIndex)
 
 {
   DB_AsyncIWFileLoad *pDVar1;
   XZoneMemory *pXVar2;
   bool bVar3;
-  int iVar4;
+  int line;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
-  char *pcVar7;
+  char *expr;
   
   bVar3 = Sys_IsDatabaseThread();
   if (!bVar3) {
@@ -169,12 +169,12 @@ void __cdecl DB_PauseFastfileLoad(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == 0xffff) {
-    iVar4 = 0xc3;
-    pcVar7 = "(zoneIndex != INVALID_ZONE_INDEX)";
+  if (zoneIndex == 0xffff) {
+    line = 0xc3;
+    expr = "(zoneIndex != INVALID_ZONE_INDEX)";
   }
   else {
-    if (param_1 != 0) {
+    if (zoneIndex != 0) {
       if (s_loadPauseState.pausedZoneIndex != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",199,
@@ -194,31 +194,31 @@ void __cdecl DB_PauseFastfileLoad(int param_1)
         if (pDVar1 != (DB_AsyncIWFileLoad *)0x0) {
           DB_AsyncIWFileLoad::WaitForAsyncCompletion(pDVar1);
         }
-        lVar5 = 0x6b0;
-        lVar6 = 2;
+        lVar4 = 0x6b0;
+        lVar5 = 2;
         do {
-          pDVar1 = *(DB_AsyncIWFileLoad **)((pXVar2->tempData->openData).baseFastfile.name + lVar5);
+          pDVar1 = *(DB_AsyncIWFileLoad **)((pXVar2->tempData->openData).baseFastfile.name + lVar4);
           if (pDVar1 != (DB_AsyncIWFileLoad *)0x0) {
             DB_AsyncIWFileLoad::WaitForAsyncCompletion(pDVar1);
           }
-          lVar5 = lVar5 + 8;
-          lVar6 = lVar6 + -1;
-        } while (lVar6 != 0);
+          lVar4 = lVar4 + 8;
+          lVar5 = lVar5 + -1;
+        } while (lVar5 != 0);
       }
       memcpy(&s_loadPauseState.streamPos,&g_streamPosGlob,0x588);
       DB_PatchMem_GetRewindDataCopy(&s_loadPauseState.rewindData);
-      s_loadPauseState.pausedZoneIndex = param_1;
+      s_loadPauseState.pausedZoneIndex = zoneIndex;
       s_loadPauseState.pausedBackendCallbackSubmitQueueSize =
            DB_BackendCallbacks_SaveSubmitQueue
                      (s_loadPauseState.pauseBackendCallbackSubmitQueue,0x800);
       return;
     }
-    iVar4 = 0xc4;
-    pcVar7 = "(zoneIndex != DEFAULT_ZONE_INDEX)";
+    line = 0xc4;
+    expr = "(zoneIndex != DEFAULT_ZONE_INDEX)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar7,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -227,12 +227,12 @@ void __cdecl DB_PauseFastfileLoad(int param_1)
 // global g_streamPosGlob 14c89a7b8 HighGlobal XZoneMemory * (8)
 // global s_loadPauseState 14bcadba0 HighGlobal uint (4)
 
-void __cdecl DB_UnpauseFastfileLoad(int param_1)
+void __cdecl DB_UnpauseFastfileLoad(int zoneIndex)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
+  int line;
+  char *expr;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -240,13 +240,13 @@ void __cdecl DB_UnpauseFastfileLoad(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == 0xffff) {
-    iVar2 = 0xdc;
-    pcVar3 = "(zoneIndex != INVALID_ZONE_INDEX)";
+  if (zoneIndex == 0xffff) {
+    line = 0xdc;
+    expr = "(zoneIndex != INVALID_ZONE_INDEX)";
   }
   else {
-    if (param_1 != 0) {
-      if (s_loadPauseState.pausedZoneIndex != param_1) {
+    if (zoneIndex != 0) {
+      if (s_loadPauseState.pausedZoneIndex != zoneIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",0xde,
                            ASSERT_TYPE_ASSERT,"(s_loadPauseState.pausedZoneIndex == zoneIndex)","%s"
@@ -265,12 +265,12 @@ void __cdecl DB_UnpauseFastfileLoad(int param_1)
                  s_loadPauseState.pausedBackendCallbackSubmitQueueSize);
       return;
     }
-    iVar2 = 0xdd;
-    pcVar3 = "(zoneIndex != DEFAULT_ZONE_INDEX)";
+    line = 0xdd;
+    expr = "(zoneIndex != DEFAULT_ZONE_INDEX)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",iVar2,
-                     ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_file_load.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -278,10 +278,10 @@ void __cdecl DB_UnpauseFastfileLoad(int param_1)
 // global s_loadPauseState 14bcace10 HighGlobal int (4)
 // global s_loadPauseState 14bcadba0 HighGlobal uint (4)
 
-void __cdecl DB_CancelPauseFastfileLoad(int param_1)
+void __cdecl DB_CancelPauseFastfileLoad(int zoneIndex)
 
 {
-  if (s_loadPauseState.pausedZoneIndex == param_1) {
+  if (s_loadPauseState.pausedZoneIndex == zoneIndex) {
     s_loadPauseState.pausedZoneIndex = 0;
     DB_BackendCallbacks_ReleaseSavedSubmitQueue
               (s_loadPauseState.pauseBackendCallbackSubmitQueue,

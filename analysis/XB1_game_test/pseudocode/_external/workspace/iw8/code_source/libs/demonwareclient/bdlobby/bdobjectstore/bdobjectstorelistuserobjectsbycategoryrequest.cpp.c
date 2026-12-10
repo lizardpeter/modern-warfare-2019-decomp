@@ -4,8 +4,8 @@
 
 bdObjectStoreListUserObjectsByCategoryRequest * __thiscall
 bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCategoryRequest
-          (bdObjectStoreListUserObjectsByCategoryRequest *this,char *param_1,
-          bdStructUserAccountID *param_2,char *param_3,uint param_4,char *param_5)
+          (bdObjectStoreListUserObjectsByCategoryRequest *this,char *context,
+          bdStructUserAccountID *userID,char *category,uint limit,char *pageToken)
 
 {
   int in_stack_00000038;
@@ -23,7 +23,7 @@ bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCat
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x1d8 + 4) + -8)
        = &_vftable__for__bdReferencable__;
   bdStructUserAccountID::bdStructUserAccountID(&this->m_userID);
-  init(this,param_1,param_2,param_3,param_4,param_5);
+  init(this,context,userID,category,limit,pageToken);
   return this;
 }
 
@@ -32,8 +32,8 @@ bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCat
 
 bdObjectStoreListUserObjectsByCategoryRequest * __thiscall
 bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCategoryRequest
-          (bdObjectStoreListUserObjectsByCategoryRequest *this,char *param_1,char *param_2,
-          bdStructUserAccountID *param_3,char *param_4,uint param_5,char *param_6)
+          (bdObjectStoreListUserObjectsByCategoryRequest *this,char *client,char *context,
+          bdStructUserAccountID *userID,char *category,uint limit,char *pageToken)
 
 {
   int in_stack_00000040;
@@ -51,7 +51,7 @@ bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCat
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x1d8 + 4) + -8)
        = &_vftable__for__bdReferencable__;
   bdStructUserAccountID::bdStructUserAccountID(&this->m_userID);
-  init(this,param_2,param_3,param_4,param_5,param_6);
+  init(this,context,userID,category,limit,pageToken);
   return this;
 }
 
@@ -60,8 +60,8 @@ bdObjectStoreListUserObjectsByCategoryRequest::bdObjectStoreListUserObjectsByCat
 
 void __thiscall
 bdObjectStoreListUserObjectsByCategoryRequest::init
-          (bdObjectStoreListUserObjectsByCategoryRequest *this,char *param_1,
-          bdStructUserAccountID *param_2,char *param_3,uint param_4,char *param_5)
+          (bdObjectStoreListUserObjectsByCategoryRequest *this,char *context,
+          bdStructUserAccountID *userID,char *category,uint limit,char *pageToken)
 
 {
   void *pvVar1;
@@ -69,11 +69,11 @@ bdObjectStoreListUserObjectsByCategoryRequest::init
   
   this->m_includeTags = false;
   this->m_includeStatistics = false;
-  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,param_1);
-  pvVar1 = memchr(param_3,0,0x41);
+  bdObjectStoreRequestBase::setContext((bdObjectStoreRequestBase *)this,context);
+  pvVar1 = memchr(category,0,0x41);
   uVar2 = 0x41;
   if (pvVar1 != (void *)0x0) {
-    uVar2 = (longlong)pvVar1 - (longlong)param_3;
+    uVar2 = (longlong)pvVar1 - (longlong)category;
   }
   bdHandleAssert(uVar2 < 0x41,
                  "(bdStrnlen(category, BD_OBJECTSTORE_MAX_CATEGORY_LENGTH) < BD_OBJECTSTORE_MAX_CATEGORY_LENGTH)"
@@ -81,17 +81,17 @@ bdObjectStoreListUserObjectsByCategoryRequest::init
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdobjectstore\\bdobjectstorelistuserobjectsbycategoryrequest.cpp"
                  ,"bdObjectStoreListUserObjectsByCategoryRequest::init",0x2d,
                  "Category is too long. Max length is %d");
-  bdStrlcpy(this->m_category,param_3,0x41);
-  bdObjectStorePaginatedRequestBase::setPageToken((bdObjectStorePaginatedRequestBase *)this,param_5)
-  ;
-  bdObjectStorePaginatedRequestBase::setLimit((bdObjectStorePaginatedRequestBase *)this,param_4);
-  bdUserAccountID::operator=((bdUserAccountID *)&this->m_userID,(bdUserAccountID *)param_2);
+  bdStrlcpy(this->m_category,category,0x41);
+  bdObjectStorePaginatedRequestBase::setPageToken
+            ((bdObjectStorePaginatedRequestBase *)this,pageToken);
+  bdObjectStorePaginatedRequestBase::setLimit((bdObjectStorePaginatedRequestBase *)this,limit);
+  bdUserAccountID::operator=((bdUserAccountID *)&this->m_userID,(bdUserAccountID *)userID);
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_category +
              (longlong)*(int *)(*(longlong *)&(this->m_userID).field_0x40 + 4) + 0x88),
              (bdReferencable *)
-             (&param_2->field_0x40 + *(int *)(*(longlong *)&param_2->field_0x40 + 4)));
+             (&userID->field_0x40 + *(int *)(*(longlong *)&userID->field_0x40 + 4)));
   return;
 }
 
@@ -180,12 +180,12 @@ bdObjectStoreListUserObjectsByCategoryRequest::reset
 
 void __thiscall
 bdObjectStoreListUserObjectsByCategoryRequest::includeInResponse
-          (bdObjectStoreListUserObjectsByCategoryRequest *this,bdObjectStoreExtra param_1)
+          (bdObjectStoreListUserObjectsByCategoryRequest *this,bdObjectStoreExtra extra)
 
 {
   uint uVar1;
   
-  if (param_1 == BD_OBJECTSTORE_EXTRA_TAGS) {
+  if (extra == BD_OBJECTSTORE_EXTRA_TAGS) {
     this->m_includeTags = true;
     uVar1 = bdObjectStorePaginatedRequestBase::getLimit((bdObjectStorePaginatedRequestBase *)this);
     if (0x1e < uVar1) {
@@ -198,7 +198,7 @@ bdObjectStoreListUserObjectsByCategoryRequest::includeInResponse
       return;
     }
   }
-  else if (param_1 == BD_OBJECTSTORE_EXTRA_STATISTICS) {
+  else if (extra == BD_OBJECTSTORE_EXTRA_STATISTICS) {
     this->m_includeStatistics = true;
     return;
   }
@@ -210,7 +210,8 @@ bdObjectStoreListUserObjectsByCategoryRequest::includeInResponse
 
 bool __thiscall
 bdObjectStoreListUserObjectsByCategoryRequest::deserialize
-          (bdObjectStoreListUserObjectsByCategoryRequest *this,bdStructBufferDeserializer *param_1)
+          (bdObjectStoreListUserObjectsByCategoryRequest *this,
+          bdStructBufferDeserializer *deserializer)
 
 {
   bdHandleAssert(false,"false",
@@ -229,42 +230,42 @@ bdObjectStoreListUserObjectsByCategoryRequest::deserialize
 
 bool __thiscall
 bdObjectStoreListUserObjectsByCategoryRequest::serializeWithLobbyService
-          (bdObjectStoreListUserObjectsByCategoryRequest *this,bdStructBufferSerializer *param_1,
-          bdLobbyService *param_2)
+          (bdObjectStoreListUserObjectsByCategoryRequest *this,bdStructBufferSerializer *serializer,
+          bdLobbyService *lobbyService)
 
 {
+  bool includeTags;
+  uint limit;
   bool bVar1;
-  uint uVar2;
-  bool bVar3;
-  bool bVar4;
-  char *pcVar5;
+  bool bVar2;
+  char *client;
   undefined1 auStackY_4b8 [32];
   char local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  bVar3 = bdObjectStorePaginatedRequestBase::hasPageToken
+  bVar1 = bdObjectStorePaginatedRequestBase::hasPageToken
                     ((bdObjectStorePaginatedRequestBase *)&this[-1].field_0xc8);
-  bVar4 = (bool)this->field_0xb1;
-  bVar1 = (bool)this->field_0xb0;
-  uVar2 = *(uint *)&this[-1].field_0xe8;
-  pcVar5 = bdObjectStoreRequestBase::getClientIDFromAuthInfo
-                     ((bdObjectStoreRequestBase *)&this[-1].field_0xc8,param_2);
-  if (bVar3) {
+  bVar2 = (bool)this->field_0xb1;
+  includeTags = (bool)this->field_0xb0;
+  limit = *(uint *)&this[-1].field_0xe8;
+  client = bdObjectStoreRequestBase::getClientIDFromAuthInfo
+                     ((bdObjectStoreRequestBase *)&this[-1].field_0xc8,lobbyService);
+  if (bVar1) {
     bdObjectStoreRequestBase::buildListUserObjectsByCategory
               ((bdObjectStoreRequestBase *)&this[-1].field_0xc8,local_448,0x400,
-               (bdStructUserAccountID *)&this->field_0x58,pcVar5,&this[-1].field_0xd4,
-               &this->field_0x10,uVar2,&this[-1].field_0xec,bVar1,bVar4);
+               (bdStructUserAccountID *)&this->field_0x58,client,&this[-1].field_0xd4,
+               &this->field_0x10,limit,&this[-1].field_0xec,includeTags,bVar2);
   }
   else {
     bdObjectStoreRequestBase::buildListUserObjectsByCategory
               ((bdObjectStoreRequestBase *)&this[-1].field_0xc8,local_448,0x400,
-               (bdStructUserAccountID *)&this->field_0x58,pcVar5,&this[-1].field_0xd4,
-               &this->field_0x10,uVar2,bVar1,bVar4);
+               (bdStructUserAccountID *)&this->field_0x58,client,&this[-1].field_0xd4,
+               &this->field_0x10,limit,includeTags,bVar2);
   }
-  bVar4 = bdStructBufferSerializer::writeString(param_1,1,"GET",0x10);
-  if (bVar4) {
-    bdStructBufferSerializer::writeString(param_1,2,local_448,0x400);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,"GET",0x10);
+  if (bVar2) {
+    bdStructBufferSerializer::writeString(serializer,2,local_448,0x400);
   }
   return true;
 }

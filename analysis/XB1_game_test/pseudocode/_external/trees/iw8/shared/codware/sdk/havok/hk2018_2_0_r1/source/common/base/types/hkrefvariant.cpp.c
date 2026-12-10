@@ -2,12 +2,12 @@
 
 // 142C139B0  hkRefVariant  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkrefvariant.cpp:31)
 
-hkRefVariant * __thiscall hkRefVariant::hkRefVariant(hkRefVariant *this,void *param_1,Type *param_2)
+hkRefVariant * __thiscall hkRefVariant::hkRefVariant(hkRefVariant *this,void *o,Type *k)
 
 {
-  *this = (hkRefVariant)param_1;
-  if (param_1 != (void *)0x0) {
-    hkReferencedObject::addReference(param_1);
+  *this = (hkRefVariant)o;
+  if (o != (void *)0x0) {
+    hkReferencedObject::addReference(o);
   }
   return this;
 }
@@ -15,12 +15,12 @@ hkRefVariant * __thiscall hkRefVariant::hkRefVariant(hkRefVariant *this,void *pa
 
 // 142C13980  hkRefVariant  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkrefvariant.cpp:37)
 
-hkRefVariant * __thiscall hkRefVariant::hkRefVariant(hkRefVariant *this,Var *param_1)
+hkRefVariant * __thiscall hkRefVariant::hkRefVariant(hkRefVariant *this,Var *v)
 
 {
   hkRefVariant this_00;
   
-  this_00 = (hkRefVariant)param_1->m_addr;
+  this_00 = (hkRefVariant)v->m_addr;
   *this = this_00;
   if (this_00 != (hkRefVariant)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
@@ -31,16 +31,16 @@ hkRefVariant * __thiscall hkRefVariant::hkRefVariant(hkRefVariant *this,Var *par
 
 // 142C13A00  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hkrefvariant.cpp:42)
 
-void __thiscall hkRefVariant::set(hkRefVariant *this,void *param_1,Type *param_2)
+void __thiscall hkRefVariant::set(hkRefVariant *this,void *o,Type *k)
 
 {
-  if (param_1 != (void *)0x0) {
-    hkReferencedObject::addReference(param_1);
+  if (o != (void *)0x0) {
+    hkReferencedObject::addReference(o);
   }
   if (*this != (hkRefVariant)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)*this);
   }
-  *this = (hkRefVariant)param_1;
+  *this = (hkRefVariant)o;
   return;
 }
 
@@ -68,14 +68,14 @@ Type * __thiscall hkRefVariant::getType(hkRefVariant *this)
 
 // 142C13930  exactTypeOf<hkReferencedObject>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:200)
 
-Type * __cdecl hkReflect::exactTypeOf<hkReferencedObject>(hkReferencedObject *param_1)
+Type * __cdecl hkReflect::exactTypeOf<hkReferencedObject>(hkReferencedObject *ptr)
 
 {
   longlong lVar1;
   undefined1 local_18 [24];
   
-  if (param_1 != (hkReferencedObject *)0x0) {
-    lVar1 = (**(code **)param_1->_padding_)(param_1,local_18);
+  if (ptr != (hkReferencedObject *)0x0) {
+    lVar1 = (**(code **)ptr->_padding_)(ptr,local_18);
     return *(Type **)(lVar1 + 8);
   }
   return (Type *)0x0;

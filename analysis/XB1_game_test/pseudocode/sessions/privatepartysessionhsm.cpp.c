@@ -295,7 +295,7 @@ void __thiscall PrivatePartySessionHSM::ComErrorCleanup(PrivatePartySessionHSM *
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-PrivatePartySessionHSM::PlatformSessionsHSMUpdate(PrivatePartySessionHSM *this,int param_1)
+PrivatePartySessionHSM::PlatformSessionsHSMUpdate(PrivatePartySessionHSM *this,int dt)
 
 {
   bool bVar1;
@@ -317,7 +317,7 @@ PrivatePartySessionHSM::PlatformSessionsHSMUpdate(PrivatePartySessionHSM *this,i
     }
     privatePartySessionHSM_base::HSM_TriggerEvent
               ((privatePartySessionHSM_base *)this,COM_ERROR_TRIGGERED);
-    privatePartySessionHSM_base::HSM_Update((privatePartySessionHSM_base *)this,param_1);
+    privatePartySessionHSM_base::HSM_Update((privatePartySessionHSM_base *)this,dt);
     Plat_PerformSessionsComError(&this->m_targetSessionParams);
   }
   else {
@@ -336,13 +336,13 @@ PrivatePartySessionHSM::PlatformSessionsHSMUpdate(PrivatePartySessionHSM *this,i
       }
       privatePartySessionHSM_base::HSM_TriggerEvent
                 ((privatePartySessionHSM_base *)this,GAME_LOBBY_SESSION_GENERIC_COM_ERROR);
-      privatePartySessionHSM_base::HSM_Update((privatePartySessionHSM_base *)this,param_1);
+      privatePartySessionHSM_base::HSM_Update((privatePartySessionHSM_base *)this,dt);
       pGVar3 = GameLobbySessionHSM::GetInstance();
-      GameLobbySessionHSM::TriggerComErrorAndForceUpdate(pGVar3,param_1);
+      GameLobbySessionHSM::TriggerComErrorAndForceUpdate(pGVar3,dt);
       Plat_PerformSessionsComError(&this->m_targetSessionParams);
     }
     else {
-      privatePartySessionHSM_base::HSM_Update((privatePartySessionHSM_base *)this,param_1);
+      privatePartySessionHSM_base::HSM_Update((privatePartySessionHSM_base *)this,dt);
     }
   }
   if (this->m_sleeping == false) {
@@ -373,15 +373,15 @@ PrivatePartySessionHSM::HandleHSMCallback_InactiveFrame(PrivatePartySessionHSM *
   bool bVar2;
   PartyJoinState PVar3;
   int iVar4;
-  eHSMEvents eVar5;
+  eHSMEvents event;
+  int iVar5;
+  int controllerIndex;
   int iVar6;
-  int iVar7;
-  int iVar8;
   
   Core_strcpy(this->m_frameStatusString,0x100,"None");
-  iVar8 = 0;
+  iVar6 = 0;
   this->m_frameStatusCode = INACTIVE_FRAME_DEFAULT;
-  iVar6 = -1;
+  iVar5 = -1;
   bVar2 = Live_HasNetConnection();
   if (bVar2) {
     bVar2 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
@@ -392,33 +392,33 @@ PrivatePartySessionHSM::HandleHSMCallback_InactiveFrame(PrivatePartySessionHSM *
       this->m_frameStatusCode = INACTIVE_FRAME_JOIN_IN_PROGRESS;
     }
     else {
-      iVar7 = 0;
+      controllerIndex = 0;
       do {
-        bVar2 = Live_IsUserSignedInToLive(iVar7);
+        bVar2 = Live_IsUserSignedInToLive(controllerIndex);
         if (bVar2) {
-          iVar8 = iVar8 + 1;
-          iVar4 = iVar7;
-          if (iVar6 != -1) {
-            iVar4 = iVar6;
+          iVar6 = iVar6 + 1;
+          iVar4 = controllerIndex;
+          if (iVar5 != -1) {
+            iVar4 = iVar5;
           }
-          bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar7);
-          iVar6 = iVar4;
+          bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(controllerIndex);
+          iVar5 = iVar4;
           if (bVar2) {
             Core_strcpy(this->m_frameStatusString,0x100,"Cleaning up in progress");
-            eVar5 = CLEANUP_SESSIONS;
+            event = CLEANUP_SESSIONS;
             this->m_frameStatusCode = INACTIVE_FRAME_UNEXPECTED_SESSION;
-            this->m_mainControllerIndex = iVar7;
+            this->m_mainControllerIndex = controllerIndex;
             goto LAB_1414868db;
           }
         }
-        iVar7 = iVar7 + 1;
-      } while (iVar7 < 8);
-      if (iVar8 < 1) {
+        controllerIndex = controllerIndex + 1;
+      } while (controllerIndex < 8);
+      if (iVar6 < 1) {
         Core_strcpy(this->m_frameStatusString,0x100,"No users signed in to live");
         this->m_frameStatusCode = INACTIVE_FRAME_NOBODY_SIGNED_INTO_LIVE;
       }
       else {
-        if ((iVar6 == -1) || (bVar2 = Plat_IsGraveyardEmpty(), bVar2)) {
+        if ((iVar5 == -1) || (bVar2 = Plat_IsGraveyardEmpty(), bVar2)) {
           pdVar1 = DVARBOOL_onlinegame;
           if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -471,7 +471,7 @@ PrivatePartySessionHSM::HandleHSMCallback_InactiveFrame(PrivatePartySessionHSM *
             }
             sessionParameters::operator=
                       (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-            eVar5 = JOIN_PRIVATE_PARTY_SESSION;
+            event = JOIN_PRIVATE_PARTY_SESSION;
           }
           else {
             bVar2 = Plat_CanMakePlatformSessionCall();
@@ -490,7 +490,7 @@ PrivatePartySessionHSM::HandleHSMCallback_InactiveFrame(PrivatePartySessionHSM *
             }
             sessionParameters::operator=
                       (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-            eVar5 = CREATE_PRIVATE_PARTY_SESSION;
+            event = CREATE_PRIVATE_PARTY_SESSION;
           }
         }
         else {
@@ -501,11 +501,11 @@ PrivatePartySessionHSM::HandleHSMCallback_InactiveFrame(PrivatePartySessionHSM *
             this->m_frameStatusCode = INACTIVE_FRAME_THROTTLED_ON_REMOVE_USER_IN_GRAVEYARD;
             return;
           }
-          this->m_mainControllerIndex = iVar6;
-          eVar5 = REMOVE_FIRST_USER_IN_GRAVEYARD_FROM_SESSION;
+          this->m_mainControllerIndex = iVar5;
+          event = REMOVE_FIRST_USER_IN_GRAVEYARD_FROM_SESSION;
         }
 LAB_1414868db:
-        privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,eVar5);
+        privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,event);
       }
     }
   }
@@ -564,9 +564,9 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_HostFrame(PrivateParty
   bool bVar2;
   PartyJoinState PVar3;
   GameLobbySessionHSM *this_00;
-  eHSMEvents eVar4;
-  char *pcVar5;
-  int iVar6;
+  eHSMEvents event;
+  char *fmt;
+  int iVar4;
   
   this->m_frameStatusCode = HOST_FRAME_DEFAULT;
   if (this->m_comErrorPending != false) {
@@ -579,11 +579,11 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_HostFrame(PrivateParty
   Core_strcpy(this->m_frameStatusString,0x100,"None");
   bVar2 = Live_HasNetConnection();
   if (!bVar2) {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because there is no net connection\n"
     ;
 LAB_14148659a:
-    Com_Printf(0x19,pcVar5);
+    Com_Printf(0x19,fmt);
     privatePartySessionHSM_base::HSM_TriggerEvent
               ((privatePartySessionHSM_base *)this,LEAVE_PRIVATE_PARTY_SESSION);
     return;
@@ -597,14 +597,14 @@ LAB_14148659a:
   }
   bVar2 = LeavePendingFromFirstPartySessionRemoval(this);
   if (bVar2) {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because First party removed the session\n"
     ;
     goto LAB_14148659a;
   }
   PVar1 = (this->m_targetSessionParams).m_activeSessionType;
   if (PVar1 == NO_SESSION) {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because there is no session\n";
     goto LAB_14148659a;
   }
@@ -623,7 +623,7 @@ LAB_14148659a:
                 ((privatePartySessionHSM_base *)this,SLEEP_PRIVATE_PARTY_SESSION);
       return;
     }
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because we need to create a new session before sleeping\n"
     ;
     goto LAB_14148659a;
@@ -638,19 +638,19 @@ LAB_14148659a:
                       );
   }
   if ((this->m_targetSessionParams).m_isHost == false) {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because we are not the host\n";
     goto LAB_14148659a;
   }
   if ((this->m_targetSessionParams).m_partyVersionNumber != this->m_partyVersionNumber) {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because a new party version number does not match as private party target\n"
     ;
     goto LAB_14148659a;
   }
   bVar2 = Live_IsInSystemlinkLobby();
   if (bVar2) {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_HostFrame, leaving because we are in a system link lobby\n"
     ;
     goto LAB_14148659a;
@@ -678,9 +678,9 @@ LAB_14148659a:
                        "%s\n\tPrivatePartySessionHSM::HandleHSMCallback_HostFrame invalid main controller index"
                       );
   }
-  iVar6 = this->m_secondaryControllerIndex;
+  iVar4 = this->m_secondaryControllerIndex;
   if ((this->m_targetSessionParams).m_secondaryController == -1) {
-    if (iVar6 != -1) {
+    if (iVar4 != -1) {
       bVar2 = Plat_IsSessionIdValid(&this->m_sessionParamsForCurrentTask);
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -690,13 +690,13 @@ LAB_14148659a:
       }
       sessionParameters::operator=
                 (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-      eVar4 = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
+      event = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
       goto LAB_1414861fd;
     }
-    iVar6 = 0;
+    iVar4 = 0;
     do {
-      if ((iVar6 != this->m_mainControllerIndex) &&
-         (bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar6), bVar2)) {
+      if ((iVar4 != this->m_mainControllerIndex) &&
+         (bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar4), bVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\privatepartysessionhsm.cpp"
                            ,0x217,ASSERT_TYPE_ASSERT,
@@ -704,11 +704,11 @@ LAB_14148659a:
                            "%s\n\tPrivatePartySessionHSM::HandleHSMCallback_HostFrame, cached session id doesn\'t match the one in the party"
                           );
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < 8);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < 8);
   }
   else {
-    if (iVar6 == -1) {
+    if (iVar4 == -1) {
       bVar2 = Plat_CanMakePlatformSessionCall();
       if (!bVar2) {
         Core_strcpy(this->m_frameStatusString,0x100,"Throttled on adding splitscreen");
@@ -725,10 +725,10 @@ LAB_14148659a:
       this->m_secondaryControllerIndex = (this->m_targetSessionParams).m_secondaryController;
       sessionParameters::operator=
                 (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-      eVar4 = ADD_SPLITSCREEN_USER_TO_SESSION;
+      event = ADD_SPLITSCREEN_USER_TO_SESSION;
       goto LAB_1414861fd;
     }
-    bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar6);
+    bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar4);
     if (!bVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\privatepartysessionhsm.cpp"
@@ -787,7 +787,7 @@ LAB_14148659a:
                          "(!Plat_IsSessionIdValid( &m_sessionParamsForCurrentTask ))","%s");
     }
     sessionParameters::operator=(&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-    eVar4 = UPDATE_SESSION_INFO;
+    event = UPDATE_SESSION_INFO;
   }
   else {
     bVar2 = Plat_CanMakePlatformSessionCall();
@@ -804,10 +804,10 @@ LAB_14148659a:
                          "(!Plat_IsSessionIdValid( &m_sessionParamsForCurrentTask ))","%s");
     }
     sessionParameters::operator=(&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-    eVar4 = UPDATE_SESSION_DATA;
+    event = UPDATE_SESSION_DATA;
   }
 LAB_1414861fd:
-  privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,eVar4);
+  privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,event);
   return;
 }
 
@@ -858,9 +858,9 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_ClientFrame(PrivatePar
   PlatformSessionType PVar1;
   bool bVar2;
   PartyJoinState PVar3;
-  eHSMEvents eVar4;
-  char *pcVar5;
-  int iVar6;
+  eHSMEvents event;
+  char *fmt;
+  int iVar4;
   
   this->m_frameStatusCode = CLIENT_FRAME_DEFAULT;
   if (this->m_comErrorPending != false) {
@@ -898,7 +898,7 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_ClientFrame(PrivatePar
         }
         if ((this->m_targetSessionParams).m_isHost == false) {
           if ((this->m_targetSessionParams).m_platformSessionHandledByPartyHost != false) {
-            pcVar5 = 
+            fmt = 
             "PrivatePartySessionHSM::HandleHSMCallback_ClientFrame : Leaving private party session because the host is going to handle the sessions for us\n"
             ;
             goto LAB_1414856d1;
@@ -924,13 +924,13 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_ClientFrame(PrivatePar
                       ((privatePartySessionHSM_base *)this,LEAVE_PRIVATE_PARTY_SESSION);
             return;
           }
-          iVar6 = this->m_secondaryControllerIndex;
+          iVar4 = this->m_secondaryControllerIndex;
           if ((this->m_targetSessionParams).m_secondaryController == -1) {
-            if (iVar6 == -1) {
-              iVar6 = 0;
+            if (iVar4 == -1) {
+              iVar4 = 0;
               do {
-                if ((iVar6 != this->m_mainControllerIndex) &&
-                   (bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar6), bVar2)) {
+                if ((iVar4 != this->m_mainControllerIndex) &&
+                   (bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar4), bVar2)) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\privatepartysessionhsm.cpp"
                                      ,0x318,ASSERT_TYPE_ASSERT,
@@ -939,8 +939,8 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_ClientFrame(PrivatePar
                                      "%s\n\tPrivatePartySessionHSM::HandleHSMCallback_HostFrame, cached session id doesn\'t match the one in the party"
                                     );
                 }
-                iVar6 = iVar6 + 1;
-              } while (iVar6 < 8);
+                iVar4 = iVar4 + 1;
+              } while (iVar4 < 8);
               goto LAB_1414859d7;
             }
             bVar2 = Plat_IsSessionIdValid(&this->m_sessionParamsForCurrentTask);
@@ -952,11 +952,11 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_ClientFrame(PrivatePar
             }
             sessionParameters::operator=
                       (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-            eVar4 = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
+            event = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
           }
           else {
-            if (iVar6 != -1) {
-              bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar6);
+            if (iVar4 != -1) {
+              bVar2 = Plat_CheckIfPrivatePartySessionExistsForController(iVar4);
               if (!bVar2) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\sessions\\privatepartysessionhsm.cpp"
@@ -1044,9 +1044,9 @@ LAB_1414859d7:
             this->m_secondaryControllerIndex = (this->m_targetSessionParams).m_secondaryController;
             sessionParameters::operator=
                       (&this->m_sessionParamsForCurrentTask,&this->m_targetSessionParams);
-            eVar4 = ADD_SPLITSCREEN_USER_TO_SESSION;
+            event = ADD_SPLITSCREEN_USER_TO_SESSION;
           }
-          privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,eVar4);
+          privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,event);
           return;
         }
         bVar2 = Plat_IsSessionIdValid(&this->m_targetSessionParams);
@@ -1072,17 +1072,17 @@ LAB_1414859d7:
                 ((privatePartySessionHSM_base *)this,LEAVE_PRIVATE_PARTY_SESSION);
       return;
     }
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_ClientFrame, leaving because First party removed the session\n"
     ;
   }
   else {
-    pcVar5 = 
+    fmt = 
     "PrivatePartySessionHSM::HandleHSMCallback_ClientFrame, leaving because there is no net connection\n"
     ;
   }
 LAB_1414856d1:
-  Com_Printf(0x19,pcVar5);
+  Com_Printf(0x19,fmt);
   privatePartySessionHSM_base::HSM_TriggerEvent
             ((privatePartySessionHSM_base *)this,LEAVE_PRIVATE_PARTY_SESSION);
   return;
@@ -1290,7 +1290,8 @@ void __thiscall PrivatePartySessionHSM::HandleHSMCallback_WakeUp(PrivatePartySes
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-PrivatePartySessionHSM::setSessionParams(PrivatePartySessionHSM *this,sessionParameters *param_1)
+PrivatePartySessionHSM::setSessionParams
+          (PrivatePartySessionHSM *this,sessionParameters *sessionParams)
 
 {
   undefined1 auStack_48 [32];
@@ -1300,10 +1301,12 @@ PrivatePartySessionHSM::setSessionParams(PrivatePartySessionHSM *this,sessionPar
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
-  sessionParameters::operator=(&this->m_targetSessionParams,param_1);
-  bdSecurityKey::~bdSecurityKey(&(param_1->m_joinInfo).communicationInfo.session.m_security.m_key);
-  bdSecurityID::~bdSecurityID(&(param_1->m_joinInfo).communicationInfo.session.m_security.m_id);
+  local_20 = sessionParams;
+  sessionParameters::operator=(&this->m_targetSessionParams,sessionParams);
+  bdSecurityKey::~bdSecurityKey
+            (&(sessionParams->m_joinInfo).communicationInfo.session.m_security.m_key);
+  bdSecurityID::~bdSecurityID
+            (&(sessionParams->m_joinInfo).communicationInfo.session.m_security.m_id);
   return;
 }
 
@@ -1330,7 +1333,7 @@ uint __thiscall PrivatePartySessionHSM::GetCurrentSessionVersion(PrivatePartySes
 
 bool __thiscall
 PrivatePartySessionHSM::GetCurrentSessionIdIfActiveAndHost
-          (PrivatePartySessionHSM *this,_GUID *param_1)
+          (PrivatePartySessionHSM *this,_GUID *sessionId)
 
 {
   bool bVar1;
@@ -1343,7 +1346,7 @@ PrivatePartySessionHSM::GetCurrentSessionIdIfActiveAndHost
     if (bVar1) {
       bVar1 = Plat_CheckIfPrivatePartySessionExistsForController(this->m_mainControllerIndex);
       if (bVar1) {
-        Plat_GetCurrentPrivatePartySessionId(this->m_mainControllerIndex,param_1);
+        Plat_GetCurrentPrivatePartySessionId(this->m_mainControllerIndex,sessionId);
         return true;
       }
     }
@@ -1360,20 +1363,20 @@ PrivatePartySessionHSM::GetCurrentSessionIdIfActiveAndHost
 
 void __thiscall
 PrivatePartySessionHSM::NewInviteJoinInitiated
-          (PrivatePartySessionHSM *this,PlatformInviteJoinAcceptData param_1)
+          (PrivatePartySessionHSM *this,PlatformInviteJoinAcceptData joinData)
 
 {
   longlong *plVar1;
   longlong *local_res18 [2];
   
-  plVar1 = *(longlong **)param_1.m_sessionJoinProtocolArgs;
+  plVar1 = *(longlong **)joinData.m_sessionJoinProtocolArgs;
   if (plVar1 != (longlong *)0x0) {
     (**(code **)(*plVar1 + 8))(plVar1);
   }
   local_res18[0] = plVar1;
   Plat_SetPlatformInviteJoinAcceptData((IProtocolActivatedEventArgs *)local_res18);
-  if (*(longlong **)param_1.m_sessionJoinProtocolArgs != (longlong *)0x0) {
-    (**(code **)(**(longlong **)param_1.m_sessionJoinProtocolArgs + 0x10))();
+  if (*(longlong **)joinData.m_sessionJoinProtocolArgs != (longlong *)0x0) {
+    (**(code **)(**(longlong **)joinData.m_sessionJoinProtocolArgs + 0x10))();
   }
   return;
 }
@@ -1801,15 +1804,15 @@ void __thiscall
 PrivatePartySessionHSM::LeaveSession_CompletedSuccessfully(PrivatePartySessionHSM *this)
 
 {
-  eHSMEvents eVar1;
+  eHSMEvents event;
   
   Com_Printf(0x19,"PrivatePartySessionHSM::LeaveSession_CompletedSuccessfully\n");
   this->m_sessionVersionNumber = this->m_sessionVersionNumber + 1;
-  eVar1 = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
+  event = REMOVE_SPLITSCREEN_USER_FROM_SESSION;
   if (this->m_secondaryControllerIndex == -1) {
-    eVar1 = LEAVE_PRIVATE_PARTY_SESSION_COMPLETE;
+    event = LEAVE_PRIVATE_PARTY_SESSION_COMPLETE;
   }
-  privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,eVar1);
+  privatePartySessionHSM_base::HSM_TriggerEvent((privatePartySessionHSM_base *)this,event);
   return;
 }
 
@@ -2341,7 +2344,7 @@ PrivatePartySessionHSM::LeavePendingFromFirstPartySessionRemoval(PrivatePartySes
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-PrivatePartySessionHSM::HSM_PrintDebugInfo(PrivatePartySessionHSM *this,char *param_1)
+PrivatePartySessionHSM::HSM_PrintDebugInfo(PrivatePartySessionHSM *this,char *pDebugString)
 
 {
   Com_Printf(0x10,"PrivatePartySessionHSM HSM DEBUG: %s");
@@ -2359,13 +2362,13 @@ PrivatePartySessionHSM::HSM_PrintDebugInfo(PrivatePartySessionHSM *this,char *pa
 char * __thiscall PrivatePartySessionHSM::GetCurrentStateString(PrivatePartySessionHSM *this)
 
 {
-  eHSMStates eVar1;
-  char *pcVar2;
+  eHSMStates state;
+  char *pcVar1;
   
-  eVar1 = privatePartySessionHSM_base::HSM_GetCurrentState((privatePartySessionHSM_base *)this);
-  pcVar2 = privatePartySessionHSM_base::ConvertStateToString
-                     ((privatePartySessionHSM_base *)this,eVar1);
-  return pcVar2;
+  state = privatePartySessionHSM_base::HSM_GetCurrentState((privatePartySessionHSM_base *)this);
+  pcVar1 = privatePartySessionHSM_base::ConvertStateToString
+                     ((privatePartySessionHSM_base *)this,state);
+  return pcVar1;
 }
 
 
@@ -2377,7 +2380,8 @@ char * __thiscall PrivatePartySessionHSM::GetCurrentStateString(PrivatePartySess
 /* WARNING: Enum "eHSMStates": Some values do not have unique names */
 
 void __thiscall
-PrivatePartySessionHSM::GetCurrentSessionIdString(PrivatePartySessionHSM *this,char *param_1)
+PrivatePartySessionHSM::GetCurrentSessionIdString
+          (PrivatePartySessionHSM *this,char *sessionIdStringOut)
 
 {
   bool bVar1;
@@ -2388,7 +2392,7 @@ PrivatePartySessionHSM::GetCurrentSessionIdString(PrivatePartySessionHSM *this,c
                         ((privatePartySessionHSM_base *)this,st_client), !bVar1)) {
     return;
   }
-  GetCurrentPrivatePartySessionIdString(this->m_mainControllerIndex,param_1);
+  GetCurrentPrivatePartySessionIdString(this->m_mainControllerIndex,sessionIdStringOut);
   return;
 }
 

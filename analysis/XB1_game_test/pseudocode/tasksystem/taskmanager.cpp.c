@@ -121,11 +121,11 @@ TaskItem * __thiscall TaskManager::AllocateNewTask(TaskManager *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::FreeTask(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::FreeTask(TaskManager *this,TaskItem *pTaskItem)
 
 {
-  GenericTask::ClearTask(&param_1->m_task);
-  param_1->m_state = TASKITEMSTATE_AVAILABLE;
+  GenericTask::ClearTask(&pTaskItem->m_task);
+  pTaskItem->m_state = TASKITEMSTATE_AVAILABLE;
   return;
 }
 
@@ -134,20 +134,21 @@ void __thiscall TaskManager::FreeTask(TaskManager *this,TaskItem *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::IncrementDebugTaskCounts(TaskManager *this,TaskCreateRequest *param_1)
+void __thiscall
+TaskManager::IncrementDebugTaskCounts(TaskManager *this,TaskCreateRequest *pTaskCreateRequest)
 
 {
   this->m_activeTaskCount = this->m_activeTaskCount + 1;
   if (this->m_peakTaskCount < this->m_activeTaskCount) {
     this->m_peakTaskCount = this->m_activeTaskCount;
   }
-  if ((param_1->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
+  if ((pTaskCreateRequest->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
     this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount + 1;
     if (this->m_peakDemonwareTaskCount < this->m_activeDemonwareTaskCount) {
       this->m_peakDemonwareTaskCount = this->m_activeDemonwareTaskCount;
     }
   }
-  if (param_1->m_asyncInfo != (IAsyncInfo *)0x0) {
+  if (pTaskCreateRequest->m_asyncInfo != (IAsyncInfo *)0x0) {
     this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount + 1;
     if (this->m_peakMicrosoftTaskCount < this->m_activeMicrosoftTaskCount) {
       this->m_peakMicrosoftTaskCount = this->m_activeMicrosoftTaskCount;
@@ -161,14 +162,14 @@ void __thiscall TaskManager::IncrementDebugTaskCounts(TaskManager *this,TaskCrea
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::DecrementDebugTaskCounts(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::DecrementDebugTaskCounts(TaskManager *this,TaskItem *pTaskItem)
 
 {
   this->m_activeTaskCount = this->m_activeTaskCount - 1;
-  if ((param_1->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
+  if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
     this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount - 1;
   }
-  if ((param_1->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
+  if ((pTaskItem->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
     this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount - 1;
   }
   return;
@@ -180,7 +181,9 @@ void __thiscall TaskManager::DecrementDebugTaskCounts(TaskManager *this,TaskItem
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateResult *param_2)
+TaskManager::CreateTask
+          (TaskManager *this,TaskCreateRequest *pTaskCreateRequest,
+          TaskCreateResult *pTaskCreateResult)
 
 {
   bdReference<bdRemoteTask> *pbVar1;
@@ -198,7 +201,8 @@ TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateR
   ulonglong uVar13;
   TaskItem *pTVar14;
   
-  if ((param_1 == (TaskCreateRequest *)0x0) || (param_2 == (TaskCreateResult *)0x0)) {
+  if ((pTaskCreateRequest == (TaskCreateRequest *)0x0) ||
+     (pTaskCreateResult == (TaskCreateResult *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x8c,
                        ASSERT_TYPE_ASSERT,"(pTaskCreateRequest && pTaskCreateResult)","%s");
@@ -221,14 +225,14 @@ TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateR
           if (this->m_peakTaskCount < this->m_activeTaskCount) {
             this->m_peakTaskCount = this->m_activeTaskCount;
           }
-          pbVar1 = &param_1->m_remoteDemonwareTask;
-          if ((param_1->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
+          pbVar1 = &pTaskCreateRequest->m_remoteDemonwareTask;
+          if ((pTaskCreateRequest->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
             this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount + 1;
             if (this->m_peakDemonwareTaskCount < this->m_activeDemonwareTaskCount) {
               this->m_peakDemonwareTaskCount = this->m_activeDemonwareTaskCount;
             }
           }
-          if (param_1->m_asyncInfo != (IAsyncInfo *)0x0) {
+          if (pTaskCreateRequest->m_asyncInfo != (IAsyncInfo *)0x0) {
             this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount + 1;
             if (this->m_peakMicrosoftTaskCount < this->m_activeMicrosoftTaskCount) {
               this->m_peakMicrosoftTaskCount = this->m_activeMicrosoftTaskCount;
@@ -259,18 +263,19 @@ TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateR
               UNLOCK();
             }
           }
-          (pTVar14->m_task).m_appTaskType = param_1->m_appTaskType;
-          (pTVar14->m_task).m_appData = param_1->m_appData;
-          (pTVar14->m_task).m_appSecondaryCallback = param_1->m_appSecondaryCallback;
-          (pTVar14->m_task).m_controllerIndex = param_1->m_controllerIndex;
-          (pTVar14->m_task).m_onCompletionCallback = param_1->m_onCompletionCallback;
-          (pTVar14->m_task).m_onUpdateCallback = param_1->m_onUpdateCallback;
-          (pTVar14->m_task).m_cancelTaskOnSignoutEvent = param_1->m_cancelTaskOnSignoutEvent;
-          uVar4 = param_1->m_timeoutInSeconds;
+          (pTVar14->m_task).m_appTaskType = pTaskCreateRequest->m_appTaskType;
+          (pTVar14->m_task).m_appData = pTaskCreateRequest->m_appData;
+          (pTVar14->m_task).m_appSecondaryCallback = pTaskCreateRequest->m_appSecondaryCallback;
+          (pTVar14->m_task).m_controllerIndex = pTaskCreateRequest->m_controllerIndex;
+          (pTVar14->m_task).m_onCompletionCallback = pTaskCreateRequest->m_onCompletionCallback;
+          (pTVar14->m_task).m_onUpdateCallback = pTaskCreateRequest->m_onUpdateCallback;
+          (pTVar14->m_task).m_cancelTaskOnSignoutEvent =
+               pTaskCreateRequest->m_cancelTaskOnSignoutEvent;
+          uVar4 = pTaskCreateRequest->m_timeoutInSeconds;
           (pTVar14->m_task).m_taskStartTimeInSeconds = iVar9 / 1000;
           (pTVar14->m_task).m_timeoutInSeconds = uVar4;
           (pTVar14->m_task).m_genericTaskState = TASKSTATE_PENDING;
-          pIVar6 = param_1->m_asyncInfo;
+          pIVar6 = pTaskCreateRequest->m_asyncInfo;
           pIVar12 = (pTVar14->m_task).m_asyncInfo;
           if (pIVar6 != pIVar12) {
             if (pIVar6 != (IAsyncInfo *)0x0) {
@@ -282,26 +287,26 @@ TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateR
             }
             (pTVar14->m_task).m_asyncInfo = pIVar6;
           }
-          if ((pbVar1->m_ptr != (bdRemoteTask *)0x0) && (param_1->m_asyncInfo != (IAsyncInfo *)0x0))
-          {
+          if ((pbVar1->m_ptr != (bdRemoteTask *)0x0) &&
+             (pTaskCreateRequest->m_asyncInfo != (IAsyncInfo *)0x0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",
                                0xb0,ASSERT_TYPE_ASSERT,
                                "(((pTaskCreateRequest->m_remoteDemonwareTask != (0)) && (pTaskCreateRequest->m_asyncInfo != nullptr)) == false)"
                                ,"%s");
           }
-          if (((param_1->m_onUpdateCallback == (_func___cdecl_void_GenericTask_ptr *)0x0) &&
-              (pbVar1->m_ptr == (bdRemoteTask *)0x0)) && (param_1->m_asyncInfo == (IAsyncInfo *)0x0)
-             ) {
+          if (((pTaskCreateRequest->m_onUpdateCallback == (_func___cdecl_void_GenericTask_ptr *)0x0)
+              && (pbVar1->m_ptr == (bdRemoteTask *)0x0)) &&
+             (pTaskCreateRequest->m_asyncInfo == (IAsyncInfo *)0x0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",
                                0xb4,ASSERT_TYPE_ASSERT,
                                "(pTaskCreateRequest->m_onUpdateCallback || pTaskCreateRequest->m_remoteDemonwareTask || pTaskCreateRequest->m_asyncInfo)"
                                ,"%s");
           }
-          if ((param_1->m_appSecondaryCallback !=
+          if ((pTaskCreateRequest->m_appSecondaryCallback !=
                (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) &&
-             (param_1->m_onCompletionCallback ==
+             (pTaskCreateRequest->m_onCompletionCallback ==
               (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",
@@ -309,9 +314,9 @@ TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateR
                                "(!pTaskCreateRequest->m_appSecondaryCallback || pTaskCreateRequest->m_onCompletionCallback)"
                                ,"%s");
           }
-          param_2->m_localTaskId = (pTVar14->m_task).m_localTaskId;
+          pTaskCreateResult->m_localTaskId = (pTVar14->m_task).m_localTaskId;
           bVar8 = true;
-          param_2->m_task = &pTVar14->m_task;
+          pTaskCreateResult->m_task = &pTVar14->m_task;
         }
         return bVar8;
       }
@@ -331,49 +336,50 @@ TaskManager::CreateTask(TaskManager *this,TaskCreateRequest *param_1,TaskCreateR
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::ResolveTask(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::ResolveTask(TaskManager *this,TaskItem *pTaskItem)
 
 {
   eTaskManagerTaskState eVar1;
   eTaskItemState eVar2;
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *p_Var3;
   
-  if (((param_1->m_task).m_genericTaskState != TASKSTATE_PENDING) && (0 < (int)param_1->m_state)) {
+  if (((pTaskItem->m_task).m_genericTaskState != TASKSTATE_PENDING) && (0 < (int)pTaskItem->m_state)
+     ) {
     Com_Printf(0x10,"ResolveTask resolving task with local id %d\n");
-    if (param_1->m_state == TASKITEMSTATE_IN_USE) {
-      eVar1 = (param_1->m_task).m_genericTaskState;
+    if (pTaskItem->m_state == TASKITEMSTATE_IN_USE) {
+      eVar1 = (pTaskItem->m_task).m_genericTaskState;
       if (eVar1 == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x117
                            ,ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
       }
-      p_Var3 = (param_1->m_task).m_onCompletionCallback;
+      p_Var3 = (pTaskItem->m_task).m_onCompletionCallback;
       if (p_Var3 != (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) {
-        eVar2 = param_1->m_state;
-        param_1->m_state = TASKITEMSTATE_IN_COMPLETE_CALLBACK;
-        (*p_Var3)(&param_1->m_task,eVar1);
-        param_1->m_state = eVar2;
+        eVar2 = pTaskItem->m_state;
+        pTaskItem->m_state = TASKITEMSTATE_IN_COMPLETE_CALLBACK;
+        (*p_Var3)(&pTaskItem->m_task,eVar1);
+        pTaskItem->m_state = eVar2;
         this->m_activeTaskCount = this->m_activeTaskCount - 1;
-        if ((param_1->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
+        if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
           this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount - 1;
         }
-        if ((param_1->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
+        if ((pTaskItem->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
           this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount - 1;
         }
-        GenericTask::ClearTask(&param_1->m_task);
-        GenericTask::ClearTask(&param_1->m_task);
-        param_1->m_state = TASKITEMSTATE_AVAILABLE;
+        GenericTask::ClearTask(&pTaskItem->m_task);
+        GenericTask::ClearTask(&pTaskItem->m_task);
+        pTaskItem->m_state = TASKITEMSTATE_AVAILABLE;
       }
       this->m_activeTaskCount = this->m_activeTaskCount - 1;
-      if ((param_1->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
+      if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
         this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount - 1;
       }
-      if ((param_1->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
+      if ((pTaskItem->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
         this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount - 1;
       }
-      GenericTask::ClearTask(&param_1->m_task);
-      GenericTask::ClearTask(&param_1->m_task);
-      param_1->m_state = TASKITEMSTATE_AVAILABLE;
+      GenericTask::ClearTask(&pTaskItem->m_task);
+      GenericTask::ClearTask(&pTaskItem->m_task);
+      pTaskItem->m_state = TASKITEMSTATE_AVAILABLE;
     }
     return;
   }
@@ -389,19 +395,19 @@ void __thiscall TaskManager::ResolveTask(TaskManager *this,TaskItem *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::ClearTaskSilently(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::ClearTaskSilently(TaskManager *this,TaskItem *pTaskItem)
 
 {
   this->m_activeTaskCount = this->m_activeTaskCount - 1;
-  if ((param_1->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
+  if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
     this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount - 1;
   }
-  if ((param_1->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
+  if ((pTaskItem->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
     this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount - 1;
   }
-  GenericTask::ClearTask(&param_1->m_task);
-  GenericTask::ClearTask(&param_1->m_task);
-  param_1->m_state = TASKITEMSTATE_AVAILABLE;
+  GenericTask::ClearTask(&pTaskItem->m_task);
+  GenericTask::ClearTask(&pTaskItem->m_task);
+  pTaskItem->m_state = TASKITEMSTATE_AVAILABLE;
   return;
 }
 
@@ -426,20 +432,20 @@ TaskItem * __thiscall TaskItem::TaskItem(TaskItem *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::CancelTaskSilently(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::CancelTaskSilently(TaskManager *this,TaskItem *pTaskItem)
 
 {
-  TaskItem::CancelGenericTask(param_1);
+  TaskItem::CancelGenericTask(pTaskItem);
   this->m_activeTaskCount = this->m_activeTaskCount - 1;
-  if ((param_1->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
+  if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
     this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount - 1;
   }
-  if ((param_1->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
+  if ((pTaskItem->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
     this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount - 1;
   }
-  GenericTask::ClearTask(&param_1->m_task);
-  GenericTask::ClearTask(&param_1->m_task);
-  param_1->m_state = TASKITEMSTATE_AVAILABLE;
+  GenericTask::ClearTask(&pTaskItem->m_task);
+  GenericTask::ClearTask(&pTaskItem->m_task);
+  pTaskItem->m_state = TASKITEMSTATE_AVAILABLE;
   return;
 }
 
@@ -488,7 +494,7 @@ void __thiscall TaskItem::~TaskItem(TaskItem *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-TaskItem * __thiscall TaskManager::FindTaskById(TaskManager *this,uint param_1)
+TaskItem * __thiscall TaskManager::FindTaskById(TaskManager *this,uint localTaskId)
 
 {
   TaskManager *pTVar1;
@@ -500,7 +506,7 @@ TaskItem * __thiscall TaskManager::FindTaskById(TaskManager *this,uint param_1)
   pTVar1 = this;
   uVar4 = uVar2;
   while ((iVar3 = (int)uVar4, (int)pTVar1->m_tasks[0].m_state < 1 ||
-         (pTVar1->m_tasks[0].m_task.m_localTaskId != param_1))) {
+         (pTVar1->m_tasks[0].m_task.m_localTaskId != localTaskId))) {
     uVar4 = (ulonglong)(iVar3 + 1);
     uVar2 = uVar2 + 1;
     pTVar1 = (TaskManager *)(pTVar1->m_tasks + 1);
@@ -544,7 +550,7 @@ void __thiscall TaskItem::CancelGenericTask(TaskItem *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall TaskManager::CancelTaskById(TaskManager *this,uint param_1)
+bool __thiscall TaskManager::CancelTaskById(TaskManager *this,uint localTaskId)
 
 {
   TaskManager *pTVar1;
@@ -558,7 +564,7 @@ bool __thiscall TaskManager::CancelTaskById(TaskManager *this,uint param_1)
   pTVar1 = this;
   uVar4 = uVar2;
   while ((iVar3 = (int)uVar4, (int)pTVar1->m_tasks[0].m_state < 1 ||
-         (pTVar1->m_tasks[0].m_task.m_localTaskId != param_1))) {
+         (pTVar1->m_tasks[0].m_task.m_localTaskId != localTaskId))) {
     uVar4 = (ulonglong)(iVar3 + 1);
     uVar2 = uVar2 + 1;
     pTVar1 = (TaskManager *)(pTVar1->m_tasks + 1);
@@ -585,33 +591,33 @@ bool __thiscall TaskManager::CancelTaskById(TaskManager *this,uint param_1)
 
 void __thiscall
 TaskManager::IssueApplicationOnCompleteCallback
-          (TaskManager *this,TaskItem *param_1,eTaskManagerTaskState param_2)
+          (TaskManager *this,TaskItem *pTaskItem,eTaskManagerTaskState taskState)
 
 {
   eTaskItemState eVar1;
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *p_Var2;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  p_Var2 = (param_1->m_task).m_onCompletionCallback;
+  p_Var2 = (pTaskItem->m_task).m_onCompletionCallback;
   if (p_Var2 != (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) {
-    eVar1 = param_1->m_state;
-    param_1->m_state = TASKITEMSTATE_IN_COMPLETE_CALLBACK;
-    (*p_Var2)(&param_1->m_task,param_2);
-    param_1->m_state = eVar1;
+    eVar1 = pTaskItem->m_state;
+    pTaskItem->m_state = TASKITEMSTATE_IN_COMPLETE_CALLBACK;
+    (*p_Var2)(&pTaskItem->m_task,taskState);
+    pTaskItem->m_state = eVar1;
     this->m_activeTaskCount = this->m_activeTaskCount - 1;
-    if ((param_1->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
+    if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
       this->m_activeDemonwareTaskCount = this->m_activeDemonwareTaskCount - 1;
     }
-    if ((param_1->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
+    if ((pTaskItem->m_task).m_asyncInfo != (IAsyncInfo *)0x0) {
       this->m_activeMicrosoftTaskCount = this->m_activeMicrosoftTaskCount - 1;
     }
-    GenericTask::ClearTask(&param_1->m_task);
-    GenericTask::ClearTask(&param_1->m_task);
-    param_1->m_state = TASKITEMSTATE_AVAILABLE;
+    GenericTask::ClearTask(&pTaskItem->m_task);
+    GenericTask::ClearTask(&pTaskItem->m_task);
+    pTaskItem->m_state = TASKITEMSTATE_AVAILABLE;
   }
   return;
 }
@@ -621,19 +627,19 @@ TaskManager::IssueApplicationOnCompleteCallback
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::UpdateTaskUsingAppCallback(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::UpdateTaskUsingAppCallback(TaskManager *this,TaskItem *pTaskItem)
 
 {
   eTaskItemState eVar1;
   eTaskManagerTaskState eVar2;
   
-  eVar1 = param_1->m_state;
-  param_1->m_state = TASKITEMSTATE_IN_UPDATE_CALLBACK;
-  (*(param_1->m_task).m_onUpdateCallback)(&param_1->m_task);
-  eVar2 = (param_1->m_task).m_genericTaskState;
-  param_1->m_state = eVar1;
+  eVar1 = pTaskItem->m_state;
+  pTaskItem->m_state = TASKITEMSTATE_IN_UPDATE_CALLBACK;
+  (*(pTaskItem->m_task).m_onUpdateCallback)(&pTaskItem->m_task);
+  eVar2 = (pTaskItem->m_task).m_genericTaskState;
+  pTaskItem->m_state = eVar1;
   if (eVar2 != TASKSTATE_PENDING) {
-    ResolveTask(this,param_1);
+    ResolveTask(this,pTaskItem);
   }
   return;
 }
@@ -644,7 +650,7 @@ void __thiscall TaskManager::UpdateTaskUsingAppCallback(TaskManager *this,TaskIt
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 eTaskManagerTaskState __thiscall
-TaskManager::UpdateAsyncOpTask(TaskManager *this,GenericTask *param_1)
+TaskManager::UpdateAsyncOpTask(TaskManager *this,GenericTask *pTask)
 
 {
   int iVar1;
@@ -655,14 +661,14 @@ TaskManager::UpdateAsyncOpTask(TaskManager *this,GenericTask *param_1)
   Box<Windows::Foundation::HResult> *local_res18;
   String *local_res20;
   
-  if (param_1->m_asyncInfo == (IAsyncInfo *)0x0) {
+  if (pTask->m_asyncInfo == (IAsyncInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(pTask->m_asyncInfo != nullptr)","%s");
   }
   eVar3 = TASKSTATE_SUCCESS;
   local_res10[0].Value = 0;
-  iVar1 = (**(code **)((longlong)*param_1->m_asyncInfo + 0x38))(param_1->m_asyncInfo,local_res10);
+  iVar1 = (**(code **)((longlong)*pTask->m_asyncInfo + 0x38))(pTask->m_asyncInfo,local_res10);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
@@ -675,8 +681,7 @@ TaskManager::UpdateAsyncOpTask(TaskManager *this,GenericTask *param_1)
       eVar3 = TASKSTATE_PENDING;
       if (local_res10[0].Value == 3) {
         local_res10[0].Value = 0;
-        iVar1 = (**(code **)((longlong)*param_1->m_asyncInfo + 0x40))
-                          (param_1->m_asyncInfo,local_res10);
+        iVar1 = (**(code **)((longlong)*pTask->m_asyncInfo + 0x40))(pTask->m_asyncInfo,local_res10);
         if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar1);
@@ -697,7 +702,7 @@ TaskManager::UpdateAsyncOpTask(TaskManager *this,GenericTask *param_1)
       }
     }
   }
-  param_1->m_genericTaskState = eVar3;
+  pTask->m_genericTaskState = eVar3;
   return eVar3;
 }
 
@@ -706,7 +711,7 @@ TaskManager::UpdateAsyncOpTask(TaskManager *this,GenericTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::UpdateTaskUsingAsyncOp(TaskManager *this,TaskItem *param_1)
+void __thiscall TaskManager::UpdateTaskUsingAsyncOp(TaskManager *this,TaskItem *pTaskItem)
 
 {
   IAsyncInfo *pIVar1;
@@ -718,12 +723,12 @@ void __thiscall TaskManager::UpdateTaskUsingAsyncOp(TaskManager *this,TaskItem *
   HResult local_res18 [2];
   Box<Windows::Foundation::HResult> *local_res20;
   
-  if ((param_1->m_task).m_asyncInfo == (IAsyncInfo *)0x0) {
+  if ((pTaskItem->m_task).m_asyncInfo == (IAsyncInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(pTask->m_asyncInfo != nullptr)","%s");
   }
-  pIVar1 = (param_1->m_task).m_asyncInfo;
+  pIVar1 = (pTaskItem->m_task).m_asyncInfo;
   eVar4 = TASKSTATE_SUCCESS;
   local_res10[0] = 0;
   iVar2 = (**(code **)((longlong)*pIVar1 + 0x38))(pIVar1,local_res10);
@@ -738,7 +743,7 @@ void __thiscall TaskManager::UpdateTaskUsingAsyncOp(TaskManager *this,TaskItem *
     else {
       eVar4 = TASKSTATE_PENDING;
       if (local_res10[0] == 3) {
-        pIVar1 = (param_1->m_task).m_asyncInfo;
+        pIVar1 = (pTaskItem->m_task).m_asyncInfo;
         local_res18[0].Value = 0;
         iVar2 = (**(code **)((longlong)*pIVar1 + 0x40))(pIVar1,local_res18);
         if (iVar2 < 0) {
@@ -760,9 +765,9 @@ void __thiscall TaskManager::UpdateTaskUsingAsyncOp(TaskManager *this,TaskItem *
       }
     }
   }
-  (param_1->m_task).m_genericTaskState = eVar4;
+  (pTaskItem->m_task).m_genericTaskState = eVar4;
   if (eVar4 != TASKSTATE_PENDING) {
-    ResolveTask(this,param_1);
+    ResolveTask(this,pTaskItem);
   }
   return;
 }
@@ -773,20 +778,20 @@ void __thiscall TaskManager::UpdateTaskUsingAsyncOp(TaskManager *this,TaskItem *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 eTaskManagerTaskState __thiscall
-TaskManager::UpdateDemonwareTask(TaskManager *this,GenericTask *param_1)
+TaskManager::UpdateDemonwareTask(TaskManager *this,GenericTask *pTask)
 
 {
   undefined4 uVar1;
   bdLobbyErrorCode bVar2;
   eTaskManagerTaskState eVar3;
   
-  if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+  if ((pTask->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(pTask->m_remoteDemonwareTask != (0))","%s");
   }
   eVar3 = TASKSTATE_PENDING;
-  uVar1 = (**(code **)(((param_1->m_remoteDemonwareTask).m_ptr)->_padding_ + 8))();
+  uVar1 = (**(code **)(((pTask->m_remoteDemonwareTask).m_ptr)->_padding_ + 8))();
   switch(uVar1) {
   case 0:
   case 3:
@@ -795,14 +800,14 @@ TaskManager::UpdateDemonwareTask(TaskManager *this,GenericTask *param_1)
     eVar3 = TASKSTATE_ERROR;
     break;
   case 2:
-    bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    param_1->m_genericTaskState = (uint)(bVar2 != BD_NO_ERROR);
+    bVar2 = bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    pTask->m_genericTaskState = (uint)(bVar2 != BD_NO_ERROR);
     return (eTaskManagerTaskState)(bVar2 != BD_NO_ERROR);
   case 5:
-    param_1->m_genericTaskState = TASKSTATE_CANCELED;
+    pTask->m_genericTaskState = TASKSTATE_CANCELED;
     return TASKSTATE_CANCELED;
   }
-  param_1->m_genericTaskState = eVar3;
+  pTask->m_genericTaskState = eVar3;
   return eVar3;
 }
 
@@ -811,12 +816,12 @@ TaskManager::UpdateDemonwareTask(TaskManager *this,GenericTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall TaskManager::ShouldRunTaskBreaker(TaskManager *this,TaskType param_1)
+bool __thiscall TaskManager::ShouldRunTaskBreaker(TaskManager *this,TaskType taskType)
 
 {
   bool bVar1;
   
-  bVar1 = TaskBreaker_ShouldHandleCall(param_1);
+  bVar1 = TaskBreaker_ShouldHandleCall(taskType);
   return bVar1;
 }
 
@@ -827,15 +832,16 @@ bool __thiscall TaskManager::ShouldRunTaskBreaker(TaskManager *this,TaskType par
 
 bool __thiscall
 TaskManager::CreateBreakerTask
-          (TaskManager *this,TaskType param_1,TaskCreateRequest *param_2,TaskCreateResult *param_3)
+          (TaskManager *this,TaskType taskType,TaskCreateRequest *pTaskCreateRequest,
+          TaskCreateResult *pTaskCreateResult)
 
 {
   uint uVar1;
   
   uVar1 = this->m_nextLocalTaskId;
   this->m_nextLocalTaskId = uVar1 + 1;
-  param_3->m_localTaskId = uVar1;
-  TaskBreaker_CreateTask(param_1,param_2,param_3);
+  pTaskCreateResult->m_localTaskId = uVar1;
+  TaskBreaker_CreateTask(taskType,pTaskCreateRequest,pTaskCreateResult);
   return true;
 }
 
@@ -844,20 +850,21 @@ TaskManager::CreateBreakerTask
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::UpdateTaskUsingRemoteTaskReference(TaskManager *this,TaskItem *param_1)
+void __thiscall
+TaskManager::UpdateTaskUsingRemoteTaskReference(TaskManager *this,TaskItem *pTaskItem)
 
 {
   undefined4 uVar1;
   bdLobbyErrorCode bVar2;
   eTaskManagerTaskState eVar3;
   
-  if ((param_1->m_task).m_remoteDemonwareTask.m_ptr == (bdRemoteTask *)0x0) {
+  if ((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr == (bdRemoteTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\tasksystem\\taskmanager.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(pTask->m_remoteDemonwareTask != (0))","%s");
   }
   eVar3 = TASKSTATE_PENDING;
-  uVar1 = (**(code **)(((param_1->m_task).m_remoteDemonwareTask.m_ptr)->_padding_ + 8))();
+  uVar1 = (**(code **)(((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr)->_padding_ + 8))();
   switch(uVar1) {
   case 0:
   case 3:
@@ -866,15 +873,15 @@ void __thiscall TaskManager::UpdateTaskUsingRemoteTaskReference(TaskManager *thi
     eVar3 = TASKSTATE_ERROR;
     break;
   case 2:
-    bVar2 = bdRemoteTask::getErrorCode((param_1->m_task).m_remoteDemonwareTask.m_ptr);
+    bVar2 = bdRemoteTask::getErrorCode((pTaskItem->m_task).m_remoteDemonwareTask.m_ptr);
     eVar3 = (eTaskManagerTaskState)(bVar2 != BD_NO_ERROR);
     break;
   case 5:
     eVar3 = TASKSTATE_CANCELED;
   }
-  (param_1->m_task).m_genericTaskState = eVar3;
+  (pTaskItem->m_task).m_genericTaskState = eVar3;
   if (eVar3 != TASKSTATE_PENDING) {
-    ResolveTask(this,param_1);
+    ResolveTask(this,pTaskItem);
   }
   return;
 }
@@ -1028,8 +1035,8 @@ void __thiscall TaskManager::OnComError_ErrorCleanup(TaskManager *this)
 {
   bool bVar1;
   bdReference<bdRemoteTask> *pbVar2;
-  TaskManager *pTVar3;
-  longlong lVar4;
+  TaskManager *pTaskItem;
+  longlong lVar3;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -1038,12 +1045,12 @@ void __thiscall TaskManager::OnComError_ErrorCleanup(TaskManager *this)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   pbVar2 = &this->m_tasks[0].m_task.m_remoteDemonwareTask;
-  lVar4 = 0x80;
-  pTVar3 = this;
+  lVar3 = 0x80;
+  pTaskItem = this;
   do {
     if (*(int *)(pbVar2 + -4) == 2) {
       *(eTaskManagerTaskState *)(pbVar2 + 1) = TASKSTATE_COM_ERROR_THROWN;
-      ResolveTask(this,pTVar3->m_tasks);
+      ResolveTask(this,pTaskItem->m_tasks);
     }
     else if (*(int *)(pbVar2 + -4) == 3) {
       this->m_activeTaskCount = this->m_activeTaskCount - 1;
@@ -1057,10 +1064,10 @@ void __thiscall TaskManager::OnComError_ErrorCleanup(TaskManager *this)
       GenericTask::ClearTask((GenericTask *)(pbVar2 + -3));
       *(undefined4 *)(pbVar2 + -4) = 0;
     }
-    pTVar3 = (TaskManager *)(pTVar3->m_tasks + 1);
+    pTaskItem = (TaskManager *)(pTaskItem->m_tasks + 1);
     pbVar2 = pbVar2 + 0xb;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return;
 }
 
@@ -1069,7 +1076,7 @@ void __thiscall TaskManager::OnComError_ErrorCleanup(TaskManager *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::OnSignoutEvent(TaskManager *this,int param_1)
+void __thiscall TaskManager::OnSignoutEvent(TaskManager *this,int controllerIndex)
 
 {
   TaskManager *pTVar1;
@@ -1082,7 +1089,7 @@ void __thiscall TaskManager::OnSignoutEvent(TaskManager *this,int param_1)
   this_00 = this;
   do {
     if (((0 < (int)pTVar1->m_tasks[0].m_state) &&
-        (this->m_tasks[0].m_task.m_controllerIndex == param_1)) &&
+        (this->m_tasks[0].m_task.m_controllerIndex == controllerIndex)) &&
        (this->m_tasks[0].m_task.m_cancelTaskOnSignoutEvent != false)) {
       Com_Printf(0x10,"OnSignoutEvent cleaning up task with local id %d in iwTaskState %d\n");
       TaskItem::CancelGenericTask(this_00->m_tasks);
@@ -1100,21 +1107,21 @@ void __thiscall TaskManager::OnSignoutEvent(TaskManager *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall TaskManager::CancelAll(TaskManager *this,bool param_1)
+void __thiscall TaskManager::CancelAll(TaskManager *this,bool triggerCallbacks)
 
 {
   bdReference<bdRemoteTask> *pbVar1;
-  TaskManager *pTVar2;
-  longlong lVar3;
+  TaskManager *pTaskItem;
+  longlong lVar2;
   
   Com_Printf(0x10,"CancelAll called\n");
   pbVar1 = &this->m_tasks[0].m_task.m_remoteDemonwareTask;
-  lVar3 = 0x80;
-  pTVar2 = this;
+  lVar2 = 0x80;
+  pTaskItem = this;
   do {
     if (0 < *(int *)(pbVar1 + -4)) {
       Com_Printf(0x10,"CancelAll cleaning up task with local id %d in iwTaskState %d\n");
-      if (param_1) {
+      if (triggerCallbacks) {
         if (pbVar1->m_ptr != (bdRemoteTask *)0x0) {
           if ((int)pbVar1->m_ptr->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1125,7 +1132,7 @@ void __thiscall TaskManager::CancelAll(TaskManager *this,bool param_1)
           bdRemoteTask::cancelTask(pbVar1->m_ptr);
         }
         *(eTaskManagerTaskState *)(pbVar1 + 1) = TASKSTATE_CANCELED;
-        ResolveTask(this,pTVar2->m_tasks);
+        ResolveTask(this,pTaskItem->m_tasks);
       }
       else {
         TaskItem::CancelGenericTask((TaskItem *)(pbVar1 + -4));
@@ -1141,10 +1148,10 @@ void __thiscall TaskManager::CancelAll(TaskManager *this,bool param_1)
         *(undefined4 *)(pbVar1 + -4) = 0;
       }
     }
-    pTVar2 = (TaskManager *)(pTVar2->m_tasks + 1);
+    pTaskItem = (TaskManager *)(pTaskItem->m_tasks + 1);
     pbVar1 = pbVar1 + 0xb;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
   return;
 }
 
@@ -1154,7 +1161,7 @@ void __thiscall TaskManager::CancelAll(TaskManager *this,bool param_1)
 
 CustomBox<Windows::Foundation::HResult> * __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::CustomBox<Windows::Foundation::HResult>
-          (CustomBox<Windows::Foundation::HResult> *this,HResult param_1)
+          (CustomBox<Windows::Foundation::HResult> *this,HResult value)
 
 {
   void *pvVar1;
@@ -1172,7 +1179,7 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::CustomBox<Windows::F
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
-  (this->value_).Value = param_1.Value;
+  (this->value_).Value = value.Value;
   pvVar1 = GetIBoxVtable(this);
   this->_padding_ = (longlong)pvVar1;
   return this;
@@ -1217,7 +1224,7 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::ToString
 
 Box<Windows::Foundation::HResult> * __thiscall
 Platform::Box<Windows::Foundation::HResult>::Box<Windows::Foundation::HResult>
-          (Box<Windows::Foundation::HResult> *this,HResult param_1)
+          (Box<Windows::Foundation::HResult> *this,HResult __valueArg)
 
 {
   int iVar1;
@@ -1230,7 +1237,7 @@ Platform::Box<Windows::Foundation::HResult>::Box<Windows::Foundation::HResult>
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  local_res10[0].Value = param_1.Value;
+  local_res10[0].Value = __valueArg.Value;
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) <
        `public:___cdecl_Platform::Box<Windows::Foundation::HResult>::Box<Windows::Foundation::HResult>(Windows::Foundation::HResult)___ptr64'
@@ -1297,13 +1304,13 @@ Platform::Box<Windows::Foundation::HResult>::Box<Windows::Foundation::HResult>
 // 1417DF3A0  __abi_create_box<Windows::Foundation::HResult>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1743)
 
 Box<Windows::Foundation::HResult> * __cdecl
-__abi_create_box<Windows::Foundation::HResult>(HResult param_1)
+__abi_create_box<Windows::Foundation::HResult>(HResult __boxValueArg)
 
 {
   Box<Windows::Foundation::HResult> *pBVar1;
   
   pBVar1 = Platform::Box<Windows::Foundation::HResult>::Box<Windows::Foundation::HResult>
-                     ((Box<Windows::Foundation::HResult> *)0x0,param_1);
+                     ((Box<Windows::Foundation::HResult> *)0x0,__boxValueArg);
   return pBVar1;
 }
 
@@ -1514,7 +1521,7 @@ __abi_AddRef_adjustor_40__(_Platform__Object_ *this)
 
 long __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -1548,7 +1555,7 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -1633,13 +1640,13 @@ __abi_GetIids_adjustor_40__(_Platform__Object_ *this,ulong *param_1,Guid **param
 
 long __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.IReference`1<Windows.Foundation.HResult>",0x3b,param_1);
+                    (L"Windows.Foundation.IReference`1<Windows.Foundation.HResult>",0x3b,__param0);
   return lVar1;
 }
 
@@ -1724,10 +1731,10 @@ __abi_GetRuntimeClassName_adjustor_40__(_Platform__Object_ *this,HSTRING__ **par
 
 long __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -1812,7 +1819,7 @@ __abi_GetTrustLevel_adjustor_40__(_Platform__Object_ *this,__abi_TrustLevel *par
 
 long __thiscall
 ___abi_Platform___IBox_VHResult_Foundation_Windows______abi_get_Value__Q__IBox_VHResult_Foundation_Windows___Platform____CustomBox_VHResult_Foundation_Windows___Details_2_UE_AAAJPEAVHResult_Foundation_Windows___Z
-          (void *this,HResult *param_1)
+          (void *this,HResult *__abi_returnValue)
 
 {
   undefined8 in_R9;
@@ -1821,9 +1828,9 @@ ___abi_Platform___IBox_VHResult_Foundation_Windows______abi_get_Value__Q__IBox_V
   
   uVar1 = 0xfffffffffffffffe;
   memset(local_res8,0,4);
-  param_1->Value = (int)local_res8[0];
+  __abi_returnValue->Value = (int)local_res8[0];
   (**(code **)(*(longlong *)this + 0x38))(this,local_res8,*(longlong *)this,in_R9,uVar1);
-  param_1->Value = (int)local_res8[0];
+  __abi_returnValue->Value = (int)local_res8[0];
   return 0;
 }
 
@@ -1832,7 +1839,7 @@ ___abi_Platform___IBox_VHResult_Foundation_Windows______abi_get_Value__Q__IBox_V
 
 long __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Details::IPrintable]::
-__abi_Platform_Details_IPrintable____abi_ToString(void *this,String **param_1)
+__abi_Platform_Details_IPrintable____abi_ToString(void *this,String **__abi_returnValue)
 
 {
   int iVar1;
@@ -1846,7 +1853,7 @@ __abi_Platform_Details_IPrintable____abi_ToString(void *this,String **param_1)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  *param_1 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   pSVar2 = __abi_details::__abi_ObjectToString(this,false);
   pSVar3 = (String *)0x0;
   local_res10 = pSVar2;
@@ -1866,7 +1873,7 @@ __abi_Platform_Details_IPrintable____abi_ToString(void *this,String **param_1)
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(pSVar3);
-  *param_1 = pSVar2;
+  *__abi_returnValue = pSVar2;
   return 0;
 }
 
@@ -1896,19 +1903,19 @@ __abi_Platform_Details_IPrintable____abi_ToString_adjustor_16__
 long __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
   
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x38);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -1938,7 +1945,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_32_
 
 long __thiscall
 Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -1968,32 +1975,32 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x6ff27a1e &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x59b74b6a)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0xd2e3c4e &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x6cbab812)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x59b74b6a)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0xd2e3c4e &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x6cbab812)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-        *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -2004,38 +2011,38 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0xde0cbaeb) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x4a458065)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x2b364e6a)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x4c4506bd)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x4a458065)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x2b364e6a)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x4c4506bd)) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar25 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -2043,7 +2050,7 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -2054,7 +2061,7 @@ Platform::Details::CustomBox<Windows::Foundation::HResult>::[Platform::Object]::
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -2279,16 +2286,16 @@ __abi_Release_adjustor_40__(_Platform__Object_ *this)
 HResult __thiscall Windows::Foundation::IAsyncInfo::ErrorCode::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined4 *in_RDX;
   
   *in_RDX = 0;
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))();
+  if (-1 < __hrArg) {
     return (HResult)(int)in_RDX;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2297,16 +2304,16 @@ HResult __thiscall Windows::Foundation::IAsyncInfo::ErrorCode::get(void *this)
 AsyncStatus __thiscall Windows::Foundation::IAsyncInfo::Status::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   AsyncStatus local_res8 [8];
   
   local_res8[0] = Started;
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

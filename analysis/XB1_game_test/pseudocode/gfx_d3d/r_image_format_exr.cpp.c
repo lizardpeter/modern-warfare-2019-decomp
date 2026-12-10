@@ -2,10 +2,10 @@
 
 // 1422C6060  EXR_GetStatusString  (gfx_d3d/r_image_format_exr.cpp:17)
 
-char * __cdecl EXR_GetStatusString(ExrStatus param_1)
+char * __cdecl EXR_GetStatusString(ExrStatus status)
 
 {
-  switch(param_1) {
+  switch(status) {
   case SUCCESS:
     return "Success";
   case ERROR_UNKNOWN_ERROR:
@@ -58,42 +58,42 @@ char * __cdecl EXR_GetStatusString(ExrStatus param_1)
 
 // 1422C5F50  EXR_GetBox2iWidth  (gfx_d3d/r_image_format_exr.cpp:92)
 
-int __cdecl EXR_GetBox2iWidth(ExrBox2i *param_1)
+int __cdecl EXR_GetBox2iWidth(ExrBox2i *exrBox2i)
 
 {
-  if (param_1 == (ExrBox2i *)0x0) {
+  if (exrBox2i == (ExrBox2i *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr.cpp",0x5d,
                        ASSERT_TYPE_SANITY,"( exrBox2i )","%s");
   }
-  return (param_1->xMax - param_1->xMin) + 1;
+  return (exrBox2i->xMax - exrBox2i->xMin) + 1;
 }
 
 
 // 1422C5EE0  EXR_GetBox2iHeight  (gfx_d3d/r_image_format_exr.cpp:99)
 
-int __cdecl EXR_GetBox2iHeight(ExrBox2i *param_1)
+int __cdecl EXR_GetBox2iHeight(ExrBox2i *exrBox2i)
 
 {
-  if (param_1 == (ExrBox2i *)0x0) {
+  if (exrBox2i == (ExrBox2i *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr.cpp",100,
                        ASSERT_TYPE_SANITY,"( exrBox2i )","%s");
   }
-  return (param_1->yMax - param_1->yMin) + 1;
+  return (exrBox2i->yMax - exrBox2i->yMin) + 1;
 }
 
 
 // 1422C6030  EXR_GetSizeofPixelType  (gfx_d3d/r_image_format_exr.cpp:106)
 
-uint __cdecl EXR_GetSizeofPixelType(ExrPixelType param_1)
+uint __cdecl EXR_GetSizeofPixelType(ExrPixelType pixelType)
 
 {
-  if (param_1 != EXR_PIXEL_TYPE_UINT) {
-    if (param_1 == EXR_PIXEL_TYPE_HALF) {
+  if (pixelType != EXR_PIXEL_TYPE_UINT) {
+    if (pixelType == EXR_PIXEL_TYPE_HALF) {
       return 2;
     }
-    if (param_1 != EXR_PIXEL_TYPE_FLOAT) {
+    if (pixelType != EXR_PIXEL_TYPE_FLOAT) {
       return 0;
     }
   }
@@ -103,10 +103,10 @@ uint __cdecl EXR_GetSizeofPixelType(ExrPixelType param_1)
 
 // 1422C5FC0  EXR_GetScanlinesPerBlock  (gfx_d3d/r_image_format_exr.cpp:127)
 
-uint __cdecl EXR_GetScanlinesPerBlock(ExrCompression param_1)
+uint __cdecl EXR_GetScanlinesPerBlock(ExrCompression compression)
 
 {
-  switch(param_1) {
+  switch(compression) {
   default:
     return 1;
   case EXR_ZIP_COMPRESSION:
@@ -122,61 +122,61 @@ uint __cdecl EXR_GetScanlinesPerBlock(ExrCompression param_1)
 
 // 1422C6210  EXR_GetVersionNumber  (gfx_d3d/r_image_format_exr.cpp:160)
 
-uchar __cdecl EXR_GetVersionNumber(ExrVersion *param_1)
+uchar __cdecl EXR_GetVersionNumber(ExrVersion *exrVersion)
 
 {
-  return (uchar)param_1->version;
+  return (uchar)exrVersion->version;
 }
 
 
 // 1422C6220  EXR_GetVersionTiled  (gfx_d3d/r_image_format_exr.cpp:166)
 
-bool __cdecl EXR_GetVersionTiled(ExrVersion *param_1)
+bool __cdecl EXR_GetVersionTiled(ExrVersion *exrVersion)
 
 {
-  return (bool)((byte)(param_1->version >> 9) & 1);
+  return (bool)((byte)(exrVersion->version >> 9) & 1);
 }
 
 
 // 1422C61E0  EXR_GetVersionLongName  (gfx_d3d/r_image_format_exr.cpp:172)
 
-bool __cdecl EXR_GetVersionLongName(ExrVersion *param_1)
+bool __cdecl EXR_GetVersionLongName(ExrVersion *exrVersion)
 
 {
-  return (bool)((byte)(param_1->version >> 10) & 1);
+  return (bool)((byte)(exrVersion->version >> 10) & 1);
 }
 
 
 // 1422C6200  EXR_GetVersionNonImage  (gfx_d3d/r_image_format_exr.cpp:178)
 
-bool __cdecl EXR_GetVersionNonImage(ExrVersion *param_1)
+bool __cdecl EXR_GetVersionNonImage(ExrVersion *exrVersion)
 
 {
-  return (bool)((byte)(param_1->version >> 0xb) & 1);
+  return (bool)((byte)(exrVersion->version >> 0xb) & 1);
 }
 
 
 // 1422C61F0  EXR_GetVersionMultipart  (gfx_d3d/r_image_format_exr.cpp:184)
 
-bool __cdecl EXR_GetVersionMultipart(ExrVersion *param_1)
+bool __cdecl EXR_GetVersionMultipart(ExrVersion *exrVersion)
 
 {
-  return (bool)((byte)(param_1->version >> 0xc) & 1);
+  return (bool)((byte)(exrVersion->version >> 0xc) & 1);
 }
 
 
 // 1422C63F0  EXR_HeaderIsNull  (gfx_d3d/r_image_format_exr.cpp:190)
 
-bool __cdecl EXR_HeaderIsNull(ExrHeader *param_1)
+bool __cdecl EXR_HeaderIsNull(ExrHeader *exrHeader)
 
 {
-  return param_1->attributeCount == 0;
+  return exrHeader->attributeCount == 0;
 }
 
 
 // 1422C6240  EXR_HeaderFindAttribute  (gfx_d3d/r_image_format_exr.cpp:196)
 
-ExrAttribute * __cdecl EXR_HeaderFindAttribute(ExrHeader *param_1,char *param_2)
+ExrAttribute * __cdecl EXR_HeaderFindAttribute(ExrHeader *exrHeader,char *searchName)
 
 {
   char *pcVar1;
@@ -186,29 +186,29 @@ ExrAttribute * __cdecl EXR_HeaderFindAttribute(ExrHeader *param_1,char *param_2)
   uint uVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (searchName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_format_exr.cpp",0xc5,
                        ASSERT_TYPE_SANITY,"( searchName )","%s");
   }
   uVar5 = 0;
-  if (param_1->attributeCount != 0) {
+  if (exrHeader->attributeCount != 0) {
     do {
-      pEVar2 = param_1->attributes + uVar5;
+      pEVar2 = exrHeader->attributes + uVar5;
       if (pEVar2 == (ExrAttribute *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (param_2 == (char *)0x0) {
+      if (searchName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pcVar4 = param_2;
+      pcVar4 = searchName;
       lVar6 = 0x100;
       while( true ) {
-        pcVar1 = pcVar4 + ((longlong)pEVar2 - (longlong)param_2);
+        pcVar1 = pcVar4 + ((longlong)pEVar2 - (longlong)searchName);
         cVar3 = *pcVar4;
         pcVar4 = pcVar4 + 1;
         if (lVar6 == 0) {
@@ -221,7 +221,7 @@ ExrAttribute * __cdecl EXR_HeaderFindAttribute(ExrHeader *param_1,char *param_2)
         }
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_1->attributeCount);
+    } while (uVar5 < exrHeader->attributeCount);
   }
   return (ExrAttribute *)0x0;
 }
@@ -229,12 +229,12 @@ ExrAttribute * __cdecl EXR_HeaderFindAttribute(ExrHeader *param_1,char *param_2)
 
 // 1422C6400  EXR_TempAlloc  (gfx_d3d/r_image_format_exr.cpp:213)
 
-void * __cdecl EXR_TempAlloc(ulong64 param_1)
+void * __cdecl EXR_TempAlloc(ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = Mem_Virtual_Alloc(param_1,"exr",TRACK_RENDERER_MISC);
+  pvVar1 = Mem_Virtual_Alloc(size,"exr",TRACK_RENDERER_MISC);
   return pvVar1;
 }
 
@@ -243,107 +243,107 @@ void * __cdecl EXR_TempAlloc(ulong64 param_1)
 // global s_virtualAllocations 14b2ca880 HighGlobal undefined8 (8)
 // global s_virtualAllocLock 14b2ca89c HighGlobal threadId_t (4)
 
-void __cdecl EXR_TempFree(void *param_1)
+void __cdecl EXR_TempFree(void *buffer)
 
 {
   fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar1;
-  IWMemID IVar2;
-  IWMemID IVar3;
+  IWMemID allocatorID;
+  IWMemID allocatorID_00;
+  undefined8 uVar2;
+  undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  undefined8 uVar6;
-  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar7;
-  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar8;
-  undefined1 *puVar9;
+  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar5;
+  fixed_vector<Mem_Virtual_Allocator,64,0> *pfVar6;
+  undefined1 *puVar7;
   
   Profile_Begin(0x239);
-  if ((short)param_1 != 0) {
+  if ((short)buffer != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"(IsAligned( basePtr, MEM_VIRTUAL_PAGE_SIZE ))","%s");
   }
   Mem_Virtual_Managed_Lock();
-  pfVar7 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)Mem_Virtual_Managed_FindAllocator(param_1);
-  if (pfVar7->field_0x20 != '\0') {
-    IVar2.address = *(uint6 *)&pfVar7->field_0x30;
-    IVar2.index = *(ushort *)&pfVar7->field_0x36;
-    IWMem_Allocator_Destroy(IVar2);
+  pfVar5 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)Mem_Virtual_Managed_FindAllocator(buffer);
+  if (pfVar5->field_0x20 != '\0') {
+    allocatorID.address = *(uint6 *)&pfVar5->field_0x30;
+    allocatorID.index = *(ushort *)&pfVar5->field_0x36;
+    IWMem_Allocator_Destroy(allocatorID);
   }
   Mem_Virtual_Managed_DecommitInternal
-            ((Mem_Virtual_Allocator *)pfVar7,param_1,*(ulong64 *)&pfVar7->field_0x8);
-  if (*(longlong *)&pfVar7->field_0x10 != 0) {
+            ((Mem_Virtual_Allocator *)pfVar5,buffer,*(ulong64 *)&pfVar5->field_0x8);
+  if (*(longlong *)&pfVar5->field_0x10 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_virtual.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"( allocator.m_commitSize ) == ( 0 )",
                        "%s == %s\n\t%llu, %llu");
   }
-  IVar3.address = *(uint6 *)&pfVar7->field_0x28;
-  IVar3.index = *(ushort *)&pfVar7->field_0x2e;
-  IWMem_Allocator_Destroy(IVar3);
-  PagedHeap<65536,64,1>::Free(&s_virtualReserveHeap,param_1);
+  allocatorID_00.address = *(uint6 *)&pfVar5->field_0x28;
+  allocatorID_00.index = *(ushort *)&pfVar5->field_0x2e;
+  IWMem_Allocator_Destroy(allocatorID_00);
+  PagedHeap<65536,64,1>::Free(&s_virtualReserveHeap,buffer);
   if (s_virtualAllocations._4608_8_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x155,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if ((pfVar7 < &s_virtualAllocations) ||
+  if ((pfVar5 < &s_virtualAllocations) ||
      ((fixed_vector<Mem_Virtual_Allocator,64,0> *)
-      (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48) < pfVar7)) {
+      (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48) < pfVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ee,
                        ASSERT_TYPE_ASSERT,"( ( iter >= begin()) && ( iter <= end()) )","%s");
   }
-  puVar9 = &pfVar7[-0x125ddf].field_0x678;
-  if (puVar9 != (undefined1 *)(((ulonglong)puVar9 / 0x48) * 0x48)) {
+  puVar7 = &pfVar5[-0x125ddf].field_0x678;
+  if (puVar7 != (undefined1 *)(((ulonglong)puVar7 / 0x48) * 0x48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1ef,
                        ASSERT_TYPE_ASSERT,
                        "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                        ,"%s");
   }
-  if (pfVar7 == (fixed_vector<Mem_Virtual_Allocator,64,0> *)
+  if (pfVar5 == (fixed_vector<Mem_Virtual_Allocator,64,0> *)
                 (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x157,
                        ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
   }
-  pfVar7 = &s_virtualAllocations;
+  pfVar5 = &s_virtualAllocations;
   if (s_virtualAllocations._4608_8_ != 0) {
-    pfVar7 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)
-             (&s_virtualAllocations.field_0x0 + ((longlong)puVar9 / 0x48) * 0x48);
+    pfVar5 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)
+             (&s_virtualAllocations.field_0x0 + ((longlong)puVar7 / 0x48) * 0x48);
   }
-  pfVar8 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar7->field_0x48;
+  pfVar6 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar5->field_0x48;
   pfVar1 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)
            (&s_virtualAllocations.field_0x0 + s_virtualAllocations._4608_8_ * 0x48);
-  if (pfVar8 == pfVar7) {
+  if (pfVar6 == pfVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cc,
                        ASSERT_TYPE_ASSERT,"( first != result )","%s");
   }
-  if (pfVar1 == pfVar7) {
+  if (pfVar1 == pfVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0x1cd,
                        ASSERT_TYPE_ASSERT,"( last != result )","%s");
   }
-  if (pfVar8 <= pfVar1) {
-    for (; pfVar8 < pfVar1; pfVar8 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar8->field_0x48
+  if (pfVar6 <= pfVar1) {
+    for (; pfVar6 < pfVar1; pfVar6 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar6->field_0x48
         ) {
-      uVar4 = *(undefined8 *)&pfVar8->field_0x8;
-      uVar5 = *(undefined8 *)&pfVar8->field_0x10;
-      uVar6 = *(undefined8 *)&pfVar8->field_0x18;
-      *(undefined8 *)pfVar7 = *(undefined8 *)pfVar8;
-      *(undefined8 *)&pfVar7->field_0x8 = uVar4;
-      *(undefined8 *)&pfVar7->field_0x10 = uVar5;
-      *(undefined8 *)&pfVar7->field_0x18 = uVar6;
-      uVar4 = *(undefined8 *)&pfVar8->field_0x28;
-      uVar5 = *(undefined8 *)&pfVar8->field_0x30;
-      uVar6 = *(undefined8 *)&pfVar8->field_0x38;
-      *(undefined8 *)&pfVar7->field_0x20 = *(undefined8 *)&pfVar8->field_0x20;
-      *(undefined8 *)&pfVar7->field_0x28 = uVar4;
-      *(undefined8 *)&pfVar7->field_0x30 = uVar5;
-      *(undefined8 *)&pfVar7->field_0x38 = uVar6;
-      *(undefined8 *)&pfVar7->field_0x40 = *(undefined8 *)&pfVar8->field_0x40;
-      pfVar7 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar7->field_0x48;
+      uVar2 = *(undefined8 *)&pfVar6->field_0x8;
+      uVar3 = *(undefined8 *)&pfVar6->field_0x10;
+      uVar4 = *(undefined8 *)&pfVar6->field_0x18;
+      *(undefined8 *)pfVar5 = *(undefined8 *)pfVar6;
+      *(undefined8 *)&pfVar5->field_0x8 = uVar2;
+      *(undefined8 *)&pfVar5->field_0x10 = uVar3;
+      *(undefined8 *)&pfVar5->field_0x18 = uVar4;
+      uVar2 = *(undefined8 *)&pfVar6->field_0x28;
+      uVar3 = *(undefined8 *)&pfVar6->field_0x30;
+      uVar4 = *(undefined8 *)&pfVar6->field_0x38;
+      *(undefined8 *)&pfVar5->field_0x20 = *(undefined8 *)&pfVar6->field_0x20;
+      *(undefined8 *)&pfVar5->field_0x28 = uVar2;
+      *(undefined8 *)&pfVar5->field_0x30 = uVar3;
+      *(undefined8 *)&pfVar5->field_0x38 = uVar4;
+      *(undefined8 *)&pfVar5->field_0x40 = *(undefined8 *)&pfVar6->field_0x40;
+      pfVar5 = (fixed_vector<Mem_Virtual_Allocator,64,0> *)&pfVar5->field_0x48;
     }
     s_virtualAllocations._4608_8_ = s_virtualAllocations._4608_8_ + -1;
     s_virtualAllocLock.writeThreadId = 0;

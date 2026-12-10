@@ -36,28 +36,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,actor_s *param_1)
+AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,actor_s *pActor)
 
 {
   AIActorInterface::AIActorInterface(&this->m_actorInterface);
   AIAgentInterface::AIAgentInterface((AIAgentInterface *)&this->m_newAgentInterface);
   *(undefined ***)&this->m_newAgentInterface = &AINewAgentInterface::_vftable_;
-  if (param_1 == (actor_s *)0x0) {
+  if (pActor == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x28,
                        ASSERT_TYPE_ASSERT,"( pActor )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (pActor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x29,
                        ASSERT_TYPE_ASSERT,"( pActor->ent )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (pActor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x2a,
                        ASSERT_TYPE_ASSERT,"( pActor->sentientInfo )","%s");
   }
-  AIActorInterface::SetActor(&this->m_actorInterface,param_1);
+  AIActorInterface::SetActor(&this->m_actorInterface,pActor);
   this->m_pAI = (AIScriptedInterface *)this;
   return this;
 }
@@ -95,7 +95,8 @@ AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,actor_s *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-int __cdecl G_ActorSP_PointCouldSeeSpawn(vec3_t *param_1,vec3_t *param_2,int param_3,int param_4)
+int __cdecl
+G_ActorSP_PointCouldSeeSpawn(vec3_t *vEyePos,vec3_t *vSpawnPos,int iIgnoreEnt1,int iIgnoreEnt2)
 
 {
   bool bVar1;
@@ -114,19 +115,19 @@ int __cdecl G_ActorSP_PointCouldSeeSpawn(vec3_t *param_1,vec3_t *param_2,int par
                        ASSERT_TYPE_ASSERT,"(BG_ActorSystemEnabled())",
                        "%s\n\tUsing FOG_FRACTION_OPAQUE_SP below, must be an SP mode");
   }
-  if (((param_1->v[1] - param_2->v[1]) * (param_1->v[1] - param_2->v[1]) +
-       (param_1->v[0] - param_2->v[0]) * (param_1->v[0] - param_2->v[0]) +
-      (param_1->v[2] - param_2->v[2]) * (param_1->v[2] - param_2->v[2])) * 0.685584 <=
+  if (((vEyePos->v[1] - vSpawnPos->v[1]) * (vEyePos->v[1] - vSpawnPos->v[1]) +
+       (vEyePos->v[0] - vSpawnPos->v[0]) * (vEyePos->v[0] - vSpawnPos->v[0]) +
+      (vEyePos->v[2] - vSpawnPos->v[2]) * (vEyePos->v[2] - vSpawnPos->v[2])) * 0.685584 <=
       level.fFogOpaqueDistSqrd) {
     uVar3 = 0;
     pfVar4 = g_vSpawnCheckPoints[0].v + 1;
     do {
-      local_48.v[0] = pfVar4[-1] * 15.0 + param_2->v[0] + 0.0;
-      local_48.v[1] = *pfVar4 * 15.0 + param_2->v[1] + 0.0;
-      local_48.v[2] = pfVar4[1] * 36.0 + param_2->v[2] + 36.0;
+      local_48.v[0] = pfVar4[-1] * 15.0 + vSpawnPos->v[0] + 0.0;
+      local_48.v[1] = *pfVar4 * 15.0 + vSpawnPos->v[1] + 0.0;
+      local_48.v[2] = pfVar4[1] * 36.0 + vSpawnPos->v[2] + 36.0;
       iVar2 = PhysicsQuery_LegacySightTrace
-                        (PHYSICS_WORLD_ID_FIRST,param_1,&local_48,&bounds_origin,param_3,param_4,
-                         0x1801);
+                        (PHYSICS_WORLD_ID_FIRST,vEyePos,&local_48,&bounds_origin,iIgnoreEnt1,
+                         iIgnoreEnt2,0x1801);
       if (iVar2 == 0) {
         return 1;
       }
@@ -182,7 +183,7 @@ int __cdecl G_ActorSP_PointCouldSeeSpawn(vec3_t *param_1,vec3_t *param_2,int par
 
 gentity_s * __cdecl
 G_ActorSP_SpawnActorFromEnt
-          (gentity_s *param_1,scr_string_t param_2,enumForceSpawn param_3,int param_4)
+          (gentity_s *ent,scr_string_t targetname,enumForceSpawn forceSpawn,int dontShareEnemyInfo)
 
 {
   dvar_t *pdVar1;
@@ -203,15 +204,15 @@ G_ActorSP_SpawnActorFromEnt
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_disableSpawn);
   if ((pdVar1->current).enabled == false) {
-    if ((param_1->c).spawner.count == 0) {
-      if (param_1->targetname != 0) {
-        SL_ConvertToString(param_1->targetname);
+    if ((ent->c).spawner.count == 0) {
+      if (ent->targetname != 0) {
+        SL_ConvertToString(ent->targetname);
       }
       Com_DPrintf(0x12,"^3Warning: SpawnActor( %s ) at (%i, %i, %i) failed due to 0 count.\n");
       pgVar4 = (gentity_s *)0x0;
     }
     else {
-      if ((param_3 == CHECK_SPAWN) && (level.loading == LOADING_DONE)) {
+      if ((forceSpawn == CHECK_SPAWN) && (level.loading == LOADING_DONE)) {
         iVar3 = G_IsEntityInUse(0);
         pgVar4 = g_entities;
         if (iVar3 == 0) {
@@ -231,11 +232,11 @@ G_ActorSP_SpawnActorFromEnt
         }
         Sentient_GetEyePosition(g_entities->sentient,&local_48);
         iVar3 = G_ActorSP_PointCouldSeeSpawn
-                          (&local_48,&(param_1->r).currentOrigin,(int)(pgVar4->s).number,
-                           (int)(param_1->s).number);
+                          (&local_48,&(ent->r).currentOrigin,(int)(pgVar4->s).number,
+                           (int)(ent->s).number);
         if (iVar3 != 0) {
-          if (param_1->targetname != 0) {
-            SL_ConvertToString(param_1->targetname);
+          if (ent->targetname != 0) {
+            SL_ConvertToString(ent->targetname);
           }
           Com_DPrintf(0x12,
                       "^3couldn\'t spawn from %s at (%i, %i, %i) because player can see spawnpoint\n"
@@ -244,14 +245,14 @@ G_ActorSP_SpawnActorFromEnt
         }
       }
       pgVar4 = G_Utils_SpawnEntity();
-      G_Spawn_DuplicateEntityFields(pgVar4,param_1);
-      G_Spawn_DuplicateScriptFields(pgVar4,param_1);
-      Scr_SetString(&pgVar4->targetname,param_2);
+      G_Spawn_DuplicateEntityFields(pgVar4,ent);
+      G_Spawn_DuplicateScriptFields(pgVar4,ent);
+      Scr_SetString(&pgVar4->targetname,targetname);
       pgVar4->spawnflags = pgVar4->spawnflags & 0xfffffffe;
       iVar3 = AIActorInterface::SpawnActor(pgVar4);
       if (iVar3 == 0) {
-        if (param_1->targetname != 0) {
-          SL_ConvertToString(param_1->targetname);
+        if (ent->targetname != 0) {
+          SL_ConvertToString(ent->targetname);
         }
         Com_DPrintf(0x12,
                     "^3couldn\'t spawn from %s at (%i, %i, %i) because there are no free actors\n");
@@ -264,20 +265,20 @@ G_ActorSP_SpawnActorFromEnt
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0x9a
                              ,ASSERT_TYPE_ASSERT,"(pAI)","%s");
         }
-        if ((param_4 == 0) && ((param_1->spawnflags & 0x10U) != 0)) {
+        if ((dontShareEnemyInfo == 0) && ((ent->spawnflags & 0x10U) != 0)) {
           bVar2 = false;
         }
         else {
           bVar2 = true;
         }
         bVar2 = AIScriptedInterface::InitSpawn
-                          (local_98.m_pAI,(bool)((byte)((uint)param_1->spawnflags >> 3) & 1),bVar2);
+                          (local_98.m_pAI,(bool)((byte)((uint)ent->spawnflags >> 3) & 1),bVar2);
         if (bVar2) {
           GScr_AddEntity(pgVar4);
-          GScr_Notify(param_1,scr_const.spawned,1);
-          iVar3 = (param_1->c).spawner.count;
+          GScr_Notify(ent,scr_const.spawned,1);
+          iVar3 = (ent->c).spawner.count;
           if (0 < iVar3) {
-            (param_1->c).spawner.count = iVar3 + -1;
+            (ent->c).spawner.count = iVar3 + -1;
           }
         }
         else {
@@ -345,7 +346,8 @@ G_ActorSP_SpawnActorFromEnt
 
 gentity_s * __cdecl
 G_ActorSP_SpawnActorFromSpawner
-          (spawner_t *param_1,scr_string_t param_2,enumForceSpawn param_3,int param_4)
+          (spawner_t *spawner,scr_string_t targetname,enumForceSpawn forceSpawn,
+          int dontShareEnemyInfo)
 
 {
   scr_string_t sVar1;
@@ -354,8 +356,8 @@ G_ActorSP_SpawnActorFromSpawner
   bool bVar4;
   int iVar5;
   gentity_s *pgVar6;
-  scrContext_t *psVar7;
-  char *pcVar8;
+  scrContext_t *scrContext;
+  char *fmt;
   undefined1 auStackY_c8 [32];
   AIWrapper local_88;
   vec3_t local_38;
@@ -375,9 +377,9 @@ G_ActorSP_SpawnActorFromSpawner
     Sys_ProfEndNamedEvent();
     return (gentity_s *)0x0;
   }
-  if (param_1->count == 0) {
-    vtos(&param_1->origin);
-    sVar1 = param_1->spawner->targetname;
+  if (spawner->count == 0) {
+    vtos(&spawner->origin);
+    sVar1 = spawner->spawner->targetname;
     if (sVar1 != 0) {
       SL_ConvertToString(sVar1);
     }
@@ -385,7 +387,7 @@ G_ActorSP_SpawnActorFromSpawner
     Sys_ProfEndNamedEvent();
     return (gentity_s *)0x0;
   }
-  if ((param_3 == CHECK_SPAWN) && (level.loading == LOADING_DONE)) {
+  if ((forceSpawn == CHECK_SPAWN) && (level.loading == LOADING_DONE)) {
     iVar5 = G_IsEntityInUse(0);
     pgVar6 = g_entities;
     if (iVar5 == 0) {
@@ -404,24 +406,24 @@ G_ActorSP_SpawnActorFromSpawner
                          ASSERT_TYPE_ASSERT,"(player->sentient)","%s");
     }
     Sentient_GetEyePosition(g_entities->sentient,&local_38);
-    iVar5 = G_ActorSP_PointCouldSeeSpawn(&local_38,&param_1->origin,(int)(pgVar6->s).number,-1);
+    iVar5 = G_ActorSP_PointCouldSeeSpawn(&local_38,&spawner->origin,(int)(pgVar6->s).number,-1);
     if (iVar5 != 0) {
-      vtos(&param_1->origin);
-      sVar1 = param_1->spawner->targetname;
+      vtos(&spawner->origin);
+      sVar1 = spawner->spawner->targetname;
       if (sVar1 == 0) {
-        pcVar8 = "^3couldn\'t spawn from %s at %s because player can see spawnpoint\n";
+        fmt = "^3couldn\'t spawn from %s at %s because player can see spawnpoint\n";
       }
       else {
         SL_ConvertToString(sVar1);
-        pcVar8 = "^3couldn\'t spawn from %s at %s because player can see spawnpoint\n";
+        fmt = "^3couldn\'t spawn from %s at %s because player can see spawnpoint\n";
       }
       goto LAB_140dd3a59;
     }
   }
   pgVar6 = G_Utils_SpawnEntity();
-  G_Spawner_DuplicateScriptFields(pgVar6,param_1);
-  Scr_SetString(&pgVar6->classname,param_1->spawner->classname);
-  G_SetOriginAndAngle(pgVar6,&param_1->origin,&param_1->angles,true,true);
+  G_Spawner_DuplicateScriptFields(pgVar6,spawner);
+  Scr_SetString(&pgVar6->classname,spawner->spawner->classname);
+  G_SetOriginAndAngle(pgVar6,&spawner->origin,&spawner->angles,true,true);
   pgVar6->spawnflags = pgVar6->spawnflags & 0xffffffdf;
   iVar5 = AIActorInterface::SpawnActor(pgVar6);
   if (iVar5 != 0) {
@@ -431,8 +433,8 @@ G_ActorSP_SpawnActorFromSpawner
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0xe5,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
-    uVar2 = param_1->spawner->flags;
-    if ((param_4 == 0) && ((uVar2 & 0x10) != 0)) {
+    uVar2 = spawner->spawner->flags;
+    if ((dontShareEnemyInfo == 0) && ((uVar2 & 0x10) != 0)) {
       bVar4 = false;
     }
     else {
@@ -445,22 +447,23 @@ G_ActorSP_SpawnActorFromSpawner
       return (gentity_s *)0x0;
     }
     GScr_AddEntity(pgVar6);
-    psVar7 = ScriptContext_Server();
-    Scr_NotifyNum(psVar7,param_1->number,ENTITY_CLASS_SPAWNER,scr_const.spawned,1,LOCAL_CLIENT_0);
-    if (0 < param_1->count) {
-      param_1->count = param_1->count + -1;
+    scrContext = ScriptContext_Server();
+    Scr_NotifyNum(scrContext,spawner->number,ENTITY_CLASS_SPAWNER,scr_const.spawned,1,LOCAL_CLIENT_0
+                 );
+    if (0 < spawner->count) {
+      spawner->count = spawner->count + -1;
     }
     Sys_ProfEndNamedEvent();
     return pgVar6;
   }
-  vtos(&param_1->origin);
-  sVar1 = param_1->spawner->targetname;
+  vtos(&spawner->origin);
+  sVar1 = spawner->spawner->targetname;
   if (sVar1 != 0) {
     SL_ConvertToString(sVar1);
   }
-  pcVar8 = "^3couldn\'t spawn from %s at %s because there are no free actors\n";
+  fmt = "^3couldn\'t spawn from %s at %s because there are no free actors\n";
 LAB_140dd3a59:
-  Com_DPrintf(0x12,pcVar8);
+  Com_DPrintf(0x12,fmt);
   Sys_ProfEndNamedEvent();
   return (gentity_s *)0x0;
 }
@@ -510,13 +513,14 @@ LAB_140dd3a59:
 
 gentity_s * __cdecl
 G_ActorSP_SpawnActorFromAitype
-          (scr_string_t param_1,vec3_t *param_2,vec3_t *param_3,enumForceSpawn param_4,int param_5)
+          (scr_string_t aitypeName,vec3_t *origin,vec3_t *angles,enumForceSpawn forceSpawn,
+          int spawnFlags)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  gentity_s *pgVar4;
+  gentity_s *ent;
   undefined1 auStackY_d8 [32];
   AIWrapper local_98;
   vec3_t local_48;
@@ -531,7 +535,7 @@ G_ActorSP_SpawnActorFromAitype
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_disableSpawn);
   if ((pdVar1->current).enabled == false) {
-    if ((param_4 == CHECK_SPAWN) && (level.loading == LOADING_DONE)) {
+    if ((forceSpawn == CHECK_SPAWN) && (level.loading == LOADING_DONE)) {
       if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
@@ -550,48 +554,48 @@ G_ActorSP_SpawnActorFromAitype
                            ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( 0 ) )","%s");
       }
       Sentient_GetEyePosition(g_entities->sentient,&local_48);
-      iVar3 = G_ActorSP_PointCouldSeeSpawn(&local_48,param_2,(int)(g_entities->s).number,-1);
+      iVar3 = G_ActorSP_PointCouldSeeSpawn(&local_48,origin,(int)(g_entities->s).number,-1);
       if (iVar3 != 0) {
-        SL_ConvertToString(param_1);
+        SL_ConvertToString(aitypeName);
         Com_DPrintf(0x12,
                     "^3couldn\'t spawn aitype %s at (%i, %i, %i) because player can see spawnpoint\n"
                    );
         return (gentity_s *)0x0;
       }
     }
-    pgVar4 = G_Utils_SpawnEntity();
-    Scr_SetString(&pgVar4->classname,param_1);
-    Scr_SetString(&pgVar4->script_classname,param_1);
-    G_SetOriginAndAngle(pgVar4,param_2,param_3,true,true);
-    pgVar4->spawnflags = param_5;
-    iVar3 = AIActorInterface::SpawnActor(pgVar4);
+    ent = G_Utils_SpawnEntity();
+    Scr_SetString(&ent->classname,aitypeName);
+    Scr_SetString(&ent->script_classname,aitypeName);
+    G_SetOriginAndAngle(ent,origin,angles,true,true);
+    ent->spawnflags = spawnFlags;
+    iVar3 = AIActorInterface::SpawnActor(ent);
     if (iVar3 == 0) {
-      SL_ConvertToString(param_1);
+      SL_ConvertToString(aitypeName);
       Com_DPrintf(0x12,
                   "^3couldn\'t spawn aitype %s at (%i, %i, %i) because there are no free actors\n");
-      pgVar4 = (gentity_s *)0x0;
+      ent = (gentity_s *)0x0;
     }
     else {
-      AIWrapper::AIWrapper(&local_98,pgVar4->actor);
+      AIWrapper::AIWrapper(&local_98,ent->actor);
       if (local_98.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0x128,
                            ASSERT_TYPE_ASSERT,"(pAI)","%s");
       }
       bVar2 = AIScriptedInterface::InitSpawn
-                        (local_98.m_pAI,(bool)((byte)((uint)pgVar4->spawnflags >> 3) & 1),
-                         (bool)(~(byte)((uint)pgVar4->spawnflags >> 4) & 1));
+                        (local_98.m_pAI,(bool)((byte)((uint)ent->spawnflags >> 3) & 1),
+                         (bool)(~(byte)((uint)ent->spawnflags >> 4) & 1));
       if (!bVar2) {
-        G_FreeEntity(pgVar4);
-        pgVar4 = (gentity_s *)0x0;
+        G_FreeEntity(ent);
+        ent = (gentity_s *)0x0;
       }
     }
   }
   else {
     Com_DPrintf(0x12,"Attempted spawn prevented by ai_disableSpawn.\n");
-    pgVar4 = (gentity_s *)0x0;
+    ent = (gentity_s *)0x0;
   }
-  return pgVar4;
+  return ent;
 }
 
 
@@ -625,33 +629,33 @@ G_ActorSP_SpawnActorFromAitype
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-gentity_s * __cdecl SpawnDroneFromEnt(gentity_s *param_1,scr_string_t param_2)
+gentity_s * __cdecl SpawnDroneFromEnt(gentity_s *spawner,scr_string_t targetname)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *dest;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"SpawnDroneFromEnt");
-  pgVar2 = G_Utils_SpawnEntity();
-  G_Spawn_DuplicateEntityFields(pgVar2,param_1);
-  G_Spawn_DuplicateScriptFields(pgVar2,param_1);
-  Scr_SetString(&pgVar2->targetname,param_2);
-  pgVar2->spawnflags = pgVar2->spawnflags & 0xfffffffe;
-  (pgVar2->s).eType = ET_SCRIPTMOVER;
-  pgVar2->handler = '\b';
-  InitDroneEntity(pgVar2);
-  G_SetOriginAndAngle(pgVar2,&(pgVar2->r).currentOrigin,&(pgVar2->r).currentAngles,true,true);
-  AIActorInterface::RunAITypeScript(pgVar2);
-  Scr_SetString(&pgVar2->classname,scr_const.script_model);
-  Scr_SetString(&pgVar2->script_classname,scr_const.script_model);
-  iVar1 = AI_DropToFloor(pgVar2);
+  dest = G_Utils_SpawnEntity();
+  G_Spawn_DuplicateEntityFields(dest,spawner);
+  G_Spawn_DuplicateScriptFields(dest,spawner);
+  Scr_SetString(&dest->targetname,targetname);
+  dest->spawnflags = dest->spawnflags & 0xfffffffe;
+  (dest->s).eType = ET_SCRIPTMOVER;
+  dest->handler = '\b';
+  InitDroneEntity(dest);
+  G_SetOriginAndAngle(dest,&(dest->r).currentOrigin,&(dest->r).currentAngles,true,true);
+  AIActorInterface::RunAITypeScript(dest);
+  Scr_SetString(&dest->classname,scr_const.script_model);
+  Scr_SetString(&dest->script_classname,scr_const.script_model);
+  iVar1 = AI_DropToFloor(dest);
   if (iVar1 != 0) {
-    G_SetOrigin(pgVar2,&(pgVar2->r).currentOrigin,true,true);
+    G_SetOrigin(dest,&(dest->r).currentOrigin,true,true);
   }
-  SV_LinkEntity(pgVar2);
-  (param_1->c).item[0].clipAmmoCount[0] = level.time;
+  SV_LinkEntity(dest);
+  (spawner->c).item[0].clipAmmoCount[0] = level.time;
   Sys_ProfEndNamedEvent();
-  return pgVar2;
+  return dest;
 }
 
 
@@ -686,33 +690,33 @@ gentity_s * __cdecl SpawnDroneFromEnt(gentity_s *param_1,scr_string_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-gentity_s * __cdecl SpawnDroneFromSpawner(spawner_t *param_1,scr_string_t param_2)
+gentity_s * __cdecl SpawnDroneFromSpawner(spawner_t *spawner,scr_string_t targetname)
 
 {
   int iVar1;
-  gentity_s *pgVar2;
+  gentity_s *dest;
   
   Sys_ProfBeginNamedEvent(0xffff0000,"SpawnDroneFromSpawner");
-  pgVar2 = G_Utils_SpawnEntity();
-  G_Spawner_DuplicateScriptFields(pgVar2,param_1);
-  Scr_SetString(&pgVar2->targetname,param_2);
-  Scr_SetString(&pgVar2->classname,param_1->spawner->classname);
-  G_SetOriginAndAngle(pgVar2,&param_1->origin,&param_1->angles,true,true);
-  pgVar2->spawnflags = pgVar2->spawnflags & 0xffffffdf;
-  (pgVar2->s).eType = ET_SCRIPTMOVER;
-  pgVar2->handler = '\b';
-  InitDroneEntity(pgVar2);
-  AIActorInterface::RunAITypeScript(pgVar2);
-  Scr_SetString(&pgVar2->classname,scr_const.script_model);
-  Scr_SetString(&pgVar2->script_classname,scr_const.script_model);
-  iVar1 = AI_DropToFloor(pgVar2);
+  dest = G_Utils_SpawnEntity();
+  G_Spawner_DuplicateScriptFields(dest,spawner);
+  Scr_SetString(&dest->targetname,targetname);
+  Scr_SetString(&dest->classname,spawner->spawner->classname);
+  G_SetOriginAndAngle(dest,&spawner->origin,&spawner->angles,true,true);
+  dest->spawnflags = dest->spawnflags & 0xffffffdf;
+  (dest->s).eType = ET_SCRIPTMOVER;
+  dest->handler = '\b';
+  InitDroneEntity(dest);
+  AIActorInterface::RunAITypeScript(dest);
+  Scr_SetString(&dest->classname,scr_const.script_model);
+  Scr_SetString(&dest->script_classname,scr_const.script_model);
+  iVar1 = AI_DropToFloor(dest);
   if (iVar1 != 0) {
-    G_SetOrigin(pgVar2,&(pgVar2->r).currentOrigin,true,true);
+    G_SetOrigin(dest,&(dest->r).currentOrigin,true,true);
   }
-  SV_LinkEntity(pgVar2);
-  param_1->timestamp = level.time;
+  SV_LinkEntity(dest);
+  spawner->timestamp = level.time;
   Sys_ProfEndNamedEvent();
-  return pgVar2;
+  return dest;
 }
 
 
@@ -733,26 +737,26 @@ gentity_s * __cdecl SpawnDroneFromSpawner(spawner_t *param_1,scr_string_t param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl InitDroneEntity(gentity_s *param_1)
+void __cdecl InitDroneEntity(gentity_s *ent)
 
 {
   uchar *puVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  puVar1 = &(param_1->r).svFlags;
+  puVar1 = &(ent->r).svFlags;
   *puVar1 = *puVar1 & 0xfb;
-  puVar1 = &(param_1->r).svFlags;
+  puVar1 = &(ent->r).svFlags;
   *puVar1 = *puVar1 | 2;
-  *(undefined8 *)&(param_1->r).box.midPoint = 0;
-  *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8) = 0x4170000042100000;
-  *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4) = 0x4210000041700000;
-  (param_1->flags).m_flags[0] = (param_1->flags).m_flags[0] | 0x80000200;
-  (param_1->s).un.scriptMoverType = 1;
-  G_PhysicsCharacterProxy_AddCharacter(param_1);
+  *(undefined8 *)&(ent->r).box.midPoint = 0;
+  *(undefined8 *)((longlong)&(ent->r).box.midPoint + 8) = 0x4170000042100000;
+  *(undefined8 *)((longlong)&(ent->r).box.halfSize + 4) = 0x4210000041700000;
+  (ent->flags).m_flags[0] = (ent->flags).m_flags[0] | 0x80000200;
+  (ent->s).un.scriptMoverType = 1;
+  G_PhysicsCharacterProxy_AddCharacter(ent);
   return;
 }
 
@@ -811,13 +815,13 @@ void __cdecl G_DropActorSpawnersToFloor(void)
   bool bVar2;
   int iVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  gentity_s *pgVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  ulonglong uVar11;
+  uint instanceId;
+  ulonglong uVar5;
+  longlong lVar6;
+  gentity_s *pgVar7;
+  ulonglong uVar8;
+  longlong lVar9;
+  ulonglong uVar10;
   undefined8 unaff_XMM6_Qa;
   undefined8 unaff_XMM6_Qb;
   undefined8 unaff_XMM7_Qa;
@@ -836,13 +840,13 @@ void __cdecl G_DropActorSpawnersToFloor(void)
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_8a8;
   memset(local_868,0,0x800);
-  uVar6 = 0;
-  uVar9 = uVar6;
-  uVar11 = uVar6;
+  uVar5 = 0;
+  uVar8 = uVar5;
+  uVar10 = uVar5;
   if (0 < level.num_entities) {
     do {
-      pgVar8 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar11);
-      if (0x7ff < (uint)uVar9) {
+      pgVar7 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar10);
+      if (0x7ff < (uint)uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -853,27 +857,27 @@ void __cdecl G_DropActorSpawnersToFloor(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar11] != g_entityIsInUse[uVar6]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar10] != g_entityIsInUse[uVar5]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((((g_entityIsInUse[uVar6] != '\0') &&
-           (iVar3 = Path_IsDynamicBlockingEntity(pgVar8), iVar3 != 0)) &&
-          (uVar4 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar8), uVar4 != 0xffffffff))
-         && (bVar2 = G_PhysicsObject_IsPhysicsObjectShown((int)(pgVar8->s).number), bVar2)) {
-        local_868[uVar6] = '\x01';
+      if ((((g_entityIsInUse[uVar5] != '\0') &&
+           (iVar3 = Path_IsDynamicBlockingEntity(pgVar7), iVar3 != 0)) &&
+          (uVar4 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,pgVar7), uVar4 != 0xffffffff))
+         && (bVar2 = G_PhysicsObject_IsPhysicsObjectShown((int)(pgVar7->s).number), bVar2)) {
+        local_868[uVar5] = '\x01';
         Physics_RemoveInstanceFromWorld(PHYSICS_WORLD_ID_FIRST,uVar4,true);
       }
-      uVar4 = (uint)uVar9 + 1;
-      uVar6 = uVar6 + 1;
-      uVar9 = (ulonglong)uVar4;
-      uVar11 = uVar11 + 0x5b0;
+      uVar4 = (uint)uVar8 + 1;
+      uVar5 = uVar5 + 1;
+      uVar8 = (ulonglong)uVar4;
+      uVar10 = uVar10 + 0x5b0;
     } while ((int)uVar4 < level.num_entities);
   }
-  uVar9 = 0;
+  uVar8 = 0;
   if (0 < level.num_entities) {
     local_38 = unaff_XMM6_Qa;
     uStack_30 = unaff_XMM6_Qb;
@@ -881,11 +885,11 @@ void __cdecl G_DropActorSpawnersToFloor(void)
     uStack_40 = unaff_XMM7_Qb;
     local_58 = unaff_XMM8_Qa;
     uStack_50 = unaff_XMM8_Qb;
-    uVar11 = uVar9;
-    uVar6 = uVar9;
+    uVar10 = uVar8;
+    uVar5 = uVar8;
     do {
-      pgVar8 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar6);
-      if (0x7ff < (uint)uVar11) {
+      pgVar7 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar5);
+      if (0x7ff < (uint)uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -896,28 +900,28 @@ void __cdecl G_DropActorSpawnersToFloor(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar6] != g_entityIsInUse[uVar9]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[uVar5] != g_entityIsInUse[uVar8]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (((g_entityIsInUse[uVar9] != '\0') && ((pgVar8->s).eType == ET_ACTOR_SPAWNER)) &&
-         (((pgVar8->spawnflags & 0x40) == 0 && (iVar3 = AI_DropToFloor(pgVar8), iVar3 == 0)))) {
+      if (((g_entityIsInUse[uVar8] != '\0') && ((pgVar7->s).eType == ET_ACTOR_SPAWNER)) &&
+         (((pgVar7->spawnflags & 0x40) == 0 && (iVar3 = AI_DropToFloor(pgVar7), iVar3 == 0)))) {
         Com_Printf(0x12,"^3Spawner [%d] at (%g %g %g) is in solid\n");
-        puVar1 = &(pgVar8->r).svFlags;
+        puVar1 = &(pgVar7->r).svFlags;
         *puVar1 = *puVar1 & 0xfe;
       }
-      uVar4 = (uint)uVar11 + 1;
-      uVar11 = (ulonglong)uVar4;
-      uVar9 = uVar9 + 1;
-      uVar6 = uVar6 + 0x5b0;
+      uVar4 = (uint)uVar10 + 1;
+      uVar10 = (ulonglong)uVar4;
+      uVar8 = uVar8 + 1;
+      uVar5 = uVar5 + 0x5b0;
     } while ((int)uVar4 < level.num_entities);
     uVar4 = 0;
     if (0 < level.num_entities) {
-      lVar7 = 0;
-      lVar10 = 0;
+      lVar6 = 0;
+      lVar9 = 0;
       do {
         if (0x7ff < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -930,26 +934,26 @@ void __cdecl G_DropActorSpawnersToFloor(void)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar10] != g_entityIsInUse[lVar7])
-        {
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar9] != g_entityIsInUse[lVar6]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if ((g_entityIsInUse[lVar7] != '\0') && (local_868[lVar7] != '\0')) {
-          uVar5 = G_PhysicsObject_GetInstance(PHYSICS_WORLD_ID_FIRST,level.gentities + (int)uVar4);
-          if (uVar5 == 0xffffffff) {
+        if ((g_entityIsInUse[lVar6] != '\0') && (local_868[lVar6] != '\0')) {
+          instanceId = G_PhysicsObject_GetInstance
+                                 (PHYSICS_WORLD_ID_FIRST,level.gentities + (int)uVar4);
+          if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",
                                0x1d2,ASSERT_TYPE_ASSERT,"(physicsInstanceId != 0xFFFFFFFF)","%s");
           }
-          Physics_AddInstanceToWorld(PHYSICS_WORLD_ID_FIRST,uVar5,true,true);
+          Physics_AddInstanceToWorld(PHYSICS_WORLD_ID_FIRST,instanceId,true,true);
         }
         uVar4 = uVar4 + 1;
-        lVar7 = lVar7 + 1;
-        lVar10 = lVar10 + 0x5b0;
+        lVar6 = lVar6 + 1;
+        lVar9 = lVar9 + 0x5b0;
       } while ((int)uVar4 < level.num_entities);
     }
   }
@@ -987,7 +991,7 @@ void __cdecl G_DropActorSpawnersToFloor(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl SP_actor_spawner(gentity_s *param_1)
+int __cdecl SP_actor_spawner(gentity_s *pEnt)
 
 {
   byte bVar1;
@@ -1004,20 +1008,20 @@ int __cdecl SP_actor_spawner(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0x1e2,
                        ASSERT_TYPE_ASSERT,"(level.spawnVar.spawnVarsValid)","%s");
   }
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
-  iVar7 = (param_1->c).spawner.count;
-  (param_1->s).eType = ET_ACTOR_SPAWNER;
-  param_1->clipmask = 0;
-  (param_1->r).svFlags = '\x01';
-  (param_1->c).item[0].clipAmmoCount[0] = -1;
-  (param_1->c).item[0].ammoCount = 0;
+  iVar7 = (pEnt->c).spawner.count;
+  (pEnt->s).eType = ET_ACTOR_SPAWNER;
+  pEnt->clipmask = 0;
+  (pEnt->r).svFlags = '\x01';
+  (pEnt->c).item[0].clipAmmoCount[0] = -1;
+  (pEnt->c).item[0].ammoCount = 0;
   if (iVar7 == 0) {
     iVar7 = 0;
-    (param_1->c).spawner.count = 1;
+    (pEnt->c).spawner.count = 1;
     if (0 < level.spawnVar.numSpawnVars) {
       papcVar8 = level.spawnVar.spawnVars;
 LAB_140dd447d:
@@ -1048,7 +1052,7 @@ LAB_140dd447d:
         lVar6 = lVar6 + -1;
         if (uVar3 == 0) {
 LAB_140dd4503:
-          (param_1->c).spawner.count = 0;
+          (pEnt->c).spawner.count = 0;
           return 1;
         }
       } while( true );
@@ -1083,13 +1087,13 @@ LAB_140dd4536:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl AIActorInterface::EntityIsPlayer(gentity_s *param_1)
+bool __cdecl AIActorInterface::EntityIsPlayer(gentity_s *ent)
 
 {
   longlong lVar1;
   int iVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\actor_spawner.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
@@ -1099,7 +1103,7 @@ bool __cdecl AIActorInterface::EntityIsPlayer(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -1107,7 +1111,7 @@ bool __cdecl AIActorInterface::EntityIsPlayer(gentity_s *param_1)
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
   iVar2 = G_IsEntityInUse((int)(short)lVar1);
-  if ((iVar2 != 0) && ((param_1->s).eType == ET_PLAYER)) {
+  if ((iVar2 != 0) && ((ent->s).eType == ET_PLAYER)) {
     return true;
   }
   return false;

@@ -13,7 +13,7 @@ NetAddress * __thiscall NetAddress::NetAddress(NetAddress *this)
 
 // 140F7B730  Init  (qcommon/net_address.cpp:20)
 
-void __thiscall NetAddress::Init(NetAddress *this,bdReference<bdAddrHandle> *param_1)
+void __thiscall NetAddress::Init(NetAddress *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   if ((this->m_handle).m_ptr != (bdAddrHandle *)0x0) {
@@ -21,14 +21,14 @@ void __thiscall NetAddress::Init(NetAddress *this,bdReference<bdAddrHandle> *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_address.cpp",0x15,
                        ASSERT_TYPE_ASSERT,"(IsNull())","%s");
   }
-  bdReference<bdAddrHandle>::operator=(&this->m_handle,param_1);
+  bdReference<bdAddrHandle>::operator=(&this->m_handle,addrHandle);
   return;
 }
 
 
 // 140F7B9E0  Update  (qcommon/net_address.cpp:27)
 
-void __thiscall NetAddress::Update(NetAddress *this,bdReference<bdAddrHandle> *param_1)
+void __thiscall NetAddress::Update(NetAddress *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   if (this->m_index < 0x100) {
@@ -36,7 +36,7 @@ void __thiscall NetAddress::Update(NetAddress *this,bdReference<bdAddrHandle> *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_address.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(!IsBacklog())","%s");
   }
-  bdReference<bdAddrHandle>::operator=(&this->m_handle,param_1);
+  bdReference<bdAddrHandle>::operator=(&this->m_handle,addrHandle);
   return;
 }
 
@@ -227,14 +227,14 @@ bool __thiscall NetAddress::IsActive(NetAddress *this)
 
 bdReference<bdAddrHandle> * __thiscall
 bdReference<bdAddrHandle>::operator=
-          (bdReference<bdAddrHandle> *this,bdReference<bdAddrHandle> *param_1)
+          (bdReference<bdAddrHandle> *this,bdReference<bdAddrHandle> *other)
 
 {
   longlong *plVar1;
   bdAddrHandle *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdAddrHandle *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -245,7 +245,7 @@ bdReference<bdAddrHandle>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdAddrHandle *)0x0) {
       LOCK();
@@ -348,7 +348,7 @@ bdReference<bdCommonAddr> * __thiscall NetAddress::GetCommonAddr(NetAddress *thi
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall NetAddress::GetNetadr(NetAddress *this,netadr_t *param_1)
+void __thiscall NetAddress::GetNetadr(NetAddress *this,netadr_t *outAddr)
 
 {
   if ((this->m_handle).m_ptr == (bdAddrHandle *)0x0) {
@@ -356,15 +356,15 @@ void __thiscall NetAddress::GetNetadr(NetAddress *this,netadr_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_address.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(!IsNull())","%s");
   }
-  dwAddrHandleToNetadr(&this->m_handle,param_1);
-  param_1->addrHandleIndex = this->m_index;
+  dwAddrHandleToNetadr(&this->m_handle,outAddr);
+  outAddr->addrHandleIndex = this->m_index;
   return;
 }
 
 
 // 140F7B6A0  GetXnaddr  (qcommon/net_address.cpp:131)
 
-void __thiscall NetAddress::GetXnaddr(NetAddress *this,XNADDR *param_1)
+void __thiscall NetAddress::GetXnaddr(NetAddress *this,XNADDR *outAddr)
 
 {
   if ((this->m_handle).m_ptr == (bdAddrHandle *)0x0) {
@@ -372,7 +372,7 @@ void __thiscall NetAddress::GetXnaddr(NetAddress *this,XNADDR *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_address.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"(!IsNull())","%s");
   }
-  bdCommonAddr::serialize((((this->m_handle).m_ptr)->m_endpoint).m_ca.m_ptr,param_1->addrBuff);
+  bdCommonAddr::serialize((((this->m_handle).m_ptr)->m_endpoint).m_ca.m_ptr,outAddr->addrBuff);
   return;
 }
 
@@ -398,7 +398,7 @@ char * __thiscall NetAddress::GetString(NetAddress *this)
     pcVar1 = dwAddrHandleToString(&this->m_handle);
   }
   Core_strcpy(local_58,0x40,pcVar1);
-  pcVar1 = va("%s (%d)");
+  pcVar1 = ::va("%s (%d)");
   return pcVar1;
 }
 
@@ -408,7 +408,7 @@ char * __thiscall NetAddress::GetString(NetAddress *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __thiscall NetAddress::GetString(NetAddress *this,bool param_1)
+char * __thiscall NetAddress::GetString(NetAddress *this,bool includeIndex)
 
 {
   char *pcVar1;
@@ -424,11 +424,11 @@ char * __thiscall NetAddress::GetString(NetAddress *this,bool param_1)
     pcVar1 = dwAddrHandleToString(&this->m_handle);
   }
   Core_strcpy(local_58,0x40,pcVar1);
-  if (param_1) {
-    pcVar1 = va("%s (%d)");
+  if (includeIndex) {
+    pcVar1 = ::va("%s (%d)");
   }
   else {
-    pcVar1 = va("%s");
+    pcVar1 = ::va("%s");
   }
   return pcVar1;
 }

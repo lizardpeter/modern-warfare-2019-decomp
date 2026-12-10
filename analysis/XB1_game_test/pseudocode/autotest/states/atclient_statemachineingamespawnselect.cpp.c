@@ -6,7 +6,7 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineInGameSpawnSelectEnter(LocalClientNum_t param_1)
+void __cdecl ATClient_StateMachineInGameSpawnSelectEnter(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -15,7 +15,7 @@ void __cdecl ATClient_StateMachineInGameSpawnSelectEnter(LocalClientNum_t param_
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_78;
-  iVar1 = LUI_IsMenuOpenAndVisible(param_1,"???");
+  iVar1 = LUI_IsMenuOpenAndVisible(localClientNum,"???");
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\states\\atclient_statemachineingamespawnselect.cpp"
@@ -34,8 +34,8 @@ void __cdecl ATClient_StateMachineInGameSpawnSelectEnter(LocalClientNum_t param_
   local_48._32_4_ = 0;
   local_48._0_4_ = 0.0;
   local_48._4_4_ = 0.0;
-  CL_Input_AddAutomatedSequence(param_1,(AutomatedInput_Record *)local_48,1);
-  s_durationMS[(int)param_1] = 1000;
+  CL_Input_AddAutomatedSequence(localClientNum,(AutomatedInput_Record *)local_48,1);
+  s_durationMS[(int)localClientNum] = 1000;
   return;
 }
 
@@ -58,10 +58,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ATClient_StateMachineInGameSpawnSelectUpdate(LocalClientNum_t param_1,int param_2)
+void __cdecl ATClient_StateMachineInGameSpawnSelectUpdate(LocalClientNum_t localClientNum,int msec)
 
 {
-  s_durationMS[(int)param_1] = s_durationMS[(int)param_1] - param_2;
+  s_durationMS[(int)localClientNum] = s_durationMS[(int)localClientNum] - msec;
   return;
 }
 
@@ -71,11 +71,11 @@ void __cdecl ATClient_StateMachineInGameSpawnSelectUpdate(LocalClientNum_t param
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-ATClient_StateMachineInGameSpawnSelectTransition(LocalClientNum_t param_1,uint *param_2)
+ATClient_StateMachineInGameSpawnSelectTransition(LocalClientNum_t localClientNum,uint *outNewState)
 
 {
-  if (s_durationMS[(int)param_1] < 1) {
-    *param_2 = 0;
+  if (s_durationMS[(int)localClientNum] < 1) {
+    *outNewState = 0;
     return true;
   }
   return false;

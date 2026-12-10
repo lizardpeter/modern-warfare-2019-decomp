@@ -42,20 +42,21 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TutorialMessage__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_TutorialMessage(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_TutorialMessage
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   cg_t *pcVar1;
   ClConfigStrings *pCVar2;
   char *pcVar3;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar1->predictedPlayerState).tutorialString != 0) {
     pCVar2 = ClConfigStrings::GetClConfigStrings();
     pcVar3 = (char *)(**(code **)*pCVar2)(pCVar2,(pcVar1->predictedPlayerState).tutorialString);
     if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
       pcVar3 = SEH_LocalizeTextMessage(pcVar3,"Tutorial Message",LOCMSG_SAFE);
-      Core_strcpy(param_3,param_2,pcVar3);
+      Core_strcpy(outString,outStringSize,pcVar3);
       return true;
     }
   }
@@ -95,7 +96,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_SubtitleAlpha__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_SubtitleAlpha(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_SubtitleAlpha(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -152,17 +153,17 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ObjectivePingAlpha__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ObjectivePingAlpha(LocalClientNum_t param_1,uchar param_2)
+float __cdecl s_LUI_DataBinding_Get_ObjectivePingAlpha(LocalClientNum_t localClientNum,uchar param)
 
 {
   cg_t *pcVar1;
   cg_t *pcVar2;
   float local_res10 [2];
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   CG_CompassGetObjectivePingAlpha
-            ((pcVar1->predictedPlayerState).objectives + param_2,pcVar2->time,local_res10);
+            ((pcVar1->predictedPlayerState).objectives + param,pcVar2->time,local_res10);
   return local_res10[0];
 }
 
@@ -218,12 +219,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MinimapStyleType__(void
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_MinimapStyleType(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_MinimapStyleType(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
-  iVar1 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar1 = CL_Mgr_GetControllerFromClient(localClientNum);
   iVar1 = GamerProfile_GetMinimapStyle(iVar1);
   return iVar1;
 }
@@ -247,14 +248,14 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_MinimapRotationEnabled_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_MinimapRotationEnabled(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_MinimapRotationEnabled(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar1 = GamerProfile_GetMinimapRotationEnabled(iVar2);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = GamerProfile_GetMinimapRotationEnabled(controllerIndex);
   return bVar1;
 }
 
@@ -263,7 +264,7 @@ bool __cdecl s_LUI_DataBinding_Get_MinimapRotationEnabled(LocalClientNum_t param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_HUD_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_HUD_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -271,11 +272,11 @@ void __cdecl LUI_DataBinding_HUD_FrameUpdate(LocalClientNum_t param_1)
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_DataBinding_HUD_FrameUpdate");
   bVar1 = Com_GameMode_SupportsFeature(SUBTITLES);
   if (bVar1) {
-    LUIBinding::PushFloat(&s_LUI_DataBinding_SubtitleAlpha,param_1);
+    LUIBinding::PushFloat(&s_LUI_DataBinding_SubtitleAlpha,localClientNum);
   }
-  LUIBinding::PushParamFloat(&s_LUI_DataBinding_ObjectivePingAlpha,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_MinimapStyleType,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_MinimapRotationEnabled,param_1);
+  LUIBinding::PushParamFloat(&s_LUI_DataBinding_ObjectivePingAlpha,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_MinimapStyleType,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_MinimapRotationEnabled,localClientNum);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -285,10 +286,10 @@ void __cdecl LUI_DataBinding_HUD_FrameUpdate(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_HUD_SnapshotUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_HUD_SnapshotUpdate(LocalClientNum_t localClientNum)
 
 {
-  LUIBinding::PushString(&s_LUI_DataBinding_TutorialMessage,param_1);
+  LUIBinding::PushString(&s_LUI_DataBinding_TutorialMessage,localClientNum);
   LUIBinding::PushBool(&s_LUI_DataBinding_DrawHUDMap);
   return;
 }

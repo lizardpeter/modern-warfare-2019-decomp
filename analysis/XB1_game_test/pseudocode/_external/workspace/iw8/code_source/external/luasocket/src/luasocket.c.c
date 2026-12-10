@@ -2,15 +2,15 @@
 
 // 1438A3BD0  global_skip  (<external>/workspace/iw8/code_source/external/luasocket/src/luasocket.c:66)
 
-int __cdecl global_skip(lua_State *param_1)
+int __cdecl global_skip(lua_State *L)
 
 {
   int iVar1;
   long64 lVar2;
   int iVar3;
   
-  lVar2 = luaL_checkinteger(param_1,1);
-  iVar1 = lua_gettop(param_1);
+  lVar2 = luaL_checkinteger(L,1);
+  iVar1 = lua_gettop(L);
   iVar3 = (iVar1 - (int)lVar2) + -1;
   iVar1 = 0;
   if (-1 < iVar3) {
@@ -22,7 +22,7 @@ int __cdecl global_skip(lua_State *param_1)
 
 // 1438A3C20  global_unload  (<external>/workspace/iw8/code_source/external/luasocket/src/luasocket.c:76)
 
-int __cdecl global_unload(lua_State *param_1)
+int __cdecl global_unload(lua_State *L)
 
 {
   socket_close();
@@ -32,7 +32,7 @@ int __cdecl global_unload(lua_State *param_1)
 
 // 1438A3C40  luaopen_socket_core  (<external>/workspace/iw8/code_source/external/luasocket/src/luasocket.c:110)
 
-int __cdecl luaopen_socket_core(lua_State *param_1)
+int __cdecl luaopen_socket_core(lua_State *L)
 
 {
   int iVar1;
@@ -41,19 +41,19 @@ int __cdecl luaopen_socket_core(lua_State *param_1)
   
   iVar1 = socket_open();
   if (iVar1 == 0) {
-    lua_pushstring(param_1,"unable to initialize library");
+    lua_pushstring(L,"unable to initialize library");
                     /* WARNING: Subroutine does not return */
-    lua_error(param_1);
+    lua_error(L);
   }
-  lua_createtable(param_1,0,0);
-  luaL_setfuncs(param_1,func,0);
-  lua_pushstring(param_1,"_VERSION");
-  lua_pushstring(param_1,"LuaSocket 3.0-rc1");
-  lua_rawset(param_1,-3);
+  lua_createtable(L,0,0);
+  luaL_setfuncs(L,func,0);
+  lua_pushstring(L,"_VERSION");
+  lua_pushstring(L,"LuaSocket 3.0-rc1");
+  lua_rawset(L,-3);
   lVar2 = 0;
   lVar3 = lVar2;
   do {
-    (**(code **)((longlong)&mod[0].func + lVar2))(param_1);
+    (**(code **)((longlong)&mod[0].func + lVar2))(L);
     lVar3 = lVar3 + 1;
     lVar2 = lVar3 * 0x10;
   } while (mod[lVar3].name != (char *)0x0);

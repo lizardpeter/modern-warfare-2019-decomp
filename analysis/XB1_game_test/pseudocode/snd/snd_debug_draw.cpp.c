@@ -2,18 +2,18 @@
 
 // 14148B110  SND_DebugGetNameForSubmixHUD  (snd/snd_debug_draw.cpp:28)
 
-char * __cdecl SND_DebugGetNameForSubmixHUD(uint param_1,uint param_2)
+char * __cdecl SND_DebugGetNameForSubmixHUD(uint id,uint compareTo)
 
 {
   char *pcVar1;
   
-  if (param_1 == 0) {
+  if (id == 0) {
     pcVar1 = "none";
   }
   else {
-    pcVar1 = SND_SubmixDebugGetNameForId(param_1);
+    pcVar1 = SND_SubmixDebugGetNameForId(id);
   }
-  if ((param_2 != 0) && (param_1 == param_2)) {
+  if ((compareTo != 0) && (id == compareTo)) {
     pcVar1 = "same";
   }
   return pcVar1;
@@ -36,13 +36,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14148C7C0  SND_SubmixDebugGetCutoffAsHz  (snd/snd_debug_draw.cpp:39)
 
-float __cdecl SND_SubmixDebugGetCutoffAsHz(float param_1)
+float __cdecl SND_SubmixDebugGetCutoffAsHz(float linearValue)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   
-  fVar2 = param_1 * 24000.0;
+  fVar2 = linearValue * 24000.0;
   if (fVar2 == -1.0) {
     return 24000.0;
   }
@@ -54,14 +54,14 @@ float __cdecl SND_SubmixDebugGetCutoffAsHz(float param_1)
 
 // 14148C800  SND_SubmixDebugGetCutoffAsHzFaded  (snd/snd_debug_draw.cpp:54)
 
-float __cdecl SND_SubmixDebugGetCutoffAsHzFaded(float param_1)
+float __cdecl SND_SubmixDebugGetCutoffAsHzFaded(float linearValue)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   float fVar3;
   
-  fVar2 = param_1 * param_1 * param_1 * 24000.0;
+  fVar2 = linearValue * linearValue * linearValue * 24000.0;
   fVar3 = 0.0;
   if (0.0 < fVar2) {
     auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x46bb8000),0),ZEXT416((uint)fVar2),1);
@@ -99,21 +99,21 @@ int __cdecl SND_SubmixDebugGetUnits(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SND_SubmixDebugDrawSubmixes(LocalClientNum_t param_1)
+void __cdecl SND_SubmixDebugDrawSubmixes(LocalClientNum_t localClientNum)
 
 {
-  float fVar1;
-  bool bVar2;
-  ScreenPlacement *pSVar3;
-  char *pcVar4;
-  int iVar5;
+  float y;
+  bool bVar1;
+  ScreenPlacement *scrPlace;
+  char *pcVar2;
+  int iVar3;
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [64];
   undefined1 auVar6 [64];
   undefined1 auVar7 [64];
+  float x;
+  float x_00;
   undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
   uint local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
@@ -121,66 +121,67 @@ void __cdecl SND_SubmixDebugDrawSubmixes(LocalClientNum_t param_1)
   float local_a4;
   int local_a0 [30];
   
-  pSVar3 = ScrPlace_GetActivePlacement(param_1);
-  auVar7 = ZEXT464(0x41400000);
-  auVar8 = ZEXT464(0x41c00000);
-  CG_DrawStringExt(pSVar3,24.0,0.0,"SUBMIX REQUESTS",&colorYellow,0,1,12.0,0);
-  CG_DrawStringExt(pSVar3,auVar8._0_4_,auVar7._0_4_,"Name",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  auVar9 = ZEXT464(0x43480000);
-  CG_DrawStringExt(pSVar3,200.0,auVar7._0_4_,"Effect",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  fVar10 = 250.0;
-  CG_DrawStringExt(pSVar3,250.0,auVar7._0_4_,"Low Scale",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  fVar11 = 325.0;
-  CG_DrawStringExt(pSVar3,325.0,auVar7._0_4_,"High HPF",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  auVar12 = ZEXT464(0x43c80000);
-  CG_DrawStringExt(pSVar3,400.0,auVar7._0_4_,"Low LPF",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  auVar6 = ZEXT1664(auVar8._0_16_);
-  iVar5 = 0;
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  auVar5 = ZEXT464(0x41400000);
+  auVar6 = ZEXT464(0x41c00000);
+  CG_DrawStringExt(scrPlace,24.0,0.0,"SUBMIX REQUESTS",&colorYellow,0,1,12.0,0);
+  CG_DrawStringExt(scrPlace,auVar6._0_4_,auVar5._0_4_,"Name",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  auVar7 = ZEXT464(0x43480000);
+  CG_DrawStringExt(scrPlace,200.0,auVar5._0_4_,"Effect",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  x = 250.0;
+  CG_DrawStringExt(scrPlace,250.0,auVar5._0_4_,"Low Scale",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  x_00 = 325.0;
+  CG_DrawStringExt(scrPlace,325.0,auVar5._0_4_,"High HPF",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  auVar8 = ZEXT464(0x43c80000);
+  CG_DrawStringExt(scrPlace,400.0,auVar5._0_4_,"Low LPF",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  auVar4 = ZEXT1664(auVar6._0_16_);
+  iVar3 = 0;
   do {
-    bVar2 = SND_SubmixDebugGetData
-                      (iVar5,local_a0,local_res10,local_res18,local_res20,&local_a4,&local_a8);
-    if ((bVar2) && (local_res10[0] != 0)) {
+    bVar1 = SND_SubmixDebugGetData
+                      (iVar3,local_a0,local_res10,local_res18,local_res20,&local_a4,&local_a8);
+    if ((bVar1) && (local_res10[0] != 0)) {
       SND_SubmixDebugGetNameForId(local_res10[0]);
-      pcVar4 = va("%s");
-      CG_DrawStringExt(pSVar3,auVar8._0_4_,auVar6._0_4_,pcVar4,&colorYellow,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,auVar9._0_4_,auVar6._0_4_,pcVar4,&colorYellow,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,fVar10,auVar6._0_4_,pcVar4,&colorYellow,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,fVar11,auVar6._0_4_,pcVar4,&colorYellow,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,auVar12._0_4_,auVar6._0_4_,pcVar4,&colorYellow,0,1,auVar7._0_4_,0);
-      auVar6 = ZEXT464((uint)(auVar6._0_4_ + auVar7._0_4_));
+      pcVar2 = va("%s");
+      CG_DrawStringExt(scrPlace,auVar6._0_4_,auVar4._0_4_,pcVar2,&colorYellow,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,auVar7._0_4_,auVar4._0_4_,pcVar2,&colorYellow,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,x,auVar4._0_4_,pcVar2,&colorYellow,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,x_00,auVar4._0_4_,pcVar2,&colorYellow,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,auVar8._0_4_,auVar4._0_4_,pcVar2,&colorYellow,0,1,auVar5._0_4_,0);
+      auVar4 = ZEXT464((uint)(auVar4._0_4_ + auVar5._0_4_));
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 0x8d);
-  CG_DrawStringExt(pSVar3,auVar8._0_4_,auVar6._0_4_,"UNIQUE SUBMIXES",&colorRed,0,1,auVar7._0_4_,0);
-  fVar1 = auVar6._0_4_ + auVar7._0_4_;
-  auVar6 = ZEXT464((uint)fVar1);
-  CG_DrawStringExt(pSVar3,auVar8._0_4_,fVar1,"Name",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  CG_DrawStringExt(pSVar3,auVar9._0_4_,auVar6._0_4_,"Effect",&colorWhiteFaded,0,1,auVar7._0_4_,0);
-  auVar6 = ZEXT464((uint)(auVar6._0_4_ + auVar7._0_4_));
-  iVar5 = 0;
+    iVar3 = iVar3 + 1;
+  } while (iVar3 < 0x8d);
+  CG_DrawStringExt(scrPlace,auVar6._0_4_,auVar4._0_4_,"UNIQUE SUBMIXES",&colorRed,0,1,auVar5._0_4_,0
+                  );
+  y = auVar4._0_4_ + auVar5._0_4_;
+  auVar4 = ZEXT464((uint)y);
+  CG_DrawStringExt(scrPlace,auVar6._0_4_,y,"Name",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  CG_DrawStringExt(scrPlace,auVar7._0_4_,auVar4._0_4_,"Effect",&colorWhiteFaded,0,1,auVar5._0_4_,0);
+  auVar4 = ZEXT464((uint)(auVar4._0_4_ + auVar5._0_4_));
+  iVar3 = 0;
   do {
-    bVar2 = SND_SubmixDebugGetDataUnique
-                      (iVar5,local_a0,local_res10,local_res18,local_res20,&local_a8,&local_a4);
-    if ((bVar2) && (local_res10[0] != 0)) {
+    bVar1 = SND_SubmixDebugGetDataUnique
+                      (iVar3,local_a0,local_res10,local_res18,local_res20,&local_a8,&local_a4);
+    if ((bVar1) && (local_res10[0] != 0)) {
       SND_SubmixDebugGetNameForId(local_res10[0]);
-      pcVar4 = va("%s");
-      CG_DrawStringExt(pSVar3,auVar8._0_4_,auVar6._0_4_,pcVar4,&colorRed,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,auVar9._0_4_,auVar6._0_4_,pcVar4,&colorRed,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,fVar10,auVar6._0_4_,pcVar4,&colorRed,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,fVar11,auVar6._0_4_,pcVar4,&colorRed,0,1,auVar7._0_4_,0);
-      pcVar4 = va("%.02f");
-      CG_DrawStringExt(pSVar3,auVar12._0_4_,auVar6._0_4_,pcVar4,&colorRed,0,1,auVar7._0_4_,0);
-      auVar6 = ZEXT464((uint)(auVar6._0_4_ + auVar7._0_4_));
+      pcVar2 = va("%s");
+      CG_DrawStringExt(scrPlace,auVar6._0_4_,auVar4._0_4_,pcVar2,&colorRed,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,auVar7._0_4_,auVar4._0_4_,pcVar2,&colorRed,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,x,auVar4._0_4_,pcVar2,&colorRed,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,x_00,auVar4._0_4_,pcVar2,&colorRed,0,1,auVar5._0_4_,0);
+      pcVar2 = va("%.02f");
+      CG_DrawStringExt(scrPlace,auVar8._0_4_,auVar4._0_4_,pcVar2,&colorRed,0,1,auVar5._0_4_,0);
+      auVar4 = ZEXT464((uint)(auVar4._0_4_ + auVar5._0_4_));
     }
-    iVar5 = iVar5 + 1;
-  } while (iVar5 < 0x8d);
+    iVar3 = iVar3 + 1;
+  } while (iVar3 < 0x8d);
   return;
 }
 
@@ -189,78 +190,78 @@ void __cdecl SND_SubmixDebugDrawSubmixes(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SND_SubmixDebugDrawVolmods(LocalClientNum_t param_1)
+void __cdecl SND_SubmixDebugDrawVolmods(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   uint uVar2;
-  ScreenPlacement *pSVar3;
-  char *pcVar4;
-  int iVar5;
-  int iVar6;
+  ScreenPlacement *scrPlace;
+  char *pcVar3;
+  int volmodIndex;
+  int iVar4;
+  float fVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  float fVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
+  undefined1 auVar9 [64];
+  undefined1 auVar10 [64];
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
   
-  pSVar3 = ScrPlace_GetActivePlacement(param_1);
-  auVar11 = ZEXT464(0x41400000);
-  auVar16 = ZEXT464(0x41c00000);
-  fVar13 = 0.0;
-  CG_DrawStringExt(pSVar3,24.0,0.0,"VOLMODS",&colorRed,0,1,12.0,0);
-  CG_DrawStringExt(pSVar3,auVar16._0_4_,auVar11._0_4_,"#",&colorWhiteFaded,0,1,auVar11._0_4_,0);
-  CG_DrawStringExt(pSVar3,80.0,auVar11._0_4_,"Att.",&colorWhiteFaded,0,1,auVar11._0_4_,0);
-  CG_DrawStringExt(pSVar3,130.0,auVar11._0_4_,"HPF",&colorWhiteFaded,0,1,auVar11._0_4_,0);
-  CG_DrawStringExt(pSVar3,230.0,auVar11._0_4_,"LPF",&colorWhiteFaded,0,1,auVar11._0_4_,0);
-  CG_DrawStringExt(pSVar3,330.0,auVar11._0_4_,"FocusAmt",&colorWhiteFaded,0,1,auVar11._0_4_,0);
-  auVar15 = ZEXT464(0x43d70000);
-  CG_DrawStringExt(pSVar3,430.0,auVar11._0_4_,"FocusCone",&colorWhiteFaded,0,1,auVar11._0_4_,0);
-  auVar12 = ZEXT1664(auVar16._0_16_);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  auVar9 = ZEXT464(0x41400000);
+  auVar14 = ZEXT464(0x41c00000);
+  fVar11 = 0.0;
+  CG_DrawStringExt(scrPlace,24.0,0.0,"VOLMODS",&colorRed,0,1,12.0,0);
+  CG_DrawStringExt(scrPlace,auVar14._0_4_,auVar9._0_4_,"#",&colorWhiteFaded,0,1,auVar9._0_4_,0);
+  CG_DrawStringExt(scrPlace,80.0,auVar9._0_4_,"Att.",&colorWhiteFaded,0,1,auVar9._0_4_,0);
+  CG_DrawStringExt(scrPlace,130.0,auVar9._0_4_,"HPF",&colorWhiteFaded,0,1,auVar9._0_4_,0);
+  CG_DrawStringExt(scrPlace,230.0,auVar9._0_4_,"LPF",&colorWhiteFaded,0,1,auVar9._0_4_,0);
+  CG_DrawStringExt(scrPlace,330.0,auVar9._0_4_,"FocusAmt",&colorWhiteFaded,0,1,auVar9._0_4_,0);
+  auVar13 = ZEXT464(0x43d70000);
+  CG_DrawStringExt(scrPlace,430.0,auVar9._0_4_,"FocusCone",&colorWhiteFaded,0,1,auVar9._0_4_,0);
+  auVar10 = ZEXT1664(auVar14._0_16_);
   iVar1 = SND_SubmixGetVolmodActiveCount();
-  iVar6 = 0;
-  iVar5 = 0;
+  iVar4 = 0;
+  volmodIndex = 0;
   if (0 < iVar1) {
-    fVar14 = 1.0;
+    fVar12 = 1.0;
     do {
-      fVar7 = SND_SubmixGetVolmodAttenuation(iVar5);
-      fVar8 = SND_SubmixGetHpFilterValue(iVar5);
-      SND_SubmixGetLpFilterValue(iVar5);
-      SND_SubmixGetVolmodFocusCone(iVar5);
-      uVar2 = SND_SubmixGetVolmodFocusConeId(iVar5);
-      fVar9 = SND_SubmixGetVolmodFocusAmount(iVar5);
-      fVar10 = SND_SubmixGetLpFilterValue(iVar5);
-      if ((((fVar7 != fVar14) || (fVar8 != fVar13)) || (fVar10 != fVar14)) ||
-         ((uVar2 != 0 || (fVar9 != fVar13)))) {
-        pcVar4 = va("%3d");
-        CG_DrawStringExt(pSVar3,auVar16._0_4_,auVar12._0_4_,pcVar4,&colorYellow,0,1,auVar11._0_4_,0)
-        ;
-        pcVar4 = va("%4.02f");
-        CG_DrawStringExt(pSVar3,80.0,auVar12._0_4_,pcVar4,&colorYellow,0,1,auVar11._0_4_,0);
-        pcVar4 = va("%4.02f %3.1fkHz");
-        CG_DrawStringExt(pSVar3,130.0,auVar12._0_4_,pcVar4,&colorYellow,0,1,auVar11._0_4_,0);
-        pcVar4 = va("%4.02f %3.1fkHz");
-        CG_DrawStringExt(pSVar3,230.0,auVar12._0_4_,pcVar4,&colorYellow,0,1,auVar11._0_4_,0);
-        pcVar4 = va("%4.02f");
-        CG_DrawStringExt(pSVar3,330.0,auVar12._0_4_,pcVar4,&colorYellow,0,1,auVar11._0_4_,0);
-        pcVar4 = va("%s");
-        CG_DrawStringExt(pSVar3,auVar15._0_4_,auVar12._0_4_,pcVar4,&colorYellow,0,1,auVar11._0_4_,0)
-        ;
-        iVar6 = iVar6 + 1;
-        fVar7 = auVar12._0_4_ + auVar11._0_4_;
-        auVar12 = ZEXT464((uint)fVar7);
-        if (0x1f < iVar6) {
-          CG_DrawStringExt(pSVar3,auVar16._0_4_,fVar7,"...",&colorYellow,0,1,auVar11._0_4_,0);
+      fVar5 = SND_SubmixGetVolmodAttenuation(volmodIndex);
+      fVar6 = SND_SubmixGetHpFilterValue(volmodIndex);
+      SND_SubmixGetLpFilterValue(volmodIndex);
+      SND_SubmixGetVolmodFocusCone(volmodIndex);
+      uVar2 = SND_SubmixGetVolmodFocusConeId(volmodIndex);
+      fVar7 = SND_SubmixGetVolmodFocusAmount(volmodIndex);
+      fVar8 = SND_SubmixGetLpFilterValue(volmodIndex);
+      if ((((fVar5 != fVar12) || (fVar6 != fVar11)) || (fVar8 != fVar12)) ||
+         ((uVar2 != 0 || (fVar7 != fVar11)))) {
+        pcVar3 = va("%3d");
+        CG_DrawStringExt(scrPlace,auVar14._0_4_,auVar10._0_4_,pcVar3,&colorYellow,0,1,auVar9._0_4_,0
+                        );
+        pcVar3 = va("%4.02f");
+        CG_DrawStringExt(scrPlace,80.0,auVar10._0_4_,pcVar3,&colorYellow,0,1,auVar9._0_4_,0);
+        pcVar3 = va("%4.02f %3.1fkHz");
+        CG_DrawStringExt(scrPlace,130.0,auVar10._0_4_,pcVar3,&colorYellow,0,1,auVar9._0_4_,0);
+        pcVar3 = va("%4.02f %3.1fkHz");
+        CG_DrawStringExt(scrPlace,230.0,auVar10._0_4_,pcVar3,&colorYellow,0,1,auVar9._0_4_,0);
+        pcVar3 = va("%4.02f");
+        CG_DrawStringExt(scrPlace,330.0,auVar10._0_4_,pcVar3,&colorYellow,0,1,auVar9._0_4_,0);
+        pcVar3 = va("%s");
+        CG_DrawStringExt(scrPlace,auVar13._0_4_,auVar10._0_4_,pcVar3,&colorYellow,0,1,auVar9._0_4_,0
+                        );
+        iVar4 = iVar4 + 1;
+        fVar5 = auVar10._0_4_ + auVar9._0_4_;
+        auVar10 = ZEXT464((uint)fVar5);
+        if (0x1f < iVar4) {
+          CG_DrawStringExt(scrPlace,auVar14._0_4_,fVar5,"...",&colorYellow,0,1,auVar9._0_4_,0);
           return;
         }
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < iVar1);
+      volmodIndex = volmodIndex + 1;
+    } while (volmodIndex < iVar1);
   }
   return;
 }
@@ -273,60 +274,60 @@ void __cdecl SND_SubmixDebugDrawVolmods(LocalClientNum_t param_1)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixDebugDrawZoneCalls(LocalClientNum_t param_1)
+void __cdecl SND_SubmixDebugDrawZoneCalls(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
-  ScreenPlacement *pSVar2;
-  char *pcVar3;
+  ScreenPlacement *scrPlace;
+  char *pcVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  float y;
+  float y_00;
+  float x;
+  float x_00;
+  float x_01;
+  float x_02;
   
-  pSVar2 = ScrPlace_GetActivePlacement(param_1);
-  fVar6 = 12.0;
-  fVar7 = 24.0;
-  CG_DrawStringExt(pSVar2,24.0,0.0,"time",&colorYellow,0,1,12.0,0);
-  fVar9 = 80.0;
-  CG_DrawStringExt(pSVar2,80.0,fVar6,"Zone A",&colorWhiteFaded,0,1,fVar6,0);
-  fVar10 = 320.0;
-  CG_DrawStringExt(pSVar2,320.0,fVar6,"Zone B",&colorWhiteFaded,0,1,fVar6,0);
-  fVar11 = 540.0;
-  CG_DrawStringExt(pSVar2,540.0,fVar6,"Lerp",&colorWhiteFaded,0,1,fVar6,0);
-  uVar5 = 0;
-  fVar8 = fVar7;
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  y = 12.0;
+  y_00 = 24.0;
+  CG_DrawStringExt(scrPlace,24.0,0.0,"time",&colorYellow,0,1,12.0,0);
+  x_00 = 80.0;
+  CG_DrawStringExt(scrPlace,80.0,y,"Zone A",&colorWhiteFaded,0,1,y,0);
+  x_01 = 320.0;
+  CG_DrawStringExt(scrPlace,320.0,y,"Zone B",&colorWhiteFaded,0,1,y,0);
+  x_02 = 540.0;
+  CG_DrawStringExt(scrPlace,540.0,y,"Lerp",&colorWhiteFaded,0,1,y,0);
+  uVar4 = 0;
+  x = y_00;
   do {
-    uVar4 = s_recordsZonesIdx + uVar5 & 0x1f;
-    if (s_recordsZones[uVar4].idA != 0) {
-      SND_SubmixDebugGetNameForId(s_recordsZones[uVar4].idA);
+    uVar3 = s_recordsZonesIdx + uVar4 & 0x1f;
+    if (s_recordsZones[uVar3].idA != 0) {
+      SND_SubmixDebugGetNameForId(s_recordsZones[uVar3].idA);
     }
-    if (s_recordsZones[uVar4].idB != 0) {
-      SND_SubmixDebugGetNameForId(s_recordsZones[uVar4].idB);
+    if (s_recordsZones[uVar3].idB != 0) {
+      SND_SubmixDebugGetNameForId(s_recordsZones[uVar3].idB);
     }
-    uVar1 = s_recordsZones[uVar4].idAprev;
-    if ((uVar1 != 0) && (uVar1 != s_recordsZones[uVar4].idA)) {
+    uVar1 = s_recordsZones[uVar3].idAprev;
+    if ((uVar1 != 0) && (uVar1 != s_recordsZones[uVar3].idA)) {
       SND_SubmixDebugGetNameForId(uVar1);
     }
-    uVar1 = s_recordsZones[uVar4].idBprev;
-    if ((uVar1 != 0) && (uVar1 != s_recordsZones[uVar4].idB)) {
+    uVar1 = s_recordsZones[uVar3].idBprev;
+    if ((uVar1 != 0) && (uVar1 != s_recordsZones[uVar3].idB)) {
       SND_SubmixDebugGetNameForId(uVar1);
     }
-    pcVar3 = va("%5.1f");
-    CG_DrawStringExt(pSVar2,fVar8,fVar7,pcVar3,&colorYellow,0,1,fVar6,0);
-    pcVar3 = va("%s/%s");
-    CG_DrawStringExt(pSVar2,fVar9,fVar7,pcVar3,&colorYellow,0,1,fVar6,0);
-    pcVar3 = va("%s/%s");
-    CG_DrawStringExt(pSVar2,fVar10,fVar7,pcVar3,&colorYellow,0,1,fVar6,0);
-    pcVar3 = va("%3.2f");
-    CG_DrawStringExt(pSVar2,fVar11,fVar7,pcVar3,&colorYellow,0,1,fVar6,0);
-    uVar5 = uVar5 + 1;
-    fVar7 = fVar7 + fVar6;
-  } while (uVar5 < 0x20);
+    pcVar2 = va("%5.1f");
+    CG_DrawStringExt(scrPlace,x,y_00,pcVar2,&colorYellow,0,1,y,0);
+    pcVar2 = va("%s/%s");
+    CG_DrawStringExt(scrPlace,x_00,y_00,pcVar2,&colorYellow,0,1,y,0);
+    pcVar2 = va("%s/%s");
+    CG_DrawStringExt(scrPlace,x_01,y_00,pcVar2,&colorYellow,0,1,y,0);
+    pcVar2 = va("%3.2f");
+    CG_DrawStringExt(scrPlace,x_02,y_00,pcVar2,&colorYellow,0,1,y,0);
+    uVar4 = uVar4 + 1;
+    y_00 = y_00 + y;
+  } while (uVar4 < 0x20);
   return;
 }
 
@@ -338,14 +339,14 @@ void __cdecl SND_SubmixDebugDrawZoneCalls(LocalClientNum_t param_1)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixDebugDrawHUD(LocalClientNum_t param_1)
+void __cdecl SND_SubmixDebugDrawHUD(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  ScreenPlacement *pSVar2;
-  char *pcVar3;
-  float fVar4;
-  float fVar5;
+  ScreenPlacement *scrPlace;
+  char *pcVar2;
+  float y;
+  float charHeight;
   uint local_res10 [2];
   uint local_res18 [2];
   float local_res20 [2];
@@ -354,19 +355,19 @@ void __cdecl SND_SubmixDebugDrawHUD(LocalClientNum_t param_1)
   iVar1 = Dvar_GetInt_Internal_DebugName
                     (DCONST_DVARINT_snd_submix_debug_draw,"snd_submix_debug_draw");
   if (iVar1 == 1) {
-    SND_SubmixDebugDrawSubmixes(param_1);
+    SND_SubmixDebugDrawSubmixes(localClientNum);
   }
   else {
     if (iVar1 == 2) {
-      SND_SubmixDebugDrawVolmods(param_1);
+      SND_SubmixDebugDrawVolmods(localClientNum);
       return;
     }
     if (iVar1 == 3) {
-      pSVar2 = ScrPlace_GetActivePlacement(param_1);
-      fVar4 = 24.0;
-      fVar5 = 12.0;
-      CG_DrawStringExt(pSVar2,24.0,24.0,"time",&colorWhiteFaded,0,1,12.0,0);
-      CG_DrawStringExt(pSVar2,80.0,fVar4,"ZONE SUBMIXES",&colorWhiteFaded,0,1,fVar5,0);
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      y = 24.0;
+      charHeight = 12.0;
+      CG_DrawStringExt(scrPlace,24.0,24.0,"time",&colorWhiteFaded,0,1,12.0,0);
+      CG_DrawStringExt(scrPlace,80.0,y,"ZONE SUBMIXES",&colorWhiteFaded,0,1,charHeight,0);
       SND_SubmixDebugGetZones(local_res10,local_58,local_res18,local_res20);
       if (local_res10[0] != 0) {
         SND_SubmixDebugGetNameForId(local_res10[0]);
@@ -374,14 +375,14 @@ void __cdecl SND_SubmixDebugDrawHUD(LocalClientNum_t param_1)
       if (local_res18[0] != 0) {
         SND_SubmixDebugGetNameForId(local_res18[0]);
       }
-      pcVar3 = va("%5.1f");
-      CG_DrawStringExt(pSVar2,fVar4,36.0,pcVar3,&colorYellow,0,1,fVar5,0);
-      pcVar3 = va("%s (%.2f) / %s (%.2f)");
-      CG_DrawStringExt(pSVar2,80.0,36.0,pcVar3,&colorYellow,0,1,fVar5,0);
+      pcVar2 = va("%5.1f");
+      CG_DrawStringExt(scrPlace,y,36.0,pcVar2,&colorYellow,0,1,charHeight,0);
+      pcVar2 = va("%s (%.2f) / %s (%.2f)");
+      CG_DrawStringExt(scrPlace,80.0,36.0,pcVar2,&colorYellow,0,1,charHeight,0);
       return;
     }
     if (iVar1 == 4) {
-      SND_SubmixDebugDrawZoneCalls(param_1);
+      SND_SubmixDebugDrawZoneCalls(localClientNum);
       return;
     }
   }
@@ -392,21 +393,19 @@ void __cdecl SND_SubmixDebugDrawHUD(LocalClientNum_t param_1)
 // 14148C8A0  SND_SubmixDebugRecordZones  (snd/snd_debug_draw.cpp:387)
 // global s_recordsZonesIdx 14d63ecc0 HighGlobal int (4)
 
-void __cdecl
-SND_SubmixDebugRecordZones
-          (int param_1,uint param_2,uint param_3,float param_4,uint param_5,uint param_6)
+void __cdecl SND_SubmixDebugRecordZones(int time,uint idA,uint idB,float lerp,uint zoneA,uint zoneB)
 
 {
   longlong lVar1;
   
   lVar1 = (longlong)s_recordsZonesIdx;
-  s_recordsZones[lVar1].idAprev = param_5;
-  s_recordsZones[lVar1].idBprev = param_6;
+  s_recordsZones[lVar1].idAprev = zoneA;
+  s_recordsZones[lVar1].idBprev = zoneB;
   s_recordsZonesIdx = s_recordsZonesIdx + 1U & 0x1f;
-  s_recordsZones[lVar1].time = param_1;
-  s_recordsZones[lVar1].lerp = param_4;
-  s_recordsZones[lVar1].idA = param_2;
-  s_recordsZones[lVar1].idB = param_3;
+  s_recordsZones[lVar1].time = time;
+  s_recordsZones[lVar1].lerp = lerp;
+  s_recordsZones[lVar1].idA = idA;
+  s_recordsZones[lVar1].idB = idB;
   return;
 }
 

@@ -4,16 +4,16 @@
 
 hkpWrappedConstraintData * __thiscall
 hkpWrappedConstraintData::hkpWrappedConstraintData
-          (hkpWrappedConstraintData *this,hkpConstraintData *param_1)
+          (hkpWrappedConstraintData *this,hkpConstraintData *wrappedConstraintData)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  (this->m_constraintData).m_ptr = param_1;
-  if (param_1 != (hkpConstraintData *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_constraintData).m_ptr = wrappedConstraintData;
+  if (wrappedConstraintData != (hkpConstraintData *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)wrappedConstraintData);
   }
   return this;
 }
@@ -22,7 +22,7 @@ hkpWrappedConstraintData::hkpWrappedConstraintData
 // 143089A60  getConstraintInfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/wrapper/hkpwrappedconstraintdata.cpp:17)
 
 void __thiscall
-hkpWrappedConstraintData::getConstraintInfo(hkpWrappedConstraintData *this,ConstraintInfo *param_1)
+hkpWrappedConstraintData::getConstraintInfo(hkpWrappedConstraintData *this,ConstraintInfo *infoOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143089a67. Too many branches */
@@ -48,7 +48,7 @@ hkBool __thiscall hkpWrappedConstraintData::isValid(hkpWrappedConstraintData *th
 
 void __thiscall
 hkpWrappedConstraintData::getRuntimeInfo
-          (hkpWrappedConstraintData *this,hkBool param_1,RuntimeInfo *param_2)
+          (hkpWrappedConstraintData *this,hkBool wantRuntime,RuntimeInfo *infoOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143089a77. Too many branches */
@@ -62,7 +62,7 @@ hkpWrappedConstraintData::getRuntimeInfo
 
 hkpSolverResults * __thiscall
 hkpWrappedConstraintData::getSolverResults
-          (hkpWrappedConstraintData *this,hkpConstraintRuntime *param_1)
+          (hkpWrappedConstraintData *this,hkpConstraintRuntime *runtime)
 
 {
   hkpSolverResults *phVar1;
@@ -112,8 +112,8 @@ hkpWrappedConstraintData::getWrappedConstraintData(hkpWrappedConstraintData *thi
 
 void __thiscall
 hkpWrappedConstraintData::getAppliedLinearImpulse
-          (hkpWrappedConstraintData *this,hkTransformf *param_1,hkTransformf *param_2,
-          hkpConstraintRuntime *param_3,hkVector4f *param_4)
+          (hkpWrappedConstraintData *this,hkTransformf *worldFromBodyA,hkTransformf *worldFromBodyB,
+          hkpConstraintRuntime *runtimeIn,hkVector4f *impulseOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143089a47. Too many branches */
@@ -127,7 +127,7 @@ hkpWrappedConstraintData::getAppliedLinearImpulse
 
 void __thiscall
 hkpWrappedConstraintData::getAppliedImpulsesInSolverSpace
-          (hkpWrappedConstraintData *this,hkpConstraintRuntime *param_1,AppliedImpulses *param_2)
+          (hkpWrappedConstraintData *this,hkpConstraintRuntime *runtime,AppliedImpulses *impulseOut)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143089a27. Too many branches */

@@ -4,8 +4,8 @@
 
 void __thiscall
 hknpHeightFieldBoundingVolume::getCoarseMinMax
-          (hknpHeightFieldBoundingVolume *this,int param_1,int param_2,int param_3,
-          hkVector4f *param_4,hkVector4f *param_5)
+          (hknpHeightFieldBoundingVolume *this,int level,int x,int z,hkVector4f *minInOut,
+          hkVector4f *maxInOut)
 
 {
   longlong *plVar1;
@@ -21,14 +21,13 @@ hknpHeightFieldBoundingVolume::getCoarseMinMax
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  lVar9 = (longlong)(param_1 - this->m_minLevel);
+  lVar9 = (longlong)(level - this->m_minLevel);
   lVar3 = *(longlong *)&(this->m_minMaxTree).m_coarseTreeData;
   plVar1 = (longlong *)(lVar3 + lVar9 * 0x18);
-  if ((param_2 < (int)(uint)*(ushort *)(lVar3 + 0x10 + lVar9 * 0x18)) &&
-     (uVar8 = (uint)*(ushort *)((longlong)plVar1 + 0x12), param_3 < (int)uVar8)) {
+  if ((x < (int)(uint)*(ushort *)(lVar3 + 0x10 + lVar9 * 0x18)) &&
+     (uVar8 = (uint)*(ushort *)((longlong)plVar1 + 0x12), z < (int)uVar8)) {
     fVar2 = (this->m_minMaxTree).m_multiplier;
-    auVar12 = *(undefined1 (*) [16])(*plVar1 + (longlong)(int)((uVar8 * param_2 + param_3) * 4) * 4)
-    ;
+    auVar12 = *(undefined1 (*) [16])(*plVar1 + (longlong)(int)((uVar8 * x + z) * 4) * 4);
     auVar11 = vpunpcklwd_avx(auVar12,(undefined1  [16])0x0);
     auVar10 = vpsrld_avx(auVar11,0x10);
     auVar10 = vcvtdq2ps_avx(auVar10);
@@ -40,12 +39,12 @@ hknpHeightFieldBoundingVolume::getCoarseMinMax
     fVar7 = (this->m_minMaxTree).m_offset.m_quad.m128_f32[3];
     auVar4 = vpunpckhwd_avx(auVar12,(undefined1  [16])0x0);
     auVar12 = vpsrld_avx(auVar4,0x10);
-    (param_4->m_quad).m128_f32[0] =
+    (minInOut->m_quad).m128_f32[0] =
          (auVar10._0_4_ * 65536.0 + auVar11._0_4_) * fVar2 +
          (this->m_minMaxTree).m_offset.m_quad.m128_f32[0];
-    (param_4->m_quad).m128_f32[1] = (auVar10._4_4_ * 65536.0 + auVar11._4_4_) * fVar2 + fVar5;
-    (param_4->m_quad).m128_f32[2] = (auVar10._8_4_ * 65536.0 + auVar11._8_4_) * fVar2 + fVar6;
-    (param_4->m_quad).m128_f32[3] = (auVar10._12_4_ * 65536.0 + auVar11._12_4_) * fVar2 + fVar7;
+    (minInOut->m_quad).m128_f32[1] = (auVar10._4_4_ * 65536.0 + auVar11._4_4_) * fVar2 + fVar5;
+    (minInOut->m_quad).m128_f32[2] = (auVar10._8_4_ * 65536.0 + auVar11._8_4_) * fVar2 + fVar6;
+    (minInOut->m_quad).m128_f32[3] = (auVar10._12_4_ * 65536.0 + auVar11._12_4_) * fVar2 + fVar7;
     auVar12 = vcvtdq2ps_avx(auVar12);
     auVar10 = vpslld_avx(auVar4,0x10);
     auVar10 = vpsrld_avx(auVar10,0x10);
@@ -53,12 +52,12 @@ hknpHeightFieldBoundingVolume::getCoarseMinMax
     fVar5 = (this->m_minMaxTree).m_offset.m_quad.m128_f32[1];
     fVar6 = (this->m_minMaxTree).m_offset.m_quad.m128_f32[2];
     fVar7 = (this->m_minMaxTree).m_offset.m_quad.m128_f32[3];
-    (param_5->m_quad).m128_f32[0] =
+    (maxInOut->m_quad).m128_f32[0] =
          (auVar12._0_4_ * 65536.0 + auVar10._0_4_) * fVar2 +
          (this->m_minMaxTree).m_offset.m_quad.m128_f32[0];
-    (param_5->m_quad).m128_f32[1] = (auVar12._4_4_ * 65536.0 + auVar10._4_4_) * fVar2 + fVar5;
-    (param_5->m_quad).m128_f32[2] = (auVar12._8_4_ * 65536.0 + auVar10._8_4_) * fVar2 + fVar6;
-    (param_5->m_quad).m128_f32[3] = (auVar12._12_4_ * 65536.0 + auVar10._12_4_) * fVar2 + fVar7;
+    (maxInOut->m_quad).m128_f32[1] = (auVar12._4_4_ * 65536.0 + auVar10._4_4_) * fVar2 + fVar5;
+    (maxInOut->m_quad).m128_f32[2] = (auVar12._8_4_ * 65536.0 + auVar10._8_4_) * fVar2 + fVar6;
+    (maxInOut->m_quad).m128_f32[3] = (auVar12._12_4_ * 65536.0 + auVar10._12_4_) * fVar2 + fVar7;
   }
   return;
 }
@@ -73,8 +72,9 @@ hknpHeightFieldBoundingVolume::getCoarseMinMax
 
 hknpHeightFieldShape * __thiscall
 hknpHeightFieldShape::hknpHeightFieldShape
-          (hknpHeightFieldShape *this,hknpHeightFieldGeometry *param_1,hkVector4f *param_2,
-          Enum param_3,hknpHeightFieldBoundingVolume *param_4)
+          (hknpHeightFieldShape *this,hknpHeightFieldGeometry *geometry,
+          hkVector4f *shapeFromGeometryScale,Enum dispatchType,
+          hknpHeightFieldBoundingVolume *boundingVolumeData)
 
 {
   float fVar1;
@@ -112,25 +112,25 @@ hknpHeightFieldShape::hknpHeightFieldShape
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
   hknpCompositeShape::hknpCompositeShape((hknpCompositeShape *)this,HEIGHT_FIELD);
   this->_padding_ = (longlong)vftable;
-  (this->m_geometry).m_ptr = param_1;
-  if (param_1 != (hknpHeightFieldGeometry *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_geometry).m_ptr = geometry;
+  if (geometry != (hknpHeightFieldGeometry *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)geometry);
   }
-  (this->m_boundingVolumeData).m_ptr = param_4;
-  if (param_4 != (hknpHeightFieldBoundingVolume *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_4);
+  (this->m_boundingVolumeData).m_ptr = boundingVolumeData;
+  if (boundingVolumeData != (hknpHeightFieldBoundingVolume *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)boundingVolumeData);
   }
   (this->m_mutationSignals).m_shapeMutated = (ShapeMutatedSignal)0x0;
   (this->m_mutationSignals).m_shapeDestroyed = (ShapeDestroyedSignal)0x0;
   *(ushort *)&this->_padding_ = (ushort)this->_padding_ | 8;
-  *(char *)((longlong)&this->_padding_ + 4) = (char)param_3;
-  _Var13._0_8_ = (param_2->m_quad).m128_u64[0] & 0x7fffffff7fffffff;
-  _Var13._8_4_ = (param_2->m_quad).m128_u32[2] & 0x7fffffff;
-  _Var13._12_4_ = (param_2->m_quad).m128_u32[3] & 0x7fffffff;
+  *(char *)((longlong)&this->_padding_ + 4) = (char)dispatchType;
+  _Var13._0_8_ = (shapeFromGeometryScale->m_quad).m128_u64[0] & 0x7fffffff7fffffff;
+  _Var13._8_4_ = (shapeFromGeometryScale->m_quad).m128_u32[2] & 0x7fffffff;
+  _Var13._12_4_ = (shapeFromGeometryScale->m_quad).m128_u32[3] & 0x7fffffff;
   (this->m_intToFloatScale).m_quad = _Var13;
   _Var11.m128_f32 = (float  [4])vblendps_avx(_Var13.m128_f32,g_vectorfConstants[6].m128_f32,8);
   (this->m_intToFloatScale).m_quad = _Var11;
-  (**(code **)(*(longlong *)param_1 + 0x18))(param_1,&this->m_intSizeX,&this->m_intSizeZ);
+  (**(code **)(*(longlong *)geometry + 0x18))(geometry,&this->m_intSizeX,&this->m_intSizeZ);
   this->m_intSizeX = this->m_intSizeX + -1;
   this->m_intSizeZ = this->m_intSizeZ + -1;
   _Var13 = g_vectorfConstants[6];
@@ -156,7 +156,7 @@ hknpHeightFieldShape::hknpHeightFieldShape
   _Var11._12_4_ = ~auVar10._12_4_ & auVar12._12_4_;
   *(char *)((longlong)&this->_padding_ + 3) = (char)iVar6 + '\x02' + (char)this->m_numBitsX;
   (this->m_floatToIntScale).m_quad = _Var11;
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,0,0,&local_78);
+  (**(code **)(*(longlong *)geometry + 0x20))(geometry,0,0,&local_78);
   auVar18._0_12_ = ZEXT812(0);
   auVar18._12_4_ = 0;
   auVar12._0_4_ = (float)this->m_intSizeX;
@@ -288,7 +288,7 @@ hknpHeightFieldShape::hknpHeightFieldShape
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpHeightFieldShape::calcAabb(hknpHeightFieldShape *this,hkTransformf *param_1,hkAabb *param_2)
+hknpHeightFieldShape::calcAabb(hknpHeightFieldShape *this,hkTransformf *transform,hkAabb *aabbOut)
 
 {
   undefined1 auStack_48 [32];
@@ -297,7 +297,7 @@ hknpHeightFieldShape::calcAabb(hknpHeightFieldShape *this,hkTransformf *param_1,
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   local_28 = g_vectorfConstants[5];
-  hkAabbUtil::calcAabb(param_1,&this->m_aabb,(hkSimdFloat32 *)&local_28,param_2);
+  hkAabbUtil::calcAabb(transform,&this->m_aabb,(hkSimdFloat32 *)&local_28,aabbOut);
   return;
 }
 
@@ -330,14 +330,14 @@ void __thiscall hknpHeightFieldShape::afterReflectNew(hknpHeightFieldShape *this
 // 142FA9B30  getShapeFromGeometryScale  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/heightfield/hknpheightfieldshape.cpp:124)
 
 void __thiscall
-hknpHeightFieldShape::getShapeFromGeometryScale(hknpHeightFieldShape *this,hkVector4f *param_1)
+hknpHeightFieldShape::getShapeFromGeometryScale(hknpHeightFieldShape *this,hkVector4f *scaleOut)
 
 {
   ulong64 uVar1;
   
   uVar1 = (this->m_intToFloatScale).m_quad.m128_u64[1];
-  (param_1->m_quad).m128_u64[0] = (this->m_intToFloatScale).m_quad.m128_u64[0];
-  (param_1->m_quad).m128_u64[1] = uVar1;
+  (scaleOut->m_quad).m128_u64[0] = (this->m_intToFloatScale).m_quad.m128_u64[0];
+  (scaleOut->m_quad).m128_u64[1] = uVar1;
   return;
 }
 

@@ -24,7 +24,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_StreamSync_DataList_ClearClientData(uint param_1)
+void __cdecl SV_StreamSync_DataList_ClearClientData(uint clientIndex)
 
 {
   void *pvVar1;
@@ -41,7 +41,7 @@ void __cdecl SV_StreamSync_DataList_ClearClientData(uint param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,
@@ -49,7 +49,7 @@ void __cdecl SV_StreamSync_DataList_ClearClientData(uint param_1)
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
   plVar4 = local_68;
-  _Dst_00 = s_clientSyncData + param_1;
+  _Dst_00 = s_clientSyncData + clientIndex;
   uVar6 = 0;
   ppSVar3 = &_Dst_00->itemLists[0].items;
   uVar5 = uVar6;
@@ -129,17 +129,17 @@ void __cdecl SV_StreamSync_DataList_ClearClientData(uint param_1)
 // global s_clientSyncData 14e97b9a8 HighGlobal SvStreamSyncClientData * (8)
 // ptradd PTRADD 14e97b9a8 -1 104
 
-void __cdecl SV_StreamSync_DataList_MarkClientInactive(uint param_1)
+void __cdecl SV_StreamSync_DataList_MarkClientInactive(uint clientIndex)
 
 {
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x81,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  s_clientSyncData[param_1].active = 0;
+  s_clientSyncData[clientIndex].active = 0;
   return;
 }
 
@@ -149,17 +149,17 @@ void __cdecl SV_StreamSync_DataList_MarkClientInactive(uint param_1)
 // global s_clientSyncData 14e97b9a8 HighGlobal SvStreamSyncClientData * (8)
 // ptradd PTRADD 14e97b9a8 -1 104
 
-int __cdecl SV_StreamSync_DataList_IsClientActive(uint param_1)
+int __cdecl SV_StreamSync_DataList_IsClientActive(uint clientIndex)
 
 {
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  return s_clientSyncData[param_1].active;
+  return s_clientSyncData[clientIndex].active;
 }
 
 
@@ -172,14 +172,14 @@ int __cdecl SV_StreamSync_DataList_IsClientActive(uint param_1)
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 SvStreamSyncList * __cdecl
-SV_StreamSync_DataList_GetClientSyncList(uint param_1,StreamSyncClientType param_2)
+SV_StreamSync_DataList_GetClientSyncList(uint clientIndex,StreamSyncClientType streamType)
 
 {
   uint uVar1;
   undefined7 in_register_00000011;
   
-  uVar1 = (uint)CONCAT71(in_register_00000011,param_2);
-  if (s_clientSyncDataCount <= param_1) {
+  uVar1 = (uint)CONCAT71(in_register_00000011,streamType);
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,
@@ -195,13 +195,13 @@ SV_StreamSync_DataList_GetClientSyncList(uint param_1,StreamSyncClientType param
                        "streamType doesn\'t index ARRAY_COUNT( s_clientSyncData[clientIndex].itemLists )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientSyncData[param_1].active == 0) {
+  if (s_clientSyncData[clientIndex].active == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(s_clientSyncData[clientIndex].active)",
                        "%s\n\tAttempting to access the data of an inactive client");
   }
-  return s_clientSyncData[param_1].itemLists + (int)uVar1;
+  return s_clientSyncData[clientIndex].itemLists + (int)uVar1;
 }
 
 
@@ -231,8 +231,8 @@ bool __cdecl SV_StreamSync_DataList_KeepExtraPackages(void)
 
 int __cdecl
 SV_StreamSync_DataList_FindItemIndex
-          (SvStreamSyncList *param_1,ComStreamSyncEntry *param_2,uint *param_3,
-          StreamSyncClientType param_4)
+          (SvStreamSyncList *syncList,ComStreamSyncEntry *streamSyncEntry,uint *outItemIndex,
+          StreamSyncClientType clientStreamType)
 
 {
   bool bVar1;
@@ -240,19 +240,19 @@ SV_StreamSync_DataList_FindItemIndex
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_1 == (SvStreamSyncList *)0x0) {
+  if (syncList == (SvStreamSyncList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0xe1,
                        ASSERT_TYPE_ASSERT,"( syncList )","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outItemIndex == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"( outItemIndex )","%s");
   }
   uVar4 = 0;
   uVar2 = 0;
-  if (param_1->itemCount != 0) {
+  if (syncList->itemCount != 0) {
     do {
       uVar3 = (uint)uVar4;
       if (s_streamSyncListEntryCount <= uVar3) {
@@ -263,16 +263,17 @@ SV_StreamSync_DataList_FindItemIndex
                            "itemIndex doesn\'t index s_streamSyncListEntryCount\n\t%i not in [0, %i)"
                           );
       }
-      bVar1 = Com_StreamSyncEntry_AreEqual(&param_1->items[uVar4].streamSyncEntry,param_2,param_4);
+      bVar1 = Com_StreamSyncEntry_AreEqual
+                        (&syncList->items[uVar4].streamSyncEntry,streamSyncEntry,clientStreamType);
       if (bVar1) {
-        *param_3 = uVar3;
+        *outItemIndex = uVar3;
         return 1;
       }
-      uVar2 = param_1->itemCount;
+      uVar2 = syncList->itemCount;
       uVar4 = (ulonglong)(uVar3 + 1);
     } while (uVar3 + 1 < uVar2);
   }
-  *param_3 = uVar2;
+  *outItemIndex = uVar2;
   return 0;
 }
 
@@ -285,8 +286,8 @@ SV_StreamSync_DataList_FindItemIndex
 
 int __cdecl
 SV_StreamSync_DataList_AddItemForType
-          (StreamSyncClientType param_1,ComStreamSyncEntry *param_2,uint param_3,
-          SvStreamSyncList *param_4,uint param_5)
+          (StreamSyncClientType clientStreamType,ComStreamSyncEntry *streamSyncEntry,uint source,
+          SvStreamSyncList *itemList,uint maxItemListCount)
 
 {
   SvStreamSyncItem *pSVar1;
@@ -308,51 +309,52 @@ SV_StreamSync_DataList_AddItemForType
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (param_4 == (SvStreamSyncList *)0x0) {
+  if (itemList == (SvStreamSyncList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,"( itemList )","%s");
   }
-  iVar10 = SV_StreamSync_DataList_FindItemIndex(param_4,param_2,local_248,param_1);
-  uVar12 = param_4->itemCount;
+  iVar10 = SV_StreamSync_DataList_FindItemIndex(itemList,streamSyncEntry,local_248,clientStreamType)
+  ;
+  uVar12 = itemList->itemCount;
   if (iVar10 == 0) {
-    if (uVar12 < param_5) {
-      uVar9 = truncate_cast<unsigned_char,unsigned_int>(param_3);
-      param_4->items[param_4->itemCount].source = uVar9;
-      uVar12 = param_4->itemCount;
-      uVar5 = *(undefined8 *)((param_2->weapon).stickerIndices + 3);
-      uVar6 = *(undefined8 *)((param_2->weapon).weaponAttachments + 2);
-      uVar7 = *(undefined8 *)((param_2->weapon).weaponAttachments + 10);
-      pSVar4 = param_4->items;
+    if (uVar12 < maxItemListCount) {
+      uVar9 = truncate_cast<unsigned_char,unsigned_int>(source);
+      itemList->items[itemList->itemCount].source = uVar9;
+      uVar12 = itemList->itemCount;
+      uVar5 = *(undefined8 *)((streamSyncEntry->weapon).stickerIndices + 3);
+      uVar6 = *(undefined8 *)((streamSyncEntry->weapon).weaponAttachments + 2);
+      uVar7 = *(undefined8 *)((streamSyncEntry->weapon).weaponAttachments + 10);
+      pSVar4 = itemList->items;
       pSVar1 = pSVar4 + uVar12;
-      *(undefined8 *)&pSVar1->streamSyncEntry = *(undefined8 *)param_2;
+      *(undefined8 *)&pSVar1->streamSyncEntry = *(undefined8 *)streamSyncEntry;
       *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 8) = uVar5;
       *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 0x10) = uVar6;
       *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 0x18) = uVar7;
-      uVar5 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd);
+      uVar5 = *(undefined8 *)((streamSyncEntry->weapon).attachmentVariationIndices + 0xd);
       puVar2 = (undefined8 *)((longlong)&pSVar4[uVar12].streamSyncEntry + 0x20);
-      *puVar2 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5);
+      *puVar2 = *(undefined8 *)((streamSyncEntry->weapon).attachmentVariationIndices + 5);
       puVar2[1] = uVar5;
       *(undefined8 *)((longlong)&pSVar4[uVar12].streamSyncEntry + 0x30) =
-           *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15);
+           *(undefined8 *)((streamSyncEntry->weapon).attachmentVariationIndices + 0x15);
       *(undefined4 *)((longlong)&pSVar4[uVar12].streamSyncEntry + 0x38) =
-           *(undefined4 *)&(param_2->weapon).weaponCamo;
-      param_4->items[param_4->itemCount].loadedState = STREAM_SYNC_LOAD_STATE_UNLOADED;
-      param_4->itemCount = param_4->itemCount + 1;
+           *(undefined4 *)&(streamSyncEntry->weapon).weaponCamo;
+      itemList->items[itemList->itemCount].loadedState = STREAM_SYNC_LOAD_STATE_UNLOADED;
+      itemList->itemCount = itemList->itemCount + 1;
       return 1;
     }
-    if (((int)CONCAT71(in_register_00000009,param_1) - 2U & 0xfffffffd) != 0) {
+    if (((int)CONCAT71(in_register_00000009,clientStreamType) - 2U & 0xfffffffd) != 0) {
       uVar11 = 0;
       if (uVar12 != 0) {
         do {
           Com_StreamSyncEntry_DebugPrint
-                    (local_238,0x200,&param_4->items[uVar11].streamSyncEntry,param_1);
+                    (local_238,0x200,&itemList->items[uVar11].streamSyncEntry,clientStreamType);
           Com_Printf(0xf,"Client Stream Model %d: (%s) state %d\n");
           uVar12 = (int)uVar11 + 1;
           uVar11 = (ulonglong)uVar12;
-        } while (uVar12 < param_4->itemCount);
+        } while (uVar12 < itemList->itemCount);
       }
-      Com_StreamSyncEntry_DebugPrint(local_238,0x200,param_2,param_1);
+      Com_StreamSyncEntry_DebugPrint(local_238,0x200,streamSyncEntry,clientStreamType);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144107390);
     }
   }
@@ -365,19 +367,19 @@ SV_StreamSync_DataList_AddItemForType
                          "(unsigned)( itemIndex ) < (unsigned)( itemList->itemCount )",
                          "itemIndex doesn\'t index itemList->itemCount\n\t%i not in [0, %i)");
     }
-    if (param_4->items[uVar11].loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED) {
+    if (itemList->items[uVar11].loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x100,ASSERT_TYPE_ASSERT,
                          "(itemList->items[itemIndex].loadedState == STREAM_SYNC_LOAD_STATE_UNLOADED)"
                          ,"%s\n\tServer list should always be set to unloaded");
     }
-    bVar8 = truncate_cast<unsigned_char,unsigned_int>(param_3);
-    bVar3 = param_4->items[uVar11].source;
+    bVar8 = truncate_cast<unsigned_char,unsigned_int>(source);
+    bVar3 = itemList->items[uVar11].source;
     if (bVar8 < bVar3) {
       bVar8 = bVar3;
     }
-    param_4->items[uVar11].source = bVar8;
+    itemList->items[uVar11].source = bVar8;
   }
   return 0;
 }
@@ -390,7 +392,8 @@ SV_StreamSync_DataList_AddItemForType
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 void __cdecl
-SV_StreamSync_DumpServerStreamSyncList(StreamSyncClientType param_1,SvStreamSyncList *param_2)
+SV_StreamSync_DumpServerStreamSyncList
+          (StreamSyncClientType clientStreamType,SvStreamSyncList *streamSyncList)
 
 {
   uint uVar1;
@@ -401,14 +404,14 @@ SV_StreamSync_DumpServerStreamSyncList(StreamSyncClientType param_1,SvStreamSync
   
   local_18 = __security_cookie ^ (ulonglong)auStack_238;
   uVar2 = 0;
-  if (param_2->itemCount != 0) {
+  if (streamSyncList->itemCount != 0) {
     do {
-      Com_StreamSyncEntry_DebugPrint(local_218,0x200,&param_2->items[uVar2].streamSyncEntry,param_1)
-      ;
+      Com_StreamSyncEntry_DebugPrint
+                (local_218,0x200,&streamSyncList->items[uVar2].streamSyncEntry,clientStreamType);
       Com_Printf(0xf,"-- SV: %d::%s\n");
       uVar1 = (int)uVar2 + 1;
       uVar2 = (ulonglong)uVar1;
-    } while (uVar1 < param_2->itemCount);
+    } while (uVar1 < streamSyncList->itemCount);
   }
   return;
 }
@@ -422,7 +425,7 @@ SV_StreamSync_DumpServerStreamSyncList(StreamSyncClientType param_1,SvStreamSync
 
 void __cdecl
 SV_StreamSync_DumpClientStreamSyncList
-          (uint param_1,StreamSyncClientType param_2,SvStreamSyncList *param_3)
+          (uint clientIndex,StreamSyncClientType clientStreamType,SvStreamSyncList *streamSyncList)
 
 {
   SvStreamSyncItem *pSVar1;
@@ -436,16 +439,17 @@ SV_StreamSync_DumpClientStreamSyncList
   
   local_38 = __security_cookie ^ (ulonglong)auStack_268;
   uVar3 = 0;
-  if (param_3->itemCount != 0) {
+  if (streamSyncList->itemCount != 0) {
     do {
-      pSVar1 = param_3->items;
-      Com_StreamSyncEntry_DebugPrint(local_238,0x200,&pSVar1[uVar3].streamSyncEntry,param_2);
+      pSVar1 = streamSyncList->items;
+      Com_StreamSyncEntry_DebugPrint
+                (local_238,0x200,&pSVar1[uVar3].streamSyncEntry,clientStreamType);
       local_240 = *(undefined4 *)((longlong)&pSVar1[uVar3].streamSyncEntry + 0x40);
       local_248 = local_238;
       Com_Printf(0xf,"-- CL %d: %d::%s (loaded %d)\n");
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_3->itemCount);
+    } while (uVar2 < streamSyncList->itemCount);
   }
   return;
 }
@@ -458,58 +462,59 @@ SV_StreamSync_DumpClientStreamSyncList
 
 void __cdecl
 SV_StreamSync_DataList_UpdateExistingListItems
-          (StreamSyncClientType param_1,SvStreamSyncList *param_2,SvStreamSyncList *param_3,
-          uint param_4,bool param_5,uint *param_6,uint *param_7,uint *param_8)
+          (StreamSyncClientType clientStreamType,SvStreamSyncList *mergedSyncList,
+          SvStreamSyncList *existingItemList,uint maxMergedListCount,bool keepExtraPackages,
+          uint *addingPackage,uint *removingPackage,uint *updatingPackage)
 
 {
-  ComStreamSyncEntry *pCVar1;
-  SvStreamSyncItem *pSVar2;
-  undefined8 *puVar3;
-  undefined8 uVar4;
-  SvStreamSyncItem *pSVar5;
+  ComStreamSyncEntry *syncEntry2;
+  SvStreamSyncItem *pSVar1;
+  undefined8 *puVar2;
+  undefined8 uVar3;
+  SvStreamSyncItem *pSVar4;
+  undefined8 uVar5;
   undefined8 uVar6;
-  undefined8 uVar7;
-  bool bVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  bool bVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  ulonglong uVar11;
+  uint uVar12;
   uint uVar13;
   uint uVar14;
-  uint uVar15;
   
-  if (param_2 == (SvStreamSyncList *)0x0) {
+  if (mergedSyncList == (SvStreamSyncList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x14e
                        ,ASSERT_TYPE_ASSERT,"( mergedSyncList )","%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (addingPackage == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x14f
                        ,ASSERT_TYPE_ASSERT,"( addingPackage )","%s");
   }
-  if (param_7 == (uint *)0x0) {
+  if (removingPackage == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x150
                        ,ASSERT_TYPE_ASSERT,"( removingPackage )","%s");
   }
-  if (param_8 == (uint *)0x0) {
+  if (updatingPackage == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x151
                        ,ASSERT_TYPE_ASSERT,"( updatingPackage )","%s");
   }
-  uVar13 = param_2->itemCount;
+  uVar12 = mergedSyncList->itemCount;
+  uVar13 = 0;
   uVar14 = 0;
-  uVar15 = 0;
-  uVar12 = 0;
-  if (param_3->itemCount != 0) {
+  uVar11 = 0;
+  if (existingItemList->itemCount != 0) {
     do {
+      uVar9 = 0;
+      syncEntry2 = &existingItemList->items[uVar11].streamSyncEntry;
       uVar10 = 0;
-      pCVar1 = &param_3->items[uVar12].streamSyncEntry;
-      uVar11 = 0;
-      if (param_2->itemCount != 0) {
+      if (mergedSyncList->itemCount != 0) {
         do {
-          if (s_streamSyncListEntryCount <= (uint)uVar10) {
+          if (s_streamSyncListEntryCount <= (uint)uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                                ,0xe8,ASSERT_TYPE_ASSERT,
@@ -517,22 +522,23 @@ SV_StreamSync_DataList_UpdateExistingListItems
                                "itemIndex doesn\'t index s_streamSyncListEntryCount\n\t%i not in [0, %i)"
                               );
           }
-          bVar8 = Com_StreamSyncEntry_AreEqual
-                            (&param_2->items[uVar10].streamSyncEntry,pCVar1,param_1);
-          uVar11 = param_2->itemCount;
-          if (bVar8) {
-            bVar8 = true;
+          bVar7 = Com_StreamSyncEntry_AreEqual
+                            (&mergedSyncList->items[uVar9].streamSyncEntry,syncEntry2,
+                             clientStreamType);
+          uVar10 = mergedSyncList->itemCount;
+          if (bVar7) {
+            bVar7 = true;
             goto LAB_1416e2fb9;
           }
-          uVar9 = (uint)uVar10 + 1;
-          uVar10 = (ulonglong)uVar9;
-        } while (uVar9 < uVar11);
+          uVar8 = (uint)uVar9 + 1;
+          uVar9 = (ulonglong)uVar8;
+        } while (uVar8 < uVar10);
       }
-      uVar10 = (ulonglong)uVar11;
-      bVar8 = false;
+      uVar9 = (ulonglong)uVar10;
+      bVar7 = false;
 LAB_1416e2fb9:
-      if (bVar8) {
-        if (uVar11 <= (uint)uVar10) {
+      if (bVar7) {
+        if (uVar10 <= (uint)uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,0x15f,ASSERT_TYPE_ASSERT,
@@ -541,7 +547,7 @@ LAB_1416e2fb9:
                              "mergedListItemIndex doesn\'t index mergedSyncList->itemCount\n\t%i not in [0, %i)"
                             );
         }
-        if (param_2->items[uVar10].loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED) {
+        if (mergedSyncList->items[uVar9].loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,0x160,ASSERT_TYPE_ASSERT,
@@ -550,30 +556,32 @@ LAB_1416e2fb9:
                              "mergedSyncList->items[mergedListItemIndex].loadedState == STREAM_SYNC_LOAD_STATE_UNLOADED\n\t%i, %i"
                             );
         }
-        bVar8 = Com_StreamSyncEntry_AreEqual(&param_2->items[uVar10].streamSyncEntry,pCVar1,param_1)
-        ;
-        if (!bVar8) {
+        bVar7 = Com_StreamSyncEntry_AreEqual
+                          (&mergedSyncList->items[uVar9].streamSyncEntry,syncEntry2,clientStreamType
+                          );
+        if (!bVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,0x161,ASSERT_TYPE_ASSERT,
                              "( Com_StreamSyncEntry_AreEqual( mergedSyncList->items[mergedListItemIndex].streamSyncEntry, existingItem->streamSyncEntry, clientStreamType ) )"
                              ,"%s");
         }
-        if (uVar13 == 0) {
+        if (uVar12 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,0x162,ASSERT_TYPE_ASSERT,"( addingNewItem > 0 )","%s");
         }
-        uVar13 = uVar13 - 1;
-        param_2->items[uVar10].loadedState = *(SvStreamSyncLoadState *)((longlong)pCVar1 + 0x40);
-        param_2->items[uVar10].loadStartTime = *(uint *)((longlong)pCVar1 + 0x44);
-        if ((param_2->items[uVar10].source != *(uchar *)(pCVar1 + 1)) &&
-           (*(int *)((longlong)pCVar1 + 0x40) != 2)) {
-          uVar15 = uVar15 + 1;
+        uVar12 = uVar12 - 1;
+        mergedSyncList->items[uVar9].loadedState =
+             *(SvStreamSyncLoadState *)((longlong)syncEntry2 + 0x40);
+        mergedSyncList->items[uVar9].loadStartTime = *(uint *)((longlong)syncEntry2 + 0x44);
+        if ((mergedSyncList->items[uVar9].source != *(uchar *)(syncEntry2 + 1)) &&
+           (*(int *)((longlong)syncEntry2 + 0x40) != 2)) {
+          uVar14 = uVar14 + 1;
         }
       }
-      else if ((uVar11 < param_4) && (param_5)) {
-        if (s_streamSyncListEntryCount <= uVar11) {
+      else if ((uVar10 < maxMergedListCount) && (keepExtraPackages)) {
+        if (s_streamSyncListEntryCount <= uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,0x178,ASSERT_TYPE_ASSERT,
@@ -582,39 +590,39 @@ LAB_1416e2fb9:
                              "mergedSyncList->itemCount doesn\'t index s_streamSyncListEntryCount\n\t%i not in [0, %i)"
                             );
         }
-        uVar11 = param_2->itemCount;
-        uVar4 = *(undefined8 *)((pCVar1->weapon).stickerIndices + 3);
-        uVar6 = *(undefined8 *)((pCVar1->weapon).weaponAttachments + 2);
-        uVar7 = *(undefined8 *)((pCVar1->weapon).weaponAttachments + 10);
-        pSVar5 = param_2->items;
-        pSVar2 = pSVar5 + uVar11;
-        *(undefined8 *)&pSVar2->streamSyncEntry = *(undefined8 *)pCVar1;
-        *(undefined8 *)((longlong)&pSVar2->streamSyncEntry + 8) = uVar4;
-        *(undefined8 *)((longlong)&pSVar2->streamSyncEntry + 0x10) = uVar6;
-        *(undefined8 *)((longlong)&pSVar2->streamSyncEntry + 0x18) = uVar7;
-        uVar4 = *(undefined8 *)((pCVar1->weapon).attachmentVariationIndices + 0xd);
-        uVar6 = *(undefined8 *)((pCVar1->weapon).attachmentVariationIndices + 0x15);
-        uVar7 = *(undefined8 *)&(pCVar1->weapon).weaponCamo;
-        puVar3 = (undefined8 *)((longlong)&pSVar5[uVar11].streamSyncEntry + 0x20);
-        *puVar3 = *(undefined8 *)((pCVar1->weapon).attachmentVariationIndices + 5);
-        puVar3[1] = uVar4;
-        puVar3[2] = uVar6;
-        puVar3[3] = uVar7;
-        uVar4 = *(undefined8 *)((longlong)pCVar1 + 0x40);
-        pSVar5[uVar11].loadedState = (int)uVar4;
-        pSVar5[uVar11].loadStartTime = (int)((ulonglong)uVar4 >> 0x20);
-        param_2->itemCount = param_2->itemCount + 1;
+        uVar10 = mergedSyncList->itemCount;
+        uVar3 = *(undefined8 *)((syncEntry2->weapon).stickerIndices + 3);
+        uVar5 = *(undefined8 *)((syncEntry2->weapon).weaponAttachments + 2);
+        uVar6 = *(undefined8 *)((syncEntry2->weapon).weaponAttachments + 10);
+        pSVar4 = mergedSyncList->items;
+        pSVar1 = pSVar4 + uVar10;
+        *(undefined8 *)&pSVar1->streamSyncEntry = *(undefined8 *)syncEntry2;
+        *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 8) = uVar3;
+        *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 0x10) = uVar5;
+        *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 0x18) = uVar6;
+        uVar3 = *(undefined8 *)((syncEntry2->weapon).attachmentVariationIndices + 0xd);
+        uVar5 = *(undefined8 *)((syncEntry2->weapon).attachmentVariationIndices + 0x15);
+        uVar6 = *(undefined8 *)&(syncEntry2->weapon).weaponCamo;
+        puVar2 = (undefined8 *)((longlong)&pSVar4[uVar10].streamSyncEntry + 0x20);
+        *puVar2 = *(undefined8 *)((syncEntry2->weapon).attachmentVariationIndices + 5);
+        puVar2[1] = uVar3;
+        puVar2[2] = uVar5;
+        puVar2[3] = uVar6;
+        uVar3 = *(undefined8 *)((longlong)syncEntry2 + 0x40);
+        pSVar4[uVar10].loadedState = (int)uVar3;
+        pSVar4[uVar10].loadStartTime = (int)((ulonglong)uVar3 >> 0x20);
+        mergedSyncList->itemCount = mergedSyncList->itemCount + 1;
       }
       else {
-        uVar14 = uVar14 + 1;
+        uVar13 = uVar13 + 1;
       }
-      uVar11 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar11;
-    } while (uVar11 < param_3->itemCount);
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+    } while (uVar10 < existingItemList->itemCount);
   }
-  *param_6 = uVar13;
-  *param_7 = uVar14;
-  *param_8 = uVar15;
+  *addingPackage = uVar12;
+  *removingPackage = uVar13;
+  *updatingPackage = uVar14;
   return;
 }
 
@@ -632,17 +640,18 @@ LAB_1416e2fb9:
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 void __cdecl
-SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uint param_1,StreamSyncWorldType param_2)
+SV_StreamSync_DataList_UpdateClientStreamDataForSyncType
+          (uint clientIndex,StreamSyncWorldType worldStreamSyncType)
 
 {
   uint uVar1;
   SvStreamSyncItem *_Src;
-  bool bVar2;
-  uint uVar3;
-  SvStreamSyncList *pSVar4;
+  bool keepExtraPackages;
+  uint uVar2;
+  SvStreamSyncList *existingItemList;
   undefined7 in_register_00000011;
-  SvStreamSyncLoadState *pSVar5;
-  ulonglong uVar6;
+  SvStreamSyncLoadState *pSVar3;
+  ulonglong uVar4;
   undefined1 auStackY_1288 [32];
   SvStreamSyncList local_1248;
   uint local_1238;
@@ -654,8 +663,8 @@ SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uint param_1,StreamSync
   
   local_20 = 0x1416e2a78;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1288;
-  uVar3 = (uint)CONCAT71(in_register_00000011,param_2);
-  if (2 < uVar3) {
+  uVar2 = (uint)CONCAT71(in_register_00000011,worldStreamSyncType);
+  if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1a7
                        ,ASSERT_TYPE_ASSERT,
@@ -664,20 +673,20 @@ SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uint param_1,StreamSync
                        "worldStreamSyncType doesn\'t index StreamSyncWorldType::STREAM_SYNC_WORLD_TYPE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncData[param_1].active == 0) {
+  if (s_clientSyncData[clientIndex].active == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1a8
                        ,ASSERT_TYPE_ASSERT,
                        "( SV_StreamSync_DataList_IsClientActive( clientIndex ) )","%s");
   }
-  if (2 < uVar3) {
+  if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,
@@ -686,9 +695,9 @@ SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uint param_1,StreamSync
                        "worldStreamType doesn\'t index ARRAY_COUNT( s_serverSyncData.itemLists )\n\t%i not in [0, %i)"
                       );
   }
-  pSVar4 = SV_StreamSync_DataList_GetClientSyncList(param_1,param_2);
-  uVar1 = s_serverSyncData.itemLists[(int)uVar3].itemCount;
-  uVar6 = (ulonglong)uVar1;
+  existingItemList = SV_StreamSync_DataList_GetClientSyncList(clientIndex,worldStreamSyncType);
+  uVar1 = s_serverSyncData.itemLists[(int)uVar2].itemCount;
+  uVar4 = (ulonglong)uVar1;
   local_1248.items = local_1228;
   local_1248.itemCount = uVar1;
   if (0x40 < uVar1) {
@@ -698,41 +707,42 @@ SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uint param_1,StreamSync
                        "( gameItemList->itemCount ) <= ( ( sizeof( *array_counter( mergedSyncListItems ) ) + 0 ) )"
                        ,"gameItemList->itemCount <= ARRAY_COUNT( mergedSyncListItems )\n\t%i, %i");
   }
-  memcpy(local_1248.items,s_serverSyncData.itemLists[(int)uVar3].items,
-         (ulonglong)s_serverSyncData.itemLists[(int)uVar3].itemCount * 0x48);
-  uVar3 = Com_StreamSync_GetMaxWorldEntryCount(param_2,SvClient::ms_clientCount);
-  if (uVar3 < uVar1) {
+  memcpy(local_1248.items,s_serverSyncData.itemLists[(int)uVar2].items,
+         (ulonglong)s_serverSyncData.itemLists[(int)uVar2].itemCount * 0x48);
+  uVar2 = Com_StreamSync_GetMaxWorldEntryCount(worldStreamSyncType,SvClient::ms_clientCount);
+  if (uVar2 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1b8
                        ,ASSERT_TYPE_ASSERT,"( mergedListInitialSize ) <= ( mergedListMaxSize )",
                        "mergedListInitialSize not in [0, mergedListMaxSize]\n\t%u not in [0, %u]");
   }
-  bVar2 = SV_StreamSync_DataList_KeepExtraPackages();
+  keepExtraPackages = SV_StreamSync_DataList_KeepExtraPackages();
   SV_StreamSync_DataList_UpdateExistingListItems
-            (param_2,&local_1248,pSVar4,uVar3,bVar2,local_1230,&local_1234,&local_1238);
+            (worldStreamSyncType,&local_1248,existingItemList,uVar2,keepExtraPackages,local_1230,
+             &local_1234,&local_1238);
   _Src = local_1248.items;
   if (uVar1 != 0) {
-    pSVar5 = &(local_1248.items)->loadedState;
+    pSVar3 = &(local_1248.items)->loadedState;
     do {
-      if (*pSVar5 == STREAM_SYNC_LOAD_STATE_UNLOADED) {
-        *pSVar5 = STREAM_SYNC_LOAD_STATE_LOADING;
-        uVar3 = Sys_Milliseconds();
-        pSVar5[1] = uVar3;
+      if (*pSVar3 == STREAM_SYNC_LOAD_STATE_UNLOADED) {
+        *pSVar3 = STREAM_SYNC_LOAD_STATE_LOADING;
+        uVar2 = Sys_Milliseconds();
+        pSVar3[1] = uVar2;
       }
-      pSVar5 = pSVar5 + 0x12;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      pSVar3 = pSVar3 + 0x12;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  uVar3 = s_streamSyncListEntryCount;
-  pSVar4->itemCount = local_1248.itemCount;
-  if (uVar3 < local_1248.itemCount) {
+  uVar2 = s_streamSyncListEntryCount;
+  existingItemList->itemCount = local_1248.itemCount;
+  if (uVar2 < local_1248.itemCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1c5
                        ,ASSERT_TYPE_ASSERT,
                        "( mergedSyncList.itemCount ) <= ( s_streamSyncListEntryCount )",
                        "mergedSyncList.itemCount <= s_streamSyncListEntryCount\n\t%i, %i");
   }
-  memcpy(pSVar4->items,_Src,(ulonglong)local_1248.itemCount * 0x48);
+  memcpy(existingItemList->items,_Src,(ulonglong)local_1248.itemCount * 0x48);
   return;
 }
 
@@ -743,24 +753,25 @@ SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uint param_1,StreamSync
 
 int __cdecl
 SV_StreamSync_DataList_HasLoadedModelStreamData
-          (uint param_1,StreamSyncClientType param_2,ComStreamSyncEntry *param_3)
+          (uint clientIndex,StreamSyncClientType clientStreamType,
+          ComStreamSyncEntry *streamSyncEntry)
 
 {
-  ComStreamSyncEntry *pCVar1;
-  bool bVar2;
-  SvStreamSyncList *pSVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  ComStreamSyncEntry *syncEntry1;
+  bool bVar1;
+  SvStreamSyncList *pSVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  pSVar3 = SV_StreamSync_DataList_GetClientSyncList(param_1,param_2);
-  uVar5 = 0;
-  if (pSVar3->itemCount != 0) {
+  pSVar2 = SV_StreamSync_DataList_GetClientSyncList(clientIndex,clientStreamType);
+  uVar4 = 0;
+  if (pSVar2->itemCount != 0) {
     do {
-      pCVar1 = &pSVar3->items[uVar5].streamSyncEntry;
-      bVar2 = Com_StreamSyncEntry_AreEqual(pCVar1,param_3,param_2);
-      if (bVar2) {
-        if (*(int *)((longlong)pCVar1 + 0x40) != 0) {
-          return (uint)(*(int *)((longlong)pCVar1 + 0x40) == 2);
+      syncEntry1 = &pSVar2->items[uVar4].streamSyncEntry;
+      bVar1 = Com_StreamSyncEntry_AreEqual(syncEntry1,streamSyncEntry,clientStreamType);
+      if (bVar1) {
+        if (*(int *)((longlong)syncEntry1 + 0x40) != 0) {
+          return (uint)(*(int *)((longlong)syncEntry1 + 0x40) == 2);
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
@@ -768,9 +779,9 @@ SV_StreamSync_DataList_HasLoadedModelStreamData
                            "(streamSyncPackage->loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED)",
                            "%s\n\tClient list data should not be unloaded");
       }
-      uVar4 = (int)uVar5 + 1;
-      uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < pSVar3->itemCount);
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+    } while (uVar3 < pSVar2->itemCount);
   }
   return 0;
 }
@@ -809,18 +820,18 @@ SV_StreamSync_DataList_HasLoadedModelStreamData
 
 void __cdecl
 SV_StreamSync_DataList_UpdateClientList
-          (StreamSyncClientType param_1,uint param_2,ComStreamSyncEntry *param_3,uint *param_4,
-          uint param_5)
+          (StreamSyncClientType clientStreamType,uint clientIndex,ComStreamSyncEntry *entries,
+          uint *sources,uint entryCount)
 
 {
   dvar_t *pdVar1;
   SvStreamSyncItem *_Src;
-  SvStreamSyncList *pSVar2;
+  SvStreamSyncList *streamSyncList;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   SvClientMP *this;
-  ulonglong uVar5;
-  SvStreamSyncLoadState *pSVar6;
+  ulonglong uVar4;
+  SvStreamSyncLoadState *pSVar5;
   undefined1 auStackY_12d8 [32];
   uint local_1288;
   uint local_1284;
@@ -833,24 +844,24 @@ SV_StreamSync_DataList_UpdateClientList
   
   uStack_48 = 0x1416e2497;
   local_58 = __security_cookie ^ (ulonglong)auStackY_12d8;
-  if (param_3 == (ComStreamSyncEntry *)0x0) {
+  if (entries == (ComStreamSyncEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1e7
                        ,ASSERT_TYPE_ASSERT,"( entries )","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (sources == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1e8
                        ,ASSERT_TYPE_ASSERT,"( sources )","%s");
   }
-  if (s_clientSyncDataCount <= param_2) {
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncData[param_2].active == 0) {
+  if (s_clientSyncData[clientIndex].active == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1e9
                        ,ASSERT_TYPE_ASSERT,
@@ -861,19 +872,19 @@ SV_StreamSync_DataList_UpdateClientList
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_2);
-  local_1268 = SV_StreamSync_DataList_GetClientSyncList(param_2,param_1);
-  uVar4 = SvClient::ms_clientCount;
-  uVar3 = SvClientMP::GetLocalClientCount(this);
-  uVar4 = Com_StreamSync_GetMaxEntryCount(param_1,uVar4,uVar3);
-  uVar5 = (ulonglong)param_5;
-  if (uVar4 < param_5) {
+  this = (SvClientMP *)SvClient::GetCommonClient(clientIndex);
+  local_1268 = SV_StreamSync_DataList_GetClientSyncList(clientIndex,clientStreamType);
+  uVar3 = SvClient::ms_clientCount;
+  uVar2 = SvClientMP::GetLocalClientCount(this);
+  uVar3 = Com_StreamSync_GetMaxEntryCount(clientStreamType,uVar3,uVar2);
+  uVar4 = (ulonglong)entryCount;
+  if (uVar3 < entryCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1f1
                        ,ASSERT_TYPE_ASSERT,"( entryCount ) <= ( maxEntryListCount )",
                        "entryCount not in [0, maxEntryListCount]\n\t%u not in [0, %u]");
   }
-  if (s_streamSyncListEntryCount < uVar4) {
+  if (s_streamSyncListEntryCount < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x1f2
                        ,ASSERT_TYPE_ASSERT,"( maxEntryListCount ) <= ( s_streamSyncListEntryCount )"
@@ -881,17 +892,17 @@ SV_StreamSync_DataList_UpdateClientList
   }
   local_1278.items = local_1258;
   local_1278.itemCount = 0;
-  if (param_5 != 0) {
+  if (entryCount != 0) {
     do {
-      SV_StreamSync_DataList_AddItemForType(param_1,param_3,*param_4,&local_1278,uVar4);
-      param_3 = param_3 + 1;
-      param_4 = param_4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      SV_StreamSync_DataList_AddItemForType(clientStreamType,entries,*sources,&local_1278,uVar3);
+      entries = entries + 1;
+      sources = sources + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
-  uVar3 = local_1278.itemCount;
+  uVar2 = local_1278.itemCount;
   pdVar1 = DCONST_DVARBOOL_sv_streamSync_devForceUnload;
-  if (local_1278.itemCount <= uVar4) {
+  if (local_1278.itemCount <= uVar3) {
     if (DCONST_DVARBOOL_sv_streamSync_devForceUnload == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -899,26 +910,26 @@ SV_StreamSync_DataList_UpdateClientList
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_streamSync_devForceUnload);
     SV_StreamSync_DataList_UpdateExistingListItems
-              (param_1,&local_1278,local_1268,uVar4,(pdVar1->current).enabled == false,&local_1284,
-               local_1280,&local_1288);
+              (clientStreamType,&local_1278,local_1268,uVar3,(pdVar1->current).enabled == false,
+               &local_1284,local_1280,&local_1288);
     _Src = local_1278.items;
-    if (uVar3 != 0) {
-      pSVar6 = &(local_1278.items)->loadedState;
-      uVar5 = (ulonglong)uVar3;
+    if (uVar2 != 0) {
+      pSVar5 = &(local_1278.items)->loadedState;
+      uVar4 = (ulonglong)uVar2;
       do {
-        if (*pSVar6 == STREAM_SYNC_LOAD_STATE_UNLOADED) {
-          *pSVar6 = STREAM_SYNC_LOAD_STATE_LOADING;
-          uVar4 = Sys_Milliseconds();
-          pSVar6[1] = uVar4;
+        if (*pSVar5 == STREAM_SYNC_LOAD_STATE_UNLOADED) {
+          *pSVar5 = STREAM_SYNC_LOAD_STATE_LOADING;
+          uVar3 = Sys_Milliseconds();
+          pSVar5[1] = uVar3;
         }
-        pSVar6 = pSVar6 + 0x12;
-        uVar5 = uVar5 - 1;
-      } while (uVar5 != 0);
+        pSVar5 = pSVar5 + 0x12;
+        uVar4 = uVar4 - 1;
+      } while (uVar4 != 0);
     }
-    pSVar2 = local_1268;
-    uVar4 = s_streamSyncListEntryCount;
+    streamSyncList = local_1268;
+    uVar3 = s_streamSyncListEntryCount;
     local_1268->itemCount = local_1278.itemCount;
-    if (local_1278.itemCount <= uVar4) {
+    if (local_1278.itemCount <= uVar3) {
       memcpy(local_1268->items,_Src,(ulonglong)local_1278.itemCount * 0x48);
       pdVar1 = DCONST_DVARBOOL_sv_streamSync_devVerbose;
       if (((local_1280[0] != 0) || (local_1284 != 0)) || (local_1288 != 0)) {
@@ -931,11 +942,11 @@ SV_StreamSync_DataList_UpdateClientList
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_streamSync_devVerbose);
         if ((pdVar1->current).enabled != false) {
           Sys_Milliseconds();
-          SV_ClientMP_GetName(param_2);
+          SV_ClientMP_GetName(clientIndex);
           Com_Printf(0xf,
                      "SV_StreamSync: Updated list %d for client %d (%s) at time %u. %i Packages. Add %i Remove %i Update %i\n"
                     );
-          SV_StreamSync_DumpClientStreamSyncList(param_2,param_1,pSVar2);
+          SV_StreamSync_DumpClientStreamSyncList(clientIndex,clientStreamType,streamSyncList);
         }
       }
       return;
@@ -965,15 +976,16 @@ SV_StreamSync_DataList_UpdateClientList
 
 void __cdecl
 SV_StreamSync_DataList_UpdateServerList
-          (StreamSyncWorldType param_1,ComStreamSyncEntry *param_2,uint *param_3,uint param_4)
+          (StreamSyncWorldType worldStreamType,ComStreamSyncEntry *models,uint *sources,
+          uint modelCount)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
   undefined7 in_register_00000009;
-  ulonglong uVar4;
-  SvStreamSyncList *pSVar5;
+  ulonglong uVar3;
+  SvStreamSyncList *existingItemList;
   undefined1 auStackY_12b8 [32];
   uint local_1278;
   uint local_1274;
@@ -985,19 +997,19 @@ SV_StreamSync_DataList_UpdateServerList
   
   uStack_48 = 0x1416e3327;
   local_58 = __security_cookie ^ (ulonglong)auStackY_12b8;
-  uVar4 = (ulonglong)param_4;
-  uVar3 = (uint)CONCAT71(in_register_00000009,param_1);
-  if (param_2 == (ComStreamSyncEntry *)0x0) {
+  uVar3 = (ulonglong)modelCount;
+  uVar2 = (uint)CONCAT71(in_register_00000009,worldStreamType);
+  if (models == (ComStreamSyncEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x21c
                        ,ASSERT_TYPE_ASSERT,"( models )","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (sources == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x21d
                        ,ASSERT_TYPE_ASSERT,"( sources )","%s");
   }
-  if (2 < uVar3) {
+  if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x21e
                        ,ASSERT_TYPE_ASSERT,
@@ -1005,10 +1017,10 @@ SV_StreamSync_DataList_UpdateServerList
                        "worldStreamType doesn\'t index STREAM_SYNC_WORLD_TYPE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pSVar5 = s_serverSyncData.itemLists + (int)uVar3;
-  uVar2 = Com_StreamSync_GetMaxWorldEntryCount(param_1,SvClient::ms_clientCount);
-  if (param_4 <= uVar2) {
-    if (s_streamSyncListEntryCount < uVar2) {
+  existingItemList = s_serverSyncData.itemLists + (int)uVar2;
+  uVar1 = Com_StreamSync_GetMaxWorldEntryCount(worldStreamType,SvClient::ms_clientCount);
+  if (modelCount <= uVar1) {
+    if (s_streamSyncListEntryCount < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x227,ASSERT_TYPE_ASSERT,
@@ -1017,30 +1029,31 @@ SV_StreamSync_DataList_UpdateServerList
     }
     local_1268.itemCount = 0;
     local_1268.items = local_1258;
-    if (param_4 != 0) {
+    if (modelCount != 0) {
       do {
-        SV_StreamSync_DataList_AddItemForType(param_1,param_2,*param_3,&local_1268,uVar2);
-        param_2 = param_2 + 1;
-        param_3 = param_3 + 1;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        SV_StreamSync_DataList_AddItemForType(worldStreamType,models,*sources,&local_1268,uVar1);
+        models = models + 1;
+        sources = sources + 1;
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
     SV_StreamSync_DataList_UpdateExistingListItems
-              (param_1,&local_1268,pSVar5,uVar2,false,&local_1274,local_1270,&local_1278);
-    uVar2 = s_streamSyncListEntryCount;
-    pSVar5->itemCount = local_1268.itemCount;
-    if (uVar2 < local_1268.itemCount) {
+              (worldStreamType,&local_1268,existingItemList,uVar1,false,&local_1274,local_1270,
+               &local_1278);
+    uVar1 = s_streamSyncListEntryCount;
+    existingItemList->itemCount = local_1268.itemCount;
+    if (uVar1 < local_1268.itemCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x235,ASSERT_TYPE_ASSERT,
                          "( buildSyncList.itemCount ) <= ( s_streamSyncListEntryCount )",
                          "buildSyncList.itemCount <= s_streamSyncListEntryCount\n\t%i, %i");
     }
-    memcpy(s_serverSyncData.itemLists[(int)uVar3].items,local_1268.items,
+    memcpy(s_serverSyncData.itemLists[(int)uVar2].items,local_1268.items,
            (ulonglong)local_1268.itemCount * 0x48);
-    pdVar1 = DCONST_DVARBOOL_sv_streamSync_devVerbose;
+    dvar = DCONST_DVARBOOL_sv_streamSync_devVerbose;
     if (((local_1270[0] != 0) || (local_1278 != 0)) || (local_1274 != 0)) {
-      if (2 < uVar3) {
+      if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0xc1,ASSERT_TYPE_ASSERT,
@@ -1049,21 +1062,21 @@ SV_StreamSync_DataList_UpdateServerList
                            "worldStreamType doesn\'t index ARRAY_COUNT( s_serverSyncData.packagesChanged )\n\t%i not in [0, %i)"
                           );
       }
-      s_serverSyncData.packagesChanged[(int)uVar3] =
-           s_serverSyncData.packagesChanged[(int)uVar3] + 1;
-      if (pdVar1 == (dvar_t *)0x0) {
+      s_serverSyncData.packagesChanged[(int)uVar2] =
+           s_serverSyncData.packagesChanged[(int)uVar2] + 1;
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar1);
-      if ((pdVar1->current).enabled != false) {
+      Dvar_CheckFrontendServerThread(dvar);
+      if ((dvar->current).enabled != false) {
         Sys_Milliseconds();
         Com_Printf(0xf,
                    "SV_StreamSync: Updated server list %d at time %u. %i Packages. Add %i Remove %i Update %i\n"
                   );
-        SV_StreamSync_DumpServerStreamSyncList(param_1,pSVar5);
+        SV_StreamSync_DumpServerStreamSyncList(worldStreamType,existingItemList);
       }
     }
     return;
@@ -1086,73 +1099,73 @@ SV_StreamSync_DataList_UpdateServerList
 
 int __cdecl
 SV_StreamSync_DataList_ViewHands_HasStreamData
-          (uint param_1,ComStreamSyncEntry *param_2,uint param_3)
+          (uint clientIndex,ComStreamSyncEntry *modelList,uint modelListCount)
 
 {
-  ComStreamSyncEntry *pCVar1;
-  SvStreamSyncClientData *pSVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
+  ComStreamSyncEntry *syncEntry1;
+  SvStreamSyncClientData *pSVar1;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   
-  if (param_2 == (ComStreamSyncEntry *)0x0) {
+  if (modelList == (ComStreamSyncEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x256
                        ,ASSERT_TYPE_ASSERT,"( modelList )","%s");
   }
-  iVar4 = BG_Customization_IsEnabled();
-  if (iVar4 == 0) {
+  iVar3 = BG_Customization_IsEnabled();
+  if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",599,
                        ASSERT_TYPE_ASSERT,"( BG_Customization_IsEnabled() )","%s");
   }
-  uVar7 = 0;
-  if (param_3 != 0) {
+  uVar6 = 0;
+  if (modelListCount != 0) {
     do {
-      if (s_clientSyncDataCount <= param_1) {
+      if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0xb7,ASSERT_TYPE_ASSERT,
                            "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                            "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
       }
-      if (s_clientSyncData[param_1].active == 0) {
+      if (s_clientSyncData[clientIndex].active == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0xb9,ASSERT_TYPE_ASSERT,"(s_clientSyncData[clientIndex].active)",
                            "%s\n\tAttempting to access the data of an inactive client");
       }
-      uVar6 = 0;
-      pSVar2 = s_clientSyncData + param_1;
-      if (s_clientSyncData[param_1].itemLists[3].itemCount == 0) {
+      uVar5 = 0;
+      pSVar1 = s_clientSyncData + clientIndex;
+      if (s_clientSyncData[clientIndex].itemLists[3].itemCount == 0) {
         return 0;
       }
       while( true ) {
-        pCVar1 = &pSVar2->itemLists[3].items[uVar6].streamSyncEntry;
-        bVar3 = Com_StreamSyncEntry_AreEqual
-                          (pCVar1,param_2 + uVar7,STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
-        if (bVar3) break;
-        uVar5 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar5;
-        if (pSVar2->itemLists[3].itemCount <= uVar5) {
+        syncEntry1 = &pSVar1->itemLists[3].items[uVar5].streamSyncEntry;
+        bVar2 = Com_StreamSyncEntry_AreEqual
+                          (syncEntry1,modelList + uVar6,STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL);
+        if (bVar2) break;
+        uVar4 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar4;
+        if (pSVar1->itemLists[3].itemCount <= uVar4) {
           return 0;
         }
       }
-      if (*(int *)((longlong)pCVar1 + 0x40) == 0) {
+      if (*(int *)((longlong)syncEntry1 + 0x40) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x1d7,ASSERT_TYPE_ASSERT,
                            "(streamSyncPackage->loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED)",
                            "%s\n\tClient list data should not be unloaded");
       }
-      if (*(int *)((longlong)pCVar1 + 0x40) != 2) {
+      if (*(int *)((longlong)syncEntry1 + 0x40) != 2) {
         return 0;
       }
-      uVar5 = (int)uVar7 + 1;
-      uVar7 = (ulonglong)uVar5;
-    } while (uVar5 < param_3);
+      uVar4 = (int)uVar6 + 1;
+      uVar6 = (ulonglong)uVar4;
+    } while (uVar4 < modelListCount);
   }
   return 1;
 }
@@ -1174,24 +1187,24 @@ SV_StreamSync_DataList_ViewHands_HasStreamData
 
 void __cdecl
 SV_StreamSync_DataList_SetClientLoadedState
-          (uint param_1,StreamSyncClientType param_2,ComStreamSyncEntry *param_3)
+          (uint clientIndex,StreamSyncClientType clientStreamType,ComStreamSyncEntry *streamModel)
 
 {
   SvStreamSyncItem *pSVar1;
   dvar_t *pdVar2;
   int iVar3;
-  SvStreamSyncList *pSVar4;
-  SvClientMP *pSVar5;
-  ulonglong uVar6;
+  SvStreamSyncList *syncList;
+  SvClientMP *pSVar4;
+  ulonglong uVar5;
   undefined7 in_register_00000011;
-  uint uVar7;
+  uint uVar6;
   undefined1 auStackY_288 [32];
   uint local_248 [4];
   char local_238 [512];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_288;
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x267
                        ,ASSERT_TYPE_ASSERT,
@@ -1199,8 +1212,8 @@ SV_StreamSync_DataList_SetClientLoadedState
                        "clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)")
     ;
   }
-  uVar7 = (uint)CONCAT71(in_register_00000011,param_2);
-  if (5 < uVar7) {
+  uVar6 = (uint)CONCAT71(in_register_00000011,clientStreamType);
+  if (5 < uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x268
                        ,ASSERT_TYPE_ASSERT,
@@ -1209,38 +1222,38 @@ SV_StreamSync_DataList_SetClientLoadedState
                        "clientStreamType doesn\'t index STREAM_SYNC_CLIENT_TYPE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  pSVar4 = SV_StreamSync_DataList_GetClientSyncList(param_1,param_2);
-  iVar3 = SV_StreamSync_DataList_FindItemIndex(pSVar4,param_3,local_248,param_2);
+  syncList = SV_StreamSync_DataList_GetClientSyncList(clientIndex,clientStreamType);
+  iVar3 = SV_StreamSync_DataList_FindItemIndex(syncList,streamModel,local_248,clientStreamType);
   pdVar2 = DCONST_DVARBOOL_sv_streamSync_devVerbose;
   if (iVar3 == 0) {
-    if (uVar7 < 2) {
-      Com_StreamSyncEntry_DebugPrint(local_238,0x200,param_3,param_2);
+    if (uVar6 < 2) {
+      Com_StreamSyncEntry_DebugPrint(local_238,0x200,streamModel,clientStreamType);
       Com_PrintError(0xf,
                      "SV_StreamSync: Could not find customization model \'%s\' of type \'%d\' for client \'%d\'\n"
                     );
     }
   }
   else {
-    pSVar1 = pSVar4->items;
-    uVar6 = (ulonglong)local_248[0];
-    if (pSVar1[uVar6].loadedState == STREAM_SYNC_LOAD_STATE_LOADED) {
-      pSVar5 = SV_Client_GetMpClient(param_1);
-      if (pSVar5->bIsSplitscreenClient == 0) {
-        Com_StreamSyncEntry_DebugPrint(local_238,0x200,param_3,param_2);
+    pSVar1 = syncList->items;
+    uVar5 = (ulonglong)local_248[0];
+    if (pSVar1[uVar5].loadedState == STREAM_SYNC_LOAD_STATE_LOADED) {
+      pSVar4 = SV_Client_GetMpClient(clientIndex);
+      if (pSVar4->bIsSplitscreenClient == 0) {
+        Com_StreamSyncEntry_DebugPrint(local_238,0x200,streamModel,clientStreamType);
         Com_PrintWarning(0xf,
                          "SV_StreamSync: Duplicate completion notification for model \'%s\' of type \'%d\'\' for client \'%d\'\n"
                         );
-        pSVar1[uVar6].loadedState = STREAM_SYNC_LOAD_STATE_LOADED;
+        pSVar1[uVar5].loadedState = STREAM_SYNC_LOAD_STATE_LOADED;
         return;
       }
     }
     else {
-      if (pSVar1[uVar6].loadedState == STREAM_SYNC_LOAD_STATE_UNLOADED) {
-        Com_StreamSyncEntry_DebugPrint(local_238,0x200,param_3,param_2);
+      if (pSVar1[uVar5].loadedState == STREAM_SYNC_LOAD_STATE_UNLOADED) {
+        Com_StreamSyncEntry_DebugPrint(local_238,0x200,streamModel,clientStreamType);
         Com_PrintError(0xf,
                        "SV_StreamSync: Unexpected completion notification for model \'%s\' of type \'%d\'\' for client \'%d\'\n"
                       );
-        pSVar1[uVar6].loadedState = STREAM_SYNC_LOAD_STATE_LOADED;
+        pSVar1[uVar5].loadedState = STREAM_SYNC_LOAD_STATE_LOADED;
         return;
       }
       if (DCONST_DVARBOOL_sv_streamSync_devVerbose == (dvar_t *)0x0) {
@@ -1251,14 +1264,14 @@ SV_StreamSync_DataList_SetClientLoadedState
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_streamSync_devVerbose);
       if ((pdVar2->current).enabled != false) {
-        Com_StreamSyncEntry_DebugPrint(local_238,0x200,param_3,param_2);
+        Com_StreamSyncEntry_DebugPrint(local_238,0x200,streamModel,clientStreamType);
         Sys_Milliseconds();
         Com_Printf(0xf,
                    "SV_StreamSync: Received completion notification for client %d: %d::%s (%u ms)\n"
                   );
       }
     }
-    pSVar1[uVar6].loadedState = STREAM_SYNC_LOAD_STATE_LOADED;
+    pSVar1[uVar5].loadedState = STREAM_SYNC_LOAD_STATE_LOADED;
   }
   return;
 }
@@ -1282,13 +1295,13 @@ void __cdecl SV_StreamSync_Reset(void)
   SvStreamSyncItem **ppSVar5;
   undefined8 *puVar6;
   ulonglong uVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  ulonglong uVar11;
+  ulonglong size;
+  longlong lVar9;
+  ulonglong uVar10;
   ulonglong uVar7;
   
   uVar2 = SvClient::ms_clientCount;
-  uVar11 = (ulonglong)SvClient::ms_clientCount;
+  uVar10 = (ulonglong)SvClient::ms_clientCount;
   if (s_clientSyncData == (SvStreamSyncClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x2aa
@@ -1302,37 +1315,37 @@ void __cdecl SV_StreamSync_Reset(void)
     if (uVar2 < 0x15) {
       uVar4 = uVar2;
     }
-    lVar10 = 3;
+    lVar9 = 3;
     iVar1 = uVar4 * 2;
     iVar3 = 8;
     if (iVar1 + 8U <= iVar1 + 0x18U) {
       iVar3 = 0x18;
     }
-    uVar9 = (ulonglong)(uint)((iVar3 + iVar1) * 0x48);
+    size = (ulonglong)(uint)((iVar3 + iVar1) * 0x48);
     do {
-      DebugWipe(*ppSVar5,uVar9);
+      DebugWipe(*ppSVar5,size);
       ppSVar5 = ppSVar5 + 2;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
     uVar7 = 0;
     uVar8 = uVar7;
     if (uVar2 != 0) {
       do {
-        lVar10 = 6;
+        lVar9 = 6;
         puVar6 = (undefined8 *)((longlong)&s_clientSyncData->itemLists[0].items + uVar8);
         do {
-          DebugWipe((void *)*puVar6,uVar9);
+          DebugWipe((void *)*puVar6,size);
           puVar6 = puVar6 + 2;
-          lVar10 = lVar10 + -1;
-        } while (lVar10 != 0);
-        uVar11 = uVar11 - 1;
+          lVar9 = lVar9 + -1;
+        } while (lVar9 != 0);
+        uVar10 = uVar10 - 1;
         uVar8 = uVar8 + 0x68;
-      } while (uVar11 != 0);
+      } while (uVar10 != 0);
     }
     s_serverSyncData.itemLists[0].itemCount = 0;
     s_serverSyncData.itemLists[1].itemCount = 0;
     s_serverSyncData.itemLists[2].itemCount = 0;
-    uVar11 = uVar7;
+    uVar10 = uVar7;
     if (uVar2 != 0) {
       do {
         if (s_clientSyncDataCount <= (uint)uVar7) {
@@ -1345,8 +1358,8 @@ void __cdecl SV_StreamSync_Reset(void)
         }
         uVar4 = (uint)uVar7 + 1;
         uVar7 = (ulonglong)uVar4;
-        *(undefined4 *)((longlong)(s_clientSyncData->itemLists + 6) + uVar11) = 0;
-        uVar11 = uVar11 + 0x68;
+        *(undefined4 *)((longlong)(s_clientSyncData->itemLists + 6) + uVar10) = 0;
+        uVar10 = uVar10 + 0x68;
       } while (uVar4 < uVar2);
     }
     return;
@@ -1360,23 +1373,23 @@ void __cdecl SV_StreamSync_Reset(void)
 
 // 1416E3D80  SV_StreamSync_GetAllocationSize  (server_mp/sv_streamsync_mp.cpp:721)
 
-uint __cdecl SV_StreamSync_GetAllocationSize(int param_1)
+uint __cdecl SV_StreamSync_GetAllocationSize(int maxClients)
 
 {
   int iVar1;
   int iVar2;
   
   iVar1 = 0x14;
-  if (param_1 < 0x15) {
-    iVar1 = param_1;
+  if (maxClients < 0x15) {
+    iVar1 = maxClients;
   }
   iVar1 = iVar1 * 2;
   iVar2 = 8;
   if (iVar1 + 8 <= iVar1 + 0x18) {
     iVar2 = 0x18;
   }
-  return ((iVar2 + iVar1) * 0x48 * param_1 * 6 + 0x7fU & 0xffffff80) +
-         (param_1 * 0x68 + 0x7fU & 0xffffff80) + ((iVar2 + iVar1) * 0xd8 + 0x7fU & 0xffffff80);
+  return ((iVar2 + iVar1) * 0x48 * maxClients * 6 + 0x7fU & 0xffffff80) +
+         (maxClients * 0x68 + 0x7fU & 0xffffff80) + ((iVar2 + iVar1) * 0xd8 + 0x7fU & 0xffffff80);
 }
 
 
@@ -1386,7 +1399,7 @@ uint __cdecl SV_StreamSync_GetAllocationSize(int param_1)
 // global s_streamSyncListEntryCount unique:100002d4 HighGlobal uint (4)
 // ptradd PTRSUB 14e97b9a8 0 1
 
-void __cdecl SV_StreamSync_AllocateMemory(HunkUser *param_1,int param_2)
+void __cdecl SV_StreamSync_AllocateMemory(HunkUser *hunkUser,int maxClients)
 
 {
   uint uVar1;
@@ -1402,7 +1415,7 @@ void __cdecl SV_StreamSync_AllocateMemory(HunkUser *param_1,int param_2)
   longlong local_58;
   void *local_50;
   
-  local_58 = (longlong)param_2;
+  local_58 = (longlong)maxClients;
   if (s_clientSyncData != (SvStreamSyncClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x2e9
@@ -1410,10 +1423,11 @@ void __cdecl SV_StreamSync_AllocateMemory(HunkUser *param_1,int param_2)
   }
   s_clientSyncData =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)(uint)(param_2 * 0x68),0x80,"SV_StreamSync_AllocateMemory");
+                 (hunkUser,(ulonglong)(uint)(maxClients * 0x68),0x80,"SV_StreamSync_AllocateMemory")
+  ;
   iVar2 = 0x14;
-  if (param_2 < 0x15) {
-    iVar2 = param_2;
+  if (maxClients < 0x15) {
+    iVar2 = maxClients;
   }
   uVar1 = iVar2 * 2 + 0x18;
   uVar3 = iVar2 * 2 + 8;
@@ -1421,12 +1435,13 @@ void __cdecl SV_StreamSync_AllocateMemory(HunkUser *param_1,int param_2)
     uVar1 = uVar3;
   }
   uVar9 = uVar1 * 0xd8;
-  uVar3 = uVar1 * param_2 * 0x1b0;
+  uVar3 = uVar1 * maxClients * 0x1b0;
   local_50 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)uVar3,0x80,"SV_StreamSync_AllocateMemory");
-  pSVar4 = Mem_HunkUser_AllocInternal(param_1,(ulonglong)uVar9,0x80,"SV_StreamSync_AllocateMemory");
+                       (hunkUser,(ulonglong)uVar3,0x80,"SV_StreamSync_AllocateMemory");
+  pSVar4 = Mem_HunkUser_AllocInternal(hunkUser,(ulonglong)uVar9,0x80,"SV_StreamSync_AllocateMemory")
+  ;
   iVar2 = (int)local_50;
-  if (0 < param_2) {
+  if (0 < maxClients) {
     local_60 = 0;
     do {
       uVar6 = 0;
@@ -1470,7 +1485,7 @@ void __cdecl SV_StreamSync_AllocateMemory(HunkUser *param_1,int param_2)
   } while (uVar6 < 3);
   if ((int)local_50 - iVar2 == uVar3) {
     if ((int)pSVar4 - iVar8 == uVar9) {
-      s_clientSyncDataCount = param_2;
+      s_clientSyncDataCount = maxClients;
       s_streamSyncListEntryCount = uVar1;
       SV_StreamSync_Reset();
       return;
@@ -1568,7 +1583,7 @@ ClientCustomizationInfo * __cdecl SV_StreamSync_GetNextPresetCustomization(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_SpawnServer(int param_1,int param_2)
+void __cdecl SV_StreamSync_SpawnServer(int isMigration,int isRestart)
 
 {
   void *pvVar1;
@@ -1588,12 +1603,12 @@ void __cdecl SV_StreamSync_SpawnServer(int param_1,int param_2)
   ulonglong uVar9;
   
   local_38[3] = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 != 0) {
+  if (isMigration != 0) {
     SV_StreamSync_Reset();
     return;
   }
   uVar7 = 0;
-  if (param_2 != 0) goto LAB_1416e4d00;
+  if (isRestart != 0) goto LAB_1416e4d00;
   ppSVar11 = &s_serverSyncData.itemLists[0].items;
   plVar10 = local_38;
   uVar9 = uVar7;
@@ -1750,7 +1765,8 @@ LAB_1416e4d00:
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_PopulateClientSnapshot(uint param_1,SvSnapshotStreamSyncData *param_2)
+void __cdecl
+SV_StreamSync_PopulateClientSnapshot(uint clientIndex,SvSnapshotStreamSyncData *outSnapshotData)
 
 {
   SvStreamSyncItem *pSVar1;
@@ -1765,7 +1781,7 @@ void __cdecl SV_StreamSync_PopulateClientSnapshot(uint param_1,SvSnapshotStreamS
   uint uVar10;
   ulonglong uVar11;
   
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
@@ -1773,32 +1789,33 @@ void __cdecl SV_StreamSync_PopulateClientSnapshot(uint param_1,SvSnapshotStreamS
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
   uVar8 = 0;
-  if (s_clientSyncData[param_1].active == 0) {
-    param_2->streamSyncLists[0].itemCount = 0;
-    param_2->streamSyncLists[1].itemCount = 0;
-    param_2->streamSyncLists[2].itemCount = 0;
-    param_2->streamSyncLists[3].itemCount = 0;
-    param_2->streamSyncLists[4].itemCount = 0;
-    param_2->streamSyncLists[5].itemCount = 0;
+  if (s_clientSyncData[clientIndex].active == 0) {
+    outSnapshotData->streamSyncLists[0].itemCount = 0;
+    outSnapshotData->streamSyncLists[1].itemCount = 0;
+    outSnapshotData->streamSyncLists[2].itemCount = 0;
+    outSnapshotData->streamSyncLists[3].itemCount = 0;
+    outSnapshotData->streamSyncLists[4].itemCount = 0;
+    outSnapshotData->streamSyncLists[5].itemCount = 0;
     return;
   }
   while( true ) {
-    if (param_2->streamSyncLists[0].items == (ComSnapshotStreamSyncItem *)0x0) {
+    if (outSnapshotData->streamSyncLists[0].items == (ComSnapshotStreamSyncItem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x3ba,ASSERT_TYPE_ASSERT,"( outList.items != nullptr )","%s");
     }
-    pSVar7 = SV_StreamSync_DataList_GetClientSyncList(param_1,(StreamSyncClientType)uVar8);
+    pSVar7 = SV_StreamSync_DataList_GetClientSyncList(clientIndex,(StreamSyncClientType)uVar8);
     if (SvClientMP::ms_streamSyncItemCount < pSVar7->itemCount) break;
     uVar10 = pSVar7->itemCount;
-    ((SvSnapshotStreamSyncList *)&param_2->streamSyncLists[0].itemCount)->itemCount = uVar10;
+    ((SvSnapshotStreamSyncList *)&outSnapshotData->streamSyncLists[0].itemCount)->itemCount = uVar10
+    ;
     uVar11 = 0;
     if (uVar10 != 0) {
       do {
         uVar10 = (int)uVar11 + 1;
-        param_2->streamSyncLists[0].items[uVar11].source = pSVar7->items[uVar11].source;
+        outSnapshotData->streamSyncLists[0].items[uVar11].source = pSVar7->items[uVar11].source;
         pSVar3 = pSVar7->items;
-        pCVar9 = param_2->streamSyncLists[0].items + uVar11;
+        pCVar9 = outSnapshotData->streamSyncLists[0].items + uVar11;
         pSVar1 = pSVar3 + uVar11;
         uVar4 = *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 8);
         uVar5 = *(undefined8 *)((longlong)&pSVar1->streamSyncEntry + 0x10);
@@ -1816,11 +1833,11 @@ void __cdecl SV_StreamSync_PopulateClientSnapshot(uint param_1,SvSnapshotStreamS
         *(undefined4 *)((longlong)&pCVar9->entry + 0x38) =
              *(undefined4 *)((longlong)&pSVar3[uVar11].streamSyncEntry + 0x38);
         uVar11 = (ulonglong)uVar10;
-      } while (uVar10 < ((SvSnapshotStreamSyncList *)&param_2->streamSyncLists[0].itemCount)->
-                        itemCount);
+      } while (uVar10 < ((SvSnapshotStreamSyncList *)&outSnapshotData->streamSyncLists[0].itemCount)
+                        ->itemCount);
     }
     uVar10 = (int)uVar8 + 1;
-    param_2 = (SvSnapshotStreamSyncData *)((longlong)param_2 + 0x10);
+    outSnapshotData = (SvSnapshotStreamSyncData *)((longlong)outSnapshotData + 0x10);
     uVar8 = (ulonglong)uVar10;
     if (5 < uVar10) {
       return;
@@ -1844,101 +1861,101 @@ void __cdecl SV_StreamSync_PopulateClientSnapshot(uint param_1,SvSnapshotStreamS
 
 void __cdecl
 SV_StreamSync_WriteSyncList
-          (uint param_1,msg_t *param_2,StreamSyncClientType param_3,
-          SvSnapshotStreamSyncList *param_4,SvSnapshotStreamSyncList *param_5)
+          (uint clientIndex,msg_t *msg,StreamSyncClientType clientStreamType,
+          SvSnapshotStreamSyncList *oldList,SvSnapshotStreamSyncList *newList)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
+  uint width;
+  ComStreamSyncEntryType CVar3;
   ComStreamSyncEntryType CVar4;
-  ComStreamSyncEntryType CVar5;
-  char *pcVar6;
-  int iVar7;
-  ComStreamSyncEntry *pCVar8;
-  uint uVar9;
-  ulonglong uVar10;
+  char *fmt;
+  int line;
+  ComStreamSyncEntry *syncEntry2;
+  uint uVar5;
+  ulonglong uVar6;
   undefined1 auStackY_2b8 [32];
   uint local_268;
   char local_258 [512];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x3e9
                        ,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  uVar3 = Com_StreamSync_GetBitCount(param_3);
-  CVar4 = Com_StreamSyncEntry_GetType(param_3);
-  uVar10 = 0;
-  if (param_4 == (SvSnapshotStreamSyncList *)0x0) {
+  width = Com_StreamSync_GetBitCount(clientStreamType);
+  CVar3 = Com_StreamSyncEntry_GetType(clientStreamType);
+  uVar6 = 0;
+  if (oldList == (SvSnapshotStreamSyncList *)0x0) {
     local_268 = 0;
   }
   else {
-    local_268 = param_4->itemCount;
+    local_268 = oldList->itemCount;
   }
-  MSG_WriteBits(param_2,(ulonglong)param_5->itemCount,6);
-  if (param_5->itemCount != 0) {
+  MSG_WriteBits(msg,(ulonglong)newList->itemCount,6);
+  if (newList->itemCount != 0) {
     do {
-      pCVar8 = &param_5->items[uVar10].entry;
-      if ((uint)uVar10 < local_268) {
-        if (param_4 == (SvSnapshotStreamSyncList *)0x0) {
+      syncEntry2 = &newList->items[uVar6].entry;
+      if ((uint)uVar6 < local_268) {
+        if (oldList == (SvSnapshotStreamSyncList *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,0x3f9,ASSERT_TYPE_ASSERT,"( oldList != nullptr )","%s");
         }
-        if ((*(char *)(&param_4->items[uVar10].entry + 1) != *(char *)(pCVar8 + 1)) ||
-           (bVar2 = Com_StreamSyncEntry_AreEqual(&param_4->items[uVar10].entry,pCVar8,param_3),
-           !bVar2)) goto LAB_1416e5449;
-        MSG_WriteBit0(param_2);
+        if ((*(char *)(&oldList->items[uVar6].entry + 1) != *(char *)(syncEntry2 + 1)) ||
+           (bVar2 = Com_StreamSyncEntry_AreEqual
+                              (&oldList->items[uVar6].entry,syncEntry2,clientStreamType), !bVar2))
+        goto LAB_1416e5449;
+        MSG_WriteBit0(msg);
       }
       else {
 LAB_1416e5449:
-        MSG_WriteBit1(param_2);
-        MSG_WriteBits(param_2,(ulonglong)*(byte *)(pCVar8 + 1),3);
-        if (CVar4 == SINGLEMODEL) {
-          CVar5 = Com_StreamSyncEntry_GetType(param_3);
-          if (CVar5 != SINGLEMODEL) {
+        MSG_WriteBit1(msg);
+        MSG_WriteBits(msg,(ulonglong)*(byte *)(syncEntry2 + 1),3);
+        if (CVar3 == SINGLEMODEL) {
+          CVar4 = Com_StreamSyncEntry_GetType(clientStreamType);
+          if (CVar4 != SINGLEMODEL) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h",
                                0x68,ASSERT_TYPE_ASSERT,
                                "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::SINGLEMODEL)"
                                ,"%s");
           }
-          MSG_WriteBits(param_2,(ulonglong)pCVar8->singleModelIndex,uVar3);
-          if (param_2->overflowed != 0) {
-            SV_ClientMP_GetName(param_1);
-            iVar7 = 0x40a;
-            pcVar6 = 
-            "Too much data written in client %i (%s) update command. Writing model %i of %i.";
+          MSG_WriteBits(msg,(ulonglong)syncEntry2->singleModelIndex,width);
+          if (msg->overflowed != 0) {
+            SV_ClientMP_GetName(clientIndex);
+            line = 0x40a;
+            fmt = "Too much data written in client %i (%s) update command. Writing model %i of %i.";
             goto LAB_1416e55a1;
           }
         }
         else {
-          if (CVar4 != WEAPON) {
+          if (CVar3 != WEAPON) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                                ,0x419,ASSERT_TYPE_ASSERT,"","Unknown ComStreamSyncModelType : %d");
           }
-          CVar5 = Com_StreamSyncEntry_GetType(param_3);
-          if (CVar5 != WEAPON) {
+          CVar4 = Com_StreamSyncEntry_GetType(clientStreamType);
+          if (CVar4 != WEAPON) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h",
                                0x7a,ASSERT_TYPE_ASSERT,
                                "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::WEAPON)"
                                ,"%s");
           }
-          MSG_WriteWeapon(param_2,&pCVar8->weapon);
-          if (param_2->overflowed != 0) {
-            SV_ClientMP_GetName(param_1);
-            iVar7 = 0x413;
-            pcVar6 = 
-            "Too much data written in client %i (%s) update command. Writing weapon %i of %i.";
+          MSG_WriteWeapon(msg,&syncEntry2->weapon);
+          if (msg->overflowed != 0) {
+            SV_ClientMP_GetName(clientIndex);
+            line = 0x413;
+            fmt = "Too much data written in client %i (%s) update command. Writing weapon %i of %i."
+            ;
 LAB_1416e55a1:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
-                               ,iVar7,ASSERT_TYPE_ASSERT,"( !MSG_IsOverflowed( msg ) )",pcVar6);
+                               ,line,ASSERT_TYPE_ASSERT,"( !MSG_IsOverflowed( msg ) )",fmt);
           }
         }
         pdVar1 = DCONST_DVARBOOL_sv_streamSync_devVerbose;
@@ -1950,13 +1967,13 @@ LAB_1416e55a1:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_streamSync_devVerbose);
         if ((pdVar1->current).enabled != false) {
-          Com_StreamSyncEntry_DebugPrint(local_258,0x200,pCVar8,param_3);
+          Com_StreamSyncEntry_DebugPrint(local_258,0x200,syncEntry2,clientStreamType);
           Com_Printf(0xf,"SV_StreamSync: WriteRequiredData [CL %i] : (%i::%i/%i) %s {%i}\n");
         }
       }
-      uVar9 = (uint)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
-    } while (uVar9 < param_5->itemCount);
+      uVar5 = (uint)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+    } while (uVar5 < newList->itemCount);
   }
   return;
 }
@@ -1969,63 +1986,63 @@ LAB_1416e55a1:
 
 void __cdecl
 SV_StreamSync_WriteDeltaSnapshots
-          (uint param_1,msg_t *param_2,SvSnapshotStreamSyncData *param_3,
-          SvSnapshotStreamSyncData *param_4)
+          (uint clientIndex,msg_t *msg,SvSnapshotStreamSyncData *oldData,
+          SvSnapshotStreamSyncData *newData)
 
 {
   int iVar1;
-  SvSnapshotStreamSyncList *pSVar2;
-  uint uVar3;
-  SvSnapshotStreamSyncList *pSVar4;
-  bool bVar5;
+  SvSnapshotStreamSyncList *oldList;
+  uint uVar2;
+  SvSnapshotStreamSyncList *newList;
+  bool b;
   
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x42d
                        ,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
-  uVar3 = 0;
+  uVar2 = 0;
   do {
-    if (param_3 == (SvSnapshotStreamSyncData *)0x0) {
-      pSVar2 = (SvSnapshotStreamSyncList *)0x0;
+    if (oldData == (SvSnapshotStreamSyncData *)0x0) {
+      oldList = (SvSnapshotStreamSyncList *)0x0;
     }
     else {
-      pSVar2 = param_3->streamSyncLists + (int)uVar3;
+      oldList = oldData->streamSyncLists + (int)uVar2;
     }
-    pSVar4 = param_4->streamSyncLists + (int)uVar3;
-    if (pSVar2 == (SvSnapshotStreamSyncList *)0x0) {
-      bVar5 = true;
+    newList = newData->streamSyncLists + (int)uVar2;
+    if (oldList == (SvSnapshotStreamSyncList *)0x0) {
+      b = true;
     }
-    else if (pSVar2->itemCount == pSVar4->itemCount) {
-      if (pSVar2->items == (ComSnapshotStreamSyncItem *)0x0) {
+    else if (oldList->itemCount == newList->itemCount) {
+      if (oldList->items == (ComSnapshotStreamSyncItem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x3e1,ASSERT_TYPE_ASSERT,"( oldList->items != nullptr )","%s");
       }
-      if (pSVar4->items == (ComSnapshotStreamSyncItem *)0x0) {
+      if (newList->items == (ComSnapshotStreamSyncItem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x3e2,ASSERT_TYPE_ASSERT,"( newList.items != nullptr )","%s");
       }
-      iVar1 = memcmp(pSVar2->items,pSVar4->items,(ulonglong)pSVar4->itemCount * 0x3e);
-      bVar5 = iVar1 != 0;
+      iVar1 = memcmp(oldList->items,newList->items,(ulonglong)newList->itemCount * 0x3e);
+      b = iVar1 != 0;
     }
     else {
-      bVar5 = true;
+      b = true;
     }
-    MSG_WriteBool(param_2,bVar5);
-    if (bVar5 != false) {
-      SV_StreamSync_WriteSyncList(param_1,param_2,(StreamSyncClientType)uVar3,pSVar2,pSVar4);
+    MSG_WriteBool(msg,b);
+    if (b != false) {
+      SV_StreamSync_WriteSyncList(clientIndex,msg,(StreamSyncClientType)uVar2,oldList,newList);
     }
-    if (param_2->overflowed != 0) {
-      SV_ClientMP_GetName(param_1);
+    if (msg->overflowed != 0) {
+      SV_ClientMP_GetName(clientIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x43e,ASSERT_TYPE_ASSERT,"( !MSG_IsOverflowed( msg ) )",
                          "SV_StreamSync: Too much snapshot data written for client %i (%s)");
     }
-    uVar3 = uVar3 + 1;
-    if (5 < uVar3) {
+    uVar2 = uVar2 + 1;
+    if (5 < uVar2) {
       return;
     }
   } while( true );
@@ -2036,19 +2053,19 @@ SV_StreamSync_WriteDeltaSnapshots
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_WriteNoChangeSnapshot(msg_t *param_1)
+void __cdecl SV_StreamSync_WriteNoChangeSnapshot(msg_t *msg)
 
 {
   longlong lVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x445
                        ,ASSERT_TYPE_ASSERT,"( msg )","%s");
   }
   lVar1 = 6;
   do {
-    MSG_WriteBit0(param_1);
+    MSG_WriteBit0(msg);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   return;
@@ -2069,7 +2086,7 @@ void __cdecl SV_StreamSync_WriteNoChangeSnapshot(msg_t *param_1)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
+void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *cl,msg_t *msg)
 
 {
   undefined8 uVar1;
@@ -2086,39 +2103,39 @@ void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
   int iVar12;
   Weapon *pWVar13;
   SvClientMP *pSVar14;
-  StreamSyncClientType SVar15;
-  uint uVar16;
+  StreamSyncClientType type;
+  uint uVar15;
   undefined1 auStackY_108 [32];
   Weapon local_a0;
   ComStreamSyncEntry local_60;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2->readcount == param_2->splitSize + param_2->cursize) {
+  if (msg->readcount == msg->splitSize + msg->cursize) {
     Com_PrintError(0xf,"SV_StreamSync: \'%s\' msg is already fully read.\n");
   }
   else {
-    uVar10 = MSG_ReadByte(param_2);
+    uVar10 = MSG_ReadByte(msg);
     if (uVar10 < 6) {
-      SVar15 = (StreamSyncClientType)uVar10;
-      CVar11 = Com_StreamSyncEntry_GetType(SVar15);
+      type = (StreamSyncClientType)uVar10;
+      CVar11 = Com_StreamSyncEntry_GetType(type);
       if (CVar11 == SINGLEMODEL) {
-        uVar10 = MSG_ReadLong(param_2);
-        uVar16 = Com_StreamSync_GetModelLimit(SVar15);
-        if (uVar16 <= uVar10) {
+        uVar10 = MSG_ReadLong(msg);
+        uVar15 = Com_StreamSync_GetModelLimit(type);
+        if (uVar15 <= uVar10) {
           Com_PrintError(0xf,
                          "SV_StreamSync: \'%s\' msg has invalid modelIndex \'%d\' vs limit of \'%d\'.\n"
                         );
           return;
         }
-        Com_StreamSyncEntry_SetSingleModelIndex(&local_60,uVar10,SVar15);
+        Com_StreamSyncEntry_SetSingleModelIndex(&local_60,uVar10,type);
       }
       else {
         if (CVar11 != WEAPON) {
           Com_PrintError(0xf,"SV_StreamSync: Unknown ComStreamSyncModelType : %d\n");
           return;
         }
-        pWVar13 = MSG_ReadWeapon(&local_a0,param_2);
+        pWVar13 = MSG_ReadWeapon(&local_a0,msg);
         uVar5._0_2_ = pWVar13->weaponIdx;
         uVar5._2_2_ = pWVar13->stickerIndices[0];
         uVar5._4_2_ = pWVar13->stickerIndices[1];
@@ -2133,7 +2150,7 @@ void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
         uVar3 = *(undefined8 *)(pWVar13->attachmentVariationIndices + 5);
         uVar4 = *(undefined8 *)(pWVar13->attachmentVariationIndices + 0xd);
         uVar1 = *(undefined8 *)(pWVar13->attachmentVariationIndices + 0x15);
-        CVar11 = Com_StreamSyncEntry_GetType(SVar15);
+        CVar11 = Com_StreamSyncEntry_GetType(type);
         local_60._0_8_ = uVar5;
         local_60._8_8_ = uVar6;
         local_60._16_8_ = uVar7;
@@ -2150,12 +2167,12 @@ void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
                              ,"%s");
         }
       }
-      if (param_2->overflowed != 0) {
+      if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x485,ASSERT_TYPE_ASSERT,"( !MSG_IsOverflowed( msg ) )","%s");
       }
-      uVar10 = SV_Client_GetMpClientIndex(param_1);
+      uVar10 = SV_Client_GetMpClientIndex(cl);
       iVar12 = SV_StreamSync_DataList_IsClientActive(uVar10);
       if (iVar12 == 0) {
         Com_PrintError(0xf,
@@ -2163,13 +2180,13 @@ void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
                       );
       }
       else {
-        SV_StreamSync_DataList_SetClientLoadedState(uVar10,SVar15,&local_60);
-        if ((param_1->bIsSplitscreenClient != 0) && (uVar16 = 0, SvClient::ms_clientCount != 0)) {
+        SV_StreamSync_DataList_SetClientLoadedState(uVar10,type,&local_60);
+        if ((cl->bIsSplitscreenClient != 0) && (uVar15 = 0, SvClient::ms_clientCount != 0)) {
           do {
-            if ((uVar10 != uVar16) &&
-               (((iVar12 = SV_StreamSync_DataList_IsClientActive(uVar16), iVar12 != 0 &&
-                 (pSVar14 = SV_Client_GetMpClient(uVar16), pSVar14->bIsSplitscreenClient != 0)) &&
-                (iVar12 = SV_HaveSameNetworkAddress(uVar10,uVar16), iVar12 != 0)))) {
+            if ((uVar10 != uVar15) &&
+               (((iVar12 = SV_StreamSync_DataList_IsClientActive(uVar15), iVar12 != 0 &&
+                 (pSVar14 = SV_Client_GetMpClient(uVar15), pSVar14->bIsSplitscreenClient != 0)) &&
+                (iVar12 = SV_HaveSameNetworkAddress(uVar10,uVar15), iVar12 != 0)))) {
               bVar9 = Dvar_GetBool_Internal_DebugName
                                 (DCONST_DVARBOOL_sv_streamSync_devVerbose,"sv_streamSync_devVerbose"
                                 );
@@ -2178,10 +2195,10 @@ void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
                            "SV_StreamSync: Split screen client %i [%s] also marked for having loaded that data.\n"
                           );
               }
-              SV_StreamSync_DataList_SetClientLoadedState(uVar16,SVar15,&local_60);
+              SV_StreamSync_DataList_SetClientLoadedState(uVar15,type,&local_60);
             }
-            uVar16 = uVar16 + 1;
-          } while (uVar16 < SvClient::ms_clientCount);
+            uVar15 = uVar15 + 1;
+          } while (uVar15 < SvClient::ms_clientCount);
         }
       }
     }
@@ -2217,25 +2234,25 @@ void __cdecl SV_StreamSync_CompleteNotifyCmd(SvClientMP *param_1,msg_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_ClientConnect(SvClientMP *param_1,int param_2)
+void __cdecl SV_StreamSync_ClientConnect(SvClientMP *cl,int isReconnectingClient)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  uint uVar3;
-  int iVar4;
-  SvClient *pSVar5;
-  uint uVar6;
+  uint clientNum;
+  int iVar3;
+  SvClient *pSVar4;
+  uint uVar5;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (cl == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4b4
                        ,ASSERT_TYPE_ASSERT,"( cl )","%s");
   }
-  uVar3 = SV_Client_GetMpClientIndex(param_1);
-  pSVar5 = SvClient::GetCommonClient(uVar3);
-  if (pSVar5->state != CS_CONNECTED) {
-    SvClient::GetCommonClient(uVar3);
+  clientNum = SV_Client_GetMpClientIndex(cl);
+  pSVar4 = SvClient::GetCommonClient(clientNum);
+  if (pSVar4->state != CS_CONNECTED) {
+    SvClient::GetCommonClient(clientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4b7
                        ,ASSERT_TYPE_ASSERT,
@@ -2246,34 +2263,34 @@ void __cdecl SV_StreamSync_ClientConnect(SvClientMP *param_1,int param_2)
   }
   bVar2 = Com_StreamSync_IsEnabled();
   if (bVar2) {
-    iVar4 = BG_Customization_IsEnabled();
-    if (iVar4 != 0) {
+    iVar3 = BG_Customization_IsEnabled();
+    if (iVar3 != 0) {
       BG_Customization_ValidateInitialization();
     }
-    G_MainMP_GetClientState(uVar3);
-    SV_Client_GetMpClientIndex(param_1);
+    G_MainMP_GetClientState(clientNum);
+    SV_Client_GetMpClientIndex(cl);
     Com_Printf(0x2000f,
                "SV_StreamSync: ClientConnect: Initializing client %i [%s]. isReconnectingClient = %i, Body = %i, Head = %i, Arms = %d.\n"
               );
-    SV_StreamSync_DataList_ClearClientData(uVar3);
-    uVar6 = s_clientSyncDataCount;
-    if (s_clientSyncDataCount <= uVar3) {
+    SV_StreamSync_DataList_ClearClientData(clientNum);
+    uVar5 = s_clientSyncDataCount;
+    if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x7a,ASSERT_TYPE_ASSERT,
                          "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                          "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
     }
-    s_clientSyncData[uVar3].active = 1;
+    s_clientSyncData[clientNum].active = 1;
     pdVar1 = DCONST_DVARBOOL_sv_streamSync_devVerbose;
-    if (uVar6 <= uVar3) {
+    if (uVar5 <= clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x88,ASSERT_TYPE_ASSERT,
                          "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                          "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
     }
-    if (s_clientSyncData[uVar3].active == 0) {
+    if (s_clientSyncData[clientNum].active == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",900
                          ,ASSERT_TYPE_ASSERT,
@@ -2286,14 +2303,15 @@ void __cdecl SV_StreamSync_ClientConnect(SvClientMP *param_1,int param_2)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_sv_streamSync_devVerbose);
     if ((pdVar1->current).enabled != false) {
-      SV_ClientMP_GetName(uVar3);
+      SV_ClientMP_GetName(clientNum);
       Com_Printf(0x2000f,"SV_StreamSync: Updating client %d (%s) stream data.\n");
     }
-    uVar6 = 0;
+    uVar5 = 0;
     do {
-      SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(uVar3,(StreamSyncWorldType)uVar6);
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < 3);
+      SV_StreamSync_DataList_UpdateClientStreamDataForSyncType(clientNum,(StreamSyncWorldType)uVar5)
+      ;
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < 3);
   }
   return;
 }
@@ -2322,21 +2340,21 @@ void __cdecl SV_StreamSync_ClientConnect(SvClientMP *param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_ClientFree(SvClientMP *param_1)
+void __cdecl SV_StreamSync_ClientFree(SvClientMP *cl)
 
 {
-  uint uVar1;
-  SvClient *pSVar2;
+  uint clientNum;
+  SvClient *pSVar1;
   
-  if (param_1 == (SvClientMP *)0x0) {
+  if (cl == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4d0
                        ,ASSERT_TYPE_ASSERT,"( cl )","%s");
   }
-  uVar1 = SV_Client_GetMpClientIndex(param_1);
-  pSVar2 = SvClient::GetCommonClient(uVar1);
-  if (pSVar2->state < CS_RECONNECTING) {
-    SvClient::GetCommonClient(uVar1);
+  clientNum = SV_Client_GetMpClientIndex(cl);
+  pSVar1 = SvClient::GetCommonClient(clientNum);
+  if (pSVar1->state < CS_RECONNECTING) {
+    SvClient::GetCommonClient(clientNum);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4d3
                        ,ASSERT_TYPE_ASSERT,
@@ -2345,28 +2363,28 @@ void __cdecl SV_StreamSync_ClientFree(SvClientMP *param_1)
                        "SvClient::GetConnectionState( clientIndex ) > SvClientConnectionState::CS_ZOMBIE\n\t%i, %i"
                       );
   }
-  if (s_clientSyncDataCount <= uVar1) {
+  if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncData[uVar1].active != 0) {
-    G_MainMP_GetClientState(uVar1);
+  if (s_clientSyncData[clientNum].active != 0) {
+    G_MainMP_GetClientState(clientNum);
     Com_Printf(0xf,
                "SV_StreamSync: ClientDropped: We removed client %i [%s] customization data (Body %d Head = %d Viewarms = %d).\n"
               );
-    SV_StreamSync_DataList_MarkClientInactive(uVar1);
-    SV_StreamSync_DataList_ClearClientData(uVar1);
-    if (s_clientSyncDataCount <= uVar1) {
+    SV_StreamSync_DataList_MarkClientInactive(clientNum);
+    SV_StreamSync_DataList_ClearClientData(clientNum);
+    if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x88,ASSERT_TYPE_ASSERT,
                          "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                          "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
     }
-    if (s_clientSyncData[uVar1].active != 0) {
+    if (s_clientSyncData[clientNum].active != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                          0x4e1,ASSERT_TYPE_ASSERT,
@@ -2401,15 +2419,15 @@ void __cdecl SV_StreamSync_ClientFree(SvClientMP *param_1)
 
 void __cdecl
 SV_StreamSync_ClientAddViewModelLoad
-          (uint param_1,ComStreamSyncEntry *param_2,uint *param_3,uint param_4)
+          (uint clientIndex,ComStreamSyncEntry *entryList,uint *sourceList,uint modelCount)
 
 {
+  uint localClientCount;
   uint uVar1;
-  uint uVar2;
-  int iVar3;
+  int iVar2;
   SvClientMP *this;
   
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4ec
                        ,ASSERT_TYPE_ASSERT,
@@ -2417,12 +2435,12 @@ SV_StreamSync_ClientAddViewModelLoad
                        "clientIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)")
     ;
   }
-  if (param_2 == (ComStreamSyncEntry *)0x0) {
+  if (entryList == (ComStreamSyncEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4ed
                        ,ASSERT_TYPE_ASSERT,"( entryList )","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (sourceList == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4ee
                        ,ASSERT_TYPE_ASSERT,"( sourceList )","%s");
@@ -2432,16 +2450,17 @@ SV_StreamSync_ClientAddViewModelLoad
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  uVar2 = SvClient::ms_clientCount;
+  this = (SvClientMP *)SvClient::GetCommonClient(clientIndex);
+  uVar1 = SvClient::ms_clientCount;
   if (this == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4f2
                        ,ASSERT_TYPE_ASSERT,"( cl )","%s");
   }
-  uVar1 = SvClientMP::GetLocalClientCount(this);
-  uVar2 = Com_StreamSync_GetMaxEntryCount(STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,uVar2,uVar1);
-  if (0x14 < uVar2) {
+  localClientCount = SvClientMP::GetLocalClientCount(this);
+  uVar1 = Com_StreamSync_GetMaxEntryCount
+                    (STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,uVar1,localClientCount);
+  if (0x14 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4f7
                        ,ASSERT_TYPE_ASSERT,
@@ -2450,39 +2469,40 @@ SV_StreamSync_ClientAddViewModelLoad
                        "maxEntryListCount not in [0, MAX_VIEWARMS_STREAMED_STATIC]\n\t%u not in [0, %u]"
                       );
   }
-  if (uVar2 < param_4) {
+  if (uVar1 < modelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x4f8
                        ,ASSERT_TYPE_ASSERT,"( modelCount ) <= ( maxEntryListCount )",
                        "modelCount not in [0, maxEntryListCount]\n\t%u not in [0, %u]");
   }
-  iVar3 = BG_Customization_IsEnabled();
-  if (iVar3 != 0) {
-    iVar3 = SV_StreamSync_DataList_IsClientActive(param_1);
-    if (iVar3 != 0) {
-      if (param_2 == (ComStreamSyncEntry *)0x0) {
+  iVar2 = BG_Customization_IsEnabled();
+  if (iVar2 != 0) {
+    iVar2 = SV_StreamSync_DataList_IsClientActive(clientIndex);
+    if (iVar2 != 0) {
+      if (entryList == (ComStreamSyncEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x249,ASSERT_TYPE_ASSERT,"( entryList )","%s");
       }
-      if (param_3 == (uint *)0x0) {
+      if (sourceList == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x24a,ASSERT_TYPE_ASSERT,"( sourceList )","%s");
       }
-      if (param_4 == 0) {
+      if (modelCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x24b,ASSERT_TYPE_ASSERT,"( modelListCount )","%s");
       }
-      iVar3 = BG_Customization_IsEnabled();
-      if (iVar3 == 0) {
+      iVar2 = BG_Customization_IsEnabled();
+      if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x24c,ASSERT_TYPE_ASSERT,"( BG_Customization_IsEnabled() )","%s");
       }
       SV_StreamSync_DataList_UpdateClientList
-                (STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,param_1,param_2,param_3,param_4);
+                (STREAM_SYNC_CLIENT_TYPE_FIRST_VIEW_MODEL,clientIndex,entryList,sourceList,
+                 modelCount);
     }
   }
   return;
@@ -2493,32 +2513,32 @@ SV_StreamSync_ClientAddViewModelLoad
 // global ms_clientCount 14e91ace0 HighGlobal uint (4)
 
 int __cdecl
-SV_StreamSync_ClientHasViewModelLoaded(uint param_1,ComStreamSyncEntry *param_2,uint param_3)
+SV_StreamSync_ClientHasViewModelLoaded(uint clientNum,ComStreamSyncEntry *modelList,uint modelCount)
 
 {
   int iVar1;
   
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x508
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  if (param_2 == (ComStreamSyncEntry *)0x0) {
+  if (modelList == (ComStreamSyncEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x509
                        ,ASSERT_TYPE_ASSERT,"( modelList )","%s");
   }
   iVar1 = BG_Customization_IsEnabled();
   if (iVar1 != 0) {
-    iVar1 = SV_StreamSync_DataList_IsClientActive(param_1);
+    iVar1 = SV_StreamSync_DataList_IsClientActive(clientNum);
     if (iVar1 != 0) {
-      iVar1 = SV_ClientMP_IsTestClient(param_1);
+      iVar1 = SV_ClientMP_IsTestClient(clientNum);
       if (iVar1 == 0) {
-        iVar1 = SV_BotIsBot(param_1);
+        iVar1 = SV_BotIsBot(clientNum);
         if (iVar1 == 0) {
-          iVar1 = SV_StreamSync_DataList_ViewHands_HasStreamData(param_1,param_2,param_3);
+          iVar1 = SV_StreamSync_DataList_ViewHands_HasStreamData(clientNum,modelList,modelCount);
           return iVar1;
         }
       }
@@ -2536,7 +2556,7 @@ SV_StreamSync_ClientHasViewModelLoaded(uint param_1,ComStreamSyncEntry *param_2,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_AddBodyModelLoad(uint *param_1,uint *param_2,uint param_3)
+void __cdecl SV_StreamSync_AddBodyModelLoad(uint *bodyIndices,uint *bodySources,uint bodyCount)
 
 {
   ushort uVar1;
@@ -2552,13 +2572,13 @@ void __cdecl SV_StreamSync_AddBodyModelLoad(uint *param_1,uint *param_2,uint par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c28;
-  uVar8 = (ulonglong)param_3;
-  if (param_1 == (uint *)0x0) {
+  uVar8 = (ulonglong)bodyCount;
+  if (bodyIndices == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x523
                        ,ASSERT_TYPE_ASSERT,"( bodyIndices )","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (bodySources == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x524
                        ,ASSERT_TYPE_ASSERT,"( bodySources )","%s");
@@ -2578,18 +2598,18 @@ void __cdecl SV_StreamSync_AddBodyModelLoad(uint *param_1,uint *param_2,uint par
                        ,ASSERT_TYPE_ASSERT,"( maxModelCount ) <= ( s_streamSyncListEntryCount )",
                        "maxModelCount not in [0, s_streamSyncListEntryCount]\n\t%u not in [0, %u]");
   }
-  if (uVar2 < param_3) {
+  if (uVar2 < bodyCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x52a
                        ,ASSERT_TYPE_ASSERT,"( bodyCount ) <= ( maxModelCount )",
                        "bodyCount not in [0, maxModelCount]\n\t%u not in [0, %u]");
   }
   iVar3 = BG_Customization_IsEnabled();
-  if ((iVar3 != 0) && (param_3 != 0)) {
+  if ((iVar3 != 0) && (bodyCount != 0)) {
     pCVar6 = local_b88;
-    puVar7 = param_2;
+    puVar7 = bodySources;
     do {
-      uVar2 = *(uint *)(((longlong)param_1 - (longlong)param_2) + (longlong)puVar7);
+      uVar2 = *(uint *)(((longlong)bodyIndices - (longlong)bodySources) + (longlong)puVar7);
       if (0xffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2654,9 +2674,9 @@ void __cdecl SV_StreamSync_AddBodyModelLoad(uint *param_1,uint *param_2,uint par
       puVar7 = puVar7 + 1;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
-    if (param_3 != 0) {
-      SV_StreamSync_DataList_UpdateServerList(STREAM_SYNC_WORLD_TYPE_BODY,local_b88,param_2,param_3)
-      ;
+    if (bodyCount != 0) {
+      SV_StreamSync_DataList_UpdateServerList
+                (STREAM_SYNC_WORLD_TYPE_BODY,local_b88,bodySources,bodyCount);
     }
   }
   return;
@@ -2671,32 +2691,33 @@ void __cdecl SV_StreamSync_AddBodyModelLoad(uint *param_1,uint *param_2,uint par
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-int __cdecl SV_StreamSync_ClientHasBodyModelLoaded(uint param_1,ComStreamSyncEntry *param_2)
+int __cdecl
+SV_StreamSync_ClientHasBodyModelLoaded(uint clientNum,ComStreamSyncEntry *streamSyncEntry)
 
 {
   int iVar1;
   
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x542
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncData[param_1].active != 0) {
-    iVar1 = SV_ClientMP_IsTestClient(param_1);
+  if (s_clientSyncData[clientNum].active != 0) {
+    iVar1 = SV_ClientMP_IsTestClient(clientNum);
     if (iVar1 == 0) {
-      iVar1 = SV_BotIsBot(param_1);
+      iVar1 = SV_BotIsBot(clientNum);
       if (iVar1 == 0) {
         iVar1 = SV_StreamSync_DataList_HasLoadedModelStreamData
-                          (param_1,STREAM_SYNC_CLIENT_TYPE_BODY,param_2);
+                          (clientNum,STREAM_SYNC_CLIENT_TYPE_BODY,streamSyncEntry);
         return iVar1;
       }
     }
@@ -2713,7 +2734,7 @@ int __cdecl SV_StreamSync_ClientHasBodyModelLoaded(uint param_1,ComStreamSyncEnt
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_AddHeadModelLoad(uint *param_1,uint *param_2,uint param_3)
+void __cdecl SV_StreamSync_AddHeadModelLoad(uint *headIndices,uint *headSources,uint headCount)
 
 {
   ushort uVar1;
@@ -2729,13 +2750,13 @@ void __cdecl SV_StreamSync_AddHeadModelLoad(uint *param_1,uint *param_2,uint par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c28;
-  uVar8 = (ulonglong)param_3;
-  if (param_1 == (uint *)0x0) {
+  uVar8 = (ulonglong)headCount;
+  if (headIndices == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x558
                        ,ASSERT_TYPE_ASSERT,"( headIndices )","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (headSources == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x559
                        ,ASSERT_TYPE_ASSERT,"( headSources )","%s");
@@ -2755,18 +2776,18 @@ void __cdecl SV_StreamSync_AddHeadModelLoad(uint *param_1,uint *param_2,uint par
                        ,ASSERT_TYPE_ASSERT,"( maxModelCount ) <= ( s_streamSyncListEntryCount )",
                        "maxModelCount not in [0, s_streamSyncListEntryCount]\n\t%u not in [0, %u]");
   }
-  if (uVar2 < param_3) {
+  if (uVar2 < headCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x55f
                        ,ASSERT_TYPE_ASSERT,"( headCount ) <= ( maxModelCount )",
                        "headCount not in [0, maxModelCount]\n\t%u not in [0, %u]");
   }
   iVar3 = BG_Customization_IsEnabled();
-  if ((iVar3 != 0) && (param_3 != 0)) {
+  if ((iVar3 != 0) && (headCount != 0)) {
     pCVar6 = local_b88;
-    puVar7 = param_2;
+    puVar7 = headSources;
     do {
-      uVar2 = *(uint *)(((longlong)param_1 - (longlong)param_2) + (longlong)puVar7);
+      uVar2 = *(uint *)(((longlong)headIndices - (longlong)headSources) + (longlong)puVar7);
       if (0xffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2831,9 +2852,9 @@ void __cdecl SV_StreamSync_AddHeadModelLoad(uint *param_1,uint *param_2,uint par
       puVar7 = puVar7 + 1;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
-    if (param_3 != 0) {
-      SV_StreamSync_DataList_UpdateServerList(STREAM_SYNC_WORLD_TYPE_HEAD,local_b88,param_2,param_3)
-      ;
+    if (headCount != 0) {
+      SV_StreamSync_DataList_UpdateServerList
+                (STREAM_SYNC_WORLD_TYPE_HEAD,local_b88,headSources,headCount);
     }
   }
   return;
@@ -2848,32 +2869,33 @@ void __cdecl SV_StreamSync_AddHeadModelLoad(uint *param_1,uint *param_2,uint par
 
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-int __cdecl SV_StreamSync_ClientHasHeadModelLoaded(uint param_1,ComStreamSyncEntry *param_2)
+int __cdecl
+SV_StreamSync_ClientHasHeadModelLoaded(uint clientNum,ComStreamSyncEntry *streamSyncEntry)
 
 {
   int iVar1;
   
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x577
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if (s_clientSyncData[param_1].active != 0) {
-    iVar1 = SV_ClientMP_IsTestClient(param_1);
+  if (s_clientSyncData[clientNum].active != 0) {
+    iVar1 = SV_ClientMP_IsTestClient(clientNum);
     if (iVar1 == 0) {
-      iVar1 = SV_BotIsBot(param_1);
+      iVar1 = SV_BotIsBot(clientNum);
       if (iVar1 == 0) {
         iVar1 = SV_StreamSync_DataList_HasLoadedModelStreamData
-                          (param_1,STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL,param_2);
+                          (clientNum,STREAM_SYNC_CLIENT_TYPE_FIRST_WORLD_MODEL,streamSyncEntry);
         return iVar1;
       }
     }
@@ -2910,7 +2932,8 @@ int __cdecl SV_StreamSync_ClientHasHeadModelLoaded(uint param_1,ComStreamSyncEnt
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
 void __cdecl
-SV_StreamSync_ClientAddViewWeaponLoad(uint param_1,Weapon *param_2,uint *param_3,uint param_4)
+SV_StreamSync_ClientAddViewWeaponLoad
+          (uint clientNum,Weapon *weapons,uint *weaponSources,uint weaponCount)
 
 {
   undefined8 *puVar1;
@@ -2921,27 +2944,27 @@ SV_StreamSync_ClientAddViewWeaponLoad(uint param_1,Weapon *param_2,uint *param_3
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
+  uint localClientCount;
   uint uVar9;
-  uint uVar10;
-  ComStreamSyncEntryType CVar11;
+  ComStreamSyncEntryType CVar10;
   SvClientMP *this;
-  ComStreamSyncEntry *pCVar12;
-  ulonglong uVar13;
-  longlong lVar14;
+  ComStreamSyncEntry *pCVar11;
+  ulonglong uVar12;
+  longlong lVar13;
   undefined1 auStackY_628 [32];
   ComStreamSyncEntry local_5e8 [24];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_628;
-  uVar13 = (ulonglong)param_4;
-  if (SvClient::ms_clientCount <= param_1) {
+  uVar12 = (ulonglong)weaponCount;
+  if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x58f
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  if (param_2 == (Weapon *)0x0) {
+  if (weapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x590
                        ,ASSERT_TYPE_ASSERT,"( weapons )","%s");
@@ -2951,70 +2974,72 @@ SV_StreamSync_ClientAddViewWeaponLoad(uint param_1,Weapon *param_2,uint *param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  uVar10 = SvClient::ms_clientCount;
+  this = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+  uVar9 = SvClient::ms_clientCount;
   if (this == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x594
                        ,ASSERT_TYPE_ASSERT,"( cl )","%s");
   }
-  uVar9 = SvClientMP::GetLocalClientCount(this);
-  uVar10 = Com_StreamSync_GetMaxEntryCount(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,uVar10,uVar9);
-  if (0x18 < uVar10) {
+  localClientCount = SvClientMP::GetLocalClientCount(this);
+  uVar9 = Com_StreamSync_GetMaxEntryCount
+                    (STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,uVar9,localClientCount);
+  if (0x18 < uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x599
                        ,ASSERT_TYPE_ASSERT,"( maxEntryListCount ) <= ( (24) )",
                        "maxEntryListCount not in [0, MAX_VIEW_WEAPONS_STREAMED]\n\t%u not in [0, %u]"
                       );
   }
-  if (uVar10 < param_4) {
+  if (uVar9 < weaponCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x59a
                        ,ASSERT_TYPE_ASSERT,"( weaponCount ) <= ( maxEntryListCount )",
                        "weaponCount not in [0, maxEntryListCount]\n\t%u not in [0, %u]");
   }
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if ((s_clientSyncData[param_1].active != 0) && (param_4 != 0)) {
-    lVar14 = (longlong)param_2 - (longlong)local_5e8;
-    pCVar12 = local_5e8;
+  if ((s_clientSyncData[clientNum].active != 0) && (weaponCount != 0)) {
+    lVar13 = (longlong)weapons - (longlong)local_5e8;
+    pCVar11 = local_5e8;
     do {
-      CVar11 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL);
-      if (CVar11 != WEAPON) {
+      CVar10 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL);
+      if (CVar10 != WEAPON) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h",0x82
                            ,ASSERT_TYPE_ASSERT,
                            "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::WEAPON)"
                            ,"%s");
       }
-      puVar1 = (undefined8 *)(lVar14 + (longlong)pCVar12);
+      puVar1 = (undefined8 *)(lVar13 + (longlong)pCVar11);
       uVar3 = puVar1[1];
       uVar7 = puVar1[2];
       uVar8 = puVar1[3];
-      puVar2 = (undefined8 *)(lVar14 + 0x20 + (longlong)pCVar12);
+      puVar2 = (undefined8 *)(lVar13 + 0x20 + (longlong)pCVar11);
       uVar5 = *puVar2;
       uVar6 = puVar2[1];
-      uVar4 = *(undefined4 *)(lVar14 + 0x38 + (longlong)pCVar12);
-      *(undefined8 *)pCVar12 = *puVar1;
-      *(undefined8 *)((longlong)pCVar12 + 8) = uVar3;
-      *(undefined8 *)((longlong)pCVar12 + 0x10) = uVar7;
-      *(undefined8 *)((longlong)pCVar12 + 0x18) = uVar8;
-      uVar3 = *(undefined8 *)(lVar14 + 0x30 + (longlong)pCVar12);
-      *(undefined8 *)((longlong)pCVar12 + 0x20) = uVar5;
-      *(undefined8 *)((longlong)pCVar12 + 0x28) = uVar6;
-      *(undefined8 *)((longlong)pCVar12 + 0x30) = uVar3;
-      *(undefined4 *)((longlong)pCVar12 + 0x38) = uVar4;
-      pCVar12 = pCVar12 + 1;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
-    if (param_4 != 0) {
+      uVar4 = *(undefined4 *)(lVar13 + 0x38 + (longlong)pCVar11);
+      *(undefined8 *)pCVar11 = *puVar1;
+      *(undefined8 *)((longlong)pCVar11 + 8) = uVar3;
+      *(undefined8 *)((longlong)pCVar11 + 0x10) = uVar7;
+      *(undefined8 *)((longlong)pCVar11 + 0x18) = uVar8;
+      uVar3 = *(undefined8 *)(lVar13 + 0x30 + (longlong)pCVar11);
+      *(undefined8 *)((longlong)pCVar11 + 0x20) = uVar5;
+      *(undefined8 *)((longlong)pCVar11 + 0x28) = uVar6;
+      *(undefined8 *)((longlong)pCVar11 + 0x30) = uVar3;
+      *(undefined4 *)((longlong)pCVar11 + 0x38) = uVar4;
+      pCVar11 = pCVar11 + 1;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
+    if (weaponCount != 0) {
       SV_StreamSync_DataList_UpdateClientList
-                (STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,param_1,local_5e8,param_3,param_4);
+                (STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,clientNum,local_5e8,weaponSources,
+                 weaponCount);
     }
   }
   return;
@@ -3031,7 +3056,8 @@ SV_StreamSync_ClientAddViewWeaponLoad(uint param_1,Weapon *param_2,uint *param_3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-int __cdecl SV_StreamSync_ClientHasViewWeaponsLoaded(uint param_1,Weapon *param_2,uint param_3)
+int __cdecl
+SV_StreamSync_ClientHasViewWeaponsLoaded(uint clientNum,Weapon *weapons,uint weaponCount)
 
 {
   int iVar1;
@@ -3042,28 +3068,28 @@ int __cdecl SV_StreamSync_ClientHasViewWeaponsLoaded(uint param_1,Weapon *param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (SvClient::ms_clientCount <= param_1) {
+  if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x5b4
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientNum ) < (unsigned)( SvClient::GetClientCount() )",
                        "clientNum doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)");
   }
-  if (param_2 == (Weapon *)0x0) {
+  if (weapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x5b5
                        ,ASSERT_TYPE_ASSERT,"( weapons )","%s");
   }
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if ((((s_clientSyncData[param_1].active != 0) &&
-       (iVar1 = SV_ClientMP_IsTestClient(param_1), iVar1 == 0)) &&
-      (iVar1 = SV_BotIsBot(param_1), iVar1 == 0)) && (uVar3 = 0, param_3 != 0)) {
+  if ((((s_clientSyncData[clientNum].active != 0) &&
+       (iVar1 = SV_ClientMP_IsTestClient(clientNum), iVar1 == 0)) &&
+      (iVar1 = SV_BotIsBot(clientNum), iVar1 == 0)) && (uVar3 = 0, weaponCount != 0)) {
     do {
       CVar2 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL);
       if (CVar2 != WEAPON) {
@@ -3073,28 +3099,28 @@ int __cdecl SV_StreamSync_ClientHasViewWeaponsLoaded(uint param_1,Weapon *param_
                            "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::WEAPON)"
                            ,"%s");
       }
-      local_68._0_2_ = param_2->weaponIdx;
-      local_68._2_2_ = param_2->stickerIndices[0];
-      local_68._4_2_ = param_2->stickerIndices[1];
-      local_68._6_2_ = param_2->stickerIndices[2];
-      local_68._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-      local_68._16_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-      local_68._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-      local_68._32_8_ = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-      local_68._40_8_ = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-      local_68._56_1_ = param_2->weaponCamo;
-      local_68._57_1_ = param_2->weaponLootId;
-      local_68._58_1_ = param_2->scopeVariation;
-      local_68._59_1_ = param_2->visualAttachmentHighAddr;
-      local_68._48_8_ = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
+      local_68._0_2_ = weapons->weaponIdx;
+      local_68._2_2_ = weapons->stickerIndices[0];
+      local_68._4_2_ = weapons->stickerIndices[1];
+      local_68._6_2_ = weapons->stickerIndices[2];
+      local_68._8_8_ = *(undefined8 *)(weapons->stickerIndices + 3);
+      local_68._16_8_ = *(undefined8 *)(weapons->weaponAttachments + 2);
+      local_68._24_8_ = *(undefined8 *)(weapons->weaponAttachments + 10);
+      local_68._32_8_ = *(undefined8 *)(weapons->attachmentVariationIndices + 5);
+      local_68._40_8_ = *(undefined8 *)(weapons->attachmentVariationIndices + 0xd);
+      local_68._56_1_ = weapons->weaponCamo;
+      local_68._57_1_ = weapons->weaponLootId;
+      local_68._58_1_ = weapons->scopeVariation;
+      local_68._59_1_ = weapons->visualAttachmentHighAddr;
+      local_68._48_8_ = *(undefined8 *)(weapons->attachmentVariationIndices + 0x15);
       iVar1 = SV_StreamSync_DataList_HasLoadedModelStreamData
-                        (param_1,STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,&local_68);
+                        (clientNum,STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL,&local_68);
       if (iVar1 == 0) {
         return 0;
       }
       uVar3 = uVar3 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar3 < param_3);
+      weapons = weapons + 1;
+    } while (uVar3 < weaponCount);
   }
   return 1;
 }
@@ -3109,7 +3135,8 @@ int __cdecl SV_StreamSync_ClientHasViewWeaponsLoaded(uint param_1,Weapon *param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-int __cdecl SV_StreamSync_ClientHasWorldWeaponsLoaded(uint param_1,Weapon *param_2,uint param_3)
+int __cdecl
+SV_StreamSync_ClientHasWorldWeaponsLoaded(uint clientNum,Weapon *weapons,uint weaponCount)
 
 {
   int iVar1;
@@ -3120,21 +3147,21 @@ int __cdecl SV_StreamSync_ClientHasWorldWeaponsLoaded(uint param_1,Weapon *param
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == (Weapon *)0x0) {
+  if (weapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x5d7
                        ,ASSERT_TYPE_ASSERT,"( weapons )","%s");
   }
-  if (s_clientSyncDataCount <= param_1) {
+  if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x88,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                        "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
   }
-  if ((((s_clientSyncData[param_1].active != 0) &&
-       (iVar1 = SV_ClientMP_IsTestClient(param_1), iVar1 == 0)) &&
-      (iVar1 = SV_BotIsBot(param_1), iVar1 == 0)) && (uVar3 = 0, param_3 != 0)) {
+  if ((((s_clientSyncData[clientNum].active != 0) &&
+       (iVar1 = SV_ClientMP_IsTestClient(clientNum), iVar1 == 0)) &&
+      (iVar1 = SV_BotIsBot(clientNum), iVar1 == 0)) && (uVar3 = 0, weaponCount != 0)) {
     do {
       CVar2 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL);
       if (CVar2 != WEAPON) {
@@ -3144,28 +3171,28 @@ int __cdecl SV_StreamSync_ClientHasWorldWeaponsLoaded(uint param_1,Weapon *param
                            "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::WEAPON)"
                            ,"%s");
       }
-      local_68._0_2_ = param_2->weaponIdx;
-      local_68._2_2_ = param_2->stickerIndices[0];
-      local_68._4_2_ = param_2->stickerIndices[1];
-      local_68._6_2_ = param_2->stickerIndices[2];
-      local_68._8_8_ = *(undefined8 *)(param_2->stickerIndices + 3);
-      local_68._16_8_ = *(undefined8 *)(param_2->weaponAttachments + 2);
-      local_68._24_8_ = *(undefined8 *)(param_2->weaponAttachments + 10);
-      local_68._32_8_ = *(undefined8 *)(param_2->attachmentVariationIndices + 5);
-      local_68._40_8_ = *(undefined8 *)(param_2->attachmentVariationIndices + 0xd);
-      local_68._56_1_ = param_2->weaponCamo;
-      local_68._57_1_ = param_2->weaponLootId;
-      local_68._58_1_ = param_2->scopeVariation;
-      local_68._59_1_ = param_2->visualAttachmentHighAddr;
-      local_68._48_8_ = *(undefined8 *)(param_2->attachmentVariationIndices + 0x15);
+      local_68._0_2_ = weapons->weaponIdx;
+      local_68._2_2_ = weapons->stickerIndices[0];
+      local_68._4_2_ = weapons->stickerIndices[1];
+      local_68._6_2_ = weapons->stickerIndices[2];
+      local_68._8_8_ = *(undefined8 *)(weapons->stickerIndices + 3);
+      local_68._16_8_ = *(undefined8 *)(weapons->weaponAttachments + 2);
+      local_68._24_8_ = *(undefined8 *)(weapons->weaponAttachments + 10);
+      local_68._32_8_ = *(undefined8 *)(weapons->attachmentVariationIndices + 5);
+      local_68._40_8_ = *(undefined8 *)(weapons->attachmentVariationIndices + 0xd);
+      local_68._56_1_ = weapons->weaponCamo;
+      local_68._57_1_ = weapons->weaponLootId;
+      local_68._58_1_ = weapons->scopeVariation;
+      local_68._59_1_ = weapons->visualAttachmentHighAddr;
+      local_68._48_8_ = *(undefined8 *)(weapons->attachmentVariationIndices + 0x15);
       iVar1 = SV_StreamSync_DataList_HasLoadedModelStreamData
-                        (param_1,STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL,&local_68);
+                        (clientNum,STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL,&local_68);
       if (iVar1 == 0) {
         return 0;
       }
       uVar3 = uVar3 + 1;
-      param_2 = param_2 + 1;
-    } while (uVar3 < param_3);
+      weapons = weapons + 1;
+    } while (uVar3 < weaponCount);
   }
   return 1;
 }
@@ -3183,77 +3210,77 @@ int __cdecl SV_StreamSync_ClientHasWorldWeaponsLoaded(uint param_1,Weapon *param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-int __cdecl SV_StreamSync_HasWorldWeaponsLoaded(Weapon *param_1,uint param_2)
+int __cdecl SV_StreamSync_HasWorldWeaponsLoaded(Weapon *weapons,uint weaponCount)
 
 {
-  ComStreamSyncEntry *pCVar1;
-  uint uVar2;
-  SvStreamSyncClientData *pSVar3;
-  bool bVar4;
-  int iVar5;
-  ComStreamSyncEntryType CVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  Weapon *pWVar9;
-  longlong lVar10;
-  uint uVar11;
-  uint uVar12;
+  ComStreamSyncEntry *syncEntry1;
+  uint uVar1;
+  SvStreamSyncClientData *pSVar2;
+  bool bVar3;
+  int iVar4;
+  ComStreamSyncEntryType CVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  Weapon *pWVar8;
+  longlong lVar9;
+  uint uVar10;
+  uint clientNum;
   undefined1 auStackY_c8 [32];
   ComStreamSyncEntry local_78;
   ulonglong local_38;
   
-  uVar2 = SvClient::ms_clientCount;
+  uVar1 = SvClient::ms_clientCount;
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (Weapon *)0x0) {
+  if (weapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x5f9
                        ,ASSERT_TYPE_ASSERT,"( weapons )","%s");
   }
-  uVar12 = 0;
+  clientNum = 0;
   if (SvClient::ms_clientCount != 0) {
-    lVar10 = 0x20;
+    lVar9 = 0x20;
     do {
-      if (param_1 == (Weapon *)0x0) {
+      if (weapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x5d7,ASSERT_TYPE_ASSERT,"( weapons )","%s");
       }
-      if (s_clientSyncDataCount <= uVar12) {
+      if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",
                            0x88,ASSERT_TYPE_ASSERT,
                            "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                            "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
       }
-      if ((((*(int *)((longlong)&s_clientSyncData->itemLists[4].itemCount + lVar10) != 0) &&
-           (iVar5 = SV_ClientMP_IsTestClient(uVar12), iVar5 == 0)) &&
-          (iVar5 = SV_BotIsBot(uVar12), iVar5 == 0)) && (uVar11 = 0, pWVar9 = param_1, param_2 != 0)
-         ) {
+      if ((((*(int *)((longlong)&s_clientSyncData->itemLists[4].itemCount + lVar9) != 0) &&
+           (iVar4 = SV_ClientMP_IsTestClient(clientNum), iVar4 == 0)) &&
+          (iVar4 = SV_BotIsBot(clientNum), iVar4 == 0)) &&
+         (uVar10 = 0, pWVar8 = weapons, weaponCount != 0)) {
         do {
-          CVar6 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL);
-          pSVar3 = s_clientSyncData;
-          if (CVar6 != WEAPON) {
+          CVar5 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_VIEW_MODEL);
+          pSVar2 = s_clientSyncData;
+          if (CVar5 != WEAPON) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_streamsync_mp.h",
                                0x82,ASSERT_TYPE_ASSERT,
                                "(Com_StreamSyncEntry_GetType( type ) == ComStreamSyncEntryType::WEAPON)"
                                ,"%s");
           }
-          local_78._0_2_ = pWVar9->weaponIdx;
-          local_78._2_2_ = pWVar9->stickerIndices[0];
-          local_78._4_2_ = pWVar9->stickerIndices[1];
-          local_78._6_2_ = pWVar9->stickerIndices[2];
-          local_78._8_8_ = *(undefined8 *)(pWVar9->stickerIndices + 3);
-          local_78._16_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 2);
-          local_78._24_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 10);
-          local_78._56_1_ = pWVar9->weaponCamo;
-          local_78._57_1_ = pWVar9->weaponLootId;
-          local_78._58_1_ = pWVar9->scopeVariation;
-          local_78._59_1_ = pWVar9->visualAttachmentHighAddr;
-          local_78._32_8_ = *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
-          local_78._40_8_ = *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
-          local_78._48_8_ = *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
-          if (s_clientSyncDataCount <= uVar12) {
+          local_78._0_2_ = pWVar8->weaponIdx;
+          local_78._2_2_ = pWVar8->stickerIndices[0];
+          local_78._4_2_ = pWVar8->stickerIndices[1];
+          local_78._6_2_ = pWVar8->stickerIndices[2];
+          local_78._8_8_ = *(undefined8 *)(pWVar8->stickerIndices + 3);
+          local_78._16_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 2);
+          local_78._24_8_ = *(undefined8 *)(pWVar8->weaponAttachments + 10);
+          local_78._56_1_ = pWVar8->weaponCamo;
+          local_78._57_1_ = pWVar8->weaponLootId;
+          local_78._58_1_ = pWVar8->scopeVariation;
+          local_78._59_1_ = pWVar8->visualAttachmentHighAddr;
+          local_78._32_8_ = *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
+          local_78._40_8_ = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
+          local_78._48_8_ = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
+          if (s_clientSyncDataCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                                ,0xb7,ASSERT_TYPE_ASSERT,
@@ -3261,45 +3288,46 @@ int __cdecl SV_StreamSync_HasWorldWeaponsLoaded(Weapon *param_1,uint param_2)
                                "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)"
                               );
           }
-          if (*(int *)((longlong)&s_clientSyncData->itemLists[4].itemCount + lVar10) == 0) {
+          if (*(int *)((longlong)&s_clientSyncData->itemLists[4].itemCount + lVar9) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                                ,0xb9,ASSERT_TYPE_ASSERT,"(s_clientSyncData[clientIndex].active)",
                                "%s\n\tAttempting to access the data of an inactive client");
           }
-          uVar8 = 0;
-          if (*(int *)((longlong)&s_clientSyncData->itemLists[0].itemCount + lVar10) == 0) {
+          uVar7 = 0;
+          if (*(int *)((longlong)&s_clientSyncData->itemLists[0].itemCount + lVar9) == 0) {
             return 0;
           }
           while( true ) {
-            pCVar1 = (ComStreamSyncEntry *)
-                     (*(longlong *)((longlong)&pSVar3->itemLists[0].items + lVar10) + uVar8 * 0x48);
-            bVar4 = Com_StreamSyncEntry_AreEqual
-                              (pCVar1,&local_78,STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL);
-            if (bVar4) break;
-            uVar7 = (int)uVar8 + 1;
-            uVar8 = (ulonglong)uVar7;
-            if (*(uint *)((longlong)&pSVar3->itemLists[0].itemCount + lVar10) <= uVar7) {
+            syncEntry1 = (ComStreamSyncEntry *)
+                         (*(longlong *)((longlong)&pSVar2->itemLists[0].items + lVar9) +
+                         uVar7 * 0x48);
+            bVar3 = Com_StreamSyncEntry_AreEqual
+                              (syncEntry1,&local_78,STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL);
+            if (bVar3) break;
+            uVar6 = (int)uVar7 + 1;
+            uVar7 = (ulonglong)uVar6;
+            if (*(uint *)((longlong)&pSVar2->itemLists[0].itemCount + lVar9) <= uVar6) {
               return 0;
             }
           }
-          if (*(int *)((longlong)pCVar1 + 0x40) == 0) {
+          if (*(int *)((longlong)syncEntry1 + 0x40) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                                ,0x1d7,ASSERT_TYPE_ASSERT,
                                "(streamSyncPackage->loadedState != STREAM_SYNC_LOAD_STATE_UNLOADED)"
                                ,"%s\n\tClient list data should not be unloaded");
           }
-          if (*(int *)((longlong)pCVar1 + 0x40) != 2) {
+          if (*(int *)((longlong)syncEntry1 + 0x40) != 2) {
             return 0;
           }
-          uVar11 = uVar11 + 1;
-          pWVar9 = pWVar9 + 1;
-        } while (uVar11 < param_2);
+          uVar10 = uVar10 + 1;
+          pWVar8 = pWVar8 + 1;
+        } while (uVar10 < weaponCount);
       }
-      uVar12 = uVar12 + 1;
-      lVar10 = lVar10 + 0x68;
-    } while (uVar12 < uVar2);
+      clientNum = clientNum + 1;
+      lVar9 = lVar9 + 0x68;
+    } while (clientNum < uVar1);
   }
   return 1;
 }
@@ -3313,7 +3341,7 @@ int __cdecl SV_StreamSync_HasWorldWeaponsLoaded(Weapon *param_1,uint param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StreamSyncClientType": Some values do not have unique names */
 
-void __cdecl SV_StreamSync_AddWorldWeaponLoad(Weapon *param_1,uint *param_2,uint param_3)
+void __cdecl SV_StreamSync_AddWorldWeaponLoad(Weapon *weapons,uint *weaponSources,uint weaponCount)
 
 {
   undefined8 *puVar1;
@@ -3334,13 +3362,13 @@ void __cdecl SV_StreamSync_AddWorldWeaponLoad(Weapon *param_1,uint *param_2,uint
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_f78;
-  uVar13 = (ulonglong)param_3;
-  if (param_1 == (Weapon *)0x0) {
+  uVar13 = (ulonglong)weaponCount;
+  if (weapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x60e
                        ,ASSERT_TYPE_ASSERT,"( weapons )","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (weaponSources == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x60f
                        ,ASSERT_TYPE_ASSERT,"( weaponSources )","%s");
@@ -3364,15 +3392,15 @@ void __cdecl SV_StreamSync_AddWorldWeaponLoad(Weapon *param_1,uint *param_2,uint
                        "maxModelListCount not in [0, s_streamSyncListEntryCount]\n\t%u not in [0, %u]"
                       );
   }
-  if (uVar9 < param_3) {
+  if (uVar9 < weaponCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x615
                        ,ASSERT_TYPE_ASSERT,"( weaponCount ) <= ( maxModelListCount )",
                        "weaponCount not in [0, maxModelListCount]\n\t%u not in [0, %u]");
   }
-  if (param_3 != 0) {
+  if (weaponCount != 0) {
     pCVar11 = local_f38;
-    lVar12 = (longlong)param_1 - (longlong)local_f38;
+    lVar12 = (longlong)weapons - (longlong)local_f38;
     do {
       CVar10 = Com_StreamSyncEntry_GetType(STREAM_SYNC_CLIENT_TYPE_LAST_WORLD_MODEL);
       if (CVar10 != WEAPON) {
@@ -3402,9 +3430,9 @@ void __cdecl SV_StreamSync_AddWorldWeaponLoad(Weapon *param_1,uint *param_2,uint
       pCVar11 = pCVar11 + 1;
       uVar13 = uVar13 - 1;
     } while (uVar13 != 0);
-    if (param_3 != 0) {
+    if (weaponCount != 0) {
       SV_StreamSync_DataList_UpdateServerList
-                (STREAM_SYNC_WORLD_TYPE_WEAPON,local_f38,param_2,param_3);
+                (STREAM_SYNC_WORLD_TYPE_WEAPON,local_f38,weaponSources,weaponCount);
     }
   }
   return;
@@ -3415,26 +3443,26 @@ void __cdecl SV_StreamSync_AddWorldWeaponLoad(Weapon *param_1,uint *param_2,uint
 
 char * __cdecl
 SV_Streamsync_Customization_GetNonTransientModelName
-          (CustomizationModelType param_1,ClientCustomizationInfo *param_2)
+          (CustomizationModelType customizationType,ClientCustomizationInfo *customization)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *name;
   
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  if (customization == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x628
                        ,ASSERT_TYPE_ASSERT,"( customization )","%s");
   }
-  pcVar2 = BG_Customization_GetDefaultModelNameForCustomization(param_1,param_2);
+  name = BG_Customization_GetDefaultModelNameForCustomization(customizationType,customization);
   bVar1 = Com_GameMode_SupportsFeature(TRANSIENT_CUSTOMIZATION);
   if (bVar1) {
-    bVar1 = SV_TransientsMP_IsTransientModel(pcVar2);
+    bVar1 = SV_TransientsMP_IsTransientModel(name);
     if (bVar1) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14410a210);
     }
   }
-  return pcVar2;
+  return name;
 }
 
 
@@ -3450,16 +3478,16 @@ void __cdecl SV_StreamSync_RunFrame(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  uint uVar4;
+  uint clientIndex;
+  ulonglong uVar2;
+  uint uVar3;
   
   bVar1 = Com_StreamSync_IsEnabled();
   if (bVar1) {
-    uVar4 = 0;
+    uVar3 = 0;
     do {
-      if (s_serverSyncData.packagesChanged[(int)uVar4] != 0) {
-        if (2 < uVar4) {
+      if (s_serverSyncData.packagesChanged[(int)uVar3] != 0) {
+        if (2 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                              ,200,ASSERT_TYPE_ASSERT,
@@ -3468,12 +3496,12 @@ void __cdecl SV_StreamSync_RunFrame(void)
                              "worldStreamType doesn\'t index ARRAY_COUNT( s_serverSyncData.packagesChanged )\n\t%i not in [0, %i)"
                             );
         }
-        s_serverSyncData.packagesChanged[(int)uVar4] = 0;
-        uVar3 = 0;
+        s_serverSyncData.packagesChanged[(int)uVar3] = 0;
+        uVar2 = 0;
         if (SvClient::ms_clientCount != 0) {
           do {
-            uVar2 = (uint)uVar3;
-            if (s_clientSyncDataCount <= uVar2) {
+            clientIndex = (uint)uVar2;
+            if (s_clientSyncDataCount <= clientIndex) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp"
                                  ,0x88,ASSERT_TYPE_ASSERT,
@@ -3481,16 +3509,16 @@ void __cdecl SV_StreamSync_RunFrame(void)
                                  "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)"
                                 );
             }
-            if (s_clientSyncData[uVar3].active != 0) {
+            if (s_clientSyncData[uVar2].active != 0) {
               SV_StreamSync_DataList_UpdateClientStreamDataForSyncType
-                        (uVar2,(StreamSyncWorldType)uVar4);
+                        (clientIndex,(StreamSyncWorldType)uVar3);
             }
-            uVar3 = (ulonglong)(uVar2 + 1);
-          } while (uVar2 + 1 < SvClient::ms_clientCount);
+            uVar2 = (ulonglong)(clientIndex + 1);
+          } while (clientIndex + 1 < SvClient::ms_clientCount);
         }
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 3);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 3);
   }
   return;
 }
@@ -3511,20 +3539,20 @@ void __cdecl SV_StreamSync_DebugDumpLists(void)
 {
   uint uVar1;
   uint uVar2;
-  SvStreamSyncGlobalData *pSVar3;
-  longlong lVar4;
-  StreamSyncClientType *pSVar5;
+  SvStreamSyncGlobalData *streamSyncList;
+  longlong lVar3;
+  StreamSyncClientType *pSVar4;
   
   Com_Printf(0xf,"SV_StreamSync: Dumping all active lists ---------------- \n");
   uVar1 = 0;
-  pSVar5 = WORLDTYPETOCLIENTENUM;
-  pSVar3 = &s_serverSyncData;
+  pSVar4 = WORLDTYPETOCLIENTENUM;
+  streamSyncList = &s_serverSyncData;
   do {
     SV_StreamSync_DumpServerStreamSyncList
-              ((StreamSyncClientType)*(undefined4 *)pSVar5,pSVar3->itemLists);
+              ((StreamSyncClientType)*(undefined4 *)pSVar4,streamSyncList->itemLists);
     uVar1 = uVar1 + 1;
-    pSVar3 = (SvStreamSyncGlobalData *)(pSVar3->itemLists + 1);
-    pSVar5 = pSVar5 + 4;
+    streamSyncList = (SvStreamSyncGlobalData *)(streamSyncList->itemLists + 1);
+    pSVar4 = pSVar4 + 4;
   } while (uVar1 < 3);
   uVar1 = 0;
   if (SvClient::ms_clientCount != 0) {
@@ -3536,7 +3564,7 @@ void __cdecl SV_StreamSync_DebugDumpLists(void)
                            "(unsigned)( clientIndex ) < (unsigned)( s_clientSyncDataCount )",
                            "clientIndex doesn\'t index s_clientSyncDataCount\n\t%i not in [0, %i)");
       }
-      lVar4 = (ulonglong)uVar1 * 0x68;
+      lVar3 = (ulonglong)uVar1 * 0x68;
       if (s_clientSyncData[uVar1].active == 0) {
         Com_Printf(0xf,"-- CL %d: Inactive\n");
       }
@@ -3546,9 +3574,9 @@ void __cdecl SV_StreamSync_DebugDumpLists(void)
           SV_StreamSync_DumpClientStreamSyncList
                     (uVar1,(StreamSyncClientType)uVar2,
                      (SvStreamSyncList *)
-                     ((longlong)&s_clientSyncData->itemLists[0].itemCount + lVar4));
+                     ((longlong)&s_clientSyncData->itemLists[0].itemCount + lVar3));
           uVar2 = uVar2 + 1;
-          lVar4 = lVar4 + 0x10;
+          lVar3 = lVar3 + 0x10;
         } while (uVar2 < 6);
       }
       uVar1 = uVar1 + 1;
@@ -3567,7 +3595,7 @@ void __cdecl SV_StreamSync_DebugDumpLists(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_StreamSync_ArchiveClientsState(MemoryFile *param_1)
+void __cdecl SV_StreamSync_ArchiveClientsState(MemoryFile *memFile)
 
 {
   uint uVar1;
@@ -3629,28 +3657,28 @@ void __cdecl SV_StreamSync_ArchiveClientsState(MemoryFile *param_1)
         plVar2 = plVar2 + 2;
         plVar3 = plVar3 + 1;
       } while (uVar4 < 6);
-      if (param_1 == (MemoryFile *)0x0) {
+      if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                            ASSERT_TYPE_ASSERT,"(memFile)","%s");
       }
-      if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+      if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                            ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
       }
-      (*param_1->archiveProc)(param_1,0x68,pvVar6);
+      (*memFile->archiveProc)(memFile,0x68,pvVar6);
       plVar3 = local_60;
       uVar4 = 0;
       do {
         pvVar6 = (void *)*plVar3;
         *plVar5 = (longlong)pvVar6;
-        if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
+        if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18e,
                              ASSERT_TYPE_ASSERT,"(memFile->archiveProc)","%s");
         }
-        (*param_1->archiveProc)(param_1,(longlong)(int)(uVar1 * 0x48),pvVar6);
+        (*memFile->archiveProc)(memFile,(longlong)(int)(uVar1 * 0x48),pvVar6);
         uVar4 = uVar4 + 1;
         plVar3 = plVar3 + 1;
         plVar5 = plVar5 + 2;
@@ -3670,7 +3698,7 @@ void __cdecl SV_StreamSync_ArchiveClientsState(MemoryFile *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_StreamSync_ArchiveWorldState(MemoryFile *param_1)
+void __cdecl SV_StreamSync_ArchiveWorldState(MemoryFile *memFile)
 
 {
   SvStreamSyncItem *pSVar1;
@@ -3730,18 +3758,18 @@ void __cdecl SV_StreamSync_ArchiveWorldState(MemoryFile *param_1)
     ppSVar3 = ppSVar3 + 2;
     plVar4 = plVar4 + 1;
   } while (uVar5 < 3);
-  MemFile_ArchiveData(param_1,0x1308,&s_serverSyncData);
+  MemFile_ArchiveData(memFile,0x1308,&s_serverSyncData);
   plVar4 = local_50;
   while( true ) {
     pSVar1 = (SvStreamSyncItem *)*plVar4;
     *ppSVar6 = pSVar1;
-    if (param_1 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\memfile.h",0x18d,
                          ASSERT_TYPE_ASSERT,"(memFile)","%s");
     }
-    if (param_1->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) break;
-    (*param_1->archiveProc)(param_1,(longlong)(int)(uVar2 * 0x48),pSVar1);
+    if (memFile->archiveProc == (_func___cdecl_void_MemoryFile_ptr_ulong64_void_ptr *)0x0) break;
+    (*memFile->archiveProc)(memFile,(longlong)(int)(uVar2 * 0x48),pSVar1);
     local_58 = local_58 + 1;
     plVar4 = plVar4 + 1;
     ppSVar6 = ppSVar6 + 2;
@@ -3757,17 +3785,17 @@ void __cdecl SV_StreamSync_ArchiveWorldState(MemoryFile *param_1)
 
 // 1416E5270  SV_StreamSync_WriteState  (server_mp/sv_streamsync_mp.cpp:1718)
 
-void __cdecl SV_StreamSync_WriteState(MemoryFile *param_1)
+void __cdecl SV_StreamSync_WriteState(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x6b7
                        ,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   Com_Printf(0xf,"SV_StreamSync: State save.\n");
-  SV_StreamSync_ArchiveClientsState(param_1);
-  SV_StreamSync_ArchiveWorldState(param_1);
+  SV_StreamSync_ArchiveClientsState(memFile);
+  SV_StreamSync_ArchiveWorldState(memFile);
   SV_StreamSync_DebugDumpLists();
   return;
 }
@@ -3775,17 +3803,17 @@ void __cdecl SV_StreamSync_WriteState(MemoryFile *param_1)
 
 // 1416E44F0  SV_StreamSync_ReadState  (server_mp/sv_streamsync_mp.cpp:1731)
 
-void __cdecl SV_StreamSync_ReadState(MemoryFile *param_1)
+void __cdecl SV_StreamSync_ReadState(MemoryFile *memFile)
 
 {
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_streamsync_mp.cpp",0x6c4
                        ,ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
   Com_Printf(0xf,"SV_StreamSync: State load.\n");
-  SV_StreamSync_ArchiveClientsState(param_1);
-  SV_StreamSync_ArchiveWorldState(param_1);
+  SV_StreamSync_ArchiveClientsState(memFile);
+  SV_StreamSync_ArchiveWorldState(memFile);
   SV_StreamSync_DebugDumpLists();
   return;
 }

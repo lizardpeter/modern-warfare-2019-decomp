@@ -7,7 +7,7 @@ bdCypher3Des * __thiscall bdCypher3Des::bdCypher3Des(bdCypher3Des *this)
 
 {
   long lVar1;
-  uint uVar2;
+  uint result;
   
   bdCypher::bdCypher((bdCypher *)this,8,BD_CYPHER_MODE_CBC);
   this->_padding_ = (longlong)&_vftable_;
@@ -15,9 +15,9 @@ bdCypher3Des * __thiscall bdCypher3Des::bdCypher3Des(bdCypher3Des *this)
   if (s_provider == (void *)0x0) {
     lVar1 = getBCryptProvider(&s_provider,L"3DES",0);
     if (-1 < lVar1) {
-      uVar2 = BCryptSetProperty(s_provider,L"ChainingMode",(PUCHAR)L"ChainingModeCBC",0x20,0);
-      if ((int)uVar2 < 0) {
-        logBCryptResult("bdCypher3DES","BCryptSetProperty",uVar2);
+      result = BCryptSetProperty(s_provider,L"ChainingMode",(PUCHAR)L"ChainingModeCBC",0x20,0);
+      if ((int)result < 0) {
+        logBCryptResult("bdCypher3DES","BCryptSetProperty",result);
       }
     }
   }
@@ -30,13 +30,13 @@ bdCypher3Des * __thiscall bdCypher3Des::bdCypher3Des(bdCypher3Des *this)
 void __thiscall bdCypher3Des::~bdCypher3Des(bdCypher3Des *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_cypherKey != (BCRYPT_KEY_HANDLE)0x0) {
-    uVar1 = BCryptDestroyKey(this->m_cypherKey);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypher3DES","BCryptDestroyKey",uVar1);
+    result = BCryptDestroyKey(this->m_cypherKey);
+    if ((int)result < 0) {
+      logBCryptResult("bdCypher3DES","BCryptDestroyKey",result);
     }
     this->m_cypherKey = (void *)0x0;
   }
@@ -48,23 +48,23 @@ void __thiscall bdCypher3Des::~bdCypher3Des(bdCypher3Des *this)
 // 14359A490  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypher3des.cpp:173)
 // global s_provider 1564c4eb8 HighGlobal void * (8)
 
-bool __thiscall bdCypher3Des::init(bdCypher3Des *this,uchar *param_1,uint param_2)
+bool __thiscall bdCypher3Des::init(bdCypher3Des *this,uchar *key,uint keySize)
 
 {
   void **phKey;
-  uint uVar1;
+  uint result;
   
   phKey = &this->m_cypherKey;
   if (*phKey != (BCRYPT_KEY_HANDLE)0x0) {
     BCryptDestroyKey(*phKey);
   }
   *phKey = (void *)0x0;
-  if (param_2 == 0x18) {
-    uVar1 = BCryptGenerateSymmetricKey(s_provider,phKey,(PUCHAR)0x0,0,param_1,0x18,0);
-    if (-1 < (int)uVar1) {
+  if (keySize == 0x18) {
+    result = BCryptGenerateSymmetricKey(s_provider,phKey,(PUCHAR)0x0,0,key,0x18,0);
+    if (-1 < (int)result) {
       return true;
     }
-    logBCryptResult("bdCypher3DES","BCryptGenerateSymmetricKey",uVar1);
+    logBCryptResult("bdCypher3DES","BCryptGenerateSymmetricKey",result);
     return false;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdCypher3DES",
@@ -81,24 +81,24 @@ bool __thiscall bdCypher3Des::init(bdCypher3Des *this,uchar *param_1,uint param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCypher3Des::encrypt(bdCypher3Des *this,uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+bdCypher3Des::encrypt(bdCypher3Des *this,uchar *iv,uchar *plainText,uchar *cypherText,uint size)
 
 {
-  uint uVar1;
+  uint result;
   undefined1 auStackY_78 [32];
   ULONG local_28 [2];
   undefined8 local_20;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_20 = *(undefined8 *)param_1;
+  local_20 = *(undefined8 *)iv;
   local_28[0] = 0;
-  uVar1 = BCryptEncrypt(this->m_cypherKey,param_2,param_4,(void *)0x0,(PUCHAR)&local_20,8,param_3,
-                        param_4,local_28,0);
-  if (-1 < (int)uVar1) {
+  result = BCryptEncrypt(this->m_cypherKey,plainText,size,(void *)0x0,(PUCHAR)&local_20,8,cypherText
+                         ,size,local_28,0);
+  if (-1 < (int)result) {
     return true;
   }
-  logBCryptResult("bdCypher3DES","BCryptEncrypt",uVar1);
+  logBCryptResult("bdCypher3DES","BCryptEncrypt",result);
   return false;
 }
 
@@ -109,24 +109,24 @@ bdCypher3Des::encrypt(bdCypher3Des *this,uchar *param_1,uchar *param_2,uchar *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdCypher3Des::decrypt(bdCypher3Des *this,uchar *param_1,uchar *param_2,uchar *param_3,uint param_4)
+bdCypher3Des::decrypt(bdCypher3Des *this,uchar *iv,uchar *cypherText,uchar *plainText,uint size)
 
 {
-  uint uVar1;
+  uint result;
   undefined1 auStackY_78 [32];
   ULONG local_28 [2];
   undefined8 local_20;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_20 = *(undefined8 *)param_1;
+  local_20 = *(undefined8 *)iv;
   local_28[0] = 0;
-  uVar1 = BCryptDecrypt(this->m_cypherKey,param_2,param_4,(void *)0x0,(PUCHAR)&local_20,8,param_3,
-                        param_4,local_28,0);
-  if (-1 < (int)uVar1) {
+  result = BCryptDecrypt(this->m_cypherKey,cypherText,size,(void *)0x0,(PUCHAR)&local_20,8,plainText
+                         ,size,local_28,0);
+  if (-1 < (int)result) {
     return true;
   }
-  logBCryptResult("bdCypher3DES","BCryptDecrypt",uVar1);
+  logBCryptResult("bdCypher3DES","BCryptDecrypt",result);
   return false;
 }
 
@@ -136,13 +136,13 @@ bdCypher3Des::decrypt(bdCypher3Des *this,uchar *param_1,uchar *param_2,uchar *pa
 void * __thiscall bdCypher3Des::_scalar_deleting_destructor_(bdCypher3Des *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_cypherKey != (BCRYPT_KEY_HANDLE)0x0) {
-    uVar1 = BCryptDestroyKey(this->m_cypherKey);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdCypher3DES","BCryptDestroyKey",uVar1);
+    result = BCryptDestroyKey(this->m_cypherKey);
+    if ((int)result < 0) {
+      logBCryptResult("bdCypher3DES","BCryptDestroyKey",result);
     }
     this->m_cypherKey = (void *)0x0;
   }

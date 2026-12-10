@@ -5,10 +5,10 @@
 /* WARNING: Removing unreachable block (ram,0x000142c071a8) */
 /* WARNING: Removing unreachable block (ram,0x000142c071b1) */
 
-hkParserBuffer * __thiscall hkParserBuffer::hkParserBuffer(hkParserBuffer *this,ReadBuffer *param_1)
+hkParserBuffer * __thiscall hkParserBuffer::hkParserBuffer(hkParserBuffer *this,ReadBuffer *reader)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *mem;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -16,10 +16,10 @@ hkParserBuffer * __thiscall hkParserBuffer::hkParserBuffer(hkParserBuffer *this,
   *(undefined8 *)&this->m_buffer = 0;
   *(undefined4 *)&(this->m_buffer).field_0x8 = 0;
   *(undefined4 *)&(this->m_buffer).field_0xc = 0x80000000;
-  this->m_reader = param_1;
-  phVar1 = hkMemHeapAllocator();
+  this->m_reader = reader;
+  mem = hkMemHeapAllocator();
   if ((*(uint *)&(this->m_buffer).field_0xc & 0x3fffffff) == 0) {
-    hkArrayUtil::_reserve(phVar1,&this->m_buffer,1,1);
+    hkArrayUtil::_reserve(mem,&this->m_buffer,1,1);
   }
   *(undefined4 *)&(this->m_buffer).field_0x8 = 1;
   **(undefined1 **)&this->m_buffer = 0;
@@ -57,65 +57,65 @@ void __thiscall hkParserBuffer::~hkParserBuffer(hkParserBuffer *this)
 
 // 142C075B0  read  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkparserbuffer.cpp:37)
 
-int __thiscall hkParserBuffer::read(hkParserBuffer *this,int param_1)
+int __thiscall hkParserBuffer::read(hkParserBuffer *this,int size)
 
 {
   int iVar1;
   longlong lVar2;
   ReadBuffer *this_00;
-  void *pvVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  long64 lVar6;
-  uint uVar7;
-  void *pvVar8;
-  int iVar9;
-  uint uVar10;
-  longlong lVar11;
+  void *src;
+  int iVar3;
+  hkMemoryAllocator *mem;
+  long64 lVar4;
+  uint uVar5;
+  void *buf;
+  int iVar6;
+  uint numElem;
+  longlong lVar7;
   
   lVar2 = *(longlong *)&this->m_buffer;
   iVar1 = *(int *)&(this->m_buffer).field_0x8;
-  iVar4 = 0x100;
-  if (0xff < param_1) {
-    iVar4 = param_1;
+  iVar3 = 0x100;
+  if (0xff < size) {
+    iVar3 = size;
   }
-  phVar5 = hkMemHeapAllocator();
-  iVar9 = *(int *)&(this->m_buffer).field_0x8;
-  lVar11 = (longlong)iVar9;
-  uVar7 = *(uint *)&(this->m_buffer).field_0xc & 0x3fffffff;
-  uVar10 = iVar9 + 1 + iVar4;
-  if ((int)uVar7 < (int)uVar10) {
-    uVar7 = uVar7 * 2;
-    if (0x3ffffffe < uVar7) {
-      uVar7 = 0x3ffffffe;
+  mem = hkMemHeapAllocator();
+  iVar6 = *(int *)&(this->m_buffer).field_0x8;
+  lVar7 = (longlong)iVar6;
+  uVar5 = *(uint *)&(this->m_buffer).field_0xc & 0x3fffffff;
+  numElem = iVar6 + 1 + iVar3;
+  if ((int)uVar5 < (int)numElem) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    if ((int)uVar10 < (int)uVar7) {
-      uVar10 = uVar7;
+    if ((int)numElem < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(phVar5,&this->m_buffer,uVar10,1);
-    iVar9 = *(int *)&(this->m_buffer).field_0x8;
+    hkArrayUtil::_reserve(mem,&this->m_buffer,numElem,1);
+    iVar6 = *(int *)&(this->m_buffer).field_0x8;
   }
-  pvVar8 = (void *)(lVar11 + *(longlong *)&this->m_buffer);
-  *(int *)&(this->m_buffer).field_0x8 = iVar9 + 1 + iVar4;
+  buf = (void *)(lVar7 + *(longlong *)&this->m_buffer);
+  *(int *)&(this->m_buffer).field_0x8 = iVar6 + 1 + iVar3;
   this_00 = this->m_reader;
-  lVar11 = (longlong)iVar4;
-  pvVar3 = (this_00->m_state).m_cur;
-  if ((longlong)(this_00->m_state).m_end - (longlong)pvVar3 < lVar11) {
-    lVar6 = hkIo::ReadBuffer::implRead(this_00,pvVar8,lVar11);
-    iVar4 = (int)lVar6;
+  lVar7 = (longlong)iVar3;
+  src = (this_00->m_state).m_cur;
+  if ((longlong)(this_00->m_state).m_end - (longlong)src < lVar7) {
+    lVar4 = hkIo::ReadBuffer::implRead(this_00,buf,lVar7);
+    iVar3 = (int)lVar4;
   }
   else {
-    hkMemUtil::memCpy(pvVar8,pvVar3,lVar11);
-    (this_00->m_state).m_cur = (void *)((longlong)(this_00->m_state).m_cur + lVar11);
+    hkMemUtil::memCpy(buf,src,lVar7);
+    (this_00->m_state).m_cur = (void *)((longlong)(this_00->m_state).m_cur + lVar7);
   }
-  iVar4 = iVar4 + iVar1;
-  *(undefined1 *)((longlong)iVar4 + *(longlong *)&this->m_buffer) = 0;
-  lVar11 = *(longlong *)&this->m_buffer;
-  *(int *)&(this->m_buffer).field_0x8 = iVar4;
-  if (lVar11 != lVar2) {
-    this->m_pos = this->m_pos + (lVar11 - lVar2);
+  iVar3 = iVar3 + iVar1;
+  *(undefined1 *)((longlong)iVar3 + *(longlong *)&this->m_buffer) = 0;
+  lVar7 = *(longlong *)&this->m_buffer;
+  *(int *)&(this->m_buffer).field_0x8 = iVar3;
+  if (lVar7 != lVar2) {
+    this->m_pos = this->m_pos + (lVar7 - lVar2);
   }
-  return iVar4 - iVar1;
+  return iVar3 - iVar1;
 }
 
 
@@ -172,18 +172,18 @@ void __thiscall hkParserBuffer::bufferCommit(hkParserBuffer *this)
 
 // 142C076F0  setLexemePosition  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkparserbuffer.cpp:135)
 
-void __thiscall hkParserBuffer::setLexemePosition(hkParserBuffer *this,int param_1)
+void __thiscall hkParserBuffer::setLexemePosition(hkParserBuffer *this,int pos)
 
 {
   this->m_pos = (char *)((longlong)this->m_lexemeStart + *(longlong *)&this->m_buffer +
-                        (longlong)param_1);
+                        (longlong)pos);
   return;
 }
 
 
 // 142C07480  match  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkparserbuffer.cpp:141)
 
-hkBool __thiscall hkParserBuffer::match(hkParserBuffer *this,char *param_1,int param_2)
+hkBool __thiscall hkParserBuffer::match(hkParserBuffer *this,char *text,int len)
 
 {
   int iVar1;
@@ -196,32 +196,32 @@ hkBool __thiscall hkParserBuffer::match(hkParserBuffer *this,char *param_1,int p
     iVar1 = (*(int *)&(this->m_buffer).field_0x8 - *(int *)&this->m_pos) + *(int *)&this->m_buffer;
   }
   if (iVar1 < in_R9D) {
-    *param_1 = '\0';
+    *text = '\0';
   }
   else {
-    iVar1 = hkString::strNcmp(this->m_pos,(char *)CONCAT44(in_register_00000084,param_2),in_R9D);
-    *param_1 = iVar1 == 0;
+    iVar1 = hkString::strNcmp(this->m_pos,(char *)CONCAT44(in_register_00000084,len),in_R9D);
+    *text = iVar1 == 0;
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)text;
 }
 
 
 // 142C07420  match  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkparserbuffer.cpp:152)
 
-hkBool __thiscall hkParserBuffer::match(hkParserBuffer *this,char *param_1)
+hkBool __thiscall hkParserBuffer::match(hkParserBuffer *this,char *text)
 
 {
   char *in_R8;
   
   hkString::strLen(in_R8);
-  match(this,param_1,(int)in_R8);
-  return (hkBool)(char)param_1;
+  match(this,text,(int)in_R8);
+  return (hkBool)(char)text;
 }
 
 
 // 142C07520  matchAndConsume  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/util/xml/hkparserbuffer.cpp:157)
 
-hkBool __thiscall hkParserBuffer::matchAndConsume(hkParserBuffer *this,char *param_1)
+hkBool __thiscall hkParserBuffer::matchAndConsume(hkParserBuffer *this,char *text)
 
 {
   hkBool hVar1;
@@ -233,16 +233,16 @@ hkBool __thiscall hkParserBuffer::matchAndConsume(hkParserBuffer *this,char *par
   iVar2 = hkString::strLen(in_R8);
   hVar1 = match(this,local_res20,(int)in_R8);
   if (*(char *)CONCAT71(extraout_var,hVar1.m_bool) == '\0') {
-    *param_1 = '\0';
+    *text = '\0';
   }
   else {
     if (iVar2 <= (*(int *)&(this->m_buffer).field_0x8 - *(int *)&this->m_pos) +
                  *(int *)&this->m_buffer) {
       this->m_pos = this->m_pos + iVar2;
     }
-    *param_1 = '\x01';
+    *text = '\x01';
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)text;
 }
 
 

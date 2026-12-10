@@ -3,11 +3,11 @@
 // 142FEDC10  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/weldingtriangle/hknpweldingtriangleviewer.cpp:30)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpWeldingTriangleViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpWeldingTriangleViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Advanced/Welded Triangles",create,
+                    (factory,"Physics/Rigid Bodies/Advanced/Welded Triangles",create,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -18,7 +18,7 @@ void __cdecl hknpWeldingTriangleViewer::registerViewer(hkProcessFactory *param_1
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpWeldingTriangleViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpWeldingTriangleViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -33,7 +33,7 @@ hknpWeldingTriangleViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllo
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
   phVar3 = (hknpWeldingTriangleViewer *)0x0;
   if (phVar2 != (hknpWeldingTriangleViewer *)0x0) {
-    phVar3 = hknpWeldingTriangleViewer(phVar2,param_1);
+    phVar3 = hknpWeldingTriangleViewer(phVar2,contexts);
   }
   phVar2 = (hknpWeldingTriangleViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpWeldingTriangleViewer *)0x0) {
@@ -58,10 +58,10 @@ int __thiscall hknpWeldingTriangleViewer::getProcessTag(hknpWeldingTriangleViewe
 hknpWeldingTriangleViewer * __thiscall
 hknpWeldingTriangleViewer::hknpWeldingTriangleViewer
           (hknpWeldingTriangleViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hknpManifoldViewerBase::hknpManifoldViewerBase((hknpManifoldViewerBase *)this,param_1);
+  hknpManifoldViewerBase::hknpManifoldViewerBase((hknpManifoldViewerBase *)this,contexts);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   return this;
@@ -80,7 +80,7 @@ hknpWeldingTriangleViewer::hknpWeldingTriangleViewer
 
 void __thiscall
 hknpWeldingTriangleViewer::processManifoldStream
-          (hknpWeldingTriangleViewer *this,hknpWorld *param_1,Reader *param_2)
+          (hknpWeldingTriangleViewer *this,hknpWorld *world,Reader *reader)
 
 {
   undefined1 *puVar1;
@@ -186,7 +186,7 @@ hknpWeldingTriangleViewer::processManifoldStream
   undefined1 auVar26 [64];
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_e68;
-  local_e10 = param_1;
+  local_e10 = world;
   local_e08 = this;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   auVar20 = in_ZMM10._0_16_;
@@ -201,9 +201,9 @@ hknpWeldingTriangleViewer::processManifoldStream
     auVar19 = in_ZMM8._0_16_;
     auVar23 = in_ZMM7._0_16_;
   }
-  puVar14 = *(uint **)&param_2->field_0x8;
+  puVar14 = *(uint **)&reader->field_0x8;
   if (puVar14 != (uint *)0x0) {
-    puVar1 = &param_1->field_0x20;
+    puVar1 = &world->field_0x20;
     uVar30 = 0x3727c5ac;
     fVar31 = 0.001;
     fVar33 = 1.1920929e-07;
@@ -217,12 +217,12 @@ hknpWeldingTriangleViewer::processManifoldStream
       iVar6 = (**(code **)(*(longlong *)puVar1 + 0x50))(puVar1,*puVar14);
       if ((iVar6 != 0) &&
          (iVar6 = (**(code **)(*(longlong *)puVar1 + 0x50))(puVar1,puVar14[1]), iVar6 != 0)) {
-        lVar8 = *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
+        lVar8 = *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
         lVar12 = (ulonglong)(*puVar14 & 0xffffff) * 0xb0 + lVar8;
         this_01 = (hkMatrix3Impl<float> *)((ulonglong)(puVar14[1] & 0xffffff) * 0xb0 + lVar8);
         uVar7 = (**(code **)(*(longlong *)puVar1 + 200))(puVar1,*(undefined4 *)(lVar12 + 0x40));
         local_dd8._0_8_ = uVar7;
-        param_1 = local_e10;
+        world = local_e10;
         if (*(char *)(*(longlong *)
                        (this_01[3].m_col0.m_quad.m128_u64[1] +
                        (ulonglong)(this_01[3].m_col0.m_quad.m128_u8[(byte)puVar14[4] & 7] & 7) * 8)
@@ -238,7 +238,7 @@ hknpWeldingTriangleViewer::processManifoldStream
             uVar9 = *(uint *)(lVar8 + 0x3c + uVar10 * 0x30) &
                     *(uint *)(lVar8 + 0x40 + uVar13 * 0x30);
           }
-          param_1 = local_e10;
+          world = local_e10;
           if ((uVar9 & 0x300) != 0) {
             local_d78.m_rotation._0_8_ = (this_01->m_col0).m_quad.m128_u64[0];
             local_d78.m_rotation._8_8_ = (this_01->m_col0).m_quad.m128_u64[1];
@@ -501,17 +501,17 @@ hknpWeldingTriangleViewer::processManifoldStream
             (**(code **)(**(longlong **)&phVar3->field_0x30 + 0xb8))
                       (*(longlong **)&phVar3->field_0x30,local_de4,0,
                        puVar14 + ((longlong)""[iVar6] + 6) * 4);
-            param_1 = local_e10;
+            world = local_e10;
           }
         }
       }
-      *(int *)&param_2->field_0x14 = *(int *)&param_2->field_0x14 + -1;
-      if (*(int *)&param_2->field_0x14 < 1) {
-        puVar14 = hkBlockStream::Reader::advanceToNewBlock((Reader *)param_2);
+      *(int *)&reader->field_0x14 = *(int *)&reader->field_0x14 + -1;
+      if (*(int *)&reader->field_0x14 < 1) {
+        puVar14 = hkBlockStream::Reader::advanceToNewBlock((Reader *)reader);
       }
       else {
-        puVar14 = (uint *)(*(longlong *)&param_2->field_0x8 + 0xc0);
-        *(uint **)&param_2->field_0x8 = puVar14;
+        puVar14 = (uint *)(*(longlong *)&reader->field_0x8 + 0xc0);
+        *(uint **)&reader->field_0x8 = puVar14;
       }
       this_00 = local_de0;
     } while (puVar14 != (uint *)0x0);

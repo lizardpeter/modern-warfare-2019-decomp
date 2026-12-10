@@ -17,7 +17,7 @@ bdCookieEchoChunk * __thiscall bdCookieEchoChunk::bdCookieEchoChunk(bdCookieEcho
 // 143A8C860  bdCookieEchoChunk  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookieechochunk.cpp:24)
 
 bdCookieEchoChunk * __thiscall
-bdCookieEchoChunk::bdCookieEchoChunk(bdCookieEchoChunk *this,bdReference<bdByteBuffer> param_1)
+bdCookieEchoChunk::bdCookieEchoChunk(bdCookieEchoChunk *this,bdReference<bdByteBuffer> cookieBuffer)
 
 {
   int *piVar1;
@@ -33,25 +33,25 @@ bdCookieEchoChunk::bdCookieEchoChunk(bdCookieEchoChunk *this,bdReference<bdByteB
   this->_padding_ = (longlong)&_vftable_;
   this->m_flags = BD_CE_NO_FLAGS;
   (this->m_cookie).m_ptr = (bdCookie *)0x0;
-  pbVar3 = (bdByteBuffer *)(param_1.m_ptr)->_padding_;
+  pbVar3 = (bdByteBuffer *)(cookieBuffer.m_ptr)->_padding_;
   (this->m_cookieBuffer).m_ptr = pbVar3;
   if (pbVar3 != (bdByteBuffer *)0x0) {
     LOCK();
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((cookieBuffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((cookieBuffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(cookieBuffer.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1,in_R8,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (cookieBuffer.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -106,7 +106,7 @@ void __thiscall bdCookieEchoChunk::~bdCookieEchoChunk(bdCookieEchoChunk *this)
 
 // 143A8CE00  getCookie  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookieechochunk.cpp:33)
 
-bool __thiscall bdCookieEchoChunk::getCookie(bdCookieEchoChunk *this,bdReference<bdCookie> *param_1)
+bool __thiscall bdCookieEchoChunk::getCookie(bdCookieEchoChunk *this,bdReference<bdCookie> *cookie)
 
 {
   bdReference<bdCookie> *pbVar1;
@@ -118,19 +118,19 @@ bool __thiscall bdCookieEchoChunk::getCookie(bdCookieEchoChunk *this,bdReference
   bVar5 = (this->m_cookie).m_ptr == (bdCookie *)0x0;
   pbVar1 = &this->m_cookie;
   if (!bVar5) {
-    if (pbVar1 != param_1) {
-      if (param_1->m_ptr != (bdCookie *)0x0) {
+    if (pbVar1 != cookie) {
+      if (cookie->m_ptr != (bdCookie *)0x0) {
         LOCK();
-        plVar2 = &param_1->m_ptr->_padding_;
+        plVar2 = &cookie->m_ptr->_padding_;
         lVar4 = *plVar2;
         *(int *)plVar2 = (int)*plVar2 + -1;
         UNLOCK();
-        if (((int)lVar4 == 1) && (pbVar3 = param_1->m_ptr, pbVar3 != (bdCookie *)0x0)) {
+        if (((int)lVar4 == 1) && (pbVar3 = cookie->m_ptr, pbVar3 != (bdCookie *)0x0)) {
           (**(code **)pbVar3->_padding_)(pbVar3,1);
         }
       }
       pbVar3 = pbVar1->m_ptr;
-      param_1->m_ptr = pbVar3;
+      cookie->m_ptr = pbVar3;
       if (pbVar3 != (bdCookie *)0x0) {
         LOCK();
         *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
@@ -154,7 +154,7 @@ bdCookieEchoFlags __thiscall bdCookieEchoChunk::getFlags(bdCookieEchoChunk *this
 
 // 143A8CEA0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookieechochunk.cpp:49)
 
-uint __thiscall bdCookieEchoChunk::serialize(bdCookieEchoChunk *this,uchar *param_1,uint param_2)
+uint __thiscall bdCookieEchoChunk::serialize(bdCookieEchoChunk *this,uchar *data,uint size)
 
 {
   ushort uVar1;
@@ -162,59 +162,59 @@ uint __thiscall bdCookieEchoChunk::serialize(bdCookieEchoChunk *this,uchar *para
   bdCookieEchoFlags bVar3;
   uint uVar4;
   bool bVar5;
-  uchar *puVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  uchar *data_00;
+  ulonglong uVar6;
+  uint uVar7;
   uint local_res8 [2];
   
-  puVar6 = (uchar *)0x0;
+  data_00 = (uchar *)0x0;
   local_res8[0] = 0;
   if (((this->m_cookie).m_ptr == (bdCookie *)0x0) &&
      ((this->m_cookieBuffer).m_ptr == (bdByteBuffer *)0x0)) {
     return 0;
   }
-  uVar4 = bdChunk::serialize((bdChunk *)this,param_1,param_2);
+  uVar4 = bdChunk::serialize((bdChunk *)this,data,size);
   bVar3 = this->m_flags;
-  uVar8 = uVar4 + 1;
-  if ((param_2 < uVar8) && (param_1 != (uchar *)0x0)) {
+  uVar7 = uVar4 + 1;
+  if ((size < uVar7) && (data != (uchar *)0x0)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  local_res8[0] = uVar8;
+  local_res8[0] = uVar7;
   bdHandleAssert(bVar5,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8cf57:
-    if (param_2 < uVar8) goto LAB_143a8cf5c;
+    if (size < uVar7) goto LAB_143a8cf5c;
 LAB_143a8cf66:
     bVar5 = true;
   }
   else {
-    if (uVar8 <= param_2) {
-      param_1[uVar4] = (char)bVar3;
+    if (uVar7 <= size) {
+      data[uVar4] = (char)bVar3;
       goto LAB_143a8cf57;
     }
 LAB_143a8cf5c:
-    if (param_1 == (uchar *)0x0) goto LAB_143a8cf66;
+    if (data == (uchar *)0x0) goto LAB_143a8cf66;
     bVar5 = false;
   }
   pbVar2 = (this->m_cookieBuffer).m_ptr;
   if (pbVar2 == (bdByteBuffer *)0x0) {
-    uVar7 = (ulonglong)local_res8[0];
+    uVar6 = (ulonglong)local_res8[0];
     uVar4 = local_res8[0] + 2;
-    if (param_1 != (uchar *)0x0) {
-      puVar6 = param_1 + uVar4;
+    if (data != (uchar *)0x0) {
+      data_00 = data + uVar4;
     }
     local_res8[0] = uVar4;
-    uVar8 = bdCookie::serialize((this->m_cookie).m_ptr,puVar6,param_2 - uVar4);
-    local_res8[0] = local_res8[0] + (uVar8 & 0xffff);
+    uVar7 = bdCookie::serialize((this->m_cookie).m_ptr,data_00,size - uVar4);
+    local_res8[0] = local_res8[0] + (uVar7 & 0xffff);
     if (!bVar5) {
       return local_res8[0];
     }
-    if ((param_2 < uVar4) && (param_1 != (uchar *)0x0)) {
+    if ((size < uVar4) && (data != (uchar *)0x0)) {
       bVar5 = false;
     }
     else {
@@ -223,22 +223,22 @@ LAB_143a8cf5c:
     bdHandleAssert(bVar5,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (uchar *)0x0) {
+    if (data == (uchar *)0x0) {
       return local_res8[0];
     }
-    if (param_2 < uVar4) {
+    if (size < uVar4) {
       return local_res8[0];
     }
-    *(short *)(param_1 + uVar7) = (short)uVar8;
+    *(short *)(data + uVar6) = (short)uVar7;
     return local_res8[0];
   }
   uVar1 = (ushort)pbVar2->m_size;
   if (!bVar5) {
     return local_res8[0];
   }
-  uVar7 = (ulonglong)local_res8[0];
+  uVar6 = (ulonglong)local_res8[0];
   uVar4 = local_res8[0] + 2;
-  if ((param_2 < uVar4) && (param_1 != (uchar *)0x0)) {
+  if ((size < uVar4) && (data != (uchar *)0x0)) {
     bVar5 = false;
   }
   else {
@@ -248,21 +248,20 @@ LAB_143a8cf5c:
   bdHandleAssert(bVar5,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
 LAB_143a8cfe1:
-    if (uVar4 <= param_2) goto LAB_143a8cfea;
+    if (uVar4 <= size) goto LAB_143a8cfea;
   }
-  else if (uVar4 <= param_2) {
-    *(ushort *)(param_1 + uVar7) = uVar1;
+  else if (uVar4 <= size) {
+    *(ushort *)(data + uVar6) = uVar1;
     goto LAB_143a8cfe1;
   }
-  if (param_1 != (uchar *)0x0) {
+  if (data != (uchar *)0x0) {
     return local_res8[0];
   }
 LAB_143a8cfea:
   bdBytePacker::appendBuffer
-            (param_1,param_2,local_res8[0],local_res8,((this->m_cookieBuffer).m_ptr)->m_data,
-             (uint)uVar1);
+            (data,size,local_res8[0],local_res8,((this->m_cookieBuffer).m_ptr)->m_data,(uint)uVar1);
   return local_res8[0];
 }
 
@@ -270,7 +269,7 @@ LAB_143a8cfea:
 // 143A8CB30  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdconnection/bdpacket/bdcookieechochunk.cpp:93)
 
 bool __thiscall
-bdCookieEchoChunk::deserialize(bdCookieEchoChunk *this,uchar *param_1,uint param_2,uint *param_3)
+bdCookieEchoChunk::deserialize(bdCookieEchoChunk *this,uchar *data,uint size,uint *offset)
 
 {
   longlong *plVar1;
@@ -288,25 +287,25 @@ bdCookieEchoChunk::deserialize(bdCookieEchoChunk *this,uchar *param_1,uint param
   bdCookie *local_48;
   
   local_50 = 0xfffffffffffffffe;
-  local_58[0] = *param_3;
-  bVar4 = bdChunk::deserialize((bdChunk *)this,param_1,param_2,local_58);
+  local_58[0] = *offset;
+  bVar4 = bdChunk::deserialize((bdChunk *)this,data,size,local_58);
   bVar10 = BD_CE_NO_FLAGS;
   if (bVar4) {
     uVar6 = (ulonglong)local_58[0];
     uVar8 = local_58[0] + 1;
     local_58[0] = uVar8;
-    if (param_1 != (uchar *)0x0) {
-      if (param_2 < uVar8) {
+    if (data != (uchar *)0x0) {
+      if (size < uVar8) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        bVar10 = (bdCookieEchoFlags)param_1[uVar6];
+        bVar10 = (bdCookieEchoFlags)data[uVar6];
       }
     }
-    if ((param_2 < uVar8) && (param_1 != (uchar *)0x0)) goto LAB_143a8cbf5;
+    if ((size < uVar8) && (data != (uchar *)0x0)) goto LAB_143a8cbf5;
     bVar4 = true;
   }
   else {
@@ -320,18 +319,18 @@ LAB_143a8cbf5:
     uVar6 = (ulonglong)local_58[0];
     uVar8 = local_58[0] + 2;
     local_58[0] = uVar8;
-    if (param_1 != (uchar *)0x0) {
-      if (param_2 < uVar8) {
+    if (data != (uchar *)0x0) {
+      if (size < uVar8) {
         bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                      ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.")
         ;
       }
       else {
-        uVar9 = *(ushort *)(param_1 + uVar6);
+        uVar9 = *(ushort *)(data + uVar6);
       }
     }
-    if ((uVar8 <= param_2) || (param_1 == (uchar *)0x0)) {
+    if ((uVar8 <= size) || (data == (uchar *)0x0)) {
       bVar4 = true;
       goto LAB_143a8cc77;
     }
@@ -361,7 +360,7 @@ LAB_143a8cc77:
     UNLOCK();
   }
   if (bVar4 != false) {
-    bVar5 = bdCookie::deserialize((this->m_cookie).m_ptr,param_1,param_2,local_58);
+    bVar5 = bdCookie::deserialize((this->m_cookie).m_ptr,data,size,local_58);
     if ((bVar5) && (local_58[0] - uVar8 != (uint)uVar9)) {
       bdLogMessage(BD_LOG_WARNING,"warn/","bdConnection/packet",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdconnection\\bdpacket\\bdcookieechochunk.cpp"
@@ -369,7 +368,7 @@ LAB_143a8cc77:
       bVar4 = false;
     }
     else {
-      *param_3 = local_58[0];
+      *offset = local_58[0];
     }
   }
   return bVar4;

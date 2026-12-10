@@ -49,7 +49,7 @@ MemCard_DevDriveData * __cdecl MemCard_GetThreadDevDriveData(void)
 
 // 140F644F0  MemCard_PushUseDevDrive  (qcommon/com_memorycard.cpp:125)
 
-void __cdecl MemCard_PushUseDevDrive(bool param_1)
+void __cdecl MemCard_PushUseDevDrive(bool useDevDrive)
 
 {
   long *plVar1;
@@ -71,7 +71,7 @@ void __cdecl MemCard_PushUseDevDrive(bool param_1)
   }
   UNLOCK();
   if (iVar2 == 0) {
-    pMVar3->useDevDrive = param_1;
+    pMVar3->useDevDrive = useDevDrive;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -131,13 +131,13 @@ bool __cdecl MemCard_IsUsingDevDrive(void)
 
 // 140F64940  MemCard_SetUseDevSaveArea  (qcommon/com_memorycard.cpp:157)
 
-void __cdecl MemCard_SetUseDevSaveArea(bool param_1)
+void __cdecl MemCard_SetUseDevSaveArea(bool useDevSaveArea)
 
 {
   MemCard_DevDriveData *pMVar1;
   
   pMVar1 = MemCard_GetThreadDevDriveData();
-  pMVar1->useDevSaveArea = param_1;
+  pMVar1->useDevSaveArea = useDevSaveArea;
   return;
 }
 
@@ -156,7 +156,7 @@ bool __cdecl MemCard_GetUseDevSaveArea(void)
 
 // 140F63E90  MemCard_IsOpenDevDrive  (qcommon/com_memorycard.cpp:178)
 
-bool __cdecl MemCard_IsOpenDevDrive(MemCardFileHandle param_1)
+bool __cdecl MemCard_IsOpenDevDrive(MemCardFileHandle fileHandle)
 
 {
   uint *puVar1;
@@ -169,7 +169,7 @@ bool __cdecl MemCard_IsOpenDevDrive(MemCardFileHandle param_1)
   if (*puVar1 != 0) {
     do {
       pMVar2 = (MemCard_DevDriveData *)pMVar2->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar2)->handle) {
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar2)->handle) {
         return true;
       }
       uVar3 = uVar3 + 1;
@@ -186,16 +186,16 @@ bool __cdecl MemCard_IsOpenDevDrive(MemCardFileHandle param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 MemCardFileHandle __cdecl
-MemCard_OpenDevDrive(char *param_1,MemcardOperation param_2,MemcardError *param_3)
+MemCard_OpenDevDrive(char *name,MemcardOperation operation,MemcardError *error)
 
 {
   uint *puVar1;
   int iVar2;
   MemCard_DevDriveData *pMVar3;
   longlong lVar4;
-  char *pcVar5;
-  sysFileHandle_t sVar6;
-  uint uVar7;
+  char *base;
+  sysFileHandle_t sVar5;
+  uint uVar6;
   undefined1 auStackY_158 [32];
   char local_128 [256];
   ulonglong local_28;
@@ -207,13 +207,13 @@ MemCard_OpenDevDrive(char *param_1,MemcardOperation param_2,MemcardError *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(MemCard_IsUsingDevDrive())","%s");
   }
-  if (MEMCARD_WRITE < param_2) {
+  if (MEMCARD_WRITE < operation) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,
                        "(operation == MEMCARD_READ || operation == MEMCARD_WRITE)","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -221,48 +221,48 @@ MemCard_OpenDevDrive(char *param_1,MemcardOperation param_2,MemcardError *param_
   lVar4 = -1;
   do {
     lVar4 = lVar4 + 1;
-  } while (param_1[lVar4] != '\0');
+  } while (name[lVar4] != '\0');
   if ((uint)lVar4 < 0x40) {
-    pcVar5 = MemCard_GetPathDevDrive_Platform();
-    FS_BuildOSPath(pcVar5,"",param_1,&local_128);
+    base = MemCard_GetPathDevDrive_Platform();
+    FS_BuildOSPath(base,"",name,&local_128);
     iVar2 = FS_CreatePath(local_128);
     if (iVar2 == 0) {
-      if (param_2 == MEMCARD_READ) {
-        sVar6 = FS_FileOpenReadBinary(local_128);
+      if (operation == MEMCARD_READ) {
+        sVar5 = FS_FileOpenReadBinary(local_128);
       }
       else {
-        sVar6 = FS_FileOpenWriteBinary(local_128);
+        sVar5 = FS_FileOpenWriteBinary(local_128);
       }
-      if (sVar6.handle != -1) {
-        if (param_3 == (MemcardError *)0x0) {
+      if (sVar5.handle != -1) {
+        if (error == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",
                              0x215,ASSERT_TYPE_ASSERT,"(error != nullptr)","%s");
         }
-        param_3->isError = false;
-        *(undefined3 *)&param_3->field_0x1 = 0;
-        param_3->errorCode = 0;
-        param_3->errorString = (char *)0x0;
+        error->isError = false;
+        *(undefined3 *)&error->field_0x1 = 0;
+        error->errorCode = 0;
+        error->errorString = (char *)0x0;
         pMVar3 = MemCard_GetThreadDevDriveData();
-        uVar7 = 0;
+        uVar6 = 0;
         puVar1 = &pMVar3->devFileHandleCount;
         if (*puVar1 != 0) {
           do {
             pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-            if (sVar6.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+            if (sVar5.handle == ((MemCardFileHandle *)pMVar3)->handle) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp"
                                  ,0xeb,ASSERT_TYPE_ASSERT,
                                  "(!MemCard_IsOpenDevDrive( memCardFileHandle ))","%s");
             }
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < *puVar1);
+            uVar6 = uVar6 + 1;
+          } while (uVar6 < *puVar1);
         }
         pMVar3 = MemCard_GetThreadDevDriveData();
         if (pMVar3->devFileHandleCount < 0x10) {
-          pMVar3->devFileHandles[pMVar3->devFileHandleCount].handle = sVar6.handle;
+          pMVar3->devFileHandles[pMVar3->devFileHandleCount].handle = sVar5.handle;
           pMVar3->devFileHandleCount = pMVar3->devFileHandleCount + 1;
-          return (MemCardFileHandle)sVar6.handle;
+          return (MemCardFileHandle)sVar5.handle;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0xef,
@@ -270,7 +270,7 @@ MemCard_OpenDevDrive(char *param_1,MemcardOperation param_2,MemcardError *param_
                            "(threadDevDriveData->devFileHandleCount < MAX_DEV_FILE_HANDLES)","%s");
       }
     }
-    MemCard_SetMemcardError(param_3,MEMCARD_UNABLE_TO_ACCESS_DEVICE,0);
+    MemCard_SetMemcardError(error,MEMCARD_UNABLE_TO_ACCESS_DEVICE,0);
     return (MemCardFileHandle)0;
   }
                     /* WARNING: Subroutine does not return */
@@ -283,7 +283,7 @@ MemCard_OpenDevDrive(char *param_1,MemcardOperation param_2,MemcardError *param_
 // global MEMCARD_INSUFFICIENT_FREE_DISK 147eb4e98 HighGlobal char * (8)
 
 void __cdecl
-MemCard_WriteDevDrive(MemCardFileHandle param_1,void *param_2,int param_3,MemcardError *param_4)
+MemCard_WriteDevDrive(MemCardFileHandle fileHandle,void *data,int size,MemcardError *error)
 
 {
   uint *puVar1;
@@ -291,46 +291,46 @@ MemCard_WriteDevDrive(MemCardFileHandle param_1,void *param_2,int param_3,Memcar
   ulong64 uVar3;
   uint uVar4;
   
-  if (param_1.handle == 0) {
+  if (fileHandle.handle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(fileHandle)","%s");
   }
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_3 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (param_4 != (MemcardError *)0x0) {
+  if (error != (MemcardError *)0x0) {
     pMVar2 = MemCard_GetThreadDevDriveData();
     uVar4 = 0;
     puVar1 = &pMVar2->devFileHandleCount;
     if (*puVar1 != 0) {
       do {
         pMVar2 = (MemCard_DevDriveData *)pMVar2->devFileHandles;
-        if (param_1.handle == ((MemCardFileHandle *)pMVar2)->handle) {
-          if (param_1.handle == 0) {
-            param_1.handle = -1;
+        if (fileHandle.handle == ((MemCardFileHandle *)pMVar2)->handle) {
+          if (fileHandle.handle == 0) {
+            fileHandle.handle = -1;
           }
-          uVar3 = FS_FileWrite(param_2,(longlong)param_3,(sysFileHandle_t)param_1.handle);
-          if (uVar3 == (longlong)param_3) {
-            if (param_4 == (MemcardError *)0x0) {
+          uVar3 = FS_FileWrite(data,(longlong)size,(sysFileHandle_t)fileHandle.handle);
+          if (uVar3 == (longlong)size) {
+            if (error == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp"
                                  ,0x215,ASSERT_TYPE_ASSERT,"(error != nullptr)","%s");
             }
-            param_4->isError = false;
-            *(undefined3 *)&param_4->field_0x1 = 0;
-            param_4->errorCode = 0;
-            param_4->errorString = (char *)0x0;
+            error->isError = false;
+            *(undefined3 *)&error->field_0x1 = 0;
+            error->errorCode = 0;
+            error->errorString = (char *)0x0;
           }
           else {
-            MemCard_SetMemcardError(param_4,MEMCARD_INSUFFICIENT_FREE_DISK,0);
+            MemCard_SetMemcardError(error,MEMCARD_INSUFFICIENT_FREE_DISK,0);
           }
           return;
         }
@@ -349,44 +349,44 @@ MemCard_WriteDevDrive(MemCardFileHandle param_1,void *param_2,int param_3,Memcar
 
 // 140F635E0  MemCard_CloseDevDrive  (qcommon/com_memorycard.cpp:327)
 
-void __cdecl MemCard_CloseDevDrive(MemCardFileHandle param_1)
+void __cdecl MemCard_CloseDevDrive(MemCardFileHandle fileHandle)
 
 {
   uint *puVar1;
   MemCard_DevDriveData *pMVar2;
   uint uVar3;
   ulonglong uVar4;
-  MemCardFileHandle MVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  MemCardFileHandle stream;
+  uint uVar5;
+  ulonglong uVar6;
   
   pMVar2 = MemCard_GetThreadDevDriveData();
-  uVar7 = 0;
+  uVar6 = 0;
   puVar1 = &pMVar2->devFileHandleCount;
-  uVar4 = uVar7;
+  uVar4 = uVar6;
   if (*puVar1 != 0) {
     do {
       pMVar2 = (MemCard_DevDriveData *)pMVar2->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar2)->handle) {
-        MVar5.handle = -1;
-        if (param_1.handle != 0) {
-          MVar5.handle = param_1.handle;
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar2)->handle) {
+        stream.handle = -1;
+        if (fileHandle.handle != 0) {
+          stream.handle = fileHandle.handle;
         }
-        FS_FileClose((sysFileHandle_t)MVar5.handle);
+        FS_FileClose((sysFileHandle_t)stream.handle);
         pMVar2 = MemCard_GetThreadDevDriveData();
         uVar3 = pMVar2->devFileHandleCount;
         if (uVar3 != 0) {
-          while (param_1.handle != pMVar2->devFileHandles[uVar7].handle) {
-            uVar6 = (int)uVar7 + 1;
-            uVar7 = (ulonglong)uVar6;
-            if (uVar3 <= uVar6) {
+          while (fileHandle.handle != pMVar2->devFileHandles[uVar6].handle) {
+            uVar5 = (int)uVar6 + 1;
+            uVar6 = (ulonglong)uVar5;
+            if (uVar3 <= uVar5) {
               return;
             }
           }
           uVar3 = uVar3 - 1;
           pMVar2->devFileHandleCount = uVar3;
           if (uVar3 != 0) {
-            pMVar2->devFileHandles[uVar7].handle = pMVar2->devFileHandles[uVar3].handle;
+            pMVar2->devFileHandles[uVar6].handle = pMVar2->devFileHandles[uVar3].handle;
           }
         }
         return;
@@ -403,7 +403,7 @@ void __cdecl MemCard_CloseDevDrive(MemCardFileHandle param_1)
 
 // 140F64960  MemCard_SizeDevDrive  (qcommon/com_memorycard.cpp:356)
 
-long64 __cdecl MemCard_SizeDevDrive(MemCardFileHandle param_1)
+long64 __cdecl MemCard_SizeDevDrive(MemCardFileHandle fileHandle)
 
 {
   uint *puVar1;
@@ -417,11 +417,11 @@ long64 __cdecl MemCard_SizeDevDrive(MemCardFileHandle param_1)
   if (*puVar1 != 0) {
     do {
       pMVar2 = (MemCard_DevDriveData *)pMVar2->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar2)->handle) {
-        if (param_1.handle == 0) {
-          param_1.handle = -1;
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar2)->handle) {
+        if (fileHandle.handle == 0) {
+          fileHandle.handle = -1;
         }
-        lVar3 = FS_FileGetFileSize(param_1.handle);
+        lVar3 = FS_FileGetFileSize(fileHandle.handle);
         return lVar3;
       }
       uVar4 = uVar4 + 1;
@@ -435,7 +435,7 @@ long64 __cdecl MemCard_SizeDevDrive(MemCardFileHandle param_1)
 
 // 140F64450  MemCard_PositionDevDrive  (qcommon/com_memorycard.cpp:369)
 
-long64 __cdecl MemCard_PositionDevDrive(MemCardFileHandle param_1)
+long64 __cdecl MemCard_PositionDevDrive(MemCardFileHandle fileHandle)
 
 {
   uint *puVar1;
@@ -449,11 +449,11 @@ long64 __cdecl MemCard_PositionDevDrive(MemCardFileHandle param_1)
   if (*puVar1 != 0) {
     do {
       pMVar2 = (MemCard_DevDriveData *)pMVar2->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar2)->handle) {
-        if (param_1.handle == 0) {
-          param_1.handle = -1;
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar2)->handle) {
+        if (fileHandle.handle == 0) {
+          fileHandle.handle = -1;
         }
-        lVar3 = FS_FileTell(param_1.handle);
+        lVar3 = FS_FileTell(fileHandle.handle);
         return lVar3;
       }
       uVar4 = uVar4 + 1;
@@ -494,39 +494,39 @@ void __cdecl MemCard_TerminateSystem(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 MemCardFileHandle __cdecl
-MemCard_OpenFile(char *param_1,MemcardOperation param_2,MemcardSizeHint param_3,int param_4)
+MemCard_OpenFile(char *name,MemcardOperation operation,MemcardSizeHint sizeHint,int controllerIndex)
 
 {
   ThreadContext TVar1;
   MemCard_DevDriveData *pMVar2;
   MemCardFileHandle MVar3;
-  MemcardError *pMVar4;
-  ThreadContext *pTVar5;
-  uint uVar6;
+  MemcardError *error;
+  ThreadContext *pTVar4;
+  uint uVar5;
   
   TVar1 = Sys_GetCurrentThreadContext();
-  uVar6 = 0;
-  pTVar5 = SUPPORTED_THREADS;
+  uVar5 = 0;
+  pTVar4 = SUPPORTED_THREADS;
   do {
-    if (*pTVar5 == TVar1) {
-      pMVar4 = (MemcardError *)
-               (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
-               0x1d0);
+    if (*pTVar4 == TVar1) {
+      error = (MemcardError *)
+              (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
+              0x1d0);
       pMVar2 = MemCard_GetThreadDevDriveData();
       if (pMVar2->useDevDrive == false) {
-        MVar3 = MemCard_OpenFile_Platform(param_1,param_2,param_3,pMVar4,param_4);
+        MVar3 = MemCard_OpenFile_Platform(name,operation,sizeHint,error,controllerIndex);
         if (MVar3.handle != 0) {
-          MemCard_ClearMemcardError(pMVar4);
+          MemCard_ClearMemcardError(error);
         }
       }
       else {
-        MVar3 = MemCard_OpenDevDrive(param_1,param_2,pMVar4);
+        MVar3 = MemCard_OpenDevDrive(name,operation,error);
       }
       return (MemCardFileHandle)MVar3.handle;
     }
-    uVar6 = uVar6 + 1;
-    pTVar5 = pTVar5 + 1;
-  } while (uVar6 < 5);
+    uVar5 = uVar5 + 1;
+    pTVar4 = pTVar4 + 1;
+  } while (uVar5 < 5);
   Sys_GetCurrentThreadContextName();
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x1fe,
@@ -537,75 +537,75 @@ MemCard_OpenFile(char *param_1,MemcardOperation param_2,MemcardSizeHint param_3,
 
 // 140F636E0  MemCard_CloseFile  (qcommon/com_memorycard.cpp:421)
 
-void __cdecl MemCard_CloseFile(MemCardFileHandle param_1,bool param_2)
+void __cdecl MemCard_CloseFile(MemCardFileHandle file,bool async)
 
 {
   uint *puVar1;
   bool bVar2;
   MemCard_DevDriveData *pMVar3;
-  MemcardError *pMVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  MemCardFileHandle MVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  MemcardError *writeError;
+  uint uVar4;
+  ulonglong uVar5;
+  MemCardFileHandle stream;
+  uint uVar6;
+  ulonglong uVar7;
   
   pMVar3 = MemCard_GetThreadDevDriveData();
   bVar2 = pMVar3->useDevDrive;
   pMVar3 = MemCard_GetThreadDevDriveData();
   if (bVar2 == false) {
     puVar1 = &pMVar3->devFileHandleCount;
-    uVar5 = 0;
+    uVar4 = 0;
     if (*puVar1 != 0) {
       do {
         pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-        if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        if (file.handle == ((MemCardFileHandle *)pMVar3)->handle) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",
                              0x1ac,ASSERT_TYPE_ASSERT,"(!MemCard_IsOpenDevDrive( file ))","%s");
         }
-        uVar5 = uVar5 + 1;
-      } while (uVar5 < *puVar1);
+        uVar4 = uVar4 + 1;
+      } while (uVar4 < *puVar1);
     }
-    pMVar4 = MemCard_GetWriteError();
-    MemCard_CloseFile_Platform(param_1,param_2,pMVar4);
+    writeError = MemCard_GetWriteError();
+    MemCard_CloseFile_Platform(file,async,writeError);
     return;
   }
   puVar1 = &pMVar3->devFileHandleCount;
-  uVar9 = 0;
-  uVar6 = uVar9;
+  uVar7 = 0;
+  uVar5 = uVar7;
   if (*puVar1 != 0) {
     do {
       pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
-        MVar7.handle = -1;
-        if (param_1.handle != 0) {
-          MVar7.handle = param_1.handle;
+      if (file.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        stream.handle = -1;
+        if (file.handle != 0) {
+          stream.handle = file.handle;
         }
-        FS_FileClose((sysFileHandle_t)MVar7.handle);
+        FS_FileClose((sysFileHandle_t)stream.handle);
         pMVar3 = MemCard_GetThreadDevDriveData();
-        uVar5 = pMVar3->devFileHandleCount;
-        if (uVar5 == 0) {
+        uVar4 = pMVar3->devFileHandleCount;
+        if (uVar4 == 0) {
           return;
         }
-        while (param_1.handle != pMVar3->devFileHandles[uVar9].handle) {
-          uVar8 = (int)uVar9 + 1;
-          uVar9 = (ulonglong)uVar8;
-          if (uVar5 <= uVar8) {
+        while (file.handle != pMVar3->devFileHandles[uVar7].handle) {
+          uVar6 = (int)uVar7 + 1;
+          uVar7 = (ulonglong)uVar6;
+          if (uVar4 <= uVar6) {
             return;
           }
         }
-        uVar5 = uVar5 - 1;
-        pMVar3->devFileHandleCount = uVar5;
-        if (uVar5 == 0) {
+        uVar4 = uVar4 - 1;
+        pMVar3->devFileHandleCount = uVar4;
+        if (uVar4 == 0) {
           return;
         }
-        pMVar3->devFileHandles[uVar9].handle = pMVar3->devFileHandles[uVar5].handle;
+        pMVar3->devFileHandles[uVar7].handle = pMVar3->devFileHandles[uVar4].handle;
         return;
       }
-      uVar5 = (int)uVar6 + 1;
-      uVar6 = (ulonglong)uVar5;
-    } while (uVar5 < *puVar1);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < *puVar1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x149,
@@ -617,7 +617,7 @@ void __cdecl MemCard_CloseFile(MemCardFileHandle param_1,bool param_2)
 // global MEMCARD_UNABLE_TO_READ_FROM_DEVICE 147eb4ea0 HighGlobal char * (8)
 
 long64 __cdecl
-MemCard_ReadFile(MemCardFileHandle param_1,void *param_2,ulong64 param_3,MemcardError *param_4)
+MemCard_ReadFile(MemCardFileHandle file,void *data,ulong64 maxsize,MemcardError *error)
 
 {
   uint *puVar1;
@@ -635,7 +635,7 @@ MemCard_ReadFile(MemCardFileHandle param_1,void *param_2,ulong64 param_3,Memcard
     if (*puVar1 != 0) {
       do {
         pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-        if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        if (file.handle == ((MemCardFileHandle *)pMVar3)->handle) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",
                              0x1ba,ASSERT_TYPE_ASSERT,"(!MemCard_IsOpenDevDrive( file ))","%s");
@@ -643,20 +643,20 @@ MemCard_ReadFile(MemCardFileHandle param_1,void *param_2,ulong64 param_3,Memcard
         uVar5 = uVar5 + 1;
       } while (uVar5 < *puVar1);
     }
-    lVar4 = MemCard_ReadFile_Platform(param_1,param_2,param_3,param_4);
+    lVar4 = MemCard_ReadFile_Platform(file,data,maxsize,error);
     return lVar4;
   }
-  if (param_4 == (MemcardError *)0x0) {
+  if (error == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(error)","%s");
   }
-  if (param_1.handle == 0) {
+  if (file.handle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(fileHandle)","%s");
   }
-  if (param_3 == 0) {
+  if (maxsize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(maxsize > 0)","%s");
@@ -667,25 +667,25 @@ MemCard_ReadFile(MemCardFileHandle param_1,void *param_2,ulong64 param_3,Memcard
   if (*puVar1 != 0) {
     do {
       pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
-        if (param_1.handle == 0) {
-          param_1.handle = -1;
+      if (file.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        if (file.handle == 0) {
+          file.handle = -1;
         }
-        if (param_2 == (void *)0x0) {
-          iVar2 = FS_FileSeek((sysFileHandle_t)param_1.handle,param_3,0);
-          uVar6 = param_3;
+        if (data == (void *)0x0) {
+          iVar2 = FS_FileSeek((sysFileHandle_t)file.handle,maxsize,0);
+          uVar6 = maxsize;
           if (iVar2 == 0) goto LAB_140f64764;
         }
         else {
-          param_3 = FS_FileRead(param_2,param_3,(sysFileHandle_t)param_1.handle);
+          maxsize = FS_FileRead(data,maxsize,(sysFileHandle_t)file.handle);
           uVar6 = 0;
-          if (param_3 != 0) {
+          if (maxsize != 0) {
 LAB_140f64764:
-            MemCard_ClearMemcardError(param_4);
-            return param_3;
+            MemCard_ClearMemcardError(error);
+            return maxsize;
           }
         }
-        MemCard_SetMemcardError(param_4,MEMCARD_UNABLE_TO_READ_FROM_DEVICE,0);
+        MemCard_SetMemcardError(error,MEMCARD_UNABLE_TO_READ_FROM_DEVICE,0);
         return uVar6;
       }
       uVar5 = uVar5 + 1;
@@ -699,35 +699,35 @@ LAB_140f64764:
 
 // 140F64C80  MemCard_WriteFile  (qcommon/com_memorycard.cpp:449)
 
-void __cdecl MemCard_WriteFile(MemCardFileHandle param_1,void *param_2,uint param_3)
+void __cdecl MemCard_WriteFile(MemCardFileHandle file,void *data,uint size)
 
 {
   uint *puVar1;
-  MemcardError *pMVar2;
-  MemCard_DevDriveData *pMVar3;
-  uint uVar4;
+  MemcardError *writeError;
+  MemCard_DevDriveData *pMVar2;
+  uint uVar3;
   
-  pMVar2 = MemCard_GetWriteError();
-  pMVar3 = MemCard_GetThreadDevDriveData();
-  if (pMVar3->useDevDrive == false) {
-    pMVar3 = MemCard_GetThreadDevDriveData();
-    uVar4 = 0;
-    puVar1 = &pMVar3->devFileHandleCount;
+  writeError = MemCard_GetWriteError();
+  pMVar2 = MemCard_GetThreadDevDriveData();
+  if (pMVar2->useDevDrive == false) {
+    pMVar2 = MemCard_GetThreadDevDriveData();
+    uVar3 = 0;
+    puVar1 = &pMVar2->devFileHandleCount;
     if (*puVar1 != 0) {
       do {
-        pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-        if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        pMVar2 = (MemCard_DevDriveData *)pMVar2->devFileHandles;
+        if (file.handle == ((MemCardFileHandle *)pMVar2)->handle) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",
                              0x1cc,ASSERT_TYPE_ASSERT,"(!MemCard_IsOpenDevDrive( file ))","%s");
         }
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < *puVar1);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < *puVar1);
     }
-    MemCard_WriteFile_Platform(param_1,param_2,param_3,pMVar2);
+    MemCard_WriteFile_Platform(file,data,size,writeError);
   }
   else {
-    MemCard_WriteDevDrive(param_1,param_2,param_3,pMVar2);
+    MemCard_WriteDevDrive(file,data,size,writeError);
   }
   return;
 }
@@ -735,7 +735,7 @@ void __cdecl MemCard_WriteFile(MemCardFileHandle param_1,void *param_2,uint para
 
 // 140F63AC0  MemCard_FileSize  (qcommon/com_memorycard.cpp:467)
 
-long64 __cdecl MemCard_FileSize(MemCardFileHandle param_1)
+long64 __cdecl MemCard_FileSize(MemCardFileHandle fileHandle)
 
 {
   bool bVar1;
@@ -751,29 +751,29 @@ long64 __cdecl MemCard_FileSize(MemCardFileHandle param_1)
   uVar2 = pMVar3->devFileHandleCount;
   if (bVar1 == false) {
     if (uVar2 == 0) {
-      lVar4 = MemCard_FileSize_Platform(param_1);
+      lVar4 = MemCard_FileSize_Platform(fileHandle);
       return lVar4;
     }
     do {
       pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar3)->handle) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x1da
                            ,ASSERT_TYPE_ASSERT,"(!MemCard_IsOpenDevDrive( fileHandle ))","%s");
       }
       uVar5 = uVar5 + 1;
     } while (uVar5 < uVar2);
-    lVar4 = MemCard_FileSize_Platform(param_1);
+    lVar4 = MemCard_FileSize_Platform(fileHandle);
     return lVar4;
   }
   if (uVar2 != 0) {
     do {
       pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
-        if (param_1.handle == 0) {
-          param_1.handle = -1;
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        if (fileHandle.handle == 0) {
+          fileHandle.handle = -1;
         }
-        lVar4 = FS_FileGetFileSize(param_1.handle);
+        lVar4 = FS_FileGetFileSize(fileHandle.handle);
         return lVar4;
       }
       uVar5 = uVar5 + 1;
@@ -787,7 +787,7 @@ long64 __cdecl MemCard_FileSize(MemCardFileHandle param_1)
 
 // 140F638D0  MemCard_FilePosition  (qcommon/com_memorycard.cpp:481)
 
-uint __cdecl MemCard_FilePosition(MemCardFileHandle param_1)
+uint __cdecl MemCard_FilePosition(MemCardFileHandle fileHandle)
 
 {
   bool bVar1;
@@ -803,29 +803,29 @@ uint __cdecl MemCard_FilePosition(MemCardFileHandle param_1)
   uVar2 = pMVar3->devFileHandleCount;
   if (bVar1 == false) {
     if (uVar2 == 0) {
-      uVar2 = MemCard_FilePosition_Platform(param_1);
+      uVar2 = MemCard_FilePosition_Platform(fileHandle);
       return uVar2;
     }
     do {
       pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar3)->handle) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x1e8
                            ,ASSERT_TYPE_ASSERT,"(!MemCard_IsOpenDevDrive( fileHandle ))","%s");
       }
       uVar5 = uVar5 + 1;
     } while (uVar5 < uVar2);
-    uVar2 = MemCard_FilePosition_Platform(param_1);
+    uVar2 = MemCard_FilePosition_Platform(fileHandle);
     return uVar2;
   }
   if (uVar2 != 0) {
     do {
       pMVar3 = (MemCard_DevDriveData *)pMVar3->devFileHandles;
-      if (param_1.handle == ((MemCardFileHandle *)pMVar3)->handle) {
-        if (param_1.handle == 0) {
-          param_1.handle = -1;
+      if (fileHandle.handle == ((MemCardFileHandle *)pMVar3)->handle) {
+        if (fileHandle.handle == 0) {
+          fileHandle.handle = -1;
         }
-        uVar4 = FS_FileTell((sysFileHandle_t)param_1.handle);
+        uVar4 = FS_FileTell((sysFileHandle_t)fileHandle.handle);
         if ((-1 < (longlong)uVar4) && (uVar4 < 0x100000000)) {
           return (uint)uVar4;
         }
@@ -867,14 +867,14 @@ void __cdecl MemCard_DeleteAllFilesForAllUsers(void)
   undefined8 uVar6;
   uint uVar7;
   int iVar8;
-  User *pUVar9;
-  ConnectedStorageSpace *pCVar10;
-  String *pSVar11;
-  shared_ptr<Concurrency::scheduler_interface> *psVar12;
+  User *user;
+  ConnectedStorageSpace *pCVar9;
+  String *pSVar10;
+  shared_ptr<Concurrency::scheduler_interface> *psVar11;
   task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
   *this_00;
-  task<void> *ptVar13;
-  uint uVar14;
+  task<void> *ptVar12;
+  uint index;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
   *pIStackX_8;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
@@ -903,30 +903,30 @@ void __cdecl MemCard_DeleteAllFilesForAllUsers(void)
   undefined1 auStack_58 [24];
   
   uStack_a8 = 0xfffffffffffffffe;
-  uVar14 = 0;
+  index = 0;
   uVar7 = Users_NumUsers();
   if (uVar7 != 0) {
     do {
-      pUVar9 = Users_GetUser(uVar14);
-      pUStackX_20 = pUVar9;
-      if (pUVar9 != (User *)0x0) {
-        (**(code **)(*(longlong *)pUVar9 + 8))(pUVar9);
-        pUStack_a0 = pUVar9;
-        (**(code **)(*(longlong *)pUVar9 + 0x10))(pUVar9);
-        pCVar10 = Users_GetUserConnectedStorage(pUVar9);
-        pCStack_98 = pCVar10;
-        if (pCVar10 != (ConnectedStorageSpace *)0x0) {
-          (**(code **)(*(longlong *)pCVar10 + 8))(pCVar10);
-          pCStack_90 = pCVar10;
-          (**(code **)(*(longlong *)pCVar10 + 0x10))(pCVar10);
-          pSVar11 = Live_GamertagForUser(pUVar9);
-          pSStack_88 = pSVar11;
-          __Platform_WindowsGetStringRawBuffer(pSVar11,0);
+      user = Users_GetUser(index);
+      pUStackX_20 = user;
+      if (user != (User *)0x0) {
+        (**(code **)(*(longlong *)user + 8))(user);
+        pUStack_a0 = user;
+        (**(code **)(*(longlong *)user + 0x10))(user);
+        pCVar9 = Users_GetUserConnectedStorage(user);
+        pCStack_98 = pCVar9;
+        if (pCVar9 != (ConnectedStorageSpace *)0x0) {
+          (**(code **)(*(longlong *)pCVar9 + 8))(pCVar9);
+          pCStack_90 = pCVar9;
+          (**(code **)(*(longlong *)pCVar9 + 0x10))(pCVar9);
+          pSVar10 = Live_GamertagForUser(user);
+          pSStack_88 = pSVar10;
+          __Platform_WindowsGetStringRawBuffer(pSVar10,0);
           Com_Printf(0x10,"MEMCARD: Deleting containers for user %S\n");
-          __Platform_WindowsDeleteString(pSVar11);
+          __Platform_WindowsDeleteString(pSVar10);
           pIStackX_8 = (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
                         *)0x0;
-          iVar8 = (**(code **)(*(longlong *)pCVar10 + 0x58))(pCVar10,0,&pIStackX_8);
+          iVar8 = (**(code **)(*(longlong *)pCVar9 + 0x58))(pCVar9,0,&pIStackX_8);
           pIVar4 = pIStackX_8;
           if (iVar8 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -975,16 +975,16 @@ void __cdecl MemCard_DeleteAllFilesForAllUsers(void)
             (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
             (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
           }
-          psVar12 = Concurrency::get_ambient_scheduler();
+          psVar11 = Concurrency::get_ambient_scheduler();
           apsStack_108[1] = (scheduler_interface *)0x0;
-          if (*(longlong *)&psVar12->field_0x8 != 0) {
+          if (*(longlong *)&psVar11->field_0x8 != 0) {
             LOCK();
-            piVar1 = (int *)(*(longlong *)&psVar12->field_0x8 + 8);
+            piVar1 = (int *)(*(longlong *)&psVar11->field_0x8 + 8);
             *piVar1 = *piVar1 + 1;
             UNLOCK();
-            apsStack_108[1] = *(scheduler_interface **)&psVar12->field_0x8;
+            apsStack_108[1] = *(scheduler_interface **)&psVar11->field_0x8;
           }
-          apsStack_108[0] = *(scheduler_interface **)psVar12;
+          apsStack_108[0] = *(scheduler_interface **)psVar11;
           cStack_f0._M_Impl = (_CancellationTokenState *)0x0;
           lStack_e8 = 1;
           bStack_e0 = false;
@@ -1000,13 +1000,13 @@ void __cdecl MemCard_DeleteAllFilesForAllUsers(void)
                     create_task<Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>__>
                               ((task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>__>
                                 *)auStack_58,pIVar5,(task_options *)apsStack_108);
-          (**(code **)(*(longlong *)pCVar10 + 8))(pCVar10);
-          <StackX_18.css = pCVar10;
-          ptVar13 = Concurrency::
+          (**(code **)(*(longlong *)pCVar9 + 8))(pCVar9);
+          <StackX_18.css = pCVar9;
+          ptVar12 = Concurrency::
                     task<Windows::Foundation::Collections::IVectorView<Windows::Xbox::Storage::ContainerInfo>_^>
                     ::then<<lambda_59529e40b094afeae0f07d14bfe6c2f5>_>
                               (this_00,(task<void> *)auStack_68,&<StackX_18);
-          this = *(_Task_impl_base **)&(ptVar13->_M_unitTask)._M_Impl;
+          this = *(_Task_impl_base **)&(ptVar12->_M_unitTask)._M_Impl;
           if (this == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
             Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
@@ -1058,17 +1058,17 @@ void __cdecl MemCard_DeleteAllFilesForAllUsers(void)
             (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
           }
           (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
-          (**(code **)(*(longlong *)pCVar10 + 0x10))(pCVar10);
-          pCVar10 = pCStack_90;
+          (**(code **)(*(longlong *)pCVar9 + 0x10))(pCVar9);
+          pCVar9 = pCStack_90;
         }
-        pCStack_90 = pCVar10;
-        (**(code **)(*(longlong *)pUVar9 + 0x10))(pUVar9);
-        pUVar9 = pUStack_a0;
+        pCStack_90 = pCVar9;
+        (**(code **)(*(longlong *)user + 0x10))(user);
+        user = pUStack_a0;
       }
-      pUStack_a0 = pUVar9;
-      uVar14 = uVar14 + 1;
+      pUStack_a0 = user;
+      index = index + 1;
       uVar7 = Users_NumUsers();
-    } while (uVar14 < uVar7);
+    } while (index < uVar7);
   }
   return;
 }
@@ -1142,35 +1142,35 @@ MemcardError * __cdecl MemCard_GetWriteError(void)
 
 // 140F648B0  MemCard_SetMemcardError  (qcommon/com_memorycard.cpp:523)
 
-void __cdecl MemCard_SetMemcardError(MemcardError *param_1,char *param_2,int param_3)
+void __cdecl MemCard_SetMemcardError(MemcardError *error,char *errorString,int errorCode)
 
 {
-  if (param_1 == (MemcardError *)0x0) {
+  if (error == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(error != nullptr)","%s");
   }
-  param_1->errorString = param_2;
-  param_1->errorCode = param_3;
-  param_1->isError = true;
+  error->errorString = errorString;
+  error->errorCode = errorCode;
+  error->isError = true;
   return;
 }
 
 
 // 140F63560  MemCard_ClearMemcardError  (qcommon/com_memorycard.cpp:532)
 
-void __cdecl MemCard_ClearMemcardError(MemcardError *param_1)
+void __cdecl MemCard_ClearMemcardError(MemcardError *error)
 
 {
-  if (param_1 == (MemcardError *)0x0) {
+  if (error == (MemcardError *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_memorycard.cpp",0x215,
                        ASSERT_TYPE_ASSERT,"(error != nullptr)","%s");
   }
-  param_1->isError = false;
-  *(undefined3 *)&param_1->field_0x1 = 0;
-  param_1->errorCode = 0;
-  param_1->errorString = (char *)0x0;
+  error->isError = false;
+  *(undefined3 *)&error->field_0x1 = 0;
+  error->errorCode = 0;
+  error->errorString = (char *)0x0;
   return;
 }
 

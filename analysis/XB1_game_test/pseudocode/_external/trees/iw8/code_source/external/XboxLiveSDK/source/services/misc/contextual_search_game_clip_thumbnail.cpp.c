@@ -45,14 +45,14 @@ contextual_search_game_clip_thumbnail(contextual_search_game_clip_thumbnail *thi
 contextual_search_game_clip_thumbnail * __thiscall
 xbox::services::contextual_search::contextual_search_game_clip_thumbnail::
 contextual_search_game_clip_thumbnail
-          (contextual_search_game_clip_thumbnail *this,uri *param_1,ulong64 param_2,
-          contextual_search_game_clip_thumbnail_type param_3)
+          (contextual_search_game_clip_thumbnail *this,uri *url,ulong64 fileSize,
+          contextual_search_game_clip_thumbnail_type thumbnailType)
 
 {
-  web::uri::uri(&this->m_url,param_1);
-  this->m_fileSize = param_2;
-  this->m_thumbnailType = param_3;
-  web::uri::~uri(param_1);
+  web::uri::uri(&this->m_url,url);
+  this->m_fileSize = fileSize;
+  this->m_thumbnailType = thumbnailType;
+  web::uri::~uri(url);
   return this;
 }
 
@@ -65,7 +65,7 @@ contextual_search_game_clip_thumbnail
 contextual_search_game_clip_thumbnail_type __cdecl
 xbox::services::contextual_search::contextual_search_game_clip_thumbnail::
 convert_string_to_thumbnail_type
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *value)
 
 {
   void *pvVar1;
@@ -90,9 +90,9 @@ convert_string_to_thumbnail_type
     pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
              CONCAT62(local_38._2_6_,local_38._0_2_);
   }
-  _Str1 = param_1;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  _Str1 = value;
+  if (7 < *(ulonglong *)&value->field_0x18) {
+    _Str1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
   }
   iVar2 = _wcsicmp((wchar_t *)_Str1,(wchar_t *)pbVar6);
   if (7 < (ulonglong)local_38._24_8_) {
@@ -123,11 +123,10 @@ convert_string_to_thumbnail_type
       pbVar6 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                CONCAT62(local_38._2_6_,local_38._0_2_);
     }
-    if (7 < *(ulonglong *)&param_1->field_0x18) {
-      param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                 param_1;
+    if (7 < *(ulonglong *)&value->field_0x18) {
+      value = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)value;
     }
-    iVar2 = _wcsicmp((wchar_t *)param_1,(wchar_t *)pbVar6);
+    iVar2 = _wcsicmp((wchar_t *)value,(wchar_t *)pbVar6);
     if (7 < (ulonglong)local_38._24_8_) {
       pvVar1 = (void *)CONCAT62(local_38._2_6_,local_38._0_2_);
       uVar5 = local_38._24_8_ * 2 + 2;
@@ -165,7 +164,7 @@ xbox::services::contextual_search::contextual_search_game_clip_thumbnail::_Deser
   error_category *peVar4;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  uri *this;
+  uri *other;
   ulong64 uVar7;
   void *pvVar8;
   ulonglong uVar9;
@@ -275,13 +274,13 @@ xbox::services::contextual_search::contextual_search_game_clip_thumbnail::_Deser
               (&local_230,L"Uri");
     pbVar5 = utils::extract_json_string(&local_170,param_1,&local_1d0,&local_358,false,&local_1b0);
     pbVar6 = utils::extract_json_string(&local_190,param_1,&local_230,&local_358,false,&local_210);
-    this = (uri *)web::uri::uri(&local_328,pbVar6);
+    other = (uri *)web::uri::uri(&local_328,pbVar6);
     cVar3 = convert_string_to_thumbnail_type(pbVar5);
     uVar7 = utils::extract_json_uint52(param_1,&local_1f0,&local_358,false,0);
-    web::uri::uri(&local_148,this);
+    web::uri::uri(&local_148,other);
     local_60 = uVar7;
     local_58 = cVar3;
-    web::uri::~uri(this);
+    web::uri::~uri(other);
     if (7 < (ulonglong)local_190._24_8_) {
       uVar9 = local_190._24_8_ * 2 + 2;
       pvVar1 = (void *)CONCAT62(local_190._2_6_,local_190._0_2_);
@@ -564,8 +563,8 @@ xbox::services::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>::
 xbox_live_result<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>
           (xbox_live_result<xbox::services::contextual_search::contextual_search_game_clip_thumbnail>
-           *this,contextual_search_game_clip_thumbnail *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+           *this,contextual_search_game_clip_thumbnail *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -576,49 +575,49 @@ xbox_live_result<xbox::services::contextual_search::contextual_search_game_clip_
   undefined8 uVar6;
   int iVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  web::uri::uri((uri *)this,&param_1->m_url);
-  iVar7 = param_2->_Myval;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_payload).m_fileSize = param_1->m_fileSize;
-  (this->m_payload).m_thumbnailType = param_1->m_thumbnailType;
+  web::uri::uri((uri *)this,&payload->m_url);
+  iVar7 = errorCode->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_payload).m_fileSize = payload->m_fileSize;
+  (this->m_payload).m_thumbnailType = payload->m_thumbnailType;
   (this->m_errorCode)._Myval = iVar7;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  web::uri::~uri(&param_1->m_url);
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  web::uri::~uri(&payload->m_url);
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -632,25 +631,25 @@ xbox::services::contextual_search::contextual_search_game_clip_thumbnail::
 {
   void *pvVar1;
   longlong lVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong uVar3;
   
   web::details::uri_components::~uri_components(&(this->m_url).m_components);
-  uVar4 = *(ulonglong *)&(this->m_url).m_uri.field_0x18;
-  if (7 < uVar4) {
+  uVar3 = *(ulonglong *)&(this->m_url).m_uri.field_0x18;
+  if (7 < uVar3) {
     pvVar1 = *(void **)&(this->m_url).m_uri;
-    lVar2 = uVar4 * 2;
-    uVar4 = lVar2 + 2;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      uVar4 = lVar2 + 0x29;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    lVar2 = uVar3 * 2;
+    uVar3 = lVar2 + 2;
+    ptr = pvVar1;
+    if (0xfff < uVar3) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      uVar3 = lVar2 + 0x29;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,uVar3);
   }
   *(undefined8 *)&(this->m_url).m_uri.field_0x18 = 7;
   *(undefined8 *)&(this->m_url).m_uri.field_0x10 = 0;

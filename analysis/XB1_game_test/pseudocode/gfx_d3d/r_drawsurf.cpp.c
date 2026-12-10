@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl qsortArray<GfxSortDrawSurfsInterface,GfxDrawSurf>(GfxDrawSurf *param_1,int param_2)
+void __cdecl qsortArray<GfxSortDrawSurfsInterface,GfxDrawSurf>(GfxDrawSurf *elems,int count)
 
 {
   ulonglong uVar1;
@@ -30,14 +30,14 @@ void __cdecl qsortArray<GfxSortDrawSurfsInterface,GfxDrawSurf>(GfxDrawSurf *para
   ulonglong local_48;
   GfxDrawSurf *pGVar11;
   
-  if (param_2 < 2) {
+  if (count < 2) {
     return;
   }
   local_48 = __security_cookie ^ (ulonglong)auStackY_298;
-  pGVar12 = param_1 + (param_2 + -1);
+  pGVar12 = elems + (count + -1);
   lVar13 = 0;
 LAB_14229de8e:
-  lVar14 = (longlong)pGVar12 - (longlong)param_1 >> 4;
+  lVar14 = (longlong)pGVar12 - (longlong)elems >> 4;
   if (0xffffffff < lVar14 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -45,27 +45,27 @@ LAB_14229de8e:
   }
   iVar9 = (int)lVar14 + 1;
   if (8 < iVar9) {
-    uVar2 = (param_1->packed).p1;
+    uVar2 = (elems->packed).p1;
     pGVar15 = pGVar12 + 1;
     iVar9 = iVar9 / 2;
-    uVar1 = param_1[iVar9].packed.p0;
-    uVar6 = param_1[iVar9].packed.p1;
-    param_1[iVar9].packed.p0 = (param_1->packed).p0;
-    param_1[iVar9].packed.p1 = uVar2;
-    (param_1->packed).p0 = uVar1;
-    (param_1->packed).p1 = uVar6;
-    pGVar10 = param_1;
+    uVar1 = elems[iVar9].packed.p0;
+    uVar6 = elems[iVar9].packed.p1;
+    elems[iVar9].packed.p0 = (elems->packed).p0;
+    elems[iVar9].packed.p1 = uVar2;
+    (elems->packed).p0 = uVar1;
+    (elems->packed).p1 = uVar6;
+    pGVar10 = elems;
 LAB_14229dfbc:
     pGVar11 = pGVar10;
     pGVar10 = pGVar11 + 1;
     if (pGVar10 <= pGVar12) goto code_r0x00014229dfc5;
     goto LAB_14229dfeb;
   }
-  for (; lVar14 = lVar13, param_1 < pGVar12; pGVar12 = pGVar12 + -1) {
-    pGVar10 = param_1;
-    uVar6 = (param_1->packed).p0;
-    uVar1 = (param_1->packed).p1;
-    pGVar15 = param_1;
+  for (; lVar14 = lVar13, elems < pGVar12; pGVar12 = pGVar12 + -1) {
+    pGVar10 = elems;
+    uVar6 = (elems->packed).p0;
+    uVar1 = (elems->packed).p1;
+    pGVar15 = elems;
     while (uVar8 = uVar1, uVar7 = uVar6, pGVar11 = pGVar10, pGVar15 = pGVar15 + 1,
           pGVar15 <= pGVar12) {
       uVar1 = (pGVar15->packed).p1;
@@ -100,7 +100,7 @@ LAB_14229dfeb:
   do {
     pGVar16 = pGVar15;
     pGVar15 = pGVar16 + -1;
-    if (pGVar15 <= param_1) break;
+    if (pGVar15 <= elems) break;
     bVar17 = uVar6 < *(ulonglong *)((longlong)pGVar16 + -8);
     if (uVar6 == *(ulonglong *)((longlong)pGVar16 + -8)) {
       bVar17 = uVar1 <= (pGVar15->packed).p0;
@@ -116,13 +116,13 @@ LAB_14229dfeb:
     *(undefined8 *)((longlong)pGVar16 + -8) = uVar5;
     goto LAB_14229dfbc;
   }
-  uVar3 = (param_1->packed).p0;
-  uVar4 = (param_1->packed).p1;
-  (param_1->packed).p0 = (pGVar15->packed).p0;
-  (param_1->packed).p1 = uVar2;
+  uVar3 = (elems->packed).p0;
+  uVar4 = (elems->packed).p1;
+  (elems->packed).p0 = (pGVar15->packed).p0;
+  (elems->packed).p1 = uVar2;
   (pGVar15->packed).p0 = uVar3;
   *(ulong64 *)((longlong)pGVar16 + -8) = uVar4;
-  if ((longlong)((longlong)pGVar15 + (-0x10 - (longlong)param_1) & 0xfffffffffffffff0U) <
+  if ((longlong)((longlong)pGVar15 + (-0x10 - (longlong)elems) & 0xfffffffffffffff0U) <
       (longlong)((longlong)pGVar12 - (longlong)pGVar10 & 0xfffffffffffffff0U)) {
     if (pGVar10 < pGVar12) {
       auStack_228[lVar13] = pGVar10;
@@ -131,16 +131,16 @@ LAB_14229dfeb:
     }
     pGVar12 = pGVar16 + -2;
     lVar14 = lVar13;
-    if (param_1 < pGVar12) goto LAB_14229de8e;
+    if (elems < pGVar12) goto LAB_14229de8e;
   }
   else {
-    if (param_1 <= pGVar15) {
-      auStack_228[lVar13] = param_1;
+    if (elems <= pGVar15) {
+      auStack_228[lVar13] = elems;
       alStack_138[lVar13] = (longlong)(pGVar16 + -2);
       lVar13 = lVar13 + 1;
     }
     lVar14 = lVar13;
-    param_1 = pGVar10;
+    elems = pGVar10;
     if (pGVar10 < pGVar12) goto LAB_14229de8e;
   }
 LAB_14229e0a6:
@@ -149,7 +149,7 @@ LAB_14229e0a6:
     return;
   }
   pGVar12 = (GfxDrawSurf *)alStack_138[lVar13];
-  param_1 = (GfxDrawSurf *)auStack_228[lVar13];
+  elems = (GfxDrawSurf *)auStack_228[lVar13];
   goto LAB_14229de8e;
 }
 
@@ -158,18 +158,18 @@ LAB_14229e0a6:
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl R_SortDrawSurfs(GfxDrawSurf *param_1,int param_2)
+void __cdecl R_SortDrawSurfs(GfxDrawSurf *drawSurfList,int surfCount)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   undefined8 uVar3;
   bool bVar4;
-  ThreadContext TVar5;
-  void *pvVar6;
+  ThreadContext threadContext;
+  void *pvVar5;
   
-  pvVar6 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar6 + 0x1280);
+  pvVar5 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar5 + 0x1280);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -189,8 +189,8 @@ void __cdecl R_SortDrawSurfs(GfxDrawSurf *param_1,int param_2)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
-  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar5 + 0x828);
+  if (*puVar2 < (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -204,23 +204,23 @@ void __cdecl R_SortDrawSurfs(GfxDrawSurf *param_1,int param_2)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar5 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x1288) = (int)uVar3;
+  *(int *)((longlong)pvVar5 + (longlong)(int)*puVar1 * 4 + 0x1288) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar5 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar5 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,0x42,(char *)0x0,0);
-  qsortArray<GfxSortDrawSurfsInterface,GfxDrawSurf>(param_1,param_2);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x42,(char *)0x0,0);
+  qsortArray<GfxSortDrawSurfsInterface,GfxDrawSurf>(drawSurfList,surfCount);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -228,32 +228,32 @@ void __cdecl R_SortDrawSurfs(GfxDrawSurf *param_1,int param_2)
 
 // 14229E1E0  GCD  (gfx_d3d/r_drawsurf.cpp:332)
 
-int __cdecl GCD(int param_1,int param_2)
+int __cdecl GCD(int greater,int lesser)
 
 {
   longlong lVar1;
   int iVar2;
   int iVar3;
   
-  iVar3 = param_2;
-  param_1 = param_1;
-  if (param_1 < param_2) {
+  iVar3 = lesser;
+  greater = greater;
+  if (greater < lesser) {
     do {
-      param_2 = param_1;
-      param_1 = iVar3;
-      iVar3 = param_2;
-    } while (param_1 < param_2);
+      lesser = greater;
+      greater = iVar3;
+      iVar3 = lesser;
+    } while (greater < lesser);
   }
-  if (param_2 != 0) {
-    lVar1 = (longlong)param_1 % (longlong)param_2;
+  if (lesser != 0) {
+    lVar1 = (longlong)greater % (longlong)lesser;
     iVar3 = (int)lVar1;
     while (iVar3 != 0) {
       iVar2 = (int)lVar1;
-      lVar1 = (longlong)param_2 % (longlong)iVar2;
-      param_2 = iVar2;
+      lVar1 = (longlong)lesser % (longlong)iVar2;
+      lesser = iVar2;
       iVar3 = (int)lVar1;
     }
-    return param_2;
+    return lesser;
   }
   return 0;
 }
@@ -280,7 +280,7 @@ int __cdecl GCD(int param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint param_1,uint param_2,uint param_3)
+void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint i0,uint i1,uint i2)
 
 {
   GfxSurface *pGVar1;
@@ -314,23 +314,23 @@ void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint param_1,uint param_2,uint par
   ulonglong uVar30;
   int iVar31;
   ulonglong uVar32;
-  int iVar33;
-  ulonglong uVar34;
+  int lesser;
+  ulonglong uVar33;
   ulonglong uVar28;
   
-  uVar32 = (ulonglong)param_1;
-  iVar33 = param_2 - param_1;
+  uVar32 = (ulonglong)i0;
+  lesser = i1 - i0;
   pGVar4 = ((rgp.world)->surfaces).surfaces;
-  uVar29 = param_3 - param_2;
+  uVar29 = i2 - i1;
   pGVar5 = ((rgp.world)->surfaces).surfaceBounds;
-  if (iVar33 < (int)uVar29) {
-    uVar29 = GCD(uVar29,iVar33);
+  if (lesser < (int)uVar29) {
+    uVar29 = GCD(uVar29,lesser);
   }
   else {
     if (uVar29 == 0) {
       return;
     }
-    lVar6 = (longlong)iVar33 % (longlong)(int)uVar29;
+    lVar6 = (longlong)lesser % (longlong)(int)uVar29;
     iVar31 = (int)lVar6;
     while (iVar31 != 0) {
       uVar7 = (uint)lVar6;
@@ -340,7 +340,7 @@ void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint param_1,uint param_2,uint par
     }
   }
   if (uVar29 != 0) {
-    uVar34 = (ulonglong)uVar29;
+    uVar33 = (ulonglong)uVar29;
     do {
       uVar30 = uVar32 & 0xffffffff;
       pGVar1 = pGVar4 + uVar30;
@@ -359,8 +359,8 @@ void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint param_1,uint param_2,uint par
       uVar9 = *(undefined8 *)((longlong)&pGVar5[uVar30].bounds.midPoint + 8);
       uVar3 = *(undefined8 *)((longlong)&pGVar5[uVar30].bounds.halfSize + 4);
       uVar30 = uVar32 & 0xffffffff;
-      while ((uVar27 = (int)uVar30 + iVar33, uVar27 < param_3 ||
-             (uVar27 = uVar27 - (param_3 - param_1), uVar27 != (uint)uVar32))) {
+      while ((uVar27 = (int)uVar30 + lesser, uVar27 < i2 ||
+             (uVar27 = uVar27 - (i2 - i0), uVar27 != (uint)uVar32))) {
         uVar28 = (ulonglong)uVar27;
         pGVar1 = pGVar4 + uVar28;
         iVar13 = (pGVar1->tris).displacementParmsOffset;
@@ -408,8 +408,8 @@ void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint param_1,uint param_2,uint par
       *(undefined8 *)&pGVar5[uVar30].bounds.midPoint = uVar8;
       *(undefined8 *)((longlong)&pGVar5[uVar30].bounds.midPoint + 8) = uVar9;
       *(undefined8 *)((longlong)&pGVar5[uVar30].bounds.halfSize + 4) = uVar3;
-      uVar34 = uVar34 - 1;
-    } while (uVar34 != 0);
+      uVar33 = uVar33 - 1;
+    } while (uVar33 != 0);
   }
   return;
 }
@@ -436,7 +436,7 @@ void __cdecl R_SwapAdjacentWorldSurfaceRanges(uint param_1,uint param_2,uint par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_BrushModelSurfacesAreSorted(uint param_1)
+int __cdecl R_BrushModelSurfacesAreSorted(uint modelIndex)
 
 {
   uint uVar1;
@@ -445,9 +445,9 @@ int __cdecl R_BrushModelSurfacesAreSorted(uint param_1)
   Material **ppMVar5;
   ulonglong uVar4;
   
-  uVar1 = (rgp.world)->models[param_1].surfaceCount;
+  uVar1 = (rgp.world)->models[modelIndex].surfaceCount;
   if (uVar1 != 0) {
-    uVar3 = (rgp.world)->models[param_1].startSurfIndex;
+    uVar3 = (rgp.world)->models[modelIndex].startSurfIndex;
     pGVar2 = ((rgp.world)->surfaces).surfaces;
     uVar1 = uVar1 + uVar3;
     uVar3 = uVar3 + 1;
@@ -490,71 +490,71 @@ int __cdecl R_BrushModelSurfacesAreSorted(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SortBrushModelSurfaces(uint param_1)
+void __cdecl R_SortBrushModelSurfaces(uint modelIndex)
 
 {
   byte bVar1;
   uint uVar2;
   uint uVar3;
   GfxSurface *pGVar4;
+  uint i0;
   uint uVar5;
-  uint uVar6;
-  uint uVar8;
-  Material **ppMVar9;
-  uint uVar10;
-  uint uVar11;
-  ulonglong uVar7;
+  uint i2;
+  Material **ppMVar7;
+  uint i1;
+  uint i0_00;
+  ulonglong uVar6;
   
-  uVar2 = (rgp.world)->models[param_1].surfaceCount;
+  uVar2 = (rgp.world)->models[modelIndex].surfaceCount;
   if (uVar2 == 0) {
     return;
   }
   pGVar4 = ((rgp.world)->surfaces).surfaces;
-  uVar3 = (rgp.world)->models[param_1].startSurfIndex;
+  uVar3 = (rgp.world)->models[modelIndex].startSurfIndex;
   uVar2 = uVar2 + uVar3;
-  uVar10 = uVar3 + 1;
+  i1 = uVar3 + 1;
 joined_r0x00014229e5ad:
   while( true ) {
-    if (uVar2 <= uVar10) {
+    if (uVar2 <= i1) {
       return;
     }
-    uVar6 = uVar10 - 1;
-    uVar7 = (ulonglong)uVar6;
-    ppMVar9 = &pGVar4[uVar7].material;
-    bVar1 = (pGVar4[uVar10].material)->sortKey;
-    if (0 < (int)((uint)(*ppMVar9)->sortKey - (uint)bVar1)) break;
-    uVar10 = uVar10 + 1;
+    uVar5 = i1 - 1;
+    uVar6 = (ulonglong)uVar5;
+    ppMVar7 = &pGVar4[uVar6].material;
+    bVar1 = (pGVar4[i1].material)->sortKey;
+    if (0 < (int)((uint)(*ppMVar7)->sortKey - (uint)bVar1)) break;
+    i1 = i1 + 1;
   }
-  while (uVar5 = (uint)uVar7, uVar11 = uVar5, uVar3 < uVar6) {
-    uVar6 = uVar5 - 1;
-    if ((pGVar4[uVar6].material)->sortKey != (*ppMVar9)->sortKey) break;
-    ppMVar9 = ppMVar9 + -5;
-    uVar7 = (ulonglong)uVar6;
+  while (i0 = (uint)uVar6, i0_00 = i0, uVar3 < uVar5) {
+    uVar5 = i0 - 1;
+    if ((pGVar4[uVar5].material)->sortKey != (*ppMVar7)->sortKey) break;
+    ppMVar7 = ppMVar7 + -5;
+    uVar6 = (ulonglong)uVar5;
   }
   do {
-    if (uVar11 <= uVar3) break;
-    uVar11 = (uint)uVar7;
-    uVar6 = uVar11 - 1;
-    if ((int)((uint)(pGVar4[uVar6].material)->sortKey - (uint)bVar1) < 1) break;
-    uVar7 = (ulonglong)uVar6;
-    uVar11 = uVar6;
+    if (i0_00 <= uVar3) break;
+    i0_00 = (uint)uVar6;
+    uVar5 = i0_00 - 1;
+    if ((int)((uint)(pGVar4[uVar5].material)->sortKey - (uint)bVar1) < 1) break;
+    uVar6 = (ulonglong)uVar5;
+    i0_00 = uVar5;
   } while( true );
-  uVar6 = uVar10;
+  uVar5 = i1;
   do {
-    uVar6 = uVar6 + 1;
-    uVar7 = (ulonglong)uVar6;
-    uVar8 = uVar6;
-    if (uVar2 <= uVar6) break;
-  } while ((uint)bVar1 == (uint)(pGVar4[uVar7].material)->sortKey);
-  while ((uVar8 < uVar2 &&
-         (uVar8 = (uint)uVar7, 0 < (int)((uint)bVar1 - (uint)(pGVar4[uVar7].material)->sortKey)))) {
-    uVar7 = (ulonglong)(uVar8 + 1);
-    uVar8 = uVar8 + 1;
+    uVar5 = uVar5 + 1;
+    uVar6 = (ulonglong)uVar5;
+    i2 = uVar5;
+    if (uVar2 <= uVar5) break;
+  } while ((uint)bVar1 == (uint)(pGVar4[uVar6].material)->sortKey);
+  while ((i2 < uVar2 &&
+         (i2 = (uint)uVar6, 0 < (int)((uint)bVar1 - (uint)(pGVar4[uVar6].material)->sortKey)))) {
+    uVar6 = (ulonglong)(i2 + 1);
+    i2 = i2 + 1;
   }
-  R_SwapAdjacentWorldSurfaceRanges(uVar5,uVar10,uVar6);
-  uVar10 = (uVar6 - uVar10) + uVar5;
-  R_SwapAdjacentWorldSurfaceRanges(uVar11,uVar5,uVar10);
-  R_SwapAdjacentWorldSurfaceRanges(uVar10,uVar6,uVar8);
+  R_SwapAdjacentWorldSurfaceRanges(i0,i1,uVar5);
+  i1 = (uVar5 - i1) + i0;
+  R_SwapAdjacentWorldSurfaceRanges(i0_00,i0,i1);
+  R_SwapAdjacentWorldSurfaceRanges(i1,uVar5,i2);
   goto joined_r0x00014229e5ad;
 }
 
@@ -596,22 +596,22 @@ int __cdecl R_SortWorldModelSurfaces(void)
   uint *puVar4;
   GfxSurface *pGVar5;
   uint *puVar6;
+  uint i0;
   uint uVar7;
-  uint uVar8;
-  int iVar9;
-  uint uVar10;
-  Material **ppMVar11;
-  uint uVar12;
+  int iVar8;
+  uint uVar9;
+  Material **ppMVar10;
+  uint uVar11;
+  uint i2;
+  Material **ppMVar12;
   uint uVar13;
-  Material **ppMVar14;
-  uint uVar15;
-  ulonglong uVar16;
+  ulonglong uVar14;
+  ulonglong uVar15;
+  uint uVar16;
   ulonglong uVar17;
-  uint uVar18;
-  ulonglong uVar19;
   int local_res8;
   
-  uVar19 = 1;
+  uVar17 = 1;
   local_res8 = 0;
   puVar4 = ((rgp.world)->dpvs).sortedSurfIndex;
   pGVar5 = ((rgp.world)->surfaces).surfaces;
@@ -620,124 +620,123 @@ int __cdecl R_SortWorldModelSurfaces(void)
     return 0;
   }
 LAB_14229f619:
-  uVar17 = 0;
-  uVar18 = (uint)uVar19;
-  uVar12 = uVar18 - 1;
-  ppMVar11 = &pGVar5[uVar12].material;
-  bVar2 = (pGVar5[uVar19].material)->sortKey;
-  if (0 < (int)((uint)(*ppMVar11)->sortKey - (uint)bVar2)) {
+  uVar15 = 0;
+  uVar16 = (uint)uVar17;
+  uVar11 = uVar16 - 1;
+  ppMVar10 = &pGVar5[uVar11].material;
+  bVar2 = (pGVar5[uVar17].material)->sortKey;
+  if (0 < (int)((uint)(*ppMVar10)->sortKey - (uint)bVar2)) {
     local_res8 = 1;
-    uVar19 = (ulonglong)uVar12;
-    while (uVar7 = (uint)uVar19, uVar10 = uVar7, uVar12 != 0) {
-      uVar12 = uVar7 - 1;
-      if ((pGVar5[uVar12].material)->sortKey != (*ppMVar11)->sortKey) break;
-      ppMVar11 = ppMVar11 + -5;
-      uVar19 = (ulonglong)uVar12;
+    uVar17 = (ulonglong)uVar11;
+    while (i0 = (uint)uVar17, uVar9 = i0, uVar11 != 0) {
+      uVar11 = i0 - 1;
+      if ((pGVar5[uVar11].material)->sortKey != (*ppMVar10)->sortKey) break;
+      ppMVar10 = ppMVar10 + -5;
+      uVar17 = (ulonglong)uVar11;
     }
     do {
-      uVar12 = 0;
-      if (uVar10 == 0) goto LAB_14229f6bd;
-      uVar12 = (uint)uVar19;
-      uVar10 = uVar12 - 1;
-      if ((int)((uint)(pGVar5[uVar10].material)->sortKey - (uint)bVar2) < 1) goto LAB_14229f6bd;
-      uVar19 = (ulonglong)uVar10;
+      uVar11 = 0;
+      if (uVar9 == 0) goto LAB_14229f6bd;
+      uVar11 = (uint)uVar17;
+      uVar9 = uVar11 - 1;
+      if ((int)((uint)(pGVar5[uVar9].material)->sortKey - (uint)bVar2) < 1) goto LAB_14229f6bd;
+      uVar17 = (ulonglong)uVar9;
     } while( true );
   }
-  uVar18 = uVar18 + 1;
+  uVar16 = uVar16 + 1;
   goto LAB_14229f84d;
 LAB_14229f6bd:
-  uVar10 = uVar18;
+  uVar9 = uVar16;
   do {
-    uVar10 = uVar10 + 1;
-    uVar19 = (ulonglong)uVar10;
-    uVar13 = uVar10;
-    if (uVar3 <= uVar10) break;
-  } while ((uint)bVar2 == (uint)(pGVar5[uVar19].material)->sortKey);
-  while ((uVar13 < uVar3 &&
-         (uVar13 = (uint)uVar19, 0 < (int)((uint)bVar2 - (uint)(pGVar5[uVar19].material)->sortKey)))
-        ) {
-    uVar19 = (ulonglong)(uVar13 + 1);
-    uVar13 = uVar13 + 1;
+    uVar9 = uVar9 + 1;
+    uVar17 = (ulonglong)uVar9;
+    i2 = uVar9;
+    if (uVar3 <= uVar9) break;
+  } while ((uint)bVar2 == (uint)(pGVar5[uVar17].material)->sortKey);
+  while ((i2 < uVar3 &&
+         (i2 = (uint)uVar17, 0 < (int)((uint)bVar2 - (uint)(pGVar5[uVar17].material)->sortKey)))) {
+    uVar17 = (ulonglong)(i2 + 1);
+    i2 = i2 + 1;
   }
-  uVar19 = uVar17;
+  uVar17 = uVar15;
   if ((rgp.world)->models->surfaceCount != 0) {
     do {
-      uVar15 = puVar4[uVar19];
-      if ((uVar12 <= uVar15) && (uVar15 < uVar13)) {
-        iVar9 = uVar15 - uVar18;
-        if (uVar15 < uVar7) {
-          uVar8 = iVar9 + uVar10;
+      uVar13 = puVar4[uVar17];
+      if ((uVar11 <= uVar13) && (uVar13 < i2)) {
+        iVar8 = uVar13 - uVar16;
+        if (uVar13 < i0) {
+          uVar7 = iVar8 + uVar9;
         }
-        else if (uVar15 < uVar18) {
-          uVar8 = iVar9 + uVar13;
+        else if (uVar13 < uVar16) {
+          uVar7 = iVar8 + i2;
         }
         else {
-          uVar8 = iVar9 + uVar12;
-          if (uVar10 <= uVar15) {
-            uVar8 = iVar9 + uVar7;
+          uVar7 = iVar8 + uVar11;
+          if (uVar9 <= uVar13) {
+            uVar7 = iVar8 + i0;
           }
         }
-        puVar4[uVar19] = uVar8;
+        puVar4[uVar17] = uVar7;
       }
-      uVar15 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)uVar15;
-    } while (uVar15 < (rgp.world)->models->surfaceCount);
+      uVar13 = (int)uVar17 + 1;
+      uVar17 = (ulonglong)uVar13;
+    } while (uVar13 < (rgp.world)->models->surfaceCount);
   }
   if (((rgp.world)->shadowGeomOptimized != (GfxShadowGeometry *)0x0) &&
-     (uVar19 = uVar17, (rgp.world)->primaryLightCount != 0)) {
+     (uVar17 = uVar15, (rgp.world)->primaryLightCount != 0)) {
     do {
-      pGVar1 = (rgp.world)->shadowGeomOptimized + uVar19;
-      uVar16 = uVar17;
-      if ((rgp.world)->shadowGeomOptimized[uVar19].surfaceCount != 0) {
+      pGVar1 = (rgp.world)->shadowGeomOptimized + uVar17;
+      uVar14 = uVar15;
+      if ((rgp.world)->shadowGeomOptimized[uVar17].surfaceCount != 0) {
         do {
           puVar6 = pGVar1->sortedSurfIndex;
-          uVar15 = puVar6[uVar16];
-          if ((uVar12 <= uVar15) && (uVar15 < uVar13)) {
-            iVar9 = uVar15 - uVar18;
-            if (uVar15 < uVar7) {
-              uVar8 = iVar9 + uVar10;
+          uVar13 = puVar6[uVar14];
+          if ((uVar11 <= uVar13) && (uVar13 < i2)) {
+            iVar8 = uVar13 - uVar16;
+            if (uVar13 < i0) {
+              uVar7 = iVar8 + uVar9;
             }
-            else if (uVar15 < uVar18) {
-              uVar8 = iVar9 + uVar13;
+            else if (uVar13 < uVar16) {
+              uVar7 = iVar8 + i2;
             }
             else {
-              uVar8 = iVar9 + uVar12;
-              if (uVar10 <= uVar15) {
-                uVar8 = iVar9 + uVar7;
+              uVar7 = iVar8 + uVar11;
+              if (uVar9 <= uVar13) {
+                uVar7 = iVar8 + i0;
               }
             }
-            puVar6[uVar16] = uVar8;
+            puVar6[uVar14] = uVar7;
           }
-          uVar15 = (int)uVar16 + 1;
-          uVar16 = (ulonglong)uVar15;
-        } while (uVar15 < pGVar1->surfaceCount);
+          uVar13 = (int)uVar14 + 1;
+          uVar14 = (ulonglong)uVar13;
+        } while (uVar13 < pGVar1->surfaceCount);
       }
-      uVar15 = (int)uVar19 + 1;
-      uVar19 = (ulonglong)uVar15;
-    } while (uVar15 < (rgp.world)->primaryLightCount);
+      uVar13 = (int)uVar17 + 1;
+      uVar17 = (ulonglong)uVar13;
+    } while (uVar13 < (rgp.world)->primaryLightCount);
   }
-  R_SwapAdjacentWorldSurfaceRanges(uVar7,uVar18,uVar10);
-  uVar18 = (uVar10 - uVar18) + uVar7;
-  R_SwapAdjacentWorldSurfaceRanges(uVar12,uVar7,uVar18);
-  R_SwapAdjacentWorldSurfaceRanges(uVar18,uVar10,uVar13);
+  R_SwapAdjacentWorldSurfaceRanges(i0,uVar16,uVar9);
+  uVar16 = (uVar9 - uVar16) + i0;
+  R_SwapAdjacentWorldSurfaceRanges(uVar11,i0,uVar16);
+  R_SwapAdjacentWorldSurfaceRanges(uVar16,uVar9,i2);
 LAB_14229f84d:
-  uVar19 = (ulonglong)uVar18;
-  if (uVar3 <= uVar18) {
-    ppMVar11 = &pGVar5[1].material;
-    ppMVar14 = &pGVar5->material;
-    uVar19 = (ulonglong)(uVar3 - 1);
+  uVar17 = (ulonglong)uVar16;
+  if (uVar3 <= uVar16) {
+    ppMVar10 = &pGVar5[1].material;
+    ppMVar12 = &pGVar5->material;
+    uVar17 = (ulonglong)(uVar3 - 1);
     do {
-      if (0 < (int)((uint)(*ppMVar14)->sortKey - (uint)(*ppMVar11)->sortKey)) {
+      if (0 < (int)((uint)(*ppMVar12)->sortKey - (uint)(*ppMVar10)->sortKey)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",0x2b3,
                            ASSERT_TYPE_ASSERT,
                            "(R_CompareWorldSurfs( &surfs[surfIndex - 1], &surfs[surfIndex] ) <= 0)",
                            "%s");
       }
-      ppMVar14 = ppMVar14 + 5;
-      ppMVar11 = ppMVar11 + 5;
-      uVar19 = uVar19 - 1;
-    } while (uVar19 != 0);
+      ppMVar12 = ppMVar12 + 5;
+      ppMVar10 = ppMVar10 + 5;
+      uVar17 = uVar17 - 1;
+    } while (uVar17 != 0);
     return local_res8;
   }
   goto LAB_14229f619;
@@ -764,14 +763,14 @@ LAB_14229f84d:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-Material * __cdecl R_FirstStaticModelMaterial(GfxStaticModelCollection *param_1)
+Material * __cdecl R_FirstStaticModelMaterial(GfxStaticModelCollection *smodelCollection)
 
 {
   XModel *pXVar1;
   Material *pMVar2;
   GfxStaticModel *pGVar3;
   
-  pGVar3 = ((rgp.world)->smodels).models + param_1->smodelIndex;
+  pGVar3 = ((rgp.world)->smodels).models + smodelCollection->smodelIndex;
   pXVar1 = pGVar3->model;
   if (pXVar1 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -941,8 +940,8 @@ void __cdecl R_SortStaticModelsTransientCheck(void)
 
 uint __cdecl
 R_UpdateAndSortStaticModels
-          (uint *param_1,ushort *param_2,R_SortStaticModels_HashBucket *param_3,
-          R_SortStaticModels_HashNode *param_4,uint param_5)
+          (uint *outMovedBegin,ushort *oldToNewIndexMap,R_SortStaticModels_HashBucket *hashBuckets,
+          R_SortStaticModels_HashNode *hashNodes,uint hashBucketCount)
 
 {
   ushort uVar1;
@@ -962,8 +961,8 @@ R_UpdateAndSortStaticModels
   ushort *puVar15;
   uint local_68;
   
-  uVar9 = (ulonglong)param_5;
-  for (pRVar4 = param_3; pRVar4 != param_3 + uVar9; pRVar4 = pRVar4 + 1) {
+  uVar9 = (ulonglong)hashBucketCount;
+  for (pRVar4 = hashBuckets; pRVar4 != hashBuckets + uVar9; pRVar4 = pRVar4 + 1) {
     pRVar4->headIndex = 0xffff;
   }
   local_68 = 0;
@@ -1027,14 +1026,14 @@ R_UpdateAndSortStaticModels
       uVar1 = (pGVar7->model->materialHandles[pGVar7->firstMtlSkinIndex]->drawSurf).fields.
               materialSortedIndex;
       uVar10 = (ushort)uVar12;
-      if (param_3[uVar1].headIndex == 0xffff) {
-        param_3[uVar1].headIndex = uVar10;
+      if (hashBuckets[uVar1].headIndex == 0xffff) {
+        hashBuckets[uVar1].headIndex = uVar10;
       }
       else {
-        param_4[param_3[uVar1].tailIndex].nextIndex = uVar10;
+        hashNodes[hashBuckets[uVar1].tailIndex].nextIndex = uVar10;
       }
-      param_3[uVar1].tailIndex = uVar10;
-      param_4[uVar12].nextIndex = 0xffff;
+      hashBuckets[uVar1].tailIndex = uVar10;
+      hashNodes[uVar12].nextIndex = 0xffff;
       uVar11 = (int)uVar12 + 1;
       uVar12 = (ulonglong)uVar11;
     } while (uVar11 < ((rgp.world)->smodels).collectionCount);
@@ -1042,10 +1041,10 @@ R_UpdateAndSortStaticModels
   uVar11 = ((rgp.world)->smodels).instanceCount;
   uVar3 = 0;
   uVar13 = 0;
-  if (param_5 != 0) {
+  if (hashBucketCount != 0) {
     do {
-      for (uVar1 = param_3->headIndex; uVar1 != 0xffff; uVar1 = param_4[uVar1].nextIndex) {
-        param_2[uVar1] = (ushort)uVar3;
+      for (uVar1 = hashBuckets->headIndex; uVar1 != 0xffff; uVar1 = hashNodes[uVar1].nextIndex) {
+        oldToNewIndexMap[uVar1] = (ushort)uVar3;
         uVar6 = uVar13;
         if (uVar1 != uVar3) {
           uVar6 = uVar3;
@@ -1061,17 +1060,17 @@ R_UpdateAndSortStaticModels
         uVar3 = uVar3 + 1;
         uVar13 = uVar6;
       }
-      param_3 = param_3 + 1;
+      hashBuckets = hashBuckets + 1;
       uVar9 = uVar9 - 1;
     } while (uVar9 != 0);
   }
   if (uVar3 == ((rgp.world)->smodels).collectionCount) {
     if (uVar13 < uVar11) {
-      *param_1 = 0;
+      *outMovedBegin = 0;
       uVar11 = 0;
     }
     else {
-      *param_1 = uVar11;
+      *outMovedBegin = uVar11;
       uVar11 = (uVar13 - uVar11) + 1;
     }
     return uVar11;
@@ -1481,25 +1480,25 @@ void __cdecl R_SortWorldSurfacesSetSurfacesCheck(void)
   uint uVar1;
   ulonglong uVar2;
   ulonglong uVar3;
-  int iVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  uint uVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  GfxSurfaceFlags *pGVar11;
-  ulonglong uVar7;
+  int line;
+  ulonglong uVar4;
+  uint uVar5;
+  uint uVar7;
+  char *expr;
+  ulonglong uVar8;
+  GfxSurfaceFlags *pGVar9;
+  ulonglong uVar6;
   
-  uVar5 = 0;
+  uVar4 = 0;
   uVar1 = (rgp.world)->models->surfaceCount;
   if (uVar1 != 0) {
-    uVar8 = 1;
-    pGVar11 = &(((rgp.world)->surfaces).surfaces)->flags;
-    uVar7 = uVar5;
-    uVar10 = uVar5;
+    uVar7 = 1;
+    pGVar9 = &(((rgp.world)->surfaces).surfaces)->flags;
+    uVar6 = uVar4;
+    uVar8 = uVar4;
     do {
-      uVar2 = ((*(Material **)(pGVar11 + -0x10))->drawSurf).packed.p0;
-      uVar3 = ((*(Material **)(pGVar11 + -0x10))->drawSurf).packed.p1;
+      uVar2 = ((*(Material **)(pGVar9 + -0x10))->drawSurf).packed.p0;
+      uVar3 = ((*(Material **)(pGVar9 + -0x10))->drawSurf).packed.p1;
       if ((uVar3 & 0x7800000) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",0x144,
@@ -1510,48 +1509,47 @@ void __cdecl R_SortWorldSurfacesSetSurfacesCheck(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",0x145,
                            ASSERT_TYPE_SANITY,"( drawSurf.fields.objectId == 0 )","%s");
       }
-      if (*(ulonglong *)(uVar10 + (longlong)((rgp.world)->surfaces).surfaceMaterials) != uVar2) {
+      if (*(ulonglong *)(uVar8 + (longlong)((rgp.world)->surfaces).surfaceMaterials) != uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",0x4e2,
                            ASSERT_TYPE_ASSERT,
                            "(rgp.world->surfaces.surfaceMaterials[surfIndex].packed.p0 == drawSurf.packed.p0)"
                            ,"%s");
       }
-      if (*(ulonglong *)((longlong)((rgp.world)->surfaces).surfaceMaterials + uVar10 + 8) != uVar3)
-      {
+      if (*(ulonglong *)((longlong)((rgp.world)->surfaces).surfaceMaterials + uVar8 + 8) != uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",0x4e3,
                            ASSERT_TYPE_ASSERT,
                            "(rgp.world->surfaces.surfaceMaterials[surfIndex].packed.p1 == drawSurf.packed.p1)"
                            ,"%s");
       }
-      if ((uint)uVar7 < uVar1) {
-        if (((uVar2 & 0x1000000000000000) == 0) || ((*pGVar11 & GFX_SURF_CASTS_SUN_SHADOW) == 0)) {
-          if ((((rgp.world)->dpvs).surfaceCastsSunShadow[uVar5 >> 5] & uVar8) != 0) {
-            iVar4 = 0x4ee;
-            pcVar9 = 
+      if ((uint)uVar6 < uVar1) {
+        if (((uVar2 & 0x1000000000000000) == 0) || ((*pGVar9 & GFX_SURF_CASTS_SUN_SHADOW) == 0)) {
+          if ((((rgp.world)->dpvs).surfaceCastsSunShadow[uVar4 >> 5] & uVar7) != 0) {
+            line = 0x4ee;
+            expr = 
             "(!(( rgp.world->dpvs.surfaceCastsSunShadow[surfIndex >> 5] ) & (1 << (surfIndex & 31))))"
             ;
             goto LAB_1422a019b;
           }
         }
-        else if ((((rgp.world)->dpvs).surfaceCastsSunShadow[uVar5 >> 5] & uVar8) == 0) {
-          iVar4 = 0x4ea;
-          pcVar9 = 
+        else if ((((rgp.world)->dpvs).surfaceCastsSunShadow[uVar4 >> 5] & uVar7) == 0) {
+          line = 0x4ea;
+          expr = 
           "(( rgp.world->dpvs.surfaceCastsSunShadow[surfIndex >> 5] ) & (1 << (surfIndex & 31)))";
 LAB_1422a019b:
                     /* WARNING: Subroutine does not return */
-          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",iVar4,
-                             ASSERT_TYPE_ASSERT,pcVar9,"%s");
+          CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurf.cpp",line,
+                             ASSERT_TYPE_ASSERT,expr,"%s");
         }
       }
-      uVar6 = (uint)uVar7 + 1;
-      uVar7 = (ulonglong)uVar6;
-      uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
-      uVar5 = uVar5 + 1;
-      uVar10 = uVar10 + 0x10;
-      pGVar11 = pGVar11 + 0x28;
-    } while (uVar6 < uVar1);
+      uVar5 = (uint)uVar6 + 1;
+      uVar6 = (ulonglong)uVar5;
+      uVar7 = uVar7 << 1 | (uint)((int)uVar7 < 0);
+      uVar4 = uVar4 + 1;
+      uVar8 = uVar8 + 0x10;
+      pGVar9 = pGVar9 + 0x28;
+    } while (uVar5 < uVar1);
   }
   return;
 }
@@ -1705,7 +1703,7 @@ bool __cdecl R_ShouldPerformStaticModelSort(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SortWorldSurfaces(int param_1)
+void __cdecl R_SortWorldSurfaces(int transientSort)
 
 {
   int iVar1;
@@ -1723,7 +1721,7 @@ void __cdecl R_SortWorldSurfaces(int param_1)
                        "( rgp.world->models[0].startSurfIndex ) = %i");
   }
   Sys_ProfBeginNamedEvent(0xff708090,"R_SortWorldModelSurfaces");
-  if (param_1 == 0) {
+  if (transientSort == 0) {
     R_SortWorldModelSurfaces();
     uVar2 = 1;
     if (1 < (rgp.world)->modelCount) {
@@ -1765,7 +1763,7 @@ void __cdecl R_SortWorldSurfaces(int param_1)
   }
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xff708090,"R_SortWorldSurfacesSetSurfaces");
-  if (param_1 == 0) {
+  if (transientSort == 0) {
     R_SortWorldSurfacesSetSurfaces();
     Sys_ProfEndNamedEvent();
     return;

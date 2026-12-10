@@ -44,7 +44,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_CalcCrosshairPosition(cg_t *param_1,float param_2,float param_3,float *param_4,float *param_5)
+CG_CalcCrosshairPosition(cg_t *cgameGlob,float screenWidth,float screenHeight,float *x,float *y)
 
 {
   float fVar1;
@@ -55,26 +55,27 @@ CG_CalcCrosshairPosition(cg_t *param_1,float param_2,float param_3,float *param_
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_b8;
-  local_98.v[0] = (param_1->gunAnglesExtrapolated).v[0];
-  local_98.v[1] = (param_1->gunAnglesExtrapolated).v[1];
-  local_98.v[2] = (param_1->refdefViewAngles).v[2];
+  local_98.v[0] = (cgameGlob->gunAnglesExtrapolated).v[0];
+  local_98.v[1] = (cgameGlob->gunAnglesExtrapolated).v[1];
+  local_98.v[2] = (cgameGlob->refdefViewAngles).v[2];
   AngleVectors(&local_98,&local_88,(vec3_t *)0x0,(vec3_t *)0x0);
-  fVar2 = local_88.v[1] * *(float *)((longlong)&(param_1->refdef).view.axis + 4) +
-          local_88.v[0] * *(float *)&(param_1->refdef).view.axis +
-          local_88.v[2] * *(float *)((longlong)&(param_1->refdef).view.axis + 8);
-  if ((fVar2 <= 0.0) || (fVar1 = (param_1->refdef).view.field0_0x0.fov.tanHalfFovX, fVar1 <= 0.0)) {
-    *param_4 = 0.0;
-    *param_5 = 0.0;
+  fVar2 = local_88.v[1] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 4) +
+          local_88.v[0] * *(float *)&(cgameGlob->refdef).view.axis +
+          local_88.v[2] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 8);
+  if ((fVar2 <= 0.0) || (fVar1 = (cgameGlob->refdef).view.field0_0x0.fov.tanHalfFovX, fVar1 <= 0.0))
+  {
+    *x = 0.0;
+    *y = 0.0;
   }
   else {
-    *param_4 = -(((local_88.v[1] * *(float *)((longlong)&(param_1->refdef).view.axis + 0x10) +
-                   local_88.v[0] * *(float *)((longlong)&(param_1->refdef).view.axis + 0xc) +
-                  local_88.v[2] * *(float *)((longlong)&(param_1->refdef).view.axis + 0x14)) /
-                 (fVar1 * fVar2)) * param_2 * 0.5);
-    *param_5 = -(((local_88.v[1] * *(float *)((longlong)&(param_1->refdef).view.axis + 0x1c) +
-                   local_88.v[0] * *(float *)((longlong)&(param_1->refdef).view.axis + 0x18) +
-                  local_88.v[2] * *(float *)((longlong)&(param_1->refdef).view.axis + 0x20)) /
-                 (fVar2 * (param_1->refdef).view.field0_0x0.fov.tanHalfFovY)) * param_3 * 0.5);
+    *x = -(((local_88.v[1] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 0x10) +
+             local_88.v[0] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 0xc) +
+            local_88.v[2] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 0x14)) /
+           (fVar1 * fVar2)) * screenWidth * 0.5);
+    *y = -(((local_88.v[1] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 0x1c) +
+             local_88.v[0] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 0x18) +
+            local_88.v[2] * *(float *)((longlong)&(cgameGlob->refdef).view.axis + 0x20)) /
+           (fVar2 * (cgameGlob->refdef).view.field0_0x0.fov.tanHalfFovY)) * screenHeight * 0.5);
   }
   return;
 }
@@ -107,38 +108,38 @@ CG_CalcCrosshairPosition(cg_t *param_1,float param_2,float param_3,float *param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-Weapon * __cdecl CG_GetReticleWeapon(LocalClientNum_t param_1,bool *param_2)
+Weapon * __cdecl CG_GetReticleWeapon(LocalClientNum_t localClientNum,bool *outIsAlternate)
 
 {
-  playerState_s *ppVar1;
-  BgWeaponMap *pBVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  Weapon *pWVar5;
+  playerState_s *ps;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  cg_t *pcVar2;
+  Weapon *pWVar3;
   
-  if (param_2 == (bool *)0x0) {
+  if (outIsAlternate == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(outIsAlternate)","%s");
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  if (CgWeaponMap::ms_instance[(int)param_1] != (CgWeaponMap *)0x0) {
-    pBVar2 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    bVar3 = BG_Offhand_IsPlayingGrenadeGesture(pBVar2,ppVar1);
-    if ((((bVar3) &&
-         (bVar3 = BG_Offhand_GrenadeGestureInterruptable(pBVar2,ppVar1,pcVar4->time), !bVar3)) &&
-        (bVar3 = BG_OffhandGestureWeaponWillDetonate(ppVar1), !bVar3)) &&
-       (bVar3 = BG_OFfhandGestureWeaponIsBeingPutAway(ppVar1), !bVar3)) {
-      *param_2 = false;
-      pWVar5 = BG_GetOffhandGestureWeapon(pBVar2,ppVar1);
-      return pWVar5;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar2->predictedPlayerState;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] != (CgWeaponMap *)0x0) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+    bVar1 = BG_Offhand_IsPlayingGrenadeGesture(weaponMap,ps);
+    if ((((bVar1) &&
+         (bVar1 = BG_Offhand_GrenadeGestureInterruptable(weaponMap,ps,pcVar2->time), !bVar1)) &&
+        (bVar1 = BG_OffhandGestureWeaponWillDetonate(ps), !bVar1)) &&
+       (bVar1 = BG_OFfhandGestureWeaponIsBeingPutAway(ps), !bVar1)) {
+      *outIsAlternate = false;
+      pWVar3 = BG_GetOffhandGestureWeapon(weaponMap,ps);
+      return pWVar3;
     }
-    bVar3 = BG_UsingAlternate(ppVar1);
-    *param_2 = bVar3;
-    pWVar5 = BG_GetViewmodelWeapon(pBVar2,ppVar1);
-    return pWVar5;
+    bVar1 = BG_UsingAlternate(ps);
+    *outIsAlternate = bVar1;
+    pWVar3 = BG_GetViewmodelWeapon(weaponMap,ps);
+    return pWVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
@@ -173,62 +174,62 @@ Weapon * __cdecl CG_GetReticleWeapon(LocalClientNum_t param_1,bool *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_GetWeapReticleZoom(cg_t *param_1,float *param_2)
+bool __cdecl CG_GetWeapReticleZoom(cg_t *cgameGlob,float *zoomResult)
 
 {
   bool bVar1;
   weapClass_t wVar2;
-  Weapon *pWVar3;
-  WeaponDef *pWVar4;
-  ADSOverlay *pAVar5;
-  float fVar6;
-  undefined1 auVar7 [64];
+  Weapon *r_weapon;
+  WeaponDef *pWVar3;
+  ADSOverlay *pAVar4;
+  float fVar5;
+  undefined1 auVar6 [64];
   bool local_res8 [8];
   
-  pWVar3 = CG_GetReticleWeapon(param_1->localClientNum,local_res8);
-  pWVar4 = BG_WeaponDef(pWVar3,local_res8[0]);
-  if (pWVar4 == (WeaponDef *)0x0) {
+  r_weapon = CG_GetReticleWeapon(cgameGlob->localClientNum,local_res8);
+  pWVar3 = BG_WeaponDef(r_weapon,local_res8[0]);
+  if (pWVar3 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  pAVar5 = BG_GetOverlay(pWVar3,local_res8[0]);
-  wVar2 = BG_GetWeaponClass(pWVar3,local_res8[0]);
-  if (((wVar2 == WEAPCLASS_TURRET) && (pWVar4->overlayInterface == WEAPOVERLAYINTERFACE_TURRETSCOPE)
-      ) || (pAVar5->shaderMat != (Material *)0x0)) {
+  pAVar4 = BG_GetOverlay(r_weapon,local_res8[0]);
+  wVar2 = BG_GetWeaponClass(r_weapon,local_res8[0]);
+  if (((wVar2 == WEAPCLASS_TURRET) && (pWVar3->overlayInterface == WEAPOVERLAYINTERFACE_TURRETSCOPE)
+      ) || (pAVar4->shaderMat != (Material *)0x0)) {
 LAB_141c86dc4:
-    auVar7 = ZEXT464((uint)(param_1->weaponPosFracAnimData).correctedWeaponPosFrac);
-    if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+    auVar6 = ZEXT464((uint)(cgameGlob->weaponPosFracAnimData).correctedWeaponPosFrac);
+    if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
-    if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (BgWeaponMap *)0x0)
-    {
+    if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] ==
+        (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x7a,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
     bVar1 = BG_IsUsingOffhandGestureWeaponADSSupport
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
-                       &param_1->predictedPlayerState);
-    fVar6 = auVar7._0_4_;
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum],
+                       &cgameGlob->predictedPlayerState);
+    fVar5 = auVar6._0_4_;
     if (bVar1) {
-      fVar6 = BG_GetOffhandAdsFrac(&param_1->predictedPlayerState);
+      fVar5 = BG_GetOffhandAdsFrac(&cgameGlob->predictedPlayerState);
     }
-    fVar6 = CG_GetWeaponZoom(param_1,pWVar3,fVar6,CG_FovSpace_Scene);
-    if (param_2 != (float *)0x0) {
-      *param_2 = fVar6;
+    fVar5 = CG_GetWeaponZoom(cgameGlob,r_weapon,fVar5,CG_FovSpace_Scene);
+    if (zoomResult != (float *)0x0) {
+      *zoomResult = fVar5;
     }
-    bVar1 = 0.01 < fVar6;
+    bVar1 = 0.01 < fVar5;
   }
   else {
-    if (pAVar5->reticle != WEAPOVERLAYRETICLE_NONE) {
-      bVar1 = CG_View_IsUsingDualFOV(param_1->localClientNum);
+    if (pAVar4->reticle != WEAPOVERLAYRETICLE_NONE) {
+      bVar1 = CG_View_IsUsingDualFOV(cgameGlob->localClientNum);
       if (!bVar1) goto LAB_141c86dc4;
     }
-    if (param_2 != (float *)0x0) {
-      *param_2 = 0.0;
+    if (zoomResult != (float *)0x0) {
+      *zoomResult = 0.0;
     }
     bVar1 = false;
   }
@@ -245,56 +246,54 @@ LAB_141c86dc4:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_DrawFrameOverlay(float param_1,float param_2,float param_3,float param_4,vec4_t *param_5,
-                   Material *param_6)
+CG_DrawFrameOverlay(float innerLeft,float innerRight,float innerTop,float innerBottom,vec4_t *color,
+                   Material *material)
 
 {
   undefined1 in_register_00001284 [60];
   undefined1 in_register_000012c4 [60];
-  float fVar1;
+  float s1;
+  undefined1 auVar1 [64];
+  float h;
+  float y;
   undefined1 auVar2 [64];
+  float t2;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  float h_00;
+  undefined1 auVar4 [64];
   int local_res8 [2];
   int local_res10 [2];
   float local_res18 [2];
   
-  auVar2._4_60_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  auVar5._4_60_ = in_register_00001284;
-  auVar5._0_4_ = param_3;
-  auVar9 = ZEXT1664(auVar5._0_16_);
-  auVar5 = ZEXT1664(auVar2._0_16_);
+  auVar1._4_60_ = in_register_000012c4;
+  auVar1._0_4_ = innerBottom;
+  auVar2._4_60_ = in_register_00001284;
+  auVar2._0_4_ = innerTop;
+  auVar4 = ZEXT1664(auVar2._0_16_);
+  auVar2 = ZEXT1664(auVar1._0_16_);
   CL_GetScreenDimensions(local_res8,local_res10,local_res18);
-  fVar6 = 1.0;
-  fVar1 = 0.0;
-  fVar7 = (float)local_res8[0];
-  fVar3 = (float)local_res10[0];
-  if (0.0 < param_1) {
-    CL_DrawStretchPicPhysical(0.0,0.0,param_1,fVar3,0.0,0.0,0.0,1.0,param_5,param_6);
+  t2 = 1.0;
+  s1 = 0.0;
+  fVar3 = (float)local_res8[0];
+  h = (float)local_res10[0];
+  if (0.0 < innerLeft) {
+    CL_DrawStretchPicPhysical(0.0,0.0,innerLeft,h,0.0,0.0,0.0,1.0,color,material);
   }
-  fVar8 = auVar9._0_4_;
-  if (param_2 < fVar7) {
-    CL_DrawStretchPicPhysical
-              (param_2,0.0,fVar7 - param_2,fVar3,fVar1,fVar1,fVar1,fVar6,param_5,param_6);
-    fVar8 = auVar9._0_4_;
+  h_00 = auVar4._0_4_;
+  if (innerRight < fVar3) {
+    CL_DrawStretchPicPhysical(innerRight,0.0,fVar3 - innerRight,h,s1,s1,s1,t2,color,material);
+    h_00 = auVar4._0_4_;
   }
-  fVar4 = auVar5._0_4_;
-  fVar7 = param_2 - param_1;
-  auVar2 = ZEXT464((uint)fVar7);
-  if (fVar1 < fVar8) {
-    CL_DrawStretchPicPhysical(param_1,0.0,fVar7,fVar8,fVar1,fVar1,fVar6,fVar1,param_5,param_6);
-    fVar7 = auVar2._0_4_;
-    fVar4 = auVar5._0_4_;
+  y = auVar2._0_4_;
+  fVar3 = innerRight - innerLeft;
+  auVar1 = ZEXT464((uint)fVar3);
+  if (s1 < h_00) {
+    CL_DrawStretchPicPhysical(innerLeft,0.0,fVar3,h_00,s1,s1,t2,s1,color,material);
+    fVar3 = auVar1._0_4_;
+    y = auVar2._0_4_;
   }
-  if (fVar4 < fVar3) {
-    CL_DrawStretchPicPhysical
-              (param_1,fVar4,fVar7,fVar3 - fVar4,fVar1,fVar1,fVar6,fVar1,param_5,param_6);
+  if (y < h) {
+    CL_DrawStretchPicPhysical(innerLeft,y,fVar3,h - y,s1,s1,t2,s1,color,material);
   }
   return;
 }
@@ -306,7 +305,7 @@ CG_DrawFrameOverlay(float param_1,float param_2,float param_3,float param_4,vec4
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgDrawSystem * __cdecl CgDrawSystem::GetDrawSystem(LocalClientNum_t param_1)
+CgDrawSystem * __cdecl CgDrawSystem::GetDrawSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -316,20 +315,20 @@ CgDrawSystem * __cdecl CgDrawSystem::GetDrawSystem(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the draw system for localClientNum %d but the draw system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw.h",0xb1,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_drawSystemArray[(int)param_1] == (CgDrawSystem *)0x0) {
+  if (ms_drawSystemArray[(int)localClientNum] == (CgDrawSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw.h",0xb2,
                        ASSERT_TYPE_ASSERT,"(ms_drawSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated draw system for localClientNum %d\n");
   }
-  return ms_drawSystemArray[(int)param_1];
+  return ms_drawSystemArray[(int)localClientNum];
 }
 
 
@@ -344,7 +343,8 @@ CgDrawSystem * __cdecl CgDrawSystem::GetDrawSystem(LocalClientNum_t param_1)
 
 Material * __cdecl
 CG_GetWeapOverlayMaterial
-          (LocalClientNum_t param_1,Weapon *param_2,bool param_3,ScreenPlacement *param_4)
+          (LocalClientNum_t localClientNum,Weapon *weapon,bool isAlternate,ScreenPlacement *scrPlace
+          )
 
 {
   bool bVar1;
@@ -354,19 +354,19 @@ CG_GetWeapOverlayMaterial
   Material *pMVar5;
   float fVar6;
   
-  if (param_4 == (ScreenPlacement *)0x0) {
+  if (scrPlace == (ScreenPlacement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(scrPlace)","%s");
   }
   fVar6 = 480.0;
-  bVar1 = (param_4->realViewportSize).v[1] <= 480.0;
-  bVar2 = CG_View_IsEMPJammed(param_1);
-  pAVar4 = BG_GetOverlay(param_2,param_3);
+  bVar1 = (scrPlace->realViewportSize).v[1] <= 480.0;
+  bVar2 = CG_View_IsEMPJammed(localClientNum);
+  pAVar4 = BG_GetOverlay(weapon,isAlternate);
   if (bVar1) {
     bVar3 = CL_Main_IsSplitscreenGame();
     if ((bVar3) &&
-       (fVar6 <= (param_4->realViewportSize).v[1] * 0.0020833334 * pAVar4->heightSplitscreen)) {
+       (fVar6 <= (scrPlace->realViewportSize).v[1] * 0.0020833334 * pAVar4->heightSplitscreen)) {
       bVar1 = false;
     }
   }
@@ -396,17 +396,17 @@ CG_GetWeapOverlayMaterial
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_DrawAdsOverlay(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *param_4,
-                 vec2_t *param_5)
+CG_DrawAdsOverlay(LocalClientNum_t localClientNum,Weapon *weapon,bool isAlternate,vec4_t *color,
+                 vec2_t *crosshairPos)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   ADSOverlay *pAVar3;
-  ScreenPlacement *pSVar4;
-  Material *pMVar5;
-  float fVar6;
-  float fVar7;
+  ScreenPlacement *scrPlace;
+  Material *material;
+  float t1;
+  float s1;
   undefined1 auStackY_f8 [32];
   float local_88;
   float local_84;
@@ -415,10 +415,10 @@ CG_DrawAdsOverlay(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pAVar3 = BG_GetOverlay(param_2,param_3);
-  pSVar4 = ScrPlace_GetActivePlacement(param_1);
-  pMVar5 = CG_GetWeapOverlayMaterial(param_1,param_2,param_3,pSVar4);
-  if (pMVar5 != (Material *)0x0) {
+  pAVar3 = BG_GetOverlay(weapon,isAlternate);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  material = CG_GetWeapOverlayMaterial(localClientNum,weapon,isAlternate,scrPlace);
+  if (material != (Material *)0x0) {
     bVar2 = CL_Main_IsSplitscreenGame();
     pdVar1 = DVARBOOL_cg_debug_overlay_viewport;
     if (bVar2) {
@@ -430,8 +430,8 @@ CG_DrawAdsOverlay(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *
       local_7c = pAVar3->height;
     }
     if ((320.0 < local_80) || (240.0 < local_7c)) {
-      local_88 = param_5->v[0] - local_80 * 0.5;
-      local_84 = param_5->v[1] - local_7c * 0.5;
+      local_88 = crosshairPos->v[0] - local_80 * 0.5;
+      local_84 = crosshairPos->v[1] - local_7c * 0.5;
       if (DVARBOOL_cg_debug_overlay_viewport == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -440,10 +440,10 @@ CG_DrawAdsOverlay(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_cg_debug_overlay_viewport);
       if ((pdVar1->current).enabled == false) {
-        CL_DrawStretchPic(pSVar4,local_88,local_84,local_80,local_7c,2,2,0.0,0.0,1.0,1.0,param_4,
-                          pMVar5);
+        CL_DrawStretchPic(scrPlace,local_88,local_84,local_80,local_7c,2,2,0.0,0.0,1.0,1.0,color,
+                          material);
       }
-      ScrPlace_ApplyRect(pSVar4,&local_88,&local_84,&local_80,&local_7c,2,2);
+      ScrPlace_ApplyRect(scrPlace,&local_88,&local_84,&local_80,&local_7c,2,2);
       pdVar1 = DVARBOOL_cg_debug_overlay_viewport;
       if (DVARBOOL_cg_debug_overlay_viewport == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -453,34 +453,34 @@ CG_DrawAdsOverlay(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_cg_debug_overlay_viewport);
       if ((pdVar1->current).enabled == false) {
-        CG_DrawFrameOverlay(local_88,local_88 + local_80,local_84,local_84 + local_7c,param_4,pMVar5
+        CG_DrawFrameOverlay(local_88,local_88 + local_80,local_84,local_84 + local_7c,color,material
                            );
       }
     }
     else {
-      local_88 = param_5->v[0] - local_80;
-      fVar6 = 0.0;
-      local_84 = param_5->v[1] - local_7c;
-      fVar7 = 1.0;
-      CL_DrawStretchPic(pSVar4,local_88,local_84,local_80,local_7c,2,2,0.0,0.0,1.0,1.0,param_4,
-                        pMVar5);
-      local_88 = param_5->v[0];
-      local_84 = param_5->v[1] - local_7c;
-      CL_DrawStretchPic(pSVar4,local_88,local_84,local_80,local_7c,2,2,fVar7,fVar6,fVar6,fVar7,
-                        param_4,pMVar5);
-      local_84 = param_5->v[1];
-      local_88 = param_5->v[0] - local_80;
-      CL_DrawStretchPic(pSVar4,local_88,local_84,local_80,local_7c,2,2,fVar6,fVar7,fVar7,fVar6,
-                        param_4,pMVar5);
-      local_88 = param_5->v[0];
-      local_84 = param_5->v[1];
-      CL_DrawStretchPic(pSVar4,local_88,local_84,local_80,local_7c,2,2,fVar7,fVar7,fVar6,fVar6,
-                        param_4,pMVar5);
-      local_88 = param_5->v[0] - local_80;
-      local_84 = param_5->v[1] - local_7c;
-      ScrPlace_ApplyRect(pSVar4,&local_88,&local_84,&local_80,&local_7c,2,2);
+      local_88 = crosshairPos->v[0] - local_80;
+      t1 = 0.0;
+      local_84 = crosshairPos->v[1] - local_7c;
+      s1 = 1.0;
+      CL_DrawStretchPic(scrPlace,local_88,local_84,local_80,local_7c,2,2,0.0,0.0,1.0,1.0,color,
+                        material);
+      local_88 = crosshairPos->v[0];
+      local_84 = crosshairPos->v[1] - local_7c;
+      CL_DrawStretchPic(scrPlace,local_88,local_84,local_80,local_7c,2,2,s1,t1,t1,s1,color,material)
+      ;
+      local_84 = crosshairPos->v[1];
+      local_88 = crosshairPos->v[0] - local_80;
+      CL_DrawStretchPic(scrPlace,local_88,local_84,local_80,local_7c,2,2,t1,s1,s1,t1,color,material)
+      ;
+      local_88 = crosshairPos->v[0];
+      local_84 = crosshairPos->v[1];
+      CL_DrawStretchPic(scrPlace,local_88,local_84,local_80,local_7c,2,2,s1,s1,t1,t1,color,material)
+      ;
+      local_88 = crosshairPos->v[0] - local_80;
+      local_84 = crosshairPos->v[1] - local_7c;
+      ScrPlace_ApplyRect(scrPlace,&local_88,&local_84,&local_80,&local_7c,2,2);
       CG_DrawFrameOverlay(local_88,local_80 * 2.0 + local_88,local_84,local_7c * 2.0 + local_84,
-                          param_4,pMVar5);
+                          color,material);
     }
   }
   return;
@@ -514,7 +514,7 @@ CG_DrawAdsOverlay(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_CalcADSTransitionBlend(cg_t *param_1,Weapon *param_2,bool param_3)
+float __cdecl CG_CalcADSTransitionBlend(cg_t *cgameGlob,Weapon *weapon,bool isAlternate)
 
 {
   undefined1 auVar1 [16];
@@ -528,14 +528,14 @@ float __cdecl CG_CalcADSTransitionBlend(cg_t *param_1,Weapon *param_2,bool param
   float local_res8 [2];
   float local_res20 [2];
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x14a,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  wVar2 = BG_GetWeaponType(param_2,param_3);
+  wVar2 = BG_GetWeaponType(weapon,isAlternate);
   if (wVar2 != WEAPTYPE_BULLET) {
-    wVar2 = BG_GetWeaponType(param_2,param_3);
+    wVar2 = BG_GetWeaponType(weapon,isAlternate);
     if (wVar2 != WEAPTYPE_PROJECTILE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x14b,
@@ -544,24 +544,25 @@ float __cdecl CG_CalcADSTransitionBlend(cg_t *param_1,Weapon *param_2,bool param
                          ,"%s");
     }
   }
-  if (CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum] == (BgWeaponMap *)0x0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  fVar4 = (param_1->predictedPlayerState).weapCommon.fWeaponPosFrac;
+  fVar4 = (cgameGlob->predictedPlayerState).weapCommon.fWeaponPosFrac;
   auVar6 = ZEXT464(0x3f800000);
   auVar8 = ZEXT1264(ZEXT812(0));
   if ((0.0 <= fVar4) && (fVar4 <= 1.0)) {
     BG_GetADSCrosshairBlendFracs
-              ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1->localClientNum],
-               &param_1->predictedPlayerState,param_2,param_3,
-               (param_1->playerEntity).bPositionToADS != 0,local_res8,local_res20);
+              ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)cgameGlob->localClientNum],
+               &cgameGlob->predictedPlayerState,weapon,isAlternate,
+               (cgameGlob->playerEntity).bPositionToADS != 0,local_res8,local_res20);
     auVar1 = vmaxss_avx(ZEXT416((uint)(local_res20[0] - local_res8[0])),ZEXT416(0x358637bd));
     fVar7 = auVar1._0_4_;
     if ((1e-06 <= fVar7) && (fVar5 = auVar6._0_4_, fVar7 <= fVar5)) {
@@ -625,15 +626,15 @@ float __cdecl CG_CalcADSTransitionBlend(cg_t *param_1,Weapon *param_2,bool param
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawWeapReticle(LocalClientNum_t param_1,Weapon *param_2,bool param_3,float *param_4,
-                  float *param_5)
+CG_DrawWeapReticle(LocalClientNum_t localClientNum,Weapon *r_weapon,bool isAlternate,
+                  float *crossHairAlpha,float *adsAlpha)
 
 {
   bool bVar1;
   weapType_t wVar2;
-  cg_t *pcVar3;
+  cg_t *cgameGlob;
+  float fVar3;
   float fVar4;
-  float fVar5;
   undefined1 auStackY_b8 [32];
   float local_88 [2];
   undefined8 local_80;
@@ -641,42 +642,42 @@ CG_DrawWeapReticle(LocalClientNum_t param_1,Weapon *param_2,bool param_3,float *
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_4 == (float *)0x0) {
+  if (crossHairAlpha == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x188,
                        ASSERT_TYPE_ASSERT,"(crossHairAlpha)","%s");
   }
-  if (param_5 != (float *)0x0) {
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
-    bVar1 = CG_GetWeapReticleZoom(pcVar3,local_88);
-    fVar4 = 1.0;
+  if (adsAlpha != (float *)0x0) {
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    bVar1 = CG_GetWeapReticleZoom(cgameGlob,local_88);
+    fVar3 = 1.0;
     if (bVar1) {
       local_78.v[3] = local_88[0];
       local_78.v[0] = 1.0;
       local_78.v[1] = 1.0;
       local_78.v[2] = 1.0;
-      fVar5 = local_88[0];
-      fVar4 = 1.0;
+      fVar4 = local_88[0];
+      fVar3 = 1.0;
       CG_CalcCrosshairPosition
-                (pcVar3,640.0,480.0,(float *)&local_80,(float *)((longlong)&local_80 + 4));
-      CG_DrawAdsOverlay(param_1,param_2,param_3,&local_78,(vec2_t *)&local_80);
-      fVar5 = fVar4 - fVar5;
+                (cgameGlob,640.0,480.0,(float *)&local_80,(float *)((longlong)&local_80 + 4));
+      CG_DrawAdsOverlay(localClientNum,r_weapon,isAlternate,&local_78,(vec2_t *)&local_80);
+      fVar4 = fVar3 - fVar4;
     }
     else {
-      fVar5 = 1.0;
+      fVar4 = 1.0;
     }
-    *param_4 = fVar5;
-    if ((0.0 <= fVar5) && (fVar5 <= fVar4)) {
-      *param_5 = 1.0;
-      wVar2 = BG_GetWeaponType(param_2,param_3);
+    *crossHairAlpha = fVar4;
+    if ((0.0 <= fVar4) && (fVar4 <= fVar3)) {
+      *adsAlpha = 1.0;
+      wVar2 = BG_GetWeaponType(r_weapon,isAlternate);
       if ((wVar2 != WEAPTYPE_BULLET) &&
-         (wVar2 = BG_GetWeaponType(param_2,param_3), wVar2 != WEAPTYPE_PROJECTILE)) {
+         (wVar2 = BG_GetWeaponType(r_weapon,isAlternate), wVar2 != WEAPTYPE_PROJECTILE)) {
         return;
       }
-      bVar1 = BG_IsAimDownSight(param_2,param_3);
-      if ((bVar1) && (bVar1 = BG_ADSShouldShowCrosshair(param_2,param_3), !bVar1)) {
-        fVar4 = CG_CalcADSTransitionBlend(pcVar3,param_2,param_3);
-        *param_5 = fVar4;
+      bVar1 = BG_IsAimDownSight(r_weapon,isAlternate);
+      if ((bVar1) && (bVar1 = BG_ADSShouldShowCrosshair(r_weapon,isAlternate), !bVar1)) {
+        fVar3 = CG_CalcADSTransitionBlend(cgameGlob,r_weapon,isAlternate);
+        *adsAlpha = fVar3;
       }
       return;
     }
@@ -722,103 +723,103 @@ CG_DrawWeapReticle(LocalClientNum_t param_1,Weapon *param_2,bool param_3,float *
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_CalcCrosshairColor(LocalClientNum_t param_1,float param_2,vec4_t *param_3)
+void __cdecl CG_CalcCrosshairColor(LocalClientNum_t localClientNum,float alpha,vec4_t *outColor)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  CgHandler *pCVar5;
-  Weapon *pWVar6;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  bool bVar2;
+  cg_t *pcVar3;
+  CgHandler *pCVar4;
+  Weapon *r_weapon;
   BgWeaponMap *this;
-  WeaponDef *pWVar7;
+  WeaponDef *pWVar5;
   
-  if ((param_2 < 0.0) || (1.0 < param_2)) {
+  if ((alpha < 0.0) || (1.0 < alpha)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"( ( alpha >= 0.0f && alpha <= 1.0f ) )","( alpha ) = %g")
     ;
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar4->predictedPlayerState;
-  bVar3 = BG_IsTurretActive(ppVar1);
-  if (bVar3) {
-    pCVar5 = CgHandler::getHandler(param_1);
-    pWVar6 = (Weapon *)(**(code **)(pCVar5->_padding_ + 0x28))(pCVar5,ppVar1);
-    bVar3 = false;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar3->predictedPlayerState;
+  bVar2 = BG_IsTurretActive(ps);
+  if (bVar2) {
+    pCVar4 = CgHandler::getHandler(localClientNum);
+    r_weapon = (Weapon *)(**(code **)(pCVar4->_padding_ + 0x28))(pCVar4,ps);
+    bVar2 = false;
   }
   else {
-    bVar3 = BG_UsingAlternate(ppVar1);
-    this = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+    bVar2 = BG_UsingAlternate(ps);
+    this = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
     if (this == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    pWVar6 = BgWeaponMap::GetWeapon
-                       (this,(BgWeaponHandle)
-                             (pcVar4->predictedPlayerState).weapCommon.weaponHandle.m_mapEntryId);
+    r_weapon = BgWeaponMap::GetWeapon
+                         (this,(BgWeaponHandle)
+                               (pcVar3->predictedPlayerState).weapCommon.weaponHandle.m_mapEntryId);
   }
-  pWVar7 = BG_WeaponDef(pWVar6,bVar3);
-  pdVar2 = DVARBOOL_cg_crosshairFriendlyColorEnabled;
-  if (pWVar7 == (WeaponDef *)0x0) {
+  pWVar5 = BG_WeaponDef(r_weapon,bVar2);
+  pdVar1 = DVARBOOL_cg_crosshairFriendlyColorEnabled;
+  if (pWVar5 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x1c7,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
   }
-  if (pWVar7->crosshairColorChange != false) {
+  if (pWVar5->crosshairColorChange != false) {
     if (DVARBOOL_cg_crosshairFriendlyColorEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_crosshairFriendlyColorEnabled);
-    if ((pdVar2->current).enabled == true) {
-      bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(pcVar4->predictedPlayerState).weapCommon.weapFlags,ACTIVE,3);
-      if (bVar3) {
-        Dvar_GetUnpackedColorByName("NSRQOMSLKT",param_3);
+    if ((pdVar1->current).enabled == true) {
+      bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              ::TestFlagInternal(&(pcVar3->predictedPlayerState).weapCommon.weapFlags,ACTIVE,3);
+      if (bVar2) {
+        Dvar_GetUnpackedColorByName("NSRQOMSLKT",outColor);
         goto LAB_141c829c3;
       }
     }
-    pdVar2 = DVARBOOL_cg_crosshairEnemyColorEnabled;
+    pdVar1 = DVARBOOL_cg_crosshairEnemyColorEnabled;
     if (DVARBOOL_cg_crosshairEnemyColorEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_crosshairEnemyColorEnabled);
-    if ((pdVar2->current).enabled == true) {
-      bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-              ::TestFlagInternal(&(pcVar4->predictedPlayerState).weapCommon.weapFlags,ACTIVE,4);
-      if (bVar3) {
-        bVar3 = Dvar_GetBool_Internal_DebugName
+    if ((pdVar1->current).enabled == true) {
+      bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+              ::TestFlagInternal(&(pcVar3->predictedPlayerState).weapCommon.weapFlags,ACTIVE,4);
+      if (bVar2) {
+        bVar2 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_cg_crosshairEnemyColor,"cg_crosshairEnemyColor");
-        if (bVar3) {
-          Dvar_GetUnpackedColorByName("NORTRLQQTT",param_3);
+        if (bVar2) {
+          Dvar_GetUnpackedColorByName("NORTRLQQTT",outColor);
           goto LAB_141c829c3;
         }
       }
     }
   }
-  param_3->v[0] = 1.0;
-  param_3->v[1] = 1.0;
-  param_3->v[2] = 1.0;
+  outColor->v[0] = 1.0;
+  outColor->v[1] = 1.0;
+  outColor->v[2] = 1.0;
 LAB_141c829c3:
-  pdVar2 = DVARFLT_cg_crosshairAlpha;
+  pdVar1 = DVARFLT_cg_crosshairAlpha;
   if (DVARFLT_cg_crosshairAlpha == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_crosshairAlpha);
-  param_3->v[3] = param_2 * (pdVar2->current).value;
+  outColor->v[3] = alpha * (pdVar1->current).value;
   return;
 }
 
@@ -829,7 +830,7 @@ LAB_141c829c3:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CG_GetCrosshairColorAsInt(LocalClientNum_t param_1)
+int __cdecl CG_GetCrosshairColorAsInt(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -840,7 +841,7 @@ int __cdecl CG_GetCrosshairColorAsInt(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  CG_CalcCrosshairColor(param_1,1.0,&local_28);
+  CG_CalcCrosshairColor(localClientNum,1.0,&local_28);
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(local_28.v[0] * 255.0)),1);
@@ -882,20 +883,20 @@ int __cdecl CG_GetCrosshairColorAsInt(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawTurretCrossHair(LocalClientNum_t param_1)
+void __cdecl CG_DrawTurretCrossHair(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
   centity_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
-  ScreenPlacement *pSVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
+  BgWeaponMap *weaponMap;
+  Weapon *pWVar5;
+  ScreenPlacement *scrPlace;
+  float fVar6;
+  float fVar7;
+  float x;
+  float s2;
   undefined1 auStackY_138 [32];
   int local_c8 [2];
   Material *local_c0;
@@ -926,7 +927,7 @@ void __cdecl CG_DrawTurretCrossHair(LocalClientNum_t param_1)
         return;
       }
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     bVar2 = BG_UsingAlternate(&pcVar3->predictedPlayerState);
     if ((pcVar3->predictedPlayerState).viewlocked_entNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
@@ -934,61 +935,60 @@ void __cdecl CG_DrawTurretCrossHair(LocalClientNum_t param_1)
                          ASSERT_TYPE_ASSERT,
                          "(predictedPlayerState->viewlocked_entNum != ENTITYNUM_NONE)","%s");
     }
-    pcVar4 = CG_GetEntity(param_1,(int)(pcVar3->predictedPlayerState).viewlocked_entNum);
+    pcVar4 = CG_GetEntity(localClientNum,(int)(pcVar3->predictedPlayerState).viewlocked_entNum);
     if ((pcVar4->flags & 1) != 0) {
       if ((pcVar4->nextState).eType != ET_TURRET) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x20c
                            ,ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_TURRET)","%s");
       }
-      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar6 = BG_GetWeaponForEntity(pBVar5,&pcVar4->nextState);
-      local_a8.weaponIdx = pWVar6->weaponIdx;
-      local_a8.stickerIndices[0] = pWVar6->stickerIndices[0];
-      local_a8.stickerIndices[1] = pWVar6->stickerIndices[1];
-      local_a8.stickerIndices[2] = pWVar6->stickerIndices[2];
-      local_a8.stickerIndices[3] = pWVar6->stickerIndices[3];
-      local_a8.weaponClientLoadout = pWVar6->weaponClientLoadout;
-      local_a8.weaponOthers = pWVar6->weaponOthers;
-      local_a8.weaponAttachments._0_2_ = *(undefined2 *)pWVar6->weaponAttachments;
-      local_a8.weaponAttachments._2_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 2);
-      local_a8.weaponAttachments._4_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 4);
-      local_a8.weaponAttachments._6_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 6);
-      local_a8.weaponAttachments._8_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 8);
-      local_a8.weaponAttachments._10_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 10);
-      local_a8._26_2_ = *(undefined2 *)(pWVar6->weaponAttachments + 0xc);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      pWVar5 = BG_GetWeaponForEntity(weaponMap,&pcVar4->nextState);
+      local_a8.weaponIdx = pWVar5->weaponIdx;
+      local_a8.stickerIndices[0] = pWVar5->stickerIndices[0];
+      local_a8.stickerIndices[1] = pWVar5->stickerIndices[1];
+      local_a8.stickerIndices[2] = pWVar5->stickerIndices[2];
+      local_a8.stickerIndices[3] = pWVar5->stickerIndices[3];
+      local_a8.weaponClientLoadout = pWVar5->weaponClientLoadout;
+      local_a8.weaponOthers = pWVar5->weaponOthers;
+      local_a8.weaponAttachments._0_2_ = *(undefined2 *)pWVar5->weaponAttachments;
+      local_a8.weaponAttachments._2_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 2);
+      local_a8.weaponAttachments._4_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 4);
+      local_a8.weaponAttachments._6_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 6);
+      local_a8.weaponAttachments._8_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 8);
+      local_a8.weaponAttachments._10_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 10);
+      local_a8._26_2_ = *(undefined2 *)(pWVar5->weaponAttachments + 0xc);
       local_a8.attachmentVariationIndices._1_2_ =
-           *(undefined2 *)(pWVar6->attachmentVariationIndices + 1);
+           *(undefined2 *)(pWVar5->attachmentVariationIndices + 1);
       local_a8.attachmentVariationIndices._3_2_ =
-           *(undefined2 *)(pWVar6->attachmentVariationIndices + 3);
+           *(undefined2 *)(pWVar5->attachmentVariationIndices + 3);
       local_a8.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar6->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 5);
       local_a8.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar6->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0xd);
       local_a8.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar6->attachmentVariationIndices + 0x15);
-      local_a8.weaponCamo = pWVar6->weaponCamo;
-      local_a8.weaponLootId = pWVar6->weaponLootId;
-      local_a8.scopeVariation = pWVar6->scopeVariation;
-      local_a8.visualAttachmentHighAddr = pWVar6->visualAttachmentHighAddr;
+           *(undefined8 *)(pWVar5->attachmentVariationIndices + 0x15);
+      local_a8.weaponCamo = pWVar5->weaponCamo;
+      local_a8.weaponLootId = pWVar5->weaponLootId;
+      local_a8.scopeVariation = pWVar5->scopeVariation;
+      local_a8.visualAttachmentHighAddr = pWVar5->visualAttachmentHighAddr;
       if (((local_a8.weaponIdx != 0) &&
           (BG_GetCenterReticle(&local_a8,bVar2,&local_c0,local_c8,(bool *)0x0),
           local_c0 != (Material *)0x0)) &&
-         (fVar8 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_crosshairAlpha,"cg_crosshairAlpha"),
-         0.01 <= fVar8)) {
-        fVar11 = 1.0;
-        CG_CalcCrosshairColor(param_1,1.0,&local_b8);
-        fVar8 = (float)local_c8[0];
+         (fVar6 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_crosshairAlpha,"cg_crosshairAlpha"),
+         0.01 <= fVar6)) {
+        s2 = 1.0;
+        CG_CalcCrosshairColor(localClientNum,1.0,&local_b8);
+        fVar6 = (float)local_c8[0];
         bVar2 = CL_IsRenderingSplitScreen();
         if (bVar2) {
-          fVar8 = fVar8 * 2.0;
+          fVar6 = fVar6 * 2.0;
         }
-        fVar10 = fVar8 * -0.5;
-        fVar9 = CG_View_GetCrosshairVerticalOffset(param_1,&pcVar3->predictedPlayerState);
-        fVar9 = fVar10 - fVar9 * 480.0 * 0.5;
-        pSVar7 = ScrPlace_GetActivePlacement(param_1);
-        CL_DrawStretchPic(pSVar7,fVar10,fVar9,fVar8,fVar8,2,2,0.0,0.0,fVar11,fVar11,&local_b8,
-                          local_c0);
+        x = fVar6 * -0.5;
+        fVar7 = CG_View_GetCrosshairVerticalOffset(localClientNum,&pcVar3->predictedPlayerState);
+        fVar7 = x - fVar7 * 480.0 * 0.5;
+        scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+        CL_DrawStretchPic(scrPlace,x,fVar7,fVar6,fVar6,2,2,0.0,0.0,s2,s2,&local_b8,local_c0);
       }
     }
   }
@@ -1026,18 +1026,18 @@ void __cdecl CG_DrawTurretCrossHair(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawVehicleCrossHairShared(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_DrawVehicleCrossHairShared(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   dvar_t *pdVar1;
-  bool bVar2;
-  ReticleType RVar3;
-  cg_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
-  ScreenPlacement *pSVar7;
-  float fVar8;
-  float fVar9;
+  bool isAlternate;
+  ReticleType RVar2;
+  cg_t *pcVar3;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  ScreenPlacement *scrPlace;
+  float w;
+  float s2;
   undefined1 auStackY_d8 [32];
   int local_68 [2];
   Material *local_60;
@@ -1045,23 +1045,23 @@ void __cdecl CG_DrawVehicleCrossHairShared(LocalClientNum_t param_1,centity_t *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x259,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->flags & 1) != 0) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    if (&param_2->nextState == (entityState_t *)0x0) {
+  if ((cent->flags & 1) != 0) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    if (&cent->nextState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if (((param_2->nextState).eType - ET_HELICOPTER & 0xfffd) == 0) {
-      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar6 = BG_GetWeaponForEntity(pBVar5,&param_2->nextState);
+    if (((cent->nextState).eType - ET_HELICOPTER & 0xfffd) == 0) {
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      r_weapon = BG_GetWeaponForEntity(weaponMap,&cent->nextState);
       pdVar1 = DVARFLT_cg_crosshairAlpha;
-      if (pWVar6->weaponIdx != 0) {
+      if (r_weapon->weaponIdx != 0) {
         if (DVARFLT_cg_crosshairAlpha == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1070,20 +1070,20 @@ void __cdecl CG_DrawVehicleCrossHairShared(LocalClientNum_t param_1,centity_t *p
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cg_crosshairAlpha);
         if (0.01 <= (pdVar1->current).value) {
-          bVar2 = BG_UsingAlternate(&pcVar4->predictedPlayerState);
-          fVar9 = 1.0;
-          CG_CalcCrosshairColor(param_1,1.0,&local_58);
-          RVar3 = BG_GetReticleType(pWVar6,bVar2);
-          if (RVar3 == RETICLE_TYPE_ONE_PIECE) {
-            CG_DrawReticleOnePiece(param_1,pWVar6,bVar2,&local_58,0.0,0.0);
+          isAlternate = BG_UsingAlternate(&pcVar3->predictedPlayerState);
+          s2 = 1.0;
+          CG_CalcCrosshairColor(localClientNum,1.0,&local_58);
+          RVar2 = BG_GetReticleType(r_weapon,isAlternate);
+          if (RVar2 == RETICLE_TYPE_ONE_PIECE) {
+            CG_DrawReticleOnePiece(localClientNum,r_weapon,isAlternate,&local_58,0.0,0.0);
           }
           else {
-            BG_GetCenterReticle(pWVar6,bVar2,&local_60,local_68,(bool *)0x0);
+            BG_GetCenterReticle(r_weapon,isAlternate,&local_60,local_68,(bool *)0x0);
             if (local_60 != (Material *)0x0) {
-              fVar8 = (float)local_68[0];
-              pSVar7 = ScrPlace_GetActivePlacement(param_1);
-              CL_DrawStretchPic(pSVar7,fVar8 * -0.5,fVar8 * -0.5,fVar8,fVar8,2,2,0.0,0.0,fVar9,fVar9
-                                ,&local_58,local_60);
+              w = (float)local_68[0];
+              scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+              CL_DrawStretchPic(scrPlace,w * -0.5,w * -0.5,w,w,2,2,0.0,0.0,s2,s2,&local_58,local_60)
+              ;
             }
           }
         }
@@ -1131,7 +1131,8 @@ void __cdecl CG_DrawVehicleCrossHairShared(LocalClientNum_t param_1,centity_t *p
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *param_2)
+bool __cdecl
+AllowedToDrawCrosshair(LocalClientNum_t localClientNum,playerState_s *predictedPlayerState)
 
 {
   uint uVar1;
@@ -1139,11 +1140,11 @@ bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *para
   bool bVar3;
   int iVar4;
   CgDrawSystem *pCVar5;
-  CgHandler *pCVar6;
-  BgWeaponMap *pBVar7;
-  char cVar8;
+  CgHandler *pmoveHandler;
+  BgWeaponMap *weaponMap;
+  char cVar6;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (predictedPlayerState == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x2ba,
                        ASSERT_TYPE_ASSERT,"(predictedPlayerState)","%s");
@@ -1169,22 +1170,23 @@ bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *para
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawCrosshair);
   if ((((pdVar2->current).enabled != false) &&
-      (bVar3 = CL_Keys_IsCatcherActive(param_1,0x400), !bVar3)) &&
-     (bVar3 = CL_Keys_IsCatcherActive(param_1,0x40), !bVar3)) {
-    pCVar5 = CgDrawSystem::GetDrawSystem(param_1);
+      (bVar3 = CL_Keys_IsCatcherActive(localClientNum,0x400), !bVar3)) &&
+     (bVar3 = CL_Keys_IsCatcherActive(localClientNum,0x40), !bVar3)) {
+    pCVar5 = CgDrawSystem::GetDrawSystem(localClientNum);
     iVar4 = (**(code **)(pCVar5->_padding_ + 0x38))(pCVar5);
     if (iVar4 == 0) {
-      uVar1 = param_2->weapState[0].weaponState;
+      uVar1 = predictedPlayerState->weapState[0].weaponState;
       if (2 < uVar1 - 0x16) {
         if (uVar1 == 0x12) {
-          bVar3 = BG_Skydive_IsSkydiving(param_2);
-          if (((bVar3) || (bVar3 = BG_Ladder_IsDualWieldingAllowed(param_2), !bVar3)) ||
-             (((param_2->weapCommon).lastWeaponHand != WEAPON_HAND_LEFT ||
-              (param_2->weapState[1].weaponState == 0x12)))) {
-            pCVar6 = CgHandler::getHandler(param_1);
-            pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+          bVar3 = BG_Skydive_IsSkydiving(predictedPlayerState);
+          if (((bVar3) || (bVar3 = BG_Ladder_IsDualWieldingAllowed(predictedPlayerState), !bVar3))
+             || (((predictedPlayerState->weapCommon).lastWeaponHand != WEAPON_HAND_LEFT ||
+                 (predictedPlayerState->weapState[1].weaponState == 0x12)))) {
+            pmoveHandler = CgHandler::getHandler(localClientNum);
+            weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
             bVar3 = PM_Weapon_IsInInterruptibleState
-                              (pBVar7,param_2,WEAPON_HAND_DEFAULT,(BgHandler *)pCVar6);
+                              (weaponMap,predictedPlayerState,WEAPON_HAND_DEFAULT,
+                               (BgHandler *)pmoveHandler);
             if (!bVar3) {
               return false;
             }
@@ -1197,10 +1199,10 @@ bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *para
         bVar3 = Dvar_GetBool_Internal_DebugName
                           (DVARBOOL_cg_drawCrosshairWhileSprinting,"cg_drawCrosshairWhileSprinting")
         ;
-        if ((bVar3) || (bVar3 = PM_IsSprinting(param_2), !bVar3)) {
+        if ((bVar3) || (bVar3 = PM_IsSprinting(predictedPlayerState), !bVar3)) {
           bVar3 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(&(param_2->weapCommon).weapFlags,GameModeFlagValues::ms_mpValue
-                                     ,0x35);
+                  ::TestFlagInternal(&(predictedPlayerState->weapCommon).weapFlags,
+                                     GameModeFlagValues::ms_mpValue,0x35);
           if (bVar3) {
             bVar3 = Com_GameMode_SupportsFeature(WEAPON_OFFHAND_UNDERBARREL);
             if (!bVar3) {
@@ -1225,9 +1227,9 @@ bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *para
               return false;
             }
           }
-          cVar8 = '\0';
+          cVar6 = '\0';
           if (cg_t::ms_allocatedType == GLOB_TYPE_MP) {
-            if ((uint)cg_t::ms_allocatedCount <= param_1) {
+            if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",
                                  0xd9,ASSERT_TYPE_ASSERT,
@@ -1235,15 +1237,16 @@ bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *para
                                  "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                                 );
             }
-            cVar8 = cg_t::ms_cgArray[(int)param_1]->m_isMLGSpectator;
+            cVar6 = cg_t::ms_cgArray[(int)localClientNum]->m_isMLGSpectator;
           }
           bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                  ::TestFlagInternal(&param_2->otherFlags,GameModeFlagValues::ms_mpValue,0x21);
-          if (((((!bVar3) && (bVar3 = CG_View_IsKillCamView(param_1), !bVar3)) ||
+                  ::TestFlagInternal(&predictedPlayerState->otherFlags,
+                                     GameModeFlagValues::ms_mpValue,0x21);
+          if (((((!bVar3) && (bVar3 = CG_View_IsKillCamView(localClientNum), !bVar3)) ||
                (bVar3 = Dvar_GetBool_Internal_DebugName
                                   (DVARBOOL_cg_crosshairSpectateHide,"cg_crosshairSpectateHide"),
-               !bVar3)) || (cVar8 != '\0')) &&
-             (bVar3 = CG_GameInterface_AllowedToDrawCrosshair(param_1), bVar3)) {
+               !bVar3)) || (cVar6 != '\0')) &&
+             (bVar3 = CG_GameInterface_AllowedToDrawCrosshair(localClientNum), bVar3)) {
             return true;
           }
         }
@@ -1284,8 +1287,8 @@ bool __cdecl AllowedToDrawCrosshair(LocalClientNum_t param_1,playerState_s *para
 
 void __cdecl
 CG_DrawReticleCenter
-          (LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,Weapon *weapon,bool isAlternate,vec4_t *color,
+          float centerX,float centerY)
 
 {
   dvar_t *pdVar1;
@@ -1293,9 +1296,9 @@ CG_DrawReticleCenter
   int iVar3;
   WeaponDef *pWVar4;
   cg_t *pcVar5;
-  ScreenPlacement *pSVar6;
-  float fVar7;
-  float fVar8;
+  ScreenPlacement *scrPlace;
+  float fVar6;
+  float w;
   bool local_78;
   bool local_77;
   bool local_76 [2];
@@ -1304,8 +1307,8 @@ CG_DrawReticleCenter
   int local_68 [2];
   Material *local_60 [6];
   
-  pWVar4 = BG_WeaponDef(param_2,param_3);
-  BG_GetCenterReticle(param_2,param_3,&local_70,&local_74,&local_77);
+  pWVar4 = BG_WeaponDef(weapon,isAlternate);
+  BG_GetCenterReticle(weapon,isAlternate,&local_70,&local_74,&local_77);
   pdVar1 = DCONST_DVARBOOL_lui_footage_capture_enabled;
   if (local_70 != (Material *)0x0) {
     if (DCONST_DVARBOOL_lui_footage_capture_enabled == (dvar_t *)0x0) {
@@ -1316,34 +1319,34 @@ CG_DrawReticleCenter
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
     if (((pdVar1->current).enabled == false) &&
        (CG_GetOmnvar_BooleanByName
-                  (param_1,"ui_realism_hud",&local_78,(OmnvarDef **)0x0,(OmnvarData **)0x0),
+                  (localClientNum,"ui_realism_hud",&local_78,(OmnvarDef **)0x0,(OmnvarData **)0x0),
        local_78 == false)) {
-      fVar7 = (float)local_74;
-      iVar3 = BG_IsOffhandWeaponType(param_2,param_3);
+      fVar6 = (float)local_74;
+      iVar3 = BG_IsOffhandWeaponType(weapon,isAlternate);
       if ((iVar3 != 0) &&
          (((pWVar4->bCookOffHold != false &&
-           (BG_GetSideReticle(param_2,param_3,local_60,local_68,local_76),
+           (BG_GetSideReticle(weapon,isAlternate,local_60,local_68,local_76),
            local_60[0] == (Material *)0x0)) && (local_77 != false)))) {
-        pcVar5 = CG_GetLocalClientGlobals(param_1);
-        iVar3 = BG_GetCookingGrenadeFuseMin(param_2,param_3,&pcVar5->predictedPlayerState);
+        pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+        iVar3 = BG_GetCookingGrenadeFuseMin(weapon,isAlternate,&pcVar5->predictedPlayerState);
         iVar3 = (pcVar5->predictedPlayerState).grenadeTimeLeft - iVar3;
         if (iVar3 != 0) {
-          fVar7 = (float)(iVar3 % 1000) * 0.01 + fVar7;
+          fVar6 = (float)(iVar3 % 1000) * 0.01 + fVar6;
         }
       }
-      fVar8 = fVar7;
+      w = fVar6;
       bVar2 = CL_IsRenderingSplitScreen();
       if (bVar2) {
-        fVar7 = fVar8 * 2.0;
-        fVar8 = fVar7;
+        fVar6 = w * 2.0;
+        w = fVar6;
       }
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      CG_Draw_UpdateScramblerState(pcVar5,param_1);
-      bVar2 = CG_Draw_IsScramblingActive(param_1);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      CG_Draw_UpdateScramblerState(pcVar5,localClientNum);
+      bVar2 = CG_Draw_IsScramblingActive(localClientNum);
       if (!bVar2) {
-        pSVar6 = ScrPlace_GetActivePlacement(param_1);
-        CL_DrawStretchPic(pSVar6,param_5 - fVar7 * 0.5,param_6 - fVar8 * 0.5,fVar8,fVar8,2,2,0.0,0.0
-                          ,1.0,1.0,param_4,local_70);
+        scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+        CL_DrawStretchPic(scrPlace,centerX - fVar6 * 0.5,centerY - w * 0.5,w,w,2,2,0.0,0.0,1.0,1.0,
+                          color,local_70);
       }
     }
   }
@@ -1378,49 +1381,49 @@ CG_DrawReticleCenter
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_CalcReticleSpreadRadius(cg_t *param_1,Weapon *param_2,bool param_3)
+float __cdecl CG_CalcReticleSpreadRadius(cg_t *cgameGlob,Weapon *weapon,bool isAlternate)
 
 {
   bool bVar1;
   WeaponDef *pWVar2;
-  CgHandler *pCVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
+  CgHandler *handler;
+  float fVar3;
+  undefined1 auVar4 [16];
+  float fVar5;
   float local_res8 [2];
   float local_res20 [2];
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x35c,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pWVar2 = BG_WeaponDef(param_2,param_3);
-  pCVar3 = CgHandler::getHandler(param_1->localClientNum);
+  pWVar2 = BG_WeaponDef(weapon,isAlternate);
+  handler = CgHandler::getHandler(cgameGlob->localClientNum);
   local_res8[0] =
        BG_CalculateFinalSpreadForWeapon
-                 ((BgHandler *)pCVar3,&param_1->predictedPlayerState,param_2,
-                  (param_1->predictedPlayerState).weapCommon.aimSpreadScale * 0.003921569);
+                 ((BgHandler *)handler,&cgameGlob->predictedPlayerState,weapon,
+                  (cgameGlob->predictedPlayerState).weapCommon.aimSpreadScale * 0.003921569);
   bVar1 = BG_IsTargetAssistActive
-                    (&param_1->predictedPlayerState,(entityState_t *)0x0,param_2,param_3);
-  fVar4 = 0.0;
+                    (&cgameGlob->predictedPlayerState,(entityState_t *)0x0,weapon,isAlternate);
+  fVar3 = 0.0;
   if (bVar1) {
-    fVar4 = 0.0;
-    BG_GetTargetAssistAngleRange(param_2,param_3,local_res8[0],0.0,local_res8,local_res20);
+    fVar3 = 0.0;
+    BG_GetTargetAssistAngleRange(weapon,isAlternate,local_res8[0],0.0,local_res8,local_res20);
   }
-  fVar6 = (param_1->refdef).view.field0_0x0.fov.tanHalfFovY;
-  if (fVar6 == fVar4) {
-    fVar4 = 0.0;
+  fVar5 = (cgameGlob->refdef).view.field0_0x0.fov.tanHalfFovY;
+  if (fVar5 == fVar3) {
+    fVar3 = 0.0;
   }
   else {
-    fVar4 = tanf(local_res8[0] * 0.017453292);
-    auVar5._0_4_ = (float)pWVar2->iReticleMinOfs;
-    auVar5._4_8_ = SUB128(ZEXT812(0),4);
-    auVar5._12_4_ = 0;
-    auVar5 = vmaxss_avx(ZEXT416((uint)((fVar4 * 240.0) / fVar6)),auVar5);
-    fVar4 = auVar5._0_4_;
+    fVar3 = tanf(local_res8[0] * 0.017453292);
+    auVar4._0_4_ = (float)pWVar2->iReticleMinOfs;
+    auVar4._4_8_ = SUB128(ZEXT812(0),4);
+    auVar4._12_4_ = 0;
+    auVar4 = vmaxss_avx(ZEXT416((uint)((fVar3 * 240.0) / fVar5)),auVar4);
+    fVar3 = auVar4._0_4_;
   }
-  return fVar4;
+  return fVar3;
 }
 
 
@@ -1451,19 +1454,19 @@ float __cdecl CG_CalcReticleSpreadRadius(cg_t *param_1,Weapon *param_2,bool para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_GetCrosshairRadius(LocalClientNum_t param_1)
+float __cdecl CG_GetCrosshairRadius(LocalClientNum_t localClientNum)
 
 {
-  cg_t *pcVar1;
-  Weapon *pWVar2;
-  float fVar3;
+  cg_t *cgameGlob;
+  Weapon *weapon;
+  float fVar1;
   bool local_res10 [24];
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
   local_res10[0] = false;
-  pWVar2 = CG_GetReticleWeapon(param_1,local_res10);
-  fVar3 = CG_CalcReticleSpreadRadius(pcVar1,pWVar2,local_res10[0]);
-  return fVar3 * 2.25;
+  weapon = CG_GetReticleWeapon(localClientNum,local_res10);
+  fVar1 = CG_CalcReticleSpreadRadius(cgameGlob,weapon,local_res10[0]);
+  return fVar1 * 2.25;
 }
 
 
@@ -1472,7 +1475,8 @@ float __cdecl CG_GetCrosshairRadius(LocalClientNum_t param_1)
 // global DVARFLT_cg_crosshairAlphaMin 15114f160 HighGlobal dvar_t * (8)
 
 void __cdecl
-CG_CalcReticleColor(vec4_t *param_1,float param_2,float param_3,float param_4,vec4_t *param_5)
+CG_CalcReticleColor(vec4_t *baseColor,float alpha,float adsAlpha,float aimSpreadScale,
+                   vec4_t *outReticleColor)
 
 {
   dvar_t *pdVar1;
@@ -1481,14 +1485,14 @@ CG_CalcReticleColor(vec4_t *param_1,float param_2,float param_3,float param_4,ve
   float fVar4;
   
   fVar4 = 0.0;
-  if ((param_2 < 0.0) || (1.0 < param_2)) {
+  if ((alpha < 0.0) || (1.0 < alpha)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x39e,
                        ASSERT_TYPE_ASSERT,"( ( alpha >= 0 && alpha <= 1.0f ) )","( alpha ) = %g");
   }
-  param_5->v[0] = param_1->v[0];
-  param_5->v[1] = param_1->v[1];
-  param_5->v[2] = param_1->v[2];
+  outReticleColor->v[0] = baseColor->v[0];
+  outReticleColor->v[1] = baseColor->v[1];
+  outReticleColor->v[2] = baseColor->v[2];
   pdVar1 = DVARFLT_cg_crosshairAlpha;
   if (DVARFLT_cg_crosshairAlpha == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1496,7 +1500,7 @@ CG_CalcReticleColor(vec4_t *param_1,float param_2,float param_3,float param_4,ve
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_crosshairAlpha);
-  param_5->v[3] = param_2 * (pdVar1->current).value;
+  outReticleColor->v[3] = alpha * (pdVar1->current).value;
   pdVar1 = DVARFLT_cg_crosshairAlphaMin;
   if (DVARFLT_cg_crosshairAlphaMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1505,7 +1509,7 @@ CG_CalcReticleColor(vec4_t *param_1,float param_2,float param_3,float param_4,ve
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_crosshairAlphaMin);
   pdVar2 = DVARFLT_cg_crosshairAlphaMin;
-  fVar3 = param_5->v[3];
+  fVar3 = outReticleColor->v[3];
   if (fVar3 < (pdVar1->current).value) {
     if (DVARFLT_cg_crosshairAlphaMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1515,8 +1519,8 @@ CG_CalcReticleColor(vec4_t *param_1,float param_2,float param_3,float param_4,ve
     Dvar_CheckFrontendServerThread(DVARFLT_cg_crosshairAlphaMin);
     fVar3 = (pdVar2->current).value;
   }
-  fVar3 = fVar3 * param_3;
-  param_5->v[3] = fVar3;
+  fVar3 = fVar3 * adsAlpha;
+  outReticleColor->v[3] = fVar3;
   if ((fVar4 <= fVar3) && (fVar3 <= 1.0)) {
     return;
   }
@@ -1559,15 +1563,15 @@ CG_CalcReticleColor(vec4_t *param_1,float param_2,float param_3,float param_4,ve
 
 void __cdecl
 CG_DrawReticleOnePiece
-          (LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,Weapon *weapon,bool isAlternate,vec4_t *baseColor,
+          float centerX,float centerY)
 
 {
-  Material *pMVar1;
-  cg_t *pcVar2;
-  ScreenPlacement *pSVar3;
-  float fVar4;
-  float fVar5;
+  Material *material;
+  cg_t *cgameGlob;
+  ScreenPlacement *scrPlace;
+  float fVar1;
+  float w;
   undefined1 auStackY_d8 [32];
   float local_68;
   float local_64;
@@ -1575,18 +1579,18 @@ CG_DrawReticleOnePiece
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pMVar1 = BG_GetOnePieceReticle(param_2,param_3);
-  if (pMVar1 != (Material *)0x0) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
-    CG_DrawWeapReticle(param_1,param_2,param_3,&local_64,&local_68);
-    CG_CalcReticleColor(param_4,local_64,local_68,
-                        (pcVar2->predictedPlayerState).weapCommon.aimSpreadScale,&local_60);
+  material = BG_GetOnePieceReticle(weapon,isAlternate);
+  if (material != (Material *)0x0) {
+    cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+    CG_DrawWeapReticle(localClientNum,weapon,isAlternate,&local_64,&local_68);
+    CG_CalcReticleColor(baseColor,local_64,local_68,
+                        (cgameGlob->predictedPlayerState).weapCommon.aimSpreadScale,&local_60);
     if (0.01 <= local_60.v[3]) {
-      fVar4 = CG_CalcReticleSpreadRadius(pcVar2,param_2,param_3);
-      fVar5 = fVar4 * 2.0;
-      pSVar3 = ScrPlace_GetActivePlacement(param_1);
-      CL_DrawStretchPic(pSVar3,param_5 - fVar4,param_6 - fVar4,fVar5,fVar5,2,2,0.0,0.0,1.0,1.0,
-                        &local_60,pMVar1);
+      fVar1 = CG_CalcReticleSpreadRadius(cgameGlob,weapon,isAlternate);
+      w = fVar1 * 2.0;
+      scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+      CL_DrawStretchPic(scrPlace,centerX - fVar1,centerY - fVar1,w,w,2,2,0.0,0.0,1.0,1.0,&local_60,
+                        material);
     }
   }
   return;
@@ -1623,8 +1627,8 @@ CG_DrawReticleOnePiece
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawReticleSides(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t *param_4,
-                   float param_5,float param_6)
+CG_DrawReticleSides(LocalClientNum_t localClientNum,Weapon *weapon,bool isAlternate,
+                   vec4_t *baseColor,float centerX,float centerY)
 
 {
   float fVar1;
@@ -1632,30 +1636,30 @@ CG_DrawReticleSides(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t
   int iVar3;
   cg_t *pcVar4;
   WeaponDef *pWVar5;
-  ScreenPlacement *pSVar6;
+  ScreenPlacement *scrPlace;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
-  float fVar16;
+  undefined1 auVar14 [64];
+  float fVar15;
+  undefined1 auVar16 [64];
   undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [64];
-  undefined4 uVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [16];
+  float fVar18;
+  undefined1 auVar19 [64];
+  undefined4 uVar20;
+  float fVar21;
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [64];
   undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  float fVar27;
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [64];
+  float fVar26;
+  undefined1 auVar27 [16];
+  undefined1 auVar28 [64];
   undefined1 auStackY_1d8 [32];
   float local_188;
   float local_184;
@@ -1695,98 +1699,98 @@ CG_DrawReticleSides(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec4_t
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  auVar15 = ZEXT464(0x3f800000);
-  BG_GetSideReticle(param_2,param_3,&local_178,&local_10c,local_180);
+  auVar14 = ZEXT464(0x3f800000);
+  BG_GetSideReticle(weapon,isAlternate,&local_178,&local_10c,local_180);
   if (local_178 == (Material *)0x0) {
     return;
   }
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  CG_DrawWeapReticle(param_1,param_2,param_3,&local_184,&local_188);
-  CG_CalcReticleColor(param_4,local_184,local_188,
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  CG_DrawWeapReticle(localClientNum,weapon,isAlternate,&local_184,&local_188);
+  CG_CalcReticleColor(baseColor,local_184,local_188,
                       (pcVar4->predictedPlayerState).weapCommon.aimSpreadScale,&local_100);
   if (local_100.v[3] < 0.01) {
     return;
   }
   bVar2 = CL_IsRenderingSplitScreen();
-  auVar13 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
-  auVar13 = vblendvps_avx(SUB6416(ZEXT464(0x40000000),0),auVar15._0_16_,auVar13);
-  local_188 = auVar13._0_4_;
+  auVar12 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
+  auVar12 = vblendvps_avx(SUB6416(ZEXT464(0x40000000),0),auVar14._0_16_,auVar12);
+  local_188 = auVar12._0_4_;
   local_108.v[0] = (float)local_10c * local_188;
   local_110 = local_188;
   local_108.v[1] = local_108.v[0];
-  fVar7 = CG_CalcReticleSpreadRadius(pcVar4,param_2,param_3);
-  pWVar5 = BG_WeaponDef(param_2,param_3);
-  local_f0.v[0] = fVar7 - local_108.v[0] * pWVar5->fHipReticleSidePos;
-  local_f0.v[1] = fVar7 - local_108.v[1] * pWVar5->fHipReticleSidePos;
-  pSVar6 = ScrPlace_GetActivePlacement(param_1);
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  iVar3 = BG_IsOffhandWeaponType(param_2,param_3);
-  fVar7 = 0.0;
-  if ((iVar3 == 0) || (pWVar5 = BG_WeaponDef(param_2,param_3), pWVar5->bCookOffHold == false)) {
-    local_134 = auVar15._0_4_;
-    auVar13 = auVar15._0_16_;
-    auVar20 = ZEXT1664(auVar13);
-    auVar18 = ZEXT1664(auVar13);
-    auVar17 = ZEXT1664(auVar13);
+  fVar6 = CG_CalcReticleSpreadRadius(pcVar4,weapon,isAlternate);
+  pWVar5 = BG_WeaponDef(weapon,isAlternate);
+  local_f0.v[0] = fVar6 - local_108.v[0] * pWVar5->fHipReticleSidePos;
+  local_f0.v[1] = fVar6 - local_108.v[1] * pWVar5->fHipReticleSidePos;
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  iVar3 = BG_IsOffhandWeaponType(weapon,isAlternate);
+  fVar6 = 0.0;
+  if ((iVar3 == 0) || (pWVar5 = BG_WeaponDef(weapon,isAlternate), pWVar5->bCookOffHold == false)) {
+    local_134 = auVar14._0_4_;
+    auVar12 = auVar14._0_16_;
+    auVar19 = ZEXT1664(auVar12);
+    auVar17 = ZEXT1664(auVar12);
+    auVar16 = ZEXT1664(auVar12);
 LAB_141c8427d:
-    local_114 = auVar15._0_4_;
-    auVar14 = auVar15._0_16_;
-    auVar24 = auVar13;
-    auVar28 = auVar14;
+    local_114 = auVar14._0_4_;
+    auVar13 = auVar14._0_16_;
+    auVar23 = auVar12;
+    auVar27 = auVar13;
   }
   else {
     if ((pcVar4->predictedPlayerState).grenadeTimeLeft != 0) {
-      fVar8 = BG_GetCookingGrenadeCookPercentage(param_2,param_3,&pcVar4->predictedPlayerState);
-      auVar13 = auVar15._0_16_;
-      if (fVar8 < 0.25) {
-        auVar20 = ZEXT464((uint)(fVar8 * 4.0));
-        fVar8 = 0.0;
+      fVar7 = BG_GetCookingGrenadeCookPercentage(weapon,isAlternate,&pcVar4->predictedPlayerState);
+      auVar12 = auVar14._0_16_;
+      if (fVar7 < 0.25) {
+        auVar19 = ZEXT464((uint)(fVar7 * 4.0));
+        fVar7 = 0.0;
 LAB_141c8412c:
-        auVar18 = ZEXT464((uint)(fVar8 * 4.0));
-        fVar8 = 0.0;
+        auVar17 = ZEXT464((uint)(fVar7 * 4.0));
+        fVar7 = 0.0;
       }
       else {
-        fVar8 = fVar8 + -0.25;
-        auVar20 = ZEXT1664(auVar13);
-        if (fVar8 < 0.25) goto LAB_141c8412c;
-        fVar8 = fVar8 + -0.25;
-        auVar18 = ZEXT1664(auVar13);
+        fVar7 = fVar7 + -0.25;
+        auVar19 = ZEXT1664(auVar12);
+        if (fVar7 < 0.25) goto LAB_141c8412c;
+        fVar7 = fVar7 + -0.25;
+        auVar17 = ZEXT1664(auVar12);
       }
-      if (fVar8 < 0.25) {
-        auVar17 = ZEXT464((uint)(fVar8 * 4.0));
-        fVar8 = 0.0;
+      if (fVar7 < 0.25) {
+        auVar16 = ZEXT464((uint)(fVar7 * 4.0));
+        fVar7 = 0.0;
       }
       else {
-        fVar8 = fVar8 + -0.25;
-        auVar17 = ZEXT1664(auVar13);
+        fVar7 = fVar7 + -0.25;
+        auVar16 = ZEXT1664(auVar12);
       }
-      if (fVar8 < 0.25) {
-        auVar15 = ZEXT464((uint)(fVar8 * 4.0));
+      if (fVar7 < 0.25) {
+        auVar14 = ZEXT464((uint)(fVar7 * 4.0));
       }
-      local_134 = auVar17._0_4_;
-      auVar13 = auVar17._0_16_;
+      local_134 = auVar16._0_4_;
+      auVar12 = auVar16._0_16_;
       goto LAB_141c8427d;
     }
-    auVar13._0_12_ = ZEXT812(0);
-    auVar13._12_4_ = 0;
+    auVar12._0_12_ = ZEXT812(0);
+    auVar12._12_4_ = 0;
     local_134 = 0.0;
     local_114 = 0.0;
-    auVar20 = ZEXT1264(ZEXT812(0));
-    auVar18 = ZEXT1264(ZEXT812(0));
+    auVar19 = ZEXT1264(ZEXT812(0));
     auVar17 = ZEXT1264(ZEXT812(0));
-    auVar24._0_12_ = ZEXT812(0);
-    auVar24._12_4_ = 0;
-    auVar28._0_12_ = ZEXT812(0);
-    auVar28._12_4_ = 0;
-    auVar14._0_12_ = ZEXT812(0);
-    auVar14._12_4_ = 0;
-    auVar15 = ZEXT1264(ZEXT812(0));
+    auVar16 = ZEXT1264(ZEXT812(0));
+    auVar23._0_12_ = ZEXT812(0);
+    auVar23._12_4_ = 0;
+    auVar27._0_12_ = ZEXT812(0);
+    auVar27._12_4_ = 0;
+    auVar13._0_12_ = ZEXT812(0);
+    auVar13._12_4_ = 0;
+    auVar14 = ZEXT1264(ZEXT812(0));
   }
-  auVar29 = ZEXT1664(auVar28);
-  auVar26 = ZEXT1664(auVar14);
-  auVar25 = ZEXT1664(auVar24);
-  auVar23 = ZEXT1664(auVar13);
-  uVar21 = local_100.v[3];
+  auVar28 = ZEXT1664(auVar27);
+  auVar25 = ZEXT1664(auVar13);
+  auVar24 = ZEXT1664(auVar23);
+  auVar22 = ZEXT1664(auVar12);
+  uVar20 = local_100.v[3];
   local_188 = local_114;
   local_184 = local_134;
   local_17c = local_134;
@@ -1812,162 +1816,162 @@ LAB_141c8412c:
   local_120 = local_114;
   local_11c = local_114;
   local_118 = local_114;
-  pWVar5 = BG_WeaponDef(param_2,param_3);
-  iVar3 = BG_IsOffhandWeaponType(param_2,param_3);
-  fVar22 = auVar23._0_4_;
-  fVar16 = auVar25._0_4_;
-  fVar9 = auVar26._0_4_;
-  fVar27 = auVar29._0_4_;
-  fVar19 = auVar20._0_4_;
-  fVar8 = local_188;
+  pWVar5 = BG_WeaponDef(weapon,isAlternate);
+  iVar3 = BG_IsOffhandWeaponType(weapon,isAlternate);
+  fVar21 = auVar22._0_4_;
+  fVar15 = auVar24._0_4_;
+  fVar8 = auVar25._0_4_;
+  fVar26 = auVar28._0_4_;
+  fVar18 = auVar19._0_4_;
+  fVar7 = local_188;
   if (iVar3 != 0) {
     local_16c = local_11c;
     local_164 = local_118;
     local_168 = local_114;
     local_160 = local_154;
-    local_15c = auVar15._0_4_;
-    fVar8 = local_170;
-    fVar27 = local_120;
-    fVar9 = local_158;
+    local_15c = auVar14._0_4_;
+    fVar7 = local_170;
+    fVar26 = local_120;
+    fVar8 = local_158;
     if (pWVar5->bCookOffHold != false) {
-      fVar12 = 3.0;
-      local_170 = param_5 - local_108.v[0];
-      local_188 = param_6 - local_108.v[1];
-      fVar10 = local_12c;
-      fVar11 = local_124;
-      fVar27 = local_130;
-      fVar8 = local_128;
-      fVar9 = local_17c;
+      fVar11 = 3.0;
+      local_170 = centerX - local_108.v[0];
+      local_188 = centerY - local_108.v[1];
+      fVar9 = local_12c;
+      fVar10 = local_124;
+      fVar26 = local_130;
+      fVar7 = local_128;
+      fVar8 = local_17c;
       fVar1 = local_184;
-      if (fVar7 < fVar19) {
+      if (fVar6 < fVar18) {
         local_e8._0_8_ = 0;
         local_e8._8_8_ = 0x3f8000003f800000;
-        local_100.v[3] = ((fVar19 - 3.0) * fVar19 + 3.0) * fVar19;
+        local_100.v[3] = ((fVar18 - 3.0) * fVar18 + 3.0) * fVar18;
         UI_DrawMaterialWithUVs
-                  (pSVar6,local_170,local_188,local_108.v[0],local_108.v[1],2,2,&local_100,local_178
-                   ,&local_e8);
-        fVar10 = local_14c;
-        fVar11 = local_144;
-        fVar27 = local_150;
-        fVar8 = local_148;
-        fVar9 = local_13c;
+                  (scrPlace,local_170,local_188,local_108.v[0],local_108.v[1],2,2,&local_100,
+                   local_178,&local_e8);
+        fVar9 = local_14c;
+        fVar10 = local_144;
+        fVar26 = local_150;
+        fVar7 = local_148;
+        fVar8 = local_13c;
         fVar1 = local_134;
-        fVar16 = local_140;
-        fVar22 = local_138;
+        fVar15 = local_140;
+        fVar21 = local_138;
       }
-      fVar19 = auVar17._0_4_;
-      auVar20 = ZEXT464((uint)fVar1);
-      auVar15 = ZEXT464((uint)fVar9);
-      if (fVar7 < fVar27) {
+      fVar18 = auVar16._0_4_;
+      auVar19 = ZEXT464((uint)fVar1);
+      auVar14 = ZEXT464((uint)fVar8);
+      if (fVar6 < fVar26) {
         local_e8._0_8_ = 0x3f800000;
         local_e8._8_8_ = 0x3f80000000000000;
-        local_100.v[3] = ((fVar10 - fVar12) * fVar8 + fVar12) * fVar11;
+        local_100.v[3] = ((fVar9 - fVar11) * fVar7 + fVar11) * fVar10;
         UI_DrawMaterialWithUVs
-                  (pSVar6,param_5,local_188,local_108.v[0],local_108.v[1],2,2,&local_100,local_178,
-                   &local_e8);
-        fVar19 = auVar17._0_4_;
-        fVar16 = auVar15._0_4_;
-        fVar22 = auVar20._0_4_;
+                  (scrPlace,centerX,local_188,local_108.v[0],local_108.v[1],2,2,&local_100,local_178
+                   ,&local_e8);
+        fVar18 = auVar16._0_4_;
+        fVar15 = auVar14._0_4_;
+        fVar21 = auVar19._0_4_;
       }
-      fVar8 = auVar18._0_4_;
-      if (fVar7 < fVar19) {
+      fVar7 = auVar17._0_4_;
+      if (fVar6 < fVar18) {
         local_e8._0_8_ = 0x3f8000003f800000;
         local_e8._8_8_ = 0;
-        local_100.v[3] = ((fVar19 - fVar12) * fVar16 + fVar12) * fVar22;
+        local_100.v[3] = ((fVar18 - fVar11) * fVar15 + fVar11) * fVar21;
         UI_DrawMaterialWithUVs
-                  (pSVar6,param_5,param_6,local_108.v[0],local_108.v[1],2,2,&local_100,local_178,
+                  (scrPlace,centerX,centerY,local_108.v[0],local_108.v[1],2,2,&local_100,local_178,
                    &local_e8);
-        fVar8 = auVar18._0_4_;
+        fVar7 = auVar17._0_4_;
       }
-      if (fVar8 <= fVar7) {
+      if (fVar7 <= fVar6) {
         return;
       }
       local_e8._0_8_ = 0x3f80000000000000;
       local_e8._8_8_ = 0x3f800000;
-      local_100.v[3] = ((fVar8 - fVar12) * fVar8 + fVar12) * fVar8;
+      local_100.v[3] = ((fVar7 - fVar11) * fVar7 + fVar11) * fVar7;
       UI_DrawMaterialWithUVs
-                (pSVar6,local_170,param_6,local_108.v[0],local_108.v[1],2,2,&local_100,local_178,
+                (scrPlace,local_170,centerY,local_108.v[0],local_108.v[1],2,2,&local_100,local_178,
                  &local_e8);
       return;
     }
   }
   if (local_180[0] == false) {
-    fVar27 = 0.5;
-    if (fVar7 < fVar19) {
-      local_100.v[3] = fVar19 * (float)uVar21;
-      CG_DrawRotatedPic(pSVar6,param_5 - local_108.v[0] * 0.5,
-                        (param_6 - local_108.v[1]) - local_f0.v[1],local_108.v[0],local_108.v[1],2,2
-                        ,fVar7,&local_100,local_178);
-      fVar9 = local_160;
-      fVar8 = local_15c;
+    fVar26 = 0.5;
+    if (fVar6 < fVar18) {
+      local_100.v[3] = fVar18 * (float)uVar20;
+      CG_DrawRotatedPic(scrPlace,centerX - local_108.v[0] * 0.5,
+                        (centerY - local_108.v[1]) - local_f0.v[1],local_108.v[0],local_108.v[1],2,2
+                        ,fVar6,&local_100,local_178);
+      fVar8 = local_160;
+      fVar7 = local_15c;
     }
-    fVar16 = auVar17._0_4_;
-    if (fVar7 < fVar9) {
-      local_100.v[3] = (float)uVar21 * fVar8;
-      CG_DrawRotatedPic(pSVar6,param_5 + local_f0.v[0],param_6 - local_108.v[1] * fVar27,
+    fVar15 = auVar16._0_4_;
+    if (fVar6 < fVar8) {
+      local_100.v[3] = (float)uVar20 * fVar7;
+      CG_DrawRotatedPic(scrPlace,centerX + local_f0.v[0],centerY - local_108.v[1] * fVar26,
                         local_108.v[0],local_108.v[1],2,2,90.0,&local_100,local_178);
-      fVar16 = auVar17._0_4_;
+      fVar15 = auVar16._0_4_;
     }
-    fVar8 = auVar18._0_4_;
-    if (fVar7 < fVar16) {
-      local_100.v[3] = fVar16 * (float)uVar21;
-      CG_DrawRotatedPic(pSVar6,param_5 - local_108.v[0] * fVar27,param_6 + local_f0.v[1],
+    fVar7 = auVar17._0_4_;
+    if (fVar6 < fVar15) {
+      local_100.v[3] = fVar15 * (float)uVar20;
+      CG_DrawRotatedPic(scrPlace,centerX - local_108.v[0] * fVar26,centerY + local_f0.v[1],
                         local_108.v[0],local_108.v[1],2,2,180.0,&local_100,local_178);
-      fVar8 = auVar18._0_4_;
+      fVar7 = auVar17._0_4_;
     }
-    fVar9 = (param_5 - local_108.v[0]) - local_f0.v[0];
-    fVar27 = param_6 - local_108.v[1] * fVar27;
-    if (fVar8 <= fVar7) goto LAB_141c849eb;
-    local_100.v[3] = fVar8 * (float)uVar21;
-    fVar7 = 270.0;
+    fVar8 = (centerX - local_108.v[0]) - local_f0.v[0];
+    fVar26 = centerY - local_108.v[1] * fVar26;
+    if (fVar7 <= fVar6) goto LAB_141c849eb;
+    local_100.v[3] = fVar7 * (float)uVar20;
+    fVar6 = 270.0;
   }
   else {
-    local_188 = (param_5 - local_108.v[0]) - local_f0.v[0] * 0.5;
-    fVar8 = (param_6 - local_108.v[1]) - local_f0.v[1] * 0.5;
-    auVar15 = ZEXT464((uint)fVar8);
+    local_188 = (centerX - local_108.v[0]) - local_f0.v[0] * 0.5;
+    fVar7 = (centerY - local_108.v[1]) - local_f0.v[1] * 0.5;
+    auVar14 = ZEXT464((uint)fVar7);
     local_184 = local_108.v[0] + local_188 + local_f0.v[0];
-    local_17c = local_108.v[1] + fVar8 + local_f0.v[1];
-    if (fVar19 <= fVar7) {
-      auVar20 = ZEXT464((uint)local_188);
-      fVar9 = local_164;
+    local_17c = local_108.v[1] + fVar7 + local_f0.v[1];
+    if (fVar18 <= fVar6) {
+      auVar19 = ZEXT464((uint)local_188);
+      fVar8 = local_164;
     }
     else {
-      local_100.v[3] = fVar19 * (float)uVar21;
-      auVar20 = ZEXT464((uint)local_188);
-      CG_DrawRotatedPic(pSVar6,local_188,fVar8,local_108.v[0],local_108.v[1],2,2,315.0,&local_100,
+      local_100.v[3] = fVar18 * (float)uVar20;
+      auVar19 = ZEXT464((uint)local_188);
+      CG_DrawRotatedPic(scrPlace,local_188,fVar7,local_108.v[0],local_108.v[1],2,2,315.0,&local_100,
                         local_178);
-      fVar8 = auVar15._0_4_;
-      fVar9 = local_168;
-      fVar27 = local_16c;
+      fVar7 = auVar14._0_4_;
+      fVar8 = local_168;
+      fVar26 = local_16c;
     }
-    fVar16 = auVar17._0_4_;
-    if (fVar7 < fVar27) {
-      local_100.v[3] = (float)uVar21 * fVar9;
-      CG_DrawRotatedPic(pSVar6,local_184,fVar8,local_108.v[0],local_108.v[1],2,2,45.0,&local_100,
+    fVar15 = auVar16._0_4_;
+    if (fVar6 < fVar26) {
+      local_100.v[3] = (float)uVar20 * fVar8;
+      CG_DrawRotatedPic(scrPlace,local_184,fVar7,local_108.v[0],local_108.v[1],2,2,45.0,&local_100,
                         local_178);
-      fVar16 = auVar17._0_4_;
+      fVar15 = auVar16._0_4_;
     }
-    fVar9 = auVar20._0_4_;
-    fVar8 = auVar18._0_4_;
-    fVar27 = local_17c;
-    if (fVar7 < fVar16) {
-      local_100.v[3] = fVar16 * (float)uVar21;
-      auVar15 = ZEXT464((uint)local_17c);
-      CG_DrawRotatedPic(pSVar6,local_184,local_17c,local_108.v[0],local_108.v[1],2,2,135.0,
+    fVar8 = auVar19._0_4_;
+    fVar7 = auVar17._0_4_;
+    fVar26 = local_17c;
+    if (fVar6 < fVar15) {
+      local_100.v[3] = fVar15 * (float)uVar20;
+      auVar14 = ZEXT464((uint)local_17c);
+      CG_DrawRotatedPic(scrPlace,local_184,local_17c,local_108.v[0],local_108.v[1],2,2,135.0,
                         &local_100,local_178);
-      fVar9 = auVar20._0_4_;
-      fVar8 = auVar18._0_4_;
-      fVar27 = auVar15._0_4_;
+      fVar8 = auVar19._0_4_;
+      fVar7 = auVar17._0_4_;
+      fVar26 = auVar14._0_4_;
     }
-    if (fVar8 <= fVar7) goto LAB_141c849eb;
-    local_100.v[3] = fVar8 * (float)uVar21;
-    fVar7 = 225.0;
+    if (fVar7 <= fVar6) goto LAB_141c849eb;
+    local_100.v[3] = fVar7 * (float)uVar20;
+    fVar6 = 225.0;
   }
-  CG_DrawRotatedPic(pSVar6,fVar9,fVar27,local_108.v[0],local_108.v[1],2,2,fVar7,&local_100,local_178
-                   );
+  CG_DrawRotatedPic(scrPlace,fVar8,fVar26,local_108.v[0],local_108.v[1],2,2,fVar6,&local_100,
+                    local_178);
 LAB_141c849eb:
   CG_ContextMount_TryDrawMountIndicator
-            (param_1,pSVar6,&local_108,&local_f0,param_5,param_6,&local_100,local_110,2,2);
+            (localClientNum,scrPlace,&local_108,&local_f0,centerX,centerY,&local_100,local_110,2,2);
   return;
 }
 
@@ -2002,7 +2006,8 @@ LAB_141c849eb:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_UpdateScissorForWeaponDef(LocalClientNum_t param_1,Weapon *param_2,bool param_3,vec2_t *param_4)
+CG_UpdateScissorForWeaponDef
+          (LocalClientNum_t localClientNum,Weapon *weapon,bool isAlternate,vec2_t *crosshairPos)
 
 {
   bool bVar1;
@@ -2011,14 +2016,14 @@ CG_UpdateScissorForWeaponDef(LocalClientNum_t param_1,Weapon *param_2,bool param
   int iVar4;
   int iVar5;
   ADSOverlay *pAVar6;
-  ScreenPlacement *pSVar7;
-  Material *pMVar8;
-  cg_t *pcVar9;
+  ScreenPlacement *scrPlace;
+  Material *pMVar7;
+  cg_t *pcVar8;
+  uint uVar9;
   uint uVar10;
+  uint val;
   uint uVar11;
-  uint uVar12;
-  uint uVar13;
-  refdef_t *prVar14;
+  refdef_t *prVar12;
   undefined1 auStackY_98 [32];
   float local_58;
   float local_54;
@@ -2027,12 +2032,13 @@ CG_UpdateScissorForWeaponDef(LocalClientNum_t param_1,Weapon *param_2,bool param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  pAVar6 = BG_GetOverlay(param_2,param_3);
-  pSVar7 = ScrPlace_GetActivePlacement(param_1);
-  pMVar8 = CG_GetWeapOverlayMaterial(param_1,param_2,param_3,pSVar7);
-  if ((pMVar8 != (Material *)0x0) &&
-     (pcVar9 = CG_GetLocalClientGlobals(param_1), (pcVar9->shellshock).wantSavedScreen == 0)) {
-    (pcVar9->shellshock).hasScissor = 1;
+  pAVar6 = BG_GetOverlay(weapon,isAlternate);
+  scrPlace = ScrPlace_GetActivePlacement(localClientNum);
+  pMVar7 = CG_GetWeapOverlayMaterial(localClientNum,weapon,isAlternate,scrPlace);
+  if ((pMVar7 != (Material *)0x0) &&
+     (pcVar8 = CG_GetLocalClientGlobals(localClientNum), (pcVar8->shellshock).wantSavedScreen == 0))
+  {
+    (pcVar8->shellshock).hasScissor = 1;
     bVar1 = CL_Main_IsSplitscreenGame();
     if (bVar1) {
       local_58 = pAVar6->widthSplitscreen;
@@ -2043,43 +2049,43 @@ CG_UpdateScissorForWeaponDef(LocalClientNum_t param_1,Weapon *param_2,bool param
       local_54 = pAVar6->height;
     }
     if ((320.0 < local_58) || (240.0 < local_54)) {
-      local_50 = param_4->v[0] - local_58 * 0.5;
-      local_4c = param_4->v[1] - local_54 * 0.5;
-      ScrPlace_ApplyRect(pSVar7,&local_50,&local_4c,&local_58,&local_54,2,2);
-      prVar14 = &pcVar9->refdef;
-      if (prVar14 == (refdef_t *)0x0) {
+      local_50 = crosshairPos->v[0] - local_58 * 0.5;
+      local_4c = crosshairPos->v[1] - local_54 * 0.5;
+      ScrPlace_ApplyRect(scrPlace,&local_50,&local_4c,&local_58,&local_54,2,2);
+      prVar12 = &pcVar8->refdef;
+      if (prVar12 == (refdef_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0xb8,
                            ASSERT_TYPE_ASSERT,"(refdef)","%s");
       }
-      if ((pcVar9->refdef).useScissorViewport != false) {
+      if ((pcVar8->refdef).useScissorViewport != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0xb9,
                            ASSERT_TYPE_ASSERT,"(!refdef->useScissorViewport)","%s");
       }
-      (pcVar9->refdef).useScissorViewport = true;
-      uVar12 = (int)local_50 + (prVar14->displayViewport).x;
-      (pcVar9->refdef).scissorViewport.x = uVar12;
-      uVar11 = (int)local_4c + (pcVar9->refdef).displayViewport.y;
-      (pcVar9->refdef).scissorViewport.y = uVar11;
-      uVar10 = (uint)local_58;
-      (pcVar9->refdef).scissorViewport.width = uVar10;
-      uVar13 = (uint)local_54;
-      (pcVar9->refdef).scissorViewport.height = uVar13;
-      uVar3 = (prVar14->displayViewport).x;
-      uVar2 = I_clamp(uVar12,uVar3,(pcVar9->refdef).displayViewport.width + uVar3);
-      uVar3 = (pcVar9->refdef).scissorViewport.y;
-      (pcVar9->refdef).scissorViewport.x = uVar2;
-      uVar2 = (pcVar9->refdef).displayViewport.y;
-      uVar3 = I_clamp(uVar3,uVar2,(pcVar9->refdef).displayViewport.height + uVar2);
-      (pcVar9->refdef).scissorViewport.y = uVar3;
-      uVar3 = (prVar14->displayViewport).x;
-      iVar4 = I_clamp(uVar10 + uVar12,uVar3,(pcVar9->refdef).displayViewport.width + uVar3);
-      uVar3 = (pcVar9->refdef).displayViewport.y;
-      iVar5 = I_clamp(uVar13 + uVar11,uVar3,(pcVar9->refdef).displayViewport.height + uVar3);
-      uVar3 = (pcVar9->refdef).scissorViewport.x;
-      (pcVar9->refdef).scissorViewport.height = iVar5 - (pcVar9->refdef).scissorViewport.y;
-      (pcVar9->refdef).scissorViewport.width = iVar4 - uVar3;
+      (pcVar8->refdef).useScissorViewport = true;
+      val = (int)local_50 + (prVar12->displayViewport).x;
+      (pcVar8->refdef).scissorViewport.x = val;
+      uVar10 = (int)local_4c + (pcVar8->refdef).displayViewport.y;
+      (pcVar8->refdef).scissorViewport.y = uVar10;
+      uVar9 = (uint)local_58;
+      (pcVar8->refdef).scissorViewport.width = uVar9;
+      uVar11 = (uint)local_54;
+      (pcVar8->refdef).scissorViewport.height = uVar11;
+      uVar3 = (prVar12->displayViewport).x;
+      uVar2 = I_clamp(val,uVar3,(pcVar8->refdef).displayViewport.width + uVar3);
+      uVar3 = (pcVar8->refdef).scissorViewport.y;
+      (pcVar8->refdef).scissorViewport.x = uVar2;
+      uVar2 = (pcVar8->refdef).displayViewport.y;
+      uVar3 = I_clamp(uVar3,uVar2,(pcVar8->refdef).displayViewport.height + uVar2);
+      (pcVar8->refdef).scissorViewport.y = uVar3;
+      uVar3 = (prVar12->displayViewport).x;
+      iVar4 = I_clamp(uVar9 + val,uVar3,(pcVar8->refdef).displayViewport.width + uVar3);
+      uVar3 = (pcVar8->refdef).displayViewport.y;
+      iVar5 = I_clamp(uVar11 + uVar10,uVar3,(pcVar8->refdef).displayViewport.height + uVar3);
+      uVar3 = (pcVar8->refdef).scissorViewport.x;
+      (pcVar8->refdef).scissorViewport.height = iVar5 - (pcVar8->refdef).scissorViewport.y;
+      (pcVar8->refdef).scissorViewport.width = iVar4 - uVar3;
     }
   }
   return;
@@ -2115,41 +2121,42 @@ CG_UpdateScissorForWeaponDef(LocalClientNum_t param_1,Weapon *param_2,bool param
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawReticles_UpdateWeapReticleScissor(LocalClientNum_t param_1)
+void __cdecl CG_DrawReticles_UpdateWeapReticleScissor(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
-  bool bVar2;
-  cg_t *pcVar3;
-  CgHandler *pCVar4;
-  Weapon *pWVar5;
+  playerState_s *ps;
+  bool bVar1;
+  cg_t *cgameGlob;
+  CgHandler *pCVar2;
+  Weapon *pWVar3;
   undefined1 auStackY_58 [32];
   bool local_28 [8];
   undefined8 local_20;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar3->predictedPlayerState;
-  if (pcVar3->renderingThirdPerson == 0) {
-    bVar2 = BG_IsTurretActive(ppVar1);
-    if (bVar2) {
-      pCVar4 = CgHandler::getHandler(param_1);
-      pWVar5 = (Weapon *)(**(code **)(pCVar4->_padding_ + 0x28))(pCVar4,ppVar1);
-      if (pWVar5->weaponIdx != 0) {
-        bVar2 = BG_UsingAlternate(ppVar1);
-        CG_UpdateScissorForWeaponDef(param_1,pWVar5,bVar2,&vec2_origin);
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  ps = &cgameGlob->predictedPlayerState;
+  if (cgameGlob->renderingThirdPerson == 0) {
+    bVar1 = BG_IsTurretActive(ps);
+    if (bVar1) {
+      pCVar2 = CgHandler::getHandler(localClientNum);
+      pWVar3 = (Weapon *)(**(code **)(pCVar2->_padding_ + 0x28))(pCVar2,ps);
+      if (pWVar3->weaponIdx != 0) {
+        bVar1 = BG_UsingAlternate(ps);
+        CG_UpdateScissorForWeaponDef(localClientNum,pWVar3,bVar1,&vec2_origin);
       }
     }
     else {
-      bVar2 = BG_IsVehicleActive(ppVar1);
-      if ((((!bVar2) && (pWVar5 = CG_GetReticleWeapon(param_1,local_28), pWVar5->weaponIdx != 0)) &&
-          (bVar2 = CG_GetWeapReticleZoom(pcVar3,(float *)&local_20), bVar2)) &&
+      bVar1 = BG_IsVehicleActive(ps);
+      if ((((!bVar1) &&
+           (pWVar3 = CG_GetReticleWeapon(localClientNum,local_28), pWVar3->weaponIdx != 0)) &&
+          (bVar1 = CG_GetWeapReticleZoom(cgameGlob,(float *)&local_20), bVar1)) &&
          (0.99 <= (float)(undefined4)local_20)) {
         CG_CalcCrosshairPosition
-                  (pcVar3,640.0,480.0,(float *)&local_20,(float *)((longlong)&local_20 + 4));
-        bVar2 = BG_UsingAlternate(ppVar1);
-        CG_UpdateScissorForWeaponDef(param_1,pWVar5,bVar2,(vec2_t *)&local_20);
+                  (cgameGlob,640.0,480.0,(float *)&local_20,(float *)((longlong)&local_20 + 4));
+        bVar1 = BG_UsingAlternate(ps);
+        CG_UpdateScissorForWeaponDef(localClientNum,pWVar3,bVar1,(vec2_t *)&local_20);
       }
     }
   }
@@ -2193,31 +2200,31 @@ void __cdecl CG_DrawReticles_UpdateWeapReticleScissor(LocalClientNum_t param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_DrawReticles_DrawCrosshair(LocalClientNum_t param_1)
+void __cdecl CG_DrawReticles_DrawCrosshair(LocalClientNum_t localClientNum)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint characterIndex;
+  dvar_t *pdVar1;
+  bool bVar2;
   bool bVar3;
   bool bVar4;
-  bool bVar5;
-  char cVar6;
-  bool bVar7;
-  int iVar8;
-  ReticleType RVar9;
-  cg_t *pcVar10;
-  CgDrawSystem *pCVar11;
-  BgWeaponMap *pBVar12;
-  CgHandler *pCVar13;
-  Weapon *pWVar14;
-  ADSOverlay *pAVar15;
+  char cVar5;
+  bool bVar6;
+  int iVar7;
+  ReticleType RVar8;
+  cg_t *pcVar9;
+  CgDrawSystem *pCVar10;
+  BgWeaponMap *weaponMap;
+  CgHandler *pCVar11;
+  Weapon *pWVar12;
+  ADSOverlay *pAVar13;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar16;
-  centity_t *pcVar17;
-  entityState_t *peVar18;
-  cg_t *pcVar19;
-  float fVar20;
-  float fVar21;
+  characterInfo_t *ci;
+  centity_t *pcVar14;
+  entityState_t *es;
+  cg_t *pcVar15;
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_b8 [32];
   bool local_78;
   char local_77;
@@ -2227,61 +2234,62 @@ void __cdecl CG_DrawReticles_DrawCrosshair(LocalClientNum_t param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  if (LOCAL_CLIENT_1 < param_1) {
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar11 = CgDrawSystem::GetDrawSystem(param_1);
-  bVar3 = CG_View_IsEMPJammed(param_1);
-  local_77 = CG_View_IsUAVJammed(param_1);
-  bVar4 = CG_View_IsKillCamEntityView(param_1);
-  if (bVar4) {
+  pCVar10 = CgDrawSystem::GetDrawSystem(localClientNum);
+  bVar2 = CG_View_IsEMPJammed(localClientNum);
+  local_77 = CG_View_IsUAVJammed(localClientNum);
+  bVar3 = CG_View_IsKillCamEntityView(localClientNum);
+  if (bVar3) {
     return;
   }
-  if ((pcVar10->renderingThirdPerson != 0) &&
-     ((pcVar10->predictedPlayerState).vehicleState.entity == 0x7ff)) {
+  if ((pcVar9->renderingThirdPerson != 0) &&
+     ((pcVar9->predictedPlayerState).vehicleState.entity == 0x7ff)) {
     return;
   }
-  pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  bVar5 = BG_IsThirdPersonMode(pBVar12,&pcVar10->predictedPlayerState);
-  iVar8 = (**(code **)(pCVar11->_padding_ + 0x28))();
-  cVar6 = (**(code **)(pCVar11->_padding_ + 0x30))(pCVar11);
-  bVar4 = (clientUIActives[(int)param_1].keyCatchers & 0x40) == 0 && (cVar6 != '\0' && iVar8 != 0);
-  bVar7 = Com_GameMode_SupportsFeature(HUD_DISABLE_WITH_EMP);
-  if ((bVar7) && (bVar3)) {
-    bVar4 = false;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  bVar4 = BG_IsThirdPersonMode(weaponMap,&pcVar9->predictedPlayerState);
+  iVar7 = (**(code **)(pCVar10->_padding_ + 0x28))();
+  cVar5 = (**(code **)(pCVar10->_padding_ + 0x30))(pCVar10);
+  bVar3 = (clientUIActives[(int)localClientNum].keyCatchers & 0x40) == 0 &&
+          (cVar5 != '\0' && iVar7 != 0);
+  bVar6 = Com_GameMode_SupportsFeature(HUD_DISABLE_WITH_EMP);
+  if ((bVar6) && (bVar2)) {
+    bVar3 = false;
   }
-  iVar8 = (**(code **)(*(longlong *)pcVar10 + 8))(pcVar10);
-  fVar21 = (pcVar10->predictedPlayerState).weapCommon.fWeaponPosFrac;
-  if (iVar8 != 0) {
-    bVar4 = false;
+  iVar7 = (**(code **)(*(longlong *)pcVar9 + 8))(pcVar9);
+  fVar17 = (pcVar9->predictedPlayerState).weapCommon.fWeaponPosFrac;
+  if (iVar7 != 0) {
+    bVar3 = false;
   }
-  bVar7 = BG_IsTurretActive(&pcVar10->predictedPlayerState);
-  pdVar2 = DVARBOOL_cg_crosshairCheckDrivingPhysVeh;
-  if (bVar7) {
-    pCVar13 = CgHandler::getHandler(param_1);
-    pWVar14 = (Weapon *)(**(code **)(pCVar13->_padding_ + 0x28))(pCVar13);
-    if ((pWVar14->weaponIdx != 0) &&
-       ((pAVar15 = BG_GetOverlay(pWVar14,false), pAVar15->shaderMat != (Material *)0x0 ||
-        ((bVar3 && (pAVar15->shaderEMPMat != (Material *)0x0)))))) {
-      CG_DrawAdsOverlay(param_1,pWVar14,false,&colorWhite,&vec2_origin);
+  bVar6 = BG_IsTurretActive(&pcVar9->predictedPlayerState);
+  pdVar1 = DVARBOOL_cg_crosshairCheckDrivingPhysVeh;
+  if (bVar6) {
+    pCVar11 = CgHandler::getHandler(localClientNum);
+    pWVar12 = (Weapon *)(**(code **)(pCVar11->_padding_ + 0x28))(pCVar11);
+    if ((pWVar12->weaponIdx != 0) &&
+       ((pAVar13 = BG_GetOverlay(pWVar12,false), pAVar13->shaderMat != (Material *)0x0 ||
+        ((bVar2 && (pAVar13->shaderEMPMat != (Material *)0x0)))))) {
+      CG_DrawAdsOverlay(localClientNum,pWVar12,false,&colorWhite,&vec2_origin);
       return;
     }
-    iVar8 = CG_GetFlashbangedRemainingTime(param_1);
-    if (iVar8 != 0) {
+    iVar7 = CG_GetFlashbangedRemainingTime(localClientNum);
+    if (iVar7 != 0) {
       return;
     }
-    if (!bVar4) {
+    if (!bVar3) {
       return;
     }
-    if ((pcVar10->predictedPlayerState).viewlocked_entNum == 0x7ff) {
+    if ((pcVar9->predictedPlayerState).viewlocked_entNum == 0x7ff) {
       return;
     }
-    CG_DrawTurretCrossHair(param_1);
+    CG_DrawTurretCrossHair(localClientNum);
     return;
   }
   if (DVARBOOL_cg_crosshairCheckDrivingPhysVeh == (dvar_t *)0x0) {
@@ -2290,16 +2298,17 @@ void __cdecl CG_DrawReticles_DrawCrosshair(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_crosshairCheckDrivingPhysVeh);
-  if ((((pdVar2->current).enabled != false) &&
-      (pCVar13 = CgHandler::getHandler(param_1), pCVar13 != (CgHandler *)0x0)) &&
-     (this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1), this != (CgGlobalsSP *)0x0)) {
-    uVar1 = *(uint *)&this->field_0x1d4;
-    cVar6 = (**(code **)(*(longlong *)this + 0x50))(this);
-    if (cVar6 == '\0') {
-      pcVar16 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+  if ((((pdVar1->current).enabled != false) &&
+      (pCVar11 = CgHandler::getHandler(localClientNum), pCVar11 != (CgHandler *)0x0)) &&
+     (this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum), this != (CgGlobalsSP *)0x0)) {
+    characterIndex = *(uint *)&this->field_0x1d4;
+    cVar5 = (**(code **)(*(longlong *)this + 0x50))(this);
+    if (cVar5 == '\0') {
+      ci = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar1) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -2308,132 +2317,132 @@ void __cdecl CG_DrawReticles_DrawCrosshair(LocalClientNum_t param_1)
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar16 = (characterInfo_t *)
-                ((longlong)(int)uVar1 * 0x39c8 +
-                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+      ci = (characterInfo_t *)
+           ((longlong)(int)characterIndex * 0x39c8 +
+           *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    if (pcVar16 != (characterInfo_t *)0x0) {
-      iVar8 = pcVar16->entityNum;
-      cVar6 = (**(code **)(pCVar13->_padding_ + 0x1b8))(pCVar13);
-      if (cVar6 == '\0') {
-        peVar18 = GHandler::GetEntityState((GHandler *)pCVar13,iVar8);
+    if (ci != (characterInfo_t *)0x0) {
+      iVar7 = ci->entityNum;
+      cVar5 = (**(code **)(pCVar11->_padding_ + 0x1b8))(pCVar11);
+      if (cVar5 == '\0') {
+        es = GHandler::GetEntityState((GHandler *)pCVar11,iVar7);
       }
       else {
-        pcVar17 = CG_GetEntity(pCVar13->m_localClientNum,iVar8);
-        if (pcVar17 == (centity_t *)0x0) {
-          peVar18 = (entityState_t *)0x0;
+        pcVar14 = CG_GetEntity(pCVar11->m_localClientNum,iVar7);
+        if (pcVar14 == (centity_t *)0x0) {
+          es = (entityState_t *)0x0;
         }
         else {
-          peVar18 = &pcVar17->nextState;
+          es = &pcVar14->nextState;
         }
       }
-      if (peVar18 != (entityState_t *)0x0) {
+      if (es != (entityState_t *)0x0) {
         local_74 = 0.0;
-        iVar8 = BG_VehicleOccupancy_GetLinkedVehicle
-                          ((BgHandler *)pCVar13,peVar18,pcVar16,(animScriptVehicleType_t *)local_70,
+        iVar7 = BG_VehicleOccupancy_GetLinkedVehicle
+                          ((BgHandler *)pCVar11,es,ci,(animScriptVehicleType_t *)local_70,
                            (animScriptVehicleSeat_t *)&local_74);
-        if ((iVar8 != 0x7ff) && (local_74 == 1.4013e-45)) {
+        if ((iVar7 != 0x7ff) && (local_74 == 1.4013e-45)) {
           return;
         }
       }
     }
   }
-  pcVar19 = CG_GetLocalClientGlobals(param_1);
-  iVar8 = (pcVar19->predictedPlayerState).vehicleState.entity;
-  if (iVar8 != 0x7ff) {
-    pcVar17 = CG_GetEntity(param_1,iVar8);
-    bVar3 = CG_Vehicle_IsVehicleEntity(pcVar17);
-    if (bVar3) goto LAB_141c8521d;
+  pcVar15 = CG_GetLocalClientGlobals(localClientNum);
+  iVar7 = (pcVar15->predictedPlayerState).vehicleState.entity;
+  if (iVar7 != 0x7ff) {
+    pcVar14 = CG_GetEntity(localClientNum,iVar7);
+    bVar2 = CG_Vehicle_IsVehicleEntity(pcVar14);
+    if (bVar2) goto LAB_141c8521d;
   }
-  bVar3 = BG_IsVehicleActive(&pcVar10->predictedPlayerState);
-  if (!bVar3) {
+  bVar2 = BG_IsVehicleActive(&pcVar9->predictedPlayerState);
+  if (!bVar2) {
     local_78 = false;
-    pWVar14 = CG_GetReticleWeapon(param_1,&local_78);
-    if (pWVar14->weaponIdx == 0) {
+    pWVar12 = CG_GetReticleWeapon(localClientNum,&local_78);
+    if (pWVar12->weaponIdx == 0) {
       return;
     }
-    bVar7 = BG_Gesture_ShouldHideReticle(&pcVar10->predictedPlayerState);
-    bVar3 = local_78;
-    if (bVar7) {
+    bVar6 = BG_Gesture_ShouldHideReticle(&pcVar9->predictedPlayerState);
+    bVar2 = local_78;
+    if (bVar6) {
       return;
     }
     if (local_77 != '\0') {
       return;
     }
-    CG_DrawWeapReticle(param_1,pWVar14,local_78,&local_74,local_70);
-    fVar20 = local_74 * local_70[0];
-    iVar8 = CG_GetFlashbangedRemainingTime(param_1);
-    if (iVar8 != 0) {
+    CG_DrawWeapReticle(localClientNum,pWVar12,local_78,&local_74,local_70);
+    fVar16 = local_74 * local_70[0];
+    iVar7 = CG_GetFlashbangedRemainingTime(localClientNum);
+    if (iVar7 != 0) {
       return;
     }
-    if (!bVar4) {
+    if (!bVar3) {
       return;
     }
-    bVar4 = CG_WeaponInspect_IsUIHidden(param_1);
-    if (bVar4) {
+    bVar3 = CG_WeaponInspect_IsUIHidden(localClientNum);
+    if (bVar3) {
       return;
     }
-    CG_CalcCrosshairColor(param_1,fVar20,&local_68);
+    CG_CalcCrosshairColor(localClientNum,fVar16,&local_68);
     if (local_68.v[3] < 0.01) {
       return;
     }
-    bVar4 = BG_ADSShouldShowCrosshair(pWVar14,bVar3);
-    fVar20 = 1.0;
-    if (((!bVar4) && (fVar21 == 1.0)) &&
-       ((bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cg_drawGun,"cg_drawGun"), bVar4 &&
-        (!bVar5)))) {
+    bVar3 = BG_ADSShouldShowCrosshair(pWVar12,bVar2);
+    fVar16 = 1.0;
+    if (((!bVar3) && (fVar17 == 1.0)) &&
+       ((bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cg_drawGun,"cg_drawGun"), bVar3 &&
+        (!bVar4)))) {
       return;
     }
-    bVar4 = AllowedToDrawCrosshair(param_1,&pcVar10->predictedPlayerState);
-    if (!bVar4) {
+    bVar3 = AllowedToDrawCrosshair(localClientNum,&pcVar9->predictedPlayerState);
+    if (!bVar3) {
       return;
     }
-    CG_CalcCrosshairPosition(pcVar10,640.0,480.0,&local_74,local_70);
-    if (((fVar21 == fVar20) &&
-        (bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cg_drawGun,"cg_drawGun"), !bVar4)) &&
-       (!bVar5)) {
+    CG_CalcCrosshairPosition(pcVar9,640.0,480.0,&local_74,local_70);
+    if (((fVar17 == fVar16) &&
+        (bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cg_drawGun,"cg_drawGun"), !bVar3)) &&
+       (!bVar4)) {
       return;
     }
-    bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cg_crosshairDynamic,"cg_crosshairDynamic");
-    fVar21 = local_74;
-    if (!bVar4) {
-      fVar21 = 0.0;
-      fVar20 = CG_View_GetCrosshairVerticalOffset(param_1,&pcVar10->predictedPlayerState);
-      local_70[0] = fVar20 * -480.0 * 0.5;
+    bVar3 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cg_crosshairDynamic,"cg_crosshairDynamic");
+    fVar17 = local_74;
+    if (!bVar3) {
+      fVar17 = 0.0;
+      fVar16 = CG_View_GetCrosshairVerticalOffset(localClientNum,&pcVar9->predictedPlayerState);
+      local_70[0] = fVar16 * -480.0 * 0.5;
     }
-    RVar9 = BG_GetReticleType(pWVar14,bVar3);
-    CG_DrawReticleCenter(param_1,pWVar14,bVar3,&local_68,fVar21,local_70[0]);
-    if (RVar9 == RETICLE_TYPE_FOUR_SIDED) {
-      CG_DrawReticleSides(param_1,pWVar14,bVar3,&local_68,fVar21,local_70[0]);
+    RVar8 = BG_GetReticleType(pWVar12,bVar2);
+    CG_DrawReticleCenter(localClientNum,pWVar12,bVar2,&local_68,fVar17,local_70[0]);
+    if (RVar8 == RETICLE_TYPE_FOUR_SIDED) {
+      CG_DrawReticleSides(localClientNum,pWVar12,bVar2,&local_68,fVar17,local_70[0]);
       return;
     }
-    if (RVar9 != RETICLE_TYPE_ONE_PIECE) {
+    if (RVar8 != RETICLE_TYPE_ONE_PIECE) {
       return;
     }
-    CG_DrawReticleOnePiece(param_1,pWVar14,bVar3,&local_68,fVar21,local_70[0]);
+    CG_DrawReticleOnePiece(localClientNum,pWVar12,bVar2,&local_68,fVar17,local_70[0]);
     return;
   }
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar10 == (cg_t *)0xfffffffffffffff8) {
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x888,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(pcVar10->predictedPlayerState).eFlags,ACTIVE,0xb);
-  if (!bVar3) {
+  bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          ::TestFlagInternal(&(pcVar9->predictedPlayerState).eFlags,ACTIVE,0xb);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x28f,
                        ASSERT_TYPE_ASSERT,"(BG_IsVehicleActive( &cgameGlob->predictedPlayerState ))"
                        ,"%s");
   }
-  pcVar17 = CG_GetEntity(param_1,(int)(pcVar10->predictedPlayerState).viewlocked_entNum);
-  bVar3 = CG_Vehicle_IsVehicleEntity(pcVar17);
-  if (!bVar3) {
+  pcVar14 = CG_GetEntity(localClientNum,(int)(pcVar9->predictedPlayerState).viewlocked_entNum);
+  bVar2 = CG_Vehicle_IsVehicleEntity(pcVar14);
+  if (!bVar2) {
     return;
   }
 LAB_141c8521d:
-  CG_DrawVehicleCrossHairShared(param_1,pcVar17);
+  CG_DrawVehicleCrossHairShared(localClientNum,pcVar14);
   return;
 }
 
@@ -2466,7 +2475,7 @@ LAB_141c8521d:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_DrawReticles_ShouldDrawCrosshair(LocalClientNum_t param_1)
+bool __cdecl CG_DrawReticles_ShouldDrawCrosshair(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -2474,74 +2483,74 @@ bool __cdecl CG_DrawReticles_ShouldDrawCrosshair(LocalClientNum_t param_1)
   bool bVar3;
   int iVar4;
   weapType_t wVar5;
-  cg_t *pcVar6;
-  CgDrawSystem *pCVar7;
-  Weapon *pWVar8;
-  BgWeaponMap *pBVar9;
-  float fVar10;
-  float fVar11;
+  cg_t *cgameGlob;
+  CgDrawSystem *pCVar6;
+  Weapon *r_weapon;
+  BgWeaponMap *weaponMap;
+  float fVar7;
+  float fVar8;
   float local_res10 [2];
   bool local_res18 [16];
   
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  pCVar7 = CgDrawSystem::GetDrawSystem(param_1);
-  if ((pcVar6->renderingThirdPerson == 0) ||
-     ((pcVar6->predictedPlayerState).vehicleState.entity != 0x7ff)) {
-    if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+  pCVar6 = CgDrawSystem::GetDrawSystem(localClientNum);
+  if ((cgameGlob->renderingThirdPerson == 0) ||
+     ((cgameGlob->predictedPlayerState).vehicleState.entity != 0x7ff)) {
+    if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                          ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
     }
     bVar1 = BG_IsThirdPersonMode
-                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                       &pcVar6->predictedPlayerState);
+                      ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                       &cgameGlob->predictedPlayerState);
     if ((((!bVar1) ||
-         (bVar1 = CG_GameInterface_ThirdPersonCrosshairForceDraw(&pcVar6->predictedPlayerState),
-         bVar1)) && (iVar4 = (**(code **)(pCVar7->_padding_ + 0x28))(pCVar7), iVar4 != 0)) &&
-       ((((cVar2 = (**(code **)(pCVar7->_padding_ + 0x30))(pCVar7), cVar2 != '\0' &&
+         (bVar1 = CG_GameInterface_ThirdPersonCrosshairForceDraw(&cgameGlob->predictedPlayerState),
+         bVar1)) && (iVar4 = (**(code **)(pCVar6->_padding_ + 0x28))(pCVar6), iVar4 != 0)) &&
+       ((((cVar2 = (**(code **)(pCVar6->_padding_ + 0x30))(pCVar6), cVar2 != '\0' &&
           ((bVar1 = Com_GameMode_SupportsFeature(HUD_DISABLE_WITH_EMP), !bVar1 ||
-           (bVar1 = CG_View_IsEMPJammed(param_1), !bVar1)))) &&
-         (bVar1 = CG_View_IsUAVJammed(param_1), !bVar1)) &&
-        (((iVar4 = (**(code **)(*(longlong *)pcVar6 + 8))(pcVar6), iVar4 == 0 &&
-          (bVar1 = BG_IsTurretActive(&pcVar6->predictedPlayerState), !bVar1)) &&
-         ((bVar1 = BG_IsVehicleActive(&pcVar6->predictedPlayerState), !bVar1 &&
-          ((iVar4 = CG_GetFlashbangedRemainingTime(param_1), iVar4 == 0 &&
+           (bVar1 = CG_View_IsEMPJammed(localClientNum), !bVar1)))) &&
+         (bVar1 = CG_View_IsUAVJammed(localClientNum), !bVar1)) &&
+        (((iVar4 = (**(code **)(*(longlong *)cgameGlob + 8))(cgameGlob), iVar4 == 0 &&
+          (bVar1 = BG_IsTurretActive(&cgameGlob->predictedPlayerState), !bVar1)) &&
+         ((bVar1 = BG_IsVehicleActive(&cgameGlob->predictedPlayerState), !bVar1 &&
+          ((iVar4 = CG_GetFlashbangedRemainingTime(localClientNum), iVar4 == 0 &&
            (CG_GetOmnvar_BooleanByName
-                      (param_1,"ui_realism_hud",local_res18,(OmnvarDef **)0x0,(OmnvarData **)0x0),
-           local_res18[0] == false)))))))))) {
+                      (localClientNum,"ui_realism_hud",local_res18,(OmnvarDef **)0x0,
+                       (OmnvarData **)0x0), local_res18[0] == false)))))))))) {
       local_res10[0] = (float)((uint)local_res10[0] & 0xffffff00);
-      pWVar8 = CG_GetReticleWeapon(param_1,(bool *)local_res10);
-      if (pWVar8->weaponIdx != 0) {
-        pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        bVar1 = BG_Offhand_IsPlayingGrenadeGesture(pBVar9,&pcVar6->predictedPlayerState);
+      r_weapon = CG_GetReticleWeapon(localClientNum,(bool *)local_res10);
+      if (r_weapon->weaponIdx != 0) {
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        bVar1 = BG_Offhand_IsPlayingGrenadeGesture(weaponMap,&cgameGlob->predictedPlayerState);
         if ((((!bVar1) ||
              (bVar1 = BG_Offhand_GrenadeGestureInterruptable
-                                (pBVar9,&pcVar6->predictedPlayerState,pcVar6->time), bVar1)) &&
-            (bVar1 = BG_Ladder_HideCrosshair(&pcVar6->predictedPlayerState), !bVar1)) &&
-           (((bVar1 = BG_Skydive_IsSkydiving(&pcVar6->predictedPlayerState), !bVar1 &&
-             (bVar1 = BG_Skydive_IsParachuting(&pcVar6->predictedPlayerState), !bVar1)) &&
-            (bVar1 = BG_Gesture_ShouldHideReticle(&pcVar6->predictedPlayerState), !bVar1)))) {
+                                (weaponMap,&cgameGlob->predictedPlayerState,cgameGlob->time), bVar1)
+             ) && (bVar1 = BG_Ladder_HideCrosshair(&cgameGlob->predictedPlayerState), !bVar1)) &&
+           (((bVar1 = BG_Skydive_IsSkydiving(&cgameGlob->predictedPlayerState), !bVar1 &&
+             (bVar1 = BG_Skydive_IsParachuting(&cgameGlob->predictedPlayerState), !bVar1)) &&
+            (bVar1 = BG_Gesture_ShouldHideReticle(&cgameGlob->predictedPlayerState), !bVar1)))) {
           bVar1 = local_res10[0]._0_1_;
-          fVar10 = (pcVar6->predictedPlayerState).weapCommon.fWeaponPosFrac;
-          bVar3 = BG_ADSShouldShowCrosshair(pWVar8,local_res10[0]._0_1_);
-          fVar11 = 1.0;
-          if (((bVar3) || (fVar10 != 1.0)) &&
-             (bVar3 = AllowedToDrawCrosshair(param_1,&pcVar6->predictedPlayerState), bVar3)) {
-            bVar3 = CG_GetWeapReticleZoom(pcVar6,local_res10);
+          fVar7 = (cgameGlob->predictedPlayerState).weapCommon.fWeaponPosFrac;
+          bVar3 = BG_ADSShouldShowCrosshair(r_weapon,local_res10[0]._0_1_);
+          fVar8 = 1.0;
+          if (((bVar3) || (fVar7 != 1.0)) &&
+             (bVar3 = AllowedToDrawCrosshair(localClientNum,&cgameGlob->predictedPlayerState), bVar3
+             )) {
+            bVar3 = CG_GetWeapReticleZoom(cgameGlob,local_res10);
             if (bVar3) {
-              fVar11 = fVar11 - local_res10[0];
+              fVar8 = fVar8 - local_res10[0];
             }
-            wVar5 = BG_GetWeaponType(pWVar8,bVar1);
+            wVar5 = BG_GetWeaponType(r_weapon,bVar1);
             if ((((wVar5 == WEAPTYPE_BULLET) ||
-                 (wVar5 = BG_GetWeaponType(pWVar8,bVar1), wVar5 == WEAPTYPE_PROJECTILE)) &&
-                (bVar3 = BG_IsAimDownSight(pWVar8,bVar1), bVar3)) &&
-               (bVar3 = BG_ADSShouldShowCrosshair(pWVar8,bVar1), !bVar3)) {
-              fVar10 = CG_CalcADSTransitionBlend(pcVar6,pWVar8,bVar1);
-              fVar11 = fVar11 * fVar10;
+                 (wVar5 = BG_GetWeaponType(r_weapon,bVar1), wVar5 == WEAPTYPE_PROJECTILE)) &&
+                (bVar3 = BG_IsAimDownSight(r_weapon,bVar1), bVar3)) &&
+               (bVar3 = BG_ADSShouldShowCrosshair(r_weapon,bVar1), !bVar3)) {
+              fVar7 = CG_CalcADSTransitionBlend(cgameGlob,r_weapon,bVar1);
+              fVar8 = fVar8 * fVar7;
             }
-            fVar10 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_crosshairAlpha,"cg_crosshairAlpha")
-            ;
-            if (0.01 <= fVar10 * fVar11) {
+            fVar7 = Dvar_GetFloat_Internal_DebugName(DVARFLT_cg_crosshairAlpha,"cg_crosshairAlpha");
+            if (0.01 <= fVar7 * fVar8) {
               return true;
             }
           }
@@ -2583,7 +2592,7 @@ bool __cdecl CG_DrawReticles_ShouldDrawCrosshair(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl CG_GetCrosshairAlpha(LocalClientNum_t param_1)
+float __cdecl CG_GetCrosshairAlpha(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -2591,10 +2600,10 @@ float __cdecl CG_GetCrosshairAlpha(LocalClientNum_t param_1)
   bool bVar3;
   weapType_t wVar4;
   cg_t *pcVar5;
-  Weapon *pWVar6;
-  cg_t *pcVar7;
-  float fVar8;
-  float fVar9;
+  Weapon *r_weapon;
+  cg_t *cgameGlob;
+  float adsAlpha;
+  float alpha;
   undefined1 auStackY_a8 [32];
   bool local_68 [4];
   float local_64;
@@ -2603,7 +2612,7 @@ float __cdecl CG_GetCrosshairAlpha(LocalClientNum_t param_1)
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar2 = CG_DrawReticles_ShouldDrawCrosshair(param_1);
+  bVar2 = CG_DrawReticles_ShouldDrawCrosshair(localClientNum);
   pdVar1 = DCONST_DVARBOOL_lui_footage_capture_enabled;
   if (bVar2) {
     if (DCONST_DVARBOOL_lui_footage_capture_enabled == (dvar_t *)0x0) {
@@ -2613,30 +2622,30 @@ float __cdecl CG_GetCrosshairAlpha(LocalClientNum_t param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_lui_footage_capture_enabled);
     if (((pdVar1->current).enabled == false) &&
-       (local_68[0] = CG_WeaponInspect_IsUIHidden(param_1), !local_68[0])) {
-      pcVar5 = CG_GetLocalClientGlobals(param_1);
-      pWVar6 = CG_GetReticleWeapon(param_1,local_68);
+       (local_68[0] = CG_WeaponInspect_IsUIHidden(localClientNum), !local_68[0])) {
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      r_weapon = CG_GetReticleWeapon(localClientNum,local_68);
       bVar2 = local_68[0];
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      bVar3 = CG_GetWeapReticleZoom(pcVar7,&local_64);
-      fVar8 = 1.0;
-      fVar9 = fVar8;
-      if ((bVar3) && ((fVar9 = 1.0 - local_64, fVar9 < 0.0 || (1.0 < fVar9)))) {
+      cgameGlob = CG_GetLocalClientGlobals(localClientNum);
+      bVar3 = CG_GetWeapReticleZoom(cgameGlob,&local_64);
+      adsAlpha = 1.0;
+      alpha = adsAlpha;
+      if ((bVar3) && ((alpha = 1.0 - local_64, alpha < 0.0 || (1.0 < alpha)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_draw_reticles.cpp",0x179
                            ,ASSERT_TYPE_SANITY,
                            "( ( *crossHairAlpha >= 0 && *crossHairAlpha <= 1 ) )",
                            "( *crossHairAlpha ) = %g");
       }
-      wVar4 = BG_GetWeaponType(pWVar6,bVar2);
+      wVar4 = BG_GetWeaponType(r_weapon,bVar2);
       if ((((wVar4 == WEAPTYPE_BULLET) ||
-           (wVar4 = BG_GetWeaponType(pWVar6,bVar2), wVar4 == WEAPTYPE_PROJECTILE)) &&
-          (bVar3 = BG_IsAimDownSight(pWVar6,bVar2), bVar3)) &&
-         (bVar3 = BG_ADSShouldShowCrosshair(pWVar6,bVar2), !bVar3)) {
-        fVar8 = CG_CalcADSTransitionBlend(pcVar7,pWVar6,bVar2);
+           (wVar4 = BG_GetWeaponType(r_weapon,bVar2), wVar4 == WEAPTYPE_PROJECTILE)) &&
+          (bVar3 = BG_IsAimDownSight(r_weapon,bVar2), bVar3)) &&
+         (bVar3 = BG_ADSShouldShowCrosshair(r_weapon,bVar2), !bVar3)) {
+        adsAlpha = CG_CalcADSTransitionBlend(cgameGlob,r_weapon,bVar2);
       }
-      CG_CalcCrosshairColor(param_1,fVar9,&local_60);
-      CG_CalcReticleColor(&local_60,fVar9,fVar8,
+      CG_CalcCrosshairColor(localClientNum,alpha,&local_60);
+      CG_CalcReticleColor(&local_60,alpha,adsAlpha,
                           (pcVar5->predictedPlayerState).weapCommon.aimSpreadScale,&local_50);
       return local_50.v[3];
     }

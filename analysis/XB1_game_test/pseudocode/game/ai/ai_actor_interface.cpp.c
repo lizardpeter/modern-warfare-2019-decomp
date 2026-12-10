@@ -49,8 +49,8 @@ gentity_s * __thiscall AIActorIterator::GetFirst(AIActorIterator *this)
   iVar1 = 0;
   this->m_currentIndex = 0;
   do {
-    if (level.actors[iVar1].inuse != false) {
-      return (gentity_s *)level.actors[iVar1]._padding_;
+    if (::level.actors[iVar1].inuse != false) {
+      return (gentity_s *)::level.actors[iVar1]._padding_;
     }
     iVar1 = iVar1 + 1;
     this->m_currentIndex = iVar1;
@@ -136,8 +136,8 @@ gentity_s * __thiscall AIActorIterator::GetNext(AIActorIterator *this)
     iVar1 = this->m_currentIndex + 1;
     this->m_currentIndex = iVar1;
     while (iVar1 < 0x26) {
-      if (level.actors[iVar1].inuse != false) {
-        return (gentity_s *)level.actors[iVar1]._padding_;
+      if (::level.actors[iVar1].inuse != false) {
+        return (gentity_s *)::level.actors[iVar1]._padding_;
       }
       iVar1 = iVar1 + 1;
       this->m_currentIndex = iVar1;
@@ -202,11 +202,11 @@ AIActorInterface * __thiscall AIActorInterface::AIActorInterface(AIActorInterfac
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::SetActor(AIActorInterface *this,actor_s *param_1)
+void __thiscall AIActorInterface::SetActor(AIActorInterface *this,actor_s *pActor)
 
 {
-  AIScriptedInterface::SetAI((AIScriptedInterface *)this,(ai_scripted_t *)param_1);
-  this->m_pAI = param_1;
+  AIScriptedInterface::SetAI((AIScriptedInterface *)this,(ai_scripted_t *)pActor);
+  this->m_pAI = pActor;
   return;
 }
 
@@ -240,21 +240,21 @@ void __thiscall AIActorInterface::SetActor(AIActorInterface *this,actor_s *param
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::SetNextThinkTime(AIActorInterface *this,gentity_s *param_1)
+void __thiscall AIActorInterface::SetNextThinkTime(AIActorInterface *this,gentity_s *pEnt)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (pEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_actor_interface.cpp",0x4a
                        ,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
-  if (level.frameDuration == 0) {
+  if (::level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  param_1->nextthink = level.time + level.frameDuration;
+  pEnt->nextthink = ::level.time + ::level.frameDuration;
   return;
 }
 
@@ -332,7 +332,7 @@ bool __thiscall AIActorInterface::ValidateSpawn(AIActorInterface *this)
                        ,ASSERT_TYPE_ASSERT,"(pEnt)","%s");
   }
   iVar2 = IsLightweight(this);
-  if ((iVar2 == 0) && (0x20 < level.actorCount - level.actorLightCount)) {
+  if ((iVar2 == 0) && (0x20 < ::level.actorCount - ::level.actorLightCount)) {
     vtos((vec3_t *)(lVar1 + 0x130));
     if (*(scr_string_t *)(lVar1 + 0x194) != 0) {
       SL_ConvertToString(*(scr_string_t *)(lVar1 + 0x194));
@@ -341,7 +341,7 @@ bool __thiscall AIActorInterface::ValidateSpawn(AIActorInterface *this)
     return false;
   }
   iVar2 = IsLightweight(this);
-  if ((iVar2 != 0) && (6 < level.actorLightCount)) {
+  if ((iVar2 != 0) && (6 < ::level.actorLightCount)) {
     vtos((vec3_t *)(lVar1 + 0x130));
     if (*(scr_string_t *)(lVar1 + 0x194) != 0) {
       SL_ConvertToString(*(scr_string_t *)(lVar1 + 0x194));
@@ -395,16 +395,16 @@ int __thiscall AIActorInterface::GetTraceMask(AIActorInterface *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __thiscall
-AIActorInterface::GetFireWeaponEvent(AIActorInterface *this,bool param_1,bool param_2)
+AIActorInterface::GetFireWeaponEvent(AIActorInterface *this,bool bFireSoundOnce,bool bCleanMiss)
 
 {
   int iVar1;
   
-  if (param_2) {
-    return (param_1 ^ 1) + 0xcd;
+  if (bCleanMiss) {
+    return (bFireSoundOnce ^ 1) + 0xcd;
   }
   iVar1 = 0xcc;
-  if (param_1) {
+  if (bFireSoundOnce) {
     iVar1 = 0x28;
   }
   return iVar1;
@@ -481,12 +481,12 @@ bool __thiscall AIActorInterface::Is3D(AIActorInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIActorInterface::SetAnimMode(AIActorInterface *this,scr_string_t param_1)
+bool __thiscall AIActorInterface::SetAnimMode(AIActorInterface *this,scr_string_t mode)
 
 {
   bool bVar1;
   
-  bVar1 = AIScriptedInterface::SetAnimMode((AIScriptedInterface *)this,param_1);
+  bVar1 = AIScriptedInterface::SetAnimMode((AIScriptedInterface *)this,mode);
   return bVar1;
 }
 
@@ -525,22 +525,22 @@ void __thiscall AIActorInterface::UpdateClientOnlyAnimGameParams(AIActorInterfac
 {
   float fVar1;
   actor_s *paVar2;
-  DObj *pDVar3;
-  GWeaponMap *pGVar4;
+  DObj *obj;
+  GWeaponMap *pWeaponMap;
   
-  pDVar3 = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
-  if (pDVar3 != (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
+  if (obj != (DObj *)0x0) {
     paVar2 = this->m_pAI;
     fVar1 = *(float *)((longlong)&paVar2->_padding_ + 4);
     XAnimSetFloatGameParameterByIndex
-              (pDVar3,0x1e,
-               SQRT(*(float *)&paVar2->_padding_ * *(float *)&paVar2->_padding_ + fVar1 * fVar1 +
-                    *(float *)&paVar2->_padding_ * *(float *)&paVar2->_padding_));
+              (obj,0x1e,SQRT(*(float *)&paVar2->_padding_ * *(float *)&paVar2->_padding_ +
+                             fVar1 * fVar1 +
+                             *(float *)&paVar2->_padding_ * *(float *)&paVar2->_padding_));
     XAnimSetByteGameParameterByName
-              (pDVar3,scr_const.facialindex,*(uchar *)((longlong)&this->m_pAI->_padding_ + 1));
-    pGVar4 = GWeaponMap::GetInstance();
+              (obj,scr_const.facialindex,*(uchar *)((longlong)&this->m_pAI->_padding_ + 1));
+    pWeaponMap = GWeaponMap::GetInstance();
     BG_AIAnim_UpdateFingerPoses
-              ((BgWeaponMap *)pGVar4,pDVar3,(entityState_t *)this->m_pAI->_padding_);
+              ((BgWeaponMap *)pWeaponMap,obj,(entityState_t *)this->m_pAI->_padding_);
   }
   return;
 }
@@ -568,7 +568,7 @@ void __thiscall AIActorInterface::UpdateClientOnlyAnimGameParams(AIActorInterfac
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::GetMotionAngles(AIActorInterface *this,vec3_t *param_1)
+void __thiscall AIActorInterface::GetMotionAngles(AIActorInterface *this,vec3_t *angles)
 
 {
   undefined1 auVar1 [16];
@@ -590,16 +590,16 @@ void __thiscall AIActorInterface::GetMotionAngles(AIActorInterface *this,vec3_t 
     auVar6._0_12_ = ZEXT812(0);
     auVar6._12_4_ = 0;
     auVar1 = vroundss_avx(auVar6,auVar5,1);
-    param_1->v[0] = (fVar3 - auVar1._0_4_) * 360.0;
+    angles->v[0] = (fVar3 - auVar1._0_4_) * 360.0;
     auVar4._4_8_ = SUB128(ZEXT812(0),4);
     auVar4._0_4_ = fVar2 + 0.5;
     auVar4._12_4_ = 0;
     auVar1 = vroundss_avx(auVar6,auVar4,1);
-    param_1->v[1] = (fVar2 - auVar1._0_4_) * 360.0;
-    param_1->v[2] = 0.0;
+    angles->v[1] = (fVar2 - auVar1._0_4_) * 360.0;
+    angles->v[2] = 0.0;
     return;
   }
-  AIScriptedInterface::GetMotionAngles((AIScriptedInterface *)this,param_1);
+  AIScriptedInterface::GetMotionAngles((AIScriptedInterface *)this,angles);
   return;
 }
 
@@ -777,10 +777,10 @@ gentity_s * __thiscall AIActorInterface::GetCloseEnt(AIActorInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIActorInterface::SetCloseEnt(AIActorInterface *this,gentity_s *param_1)
+void __thiscall AIActorInterface::SetCloseEnt(AIActorInterface *this,gentity_s *pCloseEnt)
 
 {
-  EntHandle::setEnt(&this->m_pAI->pCloseEnt,param_1);
+  EntHandle::setEnt(&this->m_pAI->pCloseEnt,pCloseEnt);
   return;
 }
 
@@ -807,7 +807,7 @@ void __thiscall AIActorInterface::SetCloseEnt(AIActorInterface *this,gentity_s *
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SetRiotshieldWeapon(AIScriptedInterface *this,Weapon *param_1)
+void __thiscall AIScriptedInterface::SetRiotshieldWeapon(AIScriptedInterface *this,Weapon *r_Weapon)
 
 {
   return;
@@ -943,15 +943,15 @@ bool __thiscall AIScriptedInterface::UseEnemyGoal(AIScriptedInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIActorInterface::GetMovingPlatformUpVector(AIActorInterface *this,vec3_t *param_1)
+void __thiscall AIActorInterface::GetMovingPlatformUpVector(AIActorInterface *this,vec3_t *upVector)
 
 {
   actor_s *paVar1;
   
   paVar1 = this->m_pAI;
-  param_1->v[0] = *(float *)&paVar1->_padding_;
-  param_1->v[1] = *(float *)((longlong)&paVar1->_padding_ + 4);
-  param_1->v[2] = *(float *)&paVar1->_padding_;
+  upVector->v[0] = *(float *)&paVar1->_padding_;
+  upVector->v[1] = *(float *)((longlong)&paVar1->_padding_ + 4);
+  upVector->v[2] = *(float *)&paVar1->_padding_;
   return;
 }
 
@@ -1113,7 +1113,7 @@ bool __thiscall AIScriptedInterface::CanExecute(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::CanExecuteTarget(AIScriptedInterface *this,gentity_s *param_1)
+bool __thiscall AIScriptedInterface::CanExecuteTarget(AIScriptedInterface *this,gentity_s *pTarget)
 
 {
   return false;
@@ -1166,21 +1166,21 @@ bool __thiscall AIScriptedInterface::IsInExecution(AIScriptedInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIActorInterface::SetClothType(AIActorInterface *this,uchar param_1)
+void __thiscall AIActorInterface::SetClothType(AIActorInterface *this,uchar clothType)
 
 {
   longlong lVar1;
   
-  if (0xf < param_1) {
+  if (0xf < clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_actor_interface.cpp",0xed
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( clothType ) < (unsigned)( ( 1 << 4 ) )",
                        "clothType doesn\'t index MAX_CLOTH_TYPE\n\t%i not in [0, %i)");
   }
-  this->m_pAI->clothType = param_1;
+  this->m_pAI->clothType = clothType;
   lVar1 = this->m_pAI->_padding_;
   if (*(short *)(lVar1 + 8) == 0x13) {
-    *(uchar *)(lVar1 + 0x74) = param_1;
+    *(uchar *)(lVar1 + 0x74) = clothType;
   }
   return;
 }
@@ -1237,7 +1237,7 @@ void __thiscall AIScriptedInterface::UpdateExecution(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::BeginExecution(AIScriptedInterface *this,gentity_s *param_1)
+void __thiscall AIScriptedInterface::BeginExecution(AIScriptedInterface *this,gentity_s *pTarget)
 
 {
   return;
@@ -1285,10 +1285,10 @@ uchar __thiscall AIActorInterface::GetClothType(AIActorInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIActorInterface::SetDebugInfo(AIActorInterface *this,char *param_1)
+void __thiscall AIActorInterface::SetDebugInfo(AIActorInterface *this,char *pszDebugInfo)
 
 {
-  this->m_pAI->pszDebugInfo = param_1;
+  this->m_pAI->pszDebugInfo = pszDebugInfo;
   return;
 }
 
@@ -1334,13 +1334,13 @@ char * __thiscall AIActorInterface::GetDebugInfo(AIActorInterface *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall AIActorInterface::OrientCorpseToTheGround(AIActorInterface *this,int param_1)
+void __thiscall AIActorInterface::OrientCorpseToTheGround(AIActorInterface *this,int bLerp)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *self;
   
-  pgVar1 = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
-  OrientCorpseToGround(pgVar1,param_1);
+  self = (gentity_s *)(**(code **)(this->_padding_ + 0x70))();
+  OrientCorpseToGround(self,bLerp);
   return;
 }
 
@@ -1363,29 +1363,29 @@ void __thiscall AIActorInterface::OrientCorpseToTheGround(AIActorInterface *this
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __thiscall AIActorInterface::SetAnimset(AIActorInterface *this,char *param_1)
+bool __thiscall AIActorInterface::SetAnimset(AIActorInterface *this,char *animsetName)
 
 {
   uint *puVar1;
   longlong lVar2;
-  XAnimTree *pXVar3;
-  gentity_s *pgVar4;
-  bool bVar5;
-  scr_string_t sVar6;
-  XAnim_s *pXVar7;
-  XAnim_s *pXVar8;
-  XAnimTree *pXVar9;
+  XAnimTree *tree;
+  gentity_s *ent;
+  bool bVar3;
+  scr_string_t animsetName_00;
+  XAnim_s *anims;
+  XAnim_s *pXVar4;
+  XAnimTree *pXVar5;
   uint local_res10 [2];
   int local_res18 [2];
   int local_res20 [2];
   
-  if (param_1 == (char *)0x0) {
+  if (animsetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_actor_interface.cpp",
                        0x112,ASSERT_TYPE_ASSERT,"(animsetName)","%s");
   }
-  bVar5 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMSET,param_1,local_res10);
-  if (!bVar5) {
+  bVar3 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_ANIMSET,animsetName,local_res10);
+  if (!bVar3) {
     return false;
   }
   if (0x3f < local_res10[0]) {
@@ -1400,26 +1400,26 @@ bool __thiscall AIActorInterface::SetAnimset(AIActorInterface *this,char *param_
   lVar2 = this->m_pAI->_padding_;
   puVar1 = (uint *)(lVar2 + 0xd0);
   *puVar1 = *puVar1 ^ (local_res10[0] << 0x12 ^ *(uint *)(lVar2 + 0xd0)) & 0xfc0000;
-  sVar6 = SL_FindString(param_1);
-  BG_Animset_GetStartStateAndEntry(sVar6,local_res20,local_res18);
+  animsetName_00 = SL_FindString(animsetName);
+  BG_Animset_GetStartStateAndEntry(animsetName_00,local_res20,local_res18);
   BG_AnimationState_SetState(local_res20[0],local_res18[0],(entityState_t *)this->m_pAI->_padding_);
-  pXVar7 = BG_AnimationState_GetAnims((entityState_t *)this->m_pAI->_padding_);
-  if (pXVar7 != (XAnim_s *)0x0) {
+  anims = BG_AnimationState_GetAnims((entityState_t *)this->m_pAI->_padding_);
+  if (anims != (XAnim_s *)0x0) {
     if (*(longlong *)(this->m_pAI->_padding_ + 0x4a0) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_actor_interface.cpp",
                          0x125,ASSERT_TYPE_ASSERT,"( !m_pAI->ent->scripted )","%s");
     }
-    pXVar3 = *(XAnimTree **)(this->m_pAI->_padding_ + 0x2d0);
-    if ((pXVar3 != (XAnimTree *)0x0) && (pXVar8 = XAnimGetAnims(pXVar3), pXVar8 == pXVar7)) {
+    tree = *(XAnimTree **)(this->m_pAI->_padding_ + 0x2d0);
+    if ((tree != (XAnimTree *)0x0) && (pXVar4 = XAnimGetAnims(tree), pXVar4 == anims)) {
       return true;
     }
-    pXVar9 = Com_XAnimCreateSmallTree(pXVar7,SERVER);
-    *(XAnimTree **)(this->m_pAI->_padding_ + 0x2d0) = pXVar9;
-    pgVar4 = (gentity_s *)this->m_pAI->_padding_;
-    G_UtilsSP_DObjUpdateAndKeepHiddenPartBits(pgVar4,(uint)(pgVar4->r).isLinked);
-    if (pXVar3 != (XAnimTree *)0x0) {
-      Com_XAnimFreeSmallTree(pXVar3);
+    pXVar5 = Com_XAnimCreateSmallTree(anims,SERVER);
+    *(XAnimTree **)(this->m_pAI->_padding_ + 0x2d0) = pXVar5;
+    ent = (gentity_s *)this->m_pAI->_padding_;
+    G_UtilsSP_DObjUpdateAndKeepHiddenPartBits(ent,(uint)(ent->r).isLinked);
+    if (tree != (XAnimTree *)0x0) {
+      Com_XAnimFreeSmallTree(tree);
     }
   }
   return true;
@@ -1465,44 +1465,44 @@ bool __thiscall AIActorInterface::SetAnimset(AIActorInterface *this,char *param_
 
 void __thiscall
 AIActorInterface::SetAnim
-          (AIActorInterface *this,Animset *param_1,int param_2,int param_3,float param_4)
+          (AIActorInterface *this,Animset *pAnimset,int stateIndex,int entryIndex,float rate)
 
 {
   DObj *pDVar1;
-  XAnimTree *pXVar2;
+  XAnimTree *tree;
   uint local_res8 [2];
   uint local_res10 [2];
   XAnimCurveID local_res18 [8];
   XAnimSubTreeID local_res20 [4];
   
   Sys_ProfBeginNamedEvent(0xff808080,"AISetAnim");
-  if (param_1 == (Animset *)0x0) {
+  if (pAnimset == (Animset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_actor_interface.cpp",
                        0x13e,ASSERT_TYPE_ASSERT,"(pAnimset)","%s");
   }
-  if ((-1 < param_2) && (param_2 < (int)param_1->numStates)) {
-    if (param_3 < 0) {
-      SL_ConvertToString(param_1->states[param_2].name);
+  if ((-1 < stateIndex) && (stateIndex < (int)pAnimset->numStates)) {
+    if (entryIndex < 0) {
+      SL_ConvertToString(pAnimset->states[stateIndex].name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_actor_interface.cpp",
                          0x140,ASSERT_TYPE_ASSERT,"( entryIndex >= 0 )",
                          "invalid entry index %d for animset %s state %s");
     }
-    BG_AnimationState_SetState(param_2,param_3,(entityState_t *)this->m_pAI->_padding_);
-    *(int *)(this->m_pAI->_padding_ + 0xcc) = level.time;
+    BG_AnimationState_SetState(stateIndex,entryIndex,(entityState_t *)this->m_pAI->_padding_);
+    *(int *)(this->m_pAI->_padding_ + 0xcc) = ::level.time;
     AIScriptedInterface::AnimStateChanged_ClearAnimParams((AIScriptedInterface *)this);
     pDVar1 = Com_GetServerDObjForEnt((gentity_s *)this->m_pAI->_padding_);
-    pXVar2 = G_Utils_GetEntAnimTree((gentity_s *)this->m_pAI->_padding_);
+    tree = G_Utils_GetEntAnimTree((gentity_s *)this->m_pAI->_padding_);
     BG_AnimationState_Update
               ((entityState_t *)this->m_pAI->_padding_,&this->m_pAI->charAnimState,pDVar1->tree,
                (int *)0x0,0);
     BG_Animset_GetAnimIndexFromStateIndexAndEntry
-              (param_1,param_2,param_3,local_res8,local_res10,local_res20,local_res18);
-    XAnimSetAnimRate(pXVar2,local_res10[0],local_res20[0],local_res8[0],param_4);
+              (pAnimset,stateIndex,entryIndex,local_res8,local_res10,local_res20,local_res18);
+    XAnimSetAnimRate(tree,local_res10[0],local_res20[0],local_res8[0],rate);
     G_FlagAnimForUpdate((gentity_s *)this->m_pAI->_padding_);
-    AIScriptedInterface::UpdateLookAtForNewAnim((AIScriptedInterface *)this,param_1,param_2,param_3)
-    ;
+    AIScriptedInterface::UpdateLookAtForNewAnim
+              ((AIScriptedInterface *)this,pAnimset,stateIndex,entryIndex);
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -1598,19 +1598,19 @@ AIIterator * __thiscall AIActorInterface::GetAIIterator(AIActorInterface *this)
 /* WARNING: Enum "AISpecies": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIActorInterface::SetUnitType(AIActorInterface *this,AIUnitType param_1)
+void __thiscall AIActorInterface::SetUnitType(AIActorInterface *this,AIUnitType unitType)
 
 {
   bool bVar1;
-  AINavLayer AVar2;
+  AINavLayer layer;
   
-  if ((-1 < (int)param_1) && (param_1 < 0x100)) {
-    *(char *)(this->m_pAI->_padding_ + 0x59) = (char)param_1;
-    AIScriptedInterface::SetUnitType((AIScriptedInterface *)this,param_1);
-    AVar2 = Nav_GetLayerForUnitType(param_1);
-    bVar1 = Nav_MeshLoadedForLayer(AVar2);
+  if ((-1 < (int)unitType) && (unitType < 0x100)) {
+    *(char *)(this->m_pAI->_padding_ + 0x59) = (char)unitType;
+    AIScriptedInterface::SetUnitType((AIScriptedInterface *)this,unitType);
+    layer = Nav_GetLayerForUnitType(unitType);
+    bVar1 = Nav_MeshLoadedForLayer(layer);
     if (bVar1) {
-      Nav_SetLayer((AINavigator *)this->m_pAI->_padding_,AVar2);
+      Nav_SetLayer((AINavigator *)this->m_pAI->_padding_,layer);
     }
     return;
   }
@@ -1719,10 +1719,10 @@ bool __thiscall AIScriptedInterface::GetFixedNode(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SetCommitToFixedNode(AIScriptedInterface *this,bool param_1)
+void __thiscall AIScriptedInterface::SetCommitToFixedNode(AIScriptedInterface *this,bool bCommit)
 
 {
-  this->m_pAI->commitToFixedNode = param_1;
+  this->m_pAI->commitToFixedNode = bCommit;
   return;
 }
 

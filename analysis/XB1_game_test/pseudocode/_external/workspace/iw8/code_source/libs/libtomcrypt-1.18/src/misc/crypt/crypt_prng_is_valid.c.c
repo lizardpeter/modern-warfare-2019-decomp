@@ -2,10 +2,10 @@
 
 // 1437B0C60  prng_is_valid  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/misc/crypt/crypt_prng_is_valid.c:22)
 
-int __cdecl prng_is_valid(int param_1)
+int __cdecl prng_is_valid(int idx)
 
 {
-  if (((uint)param_1 < 0x20) && (*(longlong *)(&prng_descriptor + (longlong)param_1 * 0x50) != 0)) {
+  if (((uint)idx < 0x20) && (*(longlong *)(&prng_descriptor + (longlong)idx * 0x50) != 0)) {
     return 0;
   }
   return 0xc;

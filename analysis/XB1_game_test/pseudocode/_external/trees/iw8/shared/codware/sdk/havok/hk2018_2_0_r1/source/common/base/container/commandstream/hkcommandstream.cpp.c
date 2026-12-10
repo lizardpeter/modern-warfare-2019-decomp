@@ -18,7 +18,7 @@ hkBlockStreamCommandWriter::hkBlockStreamCommandWriter(hkBlockStreamCommandWrite
 // 1438DBAA0  exec  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/commandstream/hkcommandstream.cpp:19)
 
 void __thiscall
-hkBlockStreamCommandWriter::exec(hkBlockStreamCommandWriter *this,hkCommand *param_1)
+hkBlockStreamCommandWriter::exec(hkBlockStreamCommandWriter *this,hkCommand *command)
 
 {
   undefined1 *puVar1;
@@ -28,7 +28,7 @@ hkBlockStreamCommandWriter::exec(hkBlockStreamCommandWriter *this,hkCommand *par
   ulonglong uVar5;
   longlong lVar6;
   
-  uVar2 = param_1->m_sizePaddedTo16;
+  uVar2 = command->m_sizePaddedTo16;
   iVar3 = *(int *)&(this->m_writer).field_0x18;
   if ((int)(iVar3 + (uint)uVar2) < 0xee1) {
     pvVar4 = (void *)(*(longlong *)&(this->m_writer).field_0x10 + 0x20 + (longlong)iVar3);
@@ -37,11 +37,11 @@ hkBlockStreamCommandWriter::exec(hkBlockStreamCommandWriter *this,hkCommand *par
     pvVar4 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)&this->m_writer);
   }
   if (uVar2 >> 2 != 0) {
-    lVar6 = (longlong)pvVar4 - (longlong)param_1;
+    lVar6 = (longlong)pvVar4 - (longlong)command;
     uVar5 = (ulonglong)(uint)(uVar2 >> 2);
     do {
-      *(undefined4 *)(lVar6 + (longlong)param_1) = *(undefined4 *)param_1;
-      param_1 = (hkCommand *)&param_1->m_secondaryType;
+      *(undefined4 *)(lVar6 + (longlong)command) = *(undefined4 *)command;
+      command = (hkCommand *)&command->m_secondaryType;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
@@ -56,7 +56,7 @@ hkBlockStreamCommandWriter::exec(hkBlockStreamCommandWriter *this,hkCommand *par
 // 1438DB6B0  exec  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/commandstream/hkcommandstream.cpp:32)
 
 void __thiscall
-_anon_83F971FF::ErrorCommandDispatcher::exec(ErrorCommandDispatcher *this,hkCommand *param_1)
+_anon_83F971FF::ErrorCommandDispatcher::exec(ErrorCommandDispatcher *this,hkCommand *command)
 
 {
   return;
@@ -67,7 +67,7 @@ _anon_83F971FF::ErrorCommandDispatcher::exec(ErrorCommandDispatcher *this,hkComm
 
 void __thiscall
 _anon_83F971FF::ErrorCommandDispatcher::print
-          (ErrorCommandDispatcher *this,hkCommand *param_1,hkOstream *param_2)
+          (ErrorCommandDispatcher *this,hkCommand *command,hkOstream *stream)
 
 {
   return;
@@ -87,7 +87,7 @@ void __cdecl `anonymous_namespace'::_dynamic_initializer_for__g_errorDispatcher_
 // 1438DB790  exec  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/commandstream/hkcommandstream.cpp:44)
 
 void __thiscall
-_anon_83F971FF::NopCommandDispatcher::exec(NopCommandDispatcher *this,hkCommand *param_1)
+_anon_83F971FF::NopCommandDispatcher::exec(NopCommandDispatcher *this,hkCommand *command)
 
 {
   return;
@@ -98,7 +98,7 @@ _anon_83F971FF::NopCommandDispatcher::exec(NopCommandDispatcher *this,hkCommand 
 
 void __thiscall
 _anon_83F971FF::NopCommandDispatcher::print
-          (NopCommandDispatcher *this,hkCommand *param_1,hkOstream *param_2)
+          (NopCommandDispatcher *this,hkCommand *command,hkOstream *stream)
 
 {
   return;
@@ -183,20 +183,20 @@ hkPrimaryCommandDispatcher::~hkPrimaryCommandDispatcher(hkPrimaryCommandDispatch
 
 void __thiscall
 hkPrimaryCommandDispatcher::registerDispatcher
-          (hkPrimaryCommandDispatcher *this,PrimaryType param_1,
-          hkSecondaryCommandDispatcher *param_2)
+          (hkPrimaryCommandDispatcher *this,PrimaryType type,
+          hkSecondaryCommandDispatcher *dispatcher)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_2 != (hkSecondaryCommandDispatcher *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  if (dispatcher != (hkSecondaryCommandDispatcher *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)dispatcher);
   }
-  this_00 = (hkReferencedObject *)this->m_commandDispatcher[(int)param_1].m_ptr;
+  this_00 = (hkReferencedObject *)this->m_commandDispatcher[(int)type].m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  this->m_commandDispatcher[(int)param_1].m_ptr = param_2;
+  this->m_commandDispatcher[(int)type].m_ptr = dispatcher;
   return;
 }
 
@@ -204,12 +204,12 @@ hkPrimaryCommandDispatcher::registerDispatcher
 // 1438DBB30  exec  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/commandstream/hkcommandstream.cpp:73)
 
 void __thiscall
-hkPrimaryCommandDispatcher::exec(hkPrimaryCommandDispatcher *this,hkCommand *param_1)
+hkPrimaryCommandDispatcher::exec(hkPrimaryCommandDispatcher *this,hkCommand *command)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001438dbb3b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this->m_commandDispatcher[(param_1->m_primaryType).m_storage].m_ptr +
+  (**(code **)(*(longlong *)this->m_commandDispatcher[(command->m_primaryType).m_storage].m_ptr +
               0x18))();
   return;
 }
@@ -219,12 +219,12 @@ hkPrimaryCommandDispatcher::exec(hkPrimaryCommandDispatcher *this,hkCommand *par
 
 void __thiscall
 hkPrimaryCommandDispatcher::print
-          (hkPrimaryCommandDispatcher *this,hkCommand *param_1,hkOstream *param_2)
+          (hkPrimaryCommandDispatcher *this,hkCommand *command,hkOstream *stream)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001438dbb5b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)this->m_commandDispatcher[(param_1->m_primaryType).m_storage].m_ptr +
+  (**(code **)(*(longlong *)this->m_commandDispatcher[(command->m_primaryType).m_storage].m_ptr +
               0x20))();
   return;
 }

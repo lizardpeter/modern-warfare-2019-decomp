@@ -3,27 +3,27 @@
 // 1430467C0  addListener  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/proxy/hknpcharacterproxy_events.cpp:16)
 
 void __thiscall
-hknpCharacterProxy::addListener(hknpCharacterProxy *this,hknpCharacterProxyListener *param_1)
+hknpCharacterProxy::addListener(hknpCharacterProxy *this,hknpCharacterProxyListener *listener)
 
 {
   undefined1 *puVar1;
-  hkMemoryAllocator *phVar2;
-  uint uVar3;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  phVar2 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(this->m_listeners).field_0x8;
-  if (uVar3 == (*(uint *)&(this->m_listeners).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar2,&this->m_listeners,8);
-    uVar3 = *(uint *)&(this->m_listeners).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar2 = *(uint *)&(this->m_listeners).field_0x8;
+  if (uVar2 == (*(uint *)&(this->m_listeners).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_listeners,8);
+    uVar2 = *(uint *)&(this->m_listeners).field_0x8;
   }
-  *(hknpCharacterProxyListener **)(*(longlong *)&this->m_listeners + (longlong)(int)uVar3 * 8) =
-       param_1;
+  *(hknpCharacterProxyListener **)(*(longlong *)&this->m_listeners + (longlong)(int)uVar2 * 8) =
+       listener;
   puVar1 = &(this->m_listeners).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  hkReferencedObject::addReference((hkReferencedObject *)listener);
                     /* WARNING: Could not recover jumptable at 0x000143046844. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)param_1 + 0x40))(param_1,this);
+  (**(code **)(*(longlong *)listener + 0x40))(listener,this);
   return;
 }
 
@@ -31,7 +31,7 @@ hknpCharacterProxy::addListener(hknpCharacterProxy *this,hknpCharacterProxyListe
 // 143046C20  removeListener  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/proxy/hknpcharacterproxy_events.cpp:26)
 
 void __thiscall
-hknpCharacterProxy::removeListener(hknpCharacterProxy *this,hknpCharacterProxyListener *param_1)
+hknpCharacterProxy::removeListener(hknpCharacterProxy *this,hknpCharacterProxyListener *listener)
 
 {
   int iVar1;
@@ -47,7 +47,7 @@ hknpCharacterProxy::removeListener(hknpCharacterProxy *this,hknpCharacterProxyLi
     uVar5 = uVar3;
     do {
       iVar4 = (int)uVar5;
-      if ((hknpCharacterProxyListener *)*plVar2 == param_1) goto LAB_143046c5a;
+      if ((hknpCharacterProxyListener *)*plVar2 == listener) goto LAB_143046c5a;
       uVar5 = (ulonglong)(iVar4 + 1);
       uVar3 = uVar3 + 1;
       plVar2 = plVar2 + 1;
@@ -60,7 +60,7 @@ LAB_143046c5a:
     *(undefined8 *)(*(longlong *)&this->m_listeners + (longlong)iVar4 * 8) =
          *(undefined8 *)(*(longlong *)&this->m_listeners + -8 + (longlong)iVar1 * 8);
   }
-  hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+  hkReferencedObject::removeReference((hkReferencedObject *)listener);
   return;
 }
 
@@ -69,7 +69,7 @@ LAB_143046c5a:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpCharacterProxy::onPostSolveSignal(hknpCharacterProxy *this,hknpWorld *param_1)
+void __thiscall hknpCharacterProxy::onPostSolveSignal(hknpCharacterProxy *this,hknpWorld *__formal)
 
 {
   longlong *plVar1;
@@ -91,7 +91,7 @@ void __thiscall hknpCharacterProxy::onPostSolveSignal(hknpCharacterProxy *this,h
 // 143046970  fireContactAdded  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/proxy/hknpcharacterproxy_events.cpp:65)
 
 void __thiscall
-hknpCharacterProxyInternals::fireContactAdded(hknpCharacterProxyInternals *this,Contact *param_1)
+hknpCharacterProxyInternals::fireContactAdded(hknpCharacterProxyInternals *this,Contact *contact)
 
 {
   longlong *plVar1;
@@ -102,7 +102,7 @@ hknpCharacterProxyInternals::fireContactAdded(hknpCharacterProxyInternals *this,
      (iVar2 = *(int *)&this->field_0xf0 + -1, lVar3 = (longlong)iVar2, -1 < iVar2)) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xe8 + lVar3 * 8);
-      (**(code **)(*plVar1 + 0x20))(plVar1,this,param_1);
+      (**(code **)(*plVar1 + 0x20))(plVar1,this,contact);
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }
@@ -113,7 +113,7 @@ hknpCharacterProxyInternals::fireContactAdded(hknpCharacterProxyInternals *this,
 // 1430469E0  fireContactRemoved  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/proxy/hknpcharacterproxy_events.cpp:76)
 
 void __thiscall
-hknpCharacterProxyInternals::fireContactRemoved(hknpCharacterProxyInternals *this,Contact *param_1)
+hknpCharacterProxyInternals::fireContactRemoved(hknpCharacterProxyInternals *this,Contact *contact)
 
 {
   longlong *plVar1;
@@ -124,7 +124,7 @@ hknpCharacterProxyInternals::fireContactRemoved(hknpCharacterProxyInternals *thi
      (iVar2 = *(int *)&this->field_0xf0 + -1, lVar3 = (longlong)iVar2, -1 < iVar2)) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xe8 + lVar3 * 8);
-      (**(code **)(*plVar1 + 0x28))(plVar1,this,param_1);
+      (**(code **)(*plVar1 + 0x28))(plVar1,this,contact);
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }
@@ -136,7 +136,7 @@ hknpCharacterProxyInternals::fireContactRemoved(hknpCharacterProxyInternals *thi
 
 void __thiscall
 hknpCharacterProxyInternals::fireCharacterInteraction
-          (hknpCharacterProxyInternals *this,hknpCharacterProxy *param_1,hkContactPoint *param_2)
+          (hknpCharacterProxyInternals *this,hknpCharacterProxy *otherProxy,hkContactPoint *contact)
 
 {
   longlong *plVar1;
@@ -147,7 +147,7 @@ hknpCharacterProxyInternals::fireCharacterInteraction
      (iVar2 = *(int *)&this->field_0xf0 + -1, lVar3 = (longlong)iVar2, -1 < iVar2)) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xe8 + lVar3 * 8);
-      (**(code **)(*plVar1 + 0x30))(plVar1,this,param_1,param_2);
+      (**(code **)(*plVar1 + 0x30))(plVar1,this,otherProxy,contact);
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }
@@ -159,8 +159,8 @@ hknpCharacterProxyInternals::fireCharacterInteraction
 
 void __thiscall
 hknpCharacterProxyInternals::fireObjectInteraction
-          (hknpCharacterProxyInternals *this,hknpCharacterObjectInteractionEvent *param_1,
-          hknpCharacterObjectInteractionResult *param_2)
+          (hknpCharacterProxyInternals *this,hknpCharacterObjectInteractionEvent *input,
+          hknpCharacterObjectInteractionResult *output)
 
 {
   longlong *plVar1;
@@ -171,7 +171,7 @@ hknpCharacterProxyInternals::fireObjectInteraction
      (iVar2 = *(int *)&this->field_0xf0 + -1, lVar3 = (longlong)iVar2, -1 < iVar2)) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xe8 + lVar3 * 8);
-      (**(code **)(*plVar1 + 0x38))(plVar1,this,param_1,param_2);
+      (**(code **)(*plVar1 + 0x38))(plVar1,this,input,output);
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }
@@ -184,8 +184,8 @@ hknpCharacterProxyInternals::fireObjectInteraction
 void __thiscall
 hknpCharacterProxyInternals::fireConstraintsProcessed
           (hknpCharacterProxyInternals *this,
-          hkArray<hknpCharacterProxy::Contact,hkContainerHeapAllocator> *param_1,
-          hkSimplexSolverInput *param_2)
+          hkArray<hknpCharacterProxy::Contact,hkContainerHeapAllocator> *manifold,
+          hkSimplexSolverInput *input)
 
 {
   longlong *plVar1;
@@ -196,7 +196,7 @@ hknpCharacterProxyInternals::fireConstraintsProcessed
      (iVar2 = *(int *)&this->field_0xf0 + -1, lVar3 = (longlong)iVar2, -1 < iVar2)) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xe8 + lVar3 * 8);
-      (**(code **)(*plVar1 + 0x18))(plVar1,this,param_1,param_2);
+      (**(code **)(*plVar1 + 0x18))(plVar1,this,manifold,input);
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }
@@ -207,7 +207,7 @@ hknpCharacterProxyInternals::fireConstraintsProcessed
 // 143046AD0  fireShapeChanged  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/proxy/hknpcharacterproxy_events.cpp:120)
 
 void __thiscall
-hknpCharacterProxyInternals::fireShapeChanged(hknpCharacterProxyInternals *this,hknpShape *param_1)
+hknpCharacterProxyInternals::fireShapeChanged(hknpCharacterProxyInternals *this,hknpShape *__formal)
 
 {
   longlong *plVar1;
@@ -230,7 +230,7 @@ hknpCharacterProxyInternals::fireShapeChanged(hknpCharacterProxyInternals *this,
 
 void __thiscall
 hknpCharacterProxyInternals::fireTriggerVolumeInteraction
-          (hknpCharacterProxyInternals *this,TriggerInteraction *param_1,Status param_2)
+          (hknpCharacterProxyInternals *this,TriggerInteraction *trigger,Status status)
 
 {
   longlong *plVar1;
@@ -241,7 +241,7 @@ hknpCharacterProxyInternals::fireTriggerVolumeInteraction
      (iVar2 = *(int *)&this->field_0xf0 + -1, lVar3 = (longlong)iVar2, -1 < iVar2)) {
     do {
       plVar1 = *(longlong **)(*(longlong *)&this->field_0xe8 + lVar3 * 8);
-      (**(code **)(*plVar1 + 0x50))(plVar1,this,param_1,param_2);
+      (**(code **)(*plVar1 + 0x50))(plVar1,this,trigger,status);
       lVar3 = lVar3 + -1;
     } while (-1 < lVar3);
   }

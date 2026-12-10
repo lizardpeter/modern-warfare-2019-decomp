@@ -2,21 +2,21 @@
 
 // 143A93900  ecc_export  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/ecc/ecc_export.c:33)
 
-int __cdecl ecc_export(uchar *param_1,ulong *param_2,int param_3,ecc_key *param_4)
+int __cdecl ecc_export(uchar *out,ulong *outlen,int type,ecc_key *key)
 
 {
   int iVar1;
   
-  if ((param_4->type == 1) || (param_3 != 1)) {
-    iVar1 = ltc_ecc_is_valid_idx(param_4->idx);
+  if ((key->type == 1) || (type != 1)) {
+    iVar1 = ltc_ecc_is_valid_idx(key->idx);
     if (iVar1 == 0) {
       iVar1 = 0x10;
     }
-    else if (param_3 == 1) {
-      iVar1 = der_encode_sequence_multi(param_1,param_2);
+    else if (type == 1) {
+      iVar1 = der_encode_sequence_multi(out,outlen);
     }
     else {
-      iVar1 = der_encode_sequence_multi(param_1,param_2);
+      iVar1 = der_encode_sequence_multi(out,outlen);
     }
   }
   else {

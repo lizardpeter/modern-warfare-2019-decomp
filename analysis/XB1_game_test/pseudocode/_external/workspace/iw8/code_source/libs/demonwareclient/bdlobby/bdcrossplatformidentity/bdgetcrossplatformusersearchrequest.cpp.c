@@ -68,10 +68,10 @@ bdGetCrossPlatformUserSearchRequest::getIsSubstringSearch(bdGetCrossPlatformUser
 
 void __thiscall
 bdGetCrossPlatformUserSearchRequest::setClient
-          (bdGetCrossPlatformUserSearchRequest *this,char *param_1)
+          (bdGetCrossPlatformUserSearchRequest *this,char *client)
 
 {
-  bdStrlcpy(this->m_client,param_1,0x100);
+  bdStrlcpy(this->m_client,client,0x100);
   return;
 }
 
@@ -80,10 +80,10 @@ bdGetCrossPlatformUserSearchRequest::setClient
 
 void __thiscall
 bdGetCrossPlatformUserSearchRequest::setAuthToken
-          (bdGetCrossPlatformUserSearchRequest *this,char *param_1)
+          (bdGetCrossPlatformUserSearchRequest *this,char *authToken)
 
 {
-  bdStrlcpy(this->m_authToken,param_1,0x1a80);
+  bdStrlcpy(this->m_authToken,authToken,0x1a80);
   return;
 }
 
@@ -92,10 +92,10 @@ bdGetCrossPlatformUserSearchRequest::setAuthToken
 
 void __thiscall
 bdGetCrossPlatformUserSearchRequest::setProvider
-          (bdGetCrossPlatformUserSearchRequest *this,char *param_1)
+          (bdGetCrossPlatformUserSearchRequest *this,char *provider)
 
 {
-  bdStrlcpy(this->m_provider,param_1,0xb);
+  bdStrlcpy(this->m_provider,provider,0xb);
   return;
 }
 
@@ -104,10 +104,10 @@ bdGetCrossPlatformUserSearchRequest::setProvider
 
 void __thiscall
 bdGetCrossPlatformUserSearchRequest::setUserName
-          (bdGetCrossPlatformUserSearchRequest *this,char *param_1)
+          (bdGetCrossPlatformUserSearchRequest *this,char *username)
 
 {
-  bdStrlcpy(this->m_username,param_1,0x100);
+  bdStrlcpy(this->m_username,username,0x100);
   return;
 }
 
@@ -116,10 +116,10 @@ bdGetCrossPlatformUserSearchRequest::setUserName
 
 void __thiscall
 bdGetCrossPlatformUserSearchRequest::setIsSubstringSearch
-          (bdGetCrossPlatformUserSearchRequest *this,bool param_1)
+          (bdGetCrossPlatformUserSearchRequest *this,bool isSubstring)
 
 {
-  this->m_isSubstringSearch = param_1;
+  this->m_isSubstringSearch = isSubstring;
   return;
 }
 
@@ -134,7 +134,7 @@ bdGetCrossPlatformUserSearchRequest::setIsSubstringSearch
 
 bool __thiscall
 bdGetCrossPlatformUserSearchRequest::restSerializeRequest
-          (bdGetCrossPlatformUserSearchRequest *this,bdRESTRequestBuilder *param_1)
+          (bdGetCrossPlatformUserSearchRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -148,12 +148,12 @@ bdGetCrossPlatformUserSearchRequest::restSerializeRequest
   
   local_10 = 0x1435a8265;
   local_18 = __security_cookie ^ (ulonglong)auStack_1bb8;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"umbrella");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"umbrella");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON);
     if ((!bVar1) ||
-       (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"UserResource","usernamesearch"),
+       (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"UserResource","usernamesearch"),
        !bVar1)) goto LAB_1435a82dc;
     bVar1 = true;
   }
@@ -163,31 +163,31 @@ LAB_1435a82dc:
   }
   bdSnprintf(local_1a98,0x1a80,"Bearer  %s");
   if (bVar1) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::addField(pbVar2,"Authorization",local_1a98);
     if (bVar1) {
-      pbVar3 = bdRESTRequestBuilder::uri(param_1);
+      pbVar3 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::formatPath(pbVar3,"/v1.0/users/");
       if (bVar1) {
-        pbVar3 = bdRESTRequestBuilder::uri(param_1);
+        pbVar3 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar3,"client",this->m_client);
         if (bVar1) {
-          pbVar3 = bdRESTRequestBuilder::uri(param_1);
+          pbVar3 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar3,"searchType","username");
           if (bVar1) {
             if (this->m_isSubstringSearch == false) {
-              pbVar3 = bdRESTRequestBuilder::uri(param_1);
+              pbVar3 = bdRESTRequestBuilder::uri(builder);
               bVar1 = bdRESTURI::addQueryParam(pbVar3,"username",this->m_username);
               if (bVar1) goto LAB_1435a8415;
             }
             else {
               bdSnprintf(local_1b98,0x100,"%s%%");
-              pbVar3 = bdRESTRequestBuilder::uri(param_1);
+              pbVar3 = bdRESTRequestBuilder::uri(builder);
               bVar1 = bdRESTURI::addQueryParam(pbVar3,"username",local_1b98);
               if (bVar1) {
 LAB_1435a8415:
                 if (this->m_provider[0] != '\0') {
-                  pbVar3 = bdRESTRequestBuilder::uri(param_1);
+                  pbVar3 = bdRESTRequestBuilder::uri(builder);
                   bVar1 = bdRESTURI::addQueryParam(pbVar3,"provider",this->m_provider);
                   return bVar1;
                 }

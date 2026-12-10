@@ -2,7 +2,7 @@
 
 // 143877F60  jpeg_fdct_float  (<external>/workspace/iw8/code_source/libs/libjpeg/jfdctflt.c:60)
 
-void __cdecl jpeg_fdct_float(float *param_1)
+void __cdecl jpeg_fdct_float(float *data)
 
 {
   float fVar1;
@@ -22,7 +22,7 @@ void __cdecl jpeg_fdct_float(float *param_1)
   
   lVar13 = 2;
   lVar14 = 2;
-  pfVar12 = param_1 + 2;
+  pfVar12 = data + 2;
   do {
     fVar8 = pfVar12[-2] - pfVar12[5];
     fVar2 = pfVar12[-2] + pfVar12[5];
@@ -139,7 +139,7 @@ void __cdecl jpeg_fdct_float(float *param_1)
     lVar14 = lVar14 + -1;
     pfVar12 = pfVar12 + 0x20;
   } while (lVar14 != 0);
-  pfVar12 = param_1 + 0x10;
+  pfVar12 = data + 0x10;
   do {
     fVar1 = pfVar12[0x10];
     fVar8 = pfVar12[-0x10] - pfVar12[0x28];

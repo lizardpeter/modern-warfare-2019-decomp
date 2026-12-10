@@ -17,22 +17,22 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIPlayercardPackage_BeginEdit__(
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPlayercardPackage_BeginEdit(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPlayercardPackage_BeginEdit(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
+      iVar1 = lui_tointeger32(luaVM,1);
       PlayercardCache_LoadPlayercard_ForEdit(iVar1);
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -40,7 +40,7 @@ int __cdecl LUI_LuaCall_LUIPlayercardPackage_BeginEdit(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Playercard.BeginEdit( <controller> )\n");
+  luaL_error(luaVM,"USAGE: Playercard.BeginEdit( <controller> )\n");
 }
 
 
@@ -73,22 +73,22 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIPlayercardPackage_SaveChanges_
 
 // 142620AA0  LUI_LuaCall_LUIPlayercardPackage_SaveChanges  (lui/lui_playercard_functions.cpp:47)
 
-int __cdecl LUI_LuaCall_LUIPlayercardPackage_SaveChanges(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPlayercardPackage_SaveChanges(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lui_tointeger32(param_1,1);
+      iVar1 = lui_tointeger32(luaVM,1);
       PlayercardCache_RequestUpload(iVar1);
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -96,7 +96,7 @@ int __cdecl LUI_LuaCall_LUIPlayercardPackage_SaveChanges(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Playercard.SaveChanges( <controller> )\n");
+  luaL_error(luaVM,"USAGE: Playercard.SaveChanges( <controller> )\n");
 }
 
 
@@ -117,31 +117,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIPlayercardPackage_SetBackgroun
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPlayercardPackage_SetBackground(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPlayercardPackage_SetBackground(lua_State *luaVM)
 
 {
   int iVar1;
   PlayerCardCache PVar2;
-  int iVar3;
-  PlayerProfileData *pPVar4;
+  int background;
+  PlayerProfileData *pPVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
         PVar2 = PlayerCardData_GetCacheLocation();
-        iVar1 = lui_tointeger32(param_1,1);
-        iVar3 = lui_tointeger32(param_1,2);
-        pPVar4 = PlayercardCache_GetPlayercard_ForEdit();
-        pPVar4->customization_background[(int)PVar2] = iVar3;
-        CL_PlayerData_SetCustomizationBackground(iVar1,iVar3);
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lui_tointeger32(luaVM,1);
+        background = lui_tointeger32(luaVM,2);
+        pPVar3 = PlayercardCache_GetPlayercard_ForEdit();
+        pPVar3->customization_background[(int)PVar2] = background;
+        CL_PlayerData_SetCustomizationBackground(iVar1,background);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -150,7 +150,7 @@ int __cdecl LUI_LuaCall_LUIPlayercardPackage_SetBackground(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Playercard.SetBackground( <controllerIndex>, <backgroundIndex> )\n");
+  luaL_error(luaVM,"USAGE: Playercard.SetBackground( <controllerIndex>, <backgroundIndex> )\n");
 }
 
 
@@ -171,31 +171,31 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIPlayercardPackage_SetEmblem__(
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIPlayercardPackage_SetEmblem(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIPlayercardPackage_SetEmblem(lua_State *luaVM)
 
 {
   int iVar1;
   PlayerCardCache PVar2;
-  int iVar3;
-  PlayerProfileData *pPVar4;
+  int background;
+  PlayerProfileData *pPVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
         PVar2 = PlayerCardData_GetCacheLocation();
-        iVar1 = lui_tointeger32(param_1,1);
-        iVar3 = lui_tointeger32(param_1,2);
-        pPVar4 = PlayercardCache_GetPlayercard_ForEdit();
-        pPVar4->customization_patch[(int)PVar2] = iVar3;
-        CL_PlayerData_SetCustomizationPatch(iVar1,iVar3);
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lui_tointeger32(luaVM,1);
+        background = lui_tointeger32(luaVM,2);
+        pPVar3 = PlayercardCache_GetPlayercard_ForEdit();
+        pPVar3->customization_patch[(int)PVar2] = background;
+        CL_PlayerData_SetCustomizationPatch(iVar1,background);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -204,37 +204,37 @@ int __cdecl LUI_LuaCall_LUIPlayercardPackage_SetEmblem(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: Playercard.SetEmblem( <controllerIndex>, <patchIndex> )\n");
+  luaL_error(luaVM,"USAGE: Playercard.SetEmblem( <controllerIndex>, <patchIndex> )\n");
 }
 
 
 // 142620890  LUI_CoD_RegisterPlayercardFunctions  (lui/lui_playercard_functions.cpp:132)
 // global list 154937448 HighGlobal LUIMethod<LUIPlayercardPackage> * (8)
 
-void __cdecl LUI_CoD_RegisterPlayercardFunctions(lua_State *param_1)
+void __cdecl LUI_CoD_RegisterPlayercardFunctions(lua_State *luaVM)
 
 {
   LUIMethod<LUIPlayercardPackage> *pLVar1;
   int iVar2;
   
-  lua_getfield(param_1,-0x2712,"Playercard");
-  iVar2 = lua_type(param_1,-1);
+  lua_getfield(luaVM,-0x2712,"Playercard");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 0) {
-    lua_settop(param_1,-2);
-    lua_createtable(param_1,0,0);
-    lua_setfield(param_1,-0x2712,"Playercard");
-    lua_getfield(param_1,-0x2712,"Playercard");
+    lua_settop(luaVM,-2);
+    lua_createtable(luaVM,0,0);
+    lua_setfield(luaVM,-0x2712,"Playercard");
+    lua_getfield(luaVM,-0x2712,"Playercard");
   }
-  iVar2 = lua_type(param_1,-1);
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 5) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     for (pLVar1 = LUIMethod<LUIPlayercardPackage>::list;
         pLVar1 != (LUIMethod<LUIPlayercardPackage> *)0x0; pLVar1 = pLVar1->next) {
-      lua_pushstring(param_1,pLVar1->name);
-      lua_pushcclosure(param_1,pLVar1->func,0);
-      lua_settable(param_1,iVar2);
+      lua_pushstring(luaVM,pLVar1->name);
+      lua_pushcclosure(luaVM,pLVar1->func,0);
+      lua_settable(luaVM,iVar2);
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     return;
   }
                     /* WARNING: Subroutine does not return */

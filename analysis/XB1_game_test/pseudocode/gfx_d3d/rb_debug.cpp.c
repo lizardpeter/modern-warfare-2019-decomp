@@ -31,31 +31,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 int __cdecl
-RB_AddDebugLine(GfxCmdBufContext *param_1,vec3_t *param_2,vec3_t *param_3,GfxColor param_4,
-               bool param_5,int param_6,int param_7,GfxPointVertex *param_8)
+RB_AddDebugLine(GfxCmdBufContext *gfxContext,vec3_t *start,vec3_t *end,GfxColor color,bool depthTest
+               ,int vertCount,int vertLimit,GfxPointVertex *verts)
 
 {
   longlong lVar1;
   longlong lVar2;
   GfxCmdBufContext local_18;
   
-  if (param_7 < param_6 + 2) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
-    RB_DrawLines3D(&local_18,param_6 / 2,1,param_8,(uint)param_5);
-    param_6 = 0;
+  if (vertLimit < vertCount + 2) {
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
+    RB_DrawLines3D(&local_18,vertCount / 2,1,verts,(uint)depthTest);
+    vertCount = 0;
   }
-  lVar2 = (longlong)param_6;
+  lVar2 = (longlong)vertCount;
   lVar1 = lVar2 + 1;
-  *(GfxColor *)param_8[lVar2].color = param_4;
-  *(GfxColor *)param_8[lVar1].color = param_4;
-  param_8[lVar2].xyz.v[0] = param_2->v[0];
-  param_8[lVar2].xyz.v[1] = param_2->v[1];
-  param_8[lVar2].xyz.v[2] = param_2->v[2];
-  param_8[lVar1].xyz.v[0] = param_3->v[0];
-  param_8[lVar1].xyz.v[1] = param_3->v[1];
-  param_8[lVar1].xyz.v[2] = param_3->v[2];
-  return param_6 + 2;
+  *(GfxColor *)verts[lVar2].color = color;
+  *(GfxColor *)verts[lVar1].color = color;
+  verts[lVar2].xyz.v[0] = start->v[0];
+  verts[lVar2].xyz.v[1] = start->v[1];
+  verts[lVar2].xyz.v[2] = start->v[2];
+  verts[lVar1].xyz.v[0] = end->v[0];
+  verts[lVar1].xyz.v[1] = end->v[1];
+  verts[lVar1].xyz.v[2] = end->v[2];
+  return vertCount + 2;
 }
 
 
@@ -76,15 +76,15 @@ RB_AddDebugLine(GfxCmdBufContext *param_1,vec3_t *param_2,vec3_t *param_3,GfxCol
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 int __cdecl
-RB_EndDebugLines(GfxCmdBufContext *param_1,bool param_2,int param_3,GfxPointVertex *param_4)
+RB_EndDebugLines(GfxCmdBufContext *gfxContext,bool depthTest,int vertCount,GfxPointVertex *verts)
 
 {
   GfxCmdBufContext local_18;
   
-  if (param_3 != 0) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
-    RB_DrawLines3D(&local_18,param_3,1,param_4,(uint)param_2);
+  if (vertCount != 0) {
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
+    RB_DrawLines3D(&local_18,vertCount,1,verts,(uint)depthTest);
   }
   return 0;
 }
@@ -106,24 +106,25 @@ RB_EndDebugLines(GfxCmdBufContext *param_1,bool param_2,int param_3,GfxPointVert
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_SetPolyVert(GfxCmdBufContext *param_1,vec3_t *param_2,GfxColor param_3,int param_4)
+void __cdecl
+RB_SetPolyVert(GfxCmdBufContext *gfxContext,vec3_t *xyz,GfxColor color,int tessVertIndex)
 
 {
   GfxVertex *pGVar1;
   materialCommands_t *pmVar2;
   GfxCmdBufContext local_18;
   
-  local_18.source = param_1->source;
-  local_18.state = param_1->state;
+  local_18.source = gfxContext->source;
+  local_18.state = gfxContext->state;
   pmVar2 = R_GetTess(&local_18);
   pGVar1 = pmVar2->verts;
-  pGVar1[param_4].xyzw.v[0] = param_2->v[0];
-  pGVar1[param_4].xyzw.v[1] = param_2->v[1];
-  pGVar1[param_4].xyzw.v[2] = param_2->v[2];
-  pGVar1[param_4].xyzw.v[3] = 1.0;
-  pGVar1[param_4].normal.packed = 0x3ffe7f7f;
-  pmVar2->verts[param_4].color = param_3;
-  pmVar2->verts[param_4].texCoord = (vec2_t)0x0;
+  pGVar1[tessVertIndex].xyzw.v[0] = xyz->v[0];
+  pGVar1[tessVertIndex].xyzw.v[1] = xyz->v[1];
+  pGVar1[tessVertIndex].xyzw.v[2] = xyz->v[2];
+  pGVar1[tessVertIndex].xyzw.v[3] = 1.0;
+  pGVar1[tessVertIndex].normal.packed = 0x3ffe7f7f;
+  pmVar2->verts[tessVertIndex].color = color;
+  pmVar2->verts[tessVertIndex].texCoord = (vec2_t)0x0;
   return;
 }
 
@@ -157,8 +158,8 @@ void __cdecl RB_SetPolyVert(GfxCmdBufContext *param_1,vec3_t *param_2,GfxColor p
 
 void __cdecl
 RB_DrawPolyInteriors
-          (GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDebugPoly_t *param_4,
-          uint param_5)
+          (GfxCmdBufContext *gfxContext,vec3_t *polyVerts,uint polyVertCount,trDebugPoly_t *polys,
+          uint polyCount)
 
 {
   longlong lVar1;
@@ -192,8 +193,8 @@ RB_DrawPolyInteriors
   GfxCmdBufContext local_88;
   GfxCmdBufContext local_78 [4];
   
-  pGVar14 = (GfxCmdBufSourceState *)(ulonglong)param_5;
-  if (param_5 == 0) {
+  pGVar14 = (GfxCmdBufSourceState *)(ulonglong)polyCount;
+  if (polyCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_debug.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(polyCount > 0)","%s");
@@ -202,8 +203,8 @@ RB_DrawPolyInteriors
   iVar12 = 0;
   local_a0 = 0;
   local_a4 = 0;
-  if (param_5 != 0) {
-    pbVar11 = &param_4->drawDepthTest;
+  if (polyCount != 0) {
+    pbVar11 = &polys->drawDepthTest;
     pGVar16 = pGVar14;
     do {
       bVar3 = *pbVar11;
@@ -221,22 +222,22 @@ RB_DrawPolyInteriors
       local_a0 = iVar15;
     } while (pGVar16 != (GfxCmdBufSourceState *)0x0);
   }
-  local_88.source = param_1->source;
-  local_88.state = param_1->state;
+  local_88.source = gfxContext->source;
+  local_88.state = gfxContext->state;
   pmVar7 = R_GetTess(&local_88);
   fVar24 = 255.0;
   fVar25 = 0.5;
-  if (param_5 - local_a4 != local_a0) {
-    local_88.source = param_1->source;
-    local_88.state = param_1->state;
+  if (polyCount - local_a4 != local_a0) {
+    local_88.source = gfxContext->source;
+    local_88.state = gfxContext->state;
     RB_BeginSurface(&local_88,rgp.whiteCullMaterial,TECHNIQUE_DEFAULT,GFX_PRIM_STATS_DEBUG,true);
-    if (param_5 != 0) {
-      pbVar11 = &param_4->drawDepthTest;
+    if (polyCount != 0) {
+      pbVar11 = &polys->drawDepthTest;
       do {
         if ((pbVar11[-1] == false) && (*pbVar11 == false)) {
-          pGVar16 = param_1->source;
-          pGVar23 = param_1->state;
-          pvVar2 = param_2 + *(uint *)(pbVar11 + -10);
+          pGVar16 = gfxContext->source;
+          pGVar23 = gfxContext->state;
+          pvVar2 = polyVerts + *(uint *)(pbVar11 + -10);
           auVar20._0_12_ = ZEXT812(0);
           auVar20._12_4_ = 0;
           auVar5 = vroundss_avx(auVar20,ZEXT416((uint)(fVar24 * (((trDebugPoly_t *)(pbVar11 + -0x1a)
@@ -373,24 +374,24 @@ RB_DrawPolyInteriors
       } while (pGVar14 != (GfxCmdBufSourceState *)0x0);
       local_88.source = (GfxCmdBufSourceState *)0x0;
     }
-    local_78[0].source = param_1->source;
-    local_78[0].state = param_1->state;
+    local_78[0].source = gfxContext->source;
+    local_78[0].state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (local_78,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_debug.cpp(121)");
   }
-  pGVar14 = (GfxCmdBufSourceState *)(ulonglong)param_5;
+  pGVar14 = (GfxCmdBufSourceState *)(ulonglong)polyCount;
   if (0 < local_a4) {
-    local_78[0].source = param_1->source;
-    local_78[0].state = param_1->state;
+    local_78[0].source = gfxContext->source;
+    local_78[0].state = gfxContext->state;
     RB_BeginSurface(local_78,rgp.whiteDepthtestMaterial,TECHNIQUE_DEFAULT,GFX_PRIM_STATS_DEBUG,true)
     ;
-    if (param_5 != 0) {
-      puVar19 = &param_4->firstVert;
+    if (polyCount != 0) {
+      puVar19 = &polys->firstVert;
       do {
         if (*(bool *)((longlong)puVar19 + 10) != false) {
-          pGVar16 = param_1->source;
-          pGVar23 = param_1->state;
-          pvVar2 = param_2 + *puVar19;
+          pGVar16 = gfxContext->source;
+          pGVar23 = gfxContext->state;
+          pvVar2 = polyVerts + *puVar19;
           auVar21._0_12_ = ZEXT812(0);
           auVar21._12_4_ = 0;
           auVar5 = vroundss_avx(auVar21,ZEXT416((uint)(fVar24 * (((trDebugPoly_t *)(puVar19 + -4))->
@@ -524,27 +525,27 @@ RB_DrawPolyInteriors
       } while (pGVar14 != (GfxCmdBufSourceState *)0x0);
       local_88.source = (GfxCmdBufSourceState *)0x0;
     }
-    local_78[0].source = param_1->source;
-    local_78[0].state = param_1->state;
+    local_78[0].source = gfxContext->source;
+    local_78[0].state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (local_78,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_debug.cpp(152)");
   }
-  pGVar14 = (GfxCmdBufSourceState *)(ulonglong)param_5;
+  pGVar14 = (GfxCmdBufSourceState *)(ulonglong)polyCount;
   if (0 < local_a0) {
-    local_78[0].source = param_1->source;
-    local_78[0].state = param_1->state;
+    local_78[0].source = gfxContext->source;
+    local_78[0].state = gfxContext->state;
     RB_BeginSurface(local_78,rgp.whiteMaterial,TECHNIQUE_DEFAULT,GFX_PRIM_STATS_DEBUG,true);
-    if (param_5 != 0) {
-      pbVar11 = &param_4->drawDepthTest;
+    if (polyCount != 0) {
+      pbVar11 = &polys->drawDepthTest;
       do {
         if ((pbVar11[-1] != false) && (*pbVar11 == false)) {
-          pGVar16 = param_1->source;
-          pGVar23 = param_1->state;
+          pGVar16 = gfxContext->source;
+          pGVar23 = gfxContext->state;
           auVar22._0_12_ = ZEXT812(0);
           auVar22._12_4_ = 0;
           auVar5 = vroundss_avx(auVar22,ZEXT416((uint)(fVar24 * (((trDebugPoly_t *)(pbVar11 + -0x1a)
                                                                  )->color).v[0] + fVar25)),1);
-          pvVar2 = param_2 + *(uint *)(pbVar11 + -10);
+          pvVar2 = polyVerts + *(uint *)(pbVar11 + -10);
           iVar12 = (int)auVar5._0_4_;
           if (0xff < iVar12) {
             iVar12 = 0xff;
@@ -622,8 +623,8 @@ RB_DrawPolyInteriors
           if (2 < *(uint *)(pbVar11 + -6)) {
             uVar13 = pmVar7->vertexCount;
             do {
-              local_78[0].source = param_1->source;
-              local_78[0].state = param_1->state;
+              local_78[0].source = gfxContext->source;
+              local_78[0].state = gfxContext->state;
               pmVar8 = R_GetTess(local_78);
               pGVar4 = pmVar8->verts;
               pGVar4[(int)uVar13].xyzw._s_1.x = pvVar2->v[0];
@@ -634,8 +635,8 @@ RB_DrawPolyInteriors
               pmVar8->verts[(int)uVar13].color = local_a8;
               pmVar8->verts[(int)uVar13].texCoord = (vec2_t)0x0;
               uVar13 = pmVar7->vertexCount;
-              local_78[0].source = param_1->source;
-              local_78[0].state = param_1->state;
+              local_78[0].source = gfxContext->source;
+              local_78[0].state = gfxContext->state;
               pmVar8 = R_GetTess(local_78);
               lVar1 = (longlong)(int)uVar13 + 1;
               pGVar4 = pmVar8->verts;
@@ -648,8 +649,8 @@ RB_DrawPolyInteriors
               pmVar8->verts[lVar1].texCoord = (vec2_t)0x0;
               uVar10 = (ulonglong)((int)uVar18 - 1);
               uVar13 = pmVar7->vertexCount;
-              local_78[0].source = param_1->source;
-              local_78[0].state = param_1->state;
+              local_78[0].source = gfxContext->source;
+              local_78[0].state = gfxContext->state;
               pmVar8 = R_GetTess(local_78);
               lVar1 = (longlong)(int)uVar13 + 2;
               pGVar4 = pmVar8->verts;
@@ -677,8 +678,8 @@ RB_DrawPolyInteriors
         local_88.source = pGVar14;
       } while (pGVar14 != (GfxCmdBufSourceState *)0x0);
     }
-    local_78[0].source = param_1->source;
-    local_78[0].state = param_1->state;
+    local_78[0].source = gfxContext->source;
+    local_78[0].state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (local_78,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_debug.cpp(183)");
   }
@@ -703,8 +704,8 @@ RB_DrawPolyInteriors
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_DrawPolyOutlines(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDebugPoly_t *param_4,
-                   uint param_5,GfxPointVertex *param_6)
+RB_DrawPolyOutlines(GfxCmdBufContext *gfxContext,vec3_t *inPolyVerts,uint polyVertCount,
+                   trDebugPoly_t *polys,uint polyCount,GfxPointVertex *verts)
 
 {
   longlong lVar1;
@@ -729,12 +730,12 @@ RB_DrawPolyOutlines(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDeb
   float fVar20;
   GfxCmdBufContext local_68 [3];
   
-  uVar16 = (ulonglong)param_5;
-  if (param_5 != 0) {
+  uVar16 = (ulonglong)polyCount;
+  if (polyCount != 0) {
     uVar13 = 0;
     iVar9 = 0;
-    if (param_5 != 0) {
-      puVar17 = &param_4->firstVert;
+    if (polyCount != 0) {
+      puVar17 = &polys->firstVert;
       fVar19 = 255.0;
       fVar20 = 0.5;
       uVar15 = uVar13;
@@ -782,34 +783,34 @@ RB_DrawPolyOutlines(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDeb
           if (iVar9 < 0) {
             uVar8 = uVar4;
           }
-          param_5 = CONCAT13(uVar8,CONCAT12(uVar7,CONCAT11(uVar6,uVar5)));
+          polyCount = CONCAT13(uVar8,CONCAT12(uVar7,CONCAT11(uVar6,uVar5)));
           uVar10 = (ulonglong)(puVar17[1] - 1);
           if (puVar17[1] != 0) {
             do {
               iVar9 = (int)uVar13;
               uVar14 = uVar15;
               if (0x7fff < iVar9 + 2) {
-                local_68[0].source = param_1->source;
-                local_68[0].state = param_1->state;
-                RB_DrawLines3D(local_68,iVar9 / 2,1,param_6,0);
+                local_68[0].source = gfxContext->source;
+                local_68[0].state = gfxContext->state;
+                RB_DrawLines3D(local_68,iVar9 / 2,1,verts,0);
                 uVar14 = 0;
                 iVar9 = 0;
               }
               lVar1 = uVar14 + 1;
               uVar13 = (ulonglong)(iVar9 + 2);
               uVar15 = uVar14 + 2;
-              *(uint *)param_6[lVar1].color = param_5;
-              *(uint *)param_6[uVar14].color = param_5;
-              param_6[uVar14].xyz.v[0] = param_2[uVar2 + uVar10].v[0];
-              param_6[uVar14].xyz.v[1] =
-                   *(float *)((longlong)param_2 + uVar10 * 0xc + (ulonglong)uVar2 * 0xc + 4);
-              param_6[uVar14].xyz.v[2] =
-                   *(float *)((longlong)param_2 + uVar10 * 0xc + (ulonglong)uVar2 * 0xc + 8);
-              param_6[lVar1].xyz.v[0] = param_2[uVar2 + uVar12].v[0];
-              param_6[lVar1].xyz.v[1] =
-                   *(float *)((longlong)param_2 + uVar12 * 0xc + (ulonglong)uVar2 * 0xc + 4);
-              param_6[lVar1].xyz.v[2] =
-                   *(float *)((longlong)param_2 + uVar12 * 0xc + (ulonglong)uVar2 * 0xc + 8);
+              *(uint *)verts[lVar1].color = polyCount;
+              *(uint *)verts[uVar14].color = polyCount;
+              verts[uVar14].xyz.v[0] = inPolyVerts[uVar2 + uVar10].v[0];
+              verts[uVar14].xyz.v[1] =
+                   *(float *)((longlong)inPolyVerts + uVar10 * 0xc + (ulonglong)uVar2 * 0xc + 4);
+              verts[uVar14].xyz.v[2] =
+                   *(float *)((longlong)inPolyVerts + uVar10 * 0xc + (ulonglong)uVar2 * 0xc + 8);
+              verts[lVar1].xyz.v[0] = inPolyVerts[uVar2 + uVar12].v[0];
+              verts[lVar1].xyz.v[1] =
+                   *(float *)((longlong)inPolyVerts + uVar12 * 0xc + (ulonglong)uVar2 * 0xc + 4);
+              verts[lVar1].xyz.v[2] =
+                   *(float *)((longlong)inPolyVerts + uVar12 * 0xc + (ulonglong)uVar2 * 0xc + 8);
               uVar11 = (int)uVar12 + 1;
               uVar10 = uVar12;
               uVar12 = (ulonglong)uVar11;
@@ -822,9 +823,9 @@ RB_DrawPolyOutlines(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDeb
       } while (uVar16 != 0);
     }
     if (iVar9 / 2 != 0) {
-      local_68[0].source = param_1->source;
-      local_68[0].state = param_1->state;
-      RB_DrawLines3D(local_68,iVar9 / 2,1,param_6,0);
+      local_68[0].source = gfxContext->source;
+      local_68[0].state = gfxContext->state;
+      RB_DrawLines3D(local_68,iVar9 / 2,1,verts,0);
     }
     return;
   }
@@ -851,23 +852,23 @@ RB_DrawPolyOutlines(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDeb
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_DrawDebugPolys(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDebugPoly_t *param_4,
-                 uint param_5,GfxPointVertex *param_6)
+RB_DrawDebugPolys(GfxCmdBufContext *gfxContext,vec3_t *polyVerts,uint polyVertCount,
+                 trDebugPoly_t *polys,uint polyCount,GfxPointVertex *verts)
 
 {
   GfxCmdBufContext local_18;
   
-  if (param_5 != 0) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+  if (polyCount != 0) {
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
     RB_EndSurfaceIfNeeded(&local_18);
-    R_Set3D(param_1->source);
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
-    RB_DrawPolyInteriors(&local_18,param_2,param_3,param_4,param_5);
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
-    RB_DrawPolyOutlines(&local_18,param_2,param_3,param_4,param_5,param_6);
+    R_Set3D(gfxContext->source);
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
+    RB_DrawPolyInteriors(&local_18,polyVerts,polyVertCount,polys,polyCount);
+    local_18.source = gfxContext->source;
+    local_18.state = gfxContext->state;
+    RB_DrawPolyOutlines(&local_18,polyVerts,polyVertCount,polys,polyCount,verts);
   }
   return;
 }
@@ -890,8 +891,8 @@ RB_DrawDebugPolys(GfxCmdBufContext *param_1,vec3_t *param_2,uint param_3,trDebug
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
 void __cdecl
-RB_DrawDebugLines(GfxCmdBufContext *param_1,trDebugLine_t *param_2,int param_3,
-                 GfxPointVertex *param_4)
+RB_DrawDebugLines(GfxCmdBufContext *gfxContext,trDebugLine_t *lines,int lineCount,
+                 GfxPointVertex *verts)
 
 {
   longlong lVar1;
@@ -904,25 +905,25 @@ RB_DrawDebugLines(GfxCmdBufContext *param_1,trDebugLine_t *param_2,int param_3,
   bool bVar8;
   GfxCmdBufContext local_28;
   
-  if (param_3 != 0) {
-    local_28.source = param_1->source;
-    local_28.state = param_1->state;
-    lVar3 = (longlong)param_3;
+  if (lineCount != 0) {
+    local_28.source = gfxContext->source;
+    local_28.state = gfxContext->state;
+    lVar3 = (longlong)lineCount;
     RB_EndSurfaceIfNeeded(&local_28);
-    R_Set3D(param_1->source);
-    bVar8 = param_2->depthTest != 0;
+    R_Set3D(gfxContext->source);
+    bVar8 = lines->depthTest != 0;
     iVar5 = 0;
-    if (0 < param_3) {
+    if (0 < lineCount) {
       lVar7 = 0;
-      pfVar4 = (param_2->end).v + 2;
+      pfVar4 = (lines->end).v + 2;
       do {
         fVar2 = pfVar4[2];
         lVar6 = lVar7;
         if (bVar8 != (fVar2 != 0.0)) {
           if (iVar5 / 2 != 0) {
-            local_28.source = param_1->source;
-            local_28.state = param_1->state;
-            RB_DrawLines3D(&local_28,iVar5 / 2,1,param_4,(uint)bVar8);
+            local_28.source = gfxContext->source;
+            local_28.state = gfxContext->state;
+            RB_DrawLines3D(&local_28,iVar5 / 2,1,verts,(uint)bVar8);
           }
           iVar5 = 0;
           lVar6 = 0;
@@ -930,32 +931,32 @@ RB_DrawDebugLines(GfxCmdBufContext *param_1,trDebugLine_t *param_2,int param_3,
         }
         fVar2 = pfVar4[1];
         if (0x7fff < iVar5 + 2) {
-          local_28.source = param_1->source;
-          local_28.state = param_1->state;
-          RB_DrawLines3D(&local_28,iVar5 / 2,1,param_4,(uint)bVar8);
+          local_28.source = gfxContext->source;
+          local_28.state = gfxContext->state;
+          RB_DrawLines3D(&local_28,iVar5 / 2,1,verts,(uint)bVar8);
           iVar5 = 0;
           lVar6 = 0;
         }
         lVar1 = lVar6 + 1;
         iVar5 = iVar5 + 2;
         lVar7 = lVar6 + 2;
-        *(float *)param_4[lVar6].color = fVar2;
-        *(float *)param_4[lVar1].color = fVar2;
-        param_4[lVar6].xyz.v[0] = pfVar4[-5];
-        param_4[lVar6].xyz.v[1] = pfVar4[-4];
-        param_4[lVar6].xyz.v[2] = pfVar4[-3];
-        param_4[lVar1].xyz.v[0] = pfVar4[-2];
-        param_4[lVar1].xyz.v[1] = pfVar4[-1];
+        *(float *)verts[lVar6].color = fVar2;
+        *(float *)verts[lVar1].color = fVar2;
+        verts[lVar6].xyz.v[0] = pfVar4[-5];
+        verts[lVar6].xyz.v[1] = pfVar4[-4];
+        verts[lVar6].xyz.v[2] = pfVar4[-3];
+        verts[lVar1].xyz.v[0] = pfVar4[-2];
+        verts[lVar1].xyz.v[1] = pfVar4[-1];
         fVar2 = *pfVar4;
         pfVar4 = pfVar4 + 8;
-        param_4[lVar1].xyz.v[2] = fVar2;
+        verts[lVar1].xyz.v[2] = fVar2;
         lVar3 = lVar3 + -1;
       } while (lVar3 != 0);
     }
     if (iVar5 / 2 != 0) {
-      local_28.source = param_1->source;
-      local_28.state = param_1->state;
-      RB_DrawLines3D(&local_28,iVar5 / 2,1,param_4,(uint)bVar8);
+      local_28.source = gfxContext->source;
+      local_28.state = gfxContext->state;
+      RB_DrawLines3D(&local_28,iVar5 / 2,1,verts,(uint)bVar8);
     }
   }
   return;
@@ -980,92 +981,93 @@ RB_DrawDebugLines(GfxCmdBufContext *param_1,trDebugLine_t *param_2,int param_3,
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_DrawDebugStrings(GfxCmdBufContext *param_1,trDebugString_t *param_2,int param_3)
+void __cdecl
+RB_DrawDebugStrings(GfxCmdBufContext *gfxContext,trDebugString_t *strings,int stringCount)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  GfxCmdBufContext GVar2;
-  _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> _Var3;
-  FontGlowStyle *pFVar4;
-  longlong lVar5;
-  GfxColor *pGVar6;
-  int *piVar7;
-  int iVar8;
-  int iVar9;
-  longlong lVar10;
-  uint uVar11;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufContext GVar1;
+  _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> _Var2;
+  FontGlowStyle *glowStyle;
+  longlong lVar3;
+  GfxColor *pGVar4;
+  int *piVar5;
+  int iVar6;
+  int iVar7;
+  longlong lVar8;
+  uint uVar9;
   undefined1 auStackY_d8 [32];
   GfxCmdBufContext local_88;
   GfxCmdBufContext local_78;
   vec3_t local_68;
   ulonglong local_58;
   
-  if (param_3 != 0) {
+  if (stringCount != 0) {
     local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
-    local_78 = *param_1;
-    lVar5 = (longlong)param_3;
+    local_78 = *gfxContext;
+    lVar3 = (longlong)stringCount;
     RB_EndSurfaceIfNeeded(&local_78);
-    pGVar1 = param_1->source;
-    R_Set2D(pGVar1);
-    iVar8 = 0;
-    iVar9 = 0;
-    if (0 < param_3) {
-      pGVar6 = &param_2->color;
-      lVar10 = lVar5;
+    source = gfxContext->source;
+    R_Set2D(source);
+    iVar6 = 0;
+    iVar7 = 0;
+    if (0 < stringCount) {
+      pGVar4 = &strings->color;
+      lVar8 = lVar3;
       do {
-        if (pGVar6[0x15].packed != 0) {
-          local_78 = *param_1;
-          RB_DrawTextWithSize(&local_78,param_2[iVar9].text,*(GfxFont **)(pGVar6 + -5),
-                              (float)pGVar6[1],(float)pGVar6[-3],(float)pGVar6[-2],*pGVar6);
+        if (pGVar4[0x15].packed != 0) {
+          local_78 = *gfxContext;
+          RB_DrawTextWithSize(&local_78,strings[iVar7].text,*(GfxFont **)(pGVar4 + -5),
+                              (float)pGVar4[1],(float)pGVar4[-3],(float)pGVar4[-2],*pGVar4);
         }
-        iVar9 = iVar9 + 1;
-        pGVar6 = pGVar6 + 0x1c;
-        lVar10 = lVar10 + -1;
-      } while (lVar10 != 0);
+        iVar7 = iVar7 + 1;
+        pGVar4 = pGVar4 + 0x1c;
+        lVar8 = lVar8 + -1;
+      } while (lVar8 != 0);
     }
-    local_78 = *param_1;
+    local_78 = *gfxContext;
     RB_EndSurfaceIfNeeded(&local_78);
-    R_Set3D(pGVar1);
-    local_88 = *param_1;
-    lVar10 = lVar5 * 0x70;
-    _Var3 = std::_Pass_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>,0>
+    R_Set3D(source);
+    local_88 = *gfxContext;
+    lVar8 = lVar3 * 0x70;
+    _Var2 = std::_Pass_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>,0>
                       ((<lambda_b2c6cc94deacc1af8931569b96b09bbe> *)&local_68._s_1);
     std::
     _Sort_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-              (param_2,(trDebugString_t *)(param_2->text + lVar10 + -0x1c),lVar10 / 0x70,
-               (<lambda_b2c6cc94deacc1af8931569b96b09bbe> *)((_Var3._Fn)->gfxContext).source);
-    if (0 < lVar5) {
-      piVar7 = &param_2->isCentered;
-      uVar11 = 0x80000000;
+              (strings,(trDebugString_t *)(strings->text + lVar8 + -0x1c),lVar8 / 0x70,
+               (<lambda_b2c6cc94deacc1af8931569b96b09bbe> *)((_Var2._Fn)->gfxContext).source);
+    if (0 < lVar3) {
+      piVar5 = &strings->isCentered;
+      uVar9 = 0x80000000;
       do {
-        GVar2 = local_78;
-        if (piVar7[-1] == 0) {
+        GVar1 = local_78;
+        if (piVar5[-1] == 0) {
           local_78.source._4_4_ =
-               *(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 0x10) ^ uVar11;
+               *(uint *)((longlong)&(source->viewParms).camera.axis + 0x10) ^ uVar9;
           local_78.source._0_4_ =
-               *(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 0xc) ^ uVar11;
-          local_78.state._4_4_ = GVar2.state._4_4_;
+               *(uint *)((longlong)&(source->viewParms).camera.axis + 0xc) ^ uVar9;
+          local_78.state._4_4_ = GVar1.state._4_4_;
           local_78.state._0_4_ =
-               *(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 0x14) ^ uVar11;
+               *(uint *)((longlong)&(source->viewParms).camera.axis + 0x14) ^ uVar9;
           local_68.v[0] =
-               (float)(*(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 0x18) ^ uVar11);
+               (float)(*(uint *)((longlong)&(source->viewParms).camera.axis + 0x18) ^ uVar9);
           local_68.v[1] =
-               (float)(*(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 0x1c) ^ uVar11);
+               (float)(*(uint *)((longlong)&(source->viewParms).camera.axis + 0x1c) ^ uVar9);
           local_68.v[2] =
-               (float)(*(uint *)((longlong)&(pGVar1->viewParms).camera.axis + 0x20) ^ uVar11);
-          pFVar4 = R_Font_GetLegacyFontStyle(7);
-          local_88 = *param_1;
-          RB_DrawTextInSpace(&local_88,param_2[iVar8].text,
-                             ((trDebugString_t *)(piVar7 + -0x1b))->font,&param_2[iVar8].xyz,
-                             (float)piVar7[-0x15],(vec3_t *)&local_78,&local_68,
-                             ((GfxColor *)(piVar7 + -0x16))->packed,pFVar4,*piVar7 != 0);
+               (float)(*(uint *)((longlong)&(source->viewParms).camera.axis + 0x20) ^ uVar9);
+          glowStyle = R_Font_GetLegacyFontStyle(7);
+          local_88 = *gfxContext;
+          RB_DrawTextInSpace(&local_88,strings[iVar6].text,
+                             ((trDebugString_t *)(piVar5 + -0x1b))->font,&strings[iVar6].xyz,
+                             (float)piVar5[-0x15],(vec3_t *)&local_78,&local_68,
+                             ((GfxColor *)(piVar5 + -0x16))->packed,glowStyle,*piVar5 != 0);
         }
-        iVar8 = iVar8 + 1;
-        piVar7 = piVar7 + 0x1c;
-        lVar5 = lVar5 + -1;
-      } while (lVar5 != 0);
+        iVar6 = iVar6 + 1;
+        piVar5 = piVar5 + 0x1c;
+        lVar3 = lVar3 + -1;
+      } while (lVar3 != 0);
     }
-    local_88 = *param_1;
+    local_88 = *gfxContext;
     RB_EndSurfaceIfNeeded(&local_88);
   }
   return;
@@ -1091,17 +1093,17 @@ void __cdecl RB_DrawDebugStrings(GfxCmdBufContext *param_1,trDebugString_t *para
 
 void __cdecl
 RB_DrawDepthOfFieldDebug_DrawText
-          (GfxCmdBufContext *param_1,char *param_2,float param_3,float param_4,GfxColor param_5)
+          (GfxCmdBufContext *gfxContext,char *text,float x,float y,GfxColor color)
 
 {
   GfxCmdBufContext local_38 [3];
   
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawText(local_38,param_2,backEnd.debugFont,param_3 + 1.0,param_4 + 1.0,(GfxColor)0xff000000);
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  RB_DrawText(local_38,param_2,backEnd.debugFont,param_3,param_4,param_5);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawText(local_38,text,backEnd.debugFont,x + 1.0,y + 1.0,(GfxColor)0xff000000);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  RB_DrawText(local_38,text,backEnd.debugFont,x,y,color);
   return;
 }
 
@@ -1126,8 +1128,8 @@ RB_DrawDepthOfFieldDebug_DrawText
 bool __thiscall
 std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>::
 operator()<trDebugString_t_&,trDebugString_t_&>
-          (_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> *this,trDebugString_t *param_1,
-          trDebugString_t *param_2)
+          (_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> *this,trDebugString_t *<_Vals_0>,
+          trDebugString_t *<_Vals_1>)
 
 {
   undefined1 auVar1 [32];
@@ -1141,18 +1143,18 @@ operator()<trDebugString_t_&,trDebugString_t_&>
   float fVar9;
   undefined1 auVar10 [16];
   
-  auVar1._0_8_ = param_2->font;
-  auVar1._8_12_ = *(undefined1 (*) [12])&param_2->xyz;
-  auVar1._20_4_ = param_2->color;
-  auVar1._24_4_ = param_2->size;
-  auVar1[0x1c] = param_2->text[0];
-  auVar1[0x1d] = param_2->text[1];
-  auVar1[0x1e] = param_2->text[2];
-  auVar1[0x1f] = param_2->text[3];
+  auVar1._0_8_ = <_Vals_1>->font;
+  auVar1._8_12_ = *(undefined1 (*) [12])&<_Vals_1>->xyz;
+  auVar1._20_4_ = <_Vals_1>->color;
+  auVar1._24_4_ = <_Vals_1>->size;
+  auVar1[0x1c] = <_Vals_1>->text[0];
+  auVar1[0x1d] = <_Vals_1>->text[1];
+  auVar1[0x1e] = <_Vals_1>->text[2];
+  auVar1[0x1f] = <_Vals_1>->text[3];
   pGVar2 = (this->_Fn->gfxContext).source;
-  fVar4 = (param_1->xyz).v[0] - (pGVar2->viewParms).camera.origin.v[0];
-  fVar5 = (param_1->xyz).v[1] - (pGVar2->viewParms).camera.origin.v[1];
-  fVar6 = (param_1->xyz).v[2] - (pGVar2->viewParms).camera.origin.v[2];
+  fVar4 = (<_Vals_0>->xyz).v[0] - (pGVar2->viewParms).camera.origin.v[0];
+  fVar5 = (<_Vals_0>->xyz).v[1] - (pGVar2->viewParms).camera.origin.v[1];
+  fVar6 = (<_Vals_0>->xyz).v[2] - (pGVar2->viewParms).camera.origin.v[2];
   auVar10 = auVar1._0_16_;
   auVar3 = vshufps_avx(auVar10,auVar10,0xff);
   fVar7 = auVar3._0_4_ - (pGVar2->viewParms).camera.origin.v[1];
@@ -1186,27 +1188,27 @@ operator()<trDebugString_t_&,trDebugString_t_&>
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-RB_DrawDepthOfFieldDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxViewInfo *param_3)
+RB_DrawDepthOfFieldDebug(GfxCmdBufContext *gfxContext,GfxViewParms *viewParms,GfxViewInfo *viewInfo)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  GfxColor GVar3;
+  GfxColor color;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  undefined1 auVar7 [16];
   undefined1 extraout_var [60];
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [16];
-  float fVar12;
-  undefined1 auVar13 [64];
+  undefined1 auVar10 [16];
+  float fVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
   float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
-  float fVar17;
+  undefined1 auVar15 [64];
+  float fVar16;
   undefined1 auStackY_338 [32];
   GfxCmdBufContext local_2f8;
   GfxColor local_2e8;
@@ -1217,215 +1219,215 @@ RB_DrawDepthOfFieldDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxView
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_338;
   if ((r_dof_physical_distanceMeter->current).enabled != false) {
-    R_Set2D(param_1->source);
-    if ((param_3->dofPhysical).enabled == false) {
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
+    R_Set2D(gfxContext->source);
+    if ((viewInfo->dofPhysical).enabled == false) {
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
       local_2e8.packed = 0xff808080;
       RB_DrawText(&local_2f8,"PHYSICAL DOF = OFF",backEnd.debugFont,101.0,101.0,(GfxColor)0xff000000
                  );
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
       RB_DrawText(&local_2f8,"PHYSICAL DOF = OFF",backEnd.debugFont,100.0,100.0,local_2e8);
     }
     else {
-      uVar4 = (param_3->sceneViewport).width;
-      uVar5 = (param_3->sceneViewport).height;
-      fVar12 = (param_3->dofPhysical).filmDiagonal;
-      fVar7 = *(float *)((longlong)&param_3->field0_0x0 + 0x134);
-      fVar14 = *(float *)((longlong)&param_3->field0_0x0 + 0x130);
-      fVar6 = R_DOF_GetPhysicalHipSharpCocDiameter();
-      fVar6 = R_GetScaledSharpCocDiameter(fVar6,fVar12);
-      auVar13._0_4_ = R_DOF_GetBokehMaxCocDiameter(param_3);
-      auVar13._4_60_ = extraout_var;
-      fVar15 = 101.0;
-      auVar16 = ZEXT1664(auVar13._0_16_);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
+      uVar3 = (viewInfo->sceneViewport).width;
+      uVar4 = (viewInfo->sceneViewport).height;
+      fVar11 = (viewInfo->dofPhysical).filmDiagonal;
+      fVar6 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x134);
+      fVar13 = *(float *)((longlong)&viewInfo->field0_0x0 + 0x130);
+      fVar5 = R_DOF_GetPhysicalHipSharpCocDiameter();
+      fVar5 = R_GetScaledSharpCocDiameter(fVar5,fVar11);
+      auVar12._0_4_ = R_DOF_GetBokehMaxCocDiameter(viewInfo);
+      auVar12._4_60_ = extraout_var;
+      fVar14 = 101.0;
+      auVar15 = ZEXT1664(auVar12._0_16_);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
       local_2e8.packed = 0xff000000;
       RB_DrawText(&local_2f8,"PHYSICAL DOF = ON / BOKEH",backEnd.debugFont,101.0,101.0,
                   (GfxColor)0xff000000);
-      fVar12 = 100.0;
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      GVar3.packed = 0xffffffff;
+      fVar11 = 100.0;
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      color.packed = 0xffffffff;
       RB_DrawText(&local_2f8,"PHYSICAL DOF = ON / BOKEH",backEnd.debugFont,100.0,100.0,
                   (GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"HYPERFOCAL MODE = %s");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,111.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      fVar17 = 110.0;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,110.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,111.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      fVar16 = 110.0;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,110.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"SCRIPTING MODE = %s");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,121.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,120.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,121.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,120.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"FOCUS DISTANCE = %.3f in");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,141.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,140.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,141.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,140.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"APERTURE = %.3f f-stops");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,151.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,150.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,151.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,150.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"VIEW MODEL FOCUS DISTANCE = %.3f in");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,171.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,170.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,171.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,170.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"VIEW MODEL APERTURE = %.3f f-stops");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,181.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,180.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,181.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,180.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"FILM DIAGONAL = %.3f mm");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,201.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,200.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,201.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,200.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"FOCAL LENGTH = %.3f mm");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,211.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,210.0,(GfxColor)0xffffffff);
-      auVar13 = ZEXT1264(ZEXT812(0));
-      fVar7 = atanf(fVar7);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,211.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,210.0,(GfxColor)0xffffffff);
+      auVar12 = ZEXT1264(ZEXT812(0));
+      fVar6 = atanf(fVar6);
       auVar1._8_8_ = 0;
       auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-      auVar11._4_12_ = SUB1612(auVar1 << 0x40,4);
-      auVar11._0_4_ = fVar7 * 114.59155 + 0.5;
-      vroundss_avx(auVar13._0_16_,auVar11,1);
-      fVar7 = atanf(fVar14);
-      auVar8._4_8_ = SUB128(ZEXT812(0),4);
-      auVar8._0_4_ = fVar7 * 114.59155 + 0.5;
-      auVar8._12_4_ = 0;
-      vroundss_avx(auVar13._0_16_,auVar8,1);
+      auVar10._4_12_ = SUB1612(auVar1 << 0x40,4);
+      auVar10._0_4_ = fVar6 * 114.59155 + 0.5;
+      vroundss_avx(auVar12._0_16_,auVar10,1);
+      fVar6 = atanf(fVar13);
+      auVar7._4_8_ = SUB128(ZEXT812(0),4);
+      auVar7._0_4_ = fVar6 * 114.59155 + 0.5;
+      auVar7._12_4_ = 0;
+      vroundss_avx(auVar12._0_16_,auVar7,1);
       Com_sprintf(local_2d8,0x200,"FOV (H/V) = %d/%d");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,221.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,220.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,221.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,220.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"MIN FOCUS DISTANCE = %.3f in");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,231.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,230.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,231.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,230.0,(GfxColor)0xffffffff);
       Com_sprintf(local_2d8,0x200,"MAX COC DIAMETER = %.3f px");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,241.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,240.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,241.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,240.0,(GfxColor)0xffffffff);
       R_GetHyperfocalDistance
-                (*(float *)((longlong)&param_3->field0_0x0 + 0x150),(param_3->dofPhysical).fstop,
-                 fVar6 * 0.0393701);
+                (*(float *)((longlong)&viewInfo->field0_0x0 + 0x150),(viewInfo->dofPhysical).fstop,
+                 fVar5 * 0.0393701);
       Com_sprintf(local_2d8,0x200,"HYPERFOCAL DISTANCE = %.3f in");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,261.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,260.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,261.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,260.0,(GfxColor)0xffffffff);
       R_DOF_GetPhysicalHipFstop();
       Com_sprintf(local_2d8,0x200,"HYPERFOCAL APERTURE = %.3f f-stops");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,271.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,270.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,271.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,270.0,(GfxColor)0xffffffff);
       R_DOF_GetPhysicalHipSharpCocDiameter();
       Com_sprintf(local_2d8,0x200,"HYPERFOCAL SHARP COC DIAMETER = %.3f mm");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,281.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar12,280.0,(GfxColor)0xffffffff);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,281.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar11,280.0,(GfxColor)0xffffffff);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
       RB_DrawText(&local_2f8,"FOV DEGREES AND PIXELS (PX) IN SCENE BUFFER UNITS (NOT VIRTUAL)",
-                  backEnd.debugFont,fVar15,311.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
+                  backEnd.debugFont,fVar14,311.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
       RB_DrawText(&local_2f8,"FOV DEGREES AND PIXELS (PX) IN SCENE BUFFER UNITS (NOT VIRTUAL)",
-                  backEnd.debugFont,fVar12,310.0,(GfxColor)0xffffffff);
-      bVar2 = R_UsingDepthOfField(param_3);
-      uVar5 = uVar5 >> 1;
+                  backEnd.debugFont,fVar11,310.0,(GfxColor)0xffffffff);
+      bVar2 = R_UsingDepthOfField(viewInfo);
       uVar4 = uVar4 >> 1;
+      uVar3 = uVar3 >> 1;
       if (!bVar2) {
-        local_2f8.source = param_1->source;
-        local_2f8.state = param_1->state;
-        GVar3.packed = 0xff808080;
+        local_2f8.source = gfxContext->source;
+        local_2f8.state = gfxContext->state;
+        color.packed = 0xff808080;
         RB_DrawDepthOfFieldDebug_DrawText
-                  (&local_2f8,"DOF DISABLED",(float)uVar4,(float)uVar5 - fVar17,(GfxColor)0xff808080
+                  (&local_2f8,"DOF DISABLED",(float)uVar3,(float)uVar4 - fVar16,(GfxColor)0xff808080
                   );
       }
       RB_DOF_GetDistance();
       Com_sprintf(local_2d8,0x200,"DISTANCE = %.3f in");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      fVar6 = 1.0;
-      fVar14 = (float)uVar5;
-      fVar15 = (float)uVar4;
-      fVar12 = fVar14 - fVar12;
-      fVar7 = fVar15 + 1.0;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar7,fVar12 + 1.0,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,fVar12,GVar3);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      fVar5 = 1.0;
+      fVar13 = (float)uVar4;
+      fVar14 = (float)uVar3;
+      fVar11 = fVar13 - fVar11;
+      fVar6 = fVar14 + 1.0;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar6,fVar11 + 1.0,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,fVar11,color);
       RB_DOF_GetCircleOfConfusionClip();
-      auVar9._0_4_ = RB_DOF_GetCircleOfConfusionClip();
-      auVar9._4_60_ = extraout_var_00;
-      vminss_avx(auVar9._0_16_,auVar16._0_16_);
+      auVar8._0_4_ = RB_DOF_GetCircleOfConfusionClip();
+      auVar8._4_60_ = extraout_var_00;
+      vminss_avx(auVar8._0_16_,auVar15._0_16_);
       Com_sprintf(local_2d8,0x200,"COC DIAMETER (CLIP) = %.3f px (%.3f px)");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      fVar12 = fVar14 - 90.0;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar7,fVar12 + fVar6,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,fVar12,GVar3);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      fVar11 = fVar13 - 90.0;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar6,fVar11 + fVar5,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,fVar11,color);
       RB_DOF_GetCircleOfConfusionLinear();
-      auVar10._0_4_ = RB_DOF_GetCircleOfConfusionLinear();
-      auVar10._4_60_ = extraout_var_01;
-      vminss_avx(auVar10._0_16_,auVar16._0_16_);
+      auVar9._0_4_ = RB_DOF_GetCircleOfConfusionLinear();
+      auVar9._4_60_ = extraout_var_01;
+      vminss_avx(auVar9._0_16_,auVar15._0_16_);
       Com_sprintf(local_2d8,0x200,"COC DIAMETER (LINEAR) = %.3f px (%.3f px)");
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      fVar14 = fVar14 - 80.0;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar7,fVar14 + fVar6,(GfxColor)0xff000000);
-      local_2f8.source = param_1->source;
-      local_2f8.state = param_1->state;
-      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar15,fVar14,GVar3);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      fVar13 = fVar13 - 80.0;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar6,fVar13 + fVar5,(GfxColor)0xff000000);
+      local_2f8.source = gfxContext->source;
+      local_2f8.state = gfxContext->state;
+      RB_DrawText(&local_2f8,local_2d8,backEnd.debugFont,fVar14,fVar13,color);
     }
-    local_2f8.source = param_1->source;
-    local_2f8.state = param_1->state;
+    local_2f8.source = gfxContext->source;
+    local_2f8.state = gfxContext->state;
     RB_EndSurfaceIfNeeded(&local_2f8);
   }
   return;
@@ -1450,13 +1452,13 @@ RB_DrawDepthOfFieldDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxView
 
 _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> __cdecl
 std::_Pass_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>,0>
-          (<lambda_b2c6cc94deacc1af8931569b96b09bbe> *param_1)
+          (<lambda_b2c6cc94deacc1af8931569b96b09bbe> *_Val)
 
 {
   GfxCmdBufSourceState *in_RDX;
   
-  (param_1->gfxContext).source = in_RDX;
-  return (_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>)param_1;
+  (_Val->gfxContext).source = in_RDX;
+  return (_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>)_Val;
 }
 
 
@@ -1541,7 +1543,8 @@ bool __cdecl RB_NeedDrawDebug(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RB_DrawDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxViewInfo *param_3)
+void __cdecl
+RB_DrawDebug(GfxCmdBufContext *gfxContext,GfxViewParms *viewParms,GfxViewInfo *viewInfo)
 
 {
   int iVar1;
@@ -1553,77 +1556,77 @@ void __cdecl RB_DrawDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxVie
   undefined1 auVar7 [8];
   GfxCmdBufContext GVar8;
   int iVar9;
-  char *pcVar10;
-  longlong lVar11;
-  int iVar12;
-  GfxBackEndData *pGVar13;
-  GfxDebugPlume *pGVar14;
+  char *string;
+  longlong lVar10;
+  int iVar11;
+  GfxBackEndData *pGVar12;
+  GfxDebugPlume *pGVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
+  undefined1 auVar20 [64];
   undefined1 auStackY_f8 [32];
   undefined1 local_b8 [8];
   GfxCmdBufState *pGStack_b0;
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 != (GfxViewParms *)0x0) {
-    _local_b8 = *param_1;
+  if (viewParms != (GfxViewParms *)0x0) {
+    _local_b8 = *gfxContext;
     RB_SetUIColorimetryParams((GfxCmdBufContext *)local_b8);
-    iVar12 = 0;
-    _local_b8 = *param_1;
-    pGVar13 = backEndData;
+    iVar11 = 0;
+    _local_b8 = *gfxContext;
+    pGVar12 = backEndData;
     if (0 < (backEndData->debugGlobals).plumeCount) {
       auVar7 = local_b8;
-      lVar11 = 0;
-      fVar17 = 2.0;
-      fVar18 = 0.012566371;
-      fVar19 = 4.0;
-      fVar20 = 0.064;
-      auVar21 = ZEXT464(0x41000000);
+      lVar10 = 0;
+      fVar16 = 2.0;
+      fVar17 = 0.012566371;
+      fVar18 = 4.0;
+      fVar19 = 0.064;
+      auVar20 = ZEXT464(0x41000000);
       do {
-        pGVar14 = (pGVar13->debugGlobals).plumes;
+        pGVar13 = (pGVar12->debugGlobals).plumes;
         iVar9 = ((GfxSceneDef *)((longlong)auVar7 + 0x2ce4))->time -
-                *(int *)((longlong)&pGVar14->startTime + lVar11);
-        if ((-1 < iVar9) && (iVar9 <= *(int *)((longlong)&pGVar14->duration + lVar11))) {
-          *(undefined4 *)((longlong)&pGVar14->color + lVar11 + 0xc) = 0x3f800000;
-          pGVar14 = (pGVar13->debugGlobals).plumes;
-          fVar16 = (float)iVar9;
-          iVar1 = *(int *)((longlong)&pGVar14->duration + lVar11);
+                *(int *)((longlong)&pGVar13->startTime + lVar10);
+        if ((-1 < iVar9) && (iVar9 <= *(int *)((longlong)&pGVar13->duration + lVar10))) {
+          *(undefined4 *)((longlong)&pGVar13->color + lVar10 + 0xc) = 0x3f800000;
+          pGVar13 = (pGVar12->debugGlobals).plumes;
+          fVar15 = (float)iVar9;
+          iVar1 = *(int *)((longlong)&pGVar13->duration + lVar10);
           if (iVar1 < iVar9 * 2) {
-            *(float *)((longlong)&pGVar14->color + lVar11 + 0xc) =
-                 fVar17 - (fVar16 * fVar17) / (float)iVar1;
-            pGVar14 = (pGVar13->debugGlobals).plumes;
+            *(float *)((longlong)&pGVar13->color + lVar10 + 0xc) =
+                 fVar16 - (fVar15 * fVar16) / (float)iVar1;
+            pGVar13 = (pGVar12->debugGlobals).plumes;
           }
-          fVar15 = sinf(fVar16 * fVar18 + (float)iVar12);
+          fVar14 = sinf(fVar15 * fVar17 + (float)iVar11);
           GVar8 = _local_b8;
-          fVar15 = fVar15 * fVar19;
+          fVar14 = fVar14 * fVar18;
           local_b8._4_4_ =
-               fVar15 * *(float *)((longlong)&(param_2->camera).axis + 0x10) +
-               *(float *)((longlong)&pGVar14->origin + lVar11 + 4);
+               fVar14 * *(float *)((longlong)&(viewParms->camera).axis + 0x10) +
+               *(float *)((longlong)&pGVar13->origin + lVar10 + 4);
           local_b8._0_4_ =
-               fVar15 * *(float *)((longlong)&(param_2->camera).axis + 0xc) +
-               *(float *)((longlong)&pGVar14->origin + lVar11);
+               fVar14 * *(float *)((longlong)&(viewParms->camera).axis + 0xc) +
+               *(float *)((longlong)&pGVar13->origin + lVar10);
           pGStack_b0._4_4_ = GVar8.state._4_4_;
           pGStack_b0._0_4_ =
-               fVar15 * *(float *)((longlong)&(param_2->camera).axis + 0x14) +
-               *(float *)((longlong)&pGVar14->origin + lVar11 + 8) + fVar16 * fVar20;
-          pcVar10 = va("%i");
+               fVar14 * *(float *)((longlong)&(viewParms->camera).axis + 0x14) +
+               *(float *)((longlong)&pGVar13->origin + lVar10 + 8) + fVar15 * fVar19;
+          string = va("%i");
           R_AddDebugString(&backEndData->debugGlobals,(vec3_t *)local_b8,
-                           &(backEndData->debugGlobals).plumes[iVar12].color,auVar21._0_4_,pcVar10);
-          pGVar13 = backEndData;
+                           &(backEndData->debugGlobals).plumes[iVar11].color,auVar20._0_4_,string);
+          pGVar12 = backEndData;
         }
-        iVar12 = iVar12 + 1;
-        lVar11 = lVar11 + 0x28;
-      } while (iVar12 < (pGVar13->debugGlobals).plumeCount);
+        iVar11 = iVar11 + 1;
+        lVar10 = lVar10 + 0x28;
+      } while (iVar11 < (pGVar12->debugGlobals).plumeCount);
     }
-    CG_Edge_FlushDebugPolys(&pGVar13->debugGlobals);
-    pGVar6 = param_1->source;
-    pGStack_b0 = param_1->state;
+    CG_Edge_FlushDebugPolys(&pGVar12->debugGlobals);
+    pGVar6 = gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     uVar2 = (backEndData->debugGlobals).polyCount;
     ptVar4 = (backEndData->debugGlobals).polys;
     uVar3 = (backEndData->debugGlobals).vertCount;
@@ -1632,14 +1635,14 @@ void __cdecl RB_DrawDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxVie
       local_b8 = (undefined1  [8])pGVar6;
       RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_b8);
       R_Set3D(pGVar6);
-      local_b8 = (undefined1  [8])param_1->source;
-      pGStack_b0 = param_1->state;
+      local_b8 = (undefined1  [8])gfxContext->source;
+      pGStack_b0 = gfxContext->state;
       RB_DrawPolyInteriors((GfxCmdBufContext *)local_b8,pvVar5,uVar3,ptVar4,uVar2);
-      _local_b8 = *param_1;
+      _local_b8 = *gfxContext;
       RB_DrawPolyOutlines((GfxCmdBufContext *)local_b8,pvVar5,uVar3,ptVar4,uVar2,g_debugPolyVerts);
     }
-    pGVar6 = param_1->source;
-    pGStack_b0 = param_1->state;
+    pGVar6 = gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     uVar2 = (backEndData->debugGlobals).externPolyCount;
     ptVar4 = (backEndData->debugGlobals).externPolys;
     uVar3 = (backEndData->debugGlobals).externVertCount;
@@ -1648,43 +1651,43 @@ void __cdecl RB_DrawDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxVie
       local_b8 = (undefined1  [8])pGVar6;
       RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_b8);
       R_Set3D(pGVar6);
-      local_b8 = (undefined1  [8])param_1->source;
-      pGStack_b0 = param_1->state;
+      local_b8 = (undefined1  [8])gfxContext->source;
+      pGStack_b0 = gfxContext->state;
       RB_DrawPolyInteriors((GfxCmdBufContext *)local_b8,pvVar5,uVar3,ptVar4,uVar2);
-      _local_b8 = *param_1;
+      _local_b8 = *gfxContext;
       RB_DrawPolyOutlines((GfxCmdBufContext *)local_b8,pvVar5,uVar3,ptVar4,uVar2,
                           g_debugExternPolyVerts);
     }
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     Physics_RenderDebug((GfxCmdBufContext *)local_b8);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     RB_DrawDebugLines((GfxCmdBufContext *)local_b8,(backEndData->debugGlobals).lines,
                       (backEndData->debugGlobals).lineCount,g_debugLineVerts);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     RB_DrawDebugLines((GfxCmdBufContext *)local_b8,(backEndData->debugGlobals).externLines,
                       (backEndData->debugGlobals).externLineCount,g_debugExternLineVerts);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     RB_DrawDebugStrings((GfxCmdBufContext *)local_b8,(backEndData->debugGlobals).strings,
                         (backEndData->debugGlobals).stringCount);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     RB_DrawDebugStrings((GfxCmdBufContext *)local_b8,(backEndData->debugGlobals).externStrings,
                         (backEndData->debugGlobals).externStringCount);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
     RB_EndSurfaceIfNeeded((GfxCmdBufContext *)local_b8);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
-    RB_DrawDepthOfFieldDebug((GfxCmdBufContext *)local_b8,param_2,param_3);
-    local_b8 = (undefined1  [8])param_1->source;
-    pGStack_b0 = param_1->state;
-    RB_Stream_TreeDebugDraw((GfxCmdBufContext *)local_b8,param_3);
-    _local_b8 = *param_1;
-    RB_Stream_XModelTreeDebugDraw((GfxCmdBufContext *)local_b8,param_3);
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
+    RB_DrawDepthOfFieldDebug((GfxCmdBufContext *)local_b8,viewParms,viewInfo);
+    local_b8 = (undefined1  [8])gfxContext->source;
+    pGStack_b0 = gfxContext->state;
+    RB_Stream_TreeDebugDraw((GfxCmdBufContext *)local_b8,viewInfo);
+    _local_b8 = *gfxContext;
+    RB_Stream_XModelTreeDebugDraw((GfxCmdBufContext *)local_b8,viewInfo);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1713,8 +1716,8 @@ void __cdecl RB_DrawDebug(GfxCmdBufContext *param_1,GfxViewParms *param_2,GfxVie
 void __cdecl
 std::
 _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-          (trDebugString_t *param_1,long64 param_2,long64 param_3,trDebugString_t *param_4,
-          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> param_5)
+          (trDebugString_t *_First,long64 _Hole,long64 _Bottom,trDebugString_t *_Val,
+          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> _Pred)
 
 {
   trDebugString_t *ptVar1;
@@ -1743,13 +1746,13 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
   longlong lVar24;
   undefined1 auVar25 [16];
   
-  lVar23 = param_3 + -1 >> 1;
-  lVar22 = param_2;
+  lVar23 = _Bottom + -1 >> 1;
+  lVar22 = _Hole;
   while (lVar22 < lVar23) {
-    pGVar5 = ((param_5._Fn)->gfxContext).source;
-    fVar7 = param_1[lVar22 * 2 + 2].xyz.v[0] - (pGVar5->viewParms).camera.origin.v[0];
-    fVar8 = param_1[lVar22 * 2 + 2].xyz.v[2] - (pGVar5->viewParms).camera.origin.v[2];
-    ptVar2 = param_1 + lVar22 * 2 + 1;
+    pGVar5 = ((_Pred._Fn)->gfxContext).source;
+    fVar7 = _First[lVar22 * 2 + 2].xyz.v[0] - (pGVar5->viewParms).camera.origin.v[0];
+    fVar8 = _First[lVar22 * 2 + 2].xyz.v[2] - (pGVar5->viewParms).camera.origin.v[2];
+    ptVar2 = _First + lVar22 * 2 + 1;
     auVar3._0_8_ = ptVar2->font;
     auVar3._8_12_ = *(undefined1 (*) [12])&ptVar2->xyz;
     auVar3._20_4_ = ptVar2->color;
@@ -1758,7 +1761,7 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     auVar3[0x1d] = ptVar2->text[1];
     auVar3[0x1e] = ptVar2->text[2];
     auVar3[0x1f] = ptVar2->text[3];
-    fVar9 = param_1[lVar22 * 2 + 2].xyz.v[1] - (pGVar5->viewParms).camera.origin.v[1];
+    fVar9 = _First[lVar22 * 2 + 2].xyz.v[1] - (pGVar5->viewParms).camera.origin.v[1];
     auVar25 = auVar3._0_16_;
     auVar6 = vshufps_avx(auVar25,auVar25,0xff);
     fVar10 = auVar6._0_4_ - (pGVar5->viewParms).camera.origin.v[1];
@@ -1770,7 +1773,7 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
         fVar9 * fVar9 + fVar7 * fVar7 + fVar8 * fVar8) {
       lVar24 = lVar22 * 2 + 2;
     }
-    ptVar2 = param_1 + lVar24;
+    ptVar2 = _First + lVar24;
     uVar13 = *(undefined8 *)&ptVar2->xyz;
     uVar14 = *(undefined8 *)((longlong)&ptVar2->xyz + 8);
     fVar7 = ptVar2->size;
@@ -1778,7 +1781,7 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     cVar19 = ptVar2->text[1];
     cVar20 = ptVar2->text[2];
     cVar21 = ptVar2->text[3];
-    ptVar1 = param_1 + lVar22;
+    ptVar1 = _First + lVar22;
     ptVar1->font = ptVar2->font;
     *(undefined8 *)&ptVar1->xyz = uVar13;
     *(undefined8 *)((longlong)&ptVar1->xyz + 8) = uVar14;
@@ -1787,32 +1790,32 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     ptVar1->text[1] = cVar19;
     ptVar1->text[2] = cVar20;
     ptVar1->text[3] = cVar21;
-    pcVar16 = param_1[lVar24].text;
+    pcVar16 = _First[lVar24].text;
     uVar13 = *(undefined8 *)(pcVar16 + 0xc);
     uVar14 = *(undefined8 *)(pcVar16 + 0x14);
     uVar15 = *(undefined8 *)(pcVar16 + 0x1c);
-    pcVar17 = param_1[lVar22].text;
+    pcVar17 = _First[lVar22].text;
     *(undefined8 *)(pcVar17 + 4) = *(undefined8 *)(pcVar16 + 4);
     *(undefined8 *)(pcVar17 + 0xc) = uVar13;
     *(undefined8 *)(pcVar17 + 0x14) = uVar14;
     *(undefined8 *)(pcVar17 + 0x1c) = uVar15;
-    pcVar16 = param_1[lVar24].text;
+    pcVar16 = _First[lVar24].text;
     uVar13 = *(undefined8 *)(pcVar16 + 0x2c);
     uVar14 = *(undefined8 *)(pcVar16 + 0x34);
     uVar15 = *(undefined8 *)(pcVar16 + 0x3c);
-    pcVar17 = param_1[lVar22].text;
+    pcVar17 = _First[lVar22].text;
     *(undefined8 *)(pcVar17 + 0x24) = *(undefined8 *)(pcVar16 + 0x24);
     *(undefined8 *)(pcVar17 + 0x2c) = uVar13;
     *(undefined8 *)(pcVar17 + 0x34) = uVar14;
     *(undefined8 *)(pcVar17 + 0x3c) = uVar15;
-    uVar13 = *(undefined8 *)(param_1[lVar24].text + 0x4c);
-    *(undefined8 *)(param_1[lVar22].text + 0x44) = *(undefined8 *)(param_1[lVar24].text + 0x44);
-    *(undefined8 *)(param_1[lVar22].text + 0x4c) = uVar13;
+    uVar13 = *(undefined8 *)(_First[lVar24].text + 0x4c);
+    *(undefined8 *)(_First[lVar22].text + 0x44) = *(undefined8 *)(_First[lVar24].text + 0x44);
+    *(undefined8 *)(_First[lVar22].text + 0x4c) = uVar13;
     lVar22 = lVar24;
   }
   lVar24 = lVar22;
-  if ((lVar22 == lVar23) && ((param_3 & 1U) == 0)) {
-    ptVar1 = param_1 + param_3 + -1;
+  if ((lVar22 == lVar23) && ((_Bottom & 1U) == 0)) {
+    ptVar1 = _First + _Bottom + -1;
     uVar13 = *(undefined8 *)&ptVar1->xyz;
     uVar14 = *(undefined8 *)((longlong)&ptVar1->xyz + 8);
     fVar7 = ptVar1->size;
@@ -1820,8 +1823,8 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     cVar19 = ptVar1->text[1];
     cVar20 = ptVar1->text[2];
     cVar21 = ptVar1->text[3];
-    lVar24 = param_3 + -1;
-    ptVar2 = param_1 + lVar22;
+    lVar24 = _Bottom + -1;
+    ptVar2 = _First + lVar22;
     ptVar2->font = ptVar1->font;
     *(undefined8 *)&ptVar2->xyz = uVar13;
     *(undefined8 *)((longlong)&ptVar2->xyz + 8) = uVar14;
@@ -1830,43 +1833,42 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     ptVar2->text[1] = cVar19;
     ptVar2->text[2] = cVar20;
     ptVar2->text[3] = cVar21;
-    pcVar16 = param_1[param_3 + -1].text;
+    pcVar16 = _First[_Bottom + -1].text;
     uVar13 = *(undefined8 *)(pcVar16 + 0xc);
     uVar14 = *(undefined8 *)(pcVar16 + 0x14);
     uVar15 = *(undefined8 *)(pcVar16 + 0x1c);
-    pcVar17 = param_1[lVar22].text;
+    pcVar17 = _First[lVar22].text;
     *(undefined8 *)(pcVar17 + 4) = *(undefined8 *)(pcVar16 + 4);
     *(undefined8 *)(pcVar17 + 0xc) = uVar13;
     *(undefined8 *)(pcVar17 + 0x14) = uVar14;
     *(undefined8 *)(pcVar17 + 0x1c) = uVar15;
-    pcVar16 = param_1[param_3 + -1].text;
+    pcVar16 = _First[_Bottom + -1].text;
     uVar13 = *(undefined8 *)(pcVar16 + 0x2c);
     uVar14 = *(undefined8 *)(pcVar16 + 0x34);
     uVar15 = *(undefined8 *)(pcVar16 + 0x3c);
-    pcVar17 = param_1[lVar22].text;
+    pcVar17 = _First[lVar22].text;
     *(undefined8 *)(pcVar17 + 0x24) = *(undefined8 *)(pcVar16 + 0x24);
     *(undefined8 *)(pcVar17 + 0x2c) = uVar13;
     *(undefined8 *)(pcVar17 + 0x34) = uVar14;
     *(undefined8 *)(pcVar17 + 0x3c) = uVar15;
-    uVar13 = *(undefined8 *)(param_1[param_3 + -1].text + 0x4c);
-    *(undefined8 *)(param_1[lVar22].text + 0x44) =
-         *(undefined8 *)(param_1[param_3 + -1].text + 0x44);
-    *(undefined8 *)(param_1[lVar22].text + 0x4c) = uVar13;
+    uVar13 = *(undefined8 *)(_First[_Bottom + -1].text + 0x4c);
+    *(undefined8 *)(_First[lVar22].text + 0x44) = *(undefined8 *)(_First[_Bottom + -1].text + 0x44);
+    *(undefined8 *)(_First[lVar22].text + 0x4c) = uVar13;
   }
-  while (param_2 < lVar24) {
+  while (_Hole < lVar24) {
     lVar22 = lVar24 + -1 >> 1;
-    pGVar5 = ((param_5._Fn)->gfxContext).source;
-    auVar4._0_8_ = param_4->font;
-    auVar4._8_12_ = *(undefined1 (*) [12])&param_4->xyz;
-    auVar4._20_4_ = param_4->color;
-    auVar4._24_4_ = param_4->size;
-    auVar4[0x1c] = param_4->text[0];
-    auVar4[0x1d] = param_4->text[1];
-    auVar4[0x1e] = param_4->text[2];
-    auVar4[0x1f] = param_4->text[3];
-    fVar7 = param_1[lVar22].xyz.v[0] - (pGVar5->viewParms).camera.origin.v[0];
-    fVar8 = param_1[lVar22].xyz.v[2] - (pGVar5->viewParms).camera.origin.v[2];
-    fVar9 = param_1[lVar22].xyz.v[1] - (pGVar5->viewParms).camera.origin.v[1];
+    pGVar5 = ((_Pred._Fn)->gfxContext).source;
+    auVar4._0_8_ = _Val->font;
+    auVar4._8_12_ = *(undefined1 (*) [12])&_Val->xyz;
+    auVar4._20_4_ = _Val->color;
+    auVar4._24_4_ = _Val->size;
+    auVar4[0x1c] = _Val->text[0];
+    auVar4[0x1d] = _Val->text[1];
+    auVar4[0x1e] = _Val->text[2];
+    auVar4[0x1f] = _Val->text[3];
+    fVar7 = _First[lVar22].xyz.v[0] - (pGVar5->viewParms).camera.origin.v[0];
+    fVar8 = _First[lVar22].xyz.v[2] - (pGVar5->viewParms).camera.origin.v[2];
+    fVar9 = _First[lVar22].xyz.v[1] - (pGVar5->viewParms).camera.origin.v[1];
     auVar25 = auVar4._0_16_;
     auVar6 = vshufps_avx(auVar25,auVar25,0xff);
     fVar10 = auVar6._0_4_ - (pGVar5->viewParms).camera.origin.v[1];
@@ -1875,7 +1877,7 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     fVar12 = auVar4._16_4_ - (pGVar5->viewParms).camera.origin.v[2];
     if (fVar10 * fVar10 + fVar11 * fVar11 + fVar12 * fVar12 <=
         fVar9 * fVar9 + fVar7 * fVar7 + fVar8 * fVar8) break;
-    ptVar2 = param_1 + lVar22;
+    ptVar2 = _First + lVar22;
     uVar13 = *(undefined8 *)&ptVar2->xyz;
     uVar14 = *(undefined8 *)((longlong)&ptVar2->xyz + 8);
     fVar7 = ptVar2->size;
@@ -1883,7 +1885,7 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     cVar19 = ptVar2->text[1];
     cVar20 = ptVar2->text[2];
     cVar21 = ptVar2->text[3];
-    ptVar1 = param_1 + lVar24;
+    ptVar1 = _First + lVar24;
     ptVar1->font = ptVar2->font;
     *(undefined8 *)&ptVar1->xyz = uVar13;
     *(undefined8 *)((longlong)&ptVar1->xyz + 8) = uVar14;
@@ -1892,38 +1894,38 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
     ptVar1->text[1] = cVar19;
     ptVar1->text[2] = cVar20;
     ptVar1->text[3] = cVar21;
-    pcVar16 = param_1[lVar22].text;
+    pcVar16 = _First[lVar22].text;
     uVar13 = *(undefined8 *)(pcVar16 + 0xc);
     uVar14 = *(undefined8 *)(pcVar16 + 0x14);
     uVar15 = *(undefined8 *)(pcVar16 + 0x1c);
-    pcVar17 = param_1[lVar24].text;
+    pcVar17 = _First[lVar24].text;
     *(undefined8 *)(pcVar17 + 4) = *(undefined8 *)(pcVar16 + 4);
     *(undefined8 *)(pcVar17 + 0xc) = uVar13;
     *(undefined8 *)(pcVar17 + 0x14) = uVar14;
     *(undefined8 *)(pcVar17 + 0x1c) = uVar15;
-    pcVar16 = param_1[lVar22].text;
+    pcVar16 = _First[lVar22].text;
     uVar13 = *(undefined8 *)(pcVar16 + 0x2c);
     uVar14 = *(undefined8 *)(pcVar16 + 0x34);
     uVar15 = *(undefined8 *)(pcVar16 + 0x3c);
-    pcVar17 = param_1[lVar24].text;
+    pcVar17 = _First[lVar24].text;
     *(undefined8 *)(pcVar17 + 0x24) = *(undefined8 *)(pcVar16 + 0x24);
     *(undefined8 *)(pcVar17 + 0x2c) = uVar13;
     *(undefined8 *)(pcVar17 + 0x34) = uVar14;
     *(undefined8 *)(pcVar17 + 0x3c) = uVar15;
-    uVar13 = *(undefined8 *)(param_1[lVar22].text + 0x4c);
-    *(undefined8 *)(param_1[lVar24].text + 0x44) = *(undefined8 *)(param_1[lVar22].text + 0x44);
-    *(undefined8 *)(param_1[lVar24].text + 0x4c) = uVar13;
+    uVar13 = *(undefined8 *)(_First[lVar22].text + 0x4c);
+    *(undefined8 *)(_First[lVar24].text + 0x44) = *(undefined8 *)(_First[lVar22].text + 0x44);
+    *(undefined8 *)(_First[lVar24].text + 0x4c) = uVar13;
     lVar24 = lVar22;
   }
-  uVar13 = *(undefined8 *)&param_4->xyz;
-  uVar14 = *(undefined8 *)((longlong)&param_4->xyz + 8);
-  fVar7 = param_4->size;
-  cVar18 = param_4->text[0];
-  cVar19 = param_4->text[1];
-  cVar20 = param_4->text[2];
-  cVar21 = param_4->text[3];
-  ptVar2 = param_1 + lVar24;
-  ptVar2->font = param_4->font;
+  uVar13 = *(undefined8 *)&_Val->xyz;
+  uVar14 = *(undefined8 *)((longlong)&_Val->xyz + 8);
+  fVar7 = _Val->size;
+  cVar18 = _Val->text[0];
+  cVar19 = _Val->text[1];
+  cVar20 = _Val->text[2];
+  cVar21 = _Val->text[3];
+  ptVar2 = _First + lVar24;
+  ptVar2->font = _Val->font;
   *(undefined8 *)&ptVar2->xyz = uVar13;
   *(undefined8 *)((longlong)&ptVar2->xyz + 8) = uVar14;
   ptVar2->size = fVar7;
@@ -1931,25 +1933,25 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
   ptVar2->text[1] = cVar19;
   ptVar2->text[2] = cVar20;
   ptVar2->text[3] = cVar21;
-  uVar13 = *(undefined8 *)(param_4->text + 0xc);
-  uVar14 = *(undefined8 *)(param_4->text + 0x14);
-  uVar15 = *(undefined8 *)(param_4->text + 0x1c);
-  pcVar16 = param_1[lVar24].text;
-  *(undefined8 *)(pcVar16 + 4) = *(undefined8 *)(param_4->text + 4);
+  uVar13 = *(undefined8 *)(_Val->text + 0xc);
+  uVar14 = *(undefined8 *)(_Val->text + 0x14);
+  uVar15 = *(undefined8 *)(_Val->text + 0x1c);
+  pcVar16 = _First[lVar24].text;
+  *(undefined8 *)(pcVar16 + 4) = *(undefined8 *)(_Val->text + 4);
   *(undefined8 *)(pcVar16 + 0xc) = uVar13;
   *(undefined8 *)(pcVar16 + 0x14) = uVar14;
   *(undefined8 *)(pcVar16 + 0x1c) = uVar15;
-  uVar13 = *(undefined8 *)(param_4->text + 0x2c);
-  uVar14 = *(undefined8 *)(param_4->text + 0x34);
-  uVar15 = *(undefined8 *)(param_4->text + 0x3c);
-  pcVar16 = param_1[lVar24].text;
-  *(undefined8 *)(pcVar16 + 0x24) = *(undefined8 *)(param_4->text + 0x24);
+  uVar13 = *(undefined8 *)(_Val->text + 0x2c);
+  uVar14 = *(undefined8 *)(_Val->text + 0x34);
+  uVar15 = *(undefined8 *)(_Val->text + 0x3c);
+  pcVar16 = _First[lVar24].text;
+  *(undefined8 *)(pcVar16 + 0x24) = *(undefined8 *)(_Val->text + 0x24);
   *(undefined8 *)(pcVar16 + 0x2c) = uVar13;
   *(undefined8 *)(pcVar16 + 0x34) = uVar14;
   *(undefined8 *)(pcVar16 + 0x3c) = uVar15;
-  uVar13 = *(undefined8 *)&param_4->is2D;
-  *(undefined8 *)(param_1[lVar24].text + 0x44) = *(undefined8 *)(param_4->text + 0x44);
-  *(undefined8 *)(param_1[lVar24].text + 0x4c) = uVar13;
+  uVar13 = *(undefined8 *)&_Val->is2D;
+  *(undefined8 *)(_First[lVar24].text + 0x44) = *(undefined8 *)(_Val->text + 0x44);
+  *(undefined8 *)(_First[lVar24].text + 0x4c) = uVar13;
   return;
 }
 
@@ -1975,8 +1977,8 @@ _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b
 void __cdecl
 std::
 _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-          (trDebugString_t *param_1,trDebugString_t *param_2,
-          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> param_3)
+          (trDebugString_t *_First,trDebugString_t *_Last,
+          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> _Pred)
 
 {
   trDebugString_t *ptVar1;
@@ -2028,11 +2030,11 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
   float fStack_12c;
   float fStack_128;
   
-  uVar12 = ((longlong)param_2 - (longlong)param_1) / 0x70;
+  uVar12 = ((longlong)_Last - (longlong)_First) / 0x70;
   lVar44 = (longlong)uVar12 >> 1;
   if (0 < lVar44) {
     lVar43 = (longlong)(uVar12 - 1) >> 1;
-    ptVar42 = param_1 + lVar44;
+    ptVar42 = _First + lVar44;
     do {
       lVar44 = lVar44 + -1;
       pGVar15 = ptVar42[-1].font;
@@ -2055,10 +2057,10 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
       uVar14 = *(undefined8 *)&ptVar42[-1].is2D;
       lVar41 = lVar44;
       while (lVar41 < lVar43) {
-        pGVar4 = ((param_3._Fn)->gfxContext).source;
-        fVar6 = param_1[lVar41 * 2 + 2].xyz.v[0] - (pGVar4->viewParms).camera.origin.v[0];
-        fVar7 = param_1[lVar41 * 2 + 2].xyz.v[2] - (pGVar4->viewParms).camera.origin.v[2];
-        ptVar2 = param_1 + lVar41 * 2 + 1;
+        pGVar4 = ((_Pred._Fn)->gfxContext).source;
+        fVar6 = _First[lVar41 * 2 + 2].xyz.v[0] - (pGVar4->viewParms).camera.origin.v[0];
+        fVar7 = _First[lVar41 * 2 + 2].xyz.v[2] - (pGVar4->viewParms).camera.origin.v[2];
+        ptVar2 = _First + lVar41 * 2 + 1;
         auVar3._0_8_ = ptVar2->font;
         auVar3._8_12_ = *(undefined1 (*) [12])&ptVar2->xyz;
         auVar3._20_4_ = ptVar2->color;
@@ -2067,7 +2069,7 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
         auVar3[0x1d] = ptVar2->text[1];
         auVar3[0x1e] = ptVar2->text[2];
         auVar3[0x1f] = ptVar2->text[3];
-        fVar8 = param_1[lVar41 * 2 + 2].xyz.v[1] - (pGVar4->viewParms).camera.origin.v[1];
+        fVar8 = _First[lVar41 * 2 + 2].xyz.v[1] - (pGVar4->viewParms).camera.origin.v[1];
         auVar45 = auVar3._0_16_;
         auVar5 = vshufps_avx(auVar45,auVar45,0xff);
         fVar9 = auVar5._0_4_ - (pGVar4->viewParms).camera.origin.v[1];
@@ -2079,7 +2081,7 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
             fVar8 * fVar8 + fVar6 * fVar6 + fVar7 * fVar7) {
           lVar40 = lVar41 * 2 + 2;
         }
-        ptVar2 = param_1 + lVar40;
+        ptVar2 = _First + lVar40;
         uVar26 = *(undefined8 *)&ptVar2->xyz;
         uVar27 = *(undefined8 *)((longlong)&ptVar2->xyz + 8);
         fVar6 = ptVar2->size;
@@ -2087,7 +2089,7 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
         cVar32 = ptVar2->text[1];
         cVar33 = ptVar2->text[2];
         cVar34 = ptVar2->text[3];
-        ptVar1 = param_1 + lVar41;
+        ptVar1 = _First + lVar41;
         ptVar1->font = ptVar2->font;
         *(undefined8 *)&ptVar1->xyz = uVar26;
         *(undefined8 *)((longlong)&ptVar1->xyz + 8) = uVar27;
@@ -2096,24 +2098,24 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
         ptVar1->text[1] = cVar32;
         ptVar1->text[2] = cVar33;
         ptVar1->text[3] = cVar34;
-        pcVar29 = param_1[lVar40].text;
+        pcVar29 = _First[lVar40].text;
         uVar26 = *(undefined8 *)(pcVar29 + 0xc);
         uVar27 = *(undefined8 *)(pcVar29 + 0x14);
         uVar28 = *(undefined8 *)(pcVar29 + 0x1c);
-        pcVar30 = param_1[lVar41].text;
+        pcVar30 = _First[lVar41].text;
         *(undefined8 *)(pcVar30 + 4) = *(undefined8 *)(pcVar29 + 4);
         *(undefined8 *)(pcVar30 + 0xc) = uVar26;
         *(undefined8 *)(pcVar30 + 0x14) = uVar27;
         *(undefined8 *)(pcVar30 + 0x1c) = uVar28;
-        *(undefined1 (*) [32])(param_1[lVar41].text + 0x24) =
-             *(undefined1 (*) [32])(param_1[lVar40].text + 0x24);
-        *(undefined1 (*) [16])(param_1[lVar41].text + 0x44) =
-             *(undefined1 (*) [16])(param_1[lVar40].text + 0x44);
+        *(undefined1 (*) [32])(_First[lVar41].text + 0x24) =
+             *(undefined1 (*) [32])(_First[lVar40].text + 0x24);
+        *(undefined1 (*) [16])(_First[lVar41].text + 0x44) =
+             *(undefined1 (*) [16])(_First[lVar40].text + 0x44);
         lVar41 = lVar40;
       }
       lVar40 = lVar41;
       if ((lVar41 == lVar43) && ((uVar12 & 1) == 0)) {
-        ptVar1 = param_1 + (uVar12 - 1);
+        ptVar1 = _First + (uVar12 - 1);
         uVar26 = *(undefined8 *)&ptVar1->xyz;
         uVar27 = *(undefined8 *)((longlong)&ptVar1->xyz + 8);
         fVar6 = ptVar1->size;
@@ -2122,7 +2124,7 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
         cVar33 = ptVar1->text[2];
         cVar34 = ptVar1->text[3];
         lVar40 = uVar12 - 1;
-        ptVar2 = param_1 + lVar41;
+        ptVar2 = _First + lVar41;
         ptVar2->font = ptVar1->font;
         *(undefined8 *)&ptVar2->xyz = uVar26;
         *(undefined8 *)((longlong)&ptVar2->xyz + 8) = uVar27;
@@ -2131,19 +2133,19 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
         ptVar2->text[1] = cVar32;
         ptVar2->text[2] = cVar33;
         ptVar2->text[3] = cVar34;
-        pcVar29 = param_1[uVar12 - 1].text;
+        pcVar29 = _First[uVar12 - 1].text;
         uVar26 = *(undefined8 *)(pcVar29 + 0xc);
         uVar27 = *(undefined8 *)(pcVar29 + 0x14);
         uVar28 = *(undefined8 *)(pcVar29 + 0x1c);
-        pcVar30 = param_1[lVar41].text;
+        pcVar30 = _First[lVar41].text;
         *(undefined8 *)(pcVar30 + 4) = *(undefined8 *)(pcVar29 + 4);
         *(undefined8 *)(pcVar30 + 0xc) = uVar26;
         *(undefined8 *)(pcVar30 + 0x14) = uVar27;
         *(undefined8 *)(pcVar30 + 0x1c) = uVar28;
-        *(undefined1 (*) [32])(param_1[lVar41].text + 0x24) =
-             *(undefined1 (*) [32])(param_1[uVar12 - 1].text + 0x24);
-        *(undefined1 (*) [16])(param_1[lVar41].text + 0x44) =
-             *(undefined1 (*) [16])(param_1[uVar12 - 1].text + 0x44);
+        *(undefined1 (*) [32])(_First[lVar41].text + 0x24) =
+             *(undefined1 (*) [32])(_First[uVar12 - 1].text + 0x24);
+        *(undefined1 (*) [16])(_First[lVar41].text + 0x44) =
+             *(undefined1 (*) [16])(_First[uVar12 - 1].text + 0x44);
       }
       if (lVar44 < lVar40) {
         fStack_128 = (float)uVar17;
@@ -2151,16 +2153,16 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
         fStack_130 = (float)uVar16;
         do {
           lVar41 = lVar40 + -1 >> 1;
-          pGVar4 = ((param_3._Fn)->gfxContext).source;
+          pGVar4 = ((_Pred._Fn)->gfxContext).source;
           fVar6 = fStack_130 - (pGVar4->viewParms).camera.origin.v[0];
           fVar7 = fStack_12c - (pGVar4->viewParms).camera.origin.v[1];
           fVar8 = fStack_128 - (pGVar4->viewParms).camera.origin.v[2];
-          fVar9 = param_1[lVar41].xyz.v[0] - (pGVar4->viewParms).camera.origin.v[0];
-          fVar10 = param_1[lVar41].xyz.v[1] - (pGVar4->viewParms).camera.origin.v[1];
-          fVar11 = param_1[lVar41].xyz.v[2] - (pGVar4->viewParms).camera.origin.v[2];
+          fVar9 = _First[lVar41].xyz.v[0] - (pGVar4->viewParms).camera.origin.v[0];
+          fVar10 = _First[lVar41].xyz.v[1] - (pGVar4->viewParms).camera.origin.v[1];
+          fVar11 = _First[lVar41].xyz.v[2] - (pGVar4->viewParms).camera.origin.v[2];
           if (fVar7 * fVar7 + fVar6 * fVar6 + fVar8 * fVar8 <=
               fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) break;
-          ptVar2 = param_1 + lVar41;
+          ptVar2 = _First + lVar41;
           uVar26 = *(undefined8 *)&ptVar2->xyz;
           uVar27 = *(undefined8 *)((longlong)&ptVar2->xyz + 8);
           fVar6 = ptVar2->size;
@@ -2168,7 +2170,7 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
           cVar32 = ptVar2->text[1];
           cVar33 = ptVar2->text[2];
           cVar34 = ptVar2->text[3];
-          ptVar1 = param_1 + lVar40;
+          ptVar1 = _First + lVar40;
           ptVar1->font = ptVar2->font;
           *(undefined8 *)&ptVar1->xyz = uVar26;
           *(undefined8 *)((longlong)&ptVar1->xyz + 8) = uVar27;
@@ -2177,23 +2179,23 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
           ptVar1->text[1] = cVar32;
           ptVar1->text[2] = cVar33;
           ptVar1->text[3] = cVar34;
-          pcVar29 = param_1[lVar41].text;
+          pcVar29 = _First[lVar41].text;
           uVar26 = *(undefined8 *)(pcVar29 + 0xc);
           uVar27 = *(undefined8 *)(pcVar29 + 0x14);
           uVar28 = *(undefined8 *)(pcVar29 + 0x1c);
-          pcVar30 = param_1[lVar40].text;
+          pcVar30 = _First[lVar40].text;
           *(undefined8 *)(pcVar30 + 4) = *(undefined8 *)(pcVar29 + 4);
           *(undefined8 *)(pcVar30 + 0xc) = uVar26;
           *(undefined8 *)(pcVar30 + 0x14) = uVar27;
           *(undefined8 *)(pcVar30 + 0x1c) = uVar28;
-          *(undefined1 (*) [32])(param_1[lVar40].text + 0x24) =
-               *(undefined1 (*) [32])(param_1[lVar41].text + 0x24);
-          *(undefined1 (*) [16])(param_1[lVar40].text + 0x44) =
-               *(undefined1 (*) [16])(param_1[lVar41].text + 0x44);
+          *(undefined1 (*) [32])(_First[lVar40].text + 0x24) =
+               *(undefined1 (*) [32])(_First[lVar41].text + 0x24);
+          *(undefined1 (*) [16])(_First[lVar40].text + 0x44) =
+               *(undefined1 (*) [16])(_First[lVar41].text + 0x44);
           lVar40 = lVar41;
         } while (lVar44 < lVar41);
       }
-      ptVar2 = param_1 + lVar40;
+      ptVar2 = _First + lVar40;
       ptVar2->font = pGVar15;
       *(undefined8 *)&ptVar2->xyz = uVar16;
       *(undefined8 *)((longlong)&ptVar2->xyz + 8) = uVar17;
@@ -2202,18 +2204,18 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
       ptVar2->text[1] = cVar37;
       ptVar2->text[2] = cVar38;
       ptVar2->text[3] = cVar39;
-      pcVar29 = param_1[lVar40].text;
+      pcVar29 = _First[lVar40].text;
       *(undefined8 *)(pcVar29 + 4) = uVar18;
       *(undefined8 *)(pcVar29 + 0xc) = uVar19;
       *(undefined8 *)(pcVar29 + 0x14) = uVar20;
       *(undefined8 *)(pcVar29 + 0x1c) = uVar21;
-      pcVar29 = param_1[lVar40].text;
+      pcVar29 = _First[lVar40].text;
       *(undefined8 *)(pcVar29 + 0x24) = uVar22;
       *(undefined8 *)(pcVar29 + 0x2c) = uVar23;
       *(undefined8 *)(pcVar29 + 0x34) = uVar24;
       *(undefined8 *)(pcVar29 + 0x3c) = uVar25;
-      *(undefined8 *)(param_1[lVar40].text + 0x44) = uVar13;
-      *(undefined8 *)(param_1[lVar40].text + 0x4c) = uVar14;
+      *(undefined8 *)(_First[lVar40].text + 0x44) = uVar13;
+      *(undefined8 *)(_First[lVar40].text + 0x4c) = uVar14;
       ptVar42 = ptVar42 + -1;
     } while (0 < lVar44);
   }
@@ -2239,8 +2241,8 @@ _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
 
 void __cdecl
 std::_Med3_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-          (trDebugString_t *param_1,trDebugString_t *param_2,trDebugString_t *param_3,
-          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> param_4)
+          (trDebugString_t *_First,trDebugString_t *_Mid,trDebugString_t *_Last,
+          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> _Pred)
 
 {
   undefined8 uVar1;
@@ -2273,239 +2275,239 @@ std::_Med3_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
   int iVar28;
   int iVar29;
   bool bVar30;
-  trDebugString_t *ptVar31;
-  trDebugString_t *ptVar32;
+  trDebugString_t *<_Vals_1>;
+  trDebugString_t *<_Vals_1>_00;
   _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> local_res20;
   
-  ptVar31 = param_2;
-  ptVar32 = param_1;
-  local_res20._Fn = param_4._Fn;
+  <_Vals_1> = _Mid;
+  <_Vals_1>_00 = _First;
+  local_res20._Fn = _Pred._Fn;
   bVar30 = _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>::
-           operator()<trDebugString_t_&,trDebugString_t_&>(&local_res20,param_2,param_1);
+           operator()<trDebugString_t_&,trDebugString_t_&>(&local_res20,_Mid,_First);
   if (bVar30) {
-    uVar2 = *(undefined8 *)&param_1->xyz;
-    uVar3 = *(undefined8 *)((longlong)&param_1->xyz + 8);
-    fVar16 = param_1->size;
-    cVar17 = param_1->text[0];
-    cVar18 = param_1->text[1];
-    cVar19 = param_1->text[2];
-    cVar20 = param_1->text[3];
-    pGVar4 = param_2->font;
-    uVar5 = *(undefined8 *)&param_2->xyz;
-    uVar6 = *(undefined8 *)((longlong)&param_2->xyz + 8);
-    fVar23 = param_2->size;
-    cVar24 = param_2->text[0];
-    cVar25 = param_2->text[1];
-    cVar26 = param_2->text[2];
-    cVar27 = param_2->text[3];
-    uVar7 = *(undefined8 *)(param_2->text + 4);
-    uVar8 = *(undefined8 *)(param_2->text + 0xc);
-    uVar9 = *(undefined8 *)(param_2->text + 0x14);
-    uVar10 = *(undefined8 *)(param_2->text + 0x1c);
-    uVar11 = *(undefined8 *)(param_2->text + 0x24);
-    uVar12 = *(undefined8 *)(param_2->text + 0x2c);
-    uVar13 = *(undefined8 *)(param_2->text + 0x34);
-    uVar14 = *(undefined8 *)(param_2->text + 0x3c);
-    uVar1 = *(undefined8 *)(param_2->text + 0x44);
-    iVar28 = param_2->is2D;
-    iVar29 = param_2->isCentered;
-    param_2->font = param_1->font;
-    *(undefined8 *)&param_2->xyz = uVar2;
-    *(undefined8 *)((longlong)&param_2->xyz + 8) = uVar3;
-    param_2->size = fVar16;
-    param_2->text[0] = cVar17;
-    param_2->text[1] = cVar18;
-    param_2->text[2] = cVar19;
-    param_2->text[3] = cVar20;
-    uVar2 = *(undefined8 *)(param_1->text + 0xc);
-    uVar3 = *(undefined8 *)(param_1->text + 0x14);
-    uVar15 = *(undefined8 *)(param_1->text + 0x1c);
-    *(undefined8 *)(param_2->text + 4) = *(undefined8 *)(param_1->text + 4);
-    *(undefined8 *)(param_2->text + 0xc) = uVar2;
-    *(undefined8 *)(param_2->text + 0x14) = uVar3;
-    *(undefined8 *)(param_2->text + 0x1c) = uVar15;
-    uVar2 = *(undefined8 *)(param_1->text + 0x2c);
-    uVar3 = *(undefined8 *)(param_1->text + 0x34);
-    uVar15 = *(undefined8 *)(param_1->text + 0x3c);
-    *(undefined8 *)(param_2->text + 0x24) = *(undefined8 *)(param_1->text + 0x24);
-    *(undefined8 *)(param_2->text + 0x2c) = uVar2;
-    *(undefined8 *)(param_2->text + 0x34) = uVar3;
-    *(undefined8 *)(param_2->text + 0x3c) = uVar15;
-    iVar21 = param_1->is2D;
-    iVar22 = param_1->isCentered;
-    *(undefined8 *)(param_2->text + 0x44) = *(undefined8 *)(param_1->text + 0x44);
-    param_2->is2D = iVar21;
-    param_2->isCentered = iVar22;
-    param_1->font = pGVar4;
-    *(undefined8 *)&param_1->xyz = uVar5;
-    *(undefined8 *)((longlong)&param_1->xyz + 8) = uVar6;
-    param_1->size = fVar23;
-    param_1->text[0] = cVar24;
-    param_1->text[1] = cVar25;
-    param_1->text[2] = cVar26;
-    param_1->text[3] = cVar27;
-    *(undefined8 *)(param_1->text + 4) = uVar7;
-    *(undefined8 *)(param_1->text + 0xc) = uVar8;
-    *(undefined8 *)(param_1->text + 0x14) = uVar9;
-    *(undefined8 *)(param_1->text + 0x1c) = uVar10;
-    *(undefined8 *)(param_1->text + 0x24) = uVar11;
-    *(undefined8 *)(param_1->text + 0x2c) = uVar12;
-    *(undefined8 *)(param_1->text + 0x34) = uVar13;
-    *(undefined8 *)(param_1->text + 0x3c) = uVar14;
-    *(undefined8 *)(param_1->text + 0x44) = uVar1;
-    param_1->is2D = iVar28;
-    param_1->isCentered = iVar29;
+    uVar2 = *(undefined8 *)&_First->xyz;
+    uVar3 = *(undefined8 *)((longlong)&_First->xyz + 8);
+    fVar16 = _First->size;
+    cVar17 = _First->text[0];
+    cVar18 = _First->text[1];
+    cVar19 = _First->text[2];
+    cVar20 = _First->text[3];
+    pGVar4 = _Mid->font;
+    uVar5 = *(undefined8 *)&_Mid->xyz;
+    uVar6 = *(undefined8 *)((longlong)&_Mid->xyz + 8);
+    fVar23 = _Mid->size;
+    cVar24 = _Mid->text[0];
+    cVar25 = _Mid->text[1];
+    cVar26 = _Mid->text[2];
+    cVar27 = _Mid->text[3];
+    uVar7 = *(undefined8 *)(_Mid->text + 4);
+    uVar8 = *(undefined8 *)(_Mid->text + 0xc);
+    uVar9 = *(undefined8 *)(_Mid->text + 0x14);
+    uVar10 = *(undefined8 *)(_Mid->text + 0x1c);
+    uVar11 = *(undefined8 *)(_Mid->text + 0x24);
+    uVar12 = *(undefined8 *)(_Mid->text + 0x2c);
+    uVar13 = *(undefined8 *)(_Mid->text + 0x34);
+    uVar14 = *(undefined8 *)(_Mid->text + 0x3c);
+    uVar1 = *(undefined8 *)(_Mid->text + 0x44);
+    iVar28 = _Mid->is2D;
+    iVar29 = _Mid->isCentered;
+    _Mid->font = _First->font;
+    *(undefined8 *)&_Mid->xyz = uVar2;
+    *(undefined8 *)((longlong)&_Mid->xyz + 8) = uVar3;
+    _Mid->size = fVar16;
+    _Mid->text[0] = cVar17;
+    _Mid->text[1] = cVar18;
+    _Mid->text[2] = cVar19;
+    _Mid->text[3] = cVar20;
+    uVar2 = *(undefined8 *)(_First->text + 0xc);
+    uVar3 = *(undefined8 *)(_First->text + 0x14);
+    uVar15 = *(undefined8 *)(_First->text + 0x1c);
+    *(undefined8 *)(_Mid->text + 4) = *(undefined8 *)(_First->text + 4);
+    *(undefined8 *)(_Mid->text + 0xc) = uVar2;
+    *(undefined8 *)(_Mid->text + 0x14) = uVar3;
+    *(undefined8 *)(_Mid->text + 0x1c) = uVar15;
+    uVar2 = *(undefined8 *)(_First->text + 0x2c);
+    uVar3 = *(undefined8 *)(_First->text + 0x34);
+    uVar15 = *(undefined8 *)(_First->text + 0x3c);
+    *(undefined8 *)(_Mid->text + 0x24) = *(undefined8 *)(_First->text + 0x24);
+    *(undefined8 *)(_Mid->text + 0x2c) = uVar2;
+    *(undefined8 *)(_Mid->text + 0x34) = uVar3;
+    *(undefined8 *)(_Mid->text + 0x3c) = uVar15;
+    iVar21 = _First->is2D;
+    iVar22 = _First->isCentered;
+    *(undefined8 *)(_Mid->text + 0x44) = *(undefined8 *)(_First->text + 0x44);
+    _Mid->is2D = iVar21;
+    _Mid->isCentered = iVar22;
+    _First->font = pGVar4;
+    *(undefined8 *)&_First->xyz = uVar5;
+    *(undefined8 *)((longlong)&_First->xyz + 8) = uVar6;
+    _First->size = fVar23;
+    _First->text[0] = cVar24;
+    _First->text[1] = cVar25;
+    _First->text[2] = cVar26;
+    _First->text[3] = cVar27;
+    *(undefined8 *)(_First->text + 4) = uVar7;
+    *(undefined8 *)(_First->text + 0xc) = uVar8;
+    *(undefined8 *)(_First->text + 0x14) = uVar9;
+    *(undefined8 *)(_First->text + 0x1c) = uVar10;
+    *(undefined8 *)(_First->text + 0x24) = uVar11;
+    *(undefined8 *)(_First->text + 0x2c) = uVar12;
+    *(undefined8 *)(_First->text + 0x34) = uVar13;
+    *(undefined8 *)(_First->text + 0x3c) = uVar14;
+    *(undefined8 *)(_First->text + 0x44) = uVar1;
+    _First->is2D = iVar28;
+    _First->isCentered = iVar29;
   }
   bVar30 = _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>::
-           operator()<trDebugString_t_&,trDebugString_t_&>(&local_res20,param_3,ptVar31);
+           operator()<trDebugString_t_&,trDebugString_t_&>(&local_res20,_Last,<_Vals_1>);
   if (bVar30) {
-    uVar2 = *(undefined8 *)&ptVar31->xyz;
-    uVar3 = *(undefined8 *)((longlong)&ptVar31->xyz + 8);
-    fVar16 = ptVar31->size;
-    cVar17 = ptVar31->text[0];
-    cVar18 = ptVar31->text[1];
-    cVar19 = ptVar31->text[2];
-    cVar20 = ptVar31->text[3];
-    pGVar4 = param_3->font;
-    uVar5 = *(undefined8 *)&param_3->xyz;
-    uVar6 = *(undefined8 *)((longlong)&param_3->xyz + 8);
-    fVar23 = param_3->size;
-    cVar24 = param_3->text[0];
-    cVar25 = param_3->text[1];
-    cVar26 = param_3->text[2];
-    cVar27 = param_3->text[3];
-    uVar7 = *(undefined8 *)(param_3->text + 4);
-    uVar8 = *(undefined8 *)(param_3->text + 0xc);
-    uVar9 = *(undefined8 *)(param_3->text + 0x14);
-    uVar10 = *(undefined8 *)(param_3->text + 0x1c);
-    uVar11 = *(undefined8 *)(param_3->text + 0x24);
-    uVar12 = *(undefined8 *)(param_3->text + 0x2c);
-    uVar13 = *(undefined8 *)(param_3->text + 0x34);
-    uVar14 = *(undefined8 *)(param_3->text + 0x3c);
-    uVar1 = *(undefined8 *)(param_3->text + 0x44);
-    iVar28 = param_3->is2D;
-    iVar29 = param_3->isCentered;
-    param_3->font = ptVar31->font;
-    *(undefined8 *)&param_3->xyz = uVar2;
-    *(undefined8 *)((longlong)&param_3->xyz + 8) = uVar3;
-    param_3->size = fVar16;
-    param_3->text[0] = cVar17;
-    param_3->text[1] = cVar18;
-    param_3->text[2] = cVar19;
-    param_3->text[3] = cVar20;
-    uVar2 = *(undefined8 *)(ptVar31->text + 0xc);
-    uVar3 = *(undefined8 *)(ptVar31->text + 0x14);
-    uVar15 = *(undefined8 *)(ptVar31->text + 0x1c);
-    *(undefined8 *)(param_3->text + 4) = *(undefined8 *)(ptVar31->text + 4);
-    *(undefined8 *)(param_3->text + 0xc) = uVar2;
-    *(undefined8 *)(param_3->text + 0x14) = uVar3;
-    *(undefined8 *)(param_3->text + 0x1c) = uVar15;
-    uVar2 = *(undefined8 *)(ptVar31->text + 0x2c);
-    uVar3 = *(undefined8 *)(ptVar31->text + 0x34);
-    uVar15 = *(undefined8 *)(ptVar31->text + 0x3c);
-    *(undefined8 *)(param_3->text + 0x24) = *(undefined8 *)(ptVar31->text + 0x24);
-    *(undefined8 *)(param_3->text + 0x2c) = uVar2;
-    *(undefined8 *)(param_3->text + 0x34) = uVar3;
-    *(undefined8 *)(param_3->text + 0x3c) = uVar15;
-    iVar21 = ptVar31->is2D;
-    iVar22 = ptVar31->isCentered;
-    *(undefined8 *)(param_3->text + 0x44) = *(undefined8 *)(ptVar31->text + 0x44);
-    param_3->is2D = iVar21;
-    param_3->isCentered = iVar22;
-    ptVar31->font = pGVar4;
-    *(undefined8 *)&ptVar31->xyz = uVar5;
-    *(undefined8 *)((longlong)&ptVar31->xyz + 8) = uVar6;
-    ptVar31->size = fVar23;
-    ptVar31->text[0] = cVar24;
-    ptVar31->text[1] = cVar25;
-    ptVar31->text[2] = cVar26;
-    ptVar31->text[3] = cVar27;
-    *(undefined8 *)(ptVar31->text + 4) = uVar7;
-    *(undefined8 *)(ptVar31->text + 0xc) = uVar8;
-    *(undefined8 *)(ptVar31->text + 0x14) = uVar9;
-    *(undefined8 *)(ptVar31->text + 0x1c) = uVar10;
-    *(undefined8 *)(ptVar31->text + 0x24) = uVar11;
-    *(undefined8 *)(ptVar31->text + 0x2c) = uVar12;
-    *(undefined8 *)(ptVar31->text + 0x34) = uVar13;
-    *(undefined8 *)(ptVar31->text + 0x3c) = uVar14;
-    *(undefined8 *)(ptVar31->text + 0x44) = uVar1;
-    ptVar31->is2D = iVar28;
-    ptVar31->isCentered = iVar29;
+    uVar2 = *(undefined8 *)&<_Vals_1>->xyz;
+    uVar3 = *(undefined8 *)((longlong)&<_Vals_1>->xyz + 8);
+    fVar16 = <_Vals_1>->size;
+    cVar17 = <_Vals_1>->text[0];
+    cVar18 = <_Vals_1>->text[1];
+    cVar19 = <_Vals_1>->text[2];
+    cVar20 = <_Vals_1>->text[3];
+    pGVar4 = _Last->font;
+    uVar5 = *(undefined8 *)&_Last->xyz;
+    uVar6 = *(undefined8 *)((longlong)&_Last->xyz + 8);
+    fVar23 = _Last->size;
+    cVar24 = _Last->text[0];
+    cVar25 = _Last->text[1];
+    cVar26 = _Last->text[2];
+    cVar27 = _Last->text[3];
+    uVar7 = *(undefined8 *)(_Last->text + 4);
+    uVar8 = *(undefined8 *)(_Last->text + 0xc);
+    uVar9 = *(undefined8 *)(_Last->text + 0x14);
+    uVar10 = *(undefined8 *)(_Last->text + 0x1c);
+    uVar11 = *(undefined8 *)(_Last->text + 0x24);
+    uVar12 = *(undefined8 *)(_Last->text + 0x2c);
+    uVar13 = *(undefined8 *)(_Last->text + 0x34);
+    uVar14 = *(undefined8 *)(_Last->text + 0x3c);
+    uVar1 = *(undefined8 *)(_Last->text + 0x44);
+    iVar28 = _Last->is2D;
+    iVar29 = _Last->isCentered;
+    _Last->font = <_Vals_1>->font;
+    *(undefined8 *)&_Last->xyz = uVar2;
+    *(undefined8 *)((longlong)&_Last->xyz + 8) = uVar3;
+    _Last->size = fVar16;
+    _Last->text[0] = cVar17;
+    _Last->text[1] = cVar18;
+    _Last->text[2] = cVar19;
+    _Last->text[3] = cVar20;
+    uVar2 = *(undefined8 *)(<_Vals_1>->text + 0xc);
+    uVar3 = *(undefined8 *)(<_Vals_1>->text + 0x14);
+    uVar15 = *(undefined8 *)(<_Vals_1>->text + 0x1c);
+    *(undefined8 *)(_Last->text + 4) = *(undefined8 *)(<_Vals_1>->text + 4);
+    *(undefined8 *)(_Last->text + 0xc) = uVar2;
+    *(undefined8 *)(_Last->text + 0x14) = uVar3;
+    *(undefined8 *)(_Last->text + 0x1c) = uVar15;
+    uVar2 = *(undefined8 *)(<_Vals_1>->text + 0x2c);
+    uVar3 = *(undefined8 *)(<_Vals_1>->text + 0x34);
+    uVar15 = *(undefined8 *)(<_Vals_1>->text + 0x3c);
+    *(undefined8 *)(_Last->text + 0x24) = *(undefined8 *)(<_Vals_1>->text + 0x24);
+    *(undefined8 *)(_Last->text + 0x2c) = uVar2;
+    *(undefined8 *)(_Last->text + 0x34) = uVar3;
+    *(undefined8 *)(_Last->text + 0x3c) = uVar15;
+    iVar21 = <_Vals_1>->is2D;
+    iVar22 = <_Vals_1>->isCentered;
+    *(undefined8 *)(_Last->text + 0x44) = *(undefined8 *)(<_Vals_1>->text + 0x44);
+    _Last->is2D = iVar21;
+    _Last->isCentered = iVar22;
+    <_Vals_1>->font = pGVar4;
+    *(undefined8 *)&<_Vals_1>->xyz = uVar5;
+    *(undefined8 *)((longlong)&<_Vals_1>->xyz + 8) = uVar6;
+    <_Vals_1>->size = fVar23;
+    <_Vals_1>->text[0] = cVar24;
+    <_Vals_1>->text[1] = cVar25;
+    <_Vals_1>->text[2] = cVar26;
+    <_Vals_1>->text[3] = cVar27;
+    *(undefined8 *)(<_Vals_1>->text + 4) = uVar7;
+    *(undefined8 *)(<_Vals_1>->text + 0xc) = uVar8;
+    *(undefined8 *)(<_Vals_1>->text + 0x14) = uVar9;
+    *(undefined8 *)(<_Vals_1>->text + 0x1c) = uVar10;
+    *(undefined8 *)(<_Vals_1>->text + 0x24) = uVar11;
+    *(undefined8 *)(<_Vals_1>->text + 0x2c) = uVar12;
+    *(undefined8 *)(<_Vals_1>->text + 0x34) = uVar13;
+    *(undefined8 *)(<_Vals_1>->text + 0x3c) = uVar14;
+    *(undefined8 *)(<_Vals_1>->text + 0x44) = uVar1;
+    <_Vals_1>->is2D = iVar28;
+    <_Vals_1>->isCentered = iVar29;
     bVar30 = _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>::
-             operator()<trDebugString_t_&,trDebugString_t_&>(&local_res20,ptVar31,ptVar32);
+             operator()<trDebugString_t_&,trDebugString_t_&>(&local_res20,<_Vals_1>,<_Vals_1>_00);
     if (bVar30) {
-      uVar2 = *(undefined8 *)&ptVar32->xyz;
-      uVar3 = *(undefined8 *)((longlong)&ptVar32->xyz + 8);
-      fVar16 = ptVar32->size;
-      cVar17 = ptVar32->text[0];
-      cVar18 = ptVar32->text[1];
-      cVar19 = ptVar32->text[2];
-      cVar20 = ptVar32->text[3];
-      pGVar4 = ptVar31->font;
-      uVar5 = *(undefined8 *)&ptVar31->xyz;
-      uVar6 = *(undefined8 *)((longlong)&ptVar31->xyz + 8);
-      fVar23 = ptVar31->size;
-      cVar24 = ptVar31->text[0];
-      cVar25 = ptVar31->text[1];
-      cVar26 = ptVar31->text[2];
-      cVar27 = ptVar31->text[3];
-      uVar7 = *(undefined8 *)(ptVar31->text + 4);
-      uVar8 = *(undefined8 *)(ptVar31->text + 0xc);
-      uVar9 = *(undefined8 *)(ptVar31->text + 0x14);
-      uVar10 = *(undefined8 *)(ptVar31->text + 0x1c);
-      uVar11 = *(undefined8 *)(ptVar31->text + 0x24);
-      uVar12 = *(undefined8 *)(ptVar31->text + 0x2c);
-      uVar13 = *(undefined8 *)(ptVar31->text + 0x34);
-      uVar14 = *(undefined8 *)(ptVar31->text + 0x3c);
-      uVar1 = *(undefined8 *)(ptVar31->text + 0x44);
-      iVar28 = ptVar31->is2D;
-      iVar29 = ptVar31->isCentered;
-      ptVar31->font = ptVar32->font;
-      *(undefined8 *)&ptVar31->xyz = uVar2;
-      *(undefined8 *)((longlong)&ptVar31->xyz + 8) = uVar3;
-      ptVar31->size = fVar16;
-      ptVar31->text[0] = cVar17;
-      ptVar31->text[1] = cVar18;
-      ptVar31->text[2] = cVar19;
-      ptVar31->text[3] = cVar20;
-      uVar2 = *(undefined8 *)(ptVar32->text + 0xc);
-      uVar3 = *(undefined8 *)(ptVar32->text + 0x14);
-      uVar15 = *(undefined8 *)(ptVar32->text + 0x1c);
-      *(undefined8 *)(ptVar31->text + 4) = *(undefined8 *)(ptVar32->text + 4);
-      *(undefined8 *)(ptVar31->text + 0xc) = uVar2;
-      *(undefined8 *)(ptVar31->text + 0x14) = uVar3;
-      *(undefined8 *)(ptVar31->text + 0x1c) = uVar15;
-      uVar2 = *(undefined8 *)(ptVar32->text + 0x2c);
-      uVar3 = *(undefined8 *)(ptVar32->text + 0x34);
-      uVar15 = *(undefined8 *)(ptVar32->text + 0x3c);
-      *(undefined8 *)(ptVar31->text + 0x24) = *(undefined8 *)(ptVar32->text + 0x24);
-      *(undefined8 *)(ptVar31->text + 0x2c) = uVar2;
-      *(undefined8 *)(ptVar31->text + 0x34) = uVar3;
-      *(undefined8 *)(ptVar31->text + 0x3c) = uVar15;
-      iVar21 = ptVar32->is2D;
-      iVar22 = ptVar32->isCentered;
-      *(undefined8 *)(ptVar31->text + 0x44) = *(undefined8 *)(ptVar32->text + 0x44);
-      ptVar31->is2D = iVar21;
-      ptVar31->isCentered = iVar22;
-      ptVar32->font = pGVar4;
-      *(undefined8 *)&ptVar32->xyz = uVar5;
-      *(undefined8 *)((longlong)&ptVar32->xyz + 8) = uVar6;
-      ptVar32->size = fVar23;
-      ptVar32->text[0] = cVar24;
-      ptVar32->text[1] = cVar25;
-      ptVar32->text[2] = cVar26;
-      ptVar32->text[3] = cVar27;
-      *(undefined8 *)(ptVar32->text + 4) = uVar7;
-      *(undefined8 *)(ptVar32->text + 0xc) = uVar8;
-      *(undefined8 *)(ptVar32->text + 0x14) = uVar9;
-      *(undefined8 *)(ptVar32->text + 0x1c) = uVar10;
-      *(undefined8 *)(ptVar32->text + 0x24) = uVar11;
-      *(undefined8 *)(ptVar32->text + 0x2c) = uVar12;
-      *(undefined8 *)(ptVar32->text + 0x34) = uVar13;
-      *(undefined8 *)(ptVar32->text + 0x3c) = uVar14;
-      *(undefined8 *)(ptVar32->text + 0x44) = uVar1;
-      ptVar32->is2D = iVar28;
-      ptVar32->isCentered = iVar29;
+      uVar2 = *(undefined8 *)&<_Vals_1>_00->xyz;
+      uVar3 = *(undefined8 *)((longlong)&<_Vals_1>_00->xyz + 8);
+      fVar16 = <_Vals_1>_00->size;
+      cVar17 = <_Vals_1>_00->text[0];
+      cVar18 = <_Vals_1>_00->text[1];
+      cVar19 = <_Vals_1>_00->text[2];
+      cVar20 = <_Vals_1>_00->text[3];
+      pGVar4 = <_Vals_1>->font;
+      uVar5 = *(undefined8 *)&<_Vals_1>->xyz;
+      uVar6 = *(undefined8 *)((longlong)&<_Vals_1>->xyz + 8);
+      fVar23 = <_Vals_1>->size;
+      cVar24 = <_Vals_1>->text[0];
+      cVar25 = <_Vals_1>->text[1];
+      cVar26 = <_Vals_1>->text[2];
+      cVar27 = <_Vals_1>->text[3];
+      uVar7 = *(undefined8 *)(<_Vals_1>->text + 4);
+      uVar8 = *(undefined8 *)(<_Vals_1>->text + 0xc);
+      uVar9 = *(undefined8 *)(<_Vals_1>->text + 0x14);
+      uVar10 = *(undefined8 *)(<_Vals_1>->text + 0x1c);
+      uVar11 = *(undefined8 *)(<_Vals_1>->text + 0x24);
+      uVar12 = *(undefined8 *)(<_Vals_1>->text + 0x2c);
+      uVar13 = *(undefined8 *)(<_Vals_1>->text + 0x34);
+      uVar14 = *(undefined8 *)(<_Vals_1>->text + 0x3c);
+      uVar1 = *(undefined8 *)(<_Vals_1>->text + 0x44);
+      iVar28 = <_Vals_1>->is2D;
+      iVar29 = <_Vals_1>->isCentered;
+      <_Vals_1>->font = <_Vals_1>_00->font;
+      *(undefined8 *)&<_Vals_1>->xyz = uVar2;
+      *(undefined8 *)((longlong)&<_Vals_1>->xyz + 8) = uVar3;
+      <_Vals_1>->size = fVar16;
+      <_Vals_1>->text[0] = cVar17;
+      <_Vals_1>->text[1] = cVar18;
+      <_Vals_1>->text[2] = cVar19;
+      <_Vals_1>->text[3] = cVar20;
+      uVar2 = *(undefined8 *)(<_Vals_1>_00->text + 0xc);
+      uVar3 = *(undefined8 *)(<_Vals_1>_00->text + 0x14);
+      uVar15 = *(undefined8 *)(<_Vals_1>_00->text + 0x1c);
+      *(undefined8 *)(<_Vals_1>->text + 4) = *(undefined8 *)(<_Vals_1>_00->text + 4);
+      *(undefined8 *)(<_Vals_1>->text + 0xc) = uVar2;
+      *(undefined8 *)(<_Vals_1>->text + 0x14) = uVar3;
+      *(undefined8 *)(<_Vals_1>->text + 0x1c) = uVar15;
+      uVar2 = *(undefined8 *)(<_Vals_1>_00->text + 0x2c);
+      uVar3 = *(undefined8 *)(<_Vals_1>_00->text + 0x34);
+      uVar15 = *(undefined8 *)(<_Vals_1>_00->text + 0x3c);
+      *(undefined8 *)(<_Vals_1>->text + 0x24) = *(undefined8 *)(<_Vals_1>_00->text + 0x24);
+      *(undefined8 *)(<_Vals_1>->text + 0x2c) = uVar2;
+      *(undefined8 *)(<_Vals_1>->text + 0x34) = uVar3;
+      *(undefined8 *)(<_Vals_1>->text + 0x3c) = uVar15;
+      iVar21 = <_Vals_1>_00->is2D;
+      iVar22 = <_Vals_1>_00->isCentered;
+      *(undefined8 *)(<_Vals_1>->text + 0x44) = *(undefined8 *)(<_Vals_1>_00->text + 0x44);
+      <_Vals_1>->is2D = iVar21;
+      <_Vals_1>->isCentered = iVar22;
+      <_Vals_1>_00->font = pGVar4;
+      *(undefined8 *)&<_Vals_1>_00->xyz = uVar5;
+      *(undefined8 *)((longlong)&<_Vals_1>_00->xyz + 8) = uVar6;
+      <_Vals_1>_00->size = fVar23;
+      <_Vals_1>_00->text[0] = cVar24;
+      <_Vals_1>_00->text[1] = cVar25;
+      <_Vals_1>_00->text[2] = cVar26;
+      <_Vals_1>_00->text[3] = cVar27;
+      *(undefined8 *)(<_Vals_1>_00->text + 4) = uVar7;
+      *(undefined8 *)(<_Vals_1>_00->text + 0xc) = uVar8;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x14) = uVar9;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x1c) = uVar10;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x24) = uVar11;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x2c) = uVar12;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x34) = uVar13;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x3c) = uVar14;
+      *(undefined8 *)(<_Vals_1>_00->text + 0x44) = uVar1;
+      <_Vals_1>_00->is2D = iVar28;
+      <_Vals_1>_00->isCentered = iVar29;
     }
   }
   return;
@@ -3792,8 +3794,8 @@ joined_r0x0001423cc91e:
 
 void __cdecl
 std::_Sort_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-          (trDebugString_t *param_1,trDebugString_t *param_2,long64 param_3,
-          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> param_4)
+          (trDebugString_t *_First,trDebugString_t *_Last,long64 _Ideal,
+          _Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_> _Pred)
 
 {
   float fVar1;
@@ -3842,14 +3844,14 @@ std::_Sort_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  lVar25 = (longlong)param_2 - (longlong)param_1;
+  lVar25 = (longlong)_Last - (longlong)_First;
   do {
     lVar25 = lVar25 / 0x70;
     if (lVar25 < 0x21) {
 LAB_1423cd5a5:
-      if ((1 < lVar25) && (ptVar17 = param_1, ptVar28 = param_1, param_1 != param_2)) {
-        while (ptVar28 = ptVar28 + 1, ptVar28 != param_2) {
-          pGVar6 = ((param_4._Fn)->gfxContext).source;
+      if ((1 < lVar25) && (ptVar17 = _First, ptVar28 = _First, _First != _Last)) {
+        while (ptVar28 = ptVar28 + 1, ptVar28 != _Last) {
+          pGVar6 = ((_Pred._Fn)->gfxContext).source;
           local_198._0_8_ = ptVar28->font;
           local_198._8_12_ = *(undefined1 (*) [12])&ptVar28->xyz;
           local_198._20_4_ = ptVar28->color;
@@ -3858,14 +3860,14 @@ LAB_1423cd5a5:
           local_198[0x1d] = ptVar28->text[1];
           local_198[0x1e] = ptVar28->text[2];
           local_198[0x1f] = ptVar28->text[3];
-          auVar3._0_8_ = param_1->font;
-          auVar3._8_12_ = *(undefined1 (*) [12])&param_1->xyz;
-          auVar3._20_4_ = param_1->color;
-          auVar3._24_4_ = param_1->size;
-          auVar3[0x1c] = param_1->text[0];
-          auVar3[0x1d] = param_1->text[1];
-          auVar3[0x1e] = param_1->text[2];
-          auVar3[0x1f] = param_1->text[3];
+          auVar3._0_8_ = _First->font;
+          auVar3._8_12_ = *(undefined1 (*) [12])&_First->xyz;
+          auVar3._20_4_ = _First->color;
+          auVar3._24_4_ = _First->size;
+          auVar3[0x1c] = _First->text[0];
+          auVar3[0x1d] = _First->text[1];
+          auVar3[0x1e] = _First->text[2];
+          auVar3[0x1f] = _First->text[3];
           local_178 = *(undefined8 *)(ptVar28->text + 4);
           uStack_170 = *(undefined8 *)(ptVar28->text + 0xc);
           uStack_168 = *(undefined8 *)(ptVar28->text + 0x14);
@@ -3947,7 +3949,7 @@ LAB_1423cd5a5:
                 *(undefined8 *)(ptVar26->text + 0x44) = *(undefined8 *)(ptVar27->text + 0x44);
                 ptVar26->is2D = iVar22;
                 ptVar26->isCentered = iVar23;
-                pGVar6 = ((param_4._Fn)->gfxContext).source;
+                pGVar6 = ((_Pred._Fn)->gfxContext).source;
                 auVar5._0_8_ = ptVar27[-1].font;
                 auVar5._8_12_ = *(undefined1 (*) [12])&ptVar27[-1].xyz;
                 auVar5._20_4_ = ptVar27[-1].color;
@@ -3991,41 +3993,41 @@ LAB_1423cd5a5:
             ptVar27->isCentered = uVar33._4_4_;
           }
           else {
-            memmove((void *)((longlong)ptVar17 + (0xe0 - ((longlong)ptVar28 - (longlong)param_1))),
-                    param_1,(longlong)ptVar28 - (longlong)param_1);
-            param_1->font = (GfxFont *)local_198._0_8_;
-            *(undefined8 *)&param_1->xyz = local_198._8_8_;
-            *(undefined8 *)((longlong)&param_1->xyz + 8) = local_198._16_8_;
-            param_1->size = (float)local_198._24_4_;
-            param_1->text[0] = local_198[0x1c];
-            param_1->text[1] = local_198[0x1d];
-            param_1->text[2] = local_198[0x1e];
-            param_1->text[3] = local_198[0x1f];
-            *(undefined8 *)(param_1->text + 4) = local_178;
-            *(undefined8 *)(param_1->text + 0xc) = uStack_170;
-            *(undefined8 *)(param_1->text + 0x14) = uStack_168;
-            *(undefined8 *)(param_1->text + 0x1c) = uStack_160;
-            *(trDebugString_t **)(param_1->text + 0x24) = local_1b8.first;
-            *(trDebugString_t **)(param_1->text + 0x2c) = local_1b8.second;
-            *(undefined8 *)(param_1->text + 0x34) = uStack_1a8;
-            *(undefined8 *)(param_1->text + 0x3c) = uStack_1a0;
-            *(undefined8 *)(param_1->text + 0x44) = uVar32;
-            param_1->is2D = (int)uVar33;
-            param_1->isCentered = (int)((ulonglong)uVar33 >> 0x20);
+            memmove((void *)((longlong)ptVar17 + (0xe0 - ((longlong)ptVar28 - (longlong)_First))),
+                    _First,(longlong)ptVar28 - (longlong)_First);
+            _First->font = (GfxFont *)local_198._0_8_;
+            *(undefined8 *)&_First->xyz = local_198._8_8_;
+            *(undefined8 *)((longlong)&_First->xyz + 8) = local_198._16_8_;
+            _First->size = (float)local_198._24_4_;
+            _First->text[0] = local_198[0x1c];
+            _First->text[1] = local_198[0x1d];
+            _First->text[2] = local_198[0x1e];
+            _First->text[3] = local_198[0x1f];
+            *(undefined8 *)(_First->text + 4) = local_178;
+            *(undefined8 *)(_First->text + 0xc) = uStack_170;
+            *(undefined8 *)(_First->text + 0x14) = uStack_168;
+            *(undefined8 *)(_First->text + 0x1c) = uStack_160;
+            *(trDebugString_t **)(_First->text + 0x24) = local_1b8.first;
+            *(trDebugString_t **)(_First->text + 0x2c) = local_1b8.second;
+            *(undefined8 *)(_First->text + 0x34) = uStack_1a8;
+            *(undefined8 *)(_First->text + 0x3c) = uStack_1a0;
+            *(undefined8 *)(_First->text + 0x44) = uVar32;
+            _First->is2D = (int)uVar33;
+            _First->isCentered = (int)((ulonglong)uVar33 >> 0x20);
           }
           ptVar17 = ptVar17 + 1;
         }
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar25) {
         _Make_heap_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-                  (param_1,param_2,param_4);
-        if (((longlong)param_2 - (longlong)param_1) / 0x70 < 2) {
+                  (_First,_Last,_Pred);
+        if (((longlong)_Last - (longlong)_First) / 0x70 < 2) {
           return;
         }
-        ptVar28 = param_2 + -1;
+        ptVar28 = _Last + -1;
         do {
           local_158.text._4_8_ = *(undefined8 *)(ptVar28->text + 4);
           local_158.text._12_8_ = *(undefined8 *)(ptVar28->text + 0xc);
@@ -4046,14 +4048,14 @@ LAB_1423cd5a5:
           local_158.text._68_8_ = *(undefined8 *)(ptVar28->text + 0x44);
           local_158.is2D = ptVar28->is2D;
           local_158.isCentered = ptVar28->isCentered;
-          uVar32 = *(undefined8 *)&param_1->xyz;
-          uVar33 = *(undefined8 *)((longlong)&param_1->xyz + 8);
-          fVar1 = param_1->size;
-          cVar18 = param_1->text[0];
-          cVar19 = param_1->text[1];
-          cVar20 = param_1->text[2];
-          cVar21 = param_1->text[3];
-          ptVar28->font = param_1->font;
+          uVar32 = *(undefined8 *)&_First->xyz;
+          uVar33 = *(undefined8 *)((longlong)&_First->xyz + 8);
+          fVar1 = _First->size;
+          cVar18 = _First->text[0];
+          cVar19 = _First->text[1];
+          cVar20 = _First->text[2];
+          cVar21 = _First->text[3];
+          ptVar28->font = _First->font;
           *(undefined8 *)&ptVar28->xyz = uVar32;
           *(undefined8 *)((longlong)&ptVar28->xyz + 8) = uVar33;
           ptVar28->size = fVar1;
@@ -4061,51 +4063,51 @@ LAB_1423cd5a5:
           ptVar28->text[1] = cVar19;
           ptVar28->text[2] = cVar20;
           ptVar28->text[3] = cVar21;
-          uVar32 = *(undefined8 *)(param_1->text + 0xc);
-          uVar33 = *(undefined8 *)(param_1->text + 0x14);
-          uVar14 = *(undefined8 *)(param_1->text + 0x1c);
-          *(undefined8 *)(ptVar28->text + 4) = *(undefined8 *)(param_1->text + 4);
+          uVar32 = *(undefined8 *)(_First->text + 0xc);
+          uVar33 = *(undefined8 *)(_First->text + 0x14);
+          uVar14 = *(undefined8 *)(_First->text + 0x1c);
+          *(undefined8 *)(ptVar28->text + 4) = *(undefined8 *)(_First->text + 4);
           *(undefined8 *)(ptVar28->text + 0xc) = uVar32;
           *(undefined8 *)(ptVar28->text + 0x14) = uVar33;
           *(undefined8 *)(ptVar28->text + 0x1c) = uVar14;
-          uVar32 = *(undefined8 *)(param_1->text + 0x2c);
-          uVar33 = *(undefined8 *)(param_1->text + 0x34);
-          uVar14 = *(undefined8 *)(param_1->text + 0x3c);
-          *(undefined8 *)(ptVar28->text + 0x24) = *(undefined8 *)(param_1->text + 0x24);
+          uVar32 = *(undefined8 *)(_First->text + 0x2c);
+          uVar33 = *(undefined8 *)(_First->text + 0x34);
+          uVar14 = *(undefined8 *)(_First->text + 0x3c);
+          *(undefined8 *)(ptVar28->text + 0x24) = *(undefined8 *)(_First->text + 0x24);
           *(undefined8 *)(ptVar28->text + 0x2c) = uVar32;
           *(undefined8 *)(ptVar28->text + 0x34) = uVar33;
           *(undefined8 *)(ptVar28->text + 0x3c) = uVar14;
-          iVar22 = param_1->is2D;
-          iVar23 = param_1->isCentered;
-          *(undefined8 *)(ptVar28->text + 0x44) = *(undefined8 *)(param_1->text + 0x44);
+          iVar22 = _First->is2D;
+          iVar23 = _First->isCentered;
+          *(undefined8 *)(ptVar28->text + 0x44) = *(undefined8 *)(_First->text + 0x44);
           ptVar28->is2D = iVar22;
           ptVar28->isCentered = iVar23;
           _Pop_heap_hole_by_index<trDebugString_t_*,trDebugString_t,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-                    (param_1,0,((longlong)ptVar28 - (longlong)param_1) / 0x70,&local_158,param_4);
+                    (_First,0,((longlong)ptVar28 - (longlong)_First) / 0x70,&local_158,_Pred);
           ptVar28 = ptVar28 + -1;
-        } while (1 < ((longlong)ptVar28 + (0x70 - (longlong)param_1)) / 0x70);
+        } while (1 < ((longlong)ptVar28 + (0x70 - (longlong)_First)) / 0x70);
         return;
       }
       goto LAB_1423cd5a5;
     }
     _Partition_by_median_guess_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-              (&local_1b8,param_1,param_2,param_4);
+              (&local_1b8,_First,_Last,_Pred);
     ptVar17 = local_1b8.second;
     ptVar28 = local_1b8.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_1b8.first - (longlong)param_1) / 0x70 <
-        ((longlong)param_2 - (longlong)local_1b8.second) / 0x70) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_1b8.first - (longlong)_First) / 0x70 <
+        ((longlong)_Last - (longlong)local_1b8.second) / 0x70) {
       _Sort_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-                (param_1,local_1b8.first,param_3,param_4);
-      ptVar28 = param_2;
-      param_1 = ptVar17;
+                (_First,local_1b8.first,_Ideal,_Pred);
+      ptVar28 = _Last;
+      _First = ptVar17;
     }
     else {
       _Sort_unchecked<trDebugString_t_*,std::_Ref_fn<<lambda_b2c6cc94deacc1af8931569b96b09bbe>_>_>
-                (local_1b8.second,param_2,param_3,param_4);
+                (local_1b8.second,_Last,_Ideal,_Pred);
     }
-    lVar25 = (longlong)ptVar28 - (longlong)param_1;
-    param_2 = ptVar28;
+    lVar25 = (longlong)ptVar28 - (longlong)_First;
+    _Last = ptVar28;
   } while( true );
 }
 

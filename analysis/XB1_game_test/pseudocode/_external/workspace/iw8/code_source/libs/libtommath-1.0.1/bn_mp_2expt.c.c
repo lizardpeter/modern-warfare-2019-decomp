@@ -2,18 +2,18 @@
 
 // 1437B73E0  mp_2expt  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_2expt.c:25)
 
-int __cdecl mp_2expt(mp_int *param_1,int param_2)
+int __cdecl mp_2expt(mp_int *a,int b)
 
 {
   int iVar1;
   int iVar2;
   
-  mp_zero(param_1);
-  iVar1 = param_2 / 0x1c;
-  iVar2 = mp_grow(param_1,iVar1 + 1);
+  mp_zero(a);
+  iVar1 = b / 0x1c;
+  iVar2 = mp_grow(a,iVar1 + 1);
   if (iVar2 == 0) {
-    param_1->used = iVar1 + 1;
-    param_1->dp[iVar1] = 1 << ((char)param_2 + (char)iVar1 * -0x1c & 0x1fU);
+    a->used = iVar1 + 1;
+    a->dp[iVar1] = 1 << ((char)b + (char)iVar1 * -0x1c & 0x1fU);
     iVar2 = 0;
   }
   return iVar2;

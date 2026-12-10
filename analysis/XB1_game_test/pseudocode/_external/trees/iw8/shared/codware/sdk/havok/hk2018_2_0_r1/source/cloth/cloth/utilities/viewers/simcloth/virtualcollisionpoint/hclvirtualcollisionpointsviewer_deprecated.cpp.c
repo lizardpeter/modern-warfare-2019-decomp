@@ -21,7 +21,7 @@ void __cdecl hclVirtualCollisionPointsViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclVirtualCollisionPointsViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -36,7 +36,7 @@ hclVirtualCollisionPointsViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xb0);
   phVar3 = (hclVirtualCollisionPointsViewer_Deprecated *)0x0;
   if (phVar2 != (hclVirtualCollisionPointsViewer_Deprecated *)0x0) {
-    phVar3 = hclVirtualCollisionPointsViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclVirtualCollisionPointsViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclVirtualCollisionPointsViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclVirtualCollisionPointsViewer_Deprecated *)0x0) {
@@ -53,15 +53,15 @@ hclVirtualCollisionPointsViewerBase_Deprecated::~hclVirtualCollisionPointsViewer
           (hclVirtualCollisionPointsViewerBase_Deprecated *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_simClothInstanceToVCPFlagsMap,phVar1);
+                      *)&this->m_simClothInstanceToVCPFlagsMap,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -92,7 +92,7 @@ void __cdecl hclVirtualCollisionPointsLandscapeViewer_Deprecated::registerViewer
 
 hkProcess * __cdecl
 hclVirtualCollisionPointsLandscapeViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -107,7 +107,7 @@ hclVirtualCollisionPointsLandscapeViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xb0);
   phVar3 = (hclVirtualCollisionPointsLandscapeViewer_Deprecated *)0x0;
   if (phVar2 != (hclVirtualCollisionPointsLandscapeViewer_Deprecated *)0x0) {
-    phVar3 = hclVirtualCollisionPointsLandscapeViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclVirtualCollisionPointsLandscapeViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclVirtualCollisionPointsLandscapeViewer_Deprecated *)&phVar3->field_0x18;
   if (phVar3 == (hclVirtualCollisionPointsLandscapeViewer_Deprecated *)0x0) {
@@ -119,13 +119,13 @@ hclVirtualCollisionPointsLandscapeViewer_Deprecated::create
 
 // 142D96B90  getVCPFlags  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/virtualcollisionpoint/hclvirtualcollisionpointsviewer_deprecated.cpp:54)
 
-uint __cdecl `anonymous_namespace'::getVCPFlags(hclSimClothInstance *param_1)
+uint __cdecl `anonymous_namespace'::getVCPFlags(hclSimClothInstance *simCloth)
 
 {
   uint uVar1;
   
-  uVar1 = hclSimClothInstance::getVirtualCollisionPointsFlags(param_1);
-  if ((param_1->m_landscapeCollisionEnabled).m_bool == '\0') {
+  uVar1 = hclSimClothInstance::getVirtualCollisionPointsFlags(simCloth);
+  if ((simCloth->m_landscapeCollisionEnabled).m_bool == '\0') {
     uVar1 = uVar1 & 0xfffffffb;
   }
   return uVar1;
@@ -134,16 +134,16 @@ uint __cdecl `anonymous_namespace'::getVCPFlags(hclSimClothInstance *param_1)
 
 // 142D96A80  displayVCPs  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/virtualcollisionpoint/hclvirtualcollisionpointsviewer_deprecated.cpp:66)
 
-bool __cdecl `anonymous_namespace'::displayVCPs(uint param_1,SubType param_2)
+bool __cdecl `anonymous_namespace'::displayVCPs(uint vcpFlags,SubType type)
 
 {
-  if (param_2 == VCP) {
-    return (param_1 & 3) != 0;
+  if (type == VCP) {
+    return (vcpFlags & 3) != 0;
   }
-  if (param_2 != VCP_LANDSCAPE) {
+  if (type != VCP_LANDSCAPE) {
     return false;
   }
-  return (bool)((byte)(param_1 >> 2) & 1);
+  return (bool)((byte)(vcpFlags >> 2) & 1);
 }
 
 
@@ -153,7 +153,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::call(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+       *this,hclClothInstance *p0,StateChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d968cb. Too many branches */
@@ -169,7 +169,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d968eb. Too many branches */
@@ -185,7 +185,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
 ::call(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
-       *this,hclSimClothInstance *param_1,VCPFlagChangedInfo *param_2)
+       *this,hclSimClothInstance *p0,VCPFlagChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d9690b. Too many branches */
@@ -201,7 +201,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
 ::call(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
-       *this,hclSimClothInstance *param_1,bool param_2)
+       *this,hclSimClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d9692b. Too many branches */
@@ -217,7 +217,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::call(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-       *this,hclWorld *param_1,float param_2)
+       *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d9694b. Too many branches */
@@ -233,7 +233,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::call(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-       *this,hclWorld *param_1,hclClothInstance *param_2)
+       *this,hclWorld *p0,hclClothInstance *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d9696b. Too many branches */
@@ -249,20 +249,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -275,20 +275,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -301,20 +301,20 @@ uint __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -327,20 +327,20 @@ uint __thiscall
 hkSignal2<hclSimClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -353,20 +353,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::matchMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -379,20 +379,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::matchMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -406,7 +406,7 @@ hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>:
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             *this,hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_60359ef4 local_18;
@@ -414,7 +414,7 @@ MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtu
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            (param_1,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
+            (signal,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
              "Unnamed");
   return;
 }
@@ -426,7 +426,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_eb5137c9 local_18;
@@ -434,7 +434,7 @@ MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtu
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            (param_1,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
+            (signal,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
              "Unnamed");
   return;
 }
@@ -447,7 +447,7 @@ hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_cons
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
             *this,hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_cd83d76b local_18;
@@ -455,7 +455,7 @@ MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtu
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
-            (param_1,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
+            (signal,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
              "Unnamed");
   return;
 }
@@ -467,7 +467,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
-            *this,hkSignal2<hclSimClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclSimClothInstance_*,bool> *signal)
 
 {
   pmf_9d33f814 local_18;
@@ -475,7 +475,7 @@ MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtu
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
-            (param_1,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
+            (signal,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
              "Unnamed");
   return;
 }
@@ -487,7 +487,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::subscribe(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-            *this,hkSignal2<hclWorld_*,float> *param_1)
+            *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_69174fa1 local_18;
@@ -495,7 +495,7 @@ MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtu
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-            (param_1,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
+            (signal,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
              "Unnamed");
   return;
 }
@@ -507,7 +507,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::subscribe(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *param_1)
+            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *signal)
 
 {
   pmf_000b6e38 local_18;
@@ -515,7 +515,7 @@ MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtu
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            (param_1,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
+            (signal,(hclVirtualCollisionPointsViewerBase_Deprecated *)this->_padding_,&local_18,
              "Unnamed");
   return;
 }
@@ -527,11 +527,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -542,11 +542,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -557,11 +557,11 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -572,11 +572,11 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,bool>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -587,11 +587,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
 ::getMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -602,11 +602,11 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::getMethod(MemberSlot<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -631,8 +631,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
           (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *this,
-          hclVirtualCollisionPointsViewerBase_Deprecated *param_1,pmf_60359ef4 *param_2,
-          char *param_3)
+          hclVirtualCollisionPointsViewerBase_Deprecated *object,pmf_60359ef4 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -646,11 +645,11 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
@@ -676,8 +675,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
           (hkSignal2<hclClothInstance_*,bool> *this,
-          hclVirtualCollisionPointsViewerBase_Deprecated *param_1,pmf_eb5137c9 *param_2,
-          char *param_3)
+          hclVirtualCollisionPointsViewerBase_Deprecated *object,pmf_eb5137c9 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -691,11 +689,11 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -718,8 +716,8 @@ Slot * __thiscall
 hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>::
 subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
           (hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>
-           *this,hclVirtualCollisionPointsViewerBase_Deprecated *param_1,pmf_cd83d76b *param_2,
-          char *param_3)
+           *this,hclVirtualCollisionPointsViewerBase_Deprecated *object,pmf_cd83d76b *method,
+          char *name)
 
 {
   undefined8 uVar1;
@@ -733,11 +731,11 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>)
@@ -763,8 +761,7 @@ Slot * __thiscall
 hkSignal2<hclSimClothInstance_*,bool>::
 subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
           (hkSignal2<hclSimClothInstance_*,bool> *this,
-          hclVirtualCollisionPointsViewerBase_Deprecated *param_1,pmf_9d33f814 *param_2,
-          char *param_3)
+          hclVirtualCollisionPointsViewerBase_Deprecated *object,pmf_9d33f814 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -778,11 +775,11 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclSimClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclSimClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -804,8 +801,8 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclVirtualCollisionPointsViewerBase_Deprecated *param_1
-          ,pmf_69174fa1 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclVirtualCollisionPointsViewerBase_Deprecated *object,
+          pmf_69174fa1 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -819,11 +816,11 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -846,8 +843,7 @@ Slot * __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
           (hkSignal2<hclWorld_*,hclClothInstance_*> *this,
-          hclVirtualCollisionPointsViewerBase_Deprecated *param_1,pmf_000b6e38 *param_2,
-          char *param_3)
+          hclVirtualCollisionPointsViewerBase_Deprecated *object,pmf_000b6e38 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -861,11 +857,11 @@ subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtua
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclVirtualCollisionPointsViewerBase_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -903,7 +899,7 @@ hclVirtualCollisionPointsLandscapeViewer_Deprecated::getProcessTag
 
 void __thiscall
 _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
-          (ClothAddedVCPCallback *this,hkVector4f *param_1,float param_2,ulong64 param_3)
+          (ClothAddedVCPCallback *this,hkVector4f *pos,float radius,ulong64 particleGraphicsID)
 
 {
   hkMemoryRouter *phVar1;
@@ -938,7 +934,7 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
   ulonglong local_48;
   
   auVar9._4_60_ = in_register_00001284;
-  auVar9._0_4_ = param_2;
+  auVar9._0_4_ = radius;
   local_48 = __security_cookie ^ (ulonglong)auStack_f8;
   local_88 = CONCAT44(g_vectorfConstants[0x20].m128_i32[1],g_vectorfConstants[0x20].m128_i32[0]);
   uStack_80 = CONCAT44(g_vectorfConstants[0x20].m128_i32[3],g_vectorfConstants[0x20].m128_i32[2]);
@@ -953,7 +949,7 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
     local_d0 = (uint)this->_padding_;
     local_d8 = &local_88;
     (**(code **)(*(longlong *)this->_padding_ + 0x30))
-              ((longlong *)this->_padding_,local_a0,param_3,*this->m_unitSphereID);
+              ((longlong *)this->_padding_,local_a0,particleGraphicsID,*this->m_unitSphereID);
     auVar8 = auVar9._0_16_;
     if (local_a0[0] < 0) {
       fStack_8c = 1.0;
@@ -984,7 +980,7 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
         local_a4 = local_b8[0];
       }
       *local_b0 = phVar2;
-      *this->m_unitSphereID = param_3;
+      *this->m_unitSphereID = particleGraphicsID;
       local_c0 = (undefined4)this->_padding_;
       local_d0 = this->m_sphereColor;
       local_c8 = 7;
@@ -1000,8 +996,8 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
         auVar8 = auVar9._0_16_;
       }
     }
-    uStack_58 = (param_1->m_quad).m128_u64[0];
-    uStack_50 = (param_1->m_quad).m128_u64[1];
+    uStack_58 = (pos->m_quad).m128_u64[0];
+    uStack_50 = (pos->m_quad).m128_u64[1];
     auVar8 = vshufps_avx(auVar8,auVar8,0);
     fVar4 = auVar8._0_4_;
     fVar5 = auVar8._4_4_;
@@ -1020,11 +1016,11 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
     local_68._8_4_ = fVar6 * (float)g_vectorfConstants[0x22].m128_u64[1];
     local_68._12_4_ = fVar7 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20);
     (**(code **)(*(longlong *)this->_padding_ + 0x60))
-              ((longlong *)this->_padding_,local_b8,param_3,&local_88);
+              ((longlong *)this->_padding_,local_b8,particleGraphicsID,&local_88);
   }
   else {
     local_98 = SUB1612(ZEXT816(0),0) << 0x20;
-    fStack_8c = param_2;
+    fStack_8c = radius;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -1052,13 +1048,13 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
     }
     *local_b0 = phVar2;
     local_c0 = (undefined4)this->_padding_;
-    uStack_58 = (param_1->m_quad).m128_u64[0];
-    uStack_50 = (param_1->m_quad).m128_u64[1];
+    uStack_58 = (pos->m_quad).m128_u64[0];
+    uStack_50 = (pos->m_quad).m128_u64[1];
     local_d0 = this->m_sphereColor;
     local_c8 = 7;
     local_d8 = &local_88;
     (**(code **)(*(longlong *)this->_padding_ + 0x28))
-              ((longlong *)this->_padding_,local_a0,param_3,&local_b0);
+              ((longlong *)this->_padding_,local_a0,particleGraphicsID,&local_b0);
     hkReferencedObject::removeReference((hkReferencedObject *)phVar2);
     phVar3 = hkMemHeapAllocator();
     local_a8 = 0;
@@ -1079,7 +1075,7 @@ _anon_695838BB::ClothAddedVCPCallback::handleVirtualCollisionPoint
 
 void __thiscall
 _anon_695838BB::ClothUpdatedVCPCallback::handleVirtualCollisionPoint
-          (ClothUpdatedVCPCallback *this,hkVector4f *param_1,float param_2,ulong64 param_3)
+          (ClothUpdatedVCPCallback *this,hkVector4f *pos,float radius,ulong64 particleGraphicsID)
 
 {
   undefined1 auVar1 [16];
@@ -1101,14 +1097,14 @@ _anon_695838BB::ClothUpdatedVCPCallback::handleVirtualCollisionPoint
   ulonglong local_18;
   
   auVar3._4_60_ = in_register_00001284;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = radius;
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
   local_58 = CONCAT44(g_vectorfConstants[0x20].m128_i32[1],g_vectorfConstants[0x20].m128_i32[0]);
   uStack_50 = CONCAT44(g_vectorfConstants[0x20].m128_i32[3],g_vectorfConstants[0x20].m128_i32[2]);
   uStack_48 = CONCAT44(g_vectorfConstants[0x21].m128_i32[1],g_vectorfConstants[0x21].m128_i32[0]);
   uStack_40 = CONCAT44(g_vectorfConstants[0x21].m128_i32[3],g_vectorfConstants[0x21].m128_i32[2]);
-  uStack_28 = (param_1->m_quad).m128_u64[0];
-  uStack_20 = (param_1->m_quad).m128_u64[1];
+  uStack_28 = (pos->m_quad).m128_u64[0];
+  uStack_20 = (pos->m_quad).m128_u64[1];
   local_38.m128_u64[1] = g_vectorfConstants[0x22].m128_u64[1];
   local_38.m128_u64[0] = g_vectorfConstants[0x22].m128_u64[0];
   if (*(longlong *)&this->field_0x8 == 0) {
@@ -1131,7 +1127,7 @@ _anon_695838BB::ClothUpdatedVCPCallback::handleVirtualCollisionPoint
     local_38._12_4_ = fVar6 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20);
   }
   (**(code **)(**(longlong **)&this->field_0x10 + 0x60))
-            (*(longlong **)&this->field_0x10,local_68,param_3,&local_58);
+            (*(longlong **)&this->field_0x10,local_68,particleGraphicsID,&local_58);
   return;
 }
 
@@ -1140,13 +1136,13 @@ _anon_695838BB::ClothUpdatedVCPCallback::handleVirtualCollisionPoint
 
 void __thiscall
 _anon_695838BB::ClothRemovedVCPCallback::handleVirtualCollisionPoint
-          (ClothRemovedVCPCallback *this,hkVector4f *param_1,float param_2,ulong64 param_3)
+          (ClothRemovedVCPCallback *this,hkVector4f *pos,float radius,ulong64 particleGraphicsID)
 
 {
   undefined1 local_res8 [32];
   
   (**(code **)(**(longlong **)&this->field_0x10 + 0x88))
-            (*(longlong **)&this->field_0x10,local_res8,param_3);
+            (*(longlong **)&this->field_0x10,local_res8,particleGraphicsID);
   return;
 }
 
@@ -1159,8 +1155,8 @@ _anon_695838BB::ClothRemovedVCPCallback::handleVirtualCollisionPoint
 void __thiscall
 hclVirtualCollisionPointsViewerBaseEx::
 handleVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallback>
-          (hclVirtualCollisionPointsViewerBaseEx *this,ClothAddedVCPCallback *param_1,
-          hclSimClothInstance *param_2,ushort param_3)
+          (hclVirtualCollisionPointsViewerBaseEx *this,ClothAddedVCPCallback *callbackHandler,
+          hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   float fVar1;
@@ -1197,17 +1193,17 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallback>
   undefined1 local_48 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_f8;
-  phVar3 = param_2->m_simClothData;
+  phVar3 = simCloth->m_simClothData;
   if ((phVar3->m_virtualCollisionPointsData).m_numVCPoints != 0) {
-    local_d8[0] = *(uchar *)((longlong)&param_1->_padding_ + 4);
+    local_d8[0] = *(uchar *)((longlong)&callbackHandler->_padding_ + 4);
     uVar9 = 0;
     local_d4 = 0;
     local_d0 = (hkPackInt<14>)
-               ((ulonglong)local_d0 ^ (ulonglong)(((uint)param_3 ^ local_d0.m_value) & 0x3fff));
+               ((ulonglong)local_d0 ^ (ulonglong)(((uint)simClothId ^ local_d0.m_value) & 0x3fff));
     local_d6 = 0;
-    local_c8 = param_2;
+    local_c8 = simCloth;
     bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                      (*(hkServerObjectSerializer **)(param_1->_padding_ + 0x38),
+                      (*(hkServerObjectSerializer **)(callbackHandler->_padding_ + 0x38),
                        (Type *)&hclVdbVCPGeometry::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                       (local_d8,&local_d0,&local_d6);
@@ -1255,7 +1251,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallback>
                     local_b8._4_4_ = fVar1 * auVar17._4_4_ + auVar16._4_4_;
                     local_b8._8_4_ = fVar1 * auVar17._8_4_ + auVar16._8_4_;
                     local_b8._12_4_ = fVar1 * auVar17._12_4_ + auVar16._12_4_;
-                    (**(code **)param_1->_padding_)(param_1,local_b8,auVar18._0_8_,lVar13);
+                    (**(code **)callbackHandler->_padding_)
+                              (callbackHandler,local_b8,auVar18._0_8_,lVar13);
                     bVar6 = (char)uVar11 + 1;
                     uVar11 = (ushort)bVar6;
                     lVar13 = lVar13 + 1;
@@ -1306,7 +1303,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallback>
                     local_a8._8_4_ = fVar2 * auVar17._8_4_ + auVar16._8_4_ + fVar1 * auVar19._8_4_;
                     local_a8._12_4_ =
                          fVar2 * auVar17._12_4_ + auVar16._12_4_ + fVar1 * auVar19._12_4_;
-                    (**(code **)param_1->_padding_)(param_1,local_a8,auVar18._0_8_,lVar13);
+                    (**(code **)callbackHandler->_padding_)
+                              (callbackHandler,local_a8,auVar18._0_8_,lVar13);
                     bVar6 = (char)uVar11 + 1;
                     uVar11 = (ushort)bVar6;
                     lVar13 = lVar13 + 1;
@@ -1338,8 +1336,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallback>
 void __thiscall
 hclVirtualCollisionPointsViewerBaseEx::
 handleVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCallback>
-          (hclVirtualCollisionPointsViewerBaseEx *this,ClothRemovedVCPCallback *param_1,
-          hclSimClothInstance *param_2,ushort param_3)
+          (hclVirtualCollisionPointsViewerBaseEx *this,ClothRemovedVCPCallback *callbackHandler,
+          hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   float fVar1;
@@ -1376,17 +1374,18 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCallback>
   undefined1 local_48 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_f8;
-  phVar3 = param_2->m_simClothData;
+  phVar3 = simCloth->m_simClothData;
   if ((phVar3->m_virtualCollisionPointsData).m_numVCPoints != 0) {
-    local_d8[0] = param_1->field_0x24;
+    local_d8[0] = callbackHandler->field_0x24;
     uVar9 = 0;
     local_d4 = 0;
     local_d0 = (hkPackInt<14>)
-               ((ulonglong)local_d0 ^ (ulonglong)(((uint)param_3 ^ local_d0.m_value) & 0x3fff));
+               ((ulonglong)local_d0 ^ (ulonglong)(((uint)simClothId ^ local_d0.m_value) & 0x3fff));
     local_d6 = 0;
-    local_c8 = param_2;
+    local_c8 = simCloth;
     bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                      (*(hkServerObjectSerializer **)(*(longlong *)&param_1->field_0x18 + 0x38),
+                      (*(hkServerObjectSerializer **)
+                        (*(longlong *)&callbackHandler->field_0x18 + 0x38),
                        (Type *)&hclVdbVCPGeometry::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                       (local_d8,&local_d0,&local_d6);
@@ -1434,7 +1433,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCallback>
                     local_b8._4_4_ = fVar1 * auVar17._4_4_ + auVar16._4_4_;
                     local_b8._8_4_ = fVar1 * auVar17._8_4_ + auVar16._8_4_;
                     local_b8._12_4_ = fVar1 * auVar17._12_4_ + auVar16._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_b8,auVar18._0_8_,lVar13);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_b8,auVar18._0_8_,lVar13);
                     bVar6 = (char)uVar11 + 1;
                     uVar11 = (ushort)bVar6;
                     lVar13 = lVar13 + 1;
@@ -1485,7 +1485,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCallback>
                     local_a8._8_4_ = fVar2 * auVar17._8_4_ + auVar16._8_4_ + fVar1 * auVar19._8_4_;
                     local_a8._12_4_ =
                          fVar2 * auVar17._12_4_ + auVar16._12_4_ + fVar1 * auVar19._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_a8,auVar18._0_8_,lVar13);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_a8,auVar18._0_8_,lVar13);
                     bVar6 = (char)uVar11 + 1;
                     uVar11 = (ushort)bVar6;
                     lVar13 = lVar13 + 1;
@@ -1517,8 +1518,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCallback>
 void __thiscall
 hclVirtualCollisionPointsViewerBaseEx::
 handleVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
-          (hclVirtualCollisionPointsViewerBaseEx *this,ClothUpdatedVCPCallback *param_1,
-          hclSimClothInstance *param_2,ushort param_3)
+          (hclVirtualCollisionPointsViewerBaseEx *this,ClothUpdatedVCPCallback *callbackHandler,
+          hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   float fVar1;
@@ -1555,17 +1556,18 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
   undefined1 local_48 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_f8;
-  phVar3 = param_2->m_simClothData;
+  phVar3 = simCloth->m_simClothData;
   if ((phVar3->m_virtualCollisionPointsData).m_numVCPoints != 0) {
-    local_d8[0] = param_1->field_0x24;
+    local_d8[0] = callbackHandler->field_0x24;
     uVar9 = 0;
     local_d4 = 0;
     local_d0 = (hkPackInt<14>)
-               ((ulonglong)local_d0 ^ (ulonglong)(((uint)param_3 ^ local_d0.m_value) & 0x3fff));
+               ((ulonglong)local_d0 ^ (ulonglong)(((uint)simClothId ^ local_d0.m_value) & 0x3fff));
     local_d6 = 0;
-    local_c8 = param_2;
+    local_c8 = simCloth;
     bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                      (*(hkServerObjectSerializer **)(*(longlong *)&param_1->field_0x18 + 0x38),
+                      (*(hkServerObjectSerializer **)
+                        (*(longlong *)&callbackHandler->field_0x18 + 0x38),
                        (Type *)&hclVdbVCPGeometry::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                       (local_d8,&local_d0,&local_d6);
@@ -1613,7 +1615,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
                     local_b8._4_4_ = fVar1 * auVar17._4_4_ + auVar16._4_4_;
                     local_b8._8_4_ = fVar1 * auVar17._8_4_ + auVar16._8_4_;
                     local_b8._12_4_ = fVar1 * auVar17._12_4_ + auVar16._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_b8,auVar18._0_8_,lVar13);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_b8,auVar18._0_8_,lVar13);
                     bVar6 = (char)uVar11 + 1;
                     uVar11 = (ushort)bVar6;
                     lVar13 = lVar13 + 1;
@@ -1664,7 +1667,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
                     local_a8._8_4_ = fVar2 * auVar17._8_4_ + auVar16._8_4_ + fVar1 * auVar19._8_4_;
                     local_a8._12_4_ =
                          fVar2 * auVar17._12_4_ + auVar16._12_4_ + fVar1 * auVar19._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_a8,auVar18._0_8_,lVar13);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_a8,auVar18._0_8_,lVar13);
                     bVar6 = (char)uVar11 + 1;
                     uVar11 = (ushort)bVar6;
                     lVar13 = lVar13 + 1;
@@ -1696,8 +1700,8 @@ handleVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
 void __thiscall
 hclVirtualCollisionPointsViewerBaseEx::
 handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallback>
-          (hclVirtualCollisionPointsViewerBaseEx *this,ClothAddedVCPCallback *param_1,
-          hclSimClothInstance *param_2,ushort param_3)
+          (hclVirtualCollisionPointsViewerBaseEx *this,ClothAddedVCPCallback *callbackHandler,
+          hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   float fVar1;
@@ -1734,17 +1738,17 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallba
   undefined1 local_48 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_f8;
-  phVar3 = param_2->m_simClothData;
+  phVar3 = simCloth->m_simClothData;
   if ((phVar3->m_virtualCollisionPointsData).m_numLandscapeVCPoints != 0) {
-    local_d8[0] = *(uchar *)((longlong)&param_1->_padding_ + 4);
+    local_d8[0] = *(uchar *)((longlong)&callbackHandler->_padding_ + 4);
     uVar8 = 0;
     local_d4 = 0;
     local_d0 = (hkPackInt<14>)
-               ((ulonglong)local_d0 ^ (ulonglong)(((uint)param_3 ^ local_d0.m_value) & 0x3fff));
+               ((ulonglong)local_d0 ^ (ulonglong)(((uint)simClothId ^ local_d0.m_value) & 0x3fff));
     local_d6 = 0;
-    local_c8 = param_2;
+    local_c8 = simCloth;
     bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                      (*(hkServerObjectSerializer **)(param_1->_padding_ + 0x38),
+                      (*(hkServerObjectSerializer **)(callbackHandler->_padding_ + 0x38),
                        (Type *)&hclVdbVCPGeometry::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                       (local_d8,&local_d0,&local_d6);
@@ -1793,7 +1797,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallba
                     local_b8._4_4_ = fVar1 * auVar17._4_4_ + auVar16._4_4_;
                     local_b8._8_4_ = fVar1 * auVar17._8_4_ + auVar16._8_4_;
                     local_b8._12_4_ = fVar1 * auVar17._12_4_ + auVar16._12_4_;
-                    (**(code **)param_1->_padding_)(param_1,local_b8,auVar18._0_8_,lVar12);
+                    (**(code **)callbackHandler->_padding_)
+                              (callbackHandler,local_b8,auVar18._0_8_,lVar12);
                     bVar6 = (char)uVar10 + 1;
                     uVar10 = (ushort)bVar6;
                     lVar12 = lVar12 + 1;
@@ -1846,7 +1851,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallba
                     local_a8._8_4_ = fVar2 * auVar17._8_4_ + auVar16._8_4_ + fVar1 * auVar19._8_4_;
                     local_a8._12_4_ =
                          fVar2 * auVar17._12_4_ + auVar16._12_4_ + fVar1 * auVar19._12_4_;
-                    (**(code **)param_1->_padding_)(param_1,local_a8,auVar18._0_8_,lVar12);
+                    (**(code **)callbackHandler->_padding_)
+                              (callbackHandler,local_a8,auVar18._0_8_,lVar12);
                     bVar6 = (char)uVar10 + 1;
                     uVar10 = (ushort)bVar6;
                     lVar12 = lVar12 + 1;
@@ -1878,8 +1884,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothAddedVCPCallba
 void __thiscall
 hclVirtualCollisionPointsViewerBaseEx::
 handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCallback>
-          (hclVirtualCollisionPointsViewerBaseEx *this,ClothRemovedVCPCallback *param_1,
-          hclSimClothInstance *param_2,ushort param_3)
+          (hclVirtualCollisionPointsViewerBaseEx *this,ClothRemovedVCPCallback *callbackHandler,
+          hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   float fVar1;
@@ -1916,17 +1922,18 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCall
   undefined1 local_48 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_f8;
-  phVar3 = param_2->m_simClothData;
+  phVar3 = simCloth->m_simClothData;
   if ((phVar3->m_virtualCollisionPointsData).m_numLandscapeVCPoints != 0) {
-    local_d8[0] = param_1->field_0x24;
+    local_d8[0] = callbackHandler->field_0x24;
     uVar8 = 0;
     local_d4 = 0;
     local_d0 = (hkPackInt<14>)
-               ((ulonglong)local_d0 ^ (ulonglong)(((uint)param_3 ^ local_d0.m_value) & 0x3fff));
+               ((ulonglong)local_d0 ^ (ulonglong)(((uint)simClothId ^ local_d0.m_value) & 0x3fff));
     local_d6 = 0;
-    local_c8 = param_2;
+    local_c8 = simCloth;
     bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                      (*(hkServerObjectSerializer **)(*(longlong *)&param_1->field_0x18 + 0x38),
+                      (*(hkServerObjectSerializer **)
+                        (*(longlong *)&callbackHandler->field_0x18 + 0x38),
                        (Type *)&hclVdbVCPGeometry::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                       (local_d8,&local_d0,&local_d6);
@@ -1975,7 +1982,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCall
                     local_b8._4_4_ = fVar1 * auVar17._4_4_ + auVar16._4_4_;
                     local_b8._8_4_ = fVar1 * auVar17._8_4_ + auVar16._8_4_;
                     local_b8._12_4_ = fVar1 * auVar17._12_4_ + auVar16._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_b8,auVar18._0_8_,lVar12);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_b8,auVar18._0_8_,lVar12);
                     bVar6 = (char)uVar10 + 1;
                     uVar10 = (ushort)bVar6;
                     lVar12 = lVar12 + 1;
@@ -2028,7 +2036,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCall
                     local_a8._8_4_ = fVar2 * auVar17._8_4_ + auVar16._8_4_ + fVar1 * auVar19._8_4_;
                     local_a8._12_4_ =
                          fVar2 * auVar17._12_4_ + auVar16._12_4_ + fVar1 * auVar19._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_a8,auVar18._0_8_,lVar12);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_a8,auVar18._0_8_,lVar12);
                     bVar6 = (char)uVar10 + 1;
                     uVar10 = (ushort)bVar6;
                     lVar12 = lVar12 + 1;
@@ -2060,8 +2069,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothRemovedVCPCall
 void __thiscall
 hclVirtualCollisionPointsViewerBaseEx::
 handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
-          (hclVirtualCollisionPointsViewerBaseEx *this,ClothUpdatedVCPCallback *param_1,
-          hclSimClothInstance *param_2,ushort param_3)
+          (hclVirtualCollisionPointsViewerBaseEx *this,ClothUpdatedVCPCallback *callbackHandler,
+          hclSimClothInstance *simCloth,ushort simClothId)
 
 {
   float fVar1;
@@ -2098,17 +2107,18 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCall
   undefined1 local_48 [16];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_f8;
-  phVar3 = param_2->m_simClothData;
+  phVar3 = simCloth->m_simClothData;
   if ((phVar3->m_virtualCollisionPointsData).m_numLandscapeVCPoints != 0) {
-    local_d8[0] = param_1->field_0x24;
+    local_d8[0] = callbackHandler->field_0x24;
     uVar8 = 0;
     local_d4 = 0;
     local_d0 = (hkPackInt<14>)
-               ((ulonglong)local_d0 ^ (ulonglong)(((uint)param_3 ^ local_d0.m_value) & 0x3fff));
+               ((ulonglong)local_d0 ^ (ulonglong)(((uint)simClothId ^ local_d0.m_value) & 0x3fff));
     local_d6 = 0;
-    local_c8 = param_2;
+    local_c8 = simCloth;
     bVar6 = hkServerObjectSerializer::getOrCreateTypeStreamId
-                      (*(hkServerObjectSerializer **)(*(longlong *)&param_1->field_0x18 + 0x38),
+                      (*(hkServerObjectSerializer **)
+                        (*(longlong *)&callbackHandler->field_0x18 + 0x38),
                        (Type *)&hclVdbVCPGeometry::typeData);
     uVar7 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                       (local_d8,&local_d0,&local_d6);
@@ -2157,7 +2167,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCall
                     local_b8._4_4_ = fVar1 * auVar17._4_4_ + auVar16._4_4_;
                     local_b8._8_4_ = fVar1 * auVar17._8_4_ + auVar16._8_4_;
                     local_b8._12_4_ = fVar1 * auVar17._12_4_ + auVar16._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_b8,auVar18._0_8_,lVar12);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_b8,auVar18._0_8_,lVar12);
                     bVar6 = (char)uVar10 + 1;
                     uVar10 = (ushort)bVar6;
                     lVar12 = lVar12 + 1;
@@ -2210,7 +2221,8 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCall
                     local_a8._8_4_ = fVar2 * auVar17._8_4_ + auVar16._8_4_ + fVar1 * auVar19._8_4_;
                     local_a8._12_4_ =
                          fVar2 * auVar17._12_4_ + auVar16._12_4_ + fVar1 * auVar19._12_4_;
-                    (*(code *)**(undefined8 **)param_1)(param_1,local_a8,auVar18._0_8_,lVar12);
+                    (*(code *)**(undefined8 **)callbackHandler)
+                              (callbackHandler,local_a8,auVar18._0_8_,lVar12);
                     bVar6 = (char)uVar10 + 1;
                     uVar10 = (ushort)bVar6;
                     lVar12 = lVar12 + 1;
@@ -2239,11 +2251,11 @@ handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCall
 hclVirtualCollisionPointsViewerBase_Deprecated * __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::hclVirtualCollisionPointsViewerBase_Deprecated
           (hclVirtualCollisionPointsViewerBase_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,SubType param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,SubType type)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
-  this->m_type = param_2;
+  hclViewer::hclViewer((hclViewer *)this,contexts);
+  this->m_type = type;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   this->m_unitSphereID = 0xffffffff;
@@ -2259,7 +2271,7 @@ hclVirtualCollisionPointsViewerBase_Deprecated::hclVirtualCollisionPointsViewerB
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::worldAddedCallback
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *param_1)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -2269,9 +2281,9 @@ hclVirtualCollisionPointsViewerBase_Deprecated::worldAddedCallback
   code *local_28;
   undefined8 uStack_20;
   
-  if (param_1 != (hclWorld *)0x0) {
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+  if (world != (hclWorld *)0x0) {
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar3 = 0;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
@@ -2279,7 +2291,7 @@ hclVirtualCollisionPointsViewerBase_Deprecated::worldAddedCallback
     }
     if (uVar4 != 0) {
       do {
-        onClothAdded(this,param_1,(hclClothInstance *)*puVar2);
+        onClothAdded(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -2288,19 +2300,19 @@ hclVirtualCollisionPointsViewerBase_Deprecated::worldAddedCallback
     local_28 = onClothAdded;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,this,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,this,
                (pmf_000b6e38 *)&local_28,(char *)0x0);
     uStack_20._0_4_ = 0;
     local_28 = onClothRemoved;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,this
-               ,(pmf_000b6e38 *)&local_28,(char *)0x0);
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,this,
+               (pmf_000b6e38 *)&local_28,(char *)0x0);
     uStack_20 = (ulonglong)uStack_20._4_4_ << 0x20;
     local_28 = onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,this,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,this,
                (pmf_69174fa1 *)&local_28,(char *)0x0);
   }
   return;
@@ -2311,7 +2323,7 @@ hclVirtualCollisionPointsViewerBase_Deprecated::worldAddedCallback
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::worldRemovedCallback
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *param_1)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -2319,20 +2331,20 @@ hclVirtualCollisionPointsViewerBase_Deprecated::worldRemovedCallback
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
     uVar3 = 0;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
       uVar4 = uVar3;
     }
     if (uVar4 != 0) {
       do {
-        onClothRemoved(this,param_1,(hclClothInstance *)*puVar2);
+        onClothRemoved(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -2346,18 +2358,18 @@ hclVirtualCollisionPointsViewerBase_Deprecated::worldRemovedCallback
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onClothAdded
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *param_1,
-          hclClothInstance *param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *world,
+          hclClothInstance *cloth)
 
 {
   code *local_18;
   undefined8 uStack_10;
   
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    if (((param_2->m_update).m_bool != '\0') && (param_2->m_viewersEnabled != false)) {
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
       EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
       hclVirtualCollisionPointsViewerBaseEx::addCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_2);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth);
       LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     }
     uStack_10._0_4_ = 0;
@@ -2365,26 +2377,25 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onClothAdded
     hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
               ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *)
-               &param_2->m_signals,this,(pmf_60359ef4 *)&local_18,(char *)0x0);
+               &cloth->m_signals,this,(pmf_60359ef4 *)&local_18,(char *)0x0);
     uStack_10._0_4_ = 0;
     local_18 = onEnableUpdateChanged;
     hkSignal2<hclClothInstance_*,bool>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclClothInstance_*,bool)>
-              ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_enableUpdateChanged,
-               this,(pmf_eb5137c9 *)&local_18,(char *)0x0);
+              ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_enableUpdateChanged,this,
+               (pmf_eb5137c9 *)&local_18,(char *)0x0);
     uStack_10._0_4_ = 0;
     local_18 = onVCPFlagsChanged;
     hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&)>
               ((hkSignal2<hclSimClothInstance_*,hclClothInstanceSignals::VCPFlagChangedInfo_const_&>
-                *)&(param_2->m_signals).m_vcpFlagsChanged,this,(pmf_cd83d76b *)&local_18,(char *)0x0
-              );
+                *)&(cloth->m_signals).m_vcpFlagsChanged,this,(pmf_cd83d76b *)&local_18,(char *)0x0);
     uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
     local_18 = onLandscapeCollisionEnabled;
     hkSignal2<hclSimClothInstance_*,bool>::
     subscribe<hclVirtualCollisionPointsViewerBase_Deprecated,void_(__cdecl_hclVirtualCollisionPointsViewerBase_Deprecated::*)(hclSimClothInstance_*,bool)>
               ((hkSignal2<hclSimClothInstance_*,bool> *)
-               &(param_2->m_signals).m_landscapeCollisionEnabled,this,(pmf_9d33f814 *)&local_18,
+               &(cloth->m_signals).m_landscapeCollisionEnabled,this,(pmf_9d33f814 *)&local_18,
                (char *)0x0);
   }
   return;
@@ -2395,19 +2406,19 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onClothAdded
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onClothRemoved
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *param_1,
-          hclClothInstance *param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *world,
+          hclClothInstance *cloth)
 
 {
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    hkSignal::unsubscribeAll((hkSignal *)&param_2->m_signals,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_enableUpdateChanged,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_vcpFlagsChanged,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_landscapeCollisionEnabled,this);
-    if (((param_2->m_update).m_bool != '\0') && (param_2->m_viewersEnabled != false)) {
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_enableUpdateChanged,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_vcpFlagsChanged,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_landscapeCollisionEnabled,this);
+    if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
       EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
       hclVirtualCollisionPointsViewerBaseEx::removeCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_2,param_2->m_currentState);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth,cloth->m_currentState);
       LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     }
   }
@@ -2419,19 +2430,18 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onClothRemoved
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onEnableUpdateChanged
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclClothInstance *param_1,
-          bool param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclClothInstance *cloth,bool update)
 
 {
-  if (param_1->m_viewersEnabled != false) {
+  if (cloth->m_viewersEnabled != false) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
+    if (update) {
       hclVirtualCollisionPointsViewerBaseEx::addCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth);
     }
     else {
       hclVirtualCollisionPointsViewerBaseEx::removeCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1,param_1->m_currentState);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth,cloth->m_currentState);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -2443,16 +2453,16 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onEnableUpdateChanged
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onStateChanged
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclClothInstance *param_1,
-          StateChangedInfo *param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclClothInstance *cloth,
+          StateChangedInfo *info)
 
 {
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     hclVirtualCollisionPointsViewerBaseEx::removeCloth
-              ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1,param_2->m_previousState);
+              ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth,info->m_previousState);
     hclVirtualCollisionPointsViewerBaseEx::addCloth
-              ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+              ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -2463,8 +2473,8 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onStateChanged
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onVCPFlagsChanged
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclSimClothInstance *param_1,
-          VCPFlagChangedInfo *param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclSimClothInstance *simCloth,
+          VCPFlagChangedInfo *info)
 
 {
   ulong64 uVar1;
@@ -2473,22 +2483,22 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onVCPFlagsChanged
   ulong64 local_res10 [2];
   hclSimClothInstance *local_res20;
   
-  if ((param_1->m_clothInstance->m_viewersEnabled != false) &&
-     ((param_1->m_clothInstance->m_update).m_bool != '\0')) {
+  if ((simCloth->m_clothInstance->m_viewersEnabled != false) &&
+     ((simCloth->m_clothInstance->m_update).m_bool != '\0')) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     local_res10[0] = 0x7fffffff;
-    local_res20 = param_1;
+    local_res20 = simCloth;
     puVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
              getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                              *)&this->m_simClothInstanceToVCPFlagsMap,(ulong64 *)&local_res20,
                             local_res10);
     uVar1 = *puVar3;
-    uVar2 = `anonymous_namespace'::getVCPFlags(param_1);
+    uVar2 = `anonymous_namespace'::getVCPFlags(simCloth);
     if (uVar2 != (uint)uVar1) {
       hclVirtualCollisionPointsViewerBaseEx::removeSimCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,simCloth);
       hclVirtualCollisionPointsViewerBaseEx::addSimCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,simCloth);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -2500,8 +2510,8 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onVCPFlagsChanged
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onLandscapeCollisionEnabled
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclSimClothInstance *param_1,
-          bool param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclSimClothInstance *simCloth,
+          bool enable)
 
 {
   ulong64 uVar1;
@@ -2510,22 +2520,22 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onLandscapeCollisionEnabled
   ulong64 local_res10;
   hclSimClothInstance *local_res20;
   
-  if ((param_1->m_clothInstance->m_viewersEnabled != false) &&
-     ((param_1->m_clothInstance->m_update).m_bool != '\0')) {
+  if ((simCloth->m_clothInstance->m_viewersEnabled != false) &&
+     ((simCloth->m_clothInstance->m_update).m_bool != '\0')) {
     local_res10 = 0x7fffffff;
-    local_res20 = param_1;
+    local_res20 = simCloth;
     puVar3 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
              getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                              *)&this->m_simClothInstanceToVCPFlagsMap,(ulong64 *)&local_res20,
                             &local_res10);
     uVar1 = *puVar3;
-    uVar2 = `anonymous_namespace'::getVCPFlags(param_1);
+    uVar2 = `anonymous_namespace'::getVCPFlags(simCloth);
     if (uVar2 != (uint)uVar1) {
       EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
       hclVirtualCollisionPointsViewerBaseEx::removeSimCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,simCloth);
       hclVirtualCollisionPointsViewerBaseEx::addSimCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,simCloth);
       LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
     }
   }
@@ -2537,23 +2547,23 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onLandscapeCollisionEnabled
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onPostStep
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *param_1,float param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclWorld *world,float timestep)
 
 {
   longlong *plVar1;
   int *piVar2;
   SubType SVar3;
-  int iVar4;
+  int simClothDataIndex;
+  longlong lVar4;
   longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  hclSimClothInstance *this_00;
-  bool bVar8;
-  ushort uVar9;
-  uint uVar10;
-  SubType SVar11;
-  int *piVar12;
-  longlong *plVar13;
+  hclSimClothInstance *simCloth;
+  bool bVar7;
+  ushort simClothId;
+  uint vcpFlags;
+  SubType type;
+  int *piVar8;
+  longlong *plVar9;
   undefined **local_58;
   longlong local_50;
   longlong local_48;
@@ -2561,48 +2571,50 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onPostStep
   undefined4 local_38;
   SubType local_34;
   
+  lVar4 = this->_padding_;
   lVar5 = this->_padding_;
   lVar6 = this->_padding_;
-  lVar7 = this->_padding_;
   SVar3 = this->m_type;
   local_38 = (**(code **)(this->_padding_ + 0x10))();
-  plVar13 = *(longlong **)&param_1->m_clothInstances;
+  plVar9 = *(longlong **)&world->m_clothInstances;
   local_58 = _anon_695838BB::ClothUpdatedVCPCallback::vftable;
-  plVar1 = plVar13 + *(int *)&(param_1->m_clothInstances).field_0x8;
-  local_40 = lVar5;
-  local_48 = lVar6;
-  local_50 = lVar7;
+  plVar1 = plVar9 + *(int *)&(world->m_clothInstances).field_0x8;
+  local_40 = lVar4;
+  local_48 = lVar5;
+  local_50 = lVar6;
   local_34 = SVar3;
-  for (; plVar13 != plVar1; plVar13 = plVar13 + 1) {
-    lVar5 = *plVar13;
-    if ((*(char *)(lVar5 + 0x130) != '\0') && (*(char *)(lVar5 + 0x138) != '\0')) {
-      lVar6 = *(longlong *)
-               (*(longlong *)(*(longlong *)(lVar5 + 0x18) + 0x60) +
-               (longlong)*(int *)(lVar5 + 0x134) * 8);
-      piVar12 = *(int **)(lVar6 + 0x50);
-      piVar2 = piVar12 + *(int *)(lVar6 + 0x58);
-      for (; piVar12 != piVar2; piVar12 = piVar12 + 1) {
-        iVar4 = *piVar12;
-        bVar8 = hclSimClothUtils::isSimClothSimulated
-                          (*(hclClothData **)(lVar5 + 0x18),*(uint *)(lVar5 + 0x134),iVar4);
-        if (bVar8) {
-          this_00 = *(hclSimClothInstance **)(*(longlong *)(lVar5 + 0x40) + (longlong)iVar4 * 8);
-          uVar9 = hclViewer::getSimClothId((hclViewer *)this,this_00);
-          uVar10 = hclSimClothInstance::getVirtualCollisionPointsFlags(this_00);
-          SVar11 = this->m_type;
-          bVar8 = `anonymous_namespace'::displayVCPs(uVar10,SVar11);
-          if (bVar8) {
-            if (SVar11 == VCP) {
+  for (; plVar9 != plVar1; plVar9 = plVar9 + 1) {
+    lVar4 = *plVar9;
+    if ((*(char *)(lVar4 + 0x130) != '\0') && (*(char *)(lVar4 + 0x138) != '\0')) {
+      lVar5 = *(longlong *)
+               (*(longlong *)(*(longlong *)(lVar4 + 0x18) + 0x60) +
+               (longlong)*(int *)(lVar4 + 0x134) * 8);
+      piVar8 = *(int **)(lVar5 + 0x50);
+      piVar2 = piVar8 + *(int *)(lVar5 + 0x58);
+      for (; piVar8 != piVar2; piVar8 = piVar8 + 1) {
+        simClothDataIndex = *piVar8;
+        bVar7 = hclSimClothUtils::isSimClothSimulated
+                          (*(hclClothData **)(lVar4 + 0x18),*(uint *)(lVar4 + 0x134),
+                           simClothDataIndex);
+        if (bVar7) {
+          simCloth = *(hclSimClothInstance **)
+                      (*(longlong *)(lVar4 + 0x40) + (longlong)simClothDataIndex * 8);
+          simClothId = hclViewer::getSimClothId((hclViewer *)this,simCloth);
+          vcpFlags = hclSimClothInstance::getVirtualCollisionPointsFlags(simCloth);
+          type = this->m_type;
+          bVar7 = `anonymous_namespace'::displayVCPs(vcpFlags,type);
+          if (bVar7) {
+            if (type == VCP) {
               hclVirtualCollisionPointsViewerBaseEx::
               handleVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
                         ((hclVirtualCollisionPointsViewerBaseEx *)this,
-                         (ClothUpdatedVCPCallback *)&local_58,this_00,uVar9);
+                         (ClothUpdatedVCPCallback *)&local_58,simCloth,simClothId);
             }
-            else if (SVar11 == VCP_LANDSCAPE) {
+            else if (type == VCP_LANDSCAPE) {
               hclVirtualCollisionPointsViewerBaseEx::
               handleLandscapeVirtualCollisionPoints<_anonymous_namespace_::ClothUpdatedVCPCallback>
                         ((hclVirtualCollisionPointsViewerBaseEx *)this,
-                         (ClothUpdatedVCPCallback *)&local_58,this_00,uVar9);
+                         (ClothUpdatedVCPCallback *)&local_58,simCloth,simClothId);
             }
           }
         }
@@ -2617,19 +2629,18 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onPostStep
 
 void __thiscall
 hclVirtualCollisionPointsViewerBase_Deprecated::onViewersEnabled
-          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclClothInstance *param_1,
-          bool param_2)
+          (hclVirtualCollisionPointsViewerBase_Deprecated *this,hclClothInstance *cloth,bool enable)
 
 {
-  if ((param_1->m_update).m_bool != '\0') {
+  if ((cloth->m_update).m_bool != '\0') {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
+    if (enable) {
       hclVirtualCollisionPointsViewerBaseEx::addCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth);
     }
     else {
       hclVirtualCollisionPointsViewerBaseEx::removeCloth
-                ((hclVirtualCollisionPointsViewerBaseEx *)this,param_1,param_1->m_currentState);
+                ((hclVirtualCollisionPointsViewerBaseEx *)this,cloth,cloth->m_currentState);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -2642,11 +2653,11 @@ hclVirtualCollisionPointsViewerBase_Deprecated::onViewersEnabled
 hclVirtualCollisionPointsViewer_Deprecated * __thiscall
 hclVirtualCollisionPointsViewer_Deprecated::hclVirtualCollisionPointsViewer_Deprecated
           (hclVirtualCollisionPointsViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclVirtualCollisionPointsViewerBase_Deprecated::hclVirtualCollisionPointsViewerBase_Deprecated
-            ((hclVirtualCollisionPointsViewerBase_Deprecated *)this,param_1,VCP);
+            ((hclVirtualCollisionPointsViewerBase_Deprecated *)this,contexts,VCP);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   return this;
@@ -2660,7 +2671,7 @@ hclVirtualCollisionPointsViewer_Deprecated::~hclVirtualCollisionPointsViewer_Dep
           (hclVirtualCollisionPointsViewer_Deprecated *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -2670,10 +2681,10 @@ hclVirtualCollisionPointsViewer_Deprecated::~hclVirtualCollisionPointsViewer_Dep
   *(undefined ***)&this->field_0x18 =
        hclVirtualCollisionPointsViewerBase_Deprecated::vftable_for_hkProcess_;
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->field_0x88);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->field_0x78,phVar1);
+                      *)&this->field_0x78,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -2689,11 +2700,11 @@ hclVirtualCollisionPointsLandscapeViewer_Deprecated * __thiscall
 hclVirtualCollisionPointsLandscapeViewer_Deprecated::
 hclVirtualCollisionPointsLandscapeViewer_Deprecated
           (hclVirtualCollisionPointsLandscapeViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hclVirtualCollisionPointsViewerBase_Deprecated::hclVirtualCollisionPointsViewerBase_Deprecated
-            ((hclVirtualCollisionPointsViewerBase_Deprecated *)this,param_1,VCP_LANDSCAPE);
+            ((hclVirtualCollisionPointsViewerBase_Deprecated *)this,contexts,VCP_LANDSCAPE);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
   return this;
@@ -2708,7 +2719,7 @@ hclVirtualCollisionPointsLandscapeViewer_Deprecated::
           (hclVirtualCollisionPointsLandscapeViewer_Deprecated *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -2718,10 +2729,10 @@ hclVirtualCollisionPointsLandscapeViewer_Deprecated::
   *(undefined ***)&this->field_0x18 =
        hclVirtualCollisionPointsViewerBase_Deprecated::vftable_for_hkProcess_;
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->field_0x88);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->field_0x78,phVar1);
+                      *)&this->field_0x78,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)

@@ -32,7 +32,8 @@
 
 void __cdecl
 R_MBlur_VelocityTileDownsampleHorizontal
-          (GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3)
+          (GfxCmdBufContext *gfxContext,R_RT_ColorHandle *srcVelocityRt,
+          R_RT_ColorHandle *dstVelocityRt)
 
 {
   ushort uVar1;
@@ -48,15 +49,15 @@ R_MBlur_VelocityTileDownsampleHorizontal
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_238;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityRt);
   fVar4 = 1.0 / (float)(pRVar3->m_image).m_base.width;
-  R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pGVar2 = param_1->source;
+  R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityRt);
+  pGVar2 = gfxContext->source;
   (pGVar2->input).consts[0x7b].v[0] = fVar4 * 0.1 * 0.5 - fVar4 * 0.5;
   *(float *)((longlong)(pGVar2->input).consts + 0x7b4) = fVar4 * 0.1;
   *(undefined8 *)((longlong)(pGVar2->input).consts + 0x7b8) = 0;
   pGVar2->constVersions[0x7b] = pGVar2->constVersions[0x7b] + 1;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocityRt);
   if (pGVar2 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -67,21 +68,21 @@ R_MBlur_VelocityTileDownsampleHorizontal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_208._0_8_ = *(undefined8 *)param_3;
-  local_208._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_1f8 = *(char **)&param_3->field_0x10;
-  pcStack_1f0 = *(char **)&param_3->field_0x18;
+  local_208._0_8_ = *(undefined8 *)dstVelocityRt;
+  local_208._8_8_ = *(undefined8 *)&dstVelocityRt->field_0x8;
+  pcStack_1f8 = *(char **)&dstVelocityRt->field_0x10;
+  pcStack_1f0 = *(char **)&dstVelocityRt->field_0x18;
   (pGVar2->input).codeImages[0x1d] = &(pRVar3->m_image).m_base;
   pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)local_208);
   uVar1 = (pRVar3->m_image).m_base.height;
   pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)local_208);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar3->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL)
-  ;
-  local_208._0_8_ = *(undefined8 *)param_3;
-  local_208._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_1f8 = *(char **)&param_3->field_0x10;
-  pcStack_1f0 = *(char **)&param_3->field_0x18;
+            (gfxContext->source,(uint)(pRVar3->m_image).m_base.width,(uint)uVar1,
+             GFX_USE_VIEWPORT_FULL);
+  local_208._0_8_ = *(undefined8 *)dstVelocityRt;
+  local_208._8_8_ = *(undefined8 *)&dstVelocityRt->field_0x8;
+  pcStack_1f8 = *(char **)&dstVelocityRt->field_0x10;
+  pcStack_1f0 = *(char **)&dstVelocityRt->field_0x18;
   R_RT_Group::AssignColor(&local_1e8,(R_RT_ColorHandle *)local_208);
   local_118.m_colorRtCount = local_1e8.m_colorRtCount;
   local_118._1_3_ = local_1e8._1_3_;
@@ -101,8 +102,8 @@ R_MBlur_VelocityTileDownsampleHorizontal
   local_118.m_colorRts[3]._0_8_ = local_1e8.m_colorRts[3]._0_8_;
   local_118.m_colorRts[3]._8_8_ = local_1e8.m_colorRts[3]._8_8_;
   local_118.m_colorRts[3]._16_8_ = local_1e8.m_colorRts[3]._16_8_;
-  local_208._0_8_ = param_1->source;
-  local_208._8_8_ = param_1->state;
+  local_208._0_8_ = gfxContext->source;
+  local_208._8_8_ = gfxContext->state;
   local_118.m_colorRts[3]._24_8_ = local_1e8.m_colorRts[3]._24_8_;
   local_118.m_depthRt._0_8_ = local_1e8.m_depthRt._0_8_;
   local_118.m_depthRt._8_8_ = local_1e8.m_depthRt._8_8_;
@@ -115,8 +116,8 @@ R_MBlur_VelocityTileDownsampleHorizontal
   R_SetRenderTargetsInternal
             ((GfxCmdBufContext *)local_208,&local_118,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_motionblur.cpp(27)");
-  local_208._0_8_ = param_1->source;
-  local_208._8_8_ = param_1->state;
+  local_208._0_8_ = gfxContext->source;
+  local_208._8_8_ = gfxContext->state;
   RB_FullScreenFilterInternal
             ((GfxCmdBufContext *)local_208,rgp.mblurTileDownsampleMaterial,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_motionblur.cpp(28)");
@@ -154,7 +155,8 @@ R_MBlur_VelocityTileDownsampleHorizontal
 
 void __cdecl
 R_MBlur_VelocityTileDownsampleVertical
-          (GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3)
+          (GfxCmdBufContext *gfxContext,R_RT_ColorHandle *srcVelocityRt,
+          R_RT_ColorHandle *dstVelocityRt)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -163,9 +165,9 @@ R_MBlur_VelocityTileDownsampleVertical
   float fVar4;
   GfxCmdBufContext local_28;
   
-  R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pGVar1 = param_1->source;
+  R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityRt);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityRt);
+  pGVar1 = gfxContext->source;
   fVar4 = 1.0 / (float)(pRVar3->m_image).m_base.height;
   fVar2 = fVar4 * 0.1;
   (pGVar1->input).consts[0x7b].v[0] = fVar2 * 0.5 - fVar4 * 0.5;
@@ -173,7 +175,7 @@ R_MBlur_VelocityTileDownsampleVertical
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x7b8) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x7bc) = 0x3f800000;
   pGVar1->constVersions[0x7b] = pGVar1->constVersions[0x7b] + 1;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocityRt);
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -184,8 +186,8 @@ R_MBlur_VelocityTileDownsampleVertical
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_28.source = param_1->source;
-  local_28.state = param_1->state;
+  local_28.source = gfxContext->source;
+  local_28.state = gfxContext->state;
   (pGVar1->input).codeImages[0x1d] = &(pRVar3->m_image).m_base;
   RB_FullScreenFilterInternal
             (&local_28,rgp.mblurTileDownsampleMaterial,
@@ -223,15 +225,17 @@ R_MBlur_VelocityTileDownsampleVertical
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_MBlur_TileNeighbor(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_ColorHandle *param_3)
+R_MBlur_TileNeighbor
+          (GfxCmdBufContext *gfxContext,R_RT_ColorHandle *srcVelocityRt,
+          R_RT_ColorHandle *srcVelocityTileRt)
 
 {
   GfxCmdBufSourceState *pGVar1;
   R_RT_Surface *pRVar2;
   GfxCmdBufContext local_28;
   
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocityRt);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -243,8 +247,8 @@ R_MBlur_TileNeighbor(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_Co
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x1d] = &(pRVar2->m_image).m_base;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocityTileRt);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -255,8 +259,8 @@ R_MBlur_TileNeighbor(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_Co
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_28.source = param_1->source;
-  local_28.state = param_1->state;
+  local_28.source = gfxContext->source;
+  local_28.state = gfxContext->state;
   (pGVar1->input).codeImages[0x1e] = &(pRVar2->m_image).m_base;
   RB_FullScreenFilterInternal
             (&local_28,rgp.mblurTileNeighborMaterial,
@@ -295,21 +299,22 @@ R_MBlur_TileNeighbor(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,R_RT_Co
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_MBlur_Filter(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-              R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,float param_6)
+R_MBlur_Filter(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcColorRt,
+              R_RT_ColorHandle *srcVelocity,R_RT_ColorHandle *srcVelocityTileNeighbor,
+              float aspectRatio)
 
 {
   GfxCmdBufSourceState *pGVar1;
   R_RT_Surface *pRVar2;
-  Material *pMVar3;
+  Material *material;
   GfxCmdBufContext local_38;
   
-  pGVar1 = param_1->source;
-  (pGVar1->input).consts[0x26].v[0] = param_6;
+  pGVar1 = gfxContext->source;
+  (pGVar1->input).consts[0x26].v[0] = aspectRatio;
   *(undefined8 *)((longlong)(pGVar1->input).consts + 0x264) = 0;
   *(undefined4 *)((longlong)(pGVar1->input).consts + 0x26c) = 0;
   pGVar1->constVersions[0x26] = pGVar1->constVersions[0x26] + 1;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -321,8 +326,8 @@ R_MBlur_Filter(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[4] = &(pRVar2->m_image).m_base;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocity);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -334,8 +339,8 @@ R_MBlur_Filter(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x1d] = &(pRVar2->m_image).m_base;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocityTileNeighbor);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -346,16 +351,16 @@ R_MBlur_Filter(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   (pGVar1->input).codeImages[0x1f] = &(pRVar2->m_image).m_base;
-  pMVar3 = rgp.mblurFilterMaterial;
+  material = rgp.mblurFilterMaterial;
   if (rg.cinematic != false) {
-    pMVar3 = rgp.mblurFilterCinematicMaterial;
+    material = rgp.mblurFilterCinematicMaterial;
   }
   RB_ViewportFilterDirectInternal
-            (&local_38,pMVar3,0xffffffff,&param_2->sceneViewport,0.0,0.0,
-             (float)(param_2->sceneViewport).width,(float)(param_2->sceneViewport).height,0.0,0.0,
+            (&local_38,material,0xffffffff,&viewInfo->sceneViewport,0.0,0.0,
+             (float)(viewInfo->sceneViewport).width,(float)(viewInfo->sceneViewport).height,0.0,0.0,
              1.0,1.0,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_motionblur.cpp(64)");
   return;
 }
@@ -398,7 +403,8 @@ R_MBlur_Filter(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_MBlur_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *param_3)
+void __cdecl
+RB_MBlur_Apply(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Group *activeGroup)
 
 {
   ushort uVar1;
@@ -458,23 +464,23 @@ void __cdecl RB_MBlur_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  if ((param_2->motionBlur).enabled == false) {
+  if ((viewInfo->motionBlur).enabled == false) {
     return;
   }
-  local_288.source = (GfxCmdBufSourceState *)param_2;
-  local_268._0_8_ = param_3;
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"RB_ApplyMotionBlur");
-  local_2d8._0_2_ = *(ushort *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x0;
-  local_2d8._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x2;
-  pGStack_2d0._0_4_ = *(uint *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x8;
-  pGStack_2d0._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0xc;
-  pcStack_2c8 = *(char **)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x10;
-  pcStack_2c0 = *(char **)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x18;
+  local_288.source = (GfxCmdBufSourceState *)viewInfo;
+  local_268._0_8_ = activeGroup;
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"RB_ApplyMotionBlur");
+  local_2d8._0_2_ = *(ushort *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x0;
+  local_2d8._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x2;
+  pGStack_2d0._0_4_ = *(uint *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x8;
+  pGStack_2d0._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0xc;
+  pcStack_2c8 = *(char **)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x10;
+  pcStack_2c0 = *(char **)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x18;
   local_248._0_8_ = local_2d8;
   local_248.m_tracking._0_8_ = pGStack_2d0;
   local_248.m_tracking.m_name = pcStack_2c8;
   local_248.m_tracking.m_location = pcStack_2c0;
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"RB_MotionBlurPostfxVelocityPass");
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"RB_MotionBlurPostfxVelocityPass");
   pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2d8);
   uVar14 = (pRVar7->m_image).m_base.width / 10;
   pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_2d8);
@@ -608,7 +614,7 @@ LAB_1423f45f9:
   local_2f8._0_8_ = local_2d8;
   local_2f8._8_8_ = pGStack_2d0;
   R_GPU_BeginTimer(GPU_TIMER_MBLUR_TILE);
-  pGVar2 = param_1->state;
+  pGVar2 = gfxContext->state;
   local_338 = local_2d8;
   pGStack_330 = pGStack_2d0;
   pcStack_328 = pcStack_2c8;
@@ -624,7 +630,7 @@ LAB_1423f45f9:
   pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_318);
   uVar1 = (pRVar7->m_image).m_base.height;
   pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_318);
-  pGVar18 = param_1->source;
+  pGVar18 = gfxContext->source;
   R_SetRenderTargetSize
             (pGVar18,(uint)(pRVar7->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL);
   local_338 = local_2d8;
@@ -650,8 +656,8 @@ LAB_1423f45f9:
   local_158.m_colorRts[3]._0_8_ = local_228.m_colorRts[3]._0_8_;
   local_158.m_colorRts[3]._8_8_ = local_228.m_colorRts[3]._8_8_;
   local_158.m_colorRts[3]._16_8_ = local_228.m_colorRts[3]._16_8_;
-  local_2f8._0_8_ = param_1->source;
-  local_2f8._8_8_ = param_1->state;
+  local_2f8._0_8_ = gfxContext->source;
+  local_2f8._8_8_ = gfxContext->state;
   local_158.m_colorRts[3]._24_8_ = local_228.m_colorRts[3]._24_8_;
   local_158.m_depthRt._0_8_ = local_228.m_depthRt._0_8_;
   local_158.m_depthRt._8_8_ = local_228.m_depthRt._8_8_;
@@ -664,8 +670,8 @@ LAB_1423f45f9:
   R_SetRenderTargetsInternal
             ((GfxCmdBufContext *)local_2f8,&local_158,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_motionblur.cpp(97)");
-  pGVar19 = param_1->source;
-  pGVar20 = param_1->state;
+  pGVar19 = gfxContext->source;
+  pGVar20 = gfxContext->state;
   local_318 = local_2d8;
   pGStack_310 = pGStack_2d0;
   pcStack_308 = pcStack_2c8;
@@ -907,9 +913,9 @@ LAB_1423f45f9:
   pcStack_328 = pcStack_2c8;
   pcStack_320 = pcStack_2c0;
   R_AddRenderTargetTransition
-            (param_1->state,(R_RT_ColorHandle *)&local_338,RENDERTARGET_TRANSITION_MODE_WRITE,
+            (gfxContext->state,(R_RT_ColorHandle *)&local_338,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1->state);
+  R_FlushResourceTransitions((CmdBufState *)gfxContext->state);
   local_338 = local_2d8;
   pGStack_330 = pGStack_2d0;
   pcStack_328 = pcStack_2c8;
@@ -918,8 +924,8 @@ LAB_1423f45f9:
   uVar1 = (pRVar7->m_image).m_base.height;
   pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_338);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar7->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL)
-  ;
+            (gfxContext->source,(uint)(pRVar7->m_image).m_base.width,(uint)uVar1,
+             GFX_USE_VIEWPORT_FULL);
   local_338 = local_2d8;
   pGStack_330 = pGStack_2d0;
   pcStack_328 = pcStack_2c8;
@@ -995,7 +1001,7 @@ LAB_1423f45f9:
   RB_FullScreenFilterInternal
             ((GfxCmdBufContext *)local_2f8,rgp.mblurTileNeighborMaterial,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_motionblur.cpp(53)");
-  pGVar2 = param_1->state;
+  pGVar2 = gfxContext->state;
   local_338 = local_2d8;
   pGStack_330 = pGStack_2d0;
   pcStack_328 = pcStack_2c8;
@@ -1110,7 +1116,7 @@ LAB_1423f534a:
     pcStack_2a8 = (char *)CONCAT44(pcStack_308._4_4_,pcStack_308._0_4_);
     pcStack_2a0 = (char *)CONCAT44(pcStack_300._4_4_,pcStack_300._0_4_);
   }
-  pGVar2 = param_1->state;
+  pGVar2 = gfxContext->state;
   R_AddRenderTargetTransition
             (pGVar2,(R_RT_ColorHandle *)&local_318,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1146,15 +1152,15 @@ LAB_1423f534a:
   local_228.m_vrsRt._0_8_ = local_158.m_vrsRt._0_8_;
   local_228.m_vrsRt._8_8_ = local_158.m_vrsRt._8_8_;
   local_228.m_vrsRt._16_8_ = local_158.m_vrsRt._16_8_;
-  local_268._0_8_ = param_1->source;
-  local_268._8_8_ = param_1->state;
+  local_268._0_8_ = gfxContext->source;
+  local_268._8_8_ = gfxContext->state;
   local_228.m_vrsRt._24_8_ = local_158.m_vrsRt._24_8_;
   R_SetRenderTargetsInternal
             ((GfxCmdBufContext *)local_268,&local_228,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_motionblur.cpp(148)");
   pGVar18 = local_288.source;
   R_DynamicResolutionForceRendertargetConstant
-            (param_1->source,
+            (gfxContext->source,
              (uint)(((GfxCmdBufInput *)((longlong)local_288.source + 0xeb0))->resolution).
                    sceneWidthStep0,
              (uint)(((GfxCmdBufInput *)((longlong)local_288.source + 0xeb0))->resolution).
@@ -1167,19 +1173,19 @@ LAB_1423f534a:
   local_268._8_8_ = pGStack_330;
   pcStack_258 = pcStack_328;
   pcStack_250 = pcStack_320;
-  local_288.source = param_1->source;
-  local_288.state = param_1->state;
+  local_288.source = gfxContext->source;
+  local_288.state = gfxContext->state;
   R_MBlur_Filter(&local_288,(GfxViewInfo *)pGVar18,(R_RT_ColorHandle *)local_268,
                  (R_RT_ColorHandle *)&local_248,(R_RT_ColorHandle *)&local_318,1.7777778);
-  local_288.source = param_1->source;
-  local_288.state = param_1->state;
+  local_288.source = gfxContext->source;
+  local_288.state = gfxContext->state;
   R_RT_Destroy(&local_288,(R_RT_ColorHandle *)&local_338);
   local_338 = local_2d8;
   pGStack_330 = pGStack_2d0;
   pcStack_328 = pcStack_2c8;
   pcStack_320 = pcStack_2c0;
-  local_288.source = param_1->source;
-  local_288.state = param_1->state;
+  local_288.source = gfxContext->source;
+  local_288.state = gfxContext->state;
   R_RT_Destroy(&local_288,(R_RT_ColorHandle *)&local_338);
   local_338 = local_2b8;
   pGStack_330 = pGStack_2b0;

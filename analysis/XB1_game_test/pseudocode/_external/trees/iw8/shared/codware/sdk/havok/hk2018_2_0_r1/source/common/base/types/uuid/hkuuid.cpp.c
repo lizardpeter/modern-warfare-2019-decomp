@@ -6,14 +6,14 @@
 
 hkResult __cdecl
 hkSingletonUtil::initWith<hkUuidPseudoRandomGenerator,hkUuidPseudoRandomGenerator>
-          (hkRefPtr<hkUuidPseudoRandomGenerator> *param_1)
+          (hkRefPtr<hkUuidPseudoRandomGenerator> *ptr)
 
 {
   hkUuidPseudoRandomGenerator *this;
   hkMemoryRouter *phVar1;
   hkUuidPseudoRandomGenerator *phVar2;
   
-  if (param_1->m_ptr == (hkUuidPseudoRandomGenerator *)0x0) {
+  if (ptr->m_ptr == (hkUuidPseudoRandomGenerator *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -26,12 +26,12 @@ hkSingletonUtil::initWith<hkUuidPseudoRandomGenerator,hkUuidPseudoRandomGenerato
     else {
       phVar2 = hkUuidPseudoRandomGenerator::hkUuidPseudoRandomGenerator(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkUuidPseudoRandomGenerator *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -67,14 +67,14 @@ hkUuidPseudoRandomGenerator::hkUuidPseudoRandomGenerator(hkUuidPseudoRandomGener
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::init<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGenerator> *param_1)
+hkSingletonUtil::init<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGenerator> *ptr)
 
 {
   hkUuidPseudoRandomGenerator *this;
   hkMemoryRouter *phVar1;
   hkUuidPseudoRandomGenerator *phVar2;
   
-  if (param_1->m_ptr == (hkUuidPseudoRandomGenerator *)0x0) {
+  if (ptr->m_ptr == (hkUuidPseudoRandomGenerator *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -87,12 +87,12 @@ hkSingletonUtil::init<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGe
     else {
       phVar2 = hkUuidPseudoRandomGenerator::hkUuidPseudoRandomGenerator(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hkUuidPseudoRandomGenerator *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -104,7 +104,7 @@ hkSingletonUtil::init<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGe
 
 void __thiscall
 hkUuidPseudoRandomGenerator::getRand128
-          (hkUuidPseudoRandomGenerator *this,uint *param_1,uint *param_2,uint *param_3,uint *param_4
+          (hkUuidPseudoRandomGenerator *this,uint *outValA,uint *outValB,uint *outValC,uint *outValD
           )
 
 {
@@ -114,13 +114,13 @@ hkUuidPseudoRandomGenerator::getRand128
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   this_00 = &this->m_randomGenerator;
   uVar1 = hkMT19937RandomGenerator::getRand(this_00);
-  *param_1 = uVar1;
+  *outValA = uVar1;
   uVar1 = hkMT19937RandomGenerator::getRand(this_00);
-  *param_2 = uVar1;
+  *outValB = uVar1;
   uVar1 = hkMT19937RandomGenerator::getRand(this_00);
-  *param_3 = uVar1;
+  *outValC = uVar1;
   uVar1 = hkMT19937RandomGenerator::getRand(this_00);
-  *param_4 = uVar1;
+  *outValD = uVar1;
                     /* WARNING: Could not recover jumptable at 0x000142b804c2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -131,22 +131,22 @@ hkUuidPseudoRandomGenerator::getRand128
 // 142B80060  quit<hkUuidPseudoRandomGenerator>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
 hkResult __cdecl
-hkSingletonUtil::quit<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGenerator> *param_1)
+hkSingletonUtil::quit<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGenerator> *ptr)
 
 {
   hkUuidPseudoRandomGenerator *this;
   hkUuidPseudoRandomGenerator *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkUuidPseudoRandomGenerator *)0x0;
   if (this != (hkUuidPseudoRandomGenerator *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkUuidPseudoRandomGenerator *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkUuidPseudoRandomGenerator *)0x0;
+  ptr->m_ptr = (hkUuidPseudoRandomGenerator *)0x0;
   if (this != (hkUuidPseudoRandomGenerator *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -156,11 +156,11 @@ hkSingletonUtil::quit<hkUuidPseudoRandomGenerator>(hkRefPtr<hkUuidPseudoRandomGe
 
 // 142B80B80  setSeed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:46)
 
-void __thiscall hkUuidPseudoRandomGenerator::setSeed(hkUuidPseudoRandomGenerator *this,uint param_1)
+void __thiscall hkUuidPseudoRandomGenerator::setSeed(hkUuidPseudoRandomGenerator *this,uint newSeed)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  hkMT19937RandomGenerator::initialize(&this->m_randomGenerator,param_1);
+  hkMT19937RandomGenerator::initialize(&this->m_randomGenerator,newSeed);
                     /* WARNING: Could not recover jumptable at 0x000142b80bbc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -250,52 +250,52 @@ hkUuid * __cdecl hkUuid::combine(hkUuid *__return_storage_ptr__,hkUuid *param_1,
 
 // 142B804F0  isValidUuidString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:89)
 
-bool __cdecl hkUuid::isValidUuidString(char *param_1)
+bool __cdecl hkUuid::isValidUuidString(char *uuidString)
 
 {
   int iVar1;
   longlong lVar2;
   
-  iVar1 = hkString::strLen(param_1);
+  iVar1 = hkString::strLen(uuidString);
   if (iVar1 == 0x24) {
     lVar2 = 0;
     do {
-      iVar1 = isxdigit((int)param_1[lVar2]);
+      iVar1 = isxdigit((int)uuidString[lVar2]);
       if (iVar1 == 0) {
         return false;
       }
       lVar2 = lVar2 + 1;
     } while (lVar2 < 8);
-    if (param_1[8] == '-') {
+    if (uuidString[8] == '-') {
       lVar2 = 9;
       do {
-        iVar1 = isxdigit((int)param_1[lVar2]);
+        iVar1 = isxdigit((int)uuidString[lVar2]);
         if (iVar1 == 0) {
           return false;
         }
         lVar2 = lVar2 + 1;
       } while (lVar2 < 0xd);
-      if (param_1[0xd] == '-') {
+      if (uuidString[0xd] == '-') {
         lVar2 = 0xe;
         do {
-          iVar1 = isxdigit((int)param_1[lVar2]);
+          iVar1 = isxdigit((int)uuidString[lVar2]);
           if (iVar1 == 0) {
             return false;
           }
           lVar2 = lVar2 + 1;
         } while (lVar2 < 0x12);
-        if (param_1[0x12] == '-') {
+        if (uuidString[0x12] == '-') {
           lVar2 = 0x13;
           do {
-            iVar1 = isxdigit((int)param_1[lVar2]);
+            iVar1 = isxdigit((int)uuidString[lVar2]);
             if (iVar1 == 0) {
               return false;
             }
             lVar2 = lVar2 + 1;
           } while (lVar2 < 0x17);
-          if (param_1[0x17] == '-') {
+          if (uuidString[0x17] == '-') {
             lVar2 = 0x18;
-            while (iVar1 = isxdigit((int)param_1[lVar2]), iVar1 != 0) {
+            while (iVar1 = isxdigit((int)uuidString[lVar2]), iVar1 != 0) {
               lVar2 = lVar2 + 1;
               if (0x23 < lVar2) {
                 return true;
@@ -336,13 +336,13 @@ hkUuid * __thiscall hkUuid::hkUuid(hkUuid *this)
 
 // 142B800C0  hkUuid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:142)
 
-hkUuid * __thiscall hkUuid::hkUuid(hkUuid *this,uint param_1,uint param_2,uint param_3,uint param_4)
+hkUuid * __thiscall hkUuid::hkUuid(hkUuid *this,uint d0,uint d1,uint d2,uint d3)
 
 {
-  this->m_data[3] = param_4;
-  this->m_data[0] = param_1;
-  this->m_data[1] = param_2;
-  this->m_data[2] = param_3;
+  this->m_data[3] = d3;
+  this->m_data[0] = d0;
+  this->m_data[1] = d1;
+  this->m_data[2] = d2;
   return this;
 }
 
@@ -390,7 +390,7 @@ void __thiscall hkUuid::setRandom(hkUuid *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkUuid::setFromFormattedString(hkUuid *this,char *param_1)
+hkResult __thiscall hkUuid::setFromFormattedString(hkUuid *this,char *uuidString)
 
 {
   undefined4 uVar1;
@@ -496,18 +496,18 @@ hkResult __thiscall hkUuid::setFromFormattedString(hkUuid *this,char *param_1)
     this->m_data[2] = local_60;
     this->m_data[3] = local_5c;
     this->m_data[0] = (uint)uVar10;
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
+    uuidString[0] = '\0';
+    uuidString[1] = '\0';
+    uuidString[2] = '\0';
+    uuidString[3] = '\0';
   }
   else {
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
+    uuidString[0] = '\0';
+    uuidString[1] = '\x02';
+    uuidString[2] = '\x04';
+    uuidString[3] = -0x80;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)uuidString;
 }
 
 
@@ -515,7 +515,7 @@ hkResult __thiscall hkUuid::setFromFormattedString(hkUuid *this,char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkUuid::setCombination(hkUuid *this,hkUuid *param_1,hkUuid *param_2)
+void __thiscall hkUuid::setCombination(hkUuid *this,hkUuid *srcUuid1,hkUuid *srcUuid2)
 
 {
   uint uVar1;
@@ -527,13 +527,13 @@ void __thiscall hkUuid::setCombination(hkUuid *this,hkUuid *param_1,hkUuid *para
   uint local_24;
   undefined4 local_1c;
   
-  uVar1 = param_1->m_data[2];
-  uVar2 = param_1->m_data[3];
-  uVar3 = param_1->m_data[1];
-  uVar4 = param_2->m_data[2];
-  uVar5 = param_2->m_data[3];
-  uVar6 = param_2->m_data[1];
-  this->m_data[0] = param_1->m_data[0] ^ param_2->m_data[0];
+  uVar1 = srcUuid1->m_data[2];
+  uVar2 = srcUuid1->m_data[3];
+  uVar3 = srcUuid1->m_data[1];
+  uVar4 = srcUuid2->m_data[2];
+  uVar5 = srcUuid2->m_data[3];
+  uVar6 = srcUuid2->m_data[1];
+  this->m_data[0] = srcUuid1->m_data[0] ^ srcUuid2->m_data[0];
   local_1c = CONCAT13((byte)(uVar5 >> 0x18) ^ (byte)(uVar2 >> 0x18),
                       CONCAT12((byte)(uVar5 >> 0x10) ^ (byte)(uVar2 >> 0x10),
                                CONCAT11((byte)(uVar5 >> 8) ^ (byte)(uVar2 >> 8),
@@ -553,27 +553,27 @@ void __thiscall hkUuid::setCombination(hkUuid *this,hkUuid *param_1,hkUuid *para
 
 // 142B80BE0  toString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:304)
 
-char * __thiscall hkUuid::toString(hkUuid *this,hkStringBuf *param_1)
+char * __thiscall hkUuid::toString(hkUuid *this,hkStringBuf *sbuf)
 
 {
-  hkStringBuf::printf(param_1,"%.8x-%.4x-%.4x-%.2x%.2x-%.2x%.2x%.2x%.2x%.2x%.2x");
-  return (char *)(param_1->m_string)._padding_;
+  hkStringBuf::printf(sbuf,"%.8x-%.4x-%.4x-%.2x%.2x-%.2x%.2x%.2x%.2x%.2x%.2x");
+  return (char *)(sbuf->m_string)._padding_;
 }
 
 
 // 142B80640  reflectionToString  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:317)
 
-void __cdecl hkUuid::reflectionToString(Var *param_1,hkStringBuf *param_2,hkStringView *param_3)
+void __cdecl hkUuid::reflectionToString(Var *var,hkStringBuf *sb,hkStringView *extra)
 
 {
-  toString(param_1->m_addr,param_2);
+  toString(var->m_addr,sb);
   return;
 }
 
 
 // 142B80120  hkUuidObject  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:327)
 
-hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuid *param_1)
+hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuid *uuidIn)
 
 {
   undefined8 uVar1;
@@ -581,8 +581,8 @@ hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuid *
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  uVar1 = *(undefined8 *)(param_1->m_data + 2);
-  *(undefined8 *)(this->m_uuid).m_data = *(undefined8 *)param_1->m_data;
+  uVar1 = *(undefined8 *)(uuidIn->m_data + 2);
+  *(undefined8 *)(this->m_uuid).m_data = *(undefined8 *)uuidIn->m_data;
   *(undefined8 *)((this->m_uuid).m_data + 2) = uVar1;
   return this;
 }
@@ -590,7 +590,7 @@ hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuid *
 
 // 142B800F0  hkUuidObject  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/uuid/hkuuid.cpp:335)
 
-hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuidObject *param_1)
+hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuidObject *other)
 
 {
   undefined8 uVar1;
@@ -598,8 +598,8 @@ hkUuidObject * __thiscall hkUuidObject::hkUuidObject(hkUuidObject *this,hkUuidOb
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  uVar1 = *(undefined8 *)((param_1->m_uuid).m_data + 2);
-  *(undefined8 *)(this->m_uuid).m_data = *(undefined8 *)(param_1->m_uuid).m_data;
+  uVar1 = *(undefined8 *)((other->m_uuid).m_data + 2);
+  *(undefined8 *)(this->m_uuid).m_data = *(undefined8 *)(other->m_uuid).m_data;
   *(undefined8 *)((this->m_uuid).m_data + 2) = uVar1;
   return this;
 }

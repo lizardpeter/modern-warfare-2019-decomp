@@ -3,7 +3,7 @@
 // 1411B44B0  DB_SetStreamLoadReading  (database/db_stream_load.cpp:46)
 // global s_dbReadType 14c89a93c HighGlobal DBReadType (4)
 
-void __cdecl DB_SetStreamLoadReading(bool param_1)
+void __cdecl DB_SetStreamLoadReading(bool isPreloading)
 
 {
   if (s_dbReadType != DB_READ_IDLE) {
@@ -11,7 +11,7 @@ void __cdecl DB_SetStreamLoadReading(bool param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(s_dbReadType == DB_READ_IDLE)","%s");
   }
-  s_dbReadType = param_1 + DB_READ_LOAD;
+  s_dbReadType = isPreloading + DB_READ_LOAD;
   return;
 }
 
@@ -32,18 +32,18 @@ void __cdecl DB_SetStreamLoadIdle(void)
 // global s_dbReadType 14c89a93c HighGlobal DBReadType (4)
 // global g_streamPosGlob 14c89a3a0 HighGlobal uint (4)
 
-void __cdecl Load_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
+void __cdecl Load_Stream(DBStreamStart streamStart,void *ptr,ulong64 size)
 
 {
-  if (param_1 != (param_2 != g_streamPosGlob.pos)) {
+  if (streamStart != (ptr != g_streamPosGlob.pos)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x41,
                        ASSERT_TYPE_ASSERT,
                        "( streamStart == ( ( ptr == DB_GetStreamPos() ) ? DBStreamStart::AtStart : DBStreamStart::NotAtStart ) )"
                        ,"%d %p %p %zu");
   }
-  if ((param_1 != NotAtStart) && (param_3 != 0)) {
-    if (0x7fffffff < param_3) {
+  if ((streamStart != NotAtStart) && (size != 0)) {
+    if (0x7fffffff < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"(size <= 2147483647i32)","%s");
@@ -53,14 +53,14 @@ void __cdecl Load_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x4d,
                          ASSERT_TYPE_ASSERT,"(!DB_IsInPostload())","%s");
     }
-    DB_CheckCanIncStreamPos(param_3);
+    DB_CheckCanIncStreamPos(size);
     if (g_streamPosGlob.posIndex - 4 < 2) {
-      memset(param_2,0,param_3);
+      memset(ptr,0,size);
     }
     else {
-      DB_ReadXFile(param_2,param_3);
+      DB_ReadXFile(ptr,size);
     }
-    DB_IncStreamPos(param_3);
+    DB_IncStreamPos(size);
   }
   return;
 }
@@ -69,28 +69,28 @@ void __cdecl Load_Stream(DBStreamStart param_1,void *param_2,ulong64 param_3)
 // 1411B4940  Load_ReadTempData  (database/db_stream_load.cpp:121)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 
-void * __cdecl Load_ReadTempData(ulong64 param_1,ulong64 param_2)
+void * __cdecl Load_ReadTempData(ulong64 size,ulong64 alignment)
 
 {
-  ulonglong uVar1;
-  uchar *puVar2;
+  ulonglong alignmentMinusOne;
+  uchar *puVar1;
   
-  uVar1 = param_2 - 1;
+  alignmentMinusOne = alignment - 1;
   DB_PushStreamPos(1);
-  if ((uVar1 & param_2) != 0) {
+  if ((alignmentMinusOne & alignment) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.h",0x9d,
                        ASSERT_TYPE_ASSERT,"( ( ( alignment & ( alignment + 1 ) ) == 0 ) )",
                        "( alignment ) = %zu");
   }
-  if (uVar1 != 0) {
-    DB_PatchMem_FixStreamAlignment(uVar1);
+  if (alignmentMinusOne != 0) {
+    DB_PatchMem_FixStreamAlignment(alignmentMinusOne);
     DB_CheckCanIncStreamPos(0);
   }
-  puVar2 = g_streamPosGlob.pos;
-  Load_Stream(AtStart,g_streamPosGlob.pos,param_1);
+  puVar1 = g_streamPosGlob.pos;
+  Load_Stream(AtStart,g_streamPosGlob.pos,size);
   DB_PopStreamPos();
-  return puVar2;
+  return puVar1;
 }
 
 
@@ -142,15 +142,15 @@ void * __cdecl Load_ReadTempData(ulong64 param_1,ulong64 param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_LoadXFileReturn __cdecl
-Load_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool param_4)
+Load_ArchiveData(XZoneMemory *zoneMem,XAssetList *outAssetList,char *zoneName,bool wasPaused)
 
 {
   bool bVar1;
-  int iVar2;
-  XAsset *pXVar3;
-  char *pcVar4;
-  DB_LoadXFileReturn DVar5;
-  uint uVar6;
+  int channel;
+  XAsset *pXVar2;
+  char *label;
+  DB_LoadXFileReturn DVar3;
+  uint uVar4;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -164,21 +164,21 @@ Load_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(s_dbReadType == DB_READ_IDLE)","%s");
   }
-  DVar5 = PAUSED;
+  DVar3 = PAUSED;
   s_dbReadType = DB_READ_LOAD;
-  varXAssetList = param_2;
-  if (param_2 == (XAssetList *)0x0) {
+  varXAssetList = outAssetList;
+  if (outAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0xd3,
                        ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
   }
-  if (!param_4) {
-    if (param_2 == (XAssetList *)0x0) {
+  if (!wasPaused) {
+    if (outAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x88,
                          ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
     }
-    DB_ReadXFile((uchar *)param_2,0x20);
+    DB_ReadXFile((uchar *)outAssetList,0x20);
     DB_PushStreamPos(8);
     varScriptStringList = &varXAssetList->stringList;
     Load_ScriptStringList(NotAtStart);
@@ -192,33 +192,33 @@ Load_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool par
     DB_PopStreamPos();
     DB_PushStreamPos(8);
     if (varXAssetList->assets != (XAsset *)0x0) {
-      pXVar3 = AllocLoad_XAsset();
-      varXAssetList->assets = pXVar3;
+      pXVar2 = AllocLoad_XAsset();
+      varXAssetList->assets = pXVar2;
     }
   }
   if (varXAssetList->assets != (XAsset *)0x0) {
     if (varXAssetList->assetCount != 0) {
-      if (!param_4) {
+      if (!wasPaused) {
         Load_Stream(AtStart,varXAssetList->assets,(ulonglong)varXAssetList->assetCount << 4);
       }
-      uVar6 = varXAssetList->assetReadPos;
-      if (uVar6 < varXAssetList->assetCount) {
+      uVar4 = varXAssetList->assetReadPos;
+      if (uVar4 < varXAssetList->assetCount) {
         do {
           bVar1 = DB_IsCurrentFastfileLoadCancelled();
           if (bVar1) {
-            DVar5 = CANCELLED;
+            DVar3 = CANCELLED;
             goto LAB_1411b47e0;
           }
           bVar1 = DB_IsCurrentFastfileLoadPaused();
           if (bVar1) goto LAB_1411b47e5;
-          varXAsset = varXAssetList->assets + uVar6;
-          pcVar4 = DB_GetXAssetTypeName(varXAsset->type);
-          ProfLoad_DB_Begin(pcVar4);
+          varXAsset = varXAssetList->assets + uVar4;
+          label = DB_GetXAssetTypeName(varXAsset->type);
+          ProfLoad_DB_Begin(label);
           Load_XAsset(NotAtStart);
           ProfLoad_DB_End();
-          uVar6 = uVar6 + 1;
+          uVar4 = uVar4 + 1;
           varXAssetList->assetReadPos = varXAssetList->assetReadPos + 1;
-        } while (uVar6 < varXAssetList->assetCount);
+        } while (uVar4 < varXAssetList->assetCount);
       }
     }
     if (varXAssetList->assetReadPos != varXAssetList->assetCount) {
@@ -228,15 +228,15 @@ Load_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool par
                          "(varXAssetList->assetReadPos == varXAssetList->assetCount)","%s");
     }
   }
-  DVar5 = LOADED;
+  DVar3 = LOADED;
 LAB_1411b47e0:
   DB_PopStreamPos();
 LAB_1411b47e5:
   s_dbReadType = DB_READ_IDLE;
   rdtsc();
-  iVar2 = DB_GetLogChannel();
-  Com_Printf(iVar2,"ARCHIVE LOAD for %s took %.2fms\n");
-  return DVar5;
+  channel = DB_GetLogChannel();
+  Com_Printf(channel,"ARCHIVE LOAD for %s took %.2fms\n");
+  return DVar3;
 }
 
 
@@ -279,7 +279,7 @@ LAB_1411b47e5:
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_LoadXFileReturn __cdecl
-Preload_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool param_4)
+Preload_ArchiveData(XZoneMemory *zoneMem,XAssetList *outAssetList,char *zoneName,bool wasPaused)
 
 {
   bool bVar1;
@@ -299,19 +299,19 @@ Preload_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool 
                        ASSERT_TYPE_ASSERT,"(s_dbReadType == DB_READ_IDLE)","%s");
   }
   s_dbReadType = DB_READ_PRELOAD;
-  varXAssetList = param_2;
-  if (param_2 == (XAssetList *)0x0) {
+  varXAssetList = outAssetList;
+  if (outAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x151,
                        ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
   }
-  if (!param_4) {
-    if (param_2 == (XAssetList *)0x0) {
+  if (!wasPaused) {
+    if (outAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x105,
                          ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
     }
-    DB_ReadXFile((uchar *)param_2,0x20);
+    DB_ReadXFile((uchar *)outAssetList,0x20);
     DB_PushStreamPos(8);
     varScriptStringList = &varXAssetList->stringList;
     DB_PushPreloadProcessing();
@@ -335,7 +335,7 @@ Preload_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3,bool 
     DVar2 = LOADED;
   }
   else {
-    DVar2 = Preload_XAssetArrayCustom(param_4);
+    DVar2 = Preload_XAssetArrayCustom(wasPaused);
     if (DVar2 == PAUSED) goto LAB_1411b51e1;
   }
   DB_PopStreamPos();
@@ -383,7 +383,7 @@ LAB_1411b51e1:
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 DB_LoadXFileReturn __cdecl
-Postload_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3)
+Postload_ArchiveData(XZoneMemory *zoneMem,XAssetList *outAssetList,char *zoneName)
 
 {
   bool bVar1;
@@ -402,8 +402,8 @@ Postload_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3)
                        ASSERT_TYPE_ASSERT,"(s_dbReadType == DB_READ_IDLE)","%s");
   }
   s_dbReadType = DB_READ_POSTLOAD;
-  varXAssetList = param_2;
-  if (param_2 == (XAssetList *)0x0) {
+  varXAssetList = outAssetList;
+  if (outAssetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
@@ -463,7 +463,7 @@ Postload_ArchiveData(XZoneMemory *param_1,XAssetList *param_2,char *param_3)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ProcessPreloadedXFile(XZoneMemory *param_1,XAssetList *param_2,char *param_3)
+void __cdecl DB_ProcessPreloadedXFile(XZoneMemory *zoneMem,XAssetList *assetList,char *zoneName)
 
 {
   bool bVar1;
@@ -475,19 +475,19 @@ void __cdecl DB_ProcessPreloadedXFile(XZoneMemory *param_1,XAssetList *param_2,c
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_1->tempData == (XZoneTemporaryLoadData *)0x0) {
+  if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
   }
-  DB_InitStreams(&param_1->tempData->archiveBlocks);
-  g_streamPosGlob.tempData = param_1->tempData;
-  g_streamPosGlob.zoneMem = param_1;
+  DB_InitStreams(&zoneMem->tempData->archiveBlocks);
+  g_streamPosGlob.tempData = zoneMem->tempData;
+  g_streamPosGlob.zoneMem = zoneMem;
   CoD_XXH64_reset((XXH64_state_s *)&g_streamPosGlob.runningHash,0);
   DB_PatchMem_BeginLoad();
   DB_PreloadPackedWalk_Start();
@@ -505,8 +505,8 @@ void __cdecl DB_ProcessPreloadedXFile(XZoneMemory *param_1,XAssetList *param_2,c
                        ASSERT_TYPE_ASSERT,"(s_dbReadType == DB_READ_IDLE)","%s");
   }
   s_dbReadType = DB_READ_POSTLOAD;
-  varXAssetList = param_2;
-  if (param_2 == (XAssetList *)0x0) {
+  varXAssetList = assetList;
+  if (assetList == (XAssetList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x191,
                        ASSERT_TYPE_ASSERT,"(varXAssetList)","%s");
@@ -528,7 +528,7 @@ void __cdecl DB_ProcessPreloadedXFile(XZoneMemory *param_1,XAssetList *param_2,c
   DB_PreloadPackedWalk_Finish();
   DB_PatchMem_EndLoad();
   DB_CloseStreams();
-  DB_FreeXZoneTempMemory(param_1);
+  DB_FreeXZoneTempMemory(zoneMem);
   return;
 }
 
@@ -547,21 +547,21 @@ bool __cdecl DB_IsInPostload(void)
 // global g_streamPosGlob 14c89a340 HighGlobal uchar * (8)
 // ptradd PTRADD 14c89a340 -1 1
 
-void __cdecl Load_XStringCustom(char **param_1)
+void __cdecl Load_XStringCustom(char **str)
 
 {
-  uchar *puVar1;
-  uchar *puVar2;
+  uchar *pos;
+  uchar *pos_00;
   
-  puVar1 = (uchar *)*param_1;
-  DB_ReadXFile(puVar1,1);
-  puVar2 = puVar1;
-  if (*puVar1 != '\0') {
+  pos = (uchar *)*str;
+  DB_ReadXFile(pos,1);
+  pos_00 = pos;
+  if (*pos != '\0') {
     do {
-      puVar2 = puVar2 + 1;
-      DB_ReadXFile(puVar2,1);
-    } while (*puVar2 != '\0');
-    if (puVar2 < puVar1) {
+      pos_00 = pos_00 + 1;
+      DB_ReadXFile(pos_00,1);
+    } while (*pos_00 != '\0');
+    if (pos_00 < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x1ee,
                          ASSERT_TYPE_ASSERT,"(pos >= s)","%s");
@@ -572,43 +572,43 @@ void __cdecl Load_XStringCustom(char **param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream.h",0xb5,
                        ASSERT_TYPE_ASSERT,"(g_streamPosGlob.pos)","%s");
   }
-  DB_CheckCanIncStreamPos((ulong64)(puVar2 + (1 - (longlong)puVar1)));
-  g_streamPosGlob.pos = g_streamPosGlob.pos + (longlong)(puVar2 + (1 - (longlong)puVar1));
+  DB_CheckCanIncStreamPos((ulong64)(pos_00 + (1 - (longlong)pos)));
+  g_streamPosGlob.pos = g_streamPosGlob.pos + (longlong)(pos_00 + (1 - (longlong)pos));
   return;
 }
 
 
 // 1411B4B90  Load_TempStringCustom  (database/db_stream_load.cpp:509)
 
-void __cdecl Load_TempStringCustom(char **param_1)
+void __cdecl Load_TempStringCustom(char **str)
 
 {
-  uchar *puVar1;
-  scr_string_t sVar2;
-  uchar *puVar3;
+  uchar *pos;
+  scr_string_t sVar1;
+  uchar *pos_00;
   
-  puVar1 = (uchar *)*param_1;
-  DB_ReadXFile(puVar1,1);
-  puVar3 = puVar1;
-  if (*puVar1 != '\0') {
+  pos = (uchar *)*str;
+  DB_ReadXFile(pos,1);
+  pos_00 = pos;
+  if (*pos != '\0') {
     do {
-      puVar3 = puVar3 + 1;
-      DB_ReadXFile(puVar3,1);
-    } while (*puVar3 != '\0');
-    if (puVar3 < puVar1) {
+      pos_00 = pos_00 + 1;
+      DB_ReadXFile(pos_00,1);
+    } while (*pos_00 != '\0');
+    if (pos_00 < pos) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x1ee,
                          ASSERT_TYPE_ASSERT,"(pos >= s)","%s");
     }
   }
-  DB_IncStreamPos((ulong64)(puVar3 + (1 - (longlong)puVar1)));
-  if (*param_1 == (char *)0x0) {
-    sVar2 = 0;
+  DB_IncStreamPos((ulong64)(pos_00 + (1 - (longlong)pos)));
+  if (*str == (char *)0x0) {
+    sVar1 = 0;
   }
   else {
-    sVar2 = SL_GetString(*param_1,4);
+    sVar1 = SL_GetString(*str,4);
   }
-  *param_1 = (char *)(longlong)(int)sVar2;
+  *str = (char *)(longlong)(int)sVar1;
   return;
 }
 
@@ -634,22 +634,22 @@ bool __cdecl DB_PathDataParentIndexResolved(void)
 // global g_streamPosGlob unique:00023d00 HighGlobal XZoneTemporaryLoadData * (8)
 // global g_streamPosGlob unique:100000e4 HighGlobal XZoneMemory * (8)
 
-void __cdecl DB_InitLoadStreams(XZoneMemory *param_1)
+void __cdecl DB_InitLoadStreams(XZoneMemory *zoneMem)
 
 {
-  if (param_1 == (XZoneMemory *)0x0) {
+  if (zoneMem == (XZoneMemory *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x220,
                        ASSERT_TYPE_ASSERT,"(zoneMem)","%s");
   }
-  if (param_1->tempData == (XZoneTemporaryLoadData *)0x0) {
+  if (zoneMem->tempData == (XZoneTemporaryLoadData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stream_load.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"(zoneMem->tempData)","%s");
   }
-  DB_InitStreams(&param_1->tempData->archiveBlocks);
-  g_streamPosGlob.tempData = param_1->tempData;
-  g_streamPosGlob.zoneMem = param_1;
+  DB_InitStreams(&zoneMem->tempData->archiveBlocks);
+  g_streamPosGlob.tempData = zoneMem->tempData;
+  g_streamPosGlob.zoneMem = zoneMem;
   CoD_XXH64_reset((XXH64_state_s *)&g_streamPosGlob.runningHash,0);
   return;
 }

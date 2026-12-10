@@ -2,18 +2,18 @@
 
 // 142BB5DB0  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvalue.cpp:17)
 
-bool __thiscall hkReflect::StringValue::operator==(StringValue *this,StringValue param_1)
+bool __thiscall hkReflect::StringValue::operator==(StringValue *this,StringValue other)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *a;
+  int iVar1;
   
-  pcVar1 = this->m_value;
-  if (pcVar1 == param_1.m_value) {
+  a = this->m_value;
+  if (a == other.m_value) {
     return true;
   }
-  if (((pcVar1 != (char *)0x0) && (param_1.m_value != (char *)0x0)) &&
-     (iVar2 = hkString::strCmp(pcVar1,param_1.m_value), iVar2 == 0)) {
+  if (((a != (char *)0x0) && (other.m_value != (char *)0x0)) &&
+     (iVar1 = hkString::strCmp(a,other.m_value), iVar1 == 0)) {
     return true;
   }
   return false;
@@ -22,18 +22,18 @@ bool __thiscall hkReflect::StringValue::operator==(StringValue *this,StringValue
 
 // 142BB5D70  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvalue.cpp:23)
 
-bool __thiscall hkReflect::StringValue::operator==(StringValue *this,char *param_1)
+bool __thiscall hkReflect::StringValue::operator==(StringValue *this,char *other)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *a;
+  int iVar1;
   
-  pcVar1 = this->m_value;
-  if (pcVar1 == param_1) {
+  a = this->m_value;
+  if (a == other) {
     return true;
   }
-  if (((pcVar1 != (char *)0x0) && (param_1 != (char *)0x0)) &&
-     (iVar2 = hkString::strCmp(pcVar1,param_1), iVar2 == 0)) {
+  if (((a != (char *)0x0) && (other != (char *)0x0)) &&
+     (iVar1 = hkString::strCmp(a,other), iVar1 == 0)) {
     return true;
   }
   return false;
@@ -42,48 +42,48 @@ bool __thiscall hkReflect::StringValue::operator==(StringValue *this,char *param
 
 // 142BB5E10  operator!=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvalue.cpp:29)
 
-bool __thiscall hkReflect::StringValue::operator!=(StringValue *this,StringValue param_1)
+bool __thiscall hkReflect::StringValue::operator!=(StringValue *this,StringValue other)
 
 {
   bool bVar1;
   
-  bVar1 = operator==(this,param_1);
+  bVar1 = operator==(this,other);
   return !bVar1;
 }
 
 
 // 142BB5DF0  operator!=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvalue.cpp:34)
 
-bool __thiscall hkReflect::StringValue::operator!=(StringValue *this,char *param_1)
+bool __thiscall hkReflect::StringValue::operator!=(StringValue *this,char *other)
 
 {
   bool bVar1;
   
-  bVar1 = operator==(this,param_1);
+  bVar1 = operator==(this,other);
   return !bVar1;
 }
 
 
 // 142BB5E90  compare  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvalue.cpp:39)
 
-int __thiscall hkReflect::StringValue::compare(StringValue *this,StringValue param_1)
+int __thiscall hkReflect::StringValue::compare(StringValue *this,StringValue other)
 
 {
-  char *pcVar1;
-  int iVar2;
+  char *a;
+  int iVar1;
   
-  pcVar1 = this->m_value;
-  if (pcVar1 == param_1.m_value) {
+  a = this->m_value;
+  if (a == other.m_value) {
     return 0;
   }
-  if (pcVar1 == (char *)0x0) {
+  if (a == (char *)0x0) {
     return -1;
   }
-  if (param_1.m_value == (char *)0x0) {
+  if (other.m_value == (char *)0x0) {
     return 1;
   }
-  iVar2 = hkString::strCmp(pcVar1,param_1.m_value);
-  return iVar2;
+  iVar1 = hkString::strCmp(a,other.m_value);
+  return iVar1;
 }
 
 

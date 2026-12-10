@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CM_TransformPoint(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4)
+void __cdecl CM_TransformPoint(vec3_t *in,vec3_t *origin,vec3_t *angles,vec3_t *out)
 
 {
   undefined1 auStackY_68 [32];
@@ -13,27 +13,24 @@ void __cdecl CM_TransformPoint(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,v
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (((param_3->v[0] == 0.0) && (param_3->v[1] == 0.0)) && (param_3->v[2] == 0.0)) {
-    param_4->v[0] = param_1->v[0] - param_2->v[0];
-    param_4->v[1] = param_1->v[1] - param_2->v[1];
-    param_4->v[2] = param_1->v[2] - param_2->v[2];
+  if (((angles->v[0] == 0.0) && (angles->v[1] == 0.0)) && (angles->v[2] == 0.0)) {
+    out->v[0] = in->v[0] - origin->v[0];
+    out->v[1] = in->v[1] - origin->v[1];
+    out->v[2] = in->v[2] - origin->v[2];
   }
   else {
-    AnglesToAxis(param_3,&local_38);
-    if (param_1 == param_4) {
+    AnglesToAxis(angles,&local_38);
+    if (in == out) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
                          ASSERT_TYPE_SANITY,"( &in != &out )","%s");
     }
-    param_4->v[0] =
-         (float)local_38._0_4_ * param_1->v[0] + (float)local_38._4_4_ * param_1->v[1] +
-         (float)local_38._8_4_ * param_1->v[2];
-    param_4->v[1] =
-         (float)local_38._12_4_ * param_1->v[0] + (float)local_38._16_4_ * param_1->v[1] +
-         (float)local_38._20_4_ * param_1->v[2];
-    param_4->v[2] =
-         (float)local_38._24_4_ * param_1->v[0] + (float)local_38._28_4_ * param_1->v[1] +
-         (float)local_38._32_4_ * param_1->v[2];
+    out->v[0] = (float)local_38._0_4_ * in->v[0] + (float)local_38._4_4_ * in->v[1] +
+                (float)local_38._8_4_ * in->v[2];
+    out->v[1] = (float)local_38._12_4_ * in->v[0] + (float)local_38._16_4_ * in->v[1] +
+                (float)local_38._20_4_ * in->v[2];
+    out->v[2] = (float)local_38._24_4_ * in->v[0] + (float)local_38._28_4_ * in->v[1] +
+                (float)local_38._32_4_ * in->v[2];
   }
   return;
 }

@@ -2,37 +2,37 @@
 
 // 14144AD70  Rumble_Load  (rumble/rumble.cpp:16)
 
-void __cdecl Rumble_Load(uint param_1,char *param_2)
+void __cdecl Rumble_Load(uint rumbleIndex,char *rumbleName)
 
 {
   RumbleInfo *pRVar1;
   
-  if (0x7f < param_1) {
+  if (0x7f < rumbleIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x11,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( rumbleIndex ) < (unsigned)( ( sizeof( *array_counter( s_rumbles ) ) + 0 ) )"
                        ,"rumbleIndex doesn\'t index ARRAY_COUNT( s_rumbles )\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (rumbleName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(rumbleName)","%s");
   }
-  if (*param_2 == '\0') {
+  if (*rumbleName == '\0') {
     pRVar1 = (RumbleInfo *)0x0;
   }
   else {
-    pRVar1 = RumbleInfo_Register(param_2);
+    pRVar1 = RumbleInfo_Register(rumbleName);
   }
-  s_rumbles[param_1] = pRVar1;
+  s_rumbles[rumbleIndex] = pRVar1;
   return;
 }
 
 
 // 14144A900  Rumble_Check_ConfigStringCallback  (rumble/rumble.cpp:26)
 
-void __cdecl Rumble_Check_ConfigStringCallback(uint param_1,char *param_2)
+void __cdecl Rumble_Check_ConfigStringCallback(uint rumbleIndex,char *rumbleName)
 
 {
   char cVar1;
@@ -40,31 +40,31 @@ void __cdecl Rumble_Check_ConfigStringCallback(uint param_1,char *param_2)
   longlong lVar3;
   longlong lVar4;
   
-  if (0x7f < param_1) {
+  if (0x7f < rumbleIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x57,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( s_rumbles ) ) + 0 ) )"
                        ,"index doesn\'t index ARRAY_COUNT( s_rumbles )\n\t%i not in [0, %i)");
   }
-  if (s_rumbles[(int)param_1] == (RumbleInfo *)0x0) {
+  if (s_rumbles[(int)rumbleIndex] == (RumbleInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(rumble)","%s");
   }
-  pcVar2 = s_rumbles[(int)param_1]->name;
+  pcVar2 = s_rumbles[(int)rumbleIndex]->name;
   if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
-    lVar3 = (longlong)pcVar2 - (longlong)param_2;
+  if (rumbleName != (char *)0x0) {
+    lVar3 = (longlong)pcVar2 - (longlong)rumbleName;
     lVar4 = 0x7fffffff;
     while( true ) {
-      pcVar2 = param_2 + lVar3;
-      cVar1 = *param_2;
-      param_2 = param_2 + 1;
+      pcVar2 = rumbleName + lVar3;
+      cVar1 = *rumbleName;
+      rumbleName = rumbleName + 1;
       if (lVar4 == 0) {
         return;
       }
@@ -112,10 +112,10 @@ bool __cdecl Rumble_IsInitialized(void)
 // global s_rumblesInitialized 14d2d2140 HighGlobal bool (1)
 // global s_rumbles register:00000000 HighGlobal RumbleInfo * (8)
 
-void __cdecl Rumble_Init(bool param_1)
+void __cdecl Rumble_Init(bool isFullInit)
 
 {
-  if (!param_1) {
+  if (!isFullInit) {
     if (!s_rumblesInitialized) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x3a,
@@ -150,7 +150,7 @@ void __cdecl Rumble_Shutdown(void)
 
 // 14144AB00  Rumble_GetIndex  (rumble/rumble.cpp:74)
 
-int __cdecl Rumble_GetIndex(RumbleInfo *param_1)
+int __cdecl Rumble_GetIndex(RumbleInfo *info)
 
 {
   uint uVar1;
@@ -159,7 +159,7 @@ int __cdecl Rumble_GetIndex(RumbleInfo *param_1)
   uVar1 = 0;
   ppRVar2 = s_rumbles;
   do {
-    if (*ppRVar2 == param_1) {
+    if (*ppRVar2 == info) {
       return uVar1;
     }
     uVar1 = uVar1 + 1;
@@ -171,23 +171,23 @@ int __cdecl Rumble_GetIndex(RumbleInfo *param_1)
 
 // 14144AB30  Rumble_GetInfo  (rumble/rumble.cpp:86)
 
-RumbleInfo * __cdecl Rumble_GetInfo(int param_1)
+RumbleInfo * __cdecl Rumble_GetInfo(int index)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x57,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( sizeof( *array_counter( s_rumbles ) ) + 0 ) )"
                        ,"index doesn\'t index ARRAY_COUNT( s_rumbles )\n\t%i not in [0, %i)");
   }
-  return s_rumbles[param_1];
+  return s_rumbles[index];
 }
 
 
 // 14144ABA0  Rumble_GetRumbleByName  (rumble/rumble.cpp:93)
 
-RumbleInfo * __cdecl Rumble_GetRumbleByName(char *param_1)
+RumbleInfo * __cdecl Rumble_GetRumbleByName(char *rumbleName)
 
 {
   char cVar1;
@@ -198,7 +198,7 @@ RumbleInfo * __cdecl Rumble_GetRumbleByName(char *param_1)
   RumbleInfo **ppRVar6;
   uint uVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (rumbleName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\rumble\\rumble.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(rumbleName)","%s");
@@ -209,7 +209,7 @@ RumbleInfo * __cdecl Rumble_GetRumbleByName(char *param_1)
     pRVar3 = *ppRVar6;
     if (pRVar3 != (RumbleInfo *)0x0) {
       pcVar4 = pRVar3->name;
-      lVar5 = (longlong)param_1 - (longlong)pcVar4;
+      lVar5 = (longlong)rumbleName - (longlong)pcVar4;
       do {
         cVar1 = *pcVar4;
         cVar2 = pcVar4[lVar5];

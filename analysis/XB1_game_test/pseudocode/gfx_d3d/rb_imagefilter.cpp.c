@@ -13,7 +13,7 @@
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_ImageFilter_CommitPingPongRTs(GfxImageFilter *param_1,uint param_2,uint param_3)
+void __cdecl RB_ImageFilter_CommitPingPongRTs(GfxImageFilter *filter,uint blurWidth,uint blurHeight)
 
 {
   dvar_t *pdVar1;
@@ -69,13 +69,13 @@ LAB_1423f3bca:
   if ((pdVar2->current).integer == 1) {
     RVar6 = R_RT_Flag_RTView|R_RT_Flag_Dcc;
   }
-  pRVar5 = param_1->pingPongColorRts;
-  ppcVar9 = param_1->pingPongNames;
+  pRVar5 = filter->pingPongColorRts;
+  ppcVar9 = filter->pingPongNames;
   lVar7 = 2;
   do {
-    pRVar3 = R_RT_CreateInternal(&local_48,param_2,param_3,param_2,param_3,1,1,1,
+    pRVar3 = R_RT_CreateInternal(&local_48,blurWidth,blurHeight,blurWidth,blurHeight,1,1,1,
                                  *(GfxPixelFormat *)
-                                  (&g_R_RT_renderTargetFmts + (ulonglong)param_1->rtFormat * 4),
+                                  (&g_R_RT_renderTargetFmts + (ulonglong)filter->rtFormat * 4),
                                  RVar6 | RVar8,R_RT_FlagInternal_None,&colorBlack,
                                  D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,*ppcVar9,0,
@@ -154,36 +154,36 @@ LAB_1423f3bca:
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __cdecl
-RB_VirtualToSceneRadius(float param_1,float *param_2,float *param_3,GfxViewInfo *param_4)
+RB_VirtualToSceneRadius(float radius,float *radiusX,float *radiusY,GfxViewInfo *viewInfo)
 
 {
   vec2_t *pvVar1;
   ulonglong uVar2;
   float fVar3;
   
-  if (param_2 == (float *)0x0) {
+  if (radiusX == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(radiusX)","%s");
   }
-  if (param_3 == (float *)0x0) {
+  if (radiusY == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(radiusY)","%s");
   }
-  fVar3 = (float)vidConfig.sceneHeight * param_1 * 0.0020833334;
-  *param_3 = fVar3;
-  *param_2 = fVar3 / vidConfig.aspectRatioScenePixel;
-  if (param_4 != (GfxViewInfo *)0x0) {
+  fVar3 = (float)vidConfig.sceneHeight * radius * 0.0020833334;
+  *radiusY = fVar3;
+  *radiusX = fVar3 / vidConfig.aspectRatioScenePixel;
+  if (viewInfo != (GfxViewInfo *)0x0) {
     pvVar1 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
-    uVar2 = (ulonglong)(param_4->input).resolution.step;
+    uVar2 = (ulonglong)(viewInfo->input).resolution.step;
     fVar3 = ((pvVar1->v[0] / pvVar1->v[1]) * *(float *)((longlong)pvVar1 + uVar2 * 8 + 4)) /
             pvVar1[uVar2].v[0];
     if (fVar3 < 1.0) {
-      *param_3 = fVar3 * *param_3;
+      *radiusY = fVar3 * *radiusY;
     }
     else {
-      *param_2 = *param_2 / fVar3;
+      *radiusX = *radiusX / fVar3;
     }
   }
   return;
@@ -209,19 +209,19 @@ RB_VirtualToSceneRadius(float param_1,float *param_2,float *param_3,GfxViewInfo 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-RB_PickSymmetricFilterMaterial(int param_1,GfxRenderTargetFormat param_2,Material **param_3)
+RB_PickSymmetricFilterMaterial(int halfTapCount,GfxRenderTargetFormat rtFormat,Material **material)
 
 {
   longlong lVar1;
   
-  if (param_2 == GFX_RENDERTARGET_FORMAT_BACKBUFFER) {
+  if (rtFormat == GFX_RENDERTARGET_FORMAT_BACKBUFFER) {
     lVar1 = 0x152ad3080;
   }
-  else if (param_2 == GFX_RENDERTARGET_FORMAT_SCENEBUFFER) {
+  else if (rtFormat == GFX_RENDERTARGET_FORMAT_SCENEBUFFER) {
     lVar1 = 0x152ad3070;
   }
   else {
-    if (param_2 != GFX_RENDERTARGET_FORMAT_SCENEBUFFER_HIGH_PRECISION) {
+    if (rtFormat != GFX_RENDERTARGET_FORMAT_SCENEBUFFER_HIGH_PRECISION) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x7d,
                          ASSERT_TYPE_ASSERT,"",
@@ -230,13 +230,13 @@ RB_PickSymmetricFilterMaterial(int param_1,GfxRenderTargetFormat param_2,Materia
     }
     lVar1 = 0x152ad3078;
   }
-  if (0xf < param_1 - 1U) {
+  if (0xf < halfTapCount - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x87,
                        ASSERT_TYPE_ASSERT,"( ( halfTapCount > 0 && halfTapCount <= 16 ) )",
                        "( halfTapCount ) = %i");
   }
-  *param_3 = *(Material **)(lVar1 + -0x18 + (longlong)param_1 * 0x18);
+  *material = *(Material **)(lVar1 + -0x18 + (longlong)halfTapCount * 0x18);
   return;
 }
 
@@ -245,8 +245,8 @@ RB_PickSymmetricFilterMaterial(int param_1,GfxRenderTargetFormat param_2,Materia
 
 float __cdecl
 RB_GaussianFilterPoints1DUnnormalized
-          (float param_1,int param_2,int param_3,int param_4,float *param_5,float *param_6,
-          int param_7)
+          (float pixels,int srcRes,int dstRes,int tapLimit,float *tapOffsets,float *tapWeights,
+          int options)
 
 {
   float fVar1;
@@ -271,41 +271,41 @@ RB_GaussianFilterPoints1DUnnormalized
   auVar14._0_12_ = ZEXT812(0);
   auVar14._12_4_ = 0;
   auVar15 = ZEXT1664(auVar14);
-  if (param_1 <= 0.0) {
+  if (pixels <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"( ( pixels > 0 ) )","( pixels ) = %g");
   }
-  if (param_3 < 1) {
+  if (dstRes < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"( ( dstRes > 0 ) )","( dstRes ) = %i");
   }
-  if (param_2 < param_3) {
+  if (srcRes < dstRes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"( srcRes ) >= ( dstRes )","%s >= %s\n\t%i, %i");
   }
   auVar16 = ZEXT464(0x3f000000);
-  fVar17 = (float)param_2;
+  fVar17 = (float)srcRes;
   auVar11._0_12_ = ZEXT812(0);
   auVar11._12_4_ = 0;
-  auVar11 = vroundss_avx(auVar11,ZEXT416((uint)(fVar17 / (float)param_3 + 0.5)),1);
+  auVar11 = vroundss_avx(auVar11,ZEXT416((uint)(fVar17 / (float)dstRes + 0.5)),1);
   uVar4 = (uint)auVar11._0_4_;
-  uVar2 = param_2 - uVar4 * param_3;
+  uVar2 = srcRes - uVar4 * dstRes;
   uVar3 = (int)uVar2 >> 0x1f;
   if ((int)((uVar2 ^ uVar3) - uVar3) < (int)uVar4) {
     iVar6 = 0;
     auVar11 = vpcmpeqd_avx(ZEXT416(uVar4 & 1),ZEXT416(0));
     auVar14 = vblendvps_avx(auVar14,auVar16._0_16_,auVar11);
-    fVar18 = -0.5 / (param_1 * param_1);
+    fVar18 = -0.5 / (pixels * pixels);
     fVar7 = auVar14._0_4_;
     fVar10 = 0.0;
-    if (param_4 < 1) {
+    if (tapLimit < 1) {
       fVar10 = 0.0;
     }
     else {
-      lVar5 = (longlong)param_5 - (longlong)param_6;
+      lVar5 = (longlong)tapOffsets - (longlong)tapWeights;
       do {
         auVar14 = vcvtdq2ps_avx(ZEXT416((uint)(iVar6 * 2)));
         fVar12 = auVar14._0_4_ + fVar7;
@@ -317,18 +317,18 @@ RB_GaussianFilterPoints1DUnnormalized
           fVar8 = fVar8 * auVar16._0_4_;
         }
         fVar1 = fVar9 + fVar8;
-        *param_6 = fVar1;
+        *tapWeights = fVar1;
         if (fVar1 == auVar15._0_4_) {
           fVar12 = ((fVar13 + fVar12) * auVar16._0_4_) / fVar17;
         }
         else {
           fVar12 = (fVar12 * fVar8 + fVar9 * fVar13) / (fVar1 * fVar17);
         }
-        *(float *)(lVar5 + (longlong)param_6) = fVar12;
-        fVar10 = fVar10 + *param_6;
-        param_6 = param_6 + 1;
+        *(float *)(lVar5 + (longlong)tapWeights) = fVar12;
+        fVar10 = fVar10 + *tapWeights;
+        tapWeights = tapWeights + 1;
         iVar6 = iVar6 + 1;
-      } while (iVar6 < param_4);
+      } while (iVar6 < tapLimit);
     }
     return fVar10;
   }
@@ -343,8 +343,8 @@ RB_GaussianFilterPoints1DUnnormalized
 
 int __cdecl
 RB_GaussianFilterPoints1D
-          (float param_1,int param_2,int param_3,int param_4,float *param_5,float *param_6,
-          int param_7)
+          (float pixels,int srcRes,int dstRes,int tapLimit,float *tapOffsets,float *tapWeights,
+          int options)
 
 {
   float fVar1;
@@ -356,9 +356,9 @@ RB_GaussianFilterPoints1D
   float fVar7;
   
   fVar7 = RB_GaussianFilterPoints1DUnnormalized
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+                    (pixels,srcRes,dstRes,tapLimit,tapOffsets,tapWeights,options);
   if (fVar7 <= 0.001) {
-    *param_6 = 0.5;
+    *tapWeights = 0.5;
     return 1;
   }
   if (fVar7 <= 0.0) {
@@ -366,17 +366,17 @@ RB_GaussianFilterPoints1D
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"( ( totalWeight > 0 ) )","( totalWeight ) = %g");
   }
-  iVar4 = param_4 + -1;
+  iVar4 = tapLimit + -1;
   fVar7 = 0.5 / fVar7;
   if (-1 < iVar4) {
-    if (3 < param_4) {
-      iVar6 = param_4 + -2;
-      pfVar5 = param_6 + (longlong)iVar4 + -2;
+    if (3 < tapLimit) {
+      iVar6 = tapLimit + -2;
+      pfVar5 = tapWeights + (longlong)iVar4 + -2;
       do {
         fVar1 = pfVar5[1];
         iVar3 = iVar6 + 2;
         if (0.01 <= fVar7 * pfVar5[2]) {
-          iVar3 = param_4;
+          iVar3 = tapLimit;
         }
         pfVar5[1] = fVar7 * fVar1;
         if (fVar7 * fVar1 < 0.01) {
@@ -388,9 +388,9 @@ RB_GaussianFilterPoints1D
           iVar2 = iVar3;
         }
         *pfVar5 = fVar7 * *pfVar5;
-        param_4 = iVar6 + -1;
+        tapLimit = iVar6 + -1;
         if (0.01 <= fVar7 * pfVar5[-1]) {
-          param_4 = iVar2;
+          tapLimit = iVar2;
         }
         iVar4 = iVar4 + -4;
         iVar6 = iVar6 + -4;
@@ -399,21 +399,21 @@ RB_GaussianFilterPoints1D
       } while (2 < iVar4);
     }
     if (-1 < iVar4) {
-      pfVar5 = param_6 + iVar4;
+      pfVar5 = tapWeights + iVar4;
       do {
         iVar6 = iVar4 + 1;
         if (0.01 <= fVar7 * *pfVar5) {
-          iVar6 = param_4;
+          iVar6 = tapLimit;
         }
         iVar4 = iVar4 + -1;
         *pfVar5 = fVar7 * *pfVar5;
         pfVar5 = pfVar5 + -1;
-        param_4 = iVar6;
+        tapLimit = iVar6;
       } while (-1 < iVar4);
       return iVar6;
     }
   }
-  return param_4;
+  return tapLimit;
 }
 
 
@@ -427,8 +427,8 @@ RB_GaussianFilterPoints1D
 
 void __cdecl
 RB_GenerateGaussianFilter2D
-          (float param_1,int param_2,int param_3,int param_4,int param_5,
-          GfxRenderTargetFormat param_6,GfxImageFilterPass *param_7,int param_8)
+          (float radius,int srcWidth,int srcHeight,int dstWidth,int dstHeight,
+          GfxRenderTargetFormat rtFormat,GfxImageFilterPass *filterPass,int options)
 
 {
   undefined4 uVar1;
@@ -445,7 +445,7 @@ RB_GenerateGaussianFilter2D
   float local_78 [28];
   
   fVar6 = RB_GaussianFilterPoints1DUnnormalized
-                    (param_1,param_2,param_4,2,local_88 + 2,local_88,param_8);
+                    (radius,srcWidth,dstWidth,2,local_88 + 2,local_88,options);
   fVar10 = 0.0;
   if (0.001 < fVar6) {
     if (fVar6 <= 0.0) {
@@ -461,8 +461,8 @@ RB_GenerateGaussianFilter2D
     fVar9 = local_88[1];
   }
   fVar8 = 0.5;
-  fVar7 = RB_GaussianFilterPoints1DUnnormalized(param_1,param_3,param_5,2,local_78,local_88,param_8)
-  ;
+  fVar7 = RB_GaussianFilterPoints1DUnnormalized
+                    (radius,srcHeight,dstHeight,2,local_78,local_88,options);
   if (0.001 < fVar7) {
     if (fVar7 <= fVar10) {
                     /* WARNING: Subroutine does not return */
@@ -485,33 +485,33 @@ RB_GenerateGaussianFilter2D
     iVar5 = iVar5 + 2;
     lVar2 = lVar4 * 0x20;
     lVar3 = lVar3 + 4;
-    param_7->tapOffsetsAndWeights[lVar4 * 2].v[0] = -local_88[2];
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 4) = uVar1;
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 8) = 0;
-    *(float *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0xc) = fVar7;
-    param_7->tapOffsetsAndWeights[lVar4 * 2 + 1].v[0] = local_88[2];
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x14) = uVar1;
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x18) = 0;
-    *(float *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x1c) = fVar7;
-    param_7->tapOffsetsAndWeights[lVar4 * 2 + 2].v[0] = -local_88[3];
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x24) = uVar1;
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x28) = 0;
+    filterPass->tapOffsetsAndWeights[lVar4 * 2].v[0] = -local_88[2];
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 4) = uVar1;
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 8) = 0;
+    *(float *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0xc) = fVar7;
+    filterPass->tapOffsetsAndWeights[lVar4 * 2 + 1].v[0] = local_88[2];
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x14) = uVar1;
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x18) = 0;
+    *(float *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x1c) = fVar7;
+    filterPass->tapOffsetsAndWeights[lVar4 * 2 + 2].v[0] = -local_88[3];
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x24) = uVar1;
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x28) = 0;
     fVar10 = fVar10 * fVar9;
-    *(float *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x2c) = fVar10;
-    param_7->tapOffsetsAndWeights[lVar4 * 2 + 3].v[0] = local_88[3];
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x34) = uVar1;
-    *(undefined4 *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x38) = 0;
-    *(float *)((longlong)param_7->tapOffsetsAndWeights + lVar2 + 0x3c) = fVar10;
+    *(float *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x2c) = fVar10;
+    filterPass->tapOffsetsAndWeights[lVar4 * 2 + 3].v[0] = local_88[3];
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x34) = uVar1;
+    *(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x38) = 0;
+    *(float *)((longlong)filterPass->tapOffsetsAndWeights + lVar2 + 0x3c) = fVar10;
     lVar4 = lVar4 + 2;
   } while (lVar3 < 8);
-  param_7->tapHalfCount = iVar5 * 2;
+  filterPass->tapHalfCount = iVar5 * 2;
   if (0x10 < iVar5 * 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x141,
                        ASSERT_TYPE_SANITY,"( ( filterPass->tapHalfCount <= 16 ) )",
                        "( tapIndex ) = %i");
   }
-  RB_PickSymmetricFilterMaterial(param_7->tapHalfCount,param_6,&param_7->material);
+  RB_PickSymmetricFilterMaterial(filterPass->tapHalfCount,rtFormat,&filterPass->material);
   return;
 }
 
@@ -530,155 +530,156 @@ RB_GenerateGaussianFilter2D
 
 uint __cdecl
 RB_GenerateGaussianFilterChain
-          (float param_1,float param_2,int param_3,int param_4,int param_5,int param_6,uint param_7,
-          GfxRenderTargetFormat param_8,int param_9,GfxImageFilterPass *param_10)
+          (float radiusX,float radiusY,int srcWidth,int srcHeight,int dstWidth,int dstHeight,
+          uint passLimit,GfxRenderTargetFormat rtFormat,int options,GfxImageFilterPass *filterPass)
 
 {
   undefined4 uVar1;
-  int iVar2;
-  int *piVar3;
-  undefined4 *puVar4;
+  int halfTapCount;
+  int *piVar2;
+  undefined4 *puVar3;
+  longlong lVar4;
+  GfxImageFilterPass *material;
   longlong lVar5;
-  GfxImageFilterPass *pGVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
+  uint uVar6;
+  uint uVar7;
   undefined1 in_register_00001204 [60];
   undefined1 in_register_00001244 [60];
+  float fVar9;
+  undefined1 auVar10 [64];
   float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  float fVar15;
   undefined1 auVar16 [64];
   float fVar17;
   undefined1 auVar18 [64];
-  float fVar19;
-  undefined1 auVar20 [64];
-  undefined1 auVar21 [64];
-  uint uVar22;
-  float fVar23;
+  undefined1 auVar19 [64];
+  uint uVar20;
+  float fVar21;
   undefined1 auStackY_198 [32];
   int local_158;
   int local_154 [3];
   float local_148 [16];
   float local_108 [16];
   ulonglong local_c8;
-  ulonglong uVar10;
+  ulonglong uVar8;
   
-  auVar21._4_60_ = in_register_00001244;
-  auVar21._0_4_ = param_2;
-  auVar12._4_60_ = in_register_00001204;
-  auVar12._0_4_ = param_1;
+  auVar19._4_60_ = in_register_00001244;
+  auVar19._0_4_ = radiusY;
+  auVar10._4_60_ = in_register_00001204;
+  auVar10._0_4_ = radiusX;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_198;
-  uVar8 = 0;
-  local_158 = param_5;
-  local_154[0] = param_6;
-  auVar18 = ZEXT1664(auVar21._0_16_);
-  auVar16 = ZEXT1664(auVar12._0_16_);
-  if ((param_3 != param_5) || (param_4 != param_6)) {
-    auVar14 = vminss_avx(auVar21._0_16_,auVar12._0_16_);
-    auVar14 = vminss_avx(auVar14,ZEXT416((uint)GFX_GAUSSIAN_MAX_FILTER_RADIUS_2D));
-    fVar19 = auVar14._0_4_;
-    auVar14 = vcvtdq2ps_avx(ZEXT416((uint)param_5));
-    auVar15 = vcvtdq2ps_avx(ZEXT416((uint)param_3));
-    auVar16 = ZEXT464((uint)((SQRT(param_1 * param_1 - fVar19 * fVar19) * auVar14._0_4_) /
-                            auVar15._0_4_));
-    auVar14 = vcvtdq2ps_avx(ZEXT416((uint)param_6));
-    auVar15 = vcvtdq2ps_avx(ZEXT416((uint)param_4));
-    auVar18 = ZEXT464((uint)((SQRT(param_2 * param_2 - fVar19 * fVar19) * auVar14._0_4_) /
-                            auVar15._0_4_));
-    if (param_7 == 0) {
+  uVar6 = 0;
+  local_158 = dstWidth;
+  local_154[0] = dstHeight;
+  auVar16 = ZEXT1664(auVar19._0_16_);
+  auVar14 = ZEXT1664(auVar10._0_16_);
+  if ((srcWidth != dstWidth) || (srcHeight != dstHeight)) {
+    auVar12 = vminss_avx(auVar19._0_16_,auVar10._0_16_);
+    auVar12 = vminss_avx(auVar12,ZEXT416((uint)GFX_GAUSSIAN_MAX_FILTER_RADIUS_2D));
+    fVar17 = auVar12._0_4_;
+    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)dstWidth));
+    auVar13 = vcvtdq2ps_avx(ZEXT416((uint)srcWidth));
+    auVar14 = ZEXT464((uint)((SQRT(radiusX * radiusX - fVar17 * fVar17) * auVar12._0_4_) /
+                            auVar13._0_4_));
+    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)dstHeight));
+    auVar13 = vcvtdq2ps_avx(ZEXT416((uint)srcHeight));
+    auVar16 = ZEXT464((uint)((SQRT(radiusY * radiusY - fVar17 * fVar17) * auVar12._0_4_) /
+                            auVar13._0_4_));
+    if (passLimit == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x165,
                          ASSERT_TYPE_ASSERT,"(passCount < passLimit)","%s");
     }
-    if (param_10 != (GfxImageFilterPass *)0x0) {
-      RB_GenerateGaussianFilter2D(fVar19,param_3,param_4,param_5,param_6,param_8,param_10,param_9);
+    if (filterPass != (GfxImageFilterPass *)0x0) {
+      RB_GenerateGaussianFilter2D
+                (fVar17,srcWidth,srcHeight,dstWidth,dstHeight,rtFormat,filterPass,options);
     }
-    uVar8 = 1;
+    uVar6 = 1;
   }
-  if (uVar8 < param_7) {
-    auVar12 = ZEXT464((uint)GFX_GAUSSIAN_MAX_FILTER_RADIUS_1D);
-    fVar19 = 0.32950512;
-    uVar22 = 0x7fffffff;
-    fVar23 = 0.5;
-    auVar21 = ZEXT1264(ZEXT812(0));
+  if (uVar6 < passLimit) {
+    auVar10 = ZEXT464((uint)GFX_GAUSSIAN_MAX_FILTER_RADIUS_1D);
+    fVar17 = 0.32950512;
+    uVar20 = 0x7fffffff;
+    fVar21 = 0.5;
+    auVar19 = ZEXT1264(ZEXT812(0));
     while( true ) {
-      fVar13 = auVar16._0_4_;
-      fVar17 = auVar18._0_4_;
-      if ((fVar13 < fVar19) && (fVar17 < fVar19)) {
-        return uVar8;
+      fVar11 = auVar14._0_4_;
+      fVar15 = auVar16._0_4_;
+      if ((fVar11 < fVar17) && (fVar15 < fVar17)) {
+        return uVar6;
       }
-      if (((float)((uint)(fVar13 - fVar17) & uVar22) < fVar19) &&
-         (fVar11 = (fVar17 + fVar13) * fVar23, fVar11 <= GFX_GAUSSIAN_MAX_FILTER_RADIUS_2D)) break;
-      fVar11 = auVar12._0_4_;
-      auVar14 = auVar12._0_16_;
-      auVar15 = auVar21._0_16_;
-      if (fVar13 <= fVar17) {
-        if (fVar11 < fVar17) {
-          auVar15 = ZEXT416((uint)SQRT(fVar17 * fVar17 - fVar11 * fVar11));
+      if (((float)((uint)(fVar11 - fVar15) & uVar20) < fVar17) &&
+         (fVar9 = (fVar15 + fVar11) * fVar21, fVar9 <= GFX_GAUSSIAN_MAX_FILTER_RADIUS_2D)) break;
+      fVar9 = auVar10._0_4_;
+      auVar12 = auVar10._0_16_;
+      auVar13 = auVar19._0_16_;
+      if (fVar11 <= fVar15) {
+        if (fVar9 < fVar15) {
+          auVar13 = ZEXT416((uint)SQRT(fVar15 * fVar15 - fVar9 * fVar9));
         }
         else {
-          auVar14 = auVar18._0_16_;
+          auVar12 = auVar16._0_16_;
         }
-        auVar18 = ZEXT1664(auVar15);
-        lVar7 = 0xc;
-        piVar3 = local_154;
-        uVar9 = 0x10;
+        auVar16 = ZEXT1664(auVar13);
+        lVar5 = 0xc;
+        piVar2 = local_154;
+        uVar7 = 0x10;
       }
       else {
-        if (fVar11 <= fVar13) {
-          auVar15 = ZEXT416((uint)SQRT(fVar13 * fVar13 - fVar11 * fVar11));
+        if (fVar9 <= fVar11) {
+          auVar13 = ZEXT416((uint)SQRT(fVar11 * fVar11 - fVar9 * fVar9));
         }
         else {
-          auVar14 = auVar16._0_16_;
+          auVar12 = auVar14._0_16_;
         }
-        auVar16 = ZEXT1664(auVar15);
-        lVar7 = 0x10;
-        piVar3 = &local_158;
-        uVar9 = 0xc;
+        auVar14 = ZEXT1664(auVar13);
+        lVar5 = 0x10;
+        piVar2 = &local_158;
+        uVar7 = 0xc;
       }
-      uVar10 = (ulonglong)uVar9;
-      auVar20 = ZEXT1664(auVar14);
-      fVar13 = auVar14._0_4_;
-      if (fVar13 <= auVar21._0_4_) {
-        return uVar8;
+      uVar8 = (ulonglong)uVar7;
+      auVar18 = ZEXT1664(auVar12);
+      fVar11 = auVar12._0_4_;
+      if (fVar11 <= auVar19._0_4_) {
+        return uVar6;
       }
-      if (param_10 != (GfxImageFilterPass *)0x0) {
-        pGVar6 = param_10 + uVar8;
-        iVar2 = RB_GaussianFilterPoints1D(fVar13,*piVar3,*piVar3,0x10,local_148,local_108,4);
-        pGVar6->tapHalfCount = iVar2;
-        RB_PickSymmetricFilterMaterial(iVar2,param_8,&pGVar6->material);
-        fVar13 = auVar20._0_4_;
-        puVar4 = (undefined4 *)((longlong)pGVar6->tapOffsetsAndWeights + (uVar10 - 0xc));
-        lVar5 = 0;
+      if (filterPass != (GfxImageFilterPass *)0x0) {
+        material = filterPass + uVar6;
+        halfTapCount = RB_GaussianFilterPoints1D(fVar11,*piVar2,*piVar2,0x10,local_148,local_108,4);
+        material->tapHalfCount = halfTapCount;
+        RB_PickSymmetricFilterMaterial(halfTapCount,rtFormat,&material->material);
+        fVar11 = auVar18._0_4_;
+        puVar3 = (undefined4 *)((longlong)material->tapOffsetsAndWeights + (uVar8 - 0xc));
+        lVar4 = 0;
         do {
-          *puVar4 = *(undefined4 *)((longlong)local_148 + lVar5);
-          uVar1 = *(undefined4 *)((longlong)local_108 + lVar5);
-          lVar5 = lVar5 + 4;
-          *(undefined4 *)((lVar7 - uVar10) + (longlong)puVar4) = 0;
-          *(undefined4 *)((0x14 - uVar10) + (longlong)puVar4) = 0;
-          *(undefined4 *)((0x18 - uVar10) + (longlong)puVar4) = uVar1;
-          puVar4 = puVar4 + 4;
-        } while (lVar5 < 0x40);
-        auVar12 = ZEXT464((uint)GFX_GAUSSIAN_MAX_FILTER_RADIUS_1D);
+          *puVar3 = *(undefined4 *)((longlong)local_148 + lVar4);
+          uVar1 = *(undefined4 *)((longlong)local_108 + lVar4);
+          lVar4 = lVar4 + 4;
+          *(undefined4 *)((lVar5 - uVar8) + (longlong)puVar3) = 0;
+          *(undefined4 *)((0x14 - uVar8) + (longlong)puVar3) = 0;
+          *(undefined4 *)((0x18 - uVar8) + (longlong)puVar3) = uVar1;
+          puVar3 = puVar3 + 4;
+        } while (lVar4 < 0x40);
+        auVar10 = ZEXT464((uint)GFX_GAUSSIAN_MAX_FILTER_RADIUS_1D);
       }
-      uVar8 = uVar8 + 1;
-      if (fVar13 <= auVar21._0_4_) {
-        return uVar8;
+      uVar6 = uVar6 + 1;
+      if (fVar11 <= auVar19._0_4_) {
+        return uVar6;
       }
-      if (param_7 <= uVar8) {
-        return uVar8;
+      if (passLimit <= uVar6) {
+        return uVar6;
       }
     }
-    if (param_10 != (GfxImageFilterPass *)0x0) {
+    if (filterPass != (GfxImageFilterPass *)0x0) {
       RB_GenerateGaussianFilter2D
-                (fVar11,param_5,param_6,param_5,param_6,param_8,param_10 + uVar8,param_9);
+                (fVar9,dstWidth,dstHeight,dstWidth,dstHeight,rtFormat,filterPass + uVar6,options);
     }
-    uVar8 = uVar8 + 1;
+    uVar6 = uVar6 + 1;
   }
-  return uVar8;
+  return uVar6;
 }
 
 
@@ -692,17 +693,17 @@ RB_GenerateGaussianFilterChain
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl R_GenerateGaussianFilterChain(float param_1,int param_2,int param_3)
+uint __cdecl R_GenerateGaussianFilterChain(float radius,int w,int h)
 
 {
-  float fVar1;
-  uint uVar2;
+  float radiusY;
+  uint uVar1;
   
-  fVar1 = (float)vidConfig.sceneHeight * param_1 * 0.0020833334;
-  uVar2 = RB_GenerateGaussianFilterChain
-                    (fVar1 / vidConfig.aspectRatioScenePixel,fVar1,param_2,param_3,param_2,param_3,
-                     0x10,GFX_RENDERTARGET_FORMAT_INVALID,7,(GfxImageFilterPass *)0x0);
-  return uVar2;
+  radiusY = (float)vidConfig.sceneHeight * radius * 0.0020833334;
+  uVar1 = RB_GenerateGaussianFilterChain
+                    (radiusY / vidConfig.aspectRatioScenePixel,radiusY,w,h,w,h,0x10,
+                     GFX_RENDERTARGET_FORMAT_INVALID,7,(GfxImageFilterPass *)0x0);
+  return uVar1;
 }
 
 
@@ -725,7 +726,7 @@ uint __cdecl R_GenerateGaussianFilterChain(float param_1,int param_2,int param_3
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_SetupFilterPass(GfxCmdBufContext *param_1,GfxImageFilterPass *param_2)
+void __cdecl RB_SetupFilterPass(GfxCmdBufContext *gfxContext,GfxImageFilterPass *filterPass)
 
 {
   short *psVar1;
@@ -746,7 +747,7 @@ void __cdecl RB_SetupFilterPass(GfxCmdBufContext *param_1,GfxImageFilterPass *pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar7 = param_2->tapHalfCount;
+  uVar7 = filterPass->tapHalfCount;
   if (0x10 < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x1b8,
@@ -762,11 +763,12 @@ void __cdecl RB_SetupFilterPass(GfxCmdBufContext *param_1,GfxImageFilterPass *pa
     do {
       uVar10 = (ulonglong)uVar12;
       uVar11 = uVar12 >> 2;
-      fVar2 = *(float *)((longlong)param_2->tapOffsetsAndWeights + uVar10 * 0x10 + 0xc);
+      fVar2 = *(float *)((longlong)filterPass->tapOffsetsAndWeights + uVar10 * 0x10 + 0xc);
       uVar5 = (ulonglong)((uVar12 & 1) * 2);
-      local_108[(ulonglong)(uVar12 >> 1) * 4 + uVar5] = param_2->tapOffsetsAndWeights[uVar10].v[0];
+      local_108[(ulonglong)(uVar12 >> 1) * 4 + uVar5] =
+           filterPass->tapOffsetsAndWeights[uVar10].v[0];
       local_108[(ulonglong)(uVar12 >> 1) * 4 + uVar5 + 1] =
-           (float)*(undefined4 *)((longlong)param_2->tapOffsetsAndWeights + uVar10 * 0x10 + 4);
+           (float)*(undefined4 *)((longlong)filterPass->tapOffsetsAndWeights + uVar10 * 0x10 + 4);
       uVar4 = uVar12 & 3;
       uVar12 = uVar12 + 1;
       local_108[(ulonglong)(uVar11 + 8) * 4 + (ulonglong)uVar4] = fVar2;
@@ -777,7 +779,7 @@ void __cdecl RB_SetupFilterPass(GfxCmdBufContext *param_1,GfxImageFilterPass *pa
   lVar8 = 0x2862;
   lVar13 = 0xc;
   while( true ) {
-    pGVar3 = param_1->source;
+    pGVar3 = gfxContext->source;
     if (0x9f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x552,
@@ -1194,15 +1196,15 @@ LAB_1423f1a9f:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl RB_FilterImage(GfxCmdBufContext *param_1,GfxImageFilter *param_2,uint param_3)
+void __cdecl RB_FilterImage(GfxCmdBufContext *gfxContext,GfxImageFilter *filter,uint filterOptions)
 
 {
   short sVar1;
-  GfxCmdBufState *pGVar2;
-  ushort uVar3;
-  R_RT_Surface *pRVar4;
-  materialCommands_t *pmVar5;
-  uint uVar6;
+  GfxCmdBufState *state;
+  ushort uVar2;
+  R_RT_Surface *pRVar3;
+  materialCommands_t *pmVar4;
+  uint uVar5;
   undefined1 auStackY_108 [32];
   bool local_d8 [16];
   undefined1 local_c8 [32];
@@ -1212,95 +1214,95 @@ void __cdecl RB_FilterImage(GfxCmdBufContext *param_1,GfxImageFilter *param_2,ui
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_2 == (GfxImageFilter *)0x0) {
+  if (filter == (GfxImageFilter *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x239,
                        ASSERT_TYPE_ASSERT,"(filter)","%s");
   }
-  if (param_2->passCount == 0) {
+  if (filter->passCount == 0) {
     local_68.m_surfaceID = 0;
     local_68._2_6_ = 0;
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&param_2->finalColorRt);
-    local_68.m_tracking.m_allocCounter = (uint)(pRVar4->m_image).m_base.width;
-    pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&param_2->finalColorRt);
-    local_c8._0_8_ = *(undefined8 *)&param_2->finalColorRt;
-    local_c8._8_8_ = *(undefined8 *)&(param_2->finalColorRt).field_0x8;
-    local_c8._16_8_ = *(undefined8 *)&(param_2->finalColorRt).field_0x10;
-    local_c8._24_8_ = *(undefined8 *)&(param_2->finalColorRt).field_0x18;
-    local_68.m_tracking._4_4_ = ZEXT24((pRVar4->m_image).m_base.height);
+    pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&filter->finalColorRt);
+    local_68.m_tracking.m_allocCounter = (uint)(pRVar3->m_image).m_base.width;
+    pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&filter->finalColorRt);
+    local_c8._0_8_ = *(undefined8 *)&filter->finalColorRt;
+    local_c8._8_8_ = *(undefined8 *)&(filter->finalColorRt).field_0x8;
+    local_c8._16_8_ = *(undefined8 *)&(filter->finalColorRt).field_0x10;
+    local_c8._24_8_ = *(undefined8 *)&(filter->finalColorRt).field_0x18;
+    local_68.m_tracking._4_4_ = ZEXT24((pRVar3->m_image).m_base.height);
     R_AddRenderTargetTransition
-              (param_1->state,(R_RT_ColorHandle *)local_c8,RENDERTARGET_TRANSITION_MODE_WRITE,
+              (gfxContext->state,(R_RT_ColorHandle *)local_c8,RENDERTARGET_TRANSITION_MODE_WRITE,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1->state);
-    local_88._0_8_ = *(undefined8 *)&param_2->srcColorRt;
-    local_88._8_8_ = *(undefined8 *)&(param_2->srcColorRt).field_0x8;
-    local_88._16_8_ = *(undefined8 *)&(param_2->srcColorRt).field_0x10;
-    local_88._24_8_ = *(undefined8 *)&(param_2->srcColorRt).field_0x18;
-    local_a8.m_surfaceID = *(ushort *)&(param_2->finalColorRt).field_0x0;
-    local_a8._2_6_ = *(undefined6 *)&(param_2->finalColorRt).field_0x2;
-    local_a8.m_tracking.m_allocCounter = *(uint *)&(param_2->finalColorRt).field_0x8;
-    local_a8.m_tracking._4_4_ = *(undefined4 *)&(param_2->finalColorRt).field_0xc;
-    local_a8.m_tracking.m_name = *(char **)&(param_2->finalColorRt).field_0x10;
-    local_a8.m_tracking.m_location = *(char **)&(param_2->finalColorRt).field_0x18;
-    local_c8._0_8_ = param_1->source;
-    local_c8._8_8_ = param_1->state;
+    R_FlushResourceTransitions((CmdBufState *)gfxContext->state);
+    local_88._0_8_ = *(undefined8 *)&filter->srcColorRt;
+    local_88._8_8_ = *(undefined8 *)&(filter->srcColorRt).field_0x8;
+    local_88._16_8_ = *(undefined8 *)&(filter->srcColorRt).field_0x10;
+    local_88._24_8_ = *(undefined8 *)&(filter->srcColorRt).field_0x18;
+    local_a8.m_surfaceID = *(ushort *)&(filter->finalColorRt).field_0x0;
+    local_a8._2_6_ = *(undefined6 *)&(filter->finalColorRt).field_0x2;
+    local_a8.m_tracking.m_allocCounter = *(uint *)&(filter->finalColorRt).field_0x8;
+    local_a8.m_tracking._4_4_ = *(undefined4 *)&(filter->finalColorRt).field_0xc;
+    local_a8.m_tracking.m_name = *(char **)&(filter->finalColorRt).field_0x10;
+    local_a8.m_tracking.m_location = *(char **)&(filter->finalColorRt).field_0x18;
+    local_c8._0_8_ = gfxContext->source;
+    local_c8._8_8_ = gfxContext->state;
     RB_CopyRT((GfxCmdBufContext *)local_c8,(R_RT_ColorHandle *)&local_a8,&local_88,
               (GfxViewport *)&local_68,rgp.feedbackReplaceBackbufferMaterial);
   }
   else {
-    sVar1 = *(short *)&(param_2->srcColorRt).field_0x0;
+    sVar1 = *(short *)&(filter->srcColorRt).field_0x0;
     if (sVar1 == 0) {
-      if (*(int *)&(param_2->srcColorRt).field_0x8 != 0) {
+      if (*(int *)&(filter->srcColorRt).field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
       }
     }
     else {
-      R_RT_Handle::GetSurface((R_RT_Handle *)&param_2->srcColorRt);
+      R_RT_Handle::GetSurface((R_RT_Handle *)&filter->srcColorRt);
     }
     if (sVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x24b,
                          ASSERT_TYPE_ASSERT,"(filter->srcColorRt.IsValid())","%s");
     }
-    local_c8._0_8_ = param_1->source;
-    local_c8._8_8_ = param_1->state;
-    pmVar5 = R_GetTess((GfxCmdBufContext *)local_c8);
-    if (pmVar5->vertexCount == 0) {
-      if (pmVar5->indexCount != 0) {
+    local_c8._0_8_ = gfxContext->source;
+    local_c8._8_8_ = gfxContext->state;
+    pmVar4 = R_GetTess((GfxCmdBufContext *)local_c8);
+    if (pmVar4->vertexCount == 0) {
+      if (pmVar4->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xa6,
                            ASSERT_TYPE_ASSERT,"(tess.indexCount == 0)","%s");
       }
-      pmVar5->viewStatsTarget = GFX_VIEW_STATS_INVALID;
-      pmVar5->primStatsTarget = GFX_PRIM_STATS_INVALID;
+      pmVar4->viewStatsTarget = GFX_VIEW_STATS_INVALID;
+      pmVar4->primStatsTarget = GFX_PRIM_STATS_INVALID;
     }
     else {
-      local_c8._0_8_ = param_1->source;
-      local_c8._8_8_ = param_1->state;
+      local_c8._0_8_ = gfxContext->source;
+      local_c8._8_8_ = gfxContext->state;
       RB_EndTessSurfaceInternal
                 ((GfxCmdBufContext *)local_c8,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
     }
-    uVar6 = 0;
+    uVar5 = 0;
     local_d8[0] = false;
     local_d8[1] = false;
-    if (param_2->passCount != 0) {
+    if (filter->passCount != 0) {
       do {
-        local_c8._0_8_ = param_1->source;
-        local_c8._8_8_ = param_1->state;
-        RB_FilterPingPong((R_RT_ColorHandle *)&local_68,(GfxCmdBufContext *)local_c8,param_2,uVar6,
-                          local_d8,param_3);
-        local_c8._0_8_ = param_1->source;
-        local_c8._8_8_ = param_1->state;
-        RB_SetupFilterPass((GfxCmdBufContext *)local_c8,param_2->passes + uVar6);
-        local_c8._0_8_ = param_1->source;
-        local_c8._8_8_ = param_1->state;
+        local_c8._0_8_ = gfxContext->source;
+        local_c8._8_8_ = gfxContext->state;
+        RB_FilterPingPong((R_RT_ColorHandle *)&local_68,(GfxCmdBufContext *)local_c8,filter,uVar5,
+                          local_d8,filterOptions);
+        local_c8._0_8_ = gfxContext->source;
+        local_c8._8_8_ = gfxContext->state;
+        RB_SetupFilterPass((GfxCmdBufContext *)local_c8,filter->passes + uVar5);
+        local_c8._0_8_ = gfxContext->source;
+        local_c8._8_8_ = gfxContext->state;
         RB_FullScreenFilterInternal
-                  ((GfxCmdBufContext *)local_c8,param_2->passes[uVar6].material,
+                  ((GfxCmdBufContext *)local_c8,filter->passes[uVar5].material,
                    "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp(601)");
-        uVar3 = local_68.m_surfaceID;
+        uVar2 = local_68.m_surfaceID;
         if (local_68.m_surfaceID == 0) {
           if (local_68.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1311,30 +1313,30 @@ void __cdecl RB_FilterImage(GfxCmdBufContext *param_1,GfxImageFilter *param_2,ui
         else {
           R_RT_Handle::GetSurface(&local_68);
         }
-        if (uVar3 != 0) {
-          local_c8._0_8_ = param_1->source;
-          local_c8._8_8_ = param_1->state;
+        if (uVar2 != 0) {
+          local_c8._0_8_ = gfxContext->source;
+          local_c8._8_8_ = gfxContext->state;
           local_a8.m_surfaceID = local_68.m_surfaceID;
           local_a8._2_6_ = local_68._2_6_;
           local_a8.m_tracking.m_name = local_68.m_tracking.m_name;
           local_a8.m_tracking.m_location = local_68.m_tracking.m_location;
           R_RT_Destroy((GfxCmdBufContext *)local_c8,(R_RT_ColorHandle *)&local_a8);
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < param_2->passCount);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < filter->passCount);
     }
   }
-  pGVar2 = param_1->state;
-  local_a8.m_surfaceID = *(ushort *)&(param_2->finalColorRt).field_0x0;
-  local_a8._2_6_ = *(undefined6 *)&(param_2->finalColorRt).field_0x2;
-  local_a8.m_tracking.m_allocCounter = *(uint *)&(param_2->finalColorRt).field_0x8;
-  local_a8.m_tracking._4_4_ = *(undefined4 *)&(param_2->finalColorRt).field_0xc;
-  local_a8.m_tracking.m_name = *(char **)&(param_2->finalColorRt).field_0x10;
-  local_a8.m_tracking.m_location = *(char **)&(param_2->finalColorRt).field_0x18;
+  state = gfxContext->state;
+  local_a8.m_surfaceID = *(ushort *)&(filter->finalColorRt).field_0x0;
+  local_a8._2_6_ = *(undefined6 *)&(filter->finalColorRt).field_0x2;
+  local_a8.m_tracking.m_allocCounter = *(uint *)&(filter->finalColorRt).field_0x8;
+  local_a8.m_tracking._4_4_ = *(undefined4 *)&(filter->finalColorRt).field_0xc;
+  local_a8.m_tracking.m_name = *(char **)&(filter->finalColorRt).field_0x10;
+  local_a8.m_tracking.m_location = *(char **)&(filter->finalColorRt).field_0x18;
   R_AddRenderTargetTransition
-            (pGVar2,(R_RT_ColorHandle *)&local_a8,RENDERTARGET_TRANSITION_MODE_READ,
+            (state,(R_RT_ColorHandle *)&local_a8,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar2);
+  R_FlushResourceTransitions((CmdBufState *)state);
   return;
 }
 
@@ -1363,9 +1365,10 @@ void __cdecl RB_FilterImage(GfxCmdBufContext *param_1,GfxImageFilter *param_2,ui
 
 void __cdecl
 RB_GaussianFilterImage
-          (GfxCmdBufContext *param_1,uint param_2,float param_3,R_RT_ColorHandle *param_4,
-          R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,R_RT_ColorHandle *param_7,uint param_8
-          ,uint param_9,GfxRenderTargetFormat param_10,uint param_11,GfxViewInfo *param_12)
+          (GfxCmdBufContext *gfxContext,uint mipIndex,float radius,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *dstColorRt,R_RT_ColorHandle *pingPongRt0,R_RT_ColorHandle *pingPongRt1,
+          uint blurWidth,uint blurHeight,GfxRenderTargetFormat blurFormat,uint filterOptions,
+          GfxViewInfo *viewInfo)
 
 {
   ushort uVar1;
@@ -1393,26 +1396,26 @@ RB_GaussianFilterImage
   ulonglong local_98 [12];
   
   local_98[0] = __security_cookie ^ (ulonglong)auStackY_12c8;
-  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)param_4);
+  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)srcColorRt);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x29d,
                        ASSERT_TYPE_ASSERT,"(srcColorRt)","%s");
   }
-  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)param_5);
+  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)dstColorRt);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x29e,
                        ASSERT_TYPE_ASSERT,"(dstColorRt)","%s");
   }
-  fVar13 = (float)vidConfig.sceneHeight * param_3 * 0.0020833334;
+  fVar13 = (float)vidConfig.sceneHeight * radius * 0.0020833334;
   auVar16 = ZEXT464((uint)fVar13);
   auVar17 = ZEXT1664(ZEXT416((uint)(fVar13 / vidConfig.aspectRatioScenePixel)));
   auVar15 = ZEXT1664(ZEXT416((uint)(fVar13 / vidConfig.aspectRatioScenePixel)));
   auVar14 = ZEXT416((uint)fVar13);
-  if (param_12 != (GfxViewInfo *)0x0) {
+  if (viewInfo != (GfxViewInfo *)0x0) {
     pvVar7 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
-    uVar9 = (ulonglong)(param_12->input).resolution.step;
+    uVar9 = (ulonglong)(viewInfo->input).resolution.step;
     fVar13 = ((pvVar7->v[0] / pvVar7->v[1]) * *(float *)((longlong)pvVar7 + uVar9 * 8 + 4)) /
              pvVar7[uVar9].v[0];
     if (fVar13 < 1.0) {
@@ -1436,24 +1439,24 @@ RB_GaussianFilterImage
     auVar17 = ZEXT464((uint)((fVar13 / fVar12) * auVar15._0_4_));
     auVar16 = ZEXT464((uint)((fVar13 / fVar12) * auVar18._0_4_));
   }
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   uVar1 = (pRVar8->m_image).m_base.width;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   uVar2 = (pRVar8->m_image).m_base.height;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
   uVar3 = (pRVar8->m_image).m_base.width;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  local_1238.rtFormat = param_10;
-  local_1238.srcColorRt._0_8_ = *(undefined8 *)param_4;
-  local_1238.srcColorRt._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_1238.srcColorRt._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_1238.srcColorRt._24_8_ = *(undefined8 *)&param_4->field_0x18;
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
+  local_1238.rtFormat = blurFormat;
+  local_1238.srcColorRt._0_8_ = *(undefined8 *)srcColorRt;
+  local_1238.srcColorRt._8_8_ = *(undefined8 *)&srcColorRt->field_0x8;
+  local_1238.srcColorRt._16_8_ = *(undefined8 *)&srcColorRt->field_0x10;
+  local_1238.srcColorRt._24_8_ = *(undefined8 *)&srcColorRt->field_0x18;
   uVar4 = (pRVar8->m_image).m_base.height;
-  local_1238.finalColorRt._0_8_ = *(undefined8 *)param_5;
-  local_1238.finalColorRt._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_1238.finalColorRt._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_1238.finalColorRt._24_8_ = *(undefined8 *)&param_5->field_0x18;
-  if (0xf < param_2) {
+  local_1238.finalColorRt._0_8_ = *(undefined8 *)dstColorRt;
+  local_1238.finalColorRt._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_1238.finalColorRt._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_1238.finalColorRt._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  if (0xf < mipIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x2b2,
                        ASSERT_TYPE_ASSERT,
@@ -1462,44 +1465,44 @@ RB_GaussianFilterImage
                        "mipIndex doesn\'t index ARRAY_COUNT( s_gaussianPingPongNames )\n\t%i not in [0, %i)"
                       );
   }
-  local_1238.pingPongNames[0] = s_gaussianPingPongNames[param_2][0];
-  local_1238.pingPongNames[1] = s_gaussianPingPongNames[param_2][1];
-  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)param_6);
+  local_1238.pingPongNames[0] = s_gaussianPingPongNames[mipIndex][0];
+  local_1238.pingPongNames[1] = s_gaussianPingPongNames[mipIndex][1];
+  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)pingPongRt0);
   if (bVar6) {
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
-    if ((pRVar8->m_image).m_base.width == param_8) {
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
-      if ((pRVar8->m_image).m_base.height == param_9) {
-        sVar5 = *(short *)param_7;
+    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt0);
+    if ((pRVar8->m_image).m_base.width == blurWidth) {
+      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt0);
+      if ((pRVar8->m_image).m_base.height == blurHeight) {
+        sVar5 = *(short *)pingPongRt1;
         if (sVar5 == 0) {
-          if (*(int *)&param_7->field_0x8 != 0) {
+          if (*(int *)&pingPongRt1->field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                                ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
           }
         }
         else {
-          R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+          R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt1);
         }
         if (sVar5 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",
                              0x2b8,ASSERT_TYPE_ASSERT,"(pingPongRt1.IsValid())","%s");
         }
-        pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
-        if ((pRVar8->m_image).m_base.width == param_8) {
-          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+        pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt1);
+        if ((pRVar8->m_image).m_base.width == blurWidth) {
+          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt1);
           fVar12 = auVar17._0_4_;
           fVar13 = auVar16._0_4_;
-          if ((pRVar8->m_image).m_base.height == param_9) {
-            local_1238.pingPongColorRts[0]._0_8_ = *(undefined8 *)param_6;
-            local_1238.pingPongColorRts[0]._8_8_ = *(undefined8 *)&param_6->field_0x8;
-            local_1238.pingPongColorRts[0]._16_8_ = *(undefined8 *)&param_6->field_0x10;
-            local_1238.pingPongColorRts[0]._24_8_ = *(undefined8 *)&param_6->field_0x18;
-            local_1238.pingPongColorRts[1]._0_8_ = *(undefined8 *)param_7;
-            local_1238.pingPongColorRts[1]._8_8_ = *(undefined8 *)&param_7->field_0x8;
-            local_1238.pingPongColorRts[1]._16_8_ = *(undefined8 *)&param_7->field_0x10;
-            local_1238.pingPongColorRts[1]._24_8_ = *(undefined8 *)&param_7->field_0x18;
+          if ((pRVar8->m_image).m_base.height == blurHeight) {
+            local_1238.pingPongColorRts[0]._0_8_ = *(undefined8 *)pingPongRt0;
+            local_1238.pingPongColorRts[0]._8_8_ = *(undefined8 *)&pingPongRt0->field_0x8;
+            local_1238.pingPongColorRts[0]._16_8_ = *(undefined8 *)&pingPongRt0->field_0x10;
+            local_1238.pingPongColorRts[0]._24_8_ = *(undefined8 *)&pingPongRt0->field_0x18;
+            local_1238.pingPongColorRts[1]._0_8_ = *(undefined8 *)pingPongRt1;
+            local_1238.pingPongColorRts[1]._8_8_ = *(undefined8 *)&pingPongRt1->field_0x8;
+            local_1238.pingPongColorRts[1]._16_8_ = *(undefined8 *)&pingPongRt1->field_0x10;
+            local_1238.pingPongColorRts[1]._24_8_ = *(undefined8 *)&pingPongRt1->field_0x18;
             goto LAB_1423f2a86;
           }
         }
@@ -1516,24 +1519,24 @@ RB_GaussianFilterImage
                        "(pingPongRt0.GetWidth() == blurWidth && pingPongRt0.GetHeight() == blurHeight)"
                        ,"%s");
   }
-  RB_ImageFilter_CommitPingPongRTs(&local_1238,param_8,param_9);
+  RB_ImageFilter_CommitPingPongRTs(&local_1238,blurWidth,blurHeight);
   fVar12 = auVar17._0_4_;
   fVar13 = auVar16._0_4_;
 LAB_1423f2a86:
   local_1238.passCount =
        RB_GenerateGaussianFilterChain
-                 (fVar12,fVar13,(uint)uVar1,(uint)uVar2,(uint)uVar3,(uint)uVar4,0x10,param_10,
-                  param_11,local_1238.passes);
-  local_1268.source = param_1->source;
-  local_1268.state = param_1->state;
-  RB_FilterImage(&local_1268,&local_1238,param_11);
-  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)param_6);
+                 (fVar12,fVar13,(uint)uVar1,(uint)uVar2,(uint)uVar3,(uint)uVar4,0x10,blurFormat,
+                  filterOptions,local_1238.passes);
+  local_1268.source = gfxContext->source;
+  local_1268.state = gfxContext->state;
+  RB_FilterImage(&local_1268,&local_1238,filterOptions);
+  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)pingPongRt0);
   if (!bVar6) {
     iVar10 = 2;
     puVar11 = local_98;
     do {
-      local_1268.source = param_1->source;
-      local_1268.state = param_1->state;
+      local_1268.source = gfxContext->source;
+      local_1268.state = gfxContext->state;
       local_1258._0_8_ = puVar11[-4];
       local_1258._8_8_ = puVar11[-3];
       local_1258._16_8_ = puVar11[-2];
@@ -1572,9 +1575,10 @@ LAB_1423f2a86:
 
 void __cdecl
 RB_GaussianFilterHdrImage
-          (GfxCmdBufContext *param_1,uint param_2,float param_3,R_RT_ColorHandle *param_4,
-          R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,R_RT_ColorHandle *param_7,uint param_8
-          ,uint param_9,GfxRenderTargetFormat param_10,uint param_11,GfxViewInfo *param_12)
+          (GfxCmdBufContext *gfxContext,uint mipIndex,float radius,R_RT_ColorHandle *srcColorRt,
+          R_RT_ColorHandle *dstColorRt,R_RT_ColorHandle *pingPongRt0,R_RT_ColorHandle *pingPongRt1,
+          uint blurWidth,uint blurHeight,GfxRenderTargetFormat blurFormat,uint filterOptions,
+          GfxViewInfo *viewInfo)
 
 {
   ushort uVar1;
@@ -1589,8 +1593,8 @@ RB_GaussianFilterHdrImage
   int iVar10;
   ulonglong *puVar11;
   float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  float radiusY;
+  undefined1 auVar13 [64];
   undefined1 auStackY_1298 [32];
   GfxCmdBufContext local_1238;
   R_RT_ColorHandle local_1228;
@@ -1598,38 +1602,38 @@ RB_GaussianFilterHdrImage
   ulonglong local_68 [6];
   
   local_68[0] = __security_cookie ^ (ulonglong)auStackY_1298;
-  fVar13 = (float)vidConfig.sceneHeight * param_3 * 0.0020833334;
-  auVar14 = ZEXT464((uint)(fVar13 / vidConfig.aspectRatioScenePixel));
-  if (param_12 != (GfxViewInfo *)0x0) {
+  radiusY = (float)vidConfig.sceneHeight * radius * 0.0020833334;
+  auVar13 = ZEXT464((uint)(radiusY / vidConfig.aspectRatioScenePixel));
+  if (viewInfo != (GfxViewInfo *)0x0) {
     pvVar7 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
-    uVar9 = (ulonglong)(param_12->input).resolution.step;
+    uVar9 = (ulonglong)(viewInfo->input).resolution.step;
     fVar12 = ((pvVar7->v[0] / pvVar7->v[1]) * *(float *)((longlong)pvVar7 + uVar9 * 8 + 4)) /
              pvVar7[uVar9].v[0];
     if (fVar12 < 1.0) {
-      fVar13 = fVar12 * fVar13;
+      radiusY = fVar12 * radiusY;
     }
     else {
-      auVar14 = ZEXT1664(CONCAT124(auVar14._4_12_,auVar14._0_4_ / fVar12));
+      auVar13 = ZEXT1664(CONCAT124(auVar13._4_12_,auVar13._0_4_ / fVar12));
     }
   }
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   uVar1 = (pRVar8->m_image).m_base.width;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)srcColorRt);
   uVar2 = (pRVar8->m_image).m_base.height;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
   uVar3 = (pRVar8->m_image).m_base.width;
-  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  local_1208.finalColorRt._0_8_ = *(undefined8 *)param_5;
-  local_1208.finalColorRt._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_1208.finalColorRt._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_1208.finalColorRt._24_8_ = *(undefined8 *)&param_5->field_0x18;
-  local_1208.rtFormat = param_10;
+  pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)dstColorRt);
+  local_1208.finalColorRt._0_8_ = *(undefined8 *)dstColorRt;
+  local_1208.finalColorRt._8_8_ = *(undefined8 *)&dstColorRt->field_0x8;
+  local_1208.finalColorRt._16_8_ = *(undefined8 *)&dstColorRt->field_0x10;
+  local_1208.finalColorRt._24_8_ = *(undefined8 *)&dstColorRt->field_0x18;
+  local_1208.rtFormat = blurFormat;
   uVar4 = (pRVar8->m_image).m_base.height;
-  local_1208.srcColorRt._0_8_ = *(undefined8 *)param_4;
-  local_1208.srcColorRt._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  local_1208.srcColorRt._16_8_ = *(undefined8 *)&param_4->field_0x10;
-  local_1208.srcColorRt._24_8_ = *(undefined8 *)&param_4->field_0x18;
-  if (0xf < param_2) {
+  local_1208.srcColorRt._0_8_ = *(undefined8 *)srcColorRt;
+  local_1208.srcColorRt._8_8_ = *(undefined8 *)&srcColorRt->field_0x8;
+  local_1208.srcColorRt._16_8_ = *(undefined8 *)&srcColorRt->field_0x10;
+  local_1208.srcColorRt._24_8_ = *(undefined8 *)&srcColorRt->field_0x18;
+  if (0xf < mipIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x2e0,
                        ASSERT_TYPE_ASSERT,
@@ -1638,43 +1642,43 @@ RB_GaussianFilterHdrImage
                        "mipIndex doesn\'t index ARRAY_COUNT( s_gaussianHDRPingPongNames )\n\t%i not in [0, %i)"
                       );
   }
-  local_1208.pingPongNames[0] = s_gaussianHDRPingPongNames[param_2][0];
-  local_1208.pingPongNames[1] = s_gaussianHDRPingPongNames[param_2][1];
-  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)param_6);
+  local_1208.pingPongNames[0] = s_gaussianHDRPingPongNames[mipIndex][0];
+  local_1208.pingPongNames[1] = s_gaussianHDRPingPongNames[mipIndex][1];
+  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)pingPongRt0);
   if (bVar6) {
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
-    if ((pRVar8->m_image).m_base.width == param_8) {
-      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
-      if ((pRVar8->m_image).m_base.height == param_9) {
-        sVar5 = *(short *)param_7;
+    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt0);
+    if ((pRVar8->m_image).m_base.width == blurWidth) {
+      pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt0);
+      if ((pRVar8->m_image).m_base.height == blurHeight) {
+        sVar5 = *(short *)pingPongRt1;
         if (sVar5 == 0) {
-          if (*(int *)&param_7->field_0x8 != 0) {
+          if (*(int *)&pingPongRt1->field_0x8 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                                ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
           }
         }
         else {
-          R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+          R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt1);
         }
         if (sVar5 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",
                              0x2e6,ASSERT_TYPE_ASSERT,"(pingPongRt1.IsValid())","%s");
         }
-        pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
-        if ((pRVar8->m_image).m_base.width == param_8) {
-          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
-          fVar12 = auVar14._0_4_;
-          if ((pRVar8->m_image).m_base.height == param_9) {
-            local_1208.pingPongColorRts[0]._0_8_ = *(undefined8 *)param_6;
-            local_1208.pingPongColorRts[0]._8_8_ = *(undefined8 *)&param_6->field_0x8;
-            local_1208.pingPongColorRts[0]._16_8_ = *(undefined8 *)&param_6->field_0x10;
-            local_1208.pingPongColorRts[0]._24_8_ = *(undefined8 *)&param_6->field_0x18;
-            local_1208.pingPongColorRts[1]._0_8_ = *(undefined8 *)param_7;
-            local_1208.pingPongColorRts[1]._8_8_ = *(undefined8 *)&param_7->field_0x8;
-            local_1208.pingPongColorRts[1]._16_8_ = *(undefined8 *)&param_7->field_0x10;
-            local_1208.pingPongColorRts[1]._24_8_ = *(undefined8 *)&param_7->field_0x18;
+        pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt1);
+        if ((pRVar8->m_image).m_base.width == blurWidth) {
+          pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)pingPongRt1);
+          fVar12 = auVar13._0_4_;
+          if ((pRVar8->m_image).m_base.height == blurHeight) {
+            local_1208.pingPongColorRts[0]._0_8_ = *(undefined8 *)pingPongRt0;
+            local_1208.pingPongColorRts[0]._8_8_ = *(undefined8 *)&pingPongRt0->field_0x8;
+            local_1208.pingPongColorRts[0]._16_8_ = *(undefined8 *)&pingPongRt0->field_0x10;
+            local_1208.pingPongColorRts[0]._24_8_ = *(undefined8 *)&pingPongRt0->field_0x18;
+            local_1208.pingPongColorRts[1]._0_8_ = *(undefined8 *)pingPongRt1;
+            local_1208.pingPongColorRts[1]._8_8_ = *(undefined8 *)&pingPongRt1->field_0x8;
+            local_1208.pingPongColorRts[1]._16_8_ = *(undefined8 *)&pingPongRt1->field_0x10;
+            local_1208.pingPongColorRts[1]._24_8_ = *(undefined8 *)&pingPongRt1->field_0x18;
             goto LAB_1423f209a;
           }
         }
@@ -1691,23 +1695,23 @@ RB_GaussianFilterHdrImage
                        "(pingPongRt0.GetWidth() == blurWidth && pingPongRt0.GetHeight() == blurHeight)"
                        ,"%s");
   }
-  RB_ImageFilter_CommitPingPongRTs(&local_1208,param_8,param_9);
-  fVar12 = auVar14._0_4_;
+  RB_ImageFilter_CommitPingPongRTs(&local_1208,blurWidth,blurHeight);
+  fVar12 = auVar13._0_4_;
 LAB_1423f209a:
   local_1208.passCount =
        RB_GenerateGaussianFilterChain
-                 (fVar12,fVar13,(uint)uVar1,(uint)uVar2,(uint)uVar3,(uint)uVar4,0x10,param_10,
-                  param_11,local_1208.passes);
-  local_1238.source = param_1->source;
-  local_1238.state = param_1->state;
-  RB_FilterImage(&local_1238,&local_1208,param_11);
-  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)param_6);
+                 (fVar12,radiusY,(uint)uVar1,(uint)uVar2,(uint)uVar3,(uint)uVar4,0x10,blurFormat,
+                  filterOptions,local_1208.passes);
+  local_1238.source = gfxContext->source;
+  local_1238.state = gfxContext->state;
+  RB_FilterImage(&local_1238,&local_1208,filterOptions);
+  bVar6 = R_RT_Handle::IsValid((R_RT_Handle *)pingPongRt0);
   if (!bVar6) {
     iVar10 = 2;
     puVar11 = local_68;
     do {
-      local_1238.source = param_1->source;
-      local_1238.state = param_1->state;
+      local_1238.source = gfxContext->source;
+      local_1238.state = gfxContext->state;
       local_1228._0_8_ = puVar11[-4];
       local_1228._8_8_ = puVar11[-3];
       local_1228._16_8_ = puVar11[-2];
@@ -1746,8 +1750,9 @@ LAB_1423f209a:
 
 void __cdecl
 RB_GaussianFilterHdrImageStep
-          (GfxCmdBufContext *param_1,uint param_2,float param_3,R_RT_ColorHandle *param_4,
-          R_RT_ColorHandle *param_5,GfxRenderTargetFormat param_6,uint param_7,GfxViewInfo *param_8)
+          (GfxCmdBufContext *gfxContext,uint passIndex,float radius,R_RT_ColorHandle *srcRt,
+          R_RT_ColorHandle *dstRt,GfxRenderTargetFormat blurFormat,uint filterOptions,
+          GfxViewInfo *viewInfo)
 
 {
   ushort uVar1;
@@ -1755,13 +1760,13 @@ RB_GaussianFilterHdrImageStep
   ushort uVar3;
   GfxPixelFormat GVar4;
   GfxCmdBufSourceState *pGVar5;
-  Material *pMVar6;
-  R_RT_Surface *pRVar7;
-  vec2_t *pvVar8;
-  ulonglong uVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
+  Material *material;
+  R_RT_Surface *pRVar6;
+  vec2_t *pvVar7;
+  ulonglong uVar8;
+  float fVar9;
+  float radiusY;
+  float radiusX;
   undefined1 auStackY_1268 [32];
   GfxCmdBufContext local_1218;
   uint local_1208;
@@ -1770,45 +1775,45 @@ RB_GaussianFilterHdrImageStep
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1268;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-  GVar4 = (pRVar7->m_image).m_base.format;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  if (GVar4 != (pRVar7->m_image).m_base.format) {
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcRt);
+  GVar4 = (pRVar6->m_image).m_base.format;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)dstRt);
+  if (GVar4 != (pRVar6->m_image).m_base.format) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp",0x2fe,
                        ASSERT_TYPE_ASSERT,"(srcRt.GetFormat() == dstRt.GetFormat())","%s");
   }
-  fVar11 = (float)vidConfig.sceneHeight * param_3 * 0.0020833334;
-  fVar12 = fVar11 / vidConfig.aspectRatioScenePixel;
-  if (param_8 != (GfxViewInfo *)0x0) {
-    pvVar8 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
-    uVar9 = (ulonglong)(param_8->input).resolution.step;
-    fVar10 = ((pvVar8->v[0] / pvVar8->v[1]) * *(float *)((longlong)pvVar8 + uVar9 * 8 + 4)) /
-             pvVar8[uVar9].v[0];
-    if (fVar10 < 1.0) {
-      fVar11 = fVar11 * fVar10;
+  radiusY = (float)vidConfig.sceneHeight * radius * 0.0020833334;
+  radiusX = radiusY / vidConfig.aspectRatioScenePixel;
+  if (viewInfo != (GfxViewInfo *)0x0) {
+    pvVar7 = R_RT_FindMatchingDynamicResolutionTable(vidConfig.sceneWidth,vidConfig.sceneHeight);
+    uVar8 = (ulonglong)(viewInfo->input).resolution.step;
+    fVar9 = ((pvVar7->v[0] / pvVar7->v[1]) * *(float *)((longlong)pvVar7 + uVar8 * 8 + 4)) /
+            pvVar7[uVar8].v[0];
+    if (fVar9 < 1.0) {
+      radiusY = radiusY * fVar9;
     }
     else {
-      fVar12 = fVar12 / fVar10;
+      radiusX = radiusX / fVar9;
     }
   }
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  uVar1 = (pRVar7->m_image).m_base.height;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  uVar2 = (pRVar7->m_image).m_base.width;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-  uVar3 = (pRVar7->m_image).m_base.height;
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)dstRt);
+  uVar1 = (pRVar6->m_image).m_base.height;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)dstRt);
+  uVar2 = (pRVar6->m_image).m_base.width;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcRt);
+  uVar3 = (pRVar6->m_image).m_base.height;
+  pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcRt);
   local_1208 = RB_GenerateGaussianFilterChain
-                         (fVar12,fVar11,(uint)(pRVar7->m_image).m_base.width,(uint)uVar3,(uint)uVar2
-                          ,(uint)uVar1,0x10,param_6,param_7,local_1200);
-  local_b0 = param_6;
-  if (param_2 < local_1208) {
-    local_1218.source = param_1->source;
-    local_1218.state = param_1->state;
-    RB_SetupFilterPass(&local_1218,local_1200 + param_2);
-    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-    pGVar5 = param_1->source;
+                         (radiusX,radiusY,(uint)(pRVar6->m_image).m_base.width,(uint)uVar3,
+                          (uint)uVar2,(uint)uVar1,0x10,blurFormat,filterOptions,local_1200);
+  local_b0 = blurFormat;
+  if (passIndex < local_1208) {
+    local_1218.source = gfxContext->source;
+    local_1218.state = gfxContext->state;
+    RB_SetupFilterPass(&local_1218,local_1200 + passIndex);
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)srcRt);
+    pGVar5 = gfxContext->source;
     if (pGVar5 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -1819,14 +1824,14 @@ RB_GaussianFilterHdrImageStep
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    local_1218.source = param_1->source;
-    local_1218.state = param_1->state;
-    pMVar6 = local_1200[param_2].material;
-    (pGVar5->input).codeImages[4] = &(pRVar7->m_image).m_base;
+    local_1218.source = gfxContext->source;
+    local_1218.state = gfxContext->state;
+    material = local_1200[passIndex].material;
+    (pGVar5->input).codeImages[4] = &(pRVar6->m_image).m_base;
     RB_FullScreenFilterInternal
-              (&local_1218,pMVar6,
+              (&local_1218,material,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_imagefilter.cpp(784)");
-    pGVar5 = param_1->source;
+    pGVar5 = gfxContext->source;
     if (pGVar5 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,

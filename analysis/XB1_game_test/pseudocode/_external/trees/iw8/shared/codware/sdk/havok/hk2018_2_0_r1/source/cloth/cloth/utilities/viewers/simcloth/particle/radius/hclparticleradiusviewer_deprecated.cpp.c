@@ -21,7 +21,7 @@ void __cdecl hclParticleRadiusViewer_Deprecated::registerViewer(void)
 
 hkProcess * __cdecl
 hclParticleRadiusViewer_Deprecated::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -36,7 +36,7 @@ hclParticleRadiusViewer_Deprecated::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hclParticleRadiusViewer_Deprecated *)0x0;
   if (phVar2 != (hclParticleRadiusViewer_Deprecated *)0x0) {
-    phVar3 = hclParticleRadiusViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclParticleRadiusViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclParticleRadiusViewer_Deprecated *)&phVar3->_padding_;
   if (phVar3 == (hclParticleRadiusViewer_Deprecated *)0x0) {
@@ -58,7 +58,7 @@ hclParticleRadiusViewer_Deprecated::create
 
 void __thiscall
 hclParticleRadiusViewerEx_Deprecated::addCloth
-          (hclParticleRadiusViewerEx_Deprecated *this,hclClothInstance *param_1)
+          (hclParticleRadiusViewerEx_Deprecated *this,hclClothInstance *cloth)
 
 {
   undefined8 *puVar1;
@@ -73,18 +73,18 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
   hkPackInt<14> hVar10;
   hkDisplaySphere *phVar11;
   longlong lVar12;
-  hclSimClothInstance *phVar13;
+  hclSimClothInstance *simCloth;
+  longlong lVar13;
   longlong lVar14;
-  longlong lVar15;
-  hkDisplaySphere *phVar16;
+  hkDisplaySphere *phVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [64];
-  float fVar23;
-  undefined4 uVar24;
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [64];
+  float fVar22;
+  undefined4 uVar23;
   undefined1 auStack_198 [32];
   undefined1 *local_178;
   int local_170;
@@ -120,22 +120,22 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_198;
-  lVar14 = *(longlong *)
-            (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-            (longlong)(int)param_1->m_currentState * 8);
-  local_100 = *(int **)(lVar14 + 0x50);
-  local_e0 = local_100 + *(int *)(lVar14 + 0x58);
+  lVar13 = *(longlong *)
+            (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+            (longlong)(int)cloth->m_currentState * 8);
+  local_100 = *(int **)(lVar13 + 0x50);
+  local_e0 = local_100 + *(int *)(lVar13 + 0x58);
   if (local_100 != local_e0) {
-    uVar24 = 0x3f800000;
+    uVar23 = 0x3f800000;
     local_148[0] = 0;
-    fVar23 = 0.0;
+    fVar22 = 0.0;
     hVar10 = local_108;
-    local_d8 = param_1;
+    local_d8 = cloth;
     do {
-      phVar13 = *(hclSimClothInstance **)
-                 (*(longlong *)&local_d8->m_simClothInstances + (longlong)*local_100 * 8);
-      local_118 = phVar13;
-      uVar4 = hclViewer::getSimClothId((hclViewer *)this,phVar13);
+      simCloth = *(hclSimClothInstance **)
+                  (*(longlong *)&local_d8->m_simClothInstances + (longlong)*local_100 * 8);
+      local_118 = simCloth;
+      uVar4 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       local_158[0] = (uchar)hclParticleRadiusViewer_Deprecated::s_tag;
       hVar10 = (hkPackInt<14>)
                ((ulonglong)hVar10 ^ (ulonglong)(((uint)uVar4 ^ hVar10.m_value) & 0x3fff));
@@ -145,19 +145,19 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
                          (Type *)&hclVdbParticleGeometry::typeData);
       uVar5 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                         (local_158,&local_108,local_148);
-      lVar14 = (longlong)*(int *)&(phVar13->m_particlePositions).field_0x8;
+      lVar13 = (longlong)*(int *)&(simCloth->m_particlePositions).field_0x8;
       lVar12 = ((ulonglong)bVar3 << 0x26) + uVar5;
-      local_110 = lVar14;
-      if (0 < lVar14) {
+      local_110 = lVar13;
+      if (0 < lVar13) {
         phVar11 = (hkDisplaySphere *)0x0;
-        phVar16 = phVar11;
-        lVar15 = lVar12;
+        phVar15 = phVar11;
+        lVar14 = lVar12;
         do {
-          lVar15 = lVar15 + 1;
-          fVar17 = *(float *)(&phVar16->field_0x8 +
-                             *(longlong *)&phVar13->m_simClothData->m_particleDatas);
-          auVar22 = ZEXT464((uint)fVar17);
-          if (fVar23 < fVar17) {
+          lVar14 = lVar14 + 1;
+          fVar16 = *(float *)(&phVar15->field_0x8 +
+                             *(longlong *)&simCloth->m_simClothData->m_particleDatas);
+          auVar21 = ZEXT464((uint)fVar16);
+          if (fVar22 < fVar16) {
             local_b8._4_4_ = g_vectorfConstants[0x20].m128_i32[1];
             local_b8._0_4_ = g_vectorfConstants[0x20].m128_i32[0];
             local_b8._12_4_ = g_vectorfConstants[0x20].m128_i32[3];
@@ -170,16 +170,16 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
             local_98.m128_u64[0] = g_vectorfConstants[0x22].m128_u64[0];
             uStack_88 = g_vectorfConstants[0x23].m128_u64[0];
             uStack_80 = g_vectorfConstants[0x23].m128_u64[1];
-            local_110 = lVar14;
+            local_110 = lVar13;
             if (*(longlong *)&this->field_0x28 == 0) {
               local_170 = hclParticleRadiusViewer_Deprecated::s_tag;
               local_178 = local_b8;
               (**(code **)(**(longlong **)&this->field_0x30 + 0x30))
                         (*(longlong **)&this->field_0x30,local_120,lVar12,
                          *(undefined8 *)&this->field_0x68);
-              auVar21 = auVar22._0_16_;
+              auVar20 = auVar21._0_16_;
               if (local_120[0] < 0) {
-                fStack_bc = (float)uVar24;
+                fStack_bc = (float)uVar23;
                 local_c8 = ZEXT812(0);
                 phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
                 if (phVar6 == (hkMemoryRouter *)0x0) {
@@ -220,48 +220,49 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
                 local_170 = hclParticleRadiusViewer_Deprecated::s_tag;
                 local_178 = local_b8;
                 (**(code **)(**(longlong **)&this->field_0x30 + 0x30))
-                          (*(longlong **)&this->field_0x30,local_f0,lVar15,lVar12);
+                          (*(longlong **)&this->field_0x30,local_f0,lVar14,lVar12);
                 (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
-                          (*(longlong **)&this->field_0x30,local_ec,lVar15);
+                          (*(longlong **)&this->field_0x30,local_ec,lVar14);
                 phVar9 = hkMemHeapAllocator();
-                auVar21 = auVar22._0_16_;
+                auVar20 = auVar21._0_16_;
                 local_128 = 0;
                 if (-1 < (int)local_124) {
                   hkMemoryAllocator::bufFree2(phVar9,local_130,8,local_124 & 0x3fffffff);
-                  auVar21 = auVar22._0_16_;
+                  auVar20 = auVar21._0_16_;
                 }
                 local_130 = (hkDisplaySphere *)0x0;
                 local_124 = 0x80000000;
-                phVar13 = local_118;
-                lVar14 = local_110;
+                simCloth = local_118;
+                lVar13 = local_110;
               }
-              auVar21 = vshufps_avx(auVar21,auVar21,0);
+              auVar20 = vshufps_avx(auVar20,auVar20,0);
               puVar1 = (undefined8 *)
-                       ((longlong)&phVar16->field_0x0 + *(longlong *)&phVar13->m_particlePositions);
+                       ((longlong)&phVar15->field_0x0 + *(longlong *)&simCloth->m_particlePositions)
+              ;
               uStack_88 = *puVar1;
               uStack_80 = puVar1[1];
-              fVar17 = auVar21._0_4_;
-              local_b8._0_4_ = fVar17 * (float)g_vectorfConstants[0x20]._0_4_;
-              fVar18 = auVar21._4_4_;
-              local_b8._4_4_ = fVar18 * (float)g_vectorfConstants[0x20]._4_4_;
-              fVar19 = auVar21._8_4_;
-              local_b8._8_4_ = fVar19 * (float)g_vectorfConstants[0x20]._8_4_;
-              fVar20 = auVar21._12_4_;
-              local_b8._12_4_ = fVar20 * (float)g_vectorfConstants[0x20]._12_4_;
-              local_b8._16_4_ = fVar17 * (float)g_vectorfConstants[0x21]._0_4_;
-              local_b8._20_4_ = fVar18 * (float)g_vectorfConstants[0x21]._4_4_;
-              local_b8._24_4_ = fVar19 * (float)g_vectorfConstants[0x21]._8_4_;
-              local_b8._28_4_ = fVar20 * (float)g_vectorfConstants[0x21]._12_4_;
-              local_98._0_4_ = fVar17 * (float)g_vectorfConstants[0x22].m128_u64[0];
-              local_98._4_4_ = fVar18 * (float)((ulonglong)g_vectorfConstants[0x22]._0_8_ >> 0x20);
-              local_98._8_4_ = fVar19 * (float)g_vectorfConstants[0x22].m128_u64[1];
-              local_98._12_4_ = fVar20 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20);
+              fVar16 = auVar20._0_4_;
+              local_b8._0_4_ = fVar16 * (float)g_vectorfConstants[0x20]._0_4_;
+              fVar17 = auVar20._4_4_;
+              local_b8._4_4_ = fVar17 * (float)g_vectorfConstants[0x20]._4_4_;
+              fVar18 = auVar20._8_4_;
+              local_b8._8_4_ = fVar18 * (float)g_vectorfConstants[0x20]._8_4_;
+              fVar19 = auVar20._12_4_;
+              local_b8._12_4_ = fVar19 * (float)g_vectorfConstants[0x20]._12_4_;
+              local_b8._16_4_ = fVar16 * (float)g_vectorfConstants[0x21]._0_4_;
+              local_b8._20_4_ = fVar17 * (float)g_vectorfConstants[0x21]._4_4_;
+              local_b8._24_4_ = fVar18 * (float)g_vectorfConstants[0x21]._8_4_;
+              local_b8._28_4_ = fVar19 * (float)g_vectorfConstants[0x21]._12_4_;
+              local_98._0_4_ = fVar16 * (float)g_vectorfConstants[0x22].m128_u64[0];
+              local_98._4_4_ = fVar17 * (float)((ulonglong)g_vectorfConstants[0x22]._0_8_ >> 0x20);
+              local_98._8_4_ = fVar18 * (float)g_vectorfConstants[0x22].m128_u64[1];
+              local_98._12_4_ = fVar19 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20);
               (**(code **)(**(longlong **)&this->field_0x30 + 0x60))
                         (*(longlong **)&this->field_0x30,local_e8,lVar12,local_b8);
             }
             else {
               local_c8 = SUB1612(ZEXT816(0),0) << 0x20;
-              fStack_bc = fVar17;
+              fStack_bc = fVar16;
               phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
               if (phVar6 == (hkMemoryRouter *)0x0) {
                 phVar6 = hkMemoryRouter::s_fallbackRouter;
@@ -290,7 +291,7 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
               }
               *(hkDisplaySphere **)phVar7 = phVar8;
               puVar1 = (undefined8 *)
-                       ((longlong)&phVar16->field_0x0 + *(longlong *)&local_118->m_particlePositions
+                       ((longlong)&phVar15->field_0x0 + *(longlong *)&local_118->m_particlePositions
                        );
               uStack_88 = *puVar1;
               uStack_80 = puVar1[1];
@@ -309,14 +310,14 @@ hclParticleRadiusViewerEx_Deprecated::addCloth
               }
               local_140 = (hkDisplaySphere *)0x0;
               local_134 = 0x80000000;
-              phVar13 = local_118;
-              lVar14 = local_110;
+              simCloth = local_118;
+              lVar13 = local_110;
             }
           }
           lVar12 = lVar12 + 1;
-          phVar16 = (hkDisplaySphere *)&phVar16->field_0x10;
-          lVar14 = lVar14 + -1;
-        } while (lVar14 != 0);
+          phVar15 = (hkDisplaySphere *)&phVar15->field_0x10;
+          lVar13 = lVar13 + -1;
+        } while (lVar13 != 0);
         local_110 = 0;
         hVar10 = local_108;
       }
@@ -344,7 +345,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::call(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+       *this,hclClothInstance *p0,StateChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d92b4b. Too many branches */
@@ -360,7 +361,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d92b6b. Too many branches */
@@ -376,7 +377,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
 ::call(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-       *this,hclWorld *param_1,float param_2)
+       *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d92b8b. Too many branches */
@@ -392,7 +393,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::call(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-       *this,hclWorld *param_1,hclClothInstance *param_2)
+       *this,hclWorld *p0,hclClothInstance *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d92bab. Too many branches */
@@ -408,20 +409,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -434,20 +435,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -460,20 +461,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
 ::matchMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -486,20 +487,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::matchMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -513,7 +514,7 @@ hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>:
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             *this,hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_21272131 local_18;
@@ -521,7 +522,7 @@ MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusVie
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            (param_1,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -532,7 +533,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_e029cec6 local_18;
@@ -540,7 +541,7 @@ MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusVie
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-            (param_1,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -551,7 +552,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
 ::subscribe(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-            *this,hkSignal2<hclWorld_*,float> *param_1)
+            *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_44f98a9e local_18;
@@ -559,7 +560,7 @@ MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusVie
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-            (param_1,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -570,7 +571,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::subscribe(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *param_1)
+            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *signal)
 
 {
   pmf_dbcb4e75 local_18;
@@ -578,7 +579,7 @@ MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusVie
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            (param_1,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclParticleRadiusViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -589,11 +590,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -604,11 +605,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -619,11 +620,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
 ::getMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -634,11 +635,11 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::getMethod(MemberSlot<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -651,7 +652,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
           (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *this,
-          hclParticleRadiusViewer_Deprecated *param_1,pmf_21272131 *param_2,char *param_3)
+          hclParticleRadiusViewer_Deprecated *object,pmf_21272131 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -665,11 +666,11 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
@@ -694,8 +695,8 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
 Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-          (hkSignal2<hclClothInstance_*,bool> *this,hclParticleRadiusViewer_Deprecated *param_1,
-          pmf_e029cec6 *param_2,char *param_3)
+          (hkSignal2<hclClothInstance_*,bool> *this,hclParticleRadiusViewer_Deprecated *object,
+          pmf_e029cec6 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -709,11 +710,11 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -735,8 +736,8 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclParticleRadiusViewer_Deprecated *param_1,
-          pmf_44f98a9e *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclParticleRadiusViewer_Deprecated *object,
+          pmf_44f98a9e *method,char *name)
 
 {
   undefined8 uVar1;
@@ -750,11 +751,11 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -776,8 +777,8 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
 Slot * __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,
-          hclParticleRadiusViewer_Deprecated *param_1,pmf_dbcb4e75 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclParticleRadiusViewer_Deprecated *object
+          ,pmf_dbcb4e75 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -791,11 +792,11 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclParticleRadiusViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -815,63 +816,63 @@ subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusView
 
 void __thiscall
 hclParticleRadiusViewerEx_Deprecated::removeCloth
-          (hclParticleRadiusViewerEx_Deprecated *this,hclClothInstance *param_1,uint param_2)
+          (hclParticleRadiusViewerEx_Deprecated *this,hclClothInstance *cloth,uint stateId)
 
 {
-  hclSimClothInstance *phVar1;
-  byte bVar2;
-  ushort uVar3;
-  ulonglong uVar4;
-  ulong64 uVar5;
-  hkPackInt<14> hVar6;
-  int iVar7;
-  longlong lVar8;
-  int *piVar9;
+  hclSimClothInstance *simCloth;
+  byte bVar1;
+  ushort uVar2;
+  ulonglong uVar3;
+  ulong64 uVar4;
+  hkPackInt<14> hVar5;
+  int iVar6;
+  longlong lVar7;
+  int *piVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
   uchar local_res18 [8];
   ushort local_res20 [4];
   undefined1 local_48 [8];
   hkPackInt<14> local_40;
   
-  uVar11 = 0;
-  lVar8 = *(longlong *)
-           (*(longlong *)&param_1->m_clothData->m_clothStateDatas + (longlong)(int)param_2 * 8);
-  uVar4 = (ulonglong)*(int *)(lVar8 + 0x58);
-  piVar9 = *(int **)(lVar8 + 0x50);
-  uVar10 = uVar4 & 0x3fffffffffffffff;
-  if (piVar9 + uVar4 < piVar9) {
-    uVar10 = uVar11;
+  uVar10 = 0;
+  lVar7 = *(longlong *)
+           (*(longlong *)&cloth->m_clothData->m_clothStateDatas + (longlong)(int)stateId * 8);
+  uVar3 = (ulonglong)*(int *)(lVar7 + 0x58);
+  piVar8 = *(int **)(lVar7 + 0x50);
+  uVar9 = uVar3 & 0x3fffffffffffffff;
+  if (piVar8 + uVar3 < piVar8) {
+    uVar9 = uVar10;
   }
-  if (uVar10 != 0) {
+  if (uVar9 != 0) {
     local_res20[0] = 0;
-    hVar6 = local_40;
+    hVar5 = local_40;
     do {
-      iVar7 = 0;
-      phVar1 = *(hclSimClothInstance **)
-                (*(longlong *)&param_1->m_simClothInstances + (longlong)*piVar9 * 8);
-      uVar3 = hclViewer::getSimClothId((hclViewer *)this,phVar1);
+      iVar6 = 0;
+      simCloth = *(hclSimClothInstance **)
+                  (*(longlong *)&cloth->m_simClothInstances + (longlong)*piVar8 * 8);
+      uVar2 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       local_res18[0] = (uchar)hclParticleRadiusViewer_Deprecated::s_tag;
-      hVar6 = (hkPackInt<14>)
-              ((ulonglong)hVar6 ^ (ulonglong)(((uint)uVar3 ^ hVar6.m_value) & 0x3fff));
-      local_40 = hVar6;
-      bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
+      hVar5 = (hkPackInt<14>)
+              ((ulonglong)hVar5 ^ (ulonglong)(((uint)uVar2 ^ hVar5.m_value) & 0x3fff));
+      local_40 = hVar5;
+      bVar1 = hkServerObjectSerializer::getOrCreateTypeStreamId
                         (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                          (Type *)&hclVdbParticleGeometry::typeData);
-      uVar5 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
+      uVar4 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                         (local_res18,&local_40,local_res20);
-      lVar8 = ((ulonglong)bVar2 << 0x26) + uVar5;
-      if (0 < *(int *)&(phVar1->m_particlePositions).field_0x8) {
+      lVar7 = ((ulonglong)bVar1 << 0x26) + uVar4;
+      if (0 < *(int *)&(simCloth->m_particlePositions).field_0x8) {
         do {
           (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
-                    (*(longlong **)&this->field_0x30,local_48,lVar8);
-          iVar7 = iVar7 + 1;
-          lVar8 = lVar8 + 1;
-        } while (iVar7 < *(int *)&(phVar1->m_particlePositions).field_0x8);
+                    (*(longlong **)&this->field_0x30,local_48,lVar7);
+          iVar6 = iVar6 + 1;
+          lVar7 = lVar7 + 1;
+        } while (iVar6 < *(int *)&(simCloth->m_particlePositions).field_0x8);
       }
-      piVar9 = piVar9 + 1;
-      uVar11 = uVar11 + 1;
-    } while (uVar11 != uVar10);
+      piVar8 = piVar8 + 1;
+      uVar10 = uVar10 + 1;
+    } while (uVar10 != uVar9);
   }
   return;
 }
@@ -886,26 +887,26 @@ hclParticleRadiusViewerEx_Deprecated::removeCloth
 
 void __thiscall
 hclParticleRadiusViewerEx_Deprecated::updateWorldPostStep
-          (hclParticleRadiusViewerEx_Deprecated *this,hclWorld *param_1,float param_2)
+          (hclParticleRadiusViewerEx_Deprecated *this,hclWorld *world,float timestep)
 
 {
-  hclSimClothInstance *phVar1;
-  undefined1 auVar2 [16];
-  byte bVar3;
-  ushort uVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
-  hkPackInt<14> hVar7;
-  uint uVar8;
-  longlong *plVar10;
-  ulonglong uVar11;
-  int *piVar12;
-  longlong lVar13;
+  hclSimClothInstance *simCloth;
+  undefined1 auVar1 [16];
+  byte bVar2;
+  ushort uVar3;
+  ulonglong uVar4;
+  ulong64 uVar5;
+  hkPackInt<14> hVar6;
+  uint uVar7;
+  longlong *plVar9;
+  ulonglong uVar10;
+  int *piVar11;
+  longlong lVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 auStack_f8 [32];
   uchar local_d8 [2];
   ushort local_d6 [3];
@@ -920,93 +921,93 @@ hclParticleRadiusViewerEx_Deprecated::updateWorldPostStep
   __m128 local_78;
   undefined1 local_68 [16];
   ulonglong local_58;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_f8;
-  local_c8 = *(longlong **)&param_1->m_clothInstances;
-  plVar10 = local_c8 + *(int *)&(param_1->m_clothInstances).field_0x8;
-  if (local_c8 != plVar10) {
-    fVar18 = 0.0;
-    hVar7 = local_d0;
-    local_a8 = plVar10;
+  local_c8 = *(longlong **)&world->m_clothInstances;
+  plVar9 = local_c8 + *(int *)&(world->m_clothInstances).field_0x8;
+  if (local_c8 != plVar9) {
+    fVar17 = 0.0;
+    hVar6 = local_d0;
+    local_a8 = plVar9;
     do {
-      uVar11 = 0;
+      uVar10 = 0;
       local_b0 = *local_c8;
       if ((*(char *)(local_b0 + 0x130) != '\0') && (*(char *)(local_b0 + 0x138) != '\0')) {
-        lVar13 = *(longlong *)
+        lVar12 = *(longlong *)
                   (*(longlong *)(*(longlong *)(local_b0 + 0x18) + 0x60) +
                   (longlong)*(int *)(local_b0 + 0x134) * 8);
-        piVar12 = *(int **)(lVar13 + 0x50);
-        uVar5 = (ulonglong)*(int *)(lVar13 + 0x58);
-        local_b8 = uVar5 & 0x3fffffffffffffff;
-        if (piVar12 + uVar5 < piVar12) {
-          local_b8 = uVar11;
+        piVar11 = *(int **)(lVar12 + 0x50);
+        uVar4 = (ulonglong)*(int *)(lVar12 + 0x58);
+        local_b8 = uVar4 & 0x3fffffffffffffff;
+        if (piVar11 + uVar4 < piVar11) {
+          local_b8 = uVar10;
         }
         if (local_b8 != 0) {
           local_d6[0] = 0;
           do {
-            phVar1 = *(hclSimClothInstance **)
-                      (*(longlong *)(local_b0 + 0x40) + (longlong)*piVar12 * 8);
-            uVar4 = hclViewer::getSimClothId((hclViewer *)this,phVar1);
+            simCloth = *(hclSimClothInstance **)
+                        (*(longlong *)(local_b0 + 0x40) + (longlong)*piVar11 * 8);
+            uVar3 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
             local_d8[0] = (uchar)hclParticleRadiusViewer_Deprecated::s_tag;
-            hVar7 = (hkPackInt<14>)
-                    ((ulonglong)hVar7 ^ (ulonglong)(((uint)uVar4 ^ hVar7.m_value) & 0x3fff));
-            local_d0 = hVar7;
-            bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+            hVar6 = (hkPackInt<14>)
+                    ((ulonglong)hVar6 ^ (ulonglong)(((uint)uVar3 ^ hVar6.m_value) & 0x3fff));
+            local_d0 = hVar6;
+            bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                               (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38)
                                ,(Type *)&hclVdbParticleGeometry::typeData);
-            uVar6 = hkPack::
+            uVar5 = hkPack::
                     Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                               (local_d8,&local_d0,local_d6);
-            uVar9 = 0;
-            lVar13 = ((ulonglong)bVar3 << 0x26) + uVar6;
-            uVar5 = uVar9;
-            if (0 < *(int *)&(phVar1->m_particlePositions).field_0x8) {
+            uVar8 = 0;
+            lVar12 = ((ulonglong)bVar2 << 0x26) + uVar5;
+            uVar4 = uVar8;
+            if (0 < *(int *)&(simCloth->m_particlePositions).field_0x8) {
               do {
-                fVar14 = *(float *)(*(longlong *)&phVar1->m_simClothData->m_particleDatas + 8 +
-                                   uVar5);
-                if (fVar18 < fVar14) {
+                fVar13 = *(float *)(*(longlong *)&simCloth->m_simClothData->m_particleDatas + 8 +
+                                   uVar4);
+                if (fVar17 < fVar13) {
                   local_98 = g_vectorfConstants[0x20];
                   local_88 = g_vectorfConstants[0x21];
                   local_78 = g_vectorfConstants[0x22];
                   local_68 = *(undefined1 (*) [16])
-                              (uVar5 + *(longlong *)&phVar1->m_particlePositions);
+                              (uVar4 + *(longlong *)&simCloth->m_particlePositions);
                   if (*(longlong *)&this->field_0x28 == 0) {
-                    auVar2 = vshufps_avx(ZEXT416((uint)fVar14),ZEXT416((uint)fVar14),0);
-                    fVar14 = auVar2._0_4_;
-                    local_98._0_4_ = fVar14 * g_vectorfConstants[0x20].m128_f32[0];
-                    fVar15 = auVar2._4_4_;
-                    local_98._4_4_ = fVar15 * g_vectorfConstants[0x20].m128_f32[1];
-                    fVar16 = auVar2._8_4_;
-                    local_98._8_4_ = fVar16 * g_vectorfConstants[0x20].m128_f32[2];
-                    fVar17 = auVar2._12_4_;
-                    local_98._12_4_ = fVar17 * g_vectorfConstants[0x20].m128_f32[3];
-                    local_88._0_4_ = fVar14 * g_vectorfConstants[0x21].m128_f32[0];
-                    local_88._4_4_ = fVar15 * g_vectorfConstants[0x21].m128_f32[1];
-                    local_88._8_4_ = fVar16 * g_vectorfConstants[0x21].m128_f32[2];
-                    local_88._12_4_ = fVar17 * g_vectorfConstants[0x21].m128_f32[3];
-                    local_78._0_4_ = fVar14 * g_vectorfConstants[0x22].m128_f32[0];
-                    local_78._4_4_ = fVar15 * g_vectorfConstants[0x22].m128_f32[1];
-                    local_78._8_4_ = fVar16 * g_vectorfConstants[0x22].m128_f32[2];
-                    local_78._12_4_ = fVar17 * g_vectorfConstants[0x22].m128_f32[3];
+                    auVar1 = vshufps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar13),0);
+                    fVar13 = auVar1._0_4_;
+                    local_98._0_4_ = fVar13 * g_vectorfConstants[0x20].m128_f32[0];
+                    fVar14 = auVar1._4_4_;
+                    local_98._4_4_ = fVar14 * g_vectorfConstants[0x20].m128_f32[1];
+                    fVar15 = auVar1._8_4_;
+                    local_98._8_4_ = fVar15 * g_vectorfConstants[0x20].m128_f32[2];
+                    fVar16 = auVar1._12_4_;
+                    local_98._12_4_ = fVar16 * g_vectorfConstants[0x20].m128_f32[3];
+                    local_88._0_4_ = fVar13 * g_vectorfConstants[0x21].m128_f32[0];
+                    local_88._4_4_ = fVar14 * g_vectorfConstants[0x21].m128_f32[1];
+                    local_88._8_4_ = fVar15 * g_vectorfConstants[0x21].m128_f32[2];
+                    local_88._12_4_ = fVar16 * g_vectorfConstants[0x21].m128_f32[3];
+                    local_78._0_4_ = fVar13 * g_vectorfConstants[0x22].m128_f32[0];
+                    local_78._4_4_ = fVar14 * g_vectorfConstants[0x22].m128_f32[1];
+                    local_78._8_4_ = fVar15 * g_vectorfConstants[0x22].m128_f32[2];
+                    local_78._12_4_ = fVar16 * g_vectorfConstants[0x22].m128_f32[3];
                   }
                   (**(code **)(**(longlong **)&this->field_0x30 + 0x60))
-                            (*(longlong **)&this->field_0x30,local_c0,lVar13,&local_98);
+                            (*(longlong **)&this->field_0x30,local_c0,lVar12,&local_98);
                 }
-                uVar8 = (int)uVar9 + 1;
-                uVar9 = (ulonglong)uVar8;
-                lVar13 = lVar13 + 1;
-                uVar5 = uVar5 + 0x10;
-              } while ((int)uVar8 < *(int *)&(phVar1->m_particlePositions).field_0x8);
+                uVar7 = (int)uVar8 + 1;
+                uVar8 = (ulonglong)uVar7;
+                lVar12 = lVar12 + 1;
+                uVar4 = uVar4 + 0x10;
+              } while ((int)uVar7 < *(int *)&(simCloth->m_particlePositions).field_0x8);
             }
-            piVar12 = piVar12 + 1;
-            uVar11 = uVar11 + 1;
-            plVar10 = local_a8;
-          } while (uVar11 != local_b8);
+            piVar11 = piVar11 + 1;
+            uVar10 = uVar10 + 1;
+            plVar9 = local_a8;
+          } while (uVar10 != local_b8);
         }
       }
       local_c8 = local_c8 + 1;
-    } while (local_c8 != plVar10);
+    } while (local_c8 != plVar9);
   }
   return;
 }
@@ -1017,10 +1018,10 @@ hclParticleRadiusViewerEx_Deprecated::updateWorldPostStep
 hclParticleRadiusViewer_Deprecated * __thiscall
 hclParticleRadiusViewer_Deprecated::hclParticleRadiusViewer_Deprecated
           (hclParticleRadiusViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   this->m_unitSphereID = 0xffffffffffffffff;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
@@ -1047,7 +1048,7 @@ hclParticleRadiusViewer_Deprecated::~hclParticleRadiusViewer_Deprecated
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::worldAddedCallback
-          (hclParticleRadiusViewer_Deprecated *this,hclWorld *param_1)
+          (hclParticleRadiusViewer_Deprecated *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -1057,9 +1058,9 @@ hclParticleRadiusViewer_Deprecated::worldAddedCallback
   code *local_28;
   undefined8 uStack_20;
   
-  if (param_1 != (hclWorld *)0x0) {
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+  if (world != (hclWorld *)0x0) {
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar3 = 0;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
@@ -1067,7 +1068,7 @@ hclParticleRadiusViewer_Deprecated::worldAddedCallback
     }
     if (uVar4 != 0) {
       do {
-        onClothAdded(this,param_1,(hclClothInstance *)*puVar2);
+        onClothAdded(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -1076,19 +1077,19 @@ hclParticleRadiusViewer_Deprecated::worldAddedCallback
     local_28 = onClothAdded;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,this,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,this,
                (pmf_dbcb4e75 *)&local_28,(char *)0x0);
     uStack_20._0_4_ = 0;
     local_28 = onClothRemoved;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,this
-               ,(pmf_dbcb4e75 *)&local_28,(char *)0x0);
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,this,
+               (pmf_dbcb4e75 *)&local_28,(char *)0x0);
     uStack_20 = (ulonglong)uStack_20._4_4_ << 0x20;
     local_28 = onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,this,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,this,
                (pmf_44f98a9e *)&local_28,(char *)0x0);
   }
   return;
@@ -1099,7 +1100,7 @@ hclParticleRadiusViewer_Deprecated::worldAddedCallback
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::worldRemovedCallback
-          (hclParticleRadiusViewer_Deprecated *this,hclWorld *param_1)
+          (hclParticleRadiusViewer_Deprecated *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -1107,20 +1108,20 @@ hclParticleRadiusViewer_Deprecated::worldRemovedCallback
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
     uVar3 = 0;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
       uVar4 = uVar3;
     }
     if (uVar4 != 0) {
       do {
-        onClothRemoved(this,param_1,(hclClothInstance *)*puVar2);
+        onClothRemoved(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -1134,34 +1135,34 @@ hclParticleRadiusViewer_Deprecated::worldRemovedCallback
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::onClothAdded
-          (hclParticleRadiusViewer_Deprecated *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclParticleRadiusViewer_Deprecated *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   code *local_18;
   undefined8 uStack_10;
   
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    if (((param_2->m_update).m_bool != '\0') && (param_2->m_viewersEnabled != false)) {
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
       hclParticleRadiusViewerEx_Deprecated::addCloth
-                ((hclParticleRadiusViewerEx_Deprecated *)this,param_2);
+                ((hclParticleRadiusViewerEx_Deprecated *)this,cloth);
     }
     uStack_10._0_4_ = 0;
     local_18 = onStateChanged;
     hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
     subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
               ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *)
-               &param_2->m_signals,this,(pmf_21272131 *)&local_18,(char *)0x0);
+               &cloth->m_signals,this,(pmf_21272131 *)&local_18,(char *)0x0);
     uStack_10._0_4_ = 0;
     local_18 = onEnableUpdateChanged;
     hkSignal2<hclClothInstance_*,bool>::
     subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-              ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_enableUpdateChanged,
-               this,(pmf_e029cec6 *)&local_18,(char *)0x0);
+              ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_enableUpdateChanged,this,
+               (pmf_e029cec6 *)&local_18,(char *)0x0);
     uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
     local_18 = onViewersEnabled;
     hkSignal2<hclClothInstance_*,bool>::
     subscribe<hclParticleRadiusViewer_Deprecated,void_(__cdecl_hclParticleRadiusViewer_Deprecated::*)(hclClothInstance_*,bool)>
-              ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+              ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
                (pmf_e029cec6 *)&local_18,(char *)0x0);
   }
   return;
@@ -1172,16 +1173,16 @@ hclParticleRadiusViewer_Deprecated::onClothAdded
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::onClothRemoved
-          (hclParticleRadiusViewer_Deprecated *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclParticleRadiusViewer_Deprecated *this,hclWorld *world,hclClothInstance *cloth)
 
 {
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    hkSignal::unsubscribeAll((hkSignal *)&param_2->m_signals,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_enableUpdateChanged,this);
-    hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
-    if (((param_2->m_update).m_bool != '\0') && (param_2->m_viewersEnabled != false)) {
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_enableUpdateChanged,this);
+    hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
+    if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
       hclParticleRadiusViewerEx_Deprecated::removeCloth
-                ((hclParticleRadiusViewerEx_Deprecated *)this,param_2,param_2->m_currentState);
+                ((hclParticleRadiusViewerEx_Deprecated *)this,cloth,cloth->m_currentState);
     }
   }
   return;
@@ -1197,26 +1198,26 @@ hclParticleRadiusViewer_Deprecated::onClothRemoved
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::onPostStep
-          (hclParticleRadiusViewer_Deprecated *this,hclWorld *param_1,float param_2)
+          (hclParticleRadiusViewer_Deprecated *this,hclWorld *world,float timestep)
 
 {
-  hclSimClothInstance *phVar1;
-  undefined1 auVar2 [16];
-  byte bVar3;
-  ushort uVar4;
-  ulonglong uVar5;
-  ulong64 uVar6;
-  hkPackInt<14> hVar7;
-  uint uVar8;
-  longlong *plVar10;
-  ulonglong uVar11;
-  int *piVar12;
-  longlong lVar13;
+  hclSimClothInstance *simCloth;
+  undefined1 auVar1 [16];
+  byte bVar2;
+  ushort uVar3;
+  ulonglong uVar4;
+  ulong64 uVar5;
+  hkPackInt<14> hVar6;
+  uint uVar7;
+  longlong *plVar9;
+  ulonglong uVar10;
+  int *piVar11;
+  longlong lVar12;
+  float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 auStack_f8 [32];
   uchar auStack_d8 [2];
   ushort auStack_d6 [3];
@@ -1231,93 +1232,93 @@ hclParticleRadiusViewer_Deprecated::onPostStep
   __m128 _Stack_78;
   undefined1 auStack_68 [16];
   ulonglong uStack_58;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
   uStack_58 = __security_cookie ^ (ulonglong)auStack_f8;
-  plStack_c8 = *(longlong **)&param_1->m_clothInstances;
-  plVar10 = plStack_c8 + *(int *)&(param_1->m_clothInstances).field_0x8;
-  if (plStack_c8 != plVar10) {
-    fVar18 = 0.0;
-    hVar7 = hStack_d0;
-    plStack_a8 = plVar10;
+  plStack_c8 = *(longlong **)&world->m_clothInstances;
+  plVar9 = plStack_c8 + *(int *)&(world->m_clothInstances).field_0x8;
+  if (plStack_c8 != plVar9) {
+    fVar17 = 0.0;
+    hVar6 = hStack_d0;
+    plStack_a8 = plVar9;
     do {
-      uVar11 = 0;
+      uVar10 = 0;
       lStack_b0 = *plStack_c8;
       if ((*(char *)(lStack_b0 + 0x130) != '\0') && (*(char *)(lStack_b0 + 0x138) != '\0')) {
-        lVar13 = *(longlong *)
+        lVar12 = *(longlong *)
                   (*(longlong *)(*(longlong *)(lStack_b0 + 0x18) + 0x60) +
                   (longlong)*(int *)(lStack_b0 + 0x134) * 8);
-        piVar12 = *(int **)(lVar13 + 0x50);
-        uVar5 = (ulonglong)*(int *)(lVar13 + 0x58);
-        uStack_b8 = uVar5 & 0x3fffffffffffffff;
-        if (piVar12 + uVar5 < piVar12) {
-          uStack_b8 = uVar11;
+        piVar11 = *(int **)(lVar12 + 0x50);
+        uVar4 = (ulonglong)*(int *)(lVar12 + 0x58);
+        uStack_b8 = uVar4 & 0x3fffffffffffffff;
+        if (piVar11 + uVar4 < piVar11) {
+          uStack_b8 = uVar10;
         }
         if (uStack_b8 != 0) {
           auStack_d6[0] = 0;
           do {
-            phVar1 = *(hclSimClothInstance **)
-                      (*(longlong *)(lStack_b0 + 0x40) + (longlong)*piVar12 * 8);
-            uVar4 = hclViewer::getSimClothId((hclViewer *)this,phVar1);
+            simCloth = *(hclSimClothInstance **)
+                        (*(longlong *)(lStack_b0 + 0x40) + (longlong)*piVar11 * 8);
+            uVar3 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
             auStack_d8[0] = (uchar)s_tag;
-            hVar7 = (hkPackInt<14>)
-                    ((ulonglong)hVar7 ^ (ulonglong)(((uint)uVar4 ^ hVar7.m_value) & 0x3fff));
-            hStack_d0 = hVar7;
-            bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+            hVar6 = (hkPackInt<14>)
+                    ((ulonglong)hVar6 ^ (ulonglong)(((uint)uVar3 ^ hVar6.m_value) & 0x3fff));
+            hStack_d0 = hVar6;
+            bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                               (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                                (Type *)&hclVdbParticleGeometry::typeData);
-            uVar6 = hkPack::
+            uVar5 = hkPack::
                     Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                               (auStack_d8,&hStack_d0,auStack_d6);
-            uVar9 = 0;
-            lVar13 = ((ulonglong)bVar3 << 0x26) + uVar6;
-            uVar5 = uVar9;
-            if (0 < *(int *)&(phVar1->m_particlePositions).field_0x8) {
+            uVar8 = 0;
+            lVar12 = ((ulonglong)bVar2 << 0x26) + uVar5;
+            uVar4 = uVar8;
+            if (0 < *(int *)&(simCloth->m_particlePositions).field_0x8) {
               do {
-                fVar14 = *(float *)(*(longlong *)&phVar1->m_simClothData->m_particleDatas + 8 +
-                                   uVar5);
-                if (fVar18 < fVar14) {
+                fVar13 = *(float *)(*(longlong *)&simCloth->m_simClothData->m_particleDatas + 8 +
+                                   uVar4);
+                if (fVar17 < fVar13) {
                   _Stack_98 = g_vectorfConstants[0x20];
                   _Stack_88 = g_vectorfConstants[0x21];
                   _Stack_78 = g_vectorfConstants[0x22];
                   auStack_68 = *(undefined1 (*) [16])
-                                (uVar5 + *(longlong *)&phVar1->m_particlePositions);
+                                (uVar4 + *(longlong *)&simCloth->m_particlePositions);
                   if (this->_padding_ == 0) {
-                    auVar2 = vshufps_avx(ZEXT416((uint)fVar14),ZEXT416((uint)fVar14),0);
-                    fVar14 = auVar2._0_4_;
-                    _Stack_98._0_4_ = fVar14 * g_vectorfConstants[0x20].m128_f32[0];
-                    fVar15 = auVar2._4_4_;
-                    _Stack_98._4_4_ = fVar15 * g_vectorfConstants[0x20].m128_f32[1];
-                    fVar16 = auVar2._8_4_;
-                    _Stack_98._8_4_ = fVar16 * g_vectorfConstants[0x20].m128_f32[2];
-                    fVar17 = auVar2._12_4_;
-                    _Stack_98._12_4_ = fVar17 * g_vectorfConstants[0x20].m128_f32[3];
-                    _Stack_88._0_4_ = fVar14 * g_vectorfConstants[0x21].m128_f32[0];
-                    _Stack_88._4_4_ = fVar15 * g_vectorfConstants[0x21].m128_f32[1];
-                    _Stack_88._8_4_ = fVar16 * g_vectorfConstants[0x21].m128_f32[2];
-                    _Stack_88._12_4_ = fVar17 * g_vectorfConstants[0x21].m128_f32[3];
-                    _Stack_78._0_4_ = fVar14 * g_vectorfConstants[0x22].m128_f32[0];
-                    _Stack_78._4_4_ = fVar15 * g_vectorfConstants[0x22].m128_f32[1];
-                    _Stack_78._8_4_ = fVar16 * g_vectorfConstants[0x22].m128_f32[2];
-                    _Stack_78._12_4_ = fVar17 * g_vectorfConstants[0x22].m128_f32[3];
+                    auVar1 = vshufps_avx(ZEXT416((uint)fVar13),ZEXT416((uint)fVar13),0);
+                    fVar13 = auVar1._0_4_;
+                    _Stack_98._0_4_ = fVar13 * g_vectorfConstants[0x20].m128_f32[0];
+                    fVar14 = auVar1._4_4_;
+                    _Stack_98._4_4_ = fVar14 * g_vectorfConstants[0x20].m128_f32[1];
+                    fVar15 = auVar1._8_4_;
+                    _Stack_98._8_4_ = fVar15 * g_vectorfConstants[0x20].m128_f32[2];
+                    fVar16 = auVar1._12_4_;
+                    _Stack_98._12_4_ = fVar16 * g_vectorfConstants[0x20].m128_f32[3];
+                    _Stack_88._0_4_ = fVar13 * g_vectorfConstants[0x21].m128_f32[0];
+                    _Stack_88._4_4_ = fVar14 * g_vectorfConstants[0x21].m128_f32[1];
+                    _Stack_88._8_4_ = fVar15 * g_vectorfConstants[0x21].m128_f32[2];
+                    _Stack_88._12_4_ = fVar16 * g_vectorfConstants[0x21].m128_f32[3];
+                    _Stack_78._0_4_ = fVar13 * g_vectorfConstants[0x22].m128_f32[0];
+                    _Stack_78._4_4_ = fVar14 * g_vectorfConstants[0x22].m128_f32[1];
+                    _Stack_78._8_4_ = fVar15 * g_vectorfConstants[0x22].m128_f32[2];
+                    _Stack_78._12_4_ = fVar16 * g_vectorfConstants[0x22].m128_f32[3];
                   }
                   (**(code **)(*(longlong *)this->_padding_ + 0x60))
-                            ((longlong *)this->_padding_,auStack_c0,lVar13,&_Stack_98);
+                            ((longlong *)this->_padding_,auStack_c0,lVar12,&_Stack_98);
                 }
-                uVar8 = (int)uVar9 + 1;
-                uVar9 = (ulonglong)uVar8;
-                lVar13 = lVar13 + 1;
-                uVar5 = uVar5 + 0x10;
-              } while ((int)uVar8 < *(int *)&(phVar1->m_particlePositions).field_0x8);
+                uVar7 = (int)uVar8 + 1;
+                uVar8 = (ulonglong)uVar7;
+                lVar12 = lVar12 + 1;
+                uVar4 = uVar4 + 0x10;
+              } while ((int)uVar7 < *(int *)&(simCloth->m_particlePositions).field_0x8);
             }
-            piVar12 = piVar12 + 1;
-            uVar11 = uVar11 + 1;
-            plVar10 = plStack_a8;
-          } while (uVar11 != uStack_b8);
+            piVar11 = piVar11 + 1;
+            uVar10 = uVar10 + 1;
+            plVar9 = plStack_a8;
+          } while (uVar10 != uStack_b8);
         }
       }
       plStack_c8 = plStack_c8 + 1;
-    } while (plStack_c8 != plVar10);
+    } while (plStack_c8 != plVar9);
   }
   return;
 }
@@ -1327,15 +1328,14 @@ hclParticleRadiusViewer_Deprecated::onPostStep
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::onStateChanged
-          (hclParticleRadiusViewer_Deprecated *this,hclClothInstance *param_1,
-          StateChangedInfo *param_2)
+          (hclParticleRadiusViewer_Deprecated *this,hclClothInstance *cloth,StateChangedInfo *info)
 
 {
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
     hclParticleRadiusViewerEx_Deprecated::removeCloth
-              ((hclParticleRadiusViewerEx_Deprecated *)this,param_1,param_2->m_previousState);
+              ((hclParticleRadiusViewerEx_Deprecated *)this,cloth,info->m_previousState);
     hclParticleRadiusViewerEx_Deprecated::addCloth
-              ((hclParticleRadiusViewerEx_Deprecated *)this,param_1);
+              ((hclParticleRadiusViewerEx_Deprecated *)this,cloth);
   }
   return;
 }
@@ -1353,7 +1353,7 @@ hclParticleRadiusViewer_Deprecated::onStateChanged
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
-          (hclParticleRadiusViewer_Deprecated *this,hclClothInstance *param_1,bool param_2)
+          (hclParticleRadiusViewer_Deprecated *this,hclClothInstance *cloth,bool update)
 
 {
   undefined8 *puVar1;
@@ -1367,18 +1367,18 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
   hkMemoryAllocator *phVar9;
   hkPackInt<14> hVar10;
   hkDisplaySphere *phVar11;
-  hclSimClothInstance *phVar12;
-  longlong lVar13;
-  ulong64 uVar14;
-  hkDisplaySphere *phVar15;
+  hclSimClothInstance *simCloth;
+  longlong lVar12;
+  ulong64 uVar13;
+  hkDisplaySphere *phVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
-  float fVar22;
-  undefined4 uVar23;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined4 uVar22;
   undefined1 auStack_198 [32];
   undefined1 *puStack_178;
   int iStack_170;
@@ -1413,31 +1413,31 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
   ulong64 uStack_80;
   ulonglong uStack_78;
   
-  if (param_1->m_viewersEnabled == false) {
+  if (cloth->m_viewersEnabled == false) {
     return;
   }
-  if (!param_2) {
+  if (!update) {
     hclParticleRadiusViewerEx_Deprecated::removeCloth
-              ((hclParticleRadiusViewerEx_Deprecated *)this,param_1,param_1->m_currentState);
+              ((hclParticleRadiusViewerEx_Deprecated *)this,cloth,cloth->m_currentState);
     return;
   }
   uStack_78 = __security_cookie ^ (ulonglong)auStack_198;
-  lVar13 = *(longlong *)
-            (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-            (longlong)(int)param_1->m_currentState * 8);
-  piStack_100 = *(int **)(lVar13 + 0x50);
-  piStack_e0 = piStack_100 + *(int *)(lVar13 + 0x58);
+  lVar12 = *(longlong *)
+            (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+            (longlong)(int)cloth->m_currentState * 8);
+  piStack_100 = *(int **)(lVar12 + 0x50);
+  piStack_e0 = piStack_100 + *(int *)(lVar12 + 0x58);
   if (piStack_100 != piStack_e0) {
-    uVar23 = 0x3f800000;
+    uVar22 = 0x3f800000;
     auStack_148[0] = 0;
-    fVar22 = 0.0;
+    fVar21 = 0.0;
     hVar10 = hStack_108;
-    phStack_d8 = param_1;
+    phStack_d8 = cloth;
     do {
-      phVar12 = *(hclSimClothInstance **)
-                 (*(longlong *)&phStack_d8->m_simClothInstances + (longlong)*piStack_100 * 8);
-      phStack_118 = phVar12;
-      uVar4 = hclViewer::getSimClothId((hclViewer *)this,phVar12);
+      simCloth = *(hclSimClothInstance **)
+                  (*(longlong *)&phStack_d8->m_simClothInstances + (longlong)*piStack_100 * 8);
+      phStack_118 = simCloth;
+      uVar4 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       auStack_158[0] = (uchar)s_tag;
       hVar10 = (hkPackInt<14>)
                ((ulonglong)hVar10 ^ (ulonglong)(((uint)uVar4 ^ hVar10.m_value) & 0x3fff));
@@ -1447,19 +1447,19 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
                          (Type *)&hclVdbParticleGeometry::typeData);
       uVar5 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                         (auStack_158,&hStack_108,auStack_148);
-      lVar13 = (longlong)*(int *)&(phVar12->m_particlePositions).field_0x8;
+      lVar12 = (longlong)*(int *)&(simCloth->m_particlePositions).field_0x8;
       uVar5 = ((ulonglong)bVar3 << 0x26) + uVar5;
-      lStack_110 = lVar13;
-      if (0 < lVar13) {
+      lStack_110 = lVar12;
+      if (0 < lVar12) {
         phVar11 = (hkDisplaySphere *)0x0;
-        phVar15 = phVar11;
-        uVar14 = uVar5;
+        phVar14 = phVar11;
+        uVar13 = uVar5;
         do {
-          uVar14 = uVar14 + 1;
-          fVar16 = *(float *)(&phVar15->field_0x8 +
-                             *(longlong *)&phVar12->m_simClothData->m_particleDatas);
-          auVar21 = ZEXT464((uint)fVar16);
-          if (fVar22 < fVar16) {
+          uVar13 = uVar13 + 1;
+          fVar15 = *(float *)(&phVar14->field_0x8 +
+                             *(longlong *)&simCloth->m_simClothData->m_particleDatas);
+          auVar20 = ZEXT464((uint)fVar15);
+          if (fVar21 < fVar15) {
             auStack_b8._4_4_ = g_vectorfConstants[0x20].m128_i32[1];
             auStack_b8._0_4_ = g_vectorfConstants[0x20].m128_i32[0];
             auStack_b8._12_4_ = g_vectorfConstants[0x20].m128_i32[3];
@@ -1472,15 +1472,15 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
             _Stack_98.m128_u64[0] = g_vectorfConstants[0x22].m128_u64[0];
             uStack_88 = g_vectorfConstants[0x23].m128_u64[0];
             uStack_80 = g_vectorfConstants[0x23].m128_u64[1];
-            lStack_110 = lVar13;
+            lStack_110 = lVar12;
             if (this->_padding_ == 0) {
               iStack_170 = s_tag;
               puStack_178 = auStack_b8;
               (**(code **)(*(longlong *)this->_padding_ + 0x30))
                         ((longlong *)this->_padding_,aiStack_120,uVar5,this->m_unitSphereID);
-              auVar20 = auVar21._0_16_;
+              auVar19 = auVar20._0_16_;
               if (aiStack_120[0] < 0) {
-                fStack_bc = (float)uVar23;
+                fStack_bc = (float)uVar22;
                 auStack_c8 = ZEXT812(0);
                 phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
                 if (phVar6 == (hkMemoryRouter *)0x0) {
@@ -1521,49 +1521,50 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
                 iStack_170 = s_tag;
                 puStack_178 = auStack_b8;
                 (**(code **)(*(longlong *)this->_padding_ + 0x30))
-                          ((longlong *)this->_padding_,auStack_f0,uVar14,uVar5);
+                          ((longlong *)this->_padding_,auStack_f0,uVar13,uVar5);
                 (**(code **)(*(longlong *)this->_padding_ + 0x88))
-                          ((longlong *)this->_padding_,auStack_ec,uVar14);
+                          ((longlong *)this->_padding_,auStack_ec,uVar13);
                 phVar9 = hkMemHeapAllocator();
-                auVar20 = auVar21._0_16_;
+                auVar19 = auVar20._0_16_;
                 uStack_128 = 0;
                 if (-1 < (int)uStack_124) {
                   hkMemoryAllocator::bufFree2(phVar9,phStack_130,8,uStack_124 & 0x3fffffff);
-                  auVar20 = auVar21._0_16_;
+                  auVar19 = auVar20._0_16_;
                 }
                 phStack_130 = (hkDisplaySphere *)0x0;
                 uStack_124 = 0x80000000;
-                phVar12 = phStack_118;
-                lVar13 = lStack_110;
+                simCloth = phStack_118;
+                lVar12 = lStack_110;
               }
-              auVar20 = vshufps_avx(auVar20,auVar20,0);
+              auVar19 = vshufps_avx(auVar19,auVar19,0);
               puVar1 = (undefined8 *)
-                       ((longlong)&phVar15->field_0x0 + *(longlong *)&phVar12->m_particlePositions);
+                       ((longlong)&phVar14->field_0x0 + *(longlong *)&simCloth->m_particlePositions)
+              ;
               uStack_88 = *puVar1;
               uStack_80 = puVar1[1];
-              fVar16 = auVar20._0_4_;
-              auStack_b8._0_4_ = fVar16 * (float)g_vectorfConstants[0x20]._0_4_;
-              fVar17 = auVar20._4_4_;
-              auStack_b8._4_4_ = fVar17 * (float)g_vectorfConstants[0x20]._4_4_;
-              fVar18 = auVar20._8_4_;
-              auStack_b8._8_4_ = fVar18 * (float)g_vectorfConstants[0x20]._8_4_;
-              fVar19 = auVar20._12_4_;
-              auStack_b8._12_4_ = fVar19 * (float)g_vectorfConstants[0x20]._12_4_;
-              auStack_b8._16_4_ = fVar16 * (float)g_vectorfConstants[0x21]._0_4_;
-              auStack_b8._20_4_ = fVar17 * (float)g_vectorfConstants[0x21]._4_4_;
-              auStack_b8._24_4_ = fVar18 * (float)g_vectorfConstants[0x21]._8_4_;
-              auStack_b8._28_4_ = fVar19 * (float)g_vectorfConstants[0x21]._12_4_;
-              _Stack_98._0_4_ = fVar16 * (float)g_vectorfConstants[0x22].m128_u64[0];
-              _Stack_98._4_4_ = fVar17 * (float)((ulonglong)g_vectorfConstants[0x22]._0_8_ >> 0x20);
-              _Stack_98._8_4_ = fVar18 * (float)g_vectorfConstants[0x22].m128_u64[1];
-              _Stack_98._12_4_ = fVar19 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20)
+              fVar15 = auVar19._0_4_;
+              auStack_b8._0_4_ = fVar15 * (float)g_vectorfConstants[0x20]._0_4_;
+              fVar16 = auVar19._4_4_;
+              auStack_b8._4_4_ = fVar16 * (float)g_vectorfConstants[0x20]._4_4_;
+              fVar17 = auVar19._8_4_;
+              auStack_b8._8_4_ = fVar17 * (float)g_vectorfConstants[0x20]._8_4_;
+              fVar18 = auVar19._12_4_;
+              auStack_b8._12_4_ = fVar18 * (float)g_vectorfConstants[0x20]._12_4_;
+              auStack_b8._16_4_ = fVar15 * (float)g_vectorfConstants[0x21]._0_4_;
+              auStack_b8._20_4_ = fVar16 * (float)g_vectorfConstants[0x21]._4_4_;
+              auStack_b8._24_4_ = fVar17 * (float)g_vectorfConstants[0x21]._8_4_;
+              auStack_b8._28_4_ = fVar18 * (float)g_vectorfConstants[0x21]._12_4_;
+              _Stack_98._0_4_ = fVar15 * (float)g_vectorfConstants[0x22].m128_u64[0];
+              _Stack_98._4_4_ = fVar16 * (float)((ulonglong)g_vectorfConstants[0x22]._0_8_ >> 0x20);
+              _Stack_98._8_4_ = fVar17 * (float)g_vectorfConstants[0x22].m128_u64[1];
+              _Stack_98._12_4_ = fVar18 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20)
               ;
               (**(code **)(*(longlong *)this->_padding_ + 0x60))
                         ((longlong *)this->_padding_,auStack_e8,uVar5,auStack_b8);
             }
             else {
               auStack_c8 = SUB1612(ZEXT816(0),0) << 0x20;
-              fStack_bc = fVar16;
+              fStack_bc = fVar15;
               phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
               if (phVar6 == (hkMemoryRouter *)0x0) {
                 phVar6 = hkMemoryRouter::s_fallbackRouter;
@@ -1592,7 +1593,7 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
               }
               *(hkDisplaySphere **)phVar7 = phVar8;
               puVar1 = (undefined8 *)
-                       ((longlong)&phVar15->field_0x0 +
+                       ((longlong)&phVar14->field_0x0 +
                        *(longlong *)&phStack_118->m_particlePositions);
               uStack_88 = *puVar1;
               uStack_80 = puVar1[1];
@@ -1611,14 +1612,14 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
               }
               phStack_140 = (hkDisplaySphere *)0x0;
               uStack_134 = 0x80000000;
-              phVar12 = phStack_118;
-              lVar13 = lStack_110;
+              simCloth = phStack_118;
+              lVar12 = lStack_110;
             }
           }
           uVar5 = uVar5 + 1;
-          phVar15 = (hkDisplaySphere *)&phVar15->field_0x10;
-          lVar13 = lVar13 + -1;
-        } while (lVar13 != 0);
+          phVar14 = (hkDisplaySphere *)&phVar14->field_0x10;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
         lStack_110 = 0;
         hVar10 = hStack_108;
       }
@@ -1641,7 +1642,7 @@ hclParticleRadiusViewer_Deprecated::onEnableUpdateChanged
 
 void __thiscall
 hclParticleRadiusViewer_Deprecated::onViewersEnabled
-          (hclParticleRadiusViewer_Deprecated *this,hclClothInstance *param_1,bool param_2)
+          (hclParticleRadiusViewer_Deprecated *this,hclClothInstance *cloth,bool enable)
 
 {
   undefined8 *puVar1;
@@ -1655,18 +1656,18 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
   hkMemoryAllocator *phVar9;
   hkPackInt<14> hVar10;
   hkDisplaySphere *phVar11;
-  hclSimClothInstance *phVar12;
-  longlong lVar13;
-  ulong64 uVar14;
-  hkDisplaySphere *phVar15;
+  hclSimClothInstance *simCloth;
+  longlong lVar12;
+  ulong64 uVar13;
+  hkDisplaySphere *phVar14;
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [64];
-  float fVar22;
-  undefined4 uVar23;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined4 uVar22;
   undefined1 auStack_198 [32];
   undefined1 *puStack_178;
   int iStack_170;
@@ -1701,31 +1702,31 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
   ulong64 uStack_80;
   ulonglong uStack_78;
   
-  if ((param_1->m_update).m_bool == '\0') {
+  if ((cloth->m_update).m_bool == '\0') {
     return;
   }
-  if (!param_2) {
+  if (!enable) {
     hclParticleRadiusViewerEx_Deprecated::removeCloth
-              ((hclParticleRadiusViewerEx_Deprecated *)this,param_1,param_1->m_currentState);
+              ((hclParticleRadiusViewerEx_Deprecated *)this,cloth,cloth->m_currentState);
     return;
   }
   uStack_78 = __security_cookie ^ (ulonglong)auStack_198;
-  lVar13 = *(longlong *)
-            (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-            (longlong)(int)param_1->m_currentState * 8);
-  piStack_100 = *(int **)(lVar13 + 0x50);
-  piStack_e0 = piStack_100 + *(int *)(lVar13 + 0x58);
+  lVar12 = *(longlong *)
+            (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+            (longlong)(int)cloth->m_currentState * 8);
+  piStack_100 = *(int **)(lVar12 + 0x50);
+  piStack_e0 = piStack_100 + *(int *)(lVar12 + 0x58);
   if (piStack_100 != piStack_e0) {
-    uVar23 = 0x3f800000;
+    uVar22 = 0x3f800000;
     auStack_148[0] = 0;
-    fVar22 = 0.0;
+    fVar21 = 0.0;
     hVar10 = hStack_108;
-    phStack_d8 = param_1;
+    phStack_d8 = cloth;
     do {
-      phVar12 = *(hclSimClothInstance **)
-                 (*(longlong *)&phStack_d8->m_simClothInstances + (longlong)*piStack_100 * 8);
-      phStack_118 = phVar12;
-      uVar4 = hclViewer::getSimClothId((hclViewer *)this,phVar12);
+      simCloth = *(hclSimClothInstance **)
+                  (*(longlong *)&phStack_d8->m_simClothInstances + (longlong)*piStack_100 * 8);
+      phStack_118 = simCloth;
+      uVar4 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       auStack_158[0] = (uchar)s_tag;
       hVar10 = (hkPackInt<14>)
                ((ulonglong)hVar10 ^ (ulonglong)(((uint)uVar4 ^ hVar10.m_value) & 0x3fff));
@@ -1735,19 +1736,19 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
                          (Type *)&hclVdbParticleGeometry::typeData);
       uVar5 = hkPack::Pack<unsigned___int64,unsigned_char,hkPack::hkPackInt<14>,unsigned_short>
                         (auStack_158,&hStack_108,auStack_148);
-      lVar13 = (longlong)*(int *)&(phVar12->m_particlePositions).field_0x8;
+      lVar12 = (longlong)*(int *)&(simCloth->m_particlePositions).field_0x8;
       uVar5 = ((ulonglong)bVar3 << 0x26) + uVar5;
-      lStack_110 = lVar13;
-      if (0 < lVar13) {
+      lStack_110 = lVar12;
+      if (0 < lVar12) {
         phVar11 = (hkDisplaySphere *)0x0;
-        phVar15 = phVar11;
-        uVar14 = uVar5;
+        phVar14 = phVar11;
+        uVar13 = uVar5;
         do {
-          uVar14 = uVar14 + 1;
-          fVar16 = *(float *)(&phVar15->field_0x8 +
-                             *(longlong *)&phVar12->m_simClothData->m_particleDatas);
-          auVar21 = ZEXT464((uint)fVar16);
-          if (fVar22 < fVar16) {
+          uVar13 = uVar13 + 1;
+          fVar15 = *(float *)(&phVar14->field_0x8 +
+                             *(longlong *)&simCloth->m_simClothData->m_particleDatas);
+          auVar20 = ZEXT464((uint)fVar15);
+          if (fVar21 < fVar15) {
             auStack_b8._4_4_ = g_vectorfConstants[0x20].m128_i32[1];
             auStack_b8._0_4_ = g_vectorfConstants[0x20].m128_i32[0];
             auStack_b8._12_4_ = g_vectorfConstants[0x20].m128_i32[3];
@@ -1760,15 +1761,15 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
             _Stack_98.m128_u64[0] = g_vectorfConstants[0x22].m128_u64[0];
             uStack_88 = g_vectorfConstants[0x23].m128_u64[0];
             uStack_80 = g_vectorfConstants[0x23].m128_u64[1];
-            lStack_110 = lVar13;
+            lStack_110 = lVar12;
             if (this->_padding_ == 0) {
               iStack_170 = s_tag;
               puStack_178 = auStack_b8;
               (**(code **)(*(longlong *)this->_padding_ + 0x30))
                         ((longlong *)this->_padding_,aiStack_120,uVar5,this->m_unitSphereID);
-              auVar20 = auVar21._0_16_;
+              auVar19 = auVar20._0_16_;
               if (aiStack_120[0] < 0) {
-                fStack_bc = (float)uVar23;
+                fStack_bc = (float)uVar22;
                 auStack_c8 = ZEXT812(0);
                 phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
                 if (phVar6 == (hkMemoryRouter *)0x0) {
@@ -1809,49 +1810,50 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
                 iStack_170 = s_tag;
                 puStack_178 = auStack_b8;
                 (**(code **)(*(longlong *)this->_padding_ + 0x30))
-                          ((longlong *)this->_padding_,auStack_f0,uVar14,uVar5);
+                          ((longlong *)this->_padding_,auStack_f0,uVar13,uVar5);
                 (**(code **)(*(longlong *)this->_padding_ + 0x88))
-                          ((longlong *)this->_padding_,auStack_ec,uVar14);
+                          ((longlong *)this->_padding_,auStack_ec,uVar13);
                 phVar9 = hkMemHeapAllocator();
-                auVar20 = auVar21._0_16_;
+                auVar19 = auVar20._0_16_;
                 uStack_128 = 0;
                 if (-1 < (int)uStack_124) {
                   hkMemoryAllocator::bufFree2(phVar9,phStack_130,8,uStack_124 & 0x3fffffff);
-                  auVar20 = auVar21._0_16_;
+                  auVar19 = auVar20._0_16_;
                 }
                 phStack_130 = (hkDisplaySphere *)0x0;
                 uStack_124 = 0x80000000;
-                phVar12 = phStack_118;
-                lVar13 = lStack_110;
+                simCloth = phStack_118;
+                lVar12 = lStack_110;
               }
-              auVar20 = vshufps_avx(auVar20,auVar20,0);
+              auVar19 = vshufps_avx(auVar19,auVar19,0);
               puVar1 = (undefined8 *)
-                       ((longlong)&phVar15->field_0x0 + *(longlong *)&phVar12->m_particlePositions);
+                       ((longlong)&phVar14->field_0x0 + *(longlong *)&simCloth->m_particlePositions)
+              ;
               uStack_88 = *puVar1;
               uStack_80 = puVar1[1];
-              fVar16 = auVar20._0_4_;
-              auStack_b8._0_4_ = fVar16 * (float)g_vectorfConstants[0x20]._0_4_;
-              fVar17 = auVar20._4_4_;
-              auStack_b8._4_4_ = fVar17 * (float)g_vectorfConstants[0x20]._4_4_;
-              fVar18 = auVar20._8_4_;
-              auStack_b8._8_4_ = fVar18 * (float)g_vectorfConstants[0x20]._8_4_;
-              fVar19 = auVar20._12_4_;
-              auStack_b8._12_4_ = fVar19 * (float)g_vectorfConstants[0x20]._12_4_;
-              auStack_b8._16_4_ = fVar16 * (float)g_vectorfConstants[0x21]._0_4_;
-              auStack_b8._20_4_ = fVar17 * (float)g_vectorfConstants[0x21]._4_4_;
-              auStack_b8._24_4_ = fVar18 * (float)g_vectorfConstants[0x21]._8_4_;
-              auStack_b8._28_4_ = fVar19 * (float)g_vectorfConstants[0x21]._12_4_;
-              _Stack_98._0_4_ = fVar16 * (float)g_vectorfConstants[0x22].m128_u64[0];
-              _Stack_98._4_4_ = fVar17 * (float)((ulonglong)g_vectorfConstants[0x22]._0_8_ >> 0x20);
-              _Stack_98._8_4_ = fVar18 * (float)g_vectorfConstants[0x22].m128_u64[1];
-              _Stack_98._12_4_ = fVar19 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20)
+              fVar15 = auVar19._0_4_;
+              auStack_b8._0_4_ = fVar15 * (float)g_vectorfConstants[0x20]._0_4_;
+              fVar16 = auVar19._4_4_;
+              auStack_b8._4_4_ = fVar16 * (float)g_vectorfConstants[0x20]._4_4_;
+              fVar17 = auVar19._8_4_;
+              auStack_b8._8_4_ = fVar17 * (float)g_vectorfConstants[0x20]._8_4_;
+              fVar18 = auVar19._12_4_;
+              auStack_b8._12_4_ = fVar18 * (float)g_vectorfConstants[0x20]._12_4_;
+              auStack_b8._16_4_ = fVar15 * (float)g_vectorfConstants[0x21]._0_4_;
+              auStack_b8._20_4_ = fVar16 * (float)g_vectorfConstants[0x21]._4_4_;
+              auStack_b8._24_4_ = fVar17 * (float)g_vectorfConstants[0x21]._8_4_;
+              auStack_b8._28_4_ = fVar18 * (float)g_vectorfConstants[0x21]._12_4_;
+              _Stack_98._0_4_ = fVar15 * (float)g_vectorfConstants[0x22].m128_u64[0];
+              _Stack_98._4_4_ = fVar16 * (float)((ulonglong)g_vectorfConstants[0x22]._0_8_ >> 0x20);
+              _Stack_98._8_4_ = fVar17 * (float)g_vectorfConstants[0x22].m128_u64[1];
+              _Stack_98._12_4_ = fVar18 * (float)((ulonglong)g_vectorfConstants[0x22]._8_8_ >> 0x20)
               ;
               (**(code **)(*(longlong *)this->_padding_ + 0x60))
                         ((longlong *)this->_padding_,auStack_e8,uVar5,auStack_b8);
             }
             else {
               auStack_c8 = SUB1612(ZEXT816(0),0) << 0x20;
-              fStack_bc = fVar16;
+              fStack_bc = fVar15;
               phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
               if (phVar6 == (hkMemoryRouter *)0x0) {
                 phVar6 = hkMemoryRouter::s_fallbackRouter;
@@ -1880,7 +1882,7 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
               }
               *(hkDisplaySphere **)phVar7 = phVar8;
               puVar1 = (undefined8 *)
-                       ((longlong)&phVar15->field_0x0 +
+                       ((longlong)&phVar14->field_0x0 +
                        *(longlong *)&phStack_118->m_particlePositions);
               uStack_88 = *puVar1;
               uStack_80 = puVar1[1];
@@ -1899,14 +1901,14 @@ hclParticleRadiusViewer_Deprecated::onViewersEnabled
               }
               phStack_140 = (hkDisplaySphere *)0x0;
               uStack_134 = 0x80000000;
-              phVar12 = phStack_118;
-              lVar13 = lStack_110;
+              simCloth = phStack_118;
+              lVar12 = lStack_110;
             }
           }
           uVar5 = uVar5 + 1;
-          phVar15 = (hkDisplaySphere *)&phVar15->field_0x10;
-          lVar13 = lVar13 + -1;
-        } while (lVar13 != 0);
+          phVar14 = (hkDisplaySphere *)&phVar14->field_0x10;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
         lStack_110 = 0;
         hVar10 = hStack_108;
       }

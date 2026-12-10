@@ -7,24 +7,24 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-Weapon * __cdecl BG_HighPriorityWeapon_Get(BgWeaponMap *param_1,playerState_s *param_2)
+Weapon * __cdecl BG_HighPriorityWeapon_Get(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   Weapon *pWVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",9,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",10
                        ,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   pWVar1 = BgWeaponMap::GetWeapon
-                     (param_1,(BgWeaponHandle)
-                              (param_2->highPriorityWeapInfo).weaponHandle.m_mapEntryId);
+                     (weaponMap,(BgWeaponHandle)(ps->highPriorityWeapInfo).weaponHandle.m_mapEntryId
+                     );
   return pWVar1;
 }
 
@@ -37,22 +37,22 @@ Weapon * __cdecl BG_HighPriorityWeapon_Get(BgWeaponMap *param_1,playerState_s *p
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-BG_HighPriorityWeapon_SetDirectly(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+BG_HighPriorityWeapon_SetDirectly(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_weapon)
 
 {
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x12,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x13,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001402bcf40. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,&param_2->highPriorityWeapInfo,param_3);
+  (**(code **)(weaponMap->_padding_ + 0x10))(weaponMap,&ps->highPriorityWeapInfo,r_weapon);
   return;
 }
 
@@ -66,7 +66,7 @@ BG_HighPriorityWeapon_SetDirectly(BgWeaponMap *param_1,playerState_s *param_2,We
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl BG_HighPriorityWeapon_Set(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+void __cdecl BG_HighPriorityWeapon_Set(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_weapon)
 
 {
   bool bVar1;
@@ -77,39 +77,39 @@ void __cdecl BG_HighPriorityWeapon_Set(BgWeaponMap *param_1,playerState_s *param
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_488;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x1b,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x1c,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar3 = BG_HighPriorityWeapon_Get(param_1,param_2);
+  pWVar3 = BG_HighPriorityWeapon_Get(weaponMap,ps);
   if (pWVar3->weaponIdx != 0) {
-    BG_GetWeaponName(param_3,local_448,0x400);
+    BG_GetWeaponName(r_weapon,local_448,0x400);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x22,ASSERT_TYPE_ASSERT,"(BG_IsNullWeapon( r_currentHighPriorityWeapon ))",
                        "%s\n\tYou cannot set the high priority weapon when there is already another weapon assigned as the high priority weapon. Current high priority weapon is : %s"
                       );
   }
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x442,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3->weaponIdx != 0) {
-    iVar2 = BG_GetEquippedWeaponIndex(param_1,param_2,param_3);
-    if ((-1 < iVar2) && (param_2->weapEquippedData + iVar2 != (PlayerEquippedWeaponState *)0x0)) {
-      bVar1 = BG_Weapon_IsScriptedViewModelAnimPlaying(param_2);
+  if (r_weapon->weaponIdx != 0) {
+    iVar2 = BG_GetEquippedWeaponIndex(weaponMap,ps,r_weapon);
+    if ((-1 < iVar2) && (ps->weapEquippedData + iVar2 != (PlayerEquippedWeaponState *)0x0)) {
+      bVar1 = BG_Weapon_IsScriptedViewModelAnimPlaying(ps);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp"
@@ -118,20 +118,20 @@ void __cdecl BG_HighPriorityWeapon_Set(BgWeaponMap *param_1,playerState_s *param
                            "%s\n\tYou cannot set the high priority weapon when a scripted viewmodel animation is playing."
                           );
       }
-      bVar1 = BG_Weapon_IsScriptedViewModelAnimPlaying(param_2);
+      bVar1 = BG_Weapon_IsScriptedViewModelAnimPlaying(ps);
       if (!bVar1) {
-        if (param_1 == (BgWeaponMap *)0x0) {
+        if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp"
                              ,0x12,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        if (param_2 == (playerState_s *)0x0) {
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp"
                              ,0x13,ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        (**(code **)(param_1->_padding_ + 0x10))(param_1,&param_2->highPriorityWeapInfo,param_3);
-        (param_2->highPriorityWeapInfo).flags = 0;
+        (**(code **)(weaponMap->_padding_ + 0x10))(weaponMap,&ps->highPriorityWeapInfo,r_weapon);
+        (ps->highPriorityWeapInfo).flags = 0;
       }
       return;
     }
@@ -179,33 +179,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-BG_HighPriorityWeapon_Clear(BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+void __cdecl BG_HighPriorityWeapon_Clear(BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_weapon)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   Weapon *_Buf1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x3f,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x40,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((param_2->highPriorityWeapInfo).weaponHandle.m_mapEntryId == 0) {
+  if ((ps->highPriorityWeapInfo).weaponHandle.m_mapEntryId == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x42,ASSERT_TYPE_ASSERT,"(!ps->highPriorityWeapInfo.weaponHandle.IsNull())",
                        "%s\n\tYou must not clear the high priority weapon when there is none set. Please verify the script implementation."
                       );
   }
-  _Buf1 = BG_HighPriorityWeapon_Get(param_1,param_2);
-  iVar2 = memcmp(_Buf1,param_3,0x3c);
+  _Buf1 = BG_HighPriorityWeapon_Get(weaponMap,ps);
+  iVar2 = memcmp(_Buf1,r_weapon,0x3c);
   pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -223,13 +222,13 @@ BG_HighPriorityWeapon_Clear(BgWeaponMap *param_1,playerState_s *param_2,Weapon *
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
   if ((pdVar1->current).enabled != false) {
-    BG_WeaponCompleteDef(param_3,false);
+    BG_WeaponCompleteDef(r_weapon,false);
     Com_Printf(0x11,
                "HighPriorityDebug - BG_HighPriorityWeapon_Clear: clearing high priority weapon %s\n"
               );
   }
-  (**(code **)(param_1->_padding_ + 0x18))(param_1,&param_2->highPriorityWeapInfo);
-  (param_2->highPriorityWeapInfo).flags = 0;
+  (**(code **)(weaponMap->_padding_ + 0x18))(weaponMap,&ps->highPriorityWeapInfo);
+  (ps->highPriorityWeapInfo).flags = 0;
   return;
 }
 
@@ -242,13 +241,13 @@ BG_HighPriorityWeapon_Clear(BgWeaponMap *param_1,playerState_s *param_2,Weapon *
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_HighPriorityWeapon_WeaponSwitchAllowed(playerState_s *param_1)
+bool __cdecl BG_HighPriorityWeapon_WeaponSwitchAllowed(playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   
   pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x53,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -263,7 +262,7 @@ bool __cdecl BG_HighPriorityWeapon_WeaponSwitchAllowed(playerState_s *param_1)
     Com_Printf(0x11,"HighPriorityDebug - BG_HighPriorityWeapon_WeaponSwitchAllowed: returning %i\n")
     ;
   }
-  return (bool)((byte)(param_1->highPriorityWeapInfo).flags & 1);
+  return (bool)((byte)(ps->highPriorityWeapInfo).flags & 1);
 }
 
 
@@ -275,26 +274,26 @@ bool __cdecl BG_HighPriorityWeapon_WeaponSwitchAllowed(playerState_s *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_HighPriorityWeapon_MustSwitch(BgWeaponMap *param_1,playerState_s *param_2)
+bool __cdecl BG_HighPriorityWeapon_MustSwitch(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   dvar_t *pdVar1;
   Weapon *pWVar2;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x6a,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x6b,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pWVar2 = BG_HighPriorityWeapon_Get(param_1,param_2);
+  pWVar2 = BG_HighPriorityWeapon_Get(weaponMap,ps);
   pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
   if (pWVar2->weaponIdx != 0) {
-    if (param_2 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                          0x53,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -309,7 +308,7 @@ bool __cdecl BG_HighPriorityWeapon_MustSwitch(BgWeaponMap *param_1,playerState_s
       Com_Printf(0x11,
                  "HighPriorityDebug - BG_HighPriorityWeapon_WeaponSwitchAllowed: returning %i\n");
     }
-    if (((param_2->highPriorityWeapInfo).flags & 1) == 0) {
+    if (((ps->highPriorityWeapInfo).flags & 1) == 0) {
       return true;
     }
   }
@@ -336,14 +335,14 @@ bool __cdecl BG_HighPriorityWeapon_MustSwitch(BgWeaponMap *param_1,playerState_s
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *param_1)
+bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *r_weapon)
 
 {
   ushort uVar1;
   dvar_t *pdVar2;
   bool bVar3;
   
-  bVar3 = BG_IsBallWeapon(param_1);
+  bVar3 = BG_IsBallWeapon(r_weapon);
   pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
   if (bVar3) {
     if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
@@ -353,7 +352,7 @@ bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
     if ((pdVar2->current).enabled != false) {
-      BG_WeaponCompleteDef(param_1,false);
+      BG_WeaponCompleteDef(r_weapon,false);
       Com_Printf(0x11,
                  "HighPriorityDebug - BG_HighPriorityWeapon_CanBeCancelled: returning false for highPriorityWeapon %s, BG_IsBallWeapon\n"
                 );
@@ -361,7 +360,7 @@ bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *param_1)
     }
   }
   else {
-    uVar1 = param_1->weaponIdx;
+    uVar1 = r_weapon->weaponIdx;
     if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -387,7 +386,7 @@ bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *param_1)
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
       if ((pdVar2->current).enabled != false) {
-        BG_WeaponCompleteDef(param_1,false);
+        BG_WeaponCompleteDef(r_weapon,false);
         Com_Printf(0x11,
                    "HighPriorityDebug - BG_HighPriorityWeapon_CanBeCancelled: returning true for highPriorityWeapon %s\n"
                   );
@@ -401,7 +400,7 @@ bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *param_1)
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
     if ((pdVar2->current).enabled != false) {
-      BG_WeaponCompleteDef(param_1,false);
+      BG_WeaponCompleteDef(r_weapon,false);
       Com_Printf(0x11,
                  "HighPriorityDebug - BG_HighPriorityWeapon_CanBeCancelled: returning false for highPriorityWeapon %s, weapClass == WEAPCLASS_TURRET\n"
                 );
@@ -421,28 +420,28 @@ bool __cdecl BG_HighPriorityWeapon_CanBeCancelled(Weapon *param_1)
 
 void __cdecl
 BG_HighPriorityWeapon_OnWeaponSwitchCommon
-          (BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+          (BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_weapon)
 
 {
   int *piVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  Weapon *_Buf1;
+  Weapon *r_weapon_00;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x9c,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x9d,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Buf1 = BG_HighPriorityWeapon_Get(param_1,param_2);
+  r_weapon_00 = BG_HighPriorityWeapon_Get(weaponMap,ps);
   pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (_Buf1->weaponIdx == 0) {
+  if (r_weapon_00->weaponIdx == 0) {
     if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -456,7 +455,7 @@ BG_HighPriorityWeapon_OnWeaponSwitchCommon
     }
   }
   else {
-    iVar4 = memcmp(_Buf1,param_3,0x3c);
+    iVar4 = memcmp(r_weapon_00,r_weapon,0x3c);
     pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
     if (iVar4 == 0) {
       if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
@@ -471,16 +470,16 @@ BG_HighPriorityWeapon_OnWeaponSwitchCommon
                    "HighPriorityDebug - BG_HighPriorityWeapon_OnWeaponSwitchCommon: r_weapon = r_highPriorityWeapon, setting WeaponSwitchAllowed\n"
                   );
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp"
                            ,0x62,ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      piVar1 = &(param_2->highPriorityWeapInfo).flags;
+      piVar1 = &(ps->highPriorityWeapInfo).flags;
       *piVar1 = *piVar1 | 1;
     }
     else {
-      bVar3 = BG_HighPriorityWeapon_CanBeCancelled(_Buf1);
+      bVar3 = BG_HighPriorityWeapon_CanBeCancelled(r_weapon_00);
       pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
       if (bVar3) {
         if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
@@ -495,7 +494,7 @@ BG_HighPriorityWeapon_OnWeaponSwitchCommon
                      "HighPriorityDebug - BG_HighPriorityWeapon_OnWeaponSwitchCommon: r_weapon != r_highPriorityWeapon, r_highPriorityWeapon can be canceled, calling BG_HighPriorityWeapon_Clear\n"
                     );
         }
-        BG_HighPriorityWeapon_Clear(param_1,param_2,_Buf1);
+        BG_HighPriorityWeapon_Clear(weaponMap,ps,r_weapon_00);
       }
     }
   }
@@ -529,22 +528,22 @@ BG_HighPriorityWeapon_OnWeaponSwitchCommon
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl PM_HighPriorityWeapon_OnBeginWeaponChange(pmove_t *param_1,Weapon *param_2)
+void __cdecl PM_HighPriorityWeapon_OnBeginWeaponChange(pmove_t *pm,Weapon *r_newweapon)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  char cVar3;
-  char *pcVar4;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  char cVar2;
+  char *fmt;
   
-  pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (param_1 == (pmove_t *)0x0) {
+  pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0xc5,ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0xc5,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -555,16 +554,16 @@ void __cdecl PM_HighPriorityWeapon_OnBeginWeaponChange(pmove_t *param_1,Weapon *
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
-  if ((pdVar2->current).enabled != false) {
-    cVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1c0))();
-    BG_WeaponCompleteDef(param_2,false);
-    pcVar4 = "HighPriorityDebug - PM_HighPriorityWeapon_OnBeginWeaponChange SERVER with %s\n";
-    if (cVar3 == '\0') {
-      pcVar4 = "HighPriorityDebug - PM_HighPriorityWeapon_OnBeginWeaponChange CLIENT with %s\n";
+  if ((pdVar1->current).enabled != false) {
+    cVar2 = (**(code **)((longlong)*pm->m_bgHandler + 0x1c0))();
+    BG_WeaponCompleteDef(r_newweapon,false);
+    fmt = "HighPriorityDebug - PM_HighPriorityWeapon_OnBeginWeaponChange SERVER with %s\n";
+    if (cVar2 == '\0') {
+      fmt = "HighPriorityDebug - PM_HighPriorityWeapon_OnBeginWeaponChange CLIENT with %s\n";
     }
-    Com_Printf(0x11,pcVar4);
+    Com_Printf(0x11,fmt);
   }
-  BG_HighPriorityWeapon_OnWeaponSwitchCommon(param_1->weaponMap,ppVar1,param_2);
+  BG_HighPriorityWeapon_OnWeaponSwitchCommon(pm->weaponMap,ps,r_newweapon);
   return;
 }
 
@@ -595,22 +594,22 @@ void __cdecl PM_HighPriorityWeapon_OnBeginWeaponChange(pmove_t *param_1,Weapon *
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl PM_HighPriorityWeapon_OnCancelWeaponChange(pmove_t *param_1,Weapon *param_2)
+void __cdecl PM_HighPriorityWeapon_OnCancelWeaponChange(pmove_t *pm,Weapon *r_weapon)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  char cVar3;
-  char *pcVar4;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  char cVar2;
+  char *fmt;
   
-  pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (param_1 == (pmove_t *)0x0) {
+  pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0xdb,ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0xdb,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -621,16 +620,16 @@ void __cdecl PM_HighPriorityWeapon_OnCancelWeaponChange(pmove_t *param_1,Weapon 
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
-  if ((pdVar2->current).enabled != false) {
-    cVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1c0))();
-    BG_WeaponCompleteDef(param_2,false);
-    pcVar4 = "HighPriorityDebug - PM_HighPriorityWeapon_OnCancelWeaponChange SERVER with %s\n";
-    if (cVar3 == '\0') {
-      pcVar4 = "HighPriorityDebug - PM_HighPriorityWeapon_OnCancelWeaponChange CLIENT with %s\n";
+  if ((pdVar1->current).enabled != false) {
+    cVar2 = (**(code **)((longlong)*pm->m_bgHandler + 0x1c0))();
+    BG_WeaponCompleteDef(r_weapon,false);
+    fmt = "HighPriorityDebug - PM_HighPriorityWeapon_OnCancelWeaponChange SERVER with %s\n";
+    if (cVar2 == '\0') {
+      fmt = "HighPriorityDebug - PM_HighPriorityWeapon_OnCancelWeaponChange CLIENT with %s\n";
     }
-    Com_Printf(0x11,pcVar4);
+    Com_Printf(0x11,fmt);
   }
-  BG_HighPriorityWeapon_OnWeaponSwitchCommon(param_1->weaponMap,ppVar1,param_2);
+  BG_HighPriorityWeapon_OnWeaponSwitchCommon(pm->weaponMap,ps,r_weapon);
   return;
 }
 
@@ -658,20 +657,20 @@ void __cdecl PM_HighPriorityWeapon_OnCancelWeaponChange(pmove_t *param_1,Weapon 
 
 void __cdecl
 BG_HighPriorityWeapon_OnFinishWeaponChange
-          (BgWeaponMap *param_1,playerState_s *param_2,Weapon *param_3)
+          (BgWeaponMap *weaponMap,playerState_s *ps,Weapon *r_newweapon)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  char *pcVar3;
+  char *fmt;
   
   pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0xf1,ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0xf2,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -684,18 +683,18 @@ BG_HighPriorityWeapon_OnFinishWeaponChange
   Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
   if ((pdVar1->current).enabled != false) {
     bVar2 = Sys_IsServerThread();
-    BG_WeaponCompleteDef(param_3,false);
-    pcVar3 = 
+    BG_WeaponCompleteDef(r_newweapon,false);
+    fmt = 
     "HighPriorityDebug - BG_HighPriorityWeapon_OnFinishWeaponChange SERVER with %s. This is called by BG_SetCurrentWeaponForPlayer()\n"
     ;
     if (!bVar2) {
-      pcVar3 = 
+      fmt = 
       "HighPriorityDebug - BG_HighPriorityWeapon_OnFinishWeaponChange CLIENT with %s. This is called by BG_SetCurrentWeaponForPlayer()\n"
       ;
     }
-    Com_Printf(0x11,pcVar3);
+    Com_Printf(0x11,fmt);
   }
-  BG_HighPriorityWeapon_OnWeaponSwitchCommon(param_1,param_2,param_3);
+  BG_HighPriorityWeapon_OnWeaponSwitchCommon(weaponMap,ps,r_newweapon);
   return;
 }
 
@@ -726,41 +725,41 @@ BG_HighPriorityWeapon_OnFinishWeaponChange
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *param_1)
+void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *pm)
 
 {
-  playerState_s *ppVar1;
-  dvar_t *pdVar2;
-  char cVar3;
-  bool bVar4;
-  int iVar5;
-  Weapon *_Buf1;
+  playerState_s *ps;
+  dvar_t *pdVar1;
+  char cVar2;
+  bool bVar3;
+  int iVar4;
+  Weapon *r_weapon;
   Weapon *_Buf2;
-  char *pcVar6;
+  char *fmt;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x108,ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
-  if (ppVar1 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_high_priority_weapon.cpp",
                        0x108,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  _Buf1 = BG_HighPriorityWeapon_Get(param_1->weaponMap,ppVar1);
-  pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-  if (_Buf1->weaponIdx == 0) {
+  r_weapon = BG_HighPriorityWeapon_Get(pm->weaponMap,ps);
+  pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
+  if (r_weapon->weaponIdx == 0) {
     if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
-    if ((pdVar2->current).enabled != false) {
-      cVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1c0))();
-      if (cVar3 == '\0') {
+    if ((pdVar1->current).enabled != false) {
+      cVar2 = (**(code **)((longlong)*pm->m_bgHandler + 0x1c0))();
+      if (cVar2 == '\0') {
         Com_Printf(0x11,
                    "HighPriorityDebug - BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch CLIENT: highPriorityWeapon is null\n"
                   );
@@ -773,22 +772,21 @@ void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *par
     }
   }
   else {
-    if (param_1->weaponMap == (BgWeaponMap *)0x0) {
+    if (pm->weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (ppVar1 == (playerState_s *)0x0) {
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x376,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
     _Buf2 = BgWeaponMap::GetWeapon
-                      (param_1->weaponMap,
-                       (BgWeaponHandle)(ppVar1->weapCommon).weaponHandle.m_mapEntryId);
-    iVar5 = memcmp(_Buf1,_Buf2,0x3c);
-    pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-    if (iVar5 == 0) {
+                      (pm->weaponMap,(BgWeaponHandle)(ps->weapCommon).weaponHandle.m_mapEntryId);
+    iVar4 = memcmp(r_weapon,_Buf2,0x3c);
+    pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
+    if (iVar4 == 0) {
       if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -796,10 +794,10 @@ void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *par
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
-      if ((pdVar2->current).enabled != false) {
-        cVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1c0))();
-        BG_WeaponCompleteDef(_Buf1,false);
-        if (cVar3 == '\0') {
+      if ((pdVar1->current).enabled != false) {
+        cVar2 = (**(code **)((longlong)*pm->m_bgHandler + 0x1c0))();
+        BG_WeaponCompleteDef(r_weapon,false);
+        if (cVar2 == '\0') {
           Com_Printf(0x11,
                      "HighPriorityDebug - BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch CLIENT: highPriorityWeapon = currentWeapon = %s\n"
                     );
@@ -812,9 +810,9 @@ void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *par
       }
     }
     else {
-      bVar4 = BG_HighPriorityWeapon_CanBeCancelled(_Buf1);
-      pdVar2 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
-      if (bVar4) {
+      bVar3 = BG_HighPriorityWeapon_CanBeCancelled(r_weapon);
+      pdVar1 = DVARBOOL_bg_highPriorityWeaponDebugPrint;
+      if (bVar3) {
         if (DVARBOOL_bg_highPriorityWeaponDebugPrint == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -822,20 +820,20 @@ void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *par
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_bg_highPriorityWeaponDebugPrint);
-        if ((pdVar2->current).enabled != false) {
-          cVar3 = (**(code **)((longlong)*param_1->m_bgHandler + 0x1c0))();
-          BG_WeaponCompleteDef(_Buf1,false);
-          pcVar6 = 
+        if ((pdVar1->current).enabled != false) {
+          cVar2 = (**(code **)((longlong)*pm->m_bgHandler + 0x1c0))();
+          BG_WeaponCompleteDef(r_weapon,false);
+          fmt = 
           "HighPriorityDebug - BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch SERVER: highPriorityWeapon %s can be cancelled, clearing highPriorityWeapon\n"
           ;
-          if (cVar3 == '\0') {
-            pcVar6 = 
+          if (cVar2 == '\0') {
+            fmt = 
             "HighPriorityDebug - BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch CLIENT: highPriorityWeapon %s can be cancelled, clearing highPriorityWeapon\n"
             ;
           }
-          Com_Printf(0x11,pcVar6);
+          Com_Printf(0x11,fmt);
         }
-        BG_HighPriorityWeapon_Clear(param_1->weaponMap,ppVar1,_Buf1);
+        BG_HighPriorityWeapon_Clear(pm->weaponMap,ps,r_weapon);
       }
     }
   }
@@ -861,12 +859,12 @@ void __cdecl BG_HighPriorityWeapon_TryClearHighPriorityWeaponSwitch(pmove_t *par
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-WeaponCompleteDef * __cdecl BG_WeaponCompleteDef(Weapon *param_1,bool param_2)
+WeaponCompleteDef * __cdecl BG_WeaponCompleteDef(Weapon *r_weapon,bool isAlternate)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1->weaponIdx;
+  uVar1 = r_weapon->weaponIdx;
   if (bg_lastParsedWeaponIndex < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c2,

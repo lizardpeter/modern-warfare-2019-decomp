@@ -2,82 +2,84 @@
 
 // 143527230  silk_control_audio_bandwidth  (<external>/trees/iw8/code_source/external/opus/1.3/silk/control_audio_bandwidth.c:40)
 
-int __cdecl silk_control_audio_bandwidth(silk_encoder_state *param_1,silk_EncControlStruct *param_2)
+int __cdecl
+silk_control_audio_bandwidth(silk_encoder_state *psEncC,silk_EncControlStruct *encControl)
 
 {
   int iVar1;
   int iVar2;
   int iVar3;
   
-  iVar3 = param_1->fs_kHz;
+  iVar3 = psEncC->fs_kHz;
   if (iVar3 == 0) {
-    iVar3 = (param_1->sLP).saved_fs_kHz;
+    iVar3 = (psEncC->sLP).saved_fs_kHz;
   }
-  iVar1 = param_1->API_fs_Hz;
+  iVar1 = psEncC->API_fs_Hz;
   iVar2 = (short)iVar3 * 1000;
   if (iVar2 == 0) {
-    iVar3 = param_1->desiredInternal_fs_Hz;
-    if (iVar1 <= param_1->desiredInternal_fs_Hz) {
+    iVar3 = psEncC->desiredInternal_fs_Hz;
+    if (iVar1 <= psEncC->desiredInternal_fs_Hz) {
       iVar3 = iVar1;
     }
     return iVar3 / 1000;
   }
-  if (((iVar1 < iVar2) || (param_1->maxInternal_fs_Hz < iVar2)) ||
-     (iVar2 < param_1->minInternal_fs_Hz)) {
-    if (param_1->maxInternal_fs_Hz <= iVar1) {
-      iVar1 = param_1->maxInternal_fs_Hz;
+  if (((iVar1 < iVar2) || (psEncC->maxInternal_fs_Hz < iVar2)) ||
+     (iVar2 < psEncC->minInternal_fs_Hz)) {
+    if (psEncC->maxInternal_fs_Hz <= iVar1) {
+      iVar1 = psEncC->maxInternal_fs_Hz;
     }
-    if (iVar1 <= param_1->minInternal_fs_Hz) {
-      iVar1 = param_1->minInternal_fs_Hz;
+    if (iVar1 <= psEncC->minInternal_fs_Hz) {
+      iVar1 = psEncC->minInternal_fs_Hz;
     }
     iVar3 = iVar1 / 1000;
   }
   else {
-    if (0xff < (param_1->sLP).transition_frame_no) {
-      (param_1->sLP).mode = 0;
+    if (0xff < (psEncC->sLP).transition_frame_no) {
+      (psEncC->sLP).mode = 0;
     }
-    if ((param_1->allow_bandwidth_switch != 0) || (param_2->opusCanSwitch != 0)) {
-      if (iVar2 <= param_1->desiredInternal_fs_Hz) {
-        if (iVar2 < param_1->desiredInternal_fs_Hz) {
-          if (param_2->opusCanSwitch != 0) {
-            (param_1->sLP).transition_frame_no = 0;
+    if ((psEncC->allow_bandwidth_switch != 0) || (encControl->opusCanSwitch != 0)) {
+      if (iVar2 <= psEncC->desiredInternal_fs_Hz) {
+        if (iVar2 < psEncC->desiredInternal_fs_Hz) {
+          if (encControl->opusCanSwitch != 0) {
+            (psEncC->sLP).transition_frame_no = 0;
             iVar1 = 0x10;
             if (iVar3 == 8) {
               iVar1 = 0xc;
             }
-            (param_1->sLP).In_LP_State[0] = 0;
-            (param_1->sLP).In_LP_State[1] = 0;
-            (param_1->sLP).mode = 1;
+            (psEncC->sLP).In_LP_State[0] = 0;
+            (psEncC->sLP).In_LP_State[1] = 0;
+            (psEncC->sLP).mode = 1;
             return iVar1;
           }
-          if ((param_1->sLP).mode == 0) goto LAB_143527346;
+          if ((psEncC->sLP).mode == 0) goto LAB_143527346;
         }
-        else if (-1 < (param_1->sLP).mode) {
+        else if (-1 < (psEncC->sLP).mode) {
           return iVar3;
         }
-        (param_1->sLP).mode = 1;
+        (psEncC->sLP).mode = 1;
         return iVar3;
       }
-      if ((param_1->sLP).mode == 0) {
-        (param_1->sLP).transition_frame_no = 0x100;
-        (param_1->sLP).In_LP_State[0] = 0;
-        (param_1->sLP).In_LP_State[1] = 0;
+      if ((psEncC->sLP).mode == 0) {
+        (psEncC->sLP).transition_frame_no = 0x100;
+        (psEncC->sLP).In_LP_State[0] = 0;
+        (psEncC->sLP).In_LP_State[1] = 0;
       }
-      if (param_2->opusCanSwitch != 0) {
-        (param_1->sLP).mode = 0;
+      if (encControl->opusCanSwitch != 0) {
+        (psEncC->sLP).mode = 0;
         iVar1 = 8;
         if (iVar3 == 0x10) {
           iVar1 = 0xc;
         }
         return iVar1;
       }
-      if (0 < (param_1->sLP).transition_frame_no) {
-        (param_1->sLP).mode = -2;
+      if (0 < (psEncC->sLP).transition_frame_no) {
+        (psEncC->sLP).mode = -2;
         return iVar3;
       }
 LAB_143527346:
-      param_2->switchReady = 1;
-      param_2->maxBits = param_2->maxBits - (param_2->maxBits * 5) / (param_2->payloadSize_ms + 5);
+      encControl->switchReady = 1;
+      encControl->maxBits =
+           encControl->maxBits - (encControl->maxBits * 5) / (encControl->payloadSize_ms + 5);
       return iVar3;
     }
   }

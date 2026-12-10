@@ -23,7 +23,7 @@
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_EmitDrawSurfList(GfxDrawSurf *param_1,uint param_2,GfxDrawList *param_3)
+void __cdecl R_EmitDrawSurfList(GfxDrawSurf *drawSurfs,uint drawSurfCount,GfxDrawList *drawList)
 
 {
   uint *puVar1;
@@ -32,12 +32,12 @@ void __cdecl R_EmitDrawSurfList(GfxDrawSurf *param_1,uint param_2,GfxDrawList *p
   undefined8 uVar4;
   GfxBackEndData *pGVar5;
   bool bVar6;
-  ThreadContext TVar7;
-  void *pvVar8;
-  uint uVar9;
+  ThreadContext threadContext;
+  void *pvVar7;
+  uint uVar8;
   
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0x1028);
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0x1028);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -57,8 +57,8 @@ void __cdecl R_EmitDrawSurfList(GfxDrawSurf *param_1,uint param_2,GfxDrawList *p
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -72,40 +72,40 @@ void __cdecl R_EmitDrawSurfList(GfxDrawSurf *param_1,uint param_2,GfxDrawList *p
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar4 = rdtsc();
-  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x1030) = (int)uVar4;
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x1030) = (int)uVar4;
   bVar6 = Sys_HasValidCurrentThreadContext();
   if (bVar6) {
-    TVar7 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar7 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar7,0x33,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x33,(char *)0x0,0);
   pGVar5 = frontEndDataOut;
-  if (param_1 == (GfxDrawSurf *)0x0) {
+  if (drawSurfs == (GfxDrawSurf *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlist.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(drawSurfs)","%s");
   }
   iVar3 = frontEndDataOut->drawSurfCount;
-  uVar9 = iVar3 + param_2;
-  if (uVar9 < 0x4001) {
-    (param_3->drawSurfList).count = param_2;
-    (param_3->drawSurfList).array = pGVar5->drawSurfs + iVar3;
-    memcpy(frontEndDataOut->drawSurfs + frontEndDataOut->drawSurfCount,param_1,
-           (ulonglong)param_2 << 4);
-    frontEndDataOut->drawSurfCount = uVar9;
+  uVar8 = iVar3 + drawSurfCount;
+  if (uVar8 < 0x4001) {
+    (drawList->drawSurfList).count = drawSurfCount;
+    (drawList->drawSurfList).array = pGVar5->drawSurfs + iVar3;
+    memcpy(frontEndDataOut->drawSurfs + frontEndDataOut->drawSurfCount,drawSurfs,
+           (ulonglong)drawSurfCount << 4);
+    frontEndDataOut->drawSurfCount = uVar8;
   }
   else {
     R_WarnOncePerFrame(R_WARN_MAX_DRAWSURFS);
-    if ((param_3->drawSurfList).count != 0) {
+    if ((drawList->drawSurfList).count != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawlist.cpp",0x1f,
                          ASSERT_TYPE_ASSERT,"(R_IsDrawSurfListEmpty( &drawList->drawSurfList ))",
@@ -141,8 +141,8 @@ void __cdecl R_EmitDrawSurfList(GfxDrawSurf *param_1,uint param_2,GfxDrawList *p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_4,
-            GfxViewMaterialRenderFeatures param_5)
+R_SplitSurfs(uint splitKey,GfxDrawList *drawListSrc,GfxDrawList *drawListDst,long *renderFeatures,
+            GfxViewMaterialRenderFeatures renderFeatureSplitPredicate)
 
 {
   GfxGlassSurf *pGVar1;
@@ -196,11 +196,11 @@ R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_
   
   bVar9 = false;
   bVar8 = false;
-  if ((param_5 & *param_4) == GFX_VIEW_MTL_FEAT_NONE) {
+  if ((renderFeatureSplitPredicate & *renderFeatures) == GFX_VIEW_MTL_FEAT_NONE) {
     return;
   }
-  local_b8 = (param_2->bspSurfList).stream;
-  local_c0 = local_b8 + (param_2->bspSurfList).count;
+  local_b8 = (drawListSrc->bspSurfList).stream;
+  local_c0 = local_b8 + (drawListSrc->bspSurfList).count;
   local_c8 = local_b8;
   while( true ) {
     puVar12 = local_c0;
@@ -222,7 +222,7 @@ R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_
                         );
     }
     if (((uint)(((rgp.world)->surfaces).surfaceMaterials[uVar16].packed.p1 >> 0x1b) & 0x3f) <
-        param_1) {
+        splitKey) {
       GfxBspSurfIter::SkipToNextDrawGroup((GfxBspSurfIter *)&local_c8);
     }
     else {
@@ -231,9 +231,9 @@ R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_
     }
   }
   bVar8 = false;
-  pGVar6 = (param_2->codeSurfList).surfs;
-  GVar5 = (param_2->codeSurfList).listType;
-  local_b0 = pGVar6 + (param_2->codeSurfList).count;
+  pGVar6 = (drawListSrc->codeSurfList).surfs;
+  GVar5 = (drawListSrc->codeSurfList).listType;
+  local_b0 = pGVar6 + (drawListSrc->codeSurfList).count;
   pGVar23 = pGVar6;
   local_110 = pGVar6;
   while( true ) {
@@ -243,7 +243,7 @@ R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
     if ((pGVar23 == local_b0) || (bVar8)) break;
-    if (g_drawConsts.sortedMaterialKeys[(pGVar23->drawGroup).fields.materialSortedIndex] < param_1)
+    if (g_drawConsts.sortedMaterialKeys[(pGVar23->drawGroup).fields.materialSortedIndex] < splitKey)
     {
       if (local_b0 < pGVar23) {
                     /* WARNING: Subroutine does not return */
@@ -267,8 +267,8 @@ R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_
     }
   }
   bVar8 = false;
-  pGVar7 = (param_2->glassSurfList).surfs;
-  pGVar1 = pGVar7 + (param_2->glassSurfList).count;
+  pGVar7 = (drawListSrc->glassSurfList).surfs;
+  pGVar1 = pGVar7 + (drawListSrc->glassSurfList).count;
   pGVar19 = pGVar7;
   local_d0 = pGVar7;
   local_a8 = pGVar1;
@@ -280,15 +280,15 @@ R_SplitSurfs(uint param_1,GfxDrawList *param_2,GfxDrawList *param_3,long *param_
     }
     if ((pGVar19 == pGVar1) || (bVar8)) {
       bVar8 = false;
-      local_a0 = (param_2->drawSurfList).array;
-      local_98 = local_a0 + (param_2->drawSurfList).count;
+      local_a0 = (drawListSrc->drawSurfList).array;
+      local_98 = local_a0 + (drawListSrc->drawSurfList).count;
       pGVar24 = local_a0;
       GVar20 = GVar5;
       GVar17 = GVar5;
       local_100 = local_a0;
       break;
     }
-    if (g_drawConsts.sortedMaterialKeys[pGVar19->materialSortedIndex] < param_1) {
+    if (g_drawConsts.sortedMaterialKeys[pGVar19->materialSortedIndex] < splitKey) {
       if (pGVar1 < pGVar19) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
@@ -341,10 +341,11 @@ LAB_142297ae3:
                        ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
   }
   if ((pGVar24 == local_98) || (bVar8)) {
-    local_90 = (ushort *)param_2->smodelSurfList[0].surfData;
+    local_90 = (ushort *)drawListSrc->smodelSurfList[0].surfData;
     bVar8 = false;
-    local_88 = param_2->smodelSurfList[0].visData;
-    local_80 = (ushort *)((ulonglong)param_2->smodelSurfList[0].surfDataBytes + (longlong)local_90);
+    local_88 = drawListSrc->smodelSurfList[0].visData;
+    local_80 = (ushort *)
+               ((ulonglong)drawListSrc->smodelSurfList[0].surfDataBytes + (longlong)local_90);
     puVar18 = local_90;
     GVar20 = GVar5;
     GVar17 = GVar5;
@@ -356,7 +357,7 @@ LAB_142297ae3:
                            ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
       }
       if ((puVar18 == local_80) || (bVar8)) break;
-      if (g_drawConsts.sortedMaterialKeys[puVar18[3]] < param_1) {
+      if (g_drawConsts.sortedMaterialKeys[puVar18[3]] < splitKey) {
         if (local_80 < puVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
@@ -382,9 +383,10 @@ LAB_142297ae3:
     }
 LAB_142297ed7:
     bVar8 = false;
-    local_78 = (ushort *)param_2->smodelSurfList[1].surfData;
-    local_70 = param_2->smodelSurfList[1].visData;
-    local_68 = (ushort *)((ulonglong)param_2->smodelSurfList[1].surfDataBytes + (longlong)local_78);
+    local_78 = (ushort *)drawListSrc->smodelSurfList[1].surfData;
+    local_70 = drawListSrc->smodelSurfList[1].visData;
+    local_68 = (ushort *)
+               ((ulonglong)drawListSrc->smodelSurfList[1].surfDataBytes + (longlong)local_78);
     puVar18 = local_78;
     GVar20 = GVar5;
     GVar17 = GVar5;
@@ -396,7 +398,7 @@ LAB_142297ed7:
                            ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
       }
       if ((puVar18 == local_68) || (bVar8)) break;
-      if (g_drawConsts.sortedMaterialKeys[puVar18[3]] < param_1) {
+      if (g_drawConsts.sortedMaterialKeys[puVar18[3]] < splitKey) {
         if (local_68 < puVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
@@ -422,9 +424,10 @@ LAB_142297ed7:
     }
 LAB_1422980b5:
     bVar8 = false;
-    local_60 = (ushort *)param_2->smodelSurfList[2].surfData;
-    local_58 = param_2->smodelSurfList[2].visData;
-    local_50 = (ushort *)((ulonglong)param_2->smodelSurfList[2].surfDataBytes + (longlong)local_60);
+    local_60 = (ushort *)drawListSrc->smodelSurfList[2].surfData;
+    local_58 = drawListSrc->smodelSurfList[2].visData;
+    local_50 = (ushort *)
+               ((ulonglong)drawListSrc->smodelSurfList[2].surfDataBytes + (longlong)local_60);
     puVar18 = local_60;
     GVar20 = GVar5;
     GVar17 = GVar5;
@@ -436,7 +439,7 @@ LAB_1422980b5:
                            ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
       }
       if ((puVar18 == local_50) || (bVar8)) break;
-      if (g_drawConsts.sortedMaterialKeys[puVar18[3]] < param_1) {
+      if (g_drawConsts.sortedMaterialKeys[puVar18[3]] < splitKey) {
         if (local_50 < puVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
@@ -462,8 +465,8 @@ LAB_1422980b5:
     }
 LAB_142298290:
     bVar8 = false;
-    local_48 = (param_2->superTerrainSurfList).surfs;
-    pGVar25 = local_48 + (param_2->superTerrainSurfList).count;
+    local_48 = (drawListSrc->superTerrainSurfList).surfs;
+    pGVar25 = local_48 + (drawListSrc->superTerrainSurfList).count;
     pGVar21 = local_48;
     while( true ) {
       if (pGVar25 < pGVar21) {
@@ -472,8 +475,8 @@ LAB_142298290:
                            ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
       }
       if ((pGVar21 == pGVar25) || (bVar8)) break;
-      if (g_drawConsts.sortedMaterialKeys[(pGVar21->drawGroup).fields.materialSortedIndex] < param_1
-         ) {
+      if (g_drawConsts.sortedMaterialKeys[(pGVar21->drawGroup).fields.materialSortedIndex] <
+          splitKey) {
         if (pGVar25 < pGVar21) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_surfiter.h",0x30,
@@ -502,130 +505,130 @@ LAB_142298290:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bspsurfiter.h",0x1d,
                          ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
     }
-    (param_2->bspSurfList).stream = local_b8;
+    (drawListSrc->bspSurfList).stream = local_b8;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)puVar11 - (longlong)local_b8 >> 3);
-    (param_2->bspSurfList).count = uVar16;
+    (drawListSrc->bspSurfList).count = uVar16;
     if (puVar12 < puVar11) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bspsurfiter.h",0x24,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    (param_3->bspSurfList).stream = puVar11;
+    (drawListDst->bspSurfList).stream = puVar11;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)puVar12 - (longlong)puVar11 >> 3);
-    (param_3->bspSurfList).count = uVar16;
+    (drawListDst->bspSurfList).count = uVar16;
     if (local_110 < pGVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurfiter.h",0x1d,
                          ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
     }
-    (param_2->codeSurfList).surfs = pGVar6;
+    (drawListSrc->codeSurfList).surfs = pGVar6;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_110 - (longlong)pGVar6 >> 6);
-    (param_2->codeSurfList).count = uVar16;
-    (param_2->codeSurfList).listType = GVar5;
+    (drawListSrc->codeSurfList).count = uVar16;
+    (drawListSrc->codeSurfList).listType = GVar5;
     if (local_b0 < local_110) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_codesurfiter.h",0x25,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    (param_3->codeSurfList).surfs = local_110;
+    (drawListDst->codeSurfList).surfs = local_110;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_b0 - (longlong)local_110 >> 6);
-    (param_3->codeSurfList).count = uVar16;
-    (param_3->codeSurfList).listType = GVar5;
+    (drawListDst->codeSurfList).count = uVar16;
+    (drawListDst->codeSurfList).listType = GVar5;
     if (local_d0 < pGVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurfiter.h",0x1b,
                          ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
     }
-    (param_2->glassSurfList).surfs = pGVar7;
+    (drawListSrc->glassSurfList).surfs = pGVar7;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_d0 - (longlong)pGVar7 >> 3);
-    (param_2->glassSurfList).count = uVar16;
+    (drawListSrc->glassSurfList).count = uVar16;
     if (local_a8 < local_d0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_glasssurfiter.h",0x22,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    (param_3->glassSurfList).surfs = local_d0;
+    (drawListDst->glassSurfList).surfs = local_d0;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_a8 - (longlong)local_d0 >> 3);
-    (param_3->glassSurfList).count = uVar16;
+    (drawListDst->glassSurfList).count = uVar16;
     if (local_100 < local_a0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurfiter.h",0x17,
                          ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
     }
-    (param_2->drawSurfList).array = local_a0;
+    (drawListSrc->drawSurfList).array = local_a0;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_100 - (longlong)local_a0 >> 4);
-    (param_2->drawSurfList).count = uVar16;
+    (drawListSrc->drawSurfList).count = uVar16;
     if (local_98 < local_100) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_drawsurfiter.h",0x1e,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    (param_3->drawSurfList).array = local_100;
+    (drawListDst->drawSurfList).array = local_100;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_98 - (longlong)local_100 >> 4);
-    (param_3->drawSurfList).count = uVar16;
+    (drawListDst->drawSurfList).count = uVar16;
     if (local_f8 < local_90) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_smodelsurfiter.h",0x1f,
                          ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
     }
-    param_2->smodelSurfList[0].surfData = (uchar *)local_90;
+    drawListSrc->smodelSurfList[0].surfData = (uchar *)local_90;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_f8 - (longlong)local_90);
     puVar13 = local_88;
-    param_2->smodelSurfList[0].surfDataBytes = uVar16;
-    param_2->smodelSurfList[0].visData = local_88;
+    drawListSrc->smodelSurfList[0].surfDataBytes = uVar16;
+    drawListSrc->smodelSurfList[0].visData = local_88;
     if (local_80 < local_f8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_smodelsurfiter.h",0x27,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    param_3->smodelSurfList[0].surfData = (uchar *)local_f8;
+    drawListDst->smodelSurfList[0].surfData = (uchar *)local_f8;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_80 - (longlong)local_f8);
-    param_3->smodelSurfList[0].visData = puVar13;
-    param_3->smodelSurfList[0].surfDataBytes = uVar16;
+    drawListDst->smodelSurfList[0].visData = puVar13;
+    drawListDst->smodelSurfList[0].surfDataBytes = uVar16;
     if (local_d8 < local_78) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_smodelsurfiter.h",0x1f,
                          ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
     }
-    param_2->smodelSurfList[1].surfData = (uchar *)local_78;
+    drawListSrc->smodelSurfList[1].surfData = (uchar *)local_78;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_d8 - (longlong)local_78);
     puVar13 = local_70;
-    param_2->smodelSurfList[1].surfDataBytes = uVar16;
-    param_2->smodelSurfList[1].visData = local_70;
+    drawListSrc->smodelSurfList[1].surfDataBytes = uVar16;
+    drawListSrc->smodelSurfList[1].visData = local_70;
     if (local_68 < local_d8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_smodelsurfiter.h",0x27,
                          ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
     }
-    param_3->smodelSurfList[1].surfData = (uchar *)local_d8;
+    drawListDst->smodelSurfList[1].surfData = (uchar *)local_d8;
     uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_68 - (longlong)local_d8);
-    param_3->smodelSurfList[1].visData = puVar13;
-    param_3->smodelSurfList[1].surfDataBytes = uVar16;
+    drawListDst->smodelSurfList[1].visData = puVar13;
+    drawListDst->smodelSurfList[1].surfDataBytes = uVar16;
     if (local_60 <= local_e0) {
-      param_2->smodelSurfList[2].surfData = (uchar *)local_60;
+      drawListSrc->smodelSurfList[2].surfData = (uchar *)local_60;
       uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_e0 - (longlong)local_60);
       puVar13 = local_58;
-      param_2->smodelSurfList[2].surfDataBytes = uVar16;
-      param_2->smodelSurfList[2].visData = local_58;
+      drawListSrc->smodelSurfList[2].surfDataBytes = uVar16;
+      drawListSrc->smodelSurfList[2].visData = local_58;
       if (local_50 < local_e0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_smodelsurfiter.h",0x27,
                            ASSERT_TYPE_ASSERT,"( current ) <= ( end )","%s <= %s\n\t%p, %p");
       }
-      param_3->smodelSurfList[2].surfData = (uchar *)local_e0;
+      drawListDst->smodelSurfList[2].surfData = (uchar *)local_e0;
       uVar16 = truncate_cast<unsigned_int,__int64>((longlong)local_50 - (longlong)local_e0);
-      param_3->smodelSurfList[2].visData = puVar13;
-      param_3->smodelSurfList[2].surfDataBytes = uVar16;
+      drawListDst->smodelSurfList[2].visData = puVar13;
+      drawListDst->smodelSurfList[2].surfDataBytes = uVar16;
       if (local_48 <= pGVar21) {
-        (param_2->superTerrainSurfList).surfs = local_48;
+        (drawListSrc->superTerrainSurfList).surfs = local_48;
         uVar16 = truncate_cast<unsigned_int,__int64>
                            (((longlong)pGVar21 - (longlong)local_48) / 0x30);
-        (param_2->superTerrainSurfList).count = uVar16;
+        (drawListSrc->superTerrainSurfList).count = uVar16;
         if (pGVar21 <= pGVar25) {
-          (param_3->superTerrainSurfList).surfs = pGVar21;
+          (drawListDst->superTerrainSurfList).surfs = pGVar21;
           uVar16 = truncate_cast<unsigned_int,__int64>
                              (((longlong)pGVar25 - (longlong)pGVar21) / 0x30);
-          (param_3->superTerrainSurfList).count = uVar16;
+          (drawListDst->superTerrainSurfList).count = uVar16;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -640,7 +643,7 @@ LAB_142298290:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_smodelsurfiter.h",0x1f,
                        ASSERT_TYPE_ASSERT,"( mark ) <= ( current )","%s <= %s\n\t%p, %p");
   }
-  if (param_1 <= ((uint)((pGVar24->packed).p1 >> 0x1b) & 0x3f)) {
+  if (splitKey <= ((uint)((pGVar24->packed).p1 >> 0x1b) & 0x3f)) {
     bVar8 = true;
     bVar9 = true;
     goto LAB_142297ae3;
@@ -725,7 +728,8 @@ LAB_142298290:
 
 void __cdecl
 R_SplitDepthHackCodeSurfs
-          (GfxDrawList *param_1,GfxDrawList *param_2,GfxDrawList *param_3,GfxDrawList *param_4)
+          (GfxDrawList *drawListSrc,GfxDrawList *drawListDst,GfxDrawList *drawListPostBlurDst,
+          GfxDrawList *drawListPostBlurDepthHackDst)
 
 {
   GfxCodeSurf *pGVar1;
@@ -764,8 +768,8 @@ R_SplitDepthHackCodeSurfs
   pGVar21 = frontEndDataOut->codeEmissivePostBlurSurfs +
             frontEndDataOut->codeSurfEmissivePostBlurCount;
   pGVar7 = frontEndDataOut->codeEmissivePostBlurSurfs;
-  pGVar1 = (param_1->codeSurfList).surfs;
-  pGVar18 = pGVar1 + (param_1->codeSurfList).count;
+  pGVar1 = (drawListSrc->codeSurfList).surfs;
+  pGVar18 = pGVar1 + (drawListSrc->codeSurfList).count;
   pGVar22 = pGVar1;
   pGVar24 = pGVar1;
   if (pGVar18 < pGVar1) {
@@ -794,20 +798,21 @@ LAB_142296f5f:
                              ((ulonglong)((longlong)pGVar26 - (longlong)pGVar20) >> 6);
           uVar15 = truncate_cast<unsigned_int,unsigned___int64>
                              ((ulonglong)((longlong)pGVar24 - (longlong)pGVar1) >> 6);
-          (param_2->codeSurfList).surfs = pGVar17;
-          (param_2->codeSurfList).count = uVar13;
-          (param_3->codeSurfList).count = uVar19;
-          (param_3->codeSurfList).surfs = pGVar21;
-          (param_4->codeSurfList).count = uVar14;
-          (param_4->codeSurfList).surfs = pGVar20;
-          (param_1->codeSurfList).count = uVar15;
+          (drawListDst->codeSurfList).surfs = pGVar17;
+          (drawListDst->codeSurfList).count = uVar13;
+          (drawListPostBlurDst->codeSurfList).count = uVar19;
+          (drawListPostBlurDst->codeSurfList).surfs = pGVar21;
+          (drawListPostBlurDepthHackDst->codeSurfList).count = uVar14;
+          (drawListPostBlurDepthHackDst->codeSurfList).surfs = pGVar20;
+          (drawListSrc->codeSurfList).count = uVar15;
           frontEndDataOut->codeSurfEmissiveDepthHackCount =
-               frontEndDataOut->codeSurfEmissiveDepthHackCount + (param_2->codeSurfList).count;
+               frontEndDataOut->codeSurfEmissiveDepthHackCount + (drawListDst->codeSurfList).count;
           frontEndDataOut->codeSurfEmissivePostBlurCount =
-               frontEndDataOut->codeSurfEmissivePostBlurCount + (param_3->codeSurfList).count;
+               frontEndDataOut->codeSurfEmissivePostBlurCount +
+               (drawListPostBlurDst->codeSurfList).count;
           frontEndDataOut->codeSurfEmissivePostBlurDepthHackCount =
                frontEndDataOut->codeSurfEmissivePostBlurDepthHackCount +
-               (param_4->codeSurfList).count;
+               (drawListPostBlurDepthHackDst->codeSurfList).count;
           return;
         }
         uVar13 = (pGVar22->drawGroup).packed;

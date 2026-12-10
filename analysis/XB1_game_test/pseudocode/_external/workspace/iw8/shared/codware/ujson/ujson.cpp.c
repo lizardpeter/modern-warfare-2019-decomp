@@ -2,7 +2,7 @@
 
 // 140196980  DecodeStdElement  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:42)
 
-char * __cdecl DecodeStdElement(char *param_1,char **param_2)
+char * __cdecl DecodeStdElement(char *str,char **out)
 
 {
   byte *pbVar1;
@@ -16,13 +16,13 @@ char * __cdecl DecodeStdElement(char *param_1,char **param_2)
   int iVar8;
   char *local_res8;
   
-  bVar2 = *param_1;
-  pcVar7 = param_1;
+  bVar2 = *str;
+  pcVar7 = str;
   if (bVar2 == 0x22) {
-    **param_2 = '\x06';
-    *param_2 = *param_2 + 1;
-    cVar4 = param_1[1];
-    pcVar7 = param_1 + 2;
+    **out = '\x06';
+    *out = *out + 1;
+    cVar4 = str[1];
+    pcVar7 = str + 2;
     while (cVar4 != '\0') {
       if (cVar4 == '\"') {
         return pcVar7;
@@ -72,7 +72,7 @@ char * __cdecl DecodeStdElement(char *param_1,char **param_2)
           iVar8 = iVar8 + 1;
           uVar6 = (longlong)iVar5 | uVar6 << 4;
         } while (iVar8 < iVar3);
-        pbVar1 = (byte *)*param_2;
+        pbVar1 = (byte *)*out;
         if (0x10fffe < uVar6 - 1) {
           uVar6 = 0xfffd;
         }
@@ -80,31 +80,31 @@ char * __cdecl DecodeStdElement(char *param_1,char **param_2)
         if (uVar6 < 0x100000) {
           if (0x7ff < uVar6) {
             pbVar1[2] = bVar2 & 0x3f | 0x80;
-            (*param_2)[1] = (byte)(uVar6 >> 6) & 0x3f | 0x80;
-            **param_2 = (byte)(uVar6 >> 0xc) | 0xe0;
-            *param_2 = *param_2 + 3;
+            (*out)[1] = (byte)(uVar6 >> 6) & 0x3f | 0x80;
+            **out = (byte)(uVar6 >> 0xc) | 0xe0;
+            *out = *out + 3;
             goto LAB_1401969f5;
           }
           if (0x7f < uVar6) {
             pbVar1[1] = bVar2 & 0x3f | 0x80;
-            **param_2 = (byte)(uVar6 >> 6) | 0xc0;
-            *param_2 = *param_2 + 2;
+            **out = (byte)(uVar6 >> 6) | 0xc0;
+            *out = *out + 2;
             goto LAB_1401969f5;
           }
           *pbVar1 = bVar2;
           goto LAB_1401969f2;
         }
         pbVar1[3] = bVar2 & 0x3f | 0x80;
-        (*param_2)[2] = (byte)(uVar6 >> 6) & 0x3f | 0x80;
-        (*param_2)[1] = (byte)(uVar6 >> 0xc) & 0x3f | 0x80;
-        **param_2 = (byte)(uVar6 >> 0x12) | 0xf0;
-        *param_2 = *param_2 + 4;
+        (*out)[2] = (byte)(uVar6 >> 6) & 0x3f | 0x80;
+        (*out)[1] = (byte)(uVar6 >> 0xc) & 0x3f | 0x80;
+        **out = (byte)(uVar6 >> 0x12) | 0xf0;
+        *out = *out + 4;
       }
       else {
 LAB_1401969ed:
-        **param_2 = cVar4;
+        **out = cVar4;
 LAB_1401969f2:
-        *param_2 = *param_2 + 1;
+        *out = *out + 1;
       }
 LAB_1401969f5:
       cVar4 = *pcVar7;
@@ -115,35 +115,35 @@ LAB_1401969f5:
     while (bVar2 != 0) {
       if ((((bVar2 < 0x3b) && ((0x400100100002600U >> ((ulonglong)bVar2 & 0x3f) & 1) != 0)) ||
           (bVar2 == 0x5d)) || (bVar2 == 0x7d)) {
-        if (pcVar7 == param_1) {
+        if (pcVar7 == str) {
           return (char *)0x0;
         }
-        _MaxCount = (longlong)pcVar7 - (longlong)param_1;
-        iVar3 = strncmp(param_1,"true",_MaxCount);
+        _MaxCount = (longlong)pcVar7 - (longlong)str;
+        iVar3 = strncmp(str,"true",_MaxCount);
         if (iVar3 == 0) {
-          **param_2 = '\x01';
-          *param_2 = *param_2 + 1;
+          **out = '\x01';
+          *out = *out + 1;
           return pcVar7;
         }
-        iVar3 = strncmp(param_1,"false",_MaxCount);
+        iVar3 = strncmp(str,"false",_MaxCount);
         if (iVar3 == 0) {
-          **param_2 = '\0';
-          *param_2 = *param_2 + 1;
+          **out = '\0';
+          *out = *out + 1;
           return pcVar7;
         }
-        iVar3 = strncmp(param_1,"null",_MaxCount);
+        iVar3 = strncmp(str,"null",_MaxCount);
         if (iVar3 != 0) {
           local_res8 = (char *)0x0;
-          strtod(param_1,&local_res8);
+          strtod(str,&local_res8);
           if (local_res8 != pcVar7) {
             return (char *)0x0;
           }
-          memcpy(*param_2,param_1,_MaxCount);
-          *param_2 = *param_2 + ((longlong)pcVar7 - (longlong)param_1);
+          memcpy(*out,str,_MaxCount);
+          *out = *out + ((longlong)pcVar7 - (longlong)str);
           return pcVar7;
         }
-        **param_2 = '\x05';
-        *param_2 = *param_2 + 1;
+        **out = '\x05';
+        *out = *out + 1;
         return pcVar7;
       }
       bVar2 = pcVar7[1];
@@ -156,135 +156,135 @@ LAB_1401969f5:
 
 // 140196440  DecodeArray  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:209)
 
-char * __cdecl DecodeArray(char *param_1,char **param_2)
+char * __cdecl DecodeArray(char *str,char **out)
 
 {
   byte bVar1;
   
-  **param_2 = '\x02';
-  *param_2 = *param_2 + 1;
+  **out = '\x02';
+  *out = *out + 1;
   do {
-    bVar1 = *param_1;
+    bVar1 = *str;
     if (bVar1 == 0) {
       return (char *)0x0;
     }
     while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-      bVar1 = param_1[1];
-      param_1 = param_1 + 1;
+      bVar1 = str[1];
+      str = str + 1;
       if (bVar1 == 0) {
         return (char *)0x0;
       }
     }
-    bVar1 = *param_1;
+    bVar1 = *str;
     if ((bVar1 + 0xa3 & 0xdf) == 0) goto LAB_14019660f;
     if (bVar1 == 0) {
       return (char *)0x0;
     }
     while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-      bVar1 = param_1[1];
-      param_1 = param_1 + 1;
+      bVar1 = str[1];
+      str = str + 1;
       if (bVar1 == 0) {
         return (char *)0x0;
       }
     }
-    if ((byte *)param_1 == (byte *)0x0) {
+    if ((byte *)str == (byte *)0x0) {
       return (char *)0x0;
     }
-    if (*param_1 == 0x7b) {
-      param_1 = DecodeObject(param_1 + 1,param_2);
-      if ((byte *)param_1 == (byte *)0x0) {
+    if (*str == 0x7b) {
+      str = DecodeObject(str + 1,out);
+      if ((byte *)str == (byte *)0x0) {
         return (char *)0x0;
       }
-      bVar1 = *param_1;
+      bVar1 = *str;
       if (bVar1 == 0) {
         return (char *)0x0;
       }
       while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-        bVar1 = param_1[1];
-        param_1 = param_1 + 1;
+        bVar1 = str[1];
+        str = str + 1;
         if (bVar1 == 0) {
           return (char *)0x0;
         }
       }
 LAB_140196547:
-      bVar1 = *param_1;
-      **param_2 = '\x04';
+      bVar1 = *str;
+      **out = '\x04';
     }
     else {
-      if (*param_1 == 0x5b) {
-        param_1 = DecodeArray(param_1 + 1,param_2);
-        if ((byte *)param_1 == (byte *)0x0) {
+      if (*str == 0x5b) {
+        str = DecodeArray(str + 1,out);
+        if ((byte *)str == (byte *)0x0) {
           return (char *)0x0;
         }
-        bVar1 = *param_1;
+        bVar1 = *str;
         if (bVar1 == 0) {
           return (char *)0x0;
         }
         while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-          bVar1 = param_1[1];
-          param_1 = param_1 + 1;
+          bVar1 = str[1];
+          str = str + 1;
           if (bVar1 == 0) {
             return (char *)0x0;
           }
         }
         goto LAB_140196547;
       }
-      param_1 = DecodeStdElement(param_1,param_2);
-      if ((byte *)param_1 == (byte *)0x0) {
+      str = DecodeStdElement(str,out);
+      if ((byte *)str == (byte *)0x0) {
         return (char *)0x0;
       }
-      bVar1 = *param_1;
+      bVar1 = *str;
       if (bVar1 == 0) {
         return (char *)0x0;
       }
       while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
-        bVar1 = param_1[1];
-        param_1 = param_1 + 1;
+        bVar1 = str[1];
+        str = str + 1;
         if (bVar1 == 0) {
           return (char *)0x0;
         }
       }
-      bVar1 = *param_1;
-      **param_2 = '\0';
+      bVar1 = *str;
+      **out = '\0';
     }
-    *param_2 = *param_2 + 1;
+    *out = *out + 1;
     if ((bVar1 + 0xa3 & 0xdf) == 0) {
 LAB_14019660f:
-      return param_1 + 1;
+      return str + 1;
     }
     if (bVar1 != 0x2c) {
       return (char *)0x0;
     }
-    param_1 = param_1 + 1;
+    str = str + 1;
   } while( true );
 }
 
 
 // 1401966A0  DecodeObject  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:255)
 
-char * __cdecl DecodeObject(char *param_1,char **param_2)
+char * __cdecl DecodeObject(char *str,char **out)
 
 {
   byte bVar1;
   byte *pbVar2;
   byte bVar3;
   
-  **param_2 = '\x03';
-  *param_2 = *param_2 + 1;
+  **out = '\x03';
+  *out = *out + 1;
   do {
-    bVar3 = *param_1;
+    bVar3 = *str;
     if (bVar3 == 0) {
       return (char *)0x0;
     }
     while ((bVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-      bVar3 = param_1[1];
-      param_1 = param_1 + 1;
+      bVar3 = str[1];
+      str = str + 1;
       if (bVar3 == 0) {
         return (char *)0x0;
       }
     }
-    if ((*param_1 + 0xa3U & 0xdf) == 0) goto LAB_1401968dd;
-    pbVar2 = (byte *)DecodeStdElement(param_1,param_2);
+    if ((*str + 0xa3U & 0xdf) == 0) goto LAB_1401968dd;
+    pbVar2 = (byte *)DecodeStdElement(str,out);
     if (pbVar2 == (byte *)0x0) {
       return (char *)0x0;
     }
@@ -317,130 +317,130 @@ char * __cdecl DecodeObject(char *param_1,char **param_2)
         return (char *)0x0;
       }
     }
-    **param_2 = '\0';
-    *param_2 = *param_2 + 1;
+    **out = '\0';
+    *out = *out + 1;
     if (*pbVar2 == 0x7b) {
-      param_1 = DecodeObject((char *)(pbVar2 + 1),param_2);
-      if ((byte *)param_1 == (byte *)0x0) {
+      str = DecodeObject((char *)(pbVar2 + 1),out);
+      if ((byte *)str == (byte *)0x0) {
         return (char *)0x0;
       }
-      bVar3 = *param_1;
+      bVar3 = *str;
       if (bVar3 == 0) {
         return (char *)0x0;
       }
       while ((bVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-        bVar3 = param_1[1];
-        param_1 = param_1 + 1;
+        bVar3 = str[1];
+        str = str + 1;
         if (bVar3 == 0) {
           return (char *)0x0;
         }
       }
 LAB_140196807:
-      bVar3 = *param_1;
-      **param_2 = '\x04';
+      bVar3 = *str;
+      **out = '\x04';
 LAB_1401968c1:
-      *param_2 = *param_2 + 1;
+      *out = *out + 1;
     }
     else {
       if (*pbVar2 == 0x5b) {
-        param_1 = DecodeArray((char *)(pbVar2 + 1),param_2);
-        if ((byte *)param_1 == (byte *)0x0) {
+        str = DecodeArray((char *)(pbVar2 + 1),out);
+        if ((byte *)str == (byte *)0x0) {
           return (char *)0x0;
         }
-        bVar3 = *param_1;
+        bVar3 = *str;
         if (bVar3 == 0) {
           return (char *)0x0;
         }
         while ((bVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-          bVar3 = param_1[1];
-          param_1 = param_1 + 1;
+          bVar3 = str[1];
+          str = str + 1;
           if (bVar3 == 0) {
             return (char *)0x0;
           }
         }
         goto LAB_140196807;
       }
-      param_1 = DecodeStdElement((char *)pbVar2,param_2);
-      if ((byte *)param_1 == (byte *)0x0) {
+      str = DecodeStdElement((char *)pbVar2,out);
+      if ((byte *)str == (byte *)0x0) {
         return (char *)0x0;
       }
-      bVar3 = *param_1;
+      bVar3 = *str;
       if (bVar3 == 0) {
         return (char *)0x0;
       }
       while ((bVar3 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar3 & 0x3fU) & 1) != 0))) {
-        bVar3 = param_1[1];
-        param_1 = param_1 + 1;
+        bVar3 = str[1];
+        str = str + 1;
         if (bVar3 == 0) {
           return (char *)0x0;
         }
       }
-      bVar3 = *param_1;
-      bVar1 = (*param_2)[-1];
+      bVar3 = *str;
+      bVar1 = (*out)[-1];
       if (((bVar1 & 0xfa) != 0) || (bVar1 == 4)) {
-        **param_2 = '\0';
+        **out = '\0';
         goto LAB_1401968c1;
       }
     }
     if ((bVar3 + 0xa3 & 0xdf) == 0) {
 LAB_1401968dd:
-      return param_1 + 1;
+      return str + 1;
     }
     if (bVar3 != 0x2c) {
       return (char *)0x0;
     }
-    param_1 = param_1 + 1;
+    str = str + 1;
   } while( true );
 }
 
 
 // 140197660  uJsonDecodeInPlace  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:331)
 
-uJson __cdecl uJsonDecodeInPlace(char *param_1)
+uJson __cdecl uJsonDecodeInPlace(char *str)
 
 {
-  byte *pbVar1;
-  byte bVar2;
-  char *pcVar3;
+  byte *str_00;
+  byte bVar1;
+  char *pcVar2;
   byte *in_RDX;
-  byte *pbVar4;
+  byte *pbVar3;
   byte *local_res8;
   
-  *(char **)param_1 = "\a";
-  bVar2 = *in_RDX;
-  pbVar4 = in_RDX;
-  if (bVar2 != 0) {
-    while ((bVar2 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar2 & 0x3fU) & 1) != 0))) {
-      bVar2 = pbVar4[1];
-      pbVar4 = pbVar4 + 1;
-      if (bVar2 == 0) {
-        return (uJson)(uJson_u_0)param_1;
+  *(char **)str = "\a";
+  bVar1 = *in_RDX;
+  pbVar3 = in_RDX;
+  if (bVar1 != 0) {
+    while ((bVar1 < 0x21 && ((0x100002600U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))) {
+      bVar1 = pbVar3[1];
+      pbVar3 = pbVar3 + 1;
+      if (bVar1 == 0) {
+        return (uJson)(uJson_u_0)str;
       }
     }
-    pbVar1 = pbVar4 + 1;
+    str_00 = pbVar3 + 1;
     local_res8 = in_RDX;
-    if (*pbVar4 == 0x7b) {
-      pcVar3 = DecodeObject((char *)pbVar1,(char **)&local_res8);
-      if (pcVar3 == (char *)0x0) {
-        return (uJson)(uJson_u_0)param_1;
+    if (*pbVar3 == 0x7b) {
+      pcVar2 = DecodeObject((char *)str_00,(char **)&local_res8);
+      if (pcVar2 == (char *)0x0) {
+        return (uJson)(uJson_u_0)str;
       }
 LAB_1401976ff:
-      *(byte **)param_1 = in_RDX;
+      *(byte **)str = in_RDX;
       *local_res8 = 4;
-      return (uJson)(uJson_u_0)param_1;
+      return (uJson)(uJson_u_0)str;
     }
-    if (*pbVar4 == 0x5b) {
-      pcVar3 = DecodeArray((char *)pbVar1,(char **)&local_res8);
-      if (pcVar3 != (char *)0x0) goto LAB_1401976ff;
+    if (*pbVar3 == 0x5b) {
+      pcVar2 = DecodeArray((char *)str_00,(char **)&local_res8);
+      if (pcVar2 != (char *)0x0) goto LAB_1401976ff;
     }
     else {
-      pcVar3 = DecodeStdElement((char *)pbVar1,(char **)&local_res8);
-      if (pcVar3 != (char *)0x0) {
-        *(byte **)param_1 = in_RDX;
+      pcVar2 = DecodeStdElement((char *)str_00,(char **)&local_res8);
+      if (pcVar2 != (char *)0x0) {
+        *(byte **)str = in_RDX;
       }
     }
   }
-  return (uJson)(uJson_u_0)param_1;
+  return (uJson)(uJson_u_0)str;
 }
 
 
@@ -457,7 +457,7 @@ LAB_1401976ff:
 /* WARNING: Removing unreachable block (ram,0x000140197b18) */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl uJsonUnpack_va(uJson param_1,char *param_2,char *param_3)
+int __cdecl uJsonUnpack_va(uJson json,char *fmt,char *vl)
 
 {
   byte bVar1;
@@ -497,14 +497,14 @@ int __cdecl uJsonUnpack_va(uJson param_1,char *param_2,char *param_3)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_128;
-  if (param_2 == (char *)0x0) {
+  if (fmt == (char *)0x0) {
 switchD_140197984_caseD_47:
     return -1;
   }
   lVar12 = 10;
   puVar17 = local_f0;
   lVar16 = 10;
-  local_res8 = param_1.field0_0x0;
+  local_res8 = json.field0_0x0;
   do {
     puVar17 = puVar17 + 1;
     uJson::uJson((uJson *)&puVar17->array);
@@ -525,15 +525,15 @@ switchD_140197984_caseD_47:
   pcVar13 = "\a";
   local_108 = '\x01';
   uVar18.data = "\a";
-  pcVar19 = (char *)param_1.field0_0x0;
+  pcVar19 = (char *)json.field0_0x0;
   lVar12 = 0;
   cVar21 = '\x01';
   local_107 = cVar15;
 LAB_140197860:
   do {
     do {
-      cVar11 = *param_2;
-      param_2 = param_2 + 1;
+      cVar11 = *fmt;
+      fmt = fmt + 1;
     } while (cVar11 == ' ');
   } while ((((cVar11 == '\t') || (cVar11 == '\n')) || (cVar11 == '\r')) ||
           ((cVar11 == ',' || (cVar11 == ':'))));
@@ -543,21 +543,21 @@ LAB_140197860:
     }
     return 0;
   }
-  plVar23 = (longlong *)param_3;
+  plVar23 = (longlong *)vl;
   if ((cVar22 != '\0') && (cVar11 != '}')) {
     if (cVar11 != 's') {
       return -1;
     }
-    plVar23 = (longlong *)((longlong)param_3 + 8);
-    if (*(longlong *)param_3 == 0) {
+    plVar23 = (longlong *)((longlong)vl + 8);
+    if (*(longlong *)vl == 0) {
       return -1;
     }
     uVar9 = uJson::operator[]((uJson *)&local_f8.array,(char *)local_f0);
     pcVar19 = *(char **)uVar9.field0_0x0;
     do {
       do {
-        cVar11 = *param_2;
-        param_2 = param_2 + 1;
+        cVar11 = *fmt;
+        fmt = fmt + 1;
       } while (cVar11 == ' ');
     } while ((((cVar11 == '\t') || (cVar11 == '\n')) || (cVar11 == '\r')) ||
             ((cVar11 == ',' || (cVar11 == ':'))));
@@ -570,13 +570,13 @@ LAB_140197860:
         do {
           do {
             do {
-              pcVar25 = param_2;
+              pcVar25 = fmt;
               cVar11 = *pcVar25;
-              param_2 = pcVar25 + 1;
+              fmt = pcVar25 + 1;
             } while (cVar11 == ' ');
           } while ((((cVar11 == '\t') || (cVar11 == '\n')) || (cVar11 == '\r')) ||
                   ((cVar11 == ',' || (cVar11 == ':'))));
-          param_3 = (char *)plVar23;
+          vl = (char *)plVar23;
           switch(cVar11) {
           case 'F':
           case 'I':
@@ -586,7 +586,7 @@ LAB_140197860:
           case 'i':
           case 'o':
           case 'r':
-            param_3 = (char *)(plVar23 + 1);
+            vl = (char *)(plVar23 + 1);
             break;
           default:
             goto switchD_140197984_caseD_47;
@@ -601,20 +601,20 @@ LAB_140197860:
           case 'n':
             break;
           case 's':
-            param_3 = (char *)(plVar23 + 1);
-            if (*param_2 == '%') {
-              param_3 = (char *)(plVar23 + 2);
-              param_2 = pcVar25 + 2;
+            vl = (char *)(plVar23 + 1);
+            if (*fmt == '%') {
+              vl = (char *)(plVar23 + 2);
+              fmt = pcVar25 + 2;
             }
           }
-          plVar23 = (longlong *)param_3;
+          plVar23 = (longlong *)vl;
         } while (iVar20 != 0);
         goto LAB_140197860;
       }
       do {
         do {
-          cVar11 = *param_2;
-          param_2 = param_2 + 1;
+          cVar11 = *fmt;
+          fmt = fmt + 1;
         } while (cVar11 == ' ');
       } while (((cVar11 == '\t') || (cVar11 == '\n')) ||
               ((cVar11 == '\r' || ((cVar11 == ',' || (cVar11 == ':'))))));
@@ -668,7 +668,7 @@ LAB_140197860:
   if (((char)bVar1 < '\b') && (bVar1 == 7)) {
     return -1;
   }
-  param_3 = (char *)plVar23;
+  vl = (char *)plVar23;
   switch(cVar11) {
   case 'F':
   case 'f':
@@ -682,7 +682,7 @@ LAB_140197860:
     dVar7 = uJson::as_real((uJson *)&local_res8.array);
     *pdVar5 = dVar7;
     lVar12 = local_100;
-    param_3 = (char *)(plVar23 + 1);
+    vl = (char *)(plVar23 + 1);
     cVar15 = local_107;
     cVar21 = local_108;
     goto LAB_140197860;
@@ -700,7 +700,7 @@ LAB_140197860:
     lVar10 = uJson::as_int64((uJson *)&local_res8.array);
     *plVar4 = lVar10;
     lVar12 = local_100;
-    param_3 = (char *)(plVar23 + 1);
+    vl = (char *)(plVar23 + 1);
     iVar24 = local_104;
     cVar21 = local_108;
     goto LAB_140197860;
@@ -710,7 +710,7 @@ LAB_140197860:
       return -1;
     }
     ((uJson_u_0 *)*plVar23)->data = pcVar19;
-    param_3 = (char *)(plVar23 + 1);
+    vl = (char *)(plVar23 + 1);
     goto LAB_140197860;
   case '[':
   case '{':
@@ -825,7 +825,7 @@ LAB_140197d58:
     dVar7 = uJson::as_real((uJson *)&local_res8.array);
     *pfVar6 = (float)dVar7;
     lVar12 = local_100;
-    param_3 = (char *)(plVar23 + 1);
+    vl = (char *)(plVar23 + 1);
     cVar15 = local_107;
     cVar21 = local_108;
     goto LAB_140197860;
@@ -840,10 +840,10 @@ LAB_140197d58:
       return -1;
     }
     *(longlong *)*plVar23 = (longlong)(pcVar19 + 1);
-    param_3 = (char *)(plVar23 + 1);
-    if (*param_2 == '%') {
+    vl = (char *)(plVar23 + 1);
+    if (*fmt == '%') {
       plVar2 = (longlong *)plVar23[1];
-      param_2 = param_2 + 1;
+      fmt = fmt + 1;
       if (plVar2 == (longlong *)0x0) {
         return -1;
       }
@@ -852,7 +852,7 @@ LAB_140197d58:
         lVar16 = lVar16 + 1;
       } while ((pcVar19 + 1)[lVar16] != 0);
       *plVar2 = lVar16;
-      param_3 = (char *)(plVar23 + 2);
+      vl = (char *)(plVar23 + 2);
     }
     goto LAB_140197860;
   }
@@ -863,7 +863,7 @@ LAB_140197d58:
   lVar10 = uJson::as_int64((uJson *)&local_res8.array);
   *puVar3 = (int)lVar10;
   lVar12 = local_100;
-  param_3 = (char *)(plVar23 + 1);
+  vl = (char *)(plVar23 + 1);
   iVar24 = local_104;
   cVar21 = local_108;
   goto LAB_140197860;
@@ -880,13 +880,13 @@ switchD_140197ac8_caseD_6e:
 
 // 140197770  uJsonUnpack  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:623)
 
-int __cdecl uJsonUnpack(uJson param_1,char *param_2)
+int __cdecl uJsonUnpack(uJson json,char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = uJsonUnpack_va(param_1,param_2,local_res18);
+  iVar1 = uJsonUnpack_va(json,fmt,local_res18);
   return iVar1;
 }
 
@@ -943,7 +943,7 @@ void __thiscall uJson::skip(uJson *this)
 
 // 140196020  operator[]  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:673)
 
-uJson __thiscall uJson::operator[](uJson *this,uint param_1)
+uJson __thiscall uJson::operator[](uJson *this,uint idx)
 
 {
   byte bVar1;
@@ -956,7 +956,7 @@ uJson __thiscall uJson::operator[](uJson *this,uint param_1)
   int iVar6;
   
   uVar5._4_4_ = in_register_00000014;
-  uVar5._0_4_ = param_1;
+  uVar5._0_4_ = idx;
   pcVar2 = (this->field0_0x0).data;
   if (((*pcVar2 < '\b') && (*pcVar2 == '\x02')) && (pcVar4 = pcVar2 + 1, pcVar2[1] != '\x04')) {
     do {
@@ -994,7 +994,7 @@ LAB_1401960a5:
 
 // 1401960E0  operator[]  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:692)
 
-uJson __thiscall uJson::operator[](uJson *this,char *param_1)
+uJson __thiscall uJson::operator[](uJson *this,char *str)
 
 {
   byte bVar1;
@@ -1043,8 +1043,8 @@ uJson __thiscall uJson::operator[](uJson *this,char *param_1)
       if (bVar5 == bVar1) {
         iVar6 = 0;
         if (((bVar8 & 0xfa) == 0) && (iVar6 = 0, bVar8 != 4)) {
-          *(byte **)param_1 = pbVar3 + 2;
-          return (uJson)(uJson_u_0)param_1;
+          *(byte **)str = pbVar3 + 2;
+          return (uJson)(uJson_u_0)str;
         }
         do {
           bVar8 = *pbVar2;
@@ -1061,8 +1061,8 @@ uJson __thiscall uJson::operator[](uJson *this,char *param_1)
           }
           pbVar2 = pbVar2 + 1;
           if (iVar6 == 0) {
-            *(byte **)param_1 = pbVar2;
-            return (uJson)(uJson_u_0)param_1;
+            *(byte **)str = pbVar2;
+            return (uJson)(uJson_u_0)str;
           }
         } while( true );
       }
@@ -1109,8 +1109,8 @@ uJson __thiscall uJson::operator[](uJson *this,char *param_1)
       bVar8 = pbVar3[1];
     } while (bVar8 != 4);
   }
-  *(char **)param_1 = "\a";
-  return (uJson)(uJson_u_0)param_1;
+  *(char **)str = "\a";
+  return (uJson)(uJson_u_0)str;
 }
 
 
@@ -1224,13 +1224,13 @@ bool __thiscall uJson::is_real(uJson *this)
 
 // 1401980E0  unpack  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:757)
 
-int __thiscall uJson::unpack(uJson *this,char *param_1)
+int __thiscall uJson::unpack(uJson *this,char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = uJsonUnpack_va((uJson)(this->field0_0x0).array.data,param_1,local_res18);
+  iVar1 = uJsonUnpack_va((uJson)(this->field0_0x0).array.data,fmt,local_res18);
   return iVar1;
 }
 
@@ -1360,7 +1360,7 @@ void * __thiscall uJson::object_iter::as_void_ptr(object_iter *this)
 
 // 1401975D0  set_from_void_ptr  (<external>/workspace/iw8/shared/codware/ujson/ujson.cpp:832)
 
-void __thiscall uJson::object_iter::set_from_void_ptr(object_iter *this,void *param_1)
+void __thiscall uJson::object_iter::set_from_void_ptr(object_iter *this,void *p)
 
 {
   byte *pbVar1;
@@ -1369,10 +1369,10 @@ void __thiscall uJson::object_iter::set_from_void_ptr(object_iter *this,void *pa
   byte *pbVar4;
   int iVar5;
   
-  *(void **)this = param_1;
+  *(void **)this = p;
   puVar3 = &this->field_0x8;
-  *(void **)puVar3 = param_1;
-  if ((*(char *)param_1 == '\x04') || (*(char *)param_1 == '\a')) {
+  *(void **)puVar3 = p;
+  if ((*(char *)p == '\x04') || (*(char *)p == '\a')) {
     return;
   }
   pbVar4 = *(byte **)puVar3;

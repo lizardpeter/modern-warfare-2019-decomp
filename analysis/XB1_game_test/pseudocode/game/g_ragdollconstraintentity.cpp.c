@@ -27,113 +27,113 @@
 
 gentity_s * __cdecl
 G_RagdollConstraintEntity_Spawn
-          (gentity_s *param_1,hitLocation_t param_2,scr_string_t param_3,vec3_t *param_4,
-          bool param_5)
+          (gentity_s *corpseEnt,hitLocation_t hitLoc,scr_string_t boneName,vec3_t *boneOffset,
+          bool useSpikeVFX)
 
 {
   int iVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
-  scrContext_t *psVar4;
-  char *pcVar5;
-  undefined1 auVar6 [16];
+  scr_string_t tagName;
+  gentity_s *gEnt;
+  scrContext_t *psVar2;
+  char *pcVar3;
+  undefined1 auVar4 [16];
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
   ulonglong local_58;
-  undefined1 auVar7 [64];
+  undefined1 auVar5 [64];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (gentity_s *)0x0) {
+  if (corpseEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0xd,ASSERT_TYPE_ASSERT,"(corpseEnt)","%s");
   }
-  if (0x7fe < (ushort)(param_1->s).number) {
+  if (0x7fe < (ushort)(corpseEnt->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0xe,ASSERT_TYPE_ASSERT,
                        "(unsigned)( corpseEnt->s.number ) < (unsigned)( ENTITYNUM_NONE )",
                        "corpseEnt->s.number doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
   }
-  if (HITLOC_SOFT < param_2) {
+  if (HITLOC_SOFT < hitLoc) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0xf,ASSERT_TYPE_ASSERT,"(unsigned)( hitLoc ) < (unsigned)( HITLOC_NUM )",
                        "hitLoc doesn\'t index HITLOC_NUM\n\t%i not in [0, %i)");
   }
-  if (param_3 != 0) {
-    pgVar3 = G_Utils_SpawnEntity();
-    memset(&(pgVar3->s).lerp,0,0x70);
-    *(undefined8 *)(pgVar3->flags).m_flags = 0;
-    (pgVar3->flags).m_flags[0] = (pgVar3->flags).m_flags[0] | 0x200;
-    Scr_SetString(&pgVar3->script_classname,scr_const.ragdoll_constraint);
-    (pgVar3->s).eType = ET_RAGDOLL_CONSTRAINT;
-    SV_LinkEntity(pgVar3);
-    iVar1 = G_Utils_DObjBoneSpacePosToWorld(param_1,param_3,param_4,&local_68);
+  if (boneName != 0) {
+    gEnt = G_Utils_SpawnEntity();
+    memset(&(gEnt->s).lerp,0,0x70);
+    *(undefined8 *)(gEnt->flags).m_flags = 0;
+    (gEnt->flags).m_flags[0] = (gEnt->flags).m_flags[0] | 0x200;
+    Scr_SetString(&gEnt->script_classname,scr_const.ragdoll_constraint);
+    (gEnt->s).eType = ET_RAGDOLL_CONSTRAINT;
+    SV_LinkEntity(gEnt);
+    iVar1 = G_Utils_DObjBoneSpacePosToWorld(corpseEnt,boneName,boneOffset,&local_68);
     if (iVar1 == 0) {
-      psVar4 = ScriptContext_Server();
-      Scr_Error(COM_ERR_1841,psVar4,
+      psVar2 = ScriptContext_Server();
+      Scr_Error(COM_ERR_1841,psVar2,
                 "ERROR: G_RagdollConstraintEntity_Spawn(), failed to find bone.  Will not spawn.");
-      pgVar3 = (gentity_s *)0x0;
+      gEnt = (gentity_s *)0x0;
     }
     else {
-      pcVar5 = Ragdoll_GetBoneNameForHitLocation(param_2);
-      if (pcVar5 == (char *)0x0) {
-        param_2 = HITLOC_TORSO_UPR;
-        pcVar5 = Ragdoll_GetBoneNameForHitLocation(HITLOC_TORSO_UPR);
-        if (pcVar5 == (char *)0x0) {
-          psVar4 = ScriptContext_Server();
-          pcVar5 = va(
+      pcVar3 = Ragdoll_GetBoneNameForHitLocation(hitLoc);
+      if (pcVar3 == (char *)0x0) {
+        hitLoc = HITLOC_TORSO_UPR;
+        pcVar3 = Ragdoll_GetBoneNameForHitLocation(HITLOC_TORSO_UPR);
+        if (pcVar3 == (char *)0x0) {
+          psVar2 = ScriptContext_Server();
+          pcVar3 = va(
                      "ERROR: G_RagdollConstraintEntity_Spawn(), failed to find valid boneName for hitLoc %i.  Will not spawn."
                      );
-          Scr_Error(COM_ERR_1842,psVar4,pcVar5);
+          Scr_Error(COM_ERR_1842,psVar2,pcVar3);
           return (gentity_s *)0x0;
         }
       }
-      sVar2 = SL_FindLowercaseString(pcVar5);
-      if (sVar2 == 0) {
+      tagName = SL_FindLowercaseString(pcVar3);
+      if (tagName == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp"
                            ,0x36,ASSERT_TYPE_ASSERT,
                            "(hitLocationBoneName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      iVar1 = G_Utils_DObjWorldPosToBoneSpace(param_1,sVar2,&local_68,&local_78);
+      iVar1 = G_Utils_DObjWorldPosToBoneSpace(corpseEnt,tagName,&local_68,&local_78);
       if (iVar1 == 0) {
-        psVar4 = ScriptContext_Server();
-        SL_ConvertToString(param_3);
-        pcVar5 = va(
+        psVar2 = ScriptContext_Server();
+        SL_ConvertToString(boneName);
+        pcVar3 = va(
                    "ERROR: G_RagdollConstraintEntity_Spawn(), failed to transform point into bone space for bone name %s.  Will not spawn."
                    );
-        Scr_Error(COM_ERR_1843,psVar4,pcVar5);
-        pgVar3 = (gentity_s *)0x0;
+        Scr_Error(COM_ERR_1843,psVar2,pcVar3);
+        gEnt = (gentity_s *)0x0;
       }
       else {
-        (pgVar3->s).otherEntityNum = (param_1->s).number;
-        (pgVar3->s).lerp.u.actor.species = (uchar)param_2;
-        auVar6._0_12_ = ZEXT812(0);
-        auVar6._12_4_ = 0;
-        auVar7 = ZEXT1664(auVar6);
-        auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(local_78.v[0] + 0.5)),1);
-        iVar1 = I_clamp((int)auVar6._0_4_,-0xfd,0xfe);
-        (pgVar3->s).lerp.u.actor.unittype = (uchar)iVar1;
-        auVar6 = vroundss_avx(auVar7._0_16_,ZEXT416((uint)(local_78.v[1] + 0.5)),1);
-        iVar1 = I_clamp((int)auVar6._0_4_,-0xfd,0xfe);
-        (pgVar3->s).lerp.u.actor.stepMove = (uchar)iVar1;
-        auVar6 = vroundss_avx(auVar7._0_16_,ZEXT416((uint)(local_78.v[2] + 0.5)),1);
-        iVar1 = I_clamp((int)auVar6._0_4_,-0xfd,0xfe);
-        (pgVar3->s).lerp.u.actor.flags = (uchar)iVar1;
-        *(uint *)((longlong)&(pgVar3->s).lerp.u + 8) = (uint)param_5;
-        if ((param_1->c).item[0].ammoCount != 0x7ff) {
+        (gEnt->s).otherEntityNum = (corpseEnt->s).number;
+        (gEnt->s).lerp.u.actor.species = (uchar)hitLoc;
+        auVar4._0_12_ = ZEXT812(0);
+        auVar4._12_4_ = 0;
+        auVar5 = ZEXT1664(auVar4);
+        auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(local_78.v[0] + 0.5)),1);
+        iVar1 = I_clamp((int)auVar4._0_4_,-0xfd,0xfe);
+        (gEnt->s).lerp.u.actor.unittype = (uchar)iVar1;
+        auVar4 = vroundss_avx(auVar5._0_16_,ZEXT416((uint)(local_78.v[1] + 0.5)),1);
+        iVar1 = I_clamp((int)auVar4._0_4_,-0xfd,0xfe);
+        (gEnt->s).lerp.u.actor.stepMove = (uchar)iVar1;
+        auVar4 = vroundss_avx(auVar5._0_16_,ZEXT416((uint)(local_78.v[2] + 0.5)),1);
+        iVar1 = I_clamp((int)auVar4._0_4_,-0xfd,0xfe);
+        (gEnt->s).lerp.u.actor.flags = (uchar)iVar1;
+        *(uint *)((longlong)&(gEnt->s).lerp.u + 8) = (uint)useSpikeVFX;
+        if ((corpseEnt->c).item[0].ammoCount != 0x7ff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp"
                              ,0x48,ASSERT_TYPE_ASSERT,
                              "(corpseEnt->c.corpse.ragdollConstraintEnt == ENTITYNUM_NONE)","%s");
         }
-        *(int *)&param_1->c = (int)(pgVar3->s).number;
+        *(int *)&corpseEnt->c = (int)(gEnt->s).number;
       }
     }
-    return pgVar3;
+    return gEnt;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
@@ -191,34 +191,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_RagdollConstraintEntity_Update(gentity_s *param_1)
+void __cdecl G_RagdollConstraintEntity_Update(gentity_s *ent)
 
 {
   ushort uVar1;
   entityType_s eVar2;
   gentity_s *pgVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x51,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if ((param_1->s).eType != ET_RAGDOLL_CONSTRAINT) {
+  if ((ent->s).eType != ET_RAGDOLL_CONSTRAINT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x52,ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_RAGDOLL_CONSTRAINT)","%s");
   }
-  if (param_1->tagInfo != (EntityTagInfo *)0x0) {
-    G_GeneralLink(param_1);
+  if (ent->tagInfo != (EntityTagInfo *)0x0) {
+    G_GeneralLink(ent);
   }
-  if (0x7ff < (ushort)(param_1->s).otherEntityNum) {
+  if (0x7ff < (ushort)(ent->s).otherEntityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x5c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( ent->s.otherEntityNum ) < (unsigned)( ( 2048 ) )",
                        "ent->s.otherEntityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_1->s).otherEntityNum;
+  uVar1 = (ent->s).otherEntityNum;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -242,7 +242,7 @@ void __cdecl G_RagdollConstraintEntity_Update(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x5d,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( ent->s.otherEntityNum ))","%s");
   }
-  pgVar3 = level.gentities + (param_1->s).otherEntityNum;
+  pgVar3 = level.gentities + (ent->s).otherEntityNum;
   if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7bf,
@@ -250,7 +250,7 @@ void __cdecl G_RagdollConstraintEntity_Update(gentity_s *param_1)
   }
   eVar2 = (pgVar3->s).eType;
   if ((eVar2 < ET_PHYSICS_CHILD) && ((0x240004U >> (eVar2 & 0x1f) & 1) != 0)) {
-    if ((pgVar3->c).item[0].ammoCount != (int)(param_1->s).number) {
+    if ((pgVar3->c).item[0].ammoCount != (int)(ent->s).number) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp"
                          ,0x60,ASSERT_TYPE_ASSERT,
@@ -302,19 +302,19 @@ void __cdecl G_RagdollConstraintEntity_Update(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_RagdollConstraintEntity_NotifyConstraintFree(gentity_s *param_1)
+void __cdecl G_RagdollConstraintEntity_NotifyConstraintFree(gentity_s *ent)
 
 {
   ushort uVar1;
   entityType_s eVar2;
   gentity_s *pgVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x67,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar1 = (param_1->s).number;
+  uVar1 = (ent->s).number;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -338,12 +338,12 @@ void __cdecl G_RagdollConstraintEntity_NotifyConstraintFree(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x68,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( ent->s.number ))","%s");
   }
-  if ((param_1->s).eType != ET_RAGDOLL_CONSTRAINT) {
+  if ((ent->s).eType != ET_RAGDOLL_CONSTRAINT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x69,ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_RAGDOLL_CONSTRAINT)","%s");
   }
-  uVar1 = (param_1->s).otherEntityNum;
+  uVar1 = (ent->s).otherEntityNum;
   if ((uVar1 != 0) && (uVar1 != 0x7ff)) {
     if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -369,7 +369,7 @@ void __cdecl G_RagdollConstraintEntity_NotifyConstraintFree(gentity_s *param_1)
                          ,0x6d,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( ent->s.otherEntityNum ))","%s")
       ;
     }
-    pgVar3 = level.gentities + (param_1->s).otherEntityNum;
+    pgVar3 = level.gentities + (ent->s).otherEntityNum;
     if (pgVar3 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7bf,
@@ -383,7 +383,7 @@ void __cdecl G_RagdollConstraintEntity_NotifyConstraintFree(gentity_s *param_1)
     }
     (pgVar3->c).item[0].ammoCount = 0x7ff;
   }
-  (param_1->s).otherEntityNum = 0x7ff;
+  (ent->s).otherEntityNum = 0x7ff;
   return;
 }
 
@@ -428,19 +428,19 @@ void __cdecl G_RagdollConstraintEntity_NotifyConstraintFree(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_RagdollConstraintEntity_NotifyCorpseFree(gentity_s *param_1)
+void __cdecl G_RagdollConstraintEntity_NotifyCorpseFree(gentity_s *corpseEnt)
 
 {
   ushort uVar1;
   entityType_s eVar2;
   uint uVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (corpseEnt == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x78,ASSERT_TYPE_ASSERT,"(corpseEnt)","%s");
   }
-  uVar1 = (param_1->s).number;
+  uVar1 = (corpseEnt->s).number;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -464,13 +464,13 @@ void __cdecl G_RagdollConstraintEntity_NotifyCorpseFree(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x79,ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( corpseEnt->s.number ))","%s");
   }
-  eVar2 = (param_1->s).eType;
+  eVar2 = (corpseEnt->s).eType;
   if ((ET_ACTOR_CORPSE < eVar2) || ((0x240004U >> (eVar2 & 0x1f) & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x7a,ASSERT_TYPE_ASSERT,"(BG_IsCorpseEntity( &corpseEnt->s ))","%s");
   }
-  if (0x7ff < (param_1->c).coverWall.coverIdx) {
+  if (0x7ff < (corpseEnt->c).coverWall.coverIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp",
                        0x7b,ASSERT_TYPE_ASSERT,
@@ -479,7 +479,7 @@ void __cdecl G_RagdollConstraintEntity_NotifyCorpseFree(gentity_s *param_1)
                        "corpseEnt->c.corpse.ragdollConstraintEnt doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                       );
   }
-  uVar3 = (param_1->c).coverWall.coverIdx;
+  uVar3 = (corpseEnt->c).coverWall.coverIdx;
   if (uVar3 != 0x7ff) {
     if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -505,7 +505,7 @@ void __cdecl G_RagdollConstraintEntity_NotifyCorpseFree(gentity_s *param_1)
                          ,0x80,ASSERT_TYPE_ASSERT,
                          "(G_IsEntityInUse( corpseEnt->c.corpse.ragdollConstraintEnt ))","%s");
     }
-    if (level.gentities[(param_1->c).item[0].ammoCount].s.eType != ET_RAGDOLL_CONSTRAINT) {
+    if (level.gentities[(corpseEnt->c).item[0].ammoCount].s.eType != ET_RAGDOLL_CONSTRAINT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ragdollconstraintentity.cpp"
                          ,0x82,ASSERT_TYPE_ASSERT,"(ent->s.eType == ET_RAGDOLL_CONSTRAINT)","%s");
@@ -516,8 +516,8 @@ void __cdecl G_RagdollConstraintEntity_NotifyCorpseFree(gentity_s *param_1)
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
     (**(code **)(GUtils::ms_gUtils->_padding_ + 0x28))
-              (GUtils::ms_gUtils,level.gentities + (param_1->c).item[0].ammoCount);
-    (param_1->c).item[0].ammoCount = 0x7ff;
+              (GUtils::ms_gUtils,level.gentities + (corpseEnt->c).item[0].ammoCount);
+    (corpseEnt->c).item[0].ammoCount = 0x7ff;
   }
   return;
 }

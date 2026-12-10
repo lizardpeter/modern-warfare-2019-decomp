@@ -3,24 +3,24 @@
 // 1436EACC0  bdUnoTermsOfService  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunotermsofservice.cpp:22)
 
 bdUnoTermsOfService * __thiscall
-bdUnoTermsOfService::bdUnoTermsOfService(bdUnoTermsOfService *this,char *param_1)
+bdUnoTermsOfService::bdUnoTermsOfService(bdUnoTermsOfService *this,char *client)
 
 {
-  char *pcVar1;
+  char *dst;
   
   this->_padding_ = (longlong)&_vftable_;
   this->m_version = 0;
   this->m_type = BD_TOS_TYPE_PLAIN;
   memset(this->m_dateAccepted,0,0x19045);
-  pcVar1 = this->m_client;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_client;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_client[8] = '\0';
   this->m_client[9] = '\0';
   this->m_client[10] = '\0';
@@ -77,7 +77,7 @@ bdUnoTermsOfService::bdUnoTermsOfService(bdUnoTermsOfService *this,char *param_1
   this->m_client[0x3d] = '\0';
   this->m_client[0x3e] = '\0';
   this->m_client[0x3f] = '\0';
-  bdStrlcpy(pcVar1,param_1,0x40);
+  bdStrlcpy(dst,client,0x40);
   return this;
 }
 
@@ -95,17 +95,17 @@ void __thiscall bdUnoTermsOfService::~bdUnoTermsOfService(bdUnoTermsOfService *t
 // 1436EB060  serializeToJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunotermsofservice.cpp:38)
 
 bool __thiscall
-bdUnoTermsOfService::serializeToJSON(bdUnoTermsOfService *this,bdJSONSerializer *param_1)
+bdUnoTermsOfService::serializeToJSON(bdUnoTermsOfService *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   
-  if (param_1 != (bdJSONSerializer *)0x0) {
-    bVar1 = bdJSONSerializer::writeBeginObject(param_1,this->m_client);
+  if (json != (bdJSONSerializer *)0x0) {
+    bVar1 = bdJSONSerializer::writeBeginObject(json,this->m_client);
     if (bVar1) {
-      bVar1 = bdJSONSerializer::writeUInt32(param_1,"version",this->m_version,false);
+      bVar1 = bdJSONSerializer::writeUInt32(json,"version",this->m_version,false);
       if (bVar1) {
-        bVar1 = bdJSONSerializer::writeEndObject(param_1);
+        bVar1 = bdJSONSerializer::writeEndObject(json);
         if (bVar1) {
           return true;
         }
@@ -119,81 +119,80 @@ bdUnoTermsOfService::serializeToJSON(bdUnoTermsOfService *this,bdJSONSerializer 
 // 1436EADE0  deserializeFromJSON  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdsingleidentity/bdunotermsofservice.cpp:51)
 
 bool __thiscall
-bdUnoTermsOfService::deserializeFromJSON(bdUnoTermsOfService *this,bdJSONDeserializer *param_1)
+bdUnoTermsOfService::deserializeFromJSON(bdUnoTermsOfService *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
-  char *pcVar2;
-  bool bVar3;
+  char *key;
+  bool bVar2;
   
-  bVar3 = param_1->m_type == BD_JSON_OBJECT;
-  if (bVar3) {
-    bVar1 = bdJSONDeserializer::hasKey(param_1,this->m_client);
+  bVar2 = json->m_type == BD_JSON_OBJECT;
+  if (bVar2) {
+    bVar1 = bdJSONDeserializer::hasKey(json,this->m_client);
     if (bVar1) {
-      pcVar2 = this->m_client;
+      key = this->m_client;
 LAB_1436eae41:
-      bVar3 = bdJSONDeserializer::getUInt32(param_1,pcVar2,&this->m_version);
+      bVar2 = bdJSONDeserializer::getUInt32(json,key,&this->m_version);
     }
     else {
-      bVar1 = bdJSONDeserializer::hasKey(param_1,"version");
+      bVar1 = bdJSONDeserializer::hasKey(json,"version");
       if (bVar1) {
-        pcVar2 = "version";
+        key = "version";
         goto LAB_1436eae41;
       }
     }
-    bVar1 = bdJSONDeserializer::hasKey(param_1,"dateAccepted");
+    bVar1 = bdJSONDeserializer::hasKey(json,"dateAccepted");
     if (bVar1) {
-      if ((bVar3 == false) ||
-         (bVar3 = bdJSONDeserializer::getString(param_1,"dateAccepted",this->m_dateAccepted,0x15),
-         !bVar3)) {
-        bVar3 = false;
+      if ((bVar2 == false) ||
+         (bVar2 = bdJSONDeserializer::getString(json,"dateAccepted",this->m_dateAccepted,0x15),
+         !bVar2)) {
+        bVar2 = false;
       }
       else {
-        bVar3 = true;
+        bVar2 = true;
       }
     }
-    bVar1 = bdJSONDeserializer::hasKey(param_1,"locale");
+    bVar1 = bdJSONDeserializer::hasKey(json,"locale");
     if (bVar1) {
-      if ((bVar3 == false) ||
-         (bVar3 = bdJSONDeserializer::getString(param_1,"locale",this->m_locale,6), !bVar3)) {
-        bVar3 = false;
+      if ((bVar2 == false) ||
+         (bVar2 = bdJSONDeserializer::getString(json,"locale",this->m_locale,6), !bVar2)) {
+        bVar2 = false;
       }
       else {
-        bVar3 = true;
+        bVar2 = true;
       }
     }
-    bVar1 = bdJSONDeserializer::hasKey(param_1,"created");
+    bVar1 = bdJSONDeserializer::hasKey(json,"created");
     if (bVar1) {
-      if ((bVar3 == false) ||
-         (bVar3 = bdJSONDeserializer::getString(param_1,"created",this->m_created,0x15), !bVar3)) {
-        bVar3 = false;
+      if ((bVar2 == false) ||
+         (bVar2 = bdJSONDeserializer::getString(json,"created",this->m_created,0x15), !bVar2)) {
+        bVar2 = false;
       }
       else {
-        bVar3 = true;
+        bVar2 = true;
       }
     }
-    bVar1 = bdJSONDeserializer::hasKey(param_1,"updated");
+    bVar1 = bdJSONDeserializer::hasKey(json,"updated");
     if (bVar1) {
-      if ((bVar3 == false) ||
-         (bVar3 = bdJSONDeserializer::getString(param_1,"updated",this->m_updated,0x15), !bVar3)) {
-        bVar3 = false;
+      if ((bVar2 == false) ||
+         (bVar2 = bdJSONDeserializer::getString(json,"updated",this->m_updated,0x15), !bVar2)) {
+        bVar2 = false;
       }
       else {
-        bVar3 = true;
+        bVar2 = true;
       }
     }
-    bVar1 = bdJSONDeserializer::hasKey(param_1,"content");
+    bVar1 = bdJSONDeserializer::hasKey(json,"content");
     if (bVar1) {
-      if ((bVar3 != false) &&
-         (bVar3 = bdJSONDeserializer::getString(param_1,"content",this->m_content,0x19000), bVar3))
-      {
+      if ((bVar2 != false) &&
+         (bVar2 = bdJSONDeserializer::getString(json,"content",this->m_content,0x19000), bVar2)) {
         return true;
       }
       goto LAB_1436eaf8a;
     }
   }
-  if (bVar3 != false) {
-    return bVar3;
+  if (bVar2 != false) {
+    return bVar2;
   }
 LAB_1436eaf8a:
   bdLogMessage(BD_LOG_ERROR,"err/","bdSingleIdentity/bdUnoTermsOfService",

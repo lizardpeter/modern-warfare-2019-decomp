@@ -20,10 +20,10 @@ XCamValues * __thiscall XCamValues::XCamValues(XCamValues *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-XCamData * __thiscall XCamData::XCamData(XCamData *this,LocalClientNum_t param_1)
+XCamData * __thiscall XCamData::XCamData(XCamData *this,LocalClientNum_t localClientNum)
 
 {
-  this->m_localClientNum = param_1;
+  this->m_localClientNum = localClientNum;
   (this->m_values).apertureType = XCAM_FOV_APERTURE;
   (this->m_values).focusShiftMultiplier = 1.0;
   *(undefined8 *)&(this->m_values).origin = 0;
@@ -75,13 +75,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall XCamData::Init(XCamData *this,XCam *param_1)
+void __thiscall XCamData::Init(XCamData *this,XCam *xcam)
 
 {
   *(undefined8 *)&this->m_origin = 0;
   (this->m_origin).v[2] = 0.0;
   this->m_quat = quat_identity;
-  this->m_xcam = param_1;
+  this->m_xcam = xcam;
   this->m_startTime = -1;
   this->m_animTime = -1.0;
   this->m_subCamera = 0x1e;
@@ -162,15 +162,15 @@ XCam * __thiscall XCamData::GetActiveXCam(XCamData *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall XCamData::SetSceneTransform(XCamData *this,vec3_t *param_1,vec4_t *param_2)
+void __thiscall XCamData::SetSceneTransform(XCamData *this,vec3_t *origin,vec4_t *quat)
 
 {
   undefined8 uVar1;
   
-  *(undefined8 *)&this->m_origin = *(undefined8 *)param_1;
-  (this->m_origin).v[2] = param_1->v[2];
-  uVar1 = *(undefined8 *)(param_2->v + 2);
-  *(undefined8 *)&this->m_quat = *(undefined8 *)param_2;
+  *(undefined8 *)&this->m_origin = *(undefined8 *)origin;
+  (this->m_origin).v[2] = origin->v[2];
+  uVar1 = *(undefined8 *)(quat->v + 2);
+  *(undefined8 *)&this->m_quat = *(undefined8 *)quat;
   *(undefined8 *)((longlong)&this->m_quat + 8) = uVar1;
   return;
 }
@@ -180,10 +180,10 @@ void __thiscall XCamData::SetSceneTransform(XCamData *this,vec3_t *param_1,vec4_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall XCamData::SetStartTime(XCamData *this,int param_1)
+void __thiscall XCamData::SetStartTime(XCamData *this,int startTime)
 
 {
-  this->m_startTime = param_1;
+  this->m_startTime = startTime;
   this->m_animTime = -1.0;
   return;
 }
@@ -193,10 +193,10 @@ void __thiscall XCamData::SetStartTime(XCamData *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall XCamData::SetAnimTime(XCamData *this,float param_1)
+void __thiscall XCamData::SetAnimTime(XCamData *this,float animTime)
 
 {
-  this->m_animTime = param_1;
+  this->m_animTime = animTime;
   this->m_startTime = -1;
   return;
 }
@@ -206,10 +206,10 @@ void __thiscall XCamData::SetAnimTime(XCamData *this,float param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall XCamData::SetActiveSubCamera(XCamData *this,int param_1)
+void __thiscall XCamData::SetActiveSubCamera(XCamData *this,int subCamera)
 
 {
-  this->m_subCamera = param_1;
+  this->m_subCamera = subCamera;
   return;
 }
 
@@ -229,12 +229,12 @@ int __thiscall XCamData::GetActiveSubCamera(XCamData *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall XCamData::SetTraceInfo(XCamData *this,vec3_t *param_1,short param_2)
+void __thiscall XCamData::SetTraceInfo(XCamData *this,vec3_t *worldOrigin,short ignoreEntity)
 
 {
-  *(undefined8 *)&this->m_traceOriginWorld = *(undefined8 *)param_1;
-  (this->m_traceOriginWorld).v[2] = param_1->v[2];
-  this->m_traceIgnoreEntity = param_2;
+  *(undefined8 *)&this->m_traceOriginWorld = *(undefined8 *)worldOrigin;
+  (this->m_traceOriginWorld).v[2] = worldOrigin->v[2];
+  this->m_traceIgnoreEntity = ignoreEntity;
   this->m_traceOriginValid = true;
   return;
 }
@@ -260,31 +260,31 @@ void __thiscall XCamData::ClearWorldTraceOrigin(XCamData *this)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall XCamData::CalcValues(XCamData *this,int param_1,bool param_2)
+void __thiscall XCamData::CalcValues(XCamData *this,int currentTime,bool performTrace)
 
 {
-  Physics_WorldId PVar1;
-  int iVar2;
-  XCamCamera *pXVar3;
-  XCamFrame *pXVar4;
-  hknpShape *phVar5;
-  hkMemoryAllocator *phVar6;
-  XCam *pXVar7;
-  uint uVar8;
-  XCamFrame *pXVar9;
-  char *pcVar10;
-  int iVar11;
-  int iVar12;
-  XCamValues *pXVar13;
-  undefined1 auVar14 [64];
+  Physics_WorldId worldId;
+  int iVar1;
+  XCamCamera *pXVar2;
+  XCamFrame *pXVar3;
+  hknpShape *shape;
+  hkMemoryAllocator *phVar4;
+  XCam *pXVar5;
+  uint uVar6;
+  XCamFrame *pXVar7;
+  char *expr;
+  int iVar8;
+  int iVar9;
+  XCamValues *end;
+  undefined1 auVar10 [64];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
+  float fVar13;
+  float fVar14;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
   undefined1 auStackY_1e8 [32];
   undefined1 local_180 [16];
   undefined4 local_170;
@@ -311,10 +311,10 @@ void __thiscall XCamData::CalcValues(XCamData *this,int param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(IsActive())","%s");
   }
-  iVar11 = this->m_startTime;
-  fVar21 = 0.0;
-  auVar20 = ZEXT464(0x3f800000);
-  if (iVar11 < 1) {
+  iVar8 = this->m_startTime;
+  fVar17 = 0.0;
+  auVar16 = ZEXT464(0x3f800000);
+  if (iVar8 < 1) {
     if ((this->m_animTime < 0.0) || (1.0 < this->m_animTime)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0x85,
@@ -322,107 +322,107 @@ void __thiscall XCamData::CalcValues(XCamData *this,int param_1,bool param_2)
                          "( 0.0f ) <= ( m_animTime ) && ( m_animTime ) <= ( 1.0f )",
                          "m_animTime not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    pXVar7 = this->m_xcam;
-    fVar17 = ((float)pXVar7->frames / (float)pXVar7->frameRate) * this->m_animTime;
-    iVar11 = this->m_startTime;
+    pXVar5 = this->m_xcam;
+    fVar13 = ((float)pXVar5->frames / (float)pXVar5->frameRate) * this->m_animTime;
+    iVar8 = this->m_startTime;
   }
   else {
-    fVar17 = (float)(param_1 - iVar11) * 0.001;
-    pXVar7 = this->m_xcam;
+    fVar13 = (float)(currentTime - iVar8) * 0.001;
+    pXVar5 = this->m_xcam;
   }
-  iVar2 = this->m_lerpEndTime;
-  iVar12 = this->m_forcedFrame;
-  if (param_1 < iVar2) {
-    auVar15 = vminss_avx(ZEXT416((uint)(1.0 - (float)(iVar2 - param_1) / (float)(iVar2 - iVar11))),
-                         auVar20._0_16_);
-    auVar19 = ZEXT1664(auVar15);
-    if (pXVar7->easeAnimationsOut != false) {
-      fVar17 = 1.0 - auVar15._0_4_;
-      auVar19 = ZEXT464((uint)(1.0 - fVar17 * fVar17));
+  iVar1 = this->m_lerpEndTime;
+  iVar9 = this->m_forcedFrame;
+  if (currentTime < iVar1) {
+    auVar11 = vminss_avx(ZEXT416((uint)(1.0 - (float)(iVar1 - currentTime) / (float)(iVar1 - iVar8))
+                                ),auVar16._0_16_);
+    auVar15 = ZEXT1664(auVar11);
+    if (pXVar5->easeAnimationsOut != false) {
+      fVar13 = 1.0 - auVar11._0_4_;
+      auVar15 = ZEXT464((uint)(1.0 - fVar13 * fVar13));
     }
   }
-  else if (iVar12 == -1) {
-    if (pXVar7->looping == false) {
-      auVar19._0_4_ = I_fclamp((float)pXVar7->frameRate * fVar17,0.0,(float)pXVar7->frames - 1.0);
-      auVar19._4_60_ = extraout_var_00;
-      auVar15 = auVar19._0_16_;
-      pXVar7 = this->m_xcam;
+  else if (iVar9 == -1) {
+    if (pXVar5->looping == false) {
+      auVar15._0_4_ = I_fclamp((float)pXVar5->frameRate * fVar13,0.0,(float)pXVar5->frames - 1.0);
+      auVar15._4_60_ = extraout_var_00;
+      auVar11 = auVar15._0_16_;
+      pXVar5 = this->m_xcam;
     }
     else {
-      if (pXVar7->frames == 1) {
-        auVar19 = ZEXT864(0);
+      if (pXVar5->frames == 1) {
+        auVar15 = ZEXT864(0);
         goto LAB_1403dd73e;
       }
-      auVar14._0_4_ = fmodf((float)pXVar7->frameRate * fVar17,(float)pXVar7->frames - 1.0);
-      auVar14._4_60_ = extraout_var;
-      auVar15 = auVar14._0_16_;
+      auVar10._0_4_ = fmodf((float)pXVar5->frameRate * fVar13,(float)pXVar5->frames - 1.0);
+      auVar10._4_60_ = extraout_var;
+      auVar11 = auVar10._0_16_;
     }
-    auVar19 = ZEXT1664(auVar15);
+    auVar15 = ZEXT1664(auVar11);
   }
   else {
-    auVar19 = ZEXT864(0);
+    auVar15 = ZEXT864(0);
   }
 LAB_1403dd73e:
-  if (iVar12 == -1) {
-    if (param_1 < iVar2) {
-      iVar11 = 0;
-      iVar12 = 0;
+  if (iVar9 == -1) {
+    if (currentTime < iVar1) {
+      iVar8 = 0;
+      iVar9 = 0;
     }
     else {
-      auVar16._4_8_ = SUB128(ZEXT812(0),4);
-      auVar16._0_4_ = auVar19._0_4_;
-      auVar16._12_4_ = 0;
-      auVar15._0_12_ = ZEXT812(0);
-      auVar15._12_4_ = 0;
-      auVar15 = vroundss_avx(auVar15,auVar16,1);
-      iVar12 = (int)auVar15._0_4_;
-      auVar19 = ZEXT464((uint)(auVar19._0_4_ - (float)iVar12));
-      iVar11 = iVar12 + 1;
-      if (pXVar7->frames <= iVar11) {
-        if (pXVar7->looping == false) {
-          iVar11 = pXVar7->frames + -1;
+      auVar12._4_8_ = SUB128(ZEXT812(0),4);
+      auVar12._0_4_ = auVar15._0_4_;
+      auVar12._12_4_ = 0;
+      auVar11._0_12_ = ZEXT812(0);
+      auVar11._12_4_ = 0;
+      auVar11 = vroundss_avx(auVar11,auVar12,1);
+      iVar9 = (int)auVar11._0_4_;
+      auVar15 = ZEXT464((uint)(auVar15._0_4_ - (float)iVar9));
+      iVar8 = iVar9 + 1;
+      if (pXVar5->frames <= iVar8) {
+        if (pXVar5->looping == false) {
+          iVar8 = pXVar5->frames + -1;
         }
         else {
-          iVar11 = 0;
+          iVar8 = 0;
         }
       }
     }
   }
   else {
-    iVar11 = this->m_forcedFrame;
-    iVar12 = iVar11;
+    iVar8 = this->m_forcedFrame;
+    iVar9 = iVar8;
   }
-  uVar8 = this->m_subCamera;
-  if (uVar8 == 0x1e) {
-    if ((pXVar7->cameraCount < 2) || (pXVar7->cameraSwitchParams == (XCamCameraSwitchParams *)0x0))
+  uVar6 = this->m_subCamera;
+  if (uVar6 == 0x1e) {
+    if ((pXVar5->cameraCount < 2) || (pXVar5->cameraSwitchParams == (XCamCameraSwitchParams *)0x0))
     {
-      uVar8 = 0;
+      uVar6 = 0;
     }
     else {
-      uVar8 = pXVar7->cameraSwitchParams[iVar12].camera1Index;
+      uVar6 = pXVar5->cameraSwitchParams[iVar9].camera1Index;
     }
   }
-  if ((uint)pXVar7->cameraCount <= uVar8) {
+  if ((uint)pXVar5->cameraCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( camIndex ) < (unsigned)( m_xcam->cameraCount )",
                        "camIndex doesn\'t index m_xcam->cameraCount\n\t%i not in [0, %i)");
   }
-  pXVar7 = this->m_xcam;
-  pXVar3 = pXVar7->cameras;
-  pXVar4 = pXVar3[(int)uVar8].animationFrames;
-  if (param_1 < iVar2) {
-    pXVar9 = &this->m_lerpFrame;
+  pXVar5 = this->m_xcam;
+  pXVar2 = pXVar5->cameras;
+  pXVar3 = pXVar2[(int)uVar6].animationFrames;
+  if (currentTime < iVar1) {
+    pXVar7 = &this->m_lerpFrame;
   }
   else {
-    pXVar9 = pXVar4 + iVar12;
+    pXVar7 = pXVar3 + iVar9;
   }
-  if (param_1 < iVar2) {
-    local_f8.v[0] = pXVar4[iVar11].origin.v[0] - (pXVar7->offset).v[0];
-    local_f8.v[1] = pXVar4[iVar11].origin.v[1] - (pXVar7->offset).v[1];
-    local_f8.v[2] = pXVar4[iVar11].origin.v[2] - (pXVar7->offset).v[2];
-    QuatMultiply(&this->m_quat,&pXVar7->rotationOffsetInv,&local_e8);
+  if (currentTime < iVar1) {
+    local_f8.v[0] = pXVar3[iVar8].origin.v[0] - (pXVar5->offset).v[0];
+    local_f8.v[1] = pXVar3[iVar8].origin.v[1] - (pXVar5->offset).v[1];
+    local_f8.v[2] = pXVar3[iVar8].origin.v[2] - (pXVar5->offset).v[2];
+    QuatMultiply(&this->m_quat,&pXVar5->rotationOffsetInv,&local_e8);
     RotatePoint(&local_f8.xyz,&local_e8,&local_108.xyz);
     local_f8.v[0] = local_108.v[0] + (this->m_origin).v[0];
     local_f8.v[1] = local_108.v[1] + (this->m_origin).v[1];
@@ -430,14 +430,14 @@ LAB_1403dd73e:
     local_108.v[0] = local_f8.v[0] - (this->m_lerpFrame).origin.v[0];
     local_108.v[1] = local_f8.v[1] - (this->m_lerpFrame).origin.v[1];
     local_108.v[2] = local_f8.v[2] - (this->m_lerpFrame).origin.v[2];
-    fVar17 = auVar19._0_4_;
-    (this->m_values).origin.v[0] = local_108.v[0] * fVar17 + (pXVar9->origin).v[0];
-    (this->m_values).origin.v[1] = local_108.v[1] * fVar17 + (pXVar9->origin).v[1];
-    (this->m_values).origin.v[2] = local_108.v[2] * fVar17 + (pXVar9->origin).v[2];
-    if (((((uint)pXVar4[iVar11].angleQuat.v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)pXVar4[iVar11].angleQuat.v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)pXVar4[iVar11].angleQuat.v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)pXVar4[iVar11].angleQuat.v[3] & 0x7f800000) == 0x7f800000)))) {
+    fVar13 = auVar15._0_4_;
+    (this->m_values).origin.v[0] = local_108.v[0] * fVar13 + (pXVar7->origin).v[0];
+    (this->m_values).origin.v[1] = local_108.v[1] * fVar13 + (pXVar7->origin).v[1];
+    (this->m_values).origin.v[2] = local_108.v[2] * fVar13 + (pXVar7->origin).v[2];
+    if (((((uint)pXVar3[iVar8].angleQuat.v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)pXVar3[iVar8].angleQuat.v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)pXVar3[iVar8].angleQuat.v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)pXVar3[iVar8].angleQuat.v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0xe8,
                          ASSERT_TYPE_SANITY,
@@ -454,7 +454,7 @@ LAB_1403dd73e:
                          "( !IS_NAN( ( m_quat )[0] ) && !IS_NAN( ( m_quat )[1] ) && !IS_NAN( ( m_quat )[2] ) && !IS_NAN( ( m_quat )[3] ) )"
                          ,"%s");
     }
-    QuatMultiply(&pXVar4[iVar11].angleQuat,&this->m_quat,&local_108);
+    QuatMultiply(&pXVar3[iVar8].angleQuat,&this->m_quat,&local_108);
     if ((((((uint)local_108.v[0] & 0x7f800000) == 0x7f800000) ||
          (((uint)local_108.v[1] & 0x7f800000) == 0x7f800000)) ||
         (((uint)local_108.v[2] & 0x7f800000) == 0x7f800000)) ||
@@ -465,11 +465,11 @@ LAB_1403dd73e:
                          "( !IS_NAN( ( use_quat )[0] ) && !IS_NAN( ( use_quat )[1] ) && !IS_NAN( ( use_quat )[2] ) && !IS_NAN( ( use_quat )[3] ) )"
                          ,"%s");
     }
-    pXVar7 = this->m_xcam;
-    if (((((uint)(pXVar7->rotationOffsetInv).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(pXVar7->rotationOffsetInv).v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)(pXVar7->rotationOffsetInv).v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)(pXVar7->rotationOffsetInv).v[3] & 0x7f800000) == 0x7f800000)))) {
+    pXVar5 = this->m_xcam;
+    if (((((uint)(pXVar5->rotationOffsetInv).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(pXVar5->rotationOffsetInv).v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)(pXVar5->rotationOffsetInv).v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)(pXVar5->rotationOffsetInv).v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0xec,
                          ASSERT_TYPE_SANITY,
@@ -477,10 +477,10 @@ LAB_1403dd73e:
                          ,"%s");
     }
     QuatMultiply(&local_108,&this->m_xcam->rotationOffsetInv,&local_f8);
-    if (((((uint)(pXVar9->angleQuat).v[0] & 0x7f800000) == 0x7f800000) ||
-        (((uint)(pXVar9->angleQuat).v[1] & 0x7f800000) == 0x7f800000)) ||
-       ((((uint)(pXVar9->angleQuat).v[2] & 0x7f800000) == 0x7f800000 ||
-        (((uint)(pXVar9->angleQuat).v[3] & 0x7f800000) == 0x7f800000)))) {
+    if (((((uint)(pXVar7->angleQuat).v[0] & 0x7f800000) == 0x7f800000) ||
+        (((uint)(pXVar7->angleQuat).v[1] & 0x7f800000) == 0x7f800000)) ||
+       ((((uint)(pXVar7->angleQuat).v[2] & 0x7f800000) == 0x7f800000 ||
+        (((uint)(pXVar7->angleQuat).v[3] & 0x7f800000) == 0x7f800000)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0xee,
                          ASSERT_TYPE_SANITY,
@@ -497,22 +497,22 @@ LAB_1403dd73e:
                          "( !IS_NAN( ( finalQuat )[0] ) && !IS_NAN( ( finalQuat )[1] ) && !IS_NAN( ( finalQuat )[2] ) && !IS_NAN( ( finalQuat )[3] ) )"
                          ,"%s");
     }
-    if (((uint)auVar19._0_4_ & 0x7f800000) == 0x7f800000) {
+    if (((uint)auVar15._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0xf0,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( weight ) )","%s");
     }
-    QuatSlerp(&pXVar9->angleQuat,&local_f8,auVar19._0_4_,&local_e8);
+    QuatSlerp(&pXVar7->angleQuat,&local_f8,auVar15._0_4_,&local_e8);
     if (((((uint)local_e8.v[0] & 0x7f800000) != 0x7f800000) &&
         (((uint)local_e8.v[1] & 0x7f800000) != 0x7f800000)) &&
        ((((uint)local_e8.v[2] & 0x7f800000) != 0x7f800000 &&
         (((uint)local_e8.v[3] & 0x7f800000) != 0x7f800000)))) {
 LAB_1403ddfa0:
-      pXVar13 = &this->m_values;
+      end = &this->m_values;
       QuatToAxis(&local_e8,&(this->m_values).axis);
-      fVar17 = auVar20._0_4_;
-      fVar18 = auVar19._0_4_;
-      if ((param_2) && (this->m_traceOriginValid != false)) {
+      fVar13 = auVar16._0_4_;
+      fVar14 = auVar15._0_4_;
+      if ((performTrace) && (this->m_traceOriginValid != false)) {
         HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies
                   ((HavokPhysics_IgnoreBodies *)local_180,1,0);
         local_150 = true;
@@ -526,22 +526,22 @@ LAB_1403ddfa0:
         local_148._0_4_ = 0x800a91;
         local_114 = false;
         local_148._16_8_ = local_180;
-        local_148._4_4_ = fVar21;
-        local_148._24_4_ = fVar21;
-        phVar5 = Physics_CreateShapeSphere(&vec3_origin,10.0,(char *)0x0,0);
-        if (phVar5 == (hknpShape *)0x0) {
+        local_148._4_4_ = fVar17;
+        local_148._24_4_ = fVar17;
+        shape = Physics_CreateShapeSphere(&vec3_origin,10.0,(char *)0x0,0);
+        if (shape == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",0x11c
                              ,ASSERT_TYPE_ASSERT,"( shape ) != ( nullptr )","%s != %s\n\t%p, %p");
         }
-        PVar1 = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+        worldId = this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
         PhysicsQuery_ImmediateShapecastClosest
-                  (PVar1,phVar5,&this->m_traceOriginWorld,&pXVar13->origin,&quat_identity,
+                  (worldId,shape,&this->m_traceOriginWorld,&end->origin,&quat_identity,
                    (Physics_ShapecastExtendedData *)local_148,&local_d8);
-        Physics_ReleaseShape(PVar1,phVar5,true);
-        if ((local_d8.isValid != false) && (local_d8.fraction < auVar20._0_4_)) {
-          (pXVar13->origin).v[0] =
-               ((pXVar13->origin).v[0] - (this->m_traceOriginWorld).v[0]) * local_d8.fraction +
+        Physics_ReleaseShape(worldId,shape,true);
+        if ((local_d8.isValid != false) && (local_d8.fraction < auVar16._0_4_)) {
+          (end->origin).v[0] =
+               ((end->origin).v[0] - (this->m_traceOriginWorld).v[0]) * local_d8.fraction +
                (this->m_traceOriginWorld).v[0];
           (this->m_values).origin.v[1] =
                ((this->m_values).origin.v[1] - (this->m_traceOriginWorld).v[1]) * local_d8.fraction
@@ -550,75 +550,75 @@ LAB_1403ddfa0:
                ((this->m_values).origin.v[2] - (this->m_traceOriginWorld).v[2]) * local_d8.fraction
                + (this->m_traceOriginWorld).v[2];
         }
-        phVar6 = hkMemHeapAllocator();
+        phVar4 = hkMemHeapAllocator();
         local_160 = 0;
         if (-1 < (int)local_15c) {
-          hkMemoryAllocator::bufFree2(phVar6,local_168,4,local_15c & 0x3fffffff);
+          hkMemoryAllocator::bufFree2(phVar4,local_168,4,local_15c & 0x3fffffff);
         }
         local_168 = (void *)0x0;
         local_15c = 0x80000000;
-        phVar6 = hkMemHeapAllocator();
-        fVar17 = auVar20._0_4_;
-        fVar18 = auVar19._0_4_;
+        phVar4 = hkMemHeapAllocator();
+        fVar13 = auVar16._0_4_;
+        fVar14 = auVar15._0_4_;
         local_170 = 0;
         if (-1 < (int)local_16c) {
-          hkMemoryAllocator::bufFree2(phVar6,(void *)local_180._8_8_,8,local_16c & 0x3fffffff);
-          fVar17 = auVar20._0_4_;
-          fVar18 = auVar19._0_4_;
+          hkMemoryAllocator::bufFree2(phVar4,(void *)local_180._8_8_,8,local_16c & 0x3fffffff);
+          fVar13 = auVar16._0_4_;
+          fVar14 = auVar15._0_4_;
         }
       }
-      (this->m_values).apertureType = pXVar3[(int)uVar8].apertureType;
-      if (pXVar3[(int)uVar8].apertureType == XCAM_FOCAL_LENGTH_APERTURE) {
-        fVar17 = fVar17 - fVar18;
+      (this->m_values).apertureType = pXVar2[(int)uVar6].apertureType;
+      if (pXVar2[(int)uVar6].apertureType == XCAM_FOCAL_LENGTH_APERTURE) {
+        fVar13 = fVar13 - fVar14;
         (this->m_values).lens.fov =
-             fVar17 * pXVar9->focalLength + fVar18 * pXVar4[iVar11].focalLength;
+             fVar13 * pXVar7->focalLength + fVar14 * pXVar3[iVar8].focalLength;
         (this->m_values).lens.fl.focalDistance =
-             fVar17 * pXVar9->focalDistance + fVar18 * pXVar4[iVar11].focalDistance;
-        (this->m_values).lens.fl.fStop = fVar17 * pXVar9->fStop + fVar18 * pXVar4[iVar11].fStop;
+             fVar13 * pXVar7->focalDistance + fVar14 * pXVar3[iVar8].focalDistance;
+        (this->m_values).lens.fl.fStop = fVar13 * pXVar7->fStop + fVar14 * pXVar3[iVar8].fStop;
       }
-      else if (pXVar3[(int)uVar8].apertureType == XCAM_FOV_APERTURE) {
-        (this->m_values).lens.fov = (fVar17 - fVar18) * pXVar9->fov + fVar18 * pXVar4[iVar11].fov;
+      else if (pXVar2[(int)uVar6].apertureType == XCAM_FOV_APERTURE) {
+        (this->m_values).lens.fov = (fVar13 - fVar14) * pXVar7->fov + fVar14 * pXVar3[iVar8].fov;
       }
-      (this->m_values).focusShiftMultiplier = pXVar3[(int)uVar8].focusShiftMultiplier;
+      (this->m_values).focusShiftMultiplier = pXVar2[(int)uVar6].focusShiftMultiplier;
       this->m_valuesValid = true;
       return;
     }
-    pcVar10 = 
+    expr = 
     "( !IS_NAN( ( interp_quat )[0] ) && !IS_NAN( ( interp_quat )[1] ) && !IS_NAN( ( interp_quat )[2] ) && !IS_NAN( ( interp_quat )[3] ) )"
     ;
-    iVar11 = 0xf2;
+    iVar8 = 0xf2;
   }
   else {
-    fVar17 = auVar19._0_4_;
+    fVar13 = auVar15._0_4_;
     local_108.v[0] =
-         (pXVar4[iVar11].origin.v[0] - (pXVar9->origin).v[0]) * fVar17 + (pXVar9->origin).v[0];
+         (pXVar3[iVar8].origin.v[0] - (pXVar7->origin).v[0]) * fVar13 + (pXVar7->origin).v[0];
     local_108.v[1] =
-         (pXVar4[iVar11].origin.v[1] - (pXVar9->origin).v[1]) * fVar17 + (pXVar9->origin).v[1];
+         (pXVar3[iVar8].origin.v[1] - (pXVar7->origin).v[1]) * fVar13 + (pXVar7->origin).v[1];
     local_108.v[2] =
-         (pXVar4[iVar11].origin.v[2] - (pXVar9->origin).v[2]) * fVar17 + (pXVar9->origin).v[2];
-    local_f8.v[0] = local_108.v[0] - (pXVar7->offset).v[0];
-    local_f8.v[1] = local_108.v[1] - (pXVar7->offset).v[1];
-    local_f8.v[2] = local_108.v[2] - (pXVar7->offset).v[2];
-    QuatMultiply(&this->m_quat,&pXVar7->rotationOffsetInv,&local_e8);
+         (pXVar3[iVar8].origin.v[2] - (pXVar7->origin).v[2]) * fVar13 + (pXVar7->origin).v[2];
+    local_f8.v[0] = local_108.v[0] - (pXVar5->offset).v[0];
+    local_f8.v[1] = local_108.v[1] - (pXVar5->offset).v[1];
+    local_f8.v[2] = local_108.v[2] - (pXVar5->offset).v[2];
+    QuatMultiply(&this->m_quat,&pXVar5->rotationOffsetInv,&local_e8);
     RotatePoint(&local_f8.xyz,&local_e8,&local_108.xyz);
     (this->m_values).origin.v[0] = local_108.v[0] + (this->m_origin).v[0];
     (this->m_values).origin.v[1] = local_108.v[1] + (this->m_origin).v[1];
     (this->m_values).origin.v[2] = local_108.v[2] + (this->m_origin).v[2];
-    QuatSlerp(&pXVar9->angleQuat,&pXVar4[iVar11].angleQuat,auVar19._0_4_,&local_108);
+    QuatSlerp(&pXVar7->angleQuat,&pXVar3[iVar8].angleQuat,auVar15._0_4_,&local_108);
     QuatMultiply(&local_108,&this->m_quat,&local_f8);
     QuatMultiply(&local_f8,&this->m_xcam->rotationOffsetInv,&local_e8);
     if ((((((uint)local_e8.v[0] & 0x7f800000) != 0x7f800000) &&
          (((uint)local_e8.v[1] & 0x7f800000) != 0x7f800000)) &&
         (((uint)local_e8.v[2] & 0x7f800000) != 0x7f800000)) &&
        (((uint)local_e8.v[3] & 0x7f800000) != 0x7f800000)) goto LAB_1403ddfa0;
-    pcVar10 = 
+    expr = 
     "( !IS_NAN( ( finalQuat )[0] ) && !IS_NAN( ( finalQuat )[1] ) && !IS_NAN( ( finalQuat )[2] ) && !IS_NAN( ( finalQuat )[3] ) )"
     ;
-    iVar11 = 0x10a;
+    iVar8 = 0x10a;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",iVar11,
-                     ASSERT_TYPE_SANITY,pcVar10,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_camera_xcam.cpp",iVar8,
+                     ASSERT_TYPE_SANITY,expr,"%s");
 }
 
 
@@ -626,7 +626,7 @@ LAB_1403ddfa0:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall XCamData::GetValues(XCamData *this,XCamValues *param_1)
+bool __thiscall XCamData::GetValues(XCamData *this,XCamValues *outValues)
 
 {
   undefined8 uVar1;
@@ -639,19 +639,19 @@ bool __thiscall XCamData::GetValues(XCamData *this,XCamValues *param_1)
   uVar1 = *(undefined8 *)((longlong)&(this->m_values).origin + 8);
   uVar2 = *(undefined8 *)((longlong)&(this->m_values).axis + 4);
   uVar3 = *(undefined8 *)((longlong)&(this->m_values).axis + 0xc);
-  *(undefined8 *)&param_1->origin = *(undefined8 *)&(this->m_values).origin;
-  *(undefined8 *)((longlong)&param_1->origin + 8) = uVar1;
-  *(undefined8 *)((longlong)&param_1->axis + 4) = uVar2;
-  *(undefined8 *)((longlong)&param_1->axis + 0xc) = uVar3;
+  *(undefined8 *)&outValues->origin = *(undefined8 *)&(this->m_values).origin;
+  *(undefined8 *)((longlong)&outValues->origin + 8) = uVar1;
+  *(undefined8 *)((longlong)&outValues->axis + 4) = uVar2;
+  *(undefined8 *)((longlong)&outValues->axis + 0xc) = uVar3;
   uVar1 = *(undefined8 *)((longlong)&(this->m_values).axis + 0x1c);
   uVar2 = *(undefined8 *)&(this->m_values).apertureType;
   uVar3 = *(undefined8 *)((longlong)&(this->m_values).lens + 4);
-  *(undefined8 *)((longlong)&param_1->axis + 0x14) =
+  *(undefined8 *)((longlong)&outValues->axis + 0x14) =
        *(undefined8 *)((longlong)&(this->m_values).axis + 0x14);
-  *(undefined8 *)((longlong)&param_1->axis + 0x1c) = uVar1;
-  *(undefined8 *)&param_1->apertureType = uVar2;
-  *(undefined8 *)((longlong)&param_1->lens + 4) = uVar3;
-  param_1->focusShiftMultiplier = (this->m_values).focusShiftMultiplier;
+  *(undefined8 *)((longlong)&outValues->axis + 0x1c) = uVar1;
+  *(undefined8 *)&outValues->apertureType = uVar2;
+  *(undefined8 *)((longlong)&outValues->lens + 4) = uVar3;
+  outValues->focusShiftMultiplier = (this->m_values).focusShiftMultiplier;
   return true;
 }
 
@@ -669,7 +669,7 @@ bool __thiscall XCamData::AreValuesValid(XCamData *this)
 
 // 1403DE7F0  RotatePoint  (<external>/workspace/iw8/shared/codware/core/core_math.h:743)
 
-void __cdecl RotatePoint(vec3_t *param_1,vec4_t *param_2,vec3_t *param_3)
+void __cdecl RotatePoint(vec3_t *v,vec4_t *q,vec3_t *out)
 
 {
   float fVar1;
@@ -677,22 +677,18 @@ void __cdecl RotatePoint(vec3_t *param_1,vec4_t *param_2,vec3_t *param_3)
   float fVar3;
   float fVar4;
   
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
-  fVar3 = param_2->v[2];
-  fVar4 = param_2->v[3];
-  param_3->v[0] =
-       ((-(fVar3 * fVar3) + -(fVar2 * fVar2)) * param_1->v[0] +
-        (fVar2 * fVar1 - fVar3 * fVar4) * param_1->v[1] +
-       (fVar3 * fVar1 + fVar2 * fVar4) * param_1->v[2]) * 2.0 + param_1->v[0];
-  param_3->v[1] =
-       ((fVar2 * fVar1 + fVar3 * fVar4) * param_1->v[0] +
-        (-(fVar3 * fVar3) + -(fVar1 * fVar1)) * param_1->v[1] +
-       (fVar3 * fVar2 - fVar1 * fVar4) * param_1->v[2]) * 2.0 + param_1->v[1];
-  param_3->v[2] =
-       ((fVar3 * fVar1 - fVar2 * fVar4) * param_1->v[0] +
-        (fVar3 * fVar2 + fVar1 * fVar4) * param_1->v[1] +
-       (-(fVar2 * fVar2) + -(fVar1 * fVar1)) * param_1->v[2]) * 2.0 + param_1->v[2];
+  fVar1 = q->v[0];
+  fVar2 = q->v[1];
+  fVar3 = q->v[2];
+  fVar4 = q->v[3];
+  out->v[0] = ((-(fVar3 * fVar3) + -(fVar2 * fVar2)) * v->v[0] +
+               (fVar2 * fVar1 - fVar3 * fVar4) * v->v[1] + (fVar3 * fVar1 + fVar2 * fVar4) * v->v[2]
+              ) * 2.0 + v->v[0];
+  out->v[1] = ((fVar2 * fVar1 + fVar3 * fVar4) * v->v[0] +
+               (-(fVar3 * fVar3) + -(fVar1 * fVar1)) * v->v[1] +
+              (fVar3 * fVar2 - fVar1 * fVar4) * v->v[2]) * 2.0 + v->v[1];
+  out->v[2] = ((fVar3 * fVar1 - fVar2 * fVar4) * v->v[0] + (fVar3 * fVar2 + fVar1 * fVar4) * v->v[1]
+              + (-(fVar2 * fVar2) + -(fVar1 * fVar1)) * v->v[2]) * 2.0 + v->v[2];
   return;
 }
 

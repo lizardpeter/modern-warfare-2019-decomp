@@ -3,15 +3,15 @@
 // 14359AC00  bdHMacSHA1  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha1.cpp:110)
 // global s_hashProvider 1564c4ed8 HighGlobal void * (8)
 
-bdHMacSHA1 * __thiscall bdHMacSHA1::bdHMacSHA1(bdHMacSHA1 *this,uchar *param_1,uint param_2)
+bdHMacSHA1 * __thiscall bdHMacSHA1::bdHMacSHA1(bdHMacSHA1 *this,uchar *key,uint keySize)
 
 {
-  uint uVar1;
+  uint result;
   
   bdHMac::bdHMac((bdHMac *)this,BD_HASH_SHA1,0x14);
   this->_padding_ = (longlong)&_vftable_;
   this->m_hashHandle = (void *)0x0;
-  if ((param_1 == (uchar *)0x0) || (param_2 == 0)) {
+  if ((key == (uchar *)0x0) || (keySize == 0)) {
     bdHandleAssert(false,"\"(key != BD_NULL && keySize > 0)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhmacsha1.cpp"
                    ,"bdHMacSHA1::bdHMacSHA1",0x6f,"bdHMacSHA1 cannot have NULL key or keySize == 0")
@@ -23,10 +23,10 @@ bdHMacSHA1 * __thiscall bdHMacSHA1::bdHMacSHA1(bdHMacSHA1 *this,uchar *param_1,u
   if (s_hashProvider == (void *)0x0) {
     getBCryptProvider(&s_hashProvider,L"SHA1",8);
   }
-  if (((param_1 != (uchar *)0x0) && (param_2 != 0)) && (s_hashProvider != (void *)0x0)) {
-    uVar1 = BCryptCreateHash(s_hashProvider,&this->m_hashHandle,(PUCHAR)0x0,0,param_1,param_2,0);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHMacSHA1","BCryptCreateHash",uVar1);
+  if (((key != (uchar *)0x0) && (keySize != 0)) && (s_hashProvider != (void *)0x0)) {
+    result = BCryptCreateHash(s_hashProvider,&this->m_hashHandle,(PUCHAR)0x0,0,key,keySize,0);
+    if ((int)result < 0) {
+      logBCryptResult("bdHMacSHA1","BCryptCreateHash",result);
       this->m_hashHandle = (void *)0x0;
     }
   }
@@ -39,13 +39,13 @@ bdHMacSHA1 * __thiscall bdHMacSHA1::bdHMacSHA1(bdHMacSHA1 *this,uchar *param_1,u
 void __thiscall bdHMacSHA1::~bdHMacSHA1(bdHMacSHA1 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHMacSHA1","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHMacSHA1","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -59,12 +59,12 @@ void __thiscall bdHMacSHA1::~bdHMacSHA1(bdHMacSHA1 *this)
 void __thiscall bdHMacSHA1::cleanHashHandle(bdHMacSHA1 *this)
 
 {
-  uint uVar1;
+  uint result;
   
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHMacSHA1","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHMacSHA1","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }
@@ -74,12 +74,12 @@ void __thiscall bdHMacSHA1::cleanHashHandle(bdHMacSHA1 *this)
 
 // 14359B100  process  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdhmacsha1.cpp:159)
 
-bool __thiscall bdHMacSHA1::process(bdHMacSHA1 *this,uchar *param_1,uint param_2)
+bool __thiscall bdHMacSHA1::process(bdHMacSHA1 *this,uchar *data,uint length)
 
 {
   uint uVar1;
   
-  if ((param_1 == (uchar *)0x0) && (param_2 != 0)) {
+  if ((data == (uchar *)0x0) && (length != 0)) {
     bdHandleAssert(false,"\"(data != BD_NULL || length == 0)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhmacsha1.cpp"
                    ,"bdHMacSHA1::process",0xa1,"bdHMacSHA1 cannot process NULL data with length > 0"
@@ -90,7 +90,7 @@ bool __thiscall bdHMacSHA1::process(bdHMacSHA1 *this,uchar *param_1,uint param_2
     return false;
   }
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptHashData(this->m_hashHandle,param_1,param_2,0);
+    uVar1 = BCryptHashData(this->m_hashHandle,data,length,0);
     if (-1 < (int)uVar1) {
       return true;
     }
@@ -112,7 +112,7 @@ bool __thiscall bdHMacSHA1::process(bdHMacSHA1 *this,uchar *param_1,uint param_2
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdHMacSHA1::getData(bdHMacSHA1 *this,uchar *param_1,uint *param_2)
+bool __thiscall bdHMacSHA1::getData(bdHMacSHA1 *this,uchar *digest,uint *length)
 
 {
   uint uVar1;
@@ -123,7 +123,7 @@ bool __thiscall bdHMacSHA1::getData(bdHMacSHA1 *this,uchar *param_1,uint *param_
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
   bVar2 = false;
-  if (param_1 == (uchar *)0x0) {
+  if (digest == (uchar *)0x0) {
     bdHandleAssert(false,"\"(digest != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhmacsha1.cpp"
                    ,"bdHMacSHA1::getData",0xba,"bdHMacSHA1 digest buffer cannot be NULL");
@@ -131,20 +131,20 @@ bool __thiscall bdHMacSHA1::getData(bdHMacSHA1 *this,uchar *param_1,uint *param_
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdhmacsha1.cpp"
                  ,"bdHMacSHA1::getData",0xba,"bdHMacSHA1 digest buffer cannot be NULL");
   }
-  if (*param_2 < 0x15) {
-    if ((param_1 != (uchar *)0x0) && (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0)) {
+  if (*length < 0x15) {
+    if ((digest != (uchar *)0x0) && (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0)) {
       uVar1 = BCryptFinishHash(this->m_hashHandle,local_48,0x14,0);
       if ((int)uVar1 < 0) {
         logBCryptResult("bdHMacSHA1","BCryptFinishHash",uVar1);
         bVar2 = false;
       }
       else {
-        uVar1 = *param_2;
+        uVar1 = *length;
         if (0x14 < uVar1) {
           uVar1 = 0x14;
         }
-        *param_2 = uVar1;
-        memcpy(param_1,local_48,(ulonglong)uVar1);
+        *length = uVar1;
+        memcpy(digest,local_48,(ulonglong)uVar1);
         bVar2 = true;
       }
       cleanHashHandle(this);
@@ -164,13 +164,13 @@ bool __thiscall bdHMacSHA1::getData(bdHMacSHA1 *this,uchar *param_1,uint *param_
 void * __thiscall bdHMacSHA1::_scalar_deleting_destructor_(bdHMacSHA1 *this,uint param_1)
 
 {
-  uint uVar1;
+  uint result;
   
   this->_padding_ = (longlong)&_vftable_;
   if (this->m_hashHandle != (BCRYPT_HASH_HANDLE)0x0) {
-    uVar1 = BCryptDestroyHash(this->m_hashHandle);
-    if ((int)uVar1 < 0) {
-      logBCryptResult("bdHMacSHA1","BCryptDestroyHash",uVar1);
+    result = BCryptDestroyHash(this->m_hashHandle);
+    if ((int)result < 0) {
+      logBCryptResult("bdHMacSHA1","BCryptDestroyHash",result);
     }
     this->m_hashHandle = (void *)0x0;
   }

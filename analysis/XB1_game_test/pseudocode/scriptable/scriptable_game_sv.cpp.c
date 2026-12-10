@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -156,76 +156,76 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_RunStateEventModel(ScriptableEventParams *param_1,ScriptableEventModelDef *param_2)
+ScriptableSv_RunStateEventModel(ScriptableEventParams *eventParams,ScriptableEventModelDef *model)
 
 {
   ScriptableDataType SVar1;
-  uint uVar2;
+  uint scriptableIndex;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ScriptableInstanceContext *pSVar7;
-  gentity_s *pgVar8;
-  DObj *pDVar9;
+  ScriptableInstanceContext *pSVar6;
+  gentity_s *ent;
+  DObj *dobj;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xd7,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_2 == (ScriptableEventModelDef *)0x0) {
+  if (model == (ScriptableEventModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xd8,ASSERT_TYPE_ASSERT,"( model )","%s");
   }
-  SVar1 = param_2->dataType;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  SVar1 = model->dataType;
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xde,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar2 = param_1->scriptableIndex;
-  pSVar7 = ScriptableSv_GetInstanceCommonContext(uVar2);
-  bVar4 = (bool)((byte)pSVar7->field_0x3c >> 6 & 1) != param_2->neverMoves ||
-          ((bool)((byte)pSVar7->field_0x3c >> 7) != param_2->dynamicSimulation ||
-          *(XCompositeModelDef **)&pSVar7->field_0x50 != (param_2->data).compositeModel);
-  bVar3 = ScriptableSv_GetInstanceHasEntity(uVar2);
-  if (bVar3) {
-    pgVar8 = ScriptableSv_GetEntity(uVar2);
+  scriptableIndex = eventParams->scriptableIndex;
+  pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  bVar3 = (bool)((byte)pSVar6->field_0x3c >> 6 & 1) != model->neverMoves ||
+          ((bool)((byte)pSVar6->field_0x3c >> 7) != model->dynamicSimulation ||
+          *(XCompositeModelDef **)&pSVar6->field_0x50 != (model->data).compositeModel);
+  bVar2 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  if (bVar2) {
+    ent = ScriptableSv_GetEntity(scriptableIndex);
     ScriptableCommon_AssertCountsInitialized();
-    uVar6 = g_scriptableWorldCounts.runtimeInstanceCount;
-    uVar5 = ScriptableSv_GetScriptableIndexForEntity(pgVar8);
-    if (uVar5 < uVar6) {
+    uVar5 = g_scriptableWorldCounts.runtimeInstanceCount;
+    uVar4 = ScriptableSv_GetScriptableIndexForEntity(ent);
+    if (uVar4 < uVar5) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082080);
     }
-    pDVar9 = Com_GetServerDObjForEnt(pgVar8);
-    if ((pDVar9 == (DObj *)0x0) || (pDVar9->numModels == '\0')) {
-      bVar4 = true;
+    dobj = Com_GetServerDObjForEnt(ent);
+    if ((dobj == (DObj *)0x0) || (dobj->numModels == '\0')) {
+      bVar3 = true;
     }
-    if (bVar4) goto LAB_1414e5e1c;
+    if (bVar3) goto LAB_1414e5e1c;
     if (SVar1 == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) {
-      uVar6 = GetSubmodelCountRecursive((param_2->data).compositeModel);
-      if (pDVar9->numModels != uVar6) goto LAB_1414e5e1c;
-      bVar4 = BG_XCompositeModel_AreSubmodelsIdentical(pDVar9,(param_2->data).compositeModel);
-      bVar4 = !bVar4;
+      uVar5 = GetSubmodelCountRecursive((model->data).compositeModel);
+      if (dobj->numModels != uVar5) goto LAB_1414e5e1c;
+      bVar3 = BG_XCompositeModel_AreSubmodelsIdentical(dobj,(model->data).compositeModel);
+      bVar3 = !bVar3;
     }
     else {
-      bVar4 = false;
-      if (*pDVar9->models != (XModel *)(param_2->data).compositeModel) {
-        bVar4 = true;
+      bVar3 = false;
+      if (*dobj->models != (XModel *)(model->data).compositeModel) {
+        bVar3 = true;
       }
     }
   }
-  if (!bVar4) {
+  if (!bVar3) {
     return;
   }
 LAB_1414e5e1c:
-  pSVar7->field_0x59 = (SVar1 == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) + '\x01';
-  *(ScriptableModelUnion *)&pSVar7->field_0x50 = param_2->data;
-  pSVar7->field_0x3c = pSVar7->field_0x3c ^ (param_2->neverMoves << 6 ^ pSVar7->field_0x3c) & 0x40U;
-  pSVar7->field_0x3c = pSVar7->field_0x3c & 0x7f | param_2->dynamicSimulation << 7;
-  ScriptableSv_UpdateModel(uVar2,true,param_2->activatePhysics);
+  pSVar6->field_0x59 = (SVar1 == SCRIPTABLE_DATA_TYPE_XCOMPOSITEMODEL) + '\x01';
+  *(ScriptableModelUnion *)&pSVar6->field_0x50 = model->data;
+  pSVar6->field_0x3c = pSVar6->field_0x3c ^ (model->neverMoves << 6 ^ pSVar6->field_0x3c) & 0x40U;
+  pSVar6->field_0x3c = pSVar6->field_0x3c & 0x7f | model->dynamicSimulation << 7;
+  ScriptableSv_UpdateModel(scriptableIndex,true,model->activatePhysics);
   return;
 }
 
@@ -250,7 +250,7 @@ LAB_1414e5e1c:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-uint __cdecl ScriptableSv_CreateModelNavObstacle(uint param_1)
+uint __cdecl ScriptableSv_CreateModelNavObstacle(uint scriptableIndex)
 
 {
   XModel *pXVar1;
@@ -258,7 +258,7 @@ uint __cdecl ScriptableSv_CreateModelNavObstacle(uint param_1)
   uint uVar3;
   ScriptableInstanceContextSecure *this;
   ScriptableCollisionServerContext *pSVar4;
-  nav_space_s *pnVar5;
+  nav_space_s *pSpace;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -267,8 +267,8 @@ uint __cdecl ScriptableSv_CreateModelNavObstacle(uint param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
-  this = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
-  pSVar4 = ScriptableSv_GetInstanceCollisionContext(param_1);
+  this = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pSVar4 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
   if (pSVar4->model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
@@ -278,7 +278,7 @@ uint __cdecl ScriptableSv_CreateModelNavObstacle(uint param_1)
   local_38._0_8_ = *(undefined8 *)&(pXVar1->bounds).midPoint;
   local_38._8_8_ = *(undefined8 *)((longlong)&(pXVar1->bounds).midPoint + 8);
   local_38._16_8_ = *(undefined8 *)((longlong)&(pXVar1->bounds).halfSize + 4);
-  ScriptableInstanceContextSecure::GetOrigin(this,param_1,&local_48);
+  ScriptableInstanceContextSecure::GetOrigin(this,scriptableIndex,&local_48);
   AnglesToQuat(&this->angles,&local_20);
   QuatTransform(&local_20,(vec3_t *)local_38,&local_58);
   local_58.v[2] = local_58.v[2] + local_48.v[2];
@@ -287,11 +287,11 @@ uint __cdecl ScriptableSv_CreateModelNavObstacle(uint param_1)
   local_38._8_4_ = local_58.v[2];
   local_58._0_8_ = auVar2._0_8_;
   local_38._0_8_ = local_58._0_8_;
-  pnVar5 = Nav_FindMostLikelySpace(&local_48,NAV_LAYER_DOG,(nav_space_s *)0x0);
-  if (pnVar5 == (nav_space_s *)0x0) {
-    pnVar5 = Nav_GetDefaultSpace();
+  pSpace = Nav_FindMostLikelySpace(&local_48,NAV_LAYER_DOG,(nav_space_s *)0x0);
+  if (pSpace == (nav_space_s *)0x0) {
+    pSpace = Nav_GetDefaultSpace();
   }
-  uVar3 = Nav_CreateObstacleByBounds(pnVar5,(Bounds *)local_38,&this->angles,14.9,0xffffffff,0x2000)
+  uVar3 = Nav_CreateObstacleByBounds(pSpace,(Bounds *)local_38,&this->angles,14.9,0xffffffff,0x2000)
   ;
   return uVar3;
 }
@@ -325,31 +325,31 @@ uint __cdecl ScriptableSv_CreateModelNavObstacle(uint param_1)
 
 void __cdecl
 ScriptableSv_RunStateEventCollision
-          (ScriptableEventParams *param_1,ScriptableEventCollisionDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventCollisionDef *collision)
 
 {
-  XModel *pXVar1;
-  nav_obstacle_hull_s *pnVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  int iVar5;
+  XModel *baseModel;
+  nav_obstacle_hull_s *pnVar1;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  int iVar4;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
-  ScriptableCollisionServerContext *pSVar9;
-  ScriptableInstanceContext *pSVar10;
-  cmodel_t *pcVar11;
-  nav_obstacle_bounds_s *pnVar12;
-  nav_space_s *pnVar13;
-  Scriptable_Analytics_Zone SVar14;
-  char *pcVar15;
-  cmodel_t *pcVar16;
-  PhysicsAsset *pPVar17;
-  Physics_InstantiationForceType PVar18;
-  bool bVar19;
-  bool bVar20;
-  float fVar21;
-  float fVar22;
+  ScriptableCollisionServerContext *pSVar8;
+  ScriptableInstanceContext *pSVar9;
+  cmodel_t *pcVar10;
+  nav_obstacle_bounds_s *pnVar11;
+  nav_space_s *pSpace;
+  Scriptable_Analytics_Zone zone;
+  char *fmt;
+  cmodel_t *pcVar12;
+  PhysicsAsset *physicsAsset;
+  Physics_InstantiationForceType forceType;
+  bool bVar13;
+  bool bVar14;
+  float fVar15;
+  float fVar16;
   undefined1 auStackY_1b8 [32];
   ScriptableInstanceContext *local_138;
   float local_130;
@@ -371,27 +371,27 @@ ScriptableSv_RunStateEventCollision
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  _local_a8 = param_1;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  _local_a8 = eventParams;
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x148,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar8 = param_1->scriptableIndex;
-  local_138 = ScriptableSv_GetInstanceCommonContext(uVar8);
-  pSVar9 = ScriptableSv_GetInstanceCollisionContext(uVar8);
-  pcVar16 = (cmodel_t *)0x0;
-  uVar6 = pSVar9->scriptableCollisionMain;
-  if ((uVar6 != 0xffffffff) != (pSVar9->scriptableCollisionDetail != 0xffffffff)) {
+  uVar7 = eventParams->scriptableIndex;
+  local_138 = ScriptableSv_GetInstanceCommonContext(uVar7);
+  pSVar8 = ScriptableSv_GetInstanceCollisionContext(uVar7);
+  pcVar12 = (cmodel_t *)0x0;
+  uVar5 = pSVar8->scriptableCollisionMain;
+  if ((uVar5 != 0xffffffff) != (pSVar8->scriptableCollisionDetail != 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x14f,ASSERT_TYPE_ASSERT,
                        "(hasExistingCollisions == (r_collisionContext.scriptableCollisionDetail != 0xFFFFFFFF))"
                        ,"%s");
   }
-  iVar5 = ScriptableSv_HasCollisionSupport(uVar8);
-  if (iVar5 == 0) {
-    if (uVar6 == 0xffffffff) {
+  iVar4 = ScriptableSv_HasCollisionSupport(uVar7);
+  if (iVar4 == 0) {
+    if (uVar5 == 0xffffffff) {
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -403,121 +403,121 @@ ScriptableSv_RunStateEventCollision
                      "Mapents has changed - Scriptable collision events disabled on the server to prevent shape indexing errors\n"
                     );
   }
-  bVar19 = false;
-  if (param_2->model != (XModel *)0x0) {
-    if (param_2->model->physicsAsset != (PhysicsAsset *)0x0) goto LAB_1414e4125;
-    pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar8);
-    if (*(longlong *)pSVar10 == 0) {
-      pcVar15 = "Server Scriptable %s is using a collision model with no asset\n";
+  bVar13 = false;
+  if (collision->model != (XModel *)0x0) {
+    if (collision->model->physicsAsset != (PhysicsAsset *)0x0) goto LAB_1414e4125;
+    pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar7);
+    if (*(longlong *)pSVar9 == 0) {
+      fmt = "Server Scriptable %s is using a collision model with no asset\n";
     }
     else {
-      pcVar15 = "Server Scriptable %s is using a collision model with no asset\n";
+      fmt = "Server Scriptable %s is using a collision model with no asset\n";
     }
     goto LAB_1414e4116;
   }
-  if ((((param_2->collmapName != (char *)0x0) && (*param_2->collmapName != '\0')) &&
-      (1 < param_2->clipmapCModelIndex + 2U)) &&
-     ((bVar4 = CM_BrushModelIsValid(param_2->clipmapCModelIndex), bVar4 &&
-      (pcVar11 = CM_GetBrushModel(param_2->clipmapCModelIndex),
-      pcVar11->physicsAsset != (PhysicsAsset *)0x0)))) goto LAB_1414e4125;
-  uVar7 = param_2->clipmapCModelIndex;
-  if (uVar7 == 0xffffffff) {
-    pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar8);
-    if (*(longlong *)pSVar10 == 0) {
-      pcVar15 = 
+  if ((((collision->collmapName != (char *)0x0) && (*collision->collmapName != '\0')) &&
+      (1 < collision->clipmapCModelIndex + 2U)) &&
+     ((bVar3 = CM_BrushModelIsValid(collision->clipmapCModelIndex), bVar3 &&
+      (pcVar10 = CM_GetBrushModel(collision->clipmapCModelIndex),
+      pcVar10->physicsAsset != (PhysicsAsset *)0x0)))) goto LAB_1414e4125;
+  uVar6 = collision->clipmapCModelIndex;
+  if (uVar6 == 0xffffffff) {
+    pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar7);
+    if (*(longlong *)pSVar9 == 0) {
+      fmt = 
       "Server Scriptable %s is using a collision event that has an invalid index - you may need to recompile the map - check linker output for more information\n"
       ;
     }
     else {
-      pcVar15 = 
+      fmt = 
       "Server Scriptable %s is using a collision event that has an invalid index - you may need to recompile the map - check linker output for more information\n"
       ;
     }
 LAB_1414e4116:
-    Com_PrintWarning(0x1d,pcVar15);
+    Com_PrintWarning(0x1d,fmt);
   }
   else {
-    if (uVar7 == 0xfffffffe) {
-      pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar8);
-      if (*(longlong *)pSVar10 == 0) {
-        pcVar15 = 
+    if (uVar6 == 0xfffffffe) {
+      pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar7);
+      if (*(longlong *)pSVar9 == 0) {
+        fmt = 
         "Server Scriptable %s is using a collision event that has been disabled, probably because you are using mychanges\n"
         ;
       }
       else {
-        pcVar15 = 
+        fmt = 
         "Server Scriptable %s is using a collision event that has been disabled, probably because you are using mychanges\n"
         ;
       }
       goto LAB_1414e4116;
     }
-    bVar19 = CM_BrushModelIsValid(uVar7);
-    if (!bVar19) {
-      pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar8);
-      if (*(longlong *)pSVar10 == 0) {
-        pcVar15 = "Server Scriptable %s is using a collision event with an invalid brush index\n";
+    bVar13 = CM_BrushModelIsValid(uVar6);
+    if (!bVar13) {
+      pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar7);
+      if (*(longlong *)pSVar9 == 0) {
+        fmt = "Server Scriptable %s is using a collision event with an invalid brush index\n";
       }
       else {
-        pcVar15 = "Server Scriptable %s is using a collision event with an invalid brush index\n";
+        fmt = "Server Scriptable %s is using a collision event with an invalid brush index\n";
       }
       goto LAB_1414e4116;
     }
-    pcVar11 = CM_GetBrushModel(param_2->clipmapCModelIndex);
-    if (pcVar11->physicsAsset == (PhysicsAsset *)0x0) {
-      ScriptableSv_GetInstanceCommonContext(uVar8);
-      pcVar15 = 
-      "Server Scriptable %s is using a collision event with a brush that has no collision\n";
+    pcVar10 = CM_GetBrushModel(collision->clipmapCModelIndex);
+    if (pcVar10->physicsAsset == (PhysicsAsset *)0x0) {
+      ScriptableSv_GetInstanceCommonContext(uVar7);
+      fmt = "Server Scriptable %s is using a collision event with a brush that has no collision\n";
       goto LAB_1414e4116;
     }
   }
-  bVar19 = true;
+  bVar13 = true;
 LAB_1414e4125:
-  pcVar11 = pcVar16;
-  if (param_2->model == (XModel *)0x0) {
-    bVar4 = CM_BrushModelIsValid(param_2->clipmapCModelIndex);
-    if (!bVar4) {
-      ScriptableSv_GetInstanceCommonContext(uVar8);
+  pcVar10 = pcVar12;
+  if (collision->model == (XModel *)0x0) {
+    bVar3 = CM_BrushModelIsValid(collision->clipmapCModelIndex);
+    if (!bVar3) {
+      ScriptableSv_GetInstanceCommonContext(uVar7);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082570);
     }
-    pcVar11 = CM_GetBrushModel(param_2->clipmapCModelIndex);
-    if (pcVar11 == (cmodel_t *)0x0) {
+    pcVar10 = CM_GetBrushModel(collision->clipmapCModelIndex);
+    if (pcVar10 == (cmodel_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x18c,ASSERT_TYPE_ASSERT,"( clipmapModel )","%s");
     }
   }
-  bVar4 = false;
-  if (!bVar19) {
-    if (uVar6 == 0xffffffff) {
-      bVar4 = true;
+  bVar3 = false;
+  if (!bVar13) {
+    if (uVar5 == 0xffffffff) {
+      bVar3 = true;
     }
     else {
-      if (param_2->model == (XModel *)0x0) {
-        bVar19 = param_2->clipmapCModelIndex != pSVar9->clipmapCModelIndex;
-        bVar20 = pSVar9->model == (XModel *)0x0;
+      if (collision->model == (XModel *)0x0) {
+        bVar13 = collision->clipmapCModelIndex != pSVar8->clipmapCModelIndex;
+        bVar14 = pSVar8->model == (XModel *)0x0;
       }
       else {
-        bVar19 = param_2->model != pSVar9->model;
-        bVar20 = pSVar9->clipmapCModelIndex == 0;
+        bVar13 = collision->model != pSVar8->model;
+        bVar14 = pSVar8->clipmapCModelIndex == 0;
       }
-      bVar4 = true;
-      if (!(bool)(bVar19 | !bVar20 |
-                 (param_2->neverMoves != pSVar9->neverMoves ||
-                 (param_2->canTouch != pSVar9->canTouch || param_2->canPush != pSVar9->canPush)))) {
+      bVar3 = true;
+      if (!(bool)(bVar13 | !bVar14 |
+                 (collision->neverMoves != pSVar8->neverMoves ||
+                 (collision->canTouch != pSVar8->canTouch || collision->canPush != pSVar8->canPush))
+                 )) {
         return;
       }
     }
   }
-  ScriptableSv_DestroyCollision(uVar8);
-  if (bVar4) {
-    if (0x3fffff < uVar8) {
+  ScriptableSv_DestroyCollision(uVar7);
+  if (bVar3) {
+    if (0x3fffff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x1b5,ASSERT_TYPE_ASSERT,
                          "( scriptableIndex <= PHYSICS_MAX_SCRIPTABLE_INDEX )","%s");
     }
-    uVar6 = Physics_MakeRef(Physics_RefSystem_Scriptable,Physics_RelationshipSystem_None,'\0',0);
-    uVar6 = uVar6 | uVar8 & 0x3fffff;
+    uVar5 = Physics_MakeRef(Physics_RefSystem_Scriptable,Physics_RelationshipSystem_None,'\0',0);
+    uVar5 = uVar5 | uVar7 & 0x3fffff;
     local_98.v[0] = (float)*(undefined4 *)&local_138->field_0x20;
     local_98.v[1] = (float)*(undefined4 *)&local_138->field_0x24;
     local_98.v[2] = (float)*(undefined4 *)&local_138->field_0x28;
@@ -529,17 +529,17 @@ LAB_1414e4125:
     local_108.overrideMass = false;
     local_108.overrideCenterOfMass = false;
     local_108.overrideTensor = false;
-    if (param_2->model == (XModel *)0x0) {
-      if (pcVar11 == (cmodel_t *)0x0) {
+    if (collision->model == (XModel *)0x0) {
+      if (pcVar10 == (cmodel_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0x1d0,ASSERT_TYPE_ASSERT,"( clipmapModel )","%s");
       }
-      local_108.shapeOverride = (int)pcVar11->physicsShapeOverrideIdx;
-      pPVar17 = pcVar11->physicsAsset;
-      pSVar9->clipmapCModelIndex = param_2->clipmapCModelIndex;
-      if (pPVar17 == (PhysicsAsset *)0x0) {
-        ScriptableSv_GetInstanceCommonContext(uVar8);
+      local_108.shapeOverride = (int)pcVar10->physicsShapeOverrideIdx;
+      physicsAsset = pcVar10->physicsAsset;
+      pSVar8->clipmapCModelIndex = collision->clipmapCModelIndex;
+      if (physicsAsset == (PhysicsAsset *)0x0) {
+        ScriptableSv_GetInstanceCommonContext(uVar7);
         Com_PrintWarning(0x1d,
                          "Scriptable %s is using a collision event with a clipmap that has no physicsAsset\n"
                         );
@@ -547,16 +547,16 @@ LAB_1414e4125:
       }
     }
     else {
-      if (param_2->model->physicsAsset == (PhysicsAsset *)0x0) {
+      if (collision->model->physicsAsset == (PhysicsAsset *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0x1c4,ASSERT_TYPE_ASSERT,"(collision->model->physicsAsset)","%s");
       }
       local_108.shapeOverride = 0xffffffff;
-      pPVar17 = param_2->model->physicsAsset;
-      pSVar9->clipmapCModelIndex = 0;
-      if (pPVar17 == (PhysicsAsset *)0x0) {
-        ScriptableSv_GetInstanceCommonContext(uVar8);
+      physicsAsset = collision->model->physicsAsset;
+      pSVar8->clipmapCModelIndex = 0;
+      if (physicsAsset == (PhysicsAsset *)0x0) {
+        ScriptableSv_GetInstanceCommonContext(uVar7);
         Com_PrintWarning(0x1d,
                          "Scriptable %s is using a collision event with an xmodel that has no physicsAsset\n"
                         );
@@ -565,94 +565,96 @@ LAB_1414e4125:
                            ,0x1db,ASSERT_TYPE_ASSERT,"( physicsAsset )","%s");
       }
     }
-    pSVar9->canPush = param_2->canPush;
-    pSVar9->canTouch = param_2->canTouch;
-    pSVar9->touchPartId = (*(ScriptablePartDef **)(_local_a8 + 0x10))->flatId;
-    pSVar9->neverMoves = param_2->neverMoves;
-    bVar19 = param_2->neverMoves;
-    pSVar9->model = param_2->model;
-    PVar18 = (bVar19 != false) + Physics_InstantiationForceTypeKeyframedAtMost;
-    uVar7 = Physics_InstantiateAsset
-                      (PHYSICS_WORLD_ID_FIRST,param_2->model,pPVar17,uVar6,&local_98,&local_88,true,
-                       true,true,&local_108,PVar18,Physics_InstantiationFilterTypeNone,false);
-    pSVar9->scriptableCollisionMain = uVar7;
-    pXVar1 = param_2->model;
-    if ((pXVar1 == (XModel *)0x0) || (pXVar1->detailCollision == (XModelDetailCollision *)0x0)) {
-      uVar6 = Physics_InstantiateAsset
-                        (PHYSICS_WORLD_ID_SERVER_DETAIL,pXVar1,pPVar17,uVar6,&local_98,&local_88,
-                         true,true,true,&local_108,PVar18,Physics_InstantiationFilterTypeNone,false)
-      ;
-      pSVar9->scriptableCollisionDetail = uVar6;
+    pSVar8->canPush = collision->canPush;
+    pSVar8->canTouch = collision->canTouch;
+    pSVar8->touchPartId = (*(ScriptablePartDef **)(_local_a8 + 0x10))->flatId;
+    pSVar8->neverMoves = collision->neverMoves;
+    bVar13 = collision->neverMoves;
+    pSVar8->model = collision->model;
+    forceType = (bVar13 != false) + Physics_InstantiationForceTypeKeyframedAtMost;
+    uVar6 = Physics_InstantiateAsset
+                      (PHYSICS_WORLD_ID_FIRST,collision->model,physicsAsset,uVar5,&local_98,
+                       &local_88,true,true,true,&local_108,forceType,
+                       Physics_InstantiationFilterTypeNone,false);
+    pSVar8->scriptableCollisionMain = uVar6;
+    baseModel = collision->model;
+    if ((baseModel == (XModel *)0x0) || (baseModel->detailCollision == (XModelDetailCollision *)0x0)
+       ) {
+      uVar5 = Physics_InstantiateAsset
+                        (PHYSICS_WORLD_ID_SERVER_DETAIL,baseModel,physicsAsset,uVar5,&local_98,
+                         &local_88,true,true,true,&local_108,forceType,
+                         Physics_InstantiationFilterTypeNone,false);
+      pSVar8->scriptableCollisionDetail = uVar5;
     }
     else {
-      uVar6 = Physics_InstantiateDetailModel
-                        (PHYSICS_WORLD_ID_SERVER_DETAIL,pXVar1,uVar6,&local_98,&local_88,true,true,
-                         false,true);
-      pSVar9->scriptableCollisionDetail = uVar6;
-      uVar6 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar6);
-      if (uVar6 != 1) {
+      uVar5 = Physics_InstantiateDetailModel
+                        (PHYSICS_WORLD_ID_SERVER_DETAIL,baseModel,uVar5,&local_98,&local_88,true,
+                         true,false,true);
+      pSVar8->scriptableCollisionDetail = uVar5;
+      uVar5 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar5);
+      if (uVar5 != 1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440827b0);
       }
     }
-    Physics_SetInstanceContents(PHYSICS_WORLD_ID_FIRST,pSVar9->scriptableCollisionMain,0x2533b7d3);
+    Physics_SetInstanceContents(PHYSICS_WORLD_ID_FIRST,pSVar8->scriptableCollisionMain,0x2533b7d3);
     Physics_SetInstanceContents
-              (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar9->scriptableCollisionDetail,0x2533b7d3);
+              (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar8->scriptableCollisionDetail,0x2533b7d3);
     ScriptableCommon_AssertCountsInitialized();
-    SVar14 = Scriptable_Analytics_Zone_SC_Clipmap_S;
-    if (uVar8 < g_scriptableWorldCounts.runtimeInstanceCount) {
-      SVar14 = Scriptable_Analytics_Zone_SC_Reserved_S;
+    zone = Scriptable_Analytics_Zone_SC_Clipmap_S;
+    if (uVar7 < g_scriptableWorldCounts.runtimeInstanceCount) {
+      zone = Scriptable_Analytics_Zone_SC_Reserved_S;
     }
-    Scriptable_Analytics_AddCollisionInstanceCount(SVar14,1);
-    if (param_2->aiObstacle != false) {
-      if (pcVar11 == (cmodel_t *)0x0) {
-        if (param_2->model != (XModel *)0x0) {
-          pSVar10 = ScriptableSv_GetInstanceCommonContext(uVar8);
-          if (*(longlong *)pSVar10 == 0) {
+    Scriptable_Analytics_AddCollisionInstanceCount(zone,1);
+    if (collision->aiObstacle != false) {
+      if (pcVar10 == (cmodel_t *)0x0) {
+        if (collision->model != (XModel *)0x0) {
+          pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar7);
+          if (*(longlong *)pSVar9 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x248,ASSERT_TYPE_ASSERT,"( scriptableDef )","%s");
           }
-          if ((*(uint *)(*(longlong *)pSVar10 + 0x10) & 0x180000) != 0) {
-            fVar21 = AngleDelta(*(float *)&local_138->field_0x30,*(float *)&local_138->field_0x18);
-            fVar21 = ABS(fVar21);
-            fVar22 = Dvar_GetFloat_Internal_DebugName
+          if ((*(uint *)(*(longlong *)pSVar9 + 0x10) & 0x180000) != 0) {
+            fVar15 = AngleDelta(*(float *)&local_138->field_0x30,*(float *)&local_138->field_0x18);
+            fVar15 = ABS(fVar15);
+            fVar16 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARFLT_doorNavObstacleAngle,"doorNavObstacleAngle");
-            if (fVar22 <= fVar21) {
-              uVar8 = ScriptableSv_CreateModelNavObstacle(uVar8);
-              pSVar9->navmeshObstacleId = uVar8;
+            if (fVar16 <= fVar15) {
+              uVar7 = ScriptableSv_CreateModelNavObstacle(uVar7);
+              pSVar8->navmeshObstacleId = uVar7;
             }
           }
         }
       }
       else {
-        if (pcVar11->navObstacleIdx == 0xffff) {
+        if (pcVar10->navObstacleIdx == 0xffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x20b,ASSERT_TYPE_ASSERT,
                              "( clipmapModel->navObstacleIdx != NAV_INVALID_CMOD_OBS_IDX )","%s");
         }
-        iVar5 = Nav_GetNumObstacleBounds();
-        if ((((int)(uint)pcVar11->navObstacleIdx < iVar5) &&
-            (pnVar12 = Nav_GetObstacleBounds((uint)pcVar11->navObstacleIdx),
-            pnVar12 != (nav_obstacle_bounds_s *)0x0)) && (0 < pnVar12->m_NumHulls)) {
-          uVar8 = Nav_GetUniqueObstacleID();
-          pnVar13 = Nav_FindMostLikelySpace(&local_98,NAV_LAYER_DOG,(nav_space_s *)0x0);
-          if ((pnVar13 != (nav_space_s *)0x0) ||
-             (pnVar13 = Nav_GetDefaultSpace(), pnVar13 != (nav_space_s *)0x0)) {
+        iVar4 = Nav_GetNumObstacleBounds();
+        if ((((int)(uint)pcVar10->navObstacleIdx < iVar4) &&
+            (pnVar11 = Nav_GetObstacleBounds((uint)pcVar10->navObstacleIdx),
+            pnVar11 != (nav_obstacle_bounds_s *)0x0)) && (0 < pnVar11->m_NumHulls)) {
+          uVar7 = Nav_GetUniqueObstacleID();
+          pSpace = Nav_FindMostLikelySpace(&local_98,NAV_LAYER_DOG,(nav_space_s *)0x0);
+          if ((pSpace != (nav_space_s *)0x0) ||
+             (pSpace = Nav_GetDefaultSpace(), pSpace != (nav_space_s *)0x0)) {
             fStack_120 = 15.0;
             local_128 = 0xffffffff;
             OStack_124 = OBSTACLE_BEHAVIOR_AUTOMATIC;
             uStack_11c = 0xffffe07e;
             uStack_118 = 0;
             pcStack_110 = (char *)0x0;
-            if (0 < pnVar12->m_NumHulls) {
-              fVar21 = 2.0;
-              pcVar11 = pcVar16;
+            if (0 < pnVar11->m_NumHulls) {
+              fVar15 = 2.0;
+              pcVar10 = pcVar12;
               do {
-                pnVar2 = pnVar12->m_Hulls;
+                pnVar1 = pnVar11->m_Hulls;
                 QuatToAxis(&local_88,&local_78);
                 MatrixTransformVector
-                          ((vec3_t *)((longlong)&pcVar16->radius + (longlong)pnVar2),&local_78,
+                          ((vec3_t *)((longlong)&pcVar12->radius + (longlong)pnVar1),&local_78,
                            (vec3_t *)&local_a8);
                 local_a0 = (float)local_a0 + local_98.v[2];
                 fStack_a4 = fStack_a4 + local_98.v[1];
@@ -663,40 +665,40 @@ LAB_1414e4125:
                 local_c8.m_penaltyMult = fStack_120;
                 local_c8.m_userData = uStack_118;
                 local_c8.m_obstacleName = pcStack_110;
-                if (*(char *)((longlong)&pcVar16->physicsAsset +
-                             (longlong)((longlong)&pnVar2->m_Boundaries + 4)) == '\0') {
-                  Nav_CreateObstacle(pnVar13,(vec3_t *)&local_a8,&local_88,
+                if (*(char *)((longlong)&pcVar12->physicsAsset +
+                             (longlong)((longlong)&pnVar1->m_Boundaries + 4)) == '\0') {
+                  Nav_CreateObstacle(pSpace,(vec3_t *)&local_a8,&local_88,
                                      *(nav_boundary_plane_s **)
-                                      ((longlong)&pnVar2->m_Boundaries +
-                                      (longlong)&(pcVar16->bounds).midPoint),
-                                     *(int *)((longlong)&(pcVar16->bounds).midPoint +
-                                             (longlong)&pnVar2->m_NumBoundaries),uVar8,false,
+                                      ((longlong)&pnVar1->m_Boundaries +
+                                      (longlong)&(pcVar12->bounds).midPoint),
+                                     *(int *)((longlong)&(pcVar12->bounds).midPoint +
+                                             (longlong)&pnVar1->m_NumBoundaries),uVar7,false,
                                      &local_c8);
                 }
                 else {
-                  local_130 = fVar21 * *(float *)((longlong)&(pcVar16->bounds).midPoint +
-                                                 (longlong)&pnVar2->m_BoundsZ);
-                  auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar21 * *(float *)((longlong)
-                                                                            &(pcVar16->bounds).
+                  local_130 = fVar15 * *(float *)((longlong)&(pcVar12->bounds).midPoint +
+                                                 (longlong)&pnVar1->m_BoundsZ);
+                  auVar2 = vunpcklps_avx(ZEXT416((uint)(fVar15 * *(float *)((longlong)
+                                                                            &(pcVar12->bounds).
                                                                              midPoint +
                                                                            (longlong)
-                                                                           &pnVar2->m_BoundsX))),
-                                         ZEXT416((uint)(fVar21 * *(float *)((longlong)
-                                                                            &(pcVar16->bounds).
+                                                                           &pnVar1->m_BoundsX))),
+                                         ZEXT416((uint)(fVar15 * *(float *)((longlong)
+                                                                            &(pcVar12->bounds).
                                                                              midPoint +
                                                                            (longlong)
-                                                                           &pnVar2->m_BoundsY))));
-                  local_138 = auVar3._0_8_;
+                                                                           &pnVar1->m_BoundsY))));
+                  local_138 = auVar2._0_8_;
                   local_d0 = local_130;
-                  Nav_CreateObstacle(pnVar13,(vec3_t *)&local_a8,&local_88,(BoxExtents *)&local_138,
-                                     uVar8,false,&local_c8);
+                  Nav_CreateObstacle(pSpace,(vec3_t *)&local_a8,&local_88,(BoxExtents *)&local_138,
+                                     uVar7,false,&local_c8);
                 }
-                uVar6 = (int)pcVar11 + 1;
-                pcVar11 = (cmodel_t *)(ulonglong)uVar6;
-                pcVar16 = (cmodel_t *)&pcVar16->physicsShapeOverrideIdx;
-              } while ((int)uVar6 < pnVar12->m_NumHulls);
+                uVar5 = (int)pcVar10 + 1;
+                pcVar10 = (cmodel_t *)(ulonglong)uVar5;
+                pcVar12 = (cmodel_t *)&pcVar12->physicsShapeOverrideIdx;
+              } while ((int)uVar5 < pnVar11->m_NumHulls);
             }
-            pSVar9->navmeshObstacleId = uVar8;
+            pSVar8->navmeshObstacleId = uVar7;
           }
         }
       }
@@ -741,16 +743,16 @@ LAB_1414e4125:
 
 void __cdecl
 ScriptableSv_RunStateEventAnimation
-          (ScriptableEventParams *param_1,uint *param_2,ScriptableEventAnimationDef *param_3)
+          (ScriptableEventParams *eventParams,uint *holdrand,ScriptableEventAnimationDef *animation)
 
 {
   bool bVar1;
   ScriptableInstanceContext *pSVar2;
-  gentity_s *pgVar3;
-  DObj *pDVar4;
-  XAnimTree *pXVar5;
-  uint uVar6;
-  float fVar7;
+  gentity_s *ent;
+  DObj *pDVar3;
+  XAnimTree *tree;
+  uint uVar4;
+  float fVar5;
   undefined1 auStackY_e8 [32];
   float local_88;
   float local_84;
@@ -759,94 +761,94 @@ ScriptableSv_RunStateEventAnimation
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  ScriptableBg_ChooseAnimationStartTimeAndRate(param_3,param_2,&local_84,&local_88);
+  ScriptableBg_ChooseAnimationStartTimeAndRate(animation,holdrand,&local_84,&local_88);
   bVar1 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-  if ((!bVar1) || (param_3->clientOnlyInMP == false)) {
-    if (param_1 == (ScriptableEventParams *)0x0) {
+  if ((!bVar1) || (animation->clientOnlyInMP == false)) {
+    if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x26e,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
     }
-    uVar6 = param_1->scriptableIndex;
-    pSVar2 = ScriptableSv_GetInstanceCommonContext(uVar6);
+    uVar4 = eventParams->scriptableIndex;
+    pSVar2 = ScriptableSv_GetInstanceCommonContext(uVar4);
     if (*(longlong *)(*(longlong *)pSVar2 + 0x50) == 0) {
-      ScriptableSv_GetInstanceCommonContext(uVar6);
+      ScriptableSv_GetInstanceCommonContext(uVar4);
       Com_PrintWarning(0xf,
                        "WARNING: Scriptable %s cannot play anim %s as it\'s missing an anim tree\n")
       ;
     }
     else {
-      bVar1 = ScriptableSv_GetInstanceHasEntity(uVar6);
+      bVar1 = ScriptableSv_GetInstanceHasEntity(uVar4);
       if (bVar1) {
-        pgVar3 = ScriptableSv_GetEntity(uVar6);
-        pDVar4 = Com_GetServerDObjForEnt(pgVar3);
-        if (pDVar4 == (DObj *)0x0) {
-          ScriptableSv_GetInstanceCommonContext(uVar6);
+        ent = ScriptableSv_GetEntity(uVar4);
+        pDVar3 = Com_GetServerDObjForEnt(ent);
+        if (pDVar3 == (DObj *)0x0) {
+          ScriptableSv_GetInstanceCommonContext(uVar4);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082a10);
         }
-        fVar7 = param_3->blendTime;
-        pXVar5 = DObjGetTree(pDVar4);
+        fVar5 = animation->blendTime;
+        tree = DObjGetTree(pDVar3);
         bVar1 = false;
-        if (pXVar5 == (XAnimTree *)0x0) {
-          if (pgVar3->pAnimTree != (XAnimTree *)0x0) {
+        if (tree == (XAnimTree *)0x0) {
+          if (ent->pAnimTree != (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x2a2,ASSERT_TYPE_ASSERT,"(entity->pAnimTree == 0)","%s");
           }
-          pXVar5 = Com_XAnimCreateSmallTree(*(XAnim_s **)(*(longlong *)pSVar2 + 0x50),SERVER);
-          pgVar3->pAnimTree = pXVar5;
-          DObjSetTree(pDVar4,pXVar5);
+          tree = Com_XAnimCreateSmallTree(*(XAnim_s **)(*(longlong *)pSVar2 + 0x50),SERVER);
+          ent->pAnimTree = tree;
+          DObjSetTree(pDVar3,tree);
           bVar1 = true;
         }
-        else if (pXVar5->anims != *(XAnim_s **)(*(longlong *)pSVar2 + 0x50)) {
+        else if (tree->anims != *(XAnim_s **)(*(longlong *)pSVar2 + 0x50)) {
           SL_ConvertToString(*(scr_string_t *)(*(longlong *)pSVar2 + 0x44));
-          local_80 = XAnimGetAnimTreeDebugName(pXVar5->anims);
-          ScriptableSv_GetInstanceCommonContext(uVar6);
+          local_80 = XAnimGetAnimTreeDebugName(tree->anims);
+          ScriptableSv_GetInstanceCommonContext(uVar4);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082af0);
         }
-        if (pXVar5 == (XAnimTree *)0x0) {
+        if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x2b0,ASSERT_TYPE_ASSERT,"(animTree)","%s");
         }
-        uVar6 = (uint)param_3->animationIndex[1].field0_0x0._s_0.index;
-        if (param_3->overrideAnimation == false) {
+        uVar4 = (uint)animation->animationIndex[1].field0_0x0._s_0.index;
+        if (animation->overrideAnimation == false) {
           XAnimSetCompleteGoalWeight
-                    (pDVar4,0,XANIM_SUBTREE_DEFAULT,uVar6,1.0,fVar7,local_88,scr_const.scriptable,0,
+                    (pDVar3,0,XANIM_SUBTREE_DEFAULT,uVar4,1.0,fVar5,local_88,scr_const.scriptable,0,
                      0,DEFAULT,(XModelNameMap *)0x0);
         }
         else {
           XAnimSetCompleteGoalWeightKnob
-                    (pDVar4,0,XANIM_SUBTREE_DEFAULT,uVar6,1.0,fVar7,local_88,scr_const.scriptable,0,
+                    (pDVar3,0,XANIM_SUBTREE_DEFAULT,uVar4,1.0,fVar5,local_88,scr_const.scriptable,0,
                      0,DEFAULT);
         }
-        if (param_3->startTimeNormalized == false) {
-          XAnimSetTimeInSeconds(pXVar5,0,XANIM_SUBTREE_DEFAULT,uVar6,local_84);
+        if (animation->startTimeNormalized == false) {
+          XAnimSetTimeInSeconds(tree,0,XANIM_SUBTREE_DEFAULT,uVar4,local_84);
         }
         else {
-          XAnimSetTime(pXVar5,0,XANIM_SUBTREE_DEFAULT,uVar6,local_84);
+          XAnimSetTime(tree,0,XANIM_SUBTREE_DEFAULT,uVar4,local_84);
         }
         if ((bVar1) && (bVar1 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER), !bVar1)) {
-          DObjGetHidePartBits(pDVar4,&local_78);
+          DObjGetHidePartBits(pDVar3,&local_78);
           bVar1 = ScriptableSv_IsLinkingEnabled();
           if (bVar1) {
             ScriptableSv_DisableLinking(true);
           }
-          G_DObjUpdate(pgVar3,0);
+          G_DObjUpdate(ent,0);
           if (bVar1) {
             ScriptableSv_DisableLinking(false);
           }
-          pDVar4 = Com_GetServerDObjForEnt(pgVar3);
-          if (pDVar4 != (DObj *)0x0) {
-            DObjSetHidePartBits(pDVar4,&local_78);
+          pDVar3 = Com_GetServerDObjForEnt(ent);
+          if (pDVar3 != (DObj *)0x0) {
+            DObjSetHidePartBits(pDVar3,&local_78);
           }
         }
       }
-      else if ((param_3->eventAtEndCount != 0) && (param_3->clientOnlyInMP == false)) {
-        fVar7 = XAnimGetLength(*(XAnim_s **)(*(longlong *)pSVar2 + 0x50),
-                               (uint)param_3->animationIndex[1].field0_0x0._s_0.index);
+      else if ((animation->eventAtEndCount != 0) && (animation->clientOnlyInMP == false)) {
+        fVar5 = XAnimGetLength(*(XAnim_s **)(*(longlong *)pSVar2 + 0x50),
+                               (uint)animation->animationIndex[1].field0_0x0._s_0.index);
         if ((ulonglong)*(ushort *)&pSVar2->field_0x3e <
-            (ulonglong)param_3->eventStreamBufferOffsetServer + 4) {
+            (ulonglong)animation->eventStreamBufferOffsetServer + 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x285,ASSERT_TYPE_ASSERT,
@@ -855,8 +857,8 @@ ScriptableSv_RunStateEventAnimation
                              "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                             );
         }
-        *(float *)((ulonglong)param_3->eventStreamBufferOffsetServer +
-                  *(longlong *)&pSVar2->field_0x48) = fVar7 * local_88 + (float)level.time * 0.001;
+        *(float *)((ulonglong)animation->eventStreamBufferOffsetServer +
+                  *(longlong *)&pSVar2->field_0x48) = fVar5 * local_88 + (float)level.time * 0.001;
       }
     }
   }
@@ -896,17 +898,17 @@ ScriptableSv_RunStateEventAnimation
 
 void __cdecl
 ScriptableSv_RunStateEventHideShowBone
-          (ScriptableEventParams *param_1,ScriptableEventHideShowBoneDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventHideShowBoneDef *hideShowBone)
 
 {
-  uint uVar1;
-  byte bVar2;
-  bool bVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  DObj *pDVar6;
-  ScriptableInstanceContextSecure *pSVar7;
-  XModel *pXVar8;
+  uint scriptableIndex;
+  byte bVar1;
+  bool bVar2;
+  int iVar3;
+  gentity_s *ent;
+  DObj *obj;
+  ScriptableInstanceContextSecure *instanceContext;
+  XModel *pXVar4;
   undefined1 auStackY_88 [32];
   byte local_58;
   byte local_57 [3];
@@ -915,70 +917,71 @@ ScriptableSv_RunStateEventHideShowBone
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x2e8,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  bVar3 = ScriptableSv_GetInstanceHasEntity(uVar1);
-  if (bVar3) {
-    pgVar5 = ScriptableSv_GetEntity(uVar1);
-    pDVar6 = Com_GetServerDObjForEnt(pgVar5);
-    if (pDVar6 == (DObj *)0x0) {
-      ScriptableSv_GetInstanceCommonContext(uVar1);
+  scriptableIndex = eventParams->scriptableIndex;
+  bVar2 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  if (bVar2) {
+    ent = ScriptableSv_GetEntity(scriptableIndex);
+    obj = Com_GetServerDObjForEnt(ent);
+    if (obj == (DObj *)0x0) {
+      ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082b80);
     }
-    pSVar7 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar1);
+    instanceContext =
+         (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     local_57[0] = 0xfe;
-    iVar4 = DObjGetBoneIndexInternal(pDVar6,param_2->scrTagName,local_57,&local_54);
-    if (iVar4 == 0) {
-      if (param_2->allowMissingTag != false) {
+    iVar3 = DObjGetBoneIndexInternal(obj,hideShowBone->scrTagName,local_57,&local_54);
+    if (iVar3 == 0) {
+      if (hideShowBone->allowMissingTag != false) {
         return;
       }
-      pXVar8 = BG_XCompositeModel_GetScriptableModel(pSVar7);
-      if (pXVar8 == (XModel *)0x0) {
-        ScriptableSv_GetInstanceCommonContext(uVar1);
+      pXVar4 = BG_XCompositeModel_GetScriptableModel(instanceContext);
+      if (pXVar4 == (XModel *)0x0) {
+        ScriptableSv_GetInstanceCommonContext(scriptableIndex);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082c50);
       }
       else {
-        ScriptableSv_GetInstanceCommonContext(uVar1);
+        ScriptableSv_GetInstanceCommonContext(scriptableIndex);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082bf0);
       }
     }
-    DObjGetHidePartBits(pDVar6,&local_50);
-    bVar2 = local_57[0];
-    if (param_2->hide == false) {
+    DObjGetHidePartBits(obj,&local_50);
+    bVar1 = local_57[0];
+    if (hideShowBone->hide == false) {
       *(uint *)(&local_50.field_0x0 + (ulonglong)(local_57[0] >> 5) * 4) =
            *(uint *)(&local_50.field_0x0 + (ulonglong)(local_57[0] >> 5) * 4) &
            ~(0x80000000U >> (local_57[0] & 0x1f));
-      if (param_2->hideShowChildren != false) {
+      if (hideShowBone->hideShowChildren != false) {
         local_58 = 0xfe;
-        iVar4 = DObjGetNextChildBoneIndex(pDVar6,local_57[0],&local_58);
-        while (iVar4 != 0) {
+        iVar3 = DObjGetNextChildBoneIndex(obj,local_57[0],&local_58);
+        while (iVar3 != 0) {
           *(uint *)(&local_50.field_0x0 + (ulonglong)(local_58 >> 5) * 4) =
                *(uint *)(&local_50.field_0x0 + (ulonglong)(local_58 >> 5) * 4) &
                ~(0x80000000U >> (local_58 & 0x1f));
-          iVar4 = DObjGetNextChildBoneIndex(pDVar6,bVar2,&local_58);
+          iVar3 = DObjGetNextChildBoneIndex(obj,bVar1,&local_58);
         }
       }
     }
     else {
       bitarray_base<bitarray<256>_>::setBit
                 ((bitarray_base<bitarray<256>_> *)&local_50,(uint)local_57[0]);
-      bVar2 = local_57[0];
-      if (param_2->hideShowChildren != false) {
+      bVar1 = local_57[0];
+      if (hideShowBone->hideShowChildren != false) {
         local_58 = 0xfe;
-        iVar4 = DObjGetNextChildBoneIndex(pDVar6,local_57[0],&local_58);
-        while (iVar4 != 0) {
+        iVar3 = DObjGetNextChildBoneIndex(obj,local_57[0],&local_58);
+        while (iVar3 != 0) {
           *(uint *)(&local_50.field_0x0 + (ulonglong)(local_58 >> 5) * 4) =
                *(uint *)(&local_50.field_0x0 + (ulonglong)(local_58 >> 5) * 4) |
                0x80000000U >> (local_58 & 0x1f);
-          iVar4 = DObjGetNextChildBoneIndex(pDVar6,bVar2,&local_58);
+          iVar3 = DObjGetNextChildBoneIndex(obj,bVar1,&local_58);
         }
       }
     }
-    DObjSetHidePartBits(pDVar6,&local_50);
+    DObjSetHidePartBits(obj,&local_50);
   }
   return;
 }
@@ -1006,67 +1009,68 @@ ScriptableSv_RunStateEventHideShowBone
 
 void __cdecl
 ScriptableSv_RunStateEventDisablePhysicsSubShape
-          (ScriptableEventParams *param_1,ScriptableEventDisablePhysicsSubShapeDef *param_2)
+          (ScriptableEventParams *eventParams,
+          ScriptableEventDisablePhysicsSubShapeDef *disablePhysicsSubShape)
 
 {
+  uint scriptableIndex;
   uint uVar1;
-  uint uVar2;
-  ScriptableInstanceContext *pSVar3;
-  G_PhysicsObject *pGVar4;
+  ScriptableInstanceContext *pSVar2;
+  G_PhysicsObject *pGVar3;
   ushort local_res8 [4];
   uint local_res18 [4];
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x337,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar1);
-  if (pSVar3->field_0x5f != '\x01') {
+  scriptableIndex = eventParams->scriptableIndex;
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  if (pSVar2->field_0x5f != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x33a,ASSERT_TYPE_ASSERT,
                        "( ScriptableSv_GetLinkTypeEquals( scriptableIndex, SCRIPTABLE_LINK_ENTITY ) )"
                        ,"%s");
   }
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar1);
-  pGVar4 = G_PhysicsObject_Get(*(int *)&pSVar3->field_0x40);
-  if (pGVar4 == (G_PhysicsObject *)0x0) {
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pGVar3 = G_PhysicsObject_Get(*(int *)&pSVar2->field_0x40);
+  if (pGVar3 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x33f,ASSERT_TYPE_ASSERT,"(physObj)","%s");
   }
-  uVar2 = *(uint *)((longlong)&pGVar4->_padding_ + 4);
-  if (uVar2 == 0xffffffff) {
-    if (param_2->allowMissingShape == false) {
-      ScriptableSv_GetInstanceCommonContext(uVar1);
+  uVar1 = *(uint *)((longlong)&pGVar3->_padding_ + 4);
+  if (uVar1 == 0xffffffff) {
+    if (disablePhysicsSubShape->allowMissingShape == false) {
+      ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082d70);
       return;
     }
   }
   else {
     Physics_DecodeSubShapeKey
-              (PHYSICS_WORLD_ID_FIRST,uVar2,param_2->mutableShapeHash,(int *)local_res18,local_res8)
-    ;
+              (PHYSICS_WORLD_ID_FIRST,uVar1,disablePhysicsSubShape->mutableShapeHash,
+               (int *)local_res18,local_res8);
     if ((int)local_res18[0] < 0) {
-      if (param_2->allowMissingShape == false) {
-        ScriptableSv_GetInstanceCommonContext(uVar1);
+      if (disablePhysicsSubShape->allowMissingShape == false) {
+        ScriptableSv_GetInstanceCommonContext(scriptableIndex);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082df0);
         return;
       }
     }
     else {
-      uVar2 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar2,local_res18[0]);
-      if ((uVar2 & 0xffffff) == 0xffffff) {
-        if (param_2->allowMissingShape == false) {
-          ScriptableSv_GetInstanceCommonContext(uVar1);
+      uVar1 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar1,local_res18[0]);
+      if ((uVar1 & 0xffffff) == 0xffffff) {
+        if (disablePhysicsSubShape->allowMissingShape == false) {
+          ScriptableSv_GetInstanceCommonContext(scriptableIndex);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082e70);
           return;
         }
       }
       else {
-        Physics_EnableShapeInstance(PHYSICS_WORLD_ID_FIRST,uVar2,local_res8[0],false);
+        Physics_EnableShapeInstance(PHYSICS_WORLD_ID_FIRST,uVar1,local_res8[0],false);
       }
     }
   }
@@ -1096,67 +1100,68 @@ ScriptableSv_RunStateEventDisablePhysicsSubShape
 
 void __cdecl
 ScriptableSv_StopStateEventDisablePhysicsSubShape
-          (ScriptableEventParams *param_1,ScriptableEventDisablePhysicsSubShapeDef *param_2)
+          (ScriptableEventParams *eventParams,
+          ScriptableEventDisablePhysicsSubShapeDef *disablePhysicsSubShape)
 
 {
+  uint scriptableIndex;
   uint uVar1;
-  uint uVar2;
-  ScriptableInstanceContext *pSVar3;
-  G_PhysicsObject *pGVar4;
+  ScriptableInstanceContext *pSVar2;
+  G_PhysicsObject *pGVar3;
   ushort local_res8 [4];
   uint local_res18 [4];
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x36c,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar1);
-  if (pSVar3->field_0x5f != '\x01') {
+  scriptableIndex = eventParams->scriptableIndex;
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  if (pSVar2->field_0x5f != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x36f,ASSERT_TYPE_ASSERT,
                        "( ScriptableSv_GetLinkTypeEquals( scriptableIndex, SCRIPTABLE_LINK_ENTITY ) )"
                        ,"%s");
   }
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar1);
-  pGVar4 = G_PhysicsObject_Get(*(int *)&pSVar3->field_0x40);
-  if (pGVar4 == (G_PhysicsObject *)0x0) {
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pGVar3 = G_PhysicsObject_Get(*(int *)&pSVar2->field_0x40);
+  if (pGVar3 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x374,ASSERT_TYPE_ASSERT,"( physObj )","%s");
   }
-  uVar2 = *(uint *)((longlong)&pGVar4->_padding_ + 4);
-  if (uVar2 == 0xffffffff) {
-    if (param_2->allowMissingShape == false) {
-      ScriptableSv_GetInstanceCommonContext(uVar1);
+  uVar1 = *(uint *)((longlong)&pGVar3->_padding_ + 4);
+  if (uVar1 == 0xffffffff) {
+    if (disablePhysicsSubShape->allowMissingShape == false) {
+      ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082f00);
       return;
     }
   }
   else {
     Physics_DecodeSubShapeKey
-              (PHYSICS_WORLD_ID_FIRST,uVar2,param_2->mutableShapeHash,(int *)local_res18,local_res8)
-    ;
+              (PHYSICS_WORLD_ID_FIRST,uVar1,disablePhysicsSubShape->mutableShapeHash,
+               (int *)local_res18,local_res8);
     if ((int)local_res18[0] < 0) {
-      if (param_2->allowMissingShape == false) {
-        ScriptableSv_GetInstanceCommonContext(uVar1);
+      if (disablePhysicsSubShape->allowMissingShape == false) {
+        ScriptableSv_GetInstanceCommonContext(scriptableIndex);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082f80);
         return;
       }
     }
     else {
-      uVar2 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar2,local_res18[0]);
-      if ((uVar2 & 0xffffff) == 0xffffff) {
-        if (param_2->allowMissingShape == false) {
-          ScriptableSv_GetInstanceCommonContext(uVar1);
+      uVar1 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar1,local_res18[0]);
+      if ((uVar1 & 0xffffff) == 0xffffff) {
+        if (disablePhysicsSubShape->allowMissingShape == false) {
+          ScriptableSv_GetInstanceCommonContext(scriptableIndex);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144083000);
           return;
         }
       }
       else {
-        Physics_EnableShapeInstance(PHYSICS_WORLD_ID_FIRST,uVar2,local_res8[0],true);
+        Physics_EnableShapeInstance(PHYSICS_WORLD_ID_FIRST,uVar1,local_res8[0],true);
       }
     }
   }
@@ -1215,23 +1220,23 @@ ScriptableSv_StopStateEventDisablePhysicsSubShape
 
 void __cdecl
 ScriptableSv_RunStateEventExplosion
-          (ScriptableEventParams *param_1,ScriptableEventExplosionDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventExplosionDef *explosion)
 
 {
   ushort uVar1;
-  uint uVar2;
-  char *pcVar3;
-  GCombat *pGVar4;
-  gentity_s *pgVar5;
-  bool bVar6;
-  int iVar7;
-  gentity_s *pgVar8;
-  ScriptableInstanceContextSecure *pSVar9;
-  DObj *pDVar10;
-  XModel *pXVar11;
-  Weapon *pWVar12;
-  longlong lVar13;
-  undefined1 auVar14 [64];
+  uint scriptableIndex;
+  char *pcVar2;
+  GCombat *pGVar3;
+  gentity_s *pgVar4;
+  bool bVar5;
+  int iVar6;
+  gentity_s *pgVar7;
+  ScriptableInstanceContextSecure *instanceContext;
+  DObj *obj;
+  XModel *pXVar8;
+  Weapon *pWVar9;
+  longlong lVar10;
+  undefined1 auVar11 [64];
   undefined1 auStackY_188 [32];
   byte local_118 [4];
   uint local_114;
@@ -1244,18 +1249,18 @@ ScriptableSv_RunStateEventExplosion
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_108 = param_2;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  local_108 = explosion;
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        1000,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar2 = param_1->scriptableIndex;
-  bVar6 = ScriptableSv_GetInstanceHasEntity(uVar2);
-  if (bVar6) {
-    pgVar8 = ScriptableSv_GetEntity(uVar2);
+  scriptableIndex = eventParams->scriptableIndex;
+  bVar5 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  if (bVar5) {
+    pgVar7 = ScriptableSv_GetEntity(scriptableIndex);
     ScriptableCommon_AssertCountsInitialized();
-    if (g_scriptableWorldCounts.serverInstanceCount <= uVar2) {
+    if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
       ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
@@ -1265,50 +1270,51 @@ ScriptableSv_RunStateEventExplosion
                          "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                         );
     }
-    auVar14 = ZEXT464((uint)param_2->radius);
-    pSVar9 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar2);
-    local_100.v[0] = (pSVar9->origin).v[0];
-    local_100.v[1] = (pSVar9->origin).v[1];
-    local_100.v[2] = (pSVar9->origin).v[2];
-    if (param_2->scrTagName != 0) {
-      pDVar10 = Com_GetServerDObjForEnt(pgVar8);
-      if (pDVar10 == (DObj *)0x0) {
+    auVar11 = ZEXT464((uint)explosion->radius);
+    instanceContext =
+         (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    local_100.v[0] = (instanceContext->origin).v[0];
+    local_100.v[1] = (instanceContext->origin).v[1];
+    local_100.v[2] = (instanceContext->origin).v[2];
+    if (explosion->scrTagName != 0) {
+      obj = Com_GetServerDObjForEnt(pgVar7);
+      if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0x401,ASSERT_TYPE_ASSERT,"(dobj)","%s");
       }
       local_118[0] = 0xfe;
-      iVar7 = DObjGetBoneIndexInternal(pDVar10,param_2->scrTagName,local_118,(int *)&local_110);
-      if (iVar7 == 0) {
-        if (param_2->allowMissingTag == false) {
-          pXVar11 = BG_XCompositeModel_GetScriptableModel(pSVar9);
-          if (pXVar11 == (XModel *)0x0) {
-            ScriptableSv_GetInstanceCommonContext(uVar2);
+      iVar6 = DObjGetBoneIndexInternal(obj,explosion->scrTagName,local_118,(int *)&local_110);
+      if (iVar6 == 0) {
+        if (explosion->allowMissingTag == false) {
+          pXVar8 = BG_XCompositeModel_GetScriptableModel(instanceContext);
+          if (pXVar8 == (XModel *)0x0) {
+            ScriptableSv_GetInstanceCommonContext(scriptableIndex);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082c50);
           }
           else {
-            ScriptableSv_GetInstanceCommonContext(uVar2);
+            ScriptableSv_GetInstanceCommonContext(scriptableIndex);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144082bf0);
           }
         }
-        else if (param_2->useRootOnMissingTag == false) {
+        else if (explosion->useRootOnMissingTag == false) {
           return;
         }
       }
       else {
-        G_Utils_DObjGetWorldBoneIndexMatrix(pgVar8,(uint)local_118[0],&local_b0);
+        G_Utils_DObjGetWorldBoneIndexMatrix(pgVar7,(uint)local_118[0],&local_b0);
         local_100.v[0] = (float)local_b0._36_4_;
         local_100.v[2] = (float)local_b0._44_4_;
         local_100.v[1] = (float)local_b0._40_4_;
       }
     }
     BG_BuildExplosionDamageRangeInfo_Interpolated
-              (param_2->dmgInner,param_2->dmgOuter,auVar14._0_4_,&local_70);
-    pgVar8 = ScriptableSv_GetEntity(uVar2);
-    local_110 = pgVar8;
-    bVar6 = ScriptableSv_GetDamageOwner(uVar2,&local_114);
-    pgVar5 = local_110;
-    if (bVar6) {
+              (explosion->dmgInner,explosion->dmgOuter,auVar11._0_4_,&local_70);
+    pgVar7 = ScriptableSv_GetEntity(scriptableIndex);
+    local_110 = pgVar7;
+    bVar5 = ScriptableSv_GetDamageOwner(scriptableIndex,&local_114);
+    pgVar4 = local_110;
+    if (bVar5) {
       if (0x7ff < local_114) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
@@ -1316,9 +1322,9 @@ ScriptableSv_RunStateEventExplosion
                            "(unsigned)( damageOwnerEntNum ) < (unsigned)( ( 2048 ) )",
                            "damageOwnerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      pgVar8 = g_entities + local_114;
+      pgVar7 = g_entities + local_114;
     }
-    while (uVar1 = (pgVar8->r).ownerNum.number, uVar1 != 0) {
+    while (uVar1 = (pgVar7->r).ownerNum.number, uVar1 != 0) {
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1330,21 +1336,21 @@ ScriptableSv_RunStateEventExplosion
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar13 = (ulonglong)uVar1 - 1;
-      if (g_entities[lVar13].r.isInUse != g_entityIsInUse[lVar13]) {
+      lVar10 = (ulonglong)uVar1 - 1;
+      if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar13] == '\0') {
+      if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                            ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      uVar1 = (pgVar8->r).ownerNum.number;
+      uVar1 = (pgVar7->r).ownerNum.number;
       if (uVar1 == 0) break;
       if (0x7fe < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1353,7 +1359,7 @@ ScriptableSv_RunStateEventExplosion
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      uVar1 = (pgVar8->r).ownerNum.number;
+      uVar1 = (pgVar7->r).ownerNum.number;
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1365,22 +1371,22 @@ ScriptableSv_RunStateEventExplosion
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar13 = (ulonglong)uVar1 - 1;
-      if (g_entities[lVar13].r.isInUse != g_entityIsInUse[lVar13]) {
+      lVar10 = (ulonglong)uVar1 - 1;
+      if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar13] == '\0') {
+      if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      uVar1 = (pgVar8->r).ownerNum.number;
-      if (g_entities + ((ulonglong)uVar1 - 1) == pgVar8) break;
+      uVar1 = (pgVar7->r).ownerNum.number;
+      if (g_entities + ((ulonglong)uVar1 - 1) == pgVar7) break;
       if (0x7fe < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
@@ -1388,7 +1394,7 @@ ScriptableSv_RunStateEventExplosion
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      uVar1 = (pgVar8->r).ownerNum.number;
+      uVar1 = (pgVar7->r).ownerNum.number;
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1400,21 +1406,21 @@ ScriptableSv_RunStateEventExplosion
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar13 = (ulonglong)uVar1 - 1;
-      if (g_entities[lVar13].r.isInUse != g_entityIsInUse[lVar13]) {
+      lVar10 = (ulonglong)uVar1 - 1;
+      if (g_entities[lVar10].r.isInUse != g_entityIsInUse[lVar10]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar13] == '\0') {
+      if (g_entityIsInUse[lVar10] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      pgVar8 = g_entities + ((ulonglong)(pgVar8->r).ownerNum.number - 1);
+      pgVar7 = g_entities + ((ulonglong)(pgVar7->r).ownerNum.number - 1);
     }
     local_f0.weaponCamo = '\0';
     local_f0.weaponLootId = '\0';
@@ -1470,27 +1476,27 @@ ScriptableSv_RunStateEventExplosion
     local_f0.attachmentVariationIndices[0x1b] = '\0';
     local_f0.attachmentVariationIndices[0x1c] = '\0';
     if ((local_108->weapon != (WeaponCompleteDef *)0x0) &&
-       (pcVar3 = local_108->weapon->szInternalName, pcVar3 != (char *)0x0)) {
-      pWVar12 = G_Weapon_GetWeaponForName((Weapon *)&local_b0._s_1,pcVar3);
-      local_f0.weaponIdx = pWVar12->weaponIdx;
-      local_f0.stickerIndices[0] = pWVar12->stickerIndices[0];
-      local_f0.stickerIndices[1] = pWVar12->stickerIndices[1];
-      local_f0.stickerIndices[2] = pWVar12->stickerIndices[2];
-      local_f0._8_8_ = *(undefined8 *)(pWVar12->stickerIndices + 3);
-      local_f0.weaponAttachments._2_8_ = *(undefined8 *)(pWVar12->weaponAttachments + 2);
-      local_f0._24_8_ = *(undefined8 *)(pWVar12->weaponAttachments + 10);
+       (pcVar2 = local_108->weapon->szInternalName, pcVar2 != (char *)0x0)) {
+      pWVar9 = G_Weapon_GetWeaponForName((Weapon *)&local_b0._s_1,pcVar2);
+      local_f0.weaponIdx = pWVar9->weaponIdx;
+      local_f0.stickerIndices[0] = pWVar9->stickerIndices[0];
+      local_f0.stickerIndices[1] = pWVar9->stickerIndices[1];
+      local_f0.stickerIndices[2] = pWVar9->stickerIndices[2];
+      local_f0._8_8_ = *(undefined8 *)(pWVar9->stickerIndices + 3);
+      local_f0.weaponAttachments._2_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 2);
+      local_f0._24_8_ = *(undefined8 *)(pWVar9->weaponAttachments + 10);
       local_f0.attachmentVariationIndices._5_8_ =
-           *(undefined8 *)(pWVar12->attachmentVariationIndices + 5);
+           *(undefined8 *)(pWVar9->attachmentVariationIndices + 5);
       local_f0.attachmentVariationIndices._13_8_ =
-           *(undefined8 *)(pWVar12->attachmentVariationIndices + 0xd);
+           *(undefined8 *)(pWVar9->attachmentVariationIndices + 0xd);
       local_f0.attachmentVariationIndices._21_8_ =
-           *(undefined8 *)(pWVar12->attachmentVariationIndices + 0x15);
-      local_f0.weaponCamo = pWVar12->weaponCamo;
-      local_f0.weaponLootId = pWVar12->weaponLootId;
-      local_f0.scopeVariation = pWVar12->scopeVariation;
-      local_f0.visualAttachmentHighAddr = pWVar12->visualAttachmentHighAddr;
+           *(undefined8 *)(pWVar9->attachmentVariationIndices + 0x15);
+      local_f0.weaponCamo = pWVar9->weaponCamo;
+      local_f0.weaponLootId = pWVar9->weaponLootId;
+      local_f0.scopeVariation = pWVar9->scopeVariation;
+      local_f0.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
     }
-    pGVar4 = GCombat::ms_gCombatSystem;
+    pGVar3 = GCombat::ms_gCombatSystem;
     level.bPlayerIgnoreRadiusDamage = level.bPlayerIgnoreRadiusDamageLatched;
     if (GCombat::ms_gCombatSystem == (GCombat *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1498,11 +1504,11 @@ ScriptableSv_RunStateEventExplosion
                          ASSERT_TYPE_ASSERT,"( ms_gCombatSystem )","%s");
     }
     (**(code **)(GCombat::ms_gCombatSystem->_padding_ + 0x20))
-              (GCombat::ms_gCombatSystem,&local_100,pgVar5,pgVar8);
+              (GCombat::ms_gCombatSystem,&local_100,pgVar4,pgVar7);
     level.bPlayerIgnoreRadiusDamage = 0;
-    (**(code **)(pGVar4->_padding_ + 0x28))(pGVar4,&local_100,auVar14._0_8_);
+    (**(code **)(pGVar3->_padding_ + 0x28))(pGVar3,&local_100,auVar11._0_8_);
     G_Vehicle_ExplosionEvent
-              (&local_100,0.0,auVar14._0_4_ * 0.99,false,auVar14._0_4_ * 0.01,(vec3_t *)0x0);
+              (&local_100,0.0,auVar11._0_4_ * 0.99,false,auVar11._0_4_ * 0.01,(vec3_t *)0x0);
   }
   return;
 }
@@ -1541,52 +1547,52 @@ ScriptableSv_RunStateEventExplosion
 
 void __cdecl
 ScriptableSv_RunStateEventPartDamage
-          (ScriptableEventParams *param_1,ScriptableEventPartDamageDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventPartDamageDef *partDamage)
 
 {
-  uint uVar1;
-  ScriptablePartDef *pSVar2;
-  ScriptableDamageEvent *pSVar3;
-  gentity_s *pgVar4;
-  ScriptableInstanceContext *pSVar5;
-  uint uVar6;
-  float fVar7;
+  uint scriptableIndex;
+  ScriptablePartDef *def;
+  ScriptableDamageEvent *pSVar1;
+  gentity_s *pgVar2;
+  ScriptableInstanceContext *pSVar3;
+  uint damage;
+  float fVar4;
   undefined1 auStackY_148 [32];
   ScriptableDamageEvent local_108;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  pSVar2 = param_2->part;
-  if (pSVar2 == (ScriptablePartDef *)0x0) {
+  def = partDamage->part;
+  if (def == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x4ab,ASSERT_TYPE_ASSERT,"( partDef )","%s");
   }
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x4ad,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  if ((pSVar2->flags & 0x100U) == 0) {
-    ScriptableSv_GetInstanceCommonContext(uVar1);
+  scriptableIndex = eventParams->scriptableIndex;
+  if ((def->flags & 0x100U) == 0) {
+    ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144083140);
   }
-  uVar6 = (uint)(longlong)param_2->amount;
-  fVar7 = 0.0;
-  if (param_2->destroy == false) {
-    if (uVar6 == 0) goto LAB_1414e6686;
+  damage = (uint)(longlong)partDamage->amount;
+  fVar4 = 0.0;
+  if (partDamage->destroy == false) {
+    if (damage == 0) goto LAB_1414e6686;
   }
   else {
-    uVar6 = 0xffffffff;
+    damage = 0xffffffff;
   }
-  fVar7 = 0.0;
-  pgVar4 = ScriptableSv_GetEntity(uVar1);
+  fVar4 = 0.0;
+  pgVar2 = ScriptableSv_GetEntity(scriptableIndex);
   local_108.context = SBL_CONTEXT_SERVER;
   local_108.callbacks = (ScriptableEventCallbackTable *)0x0;
-  pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar1);
-  local_108.def = *(ScriptableDef **)pSVar5;
-  local_108.scriptableIndex = uVar1;
+  pSVar3 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  local_108.def = *(ScriptableDef **)pSVar3;
+  local_108.scriptableIndex = scriptableIndex;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.serverInstanceCount <= local_108.scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
@@ -1598,38 +1604,38 @@ ScriptableSv_RunStateEventPartDamage
                        "damageEvent.scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  local_108.inflictorEntNum = (uint)(pgVar4->s).number;
+  local_108.inflictorEntNum = (uint)(pgVar2->s).number;
   local_108.inflictorScriptableIndex = local_108.scriptableIndex;
-  local_108.attackerEntNum = (uint)(pgVar4->s).number;
-  local_108.partName = pSVar2->scrName;
-  pSVar3 = param_1->damageEvent;
-  param_1->damageEvent = &local_108;
+  local_108.attackerEntNum = (uint)(pgVar2->s).number;
+  local_108.partName = def->scrName;
+  pSVar1 = eventParams->damageEvent;
+  eventParams->damageEvent = &local_108;
   local_108.mod = 0;
   local_108.dFlags = 0;
   local_108.modelIndex = 0;
   local_108.weapon.weaponIdx = 0;
   local_108.isAlternate = 0;
-  local_108.inflictorEntState = &pgVar4->s;
-  local_108.attackerEntState = &pgVar4->s;
-  local_108.start.v[0] = fVar7;
-  local_108.start.v[1] = fVar7;
-  local_108.start.v[2] = fVar7;
-  local_108.end.v[0] = fVar7;
-  local_108.end.v[1] = fVar7;
-  local_108.end.v[2] = fVar7;
-  local_108.damage = uVar6;
-  ScriptableBg_DamagePart(param_1,pSVar2,0x41,uVar6);
-  param_1->damageEvent = pSVar3;
+  local_108.inflictorEntState = &pgVar2->s;
+  local_108.attackerEntState = &pgVar2->s;
+  local_108.start.v[0] = fVar4;
+  local_108.start.v[1] = fVar4;
+  local_108.start.v[2] = fVar4;
+  local_108.end.v[0] = fVar4;
+  local_108.end.v[1] = fVar4;
+  local_108.end.v[2] = fVar4;
+  local_108.damage = damage;
+  ScriptableBg_DamagePart(eventParams,def,0x41,damage);
+  eventParams->damageEvent = pSVar1;
 LAB_1414e6686:
-  if (fVar7 < param_2->amountDoT) {
-    if (param_2->intervalDoT <= fVar7) {
+  if (fVar4 < partDamage->amountDoT) {
+    if (partDamage->intervalDoT <= fVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x4f0,ASSERT_TYPE_ASSERT,"( partDamage->intervalDoT > 0.f )","%s");
     }
-    pSVar5 = ScriptableSv_GetInstanceCommonContext(uVar1);
-    if ((ulonglong)*(ushort *)&pSVar5->field_0x3e <
-        (ulonglong)param_2->eventStreamBufferOffsetServer + 4) {
+    pSVar3 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    if ((ulonglong)*(ushort *)&pSVar3->field_0x3e <
+        (ulonglong)partDamage->eventStreamBufferOffsetServer + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x4f6,ASSERT_TYPE_ASSERT,
@@ -1638,8 +1644,8 @@ LAB_1414e6686:
                          "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                         );
     }
-    *(float *)((ulonglong)param_2->eventStreamBufferOffsetServer + *(longlong *)&pSVar5->field_0x48)
-         = param_2->intervalDoT;
+    *(float *)((ulonglong)partDamage->eventStreamBufferOffsetServer +
+              *(longlong *)&pSVar3->field_0x48) = partDamage->intervalDoT;
   }
   return;
 }
@@ -1681,83 +1687,83 @@ LAB_1414e6686:
 
 void __cdecl
 ScriptableSv_RunStateEventAddModel
-          (ScriptableEventParams *param_1,ScriptableEventAddModelDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventAddModelDef *addModel)
 
 {
   entityType_s eVar1;
-  uint uVar2;
-  scr_string_t sVar3;
-  GUtils *pGVar4;
-  char cVar5;
-  bool bVar6;
-  int iVar7;
-  gentity_s *pgVar8;
-  scrContext_t *psVar9;
-  char *pcVar10;
-  XModel *pXVar11;
+  uint scriptableIndex;
+  scr_string_t stringValue;
+  GUtils *pGVar2;
+  char cVar3;
+  bool bVar4;
+  int iVar5;
+  gentity_s *pgVar6;
+  scrContext_t *scrContext;
+  char *error;
+  XModel *pXVar7;
   ulonglong in_stack_ffffffffffffffd8;
   ulonglong in_stack_ffffffffffffffe0;
   
-  pGVar4 = GUtils::ms_gUtils;
+  pGVar2 = GUtils::ms_gUtils;
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x52f,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar2 = param_1->scriptableIndex;
-  if (param_2 == (ScriptableEventAddModelDef *)0x0) {
+  scriptableIndex = eventParams->scriptableIndex;
+  if (addModel == (ScriptableEventAddModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x532,ASSERT_TYPE_ASSERT,"( addModel )","%s");
   }
-  pXVar11 = param_2->model;
-  if (pXVar11 == (XModel *)0x0) {
-    ScriptableSv_GetInstanceCommonContext(uVar2);
+  pXVar7 = addModel->model;
+  if (pXVar7 == (XModel *)0x0) {
+    ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440832e0);
-    pXVar11 = param_2->model;
+    pXVar7 = addModel->model;
   }
-  cVar5 = (**(code **)(pGVar4->_padding_ + 0x60))(pGVar4,pXVar11->name);
-  if (cVar5 != '\0') {
-    ScriptableSv_GetInstanceCommonContext(uVar2);
+  cVar3 = (**(code **)(pGVar2->_padding_ + 0x60))(pGVar2,pXVar7->name);
+  if (cVar3 != '\0') {
+    ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144083330);
   }
-  bVar6 = ScriptableSv_GetInstanceHasEntity(uVar2);
-  if (bVar6) {
-    pgVar8 = ScriptableSv_GetEntity(uVar2);
-    iVar7 = BG_IsRagdollTrajectory(&(pgVar8->s).lerp.pos);
-    if (iVar7 != 0) {
-      psVar9 = ScriptContext_Server();
-      ScriptableSv_GetInstanceCommonContext(uVar2);
-      pcVar10 = va("Scriptable %s tried to add a model, but the entity is in the ragdoll state");
-      Scr_Error(COM_ERR_2027,psVar9,pcVar10);
+  bVar4 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  if (bVar4) {
+    pgVar6 = ScriptableSv_GetEntity(scriptableIndex);
+    iVar5 = BG_IsRagdollTrajectory(&(pgVar6->s).lerp.pos);
+    if (iVar5 != 0) {
+      scrContext = ScriptContext_Server();
+      ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+      error = va("Scriptable %s tried to add a model, but the entity is in the ragdoll state");
+      Scr_Error(COM_ERR_2027,scrContext,error);
     }
-    bVar6 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-    if ((!bVar6) ||
-       ((eVar1 = (pgVar8->s).eType, (eVar1 - ET_PLAYER & 0xffeb) == 0 && (eVar1 != ET_ACTOR_CORPSE))
+    bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+    if ((!bVar4) ||
+       ((eVar1 = (pgVar6->s).eType, (eVar1 - ET_PLAYER & 0xffeb) == 0 && (eVar1 != ET_ACTOR_CORPSE))
        )) {
-      if (pgVar8->model == 0) {
-        ScriptableSv_GetInstanceCommonContext(uVar2);
+      if (pgVar6->model == 0) {
+        ScriptableSv_GetInstanceCommonContext(scriptableIndex);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144083410);
       }
-      sVar3 = param_2->scrTagName;
-      if (param_2->scrTagName == 0) {
-        sVar3 = scr_const._;
+      stringValue = addModel->scrTagName;
+      if (addModel->scrTagName == 0) {
+        stringValue = scr_const._;
       }
       ScriptableSv_DisableLinking(true);
-      (**(code **)(pGVar4->_padding_ + 0x10))(pGVar4,pgVar8,param_2->model->name,sVar3);
-      cVar5 = (**(code **)(pGVar4->_padding_ + 8))
-                        (pGVar4,pgVar8,param_2->model->name,sVar3,
+      (**(code **)(pGVar2->_padding_ + 0x10))(pGVar2,pgVar6,addModel->model->name,stringValue);
+      cVar3 = (**(code **)(pGVar2->_padding_ + 8))
+                        (pGVar2,pgVar6,addModel->model->name,stringValue,
                          in_stack_ffffffffffffffd8 & 0xffffffffffffff00,
                          in_stack_ffffffffffffffe0 & 0xffffffffffffff00);
-      if (cVar5 == '\0') {
+      if (cVar3 == '\0') {
         ScriptableSv_DisableLinking(false);
-        SL_ConvertToString(sVar3);
-        ScriptableSv_GetInstanceCommonContext(uVar2);
+        SL_ConvertToString(stringValue);
+        ScriptableSv_GetInstanceCommonContext(scriptableIndex);
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144083480);
       }
       ScriptableSv_DisableLinking(false);
@@ -1802,33 +1808,34 @@ ScriptableSv_RunStateEventAddModel
 
 void __cdecl
 ScriptableSv_RunStateEventApplyForce
-          (ScriptableEventParams *param_1,uint *param_2,ScriptableEventApplyForceDef *param_3)
+          (ScriptableEventParams *eventParams,uint *holdrand,
+          ScriptableEventApplyForceDef *applyForce)
 
 {
-  uint uVar1;
-  uint uVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  uint uVar5;
-  hknpBodyId hVar6;
-  gentity_s *pgVar7;
-  G_PhysicsObject *pGVar8;
-  ScriptableInstanceContext *pSVar9;
+  uint instanceId;
+  uint bodyId;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  uint uVar3;
+  hknpBodyId hVar4;
+  gentity_s *ent;
+  G_PhysicsObject *pGVar5;
+  ScriptableInstanceContext *pSVar6;
   undefined4 extraout_var;
-  int iVar10;
+  int iVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
+  float fVar17;
+  float fVar18;
   undefined1 auStackY_188 [32];
   float local_148 [2];
   vec3_t local_140;
@@ -1838,96 +1845,98 @@ ScriptableSv_RunStateEventApplyForce
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x571,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar5 = param_1->scriptableIndex;
-  bVar4 = ScriptableSv_GetInstanceHasEntity(uVar5);
-  if (bVar4) {
-    pgVar7 = ScriptableSv_GetEntity(uVar5);
-    pGVar8 = G_PhysicsObject_Get(pgVar7);
-    if (pGVar8 == (G_PhysicsObject *)0x0) {
+  uVar3 = eventParams->scriptableIndex;
+  bVar2 = ScriptableSv_GetInstanceHasEntity(uVar3);
+  if (bVar2) {
+    ent = ScriptableSv_GetEntity(uVar3);
+    pGVar5 = G_PhysicsObject_Get(ent);
+    if (pGVar5 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x57f,ASSERT_TYPE_ASSERT,"( physObj )","%s");
     }
-    uVar1 = *(uint *)((longlong)&pGVar8->_padding_ + 4);
-    if (uVar1 == 0xffffffff) {
-      if (param_3->randomRange != false) {
-        BG_flrand((param_3->forcePos).v[0],(param_3->forcePos2).v[0],param_2);
-        BG_flrand((param_3->forcePos).v[1],(param_3->forcePos2).v[1],param_2);
-        BG_flrand((param_3->forcePos).v[2],(param_3->forcePos2).v[2],param_2);
-        BG_flrand((param_3->forceVector).v[0],(param_3->forceVector2).v[0],param_2);
-        BG_flrand((param_3->forceVector).v[1],(param_3->forceVector2).v[1],param_2);
-        BG_flrand((param_3->forceVector).v[2],(param_3->forceVector2).v[2],param_2);
+    instanceId = *(uint *)((longlong)&pGVar5->_padding_ + 4);
+    if (instanceId == 0xffffffff) {
+      if (applyForce->randomRange != false) {
+        BG_flrand((applyForce->forcePos).v[0],(applyForce->forcePos2).v[0],holdrand);
+        BG_flrand((applyForce->forcePos).v[1],(applyForce->forcePos2).v[1],holdrand);
+        BG_flrand((applyForce->forcePos).v[2],(applyForce->forcePos2).v[2],holdrand);
+        BG_flrand((applyForce->forceVector).v[0],(applyForce->forceVector2).v[0],holdrand);
+        BG_flrand((applyForce->forceVector).v[1],(applyForce->forceVector2).v[1],holdrand);
+        BG_flrand((applyForce->forceVector).v[2],(applyForce->forceVector2).v[2],holdrand);
       }
     }
     else {
-      bVar4 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,uVar1,false);
-      if (!bVar4) {
+      bVar2 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,instanceId,false);
+      if (!bVar2) {
         Physics_AddPendingBodies(PHYSICS_WORLD_ID_FIRST);
       }
-      pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar5);
-      local_140.v[0] = (float)*(undefined4 *)&pSVar9->field_0x2c;
-      local_140.v[1] = (float)*(undefined4 *)&pSVar9->field_0x30;
-      local_140.v[2] = (float)*(undefined4 *)&pSVar9->field_0x34;
-      local_148[0] = *(float *)&pSVar9->field_0x28;
-      fVar15 = *(float *)&pSVar9->field_0x20;
-      fVar21 = *(float *)&pSVar9->field_0x24;
+      pSVar6 = ScriptableSv_GetInstanceCommonContext(uVar3);
+      local_140.v[0] = (float)*(undefined4 *)&pSVar6->field_0x2c;
+      local_140.v[1] = (float)*(undefined4 *)&pSVar6->field_0x30;
+      local_140.v[2] = (float)*(undefined4 *)&pSVar6->field_0x34;
+      local_148[0] = *(float *)&pSVar6->field_0x28;
+      fVar12 = *(float *)&pSVar6->field_0x20;
+      fVar18 = *(float *)&pSVar6->field_0x24;
       AnglesToAxis(&local_140,&local_110);
-      if (param_3->randomRange == false) {
-        fVar11 = (param_3->forcePos).v[0];
-        fVar12 = (param_3->forcePos).v[1];
-        fVar13 = (param_3->forcePos).v[2];
-        fVar16 = (param_3->forceVector).v[0];
-        fVar20 = (param_3->forceVector).v[1];
-        fVar14 = (param_3->forceVector).v[2];
+      if (applyForce->randomRange == false) {
+        fVar8 = (applyForce->forcePos).v[0];
+        fVar9 = (applyForce->forcePos).v[1];
+        fVar10 = (applyForce->forcePos).v[2];
+        fVar13 = (applyForce->forceVector).v[0];
+        fVar17 = (applyForce->forceVector).v[1];
+        fVar11 = (applyForce->forceVector).v[2];
       }
       else {
-        fVar11 = BG_flrand((param_3->forcePos).v[0],(param_3->forcePos2).v[0],param_2);
-        fVar12 = BG_flrand((param_3->forcePos).v[1],(param_3->forcePos2).v[1],param_2);
-        fVar13 = BG_flrand((param_3->forcePos).v[2],(param_3->forcePos2).v[2],param_2);
-        auVar18._0_4_ = BG_flrand((param_3->forceVector).v[0],(param_3->forceVector2).v[0],param_2);
-        auVar18._4_60_ = extraout_var_00;
-        auVar18 = ZEXT1664(auVar18._0_16_);
-        auVar19._0_4_ = BG_flrand((param_3->forceVector).v[1],(param_3->forceVector2).v[1],param_2);
-        auVar19._4_60_ = extraout_var_01;
-        auVar19 = ZEXT1664(auVar19._0_16_);
-        fVar14 = BG_flrand((param_3->forceVector).v[2],(param_3->forceVector2).v[2],param_2);
-        fVar16 = auVar18._0_4_;
-        fVar20 = auVar19._0_4_;
+        fVar8 = BG_flrand((applyForce->forcePos).v[0],(applyForce->forcePos2).v[0],holdrand);
+        fVar9 = BG_flrand((applyForce->forcePos).v[1],(applyForce->forcePos2).v[1],holdrand);
+        fVar10 = BG_flrand((applyForce->forcePos).v[2],(applyForce->forcePos2).v[2],holdrand);
+        auVar15._0_4_ =
+             BG_flrand((applyForce->forceVector).v[0],(applyForce->forceVector2).v[0],holdrand);
+        auVar15._4_60_ = extraout_var_00;
+        auVar15 = ZEXT1664(auVar15._0_16_);
+        auVar16._0_4_ =
+             BG_flrand((applyForce->forceVector).v[1],(applyForce->forceVector2).v[1],holdrand);
+        auVar16._4_60_ = extraout_var_01;
+        auVar16 = ZEXT1664(auVar16._0_16_);
+        fVar11 = BG_flrand((applyForce->forceVector).v[2],(applyForce->forceVector2).v[2],holdrand);
+        fVar13 = auVar15._0_4_;
+        fVar17 = auVar16._0_4_;
       }
       local_120.v[0] =
-           (float)local_110._0_4_ * fVar11 + (float)local_110._12_4_ * fVar12 +
-           (float)local_110._24_4_ * fVar13 + fVar15;
+           (float)local_110._0_4_ * fVar8 + (float)local_110._12_4_ * fVar9 +
+           (float)local_110._24_4_ * fVar10 + fVar12;
       local_120.v[1] =
-           (float)local_110._4_4_ * fVar11 + (float)local_110._16_4_ * fVar12 +
-           (float)local_110._28_4_ * fVar13 + fVar21;
+           (float)local_110._4_4_ * fVar8 + (float)local_110._16_4_ * fVar9 +
+           (float)local_110._28_4_ * fVar10 + fVar18;
       local_120.v[2] =
-           (float)local_110._20_4_ * fVar12 + (float)local_110._8_4_ * fVar11 +
-           fVar13 * (float)local_110._32_4_ + local_148[0];
-      if (param_3->worldSpace == false) {
-        fVar15 = (float)local_110._24_4_ * fVar14;
-        fVar21 = (float)local_110._28_4_ * fVar14;
-        fVar11 = (float)local_110._4_4_ * fVar16;
-        fVar14 = (float)local_110._8_4_ * fVar16 + (float)local_110._20_4_ * fVar20 +
-                 fVar14 * (float)local_110._32_4_;
-        fVar16 = (float)local_110._0_4_ * fVar16 + (float)local_110._12_4_ * fVar20 + fVar15;
-        fVar20 = fVar11 + (float)local_110._16_4_ * fVar20 + fVar21;
+           (float)local_110._20_4_ * fVar9 + (float)local_110._8_4_ * fVar8 +
+           fVar10 * (float)local_110._32_4_ + local_148[0];
+      if (applyForce->worldSpace == false) {
+        fVar12 = (float)local_110._24_4_ * fVar11;
+        fVar18 = (float)local_110._28_4_ * fVar11;
+        fVar8 = (float)local_110._4_4_ * fVar13;
+        fVar11 = (float)local_110._8_4_ * fVar13 + (float)local_110._20_4_ * fVar17 +
+                 fVar11 * (float)local_110._32_4_;
+        fVar13 = (float)local_110._0_4_ * fVar13 + (float)local_110._12_4_ * fVar17 + fVar12;
+        fVar17 = fVar8 + (float)local_110._16_4_ * fVar17 + fVar18;
       }
-      auVar17 = ZEXT416((uint)SQRT(fVar20 * fVar20 + fVar16 * fVar16 + fVar14 * fVar14));
-      auVar18 = ZEXT1664(auVar17);
-      auVar3 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar17,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar15 = 1.0 / auVar3._0_4_;
-      local_130.v[0] = fVar15 * fVar16;
-      local_130.v[2] = fVar15 * fVar14;
-      local_130.v[1] = fVar15 * fVar20;
-      uVar5 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-      iVar10 = 0;
-      if (0 < (int)uVar5) {
+      auVar14 = ZEXT416((uint)SQRT(fVar17 * fVar17 + fVar13 * fVar13 + fVar11 * fVar11));
+      auVar15 = ZEXT1664(auVar14);
+      auVar1 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar12 = 1.0 / auVar1._0_4_;
+      local_130.v[0] = fVar12 * fVar13;
+      local_130.v[2] = fVar12 * fVar11;
+      local_130.v[1] = fVar12 * fVar17;
+      uVar3 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      iVar7 = 0;
+      if (0 < (int)uVar3) {
         do {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -1945,20 +1954,20 @@ ScriptableSv_RunStateEventApplyForce
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_148,0,uVar1);
-          uVar2 = *(uint *)CONCAT44(extraout_var,hVar6.m_serialAndIndex);
-          if ((uVar2 & 0xffffff) == 0xffffff) {
+          hVar4 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_148,0,instanceId);
+          bodyId = *(uint *)CONCAT44(extraout_var,hVar4.m_serialAndIndex);
+          if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x5d0,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                                "%s");
           }
-          bVar4 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,uVar2);
-          if (bVar4) {
-            Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,uVar2,&local_120,&local_130,auVar18._0_4_);
+          bVar2 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,bodyId);
+          if (bVar2) {
+            Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,bodyId,&local_120,&local_130,auVar15._0_4_);
           }
-          iVar10 = iVar10 + 1;
-        } while (iVar10 < (int)uVar5);
+          iVar7 = iVar7 + 1;
+        } while (iVar7 < (int)uVar3);
       }
     }
   }
@@ -2001,32 +2010,32 @@ ScriptableSv_RunStateEventApplyForce
 
 void __cdecl
 ScriptableSv_RunStateEventApplyAngularForce
-          (ScriptableEventParams *param_1,uint *param_2,ScriptableEventApplyAngularForceDef *param_3
-          )
+          (ScriptableEventParams *eventParams,uint *holdrand,
+          ScriptableEventApplyAngularForceDef *applyAngularForce)
 
 {
-  uint uVar1;
-  uint uVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
-  float fVar5;
-  bool bVar6;
-  uint uVar7;
-  hknpBodyId hVar8;
-  gentity_s *pgVar9;
-  G_PhysicsObject *pGVar10;
-  ScriptableInstanceContext *pSVar11;
+  uint instanceId;
+  uint bodyId;
+  undefined1 auVar1 [16];
+  float fVar2;
+  float fVar3;
+  bool bVar4;
+  uint uVar5;
+  hknpBodyId hVar6;
+  gentity_s *ent;
+  G_PhysicsObject *pGVar7;
+  ScriptableInstanceContext *pSVar8;
   undefined4 extraout_var;
-  int iVar12;
-  float fVar13;
+  int iVar9;
+  float fVar10;
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  float fVar14;
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  float fVar18;
-  float fVar19;
+  float fVar11;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [64];
+  undefined1 auVar14 [64];
+  float fVar15;
+  float fVar16;
   undefined1 auStackY_118 [32];
   undefined1 local_d8 [8];
   vec3_t local_d0;
@@ -2035,75 +2044,83 @@ ScriptableSv_RunStateEventApplyAngularForce
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x5e1,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar7 = param_1->scriptableIndex;
-  bVar6 = ScriptableSv_GetInstanceHasEntity(uVar7);
-  if (bVar6) {
-    pgVar9 = ScriptableSv_GetEntity(uVar7);
-    pGVar10 = G_PhysicsObject_Get(pgVar9);
-    if (pGVar10 == (G_PhysicsObject *)0x0) {
+  uVar5 = eventParams->scriptableIndex;
+  bVar4 = ScriptableSv_GetInstanceHasEntity(uVar5);
+  if (bVar4) {
+    ent = ScriptableSv_GetEntity(uVar5);
+    pGVar7 = G_PhysicsObject_Get(ent);
+    if (pGVar7 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x5ef,ASSERT_TYPE_ASSERT,"( physObj )","%s");
     }
-    uVar1 = *(uint *)((longlong)&pGVar10->_padding_ + 4);
-    if (uVar1 == 0xffffffff) {
-      if (param_3->randomRange != false) {
-        BG_flrand((param_3->forceVector).v[0],(param_3->forceVector2).v[0],param_2);
-        BG_flrand((param_3->forceVector).v[1],(param_3->forceVector2).v[1],param_2);
-        BG_flrand((param_3->forceVector).v[2],(param_3->forceVector2).v[2],param_2);
+    instanceId = *(uint *)((longlong)&pGVar7->_padding_ + 4);
+    if (instanceId == 0xffffffff) {
+      if (applyAngularForce->randomRange != false) {
+        BG_flrand((applyAngularForce->forceVector).v[0],(applyAngularForce->forceVector2).v[0],
+                  holdrand);
+        BG_flrand((applyAngularForce->forceVector).v[1],(applyAngularForce->forceVector2).v[1],
+                  holdrand);
+        BG_flrand((applyAngularForce->forceVector).v[2],(applyAngularForce->forceVector2).v[2],
+                  holdrand);
       }
     }
     else {
-      bVar6 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,uVar1,false);
-      if (!bVar6) {
+      bVar4 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,instanceId,false);
+      if (!bVar4) {
         Physics_AddPendingBodies(PHYSICS_WORLD_ID_FIRST);
       }
-      pSVar11 = ScriptableSv_GetInstanceCommonContext(uVar7);
-      local_d0.v[0] = (float)*(undefined4 *)&pSVar11->field_0x2c;
-      local_d0.v[1] = (float)*(undefined4 *)&pSVar11->field_0x30;
-      local_d0.v[2] = (float)*(undefined4 *)&pSVar11->field_0x34;
+      pSVar8 = ScriptableSv_GetInstanceCommonContext(uVar5);
+      local_d0.v[0] = (float)*(undefined4 *)&pSVar8->field_0x2c;
+      local_d0.v[1] = (float)*(undefined4 *)&pSVar8->field_0x30;
+      local_d0.v[2] = (float)*(undefined4 *)&pSVar8->field_0x34;
       AnglesToAxis(&local_d0,&local_b0);
-      if (param_3->randomRange == false) {
-        fVar18 = (param_3->forceVector).v[0];
-        fVar19 = (param_3->forceVector).v[1];
-        fVar13 = (param_3->forceVector).v[2];
+      if (applyAngularForce->randomRange == false) {
+        fVar15 = (applyAngularForce->forceVector).v[0];
+        fVar16 = (applyAngularForce->forceVector).v[1];
+        fVar10 = (applyAngularForce->forceVector).v[2];
       }
       else {
-        auVar16._0_4_ = BG_flrand((param_3->forceVector).v[0],(param_3->forceVector2).v[0],param_2);
-        auVar16._4_60_ = extraout_var_00;
-        auVar16 = ZEXT1664(auVar16._0_16_);
-        auVar17._0_4_ = BG_flrand((param_3->forceVector).v[1],(param_3->forceVector2).v[1],param_2);
-        auVar17._4_60_ = extraout_var_01;
-        auVar17 = ZEXT1664(auVar17._0_16_);
-        fVar13 = BG_flrand((param_3->forceVector).v[2],(param_3->forceVector2).v[2],param_2);
-        fVar18 = auVar16._0_4_;
-        fVar19 = auVar17._0_4_;
+        auVar13._0_4_ =
+             BG_flrand((applyAngularForce->forceVector).v[0],(applyAngularForce->forceVector2).v[0],
+                       holdrand);
+        auVar13._4_60_ = extraout_var_00;
+        auVar13 = ZEXT1664(auVar13._0_16_);
+        auVar14._0_4_ =
+             BG_flrand((applyAngularForce->forceVector).v[1],(applyAngularForce->forceVector2).v[1],
+                       holdrand);
+        auVar14._4_60_ = extraout_var_01;
+        auVar14 = ZEXT1664(auVar14._0_16_);
+        fVar10 = BG_flrand((applyAngularForce->forceVector).v[2],
+                           (applyAngularForce->forceVector2).v[2],holdrand);
+        fVar15 = auVar13._0_4_;
+        fVar16 = auVar14._0_4_;
       }
-      if (param_3->worldSpace == false) {
-        fVar14 = fVar13 * (float)local_b0._24_4_;
-        fVar4 = fVar19 * (float)local_b0._12_4_;
-        fVar5 = fVar19 * (float)local_b0._20_4_;
-        fVar19 = fVar18 * (float)local_b0._4_4_ + fVar19 * (float)local_b0._16_4_ +
-                 fVar13 * (float)local_b0._28_4_;
-        fVar13 = fVar18 * (float)local_b0._8_4_ + fVar5 + fVar13 * (float)local_b0._32_4_;
-        fVar18 = fVar18 * (float)local_b0._0_4_ + fVar4 + fVar14;
+      if (applyAngularForce->worldSpace == false) {
+        fVar11 = fVar10 * (float)local_b0._24_4_;
+        fVar2 = fVar16 * (float)local_b0._12_4_;
+        fVar3 = fVar16 * (float)local_b0._20_4_;
+        fVar16 = fVar15 * (float)local_b0._4_4_ + fVar16 * (float)local_b0._16_4_ +
+                 fVar10 * (float)local_b0._28_4_;
+        fVar10 = fVar15 * (float)local_b0._8_4_ + fVar3 + fVar10 * (float)local_b0._32_4_;
+        fVar15 = fVar15 * (float)local_b0._0_4_ + fVar2 + fVar11;
       }
-      auVar15 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar18 * fVar18 + fVar13 * fVar13));
-      auVar16 = ZEXT1664(auVar15);
-      auVar3 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(auVar15,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar14 = 1.0 / auVar3._0_4_;
-      local_c0.v[0] = fVar18 * fVar14;
-      local_c0.v[2] = fVar13 * fVar14;
-      local_c0.v[1] = fVar19 * fVar14;
-      uVar7 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-      iVar12 = 0;
-      if (0 < (int)uVar7) {
+      auVar12 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar15 * fVar15 + fVar10 * fVar10));
+      auVar13 = ZEXT1664(auVar12);
+      auVar1 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar11 = 1.0 / auVar1._0_4_;
+      local_c0.v[0] = fVar15 * fVar11;
+      local_c0.v[2] = fVar10 * fVar11;
+      local_c0.v[1] = fVar16 * fVar11;
+      uVar5 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      iVar9 = 0;
+      if (0 < (int)uVar5) {
         do {
           if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
@@ -2121,20 +2138,20 @@ ScriptableSv_RunStateEventApplyAngularForce
                                "%s\n\tPhysics: Trying to Get Rigid Body ID in server world %i when server worlds have not been set up"
                               );
           }
-          hVar8 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_d8,0,uVar1);
-          uVar2 = *(uint *)CONCAT44(extraout_var,hVar8.m_serialAndIndex);
-          if ((uVar2 & 0xffffff) == 0xffffff) {
+          hVar6 = HavokPhysics_GetRigidBodyID((Physics_WorldId)local_d8,0,instanceId);
+          bodyId = *(uint *)CONCAT44(extraout_var,hVar6.m_serialAndIndex);
+          if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x631,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                                "%s");
           }
-          bVar6 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,uVar2);
-          if (bVar6) {
-            Physics_ApplyAngularImpulse(PHYSICS_WORLD_ID_FIRST,uVar2,&local_c0,auVar16._0_4_);
+          bVar4 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,bodyId);
+          if (bVar4) {
+            Physics_ApplyAngularImpulse(PHYSICS_WORLD_ID_FIRST,bodyId,&local_c0,auVar13._0_4_);
           }
-          iVar12 = iVar12 + 1;
-        } while (iVar12 < (int)uVar7);
+          iVar9 = iVar9 + 1;
+        } while (iVar9 < (int)uVar5);
       }
     }
   }
@@ -2163,60 +2180,60 @@ ScriptableSv_RunStateEventApplyAngularForce
 
 void __cdecl
 ScriptableSv_RunStateEventApplyConstantForce
-          (ScriptableEventParams *param_1,uint *param_2,
-          ScriptableEventApplyConstantForceDef *param_3)
+          (ScriptableEventParams *eventParams,uint *holdrand,
+          ScriptableEventApplyConstantForceDef *applyConstantForce)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  ScriptableInstanceContext *pSVar3;
-  ulonglong uVar4;
+  uint scriptableIndex;
+  longlong lVar1;
+  ScriptableInstanceContext *pSVar2;
+  ulonglong uVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
+  float max;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x642,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  fVar10 = 0.0;
-  if (param_3->randomRange == false) {
-    fVar5 = 0.0;
+  scriptableIndex = eventParams->scriptableIndex;
+  fVar9 = 0.0;
+  if (applyConstantForce->randomRange == false) {
+    fVar4 = 0.0;
 LAB_1414e35ba:
-    fVar6 = 0.0;
+    fVar5 = 0.0;
 LAB_1414e35bf:
-    fVar7 = 0.0;
+    fVar6 = 0.0;
 LAB_1414e35c4:
-    fVar8 = 0.0;
+    fVar7 = 0.0;
   }
   else {
-    fVar11 = 1.0;
-    fVar5 = BG_flrand(0.0,1.0,param_2);
-    if (param_3->randomRange == false) goto LAB_1414e35ba;
-    fVar6 = BG_flrand(0.0,fVar11,param_2);
-    if (param_3->randomRange == false) goto LAB_1414e35bf;
-    fVar7 = BG_flrand(0.0,fVar11,param_2);
-    if (param_3->randomRange == false) goto LAB_1414e35c4;
-    fVar8 = BG_flrand(0.0,fVar11,param_2);
-    if (param_3->randomRange != false) {
-      fVar9 = BG_flrand(0.0,fVar11,param_2);
-      if (param_3->randomRange != false) {
-        fVar10 = BG_flrand(0.0,fVar11,param_2);
+    max = 1.0;
+    fVar4 = BG_flrand(0.0,1.0,holdrand);
+    if (applyConstantForce->randomRange == false) goto LAB_1414e35ba;
+    fVar5 = BG_flrand(0.0,max,holdrand);
+    if (applyConstantForce->randomRange == false) goto LAB_1414e35bf;
+    fVar6 = BG_flrand(0.0,max,holdrand);
+    if (applyConstantForce->randomRange == false) goto LAB_1414e35c4;
+    fVar7 = BG_flrand(0.0,max,holdrand);
+    if (applyConstantForce->randomRange != false) {
+      fVar8 = BG_flrand(0.0,max,holdrand);
+      if (applyConstantForce->randomRange != false) {
+        fVar9 = BG_flrand(0.0,max,holdrand);
       }
       goto LAB_1414e35ce;
     }
   }
-  fVar9 = 0.0;
+  fVar8 = 0.0;
 LAB_1414e35ce:
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(uVar1);
-  uVar4 = (ulonglong)param_3->eventStreamBufferOffsetServer;
-  if ((ulonglong)*(ushort *)&pSVar3->field_0x3e < uVar4 + 0x18) {
+  pSVar2 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  uVar3 = (ulonglong)applyConstantForce->eventStreamBufferOffsetServer;
+  if ((ulonglong)*(ushort *)&pSVar2->field_0x3e < uVar3 + 0x18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x652,ASSERT_TYPE_ASSERT,
@@ -2225,13 +2242,13 @@ LAB_1414e35ce:
                        "eventBufferOffset + 6 * sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                       );
   }
-  lVar2 = *(longlong *)&pSVar3->field_0x48;
-  *(float *)(uVar4 + lVar2) = fVar5;
-  *(float *)(uVar4 + 4 + lVar2) = fVar6;
-  *(float *)(uVar4 + 8 + lVar2) = fVar7;
-  *(float *)(uVar4 + 0xc + lVar2) = fVar8;
-  *(float *)(uVar4 + 0x10 + lVar2) = fVar9;
-  *(float *)(uVar4 + 0x14 + lVar2) = fVar10;
+  lVar1 = *(longlong *)&pSVar2->field_0x48;
+  *(float *)(uVar3 + lVar1) = fVar4;
+  *(float *)(uVar3 + 4 + lVar1) = fVar5;
+  *(float *)(uVar3 + 8 + lVar1) = fVar6;
+  *(float *)(uVar3 + 0xc + lVar1) = fVar7;
+  *(float *)(uVar3 + 0x10 + lVar1) = fVar8;
+  *(float *)(uVar3 + 0x14 + lVar1) = fVar9;
   return;
 }
 
@@ -2258,30 +2275,31 @@ LAB_1414e35ce:
 
 bool __cdecl
 ScriptableSv_UpdateEventApplyConstantForce
-          (uint param_1,ScriptableEventApplyConstantForceDef *param_2,float param_3)
+          (uint scriptableIndex,ScriptableEventApplyConstantForceDef *applyConstantForce,
+          float deltaTime)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  undefined1 auVar3 [16];
+  uint instanceId;
+  longlong lVar1;
+  undefined1 auVar2 [16];
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  uint uVar6;
-  uint uVar7;
-  gentity_s *pgVar8;
-  G_PhysicsObject *pGVar9;
-  ScriptableInstanceContext *pSVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  uint uVar5;
+  uint bodyId;
+  gentity_s *ent;
+  G_PhysicsObject *pGVar6;
+  ScriptableInstanceContext *pSVar7;
+  uint bodyIndex;
+  ulonglong uVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
   undefined1 auStackY_178 [32];
   tmat33_t<vec3_t> local_130;
   vec3_t local_108;
@@ -2290,23 +2308,23 @@ ScriptableSv_UpdateEventApplyConstantForce
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  bVar4 = ScriptableSv_GetInstanceHasEntity(param_1);
-  bVar5 = false;
-  if (bVar4) {
-    pgVar8 = ScriptableSv_GetEntity(param_1);
-    pGVar9 = G_PhysicsObject_Get(pgVar8);
-    if (pGVar9 == (G_PhysicsObject *)0x0) {
+  bVar3 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  bVar4 = false;
+  if (bVar3) {
+    ent = ScriptableSv_GetEntity(scriptableIndex);
+    pGVar6 = G_PhysicsObject_Get(ent);
+    if (pGVar6 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x688,ASSERT_TYPE_ASSERT,"( physObj )","%s");
     }
-    uVar1 = *(uint *)((longlong)&pGVar9->_padding_ + 4);
-    if ((uVar1 != 0xffffffff) &&
-       (bVar5 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,uVar1,false), bVar5)) {
-      pSVar10 = ScriptableSv_GetInstanceCommonContext(param_1);
-      uVar12 = (ulonglong)param_2->eventStreamBufferOffsetServer;
-      if ((ulonglong)*(ushort *)&pSVar10->field_0x3e <
-          (ulonglong)param_2->eventStreamBufferOffsetServer + 0x18) {
+    instanceId = *(uint *)((longlong)&pGVar6->_padding_ + 4);
+    if ((instanceId != 0xffffffff) &&
+       (bVar4 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,instanceId,false), bVar4)) {
+      pSVar7 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+      uVar8 = (ulonglong)applyConstantForce->eventStreamBufferOffsetServer;
+      if ((ulonglong)*(ushort *)&pSVar7->field_0x3e <
+          (ulonglong)applyConstantForce->eventStreamBufferOffsetServer + 0x18) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0x69b,ASSERT_TYPE_ASSERT,
@@ -2315,74 +2333,80 @@ ScriptableSv_UpdateEventApplyConstantForce
                            "eventBufferOffset + 6 * sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                           );
       }
-      lVar2 = *(longlong *)&pSVar10->field_0x48;
-      local_108.v[0] = (float)*(undefined4 *)&pSVar10->field_0x2c;
-      fVar14 = *(float *)(uVar12 + lVar2);
-      fVar13 = *(float *)(uVar12 + 4 + lVar2);
-      fVar18 = *(float *)(uVar12 + 8 + lVar2);
-      fVar15 = *(float *)(uVar12 + 0xc + lVar2);
-      fVar16 = *(float *)(uVar12 + 0x10 + lVar2);
-      fVar17 = *(float *)(uVar12 + 0x14 + lVar2);
-      local_108.v[1] = (float)*(undefined4 *)&pSVar10->field_0x30;
-      local_108.v[2] = (float)*(undefined4 *)&pSVar10->field_0x34;
-      fVar19 = *(float *)&pSVar10->field_0x20;
-      fVar20 = *(float *)&pSVar10->field_0x24;
-      fVar21 = *(float *)&pSVar10->field_0x28;
+      lVar1 = *(longlong *)&pSVar7->field_0x48;
+      local_108.v[0] = (float)*(undefined4 *)&pSVar7->field_0x2c;
+      fVar10 = *(float *)(uVar8 + lVar1);
+      fVar9 = *(float *)(uVar8 + 4 + lVar1);
+      fVar14 = *(float *)(uVar8 + 8 + lVar1);
+      fVar11 = *(float *)(uVar8 + 0xc + lVar1);
+      fVar12 = *(float *)(uVar8 + 0x10 + lVar1);
+      fVar13 = *(float *)(uVar8 + 0x14 + lVar1);
+      local_108.v[1] = (float)*(undefined4 *)&pSVar7->field_0x30;
+      local_108.v[2] = (float)*(undefined4 *)&pSVar7->field_0x34;
+      fVar15 = *(float *)&pSVar7->field_0x20;
+      fVar16 = *(float *)&pSVar7->field_0x24;
+      fVar17 = *(float *)&pSVar7->field_0x28;
       AnglesToAxis(&local_108,&local_130);
-      fVar14 = (1.0 - fVar14) * (param_2->forcePos).v[0] + fVar14 * (param_2->forcePos2).v[0];
-      fVar13 = (1.0 - fVar13) * (param_2->forcePos).v[1] + fVar13 * (param_2->forcePos2).v[1];
-      fVar18 = (1.0 - fVar18) * (param_2->forcePos).v[2] + fVar18 * (param_2->forcePos2).v[2];
-      fVar15 = (1.0 - fVar15) * (param_2->forceVector).v[0] + fVar15 * (param_2->forceVector2).v[0];
-      fVar16 = (1.0 - fVar16) * (param_2->forceVector).v[1] + fVar16 * (param_2->forceVector2).v[1];
-      fVar17 = (1.0 - fVar17) * (param_2->forceVector).v[2] + fVar17 * (param_2->forceVector2).v[2];
+      fVar10 = (1.0 - fVar10) * (applyConstantForce->forcePos).v[0] +
+               fVar10 * (applyConstantForce->forcePos2).v[0];
+      fVar9 = (1.0 - fVar9) * (applyConstantForce->forcePos).v[1] +
+              fVar9 * (applyConstantForce->forcePos2).v[1];
+      fVar14 = (1.0 - fVar14) * (applyConstantForce->forcePos).v[2] +
+               fVar14 * (applyConstantForce->forcePos2).v[2];
+      fVar11 = (1.0 - fVar11) * (applyConstantForce->forceVector).v[0] +
+               fVar11 * (applyConstantForce->forceVector2).v[0];
+      fVar12 = (1.0 - fVar12) * (applyConstantForce->forceVector).v[1] +
+               fVar12 * (applyConstantForce->forceVector2).v[1];
+      fVar13 = (1.0 - fVar13) * (applyConstantForce->forceVector).v[2] +
+               fVar13 * (applyConstantForce->forceVector2).v[2];
       local_e8.v[0] =
-           (float)local_130._0_4_ * fVar14 + (float)local_130._12_4_ * fVar13 +
-           (float)local_130._24_4_ * fVar18 + fVar19;
+           (float)local_130._0_4_ * fVar10 + (float)local_130._12_4_ * fVar9 +
+           (float)local_130._24_4_ * fVar14 + fVar15;
       local_e8.v[1] =
-           (float)local_130._4_4_ * fVar14 + fVar13 * (float)local_130._16_4_ +
-           fVar18 * (float)local_130._28_4_ + fVar20;
+           (float)local_130._4_4_ * fVar10 + fVar9 * (float)local_130._16_4_ +
+           fVar14 * (float)local_130._28_4_ + fVar16;
       local_e8.v[2] =
-           (float)local_130._8_4_ * fVar14 + fVar13 * (float)local_130._20_4_ +
-           fVar18 * (float)local_130._32_4_ + fVar21;
-      if (param_2->worldSpace == false) {
-        fVar14 = (float)local_130._12_4_ * fVar16;
-        fVar13 = (float)local_130._24_4_ * fVar17;
-        fVar18 = fVar16 * (float)local_130._20_4_;
-        fVar16 = fVar16 * (float)local_130._16_4_ + (float)local_130._4_4_ * fVar15 +
-                 fVar17 * (float)local_130._28_4_;
-        fVar17 = fVar18 + (float)local_130._8_4_ * fVar15 + fVar17 * (float)local_130._32_4_;
-        fVar15 = fVar14 + (float)local_130._0_4_ * fVar15 + fVar13;
+           (float)local_130._8_4_ * fVar10 + fVar9 * (float)local_130._20_4_ +
+           fVar14 * (float)local_130._32_4_ + fVar17;
+      if (applyConstantForce->worldSpace == false) {
+        fVar10 = (float)local_130._12_4_ * fVar12;
+        fVar9 = (float)local_130._24_4_ * fVar13;
+        fVar14 = fVar12 * (float)local_130._20_4_;
+        fVar12 = fVar12 * (float)local_130._16_4_ + (float)local_130._4_4_ * fVar11 +
+                 fVar13 * (float)local_130._28_4_;
+        fVar13 = fVar14 + (float)local_130._8_4_ * fVar11 + fVar13 * (float)local_130._32_4_;
+        fVar11 = fVar10 + (float)local_130._0_4_ * fVar11 + fVar9;
       }
-      fVar14 = SQRT(fVar16 * fVar16 + fVar15 * fVar15 + fVar17 * fVar17);
-      auVar3 = vcmpss_avx(ZEXT416((uint)fVar14),ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(ZEXT416((uint)fVar14),SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar13 = 1.0 / auVar3._0_4_;
-      local_f8.v[0] = fVar13 * fVar15;
-      local_f8.v[2] = fVar13 * fVar17;
-      fVar14 = fVar14 * param_3;
-      local_f8.v[1] = fVar13 * fVar16;
-      uVar6 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-      uVar11 = 0;
-      if (0 < (int)uVar6) {
+      fVar10 = SQRT(fVar12 * fVar12 + fVar11 * fVar11 + fVar13 * fVar13);
+      auVar2 = vcmpss_avx(ZEXT416((uint)fVar10),ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(ZEXT416((uint)fVar10),SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar9 = 1.0 / auVar2._0_4_;
+      local_f8.v[0] = fVar9 * fVar11;
+      local_f8.v[2] = fVar9 * fVar13;
+      fVar10 = fVar10 * deltaTime;
+      local_f8.v[1] = fVar9 * fVar12;
+      uVar5 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      bodyIndex = 0;
+      if (0 < (int)uVar5) {
         do {
-          uVar7 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar1,uVar11);
-          if ((uVar7 & 0xffffff) == 0xffffff) {
+          bodyId = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,instanceId,bodyIndex);
+          if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x6d9,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                                "%s");
           }
-          bVar5 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,uVar7);
-          if (bVar5) {
-            Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,uVar7,&local_e8,&local_f8,fVar14);
+          bVar4 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,bodyId);
+          if (bVar4) {
+            Physics_ApplyImpulse(PHYSICS_WORLD_ID_FIRST,bodyId,&local_e8,&local_f8,fVar10);
           }
-          uVar11 = uVar11 + 1;
-        } while ((int)uVar11 < (int)uVar6);
+          bodyIndex = bodyIndex + 1;
+        } while ((int)bodyIndex < (int)uVar5);
       }
     }
-    bVar5 = true;
+    bVar4 = true;
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -2408,28 +2432,29 @@ ScriptableSv_UpdateEventApplyConstantForce
 
 bool __cdecl
 ScriptableSv_UpdateEventApplyConstantAngularForce
-          (uint param_1,ScriptableEventApplyConstantAngularForceDef *param_2,float param_3)
+          (uint scriptableIndex,
+          ScriptableEventApplyConstantAngularForceDef *applyConstantAngularForce,float deltaTime)
 
 {
-  uint uVar1;
-  longlong lVar2;
-  undefined1 auVar3 [16];
-  float fVar4;
+  uint instanceId;
+  longlong lVar1;
+  undefined1 auVar2 [16];
+  float fVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  uint uVar8;
-  gentity_s *pgVar9;
-  G_PhysicsObject *pGVar10;
-  ScriptableInstanceContext *pSVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  float fVar14;
+  uint uVar6;
+  uint bodyId;
+  gentity_s *ent;
+  G_PhysicsObject *pGVar7;
+  ScriptableInstanceContext *pSVar8;
+  uint bodyIndex;
+  ulonglong uVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  undefined1 auVar14 [64];
   float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
-  float fVar19;
   undefined1 auStackY_128 [32];
   vec3_t local_e8;
   vec3_t local_d8;
@@ -2437,23 +2462,23 @@ ScriptableSv_UpdateEventApplyConstantAngularForce
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_128;
-  bVar5 = ScriptableSv_GetInstanceHasEntity(param_1);
-  bVar6 = false;
-  if (bVar5) {
-    pgVar9 = ScriptableSv_GetEntity(param_1);
-    pGVar10 = G_PhysicsObject_Get(pgVar9);
-    if (pGVar10 == (G_PhysicsObject *)0x0) {
+  bVar4 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  bVar5 = false;
+  if (bVar4) {
+    ent = ScriptableSv_GetEntity(scriptableIndex);
+    pGVar7 = G_PhysicsObject_Get(ent);
+    if (pGVar7 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x6f7,ASSERT_TYPE_ASSERT,"( physObj )","%s");
     }
-    uVar1 = *(uint *)((longlong)&pGVar10->_padding_ + 4);
-    if ((uVar1 != 0xffffffff) &&
-       (bVar6 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,uVar1,false), bVar6)) {
-      pSVar11 = ScriptableSv_GetInstanceCommonContext(param_1);
-      uVar13 = (ulonglong)param_2->eventStreamBufferOffsetServer;
-      if ((ulonglong)*(ushort *)&pSVar11->field_0x3e <
-          (ulonglong)param_2->eventStreamBufferOffsetServer + 0xc) {
+    instanceId = *(uint *)((longlong)&pGVar7->_padding_ + 4);
+    if ((instanceId != 0xffffffff) &&
+       (bVar5 = Physics_IsInstanceInWorld(PHYSICS_WORLD_ID_FIRST,instanceId,false), bVar5)) {
+      pSVar8 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+      uVar9 = (ulonglong)applyConstantAngularForce->eventStreamBufferOffsetServer;
+      if ((ulonglong)*(ushort *)&pSVar8->field_0x3e <
+          (ulonglong)applyConstantAngularForce->eventStreamBufferOffsetServer + 0xc) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0x70a,ASSERT_TYPE_ASSERT,
@@ -2462,56 +2487,59 @@ ScriptableSv_UpdateEventApplyConstantAngularForce
                            "eventBufferOffset + 3 * sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                           );
       }
-      lVar2 = *(longlong *)&pSVar11->field_0x48;
-      local_e8.v[0] = (float)*(undefined4 *)&pSVar11->field_0x2c;
-      fVar17 = *(float *)(uVar13 + lVar2);
-      fVar19 = *(float *)(uVar13 + 4 + lVar2);
-      fVar16 = *(float *)(uVar13 + 8 + lVar2);
-      local_e8.v[1] = (float)*(undefined4 *)&pSVar11->field_0x30;
-      local_e8.v[2] = (float)*(undefined4 *)&pSVar11->field_0x34;
+      lVar1 = *(longlong *)&pSVar8->field_0x48;
+      local_e8.v[0] = (float)*(undefined4 *)&pSVar8->field_0x2c;
+      fVar13 = *(float *)(uVar9 + lVar1);
+      fVar15 = *(float *)(uVar9 + 4 + lVar1);
+      fVar12 = *(float *)(uVar9 + 8 + lVar1);
+      local_e8.v[1] = (float)*(undefined4 *)&pSVar8->field_0x30;
+      local_e8.v[2] = (float)*(undefined4 *)&pSVar8->field_0x34;
       AnglesToAxis(&local_e8,&local_c8);
-      fVar17 = (1.0 - fVar17) * (param_2->forceVector).v[0] + fVar17 * (param_2->forceVector2).v[0];
-      fVar19 = (1.0 - fVar19) * (param_2->forceVector).v[1] + fVar19 * (param_2->forceVector2).v[1];
-      fVar16 = (1.0 - fVar16) * (param_2->forceVector).v[2] + fVar16 * (param_2->forceVector2).v[2];
-      if (param_2->worldSpace == false) {
-        fVar14 = fVar16 * (float)local_c8._24_4_;
-        fVar15 = fVar19 * (float)local_c8._12_4_;
-        fVar4 = fVar19 * (float)local_c8._20_4_;
-        fVar19 = fVar19 * (float)local_c8._16_4_ + fVar17 * (float)local_c8._4_4_ +
-                 fVar16 * (float)local_c8._28_4_;
-        fVar16 = fVar4 + fVar17 * (float)local_c8._8_4_ + fVar16 * (float)local_c8._32_4_;
-        fVar17 = fVar15 + fVar17 * (float)local_c8._0_4_ + fVar14;
+      fVar13 = (1.0 - fVar13) * (applyConstantAngularForce->forceVector).v[0] +
+               fVar13 * (applyConstantAngularForce->forceVector2).v[0];
+      fVar15 = (1.0 - fVar15) * (applyConstantAngularForce->forceVector).v[1] +
+               fVar15 * (applyConstantAngularForce->forceVector2).v[1];
+      fVar12 = (1.0 - fVar12) * (applyConstantAngularForce->forceVector).v[2] +
+               fVar12 * (applyConstantAngularForce->forceVector2).v[2];
+      if (applyConstantAngularForce->worldSpace == false) {
+        fVar10 = fVar12 * (float)local_c8._24_4_;
+        fVar11 = fVar15 * (float)local_c8._12_4_;
+        fVar3 = fVar15 * (float)local_c8._20_4_;
+        fVar15 = fVar15 * (float)local_c8._16_4_ + fVar13 * (float)local_c8._4_4_ +
+                 fVar12 * (float)local_c8._28_4_;
+        fVar12 = fVar3 + fVar13 * (float)local_c8._8_4_ + fVar12 * (float)local_c8._32_4_;
+        fVar13 = fVar11 + fVar13 * (float)local_c8._0_4_ + fVar10;
       }
-      fVar15 = SQRT(fVar17 * fVar17 + fVar19 * fVar19 + fVar16 * fVar16);
-      auVar3 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
-      auVar3 = vblendvps_avx(ZEXT416((uint)fVar15),SUB6416(ZEXT464(0x3f800000),0),auVar3);
-      fVar14 = 1.0 / auVar3._0_4_;
-      local_d8.v[0] = fVar14 * fVar17;
-      local_d8.v[2] = fVar14 * fVar16;
-      local_d8.v[1] = fVar19 * fVar14;
-      auVar18 = ZEXT464((uint)(param_3 * fVar15));
-      uVar7 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar1);
-      uVar12 = 0;
-      if (0 < (int)uVar7) {
+      fVar11 = SQRT(fVar13 * fVar13 + fVar15 * fVar15 + fVar12 * fVar12);
+      auVar2 = vcmpss_avx(ZEXT416((uint)fVar11),ZEXT416(0x80000000),2);
+      auVar2 = vblendvps_avx(ZEXT416((uint)fVar11),SUB6416(ZEXT464(0x3f800000),0),auVar2);
+      fVar10 = 1.0 / auVar2._0_4_;
+      local_d8.v[0] = fVar10 * fVar13;
+      local_d8.v[2] = fVar10 * fVar12;
+      local_d8.v[1] = fVar15 * fVar10;
+      auVar14 = ZEXT464((uint)(deltaTime * fVar11));
+      uVar6 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId);
+      bodyIndex = 0;
+      if (0 < (int)uVar6) {
         do {
-          uVar8 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar1,uVar12);
-          if ((uVar8 & 0xffffff) == 0xffffff) {
+          bodyId = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,instanceId,bodyIndex);
+          if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x739,ASSERT_TYPE_ASSERT,"( Physics_IsRigidBodyIdValid( bodyId ) )",
                                "%s");
           }
-          bVar6 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,uVar8);
-          if (bVar6) {
-            Physics_ApplyAngularImpulse(PHYSICS_WORLD_ID_FIRST,uVar8,&local_d8,auVar18._0_4_);
+          bVar5 = Physics_IsRigidBodyDynamic(PHYSICS_WORLD_ID_FIRST,bodyId);
+          if (bVar5) {
+            Physics_ApplyAngularImpulse(PHYSICS_WORLD_ID_FIRST,bodyId,&local_d8,auVar14._0_4_);
           }
-          uVar12 = uVar12 + 1;
-        } while ((int)uVar12 < (int)uVar7);
+          bodyIndex = bodyIndex + 1;
+        } while ((int)bodyIndex < (int)uVar6);
       }
     }
-    bVar6 = true;
+    bVar5 = true;
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -2519,21 +2547,21 @@ ScriptableSv_UpdateEventApplyConstantAngularForce
 
 Scriptable_EventMove_Data * __cdecl
 ScriptableSv_StateEventMoveGetData
-          (ScriptableInstanceContext *param_1,ScriptableEventMoveDef *param_2)
+          (ScriptableInstanceContext *context,ScriptableEventMoveDef *moveDef)
 
 {
-  if ((param_1 == (ScriptableInstanceContext *)0x0) || (param_2 == (ScriptableEventMoveDef *)0x0)) {
+  if ((context == (ScriptableInstanceContext *)0x0) || (moveDef == (ScriptableEventMoveDef *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x759,ASSERT_TYPE_ASSERT,"( context && moveDef )","%s");
   }
-  if (param_2->seconds <= 0.0) {
+  if (moveDef->seconds <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x75a,ASSERT_TYPE_ASSERT,"( moveDef->seconds > 0.0f )","%s");
   }
-  if ((ulonglong)*(ushort *)&param_1->field_0x3e <
-      (ulonglong)param_2->eventStreamBufferOffsetServer + 0x1c) {
+  if ((ulonglong)*(ushort *)&context->field_0x3e <
+      (ulonglong)moveDef->eventStreamBufferOffsetServer + 0x1c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x75d,ASSERT_TYPE_ASSERT,
@@ -2541,7 +2569,7 @@ ScriptableSv_StateEventMoveGetData
                        ,"%s");
   }
   return (Scriptable_EventMove_Data *)
-         (*(longlong *)&param_1->field_0x48 + (ulonglong)param_2->eventStreamBufferOffsetServer);
+         (*(longlong *)&context->field_0x48 + (ulonglong)moveDef->eventStreamBufferOffsetServer);
 }
 
 
@@ -2563,12 +2591,12 @@ ScriptableSv_StateEventMoveGetData
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl ScriptableSv_StateEventMovePhysicsClearVelocity(uint param_1)
+void __cdecl ScriptableSv_StateEventMovePhysicsClearVelocity(uint scriptableIndex)
 
 {
   ScriptableCollisionServerContext *pSVar1;
   
-  pSVar1 = ScriptableSv_GetInstanceCollisionContext(param_1);
+  pSVar1 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
   if (pSVar1->scriptableCollisionMain != 0xffffffff) {
     ScriptableBg_PhysicsClearVelocity(PHYSICS_WORLD_ID_FIRST,pSVar1->scriptableCollisionMain);
   }
@@ -2603,8 +2631,8 @@ void __cdecl ScriptableSv_StateEventMovePhysicsClearVelocity(uint param_1)
 
 void __cdecl
 ScriptableSv_SetPose
-          (uint param_1,ScriptableInstanceContext *param_2,vec3_t *param_3,vec3_t *param_4,
-          bool param_5)
+          (uint scriptableIndex,ScriptableInstanceContext *r_context,vec3_t *origin,vec3_t *angles,
+          bool warp)
 
 {
   uint uVar1;
@@ -2615,25 +2643,25 @@ ScriptableSv_SetPose
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  *(float *)&param_2->field_0x20 = param_3->v[0];
-  *(float *)&param_2->field_0x24 = param_3->v[1];
-  *(float *)&param_2->field_0x28 = param_3->v[2];
-  *(float *)&param_2->field_0x2c = param_4->v[0];
-  *(float *)&param_2->field_0x30 = param_4->v[1];
-  *(float *)&param_2->field_0x34 = param_4->v[2];
-  pSVar3 = ScriptableSv_GetInstanceCollisionContext(param_1);
+  *(float *)&r_context->field_0x20 = origin->v[0];
+  *(float *)&r_context->field_0x24 = origin->v[1];
+  *(float *)&r_context->field_0x28 = origin->v[2];
+  *(float *)&r_context->field_0x2c = angles->v[0];
+  *(float *)&r_context->field_0x30 = angles->v[1];
+  *(float *)&r_context->field_0x34 = angles->v[2];
+  pSVar3 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
   uVar1 = pSVar3->scriptableCollisionMain;
   uVar2 = pSVar3->scriptableCollisionDetail;
   if ((uVar1 != 0xffffffff) || (uVar2 != 0xffffffff)) {
-    AnglesToQuat(param_4,&local_48);
+    AnglesToQuat(angles,&local_48);
     if (uVar1 != 0xffffffff) {
       ScriptableBg_PhysicsSetPose
-                (PHYSICS_WORLD_ID_FIRST,pSVar3->scriptableCollisionMain,param_3,&local_48,
-                 (uint)param_5);
+                (PHYSICS_WORLD_ID_FIRST,pSVar3->scriptableCollisionMain,origin,&local_48,(uint)warp)
+      ;
     }
     if (uVar2 != 0xffffffff) {
       ScriptableBg_PhysicsSetPose
-                (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar3->scriptableCollisionDetail,param_3,&local_48,
+                (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar3->scriptableCollisionDetail,origin,&local_48,
                  WARP);
     }
   }
@@ -2675,23 +2703,23 @@ ScriptableSv_SetPose
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_RunStateEventMove(ScriptableEventParams *param_1,ScriptableEventMoveDef *param_2)
+ScriptableSv_RunStateEventMove(ScriptableEventParams *eventParams,ScriptableEventMoveDef *moveDef)
 
 {
+  uint scriptableIndex;
   uint uVar1;
   uint uVar2;
-  uint uVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  Scriptable_EventMove_Data *pSVar5;
-  ScriptableCollisionServerContext *pSVar6;
-  XModel *pXVar7;
+  ScriptableInstanceContextSecure *instanceContext;
+  Scriptable_EventMove_Data *pSVar3;
+  ScriptableCollisionServerContext *pSVar4;
+  XModel *pXVar5;
+  float fVar6;
+  float fVar7;
   float fVar8;
+  float angle2;
+  float angle2_00;
+  float angle2_01;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  float fVar14;
   undefined1 auStackY_1a8 [32];
   vec3_t local_158;
   vec3_t local_148;
@@ -2700,74 +2728,76 @@ ScriptableSv_RunStateEventMove(ScriptableEventParams *param_1,ScriptableEventMov
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if ((param_1 == (ScriptableEventParams *)0x0) || (param_2 == (ScriptableEventMoveDef *)0x0)) {
+  if ((eventParams == (ScriptableEventParams *)0x0) || (moveDef == (ScriptableEventMoveDef *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x797,ASSERT_TYPE_ASSERT,"( eventParams && moveDef )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  pSVar4 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar1);
-  pSVar5 = ScriptableSv_StateEventMoveGetData((ScriptableInstanceContext *)pSVar4,param_2);
-  if (pSVar4->hasParentEntity) {
-    ScriptableSv_GetInstanceCommonContext(uVar1);
+  scriptableIndex = eventParams->scriptableIndex;
+  instanceContext =
+       (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pSVar3 = ScriptableSv_StateEventMoveGetData((ScriptableInstanceContext *)instanceContext,moveDef);
+  if (instanceContext->hasParentEntity) {
+    ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     Com_PrintError(0x1d,
                    "ScriptableSv RunStateEventMove: Scriptable is parented to entity, can\'t execute moveto. Index %i \'%s\'\n"
                   );
-    pSVar5->startTime = 0;
+    pSVar3->startTime = 0;
   }
   else {
     ScriptableBg_LerpCalcEndPoints
-              (&pSVar4->originInitial,&pSVar4->anglesInitial,param_2,&local_158,&local_148);
-    fVar14 = (pSVar4->origin).v[0];
-    fVar10 = (pSVar4->origin).v[1];
-    fVar9 = (pSVar4->origin).v[2];
-    fVar11 = (pSVar4->angles).v[0];
-    fVar12 = (pSVar4->angles).v[1];
-    fVar13 = (pSVar4->angles).v[2];
-    if (((((local_158.v[0] != fVar14) || (local_158.v[1] != fVar10)) || (local_158.v[2] != fVar9))
-        || ((fVar8 = AngleDelta(local_148.v[0],fVar11), 1.1920929e-07 < ABS(fVar8) ||
-            (fVar8 = AngleDelta(local_148.v[1],fVar12), 1.1920929e-07 < ABS(fVar8))))) ||
-       (fVar8 = AngleDelta(local_148.v[2],fVar13), 1.1920929e-07 < ABS(fVar8))) {
-      if (param_2->seconds == 0.0) {
-        pSVar5->startTime = 0;
-        (pSVar4->origin).v[0] = local_158.v[0];
-        (pSVar4->origin).v[1] = local_158.v[1];
-        (pSVar4->origin).v[2] = local_158.v[2];
-        (pSVar4->angles).v[0] = local_148.v[0];
-        (pSVar4->angles).v[1] = local_148.v[1];
-        (pSVar4->angles).v[2] = local_148.v[2];
-        pSVar6 = ScriptableSv_GetInstanceCollisionContext(uVar1);
-        uVar2 = pSVar6->scriptableCollisionMain;
-        uVar3 = pSVar6->scriptableCollisionDetail;
-        if ((uVar2 != 0xffffffff) || (uVar3 != 0xffffffff)) {
+              (&instanceContext->originInitial,&instanceContext->anglesInitial,moveDef,&local_158,
+               &local_148);
+    fVar9 = (instanceContext->origin).v[0];
+    fVar8 = (instanceContext->origin).v[1];
+    fVar7 = (instanceContext->origin).v[2];
+    angle2 = (instanceContext->angles).v[0];
+    angle2_00 = (instanceContext->angles).v[1];
+    angle2_01 = (instanceContext->angles).v[2];
+    if (((((local_158.v[0] != fVar9) || (local_158.v[1] != fVar8)) || (local_158.v[2] != fVar7)) ||
+        ((fVar6 = AngleDelta(local_148.v[0],angle2), 1.1920929e-07 < ABS(fVar6) ||
+         (fVar6 = AngleDelta(local_148.v[1],angle2_00), 1.1920929e-07 < ABS(fVar6))))) ||
+       (fVar6 = AngleDelta(local_148.v[2],angle2_01), 1.1920929e-07 < ABS(fVar6))) {
+      if (moveDef->seconds == 0.0) {
+        pSVar3->startTime = 0;
+        (instanceContext->origin).v[0] = local_158.v[0];
+        (instanceContext->origin).v[1] = local_158.v[1];
+        (instanceContext->origin).v[2] = local_158.v[2];
+        (instanceContext->angles).v[0] = local_148.v[0];
+        (instanceContext->angles).v[1] = local_148.v[1];
+        (instanceContext->angles).v[2] = local_148.v[2];
+        pSVar4 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+        uVar1 = pSVar4->scriptableCollisionMain;
+        uVar2 = pSVar4->scriptableCollisionDetail;
+        if ((uVar1 != 0xffffffff) || (uVar2 != 0xffffffff)) {
           AnglesToQuat(&local_148,&local_138);
-          if (uVar2 != 0xffffffff) {
+          if (uVar1 != 0xffffffff) {
             ScriptableBg_PhysicsSetPose
-                      (PHYSICS_WORLD_ID_FIRST,pSVar6->scriptableCollisionMain,&local_158,&local_138,
+                      (PHYSICS_WORLD_ID_FIRST,pSVar4->scriptableCollisionMain,&local_158,&local_138,
                        WARP);
           }
-          if (uVar3 != 0xffffffff) {
+          if (uVar2 != 0xffffffff) {
             ScriptableBg_PhysicsSetPose
-                      (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar6->scriptableCollisionDetail,&local_158,
+                      (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar4->scriptableCollisionDetail,&local_158,
                        &local_138,WARP);
           }
         }
-        ScriptableSv_UpdateNavObstacle(uVar1);
+        ScriptableSv_UpdateNavObstacle(scriptableIndex);
       }
       else {
-        pSVar5->startTime = level.time;
-        (pSVar5->startOrigin).v[0] = fVar14;
-        (pSVar5->startOrigin).v[1] = fVar10;
-        (pSVar5->startOrigin).v[2] = fVar9;
-        (pSVar5->startAngles).v[0] = fVar11;
-        (pSVar5->startAngles).v[1] = fVar12;
-        (pSVar5->startAngles).v[2] = fVar13;
-        pSVar6 = ScriptableSv_GetInstanceCollisionContext(uVar1);
-        if (pSVar6->canPush != false) {
-          pXVar7 = BG_XCompositeModel_GetScriptableModel(pSVar4);
+        pSVar3->startTime = level.time;
+        (pSVar3->startOrigin).v[0] = fVar9;
+        (pSVar3->startOrigin).v[1] = fVar8;
+        (pSVar3->startOrigin).v[2] = fVar7;
+        (pSVar3->startAngles).v[0] = angle2;
+        (pSVar3->startAngles).v[1] = angle2_00;
+        (pSVar3->startAngles).v[2] = angle2_01;
+        pSVar4 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+        if (pSVar4->canPush != false) {
+          pXVar5 = BG_XCompositeModel_GetScriptableModel(instanceContext);
           ScriptableBg_SetupAntilagCommand
-                    (&local_128,uVar1,&pXVar7->bounds,pSVar5->startTime,&pSVar5->startOrigin,
-                     &pSVar5->startAngles,&local_158,&local_148,param_2);
+                    (&local_128,scriptableIndex,&pXVar5->bounds,pSVar3->startTime,
+                     &pSVar3->startOrigin,&pSVar3->startAngles,&local_158,&local_148,moveDef);
           if (GAntiLag::ms_gAntiLagData == (GAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xd1,
@@ -2783,8 +2813,10 @@ ScriptableSv_RunStateEventMove(ScriptableEventParams *param_1,ScriptableEventMov
       }
     }
     else {
-      pSVar5->startTime = 0;
-      ScriptableSv_SetPose(uVar1,(ScriptableInstanceContext *)pSVar4,&local_158,&local_148,true);
+      pSVar3->startTime = 0;
+      ScriptableSv_SetPose
+                (scriptableIndex,(ScriptableInstanceContext *)instanceContext,&local_158,&local_148,
+                 true);
     }
   }
   return;
@@ -2824,13 +2856,13 @@ ScriptableSv_RunStateEventMove(ScriptableEventParams *param_1,ScriptableEventMov
 
 void __cdecl
 ScriptableSv_UpdateStateEventMove
-          (uint param_1,ScriptableEventMoveDef *param_2,float param_3,
-          ScriptableSvUpdateRequest *param_4)
+          (uint scriptableIndex,ScriptableEventMoveDef *moveDef,float deltaTime,
+          ScriptableSvUpdateRequest *outRequest)
 
 {
-  int iVar1;
-  ScriptableInstanceContext *pSVar2;
-  Scriptable_EventMove_Data *pSVar3;
+  int currTime;
+  ScriptableInstanceContext *context;
+  Scriptable_EventMove_Data *pSVar1;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -2839,42 +2871,42 @@ ScriptableSv_UpdateStateEventMove
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (ScriptableEventMoveDef *)0x0) {
+  if (moveDef == (ScriptableEventMoveDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x7d9,ASSERT_TYPE_ASSERT,"( moveDef )","%s");
   }
-  pSVar2 = ScriptableSv_GetInstanceCommonContext(param_1);
-  pSVar3 = ScriptableSv_StateEventMoveGetData(pSVar2,param_2);
-  if ((pSVar3->startTime != 0) && (0.0 < param_2->seconds)) {
-    if ((pSVar2->field_0x3c & 0x20) == 0) {
+  context = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pSVar1 = ScriptableSv_StateEventMoveGetData(context,moveDef);
+  if ((pSVar1->startTime != 0) && (0.0 < moveDef->seconds)) {
+    if ((context->field_0x3c & 0x20) == 0) {
       ScriptableBg_LerpCalcEndPoints
-                ((vec3_t *)&pSVar2->field_0x8,(vec3_t *)&pSVar2->field_0x14,param_2,&local_78,
+                ((vec3_t *)&context->field_0x8,(vec3_t *)&context->field_0x14,moveDef,&local_78,
                  &local_68);
-      iVar1 = level.time;
-      if (level.time < pSVar3->startTime - (int)(param_2->seconds * -1000.0)) {
+      currTime = level.time;
+      if (level.time < pSVar1->startTime - (int)(moveDef->seconds * -1000.0)) {
         ScriptableBg_LerpVector
-                  (&pSVar3->startOrigin,&local_78,pSVar3->startTime,level.time,param_2->seconds,
-                   param_2->secondsAccel,param_2->secondsDecel,&local_48);
+                  (&pSVar1->startOrigin,&local_78,pSVar1->startTime,level.time,moveDef->seconds,
+                   moveDef->secondsAccel,moveDef->secondsDecel,&local_48);
         ScriptableBg_LerpVector
-                  (&pSVar3->startAngles,&local_68,pSVar3->startTime,iVar1,param_2->seconds,
-                   param_2->secondsAccel,param_2->secondsDecel,&local_58);
-        ScriptableSv_SetPose(param_1,pSVar2,&local_48,&local_58,false);
-        param_4->eventUpdateRequired = true;
+                  (&pSVar1->startAngles,&local_68,pSVar1->startTime,currTime,moveDef->seconds,
+                   moveDef->secondsAccel,moveDef->secondsDecel,&local_58);
+        ScriptableSv_SetPose(scriptableIndex,context,&local_48,&local_58,false);
+        outRequest->eventUpdateRequired = true;
       }
       else {
-        ScriptableSv_StateEventMovePhysicsClearVelocity(param_1);
-        ScriptableSv_SetPose(param_1,pSVar2,&local_78,&local_68,true);
-        ScriptableSv_UpdateNavObstacle(param_1);
-        pSVar3->startTime = 0;
+        ScriptableSv_StateEventMovePhysicsClearVelocity(scriptableIndex);
+        ScriptableSv_SetPose(scriptableIndex,context,&local_78,&local_68,true);
+        ScriptableSv_UpdateNavObstacle(scriptableIndex);
+        pSVar1->startTime = 0;
       }
     }
     else {
-      ScriptableSv_GetInstanceCommonContext(param_1);
+      ScriptableSv_GetInstanceCommonContext(scriptableIndex);
       Com_PrintError(0x1d,
                      "ScriptableSv UpdateStateEventMove: Scriptable is parented to entity, can\'t execute moveto. Index %i \'%s\'\n"
                     );
-      pSVar3->startTime = 0;
+      pSVar1->startTime = 0;
     }
   }
   return;
@@ -2900,21 +2932,21 @@ ScriptableSv_UpdateStateEventMove
 
 int * __cdecl
 ScriptableSv_StateEventGravityArcGetData
-          (ScriptableInstanceContext *param_1,ScriptableEventGravityArcDef *param_2)
+          (ScriptableInstanceContext *context,ScriptableEventGravityArcDef *def)
 
 {
-  if ((param_1 != (ScriptableInstanceContext *)0x0) &&
-     (param_2 != (ScriptableEventGravityArcDef *)0x0)) {
-    if ((ulonglong)*(ushort *)&param_1->field_0x3e <
-        (ulonglong)param_2->eventStreamBufferOffsetServer + 4) {
+  if ((context != (ScriptableInstanceContext *)0x0) && (def != (ScriptableEventGravityArcDef *)0x0))
+  {
+    if ((ulonglong)*(ushort *)&context->field_0x3e <
+        (ulonglong)def->eventStreamBufferOffsetServer + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x80c,ASSERT_TYPE_ASSERT,
                          "(eventBufferOffset + sizeof( int ) <= context->eventStreamBufferSize)",
                          "%s");
     }
-    return (int *)(*(longlong *)&param_1->field_0x48 +
-                  (ulonglong)param_2->eventStreamBufferOffsetServer);
+    return (int *)(*(longlong *)&context->field_0x48 + (ulonglong)def->eventStreamBufferOffsetServer
+                  );
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
@@ -2956,31 +2988,31 @@ ScriptableSv_StateEventGravityArcGetData
 
 void __cdecl
 ScriptableSv_GravityArcCalcData
-          (uint param_1,ScriptableInstanceContextSecure *param_2,
-          ScriptableEventGravityArcDef *param_3,ScriptableGravityArcRuntimeData *param_4)
+          (uint scriptableIndex,ScriptableInstanceContextSecure *r_context,
+          ScriptableEventGravityArcDef *moveDef,ScriptableGravityArcRuntimeData *arcData)
 
 {
   ushort uVar1;
   int iVar2;
-  vec3_t *pvVar3;
-  vec3_t *pvVar4;
+  vec3_t *originInitial;
+  vec3_t *anglesInitial;
   undefined1 auStackY_a8 [32];
   vec3_t local_68;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_3 == (ScriptableEventGravityArcDef *)0x0) {
+  if (moveDef == (ScriptableEventGravityArcDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x815,ASSERT_TYPE_ASSERT,"(moveDef != nullptr)","%s");
   }
-  if (param_2->hasParentEntity) {
-    uVar1 = ScriptableSv_GetStandaloneParentEntityNum(param_1);
+  if (r_context->hasParentEntity) {
+    uVar1 = ScriptableSv_GetStandaloneParentEntityNum(scriptableIndex);
     iVar2 = G_IsEntityInUse((int)(short)uVar1);
     if (iVar2 == 0) {
-      pvVar4 = &param_2->anglesInitial;
-      pvVar3 = &param_2->originInitial;
+      anglesInitial = &r_context->anglesInitial;
+      originInitial = &r_context->originInitial;
     }
     else {
       if (0x7ff < uVar1) {
@@ -3000,16 +3032,17 @@ ScriptableSv_GravityArcCalcData
                            ,0x822,ASSERT_TYPE_ASSERT,"(parent)","%s");
       }
       ScriptableSv_ConvertStandaloneParentEntityPoseToWorldSpace
-                (param_1,g_entities + (short)uVar1,&param_2->originInitial,&param_2->anglesInitial,
-                 &local_58,&local_68);
-      pvVar4 = &local_68;
-      pvVar3 = &local_58;
+                (scriptableIndex,g_entities + (short)uVar1,&r_context->originInitial,
+                 &r_context->anglesInitial,&local_58,&local_68);
+      anglesInitial = &local_68;
+      originInitial = &local_58;
     }
-    ScriptableBg_GravityArcCalcData(param_3,param_2->payload,pvVar3,pvVar4,param_4);
+    ScriptableBg_GravityArcCalcData(moveDef,r_context->payload,originInitial,anglesInitial,arcData);
   }
   else {
     ScriptableBg_GravityArcCalcData
-              (param_3,param_2->payload,&param_2->originInitial,&param_2->anglesInitial,param_4);
+              (moveDef,r_context->payload,&r_context->originInitial,&r_context->anglesInitial,
+               arcData);
   }
   return;
 }
@@ -3049,19 +3082,19 @@ ScriptableSv_GravityArcCalcData
 
 void __cdecl
 ScriptableSv_UpdateStateEventGravityArc
-          (uint param_1,ScriptableEventGravityArcDef *param_2,ScriptablePartDef *param_3,
-          float param_4,ScriptableSvUpdateRequest *param_5)
+          (uint scriptableIndex,ScriptableEventGravityArcDef *moveDef,ScriptablePartDef *part,
+          float deltaTime,ScriptableSvUpdateRequest *outRequest)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
-  ScriptableInstanceContextSecure *pSVar4;
-  int *piVar5;
-  ScriptableCollisionServerContext *pSVar6;
-  ScriptablePartRuntime *pSVar7;
-  int iVar8;
-  float fVar9;
+  ScriptableInstanceContextSecure *r_context;
+  int *piVar4;
+  ScriptableCollisionServerContext *pSVar5;
+  ScriptablePartRuntime *pSVar6;
+  int durationMS;
+  float fVar7;
   undefined1 auStackY_158 [32];
   uint local_128 [2];
   ScriptableEventParams local_120;
@@ -3073,104 +3106,105 @@ ScriptableSv_UpdateStateEventGravityArc
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_2 == (ScriptableEventGravityArcDef *)0x0) {
+  if (moveDef == (ScriptableEventGravityArcDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0x845,ASSERT_TYPE_ASSERT,"( moveDef )","%s");
   }
-  pSVar4 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(param_1);
-  ScriptableSv_GravityArcCalcData(param_1,pSVar4,param_2,&local_b8);
-  piVar5 = ScriptableSv_StateEventGravityArcGetData((ScriptableInstanceContext *)pSVar4,param_2);
-  if (*piVar5 + local_b8.durationMS < level.time) {
-    pSVar6 = ScriptableSv_GetInstanceCollisionContext(param_1);
-    if (pSVar6->scriptableCollisionMain != 0xffffffff) {
-      ScriptableBg_PhysicsClearVelocity(PHYSICS_WORLD_ID_FIRST,pSVar6->scriptableCollisionMain);
+  r_context = (ScriptableInstanceContextSecure *)
+              ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  ScriptableSv_GravityArcCalcData(scriptableIndex,r_context,moveDef,&local_b8);
+  piVar4 = ScriptableSv_StateEventGravityArcGetData((ScriptableInstanceContext *)r_context,moveDef);
+  if (*piVar4 + local_b8.durationMS < level.time) {
+    pSVar5 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+    if (pSVar5->scriptableCollisionMain != 0xffffffff) {
+      ScriptableBg_PhysicsClearVelocity(PHYSICS_WORLD_ID_FIRST,pSVar5->scriptableCollisionMain);
     }
-    if (pSVar6->scriptableCollisionDetail != 0xffffffff) {
+    if (pSVar5->scriptableCollisionDetail != 0xffffffff) {
       ScriptableBg_PhysicsClearVelocity
-                (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar6->scriptableCollisionDetail);
+                (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar5->scriptableCollisionDetail);
     }
-    (pSVar4->origin).v[0] = local_b8.endOrigin.v[0];
-    (pSVar4->origin).v[1] = local_b8.endOrigin.v[1];
-    (pSVar4->origin).v[2] = local_b8.endOrigin.v[2];
-    (pSVar4->angles).v[0] = local_b8.endAngles.v[0];
-    (pSVar4->angles).v[1] = local_b8.endAngles.v[1];
-    (pSVar4->angles).v[2] = local_b8.endAngles.v[2];
-    pSVar6 = ScriptableSv_GetInstanceCollisionContext(param_1);
-    local_128[0] = pSVar6->scriptableCollisionMain;
-    uVar2 = pSVar6->scriptableCollisionDetail;
+    (r_context->origin).v[0] = local_b8.endOrigin.v[0];
+    (r_context->origin).v[1] = local_b8.endOrigin.v[1];
+    (r_context->origin).v[2] = local_b8.endOrigin.v[2];
+    (r_context->angles).v[0] = local_b8.endAngles.v[0];
+    (r_context->angles).v[1] = local_b8.endAngles.v[1];
+    (r_context->angles).v[2] = local_b8.endAngles.v[2];
+    pSVar5 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+    local_128[0] = pSVar5->scriptableCollisionMain;
+    uVar2 = pSVar5->scriptableCollisionDetail;
     if ((local_128[0] != 0xffffffff) || (uVar2 != 0xffffffff)) {
       AnglesToQuat(&local_b8.endAngles,&local_d8);
       if (local_128[0] != 0xffffffff) {
         ScriptableBg_PhysicsSetPose
-                  (PHYSICS_WORLD_ID_FIRST,pSVar6->scriptableCollisionMain,&local_b8.endOrigin,
+                  (PHYSICS_WORLD_ID_FIRST,pSVar5->scriptableCollisionMain,&local_b8.endOrigin,
                    &local_d8,WARP);
       }
       if (uVar2 != 0xffffffff) {
         ScriptableBg_PhysicsSetPose
-                  (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar6->scriptableCollisionDetail,
+                  (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar5->scriptableCollisionDetail,
                    &local_b8.endOrigin,&local_d8,WARP);
       }
     }
-    pSVar4->hasActiveMotionEvent = false;
-    if (param_2->eventAtEndCount == 0) {
+    r_context->hasActiveMotionEvent = false;
+    if (moveDef->eventAtEndCount == 0) {
       return;
     }
-    pSVar7 = ScriptableSv_GetPartRuntime(param_1,param_3);
-    if (pSVar7 == (ScriptablePartRuntime *)0x0) {
+    pSVar6 = ScriptableSv_GetPartRuntime(scriptableIndex,part);
+    if (pSVar6 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x858,ASSERT_TYPE_ASSERT,"( partRuntime )","%s");
     }
-    uVar1 = pSVar7->stateId;
-    local_128[0] = ScriptableSv_GenerateRandSeed(param_1);
-    ScriptableSv_InitEventParams(&local_120,param_1,param_3);
-    ScriptableSv_RunStateEvents(&local_120,local_128,param_2->eventsAtEnd,param_2->eventAtEndCount);
-    if (pSVar7->stateId == uVar1) {
+    uVar1 = pSVar6->stateId;
+    local_128[0] = ScriptableSv_GenerateRandSeed(scriptableIndex);
+    ScriptableSv_InitEventParams(&local_120,scriptableIndex,part);
+    ScriptableSv_RunStateEvents(&local_120,local_128,moveDef->eventsAtEnd,moveDef->eventAtEndCount);
+    if (pSVar6->stateId == uVar1) {
       return;
     }
-    if (((uint)param_3->flags >> 9 & 1) == 0) {
+    if (((uint)part->flags >> 9 & 1) == 0) {
       return;
     }
   }
   else {
-    iVar8 = level.time - *piVar5;
-    fVar9 = (float)iVar8 / (float)local_b8.durationMS;
-    ScriptableBg_GravityArcCalcDelta(&local_b8.velocity,iVar8,local_b8.gravity,&local_c8);
+    durationMS = level.time - *piVar4;
+    fVar7 = (float)durationMS / (float)local_b8.durationMS;
+    ScriptableBg_GravityArcCalcDelta(&local_b8.velocity,durationMS,local_b8.gravity,&local_c8);
     local_e8.v[0] = local_b8.startOrigin.v[0] + local_c8.v[0];
     local_e8.v[1] = local_b8.startOrigin.v[1] + local_c8.v[1];
     local_e8.v[2] = local_b8.startOrigin.v[2] + local_c8.v[2];
     local_f8.v[0] =
-         (local_b8.endAngles.v[0] - local_b8.startAngles.v[0]) * fVar9 + local_b8.startAngles.v[0];
+         (local_b8.endAngles.v[0] - local_b8.startAngles.v[0]) * fVar7 + local_b8.startAngles.v[0];
     local_f8.v[1] =
-         (local_b8.endAngles.v[1] - local_b8.startAngles.v[1]) * fVar9 + local_b8.startAngles.v[1];
+         (local_b8.endAngles.v[1] - local_b8.startAngles.v[1]) * fVar7 + local_b8.startAngles.v[1];
     local_f8.v[2] =
-         (local_b8.endAngles.v[2] - local_b8.startAngles.v[2]) * fVar9 + local_b8.startAngles.v[2];
-    (pSVar4->origin).v[0] = local_e8.v[0];
-    (pSVar4->origin).v[1] = local_e8.v[1];
-    (pSVar4->origin).v[2] = local_e8.v[2];
-    (pSVar4->angles).v[0] = local_f8.v[0];
-    (pSVar4->angles).v[1] = local_f8.v[1];
-    (pSVar4->angles).v[2] = local_f8.v[2];
-    pSVar6 = ScriptableSv_GetInstanceCollisionContext(param_1);
-    uVar2 = pSVar6->scriptableCollisionMain;
-    uVar3 = pSVar6->scriptableCollisionDetail;
+         (local_b8.endAngles.v[2] - local_b8.startAngles.v[2]) * fVar7 + local_b8.startAngles.v[2];
+    (r_context->origin).v[0] = local_e8.v[0];
+    (r_context->origin).v[1] = local_e8.v[1];
+    (r_context->origin).v[2] = local_e8.v[2];
+    (r_context->angles).v[0] = local_f8.v[0];
+    (r_context->angles).v[1] = local_f8.v[1];
+    (r_context->angles).v[2] = local_f8.v[2];
+    pSVar5 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+    uVar2 = pSVar5->scriptableCollisionMain;
+    uVar3 = pSVar5->scriptableCollisionDetail;
     if ((uVar2 != 0xffffffff) || (uVar3 != 0xffffffff)) {
       AnglesToQuat(&local_f8,&local_d8);
       if (uVar2 != 0xffffffff) {
         ScriptableBg_PhysicsSetPose
-                  (PHYSICS_WORLD_ID_FIRST,pSVar6->scriptableCollisionMain,&local_e8,&local_d8,
+                  (PHYSICS_WORLD_ID_FIRST,pSVar5->scriptableCollisionMain,&local_e8,&local_d8,
                    KEYFRAME);
       }
       if (uVar3 != 0xffffffff) {
         ScriptableBg_PhysicsSetPose
-                  (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar6->scriptableCollisionDetail,&local_e8,
+                  (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar5->scriptableCollisionDetail,&local_e8,
                    &local_d8,WARP);
       }
     }
-    pSVar4->hasActiveMotionEvent = true;
+    r_context->hasActiveMotionEvent = true;
   }
-  param_5->eventUpdateRequired = true;
+  outRequest->eventUpdateRequired = true;
   return;
 }
 
@@ -3215,19 +3249,19 @@ ScriptableSv_UpdateStateEventGravityArc
 
 void __cdecl
 ScriptableSv_RunStateEventScriptDamage
-          (ScriptableEventParams *param_1,ScriptableEventScriptDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventScriptDef *script)
 
 {
-  int iVar1;
-  int iVar2;
-  int iVar3;
-  uint uVar4;
-  ScriptableDamageEvent *pSVar5;
-  uint uVar6;
-  scrContext_t *psVar7;
-  GameScriptData *pGVar8;
-  gentity_s *pgVar9;
-  gentity_s *pgVar10;
+  int value;
+  int value_00;
+  int value_01;
+  uint value_02;
+  ScriptableDamageEvent *pSVar1;
+  uint uVar2;
+  scrContext_t *scrContext;
+  GameScriptData *pGVar3;
+  gentity_s *ent;
+  gentity_s *ent_00;
   undefined1 auStackY_98 [32];
   float local_60;
   float local_5c;
@@ -3238,58 +3272,58 @@ ScriptableSv_RunStateEventScriptDamage
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  pSVar5 = param_1->damageEvent;
-  uVar6 = param_1->scriptableIndex;
-  if (pSVar5 != (ScriptableDamageEvent *)0x0) {
-    psVar7 = ScriptContext_Server();
-    iVar1 = pSVar5->damage;
-    local_60 = (pSVar5->end).v[0];
-    iVar2 = pSVar5->mod;
-    iVar3 = pSVar5->dFlags;
-    pgVar10 = g_entities + pSVar5->attackerEntNum;
-    uVar4 = pSVar5->modelIndex;
-    local_5c = (pSVar5->end).v[1];
-    local_58 = (pSVar5->end).v[2];
-    local_50 = (pSVar5->end).v[0] - (pSVar5->start).v[0];
-    local_4c = (pSVar5->end).v[1] - (pSVar5->start).v[1];
-    local_48 = (pSVar5->end).v[2] - (pSVar5->start).v[2];
-    if (pSVar5->inflictorEntNum < 0x7ff) {
-      pgVar9 = g_entities + pSVar5->inflictorEntNum;
+  pSVar1 = eventParams->damageEvent;
+  uVar2 = eventParams->scriptableIndex;
+  if (pSVar1 != (ScriptableDamageEvent *)0x0) {
+    scrContext = ScriptContext_Server();
+    value = pSVar1->damage;
+    local_60 = (pSVar1->end).v[0];
+    value_00 = pSVar1->mod;
+    value_01 = pSVar1->dFlags;
+    ent_00 = g_entities + pSVar1->attackerEntNum;
+    value_02 = pSVar1->modelIndex;
+    local_5c = (pSVar1->end).v[1];
+    local_58 = (pSVar1->end).v[2];
+    local_50 = (pSVar1->end).v[0] - (pSVar1->start).v[0];
+    local_4c = (pSVar1->end).v[1] - (pSVar1->start).v[1];
+    local_48 = (pSVar1->end).v[2] - (pSVar1->start).v[2];
+    if (pSVar1->inflictorEntNum < 0x7ff) {
+      ent = g_entities + pSVar1->inflictorEntNum;
     }
     else {
-      pgVar9 = (gentity_s *)0x0;
+      ent = (gentity_s *)0x0;
     }
-    if (pSVar5->partName == 0) {
-      Scr_AddUndefined(psVar7);
-    }
-    else {
-      Scr_AddConstString(psVar7,pSVar5->partName);
-    }
-    Scr_AddInt(psVar7,uVar4);
-    Scr_AddVector(psVar7,&local_60);
-    Scr_AddVector(psVar7,&local_50);
-    GScr_Weapon_AddParam(psVar7,&pSVar5->weapon,pSVar5->isAlternate == 1);
-    Scr_AddInt(psVar7,iVar2);
-    Scr_AddInt(psVar7,iVar3);
-    Scr_AddInt(psVar7,iVar1);
-    Scr_AddEntityNum(psVar7,uVar6,ENTITY_CLASS_SCRIPTABLE);
-    GScr_AddEntity(pgVar10);
-    if (pgVar9 == (gentity_s *)0x0) {
-      Scr_AddUndefined(psVar7);
+    if (pSVar1->partName == 0) {
+      Scr_AddUndefined(scrContext);
     }
     else {
-      GScr_AddEntity(pgVar9);
+      Scr_AddConstString(scrContext,pSVar1->partName);
     }
-    Scr_AddInt(psVar7,param_2->param);
-    Scr_AddConstString(psVar7,param_2->scrNotification);
-    pGVar8 = GameScriptData::GetGameScriptDataCommon();
-    if (pGVar8 == (GameScriptData *)0x0) {
+    Scr_AddInt(scrContext,value_02);
+    Scr_AddVector(scrContext,&local_60);
+    Scr_AddVector(scrContext,&local_50);
+    GScr_Weapon_AddParam(scrContext,&pSVar1->weapon,pSVar1->isAlternate == 1);
+    Scr_AddInt(scrContext,value_00);
+    Scr_AddInt(scrContext,value_01);
+    Scr_AddInt(scrContext,value);
+    Scr_AddEntityNum(scrContext,uVar2,ENTITY_CLASS_SCRIPTABLE);
+    GScr_AddEntity(ent_00);
+    if (ent == (gentity_s *)0x0) {
+      Scr_AddUndefined(scrContext);
+    }
+    else {
+      GScr_AddEntity(ent);
+    }
+    Scr_AddInt(scrContext,script->param);
+    Scr_AddConstString(scrContext,script->scrNotification);
+    pGVar3 = GameScriptData::GetGameScriptDataCommon();
+    if (pGVar3 == (GameScriptData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0x8ec,ASSERT_TYPE_ASSERT,"( gScrData )","%s");
     }
-    uVar6 = Scr_ExecThread(psVar7,pGVar8->riotshield_damaged,0xd);
-    Scr_FreeThread(psVar7,uVar6);
+    uVar2 = Scr_ExecThread(scrContext,pGVar3->riotshield_damaged,0xd);
+    Scr_FreeThread(scrContext,uVar2);
   }
   return;
 }
@@ -3337,7 +3371,8 @@ ScriptableSv_RunStateEventScriptDamage
 
 void __cdecl
 ScriptableSv_RunStateEvents
-          (ScriptableEventParams *param_1,uint *param_2,ScriptableEventDef *param_3,uint param_4)
+          (ScriptableEventParams *eventParams,uint *holdrand,ScriptableEventDef *events,
+          uint numEvents)
 
 {
   ushort uVar1;
@@ -3346,34 +3381,34 @@ ScriptableSv_RunStateEvents
   uint uVar4;
   scrContext_t *psVar5;
   GameScriptData *pGVar6;
-  DObj *pDVar7;
-  XAnimTree *pXVar8;
-  ScriptableInstanceContext *pSVar9;
-  ScriptableInstanceContextSecure *pSVar10;
-  int *piVar11;
-  ScriptableCollisionServerContext *pSVar12;
-  gentity_s *pgVar13;
+  DObj *obj;
+  XAnimTree *animTree;
+  ScriptableInstanceContext *pSVar7;
+  ScriptableInstanceContextSecure *r_context;
+  int *piVar8;
+  ScriptableCollisionServerContext *pSVar9;
+  gentity_s *pgVar10;
   BgVehiclePhysicsManager *this;
-  BgVehiclePhysics *pBVar14;
-  ulonglong uVar15;
-  ScriptableEventDef *pSVar16;
-  ScriptableEventDefUnion *pSVar17;
-  ScriptablePartDef *pSVar18;
-  uint uVar19;
-  uint uVar20;
-  float fVar21;
-  float fVar22;
-  undefined1 auVar23 [16];
+  BgVehiclePhysics *pBVar11;
+  ulonglong uVar12;
+  ScriptableEventDef *pSVar13;
+  ScriptableEventDefUnion *moveDef;
+  ScriptablePartDef *partDef;
+  uint uVar14;
+  uint uVar15;
+  float fVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar24 [64];
+  undefined1 auVar19 [64];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar25 [64];
+  undefined1 auVar20 [64];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
+  undefined1 auVar21 [64];
+  undefined1 auVar22 [64];
   undefined1 auStackY_148 [32];
   longlong local_100;
   vec4_t vStack_f0;
@@ -3383,57 +3418,57 @@ ScriptableSv_RunStateEvents
   undefined1 local_58 [16];
   undefined1 local_48 [16];
   
-  if (param_4 != 0) {
+  if (numEvents != 0) {
     local_88 = __security_cookie ^ (ulonglong)auStackY_148;
-    uVar19 = 0;
-    auVar27 = ZEXT464(0x3f800000);
+    uVar14 = 0;
+    auVar22 = ZEXT464(0x3f800000);
     local_48 = in_ZMM6._0_16_;
     local_58 = in_ZMM7._0_16_;
     local_68 = in_ZMM8._0_16_;
     local_100 = 0;
     do {
-      pSVar16 = param_3 + local_100;
-      switch(pSVar16->type) {
+      pSVar13 = events + local_100;
+      switch(pSVar13->type) {
       case Scriptable_EventType_StateChange:
-        if (pSVar16 == (ScriptableEventDef *)&DAT_ffffffffffffffe8) {
+        if (pSVar13 == (ScriptableEventDef *)&DAT_ffffffffffffffe8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x4c,ASSERT_TYPE_ASSERT,"( stateChange )","%s");
         }
-        if ((pSVar16->data).stateChange.part == (ScriptablePartDef *)0x0) {
+        if ((pSVar13->data).stateChange.part == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x4d,ASSERT_TYPE_ASSERT,"( stateChange->part )","%s");
         }
-        if ((((pSVar16->data).stateChange.part)->flags & 2) != 0) {
-          if (param_1 == (ScriptableEventParams *)0x0) {
+        if ((((pSVar13->data).stateChange.part)->flags & 2) != 0) {
+          if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x54,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
           }
-          pSVar18 = (pSVar16->data).stateChange.part;
-          uVar4 = param_1->scriptableIndex;
-          if (pSVar18->numStates <= (pSVar16->data).stateChange.stateIdx) {
+          partDef = (pSVar13->data).stateChange.part;
+          uVar4 = eventParams->scriptableIndex;
+          if (partDef->numStates <= (pSVar13->data).stateChange.stateIdx) {
             ScriptableSv_GetInstanceCommonContext(uVar4);
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144081f40);
-            pSVar18 = (pSVar16->data).stateChange.part;
+            partDef = (pSVar13->data).stateChange.part;
           }
-          ScriptableSv_InitEventParams((ScriptableEventParams *)&SStack_d8,uVar4,pSVar18);
+          ScriptableSv_InitEventParams((ScriptableEventParams *)&SStack_d8,uVar4,partDef);
           ScriptableBg_ChangePartState
-                    ((ScriptableEventParams *)&SStack_d8,(pSVar16->data).stateChange.stateIdx,true);
+                    ((ScriptableEventParams *)&SStack_d8,(pSVar13->data).stateChange.stateIdx,true);
         }
         break;
       case Scriptable_EventType_Wait:
-        fVar21 = (pSVar16->data).wait.delayMax;
-        fVar22 = (pSVar16->data).wait.delayMin;
-        if (fVar22 < fVar21) {
-          fVar22 = BG_flrand(fVar22,fVar21,param_2);
+        fVar16 = (pSVar13->data).wait.delayMax;
+        fVar17 = (pSVar13->data).wait.delayMin;
+        if (fVar17 < fVar16) {
+          fVar17 = BG_flrand(fVar17,fVar16,holdrand);
         }
-        if (param_1 != (ScriptableEventParams *)0x0) {
-          pSVar9 = ScriptableSv_GetInstanceCommonContext(param_1->scriptableIndex);
-          uVar15 = (ulonglong)(pSVar16->data).wait.eventStreamBufferOffsetServer;
-          if (uVar15 + 4 <= (ulonglong)*(ushort *)&pSVar9->field_0x3e) {
-            *(float *)(uVar15 + *(longlong *)&pSVar9->field_0x48) = fVar22;
+        if (eventParams != (ScriptableEventParams *)0x0) {
+          pSVar7 = ScriptableSv_GetInstanceCommonContext(eventParams->scriptableIndex);
+          uVar12 = (ulonglong)(pSVar13->data).wait.eventStreamBufferOffsetServer;
+          if (uVar12 + 4 <= (ulonglong)*(ushort *)&pSVar7->field_0x3e) {
+            *(float *)(uVar12 + *(longlong *)&pSVar7->field_0x48) = fVar17;
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -3448,21 +3483,21 @@ ScriptableSv_RunStateEvents
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0x72,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
       case Scriptable_EventType_Random:
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x84,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        fVar21 = BG_flrand(0.0,auVar27._0_4_,param_2);
-        bVar3 = fVar21 <= (pSVar16->data).wait.delayMin;
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        fVar16 = BG_flrand(0.0,auVar22._0_4_,holdrand);
+        bVar3 = fVar16 <= (pSVar13->data).wait.delayMin;
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x8c,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        pSVar9 = ScriptableSv_GetInstanceCommonContext(param_1->scriptableIndex);
-        uVar1 = (pSVar16->data).random.eventStreamBufferOffsetServer;
-        if ((ulonglong)*(ushort *)&pSVar9->field_0x3e < (ulonglong)uVar1 + 4) {
+        pSVar7 = ScriptableSv_GetInstanceCommonContext(eventParams->scriptableIndex);
+        uVar1 = (pSVar13->data).random.eventStreamBufferOffsetServer;
+        if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)uVar1 + 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x92,ASSERT_TYPE_ASSERT,
@@ -3471,84 +3506,83 @@ ScriptableSv_RunStateEvents
                              "eventBufferOffset + sizeof( float ) <= context.eventStreamBufferSize\n\t%i, %i"
                             );
         }
-        *(bool *)((ulonglong)uVar1 + *(longlong *)&pSVar9->field_0x48) = bVar3;
+        *(bool *)((ulonglong)uVar1 + *(longlong *)&pSVar7->field_0x48) = bVar3;
         if (bVar3) {
           ScriptableSv_RunStateEvents
-                    (param_1,param_2,(pSVar16->data).random.eventsA,
-                     (pSVar16->data).stateChange.stateIdx);
+                    (eventParams,holdrand,(pSVar13->data).random.eventsA,
+                     (pSVar13->data).stateChange.stateIdx);
         }
         else {
           ScriptableSv_RunStateEvents
-                    (param_1,param_2,(pSVar16->data).random.eventsB,
-                     (pSVar16->data).random.eventBCount);
+                    (eventParams,holdrand,(pSVar13->data).random.eventsB,
+                     (pSVar13->data).random.eventBCount);
         }
         break;
       case Scriptable_EventType_Script:
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xa8,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        uVar4 = param_1->scriptableIndex;
+        uVar4 = eventParams->scriptableIndex;
         bVar3 = ScriptableSv_GetInstanceHasEntity(uVar4);
         if (bVar3) {
-          pgVar13 = ScriptableSv_GetEntity(uVar4);
+          pgVar10 = ScriptableSv_GetEntity(uVar4);
           psVar5 = ScriptContext_Server();
-          Scr_AddInt(psVar5,(pSVar16->data).script.param);
-          Scr_AddConstString(psVar5,(pSVar16->data).script.scrNotification);
-          GScr_Notify(pgVar13,scr_const.scriptableNotification,2);
+          Scr_AddInt(psVar5,(pSVar13->data).script.param);
+          Scr_AddConstString(psVar5,(pSVar13->data).script.scrNotification);
+          GScr_Notify(pgVar10,scr_const.scriptableNotification,2);
         }
-        if ((pSVar16->data).anonymous.buffer[0x10] != '\0') {
+        if ((pSVar13->data).anonymous.buffer[0x10] != '\0') {
           psVar5 = ScriptContext_Server();
-          uVar20 = 2;
+          uVar15 = 2;
           bVar3 = ScriptableSv_GetInstanceHasEntity(uVar4);
           if (bVar3) {
-            pgVar13 = ScriptableSv_GetEntity(uVar4);
-            Scr_AddEntityNum(psVar5,(int)(pgVar13->s).number,ENTITY_CLASS_GENTITY);
-            uVar20 = 3;
+            pgVar10 = ScriptableSv_GetEntity(uVar4);
+            Scr_AddEntityNum(psVar5,(int)(pgVar10->s).number,ENTITY_CLASS_GENTITY);
+            uVar15 = 3;
           }
-          Scr_AddInt(psVar5,(pSVar16->data).script.param);
-          Scr_AddConstString(psVar5,(pSVar16->data).script.scrNotification);
+          Scr_AddInt(psVar5,(pSVar13->data).script.param);
+          Scr_AddConstString(psVar5,(pSVar13->data).script.scrNotification);
           pGVar6 = GameScriptData::GetGameScriptDataCommon();
           if (pGVar6 == (GameScriptData *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0xcb,ASSERT_TYPE_ASSERT,"( gScrData )","%s");
           }
-          uVar4 = Scr_ExecThread(psVar5,pGVar6->scriptable_notify_callback,uVar20);
+          uVar4 = Scr_ExecThread(psVar5,pGVar6->scriptable_notify_callback,uVar15);
           Scr_FreeThread(psVar5,uVar4);
         }
         break;
       case Scriptable_EventType_Model:
-        ScriptableSv_RunStateEventModel(param_1,&(pSVar16->data).model);
+        ScriptableSv_RunStateEventModel(eventParams,&(pSVar13->data).model);
         break;
       case Scriptable_EventType_Collision:
-        ScriptableSv_RunStateEventCollision(param_1,&(pSVar16->data).collision);
+        ScriptableSv_RunStateEventCollision(eventParams,&(pSVar13->data).collision);
         break;
       case Scriptable_EventType_Animation:
-        ScriptableSv_RunStateEventAnimation(param_1,param_2,&(pSVar16->data).animation);
+        ScriptableSv_RunStateEventAnimation(eventParams,holdrand,&(pSVar13->data).animation);
         break;
       case Scriptable_EventType_HideShowBone:
-        ScriptableSv_RunStateEventHideShowBone(param_1,&(pSVar16->data).hideShowBone);
+        ScriptableSv_RunStateEventHideShowBone(eventParams,&(pSVar13->data).hideShowBone);
         break;
       case Scriptable_EventType_DisablePhysicsSubShape:
         ScriptableSv_RunStateEventDisablePhysicsSubShape
-                  (param_1,&(pSVar16->data).disablePhysicsSubShape);
+                  (eventParams,&(pSVar13->data).disablePhysicsSubShape);
         break;
       case Scriptable_EventType_NoteTrack:
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x3a1,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        uVar4 = param_1->scriptableIndex;
+        uVar4 = eventParams->scriptableIndex;
         bVar3 = ScriptableSv_GetInstanceHasEntity(uVar4);
         if (bVar3) {
-          pgVar13 = ScriptableSv_GetEntity(uVar4);
-          pDVar7 = Com_GetServerDObjForEnt(pgVar13);
-          if ((pDVar7 != (DObj *)0x0) && (pXVar8 = DObjGetTree(pDVar7), pXVar8 != (XAnimTree *)0x0))
-          {
-            XAnimSetClientNotifyFlag(pXVar8,true);
+          pgVar10 = ScriptableSv_GetEntity(uVar4);
+          obj = Com_GetServerDObjForEnt(pgVar10);
+          if ((obj != (DObj *)0x0) && (animTree = DObjGetTree(obj), animTree != (XAnimTree *)0x0)) {
+            XAnimSetClientNotifyFlag(animTree,true);
           }
         }
         break;
@@ -3573,120 +3607,120 @@ ScriptableSv_RunStateEvents
       case Scriptable_EventType_Dlc1:
         break;
       case Scriptable_EventType_SpawnDynent:
-        if ((pSVar16->data).anonymous.buffer[0x20] != '\0') {
-          BG_flrand((pSVar16->data).sun.transitionMin,
-                    (float)(pSVar16->data).screenshake.frequencyRoll,param_2);
-          BG_flrand((pSVar16->data).light.transitionMin,*(float *)((longlong)&pSVar16->data + 0x48),
-                    param_2);
-          BG_flrand((pSVar16->data).light.transitionMax,*(float *)((longlong)&pSVar16->data + 0x4c),
-                    param_2);
+        if ((pSVar13->data).anonymous.buffer[0x20] != '\0') {
+          BG_flrand((pSVar13->data).sun.transitionMin,
+                    (float)(pSVar13->data).screenshake.frequencyRoll,holdrand);
+          BG_flrand((pSVar13->data).light.transitionMin,*(float *)((longlong)&pSVar13->data + 0x48),
+                    holdrand);
+          BG_flrand((pSVar13->data).light.transitionMax,*(float *)((longlong)&pSVar13->data + 0x4c),
+                    holdrand);
         }
-        if ((pSVar16->data).anonymous.buffer[0x21] != '\0') {
-          BG_flrand((pSVar16->data).sun.pitchMax,(float)(pSVar16->data).particleFX.beamBoneAxis,
-                    param_2);
-          BG_flrand((pSVar16->data).sound.groundTraceLength,(pSVar16->data).particleFX.beamLength,
-                    param_2);
-          BG_flrand((pSVar16->data).particleFX.loopRate,*(float *)((longlong)&pSVar16->data + 0x58),
-                    param_2);
+        if ((pSVar13->data).anonymous.buffer[0x21] != '\0') {
+          BG_flrand((pSVar13->data).sun.pitchMax,(float)(pSVar13->data).particleFX.beamBoneAxis,
+                    holdrand);
+          BG_flrand((pSVar13->data).sound.groundTraceLength,(pSVar13->data).particleFX.beamLength,
+                    holdrand);
+          BG_flrand((pSVar13->data).particleFX.loopRate,*(float *)((longlong)&pSVar13->data + 0x58),
+                    holdrand);
         }
         break;
       case Scriptable_EventType_Explosion:
-        ScriptableSv_RunStateEventExplosion(param_1,&(pSVar16->data).explosion);
+        ScriptableSv_RunStateEventExplosion(eventParams,&(pSVar13->data).explosion);
         break;
       case Scriptable_EventType_Light:
-        fVar21 = (pSVar16->data).light.transitionMax;
-        fVar22 = (pSVar16->data).light.transitionMin;
-        if (fVar22 < fVar21) {
-          BG_flrand(fVar22,fVar21,param_2);
+        fVar16 = (pSVar13->data).light.transitionMax;
+        fVar17 = (pSVar13->data).light.transitionMin;
+        if (fVar17 < fVar16) {
+          BG_flrand(fVar17,fVar16,holdrand);
         }
-        fVar21 = (pSVar16->data).animation.startTimeMin;
-        fVar22 = (pSVar16->data).light.radiusMin;
-        if (fVar22 < fVar21) {
-          BG_flrand(fVar22,fVar21,param_2);
+        fVar16 = (pSVar13->data).animation.startTimeMin;
+        fVar17 = (pSVar13->data).light.radiusMin;
+        if (fVar17 < fVar16) {
+          BG_flrand(fVar17,fVar16,holdrand);
         }
-        fVar21 = (pSVar16->data).wait.delayMax;
-        fVar22 = (pSVar16->data).wait.delayMin;
+        fVar16 = (pSVar13->data).wait.delayMax;
+        fVar17 = (pSVar13->data).wait.delayMin;
 LAB_1414e70b8:
-        if (fVar22 < fVar21) {
-          BG_flrand(fVar22,fVar21,param_2);
+        if (fVar17 < fVar16) {
+          BG_flrand(fVar17,fVar16,holdrand);
         }
         break;
       case Scriptable_EventType_Sun:
-        if ((pSVar16->data).anonymous.buffer[0x20] != '\0') {
-          fVar21 = (pSVar16->data).light.transitionMin;
-          fVar22 = (pSVar16->data).sun.transitionMin;
-          if (fVar22 < fVar21) {
-            BG_flrand(fVar22,fVar21,param_2);
+        if ((pSVar13->data).anonymous.buffer[0x20] != '\0') {
+          fVar16 = (pSVar13->data).light.transitionMin;
+          fVar17 = (pSVar13->data).sun.transitionMin;
+          if (fVar17 < fVar16) {
+            BG_flrand(fVar17,fVar16,holdrand);
           }
         }
-        if ((pSVar16->data).anonymous.buffer[0] != '\0') {
-          fVar21 = (pSVar16->data).light.radiusMin;
-          fVar22 = (pSVar16->data).wait.delayMax;
-          if (fVar22 < fVar21) {
-            BG_flrand(fVar22,fVar21,param_2);
+        if ((pSVar13->data).anonymous.buffer[0] != '\0') {
+          fVar16 = (pSVar13->data).light.radiusMin;
+          fVar17 = (pSVar13->data).wait.delayMax;
+          if (fVar17 < fVar16) {
+            BG_flrand(fVar17,fVar16,holdrand);
           }
         }
-        if ((pSVar16->data).anonymous.buffer[0x3c] != '\0') {
-          fVar21 = (pSVar16->data).sun.pitchMax;
-          fVar22 = (pSVar16->data).light.transitionMax;
-          if (fVar22 < fVar21) {
-            BG_flrand(fVar22,fVar21,param_2);
+        if ((pSVar13->data).anonymous.buffer[0x3c] != '\0') {
+          fVar16 = (pSVar13->data).sun.pitchMax;
+          fVar17 = (pSVar13->data).light.transitionMax;
+          if (fVar17 < fVar16) {
+            BG_flrand(fVar17,fVar16,holdrand);
           }
-          fVar21 = (pSVar16->data).particleFX.loopRate;
-          fVar22 = (pSVar16->data).sound.groundTraceLength;
+          fVar16 = (pSVar13->data).particleFX.loopRate;
+          fVar17 = (pSVar13->data).sound.groundTraceLength;
           goto LAB_1414e70b8;
         }
         break;
       case Scriptable_EventType_PartDamage:
-        ScriptableSv_RunStateEventPartDamage(param_1,&(pSVar16->data).partDamage);
+        ScriptableSv_RunStateEventPartDamage(eventParams,&(pSVar13->data).partDamage);
         break;
       case Scriptable_EventType_AddModel:
-        ScriptableSv_RunStateEventAddModel(param_1,&(pSVar16->data).addModel);
+        ScriptableSv_RunStateEventAddModel(eventParams,&(pSVar13->data).addModel);
         break;
       case Scriptable_EventType_ApplyForce:
-        ScriptableSv_RunStateEventApplyForce(param_1,param_2,&(pSVar16->data).applyForce);
+        ScriptableSv_RunStateEventApplyForce(eventParams,holdrand,&(pSVar13->data).applyForce);
         break;
       case Scriptable_EventType_ApplyAngularForce:
         ScriptableSv_RunStateEventApplyAngularForce
-                  (param_1,param_2,&(pSVar16->data).applyAngularForce);
+                  (eventParams,holdrand,&(pSVar13->data).applyAngularForce);
         break;
       case Scriptable_EventType_ApplyConstantForce:
         ScriptableSv_RunStateEventApplyConstantForce
-                  (param_1,param_2,&(pSVar16->data).applyConstantForce);
+                  (eventParams,holdrand,&(pSVar13->data).applyConstantForce);
         break;
       case Scriptable_EventType_ApplyConstantAngularForce:
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x663,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        uVar4 = param_1->scriptableIndex;
-        if ((pSVar16->data).anonymous.buffer[1] == '\0') {
-          auVar26 = ZEXT1264(ZEXT812(0));
+        uVar4 = eventParams->scriptableIndex;
+        if ((pSVar13->data).anonymous.buffer[1] == '\0') {
+          auVar21 = ZEXT1264(ZEXT812(0));
 LAB_1414e7224:
-          auVar25 = ZEXT1264(ZEXT812(0));
+          auVar20 = ZEXT1264(ZEXT812(0));
 LAB_1414e7228:
-          auVar23._0_12_ = ZEXT812(0);
-          auVar23._12_4_ = 0;
+          auVar18._0_12_ = ZEXT812(0);
+          auVar18._12_4_ = 0;
         }
         else {
-          auVar26._0_4_ = BG_flrand(0.0,auVar27._0_4_,param_2);
-          auVar26._4_60_ = extraout_var;
-          auVar26 = ZEXT1664(auVar26._0_16_);
-          if ((pSVar16->data).anonymous.buffer[1] == '\0') goto LAB_1414e7224;
-          auVar25._0_4_ = BG_flrand(0.0,auVar27._0_4_,param_2);
-          auVar25._4_60_ = extraout_var_00;
-          auVar25 = ZEXT1664(auVar25._0_16_);
-          if ((pSVar16->data).anonymous.buffer[1] == '\0') goto LAB_1414e7228;
-          auVar24._0_4_ = BG_flrand(0.0,auVar27._0_4_,param_2);
-          auVar24._4_60_ = extraout_var_01;
-          auVar23 = auVar24._0_16_;
+          auVar21._0_4_ = BG_flrand(0.0,auVar22._0_4_,holdrand);
+          auVar21._4_60_ = extraout_var;
+          auVar21 = ZEXT1664(auVar21._0_16_);
+          if ((pSVar13->data).anonymous.buffer[1] == '\0') goto LAB_1414e7224;
+          auVar20._0_4_ = BG_flrand(0.0,auVar22._0_4_,holdrand);
+          auVar20._4_60_ = extraout_var_00;
+          auVar20 = ZEXT1664(auVar20._0_16_);
+          if ((pSVar13->data).anonymous.buffer[1] == '\0') goto LAB_1414e7228;
+          auVar19._0_4_ = BG_flrand(0.0,auVar22._0_4_,holdrand);
+          auVar19._4_60_ = extraout_var_01;
+          auVar18 = auVar19._0_16_;
         }
-        auVar24 = ZEXT1664(auVar23);
-        pSVar9 = ScriptableSv_GetInstanceCommonContext(uVar4);
-        uVar1 = (pSVar16->data).viewmodelShaderParam.eventStreamBufferOffsetClient;
-        uVar15 = (ulonglong)uVar1;
-        if ((ulonglong)*(ushort *)&pSVar9->field_0x3e < (ulonglong)uVar1 + 0xc) {
+        auVar19 = ZEXT1664(auVar18);
+        pSVar7 = ScriptableSv_GetInstanceCommonContext(uVar4);
+        uVar1 = (pSVar13->data).viewmodelShaderParam.eventStreamBufferOffsetClient;
+        uVar12 = (ulonglong)uVar1;
+        if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)uVar1 + 0xc) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x66f,ASSERT_TYPE_ASSERT,
@@ -3695,48 +3729,48 @@ LAB_1414e7228:
                              "eventBufferOffset + 3 * sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                             );
         }
-        lVar2 = *(longlong *)&pSVar9->field_0x48;
-        *(int *)(uVar15 + lVar2) = auVar26._0_4_;
-        *(int *)(uVar15 + 4 + lVar2) = auVar25._0_4_;
-        *(int *)(uVar15 + 8 + lVar2) = auVar24._0_4_;
+        lVar2 = *(longlong *)&pSVar7->field_0x48;
+        *(int *)(uVar12 + lVar2) = auVar21._0_4_;
+        *(int *)(uVar12 + 4 + lVar2) = auVar20._0_4_;
+        *(int *)(uVar12 + 8 + lVar2) = auVar19._0_4_;
         break;
       case Scriptable_EventType_Move:
-        ScriptableSv_RunStateEventMove(param_1,&(pSVar16->data).move);
+        ScriptableSv_RunStateEventMove(eventParams,&(pSVar13->data).move);
         break;
       case Scriptable_EventType_GravityArc:
-        pSVar17 = &pSVar16->data;
-        if ((param_1 == (ScriptableEventParams *)0x0) || (pSVar17 == (ScriptableEventDefUnion *)0x0)
-           ) {
+        moveDef = &pSVar13->data;
+        if ((eventParams == (ScriptableEventParams *)0x0) ||
+           (moveDef == (ScriptableEventDefUnion *)0x0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x833,ASSERT_TYPE_ASSERT,"( eventParams && moveDef )","%s");
         }
-        uVar4 = param_1->scriptableIndex;
-        pSVar10 = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar4);
-        ScriptableSv_GravityArcCalcData(uVar4,pSVar10,&pSVar17->gravityArc,&SStack_d8);
-        pSVar10->hasActiveMotionEvent = true;
-        piVar11 = ScriptableSv_StateEventGravityArcGetData
-                            ((ScriptableInstanceContext *)pSVar10,&pSVar17->gravityArc);
-        *piVar11 = level.time;
-        (pSVar10->origin).v[0] = SStack_d8.startOrigin.v[0];
-        (pSVar10->origin).v[1] = SStack_d8.startOrigin.v[1];
-        (pSVar10->origin).v[2] = SStack_d8.startOrigin.v[2];
-        (pSVar10->angles).v[0] = SStack_d8.startAngles.v[0];
-        (pSVar10->angles).v[1] = SStack_d8.startAngles.v[1];
-        (pSVar10->angles).v[2] = SStack_d8.startAngles.v[2];
-        pSVar12 = ScriptableSv_GetInstanceCollisionContext(uVar4);
-        uVar4 = pSVar12->scriptableCollisionMain;
-        uVar20 = pSVar12->scriptableCollisionDetail;
-        if ((uVar4 != 0xffffffff) || (uVar20 != 0xffffffff)) {
+        uVar4 = eventParams->scriptableIndex;
+        r_context = (ScriptableInstanceContextSecure *)ScriptableSv_GetInstanceCommonContext(uVar4);
+        ScriptableSv_GravityArcCalcData(uVar4,r_context,&moveDef->gravityArc,&SStack_d8);
+        r_context->hasActiveMotionEvent = true;
+        piVar8 = ScriptableSv_StateEventGravityArcGetData
+                           ((ScriptableInstanceContext *)r_context,&moveDef->gravityArc);
+        *piVar8 = level.time;
+        (r_context->origin).v[0] = SStack_d8.startOrigin.v[0];
+        (r_context->origin).v[1] = SStack_d8.startOrigin.v[1];
+        (r_context->origin).v[2] = SStack_d8.startOrigin.v[2];
+        (r_context->angles).v[0] = SStack_d8.startAngles.v[0];
+        (r_context->angles).v[1] = SStack_d8.startAngles.v[1];
+        (r_context->angles).v[2] = SStack_d8.startAngles.v[2];
+        pSVar9 = ScriptableSv_GetInstanceCollisionContext(uVar4);
+        uVar4 = pSVar9->scriptableCollisionMain;
+        uVar15 = pSVar9->scriptableCollisionDetail;
+        if ((uVar4 != 0xffffffff) || (uVar15 != 0xffffffff)) {
           AnglesToQuat(&SStack_d8.startAngles,&vStack_f0);
           if (uVar4 != 0xffffffff) {
             ScriptableBg_PhysicsSetPose
-                      (PHYSICS_WORLD_ID_FIRST,pSVar12->scriptableCollisionMain,
-                       &SStack_d8.startOrigin,&vStack_f0,WARP);
+                      (PHYSICS_WORLD_ID_FIRST,pSVar9->scriptableCollisionMain,&SStack_d8.startOrigin
+                       ,&vStack_f0,WARP);
           }
-          if (uVar20 != 0xffffffff) {
+          if (uVar15 != 0xffffffff) {
             ScriptableBg_PhysicsSetPose
-                      (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar12->scriptableCollisionDetail,
+                      (PHYSICS_WORLD_ID_SERVER_DETAIL,pSVar9->scriptableCollisionDetail,
                        &SStack_d8.startOrigin,&vStack_f0,WARP);
           }
         }
@@ -3747,34 +3781,34 @@ LAB_1414e7228:
                            ,0x9e4,ASSERT_TYPE_ASSERT,"",
                            "ScriptableSv_RunStateEvents: ViewTrigger events are client-only.");
       case Scriptable_EventType_VehicleBlowUpTire:
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0x884,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        uVar4 = param_1->scriptableIndex;
+        uVar4 = eventParams->scriptableIndex;
         bVar3 = ScriptableSv_GetInstanceHasEntity(uVar4);
         if (bVar3) {
-          pgVar13 = ScriptableSv_GetEntity(uVar4);
-          if (pgVar13 == (gentity_s *)0x0) {
+          pgVar10 = ScriptableSv_GetEntity(uVar4);
+          if (pgVar10 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0x88f,ASSERT_TYPE_ASSERT,"( entity )","%s");
           }
-          if (((pgVar13->vehicle != (Vehicle *)0x0) &&
-              (bVar3 = BGVehicles::PhysicsIsValid(pgVar13->vehicle->physicsVehicle), bVar3)) &&
+          if (((pgVar10->vehicle != (Vehicle *)0x0) &&
+              (bVar3 = BGVehicles::PhysicsIsValid(pgVar10->vehicle->physicsVehicle), bVar3)) &&
              (GVehicles::ms_gVehiclesSystem != (GVehicles *)0x0)) {
             this = (BgVehiclePhysicsManager *)
                    (**(code **)(GVehicles::ms_gVehiclesSystem->_padding_ + 0x170))();
-            pBVar14 = BgVehiclePhysicsManager::GetObjectById(this,pgVar13->vehicle->physicsVehicle);
-            if (pBVar14 != (BgVehiclePhysics *)0x0) {
-              (**(code **)(pBVar14->_padding_ + 0xc0))(pBVar14,param_1,pSVar16);
+            pBVar11 = BgVehiclePhysicsManager::GetObjectById(this,pgVar10->vehicle->physicsVehicle);
+            if (pBVar11 != (BgVehiclePhysics *)0x0) {
+              (**(code **)(pBVar11->_padding_ + 0xc0))(pBVar11,eventParams,pSVar13);
             }
           }
         }
         break;
       case Scriptable_EventType_ScriptDamage:
-        ScriptableSv_RunStateEventScriptDamage(param_1,&(pSVar16->data).script);
+        ScriptableSv_RunStateEventScriptDamage(eventParams,&(pSVar13->data).script);
         break;
       default:
                     /* WARNING: Subroutine does not return */
@@ -3782,9 +3816,9 @@ LAB_1414e7228:
                            ,0xa01,ASSERT_TYPE_ASSERT,"",
                            "ScriptableSv_RunStateEvents: Unknown event type %i");
       }
-      uVar19 = uVar19 + 1;
+      uVar14 = uVar14 + 1;
       local_100 = local_100 + 1;
-    } while (uVar19 < param_4);
+    } while (uVar14 < numEvents);
   }
   return;
 }
@@ -3810,7 +3844,8 @@ LAB_1414e7228:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_RunStateEventsFrom(uint param_1,ScriptablePartDef *param_2,uint param_3,uint *param_4)
+ScriptableSv_RunStateEventsFrom
+          (uint scriptableIndex,ScriptablePartDef *part,uint nextEvent,uint *holdrand)
 
 {
   ushort uVar1;
@@ -3818,14 +3853,14 @@ ScriptableSv_RunStateEventsFrom(uint param_1,ScriptablePartDef *param_2,uint par
   ScriptablePartRuntime *pSVar3;
   ScriptableEventParams local_38;
   
-  ScriptableSv_InitEventParams(&local_38,param_1,param_2);
-  pSVar3 = ScriptableSv_GetPartRuntime(param_1,param_2);
+  ScriptableSv_InitEventParams(&local_38,scriptableIndex,part);
+  pSVar3 = ScriptableSv_GetPartRuntime(scriptableIndex,part);
   if (pSVar3 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa10,ASSERT_TYPE_ASSERT,"( runtime )","%s");
   }
-  if (param_2->numStates <= (uint)pSVar3->stateId) {
+  if (part->numStates <= (uint)pSVar3->stateId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa11,ASSERT_TYPE_ASSERT,
@@ -3833,8 +3868,8 @@ ScriptableSv_RunStateEventsFrom(uint param_1,ScriptablePartDef *param_2,uint par
                        "runtime->stateId doesn\'t index part->numStates\n\t%i not in [0, %i)");
   }
   uVar1 = pSVar3->stateId;
-  pSVar2 = param_2->states;
-  if (pSVar2[uVar1].base.numEvents <= param_3) {
+  pSVar2 = part->states;
+  if (pSVar2[uVar1].base.numEvents <= nextEvent) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa14,ASSERT_TYPE_ASSERT,
@@ -3842,8 +3877,8 @@ ScriptableSv_RunStateEventsFrom(uint param_1,ScriptablePartDef *param_2,uint par
                        "nextEvent doesn\'t index stateDef->base.numEvents\n\t%i not in [0, %i)");
   }
   ScriptableSv_RunStateEvents
-            (&local_38,param_4,pSVar2[uVar1].base.events + param_3,
-             pSVar2[uVar1].base.numEvents - param_3);
+            (&local_38,holdrand,pSVar2[uVar1].base.events + nextEvent,
+             pSVar2[uVar1].base.numEvents - nextEvent);
   return;
 }
 
@@ -3868,26 +3903,27 @@ ScriptableSv_RunStateEventsFrom(uint param_1,ScriptablePartDef *param_2,uint par
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
-void __cdecl ScriptableSv_EnterUsableState(uint param_1,uint param_2,ScriptableStateDef *param_3)
+void __cdecl
+ScriptableSv_EnterUsableState(uint scriptableIndex,uint partId,ScriptableStateDef *stateDef)
 
 {
-  uint *puVar1;
-  char *pcVar2;
-  GConfigStrings *pGVar3;
-  uint uVar4;
+  uint *outIndex;
+  char *pcVar1;
+  GConfigStrings *pGVar2;
+  uint uVar3;
   
-  pGVar3 = GConfigStrings::ms_gConfigStrings;
-  if (0xfe < param_2) {
+  pGVar2 = GConfigStrings::ms_gConfigStrings;
+  if (0xfe < partId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa1b,ASSERT_TYPE_ASSERT,"( partId < 0xff )","%s");
   }
-  if (param_3 == (ScriptableStateDef *)0x0) {
+  if (stateDef == (ScriptableStateDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa1c,ASSERT_TYPE_ASSERT,"( stateDef )","%s");
   }
-  if (param_1 < 65000) {
+  if (scriptableIndex < 65000) {
     if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
@@ -3898,27 +3934,27 @@ void __cdecl ScriptableSv_EnterUsableState(uint param_1,uint param_2,ScriptableS
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xa26,ASSERT_TYPE_ASSERT,"( cs )","%s");
     }
-    if ((((param_3->data).usable.hintStringIndex == 0) &&
-        (pcVar2 = (param_3->data).health.script_id, pcVar2 != (char *)0x0)) && (*pcVar2 != '\0')) {
-      uVar4 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))
+    if ((((stateDef->data).usable.hintStringIndex == 0) &&
+        (pcVar1 = (stateDef->data).health.script_id, pcVar1 != (char *)0x0)) && (*pcVar1 != '\0')) {
+      uVar3 = (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x28))
                         (GConfigStrings::ms_gConfigStrings);
-      (param_3->data).usable.hintStringIndex = uVar4;
+      (stateDef->data).usable.hintStringIndex = uVar3;
     }
-    if ((((param_3->data).usable.hintStringDisabledIndex == 0) &&
-        (pcVar2 = (param_3->data).usable.hintStringDisabled, pcVar2 != (char *)0x0)) &&
-       (*pcVar2 != '\0')) {
-      uVar4 = (**(code **)((longlong)*pGVar3 + 0x28))(pGVar3);
-      (param_3->data).usable.hintStringDisabledIndex = uVar4;
+    if ((((stateDef->data).usable.hintStringDisabledIndex == 0) &&
+        (pcVar1 = (stateDef->data).usable.hintStringDisabled, pcVar1 != (char *)0x0)) &&
+       (*pcVar1 != '\0')) {
+      uVar3 = (**(code **)((longlong)*pGVar2 + 0x28))(pGVar2);
+      (stateDef->data).usable.hintStringDisabledIndex = uVar3;
     }
-    puVar1 = &(param_3->data).usable.hintIconIndex;
-    if (((*puVar1 == 0) && (pcVar2 = (param_3->data).usable.hintIcon, pcVar2 != (char *)0x0)) &&
-       (*pcVar2 != '\0')) {
-      NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_IMAGE,pcVar2,puVar1);
+    outIndex = &(stateDef->data).usable.hintIconIndex;
+    if (((*outIndex == 0) && (pcVar1 = (stateDef->data).usable.hintIcon, pcVar1 != (char *)0x0)) &&
+       (*pcVar1 != '\0')) {
+      NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_IMAGE,pcVar1,outIndex);
     }
-    G_PlayerUse_SetObjectUsable(param_1,USE_CLASS_SCRIPTABLE,(uchar)param_2,true);
+    G_PlayerUse_SetObjectUsable(scriptableIndex,USE_CLASS_SCRIPTABLE,(uchar)partId,true);
   }
   else {
-    ScriptableSv_GetInstanceCommonContext(param_1);
+    ScriptableSv_GetInstanceCommonContext(scriptableIndex);
     Com_PrintError(0x1d,
                    "ScriptableSv UsableState: Usability will not work. Index %i is greater than the limit of %i for \'%s\'\n"
                   );
@@ -3946,31 +3982,31 @@ void __cdecl ScriptableSv_EnterUsableState(uint param_1,uint param_2,ScriptableS
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ScriptableSv_RunActiveEvents(ScriptableEventParams *param_1,uint *param_2)
+void __cdecl ScriptableSv_RunActiveEvents(ScriptableEventParams *eventParams,uint *holdrand)
 
 {
-  uint uVar1;
-  ScriptablePartRuntime *pSVar2;
-  ScriptableStateDef *pSVar3;
+  uint scriptableIndex;
+  ScriptablePartRuntime *pSVar1;
+  ScriptableStateDef *stateDef;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa4a,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  if (param_2 == (uint *)0x0) {
+  if (holdrand == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa4b,ASSERT_TYPE_ASSERT,"( holdrand )","%s");
   }
-  uVar1 = param_1->scriptableIndex;
-  pSVar2 = ScriptableSv_GetPartRuntime(uVar1,param_1->partDef);
-  if (pSVar2 == (ScriptablePartRuntime *)0x0) {
+  scriptableIndex = eventParams->scriptableIndex;
+  pSVar1 = ScriptableSv_GetPartRuntime(scriptableIndex,eventParams->partDef);
+  if (pSVar1 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa51,ASSERT_TYPE_ASSERT,"( runtime )","%s");
   }
-  if (param_1->partDef->numStates <= (uint)pSVar2->stateId) {
+  if (eventParams->partDef->numStates <= (uint)pSVar1->stateId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xa52,ASSERT_TYPE_ASSERT,
@@ -3979,11 +4015,13 @@ void __cdecl ScriptableSv_RunActiveEvents(ScriptableEventParams *param_1,uint *p
                        "runtime->stateId doesn\'t index eventParams->partDef->numStates\n\t%i not in [0, %i)"
                       );
   }
-  pSVar3 = param_1->partDef->states + pSVar2->stateId;
-  if (pSVar3->type == Scriptable_StateType_Usable) {
-    ScriptableSv_EnterUsableState(uVar1,param_1->partDef->serverInstanceFlatId,pSVar3);
+  stateDef = eventParams->partDef->states + pSVar1->stateId;
+  if (stateDef->type == Scriptable_StateType_Usable) {
+    ScriptableSv_EnterUsableState
+              (scriptableIndex,eventParams->partDef->serverInstanceFlatId,stateDef);
   }
-  ScriptableSv_RunStateEvents(param_1,param_2,(pSVar3->base).events,(pSVar3->base).numEvents);
+  ScriptableSv_RunStateEvents
+            (eventParams,holdrand,(stateDef->base).events,(stateDef->base).numEvents);
   return;
 }
 
@@ -4027,20 +4065,20 @@ void __cdecl ScriptableSv_RunActiveEvents(ScriptableEventParams *param_1,uint *p
 
 void __cdecl
 ScriptableSv_StopStateEventAddModel
-          (ScriptableEventParams *param_1,ScriptableEventAddModelDef *param_2)
+          (ScriptableEventParams *eventParams,ScriptableEventAddModelDef *addModel)
 
 {
   entityType_s eVar1;
-  uint uVar2;
-  scr_string_t sVar3;
-  GUtils *pGVar4;
-  bool bVar5;
-  int iVar6;
-  gentity_s *pgVar7;
-  scrContext_t *psVar8;
-  char *pcVar9;
+  uint scriptableIndex;
+  scr_string_t sVar2;
+  GUtils *pGVar3;
+  bool bVar4;
+  int iVar5;
+  gentity_s *pgVar6;
+  scrContext_t *scrContext;
+  char *error;
   
-  pGVar4 = GUtils::ms_gUtils;
+  pGVar3 = GUtils::ms_gUtils;
   if (*(longlong *)
        (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) != 0
      ) {
@@ -4049,38 +4087,37 @@ ScriptableSv_StopStateEventAddModel
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    if (param_1 == (ScriptableEventParams *)0x0) {
+    if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xaac,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
     }
-    uVar2 = param_1->scriptableIndex;
-    bVar5 = ScriptableSv_GetInstanceHasEntity(uVar2);
-    if (bVar5) {
-      pgVar7 = ScriptableSv_GetEntity(uVar2);
-      bVar5 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-      if ((!bVar5) ||
-         ((eVar1 = (pgVar7->s).eType, (eVar1 - ET_PLAYER & 0xffeb) == 0 &&
+    scriptableIndex = eventParams->scriptableIndex;
+    bVar4 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+    if (bVar4) {
+      pgVar6 = ScriptableSv_GetEntity(scriptableIndex);
+      bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+      if ((!bVar4) ||
+         ((eVar1 = (pgVar6->s).eType, (eVar1 - ET_PLAYER & 0xffeb) == 0 &&
           (eVar1 != ET_ACTOR_CORPSE)))) {
-        iVar6 = BG_IsRagdollTrajectory(&(pgVar7->s).lerp.pos);
-        if ((iVar6 != 0) && (g_scriptableSv_shutdownIndex != uVar2)) {
-          psVar8 = ScriptContext_Server();
-          ScriptableSv_GetInstanceCommonContext(uVar2);
-          pcVar9 = va(
-                     "Scriptable %s tried to remove a model, but the entity is in the ragdoll state"
-                     );
-          Scr_Error(COM_ERR_2028,psVar8,pcVar9);
+        iVar5 = BG_IsRagdollTrajectory(&(pgVar6->s).lerp.pos);
+        if ((iVar5 != 0) && (g_scriptableSv_shutdownIndex != scriptableIndex)) {
+          scrContext = ScriptContext_Server();
+          ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+          error = va("Scriptable %s tried to remove a model, but the entity is in the ragdoll state"
+                    );
+          Scr_Error(COM_ERR_2028,scrContext,error);
         }
-        sVar3 = param_2->scrTagName;
-        if (param_2->scrTagName == 0) {
-          sVar3 = scr_const._;
+        sVar2 = addModel->scrTagName;
+        if (addModel->scrTagName == 0) {
+          sVar2 = scr_const._;
         }
-        bVar5 = ScriptableSv_IsLinkingEnabled();
-        if (bVar5) {
+        bVar4 = ScriptableSv_IsLinkingEnabled();
+        if (bVar4) {
           ScriptableSv_DisableLinking(true);
         }
-        (**(code **)(pGVar4->_padding_ + 0x10))(pGVar4,pgVar7,param_2->model->name,sVar3);
-        if (bVar5) {
+        (**(code **)(pGVar3->_padding_ + 0x10))(pGVar3,pgVar6,addModel->model->name,sVar2);
+        if (bVar4) {
           ScriptableSv_DisableLinking(false);
         }
       }
@@ -4121,30 +4158,30 @@ ScriptableSv_StopStateEventAddModel
 
 void __cdecl
 ScriptableSv_StopStateEvents
-          (ScriptableEventParams *param_1,ScriptableEventDef *param_2,uint param_3)
+          (ScriptableEventParams *eventParams,ScriptableEventDef *events,uint numEvents)
 
 {
   Scriptable_EventType SVar1;
   uint uVar2;
   bool bVar3;
-  gentity_s *pgVar4;
-  DObj *pDVar5;
-  XAnimTree *pXVar6;
-  ScriptableInstanceContext *pSVar7;
-  ScriptableEventDef *pSVar8;
-  Scriptable_EventType *pSVar9;
-  ulonglong uVar10;
-  float fVar11;
+  gentity_s *ent;
+  DObj *obj;
+  XAnimTree *tree;
+  ScriptableInstanceContext *pSVar4;
+  ScriptableEventDef *events_00;
+  Scriptable_EventType *pSVar5;
+  ulonglong uVar6;
+  float rate;
   
-  if (param_3 != 0) {
-    pSVar9 = &param_2->type;
-    uVar10 = (ulonglong)param_3;
-    fVar11 = 0.0;
+  if (numEvents != 0) {
+    pSVar5 = &events->type;
+    uVar6 = (ulonglong)numEvents;
+    rate = 0.0;
     do {
-      SVar1 = *pSVar9;
+      SVar1 = *pSVar5;
       if (SVar1 == Scriptable_EventType_Random) {
-        pSVar7 = ScriptableSv_GetInstanceCommonContext(param_1->scriptableIndex);
-        if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)*(ushort *)(pSVar9 + 0xc) + 4) {
+        pSVar4 = ScriptableSv_GetInstanceCommonContext(eventParams->scriptableIndex);
+        if ((ulonglong)*(ushort *)&pSVar4->field_0x3e < (ulonglong)*(ushort *)(pSVar5 + 0xc) + 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xaea,ASSERT_TYPE_ASSERT,
@@ -4153,55 +4190,54 @@ ScriptableSv_StopStateEvents
                              "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                             );
         }
-        if (*(char *)(*(longlong *)&pSVar7->field_0x48 + (ulonglong)*(ushort *)(pSVar9 + 0xc)) ==
+        if (*(char *)(*(longlong *)&pSVar4->field_0x48 + (ulonglong)*(ushort *)(pSVar5 + 0xc)) ==
             '\0') {
-          uVar2 = pSVar9[8];
-          pSVar8 = *(ScriptableEventDef **)(pSVar9 + 10);
+          uVar2 = pSVar5[8];
+          events_00 = *(ScriptableEventDef **)(pSVar5 + 10);
         }
         else {
-          uVar2 = pSVar9[5];
-          pSVar8 = *(ScriptableEventDef **)(pSVar9 + 6);
+          uVar2 = pSVar5[5];
+          events_00 = *(ScriptableEventDef **)(pSVar5 + 6);
         }
-        ScriptableSv_StopStateEvents(param_1,pSVar8,uVar2);
+        ScriptableSv_StopStateEvents(eventParams,events_00,uVar2);
       }
       else if (SVar1 == Scriptable_EventType_Collision) {
-        if (param_1 == (ScriptableEventParams *)0x0) {
+        if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xa62,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
         }
-        if (pSVar9 == (Scriptable_EventType *)0xfffffffffffffff8) {
+        if (pSVar5 == (Scriptable_EventType *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xa63,ASSERT_TYPE_ASSERT,"( collision )","%s");
         }
-        if (*(char *)((longlong)pSVar9 + 0x23) != '\0') {
-          ScriptableSv_DestroyCollision(param_1->scriptableIndex);
+        if (*(char *)((longlong)pSVar5 + 0x23) != '\0') {
+          ScriptableSv_DestroyCollision(eventParams->scriptableIndex);
         }
       }
       else if (SVar1 == Scriptable_EventType_Animation) {
         bVar3 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-        if ((!bVar3) || (*(char *)((longlong)pSVar9 + 0x1b) == '\0')) {
-          if (param_1 == (ScriptableEventParams *)0x0) {
+        if ((!bVar3) || (*(char *)((longlong)pSVar5 + 0x1b) == '\0')) {
+          if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0xa78,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
           }
-          uVar2 = param_1->scriptableIndex;
+          uVar2 = eventParams->scriptableIndex;
           bVar3 = ScriptableSv_GetInstanceHasEntity(uVar2);
           if (bVar3) {
-            pgVar4 = ScriptableSv_GetEntity(uVar2);
-            pDVar5 = Com_GetServerDObjForEnt(pgVar4);
-            if ((pDVar5 != (DObj *)0x0) &&
-               (pXVar6 = DObjGetTree(pDVar5), pXVar6 != (XAnimTree *)0x0)) {
-              if (*(char *)((longlong)pSVar9 + 0x1a) == '\0') {
+            ent = ScriptableSv_GetEntity(uVar2);
+            obj = Com_GetServerDObjForEnt(ent);
+            if ((obj != (DObj *)0x0) && (tree = DObjGetTree(obj), tree != (XAnimTree *)0x0)) {
+              if (*(char *)((longlong)pSVar5 + 0x1a) == '\0') {
                 XAnimClearGoalWeight
-                          (pXVar6,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)(pSVar9 + 0x14),
-                           (float)pSVar9[0xc],DEFAULT);
+                          (tree,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)(pSVar5 + 0x14),
+                           (float)pSVar5[0xc],DEFAULT);
               }
               else {
-                XAnimSetAnimRate(pXVar6,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)(pSVar9 + 0x14),
-                                 fVar11);
+                XAnimSetAnimRate(tree,0,XANIM_SUBTREE_DEFAULT,(uint)*(ushort *)(pSVar5 + 0x14),rate)
+                ;
               }
             }
           }
@@ -4209,14 +4245,14 @@ ScriptableSv_StopStateEvents
       }
       else if (SVar1 == Scriptable_EventType_DisablePhysicsSubShape) {
         ScriptableSv_StopStateEventDisablePhysicsSubShape
-                  (param_1,(ScriptableEventDisablePhysicsSubShapeDef *)(pSVar9 + 2));
+                  (eventParams,(ScriptableEventDisablePhysicsSubShapeDef *)(pSVar5 + 2));
       }
       else if (SVar1 == Scriptable_EventType_AddModel) {
-        ScriptableSv_StopStateEventAddModel(param_1,(ScriptableEventAddModelDef *)(pSVar9 + 2));
+        ScriptableSv_StopStateEventAddModel(eventParams,(ScriptableEventAddModelDef *)(pSVar5 + 2));
       }
-      pSVar9 = pSVar9 + 0x2c;
-      uVar10 = uVar10 - 1;
-    } while (uVar10 != 0);
+      pSVar5 = pSVar5 + 0x2c;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   return;
 }
@@ -4242,24 +4278,24 @@ ScriptableSv_StopStateEvents
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
-void __cdecl ScriptableSv_ShutdownActiveEvents(ScriptableEventParams *param_1)
+void __cdecl ScriptableSv_ShutdownActiveEvents(ScriptableEventParams *eventParams)
 
 {
   ushort uVar1;
+  uint scriptableIndex;
   uint uVar2;
-  uint uVar3;
-  ScriptableStateDef *pSVar4;
-  ScriptablePartRuntime *pSVar5;
+  ScriptableStateDef *pSVar3;
+  ScriptablePartRuntime *pSVar4;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xb20,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar2 = param_1->scriptableIndex;
-  pSVar5 = ScriptableSv_GetPartRuntime(uVar2,param_1->partDef);
-  if (pSVar5 != (ScriptablePartRuntime *)0x0) {
-    if (param_1->partDef->numStates <= (uint)pSVar5->stateId) {
+  scriptableIndex = eventParams->scriptableIndex;
+  pSVar4 = ScriptableSv_GetPartRuntime(scriptableIndex,eventParams->partDef);
+  if (pSVar4 != (ScriptablePartRuntime *)0x0) {
+    if (eventParams->partDef->numStates <= (uint)pSVar4->stateId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xb26,ASSERT_TYPE_ASSERT,
@@ -4268,20 +4304,21 @@ void __cdecl ScriptableSv_ShutdownActiveEvents(ScriptableEventParams *param_1)
                          "runtime->stateId doesn\'t index eventParams->partDef->numStates\n\t%i not in [0, %i)"
                         );
     }
-    uVar1 = pSVar5->stateId;
-    pSVar4 = param_1->partDef->states;
-    if (pSVar4[uVar1].type == Scriptable_StateType_Usable) {
-      uVar3 = param_1->partDef->serverInstanceFlatId;
-      if (0xfe < uVar3) {
+    uVar1 = pSVar4->stateId;
+    pSVar3 = eventParams->partDef->states;
+    if (pSVar3[uVar1].type == Scriptable_StateType_Usable) {
+      uVar2 = eventParams->partDef->serverInstanceFlatId;
+      if (0xfe < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0xa3d,ASSERT_TYPE_ASSERT,"( partId < 0xff )","%s");
       }
-      if (uVar2 < 65000) {
-        G_PlayerUse_SetObjectUsable(uVar2,USE_CLASS_SCRIPTABLE,(uchar)uVar3,false);
+      if (scriptableIndex < 65000) {
+        G_PlayerUse_SetObjectUsable(scriptableIndex,USE_CLASS_SCRIPTABLE,(uchar)uVar2,false);
       }
     }
-    ScriptableSv_StopStateEvents(param_1,pSVar4[uVar1].base.events,pSVar4[uVar1].base.numEvents);
+    ScriptableSv_StopStateEvents(eventParams,pSVar3[uVar1].base.events,pSVar3[uVar1].base.numEvents)
+    ;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4324,41 +4361,42 @@ void __cdecl ScriptableSv_ShutdownActiveEvents(ScriptableEventParams *param_1)
 
 void __cdecl
 ScriptableSv_UpdateEvent
-          (float param_1,uint param_2,ScriptablePartDef *param_3,ScriptableStateDef *param_4,
-          ScriptableEventDef *param_5,uint param_6,uint *param_7,ScriptableSvUpdateRequest *param_8)
+          (float deltaTime,uint scriptableIndex,ScriptablePartDef *part,ScriptableStateDef *state,
+          ScriptableEventDef *event,uint eventIdx,uint *holdrand,
+          ScriptableSvUpdateRequest *outRequest)
 
 {
   ushort uVar1;
   ScriptableStateDef *pSVar2;
   longlong lVar3;
-  ScriptablePartDef *pSVar4;
-  bool bVar5;
-  uint uVar6;
-  ScriptableInstanceContext *pSVar7;
-  ScriptablePartRuntime *pSVar8;
-  ScriptableEventDef *pSVar9;
-  ulonglong uVar10;
+  ScriptablePartDef *partDef;
+  bool bVar4;
+  uint uVar5;
+  ScriptableInstanceContext *pSVar6;
+  ScriptablePartRuntime *pSVar7;
+  ScriptableEventDef *pSVar8;
+  ulonglong uVar9;
   undefined1 in_register_00001204 [60];
-  float fVar11;
-  undefined1 auVar12 [64];
-  float fVar13;
+  float fVar10;
+  undefined1 auVar11 [64];
+  float fVar12;
   undefined1 auStackY_198 [32];
   gentity_s *pgStack_158;
   ScriptableEventParams SStack_150;
   ScriptableDamageEvent SStack_128;
   ulonglong local_78;
   
-  auVar12._4_60_ = in_register_00001204;
-  auVar12._0_4_ = param_1;
+  auVar11._4_60_ = in_register_00001204;
+  auVar11._0_4_ = deltaTime;
   local_78 = __security_cookie ^ (ulonglong)auStackY_198;
-  auVar12 = ZEXT1664(auVar12._0_16_);
-  pSVar7 = ScriptableSv_GetInstanceCommonContext(param_2);
-  fVar11 = auVar12._0_4_;
-  switch(param_5->type) {
+  auVar11 = ZEXT1664(auVar11._0_16_);
+  pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  fVar10 = auVar11._0_4_;
+  switch(event->type) {
   case Scriptable_EventType_Wait:
-    uVar1 = (param_5->data).wait.eventStreamBufferOffsetServer;
-    uVar10 = (ulonglong)uVar1;
-    if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)uVar1 + 4) {
+    uVar1 = (event->data).wait.eventStreamBufferOffsetServer;
+    uVar9 = (ulonglong)uVar1;
+    if ((ulonglong)*(ushort *)&pSVar6->field_0x3e < (ulonglong)uVar1 + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xb63,ASSERT_TYPE_ASSERT,
@@ -4367,21 +4405,21 @@ ScriptableSv_UpdateEvent
                          "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                         );
     }
-    lVar3 = *(longlong *)&pSVar7->field_0x48;
-    if (0.0 < *(float *)(uVar10 + lVar3)) {
-      fVar11 = *(float *)(uVar10 + lVar3) - fVar11;
-      *(float *)(uVar10 + lVar3) = fVar11;
-      if (fVar11 <= 0.0) {
-        *(undefined4 *)(uVar10 + lVar3) = 0;
-        uVar6 = param_6 + 1;
-        ScriptableSv_InitEventParams(&SStack_150,param_2,param_3);
-        pSVar8 = ScriptableSv_GetPartRuntime(param_2,param_3);
-        if (pSVar8 == (ScriptablePartRuntime *)0x0) {
+    lVar3 = *(longlong *)&pSVar6->field_0x48;
+    if (0.0 < *(float *)(uVar9 + lVar3)) {
+      fVar10 = *(float *)(uVar9 + lVar3) - fVar10;
+      *(float *)(uVar9 + lVar3) = fVar10;
+      if (fVar10 <= 0.0) {
+        *(undefined4 *)(uVar9 + lVar3) = 0;
+        uVar5 = eventIdx + 1;
+        ScriptableSv_InitEventParams(&SStack_150,scriptableIndex,part);
+        pSVar7 = ScriptableSv_GetPartRuntime(scriptableIndex,part);
+        if (pSVar7 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xa10,ASSERT_TYPE_ASSERT,"( runtime )","%s");
         }
-        if (param_3->numStates <= (uint)pSVar8->stateId) {
+        if (part->numStates <= (uint)pSVar7->stateId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xa11,ASSERT_TYPE_ASSERT,
@@ -4389,9 +4427,9 @@ ScriptableSv_UpdateEvent
                              "runtime->stateId doesn\'t index part->numStates\n\t%i not in [0, %i)")
           ;
         }
-        uVar1 = pSVar8->stateId;
-        pSVar2 = param_3->states;
-        if (pSVar2[uVar1].base.numEvents <= uVar6) {
+        uVar1 = pSVar7->stateId;
+        pSVar2 = part->states;
+        if (pSVar2[uVar1].base.numEvents <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xa14,ASSERT_TYPE_ASSERT,
@@ -4400,17 +4438,17 @@ ScriptableSv_UpdateEvent
                             );
         }
         ScriptableSv_RunStateEvents
-                  (&SStack_150,param_7,pSVar2[uVar1].base.events + uVar6,
-                   pSVar2[uVar1].base.numEvents - uVar6);
+                  (&SStack_150,holdrand,pSVar2[uVar1].base.events + uVar5,
+                   pSVar2[uVar1].base.numEvents - uVar5);
       }
-      param_8->stopUpdatingEventsForState = true;
-      param_8->eventUpdateRequired = true;
+      outRequest->stopUpdatingEventsForState = true;
+      outRequest->eventUpdateRequired = true;
     }
     break;
   case Scriptable_EventType_Random:
-    uVar1 = (param_5->data).random.eventStreamBufferOffsetServer;
+    uVar1 = (event->data).random.eventStreamBufferOffsetServer;
     pgStack_158 = (gentity_s *)CONCAT44(pgStack_158._4_4_,(uint)uVar1);
-    if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)uVar1 + 4) {
+    if ((ulonglong)*(ushort *)&pSVar6->field_0x3e < (ulonglong)uVar1 + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xb86,ASSERT_TYPE_ASSERT,
@@ -4419,16 +4457,16 @@ ScriptableSv_UpdateEvent
                          "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                         );
     }
-    uVar10 = 0;
-    if (*(char *)((ulonglong)(uint)uVar1 + *(longlong *)&pSVar7->field_0x48) == '\0') {
-      if ((param_5->data).random.eventBCount != 0) {
+    uVar9 = 0;
+    if (*(char *)((ulonglong)(uint)uVar1 + *(longlong *)&pSVar6->field_0x48) == '\0') {
+      if ((event->data).random.eventBCount != 0) {
         do {
-          pSVar9 = (param_5->data).random.eventsB + uVar10;
-          if ((((pSVar9->base).flags & 0x200U) != 0) &&
+          pSVar8 = (event->data).random.eventsB + uVar9;
+          if ((((pSVar8->base).flags & 0x200U) != 0) &&
              (ScriptableSv_UpdateEvent
-                        (auVar12._0_4_,param_2,param_3,param_4,pSVar9,(uint)uVar10,param_7,param_8),
-             param_8->stopUpdatingEventsForState != false)) {
-            if (param_8->eventUpdateRequired != false) {
+                        (auVar11._0_4_,scriptableIndex,part,state,pSVar8,(uint)uVar9,holdrand,
+                         outRequest), outRequest->stopUpdatingEventsForState != false)) {
+            if (outRequest->eventUpdateRequired != false) {
               return;
             }
                     /* WARNING: Subroutine does not return */
@@ -4437,19 +4475,19 @@ ScriptableSv_UpdateEvent
                                "We were asked to stop processing events, we need an update next frame"
                               );
           }
-          uVar6 = (uint)uVar10 + 1;
-          uVar10 = (ulonglong)uVar6;
-        } while (uVar6 < (param_5->data).random.eventBCount);
+          uVar5 = (uint)uVar9 + 1;
+          uVar9 = (ulonglong)uVar5;
+        } while (uVar5 < (event->data).random.eventBCount);
       }
     }
-    else if ((param_5->data).stateChange.stateIdx != 0) {
+    else if ((event->data).stateChange.stateIdx != 0) {
       do {
-        pSVar9 = (ScriptableEventDef *)(uVar10 * 0xb0 + (longlong)(param_5->data).stateChange.part);
-        if ((((pSVar9->base).flags & 0x200U) != 0) &&
+        pSVar8 = (ScriptableEventDef *)(uVar9 * 0xb0 + (longlong)(event->data).stateChange.part);
+        if ((((pSVar8->base).flags & 0x200U) != 0) &&
            (ScriptableSv_UpdateEvent
-                      (auVar12._0_4_,param_2,param_3,param_4,pSVar9,(uint)uVar10,param_7,param_8),
-           param_8->stopUpdatingEventsForState != false)) {
-          if (param_8->eventUpdateRequired != false) {
+                      (auVar11._0_4_,scriptableIndex,part,state,pSVar8,(uint)uVar9,holdrand,
+                       outRequest), outRequest->stopUpdatingEventsForState != false)) {
+          if (outRequest->eventUpdateRequired != false) {
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -4458,30 +4496,30 @@ ScriptableSv_UpdateEvent
                              "We were asked to stop processing events, we need an update next frame"
                             );
         }
-        uVar6 = (uint)uVar10 + 1;
-        uVar10 = (ulonglong)uVar6;
-      } while (uVar6 < (param_5->data).stateChange.stateIdx);
+        uVar5 = (uint)uVar9 + 1;
+        uVar9 = (ulonglong)uVar5;
+      } while (uVar5 < (event->data).stateChange.stateIdx);
     }
     break;
   case Scriptable_EventType_Animation:
-    if (param_5 == (ScriptableEventDef *)&DAT_ffffffffffffffe8) {
+    if (event == (ScriptableEventDef *)&DAT_ffffffffffffffe8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xb35,ASSERT_TYPE_ASSERT,"( animation )","%s");
     }
-    bVar5 = ScriptableSv_GetInstanceHasEntity(param_2);
-    if (bVar5) {
+    bVar4 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+    if (bVar4) {
       return;
     }
-    if ((param_5->data).anonymous.buffer[0xb] != '\0') {
+    if ((event->data).anonymous.buffer[0xb] != '\0') {
       return;
     }
-    if ((param_5->data).animation.eventAtEndCount == 0) {
+    if ((event->data).animation.eventAtEndCount == 0) {
       return;
     }
-    pSVar7 = ScriptableSv_GetInstanceCommonContext(param_2);
-    uVar1 = (param_5->data).animation.eventStreamBufferOffsetServer;
-    if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)uVar1 + 4) {
+    pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    uVar1 = (event->data).animation.eventStreamBufferOffsetServer;
+    if ((ulonglong)*(ushort *)&pSVar6->field_0x3e < (ulonglong)uVar1 + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xb42,ASSERT_TYPE_ASSERT,
@@ -4490,35 +4528,35 @@ ScriptableSv_UpdateEvent
                          "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                         );
     }
-    fVar11 = *(float *)((ulonglong)uVar1 + *(longlong *)&pSVar7->field_0x48);
-    if ((0.0 < fVar11) && (fVar11 <= (float)level.time * 0.001)) {
-      *(undefined4 *)((ulonglong)uVar1 + *(longlong *)&pSVar7->field_0x48) = 0;
-      uVar6 = ScriptableSv_GenerateRandSeed(param_2);
-      pgStack_158 = (gentity_s *)CONCAT44(pgStack_158._4_4_,uVar6);
-      ScriptableSv_InitEventParams(&SStack_150,param_2,param_3);
+    fVar10 = *(float *)((ulonglong)uVar1 + *(longlong *)&pSVar6->field_0x48);
+    if ((0.0 < fVar10) && (fVar10 <= (float)level.time * 0.001)) {
+      *(undefined4 *)((ulonglong)uVar1 + *(longlong *)&pSVar6->field_0x48) = 0;
+      uVar5 = ScriptableSv_GenerateRandSeed(scriptableIndex);
+      pgStack_158 = (gentity_s *)CONCAT44(pgStack_158._4_4_,uVar5);
+      ScriptableSv_InitEventParams(&SStack_150,scriptableIndex,part);
       ScriptableSv_RunStateEvents
-                (&SStack_150,(uint *)&pgStack_158,(param_5->data).animation.eventsAtEnd,
-                 (param_5->data).animation.eventAtEndCount);
+                (&SStack_150,(uint *)&pgStack_158,(event->data).animation.eventsAtEnd,
+                 (event->data).animation.eventAtEndCount);
       return;
     }
     goto LAB_1414e8fd3;
   case Scriptable_EventType_PartDamage:
-    fVar13 = 0.0;
-    if ((param_5->data).animation.startTimeMin <= 0.0) {
+    fVar12 = 0.0;
+    if ((event->data).animation.startTimeMin <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xbb4,ASSERT_TYPE_ASSERT,"( event->data.partDamage.amountDoT > 0.f )","%s")
       ;
     }
-    if ((param_5->data).animation.startTimeMax <= 0.0) {
+    if ((event->data).animation.startTimeMax <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xbb5,ASSERT_TYPE_ASSERT,"( event->data.partDamage.intervalDoT > 0.f )",
                          "%s");
     }
-    uVar1 = (param_5->data).partDamage.eventStreamBufferOffsetServer;
-    uVar10 = (ulonglong)uVar1;
-    if ((ulonglong)*(ushort *)&pSVar7->field_0x3e < (ulonglong)uVar1 + 4) {
+    uVar1 = (event->data).partDamage.eventStreamBufferOffsetServer;
+    uVar9 = (ulonglong)uVar1;
+    if ((ulonglong)*(ushort *)&pSVar6->field_0x3e < (ulonglong)uVar1 + 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xbb9,ASSERT_TYPE_ASSERT,
@@ -4527,34 +4565,34 @@ ScriptableSv_UpdateEvent
                          "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                         );
     }
-    lVar3 = *(longlong *)&pSVar7->field_0x48;
-    if (0.0 < *(float *)(uVar10 + lVar3)) {
-      param_8->eventUpdateRequired = true;
-      fVar11 = *(float *)(uVar10 + lVar3) - fVar11;
-      *(float *)(uVar10 + lVar3) = fVar11;
-      if (fVar11 <= 0.0) {
+    lVar3 = *(longlong *)&pSVar6->field_0x48;
+    if (0.0 < *(float *)(uVar9 + lVar3)) {
+      outRequest->eventUpdateRequired = true;
+      fVar10 = *(float *)(uVar9 + lVar3) - fVar10;
+      *(float *)(uVar9 + lVar3) = fVar10;
+      if (fVar10 <= 0.0) {
         do {
-          if ((param_5->data).animation.startTimeMax <= fVar13) {
+          if ((event->data).animation.startTimeMax <= fVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0xbca,ASSERT_TYPE_ASSERT,
                                "( event->data.partDamage.intervalDoT > 0 )","%s");
           }
-          *(float *)(uVar10 + lVar3) =
-               *(float *)(uVar10 + lVar3) + (param_5->data).animation.startTimeMax;
-          pSVar4 = (param_5->data).partDamage.part;
-          if (pSVar4 == (ScriptablePartDef *)0x0) {
+          *(float *)(uVar9 + lVar3) =
+               *(float *)(uVar9 + lVar3) + (event->data).animation.startTimeMax;
+          partDef = (event->data).partDamage.part;
+          if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0xbd1,ASSERT_TYPE_ASSERT,"( partDef )","%s");
           }
-          ScriptableSv_InitEventParams(&SStack_150,param_2,pSVar4);
-          pgStack_158 = ScriptableSv_GetEntity(param_2);
+          ScriptableSv_InitEventParams(&SStack_150,scriptableIndex,partDef);
+          pgStack_158 = ScriptableSv_GetEntity(scriptableIndex);
           SStack_128.context = SBL_CONTEXT_SERVER;
           SStack_128.callbacks = (ScriptableEventCallbackTable *)0x0;
-          pSVar7 = ScriptableSv_GetInstanceCommonContext(param_2);
-          SStack_128.def = *(ScriptableDef **)pSVar7;
-          SStack_128.scriptableIndex = param_2;
+          pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+          SStack_128.def = *(ScriptableDef **)pSVar6;
+          SStack_128.scriptableIndex = scriptableIndex;
           ScriptableCommon_AssertCountsInitialized();
           if (g_scriptableWorldCounts.serverInstanceCount <= SStack_128.scriptableIndex) {
             ScriptableCommon_AssertCountsInitialized();
@@ -4571,49 +4609,48 @@ ScriptableSv_UpdateEvent
           SStack_128.inflictorEntState = &pgStack_158->s;
           SStack_128.attackerEntNum = (uint)(pgStack_158->s).number;
           SStack_128.attackerEntState = &pgStack_158->s;
-          SStack_128.partName = pSVar4->scrName;
-          SStack_128.damage = (int)(param_5->data).animation.startTimeMin;
+          SStack_128.partName = partDef->scrName;
+          SStack_128.damage = (int)(event->data).animation.startTimeMin;
           SStack_150.damageEvent = &SStack_128;
           SStack_128.mod = 0;
           SStack_128.dFlags = 0;
           SStack_128.modelIndex = 0;
           SStack_128.weapon.weaponIdx = 0;
           SStack_128.isAlternate = 0;
-          SStack_128.start.v[0] = fVar13;
-          SStack_128.start.v[1] = fVar13;
-          SStack_128.start.v[2] = fVar13;
-          SStack_128.end.v[0] = fVar13;
-          SStack_128.end.v[1] = fVar13;
-          SStack_128.end.v[2] = fVar13;
+          SStack_128.start.v[0] = fVar12;
+          SStack_128.start.v[1] = fVar12;
+          SStack_128.start.v[2] = fVar12;
+          SStack_128.end.v[0] = fVar12;
+          SStack_128.end.v[1] = fVar12;
+          SStack_128.end.v[2] = fVar12;
           ScriptableBg_DamagePart
-                    (&SStack_150,pSVar4,0x41,(uint)(longlong)(param_5->data).animation.startTimeMin)
-          ;
-        } while (*(float *)(uVar10 + lVar3) <= fVar13);
+                    (&SStack_150,partDef,0x41,(uint)(longlong)(event->data).animation.startTimeMin);
+        } while (*(float *)(uVar9 + lVar3) <= fVar12);
       }
     }
     break;
   case Scriptable_EventType_ApplyConstantForce:
-    bVar5 = ScriptableSv_UpdateEventApplyConstantForce
-                      (param_2,&(param_5->data).applyConstantForce,fVar11);
-    if (!bVar5) {
+    bVar4 = ScriptableSv_UpdateEventApplyConstantForce
+                      (scriptableIndex,&(event->data).applyConstantForce,fVar10);
+    if (!bVar4) {
       return;
     }
 LAB_1414e8fd3:
-    param_8->eventUpdateRequired = true;
+    outRequest->eventUpdateRequired = true;
     break;
   case Scriptable_EventType_ApplyConstantAngularForce:
-    bVar5 = ScriptableSv_UpdateEventApplyConstantAngularForce
-                      (param_2,&(param_5->data).applyConstantAngularForce,fVar11);
-    if (bVar5) {
-      param_8->eventUpdateRequired = true;
+    bVar4 = ScriptableSv_UpdateEventApplyConstantAngularForce
+                      (scriptableIndex,&(event->data).applyConstantAngularForce,fVar10);
+    if (bVar4) {
+      outRequest->eventUpdateRequired = true;
     }
     break;
   case Scriptable_EventType_Move:
-    ScriptableSv_UpdateStateEventMove(param_2,&(param_5->data).move,fVar11,param_8);
+    ScriptableSv_UpdateStateEventMove(scriptableIndex,&(event->data).move,fVar10,outRequest);
     break;
   case Scriptable_EventType_GravityArc:
     ScriptableSv_UpdateStateEventGravityArc
-              (param_2,&(param_5->data).gravityArc,param_3,fVar11,param_8);
+              (scriptableIndex,&(event->data).gravityArc,part,fVar10,outRequest);
   }
   return;
 }
@@ -4638,50 +4675,51 @@ LAB_1414e8fd3:
 
 void __cdecl
 ScriptableSv_UpdatePart
-          (float param_1,uint param_2,ScriptablePartDef *param_3,ScriptableSvUpdateRequest *param_4)
+          (float deltaTime,uint scriptableIndex,ScriptablePartDef *part,
+          ScriptableSvUpdateRequest *outRequest)
 
 {
   ScriptablePartRuntime *pSVar1;
-  ScriptableEventDef *pSVar2;
+  ScriptableEventDef *event;
+  uint uVar2;
+  ScriptableStateDef *state;
   uint uVar3;
-  ScriptableStateDef *pSVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  ulonglong uVar4;
   undefined1 in_register_00001204 [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar5 [64];
   uint local_res18 [2];
   
-  auVar7._4_60_ = in_register_00001204;
-  auVar7._0_4_ = param_1;
-  uVar3 = 0;
-  auVar7 = ZEXT1664(auVar7._0_16_);
-  if (param_3->numStates != 0) {
-    pSVar1 = ScriptableSv_GetPartRuntime(param_2,param_3);
+  auVar5._4_60_ = in_register_00001204;
+  auVar5._0_4_ = deltaTime;
+  uVar2 = 0;
+  auVar5 = ZEXT1664(auVar5._0_16_);
+  if (part->numStates != 0) {
+    pSVar1 = ScriptableSv_GetPartRuntime(scriptableIndex,part);
     if (pSVar1 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xc4c,ASSERT_TYPE_ASSERT,"( runtime )","%s");
     }
-    if (param_3->numStates <= (uint)pSVar1->stateId) {
+    if (part->numStates <= (uint)pSVar1->stateId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xc50,ASSERT_TYPE_ASSERT,
                          "(unsigned)( stateIdx ) < (unsigned)( part.numStates )",
                          "stateIdx doesn\'t index part.numStates\n\t%i not in [0, %i)");
     }
-    pSVar4 = param_3->states + pSVar1->stateId;
-    if (((uint)(pSVar4->base).flags >> 9 & 1) != 0) {
-      local_res18[0] = ScriptableSv_GenerateRandSeed(param_2);
-      param_4->stopUpdatingEventsForState = false;
-      uVar6 = 0;
-      if ((pSVar4->base).numEvents != 0) {
+    state = part->states + pSVar1->stateId;
+    if (((uint)(state->base).flags >> 9 & 1) != 0) {
+      local_res18[0] = ScriptableSv_GenerateRandSeed(scriptableIndex);
+      outRequest->stopUpdatingEventsForState = false;
+      uVar4 = 0;
+      if ((state->base).numEvents != 0) {
         do {
-          pSVar2 = (pSVar4->base).events + uVar6;
-          if ((((uint)(pSVar2->base).flags >> 9 & 1) != 0) &&
+          event = (state->base).events + uVar4;
+          if ((((uint)(event->base).flags >> 9 & 1) != 0) &&
              (ScriptableSv_UpdateEvent
-                        (auVar7._0_4_,param_2,param_3,pSVar4,pSVar2,(uint)uVar6,local_res18,param_4)
-             , param_4->stopUpdatingEventsForState != false)) {
-            if (param_4->eventUpdateRequired == false) {
+                        (auVar5._0_4_,scriptableIndex,part,state,event,(uint)uVar4,local_res18,
+                         outRequest), outRequest->stopUpdatingEventsForState != false)) {
+            if (outRequest->eventUpdateRequired == false) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                  ,0xc3d,ASSERT_TYPE_ASSERT,"( outRequest.eventUpdateRequired )",
@@ -4690,19 +4728,19 @@ ScriptableSv_UpdatePart
             }
             break;
           }
-          uVar5 = (uint)uVar6 + 1;
-          uVar6 = (ulonglong)uVar5;
-        } while (uVar5 < (pSVar4->base).numEvents);
+          uVar3 = (uint)uVar4 + 1;
+          uVar4 = (ulonglong)uVar3;
+        } while (uVar3 < (state->base).numEvents);
       }
     }
   }
-  if (param_3->numChildParts != 0) {
+  if (part->numChildParts != 0) {
     do {
-      if ((param_3->childParts[uVar3].flags & 0x202U) == 0x202) {
-        ScriptableSv_UpdatePart(auVar7._0_4_,param_2,param_3->childParts + uVar3,param_4);
+      if ((part->childParts[uVar2].flags & 0x202U) == 0x202) {
+        ScriptableSv_UpdatePart(auVar5._0_4_,scriptableIndex,part->childParts + uVar2,outRequest);
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < param_3->numChildParts);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < part->numChildParts);
   }
   return;
 }
@@ -4726,17 +4764,17 @@ ScriptableSv_UpdatePart
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl ScriptableSv_UpdateInstanceEvents(float param_1,uint param_2)
+void __cdecl ScriptableSv_UpdateInstanceEvents(float deltaTime,uint scriptableIndex)
 
 {
   longlong lVar1;
   dvar_t *pdVar2;
   ScriptableInstanceContext *pSVar3;
   uint uVar4;
-  ScriptablePartDef *pSVar5;
+  ScriptablePartDef *part;
   ScriptableSvUpdateRequest local_res18 [4];
   
-  pSVar3 = ScriptableSv_GetInstanceCommonContext(param_2);
+  pSVar3 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   lVar1 = *(longlong *)pSVar3;
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -4749,9 +4787,9 @@ void __cdecl ScriptableSv_UpdateInstanceEvents(float param_1,uint param_2)
     local_res18[0].eventUpdateRequired = false;
     if (*(int *)(lVar1 + 0x14) != 0) {
       do {
-        pSVar5 = (ScriptablePartDef *)((ulonglong)uVar4 * 0x68 + *(longlong *)(lVar1 + 0x18));
-        if ((pSVar5->flags & 0x202U) == 0x202) {
-          ScriptableSv_UpdatePart(param_1,param_2,pSVar5,local_res18);
+        part = (ScriptablePartDef *)((ulonglong)uVar4 * 0x68 + *(longlong *)(lVar1 + 0x18));
+        if ((part->flags & 0x202U) == 0x202) {
+          ScriptableSv_UpdatePart(deltaTime,scriptableIndex,part,local_res18);
         }
         uVar4 = uVar4 + 1;
       } while (uVar4 < *(uint *)(lVar1 + 0x14));
@@ -4767,7 +4805,7 @@ void __cdecl ScriptableSv_UpdateInstanceEvents(float param_1,uint param_2)
                    "ScriptableSv_UpdateInstance: Event Update no longer required for instance %i (%s)\n"
                   );
       }
-      ScriptableSv_RemoveFromEventUpdateList(param_2);
+      ScriptableSv_RemoveFromEventUpdateList(scriptableIndex);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4809,106 +4847,106 @@ void __cdecl ScriptableSv_UpdateInstanceEvents(float param_1,uint param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl ScriptableSv_UpdateModel(uint param_1,bool param_2,bool param_3)
+void __cdecl ScriptableSv_UpdateModel(uint scriptableIndex,bool link,bool activatePhysics)
 
 {
-  Bounds *pBVar1;
-  uint uVar2;
-  undefined8 *puVar3;
-  bool bVar4;
-  uint uVar5;
-  uint uVar6;
-  gentity_s *pgVar7;
-  ScriptableInstanceContext *pSVar8;
-  XAnimTree *pXVar9;
-  G_PhysicsObject *pGVar10;
-  DObj *pDVar11;
-  char *pcVar12;
-  uint uVar13;
+  Bounds *bounds;
+  uint instanceId;
+  undefined8 *puVar1;
+  bool bVar2;
+  uint uVar3;
+  uint bodyId;
+  gentity_s *outEnt;
+  ScriptableInstanceContext *pSVar4;
+  XAnimTree *pXVar5;
+  G_PhysicsObject *pGVar6;
+  DObj *obj;
+  char *modelName;
+  uint bodyIndex;
   
-  bVar4 = ScriptableSv_GetInstanceHasEntity(param_1);
-  if (bVar4) {
-    pgVar7 = ScriptableSv_GetEntity(param_1);
-    pSVar8 = ScriptableSv_GetInstanceCommonContext(param_1);
-    uVar13 = 0;
-    if ((char)pSVar8->field_0x3c < '\0') {
-      *(undefined4 *)&(pgVar7->s).lerp.pos = 0xc;
-      *(undefined4 *)&(pgVar7->s).lerp.apos = 0xc;
+  bVar2 = ScriptableSv_GetInstanceHasEntity(scriptableIndex);
+  if (bVar2) {
+    outEnt = ScriptableSv_GetEntity(scriptableIndex);
+    pSVar4 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+    bodyIndex = 0;
+    if ((char)pSVar4->field_0x3c < '\0') {
+      *(undefined4 *)&(outEnt->s).lerp.pos = 0xc;
+      *(undefined4 *)&(outEnt->s).lerp.apos = 0xc;
     }
-    else if (*(int *)&(pgVar7->s).lerp.pos == 0xc) {
-      *(undefined4 *)&(pgVar7->s).lerp.pos = 0;
-      *(undefined4 *)&(pgVar7->s).lerp.apos = 0;
+    else if (*(int *)&(outEnt->s).lerp.pos == 0xc) {
+      *(undefined4 *)&(outEnt->s).lerp.pos = 0;
+      *(undefined4 *)&(outEnt->s).lerp.apos = 0;
     }
-    bVar4 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-    if (!bVar4) {
-      G_XCompositeModel_Clear((pgVar7->s).eType,pgVar7);
-      puVar3 = *(undefined8 **)&pSVar8->field_0x50;
-      if (pSVar8->field_0x59 == '\x02') {
-        if (puVar3 == (undefined8 *)0x0) {
-          G_Utils_SetCompositeModel(pgVar7,(pgVar7->s).eType,"");
+    bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
+    if (!bVar2) {
+      G_XCompositeModel_Clear((outEnt->s).eType,outEnt);
+      puVar1 = *(undefined8 **)&pSVar4->field_0x50;
+      if (pSVar4->field_0x59 == '\x02') {
+        if (puVar1 == (undefined8 *)0x0) {
+          G_Utils_SetCompositeModel(outEnt,(outEnt->s).eType,"");
         }
         else {
-          G_Utils_SetCompositeModel(pgVar7,(pgVar7->s).eType,(char *)*puVar3);
+          G_Utils_SetCompositeModel(outEnt,(outEnt->s).eType,(char *)*puVar1);
         }
       }
       else {
-        if (puVar3 == (undefined8 *)0x0) {
-          pcVar12 = "";
+        if (puVar1 == (undefined8 *)0x0) {
+          modelName = "";
         }
         else {
-          pcVar12 = (char *)*puVar3;
+          modelName = (char *)*puVar1;
         }
-        G_Utils_SetModel(pgVar7,pcVar12);
+        G_Utils_SetModel(outEnt,modelName);
       }
     }
-    if (*(longlong *)pSVar8 == 0) {
+    if (*(longlong *)pSVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_load_query.h"
                          ,0x134,ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    if ((((*(uint *)(*(longlong *)pSVar8 + 0x10) >> 5 & 1) != 0) &&
-        (pgVar7->pAnimTree == (XAnimTree *)0x0)) &&
-       (*(XAnim_s **)(*(longlong *)pSVar8 + 0x50) != (XAnim_s *)0x0)) {
-      pXVar9 = Com_XAnimCreateSmallTree(*(XAnim_s **)(*(longlong *)pSVar8 + 0x50),SERVER);
-      pgVar7->pAnimTree = pXVar9;
+    if ((((*(uint *)(*(longlong *)pSVar4 + 0x10) >> 5 & 1) != 0) &&
+        (outEnt->pAnimTree == (XAnimTree *)0x0)) &&
+       (*(XAnim_s **)(*(longlong *)pSVar4 + 0x50) != (XAnim_s *)0x0)) {
+      pXVar5 = Com_XAnimCreateSmallTree(*(XAnim_s **)(*(longlong *)pSVar4 + 0x50),SERVER);
+      outEnt->pAnimTree = pXVar5;
     }
-    G_DObjUpdate(pgVar7,0);
-    if (param_3) {
-      pGVar10 = G_PhysicsObject_Get(pgVar7);
-      if (pGVar10 == (G_PhysicsObject *)0x0) {
+    G_DObjUpdate(outEnt,0);
+    if (activatePhysics) {
+      pGVar6 = G_PhysicsObject_Get(outEnt);
+      if (pGVar6 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                            ,0xcc9,ASSERT_TYPE_ASSERT,"( physObj )","%s");
       }
-      uVar2 = *(uint *)((longlong)&pGVar10->_padding_ + 4);
-      if ((uVar2 != 0xffffffff) &&
-         (uVar5 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,uVar2), uVar5 != 0)) {
+      instanceId = *(uint *)((longlong)&pGVar6->_padding_ + 4);
+      if ((instanceId != 0xffffffff) &&
+         (uVar3 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_FIRST,instanceId), uVar3 != 0)) {
         do {
-          uVar6 = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,uVar2,uVar13);
-          if ((uVar6 & 0xffffff) == 0xffffff) {
+          bodyId = Physics_GetRigidBodyID(PHYSICS_WORLD_ID_FIRST,instanceId,bodyIndex);
+          if ((bodyId & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                                ,0xcd6,ASSERT_TYPE_ASSERT,"(Physics_IsRigidBodyIdValid( bodyId ))",
                                "%s");
           }
-          Physics_ActivateBody(PHYSICS_WORLD_ID_FIRST,uVar6);
-          uVar13 = uVar13 + 1;
-        } while (uVar13 < uVar5);
+          Physics_ActivateBody(PHYSICS_WORLD_ID_FIRST,bodyId);
+          bodyIndex = bodyIndex + 1;
+        } while (bodyIndex < uVar3);
       }
     }
-    pDVar11 = Com_GetServerDObjForEnt(pgVar7);
-    pBVar1 = &(pgVar7->r).box;
-    if (pDVar11 == (DObj *)0x0) {
-      *(undefined8 *)&pBVar1->midPoint = 0;
-      (pgVar7->r).box.midPoint.v[2] = 0.0;
-      *(undefined8 *)&(pgVar7->r).box.halfSize = 0;
-      (pgVar7->r).box.halfSize.v[2] = 0.0;
+    obj = Com_GetServerDObjForEnt(outEnt);
+    bounds = &(outEnt->r).box;
+    if (obj == (DObj *)0x0) {
+      *(undefined8 *)&bounds->midPoint = 0;
+      (outEnt->r).box.midPoint.v[2] = 0.0;
+      *(undefined8 *)&(outEnt->r).box.halfSize = 0;
+      (outEnt->r).box.halfSize.v[2] = 0.0;
     }
     else {
-      DObjGetBounds(pDVar11,pBVar1);
+      DObjGetBounds(obj,bounds);
     }
-    if (param_2) {
-      SV_LinkEntity(pgVar7);
+    if (link) {
+      SV_LinkEntity(outEnt);
     }
   }
   return;
@@ -4941,35 +4979,35 @@ void __cdecl ScriptableSv_UpdateModel(uint param_1,bool param_2,bool param_3)
 
 void __cdecl
 ScriptableSv_RunNotetrackBehaviors_Internal
-          (uint param_1,ScriptableEventDef *param_2,ScriptableEventParams *param_3,
-          scr_string_t param_4)
+          (uint numEvents,ScriptableEventDef *eventDefs,ScriptableEventParams *eventParams,
+          scr_string_t note)
 
 {
-  uint uVar1;
-  float fVar2;
-  ScriptableEventDef *pSVar3;
-  uint *puVar4;
-  ulonglong uVar5;
+  uint scriptableIndex;
+  float numEvents_00;
+  ScriptableEventDef *eventDefs_00;
+  uint *puVar1;
+  ulonglong uVar2;
   uint local_res8 [2];
   
-  uVar5 = (ulonglong)param_1;
-  if (param_3 == (ScriptableEventParams *)0x0) {
+  uVar2 = (ulonglong)numEvents;
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                        0xcf5,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  uVar1 = param_3->scriptableIndex;
-  if (param_1 != 0) {
-    puVar4 = &(param_2->data).animation.eventAtEndCount;
+  scriptableIndex = eventParams->scriptableIndex;
+  if (numEvents != 0) {
+    puVar1 = &(eventDefs->data).animation.eventAtEndCount;
     do {
-      if (puVar4[-0xd] == 2) {
+      if (puVar1[-0xd] == 2) {
         if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
                              ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
         }
         ScriptableCommon_AssertCountsInitialized();
-        if (g_scriptableWorldCounts.serverInstanceCount <= uVar1) {
+        if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
           ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -4979,8 +5017,9 @@ ScriptableSv_RunNotetrackBehaviors_Internal
                              "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                             );
         }
-        if ((ulonglong)*(ushort *)&g_scriptableSv_instanceContexts[uVar1].commonContext.field_0x3e <
-            (ulonglong)*(ushort *)(puVar4 + -1) + 4) {
+        if ((ulonglong)
+            *(ushort *)&g_scriptableSv_instanceContexts[scriptableIndex].commonContext.field_0x3e <
+            (ulonglong)*(ushort *)(puVar1 + -1) + 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp"
                              ,0xd06,ASSERT_TYPE_ASSERT,
@@ -4989,26 +5028,28 @@ ScriptableSv_RunNotetrackBehaviors_Internal
                              "eventBufferOffset + sizeof( float ) <= r_context.eventStreamBufferSize\n\t%i, %i"
                             );
         }
-        if (*(char *)((ulonglong)*(ushort *)(puVar4 + -1) +
-                     *(longlong *)&g_scriptableSv_instanceContexts[uVar1].commonContext.field_0x48)
-            == '\0') {
-          pSVar3 = *(ScriptableEventDef **)(puVar4 + -3);
-          fVar2 = (float)puVar4[-5];
+        if (*(char *)((ulonglong)*(ushort *)(puVar1 + -1) +
+                     *(longlong *)
+                      &g_scriptableSv_instanceContexts[scriptableIndex].commonContext.field_0x48) ==
+            '\0') {
+          eventDefs_00 = *(ScriptableEventDef **)(puVar1 + -3);
+          numEvents_00 = (float)puVar1[-5];
         }
         else {
-          pSVar3 = *(ScriptableEventDef **)(puVar4 + -7);
-          fVar2 = (float)puVar4[-8];
+          eventDefs_00 = *(ScriptableEventDef **)(puVar1 + -7);
+          numEvents_00 = (float)puVar1[-8];
         }
-        ScriptableSv_RunNotetrackBehaviors_Internal((uint)fVar2,pSVar3,param_3,param_4);
+        ScriptableSv_RunNotetrackBehaviors_Internal
+                  ((uint)numEvents_00,eventDefs_00,eventParams,note);
       }
-      else if ((puVar4[-0xd] == 6) && (param_4 == scr_const.end)) {
-        local_res8[0] = ScriptableSv_GenerateRandSeed(uVar1);
-        ScriptableSv_RunStateEvents(param_3,local_res8,*(ScriptableEventDef **)(puVar4 + 1),*puVar4)
-        ;
+      else if ((puVar1[-0xd] == 6) && (note == scr_const.end)) {
+        local_res8[0] = ScriptableSv_GenerateRandSeed(scriptableIndex);
+        ScriptableSv_RunStateEvents
+                  (eventParams,local_res8,*(ScriptableEventDef **)(puVar1 + 1),*puVar1);
       }
-      puVar4 = puVar4 + 0x2c;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
+      puVar1 = puVar1 + 0x2c;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -5034,7 +5075,8 @@ ScriptableSv_RunNotetrackBehaviors_Internal
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-ScriptableSv_RunNotetrackBehaviors(uint param_1,ScriptablePartDef *param_2,scr_string_t param_3)
+ScriptableSv_RunNotetrackBehaviors
+          (uint scriptableIndex,ScriptablePartDef *partDef,scr_string_t note)
 
 {
   ushort uVar1;
@@ -5043,14 +5085,14 @@ ScriptableSv_RunNotetrackBehaviors(uint param_1,ScriptablePartDef *param_2,scr_s
   uint uVar4;
   ScriptableEventParams local_38;
   
-  if ((((uint)param_2->flags >> 1 & 1) != 0) && (param_2->numStates != 0)) {
-    pSVar3 = ScriptableSv_GetPartRuntime(param_1,param_2);
+  if ((((uint)partDef->flags >> 1 & 1) != 0) && (partDef->numStates != 0)) {
+    pSVar3 = ScriptableSv_GetPartRuntime(scriptableIndex,partDef);
     if (pSVar3 == (ScriptablePartRuntime *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xd34,ASSERT_TYPE_ASSERT,"( runtime )","%s");
     }
-    if (param_2->numStates <= (uint)pSVar3->stateId) {
+    if (partDef->numStates <= (uint)pSVar3->stateId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_sv.cpp",
                          0xd35,ASSERT_TYPE_ASSERT,
@@ -5058,17 +5100,17 @@ ScriptableSv_RunNotetrackBehaviors(uint param_1,ScriptablePartDef *param_2,scr_s
                          "runtime->stateId doesn\'t index partDef->numStates\n\t%i not in [0, %i)");
     }
     uVar1 = pSVar3->stateId;
-    pSVar2 = param_2->states;
-    ScriptableSv_InitEventParams(&local_38,param_1,param_2);
+    pSVar2 = partDef->states;
+    ScriptableSv_InitEventParams(&local_38,scriptableIndex,partDef);
     ScriptableSv_RunNotetrackBehaviors_Internal
-              (pSVar2[uVar1].base.numEvents,pSVar2[uVar1].base.events,&local_38,param_3);
+              (pSVar2[uVar1].base.numEvents,pSVar2[uVar1].base.events,&local_38,note);
   }
   uVar4 = 0;
-  if (param_2->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      ScriptableSv_RunNotetrackBehaviors(param_1,param_2->childParts + uVar4,param_3);
+      ScriptableSv_RunNotetrackBehaviors(scriptableIndex,partDef->childParts + uVar4,note);
       uVar4 = uVar4 + 1;
-    } while (uVar4 < param_2->numChildParts);
+    } while (uVar4 < partDef->numChildParts);
   }
   return;
 }
@@ -5092,7 +5134,7 @@ ScriptableSv_RunNotetrackBehaviors(uint param_1,ScriptablePartDef *param_2,scr_s
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableSv_UpdateNavObstacle(uint param_1)
+void __cdecl ScriptableSv_UpdateNavObstacle(uint scriptableIndex)
 
 {
   longlong lVar1;
@@ -5103,9 +5145,9 @@ void __cdecl ScriptableSv_UpdateNavObstacle(uint param_1)
   ScriptableInstanceContext *pSVar6;
   float fVar7;
   
-  pSVar4 = ScriptableSv_GetInstanceCommonContext(param_1);
-  pSVar5 = ScriptableSv_GetInstanceCollisionContext(param_1);
-  pSVar6 = ScriptableSv_GetInstanceCommonContext(param_1);
+  pSVar4 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
+  pSVar5 = ScriptableSv_GetInstanceCollisionContext(scriptableIndex);
+  pSVar6 = ScriptableSv_GetInstanceCommonContext(scriptableIndex);
   lVar1 = *(longlong *)pSVar6;
   if (lVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -5133,7 +5175,7 @@ void __cdecl ScriptableSv_UpdateNavObstacle(uint param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_doorNavObstacleAngle);
     if ((pdVar2->current).value <= fVar7) {
-      uVar3 = ScriptableSv_CreateModelNavObstacle(param_1);
+      uVar3 = ScriptableSv_CreateModelNavObstacle(scriptableIndex);
       pSVar5->navmeshObstacleId = uVar3;
     }
   }

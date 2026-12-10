@@ -4,12 +4,12 @@
 
 bdStructFixedSizeString<1020> * __thiscall
 bdStructFixedSizeString<1020>::bdStructFixedSizeString<1020>
-          (bdStructFixedSizeString<1020> *this,char *param_1)
+          (bdStructFixedSizeString<1020> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x3fd);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x3fd);
   if (0x3fc < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -142,28 +142,28 @@ uint __thiscall bdGetPendingFriendsResponse::getNumUsers(bdGetPendingFriendsResp
 // 1435CC9B0  getUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsresponse.cpp:33)
 
 bdUserAccountID * __thiscall
-bdGetPendingFriendsResponse::getUser(bdGetPendingFriendsResponse *this,uint param_1)
+bdGetPendingFriendsResponse::getUser(bdGetPendingFriendsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_users).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_users).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdStructUserAccountID,100>::operator []",0x4d,
                  "i is out of range");
-  return (bdUserAccountID *)((this->m_users).m_elements + param_1);
+  return (bdUserAccountID *)((this->m_users).m_elements + index);
 }
 
 
 // 1435CC880  getFriend  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsresponse.cpp:38)
 
 bdCrossPlatformFriend * __thiscall
-bdGetPendingFriendsResponse::getFriend(bdGetPendingFriendsResponse *this,uint param_1)
+bdGetPendingFriendsResponse::getFriend(bdGetPendingFriendsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_friends).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_friends).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdCrossPlatformFriend,100>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_friends).m_elements + param_1;
+  return (this->m_friends).m_elements + index;
 }
 
 
@@ -179,14 +179,14 @@ uint __thiscall bdGetPendingFriendsResponse::getNumFriends(bdGetPendingFriendsRe
 // 1435CC900  getMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformfriends/friends/bdgetpendingfriendsresponse.cpp:48)
 
 char * __thiscall
-bdGetPendingFriendsResponse::getMessage(bdGetPendingFriendsResponse *this,uint param_1)
+bdGetPendingFriendsResponse::getMessage(bdGetPendingFriendsResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_messages).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_messages).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdStructFixedSizeString<1020>,100>::operator []",
                  0x54,"i is out of range");
-  return (this->m_messages).m_elements[param_1].m_buffer;
+  return (this->m_messages).m_elements[index].m_buffer;
 }
 
 
@@ -282,7 +282,7 @@ void __thiscall bdGetPendingFriendsResponse::reset(bdGetPendingFriendsResponse *
 
 bdHandleStatus __thiscall
 bdGetPendingFriendsResponse::handleReplySuccess
-          (bdGetPendingFriendsResponse *this,bdRESTResponseMessage *param_1)
+          (bdGetPendingFriendsResponse *this,bdRESTResponseMessage *reply)
 
 {
   uint *puVar1;
@@ -294,17 +294,17 @@ bdGetPendingFriendsResponse::handleReplySuccess
   bdStructFixedSizeString<1020> *pbVar7;
   bool bVar8;
   bool bVar9;
-  bdCrossPlatformFriend *pbVar10;
-  undefined8 *puVar11;
-  void *pvVar12;
-  ulonglong uVar13;
-  longlong lVar14;
-  bdStructFixedSizeString<1020> *pbVar15;
+  bdCrossPlatformFriend *other;
+  undefined8 *puVar10;
+  void *pvVar11;
+  ulonglong uVar12;
+  longlong lVar13;
+  bdStructFixedSizeString<1020> *pbVar14;
   bdUserAccountID *this_00;
   bdUserDetails *this_01;
   size_t _Size;
-  ulonglong uVar16;
-  uint uVar17;
+  ulonglong uVar15;
+  uint index;
   undefined1 auStackY_a78 [32];
   ulong64 local_a38;
   bdJSONDeserializer local_a30;
@@ -325,7 +325,7 @@ bdGetPendingFriendsResponse::handleReplySuccess
   local_9d0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a78;
   bdJSONDeserializer::bdJSONDeserializer(&local_a10);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_a10);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_a10);
   bVar8 = bdJSONDeserializer::getString(&local_a10,"context",(this->m_context).m_buffer,0x10);
   if ((bVar8) &&
      (bVar8 = bdJSONDeserializer::getString(&local_a10,"page",(this->m_pageToken).m_buffer,0x400),
@@ -344,7 +344,7 @@ bdGetPendingFriendsResponse::handleReplySuccess
     else {
       bVar8 = false;
     }
-    uVar17 = 0;
+    index = 0;
     if (local_9f0.m_count != 0) {
       do {
         bdJSONDeserializer::bdJSONDeserializer(&local_a30);
@@ -362,7 +362,7 @@ bdGetPendingFriendsResponse::handleReplySuccess
         memset(local_4b8,0,0x61);
         memset(local_448,0,0x3fd);
         if ((((bVar8 == false) ||
-             (bVar8 = bdJSONDeserializer::getObject(&local_9f0,uVar17,&local_a30), !bVar8)) ||
+             (bVar8 = bdJSONDeserializer::getObject(&local_9f0,index,&local_a30), !bVar8)) ||
             (bVar8 = bdJSONDeserializer::getUInt64(&local_a30,"userID",&local_a38), !bVar8)) ||
            ((bVar8 = bdJSONDeserializer::getString(&local_a30,"accountType",local_4c8,10), !bVar8 ||
             ((bVar8 = bdJSONDeserializer::hasKey(&local_a30,"username"), bVar8 &&
@@ -399,9 +399,9 @@ bdGetPendingFriendsResponse::handleReplySuccess
                        (bdReferencable *)
                        (local_980 + (longlong)*(int *)((longlong)local_988 + 4) + -8));
           }
-          pbVar10 = bdCrossPlatformFriend::bdCrossPlatformFriend
-                              ((bdCrossPlatformFriend *)(local_8d8 + 0x10),
-                               (bdUserDetails *)local_968);
+          other = bdCrossPlatformFriend::bdCrossPlatformFriend
+                            ((bdCrossPlatformFriend *)(local_8d8 + 0x10),(bdUserDetails *)local_968)
+          ;
           bdHandleAssert((this->m_friends).m_size < 100,"canPushBack()",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,"bdStructFixedSizeArray<class bdCrossPlatformFriend,100>::pushBack",0x40,
@@ -410,8 +410,8 @@ bdGetPendingFriendsResponse::handleReplySuccess
           if (uVar2 < 100) {
             this_01 = &(this->m_friends).m_elements[uVar2].m_userDetails;
             (this->m_friends).m_size = uVar2 + 1;
-            bdUserDetails::operator=(this_01,&pbVar10->m_userDetails);
-            bdUserPresenceInfo::operator=((bdUserPresenceInfo *)(this_01 + 1),&pbVar10->m_presence);
+            bdUserDetails::operator=(this_01,&other->m_userDetails);
+            bdUserPresenceInfo::operator=((bdUserPresenceInfo *)(this_01 + 1),&other->m_presence);
           }
           bdUserPresenceInfo::~bdUserPresenceInfo((bdUserPresenceInfo *)(local_848 + 0x10));
           bdUserDetails::~bdUserDetails((bdUserDetails *)local_848);
@@ -419,19 +419,19 @@ bdGetPendingFriendsResponse::handleReplySuccess
           bdHandleAssert(true,"s != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                          ,"bdStrlen",0x110,"null ptr in bdStrlen");
-          uVar13 = 0xffffffffffffffff;
+          uVar12 = 0xffffffffffffffff;
           do {
-            uVar16 = uVar13 + 1;
-            lVar14 = uVar13 + 1;
-            uVar13 = uVar16;
-          } while (local_448[lVar14] != '\0');
+            uVar15 = uVar12 + 1;
+            lVar13 = uVar12 + 1;
+            uVar12 = uVar15;
+          } while (local_448[lVar13] != '\0');
           _Size = 0x3fc;
-          if (uVar16 < 0x3fc) {
-            _Size = uVar16;
+          if (uVar15 < 0x3fc) {
+            _Size = uVar15;
           }
           memcpy(local_8d8 + 0x10,local_448,_Size);
           local_8d8[_Size + 0x10] = 0;
-          if (0x3fc < uVar16) {
+          if (0x3fc < uVar15) {
             bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                            ,"bdStructFixedSizeString<1020>::copy",0x56,
@@ -448,82 +448,82 @@ bdGetPendingFriendsResponse::handleReplySuccess
                          ,0x40,"No more capacity for pushBack");
           uVar2 = (this->m_messages).m_size;
           if (uVar2 < 100) {
-            lVar14 = 7;
+            lVar13 = 7;
             puVar6 = (undefined8 *)(local_8d8 + 0x10);
             pbVar7 = (this->m_messages).m_elements + uVar2;
             do {
-              pbVar15 = pbVar7;
-              puVar11 = puVar6;
-              uVar3 = puVar11[1];
-              uVar4 = puVar11[2];
-              uVar5 = puVar11[3];
-              *(undefined8 *)pbVar15->m_buffer = *puVar11;
-              *(undefined8 *)(pbVar15->m_buffer + 8) = uVar3;
-              *(undefined8 *)(pbVar15->m_buffer + 0x10) = uVar4;
-              *(undefined8 *)(pbVar15->m_buffer + 0x18) = uVar5;
-              uVar3 = puVar11[5];
-              uVar4 = puVar11[6];
-              uVar5 = puVar11[7];
-              *(undefined8 *)(pbVar15->m_buffer + 0x20) = puVar11[4];
-              *(undefined8 *)(pbVar15->m_buffer + 0x28) = uVar3;
-              *(undefined8 *)(pbVar15->m_buffer + 0x30) = uVar4;
-              *(undefined8 *)(pbVar15->m_buffer + 0x38) = uVar5;
-              uVar3 = puVar11[9];
-              uVar4 = puVar11[10];
-              uVar5 = puVar11[0xb];
-              *(undefined8 *)(pbVar15->m_buffer + 0x40) = puVar11[8];
-              *(undefined8 *)(pbVar15->m_buffer + 0x48) = uVar3;
-              *(undefined8 *)(pbVar15->m_buffer + 0x50) = uVar4;
-              *(undefined8 *)(pbVar15->m_buffer + 0x58) = uVar5;
-              uVar3 = puVar11[0xd];
-              *(undefined8 *)(pbVar15->m_buffer + 0x60) = puVar11[0xc];
-              *(undefined8 *)(pbVar15->m_buffer + 0x68) = uVar3;
-              uVar3 = puVar11[0xf];
-              *(undefined8 *)(pbVar15->m_buffer + 0x70) = puVar11[0xe];
-              *(undefined8 *)(pbVar15->m_buffer + 0x78) = uVar3;
-              lVar14 = lVar14 + -1;
-              puVar6 = puVar11 + 0x10;
-              pbVar7 = (bdStructFixedSizeString<1020> *)(pbVar15->m_buffer + 0x80);
-            } while (lVar14 != 0);
-            uVar3 = puVar11[0x11];
-            uVar4 = puVar11[0x12];
-            uVar5 = puVar11[0x13];
-            *(undefined8 *)((bdStructFixedSizeString<1020> *)(pbVar15->m_buffer + 0x80))->m_buffer =
-                 puVar11[0x10];
-            *(undefined8 *)(pbVar15->m_buffer + 0x88) = uVar3;
-            *(undefined8 *)(pbVar15->m_buffer + 0x90) = uVar4;
-            *(undefined8 *)(pbVar15->m_buffer + 0x98) = uVar5;
-            uVar3 = puVar11[0x15];
-            uVar4 = puVar11[0x16];
-            uVar5 = puVar11[0x17];
-            *(undefined8 *)(pbVar15->m_buffer + 0xa0) = puVar11[0x14];
-            *(undefined8 *)(pbVar15->m_buffer + 0xa8) = uVar3;
-            *(undefined8 *)(pbVar15->m_buffer + 0xb0) = uVar4;
-            *(undefined8 *)(pbVar15->m_buffer + 0xb8) = uVar5;
-            uVar3 = puVar11[0x19];
-            uVar4 = puVar11[0x1a];
-            uVar5 = puVar11[0x1b];
-            *(undefined8 *)(pbVar15->m_buffer + 0xc0) = puVar11[0x18];
-            *(undefined8 *)(pbVar15->m_buffer + 200) = uVar3;
-            *(undefined8 *)(pbVar15->m_buffer + 0xd0) = uVar4;
-            *(undefined8 *)(pbVar15->m_buffer + 0xd8) = uVar5;
-            uVar3 = puVar11[0x1d];
-            *(undefined8 *)(pbVar15->m_buffer + 0xe0) = puVar11[0x1c];
-            *(undefined8 *)(pbVar15->m_buffer + 0xe8) = uVar3;
-            *(undefined8 *)(pbVar15->m_buffer + 0xf0) = puVar11[0x1e];
-            *(undefined4 *)(pbVar15->m_buffer + 0xf8) = *(undefined4 *)(puVar11 + 0x1f);
-            pbVar15->m_buffer[0xfc] = *(char *)((longlong)puVar11 + 0xfc);
+              pbVar14 = pbVar7;
+              puVar10 = puVar6;
+              uVar3 = puVar10[1];
+              uVar4 = puVar10[2];
+              uVar5 = puVar10[3];
+              *(undefined8 *)pbVar14->m_buffer = *puVar10;
+              *(undefined8 *)(pbVar14->m_buffer + 8) = uVar3;
+              *(undefined8 *)(pbVar14->m_buffer + 0x10) = uVar4;
+              *(undefined8 *)(pbVar14->m_buffer + 0x18) = uVar5;
+              uVar3 = puVar10[5];
+              uVar4 = puVar10[6];
+              uVar5 = puVar10[7];
+              *(undefined8 *)(pbVar14->m_buffer + 0x20) = puVar10[4];
+              *(undefined8 *)(pbVar14->m_buffer + 0x28) = uVar3;
+              *(undefined8 *)(pbVar14->m_buffer + 0x30) = uVar4;
+              *(undefined8 *)(pbVar14->m_buffer + 0x38) = uVar5;
+              uVar3 = puVar10[9];
+              uVar4 = puVar10[10];
+              uVar5 = puVar10[0xb];
+              *(undefined8 *)(pbVar14->m_buffer + 0x40) = puVar10[8];
+              *(undefined8 *)(pbVar14->m_buffer + 0x48) = uVar3;
+              *(undefined8 *)(pbVar14->m_buffer + 0x50) = uVar4;
+              *(undefined8 *)(pbVar14->m_buffer + 0x58) = uVar5;
+              uVar3 = puVar10[0xd];
+              *(undefined8 *)(pbVar14->m_buffer + 0x60) = puVar10[0xc];
+              *(undefined8 *)(pbVar14->m_buffer + 0x68) = uVar3;
+              uVar3 = puVar10[0xf];
+              *(undefined8 *)(pbVar14->m_buffer + 0x70) = puVar10[0xe];
+              *(undefined8 *)(pbVar14->m_buffer + 0x78) = uVar3;
+              lVar13 = lVar13 + -1;
+              puVar6 = puVar10 + 0x10;
+              pbVar7 = (bdStructFixedSizeString<1020> *)(pbVar14->m_buffer + 0x80);
+            } while (lVar13 != 0);
+            uVar3 = puVar10[0x11];
+            uVar4 = puVar10[0x12];
+            uVar5 = puVar10[0x13];
+            *(undefined8 *)((bdStructFixedSizeString<1020> *)(pbVar14->m_buffer + 0x80))->m_buffer =
+                 puVar10[0x10];
+            *(undefined8 *)(pbVar14->m_buffer + 0x88) = uVar3;
+            *(undefined8 *)(pbVar14->m_buffer + 0x90) = uVar4;
+            *(undefined8 *)(pbVar14->m_buffer + 0x98) = uVar5;
+            uVar3 = puVar10[0x15];
+            uVar4 = puVar10[0x16];
+            uVar5 = puVar10[0x17];
+            *(undefined8 *)(pbVar14->m_buffer + 0xa0) = puVar10[0x14];
+            *(undefined8 *)(pbVar14->m_buffer + 0xa8) = uVar3;
+            *(undefined8 *)(pbVar14->m_buffer + 0xb0) = uVar4;
+            *(undefined8 *)(pbVar14->m_buffer + 0xb8) = uVar5;
+            uVar3 = puVar10[0x19];
+            uVar4 = puVar10[0x1a];
+            uVar5 = puVar10[0x1b];
+            *(undefined8 *)(pbVar14->m_buffer + 0xc0) = puVar10[0x18];
+            *(undefined8 *)(pbVar14->m_buffer + 200) = uVar3;
+            *(undefined8 *)(pbVar14->m_buffer + 0xd0) = uVar4;
+            *(undefined8 *)(pbVar14->m_buffer + 0xd8) = uVar5;
+            uVar3 = puVar10[0x1d];
+            *(undefined8 *)(pbVar14->m_buffer + 0xe0) = puVar10[0x1c];
+            *(undefined8 *)(pbVar14->m_buffer + 0xe8) = uVar3;
+            *(undefined8 *)(pbVar14->m_buffer + 0xf0) = puVar10[0x1e];
+            *(undefined4 *)(pbVar14->m_buffer + 0xf8) = *(undefined4 *)(puVar10 + 0x1f);
+            pbVar14->m_buffer[0xfc] = *(char *)((longlong)puVar10 + 0xfc);
             puVar1 = &(this->m_messages).m_size;
             *puVar1 = *puVar1 + 1;
           }
-          pvVar12 = memchr(local_8d8 + 0x10,0,0x3fd);
-          if (pvVar12 == (void *)0x0) {
-            uVar13 = 0x3fd;
+          pvVar11 = memchr(local_8d8 + 0x10,0,0x3fd);
+          if (pvVar11 == (void *)0x0) {
+            uVar12 = 0x3fd;
           }
           else {
-            uVar13 = (longlong)pvVar12 - (longlong)(local_8d8 + 0x10);
+            uVar12 = (longlong)pvVar11 - (longlong)(local_8d8 + 0x10);
           }
-          bdHandleAssert(uVar13 < 0x3fd,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+          bdHandleAssert(uVar12 < 0x3fd,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                          ,"bdStructFixedSizeString<1020>::~bdStructFixedSizeString",0x1f,
                          "Buffer overrun detected");
@@ -537,8 +537,8 @@ bdGetPendingFriendsResponse::handleReplySuccess
           bdReferencable::~bdReferencable((bdReferencable *)local_980);
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_a30);
-        uVar17 = uVar17 + 1;
-      } while (uVar17 < local_9f0.m_count);
+        index = index + 1;
+      } while (index < local_9f0.m_count);
     }
   }
   else {

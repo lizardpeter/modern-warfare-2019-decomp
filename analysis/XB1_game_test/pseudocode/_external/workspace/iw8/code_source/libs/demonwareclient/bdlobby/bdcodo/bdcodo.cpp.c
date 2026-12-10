@@ -16,10 +16,10 @@ void __thiscall bdCODO::~bdCODO(bdCODO *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdCODO * __thiscall bdCODO::bdCODO(bdCODO *this,bdRemoteTaskManager *param_1)
+bdCODO * __thiscall bdCODO::bdCODO(bdCODO *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   this->_padding_ = (longlong)&_vftable_;
   return this;
 }
@@ -32,7 +32,7 @@ bdCODO * __thiscall bdCODO::bdCODO(bdCODO *this,bdRemoteTaskManager *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCODO::autoJoinTeam(bdCODO *this,ulong64 param_1,bdUserAccountID *param_2)
+bdCODO::autoJoinTeam(bdCODO *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -48,13 +48,13 @@ bdCODO::autoJoinTeam(bdCODO *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_d8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   pcVar3 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
-  local_40 = param_1;
-  bdHandleAssert(param_2 != (bdUserAccountID *)0x0,"(teamID != BD_NULL)",
+  local_40 = teamID;
+  bdHandleAssert(userID != (bdUserAccountID *)0x0,"(teamID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::autoJoinTeam",0x24,"Cannot call autoJoinTeam() with a NULL teamID");
-  if (param_2 == (bdUserAccountID *)0x0) goto LAB_1436c9aeb;
+  if (userID == (bdUserAccountID *)0x0) goto LAB_1436c9aeb;
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_98,0xbf,'\x02',0x400,0xffff);
   cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,8,CONCAT71(uVar4,1));
@@ -63,7 +63,7 @@ bdCODO::autoJoinTeam(bdCODO *this,ulong64 param_1,bdUserAccountID *param_2)
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436c9ac1;
     }
@@ -72,12 +72,12 @@ bdCODO::autoJoinTeam(bdCODO *this,ulong64 param_1,bdUserAccountID *param_2)
 LAB_1436c9ac1:
   bdTaskParams::addContextUser(&local_98,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_1436c9aeb:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -86,44 +86,44 @@ LAB_1436c9aeb:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCODO::setTeamAutoJoinLevel(bdCODO *this,ulong64 param_1,uint param_2)
+bdCODO::setTeamAutoJoinLevel(bdCODO *this,ulong64 teamID,uint autoJoinLevel)
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000084;
-  ulong64 uVar3;
-  char *pcVar4;
-  undefined7 uVar5;
+  ulong64 u;
+  char *pcVar3;
+  undefined7 uVar4;
   uint in_R9D;
   bdTaskParams local_68;
   
-  uVar3 = CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(uVar3 != 0,"(teamID != BD_NULL)",
+  u = CONCAT44(in_register_00000084,autoJoinLevel);
+  *(undefined8 *)teamID = 0;
+  bdHandleAssert(u != 0,"(teamID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::setTeamAutoJoinLevel",0x37,
                  "Cannot call autoJoinTeam() with a NULL teamID");
-  pcVar4 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
+  pcVar3 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
   bdHandleAssert(in_R9D != 0,"(autoJoinLevel != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::setTeamAutoJoinLevel",0x38,
                  "Cannot call setTeamAutoJoinLevel() with a NULL autoJoinLevel");
-  if (uVar3 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_68,0xbf,'\x01',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,uVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436ca4e9;
     }
@@ -144,9 +144,9 @@ LAB_1436ca4e9:
   }
 LAB_1436ca526:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -155,7 +155,7 @@ LAB_1436ca526:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCODO::getTeamAutoJoinLevel(bdCODO *this,ulong64 param_1,bdCODOAutoJoinLevelInfo *param_2)
+bdCODO::getTeamAutoJoinLevel(bdCODO *this,ulong64 teamID,bdCODOAutoJoinLevelInfo *autoJoinLevelInfo)
 
 {
   char cVar1;
@@ -164,14 +164,14 @@ bdCODO::getTeamAutoJoinLevel(bdCODO *this,ulong64 param_1,bdCODOAutoJoinLevelInf
   undefined7 uVar4;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   pcVar3 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
-  bdHandleAssert(param_2 != (bdCODOAutoJoinLevelInfo *)0x0,"(teamID != BD_NULL)",
+  bdHandleAssert(autoJoinLevelInfo != (bdCODOAutoJoinLevelInfo *)0x0,"(teamID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::getTeamAutoJoinLevel",0x4b,
                  "Cannot call getTeamAutoJoinLevel() with a NULL teamID");
-  if (param_2 == (bdCODOAutoJoinLevelInfo *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (autoJoinLevelInfo == (bdCODOAutoJoinLevelInfo *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0xbf,'\x03',0x400,0xffff);
@@ -181,7 +181,8 @@ bdCODO::getTeamAutoJoinLevel(bdCODO *this,ulong64 param_1,bdCODOAutoJoinLevelInf
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_58._padding_,(ulong64)autoJoinLevelInfo);
       local_58._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436c9c53;
     }
@@ -200,9 +201,9 @@ LAB_1436c9c53:
     local_58._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -214,15 +215,15 @@ LAB_1436c9c53:
 
 bdReference<bdRemoteTask> __thiscall
 bdCODO::addApplication
-          (bdCODO *this,ulong64 param_1,ulong64 param_2,bdUserAccountID *param_3,void *param_4,
-          uint param_5)
+          (bdCODO *this,ulong64 teamID,ulong64 replacesTeamID,bdUserAccountID *userID,
+          void *attachment,uint attachmentSize)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  char *pcVar4;
-  undefined7 uVar5;
+  uint length;
+  char *pcVar3;
+  undefined7 uVar4;
   undefined4 in_stack_00000034;
   uint in_stack_00000038;
   undefined1 auStackY_e8 [32];
@@ -238,23 +239,23 @@ bdCODO::addApplication
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_48 = param_4;
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
-  local_50 = param_1;
-  bdHandleAssert(param_2 != 0,"(teamID != BD_NULL)",
+  local_48 = attachment;
+  *(undefined8 *)teamID = 0;
+  pcVar3 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
+  local_50 = teamID;
+  bdHandleAssert(replacesTeamID != 0,"(teamID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::addApplication",0x61,"Cannot call addApplication() with a NULL teamID");
-  if (param_2 == 0) goto LAB_1436c992d;
-  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  if (replacesTeamID == 0) goto LAB_1436c992d;
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,0xbf,'\n',0x400,0xffff);
-  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if (local_88 != false) {
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,replacesTeamID);
       local_98 = true;
       if (bVar2) goto LAB_1436c98a3;
     }
@@ -267,30 +268,32 @@ LAB_1436c98a3:
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)userID);
       local_98 = true;
       if (bVar2) goto LAB_1436c98e1;
     }
     local_98 = false;
   }
 LAB_1436c98e1:
-  bdTaskParams::addContextUser((bdTaskParams *)local_a8,param_4);
-  if (((void *)CONCAT44(in_stack_00000034,param_5) != (void *)0x0) && (in_stack_00000038 != 0)) {
-    uVar3 = 0x20;
+  bdTaskParams::addContextUser((bdTaskParams *)local_a8,attachment);
+  if (((void *)CONCAT44(in_stack_00000034,attachmentSize) != (void *)0x0) &&
+     (in_stack_00000038 != 0)) {
+    length = 0x20;
     if (in_stack_00000038 < 0x20) {
-      uVar3 = in_stack_00000038;
+      length = in_stack_00000038;
     }
     bdBufferParams::addBlob
-              ((bdBufferParams *)local_a8,(void *)CONCAT44(in_stack_00000034,param_5),uVar3);
+              ((bdBufferParams *)local_a8,(void *)CONCAT44(in_stack_00000034,attachmentSize),length)
+    ;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_1436c992d:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)param_4 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_4 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)attachment + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)attachment + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -299,40 +302,40 @@ LAB_1436c992d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCODO::setTeamMinimumApplicationLevel(bdCODO *this,ulong64 param_1,uint param_2)
+bdCODO::setTeamMinimumApplicationLevel(bdCODO *this,ulong64 teamID,uint minimumApplicationLevel)
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000084;
-  ulong64 uVar3;
-  char *pcVar4;
-  undefined7 uVar5;
+  ulong64 u;
+  char *pcVar3;
+  undefined7 uVar4;
   uint in_R9D;
   bdTaskParams local_68;
   
-  uVar3 = CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
-  bdHandleAssert(uVar3 != 0,"(teamID != BD_NULL)",
+  u = CONCAT44(in_register_00000084,minimumApplicationLevel);
+  *(undefined8 *)teamID = 0;
+  pcVar3 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
+  bdHandleAssert(u != 0,"(teamID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::setTeamMinimumApplicationLevel",0x7a,
                  "Cannot call setTeamMinimumApplicationLevel() with a NULL teamID");
-  if (uVar3 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_68,0xbf,'\t',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,uVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436ca6a3;
     }
@@ -353,9 +356,9 @@ LAB_1436ca6a3:
   }
 LAB_1436ca6e0:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -365,7 +368,8 @@ LAB_1436ca6e0:
 
 bdReference<bdRemoteTask> __thiscall
 bdCODO::getTeamMinimumApplicationLevel
-          (bdCODO *this,ulong64 param_1,bdCODOMinimumApplicationLevelInfo *param_2)
+          (bdCODO *this,ulong64 teamID,
+          bdCODOMinimumApplicationLevelInfo *minimumApplicationLevelInfo)
 
 {
   char cVar1;
@@ -374,14 +378,15 @@ bdCODO::getTeamMinimumApplicationLevel
   undefined7 uVar4;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   pcVar3 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
-  bdHandleAssert(param_2 != (bdCODOMinimumApplicationLevelInfo *)0x0,"(teamID != BD_NULL)",
+  bdHandleAssert(minimumApplicationLevelInfo != (bdCODOMinimumApplicationLevelInfo *)0x0,
+                 "(teamID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::getTeamMinimumApplicationLevel",0x8e,
                  "Cannot call getTeamMinimumApplicationLevel() with a NULL teamID");
-  if (param_2 == (bdCODOMinimumApplicationLevelInfo *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (minimumApplicationLevelInfo == (bdCODOMinimumApplicationLevelInfo *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0xbf,'\b',0x400,0xffff);
@@ -391,7 +396,8 @@ bdCODO::getTeamMinimumApplicationLevel
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_58._padding_,(ulong64)minimumApplicationLevelInfo);
       local_58._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436c9e43;
     }
@@ -410,9 +416,9 @@ LAB_1436c9e43:
     local_58._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -424,7 +430,8 @@ LAB_1436c9e43:
 
 bdReference<bdRemoteTask> __thiscall
 bdCODO::setTeamPublicProfilePartial
-          (bdCODO *this,ulong64 param_1,bdProfileItem *param_2,uint param_3,uint param_4)
+          (bdCODO *this,ulong64 teamID,bdProfileItem *fieldUpdates,uint numFieldUpdates,
+          uint collisionField)
 
 {
   char cVar1;
@@ -433,7 +440,7 @@ bdCODO::setTeamPublicProfilePartial
   char *pcVar4;
   undefined7 uVar5;
   undefined4 in_register_0000008c;
-  bdSerializable *pbVar6;
+  bdSerializable *param;
   uint in_stack_00000030;
   undefined1 auStackY_188 [32];
   undefined1 local_138 [16];
@@ -447,14 +454,14 @@ bdCODO::setTeamPublicProfilePartial
   bdReferencable local_70;
   ulonglong local_58;
   
-  pbVar6 = (bdSerializable *)CONCAT44(in_register_0000008c,param_3);
+  param = (bdSerializable *)CONCAT44(in_register_0000008c,numFieldUpdates);
   local_e8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (ulonglong)param_4;
-  pcVar4 = (char *)param_2;
-  local_e0 = param_1;
-  if (param_4 == 0) {
+  *(undefined8 *)teamID = 0;
+  uVar3 = (ulonglong)collisionField;
+  pcVar4 = (char *)fieldUpdates;
+  local_e0 = teamID;
+  if (collisionField == 0) {
     bdHandleAssert(false,"\"(numFieldUpdates > 0)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                    ,"bdCODO::setTeamPublicProfilePartial",0xa4,
@@ -465,7 +472,7 @@ bdCODO::setTeamPublicProfilePartial
                  ,"bdCODO::setTeamPublicProfilePartial",0xa4,
                  "setTeamPublicProfilePartial() called with zero updates");
   }
-  if (0x14 < param_4) {
+  if (0x14 < collisionField) {
     bdHandleAssert(false,"\"(numFieldUpdates <= MAX_PARTIAL_PROFILE_UPDATES)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                    ,"bdCODO::setTeamPublicProfilePartial",0xa5,
@@ -476,22 +483,22 @@ bdCODO::setTeamPublicProfilePartial
                  ,"bdCODO::setTeamPublicProfilePartial",0xa5,
                  "setTeamPublicProfile called with more than max updates");
   }
-  if (pbVar6 == (bdSerializable *)0x0) {
+  if (param == (bdSerializable *)0x0) {
     bdHandleAssert(false,"\"(fieldUpdates != BD_NULL)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                    ,"bdCODO::setTeamPublicProfilePartial",0xa6,
                    "setTeamPublicProfilePartial() called with null updates");
     pcVar4 = "BD_ASSERT";
-    bdLogMessage(param_3 + BD_LOG_ERROR,"err/","BD_ASSERT",
+    bdLogMessage(numFieldUpdates + BD_LOG_ERROR,"err/","BD_ASSERT",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::setTeamPublicProfilePartial",0xa6,
                  "setTeamPublicProfilePartial() called with null updates");
   }
-  if (0x13 < param_4 - 1) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (0x13 < collisionField - 1) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (pbVar6 == (bdSerializable *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (param == (bdSerializable *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_138,0xbf,'\x04',0x400,0xffff);
@@ -501,7 +508,7 @@ bdCODO::setTeamPublicProfilePartial
       local_114 = local_114 + -1;
     }
     if (local_128 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_120.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_120.m_ptr,(ulong64)fieldUpdates);
       local_128 = true;
       if (bVar2) goto LAB_1436ca967;
     }
@@ -515,7 +522,7 @@ LAB_1436ca967:
         local_114 = local_114 + -1;
       }
       if (local_128 != false) {
-        bVar2 = bdByteBuffer::writeUInt32(local_120.m_ptr,param_4);
+        bVar2 = bdByteBuffer::writeUInt32(local_120.m_ptr,collisionField);
         local_128 = true;
         if (bVar2) goto joined_r0x0001436caa32;
       }
@@ -528,7 +535,7 @@ LAB_1436ca967:
       local_114 = local_114 + -1;
     }
     if (local_128 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_120.m_ptr,param_4 + 1);
+      bVar2 = bdByteBuffer::writeUInt32(local_120.m_ptr,collisionField + 1);
       local_128 = true;
       if (bVar2) goto LAB_1436ca9ba;
     }
@@ -543,14 +550,14 @@ LAB_1436ca9ba:
   bdReferencable::~bdReferencable(&local_70);
 joined_r0x0001436caa32:
   for (; uVar3 != 0; uVar3 = uVar3 - 1) {
-    bdBufferParams::addSerializable((bdBufferParams *)local_138,pbVar6);
-    pbVar6 = (bdSerializable *)&pbVar6[3].field_0x18;
+    bdBufferParams::addSerializable((bdBufferParams *)local_138,param);
+    param = (bdSerializable *)&param[3].field_0x18;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
-             (bdTaskParams *)local_138);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_138
+            );
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_138);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -558,7 +565,7 @@ joined_r0x0001436caa32:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdCODO::setTeamActiveTimestamp(bdCODO *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall bdCODO::setTeamActiveTimestamp(bdCODO *this,ulong64 teamID)
 
 {
   char cVar1;
@@ -567,7 +574,7 @@ bdReference<bdRemoteTask> __thiscall bdCODO::setTeamActiveTimestamp(bdCODO *this
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   uVar3 = (undefined7)(in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,0xbf,'\x05',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -584,9 +591,9 @@ bdReference<bdRemoteTask> __thiscall bdCODO::setTeamActiveTimestamp(bdCODO *this
   }
 LAB_1436ca35c:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -596,8 +603,8 @@ LAB_1436ca35c:
 
 bdReference<bdRemoteTask> __thiscall
 bdCODO::sendLoudSpeakerMessage
-          (bdCODO *this,char *param_1,uint param_2,bdMessagingGroup *param_3,void *param_4,
-          uint param_5)
+          (bdCODO *this,char *tokenContext,uint tokenID,bdMessagingGroup *group,void *message,
+          uint messageSize)
 
 {
   char cVar1;
@@ -605,9 +612,9 @@ bdCODO::sendLoudSpeakerMessage
   bdLobbyErrorCode bVar3;
   ulonglong uVar4;
   undefined4 in_register_00000084;
+  char *context;
   char *pcVar5;
-  char *pcVar6;
-  undefined7 uVar7;
+  undefined7 uVar6;
   undefined4 in_stack_00000034;
   uint in_stack_00000038;
   undefined1 local_68 [16];
@@ -616,37 +623,37 @@ bdCODO::sendLoudSpeakerMessage
   bool local_48;
   int local_44;
   
-  pcVar5 = (char *)CONCAT44(in_register_00000084,param_2);
-  bdHandleAssert(pcVar5 != (char *)0x0,"s != BD_NULL",
+  context = (char *)CONCAT44(in_register_00000084,tokenID);
+  bdHandleAssert(context != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar4 = 0xffffffffffffffff;
   do {
     uVar4 = uVar4 + 1;
-  } while (pcVar5[uVar4] != '\0');
-  pcVar6 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
+  } while (context[uVar4] != '\0');
+  pcVar5 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp";
   bdHandleAssert(uVar4 < 0x10,"(bdStrlen(tokenContext) < BD_MAX_CONTEXT_NAME_LENGTH)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::sendLoudSpeakerMessage",0xdc,
                  "Context Provided for LoudSpeaker token is too long.");
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
+  tokenContext[0] = '\0';
+  tokenContext[1] = '\0';
+  tokenContext[2] = '\0';
+  tokenContext[3] = '\0';
+  tokenContext[4] = '\0';
+  tokenContext[5] = '\0';
+  tokenContext[6] = '\0';
+  tokenContext[7] = '\0';
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,0xbf,'\x06',0x400,0xffff);
-  bdTaskParams::addContext((bdTaskParams *)local_68,pcVar5);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar7,1));
+  bdTaskParams::addContext((bdTaskParams *)local_68,context);
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_3);
+      bVar2 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)group);
       local_58 = true;
       if (bVar2) goto LAB_1436ca196;
     }
@@ -654,12 +661,12 @@ bdCODO::sendLoudSpeakerMessage
   }
 LAB_1436ca196:
   bdBufferParams::addSerializable
-            ((bdBufferParams *)local_68,(bdSerializable *)((longlong)param_4 + 0x10));
+            ((bdBufferParams *)local_68,(bdSerializable *)((longlong)message + 0x10));
   bdBufferParams::addBlob
-            ((bdBufferParams *)local_68,(void *)CONCAT44(in_stack_00000034,param_5),
+            ((bdBufferParams *)local_68,(void *)CONCAT44(in_stack_00000034,messageSize),
              in_stack_00000038);
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)tokenContext,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","CODOService",
@@ -668,7 +675,7 @@ LAB_1436ca196:
                 );
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)tokenContext;
 }
 
 
@@ -677,7 +684,7 @@ LAB_1436ca196:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdCODO::resetStats(bdCODO *this,bdCODOResettableStatsRequest *param_1)
+bdCODO::resetStats(bdCODO *this,bdCODOResettableStatsRequest *request)
 
 {
   longlong *plVar1;
@@ -695,7 +702,7 @@ bdCODO::resetStats(bdCODO *this,bdCODOResettableStatsRequest *param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcodo\\bdcodo.cpp"
                  ,"bdCODO::resetStats",0xf5,"Failed to start Reset Stats task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -709,7 +716,7 @@ bdCODO::resetStats(bdCODO *this,bdCODOResettableStatsRequest *param_1)
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 

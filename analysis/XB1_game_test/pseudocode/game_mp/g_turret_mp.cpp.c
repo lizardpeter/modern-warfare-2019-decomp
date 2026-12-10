@@ -21,13 +21,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl GTurretMP::SaveMP_WriteTurrets(MemoryFile *param_1)
+void __cdecl GTurretMP::SaveMP_WriteTurrets(MemoryFile *memFile)
 
 {
   GTurret *pGVar1;
-  saveField_t *psVar2;
-  longlong lVar3;
-  GTurret **ppGVar4;
+  saveField_t *fields;
+  longlong lVar2;
+  GTurret **ppGVar3;
   undefined1 auStackY_168 [32];
   undefined1 local_138 [16];
   undefined8 local_128;
@@ -63,7 +63,7 @@ void __cdecl GTurretMP::SaveMP_WriteTurrets(MemoryFile *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -73,19 +73,19 @@ void __cdecl GTurretMP::SaveMP_WriteTurrets(MemoryFile *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  ppGVar4 = GTurret::ms_turretArray;
-  lVar3 = 0x80;
+  ppGVar3 = GTurret::ms_turretArray;
+  lVar2 = 0x80;
   do {
-    pGVar1 = *ppGVar4;
+    pGVar1 = *ppGVar3;
     if (pGVar1 == (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x36,
                          ASSERT_TYPE_ASSERT,"( turret )","%s");
     }
     local_138[0] = pGVar1->m_inuse;
-    MemFile_WriteData(param_1,1,local_138);
+    MemFile_WriteData(memFile,1,local_138);
     if (pGVar1->m_inuse != false) {
-      if (param_1 == (MemoryFile *)0x0) {
+      if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x17,
                            ASSERT_TYPE_ASSERT,"( memFile )","%s");
@@ -147,12 +147,12 @@ void __cdecl GTurretMP::SaveMP_WriteTurrets(MemoryFile *param_1)
       uStack_40._2_2_ = (pGVar1->m_data).stopSnd;
       uStack_40._4_2_ = (pGVar1->m_data).stopSndPlayer;
       uStack_40._6_2_ = *(undefined2 *)&(pGVar1->m_data).field_0xee;
-      psVar2 = G_Turret_GetCommonSaveFields();
-      G_SaveFieldMP_WriteStruct(psVar2,(uchar *)&pGVar1->m_data,(uchar *)&local_128,0xf0,param_1);
+      fields = G_Turret_GetCommonSaveFields();
+      G_SaveFieldMP_WriteStruct(fields,(uchar *)&pGVar1->m_data,(uchar *)&local_128,0xf0,memFile);
     }
-    ppGVar4 = ppGVar4 + 1;
-    lVar3 = lVar3 + -1;
-    if (lVar3 == 0) {
+    ppGVar3 = ppGVar3 + 1;
+    lVar2 = lVar2 + -1;
+    if (lVar2 == 0) {
       return;
     }
   } while( true );
@@ -164,21 +164,21 @@ void __cdecl GTurretMP::SaveMP_WriteTurrets(MemoryFile *param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl GTurretMP::SaveMP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2)
+void __cdecl GTurretMP::SaveMP_ReadTurrets(MemoryFile *memFile,SaveGame *save)
 
 {
   GTurret *pGVar1;
-  saveField_t *psVar2;
-  longlong lVar3;
-  GTurret **ppGVar4;
+  saveField_t *fields;
+  longlong lVar2;
+  GTurret **ppGVar3;
   bool local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x41,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -188,19 +188,19 @@ void __cdecl GTurretMP::SaveMP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x43,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  ppGVar4 = GTurret::ms_turretArray;
-  lVar3 = 0x80;
+  ppGVar3 = GTurret::ms_turretArray;
+  lVar2 = 0x80;
   do {
-    pGVar1 = *ppGVar4;
+    pGVar1 = *ppGVar3;
     if (pGVar1 == (GTurret *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x48,
                          ASSERT_TYPE_ASSERT,"( turret )","%s");
     }
-    MemFile_ReadData(param_1,1,local_res8);
+    MemFile_ReadData(memFile,1,local_res8);
     pGVar1->m_inuse = local_res8[0];
     if (local_res8[0] != false) {
-      if (param_2 == (SaveGame *)0x0) {
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x24,
                            ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -210,12 +210,12 @@ void __cdecl GTurretMP::SaveMP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x26,
                            ASSERT_TYPE_ASSERT,"( turret->m_inuse )","%s");
       }
-      psVar2 = G_Turret_GetCommonSaveFields();
-      G_SaveFieldMP_ReadStruct(psVar2,(uchar *)&pGVar1->m_data,0xf0,param_2);
+      fields = G_Turret_GetCommonSaveFields();
+      G_SaveFieldMP_ReadStruct(fields,(uchar *)&pGVar1->m_data,0xf0,save);
     }
-    ppGVar4 = ppGVar4 + 1;
-    lVar3 = lVar3 + -1;
-    if (lVar3 == 0) {
+    ppGVar3 = ppGVar3 + 1;
+    lVar2 = lVar2 + -1;
+    if (lVar2 == 0) {
       return;
     }
   } while( true );
@@ -239,7 +239,7 @@ void __cdecl GTurretMP::SaveMP_ReadTurrets(MemoryFile *param_1,SaveGame *param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretMP::SpawnVirtual(GTurretMP *this,gentity_s *param_1)
+void __thiscall GTurretMP::SpawnVirtual(GTurretMP *this,gentity_s *self)
 
 {
   *(undefined4 *)&this->field_0x10 = 0;
@@ -268,49 +268,49 @@ void __thiscall GTurretMP::SpawnVirtual(GTurretMP *this,gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_TurretMP_Free(gentity_s *param_1)
+void __cdecl G_TurretMP_Free(gentity_s *self)
 
 {
   int iVar1;
   gentity_s *pgVar2;
   GTurret *pGVar3;
-  saveField_t *psVar4;
+  saveField_t *fields;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if ((param_1->turretHandle).m_objIndex == 0) {
+  if ((self->turretHandle).m_objIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"( self->turretHandle.IsDefined() )","%s");
   }
-  iVar1 = EntHandle::isDefined(&(param_1->r).ownerNum);
+  iVar1 = EntHandle::isDefined(&(self->r).ownerNum);
   if (iVar1 == 0) {
     pgVar2 = g_entities + 0x7ff;
   }
   else {
-    pgVar2 = EntHandle::ent(&(param_1->r).ownerNum);
+    pgVar2 = EntHandle::ent(&(self->r).ownerNum);
   }
   if (pgVar2->client != (gclient_s *)0x0) {
-    G_Turret_ClientStopUsingTurret(param_1);
+    G_Turret_ClientStopUsingTurret(self);
   }
-  G_Turret_DeactivateTurret(param_1);
-  G_Turret_SetSentryOwner(param_1,(gentity_s *)0x0);
-  (param_1->s).lerp.u.anonymous.data[6] = 0x7ff;
+  G_Turret_DeactivateTurret(self);
+  G_Turret_SetSentryOwner(self,(gentity_s *)0x0);
+  (self->s).lerp.u.anonymous.data[6] = 0x7ff;
   if (GTurret::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.h",0x37,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pGVar3 = GTurret::GetTurret(&param_1->turretHandle);
-  (param_1->turretHandle).m_objIndex = 0;
+  pGVar3 = GTurret::GetTurret(&self->turretHandle);
+  (self->turretHandle).m_objIndex = 0;
   pGVar3->m_inuse = false;
   *(undefined8 *)&(pGVar3->m_data).manualTargetOffset = 0;
   (pGVar3->m_data).manualTargetOffset.v[2] = 0.0;
-  psVar4 = G_Turret_GetCommonSaveFields();
-  G_SaveField_FreeFields(psVar4,(uchar *)&pGVar3->m_data);
+  fields = G_Turret_GetCommonSaveFields();
+  G_SaveField_FreeFields(fields,(uchar *)&pGVar3->m_data);
   return;
 }
 
@@ -332,17 +332,17 @@ void __cdecl G_TurretMP_Free(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretMP::ThinkVirtual(GTurretMP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall GTurretMP::ThinkVirtual(GTurretMP *this,gentity_s *self,gentity_s *owner)
 
 {
   bool bVar1;
   
-  bVar1 = GTurret::Think_ManualInternal((GTurret *)this,param_1,(gentity_s **)0x0);
+  bVar1 = GTurret::Think_ManualInternal((GTurret *)this,self,(gentity_s **)0x0);
   if (!bVar1) {
-    G_Turret_ClearTargetEnt(param_1);
-    bVar1 = G_IsTurretKeepingOrientationOnExit(&param_1->s);
+    G_Turret_ClearTargetEnt(self);
+    bVar1 = G_IsTurretKeepingOrientationOnExit(&self->s);
     if (!bVar1) {
-      GTurret::ReturnToDefaultPos((GTurret *)this,param_1,false);
+      GTurret::ReturnToDefaultPos((GTurret *)this,self,false);
     }
   }
   return;
@@ -371,25 +371,25 @@ void __thiscall GTurretMP::ThinkVirtual(GTurretMP *this,gentity_s *param_1,genti
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_TurretMP_ThinkClient(gentity_s *param_1)
+void __cdecl G_TurretMP_ThinkClient(gentity_s *self)
 
 {
   ushort uVar1;
   bool bVar2;
   GTurret *this;
-  gentity_s *pgVar3;
-  longlong lVar4;
+  gentity_s *owner;
+  longlong lVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if ((param_1->turretHandle).m_objIndex == 0) {
+  if ((self->turretHandle).m_objIndex == 0) {
     return;
   }
-  this = GTurret::GetTurret(&param_1->turretHandle);
-  uVar1 = (param_1->r).ownerNum.number;
+  this = GTurret::GetTurret(&self->turretHandle);
+  uVar1 = (self->r).ownerNum.number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -402,31 +402,31 @@ void __cdecl G_TurretMP_ThinkClient(gentity_s *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar4 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
+    lVar3 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar4] == '\0') {
+    if (g_entityIsInUse[lVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((param_1->r).ownerNum.number != 0) {
-      pgVar3 = EntHandle::ent(&(param_1->r).ownerNum);
-      if (((pgVar3->active != '\x01') || ((pgVar3->client->sess).sessionState != SESS_STATE_PLAYING)
-          ) || (bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                        ::TestFlagInternal(&(pgVar3->client->ps).otherFlags,ACTIVE,0xb), bVar2)) {
+    if ((self->r).ownerNum.number != 0) {
+      owner = EntHandle::ent(&(self->r).ownerNum);
+      if (((owner->active != '\x01') || ((owner->client->sess).sessionState != SESS_STATE_PLAYING))
+         || (bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+                     ::TestFlagInternal(&(owner->client->ps).otherFlags,ACTIVE,0xb), bVar2)) {
         bVar2 = false;
       }
       else {
         bVar2 = true;
       }
-      GTurret::Think_ClientInternal(this,param_1,pgVar3,bVar2);
+      GTurret::Think_ClientInternal(this,self,owner,bVar2);
       return;
     }
   }
@@ -453,32 +453,32 @@ void __cdecl G_TurretMP_ThinkClient(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretMP::UseVirtual(GTurretMP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall GTurretMP::UseVirtual(GTurretMP *this,gentity_s *self,gentity_s *owner)
 
 {
   gclient_s *pgVar1;
   short sVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  sVar2 = truncate_cast<short,unsigned_int>((int)(param_1->s).number);
-  pgVar1 = param_2->client;
-  (param_2->s).otherEntityNum = sVar2;
+  sVar2 = truncate_cast<short,unsigned_int>((int)(self->s).number);
+  pgVar1 = owner->client;
+  (owner->s).otherEntityNum = sVar2;
   if (pgVar1 != (gclient_s *)0x0) {
-    SV_ClientMP_ClearExtrapolation((int)(param_2->s).number);
+    SV_ClientMP_ClearExtrapolation((int)(owner->s).number);
   }
   return;
 }
@@ -501,25 +501,25 @@ void __thiscall GTurretMP::UseVirtual(GTurretMP *this,gentity_s *param_1,gentity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretMP::StopUseVirtual(GTurretMP *this,gentity_s *param_1,gentity_s *param_2)
+void __thiscall GTurretMP::StopUseVirtual(GTurretMP *this,gentity_s *self,gentity_s *owner)
 
 {
   gclient_s *pgVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (owner == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"( owner )","%s");
   }
-  pgVar1 = param_2->client;
-  (param_2->s).otherEntityNum = 0x7ff;
+  pgVar1 = owner->client;
+  (owner->s).otherEntityNum = 0x7ff;
   if (pgVar1 != (gclient_s *)0x0) {
-    SV_ClientMP_ClearExtrapolation((int)(param_2->s).number);
+    SV_ClientMP_ClearExtrapolation((int)(owner->s).number);
     return;
   }
   return;
@@ -543,11 +543,10 @@ void __thiscall GTurretMP::StopUseVirtual(GTurretMP *this,gentity_s *param_1,gen
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GTurretMP::SetDefaultDropPitchVirtual(GTurretMP *this,gentity_s *param_1,float param_2)
+void __thiscall GTurretMP::SetDefaultDropPitchVirtual(GTurretMP *this,gentity_s *self,float pitch)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xbe,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
@@ -575,28 +574,27 @@ GTurretMP::SetDefaultDropPitchVirtual(GTurretMP *this,gentity_s *param_1,float p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall
-GTurretMP::CanTargetSentient_CheckPlayerState(GTurretMP *this,playerState_s *param_1)
+bool __thiscall GTurretMP::CanTargetSentient_CheckPlayerState(GTurretMP *this,playerState_s *ps)
 
 {
   int iVar1;
   bool bVar2;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  bVar2 = G_GameInterface_Turret_CanTarget(param_1);
+  bVar2 = G_GameInterface_Turret_CanTarget(ps);
   if (bVar2) {
-    iVar1 = (param_1->vehicleState).entity;
+    iVar1 = (ps->vehicleState).entity;
     if (((iVar1 == 0x7ff) || (g_entities[iVar1].s.eType != ET_VEHICLE)) &&
        (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&param_1->eFlags,ACTIVE,0xc), bVar2)) {
+                ::TestFlagInternal(&ps->eFlags,ACTIVE,0xc), bVar2)) {
       return false;
     }
     bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-            TestFlagStrict(&param_1->otherFlags,SPECTATE);
+            TestFlagStrict(&ps->otherFlags,SPECTATE);
     if (!bVar2) {
       return true;
     }
@@ -623,23 +621,23 @@ GTurretMP::CanTargetSentient_CheckPlayerState(GTurretMP *this,playerState_s *par
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GTurretMP::NextTarget_IsValid(GTurretMP *this,gentity_s *param_1,sentient_s *param_2)
+GTurretMP::NextTarget_IsValid(GTurretMP *this,gentity_s *turretEnt,sentient_s *sentient)
 
 {
   short sVar1;
   gentity_s *pgVar2;
   
-  if (param_2 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( sentient )","%s");
   }
-  if (param_2->ent == (gentity_s *)0x0) {
+  if (sentient->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"( sentient->ent )","%s");
   }
-  pgVar2 = param_2->ent;
+  pgVar2 = sentient->ent;
   if ((pgVar2->s).eType != ET_INVISIBLE) {
     if (pgVar2->client == (gclient_s *)0x0) {
       if (pgVar2->agent != (gagent_s *)0x0) {
@@ -647,12 +645,12 @@ GTurretMP::NextTarget_IsValid(GTurretMP *this,gentity_s *param_1,sentient_s *par
         if (sVar1 == 0x7ff) {
           return true;
         }
-        if (sVar1 != (param_1->s).otherEntityNum) {
+        if (sVar1 != (turretEnt->s).otherEntityNum) {
           return true;
         }
       }
     }
-    else if (((param_1->s).otherEntityNum != (pgVar2->s).number) && (0 < pgVar2->health)) {
+    else if (((turretEnt->s).otherEntityNum != (pgVar2->s).number) && (0 < pgVar2->health)) {
       return true;
     }
   }
@@ -768,8 +766,7 @@ bool __thiscall GTurretMP::FindBestTarget_ValidateTargetEnt(GTurretMP *this)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall
-GTurretMP::FireLead_UpdateAccuracy(GTurretMP *this,gentity_s *param_1,BgWeaponParms *param_2)
+void __thiscall GTurretMP::FireLead_UpdateAccuracy(GTurretMP *this,gentity_s *ent,BgWeaponParms *wp)
 
 {
   return;
@@ -793,7 +790,7 @@ GTurretMP::FireLead_UpdateAccuracy(GTurretMP *this,gentity_s *param_1,BgWeaponPa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __thiscall GTurretMP::FireLead_GetSpread(GTurretMP *this,gentity_s *param_1)
+float __thiscall GTurretMP::FireLead_GetSpread(GTurretMP *this,gentity_s *activator)
 
 {
   return *(float *)&this->field_0x48;
@@ -818,22 +815,22 @@ float __thiscall GTurretMP::FireLead_GetSpread(GTurretMP *this,gentity_s *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GTurretMP::UpdateTargetAngles_GetStartingPitch(GTurretMP *this,gentity_s *param_1,float *param_2)
+GTurretMP::UpdateTargetAngles_GetStartingPitch(GTurretMP *this,gentity_s *self,float *outPitch)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (outPitch == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"( outPitch )","%s");
   }
-  *param_2 = (float)(param_1->s).lerp.u.anonymous.data[0];
-  (param_1->s).lerp.u.loopFx.cullDist =
-       (param_1->s).lerp.u.primaryLight.intensity + (param_1->s).lerp.u.loopFx.cullDist;
+  *outPitch = (float)(self->s).lerp.u.anonymous.data[0];
+  (self->s).lerp.u.loopFx.cullDist =
+       (self->s).lerp.u.primaryLight.intensity + (self->s).lerp.u.loopFx.cullDist;
   return true;
 }
 
@@ -855,18 +852,18 @@ GTurretMP::UpdateTargetAngles_GetStartingPitch(GTurretMP *this,gentity_s *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall GTurretMP::IsTargetVisibleStateChecks(GTurretMP *this,gentity_s *param_1)
+bool __thiscall GTurretMP::IsTargetVisibleStateChecks(GTurretMP *this,gentity_s *target)
 
 {
   bool bVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",300,
                        ASSERT_TYPE_ASSERT,"( target )","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(param_1->s).lerp,ACTIVE,0xc);
+          ::TestFlagInternal(&(target->s).lerp,ACTIVE,0xc);
   return !bVar1;
 }
 
@@ -890,7 +887,7 @@ bool __thiscall GTurretMP::IsTargetVisibleStateChecks(GTurretMP *this,gentity_s 
 
 bool __thiscall
 GTurretMP::IsTargetTooCloseToPlayer
-          (GTurretMP *this,vec3_t *param_1,gentity_s *param_2,vec3_t *param_3)
+          (GTurretMP *this,vec3_t *sourceOrigin,gentity_s *target,vec3_t *targetOffset)
 
 {
   return false;
@@ -914,28 +911,28 @@ GTurretMP::IsTargetTooCloseToPlayer
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GTurretMP::GetTargetEyePosition(GTurretMP *this,gentity_s *param_1,vec3_t *param_2)
+void __thiscall GTurretMP::GetTargetEyePosition(GTurretMP *this,gentity_s *target,vec3_t *outEyePos)
 
 {
   float fVar1;
   bool bVar2;
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this_00;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (target == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x13e,
                        ASSERT_TYPE_ASSERT,"( target )","%s");
   }
-  if (param_1->sentient == (sentient_s *)0x0) {
+  if (target->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"( target->sentient )","%s");
   }
-  if (param_1->client == (gclient_s *)0x0) {
-    Sentient_GetEyePosition(param_1->sentient,param_2);
+  if (target->client == (gclient_s *)0x0) {
+    Sentient_GetEyePosition(target->sentient,outEyePos);
   }
   else {
-    this_00 = &(param_1->client->ps).eFlags;
+    this_00 = &(target->client->ps).eFlags;
     if (this_00 ==
         (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *)
         0x0) {
@@ -951,7 +948,7 @@ void __thiscall GTurretMP::GetTargetEyePosition(GTurretMP *this,gentity_s *param
       bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
               ::TestFlagInternal(this_00,ACTIVE,7);
       if (!bVar2) {
-        G_Client_GetEyePosition(&param_1->client->ps,param_2);
+        G_Client_GetEyePosition(&target->client->ps,outEyePos);
         return;
       }
       bVar2 = Com_GameMode_SupportsFeature(TURRET_REMOTE_CONTROL);
@@ -963,11 +960,11 @@ void __thiscall GTurretMP::GetTargetEyePosition(GTurretMP *this,gentity_s *param
                            ,"%s");
       }
     }
-    param_2->v[0] = (param_1->r).currentOrigin.v[0];
-    param_2->v[1] = (param_1->r).currentOrigin.v[1];
-    fVar1 = (param_1->r).currentOrigin.v[2];
-    param_2->v[2] = fVar1;
-    param_2->v[2] = fVar1 + (param_1->client->ps).viewHeightCurrent;
+    outEyePos->v[0] = (target->r).currentOrigin.v[0];
+    outEyePos->v[1] = (target->r).currentOrigin.v[1];
+    fVar1 = (target->r).currentOrigin.v[2];
+    outEyePos->v[2] = fVar1;
+    outEyePos->v[2] = fVar1 + (target->client->ps).viewHeightCurrent;
   }
   return;
 }
@@ -1001,18 +998,18 @@ bool __thiscall GTurretMP::RestrictUsageToOwner(GTurretMP *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GTurretMP::SetMinimapVisible(GTurretMP *this,gentity_s *param_1,int param_2,char *param_3)
+GTurretMP::SetMinimapVisible(GTurretMP *this,gentity_s *self,int isVisible,char *sentryType)
 
 {
   uint *puVar1;
   int iVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (self == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_turret_mp.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"( self )","%s");
   }
-  if (param_2 == 0) {
+  if (isVisible == 0) {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gamemode_flags.h",0xd4,
@@ -1020,7 +1017,7 @@ GTurretMP::SetMinimapVisible(GTurretMP *this,gentity_s *param_1,int param_2,char
                          "%s\n\tThis function must be used in a MP-only context");
     }
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::ClearFlagInternal(&(param_1->s).lerp,ACTIVE,0x13);
+    ::ClearFlagInternal(&(self->s).lerp,ACTIVE,0x13);
   }
   else {
     if (GameModeFlagValues::ms_mpValue != ACTIVE) {
@@ -1030,16 +1027,16 @@ GTurretMP::SetMinimapVisible(GTurretMP *this,gentity_s *param_1,int param_2,char
                          "%s\n\tThis function must be used in a MP-only context");
     }
     GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-    ::SetFlagInternal(&(param_1->s).lerp,ACTIVE,0x13);
-    if (param_3 != (char *)0x0) {
-      iVar2 = I_stricmp(param_3,"buddy_turret");
+    ::SetFlagInternal(&(self->s).lerp,ACTIVE,0x13);
+    if (sentryType != (char *)0x0) {
+      iVar2 = I_stricmp(sentryType,"buddy_turret");
       if (iVar2 == 0) {
-        puVar1 = (param_1->s).lerp.u.coverWall.coverGrid + 5;
+        puVar1 = (self->s).lerp.u.coverWall.coverGrid + 5;
         *puVar1 = *puVar1 | 8;
       }
-      iVar2 = I_stricmp(param_3,"micro_turret");
+      iVar2 = I_stricmp(sentryType,"micro_turret");
       if (iVar2 == 0) {
-        puVar1 = (param_1->s).lerp.u.coverWall.coverGrid + 5;
+        puVar1 = (self->s).lerp.u.coverWall.coverGrid + 5;
         *puVar1 = *puVar1 | 0x10;
       }
     }
@@ -1058,29 +1055,29 @@ GTurretMP::SetMinimapVisible(GTurretMP *this,gentity_s *param_1,int param_2,char
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __thiscall GTurretMP::ScrSetTeam(GTurretMP *this,scrContext_t *param_1,scr_string_t param_2)
+void __thiscall GTurretMP::ScrSetTeam(GTurretMP *this,scrContext_t *scrContext,scr_string_t team)
 
 {
   bool bVar1;
-  char *pcVar2;
-  scr_string_t **ppsVar3;
-  uint uVar4;
+  char *error;
+  scr_string_t **ppsVar2;
+  uint uVar3;
   
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
-    uVar4 = 1;
-    ppsVar3 = ::S_TEAMS_SP_SCR_STRINGS;
+    uVar3 = 1;
+    ppsVar2 = ::S_TEAMS_SP_SCR_STRINGS;
     do {
-      ppsVar3 = ppsVar3 + 1;
-      if (param_2 == **ppsVar3) {
-        *(uint *)&this->field_0x80 = uVar4;
+      ppsVar2 = ppsVar2 + 1;
+      if (team == **ppsVar2) {
+        *(uint *)&this->field_0x80 = uVar3;
         return;
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 5);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 5);
   }
   else {
-    if (param_2 == scr_const.freelook) {
+    if (team == scr_const.freelook) {
       bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (!bVar1) {
         *(undefined4 *)&this->field_0x80 = 0xcb;
@@ -1092,22 +1089,22 @@ void __thiscall GTurretMP::ScrSetTeam(GTurretMP *this,scrContext_t *param_1,scr_
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                          ,"%s\n\tFreeLook is MP only");
     }
-    uVar4 = 0;
-    ppsVar3 = ::S_TEAMS_MP_SCR_STRINGS;
+    uVar3 = 0;
+    ppsVar2 = ::S_TEAMS_MP_SCR_STRINGS;
     do {
-      if (param_2 == **ppsVar3) {
-        *(uint *)&this->field_0x80 = uVar4;
+      if (team == **ppsVar2) {
+        *(uint *)&this->field_0x80 = uVar3;
         return;
       }
-      uVar4 = uVar4 + 1;
-      ppsVar3 = ppsVar3 + 1;
-    } while (uVar4 < 0xcb);
-    if ((param_2 == scr_const.none) || (param_2 == scr_const.neutral)) goto LAB_140d8f02e;
+      uVar3 = uVar3 + 1;
+      ppsVar2 = ppsVar2 + 1;
+    } while (uVar3 < 0xcb);
+    if ((team == scr_const.none) || (team == scr_const.neutral)) goto LAB_140d8f02e;
   }
-  if (param_2 != scr_const.only_sky) {
-    SL_ConvertToString(param_2);
-    pcVar2 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_3430,param_1,pcVar2);
+  if (team != scr_const.only_sky) {
+    SL_ConvertToString(team);
+    error = ::va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_3430,scrContext,error);
     return;
   }
 LAB_140d8f02e:

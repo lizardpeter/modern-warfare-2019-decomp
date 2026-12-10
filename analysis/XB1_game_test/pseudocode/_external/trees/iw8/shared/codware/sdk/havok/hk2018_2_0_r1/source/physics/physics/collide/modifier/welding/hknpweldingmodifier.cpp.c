@@ -10,8 +10,8 @@
 
 void __cdecl
 `anonymous_namespace'::_neighborWeld
-          (hknpSimulationThreadContext *param_1,hknpSolverInfo *param_2,WeldingInfo *param_3,
-          hkArrayView<hknpManifoldHeaderPair> *param_4,LinkedRange *param_5)
+          (hknpSimulationThreadContext *tl,hknpSolverInfo *solverInfo,WeldingInfo *wInfo,
+          hkArrayView<hknpManifoldHeaderPair> *manifolds,LinkedRange *cachedJacobians)
 
 {
   undefined4 uVar1;
@@ -21,29 +21,29 @@ void __cdecl
   LinkedRange *pLVar5;
   hknpManifold *phVar6;
   longlong lVar7;
-  hknpSolverInfo *phVar8;
-  uint uVar9;
-  hkMemoryRouter *phVar10;
-  ManifoldData *pMVar11;
-  hknpWorldEx *phVar12;
-  hknpStreamContactJacobian *phVar13;
-  int iVar14;
-  float fVar15;
-  void *pvVar16;
-  ulonglong uVar17;
-  longlong lVar18;
-  ManifoldData *pMVar19;
-  int iVar20;
-  hknpManifoldHeaderPair *phVar21;
-  ushort *puVar22;
-  ulong64 uVar23;
-  byte bVar24;
-  hknpManifold **pphVar25;
-  int iVar26;
-  uint uVar27;
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
+  hknpSolverInfo *si;
+  uint uVar8;
+  hkMemoryRouter *phVar9;
+  ManifoldData *extraDatas;
+  hknpWorldEx *phVar10;
+  hknpStreamContactJacobian *jh;
+  int iVar11;
+  float fVar12;
+  void *pvVar13;
+  ulonglong uVar14;
+  longlong lVar15;
+  ManifoldData *pMVar16;
+  int iVar17;
+  hknpManifoldHeaderPair *phVar18;
+  ushort *puVar19;
+  ulong64 uVar20;
+  byte bVar21;
+  hknpManifold **pphVar22;
+  int iVar23;
+  uint numBytes;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [16];
   undefined1 auStackY_148 [32];
   Reader local_100;
   LinkedRange *local_e8;
@@ -54,204 +54,204 @@ void __cdecl
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  phVar21 = param_4->m_end;
-  phVar4 = param_4->m_begin;
-  local_e8 = param_5;
-  iVar26 = (int)((longlong)phVar21 - (longlong)phVar4 >> 4);
-  if (iVar26 != 0) {
-    iVar14 = 0;
-    for (pLVar5 = param_5; pLVar5 != (LinkedRange *)0x0; pLVar5 = pLVar5->m_next) {
-      iVar14 = iVar14 + *(int *)&pLVar5->field_0xc;
+  phVar18 = manifolds->m_end;
+  phVar4 = manifolds->m_begin;
+  local_e8 = cachedJacobians;
+  iVar23 = (int)((longlong)phVar18 - (longlong)phVar4 >> 4);
+  if (iVar23 != 0) {
+    iVar11 = 0;
+    for (pLVar5 = cachedJacobians; pLVar5 != (LinkedRange *)0x0; pLVar5 = pLVar5->m_next) {
+      iVar11 = iVar11 + *(int *)&pLVar5->field_0xc;
     }
-    local_e0 = param_2;
-    local_d8 = param_4;
-    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar10 == (hkMemoryRouter *)0x0) {
-      phVar10 = hkMemoryRouter::s_fallbackRouter;
+    local_e0 = solverInfo;
+    local_d8 = manifolds;
+    phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar9 == (hkMemoryRouter *)0x0) {
+      phVar9 = hkMemoryRouter::s_fallbackRouter;
     }
-    uVar27 = (iVar14 + iVar26) * 0x60 + 0x7fU & 0xffffff80;
-    pMVar11 = (phVar10->m_stack).m_cur;
-    pvVar16 = (void *)((longlong)&pMVar11->m_distance + (longlong)(int)uVar27);
-    if (((phVar10->m_stack).m_slabSize < (int)uVar27) || ((phVar10->m_stack).m_end < pvVar16)) {
-      pMVar11 = hkLifoAllocator::allocateFromNewSlab(&phVar10->m_stack,uVar27);
+    numBytes = (iVar11 + iVar23) * 0x60 + 0x7fU & 0xffffff80;
+    extraDatas = (phVar9->m_stack).m_cur;
+    pvVar13 = (void *)((longlong)&extraDatas->m_distance + (longlong)(int)numBytes);
+    if (((phVar9->m_stack).m_slabSize < (int)numBytes) || ((phVar9->m_stack).m_end < pvVar13)) {
+      extraDatas = hkLifoAllocator::allocateFromNewSlab(&phVar9->m_stack,numBytes);
     }
     else {
-      (phVar10->m_stack).m_cur = pvVar16;
+      (phVar9->m_stack).m_cur = pvVar13;
     }
-    lVar18 = (longlong)iVar26;
-    phVar12 = param_1->m_world;
+    lVar15 = (longlong)iVar23;
+    phVar10 = tl->m_world;
     local_d0 = (hknpBody *)
                ((ulonglong)((phVar4->m_header->m_bodyIds).m_bodyA.m_serialAndIndex & 0xffffff) *
-                0xb0 + *(longlong *)&phVar12->field_0x38);
-    if (0 < iVar26) {
-      puVar22 = &pMVar11->m_weldedBy;
-      pphVar25 = &phVar4->m_manifold;
+                0xb0 + *(longlong *)&phVar10->field_0x38);
+    if (0 < iVar23) {
+      puVar19 = &extraDatas->m_weldedBy;
+      pphVar22 = &phVar4->m_manifold;
       do {
-        phVar6 = *pphVar25;
+        phVar6 = *pphVar22;
         hVar2.m_quad = *(__m128 *)&phVar6->_padding_;
-        *(__m128 *)(puVar22 + 0xf) = hVar2.m_quad;
-        bVar24 = *(byte *)((longlong)&phVar6->m_collisionCache->_padding_ + 4);
-        ((hkFlags<hknpNeighborWeldingUtil::ManifoldData::Flags,unsigned_char> *)(puVar22 + -1))->
+        *(__m128 *)(puVar19 + 0xf) = hVar2.m_quad;
+        bVar21 = *(byte *)((longlong)&phVar6->m_collisionCache->_padding_ + 4);
+        ((hkFlags<hknpNeighborWeldingUtil::ManifoldData::Flags,unsigned_char> *)(puVar19 + -1))->
         m_storage = '\0';
-        bVar24 = bVar24 & 3;
-        *(byte *)((longlong)puVar22 + -1) = bVar24;
-        *(hknpManifold **)(puVar22 + 3) = *pphVar25;
-        *puVar22 = 0;
-        *(hknpManifoldCollisionCache **)(puVar22 + 7) = phVar6->m_collisionCache;
-        ((ManifoldData *)(puVar22 + -9))->m_distance = *(float *)((longlong)&phVar6->_padding_ + 4);
-        uVar23 = (phVar6->m_gskPosition).m_quad.m128_u64[1];
-        (((hkVector4f *)(puVar22 + 0x1f))->m_quad).m128_u64[0] =
+        bVar21 = bVar21 & 3;
+        *(byte *)((longlong)puVar19 + -1) = bVar21;
+        *(hknpManifold **)(puVar19 + 3) = *pphVar22;
+        *puVar19 = 0;
+        *(hknpManifoldCollisionCache **)(puVar19 + 7) = phVar6->m_collisionCache;
+        ((ManifoldData *)(puVar19 + -9))->m_distance = *(float *)((longlong)&phVar6->_padding_ + 4);
+        uVar20 = (phVar6->m_gskPosition).m_quad.m128_u64[1];
+        (((hkVector4f *)(puVar19 + 0x1f))->m_quad).m128_u64[0] =
              (phVar6->m_gskPosition).m_quad.m128_u64[0];
-        *(ulong64 *)(puVar22 + 0x23) = uVar23;
-        ((hknpBodyId *)(puVar22 + 1))->m_serialAndIndex =
-             (((hknpManifoldHeaderPair *)(pphVar25 + -1))->m_header->m_bodyIds).m_bodyB.
+        *(ulong64 *)(puVar19 + 0x23) = uVar20;
+        ((hknpBodyId *)(puVar19 + 1))->m_serialAndIndex =
+             (((hknpManifoldHeaderPair *)(pphVar22 + -1))->m_header->m_bodyIds).m_bodyB.
              m_serialAndIndex;
         if (phVar6->m_numVerticesOfQuad != '\0') {
-          ((hkFlags<hknpNeighborWeldingUtil::ManifoldData::Flags,unsigned_char> *)(puVar22 + -1))->
+          ((hkFlags<hknpNeighborWeldingUtil::ManifoldData::Flags,unsigned_char> *)(puVar19 + -1))->
           m_storage = '\x01';
         }
         _Var3 = *(__m128 *)&phVar6->_padding_;
-        *(__m128 *)(puVar22 + 0x17) = _Var3;
-        auVar28 = vdpps_avx((undefined1  [16])_Var3,(undefined1  [16])hVar2.m_quad,0x7f);
-        auVar29 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],
+        *(__m128 *)(puVar19 + 0x17) = _Var3;
+        auVar24 = vdpps_avx((undefined1  [16])_Var3,(undefined1  [16])hVar2.m_quad,0x7f);
+        auVar25 = vsubps_avx((undefined1  [16])g_vectorfConstants[6],
                              (undefined1  [16])g_vectorfConstants[0x1f]);
-        if (auVar29._0_4_ < auVar28._0_4_) {
-          *(uchar *)((longlong)puVar22 + -1) = '\x03';
-          bVar24 = 3;
-          *(__m128 *)(puVar22 + 0xf) = _Var3;
+        if (auVar25._0_4_ < auVar24._0_4_) {
+          *(uchar *)((longlong)puVar19 + -1) = '\x03';
+          bVar21 = 3;
+          *(__m128 *)(puVar19 + 0xf) = _Var3;
         }
-        uVar9 = (phVar6->m_shapeKeyA).m_value;
-        if (uVar9 == 0xffffffff) {
-          uVar9 = 0;
+        uVar8 = (phVar6->m_shapeKeyA).m_value;
+        if (uVar8 == 0xffffffff) {
+          uVar8 = 0;
         }
-        uVar23 = (ulonglong)uVar9 << 0x20;
-        if (bVar24 != 3) {
+        uVar20 = (ulonglong)uVar8 << 0x20;
+        if (bVar21 != 3) {
           uVar1 = *(undefined4 *)((longlong)&phVar6->_padding_ + 4);
-          auVar29._4_4_ = uVar1;
-          auVar29._0_4_ = uVar1;
-          auVar29._8_4_ = uVar1;
-          auVar29._12_4_ = uVar1;
-          fVar15 = (float)((int)(phVar6->m_collisionCache->m_maximumPenetration).m_value << 0x10);
-          auVar30._0_4_ = fVar15 * g_vectorfConstants[0x1a].m128_f32[0] * auVar28._0_4_;
-          auVar30._4_4_ = fVar15 * g_vectorfConstants[0x1a].m128_f32[1] * auVar28._4_4_;
-          auVar30._8_4_ = fVar15 * g_vectorfConstants[0x1a].m128_f32[2] * auVar28._8_4_;
-          auVar30._12_4_ = fVar15 * g_vectorfConstants[0x1a].m128_f32[3] * auVar28._12_4_;
-          auVar28 = vsubps_avx(auVar29,auVar30);
-          uVar23 = uVar23 | ((ulonglong)(uint)((int)auVar28._0_4_ >> 0x1f) | 0x80000000) ^
-                            (ulonglong)auVar28._0_4_;
+          auVar25._4_4_ = uVar1;
+          auVar25._0_4_ = uVar1;
+          auVar25._8_4_ = uVar1;
+          auVar25._12_4_ = uVar1;
+          fVar12 = (float)((int)(phVar6->m_collisionCache->m_maximumPenetration).m_value << 0x10);
+          auVar26._0_4_ = fVar12 * g_vectorfConstants[0x1a].m128_f32[0] * auVar24._0_4_;
+          auVar26._4_4_ = fVar12 * g_vectorfConstants[0x1a].m128_f32[1] * auVar24._4_4_;
+          auVar26._8_4_ = fVar12 * g_vectorfConstants[0x1a].m128_f32[2] * auVar24._8_4_;
+          auVar26._12_4_ = fVar12 * g_vectorfConstants[0x1a].m128_f32[3] * auVar24._12_4_;
+          auVar24 = vsubps_avx(auVar25,auVar26);
+          uVar20 = uVar20 | ((ulonglong)(uint)((int)auVar24._0_4_ >> 0x1f) | 0x80000000) ^
+                            (ulonglong)auVar24._0_4_;
         }
-        *(ulong64 *)(puVar22 + -5) = uVar23;
-        pphVar25 = pphVar25 + 2;
-        puVar22 = puVar22 + 0x30;
-        lVar18 = lVar18 + -1;
-      } while (lVar18 != 0);
-      phVar21 = param_4->m_end;
-      phVar12 = param_1->m_world;
+        *(ulong64 *)(puVar19 + -5) = uVar20;
+        pphVar22 = pphVar22 + 2;
+        puVar19 = puVar19 + 0x30;
+        lVar15 = lVar15 + -1;
+      } while (lVar15 != 0);
+      phVar18 = manifolds->m_end;
+      phVar10 = tl->m_world;
     }
-    iVar26 = 0;
-    iVar14 = 0;
-    if (param_5 != (LinkedRange *)0x0) {
+    iVar23 = 0;
+    iVar11 = 0;
+    if (cachedJacobians != (LinkedRange *)0x0) {
       do {
-        phVar8 = local_e0;
-        if (*(int *)&param_5->field_0xc == 0) {
+        si = local_e0;
+        if (*(int *)&cachedJacobians->field_0xc == 0) {
           local_100.m_currentByteLocation = (char *)0x0;
         }
         else {
-          local_100.m_currentBlock = *(Block **)param_5;
-          local_100.m_numElementsToReadInThisBlock = (int)*(ushort *)&param_5->field_0xa;
+          local_100.m_currentBlock = *(Block **)cachedJacobians;
+          local_100.m_numElementsToReadInThisBlock = (int)*(ushort *)&cachedJacobians->field_0xa;
           local_100.m_numElementsToReadInOtherBlocks =
-               *(int *)&param_5->field_0xc - local_100.m_numElementsToReadInThisBlock;
+               *(int *)&cachedJacobians->field_0xc - local_100.m_numElementsToReadInThisBlock;
           local_100.m_currentByteLocation =
-               (char *)((local_100.m_currentBlock)->m_data + *(ushort *)&param_5->field_0x8);
-          if (*(ushort *)&param_5->field_0xa == 0) {
+               (char *)((local_100.m_currentBlock)->m_data + *(ushort *)&cachedJacobians->field_0x8)
+          ;
+          if (*(ushort *)&cachedJacobians->field_0xa == 0) {
             local_100.m_currentByteLocation = (char *)(hknpStreamContactJacobian *)0x0;
           }
         }
-        iVar14 = iVar26;
+        iVar11 = iVar23;
         if ((hknpStreamContactJacobian *)local_100.m_currentByteLocation !=
             (hknpStreamContactJacobian *)0x0) {
-          iVar20 = (int)((longlong)param_4->m_end - (longlong)param_4->m_begin >> 4) + iVar26;
-          phVar13 = (hknpStreamContactJacobian *)local_100.m_currentByteLocation;
+          iVar17 = (int)((longlong)manifolds->m_end - (longlong)manifolds->m_begin >> 4) + iVar23;
+          jh = (hknpStreamContactJacobian *)local_100.m_currentByteLocation;
           do {
-            pMVar19 = pMVar11 + iVar20;
-            pMVar19->m_manifold = (hknpManifold *)0x0;
-            uVar23 = (phVar13->m_normal).m_quad.m128_u64[1];
-            (pMVar19->m_normal).m_quad.m128_u64[0] = (phVar13->m_normal).m_quad.m128_u64[0];
-            (pMVar19->m_normal).m_quad.m128_u64[1] = uVar23;
-            uVar23 = (phVar13->m_normal).m_quad.m128_u64[1];
-            (pMVar19->m_triangleNormal).m_quad.m128_u64[0] = (phVar13->m_normal).m_quad.m128_u64[0];
-            (pMVar19->m_triangleNormal).m_quad.m128_u64[1] = uVar23;
-            pMVar19->m_dimB = phVar13->m_dimB;
-            fVar15 = hknpStreamContactJacobianUtil::calcMinDistance(phVar13,phVar8);
-            pMVar19->m_distance = fVar15;
-            (pMVar19->m_flags).m_storage = '\x05';
-            pMVar19->m_cache = phVar13->m_manifoldCache;
-            lVar18 = *(longlong *)&param_1->m_world->field_0x38;
-            lVar7 = *(longlong *)&param_1->m_world->field_0x178;
+            pMVar16 = extraDatas + iVar17;
+            pMVar16->m_manifold = (hknpManifold *)0x0;
+            uVar20 = (jh->m_normal).m_quad.m128_u64[1];
+            (pMVar16->m_normal).m_quad.m128_u64[0] = (jh->m_normal).m_quad.m128_u64[0];
+            (pMVar16->m_normal).m_quad.m128_u64[1] = uVar20;
+            uVar20 = (jh->m_normal).m_quad.m128_u64[1];
+            (pMVar16->m_triangleNormal).m_quad.m128_u64[0] = (jh->m_normal).m_quad.m128_u64[0];
+            (pMVar16->m_triangleNormal).m_quad.m128_u64[1] = uVar20;
+            pMVar16->m_dimB = jh->m_dimB;
+            fVar12 = hknpStreamContactJacobianUtil::calcMinDistance(jh,si);
+            pMVar16->m_distance = fVar12;
+            (pMVar16->m_flags).m_storage = '\x05';
+            pMVar16->m_cache = jh->m_manifoldCache;
+            lVar15 = *(longlong *)&tl->m_world->field_0x38;
+            lVar7 = *(longlong *)&tl->m_world->field_0x178;
             hknpStreamContactJacobianUtil::calculateManifold
-                      (phVar8,phVar13,
+                      (si,jh,(hknpMotion *)
+                             ((ulonglong)
+                              *(uint *)((ulonglong)((jh->m_bodyA).m_serialAndIndex & 0xffffff) *
+                                        0xb0 + 0x40 + lVar15) * 0x80 + lVar7),
                        (hknpMotion *)
                        ((ulonglong)
-                        *(uint *)((ulonglong)((phVar13->m_bodyA).m_serialAndIndex & 0xffffff) * 0xb0
-                                  + 0x40 + lVar18) * 0x80 + lVar7),
-                       (hknpMotion *)
-                       ((ulonglong)
-                        *(uint *)((ulonglong)((phVar13->m_bodyB).m_serialAndIndex & 0xffffff) * 0xb0
-                                  + 0x40 + lVar18) * 0x80 + lVar7),DONT_BACKSTEP,&local_c8);
-            auVar28._4_4_ = local_c8.m_minimumDistance;
-            auVar28._0_4_ = local_c8.m_minimumDistance;
-            auVar28._8_4_ = local_c8.m_minimumDistance;
-            auVar28._12_4_ = local_c8.m_minimumDistance;
-            auVar28 = vcmpps_avx(auVar28,(undefined1  [16])local_c8.m_distances,0);
-            iVar14 = vmovmskps_avx(auVar28);
-            iVar26 = iVar26 + 1;
-            iVar20 = iVar20 + 1;
-            (pMVar19->m_gskPosition).m_quad =
-                 local_c8.m_positions[hkVector4Comparison_maskToFirstIndexElseNeg1[iVar14]].m_quad;
-            uVar9 = *(uint *)((longlong)&phVar13->m_manifoldCache->_padding_ + 4);
-            uVar17 = (ulonglong)uVar9;
-            if (uVar9 == 0xffffffff) {
-              uVar17 = 0;
+                        *(uint *)((ulonglong)((jh->m_bodyB).m_serialAndIndex & 0xffffff) * 0xb0 +
+                                  0x40 + lVar15) * 0x80 + lVar7),DONT_BACKSTEP,&local_c8);
+            auVar24._4_4_ = local_c8.m_minimumDistance;
+            auVar24._0_4_ = local_c8.m_minimumDistance;
+            auVar24._8_4_ = local_c8.m_minimumDistance;
+            auVar24._12_4_ = local_c8.m_minimumDistance;
+            auVar24 = vcmpps_avx(auVar24,(undefined1  [16])local_c8.m_distances,0);
+            iVar11 = vmovmskps_avx(auVar24);
+            iVar23 = iVar23 + 1;
+            iVar17 = iVar17 + 1;
+            (pMVar16->m_gskPosition).m_quad =
+                 local_c8.m_positions[hkVector4Comparison_maskToFirstIndexElseNeg1[iVar11]].m_quad;
+            uVar8 = *(uint *)((longlong)&jh->m_manifoldCache->_padding_ + 4);
+            uVar14 = (ulonglong)uVar8;
+            if (uVar8 == 0xffffffff) {
+              uVar14 = 0;
             }
-            pMVar19->m_manifoldPriority = uVar17 << 0x20;
+            pMVar16->m_manifoldPriority = uVar14 << 0x20;
             local_100.m_numElementsToReadInThisBlock = local_100.m_numElementsToReadInThisBlock - 1;
             if (local_100.m_numElementsToReadInThisBlock < 1) {
-              phVar13 = hkBlockStream::Reader::advanceToNewBlock(&local_100);
+              jh = hkBlockStream::Reader::advanceToNewBlock(&local_100);
             }
             else {
-              phVar13 = (hknpStreamContactJacobian *)
-                        ((hkPackedUnitVector<4> *)((longlong)local_100.m_currentByteLocation + 0x40)
-                        + (ulonglong)phVar13->m_sizeDiv16 * 2 + -8);
-              local_100.m_currentByteLocation = (char *)phVar13;
+              jh = (hknpStreamContactJacobian *)
+                   ((hkPackedUnitVector<4> *)((longlong)local_100.m_currentByteLocation + 0x40) +
+                   (ulonglong)jh->m_sizeDiv16 * 2 + -8);
+              local_100.m_currentByteLocation = (char *)jh;
             }
-            param_5 = local_e8;
-            param_4 = local_d8;
-            iVar14 = iVar26;
-          } while (phVar13 != (hknpStreamContactJacobian *)0x0);
+            cachedJacobians = local_e8;
+            manifolds = local_d8;
+            iVar11 = iVar23;
+          } while (jh != (hknpStreamContactJacobian *)0x0);
         }
-        param_5 = param_5->m_next;
-        local_e8 = param_5;
-        iVar26 = iVar14;
-      } while (param_5 != (LinkedRange *)0x0);
-      phVar21 = param_4->m_end;
-      phVar12 = param_1->m_world;
+        cachedJacobians = cachedJacobians->m_next;
+        local_e8 = cachedJacobians;
+        iVar23 = iVar11;
+      } while (cachedJacobians != (LinkedRange *)0x0);
+      phVar18 = manifolds->m_end;
+      phVar10 = tl->m_world;
       local_e8 = (LinkedRange *)0x0;
     }
     hknpNeighborWeldingUtil::neighborWeld
-              (param_1,local_d0,local_e0,pMVar11,
-               (int)((longlong)phVar21 - (longlong)param_4->m_begin >> 4) + iVar14,
-               *(hknpBodyIntegrator **)&phVar12->field_0x8d0);
-    phVar10 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar10 == (hkMemoryRouter *)0x0) {
-      phVar10 = hkMemoryRouter::s_fallbackRouter;
+              (tl,local_d0,local_e0,extraDatas,
+               (int)((longlong)phVar18 - (longlong)manifolds->m_begin >> 4) + iVar11,
+               *(hknpBodyIntegrator **)&phVar10->field_0x8d0);
+    phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar9 == (hkMemoryRouter *)0x0) {
+      phVar9 = hkMemoryRouter::s_fallbackRouter;
     }
-    if ((((phVar10->m_stack).m_slabSize < (int)uVar27) ||
-        ((void *)((longlong)&pMVar11->m_distance + (longlong)(int)uVar27) !=
-         (phVar10->m_stack).m_cur)) || ((phVar10->m_stack).m_firstNonLifoEnd == pMVar11)) {
-      hkLifoAllocator::slowBlockFree(&phVar10->m_stack,pMVar11,uVar27);
+    if ((((phVar9->m_stack).m_slabSize < (int)numBytes) ||
+        ((void *)((longlong)&extraDatas->m_distance + (longlong)(int)numBytes) !=
+         (phVar9->m_stack).m_cur)) || ((phVar9->m_stack).m_firstNonLifoEnd == extraDatas)) {
+      hkLifoAllocator::slowBlockFree(&phVar9->m_stack,extraDatas,numBytes);
     }
     else {
-      (phVar10->m_stack).m_cur = pMVar11;
+      (phVar9->m_stack).m_cur = extraDatas;
     }
   }
   return;
@@ -278,10 +278,10 @@ hknpManifoldStreamIterator<hkBlockStream::Modifier>
 hknpManifoldStreamIterator<hkBlockStream::Modifier> * __thiscall
 hknpManifoldStreamIterator<hkBlockStream::Modifier>::
 hknpManifoldStreamIterator<hkBlockStream::Modifier>
-          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,Range *param_1)
+          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,Range *range)
 
 {
-  setToRange(this,param_1);
+  setToRange(this,range);
   return this;
 }
 
@@ -290,20 +290,20 @@ hknpManifoldStreamIterator<hkBlockStream::Modifier>
 
 void __thiscall
 hknpManifoldStreamIterator<hkBlockStream::Modifier>::setToRange
-          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,Range *param_1)
+          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,Range *range)
 
 {
   ushort uVar1;
   Block *pBVar2;
   hknpManifoldStreamHeader *phVar3;
   
-  if (param_1->m_numElements != 0) {
-    pBVar2 = param_1->m_startBlock;
+  if (range->m_numElements != 0) {
+    pBVar2 = range->m_startBlock;
     this->_padding_ = (longlong)pBVar2;
-    this->_padding_ = (longlong)(pBVar2->m_data + param_1->m_startByteOffset);
-    uVar1 = param_1->m_startBlockNumElements;
+    this->_padding_ = (longlong)(pBVar2->m_data + range->m_startByteOffset);
+    uVar1 = range->m_startBlockNumElements;
     *(uint *)((longlong)&this->_padding_ + 4) = (uint)uVar1;
-    *(uint *)&this->_padding_ = param_1->m_numElements - (uint)uVar1;
+    *(uint *)&this->_padding_ = range->m_numElements - (uint)uVar1;
     if (uVar1 != 0) goto LAB_142f8bb1d;
   }
   this->_padding_ = 0;
@@ -338,9 +338,9 @@ LAB_142f8bb5c:
 
 void __thiscall
 hknpTriangleWeldingModifier::postCompositeCollideCallback
-          (hknpTriangleWeldingModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,WeldingInfo *param_3,hknpCdBodyBase *param_4,
-          hknpCdBodyBase *param_5,Range *param_6)
+          (hknpTriangleWeldingModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,WeldingInfo *wInfo,hknpCdBodyBase *cdBodyA,
+          hknpCdBodyBase *cdBodyB,Range *manifoldRange)
 
 {
   float *pfVar1;
@@ -413,19 +413,19 @@ hknpTriangleWeldingModifier::postCompositeCollideCallback
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtTriangleWelding");
   }
-  auVar34 = vsubps_avx((undefined1  [16])(param_4->m_motion->m_linearVelocityAndSpeedLimit).m_quad,
-                       (undefined1  [16])(param_5->m_motion->m_linearVelocityAndSpeedLimit).m_quad);
+  auVar34 = vsubps_avx((undefined1  [16])(cdBodyA->m_motion->m_linearVelocityAndSpeedLimit).m_quad,
+                       (undefined1  [16])(cdBodyB->m_motion->m_linearVelocityAndSpeedLimit).m_quad);
   auVar40 = ZEXT1664(auVar34);
   hknpManifoldStreamIterator<hkBlockStream::Modifier>::
   hknpManifoldStreamIterator<hkBlockStream::Modifier>(&local_d70);
   phVar23 = (hknpManifold *)0x0;
-  if (param_6->m_numElements != 0) {
-    local_d70._padding_ = (longlong)param_6->m_startBlock;
+  if (manifoldRange->m_numElements != 0) {
+    local_d70._padding_ = (longlong)manifoldRange->m_startBlock;
     local_d70._padding_ =
-         (longlong)(((Block *)local_d70._padding_)->m_data + param_6->m_startByteOffset);
-    local_d70._padding_._4_4_ = (uint)param_6->m_startBlockNumElements;
-    local_d70._padding_._0_4_ = param_6->m_numElements - local_d70._padding_._4_4_;
-    if (param_6->m_startBlockNumElements != 0) goto LAB_142f8b401;
+         (longlong)(((Block *)local_d70._padding_)->m_data + manifoldRange->m_startByteOffset);
+    local_d70._padding_._4_4_ = (uint)manifoldRange->m_startBlockNumElements;
+    local_d70._padding_._0_4_ = manifoldRange->m_numElements - local_d70._padding_._4_4_;
+    if (manifoldRange->m_startBlockNumElements != 0) goto LAB_142f8b401;
   }
   local_d70._padding_ = 0;
 LAB_142f8b401:
@@ -498,7 +498,7 @@ LAB_142f8b43f:
               if ((auVar25._0_4_ < this->m_ignoreRelVelocity) &&
                  (auVar25 = vshufps_avx(ZEXT416(uVar44),ZEXT416(uVar44),0),
                  auVar25._0_4_ < auVar34._0_4_)) {
-                if ((param_4->m_shapeAtLod->m_dispatchType).m_storage == '\x03') {
+                if ((cdBodyA->m_shapeAtLod->m_dispatchType).m_storage == '\x03') {
                   local_d28.m_transform.m_rotation._0_8_ = g_vectorfConstants[0x20].m128_u64[0];
                   local_d28.m_transform.m_rotation._8_8_ = g_vectorfConstants[0x20].m128_u64[1];
                   local_d28.m_transform.m_rotation._16_8_ = g_vectorfConstants[0x21].m128_u64[0];
@@ -522,13 +522,13 @@ LAB_142f8b43f:
                   local_d28.m_shapeTagPath.m_size = 0;
                   local_d28.m_internal.m_flags.m_storage = 0xd;
                   local_d28.m_internal.m_numShapesStored = 0;
-                  phVar4 = param_4->m_body->m_shape;
+                  phVar4 = cdBodyA->m_body->m_shape;
                   (**(code **)(phVar4->_padding_ + 0xb0))
                             (phVar4,&(local_d70.m_manifold)->m_shapeKeyA,1,&local_d28);
                   phVar17 = (hknpTriangleShape *)local_d28.m_internal.m_shape;
                   if ((local_d28.m_internal.m_flags.m_storage >> 4 & 1) != 0) {
                     phVar17 = hknpShapeCollector::getTriangleShape
-                                        (&local_d28,0,param_1->m_triangleShapePrototypes[0]);
+                                        (&local_d28,0,tl->m_triangleShapePrototypes[0]);
                   }
                   auVar42 = auVar35._0_16_;
                   uVar2 = *(undefined4 *)&phVar17->field_0x20;
@@ -548,7 +548,7 @@ LAB_142f8b43f:
                   auVar36._8_8_ = phVar19->_padding_;
                 }
                 else {
-                  fVar3 = param_4->m_shapeAtLod->m_convexRadius;
+                  fVar3 = cdBodyA->m_shapeAtLod->m_convexRadius;
                   auVar37._4_4_ = fVar3;
                   auVar37._0_4_ = fVar3;
                   auVar37._8_4_ = fVar3;
@@ -745,7 +745,7 @@ LAB_142f8b87e:
 hknpManifoldStreamHeader * __thiscall
 hknpManifoldStreamIterator<hkBlockStream::Modifier>::
 advanceIterator<hknpManifoldStreamHeader_const_>
-          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,int param_1)
+          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,int sizeOfElement)
 
 {
   int *piVar1;
@@ -757,7 +757,7 @@ advanceIterator<hknpManifoldStreamHeader_const_>
   
   piVar1 = (int *)((longlong)&this->_padding_ + 4);
   *piVar1 = *piVar1 + -1;
-  phVar5 = (hknpManifoldStreamHeader *)((longlong)param_1 + this->_padding_);
+  phVar5 = (hknpManifoldStreamHeader *)((longlong)sizeOfElement + this->_padding_);
   iVar6 = *(int *)((longlong)&this->_padding_ + 4);
   this->_padding_ = (longlong)phVar5;
   if (0 < iVar6) {
@@ -790,7 +790,7 @@ advanceIterator<hknpManifoldStreamHeader_const_>
 
 hknpManifold * __thiscall
 hknpManifoldStreamIterator<hkBlockStream::Modifier>::advanceIterator<hknpManifold>
-          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,int param_1)
+          (hknpManifoldStreamIterator<hkBlockStream::Modifier> *this,int sizeOfElement)
 
 {
   int *piVar1;
@@ -802,7 +802,7 @@ hknpManifoldStreamIterator<hkBlockStream::Modifier>::advanceIterator<hknpManifol
   
   piVar1 = (int *)((longlong)&this->_padding_ + 4);
   *piVar1 = *piVar1 + -1;
-  phVar5 = (hknpManifold *)((longlong)param_1 + this->_padding_);
+  phVar5 = (hknpManifold *)((longlong)sizeOfElement + this->_padding_);
   iVar6 = *(int *)((longlong)&this->_padding_ + 4);
   this->_padding_ = (longlong)phVar5;
   if (0 < iVar6) {
@@ -836,9 +836,9 @@ hknpManifoldStreamIterator<hkBlockStream::Modifier>::advanceIterator<hknpManifol
 
 void __thiscall
 hknpNeighborWeldingModifier::weldManifolds
-          (hknpNeighborWeldingModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,WeldingInfo *param_3,
-          hkArrayView<hknpManifoldHeaderPair> *param_4,LinkedRange *param_5)
+          (hknpNeighborWeldingModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,WeldingInfo *wInfo,
+          hkArrayView<hknpManifoldHeaderPair> *manifolds,LinkedRange *cachedJacobians)
 
 {
   hkMonitorStream *this_00;
@@ -848,9 +848,9 @@ hknpNeighborWeldingModifier::weldManifolds
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtNeighborWelding");
   }
-  local_18.m_begin = param_4->m_begin;
-  local_18.m_end = param_4->m_end;
-  `anonymous_namespace'::_neighborWeld(param_1,param_2->m_solverInfo,param_3,&local_18,param_5);
+  local_18.m_begin = manifolds->m_begin;
+  local_18.m_end = manifolds->m_end;
+  `anonymous_namespace'::_neighborWeld(tl,sharedData->m_solverInfo,wInfo,&local_18,cachedJacobians);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
@@ -862,9 +862,9 @@ hknpNeighborWeldingModifier::weldManifolds
 
 void __thiscall
 hknpNeighborWeldingModifier::postCompositeCollideCallback
-          (hknpNeighborWeldingModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,WeldingInfo *param_3,hknpCdBodyBase *param_4,
-          hknpCdBodyBase *param_5,Range *param_6)
+          (hknpNeighborWeldingModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,WeldingInfo *wInfo,hknpCdBodyBase *cdBodyA,
+          hknpCdBodyBase *cdBodyB,Range *manifoldRange)
 
 {
   return;
@@ -878,8 +878,8 @@ hknpNeighborWeldingModifier::postCompositeCollideCallback
 
 GetClosestPointStatus __cdecl
 hknpMotionWeldingModifier_getClosestPoint
-          (void *param_1,void *param_2,GetClosestPointInput *param_3,Cache *param_4,
-          GetClosestPointOutput *param_5)
+          (void *shapeA,void *shapeB,GetClosestPointInput *input,Cache *cache,
+          GetClosestPointOutput *output)
 
 {
   GetClosestPointStatus GVar1;
@@ -888,7 +888,7 @@ hknpMotionWeldingModifier_getClosestPoint
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
-  GVar1 = hknpGsk::getClosestPoints(&local_128,param_1,param_2,param_3,DEFAULT,param_4,param_5);
+  GVar1 = hknpGsk::getClosestPoints(&local_128,shapeA,shapeB,input,DEFAULT,cache,output);
   return GVar1;
 }
 
@@ -898,12 +898,12 @@ hknpMotionWeldingModifier_getClosestPoint
 
 void __cdecl
 hknpMotionWeldingModifier_getSupportingVertices
-          (void *param_1,hkVector4f *param_2,void *param_3,hkTransformf *param_4,
-          GetSupportingVertexOut *param_5)
+          (void *shapeA,hkVector4f *directionA,void *shapeB,hkTransformf *bTa,
+          GetSupportingVertexOut *output)
 
 {
   (**(code **)*hknpConvexConvexShapeBaseInterfaceObject)
-            (hknpConvexConvexShapeBaseInterfaceObject,param_1,param_2,param_3,param_4,param_5);
+            (hknpConvexConvexShapeBaseInterfaceObject,shapeA,directionA,shapeB,bTa,output);
   return;
 }
 
@@ -919,9 +919,9 @@ hknpMotionWeldingModifier_getSupportingVertices
 
 void __thiscall
 hknpMotionWeldingModifier::postCompositeCollideCallback
-          (hknpMotionWeldingModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,WeldingInfo *param_3,hknpCdBodyBase *param_4,
-          hknpCdBodyBase *param_5,Range *param_6)
+          (hknpMotionWeldingModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,WeldingInfo *wInfo,hknpCdBodyBase *cdBodyABase,
+          hknpCdBodyBase *cdBodyBBase,Range *manifoldRange)
 
 {
   float *pfVar1;
@@ -933,24 +933,26 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
   undefined4 uVar7;
   longlong *plVar8;
   hknpTriangleShape *phVar9;
-  hknpManifoldCollisionCache *phVar10;
+  hknpManifoldCollisionCache *cache;
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
-  undefined8 uVar15;
-  hknpManifold *phVar16;
-  ulonglong uVar17;
-  bool bVar18;
-  uchar uVar19;
-  hkResult hVar20;
-  MotionWeldSetupResult MVar21;
-  int iVar22;
+  undefined8 uVar14;
+  hknpManifold *manifold;
+  ulonglong uVar15;
+  bool bVar16;
+  uchar uVar17;
+  hkResult hVar18;
+  MotionWeldSetupResult MVar19;
+  int iVar20;
   hkMonitorStream *this_00;
-  longlong lVar23;
-  hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *phVar24;
-  uchar *puVar25;
-  longlong lVar26;
+  longlong lVar21;
+  hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *phVar22;
+  uchar *puVar23;
+  longlong lVar24;
+  undefined1 auVar25 [16];
+  undefined1 auVar26 [16];
   undefined1 auVar27 [16];
   undefined1 auVar28 [16];
   undefined1 auVar29 [16];
@@ -960,21 +962,19 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
   undefined1 auVar33 [16];
   undefined1 auVar34 [16];
   undefined1 auVar35 [16];
-  undefined1 auVar36 [16];
-  undefined1 auVar37 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar38 [64];
-  __m128 _Var39;
+  undefined1 auVar36 [64];
+  __m128 _Var37;
   undefined1 in_ZMM7 [64];
-  undefined1 auVar40 [16];
+  undefined1 auVar38 [16];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar41 [64];
-  undefined1 auVar42 [16];
+  undefined1 auVar39 [64];
+  undefined1 auVar40 [16];
   undefined1 in_ZMM9 [64];
   undefined1 in_ZMM10 [64];
-  undefined1 auVar43 [16];
+  undefined1 auVar41 [16];
   undefined1 in_ZMM11 [64];
-  float fVar44;
+  float fVar42;
   undefined1 auStackY_1bd8 [32];
   float local_1b98 [2];
   float local_1b90 [2];
@@ -1029,7 +1029,7 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
   undefined1 local_48 [16];
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_1bd8;
-  local_1b88 = param_2;
+  local_1b88 = sharedData;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_1ad8 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -1043,17 +1043,17 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
   local_b78 = local_b68;
   local_d24 = 0xffff;
   local_d4 = 0xffff;
-  local_1b80._0_8_ = param_4->m_body;
-  local_1b80._8_8_ = param_4->m_motion;
-  local_1b80._16_8_ = param_4->m_shapeAtLod;
-  local_1b80._24_8_ = param_4->m_material;
+  local_1b80._0_8_ = cdBodyABase->m_body;
+  local_1b80._8_8_ = cdBodyABase->m_motion;
+  local_1b80._16_8_ = cdBodyABase->m_shapeAtLod;
+  local_1b80._24_8_ = cdBodyABase->m_material;
   local_17e8 = (hknpTriangleShape *)0x0;
   local_1918 = 0;
-  local_1b48._0_8_ = param_5->m_body;
-  local_1b48._8_8_ = param_5->m_motion;
-  local_1b48._16_8_ = param_5->m_shapeAtLod;
-  local_1b48._24_8_ = param_5->m_material;
-  local_1b28[0].m_value = (param_5->m_shapeKey).m_value;
+  local_1b48._0_8_ = cdBodyBBase->m_body;
+  local_1b48._8_8_ = cdBodyBBase->m_motion;
+  local_1b48._16_8_ = cdBodyBBase->m_shapeAtLod;
+  local_1b48._24_8_ = cdBodyBBase->m_material;
+  local_1b28[0].m_value = (cdBodyBBase->m_shapeKey).m_value;
   local_1810 = 0;
   local_1808 = 0xd;
   local_1958 = g_vectorfConstants[0x20];
@@ -1072,12 +1072,12 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
   local_ce8 = g_vectorfConstants[0x22];
   local_cd8 = g_vectorfConstants[0x23];
   local_ba8 = g_vectorfConstants[6];
-  plVar8 = *(longlong **)&param_1->m_world->field_0x8d0;
+  plVar8 = *(longlong **)&tl->m_world->field_0x8d0;
   hknpManifoldStreamIterator<hkBlockStream::Modifier>::
-  hknpManifoldStreamIterator<hkBlockStream::Modifier>(&local_1b10,param_6);
-  uVar15 = local_1b80._0_8_;
-  phVar9 = param_1->m_triangleShapePrototypes[0];
-  fVar44 = 1.1920929e-07;
+  hknpManifoldStreamIterator<hkBlockStream::Modifier>(&local_1b10,manifoldRange);
+  uVar14 = local_1b80._0_8_;
+  phVar9 = tl->m_triangleShapePrototypes[0];
+  fVar42 = 1.1920929e-07;
   local_1b90[0] = (float)((local_1b10.m_manifold)->m_shapeKeyA).m_value;
   local_1b80._32_4_ = local_1b90[0];
   if (*(undefined1 *)(local_1b80._16_8_ + 0x1c) == '\x03') {
@@ -1091,23 +1091,23 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
     local_1928 = *(__m128 *)(local_1b80._0_8_ + 0x30);
     local_1b98[0] = 1.1920929e-07;
     local_17f8 = g_vectorfConstants[6];
-    bVar18 = hkMatrix3Impl<float>::isApproximatelyEqual
+    bVar16 = hkMatrix3Impl<float>::isApproximatelyEqual
                        ((hkMatrix3Impl<float> *)local_1b80._0_8_,
                         (hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),local_1b98);
-    uVar17 = local_1808;
-    if (bVar18) {
+    uVar15 = local_1808;
+    if (bVar16) {
       local_1808 = local_1808 | 4;
-      auVar40 = vsubps_avx((undefined1  [16])*(__m128 *)(uVar15 + 0x30),
+      auVar38 = vsubps_avx((undefined1  [16])*(__m128 *)(uVar14 + 0x30),
                            (undefined1  [16])g_vectorfConstants[5]);
-      auVar28._0_8_ = auVar40._0_8_ & 0x7fffffff7fffffff;
-      auVar28._8_4_ = auVar40._8_4_ & 0x7fffffff;
-      auVar28._12_4_ = auVar40._12_4_ & 0x7fffffff;
-      auVar28 = vcmpps_avx(auVar28,(undefined1  [16])g_vectorfConstants[0x26],2);
-      auVar40 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-      auVar40 = vblendps_avx((undefined1  [16])0x0,auVar40,7);
-      auVar28 = vpand_avx(auVar40,auVar28);
-      if ((auVar40 & ~auVar28) == (undefined1  [16])0x0) {
-        local_1808 = uVar17 | 5;
+      auVar26._0_8_ = auVar38._0_8_ & 0x7fffffff7fffffff;
+      auVar26._8_4_ = auVar38._8_4_ & 0x7fffffff;
+      auVar26._12_4_ = auVar38._12_4_ & 0x7fffffff;
+      auVar26 = vcmpps_avx(auVar26,(undefined1  [16])g_vectorfConstants[0x26],2);
+      auVar38 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
+      auVar38 = vblendps_avx((undefined1  [16])0x0,auVar38,7);
+      auVar26 = vpand_avx(auVar38,auVar26);
+      if ((auVar38 & ~auVar26) == (undefined1  [16])0x0) {
+        local_1808 = uVar15 | 5;
       }
     }
     local_d24 = 0xffff;
@@ -1126,10 +1126,10 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
     local_1b58 = (hknpTriangleShape *)local_1b80._16_8_;
     local_1b50 = (__m128 *)local_1b80._0_8_;
   }
-  hVar20 = hknpMotionWeldingUtil::setupMotionWeldConfigBodyA
-                     ((hknpWeldingConfig *)&param_1->m_world->field_0x738,param_2->m_solverInfo,
+  hVar18 = hknpMotionWeldingUtil::setupMotionWeldConfigBodyA
+                     ((hknpWeldingConfig *)&tl->m_world->field_0x738,sharedData->m_solverInfo,
                       (hknpCdBody *)local_1b80,(hknpCdBodyBase *)local_1b48,&local_1ab8);
-  if ((-1 < hVar20.m_code) && ((hknpManifold *)local_1b10.m_header != (hknpManifold *)0x0)) {
+  if ((-1 < hVar18.m_code) && ((hknpManifold *)local_1b10.m_header != (hknpManifold *)0x0)) {
     local_48 = in_ZMM6._0_16_;
     local_58 = in_ZMM7._0_16_;
     local_68 = in_ZMM8._0_16_;
@@ -1137,20 +1137,20 @@ hknpMotionWeldingModifier::postCompositeCollideCallback
     local_88 = in_ZMM10._0_16_;
     local_98 = in_ZMM11._0_16_;
     do {
-      phVar16 = local_1b10.m_manifold;
-      uVar15 = local_1b80._0_8_;
+      manifold = local_1b10.m_manifold;
+      uVar14 = local_1b80._0_8_;
       fVar6 = (float)((local_1b10.m_manifold)->m_shapeKeyA).m_value;
       if ((float)local_1b80._32_4_ == fVar6) {
 LAB_142f8aa11:
-        uVar15 = local_1b48._0_8_;
-        local_1b28[0].m_value = (phVar16->m_shapeKeyB).m_value;
-        phVar9 = param_1->m_triangleShapePrototypes[1];
+        uVar14 = local_1b48._0_8_;
+        local_1b28[0].m_value = (manifold->m_shapeKeyB).m_value;
+        phVar9 = tl->m_triangleShapePrototypes[1];
         if (*(undefined1 *)(local_1b48._16_8_ + 0x1c) == '\x03') {
-          puVar25 = phVar16->m_scratch;
-          if (((phVar16->m_dataFields).m_storage & 4) == 0) {
-            puVar25 = (uchar *)0x0;
+          puVar23 = manifold->m_scratch;
+          if (((manifold->m_dataFields).m_storage & 4) == 0) {
+            puVar23 = (uchar *)0x0;
           }
-          if (puVar25 == (uchar *)0x0) {
+          if (puVar23 == (uchar *)0x0) {
             local_b98 = (hknpTriangleShape *)0x0;
             local_cc8 = 0;
             local_bc0 = 0;
@@ -1160,24 +1160,24 @@ LAB_142f8aa11:
             local_ce8 = *(__m128 *)(local_1b48._0_8_ + 0x20);
             local_cd8 = *(__m128 *)(local_1b48._0_8_ + 0x30);
             local_ba8 = g_vectorfConstants[6];
-            local_1b90[0] = fVar44;
-            bVar18 = hkMatrix3Impl<float>::isApproximatelyEqual
+            local_1b90[0] = fVar42;
+            bVar16 = hkMatrix3Impl<float>::isApproximatelyEqual
                                ((hkMatrix3Impl<float> *)local_1b48._0_8_,
                                 (hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),local_1b90);
-            uVar17 = local_bb8;
-            if (bVar18) {
+            uVar15 = local_bb8;
+            if (bVar16) {
               local_bb8 = local_bb8 | 4;
-              auVar40 = vsubps_avx((undefined1  [16])*(__m128 *)(uVar15 + 0x30),
+              auVar38 = vsubps_avx((undefined1  [16])*(__m128 *)(uVar14 + 0x30),
                                    (undefined1  [16])g_vectorfConstants[5]);
-              auVar30._0_8_ = auVar40._0_8_ & 0x7fffffff7fffffff;
-              auVar30._8_4_ = auVar40._8_4_ & 0x7fffffff;
-              auVar30._12_4_ = auVar40._12_4_ & 0x7fffffff;
-              auVar28 = vcmpps_avx(auVar30,(undefined1  [16])g_vectorfConstants[0x26],2);
-              auVar40 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-              auVar40 = vblendps_avx((undefined1  [16])0x0,auVar40,7);
-              auVar28 = vpand_avx(auVar40,auVar28);
-              if ((auVar40 & ~auVar28) == (undefined1  [16])0x0) {
-                local_bb8 = uVar17 | 5;
+              auVar28._0_8_ = auVar38._0_8_ & 0x7fffffff7fffffff;
+              auVar28._8_4_ = auVar38._8_4_ & 0x7fffffff;
+              auVar28._12_4_ = auVar38._12_4_ & 0x7fffffff;
+              auVar26 = vcmpps_avx(auVar28,(undefined1  [16])g_vectorfConstants[0x26],2);
+              auVar38 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
+              auVar38 = vblendps_avx((undefined1  [16])0x0,auVar38,7);
+              auVar26 = vpand_avx(auVar38,auVar26);
+              if ((auVar38 & ~auVar26) == (undefined1  [16])0x0) {
+                local_bb8 = uVar15 | 5;
               }
             }
             local_d4 = 0xffff;
@@ -1195,17 +1195,17 @@ LAB_142f8aa11:
           }
           else {
             hknpTriangleShape::setVertices
-                      (phVar9,(hkVector4f *)puVar25,(hkVector4f *)(puVar25 + 0x10),
-                       (hkVector4f *)(puVar25 + 0x20),(hkVector4f *)(puVar25 + 0x30));
-            hVar4.m_quad = *(__m128 *)(puVar25 + 0x30);
+                      (phVar9,(hkVector4f *)puVar23,(hkVector4f *)(puVar23 + 0x10),
+                       (hkVector4f *)(puVar23 + 0x20),(hkVector4f *)(puVar23 + 0x30));
+            hVar4.m_quad = *(__m128 *)(puVar23 + 0x30);
             uVar7 = vextractps_avx((undefined1  [16])hVar4.m_quad,3);
             *(undefined4 *)&phVar9->field_0x20 = uVar7;
-            auVar40 = vcmpps_avx((undefined1  [16])hVar4.m_quad,
-                                 (undefined1  [16])*(__m128 *)(puVar25 + 0x20),0);
-            auVar28 = vpcmpeqd_avx(auVar40,auVar40);
+            auVar38 = vcmpps_avx((undefined1  [16])hVar4.m_quad,
+                                 (undefined1  [16])*(__m128 *)(puVar23 + 0x20),0);
+            auVar26 = vpcmpeqd_avx(auVar38,auVar38);
             local_1b18 = (__m128 *)local_1b48._0_8_;
             local_1b20 = phVar9;
-            if ((auVar28 & ~auVar40) == (undefined1  [16])0x0) {
+            if ((auVar26 & ~auVar38) == (undefined1  [16])0x0) {
               *(undefined1 (*) [16])(&phVar9[1].field_0x12 + *(ushort *)&phVar9->field_0x3c) =
                    *(undefined1 (*) [16])(&phVar9[1].field_0x2 + *(ushort *)&phVar9->field_0x3c);
               *(undefined2 *)&phVar9->field_0x3a = 3;
@@ -1216,213 +1216,213 @@ LAB_142f8aa11:
           local_1b20 = (hknpTriangleShape *)local_1b48._16_8_;
           local_1b18 = (__m128 *)local_1b48._0_8_;
         }
-        MVar21 = hknpMotionWeldingUtil::setupMotionWeldConfigBodyB
-                           ((hknpCdBody *)local_1b80,(hknpCdBody *)local_1b48,phVar16,
-                            (hkVector4f *)&phVar16->_padding_,&local_1ab8);
-        phVar10 = phVar16->m_collisionCache;
-        local_1b98[0] = (float)((int)(phVar10->m_maximumPenetration).m_value << 0x10);
-        if (MVar21 == SUCCESS) {
+        MVar19 = hknpMotionWeldingUtil::setupMotionWeldConfigBodyB
+                           ((hknpCdBody *)local_1b80,(hknpCdBody *)local_1b48,manifold,
+                            (hkVector4f *)&manifold->_padding_,&local_1ab8);
+        cache = manifold->m_collisionCache;
+        local_1b98[0] = (float)((int)(cache->m_maximumPenetration).m_value << 0x10);
+        if (MVar19 == SUCCESS) {
                     /* WARNING: Load size is inaccurate */
-          local_1ac8 = *(__m128 *)&phVar16->_padding_;
-          auVar38 = ZEXT1664(CONCAT412(local_1b98[0],
+          local_1ac8 = *(__m128 *)&manifold->_padding_;
+          auVar36 = ZEXT1664(CONCAT412(local_1b98[0],
                                        CONCAT48(local_1b98[0],CONCAT44(local_1b98[0],local_1b98[0]))
                                       ));
           if (local_1b20->field_0x1c == '\x04') {
-            hVar20 = hknpMotionWeldingUtil::motionWeldCvxVsSdf
-                               ((hknpCdBody *)local_1b80,(hknpCdBody *)local_1b48,&local_1ab8,
-                                phVar10,(hkVector4f *)&local_1ac8);
+            hVar18 = hknpMotionWeldingUtil::motionWeldCvxVsSdf
+                               ((hknpCdBody *)local_1b80,(hknpCdBody *)local_1b48,&local_1ab8,cache,
+                                (hkVector4f *)&local_1ac8);
           }
           else {
-            hVar20 = hkcdWeldingUtil::motionWeldCvxVsCvx
+            hVar18 = hkcdWeldingUtil::motionWeldCvxVsCvx
                                (hknpMotionWeldingModifier_getClosestPoint,
                                 hknpMotionWeldingModifier_getSupportingVertices,&local_1ab8,
-                                (Cache *)&phVar10->_padding_,(hkVector4f *)&local_1ac8);
+                                (Cache *)&cache->_padding_,(hkVector4f *)&local_1ac8);
           }
-          param_2 = local_1b88;
-          if (-1 < hVar20.m_code) {
-            auVar41 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x29]);
-            iVar22 = (**(code **)(*plVar8 + 0x18))(plVar8,param_1,local_1b80,local_1b48);
-            auVar40 = auVar41._0_16_;
-            (phVar16->m_manifoldType).m_storage = (uchar)iVar22;
-            if (iVar22 == 2) {
-              auVar40._0_4_ = auVar38._0_4_ * g_vectorfConstants[0x17].m128_f32[0];
-              auVar40._4_4_ = auVar38._4_4_ * g_vectorfConstants[0x17].m128_f32[1];
-              auVar40._8_4_ = auVar38._8_4_ * g_vectorfConstants[0x17].m128_f32[2];
-              auVar40._12_4_ = auVar38._12_4_ * g_vectorfConstants[0x17].m128_f32[3];
+          sharedData = local_1b88;
+          if (-1 < hVar18.m_code) {
+            auVar39 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x29]);
+            iVar20 = (**(code **)(*plVar8 + 0x18))(plVar8,tl,local_1b80,local_1b48);
+            auVar38 = auVar39._0_16_;
+            (manifold->m_manifoldType).m_storage = (uchar)iVar20;
+            if (iVar20 == 2) {
+              auVar38._0_4_ = auVar36._0_4_ * g_vectorfConstants[0x17].m128_f32[0];
+              auVar38._4_4_ = auVar36._4_4_ * g_vectorfConstants[0x17].m128_f32[1];
+              auVar38._8_4_ = auVar36._8_4_ * g_vectorfConstants[0x17].m128_f32[2];
+              auVar38._12_4_ = auVar36._12_4_ * g_vectorfConstants[0x17].m128_f32[3];
             }
-            auVar5._0_8_ = phVar16->_padding_;
-            auVar5._8_8_ = phVar16->_padding_;
+            auVar5._0_8_ = manifold->_padding_;
+            auVar5._8_8_ = manifold->_padding_;
             fVar6 = *(float *)&local_1b58->field_0x20;
-            auVar37._4_4_ = fVar6;
-            auVar37._0_4_ = fVar6;
-            auVar37._8_4_ = fVar6;
-            auVar37._12_4_ = fVar6;
-            auVar28 = vcmpps_avx(auVar5,(undefined1  [16])local_1ac8,0);
-            auVar28 = vpand_avx(hkVector4fComparison_maskToComparison32._112_16_,auVar28);
+            auVar35._4_4_ = fVar6;
+            auVar35._0_4_ = fVar6;
+            auVar35._8_4_ = fVar6;
+            auVar35._12_4_ = fVar6;
+            auVar26 = vcmpps_avx(auVar5,(undefined1  [16])local_1ac8,0);
+            auVar26 = vpand_avx(hkVector4fComparison_maskToComparison32._112_16_,auVar26);
             fVar2 = *(float *)&local_1b20->field_0x20;
-            if ((hkVector4fComparison_maskToComparison32._112_16_ & ~auVar28) !=
+            if ((hkVector4fComparison_maskToComparison32._112_16_ & ~auVar26) !=
                 (undefined1  [16])0x0) {
-              auVar28 = vdpps_avx(auVar5,(undefined1  [16])local_1ac8,0x7f);
-              fVar3 = *(float *)((longlong)&phVar16->_padding_ + 4);
-              auVar42._0_4_ = fVar2 + fVar6;
-              auVar42._4_4_ = fVar2 + fVar6;
-              auVar42._8_4_ = fVar2 + fVar6;
-              auVar42._12_4_ = fVar2 + fVar6;
-              auVar31._0_4_ = (fVar3 + auVar42._0_4_) * ABS(auVar28._0_4_);
-              auVar31._4_4_ = (fVar3 + auVar42._4_4_) * ABS(auVar28._4_4_);
-              auVar31._8_4_ = (fVar3 + auVar42._8_4_) * ABS(auVar28._8_4_);
-              auVar31._12_4_ = (fVar3 + auVar42._12_4_) * ABS(auVar28._12_4_);
-              iVar22 = 4;
-              if ((int)phVar16->_padding_ < 4) {
-                iVar22 = (int)phVar16->_padding_;
+              auVar26 = vdpps_avx(auVar5,(undefined1  [16])local_1ac8,0x7f);
+              fVar3 = *(float *)((longlong)&manifold->_padding_ + 4);
+              auVar40._0_4_ = fVar2 + fVar6;
+              auVar40._4_4_ = fVar2 + fVar6;
+              auVar40._8_4_ = fVar2 + fVar6;
+              auVar40._12_4_ = fVar2 + fVar6;
+              auVar29._0_4_ = (fVar3 + auVar40._0_4_) * ABS(auVar26._0_4_);
+              auVar29._4_4_ = (fVar3 + auVar40._4_4_) * ABS(auVar26._4_4_);
+              auVar29._8_4_ = (fVar3 + auVar40._8_4_) * ABS(auVar26._8_4_);
+              auVar29._12_4_ = (fVar3 + auVar40._12_4_) * ABS(auVar26._12_4_);
+              iVar20 = 4;
+              if ((int)manifold->_padding_ < 4) {
+                iVar20 = (int)manifold->_padding_;
               }
-              auVar30 = vsubps_avx(auVar31,auVar42);
-              auVar29 = vshufps_avx((undefined1  [16])local_1ac8,(undefined1  [16])local_1ac8,0xff);
-              auVar29 = vsubps_avx(auVar30,auVar29);
-              _Var39 = g_vectorfConstants[0x24];
-              if (0 < iVar22) {
-                lVar26 = ((longlong)iVar22 - 1U >> 2) + 1;
-                auVar43._0_4_ = auVar29._0_4_ + fVar2;
-                auVar43._4_4_ = auVar29._4_4_ + fVar2;
-                auVar43._8_4_ = auVar29._8_4_ + fVar2;
-                auVar43._12_4_ = auVar29._12_4_ + fVar2;
-                phVar24 = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *)
-                          &phVar16->_padding_;
-                puVar25 = (uchar *)0x0;
+              auVar28 = vsubps_avx(auVar29,auVar40);
+              auVar27 = vshufps_avx((undefined1  [16])local_1ac8,(undefined1  [16])local_1ac8,0xff);
+              auVar27 = vsubps_avx(auVar28,auVar27);
+              _Var37 = g_vectorfConstants[0x24];
+              if (0 < iVar20) {
+                lVar24 = ((longlong)iVar20 - 1U >> 2) + 1;
+                auVar41._0_4_ = auVar27._0_4_ + fVar2;
+                auVar41._4_4_ = auVar27._4_4_ + fVar2;
+                auVar41._8_4_ = auVar27._8_4_ + fVar2;
+                auVar41._12_4_ = auVar27._12_4_ + fVar2;
+                phVar22 = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *)
+                          &manifold->_padding_;
+                puVar23 = (uchar *)0x0;
                 do {
-                  lVar23 = (longlong)(int)puVar25;
-                  puVar25 = (uchar *)(ulonglong)((int)puVar25 + 4);
-                  pfVar1 = (float *)((longlong)&phVar16->_padding_ + lVar23 * 4);
-                  auVar32._0_4_ = fVar6 + *pfVar1;
-                  auVar32._4_4_ = fVar6 + pfVar1[1];
-                  auVar32._8_4_ = fVar6 + pfVar1[2];
-                  auVar32._12_4_ = fVar6 + pfVar1[3];
-                  pfVar1 = (float *)((longlong)&phVar16->_padding_ + lVar23 * 4);
-                  auVar27._0_4_ = (auVar42._0_4_ + *pfVar1) * ABS(auVar28._0_4_);
-                  auVar27._4_4_ = (auVar42._4_4_ + pfVar1[1]) * ABS(auVar28._4_4_);
-                  auVar27._8_4_ = (auVar42._8_4_ + pfVar1[2]) * ABS(auVar28._8_4_);
-                  auVar27._12_4_ = (auVar42._12_4_ + pfVar1[3]) * ABS(auVar28._12_4_);
-                  auVar30 = vsubps_avx(auVar27,auVar43);
-                  auVar29 = vshufps_avx(auVar32,auVar32,0);
-                  fVar2 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  fVar3 = *(float *)&phVar16->_padding_;
-                  fVar11 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  fVar12 = *(float *)(phVar24 + -7);
-                  fVar13 = *(float *)(phVar24 + -6);
-                  fVar14 = *(float *)(phVar24 + -5);
-                  (((hkVector4f *)(phVar24 + -8))->m_quad).m128_f32[0] =
-                       auVar29._0_4_ * *(float *)&phVar16->_padding_ +
-                       (((hkVector4f *)(phVar24 + -8))->m_quad).m128_f32[0];
-                  phVar24[-7] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                                (auVar29._4_4_ * fVar2 + fVar12);
-                  phVar24[-6] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                                (auVar29._8_4_ * fVar3 + fVar13);
-                  phVar24[-5] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                                (auVar29._12_4_ * fVar11 + fVar14);
-                  auVar29 = vshufps_avx(auVar32,auVar32,0x55);
-                  fVar2 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  fVar3 = *(float *)&phVar16->_padding_;
-                  fVar11 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  *(float *)(phVar24 + -4) =
-                       auVar29._0_4_ * *(float *)&phVar16->_padding_ + *(float *)(phVar24 + -4);
-                  phVar24[-3] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                                (auVar29._4_4_ * fVar2 + *(float *)(phVar24 + -3));
-                  phVar24[-2] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                                (auVar29._8_4_ * fVar3 + *(float *)(phVar24 + -2));
-                  phVar24[-1] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                                (auVar29._12_4_ * fVar11 + *(float *)(phVar24 + -1));
-                  auVar29 = vshufps_avx(auVar32,auVar32,0xaa);
-                  fVar2 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  fVar3 = *(float *)&phVar16->_padding_;
-                  fVar11 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  fVar12 = *(float *)(phVar24 + 2);
-                  fVar13 = *(float *)(phVar24 + 3);
-                  phVar24->m_value =
-                       (uint)(auVar29._0_4_ * *(float *)&phVar16->_padding_ +
-                             (float)phVar24->m_value);
-                  phVar24[1].m_value = (uint)(auVar29._4_4_ * fVar2 + (float)phVar24[1].m_value);
-                  phVar24[2] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                               (auVar29._8_4_ * fVar3 + fVar12);
-                  phVar24[3] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                               (auVar29._12_4_ * fVar11 + fVar13);
-                  auVar29 = vshufps_avx(auVar32,auVar32,0xff);
-                  fVar2 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  fVar3 = *(float *)&phVar16->_padding_;
-                  fVar11 = *(float *)((longlong)&phVar16->_padding_ + 4);
-                  phVar24[4] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                               (auVar29._0_4_ * *(float *)&phVar16->_padding_ +
-                               *(float *)(phVar24 + 4));
-                  phVar24[5] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                               (auVar29._4_4_ * fVar2 + *(float *)(phVar24 + 5));
-                  phVar24[6] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                               (auVar29._8_4_ * fVar3 + *(float *)(phVar24 + 6));
-                  phVar24[7] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
-                               (auVar29._12_4_ * fVar11 + *(float *)(phVar24 + 7));
-                  auVar29 = vshufps_avx(auVar30,auVar30,0);
+                  lVar21 = (longlong)(int)puVar23;
+                  puVar23 = (uchar *)(ulonglong)((int)puVar23 + 4);
+                  pfVar1 = (float *)((longlong)&manifold->_padding_ + lVar21 * 4);
+                  auVar30._0_4_ = fVar6 + *pfVar1;
+                  auVar30._4_4_ = fVar6 + pfVar1[1];
+                  auVar30._8_4_ = fVar6 + pfVar1[2];
+                  auVar30._12_4_ = fVar6 + pfVar1[3];
+                  pfVar1 = (float *)((longlong)&manifold->_padding_ + lVar21 * 4);
+                  auVar25._0_4_ = (auVar40._0_4_ + *pfVar1) * ABS(auVar26._0_4_);
+                  auVar25._4_4_ = (auVar40._4_4_ + pfVar1[1]) * ABS(auVar26._4_4_);
+                  auVar25._8_4_ = (auVar40._8_4_ + pfVar1[2]) * ABS(auVar26._8_4_);
+                  auVar25._12_4_ = (auVar40._12_4_ + pfVar1[3]) * ABS(auVar26._12_4_);
+                  auVar28 = vsubps_avx(auVar25,auVar41);
+                  auVar27 = vshufps_avx(auVar30,auVar30,0);
+                  fVar2 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  fVar3 = *(float *)&manifold->_padding_;
+                  fVar10 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  fVar11 = *(float *)(phVar22 + -7);
+                  fVar12 = *(float *)(phVar22 + -6);
+                  fVar13 = *(float *)(phVar22 + -5);
+                  (((hkVector4f *)(phVar22 + -8))->m_quad).m128_f32[0] =
+                       auVar27._0_4_ * *(float *)&manifold->_padding_ +
+                       (((hkVector4f *)(phVar22 + -8))->m_quad).m128_f32[0];
+                  phVar22[-7] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                                (auVar27._4_4_ * fVar2 + fVar11);
+                  phVar22[-6] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                                (auVar27._8_4_ * fVar3 + fVar12);
+                  phVar22[-5] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                                (auVar27._12_4_ * fVar10 + fVar13);
+                  auVar27 = vshufps_avx(auVar30,auVar30,0x55);
+                  fVar2 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  fVar3 = *(float *)&manifold->_padding_;
+                  fVar10 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  *(float *)(phVar22 + -4) =
+                       auVar27._0_4_ * *(float *)&manifold->_padding_ + *(float *)(phVar22 + -4);
+                  phVar22[-3] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                                (auVar27._4_4_ * fVar2 + *(float *)(phVar22 + -3));
+                  phVar22[-2] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                                (auVar27._8_4_ * fVar3 + *(float *)(phVar22 + -2));
+                  phVar22[-1] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                                (auVar27._12_4_ * fVar10 + *(float *)(phVar22 + -1));
+                  auVar27 = vshufps_avx(auVar30,auVar30,0xaa);
+                  fVar2 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  fVar3 = *(float *)&manifold->_padding_;
+                  fVar10 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  fVar11 = *(float *)(phVar22 + 2);
+                  fVar12 = *(float *)(phVar22 + 3);
+                  phVar22->m_value =
+                       (uint)(auVar27._0_4_ * *(float *)&manifold->_padding_ +
+                             (float)phVar22->m_value);
+                  phVar22[1].m_value = (uint)(auVar27._4_4_ * fVar2 + (float)phVar22[1].m_value);
+                  phVar22[2] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                               (auVar27._8_4_ * fVar3 + fVar11);
+                  phVar22[3] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                               (auVar27._12_4_ * fVar10 + fVar12);
+                  auVar27 = vshufps_avx(auVar30,auVar30,0xff);
+                  fVar2 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  fVar3 = *(float *)&manifold->_padding_;
+                  fVar10 = *(float *)((longlong)&manifold->_padding_ + 4);
+                  phVar22[4] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                               (auVar27._0_4_ * *(float *)&manifold->_padding_ +
+                               *(float *)(phVar22 + 4));
+                  phVar22[5] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                               (auVar27._4_4_ * fVar2 + *(float *)(phVar22 + 5));
+                  phVar22[6] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                               (auVar27._8_4_ * fVar3 + *(float *)(phVar22 + 6));
+                  phVar22[7] = (hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant>)
+                               (auVar27._12_4_ * fVar10 + *(float *)(phVar22 + 7));
+                  auVar27 = vshufps_avx(auVar28,auVar28,0);
                   fVar2 = local_1ac8.m128_f32[0];
-                  auVar33._0_4_ = auVar29._0_4_ * fVar2;
+                  auVar31._0_4_ = auVar27._0_4_ * fVar2;
                   fVar3 = local_1ac8.m128_f32[1];
-                  auVar33._4_4_ = auVar29._4_4_ * fVar3;
-                  fVar11 = local_1ac8.m128_f32[2];
-                  auVar33._8_4_ = auVar29._8_4_ * fVar11;
-                  fVar12 = local_1ac8.m128_f32[3];
-                  auVar33._12_4_ = auVar29._12_4_ * fVar12;
-                  hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])*(__m128 *)(phVar24 + -8),
-                                                    auVar33);
-                  *(__m128 *)(phVar24 + -8) = hVar4.m_quad;
-                  auVar29 = vshufps_avx(auVar30,auVar30,0x55);
-                  auVar34._0_4_ = auVar29._0_4_ * fVar2;
-                  auVar34._4_4_ = auVar29._4_4_ * fVar3;
-                  auVar34._8_4_ = auVar29._8_4_ * fVar11;
-                  auVar34._12_4_ = auVar29._12_4_ * fVar12;
-                  auVar29 = vsubps_avx(*(undefined1 (*) [16])(phVar24 + -4),auVar34);
-                  *(undefined1 (*) [16])(phVar24 + -4) = auVar29;
-                  auVar29 = vshufps_avx(auVar30,auVar30,0xaa);
-                  auVar35._0_4_ = auVar29._0_4_ * fVar2;
-                  auVar35._4_4_ = auVar29._4_4_ * fVar3;
-                  auVar35._8_4_ = auVar29._8_4_ * fVar11;
-                  auVar35._12_4_ = auVar29._12_4_ * fVar12;
-                  auVar29 = vsubps_avx(*(undefined1 (*) [16])phVar24,auVar35);
-                  *(undefined1 (*) [16])phVar24 = auVar29;
-                  auVar29 = vshufps_avx(auVar30,auVar30,0xff);
-                  auVar36._0_4_ = auVar29._0_4_ * fVar2;
-                  auVar36._4_4_ = auVar29._4_4_ * fVar3;
-                  auVar36._8_4_ = auVar29._8_4_ * fVar11;
-                  auVar36._12_4_ = auVar29._12_4_ * fVar12;
-                  auVar29 = vsubps_avx(*(undefined1 (*) [16])(phVar24 + 4),auVar36);
-                  *(undefined1 (*) [16])(phVar24 + 4) = auVar29;
-                  auVar29 = vsubps_avx(auVar30,auVar37);
-                  auVar29 = vmaxps_avx(auVar29,auVar40);
-                  _Var39.m128_f32 = (float  [4])vminps_avx(_Var39.m128_f32,auVar29);
-                  *(undefined1 (*) [16])((longlong)&phVar16->_padding_ + lVar23 * 4) = auVar29;
-                  lVar26 = lVar26 + -1;
-                  phVar24 = phVar24 + 0x10;
-                } while (lVar26 != 0);
+                  auVar31._4_4_ = auVar27._4_4_ * fVar3;
+                  fVar10 = local_1ac8.m128_f32[2];
+                  auVar31._8_4_ = auVar27._8_4_ * fVar10;
+                  fVar11 = local_1ac8.m128_f32[3];
+                  auVar31._12_4_ = auVar27._12_4_ * fVar11;
+                  hVar4.m_quad = (__m128)vsubps_avx((undefined1  [16])*(__m128 *)(phVar22 + -8),
+                                                    auVar31);
+                  *(__m128 *)(phVar22 + -8) = hVar4.m_quad;
+                  auVar27 = vshufps_avx(auVar28,auVar28,0x55);
+                  auVar32._0_4_ = auVar27._0_4_ * fVar2;
+                  auVar32._4_4_ = auVar27._4_4_ * fVar3;
+                  auVar32._8_4_ = auVar27._8_4_ * fVar10;
+                  auVar32._12_4_ = auVar27._12_4_ * fVar11;
+                  auVar27 = vsubps_avx(*(undefined1 (*) [16])(phVar22 + -4),auVar32);
+                  *(undefined1 (*) [16])(phVar22 + -4) = auVar27;
+                  auVar27 = vshufps_avx(auVar28,auVar28,0xaa);
+                  auVar33._0_4_ = auVar27._0_4_ * fVar2;
+                  auVar33._4_4_ = auVar27._4_4_ * fVar3;
+                  auVar33._8_4_ = auVar27._8_4_ * fVar10;
+                  auVar33._12_4_ = auVar27._12_4_ * fVar11;
+                  auVar27 = vsubps_avx(*(undefined1 (*) [16])phVar22,auVar33);
+                  *(undefined1 (*) [16])phVar22 = auVar27;
+                  auVar27 = vshufps_avx(auVar28,auVar28,0xff);
+                  auVar34._0_4_ = auVar27._0_4_ * fVar2;
+                  auVar34._4_4_ = auVar27._4_4_ * fVar3;
+                  auVar34._8_4_ = auVar27._8_4_ * fVar10;
+                  auVar34._12_4_ = auVar27._12_4_ * fVar11;
+                  auVar27 = vsubps_avx(*(undefined1 (*) [16])(phVar22 + 4),auVar34);
+                  *(undefined1 (*) [16])(phVar22 + 4) = auVar27;
+                  auVar27 = vsubps_avx(auVar28,auVar35);
+                  auVar27 = vmaxps_avx(auVar27,auVar38);
+                  _Var37.m128_f32 = (float  [4])vminps_avx(_Var37.m128_f32,auVar27);
+                  *(undefined1 (*) [16])((longlong)&manifold->_padding_ + lVar21 * 4) = auVar27;
+                  lVar24 = lVar24 + -1;
+                  phVar22 = phVar22 + 0x10;
+                } while (lVar24 != 0);
               }
-              auVar40 = vshufps_avx((undefined1  [16])_Var39,(undefined1  [16])_Var39,0x4e);
-              auVar40 = vminps_avx(auVar40,(undefined1  [16])_Var39);
-              auVar28 = vshufps_avx(auVar40,auVar40,0xb1);
-              auVar40 = vminps_avx(auVar40,auVar28);
-              *(int *)((longlong)&phVar16->_padding_ + 4) = auVar40._0_4_;
+              auVar38 = vshufps_avx((undefined1  [16])_Var37,(undefined1  [16])_Var37,0x4e);
+              auVar38 = vminps_avx(auVar38,(undefined1  [16])_Var37);
+              auVar26 = vshufps_avx(auVar38,auVar38,0xb1);
+              auVar38 = vminps_avx(auVar38,auVar26);
+              *(int *)((longlong)&manifold->_padding_ + 4) = auVar38._0_4_;
                     /* WARNING: Store size is inaccurate */
-              *(__m128 *)&phVar16->_padding_ = local_1ac8;
+              *(__m128 *)&manifold->_padding_ = local_1ac8;
             }
-            (phVar16->m_appliedWeldingTypes).m_storage =
-                 (phVar16->m_appliedWeldingTypes).m_storage | 2;
-            param_2 = local_1b88;
+            (manifold->m_appliedWeldingTypes).m_storage =
+                 (manifold->m_appliedWeldingTypes).m_storage | 2;
+            sharedData = local_1b88;
           }
         }
         else {
-          param_2 = local_1b88;
-          if (MVar21 - VELOCITY_TOO_LOW < 2) {
-            uVar19 = (**(code **)(*plVar8 + 0x18))(plVar8,param_1,local_1b80,local_1b48);
-            (phVar16->m_manifoldType).m_storage = uVar19;
-            param_2 = local_1b88;
+          sharedData = local_1b88;
+          if (MVar19 - VELOCITY_TOO_LOW < 2) {
+            uVar17 = (**(code **)(*plVar8 + 0x18))(plVar8,tl,local_1b80,local_1b48);
+            (manifold->m_manifoldType).m_storage = uVar17;
+            sharedData = local_1b88;
           }
         }
       }
       else {
-        phVar9 = param_1->m_triangleShapePrototypes[0];
+        phVar9 = tl->m_triangleShapePrototypes[0];
         local_1b98[0] = fVar6;
         local_1b80._32_4_ = fVar6;
         if (*(undefined1 *)(local_1b80._16_8_ + 0x1c) == '\x03') {
@@ -1435,24 +1435,24 @@ LAB_142f8aa11:
           local_1938 = *(__m128 *)(local_1b80._0_8_ + 0x20);
           local_1928 = *(__m128 *)(local_1b80._0_8_ + 0x30);
           local_17f8 = g_vectorfConstants[6];
-          local_1b90[0] = fVar44;
-          bVar18 = hkMatrix3Impl<float>::isApproximatelyEqual
+          local_1b90[0] = fVar42;
+          bVar16 = hkMatrix3Impl<float>::isApproximatelyEqual
                              ((hkMatrix3Impl<float> *)local_1b80._0_8_,
                               (hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),local_1b90);
-          uVar17 = local_1808;
-          if (bVar18) {
+          uVar15 = local_1808;
+          if (bVar16) {
             local_1808 = local_1808 | 4;
-            auVar40 = vsubps_avx((undefined1  [16])*(__m128 *)(uVar15 + 0x30),
+            auVar38 = vsubps_avx((undefined1  [16])*(__m128 *)(uVar14 + 0x30),
                                  (undefined1  [16])g_vectorfConstants[5]);
-            auVar29._0_8_ = auVar40._0_8_ & 0x7fffffff7fffffff;
-            auVar29._8_4_ = auVar40._8_4_ & 0x7fffffff;
-            auVar29._12_4_ = auVar40._12_4_ & 0x7fffffff;
-            auVar28 = vcmpps_avx(auVar29,(undefined1  [16])g_vectorfConstants[0x26],2);
-            auVar40 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
-            auVar40 = vblendps_avx((undefined1  [16])0x0,auVar40,7);
-            auVar28 = vpand_avx(auVar40,auVar28);
-            if ((auVar40 & ~auVar28) == (undefined1  [16])0x0) {
-              local_1808 = uVar17 | 5;
+            auVar27._0_8_ = auVar38._0_8_ & 0x7fffffff7fffffff;
+            auVar27._8_4_ = auVar38._8_4_ & 0x7fffffff;
+            auVar27._12_4_ = auVar38._12_4_ & 0x7fffffff;
+            auVar26 = vcmpps_avx(auVar27,(undefined1  [16])g_vectorfConstants[0x26],2);
+            auVar38 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
+            auVar38 = vblendps_avx((undefined1  [16])0x0,auVar38,7);
+            auVar26 = vpand_avx(auVar38,auVar26);
+            if ((auVar38 & ~auVar26) == (undefined1  [16])0x0) {
+              local_1808 = uVar15 | 5;
             }
           }
           local_d24 = 0xffff;
@@ -1472,11 +1472,10 @@ LAB_142f8aa11:
           local_1b58 = (hknpTriangleShape *)local_1b80._16_8_;
           local_1b50 = (__m128 *)local_1b80._0_8_;
         }
-        hVar20 = hknpMotionWeldingUtil::setupMotionWeldConfigBodyA
-                           ((hknpWeldingConfig *)&param_1->m_world->field_0x738,
-                            param_2->m_solverInfo,(hknpCdBody *)local_1b80,
-                            (hknpCdBodyBase *)local_1b48,&local_1ab8);
-        if (-1 < hVar20.m_code) goto LAB_142f8aa11;
+        hVar18 = hknpMotionWeldingUtil::setupMotionWeldConfigBodyA
+                           ((hknpWeldingConfig *)&tl->m_world->field_0x738,sharedData->m_solverInfo,
+                            (hknpCdBody *)local_1b80,(hknpCdBodyBase *)local_1b48,&local_1ab8);
+        if (-1 < hVar18.m_code) goto LAB_142f8aa11;
       }
       if (local_1b10.m_numManifoldsLeftInHeader == 0) {
         hknpManifoldStreamIterator<hkBlockStream::Modifier>::advanceIterator<hknpManifold>

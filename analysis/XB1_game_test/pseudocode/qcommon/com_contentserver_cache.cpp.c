@@ -44,10 +44,10 @@ void __cdecl LiveStorage_CS_ClearCacheMemory(void)
 
 // 141396EF0  LiveStorage_CS_Hash  (qcommon/com_contentserver_cache.cpp:42)
 
-int __cdecl LiveStorage_CS_Hash(ulong64 param_1)
+int __cdecl LiveStorage_CS_Hash(ulong64 fileID)
 
 {
-  return ((uint)(param_1 >> 0x20) ^ (uint)param_1) % 100;
+  return ((uint)(fileID >> 0x20) ^ (uint)fileID) % 100;
 }
 
 
@@ -55,15 +55,15 @@ int __cdecl LiveStorage_CS_Hash(ulong64 param_1)
 // global g_csCache 14ca2f830 HighGlobal csCacheFileDetails_t * (8)
 // ptradd PTRADD 14ca2f830 -1 19744
 
-bool __cdecl LiveStorage_CS_IsCached(ulong64 param_1,int *param_2)
+bool __cdecl LiveStorage_CS_IsCached(ulong64 fileID,int *index)
 
 {
   uint uVar1;
   
   if ((g_csCache != (csCacheFileDetails_t *)0x0) &&
-     (uVar1 = ((uint)(param_1 >> 0x20) ^ (uint)param_1) % 100,
-     g_csCache[(int)uVar1].descriptor.m_fileID == param_1)) {
-    *param_2 = uVar1;
+     (uVar1 = ((uint)(fileID >> 0x20) ^ (uint)fileID) % 100,
+     g_csCache[(int)uVar1].descriptor.m_fileID == fileID)) {
+    *index = uVar1;
     return true;
   }
   return false;
@@ -74,11 +74,11 @@ bool __cdecl LiveStorage_CS_IsCached(ulong64 param_1,int *param_2)
 // global g_csCache 14ca2f830 HighGlobal csCacheFileDetails_t * (8)
 // ptradd PTRADD 14ca2f830 -1 19744
 
-void __cdecl LiveStorage_CSCache_AddDescriptor(ulong64 param_1,bdFileMetaData *param_2)
+void __cdecl LiveStorage_CSCache_AddDescriptor(ulong64 fileID,bdFileMetaData *descriptor)
 
 {
   if (g_csCache != (csCacheFileDetails_t *)0x0) {
-    memcpy(g_csCache + (int)(((uint)(param_1 >> 0x20) ^ (uint)param_1) % 100),param_2,0x4d20);
+    memcpy(g_csCache + (int)(((uint)(fileID >> 0x20) ^ (uint)fileID) % 100),descriptor,0x4d20);
     return;
   }
   return;
@@ -89,13 +89,13 @@ void __cdecl LiveStorage_CSCache_AddDescriptor(ulong64 param_1,bdFileMetaData *p
 // global g_csCache 14ca2f830 HighGlobal csCacheFileDetails_t * (8)
 // ptradd PTRADD 14ca2f830 -1 19744
 
-bool __cdecl LiveStorage_CSCache_GetDescriptor(ulong64 param_1,bdFileMetaData *param_2)
+bool __cdecl LiveStorage_CSCache_GetDescriptor(ulong64 fileID,bdFileMetaData *descriptor)
 
 {
   if ((g_csCache != (csCacheFileDetails_t *)0x0) &&
-     (g_csCache[(int)(((uint)(param_1 >> 0x20) ^ (uint)param_1) % 100)].descriptor.m_fileID ==
-      param_1)) {
-    memcpy(param_2,g_csCache + (int)(((uint)(param_1 >> 0x20) ^ (uint)param_1) % 100),0x4d20);
+     (g_csCache[(int)(((uint)(fileID >> 0x20) ^ (uint)fileID) % 100)].descriptor.m_fileID == fileID)
+     ) {
+    memcpy(descriptor,g_csCache + (int)(((uint)(fileID >> 0x20) ^ (uint)fileID) % 100),0x4d20);
     return true;
   }
   return false;
@@ -107,33 +107,33 @@ bool __cdecl LiveStorage_CSCache_GetDescriptor(ulong64 param_1,bdFileMetaData *p
 
 bool __cdecl
 AllocContentServerArray<csCacheFileDetails_t>
-          (csCacheFileDetails_t **param_1,int param_2,char *param_3)
+          (csCacheFileDetails_t **ptr,int arrayLength,char *allocHint)
 
 {
   csCacheFileDetails_t *pcVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  uVar3 = (ulonglong)(uint)param_2;
-  if (*param_1 != (csCacheFileDetails_t *)0x0) {
+  uVar3 = (ulonglong)(uint)arrayLength;
+  if (*ptr != (csCacheFileDetails_t *)0x0) {
     return true;
   }
-  pcVar1 = PMem_Alloc((longlong)param_2 * 0x4d20,8,MEM_POOL_MAIN,PMEM_STACK_GAME,param_3);
+  pcVar1 = PMem_Alloc((longlong)arrayLength * 0x4d20,8,MEM_POOL_MAIN,PMEM_STACK_GAME,allocHint);
   if (pcVar1 == (csCacheFileDetails_t *)0x0) {
     return false;
   }
-  *param_1 = pcVar1;
-  if (0 < param_2) {
+  *ptr = pcVar1;
+  if (0 < arrayLength) {
     lVar2 = 0;
     do {
       bdFileMetaData::bdFileMetaData
-                ((bdFileMetaData *)(((*param_1)->descriptor).m_ownerName + lVar2 + -0x30));
+                ((bdFileMetaData *)(((*ptr)->descriptor).m_ownerName + lVar2 + -0x30));
       lVar2 = lVar2 + 0x4d20;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   g_AllocatedContentServerMemorySize =
-       g_AllocatedContentServerMemorySize + (longlong)param_2 * 0x4d20;
+       g_AllocatedContentServerMemorySize + (longlong)arrayLength * 0x4d20;
   return true;
 }
 

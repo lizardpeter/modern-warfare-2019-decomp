@@ -8,8 +8,8 @@
 uri_builder * __thiscall
 web::uri_builder::append_path
           (uri_builder *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          bool param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *path,
+          bool is_encode)
 
 {
   void *pvVar1;
@@ -35,14 +35,14 @@ web::uri_builder::append_path
   local_c0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_e8;
   local_c8 = 0;
-  if (*(longlong *)&param_1->field_0x10 == 0) {
+  if (*(longlong *)&path->field_0x10 == 0) {
     return this;
   }
-  pbVar2 = param_1;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
+  pbVar2 = path;
+  if (7 < *(ulonglong *)&path->field_0x18) {
+    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)path;
   }
-  if (*(longlong *)&param_1->field_0x10 == 1) {
+  if (*(longlong *)&path->field_0x10 == 1) {
     psVar4 = (short *)&u__;
     lVar6 = 1;
     while (*(short *)((longlong)psVar4 + (longlong)&pbVar2[-0xa232547].field_0x10) == *psVar4) {
@@ -53,17 +53,18 @@ web::uri_builder::append_path
       }
     }
   }
-  if (param_2) {
-    pbVar2 = uri::encode_uri(&local_b8,
-                             (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
-                              *)param_1,path);
+  if (is_encode) {
+    pbVar2 = web::uri::encode_uri
+                       (&local_b8,
+                        (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
+                         *)path,path);
     uVar8 = 1;
   }
   else {
     pbVar2 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
              basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                        ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                        local_58,param_1);
+                        local_58,path);
     uVar8 = 2;
   }
   local_c8 = uVar8;
@@ -377,8 +378,8 @@ LAB_143a23b2f:
 uri_builder * __thiscall
 web::uri_builder::append_query
           (uri_builder *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          bool param_2)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *query,
+          bool is_encode)
 
 {
   void *pvVar1;
@@ -406,20 +407,21 @@ web::uri_builder::append_query
   local_d0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_f8;
   local_d8 = 0;
-  if (*(longlong *)&param_1->field_0x10 == 0) {
+  if (*(longlong *)&query->field_0x10 == 0) {
     return this;
   }
-  if (param_2) {
-    pbVar2 = uri::encode_uri(&local_88,
-                             (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
-                              *)param_1,query);
+  if (is_encode) {
+    pbVar2 = web::uri::encode_uri
+                       (&local_88,
+                        (basic_string<wchar_t,struct_std::char_traits<wchar_t>,class_std::allocator<wchar_t>_>
+                         *)query,query);
     uVar7 = 1;
   }
   else {
     pbVar2 = std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
              basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                        ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                        local_68,param_1);
+                        local_68,query);
     uVar7 = 2;
   }
   local_98 = 0;
@@ -710,16 +712,16 @@ LAB_143a242f0:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uri_builder * __thiscall web::uri_builder::append(uri_builder *this,uri *param_1)
+uri_builder * __thiscall web::uri_builder::append(uri_builder *this,uri *relative_uri)
 
 {
   undefined1 *puVar1;
   undefined1 *puVar2;
   void *pvVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar6;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar7;
+  void *ptr;
+  ulonglong size;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr_00;
   undefined1 auStack_88 [32];
   undefined4 local_68;
   undefined8 local_60;
@@ -729,42 +731,42 @@ uri_builder * __thiscall web::uri_builder::append(uri_builder *this,uri *param_1
   local_60 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_88;
   local_68 = 0;
-  append_path(this,&(param_1->m_components).m_path,false);
-  append_query(this,&(param_1->m_components).m_query,false);
-  pbVar6 = &(param_1->m_components).m_fragment;
-  pbVar7 = &(this->m_uri).m_fragment;
+  append_path(this,&(relative_uri->m_components).m_path,false);
+  append_query(this,&(relative_uri->m_components).m_query,false);
+  _Ptr = &(relative_uri->m_components).m_fragment;
+  _Ptr_00 = &(this->m_uri).m_fragment;
   local_58._16_8_ = 0;
   local_58._24_8_ = 7;
   local_58._0_2_ = 0;
   local_68 = 1;
   puVar1 = &(this->m_uri).m_fragment.field_0x10;
-  puVar2 = &(param_1->m_components).m_fragment.field_0x10;
+  puVar2 = &(relative_uri->m_components).m_fragment.field_0x10;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::reserve
             (&local_58,*(longlong *)puVar2 + *(longlong *)puVar1);
   if (7 < *(ulonglong *)&(this->m_uri).m_fragment.field_0x18) {
-    pbVar7 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar7;
+    _Ptr_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr_00;
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
-            (&local_58,(wchar_t *)pbVar7,*(ulong64 *)puVar1);
-  if (7 < *(ulonglong *)&(param_1->m_components).m_fragment.field_0x18) {
-    pbVar6 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar6;
+            (&local_58,(wchar_t *)_Ptr_00,*(ulong64 *)puVar1);
+  if (7 < *(ulonglong *)&(relative_uri->m_components).m_fragment.field_0x18) {
+    _Ptr = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)_Ptr;
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
-            (&local_58,(wchar_t *)pbVar6,*(ulong64 *)puVar2);
+            (&local_58,(wchar_t *)_Ptr,*(ulong64 *)puVar2);
   set_fragment(this,&local_58,false);
   if (7 < (ulonglong)local_58._24_8_) {
-    uVar5 = local_58._24_8_ * 2 + 2;
+    size = local_58._24_8_ * 2 + 2;
     pvVar3 = (void *)CONCAT62(local_58._2_6_,local_58._0_2_);
-    pvVar4 = pvVar3;
-    if (0xfff < uVar5) {
-      uVar5 = local_58._24_8_ * 2 + 0x29;
-      pvVar4 = *(void **)((longlong)pvVar3 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar4))) {
+    ptr = pvVar3;
+    if (0xfff < size) {
+      size = local_58._24_8_ * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar4,uVar5);
+    ::operator_delete(ptr,size);
   }
   return this;
 }
@@ -783,8 +785,8 @@ web::uri_builder::to_string
           *__return_storage_ptr__)
 
 {
-  void *pvVar1;
-  ulonglong uVar2;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_138 [32];
   undefined8 local_118;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *local_110;
@@ -794,23 +796,23 @@ web::uri_builder::to_string
   local_118 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   local_110 = __return_storage_ptr__;
-  uri::uri(&local_108,&this->m_uri);
+  web::uri::uri(&local_108,&this->m_uri);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             (__return_storage_ptr__,&local_108.m_uri);
   web::details::uri_components::~uri_components((uri_components *)((longlong)&local_108 + 0x20));
   if (7 < (ulonglong)local_108.m_uri._24_8_) {
-    uVar2 = local_108.m_uri._24_8_ * 2 + 2;
-    pvVar1 = (void *)local_108.m_uri._0_8_;
-    if (0xfff < uVar2) {
-      uVar2 = local_108.m_uri._24_8_ * 2 + 0x29;
-      pvVar1 = *(void **)(local_108.m_uri._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_108.m_uri._0_8_ + (-8 - (longlong)pvVar1))) {
+    size = local_108.m_uri._24_8_ * 2 + 2;
+    ptr = (void *)local_108.m_uri._0_8_;
+    if (0xfff < size) {
+      size = local_108.m_uri._24_8_ * 2 + 0x29;
+      ptr = *(void **)(local_108.m_uri._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_108.m_uri._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar1,uVar2);
+    ::operator_delete(ptr,size);
   }
   return __return_storage_ptr__;
 }
@@ -821,7 +823,7 @@ web::uri_builder::to_string
 uri * __thiscall web::uri_builder::to_uri(uri_builder *this,uri *__return_storage_ptr__)
 
 {
-  uri::uri(__return_storage_ptr__,&this->m_uri);
+  web::uri::uri(__return_storage_ptr__,&this->m_uri);
   return __return_storage_ptr__;
 }
 
@@ -836,8 +838,8 @@ bool __thiscall web::uri_builder::is_valid(uri_builder *this)
 {
   bool bVar1;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   void *local_30 [3];
@@ -850,19 +852,19 @@ bool __thiscall web::uri_builder::is_valid(uri_builder *this)
                      (&this->m_uri,
                       (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       local_30);
-  bVar1 = uri::validate(pbVar2);
+  bVar1 = web::uri::validate(pbVar2);
   if (7 < local_18) {
-    uVar4 = local_18 * 2 + 2;
-    pvVar3 = local_30[0];
-    if (0xfff < uVar4) {
-      uVar4 = local_18 * 2 + 0x29;
-      pvVar3 = *(void **)((longlong)local_30[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar3))) {
+    size = local_18 * 2 + 2;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 * 2 + 0x29;
+      ptr = *(void **)((longlong)local_30[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   return bVar1;
 }

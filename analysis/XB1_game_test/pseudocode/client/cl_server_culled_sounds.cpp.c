@@ -2,7 +2,8 @@
 
 // 141A3E6C0  CL_CopySoundInfoOrientation  (client/cl_server_culled_sounds.cpp:9)
 
-void __cdecl CL_CopySoundInfoOrientation(int param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3)
+void __cdecl
+CL_CopySoundInfoOrientation(int serverSoundIndex,vec3_t *origin_out,tmat33_t<vec3_t> *axis_out)
 
 {
   bool bVar1;
@@ -15,7 +16,7 @@ void __cdecl CL_CopySoundInfoOrientation(int param_1,vec3_t *param_2,tmat33_t<ve
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_SERVER_CULL ))",
                        "%s");
   }
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)serverSoundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_server_culled_sounds.cpp",
                        0xb,ASSERT_TYPE_ASSERT,
@@ -24,17 +25,17 @@ void __cdecl CL_CopySoundInfoOrientation(int param_1,vec3_t *param_2,tmat33_t<ve
                        "serverSoundIndex doesn\'t index ARRAY_COUNT( cl_clientSoundInfos )\n\t%i not in [0, %i)"
                       );
   }
-  AnglesToAxis(&cl_clientSoundInfos[param_1].soundAngles,param_3);
-  param_2->v[0] = cl_clientSoundInfos[param_1].soundOrigin.v[0];
-  param_2->v[1] = cl_clientSoundInfos[param_1].soundOrigin.v[1];
-  param_2->v[2] = cl_clientSoundInfos[param_1].soundOrigin.v[2];
+  AnglesToAxis(&cl_clientSoundInfos[serverSoundIndex].soundAngles,axis_out);
+  origin_out->v[0] = cl_clientSoundInfos[serverSoundIndex].soundOrigin.v[0];
+  origin_out->v[1] = cl_clientSoundInfos[serverSoundIndex].soundOrigin.v[1];
+  origin_out->v[2] = cl_clientSoundInfos[serverSoundIndex].soundOrigin.v[2];
   return;
 }
 
 
 // 141A3E7E0  CL_GetClientSoundInfo  (client/cl_server_culled_sounds.cpp:19)
 
-clientSoundInfo_s * __cdecl CL_GetClientSoundInfo(int param_1)
+clientSoundInfo_s * __cdecl CL_GetClientSoundInfo(int soundInfoIndex)
 
 {
   bool bVar1;
@@ -47,7 +48,7 @@ clientSoundInfo_s * __cdecl CL_GetClientSoundInfo(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_SERVER_CULL ))",
                        "%s");
   }
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)soundInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_server_culled_sounds.cpp",
                        0x15,ASSERT_TYPE_ASSERT,
@@ -56,6 +57,6 @@ clientSoundInfo_s * __cdecl CL_GetClientSoundInfo(int param_1)
                        "soundInfoIndex doesn\'t index ARRAY_COUNT( cl_clientSoundInfos )\n\t%i not in [0, %i)"
                       );
   }
-  return cl_clientSoundInfos + param_1;
+  return cl_clientSoundInfos + soundInfoIndex;
 }
 

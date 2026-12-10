@@ -42,7 +42,7 @@
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *param_1,DpvsClipPlaneSet *param_2)
+void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *tree,DpvsClipPlaneSet *clipSet)
 
 {
   uint *puVar1;
@@ -74,8 +74,8 @@ void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *param_1,DpvsClipPlaneSet *p
   undefined1 local_48 [16];
   
   uVar14 = (ulonglong)_tls_index;
-  if (((rg.drawSModels) && (uVar2 = param_1->smodelIndexCount, uVar2 != 0)) &&
-     (puVar8 = param_1->smodelIndexes, uVar2 != 0)) {
+  if (((rg.drawSModels) && (uVar2 = tree->smodelIndexCount, uVar2 != 0)) &&
+     (puVar8 = tree->smodelIndexes, uVar2 != 0)) {
     uVar11 = (ulonglong)uVar2;
     do {
       uVar2 = *puVar8;
@@ -95,9 +95,9 @@ void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *param_1,DpvsClipPlaneSet *p
         auVar19 = vinsertps_avx(auVar22,ZEXT416((uint)pBVar4[uVar2].halfSize.v[1]),0x10);
         local_68 = vinsertps_avx(auVar19,ZEXT416((uint)pBVar4[uVar2].halfSize.v[2]),0x20);
         _Var20 = g_one.v;
-        if (param_2->count != 0) {
-          uVar12 = (ulonglong)param_2->count;
-          pDVar7 = param_2;
+        if (clipSet->count != 0) {
+          uVar12 = (ulonglong)clipSet->count;
+          pDVar7 = clipSet;
           do {
             pDVar5 = pDVar7->planes[0];
             pDVar7 = (DpvsClipPlaneSet *)(pDVar7->planes + 1);
@@ -130,9 +130,9 @@ void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *param_1,DpvsClipPlaneSet *p
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }
-  if ((rg.drawWorld != false) && (param_1->surfaceCount != 0)) {
-    uVar11 = (ulonglong)param_1->surfaceCount;
-    puVar9 = g_worldDpvs->sortedSurfIndex + param_1->startSurfIndex;
+  if ((rg.drawWorld != false) && (tree->surfaceCount != 0)) {
+    uVar11 = (ulonglong)tree->surfaceCount;
+    puVar9 = g_worldDpvs->sortedSurfIndex + tree->startSurfIndex;
     do {
       uVar13 = *puVar9;
       uVar10 = 0x80000000 >> ((byte)uVar13 & 0x1f);
@@ -153,9 +153,9 @@ void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *param_1,DpvsClipPlaneSet *p
         auVar19 = vinsertps_avx(auVar23,ZEXT416((uint)(pBVar4->halfSize).v[1]),0x10);
         local_48 = vinsertps_avx(auVar19,ZEXT416((uint)(pBVar4->halfSize).v[2]),0x20);
         _Var20 = g_one.v;
-        if (param_2->count != 0) {
-          uVar12 = (ulonglong)param_2->count;
-          pDVar7 = param_2;
+        if (clipSet->count != 0) {
+          uVar12 = (ulonglong)clipSet->count;
+          pDVar7 = clipSet;
           do {
             pDVar5 = pDVar7->planes[0];
             pDVar7 = (DpvsClipPlaneSet *)(pDVar7->planes + 1);
@@ -238,27 +238,27 @@ void __cdecl R_AddLeafSurfacesInFrustum(GfxAabbTree *param_1,DpvsClipPlaneSet *p
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_AddAabbTreeSurfacesInFrustum_r(GfxAabbTree *param_1,DpvsClipPlaneSet *param_2)
+void __cdecl R_AddAabbTreeSurfacesInFrustum_r(GfxAabbTree *tree,DpvsClipPlaneSet *clipSet)
 
 {
   uint *puVar1;
   ushort uVar2;
   DpvsClipPlane *pDVar3;
-  GfxAabbTree *pGVar4;
-  ushort *puVar5;
-  uint *puVar6;
+  GfxAabbTree *tree_00;
+  ushort *puVar4;
+  uint *puVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
-  undefined1 auVar14 [16];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [16];
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 auStackY_148 [32];
   DpvsClipPlaneSet local_118;
   undefined1 local_88 [16];
@@ -266,81 +266,78 @@ void __cdecl R_AddAabbTreeSurfacesInFrustum_r(GfxAabbTree *param_1,DpvsClipPlane
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  auVar13 = ZEXT1664((undefined1  [16])g_one.v);
-  uVar7 = 0;
+  auVar12 = ZEXT1664((undefined1  [16])g_one.v);
+  uVar6 = 0;
   local_118.count = 0;
-  auVar11._4_8_ = local_88._4_8_;
-  auVar11._0_4_ = (param_1->bounds).midPoint.v[0];
+  auVar10._4_8_ = local_88._4_8_;
+  auVar10._0_4_ = (tree->bounds).midPoint.v[0];
+  auVar10._12_4_ = 0;
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(tree->bounds).midPoint.v[1]),0x10);
+  local_88 = vinsertps_avx(auVar10,ZEXT416((uint)(tree->bounds).midPoint.v[2]),0x20);
+  fVar14 = local_88._0_4_ + g_unit.v._0_4_;
+  fVar15 = local_88._4_4_ + g_unit.v._4_4_;
+  fVar16 = local_88._8_4_ + g_unit.v._8_4_;
+  fVar17 = local_88._12_4_ + g_unit.v._12_4_;
+  auVar11._4_8_ = local_78._4_8_;
+  auVar11._0_4_ = (tree->bounds).halfSize.v[0];
   auVar11._12_4_ = 0;
-  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->bounds).midPoint.v[1]),0x10);
-  local_88 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->bounds).midPoint.v[2]),0x20);
-  fVar15 = local_88._0_4_ + g_unit.v._0_4_;
-  fVar16 = local_88._4_4_ + g_unit.v._4_4_;
-  fVar17 = local_88._8_4_ + g_unit.v._8_4_;
-  fVar18 = local_88._12_4_ + g_unit.v._12_4_;
-  auVar12._4_8_ = local_78._4_8_;
-  auVar12._0_4_ = (param_1->bounds).halfSize.v[0];
-  auVar12._12_4_ = 0;
-  auVar11 = vinsertps_avx(auVar12,ZEXT416((uint)(param_1->bounds).halfSize.v[1]),0x10);
-  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->bounds).halfSize.v[2]),0x20);
-  auVar14._0_12_ = ZEXT812(0);
-  auVar14._12_4_ = 0;
-  auVar12 = vsubps_avx(auVar14,auVar11);
-  local_78 = auVar11;
-  if (param_2->count != 0) {
-    uVar8 = (ulonglong)param_2->count;
+  auVar10 = vinsertps_avx(auVar11,ZEXT416((uint)(tree->bounds).halfSize.v[1]),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(tree->bounds).halfSize.v[2]),0x20);
+  auVar13._0_12_ = ZEXT812(0);
+  auVar13._12_4_ = 0;
+  auVar11 = vsubps_avx(auVar13,auVar10);
+  local_78 = auVar10;
+  if (clipSet->count != 0) {
+    uVar7 = (ulonglong)clipSet->count;
     do {
-      pDVar3 = param_2->planes[0];
-      param_2 = (DpvsClipPlaneSet *)(param_2->planes + 1);
-      auVar9._0_4_ = (auVar11._0_4_ * (pDVar3->signs).v.m128_f32[0] + fVar15) *
+      pDVar3 = clipSet->planes[0];
+      clipSet = (DpvsClipPlaneSet *)(clipSet->planes + 1);
+      auVar8._0_4_ = (auVar10._0_4_ * (pDVar3->signs).v.m128_f32[0] + fVar14) *
                      (pDVar3->coeffs).v.m128_f32[0];
-      auVar9._4_4_ = (auVar11._4_4_ * (pDVar3->signs).v.m128_f32[1] + fVar16) *
+      auVar8._4_4_ = (auVar10._4_4_ * (pDVar3->signs).v.m128_f32[1] + fVar15) *
                      (pDVar3->coeffs).v.m128_f32[1];
-      auVar9._8_4_ = (auVar11._8_4_ * (pDVar3->signs).v.m128_f32[2] + fVar17) *
+      auVar8._8_4_ = (auVar10._8_4_ * (pDVar3->signs).v.m128_f32[2] + fVar16) *
+                     (pDVar3->coeffs).v.m128_f32[2];
+      auVar8._12_4_ =
+           (auVar10._12_4_ * (pDVar3->signs).v.m128_f32[3] + fVar17) *
+           (pDVar3->coeffs).v.m128_f32[3];
+      local_118.planes[uVar6] = pDVar3;
+      auVar8 = vhaddps_avx(auVar8,auVar8);
+      auVar8 = vhaddps_avx(auVar8,auVar8);
+      auVar8 = vminps_avx(auVar12._0_16_,auVar8);
+      auVar12 = ZEXT1664(auVar8);
+      auVar9._0_4_ = (auVar11._0_4_ * (pDVar3->signs).v.m128_f32[0] + fVar14) *
+                     (pDVar3->coeffs).v.m128_f32[0];
+      auVar9._4_4_ = (auVar11._4_4_ * (pDVar3->signs).v.m128_f32[1] + fVar15) *
+                     (pDVar3->coeffs).v.m128_f32[1];
+      auVar9._8_4_ = (auVar11._8_4_ * (pDVar3->signs).v.m128_f32[2] + fVar16) *
                      (pDVar3->coeffs).v.m128_f32[2];
       auVar9._12_4_ =
-           (auVar11._12_4_ * (pDVar3->signs).v.m128_f32[3] + fVar18) *
+           (auVar11._12_4_ * (pDVar3->signs).v.m128_f32[3] + fVar17) *
            (pDVar3->coeffs).v.m128_f32[3];
-      local_118.planes[uVar7] = pDVar3;
-      auVar9 = vhaddps_avx(auVar9,auVar9);
-      auVar9 = vhaddps_avx(auVar9,auVar9);
-      auVar9 = vminps_avx(auVar13._0_16_,auVar9);
-      auVar13 = ZEXT1664(auVar9);
-      auVar10._0_4_ =
-           (auVar12._0_4_ * (pDVar3->signs).v.m128_f32[0] + fVar15) * (pDVar3->coeffs).v.m128_f32[0]
-      ;
-      auVar10._4_4_ =
-           (auVar12._4_4_ * (pDVar3->signs).v.m128_f32[1] + fVar16) * (pDVar3->coeffs).v.m128_f32[1]
-      ;
-      auVar10._8_4_ =
-           (auVar12._8_4_ * (pDVar3->signs).v.m128_f32[2] + fVar17) * (pDVar3->coeffs).v.m128_f32[2]
-      ;
-      auVar10._12_4_ =
-           (auVar12._12_4_ * (pDVar3->signs).v.m128_f32[3] + fVar18) *
-           (pDVar3->coeffs).v.m128_f32[3];
-      auVar9 = vhaddps_avx(auVar10,auVar10);
-      auVar9 = vhaddps_avx(auVar9,auVar9);
-      auVar9 = vcmpps_avx(auVar9,auVar14,1);
-      local_118.count = local_118.count + (auVar9._0_4_ & g_inc.v._0_4_);
-      uVar7 = (ulonglong)local_118.count;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      auVar8 = vhaddps_avx(auVar9,auVar9);
+      auVar8 = vhaddps_avx(auVar8,auVar8);
+      auVar8 = vcmpps_avx(auVar8,auVar13,1);
+      local_118.count = local_118.count + (auVar8._0_4_ & g_inc.v._0_4_);
+      uVar6 = (ulonglong)local_118.count;
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
-  if (0.0 < auVar13._0_4_) {
+  if (0.0 < auVar12._0_4_) {
     if (local_118.count == 0) {
       if (((r_showAabbTrees->current).color[0] & 1) != 0) {
-        R_AddDebugBox(&frontEndDataOut->debugGlobals,&param_1->bounds,&colorYellow,
+        R_AddDebugBox(&frontEndDataOut->debugGlobals,&tree->bounds,&colorYellow,
                       (r_showCullMode->current).integer != 0);
       }
-      uVar7 = (ulonglong)_tls_index;
-      if (((rg.drawSModels != false) && (uVar2 = param_1->smodelIndexCount, uVar2 != 0)) &&
-         (puVar5 = param_1->smodelIndexes, uVar2 != 0)) {
-        uVar8 = (ulonglong)uVar2;
+      uVar6 = (ulonglong)_tls_index;
+      if (((rg.drawSModels != false) && (uVar2 = tree->smodelIndexCount, uVar2 != 0)) &&
+         (puVar4 = tree->smodelIndexes, uVar2 != 0)) {
+        uVar7 = (ulonglong)uVar2;
         do {
-          puVar6 = (uint *)(*(longlong *)
-                             (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6b0
-                             ) + (ulonglong)(*puVar5 >> 5) * 4);
-          if (((ulonglong)puVar6 & 3) != 0) {
+          puVar5 = (uint *)(*(longlong *)
+                             (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x6b0
+                             ) + (ulonglong)(*puVar4 >> 5) * 4);
+          if (((ulonglong)puVar5 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
                                ,0x41,ASSERT_TYPE_ASSERT,
@@ -348,19 +345,19 @@ void __cdecl R_AddAabbTreeSurfacesInFrustum_r(GfxAabbTree *param_1,DpvsClipPlane
                                "( target ) = %p");
           }
           LOCK();
-          *puVar6 = *puVar6 | 0x80000000U >> ((byte)*puVar5 & 0x1f);
+          *puVar5 = *puVar5 | 0x80000000U >> ((byte)*puVar4 & 0x1f);
           UNLOCK();
-          puVar5 = puVar5 + 1;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          puVar4 = puVar4 + 1;
+          uVar7 = uVar7 - 1;
+        } while (uVar7 != 0);
       }
-      if ((rg.drawWorld != false) && (param_1->surfaceCount != 0)) {
-        uVar8 = (ulonglong)param_1->surfaceCount;
-        puVar6 = g_worldDpvs->sortedSurfIndex + param_1->startSurfIndex;
+      if ((rg.drawWorld != false) && (tree->surfaceCount != 0)) {
+        uVar7 = (ulonglong)tree->surfaceCount;
+        puVar5 = g_worldDpvs->sortedSurfIndex + tree->startSurfIndex;
         do {
           puVar1 = (uint *)(*(longlong *)
-                             (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar7 * 8) + 0x6a8
-                             ) + (ulonglong)(*puVar6 >> 5) * 4);
+                             (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x6a8
+                             ) + (ulonglong)(*puVar5 >> 5) * 4);
           if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h"
@@ -369,32 +366,32 @@ void __cdecl R_AddAabbTreeSurfacesInFrustum_r(GfxAabbTree *param_1,DpvsClipPlane
                                "( target ) = %p");
           }
           LOCK();
-          *puVar1 = *puVar1 | 0x80000000U >> ((byte)*puVar6 & 0x1f);
+          *puVar1 = *puVar1 | 0x80000000U >> ((byte)*puVar5 & 0x1f);
           UNLOCK();
-          puVar6 = puVar6 + 1;
-          uVar8 = uVar8 - 1;
-        } while (uVar8 != 0);
+          puVar5 = puVar5 + 1;
+          uVar7 = uVar7 - 1;
+        } while (uVar7 != 0);
       }
     }
     else {
-      uVar2 = param_1->childCount;
+      uVar2 = tree->childCount;
       if (uVar2 == 0) {
         if (((r_showAabbTrees->current).color[0] & 2) != 0) {
-          R_AddDebugBox(&frontEndDataOut->debugGlobals,&param_1->bounds,&colorOrange,
+          R_AddDebugBox(&frontEndDataOut->debugGlobals,&tree->bounds,&colorOrange,
                         (r_showCullMode->current).integer != 0);
         }
-        R_AddLeafSurfacesInFrustum(param_1,&local_118);
+        R_AddLeafSurfacesInFrustum(tree,&local_118);
       }
       else {
-        pGVar4 = (GfxAabbTree *)
-                 ((longlong)&(param_1->bounds).midPoint + (longlong)param_1->childrenOffset);
+        tree_00 = (GfxAabbTree *)
+                  ((longlong)&(tree->bounds).midPoint + (longlong)tree->childrenOffset);
         if (uVar2 != 0) {
-          uVar7 = (ulonglong)uVar2;
+          uVar6 = (ulonglong)uVar2;
           do {
-            R_AddAabbTreeSurfacesInFrustum_r(pGVar4,&local_118);
-            pGVar4 = pGVar4 + 1;
-            uVar7 = uVar7 - 1;
-          } while (uVar7 != 0);
+            R_AddAabbTreeSurfacesInFrustum_r(tree_00,&local_118);
+            tree_00 = tree_00 + 1;
+            uVar6 = uVar6 - 1;
+          } while (uVar6 != 0);
         }
       }
     }
@@ -412,40 +409,40 @@ void __cdecl R_AddAabbTreeSurfacesInFrustum_r(GfxAabbTree *param_1,DpvsClipPlane
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_AddCellStaticSurfacesInFrustumCmd(void *param_1)
+void __cdecl R_AddCellStaticSurfacesInFrustumCmd(void *data)
 
 {
   byte bVar1;
   ushort uVar2;
-  GfxAabbTree *pGVar3;
-  undefined1 auVar4 [16];
-  __m128 _Var5;
-  ulong64 uVar6;
-  GfxWorldDpvsStatic *pGVar7;
-  longlong lVar8;
-  uint uVar9;
-  DpvsClipPlane *pDVar10;
-  ulong64 *puVar11;
-  __m128 *p_Var12;
-  ulonglong uVar13;
-  DpvsClipPlaneSet *pDVar14;
-  undefined1 auVar15 [16];
+  GfxAabbTree *tree;
+  undefined1 auVar3 [16];
+  __m128 _Var4;
+  ulong64 uVar5;
+  GfxWorldDpvsStatic *pGVar6;
+  longlong lVar7;
+  uint uVar8;
+  DpvsClipPlane *pDVar9;
+  ulong64 *puVar10;
+  __m128 *p_Var11;
+  ulonglong uVar12;
+  DpvsClipPlaneSet *pDVar13;
+  undefined1 auVar14 [16];
   undefined1 auStackY_358 [32];
   DpvsClipPlaneSet local_308;
   __m128 local_278;
   DpvsClipPlane local_268 [16];
   ulonglong local_68;
   
-  pGVar7 = g_worldDpvs;
+  pGVar6 = g_worldDpvs;
   local_68 = __security_cookie ^ (ulonglong)auStackY_358;
-  uVar2 = *(ushort *)((longlong)param_1 + 0x12);
-  pGVar3 = *(GfxAabbTree **)((longlong)param_1 + 8);
-  lVar8 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  *(uint **)(lVar8 + 0x6b0) = g_worldDpvs->smodelVisData[uVar2];
-  *(uint **)(lVar8 + 0x6a8) = pGVar7->surfaceVisData[uVar2];
-  if (pGVar3 != (GfxAabbTree *)0x0) {
-    bVar1 = *(byte *)((longlong)param_1 + 0x10);
-    uVar13 = (ulonglong)bVar1;
+  uVar2 = *(ushort *)((longlong)data + 0x12);
+  tree = *(GfxAabbTree **)((longlong)data + 8);
+  lVar7 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
+  *(uint **)(lVar7 + 0x6b0) = g_worldDpvs->smodelVisData[uVar2];
+  *(uint **)(lVar7 + 0x6a8) = pGVar6->surfaceVisData[uVar2];
+  if (tree != (GfxAabbTree *)0x0) {
+    bVar1 = *(byte *)((longlong)data + 0x10);
+    uVar12 = (ulonglong)bVar1;
     if (0x10 < bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs_static.cpp",0x1b2,
@@ -458,45 +455,45 @@ void __cdecl R_AddCellStaticSurfacesInFrustumCmd(void *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs_static.cpp",0x1b3,
                          ASSERT_TYPE_ASSERT,"(planes.count)","%s");
     }
-    puVar11 = *(ulong64 **)param_1;
+    puVar10 = *(ulong64 **)data;
     if (local_308.count != 0) {
-      pDVar10 = local_268;
-      pDVar14 = &local_308;
-      auVar15._0_12_ = ZEXT812(0);
-      auVar15._12_4_ = 0;
+      pDVar9 = local_268;
+      pDVar13 = &local_308;
+      auVar14._0_12_ = ZEXT812(0);
+      auVar14._12_4_ = 0;
       do {
-        uVar6 = puVar11[1];
-        (pDVar10->coeffs).v.m128_u64[0] = *puVar11;
-        (pDVar10->coeffs).v.m128_u64[1] = uVar6;
-        uVar9 = 0;
-        p_Var12 = &local_278;
+        uVar5 = puVar10[1];
+        (pDVar9->coeffs).v.m128_u64[0] = *puVar10;
+        (pDVar9->coeffs).v.m128_u64[1] = uVar5;
+        uVar8 = 0;
+        p_Var11 = &local_278;
         do {
-          if (3 < uVar9) {
+          if (3 < uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x5d,
                                ASSERT_TYPE_SANITY,
                                "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                                ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
           }
-          lVar8 = (longlong)(int)uVar9;
-          uVar9 = uVar9 + 1;
-          auVar4 = vcmpss_avx(auVar15,ZEXT416(*(uint *)((longlong)puVar11 + lVar8 * 4)),2);
-          auVar4 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),
-                                 auVar4);
-          p_Var12->m128_i32[0] = auVar4._0_4_;
-          p_Var12 = (__m128 *)(p_Var12->m128_f32 + 1);
-        } while (uVar9 < 3);
-        _Var5.m128_f32 = (float  [4])vinsertps_avx(local_278.m128_f32,auVar15,0x30);
-        pDVar14->planes[0] = pDVar10;
-        puVar11 = puVar11 + 2;
-        (pDVar10->signs).v = _Var5;
-        pDVar10 = pDVar10 + 1;
-        pDVar14 = (DpvsClipPlaneSet *)(pDVar14->planes + 1);
-        uVar13 = uVar13 - 1;
-        local_278 = _Var5;
-      } while (uVar13 != 0);
+          lVar7 = (longlong)(int)uVar8;
+          uVar8 = uVar8 + 1;
+          auVar3 = vcmpss_avx(auVar14,ZEXT416(*(uint *)((longlong)puVar10 + lVar7 * 4)),2);
+          auVar3 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),
+                                 auVar3);
+          p_Var11->m128_i32[0] = auVar3._0_4_;
+          p_Var11 = (__m128 *)(p_Var11->m128_f32 + 1);
+        } while (uVar8 < 3);
+        _Var4.m128_f32 = (float  [4])vinsertps_avx(local_278.m128_f32,auVar14,0x30);
+        pDVar13->planes[0] = pDVar9;
+        puVar10 = puVar10 + 2;
+        (pDVar9->signs).v = _Var4;
+        pDVar9 = pDVar9 + 1;
+        pDVar13 = (DpvsClipPlaneSet *)(pDVar13->planes + 1);
+        uVar12 = uVar12 - 1;
+        local_278 = _Var4;
+      } while (uVar12 != 0);
     }
-    R_AddAabbTreeSurfacesInFrustum_r(pGVar3,&local_308);
+    R_AddAabbTreeSurfacesInFrustum_r(tree,&local_308);
   }
   return;
 }

@@ -9,30 +9,30 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_RegisterGenericHandler(scrContext_t *param_1)
+void __cdecl AIScr_ASM_RegisterGenericHandler(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
+  scr_string_t asmName;
+  int iVar1;
   Ai_Asm *this;
-  ASM *pAVar3;
-  char *pcVar4;
+  ASM *pAVar2;
+  char *error;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  iVar2 = Scr_GetFunc(param_1,1);
+  asmName = Scr_GetConstString(scrContext,0);
+  iVar1 = Scr_GetFunc(scrContext,1);
   this = Ai_Asm::Singleton();
-  pAVar3 = Common_Asm::GetASM((Common_Asm *)this,sVar1);
-  if (pAVar3 == (ASM *)0x0) {
-    SL_ConvertToString(sVar1);
-    pcVar4 = va("Unable to find ASM asset %s.");
-    Scr_Error(COM_ERR_2883,param_1,pcVar4);
+  pAVar2 = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pAVar2 == (ASM *)0x0) {
+    SL_ConvertToString(asmName);
+    error = va("Unable to find ASM asset %s.");
+    Scr_Error(COM_ERR_2883,scrContext,error);
   }
-  if (pAVar3->m_Mode != ASM_MODE_AI) {
+  if (pAVar2->m_Mode != ASM_MODE_AI) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"( pASM->m_Mode == ASM_MODE_AI )","%s");
   }
-  ((pAVar3->u).m_AIASM)->m_ScriptHandler = iVar2;
+  ((pAVar2->u).m_AIASM)->m_ScriptHandler = iVar1;
   return;
 }
 
@@ -73,7 +73,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_Tick(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_Tick(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
@@ -81,19 +81,19 @@ void __cdecl AIScr_ASM_Tick(scrContext_t *param_1,scr_entref_t param_2)
   int iVar3;
   gentity_s *pgVar4;
   Ai_Asm *this;
-  bool bVar5;
+  bool bCheckTransitionsOnly;
   
-  pgVar4 = GetEntity(param_2);
-  bVar5 = false;
-  uVar2 = Scr_GetNumParam(param_1);
+  pgVar4 = GetEntity(entref);
+  bCheckTransitionsOnly = false;
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 0) {
-    iVar3 = Scr_GetInt(param_1,0);
-    bVar5 = iVar3 != 0;
+    iVar3 = Scr_GetInt(scrContext,0);
+    bCheckTransitionsOnly = iVar3 != 0;
   }
   sVar1 = (pgVar4->s).number;
   SV_Profile_BeginEvent(SVPROF_AI_ASM_TICK);
   this = Ai_Asm::Singleton();
-  Common_Asm::Tick((Common_Asm *)this,(ASM_Context *)0x0,(int)sVar1,bVar5,false);
+  Common_Asm::Tick((Common_Asm *)this,(ASM_Context *)0x0,(int)sVar1,bCheckTransitionsOnly,false);
   SV_Profile_EndEvent(SVPROF_AI_ASM_TICK);
   return;
 }
@@ -136,107 +136,108 @@ void __thiscall SvServerPerfScopedEvent::~SvServerPerfScopedEvent(SvServerPerfSc
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_ChooseAnim(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_ChooseAnim(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  scr_string_t sVar4;
-  scr_string_t sVar5;
-  ASM_Error AVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  scr_string_t asmName;
+  uint uVar2;
+  scr_string_t stateName;
+  scr_string_t sVar3;
+  ASM_Error AVar4;
+  gentity_s *pgVar5;
+  char *pcVar6;
   Ai_Asm *this;
-  ComErrorCode CVar9;
-  int iVar10;
-  ASM_Function_Param_Type *pAVar11;
-  int iVar12;
-  uint uVar13;
-  int iVar14;
-  float fVar15;
+  ComErrorCode uniqueErrorCode;
+  int iVar7;
+  ASM_Function_Param_Type *pAVar8;
+  int iVar9;
+  uint index;
+  int numParamsOverride;
+  float fVar10;
   undefined1 auStackY_b8 [32];
   ASM_Function_Param local_70 [6];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pgVar7 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  uVar3 = Scr_GetNumParam(param_1);
-  sVar4 = 0;
-  if ((1 < (int)uVar3) && (VVar1 = Scr_GetType(param_1,1), sVar4 = 0, VVar1 != VAR_UNDEFINED)) {
-    sVar4 = Scr_GetConstString(param_1,1);
+  pgVar5 = GetEntity(entref);
+  asmName = Scr_GetConstString(scrContext,0);
+  uVar2 = Scr_GetNumParam(scrContext);
+  stateName = 0;
+  if ((1 < (int)uVar2) && (VVar1 = Scr_GetType(scrContext,1), stateName = 0, VVar1 != VAR_UNDEFINED)
+     ) {
+    stateName = Scr_GetConstString(scrContext,1);
   }
-  if ((int)uVar3 < 3) {
-    iVar10 = (int)(pgVar7->s).number;
+  if ((int)uVar2 < 3) {
+    iVar7 = (int)(pgVar5->s).number;
     this = Ai_Asm::Singleton();
   }
   else {
-    iVar14 = 0;
-    iVar12 = 0;
-    pAVar11 = &local_70[0].m_Type;
-    uVar13 = 2;
+    numParamsOverride = 0;
+    iVar9 = 0;
+    pAVar8 = &local_70[0].m_Type;
+    index = 2;
     do {
-      VVar1 = Scr_GetType(param_1,uVar13);
+      VVar1 = Scr_GetType(scrContext,index);
       if (VVar1 == VAR_UNDEFINED) {
-        *pAVar11 = ParamType_Undefined;
-        iVar12 = iVar12 + 1;
+        *pAVar8 = ParamType_Undefined;
+        iVar9 = iVar9 + 1;
       }
       else if (VVar1 == VAR_STRING) {
-        *pAVar11 = ParamType_String;
-        sVar5 = Scr_GetConstString(param_1,uVar13);
-        (((ASM_Function_Param *)(pAVar11 + -1))->u).m_String = sVar5;
+        *pAVar8 = ParamType_String;
+        sVar3 = Scr_GetConstString(scrContext,index);
+        (((ASM_Function_Param *)(pAVar8 + -1))->u).m_String = sVar3;
       }
       else if (VVar1 == VAR_END_REF) {
-        *pAVar11 = ParamType_Float;
-        fVar15 = Scr_GetFloat(param_1,uVar13);
-        (((ASM_Function_Param *)(pAVar11 + -1))->u).m_Float = fVar15;
+        *pAVar8 = ParamType_Float;
+        fVar10 = Scr_GetFloat(scrContext,index);
+        (((ASM_Function_Param *)(pAVar8 + -1))->u).m_Float = fVar10;
       }
       else if (VVar1 == VAR_INTEGER) {
-        *pAVar11 = ParamType_Int;
-        iVar10 = Scr_GetInt(param_1,uVar13);
-        (((ASM_Function_Param *)(pAVar11 + -1))->u).m_Int = iVar10;
+        *pAVar8 = ParamType_Int;
+        iVar7 = Scr_GetInt(scrContext,index);
+        (((ASM_Function_Param *)(pAVar8 + -1))->u).m_Int = iVar7;
       }
       else {
-        Scr_GetType(param_1,uVar13);
-        pcVar8 = va("Unsupported function param type (%d).");
-        Scr_Error(COM_ERR_2884,param_1,pcVar8);
+        Scr_GetType(scrContext,index);
+        pcVar6 = va("Unsupported function param type (%d).");
+        Scr_Error(COM_ERR_2884,scrContext,pcVar6);
       }
-      iVar14 = iVar14 + 1;
-      uVar13 = uVar13 + 1;
-      pAVar11 = pAVar11 + 2;
-    } while ((int)uVar13 < (int)uVar3);
-    iVar10 = (int)(pgVar7->s).number;
+      numParamsOverride = numParamsOverride + 1;
+      index = index + 1;
+      pAVar8 = pAVar8 + 2;
+    } while ((int)index < (int)uVar2);
+    iVar7 = (int)(pgVar5->s).number;
     this = Ai_Asm::Singleton();
-    if (iVar12 != iVar14) {
-      AVar6 = Common_Asm::ChooseAnimWithParamOverride
-                        ((Common_Asm *)this,(ASM_Context *)0x0,iVar10,sVar2,sVar4,iVar14,local_70,
-                         (int *)0x0);
+    if (iVar9 != numParamsOverride) {
+      AVar4 = Common_Asm::ChooseAnimWithParamOverride
+                        ((Common_Asm *)this,(ASM_Context *)0x0,iVar7,asmName,stateName,
+                         numParamsOverride,local_70,(int *)0x0);
       goto LAB_1409e28e5;
     }
   }
-  AVar6 = Common_Asm::ChooseAnim
-                    ((Common_Asm *)this,(ASM_Context *)0x0,iVar10,sVar2,sVar4,(int *)0x0);
+  AVar4 = Common_Asm::ChooseAnim
+                    ((Common_Asm *)this,(ASM_Context *)0x0,iVar7,asmName,stateName,(int *)0x0);
 LAB_1409e28e5:
-  if (AVar6 == ASM_ERR_NO_INST) {
-    pcVar8 = va("Ent %d is not running an ASM!");
-    CVar9 = COM_ERR_2885;
+  if (AVar4 == ASM_ERR_NO_INST) {
+    pcVar6 = va("Ent %d is not running an ASM!");
+    uniqueErrorCode = COM_ERR_2885;
   }
-  else if (AVar6 == ASM_ERR_NO_SUBTREE) {
-    SL_ConvertToString(sVar2);
-    pcVar8 = va("Ent %d is not currently running ASM %s");
-    CVar9 = COM_ERR_2886;
+  else if (AVar4 == ASM_ERR_NO_SUBTREE) {
+    SL_ConvertToString(asmName);
+    pcVar6 = va("Ent %d is not currently running ASM %s");
+    uniqueErrorCode = COM_ERR_2886;
   }
   else {
-    if (AVar6 != ASM_ERR_NO_STATE) {
+    if (AVar4 != ASM_ERR_NO_STATE) {
       return;
     }
-    SL_ConvertToString(sVar2);
-    SL_ConvertToString(sVar4);
-    pcVar8 = va("Unable to find state %s in ent %d ASM %s");
-    CVar9 = COM_ERR_2887;
+    SL_ConvertToString(asmName);
+    SL_ConvertToString(stateName);
+    pcVar6 = va("Unable to find state %s in ent %d ASM %s");
+    uniqueErrorCode = COM_ERR_2887;
   }
-  Scr_Error(CVar9,param_1,pcVar8);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar6);
   return;
 }
 
@@ -263,19 +264,20 @@ LAB_1409e28e5:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_Instantiate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_Instantiate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
+  scr_string_t asmName;
+  gentity_s *pgVar2;
   Ai_Asm *this;
   
-  pgVar3 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar3->s).number;
+  pgVar2 = GetEntity(entref);
+  asmName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar2->s).number;
   this = Ai_Asm::Singleton();
-  Common_Asm::Instantiate((Common_Asm *)this,(ASM_Context *)0x0,(int)sVar1,sVar2,false,param_1);
+  Common_Asm::Instantiate((Common_Asm *)this,(ASM_Context *)0x0,(int)sVar1,asmName,false,scrContext)
+  ;
   return;
 }
 
@@ -302,36 +304,36 @@ void __cdecl AIScr_ASM_Instantiate(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetCurrentState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetCurrentState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
+  scr_string_t asmName;
+  gentity_s *pgVar2;
   Ai_Asm *this;
-  ASM_Instance *pAVar4;
-  char *pcVar5;
-  ASM_State *pAVar6;
+  ASM_Instance *pInst;
+  char *pcVar3;
+  ASM_State *pAVar4;
   
-  pgVar3 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar3->s).number;
+  pgVar2 = GetEntity(entref);
+  asmName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar2->s).number;
   this = Ai_Asm::Singleton();
-  pAVar4 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar4 == (ASM_Instance *)0x0) {
-    pcVar5 = va("ent %d is not running an ASM!");
-    Scr_Error(COM_ERR_2888,param_1,pcVar5);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar3 = va("ent %d is not running an ASM!");
+    Scr_Error(COM_ERR_2888,scrContext,pcVar3);
   }
-  pAVar6 = Common_Asm::Utils::GetCurrentStateByAssetName(pAVar4,sVar2);
-  if (pAVar6 == (ASM_State *)0x0) {
-    Scr_GetString(param_1,0);
-    pcVar5 = va("ent %d is not currently running asm %s!");
-    Scr_Error(COM_ERR_2889,param_1,pcVar5);
+  pAVar4 = Common_Asm::Utils::GetCurrentStateByAssetName(pInst,asmName);
+  if (pAVar4 == (ASM_State *)0x0) {
+    Scr_GetString(scrContext,0);
+    pcVar3 = va("ent %d is not currently running asm %s!");
+    Scr_Error(COM_ERR_2889,scrContext,pcVar3);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0xc3,
                        ASSERT_TYPE_ASSERT,"( pState )","%s");
   }
-  Scr_AddConstString(param_1,pAVar6->m_Name);
+  Scr_AddConstString(scrContext,pAVar4->m_Name);
   return;
 }
 
@@ -358,38 +360,38 @@ void __cdecl AIScr_ASM_GetCurrentState(scrContext_t *param_1,scr_entref_t param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_CurrentStateHasFlag(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_CurrentStateHasFlag(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
+  scr_string_t subtreeName;
+  scr_string_t flagName;
+  gentity_s *pgVar3;
   Ai_Asm *this;
-  ASM_Instance *pAVar6;
-  char *pcVar7;
+  ASM_Instance *pInst;
+  char *pcVar4;
   
-  pgVar5 = GetEntity(param_2);
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstLowercaseString(param_1,1);
-  sVar1 = (pgVar5->s).number;
+  pgVar3 = GetEntity(entref);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  flagName = Scr_GetConstLowercaseString(scrContext,1);
+  sVar1 = (pgVar3->s).number;
   this = Ai_Asm::Singleton();
-  pAVar6 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar6 == (ASM_Instance *)0x0) {
-    pcVar7 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2890,param_1,pcVar7);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar4 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2890,scrContext,pcVar4);
   }
-  if (pAVar6->m_pASM->m_Name != sVar3) {
-    pAVar6 = Common_Asm::Utils::GetSubtree(pAVar6,sVar3);
-    if (pAVar6 == (ASM_Instance *)0x0) {
-      Scr_GetString(param_1,0);
-      pcVar7 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2891,param_1,pcVar7);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      Scr_GetString(scrContext,0);
+      pcVar4 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2891,scrContext,pcVar4);
     }
   }
-  bVar2 = Common_Asm::Utils::CurrentStateHasFlag(pAVar6,sVar4);
-  Scr_AddBool(param_1,(uint)bVar2);
+  bVar2 = Common_Asm::Utils::CurrentStateHasFlag(pInst,flagName);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -416,43 +418,43 @@ void __cdecl AIScr_ASM_CurrentStateHasFlag(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_CurrentStateHasAimset(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_CurrentStateHasAimset(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   uint uVar2;
   bool bVar3;
   scr_string_t sVar4;
-  gentity_s *pgVar5;
+  gentity_s *es;
   Ai_Asm *this;
-  ASM_Instance *pAVar6;
-  char *pcVar7;
+  ASM_Instance *pAVar5;
+  char *pcVar6;
   int local_res18 [2];
   scr_string_t local_res20 [2];
   
-  pgVar5 = GetEntity(param_2);
-  sVar4 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar5->s).number;
+  es = GetEntity(entref);
+  sVar4 = Scr_GetConstString(scrContext,0);
+  sVar1 = (es->s).number;
   this = Ai_Asm::Singleton();
-  pAVar6 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar6 == (ASM_Instance *)0x0) {
-    pcVar7 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2892,param_1,pcVar7);
+  pAVar5 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pAVar5 == (ASM_Instance *)0x0) {
+    pcVar6 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2892,scrContext,pcVar6);
   }
-  if (pAVar6->m_pASM->m_Name != sVar4) {
-    pAVar6 = Common_Asm::Utils::GetSubtree(pAVar6,sVar4);
-    if (pAVar6 == (ASM_Instance *)0x0) {
-      Scr_GetString(param_1,0);
-      pcVar7 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2893,param_1,pcVar7);
+  if (pAVar5->m_pASM->m_Name != sVar4) {
+    pAVar5 = Common_Asm::Utils::GetSubtree(pAVar5,sVar4);
+    if (pAVar5 == (ASM_Instance *)0x0) {
+      Scr_GetString(scrContext,0);
+      pcVar6 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2893,scrContext,pcVar6);
     }
   }
-  sVar4 = BG_AnimationState_GetAnimsetName(&pgVar5->s);
-  uVar2 = (pgVar5->s).animInfo.field1_0x4.animData;
+  sVar4 = BG_AnimationState_GetAnimsetName(&es->s);
+  uVar2 = (es->s).animInfo.field1_0x4.animData;
   bVar3 = BG_Animset_GetAddonAnimsFromState
                     (sVar4,uVar2 >> 1 & 0x3ff,uVar2 >> 0xb & 0x7f,ANIMSTATE_AIMSET,local_res20,0,
                      local_res18);
-  Scr_AddBool(param_1,(uint)bVar3);
+  Scr_AddBool(scrContext,(uint)bVar3);
   return;
 }
 
@@ -479,43 +481,43 @@ void __cdecl AIScr_ASM_CurrentStateHasAimset(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_CurrentStateHasShootAdditive(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_CurrentStateHasShootAdditive(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   uint uVar2;
   bool bVar3;
   scr_string_t sVar4;
-  gentity_s *pgVar5;
+  gentity_s *es;
   Ai_Asm *this;
-  ASM_Instance *pAVar6;
-  char *pcVar7;
+  ASM_Instance *pAVar5;
+  char *pcVar6;
   int local_res18 [2];
   scr_string_t local_res20 [2];
   
-  pgVar5 = GetEntity(param_2);
-  sVar4 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar5->s).number;
+  es = GetEntity(entref);
+  sVar4 = Scr_GetConstString(scrContext,0);
+  sVar1 = (es->s).number;
   this = Ai_Asm::Singleton();
-  pAVar6 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar6 == (ASM_Instance *)0x0) {
-    pcVar7 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_5746,param_1,pcVar7);
+  pAVar5 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pAVar5 == (ASM_Instance *)0x0) {
+    pcVar6 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_5746,scrContext,pcVar6);
   }
-  if (pAVar6->m_pASM->m_Name != sVar4) {
-    pAVar6 = Common_Asm::Utils::GetSubtree(pAVar6,sVar4);
-    if (pAVar6 == (ASM_Instance *)0x0) {
-      Scr_GetString(param_1,0);
-      pcVar7 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_5747,param_1,pcVar7);
+  if (pAVar5->m_pASM->m_Name != sVar4) {
+    pAVar5 = Common_Asm::Utils::GetSubtree(pAVar5,sVar4);
+    if (pAVar5 == (ASM_Instance *)0x0) {
+      Scr_GetString(scrContext,0);
+      pcVar6 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_5747,scrContext,pcVar6);
     }
   }
-  sVar4 = BG_AnimationState_GetAnimsetName(&pgVar5->s);
-  uVar2 = (pgVar5->s).animInfo.field1_0x4.animData;
+  sVar4 = BG_AnimationState_GetAnimsetName(&es->s);
+  uVar2 = (es->s).animInfo.field1_0x4.animData;
   bVar3 = BG_Animset_GetAddonAnimsFromState
                     (sVar4,uVar2 >> 1 & 0x3ff,uVar2 >> 0xb & 0x7f,ANIMSTATE_SHOOT,local_res20,0,
                      local_res18);
-  Scr_AddBool(param_1,(uint)bVar3);
+  Scr_AddBool(scrContext,(uint)bVar3);
   return;
 }
 
@@ -542,42 +544,42 @@ void __cdecl AIScr_ASM_CurrentStateHasShootAdditive(scrContext_t *param_1,scr_en
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetStateTransitioningFrom(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetStateTransitioningFrom(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
+  scr_string_t subtreeName;
+  gentity_s *pgVar2;
   Ai_Asm *this;
-  ASM_Instance *pAVar4;
-  char *pcVar5;
-  ASM_State *pAVar6;
+  ASM_Instance *pInst;
+  char *pcVar3;
+  ASM_State *pAVar4;
   
-  pgVar3 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar3->s).number;
+  pgVar2 = GetEntity(entref);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar2->s).number;
   this = Ai_Asm::Singleton();
-  pAVar4 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar4 == (ASM_Instance *)0x0) {
-    pcVar5 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2894,param_1,pcVar5);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar3 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2894,scrContext,pcVar3);
   }
-  if (pAVar4->m_pASM->m_Name != sVar2) {
-    pAVar4 = Common_Asm::Utils::GetSubtree(pAVar4,sVar2);
-    if (pAVar4 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar2);
-      pcVar5 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2895,param_1,pcVar5);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar3 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2895,scrContext,pcVar3);
     }
   }
-  if (pAVar4->m_PrevState != -1) {
-    pAVar6 = Common_Asm::Utils::GetState(pAVar4->m_pASM,pAVar4->m_PrevState);
-    if (pAVar6 == (ASM_State *)0x0) {
+  if (pInst->m_PrevState != -1) {
+    pAVar4 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_PrevState);
+    if (pAVar4 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x157,
                          ASSERT_TYPE_ASSERT,"( pState )","%s");
     }
-    Scr_AddConstString(param_1,pAVar6->m_Name);
+    Scr_AddConstString(scrContext,pAVar4->m_Name);
   }
   return;
 }
@@ -605,63 +607,64 @@ void __cdecl AIScr_ASM_GetStateTransitioningFrom(scrContext_t *param_1,scr_entre
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_EvalPainTransition(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_EvalPainTransition(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  int iVar2;
-  ASM_Function_Param *pAVar3;
-  scr_string_t sVar4;
-  ASM_Error AVar5;
-  gentity_s *pgVar6;
-  Ai_Asm *pAVar7;
-  ASM_Instance *pAVar8;
-  char *pcVar9;
-  ASM_State *pAVar10;
-  ASM_State *pAVar11;
+  int numParamsOverrideEntry;
+  ASM_Function_Param *pParamsOverrideEntry;
+  scr_string_t subtreeName;
+  ASM_Error AVar2;
+  gentity_s *pgVar3;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  char *pcVar5;
+  ASM_State *pAVar6;
+  ASM_State *pState;
   
-  pgVar6 = GetEntity(param_2);
-  sVar4 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar6->s).number;
-  pAVar7 = Ai_Asm::Singleton();
-  pAVar8 = Ai_Asm::GetInstance(pAVar7,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar8 == (ASM_Instance *)0x0) {
-    pcVar9 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2896,param_1,pcVar9);
+  pgVar3 = GetEntity(entref);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar3->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2896,scrContext,pcVar5);
   }
-  if (pAVar8->m_pASM->m_Name != sVar4) {
-    pAVar8 = Common_Asm::Utils::GetSubtree(pAVar8,sVar4);
-    if (pAVar8 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar4);
-      pcVar9 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2897,param_1,pcVar9);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar5 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2897,scrContext,pcVar5);
     }
   }
-  pAVar10 = Common_Asm::Utils::GetState(pAVar8->m_pASM,pAVar8->m_CurState);
-  if (pAVar10 == (ASM_State *)0x0) {
+  pAVar6 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  if (pAVar6 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x179,
                        ASSERT_TYPE_ASSERT,"( pState )","%s");
   }
-  if (pAVar10->m_PainState != -1) {
-    pAVar11 = Common_Asm::Utils::GetState(pAVar8->m_pASM,pAVar10->m_PainState);
-    if (pAVar11 == (ASM_State *)0x0) {
-      SL_ConvertToString(pAVar10->m_Name);
-      pcVar9 = va("Unable to find pain state listed in ASM %s, state %s");
-      Scr_Error(COM_ERR_2898,param_1,pcVar9);
+  if (pAVar6->m_PainState != -1) {
+    pState = Common_Asm::Utils::GetState(pInst->m_pASM,pAVar6->m_PainState);
+    if (pState == (ASM_State *)0x0) {
+      SL_ConvertToString(pAVar6->m_Name);
+      pcVar5 = va("Unable to find pain state listed in ASM %s, state %s");
+      Scr_Error(COM_ERR_2898,scrContext,pcVar5);
     }
-    pAVar3 = pAVar10->m_PainParams;
-    iVar2 = pAVar10->m_PainNumParams;
-    pAVar7 = Ai_Asm::Singleton();
-    AVar5 = Common_Asm::SetState
-                      ((Common_Asm *)pAVar7,(ASM_Context *)0x0,pAVar8,pAVar11,iVar2,pAVar3);
-    if (AVar5 == ASM_ERR_NO_PASS) {
-      SL_ConvertToString(pAVar11->m_Name);
-      pcVar9 = va("Unable to set pain state %s. No valid passthrough transitions evaluated.");
-      Scr_Error(COM_ERR_2899,param_1,pcVar9);
+    pParamsOverrideEntry = pAVar6->m_PainParams;
+    numParamsOverrideEntry = pAVar6->m_PainNumParams;
+    pAVar4 = Ai_Asm::Singleton();
+    AVar2 = Common_Asm::SetState
+                      ((Common_Asm *)pAVar4,(ASM_Context *)0x0,pInst,pState,numParamsOverrideEntry,
+                       pParamsOverrideEntry);
+    if (AVar2 == ASM_ERR_NO_PASS) {
+      SL_ConvertToString(pState->m_Name);
+      pcVar5 = va("Unable to set pain state %s. No valid passthrough transitions evaluated.");
+      Scr_Error(COM_ERR_2899,scrContext,pcVar5);
     }
   }
-  Scr_AddBool(param_1,1);
+  Scr_AddBool(scrContext,1);
   return;
 }
 
@@ -688,35 +691,35 @@ void __cdecl AIScr_ASM_EvalPainTransition(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_DoDeathTransition(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_DoDeathTransition(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
-  Ai_Asm *pAVar4;
-  ASM_Instance *pAVar5;
-  char *pcVar6;
+  scr_string_t subtreeName;
+  gentity_s *pgVar2;
+  Ai_Asm *pAVar3;
+  ASM_Instance *pInst;
+  char *pcVar4;
   
-  pgVar3 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar3->s).number;
-  pAVar4 = Ai_Asm::Singleton();
-  pAVar5 = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar5 == (ASM_Instance *)0x0) {
-    pcVar6 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2900,param_1,pcVar6);
+  pgVar2 = GetEntity(entref);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar2->s).number;
+  pAVar3 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar4 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2900,scrContext,pcVar4);
   }
-  if (pAVar5->m_pASM->m_Name != sVar2) {
-    pAVar5 = Common_Asm::Utils::GetSubtree(pAVar5,sVar2);
-    if (pAVar5 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar2);
-      pcVar6 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2901,param_1,pcVar6);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar4 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2901,scrContext,pcVar4);
     }
   }
-  pAVar4 = Ai_Asm::Singleton();
-  Common_Asm::Death((Common_Asm *)pAVar4,(ASM_Context *)0x0,pAVar5);
+  pAVar3 = Ai_Asm::Singleton();
+  Common_Asm::Death((Common_Asm *)pAVar3,(ASM_Context *)0x0,pInst);
   return;
 }
 
@@ -743,36 +746,36 @@ void __cdecl AIScr_ASM_DoDeathTransition(scrContext_t *param_1,scr_entref_t para
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_HasPainState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_HasPainState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
+  scr_string_t asmName;
+  gentity_s *pgVar2;
   Ai_Asm *this;
-  ASM_Instance *pAVar4;
-  char *pcVar5;
-  ASM_State *pAVar6;
+  ASM_Instance *pInst;
+  char *pcVar3;
+  ASM_State *pAVar4;
   
-  pgVar3 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar3->s).number;
+  pgVar2 = GetEntity(entref);
+  asmName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar2->s).number;
   this = Ai_Asm::Singleton();
-  pAVar4 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar4 == (ASM_Instance *)0x0) {
-    pcVar5 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2902,param_1,pcVar5);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar3 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2902,scrContext,pcVar3);
   }
-  pAVar6 = Common_Asm::Utils::GetCurrentStateByAssetName(pAVar4,sVar2);
-  if (pAVar6 == (ASM_State *)0x0) {
-    Scr_GetString(param_1,0);
-    pcVar5 = va("ent %d is not currently running asm %s!");
-    Scr_Error(COM_ERR_2903,param_1,pcVar5);
+  pAVar4 = Common_Asm::Utils::GetCurrentStateByAssetName(pInst,asmName);
+  if (pAVar4 == (ASM_State *)0x0) {
+    Scr_GetString(scrContext,0);
+    pcVar3 = va("ent %d is not currently running asm %s!");
+    Scr_Error(COM_ERR_2903,scrContext,pcVar3);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x1c5,
                        ASSERT_TYPE_ASSERT,"( pState )","%s");
   }
-  Scr_AddBool(param_1,(uint)(pAVar6->m_PainState != -1));
+  Scr_AddBool(scrContext,(uint)(pAVar4->m_PainState != -1));
   return;
 }
 
@@ -799,39 +802,39 @@ void __cdecl AIScr_ASM_HasPainState(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_HasState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_HasState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  Ai_Asm *pAVar6;
-  ASM_Instance *pAVar7;
-  char *pcVar8;
+  scr_string_t subtreeName;
+  scr_string_t stateName;
+  gentity_s *pgVar3;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  char *pcVar5;
   
-  pgVar5 = GetEntity(param_2);
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  sVar1 = (pgVar5->s).number;
-  pAVar6 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(pAVar6,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar7 == (ASM_Instance *)0x0) {
-    pcVar8 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2904,param_1,pcVar8);
+  pgVar3 = GetEntity(entref);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  stateName = Scr_GetConstString(scrContext,1);
+  sVar1 = (pgVar3->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2904,scrContext,pcVar5);
   }
-  if (pAVar7->m_pASM->m_Name != sVar3) {
-    pAVar7 = Common_Asm::Utils::GetSubtree(pAVar7,sVar3);
-    if (pAVar7 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar3);
-      pcVar8 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2905,param_1,pcVar8);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar5 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2905,scrContext,pcVar5);
     }
   }
-  pAVar6 = Ai_Asm::Singleton();
-  bVar2 = Common_Asm::HasState((Common_Asm *)pAVar6,pAVar7->m_pASM,sVar4);
-  Scr_AddBool(param_1,(uint)bVar2);
+  pAVar4 = Ai_Asm::Singleton();
+  bVar2 = Common_Asm::HasState((Common_Asm *)pAVar4,pInst->m_pASM,stateName);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -860,110 +863,110 @@ void __cdecl AIScr_ASM_HasState(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_SetState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_SetState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   VariableType VVar2;
   scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  int iVar6;
-  ASM_Error AVar7;
-  gentity_s *pgVar8;
-  Ai_Asm *pAVar9;
-  ASM_Instance *pAVar10;
-  char *pcVar11;
-  ComErrorCode CVar12;
-  ASM_Function_Param_Type *pAVar13;
-  int iVar14;
-  uint uVar15;
-  int iVar16;
-  float fVar17;
+  scr_string_t stateName;
+  uint uVar4;
+  int iVar5;
+  ASM_Error AVar6;
+  gentity_s *pgVar7;
+  Ai_Asm *pAVar8;
+  ASM_Instance *pInst;
+  char *pcVar9;
+  ComErrorCode uniqueErrorCode;
+  ASM_Function_Param_Type *pAVar10;
+  int iVar11;
+  uint index;
+  int iVar12;
+  float fVar13;
   undefined1 auStackY_c8 [32];
   ASM_Function_Param local_88 [8];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pgVar8 = GetEntity(param_2);
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  sVar1 = (pgVar8->s).number;
-  pAVar9 = Ai_Asm::Singleton();
-  pAVar10 = Ai_Asm::GetInstance(pAVar9,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar10 == (ASM_Instance *)0x0) {
-    pcVar11 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2906,param_1,pcVar11);
+  pgVar7 = GetEntity(entref);
+  sVar3 = Scr_GetConstString(scrContext,0);
+  stateName = Scr_GetConstString(scrContext,1);
+  sVar1 = (pgVar7->s).number;
+  pAVar8 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar8,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar9 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2906,scrContext,pcVar9);
   }
-  if ((pAVar10->m_pASM->m_Name != sVar3) &&
-     (pAVar10 = Common_Asm::Utils::GetSubtree(pAVar10,sVar3), pAVar10 == (ASM_Instance *)0x0)) {
+  if ((pInst->m_pASM->m_Name != sVar3) &&
+     (pInst = Common_Asm::Utils::GetSubtree(pInst,sVar3), pInst == (ASM_Instance *)0x0)) {
     SL_ConvertToString(sVar3);
-    pcVar11 = va("ent %d is not currently running asm %s!");
-    Scr_Error(COM_ERR_2907,param_1,pcVar11);
+    pcVar9 = va("ent %d is not currently running asm %s!");
+    Scr_Error(COM_ERR_2907,scrContext,pcVar9);
   }
-  uVar5 = Scr_GetNumParam(param_1);
-  iVar14 = 0;
-  if (10 < (int)uVar5) {
-    pcVar11 = va("Function passed more than the max allowed param overrides (%d)");
-    Scr_Error(COM_ERR_2908,param_1,pcVar11);
+  uVar4 = Scr_GetNumParam(scrContext);
+  iVar11 = 0;
+  if (10 < (int)uVar4) {
+    pcVar9 = va("Function passed more than the max allowed param overrides (%d)");
+    Scr_Error(COM_ERR_2908,scrContext,pcVar9);
   }
-  iVar16 = 0;
-  if (2 < (int)uVar5) {
-    uVar15 = 2;
-    pAVar13 = &local_88[0].m_Type;
+  iVar12 = 0;
+  if (2 < (int)uVar4) {
+    index = 2;
+    pAVar10 = &local_88[0].m_Type;
     do {
-      VVar2 = Scr_GetType(param_1,uVar15);
+      VVar2 = Scr_GetType(scrContext,index);
       if (VVar2 == VAR_UNDEFINED) {
-        *pAVar13 = ParamType_Undefined;
-        iVar16 = iVar16 + 1;
+        *pAVar10 = ParamType_Undefined;
+        iVar12 = iVar12 + 1;
       }
       else if (VVar2 == VAR_STRING) {
-        *pAVar13 = ParamType_String;
-        sVar3 = Scr_GetConstString(param_1,uVar15);
-        (((ASM_Function_Param *)(pAVar13 + -1))->u).m_String = sVar3;
+        *pAVar10 = ParamType_String;
+        sVar3 = Scr_GetConstString(scrContext,index);
+        (((ASM_Function_Param *)(pAVar10 + -1))->u).m_String = sVar3;
       }
       else if (VVar2 == VAR_END_REF) {
-        *pAVar13 = ParamType_Float;
-        fVar17 = Scr_GetFloat(param_1,uVar15);
-        (((ASM_Function_Param *)(pAVar13 + -1))->u).m_Float = fVar17;
+        *pAVar10 = ParamType_Float;
+        fVar13 = Scr_GetFloat(scrContext,index);
+        (((ASM_Function_Param *)(pAVar10 + -1))->u).m_Float = fVar13;
       }
       else if (VVar2 == VAR_INTEGER) {
-        *pAVar13 = ParamType_Int;
-        iVar6 = Scr_GetInt(param_1,uVar15);
-        (((ASM_Function_Param *)(pAVar13 + -1))->u).m_Int = iVar6;
+        *pAVar10 = ParamType_Int;
+        iVar5 = Scr_GetInt(scrContext,index);
+        (((ASM_Function_Param *)(pAVar10 + -1))->u).m_Int = iVar5;
       }
       else {
-        pcVar11 = va("Function passed unsupported param override type (%d)");
-        Scr_Error(COM_ERR_2909,param_1,pcVar11);
+        pcVar9 = va("Function passed unsupported param override type (%d)");
+        Scr_Error(COM_ERR_2909,scrContext,pcVar9);
       }
-      iVar14 = iVar14 + 1;
-      uVar15 = uVar15 + 1;
-      pAVar13 = pAVar13 + 2;
-    } while ((int)uVar15 < (int)uVar5);
+      iVar11 = iVar11 + 1;
+      index = index + 1;
+      pAVar10 = pAVar10 + 2;
+    } while ((int)index < (int)uVar4);
   }
-  pAVar9 = Ai_Asm::Singleton();
-  iVar6 = 0;
-  if (iVar16 != iVar14) {
-    iVar6 = iVar14;
+  pAVar8 = Ai_Asm::Singleton();
+  iVar5 = 0;
+  if (iVar12 != iVar11) {
+    iVar5 = iVar11;
   }
-  AVar7 = Common_Asm::SetState((Common_Asm *)pAVar9,(ASM_Context *)0x0,pAVar10,sVar4,iVar6,local_88)
-  ;
-  if (AVar7 == ASM_ERR_NO_STATE) {
-    SL_ConvertToString(sVar4);
-    pcVar11 = va("unable to find state %s in asm %s.");
-    CVar12 = COM_ERR_2910;
+  AVar6 = Common_Asm::SetState
+                    ((Common_Asm *)pAVar8,(ASM_Context *)0x0,pInst,stateName,iVar5,local_88);
+  if (AVar6 == ASM_ERR_NO_STATE) {
+    SL_ConvertToString(stateName);
+    pcVar9 = va("unable to find state %s in asm %s.");
+    uniqueErrorCode = COM_ERR_2910;
   }
   else {
-    if (AVar7 != ASM_ERR_NO_PASS) {
+    if (AVar6 != ASM_ERR_NO_PASS) {
       return;
     }
-    SL_ConvertToString(sVar4);
-    pcVar11 = va(
-                "unable to successfully transition to state %s. no valid passthrough transitions found."
-                );
-    CVar12 = COM_ERR_2911;
+    SL_ConvertToString(stateName);
+    pcVar9 = va(
+               "unable to successfully transition to state %s. no valid passthrough transitions found."
+               );
+    uniqueErrorCode = COM_ERR_2911;
   }
-  Scr_Error(CVar12,param_1,pcVar11);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar9);
   return;
 }
 
@@ -990,46 +993,46 @@ void __cdecl AIScr_ASM_SetState(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetNoteHandler(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetNoteHandler(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
-  scr_string_t sVar2;
-  gentity_s *pgVar3;
+  scr_string_t subtreeName;
+  gentity_s *pgVar2;
   Ai_Asm *this;
-  ASM_Instance *pAVar4;
-  char *pcVar5;
-  ASM_State *pAVar6;
-  int iVar7;
+  ASM_Instance *pInst;
+  char *pcVar3;
+  ASM_State *pAVar4;
+  int value;
   
-  pgVar3 = GetEntity(param_2);
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (pgVar3->s).number;
+  pgVar2 = GetEntity(entref);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  sVar1 = (pgVar2->s).number;
   this = Ai_Asm::Singleton();
-  pAVar4 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar4 == (ASM_Instance *)0x0) {
-    pcVar5 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2912,param_1,pcVar5);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar3 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2912,scrContext,pcVar3);
   }
-  if (pAVar4->m_pASM->m_Name != sVar2) {
-    pAVar4 = Common_Asm::Utils::GetSubtree(pAVar4,sVar2);
-    if (pAVar4 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar2);
-      pcVar5 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2913,param_1,pcVar5);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar3 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2913,scrContext,pcVar3);
     }
   }
-  pAVar6 = Common_Asm::Utils::GetState(pAVar4->m_pASM,pAVar4->m_CurState);
-  if (pAVar6 == (ASM_State *)0x0) {
+  pAVar4 = Common_Asm::Utils::GetState(pInst->m_pASM,pInst->m_CurState);
+  if (pAVar4 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"( pState )","%s");
   }
-  iVar7 = -1;
-  if ((pAVar6->m_PlayAnimNoteHandler).m_bBuiltin == false) {
-    iVar7 = (pAVar6->m_PlayAnimNoteHandler).m_FuncID;
+  value = -1;
+  if ((pAVar4->m_PlayAnimNoteHandler).m_bBuiltin == false) {
+    value = (pAVar4->m_PlayAnimNoteHandler).m_FuncID;
   }
-  Scr_AddInt(param_1,iVar7);
+  Scr_AddInt(scrContext,value);
   return;
 }
 
@@ -1056,52 +1059,52 @@ void __cdecl AIScr_ASM_GetNoteHandler(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetFacialState(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetFacialState(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   uint uVar2;
   scr_string_t sVar3;
-  scr_string_t sVar4;
-  Ai_Asm *pAVar5;
-  ASM *pAVar6;
-  ASM_State *pAVar7;
-  gentity_s *pgVar8;
-  ASM_Instance *pAVar9;
-  char *pcVar10;
+  scr_string_t stateName;
+  Ai_Asm *pAVar4;
+  ASM *pASM;
+  ASM_State *pAVar5;
+  gentity_s *pgVar6;
+  ASM_Instance *pAVar7;
+  char *error;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
-    pgVar8 = GetEntity(param_2);
-    sVar1 = (pgVar8->s).number;
-    pAVar5 = Ai_Asm::Singleton();
-    pAVar9 = Ai_Asm::GetInstance(pAVar5,(ASM_Context *)0x0,(int)sVar1);
-    if (pAVar9 == (ASM_Instance *)0x0) {
-      pcVar10 = va("ent %d is not running an asm!");
-      Scr_Error(COM_ERR_2914,param_1,pcVar10);
+    pgVar6 = GetEntity(entref);
+    sVar1 = (pgVar6->s).number;
+    pAVar4 = Ai_Asm::Singleton();
+    pAVar7 = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+    if (pAVar7 == (ASM_Instance *)0x0) {
+      error = va("ent %d is not running an asm!");
+      Scr_Error(COM_ERR_2914,scrContext,error);
     }
-    pAVar7 = Common_Asm::Utils::GetState(pAVar9->m_pASM,pAVar9->m_CurState);
-    if (pAVar7 == (ASM_State *)0x0) {
+    pAVar5 = Common_Asm::Utils::GetState(pAVar7->m_pASM,pAVar7->m_CurState);
+    if (pAVar5 == (ASM_State *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x285,
                          ASSERT_TYPE_ASSERT,"( pState )","%s");
     }
-    sVar3 = pAVar7->m_FacialState;
+    sVar3 = pAVar5->m_FacialState;
   }
   else {
-    sVar3 = Scr_GetConstString(param_1,0);
-    sVar4 = Scr_GetConstString(param_1,1);
-    pAVar5 = Ai_Asm::Singleton();
-    pAVar6 = Common_Asm::GetASM((Common_Asm *)pAVar5,sVar3);
-    pAVar5 = Ai_Asm::Singleton();
-    pAVar7 = Common_Asm::GetStateByName((Common_Asm *)pAVar5,pAVar6,sVar4);
-    if (pAVar7 == (ASM_State *)0x0) {
+    sVar3 = Scr_GetConstString(scrContext,0);
+    stateName = Scr_GetConstString(scrContext,1);
+    pAVar4 = Ai_Asm::Singleton();
+    pASM = Common_Asm::GetASM((Common_Asm *)pAVar4,sVar3);
+    pAVar4 = Ai_Asm::Singleton();
+    pAVar5 = Common_Asm::GetStateByName((Common_Asm *)pAVar4,pASM,stateName);
+    if (pAVar5 == (ASM_State *)0x0) {
       return;
     }
-    sVar3 = pAVar7->m_FacialState;
+    sVar3 = pAVar5->m_FacialState;
   }
   if (sVar3 != 0) {
-    Scr_AddConstString(param_1,sVar3);
+    Scr_AddConstString(scrContext,sVar3);
   }
   return;
 }
@@ -1129,25 +1132,25 @@ void __cdecl AIScr_ASM_GetFacialState(scrContext_t *param_1,scr_entref_t param_2
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_Terminate(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_Terminate(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   gentity_s *pgVar2;
   Ai_Asm *pAVar3;
-  ASM_Instance *pAVar4;
-  char *pcVar5;
+  ASM_Instance *pInst;
+  char *error;
   
-  pgVar2 = GetEntity(param_2);
+  pgVar2 = GetEntity(entref);
   sVar1 = (pgVar2->s).number;
   pAVar3 = Ai_Asm::Singleton();
-  pAVar4 = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar4 == (ASM_Instance *)0x0) {
-    pcVar5 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2915,param_1,pcVar5);
+  pInst = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    error = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2915,scrContext,error);
   }
   pAVar3 = Ai_Asm::Singleton();
-  Common_Asm::TerminateAllStates((Common_Asm *)pAVar3,(ASM_Context *)0x0,pAVar4);
+  Common_Asm::TerminateAllStates((Common_Asm *)pAVar3,(ASM_Context *)0x0,pInst);
   sVar1 = (pgVar2->s).number;
   pAVar3 = Ai_Asm::Singleton();
   Ai_Asm::FreeInstance(pAVar3,(ASM_Context *)0x0,(int)sVar1);
@@ -1177,44 +1180,44 @@ void __cdecl AIScr_ASM_Terminate(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_FireEvent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_FireEvent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   VariableType VVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  gentity_s *pgVar6;
+  scr_string_t subtreeName;
+  scr_string_t eventName;
+  uint uVar3;
+  gentity_s *pgVar4;
   Ai_Asm *this;
-  ASM_Instance *pAVar7;
-  char *pcVar8;
-  VariableValue *pVVar9;
+  ASM_Instance *pInst;
+  char *pcVar5;
+  VariableValue *pParam;
   
-  pgVar6 = GetEntity(param_2);
-  sVar1 = (pgVar6->s).number;
+  pgVar4 = GetEntity(entref);
+  sVar1 = (pgVar4->s).number;
   this = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar7 == (ASM_Instance *)0x0) {
-    pcVar8 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2916,param_1,pcVar8);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2916,scrContext,pcVar5);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  if (pAVar7->m_pASM != (ASM *)0x0) {
-    if ((pAVar7->m_pASM->m_Name != sVar3) &&
-       (pAVar7 = Common_Asm::Utils::GetSubtree(pAVar7,sVar3), pAVar7 == (ASM_Instance *)0x0)) {
-      SL_ConvertToString(sVar3);
-      pcVar8 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2917,param_1,pcVar8);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  eventName = Scr_GetConstString(scrContext,1);
+  if (pInst->m_pASM != (ASM *)0x0) {
+    if ((pInst->m_pASM->m_Name != subtreeName) &&
+       (pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName), pInst == (ASM_Instance *)0x0)) {
+      SL_ConvertToString(subtreeName);
+      pcVar5 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2917,scrContext,pcVar5);
     }
-    uVar5 = Scr_GetNumParam(param_1);
-    if ((2 < uVar5) && (VVar2 = Scr_GetType(param_1,2), VVar2 != VAR_UNDEFINED)) {
-      pVVar9 = Scr_GetVariable(param_1,2);
-      AI_ASM_FireEvent(pAVar7,sVar4,pVVar9);
+    uVar3 = Scr_GetNumParam(scrContext);
+    if ((2 < uVar3) && (VVar2 = Scr_GetType(scrContext,2), VVar2 != VAR_UNDEFINED)) {
+      pParam = Scr_GetVariable(scrContext,2);
+      AI_ASM_FireEvent(pInst,eventName,pParam);
       return;
     }
-    AI_ASM_FireEvent(pAVar7,sVar4);
+    AI_ASM_FireEvent(pInst,eventName);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1245,40 +1248,40 @@ void __cdecl AIScr_ASM_FireEvent(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_FireEphemeralEvent(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_FireEphemeralEvent(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   VariableType VVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  gentity_s *pgVar6;
-  Ai_Asm *pAVar7;
-  ASM_Instance *pAVar8;
-  char *pcVar9;
-  VariableValue *pVVar10;
+  scr_string_t tagName;
+  scr_string_t eventName;
+  uint uVar3;
+  gentity_s *pgVar4;
+  Ai_Asm *pAVar5;
+  ASM_Instance *pInst;
+  char *error;
+  VariableValue *pParam;
   
-  pgVar6 = GetEntity(param_2);
-  sVar1 = (pgVar6->s).number;
-  pAVar7 = Ai_Asm::Singleton();
-  pAVar8 = Ai_Asm::GetInstance(pAVar7,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar8 == (ASM_Instance *)0x0) {
-    pcVar9 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2918,param_1,pcVar9);
+  pgVar4 = GetEntity(entref);
+  sVar1 = (pgVar4->s).number;
+  pAVar5 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar5,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    error = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2918,scrContext,error);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  uVar5 = Scr_GetNumParam(param_1);
-  if ((2 < uVar5) && (VVar2 = Scr_GetType(param_1,2), VVar2 != VAR_UNDEFINED)) {
-    pVVar10 = Scr_GetVariable(param_1,2);
-    pAVar7 = Ai_Asm::Singleton();
+  tagName = Scr_GetConstString(scrContext,0);
+  eventName = Scr_GetConstString(scrContext,1);
+  uVar3 = Scr_GetNumParam(scrContext);
+  if ((2 < uVar3) && (VVar2 = Scr_GetType(scrContext,2), VVar2 != VAR_UNDEFINED)) {
+    pParam = Scr_GetVariable(scrContext,2);
+    pAVar5 = Ai_Asm::Singleton();
     Common_Asm::FireEphemeralEvent
-              ((Common_Asm *)pAVar7,(ASM_Context *)0x0,pAVar8,sVar3,sVar4,pVVar10);
+              ((Common_Asm *)pAVar5,(ASM_Context *)0x0,pInst,tagName,eventName,pParam);
     return;
   }
-  pAVar7 = Ai_Asm::Singleton();
-  Common_Asm::FireEphemeralEvent((Common_Asm *)pAVar7,(ASM_Context *)0x0,pAVar8,sVar3,sVar4);
+  pAVar5 = Ai_Asm::Singleton();
+  Common_Asm::FireEphemeralEvent((Common_Asm *)pAVar5,(ASM_Context *)0x0,pInst,tagName,eventName);
   return;
 }
 
@@ -1305,42 +1308,42 @@ void __cdecl AIScr_ASM_FireEphemeralEvent(scrContext_t *param_1,scr_entref_t par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_EventFired(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_EventFired(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
+  scr_string_t subtreeName;
+  scr_string_t eventName;
+  gentity_s *pgVar3;
   Ai_Asm *this;
-  ASM_Instance *pAVar6;
-  char *pcVar7;
+  ASM_Instance *pInst;
+  char *pcVar4;
   
-  pgVar5 = GetEntity(param_2);
-  sVar1 = (pgVar5->s).number;
+  pgVar3 = GetEntity(entref);
+  sVar1 = (pgVar3->s).number;
   this = Ai_Asm::Singleton();
-  pAVar6 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar6 == (ASM_Instance *)0x0) {
-    pcVar7 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2919,param_1,pcVar7);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar4 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2919,scrContext,pcVar4);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  if (pAVar6->m_pASM == (ASM *)0x0) {
+  subtreeName = Scr_GetConstString(scrContext,0);
+  eventName = Scr_GetConstString(scrContext,1);
+  if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x307,
                        ASSERT_TYPE_ASSERT,"( pInst->m_pASM )","%s");
   }
-  if (pAVar6->m_pASM->m_Name != sVar3) {
-    pAVar6 = Common_Asm::Utils::GetSubtree(pAVar6,sVar3);
-    if (pAVar6 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar3);
-      pcVar7 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2920,param_1,pcVar7);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar4 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2920,scrContext,pcVar4);
     }
   }
-  if ((uint)pAVar6->m_pASM->m_NumStates <= (uint)pAVar6->m_CurState) {
+  if ((uint)pInst->m_pASM->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x30f,
                        ASSERT_TYPE_ASSERT,
@@ -1348,8 +1351,8 @@ void __cdecl AIScr_ASM_EventFired(scrContext_t *param_1,scr_entref_t param_2)
                        "pInst->m_CurState doesn\'t index pInst->m_pASM->m_NumStates\n\t%i not in [0, %i)"
                       );
   }
-  bVar2 = Common_Asm::Utils::EventFired(pAVar6,sVar4);
-  Scr_AddBool(param_1,(uint)bVar2);
+  bVar2 = Common_Asm::Utils::EventFired(pInst,eventName);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -1376,31 +1379,31 @@ void __cdecl AIScr_ASM_EventFired(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_EphemeralEventFired(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_EphemeralEventFired(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  Ai_Asm *pAVar6;
-  ASM_Instance *pAVar7;
-  uint uVar8;
+  scr_string_t tagName;
+  scr_string_t eventName;
+  gentity_s *pgVar3;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  uint value;
   
-  pgVar5 = GetEntity(param_2);
-  sVar1 = (pgVar5->s).number;
-  pAVar6 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(pAVar6,(ASM_Context *)0x0,(int)sVar1);
-  uVar8 = 0;
-  if (pAVar7 != (ASM_Instance *)0x0) {
-    sVar3 = Scr_GetConstString(param_1,0);
-    sVar4 = Scr_GetConstString(param_1,1);
-    pAVar6 = Ai_Asm::Singleton();
-    bVar2 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar6,pAVar7,sVar3,sVar4);
-    uVar8 = (uint)bVar2;
+  pgVar3 = GetEntity(entref);
+  sVar1 = (pgVar3->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  value = 0;
+  if (pInst != (ASM_Instance *)0x0) {
+    tagName = Scr_GetConstString(scrContext,0);
+    eventName = Scr_GetConstString(scrContext,1);
+    pAVar4 = Ai_Asm::Singleton();
+    bVar2 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar4,pInst,tagName,eventName);
+    value = (uint)bVar2;
   }
-  Scr_AddBool(param_1,uVar8);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1427,44 +1430,44 @@ void __cdecl AIScr_ASM_EphemeralEventFired(scrContext_t *param_1,scr_entref_t pa
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_EventFiredWithin(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_EventFiredWithin(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  gentity_s *pgVar6;
-  Ai_Asm *pAVar7;
-  ASM_Instance *pAVar8;
-  char *pcVar9;
+  scr_string_t subtreeName;
+  scr_string_t eventName;
+  int time;
+  gentity_s *pgVar3;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  char *pcVar5;
   
-  pgVar6 = GetEntity(param_2);
-  sVar1 = (pgVar6->s).number;
-  pAVar7 = Ai_Asm::Singleton();
-  pAVar8 = Ai_Asm::GetInstance(pAVar7,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar8 == (ASM_Instance *)0x0) {
-    pcVar9 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2921,param_1,pcVar9);
+  pgVar3 = GetEntity(entref);
+  sVar1 = (pgVar3->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2921,scrContext,pcVar5);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  iVar5 = Scr_GetInt(param_1,2);
-  if (pAVar8->m_pASM == (ASM *)0x0) {
+  subtreeName = Scr_GetConstString(scrContext,0);
+  eventName = Scr_GetConstString(scrContext,1);
+  time = Scr_GetInt(scrContext,2);
+  if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x34b,
                        ASSERT_TYPE_ASSERT,"( pInst->m_pASM )","%s");
   }
-  if (pAVar8->m_pASM->m_Name != sVar3) {
-    pAVar8 = Common_Asm::Utils::GetSubtree(pAVar8,sVar3);
-    if (pAVar8 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar3);
-      pcVar9 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2922,param_1,pcVar9);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar5 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2922,scrContext,pcVar5);
     }
   }
-  if ((uint)pAVar8->m_pASM->m_NumStates <= (uint)pAVar8->m_CurState) {
+  if ((uint)pInst->m_pASM->m_NumStates <= (uint)pInst->m_CurState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x353,
                        ASSERT_TYPE_ASSERT,
@@ -1472,9 +1475,9 @@ void __cdecl AIScr_ASM_EventFiredWithin(scrContext_t *param_1,scr_entref_t param
                        "pInst->m_CurState doesn\'t index pInst->m_pASM->m_NumStates\n\t%i not in [0, %i)"
                       );
   }
-  pAVar7 = Ai_Asm::Singleton();
-  bVar2 = Common_Asm::EventFiredWithin((Common_Asm *)pAVar7,pAVar8,sVar4,iVar5);
-  Scr_AddBool(param_1,(uint)bVar2);
+  pAVar4 = Ai_Asm::Singleton();
+  bVar2 = Common_Asm::EventFiredWithin((Common_Asm *)pAVar4,pInst,eventName,time);
+  Scr_AddBool(scrContext,(uint)bVar2);
   return;
 }
 
@@ -1501,25 +1504,25 @@ void __cdecl AIScr_ASM_EventFiredWithin(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_ClearEphemeralEvents(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_ClearEphemeralEvents(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   gentity_s *pgVar2;
   Ai_Asm *pAVar3;
-  ASM_Instance *pAVar4;
-  char *pcVar5;
+  ASM_Instance *pInst;
+  char *error;
   
-  pgVar2 = GetEntity(param_2);
+  pgVar2 = GetEntity(entref);
   sVar1 = (pgVar2->s).number;
   pAVar3 = Ai_Asm::Singleton();
-  pAVar4 = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar4 == (ASM_Instance *)0x0) {
-    pcVar5 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2923,param_1,pcVar5);
+  pInst = Ai_Asm::GetInstance(pAVar3,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    error = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2923,scrContext,error);
   }
   pAVar3 = Ai_Asm::Singleton();
-  Common_Asm::ClearEphemeralEventsByInstance((Common_Asm *)pAVar3,pAVar4);
+  Common_Asm::ClearEphemeralEventsByInstance((Common_Asm *)pAVar3,pInst);
   return;
 }
 
@@ -1533,28 +1536,28 @@ void __cdecl AIScr_ASM_ClearEphemeralEvents(scrContext_t *param_1,scr_entref_t p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ASM_FetchEventData(scrContext_t *param_1,uint param_2,int param_3)
+void __cdecl ASM_FetchEventData(scrContext_t *scrContext,uint eventTableID,int paramID)
 
 {
-  uint uVar1;
+  uint id;
   VariableUnion local_18;
   byte local_10;
   
-  if (param_2 == 0) {
+  if (eventTableID == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"(eventTableID)","%s");
   }
-  if (param_3 < 0) {
+  if (paramID < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(paramID >= 0)","%s");
   }
-  uVar1 = FindArrayVariable(param_1,param_2,param_3);
-  if (uVar1 != 0) {
-    Scr_EvalVariable_Out(param_1,uVar1,(VariableValue *)&local_18);
-    Scr_AddValue(param_1,(VariableValue *)&local_18);
-    RemoveRefToValue(param_1,(uint)local_10,local_18);
+  id = FindArrayVariable(scrContext,eventTableID,paramID);
+  if (id != 0) {
+    Scr_EvalVariable_Out(scrContext,id,(VariableValue *)&local_18);
+    Scr_AddValue(scrContext,(VariableValue *)&local_18);
+    RemoveRefToValue(scrContext,(uint)local_10,local_18);
   }
   return;
 }
@@ -1582,51 +1585,52 @@ void __cdecl ASM_FetchEventData(scrContext_t *param_1,uint param_2,int param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetEventData(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetEventData(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  Ai_Asm *pAVar6;
-  ASM_Instance *pAVar7;
-  char *pcVar8;
+  scr_string_t subtreeName;
+  scr_string_t eventName;
+  gentity_s *pgVar3;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  char *pcVar5;
   int local_res18 [2];
   uint local_res20 [2];
   
-  pgVar5 = GetEntity(param_2);
-  sVar1 = (pgVar5->s).number;
-  pAVar6 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(pAVar6,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar7 == (ASM_Instance *)0x0) {
-    pcVar8 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2924,param_1,pcVar8);
+  pgVar3 = GetEntity(entref);
+  sVar1 = (pgVar3->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2924,scrContext,pcVar5);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  if (sVar4 == 0) {
-    pcVar8 = va("ASMGetEventID: invalid event name.");
-    Scr_Error(COM_ERR_2925,param_1,pcVar8);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  eventName = Scr_GetConstString(scrContext,1);
+  if (eventName == 0) {
+    pcVar5 = va("ASMGetEventID: invalid event name.");
+    Scr_Error(COM_ERR_2925,scrContext,pcVar5);
   }
-  if (pAVar7->m_pASM == (ASM *)0x0) {
+  if (pInst->m_pASM == (ASM *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_asm_scr.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"( pInst->m_pASM )","%s");
   }
-  if (pAVar7->m_pASM->m_Name != sVar3) {
-    pAVar7 = Common_Asm::Utils::GetSubtree(pAVar7,sVar3);
-    if (pAVar7 == (ASM_Instance *)0x0) {
-      SL_ConvertToString(sVar3);
-      pcVar8 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2926,param_1,pcVar8);
+  if (pInst->m_pASM->m_Name != subtreeName) {
+    pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName);
+    if (pInst == (ASM_Instance *)0x0) {
+      SL_ConvertToString(subtreeName);
+      pcVar5 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2926,scrContext,pcVar5);
     }
   }
-  pAVar6 = Ai_Asm::Singleton();
-  bVar2 = Ai_Asm::GetEventData(pAVar6,(int)(pgVar5->s).number,pAVar7,sVar4,local_res20,local_res18);
+  pAVar4 = Ai_Asm::Singleton();
+  bVar2 = Ai_Asm::GetEventData
+                    (pAVar4,(int)(pgVar3->s).number,pInst,eventName,local_res20,local_res18);
   if (bVar2) {
-    ASM_FetchEventData(param_1,local_res20[0],local_res18[0]);
+    ASM_FetchEventData(scrContext,local_res20[0],local_res18[0]);
   }
   return;
 }
@@ -1654,50 +1658,50 @@ void __cdecl AIScr_ASM_GetEventData(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetEventTime(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetEventTime(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
+  scr_string_t subtreeName;
   scr_string_t sVar2;
-  scr_string_t sVar3;
-  gentity_s *pgVar4;
+  gentity_s *pgVar3;
   Ai_Asm *this;
-  ASM_Instance *pAVar5;
-  char *pcVar6;
-  ASM_Event *pAVar7;
-  longlong lVar8;
+  ASM_Instance *pInst;
+  char *pcVar4;
+  ASM_Event *pAVar5;
+  longlong lVar6;
   
-  pgVar4 = GetEntity(param_2);
-  sVar1 = (pgVar4->s).number;
+  pgVar3 = GetEntity(entref);
+  sVar1 = (pgVar3->s).number;
   this = Ai_Asm::Singleton();
-  pAVar5 = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar5 == (ASM_Instance *)0x0) {
-    pcVar6 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2927,param_1,pcVar6);
+  pInst = Ai_Asm::GetInstance(this,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar4 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2927,scrContext,pcVar4);
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar3 = Scr_GetConstString(param_1,1);
-  if (sVar3 == 0) {
-    pcVar6 = va("ASMGetEventID: invalid event name.");
-    Scr_Error(COM_ERR_2928,param_1,pcVar6);
+  subtreeName = Scr_GetConstString(scrContext,0);
+  sVar2 = Scr_GetConstString(scrContext,1);
+  if (sVar2 == 0) {
+    pcVar4 = va("ASMGetEventID: invalid event name.");
+    Scr_Error(COM_ERR_2928,scrContext,pcVar4);
   }
-  if (pAVar5->m_pASM != (ASM *)0x0) {
-    if ((pAVar5->m_pASM->m_Name != sVar2) &&
-       (pAVar5 = Common_Asm::Utils::GetSubtree(pAVar5,sVar2), pAVar5 == (ASM_Instance *)0x0)) {
-      SL_ConvertToString(sVar2);
-      pcVar6 = va("ent %d is not currently running asm %s!");
-      Scr_Error(COM_ERR_2929,param_1,pcVar6);
+  if (pInst->m_pASM != (ASM *)0x0) {
+    if ((pInst->m_pASM->m_Name != subtreeName) &&
+       (pInst = Common_Asm::Utils::GetSubtree(pInst,subtreeName), pInst == (ASM_Instance *)0x0)) {
+      SL_ConvertToString(subtreeName);
+      pcVar4 = va("ent %d is not currently running asm %s!");
+      Scr_Error(COM_ERR_2929,scrContext,pcVar4);
     }
-    pAVar7 = pAVar5->m_EventTable;
-    lVar8 = 0;
+    pAVar5 = pInst->m_EventTable;
+    lVar6 = 0;
     do {
-      if (pAVar7->m_Name == sVar3) {
-        Scr_AddInt(param_1,pAVar7->m_Time);
+      if (pAVar5->m_Name == sVar2) {
+        Scr_AddInt(scrContext,pAVar5->m_Time);
         return;
       }
-      lVar8 = lVar8 + 1;
-      pAVar7 = pAVar7 + 1;
-    } while (lVar8 < 8);
+      lVar6 = lVar6 + 1;
+      pAVar5 = pAVar5 + 1;
+    } while (lVar6 < 8);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1728,39 +1732,40 @@ void __cdecl AIScr_ASM_GetEventTime(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_GetEphemeralEventData(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl AIScr_ASM_GetEphemeralEventData(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  gentity_s *pgVar5;
-  Ai_Asm *pAVar6;
-  ASM_Instance *pAVar7;
-  char *pcVar8;
+  scr_string_t eventTag;
+  scr_string_t eventName;
+  gentity_s *pgVar3;
+  Ai_Asm *pAVar4;
+  ASM_Instance *pInst;
+  char *pcVar5;
   int local_res18 [2];
   uint local_res20 [2];
   
-  pgVar5 = GetEntity(param_2);
-  sVar1 = (pgVar5->s).number;
-  pAVar6 = Ai_Asm::Singleton();
-  pAVar7 = Ai_Asm::GetInstance(pAVar6,(ASM_Context *)0x0,(int)sVar1);
-  if (pAVar7 == (ASM_Instance *)0x0) {
-    pcVar8 = va("ent %d is not running an asm!");
-    Scr_Error(COM_ERR_2930,param_1,pcVar8);
+  pgVar3 = GetEntity(entref);
+  sVar1 = (pgVar3->s).number;
+  pAVar4 = Ai_Asm::Singleton();
+  pInst = Ai_Asm::GetInstance(pAVar4,(ASM_Context *)0x0,(int)sVar1);
+  if (pInst == (ASM_Instance *)0x0) {
+    pcVar5 = va("ent %d is not running an asm!");
+    Scr_Error(COM_ERR_2930,scrContext,pcVar5);
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  sVar4 = Scr_GetConstString(param_1,1);
-  if (sVar4 == 0) {
-    pcVar8 = va("ASMGetEvent: invalid event name.");
-    Scr_Error(COM_ERR_2931,param_1,pcVar8);
+  eventTag = Scr_GetConstString(scrContext,0);
+  eventName = Scr_GetConstString(scrContext,1);
+  if (eventName == 0) {
+    pcVar5 = va("ASMGetEvent: invalid event name.");
+    Scr_Error(COM_ERR_2931,scrContext,pcVar5);
   }
-  pAVar6 = Ai_Asm::Singleton();
+  pAVar4 = Ai_Asm::Singleton();
   bVar2 = Ai_Asm::GetEphemeralEventData
-                    (pAVar6,(int)(pgVar5->s).number,pAVar7,sVar4,sVar3,local_res20,local_res18);
+                    (pAVar4,(int)(pgVar3->s).number,pInst,eventName,eventTag,local_res20,local_res18
+                    );
   if (bVar2) {
-    ASM_FetchEventData(param_1,local_res20[0],local_res18[0]);
+    ASM_FetchEventData(scrContext,local_res20[0],local_res18[0]);
   }
   return;
 }
@@ -1775,37 +1780,38 @@ void __cdecl AIScr_ASM_GetEphemeralEventData(scrContext_t *param_1,scr_entref_t 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_DevGetAllNotetrackAimStates(scrContext_t *param_1)
+void __cdecl AIScr_ASM_DevGetAllNotetrackAimStates(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
+  scr_string_t asmName;
   Ai_Asm *this;
-  ASM *pAVar2;
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
+  ASM *pAVar1;
+  char *error;
+  int iVar2;
+  longlong lVar3;
   
-  sVar1 = Scr_GetConstString(param_1,0);
+  asmName = Scr_GetConstString(scrContext,0);
   this = Ai_Asm::Singleton();
-  pAVar2 = Common_Asm::GetASM((Common_Asm *)this,sVar1);
-  if (pAVar2 == (ASM *)0x0) {
-    SL_ConvertToString(sVar1);
-    pcVar3 = va("ASM %s not loaded!");
-    Scr_Error(COM_ERR_2932,param_1,pcVar3);
+  pAVar1 = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pAVar1 == (ASM *)0x0) {
+    SL_ConvertToString(asmName);
+    error = va("ASM %s not loaded!");
+    Scr_Error(COM_ERR_2932,scrContext,error);
   }
-  Scr_MakeArray(param_1);
-  iVar4 = 0;
-  if (0 < pAVar2->m_NumStates) {
-    lVar5 = 0;
+  Scr_MakeArray(scrContext);
+  iVar2 = 0;
+  if (0 < pAVar1->m_NumStates) {
+    lVar3 = 0;
     do {
-      if (((pAVar2->m_States->m_PlayAnim).padding[lVar5 + -0x32] & 2) != 0) {
-        Scr_AddConstString(param_1,*(scr_string_t *)
-                                    ((pAVar2->m_States->m_PlayAnim).padding + lVar5 + -0x42));
-        Scr_AddArray(param_1);
+      if (((pAVar1->m_States->m_PlayAnim).padding[lVar3 + -0x32] & 2) != 0) {
+        Scr_AddConstString(scrContext,
+                           *(scr_string_t *)((pAVar1->m_States->m_PlayAnim).padding + lVar3 + -0x42)
+                          );
+        Scr_AddArray(scrContext);
       }
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 0xf8;
-    } while (iVar4 < pAVar2->m_NumStates);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 0xf8;
+    } while (iVar2 < pAVar1->m_NumStates);
   }
   return;
 }
@@ -1820,37 +1826,38 @@ void __cdecl AIScr_ASM_DevGetAllNotetrackAimStates(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AIScr_ASM_DevGetAllStates(scrContext_t *param_1)
+void __cdecl AIScr_ASM_DevGetAllStates(scrContext_t *scrContext)
 
 {
-  scr_string_t sVar1;
+  scr_string_t asmName;
   Ai_Asm *this;
-  ASM *pAVar2;
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
+  ASM *pAVar1;
+  char *error;
+  int iVar2;
+  longlong lVar3;
   
-  sVar1 = Scr_GetConstString(param_1,0);
+  asmName = Scr_GetConstString(scrContext,0);
   this = Ai_Asm::Singleton();
-  pAVar2 = Common_Asm::GetASM((Common_Asm *)this,sVar1);
-  if (pAVar2 == (ASM *)0x0) {
-    SL_ConvertToString(sVar1);
-    pcVar3 = va("ASM %s not loaded!");
-    Scr_Error(COM_ERR_2933,param_1,pcVar3);
+  pAVar1 = Common_Asm::GetASM((Common_Asm *)this,asmName);
+  if (pAVar1 == (ASM *)0x0) {
+    SL_ConvertToString(asmName);
+    error = va("ASM %s not loaded!");
+    Scr_Error(COM_ERR_2933,scrContext,error);
   }
-  Scr_MakeArray(param_1);
-  iVar4 = 0;
-  if (0 < pAVar2->m_NumStates) {
-    lVar5 = 0;
+  Scr_MakeArray(scrContext);
+  iVar2 = 0;
+  if (0 < pAVar1->m_NumStates) {
+    lVar3 = 0;
     do {
-      if (*(int *)((pAVar2->m_States->m_PlayAnim).padding + lVar5 + -0x3a) == 0) {
-        Scr_AddConstString(param_1,*(scr_string_t *)
-                                    ((pAVar2->m_States->m_PlayAnim).padding + lVar5 + -0x42));
-        Scr_AddArray(param_1);
+      if (*(int *)((pAVar1->m_States->m_PlayAnim).padding + lVar3 + -0x3a) == 0) {
+        Scr_AddConstString(scrContext,
+                           *(scr_string_t *)((pAVar1->m_States->m_PlayAnim).padding + lVar3 + -0x42)
+                          );
+        Scr_AddArray(scrContext);
       }
-      iVar4 = iVar4 + 1;
-      lVar5 = lVar5 + 0xf8;
-    } while (iVar4 < pAVar2->m_NumStates);
+      iVar2 = iVar2 + 1;
+      lVar3 = lVar3 + 0xf8;
+    } while (iVar2 < pAVar1->m_NumStates);
   }
   return;
 }

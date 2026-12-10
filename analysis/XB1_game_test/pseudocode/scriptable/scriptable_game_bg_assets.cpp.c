@@ -41,31 +41,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-ScriptablePartDef * __cdecl ScriptableBg_FindPartByFlatId(ScriptablePartDef *param_1,uint param_2)
+ScriptablePartDef * __cdecl ScriptableBg_FindPartByFlatId(ScriptablePartDef *part,uint flatId)
 
 {
   ScriptablePartDef *pSVar1;
   uint uVar2;
   
-  if (param_1 == (ScriptablePartDef *)0x0) {
+  if (part == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                        ,0x26,ASSERT_TYPE_ASSERT,"(part)","%s");
   }
-  if (param_1->flatId != param_2) {
+  if (part->flatId != flatId) {
     uVar2 = 0;
-    if (param_1->numChildParts != 0) {
+    if (part->numChildParts != 0) {
       do {
-        pSVar1 = ScriptableBg_FindPartByFlatId(param_1->childParts + uVar2,param_2);
-        if ((pSVar1 != (ScriptablePartDef *)0x0) && (pSVar1->flatId == param_2)) {
+        pSVar1 = ScriptableBg_FindPartByFlatId(part->childParts + uVar2,flatId);
+        if ((pSVar1 != (ScriptablePartDef *)0x0) && (pSVar1->flatId == flatId)) {
           return pSVar1;
         }
         uVar2 = uVar2 + 1;
-      } while (uVar2 < param_1->numChildParts);
+      } while (uVar2 < part->numChildParts);
     }
     return (ScriptablePartDef *)0x0;
   }
-  return param_1;
+  return part;
 }
 
 
@@ -87,7 +87,7 @@ ScriptablePartDef * __cdecl ScriptableBg_FindPartByFlatId(ScriptablePartDef *par
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 bool __cdecl
-ScriptableBg_FixupPartRef(ScriptableDef *param_1,ScriptablePartDef **param_2,uint param_3)
+ScriptableBg_FixupPartRef(ScriptableDef *scriptableDef,ScriptablePartDef **partDef,uint flatId)
 
 {
   uint *puVar1;
@@ -98,22 +98,22 @@ ScriptableBg_FixupPartRef(ScriptableDef *param_1,ScriptablePartDef **param_2,uin
   bool bVar6;
   uint uVar7;
   
-  *param_2 = (ScriptablePartDef *)0x0;
+  *partDef = (ScriptablePartDef *)0x0;
   bVar6 = false;
   uVar7 = 0;
-  if (param_1->numParts != 0) {
+  if (scriptableDef->numParts != 0) {
     do {
-      pSVar3 = param_1->parts + uVar7;
+      pSVar3 = scriptableDef->parts + uVar7;
       if (pSVar3 == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                            ,0x26,ASSERT_TYPE_ASSERT,"(part)","%s");
       }
-      if (pSVar3->flatId == param_3) {
+      if (pSVar3->flatId == flatId) {
 LAB_1414b2770:
         if (pSVar3 != (ScriptablePartDef *)0x0) {
           bVar6 = true;
-          *param_2 = pSVar3;
+          *partDef = pSVar3;
           goto LAB_1414b27a0;
         }
       }
@@ -123,8 +123,8 @@ LAB_1414b2770:
         if (*puVar1 != 0) {
           ppSVar2 = &pSVar3->childParts;
           do {
-            pSVar3 = ScriptableBg_FindPartByFlatId(*ppSVar2 + uVar5,param_3);
-            if ((pSVar3 != (ScriptablePartDef *)0x0) && (pSVar3->flatId == param_3))
+            pSVar3 = ScriptableBg_FindPartByFlatId(*ppSVar2 + uVar5,flatId);
+            if ((pSVar3 != (ScriptablePartDef *)0x0) && (pSVar3->flatId == flatId))
             goto LAB_1414b2770;
             uVar4 = (int)uVar5 + 1;
             uVar5 = (ulonglong)uVar4;
@@ -132,8 +132,8 @@ LAB_1414b2770:
         }
       }
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->numParts);
-    pSVar3 = *param_2;
+    } while (uVar7 < scriptableDef->numParts);
+    pSVar3 = *partDef;
 LAB_1414b27a0:
     if (pSVar3 != (ScriptablePartDef *)0x0) {
       return bVar6;
@@ -164,29 +164,29 @@ LAB_1414b27a0:
 
 bool __cdecl
 ScriptableBg_FixupPartRefs
-          (ScriptableDef *param_1,ScriptablePartDef *param_2,ScriptablePartDef *param_3,
-          ScriptableStateDef *param_4,ScriptableEventDef *param_5)
+          (ScriptableDef *scriptableDef,ScriptablePartDef *parentPartDef,ScriptablePartDef *partDef,
+          ScriptableStateDef *stateDef,ScriptableEventDef *eventDef)
 
 {
   ScriptablePartDef *pSVar1;
   bool bVar2;
-  ScriptablePartDef **ppSVar3;
-  bool bVar4;
-  byte bVar5;
-  uint uVar6;
-  scr_string_t sVar7;
-  uint uVar8;
-  scr_string_t sVar9;
-  ulonglong uVar10;
+  ScriptablePartDef **partDef_00;
+  bool bVar3;
+  byte bVar4;
+  uint uVar5;
+  scr_string_t sVar6;
+  uint uVar7;
+  scr_string_t sVar8;
+  ulonglong uVar9;
   uint uStack_34;
   
-  bVar4 = true;
-  switch(param_5->type) {
+  bVar3 = true;
+  switch(eventDef->type) {
   case Scriptable_EventType_StateChange:
-    bVar4 = ScriptableBg_FixupPartRef
-                      (param_1,&(param_5->data).stateChange.part,
-                       (param_5->data).noteTrack.noteTrackCount);
-    if (((param_5->data).stateChange.part)->numStates <= (param_5->data).stateChange.stateIdx) {
+    bVar3 = ScriptableBg_FixupPartRef
+                      (scriptableDef,&(eventDef->data).stateChange.part,
+                       (eventDef->data).noteTrack.noteTrackCount);
+    if (((eventDef->data).stateChange.part)->numStates <= (eventDef->data).stateChange.stateIdx) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440771a0);
     }
     break;
@@ -220,137 +220,140 @@ ScriptableBg_FixupPartRefs
   case Scriptable_EventType_Footstep:
     break;
   case Scriptable_EventType_Random:
-    uVar6 = 0;
-    uVar8 = 0;
-    if ((param_5->data).stateChange.stateIdx != 0) {
+    uVar5 = 0;
+    uVar7 = 0;
+    if ((eventDef->data).stateChange.stateIdx != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,
+                          (scriptableDef,parentPartDef,partDef,stateDef,
                            (ScriptableEventDef *)
-                           ((ulonglong)uVar8 * 0xb0 + (longlong)(param_5->data).stateChange.part));
-        bVar4 = (bool)(bVar4 & bVar2);
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < (param_5->data).stateChange.stateIdx);
+                           ((ulonglong)uVar7 * 0xb0 + (longlong)(eventDef->data).stateChange.part));
+        bVar3 = (bool)(bVar3 & bVar2);
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < (eventDef->data).stateChange.stateIdx);
     }
-    if ((param_5->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,(param_5->data).random.eventsB + uVar6);
-        bVar4 = (bool)(bVar4 & bVar2);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_5->data).random.eventBCount);
+                          (scriptableDef,parentPartDef,partDef,stateDef,
+                           (eventDef->data).random.eventsB + uVar5);
+        bVar3 = (bool)(bVar3 & bVar2);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < (eventDef->data).random.eventBCount);
     }
     break;
   case Scriptable_EventType_Animation:
-    uVar6 = 0;
-    if ((param_5->data).animation.eventAtEndCount != 0) {
+    uVar5 = 0;
+    if ((eventDef->data).animation.eventAtEndCount != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,
-                           (param_5->data).animation.eventsAtEnd + uVar6);
-        bVar4 = (bool)(bVar4 & bVar2);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_5->data).animation.eventAtEndCount);
+                          (scriptableDef,parentPartDef,partDef,stateDef,
+                           (eventDef->data).animation.eventsAtEnd + uVar5);
+        bVar3 = (bool)(bVar3 & bVar2);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < (eventDef->data).animation.eventAtEndCount);
     }
     break;
   case Scriptable_EventType_NoteTrack:
     uStack_34 = 0;
-    if ((param_5->data).noteTrack.noteTrackCount != 0) {
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
-        uVar10 = 0;
-        bVar5 = 1;
-        pSVar1 = (param_5->data).stateChange.part;
+        uVar9 = 0;
+        bVar4 = 1;
+        pSVar1 = (eventDef->data).stateChange.part;
         if ((&pSVar1->serverInstanceFlatId)[(ulonglong)uStack_34 * 8] != 0) {
-          bVar5 = 1;
+          bVar4 = 1;
           do {
             bVar2 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
+                              (scriptableDef,parentPartDef,partDef,stateDef,
                                (ScriptableEventDef *)
-                               (uVar10 * 0xb0 +
+                               (uVar9 * 0xb0 +
                                *(longlong *)
                                 (&pSVar1->serverControlledFlatId + (ulonglong)uStack_34 * 8)));
-            bVar5 = bVar5 & bVar2;
-            uVar6 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar6;
-          } while (uVar6 < (&pSVar1->serverInstanceFlatId)[(ulonglong)uStack_34 * 8]);
+            bVar4 = bVar4 & bVar2;
+            uVar5 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar5;
+          } while (uVar5 < (&pSVar1->serverInstanceFlatId)[(ulonglong)uStack_34 * 8]);
         }
-        bVar4 = (bool)(bVar4 & bVar5);
+        bVar3 = (bool)(bVar3 & bVar4);
         uStack_34 = uStack_34 + 1;
-      } while (uStack_34 < (param_5->data).noteTrack.noteTrackCount);
+      } while (uStack_34 < (eventDef->data).noteTrack.noteTrackCount);
     }
     break;
   case Scriptable_EventType_ChunkDynent:
-    ppSVar3 = &(param_5->data).chunkDynent.part;
+    partDef_00 = &(eventDef->data).chunkDynent.part;
     goto LAB_1414b3026;
   case Scriptable_EventType_PartDamage:
-    ppSVar3 = &(param_5->data).partDamage.part;
+    partDef_00 = &(eventDef->data).partDamage.part;
 LAB_1414b3026:
-    bVar4 = ScriptableBg_FixupPartRef(param_1,ppSVar3,(param_5->data).noteTrack.noteTrackCount);
+    bVar3 = ScriptableBg_FixupPartRef
+                      (scriptableDef,partDef_00,(eventDef->data).noteTrack.noteTrackCount);
     break;
   case Scriptable_EventType_ClientViewSelector:
-    uVar6 = 0;
-    uVar8 = 0;
-    if ((param_5->data).noteTrack.noteTrackCount != 0) {
+    uVar5 = 0;
+    uVar7 = 0;
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,
+                          (scriptableDef,parentPartDef,partDef,stateDef,
                            (ScriptableEventDef *)
-                           ((ulonglong)uVar8 * 0xb0 + (longlong)(param_5->data).stateChange.part));
-        bVar4 = (bool)(bVar4 & bVar2);
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < (param_5->data).noteTrack.noteTrackCount);
+                           ((ulonglong)uVar7 * 0xb0 + (longlong)(eventDef->data).stateChange.part));
+        bVar3 = (bool)(bVar3 & bVar2);
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < (eventDef->data).noteTrack.noteTrackCount);
     }
-    if ((param_5->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,(param_5->data).random.eventsB + uVar6);
-        bVar4 = (bool)(bVar4 & bVar2);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_5->data).random.eventBCount);
+                          (scriptableDef,parentPartDef,partDef,stateDef,
+                           (eventDef->data).random.eventsB + uVar5);
+        bVar3 = (bool)(bVar3 & bVar2);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < (eventDef->data).random.eventBCount);
     }
     break;
   case Scriptable_EventType_TeamSelector:
-    sVar7 = 0;
-    sVar9 = 0;
-    if ((param_5->data).script.scrNotification != 0) {
+    sVar6 = 0;
+    sVar8 = 0;
+    if ((eventDef->data).script.scrNotification != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,
+                          (scriptableDef,parentPartDef,partDef,stateDef,
                            (ScriptableEventDef *)
-                           ((param_5->data).spawnDynent.tagName + (ulonglong)sVar9 * 0xb0));
-        bVar4 = (bool)(bVar4 & bVar2);
-        sVar9 = sVar9 + 1;
-      } while (sVar9 < (param_5->data).script.scrNotification);
+                           ((eventDef->data).spawnDynent.tagName + (ulonglong)sVar8 * 0xb0));
+        bVar3 = (bool)(bVar3 & bVar2);
+        sVar8 = sVar8 + 1;
+      } while (sVar8 < (eventDef->data).script.scrNotification);
     }
-    if ((param_5->data).spawnDynent.scrTagName != 0) {
+    if ((eventDef->data).spawnDynent.scrTagName != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,
+                          (scriptableDef,parentPartDef,partDef,stateDef,
                            (ScriptableEventDef *)
-                           ((ulonglong)sVar7 * 0xb0 + (longlong)(param_5->data).chunkDynent.part));
-        bVar4 = (bool)(bVar4 & bVar2);
-        sVar7 = sVar7 + 1;
-      } while (sVar7 < (param_5->data).spawnDynent.scrTagName);
+                           ((ulonglong)sVar6 * 0xb0 + (longlong)(eventDef->data).chunkDynent.part));
+        bVar3 = (bool)(bVar3 & bVar2);
+        sVar6 = sVar6 + 1;
+      } while (sVar6 < (eventDef->data).spawnDynent.scrTagName);
     }
     break;
   case Scriptable_EventType_GravityArc:
-    uVar6 = 0;
-    if ((param_5->data).gravityArc.eventAtEndCount != 0) {
+    uVar5 = 0;
+    if ((eventDef->data).gravityArc.eventAtEndCount != 0) {
       do {
         bVar2 = ScriptableBg_FixupPartRefs
-                          (param_1,param_2,param_3,param_4,
+                          (scriptableDef,parentPartDef,partDef,stateDef,
                            (ScriptableEventDef *)
-                           ((ulonglong)uVar6 * 0xb0 + (longlong)(param_5->data).chunkDynent.part));
-        bVar4 = (bool)(bVar4 & bVar2);
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_5->data).gravityArc.eventAtEndCount);
+                           ((ulonglong)uVar5 * 0xb0 + (longlong)(eventDef->data).chunkDynent.part));
+        bVar3 = (bool)(bVar3 & bVar2);
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < (eventDef->data).gravityArc.eventAtEndCount);
     }
     break;
   default:
     goto switchD_1414b2e5d_default;
   }
 switchD_1414b2e5d_default:
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -373,8 +376,8 @@ switchD_1414b2e5d_default:
 
 bool __cdecl
 ScriptableBg_FixupPartRefs
-          (ScriptableDef *param_1,ScriptablePartDef *param_2,ScriptablePartDef *param_3,
-          ScriptableStateDef *param_4)
+          (ScriptableDef *scriptableDef,ScriptablePartDef *parentPartDef,ScriptablePartDef *partDef,
+          ScriptableStateDef *stateDef)
 
 {
   ScriptableEventDef *pSVar1;
@@ -382,11 +385,11 @@ ScriptableBg_FixupPartRefs
   bool bVar3;
   ulonglong uVar4;
   bool bVar5;
-  ScriptablePartDef **ppSVar6;
-  byte bVar7;
-  uint uVar8;
-  scr_string_t sVar9;
-  ulonglong uVar10;
+  ScriptablePartDef **partDef_00;
+  byte bVar6;
+  uint uVar7;
+  scr_string_t sVar8;
+  ulonglong uVar9;
   bool local_res20;
   byte bStack_48;
   uint uStack_44;
@@ -396,14 +399,14 @@ ScriptableBg_FixupPartRefs
   bVar5 = true;
   local_res20 = true;
   local_40 = 0;
-  if ((param_4->base).numEvents != 0) {
+  if ((stateDef->base).numEvents != 0) {
     do {
       bVar5 = true;
-      pSVar1 = (param_4->base).events;
+      pSVar1 = (stateDef->base).events;
       switch(pSVar1[uVar4].type) {
       case Scriptable_EventType_StateChange:
         bVar5 = ScriptableBg_FixupPartRef
-                          (param_1,&pSVar1[uVar4].data.stateChange.part,
+                          (scriptableDef,&pSVar1[uVar4].data.stateChange.part,
                            pSVar1[uVar4].data.noteTrack.noteTrackCount);
         if ((pSVar1[uVar4].data.stateChange.part)->numStates <=
             pSVar1[uVar4].data.stateChange.stateIdx) {
@@ -411,64 +414,64 @@ ScriptableBg_FixupPartRefs
         }
         break;
       case Scriptable_EventType_Random:
-        uVar8 = 0;
+        uVar7 = 0;
         if (pSVar1[uVar4].data.stateChange.stateIdx != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
+                              (scriptableDef,parentPartDef,partDef,stateDef,
                                (ScriptableEventDef *)
-                               ((ulonglong)uVar8 * 0xb0 +
+                               ((ulonglong)uVar7 * 0xb0 +
                                (longlong)pSVar1[uVar4].data.stateChange.part));
             bVar5 = (bool)(bVar5 & bVar3);
-            uVar8 = uVar8 + 1;
-          } while (uVar8 < pSVar1[uVar4].data.stateChange.stateIdx);
+            uVar7 = uVar7 + 1;
+          } while (uVar7 < pSVar1[uVar4].data.stateChange.stateIdx);
         }
-        uVar10 = 0;
+        uVar9 = 0;
         if (pSVar1[uVar4].data.random.eventBCount != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
-                               pSVar1[uVar4].data.random.eventsB + uVar10);
+                              (scriptableDef,parentPartDef,partDef,stateDef,
+                               pSVar1[uVar4].data.random.eventsB + uVar9);
             bVar5 = (bool)(bVar5 & bVar3);
-            uVar8 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar8;
-          } while (uVar8 < pSVar1[uVar4].data.random.eventBCount);
+            uVar7 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar7;
+          } while (uVar7 < pSVar1[uVar4].data.random.eventBCount);
         }
         break;
       case Scriptable_EventType_Animation:
-        uVar10 = 0;
+        uVar9 = 0;
         if (pSVar1[uVar4].data.animation.eventAtEndCount != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
-                               pSVar1[uVar4].data.animation.eventsAtEnd + uVar10);
+                              (scriptableDef,parentPartDef,partDef,stateDef,
+                               pSVar1[uVar4].data.animation.eventsAtEnd + uVar9);
             bVar5 = (bool)(bVar5 & bVar3);
-            uVar8 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar8;
-          } while (uVar8 < pSVar1[uVar4].data.animation.eventAtEndCount);
+            uVar7 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar7;
+          } while (uVar7 < pSVar1[uVar4].data.animation.eventAtEndCount);
         }
         break;
       case Scriptable_EventType_NoteTrack:
         uStack_44 = 0;
         if (pSVar1[uVar4].data.noteTrack.noteTrackCount != 0) {
           do {
-            uVar10 = 0;
+            uVar9 = 0;
             pSVar2 = pSVar1[uVar4].data.stateChange.part;
-            bVar7 = 1;
+            bVar6 = 1;
             bStack_48 = 1;
             if ((&pSVar2->serverInstanceFlatId)[(ulonglong)uStack_44 * 8] != 0) {
               do {
                 bVar3 = ScriptableBg_FixupPartRefs
-                                  (param_1,param_2,param_3,param_4,
+                                  (scriptableDef,parentPartDef,partDef,stateDef,
                                    (ScriptableEventDef *)
-                                   (uVar10 * 0xb0 +
+                                   (uVar9 * 0xb0 +
                                    *(longlong *)
                                     (&pSVar2->serverControlledFlatId + (ulonglong)uStack_44 * 8)));
-                bVar7 = bVar7 & bVar3;
-                uVar8 = (int)uVar10 + 1;
-                uVar10 = (ulonglong)uVar8;
-                bStack_48 = bVar7;
-              } while (uVar8 < (&pSVar2->serverInstanceFlatId)[(ulonglong)uStack_44 * 8]);
+                bVar6 = bVar6 & bVar3;
+                uVar7 = (int)uVar9 + 1;
+                uVar9 = (ulonglong)uVar7;
+                bStack_48 = bVar6;
+              } while (uVar7 < (&pSVar2->serverInstanceFlatId)[(ulonglong)uStack_44 * 8]);
             }
             bVar5 = (bool)(bVar5 & bStack_48);
             uStack_44 = uStack_44 + 1;
@@ -476,83 +479,83 @@ ScriptableBg_FixupPartRefs
         }
         break;
       case Scriptable_EventType_ChunkDynent:
-        ppSVar6 = &pSVar1[uVar4].data.chunkDynent.part;
+        partDef_00 = &pSVar1[uVar4].data.chunkDynent.part;
         goto LAB_1414b2b5c;
       case Scriptable_EventType_PartDamage:
-        ppSVar6 = &pSVar1[uVar4].data.partDamage.part;
+        partDef_00 = &pSVar1[uVar4].data.partDamage.part;
 LAB_1414b2b5c:
         bVar5 = ScriptableBg_FixupPartRef
-                          (param_1,ppSVar6,pSVar1[uVar4].data.noteTrack.noteTrackCount);
+                          (scriptableDef,partDef_00,pSVar1[uVar4].data.noteTrack.noteTrackCount);
         break;
       case Scriptable_EventType_ClientViewSelector:
-        uVar8 = 0;
+        uVar7 = 0;
         if (pSVar1[uVar4].data.noteTrack.noteTrackCount != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
+                              (scriptableDef,parentPartDef,partDef,stateDef,
                                (ScriptableEventDef *)
-                               ((ulonglong)uVar8 * 0xb0 +
+                               ((ulonglong)uVar7 * 0xb0 +
                                (longlong)pSVar1[uVar4].data.stateChange.part));
             bVar5 = (bool)(bVar5 & bVar3);
-            uVar8 = uVar8 + 1;
-          } while (uVar8 < pSVar1[uVar4].data.noteTrack.noteTrackCount);
+            uVar7 = uVar7 + 1;
+          } while (uVar7 < pSVar1[uVar4].data.noteTrack.noteTrackCount);
         }
-        uVar10 = 0;
+        uVar9 = 0;
         if (pSVar1[uVar4].data.random.eventBCount != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
-                               pSVar1[uVar4].data.random.eventsB + uVar10);
+                              (scriptableDef,parentPartDef,partDef,stateDef,
+                               pSVar1[uVar4].data.random.eventsB + uVar9);
             bVar5 = (bool)(bVar5 & bVar3);
-            uVar8 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar8;
-          } while (uVar8 < pSVar1[uVar4].data.random.eventBCount);
+            uVar7 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar7;
+          } while (uVar7 < pSVar1[uVar4].data.random.eventBCount);
         }
         break;
       case Scriptable_EventType_TeamSelector:
-        sVar9 = 0;
+        sVar8 = 0;
         if (pSVar1[uVar4].data.script.scrNotification != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
+                              (scriptableDef,parentPartDef,partDef,stateDef,
                                (ScriptableEventDef *)
-                               (pSVar1[uVar4].data.spawnDynent.tagName + (ulonglong)sVar9 * 0xb0));
+                               (pSVar1[uVar4].data.spawnDynent.tagName + (ulonglong)sVar8 * 0xb0));
             bVar5 = (bool)(bVar5 & bVar3);
-            sVar9 = sVar9 + 1;
-          } while (sVar9 < pSVar1[uVar4].data.script.scrNotification);
+            sVar8 = sVar8 + 1;
+          } while (sVar8 < pSVar1[uVar4].data.script.scrNotification);
         }
-        uVar10 = 0;
+        uVar9 = 0;
         if (pSVar1[uVar4].data.spawnDynent.scrTagName != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
+                              (scriptableDef,parentPartDef,partDef,stateDef,
                                (ScriptableEventDef *)
-                               (uVar10 * 0xb0 + (longlong)pSVar1[uVar4].data.chunkDynent.part));
+                               (uVar9 * 0xb0 + (longlong)pSVar1[uVar4].data.chunkDynent.part));
             bVar5 = (bool)(bVar5 & bVar3);
-            sVar9 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)sVar9;
-          } while (sVar9 < pSVar1[uVar4].data.spawnDynent.scrTagName);
+            sVar8 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)sVar8;
+          } while (sVar8 < pSVar1[uVar4].data.spawnDynent.scrTagName);
         }
         break;
       case Scriptable_EventType_GravityArc:
-        uVar10 = 0;
+        uVar9 = 0;
         if (pSVar1[uVar4].data.gravityArc.eventAtEndCount != 0) {
           do {
             bVar3 = ScriptableBg_FixupPartRefs
-                              (param_1,param_2,param_3,param_4,
+                              (scriptableDef,parentPartDef,partDef,stateDef,
                                (ScriptableEventDef *)
-                               (uVar10 * 0xb0 + (longlong)pSVar1[uVar4].data.chunkDynent.part));
+                               (uVar9 * 0xb0 + (longlong)pSVar1[uVar4].data.chunkDynent.part));
             bVar5 = (bool)(bVar5 & bVar3);
-            uVar8 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar8;
-          } while (uVar8 < pSVar1[uVar4].data.gravityArc.eventAtEndCount);
+            uVar7 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar7;
+          } while (uVar7 < pSVar1[uVar4].data.gravityArc.eventAtEndCount);
         }
       }
       local_40 = local_40 + 1;
       uVar4 = (ulonglong)local_40;
       bVar5 = (bool)(local_res20 & bVar5);
       local_res20 = bVar5;
-    } while (local_40 < (param_4->base).numEvents);
+    } while (local_40 < (stateDef->base).numEvents);
   }
   return bVar5;
 }
@@ -577,7 +580,7 @@ LAB_1414b2b5c:
 
 bool __cdecl
 ScriptableBg_FixupPartRefs
-          (ScriptableDef *param_1,ScriptablePartDef *param_2,ScriptablePartDef *param_3)
+          (ScriptableDef *scriptableDef,ScriptablePartDef *parentPartDef,ScriptablePartDef *partDef)
 
 {
   bool bVar1;
@@ -586,22 +589,23 @@ ScriptableBg_FixupPartRefs
   bool bVar4;
   
   uVar3 = 0;
-  param_3->parentPart = param_2;
+  partDef->parentPart = parentPartDef;
   bVar4 = true;
   uVar2 = 0;
-  if (param_3->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
-      bVar1 = ScriptableBg_FixupPartRefs(param_1,param_2,param_3,param_3->states + uVar2);
+      bVar1 = ScriptableBg_FixupPartRefs
+                        (scriptableDef,parentPartDef,partDef,partDef->states + uVar2);
       bVar4 = (bool)(bVar4 & bVar1);
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_3->numStates);
+    } while (uVar2 < partDef->numStates);
   }
-  if (param_3->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      bVar1 = ScriptableBg_FixupPartRefs(param_1,param_3,param_3->childParts + uVar3);
+      bVar1 = ScriptableBg_FixupPartRefs(scriptableDef,partDef,partDef->childParts + uVar3);
       bVar4 = (bool)(bVar4 & bVar1);
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_3->numChildParts);
+    } while (uVar3 < partDef->numChildParts);
   }
   return bVar4;
 }
@@ -625,7 +629,7 @@ ScriptableBg_FixupPartRefs
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableBg_AddScriptableAsset(ScriptableDef *param_1)
+void __cdecl ScriptableBg_AddScriptableAsset(ScriptableDef *scriptableDef)
 
 {
   bool bVar1;
@@ -638,14 +642,15 @@ void __cdecl ScriptableBg_AddScriptableAsset(ScriptableDef *param_1)
   }
   uVar2 = 0;
   *(ScriptableDef **)(&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) =
-       param_1;
+       scriptableDef;
   g_scriptableDefVector._8192_8_ = g_scriptableDefVector._8192_8_ + 1;
-  if (param_1->numParts != 0) {
+  if (scriptableDef->numParts != 0) {
     while( true ) {
-      bVar1 = ScriptableBg_FixupPartRefs(param_1,(ScriptablePartDef *)0x0,param_1->parts + uVar2);
+      bVar1 = ScriptableBg_FixupPartRefs
+                        (scriptableDef,(ScriptablePartDef *)0x0,scriptableDef->parts + uVar2);
       if (!bVar1) break;
       uVar2 = uVar2 + 1;
-      if (param_1->numParts <= uVar2) {
+      if (scriptableDef->numParts <= uVar2) {
         return;
       }
     }
@@ -674,7 +679,8 @@ void __cdecl ScriptableBg_AddScriptableAsset(ScriptableDef *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableBg_ReleaseScriptableAsset(ScriptableDef *param_1,bool param_2)
+void __cdecl
+ScriptableBg_ReleaseScriptableAsset(ScriptableDef *scriptableDef,bool unloadPackFileData)
 
 {
   ulonglong uVar1;
@@ -687,7 +693,7 @@ void __cdecl ScriptableBg_ReleaseScriptableAsset(ScriptableDef *param_1,bool par
   if ((fixed_vector<ScriptableDef_*,1024,0> *)
       (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) !=
       &g_scriptableDefVector) {
-    while (*(ScriptableDef **)pfVar3 != param_1) {
+    while (*(ScriptableDef **)pfVar3 != scriptableDef) {
       pfVar3 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar3->field_0x8;
       if (pfVar3 == (fixed_vector<ScriptableDef_*,1024,0> *)
                     (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8)) {
@@ -772,7 +778,7 @@ void __cdecl ScriptableBg_ReleaseScriptableAsset(ScriptableDef *param_1,bool par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableBg_SwapScriptableAsset(ScriptableDef *param_1,ScriptableDef *param_2)
+void __cdecl ScriptableBg_SwapScriptableAsset(ScriptableDef *from,ScriptableDef *to)
 
 {
   XModel **ppXVar1;
@@ -821,105 +827,105 @@ void __cdecl ScriptableBg_SwapScriptableAsset(ScriptableDef *param_1,ScriptableD
   DynEntitySpatialActivationMode DVar44;
   undefined7 uVar45;
   
-  pSVar3 = param_2->nextScriptableDef;
-  iVar12 = param_2->flags;
-  uVar13 = param_2->numParts;
-  pSVar4 = param_2->parts;
-  pcVar5 = param_1->name;
-  pSVar6 = param_1->nextScriptableDef;
-  iVar26 = param_1->flags;
-  uVar27 = param_1->numParts;
-  pSVar7 = param_1->parts;
-  uVar28 = param_1->maxNumDynEntsRequired;
-  uVar29 = param_1->partCount;
-  uVar30 = param_1->serverInstancedPartCount;
-  uVar31 = param_1->serverControlledPartCount;
-  uVar32 = param_1->maxNumDynEntPartsBase;
-  uVar33 = param_1->maxNumDynEntPartsForSpawning;
-  uVar34 = param_1->eventStreamSizeRequiredServer;
-  uVar35 = param_1->eventStreamSizeRequiredClient;
-  uVar36 = param_1->usablePartCount;
-  uVar37 = param_1->ffMemCost;
-  sVar38 = param_1->animationTreeName;
-  pXVar8 = param_1->animationTreeDef[0];
-  pXVar9 = param_1->animationTreeDef[1];
-  fVar39 = param_1->viewRadius;
-  bVar40 = param_1->networkLODRangeOverride;
-  uVar41 = *(undefined3 *)&param_1->field_0x5d;
-  DVar44 = param_1->spatialActivationMode;
-  uVar45 = *(undefined7 *)&param_1->field_0x71;
-  fVar42 = param_1->networkLODRangeOverrideDistance;
-  uVar43 = param_1->numXModels;
-  ppXVar1 = param_1->models;
-  param_1->name = param_2->name;
-  param_1->nextScriptableDef = pSVar3;
-  param_1->flags = iVar12;
-  param_1->numParts = uVar13;
-  param_1->parts = pSVar4;
-  uVar13 = param_2->partCount;
-  uVar14 = param_2->serverInstancedPartCount;
-  uVar15 = param_2->serverControlledPartCount;
-  uVar16 = param_2->maxNumDynEntPartsBase;
-  uVar17 = param_2->maxNumDynEntPartsForSpawning;
-  uVar18 = param_2->eventStreamSizeRequiredServer;
-  uVar19 = param_2->eventStreamSizeRequiredClient;
-  uVar20 = param_2->usablePartCount;
-  param_1->maxNumDynEntsRequired = param_2->maxNumDynEntsRequired;
-  param_1->partCount = uVar13;
-  param_1->serverInstancedPartCount = uVar14;
-  param_1->serverControlledPartCount = uVar15;
-  param_1->maxNumDynEntPartsBase = uVar16;
-  param_1->maxNumDynEntPartsForSpawning = uVar17;
-  param_1->eventStreamSizeRequiredServer = uVar18;
-  param_1->eventStreamSizeRequiredClient = uVar19;
-  param_1->usablePartCount = uVar20;
-  sVar21 = param_2->animationTreeName;
-  pXVar10 = param_2->animationTreeDef[0];
-  pXVar11 = param_2->animationTreeDef[1];
-  fVar22 = param_2->viewRadius;
-  bVar23 = param_2->networkLODRangeOverride;
-  uVar24 = *(undefined3 *)&param_2->field_0x5d;
-  param_1->ffMemCost = param_2->ffMemCost;
-  param_1->animationTreeName = sVar21;
-  param_1->animationTreeDef[0] = pXVar10;
-  param_1->animationTreeDef[1] = pXVar11;
-  param_1->viewRadius = fVar22;
-  param_1->networkLODRangeOverride = bVar23;
-  *(undefined3 *)&param_1->field_0x5d = uVar24;
-  uVar13 = param_2->numXModels;
-  ppXVar2 = param_2->models;
-  param_1->networkLODRangeOverrideDistance = param_2->networkLODRangeOverrideDistance;
-  param_1->numXModels = uVar13;
-  param_1->models = ppXVar2;
-  uVar25 = *(undefined7 *)&param_2->field_0x71;
-  param_1->spatialActivationMode = param_2->spatialActivationMode;
-  *(undefined7 *)&param_1->field_0x71 = uVar25;
-  param_2->name = pcVar5;
-  param_2->nextScriptableDef = pSVar6;
-  param_2->flags = iVar26;
-  param_2->numParts = uVar27;
-  param_2->parts = pSVar7;
-  param_2->maxNumDynEntsRequired = uVar28;
-  param_2->partCount = uVar29;
-  param_2->serverInstancedPartCount = uVar30;
-  param_2->serverControlledPartCount = uVar31;
-  param_2->maxNumDynEntPartsBase = uVar32;
-  param_2->maxNumDynEntPartsForSpawning = uVar33;
-  param_2->eventStreamSizeRequiredServer = uVar34;
-  param_2->eventStreamSizeRequiredClient = uVar35;
-  param_2->usablePartCount = uVar36;
-  param_2->ffMemCost = uVar37;
-  param_2->animationTreeName = sVar38;
-  param_2->animationTreeDef[0] = pXVar8;
-  param_2->animationTreeDef[1] = pXVar9;
-  param_2->viewRadius = fVar39;
-  param_2->networkLODRangeOverride = bVar40;
-  *(undefined3 *)&param_2->field_0x5d = uVar41;
-  param_2->networkLODRangeOverrideDistance = fVar42;
-  param_2->numXModels = uVar43;
-  param_2->models = ppXVar1;
-  param_2->spatialActivationMode = DVar44;
-  *(undefined7 *)&param_2->field_0x71 = uVar45;
+  pSVar3 = to->nextScriptableDef;
+  iVar12 = to->flags;
+  uVar13 = to->numParts;
+  pSVar4 = to->parts;
+  pcVar5 = from->name;
+  pSVar6 = from->nextScriptableDef;
+  iVar26 = from->flags;
+  uVar27 = from->numParts;
+  pSVar7 = from->parts;
+  uVar28 = from->maxNumDynEntsRequired;
+  uVar29 = from->partCount;
+  uVar30 = from->serverInstancedPartCount;
+  uVar31 = from->serverControlledPartCount;
+  uVar32 = from->maxNumDynEntPartsBase;
+  uVar33 = from->maxNumDynEntPartsForSpawning;
+  uVar34 = from->eventStreamSizeRequiredServer;
+  uVar35 = from->eventStreamSizeRequiredClient;
+  uVar36 = from->usablePartCount;
+  uVar37 = from->ffMemCost;
+  sVar38 = from->animationTreeName;
+  pXVar8 = from->animationTreeDef[0];
+  pXVar9 = from->animationTreeDef[1];
+  fVar39 = from->viewRadius;
+  bVar40 = from->networkLODRangeOverride;
+  uVar41 = *(undefined3 *)&from->field_0x5d;
+  DVar44 = from->spatialActivationMode;
+  uVar45 = *(undefined7 *)&from->field_0x71;
+  fVar42 = from->networkLODRangeOverrideDistance;
+  uVar43 = from->numXModels;
+  ppXVar1 = from->models;
+  from->name = to->name;
+  from->nextScriptableDef = pSVar3;
+  from->flags = iVar12;
+  from->numParts = uVar13;
+  from->parts = pSVar4;
+  uVar13 = to->partCount;
+  uVar14 = to->serverInstancedPartCount;
+  uVar15 = to->serverControlledPartCount;
+  uVar16 = to->maxNumDynEntPartsBase;
+  uVar17 = to->maxNumDynEntPartsForSpawning;
+  uVar18 = to->eventStreamSizeRequiredServer;
+  uVar19 = to->eventStreamSizeRequiredClient;
+  uVar20 = to->usablePartCount;
+  from->maxNumDynEntsRequired = to->maxNumDynEntsRequired;
+  from->partCount = uVar13;
+  from->serverInstancedPartCount = uVar14;
+  from->serverControlledPartCount = uVar15;
+  from->maxNumDynEntPartsBase = uVar16;
+  from->maxNumDynEntPartsForSpawning = uVar17;
+  from->eventStreamSizeRequiredServer = uVar18;
+  from->eventStreamSizeRequiredClient = uVar19;
+  from->usablePartCount = uVar20;
+  sVar21 = to->animationTreeName;
+  pXVar10 = to->animationTreeDef[0];
+  pXVar11 = to->animationTreeDef[1];
+  fVar22 = to->viewRadius;
+  bVar23 = to->networkLODRangeOverride;
+  uVar24 = *(undefined3 *)&to->field_0x5d;
+  from->ffMemCost = to->ffMemCost;
+  from->animationTreeName = sVar21;
+  from->animationTreeDef[0] = pXVar10;
+  from->animationTreeDef[1] = pXVar11;
+  from->viewRadius = fVar22;
+  from->networkLODRangeOverride = bVar23;
+  *(undefined3 *)&from->field_0x5d = uVar24;
+  uVar13 = to->numXModels;
+  ppXVar2 = to->models;
+  from->networkLODRangeOverrideDistance = to->networkLODRangeOverrideDistance;
+  from->numXModels = uVar13;
+  from->models = ppXVar2;
+  uVar25 = *(undefined7 *)&to->field_0x71;
+  from->spatialActivationMode = to->spatialActivationMode;
+  *(undefined7 *)&from->field_0x71 = uVar25;
+  to->name = pcVar5;
+  to->nextScriptableDef = pSVar6;
+  to->flags = iVar26;
+  to->numParts = uVar27;
+  to->parts = pSVar7;
+  to->maxNumDynEntsRequired = uVar28;
+  to->partCount = uVar29;
+  to->serverInstancedPartCount = uVar30;
+  to->serverControlledPartCount = uVar31;
+  to->maxNumDynEntPartsBase = uVar32;
+  to->maxNumDynEntPartsForSpawning = uVar33;
+  to->eventStreamSizeRequiredServer = uVar34;
+  to->eventStreamSizeRequiredClient = uVar35;
+  to->usablePartCount = uVar36;
+  to->ffMemCost = uVar37;
+  to->animationTreeName = sVar38;
+  to->animationTreeDef[0] = pXVar8;
+  to->animationTreeDef[1] = pXVar9;
+  to->viewRadius = fVar39;
+  to->networkLODRangeOverride = bVar40;
+  *(undefined3 *)&to->field_0x5d = uVar41;
+  to->networkLODRangeOverrideDistance = fVar42;
+  to->numXModels = uVar43;
+  to->models = ppXVar1;
+  to->spatialActivationMode = DVar44;
+  *(undefined7 *)&to->field_0x71 = uVar45;
   return;
 }
 
@@ -943,7 +949,7 @@ void __cdecl ScriptableBg_SwapScriptableAsset(ScriptableDef *param_1,ScriptableD
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableBg_MoveScriptableAsset(ScriptableDef *param_1,ScriptableDef *param_2)
+void __cdecl ScriptableBg_MoveScriptableAsset(ScriptableDef *from,ScriptableDef *to)
 
 {
   XModel **ppXVar1;
@@ -971,58 +977,58 @@ void __cdecl ScriptableBg_MoveScriptableAsset(ScriptableDef *param_1,ScriptableD
   fixed_vector<ScriptableDef_*,1024,0> *pfVar23;
   undefined8 *puVar24;
   
-  pSVar2 = param_1->nextScriptableDef;
-  iVar6 = param_1->flags;
-  uVar7 = param_1->numParts;
-  pSVar3 = param_1->parts;
-  param_2->name = param_1->name;
-  param_2->nextScriptableDef = pSVar2;
-  param_2->flags = iVar6;
-  param_2->numParts = uVar7;
-  param_2->parts = pSVar3;
-  uVar7 = param_1->partCount;
-  uVar8 = param_1->serverInstancedPartCount;
-  uVar9 = param_1->serverControlledPartCount;
-  uVar10 = param_1->maxNumDynEntPartsBase;
-  uVar11 = param_1->maxNumDynEntPartsForSpawning;
-  uVar12 = param_1->eventStreamSizeRequiredServer;
-  uVar13 = param_1->eventStreamSizeRequiredClient;
-  uVar14 = param_1->usablePartCount;
-  param_2->maxNumDynEntsRequired = param_1->maxNumDynEntsRequired;
-  param_2->partCount = uVar7;
-  param_2->serverInstancedPartCount = uVar8;
-  param_2->serverControlledPartCount = uVar9;
-  param_2->maxNumDynEntPartsBase = uVar10;
-  param_2->maxNumDynEntPartsForSpawning = uVar11;
-  param_2->eventStreamSizeRequiredServer = uVar12;
-  param_2->eventStreamSizeRequiredClient = uVar13;
-  param_2->usablePartCount = uVar14;
-  sVar15 = param_1->animationTreeName;
-  pXVar4 = param_1->animationTreeDef[0];
-  pXVar5 = param_1->animationTreeDef[1];
-  fVar16 = param_1->viewRadius;
-  bVar17 = param_1->networkLODRangeOverride;
-  uVar18 = *(undefined3 *)&param_1->field_0x5d;
-  param_2->ffMemCost = param_1->ffMemCost;
-  param_2->animationTreeName = sVar15;
-  param_2->animationTreeDef[0] = pXVar4;
-  param_2->animationTreeDef[1] = pXVar5;
-  param_2->viewRadius = fVar16;
-  param_2->networkLODRangeOverride = bVar17;
-  *(undefined3 *)&param_2->field_0x5d = uVar18;
-  uVar7 = param_1->numXModels;
-  ppXVar1 = param_1->models;
-  param_2->networkLODRangeOverrideDistance = param_1->networkLODRangeOverrideDistance;
-  param_2->numXModels = uVar7;
-  param_2->models = ppXVar1;
-  uVar19 = *(undefined7 *)&param_1->field_0x71;
-  param_2->spatialActivationMode = param_1->spatialActivationMode;
-  *(undefined7 *)&param_2->field_0x71 = uVar19;
+  pSVar2 = from->nextScriptableDef;
+  iVar6 = from->flags;
+  uVar7 = from->numParts;
+  pSVar3 = from->parts;
+  to->name = from->name;
+  to->nextScriptableDef = pSVar2;
+  to->flags = iVar6;
+  to->numParts = uVar7;
+  to->parts = pSVar3;
+  uVar7 = from->partCount;
+  uVar8 = from->serverInstancedPartCount;
+  uVar9 = from->serverControlledPartCount;
+  uVar10 = from->maxNumDynEntPartsBase;
+  uVar11 = from->maxNumDynEntPartsForSpawning;
+  uVar12 = from->eventStreamSizeRequiredServer;
+  uVar13 = from->eventStreamSizeRequiredClient;
+  uVar14 = from->usablePartCount;
+  to->maxNumDynEntsRequired = from->maxNumDynEntsRequired;
+  to->partCount = uVar7;
+  to->serverInstancedPartCount = uVar8;
+  to->serverControlledPartCount = uVar9;
+  to->maxNumDynEntPartsBase = uVar10;
+  to->maxNumDynEntPartsForSpawning = uVar11;
+  to->eventStreamSizeRequiredServer = uVar12;
+  to->eventStreamSizeRequiredClient = uVar13;
+  to->usablePartCount = uVar14;
+  sVar15 = from->animationTreeName;
+  pXVar4 = from->animationTreeDef[0];
+  pXVar5 = from->animationTreeDef[1];
+  fVar16 = from->viewRadius;
+  bVar17 = from->networkLODRangeOverride;
+  uVar18 = *(undefined3 *)&from->field_0x5d;
+  to->ffMemCost = from->ffMemCost;
+  to->animationTreeName = sVar15;
+  to->animationTreeDef[0] = pXVar4;
+  to->animationTreeDef[1] = pXVar5;
+  to->viewRadius = fVar16;
+  to->networkLODRangeOverride = bVar17;
+  *(undefined3 *)&to->field_0x5d = uVar18;
+  uVar7 = from->numXModels;
+  ppXVar1 = from->models;
+  to->networkLODRangeOverrideDistance = from->networkLODRangeOverrideDistance;
+  to->numXModels = uVar7;
+  to->models = ppXVar1;
+  uVar19 = *(undefined7 *)&from->field_0x71;
+  to->spatialActivationMode = from->spatialActivationMode;
+  *(undefined7 *)&to->field_0x71 = uVar19;
   pfVar22 = &g_scriptableDefVector;
   if ((fixed_vector<ScriptableDef_*,1024,0> *)
       (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) !=
       &g_scriptableDefVector) {
-    while (*(ScriptableDef **)pfVar22 != param_1) {
+    while (*(ScriptableDef **)pfVar22 != from) {
       pfVar22 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar22->field_0x8;
       if (pfVar22 ==
           (fixed_vector<ScriptableDef_*,1024,0> *)
@@ -1110,7 +1116,7 @@ void __cdecl ScriptableBg_MoveScriptableAsset(ScriptableDef *param_1,ScriptableD
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableBg_CopyScriptableAsset(ScriptableDef *param_1,ScriptableDef *param_2)
+void __cdecl ScriptableBg_CopyScriptableAsset(ScriptableDef *from,ScriptableDef *to)
 
 {
   if (0x3ff < (ulonglong)g_scriptableDefVector._8192_8_) {
@@ -1118,8 +1124,7 @@ void __cdecl ScriptableBg_CopyScriptableAsset(ScriptableDef *param_1,ScriptableD
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xbe,
                        ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
   }
-  *(ScriptableDef **)(&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) =
-       param_2;
+  *(ScriptableDef **)(&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) = to;
   g_scriptableDefVector._8192_8_ = g_scriptableDefVector._8192_8_ + 1;
   return;
 }
@@ -1144,9 +1149,9 @@ void __cdecl ScriptableBg_CopyScriptableAsset(ScriptableDef *param_1,ScriptableD
 
 void __cdecl
 ScriptableBg_EnumerateAssets_Events
-          (ScriptableContext param_1,
-          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *param_2,
-          ScriptableDef *param_3,ScriptableEventDef *param_4)
+          (ScriptableContext context,
+          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *callback,
+          ScriptableDef *scriptableDef,ScriptableEventDef *eventDef)
 
 {
   Scriptable_EventType SVar1;
@@ -1156,47 +1161,47 @@ ScriptableBg_EnumerateAssets_Events
   scr_string_t sVar5;
   uint uVar6;
   
-  SVar1 = param_4->type;
+  SVar1 = eventDef->type;
   if (SVar1 == Scriptable_EventType_Random) {
     uVar6 = 0;
     uVar4 = 0;
-    if ((param_4->data).stateChange.stateIdx != 0) {
+    if ((eventDef->data).stateChange.stateIdx != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,
+                  (context,callback,scriptableDef,
                    (ScriptableEventDef *)
-                   ((ulonglong)uVar4 * 0xb0 + (longlong)(param_4->data).stateChange.part));
+                   ((ulonglong)uVar4 * 0xb0 + (longlong)(eventDef->data).stateChange.part));
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).stateChange.stateIdx);
+      } while (uVar4 < (eventDef->data).stateChange.stateIdx);
     }
-    if ((param_4->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,(param_4->data).random.eventsB + uVar6);
+                  (context,callback,scriptableDef,(eventDef->data).random.eventsB + uVar6);
         uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_4->data).random.eventBCount);
+      } while (uVar6 < (eventDef->data).random.eventBCount);
     }
   }
   else if (SVar1 == Scriptable_EventType_Animation) {
     uVar4 = 0;
-    if ((param_4->data).animation.eventAtEndCount != 0) {
+    if ((eventDef->data).animation.eventAtEndCount != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,(param_4->data).animation.eventsAtEnd + uVar4);
+                  (context,callback,scriptableDef,(eventDef->data).animation.eventsAtEnd + uVar4);
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).animation.eventAtEndCount);
+      } while (uVar4 < (eventDef->data).animation.eventAtEndCount);
     }
   }
   else if (SVar1 == Scriptable_EventType_NoteTrack) {
     uVar4 = 0;
-    if ((param_4->data).noteTrack.noteTrackCount != 0) {
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
         uVar6 = 0;
-        pSVar2 = (param_4->data).stateChange.part;
+        pSVar2 = (eventDef->data).stateChange.part;
         if ((&pSVar2->serverInstanceFlatId)[(ulonglong)uVar4 * 8] != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,
+                      (context,callback,scriptableDef,
                        (ScriptableEventDef *)
                        ((ulonglong)uVar6 * 0xb0 +
                        *(longlong *)(&pSVar2->serverControlledFlatId + (ulonglong)uVar4 * 8)));
@@ -1204,56 +1209,56 @@ ScriptableBg_EnumerateAssets_Events
           } while (uVar6 < (&pSVar2->serverInstanceFlatId)[(ulonglong)uVar4 * 8]);
         }
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).noteTrack.noteTrackCount);
+      } while (uVar4 < (eventDef->data).noteTrack.noteTrackCount);
     }
   }
   else if (SVar1 == Scriptable_EventType_ClientViewSelector) {
     uVar6 = 0;
     uVar4 = 0;
-    if ((param_4->data).noteTrack.noteTrackCount != 0) {
+    if ((eventDef->data).noteTrack.noteTrackCount != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,
+                  (context,callback,scriptableDef,
                    (ScriptableEventDef *)
-                   ((ulonglong)uVar4 * 0xb0 + (longlong)(param_4->data).stateChange.part));
+                   ((ulonglong)uVar4 * 0xb0 + (longlong)(eventDef->data).stateChange.part));
         uVar4 = uVar4 + 1;
-      } while (uVar4 < (param_4->data).noteTrack.noteTrackCount);
+      } while (uVar4 < (eventDef->data).noteTrack.noteTrackCount);
     }
-    if ((param_4->data).random.eventBCount != 0) {
+    if ((eventDef->data).random.eventBCount != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,(param_4->data).random.eventsB + uVar6);
+                  (context,callback,scriptableDef,(eventDef->data).random.eventsB + uVar6);
         uVar6 = uVar6 + 1;
-      } while (uVar6 < (param_4->data).random.eventBCount);
+      } while (uVar6 < (eventDef->data).random.eventBCount);
     }
   }
   else if (SVar1 == Scriptable_EventType_TeamSelector) {
     sVar5 = 0;
     sVar3 = 0;
-    if ((param_4->data).script.scrNotification != 0) {
+    if ((eventDef->data).script.scrNotification != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,
+                  (context,callback,scriptableDef,
                    (ScriptableEventDef *)
-                   ((param_4->data).spawnDynent.tagName + (ulonglong)sVar3 * 0xb0));
+                   ((eventDef->data).spawnDynent.tagName + (ulonglong)sVar3 * 0xb0));
         sVar3 = sVar3 + 1;
-      } while (sVar3 < (param_4->data).script.scrNotification);
+      } while (sVar3 < (eventDef->data).script.scrNotification);
     }
-    if ((param_4->data).spawnDynent.scrTagName != 0) {
+    if ((eventDef->data).spawnDynent.scrTagName != 0) {
       do {
         ScriptableBg_EnumerateAssets_Events
-                  (param_1,param_2,param_3,
+                  (context,callback,scriptableDef,
                    (ScriptableEventDef *)
-                   ((ulonglong)sVar5 * 0xb0 + (longlong)(param_4->data).chunkDynent.part));
+                   ((ulonglong)sVar5 * 0xb0 + (longlong)(eventDef->data).chunkDynent.part));
         sVar5 = sVar5 + 1;
-      } while (sVar5 < (param_4->data).spawnDynent.scrTagName);
+      } while (sVar5 < (eventDef->data).spawnDynent.scrTagName);
     }
   }
-  if (param_2 !=
+  if (callback !=
       (_func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001414b2156. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*param_2)(param_1,param_3,param_4);
+    (*callback)(context,scriptableDef,eventDef);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1281,9 +1286,9 @@ ScriptableBg_EnumerateAssets_Events
 
 void __cdecl
 ScriptableBg_EnumerateAssets_State
-          (ScriptableContext param_1,
-          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *param_2,
-          ScriptableDef *param_3,ScriptableStateDef *param_4)
+          (ScriptableContext context,
+          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *callback,
+          ScriptableDef *scriptableDef,ScriptableStateDef *stateDef)
 
 {
   Scriptable_EventType SVar1;
@@ -1296,16 +1301,16 @@ ScriptableBg_EnumerateAssets_State
   uint uVar8;
   
   uVar8 = 0;
-  if ((param_4->base).numEvents != 0) {
+  if ((stateDef->base).numEvents != 0) {
     do {
-      pSVar3 = (param_4->base).events + uVar8;
+      pSVar3 = (stateDef->base).events + uVar8;
       SVar1 = pSVar3->type;
       if (SVar1 == Scriptable_EventType_Random) {
         uVar7 = 0;
         if ((pSVar3->data).stateChange.stateIdx != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,
+                      (context,callback,scriptableDef,
                        (ScriptableEventDef *)
                        ((ulonglong)uVar7 * 0xb0 + (longlong)(pSVar3->data).stateChange.part));
             uVar7 = uVar7 + 1;
@@ -1315,7 +1320,7 @@ ScriptableBg_EnumerateAssets_State
         if ((pSVar3->data).random.eventBCount != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,(pSVar3->data).random.eventsB + uVar7);
+                      (context,callback,scriptableDef,(pSVar3->data).random.eventsB + uVar7);
             uVar7 = uVar7 + 1;
           } while (uVar7 < (pSVar3->data).random.eventBCount);
         }
@@ -1325,7 +1330,7 @@ ScriptableBg_EnumerateAssets_State
         if ((pSVar3->data).animation.eventAtEndCount != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,(pSVar3->data).animation.eventsAtEnd + uVar7);
+                      (context,callback,scriptableDef,(pSVar3->data).animation.eventsAtEnd + uVar7);
             uVar7 = uVar7 + 1;
           } while (uVar7 < (pSVar3->data).animation.eventAtEndCount);
         }
@@ -1339,7 +1344,7 @@ ScriptableBg_EnumerateAssets_State
             if ((&pSVar2->serverInstanceFlatId)[(ulonglong)uVar7 * 8] != 0) {
               do {
                 ScriptableBg_EnumerateAssets_Events
-                          (param_1,param_2,param_3,
+                          (context,callback,scriptableDef,
                            (ScriptableEventDef *)
                            (uVar5 * 0xb0 +
                            *(longlong *)(&pSVar2->serverControlledFlatId + (ulonglong)uVar7 * 8)));
@@ -1356,7 +1361,7 @@ ScriptableBg_EnumerateAssets_State
         if ((pSVar3->data).noteTrack.noteTrackCount != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,
+                      (context,callback,scriptableDef,
                        (ScriptableEventDef *)
                        ((ulonglong)uVar7 * 0xb0 + (longlong)(pSVar3->data).stateChange.part));
             uVar7 = uVar7 + 1;
@@ -1366,7 +1371,7 @@ ScriptableBg_EnumerateAssets_State
         if ((pSVar3->data).random.eventBCount != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,(pSVar3->data).random.eventsB + uVar7);
+                      (context,callback,scriptableDef,(pSVar3->data).random.eventsB + uVar7);
             uVar7 = uVar7 + 1;
           } while (uVar7 < (pSVar3->data).random.eventBCount);
         }
@@ -1376,7 +1381,7 @@ ScriptableBg_EnumerateAssets_State
         if ((pSVar3->data).script.scrNotification != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,
+                      (context,callback,scriptableDef,
                        (ScriptableEventDef *)
                        ((pSVar3->data).spawnDynent.tagName + (ulonglong)sVar6 * 0xb0));
             sVar6 = sVar6 + 1;
@@ -1386,22 +1391,22 @@ ScriptableBg_EnumerateAssets_State
         if ((pSVar3->data).spawnDynent.scrTagName != 0) {
           do {
             ScriptableBg_EnumerateAssets_Events
-                      (param_1,param_2,param_3,
+                      (context,callback,scriptableDef,
                        (ScriptableEventDef *)
                        ((ulonglong)sVar6 * 0xb0 + (longlong)(pSVar3->data).chunkDynent.part));
             sVar6 = sVar6 + 1;
           } while (sVar6 < (pSVar3->data).spawnDynent.scrTagName);
         }
       }
-      if (param_2 ==
+      if (callback ==
           (_func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                            ,0x1a1,ASSERT_TYPE_ASSERT,"( callback != nullptr )","%s");
       }
-      (*param_2)(param_1,param_3,pSVar3);
+      (*callback)(context,scriptableDef,pSVar3);
       uVar8 = uVar8 + 1;
-    } while (uVar8 < (param_4->base).numEvents);
+    } while (uVar8 < (stateDef->base).numEvents);
   }
   return;
 }
@@ -1426,9 +1431,9 @@ ScriptableBg_EnumerateAssets_State
 
 void __cdecl
 ScriptableBg_EnumerateAssets_Parts
-          (ScriptableContext param_1,
-          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *param_2,
-          ScriptableDef *param_3,ScriptablePartDef *param_4)
+          (ScriptableContext context,
+          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *callback,
+          ScriptableDef *scriptableDef,ScriptablePartDef *partDef)
 
 {
   uint uVar1;
@@ -1436,19 +1441,20 @@ ScriptableBg_EnumerateAssets_Parts
   
   uVar1 = 0;
   uVar2 = 0;
-  if (param_4->numStates != 0) {
+  if (partDef->numStates != 0) {
     do {
-      ScriptableBg_EnumerateAssets_State(param_1,param_2,param_3,param_4->states + uVar2);
+      ScriptableBg_EnumerateAssets_State(context,callback,scriptableDef,partDef->states + uVar2);
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_4->numStates);
+    } while (uVar2 < partDef->numStates);
   }
-  if (param_4->numChildParts != 0) {
+  if (partDef->numChildParts != 0) {
     do {
-      if ((param_1 != SBL_CONTEXT_SERVER) || ((param_4->childParts[uVar1].flags & 2) != 0)) {
-        ScriptableBg_EnumerateAssets_Parts(param_1,param_2,param_3,param_4->childParts + uVar1);
+      if ((context != SBL_CONTEXT_SERVER) || ((partDef->childParts[uVar1].flags & 2) != 0)) {
+        ScriptableBg_EnumerateAssets_Parts
+                  (context,callback,scriptableDef,partDef->childParts + uVar1);
       }
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_4->numChildParts);
+    } while (uVar1 < partDef->numChildParts);
   }
   return;
 }
@@ -1474,18 +1480,18 @@ ScriptableBg_EnumerateAssets_Parts
 
 void __cdecl
 ScriptableBg_EnumerateAssets
-          (ScriptableContext param_1,
-          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *param_2)
+          (ScriptableContext context,
+          _func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *callback)
 
 {
-  ScriptableDef *pSVar1;
-  ScriptablePartDef *pSVar2;
-  uint uVar3;
-  ulonglong uVar4;
-  fixed_vector<ScriptableDef_*,1024,0> *pfVar5;
-  ulonglong uVar6;
+  ScriptableDef *scriptableDef;
+  ScriptablePartDef *pSVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  fixed_vector<ScriptableDef_*,1024,0> *pfVar4;
+  ulonglong uVar5;
   
-  if (param_2 ==
+  if (callback ==
       (_func___cdecl_void_ScriptableContext_ScriptableDef_ptr_ScriptableEventDef_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
@@ -1493,48 +1499,48 @@ ScriptableBg_EnumerateAssets
                        "There\'s no value in enumerating assets without a callback");
   }
   Sys_ProfBeginNamedEvent(0xff0000ff,"ScriptableBg_EnumerateAssets");
-  pfVar5 = &g_scriptableDefVector;
+  pfVar4 = &g_scriptableDefVector;
   if ((g_scriptableDefVector._8192_8_ & 0x1fffffffffffffff) != 0) {
     do {
-      pSVar1 = *(ScriptableDef **)pfVar5;
-      if (pSVar1 == (ScriptableDef *)0x0) {
+      scriptableDef = *(ScriptableDef **)pfVar4;
+      if (scriptableDef == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                            ,0x1e4,ASSERT_TYPE_ASSERT,"( def )","%s");
       }
-      uVar6 = 0;
-      if (pSVar1->numParts != 0) {
+      uVar5 = 0;
+      if (scriptableDef->numParts != 0) {
         do {
-          pSVar2 = pSVar1->parts;
-          if ((param_1 != SBL_CONTEXT_SERVER) || ((pSVar2[uVar6].flags & 2) != 0)) {
-            uVar4 = 0;
-            if (pSVar2[uVar6].numStates != 0) {
+          pSVar1 = scriptableDef->parts;
+          if ((context != SBL_CONTEXT_SERVER) || ((pSVar1[uVar5].flags & 2) != 0)) {
+            uVar3 = 0;
+            if (pSVar1[uVar5].numStates != 0) {
               do {
                 ScriptableBg_EnumerateAssets_State
-                          (param_1,param_2,pSVar1,pSVar2[uVar6].states + uVar4);
-                uVar3 = (int)uVar4 + 1;
-                uVar4 = (ulonglong)uVar3;
-              } while (uVar3 < pSVar2[uVar6].numStates);
+                          (context,callback,scriptableDef,pSVar1[uVar5].states + uVar3);
+                uVar2 = (int)uVar3 + 1;
+                uVar3 = (ulonglong)uVar2;
+              } while (uVar2 < pSVar1[uVar5].numStates);
             }
-            uVar4 = 0;
-            if (pSVar2[uVar6].numChildParts != 0) {
+            uVar3 = 0;
+            if (pSVar1[uVar5].numChildParts != 0) {
               do {
-                if ((param_1 != SBL_CONTEXT_SERVER) ||
-                   ((pSVar2[uVar6].childParts[uVar4].flags & 2) != 0)) {
+                if ((context != SBL_CONTEXT_SERVER) ||
+                   ((pSVar1[uVar5].childParts[uVar3].flags & 2) != 0)) {
                   ScriptableBg_EnumerateAssets_Parts
-                            (param_1,param_2,pSVar1,pSVar2[uVar6].childParts + uVar4);
+                            (context,callback,scriptableDef,pSVar1[uVar5].childParts + uVar3);
                 }
-                uVar3 = (int)uVar4 + 1;
-                uVar4 = (ulonglong)uVar3;
-              } while (uVar3 < pSVar2[uVar6].numChildParts);
+                uVar2 = (int)uVar3 + 1;
+                uVar3 = (ulonglong)uVar2;
+              } while (uVar2 < pSVar1[uVar5].numChildParts);
             }
           }
-          uVar3 = (int)uVar6 + 1;
-          uVar6 = (ulonglong)uVar3;
-        } while (uVar3 < pSVar1->numParts);
+          uVar2 = (int)uVar5 + 1;
+          uVar5 = (ulonglong)uVar2;
+        } while (uVar2 < scriptableDef->numParts);
       }
-      pfVar5 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar5->field_0x8;
-    } while (pfVar5 != (fixed_vector<ScriptableDef_*,1024,0> *)
+      pfVar4 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar4->field_0x8;
+    } while (pfVar4 != (fixed_vector<ScriptableDef_*,1024,0> *)
                        (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8));
   }
   Sys_ProfEndNamedEvent();
@@ -1547,10 +1553,10 @@ ScriptableBg_EnumerateAssets
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl ScriptableBg_AllowTransientScriptable(entityState_t *param_1)
+bool __cdecl ScriptableBg_AllowTransientScriptable(entityState_t *es)
 
 {
-  return (param_1->eType - ET_ACTOR & 0xfffd) == 0;
+  return (es->eType - ET_ACTOR & 0xfffd) == 0;
 }
 
 
@@ -1583,12 +1589,12 @@ bool __cdecl ScriptableBg_AllowTransientScriptable(entityState_t *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ScriptableBg_InitNetConstStringDefs_InitCallback(uint param_1,char *param_2)
+void __cdecl ScriptableBg_InitNetConstStringDefs_InitCallback(uint index,char *name)
 
 {
   XAssetHeader XVar1;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                        ,0x1f5,ASSERT_TYPE_ASSERT,
@@ -1597,8 +1603,8 @@ void __cdecl ScriptableBg_InitNetConstStringDefs_InitCallback(uint param_1,char 
                        "index doesn\'t index ARRAY_COUNT( s_scriptableNetConstStringDefs )\n\t%i not in [0, %i)"
                       );
   }
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,param_2,0);
-  *(XAssetHeader *)(s_scriptableNetConstStringDefs + param_1) = XVar1;
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,name,0);
+  *(XAssetHeader *)(s_scriptableNetConstStringDefs + index) = XVar1;
   return;
 }
 
@@ -1632,21 +1638,21 @@ void __cdecl ScriptableBg_InitNetConstStringDefs_InitCallback(uint param_1,char 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl ScriptableBg_InitNetConstStringDefs_VerifyCallback(uint param_1,char *param_2)
+void __cdecl ScriptableBg_InitNetConstStringDefs_VerifyCallback(uint index,char *name)
 
 {
   byte bVar1;
   byte bVar2;
   XAssetHeader XVar3;
   uint uVar4;
-  int iVar5;
-  uint uVar6;
-  byte *pbVar7;
+  int line;
+  uint uVar5;
+  byte *pbVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  char *pcVar10;
+  char *pcVar9;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                        ,0x1ff,ASSERT_TYPE_ASSERT,
@@ -1655,58 +1661,58 @@ void __cdecl ScriptableBg_InitNetConstStringDefs_VerifyCallback(uint param_1,cha
                        "index doesn\'t index ARRAY_COUNT( s_scriptableNetConstStringDefs )\n\t%i not in [0, %i)"
                       );
   }
-  XVar3 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,param_2,0);
-  if (s_scriptableNetConstStringDefs[param_1] == (ScriptableDef *)0x0) {
+  XVar3 = DB_FindXAssetHeader(ASSET_TYPE_SCRIPTABLE,name,0);
+  if (s_scriptableNetConstStringDefs[index] == (ScriptableDef *)0x0) {
     if (XVar3.physicsLibrary != (PhysicsLibrary *)0x0) {
-      iVar5 = 0x205;
-      pcVar10 = "(entry.scriptable == nullptr)";
+      line = 0x205;
+      pcVar9 = "(entry.scriptable == nullptr)";
 LAB_1414b3559:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
-                         ,iVar5,ASSERT_TYPE_ASSERT,pcVar10,"%s");
+                         ,line,ASSERT_TYPE_ASSERT,pcVar9,"%s");
     }
   }
   else {
-    pcVar10 = s_scriptableNetConstStringDefs[param_1]->name;
-    pbVar7 = (byte *)(XVar3.physicsLibrary)->name;
-    if (pcVar10 == (char *)0x0) {
+    pcVar9 = s_scriptableNetConstStringDefs[index]->name;
+    pbVar6 = (byte *)(XVar3.physicsLibrary)->name;
+    if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pbVar7 == (byte *)0x0) {
+    if (pbVar6 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar8 = (longlong)pcVar10 - (longlong)pbVar7;
-    lVar9 = 0x7fffffff;
+    lVar7 = (longlong)pcVar9 - (longlong)pbVar6;
+    lVar8 = 0x7fffffff;
     do {
-      bVar1 = pbVar7[lVar8];
-      uVar6 = (uint)bVar1;
-      bVar2 = *pbVar7;
-      pbVar7 = pbVar7 + 1;
-      if (lVar9 == 0) {
+      bVar1 = pbVar6[lVar7];
+      uVar5 = (uint)bVar1;
+      bVar2 = *pbVar6;
+      pbVar6 = pbVar6 + 1;
+      if (lVar8 == 0) {
         return;
       }
       if ((uint)bVar1 != (uint)bVar2) {
-        uVar6 = bVar1 + 0x20;
+        uVar5 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar6 = (uint)bVar1;
+          uVar5 = (uint)bVar1;
         }
         uVar4 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
           uVar4 = (uint)bVar2;
         }
-        if (uVar6 != uVar4) {
-          iVar5 = 0x209;
-          pcVar10 = 
+        if (uVar5 != uVar4) {
+          line = 0x209;
+          pcVar9 = 
           "(!I_stricmp( s_scriptableNetConstStringDefs[index]->name, entry.scriptable->name ))";
           goto LAB_1414b3559;
         }
       }
-      lVar9 = lVar9 + -1;
-    } while (uVar6 != 0);
+      lVar8 = lVar8 + -1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -1729,10 +1735,10 @@ LAB_1414b3559:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl ScriptableBg_InitNetConstStringDefs(bool param_1)
+void __cdecl ScriptableBg_InitNetConstStringDefs(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     memset(s_scriptableNetConstStringDefs,0,0x1000);
     NetConstStrings_CallForAllScriptableDefs(ScriptableBg_InitNetConstStringDefs_InitCallback);
     return;
@@ -1759,10 +1765,10 @@ void __cdecl ScriptableBg_InitNetConstStringDefs(bool param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ScriptableDef * __cdecl ScriptableBg_GetNetConstStringDefAtIndex(uint param_1)
+ScriptableDef * __cdecl ScriptableBg_GetNetConstStringDefAtIndex(uint index)
 
 {
-  if (0x1ff < param_1) {
+  if (0x1ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_assets.cpp"
                        ,0x228,ASSERT_TYPE_ASSERT,
@@ -1771,7 +1777,7 @@ ScriptableDef * __cdecl ScriptableBg_GetNetConstStringDefAtIndex(uint param_1)
                        "index doesn\'t index ARRAY_COUNT( s_scriptableNetConstStringDefs )\n\t%i not in [0, %i)"
                       );
   }
-  return s_scriptableNetConstStringDefs[param_1];
+  return s_scriptableNetConstStringDefs[index];
 }
 
 

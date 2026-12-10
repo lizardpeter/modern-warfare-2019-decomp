@@ -79,15 +79,15 @@ hkJobQueueHwSetup * __thiscall hkJobQueueHwSetup::hkJobQueueHwSetup(hkJobQueueHw
 
 JobPopFuncResult __cdecl
 defaultPopDispatchFunc
-          (hkJobQueue *param_1,DynamicData *param_2,JobQueueEntry *param_3,JobQueueEntry *param_4)
+          (hkJobQueue *queue,DynamicData *data,JobQueueEntry *jobIn,JobQueueEntry *jobOut)
 
 {
   JobPopFuncResult JVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b4a6fd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  JVar1 = (*param_1->m_jobFuncs[*(byte *)((longlong)&param_3->_padding_ + 1)].m_popJobFunc)
-                    (param_1,param_2,param_3,param_4);
+  JVar1 = (*queue->m_jobFuncs[*(byte *)((longlong)&jobIn->_padding_ + 1)].m_popJobFunc)
+                    (queue,data,jobIn,jobOut);
   return JVar1;
 }
 
@@ -98,16 +98,16 @@ defaultPopDispatchFunc
 
 JobCreationStatus __cdecl
 defaultFinishDispatchFunc
-          (hkJobQueue *param_1,DynamicData *param_2,JobQueueEntry *param_3,
-          JobQueueEntryInput *param_4)
+          (hkJobQueue *queue,DynamicData *data,JobQueueEntry *jobIn,
+          JobQueueEntryInput *newJobCreatedOut)
 
 {
   JobCreationStatus JVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000142b4a6d9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  JVar1 = (*param_1->m_jobFuncs[*(byte *)((longlong)&param_3->_padding_ + 1)].m_finishJobFunc)
-                    (param_1,param_2,param_3,param_4);
+  JVar1 = (*queue->m_jobFuncs[*(byte *)((longlong)&jobIn->_padding_ + 1)].m_finishJobFunc)
+                    (queue,data,jobIn,newJobCreatedOut);
   return JVar1;
 }
 
@@ -117,8 +117,7 @@ defaultFinishDispatchFunc
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 JobPopFuncResult __cdecl
-hkDefaultPopJobFunc(hkJobQueue *param_1,DynamicData *param_2,JobQueueEntry *param_3,
-                   JobQueueEntry *param_4)
+hkDefaultPopJobFunc(hkJobQueue *queue,DynamicData *data,JobQueueEntry *jobIn,JobQueueEntry *jobOut)
 
 {
   return POP_QUEUE_ENTRY;
@@ -131,8 +130,8 @@ hkDefaultPopJobFunc(hkJobQueue *param_1,DynamicData *param_2,JobQueueEntry *para
 
 JobCreationStatus __cdecl
 hkDefaultFinishJobFunc
-          (hkJobQueue *param_1,DynamicData *param_2,JobQueueEntry *param_3,
-          JobQueueEntryInput *param_4)
+          (hkJobQueue *queue,DynamicData *data,JobQueueEntry *jobIn,
+          JobQueueEntryInput *newJobCreatedOut)
 
 {
   return NO_JOB_CREATED;
@@ -146,7 +145,7 @@ hkDefaultFinishJobFunc
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-hkJobQueue * __thiscall hkJobQueue::hkJobQueue(hkJobQueue *this,hkJobQueueCinfo *param_1)
+hkJobQueue * __thiscall hkJobQueue::hkJobQueue(hkJobQueue *this,hkJobQueueCinfo *cinfo)
 
 {
   hkMemoryRouter *phVar1;
@@ -160,7 +159,7 @@ hkJobQueue * __thiscall hkJobQueue::hkJobQueue(hkJobQueue *this,hkJobQueueCinfo 
   DynamicData *pDVar7;
   
   hkCriticalSection::hkCriticalSection(&this->m_criticalSection,0);
-  this->m_numJobTypes = param_1->m_maxNumJobTypes;
+  this->m_numJobTypes = cinfo->m_maxNumJobTypes;
   hkJobQueueHwSetup::hkJobQueueHwSetup(&this->m_hwSetup);
   *(undefined4 *)((longlong)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ + 4) = 0x80000008;
   (this->m_cpuThreadIndexToSemaphoreIndex)._padding_ =
@@ -193,7 +192,7 @@ hkJobQueue * __thiscall hkJobQueue::hkJobQueue(hkJobQueue *this,hkJobQueueCinfo 
   (this->m_queryRulesAreUpdated).m_bool = '\0';
   (pDVar3->m_outOfMemory).m_bool = '\0';
   this->m_data->m_waitPolicy = WAIT_UNTIL_ALL_WORK_COMPLETE;
-  hkJobQueueHwSetup::operator=(&this->m_hwSetup,&param_1->m_jobQueueHwSetup);
+  hkJobQueueHwSetup::operator=(&this->m_hwSetup,&cinfo->m_jobQueueHwSetup);
   this->m_data->m_masterThreadFinishingFlags = 0;
   if (0 < this->m_numJobTypes) {
     phVar2 = this->m_jobFuncs;
@@ -260,47 +259,45 @@ hkQueue<hkJobQueue::JobQueueEntry>::releaseMemoryWithoutCallingDestructors
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-hkQueue<hkJobQueue::JobQueueEntry>::setCapacity
-          (hkQueue<hkJobQueue::JobQueueEntry> *this,int param_1)
+hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(hkQueue<hkJobQueue::JobQueueEntry> *this,int n)
 
 {
   int iVar1;
   hkMemoryRouter *phVar2;
-  JobQueueEntry *pJVar3;
-  JobQueueEntry *pJVar4;
-  int iVar5;
+  JobQueueEntry *dst;
+  JobQueueEntry *src;
+  int iVar3;
   
-  if (this->m_capacity < param_1) {
-    iVar5 = this->m_capacity * 2;
-    if (param_1 <= iVar5) {
-      param_1 = iVar5;
+  if (this->m_capacity < n) {
+    iVar3 = this->m_capacity * 2;
+    if (n <= iVar3) {
+      n = iVar3;
     }
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
-    pJVar3 = (JobQueueEntry *)
-             (**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,param_1 << 8);
-    if ((pJVar3 != (JobQueueEntry *)0x0) && (this->m_data != (JobQueueEntry *)0x0)) {
+    dst = (JobQueueEntry *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,n << 8);
+    if ((dst != (JobQueueEntry *)0x0) && (this->m_data != (JobQueueEntry *)0x0)) {
       if (this->m_elementsInUse != 0) {
-        iVar5 = this->m_head;
+        iVar3 = this->m_head;
         iVar1 = this->m_tail;
-        pJVar4 = this->m_data + iVar5;
-        if (iVar5 < iVar1) {
-          hkString::memCpy(pJVar3,pJVar4,this->m_elementsInUse << 8);
+        src = this->m_data + iVar3;
+        if (iVar3 < iVar1) {
+          hkString::memCpy(dst,src,this->m_elementsInUse << 8);
         }
         else {
-          iVar5 = this->m_capacity - iVar5;
-          hkString::memCpy(pJVar3,pJVar4,iVar5 * 0x100);
-          hkString::memCpy(pJVar3 + iVar5,this->m_data,iVar1 << 8);
+          iVar3 = this->m_capacity - iVar3;
+          hkString::memCpy(dst,src,iVar3 * 0x100);
+          hkString::memCpy(dst + iVar3,this->m_data,iVar1 << 8);
         }
       }
       this->m_tail = this->m_elementsInUse;
       this->m_head = 0;
     }
     releaseMemoryWithoutCallingDestructors(this);
-    this->m_data = pJVar3;
-    this->m_capacity = param_1;
+    this->m_data = dst;
+    this->m_capacity = n;
   }
   return;
 }
@@ -385,39 +382,39 @@ void __thiscall hkJobQueue::~hkJobQueue(hkJobQueue *this)
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 void __thiscall
-hkJobQueue::registerJobWithCpuThread(hkJobQueue *this,hkJobType param_1,uchar param_2,int param_3)
+hkJobQueue::registerJobWithCpuThread(hkJobQueue *this,hkJobType jobType,uchar subType,int threadId)
 
 {
   hkJobType *phVar1;
   int iVar2;
   int *piVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
   
   iVar2 = *(int *)&(this->m_customJobSetup).field_0x8;
   if ((0 < iVar2) && (0 < iVar2)) {
-    lVar6 = 0;
+    lVar5 = 0;
     piVar3 = (int *)(*(longlong *)&this->m_customJobSetup + 8);
     do {
-      if (((piVar3[-2] == param_1) && ((uchar)piVar3[-1] == param_2)) && (*piVar3 == param_3)) {
+      if (((piVar3[-2] == jobType) && ((uchar)piVar3[-1] == subType)) && (*piVar3 == threadId)) {
         return;
       }
-      lVar6 = lVar6 + 1;
+      lVar5 = lVar5 + 1;
       piVar3 = piVar3 + 3;
-    } while (lVar6 < iVar2);
+    } while (lVar5 < iVar2);
   }
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_customJobSetup).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_customJobSetup).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,&this->m_customJobSetup,0xc);
-    uVar5 = *(uint *)&(this->m_customJobSetup).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_customJobSetup).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_customJobSetup).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_customJobSetup,0xc);
+    uVar4 = *(uint *)&(this->m_customJobSetup).field_0x8;
   }
-  phVar1 = (hkJobType *)(*(longlong *)&this->m_customJobSetup + (longlong)(int)uVar5 * 0xc);
-  *(uint *)&(this->m_customJobSetup).field_0x8 = uVar5 + 1;
-  *phVar1 = param_1;
-  *(uchar *)(phVar1 + 1) = param_2;
-  phVar1[2] = param_3;
+  phVar1 = (hkJobType *)(*(longlong *)&this->m_customJobSetup + (longlong)(int)uVar4 * 0xc);
+  *(uint *)&(this->m_customJobSetup).field_0x8 = uVar4 + 1;
+  *phVar1 = jobType;
+  *(uchar *)(phVar1 + 1) = subType;
+  phVar1[2] = threadId;
   updateJobQueryRules(this);
   return;
 }
@@ -438,314 +435,314 @@ void __thiscall hkJobQueue::updateJobQueryRules(hkJobQueue *this)
   uint uVar4;
   schar *psVar5;
   hkMemoryRouter *phVar6;
-  void *pvVar7;
-  hkMemoryAllocator *phVar8;
+  void *dst;
+  hkMemoryAllocator *phVar7;
   hkSemaphore *this_00;
-  hkSemaphore *phVar9;
-  int iVar10;
-  uint uVar11;
-  void *pvVar12;
-  schar *psVar13;
-  longlong lVar14;
-  uchar uVar15;
-  int iVar16;
-  void *pvVar17;
-  longlong lVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  hkSemaphore **pphVar21;
-  undefined1 *puVar22;
-  schar (*pasVar23) [22];
-  int iVar24;
+  hkSemaphore *phVar8;
+  int iVar9;
+  uint uVar10;
+  void *dst_00;
+  schar *psVar11;
+  longlong lVar12;
+  uchar uVar13;
+  int iVar14;
+  void *src;
+  longlong lVar15;
+  uint uVar16;
+  ulonglong uVar17;
+  hkSemaphore **pphVar18;
+  undefined1 *puVar19;
+  schar (*pasVar20) [22];
+  int iVar21;
+  int iVar22;
+  int iVar23;
+  longlong lVar24;
   int iVar25;
-  int iVar26;
-  longlong lVar27;
-  int iVar28;
   
-  iVar16 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
-  iVar24 = *(int *)&(this->m_customJobSetup).field_0x8;
-  this->m_numCustomJobs = iVar24;
+  iVar14 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
+  iVar21 = *(int *)&(this->m_customJobSetup).field_0x8;
+  this->m_numCustomJobs = iVar21;
   this->m_cpuCacheQueuesBegin = 0;
-  iVar26 = iVar16;
-  if (iVar16 == 0) {
-    iVar26 = 1;
+  iVar23 = iVar14;
+  if (iVar14 == 0) {
+    iVar23 = 1;
   }
-  iVar25 = 0;
-  this->m_cpuCustomQueuesBegin = iVar26;
-  iVar24 = iVar24 + iVar26;
-  this->m_cpuTypesQueuesBegin = iVar24;
-  this->m_numJobQueues = this->m_numJobTypes + iVar24;
-  iVar10 = 0;
-  if (0 < iVar26) {
-    lVar27 = 0;
+  iVar22 = 0;
+  this->m_cpuCustomQueuesBegin = iVar23;
+  iVar21 = iVar21 + iVar23;
+  this->m_cpuTypesQueuesBegin = iVar21;
+  this->m_numJobQueues = this->m_numJobTypes + iVar21;
+  iVar9 = 0;
+  if (0 < iVar23) {
+    lVar24 = 0;
     do {
-      plVar1 = (longlong *)((longlong)&this->m_data->m_jobQueue[0].m_data + lVar27);
-      iVar24 = *(int *)((longlong)&this->m_data->m_jobQueue[0].m_capacity + lVar27);
-      if (iVar24 < 0x80) {
-        iVar24 = iVar24 * 2;
-        iVar16 = 0x80;
-        if (0x7f < iVar24) {
-          iVar16 = iVar24;
+      plVar1 = (longlong *)((longlong)&this->m_data->m_jobQueue[0].m_data + lVar24);
+      iVar21 = *(int *)((longlong)&this->m_data->m_jobQueue[0].m_capacity + lVar24);
+      if (iVar21 < 0x80) {
+        iVar21 = iVar21 * 2;
+        iVar14 = 0x80;
+        if (0x7f < iVar21) {
+          iVar14 = iVar21;
         }
         phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
         if (phVar6 == (hkMemoryRouter *)0x0) {
           phVar6 = hkMemoryRouter::s_fallbackRouter;
         }
-        pvVar7 = (void *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,iVar16 << 8);
-        if ((pvVar7 != (void *)0x0) && (*plVar1 != 0)) {
-          iVar24 = *(int *)((longlong)plVar1 + 0x14);
-          if (iVar24 != 0) {
-            iVar10 = *(int *)((longlong)plVar1 + 0xc);
-            lVar14 = plVar1[2];
-            pvVar17 = (void *)((longlong)iVar10 * 0x100 + *plVar1);
-            pvVar12 = pvVar7;
-            if ((int)lVar14 <= iVar10) {
-              iVar10 = (int)plVar1[1] - iVar10;
-              hkString::memCpy(pvVar7,pvVar17,iVar10 * 0x100);
-              pvVar17 = (void *)*plVar1;
-              pvVar12 = (void *)((longlong)iVar10 * 0x100 + (longlong)pvVar7);
-              iVar24 = (int)lVar14;
+        dst = (void *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,iVar14 << 8);
+        if ((dst != (void *)0x0) && (*plVar1 != 0)) {
+          iVar21 = *(int *)((longlong)plVar1 + 0x14);
+          if (iVar21 != 0) {
+            iVar9 = *(int *)((longlong)plVar1 + 0xc);
+            lVar12 = plVar1[2];
+            src = (void *)((longlong)iVar9 * 0x100 + *plVar1);
+            dst_00 = dst;
+            if ((int)lVar12 <= iVar9) {
+              iVar9 = (int)plVar1[1] - iVar9;
+              hkString::memCpy(dst,src,iVar9 * 0x100);
+              src = (void *)*plVar1;
+              dst_00 = (void *)((longlong)iVar9 * 0x100 + (longlong)dst);
+              iVar21 = (int)lVar12;
             }
-            hkString::memCpy(pvVar12,pvVar17,iVar24 << 8);
+            hkString::memCpy(dst_00,src,iVar21 << 8);
           }
           *(undefined4 *)(plVar1 + 2) = *(undefined4 *)((longlong)plVar1 + 0x14);
           *(undefined4 *)((longlong)plVar1 + 0xc) = 0;
         }
-        lVar14 = plVar1[1];
-        if ((int)lVar14 != 0) {
-          lVar18 = *plVar1;
+        lVar12 = plVar1[1];
+        if ((int)lVar12 != 0) {
+          lVar15 = *plVar1;
           phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
           if (phVar6 == (hkMemoryRouter *)0x0) {
             phVar6 = hkMemoryRouter::s_fallbackRouter;
           }
-          (**(code **)((longlong)*phVar6->m_heap + 0x10))(phVar6->m_heap,lVar18,(int)lVar14 << 8);
+          (**(code **)((longlong)*phVar6->m_heap + 0x10))(phVar6->m_heap,lVar15,(int)lVar12 << 8);
         }
-        *plVar1 = (longlong)pvVar7;
-        *(int *)(plVar1 + 1) = iVar16;
+        *plVar1 = (longlong)dst;
+        *(int *)(plVar1 + 1) = iVar14;
       }
-      iVar25 = iVar25 + 1;
-      lVar27 = lVar27 + 0x18;
-    } while (iVar25 < this->m_cpuCustomQueuesBegin);
-    iVar16 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
-    iVar10 = this->m_cpuCacheQueuesBegin;
-    iVar24 = this->m_cpuTypesQueuesBegin;
+      iVar22 = iVar22 + 1;
+      lVar24 = lVar24 + 0x18;
+    } while (iVar22 < this->m_cpuCustomQueuesBegin);
+    iVar14 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
+    iVar9 = this->m_cpuCacheQueuesBegin;
+    iVar21 = this->m_cpuTypesQueuesBegin;
   }
-  iVar28 = 1;
-  iVar25 = 0;
-  this->m_directMapSemaphoreEnd = iVar24;
-  this->m_cpuSemaphoreBegin = iVar10;
+  iVar25 = 1;
+  iVar22 = 0;
+  this->m_directMapSemaphoreEnd = iVar21;
+  this->m_cpuSemaphoreBegin = iVar9;
   *(undefined4 *)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ = 0;
-  if (0 < iVar16) {
-    uVar19 = (this->m_hwSetup).m_numCpuThreads;
-    phVar8 = hkMemHeapAllocator();
-    uVar11 = *(uint *)((longlong)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ + 4) &
+  if (0 < iVar14) {
+    uVar16 = (this->m_hwSetup).m_numCpuThreads;
+    phVar7 = hkMemHeapAllocator();
+    uVar10 = *(uint *)((longlong)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ + 4) &
              0x3fffffff;
-    if ((int)uVar11 < (int)uVar19) {
-      uVar11 = uVar11 * 2;
-      if (0x3ffffffe < uVar11) {
-        uVar11 = 0x3ffffffe;
+    if ((int)uVar10 < (int)uVar16) {
+      uVar10 = uVar10 * 2;
+      if (0x3ffffffe < uVar10) {
+        uVar10 = 0x3ffffffe;
       }
-      uVar4 = uVar19;
-      if ((int)uVar19 < (int)uVar11) {
-        uVar4 = uVar11;
+      uVar4 = uVar16;
+      if ((int)uVar16 < (int)uVar10) {
+        uVar4 = uVar10;
       }
-      hkArrayUtil::_reserve(phVar8,&this->m_cpuThreadIndexToSemaphoreIndex,uVar4,1);
+      hkArrayUtil::_reserve(phVar7,&this->m_cpuThreadIndexToSemaphoreIndex,uVar4,1);
     }
-    iVar24 = (int)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
-    iVar16 = uVar19 - iVar24;
-    if (0 < iVar16) {
-      puVar22 = (undefined1 *)
-                ((longlong)iVar24 + (this->m_cpuThreadIndexToSemaphoreIndex)._padding_);
-      for (lVar27 = (longlong)iVar16; lVar27 != 0; lVar27 = lVar27 + -1) {
-        *puVar22 = 0xff;
-        puVar22 = puVar22 + 1;
+    iVar21 = (int)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
+    iVar14 = uVar16 - iVar21;
+    if (0 < iVar14) {
+      puVar19 = (undefined1 *)
+                ((longlong)iVar21 + (this->m_cpuThreadIndexToSemaphoreIndex)._padding_);
+      for (lVar24 = (longlong)iVar14; lVar24 != 0; lVar24 = lVar24 + -1) {
+        *puVar19 = 0xff;
+        puVar19 = puVar19 + 1;
       }
     }
-    *(uint *)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ = uVar19;
-    iVar16 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
-    iVar24 = iVar25;
-    if (0 < iVar16) {
+    *(uint *)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ = uVar16;
+    iVar14 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
+    iVar21 = iVar22;
+    if (0 < iVar14) {
       do {
-        iVar16 = 0;
-        lVar27 = (longlong)iVar24;
-        phVar9 = (hkSemaphore *)0x0;
+        iVar14 = 0;
+        lVar24 = (longlong)iVar21;
+        phVar8 = (hkSemaphore *)0x0;
         if (0 < *(int *)(*(longlong *)&(this->m_hwSetup).m_threadIdsSharingCaches + 8 +
-                        lVar27 * 0x10)) {
+                        lVar24 * 0x10)) {
           do {
-            phVar9 = (hkSemaphore *)((longlong)&phVar9->m_semaphore + 4);
-            iVar16 = iVar16 + 1;
+            phVar8 = (hkSemaphore *)((longlong)&phVar8->m_semaphore + 4);
+            iVar14 = iVar14 + 1;
             *(char *)((longlong)
                       *(int *)(*(longlong *)
                                 (*(longlong *)&(this->m_hwSetup).m_threadIdsSharingCaches +
-                                lVar27 * 0x10) + -4 + (longlong)phVar9) +
+                                lVar24 * 0x10) + -4 + (longlong)phVar8) +
                      (this->m_cpuThreadIndexToSemaphoreIndex)._padding_) =
-                 (char)this->m_cpuCacheQueuesBegin + (char)iVar24;
-          } while (iVar16 < *(int *)(*(longlong *)&(this->m_hwSetup).m_threadIdsSharingCaches + 8 +
-                                    lVar27 * 0x10));
+                 (char)this->m_cpuCacheQueuesBegin + (char)iVar21;
+          } while (iVar14 < *(int *)(*(longlong *)&(this->m_hwSetup).m_threadIdsSharingCaches + 8 +
+                                    lVar24 * 0x10));
         }
-        iVar16 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
-        iVar24 = iVar24 + 1;
-      } while (iVar24 < iVar16);
+        iVar14 = *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8;
+        iVar21 = iVar21 + 1;
+      } while (iVar21 < iVar14);
     }
   }
-  if (iVar16 == 0) {
-    iVar24 = this->m_cpuCacheQueuesBegin;
-    uVar19 = (this->m_hwSetup).m_numCpuThreads;
-    phVar8 = hkMemHeapAllocator();
-    uVar11 = *(uint *)((longlong)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ + 4) &
+  if (iVar14 == 0) {
+    iVar21 = this->m_cpuCacheQueuesBegin;
+    uVar16 = (this->m_hwSetup).m_numCpuThreads;
+    phVar7 = hkMemHeapAllocator();
+    uVar10 = *(uint *)((longlong)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ + 4) &
              0x3fffffff;
-    if ((int)uVar11 < (int)uVar19) {
-      uVar11 = uVar11 * 2;
-      if (0x3ffffffe < uVar11) {
-        uVar11 = 0x3ffffffe;
+    if ((int)uVar10 < (int)uVar16) {
+      uVar10 = uVar10 * 2;
+      if (0x3ffffffe < uVar10) {
+        uVar10 = 0x3ffffffe;
       }
-      uVar4 = uVar19;
-      if ((int)uVar19 < (int)uVar11) {
-        uVar4 = uVar11;
+      uVar4 = uVar16;
+      if ((int)uVar16 < (int)uVar10) {
+        uVar4 = uVar10;
       }
-      hkArrayUtil::_reserve(phVar8,&this->m_cpuThreadIndexToSemaphoreIndex,uVar4,1);
+      hkArrayUtil::_reserve(phVar7,&this->m_cpuThreadIndexToSemaphoreIndex,uVar4,1);
     }
-    iVar16 = (int)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
-    iVar10 = uVar19 - iVar16;
-    if (0 < iVar10) {
-      puVar22 = (undefined1 *)
-                ((longlong)iVar16 + (this->m_cpuThreadIndexToSemaphoreIndex)._padding_);
-      for (lVar27 = (longlong)iVar10; lVar27 != 0; lVar27 = lVar27 + -1) {
-        *puVar22 = (char)iVar24;
-        puVar22 = puVar22 + 1;
+    iVar14 = (int)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
+    iVar9 = uVar16 - iVar14;
+    if (0 < iVar9) {
+      puVar19 = (undefined1 *)
+                ((longlong)iVar14 + (this->m_cpuThreadIndexToSemaphoreIndex)._padding_);
+      for (lVar24 = (longlong)iVar9; lVar24 != 0; lVar24 = lVar24 + -1) {
+        *puVar19 = (char)iVar21;
+        puVar19 = puVar19 + 1;
       }
     }
-    *(uint *)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ = uVar19;
+    *(uint *)&(this->m_cpuThreadIndexToSemaphoreIndex)._padding_ = uVar16;
   }
-  iVar24 = iVar25;
-  if (0 < iVar26) {
+  iVar21 = iVar22;
+  if (0 < iVar23) {
     do {
-      iVar16 = this->m_cpuCacheQueuesBegin;
-      this->m_nextQueueToGet[iVar16 + iVar24][0] = (char)iVar16 + (char)iVar24;
-      psVar13 = this->m_nextQueueToGet[iVar16 + iVar24] + 1;
-      iVar16 = iVar25;
+      iVar14 = this->m_cpuCacheQueuesBegin;
+      this->m_nextQueueToGet[iVar14 + iVar21][0] = (char)iVar14 + (char)iVar21;
+      psVar11 = this->m_nextQueueToGet[iVar14 + iVar21] + 1;
+      iVar14 = iVar22;
       if (0 < *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8) {
         do {
-          if (iVar24 != iVar16) {
-            *psVar13 = (char)this->m_cpuCacheQueuesBegin + (char)iVar16;
-            psVar13 = psVar13 + 1;
+          if (iVar21 != iVar14) {
+            *psVar11 = (char)this->m_cpuCacheQueuesBegin + (char)iVar14;
+            psVar11 = psVar11 + 1;
           }
-          iVar16 = iVar16 + 1;
-        } while (iVar16 < *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8);
+          iVar14 = iVar14 + 1;
+        } while (iVar14 < *(int *)&(this->m_hwSetup).m_threadIdsSharingCaches.field_0x8);
       }
-      iVar16 = iVar25;
+      iVar14 = iVar22;
       if (0 < this->m_numJobTypes) {
         do {
-          iVar10 = iVar16 + 1;
-          *psVar13 = (char)iVar16 + (char)this->m_cpuTypesQueuesBegin;
-          psVar13 = psVar13 + 1;
-          iVar16 = iVar10;
-        } while (iVar10 < this->m_numJobTypes);
+          iVar9 = iVar14 + 1;
+          *psVar11 = (char)iVar14 + (char)this->m_cpuTypesQueuesBegin;
+          psVar11 = psVar11 + 1;
+          iVar14 = iVar9;
+        } while (iVar9 < this->m_numJobTypes);
       }
-      iVar16 = iVar25;
+      iVar14 = iVar22;
       if (0 < this->m_numCustomJobs) {
         do {
-          iVar10 = iVar16 + 1;
-          *psVar13 = (char)iVar16 + (char)this->m_cpuCustomQueuesBegin;
-          psVar13 = psVar13 + 1;
-          iVar16 = iVar10;
-        } while (iVar10 < this->m_numCustomJobs);
+          iVar9 = iVar14 + 1;
+          *psVar11 = (char)iVar14 + (char)this->m_cpuCustomQueuesBegin;
+          psVar11 = psVar11 + 1;
+          iVar14 = iVar9;
+        } while (iVar9 < this->m_numCustomJobs);
       }
-      iVar24 = iVar24 + 1;
-      *psVar13 = -1;
-    } while (iVar24 < iVar26);
+      iVar21 = iVar21 + 1;
+      *psVar11 = -1;
+    } while (iVar21 < iVar23);
   }
-  iVar24 = iVar25;
+  iVar21 = iVar22;
   if (0 < this->m_numCustomJobs) {
     do {
-      lVar18 = (longlong)iVar24;
-      lVar27 = lVar18 * 0xc;
-      this->m_customJobs[lVar18].m_jobType =
-           *(hkJobType *)(lVar27 + *(longlong *)&this->m_customJobSetup);
-      this->m_customJobs[lVar18].m_jobSubType =
-           *(uchar *)(lVar27 + 4 + *(longlong *)&this->m_customJobSetup);
-      uVar15 = (char)iVar24 + (char)this->m_cpuCustomQueuesBegin;
-      this->m_customJobs[lVar18].m_queueId = uVar15;
-      lVar14 = (longlong)*(int *)(lVar27 + 8 + *(longlong *)&this->m_customJobSetup);
-      lVar27 = (this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
-      cVar2 = *(char *)(lVar14 + lVar27);
-      *(uchar *)(lVar14 + lVar27) = uVar15;
-      iVar16 = this->m_cpuCustomQueuesBegin;
-      this->m_nextQueueToGet[iVar16 + iVar24][0] = (char)iVar16 + (char)iVar24;
-      psVar13 = this->m_nextQueueToGet[iVar16 + iVar24] + 1;
-      pasVar23 = this->m_nextQueueToGet + cVar2;
-      cVar2 = (*pasVar23)[0];
+      lVar15 = (longlong)iVar21;
+      lVar24 = lVar15 * 0xc;
+      this->m_customJobs[lVar15].m_jobType =
+           *(hkJobType *)(lVar24 + *(longlong *)&this->m_customJobSetup);
+      this->m_customJobs[lVar15].m_jobSubType =
+           *(uchar *)(lVar24 + 4 + *(longlong *)&this->m_customJobSetup);
+      uVar13 = (char)iVar21 + (char)this->m_cpuCustomQueuesBegin;
+      this->m_customJobs[lVar15].m_queueId = uVar13;
+      lVar12 = (longlong)*(int *)(lVar24 + 8 + *(longlong *)&this->m_customJobSetup);
+      lVar24 = (this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
+      cVar2 = *(char *)(lVar12 + lVar24);
+      *(uchar *)(lVar12 + lVar24) = uVar13;
+      iVar14 = this->m_cpuCustomQueuesBegin;
+      this->m_nextQueueToGet[iVar14 + iVar21][0] = (char)iVar14 + (char)iVar21;
+      psVar11 = this->m_nextQueueToGet[iVar14 + iVar21] + 1;
+      pasVar20 = this->m_nextQueueToGet + cVar2;
+      cVar2 = (*pasVar20)[0];
       while (cVar2 != -1) {
-        if ((int)cVar2 != (uint)this->m_customJobs[lVar18].m_queueId) {
-          *psVar13 = cVar2;
-          psVar13 = psVar13 + 1;
+        if ((int)cVar2 != (uint)this->m_customJobs[lVar15].m_queueId) {
+          *psVar11 = cVar2;
+          psVar11 = psVar11 + 1;
         }
-        psVar5 = *pasVar23;
-        pasVar23 = (schar (*) [22])(*pasVar23 + 1);
+        psVar5 = *pasVar20;
+        pasVar20 = (schar (*) [22])(*pasVar20 + 1);
         cVar2 = psVar5[1];
       }
-      iVar24 = iVar24 + 1;
-      *psVar13 = -1;
-    } while (iVar24 < this->m_numCustomJobs);
+      iVar21 = iVar21 + 1;
+      *psVar11 = -1;
+    } while (iVar21 < this->m_numCustomJobs);
   }
   pcVar3 = (char *)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
-  iVar24 = (this->m_hwSetup).m_numCpuThreads;
-  iVar16 = this->m_cpuTypesQueuesBegin;
+  iVar21 = (this->m_hwSetup).m_numCpuThreads;
+  iVar14 = this->m_cpuTypesQueuesBegin;
   this->m_masterThreadQueue = (int)*pcVar3;
-  if (1 < iVar24) {
-    lVar27 = 1;
+  if (1 < iVar21) {
+    lVar24 = 1;
     do {
-      if (pcVar3[lVar27] == *pcVar3) {
-        *pcVar3 = (char)iVar16;
-        iVar16 = iVar16 + 1;
+      if (pcVar3[lVar24] == *pcVar3) {
+        *pcVar3 = (char)iVar14;
+        iVar14 = iVar14 + 1;
         break;
       }
-      iVar28 = iVar28 + 1;
-      lVar27 = lVar27 + 1;
-    } while (iVar28 < iVar24);
+      iVar25 = iVar25 + 1;
+      lVar24 = lVar24 + 1;
+    } while (iVar25 < iVar21);
   }
   if (((this->m_queryRulesAreUpdated).m_bool != '\0') &&
-     (uVar20 = (ulonglong)this->m_cpuCacheQueuesBegin,
+     (uVar17 = (ulonglong)this->m_cpuCacheQueuesBegin,
      this->m_cpuCacheQueuesBegin < this->m_numQueueSemaphores)) {
-    pphVar21 = this->m_queueSemaphores + uVar20;
+    pphVar18 = this->m_queueSemaphores + uVar17;
     do {
-      phVar9 = *pphVar21;
-      if (phVar9 != (hkSemaphore *)0x0) {
-        hkSemaphore::~hkSemaphore(phVar9);
+      phVar8 = *pphVar18;
+      if (phVar8 != (hkSemaphore *)0x0) {
+        hkSemaphore::~hkSemaphore(phVar8);
         phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
         if (phVar6 == (hkMemoryRouter *)0x0) {
           phVar6 = hkMemoryRouter::s_fallbackRouter;
         }
-        (**(code **)((longlong)*phVar6->m_heap + 0x10))(phVar6->m_heap,phVar9,8);
+        (**(code **)((longlong)*phVar6->m_heap + 0x10))(phVar6->m_heap,phVar8,8);
       }
-      *pphVar21 = (hkSemaphore *)0x0;
-      uVar19 = (int)uVar20 + 1;
-      uVar20 = (ulonglong)uVar19;
-      pphVar21 = pphVar21 + 1;
-    } while ((int)uVar19 < this->m_numQueueSemaphores);
+      *pphVar18 = (hkSemaphore *)0x0;
+      uVar16 = (int)uVar17 + 1;
+      uVar17 = (ulonglong)uVar16;
+      pphVar18 = pphVar18 + 1;
+    } while ((int)uVar16 < this->m_numQueueSemaphores);
   }
-  this->m_numQueueSemaphores = iVar16;
-  if (0 < iVar16) {
-    lVar27 = 0x2a;
-    pphVar21 = this->m_queueSemaphores;
+  this->m_numQueueSemaphores = iVar14;
+  if (0 < iVar14) {
+    lVar24 = 0x2a;
+    pphVar18 = this->m_queueSemaphores;
     do {
-      *(undefined2 *)((longlong)this->m_data->m_numActiveJobs + lVar27) = 0;
-      if (this->m_cpuCacheQueuesBegin <= iVar25) {
+      *(undefined2 *)((longlong)this->m_data->m_numActiveJobs + lVar24) = 0;
+      if (this->m_cpuCacheQueuesBegin <= iVar22) {
         phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
         if (phVar6 == (hkMemoryRouter *)0x0) {
           phVar6 = hkMemoryRouter::s_fallbackRouter;
         }
         this_00 = (hkSemaphore *)(**(code **)((longlong)*phVar6->m_heap + 8))();
-        phVar9 = (hkSemaphore *)0x0;
+        phVar8 = (hkSemaphore *)0x0;
         if (this_00 != (hkSemaphore *)0x0) {
-          phVar9 = hkSemaphore::hkSemaphore(this_00,0,1000,0);
+          phVar8 = hkSemaphore::hkSemaphore(this_00,0,1000,0);
         }
-        *pphVar21 = phVar9;
+        *pphVar18 = phVar8;
       }
-      iVar25 = iVar25 + 1;
-      lVar27 = lVar27 + 2;
-      pphVar21 = pphVar21 + 1;
-    } while (iVar25 < this->m_numQueueSemaphores);
+      iVar22 = iVar22 + 1;
+      lVar24 = lVar24 + 2;
+      pphVar18 = pphVar18 + 1;
+    } while (iVar22 < this->m_numQueueSemaphores);
   }
   (this->m_queryRulesAreUpdated).m_bool = '\x01';
   return;
@@ -756,7 +753,7 @@ void __thiscall hkJobQueue::updateJobQueryRules(hkJobQueue *this)
 
 void __thiscall
 hkQueue<hkJobQueue::JobQueueEntry>::enqueue
-          (hkQueue<hkJobQueue::JobQueueEntry> *this,JobQueueEntry *param_1)
+          (hkQueue<hkJobQueue::JobQueueEntry> *this,JobQueueEntry *element)
 
 {
   longlong lVar1;
@@ -784,33 +781,33 @@ hkQueue<hkJobQueue::JobQueueEntry>::enqueue
     lVar5 = 2;
     pJVar4 = this->m_data + iVar3;
     do {
-      lVar1 = param_1->_padding_;
-      pJVar4->_padding_ = param_1->_padding_;
+      lVar1 = element->_padding_;
+      pJVar4->_padding_ = element->_padding_;
       pJVar4->_padding_ = lVar1;
-      uVar2 = *(undefined8 *)(param_1->m_data + 8);
-      *(undefined8 *)pJVar4->m_data = *(undefined8 *)param_1->m_data;
+      uVar2 = *(undefined8 *)(element->m_data + 8);
+      *(undefined8 *)pJVar4->m_data = *(undefined8 *)element->m_data;
       *(undefined8 *)(pJVar4->m_data + 8) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x18);
-      *(undefined8 *)(pJVar4->m_data + 0x10) = *(undefined8 *)(param_1->m_data + 0x10);
+      uVar2 = *(undefined8 *)(element->m_data + 0x18);
+      *(undefined8 *)(pJVar4->m_data + 0x10) = *(undefined8 *)(element->m_data + 0x10);
       *(undefined8 *)(pJVar4->m_data + 0x18) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x28);
-      *(undefined8 *)(pJVar4->m_data + 0x20) = *(undefined8 *)(param_1->m_data + 0x20);
+      uVar2 = *(undefined8 *)(element->m_data + 0x28);
+      *(undefined8 *)(pJVar4->m_data + 0x20) = *(undefined8 *)(element->m_data + 0x20);
       *(undefined8 *)(pJVar4->m_data + 0x28) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x38);
-      *(undefined8 *)(pJVar4->m_data + 0x30) = *(undefined8 *)(param_1->m_data + 0x30);
+      uVar2 = *(undefined8 *)(element->m_data + 0x38);
+      *(undefined8 *)(pJVar4->m_data + 0x30) = *(undefined8 *)(element->m_data + 0x30);
       *(undefined8 *)(pJVar4->m_data + 0x38) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x48);
-      *(undefined8 *)(pJVar4->m_data + 0x40) = *(undefined8 *)(param_1->m_data + 0x40);
+      uVar2 = *(undefined8 *)(element->m_data + 0x48);
+      *(undefined8 *)(pJVar4->m_data + 0x40) = *(undefined8 *)(element->m_data + 0x40);
       *(undefined8 *)(pJVar4->m_data + 0x48) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x58);
-      *(undefined8 *)(pJVar4->m_data + 0x50) = *(undefined8 *)(param_1->m_data + 0x50);
+      uVar2 = *(undefined8 *)(element->m_data + 0x58);
+      *(undefined8 *)(pJVar4->m_data + 0x50) = *(undefined8 *)(element->m_data + 0x50);
       *(undefined8 *)(pJVar4->m_data + 0x58) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x68);
-      *(undefined8 *)(pJVar4->m_data + 0x60) = *(undefined8 *)(param_1->m_data + 0x60);
+      uVar2 = *(undefined8 *)(element->m_data + 0x68);
+      *(undefined8 *)(pJVar4->m_data + 0x60) = *(undefined8 *)(element->m_data + 0x60);
       *(undefined8 *)(pJVar4->m_data + 0x68) = uVar2;
       lVar5 = lVar5 + -1;
       pJVar4 = (JobQueueEntry *)(pJVar4->m_data + 0x70);
-      param_1 = (JobQueueEntry *)(param_1->m_data + 0x70);
+      element = (JobQueueEntry *)(element->m_data + 0x70);
     } while (lVar5 != 0);
     iVar3 = this->m_tail;
   }
@@ -824,7 +821,7 @@ hkQueue<hkJobQueue::JobQueueEntry>::enqueue
 
 void __thiscall
 hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront
-          (hkQueue<hkJobQueue::JobQueueEntry> *this,JobQueueEntry *param_1)
+          (hkQueue<hkJobQueue::JobQueueEntry> *this,JobQueueEntry *element)
 
 {
   longlong lVar1;
@@ -852,33 +849,33 @@ hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront
     lVar4 = 2;
     pJVar3 = this->m_data + (longlong)iVar5 + -1;
     do {
-      lVar1 = param_1->_padding_;
-      pJVar3->_padding_ = param_1->_padding_;
+      lVar1 = element->_padding_;
+      pJVar3->_padding_ = element->_padding_;
       pJVar3->_padding_ = lVar1;
-      uVar2 = *(undefined8 *)(param_1->m_data + 8);
-      *(undefined8 *)pJVar3->m_data = *(undefined8 *)param_1->m_data;
+      uVar2 = *(undefined8 *)(element->m_data + 8);
+      *(undefined8 *)pJVar3->m_data = *(undefined8 *)element->m_data;
       *(undefined8 *)(pJVar3->m_data + 8) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x18);
-      *(undefined8 *)(pJVar3->m_data + 0x10) = *(undefined8 *)(param_1->m_data + 0x10);
+      uVar2 = *(undefined8 *)(element->m_data + 0x18);
+      *(undefined8 *)(pJVar3->m_data + 0x10) = *(undefined8 *)(element->m_data + 0x10);
       *(undefined8 *)(pJVar3->m_data + 0x18) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x28);
-      *(undefined8 *)(pJVar3->m_data + 0x20) = *(undefined8 *)(param_1->m_data + 0x20);
+      uVar2 = *(undefined8 *)(element->m_data + 0x28);
+      *(undefined8 *)(pJVar3->m_data + 0x20) = *(undefined8 *)(element->m_data + 0x20);
       *(undefined8 *)(pJVar3->m_data + 0x28) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x38);
-      *(undefined8 *)(pJVar3->m_data + 0x30) = *(undefined8 *)(param_1->m_data + 0x30);
+      uVar2 = *(undefined8 *)(element->m_data + 0x38);
+      *(undefined8 *)(pJVar3->m_data + 0x30) = *(undefined8 *)(element->m_data + 0x30);
       *(undefined8 *)(pJVar3->m_data + 0x38) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x48);
-      *(undefined8 *)(pJVar3->m_data + 0x40) = *(undefined8 *)(param_1->m_data + 0x40);
+      uVar2 = *(undefined8 *)(element->m_data + 0x48);
+      *(undefined8 *)(pJVar3->m_data + 0x40) = *(undefined8 *)(element->m_data + 0x40);
       *(undefined8 *)(pJVar3->m_data + 0x48) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x58);
-      *(undefined8 *)(pJVar3->m_data + 0x50) = *(undefined8 *)(param_1->m_data + 0x50);
+      uVar2 = *(undefined8 *)(element->m_data + 0x58);
+      *(undefined8 *)(pJVar3->m_data + 0x50) = *(undefined8 *)(element->m_data + 0x50);
       *(undefined8 *)(pJVar3->m_data + 0x58) = uVar2;
-      uVar2 = *(undefined8 *)(param_1->m_data + 0x68);
-      *(undefined8 *)(pJVar3->m_data + 0x60) = *(undefined8 *)(param_1->m_data + 0x60);
+      uVar2 = *(undefined8 *)(element->m_data + 0x68);
+      *(undefined8 *)(pJVar3->m_data + 0x60) = *(undefined8 *)(element->m_data + 0x60);
       *(undefined8 *)(pJVar3->m_data + 0x68) = uVar2;
       lVar4 = lVar4 + -1;
       pJVar3 = (JobQueueEntry *)(pJVar3->m_data + 0x70);
-      param_1 = (JobQueueEntry *)(param_1->m_data + 0x70);
+      element = (JobQueueEntry *)(element->m_data + 0x70);
     } while (lVar4 != 0);
   }
   this->m_elementsInUse = this->m_elementsInUse + 1;
@@ -893,7 +890,7 @@ hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 void __thiscall
-hkJobQueue::setQueueCapacityForJobType(hkJobQueue *this,hkJobType param_1,int param_2)
+hkJobQueue::setQueueCapacityForJobType(hkJobQueue *this,hkJobType jobType,int queueCapacity)
 
 {
   hkQueue<hkJobQueue::JobQueueEntry> *phVar1;
@@ -915,17 +912,17 @@ hkJobQueue::setQueueCapacityForJobType(hkJobQueue *this,hkJobType param_1,int pa
   
   pDVar4 = lockQueue(this,local_258);
   hkQueue<hkJobQueue::JobQueueEntry>::setCapacity
-            (pDVar4->m_jobQueue + (int)(this->m_cpuTypesQueuesBegin + param_1),param_2);
+            (pDVar4->m_jobQueue + (int)(this->m_cpuTypesQueuesBegin + jobType),queueCapacity);
   iVar12 = 0;
   if (0 < this->m_numCustomJobs) {
     puVar15 = &this->m_customJobs[0].m_queueId;
     do {
       iVar2 = pDVar4->m_jobQueue[*puVar15].m_capacity;
       phVar1 = pDVar4->m_jobQueue + *puVar15;
-      if (iVar2 < param_2) {
+      if (iVar2 < queueCapacity) {
         iVar2 = iVar2 * 2;
-        iVar9 = param_2;
-        if (param_2 <= iVar2) {
+        iVar9 = queueCapacity;
+        if (queueCapacity <= iVar2) {
           iVar9 = iVar2;
         }
         phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -973,10 +970,10 @@ hkJobQueue::setQueueCapacityForJobType(hkJobQueue *this,hkJobType param_1,int pa
   if (this->m_cpuCacheQueuesBegin < this->m_cpuCustomQueuesBegin) {
     piVar11 = &pDVar4->m_jobQueue[uVar14].m_elementsInUse;
     do {
-      if (piVar11[-3] < param_2) {
+      if (piVar11[-3] < queueCapacity) {
         iVar2 = piVar11[-3] * 2;
-        iVar12 = param_2;
-        if (param_2 <= iVar2) {
+        iVar12 = queueCapacity;
+        if (queueCapacity <= iVar2) {
           iVar12 = iVar2;
         }
         phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -1032,7 +1029,7 @@ hkJobQueue::setQueueCapacityForJobType(hkJobQueue *this,hkJobType param_1,int pa
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::setQueueCapacityForCpuCache(hkJobQueue *this,int param_1)
+void __thiscall hkJobQueue::setQueueCapacityForCpuCache(hkJobQueue *this,int queueCapacity)
 
 {
   return;
@@ -1043,10 +1040,10 @@ void __thiscall hkJobQueue::setQueueCapacityForCpuCache(hkJobQueue *this,int par
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::setExternalProfiler(hkJobQueue *this,hkExternalJobProfiler *param_1)
+void __thiscall hkJobQueue::setExternalProfiler(hkJobQueue *this,hkExternalJobProfiler *p)
 
 {
-  this->m_externalJobProfiler = param_1;
+  this->m_externalJobProfiler = p;
   return;
 }
 
@@ -1058,7 +1055,7 @@ void __thiscall hkJobQueue::setExternalProfiler(hkJobQueue *this,hkExternalJobPr
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-JobStatus __thiscall hkJobQueue::processAllJobs(hkJobQueue *this,bool param_1)
+JobStatus __thiscall hkJobQueue::processAllJobs(hkJobQueue *this,bool addTimers)
 
 {
   TimerCommand *this_00;
@@ -1119,7 +1116,7 @@ JobStatus __thiscall hkJobQueue::processAllJobs(hkJobQueue *this,bool param_1)
     }
     local_138._padding_._1_1_ = bVar2;
     this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (((param_1) && (this_01 != (hkMonitorStream *)0x0)) &&
+    if (((addTimers) && (this_01 != (hkMonitorStream *)0x0)) &&
        (this_00 = (TimerCommand *)this_01->m_end,
        this_00 < (TimerCommand *)this_01->m_capacityMinus16)) {
       this_00->_padding_ = (longlong)pcVar4;
@@ -1137,7 +1134,7 @@ JobStatus __thiscall hkJobQueue::processAllJobs(hkJobQueue *this,bool param_1)
       (**(code **)((longlong)*phVar1 + 0x10))(phVar1,bVar2);
     }
     bVar2 = local_138._padding_._1_1_;
-    if ((param_1) && (this_01 != (hkMonitorStream *)0x0)) {
+    if ((addTimers) && (this_01 != (hkMonitorStream *)0x0)) {
       hkMonitorStream::timerEnd(this_01,"Et");
       bVar2 = local_138._padding_._1_1_;
     }
@@ -1150,7 +1147,7 @@ JobStatus __thiscall hkJobQueue::processAllJobs(hkJobQueue *this,bool param_1)
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-int __thiscall hkJobQueue::getQueueIndexForJob(hkJobQueue *this,hkJob *param_1)
+int __thiscall hkJobQueue::getQueueIndexForJob(hkJobQueue *this,hkJob *job)
 
 {
   uchar *puVar1;
@@ -1162,8 +1159,8 @@ int __thiscall hkJobQueue::getQueueIndexForJob(hkJobQueue *this,hkJob *param_1)
     puVar1 = &this->m_customJobs[0].m_jobSubType;
     uVar3 = uVar2;
     do {
-      if (((param_1->m_jobType).m_storage == (char)((CustomJobType *)(puVar1 + -4))->m_jobType) &&
-         (param_1->m_jobSubType == *puVar1)) {
+      if (((job->m_jobType).m_storage == (char)((CustomJobType *)(puVar1 + -4))->m_jobType) &&
+         (job->m_jobSubType == *puVar1)) {
         return (int)this->m_customJobs[(int)uVar3].m_queueId;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -1171,7 +1168,7 @@ int __thiscall hkJobQueue::getQueueIndexForJob(hkJobQueue *this,hkJob *param_1)
       puVar1 = puVar1 + 8;
     } while ((longlong)uVar2 < (longlong)this->m_numCustomJobs);
   }
-  return (uint)(param_1->m_jobType).m_storage + this->m_cpuTypesQueuesBegin;
+  return (uint)(job->m_jobType).m_storage + this->m_cpuTypesQueuesBegin;
 }
 
 
@@ -1179,7 +1176,7 @@ int __thiscall hkJobQueue::getQueueIndexForJob(hkJobQueue *this,hkJob *param_1)
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-DynamicData * __thiscall hkJobQueue::lockQueue(hkJobQueue *this,char *param_1)
+DynamicData * __thiscall hkJobQueue::lockQueue(hkJobQueue *this,char *__formal)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)this);
@@ -1192,12 +1189,12 @@ DynamicData * __thiscall hkJobQueue::lockQueue(hkJobQueue *this,char *param_1)
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 JobStatus __thiscall
-hkJobQueue::getNextJob(hkJobQueue *this,JobQueueEntry *param_1,WaitStatus param_2)
+hkJobQueue::getNextJob(hkJobQueue *this,JobQueueEntry *job,WaitStatus waitStatus)
 
 {
   JobStatus JVar1;
   
-  JVar1 = finishJobAndGetNextJob(this,(JobQueueEntry *)0x0,param_1,param_2);
+  JVar1 = finishJobAndGetNextJob(this,(JobQueueEntry *)0x0,job,waitStatus);
   return JVar1;
 }
 
@@ -1206,7 +1203,7 @@ hkJobQueue::getNextJob(hkJobQueue *this,JobQueueEntry *param_1,WaitStatus param_
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::releaseOneWaitingThread(hkJobQueue *this,DynamicData *param_1)
+void __thiscall hkJobQueue::releaseOneWaitingThread(hkJobQueue *this,DynamicData *data)
 
 {
   bool bVar1;
@@ -1223,8 +1220,8 @@ void __thiscall hkJobQueue::releaseOneWaitingThread(hkJobQueue *this,DynamicData
   uVar7 = (ulonglong)(int)uVar5;
   bVar1 = false;
   if ((longlong)uVar7 < (longlong)this->m_directMapSemaphoreEnd) {
-    piVar3 = &param_1->m_jobQueue[uVar7].m_elementsInUse;
-    puVar2 = param_1->m_numThreadsWaiting + uVar7;
+    piVar3 = &data->m_jobQueue[uVar7].m_elementsInUse;
+    puVar2 = data->m_numThreadsWaiting + uVar7;
     uVar8 = uVar7;
     uVar9 = uVar7;
     bVar1 = false;
@@ -1243,7 +1240,7 @@ void __thiscall hkJobQueue::releaseOneWaitingThread(hkJobQueue *this,DynamicData
   }
   lVar4 = (longlong)(int)uVar5;
   if (lVar4 < this->m_numJobQueues) {
-    piVar3 = &param_1->m_jobQueue[lVar4].m_elementsInUse;
+    piVar3 = &data->m_jobQueue[lVar4].m_elementsInUse;
     do {
       if (*piVar3 != 0) goto LAB_142b4bbb5;
       lVar4 = lVar4 + 1;
@@ -1254,7 +1251,7 @@ void __thiscall hkJobQueue::releaseOneWaitingThread(hkJobQueue *this,DynamicData
 LAB_142b4bbb5:
     iVar6 = this->m_cpuSemaphoreBegin;
     if ((longlong)uVar7 < (longlong)this->m_numQueueSemaphores) {
-      puVar2 = param_1->m_numThreadsWaiting + uVar7;
+      puVar2 = data->m_numThreadsWaiting + uVar7;
       while (*puVar2 == 0) {
         iVar6 = iVar6 + 1;
         uVar7 = uVar7 + 1;
@@ -1264,7 +1261,7 @@ LAB_142b4bbb5:
         }
       }
 LAB_142b4bbef:
-      param_1->m_numThreadsWaiting[iVar6] = param_1->m_numThreadsWaiting[iVar6] - 1;
+      data->m_numThreadsWaiting[iVar6] = data->m_numThreadsWaiting[iVar6] - 1;
       hkSemaphore::release(this->m_queueSemaphores[iVar6],1);
     }
   }
@@ -1277,17 +1274,17 @@ LAB_142b4bbef:
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 void __thiscall
-hkJobQueue::checkQueueAndReleaseOneWaitingThread(hkJobQueue *this,int param_1,DynamicData *param_2)
+hkJobQueue::checkQueueAndReleaseOneWaitingThread(hkJobQueue *this,int queueIndex,DynamicData *data)
 
 {
-  if (param_1 < this->m_numQueueSemaphores) {
-    if (param_2->m_numThreadsWaiting[param_1] != 0) {
-      param_2->m_numThreadsWaiting[param_1] = param_2->m_numThreadsWaiting[param_1] - 1;
-      hkSemaphore::release(this->m_queueSemaphores[param_1],1);
+  if (queueIndex < this->m_numQueueSemaphores) {
+    if (data->m_numThreadsWaiting[queueIndex] != 0) {
+      data->m_numThreadsWaiting[queueIndex] = data->m_numThreadsWaiting[queueIndex] - 1;
+      hkSemaphore::release(this->m_queueSemaphores[queueIndex],1);
       return;
     }
   }
-  releaseOneWaitingThread(this,param_2);
+  releaseOneWaitingThread(this,data);
   return;
 }
 
@@ -1298,19 +1295,19 @@ hkJobQueue::checkQueueAndReleaseOneWaitingThread(hkJobQueue *this,int param_1,Dy
 
 void __thiscall
 hkJobQueue::addJobQueueLocked
-          (hkJobQueue *this,DynamicData *param_1,JobQueueEntry *param_2,JobPriority param_3)
+          (hkJobQueue *this,DynamicData *data,JobQueueEntry *job,JobPriority priority)
 
 {
-  int iVar1;
+  int queueIndex;
   
-  iVar1 = getQueueIndexForJob(this,(hkJob *)param_2);
-  if (param_3 == JOB_HIGH_PRIORITY) {
-    hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront(param_1->m_jobQueue + iVar1,param_2);
+  queueIndex = getQueueIndexForJob(this,(hkJob *)job);
+  if (priority == JOB_HIGH_PRIORITY) {
+    hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront(data->m_jobQueue + queueIndex,job);
   }
   else {
-    hkQueue<hkJobQueue::JobQueueEntry>::enqueue(param_1->m_jobQueue + iVar1,param_2);
+    hkQueue<hkJobQueue::JobQueueEntry>::enqueue(data->m_jobQueue + queueIndex,job);
   }
-  checkQueueAndReleaseOneWaitingThread(this,iVar1,param_1);
+  checkQueueAndReleaseOneWaitingThread(this,queueIndex,data);
   return;
 }
 
@@ -1319,14 +1316,14 @@ hkJobQueue::addJobQueueLocked
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::addJob(hkJobQueue *this,JobQueueEntry *param_1,JobPriority param_2)
+void __thiscall hkJobQueue::addJob(hkJobQueue *this,JobQueueEntry *job,JobPriority priority)
 
 {
-  DynamicData *pDVar1;
+  DynamicData *data;
   char local_228 [544];
   
-  pDVar1 = lockQueue(this,local_228);
-  addJobQueueLocked(this,pDVar1,param_1,param_2);
+  data = lockQueue(this,local_228);
+  addJobQueueLocked(this,data,job,priority);
   unlockQueue((LPCRITICAL_SECTION)this);
   return;
 }
@@ -1338,7 +1335,7 @@ void __thiscall hkJobQueue::addJob(hkJobQueue *this,JobQueueEntry *param_1,JobPr
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::addJob(hkJobQueue *this,hkJob *param_1,JobPriority param_2)
+void __thiscall hkJobQueue::addJob(hkJobQueue *this,hkJob *job,JobPriority priority)
 
 {
   ushort uVar1;
@@ -1348,11 +1345,11 @@ void __thiscall hkJobQueue::addJob(hkJobQueue *this,hkJob *param_1,JobPriority p
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
   uVar1 = 0x100;
-  if (param_1->m_size < 0x100) {
-    uVar1 = param_1->m_size;
+  if (job->m_size < 0x100) {
+    uVar1 = job->m_size;
   }
-  hkString::memCpy(&local_118,param_1,(uint)uVar1);
-  addJob(this,&local_118,param_2);
+  hkString::memCpy(&local_118,job,(uint)uVar1);
+  addJob(this,&local_118,priority);
   return;
 }
 
@@ -1365,12 +1362,13 @@ void __thiscall hkJobQueue::addJob(hkJobQueue *this,hkJob *param_1,JobPriority p
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 void __thiscall
-hkJobQueue::addJobBatch(hkJobQueue *this,hkArrayBase<hkJob_*> *param_1,JobPriority param_2)
+hkJobQueue::addJobBatch(hkJobQueue *this,hkArrayBase<hkJob_*> *jobs,JobPriority priority)
 
 {
   hkQueue<hkJobQueue::JobQueueEntry> *this_00;
-  void *pvVar1;
-  longlong lVar2;
+  void *src;
+  longlong lVar1;
+  undefined1 uVar2;
   undefined1 uVar3;
   undefined1 uVar4;
   undefined1 uVar5;
@@ -1378,18 +1376,17 @@ hkJobQueue::addJobBatch(hkJobQueue *this,hkArrayBase<hkJob_*> *param_1,JobPriori
   undefined1 uVar7;
   undefined1 uVar8;
   undefined1 uVar9;
-  undefined1 uVar10;
-  JobPriority JVar11;
-  ushort uVar12;
-  int iVar13;
+  JobPriority JVar10;
+  ushort uVar11;
+  int queueIndex;
   hkMonitorStream *this_01;
-  DynamicData *pDVar14;
-  JobQueueEntry *pJVar15;
-  int iVar16;
-  hkJob *phVar17;
-  longlong lVar18;
-  longlong lVar19;
-  int iVar20;
+  DynamicData *data;
+  JobQueueEntry *pJVar12;
+  int iVar13;
+  hkJob *phVar14;
+  longlong lVar15;
+  longlong lVar16;
+  int iVar17;
   undefined1 auStack_298 [32];
   JobPriority local_278;
   hkMonitorStream *local_270;
@@ -1397,331 +1394,331 @@ hkJobQueue::addJobBatch(hkJobQueue *this,hkArrayBase<hkJob_*> *param_1,JobPriori
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_298;
-  local_278 = param_2;
+  local_278 = priority;
   this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   local_270 = this_01;
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_01,"TtAddJobBatch");
   }
-  pDVar14 = lockQueue(this,(char *)local_268);
-  JVar11 = local_278;
-  iVar20 = 0;
-  if (0 < param_1->m_size) {
-    lVar19 = 0;
+  data = lockQueue(this,(char *)local_268);
+  JVar10 = local_278;
+  iVar17 = 0;
+  if (0 < jobs->m_size) {
+    lVar16 = 0;
     do {
-      pvVar1 = *(void **)(lVar19 + (longlong)param_1->m_data);
-      uVar12 = 0x100;
-      if (*(ushort *)((longlong)pvVar1 + 2) < 0x100) {
-        uVar12 = *(ushort *)((longlong)pvVar1 + 2);
+      src = *(void **)(lVar16 + (longlong)jobs->m_data);
+      uVar11 = 0x100;
+      if (*(ushort *)((longlong)src + 2) < 0x100) {
+        uVar11 = *(ushort *)((longlong)src + 2);
       }
-      hkString::memCpy(local_268,pvVar1,(uint)uVar12);
-      iVar13 = getQueueIndexForJob(this,local_268);
-      this_00 = pDVar14->m_jobQueue + iVar13;
-      iVar16 = pDVar14->m_jobQueue[iVar13].m_capacity;
-      if (JVar11 == JOB_HIGH_PRIORITY) {
-        if (iVar16 <= this_00->m_elementsInUse) {
-          if (iVar16 == 0) {
-            iVar16 = 8;
+      hkString::memCpy(local_268,src,(uint)uVar11);
+      queueIndex = getQueueIndexForJob(this,local_268);
+      this_00 = data->m_jobQueue + queueIndex;
+      iVar13 = data->m_jobQueue[queueIndex].m_capacity;
+      if (JVar10 == JOB_HIGH_PRIORITY) {
+        if (iVar13 <= this_00->m_elementsInUse) {
+          if (iVar13 == 0) {
+            iVar13 = 8;
           }
           else {
-            iVar16 = iVar16 * 2;
+            iVar13 = iVar13 * 2;
           }
-          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar16);
+          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar13);
         }
-        iVar16 = this_00->m_head;
-        if (iVar16 == 0) {
-          iVar16 = this_00->m_capacity;
+        iVar13 = this_00->m_head;
+        if (iVar13 == 0) {
+          iVar13 = this_00->m_capacity;
         }
-        this_00->m_head = iVar16 + -1;
-        if (this_00->m_data + (longlong)iVar16 + -1 != (JobQueueEntry *)0x0) {
-          lVar18 = 2;
-          pJVar15 = this_00->m_data + (longlong)iVar16 + -1;
-          phVar17 = local_268;
+        this_00->m_head = iVar13 + -1;
+        if (this_00->m_data + (longlong)iVar13 + -1 != (JobQueueEntry *)0x0) {
+          lVar15 = 2;
+          pJVar12 = this_00->m_data + (longlong)iVar13 + -1;
+          phVar14 = local_268;
           do {
-            lVar2 = *(longlong *)&phVar17->field_0x8;
-            pJVar15->_padding_ = *(longlong *)phVar17;
-            pJVar15->_padding_ = lVar2;
-            uVar3 = phVar17[1].field_0x8;
-            uVar4 = phVar17[1].field_0x9;
-            uVar5 = phVar17[1].field_0xa;
-            uVar6 = phVar17[1].field_0xb;
-            uVar7 = phVar17[1].field_0xc;
-            uVar8 = phVar17[1].field_0xd;
-            uVar9 = phVar17[1].field_0xe;
-            uVar10 = phVar17[1].field_0xf;
-            *(longlong *)pJVar15->m_data = *(longlong *)(phVar17 + 1);
-            pJVar15->m_data[8] = uVar3;
-            pJVar15->m_data[9] = uVar4;
-            pJVar15->m_data[10] = uVar5;
-            pJVar15->m_data[0xb] = uVar6;
-            pJVar15->m_data[0xc] = uVar7;
-            pJVar15->m_data[0xd] = uVar8;
-            pJVar15->m_data[0xe] = uVar9;
-            pJVar15->m_data[0xf] = uVar10;
-            uVar3 = phVar17[2].field_0x8;
-            uVar4 = phVar17[2].field_0x9;
-            uVar5 = phVar17[2].field_0xa;
-            uVar6 = phVar17[2].field_0xb;
-            uVar7 = phVar17[2].field_0xc;
-            uVar8 = phVar17[2].field_0xd;
-            uVar9 = phVar17[2].field_0xe;
-            uVar10 = phVar17[2].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x10) = *(longlong *)(phVar17 + 2);
-            pJVar15->m_data[0x18] = uVar3;
-            pJVar15->m_data[0x19] = uVar4;
-            pJVar15->m_data[0x1a] = uVar5;
-            pJVar15->m_data[0x1b] = uVar6;
-            pJVar15->m_data[0x1c] = uVar7;
-            pJVar15->m_data[0x1d] = uVar8;
-            pJVar15->m_data[0x1e] = uVar9;
-            pJVar15->m_data[0x1f] = uVar10;
-            uVar3 = phVar17[3].field_0x8;
-            uVar4 = phVar17[3].field_0x9;
-            uVar5 = phVar17[3].field_0xa;
-            uVar6 = phVar17[3].field_0xb;
-            uVar7 = phVar17[3].field_0xc;
-            uVar8 = phVar17[3].field_0xd;
-            uVar9 = phVar17[3].field_0xe;
-            uVar10 = phVar17[3].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x20) = *(longlong *)(phVar17 + 3);
-            pJVar15->m_data[0x28] = uVar3;
-            pJVar15->m_data[0x29] = uVar4;
-            pJVar15->m_data[0x2a] = uVar5;
-            pJVar15->m_data[0x2b] = uVar6;
-            pJVar15->m_data[0x2c] = uVar7;
-            pJVar15->m_data[0x2d] = uVar8;
-            pJVar15->m_data[0x2e] = uVar9;
-            pJVar15->m_data[0x2f] = uVar10;
-            uVar3 = phVar17[4].field_0x8;
-            uVar4 = phVar17[4].field_0x9;
-            uVar5 = phVar17[4].field_0xa;
-            uVar6 = phVar17[4].field_0xb;
-            uVar7 = phVar17[4].field_0xc;
-            uVar8 = phVar17[4].field_0xd;
-            uVar9 = phVar17[4].field_0xe;
-            uVar10 = phVar17[4].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x30) = *(longlong *)(phVar17 + 4);
-            pJVar15->m_data[0x38] = uVar3;
-            pJVar15->m_data[0x39] = uVar4;
-            pJVar15->m_data[0x3a] = uVar5;
-            pJVar15->m_data[0x3b] = uVar6;
-            pJVar15->m_data[0x3c] = uVar7;
-            pJVar15->m_data[0x3d] = uVar8;
-            pJVar15->m_data[0x3e] = uVar9;
-            pJVar15->m_data[0x3f] = uVar10;
-            uVar3 = phVar17[5].field_0x8;
-            uVar4 = phVar17[5].field_0x9;
-            uVar5 = phVar17[5].field_0xa;
-            uVar6 = phVar17[5].field_0xb;
-            uVar7 = phVar17[5].field_0xc;
-            uVar8 = phVar17[5].field_0xd;
-            uVar9 = phVar17[5].field_0xe;
-            uVar10 = phVar17[5].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x40) = *(longlong *)(phVar17 + 5);
-            pJVar15->m_data[0x48] = uVar3;
-            pJVar15->m_data[0x49] = uVar4;
-            pJVar15->m_data[0x4a] = uVar5;
-            pJVar15->m_data[0x4b] = uVar6;
-            pJVar15->m_data[0x4c] = uVar7;
-            pJVar15->m_data[0x4d] = uVar8;
-            pJVar15->m_data[0x4e] = uVar9;
-            pJVar15->m_data[0x4f] = uVar10;
-            uVar3 = phVar17[6].field_0x8;
-            uVar4 = phVar17[6].field_0x9;
-            uVar5 = phVar17[6].field_0xa;
-            uVar6 = phVar17[6].field_0xb;
-            uVar7 = phVar17[6].field_0xc;
-            uVar8 = phVar17[6].field_0xd;
-            uVar9 = phVar17[6].field_0xe;
-            uVar10 = phVar17[6].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x50) = *(longlong *)(phVar17 + 6);
-            pJVar15->m_data[0x58] = uVar3;
-            pJVar15->m_data[0x59] = uVar4;
-            pJVar15->m_data[0x5a] = uVar5;
-            pJVar15->m_data[0x5b] = uVar6;
-            pJVar15->m_data[0x5c] = uVar7;
-            pJVar15->m_data[0x5d] = uVar8;
-            pJVar15->m_data[0x5e] = uVar9;
-            pJVar15->m_data[0x5f] = uVar10;
-            uVar3 = phVar17[7].field_0x8;
-            uVar4 = phVar17[7].field_0x9;
-            uVar5 = phVar17[7].field_0xa;
-            uVar6 = phVar17[7].field_0xb;
-            uVar7 = phVar17[7].field_0xc;
-            uVar8 = phVar17[7].field_0xd;
-            uVar9 = phVar17[7].field_0xe;
-            uVar10 = phVar17[7].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x60) = *(longlong *)(phVar17 + 7);
-            pJVar15->m_data[0x68] = uVar3;
-            pJVar15->m_data[0x69] = uVar4;
-            pJVar15->m_data[0x6a] = uVar5;
-            pJVar15->m_data[0x6b] = uVar6;
-            pJVar15->m_data[0x6c] = uVar7;
-            pJVar15->m_data[0x6d] = uVar8;
-            pJVar15->m_data[0x6e] = uVar9;
-            pJVar15->m_data[0x6f] = uVar10;
-            lVar18 = lVar18 + -1;
-            pJVar15 = (JobQueueEntry *)(pJVar15->m_data + 0x70);
-            phVar17 = phVar17 + 8;
-          } while (lVar18 != 0);
+            lVar1 = *(longlong *)&phVar14->field_0x8;
+            pJVar12->_padding_ = *(longlong *)phVar14;
+            pJVar12->_padding_ = lVar1;
+            uVar2 = phVar14[1].field_0x8;
+            uVar3 = phVar14[1].field_0x9;
+            uVar4 = phVar14[1].field_0xa;
+            uVar5 = phVar14[1].field_0xb;
+            uVar6 = phVar14[1].field_0xc;
+            uVar7 = phVar14[1].field_0xd;
+            uVar8 = phVar14[1].field_0xe;
+            uVar9 = phVar14[1].field_0xf;
+            *(longlong *)pJVar12->m_data = *(longlong *)(phVar14 + 1);
+            pJVar12->m_data[8] = uVar2;
+            pJVar12->m_data[9] = uVar3;
+            pJVar12->m_data[10] = uVar4;
+            pJVar12->m_data[0xb] = uVar5;
+            pJVar12->m_data[0xc] = uVar6;
+            pJVar12->m_data[0xd] = uVar7;
+            pJVar12->m_data[0xe] = uVar8;
+            pJVar12->m_data[0xf] = uVar9;
+            uVar2 = phVar14[2].field_0x8;
+            uVar3 = phVar14[2].field_0x9;
+            uVar4 = phVar14[2].field_0xa;
+            uVar5 = phVar14[2].field_0xb;
+            uVar6 = phVar14[2].field_0xc;
+            uVar7 = phVar14[2].field_0xd;
+            uVar8 = phVar14[2].field_0xe;
+            uVar9 = phVar14[2].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x10) = *(longlong *)(phVar14 + 2);
+            pJVar12->m_data[0x18] = uVar2;
+            pJVar12->m_data[0x19] = uVar3;
+            pJVar12->m_data[0x1a] = uVar4;
+            pJVar12->m_data[0x1b] = uVar5;
+            pJVar12->m_data[0x1c] = uVar6;
+            pJVar12->m_data[0x1d] = uVar7;
+            pJVar12->m_data[0x1e] = uVar8;
+            pJVar12->m_data[0x1f] = uVar9;
+            uVar2 = phVar14[3].field_0x8;
+            uVar3 = phVar14[3].field_0x9;
+            uVar4 = phVar14[3].field_0xa;
+            uVar5 = phVar14[3].field_0xb;
+            uVar6 = phVar14[3].field_0xc;
+            uVar7 = phVar14[3].field_0xd;
+            uVar8 = phVar14[3].field_0xe;
+            uVar9 = phVar14[3].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x20) = *(longlong *)(phVar14 + 3);
+            pJVar12->m_data[0x28] = uVar2;
+            pJVar12->m_data[0x29] = uVar3;
+            pJVar12->m_data[0x2a] = uVar4;
+            pJVar12->m_data[0x2b] = uVar5;
+            pJVar12->m_data[0x2c] = uVar6;
+            pJVar12->m_data[0x2d] = uVar7;
+            pJVar12->m_data[0x2e] = uVar8;
+            pJVar12->m_data[0x2f] = uVar9;
+            uVar2 = phVar14[4].field_0x8;
+            uVar3 = phVar14[4].field_0x9;
+            uVar4 = phVar14[4].field_0xa;
+            uVar5 = phVar14[4].field_0xb;
+            uVar6 = phVar14[4].field_0xc;
+            uVar7 = phVar14[4].field_0xd;
+            uVar8 = phVar14[4].field_0xe;
+            uVar9 = phVar14[4].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x30) = *(longlong *)(phVar14 + 4);
+            pJVar12->m_data[0x38] = uVar2;
+            pJVar12->m_data[0x39] = uVar3;
+            pJVar12->m_data[0x3a] = uVar4;
+            pJVar12->m_data[0x3b] = uVar5;
+            pJVar12->m_data[0x3c] = uVar6;
+            pJVar12->m_data[0x3d] = uVar7;
+            pJVar12->m_data[0x3e] = uVar8;
+            pJVar12->m_data[0x3f] = uVar9;
+            uVar2 = phVar14[5].field_0x8;
+            uVar3 = phVar14[5].field_0x9;
+            uVar4 = phVar14[5].field_0xa;
+            uVar5 = phVar14[5].field_0xb;
+            uVar6 = phVar14[5].field_0xc;
+            uVar7 = phVar14[5].field_0xd;
+            uVar8 = phVar14[5].field_0xe;
+            uVar9 = phVar14[5].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x40) = *(longlong *)(phVar14 + 5);
+            pJVar12->m_data[0x48] = uVar2;
+            pJVar12->m_data[0x49] = uVar3;
+            pJVar12->m_data[0x4a] = uVar4;
+            pJVar12->m_data[0x4b] = uVar5;
+            pJVar12->m_data[0x4c] = uVar6;
+            pJVar12->m_data[0x4d] = uVar7;
+            pJVar12->m_data[0x4e] = uVar8;
+            pJVar12->m_data[0x4f] = uVar9;
+            uVar2 = phVar14[6].field_0x8;
+            uVar3 = phVar14[6].field_0x9;
+            uVar4 = phVar14[6].field_0xa;
+            uVar5 = phVar14[6].field_0xb;
+            uVar6 = phVar14[6].field_0xc;
+            uVar7 = phVar14[6].field_0xd;
+            uVar8 = phVar14[6].field_0xe;
+            uVar9 = phVar14[6].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x50) = *(longlong *)(phVar14 + 6);
+            pJVar12->m_data[0x58] = uVar2;
+            pJVar12->m_data[0x59] = uVar3;
+            pJVar12->m_data[0x5a] = uVar4;
+            pJVar12->m_data[0x5b] = uVar5;
+            pJVar12->m_data[0x5c] = uVar6;
+            pJVar12->m_data[0x5d] = uVar7;
+            pJVar12->m_data[0x5e] = uVar8;
+            pJVar12->m_data[0x5f] = uVar9;
+            uVar2 = phVar14[7].field_0x8;
+            uVar3 = phVar14[7].field_0x9;
+            uVar4 = phVar14[7].field_0xa;
+            uVar5 = phVar14[7].field_0xb;
+            uVar6 = phVar14[7].field_0xc;
+            uVar7 = phVar14[7].field_0xd;
+            uVar8 = phVar14[7].field_0xe;
+            uVar9 = phVar14[7].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x60) = *(longlong *)(phVar14 + 7);
+            pJVar12->m_data[0x68] = uVar2;
+            pJVar12->m_data[0x69] = uVar3;
+            pJVar12->m_data[0x6a] = uVar4;
+            pJVar12->m_data[0x6b] = uVar5;
+            pJVar12->m_data[0x6c] = uVar6;
+            pJVar12->m_data[0x6d] = uVar7;
+            pJVar12->m_data[0x6e] = uVar8;
+            pJVar12->m_data[0x6f] = uVar9;
+            lVar15 = lVar15 + -1;
+            pJVar12 = (JobQueueEntry *)(pJVar12->m_data + 0x70);
+            phVar14 = phVar14 + 8;
+          } while (lVar15 != 0);
         }
       }
       else {
-        if (iVar16 <= this_00->m_elementsInUse) {
-          if (iVar16 == 0) {
-            iVar16 = 8;
+        if (iVar13 <= this_00->m_elementsInUse) {
+          if (iVar13 == 0) {
+            iVar13 = 8;
           }
           else {
-            iVar16 = iVar16 * 2;
+            iVar13 = iVar13 * 2;
           }
-          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar16);
+          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar13);
         }
-        iVar16 = this_00->m_tail;
-        if (iVar16 == this_00->m_capacity) {
+        iVar13 = this_00->m_tail;
+        if (iVar13 == this_00->m_capacity) {
           this_00->m_tail = 0;
-          iVar16 = 0;
+          iVar13 = 0;
         }
-        if (this_00->m_data + iVar16 != (JobQueueEntry *)0x0) {
-          lVar18 = 2;
-          pJVar15 = this_00->m_data + iVar16;
-          phVar17 = local_268;
+        if (this_00->m_data + iVar13 != (JobQueueEntry *)0x0) {
+          lVar15 = 2;
+          pJVar12 = this_00->m_data + iVar13;
+          phVar14 = local_268;
           do {
-            lVar2 = *(longlong *)&phVar17->field_0x8;
-            pJVar15->_padding_ = *(longlong *)phVar17;
-            pJVar15->_padding_ = lVar2;
-            uVar3 = phVar17[1].field_0x8;
-            uVar4 = phVar17[1].field_0x9;
-            uVar5 = phVar17[1].field_0xa;
-            uVar6 = phVar17[1].field_0xb;
-            uVar7 = phVar17[1].field_0xc;
-            uVar8 = phVar17[1].field_0xd;
-            uVar9 = phVar17[1].field_0xe;
-            uVar10 = phVar17[1].field_0xf;
-            *(longlong *)pJVar15->m_data = *(longlong *)(phVar17 + 1);
-            pJVar15->m_data[8] = uVar3;
-            pJVar15->m_data[9] = uVar4;
-            pJVar15->m_data[10] = uVar5;
-            pJVar15->m_data[0xb] = uVar6;
-            pJVar15->m_data[0xc] = uVar7;
-            pJVar15->m_data[0xd] = uVar8;
-            pJVar15->m_data[0xe] = uVar9;
-            pJVar15->m_data[0xf] = uVar10;
-            uVar3 = phVar17[2].field_0x8;
-            uVar4 = phVar17[2].field_0x9;
-            uVar5 = phVar17[2].field_0xa;
-            uVar6 = phVar17[2].field_0xb;
-            uVar7 = phVar17[2].field_0xc;
-            uVar8 = phVar17[2].field_0xd;
-            uVar9 = phVar17[2].field_0xe;
-            uVar10 = phVar17[2].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x10) = *(longlong *)(phVar17 + 2);
-            pJVar15->m_data[0x18] = uVar3;
-            pJVar15->m_data[0x19] = uVar4;
-            pJVar15->m_data[0x1a] = uVar5;
-            pJVar15->m_data[0x1b] = uVar6;
-            pJVar15->m_data[0x1c] = uVar7;
-            pJVar15->m_data[0x1d] = uVar8;
-            pJVar15->m_data[0x1e] = uVar9;
-            pJVar15->m_data[0x1f] = uVar10;
-            uVar3 = phVar17[3].field_0x8;
-            uVar4 = phVar17[3].field_0x9;
-            uVar5 = phVar17[3].field_0xa;
-            uVar6 = phVar17[3].field_0xb;
-            uVar7 = phVar17[3].field_0xc;
-            uVar8 = phVar17[3].field_0xd;
-            uVar9 = phVar17[3].field_0xe;
-            uVar10 = phVar17[3].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x20) = *(longlong *)(phVar17 + 3);
-            pJVar15->m_data[0x28] = uVar3;
-            pJVar15->m_data[0x29] = uVar4;
-            pJVar15->m_data[0x2a] = uVar5;
-            pJVar15->m_data[0x2b] = uVar6;
-            pJVar15->m_data[0x2c] = uVar7;
-            pJVar15->m_data[0x2d] = uVar8;
-            pJVar15->m_data[0x2e] = uVar9;
-            pJVar15->m_data[0x2f] = uVar10;
-            uVar3 = phVar17[4].field_0x8;
-            uVar4 = phVar17[4].field_0x9;
-            uVar5 = phVar17[4].field_0xa;
-            uVar6 = phVar17[4].field_0xb;
-            uVar7 = phVar17[4].field_0xc;
-            uVar8 = phVar17[4].field_0xd;
-            uVar9 = phVar17[4].field_0xe;
-            uVar10 = phVar17[4].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x30) = *(longlong *)(phVar17 + 4);
-            pJVar15->m_data[0x38] = uVar3;
-            pJVar15->m_data[0x39] = uVar4;
-            pJVar15->m_data[0x3a] = uVar5;
-            pJVar15->m_data[0x3b] = uVar6;
-            pJVar15->m_data[0x3c] = uVar7;
-            pJVar15->m_data[0x3d] = uVar8;
-            pJVar15->m_data[0x3e] = uVar9;
-            pJVar15->m_data[0x3f] = uVar10;
-            uVar3 = phVar17[5].field_0x8;
-            uVar4 = phVar17[5].field_0x9;
-            uVar5 = phVar17[5].field_0xa;
-            uVar6 = phVar17[5].field_0xb;
-            uVar7 = phVar17[5].field_0xc;
-            uVar8 = phVar17[5].field_0xd;
-            uVar9 = phVar17[5].field_0xe;
-            uVar10 = phVar17[5].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x40) = *(longlong *)(phVar17 + 5);
-            pJVar15->m_data[0x48] = uVar3;
-            pJVar15->m_data[0x49] = uVar4;
-            pJVar15->m_data[0x4a] = uVar5;
-            pJVar15->m_data[0x4b] = uVar6;
-            pJVar15->m_data[0x4c] = uVar7;
-            pJVar15->m_data[0x4d] = uVar8;
-            pJVar15->m_data[0x4e] = uVar9;
-            pJVar15->m_data[0x4f] = uVar10;
-            uVar3 = phVar17[6].field_0x8;
-            uVar4 = phVar17[6].field_0x9;
-            uVar5 = phVar17[6].field_0xa;
-            uVar6 = phVar17[6].field_0xb;
-            uVar7 = phVar17[6].field_0xc;
-            uVar8 = phVar17[6].field_0xd;
-            uVar9 = phVar17[6].field_0xe;
-            uVar10 = phVar17[6].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x50) = *(longlong *)(phVar17 + 6);
-            pJVar15->m_data[0x58] = uVar3;
-            pJVar15->m_data[0x59] = uVar4;
-            pJVar15->m_data[0x5a] = uVar5;
-            pJVar15->m_data[0x5b] = uVar6;
-            pJVar15->m_data[0x5c] = uVar7;
-            pJVar15->m_data[0x5d] = uVar8;
-            pJVar15->m_data[0x5e] = uVar9;
-            pJVar15->m_data[0x5f] = uVar10;
-            uVar3 = phVar17[7].field_0x8;
-            uVar4 = phVar17[7].field_0x9;
-            uVar5 = phVar17[7].field_0xa;
-            uVar6 = phVar17[7].field_0xb;
-            uVar7 = phVar17[7].field_0xc;
-            uVar8 = phVar17[7].field_0xd;
-            uVar9 = phVar17[7].field_0xe;
-            uVar10 = phVar17[7].field_0xf;
-            *(longlong *)(pJVar15->m_data + 0x60) = *(longlong *)(phVar17 + 7);
-            pJVar15->m_data[0x68] = uVar3;
-            pJVar15->m_data[0x69] = uVar4;
-            pJVar15->m_data[0x6a] = uVar5;
-            pJVar15->m_data[0x6b] = uVar6;
-            pJVar15->m_data[0x6c] = uVar7;
-            pJVar15->m_data[0x6d] = uVar8;
-            pJVar15->m_data[0x6e] = uVar9;
-            pJVar15->m_data[0x6f] = uVar10;
-            lVar18 = lVar18 + -1;
-            pJVar15 = (JobQueueEntry *)(pJVar15->m_data + 0x70);
-            phVar17 = phVar17 + 8;
-          } while (lVar18 != 0);
-          iVar16 = this_00->m_tail;
+            lVar1 = *(longlong *)&phVar14->field_0x8;
+            pJVar12->_padding_ = *(longlong *)phVar14;
+            pJVar12->_padding_ = lVar1;
+            uVar2 = phVar14[1].field_0x8;
+            uVar3 = phVar14[1].field_0x9;
+            uVar4 = phVar14[1].field_0xa;
+            uVar5 = phVar14[1].field_0xb;
+            uVar6 = phVar14[1].field_0xc;
+            uVar7 = phVar14[1].field_0xd;
+            uVar8 = phVar14[1].field_0xe;
+            uVar9 = phVar14[1].field_0xf;
+            *(longlong *)pJVar12->m_data = *(longlong *)(phVar14 + 1);
+            pJVar12->m_data[8] = uVar2;
+            pJVar12->m_data[9] = uVar3;
+            pJVar12->m_data[10] = uVar4;
+            pJVar12->m_data[0xb] = uVar5;
+            pJVar12->m_data[0xc] = uVar6;
+            pJVar12->m_data[0xd] = uVar7;
+            pJVar12->m_data[0xe] = uVar8;
+            pJVar12->m_data[0xf] = uVar9;
+            uVar2 = phVar14[2].field_0x8;
+            uVar3 = phVar14[2].field_0x9;
+            uVar4 = phVar14[2].field_0xa;
+            uVar5 = phVar14[2].field_0xb;
+            uVar6 = phVar14[2].field_0xc;
+            uVar7 = phVar14[2].field_0xd;
+            uVar8 = phVar14[2].field_0xe;
+            uVar9 = phVar14[2].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x10) = *(longlong *)(phVar14 + 2);
+            pJVar12->m_data[0x18] = uVar2;
+            pJVar12->m_data[0x19] = uVar3;
+            pJVar12->m_data[0x1a] = uVar4;
+            pJVar12->m_data[0x1b] = uVar5;
+            pJVar12->m_data[0x1c] = uVar6;
+            pJVar12->m_data[0x1d] = uVar7;
+            pJVar12->m_data[0x1e] = uVar8;
+            pJVar12->m_data[0x1f] = uVar9;
+            uVar2 = phVar14[3].field_0x8;
+            uVar3 = phVar14[3].field_0x9;
+            uVar4 = phVar14[3].field_0xa;
+            uVar5 = phVar14[3].field_0xb;
+            uVar6 = phVar14[3].field_0xc;
+            uVar7 = phVar14[3].field_0xd;
+            uVar8 = phVar14[3].field_0xe;
+            uVar9 = phVar14[3].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x20) = *(longlong *)(phVar14 + 3);
+            pJVar12->m_data[0x28] = uVar2;
+            pJVar12->m_data[0x29] = uVar3;
+            pJVar12->m_data[0x2a] = uVar4;
+            pJVar12->m_data[0x2b] = uVar5;
+            pJVar12->m_data[0x2c] = uVar6;
+            pJVar12->m_data[0x2d] = uVar7;
+            pJVar12->m_data[0x2e] = uVar8;
+            pJVar12->m_data[0x2f] = uVar9;
+            uVar2 = phVar14[4].field_0x8;
+            uVar3 = phVar14[4].field_0x9;
+            uVar4 = phVar14[4].field_0xa;
+            uVar5 = phVar14[4].field_0xb;
+            uVar6 = phVar14[4].field_0xc;
+            uVar7 = phVar14[4].field_0xd;
+            uVar8 = phVar14[4].field_0xe;
+            uVar9 = phVar14[4].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x30) = *(longlong *)(phVar14 + 4);
+            pJVar12->m_data[0x38] = uVar2;
+            pJVar12->m_data[0x39] = uVar3;
+            pJVar12->m_data[0x3a] = uVar4;
+            pJVar12->m_data[0x3b] = uVar5;
+            pJVar12->m_data[0x3c] = uVar6;
+            pJVar12->m_data[0x3d] = uVar7;
+            pJVar12->m_data[0x3e] = uVar8;
+            pJVar12->m_data[0x3f] = uVar9;
+            uVar2 = phVar14[5].field_0x8;
+            uVar3 = phVar14[5].field_0x9;
+            uVar4 = phVar14[5].field_0xa;
+            uVar5 = phVar14[5].field_0xb;
+            uVar6 = phVar14[5].field_0xc;
+            uVar7 = phVar14[5].field_0xd;
+            uVar8 = phVar14[5].field_0xe;
+            uVar9 = phVar14[5].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x40) = *(longlong *)(phVar14 + 5);
+            pJVar12->m_data[0x48] = uVar2;
+            pJVar12->m_data[0x49] = uVar3;
+            pJVar12->m_data[0x4a] = uVar4;
+            pJVar12->m_data[0x4b] = uVar5;
+            pJVar12->m_data[0x4c] = uVar6;
+            pJVar12->m_data[0x4d] = uVar7;
+            pJVar12->m_data[0x4e] = uVar8;
+            pJVar12->m_data[0x4f] = uVar9;
+            uVar2 = phVar14[6].field_0x8;
+            uVar3 = phVar14[6].field_0x9;
+            uVar4 = phVar14[6].field_0xa;
+            uVar5 = phVar14[6].field_0xb;
+            uVar6 = phVar14[6].field_0xc;
+            uVar7 = phVar14[6].field_0xd;
+            uVar8 = phVar14[6].field_0xe;
+            uVar9 = phVar14[6].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x50) = *(longlong *)(phVar14 + 6);
+            pJVar12->m_data[0x58] = uVar2;
+            pJVar12->m_data[0x59] = uVar3;
+            pJVar12->m_data[0x5a] = uVar4;
+            pJVar12->m_data[0x5b] = uVar5;
+            pJVar12->m_data[0x5c] = uVar6;
+            pJVar12->m_data[0x5d] = uVar7;
+            pJVar12->m_data[0x5e] = uVar8;
+            pJVar12->m_data[0x5f] = uVar9;
+            uVar2 = phVar14[7].field_0x8;
+            uVar3 = phVar14[7].field_0x9;
+            uVar4 = phVar14[7].field_0xa;
+            uVar5 = phVar14[7].field_0xb;
+            uVar6 = phVar14[7].field_0xc;
+            uVar7 = phVar14[7].field_0xd;
+            uVar8 = phVar14[7].field_0xe;
+            uVar9 = phVar14[7].field_0xf;
+            *(longlong *)(pJVar12->m_data + 0x60) = *(longlong *)(phVar14 + 7);
+            pJVar12->m_data[0x68] = uVar2;
+            pJVar12->m_data[0x69] = uVar3;
+            pJVar12->m_data[0x6a] = uVar4;
+            pJVar12->m_data[0x6b] = uVar5;
+            pJVar12->m_data[0x6c] = uVar6;
+            pJVar12->m_data[0x6d] = uVar7;
+            pJVar12->m_data[0x6e] = uVar8;
+            pJVar12->m_data[0x6f] = uVar9;
+            lVar15 = lVar15 + -1;
+            pJVar12 = (JobQueueEntry *)(pJVar12->m_data + 0x70);
+            phVar14 = phVar14 + 8;
+          } while (lVar15 != 0);
+          iVar13 = this_00->m_tail;
         }
-        this_00->m_tail = iVar16 + 1;
+        this_00->m_tail = iVar13 + 1;
       }
       this_00->m_elementsInUse = this_00->m_elementsInUse + 1;
-      checkQueueAndReleaseOneWaitingThread(this,iVar13,pDVar14);
-      iVar20 = iVar20 + 1;
-      lVar19 = lVar19 + 8;
+      checkQueueAndReleaseOneWaitingThread(this,queueIndex,data);
+      iVar17 = iVar17 + 1;
+      lVar16 = lVar16 + 8;
       this_01 = local_270;
-    } while (iVar20 < param_1->m_size);
+    } while (iVar17 < jobs->m_size);
   }
   unlockQueue((LPCRITICAL_SECTION)this);
   if (this_01 != (hkMonitorStream *)0x0) {
@@ -1735,16 +1732,16 @@ hkJobQueue::addJobBatch(hkJobQueue *this,hkArrayBase<hkJob_*> *param_1,JobPriori
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::setWaitPolicy(hkJobQueue *this,WaitPolicy param_1)
+void __thiscall hkJobQueue::setWaitPolicy(hkJobQueue *this,WaitPolicy waitPolicy)
 
 {
-  DynamicData *pDVar1;
+  DynamicData *data;
   char local_228 [544];
   
-  pDVar1 = lockQueue(this,local_228);
-  this->m_data->m_waitPolicy = param_1;
-  if (param_1 == WAIT_UNTIL_ALL_WORK_COMPLETE) {
-    releaseWaitingThreads(this,pDVar1);
+  data = lockQueue(this,local_228);
+  this->m_data->m_waitPolicy = waitPolicy;
+  if (waitPolicy == WAIT_UNTIL_ALL_WORK_COMPLETE) {
+    releaseWaitingThreads(this,data);
   }
   unlockQueue((LPCRITICAL_SECTION)this);
   return;
@@ -1777,7 +1774,7 @@ int __thiscall hkJobQueue::getMasterThreadFinishingFlags(hkJobQueue *this)
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::setMasterThreadFinishingFlags(hkJobQueue *this,int param_1)
+void __thiscall hkJobQueue::setMasterThreadFinishingFlags(hkJobQueue *this,int flags)
 
 {
   char cVar1;
@@ -1785,7 +1782,7 @@ void __thiscall hkJobQueue::setMasterThreadFinishingFlags(hkJobQueue *this,int p
   char local_228 [544];
   
   pDVar2 = lockQueue(this,local_228);
-  this->m_data->m_masterThreadFinishingFlags = param_1;
+  this->m_data->m_masterThreadFinishingFlags = flags;
   cVar1 = *(char *)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
   if (pDVar2->m_numThreadsWaiting[cVar1] != 0) {
     pDVar2->m_numThreadsWaiting[cVar1] = pDVar2->m_numThreadsWaiting[cVar1] - 1;
@@ -1808,8 +1805,8 @@ void __thiscall hkJobQueue::setMasterThreadFinishingFlags(hkJobQueue *this,int p
 
 JobStatus __thiscall
 hkJobQueue::findJobInternal
-          (hkJobQueue *this,int param_1,DynamicData *param_2,WaitStatus param_3,
-          JobQueueEntry *param_4)
+          (hkJobQueue *this,int queueIndexOfNewJob,DynamicData *data,WaitStatus waitStatus,
+          JobQueueEntry *jobOut)
 
 {
   hkQueue<hkJobQueue::JobQueueEntry> *this_00;
@@ -1829,13 +1826,13 @@ hkJobQueue::findJobInternal
   uint uVar14;
   schar (*pasVar15) [22];
   JobQueueEntry *pJVar16;
-  int iVar17;
+  int queueIndex;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  DynamicData *pDVar20;
+  DynamicData *pDVar19;
+  longlong lVar20;
   longlong lVar21;
-  longlong lVar22;
-  uint uVar23;
+  uint uVar22;
   undefined1 auStack_168 [32];
   JobQueueEntry local_148;
   ulonglong local_48;
@@ -1851,25 +1848,25 @@ hkJobQueue::findJobInternal
                           (longlong)(int)pvVar7);
   }
   uVar14 = 0;
-  uVar19 = 0;
+  uVar18 = 0;
   pasVar15 = this->m_nextQueueToGet + iVar4;
   cVar1 = (*pasVar15)[0];
-  uVar18 = 0;
+  uVar17 = 0;
   if (-1 < cVar1) {
 LAB_142b4a9ad:
-    iVar17 = (int)cVar1;
+    queueIndex = (int)cVar1;
     pasVar15 = (schar (*) [22])(*pasVar15 + 1);
-    iVar4 = param_2->m_jobQueue[iVar17].m_elementsInUse;
-    this_00 = param_2->m_jobQueue + iVar17;
+    iVar4 = data->m_jobQueue[queueIndex].m_elementsInUse;
+    this_00 = data->m_jobQueue + queueIndex;
     if (iVar4 == 0) goto code_r0x000142b4a9c7;
     iVar2 = this_00->m_head;
-    lVar21 = 2;
+    lVar20 = 2;
     pJVar8 = &local_148;
     pJVar16 = this_00->m_data + iVar2;
     do {
-      lVar22 = pJVar16->_padding_;
+      lVar21 = pJVar16->_padding_;
       pJVar8->_padding_ = pJVar16->_padding_;
-      pJVar8->_padding_ = lVar22;
+      pJVar8->_padding_ = lVar21;
       uVar3 = *(undefined8 *)(pJVar16->m_data + 8);
       *(undefined8 *)pJVar8->m_data = *(undefined8 *)pJVar16->m_data;
       *(undefined8 *)(pJVar8->m_data + 8) = uVar3;
@@ -1891,66 +1888,66 @@ LAB_142b4a9ad:
       uVar3 = *(undefined8 *)(pJVar16->m_data + 0x68);
       *(undefined8 *)(pJVar8->m_data + 0x60) = *(undefined8 *)(pJVar16->m_data + 0x60);
       *(undefined8 *)(pJVar8->m_data + 0x68) = uVar3;
-      lVar21 = lVar21 + -1;
+      lVar20 = lVar20 + -1;
       pJVar8 = (JobQueueEntry *)(pJVar8->m_data + 0x70);
       pJVar16 = (JobQueueEntry *)(pJVar16->m_data + 0x70);
-    } while (lVar21 != 0);
+    } while (lVar20 != 0);
     uVar13 = iVar2 + 1;
     if (uVar13 == this_00->m_capacity) {
-      uVar13 = uVar18;
+      uVar13 = uVar17;
     }
     this_00->m_head = uVar13;
     this_00->m_elementsInUse = iVar4 + -1;
-    JVar5 = (*this->m_popJobFunc)(this,param_2,&local_148,param_4);
+    JVar5 = (*this->m_popJobFunc)(this,data,&local_148,jobOut);
     if (JVar5 == DO_NOT_POP_QUEUE_ENTRY) {
       hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront(this_00,&local_148);
-      checkQueueAndReleaseOneWaitingThread(this,iVar17,param_2);
+      checkQueueAndReleaseOneWaitingThread(this,queueIndex,data);
     }
-    param_2->m_numActiveJobs[local_148._padding_._1_1_] =
-         param_2->m_numActiveJobs[local_148._padding_._1_1_] + 1;
+    data->m_numActiveJobs[local_148._padding_._1_1_] =
+         data->m_numActiveJobs[local_148._padding_._1_1_] + 1;
     goto LAB_142b4a9d3;
   }
 LAB_142b4a9ce:
-  iVar17 = -1;
+  queueIndex = -1;
 LAB_142b4a9d3:
-  if ((param_1 != -1) && (param_1 != iVar17)) {
-    checkQueueAndReleaseOneWaitingThread(this,param_1,param_2);
+  if ((queueIndexOfNewJob != -1) && (queueIndexOfNewJob != queueIndex)) {
+    checkQueueAndReleaseOneWaitingThread(this,queueIndexOfNewJob,data);
   }
-  if (-1 < iVar17) {
+  if (-1 < queueIndex) {
     unlockQueue((LPCRITICAL_SECTION)this);
     return GOT_NEXT_JOB;
   }
-  lVar21 = (longlong)this->m_cpuSemaphoreBegin;
-  lVar22 = (longlong)this->m_directMapSemaphoreEnd;
-  if (lVar21 < lVar22) {
-    uVar13 = uVar18;
-    if (1 < lVar22 - lVar21) {
-      piVar12 = &param_2->m_jobQueue[lVar21 + 1].m_elementsInUse;
-      lVar9 = ((lVar22 - lVar21) - 2U >> 1) + 1;
-      lVar21 = lVar21 + lVar9 * 2;
+  lVar20 = (longlong)this->m_cpuSemaphoreBegin;
+  lVar21 = (longlong)this->m_directMapSemaphoreEnd;
+  if (lVar20 < lVar21) {
+    uVar13 = uVar17;
+    if (1 < lVar21 - lVar20) {
+      piVar12 = &data->m_jobQueue[lVar20 + 1].m_elementsInUse;
+      lVar9 = ((lVar21 - lVar20) - 2U >> 1) + 1;
+      lVar20 = lVar20 + lVar9 * 2;
       uVar13 = uVar14;
-      uVar19 = uVar14;
+      uVar18 = uVar14;
       do {
         uVar13 = uVar13 + piVar12[-6];
-        uVar19 = uVar19 + *piVar12;
+        uVar18 = uVar18 + *piVar12;
         piVar12 = piVar12 + 0xc;
         lVar9 = lVar9 + -1;
       } while (lVar9 != 0);
     }
-    uVar23 = uVar18;
-    if (lVar21 < lVar22) {
-      uVar23 = param_2->m_jobQueue[lVar21].m_elementsInUse;
+    uVar22 = uVar17;
+    if (lVar20 < lVar21) {
+      uVar22 = data->m_jobQueue[lVar20].m_elementsInUse;
     }
-    if (uVar23 + uVar13 + uVar19 == 0) goto LAB_142b4ab56;
+    if (uVar22 + uVar13 + uVar18 == 0) goto LAB_142b4ab56;
 LAB_142b4ac16:
-    if (param_3 == DO_NOT_WAIT_FOR_NEXT_JOB) {
+    if (waitStatus == DO_NOT_WAIT_FOR_NEXT_JOB) {
       unlockQueue((LPCRITICAL_SECTION)this);
       JVar6 = NO_JOBS_AVAILABLE;
     }
     else {
       pvVar7 = TlsGetValue(hkThreadNumber.m_slotID);
       cVar1 = *(char *)((this->m_cpuThreadIndexToSemaphoreIndex)._padding_ + (longlong)(int)pvVar7);
-      param_2->m_numThreadsWaiting[cVar1] = param_2->m_numThreadsWaiting[cVar1] + 1;
+      data->m_numThreadsWaiting[cVar1] = data->m_numThreadsWaiting[cVar1] + 1;
       unlockQueue((LPCRITICAL_SECTION)this);
       phVar10 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
       if (phVar10 != (hkMonitorStream *)0x0) {
@@ -1966,41 +1963,41 @@ LAB_142b4ac16:
   }
   else {
 LAB_142b4ab56:
-    pDVar20 = param_2;
-    uVar19 = uVar14;
+    pDVar19 = data;
+    uVar18 = uVar14;
     if (0 < this->m_numJobTypes) {
       do {
-        if ((0 < pDVar20->m_numActiveJobs[0]) ||
+        if ((0 < pDVar19->m_numActiveJobs[0]) ||
            (iVar4 = 0,
-           param_2->m_jobQueue[(int)(this->m_cpuTypesQueuesBegin + uVar14)].m_elementsInUse != 0)) {
+           data->m_jobQueue[(int)(this->m_cpuTypesQueuesBegin + uVar14)].m_elementsInUse != 0)) {
           iVar4 = 1;
         }
         bVar11 = (byte)uVar14;
         uVar14 = uVar14 + 1;
-        uVar18 = uVar19 | iVar4 << (bVar11 & 0x1f);
-        pDVar20 = (DynamicData *)(pDVar20->m_numActiveJobs + 1);
-        uVar19 = uVar18;
+        uVar17 = uVar18 | iVar4 << (bVar11 & 0x1f);
+        pDVar19 = (DynamicData *)(pDVar19->m_numActiveJobs + 1);
+        uVar18 = uVar17;
       } while ((int)uVar14 < this->m_numJobTypes);
     }
-    if ((param_2->m_masterThreadFinishingFlags & uVar18) == 0) {
+    if ((data->m_masterThreadFinishingFlags & uVar17) == 0) {
       pvVar7 = TlsGetValue(hkThreadNumber.m_slotID);
       if ((int)pvVar7 != 0) {
         cVar1 = *(char *)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_;
-        if (param_2->m_numThreadsWaiting[cVar1] != 0) {
-          param_2->m_numThreadsWaiting[cVar1] = param_2->m_numThreadsWaiting[cVar1] - 1;
+        if (data->m_numThreadsWaiting[cVar1] != 0) {
+          data->m_numThreadsWaiting[cVar1] = data->m_numThreadsWaiting[cVar1] - 1;
           hkSemaphore::release
                     (this->m_queueSemaphores
                      [*(char *)(this->m_cpuThreadIndexToSemaphoreIndex)._padding_],1);
         }
         goto LAB_142b4ac0c;
       }
-      if (uVar18 == 0) goto LAB_142b4abb2;
+      if (uVar17 == 0) goto LAB_142b4abb2;
     }
     else {
 LAB_142b4ac0c:
-      if ((uVar18 != 0) || (param_2->m_waitPolicy == WAIT_INDEFINITELY)) goto LAB_142b4ac16;
+      if ((uVar17 != 0) || (data->m_waitPolicy == WAIT_INDEFINITELY)) goto LAB_142b4ac16;
 LAB_142b4abb2:
-      releaseWaitingThreads(this,param_2);
+      releaseWaitingThreads(this,data);
     }
     unlockQueue((LPCRITICAL_SECTION)this);
     JVar6 = ALL_JOBS_FINISHED;
@@ -2020,13 +2017,13 @@ code_r0x000142b4a9c7:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::finishJob(hkJobQueue *this,JobQueueEntry *param_1,FinishJobFlag param_2)
+void __thiscall hkJobQueue::finishJob(hkJobQueue *this,JobQueueEntry *oldJob,FinishJobFlag flag)
 
 {
   JobCreationStatus JVar1;
-  int iVar2;
+  int queueIndex;
   hkMonitorStream *this_00;
-  DynamicData *pDVar3;
+  DynamicData *data;
   undefined1 auStack_388 [32];
   char local_368 [544];
   undefined1 local_148 [16];
@@ -2038,23 +2035,23 @@ void __thiscall hkJobQueue::finishJob(hkJobQueue *this,JobQueueEntry *param_1,Fi
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtfinishJob");
   }
-  pDVar3 = lockQueue(this,local_368);
-  JVar1 = (*this->m_finishJobFunc)(this,pDVar3,param_1,(JobQueueEntryInput *)local_148);
+  data = lockQueue(this,local_368);
+  JVar1 = (*this->m_finishJobFunc)(this,data,oldJob,(JobQueueEntryInput *)local_148);
   if (JVar1 == JOB_CREATED) {
-    iVar2 = getQueueIndexForJob(this,(hkJob *)(local_148 + 0x10));
+    queueIndex = getQueueIndexForJob(this,(hkJob *)(local_148 + 0x10));
     if (local_148._0_4_ == 0) {
       hkQueue<hkJobQueue::JobQueueEntry>::enqueueInFront
-                (pDVar3->m_jobQueue + iVar2,(JobQueueEntry *)(local_148 + 0x10));
+                (data->m_jobQueue + queueIndex,(JobQueueEntry *)(local_148 + 0x10));
     }
     else {
       hkQueue<hkJobQueue::JobQueueEntry>::enqueue
-                (pDVar3->m_jobQueue + iVar2,(JobQueueEntry *)(local_148 + 0x10));
+                (data->m_jobQueue + queueIndex,(JobQueueEntry *)(local_148 + 0x10));
     }
-    checkQueueAndReleaseOneWaitingThread(this,iVar2,pDVar3);
+    checkQueueAndReleaseOneWaitingThread(this,queueIndex,data);
   }
-  if (param_2 == FINISH_FLAG_NORMAL) {
-    pDVar3->m_numActiveJobs[*(byte *)((longlong)&param_1->_padding_ + 1)] =
-         pDVar3->m_numActiveJobs[*(byte *)((longlong)&param_1->_padding_ + 1)] + -1;
+  if (flag == FINISH_FLAG_NORMAL) {
+    data->m_numActiveJobs[*(byte *)((longlong)&oldJob->_padding_ + 1)] =
+         data->m_numActiveJobs[*(byte *)((longlong)&oldJob->_padding_ + 1)] + -1;
   }
   unlockQueue((LPCRITICAL_SECTION)this);
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -2073,21 +2070,21 @@ void __thiscall hkJobQueue::finishJob(hkJobQueue *this,JobQueueEntry *param_1,Fi
 
 JobStatus __thiscall
 hkJobQueue::finishJobAndGetNextJob
-          (hkJobQueue *this,JobQueueEntry *param_1,JobQueueEntry *param_2,WaitStatus param_3)
+          (hkJobQueue *this,JobQueueEntry *oldJob,JobQueueEntry *jobOut,WaitStatus waitStatus)
 
 {
   hkQueue<hkJobQueue::JobQueueEntry> *this_00;
   longlong lVar1;
   JobCreationStatus JVar2;
-  int iVar3;
-  JobStatus JVar4;
+  int queueIndexOfNewJob;
+  JobStatus JVar3;
   hkMonitorStream *this_01;
-  DynamicData *pDVar5;
-  JobQueueEntry *pJVar6;
+  DynamicData *data;
+  JobQueueEntry *pJVar4;
+  int iVar5;
+  longlong *plVar6;
   int iVar7;
-  longlong *plVar8;
-  int iVar9;
-  longlong lVar10;
+  longlong lVar8;
   undefined1 auStackY_3a8 [32];
   char local_378 [544];
   undefined1 local_158 [272];
@@ -2099,130 +2096,130 @@ hkJobQueue::finishJobAndGetNextJob
     hkMonitorStream::timerBegin(this_01,"TtGetNextJob");
   }
   do {
-    pDVar5 = lockQueue(this,local_378);
-    iVar3 = -1;
-    if (param_1 != (JobQueueEntry *)0x0) {
-      JVar2 = (*this->m_finishJobFunc)(this,pDVar5,param_1,(JobQueueEntryInput *)local_158);
-      iVar3 = -1;
+    data = lockQueue(this,local_378);
+    queueIndexOfNewJob = -1;
+    if (oldJob != (JobQueueEntry *)0x0) {
+      JVar2 = (*this->m_finishJobFunc)(this,data,oldJob,(JobQueueEntryInput *)local_158);
+      queueIndexOfNewJob = -1;
       if (JVar2 == JOB_CREATED) {
-        iVar3 = getQueueIndexForJob(this,(hkJob *)(local_158 + 0x10));
-        iVar7 = pDVar5->m_jobQueue[iVar3].m_elementsInUse;
-        this_00 = pDVar5->m_jobQueue + iVar3;
-        iVar9 = pDVar5->m_jobQueue[iVar3].m_capacity;
+        queueIndexOfNewJob = getQueueIndexForJob(this,(hkJob *)(local_158 + 0x10));
+        iVar5 = data->m_jobQueue[queueIndexOfNewJob].m_elementsInUse;
+        this_00 = data->m_jobQueue + queueIndexOfNewJob;
+        iVar7 = data->m_jobQueue[queueIndexOfNewJob].m_capacity;
         if (local_158._0_4_ == 0) {
-          if (iVar9 <= iVar7) {
-            if (iVar9 == 0) {
-              iVar9 = 8;
+          if (iVar7 <= iVar5) {
+            if (iVar7 == 0) {
+              iVar7 = 8;
             }
             else {
-              iVar9 = iVar9 * 2;
+              iVar7 = iVar7 * 2;
             }
-            hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar9);
+            hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar7);
           }
-          iVar7 = this_00->m_head;
-          if (iVar7 == 0) {
-            iVar7 = this_00->m_capacity;
+          iVar5 = this_00->m_head;
+          if (iVar5 == 0) {
+            iVar5 = this_00->m_capacity;
           }
-          this_00->m_head = iVar7 + -1;
-          if (this_00->m_data + (longlong)iVar7 + -1 != (JobQueueEntry *)0x0) {
-            lVar10 = 2;
-            pJVar6 = this_00->m_data + (longlong)iVar7 + -1;
-            plVar8 = (longlong *)(local_158 + 0x10);
+          this_00->m_head = iVar5 + -1;
+          if (this_00->m_data + (longlong)iVar5 + -1 != (JobQueueEntry *)0x0) {
+            lVar8 = 2;
+            pJVar4 = this_00->m_data + (longlong)iVar5 + -1;
+            plVar6 = (longlong *)(local_158 + 0x10);
             do {
-              lVar1 = plVar8[1];
-              pJVar6->_padding_ = *plVar8;
-              pJVar6->_padding_ = lVar1;
-              lVar1 = plVar8[3];
-              *(longlong *)pJVar6->m_data = plVar8[2];
-              *(longlong *)(pJVar6->m_data + 8) = lVar1;
-              lVar1 = plVar8[5];
-              *(longlong *)(pJVar6->m_data + 0x10) = plVar8[4];
-              *(longlong *)(pJVar6->m_data + 0x18) = lVar1;
-              lVar1 = plVar8[7];
-              *(longlong *)(pJVar6->m_data + 0x20) = plVar8[6];
-              *(longlong *)(pJVar6->m_data + 0x28) = lVar1;
-              lVar1 = plVar8[9];
-              *(longlong *)(pJVar6->m_data + 0x30) = plVar8[8];
-              *(longlong *)(pJVar6->m_data + 0x38) = lVar1;
-              lVar1 = plVar8[0xb];
-              *(longlong *)(pJVar6->m_data + 0x40) = plVar8[10];
-              *(longlong *)(pJVar6->m_data + 0x48) = lVar1;
-              lVar1 = plVar8[0xd];
-              *(longlong *)(pJVar6->m_data + 0x50) = plVar8[0xc];
-              *(longlong *)(pJVar6->m_data + 0x58) = lVar1;
-              lVar1 = plVar8[0xf];
-              *(longlong *)(pJVar6->m_data + 0x60) = plVar8[0xe];
-              *(longlong *)(pJVar6->m_data + 0x68) = lVar1;
-              lVar10 = lVar10 + -1;
-              pJVar6 = (JobQueueEntry *)(pJVar6->m_data + 0x70);
-              plVar8 = plVar8 + 0x10;
-            } while (lVar10 != 0);
+              lVar1 = plVar6[1];
+              pJVar4->_padding_ = *plVar6;
+              pJVar4->_padding_ = lVar1;
+              lVar1 = plVar6[3];
+              *(longlong *)pJVar4->m_data = plVar6[2];
+              *(longlong *)(pJVar4->m_data + 8) = lVar1;
+              lVar1 = plVar6[5];
+              *(longlong *)(pJVar4->m_data + 0x10) = plVar6[4];
+              *(longlong *)(pJVar4->m_data + 0x18) = lVar1;
+              lVar1 = plVar6[7];
+              *(longlong *)(pJVar4->m_data + 0x20) = plVar6[6];
+              *(longlong *)(pJVar4->m_data + 0x28) = lVar1;
+              lVar1 = plVar6[9];
+              *(longlong *)(pJVar4->m_data + 0x30) = plVar6[8];
+              *(longlong *)(pJVar4->m_data + 0x38) = lVar1;
+              lVar1 = plVar6[0xb];
+              *(longlong *)(pJVar4->m_data + 0x40) = plVar6[10];
+              *(longlong *)(pJVar4->m_data + 0x48) = lVar1;
+              lVar1 = plVar6[0xd];
+              *(longlong *)(pJVar4->m_data + 0x50) = plVar6[0xc];
+              *(longlong *)(pJVar4->m_data + 0x58) = lVar1;
+              lVar1 = plVar6[0xf];
+              *(longlong *)(pJVar4->m_data + 0x60) = plVar6[0xe];
+              *(longlong *)(pJVar4->m_data + 0x68) = lVar1;
+              lVar8 = lVar8 + -1;
+              pJVar4 = (JobQueueEntry *)(pJVar4->m_data + 0x70);
+              plVar6 = plVar6 + 0x10;
+            } while (lVar8 != 0);
           }
         }
         else {
-          if (iVar9 <= iVar7) {
-            if (iVar9 == 0) {
-              iVar9 = 8;
+          if (iVar7 <= iVar5) {
+            if (iVar7 == 0) {
+              iVar7 = 8;
             }
             else {
-              iVar9 = iVar9 * 2;
+              iVar7 = iVar7 * 2;
             }
-            hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar9);
+            hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar7);
           }
-          iVar7 = this_00->m_tail;
-          if (iVar7 == this_00->m_capacity) {
+          iVar5 = this_00->m_tail;
+          if (iVar5 == this_00->m_capacity) {
             this_00->m_tail = 0;
-            iVar7 = 0;
+            iVar5 = 0;
           }
-          if (this_00->m_data + iVar7 != (JobQueueEntry *)0x0) {
-            lVar10 = 2;
-            pJVar6 = this_00->m_data + iVar7;
-            plVar8 = (longlong *)(local_158 + 0x10);
+          if (this_00->m_data + iVar5 != (JobQueueEntry *)0x0) {
+            lVar8 = 2;
+            pJVar4 = this_00->m_data + iVar5;
+            plVar6 = (longlong *)(local_158 + 0x10);
             do {
-              lVar1 = plVar8[1];
-              pJVar6->_padding_ = *plVar8;
-              pJVar6->_padding_ = lVar1;
-              lVar1 = plVar8[3];
-              *(longlong *)pJVar6->m_data = plVar8[2];
-              *(longlong *)(pJVar6->m_data + 8) = lVar1;
-              lVar1 = plVar8[5];
-              *(longlong *)(pJVar6->m_data + 0x10) = plVar8[4];
-              *(longlong *)(pJVar6->m_data + 0x18) = lVar1;
-              lVar1 = plVar8[7];
-              *(longlong *)(pJVar6->m_data + 0x20) = plVar8[6];
-              *(longlong *)(pJVar6->m_data + 0x28) = lVar1;
-              lVar1 = plVar8[9];
-              *(longlong *)(pJVar6->m_data + 0x30) = plVar8[8];
-              *(longlong *)(pJVar6->m_data + 0x38) = lVar1;
-              lVar1 = plVar8[0xb];
-              *(longlong *)(pJVar6->m_data + 0x40) = plVar8[10];
-              *(longlong *)(pJVar6->m_data + 0x48) = lVar1;
-              lVar1 = plVar8[0xd];
-              *(longlong *)(pJVar6->m_data + 0x50) = plVar8[0xc];
-              *(longlong *)(pJVar6->m_data + 0x58) = lVar1;
-              lVar1 = plVar8[0xf];
-              *(longlong *)(pJVar6->m_data + 0x60) = plVar8[0xe];
-              *(longlong *)(pJVar6->m_data + 0x68) = lVar1;
-              lVar10 = lVar10 + -1;
-              pJVar6 = (JobQueueEntry *)(pJVar6->m_data + 0x70);
-              plVar8 = plVar8 + 0x10;
-            } while (lVar10 != 0);
-            iVar7 = this_00->m_tail;
+              lVar1 = plVar6[1];
+              pJVar4->_padding_ = *plVar6;
+              pJVar4->_padding_ = lVar1;
+              lVar1 = plVar6[3];
+              *(longlong *)pJVar4->m_data = plVar6[2];
+              *(longlong *)(pJVar4->m_data + 8) = lVar1;
+              lVar1 = plVar6[5];
+              *(longlong *)(pJVar4->m_data + 0x10) = plVar6[4];
+              *(longlong *)(pJVar4->m_data + 0x18) = lVar1;
+              lVar1 = plVar6[7];
+              *(longlong *)(pJVar4->m_data + 0x20) = plVar6[6];
+              *(longlong *)(pJVar4->m_data + 0x28) = lVar1;
+              lVar1 = plVar6[9];
+              *(longlong *)(pJVar4->m_data + 0x30) = plVar6[8];
+              *(longlong *)(pJVar4->m_data + 0x38) = lVar1;
+              lVar1 = plVar6[0xb];
+              *(longlong *)(pJVar4->m_data + 0x40) = plVar6[10];
+              *(longlong *)(pJVar4->m_data + 0x48) = lVar1;
+              lVar1 = plVar6[0xd];
+              *(longlong *)(pJVar4->m_data + 0x50) = plVar6[0xc];
+              *(longlong *)(pJVar4->m_data + 0x58) = lVar1;
+              lVar1 = plVar6[0xf];
+              *(longlong *)(pJVar4->m_data + 0x60) = plVar6[0xe];
+              *(longlong *)(pJVar4->m_data + 0x68) = lVar1;
+              lVar8 = lVar8 + -1;
+              pJVar4 = (JobQueueEntry *)(pJVar4->m_data + 0x70);
+              plVar6 = plVar6 + 0x10;
+            } while (lVar8 != 0);
+            iVar5 = this_00->m_tail;
           }
-          this_00->m_tail = iVar7 + 1;
+          this_00->m_tail = iVar5 + 1;
         }
         this_00->m_elementsInUse = this_00->m_elementsInUse + 1;
       }
-      pDVar5->m_numActiveJobs[*(byte *)((longlong)&param_1->_padding_ + 1)] =
-           pDVar5->m_numActiveJobs[*(byte *)((longlong)&param_1->_padding_ + 1)] + -1;
-      param_1 = (JobQueueEntry *)0x0;
+      data->m_numActiveJobs[*(byte *)((longlong)&oldJob->_padding_ + 1)] =
+           data->m_numActiveJobs[*(byte *)((longlong)&oldJob->_padding_ + 1)] + -1;
+      oldJob = (JobQueueEntry *)0x0;
     }
-    JVar4 = findJobInternal(this,iVar3,pDVar5,param_3,param_2);
-  } while (JVar4 == JOB_INVALID);
+    JVar3 = findJobInternal(this,queueIndexOfNewJob,data,waitStatus,jobOut);
+  } while (JVar3 == JOB_INVALID);
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
   }
-  return JVar4;
+  return JVar3;
 }
 
 
@@ -2231,7 +2228,7 @@ hkJobQueue::finishJobAndGetNextJob
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
 void __thiscall
-hkJobQueue::registerJobHandler(hkJobQueue *this,hkJobType param_1,hkJobHandlerFuncs *param_2)
+hkJobQueue::registerJobHandler(hkJobQueue *this,hkJobType jobId,hkJobHandlerFuncs *jobHandlerFuncs)
 
 {
   hkJobHandlerFuncs *phVar1;
@@ -2242,12 +2239,12 @@ hkJobQueue::registerJobHandler(hkJobQueue *this,hkJobType param_1,hkJobHandlerFu
   int iVar4;
   undefined4 uVar5;
   
-  iVar4 = param_2->m_numProcessJobFuncs;
-  uVar5 = *(undefined4 *)&param_2->field_0xc;
-  p_Var2 = param_2->m_popJobFunc;
-  p_Var3 = param_2->m_finishJobFunc;
-  phVar1 = this->m_jobFuncs + (int)param_1;
-  phVar1->m_processJobFuncs = param_2->m_processJobFuncs;
+  iVar4 = jobHandlerFuncs->m_numProcessJobFuncs;
+  uVar5 = *(undefined4 *)&jobHandlerFuncs->field_0xc;
+  p_Var2 = jobHandlerFuncs->m_popJobFunc;
+  p_Var3 = jobHandlerFuncs->m_finishJobFunc;
+  phVar1 = this->m_jobFuncs + (int)jobId;
+  phVar1->m_processJobFuncs = jobHandlerFuncs->m_processJobFuncs;
   phVar1->m_numProcessJobFuncs = iVar4;
   *(undefined4 *)&phVar1->field_0xc = uVar5;
   phVar1->m_popJobFunc = p_Var2;
@@ -2263,8 +2260,8 @@ hkJobQueue::registerJobHandler(hkJobQueue *this,hkJobType param_1,hkJobHandlerFu
 
 JobStatus __thiscall
 hkJobQueue::finishAddAndGetNextJob
-          (hkJobQueue *this,hkJobType param_1,JobPriority param_2,JobQueueEntry *param_3,
-          WaitStatus param_4)
+          (hkJobQueue *this,hkJobType oldJobType,JobPriority priority,JobQueueEntry *jobInOut,
+          WaitStatus waitStatus)
 
 {
   hkQueue<hkJobQueue::JobQueueEntry> *this_00;
@@ -2272,14 +2269,14 @@ hkJobQueue::finishAddAndGetNextJob
   bool bVar2;
   undefined8 uVar3;
   longlong lVar4;
-  int iVar5;
-  JobStatus JVar6;
+  int queueIndexOfNewJob;
+  JobStatus JVar5;
   hkMonitorStream *this_01;
-  DynamicData *pDVar7;
+  DynamicData *data;
+  JobQueueEntry *pJVar6;
+  int iVar7;
   JobQueueEntry *pJVar8;
-  int iVar9;
-  JobQueueEntry *pJVar10;
-  longlong lVar11;
+  longlong lVar9;
   char local_258 [544];
   
   this_01 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -2288,125 +2285,125 @@ hkJobQueue::finishAddAndGetNextJob
   }
   bVar2 = true;
   do {
-    pDVar7 = lockQueue(this,local_258);
-    iVar5 = -1;
+    data = lockQueue(this,local_258);
+    queueIndexOfNewJob = -1;
     if (bVar2) {
-      pDVar7->m_numActiveJobs[(int)param_1] = pDVar7->m_numActiveJobs[(int)param_1] + -1;
-      iVar5 = getQueueIndexForJob(this,(hkJob *)param_3);
-      iVar1 = pDVar7->m_jobQueue[iVar5].m_elementsInUse;
-      this_00 = pDVar7->m_jobQueue + iVar5;
-      iVar9 = pDVar7->m_jobQueue[iVar5].m_capacity;
-      if (param_2 == JOB_HIGH_PRIORITY) {
-        if (iVar9 <= iVar1) {
-          if (iVar9 == 0) {
-            iVar9 = 8;
+      data->m_numActiveJobs[(int)oldJobType] = data->m_numActiveJobs[(int)oldJobType] + -1;
+      queueIndexOfNewJob = getQueueIndexForJob(this,(hkJob *)jobInOut);
+      iVar1 = data->m_jobQueue[queueIndexOfNewJob].m_elementsInUse;
+      this_00 = data->m_jobQueue + queueIndexOfNewJob;
+      iVar7 = data->m_jobQueue[queueIndexOfNewJob].m_capacity;
+      if (priority == JOB_HIGH_PRIORITY) {
+        if (iVar7 <= iVar1) {
+          if (iVar7 == 0) {
+            iVar7 = 8;
           }
           else {
-            iVar9 = iVar9 * 2;
+            iVar7 = iVar7 * 2;
           }
-          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar9);
+          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar7);
         }
-        iVar9 = this_00->m_head;
-        if (iVar9 == 0) {
-          iVar9 = this_00->m_capacity;
+        iVar7 = this_00->m_head;
+        if (iVar7 == 0) {
+          iVar7 = this_00->m_capacity;
         }
-        this_00->m_head = iVar9 + -1;
-        if (this_00->m_data + (longlong)iVar9 + -1 != (JobQueueEntry *)0x0) {
-          lVar11 = 2;
-          pJVar8 = this_00->m_data + (longlong)iVar9 + -1;
-          pJVar10 = param_3;
+        this_00->m_head = iVar7 + -1;
+        if (this_00->m_data + (longlong)iVar7 + -1 != (JobQueueEntry *)0x0) {
+          lVar9 = 2;
+          pJVar6 = this_00->m_data + (longlong)iVar7 + -1;
+          pJVar8 = jobInOut;
           do {
-            lVar4 = pJVar10->_padding_;
-            pJVar8->_padding_ = pJVar10->_padding_;
-            pJVar8->_padding_ = lVar4;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 8);
-            *(undefined8 *)pJVar8->m_data = *(undefined8 *)pJVar10->m_data;
-            *(undefined8 *)(pJVar8->m_data + 8) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x18);
-            *(undefined8 *)(pJVar8->m_data + 0x10) = *(undefined8 *)(pJVar10->m_data + 0x10);
-            *(undefined8 *)(pJVar8->m_data + 0x18) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x28);
-            *(undefined8 *)(pJVar8->m_data + 0x20) = *(undefined8 *)(pJVar10->m_data + 0x20);
-            *(undefined8 *)(pJVar8->m_data + 0x28) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x38);
-            *(undefined8 *)(pJVar8->m_data + 0x30) = *(undefined8 *)(pJVar10->m_data + 0x30);
-            *(undefined8 *)(pJVar8->m_data + 0x38) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x48);
-            *(undefined8 *)(pJVar8->m_data + 0x40) = *(undefined8 *)(pJVar10->m_data + 0x40);
-            *(undefined8 *)(pJVar8->m_data + 0x48) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x58);
-            *(undefined8 *)(pJVar8->m_data + 0x50) = *(undefined8 *)(pJVar10->m_data + 0x50);
-            *(undefined8 *)(pJVar8->m_data + 0x58) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x68);
-            *(undefined8 *)(pJVar8->m_data + 0x60) = *(undefined8 *)(pJVar10->m_data + 0x60);
-            *(undefined8 *)(pJVar8->m_data + 0x68) = uVar3;
-            lVar11 = lVar11 + -1;
+            lVar4 = pJVar8->_padding_;
+            pJVar6->_padding_ = pJVar8->_padding_;
+            pJVar6->_padding_ = lVar4;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 8);
+            *(undefined8 *)pJVar6->m_data = *(undefined8 *)pJVar8->m_data;
+            *(undefined8 *)(pJVar6->m_data + 8) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x18);
+            *(undefined8 *)(pJVar6->m_data + 0x10) = *(undefined8 *)(pJVar8->m_data + 0x10);
+            *(undefined8 *)(pJVar6->m_data + 0x18) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x28);
+            *(undefined8 *)(pJVar6->m_data + 0x20) = *(undefined8 *)(pJVar8->m_data + 0x20);
+            *(undefined8 *)(pJVar6->m_data + 0x28) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x38);
+            *(undefined8 *)(pJVar6->m_data + 0x30) = *(undefined8 *)(pJVar8->m_data + 0x30);
+            *(undefined8 *)(pJVar6->m_data + 0x38) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x48);
+            *(undefined8 *)(pJVar6->m_data + 0x40) = *(undefined8 *)(pJVar8->m_data + 0x40);
+            *(undefined8 *)(pJVar6->m_data + 0x48) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x58);
+            *(undefined8 *)(pJVar6->m_data + 0x50) = *(undefined8 *)(pJVar8->m_data + 0x50);
+            *(undefined8 *)(pJVar6->m_data + 0x58) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x68);
+            *(undefined8 *)(pJVar6->m_data + 0x60) = *(undefined8 *)(pJVar8->m_data + 0x60);
+            *(undefined8 *)(pJVar6->m_data + 0x68) = uVar3;
+            lVar9 = lVar9 + -1;
+            pJVar6 = (JobQueueEntry *)(pJVar6->m_data + 0x70);
             pJVar8 = (JobQueueEntry *)(pJVar8->m_data + 0x70);
-            pJVar10 = (JobQueueEntry *)(pJVar10->m_data + 0x70);
-          } while (lVar11 != 0);
+          } while (lVar9 != 0);
         }
       }
       else {
-        if (iVar9 <= iVar1) {
-          if (iVar9 == 0) {
-            iVar9 = 8;
+        if (iVar7 <= iVar1) {
+          if (iVar7 == 0) {
+            iVar7 = 8;
           }
           else {
-            iVar9 = iVar9 * 2;
+            iVar7 = iVar7 * 2;
           }
-          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar9);
+          hkQueue<hkJobQueue::JobQueueEntry>::setCapacity(this_00,iVar7);
         }
-        iVar9 = this_00->m_tail;
-        if (iVar9 == this_00->m_capacity) {
+        iVar7 = this_00->m_tail;
+        if (iVar7 == this_00->m_capacity) {
           this_00->m_tail = 0;
-          iVar9 = 0;
+          iVar7 = 0;
         }
-        if (this_00->m_data + iVar9 != (JobQueueEntry *)0x0) {
-          lVar11 = 2;
-          pJVar8 = this_00->m_data + iVar9;
-          pJVar10 = param_3;
+        if (this_00->m_data + iVar7 != (JobQueueEntry *)0x0) {
+          lVar9 = 2;
+          pJVar6 = this_00->m_data + iVar7;
+          pJVar8 = jobInOut;
           do {
-            lVar4 = pJVar10->_padding_;
-            pJVar8->_padding_ = pJVar10->_padding_;
-            pJVar8->_padding_ = lVar4;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 8);
-            *(undefined8 *)pJVar8->m_data = *(undefined8 *)pJVar10->m_data;
-            *(undefined8 *)(pJVar8->m_data + 8) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x18);
-            *(undefined8 *)(pJVar8->m_data + 0x10) = *(undefined8 *)(pJVar10->m_data + 0x10);
-            *(undefined8 *)(pJVar8->m_data + 0x18) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x28);
-            *(undefined8 *)(pJVar8->m_data + 0x20) = *(undefined8 *)(pJVar10->m_data + 0x20);
-            *(undefined8 *)(pJVar8->m_data + 0x28) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x38);
-            *(undefined8 *)(pJVar8->m_data + 0x30) = *(undefined8 *)(pJVar10->m_data + 0x30);
-            *(undefined8 *)(pJVar8->m_data + 0x38) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x48);
-            *(undefined8 *)(pJVar8->m_data + 0x40) = *(undefined8 *)(pJVar10->m_data + 0x40);
-            *(undefined8 *)(pJVar8->m_data + 0x48) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x58);
-            *(undefined8 *)(pJVar8->m_data + 0x50) = *(undefined8 *)(pJVar10->m_data + 0x50);
-            *(undefined8 *)(pJVar8->m_data + 0x58) = uVar3;
-            uVar3 = *(undefined8 *)(pJVar10->m_data + 0x68);
-            *(undefined8 *)(pJVar8->m_data + 0x60) = *(undefined8 *)(pJVar10->m_data + 0x60);
-            *(undefined8 *)(pJVar8->m_data + 0x68) = uVar3;
-            lVar11 = lVar11 + -1;
+            lVar4 = pJVar8->_padding_;
+            pJVar6->_padding_ = pJVar8->_padding_;
+            pJVar6->_padding_ = lVar4;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 8);
+            *(undefined8 *)pJVar6->m_data = *(undefined8 *)pJVar8->m_data;
+            *(undefined8 *)(pJVar6->m_data + 8) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x18);
+            *(undefined8 *)(pJVar6->m_data + 0x10) = *(undefined8 *)(pJVar8->m_data + 0x10);
+            *(undefined8 *)(pJVar6->m_data + 0x18) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x28);
+            *(undefined8 *)(pJVar6->m_data + 0x20) = *(undefined8 *)(pJVar8->m_data + 0x20);
+            *(undefined8 *)(pJVar6->m_data + 0x28) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x38);
+            *(undefined8 *)(pJVar6->m_data + 0x30) = *(undefined8 *)(pJVar8->m_data + 0x30);
+            *(undefined8 *)(pJVar6->m_data + 0x38) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x48);
+            *(undefined8 *)(pJVar6->m_data + 0x40) = *(undefined8 *)(pJVar8->m_data + 0x40);
+            *(undefined8 *)(pJVar6->m_data + 0x48) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x58);
+            *(undefined8 *)(pJVar6->m_data + 0x50) = *(undefined8 *)(pJVar8->m_data + 0x50);
+            *(undefined8 *)(pJVar6->m_data + 0x58) = uVar3;
+            uVar3 = *(undefined8 *)(pJVar8->m_data + 0x68);
+            *(undefined8 *)(pJVar6->m_data + 0x60) = *(undefined8 *)(pJVar8->m_data + 0x60);
+            *(undefined8 *)(pJVar6->m_data + 0x68) = uVar3;
+            lVar9 = lVar9 + -1;
+            pJVar6 = (JobQueueEntry *)(pJVar6->m_data + 0x70);
             pJVar8 = (JobQueueEntry *)(pJVar8->m_data + 0x70);
-            pJVar10 = (JobQueueEntry *)(pJVar10->m_data + 0x70);
-          } while (lVar11 != 0);
-          iVar9 = this_00->m_tail;
+          } while (lVar9 != 0);
+          iVar7 = this_00->m_tail;
         }
-        this_00->m_tail = iVar9 + 1;
+        this_00->m_tail = iVar7 + 1;
       }
       this_00->m_elementsInUse = this_00->m_elementsInUse + 1;
       bVar2 = false;
     }
-    JVar6 = findJobInternal(this,iVar5,pDVar7,param_4,param_3);
-  } while (JVar6 == JOB_INVALID);
+    JVar5 = findJobInternal(this,queueIndexOfNewJob,data,waitStatus,jobInOut);
+  } while (JVar5 == JOB_INVALID);
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
   }
-  return JVar6;
+  return JVar5;
 }
 
 
@@ -2414,7 +2411,7 @@ hkJobQueue::finishAddAndGetNextJob
 
 /* WARNING: Enum "hkJobType": Some values do not have unique names */
 
-void __thiscall hkJobQueue::releaseWaitingThreads(hkJobQueue *this,DynamicData *param_1)
+void __thiscall hkJobQueue::releaseWaitingThreads(hkJobQueue *this,DynamicData *data)
 
 {
   ushort uVar1;
@@ -2425,7 +2422,7 @@ void __thiscall hkJobQueue::releaseWaitingThreads(hkJobQueue *this,DynamicData *
   
   iVar3 = 0;
   if (0 < this->m_numQueueSemaphores) {
-    puVar4 = param_1->m_numThreadsWaiting;
+    puVar4 = data->m_numThreadsWaiting;
     pphVar5 = this->m_queueSemaphores;
     do {
       uVar1 = *puVar4;
@@ -2491,105 +2488,105 @@ void __thiscall hkJobQueueHwSetup::~hkJobQueueHwSetup(hkJobQueueHwSetup *this)
 // 142B49F00  operator=  (line unknown)
 
 hkJobQueueHwSetup * __thiscall
-hkJobQueueHwSetup::operator=(hkJobQueueHwSetup *this,hkJobQueueHwSetup *param_1)
+hkJobQueueHwSetup::operator=(hkJobQueueHwSetup *this,hkJobQueueHwSetup *__that)
 
 {
-  hkArray<hkArray<int,hkContainerHeapAllocator>,hkContainerHeapAllocator> *phVar1;
-  int *piVar2;
-  int iVar3;
-  hkArray<int,hkContainerHeapAllocator> *phVar4;
+  hkArray<hkArray<int,hkContainerHeapAllocator>,hkContainerHeapAllocator> *array;
+  int *piVar1;
+  int numElem;
+  hkArray<int,hkContainerHeapAllocator> *src;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  undefined4 *puVar4;
   int iVar5;
-  hkMemoryAllocator *phVar6;
-  undefined4 *puVar7;
-  int iVar8;
-  uint *puVar9;
-  int *piVar10;
+  uint *puVar6;
+  int *piVar7;
+  longlong lVar8;
+  longlong lVar9;
+  longlong lVar10;
+  hkArray<int,hkContainerHeapAllocator> *dst;
   longlong lVar11;
-  longlong lVar12;
-  longlong lVar13;
-  hkArray<int,hkContainerHeapAllocator> *phVar14;
-  longlong lVar15;
   int local_res10 [2];
   
-  phVar1 = &this->m_threadIdsSharingCaches;
-  this->m_numCpuThreads = param_1->m_numCpuThreads;
-  iVar3 = *(int *)&(param_1->m_threadIdsSharingCaches).field_0x8;
-  phVar4 = *(hkArray<int,hkContainerHeapAllocator> **)&param_1->m_threadIdsSharingCaches;
-  phVar6 = hkMemHeapAllocator();
-  if ((int)(*(uint *)&(this->m_threadIdsSharingCaches).field_0xc & 0x3fffffff) < iVar3) {
-    hkArrayUtil::_reserve(phVar6,phVar1,iVar3,0x10);
+  array = &this->m_threadIdsSharingCaches;
+  this->m_numCpuThreads = __that->m_numCpuThreads;
+  numElem = *(int *)&(__that->m_threadIdsSharingCaches).field_0x8;
+  src = *(hkArray<int,hkContainerHeapAllocator> **)&__that->m_threadIdsSharingCaches;
+  phVar3 = hkMemHeapAllocator();
+  if ((int)(*(uint *)&(this->m_threadIdsSharingCaches).field_0xc & 0x3fffffff) < numElem) {
+    hkArrayUtil::_reserve(phVar3,array,numElem,0x10);
   }
-  iVar8 = *(int *)&(this->m_threadIdsSharingCaches).field_0x8;
-  phVar14 = *(hkArray<int,hkContainerHeapAllocator> **)phVar1;
-  iVar5 = (iVar8 - iVar3) + -1;
-  lVar12 = (longlong)iVar5;
-  if (-1 < iVar5) {
-    puVar9 = (uint *)&phVar14[iVar3 + lVar12].field_0xc;
+  iVar5 = *(int *)&(this->m_threadIdsSharingCaches).field_0x8;
+  dst = *(hkArray<int,hkContainerHeapAllocator> **)array;
+  iVar2 = (iVar5 - numElem) + -1;
+  lVar9 = (longlong)iVar2;
+  if (-1 < iVar2) {
+    puVar6 = (uint *)&dst[numElem + lVar9].field_0xc;
     do {
-      phVar6 = hkMemHeapAllocator();
-      puVar9[-1] = 0;
-      if (-1 < (int)*puVar9) {
-        hkMemoryAllocator::bufFree2(phVar6,*(void **)(puVar9 + -3),4,*puVar9 & 0x3fffffff);
+      phVar3 = hkMemHeapAllocator();
+      puVar6[-1] = 0;
+      if (-1 < (int)*puVar6) {
+        hkMemoryAllocator::bufFree2(phVar3,*(void **)(puVar6 + -3),4,*puVar6 & 0x3fffffff);
       }
-      puVar9[-3] = 0;
-      puVar9[-2] = 0;
-      *puVar9 = 0x80000000;
-      puVar9 = puVar9 + -4;
-      lVar12 = lVar12 + -1;
-    } while (-1 < lVar12);
-    iVar8 = *(int *)&(this->m_threadIdsSharingCaches).field_0x8;
-    phVar14 = *(hkArray<int,hkContainerHeapAllocator> **)phVar1;
+      puVar6[-3] = 0;
+      puVar6[-2] = 0;
+      *puVar6 = 0x80000000;
+      puVar6 = puVar6 + -4;
+      lVar9 = lVar9 + -1;
+    } while (-1 < lVar9);
+    iVar5 = *(int *)&(this->m_threadIdsSharingCaches).field_0x8;
+    dst = *(hkArray<int,hkContainerHeapAllocator> **)array;
   }
-  iVar5 = iVar3;
-  if (iVar8 < iVar3) {
-    iVar5 = iVar8;
+  iVar2 = numElem;
+  if (iVar5 < numElem) {
+    iVar2 = iVar5;
   }
   hkArrayBase<hkArray<int,hkContainerHeapAllocator>_>::copy<hkArray<int,hkContainerHeapAllocator>_>
-            (phVar14,phVar4,iVar5);
-  lVar12 = *(longlong *)phVar1 + (longlong)iVar5 * 0x10;
-  lVar15 = (longlong)(iVar3 - iVar5);
-  if (0 < iVar3 - iVar5) {
-    piVar10 = (int *)(lVar12 + 8);
-    lVar12 = ((longlong)iVar5 * 0x10 - lVar12) + -8 + (longlong)phVar4;
+            (dst,src,iVar2);
+  lVar9 = *(longlong *)array + (longlong)iVar2 * 0x10;
+  lVar11 = (longlong)(numElem - iVar2);
+  if (0 < numElem - iVar2) {
+    piVar7 = (int *)(lVar9 + 8);
+    lVar9 = ((longlong)iVar2 * 0x10 - lVar9) + -8 + (longlong)src;
     do {
-      piVar2 = piVar10 + -2;
-      if (piVar2 != (int *)0x0) {
-        piVar10[1] = -0x80000000;
-        piVar2[0] = 0;
-        piVar2[1] = 0;
-        *piVar10 = 0;
-        iVar8 = *(int *)((longlong)piVar10 + lVar12 + 8);
-        lVar11 = (longlong)iVar8;
-        local_res10[0] = iVar8;
-        phVar6 = hkMemHeapAllocator();
-        iVar5 = local_res10[0];
+      piVar1 = piVar7 + -2;
+      if (piVar1 != (int *)0x0) {
+        piVar7[1] = -0x80000000;
+        piVar1[0] = 0;
+        piVar1[1] = 0;
+        *piVar7 = 0;
+        iVar5 = *(int *)((longlong)piVar7 + lVar9 + 8);
+        lVar8 = (longlong)iVar5;
+        local_res10[0] = iVar5;
+        phVar3 = hkMemHeapAllocator();
+        iVar2 = local_res10[0];
         if (local_res10[0] == 0) {
-          puVar7 = (undefined4 *)0x0;
+          puVar4 = (undefined4 *)0x0;
         }
         else {
-          puVar7 = hkMemoryAllocator::bufAlloc2(phVar6,4,local_res10);
+          puVar4 = hkMemoryAllocator::bufAlloc2(phVar3,4,local_res10);
         }
-        *(undefined4 **)piVar2 = puVar7;
-        *piVar10 = iVar5;
-        iVar5 = -0x80000000;
+        *(undefined4 **)piVar1 = puVar4;
+        *piVar7 = iVar2;
+        iVar2 = -0x80000000;
         if (local_res10[0] != 0) {
-          iVar5 = local_res10[0];
+          iVar2 = local_res10[0];
         }
-        piVar10[1] = iVar5;
-        if (0 < iVar8) {
-          lVar13 = *(longlong *)((longlong)piVar10 + lVar12) - (longlong)puVar7;
+        piVar7[1] = iVar2;
+        if (0 < iVar5) {
+          lVar10 = *(longlong *)((longlong)piVar7 + lVar9) - (longlong)puVar4;
           do {
-            *puVar7 = *(undefined4 *)(lVar13 + (longlong)puVar7);
-            puVar7 = puVar7 + 1;
-            lVar11 = lVar11 + -1;
-          } while (lVar11 != 0);
+            *puVar4 = *(undefined4 *)(lVar10 + (longlong)puVar4);
+            puVar4 = puVar4 + 1;
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
         }
       }
-      piVar10 = piVar10 + 4;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      piVar7 = piVar7 + 4;
+      lVar11 = lVar11 + -1;
+    } while (lVar11 != 0);
   }
-  *(int *)&(this->m_threadIdsSharingCaches).field_0x8 = iVar3;
+  *(int *)&(this->m_threadIdsSharingCaches).field_0x8 = numElem;
   return this;
 }
 

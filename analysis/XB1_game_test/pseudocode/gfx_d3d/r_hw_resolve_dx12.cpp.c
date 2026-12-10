@@ -19,24 +19,24 @@
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_HW_EliminateFastClear(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,bool param_3)
+R_HW_EliminateFastClear(GfxCmdBufContext *context,R_RT_ColorHandle *colorRt,bool flushCaches)
 
 {
-  GfxCmdBufState *pGVar1;
-  R_RT_Surface *pRVar2;
-  GfxTexture *pGVar3;
+  GfxCmdBufState *state;
+  R_RT_Surface *pRVar1;
+  GfxTexture *texture;
   
-  pGVar1 = param_1->state;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  pGVar3 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+  state = context->state;
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+  texture = R_Texture_GetResident((pRVar1->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)pGVar1,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_RENDER_TARGET,
+            ((CmdBufState *)state,texture,0xffffffff,D3D12_RESOURCE_STATE_RENDER_TARGET,
              D3D12XBOX_RESOURCE_STATE_PRESERVE_SCATTERED_COLOR_FMASK|
              D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR|
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  if (param_3) {
-    R_HW_FlushResourceTransitions((CmdBufState *)pGVar1);
+  if (flushCaches) {
+    R_HW_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -63,7 +63,8 @@ R_HW_EliminateFastClear(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,bool
 
 void __cdecl
 R_HW_DecompressDepthSurface
-          (GfxCmdBufContext *param_1,R_RT_DepthHandle *param_2,GfxViewport *param_3,bool param_4)
+          (GfxCmdBufContext *context,R_RT_DepthHandle *depthRt,GfxViewport *viewport,
+          bool flushCaches)
 
 {
   longlong *plVar1;
@@ -81,28 +82,28 @@ R_HW_DecompressDepthSurface
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   if ((~(byte)(pRVar2->m_rtFlags >> 8) & 1) != 0) {
-    local_78 = R_RT_Handle::GetD3DResource((R_RT_Handle *)param_2);
+    local_78 = R_RT_Handle::GetD3DResource((R_RT_Handle *)depthRt);
     local_70 = 0;
-    pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+    pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
     if (pRVar2->m_subresourceToTransition == 0xffffffff) {
       local_68 = 0;
     }
     else {
-      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
       local_68 = pRVar2->m_subresourceToTransition;
     }
-    local_48 = param_3->x;
-    local_44 = param_3->y;
-    local_3c = local_48 + param_3->width;
-    local_38 = param_3->height + local_44;
+    local_48 = viewport->x;
+    local_44 = viewport->y;
+    local_3c = local_48 + viewport->width;
+    local_38 = viewport->height + local_44;
     local_40 = 0;
     local_34 = 1;
-    R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-    plVar1 = *(longlong **)&param_1->state->field_0x550;
-    (**(code **)(*plVar1 + 0x298))(plVar1,&local_78,param_3->x,param_3->y);
-    if (param_4) {
+    R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+    plVar1 = *(longlong **)&context->state->field_0x550;
+    (**(code **)(*plVar1 + 0x298))(plVar1,&local_78,viewport->x,viewport->y);
+    if (flushCaches) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hw_resolve_dx12.cpp",0x34
                          ,ASSERT_TYPE_ASSERT,"( !flushCaches )",
@@ -132,7 +133,7 @@ R_HW_DecompressDepthSurface
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_HW_DecompressDepthSurface(GfxCmdBufContext *param_1,R_RT_DepthHandle *param_2,bool param_3)
+R_HW_DecompressDepthSurface(GfxCmdBufContext *context,R_RT_DepthHandle *depthRt,bool flushCaches)
 
 {
   R_RT_Surface *pRVar1;
@@ -142,17 +143,17 @@ R_HW_DecompressDepthSurface(GfxCmdBufContext *param_1,R_RT_DepthHandle *param_2,
   
   local_48.x = 0;
   local_48.y = 0;
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   local_48.width = (uint)(pRVar1->m_image).m_base.width;
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  local_28._0_8_ = *(undefined8 *)param_2;
-  local_28._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  local_28._16_8_ = *(undefined8 *)&param_2->field_0x10;
-  local_28._24_8_ = *(undefined8 *)&param_2->field_0x18;
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+  local_28._0_8_ = *(undefined8 *)depthRt;
+  local_28._8_8_ = *(undefined8 *)&depthRt->field_0x8;
+  local_28._16_8_ = *(undefined8 *)&depthRt->field_0x10;
+  local_28._24_8_ = *(undefined8 *)&depthRt->field_0x18;
+  local_38.source = context->source;
+  local_38.state = context->state;
   local_48.height = (uint)(pRVar1->m_image).m_base.height;
-  R_HW_DecompressDepthSurface(&local_38,&local_28,&local_48,param_3);
+  R_HW_DecompressDepthSurface(&local_38,&local_28,&local_48,flushCaches);
   return;
 }
 
@@ -178,7 +179,8 @@ R_HW_DecompressDepthSurface(GfxCmdBufContext *param_1,R_RT_DepthHandle *param_2,
 
 void __cdecl
 R_HW_ResummarizeDepth
-          (GfxCmdBufContext *param_1,R_RT_DepthHandle *param_2,GfxViewport *param_3,bool param_4)
+          (GfxCmdBufContext *context,R_RT_DepthHandle *depthRt,GfxViewport *viewport,
+          bool flushCaches)
 
 {
   longlong *plVar1;
@@ -196,27 +198,27 @@ R_HW_ResummarizeDepth
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   if ((~(byte)(pRVar2->m_rtFlags >> 8) & 1) != 0) {
-    local_78 = R_RT_Handle::GetD3DResource((R_RT_Handle *)param_2);
+    local_78 = R_RT_Handle::GetD3DResource((R_RT_Handle *)depthRt);
     local_70 = 0;
-    pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+    pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
     if (pRVar2->m_subresourceToTransition == 0xffffffff) {
       local_68 = 0;
     }
     else {
-      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+      pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
       local_68 = pRVar2->m_subresourceToTransition;
     }
-    local_48 = param_3->x;
-    local_3c = param_3->width + local_48;
-    local_44 = param_3->y;
-    local_38 = param_3->height + local_44;
+    local_48 = viewport->x;
+    local_3c = viewport->width + local_48;
+    local_44 = viewport->y;
+    local_38 = viewport->height + local_44;
     local_40 = 0;
     local_34 = 1;
-    plVar1 = *(longlong **)&param_1->state->field_0x550;
+    plVar1 = *(longlong **)&context->state->field_0x550;
     (**(code **)(*plVar1 + 0x298))(plVar1,&local_78);
-    if (param_4) {
+    if (flushCaches) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hw_resolve_dx12.cpp",0x55
                          ,ASSERT_TYPE_ASSERT,"( !flushCaches )",
@@ -245,7 +247,8 @@ R_HW_ResummarizeDepth
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1,R_RT_DepthHandle *param_2,bool param_3)
+void __cdecl
+R_HW_ResummarizeDepth(GfxCmdBufContext *context,R_RT_DepthHandle *depthRt,bool flushCaches)
 
 {
   R_RT_Surface *pRVar1;
@@ -255,17 +258,17 @@ void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1,R_RT_DepthHandle *p
   
   local_48.x = 0;
   local_48.y = 0;
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
   local_48.width = (uint)(pRVar1->m_image).m_base.width;
-  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  local_28._0_8_ = *(undefined8 *)param_2;
-  local_28._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  local_28._16_8_ = *(undefined8 *)&param_2->field_0x10;
-  local_28._24_8_ = *(undefined8 *)&param_2->field_0x18;
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  pRVar1 = R_RT_Handle::GetSurface((R_RT_Handle *)depthRt);
+  local_28._0_8_ = *(undefined8 *)depthRt;
+  local_28._8_8_ = *(undefined8 *)&depthRt->field_0x8;
+  local_28._16_8_ = *(undefined8 *)&depthRt->field_0x10;
+  local_28._24_8_ = *(undefined8 *)&depthRt->field_0x18;
+  local_38.source = context->source;
+  local_38.state = context->state;
   local_48.height = (uint)(pRVar1->m_image).m_base.height;
-  R_HW_ResummarizeDepth(&local_38,&local_28,&local_48,param_3);
+  R_HW_ResummarizeDepth(&local_38,&local_28,&local_48,flushCaches);
   return;
 }
 
@@ -288,27 +291,28 @@ void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1,R_RT_DepthHandle *p
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_HW_DecompressFMask(GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,bool param_3)
+void __cdecl
+R_HW_DecompressFMask(GfxCmdBufContext *context,R_RT_ColorHandle *colorRt,bool flushCaches)
 
 {
   R_RT_Flags RVar1;
-  GfxCmdBufState *pGVar2;
-  R_RT_Surface *pRVar3;
-  GfxTexture *pGVar4;
+  GfxCmdBufState *state;
+  R_RT_Surface *pRVar2;
+  GfxTexture *texture;
   
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  RVar1 = pRVar3->m_rtFlags;
-  pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-  pGVar4 = R_Texture_GetResident((pRVar3->m_image).m_base.textureId);
-  pGVar2 = param_1->state;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+  RVar1 = pRVar2->m_rtFlags;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+  texture = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+  state = context->state;
   R_HW_AddResourceTransition
-            ((CmdBufState *)pGVar2,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_RENDER_TARGET,
+            ((CmdBufState *)state,texture,0xffffffff,D3D12_RESOURCE_STATE_RENDER_TARGET,
              (RVar1 & R_RT_Flag_Dcc) << 0x16 |
              (D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_COLOR|
               D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE),D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  if (param_3) {
-    R_HW_FlushResourceTransitions((CmdBufState *)pGVar2);
+  if (flushCaches) {
+    R_HW_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -335,20 +339,19 @@ void __cdecl R_HW_DecompressFMask(GfxCmdBufContext *param_1,R_RT_ColorHandle *pa
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_HW_ResolveSection(GfxCmdBufContext *param_1,GfxImage *param_2,float param_3,float param_4,
-                   float param_5,float param_6)
+R_HW_ResolveSection(GfxCmdBufContext *context,GfxImage *image,float s0,float t0,float ds,float dt)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxDevice *pGVar2;
-  ID3D12Resource *pIVar3;
-  ID3D12Resource *pIVar4;
-  bool bVar5;
+  GfxCmdBufState *state;
+  GfxDevice *device;
+  ID3D12Resource *pIVar1;
+  ID3D12Resource *pIVar2;
+  bool bVar3;
+  GfxTexture *pGVar4;
+  R_RT_Surface *pRVar5;
   GfxTexture *pGVar6;
-  R_RT_Surface *pRVar7;
-  GfxTexture *pGVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
+  ulonglong uVar7;
+  ulonglong uVar8;
   undefined1 auStackY_198 [32];
   ID3D12Resource *local_128;
   undefined4 local_120;
@@ -365,47 +368,47 @@ R_HW_ResolveSection(GfxCmdBufContext *param_1,GfxImage *param_2,float param_3,fl
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_198;
-  pGVar1 = param_1->state;
-  uVar9 = (ulonglong)((float)param_2->width * param_3);
-  uVar10 = (ulonglong)((float)param_2->height * param_4);
-  local_d8 = (int)uVar9;
-  local_cc = (int)(longlong)((float)param_2->width * param_5) + local_d8;
-  local_d4 = (int)uVar10;
-  local_c8 = (int)(longlong)((float)param_2->height * param_6) + local_d4;
+  state = context->state;
+  uVar7 = (ulonglong)((float)image->width * s0);
+  uVar8 = (ulonglong)((float)image->height * t0);
+  local_d8 = (int)uVar7;
+  local_cc = (int)(longlong)((float)image->width * ds) + local_d8;
+  local_d4 = (int)uVar8;
+  local_c8 = (int)(longlong)((float)image->height * dt) + local_d4;
   local_d0 = 0;
   local_c4 = 1;
-  pGVar2 = *(GfxDevice **)&pGVar1->field_0x550;
-  bVar5 = R_IsLockedIfGfxImmediateContext(pGVar2);
-  if (!bVar5) {
+  device = *(GfxDevice **)&state->field_0x550;
+  bVar3 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  if ((pGVar1->rtGroup).m_colorRtCount != '\x01') {
+  if ((state->rtGroup).m_colorRtCount != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x22f,
                        ASSERT_TYPE_ASSERT,"(this->m_colorRtCount == 1)","%s");
   }
-  local_f8.m_surfaceID = *(ushort *)&(pGVar1->rtGroup).m_colorRts[0].field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&(pGVar1->rtGroup).m_colorRts[0].field_0x2;
-  local_f8.m_tracking.m_allocCounter = *(uint *)&(pGVar1->rtGroup).m_colorRts[0].field_0x8;
-  local_f8.m_tracking._4_4_ = *(undefined4 *)&(pGVar1->rtGroup).m_colorRts[0].field_0xc;
-  local_f8.m_tracking.m_name = *(char **)&(pGVar1->rtGroup).m_colorRts[0].field_0x10;
-  local_f8.m_tracking.m_location = *(char **)&(pGVar1->rtGroup).m_colorRts[0].field_0x18;
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar1,"Saved Scene Section Resolve");
-  pGVar6 = R_Texture_GetResident(param_2->textureId);
-  pRVar7 = R_RT_Handle::GetSurface(&local_f8);
-  pGVar8 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-  pIVar3 = (pGVar6->field0_0x0).basemap;
-  pIVar4 = (pGVar8->field0_0x0).basemap;
-  (**(code **)(*(longlong *)pIVar3 + 0x50))(pIVar3,local_c0);
+  local_f8.m_surfaceID = *(ushort *)&(state->rtGroup).m_colorRts[0].field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&(state->rtGroup).m_colorRts[0].field_0x2;
+  local_f8.m_tracking.m_allocCounter = *(uint *)&(state->rtGroup).m_colorRts[0].field_0x8;
+  local_f8.m_tracking._4_4_ = *(undefined4 *)&(state->rtGroup).m_colorRts[0].field_0xc;
+  local_f8.m_tracking.m_name = *(char **)&(state->rtGroup).m_colorRts[0].field_0x10;
+  local_f8.m_tracking.m_location = *(char **)&(state->rtGroup).m_colorRts[0].field_0x18;
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Saved Scene Section Resolve");
+  pGVar4 = R_Texture_GetResident(image->textureId);
+  pRVar5 = R_RT_Handle::GetSurface(&local_f8);
+  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  pIVar1 = (pGVar4->field0_0x0).basemap;
+  pIVar2 = (pGVar6->field0_0x0).basemap;
+  (**(code **)(*(longlong *)pIVar1 + 0x50))(pIVar1,local_c0);
   if (local_c0[0] == 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hw_resolve_dx12.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(dstDesc.Dimension != D3D12_RESOURCE_DIMENSION_BUFFER)",
                        "%s");
   }
-  (**(code **)(*(longlong *)pIVar4 + 0x50))(pIVar4,local_88);
+  (**(code **)(*(longlong *)pIVar2 + 0x50))(pIVar2,local_88);
   if (local_88[0] == 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_hw_resolve_dx12.cpp",0x9a,
@@ -414,10 +417,10 @@ R_HW_ResolveSection(GfxCmdBufContext *param_1,GfxImage *param_2,float param_3,fl
   }
   local_120 = 0;
   local_118 = 0;
-  local_128 = pIVar3;
-  (**(code **)(*(longlong *)pGVar2 + 0x298))
-            (pGVar2,&local_128,uVar9 & 0xffffffff,uVar10 & 0xffffffff);
-  R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+  local_128 = pIVar1;
+  (**(code **)(*(longlong *)device + 0x298))
+            (device,&local_128,uVar7 & 0xffffffff,uVar8 & 0xffffffff);
+  R_ProfEndNamedEvent((CmdBufState *)context->state);
   return;
 }
 
@@ -427,7 +430,7 @@ R_HW_ResolveSection(GfxCmdBufContext *param_1,GfxImage *param_2,float param_3,fl
 /* WARNING: Enum "D3D12_TEXTURE_LAYOUT": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_FLAGS": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<D3D12_RESOURCE_DESC>(D3D12_RESOURCE_DESC *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<D3D12_RESOURCE_DESC>(D3D12_RESOURCE_DESC *__formal)
 
 {
   return;
@@ -452,56 +455,56 @@ void __cdecl NOWARN_UNUSED_VARIABLE<D3D12_RESOURCE_DESC>(D3D12_RESOURCE_DESC *pa
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_HW_Resolve(GfxCmdBufContext *param_1,GfxImage *param_2)
+void __cdecl R_HW_Resolve(GfxCmdBufContext *context,GfxImage *image)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxDevice *pGVar2;
-  bool bVar3;
-  GfxTexture *pGVar4;
-  R_RT_Surface *pRVar5;
-  GfxTexture *pGVar6;
+  GfxCmdBufState *state;
+  GfxDevice *device;
+  bool bVar1;
+  GfxTexture *texture;
+  R_RT_Surface *pRVar2;
+  GfxTexture *texture_00;
   R_RT_Handle local_28;
   
-  pGVar1 = param_1->state;
-  pGVar2 = *(GfxDevice **)&pGVar1->field_0x550;
-  bVar3 = R_IsLockedIfGfxImmediateContext(pGVar2);
-  if (!bVar3) {
+  state = context->state;
+  device = *(GfxDevice **)&state->field_0x550;
+  bVar1 = R_IsLockedIfGfxImmediateContext(device);
+  if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
-  if ((pGVar1->rtGroup).m_colorRtCount != '\x01') {
+  if ((state->rtGroup).m_colorRtCount != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x22f,
                        ASSERT_TYPE_ASSERT,"(this->m_colorRtCount == 1)","%s");
   }
-  local_28.m_surfaceID = *(ushort *)&(pGVar1->rtGroup).m_colorRts[0].field_0x0;
-  local_28._2_6_ = *(undefined6 *)&(pGVar1->rtGroup).m_colorRts[0].field_0x2;
-  local_28.m_tracking.m_allocCounter = *(uint *)&(pGVar1->rtGroup).m_colorRts[0].field_0x8;
-  local_28.m_tracking._4_4_ = *(undefined4 *)&(pGVar1->rtGroup).m_colorRts[0].field_0xc;
-  local_28.m_tracking.m_name = *(char **)&(pGVar1->rtGroup).m_colorRts[0].field_0x10;
-  local_28.m_tracking.m_location = *(char **)&(pGVar1->rtGroup).m_colorRts[0].field_0x18;
-  pGVar4 = R_Texture_GetResident(param_2->textureId);
-  pRVar5 = R_RT_Handle::GetSurface(&local_28);
-  pGVar6 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
-  if (pGVar4 != pGVar6) {
+  local_28.m_surfaceID = *(ushort *)&(state->rtGroup).m_colorRts[0].field_0x0;
+  local_28._2_6_ = *(undefined6 *)&(state->rtGroup).m_colorRts[0].field_0x2;
+  local_28.m_tracking.m_allocCounter = *(uint *)&(state->rtGroup).m_colorRts[0].field_0x8;
+  local_28.m_tracking._4_4_ = *(undefined4 *)&(state->rtGroup).m_colorRts[0].field_0xc;
+  local_28.m_tracking.m_name = *(char **)&(state->rtGroup).m_colorRts[0].field_0x10;
+  local_28.m_tracking.m_location = *(char **)&(state->rtGroup).m_colorRts[0].field_0x18;
+  texture = R_Texture_GetResident(image->textureId);
+  pRVar2 = R_RT_Handle::GetSurface(&local_28);
+  texture_00 = R_Texture_GetResident((pRVar2->m_image).m_base.textureId);
+  if (texture != texture_00) {
     R_HW_AddResourceTransition
-              ((CmdBufState *)pGVar1,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_GENERIC_READ,
+              ((CmdBufState *)state,texture,0xffffffff,D3D12_RESOURCE_STATE_GENERIC_READ,
                D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)pGVar1,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_RENDER_TARGET,
+              ((CmdBufState *)state,texture_00,0xffffffff,D3D12_RESOURCE_STATE_RENDER_TARGET,
                D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)pGVar1);
-    (**(code **)(*(longlong *)pGVar2 + 0x2a0))
-              (pGVar2,(pGVar4->field0_0x0).basemap,(pGVar6->field0_0x0).basemap,0);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    (**(code **)(*(longlong *)device + 0x2a0))
+              (device,(texture->field0_0x0).basemap,(texture_00->field0_0x0).basemap,0);
     R_HW_AddResourceTransition
-              ((CmdBufState *)pGVar1,pGVar4,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+              ((CmdBufState *)state,texture,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                D3D12_RESOURCE_STATE_GENERIC_READ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)pGVar1,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_COPY_SOURCE,
+              ((CmdBufState *)state,texture_00,0xffffffff,D3D12_RESOURCE_STATE_COPY_SOURCE,
                D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)pGVar1);
+    R_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -526,7 +529,7 @@ void __cdecl R_HW_Resolve(GfxCmdBufContext *param_1,GfxImage *param_2)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1)
+void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *context)
 
 {
   R_RT_DepthHandle *pRVar1;
@@ -552,7 +555,7 @@ void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pGVar3 = param_1->state;
+  pGVar3 = context->state;
   pRVar1 = &(pGVar3->rtGroup).m_depthRt;
   local_48.m_surfaceID = *(ushort *)&pRVar1->field_0x0;
   local_48._2_2_ = *(undefined2 *)&pRVar1->field_0x2;
@@ -573,9 +576,9 @@ void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1)
   local_a8.m_tracking.m_location = *(char **)puVar4;
   if (local_48.m_surfaceID != 0) {
     R_RT_Handle::GetSurface(&local_48);
-    local_88 = param_1->source;
-    pGStack_80 = param_1->state;
-    pGVar3 = param_1->state;
+    local_88 = context->source;
+    pGStack_80 = context->state;
+    pGVar3 = context->state;
     pRVar5 = R_RT_Handle::GetSurface(&local_a8);
     if ((~(byte)(pRVar5->m_rtFlags >> 8) & 1) != 0) {
       pRVar5 = R_RT_Handle::GetSurface(&local_a8);
@@ -641,7 +644,7 @@ void __cdecl R_HW_ResummarizeDepth(GfxCmdBufContext *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_HW_ResolveDepth(GfxCmdBufContext *param_1)
+void __cdecl R_HW_ResolveDepth(GfxCmdBufContext *context)
 
 {
   R_RT_DepthHandle *pRVar1;
@@ -655,7 +658,7 @@ void __cdecl R_HW_ResolveDepth(GfxCmdBufContext *param_1)
   undefined4 uStack_2c;
   R_RT_DepthHandle local_28;
   
-  pGVar2 = param_1->state;
+  pGVar2 = context->state;
   pRVar1 = &(pGVar2->rtGroup).m_depthRt;
   local_48._0_8_ = *(undefined8 *)pRVar1;
   local_28._0_8_ = *(undefined8 *)pRVar1;
@@ -672,10 +675,10 @@ void __cdecl R_HW_ResolveDepth(GfxCmdBufContext *param_1)
   local_28._24_8_ = *(undefined8 *)puVar4;
   if ((*(uint *)pRVar1 & 0xffff) != 0) {
     R_RT_Handle::GetSurface((R_RT_Handle *)local_48);
-    local_48._0_8_ = param_1->source;
-    local_48._8_8_ = param_1->state;
+    local_48._0_8_ = context->source;
+    local_48._8_8_ = context->state;
     R_HW_DecompressDepthSurface
-              ((GfxCmdBufContext *)local_48,&local_28,&param_1->state->viewport,false);
+              ((GfxCmdBufContext *)local_48,&local_28,&context->state->viewport,false);
     return;
   }
   if (*(int *)puVar3 != 0) {
@@ -707,7 +710,7 @@ void __cdecl R_HW_ResolveDepth(GfxCmdBufContext *param_1)
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_HW_ResolveDepthToState(GfxCmdBufContext *param_1,D3D12_RESOURCE_STATES param_2)
+void __cdecl R_HW_ResolveDepthToState(GfxCmdBufContext *context,D3D12_RESOURCE_STATES finalState)
 
 {
   GfxCmdBufState *pGVar1;
@@ -724,7 +727,7 @@ void __cdecl R_HW_ResolveDepthToState(GfxCmdBufContext *param_1,D3D12_RESOURCE_S
   undefined4 uStack_2c;
   R_RT_Handle local_28;
   
-  pGVar1 = param_1->state;
+  pGVar1 = context->state;
   local_68._0_4_ = *(undefined4 *)&(pGVar1->rtGroup).m_depthRt;
   local_68._4_4_ = *(undefined4 *)&(pGVar1->rtGroup).m_depthRt.field_0x4;
   local_68.m_tracking.m_allocCounter = *(uint *)&(pGVar1->rtGroup).m_depthRt.field_0x8;
@@ -743,17 +746,17 @@ void __cdecl R_HW_ResolveDepthToState(GfxCmdBufContext *param_1,D3D12_RESOURCE_S
   uStack_2c = local_68.m_tracking.m_location._4_4_;
   if ((local_68._0_4_ & 0xffff) != 0) {
     R_RT_Handle::GetSurface(&local_68);
-    if ((param_2 >> 0x16 & 1) == 0) {
+    if ((finalState >> 0x16 & 1) == 0) {
       local_28._4_4_ = uStack_44;
       local_28._0_4_ = local_48;
       local_28.m_tracking._4_4_ = uStack_3c;
       local_28.m_tracking.m_allocCounter = uStack_40;
       local_28.m_tracking.m_name = (char *)CONCAT44(uStack_34,uStack_38);
       local_28.m_tracking.m_location = (char *)CONCAT44(uStack_2c,uStack_30);
-      local_78.source = param_1->source;
-      local_78.state = param_1->state;
+      local_78.source = context->source;
+      local_78.state = context->state;
       R_HW_DecompressDepthSurface
-                (&local_78,(R_RT_DepthHandle *)&local_28,&param_1->state->viewport,false);
+                (&local_78,(R_RT_DepthHandle *)&local_28,&context->state->viewport,false);
     }
     pRVar2 = R_RT_Handle::GetSurface(&local_68);
     local_28._4_4_ = uStack_44;
@@ -762,11 +765,11 @@ void __cdecl R_HW_ResolveDepthToState(GfxCmdBufContext *param_1,D3D12_RESOURCE_S
     local_28.m_tracking.m_allocCounter = uStack_40;
     local_28.m_tracking.m_name = (char *)CONCAT44(uStack_34,uStack_38);
     local_28.m_tracking.m_location = (char *)CONCAT44(uStack_2c,uStack_30);
-    pGVar1 = param_1->state;
+    pGVar1 = context->state;
     R_HW_AddResourceTransition
               ((CmdBufState *)pGVar1,&local_28,pRVar2->m_subresourceToTransition,
                D3D12_RESOURCE_STATE_DEPTH_WRITE,
-               param_2 | D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_DEPTH_STENCIL,
+               finalState | D3D12XBOX_RESOURCE_STATE_PRESERVE_COMPRESSED_DEPTH_STENCIL,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_FlushResourceTransitions((CmdBufState *)pGVar1);
     return;

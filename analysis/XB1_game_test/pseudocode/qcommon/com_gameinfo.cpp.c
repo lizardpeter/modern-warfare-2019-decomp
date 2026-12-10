@@ -21,7 +21,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Com_GameInfo_LoadArenasFromFile_FastFile(char *param_1)
+void __cdecl Com_GameInfo_LoadArenasFromFile_FastFile(char *dir)
 
 {
   longlong lVar1;
@@ -133,7 +133,7 @@ LAB_140f5f0bd:
 // global s_gameInfoData 14b8a79c4 HighGlobal int (4)
 // global DVARSTR_ui_gametype 14cdc9fe0 HighGlobal dvar_t * (8)
 
-void __cdecl Com_GameMode_SetDefaultGameTypeIfNeeded(char *param_1)
+void __cdecl Com_GameMode_SetDefaultGameTypeIfNeeded(char *mapName)
 
 {
   byte bVar1;
@@ -162,15 +162,15 @@ void __cdecl Com_GameMode_SetDefaultGameTypeIfNeeded(char *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        if (param_1 == (char *)0x0) {
+        if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar7 = (byte *)param_1;
+        pbVar7 = (byte *)mapName;
         lVar10 = 0x7fffffff;
         while( true ) {
-          bVar1 = pbVar7[(lVar11 - (longlong)param_1) + 0x14b8a79e8];
+          bVar1 = pbVar7[(lVar11 - (longlong)mapName) + 0x14b8a79e8];
           uVar4 = (uint)bVar1;
           bVar2 = *pbVar7;
           pbVar7 = pbVar7 + 1;
@@ -421,10 +421,10 @@ LAB_140f5fa62:
 
 // 140F5E550  Core_strcpy<12>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<12>(char (*param_1) [12],char *param_2)
+void __cdecl Core_strcpy<12>(char (*dest) [12],char *src)
 
 {
-  Core_strcpy(*param_1,0xc,param_2);
+  Core_strcpy(*dest,0xc,src);
   return;
 }
 
@@ -442,7 +442,7 @@ int __cdecl Com_GameInfo_GetMapCount(void)
 // 140F5E980  Com_GameInfo_GetMapIndexForLoadName  (qcommon/com_gameinfo.cpp:338)
 // global s_gameInfoData 14b8a79c4 HighGlobal int (4)
 
-bool __cdecl Com_GameInfo_GetMapIndexForLoadName(char *param_1,int *param_2)
+bool __cdecl Com_GameInfo_GetMapIndexForLoadName(char *mapName,int *index)
 
 {
   byte bVar1;
@@ -453,7 +453,7 @@ bool __cdecl Com_GameInfo_GetMapIndexForLoadName(char *param_1,int *param_2)
   int iVar6;
   longlong lVar7;
   
-  if (param_2 == (int *)0x0) {
+  if (index == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gameinfo.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(index)","%s");
@@ -468,15 +468,15 @@ LAB_140f5e9f8:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)mapName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar5[((longlong)iVar6 * 0x4d8 - (longlong)param_1) + 0x14b8a79e8];
+    bVar1 = pbVar5[((longlong)iVar6 * 0x4d8 - (longlong)mapName) + 0x14b8a79e8];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -495,7 +495,7 @@ LAB_140f5e9f8:
     lVar7 = lVar7 + -1;
     if (uVar3 == 0) {
 LAB_140f5ead4:
-      *param_2 = iVar6;
+      *index = iVar6;
       return true;
     }
   } while( true );
@@ -509,10 +509,10 @@ LAB_140f5ead4:
 
 // 140F5EB70  Com_GameInfo_GetMapInfoForIndex  (qcommon/com_gameinfo.cpp:355)
 
-mapInfo * __cdecl Com_GameInfo_GetMapInfoForIndex(int param_1)
+mapInfo * __cdecl Com_GameInfo_GetMapInfoForIndex(int mapIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)mapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gameinfo.cpp",0x164,
                        ASSERT_TYPE_ASSERT,
@@ -521,14 +521,14 @@ mapInfo * __cdecl Com_GameInfo_GetMapInfoForIndex(int param_1)
                        "mapIndex doesn\'t index ARRAY_COUNT( s_gameInfoData.mapList )\n\t%i not in [0, %i)"
                       );
   }
-  return s_gameInfoData.mapList + param_1;
+  return s_gameInfoData.mapList + mapIndex;
 }
 
 
 // 140F5EBF0  Com_GameInfo_GetMapInfoForLoadName  (qcommon/com_gameinfo.cpp:362)
 // global s_gameInfoData 14b8a79c4 HighGlobal int (4)
 
-mapInfo * __cdecl Com_GameInfo_GetMapInfoForLoadName(char *param_1)
+mapInfo * __cdecl Com_GameInfo_GetMapInfoForLoadName(char *mapName)
 
 {
   byte bVar1;
@@ -551,15 +551,15 @@ LAB_140f5ec32:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (mapName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)mapName;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar5[(lVar8 - (longlong)param_1) + 0x14b8a79e8];
+    bVar1 = pbVar5[(lVar8 - (longlong)mapName) + 0x14b8a79e8];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -636,10 +636,10 @@ void __cdecl Com_GameInfo_LoadGameTypesList(void)
   int iVar1;
   GameModeType GVar2;
   int iVar3;
-  uint uVar4;
-  char *pcVar5;
-  XAssetHeader XVar6;
-  gameTypeInfo *pgVar7;
+  uint size;
+  char *pcVar4;
+  XAssetHeader rawfile;
+  gameTypeInfo *dest;
   undefined1 auStack_4f8 [32];
   undefined4 local_4d8;
   char *local_4c8;
@@ -657,48 +657,47 @@ void __cdecl Com_GameInfo_LoadGameTypesList(void)
   GVar2 = Com_GameMode_GetActiveGameMode();
   if ((GVar2 == MP) || (GVar2 == CP)) {
     Com_sprintf<128>(&local_498,"%s/gametypes/_gametypes.txt");
-    pcVar5 = DB_ReadRawFile(local_498,local_4b0.m_ptr,0x18000);
-    if (pcVar5 != (char *)0x0) {
-      local_4c8 = pcVar5;
-      pcVar5 = Com_Parse(&local_4c8);
+    pcVar4 = DB_ReadRawFile(local_498,local_4b0.m_ptr,0x18000);
+    if (pcVar4 != (char *)0x0) {
+      local_4c8 = pcVar4;
+      pcVar4 = Com_Parse(&local_4c8);
       iVar1 = s_gameInfoData.numGameTypes;
       while (s_gameInfoData.numGameTypes = iVar1, local_4c8 != (char *)0x0) {
         if (iVar1 == 0x40) {
           Com_Printf(0xd,"Too many game type scripts found! Only loading the first %i\n");
           break;
         }
-        pgVar7 = s_gameInfoData.gameTypes + iVar1;
-        Core_strcpy(pgVar7->gameTypeInternalName,0xc,pcVar5);
+        dest = s_gameInfoData.gameTypes + iVar1;
+        Core_strcpy(dest->gameTypeInternalName,0xc,pcVar4);
         Com_sprintf<128>(&local_498,"%s/gametypes/%s.txt");
-        XVar6 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_498,1);
+        rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_498,1);
         iVar3 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,local_498);
         if (iVar3 == 0) {
-          uVar4 = DB_GetRawFileLen(XVar6.rawfile);
-          if (0x3ff < uVar4) {
+          size = DB_GetRawFileLen(rawfile.rawfile);
+          if (0x3ff < size) {
             local_4d8 = 0x400;
             Com_PrintError(0x10,"GetGameTypesBuffer file too large: %s is %i, max allowed is %i\n");
             goto LAB_140f5f336;
           }
-          DB_GetRawBuffer(XVar6.rawfile,local_418,uVar4);
+          DB_GetRawBuffer(rawfile.rawfile,local_418,size);
           local_4c0 = local_418;
-          pcVar5 = Com_Parse(&local_4c0);
-          Core_strcpy(s_gameInfoData.gameTypes[iVar1].gameTypeName,0x20,pcVar5);
-          pcVar5 = Com_Parse(&local_4c0);
-          Core_strcpy(s_gameInfoData.gameTypes[iVar1].customizedGameTypeName,0x40,pcVar5);
-          pgVar7 = (gameTypeInfo *)Com_Parse(&local_4c0);
+          pcVar4 = Com_Parse(&local_4c0);
+          Core_strcpy(s_gameInfoData.gameTypes[iVar1].gameTypeName,0x20,pcVar4);
+          pcVar4 = Com_Parse(&local_4c0);
+          Core_strcpy(s_gameInfoData.gameTypes[iVar1].customizedGameTypeName,0x40,pcVar4);
+          dest = (gameTypeInfo *)Com_Parse(&local_4c0);
         }
         else {
           Com_PrintError(0xd,"GetGameTypesBuffer file not found: %s, using default\n");
 LAB_140f5f336:
-          Core_strcpy(s_gameInfoData.gameTypes[iVar1].gameTypeName,0x20,pgVar7->gameTypeInternalName
-                     );
+          Core_strcpy(s_gameInfoData.gameTypes[iVar1].gameTypeName,0x20,dest->gameTypeInternalName);
           Core_strcpy(s_gameInfoData.gameTypes[iVar1].customizedGameTypeName,0x40,
-                      pgVar7->gameTypeInternalName);
+                      dest->gameTypeInternalName);
         }
         Core_strcpy(s_gameInfoData.gameTypes[iVar1].customizedGameTypeDesc,0x40,
-                    pgVar7->gameTypeInternalName);
+                    dest->gameTypeInternalName);
         s_gameInfoData.numGameTypes = s_gameInfoData.numGameTypes + 1;
-        pcVar5 = Com_Parse(&local_4c8);
+        pcVar4 = Com_Parse(&local_4c8);
         iVar1 = s_gameInfoData.numGameTypes;
       }
     }
@@ -713,7 +712,7 @@ LAB_140f5f336:
 
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl Com_GameInfo_GetGameTypeIndexForInternalName(char *param_1,int *param_2)
+bool __cdecl Com_GameInfo_GetGameTypeIndexForInternalName(char *gameTypeName,int *index)
 
 {
   byte bVar1;
@@ -725,7 +724,7 @@ bool __cdecl Com_GameInfo_GetGameTypeIndexForInternalName(char *param_1,int *par
   longlong lVar7;
   longlong lVar8;
   
-  if (param_2 == (int *)0x0) {
+  if (index == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_gameinfo.cpp",0x23a,
                        ASSERT_TYPE_ASSERT,"(index)","%s");
@@ -736,7 +735,7 @@ bool __cdecl Com_GameInfo_GetGameTypeIndexForInternalName(char *param_1,int *par
   }
 LAB_140f5e80e:
   pgVar5 = s_gameInfoData.gameTypes + iVar6;
-  if (param_1 == (char *)0x0) {
+  if (gameTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -746,7 +745,7 @@ LAB_140f5e80e:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        iVar6 * 0xac + 0x4b8a4ec5,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pgVar5;
+  lVar8 = (longlong)gameTypeName - (longlong)pgVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = *(byte *)((longlong)pgVar5 + lVar8);
@@ -768,7 +767,7 @@ LAB_140f5e80e:
     lVar7 = lVar7 + -1;
     if (uVar3 == 0) {
 LAB_140f5e8d6:
-      *param_2 = iVar6;
+      *index = iVar6;
       return true;
     }
   } while( true );
@@ -785,7 +784,7 @@ LAB_140f5e8d6:
 
 /* WARNING: Type propagation algorithm not settling */
 
-gameTypeInfo * __cdecl Com_GameInfo_GetGameTypeForInternalName(char *param_1)
+gameTypeInfo * __cdecl Com_GameInfo_GetGameTypeForInternalName(char *gameTypeName)
 
 {
   byte bVar1;
@@ -803,7 +802,7 @@ gameTypeInfo * __cdecl Com_GameInfo_GetGameTypeForInternalName(char *param_1)
   }
 LAB_140f5e5f9:
   pgVar5 = s_gameInfoData.gameTypes + (int)uVar6;
-  if (param_1 == (char *)0x0) {
+  if (gameTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -813,7 +812,7 @@ LAB_140f5e5f9:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        uVar6 * 0xac + 0x4b8a4ec5,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pgVar5;
+  lVar8 = (longlong)gameTypeName - (longlong)pgVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = *(byte *)((longlong)pgVar5 + lVar8);
